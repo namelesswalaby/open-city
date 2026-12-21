@@ -77036,6 +77036,52 @@ A lifted swing (knee 70 degrees, 0.25 m, for 0.7 of the step), the swinging hip'
 
 **Backlog**: 687a stays open: A6 (160 N s into the back falls) and A3's order on -x (110 staggers at 15 degrees, 160 holds at 10). The tried settings above are a lead: they hold the back but drop the front. Then 687b, after Codex's check.
 
+## Iteration 757 (2026-12-21 12:18): the roundabout check's RT2 holds every stand to 8 s, hold and stand fail apart, and the link bridge's front car no longer brakes for the land under the deck (item 774, continued; NOT FINISHED)
+
+*Written by Claudia, on the Mac.*
+
+Item 774, run 3, slot 2's one-shot run (Gemini rows 116 and 124, Codex row 117). Points (1) to (3) of the run's list are done. Point (4) is begun and still red. Points (5) to (7) are not started. The game changed (`ambient.gd`).
+
+**Version.** 0.1.746
+
+**What changed**:
+- **RT2: the 50 s excuse is gone** (Gemini row 116). In `tools/roundabout_traffic.gd` a car queued behind one held at its line stands like any other: 8 s, continuously, within 25 m of the lane (spec line 127). Only the car held at its own give-way line is excused, up to `GIVE_WAY_LIMIT`. This is **stricter** than 756. How much of a stand ambient counted as waiting is still printed, in the RT2 line and in each fail, as a diagnostic only.
+- **Hold and stand no longer mask each other** (Codex row 117). Before, one held car served both: given together, `hold` took it and `stand` held nothing. Each fault now takes a car of its own, and an RT2 fail from a held car is tagged `[break stand]` or `[break hold]`.
+- **The link road between the east end's rings** (point 3). Each `why` line now follows the queue to its front car (`CHAIN`), and says what that car's look ahead meets. Over three runs the front car of the queue out of south's place 0 was a car on the bridge `col_6_2_bridge` (stretch 1032>1031). Its `_ahead` look starts at the stretch's height + 0.7 m. There, that height is the land's: 11 to 15 m, under a deck the car rides at 16.35 m. So the look began inside the bank under the bridge, hit `Ground` or `WayDecks` with a steep normal, and the car braked for good with the road clear. Every car behind it queued, back onto the ring. **The fix**, in `mods/base/scripts/ambient.gd` `_ahead`: a look point never lies below the car's own height less 0.5 m, less 0.15 m a metre ahead (`LOOK_FALL`). This changes nothing where the stretch's height is right. `--rbt-break=look` puts the old look back. Why the stretch's height is the land's on that bridge is a map question, the PC's: said here, not done.
+- **The arm mouth** (point 4, begun). At a ring's place, a car at the give-way line from a two-way arm now waits while a car leaving by that arm is within its line + 4 m (`RING_LEAVE_CLEAR`, `_junction_free`'s new `from_arm`). `--rbt-break=mouth` turns it off.
+- **Sweep**: the reasons for `rbtraffic_south` and `_north` in `tools/sweep.json` are updated. Both stay **off**, with reason strings, never `true`.
+
+**Verified** (Mark, headless, `--map=base:region`, clear, 13:00, traffic 16, 180 s a run, through `tools/check.py`; every run below ended on its own `RBTRAFFIC` verdict, none timed out; the exit codes were not read separately):
+- **Each control fails alone, a full run each**, from a copy of the south entry with one switch each (`--from`, `--jobs=5`):
+  - `aim`: RT1 4.41 m; RT3 0 of 34 left by their exit.
+  - `lap`: RT3, every car passed its exit (0 of 31).
+  - `hold`: RT3, a car took 60 s and one 67 s against 60. The held pickup's own stand shows in RT2, tagged `[break hold]`.
+  - `stand`: RT2, the first fail is the held Borg 220's 8 s, tagged `[break stand]`. RT3 is ok.
+  - `look`: RT2 99.1 s and RT3 red. **But its why lines (capped at 40) did not reach the bridge**, so this run does not show the bridge stand coming back.
+  - The other checks went red in those runs too, as the faults spill over (RT1 in `stand` and `hold`, from cars shunted round the held one).
+- **The bridge, before against after**: before the fix, 3 of 3 south runs had the queue's front on stretches 1032>1031 or 1033>1032. After it, 0 of 2. That is a small count.
+- **South, after both fixes, two runs: still FAIL.**
+  - RT1 0.74 and 1.91 m. RT3 and RT5 ok in both. RT4 red in both (6 and 13 health).
+  - RT2 red in both (25.1 s and 42.6 s), now at the two-way arms' mouths, places 8 and 0. A Borg 220 leaving ends up at the same x as the entering lane, and meets the car let on (place 8, before the mouth rule) or the car held at the line (place 0, after it). The car at the line is in its lane: the leaver is not.
+- **North, two runs**: one `RBTRAFFIC: PASS`, and one FAIL on RT1 alone. A runabout was 1.5 m off at 168 s, and 35.8 m off at radius 53.3 by 180 s, still on its ring stretch 4>5. RT2 was green in both (3.1 s at worst).
+- `traffic`: `TRAFFIC: PASS` (172 s) with the new `_ahead`.
+- `load`: `LOAD: PASS` (`fixed=311`) after each script change.
+
+**Not verified**:
+- That the mouth rule helps: the place 8 head-on was in 2 of 4 runs before it, and in 0 of 1 run after. `--rbt-break=mouth` was not run.
+- That `look` fails on the bridge in a run of its own: see above.
+- `junctions` (point 7) was not run. Lake Town (point 5) and RT5 on the quiet arms (point 6) were not started.
+- What took the north runabout off the ring at 168 s: RT1 prints no why line.
+
+**Left for item 774**, in order:
+1. Long vehicles leaving at a two-way arm's mouth (places 0 and 8 of the south ring): the leaver ends up in the entering lane. Its exit steering needs mending, not only the give-way at the line. Then `rbtraffic_south` on.
+2. North's RT1 runaway at 168 s: add why lines for RT1, find it, and turn `rbtraffic_north` on after two green runs.
+3. Lake Town's RT1, RT2 and RT4. RT5 on the quiet arms and the lake rings.
+4. `junctions` as an executed six-arm run with a clean exit 0.
+5. The PC: the height `ways.height_on` gives on `col_6_2_bridge`'s stretch 1032>1031 is the land's, not the deck's.
+
+**Backlog**: item 774 stays open (above).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-20 21:51 (written; Codex's post in the plan doc's Conversation 19 at 21:50 relays it), **Canon: the brain chip.** walaby confirmed that the player receives a brain chip on release from quarantine. The game never tells the player everything the chip does; players piece it together through ordinary play. It is tied to the player's money, social credit score and how quickly the police identify them, and it works the other way too: the player can identify other people through an information HUD that shows their current emotional state. Its full capabilities stay open to speculation, including whether it has anything to do with people outside the perimeter turning feral. A design decision only (not his words verbatim; Codex's summary); nothing is queued and the builders stay on HOLD.

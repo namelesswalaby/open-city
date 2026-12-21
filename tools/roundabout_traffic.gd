@@ -8,9 +8,10 @@ extends Node
 ##       middle radius, from IN_AFTER m of arc after its middle is first over the ring's lane.
 ##   RT2 no standing: no car stands more than STAND s within 25 m of the lane, unless held at its
 ##       give-way line (ambient's "held": ring traffic within GAP); and none is held there more than
-##       GIVE_WAY_LIMIT s. A car ambient counts as waiting (its _at_lights: standing at a line or a light, or
-##       queued behind a car that is) is not standing either, up to QUEUE_LIMIT s (item 774's second pass:
-##       a queue back from a give-way line down an arm reached within 25 m of the lane).
+##       GIVE_WAY_LIMIT s. A car queued behind one held at its line is standing like any other: 8 s is the
+##       limit for it too (spec line 127; item 774's third pass took out Iteration 756's 50 s excuse for
+##       cars ambient counts as waiting, which Gemini rejected). Whether ambient counted it as waiting
+##       (_at_lights) and for how long is a diagnostic only, in the why lines and the RT2 summary.
 ##   RT3 the chosen exit: every car leaves by the exit it chose coming on, the first time it reaches
 ##       it, within EXIT_IN s of coming on.
 ##   RT4 no harm: no car loses health on the ring (on a stretch of it, or within ON_RING of its lane's
@@ -22,14 +23,17 @@ extends Node
 ## Ends "RBTRAFFIC: PASS" or "FAIL". Controls: --rbt-break=aim (the rings driven as before item 774:
 ## RT1 must FAIL), --rbt-break=lap (each car passes its exit once: RT3 must FAIL), --rbt-break=hold
 ## (the first car on is held still for 61 s: RT3 must FAIL on its time), --rbt-break=stand (the first car
-## on is held still for 9 s, not at a give-way line: RT2 must FAIL on its 8 s). Each switch may be given
-## more than once, one fault each: every one given is applied.
+## on, or the next one if hold has the first (each fault has a car of its own), is held still for 9 s, not at a give-way line: RT2 must FAIL on its 8 s). Each switch may be given
+## more than once, one fault each: every one given is applied. Two more are ambient's own (item 774's
+## third pass): --rbt-break=look (the look ahead from the stretch's height alone, as before: on the link
+## bridge from the south ring the front car met the land under the deck and stood) and --rbt-break=mouth
+## (a car comes on from an arm with one leaving by it in the mouth). Each why line follows the queue to its
+## front ("CHAIN") and says what the front car's look meets.
 
 const RUN := 180.0
 const LANE_OFF := 1.0
 const IN_AFTER := 5.0
 const STAND := 8.0
-const QUEUE_LIMIT := 50.0       # seconds a car may wait in a queue behind a line (two give-way limits)
 const EXIT_IN := 60.0
 const MIN_IN := 10
 const NEAR := 25.0
@@ -63,9 +67,7 @@ var came_on := 0
 var left_by_exit := 0
 var gone := 0
 var brk: Array = []             # the --rbt-break faults given, every one of them
-var held_car = null
-var held_pose: Transform3D
-var held_until := 0.0
+var holds: Array = []           # the hold and stand controls' cars: {"what", "for", "car", "pose", "until"}, each a car of its own
 var _stand := Vector3.INF
 var _whys := 0
 
@@ -138,7 +140,7 @@ func _run() -> void:
 	if came_on < MIN_IN:
 		fails["RT5"].append("only %d cars came on, %d needed" % [came_on, MIN_IN])
 	_say("RT1", "in the lane: worst %.2f m off its middle (%s) over %d samples (%.1f m allowed)" % [lane_worst, lane_worst_who, lane_samples, LANE_OFF])
-	_say("RT2", "no standing: longest stand %.1f s (%.0f allowed), longest held at the line %.1f s (%.0f allowed), longest in a queue behind one %.1f s (%.0f allowed)" % [stand_worst, STAND, held_worst, ambient.GIVE_WAY_LIMIT, queue_worst, QUEUE_LIMIT])
+	_say("RT2", "no standing: longest stand %.1f s (%.0f allowed), longest held at the line %.1f s (%.0f allowed), of that standing counted as waiting by ambient %.1f s (a diagnostic, not excused)" % [stand_worst, STAND, held_worst, ambient.GIVE_WAY_LIMIT, queue_worst])
 	_say("RT3", "the chosen exit: %d of %d cars on left by it, at most %.0f degrees round" % [left_by_exit, came_on, turned_most])
 	_say("RT4", "no harm on the ring")
 	_say("RT5", "movements seen %s; %d cars came on (%d taken out of the traffic while on)" % [moves_seen.keys(), came_on, gone])
@@ -188,13 +190,12 @@ func _on_ring(c: Dictionary) -> bool:
 
 
 func _watch(dt: float) -> void:
-	if held_car != null:
-		if is_instance_valid(held_car) and clock < held_until:
-			held_car.global_transform = held_pose
-			held_car.linear_velocity = Vector3.ZERO
-			held_car.angular_velocity = Vector3.ZERO
-		else:
-			held_car = null
+	for h: Dictionary in holds:
+		var hv = h["car"]
+		if is_instance_valid(hv) and clock < float(h["until"]):
+			hv.global_transform = h["pose"]
+			hv.linear_velocity = Vector3.ZERO
+			hv.angular_velocity = Vector3.ZERO
 	var mid: Vector2 = ring["c"]
 	var r0: float = ring["r"]
 	var alive: Dictionary = {}
@@ -224,12 +225,13 @@ func _watch(dt: float) -> void:
 			s["arm"] = ex[1] if not ex.is_empty() else null
 			came_on += 1
 			print("RBTRAFFIC on %.0f s: a %s from place %d (came from %s), chose place %d" % [clock, v.def_id, s["in"], c.get("came", "?"), s["exit"]])
-			if (brk.has("hold") or brk.has("stand")) and held_car == null and held_until == 0.0:
-				var hold_for := HOLD_FOR if brk.has("hold") else STAND_FOR
-				held_car = v
-				held_pose = v.global_transform
-				held_until = clock + hold_for
-				print("RBTRAFFIC break: a %s held still on the ring for %.0f s" % [v.def_id, hold_for])
+			# The hold and stand controls each take a car of their own (the first and the next one on), so
+			# given together neither masks the other (Codex row 117: one held car served both before).
+			for what in ["hold", "stand"]:
+				if brk.has(what) and not holds.any(func(h): return h["what"] == what or h["car"] == v):
+					var hold_for := HOLD_FOR if what == "hold" else STAND_FOR
+					holds.append({"what": what, "car": v, "pose": v.global_transform, "until": clock + hold_for})
+					print("RBTRAFFIC break %s: a %s held still on the ring for %.0f s" % [what, v.def_id, hold_for])
 		if on and s["left"] < 0.0:
 			s["turned"] = float(s["turned"]) + absf(d_ang)
 			turned_most = maxf(turned_most, rad_to_deg(s["turned"]))
@@ -267,20 +269,15 @@ func _watch(dt: float) -> void:
 				if float(c.get("held", 0.0)) > ambient.GIVE_WAY_LIMIT and fails["RT2"].size() < 40:
 					fails["RT2"].append("a %s held at its line %.0f s at %.0f s" % [v.def_id, c["held"], clock])
 				s["still"] = 0.0
-			elif ambient._at_lights.has(v):
-				s["still"] = 0.0
-				s["queued"] = float(s.get("queued", 0.0)) + dt
-				queue_worst = maxf(queue_worst, s["queued"])
-				if s["queued"] > QUEUE_LIMIT and not s.get("said_queued", false):
-					s["said_queued"] = true
-					fails["RT2"].append("a %s waited %.0f s in a queue at radius %.1f at %.0f s" % [v.def_id, QUEUE_LIMIT, r, clock])
 			else:
-				s["queued"] = 0.0
+				if ambient._at_lights.has(v):     # (a diagnostic only: how much of the stand ambient called waiting)
+					s["queued"] = float(s.get("queued", 0.0)) + dt
+					queue_worst = maxf(queue_worst, s["queued"])
 				s["still"] = float(s["still"]) + dt
 				stand_worst = maxf(stand_worst, s["still"])
 				if s["still"] > STAND and not s.get("said_still", false):
 					s["said_still"] = true
-					fails["RT2"].append("a %s stood %.0f s at radius %.1f at %.0f s (%s)" % [v.def_id, STAND, r, clock, "on the ring" if on else "off it"])
+					fails["RT2"].append("a %s stood %.0f s at radius %.1f at %.0f s (%s, %.0f s of it waiting by ambient)%s" % [v.def_id, STAND, r, clock, "on the ring" if on else "off it", float(s.get("queued", 0.0)), " [break " + ",".join(holds.filter(func(h): return h["car"] == v).map(func(h): return h["what"])) + "]" if holds.any(func(h): return h["car"] == v) else ""])
 					if _whys < 40:
 						_why(c, v, "stood")
 				if int(s["still"] / 5.0) != int((s["still"] - dt) / 5.0) and _whys < 40:
@@ -311,6 +308,52 @@ func _why(c: Dictionary, v: Node3D, what: String) -> void:
 		if is_instance_valid(u) and u != v and u.global_position.distance_to(v.global_position) < 12.0:
 			var q := Vector2(u.global_position.x, u.global_position.z) - mid
 			near.append("%s r %.1f at %.0f deg, %.1f m/s, %.1f m off, stretch %d>%d" % [u.def_id, q.length(), rad_to_deg(q.angle()), u.linear_velocity.length(), u.global_position.distance_to(v.global_position), index_of.get(o["a"], -1), index_of.get(o["b"], -1)])
+	var qb = c.get("q_by")
+	var behind := "nothing"
+	if qb != null and is_instance_valid(qb):
+		var qp: Vector3 = qb.global_position
+		var qr := Vector2(qp.x, qp.z) - mid
+		behind = "%s (%s) r %.1f at %.0f deg, %.1f m off, %.1f m/s, room %.1f%s" % [qb.get("def_id") if qb.get("def_id") != null else qb.name, qb.get_class(), qr.length(), rad_to_deg(qr.angle()),
+			qp.distance_to(v.global_position), qb.linear_velocity.length() if qb is RigidBody3D else 0.0, float(c.get("q_room", INF)), " waiting" if ambient._at_lights.has(qb) else ""]
+	near.append("BEHIND " + behind)
+	# Follow the queue to its front: each car's leader, where it stands and what it stands for (item 774's third pass).
+	var chain: Array = []
+	var at: Dictionary = c
+	for hop in 12:
+		var lead = at.get("q_by")
+		if lead == null or not is_instance_valid(lead):
+			chain.append("front: nothing ahead")
+			break
+		var lc: Dictionary = {}
+		for o: Dictionary in ambient.cars:
+			if o["node"] == lead:
+				lc = o
+		var lp: Vector3 = lead.global_position
+		if lc.is_empty():
+			# What the front car's look meets: where, how steep, against the road's height there and the land's.
+			var av = at.get("node") if at != c else v
+			var look := "?"
+			if av != null and is_instance_valid(av):
+				var fw: Vector3 = (av.global_basis.z * Vector3(1, 0, 1)).normalized()
+				var from: Vector3 = av.global_position + fw * 2.4
+				from.y = ambient._road_y(city, at, from) + 0.7
+				var to: Vector3 = av.global_position + fw * 6.4
+				to.y = ambient._road_y(city, at, to) + 0.7
+				var q := PhysicsRayQueryParameters3D.create(from, to)
+				q.exclude = [av.get_rid()]
+				var hit: Dictionary = av.get_world_3d().direct_space_state.intersect_ray(q)
+				var w = city.way_of(at["a"], at["b"])
+				look = "car at y %.2f, look from %s to %s, way %s%s, hit %s" % [av.global_position.y, from, to, w["name"] if w != null else "-", " (deck)" if w != null and w.get("deck", false) else "",
+					("at %s normal %s, land there %.2f" % [hit["position"], hit["normal"], city.height(hit["position"].x, hit["position"].z)]) if not hit.is_empty() else "nothing"]
+			chain.append("front: %s (not traffic) at %s; %s" % [lead.name, lp.round(), look])
+			break
+		chain.append("%s at %s %.1f m/s stretch %s>%s line '%s' held %.0f%s room %.1f" % [lead.def_id, lp.round(), lead.linear_velocity.length(), lc["a"], lc["b"], lc.get("line", ""), float(lc.get("held", 0.0)),
+			" waiting" if ambient._at_lights.has(lead) else "", float(lc.get("q_room", INF))])
+		if lead == v or is_same(lc, c):
+			chain.append("a loop")
+			break
+		at = lc
+	near.append("CHAIN " + " | ".join(chain))
 	print("RBTRAFFIC why %.1f s: a %s %s at r %.1f, %.0f deg, heading %.0f deg, %.1f m/s, stretch %s>%s (%d>%d) next %s, line '%s', back %.1f, dodge %.1f, still %.1f, round %s, waiting %s; steer %.2f throttle %.2f brake %.2f; near: %s" % [
 		clock, v.def_id, what, p.length(), rad_to_deg(p.angle()), rad_to_deg(Vector2(-v.global_basis.z.x, -v.global_basis.z.z).angle()), v.linear_velocity.length(),
 		c["a"], c["b"], index_of.get(c["a"], -1), index_of.get(c["b"], -1), c["next"], c.get("line", ""), c["back"], c["dodge"], c["still"], c.get("round") != null, ambient._at_lights.has(v),

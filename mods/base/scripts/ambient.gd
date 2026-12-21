@@ -171,7 +171,7 @@ var _sizes_of: Dictionary = {}  # junction -> (how far from its middle its lines
 const RING_LOOK := 5.5          # metres along the ring's arc a car aims ahead of itself
 const RING_OUT_AT := 5.0        # metres before its exit's place a car turns off the ring onto its exit
 var _rings: Dictionary = {}     # way index -> {"c": the ring's middle (x, z), "r": its lane's middle radius, "index"}
-var rbt_break: Array = []       # tests only (tools/roundabout_traffic.gd), every --rbt-break= given: "aim" drives the rings as before item 774; "lap" passes the chosen exit once
+var rbt_break: Array = []       # tests only (tools/roundabout_traffic.gd), every --rbt-break= given: "aim" drives the rings as before item 774; "lap" passes the chosen exit once; "look" starts _ahead's look at the stretch's height alone; "mouth" lets a car on from an arm with one leaving by it
 
 
 func _ready() -> void:
@@ -1261,6 +1261,8 @@ func _drive(main: Node, delta: float) -> void:
 		if not leader.is_empty() and room < 14.0 and leader["node"].linear_velocity.length() < 3.0:
 			queued = true                 # (standing or creeping behind it: waiting in a queue, not stuck)
 			thing = leader["node"] if thing == null else thing
+		c["q_by"] = thing                 # (what it waits behind, and the room to it: tools/roundabout_traffic.gd's why lines)
+		c["q_room"] = room
 		# How fast for this road, this driver and this car; slowing in good time for the junction.
 		var cruise: float = city.road_speed(c["a"], c["b"]) * wet_pace
 		var corner: float = CORNER * c["corner"] * lerpf(1.0, c["wet_speed"], wet_k)
@@ -1493,7 +1495,7 @@ func _drive(main: Node, delta: float) -> void:
 				# cars in the junction at once. A junction blocked for good still frees: its first car goes.
 				if first:
 					c["first_for"] = float(c.get("first_for", 0.0)) + dt
-				var turn: bool = first and _junction_free(j, v, all_cars, city, sizes)
+				var turn: bool = first and _junction_free(j, v, all_cars, city, sizes, c["a"])
 				if (turn and c["held"] >= c["pause"]) or float(c.get("first_for", 0.0)) > (GIVE_WAY_LIMIT if kind == "give_way" else WAIT_LIMIT):
 					if not turn:
 						stats["went_anyway"] += 1
@@ -2103,9 +2105,17 @@ func _hairpin_target(city: Node, c: Dictionary, p: Vector3, aside: float) -> Arr
 ## will not stop is a few seconds away: traffic on a road with no line of its own (or one
 ## standing at the junction's mouth, waiting to turn across the road), or a player's car
 ## heading in at speed.
-func _junction_free(j: Vector2i, me: Node3D, all_cars: Array, city: Node, sizes: Vector2) -> bool:
+func _junction_free(j: Vector2i, me: Node3D, all_cars: Array, city: Node, sizes: Vector2, from_arm = null) -> bool:
 	var mid: Vector3 = city.corner_pos(j)
 	var bx: float = sizes.y
+	# At a ring's place, a car coming on from a two-way arm gives way to one leaving by that arm until the
+	# leaver is past its line (RING_LEAVE_CLEAR beyond it): a long vehicle turning off swings across the
+	# mouth, and the car let on met it head on there and both stood (item 774's third pass, RT4 and RT2).
+	if from_arm != null and not rbt_break.has("mouth") and _ring_place(city, j):
+		for o in cars:
+			var node = o["node"]
+			if is_instance_valid(node) and node != me and o["a"] == j and o["b"] == from_arm and _off(node, mid) < sizes.x + RING_LEAVE_CLEAR:
+				return false
 	if _crossing.has(j):
 		var other: Dictionary = _crossing[j]
 		var node = other["node"]
@@ -2133,6 +2143,15 @@ func _junction_free(j: Vector2i, me: Node3D, all_cars: Array, city: Node, sizes:
 		if going.length() > 3.0 and to.length() < bx + going.length() * GAP and going.dot(to) > 0.9 * going.length() * to.length():
 			return false
 	return true
+
+
+const RING_LEAVE_CLEAR := 4.0    # metres past the line a car leaving a ring by an arm must be before one comes on from that arm
+## Is this junction a place on a roundabout (a ring way's stretch meets it)?
+func _ring_place(city: Node, j: Vector2i) -> bool:
+	for n: Vector2i in city.arms(j):
+		if not _ring(city, city.way_of(j, n)).is_empty():
+			return true
+	return false
 
 
 ## How far a vehicle is from the middle of a junction on the flat (item 257): from its middle for a car,
@@ -2375,6 +2394,7 @@ func _build_walkers() -> void:
 ## What is in the road just ahead of this car (null if nothing). The road itself
 ## rising ahead at the foot of a hill does not count. `c`, the car's entry, is given on a
 ## way: then the looks hug the road (a bridge's deck), not the land under it.
+const LOOK_FALL := 0.15          # the steepest a road falls, a metre along, for where _ahead's look may lie below the car
 func _ahead(v: Node3D, speed: float, city: Node, c: Dictionary = {}) -> Object:
 	# Look along the road, not along the car: at the top of a hill a car points at the sky,
 	# and at the start of a drop it looks clean over whatever is below. Two straight looks,
@@ -2385,11 +2405,18 @@ func _ahead(v: Node3D, speed: float, city: Node, c: Dictionary = {}) -> Object:
 	var nose := 2.4                   # (from near the nose: a bus is long, and someone at its front was behind a look begun 2.4 m from its middle)
 	if v.get("body_size") is Vector3:
 		nose = maxf(2.4, v.body_size.z * 0.5 - 1.0)
+	# Never below what the car itself stands on, less what a road could fall over the distance (LOOK_FALL a
+	# metre): on the east end's link bridge (col_6_2_bridge) the stretch's height is the land's, 2 to 5 m
+	# under the deck, and the look began inside the bank under it, met the ground and held the front car of
+	# the queue from the south ring for good, with the road clear (item 774's third pass).
+	# (--rbt-break=look: the look as before, from the stretch's height alone.)
+	var floor_y: float = -INF if rbt_break.has("look") else v.global_position.y - 0.5
 	var from: Vector3 = v.global_position + forward * nose
-	from.y = _road_y(city, c, from) + 0.7
+	from.y = maxf(_road_y(city, c, from), floor_y - LOOK_FALL * nose) + 0.7
 	for part in 2:
-		var to: Vector3 = v.global_position + forward * (nose + reach * (part + 1) * 0.5)
-		to.y = _road_y(city, c, to) + 0.7
+		var ahead: float = nose + reach * (part + 1) * 0.5
+		var to: Vector3 = v.global_position + forward * ahead
+		to.y = maxf(_road_y(city, c, to), floor_y - LOOK_FALL * ahead) + 0.7
 		var q := PhysicsRayQueryParameters3D.create(from, to)
 		q.exclude = [v.get_rid()]
 		var hit: Dictionary = space.intersect_ray(q)
