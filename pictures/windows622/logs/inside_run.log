@@ -1,0 +1,19 @@
+Godot Engine v4.7.2.stable.steam.ed1daf0bf - https://godotengine.org
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3060
+
+Mods: 7 loaded, 74 spawnable things, 3 maps, 0 refused, from res://mods
+OPENCITY START process 4420, debug build (Godot's editor program), switches: <folder> -- --solo --map=base:region --weather=rain --time=22 --rule=base:active_ragdoll=1 --w622=inside
+MAP base:region
+[example] player 1 joined
+TRAINS circuit ditch_line n=15 built in 85 ms
+TRAINS circuit megacorp_wendwater n=1 built in 0 ms
+W622 mode inside, rule true, hour 22.0, weather true
+W622 square (-64, 78) loaded after 0.5 s: true
+BUSES route base:town_line (Town line): 6 stops, a loop of 20 streets, 2000 m
+W622 SHOT gullys: cafe at (-6415.8, 31.6, 7788.0), player at (-6421.0, 31.68048, 7788.9) (floor 31.60), size (1920, 1080)
+W622 square (-64, 76) loaded after 0.0 s: true
+W622 SHOT plain_cafe: cafe at (-6411.8, 31.4871, 7613.0), player at (-6417.0, 31.56724, 7613.9) (floor 31.49), size (1920, 1080)
+BAKE GROUNDS: 0 squares' heights read from their files (files opened in 0.0 ms in all); street things put back from 0 (0.0 ms in all); trees put back from 0 (0.0 ms in all); buildings put back from 0 (0.0 ms in all; the most in one frame 0.00, ; at most 0 frames a square)
+BAKE STREETS: 0 read from their files in 0.0 ms (slowest 0.00 ms, ); 122 kept as built, written in 578.3 ms (slowest 16.50 ms); 124 stale; refused: { "buildings: a node with a script (res://core/blocks/night_glass.gd)": 31, "buildings: a node with a script (res://core/blocks/glow.gd)": 2, "buildings: a node of a kind not kept (CPUParticles3D)": 1 }; stamps worked out 122 (2.01 ms each, most 23.13), index not trusted; files refused and deleted: none
+BAKE HASHES: 298 model and scene files read for the stamps in 82.0 ms (most 1.9 ms, bank_tower.glb)
+BAKE AHEAD: play began at the title's world (0 of 0 dear squares, 0 of 0 stamps); world part 121.4 ms; title: 252 dear squares (1 baked, 1 fresh, 13 the loader's, 0 refused), 14 stamps worked out, 0.0 ms over 0 frames (most 0.0); idle: 294 pieces, 0 squares baked, 0 checked fresh, 2 let go half built, 108.8 ms (most 9.93, dear (-69, 68)); the stage at the end: stamps

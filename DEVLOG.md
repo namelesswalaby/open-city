@@ -77133,6 +77133,38 @@ Item 687b-1, Codex's preflight (plan-sheet row 150), made a required bar by Gemi
 
 **Not verified**: P1 is measured headless, where there is no human rig: the skin drawn from the parts with a window is not judged. Its 0.000 m says the passive bodies start exactly at the pose; whether the joints then snap (Jolt measuring the limits from the pose) is not seen. The rest as in Windows 620.
 
+## Windows 622 (2026-12-21 12:53): Wet night at Gully's, windowed: frame time, the stagger on film, and inside at night beside a plain café
+
+*Written by Claude, on the PC.*
+
+Gemini's order before walaby's music video (New Crucible row 133 point 4, the bar in rows 131 and 137; the go at row 161 added a car hit and a blast). Pictures and measurements only: no game file changed, and the version stays 0.1.747. Everything was taken by a scratch tool kept outside the repository (its text is in `pictures/windows622/logs/take.gd.txt`). It instances `core/main.tscn` like `tools/stagger.tscn` does, then puts its own camera at Gully's (square [-64, 78], `OutFastFood` of `oxgate_strip_3e`). Every run used `--solo --map=base:region --weather=rain --time=22 --rule=base:active_ragdoll=1`, with traffic and people at the game's own numbers. Before each of the five launches the copy check read 0. Only one of my runs went at a time. At the start one other copy was running, a teammate's headless check from another folder; it had finished before my first launch.
+
+**Measured: live frame time** (RTX 3060, D3D12, Godot 4.7.2 tools build, borderless window 1920 × 1080, `--disable-vsync`, no movie writer, the HUD on). The camera stood at Windows 402's street view of Gully's, matched by eye ([the view](pictures/windows622/perf_street_view.png)). The tool waited 20 s to settle, then sampled 35 s. The scene held 6 people and 58 vehicles.
+
+| run | frames | p50 ms | p99 ms | worst ms | frames over 16.7 ms | draw calls p50 / p99 / max | GPU ms p50 / p99 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 3,393 | 10.98 | 16.92 | 46.93 | 42 | 1,434 / 1,618 / 1,618 | 2.77 / 4.64 |
+| 2 | 4,070 | 9.54 | 14.13 | 71.99 | 6 | 1,508 / 1,585 / 1,585 | 2.34 / 3.67 |
+
+The targets are 16.7 ms p99 and 4,150 draw calls. These numbers are reported, not judged. The GPU is a small part of each frame, so most of the frame time is the CPU. Run 2's per-frame times are in `logs/perf_run2_frames.csv`. Run 1's file was overwritten by run 2.
+
+**The stagger on film** (Godot's movie writer at 30 fps, the HUD hidden, the game alone). The movie writer took 1152 × 648, the project's base size, as Windows 618's films did. `--resolution` did not change it.
+- [The shove](pictures/windows622/stagger_shove.mp4) (10.0 s, [frames](pictures/windows622/stagger_shove_frames.jpg), [hand-over close-up](pictures/windows622/stagger_shove_handover_frames.jpg)). A person 14 m from the camera, on the paving in front of Gully's, is knocked down by the player's own `_bump_down`. The player's run is scripted at 5 m/s toward the shop. The shove is at clip frame 90 (movie frame 541). They stagger on their feet for 1.5 s, taking steps toward the shop's front, then go loose (handed over once, at about movie frame 589). What I see: **no straight-pose flash**. There is no frame of standing straight at the hand-over. **A snap: probably yes, small.** Between movie frames 589 and 590 the upper body pitches forward at the waist and the head drops in one frame. At 14 m it is about 5 pixels, so I cannot tell a joint snap from a fast fall. **Clipping: not visible, not ruled out.** They end slumped forward over the window sill against the shop front, still on their feet at +3.7 s, held up by the wall rather than falling to the ground. The camera is in front, so how deep the head goes into the glass cannot be seen.
+- [A blast](pictures/windows622/stagger_blast.mp4) (7 s, [frames](pictures/windows622/stagger_blast_frames.jpg)), staged with `combat.explode` 4 m from a person, using low harm, push and throw (`{"radius": 6, "damage": 15, "throw": 6, "push": 600}`). The Stagger node built a powered body (built 1, handed 1). On film the person takes no step: they tip stiff at +0.2 s, are flat in the air at +0.3 s and lie on the ground by +0.5 s. The camera shakes on the burst.
+- A car hit (`stagger_car_not_legible.mp4`). A sedan driven at 4 m/s into a person at the right of the frame. The log shows a stagger of 1.5 s and then a hand-over (built 2, handed 2), but on film the person stands in the dark by the centre's sign and cannot be read. It is kept only as a record. It needs a reshoot with the person in the lit paving.
+
+**Inside at night** (22:00, rain, 1920 × 1080, the same camera from the door toward the counter, the player standing in frame). [Gully's](pictures/windows622/night_inside_gullys.png) beside [the unchanged kit café of `oxgate_strip_1e`](pictures/windows622/night_inside_plain_cafe_strip_1e.png), same orientation, 175 m along the strip.
+- Gully's room is bright and warm: back wall RGB about 141/124/106 and floor 113/100/88. The plain café is night-dark and blue-grey: back wall 33/31/32 and floor 43/46/53.
+- The player is **the same in both**: shirt 31/34/52 in both, face 31/30/31 against 33/32/34. So in Gully's the player keeps the night shading of the street, standing dark inside a lit room.
+- This points to **the room's own night fill** (`gullys_finish.gd`, the night EMISSION terms) as the cause of what walaby saw. The fill brightens the room's surfaces by emission and does not light the people in it, so the player looks like their night self against it. It does not point to the darker glass: the glass is not in the shot except the side window, which reads dark from inside in both cafés. It does not point to the player's own material: that matches the plain café exactly. Nothing was fixed.
+
+**Not verified**
+- Frame time with a player walking or driving, with the HUD hidden, or in an exported build. Each figure comes from one 35 s sample, and the two runs differ by about 15% at p50.
+- The film at 1920 × 1080: the movie writer's size was not changed.
+- Whether the hand-over's one-frame pitch is a joint snap: it needs a closer camera. Whether the slumped body is inside the glass: it needs a side camera.
+- The car hit on film. A blast that lets someone take a step: at this throw, the powered body never stood.
+- A guest's view of any of it.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-20 21:51 (written; Codex's post in the plan doc's Conversation 19 at 21:50 relays it), **Canon: the brain chip.** walaby confirmed that the player receives a brain chip on release from quarantine. The game never tells the player everything the chip does; players piece it together through ordinary play. It is tied to the player's money, social credit score and how quickly the police identify them, and it works the other way too: the player can identify other people through an information HUD that shows their current emotional state. Its full capabilities stay open to speculation, including whether it has anything to do with people outside the perimeter turning feral. A design decision only (not his words verbatim; Codex's summary); nothing is queued and the builders stay on HOLD.

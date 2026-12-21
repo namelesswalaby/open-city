@@ -1,0 +1,248 @@
+extends Node
+## Scratch tool (Windows 622, not in the repository): the wet-night take at Gully's.
+##   --w622=perf   street view, 20 s settle, 35 s of frame times (run with --disable-vsync, no movie)
+##   --w622=film   a person shoved in front of Gully's, staggers, falls (run with --write-movie)
+##   --w622=inside Gully's from the door to the counter, then the kit cafe of oxgate_strip_1e, same angle
+## Always with --solo --map=base:region --weather=rain --time=22 --rule=base:active_ragdoll=1
+
+const GULLYS := Vector2i(-64, 78)
+const PLAIN := Vector2i(-64, 76)
+
+var main: Node
+var cam: Camera3D
+var mode := "perf"
+var out := "res://.test/w622/"
+
+
+func _ready() -> void:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--w622="):
+			mode = a.get_slice("=", 1)
+	call_deferred("run")
+
+
+func wait_s(s: float) -> void:
+	await get_tree().create_timer(s).timeout
+
+
+func say(t: String) -> void:
+	print("W622 %s" % t)
+
+
+func cafe_of(k: Vector2i) -> Node3D:
+	var cell: Dictionary = main.city.cells.get(k, {})
+	var root = cell.get("root")
+	if root == null:
+		return null
+	var f := (root as Node).get_node_or_null("OutFastFood")
+	if f == null:
+		f = (root as Node).find_child("OutFastFood", true, false)
+	return f as Node3D
+
+
+func hide_ui() -> void:
+	for n in main.find_children("*", "CanvasLayer", true, false):
+		n.visible = false
+	if main.get("hud") != null:
+		main.hud.visible = false
+
+
+func go_to(k: Vector2i) -> Node3D:
+	var me: Node3D = main.local_player()
+	var p := Vector3(k.x * 100.0, 0.0, k.y * 100.0)
+	p.y = main.city.stand_on(p) + 2.0
+	cam.global_position = p + Vector3(0, 40, 0)
+	cam.look_at(p, Vector3.FORWARD)
+	me.teleport(p)
+	var t := 0.0
+	var c: Node3D = null
+	while t < 120.0:
+		c = cafe_of(k)
+		if c != null and main.city.is_loaded(k):
+			break
+		await wait_s(0.5)
+		t += 0.5
+		if int(t * 2) % 20 == 0:
+			var cell: Dictionary = main.city.cells.get(k, {})
+			say("waiting %.0f s: cell known %s, root %s, block %s, player at %s" % [t, not cell.is_empty(), cell.get("root"), cell.get("block_id"), me.global_position])
+	say("square %s loaded after %.1f s: %s" % [k, t, c != null])
+	return c
+
+
+func place(c: Node3D, from: Vector3, at: Vector3) -> void:
+	cam.global_position = c.global_transform * from
+	cam.look_at(c.global_transform * at, Vector3.UP)
+
+
+func ground(c: Node3D, local: Vector3) -> Vector3:
+	var w := c.global_transform * local
+	w.y = main.city.stand_on(w)
+	return w
+
+
+func run() -> void:
+	main = get_parent()
+	get_tree().create_timer(500.0).timeout.connect(func():
+		say("timed out")
+		get_tree().quit(1))
+	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_BORDERLESS, true)
+	DisplayServer.window_set_position(Vector2i(0, 0))
+	DisplayServer.window_set_size(Vector2i(1920, 1080))
+	while not main.in_game or main.local_player() == null or main.city == null:
+		await get_tree().physics_frame
+	Net.ui_open = false
+	cam = Camera3D.new()
+	cam.fov = 60.0
+	cam.far = 4000.0
+	main.add_child(cam)
+	cam.current = true
+	say("mode %s, rule %s, hour %s, weather %s" % [mode, Rules.get_value("base:active_ragdoll"), Rules.get_value("base:time_of_day"), Rules.get_value("base:weather")])
+	var c := await go_to(GULLYS)
+	if c == null:
+		say("no cafe at Gully's"); get_tree().quit(1); return
+	var me: Node3D = main.local_player()
+	if mode == "perf":
+		me.teleport(ground(c, Vector3(-6.0, 0, 36.0)) + Vector3(0, 1.0, 0))
+		place(c, Vector3(-4.0, 1.7, 30.0), Vector3(0.0, 4.0, 3.0))
+		await wait_s(20.0)
+		await perf()
+	elif mode == "film":
+		hide_ui()
+		me.teleport(ground(c, Vector3(0.2, 0, 14.2)) + Vector3(0, 1.0, 0))
+		place(c, Vector3(2.0, 2.0, 27.0), Vector3(0.5, 0.9, 14.0))
+		await wait_s(15.0)
+		await film(c, me)
+	elif mode == "film2":
+		hide_ui()
+		me.teleport(ground(c, Vector3(-6.0, 0, 26.0)) + Vector3(0, 1.0, 0))
+		place(c, Vector3(2.0, 2.0, 27.0), Vector3(0.5, 0.9, 14.0))
+		await wait_s(10.0)
+		await film2(c)
+	elif mode == "inside":
+		hide_ui()
+		await inside(c, me, "gullys")
+		var c2 := await go_to(PLAIN)
+		if c2 != null:
+			await inside(c2, main.local_player(), "plain_cafe")
+	get_tree().quit(0)
+
+
+func perf() -> void:
+	var vp := get_viewport().get_viewport_rid()
+	RenderingServer.viewport_set_measure_render_time(vp, true)
+	var times: Array = []
+	var draws: Array = []
+	var gpu: Array = []
+	var last := Time.get_ticks_usec()
+	var start := last
+	while Time.get_ticks_usec() - start < 35_000_000:
+		await get_tree().process_frame
+		var now := Time.get_ticks_usec()
+		times.append((now - last) / 1000.0)
+		last = now
+		draws.append(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
+		gpu.append(RenderingServer.viewport_get_measured_render_time_gpu(vp))
+	var s := times.duplicate(); s.sort()
+	var d := draws.duplicate(); d.sort()
+	var g := gpu.duplicate(); g.sort()
+	var n := s.size()
+	var people := get_tree().get_nodes_in_group("npcs").size()
+	var cars := get_tree().get_nodes_in_group("vehicles").size()
+	say("window %s, render texture %s, screen %s" % [DisplayServer.window_get_size(), get_viewport().get_texture().get_size(), DisplayServer.screen_get_size()])
+	get_viewport().get_texture().get_image().save_png(out + "perf_view.png")
+	say("viewport %s, frames %d over %.1f s" % [get_viewport().get_visible_rect().size, n, (last - start) / 1e6])
+	say("FRAME ms p50 %.2f p99 %.2f worst %.2f mean %.2f; over 16.7 ms: %d" % [s[n / 2], s[int(n * 0.99)], s[n - 1], s.reduce(func(a, b): return a + b) / n, s.filter(func(x): return x > 16.7).size()])
+	say("DRAWS p50 %d p99 %d max %d" % [d[n / 2], d[int(n * 0.99)], d[n - 1]])
+	say("GPU ms p50 %.2f p99 %.2f max %.2f" % [g[n / 2], g[int(n * 0.99)], g[n - 1]])
+	say("people %d, vehicles %d, fps monitor %.1f" % [people, cars, Engine.get_frames_per_second()])
+	var f := FileAccess.open(out + "perf_frames.csv", FileAccess.WRITE)
+	f.store_line("frame_ms,draw_calls,gpu_ms")
+	for i in n:
+		f.store_line("%.3f,%d,%.3f" % [times[i], draws[i], gpu[i]])
+
+
+func person(c: Node3D, local: Vector3, pick: int) -> Node:
+	var at := ground(c, local) + Vector3(0, 0.86, 0)
+	return main.spawn_entity({"id": "base:pedestrian", "xform": Transform3D(Basis(), at), "path": [at],
+		"pick": pick, "nerve": 0.9, "temper": 0.1, "fighter": false, "armed": false, "transient": true})
+
+
+func watch(p: Node, what: String, secs: float) -> void:
+	var s: Node = null
+	var n := int(secs * 60.0)
+	for i in n:
+		await get_tree().physics_frame
+		s = main.get_node_or_null("Stagger")
+		if i % 6 == 0 and i < 120:
+			say("%s t %.2f s frame %d: staggering %s, loose %s, dead %s, stats %s" % [what, i / 60.0, Engine.get_frames_drawn(), p.staggering if is_instance_valid(p) else "-",
+				(p._limp.active if p._limp else false) if is_instance_valid(p) else "-", p.dead if is_instance_valid(p) else "-", s.stats if s else {}])
+	say("%s END frame %d; stats %s" % [what, Engine.get_frames_drawn(), s.stats if s else {}])
+
+
+func film(c: Node3D, me: Node3D) -> void:
+	var a := person(c, Vector3(1.0, 0, 13.0), 622)
+	var b := person(c, Vector3(-4.0, 0, 15.0), 623)
+	var d := person(c, Vector3(4.5, 0, 16.5), 624)
+	await wait_s(2.5)
+	for q in [a, b, d]:
+		say("person at %.1f m from camera, seat '%s'" % [q.global_position.distance_to(cam.global_position), q.seat])
+	# 1. The shove: the player runs into them from the camera's side.
+	var way: Vector3 = (c.global_transform.basis * Vector3(0, 0, -1)).normalized()
+	me.foot_v = way * 5.0
+	say("SHOVE at movie frame %d" % Engine.get_frames_drawn())
+	a._bump_down(me)
+	me.foot_v = Vector3.ZERO
+	await watch(a, "shove", 7.0)
+	# 2. A small blast 4 m to the far side of b (staged: low harm, low throw).
+	var burst := ground(c, Vector3(-4.0, 0, 11.0)) + Vector3(0, 0.3, 0)
+	say("BLAST at movie frame %d" % Engine.get_frames_drawn())
+	var hurt: int = main.combat.explode(burst, {"radius": 6.0, "damage": 15.0, "throw": 6.0, "push": 600.0}, 0, "")
+	say("blast hurt %d" % hurt)
+	await watch(b, "blast", 7.0)
+	# 3. A car at 4 m/s into d, from the side.
+	var from := ground(c, Vector3(11.0, 0, 16.5)) + Vector3(0, 0.8, 0)
+	var dir: Vector3 = (d.global_position - from); dir.y = 0.0; dir = dir.normalized()
+	var car: Node3D = main.spawn_entity({"id": "base:sedan", "xform": Transform3D(Basis.looking_at(dir, Vector3.UP), from), "transient": true})
+	await get_tree().physics_frame
+	say("CAR at movie frame %d" % Engine.get_frames_drawn())
+	for i in 90:
+		if car is RigidBody3D:
+			car.linear_velocity = Vector3(dir.x * 4.0, car.linear_velocity.y, dir.z * 4.0)
+		await get_tree().physics_frame
+		if i % 6 == 0:
+			say("car t %.2f s frame %d: car at %.1f m, staggering %s, loose %s" % [i / 60.0, Engine.get_frames_drawn(), car.global_position.distance_to(d.global_position), d.staggering, d._limp.active if d._limp else false])
+	await watch(d, "car", 5.0)
+
+
+func film2(c: Node3D) -> void:
+	var b := person(c, Vector3(-1.5, 0, 16.0), 633)
+	var d := person(c, Vector3(2.5, 0, 18.5), 634)
+	await wait_s(2.5)
+	var burst := ground(c, Vector3(-5.5, 0, 16.0)) + Vector3(0, 0.3, 0)
+	say("BLAST at movie frame %d, person %.1f m from it" % [Engine.get_frames_drawn(), b.global_position.distance_to(burst)])
+	var hurt: int = main.combat.explode(burst, {"radius": 6.0, "damage": 15.0, "throw": 6.0, "push": 600.0}, 0, "")
+	say("blast hurt %d" % hurt)
+	await watch(b, "blast", 6.0)
+	var from := ground(c, Vector3(10.5, 0, 18.5)) + Vector3(0, 0.8, 0)
+	var dir: Vector3 = (d.global_position - from); dir.y = 0.0; dir = dir.normalized()
+	var car: Node3D = main.spawn_entity({"id": "base:sedan", "xform": Transform3D(Basis.looking_at(dir, Vector3.UP), from), "transient": true})
+	await get_tree().physics_frame
+	say("CAR at movie frame %d" % Engine.get_frames_drawn())
+	for i in 240:
+		var dist := car.global_position.distance_to(d.global_position)
+		if car is RigidBody3D and dist > 2.6:
+			car.linear_velocity = Vector3(dir.x * 4.0, car.linear_velocity.y, dir.z * 4.0)
+		await get_tree().physics_frame
+		if i % 6 == 0:
+			say("car t %.2f s frame %d: car at %.1f m, staggering %s, loose %s, stats %s" % [i / 60.0, Engine.get_frames_drawn(), dist, d.staggering, d._limp.active if d._limp else false, main.get_node_or_null("Stagger").stats if main.get_node_or_null("Stagger") else {}])
+	await watch(d, "car", 3.0)
+
+
+func inside(c: Node3D, me: Node3D, name: String) -> void:
+	var floor_y := c.global_position.y
+	me.teleport(c.global_transform * Vector3(0.9, 0.3, 5.2))
+	place(c, Vector3(0.0, 1.6, 8.3), Vector3(0.0, 1.35, -3.0))
+	await wait_s(8.0)
+	var img := get_viewport().get_texture().get_image()
+	img.save_png(out + "inside_%s.png" % name)
+	say("SHOT %s: cafe at %s, player at %s (floor %.2f), size %s" % [name, c.global_position, me.global_position, floor_y, img.get_size()])

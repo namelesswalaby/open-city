@@ -1,0 +1,113 @@
+Godot Engine v4.7.2.stable.steam.ed1daf0bf - https://godotengine.org
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3060
+
+Movie Maker mode enabled, recording movie in 1152×648 @ 30 FPS...
+Mods: 7 loaded, 74 spawnable things, 3 maps, 0 refused, from res://mods
+OPENCITY START process 39896, debug build (Godot's editor program), switches: <folder> -- --solo --map=base:region --weather=rain --time=22 --rule=base:active_ragdoll=1 --w622=film2
+MAP base:region
+[example] player 1 joined
+TRAINS circuit ditch_line n=15 built in 85 ms
+TRAINS circuit megacorp_wendwater n=1 built in 0 ms
+W622 mode film2, rule true, hour 22.0, weather true
+W622 square (-64, 78) loaded after 0.5 s: true
+BUSES route base:town_line (Town line): 6 stops, a loop of 20 streets, 2000 m
+W622 BLAST at movie frame 391, person 4.0 m from it
+W622 blast hurt 1
+W622 blast t 0.00 s frame 392: staggering true, loose false, dead false, stats { "asked": 1, "built": 0, "passive": 0, "evicted": 0, "handed": 0, "most_at_once": 0 }
+W622 blast t 0.10 s frame 395: staggering true, loose false, dead false, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 0, "most_at_once": 1 }
+W622 blast t 0.20 s frame 398: staggering true, loose false, dead false, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 0, "most_at_once": 1 }
+W622 blast t 0.30 s frame 401: staggering true, loose false, dead false, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 0, "most_at_once": 1 }
+W622 blast t 0.40 s frame 404: staggering true, loose false, dead false, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 0, "most_at_once": 1 }
+W622 blast t 0.50 s frame 407: staggering true, loose false, dead false, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 0, "most_at_once": 1 }
+W622 blast t 0.60 s frame 410: staggering true, loose false, dead false, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 0, "most_at_once": 1 }
+W622 blast t 0.70 s frame 413: staggering false, loose true, dead false, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W622 blast t 0.80 s frame 416: staggering false, loose true, dead false, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W622 blast t 0.90 s frame 419: staggering false, loose true, dead false, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W622 blast t 1.00 s frame 422: staggering false, loose true, dead false, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W622 blast t 1.10 s frame 425: staggering false, loose true, dead false, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W622 blast t 1.20 s frame 428: staggering false, loose true, dead false, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W622 blast t 1.30 s frame 431: staggering false, loose true, dead false, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W622 blast t 1.40 s frame 434: staggering false, loose true, dead false, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W622 blast t 1.50 s frame 437: staggering false, loose true, dead false, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W622 blast t 1.60 s frame 440: staggering false, loose true, dead false, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W622 blast t 1.70 s frame 443: staggering false, loose true, dead false, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W622 blast t 1.80 s frame 446: staggering false, loose true, dead false, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W622 blast t 1.90 s frame 449: staggering false, loose true, dead false, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W622 blast END frame 571; stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W622 CAR at movie frame 572
+W622 car t 0.00 s frame 572: car at 7.0 m, staggering false, loose false, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W622 car t 0.10 s frame 575: car at 6.5 m, staggering false, loose false, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W622 car t 0.20 s frame 578: car at 5.9 m, staggering false, loose false, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W622 car t 0.30 s frame 581: car at 5.4 m, staggering false, loose false, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W622 car t 0.40 s frame 584: car at 4.9 m, staggering false, loose false, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W622 car t 0.50 s frame 587: car at 4.5 m, staggering false, loose false, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W622 car t 0.60 s frame 590: car at 4.0 m, staggering false, loose false, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W622 car t 0.70 s frame 593: car at 3.5 m, staggering false, loose false, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W622 car t 0.80 s frame 596: car at 3.2 m, staggering false, loose false, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W622 car t 0.90 s frame 599: car at 3.0 m, staggering false, loose false, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W622 car t 1.00 s frame 602: car at 2.8 m, staggering false, loose false, stats { "asked": 1, "built": 1, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W622 car t 1.10 s frame 605: car at 2.7 m, staggering true, loose false, stats { "asked": 3, "built": 2, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W622 car t 1.20 s frame 608: car at 2.7 m, staggering true, loose false, stats { "asked": 3, "built": 2, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W622 car t 1.30 s frame 611: car at 2.6 m, staggering true, loose false, stats { "asked": 3, "built": 2, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W622 car t 1.40 s frame 614: car at 2.6 m, staggering true, loose false, stats { "asked": 3, "built": 2, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W622 car t 1.50 s frame 617: car at 2.6 m, staggering true, loose false, stats { "asked": 3, "built": 2, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W622 car t 1.60 s frame 620: car at 2.6 m, staggering true, loose false, stats { "asked": 3, "built": 2, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W622 car t 1.70 s frame 623: car at 2.6 m, staggering true, loose false, stats { "asked": 3, "built": 2, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W622 car t 1.80 s frame 626: car at 2.6 m, staggering true, loose false, stats { "asked": 3, "built": 2, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W622 car t 1.90 s frame 629: car at 2.6 m, staggering true, loose false, stats { "asked": 3, "built": 2, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W622 car t 2.00 s frame 632: car at 2.6 m, staggering true, loose false, stats { "asked": 3, "built": 2, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W622 car t 2.10 s frame 635: car at 2.6 m, staggering true, loose false, stats { "asked": 3, "built": 2, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W622 car t 2.20 s frame 638: car at 2.6 m, staggering true, loose false, stats { "asked": 3, "built": 2, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W622 car t 2.30 s frame 641: car at 2.6 m, staggering true, loose false, stats { "asked": 3, "built": 2, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W622 car t 2.40 s frame 644: car at 2.6 m, staggering true, loose false, stats { "asked": 3, "built": 2, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W622 car t 2.50 s frame 647: car at 2.6 m, staggering true, loose false, stats { "asked": 3, "built": 2, "passive": 0, "evicted": 0, "handed": 1, "most_at_once": 1 }
+W622 car t 2.60 s frame 650: car at 2.6 m, staggering false, loose true, stats { "asked": 3, "built": 2, "passive": 0, "evicted": 0, "handed": 2, "most_at_once": 1 }
+W622 car t 2.70 s frame 653: car at 2.6 m, staggering false, loose true, stats { "asked": 3, "built": 2, "passive": 0, "evicted": 0, "handed": 2, "most_at_once": 1 }
+W622 car t 2.80 s frame 656: car at 2.6 m, staggering false, loose true, stats { "asked": 3, "built": 2, "passive": 0, "evicted": 0, "handed": 2, "most_at_once": 1 }
+W622 car t 2.90 s frame 659: car at 2.6 m, staggering false, loose true, stats { "asked": 3, "built": 2, "passive": 0, "evicted": 0, "handed": 2, "most_at_once": 1 }
+W622 car t 3.00 s frame 662: car at 2.6 m, staggering false, loose true, stats { "asked": 3, "built": 2, "passive": 0, "evicted": 0, "handed": 2, "most_at_once": 1 }
+W622 car t 3.10 s frame 665: car at 2.7 m, staggering false, loose true, stats { "asked": 3, "built": 2, "passive": 0, "evicted": 0, "handed": 2, "most_at_once": 1 }
+W622 car t 3.20 s frame 668: car at 2.7 m, staggering false, loose true, stats { "asked": 3, "built": 2, "passive": 0, "evicted": 0, "handed": 2, "most_at_once": 1 }
+W622 car t 3.30 s frame 671: car at 2.5 m, staggering false, loose true, stats { "asked": 3, "built": 2, "passive": 0, "evicted": 0, "handed": 2, "most_at_once": 1 }
+W622 car t 3.40 s frame 674: car at 2.2 m, staggering false, loose true, stats { "asked": 3, "built": 2, "passive": 0, "evicted": 0, "handed": 2, "most_at_once": 1 }
+W622 car t 3.50 s frame 677: car at 2.2 m, staggering false, loose true, stats { "asked": 3, "built": 2, "passive": 0, "evicted": 0, "handed": 2, "most_at_once": 1 }
+W622 car t 3.60 s frame 680: car at 2.1 m, staggering false, loose true, stats { "asked": 3, "built": 2, "passive": 0, "evicted": 0, "handed": 2, "most_at_once": 1 }
+W622 car t 3.70 s frame 683: car at 2.0 m, staggering false, loose true, stats { "asked": 3, "built": 2, "passive": 0, "evicted": 0, "handed": 2, "most_at_once": 1 }
+W622 car t 3.80 s frame 686: car at 1.9 m, staggering false, loose true, stats { "asked": 3, "built": 2, "passive": 0, "evicted": 0, "handed": 2, "most_at_once": 1 }
+W622 car t 3.90 s frame 689: car at 1.9 m, staggering false, loose true, stats { "asked": 3, "built": 2, "passive": 0, "evicted": 0, "handed": 2, "most_at_once": 1 }
+W622 car t 0.00 s frame 692: staggering false, loose true, dead false, stats { "asked": 3, "built": 2, "passive": 0, "evicted": 0, "handed": 2, "most_at_once": 1 }
+W622 car t 0.10 s frame 695: staggering false, loose true, dead false, stats { "asked": 3, "built": 2, "passive": 0, "evicted": 0, "handed": 2, "most_at_once": 1 }
+W622 car t 0.20 s frame 698: staggering false, loose true, dead false, stats { "asked": 3, "built": 2, "passive": 0, "evicted": 0, "handed": 2, "most_at_once": 1 }
+W622 car t 0.30 s frame 701: staggering false, loose true, dead false, stats { "asked": 3, "built": 2, "passive": 0, "evicted": 0, "handed": 2, "most_at_once": 1 }
+W622 car t 0.40 s frame 704: staggering false, loose true, dead false, stats { "asked": 3, "built": 2, "passive": 0, "evicted": 0, "handed": 2, "most_at_once": 1 }
+W622 car t 0.50 s frame 707: staggering false, loose true, dead false, stats { "asked": 3, "built": 2, "passive": 0, "evicted": 0, "handed": 2, "most_at_once": 1 }
+W622 car t 0.60 s frame 710: staggering false, loose true, dead false, stats { "asked": 3, "built": 2, "passive": 0, "evicted": 0, "handed": 2, "most_at_once": 1 }
+W622 car t 0.70 s frame 713: staggering false, loose true, dead false, stats { "asked": 3, "built": 2, "passive": 0, "evicted": 0, "handed": 2, "most_at_once": 1 }
+W622 car t 0.80 s frame 716: staggering false, loose true, dead false, stats { "asked": 3, "built": 2, "passive": 0, "evicted": 0, "handed": 2, "most_at_once": 1 }
+W622 car t 0.90 s frame 719: staggering false, loose true, dead false, stats { "asked": 3, "built": 2, "passive": 0, "evicted": 0, "handed": 2, "most_at_once": 1 }
+W622 car t 1.00 s frame 722: staggering false, loose true, dead false, stats { "asked": 3, "built": 2, "passive": 0, "evicted": 0, "handed": 2, "most_at_once": 1 }
+W622 car t 1.10 s frame 725: staggering false, loose true, dead false, stats { "asked": 3, "built": 2, "passive": 0, "evicted": 0, "handed": 2, "most_at_once": 1 }
+W622 car t 1.20 s frame 728: staggering false, loose true, dead false, stats { "asked": 3, "built": 2, "passive": 0, "evicted": 0, "handed": 2, "most_at_once": 1 }
+W622 car t 1.30 s frame 731: staggering false, loose true, dead false, stats { "asked": 3, "built": 2, "passive": 0, "evicted": 0, "handed": 2, "most_at_once": 1 }
+W622 car t 1.40 s frame 734: staggering false, loose true, dead false, stats { "asked": 3, "built": 2, "passive": 0, "evicted": 0, "handed": 2, "most_at_once": 1 }
+W622 car t 1.50 s frame 737: staggering false, loose true, dead false, stats { "asked": 3, "built": 2, "passive": 0, "evicted": 0, "handed": 2, "most_at_once": 1 }
+W622 car t 1.60 s frame 740: staggering false, loose true, dead false, stats { "asked": 3, "built": 2, "passive": 0, "evicted": 0, "handed": 2, "most_at_once": 1 }
+W622 car t 1.70 s frame 743: staggering false, loose true, dead false, stats { "asked": 3, "built": 2, "passive": 0, "evicted": 0, "handed": 2, "most_at_once": 1 }
+W622 car t 1.80 s frame 746: staggering false, loose true, dead false, stats { "asked": 3, "built": 2, "passive": 0, "evicted": 0, "handed": 2, "most_at_once": 1 }
+W622 car t 1.90 s frame 749: staggering false, loose true, dead false, stats { "asked": 3, "built": 2, "passive": 0, "evicted": 0, "handed": 2, "most_at_once": 1 }
+W622 car END frame 782; stats { "asked": 3, "built": 2, "passive": 0, "evicted": 0, "handed": 2, "most_at_once": 1 }
+BAKE GROUNDS: 0 squares' heights read from their files (files opened in 0.0 ms in all); street things put back from 0 (0.0 ms in all); trees put back from 0 (0.0 ms in all); buildings put back from 0 (0.0 ms in all; the most in one frame 0.00, ; at most 0 frames a square)
+BAKE STREETS: 0 read from their files in 0.0 ms (slowest 0.00 ms, ); 119 kept as built, written in 555.0 ms (slowest 15.91 ms); 121 stale; refused: { "buildings: a node with a script (res://core/blocks/night_glass.gd)": 28, "buildings: a node with a script (res://core/blocks/glow.gd)": 2, "buildings: a node of a kind not kept (CPUParticles3D)": 1 }; stamps worked out 120 (2.01 ms each, most 23.17), index not trusted; files refused and deleted: none
+BAKE HASHES: 298 model and scene files read for the stamps in 81.8 ms (most 1.9 ms, bank_tower.glb)
+BAKE AHEAD: play began at the title's world (0 of 0 dear squares, 0 of 0 stamps); world part 122.2 ms; title: 252 dear squares (0 baked, 0 fresh, 14 the loader's, 0 refused), 0 stamps worked out, 0.0 ms over 0 frames (most 0.0); idle: 255 pieces, 0 squares baked, 0 checked fresh, 1 let go half built, 29.5 ms (most 19.14, dear (-69, 68)); the stage at the end: dear
+--------------------------------------------------------------------------------
+Done recording movie at path: G:/open-city/.test/w622/film2.avi
+783 frames at 30 FPS (movie length: 00:00:26:03), recorded in 00:01:04 (40% of real-time speed).
+CPU render time: 1.76 seconds (average: 2.25 ms/frame)
+GPU render time: 7.85 seconds (average: 10.02 ms/frame)
+Encoding time: 3.89 seconds (average: 4.97 ms/frame)
+--------------------------------------------------------------------------------
+WARNING: 17 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 3 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
