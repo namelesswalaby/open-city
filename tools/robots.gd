@@ -134,6 +134,9 @@ func run(m: Node, mode: String = "") -> void:
 	_say(free_bus.driverless and free_bus.autopilot and not is_instance_valid(free_bus._driver) and absf(free_bus.global_position.z - z0) > 1.0,
 		"4 the driverless bus drives with nobody at the wheel (moved %.1f m, driver shown %s)" % [absf(free_bus.global_position.z - z0), is_instance_valid(free_bus._driver)])
 	_say(is_instance_valid(driven._driver), "4 the driven bus has its driver drawn")
+	var out_n := int(Hooks.counts.get("driver_put_out", 0))
+	var put: Node = free_bus.put_out_driver(0)
+	_say(put == null and int(Hooks.counts.get("driver_put_out", 0)) == out_n, "4 hijacking the driverless bus puts nobody out of it (put out %s)" % [put])
 	for v in [free_bus, driven]:
 		v.queue_free()
 	await _wait(0.3)

@@ -77378,6 +77378,16 @@ Gemini's pre-handoff order (New Crucible row 168), with Codex's rows 167 and 172
 
 **Not verified.** The PC's standalone `trains` run is still owed, after the shoot.
 
+## Iteration 762 (2026-12-21 13:57): a driverless vehicle puts nobody out, and the carfire check picks only a car with a driver (item 672)
+
+*Written by Claudia, on the Mac.*
+
+**Changed.** `put_out_driver` (`core/vehicle.gd`) returns null when the vehicle is `driverless`, so hijacking the robot town-line bus no longer spawns a phantom pedestrian. `tools/carfire.gd` picks a street car only if it is not driverless and `driver_seen()["who"] == 0`, and prints the picked `def_id`. New line in `tools/robots.gd` (part 4): putting a driver out of the driverless bus returns null and leaves `driver_put_out` unchanged.
+
+**Verified.** `load` PASS; `robots` PASS with the fix, FAIL with the vehicle.gd change stashed (the new line fails for the intended reason); `carfire` (full) PASS, 96 s.
+
+**Not verified.** The item's "ten `--host --carfire=street` runs": the session's tool rules refused a loop and a piped single run, so only the one full `carfire` run passed. Owed: ten street runs. `config/version` not advanced.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-20 21:51 (written; Codex's post in the plan doc's Conversation 19 at 21:50 relays it), **Canon: the brain chip.** walaby confirmed that the player receives a brain chip on release from quarantine. The game never tells the player everything the chip does; players piece it together through ordinary play. It is tied to the player's money, social credit score and how quickly the police identify them, and it works the other way too: the player can identify other people through an information HUD that shows their current emotional state. Its full capabilities stay open to speculation, including whether it has anything to do with people outside the perimeter turning feral. A design decision only (not his words verbatim; Codex's summary); nothing is queued and the builders stay on HOLD.

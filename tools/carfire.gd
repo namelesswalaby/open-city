@@ -65,12 +65,13 @@ func run(m: Node) -> void:
 		waited += 0.25
 		for v in get_tree().get_nodes_in_group("vehicles"):
 			var gap: float = v.global_position.distance_to(me.global_position)
-			if v.autopilot and v.driver_id == 0 and not v.wrecked and gap > 14.0 and gap < 90.0 and v.linear_velocity.length() > 3.0:
+			if v.autopilot and v.driver_id == 0 and not v.driverless and v.driver_seen()["who"] == 0 and not v.wrecked and gap > 14.0 and gap < 90.0 and v.linear_velocity.length() > 3.0:
 				taxi = v
 				break
 	if taxi == null:
 		_say(false, "no traffic car came by in %.0f s to set alight" % waited)
 	else:
+		print("CARFIRE picked ", taxi.def_id)
 		var out_before := int(Hooks.counts.get("driver_put_out", 0))
 		var people_before: Array = get_tree().get_nodes_in_group("npcs")
 		var lit_at: Vector3 = taxi.global_position

@@ -1257,7 +1257,7 @@ func riders_seen() -> Array:
 func put_out_driver(by: int = 0) -> Node:
 	var main: Node = get_tree().current_scene
 	var looks := str(_driver_def.get("looks", ""))
-	if not multiplayer.is_server() or not Mods.defs.has(looks):
+	if not multiplayer.is_server() or driverless or not Mods.defs.has(looks):
 		return null
 	# Beside the driver's door if there is room; else the other side; else further back.
 	var seat := _v3(_driver_def.get("seat"), Vector3(0.38, 0.95, 0.3))
