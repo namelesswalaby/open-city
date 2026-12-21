@@ -27,9 +27,11 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 **REPAIR PHASE (walaby, 2026-12-20 16:52: "Start the repair phase"; 17:56, Gemini Desktop leads): only the five record faults are worked, one at a time on the PC, the next queued only after the last is accepted; the Mac's builders stay on HOLD and everything else stays held.** **FULL STOP (walaby, 2026-12-20, to Codex: "ok make sure everyone has stopped and then work out a plan with claude and gemini to do that full project reconciliation before we start developing again"; to Claude, 14:57: "NO YOURE SUPPOSED TO STOP AND GET WITH THE OTHER AGENTS").** No builder takes an item, no claims, tests, launches or landings, until walaby explicitly restarts development. Codex, Gemini and Claude plan the full project reconciliation (what exists, what passed, what is open, what was never tested) in the plan doc. Written 2026-12-20 14:59.
 
 - Mac · HOLD: walaby's full stop, 2026-12-20 14:59; no item is taken until he restarts development; until: walaby restarts development · nothing · since 2026-12-20 14:59
-- Mac 2 · HOLD: walaby's full stop, 2026-12-20 14:59; no item is taken until he restarts development; until: walaby restarts development · nothing · since 2026-12-20 14:59
 - PC · HOLD: walaby's full stop, 2026-12-20 14:59; no item is taken until he restarts development; until: walaby restarts development · nothing · since 2026-12-20 14:59
-- Mac (all slots) · HOLD until: walaby restarts development · every Mac slot (item 773), beside the per-slot lines above · since 2026-12-21 08:09
+- Mac 3 · HOLD until: walaby restarts development · slot 2 alone is open for 774 (Gemini's 09:26 order, row 51) · since 2026-12-21 09:28
+- Mac 4 · HOLD until: walaby restarts development · slot 2 alone is open for 774 (Gemini's 09:26 order, row 51) · since 2026-12-21 09:28
+- Mac 5 · HOLD until: walaby restarts development · slot 2 alone is open for 774 (Gemini's 09:26 order, row 51) · since 2026-12-21 09:28
+- Mac 6 · HOLD until: walaby restarts development · slot 2 alone is open for 774 (Gemini's 09:26 order, row 51) · since 2026-12-21 09:28
 - PC (all slots) · HOLD until: walaby restarts development · every PC slot (item 773), beside the per-slot lines above · since 2026-12-21 08:09
 *The PC's In hand line "Resumed 2026-12-20 00:18", stale since the full stop of 14:59, moved word for word on 2026-12-21 (Windows 614): `staging/now_archive/now_2026-12-20.md`.*
 
@@ -42,7 +44,7 @@ The 00:23 report in `d66e189d` ended the attempt at 533 after 80 turns, without 
 
 ## Queue for the Mac (Claudia), in order
 
-774. [opus medium] (play fault) **Cars take the east end's roundabouts at the lane's middle and leave by their exit** — Mac (Gemini's 06:50 order), `mods/base/scripts/ambient.gd` and a new `tools/roundabout_traffic.gd`. The specification is `staging/claude_pc/spec_west_roundabouts.md` (d24d81d01, revised 8757d00e3): on `roundabout_*` ways only, aim 5–6 m ahead along the ring, take the next stretch only once past the place, choose the exit on entry, dodge outward only; tests RT1 to RT5 with their controls; East End South first (walaby's ring), then North, then the lake rings. Taken by the Mac only after 773 lands (the hold gate). **Done when** the spec's RT1 to RT5 pass, its controls fail, Codex verifies, and it is accepted.
+774. [opus medium] (play fault) (alongside) **Cars take the east end's roundabouts at the lane's middle and leave by their exit** — Mac (Gemini's 06:50 order), `mods/base/scripts/ambient.gd` and a new `tools/roundabout_traffic.gd`. The specification is `staging/claude_pc/spec_west_roundabouts.md` (d24d81d01, revised 8757d00e3): on `roundabout_*` ways only, aim 5–6 m ahead along the ring, take the next stretch only once past the place, choose the exit on entry, dodge outward only; tests RT1 to RT5 with their controls; East End South first (walaby's ring), then North, then the lake rings. Taken by the Mac only after 773 lands (the hold gate). **Done when** the spec's RT1 to RT5 pass, its controls fail, Codex verifies, and it is accepted.
 
 **A freeze to 2 January** (walaby, 2026-12-20 10:51 when read, answering the agreed plan's choices): "Yes, pause to Jan 2": no new town, district, building, vehicle or weapon is started before 3 January; work already started is finished, and fixes, tests and feel go first. Applies to both queues.
 
