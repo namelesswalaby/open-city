@@ -29,9 +29,12 @@ marked "(failed once ...)", and drops the claim; a line that fails a second time
         when the slot has something else now (exit 3); `POOL: FAIL ...` (exit 1).
   pool.py release --machine mac --slot N --line "<pool line>" --time "..." [--dir CHECKOUT]
         a failed session's claim out of In hand, and the line back at the top of the pool once
+  pool.py qmark_merged --machine pc --slot N --line - --sha <own commit> [--dir CHECKOUT]   (item 735)
+        the slot's claim out of In hand, and the numbered queue item marked in place, after its tags,
+        "**Merged, awaiting verification: <sha>; primary reader Codex, acceptance Gemini.**" (a pool line: qfinish)
   pool.py count [NOW.md]   the pool's lines: `all mac pc`
   pool.py selftest [--break <rule>] [--watch <watch.sh>]   ends POOL: PASS or POOL: FAIL; --break (or
-                           OC_POOL_BREAK=<rule>) turns a rule off (own-first, machine, push-race, fetch-reason), to show
+                           OC_POOL_BREAK=<rule>) turns a rule off (own-first, machine, push-race, fetch-reason, settled), to show
                            the test can fail; it also runs tools/watch.sh end to end (slot 9, a private origin, a
                            stand-in claude), or the copy --watch names (item 103: an old one shows the fault)
 """
@@ -89,7 +92,8 @@ def look(text, machine, slot):
             continue
         if busy is None and sec.rstrip() == IN_HAND and (l.startswith(claim + "·") or l.startswith(claim + "(")):
             busy = l
-        if top is None and sec.startswith(queue) and re.match(r"^[0-9]+\. ", l) and own_takes(l, slot):
+        if top is None and sec.startswith(queue) and re.match(r"^[0-9]+\. ", l) and own_takes(l, slot) \
+                and ("settled" in BREAK or not is_settled(l)):     # item 735: a merged or done item is never claimed again
             top = l
     if busy:
         return "busy", busy[:90]
@@ -164,7 +168,7 @@ def give_back(text, machine, slot, line, when):
 
 
 def git(d, *a):
-    return subprocess.run(["git"] + list(a), cwd=d, capture_output=True, text=True)
+    return subprocess.run(["git"] + list(a), cwd=d, capture_output=True, text=True, encoding="utf-8", errors="replace")   # utf-8 on Windows too (its NOW.md has "·")
 
 
 def _push_loop(d, edit, msg, tries=5):
@@ -320,6 +324,52 @@ def unclaim(text, machine, slot, line):
     return new, "claim"
 
 
+# Item 735 (repair 2 of 5; walaby's word through Gemini Desktop, 2026-12-20 18:32): no item leaves NOW on a session's
+# word. Item 571 was taken out as finished though nothing was built: the watcher finished an item when its session ended
+# well and any commit lay between the claim and the session's HEAD. Now a builder's own commit naming the item marks it
+# "Merged, awaiting verification" in place, and the item leaves NOW only when Codex has verified it and Gemini accepted
+# it (by a person's edit, never the watcher's). A merged or done item is settled: look() never claims it again.
+# Its tags: the role's [..] and any (..) before the title, so "(alongside)", "(slot 3)", "(red)" and the queue's own
+# "(repair, 2 of 5)" all come before the status (NOW.md's 734 was marked so by hand, 2026-12-20).
+QTAGS = re.compile(r"^[0-9]+\. (?:\[[^\]]*\]\s*)?(?:\([^)]*\)\s*)*")
+SETTLED = re.compile(r"\*\*(?:Merged, awaiting verification:|Done,|Done:)")
+
+
+def is_settled(line):
+    """True for a numbered queue item whose title (after its tags) starts with a merged or done status."""
+    m = QTAGS.match(line)
+    return bool(m and ITEM.match(line) and SETTLED.match(line[m.end():]))
+
+
+def merged_status(sha):
+    return "**Merged, awaiting verification: %s; primary reader Codex, acceptance Gemini.** " % sha[:9]
+
+
+def mark_merged(text, machine, slot, line, sha):
+    """A builder's own commit landed: only the slot's In hand claim comes out, and the numbered queue item is prefixed
+    in place, right after its tags, with the merged status (its carried lines kept). A pool line keeps finish()."""
+    if not ITEM.match(line):
+        return finish(text, machine, slot, line)
+    pre = claim_prefix(machine, slot, line)
+    out, sec, claim, seen, marked = [], "", False, False, False
+    for l in text.split("\n"):
+        if l.startswith("## "):
+            sec = l.rstrip()
+        elif sec == IN_HAND and l.startswith(pre):
+            claim = True
+            continue
+        elif not seen and sec != IN_HAND and ITEM.match(l) and line.strip() \
+                and (l.strip() == line.strip() or same_item(sec, l, line)):
+            seen = True                      # the first line of this number and tag only: a [vera] line is not it
+            if not is_settled(l):
+                k = QTAGS.match(l).end()
+                l, marked = l[:k] + merged_status(sha) + l[k:], True
+        out.append(l)
+    if not claim and not marked:
+        return None, "nothing to mark (no claim in hand, and the item is gone or already settled)"
+    return "\n".join(out), " and ".join(w for w, on in (("claim out", claim), ("item marked", marked)) if on)
+
+
 def queue_line(text, machine, item):
     """Item 333: the line of this machine's queue numbered `item` ('' when it is gone), for a claim the
     watcher finds in hand with no session of its own on it."""
@@ -370,6 +420,14 @@ def qfinish(d, machine, slot, line):
     return rc, ["QUEUE: %s %s" % ("finished, took out its" if rc == 0 else "not finished:", info)]
 
 
+def qmark_merged(d, machine, slot, line, sha):
+    rc, info = _push_loop(d, lambda t: mark_merged(t, machine, slot, line, sha),
+                          lambda i: "NOW: %s merged %s at %s, awaiting verification (the watcher: %s)" % (claim_name(machine, slot), item_label(line), sha[:9], i))
+    if rc == 3:
+        return 0, ["QUEUE: merged, " + info]
+    return rc, ["QUEUE: %s %s" % ("merged at %s, awaiting verification:" % sha[:9] if rc == 0 else "not marked merged:", info)]
+
+
 def qunclaim(d, machine, slot, line):
     rc, info = _push_loop(d, lambda t: unclaim(t, machine, slot, line),
                           lambda i: "NOW: %s's session on %s failed; its claim out for the retry" % (claim_name(machine, slot), item_label(line)))
@@ -403,6 +461,29 @@ def selftest():
     got, said = finish(ed, "mac", 3, "9. [bea] (slot 3) **Old words**")
     check("an item edited after its claim still goes out with it, by its number and tag", got is not None and "New words" not in got and "item" in said and "claim" in said)
     check("... and a [vera] line of the same number stays", got is not None and "9. [vera] **Check 9**" in got)
+    # item 735: a builder's own commit marks the item merged in place; nothing leaves the queue on the watcher's word
+    check("is_settled: a merged or done status after the tags settles an item; a plain title, a pool line or a status further on does not",
+          is_settled("9. [bea] **Merged, awaiting verification: 0123456789; primary reader Codex, acceptance Gemini.** **T**")
+          and is_settled("9. [bea] (alongside) (slot 3) (red) **Done, Windows 1 (x).** **T**")
+          and is_settled("9. [opus medium] (repair, 2 of 5) **Merged, awaiting verification: 0dd87f9e9.** **T**")
+          and is_settled("9. **Done: by hand.** **T**")
+          and not is_settled("9. [bea] **T** **Merged, awaiting verification: x**")
+          and not is_settled("9. [bea] **Donegal pier**") and not is_settled("P9. [bea] **Done, x**"))
+    mm = base.replace("- Mac · item 5, something", "- Mac 3 · item 9: Old words") % (
+        "9. [vera] **Check 9**\n9. [bea] (slot 3) (red) **New words**, edited after the claim\n   - a line carried under it\n10. [bea] (slot 3) **Next**\n", "", pool2)
+    got, said = mark_merged(mm, "mac", 3, "9. [bea] (slot 3) (red) **Old words**", "0123456789abcdef")
+    check("mark_merged: the slot's claim comes out of In hand", got is not None and "- Mac 3 · item 9:" not in got and said == "claim out and item marked")
+    check("... the item stays, prefixed in place after its tags, its carried line kept",
+          got is not None and "9. [bea] (slot 3) (red) **Merged, awaiting verification: 012345678; primary reader Codex, acceptance Gemini.** **New words**, edited after the claim\n   - a line carried under it\n" in got)
+    check("... and a [vera] line of the same number is untouched", got is not None and "\n9. [vera] **Check 9**\n" in got)
+    check("look() skips the merged item: the slot's next item is its top", got is not None and look(got, "mac", 3) == ("work", "10. [bea] (slot 3) **Next**"))
+    again, _ = mark_merged(got or "", "mac", 3, "9. [bea] (slot 3) (red) **Old words**", "fedcba9876")
+    check("marking an item already merged, with no claim in hand, changes nothing", again is None)
+    check("look() skips a done item too, and an item marked by hand after a (repair, ...) tag",
+          look(base % ("1. [bea] **Done, Windows 2.** **A**\n2. [opus] (repair, 1 of 5) **Merged, awaiting verification: 0dd87f9e9.** **B**\n3. [bea] **C**\n", "", ""), "mac", 1)[0] == "busy"
+          and look(base.replace("- Mac · item 5, something", "- Mac 2 · item 5") % ("1. [bea] **Done, Windows 2.** **A**\n2. [opus] (repair, 1 of 5) **Merged, awaiting verification: 0dd87f9e9.** **B**\n3. [bea] **C**\n", "", ""), "mac", 1) == ("work", "3. [bea] **C**"))
+    pm, psaid = mark_merged(t.replace("## In hand\n", "## In hand\n- Mac 4 · pool P1: First pool job · x\n"), "mac", 4, "P1. [bea] **First pool job**", "0123456789")
+    check("a pool line keeps the old finish: the line and its claim out", pm is not None and "First pool job" not in pm and "item" in psaid)
     own = base % ("7. [bea] (slot 3) **Its own job**\n", "", pool2)
     check("a slot with an item of its own takes that, not the pool", look(own, "mac", 3) == ("work", "7. [bea] (slot 3) **Its own job**"))
     check("... while a slot whose queue has nothing for it takes the pool", look(own, "mac", 4)[0] == "pool")
@@ -433,15 +514,15 @@ def selftest():
         git(tmp, "clone", "-q", origin, seed)
         for d in (seed,):
             git(d, "config", "user.email", "pool@test"), git(d, "config", "user.name", "pool")
-        open(os.path.join(seed, "NOW.md"), "w").write(base % ("", "", pool2))
+        open(os.path.join(seed, "NOW.md"), "w", encoding="utf-8", newline="\n").write(base % ("", "", pool2))
         git(seed, "add", "NOW.md"), git(seed, "commit", "-q", "-m", "seed"), git(seed, "push", "-q", "origin", "HEAD:main")
         for d in (a, b):
             git(tmp, "clone", "-q", origin, d)
             git(d, "config", "user.email", "pool@test"), git(d, "config", "user.name", "pool")
         # b has read origin and taken P1 in its own commit, but not pushed yet; a claims and pushes first
-        text_b = open(os.path.join(b, "NOW.md")).read()
+        text_b = open(os.path.join(b, "NOW.md"), encoding="utf-8").read()
         nb, _ = take(text_b, "mac", 4, look(text_b, "mac", 4)[1], "2026-12-06 21:40")
-        open(os.path.join(b, "NOW.md"), "w").write(nb)
+        open(os.path.join(b, "NOW.md"), "w", encoding="utf-8", newline="\n").write(nb)
         git(b, "commit", "-qam", "b takes P1, not pushed yet")
         os.environ["OC_POOL_WAIT"] = "0"
         ra, outa = claim(a, "mac", 3, "2026-12-06 21:40")
@@ -553,7 +634,7 @@ def read_now(argv, skip):
 
 def main(argv):
     cmd = argv[1] if len(argv) > 1 else ""
-    flags = ("--machine", "--slot", "--time", "--dir", "--line")
+    flags = ("--machine", "--slot", "--time", "--dir", "--line", "--sha")
     machine = (opt(argv, "--machine", "mac") or "mac").lower()
     slot = int(opt(argv, "--slot", "1"))
     if cmd == "look":
@@ -583,6 +664,17 @@ def main(argv):
             if line == "-":
                 line = sys.stdin.read().strip("\r\n")
             rc, out = release(d, machine, slot, line, when)
+        print("\n".join(out))
+        return rc
+    if cmd == "qmark_merged":   # item 735: the claim out, the item marked merged in place (a pool line: qfinish)
+        d, sha = opt(argv, "--dir", "."), opt(argv, "--sha") or ""
+        if not re.match(r"^[0-9a-f]{7,40}$", sha):
+            print("QUEUE: FAIL --sha is needed (the builder's own commit)")
+            return 1
+        line = opt(argv, "--line") or ""
+        if line == "-":
+            line = sys.stdin.read().strip("\r\n")
+        rc, out = qmark_merged(d, machine, slot, line, sha)
         print("\n".join(out))
         return rc
     if cmd in ("qclaim", "qfinish", "qunclaim"):

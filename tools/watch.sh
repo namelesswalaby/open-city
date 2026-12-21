@@ -9,8 +9,10 @@
 #   3. that item is not the one it last started (so a run that did not finish is not
 #      repeated every five minutes; it is logged, and a human looks).
 # The session it starts does the top item only, commits and pushes. The watcher claims the item
-# before it starts and takes the item and the claim out after its push (item 194), so a builder
-# never opens NOW.md. Radio rounds are not part of it unless the item says.
+# before it starts (item 194), so a builder never opens NOW.md; after the session it takes only the
+# claim out (item 735): a commit of the session's own naming the item marks it "Merged, awaiting
+# verification" in place, and with none the item stays open for review. No numbered queue item
+# leaves NOW on the watcher's word. Radio rounds are not part of it unless the item says.
 #
 #   tools/watch.sh                 loop forever
 #   tools/watch.sh --once          one look, then exit
@@ -138,7 +140,7 @@ post_note() {   # inbox, line[, a queue item to close]: the watcher writes a rep
   # so that they are seen from git: a line with [ask] or [ask!], a failure (FAILED, hit the turn cap, STOP), and
   # a report that closes a queue item (the verifier's).
   case "$2" in
-    *"(ask]"*|*"(ask!]"*|*"(ask "[123]"]"*|*"[ask"*|*FAILED*|*"hit the turn cap"*|*STOP*) ;;   # "(ask": a session's own [ask], as its report carries it (it wakes nobody)
+    *"(ask]"*|*"(ask!]"*|*"(ask "[123]"]"*|*"[ask"*|*FAILED*|*"hit the turn cap"*|*STOP*|*"NO COMMIT OF ITS OWN"*) ;;   # "(ask": a session's own [ask], as its report carries it (it wakes nobody)
     *) if [ -z "$3" ] && python3 "$ROOTDIR/tools/watch_role.py" report "$2" "$ROOTDIR/.test/reports.log" >>"$LOG" 2>&1; then
          log "WATCH: the report is kept in .test/reports.log, not committed (tools/roles.json, reports_local)"; return 0
        fi ;;
@@ -236,7 +238,7 @@ compose() {
   [ "$SLOT" != 1 ] && beside=" You are the second slot: another of the team is working at the same time in the main folder. You work in your own checkout ($WORKDIR): run Godot there with --path set to it, never on the main folder. A Godot copy started --headless with another --path is a teammate's test, not walaby's game: you may run your own headless tests beside it; a copy with a window means walaby is playing: then edit and parse-check only. Give every Godot run that hosts or joins --port=$PORT (after --, like the other switches), so it never meets the first slot's on the game's own port: two hosts on one port hang (Vera, 2026-12-06: 2 of 9 load checks). Your iteration number is the next free one when you commit; if git pull --rebase brings an Iteration of the same number, take the next number (heading and config/version both). Two entries added to DEVLOG.md at the same place are expected: keep both, in order of their times."
   # the watcher flags her report by this line alone (2026-12-06: a brief-only instruction was not kept)
   [ "$ROLE" = verifier ] && tail=" The FIRST line of your final message, alone on its line and unformatted, must be exactly 'VERDICT: PASS' when the change holds, or 'VERDICT: FAIL: <what>' when a test it should pass fails (a failure already known and owned by another item is said in the report, not a FAIL of this change). Keep the report under 500 words: a long one is cut off at the end (2026-12-06: two were, mid-word)."
-  notenow=" Do not open, read or edit NOW.md (it is about 55k tokens, and what you need from it is here): the watcher takes the item and its claim out of NOW.md once your work is pushed. A note for Claudia (a question, what is left, a finding for another item) goes alone on the last line of your final message: the watcher posts it under 'Back to Claudia'. If you find the item needs nothing done (already done, or mended by the other machine), commit nothing, say why in a line, and end your final message with exactly 'NOTHING TO DO: $LBL' alone on its last line: the watcher then takes the item and its claim out."
+  notenow=" Do not open, read or edit NOW.md (it is about 55k tokens, and what you need from it is here): the watcher marks the item merged, awaiting verification, once your work is pushed (name it in your commit's message as '$LBL'). A note for Claudia (a question, what is left, a finding for another item) goes alone on the last line of your final message: the watcher posts it under 'Back to Claudia'. If you find the item needs nothing done (already done, or mended by the other machine), commit nothing, say why in a line, and end your final message with exactly 'NOTHING TO DO: $LBL' alone on its last line: the watcher then releases the claim and leaves the item open for review."
   if [ "$KIND" = pool ]; then
     intro="You are $WHO, started by tools/watch.sh because your own queue had nothing for you and the pool had a line. The watcher has already claimed it for you (its In hand line: '$POOLCLAIM'); take no other pool or queue item.$notenow $BRIEF Pull first, then do that item only (CLAUDE.md, 'One builder, one list'), commit it and push."
   elif [ "$WCLAIM" = 1 ]; then
@@ -290,42 +292,65 @@ slot_wt() {
   else git worktree add -q --detach "$WT" origin/main >>"$LOG" 2>&1; fi
 }
 
-# Item 333: a claim of this slot in hand while the watcher has no session running is finished or released,
+# Item 735 (repair 2 of 5): a builder's own commit for item N, between base and head: on head's first-parent line,
+# not a merge (another machine's commit merged in is not the session's), not a NOW: or STATUS: one, and naming the
+# item in its subject or body as "item N" or "#N" with N not part of a longer number (999 and 7350 are not 735).
+# Prints the newest one's 9-character sha, or nothing.
+own_commit() {
+  local n="$1" h
+  for h in $(git log --first-parent --no-merges --format=%H "$2..$3" 2>/dev/null); do
+    git log -1 --format=%s "$h" | grep -qE '^(NOW|STATUS):' && continue
+    if git log -1 --format=%B "$h" | grep -qE "(^|[^0-9A-Za-z])([Ii]tem |#)$n([^0-9]|\$)"; then printf '%s\n' "${h:0:9}"; return 0; fi
+  done
+  return 0
+}
+
+# Item 333: a claim of this slot in hand while the watcher has no session running is settled or released,
 # never idled under (2026-12-08: slot 1 sat two hours on item 292 after a restart; slot 2 on item 322, whose
 # work was pushed but whose finish met a failed fetch). Only an item claim the watcher made ("NOW: <slot>
 # takes item N", by pool.py qclaim) is touched; a claim written by hand is left. Then:
-#   (a) a commit on origin since the claim, not a NOW:/STATUS: one, names "item N": finished (qfinish);
+#   (a) an own commit on origin since the claim (own_commit, item 735): the item is marked merged, awaiting
+#       verification, and the claim comes out (qmark_merged); the item stays in NOW;
 #   (c) else, when this watcher process did not make the claim (none of its own sessions is on it; the
 #       watcher's pid survives its restarts, so .test/watch_<m><slot>.mine says which are its own):
 #       released (qunclaim), its line left on the queue for a fresh start, unless it failed twice.
 # A claim this watcher made and left (no work pushed, the turn cap, two failures) stays, for a human.
 # Both post one line under "Back to Claudia". Returns 1 when it did nothing.
 stale_claim() {
-  local n csha done ql act out qid
+  local n csha done own ql act out qid
   n=$(printf '%s\n' "$TEXT" | sed -nE "s/^- $CLAIM · item ([0-9]+):.*/\1/p")
   [ -n "$n" ] || return 1
   csha=$(git log -1 --format=%H -E --grep="^NOW: $CLAIM takes item $n\$" origin/main 2>/dev/null)
   [ -n "$csha" ] || return 1
-  done=$(git log --format=%s "$csha..origin/main" 2>/dev/null | grep -vE '^(NOW|STATUS):' | grep -m1 -E "[Ii]tem $n([^0-9]|$)")
-  if [ -n "$done" ]; then act=qfinish
-  elif ! grep -qx "$$ $n" "$MINE" 2>/dev/null; then act=qunclaim
-  else return 1; fi
+  if [ "${OC_WATCH_BREAK:-}" = finish ]; then   # item 735's made fault: the old rule, which took the item out of NOW
+    done=$(git log --format=%s "$csha..origin/main" 2>/dev/null | grep -vE '^(NOW|STATUS):' | grep -m1 -E "[Ii]tem $n([^0-9]|$)" || true)
+    [ -n "$done" ] && act=qfinish
+  else
+    own=$(own_commit "$n" "$csha" origin/main)
+    [ -n "$own" ] && { act=qmark_merged; done="$own $(git log -1 --format=%s "$own" 2>/dev/null)"; }
+  fi
+  if [ -z "$act" ]; then
+    if ! grep -qx "$$ $n" "$MINE" 2>/dev/null; then act=qunclaim; else return 1; fi
+  fi
   ql=$(nowtext | python3 "$ROOTDIR/tools/pool.py" qline --machine "$MACHINE" --slot "$SLOT" --item "$n" -)
   [ -n "$ql" ] || ql="$n. (no longer queued)"
   if [ "$DRY" = 1 ]; then
     log "WATCH: DRY: would $act item $n, a claim in hand with no session of this watcher on it"; return 0
   fi
   mkwt || { idle "WATCH: could not make a checkout to settle the claim on item $n; will try again"; return 0; }
-  out=$( { cd "$WORKDIR" && printf '%s\n' "$ql" | python3 "$ROOTDIR/tools/pool.py" "$act" --machine "$MACHINE" --slot "$SLOT" --line -; } 2>&1 )
-  rmwt; printf '%s\n' "$out" >> "$LOG"; out=$(printf '%s\n' "$out" | grep -m1 '^QUEUE: ' | sed 's/^QUEUE: //')
-  if [ "$act" = qfinish ]; then
+  out=$( { cd "$WORKDIR" && printf '%s\n' "$ql" | python3 "$ROOTDIR/tools/pool.py" "$act" --machine "$MACHINE" --slot "$SLOT" --line - ${own:+--sha "$own"}; } 2>&1 )
+  rmwt; printf '%s\n' "$out" >> "$LOG"; out=$(printf '%s\n' "$out" | { grep -m1 '^QUEUE: ' || true; } | sed 's/^QUEUE: //')
+  if [ "$act" = qmark_merged ]; then
+    log "WATCH: queue: item $n's own commit is on origin ($done): $out"
+    post_note "Back to Claudia" "- $(date '+%F %H:%M') · the $CLAIM watcher · item $n's claim was still in hand and its own commit is on origin ($(printf %s "${done:0:90}" | sed 's/\[ask/(ask/g')); $out; the item stays in NOW, merged, awaiting verification (Codex, then Gemini)"
+  elif [ "$act" = qfinish ]; then
     log "WATCH: queue: item $n's work is on origin ($done): $out"
     post_note "Back to Claudia" "- $(date '+%F %H:%M') · the $CLAIM watcher · item $n was finished but its claim was still in hand (its work is on origin: $(printf %s "${done:0:90}" | sed 's/\[ask/(ask/g')); $out"
   else
     qid=$(printf %s "$ql" | shasum | cut -c1-12)
     [ "$(awk -v id="$qid" '$1==id{print $2}' ".test/watch_$MACHINE.tries" 2>/dev/null | tail -1)" -ge 2 ] 2>/dev/null || rm -f "$STATE"
     log "WATCH: queue: item $n was claimed with no session of this watcher on it: $out"
-    post_note "Back to Claudia" "- $(date '+%F %H:%M') · the $CLAIM watcher · item $n was claimed in hand with no session of this watcher on it (the watcher restarted, or its session was lost) and no work naming it on origin since the claim; $out, so the slot takes it afresh"
+    post_note "Back to Claudia" "- $(date '+%F %H:%M') · the $CLAIM watcher · item $n was claimed in hand with no session of this watcher on it (the watcher restarted, or its session was lost) and NO COMMIT OF ITS OWN naming it on origin since the claim; $out, the item left open in NOW, so the slot takes it afresh"
   fi
   return 0
 }
@@ -476,41 +501,70 @@ step() {
   run_session "$ROLE" "$MODEL" "$EFFORT" "$MINUTES" "${TEXT:0:60}" "$PROMPT"
   RS=$?
   WORKDIR=""
-  # item 194: the session pushed work of its own (its checkout's HEAD is on origin/main, with a commit
-  # since the claim that is not a NOW or STATUS one): the watcher takes the item and the claim out
+  # Item 735 (repair 2 of 5): no numbered queue item leaves NOW on a session's word. A commit of the session's own
+  # naming the item (own_commit, between the claim and the part of the session's HEAD that is on origin/main) marks
+  # it "Merged, awaiting verification" in place and takes the claim out (pool.py qmark_merged). With none (RS 0 or
+  # RS 3, NOTHING TO DO, or only another machine's commit merged in) only the claim comes out (qunclaim): the item
+  # stays open, its state is kept so it is not started again by itself, and a note goes under "Back to Claudia".
+  # A pool line keeps the old rule (item 194): any commit since the claim that is not a NOW or STATUS one finishes it.
+  # OC_WATCH_BREAK=finish brings the old rule back for a queue item too (the made fault: the item is taken out).
   FINNOTE=""
   if [ "$WCLAIM" = 1 ]; then
     fetch_main
     SH=$(git -C "$SESSDIR" rev-parse HEAD 2>/dev/null)
     PUSHED=0
     if [ -n "$SH" ] && git merge-base --is-ancestor "$SH" origin/main 2>/dev/null \
-       && [ "$(git log --format=%s "$CLAIMSHA..$SH" 2>/dev/null | grep -cvE '^(NOW|STATUS):')" -gt 0 ]; then PUSHED=1; fi
+       && [ "$(git log --format=%s "$CLAIMSHA..$SH" 2>/dev/null | grep -cvE '^(NOW|STATUS):' || true)" -gt 0 ]; then PUSHED=1; fi
     # item 333 (b): the session found its item needs nothing and said so in the fixed phrase on its last line
     NOTHING=0
     LL=$(printf '%s\n' "$DG" | grep -v '^STATUS:' | grep -v '^[[:space:]]*$' | tail -1 | tr -d '*`' | sed 's/^[[:space:]]*//')
     case "$LL" in "NOTHING TO DO: $LBL"|"NOTHING TO DO: $LBL "*|"NOTHING TO DO: $LBL."*|"NOTHING TO DO: $LBL:"*) NOTHING=1 ;; esac
-    if { [ "$RS" = 0 ] || [ "$RS" = 3 ]; } && [ "$PUSHED" = 0 ] && [ "$NOTHING" = 1 ]; then
-      log "WATCH: queue: the session says $LBL needs nothing done; its item and claim come out"
-      FINNOTE="nothing to do, said the session · "
-    fi
-    if { [ "$RS" = 0 ] || [ "$RS" = 3 ]; } && { [ "$PUSHED" = 1 ] || [ "$NOTHING" = 1 ]; } && mkwt; then
-      FO=$( { cd "$WORKDIR" && printf '%s\n' "$TEXT" | python3 "$ROOTDIR/tools/pool.py" qfinish --machine "$MACHINE" --slot "$SLOT" --line -; } 2>&1 )
-      rmwt; printf '%s\n' "$FO" >> "$LOG"; FO=$(printf '%s\n' "$FO" | grep -m1 '^QUEUE: ' | sed 's/^QUEUE: //')
-      log "WATCH: queue: $FO"; FINNOTE="$FINNOTE$FO · "
-    elif [ "$RS" = 0 ]; then
-      # item 395: a session that ended well and pushed nothing used to leave its claim in hand with no
-      # end (6.5 hours, 2026-12-09). Its claim comes out, as a failed session's does; the item stays on
-      # the queue, and is not started again by itself (its state stays), so a session is not paid twice
-      # for the same nothing: Claudia reads the note below and decides.
-      UO=""; if [ "$KIND" = work ] && mkwt; then
-        UO=$( { cd "$WORKDIR" && printf '%s\n' "$TEXT" | python3 "$ROOTDIR/tools/pool.py" qunclaim --machine "$MACHINE" --slot "$SLOT" --line -; } 2>&1 )
-        rmwt; printf '%s\n' "$UO" >> "$LOG"; UO=$(printf '%s\n' "$UO" | grep -m1 '^QUEUE: ' | sed 's/^QUEUE: //')
+    if [ "$KIND" = pool ] || [ "${OC_WATCH_BREAK:-}" = finish ]; then
+      if { [ "$RS" = 0 ] || [ "$RS" = 3 ]; } && [ "$PUSHED" = 0 ] && [ "$NOTHING" = 1 ]; then
+        log "WATCH: queue: the session says $LBL needs nothing done; its item and claim come out"
+        FINNOTE="nothing to do, said the session · "
       fi
-      log "WATCH: queue: the session ended without pushing work of its own; ${UO:-its claim is left in hand}; not started again by itself"
-      FINNOTE="no work of its own pushed: ${UO:-its claim is left in hand}; its item is not started again by itself · "
-    elif [ "$RS" = 3 ]; then
-      log "WATCH: queue: the session hit the turn cap without pushing work of its own; its claim is left in hand, not restarted"
-      FINNOTE="no work of its own pushed, so its claim is left in hand and the item is not started again · "
+      if { [ "$RS" = 0 ] || [ "$RS" = 3 ]; } && { [ "$PUSHED" = 1 ] || [ "$NOTHING" = 1 ]; } && mkwt; then
+        FO=$( { cd "$WORKDIR" && printf '%s\n' "$TEXT" | python3 "$ROOTDIR/tools/pool.py" qfinish --machine "$MACHINE" --slot "$SLOT" --line -; } 2>&1 )
+        rmwt; printf '%s\n' "$FO" >> "$LOG"; FO=$(printf '%s\n' "$FO" | { grep -m1 '^QUEUE: ' || true; } | sed 's/^QUEUE: //')
+        log "WATCH: queue: $FO"; FINNOTE="$FINNOTE$FO · "
+      elif [ "$RS" = 0 ]; then
+        # item 395: a session that ended well and pushed nothing used to leave its claim in hand with no
+        # end (6.5 hours, 2026-12-09). Its claim comes out, as a failed session's does; the item stays on
+        # the queue, and is not started again by itself (its state stays), so a session is not paid twice
+        # for the same nothing: Claudia reads the note below and decides.
+        UO=""; if [ "$KIND" = work ] && mkwt; then
+          UO=$( { cd "$WORKDIR" && printf '%s\n' "$TEXT" | python3 "$ROOTDIR/tools/pool.py" qunclaim --machine "$MACHINE" --slot "$SLOT" --line -; } 2>&1 )
+          rmwt; printf '%s\n' "$UO" >> "$LOG"; UO=$(printf '%s\n' "$UO" | grep -m1 '^QUEUE: ' | sed 's/^QUEUE: //')
+        fi
+        log "WATCH: queue: the session ended without pushing work of its own; ${UO:-its claim is left in hand}; not started again by itself"
+        FINNOTE="no work of its own pushed: ${UO:-its claim is left in hand}; its item is not started again by itself · "
+      elif [ "$RS" = 3 ]; then
+        log "WATCH: queue: the session hit the turn cap without pushing work of its own; its claim is left in hand, not restarted"
+        FINNOTE="no work of its own pushed, so its claim is left in hand and the item is not started again · "
+      fi
+    elif [ "$RS" = 0 ] || [ "$RS" = 3 ]; then
+      OWN=""; HEADON=""
+      [ -n "$SH" ] && HEADON=$(git merge-base "$SH" origin/main 2>/dev/null)   # the session's HEAD, as far as it is on origin
+      [ -n "$HEADON" ] && OWN=$(own_commit "${TEXT%%.*}" "$CLAIMSHA" "$HEADON")
+      if [ -n "$OWN" ]; then
+        FO="not marked merged: no checkout could be made; the claim is left in hand"
+        if mkwt; then
+          FO=$( { cd "$WORKDIR" && printf '%s\n' "$TEXT" | python3 "$ROOTDIR/tools/pool.py" qmark_merged --machine "$MACHINE" --slot "$SLOT" --line - --sha "$OWN"; } 2>&1 )
+          rmwt; printf '%s\n' "$FO" >> "$LOG"; FO=$(printf '%s\n' "$FO" | { grep -m1 '^QUEUE: ' || true; } | sed 's/^QUEUE: //')
+        fi
+        log "WATCH: queue: $LBL's own commit $OWN is on origin: $FO"
+        FINNOTE="its own commit $OWN: $FO; awaiting verification (Codex, then Gemini) · "
+      else
+        UO=""; if mkwt; then
+          UO=$( { cd "$WORKDIR" && printf '%s\n' "$TEXT" | python3 "$ROOTDIR/tools/pool.py" qunclaim --machine "$MACHINE" --slot "$SLOT" --line -; } 2>&1 )
+          rmwt; printf '%s\n' "$UO" >> "$LOG"; UO=$(printf '%s\n' "$UO" | { grep -m1 '^QUEUE: ' || true; } | sed 's/^QUEUE: //')
+        fi
+        WHYNOT="the session pushed no commit naming it"; [ "$NOTHING" = 1 ] && WHYNOT="the session said NOTHING TO DO"
+        [ "$RS" = 3 ] && WHYNOT="$WHYNOT (it hit the turn cap)"
+        log "WATCH: queue: no commit of its own for $LBL ($WHYNOT); ${UO:-its claim is left in hand}; the item stays open, not started again by itself"
+        FINNOTE="NO COMMIT OF ITS OWN for $LBL: $WHYNOT; ${UO:-its claim is left in hand}; the item stays open in NOW for review and is not started again by itself · "
+      fi
     fi
   fi
   POOLNOTE=""
