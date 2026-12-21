@@ -1,0 +1,18 @@
+Godot Engine v4.7.2.stable.steam.ed1daf0bf - https://godotengine.org
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3060
+
+Mods: 7 loaded, 74 spawnable things, 3 maps, 0 refused, from res://mods
+OPENCITY START process 37356, debug build (Godot's editor program), switches: <folder> -- --solo --ar-control --ar-only=shove=160 --ar-set=shove_way=[0,0,1] --map=base:region
+ACTIVE_RAGDOLL set shove_way
+MAP base:region
+[example] player 1 joined
+TRAINS circuit ditch_line n=15 built in 115 ms
+TRAINS circuit megacorp_wendwater n=1 built in 0 ms
+ACTIVE_RAGDOLL bench on base:region at (-200, -559)
+ACTIVE_RAGDOLL bench: 0 people and 1 cars taken off the street
+BUSES route base:town_line (Town line): 6 stops, a loop of 20 streets, 2000 m
+ACTIVE_RAGDOLL stepping shove 160 N s: staggered (hips tilted at most 31 degrees, lowest 76% of standing height, 2 degrees at the end; 3 steps, feet landed within 0.54 m of where they were sent, the weight ran 0.00 m past a leg's reach; the swinging foot's lowest corner -0.03 m off the ground at its lowest in the swing; touched besides the street: Lamps (head at 1.41 m, 1.5 m from the spot))
+BAKE GROUNDS: 0 squares' heights read from their files (files opened in 0.0 ms in all); street things put back from 0 (0.0 ms in all); trees put back from 0 (0.0 ms in all); buildings put back from 0 (0.0 ms in all; the most in one frame 0.00, ; at most 0 frames a square)
+BAKE STREETS: 0 read from their files in 0.0 ms (slowest 0.00 ms, ); 50 kept as built, written in 441.3 ms (slowest 24.06 ms); 0 stale; refused: { "buildings: a node with a script (res://core/blocks/night_glass.gd)": 18, "buildings: a node with a script (res://core/blocks/glow.gd)": 2, "buildings: a node of a kind not kept (CPUParticles3D)": 1 }; stamps worked out 51 (3.58 ms each, most 53.00), index not trusted; files refused and deleted: none
+BAKE HASHES: 58 model and scene files read for the stamps in 19.6 ms (most 1.9 ms, bank_tower.glb)
+BAKE AHEAD: play began at the title's world (0 of 0 dear squares, 0 of 0 stamps); world part 295.5 ms; title: 252 dear squares (0 baked, 0 fresh, 9 the loader's, 0 refused), 0 stamps worked out, 0.0 ms over 0 frames (most 0.0); idle: 11 pieces, 0 squares baked, 0 checked fresh, 0 let go half built, 1863.6 ms (most 1860.01, piece (-5, -7)); the stage at the end: dear

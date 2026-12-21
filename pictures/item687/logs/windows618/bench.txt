@@ -1,0 +1,5 @@
+ACTIVE_RAGDOLL_BENCH run 1: shove 110 held 7, shove 15 held 2, shove 160 staggered 17, shove 230 fell 105, shove 30 held 3, shove 330 fell 101, shove 470 fell 148, shove 50 held 5, shove 75 held 9, stand ok 2
+ACTIVE_RAGDOLL_BENCH run 2: shove 110 held 7, shove 15 held 2, shove 160 staggered 17, shove 230 fell 105, shove 30 held 3, shove 330 fell 101, shove 470 fell 148, shove 50 held 5, shove 75 held 9, stand ok 2
+ACTIVE_RAGDOLL_BENCH run 3: shove 110 held 7, shove 15 held 2, shove 160 staggered 17, shove 230 fell 105, shove 30 held 3, shove 330 fell 101, shove 470 fell 148, shove 50 held 5, shove 75 held 9, stand ok 2
+ACTIVE_RAGDOLL_BENCH: 3 runs, 10 measures; all agree
+ACTIVE_RAGDOLL_BENCH: PASS

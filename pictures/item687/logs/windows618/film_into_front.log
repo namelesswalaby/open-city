@@ -1,0 +1,33 @@
+Godot Engine v4.7.2.stable.steam.ed1daf0bf - https://godotengine.org
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3060
+
+Movie Maker mode enabled, recording movie in 1152×648 @ 30 FPS...
+Mods: 7 loaded, 74 spawnable things, 3 maps, 0 refused, from res://mods
+OPENCITY START process 6008, debug build (Godot's editor program), switches: <folder> -- --solo --ar-control --ar-shots --ar-follow --ar-only=shove=160 --ar-set=shove_way=[0,0,-1] --ar-follow-from=[5.5,1.2,-0.5] --map=base:region
+ACTIVE_RAGDOLL set shove_way
+MAP base:region
+[example] player 1 joined
+TRAINS circuit ditch_line n=15 built in 91 ms
+TRAINS circuit megacorp_wendwater n=1 built in 0 ms
+ACTIVE_RAGDOLL bench on base:region at (-200, -559)
+WATCHDOG: a frame took 10.1 s (doing: nothing named); the last 200 lines are in stall_2026-12-21_11-30-34.txt
+ACTIVE_RAGDOLL bench: 0 people and 11 cars taken off the street
+ACTIVE_RAGDOLL bench at (-200.0, -559.0) is not clear: Lamps within 3.0 m
+ACTIVE_RAGDOLL bench moved to (-201.4, -560.4), 2 m from (-200.0, -559.0): nothing stands and the ground is level within 3.0 m
+BUSES route base:town_line (Town line): 6 stops, a loop of 20 streets, 2000 m
+ACTIVE_RAGDOLL stepping shove 160 N s: staggered (hips tilted at most 16 degrees, lowest 88% of standing height, 3 degrees at the end; 3 steps, feet landed within 0.30 m of where they were sent, the weight ran 0.00 m past a leg's reach; the swinging foot's lowest corner -0.05 m off the ground at its lowest in the swing)
+BAKE GROUNDS: 0 squares' heights read from their files (files opened in 0.0 ms in all); street things put back from 0 (0.0 ms in all); trees put back from 0 (0.0 ms in all); buildings put back from 0 (0.0 ms in all; the most in one frame 0.00, ; at most 0 frames a square)
+BAKE STREETS: 0 read from their files in 0.0 ms (slowest 0.00 ms, ); 79 kept as built, written in 437.0 ms (slowest 10.12 ms); 0 stale; refused: { "buildings: a node with a script (res://core/blocks/night_glass.gd)": 23, "buildings: a node with a script (res://core/blocks/glow.gd)": 2, "buildings: a node of a kind not kept (CPUParticles3D)": 1, "buildings: a node of a kind not kept (Marker3D)": 1 }; stamps worked out 79 (2.33 ms each, most 56.88), index not trusted; files refused and deleted: none
+BAKE HASHES: 61 model and scene files read for the stamps in 17.6 ms (most 1.9 ms, bank_tower.glb)
+BAKE AHEAD: play began at the title's world (0 of 0 dear squares, 0 of 0 stamps); world part 290.0 ms; title: 252 dear squares (0 baked, 0 fresh, 0 the loader's, 0 refused), 0 stamps worked out, 0.0 ms over 0 frames (most 0.0); idle: 0 pieces, 0 squares baked, 0 checked fresh, 0 let go half built, 0.0 ms (most 0.00, ); the stage at the end: dear
+--------------------------------------------------------------------------------
+Done recording movie at path: <the scratchpad>/front160.avi
+194 frames at 30 FPS (movie length: 00:00:06:14), recorded in 00:00:49 (12% of real-time speed).
+CPU render time: 0.36 seconds (average: 1.85 ms/frame)
+GPU render time: 1.05 seconds (average: 5.42 ms/frame)
+Encoding time: 0.75 seconds (average: 3.86 ms/frame)
+--------------------------------------------------------------------------------
+WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

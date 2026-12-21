@@ -76961,6 +76961,46 @@ Item 774's second pass, slot 2's one-shot run (Gemini, sheet rows 77 and 80). Po
 
 **Backlog**: item 774 stays open (above).
 
+## Windows 618 (2026-12-21 11:36): 160 N s holds from the front and both sides, not into the back; a lamp post had been catching the person, and Windows 616's 230 N s was its doing
+
+*Written by Claude, on the PC.*
+
+Item 687a (walaby's go at 10:27, New Crucible row 76; step 1 of Gemini's row 73 order). Test scene only: nothing in play changes, the controller is still off by default (every run adds `--ar-control`), and the game's version is not advanced.
+
+**What the film showed.** Filmed from the side, the person shoved 160 N s into the back at base:region's spawn fell forward onto a lamp post and was held up by it, hands and head on the post. The scene now reports what a person touches besides the street: "Lamps (head at 1.41 m, 1.5 m from the spot)". The spawn has that post 1.5 m in front of the person and the kerb just past it. Every shove into the back on this bench (Windows 591, 616 and 617, and this morning's tuning) went toward it.
+
+**Changed** (`tools/active_ragdoll.gd`, `.json`)
+- **A clear spot** (`bench_clear_m` 3.0): before anyone is shoved, rays down on 16 spokes every 0.5 m must find level ground (within 5 cm), and a cylinder 3 m round, from 0.1 to 2.0 m up, must touch nothing. base:region's spawn fails ("Lamps within 3.0 m"), so the bench moves to the nearest clear spot, (-201.4, -560.4), 2 m off, and says so. `--ar-keep-spot` keeps the old spot as a made fault.
+- **Leaning does not count**: every part reports its contacts; a shin or a foot touching anything higher than 0.15 m, or any other part touching anything, is printed on the shove's line. In A6, a shove survived that way fails.
+- **The tuning that survived the reboot** (Codex kept copies): the swinging leg's gains 1500 and 80 (were 600 and 40), at most 2000 N m at a hip (was 1200), the controller's own longest step 1.0 m (`control.max_m`; the stand-in's `step.max_m` 0.6 is unchanged), the swinging foot's grip 0.3 until it lands (`control.swing_friction`; feet 1.4 otherwise). A6 now asks 160 N s from all four ways.
+- `--ar-follow-from=[x,y,z]`: where the following camera stands, for a film from the side.
+
+**Verified** (with a window, a fresh user folder each, the controller on, at the clear spot; before every launch the check for another copy of the game read 0). Logs: `pictures/item687/logs/windows618/`.
+
+| the shove (the person faces +z) | survives up to | falls from | A3 |
+| --- | --- | --- | --- |
+| into the back, +z | **110 N s** (2 steps, 16 degrees) | **160** (3 steps) | ok |
+| into the front, -z | **160** (3 steps, 17 degrees) | 230 | ok |
+| sideways, +x | **160** (2 steps; 17 degrees in the full run and in all three bench runs, 20 in its own ladder run, made beside the -x one) | 230 | ok |
+| sideways, -x | **160** (held, 1 step, 10 degrees) | 230 | **FAILED**: 110 staggered (15 degrees), 160 held (10 degrees) |
+
+- **160 N s does not hold into the back.** The full run (`full_controller_on.log`): `ACTIVE_RAGDOLL: FAIL`, A6 FAILED, "[0,0,1] fell in 3 steps; [0,0,-1] staggered in 3 steps; [1,0,0] staggered in 2 steps; [-1,0,0] held in 1 steps". A1 30.0/0.0, A2 2.3 degrees, A3 ok (+x: held to 110, fell from 230), A5 ok (160 stepping against 75 standing still), A0 ok. The test was not loosened. Three tries into the back at 160 at the clear spot (swing gains 1000 and 60; a 0.25 s step; a 1.2 m reach) all fell.
+- **The -x ladder fails A3**: its 110 N s tilts 15 degrees and is called staggered, its 160 tilts 10 and is held. Both survive; the order is not monotonic (`ladder_way_m1_0_0.log`).
+- **A4, the cost** (the full run): the controller's script 0.054, 0.274 and 0.610 ms a physics step for 1, 8 and 20 people standing; 0.057, 0.280 and 0.634 ms stepping after a 75 N s shove each (all still standing). "Jolt and the rest" 0.23 to 0.68 ms with no clean rise: noisy at this size.
+- **The bench**, 3 runs (`bench.txt`, `bench_run*.log`): PASS, "3 runs, 10 measures; all agree" (sideways +x at the clear spot: held to 110, 160 staggered at 17 degrees, fell from 230).
+- **The lamp post, as the made fault**: `--ar-keep-spot`, 160 N s into the back (`fault_keep_spot_lamp_post.log`): staggered, "touched besides the street: Lamps (head at 1.41 m, 1.5 m from the spot)", which A6 now refuses.
+- **The film** (side view, the game alone, 30 fps, from the shove): [160 N s into the front, caught in three steps](pictures/item687/shove160_into_front_caught.mp4) ([frames](pictures/item687/shove160_into_front_caught_frames.jpg)); [160 N s into the back, falls](pictures/item687/shove160_into_back_falls.mp4) ([frames](pictures/item687/shove160_into_back_falls_frames.jpg)): it pitches forward stiff from the ankles, takes three short steps and goes down on its hands.
+- The load check (`load_check.log`): `LOAD fixed=311 roaming=77`, no ERROR, exit 0.
+
+**Correction to Windows 616 and 617.** At the clear spot, shoved into the back with Windows 616's settings (the level foot, the old gains, `clear_spot_back_windows616_settings.log`) the person survives 75 N s (3 steps) and falls from 110; with Windows 591's (toe down, `clear_spot_back_windows591_settings.log`) also 75 (7 steps) and 110. So 616's "230 N s, not 75" and its A6 pass at 110 were the lamp post. The toe did drag (its lowest corner at 0.00 m the whole swing, in the trace), and lifting it makes the 75 N s catch tidier (3 steps against 7), but it did not raise what is survived. Today's 110 into the back comes from the gains, the reach and the swinging foot's grip: with the toe hanging down as before (`clear_spot_back_now_toes_down.log`) it is still 110, so `--ar-break=toes` no longer tells anything apart. Gemini's acceptance of 687a (scoped) at 10:02 rested on 616's number.
+
+**Not verified**
+- Why the PC locked at about 10:04: three of my Godot runs were going then (the bench and two films writing movies); since then they ran one or two at a time, and nothing locked.
+- A reader's view of the films; anything in play; the Mac.
+- The swinging foot's grip of 0.3 is a contact trick, not a force from outside: a foot brushing the street in the swing slides. In the front film it reads as a shuffle. Whether that is acceptable to look at is for a reader.
+
+**Backlog**: 687a: 160 N s into the back (the forward step falls short: the body pitches forward stiff from the ankles before the first step lands); A3's order on -x. Then 687b, after Codex's check.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-20 21:51 (written; Codex's post in the plan doc's Conversation 19 at 21:50 relays it), **Canon: the brain chip.** walaby confirmed that the player receives a brain chip on release from quarantine. The game never tells the player everything the chip does; players piece it together through ordinary play. It is tied to the player's money, social credit score and how quickly the police identify them, and it works the other way too: the player can identify other people through an information HUD that shows their current emotional state. Its full capabilities stay open to speculation, including whether it has anything to do with people outside the perimeter turning feral. A design decision only (not his words verbatim; Codex's summary); nothing is queued and the builders stay on HOLD.

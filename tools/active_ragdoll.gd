@@ -35,7 +35,9 @@ extends Node
 ##      json's "way_checks" must not fall; from behind it is the forward step.
 ## --ar-break=springs builds everyone with the springs off: A2 and A3 must FAIL. --ar-break=steps
 ## turns the stepping off: A5 must FAIL. --ar-break=toes lets the swinging foot hang toe down, as before
-## 2026-12-21: A6 must FAIL.
+## 2026-12-21: A6 must FAIL. People are shoved only where nothing stands and the ground is level within
+## the json's "bench_clear_m" (the nearest such spot to "bench_at"; --ar-keep-spot keeps "bench_at" as
+## the made fault), and a shove survived by touching anything but the street does not count in A6.
 
 const OUT := "res://.test/active_ragdoll/"
 const FAR := 1000000
@@ -50,7 +52,7 @@ var clip_n := 0
 var stepping_now := true          # the shove ladder runs twice: with stepping and without
 var quick := false                # --ar-quick: standing, the one ladder, nothing else (tools/active_ragdoll_bench.py)
 var follow := false               # --ar-follow (with --ar-shots): the camera follows every shoved person, for a film (--write-movie)
-const FOLLOW_FROM := Vector3(4.5, 1.4, 5.5)   # the following camera, off to one side and a little above (at the region's spawn a lamp post stood square in front)
+var follow_from := Vector3(4.5, 1.4, 5.5)    # the following camera, off to one side and a little above (at the region's spawn a lamp post stood square in front); --ar-follow-from=[x,y,z] moves it (2026-12-21: straight from the side, to see a step forward or back)
 var spot := Vector3(0, 0, 9)      # where each person stands: the json's "bench_at" for the map (base:city's (0, 9) before 2026-12-20)
 
 
@@ -83,6 +85,13 @@ func _ready() -> void:
 	shots = "--ar-shots" in OS.get_cmdline_user_args() and DisplayServer.get_name() != "headless"
 	quick = "--ar-quick" in OS.get_cmdline_user_args()
 	follow = shots and "--ar-follow" in OS.get_cmdline_user_args()
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--ar-follow-from="):
+			var v = JSON.parse_string(arg.get_slice("=", 1))
+			if v is Array and v.size() == 3:
+				follow_from = Vector3(float(v[0]), float(v[1]), float(v[2]))
+			else:
+				push_error("--ar-follow-from: %s is not [x, y, z]" % arg.get_slice("=", 1))
 	call_deferred("run")
 
 
@@ -142,6 +151,7 @@ func run() -> void:
 			(layer as CanvasLayer).visible = false      # a film shows the person, not the hints and the map
 	await wait_s(1.0)
 	await _clear_street()
+	await _clear_spot()
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--ar-only=shove="):
 			conf["shoves"] = [float(arg.get_slice("=", 2))]
@@ -186,6 +196,69 @@ func _clear_street() -> void:
 			cars += 1
 	await wait_s(0.5)
 	print("ACTIVE_RAGDOLL bench: %d people and %d cars taken off the street" % [people, cars])
+
+
+## The spot, clear (2026-12-21): base:region's spawn has a lamp post 1.5 m in front of the person and the
+## kerb just past it, and a person shoved into the back at 160 N s was held up by the post, head first,
+## and counted as having caught themselves. Now no person is shoved where anything stands, or the ground
+## steps, within "bench_clear_m" of the spot: if "bench_at" is not clear, the nearest clear spot round it
+## is used (rings 2 m apart), and said. --ar-keep-spot keeps "bench_at" whatever is there (a made fault).
+func _clear_spot() -> void:
+	var r := float(conf.get("bench_clear_m", 0.0))
+	if r <= 0.0:
+		return
+	var why := _in_the_way(spot, r)
+	if why == "":
+		print("ACTIVE_RAGDOLL bench at (%.1f, %.1f): nothing stands and the ground is level within %.1f m" % [spot.x, spot.z, r])
+		return
+	print("ACTIVE_RAGDOLL bench at (%.1f, %.1f) is not clear: %s" % [spot.x, spot.z, why])
+	if "--ar-keep-spot" in OS.get_cmdline_user_args():
+		print("ACTIVE_RAGDOLL bench: kept where it is (--ar-keep-spot, a made fault)")
+		return
+	for ring in range(1, 16):
+		for k in 16:
+			var a := TAU * k / 16.0
+			var at := spot + Vector3(cos(a), 0.0, sin(a)) * 2.0 * ring
+			if _in_the_way(at, r) == "":
+				print("ACTIVE_RAGDOLL bench moved to (%.1f, %.1f), %.0f m from (%.1f, %.1f): nothing stands and the ground is level within %.1f m" % [at.x, at.z, 2.0 * ring, spot.x, spot.z, r])
+				spot = at
+				return
+	push_error("ACTIVE_RAGDOLL bench: no clear spot within 30 m")
+
+
+## What stands within r of a spot, or where the ground is not level with it ("" when clear): rays down
+## on 16 spokes every 0.5 m must find the ground within 5 cm of the spot's, and rays along the spokes at
+## a cylinder of radius r from 0.1 m to 2.0 m above the spot's ground must overlap nothing (thin things
+## too: a lamp post between two spokes).
+func _in_the_way(at: Vector3, r: float) -> String:
+	var space := get_viewport().get_world_3d().direct_space_state
+	var h0: float = main.city.stand_on(at)
+	var me: Node = main.local_player()
+	var skip: Array[RID] = []
+	if me is CollisionObject3D:
+		skip.append((me as CollisionObject3D).get_rid())
+	for k in 16:
+		var d := Vector3(cos(TAU * k / 16.0), 0.0, sin(TAU * k / 16.0))
+		var dist := 0.5
+		while dist <= r + 0.01:
+			var p := Vector3(at.x, h0, at.z) + d * dist
+			var q := PhysicsRayQueryParameters3D.create(p + Vector3.UP * 3.0, p + Vector3.DOWN * 5.0, 1, skip)
+			var hit: Dictionary = space.intersect_ray(q)
+			if hit.is_empty() or absf(float((hit["position"] as Vector3).y) - h0) > 0.05:
+				return "the ground %s %.1f m away" % ["is missing" if hit.is_empty() else "steps %+.2f m" % (float((hit["position"] as Vector3).y) - h0), dist]
+			dist += 0.5
+	var cyl := CylinderShape3D.new()
+	cyl.radius = r
+	cyl.height = 1.9
+	var qs := PhysicsShapeQueryParameters3D.new()
+	qs.shape = cyl
+	qs.transform = Transform3D(Basis(), Vector3(at.x, h0 + 0.1 + 0.95, at.z))
+	qs.collision_mask = 1
+	qs.exclude = skip
+	for hit in space.intersect_shape(qs, 8):
+		var who: Object = hit.get("collider")
+		return "%s within %.1f m" % [str((who as Node).name) if who is Node else "something", r]
+	return ""
 
 
 func _street_left() -> Array:
@@ -274,6 +347,8 @@ class Powered extends Node:
 	var leg_len := 0.9
 	var foot_at := {}                 # "_l"/"_r" -> the foot's sole in its shin's own space
 	var _heading := Vector3.ZERO      # the way the hips faced when the controller took them (yaw_kp, yaw_kd)
+	var leaned := {}                  # what besides the ground a part touched (2026-12-21: shoved into the back at the region's spawn, the person fell onto a lamp post): "collider name" -> "part at height"
+	var _spot0 := Vector3.ZERO        # where the hips stood when built
 	var no_toe_lift := false          # --ar-break=toes: the swinging foot hangs at rest under its shin, as before 2026-12-21
 	var least_clear := INF            # the lowest the swinging foot's lowest corner came, from a tenth of a step in to its landing (m)
 
@@ -307,6 +382,8 @@ class Powered extends Node:
 			body.collision_layer = 0
 			body.collision_mask = 1
 			body.continuous_cd = true
+			body.contact_monitor = true
+			body.max_contacts_reported = 8
 			body.angular_damp = 0.5
 			var mi := part as MeshInstance3D
 			var box := mi.mesh.get_aabb() if mi and mi.mesh else AABB(Vector3(-0.12, -0.12, -0.09), Vector3(0.24, 0.24, 0.18))
@@ -352,6 +429,7 @@ class Powered extends Node:
 			if bodies.has("foot" + side):
 				_joint("foot" + side, bodies["shin" + side], conf["feet"]["ankle"])
 		stand_h = bodies["hips"].global_position.y
+		_spot0 = bodies["hips"].global_position
 		for side in ["_l", "_r"]:
 			var sole_body: RigidBody3D = bodies.get("foot" + side, bodies["shin" + side])
 			var cs: CollisionShape3D = sole_body.get_child(0)
@@ -448,6 +526,8 @@ class Powered extends Node:
 			fb.collision_layer = 0
 			fb.collision_mask = 1
 			fb.continuous_cd = true
+			fb.contact_monitor = true
+			fb.max_contacts_reported = 8
 			var fs := CollisionShape3D.new()
 			var box := BoxShape3D.new()
 			box.size = (shoe.size * g * float(fc["shoe_share"])).max(Vector3(0.05, 0.03, 0.05))
@@ -514,6 +594,30 @@ class Powered extends Node:
 			if stepping_on:
 				_balance(_delta)
 		script_usec += Time.get_ticks_usec() - t0
+		_note_leaning()
+
+	## Anything a part touches besides the street under it: a contact whose normal is not upright, or
+	## any part but a shin or a foot touching anything. Leaning on a lamp post is not catching oneself.
+	func _note_leaning() -> void:
+		var ground := float(person.get_meta("ground_y", 0.0))
+		for n in bodies:
+			var b: RigidBody3D = bodies[n]
+			var st := PhysicsServer3D.body_get_direct_state(b.get_rid())
+			if st == null:
+				continue
+			for i in st.get_contact_count():
+				var other: Object = st.get_contact_collider_object(i)
+				if other is RigidBody3D and bodies.values().has(other):
+					continue
+				var nrm := st.get_contact_local_normal(i)
+				var at := st.get_contact_local_position(i)
+				var low_part: bool = str(n).begins_with("foot") or str(n).begins_with("shin")
+				# A foot's or shin's edge on the street gives a sideways normal too: only what it touches
+				# higher than a kerb counts (the spot is level within bench_clear_m, _clear_spot).
+				if (absf(nrm.y) < 0.6 and at.y - ground > 0.15) or not low_part:
+					var who: String = str((other as Node).name) if other is Node else "something"
+					if not leaned.has(who):
+						leaned[who] = "%s at %.2f m, %.1f m from the spot" % [n, at.y - ground, Vector2(at.x, at.z).distance_to(Vector2(_spot0.x, _spot0.z))]
 
 	## The stepping balance (item 687, part 2). Where the body's weight is heading (the capture point
 	## of a falling pendulum: the centre of mass plus its speed times the square root of its height over
@@ -921,7 +1025,7 @@ func _ladder(label: String) -> Array:
 				await _snap("ar_2_shove_%03d" % int(impulse))
 			if follow:
 				var fp: Vector3 = pw.bodies["hips"].global_position
-				cam.look_at_from_position(fp + FOLLOW_FROM, fp, Vector3.UP)
+				cam.look_at_from_position(fp + follow_from, fp, Vector3.UP)
 			elif shots and float(impulse) == float(conf.get("clip_shove", -1)) and t < 2.5 and Engine.get_physics_frames() % 2 == 0:
 				var hp: Vector3 = pw.bodies["hips"].global_position
 				cam.look_at_from_position(Vector3(hp.x, hp.y + 0.7, hp.z + 6.0), hp, Vector3.UP)
@@ -935,13 +1039,17 @@ func _ladder(label: String) -> Array:
 		elif worst > float(conf["held_tilt"]):
 			what = "staggered"
 		await _snap("ar_3_after_%03d" % int(impulse))
-		outcomes.append([float(impulse), what, worst, least, pw.steps, pw.landed_off.duplicate(), pw.least_clear])
+		var leant := []
+		for who in pw.leaned:
+			leant.append("%s (%s)" % [who, pw.leaned[who]])
+		outcomes.append([float(impulse), what, worst, least, pw.steps, pw.landed_off.duplicate(), pw.least_clear, leant])
 		var off := 0.0
 		for o in pw.landed_off:
 			off = maxf(off, o)
 		print("ACTIVE_RAGDOLL %s shove %.0f N s: %s (hips tilted at most %.0f degrees, lowest %.0f%% of standing height, %.0f degrees at the end; %d steps, feet landed within %.2f m of where they were sent, the weight ran %.2f m past a leg's reach%s)" % [
 			label, impulse, what, worst, least * 100.0, end_tilt, pw.steps, off, pw.outrun,
-			"; the swinging foot's lowest corner %.2f m off the ground at its lowest in the swing" % pw.least_clear if pw.least_clear < INF else ""])
+			("; the swinging foot's lowest corner %.2f m off the ground at its lowest in the swing" % pw.least_clear if pw.least_clear < INF else "") +
+			("; touched besides the street: " + ", ".join(PackedStringArray(leant)) if not leant.is_empty() else "")])
 		_drop(pw)
 		await wait_s(0.3)
 	return outcomes
@@ -984,7 +1092,9 @@ func _shove_ladder() -> void:
 
 
 ## A6, the shove each way (2026-12-21): the ladder above goes one way only (the json's "shove_way"). A
-## stepping person is shoved once from each way in "way_checks" at its "shove" N s and must not fall.
+## stepping person is shoved once from each way in "way_checks" at its "shove" N s and must not fall,
+## nor touch anything but the street on the way (2026-12-21: into the back, at the region's spawn, the
+## person was caught by a lamp post).
 ## From behind (+z, the person faces +z) it is the forward step: before 2026-12-21 the swinging foot hung
 ## toe down under a trunk pitched forward, stubbed its toe on the street and dragged, and the person fell
 ## from 110 N s (Windows 591: "lands up to 0.55 m short"). --ar-break=toes puts that back: A6 must fail.
@@ -1001,9 +1111,11 @@ func _way_checks() -> void:
 		conf["shoves"] = [float(wc["shove"])]
 		conf["shove_way"] = way
 		var o: Array = (await _ladder("way [%s]" % ",".join(PackedStringArray((way as Array).map(func(x): return "%d" % int(x))))))[0]
-		said.append("[%s] %s in %d steps" % [",".join(PackedStringArray((way as Array).map(func(x): return "%d" % int(x)))), o[1], o[4]])
-		if o[1] == "fell":
-			bad.append(way)
+		var leant: Array = o[7]
+		said.append("[%s] %s in %d steps%s" % [",".join(PackedStringArray((way as Array).map(func(x): return "%d" % int(x)))), o[1], o[4],
+			"" if leant.is_empty() else ", but it touched " + ", ".join(PackedStringArray(leant))])
+		if o[1] == "fell" or not leant.is_empty():
+			bad.append(way)                 # a person held up by a lamp post did not catch themselves
 	conf["shoves"] = kept_shoves
 	conf["shove_way"] = kept_way
 	say("A6", bad.is_empty(), "stepping, shoved %.0f N s each way (the person faces +z; [0,0,1] is into the back): %s" % [float(wc["shove"]), "; ".join(PackedStringArray(said))])
