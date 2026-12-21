@@ -152,6 +152,8 @@ def judge(c, lines, code, timed_out, guest=None):
             return "FAIL", "a line it must not print: " + bad[0][:160]
     if c.get("exit0") and code != 0:
         return "FAIL", "exit code %s" % code
+    if "exit" in c and code != c["exit"]:     # a control whose green is the tool's own FAIL: that verdict's code, never a crash's (item 774, run 8)
+        return "FAIL", "exit code %s, %s wanted" % (code, c["exit"])
     if (n != want) if "count" in c else (n < want):
         last = [l for l in lines if re.search(r"\b(FAIL|PASS)\b", l)]
         return "FAIL", ("%d lines match %s, %d wanted" % (n, c["pass"], want)) + ("; " + last[-1][:160] if last else "")

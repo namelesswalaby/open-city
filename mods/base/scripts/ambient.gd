@@ -169,9 +169,10 @@ var _sizes_of: Dictionary = {}  # junction -> (how far from its middle its lines
 # next, settled on a smaller circle and drove onto the island. On a ring a car aims RING_LOOK along the
 # lane's own arc, moves on only once past a place, takes the exit it chose coming on, and dodges outward.
 const RING_LOOK := 5.5          # metres along the ring's arc a car aims ahead of itself
+const RING_DROP := 3.5          # m/s under its leader's pace a car overlapping it on a ring drops to, until there is room (item 774, run 8)
 const RING_OUT_AT := 5.0        # metres before its exit's place a car turns off the ring onto its exit
 var _rings: Dictionary = {}     # way index -> {"c": the ring's middle (x, z), "r": its lane's middle radius, "index"}
-var rbt_break: Array = []       # tests only (tools/roundabout_traffic.gd), every --rbt-break= given: "aim" drives the rings as before item 774; "lap" passes the chosen exit once; "look" starts _ahead's look at the stretch's height alone; "mouth" lets a car on from an arm with one leaving by it; "exit" turns a longer vehicle off the ring where a car turns off; "behind" steers by pure pursuit even with the ring's aim behind the car; "faceoff" lets a ring's leaver stand for the car held at its arm's entering line; "limit" lets the line's patience send a car on with a leaver in its mouth
+var rbt_break: Array = []       # tests only (tools/roundabout_traffic.gd), every --rbt-break= given: "aim" drives the rings as before item 774; "lap" passes the chosen exit once; "look" starts _ahead's look at the stretch's height alone; "mouth" lets a car on from an arm with one leaving by it; "exit" turns a longer vehicle off the ring where a car turns off; "behind" steers by pure pursuit even with the ring's aim behind the car; "faceoff" lets a ring's leaver stand for the car held at its arm's entering line; "limit" lets the line's patience send a car on with a leaver in its mouth; "abreast" lets two cars level on a ring both lead (no tie, the old overlap floor, the follower only held to the leader's pace)
 
 
 func _ready() -> void:
@@ -1243,6 +1244,8 @@ func _drive(main: Node, delta: float) -> void:
 		# that has stood at a line slightly askew): how much road there is to it.
 		var leader: Dictionary = {}
 		var room := INF
+		var was_lead = c.get("lead") if c.get("lead_ring", false) else null     # (only a leader from a ring is carried onto the arm)
+		var lead_ring := false
 		# On a ring a stretch is 7 m: the car ahead is as often on the next stretch, or just turning off by
 		# its exit, and the look along the nose misses it round the curve. There, any car on the ring's lane
 		# ahead along its arc (item 774).
@@ -1260,19 +1263,39 @@ func _drive(main: Node, delta: float) -> void:
 				if absf(o_rel.length() - float(ring["r"])) < 4.0:
 					var arc: float = wrapf((o_rel.angle() - ring_at) * ring_spin, -PI, PI) * float(ring["r"])
 					var ring_gap: float = arc - c["half"] - float(o["half"])
-					if arc > 0.0 and ring_gap > -1.0 and ring_gap < room:
+					# Two cars drawn level in the one lane (item 774, run 8; Codex rows 213 and 215): one leads and one yields,
+					# always the same one. At exactly zero arc the older node leads; and a car on this ring's own lane that
+					# overlaps this one is still its leader, however far it overlaps (before run 8 the floor ring_gap > -1 let
+					# neither yield, and the two went round abreast). --rbt-break=abreast puts the old rule back.
+					var ahead: bool = _ring_ahead(arc, o["node"], v)
+					var level: bool = ring_gap > -1.0 or (not rbt_break.has("abreast") and _on_ring_of(city, o, int(ring["index"])))
+					if not rbt_break.has("abreast") and ring_gap < 0.0:
+						# Once one of two overlapping cars yields, it keeps yielding to that one until they are clear, and the
+						# other never yields back: a centimetre gained in a step does not swap them (item 774, run 8).
+						if is_same(o["node"], was_lead) and arc > -float(c["half"]) - float(o["half"]):
+							ahead = true
+						elif (is_same(o.get("lead"), v) and o.get("lead_ring", false)) or is_same(o.get("q_by"), v):
+							ahead = false     # (it yields to this one, or its look is stopped by this one's body: at north a sedan's look met a Borg 220 that yielded to it by arc, and both stood)
+					if ahead and level and ring_gap < room:
 						room = ring_gap
 						leader = o
+						lead_ring = true
 					continue
 			if is_same(o, c) or o["a"] != c["a"] or o["b"] != c["b"] or o["lane"] != c["lane"] or not is_instance_valid(o["node"]) or o["back"] > 0.0:
 				continue
 			var gap_to: float = ((o["node"].global_position - from) * Vector3(1, 0, 1)).dot(dir) - done - c["half"] - float(o["half"])
-			if gap_to > -1.0 and gap_to < room:
+			# The car it yielded to on the ring, still level with it out on the arm, stays its leader until it is clear
+			# (item 774, run 8: two cars drawn level just before their exit left the ring abreast and met on the arm).
+			var kept_lead: bool = is_same(o["node"], was_lead) and not rbt_break.has("abreast") and gap_to >= -c["half"] - float(o["half"])
+			if (gap_to > -1.0 or kept_lead) and gap_to < room:
 				room = gap_to
 				leader = o
+				lead_ring = kept_lead
 		if not leader.is_empty() and room < 14.0 and leader["node"].linear_velocity.length() < 3.0:
 			queued = true                 # (standing or creeping behind it: waiting in a queue, not stuck)
 			thing = leader["node"] if thing == null else thing
+		c["lead"] = leader["node"] if not leader.is_empty() else null     # (the car it follows: tools/roundabout_traffic.gd's abreast cases, item 774, run 8)
+		c["lead_ring"] = lead_ring
 		c["q_by"] = thing                 # (what it waits behind, and the room to it: tools/roundabout_traffic.gd's why lines)
 		c["q_room"] = room
 		# How fast for this road, this driver and this car; slowing in good time for the junction.
@@ -1370,6 +1393,10 @@ func _drive(main: Node, delta: float) -> void:
 			want = minf(want, corner)
 		if room < INF:                    # no faster than leaves room to stop 2.5 m behind the car ahead
 			want = minf(want, leader["node"].linear_velocity.length() + sqrt(2.0 * SLOWING * maxf(0.0, room - 2.5)))
+			if room < 0.0 and lead_ring and not rbt_break.has("abreast"):
+				# Overlapping the car ahead on a ring (drawn level with it): drop back, not just keep its pace, or the
+				# overlap lasts the whole way round (item 774, run 8).
+				want = minf(want, maxf(0.0, leader["node"].linear_velocity.length() - RING_DROP))
 		# Somebody on foot on its line ahead (item 213; mods/base/people/road_sense.json): slower,
 		# down to a walking pace beside them and to a stand short of one in front of it; a short
 		# horn, once, for one standing in its lanes; and they are asked to step out of its way.
@@ -2173,6 +2200,19 @@ func _mouth_busy(j: Vector2i, me: Node3D, city: Node, sizes: Vector2, from_arm =
 		if is_instance_valid(node) and node != me and o["a"] == j and o["b"] == from_arm and _off(node, mid) < sizes.x + RING_LEAVE_CLEAR:
 			return true
 	return false
+
+
+## On a ring, does the car o, arc metres ahead of v round the lane, lead it? Ahead leads; at exactly zero arc the
+## older node (the lower instance id) leads, so of two level cars one yields, the same one whichever is stepped first
+## (item 774, run 8; --rbt-break=abreast: neither, as before).
+func _ring_ahead(arc: float, o: Node, v: Node) -> bool:
+	return arc > 0.0 or (arc == 0.0 and o.get_instance_id() < v.get_instance_id() and not rbt_break.has("abreast"))
+
+
+## Is a car's stretch on the ring way with this index (item 774, run 8)?
+func _on_ring_of(city: Node, o: Dictionary, index: int) -> bool:
+	var w = city.way_of(o["a"], o["b"])
+	return w != null and int(w["index"]) == index
 
 
 ## Is this junction a place on a roundabout (a ring way's stretch meets it)?

@@ -141,6 +141,9 @@ func _run() -> void:
 		_hold_me()
 		await get_tree().create_timer(0.25).timeout
 	Rules.set_value("base:traffic", 16)
+	if OS.get_cmdline_user_args().has("--rbt-abreast"):
+		await _abreast()
+		return
 	var moves: Array = MOVES.get(name, _moves_allowed())
 	print("RBTRAFFIC through movements to see: %s" % [moves])
 	while clock < RUN or (not dep.is_empty() and clock <= float(dep["until"]) + 0.5):     # (a hold staged near the end is run whole: item 774, run 7)
@@ -189,14 +192,14 @@ func _run() -> void:
 			bad_case = "the staged pair was lost during the hold (%s)" % dep["lost_why"]
 		elif scored < STAND_FOR - 0.25:
 			bad_case = "only %.1f s of the %.0f s hold scored" % [scored, STAND_FOR]
-		if bad_case != "":
+		if bad_case != "" and not brk.has("nogate"):     # (nogate: the gate taken out, as before run 7: rbtraffic_depnone's and _deplose's break)
 			print("RBTRAFFIC break helddepart: no verdict, %s (stood %.1f s, excused %.1f s; %s)" % [bad_case, dep["stood"], dep["excused"], dep["case"]])
 			print("RBTRAFFIC: UNKNOWN")
 			get_tree().quit(3)
 			return
 		var dfail: bool = float(dep["stood"]) > STAND
 		print("RBTRAFFIC helddepart %s: the entrant stood %.1f s not excused (%s), %.1f s excused (%s); %s%s" % ["FAIL" if dfail else "ok", dep["stood"], dep["why"], dep["excused"], dep["why_ok"], dep["case"], "; predicate reversed (departcount)" if brk.has("departcount") else ""])
-		print("RBTRAFFIC: ", "FAIL" if dfail else "PASS")
+		print("RBTRAFFIC: ", "FAIL (helddepart)" if dfail else "PASS")     # (the control's final verdict, its own words: rbtraffic_heldcontrol wants it and exit 2, item 774, run 8)
 		get_tree().quit(2 if dfail else 0)
 		return
 	var bad := 0
@@ -263,6 +266,11 @@ func _watch(dt: float) -> void:
 		elif not ambient.cars.any(func(o): return o["node"] == dep["staged"]):
 			dep["lost"] = true
 			dep["lost_why"] = "the staged car left ambient's cars at %.1f s" % clock
+		elif not ambient.cars.any(func(o): return o["node"] == dep["entrant"]) or brk.has("deplose"):
+			dep["lost"] = true     # (item 774, run 8; Codex row 213: an entrant taken out of the traffic but still a node was scored on nothing)
+			dep["lost_why"] = "the entrant left ambient's cars at %.1f s%s" % [clock, " (deplose: taken out by the control)" if brk.has("deplose") else ""]
+			if brk.has("deplose"):
+				ambient.cars = ambient.cars.filter(func(o): return o["node"] != dep["entrant"])
 	var mid: Vector2 = ring["c"]
 	var r0: float = ring["r"]
 	var alive: Dictionary = {}
@@ -644,3 +652,170 @@ func _why(c: Dictionary, v: Node3D, what: String) -> void:
 		clock, v.def_id, what, p.length(), rad_to_deg(p.angle()), rad_to_deg(Vector2(-v.global_basis.z.x, -v.global_basis.z.z).angle()), v.linear_velocity.length(),
 		c["a"], c["b"], index_of.get(c["a"], -1), index_of.get(c["b"], -1), c["next"], c.get("line", ""), c["back"], c["dodge"], c["still"], c.get("round") != null, ambient._at_lights.has(v),
 		v.in_steer, v.in_throttle, v.in_brake, near])
+
+
+## Two cars abreast on the ring (item 774, run 8; Codex rows 213 and 215), staged before any full ring run:
+## two moving cars set level in the one lane (one ABREAST_SIDE m inside its middle, one outside, at the same arc,
+## turning at the same rate), then the outer 1 cm ahead and 1 cm behind, then level with their order in ambient's
+## cars reversed. Each case: exactly one of the two follows the other (ambient's "lead") while they overlap, the
+## same one throughout; the gap between their bumpers opens; neither loses health; each leaves the ring by the
+## exit it chose. And the tie itself, exactly: at zero arc one of any two cars leads the other, never both or
+## neither. Other traffic that comes within ABREAST_CLEAR m of the ring is taken off while a case runs. Ends
+## "RBTRAFFIC abreast: PASS", "FAIL" or "UNKNOWN" (a case with no two cars to stage, or one lost). --rbt-break=abreast
+## (ambient's old rule) must FAIL.
+const ABREAST_CASES := [["level", 0.0, false], ["the outer 1 cm ahead", 0.01, false], ["the outer 1 cm behind", -0.01, false], ["level, order reversed", 0.0, true]]
+const ABREAST_FOR := 30.0       # seconds a case is watched
+const ABREAST_OPEN := 12.0      # seconds by which the bumpers must be clear
+const ABREAST_SPEED := 6.0      # m/s at the lane's middle
+const ABREAST_SIDE := 1.2       # metres each car is set off the lane's middle
+const ABREAST_CLEAR := 60.0     # metres from the ring's middle other traffic is kept out of during a case
+
+func _abreast() -> void:
+	var bad: Array = []
+	var unknown: Array = []
+	# The tie, exactly: of two cars at zero arc, one leads.
+	var pair: Array = []
+	while pair.size() < 2 and clock < 120.0:
+		await get_tree().physics_frame
+		clock += get_physics_process_delta_time()
+		_hold_me()
+		pair = ambient.cars.filter(func(o): return is_instance_valid(o["node"]) and not o.has("bus"))
+	if pair.size() < 2:
+		print("RBTRAFFIC abreast: no two cars came in %.0f s" % clock)
+		print("RBTRAFFIC abreast: UNKNOWN")
+		get_tree().quit(3)
+		return
+	var a0: Node = pair[0]["node"]
+	var b0: Node = pair[1]["node"]
+	var ties: int = int(ambient._ring_ahead(0.0, a0, b0)) + int(ambient._ring_ahead(0.0, b0, a0))
+	print("RBTRAFFIC abreast tie: at zero arc %d of the two lead the other (1 wanted)" % ties)
+	if ties != 1:
+		bad.append("at zero arc %d of two cars lead the other" % ties)
+	var mid: Vector2 = ring["c"]
+	var r0: float = ring["r"]
+	var j: Vector2i = way["keys"][0]
+	var n: Vector2i = ambient._ring_on(city, ring, j)
+	var aj: float = (city.corner_flat(j) - mid).angle()
+	var sgn: float = signf(wrapf((city.corner_flat(n) - mid).angle() - aj, -PI, PI))
+	for cs: Array in ABREAST_CASES:
+		# Two cars, the same two for every case while they last.
+		var two: Array = []
+		var t_wait := clock
+		while clock - t_wait < 60.0:
+			two = ambient.cars.filter(func(o): return is_instance_valid(o["node"]) and not o.has("bus") and not o["node"].wrecked and o["node"].driver_id == 0)
+			two.sort_custom(func(x, y): return x["node"].get_instance_id() < y["node"].get_instance_id())
+			if two.size() >= 2:
+				break
+			await get_tree().physics_frame
+			clock += get_physics_process_delta_time()
+			_hold_me()
+		if two.size() < 2:
+			unknown.append("%s: no two cars to stage" % cs[0])
+			continue
+		two = two.slice(0, 2)
+		var keep: Array = [two[0]["node"], two[1]["node"]]
+		_clear_others(keep)
+		# Inner (two[0]) and outer (two[1]) at the same angle, the outer cs[1] m of arc ahead.
+		for i in 2:
+			var cd: Dictionary = two[i]
+			var u: Node3D = cd["node"]
+			var rr: float = r0 + (-ABREAST_SIDE if i == 0 else ABREAST_SIDE)
+			var ang: float = aj + sgn * (3.0 + (float(cs[1]) if i == 1 else 0.0)) / r0
+			var flat: Vector2 = mid + Vector2(cos(ang), sin(ang)) * rr
+			var tang: Vector2 = Vector2(-sin(ang), cos(ang)) * sgn
+			var ride: float = u.global_position.y - city.height(u.global_position.x, u.global_position.z)
+			u.global_transform = Transform3D(Basis.looking_at(-Vector3(tang.x, 0.0, tang.y), Vector3.UP), Vector3(flat.x, city.height(flat.x, flat.y) + clampf(ride, 0.0, 1.5), flat.y))
+			u.linear_velocity = Vector3(tang.x, 0.0, tang.y) * ABREAST_SPEED * rr / r0     # (the same rate of turn: level stays level)
+			u.angular_velocity = Vector3.ZERO
+			var setf := {"a": j, "b": n, "rb_ring": -1, "came": Vector2i(-99999, -99999), "back": 0.0, "dodge": 0.0, "still": 0.0, "wait": 0.0, "idle": 0.0,
+					"line": "", "round": null, "over": false, "held": 0.0, "lane": 0, "from": city.corner_pos(j)}
+			for f in setf:
+				cd[f] = setf[f]
+			cd["next"] = ambient._next_for(city, cd)
+		if bool(cs[2]):
+			var ia: int = ambient.cars.find(two[0])
+			var ib: int = ambient.cars.find(two[1])
+			ambient.cars[ia] = two[1]
+			ambient.cars[ib] = two[0]
+		var exits: Array = [two[0].get("rb_exit", []), two[1].get("rb_exit", [])]
+		var hp: Array = [float(keep[0].health), float(keep[1].health)]
+		print("RBTRAFFIC abreast %s: a %s inside, a %s outside, at place %d going to %d; exits chosen %s and %s; order in ambient's cars %s" % [cs[0], keep[0].def_id, keep[1].def_id, index_of[j], index_of[n], exits[0], exits[1], "reversed" if cs[2] else "as it was"])
+		var t0 := clock
+		var yielder := -1
+		var flips := 0
+		var both := 0
+		var neither := 0
+		var opened := -1.0
+		var left: Array = [false, false]
+		var left_ok: Array = [false, false]
+		var lost := ""
+		while clock - t0 < ABREAST_FOR:
+			await get_tree().physics_frame
+			clock += get_physics_process_delta_time()
+			_hold_me()
+			_clear_others(keep)
+			if not is_instance_valid(keep[0]) or not is_instance_valid(keep[1]) or not ambient.cars.has(two[0]) or not ambient.cars.has(two[1]):
+				lost = "a car of the pair left ambient's cars at %.1f s" % (clock - t0)
+				break
+			for i in 2:
+				if float(keep[i].health) < hp[i] - 0.01:
+					bad.append("%s: the %s lost %.0f health at %.1f s" % [cs[0], keep[i].def_id, hp[i] - float(keep[i].health), clock - t0])
+					hp[i] = float(keep[i].health)
+				if not left[i] and not _on_ring(two[i]):
+					left[i] = true
+					left_ok[i] = not exits[i].is_empty() and two[i]["a"] == exits[i][0] and two[i]["b"] == exits[i][1]
+			var clear := _bumpers(two[0], two[1])
+			if opened < 0.0 and clear > 0.0:
+				opened = clock - t0
+			if opened < 0.0 and not left[0] and not left[1] and clock - t0 > 0.1:
+				var f0: bool = two[0].get("lead") == keep[1]
+				var f1: bool = two[1].get("lead") == keep[0]
+				if f0 and f1:
+					both += 1
+				elif not f0 and not f1:
+					neither += 1
+				else:
+					var y := 0 if f0 else 1
+					if yielder >= 0 and y != yielder:
+						flips += 1
+					yielder = y
+			if left[0] and left[1] and opened >= 0.0:
+				break
+		var who := "none" if yielder < 0 else ("the inner %s" % keep[0].def_id if yielder == 0 else "the outer %s" % keep[1].def_id)
+		print("RBTRAFFIC abreast %s: yielder %s (steps both leading %d, neither %d, changes %d); bumpers clear at %s; left by the chosen exit %s; %s" % [cs[0], who, both, neither, flips,
+			"%.1f s" % opened if opened >= 0.0 else "never", left_ok, lost if lost != "" else "the pair kept"])
+		if lost != "":
+			unknown.append("%s: %s" % [cs[0], lost])
+			continue
+		if yielder < 0 or both > 0 or neither > 2 or flips > 0:
+			bad.append("%s: no one consistent yielder (%s; both %d, neither %d, changes %d)" % [cs[0], who, both, neither, flips])
+		if opened < 0.0 or opened > ABREAST_OPEN:
+			bad.append("%s: bumpers clear %s (by %.0f s wanted)" % [cs[0], "at %.1f s" % opened if opened >= 0.0 else "never", ABREAST_OPEN])
+		for i in 2:
+			if not left_ok[i]:
+				bad.append("%s: the %s did not leave by its chosen exit %s (left %s, at %s>%s)" % [cs[0], keep[i].def_id, exits[i], left[i], two[i]["a"], two[i]["b"]])
+	print("RBTRAFFIC abreast: %d faults %s; %d unknown %s" % [bad.size(), bad.slice(0, 6), unknown.size(), unknown])
+	var verdict := "FAIL" if not bad.is_empty() else ("UNKNOWN" if not unknown.is_empty() else "PASS")
+	print("RBTRAFFIC abreast: %s" % verdict)
+	get_tree().quit(2 if verdict == "FAIL" else (3 if verdict == "UNKNOWN" else 0))
+
+
+## The room between two cars' bumpers: along the ring's arc while both are on it, else straight, less their halves.
+func _bumpers(p: Dictionary, q: Dictionary) -> float:
+	var pa: Vector3 = p["node"].global_position
+	var qa: Vector3 = q["node"].global_position
+	var halves: float = float(p.get("half", 2.0)) + float(q.get("half", 2.0))
+	if _on_ring(p) and _on_ring(q):
+		var mid: Vector2 = ring["c"]
+		var d: float = absf(wrapf((Vector2(qa.x, qa.z) - mid).angle() - (Vector2(pa.x, pa.z) - mid).angle(), -PI, PI)) * float(ring["r"])
+		return d - halves
+	return Vector2(qa.x - pa.x, qa.z - pa.z).length() - halves
+
+
+## Other traffic near the ring, taken off while an abreast case runs (it is not what the case is about).
+func _clear_others(keep: Array) -> void:
+	for o: Dictionary in ambient.cars.duplicate():
+		var u = o["node"]
+		if is_instance_valid(u) and not keep.has(u) and (Vector2(u.global_position.x, u.global_position.z) - ring["c"]).length() < ABREAST_CLEAR:
+			ambient.cars.erase(o)
+			u.queue_free()

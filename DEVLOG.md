@@ -77575,6 +77575,45 @@ Item 774, run 7 (Codex row 205, Gemini row 209). Run 6 is 08de7c561 (Iteration 7
 
 **Backlog**: item 774 stays open (above).
 
+## Iteration 768 (2026-12-21 16:06): two cars level on a ring: one yields, the same one, until they are clear; the helddepart control wants its own final verdict and exit 2, and a lost entrant is UNKNOWN; RT1 green on all four rings, north on (item 774, run 8; NOT FINISHED)
+
+*Written by Claudia, on the Mac.* Game version 0.1.755.
+
+**What changed.**
+- (a) Codex row 213's two false greens. `tools/roundabout_traffic.gd`: the helddepart case is lost, so UNKNOWN, when the *entrant* leaves ambient's cars as well as the staged car (before, an entrant taken out of the traffic but still a node was scored on nothing). The control's final line is now `RBTRAFFIC: FAIL (helddepart)`. `rbtraffic_heldcontrol` passes only on that final verdict with exit code 2 (new `"exit"` key in `tools/sweep.json`, judged in `tools/sweep.py`; `tools/check.py selftest` gained a case: the line then exit 3 is FAIL). Before, the first `helddepart FAIL` line was green whatever came after. Two new checks run the gate's controls: `rbtraffic_depnone` (cut at the staging) and `rbtraffic_deplose` (new `--rbt-break=deplose`: the entrant taken out of ambient's cars during the hold). Each wants `RBTRAFFIC: UNKNOWN` with exit 3. Their break, `--rbt-break=nogate`, takes the gate out.
+- (b) Two cars abreast. `mods/base/scripts/ambient.gd`, the ring's leader search:
+  - At exactly zero arc the older node leads (`_ring_ahead`).
+  - A car on the ring's own lane that overlaps this one is its leader however far it overlaps (the `ring_gap > -1` floor dropped for it).
+  - Overlapping its leader, a car drops to `RING_DROP` (3.5 m/s) under the leader's pace, not just to that pace.
+  - Once one of two overlapping cars yields, it keeps yielding until they are clear. The other never yields back, nor yields to a car whose look is stopped by its body (the first full north run stood a Borg 220 and a sedan on each other this way).
+  - A leader from the ring stays the leader on the exit arm while the two still overlap.
+  - `c["lead"]` and `c["lead_ring"]` record it. `--rbt-break=abreast` puts the old rule back.
+- New mode `--rbt-abreast` and check `rbtraffic_abreast`, run before any full ring run. The tie is tested exactly (of two cars at zero arc, one leads). Then two moving cars are staged level in the south ring's lane (1.2 m inside and outside its middle, turning at the same rate), then the outer 1 cm ahead, 1 cm behind, and level with their order in ambient's cars reversed. Each case requires one consistent yielder, bumpers clear within 12 s, no health lost, and both leaving by the exits they chose.
+
+**Verified (`tools/check.py`, slot 2).**
+- `load` PASS (fixed=311), after every ambient change.
+- `selftest` 18 of 18.
+- `rbtraffic_heldcontrol` PASS (`FAIL (helddepart)`, exit 2) twice, and FAIL under its break (departcount).
+- `rbtraffic_depgate` PASS twice.
+- `rbtraffic_depnone` and `rbtraffic_deplose` PASS (UNKNOWN, exit 3) twice each, and both FAIL under nogate (`RBTRAFFIC: PASS`).
+- `rbtraffic_abreast` PASS three times. Every case had one yielder, 0 changes, and bumpers clear at 2.1 to 3.2 s. It FAILs under `--rbt-break=abreast`: 0 of two cars lead at zero arc, and in every case neither yields and the bumpers never clear.
+- Its first two versions failed for real reasons:
+  - The pair left by the next exit still level and met on the arm (65 health lost), mended by carrying the ring's leader onto the arm.
+  - At 1 cm the cars' own acceleration swapped the order within one step, mended by holding the yield.
+- Rings, `--even-off`, exit codes checked:
+  - north PASS, PASS (on again).
+  - south PASS, then FAIL (RT4: a Borg 220 and a runabout met at 43 s, the runabout lost 98 health and went 9 m off the lane, so RT1 too).
+  - lakefields FAIL, FAIL (RT5, and once RT4 at 1 health).
+  - laketown FAIL, FAIL (RT5, and RT2: a Borg 220 held 4.7 to 5.7 m short of its line).
+- **RT1 is green in all eight of those ring runs except south's crash.** In run 7 it was red on every ring.
+
+**Not verified.**
+- South's crash at 43 s is not traced: it may come from the rule that a car does not yield to one whose look it stops.
+- The lake rings' RT5 misses come from random exit choices in 180 s, not traced to a fault.
+- The traffic and junction checks were not rerun after this change to ambient's ring leader (it acts only on ring ways and on a ring leader carried onto an arm): the sweep reruns them.
+
+**Backlog.** Item 774 continues: south's 43 s crash first, then south green twice in a row, then the lakes' RT5 (a longer run or a weighted exit) and laketown's RT2 short of the line.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-20 21:51 (written; Codex's post in the plan doc's Conversation 19 at 21:50 relays it), **Canon: the brain chip.** walaby confirmed that the player receives a brain chip on release from quarantine. The game never tells the player everything the chip does; players piece it together through ordinary play. It is tied to the player's money, social credit score and how quickly the police identify them, and it works the other way too: the player can identify other people through an information HUD that shows their current emotional state. Its full capabilities stay open to speculation, including whether it has anything to do with people outside the perimeter turning feral. A design decision only (not his words verbatim; Codex's summary); nothing is queued and the builders stay on HOLD.

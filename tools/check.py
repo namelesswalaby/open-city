@@ -227,6 +227,9 @@ def selftest():
         {"name": "crash", "cmd": script("import sys; print('CRASH: PASS'); sys.exit(3)"), "pass": "^CRASH: PASS", "exit0": True},
         # the load check's form: a count of lines
         {"name": "count", "cmd": script("[print('DUMP', i) for i in range(5)]"), "pass": "^DUMP", "count": 5, "exit0": True},
+        # a control whose green is the tool's FAIL with exit 2: a matching line then exit 3 is FAIL (item 774, run 8)
+        {"name": "want2", "cmd": script("import sys; print('W: FAIL (control)'); sys.exit(2)"), "pass": "^W: FAIL \\(control\\)$", "exit": 2},
+        {"name": "want2crash", "cmd": script("import sys; print('W: FAIL (control)'); sys.exit(3)"), "pass": "^W: FAIL \\(control\\)$", "exit": 2},
         {"name": "short", "cmd": script("[print('DUMP', i) for i in range(4)]; print('SHORT: PASS')"), "pass": "^DUMP", "count": 5, "exit0": True},
         {"name": "slow", "cmd": script("import time; time.sleep(30)"), "pass": "^SLOW: PASS", "secs": 2},
         {"name": "breakable", "cmd": script("import sys; print('BRK: FAIL' if '--broken' in sys.argv else 'BRK: PASS')"), "pass": "^BRK: PASS", "break": ["--broken"]},
@@ -264,6 +267,9 @@ def selftest():
     ok("a tool that prints PASS beside a line it must not print is FAIL", code == 1 and " FAIL " in line_of(out, "liar"), out)
     code, out = go(["crash"])
     ok("a tool that prints PASS and exits 3 is FAIL", code == 1 and "exit code 3" in line_of(out, "crash"), out)
+    code, out = go(["want2", "want2crash"])
+    ok("a check wanting exit 2: green on 2, FAIL on a matching line then exit 3", code == 1 and " PASS " in line_of(out, "want2")
+       and "exit code 3, 2 wanted" in line_of(out, "want2crash"), out)
     code, out = go(["short"])
     ok("a tool that prints PASS with 4 of 5 counted lines is FAIL", code == 1 and "4 lines match" in line_of(out, "short"), out)
     code, out = go(["slow"])
