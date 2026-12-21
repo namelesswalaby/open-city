@@ -30,7 +30,7 @@ tricks it can get nothing but the public text it is given. So:
    link to the commit on GitHub. A plain script, no model. On its first run it posts nothing old.
 2. **Answers.** Mentioned in one channel (`#ask-the-bot`), it answers from the public bundle only:
    `docs/roadmap.md`, `README.md`, the controls (`mods/base/controls.json`'s `howto` rows) and the
-   "For walaby to try" list in `NOW.md`. It says it is a bot, says "I don't know" when the bundle does
+   "For walaby to try" list in `staging/PLAYTEST.md` (in `NOW.md` until Windows 613). It says it is a bot, says "I don't know" when the bundle does
    not say, never names a person but "walaby", never promises a feature or a date (the roadmap says
    nothing is promised), and keeps an answer short. At most one answer per user per 30 s.
 3. Nothing else for now: no moderation, no DMs, no reading other channels.

@@ -12,6 +12,8 @@ an In hand line that is a pause or a hold (not a claim on an item) with no `unti
 a red's item below a new-work item that the same slot would take, or a red's item under "Waiting" (item 401, plan step 6: reds
 first). A red is a line tagged `(red)` or one the manager queued for the sweep ("**The sweep: `x` went red**", "N checks went
 red at once"); a `[vera]` check and a `(play fix)` are neither red nor new work.
+The play list is in staging/PLAYTEST.md (Windows 613): when NOW.md's "For walaby to try" names it, its numbers are read
+with NOW's for the whole-file rule (one number, one job), and a named file that is missing is a fault.
 Self-test:  python3 tools/queue_lint.py --self-test  (ends QUEUE_LINT_SELFTEST: PASS or FAIL)."""
 import os, re, sys
 
@@ -123,8 +125,10 @@ def _title(rest):
     t = re.sub(r"\*\*.*?\*\*", " ", rest)[:60] if re.search(r"\*\*", rest) else rest[:60]
     return re.sub(r"[^a-z0-9]+", " ", t.lower()).strip()
 
-def whole_file_ids(text):
-    """Faults for a number that names more than one job anywhere in NOW (item 734)."""
+def definitions(text):
+    """{(series, number): [(section, title)]}: every line that defines an item or a check, by item 734's rules.
+    tools/manage.py's used_numbers() reads it too (Windows 613), so a number it hands out is never one this lint would
+    then call a second job."""
     seen = {}                    # (series, number) -> [(section, title)]
     sec = "(top)"
     for ln in text.split("\n"):
@@ -153,6 +157,12 @@ def whole_file_ids(text):
         if n == "0":
             continue
         seen.setdefault((series, n), []).append((sec, title))
+    return seen
+
+def whole_file_ids(text):
+    """Faults for a number that names more than one job anywhere in NOW (item 734), and in staging/PLAYTEST.md when
+    NOW names it (Windows 613: with_playtest() puts its list after NOW's text before this reads it)."""
+    seen = definitions(text)
     bad = []
     for (series, n), uses in sorted(seen.items(), key=lambda kv: (kv[0][0], int(kv[0][1]))):
         titles = sorted(set(t for _, t in uses))
@@ -161,6 +171,32 @@ def whole_file_ids(text):
             bad.append("whole file: %s %s appears twice or more, naming %d different jobs: %s (mend: renumber all but one)" % (   # ("appears twice": tools/manage.py's self-test reads those words)
                 "check" if series == "check" else "item", n, len(titles), where))
     return bad
+
+# Windows 613 (step 2c, Gemini's order of 2026-12-21 08:12): the play list moved out of NOW's "For walaby to try" into
+# staging/PLAYTEST.md (left out of the player's copy with the rest of staging/), and NOW keeps the heading with a
+# one-line pointer naming the file. Its numbers are still item numbers: one number, one job across both files.
+# with_playtest() follows the pointer and puts the file's list after NOW's text under its own "## " heading (the file's
+# own heading has one #, which sections() and whole_file_ids() never read as a heading), so only the whole-file rule
+# reads it: no queue, hold or red rule applies there. OC_QUEUE_LINT_BREAK=playtest leaves the file out again.
+PLAYTEST = "staging/PLAYTEST.md"
+PLAYTEST_HEAD = "## PLAYTEST.md: For walaby to try"    # 30 characters after "## ": a fault names it whole
+
+def playtest_named(text):
+    """True when NOW's own "For walaby to try" section names staging/PLAYTEST.md."""
+    m = re.search(r"^## For walaby to try[^\n]*\n(.*?)(?=^## |\Z)", text, re.M | re.S)
+    return bool(m) and PLAYTEST in m.group(1)
+
+def with_playtest(text, root="."):
+    """NOW's text with staging/PLAYTEST.md's list after it, under PLAYTEST_HEAD, when NOW names that file and it exists
+    under root; else the text as it is (a made-up NOW in a self-test names no file)."""
+    if "playtest" in BREAK or not playtest_named(text):
+        return text
+    try:
+        pt = open(os.path.join(root, PLAYTEST), encoding="utf-8").read()
+    except OSError:
+        return text
+    pt = re.sub(r"\A# [^\n]*\n", "", pt)          # the file's own one-# title
+    return text.rstrip("\n") + "\n\n" + PLAYTEST_HEAD + "\n" + pt
 
 def lint(text, slots=6, expect=()):
     bad, warn = [], []
@@ -277,6 +313,31 @@ def whole_file_cases():
             out.append("item 734: %s must not fail, got %s" % (what, got))
     return out
 
+def playtest_cases():
+    """Windows 613: one number for two jobs across NOW.md and staging/PLAYTEST.md must fail, naming the file's section;
+    the same job in both, or a NOW that names no file, must not. OC_QUEUE_LINT_BREAK=playtest (NOW read alone) fails here."""
+    import shutil, tempfile
+    out = []
+    d = tempfile.mkdtemp()
+    try:
+        os.makedirs(os.path.join(d, "staging"))
+        with open(os.path.join(d, PLAYTEST), "w", encoding="utf-8") as f:
+            f.write("# For walaby to try\n\nThe play list.\n\n- **555 · The navy suit**, Windows 407\n- **556 · Gully's at night**\n")
+        now = ("## For walaby to try\n\n*The play list is in `staging/PLAYTEST.md`.*\n\n"
+               "## Queue for the PC (Claude), in order\n555. [opus medium] **The kerb heights**\n## Waiting\n")
+        got = [b for b in lint(with_playtest(now, d))[0] if "whole file" in b]
+        if len(got) != 1 or "item 555 " not in got[0] or PLAYTEST_HEAD[3:] not in got[0]:
+            out.append("Windows 613: item 555 in NOW.md and in staging/PLAYTEST.md for two jobs must fail, alone, naming the file: %s" % got)
+        same = [b for b in lint(with_playtest(now.replace("The kerb heights", "The navy suit"), d))[0] if "whole file" in b]
+        if same:
+            out.append("Windows 613: one job in both files must not fail: %s" % same)
+        bare = now.replace("*The play list is in `staging/PLAYTEST.md`.*\n\n", "")
+        if with_playtest(bare, d) != bare:
+            out.append("Windows 613: a NOW that names no file must be read alone")
+    finally:
+        shutil.rmtree(d, ignore_errors=True)
+    return out
+
 def self_test():
     fails = []
     bad, warn = lint(SELF_TEST)
@@ -303,6 +364,7 @@ def self_test():
     if len(wb) != 1:
         fails.append("a red in Waiting must fail: %s" % wb)
     fails += whole_file_cases()
+    fails += playtest_cases()
     for f in fails:
         print("FAIL:", f)
     print("QUEUE_LINT_SELFTEST: " + ("FAIL (%d)" % len(fails) if fails else "PASS"))
@@ -316,9 +378,16 @@ if __name__ == "__main__":
     for a in sys.argv[1:]:
         if a.startswith("--slots="):
             slots = int(a.split("=")[1])
-    text = open(args[0] if args else "NOW.md", encoding="utf-8").read()   # (item 734: the bold leads' "·" must read the same on Windows as on a Mac)
+    path = args[0] if args else "NOW.md"
+    text = open(path, encoding="utf-8").read()   # (item 734: the bold leads' "·" must read the same on Windows as on a Mac)
     expect = [a.split("=")[1] for a in sys.argv[1:] if a.startswith("--expect=")]
-    bad, warn = lint(text, slots, expect)
+    root = os.path.dirname(os.path.abspath(path))       # Windows 613: staging/PLAYTEST.md beside the NOW.md given
+    joined = with_playtest(text, root)
+    bad, warn = lint(joined, slots, expect)
+    if "playtest" not in BREAK and playtest_named(text) and joined == text:
+        bad.append("NOW.md names %s under \"For walaby to try\", but there is no such file beside it (mend: restore it, or put the list back in NOW.md)" % PLAYTEST)
+    elif joined != text:
+        print("READ: %s and %s (the play list's numbers, whole-file rule only)" % (os.path.basename(path), PLAYTEST))
     for w in warn:
         print("WARN:", w)
     for b in bad:

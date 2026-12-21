@@ -330,6 +330,11 @@ def used_numbers(text):
         else:
             used |= {int(n) for n in re.findall(r"\bitems? (\d+)\b", body)}
             used |= {int(n) for n in re.findall(r"^[ \t]+(\d+)\. ", body, re.M)}
+    if on("defs_used"):
+        # Windows 613 (step 2c): and every number tools/queue_lint.py's whole-file rule reads as defining a job, anywhere
+        # in NOW (Waiting's bullets, bold leads) and in staging/PLAYTEST.md when NOW names it, so free_number() never
+        # hands out a number the lint would then call a second job. OC_MANAGE_BREAK=defs_used reads the queues alone.
+        used |= {int(n) for (_series, n) in queue_lint.definitions(queue_lint.with_playtest(text, ROOT))}
     return used
 
 
@@ -1640,8 +1645,38 @@ def questions_dated(devlog):
     return out
 
 
+PLAYTEST = queue_lint.PLAYTEST     # Windows 613 (step 2c): the play list's own file, "staging/PLAYTEST.md"
+
+
+def playtest_text(now_text):
+    """staging/PLAYTEST.md's text when NOW.md's "For walaby to try" names it, else "" (Windows 613, step 2c: the play
+    list moved there and NOW keeps the heading with a one-line pointer). A made-up NOW in the self-test names no file and
+    is read alone, as before. OC_MANAGE_BREAK=playtest ignores the pointer: the old reader, which finds 0 lines."""
+    if not on("playtest") or not queue_lint.playtest_named(now_text):
+        return ""
+    try:
+        return open(os.path.join(ROOT, PLAYTEST), encoding="utf-8").read()
+    except OSError:
+        return ""
+
+
+def play_section(text):
+    """The body under '# For walaby to try' (the file's own heading, one #) or '## For walaby to try', to the next heading
+    of either level, or ''. section() reads only '## ', so it found 0 lines in the new file (Codex, 2026-12-20 22:13)."""
+    m = re.search(r"^#{1,2} For walaby to try.*$", text, re.M)
+    if not m:
+        return ""
+    n = re.search(r"^#{1,2} ", text[m.end():], re.M)
+    return text[m.end(): m.end() + n.start()] if n else text[m.end():]
+
+
 def try_list(now_text):
-    return [l[2:].strip() for l in section(now_text, "For walaby to try").splitlines() if l.startswith("- ")] if on("trylist") else []
+    """The '- ' lines that wait on walaby's eye: from staging/PLAYTEST.md when NOW.md names it (Windows 613), else from
+    NOW's own "For walaby to try" (the self-test's made-up NOWs, a NOW from before the split)."""
+    if not on("trylist"):
+        return []
+    body = play_section(playtest_text(now_text)) or section(now_text, "For walaby to try")
+    return [l[2:].strip() for l in body.splitlines() if l.startswith("- ")]
 
 
 def for_you(now_text, devlog, now, beats, shown=8):
@@ -1650,7 +1685,7 @@ def for_you(now_text, devlog, now, beats, shown=8):
     L = ["## For you", "", "### Can you play on the PC now?", ""]
     L += ["- **%s**: %s%s" % (ans, why, (" (since %s)" % since) if since else ""), ""]
     tries = try_list(now_text)
-    L += ["### Waiting on your eye (`NOW.md`, \"For walaby to try\")", ""]
+    L += ["### Waiting on your eye (`staging/PLAYTEST.md`, \"For walaby to try\")", ""]
     L += ["- " + x for x in tries] or ["- Nothing waits on you."]
     today = now.strftime("%Y-%m-%d")
     qd = questions_dated(devlog)
@@ -1702,7 +1737,7 @@ def daily_note(at, drafted, lands, tries, pace_all, reds, qd, sayno, unknown=())
     mac = sum(1 for t, s in lands if s.startswith("Iteration"))
     L += ["### What landed", "", "- %d item%s in the 24 hours to %s: %d from the Mac, %d from the PC." % (
         len(lands), "" if len(lands) == 1 else "s", at.strftime("%H:%M"), mac, len(lands) - mac), ""]
-    L += ["### To play (`NOW.md`, \"For walaby to try\")", ""]
+    L += ["### To play (`staging/PLAYTEST.md`, \"For walaby to try\")", ""]
     cut = NOTE_PLAY if on("daily") else len(tries)
     L += ["- " + x for x in tries[:cut]] or ["- Nothing waits on you."]
     if len(tries) > cut:
@@ -2551,7 +2586,7 @@ def lint_lines(now_text, slots):
     """'Needs Claudia' lines: tools/queue_lint.py's faults and warnings on this NOW.md."""
     if not on("lint"):
         return []
-    bad, warn = queue_lint.lint(now_text, slots)
+    bad, warn = queue_lint.lint(queue_lint.with_playtest(now_text, ROOT), slots)   # (Windows 613: and staging/PLAYTEST.md's numbers)
     return ["- Queue fault: %s" % b for b in bad] + ["- Queue warning: %s" % w for w in warn]
 
 
@@ -2771,7 +2806,7 @@ SCORE_COLS = [
     "builder_unstarted",    # builder items in the two queues (Mac and PC), not counting In hand
     "budget_week_pct",      # the week's limit used, all models, as the budget section estimates it
     "questions_open",       # the DEVLOG's open "Questions for walaby"
-    "to_play", "to_play_oldest_h",   # NOW.md's "For walaby to try": lines, and the oldest dated one's age
+    "to_play", "to_play_oldest_h",   # "For walaby to try" (staging/PLAYTEST.md since Windows 613): lines, and the oldest dated one's age
     "rounds_by_fallback",   # step 2 (the Rounds): not counted yet
     "claudia_woken",        # step 3 (the wake): not counted yet
     "refused_ahead",        # step 13 (the guard's log): not counted yet
@@ -3073,6 +3108,18 @@ def selftest():
           qs == [("Real kerbs", "yes, measured behind a switch first."), ("How high the launcher lobs", "15."), ("The pad", "none written")])
     fy = for_you(tl, qd, pn, [("PC", b(win))])
     check("For you: the try list is shown", "- Iteration 161: a direct blast breaks the torso." in fy and "- Iteration 145: the handbrake." in fy)
+    # Windows 613 (step 2c): the real files. When NOW.md names staging/PLAYTEST.md, try_list reads every '- ' line of that
+    # file (35 at the split); OC_MANAGE_BREAK=playtest brings back the old reader, which finds 0 here and fails.
+    rn, rp = os.path.join(ROOT, "NOW.md"), os.path.join(ROOT, PLAYTEST)
+    rnow = open(rn, encoding="utf-8").read() if os.path.exists(rn) else ""
+    if queue_lint.playtest_named(rnow):
+        rwant = sum(1 for l in open(rp, encoding="utf-8").read().splitlines() if l.startswith("- ")) if os.path.exists(rp) else 0
+        rgot = try_list(rnow)
+        check("try_list reads the real staging/PLAYTEST.md: %d of its %d lines" % (len(rgot), rwant), rwant > 0 and len(rgot) == rwant)
+    # Windows 613: free_number() skips a number the lint's whole-file rule reads as a job under Waiting
+    # (OC_MANAGE_BREAK=defs_used reads the queues alone and hands out 699 again)
+    wq = "## Queue for the Mac (Claudia), in order\n\n700. [bea] **x**\n\n## Waiting\n\n- **699 · a waiting job**\n"
+    check("free_number skips a number Waiting defines (%s)" % free_number(wq, 699), free_number(wq, 699) == 698)
     check("For you: the play answer and the questions are in it", any(l.startswith("- **No**") for l in fy) and any("Real kerbs" in l for l in fy))
     md = "\n".join(["Written 2026-12-06 13:20 by x", "", "# Status", ""] + fy + ["## Who is doing what", ""]
                    + who_doing(tl, pn, [("PC", b(win))], []) + ["", "## Needs walaby", "", "- Nothing.", "", "## Landed", "", "- " + tl.split("## Back to Claudia\n\n")[1]])

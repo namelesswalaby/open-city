@@ -1,12 +1,13 @@
 extends Node
-## Check: the list "For walaby to try" in NOW.md says true things (pool P82, the seed, 2026-12-07).
+## Check: the list "For walaby to try" in staging/PLAYTEST.md says true things (pool P82, the seed, 2026-12-07;
+## the list was in NOW.md until Windows 613, and NOW.md keeps its heading with a pointer to the file).
 ## Every line of that list gives a place, the keys to press and the things to look at; walaby goes by
 ## it with nobody beside him, so a wrong number there costs him a walk. The host alone, on the region:
 ##     godot --headless --path . -- --host --trylist --port=24641
 ## It goes to each place in turn (the player stood there, so the city builds the square), finds the
 ## thing the line names in the live world and measures it against the line's numbers; then it reads
 ## the keys, menus and numbers the lines name from the game's own data, as the game has them.
-## The places and numbers below are the list's own (NOW.md, "For walaby to try"): when the list is
+## The places and numbers below are the list's own (staging/PLAYTEST.md, "For walaby to try"): when the list is
 ## mended, mend PLACES and the facts here to match, and run this again.
 ##   P  a place: the thing named stands within `near` metres of the coordinates the list gives
 ##   F  a fact: a key, a menu entry or a number the line gives is the game's

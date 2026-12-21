@@ -76690,6 +76690,72 @@ Step 2b of the repair plan, on Gemini's order of 08:07 today, as previewed in `s
 - The 16 reds-first faults and the 4 old hold lines: Gemini's to order.
 - Every Mac and PC slot stays on HOLD until walaby restarts development.
 
+## Windows 613 (2026-12-21 08:24): NOW's play list moved to staging/PLAYTEST.md with its readers (step 2c)
+
+*Written by Claude, on the PC.*
+
+Step 2c of the repair plan, on Gemini's order of 08:12 today (the New Crucible sheet, row 18), as previewed in `staging/claude_pc/playtest_split_preview.md` (bfd0df23c), with Codex's note of 22:13 last night: `try_list()` read 0 lines from the new file because its heading has one `#`. The split was worked out again at b7e30ee57 from NOW's headings and the notes' opening lines (the preview's script, revised in the scratchpad: it stops if a marker is missing, doubled or out of order), never from the preview's line numbers: NOW.md had 522 lines, not 524.
+
+**Changed**
+- `NOW.md`: the play list moved word for word to `staging/PLAYTEST.md`: lines 24 to 155 at b7e30ee57, 132 lines, from the blank line under "## For walaby to try" to the blank line before the Escalation rule. NOW keeps the heading, which the tools read, and a one-line pointer to the file. The Escalation rule stays. NOW.md goes from 522 lines to 388.
+- `NOW.md`: three of the five dated notes at the top moved word for word to `staging/now_archive/now_2026-12-20.md`, with the two blank lines between them, and a one-line pointer took their place:
+  - 532, "Overnight, 14 December";
+  - "Claude-AG is out of its usage again" (2026-12-17);
+  - "558 and 559" with 561, 564 and 570 (2026-12-16).
+- The ChatGPT and Gemini-review notes stay in NOW.md, as the order says. They name the standing packs `staging/chatgpt/PACK.md` and `staging/gemini_desktop/USE_6_review.md`.
+- Links, option (b): each relative link in the moved lines now resolves from its new folder. `](` became `](../` on 18 lines of `staging/PLAYTEST.md`, and `](../../` on 2 lines of the archive. Web links and `#` anchors are untouched. Every rewritten target exists (`test -e` from the new folder): 35 different ones in PLAYTEST, and both of the archive's.
+- `staging/PLAYTEST.md`: 135 lines (3 added, 132 moved). `staging/now_archive/now_2026-12-20.md`: 9 lines (4 added, 5 moved). Both are under `staging/`, which `launcher.json`'s `leave_out` keeps out of the player's zip and of every updating copy since fd3b89eb9.
+- `tools/manage.py`:
+  - `try_list()` reads the `- ` lines of `staging/PLAYTEST.md` when NOW's "For walaby to try" names that file. A new `play_section()` reads the file's one-`#` heading, because `section()` reads only `## `. A NOW that names no file (the self-test's made-up NOWs, a NOW from before the split) is read alone, as before. `OC_MANAGE_BREAK=playtest` brings back the old reader.
+  - `used_numbers()` also takes every number `tools/queue_lint.py`'s whole-file rule reads as defining a job, anywhere in NOW and in `staging/PLAYTEST.md` (`queue_lint.definitions()`), so `free_number()` never hands out a number the lint would then call a second job. `OC_MANAGE_BREAK=defs_used` reads the queues alone again. **This is wider than the order's "Waiting + PLAYTEST"**: bold leads at the top of NOW and under "Back to Claudia" or "Back to Claude" define jobs for the lint too (528, for one), so leaving them out would have left a way to collide.
+  - `lint_lines()` ("Needs Claudia" in STATUS.md) lints NOW with the play list's numbers. The STATUS headings "Waiting on your eye" and "To play" now name `staging/PLAYTEST.md`.
+  - Two self-test checks: on the real files, `try_list()` reads every `- ` line of `staging/PLAYTEST.md`; and `free_number()` skips a number Waiting defines.
+- `tools/queue_lint.py`:
+  - `definitions()` is split out of `whole_file_ids()`.
+  - `with_playtest()` follows NOW's pointer and puts the file's list after NOW's text under `## PLAYTEST.md: For walaby to try`. Only the whole-file rule reads it there: no queue, hold or red rule applies.
+  - On the command line, a NOW that names a missing file is a fault, and a `READ:` line says when both files were read. `OC_QUEUE_LINT_BREAK=playtest` reads NOW alone.
+  - Self-test: `playtest_cases()`.
+- Pointers changed (comments and documents only):
+  - `tools/try_list.gd` lines 2 and 9 (line 2 is now two lines);
+  - `docs/testing_catalog.md:227`, and the `queue_lint` row (276), which now says it reads the play list's numbers;
+  - `docs/mini_discord.md:33`.
+
+**Verified** (on the PC, Python 3.14, Git's bash, base b7e30ee57, `PYTHONUTF8=1`)
+- **Nothing lost or duplicated.**
+  - Python's `Counter` over every line of NOW.md at b7e30ee57, against the three files with the 10 added lines taken out once each and the link rewrite undone: `lost 0, extra 0`.
+  - As written, the only differences are the 20 lines whose links were rewritten. Undoing the rewrite gives back the moved lines exactly, in order.
+  - Line counts: 388 + 135 + 9 = 532; less the 10 added lines, 522, NOW.md's count. NOW's last line is still its last.
+  - A second, independent check: `LC_ALL=C diff` of the sorted old NOW.md plus the 10 added lines, against the sorted three files with the rewrite undone, prints nothing.
+- **The 10 added lines**: in NOW.md, the archive pointer, a blank line and the play-list pointer; in PLAYTEST, its `# For walaby to try` title, a blank line and a sentence on what the file is; in the archive, its title, a blank line, a sentence on what was moved, and a blank line.
+- **`try_list()` on the real files**: 35 lines. That is every `- ` line of `staging/PLAYTEST.md`, and, once the links are undone, the same 35 entries word for word that b7e30ee57's reader gave from NOW.md.
+  - `OC_MANAGE_BREAK=playtest`: 0 lines, and the self-test fails on `try_list reads the real staging/PLAYTEST.md: 0 of its 35 lines`.
+- **`python tools/manage.py selftest`**: `MANAGE: FAIL` on one check only, the known "the gate's figure". b7e30ee57's own tools, run from a copy, fail on the same check alone.
+  - `OC_MANAGE_BREAK=defs_used` fails, in addition, on `free_number skips a number Waiting defines (699)`.
+- **`python tools/queue_lint.py NOW.md`**: `QUEUE_LINT: FAIL (20)`, 0 whole-file faults. The output is the same as before, line for line, apart from the new `READ:` line.
+  - Its self-test: `QUEUE_LINT_SELFTEST: PASS`. With `OC_QUEUE_LINT_BREAK=playtest` it gives `FAIL (1)`.
+- **A duplicate across the two files is caught.** On a copy with `- **774 · Injected: a different job**` added to the end of PLAYTEST:
+  - `FAIL (21)`, the new fault naming item 774 in "Queue for the Mac" and in "PLAYTEST.md: For walaby to try".
+  - With `OC_QUEUE_LINT_BREAK=playtest`: no whole-file fault.
+  - With PLAYTEST taken away from the copy: `FAIL (21)`, "names staging/PLAYTEST.md ... but there is no such file".
+- **`python tools/pool.py look --machine mac|pc --slot 1..6 NOW.md`**, before and after: byte for byte the same. All twelve answer `busy` on a HOLD line.
+  - With the In hand lines taken out of both copies, the looks are again identical: Mac 1 `774`, PC 1 `733`, the rest empty.
+  - `python tools/pool.py selftest`: `POOL: PASS`.
+- `tools/privacy.py`'s patterns over every added line: no finding.
+- No Godot run.
+
+**Not verified**
+- **Players.** Codex's caveat: the standalone launchers fetch the repository's tree, and an install whose `launcher.json` is older than fd3b89eb9 (2026-12-10 19:34) lacks the `staging/` exclusion. Such a copy would write `staging/`, these two files with the rest, on its next update. No file in `launcher/` names `leave_out` or `staging` (grep). Whether any such copy is still out there cannot be seen from here.
+- `tools/try_list.gd`: comments only, not run (no Godot).
+- `core/main.gd:1878`'s comment still says the list is NOW.md's. It is outside this step's files.
+- The new break switches (`playtest` and `defs_used` for the manager, `playtest` for the lint) are not in `tools/sweep.json`. That is outside this step's files too.
+- Items 532 and 558 are now defined only in the archive, where neither the lint nor `used_numbers()` reads them.
+- Codex's independent verification; Gemini's acceptance.
+
+**Backlog**
+- Step 2c waits for Codex's verification, then Gemini's acceptance.
+- Sweep rows for the three new break switches, and `core/main.gd:1878`'s comment: Gemini's to order.
+- Every Mac and PC slot stays on HOLD until walaby restarts development.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-20 21:51 (written; Codex's post in the plan doc's Conversation 19 at 21:50 relays it), **Canon: the brain chip.** walaby confirmed that the player receives a brain chip on release from quarantine. The game never tells the player everything the chip does; players piece it together through ordinary play. It is tied to the player's money, social credit score and how quickly the police identify them, and it works the other way too: the player can identify other people through an information HUD that shows their current emotional state. Its full capabilities stay open to speculation, including whether it has anything to do with people outside the perimeter turning feral. A design decision only (not his words verbatim; Codex's summary); nothing is queued and the builders stay on HOLD.
