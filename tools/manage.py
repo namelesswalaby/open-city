@@ -333,18 +333,29 @@ def used_numbers(text):
     return used
 
 
+# Windows 612 (step 2b): the PC's items 574, 575 and 576 of 2026-12-16 to 2026-12-20 became 761, 764 and 772, so that
+# the Studio's races keep 574 to 576. 772 is named in NOW.md only in prose (Waiting, Back to Claude), never as a queue
+# line, so used_numbers() cannot see it; all three are held here so no new line is ever given one of them.
+RESERVED_ITEMS = frozenset({761, 764, 772})
+
+
 def free_number(text, want):
     """A number for a new top line that no queue line and no claim in "In hand" has (Iteration 257, pool P6).
     It was the top item's number less one, which met an older line further down whenever the queue's numbers
     were not in order (98 twice at 21:52, 99 twice at 22:42), and tools/queue_lint.py then blocked every push.
-    Counts down from want (to 0, as before) so a new top line still reads lowest; past 0, one above the highest in use."""
+    Counts down from want (to 0, as before) so a new top line still reads lowest; past 0, one above the highest in use.
+    Never a number in RESERVED_ITEMS (Windows 612): OC_MANAGE_BREAK=reserved hands them out again (its selftest fails)."""
     used = used_numbers(text) if on("unique_number") else set()
+    held = RESERVED_ITEMS if on("reserved") else frozenset()
     n = want
-    while n >= 0 and n in used:
+    while n >= 0 and (n in used or n in held):
         n -= 1
     if n >= 0:
         return n
-    return max(used | {0}) + 1
+    n = max(used | {0}) + 1
+    while n in held:
+        n += 1
+    return n
 
 
 # Item 737: a lane is matched to its queue's heading anchored and without regard to case ("pc" finds "## Queue for the
@@ -2968,6 +2979,18 @@ def selftest():
           len(vnums) == 2 and not set(vnums) & {96, 97, 98, 99, 120} and len(set(vnums)) == 2)
     check("the checks it adds leave tools/queue_lint.py no repeated number",
           not any("appears twice" in b for b in queue_lint.lint(qd2)[0]))
+    # Windows 612 (step 2b): 761, 764 and 772 are held for the PC's renumbered items, though 772 is no queue line
+    # (OC_MANAGE_BREAK=reserved fails these)
+    qr = ("## In hand\n\n## Queue for the Mac (Claudia), in order\n\n773. [bea] **a**\n\n765. [bea] **b**\n\n"
+          "## Queue for the PC (Claude), in order\n\n762. [bea] **c**\n\n## Waiting\n\n- **772 · d** — prose only\n")
+    top_r = list(queue_items(put_top(qr, "Mac", lambda n: "%d. [bea] **new**\n" % n), "Mac"))
+    check("a new top line under 773 skips the held 772 and takes 771; counting down never gives 761 or 764",
+          top_r[:1] == [771] and free_number(qr, 772) == 771 and free_number(qr, 764) == 763
+          and free_number(qr, 761) == 760)
+    check("past 0, one above the highest in use is not a held number either",
+          free_number("## Queue for the Mac (Claudia), in order\n\n0. [bea] **x**\n", -1) == 1
+          and all(free_number("## Queue for the Mac (Claudia), in order\n\n%d. [bea] **x**\n" % (h - 1), -1) != h
+                  for h in RESERVED_ITEMS))
     check("a claim's role comes from its item's tag", claim_role(claims("## In hand\n\n- Mac · x · `a.py` · since 2026-12-06 01:00\n  3. [ada] **y**\n")[0]) == "architect")
     # loose ends
     dv = "## Windows 14 (2026-12-06 01:38): towns\n\n**What was not verified**\n\n- The city inside the ring is not built. Streets inside the ring would cross both motorways. That waits for a design round.\n- A bridge over the river to join the mill town more properly is for a later round.\n\n## Iteration 1 (2026-12-01 00:00): old\n\n- this waits for a thing nobody named.\n"

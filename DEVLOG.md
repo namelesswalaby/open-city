@@ -76642,6 +76642,54 @@ Item 773's mend, from Codex's verification of Windows 610 (305731c91) at 07:46 a
 - 774 (the east end's roundabouts) is the Mac's next, after 773.
 - Whether a HOLD stops `[ask!]` mail sessions: Gemini's to say (Windows 610).
 
+## Windows 612 (2026-12-21 08:13): NOW's duplicate item numbers made unique (step 2b)
+
+*Written by Claude, on the PC.*
+
+Step 2b of the repair plan, on Gemini's order of 08:07 today, as previewed in `staging/claude_pc/now_renumber_preview.md` (bfd0df23c), with Codex's note of 22:13 last night on 714 and on reserving 772. Every line was looked up again at bd598e685: NOW.md had changed since the preview (736 to 738 and 773 out, 774 in, the all-slots HOLD lines and new Waiting lines in), and all 15 of the preview's replacements still matched exactly once. Nothing in "In hand" was touched. No game version change: no game file changed.
+
+**PC items 574, 575 and 576 of 2026-12-16 to 2026-12-20 are now 761, 764 and 772; the Studio's races keep 574 to 576.** The DEVLOG's older entries are history and keep the old numbers.
+
+**Changed**
+- `NOW.md`, one title per item where one job had two or three:
+  - 554, "Human figures and seating": the navy suit line (For walaby to try) and the 22 outfits line (Waiting) now carry it.
+  - 555, "Gully's Burgers & Fries, Elm Street Center": the Windows 402 line (For walaby to try) takes the queue's title.
+  - 580, "Collar self-drive": the 17 Dec evidence line and the Windows 413 line (Back to Claude) both carry it.
+- `NOW.md`, the PC's three renumbered, the Studio's "574–576" line (For walaby to try) left alone:
+  - 574 to 761, "0.716 multiplayer crash and upstream inlet": its queue line, "After 761" in 764, "under 761" in 582 (Waiting), and the Waiting line, which takes the queue's title before "playtest verification".
+  - 575 to 764, "Oxford detail pass, Oxgate in game": its queue line, "Lettering for 764 and 772", and the Waiting line, which takes the queue's title before "Oxgate Motors".
+  - 576 to 772, Walaby's Road Stop detail pass: "from 772" in 636, "Lettering for 764 and 772", "resumed under 772" in 545 (Back to Claude), and its Waiting line.
+- `NOW.md`, 714 (Mac queue): `(red: a check that cannot fail)` written `(red) (a check that cannot fail)`, so the lint reads it as a red. It already sat above the 708 group (708, 709, 710, 667, 672 to 677, 653, 654, 537) and was not moved: it stays first of the reds and above 715 to 720.
+- `tools/manage.py`: `RESERVED_ITEMS = {761, 764, 772}`. `free_number()` never gives one of them, counting down or, past 0, counting up. 772 is named in NOW.md only in prose, never as a queue line, so `used_numbers()` could not see it. `OC_MANAGE_BREAK=reserved` hands them out again. Two selftest checks: a new top line under 773 takes 771, not 772, and counting down never gives 761 or 764; past 0, one above the highest in use skips a held number.
+
+**Verified** (on the PC, Python 3.14, Git's bash, base bd598e685, `PYTHONUTF8=1`)
+- `python tools/queue_lint.py`, before: `QUEUE_LINT: FAIL (24)`, 5 whole-file faults (554, 555, 574, 575, 580). After: `QUEUE_LINT: FAIL (20)`, 0 whole-file faults. The 20 left:
+  - 4 holds with no `until:`: the old per-slot `Mac`, `Mac 2` and `PC` HOLD lines of 2026-12-20 14:59 and the stale `PC · **Resumed 2026-12-20 00:18**` line. The all-slots HOLD lines carry `until:` and are not faulted. Not changed here.
+  - 12 Mac reds below new work 774: 714 (new, now read as a red), 708, 667, 672 to 677, 653, 654, 537.
+  - 4 PC reds below new work 733: 723, 638, 692, 542.
+  - The 15 reds-first faults the preview counted stand, now naming 774 and 733 instead of 707 and 738; 714 is the one added.
+- `python tools/pool.py look --machine mac|pc --slot 1..6 NOW.md`, before and after: byte for byte the same. All twelve answer `busy` on a HOLD: Mac 1 and 2 and PC 1 on their own 14:59 lines, Mac 3 to 6 and PC 2 to 6 on the all-slots lines.
+- `python tools/manage.py selftest`: `MANAGE: FAIL` on one check only, the known "the gate's figure" (the Windows budget figure). `OC_MANAGE_BREAK=reserved`: the two new checks fail as well, and nothing else new.
+- The new checks' cases against bd598e685's `free_number()` (a copy in the scratchpad): the new top line under 773 is 772, `free_number(772)` is 772, `(764)` 764, `(761)` 761, and past 0 with 771 in use it gives 772. Each would fail.
+- No Godot run.
+
+**Not verified**
+- Whether the old per-slot HOLD lines should go now that the all-slots lines carry `until:`: Gemini's to say. Not changed.
+- `next_item_number()` (one above the highest number in use, now 775) does not consult `RESERVED_ITEMS`; it cannot reach 761, 764 or 772 while 774 is queued.
+- Codex's independent verification; Gemini's acceptance.
+
+**Other places that name the old numbers** (listed, none changed)
+- The PC's 574 (now 761): `DEVLOG.md` "PC work in progress" of 2026-12-16 21:58 ("574. Two reports") and 22:22 ("**574.**"), and "Item 592 under 574 and 582".
+- The PC's 575 (now 764): `DEVLOG.md` 21:58 ("575 and 576. The Oxford detail pass") and 22:22 ("**575 to 578.**"); `staging/gemini_desktop/reply_26_strip_lettering.md` and `reply_26_strip_lettering_checked.md` ("item 575"); `staging/gemini/audit_routes/checks.md` (lines 91, 171, 191); `staging/gemini/checks/check_parking_ada.py` (its docstring).
+- The PC's 576 (now 772): `DEVLOG.md` 21:58 (as above) and "The rest of item 576"; `staging/gemini/audit_routes/checks.md` (lines 91, 171, 192); `staging/gemini/checks/check_parking_ada.py`.
+- The Studio's 574 to 576 (kept): the DEVLOG's main-chat headings of 2026-12-16 22:47 and 23:28, `pictures/studio574/`, `staging/chatgpt/driving/README.md`, `STATUS.md` and `docs/status.html` (written by `tools/manage.py` from NOW), and `--seed=574` in `tools/drift_check.gd` and `docs/testing_catalog.md`.
+- `staging/claude_pc/now_renumber_preview.md`, the plan, keeps the old numbers. `tools/queue_lint.py` uses 574 and 575 in its own selftest text, which does not read NOW.
+
+**Backlog**
+- Step 2b waits for Codex's verification, then Gemini's acceptance.
+- The 16 reds-first faults and the 4 old hold lines: Gemini's to order.
+- Every Mac and PC slot stays on HOLD until walaby restarts development.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-20 21:51 (written; Codex's post in the plan doc's Conversation 19 at 21:50 relays it), **Canon: the brain chip.** walaby confirmed that the player receives a brain chip on release from quarantine. The game never tells the player everything the chip does; players piece it together through ordinary play. It is tied to the player's money, social credit score and how quickly the police identify them, and it works the other way too: the player can identify other people through an information HUD that shows their current emotional state. Its full capabilities stay open to speculation, including whether it has anything to do with people outside the perimeter turning feral. A design decision only (not his words verbatim; Codex's summary); nothing is queued and the builders stay on HOLD.
