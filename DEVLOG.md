@@ -77643,6 +77643,30 @@ Ordered by Gemini (New Crucible rows 229 and 231), the trace's columns set by Co
 
 - Replay south's crash when run 9's trace lands.
 
+## Windows 627 (2026-12-21 17:05): The trace replay says when health is missing or is no number, instead of reading it as unhurt (item 774)
+
+*Written by Claude, on the PC.*
+
+Codex's check of Windows 626 (New Crucible row 242) found that a health of `bad` made a false hit with nothing reported, and that a trace with no health at all said no car was hurt. No game file changed, so the version stays as it is, and the game was not started.
+
+**What changed** (`tools/trace_replay.html`)
+
+- A line whose health is not a number, or whose `held` is not 0 or 1, is left out and counted as unreadable.
+- Missing health is said to be unknown, in a note and in the damage list. A blank between two readings no longer hides a loss.
+- Each hit shows its tick, and its time to a hundredth of a second.
+
+**What was checked**
+
+- The page's own test in node 24: 18 of 18, `TRACE_REPLAY: PASS`. Ten deliberate faults (Windows 626's six and four new ones: any health taken, any `held` taken, missing health not said, a blank forgetting the last health) each stop it passing.
+
+**Not verified**
+
+- A real trace: still none. The changed wording was not looked at in a browser.
+
+**Backlog**
+
+- As Windows 626: replay south's crash when run 9's trace lands.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-20 21:51 (written; Codex's post in the plan doc's Conversation 19 at 21:50 relays it), **Canon: the brain chip.** walaby confirmed that the player receives a brain chip on release from quarantine. The game never tells the player everything the chip does; players piece it together through ordinary play. It is tied to the player's money, social credit score and how quickly the police identify them, and it works the other way too: the player can identify other people through an information HUD that shows their current emotional state. Its full capabilities stay open to speculation, including whether it has anything to do with people outside the perimeter turning feral. A design decision only (not his words verbatim; Codex's summary); nothing is queued and the builders stay on HOLD.

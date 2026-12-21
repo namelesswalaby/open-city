@@ -166,7 +166,8 @@ globalThis.TraceCore = (() => {
       const f = line.split(",");
       const r = {};
       COLS.forEach((c, i) => r[c] = (f[i] ?? "").trim());
-      if (f.length !== COLS.length || !r.id || NUM.some(c => r[c] === "" || !Number.isFinite(+r[c]))) { bad.push(n + 1); continue; }
+      if (f.length !== COLS.length || !r.id || NUM.some(c => r[c] === "" || !Number.isFinite(+r[c]))
+        || (r.hp !== "" && !Number.isFinite(+r.hp)) || (r.held !== "0" && r.held !== "1")) { bad.push(n + 1); continue; }
       const s = { t: +r.t_s, tick: +r.tick, x: +r.x_m, z: +r.z_m, v: +r.speed_mps, yaw: +r.yaw_rad, place: r.place, lead: r.lead_id, q: r.q_by_id,
         held: r.held === "1", hp: r.hp === "" ? null : +r.hp, order: r.order };
       if (!cars.has(r.id)) cars.set(r.id, { id: r.id, rows: [] });
@@ -186,6 +187,7 @@ globalThis.TraceCore = (() => {
     list.sort((a, b) => a.rows[0].t - b.rows[0].t);
     list.forEach((c, i) => c.name = name(i));
     const trace = { cars: list, byId: new Map(list.map(c => [c.id, c])), ring, end, bad, rows, t0, t1 };
+    trace.blind = list.filter(c => c.rows.some(s => s.hp === null));      // no health for some or all of its time: damage there is unknown
     trace.hits = hits(trace);
     trace.turned = yawFault(trace);
     return trace;
@@ -249,9 +251,11 @@ globalThis.TraceCore = (() => {
   // Each drop in health, with the car nearest at that moment. Drops of both cars of a pair within half a second are one hit.
   function hits(trace) {
     const out = [];
-    for (const car of trace.cars) for (let i = 1; i < car.rows.length; i++) {
-      const was = car.rows[i - 1].hp, s = car.rows[i];
-      if (was === null || s.hp === null || s.hp >= was) continue;
+    for (const car of trace.cars) for (let i = 1, was = car.rows[0].hp; i < car.rows.length; i++) {
+      const s = car.rows[i], before = was;
+      if (s.hp === null) continue;
+      was = s.hp;
+      if (before === null || s.hp >= before) continue;
       let other = null, near = Infinity;
       for (const o of trace.cars) {
         if (o === car) continue;
@@ -260,7 +264,7 @@ globalThis.TraceCore = (() => {
         const g = gap(car, s, o, so) + Math.hypot(s.x - so.x, s.z - so.z) * 1e-3;   // (centres settle a tie of touching bodies)
         if (g < near) { near = g; other = o; }
       }
-      out.push({ t: s.t, last: s.t, car, other, lost: [[car, was - s.hp]] });
+      out.push({ t: s.t, tick: s.tick, last: s.t, car, other, lost: [[car, before - s.hp]] });
     }
     out.sort((a, b) => a.t - b.t);
     const merged = [];
@@ -336,6 +340,15 @@ globalThis.TraceCore = (() => {
     ok("another header is refused", throws(() => parse(text.replace("hp,order", "order,hp"))) && throws(() => parse("a,b\n1,2")) && throws(() => parse(HEADER)));
     const cut = parse(text.replace(/^5\.000,.*$/m, "5.000,300,1"));
     ok("a cut line is counted, not guessed", cut.bad.length === 1);
+    const cell = (row, id, col, v) => text.split("\n").map(l => { const f = l.split(","); if (f[0] === row && f[2] === id) f[col] = v; return f.join(","); }).join("\n");
+    const nan = ["bad", "NaN", "Infinity"].map(v => parse(cell("5.000", a.id, 11, v)));
+    ok("a health that is no number is a bad line, never a hit", nan.every(n => n.bad.length === 1 && n.hits.length === 1 && n.hits[0].t === h));
+    ok("a held that is not 0 or 1 is a bad line", ["", "2", "yes"].every(v => parse(cell("5.000", a.id, 10, v)).bad.length === 1));
+    const none = parse(text.split("\n").map(l => /^\d/.test(l) ? l.split(",").map((v, i) => i === 11 ? "" : v).join(",") : l).join("\n"));
+    ok("no health at all is unknown for every car, not unhurt", none.blind.length === 3 && !none.bad.length && tr.blind.length === 0);
+    const gapped = parse(cell(h.toFixed(3), tr.byId.get(b.id).id, 11, ""));
+    ok("a blank health at the hit still finds the loss, and is said", gapped.blind.length === 1 && gapped.hits[0].lost.some(l => l[1] === 58));
+    ok("a hit carries its tick", h > 0 && tr.hits[0].tick === Math.round(h * 60));
     say("TRACE_REPLAY: " + (bad ? "FAIL" : "PASS"));
     return !bad;
   }
@@ -366,6 +379,7 @@ globalThis.TraceCore = (() => {
     const say = [], guessed = tr.cars.filter(c => !c.known).length;
     if (guessed) say.push(`${guessed === tr.cars.length ? "No car's size is" : guessed + " cars' sizes are not"} in the trace. They are drawn 4.6 by 1.9 m, so gaps between bodies are estimates.`);
     if (tr.turned) say.push(tr.turned + " The cars are drawn as the trace says.");
+    if (tr.blind.length) say.push(`${tr.blind.length === tr.cars.length ? "Health is" : "For " + tr.blind.length + " cars health is"} missing for some or all of the trace. Damage there is unknown.`);
     if (tr.bad.length) say.push(`${tr.bad.length} lines could not be read and were left out (first: line ${tr.bad[0]}).`);
     notes(say);
     const seek = $("seek"); seek.min = tr.t0; seek.max = tr.t1;
@@ -396,11 +410,11 @@ globalThis.TraceCore = (() => {
 
   function listHits() {
     const box = $("hits");
-    if (!tr.hits.length) { box.replaceChildren(el("span", "No car lost health in this trace.")); return; }
+    if (!tr.hits.length) { box.replaceChildren(el("span", tr.blind.length ? "Unknown: health is missing from the trace, and the rest shows no loss." : tr.bad.length ? "No loss in the lines that could be read." : "No car lost health in this trace.")); return; }
     box.replaceChildren(...tr.hits.map(h => {
       const b = el("button");
       b.type = "button";
-      b.append(el("b", h.t.toFixed(1) + " s"), " " + (h.other ? `${label(h.car)} and ${label(h.other)}` : label(h.car)), el("br"),
+      b.append(el("b", h.t.toFixed(2) + " s"), ` (tick ${h.tick}) ` + (h.other ? `${label(h.car)} and ${label(h.other)}` : label(h.car)), el("br"),
         el("span", h.lost.map(([c, n]) => `${c.name} lost ${+n.toFixed(1)}`).join(", ") + (h.other ? ". The other car is the nearest one, not a proven cause." : ""), "muted"));
       b.setAttribute("aria-pressed", "false");
       b.onclick = () => {
