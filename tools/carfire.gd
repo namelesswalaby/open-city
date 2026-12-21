@@ -23,6 +23,7 @@ var failed := 0
 var dir := ""
 var shot: Camera3D
 var only := ""
+var break_pick := OS.get_cmdline_user_args().has("--carfire-break=pick")     # made fault: the old pick (item 672)
 
 
 func run(m: Node) -> void:
@@ -58,6 +59,9 @@ func run(m: Node) -> void:
 
 	# --- on the street: a traffic car's driver gets out and runs ---
 	Rules.set_value("base:traffic", 2)
+	if break_pick:          # the old pick: a driverless car on autopilot is the first one on the street
+		var ghost: Node3D = main.spawn_entity({"id": "base:sedan", "xform": Transform3D(Basis(), me.global_position + Vector3(0, 1.0, -30)), "transient": true, "driverless": true})
+		ghost.autopilot = true
 	var taxi: Node3D = null
 	var waited := 0.0
 	while taxi == null and waited < 25.0:
@@ -65,7 +69,7 @@ func run(m: Node) -> void:
 		waited += 0.25
 		for v in get_tree().get_nodes_in_group("vehicles"):
 			var gap: float = v.global_position.distance_to(me.global_position)
-			if v.autopilot and v.driver_id == 0 and not v.driverless and v.driver_seen()["who"] == 0 and not v.wrecked and gap > 14.0 and gap < 90.0 and v.linear_velocity.length() > 3.0:
+			if v.autopilot and v.driver_id == 0 and (break_pick or (not v.driverless and v.driver_seen()["who"] == 0)) and not v.wrecked and gap > 14.0 and gap < 90.0 and v.linear_velocity.length() > 3.0:
 				taxi = v
 				break
 	if taxi == null:
@@ -97,6 +101,7 @@ func run(m: Node) -> void:
 			"a traffic car set alight %.0f m off: its driver is out on the road at once (%s; nobody at the wheel), and is %.1f m away and alive when it bursts %.1f s later" % [lit_at.distance_to(me.global_position), bailed, ran, took])
 	Rules.set_value("base:traffic", 0)
 	await _wait(1.0)
+	await _bus_entry_part()
 	if only == "street":
 		print("CARFIRE (street only): %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
 		get_tree().quit()
@@ -358,3 +363,28 @@ func _picture(file: String) -> void:
 
 func _wait(seconds: float) -> void:
 	await get_tree().create_timer(seconds).timeout
+
+
+## Item 672: the town line's bus has nobody at the wheel; taking it through the real entry (request_enter)
+## puts nobody out of it and no pedestrian appears. Made fault --carfire-break=pick (the old pick, in run()).
+func _bus_entry_part() -> void:
+	var bus: Node3D = main.spawn_entity({"id": "base:bus", "xform": Transform3D(Basis(), me.global_position + Vector3(0, 1.5, -25)), "transient": true, "driverless": true})
+	if bus == null:
+		_say(false, "a driverless bus could not be spawned")
+		return
+	bus.autopilot = true
+	await _wait(0.5)
+	var out_n := int(Hooks.counts.get("driver_put_out", 0))
+	var folk_n: int = get_tree().get_nodes_in_group("npcs").size()
+	var tries := 0
+	while bus.driver_id == 0 and tries < 5:          # (the entry is a request; a try or two may be turned away while the bus settles)
+		bus.request_enter()
+		await _wait(0.4)
+		tries += 1
+	var out_now := int(Hooks.counts.get("driver_put_out", 0))
+	var folk_now: int = get_tree().get_nodes_in_group("npcs").size()
+	_say(bus.driverless and out_now == out_n and folk_now == folk_n and bus.driver_id != 0,
+		"hijacking the driverless town-line bus through request_enter puts nobody out (put out %d, people %d to %d, driver now %d)" % [out_now - out_n, folk_n, folk_now, bus.driver_id])
+	bus.driver_id = 0
+	bus.queue_free()
+	await _wait(0.3)

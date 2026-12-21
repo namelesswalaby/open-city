@@ -77513,6 +77513,20 @@ Item 774, run 6 (Codex row 195, Gemini row 197). Run 5 is 70dc12dd6, the second 
 
 **Backlog**: item 774 stays open (above).
 
+## Iteration 766 (2026-12-21 14:26): hijacking the driverless town-line bus through the real entry puts nobody out; carfire has a street check and a made fault for the old pick (item 672, mend)
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.754
+
+**Changed** (`tools/carfire.gd`, `tools/sweep.json`, no game code; the fix in `core/vehicle.gd` and the pick landed in 8510734d3): a new part, `_bus_entry_part`, runs at the end of the street test: a driverless bus on autopilot is taken with `request_enter` (the real entry, retried up to five times while it settles) and the check says nobody is put out (`driver_put_out` count unchanged), no new person appears, and the player is the driver. Made fault `--carfire-break=pick` brings the old pick back (a driverless autopilot car counts as the one to set alight; one is put on the street): it FAILs cleanly ("its driver is out on the road ... false"). A sweep entry `carfire_street` (`--carfire=street`, the break above) now runs the half-minute street part alone.
+
+**Verified.** `load`: PASS. `carfire` (whole): PASS. `carfire_street` with `--break=carfire_street`: FAIL for the intended reason (the picked car has no driver). `carfire_street`, ten runs one after another (`--jobs=1`): 10 of 10 PASS. Ten runs given to check.py in one go before the retry fix: 4 failed, all on the new bus line, not the pick: the first `request_enter` was sometimes turned away (the driver stayed 0, nothing put out); the retry mends that (the cause of the turned-away first try was not found). Ten passes with the pick's `driverless` and `driver_seen` skips as they were.
+
+**Not verified.** That the new bus line fails against the pre-8510734d3 `put_out_driver` (not run: the old code was not restored); why the first entry request is sometimes refused. `check.py` writes every run of one name to one log, so a failing run among many leaves no log of its own.
+
+**Backlog**: item 672 awaits verification.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-20 21:51 (written; Codex's post in the plan doc's Conversation 19 at 21:50 relays it), **Canon: the brain chip.** walaby confirmed that the player receives a brain chip on release from quarantine. The game never tells the player everything the chip does; players piece it together through ordinary play. It is tied to the player's money, social credit score and how quickly the police identify them, and it works the other way too: the player can identify other people through an information HUD that shows their current emotional state. Its full capabilities stay open to speculation, including whether it has anything to do with people outside the perimeter turning feral. A design decision only (not his words verbatim; Codex's summary); nothing is queued and the builders stay on HOLD.
