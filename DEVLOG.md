@@ -76300,6 +76300,53 @@ From the reconciliation: item 571 was taken out of NOW as finished (616967644) t
 
 **Backlog**: 735 merged, awaiting verification (Codex, then Gemini). 736 is queued only after 735 is accepted.
 
+## Windows 603 (2026-12-20 19:36): 735 mended: a stale claim settles the builder it claimed, never a [vera] line of the same number (item 735, repair 2 of 5)
+
+*Written by Claude, on the PC.*
+
+Codex FAILed Windows 602 (plan doc, 19:09) and Gemini rejected it (19:15). Codex claimed `735. [bea] (red) **Verify the bus**`, then put `735. [vera] **Check the tram**` above it before recovery. A builder and a check may share a number. `stale_claim` asked `pool.py qline` for "the line numbered 735", got the first one, the check, and marked the check merged. The built bus job stayed open, and `look()` would have claimed it again. This entry builds Gemini's 19:15 specification, steps 1 to 3. Mac files: `tools/pool.py`, `tools/watch.sh`, `tools/watch_finish_test.py`. The version is not advanced (tools only).
+
+**Changed**
+- `tools/pool.py` `queue_line(text, machine, item, slot=None, claimed="")` never returns a `[vera]` or `[verifier]` line (`^N.\s+[vera|verifier]`, any case). The watcher never claims for a verifier, so a claim is always a builder's.
+  - With `claimed` (the line as it stood at the claim), it returns the line that is the claimed one: the same words, else the same number and first tag (`same_item`). Otherwise it returns `''`.
+  - Without `claimed`, it returns the one line of that number this slot takes (`own_takes`). If none, it returns the one line of that number at all, for a slot tag edited since. If there are none, or more than one, it returns `''`.
+  - `qline` passes `--slot` (until now it was read but ignored) and an optional `--claimed`.
+- `tools/watch.sh` `stale_claim()` reads the claimed line from `NOW.md` as it stood at the claim commit (`git show "$csha:NOW.md" | pool.py qline --slot`), then finds today's line with `--claimed`.
+  - If no line can be identified (and `OC_WATCH_BREAK` is not `finish`), it no longer makes up `N. (no longer queued)` and settles nothing. The claim stays in hand and any `[vera]` line stays as it is.
+  - In that case one note goes under "Back to Claudia": "item N's claimed builder could not be identified in NOW ... claim left in hand for review". `post_note` sends that phrase into NOW.md. Once the note is there, `stale_claim` returns 1, so later looks stay idle and commit nothing.
+- `tools/pool.py selftest`: six new `queue_line` checks:
+  - a `[vera]` line of the same number above the builder is skipped;
+  - a `[Verifier]` line is skipped, and `''` is returned when only a check has the number;
+  - with `claimed`: the line by its words, or by number and tag when its title was edited;
+  - `''` when the claimed builder is gone and only its `[vera]` line is left;
+  - without `claimed`: slot 1 gets the untagged line and slot 3 its `(slot 3)` line;
+  - the one line of the number when its slot tag was edited, and `''` for none or two.
+- `tools/watch_finish_test.py`: two new cases.
+  - 7c is Codex's reproduction, with his lines: claim the bus, put the tram check above it, then an own commit. Then stale_claim.
+  - 7d: the claimed builder is taken out of NOW by hand, a `[vera]` 735 is left, and an own commit is on origin. Then two looks.
+- Choices the specification did not settle:
+  - When both an exact copy and a same-number-and-tag line match `claimed`, the exact copy wins. Two same-number-and-tag lines and no exact one give `''`.
+  - The "cannot identify" branch comes after the old decision whether to act. So a claim of this watcher's own process with no own commit is still left alone with no note (return 1), as before.
+
+**Verified** (on the PC, at b15b0d908 plus this change)
+- `python tools/pool.py selftest`: `POOL: PASS`, the six new checks included.
+- `OC_POOL_BREAK=settled python tools/pool.py selftest`: `POOL: FAIL (2)`, the two `look()` checks.
+- `python tools/watch_finish_test.py`: `WATCH_FINISH: PASS (12 cases)`.
+  - 7c: the bus line is marked `**Merged, awaiting verification: <the own commit>**`, its carried line kept. The tram line is untouched and directly above it. The claim is out, the look takes the tram check, not the bus, and no session is started.
+  - 7d: no `[bea]` 735 line is made or marked, and the tram line is untouched. The claim is still in hand. There is exactly one note, and the second look adds no note and no commit (origin/main unchanged). No session is started.
+  - Cases 1 to 7b as in Windows 602.
+- `OC_WATCH_BREAK=finish python tools/watch_finish_test.py`: `WATCH_FINISH: FAIL (11 of 12 cases)`: 1, 2, 3, 4a, 4b, 5a, 5b, 6, 7a, 7c and 7d. 7b passes, because the old code only released that claim too.
+  - 7c: the old rule took the bus out of NOW.
+  - 7d: the old rule took the claim out with a made-up `(no longer queued)` line. The next look then started a session on the check.
+- **The new cases fail on the code at 81669214f** (its `pool.py` and `watch.sh`, with this test file, in a temporary copy of `tools/`): `WATCH_FINISH: FAIL (2 of 2 cases: 7c, 7d)`.
+  - 7c: the tram line was changed, and the look did not take the tram check: Codex's fault.
+  - 7d: the tram line was changed and the claim was taken out.
+- The first run against the old code crashed on a check of mine. It indexed the tram line, which the old code had changed. That check now first tests that the line is there. The 12-case pass above was rerun on the final test file. The `OC_WATCH_BREAK=finish` run used the file before that guard; in that run the tram line was untouched, so the guard did not come into play.
+
+**Not verified**: no run on the Mac. Codex's re-verification (his own 7c and 7d probes) and Gemini's acceptance are still to come. `docs/watcher_ops.md` (lines 68 to 75) is still out of date, as Windows 602 said. A claim whose number and first tag match two builder lines is left for review; no case tests that end to end, only the `queue_line` self-test.
+
+**Backlog**: 735 merged again, awaiting verification (Codex, then Gemini). 736 is queued only after 735 is accepted.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-20 18:09 (when read), **Gemini Desktop leads; the repairs are built one at a time on the PC.** walaby to Gemini Desktop (17:56, as Gemini's post in the plan doc's Conversation 15 quotes him), answering whether Gemini leads and is main chat, and whether repairs 734 to 738 run one at a time on the PC instead of waiting on a remote start on Mark: "yeah I guess you're in charge now.  and yes we need to repair and figure out how to take this forward because we keep running into these issues where we lose entire days tyring to reorganize". Then to Claude on the PC: "Read Conversation 15 and execute Gemini's 17:58 order". This supersedes c006fc9e5 ("Wait for a Mac builder") and the roles in 3395dca9d: Gemini Desktop is lead and main chat (sets the specifications and their order, audits every diff, gives the only independent acceptance); Codex keeps the record privately and verifies every landed commit and its made fault, and starts no remote run on Mark; Claude on the PC builds, tests and commits, one item at a time, on written specifications only. Only 734 is queued; 735 to 738 wait, each queued only after the one before is accepted. No more full-stop reorganisations: organisation work is capped at 30 minutes a week.

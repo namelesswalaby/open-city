@@ -370,16 +370,35 @@ def mark_merged(text, machine, slot, line, sha):
     return "\n".join(out), " and ".join(w for w, on in (("claim out", claim), ("item marked", marked)) if on)
 
 
-def queue_line(text, machine, item):
+VERIFIER = re.compile(r"^[0-9]+\.\s+\[(?:vera|verifier)\b", re.I)
+
+
+def queue_line(text, machine, item, slot=None, claimed=""):
     """Item 333: the line of this machine's queue numbered `item` ('' when it is gone), for a claim the
-    watcher finds in hand with no session of its own on it."""
-    queue, sec = QUEUES[machine][1], ""
+    watcher finds in hand with no session of its own on it.
+    Item 735's mend (Codex 19:09, Gemini 19:15): a watcher's claim is always a builder's (watch.sh claims nothing
+    for a verifier), and a [vera] check may share its number, so [vera] and [verifier] lines are never returned.
+    With `claimed` (the line as it stood when it was claimed): the line that is it, by its words, else by its number
+    and first tag (same_item); '' when none, or when more than one has its number and tag. Without: the one line of
+    the number this slot takes (own_takes), else the one line of the number at all (its slot tag edited since);
+    '' when there is none, or more than one."""
+    queue, sec, cands = QUEUES[machine][1], "", []
     for l in text.split("\n"):
         if l.startswith("## "):
             sec = l
-        elif sec.startswith(queue) and l.startswith("%s. " % item):
-            return l
-    return ""
+        elif sec.startswith(queue) and l.startswith("%s. " % item) and not VERIFIER.match(l):
+            cands.append((sec, l))
+    if claimed.strip():
+        exact = [l for _, l in cands if l.strip() == claimed.strip()]
+        if exact:
+            return exact[0]
+        same = [l for sc, l in cands if same_item(sc, l, claimed)]
+        return same[0] if len(same) == 1 else ""
+    if slot is not None:
+        mine = [l for _, l in cands if own_takes(l, int(slot))]
+        if mine:
+            return mine[0] if len(mine) == 1 else ""
+    return cands[0][1] if len(cands) == 1 else ""
 
 
 def queue_count(text, machine):
@@ -484,6 +503,27 @@ def selftest():
           and look(base.replace("- Mac · item 5, something", "- Mac 2 · item 5") % ("1. [bea] **Done, Windows 2.** **A**\n2. [opus] (repair, 1 of 5) **Merged, awaiting verification: 0dd87f9e9.** **B**\n3. [bea] **C**\n", "", ""), "mac", 1) == ("work", "3. [bea] **C**"))
     pm, psaid = mark_merged(t.replace("## In hand\n", "## In hand\n- Mac 4 · pool P1: First pool job · x\n"), "mac", 4, "P1. [bea] **First pool job**", "0123456789")
     check("a pool line keeps the old finish: the line and its claim out", pm is not None and "First pool job" not in pm and "item" in psaid)
+    # item 735's mend (Codex 19:09): a [vera] check of the same number, put above the claimed builder, was the line
+    # the stale claim settled; queue_line never returns a [vera] or [verifier] line, and finds the claimed one
+    bus, tram = "735. [bea] (red) **Verify the bus**", "735. [vera] **Check the tram**"
+    qv = base % ("", "%s\n%s\n736. [bea] **Next**\n" % (tram, bus), "")
+    check("queue_line skips a [vera] line of the same number above the builder", queue_line(qv, "pc", "735", 1) == bus)
+    check("... and a [verifier] line, and finds nothing when only a check has the number",
+          queue_line(base % ("", "735. [Verifier] **Check**\n%s\n" % bus, ""), "pc", "735", 1) == bus
+          and queue_line(base % ("", "%s\n736. [bea] **Next**\n" % tram, ""), "pc", "735", 1) == "")
+    check("with the claimed line: the line that is it, by its words or by its number and tag (edited since)",
+          queue_line(qv, "pc", "735", 1, bus) == bus
+          and queue_line(qv.replace("Verify the bus", "Verify the bus, edited"), "pc", "735", 1, bus) == bus.replace("Verify the bus", "Verify the bus, edited"))
+    check("... and '' when the claimed builder is gone, though a [vera] line of its number stays",
+          queue_line(qv.replace(bus + "\n", ""), "pc", "735", 1, bus) == "")
+    two = base % ("", "735. [bea] (slot 3) **Three**\n735. [bea] **One**\n", "")
+    check("without it: the line this slot takes (slot 1 the untagged, slot 3 its own)",
+          queue_line(two, "pc", "735", 1) == "735. [bea] **One**" and queue_line(two, "pc", "735", 3) == "735. [bea] (slot 3) **Three**")
+    check("... else the one line of the number (its slot tag edited); '' when none, or two that this slot does not take",
+          queue_line(base % ("", "735. [bea] (slot 3) **Three**\n", ""), "pc", "735", 1) == "735. [bea] (slot 3) **Three**"
+          and queue_line(base % ("", "", ""), "pc", "735", 1) == ""
+          and queue_line(base % ("", "735. [bea] (slot 3) **Three**\n735. [bea] (slot 4) **Four**\n", ""), "pc", "735", 1) == ""
+          and queue_line(base % ("", "735. [bea] **One**\n735. [opus] **Also one**\n", ""), "pc", "735", 1) == "")
     own = base % ("7. [bea] (slot 3) **Its own job**\n", "", pool2)
     check("a slot with an item of its own takes that, not the pool", look(own, "mac", 3) == ("work", "7. [bea] (slot 3) **Its own job**"))
     check("... while a slot whose queue has nothing for it takes the pool", look(own, "mac", 4)[0] == "pool")
@@ -642,7 +682,9 @@ def main(argv):
         print("%s|%s" % (kind, text))
         return 0
     if cmd == "qline":   # item 333: the queue line of one item, NOW.md from a file or stdin
-        line = queue_line(read_now(argv, flags + ("--item",)), machine, opt(argv, "--item", ""))
+        # item 735's mend: --slot is the claiming slot's, --claimed the line as it stood at the claim
+        line = queue_line(read_now(argv, flags + ("--item", "--claimed")), machine, opt(argv, "--item", ""),
+                          slot, opt(argv, "--claimed", "") or "")
         print(line)
         return 0 if line else 3
     if cmd == "qleft":   # item 496: items in this machine's queue

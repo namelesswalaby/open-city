@@ -140,7 +140,7 @@ post_note() {   # inbox, line[, a queue item to close]: the watcher writes a rep
   # so that they are seen from git: a line with [ask] or [ask!], a failure (FAILED, hit the turn cap, STOP), and
   # a report that closes a queue item (the verifier's).
   case "$2" in
-    *"(ask]"*|*"(ask!]"*|*"(ask "[123]"]"*|*"[ask"*|*FAILED*|*"hit the turn cap"*|*STOP*|*"NO COMMIT OF ITS OWN"*) ;;   # "(ask": a session's own [ask], as its report carries it (it wakes nobody)
+    *"(ask]"*|*"(ask!]"*|*"(ask "[123]"]"*|*"[ask"*|*FAILED*|*"hit the turn cap"*|*STOP*|*"NO COMMIT OF ITS OWN"*|*"claim left in hand for review"*) ;;   # "(ask": a session's own [ask], as its report carries it (it wakes nobody)
     *) if [ -z "$3" ] && python3 "$ROOTDIR/tools/watch_role.py" report "$2" "$ROOTDIR/.test/reports.log" >>"$LOG" 2>&1; then
          log "WATCH: the report is kept in .test/reports.log, not committed (tools/roles.json, reports_local)"; return 0
        fi ;;
@@ -317,11 +317,16 @@ own_commit() {
 # A claim this watcher made and left (no work pushed, the turn cap, two failures) stays, for a human.
 # Both post one line under "Back to Claudia". Returns 1 when it did nothing.
 stale_claim() {
-  local n csha done own ql act out qid
+  local n csha done own ql cql act out qid
   n=$(printf '%s\n' "$TEXT" | sed -nE "s/^- $CLAIM · item ([0-9]+):.*/\1/p")
   [ -n "$n" ] || return 1
   csha=$(git log -1 --format=%H -E --grep="^NOW: $CLAIM takes item $n\$" origin/main 2>/dev/null)
   [ -n "$csha" ] || return 1
+  # Item 735's mend (Codex 19:09, Gemini 19:15): the claim is a builder's (the watcher claims nothing for a verifier),
+  # and a [vera] check may share its number. So the line it claimed is read from NOW.md as it stood at the claim
+  # commit, and today's line is that one (pool.py qline --claimed), never a [vera] or [verifier] line of the number.
+  cql=$(git show "$csha:NOW.md" 2>/dev/null | python3 "$ROOTDIR/tools/pool.py" qline --machine "$MACHINE" --slot "$SLOT" --item "$n" - 2>/dev/null)
+  ql=$(nowtext | python3 "$ROOTDIR/tools/pool.py" qline --machine "$MACHINE" --slot "$SLOT" --item "$n" ${cql:+--claimed "$cql"} - 2>/dev/null)
   if [ "${OC_WATCH_BREAK:-}" = finish ]; then   # item 735's made fault: the old rule, which took the item out of NOW
     done=$(git log --format=%s "$csha..origin/main" 2>/dev/null | grep -vE '^(NOW|STATUS):' | grep -m1 -E "[Ii]tem $n([^0-9]|$)" || true)
     [ -n "$done" ] && act=qfinish
@@ -332,7 +337,16 @@ stale_claim() {
   if [ -z "$act" ]; then
     if ! grep -qx "$$ $n" "$MINE" 2>/dev/null; then act=qunclaim; else return 1; fi
   fi
-  ql=$(nowtext | python3 "$ROOTDIR/tools/pool.py" qline --machine "$MACHINE" --slot "$SLOT" --item "$n" -)
+  if [ -z "$ql" ] && [ "${OC_WATCH_BREAK:-}" != finish ]; then
+    # the claimed builder cannot be identified in NOW today (gone, or two lines could be it): nothing is settled on a
+    # guess. The claim stays in hand, any [vera] line stays as it is, and one note says so; once it is posted, the
+    # next looks stay idle (return 1) rather than post it again.
+    if nowtext | awk '/^## /{s=($0=="## Back to Claudia")} s' | grep -qF "item $n's claimed builder could not be identified in NOW"; then return 1; fi
+    if [ "$DRY" = 1 ]; then log "WATCH: DRY: would note that item $n's claimed builder cannot be identified; its claim stays"; return 0; fi
+    log "WATCH: queue: item $n's claimed builder cannot be identified in NOW; its claim is left in hand for review"
+    post_note "Back to Claudia" "- $(date '+%F %H:%M') · the $CLAIM watcher · item $n's claimed builder could not be identified in NOW (its line is gone, or more than one line could be it; a [vera] line of the number is not it); nothing settled, claim left in hand for review"
+    return 0
+  fi
   [ -n "$ql" ] || ql="$n. (no longer queued)"
   if [ "$DRY" = 1 ]; then
     log "WATCH: DRY: would $act item $n, a claim in hand with no session of this watcher on it"; return 0

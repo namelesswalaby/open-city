@@ -15,8 +15,14 @@ repository in a temporary folder, with a stand-in `claude` that ends as a real s
   6   RS 3, an own commit naming "#735"                marked merged at that commit
   7a  a claim in hand, no session on it, an own commit on origin (stale_claim)   marked merged
   7b  a claim in hand whose process is lost, no own commit (stale_claim)         released, the item open
+  7c  Codex's reproduction (19:09): "735. [bea] (red) **Verify the bus**" claimed, then "735. [vera] **Check the
+      tram**" put above it, then an own commit (stale_claim)   the builder marked merged, the [vera] line untouched,
+      and the look takes the check, never the built bus job again
+  7d  the claimed builder gone from NOW while a [vera] 735 stays, an own commit on origin (stale_claim), two looks
+      nothing settled: the [vera] line untouched, the claim left in hand, one note under Back to Claudia, and
+      the second look commits nothing
 
-In every case the numbered item stays in NOW, with the line carried under it. The look then claims 736 after
+In cases 1 to 7c the numbered item stays in NOW, with the line carried under it. The look then claims 736 after
 a merged 735, and 735 again (once its state allows) after an open one.
 
   python tools/watch_finish_test.py [--case 1,4a]        ends WATCH_FINISH: PASS or WATCH_FINISH: FAIL
@@ -37,7 +43,10 @@ NOW = ("# Who\n\n## In hand\n\n## Queue for the Mac (Claudia), in order\n\n"
        "## Queue for the PC (Claude), in order\n\n%s\n%s\n%s\n\n"
        "## Pool\n\nAny idle slot takes the top line.\n\n## Back to Claudia\n\n## Back to Claude\n") % (ITEM, CARRIED, NEXT)
 MERGED = "735. [bea] (red) **Merged, awaiting verification: %s; primary reader Codex, acceptance Gemini.** **The watcher's test item**"
-CASES = ["1", "2", "3", "4a", "4b", "5a", "5b", "6", "7a", "7b"]
+CASES = ["1", "2", "3", "4a", "4b", "5a", "5b", "6", "7a", "7b", "7c", "7d"]
+BUS, TRAM = "735. [bea] (red) **Verify the bus**", "735. [vera] **Check the tram**"   # Codex's lines, 19:09
+NOWBUS = NOW.replace(ITEM, BUS)
+BUSCLAIM = "- PC · item 735: Verify the bus · the files its item names · since 2026-12-20 18:40\n"
 
 
 def run(cmd, cwd, env=None, timeout=60):
@@ -128,7 +137,7 @@ def section(text, head):
     return out
 
 
-def one_case(case, bash, env0, tmp):
+def make_root(case, tmp, now):
     d = os.path.join(tmp, "c" + case)
     os.makedirs(d)
     origin, root = os.path.join(d, "origin.git"), os.path.join(d, "root")
@@ -139,18 +148,25 @@ def one_case(case, bash, env0, tmp):
     os.makedirs(os.path.join(root, "tools"))
     for f in ("pool.py", "watch_role.py", "manage.py", "roles.json", "queue_lint.py", "privacy.py", "watch.sh"):
         shutil.copy(os.path.join(HERE, f), os.path.join(root, "tools", f))
-    open(os.path.join(root, "NOW.md"), "w", encoding="utf-8", newline="\n").write(NOW)
+    open(os.path.join(root, "NOW.md"), "w", encoding="utf-8", newline="\n").write(now)
     open(os.path.join(root, ".gitignore"), "w", newline="\n").write(".test/\n")
     git(root, "add", "-A"), git(root, "commit", "-qm", "seed"), git(root, "push", "-q", "origin", "HEAD:main")
-    if case in ("7a", "7b"):   # a claim the watcher made earlier ("NOW: PC takes item 735"), and no session of this watcher on it
-        t = NOW.replace("## In hand\n", "## In hand\n- PC · item 735: The watcher's test item · the files its item names · since 2026-12-20 18:40\n")
-        open(os.path.join(root, "NOW.md"), "w", encoding="utf-8", newline="\n").write(t)
-        git(root, "commit", "-qam", "NOW: PC takes item 735")
-        open(os.path.join(root, "work.txt"), "w", newline="\n").write("w\n")
-        git(root, "add", "work.txt")
-        git(root, "commit", "-qm", "Windows 602 (2026-12-20 18:50): the test's own work (item 735, repair 2 of 5)" if case == "7a"
-            else "Iteration 999 (2026-12-20 18:50): another machine (item 7350, #7350)")
-        git(root, "push", "-q", "origin", "HEAD:main")
+    return d, root
+
+
+def write_now(root, text, msg):
+    open(os.path.join(root, "NOW.md"), "w", encoding="utf-8", newline="\n").write(text)
+    git(root, "commit", "-qam", msg)
+
+
+def own_work(root, msg):
+    open(os.path.join(root, "work.txt"), "a", newline="\n").write("w\n")
+    git(root, "add", "work.txt")
+    git(root, "commit", "-qm", msg)
+
+
+def watcher(case, root, d, bash, env0):
+    """The stand-in claude for the case, and a function that runs watch.sh --once and returns what it said."""
     fake = os.path.join(d, "claude")
     open(fake, "w", newline="\n").write(fake_claude(case))
     os.chmod(fake, 0o755)
@@ -165,6 +181,77 @@ def one_case(case, bash, env0, tmp):
             return r.stdout + r.stderr
         except subprocess.TimeoutExpired:
             return "(timed out)"
+    return watch, ran
+
+
+def look_at(text):
+    return subprocess.run([sys.executable, os.path.join(HERE, "pool.py"), "look", "--machine", MACHINE, "--slot", "1", "-"],
+                          input=text, capture_output=True, text=True, encoding="utf-8").stdout.strip()
+
+
+def runs(ran):
+    return len(open(ran).read().splitlines()) if os.path.exists(ran) else 0
+
+
+def vera_case(case, bash, env0, tmp):
+    """7c and 7d (item 735's mend): a [vera] check numbered like the claimed builder, met by stale_claim."""
+    d, root = make_root(case, tmp, NOWBUS)
+    write_now(root, NOWBUS.replace("## In hand\n", "## In hand\n" + BUSCLAIM), "NOW: PC takes item 735")
+    t = open(os.path.join(root, "NOW.md"), encoding="utf-8").read()
+    if case == "7c":    # the check put above the claimed builder before the recovery
+        write_now(root, t.replace(BUS + "\n", TRAM + "\n" + BUS + "\n"), "NOW: a check of 735's tram queued")
+    else:               # the claimed builder (and its carried line) taken out by hand, the check of its number left
+        write_now(root, t.replace(BUS + "\n" + CARRIED + "\n", TRAM + "\n"), "NOW: 735's builder line out by hand; its check queued")
+    own_work(root, "Windows 602 (2026-12-20 18:50): the bus (item 735, repair 2 of 5)")
+    git(root, "push", "-q", "origin", "HEAD:main")
+    sha = git(root, "rev-parse", "--short=9", "HEAD").stdout.strip()
+    watch, ran = watcher(case, root, d, bash, env0)
+    said = watch()
+    git(root, "fetch", "-q", "origin")
+    final = git(root, "show", "origin/main:NOW.md").stdout
+    q = section(final, "## Queue for the PC")
+    hand = section(final, "## In hand")
+    back = [l for l in section(final, "## Back to Claudia") if "claimed builder could not be identified" in l]
+    trams = [l for l in q if l.startswith("735. [vera]")]
+    checks = [("the [vera] line is untouched", trams == [TRAM])]
+    if case == "7c":
+        bus = [l for l in q if l.startswith("735. [bea]")]
+        merged = "735. [bea] (red) **Merged, awaiting verification: %s; primary reader Codex, acceptance Gemini.** **Verify the bus**" % sha
+        checks += [("the claimed builder is marked merged at the own commit %s" % sha, bus == [merged]),
+                   ("... with the line carried under it", bool(bus) and q[q.index(bus[0]) + 1] == CARRIED),
+                   ("... the [vera] line still above it", bool(bus) and TRAM in q and q.index(TRAM) == q.index(bus[0]) - 1),
+                   ("the claim is out of In hand", not any(l.startswith("- PC · item 735:") for l in hand)),
+                   ("the look takes the check, never the built bus job again", look_at(final) == "work|" + TRAM)]
+    else:
+        head1 = git(root, "rev-parse", "origin/main").stdout.strip()
+        said += watch()
+        git(root, "fetch", "-q", "origin")
+        head2 = git(root, "rev-parse", "origin/main").stdout.strip()
+        final2 = git(root, "show", "origin/main:NOW.md").stdout
+        back2 = [l for l in section(final2, "## Back to Claudia") if "claimed builder could not be identified" in l]
+        checks += [("no [bea] 735 line was made or marked", not any(l.startswith("735. [bea]") for l in q)),
+                   ("the claim is left in hand for review", any(l.startswith("- PC · item 735:") for l in hand)),
+                   ("one note under Back to Claudia says the claimed builder could not be identified", len(back) == 1),
+                   ("a second look posts no second note and commits nothing", len(back2) == 1 and head1 == head2)]
+    checks.append(("no session was started", runs(ran) == 0))
+    subprocess.run(["git", "worktree", "prune"], cwd=root, capture_output=True)
+    return checks, said
+
+
+def one_case(case, bash, env0, tmp):
+    if case in ("7c", "7d"):
+        return vera_case(case, bash, env0, tmp)
+    d, root = make_root(case, tmp, NOW)
+    if case in ("7a", "7b"):   # a claim the watcher made earlier ("NOW: PC takes item 735"), and no session of this watcher on it
+        t = NOW.replace("## In hand\n", "## In hand\n- PC · item 735: The watcher's test item · the files its item names · since 2026-12-20 18:40\n")
+        open(os.path.join(root, "NOW.md"), "w", encoding="utf-8", newline="\n").write(t)
+        git(root, "commit", "-qam", "NOW: PC takes item 735")
+        open(os.path.join(root, "work.txt"), "w", newline="\n").write("w\n")
+        git(root, "add", "work.txt")
+        git(root, "commit", "-qm", "Windows 602 (2026-12-20 18:50): the test's own work (item 735, repair 2 of 5)" if case == "7a"
+            else "Iteration 999 (2026-12-20 18:50): another machine (item 7350, #7350)")
+        git(root, "push", "-q", "origin", "HEAD:main")
+    watch, ran = watcher(case, root, d, bash, env0)
     said = watch()
     git(root, "fetch", "-q", "origin")
     final = git(root, "show", "origin/main:NOW.md").stdout
@@ -180,9 +267,8 @@ def one_case(case, bash, env0, tmp):
     if os.path.exists(rp):
         reports = open(rp, encoding="utf-8").read()
     back = "\n".join(section(final, "## Back to Claudia"))
-    look = subprocess.run([sys.executable, os.path.join(HERE, "pool.py"), "look", "--machine", MACHINE, "--slot", "1", "-"],
-                          input=final, capture_output=True, text=True, encoding="utf-8").stdout.strip()
-    ran_n = len(open(ran).read().splitlines()) if os.path.exists(ran) else 0
+    look = look_at(final)
+    ran_n = runs(ran)
     checks = [("the numbered item stays in NOW", line is not None),
               ("... with the line carried under it", line is not None and q[q.index(line) + 1] == CARRIED),
               ("the claim is out of In hand", not any(l.startswith("- PC · item 735:") for l in section(final, "## In hand")))]
@@ -200,7 +286,7 @@ def one_case(case, bash, env0, tmp):
         checks.append(("the session ran once", ran_n == 1))
     if not merged and case not in ("7a", "7b"):   # no spin-retry: the state keeps it from a second start
         said += watch()
-        ran2 = len(open(ran).read().splitlines()) if os.path.exists(ran) else 0
+        ran2 = runs(ran)
         checks.append(("a second look does not start it again (its state is kept)", ran2 == 1))
     subprocess.run(["git", "worktree", "prune"], cwd=root, capture_output=True)
     return checks, said
