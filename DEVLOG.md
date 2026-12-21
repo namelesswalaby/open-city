@@ -77467,6 +77467,52 @@ Mend of Iteration 763 (Codex row 195, Gemini row 197): its cut ran across all ro
 
 **Not verified.** A picture at a ramp mouth (Windows' to judge). The check does not name the ramp at a mouth (the finder returns any other road's lanes or a street corner), so "a matched ramp mouth" is by lanes, not by ramp name. Item 707's mouths may change this.
 
+## Iteration 765 (2026-12-21 14:24): the roundabout check's helddepart control is staged, scored on its own car and shown both ways; the six-arm junction's red is older than item 774 (item 774, run 6; NOT FINISHED)
+
+*Written by Claudia, on the Mac.*
+
+Item 774, run 6 (Codex row 195, Gemini row 197). Run 5 is 70dc12dd6, the second commit headed Iteration 762. Run 4 is 54e6a4530, the second commit headed Iteration 760. This run changes only the test, `tools/roundabout_traffic.gd`. The game is unchanged, so the version stays **0.1.753**.
+
+**What changed** (`tools/roundabout_traffic.gd`):
+- **(1) `--rbt-break=helddepart`, rebuilt**. It used to wait for a case it never found in 4 runs, picked its car through the predicate under test, and froze every car near the ring. Now it is staged:
+  - The entrant is the first car at its own give-way line, 3 m short of it to `PAST_LINE` past it. It is picked without `_ring_traffic` or `_departing`.
+  - The car farthest from the ring is put `DEPART_OUT` (12 m) of arc past the entrant's place, on the ring and going away. Its stretch is set to that place and the next one at every step. Both cars are held still for 9 s. No other car is frozen.
+  - Only the entrant is scored, from the step after staging, and its excuse is read against the staged car alone. The run ends after the hold and prints `RBTRAFFIC helddepart FAIL|ok`. Its verdict is the run's (every other line is a diagnostic). A run whose case never comes ends `RBTRAFFIC: UNKNOWN`, exit 3.
+  - **`--rbt-break=departcount`** puts back the old predicate, which counted a ring car with either end at the place over the whole reach. Under it the control's failure must disappear.
+  - `_departing` is gone, and `heldpast` is unchanged.
+- helddepart is not in `rbtraffic_south`'s `break` list, because it scores one car, not the run. It is run by hand with copies of the sweep entries (`tools/check.py --from`).
+
+**Verified** (Mark, headless, `--map=base:region`, clear, traffic 16, 14:10 to 14:24, exit codes recorded by `tools/check.py`):
+- `load`: `LOAD: PASS` (`fixed=311`, exit 0).
+- **helddepart**: the staged car stood 11.1 to 11.8 m from the place, inside the old reach (22.1 m) and outside the box (9.5 m), so it was in the case every time.
+  - **South**: FAIL. The entrant stood 9.0 s not excused: "no ring traffic within GAP of place 4 (read against the staged car alone); the staged car: stretch 1757>1792, on the ring true, 11.8 m from the place". Exit 2.
+  - **North**: FAIL, the same at place 0, with the staged car on the ring 11.1 m out. Exit 2.
+- **Reversed** (helddepart plus departcount): South PASS and North PASS. Each entrant was excused for 9.0 s ("a kestrel 11.8 m from the place at 0.0 m/s"). Exit 0 both. So the failure is the predicate's, and it disappears when the predicate is reversed.
+  - A first pair of runs had the reverse also FAIL. The `departcount` switch had not been written into `_ring_traffic`, so the reversed runs read the new predicate. A second pair still showed the staged car's stretch from before staging, because scoring began on the staging step. Both are mended above, and the numbers above are from the third pair.
+- **(2) Six-arm junction** (`--junctions --junctions-only=six --junctions-pick=0`, (-1, -5)):
+  - This build: **FAIL**, 20 of 25 cars through.
+  - **The traffic script from before item 774** (`mods/base/scripts/ambient.gd` from b9219b871, the parent of 618112bba, with everything else this build), 2 runs: **FAIL** both, 22 of 23 and 19 of 23 through. It is the same fault: a car from W stands 41 m out under its light (line `''`, 57 s, "nothing ahead", junction free). So this red is **older than item 774**, and none of item 774's changes makes it.
+  - It is not mended. Lines 1371 to 1418 of `ambient.gd` (the leader's room, a person on foot ahead, the line's `stop_for`) are where a trace should look next. `ambient.gd` was put back from git after the runs.
+- **(3) Ring checks**, one plain run each (copies of the sweep entries with their off reasons taken out):
+  - `rbtraffic_north`: **PASS**, exit 0. That is one green, not two running, so it stays off.
+  - `rbtraffic_south`: FAIL on RT1 (1.06 m, a van) and RT2 (a 13.2 s stand).
+  - `rbtraffic_laketown`: FAIL on RT2 (a 25.1 s stand) and RT5 (from place 0 no movement seen).
+  - `rbtraffic_lakefields`: FAIL on RT5 alone (11>6 and others not seen). RT1 to RT4 were green this time.
+  - Every check keeps its off reason in `tools/sweep.json`, unchanged.
+
+**Not verified**:
+- helddepart on the lake rings.
+- Whether the six-arm red at (-1, -5) is a person on foot standing in the W lane, a leader the junction check does not show, or the light. No trace was run.
+- Run 5's "left" list (two abreast on a ring, `--rbt-break=mouth`, the lake rings' RT5) was not reached in this run.
+
+**Left for item 774**, in order:
+1. Two abreast on a ring (run 5's first item: drop the ring's `ring_gap > -1` leader floor and slow below the leader's speed when `room < 0`, with `--rbt-break=abreast`). Then south and north on after two green runs running.
+2. `--rbt-break=mouth`: retire it or show RT2.
+3. The lake rings' RT5: a longer run or a pick of movements. Lake Town's RT2.
+4. The six-arm junction's red should be **its own item**: it is older than item 774 (above).
+
+**Backlog**: item 774 stays open (above).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-20 21:51 (written; Codex's post in the plan doc's Conversation 19 at 21:50 relays it), **Canon: the brain chip.** walaby confirmed that the player receives a brain chip on release from quarantine. The game never tells the player everything the chip does; players piece it together through ordinary play. It is tied to the player's money, social credit score and how quickly the police identify them, and it works the other way too: the player can identify other people through an information HUD that shows their current emotional state. Its full capabilities stay open to speculation, including whether it has anything to do with people outside the perimeter turning feral. A design decision only (not his words verbatim; Codex's summary); nothing is queued and the builders stay on HOLD.
