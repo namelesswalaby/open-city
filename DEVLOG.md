@@ -76860,6 +76860,22 @@ Item 687 (walaby, 2026-12-21 08:37: "yeah we need to get it going we cant waste 
 
 **Backlog**: 687a: 160 N s every way (the front and both sides still fall from 160), its film, then the steps' look.
 
+## Windows 617 (2026-12-21 09:51): Windows 616's controls run again clean, with no other copy of the game open
+
+*Written by Claude, on the PC.*
+
+Item 687a, an addendum to Windows 616 (a0ceb9523), on Codex's check at 09:36 (New Crucible row 56: "Parser PASS, physics evidence incomplete"). Nothing changed in the code; every run below is at a0ceb9523, with a window, base:region at its spawn, a fresh user folder each, the controller on. Before each launch the check for another copy of the game read 0 (from 09:44; the player's build that was open at 09:32 had closed by 09:43). The logs are in `pictures/item687/logs/windows617/`.
+
+**Verified**
+- **The toes made fault, clean** (`fault_toes.log`, `--ar-break=toes`, full run): A6 FAILED, "[0,0,1] fell in 2 steps"; A0 to A5 ok; A4 measured 1, 8 and 20 people; no script error; `ACTIVE_RAGDOLL: FAIL`, exit 1. Windows 616's committed fault log was made before A4's script error was mended, which is why it showed that error; this one replaces it as the evidence.
+- **The +x ladder, complete** (`before_way_1_0_0.log`, `--ar-quick`, `--ar-break=toes`, the foot as before Windows 616): held 15 to 110 N s (110 in 2 steps), fell from 160 to 470, A3 ok, exit 0. The same as Windows 589's +x and as Windows 616's after-ladder for +x: the level foot changed nothing sideways. (Windows 616's before +x log ended at 15 N s: that run crashed, exit 0xC0000005.)
+- **The bench's timeout fault** (`bench_timeout.txt` and its two run logs, `--runs=2 --break=timeout -- --ar-control`): FAIL, "run 1 timed out, run 2 timed out", exit 1.
+- **The load check** (`load_check.log`): `LOAD fixed=311 roaming=77`, no ERROR or Parse Error, exit 0. No other copy before or after it.
+
+**Not verified**: a film of the forward step; 160 N s from the front and from the sides (next).
+
+**Backlog**: 687a: 160 N s every way, its film, then the steps' look.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-20 21:51 (written; Codex's post in the plan doc's Conversation 19 at 21:50 relays it), **Canon: the brain chip.** walaby confirmed that the player receives a brain chip on release from quarantine. The game never tells the player everything the chip does; players piece it together through ordinary play. It is tied to the player's money, social credit score and how quickly the police identify them, and it works the other way too: the player can identify other people through an information HUD that shows their current emotional state. Its full capabilities stay open to speculation, including whether it has anything to do with people outside the perimeter turning feral. A design decision only (not his words verbatim; Codex's summary); nothing is queued and the builders stay on HOLD.

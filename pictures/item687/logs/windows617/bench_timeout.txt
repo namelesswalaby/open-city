@@ -1,0 +1,4 @@
+ACTIVE_RAGDOLL_BENCH run 1: error timed out 0
+ACTIVE_RAGDOLL_BENCH run 2: error timed out 0
+ACTIVE_RAGDOLL_BENCH: 2 runs, 1 measures; a run did not count: run 1 timed out, run 2 timed out
+ACTIVE_RAGDOLL_BENCH: FAIL

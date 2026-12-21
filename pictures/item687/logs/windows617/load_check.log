@@ -1,0 +1,425 @@
+Godot Engine v4.7.2.stable.steam.ed1daf0bf - https://godotengine.org
+
+Mods: 7 loaded, 74 spawnable things, 3 maps, 0 refused, from res://mods
+OPENCITY START process 31944, debug build (Godot's editor program), switches: -- --host --dump=8
+MAP base:city
+[example] player 1 joined
+BUSES route base:town_line (Town line): 6 stops, a loop of 24 streets, 2400 m
+DUMP ball 11.4 4.6 126.4 moving
+DUMP ball2 74.4 11.5 -76.8 moving
+DUMP ball3 75.8 10.9 -70.9 moving
+DUMP ball4 112.8 16.3 -101.5 moving
+DUMP barrel 6.0 7.5 -12.0
+DUMP barrel2 1.0 5.2 128.0
+DUMP barrel3 -117.0 5.5 -6.8
+DUMP barrel4 -116.0 5.5 -6.2
+DUMP barrel5 85.4 16.0 -111.8
+DUMP barrier -15.0 4.8 133.0
+DUMP barrier2 -28.0 4.6 133.0
+DUMP barrier3 -116.0 5.0 30.0
+DUMP barrier4 -112.0 5.1 30.0
+DUMP barrier5 -72.0 6.2 30.0
+DUMP barrier6 -68.0 6.3 30.0
+DUMP bench -2.0 7.3 -2.0
+DUMP bench10 114.0 6.8 84.5
+DUMP bench11 -70.0 4.6 108.0
+DUMP bench12 -70.0 4.6 92.0
+DUMP bench13 -82.0 4.6 108.0
+DUMP bench14 -82.0 4.6 92.0
+DUMP bench15 92.0 15.0 -97.4
+DUMP bench16 108.0 15.2 -97.4
+DUMP bench17 102.6 17.7 -112.0
+DUMP bench18 102.6 14.1 -88.0
+DUMP bench19 80.0 15.3 -102.6
+DUMP bench2 -14.0 5.2 81.0
+DUMP bench20 120.0 17.5 -102.6
+DUMP bench21 -114.0 5.7 -84.5
+DUMP bench22 -86.0 9.0 -115.5
+DUMP bench3 12.5 5.2 80.0
+DUMP bench4 7.0 5.1 122.0
+DUMP bench5 86.0 7.7 15.5
+DUMP bench6 114.0 10.9 -15.5
+DUMP bench7 -14.0 8.7 -84.5
+DUMP bench8 14.0 14.3 -115.5
+DUMP bench9 86.0 5.0 115.5
+DUMP borg_220 -46.5 6.0 27.7 moving
+DUMP borg_221 -53.5 6.0 20.4 moving
+DUMP bunk -3.3 5.0 108.3
+DUMP bunk2 -3.3 5.0 111.3
+DUMP bunk3 14.5 5.0 101.6
+DUMP bunk4 14.4 5.0 104.3
+DUMP bunk5 14.5 5.0 107.1
+DUMP bunk6 14.4 5.0 109.8
+DUMP bunk7 14.4 5.0 112.6
+DUMP bus 84.9 10.1 -53.5
+DUMP cabinet 12.6 7.7 -12.4
+DUMP cabinet10 -131.4 5.1 9.0
+DUMP cabinet11 -131.4 5.1 9.7
+DUMP cabinet12 -100.4 4.8 100.6
+DUMP cabinet13 -100.4 4.8 100.0
+DUMP cabinet14 -100.4 4.8 99.4
+DUMP cabinet2 -4.7 5.4 96.1
+DUMP cabinet3 -3.1 5.4 77.6
+DUMP cabinet4 -2.4 5.4 77.6
+DUMP cabinet5 -1.7 5.4 77.6
+DUMP cabinet6 -1.6 5.4 96.5
+DUMP cabinet7 -2.3 5.4 96.5
+DUMP cabinet8 11.3 5.4 94.6
+DUMP cabinet9 10.6 5.4 97.4
+DUMP chair -5.9 5.2 92.7
+DUMP chair10 1.3 5.2 92.5
+DUMP chair11 2.9 5.2 95.5
+DUMP chair12 1.3 5.2 95.5
+DUMP chair13 14.4 5.2 91.4
+DUMP chair14 14.4 5.2 93.4
+DUMP chair15 -0.1 5.2 98.2
+DUMP chair16 1.2 5.2 98.2
+DUMP chair17 -0.1 5.2 99.8
+DUMP chair18 1.2 5.2 99.8
+DUMP chair19 1.1 5.2 111.8
+DUMP chair2 -5.9 5.2 94.8
+DUMP chair20 8.9 5.2 99.7
+DUMP chair21 99.3 9.2 2.8
+DUMP chair22 100.7 9.2 2.8
+DUMP chair23 99.3 9.2 2.0
+DUMP chair24 100.7 9.2 2.1
+DUMP chair25 102.3 9.2 2.8
+DUMP chair26 103.7 9.2 2.7
+DUMP chair27 102.3 9.2 2.1
+DUMP chair28 103.7 9.2 2.0
+DUMP chair29 105.3 9.2 2.8
+DUMP chair3 1.4 5.2 80.0
+DUMP chair30 106.7 9.2 2.7
+DUMP chair31 105.3 9.2 2.0
+DUMP chair32 106.7 9.2 2.1
+DUMP chair33 -128.2 4.9 8.8
+DUMP chair34 -125.2 4.9 8.8
+DUMP chair35 -123.8 4.9 12.3
+DUMP chair36 -123.8 4.9 13.7
+DUMP chair37 -123.2 4.9 12.3
+DUMP chair38 -123.1 4.9 13.7
+DUMP chair39 -0.7 11.3 -97.2
+DUMP chair4 -1.9 5.2 80.0
+DUMP chair40 0.7 11.3 -97.3
+DUMP chair41 -0.7 11.3 -97.9
+DUMP chair42 0.7 11.3 -97.9
+DUMP chair43 2.3 11.3 -97.2
+DUMP chair44 3.7 11.3 -97.3
+DUMP chair45 2.3 11.3 -98.0
+DUMP chair46 3.7 11.3 -98.0
+DUMP chair47 5.3 11.3 -97.2
+DUMP chair48 6.7 11.3 -97.2
+DUMP chair49 5.3 11.3 -97.9
+DUMP chair5 1.5 5.2 83.5
+DUMP chair50 6.7 11.3 -98.0
+DUMP chair51 99.3 5.8 102.8
+DUMP chair52 100.7 5.8 102.7
+DUMP chair53 99.3 5.8 102.0
+DUMP chair54 100.7 5.8 102.1
+DUMP chair55 102.3 5.8 102.8
+DUMP chair56 103.7 5.8 102.7
+DUMP chair57 102.3 5.8 102.1
+DUMP chair58 103.7 5.8 102.0
+DUMP chair59 105.3 5.8 102.8
+DUMP chair6 -1.9 5.2 83.5
+DUMP chair60 106.7 5.8 102.8
+DUMP chair61 105.3 5.8 102.1
+DUMP chair62 106.7 5.8 102.1
+DUMP chair63 -99.6 4.6 105.0
+DUMP chair64 -99.6 4.6 95.0
+DUMP chair65 -100.7 7.2 -97.2
+DUMP chair66 -99.3 7.2 -97.2
+DUMP chair67 -100.7 7.2 -97.9
+DUMP chair68 -99.3 7.2 -98.0
+DUMP chair69 -97.7 7.2 -97.2
+DUMP chair7 1.5 5.2 87.0
+DUMP chair70 -96.3 7.2 -97.3
+DUMP chair71 -97.7 7.2 -97.9
+DUMP chair72 -96.3 7.2 -98.0
+DUMP chair73 -94.7 7.2 -97.2
+DUMP chair74 -93.3 7.2 -97.2
+DUMP chair75 -94.7 7.2 -98.0
+DUMP chair76 -93.3 7.2 -98.0
+DUMP chair8 -1.9 5.2 87.0
+DUMP chair9 2.8 5.2 92.5
+DUMP cone 3.0 7.3 2.0
+DUMP cone2 5.0 7.3 2.0
+DUMP cone3 -28.0 5.1 109.0
+DUMP cone4 -17.0 5.1 109.0
+DUMP cone5 88.0 9.1 -8.0
+DUMP cone6 -12.0 11.2 -108.0
+DUMP cone7 88.0 5.8 92.0
+DUMP cone8 -112.0 7.0 -108.0
+DUMP counter -19.5 7.1 -10.5
+DUMP counter10 101.6 6.0 97.2
+DUMP counter11 -98.7 4.7 105.0
+DUMP counter12 -98.7 4.7 95.0
+DUMP counter13 88.0 16.1 -108.2
+DUMP counter14 -101.0 7.4 -102.8
+DUMP counter15 -98.4 7.4 -102.8
+DUMP counter2 2.0 5.4 110.6
+DUMP counter3 2.0 5.4 113.0
+DUMP counter4 12.9 5.4 97.5
+DUMP counter5 99.0 9.4 -2.8
+DUMP counter6 101.6 9.4 -2.8
+DUMP counter7 -1.0 11.5 -102.8
+DUMP counter8 1.6 11.5 -102.8
+DUMP counter9 99.0 6.0 97.2
+DUMP crate -14.5 6.9 -7.0
+DUMP crate10 -75.4 6.7 -6.6
+DUMP crate11 90.6 16.0 -111.8
+DUMP crate2 -13.4 6.9 -6.8
+DUMP crate3 -0.4 5.3 127.6
+DUMP crate4 15.1 5.3 84.3
+DUMP crate5 14.0 5.3 84.3
+DUMP crate6 12.5 5.3 89.3
+DUMP crate7 -0.6 5.3 103.7
+DUMP crate8 -76.0 5.7 -6.6
+DUMP crate9 -74.8 5.8 -6.6
+DUMP desk -6.5 5.1 92.7
+DUMP desk10 15.1 5.1 93.4
+DUMP desk11 8.9 5.1 100.4
+DUMP desk12 -128.0 4.8 8.1
+DUMP desk13 -125.0 4.8 8.2
+DUMP desk2 -6.5 5.1 94.8
+DUMP desk3 2.1 5.1 80.0
+DUMP desk4 -1.3 5.1 80.0
+DUMP desk5 2.1 5.1 83.5
+DUMP desk6 -1.3 5.1 83.5
+DUMP desk7 2.1 5.1 87.0
+DUMP desk8 -1.3 5.1 87.0
+DUMP desk9 15.1 5.1 91.4
+DUMP dockhand4 -72.7 5.0 73.3 moving
+DUMP dockhand5 -72.8 5.0 72.5 moving
+DUMP dockhand6 -14.0 5.3 80.4
+DUMP dumpster -8.5 7.2 -7.0
+DUMP dumpster2 17.0 4.9 128.0
+DUMP dumpster3 112.0 9.6 -2.0
+DUMP dumpster4 -70.0 6.5 -6.5
+DUMP dumpster5 -122.0 5.3 -6.5
+DUMP dumpster6 12.0 11.8 -102.0
+DUMP dumpster7 112.0 6.1 98.0
+DUMP dumpster8 -88.0 7.6 -102.0
+DUMP fridge -21.3 7.3 -12.3
+DUMP fridge2 15.3 5.6 99.0
+DUMP fridge3 95.5 9.6 -3.9
+DUMP fridge4 -4.5 11.8 -103.9
+DUMP fridge5 95.5 6.3 96.1
+DUMP fridge6 88.0 16.4 -112.3
+DUMP fridge7 -104.5 7.6 -103.9
+DUMP glass_pane -14.5 7.8 -3.1
+DUMP glass_pane10 102.0 7.1 104.4
+DUMP glass_pane11 -92.1 6.1 106.0
+DUMP glass_pane12 -92.1 6.1 94.0
+DUMP glass_pane13 -98.0 8.4 -95.6
+DUMP glass_pane2 16.9 8.8 -8.0
+DUMP glass_pane3 -12.9 6.5 94.5
+DUMP glass_pane4 -7.1 6.4 93.8
+DUMP glass_pane5 0.5 6.4 99.0
+DUMP glass_pane6 8.9 6.4 101.0
+DUMP glass_pane7 102.0 10.4 4.4
+DUMP glass_pane8 -126.0 6.2 16.4
+DUMP glass_pane9 2.0 12.6 -95.6
+DUMP jogger -31.7 9.4 -95.6 moving
+DUMP jogger11 -26.6 8.8 -85.6 moving
+DUMP jogger12 19.7 8.0 -1.0 moving
+DUMP jogger13 21.3 11.6 -86.5 moving
+DUMP jogger15 -67.6 6.7 -40.1 moving
+DUMP jogger2 -23.9 6.1 89.8 moving
+DUMP jogger3 -22.9 6.1 91.8 moving
+DUMP jogger4 -38.8 6.8 60.1 moving
+DUMP jogger5 -29.9 7.1 -58.2 moving
+DUMP jogger6 -14.9 6.8 59.3 moving
+DUMP jogger7 -15.3 6.8 59.6 moving
+DUMP jogger8 14.5 10.9 -85.1 moving
+DUMP jogger9 -15.3 9.5 -86.3 moving
+DUMP kestrel 46.5 6.0 35.8
+DUMP kestrel2 -46.5 5.9 -27.7 moving
+DUMP kestrel3 45.5 8.9 -42.3 moving
+DUMP kestrel4 24.6 8.4 -46.5 moving
+DUMP locker 15.0 5.7 77.6
+DUMP locker2 14.0 5.7 77.6
+DUMP locker3 13.0 5.7 77.6
+DUMP locker4 12.0 5.7 77.6
+DUMP locker5 11.0 5.7 77.6
+DUMP locker6 15.4 5.7 87.1
+DUMP locker7 15.4 5.7 88.1
+DUMP locker8 15.4 5.7 89.1
+DUMP locker9 -0.8 5.7 101.4
+DUMP officer -19.3 5.0 131.0
+DUMP pedestrian10 -15.2 5.6 80.6 moving
+DUMP pedestrian11 -15.3 5.6 84.6 moving
+DUMP pedestrian12 -14.5 5.6 84.6 moving
+DUMP pedestrian13 -16.1 5.6 84.6 moving
+DUMP pedestrian14 68.1 8.0 12.8 moving
+DUMP pedestrian15 27.2 6.8 59.8 moving
+DUMP pedestrian16 -19.1 7.3 -14.6 moving
+DUMP pedestrian17 -19.0 7.3 -13.8 moving
+DUMP pedestrian18 -78.9 6.4 58.6 moving
+DUMP pedestrian19 41.6 6.5 76.7 moving
+DUMP pedestrian2 19.3 7.9 -0.3 moving
+DUMP pedestrian20 -23.2 5.9 97.5 moving
+DUMP pedestrian21 60.5 9.3 -31.5
+DUMP pedestrian22 -58.9 6.4 80.5 moving
+DUMP pedestrian23 32.3 8.4 -2.4 moving
+DUMP pedestrian24 82.0 11.2 -54.2
+DUMP pedestrian25 82.0 11.2 -52.8
+DUMP pedestrian26 81.1 10.7 -57.1 moving
+DUMP pedestrian27 59.1 9.8 -36.6 moving
+DUMP pedestrian28 23.5 6.8 58.8 moving
+DUMP pedestrian3 94.2 7.5 41.3 moving
+DUMP pedestrian30 -65.1 5.1 86.6 moving
+DUMP pedestrian32 33.1 8.4 -3.3 moving
+DUMP pedestrian33 -16.0 5.6 99.7 moving
+DUMP pedestrian35 -58.6 6.2 85.6 moving
+DUMP pedestrian36 -59.4 6.2 85.6 moving
+DUMP pedestrian37 -20.8 7.3 -0.8 moving
+DUMP pedestrian38 -74.8 6.5 59.2 moving
+DUMP pedestrian39 58.2 9.3 -23.7 moving
+DUMP pedestrian4 59.6 8.2 4.5 moving
+DUMP pedestrian41 90.8 10.0 -13.3 moving
+DUMP pedestrian42 81.6 10.7 -40.7 moving
+DUMP pedestrian43 -67.8 6.7 -41.5 moving
+DUMP pedestrian44 -62.3 6.8 58.8 moving
+DUMP pedestrian45 -64.9 5.2 74.8 moving
+DUMP pedestrian46 -23.6 5.7 107.1 moving
+DUMP pedestrian47 59.0 9.6 -30.2 moving
+DUMP pedestrian48 61.4 10.1 -63.5 moving
+DUMP pedestrian49 40.4 6.5 76.8 moving
+DUMP pedestrian5 59.4 7.1 30.5 moving
+DUMP pedestrian6 -58.9 6.8 34.9 moving
+DUMP pedestrian7 -23.5 7.3 -14.9 moving
+DUMP pedestrian8 -24.5 7.3 -3.4 moving
+DUMP pedestrian9 -24.7 6.1 89.8 moving
+DUMP pickup -97.0 5.1 21.0
+DUMP pickup2 35.1 6.0 53.5 moving
+DUMP plank 78.0 11.5 -78.0
+DUMP police_car -22.0 4.6 112.0
+DUMP police_car2 -22.0 4.4 120.0
+DUMP police_car3 28.0 5.5 78.2
+DUMP police_car4 28.0 5.3 87.2
+DUMP runabout -53.5 5.9 51.5 moving
+DUMP runabout2 -35.4 6.0 -53.5 moving
+DUMP runabout3 -28.4 5.9 46.5 moving
+DUMP runabout4 63.8 5.9 46.5 moving
+DUMP runabout5 53.5 5.7 69.4 moving
+DUMP seats -7.0 5.2 83.6
+DUMP seats10 8.7 5.2 112.3
+DUMP seats11 -95.0 4.5 108.4
+DUMP seats12 -95.0 4.5 91.6
+DUMP seats2 -10.1 5.2 83.6
+DUMP seats3 -11.8 5.2 83.6
+DUMP seats4 2.9 5.2 101.5
+DUMP seats5 10.4 5.2 105.0
+DUMP seats6 8.7 5.2 105.0
+DUMP seats7 10.4 5.2 109.0
+DUMP seats8 8.7 5.2 109.0
+DUMP seats9 10.3 5.2 112.3
+DUMP sedan 8.0 6.8 4.0
+DUMP sedan10 -131.0 4.1 112.5
+DUMP sedan11 -131.0 4.1 92.5
+DUMP sedan12 -122.0 5.3 -91.0
+DUMP sedan13 -78.0 8.3 -109.0
+DUMP sedan14 -65.0 5.9 53.5
+DUMP sedan15 72.6 9.4 -46.6 moving
+DUMP sedan16 46.5 6.9 14.3 moving
+DUMP sedan2 78.0 7.5 9.0
+DUMP sedan3 122.0 10.0 -9.0
+DUMP sedan4 -109.0 4.7 21.0
+DUMP sedan5 -22.0 8.7 -91.0
+DUMP sedan6 22.0 13.2 -109.0
+DUMP sedan7 78.0 4.8 109.0
+DUMP sedan8 122.0 5.9 91.0
+DUMP sedan9 -131.0 4.1 127.5
+DUMP shelf -15.0 7.3 -12.3
+DUMP shelf2 -11.4 7.3 -9.0
+DUMP shelf3 1.4 5.7 122.0
+DUMP shelf4 -0.4 5.7 94.7
+DUMP shelf5 13.0 5.7 82.4
+DUMP shelf6 13.0 5.7 86.1
+DUMP shelf7 -3.4 5.7 102.8
+DUMP shelf8 -131.2 5.4 13.5
+DUMP stove 15.4 5.3 97.5
+DUMP stove2 15.3 5.3 98.1
+DUMP stove3 96.5 9.3 -3.9
+DUMP stove4 -3.5 11.4 -103.9
+DUMP stove5 96.5 5.9 96.1
+DUMP stove6 -103.5 7.3 -103.9
+DUMP table 14.0 7.5 -12.3
+DUMP table10 -123.5 4.8 13.0
+DUMP table11 0.0 11.3 -97.6
+DUMP table12 3.0 11.3 -97.6
+DUMP table13 6.0 11.3 -97.6
+DUMP table14 100.0 5.8 102.4
+DUMP table15 103.0 5.8 102.4
+DUMP table16 106.0 5.8 102.4
+DUMP table17 -100.0 7.1 -97.6
+DUMP table18 -97.0 7.1 -97.6
+DUMP table19 -94.0 7.1 -97.6
+DUMP table2 2.1 5.1 92.5
+DUMP table3 2.1 5.1 95.5
+DUMP table4 9.5 5.1 105.0
+DUMP table5 9.5 5.1 109.0
+DUMP table6 9.5 5.1 112.3
+DUMP table7 100.0 9.1 2.4
+DUMP table8 103.0 9.1 2.4
+DUMP table9 106.0 9.1 2.4
+DUMP tire 15.8 7.2 -11.5
+DUMP tire2 15.8 7.4 -11.5
+DUMP tire3 1.0 4.9 116.0
+DUMP tire4 1.0 5.1 116.0
+DUMP tire5 -80.0 5.2 -7.0
+DUMP toilet -3.2 5.2 107.0
+DUMP toilet2 -3.2 5.2 110.0
+DUMP toilet3 15.3 5.2 103.3
+DUMP toilet4 15.3 5.2 106.1
+DUMP toilet5 15.3 5.2 108.8
+DUMP toilet6 15.3 5.2 111.6
+DUMP toilet7 15.3 5.2 114.3
+DUMP trash_can -9.2 6.8 -1.5
+DUMP trash_can10 -82.0 4.5 89.0
+DUMP trash_can11 97.0 14.8 -97.0
+DUMP trash_can12 103.0 15.8 -103.0
+DUMP trash_can13 -110.0 7.1 -94.5
+DUMP trash_can14 -107.0 7.1 -96.5
+DUMP trash_can2 -14.0 5.2 99.0
+DUMP trash_can3 90.0 9.1 5.5
+DUMP trash_can4 93.0 9.1 3.5
+DUMP trash_can5 -10.0 11.3 -94.5
+DUMP trash_can6 -7.0 11.3 -96.5
+DUMP trash_can7 90.0 5.8 105.5
+DUMP trash_can8 93.0 5.8 103.5
+DUMP trash_can9 -70.0 4.5 111.0
+DUMP van 28.0 4.9 105.2
+DUMP van2 -85.0 5.4 21.0
+DUMP van3 -131.0 4.1 77.5
+LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1
+AMBIENT { "honks": 0, "walker_moved": 15.9189414978027, "car_moved": 64.9184341430664, "walkers_seen": 67, "cars_seen": 16, "walker_avg_speed": 1.87257640425406, "went_round": 0, "gave_up": 0, "stops": 1, "rolled": 0, "went_anyway": 0, "ran_line": 0, "past_line": 0.0, "drivers": { "base:careful": 5, "base:steady": 10, "base:hurried": 1 }, "gave_way": 1, "gave_way_stood": 0, "through": 2, "through_slowest": 9.32634830474854, "through_share": 1.93485653666908, "lights_green": 0, "lights_amber": 0, "lights_red": 0, "red_stops": 1, "red_wait": 0.0, "red_longest": 0.0, "red_past": 0.0, "across": 1, "across_waited": 0, "across_went_anyway": 0, "way_cars_sent": 0, "deck_spawns": 0, "deck_spawn_off": 0.0, "wrong_way": 0, "against": 0, "under_deck": 0, "deck_low": inf, "weather_on_foot": 1.0, "crowd": (1.0, 1.0), "walkers_share": 1.0, "people_wanted": 60, "walkers_wanted": 57, "together_put": 8, "parties_put": 7, "wrecks": 0, "cars_share": 1.0, "cars_by_hour": 16, "cars_wanted": 15, "cruisers_wanted": 0, "cruisers": 0, "nearest_car_spawn_unseen": 45.8147926330566, "car_kinds": { "base:sedan": 3, "base:pickup": 1, "example_car:kestrel": 4, "example:runabout": 5, "base:borg_220": 2 }, "cars_sent": 15, "keep_parts": { "walkers gone": 166, "pavement loops": 173, "errands": 535, "walkers due (57)": 2, "walkers put (0)": 1, "cars gone": 56, "roads near (12)": 198, "cars put": 5458, "queues, stats": 117 }, "keep_ms": 340.376, "walkers_usec": 82751, "drive_ms": 663.574, "drive_steps": 420, "think_skipped": 569, "walker_slowed": 6, "walk_net_ms": 27.153, "walk_net_builds": 1, "errands_given": 10, "route_us_most": 530, "route_us_all": 2106, "walkers_taken_off": 10, "red_short_sum": 1.36495475769043 }
+SYNC shared { "seed": { "seed": 3542106655, "born": [0, 13.0] }, "day": 0, "player_numbers": { 1: 1 }, "health": { 1: 100 }, "hands": { 1: 0 }, "looks": { 1: { "pieces": {  }, "colours": {  } } }, "seats": { "p:bench2:0": "dockhand6", "s:1,0,2:2": "pedestrian21" } }
+SYNC weather clear 0.000 ac0e3e79
+SIGNALS clock at nothing, lamps show ["green", "red"]
+SYNC bodies 1= borg_220= borg_221= bus= dockhand4= dockhand5= dockhand6= jogger11= jogger12= jogger13= jogger15= jogger2= jogger3= jogger4= jogger5= jogger6= jogger7= jogger8= jogger9= jogger= kestrel2= kestrel3= kestrel4= kestrel= officer= pedestrian10= pedestrian11= pedestrian12= pedestrian13= pedestrian14= pedestrian15= pedestrian16= pedestrian17= pedestrian18= pedestrian19= pedestrian20= pedestrian21= pedestrian22= pedestrian23= pedestrian24= pedestrian25= pedestrian26= pedestrian27= pedestrian28= pedestrian2= pedestrian30= pedestrian32= pedestrian33= pedestrian35= pedestrian36= pedestrian37= pedestrian38= pedestrian39= pedestrian3= pedestrian41= pedestrian42= pedestrian43= pedestrian44= pedestrian45= pedestrian46= pedestrian47= pedestrian48= pedestrian49= pedestrian4= pedestrian5= pedestrian6= pedestrian7= pedestrian8= pedestrian9= pickup2= pickup= police_car2= police_car3= police_car4= police_car= sedan10= sedan11= sedan12= sedan13= sedan14= sedan15= sedan16= sedan2= sedan3= sedan4= sedan5= sedan6= sedan7= sedan8= sedan9= sedan= van2= van3= van=
+SYNC looks dockhand4=hat//1.19x1.05 dockhand5=hat//1.17x1.05 dockhand6=hat/beard/1.16x1.03 jogger11=hair_short//0.86x1.00 jogger12=hair_short//0.88x1.03 jogger13=hair_long/beard/0.96x1.03 jogger15=hair_short//0.93x1.05 jogger2=hat//0.88x0.95 jogger3=hat//0.85x0.97 jogger4=hair_long/beard/0.91x1.01 jogger5=hair_long//0.87x1.00 jogger6=hair_short//0.95x1.04 jogger7=hair_long//0.93x1.05 jogger8=hair_long//0.86x0.98 jogger9=hair_short//0.91x1.00 jogger=hair_bun//0.91x1.01 officer=hat//1.05x0.99 pedestrian10=/beard/0.97x1.05 pedestrian11=hat//1.04x0.96 pedestrian12=hair_long/beard/1.11x1.04 pedestrian13=hair_short/beard/0.93x1.03 pedestrian14=hat//0.97x1.02 pedestrian15=hair_long//1.17x1.04 pedestrian16=hair_short//0.90x1.00 pedestrian17=hair_long//1.09x0.96 pedestrian18=hair_short//0.96x1.03 pedestrian19=hair_bun/beard/1.10x0.97 pedestrian20=hair_long//0.98x0.94 pedestrian21=hat//0.93x1.00 pedestrian22=hair_bun//1.01x1.01 pedestrian23=hair_top//1.11x1.04 pedestrian24=hair_short//0.96x0.93 pedestrian25=hair_long/beard/1.06x1.05 pedestrian26=hair_short//1.06x1.05 pedestrian27=hair_bun//1.04x1.05 pedestrian28=hair_top/beard/0.86x0.94 pedestrian2=hair_long/beard/1.07x0.96 pedestrian30=hair_bun//0.92x0.94 pedestrian32=hair_long//1.04x0.96 pedestrian33=hair_long//1.07x1.01 pedestrian35=hair_bun//0.99x1.05 pedestrian36=hair_long//1.08x0.98 pedestrian37=//1.02x0.94 pedestrian38=hat//1.05x0.93 pedestrian39=hair_long//1.03x1.03 pedestrian3=hair_long//0.97x0.98 pedestrian41=hair_bun/beard/0.95x0.99 pedestrian42=hair_long//0.97x1.05 pedestrian43=hair_bun//0.84x0.93 pedestrian44=hair_long/beard/1.07x0.98 pedestrian45=//0.90x0.98 pedestrian46=hat//1.02x1.06 pedestrian47=hair_top/beard/1.08x0.99 pedestrian48=hat/beard/1.14x1.04 pedestrian49=hat/beard/1.19x1.06 pedestrian4=hair_short//1.08x1.01 pedestrian5=hair_short//0.98x0.97 pedestrian6=hat//0.91x0.98 pedestrian7=hair_short//1.01x0.95 pedestrian8=//0.98x1.07 pedestrian9=hat/beard/1.02x1.00
+SYNC street 271 things, fingerprint 436258220
+SYNC facades 159 buildings wear one, fingerprint 535195272
+SYNC guns in the hand: base:bat=140/bat base:grenade_launcher=184/aim_long base:knife=48/knife base:pistol=96/aim base:power_fist=156/guard base:shotgun=120/aim_long base:smg=1004/aim_long example_weapon:rivet_gun=missing
+SYNC aim: 1=-0.20
+SYNC drivers: borg_220=0/6b4a8a/e0b08a/8c8c8c borg_221=0/b3672d/f0c8a0/8c8c8c bus=-1/-/-/- kestrel2=0/2f2f35/e0b08a/a8843c kestrel3=0/4f8a4a/f0c8a0/a8843c kestrel4=0/a5463b/8d5a3b/7a2f1c kestrel=0/3b6ea5/f0c8a0/14110f pickup2=0/4f8a4a/c68e62/6b4a2b sedan14=0/6b4a8a/8d5a3b/7a2f1c sedan15=0/8a7a3b/8d5a3b/2a1d14 sedan16=0/c9c2b0/f0c8a0/2a1d14
+SYNC road lines: 272 main stretches, 1042 stop, 239 give way, 61 at lights, 916 clear, fingerprint 318032673; 17 junctions with lights, 61 posts
+SYNC limp 
+SYNC broken 
+SYNC fists: 
+SYNC mode base:sandbox it=-
+SYNC rules base:beds=2.00 base:bleeding=1.00 base:blood=1.00 base:buses=1.00 base:cinema_camera=1.00 base:climbing=1.00 base:damage=1.00 base:day_length=0.00 base:debug_menu=0.00 base:dodging=1.00 base:downed=1.00 base:drivers_put_out=1.00 base:fall_harm=1.00 base:far_crowd=1.00 base:fight_back=1.00 base:gore=1.00 base:gravity=9.80 base:hands_mode=1.00 base:health_regen=1.00 base:home_respawn=1.00 base:home_truce=1.00 base:homes_each=1.00 base:lightning_strikes=0.00 base:lock_on=1.00 base:map=1.00 base:map_beam=1.00 base:map_players=1.00 base:map_route=1.00 base:money=0.00 base:pedestrians=60.00 base:perimeter=1.00 base:player_health=100.00 base:player_speed=1.00 base:police=1.00 base:prop_limit=400.00 base:radio=1.00 base:real_clock=0.00 base:respawn_on_click=0.00 base:respawn_time=3.00 base:retro_colors=32.00 base:retro_dither=0.40 base:retro_lines=240.00 base:retro_look=0.00 base:retro_wobble=1.00 base:run_down=1.00 base:skating=1.00 base:stamina=1.00 base:start_year=2030.00 base:swimming=1.00 base:teleport=1.00 base:time_of_day=13.00 base:town_hours=1.00 base:traffic=16.00 base:traffic_horns=1.00 base:tunnel_echo=1.00 base:vehicle_damage=1.00 base:vehicle_fire=1.00 base:vehicle_power=1.00 base:view_distance=800.00 base:wake_places=1.00 base:weapons=1.00 base:weather=0.00 base:weather_hold=0.00 base:windows_break=1.00 example:greeting=1.00
+SYNC radio: 12 stations: example:open_frequency 1 tracks 30.56 s, at 100000 s on the clock track 0 at 7.68 s; namelesswalaby:bossa_azul 5 tracks 1015.51 s, at 100000 s on the clock track 2 at 68.57 s; namelesswalaby:small_hours 3 tracks 559.95 s, at 100000 s on the clock track 0 at 136.25 s; namelesswalaby:namelesswalaby_radio 3 tracks 894.19 s, at 100000 s on the clock track 1 at 45.17 s; namelesswalaby:yard_echo 4 tracks 896.07 s, at 100000 s on the clock track 1 at 154.43 s; namelesswalaby:steel_and_dust 8 tracks 1627.82 s, at 100000 s on the clock track 3 at 66.62 s; namelesswalaby:blue_current 2 tracks 461.40 s, at 100000 s on the clock track 1 at 102.46 s; namelesswalaby:riff_machine 10 tracks 2182.36 s, at 100000 s on the clock track 0 at 87.74 s; namelesswalaby:low_light 7 tracks 1576.12 s, at 100000 s on the clock track 3 at 201.28 s; namelesswalaby:breakline 4 tracks 770.59 s, at 100000 s on the clock track 3 at 36.41 s; base:claude_radio 70 tracks 6568.47 s, at 100000 s on the clock track 15 at 61.38 s; namelesswalaby:after_five 9 tracks 1847.00 s, at 100000 s on the clock track 1 at 31.94 s; cars: 
+SYNC car sounds: 16 sets: base:armored_truck engine yes skid no horn yes crashes 3 gears 4; base:boat engine yes skid no horn yes crashes 2 gears 1; base:bus engine yes skid yes horn yes crashes 3 gears 4; base:car engine yes skid yes horn yes crashes 3 gears 4; base:helicopter engine yes skid no horn no crashes 3 gears 1; base:jet engine yes skid no horn no crashes 3 gears 1; base:motorbike engine yes skid yes horn yes crashes 3 gears 4; base:plane engine yes skid no horn no crashes 3 gears 1; base:planetary_vtol engine yes skid no horn no crashes 3 gears 1; base:police_v8 engine yes skid yes horn yes crashes 3 gears 4; base:ridgeback engine yes skid yes horn yes crashes 3 gears 5; base:runabout_boat engine yes skid no horn yes crashes 2 gears 1; base:skiff engine yes skid no horn no crashes 2 gears 1; base:truck_diesel engine yes skid yes horn yes crashes 3 gears 5; base:v8_borg engine yes skid yes horn yes crashes 3 gears 4; example:runabout engine yes skid yes horn yes crashes 2 gears 4
+SYNC aircraft: 0: 
+SYNC map: 1512x2048, 1086 blocks of land, 190 of shore, 857 streets, 272 stretches of main road, 4259 buildings, fingerprint 4287382906; the way by road from corner to corner has 59 points and is 5700.0 m
+SYNC people: 2396 residents of 213 blocks, fingerprint 1238064920; on foot here: dockhand4=Hattie Langley, dockhand5=Brenda Langley, dockhand6=Colm Rosario, jogger11=Dmitri Nakata, jogger12=Joan Brandt, jogger13=Amara Tiller, jogger15=Bruno Shaw, jogger2=Mina Arkwright, jogger3=Cedric Osei, jogger4=Ivan Rook, jogger5=Bruno Santoro, jogger6=Kofi Dabrowski, jogger7=Freya Halloran, jogger8=Vince Pascoe, jogger9=Priya Pascoe, jogger=Otis Sallow, officer=Felix Garrick, pedestrian10=Zeke Barrow, pedestrian11=Felix Abbot, pedestrian12=Anika Sallow, pedestrian13=Dora Abbot, pedestrian14=Arlo Crane, pedestrian15=Nora Novak, pedestrian16=Tobias Penrose, pedestrian17=Percy Quill, pedestrian18=Gita Langley, pedestrian19=Reg Okafor, pedestrian20=Wes Udoka, pedestrian21=Selma Yarrow, pedestrian22=Silas Eccles, pedestrian23=Joan Larkin, pedestrian24=Nell Marlow, pedestrian25=Basil Jarrow, pedestrian26=Tariq Alder, pedestrian27=Marek Keane, pedestrian28=Tess Wren, pedestrian2=Nora Larkin, pedestrian30=Elena Dacre, pedestrian32=Percy Quill, pedestrian33=Opal Haskell, pedestrian35=Agnes Haskell, pedestrian36=Gus Gallo, pedestrian37=Moira Larkin, pedestrian38=Lars Coombe, pedestrian39=Agnes Yarrow, pedestrian3=Imani Warrick, pedestrian41=Joan Keane, pedestrian42=Ruth Greaves, pedestrian43=Jonas Rosario, pedestrian44=Sadie Bellweather, pedestrian45=Hank Mercer, pedestrian46=Mina Yilmaz, pedestrian47=Stan Greaves, pedestrian48=Percy Nakata, pedestrian49=Farah Thackeray, pedestrian4=Kalinda Warrick, pedestrian5=Walt Yarrow, pedestrian6=Ned Tiller, pedestrian7=Yusuf Quill, pedestrian8=Rufus Quill, pedestrian9=Rufus Yilmaz
+SYNC far crowd: at 100000 s on the clock, 312 people and 104 cars in the distance, fingerprint 3635748591
+SYNC block scenes: 1 kinds in 2 cells, read 4065572587; built: (0, 1) 52 pieces 2643702058
+DUMP players=1 entities=388 (the lists took 693 ms to write, the checks 0 ms)
+BAKE GROUNDS: 28 squares' heights read from their files (files opened in 301.6 ms in all); street things put back from 28 (21.6 ms in all); trees put back from 28 (3.1 ms in all); buildings put back from 27 (28.0 ms in all; the most in one frame 4.00, base:terrace (-2, -2); at most 2 frames a square)
+BAKE STREETS: 28 read from their files in 1.0 ms (slowest 0.06 ms, base:terrace (2, 2)); 118 kept as built, written in 602.6 ms (slowest 10.13 ms); 120 stale; refused: {  }; stamps worked out 120 (0.69 ms each, most 3.65), index trusted; files refused and deleted: none
+BAKE HASHES: 3 model and scene files read for the stamps in 0.8 ms (most 0.3 ms, tree_pine.glb)
+BAKE AHEAD: play began at the title's world (0 of 0 dear squares, 0 of 0 stamps); world part 151.1 ms; title: 0 dear squares (0 baked, 0 fresh, 0 the loader's, 0 refused), 0 stamps worked out, 0.0 ms over 0 frames (most 0.0); idle: 0 pieces, 0 squares baked, 0 checked fresh, 0 let go half built, 0.0 ms (most 0.00, ); the stage at the end: dear
