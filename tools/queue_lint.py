@@ -10,12 +10,15 @@ a queue or pool line tagged [bea high] or [ada high] (or xhigh, max) whose text 
 (a warning, item 197: high-effort builders cost about twice medium; high is for a bug wrong only sometimes, or design);
 an In hand line that is a pause or a hold (not a claim on an item) with no `until:` (item 394, plan step 4: every exception has an end);
 a red's item below a new-work item that the same slot would take, or a red's item under "Waiting" (item 401, plan step 6: reds
-first). A red is a line tagged `(red)` or one the manager queued for the sweep ("**The sweep: `x` went red**", "N checks went
-red at once"); a `[vera]` check and a `(play fix)` are neither red nor new work.
+first). A red is a line tagged `(red)` or `(red, core)` or one the manager queued for the sweep ("**The sweep: `x` went red**",
+"N checks went red at once"); a `[vera]` check, a `(play fix)`, a `(play fault)` and a merged or done item (tools/pool.py
+is_settled) are neither red nor new work (step 2d).
 The play list is in staging/PLAYTEST.md (Windows 613): when NOW.md's "For walaby to try" names it, its numbers are read
 with NOW's for the whole-file rule (one number, one job), and a named file that is missing is a fault.
 Self-test:  python3 tools/queue_lint.py --self-test  (ends QUEUE_LINT_SELFTEST: PASS or FAIL)."""
 import os, re, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import pool   # pool.is_settled: a merged or done queue item, which no watcher takes again (item 735)
 
 # OC_QUEUE_LINT_BREAK=<rule> turns one rule off, so the self-test can show it fails (as OC_MANAGE_BREAK does)
 BREAK = set(filter(None, os.environ.get("OC_QUEUE_LINT_BREAK", "").split(",")))
@@ -67,9 +70,18 @@ def holds_without_end(secs):
             and not re.search(r"\bitem \d+", ln) and "until:" not in ln]
 
 RED_LINE = re.compile(r"\(red\)|\*\*The sweep: (`[^`]+`|\d+ checks) went red")
+# Step 2d: a red in the core set is tagged "(red, core)" (709, 710); before, only "(red)" was read, so a core red counted as
+# new work and every red under it failed. OC_QUEUE_LINT_BREAK=red_core reads "(red)" alone again.
+RED_CORE = re.compile(r"\(red, core\)")
 
 def is_red(line):
-    return bool(RED_LINE.search(line[:240]))
+    return bool(RED_LINE.search(line[:240]) or ("red_core" not in BREAK and RED_CORE.search(line[:240])))
+
+# Step 2d (Gemini, 2026-12-21): a play fault walaby or a tester saw is not a feature and does not wait (CLAUDE.md, the stage
+# lock), so "(play fault)" is read as "(play fix)" is: neither red nor new work. OC_QUEUE_LINT_BREAK=play_fault reads it as new work.
+def is_play(line):
+    head = line[:240]
+    return "(play fix)" in head or ("play_fault" not in BREAK and "(play fault)" in head)
 
 def reds_first(secs):
     """Faults: a red queue item below a new-work item a slot of the same machine would take first, and a red in Waiting."""
@@ -81,8 +93,10 @@ def reds_first(secs):
             work = []       # (item, the slots that take it) of the new-work lines met so far
             for ln in lines:
                 m = re.match(r"(\d+)\. \[(\w+)", ln)
-                if not m or m.group(2) == "vera" or "(play fix)" in ln[:240]:
+                if not m or m.group(2) == "vera" or is_play(ln):
                     continue
+                if "settled" not in BREAK and pool.is_settled(ln):
+                    continue      # step 2d: a merged or done item stays listed until accepted, but is neither red nor new work
                 who = takers(ln) if "Mac" in name else {1}
                 if is_red(ln):
                     above = [n for n, w in work if w & who]
@@ -363,6 +377,17 @@ def self_test():
     wb = [b for b in lint(red.replace("## Waiting\n", "## Waiting\n- (red) **old red**, parked\n"))[0] if "Waiting" in b]
     if len(wb) != 1:
         fails.append("a red in Waiting must fail: %s" % wb)
+    # step 2d: a merged or done item is neither red nor new work (pool.is_settled), a "(play fault)" reads as a "(play fix)",
+    # and a "(red, core)" is a red. Only 27, a red under new work, may fail; each OC_QUEUE_LINT_BREAK rule adds faults.
+    two_d = ("## Queue for the Mac (Claudia), in order\n"
+             "21. [bea] **Done, Windows 1 (2026-01-01 10:00).** **a finished job**\n"
+             "22. [bea] (play fault) **the camera starts in a wall**\n"
+             "23. [bea] (red, core) **a core red**\n24. [bea] (red) **a red**\n"
+             "26. [bea] **Merged, awaiting verification: 0123456789.** (red) **a red already mended**\n"
+             "25. [bea] **new work**\n27. [bea] (red) **a red under new work**\n## Waiting\n")
+    tb = [b for b in lint(two_d)[0] if "red" in b]
+    if len(tb) != 1 or "red item 27 sits below new work (item 25)" not in tb[0]:
+        fails.append("step 2d: settled items, a play fault and a core red must not fail; only red 27 under new work 25: %s" % tb)
     fails += whole_file_cases()
     fails += playtest_cases()
     for f in fails:

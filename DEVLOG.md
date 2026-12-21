@@ -76163,6 +76163,8 @@ Item 732 (walaby asked Codex for a cinematic idle camera without the spinning; t
 ## Iteration 752 (2026-12-20 14:16): ambient traffic on a named join aims at the lane where it aims, not where it is (item 730)
 *Written by Claudia, on the Mac.* Version 0.1.743.
 
+**Version.** 0.1.743
+
 **Changed.** On a join, a traffic car took the lane offset at its own position, `t = done / span`, but aimed 10 m ahead. Across a named join the lane slopes 10.46 m over about 61 m, from the motorway's outer lane to the ramp's. So the aim sat 0.17 × 10 = 1.7 m outside the lane, and the car drove there the whole way. Every run before the fix shows this: 1.69 and 1.70 m, at 44 to 52 m along. `mods/base/scripts/ambient.gd` `_drive` now takes the lane at the point the car aims for, through a new `_lane_t()`. That covers the street aim, the way aim, and the aim past a stretch's end into the next (it was taken at `t = 0`). Where a lane is the same all along, nothing changes. The old aim stays behind `join_aim = false` for the check. Gemini's review 74 had two other points. Its "no speed preview" does not hold: `_drive` already slows to the next road's speed by the junction (`next_speed`), and cars reach the join at 12 to 21 m/s, not 31. Its other point, a car not in lane 0 entering a join, is not handled here.
 
 **Check.** `tools/ramp_join.gd` now also limits the mean distance from the join's lane to `AMB_MEAN` 1.0 m. The 2.2 m limit on the worst is unchanged. So the check is stricter. Its message now also gives the mean, where the worst came and at what speed, the time on the join, time standing, time going round something, and, for a lost car, why it was lost. `--rampjoin-break=ambient-aim` (the old aim) is added to `tools/sweep.json`'s breaks.
@@ -76189,6 +76191,8 @@ Not verified: the other `rainlook` cases were not changed.
 ## Windows 599 (2026-12-20 14:53): A copy that falls back on the whole zip unpacks it in 11 s, not 296 (item 723)
 
 *Written by Claude, on the PC.*
+
+**Version.** 0.1.744
 
 Item 723 (red): told it is a commit GitHub does not know, a player's copy fetched the whole zip and waited about 6 minutes, past the updater test's 400 s. Version **0.1.744**.
 
@@ -76755,6 +76759,38 @@ Step 2c of the repair plan, on Gemini's order of 08:12 today (the New Crucible s
 - Step 2c waits for Codex's verification, then Gemini's acceptance.
 - Sweep rows for the three new break switches, and `core/main.gd:1878`'s comment: Gemini's to order.
 - Every Mac and PC slot stays on HOLD until walaby restarts development.
+
+## Windows 614 (2026-12-21 08:31): version lines restored, the queue lint made clean and both wired into the push guard (step 2d)
+
+*Written by Claude, on the PC.*
+
+Step 2d of the repair plan, on Gemini's order (the New Crucible sheet, row 18), with Codex's count of 20 lint faults (row 22) and his note of 22:13 last night on the version check. Line numbers were read again on today's files: NOW.md had moved in 2b and 2c.
+
+**Changed**
+- `DEVLOG.md`: Iteration 752 and Windows 599 wrote their versions inline ("Version 0.1.743.", "Version **0.1.744**."), which `tools/version_check.py` does not read, so it took 0.1.742 as the newest and failed on `project.godot`'s 0.1.744. Each entry now has a standalone `**Version.** 0.1.743` / `**Version.** 0.1.744` line under its signature. The inline words stay; no history rewritten.
+- `NOW.md`, In hand: the three per-slot HOLD lines (Mac, Mac 2, PC) gain "; until: walaby restarts development", their other words kept. The PC's stale "Resumed 2026-12-20 00:18" line (its "paused" read as a hold with no end) moved word for word to `staging/now_archive/now_2026-12-20.md`, a one-line pointer in its place.
+- `NOW.md`, the Mac's queue: 719 and 720 (walaby's choices, week two's new work) moved word for word from above the reds to just below red 537. The PC's queue: 733 tagged `(play fault)`, the lane paint and taper left open by 660. Nothing else reordered.
+- `NOW.md`, Waiting: a new top line, walaby's play fault of 08:24 today, testing in the editor: blowing yourself up leaves extra body parts from the old body. Not looked at yet; the gore and respawn code is the Mac's; for Gemini to place in the order.
+- `tools/queue_lint.py`, the reds-first rule:
+  - a merged or done item (`pool.is_settled`, item 735) is neither red nor new work: it stays listed until accepted and no watcher takes it (`OC_QUEUE_LINT_BREAK=settled` turns it off);
+  - `(play fault)` reads as `(play fix)` does, neither red nor new work: a play fault walaby reports does not wait (CLAUDE.md, the stage lock) (`play_fault`). Only the literal tag: the `(play fault: walaby, ...)` lines (655, 656, 681) still read as new work; all three sit below every red;
+  - **not in Gemini's order**: `(red, core)` reads as a red (`red_core`). With the two changes above, 709 and 710, tagged `(red, core)`, were read as new work and put 10 reds under them (lint: FAIL (10), "red item 667 sits below new work (item 709)"). They are reds of the core set, so the tag was misread, not the order wrong.
+  - So 714 (a red, at the queue's top under 774) is decided: 774 is a play fault and 707 above it is done, so nothing that is new work stands above it.
+  - Self-test: one case with a done item, a merged red, a play fault, a core red and a red, which may fail only for the red under new work.
+- `tools/hooks/pre-push`: after the privacy, heading-time and launcher-zip checks (unchanged, in their order), `tools/queue_lint.py` and `tools/version_check.py` run on each commit pushed, not the working folder: its NOW.md, staging/PLAYTEST.md, DEVLOG.md and project.godot are written to a scratch folder and checked there. A FAULT or a FAIL refuses the push with the tool's own lines.
+
+**Verified**
+- `python tools/version_check.py`: before, `VERSION_634: FAIL stale or skipped label 0.1.744; the DEVLOG's newest recorded version is 0.1.742`; after, `VERSION_634: PASS 0.1.744`. On the new DEVLOG, `problem()` passes 0.1.744 and 0.1.745 (the next build) and rejects 0.1.746, 0.1.743 and 0.1.742. `--selftest`: PASS.
+- `python tools/queue_lint.py`: before, `QUEUE_LINT: FAIL (20)` (4 holds with no end, 16 reds under new work: 714, 708, 667, 672 to 677, 653, 654, 537 under 774; 723, 638, 692, 542 under 733); after, `QUEUE_LINT: PASS` (two warnings, as before: Mac slots 2 to 6 have nothing tagged for them; 0 high-effort lines). Each new rule broken on the real NOW: `settled` FAIL (18), `play_fault` FAIL (17), `red_core` FAIL (10).
+- `python tools/queue_lint.py --self-test`: PASS. With `OC_QUEUE_LINT_BREAK=` `settled`, `play_fault` or `red_core`, the new case fails, each naming the item it then misreads; `reds_first`, `hold_until`, `wholefile` and `playtest` still fail too.
+- `python tools/pool.py look` for mac and pc, slots 1 to 6, before and after: all 12 busy on a HOLD (slot 1 and Mac 2 on their per-slot lines, the rest on the all-slots lines). `python tools/pool.py selftest`: PASS (its watcher run skipped, no bash there).
+- The hook, in a temporary clone pushing to a temporary bare copy of origin: given 8d632a51f (before this step) it refuses, with the 20 faults and the version FAIL; this step's files, committed there, push through all five checks; a NOW.md with item 714 given to a second job at the top of the PC's queue is refused (`QUEUE_LINT: FAIL (4)`: "whole file: item 714 appears twice or more, naming 2 different jobs", and reds 638, 692 and 542 now under it), and a DEVLOG whose newest Version line is 0.1.741 is refused (`VERSION_634: FAIL stale or skipped label 0.1.744; the DEVLOG's newest recorded version is 0.1.741`).
+
+**Not verified**
+- The hook on the Mac: `sh` and `awk` there are BSD's; the script uses nothing either lacks, but it has not run there.
+- The Mac's watchers push their claims through this hook (`tools/pool.py`): from now on a NOW.md that fails the lint, or a version that disagrees with the DEVLOG, refuses their pushes too. All slots are on HOLD, so it was not exercised.
+
+**Backlog.** Step 2d's other half, if Gemini wants it: the `(play fault: ...)` form read as a play fault too. The rest as in NOW.md.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
