@@ -80687,6 +80687,24 @@ What casts the sun's shadows was counted too, 645 draws: buildings 427, cars 136
 
 **Backlog.** The south end, Lime Street to Soda Street. Paintings for the three back yards, the dumpster pen, the wire fence and the barrier: named in one place (`UNPAINTED`), and used as soon as they are there.
 
+## Windows 701 (2026-12-22 14:40): the south end of Oxgate's river flats, Lime Street to Soda Street
+
+*Written by a builder for Claude, on the Mac.*
+
+**What changed.** On the branch `oxgate/river-flats`, after Windows 700. The other end of the flats between Second Street and the first railroad. With it every square of the flats in detail drawing 3 is in the game.
+
+- **Third Street** goes on to Ash Street and turns into it, as drawn.
+- **Cullet, Bottle and Soda Streets end at the railroad**, as Kiln and Sand do. The rails come closer to Second Street the further south, so the blocks get shorter: 14 houses, 14, 11, 9, then 5.
+- **53 houses.** A bungalow on Lime Street and a ranch house on Cullet Street, each across a burned-out lot and the one beside it.
+- **Bottom Road** keeps its line and its look. It has pavements and lamps as far as the last house, and the railroad's fence is open where the road crosses.
+- Square (-78, 97) has no houses: it is the south half of Soda Street's dead end.
+
+**Verified.** Both ends together: 13 squares, 116 homes, 102 places for a car, 39 parked cars, 246 models: 79,752 triangles in 688 surfaces, against 496,696 in 2,640 with the unpainted models. The south end alone: 113 models, 36,010 triangles in 312 surfaces. `OXGATE_FLATS_ENDS: PASS`, `OXGATE_PAINTED: PASS` in 37 blocks, `WAYS: PASS`, `PLAN_FLATS: PASS`. The load check: `LOAD fixed=311 roaming=77`, no errors, exit 0. In the game: `OXGATE_FLATS_WALK: PASS` over the 13 squares, all 116 houses. No height on the map changed.
+
+**Not verified.** As for the north end: nobody has seen it, no frame time, no traffic or walkers in the check, no guest, no night. Bottom Road has no crossing gates, as there is no track yet.
+
+**Backlog.** The viaduct on its strip and the railroad's track, when their turns come.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:19 when written, to Dave, asked whether all the walk-in shops on Main should get real glass, after seeing a painted window beside a real one: "Yes, all of them".

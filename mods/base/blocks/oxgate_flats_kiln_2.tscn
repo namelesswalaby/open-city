@@ -257,7 +257,7 @@ metadata/height = 3.7
 transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, 0.0, 0, 1.0, -14.62, 0, -16.55)
 metadata/pad = false
 
-[node name="House4" parent="Buildings" instance=ExtResource("kit_shotgun_house_painted_c")]
+[node name="House4" parent="Buildings" instance=ExtResource("kit_shotgun_house_painted")]
 transform = Transform3D(-1.0, 0, 0.0, 0, 1, 0, 0.0, 0, -1.0, -4.2, 0, -25.25)
 metadata/pad = "house4"
 metadata/height = 6.7

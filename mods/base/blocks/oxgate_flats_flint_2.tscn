@@ -291,7 +291,7 @@ metadata/pad = "house8"
 metadata/height = 6.7
 metadata/walk_in = true
 
-[node name="House9" parent="Buildings" instance=ExtResource("kit_shotgun_house_painted_c")]
+[node name="House9" parent="Buildings" instance=ExtResource("kit_shotgun_house_painted")]
 transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, 0.0, 0, 1.0, -33.64, 0, 25.25)
 metadata/pad = "house9"
 metadata/height = 6.7

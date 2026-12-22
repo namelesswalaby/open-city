@@ -282,7 +282,7 @@ def write(name):
 #     --break=overlap | door | rail | pad | half | air | plain | dark | drive | lamp      made faults: each must FAIL, and nothing is written
 # To add a square: a row in ENDS, its pavements in FOOT, its dead end in STUBS.
 BREAK = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--break=")), "")
-ENDS_BUILT = next((int(a.split("=", 1)[1]) for a in sys.argv[1:] if a.startswith("--pieces=")), 1)                                              # the pieces in the game: 1 the north end, 2 the south end too
+ENDS_BUILT = next((int(a.split("=", 1)[1]) for a in sys.argv[1:] if a.startswith("--pieces=")), 2)                                              # the pieces in the game: 1 the north end, 2 the south end too
 ENDS = {(-78, 88): (1, "viaduct_2", "Kiln Street, by the railroad"), (-77, 88): (1, "viaduct_3", "The end of Kiln Street"), (-78, 89): (1, "kiln_2", "Kiln Street at Third"),
         (-77, 89): (1, "kiln_3", "Third Street, by the railroad"), (-78, 90): (1, "sand_2", "Sand Street at Third"), (-77, 90): (1, "sand_3", "The end of Sand Street"),
         (-78, 91): (1, "flint_2", "Flint Street at Third"), (-78, 92): (2, "lime_2", "Lime Street at Third"), (-78, 93): (2, "ash_2", "Cullet Street, by the railroad"),
