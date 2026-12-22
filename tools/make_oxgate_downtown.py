@@ -94,7 +94,7 @@ STREET_TREES = {(-72, 81): "n-29 n8 s-6 s31", (-71, 81): "n-12 n27 s-31 s5", (-7
 STREETS_X = {-80: ("Water", "First"), -79: ("First", "Second"), -78: ("Second", "Third"), -72: ("Sixth", "College"), -71: ("College", "Seventh"), -70: ("Seventh", "Eighth")}
 STREETS_Z = {81: ("Court", "Walnut"), 82: ("Walnut", "Poplar")}
 SQUARES = {"oxgate_big_%d_%d" % (-i, j): (i, j) for i, j in list(BIG) + [PARK]}
-# SQUARES.update({"oxgate_court_%d_%d" % (-i, j): (i, j) for i, j in sorted(SIDE) + sorted(LOTS)})
+SQUARES.update({"oxgate_court_%d_%d" % (-i, j): (i, j) for i, j in sorted(SIDE) + sorted(LOTS)})
 
 
 def cells():
