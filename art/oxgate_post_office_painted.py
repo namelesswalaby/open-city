@@ -11,7 +11,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "lib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 
-import oc_civic as cv
+import oc_public as cv
 import oc_painter as op
 import oc_shape as sh
 import oc_trade as ot
