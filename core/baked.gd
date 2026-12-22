@@ -622,6 +622,9 @@ static func _mat_name(city: Node, m: Material) -> String:
 	if city.ways != null and m != null and m == city.ways._pattern_material:
 		return "ways_pattern"      # (the looks' setts and slabs: core/ways_pattern.gdshader, Windows 69)
 	if city.ways != null and m != null:
+		for path: String in city.ways._scar_materials:
+			if city.ways._scar_materials[path] == m:
+				return "scars:%s" % path    # (a sheet of repairs and wear: core/ways.gd scar_material)
 		for key: String in city.ways._rail_materials:
 			if city.ways._rail_materials[key] == m:
 				return "rails:%s" % key     # (the swept rails' finish, "metal|rough": core/ways.gd rail_material, item 236)
@@ -643,6 +646,8 @@ static func _mat_of(city: Node, name: String) -> Material:
 			city.ways._pattern_material = ShaderMaterial.new()
 			city.ways._pattern_material.shader = load("res://core/ways_pattern.gdshader")
 		return city.ways._pattern_material
+	if name.begins_with("scars:"):
+		return city.ways.scar_material(name.substr(6))
 	if name.begins_with("rails:"):
 		return city.ways.rail_material(name.substr(6))
 	if name.begins_with("wire:"):
@@ -1140,6 +1145,8 @@ static func _make(city: Node, rec: Dictionary) -> Node:
 				mi.mesh = rec["made"]
 			mi.material_override = _mat_of(city, str(rec["material"]))
 			mi.cast_shadow = int(rec["shadow"])
+			if str(rec["material"]).begins_with("scars:"):
+				city.ways.scar_range(mi)
 			if rec.get("wall_tint") is Color and not fault_tint:
 				mi.set_instance_shader_parameter("wall_tint", rec["wall_tint"])
 			n = mi

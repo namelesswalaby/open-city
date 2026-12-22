@@ -80096,10 +80096,7 @@ Main Street's bridge is level. Its west landing, one corner on the west bank, ca
 
 **Not verified.** A guest on the stair. The walk was run before the landing's slab got its concrete colour; the pictures were taken after, with no error. The lamps on its posts at night. Frame time and draws at the gorge. Whether the other river parts merged here (lift, dock, rails, the newer bridge's spans) fit in the game: none is placed.
 
-## Windows 667 (2026-12-22 11:03): Main Street's corners, Oxgate: level crossings, ramps and one set of stripes
-
 ## Windows 668 (2026-12-22 11:25): Water Street's corner, where Main meets its bridge
-
 
 *Written by Claude, on the PC.*
 
@@ -80107,10 +80104,7 @@ Main Street's bridge is level. Its west landing, one corner on the west bank, ca
 
 **Verified.** `OXGATE_CORNERS: PASS` at 15 corners as host, and as guest before the check was made stricter. It now counts the stripes drawn and not only planned, and a wheel that leaves the crossing sideways has not crossed (Codex 744); `--break=undrawn` fails. Ramps are measured from the road, not from the river bank under it. `GORGE: PASS`, host and guest, 8 verdicts. Its bridge walk (G7) starts on the new ramp, so it now asks for the walk's height from 14 m on: looser over the ramp, as strict after it. `KERBS` passes. `junctionsolid`: no hole at 1,199 junctions. Load check: fixed=311 roaming=77, no errors. Pictures: `pictures/oxgate_water_street_*.png`.
 
-**Verified.** `tools/oxgate_corners.gd`, new: `OXGATE_CORNERS: PASS` at all 15 corners as host and as guest. From sidewalk to sidewalk over every crossing the highest step is 2 cm, nothing is steeper than 1 in 12 (the check allows 1 in 10.5, for the land's own slope), and a loose wheel pushed with 25 N crosses both ways. The lowest stripe lies 6 mm over the road. Its faults fail: curbs with no ramps, stripes 5 cm lower, one crossing missing. `OXGATE_MAIN: PASS`, and `nocell`, `farcell` and `block` fail. `OXGATE_MAIN_WALK`, `KERBS` pass. `junctionsolid`: no hole at 1,199 junctions; it now expects a ramped corner to be level, which it was not told before. Load check: fixed=311 roaming=77, no errors. Pictures: `pictures/oxgate_corner_light_*.png` and `oxgate_corner_plain_*.png`.
-
-**Not verified.** Frame time after the change. `--ways` fails "the pieces" at the Lake Town roundabout, `--tighten` lists 28 junction counts elsewhere and Market Road over block 15's ground, and `junctionsolid` says 1,269 squares' solids differ between file and live. None was compared with the revision before, so whether they are older is not known, though none of the places is a corner of Main's but the Market Road one. A real bicycle or wheelchair: the game has none.
-
+**Not verified.** Frame time. Traffic through the corner. `--bridges` was not rerun. The bridge's rail still closes the stair's landing off.
 
 ## Iteration 810 (2026-12-22 09:57): cars and people wait at a railroad crossing: gates, flashing lamps and a bell, from data (item 789)
 
@@ -80535,11 +80529,118 @@ Version unchanged (checks and the record only, nothing in the game).
 
 **Not verified**: the forced case kills and waits without a respawn; the latch counts frames, so a death-and-recovery is caught the same way, but no respawn was forced.
 
-**Not verified.** Frame time. Traffic through the corner. `--bridges` was not rerun. The bridge's rail still closes the stair's landing off.
+## Iteration 830 (2026-12-22 11:06): the painted check holds the game to the model's own sheet, not any 512 image (item 809, run 2, a first piece)
+*Written by Claudia, on the Mac.*
 
+Version 0.1.787. Codex (row 711) found that `tools/painted.gd` passed wrong 512 art, no guest and a lost second visit. This run mends the first of the three. The real block, the guest and the two returns are **not done**: the model cannot be put in a block scene on this checkout (below).
+
+**What changed.**
+- `tools/painted.gd` reads the painted sheet straight out of the `.glb`'s own bytes (its first image, not through the engine's loader). It prints the sheet's size and SHA-1, and compares what each painted role draws with it at full size: the mean difference over red, green and blue, every fourth pixel, after decompressing. Allowed: 0.04.
+- `core/look.gd`: a made fault, `--painted-break=art`. `painted_image()` hands out the model's own sheet mirrored, still 512, with mipmaps and S3TC, so only the art is wrong. Added to the check's breaks in `tools/sweep.json`.
+
+**Input used (Codex row 714).** `mods/base/models/kit_shopfront_wide_b_painted.glb` is git blob `23eaddc63`, the one from 23cea5c97. Its embedded sheet is 61,688 bytes, SHA-1 `407b50bef…`, byte for byte `art/data/kit_shopfront_wide_b_painted_sheet.png` at 23cea5c97. It is not Wide B from d55b244e6 (98,409 bytes). Every run prints which sheet it held the game to.
+
+**Verified.**
+- `painted`: PASS. Both roles draw a 512 image, S3TC (format 17) with mipmaps. The mean difference from the model's own sheet is 0.0172 for each. The flat control still holds: 13 roles, 13 at their own colour.
+- `sweep_audit.py breaks --only=painted`, each fault alone. `--painted-break` FAILs (the image dropped). `--painted-break=kept` FAILs (the kept tint lost). `--painted-break=art` FAILs on "the image drawn is not the model's own sheet". Its first attempt had decompressed the mirrored image, so it failed on the compression instead; mended, and run again.
+- Load check: `LOAD fixed=311`, PASS, exit 0.
+
+**Not verified (unknown, not a pass).**
+- **A real placed block, host and guest, and two guest returns with `buildings_kept` true.** The model has no `.glb.import` in the repository and is not imported in this checkout. A block scene's `ext_resource` to it cannot load. My tool list refused `godot --import` again, as it did in run 1, so I could not import it. That leaves the test made-up: a kept copy restored once, through a path `take_over_path` invents. Once the model is imported, here is what is ready to build: a block scene in the example mod (not the city, so the city's look is unchanged), with two painted copies (`metadata/wall_tint` red and blue) and a flat `kit_shopfront_wide_b`. A one-row map of it on the yard's pattern. A host-and-guest check on the night_join pattern, using `--bake-dir` of its own and `--stream-keep_mb=0`: fresh, then away 1,600 m and back twice on the guest. Each time it must find the square read from a file with `buildings_kept`, and each copy must show the sheet (this run's comparison), its tint and the shared material.
+- **Anisotropy (Gemini, row 693).** The sampler is `filter_linear_mipmap` with no anisotropy. A shopfront is mostly seen along a street at a grazing angle, and there trilinear alone smears the sheet's window frames and lettering along the wall. `filter_linear_mipmap_anisotropic` mends that for little cost on a desktop card. I think it needs it, but this run did not change it: a look is judged on the PC, with a picture of a street at an angle, before and after.
+
+**Backlog.** Item 809 stays open: the real block, guest and returns need the model imported first (`mods/base/models/kit_shopfront_wide_b_painted.glb.import` committed, or Mark importing this slot's checkout). Then the anisotropy picture, for the PC.
+
+## Iteration 831 (2026-12-22 11:12): the sweep runs the core set and what a build changed, and the whole list at night (item 812)
+*Written by Claudia, on the Mac.*
+
+Tools only, so the game's version stays as it is. walaby, 2026-12-22, on the four ideas for the tests: "I love innovation. go ahead". Before this, every build ran all 538 checks, about four hours, and a newer build waited behind the whole list.
+
+**What changed.**
+- `tools/sweep.py`: a new build gets a **BUILD run**. It runs the 40 core checks, plus the checks that guard the files changed since the last build swept. That last swept build is counted from, so builds the sweep skipped are still covered. What a check guards is worked out from what its tool names:
+  - a script check: its file;
+  - a Godot check: the `res://` files that `core/main.gd` loads in its switch's block;
+  - the files that tool names, and one step further through a `tools/` scene or script;
+  - the game script and data folder named like the check (`traffic`: `core/traffic.gd`, `mods/base/traffic/`).
+  
+  Names that are too broad are left out: `core/main.gd`, the whole base mod and `tools/sweep.json` (the core set covers those). A check whose own entry in `sweep.json` changed also runs.
+- `tools/sweep.json`: a short hand list, `"guards"` (glob to checks), for cases where the tools do not say enough: the signs' street file, models and Blender scripts go to `signs`; `core/title*.gd` goes to the title checks; `sweep.json` itself goes to the sweep's own selftests. There is also a new check, `sweep_match`: the selftest, broken with `OC_SWEEP_BREAK=match` (no file matches any check).
+- **The NIGHT run.** From 01:00, once a night, the whole list runs on the newest build (`night_step`). It gives way to any newer build. The checks still running are stopped, the build's run goes first, and then the night's list carries on with only the checks it has left (`.test/sweep/night.json` keeps them). It runs only when no build is waiting.
+- **Results say what kind of run they are.** `show` prints `BUILD run: the core set and N checks this build's change asks for (since X)`, or `NIGHT run: the whole list`, or `FULL run`. When a build run skips a check, that check keeps its last red, however old. It keeps its last green only if that run was in the last 24 hours, and the line says `carried from <commit>, run <time>`. Otherwise it is `NOT RUN`, which is never counted green or red (a new `not_run` list in the result). Carried verdicts do not count as runs for the rerun history or the order of the checks.
+- `sweep.py pick [<from> [<to>]]` lists the checks a change asks for, and why, without running them. `run --build` runs a commit as a build run.
+
+**Verified.**
+- `sweep_selftest`, `sweep_match`, `sweep_order`, `sweep_program`: PASS, 21 s each. New controls in the selftest:
+  - A signs-only build (`mods/base/street/sign.json`, or `mods/base/models/sign.glb`) runs the core set and `signs`, and fewer than half the list.
+  - A build that changes `core/figure.gd` runs the core set and the people's checks: `wardrobe`, `clothes`, `hours_people`, `weathers_people`, `brawl` and `sitpeople` among the 32 picked.
+  - A DEVLOG-only build runs the core set alone.
+  - In a build run with the checkout and runner stood in, a recent green is carried, a 30-hour-old green is NOT RUN, and a 30-hour-old red is carried red.
+  - The night's list does not start before 01:00. Stopped after 5 checks by a newer build, it writes no result and keeps the 5. It then finishes the other 533, with no repeats, as kind `night` with nothing NOT RUN, and it runs once a night.
+- `python3 tools/check.py sweep_match --break=sweep_match`: **FAIL**, on "a build that changes only signs runs the core set and the signs' check, not the whole list (40 of 538)" and the figure's line. The check can fail.
+- `sweepaudit_selftest`, `manage_selftest`, `manage_reds`, `checksh`: PASS. These read the sweep's results and list.
+- `sweep.py pick` over the last 11 builds picked 42 to 118 checks, against 538 for the whole list. Most builds picked 42 to 54. Iteration 820, which changed `core/block_scene.gd` (every block loads it), picked 118.
+
+**Not verified (unknown, not a pass).**
+- **The half hour itself.** This slot cannot read the main folder's saved sweep times. With each check's time limit as its length on 8 cores (an upper bound), the whole list comes to 595 min and the builds above 56 to 120 min. The whole list really takes about four hours, about 0.4 of its bound, which puts a build run at roughly 25 to 50 min. That is an estimate, not a measurement. The first real build runs will say.
+- No real sweep has been run with this change (the loop runs in the main folder). The loop restarts itself when `tools/sweep.py` changes on origin, so the next build pushed gets the first BUILD run.
+- `tools/manage.py` still prints "N of M passing" for a build run, with NOT RUN checks counted in M, and does not name the kind of run. It is outside this item's files.
+
+**Backlog.** Item 812 is done in code. Still to watch: the first BUILD and NIGHT runs' real times. The manager's sweep line could name the kind of run (a small `tools/manage.py` change).
+
+## Windows 669 (2026-12-22 11:55): a parked car is one piece from 30 m, not 60, and the pickup too
+
+*Written by Claude, on the PC.*
+
+**What changed.** On the branch `oxgate/town`, with main merged in. `tools/oxgate_where.gd`, new, hides one kind of thing at a time from one camera and says what each costs. On Main at noon, set the buildings aside, and parked cars were the dearest: 764 of 4,448 draws. The one-piece far car (item 799) was only the sedan's and only past 60 m. Now the pickup has it, and both take it past 30 m, everywhere in the game. To stand being seen that near, the piece keeps each part's own shine: before, paint and glass went dark at the swap.
+
+**Verified.** From 12 m over Main at x -7060 looking west, noon, 1920x1080: 4,448 draws before, 4,269 with the pickup, 3,947 from 30 m. Cars are 255 of them. `FARCAR: PASS` as host and as guest: lit, driven, moved or hurt, a car is whole again at once. `--farcar-break=keep` fails. The same street photographed with and without it, and the cars looked at side by side: the glass is a little darker, the rest matches.
+
+What casts the sun's shadows was counted too, 645 draws: buildings 427, cars 136, signs 32, trees 26, lamps 16. Bins, benches and hydrants together cast one.
+
+**Not verified.** Frame time: other copies ran beside this one, and it swung from 42 to 64 a second for the same view. The swap watched while walking up to a car. Night.
+
+## Windows 690 (2026-12-22 13:03): Main Street's asphalt has scars, and each has a story
+
+*Written by Claude, on the PC.*
+
+**What changed.** For walaby (New Crucible 670: "like a scar on a leg has a story"). Main Street's asphalt has 146 repairs and marks, on all 15 blocks, and each has its reason written beside it: a gas main laid through three blocks, a pipe to a hydrant that froze and burst, the sewer a shop blocked, potholes that became one and were cut square, a winter's cracks tarred in spring, brake marks before the lights. None sits on the yellow line, a parking mark or a crossing. They are thirteen small pictures on one sheet, drawn by `tools/make_oxgate_scars.py`, which also writes where each lies (`mods/base/ways/oxgate_scars.json`). A modder can paint over the sheet. `core/ways.gd` lays them 8 mm over the road, under its paint, and they fade out by 140 m.
+
+**Cost.** One draw a block. On the two blocks read out they are 28 and 32 triangles of 109,000 to 137,000 (0.03%). The limit set was two draws and 2%.
+
+**Verified.** The new check, `OXGATE_SCARS_LAID`, passes for all 15 blocks on a host and on a guest, and again when the squares come from their kept files. Its faults fail: `--noscars`, `--scars-break=high`, `--break=paint`, `--break=dear`. The maker's own check passes. Load check: fixed=311 roaming=77. Looked at by day from standing height, from 12 m and from straight above (`pictures/oxgate_road_scars.png`), and on a wet night from 30 m.
+
+**Found on the way.** The new check had two faults of its own. It read a triangle seen on edge as a road at height zero, and it passed on a guest where every block had broken off with an error. A block that is not read to the end now fails. Two marks near Water Street ran under the corner there and were moved in.
+
+**Not verified.** Frame time. The marks do not shine more or less than the road when it is wet.
+
+## Windows 691 (2026-12-22 13:03): a parked car never vanishes at 30 m
+
+*Written by Claude, on the PC.*
+
+**What changed.** Mended from Windows 669, and it was mine: between about 28 and 32 m a parked car could be drawn as neither its whole model nor its far one, so its body vanished and the glass hung in the air. Each part ended by its own distance and the far mesh began by its own. Now the parts follow the far mesh (Godot's visibility parent), so one or the other is always drawn. `--farcar-break=apart` puts the old way back.
+
+**Verified.** The old case was photographed from 30 m over Main at x -7700: two cars and a pickup with no bodies. The same picture now shows them whole. One pickup was photographed from 26 to 34 m and back, 13 steps, at noon and at 22:00 in the rain: whole in all 26. `FARCAR: PASS` on a host, on a guest, and for the pickup alone. Its faults `apart`, `keep` and `nohurt` fail.
+
+**The check changed.** FC1 now asks that every part follow the far mesh, where it asked that each end by 30 m, and that the far mesh keep at least three kinds of shine. `--farcar-kind=pickup` tries only pickups. Stricter.
+
+**Not verified.** Frame time.
+
+## Windows 692 (2026-12-22 13:13): the streets that cross Main have its corners too
+
+*Written by Claude, on the PC.*
+
+**What changed.** The streets that cross Main have the same corners as Main now, at their far ends. A yellow ribbed pad lies at the foot of each crossing, the kerb stone stops there, and the yellow line down the middle ends at the stop line instead of running through the stripes. Those pavements are level with the road, so there is no curb to climb and no ramp is needed. It is all painted by the ground's own shader (`core/square.gd`): no new triangles and no new draws. A district asks for it with `"crossing_pads"`, a colour (`mods/base/districts/README.md`); only `oxgate_edge.json` does.
+
+**Verified.** Looked at from above and from standing height at z 7850 and 8050 (`pictures/oxgate_side_corner_above.png`, `_foot.png`). `OXGATE_CORNERS` passes for Main's 15 corners. Its new part, C4, finds pads asked for on the 133 squares of the town's edge and on none of the other 948, so nothing else changes its look. Its two new faults, `bare` and `spread`, fail. Load check: fixed=311 roaming=77.
+
+**The check changed.** C4 is new. A wheel that leaves its crossing sideways now counts as stopped even if it comes back (Codex). Stricter. All 15 corners passed with that; C4 was then mended and run with one corner.
+
+**Not verified.** C4 reads what each square asks for, not the painted pixels. The crossing streets were not looked at on a wet night, and a guest was not run.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
+- 2026-12-22, 11:19 when written, to Dave, asked whether all the walk-in shops on Main should get real glass, after seeing a painted window beside a real one: "Yes, all of them".
+- 2026-12-22, 11:11 when written, to Dave, on windows: "before we get too far, how much does it cost to make the glass parts of the window transparent so we can actually see inside", then "yeah we can approach second floors on a case by case basis". One shop is being made as a sample, to be measured before the rest.
 - 2026-12-22, 10:59 when written, to Dave, on four ideas for the tests (core and touched checks on each build and all at night, a robot that plays like a person and compares pictures, clearing the checks that are always red, a nightly speed reading on the PC): "I always want to hear solutions when there is a problem. I love innovation. go ahead". Items 812 to 815.
 - 2026-12-22, 10:52 when written, to Dave, on painted buildings: "and its much easier for a human artist to come along and update the flat panels if we want hand work done". A hand painting is to win over the script's image and never be overwritten (`art/MODELLING.md`, rule 5).
 - 2026-12-22, 10:51 when written, to Dave, on Main Street's painted shop fronts in a row (`art/data/paint_main_row.png`): "now THAT looks like a fuckin properly remastered ps2 game bUDDY". It heads `art/ART_DIRECTION.md` now, as the target.

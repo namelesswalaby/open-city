@@ -23,7 +23,7 @@ extends RefCounted
 
 const Look := preload("res://core/look.gd")
 
-const FROM := 60.0            # metres from the camera: past this a standing car is one mesh
+const FROM := 30.0            # metres from the camera: past this a standing car is one mesh
 const MARGIN := 2.0           # the hysteresis either side of FROM (both sides use the same)
 const STILL_FOR := 1.0        # seconds a car must not have moved before it is called standing
 const STILL_BY := 0.02        # metres it may move in that time and still be standing
@@ -35,11 +35,13 @@ void vertex() {
 }
 void fragment() {
 	ALBEDO = COLOR.rgb;
-	ROUGHNESS = 0.7;
+	ROUGHNESS = UV.x;      // (each part as rough and as metal as its own material: paint and glass still catch the sky)
+	METALLIC = UV.y;
 }
 """
 
 static var _material: ShaderMaterial
+static var break_apart := "--farcar-break=apart" in OS.get_cmdline_user_args()      # (each part ends by its own distance, as before Windows 691: between 28 and 32 m a car can be drawn as neither)
 static var break_keep := "--farcar-break=keep" in OS.get_cmdline_user_args()
 
 var car: Node3D
@@ -91,8 +93,10 @@ func _on() -> void:
 	for e in parts:
 		var g: GeometryInstance3D = e[0]
 		if is_instance_valid(g):
-			g.visibility_range_end = FROM if float(e[1]) <= 0.0 else minf(float(e[1]), FROM)
-			g.visibility_range_end_margin = MARGIN
+			g.visibility_parent = NodePath("") if break_apart else g.get_path_to(far)
+			if break_apart:
+				g.visibility_range_end = FROM if float(e[1]) <= 0.0 else minf(float(e[1]), FROM)
+				g.visibility_range_end_margin = MARGIN
 	far.visible = true
 	on = true
 	swaps += 1
@@ -102,6 +106,7 @@ func _off() -> void:
 	for e in parts:
 		var g: GeometryInstance3D = e[0]
 		if is_instance_valid(g):
+			g.visibility_parent = NodePath("")
 			g.visibility_range_end = float(e[1])
 			g.visibility_range_end_margin = float(e[2])
 	if far:
@@ -120,6 +125,7 @@ func _build() -> void:
 	var verts := PackedVector3Array()
 	var normals := PackedVector3Array()
 	var colours := PackedColorArray()
+	var feel := PackedVector2Array()
 	var indices := PackedInt32Array()
 	var to_car: Transform3D = car.global_transform.affine_inverse()
 	var dict: Dictionary = figure.get("parts")
@@ -137,12 +143,15 @@ func _build() -> void:
 			if m == null:
 				m = mi.mesh.surface_get_material(i)
 			var c := Color.GRAY
+			var f := Vector2(0.7, 0.0)
+			if m is ShaderMaterial and m.get_shader_parameter("rough") != null:
+				f = Vector2(float(m.get_shader_parameter("rough")), float(m.get_shader_parameter("metal")) if m.get_shader_parameter("metal") != null else 0.0)
 			if m is ShaderMaterial and m.get_shader_parameter("albedo") is Color:
 				c = m.get_shader_parameter("albedo")
 			elif m is BaseMaterial3D:
 				c = (m as BaseMaterial3D).albedo_color
 			if c.a < 1.0:           # glass: what is seen through it from outside is mostly the dark inside
-				c = c.lerp(Color(0.06, 0.07, 0.08), 1.0 - c.a)
+				c = c.lerp(Color(0.16, 0.19, 0.22), 1.0 - c.a)
 			c = c.srgb_to_linear()
 			c.a = 1.0
 			var arrays: Array = mi.mesh.surface_get_arrays(i)
@@ -153,6 +162,7 @@ func _build() -> void:
 				verts.append(xf * sv[v])
 				normals.append((xf.basis * sn[v]).normalized() if sn != null and v < sn.size() else Vector3.UP)
 				colours.append(c)
+				feel.append(f)
 			var si = arrays[Mesh.ARRAY_INDEX]
 			if si != null and si.size() > 0:
 				for k in si:
@@ -167,6 +177,7 @@ func _build() -> void:
 	arrays[Mesh.ARRAY_VERTEX] = verts
 	arrays[Mesh.ARRAY_NORMAL] = normals
 	arrays[Mesh.ARRAY_COLOR] = colours
+	arrays[Mesh.ARRAY_TEX_UV] = feel
 	arrays[Mesh.ARRAY_INDEX] = indices
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)

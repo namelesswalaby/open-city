@@ -1,6 +1,7 @@
 #!/bin/bash
-# The sweep on a loop (tools/sweep.py says what it does): every headless check on each new build pushed to
-# origin/main, on the Mac's spare cores, at nice 19. A script, not a model: it costs nothing.
+# The sweep on a loop (tools/sweep.py says what it does): on each new build pushed to origin/main, the core set and
+# the checks that guard the files it changed; from 01:00 every headless check once, giving way to any newer build
+# (item 812). On the Mac's spare cores, at nice 19. A script, not a model: it costs nothing.
 #
 #   caffeinate -i tools/sweep.sh          (in the main folder, in a terminal of its own; Ctrl-C stops it)
 #

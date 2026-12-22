@@ -6,8 +6,11 @@ require AI"). It is a script, not a model: it costs nothing.
   tools/sweep.sh                       on a loop, in the main folder (caffeinate -i tools/sweep.sh; Ctrl-C stops it)
   python3 tools/sweep.py loop          the same, without the starter
   python3 tools/sweep.py once          sweep the newest build on origin/main if it has no result yet, then stop
-  python3 tools/sweep.py run [<commit>] [--only=a,b] [--break=name] [--out=DIR] [--no-rerun]
-                                       sweep one commit (default origin/main's newest build) now, whatever is saved
+                                       (a build run: the core set and the checks its change asks for, item 812)
+  python3 tools/sweep.py pick [<from> [<to>]]  the checks a change (default HEAD~1 to HEAD) asks for, not run
+  python3 tools/sweep.py run [<commit>] [--only=a,b] [--break=name] [--out=DIR] [--no-rerun] [--build]
+                                       sweep one commit (default origin/main's newest build) now, whatever is saved;
+                                       the whole list, or with --build only what its change asks for
   python3 tools/sweep.py show [<commit>] [--core] [--partial | --broken]
                                        one line a check from a saved result (default the newest), the core
                                        checks marked `core`, then "CORE: n of m green"; --core lists only them;
@@ -32,7 +35,13 @@ with a window (walaby playing). A check marked 'alone' (one that judges time: a 
 6 s, a drift over a few seconds) runs after all the others, one at a time with nothing of the sweep beside it,
 once the machine's load is at most half its cores or after ALONE_WAIT seconds (Iteration 176's busy sweeps
 turned these red when the build was fine). A newer build that lands mid-sweep waits until this one is done; then the
-newest is taken and the ones between are skipped. The result is .test/sweep/<commit>.json: each check PASS,
+newest is taken and the ones between are skipped (their changes are counted in its own).
+
+Item 812 (walaby, 2026-12-22: "I love innovation. go ahead"): a build runs the core set and the checks that guard
+the files changed since the last build swept (select: what each check's tool names, and sweep.json's "guards" hand
+list), a BUILD run; a check it does not run keeps its last red, or its last green if that ran in the last 24 h, and is
+otherwise NOT RUN, never green. From 01:00 the whole list runs once on the newest build, a NIGHT run (night_step),
+and it gives way to any newer build, going on with what it has left after it. The result is .test/sweep/<commit>.json: each check PASS,
 FAIL, TIMEOUT or OFF, its seconds and the last 30 lines of its log (whole logs in .test/sweep/logs/). A run with
 --only goes to .test/sweep/partial/ and one with --break to .test/sweep/break/ instead, so neither is taken for the
 build's result (item 738).
@@ -320,16 +329,17 @@ def expected(checks, earlier):
         if r.get("broken"):
             continue
         for n, x in r.get("checks", {}).items():
-            if n in est and x.get("verdict") in ("PASS", "FAIL") and x.get("seconds"):
+            if n in est and x.get("verdict") in ("PASS", "FAIL") and x.get("seconds") and not x.get("carried"):
                 est[n] = x["seconds"]
     return est
 
 
-def run_all(checks, wt, logdir, broken=(), cores=None, sleep=2, window=window_open, load=None, alone_wait=None, est=None):
+def run_all(checks, wt, logdir, broken=(), cores=None, sleep=2, window=window_open, load=None, alone_wait=None, est=None, stop=None):
     """Run each check, as many at once as the cores allow, longest first (by est, its seconds last time, else its
     limit); then the 'alone' ones (those that judge time: frame costs, a fire within 6 s), one at a time with
     nothing else of the sweep beside them, each waiting up to alone_wait seconds for the rest of the machine to
-    quiet down. Returns {name: result}."""
+    quiet down. Returns {name: result}. `stop` (item 812: the night's list gives way to a new build) is asked each
+    turn: when it says so, the checks running are stopped and left out of the result, and nothing more starts."""
     os.makedirs(logdir, exist_ok=True)
     gd = godot()
     cores = cores or os.cpu_count() or 4
@@ -353,6 +363,13 @@ def run_all(checks, wt, logdir, broken=(), cores=None, sleep=2, window=window_op
         log("SWEEP: the window closed: held %d s" % (time.time() - since[0]))
         return False
     while todo or running or last:
+        if stop and stop():
+            for r in running:
+                r.stop(r.p)
+                if r.g:
+                    r.stop(r.g)
+            log("SWEEP: stopped for a newer build: %d running stopped, %d not started" % (len(running), len(todo) + len(last)))
+            break
         if not todo and not running:
             # the alone part: one check, nothing of the sweep beside it
             if window():
@@ -419,7 +436,7 @@ def history_of(name, earlier):
         if r.get("broken"):            # a sweep with a check broken on purpose says nothing about the build
             continue
         x = r.get("checks", {}).get(name)
-        if not x or x["verdict"] == "OFF":
+        if not x or x["verdict"] in ("OFF", "NOT RUN") or x.get("carried"):   # item 812: a carried verdict is not a run
             continue
         last = x["verdict"]
         if x["verdict"] == "PASS":
@@ -447,9 +464,12 @@ def settle(name, first, rerun, earlier):
 
 
 def summary(checks):
+    """N of M passing (M every check not left out), the red, the regressed, the flaky and (item 812) those a build run
+    did not run and has no verdict of the day for: NOT RUN is neither green nor red."""
     on = {k: v for k, v in checks.items() if v["verdict"] != "OFF"}
     return {"passing": sum(1 for v in on.values() if v["verdict"] == "PASS"), "total": len(on),
-            "red": sorted(k for k, v in on.items() if v["verdict"] != "PASS"),
+            "red": sorted(k for k, v in on.items() if v["verdict"] not in ("PASS", "NOT RUN")),
+            "not_run": sorted(k for k, v in on.items() if v["verdict"] == "NOT RUN"),
             "regressed": sorted(k for k, v in on.items() if v.get("regressed")),
             "flaky": sorted(k for k, v in on.items() if v.get("flaky"))}
 
@@ -500,14 +520,14 @@ def swept(commit, out=None):
     return os.path.exists(os.path.join(out or OUT, commit + ".json"))
 
 
-def sweep(commit, subject="", only=None, broken=(), out=None, rerun=True, cores=None):
+def sweep(commit, subject="", only=None, broken=(), out=None, rerun=True, cores=None, kind="full"):
     out = out or OUT
     os.makedirs(out, exist_ok=True)
     running = os.path.join(out, "running.json")
     with open(running, "w", encoding="utf-8") as f:
         json.dump({"commit": commit, "subject": subject, "started": now()}, f)
     try:
-        return sweep_run(commit, subject, only, broken, out, rerun, cores)
+        return sweep_run(commit, subject, only, broken, out, rerun, cores, kind)
     finally:
         try:
             os.remove(running)
@@ -515,7 +535,7 @@ def sweep(commit, subject="", only=None, broken=(), out=None, rerun=True, cores=
             pass
 
 
-def sweep_run(commit, subject, only, broken, out, rerun, cores):
+def sweep_run(commit, subject, only, broken, out, rerun, cores, kind="full"):
     t0 = time.time()
     started = now()
     base = result_dir(out, only, broken)
@@ -529,9 +549,23 @@ def sweep_run(commit, subject, only, broken, out, rerun, cores):
         if "cmd" in c and not c.get("off") and c["cmd"][1:2] and c["cmd"][1].startswith("tools/") and not os.path.exists(os.path.join(WT, c["cmd"][1])):
             c["off"] = "not in this build"
     on = [c for c in checks if not c.get("off")]
+    earlier = [r for r in results(out) if r.get("commit") != commit]
+    since, picked = None, None
+    if kind == "build" and not only and not broken:    # item 812: the core set and what this build's change asks for
+        since = last_build_swept(commit, out)
+        if since is None:
+            kind = "full"
+            log("SWEEP: %s: no earlier build swept to count its change from: the whole list" % commit[:7])
+        else:
+            changed = changed_files(since, commit)
+            picked = select(checks, changed, WT, hand_list(lst), changed_entries(since, commit))
+            on = [c for c in on if c["name"] in picked]
+            log("SWEEP: %s: a build run: %d files changed since %s; the core set and %d checks they ask for" % (
+                commit[:7], len(changed), since[:7], sum(1 for v in picked.values() if v != "core")))
+    elif kind == "build":
+        kind = "full"
     log("SWEEP: %s: %d checks (%d left out), %d cores" % (commit[:7], len(on), len(checks) - len(on), cores or os.cpu_count()))
     logdir = os.path.join(base, "logs", commit[:7])
-    earlier = [r for r in results(out) if r.get("commit") != commit]
     first = run_all(on, WT, logdir, broken, cores, est=expected(on, earlier))
     again = [c for c in on if rerun and needs_rerun(c["name"], first[c["name"]], earlier)]
     second = {}
@@ -542,15 +576,203 @@ def sweep_run(commit, subject, only, broken, out, rerun, cores):
     for c in checks:
         if c.get("off"):
             res[c["name"]] = {"verdict": "OFF", "why": c["off"], "seconds": 0, "tail": []}
+        elif c["name"] not in res:     # item 812: a build run left it to the night
+            res[c["name"]] = carry(c["name"], earlier)
+        elif picked:
+            res[c["name"]]["picked"] = picked[c["name"]]
         res[c["name"]]["lane"] = c.get("lane", "Mac")
     r = {"commit": commit, "subject": subject, "started": started, "finished": now(), "seconds": round(time.time() - t0),
-         "cores": cores or os.cpu_count(), "broken": sorted(broken), "only": sorted(only) if only else None, "checks": res}
+         "cores": cores or os.cpu_count(), "broken": sorted(broken), "only": sorted(only) if only else None, "checks": res,
+         "kind": kind if not (only or broken) else "partial" if not broken else "broken", "since": since}
     r.update(summary(res))
     path = os.path.join(base, commit + ".json")
     json.dump(r, open(path, "w", encoding="utf-8"), indent=1)
     log("SWEEP: %s done in %d min: %d of %d passing%s%s" % (commit[:7], r["seconds"] // 60, r["passing"], r["total"],
         "; red: " + ", ".join(r["red"]) if r["red"] else "", "; regressed: " + ", ".join(r["regressed"]) if r["regressed"] else ""))
     return r
+
+
+# ---------------------------------------------------------------- which checks a build's change asks for (item 812)
+# walaby, 2026-12-22: "I love innovation. go ahead". A build runs the core set and the checks that guard the files it
+# changed; the whole list runs once a night (night_step). A check guards: its tool (a script's file; for a Godot
+# check, the files the game's dispatcher (main.gd) loads in its switch's block), the files that tool names, the files a
+# scene or script of the tools folder it names names in turn (one step further), the game script and data folder
+# named like it (the traffic check: traffic.gd and the traffic folder), and sweep.json's hand list ("guards": glob to
+# names) where that is not enough. A name with a pattern in it (a street file's name made with %s) or a folder guards
+# all under it. Too broad to tell anything (a whole mod, all the game's scripts, the dispatcher every Godot check
+# runs through) is left out: the core set covers those. OC_SWEEP_BREAK=match: no file matches anything (the selftest fails).
+PATH_RE = re.compile(r"(?:res://)?\b((?:core|mods|tools|art)/[A-Za-z0-9_./%<>{}*-]*)")
+BROAD = ("core/", "core/main.gd", "core/blocks/", "mods/", "mods/base/", "tools/", "art/", "art/data/", "mods/base/maps/")
+# the list itself is read by many tools; a change to it asks for the checks whose entries changed (changed_entries)
+# and those sweep.json's hand list names, not for every tool that mentions it
+BROAD += ("tools/sweep.json",)
+GENERIC = {"--host", "--solo", "--map", "--join", "--mod-root", "--no-capture", "--weather", "--world-folder", "--rule",
+           "--dump", "--port", "--keep-perimeter", "--spawn-unclear", "--title", "--host-until-alone"}
+_read_cache = {}
+
+
+def _read(path):
+    if path not in _read_cache:
+        try:
+            _read_cache[path] = open(path, encoding="utf-8", errors="replace").read()
+        except OSError:
+            _read_cache[path] = None
+    return _read_cache[path]
+
+
+def named_paths(text, wt):
+    """The project files a text names, as globs: a whole path as it is, a pattern or a folder as all under it."""
+    out = set()
+    for m in PATH_RE.finditer(text or ""):
+        p = m.group(1)
+        cut = re.split(r"[%<{*]", p)[0]
+        if cut != p or p.endswith("/") or os.path.isdir(os.path.join(wt, p.rstrip("./"))):
+            cut = cut if cut != p else p.rstrip(".") + ("" if p.endswith("/") else "/")
+            if any(b.startswith(cut) for b in BROAD) or cut.count("/") < 1:
+                continue
+            out.add(cut + "*")
+        else:
+            p = p.rstrip(".,")
+            if p not in BROAD and "." in os.path.basename(p):
+                out.add(p)
+    return out
+
+
+def handlers(wt):
+    """[(how, switch, paths)] from core/main.gd: each `arg == "--x"` / `arg.begins_with("--x")` that opens a block (not
+    the long list that only says a switch is a tool's), with the files its block names."""
+    src = _read(os.path.join(wt, "core", "main.gd")) or ""
+    lines = src.splitlines()
+    out = []
+    for i, l in enumerate(lines):
+        if len(l) > 400 or not re.match(r"^\s*(el)?if\b.*\barg\b", l):
+            continue
+        keys = [("==", k) for k in re.findall(r'\barg == "(--[\w-]+(?:=[\w-]*)?)"', l)]
+        keys += [("begins", k) for k in re.findall(r'\barg\.begins_with\("(--[\w-]+=?)"\)', l)]
+        if not keys:
+            continue
+        ind = len(l) - len(l.lstrip("\t "))
+        j = i + 1
+        while j < len(lines) and (not lines[j].strip() or len(lines[j]) - len(lines[j].lstrip("\t ")) > ind):
+            j += 1
+        paths = named_paths("\n".join(lines[i:j]), wt)
+        out += [(how, k, paths) for how, k in keys]
+    return out
+
+
+def guards(c, wt, hs=None):
+    """The globs of the files check c guards (see above)."""
+    hs = handlers(wt) if hs is None else hs
+    first = set()
+    for a in list(c.get("cmd", [])) + list(c.get("godot", [])) + list(c.get("args", [])) + list(c.get("guest", [])):
+        if isinstance(a, str):
+            first |= named_paths(a, wt)
+    for a in list(c.get("args", [])) + list(c.get("guest", [])):
+        if not isinstance(a, str) or not a.startswith("--") or a.split("=", 1)[0] in GENERIC:
+            continue
+        for how, k, paths in hs:
+            if (a == k or a.split("=", 1)[0] == k) if how == "==" else a.startswith(k):
+                first |= paths
+    seen, out, step = set(), set(first), set(first)
+    for depth in range(2):              # the tool, what it names, and what a tools/ scene or script it names names
+        nxt = set()
+        for p in step:
+            if p in seen or "*" in p or not p.startswith("tools/") or (depth and not p.endswith((".gd", ".tscn"))):
+                continue
+            seen.add(p)
+            nxt |= named_paths(_read(os.path.join(wt, p)), wt)
+        nxt -= out
+        out |= nxt
+        step = nxt
+    # by name: a check, or its tool, named like a game script or a data folder guards it
+    stems = {c["name"], c["name"].split("_")[0]} | {os.path.splitext(os.path.basename(p))[0] for p in first if p.startswith("tools/")}
+    for st in stems:
+        if len(st) >= 4:
+            out |= {"core/%s.gd" % st, "mods/base/%s/*" % st}
+    return out
+
+
+def guarded(path, globs):
+    import fnmatch
+    return any(path == g or fnmatch.fnmatchcase(path, g) for g in globs)
+
+
+def select(checks, changed, wt, hand=None, entries_changed=()):
+    """{name: why} of the checks a build that changed these files runs: the core set, the checks whose files it
+    changed, the hand list's, and the checks whose own entry in sweep.json it changed."""
+    hand = hand or {}
+    pick = {c["name"]: "core" for c in checks if c.get("core") and not c.get("off")}
+    if os.environ.get("OC_SWEEP_BREAK") == "match":
+        return pick
+    names = {c["name"] for c in checks if not c.get("off")}
+    for n in entries_changed:
+        if n in names:
+            pick.setdefault(n, "its entry in sweep.json changed")
+    hs = handlers(wt)
+    for c in checks:
+        if c["name"] in pick or c.get("off"):
+            continue
+        g = guards(c, wt, hs)
+        hit = [f for f in changed if guarded(f, g)]
+        if hit:
+            pick[c["name"]] = "guards " + ", ".join(hit[:3]) + (" and %d more" % (len(hit) - 3) if len(hit) > 3 else "")
+    for glob_, ns in hand.items():
+        hit = [f for f in changed if guarded(f, [glob_])]
+        for n in ns if hit else []:
+            if n in names:
+                pick.setdefault(n, "the hand list: %s" % hit[0])
+    return pick
+
+
+def hand_list(path):
+    try:
+        return {k: v for k, v in json.load(open(path, encoding="utf-8")).get("guards", {}).items() if not k.startswith("_")}
+    except (OSError, ValueError):
+        return {}
+
+
+def changed_entries(base, commit):
+    """The names of the checks whose entry in tools/sweep.json differs between two commits (a new check is one)."""
+    def entries(ref):
+        try:
+            return {c["name"]: c for c in json.loads(git("show", "%s:tools/sweep.json" % ref).stdout).get("checks", [])}
+        except ValueError:
+            return {}
+    a, b = entries(base), entries(commit)
+    return sorted(n for n in b if a.get(n) != b[n])
+
+
+def changed_files(base, commit):
+    return [l for l in git("diff", "--name-only", base, commit).stdout.splitlines() if l]
+
+
+def last_build_swept(commit, out=None):
+    """The newest build swept before <commit> that is its ancestor: what this build's change is counted from."""
+    for r in reversed(results(out)):
+        h = r.get("commit", "")
+        if h and h != commit and git("merge-base", "--is-ancestor", h, commit).returncode == 0:
+            return h
+    return None
+
+
+def carry(name, earlier, hours=24):
+    """A check a build did not run: its last real verdict, carried. A red is carried whatever its age (the job stays a
+    job); a green only if run within `hours` (a check not run that day is never shown green): else NOT RUN."""
+    for r in reversed(earlier):
+        if r.get("broken"):
+            continue
+        x = r.get("checks", {}).get(name)
+        if not x or x.get("carried") or x["verdict"] in ("OFF", "NOT RUN"):
+            continue
+        at = x.get("at") or r.get("finished", "")
+        fresh = at >= (dt.datetime.now() - dt.timedelta(hours=hours)).strftime("%Y-%m-%d %H:%M:%S")
+        if x["verdict"] != "PASS" or fresh:
+            y = {k: x[k] for k in ("verdict", "why", "seconds", "tail", "log") if k in x}
+            y.update(carried=x.get("at_commit") or r["commit"], at=at)
+            return y
+        break
+    return {"verdict": "NOT RUN", "why": "this build's change asks nothing of it, and it has not run in the last %d h" % hours,
+            "seconds": 0, "tail": []}
 
 
 def core_names(path=None):
@@ -575,14 +797,31 @@ def show(r, core=None, only_core=False):
         print("  BROKEN on purpose (%s): a demonstration, not this build's result" % ", ".join(r["broken"]))
     if r.get("only"):
         print("  PARTIAL (only %s): not this build's result" % ", ".join(r["only"]))
+    print("  " + kind_line(r))
     for k in names:
         v = r["checks"].get(k) or {"verdict": "NOT RUN", "seconds": 0, "why": "a core check this result does not hold"}
         tag = " core" if k in core and not only_core else ""
         tag += " alone (load %.1f)" % v.get("load", 0) if v.get("alone") else ""
         tag += " REGRESSED (last passed at %s)" % (v.get("last_pass") or "?")[:7] if v.get("regressed") else " flaky" if v.get("flaky") else ""
+        tag += " carried from %s, run %s" % (v["carried"][:7], v.get("at", "?")[:16]) if v.get("carried") else ""
         print("  %-22s %-7s %5d s%s %s" % (k, v["verdict"], v["seconds"], tag, v.get("why", "")[:120]))
     red = [n for n in core if r["checks"].get(n, {}).get("verdict") != "PASS"]
     print("CORE: %d of %d green%s" % (green, total, "; red: " + ", ".join(red) if red else ""))
+
+
+def kind_line(r):
+    """Item 812: which kind of run a result is, in words."""
+    k = r.get("kind", "full")
+    cs = r.get("checks", {}).values()
+    ran = sum(1 for v in cs if v["verdict"] not in ("OFF", "NOT RUN") and not v.get("carried"))
+    if k == "build":
+        asked = sum(1 for v in cs if v.get("picked") not in (None, "core"))
+        return ("BUILD run: the core set and %d checks this build's change asks for (since %s), %d run; %d carried from "
+                "earlier runs, %d NOT RUN (never counted green)" % (asked, (r.get("since") or "?")[:7], ran,
+                sum(1 for v in cs if v.get("carried")), sum(1 for v in cs if v["verdict"] == "NOT RUN")))
+    if k == "night":
+        return "NIGHT run: the whole list, %d run, from %s" % (ran, r.get("started", "?")[:16])
+    return "%s run: %d checks run" % (k.upper(), ran)
 
 
 def once():
@@ -593,7 +832,95 @@ def once():
     h, s = b[0]
     if swept(h):
         return None
-    return sweep(h, s)
+    return sweep(h, s, kind="build")
+
+
+# ---------------------------------------------------------------- the night's whole list (item 812)
+# From NIGHT_HOUR the whole list runs once on the newest build. It gives way to a newer build: the checks running are
+# stopped, the build's own run goes first, and the night's list goes on, with what it has not done, on the newest
+# build. What it has done is kept in out/night.json; when the list is done, its result is out/<newest>.json, kind
+# "night", each check saying the build it ran on where that is not the result's.
+NIGHT_HOUR = 1
+
+
+def night_file(out=None):
+    return os.path.join(out or OUT, "night.json")
+
+
+def night_due(out=None, clock=None):
+    """Today's date when the night's list is due and not yet done, else None."""
+    t = clock or dt.datetime.now()
+    if t.hour < NIGHT_HOUR:
+        return None
+    day = t.strftime("%Y-%m-%d")
+    try:
+        st = json.load(open(night_file(out), encoding="utf-8"))
+    except (OSError, ValueError):
+        st = {}
+    return None if st.get("date") == day and st.get("complete") else day
+
+
+def newer_build(than, every=60):
+    """A stop for run_all: true once a build newer than `than` with no result is on origin (looked at each minute)."""
+    seen = [0.0, False]
+    def ask():
+        if not seen[1] and time.time() - seen[0] >= every:
+            seen[0] = time.time()
+            git("fetch", "-q", "origin")
+            b = builds()
+            seen[1] = bool(b) and b[0][0] != than and not swept(b[0][0])
+        return seen[1]
+    return ask
+
+
+def night_step(out=None, cores=None, stop=None, clock=None):
+    """Run (or go on with) the night's whole list on the newest build; its result when done, else None."""
+    out = out or OUT
+    day = night_due(out, clock)
+    if not day:
+        return None
+    b = builds()
+    if not b:
+        return None
+    h, s = b[0]
+    try:
+        st = json.load(open(night_file(out), encoding="utf-8"))
+    except (OSError, ValueError):
+        st = {}
+    if st.get("date") != day:
+        st = {"date": day, "started": now(), "done": {}}
+    if not os.path.isdir(WT) or git("rev-parse", "HEAD", cwd=WT).stdout.strip() != h:
+        checkout(h)
+    lst = os.path.join(WT, "tools", "sweep.json")
+    checks = load_checks(lst if os.path.exists(lst) else os.path.join(HERE, "sweep.json"))
+    on = [c for c in checks if not c.get("off")]
+    todo = [c for c in on if c["name"] not in st["done"]]
+    earlier = [r for r in results(out) if r.get("commit") != h]
+    log("SWEEP: the night's list for %s on %s: %d of %d checks left" % (day, h[:7], len(todo), len(on)))
+    got = run_all(todo, WT, os.path.join(out, "logs", "night_" + day), cores=cores, est=expected(todo, earlier),
+                  stop=stop or newer_build(h))
+    for n, x in got.items():
+        x.update(at_commit=h, at=now())
+        st["done"][n] = x
+    st["commit"] = h
+    json.dump(st, open(night_file(out), "w", encoding="utf-8"), indent=1)
+    if any(c["name"] not in st["done"] for c in on):
+        return None
+    res = {}
+    for c in checks:
+        x = {"verdict": "OFF", "why": c["off"], "seconds": 0, "tail": []} if c.get("off") else dict(st["done"][c["name"]])
+        x["lane"] = c.get("lane", "Mac")
+        res[c["name"]] = x
+    r = {"commit": h, "subject": s, "started": st["started"], "finished": now(), "seconds": 0, "cores": cores or os.cpu_count(),
+         "broken": [], "only": None, "checks": res, "kind": "night", "since": None}
+    r["seconds"] = round((dt.datetime.now() - dt.datetime.strptime(st["started"], "%Y-%m-%d %H:%M:%S")).total_seconds())
+    r.update(summary(res))
+    json.dump(r, open(os.path.join(out, h + ".json"), "w", encoding="utf-8"), indent=1)
+    st["complete"] = True
+    json.dump(st, open(night_file(out), "w", encoding="utf-8"), indent=1)
+    log("SWEEP: the night's list for %s done on %s: %d of %d passing%s" % (day, h[:7], r["passing"], r["total"],
+        "; red: " + ", ".join(r["red"]) if r["red"] else ""))
+    return r
 
 
 def postcards():
@@ -633,7 +960,8 @@ def loop():
     try:
         while True:
             try:
-                once()
+                if once() is None:       # item 812: a new build first; the night's list only when none waits
+                    night_step()
             except Exception as e:
                 log("SWEEP: the sweep failed: %s" % str(e)[:200])
             postcards()
@@ -657,6 +985,96 @@ def lane_faults(checks, now_text):
 
 
 # ---------------------------------------------------------------- the selftest
+
+def pick_checks(check, checks):
+    """Item 812's controls: what a build's change asks for, on this checkout's own files and list; a build run's
+    result (kinds, carried and NOT RUN); the night's list, giving way to a newer build and going on after it."""
+    global checkout, run_all, WT, builds, last_build_swept, changed_files, changed_entries
+    wt = os.path.dirname(HERE)
+    hand = hand_list(os.path.join(HERE, "sweep.json"))
+    on = {c["name"] for c in checks if not c.get("off")}
+    core = {c["name"] for c in checks if c.get("core") and not c.get("off")}
+    signs = select(checks, ["mods/base/street/sign.json"], wt, hand)
+    glb = select(checks, ["mods/base/models/" + "sign.glb"], wt, hand)
+    check("a build that changes only signs runs the core set and the signs' check, not the whole list (%d of %d)" % (len(signs), len(on)),
+          core | {"signs"} <= set(signs) and core | {"signs"} <= set(glb) and len(signs) < len(on) / 2)
+    people = select(checks, ["core/" + "figure.gd"], wt, hand)
+    want = {"wardrobe", "clothes", "hours_people", "weathers_people", "brawl", "sitpeople"}
+    check("a build that changes the figure runs the core set and the people's checks, not the whole list (%d of %d; missing %s)" % (
+          len(people), len(on), ", ".join(sorted(want - set(people))) or "none"), core | want <= set(people) and len(people) < len(on) / 2)
+    check("a build that changes only the DEVLOG runs the core set alone", set(select(checks, ["DEVLOG.md"], wt, hand)) == core)
+    check("a check whose entry in sweep.json changed is run", "signs" in select(checks, [], wt, {}, ["signs"]))
+    check("the dispatcher and the whole base mod guard nothing by name", not named_paths('"res://core/' + 'main.gd" mods/base/ res://mods/base/%s.json', wt))
+    check("a pattern guards all under it", guarded("mods/base/street/sign.json", named_paths("res://mods/base/" + "street/%s.json", wt)))
+    # a build run's result: core and the asked-for run, the rest carried (a red always, a green of the last 24 h) or NOT RUN
+    keep = (checkout, run_all, WT, builds, last_build_swept, changed_files, changed_entries)
+    out = tempfile.mkdtemp()
+    seen = []
+    def stand_in(cs, wt_, logdir, broken=(), cores=None, stop=None, **_):
+        got = {}
+        for c in cs:
+            if stop and stop():
+                break
+            seen.append(c["name"])
+            got[c["name"]] = {"verdict": "PASS", "why": "", "seconds": 1, "tail": []}
+        return got
+    try:
+        checkout, run_all, WT = (lambda commit: None), stand_in, wt      # this checkout stands for the build's: never checked out
+        old = (dt.datetime.now() - dt.timedelta(hours=30)).strftime("%Y-%m-%d %H:%M:%S")
+        P = lambda: {"verdict": "PASS", "why": "", "seconds": 5, "tail": []}
+        rest = sorted(on - core - {"signs"})
+        fresh_g, old_g, old_r = rest[0], rest[1], rest[2]
+        a = "a8120" * 8
+        prior = {"commit": a, "subject": "Iteration 1", "started": old, "finished": now(), "kind": "night", "broken": [], "only": None,
+                 "checks": {fresh_g: P(), old_g: dict(P(), at=old), old_r: dict(P(), verdict="FAIL", why="x", at=old)}}
+        json.dump(prior, open(os.path.join(out, a + ".json"), "w"))
+        last_build_swept = lambda commit, out=None: a
+        changed_files = lambda base, commit: ["mods/base/street/sign.json"]
+        changed_entries = lambda base, commit: []
+        b = "b8120" * 8
+        r = sweep(b, "Iteration 2 (x): signs", out=out, rerun=False, kind="build")
+        x = r["checks"]
+        check("a build run runs the core set and what its change asks for, nothing else (item 812)",
+              set(seen) == set(select(checks, ["mods/base/street/sign.json"], wt, hand)) and r["kind"] == "build" and r["since"] == a)
+        check("a check it did not run: green of the last 24 h carried, an older green NOT RUN, a red carried whatever its age",
+              x[fresh_g]["verdict"] == "PASS" and x[fresh_g]["carried"] == a and x[old_g]["verdict"] == "NOT RUN"
+              and x[old_r]["verdict"] == "FAIL" and x[old_r]["carried"] == a)
+        check("NOT RUN is neither green nor red: not passing, not in red, listed as not run",
+              old_g in r["not_run"] and old_g not in r["red"] and old_r in r["red"] and r["passing"] < r["total"])
+        check("a carried verdict is not a run: history and the order skip it",
+              history_of(fresh_g, [r]) == (None, None) and expected([{"name": fresh_g, "secs": 77}], [r]) == {fresh_g: 77})
+        buf = __import__("io").StringIO()
+        so, sys.stdout = sys.stdout, buf
+        try:
+            show(r, core=sorted(core))
+        finally:
+            sys.stdout = so
+        said = buf.getvalue()
+        check("show says a build run is one, and marks the carried and the NOT RUN",
+              "BUILD run: the core set and" in said and "carried from a8120a8" in said and "NOT RUN" in said)
+        # the night's list: not before 01:00; gives way to a newer build; goes on and ends with all of it
+        seen.clear()
+        n_ = "c8120" * 8
+        builds = lambda ref="origin/main", n=200: [(n_, "Iteration 3 (x): night")]
+        at = lambda h: dt.datetime.now().replace(hour=h, minute=5)
+        check("the night's list is not run before 01:00", night_step(out, stop=lambda: False, clock=at(0)) is None and not seen)
+        calls = []
+        def give_way():
+            calls.append(1)
+            return len(calls) > 5
+        r1 = night_step(out, stop=give_way, clock=at(1))
+        st = json.load(open(night_file(out)))
+        check("a newer build stops the night's list: no result yet, what it did kept",
+              r1 is None and len(seen) == 5 and len(st["done"]) == 5 and not st.get("complete") and not swept(n_, out))
+        r2 = night_step(out, stop=lambda: False, clock=at(2))
+        check("the night's list goes on with what is left and its result is the whole list, kind night",
+              r2 is not None and len(seen) == len(on) and len(set(seen)) == len(on) and r2["kind"] == "night"
+              and not r2["not_run"] and r2["passing"] == len(on) and swept(n_, out))
+        check("done once a night", night_due(out, at(3)) is None and night_step(out, stop=lambda: False, clock=at(4)) is None)
+    finally:
+        checkout, run_all, WT, builds, last_build_swept, changed_files, changed_entries = keep
+        shutil.rmtree(out, ignore_errors=True)
+
 
 def isolation_checks(check):
     """Item 738's controls: sweep() in a folder of its own, with a stand-in for the checkout and the runner (no Godot,
@@ -845,7 +1263,7 @@ def selftest():
     s2 = settle("k", F(), P(), old)
     check("passing the second time it is flaky and PASS", s2["verdict"] == "PASS" and s2.get("flaky") and not s2.get("regressed"))
     sm = summary({"k": s, "j": F(), "z": P(), "o": {"verdict": "OFF"}, "f": s2})
-    check("the summary: N of M, red, regressed, flaky; OFF not counted", sm == {"passing": 2, "total": 4, "red": ["j", "k"], "regressed": ["k"], "flaky": ["f"]})
+    check("the summary: N of M, red, regressed, flaky; OFF not counted", sm == {"passing": 2, "total": 4, "red": ["j", "k"], "not_run": [], "regressed": ["k"], "flaky": ["f"]})
     # the builds: only Iteration and Windows commits
     check("a build is an Iteration or Windows commit", HEADING.match("Iteration 170 (x): y") and HEADING.match("Windows 56 (x)")
           and not HEADING.match("NOW: Mac 6 takes item 41") and not HEADING.match("STATUS: the manager's report"))
@@ -915,6 +1333,7 @@ def selftest():
           core_view(fake, ["a", "b", "c"]) == (["a", "b", "c"], 1, 3))
     check("plain show lists every check and counts the core the same", core_view(fake, ["a", "b", "c"], only=False) == (["a", "b", "c", "d", "e"], 1, 3))
     isolation_checks(check)
+    pick_checks(check, checks)
     if BREAK_SELF:
         check("OC_SWEEP_BREAK: made to fail", False)
     src = open(os.path.abspath(__file__), encoding="utf-8").read().split("\ndef selftest")[0]
@@ -944,7 +1363,7 @@ def main(argv):
         only = set(opts["only"].split(",")) if "only" in opts else None
         broken = set(opts["break"].split(",")) if "break" in opts else set()
         r = sweep(h, s, only=only, broken=broken, out=opts.get("out"), rerun="no-rerun" not in opts,
-                  cores=int(opts["cores"]) if "cores" in opts else None)
+                  cores=int(opts["cores"]) if "cores" in opts else None, kind="build" if "build" in opts else "full")
         show(r)
         return 0
     if cmd == "regrade":
@@ -952,6 +1371,17 @@ def main(argv):
         for h, fin, name, why in flips:
             print("REGRADE %s %s %-20s PASS -> FAIL: %s" % (h, fin, name, why[:160]))
         print("REGRADE: %d saved passes fail on their guest's log" % len(flips))
+        return 0
+    if cmd == "pick":          # item 812: which checks a change asks for, without running them
+        wt = os.path.dirname(HERE)
+        base = pos[0] if pos else "HEAD~1"
+        top = pos[1] if len(pos) > 1 else "HEAD"
+        changed = [l for l in git("diff", "--name-only", base, top, cwd=wt).stdout.splitlines() if l]
+        lst = os.path.join(HERE, "sweep.json")
+        p = select(load_checks(lst), changed, wt, hand_list(lst), changed_entries(base, top))
+        for n, why in sorted(p.items(), key=lambda x: (x[1] == "core", x[0])):
+            print("  %-24s %s" % (n, why))
+        print("PICK: %d files changed, %d checks: the core set and %d more" % (len(changed), len(p), sum(1 for v in p.values() if v != "core")))
         return 0
     if cmd == "show":
         d = opts.get("out") or OUT
