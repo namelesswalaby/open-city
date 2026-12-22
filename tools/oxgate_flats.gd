@@ -50,8 +50,8 @@ func _tavern_in(node: Node3D) -> bool:
 	return false
 
 
-func _post(at: Vector3) -> void:
-	_block(Transform3D(Basis.IDENTITY, main.ground(at) + Vector3.UP), Vector3(0.6, 2, 0.6))
+func _post(at: Vector3) -> void:      # (on the ground there, whatever height "at" carries)
+	_block(Transform3D(Basis.IDENTITY, main.ground(Vector3(at.x, 0, at.z)) + Vector3.UP), Vector3(0.6, 2, 0.6))
 
 
 func run() -> void:
@@ -170,15 +170,25 @@ func run() -> void:
 					met.append(_met(truck, Vector3(a.x, y, a.z).lerp(Vector3(b.x, y, b.z), 0.5)))
 			_say(met.is_empty(), "E4 %s: a pickup goes the %.0f m of the alley and out to the street%s" % [nm, to - from, "" if met.is_empty() else "; in it: " + "; ".join(met)])
 		var on: Array = []
-		var off := 0.0                                        # how far a path's own height is from the ground's: the sweep goes by the ground's
-		for loop: Array in loops:
+		var off := 0.0                                        # how far a path's own height is from the ground's
+		for loop: Array in loops:                             # (a path's points carry their height: ground() is asked without it)
 			for i in loop.size():
-				var a: Vector3 = main.ground(loop[i])
-				var b: Vector3 = main.ground(loop[(i + 1) % loop.size()])
-				off = maxf(off, absf(a.y - loop[i].y))
-				if a.distance_to(b) > 1.0 and _goes(_person(), Basis.IDENTITY, a + Vector3.UP * 1.3, b + Vector3.UP * 1.3) < 1.0:
-					on.append("(%.0f, %.0f) to (%.0f, %.0f)" % [a.x, a.z, b.x, b.z])
-		_say(not loops.is_empty() and on.is_empty(), "E6 %s: people walk %d of its pavements (their heights within %.2f m of the ground)%s" % [nm, loops.size(), off, "" if on.is_empty() else "; in the way from " + ", ".join(on)])
+				var p: Vector3 = loop[i]
+				var q: Vector3 = loop[(i + 1) % loop.size()]
+				var parts := maxi(1, int(ceil(Vector2(q.x - p.x, q.z - p.z).length() / 10.0)))
+				for j in parts:                               # ten metres at a time, so the person follows the ground
+					var from := p.lerp(q, float(j) / parts)
+					var to := p.lerp(q, float(j + 1) / parts)
+					var a: Vector3 = main.ground(Vector3(from.x, 0, from.z))
+					var b: Vector3 = main.ground(Vector3(to.x, 0, to.z))
+					off = maxf(off, absf(a.y - from.y))
+					var lift := Vector3.UP * 1.3
+					if a.distance_to(b) <= 0.01:
+						continue
+					var got := _goes(_person(), Basis.IDENTITY, a + lift, b + lift)
+					if got < 1.0:
+						on.append("(%.0f, %.0f) to (%.0f, %.0f): %s" % [a.x, a.z, b.x, b.z, _met(_person(), (a + lift).lerp(b + lift, minf(got + 0.03, 1.0)))])
+		_say(not loops.is_empty() and on.is_empty() and off <= 0.5, "E6 %s: people walk %d of its pavements (their heights within %.2f m of the ground)%s" % [nm, loops.size(), off, "" if on.is_empty() else "; in the way from " + "; ".join(on)])
 		for s: Vector3 in stops:
 			var lane := here + Vector3(s.x, 0, s.z)
 			var a: Vector3 = main.ground(lane + Vector3(-6, 0, 0)) + Vector3.UP
