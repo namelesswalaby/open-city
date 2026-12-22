@@ -1,0 +1,15 @@
+{
+  "models": {
+    "oxgate_filling_garage": {
+      "lit": {
+        "image": [1024, 768],
+        "share": 0.6,
+        "lamp": "#ffd08a",
+        "power": 1.4,
+        "windows": [
+          [318, 691, 402, 742]
+        ]
+      }
+    }
+  }
+}

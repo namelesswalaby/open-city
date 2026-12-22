@@ -967,6 +967,33 @@ class Civic(Build):
                     seen[key] = c
                 out.append(np.clip(seen[key] * rgb([p.tint] * 3 if isinstance(p.tint, (int, float)) else p.tint), 0, 1))
             p.shade = out
+        self._joined()
+
+    def _joined(self):
+        """Where a short piece of wall (over a door, under a window) meets a taller one beside it, it takes the shade the
+        taller one has at that height, so the two read as one wall."""
+        edges = {}
+        for p in self.polys:
+            n = _normal(p.pts)
+            if abs(n[1]) > 0.1:
+                continue
+            for i, q in enumerate(p.pts):
+                w, j = p.pts[(i + 1) % len(p.pts)], (i + 1) % len(p.pts)
+                if abs(q[0] - w[0]) + abs(q[2] - w[2]) < 0.002 and abs(q[1] - w[1]) > 0.05:
+                    key = (round(q[0], 2), round(q[2], 2), round(n[0], 1), round(n[2], 1), p.inside)
+                    edges.setdefault(key, []).append((abs(q[1] - w[1]), q[1], w[1], p, i, j))
+        for some in edges.values():
+            some.sort(key=lambda e: -e[0])
+            for _, _, _, p, i, j in some[1:]:
+                for v in (i, j):
+                    y = p.pts[v][1]
+                    for _, y0, y1, r, a, c in some:
+                        if r is p:
+                            break
+                        if min(y0, y1) + 0.01 < y < max(y0, y1) - 0.01 and r.tint == p.tint:
+                            t = (y - y0) / (y1 - y0)
+                            p.shade[v] = np.array(r.shade[a]) * (1 - t) + np.array(r.shade[c]) * t
+                            break
 
     @staticmethod
     def _apart(polys):
