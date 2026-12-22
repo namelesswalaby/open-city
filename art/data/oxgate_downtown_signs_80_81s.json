@@ -1,0 +1,44 @@
+{
+  "bytes": 228048,
+  "triangles_drawn": 512,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 1048,
+  "images": [
+    {
+      "size": [
+        256,
+        224
+      ],
+      "png_bytes": 36395,
+      "video_memory_rgba8_kb": 299,
+      "video_memory_bc1_kb": 37
+    },
+    {
+      "size": [
+        1024,
+        896
+      ],
+      "png_bytes": 144829,
+      "video_memory_rgba8_kb": 4779,
+      "video_memory_bc1_kb": 597
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_downtown_signs_80_81s",
+  "file": "mods/base/models/oxgate_downtown_signs_80_81s.glb",
+  "blender": "5.3.0",
+  "notes": "Oxgate, Walnut Street, Water to First, 81s: the names over its shops, west to east: Lawn Mower Repair, Church Organs, Lopez Tailoring, Coin-Op Dog Wash, Used Restaurant Equipment, Bookkeeping, Halfway Home Furniture, Dance Hall Upstairs. Painted: art/lib/oc_painter_signs.py."
+}

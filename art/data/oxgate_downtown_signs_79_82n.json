@@ -1,0 +1,44 @@
+{
+  "bytes": 201120,
+  "triangles_drawn": 418,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 840,
+  "images": [
+    {
+      "size": [
+        256,
+        208
+      ],
+      "png_bytes": 30332,
+      "video_memory_rgba8_kb": 277,
+      "video_memory_bc1_kb": 35
+    },
+    {
+      "size": [
+        1024,
+        832
+      ],
+      "png_bytes": 132855,
+      "video_memory_rgba8_kb": 4437,
+      "video_memory_bc1_kb": 555
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_downtown_signs_79_82n",
+  "file": "mods/base/models/oxgate_downtown_signs_79_82n.glb",
+  "blender": "5.3.0",
+  "notes": "Oxgate, Walnut Street, First to Second, 82n: the names over its shops, west to east: Beds & Mirrors, Vacuum Tubes, Hot Soup, Grover Trophy & Plaque, Bakers Supply, For Rent, Church Bus Rental. Painted: art/lib/oc_painter_signs.py."
+}

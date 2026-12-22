@@ -80096,8 +80096,6 @@ Main Street's bridge is level. Its west landing, one corner on the west bank, ca
 
 **Not verified.** A guest on the stair. The walk was run before the landing's slab got its concrete colour; the pictures were taken after, with no error. The lamps on its posts at night. Frame time and draws at the gorge. Whether the other river parts merged here (lift, dock, rails, the newer bridge's spans) fit in the game: none is placed.
 
-## Windows 667 (2026-12-22 11:03): Main Street's corners, Oxgate: level crossings, ramps and one set of stripes
-
 ## Windows 668 (2026-12-22 11:25): Water Street's corner, where Main meets its bridge
 
 
@@ -82160,6 +82158,32 @@ braked on every other tick.
 - In run 3 the older flake struck again: the body slid into the car's own front doorway strip (x -1.27), the car rightly held at the top, and every later verdict failed after it. `oneside` was not run on its own, and the parent revision was not run, so no fall in `doors` is named here.
 
 **Backlog.** Item 808: run `tall_lift` with `--tall-lift-break=backblind` alone (expect `backhold` FAIL), then find why the guest does not walk at the top (`--tall-lift-guest-walk`), then make that verdict always run.
+
+## Windows 704 (2026-12-22 16:15): 24 more squares of Oxgate: city hall, Court Street, the big houses and the porch houses
+
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.844
+
+**What changed.** The squares beside Main Street, from the signed drawings in `docs/towns/oxgate.md`, each written by `tools/make_oxgate_downtown.py` as a Godot scene. They were built on `oxgate/town` and are on main now, by walaby's word of today that finished work goes there.
+- **City hall and the post office**, on their own lawns, with six rows of shops round them, a square of parking and a drive for the mail trucks (x -77 to -75, z 77 to 78). The mail drive is not in the drawing.
+- **Court Street, west**: six squares of shops with homes over and behind them (x -80 to -78, z 81 to 82).
+- **The big old houses** round their own park with its iron fence and bandstand, a carriage house behind each, twelve of them let as flats (x -72 to -70, z 81 to 83), and **36 porch houses** south of Oak Street (z 84).
+- Every painting these need, and their far versions. Which house wears which painting never matches next door or straight across.
+- `tools/oxgate_painted.py` puts paintings into a block as it is written. `tools/make_painted_json.py` excuses iron fences and raised beds, which have no windows (looser, by those two names).
+- Between Court Street and the big houses the ground is still open: the county building, the police and the university come in the next two pushes.
+
+**Verified, on main's own code with Main Street in it.**
+- `OXGATE_DOWNTOWN: PASS`, 24 squares held to the drawing. `PAINTED WINDOWS: PASS`.
+- `OXGATE_DOWNTOWN_WALK: PASS` for each of the four parts (hall, court, big, porch): every shop, house and public building walked into from its sidewalk, every alley and lot driven, the park walked into at its five gates and nowhere between them. The mail drive is driven in one go, from the street round its bend to the dock (Codex, Crucible 960); a post on the outside of the bend, one in the drive and a chained gate each fail it.
+- Load check: `LOAD fixed=311 roaming=77`, no errors, exit 0.
+- By eye, six views: `pictures/oxgate_downtown_squares.png`.
+
+**Main Street, owed by Windows 674.** On 0.1.842: the walk passes on blocks 1 and 8, by eye it stands whole from the street and from the air, and nothing of it was lost in the join. A second, empty heading for Windows 667 is taken out of this log.
+
+**Not verified.** A guest in these squares; the frame time there; traffic through them.
+
+**Falls short.** The place name on screen still says "the Crossroads" here. It becomes "Oxgate" in a commit of its own.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 

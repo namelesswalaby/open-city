@@ -1,0 +1,17 @@
+{"size": [1024, 704], "pieces": [
+{"name": "navy paint", "rect": [792, 584, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "Depot Street Grill sign", "rect": [8, 136, 1008, 102], "wrap": false, "metres": [9.688, 0.98]},
+{"name": "iron paint", "rect": [768, 584, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "#d8d2c4 paint", "rect": [864, 584, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "plum paint", "rect": [840, 584, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "Model Trains sign", "rect": [8, 360, 716, 89], "wrap": false, "metres": [6.883, 0.86]},
+{"name": "lamp glass, lit", "rect": [936, 584, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "zinc paint", "rect": [912, 584, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "Money Orders sign", "rect": [8, 584, 716, 89], "wrap": false, "metres": [6.883, 0.86]},
+{"name": "green paint", "rect": [888, 584, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "Mattresses Rebuilt sign", "rect": [8, 472, 1008, 89], "wrap": false, "metres": [9.688, 0.86]},
+{"name": "lamp glass, out", "rect": [816, 584, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "brown paint", "rect": [744, 584, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "Stuck Safes sign", "rect": [8, 8, 667, 112], "wrap": false, "metres": [6.415, 1.08]},
+{"name": "Mill Street Hardware sign", "rect": [8, 256, 1008, 82], "wrap": false, "metres": [10.623, 0.86]}
+]}

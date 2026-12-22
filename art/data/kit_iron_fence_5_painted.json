@@ -1,0 +1,49 @@
+{
+  "bytes": 61928,
+  "triangles_drawn": 32,
+  "surfaces_drawn": 2,
+  "triangles_solid": 12,
+  "vertices_drawn": 64,
+  "images": [
+    {
+      "size": [
+        1024,
+        192
+      ],
+      "png_bytes": 7781,
+      "video_memory_rgba8_kb": 1024,
+      "video_memory_bc1_kb": 128
+    },
+    {
+      "size": [
+        520,
+        140
+      ],
+      "png_bytes": 47456,
+      "video_memory_rgba8_kb": 379,
+      "video_memory_bc1_kb": 48
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ],
+    "painted_cutout": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "kit_iron_fence_5_painted",
+  "file": "mods/base/models/kit_iron_fence_5_painted.glb",
+  "blender": "5.3.0",
+  "notes": "Five metres of iron park fence: see-through painted bars with spear heads, three posts. Chains end to end. One role, `painted`, in its own colours: not for a block to tint. Same solid shape as iron_fence_solid."
+}

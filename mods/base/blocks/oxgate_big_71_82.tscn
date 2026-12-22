@@ -1,0 +1,327 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_bandstand_painted.glb" id="kit_bandstand_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_iron_fence_5_painted.glb" id="kit_iron_fence_5_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_iron_gate_painted.glb" id="kit_iron_gate_painted"]
+
+[node name="oxgate_big_71_82" type="Node3D"]
+script = ExtResource("block")
+title = "Walnut Street, Oxgate, College to Seventh"
+ground_color = Color(0.36, 0.42, 0.27, 1)
+more = {"scatter": [{"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [13.0, 13.4], "kind": "tree", "count": 1, "area": [-32.1, -31.1, -31.9, -30.9], "gap": 0.5, "seed": 1100, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [11.0, 11.4], "kind": "tree", "count": 1, "area": [-11.1, -33.1, -10.9, -32.9], "gap": 0.5, "seed": 1101, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [14.0, 14.4], "kind": "tree", "count": 1, "area": [3.4, -27.1, 3.6, -26.9], "gap": 0.5, "seed": 1102, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [10.0, 10.4], "kind": "tree", "count": 1, "area": [16.9, -34.6, 17.1, -34.4], "gap": 0.5, "seed": 1103, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [12.5, 12.9], "kind": "tree", "count": 1, "area": [30.9, -26.1, 31.1, -25.9], "gap": 0.5, "seed": 1104, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [12.0, 12.4], "kind": "tree", "count": 1, "area": [-30.6, -13.6, -30.4, -13.4], "gap": 0.5, "seed": 1105, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [13.5, 13.9], "kind": "tree", "count": 1, "area": [-8.6, -15.6, -8.4, -15.4], "gap": 0.5, "seed": 1106, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [9.0, 9.4], "kind": "tree", "count": 1, "area": [14.9, -16.6, 15.1, -16.4], "gap": 0.5, "seed": 1107, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [11.0, 11.4], "kind": "tree", "count": 1, "area": [33.9, -10.6, 34.1, -10.4], "gap": 0.5, "seed": 1108, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [10.5, 10.9], "kind": "tree", "count": 1, "area": [-31.6, 14.4, -31.4, 14.6], "gap": 0.5, "seed": 1109, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [12.0, 12.4], "kind": "tree", "count": 1, "area": [-9.1, 14.4, -8.9, 14.6], "gap": 0.5, "seed": 1110, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [13.5, 13.9], "kind": "tree", "count": 1, "area": [-1.6, 28.9, -1.4, 29.1], "gap": 0.5, "seed": 1111, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [9.5, 9.9], "kind": "tree", "count": 1, "area": [-14.6, 33.4, -14.4, 33.6], "gap": 0.5, "seed": 1112, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [12.5, 12.9], "kind": "tree", "count": 1, "area": [-32.1, 32.9, -31.9, 33.1], "gap": 0.5, "seed": 1113, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [13.0, 13.4], "kind": "tree", "count": 1, "area": [26.4, 13.9, 26.6, 14.1], "gap": 0.5, "seed": 1114, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [11.5, 11.9], "kind": "tree", "count": 1, "area": [23.9, 31.4, 24.1, 31.6], "gap": 0.5, "seed": 1115, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [8.5, 8.9], "kind": "tree", "count": 1, "area": [34.9, 22.9, 35.1, 23.1], "gap": 0.5, "seed": 1116, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [8.0, 8.4], "kind": "tree", "count": 1, "area": [6.4, 20.4, 6.6, 20.6], "gap": 0.5, "seed": 1117, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [6.0, 6.4], "kind": "tree", "count": 1, "area": [-26.1, -42.4, -25.9, -42.2], "gap": 0.5, "seed": 1118, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [7.0, 7.4], "kind": "tree", "count": 1, "area": [12.9, -42.4, 13.1, -42.2], "gap": 0.5, "seed": 1119, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [5.5, 5.9], "kind": "tree", "count": 1, "area": [-9.1, 42.2, -8.9, 42.4], "gap": 0.5, "seed": 1120, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [6.5, 6.9], "kind": "tree", "count": 1, "area": [28.9, 42.2, 29.1, 42.4], "gap": 0.5, "seed": 1121, "clear": [], "anywhere": true}], "street_things": [["base:bench", -16.9, -14.0, -90], ["base:bench", -22.7, 15.5, 90], ["base:bench", 4.6, 12.1, 180], ["base:bench", 21.4, -3.3, 0], ["base:bench", 27.0, 2.4, 180], ["base:bin", -17.2, 2.6, 0], ["base:bin", 18.4, 12.0, 0], ["base:hydrant", 37.0, -42.4, 0]], "street_mix": false}
+metadata/_about = "A square of Oxgate's downtown (docs/towns/oxgate.md). Written by tools/make_oxgate_downtown.py: do not edit by hand."
+metadata/holds = [0, 0, 0, 0]
+metadata/alley = []
+metadata/gates = [[-20.58, -41.81, -20.58, -34.21], [15.9, 41.48, 15.9, 33.88], [41.84, -0.89, 34.24, -0.89], [-41.52, 5.56, -33.92, 5.56], [-41.52, 25.56, -33.92, 25.56]]
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="FromCourt" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.8, 0, -16.3)
+script = ExtResource("paint")
+size = Vector2(2.4, 45.4)
+color = Color(0.553, 0.553, 0.533, 1)
+
+[node name="Long" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.0, 0, 5.2)
+script = ExtResource("paint")
+size = Vector2(52.0, 2.4)
+color = Color(0.553, 0.553, 0.533, 1)
+
+[node name="Stand" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.0, 0, 3.0)
+script = ExtResource("paint")
+size = Vector2(16.0, 14.0)
+color = Color(0.553, 0.553, 0.533, 1)
+
+[node name="ToSeventh" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.0, 0, -0.4)
+script = ExtResource("paint")
+size = Vector2(20.0, 2.4)
+color = Color(0.553, 0.553, 0.533, 1)
+
+[node name="ToPoplar" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.4, 0, 24.5)
+script = ExtResource("paint")
+size = Vector2(2.4, 29.0)
+color = Color(0.553, 0.553, 0.533, 1)
+
+[node name="Short" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.95, 0, 16.2)
+script = ExtResource("paint")
+size = Vector2(2.1, 19.6)
+color = Color(0.553, 0.553, 0.533, 1)
+
+[node name="ToCollege" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.0, 0, 24.9)
+script = ExtResource("paint")
+size = Vector2(18.0, 2.2)
+color = Color(0.553, 0.553, 0.533, 1)
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Bandstand" parent="Buildings" instance=ExtResource("kit_bandstand_painted")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 10.6, 0, 2.6)
+metadata/pad = "shops"
+metadata/height = 7.8
+metadata/about = "The bandstand"
+
+[node name="GateN1" parent="Buildings" instance=ExtResource("kit_iron_gate_painted")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -20.58, 0, -38.21)
+metadata/pad = false
+
+[node name="Fence1" parent="Buildings" instance=ExtResource("kit_iron_fence_5_painted")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, 0.0, 0, 1.0, -25.58, 0, -38.212)
+metadata/pad = false
+
+[node name="Fence2" parent="Buildings" instance=ExtResource("kit_iron_fence_5_painted")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, 0.0, 0, 1.0, -30.58, 0, -38.212)
+metadata/pad = false
+
+[node name="Fence3" parent="Buildings" instance=ExtResource("kit_iron_fence_5_painted")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, 0.0, 0, 1.0, -15.58, 0, -38.212)
+metadata/pad = false
+
+[node name="Fence4" parent="Buildings" instance=ExtResource("kit_iron_fence_5_painted")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, 0.0, 0, 1.0, -10.58, 0, -38.212)
+metadata/pad = false
+
+[node name="Fence5" parent="Buildings" instance=ExtResource("kit_iron_fence_5_painted")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, 0.0, 0, 1.0, -5.58, 0, -38.212)
+metadata/pad = false
+
+[node name="Fence6" parent="Buildings" instance=ExtResource("kit_iron_fence_5_painted")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, 0.0, 0, 1.0, -0.58, 0, -38.212)
+metadata/pad = false
+
+[node name="Fence7" parent="Buildings" instance=ExtResource("kit_iron_fence_5_painted")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, 0.0, 0, 1.0, 4.42, 0, -38.212)
+metadata/pad = false
+
+[node name="Fence8" parent="Buildings" instance=ExtResource("kit_iron_fence_5_painted")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, 0.0, 0, 1.0, 9.42, 0, -38.212)
+metadata/pad = false
+
+[node name="Fence9" parent="Buildings" instance=ExtResource("kit_iron_fence_5_painted")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, 0.0, 0, 1.0, 14.42, 0, -38.212)
+metadata/pad = false
+
+[node name="Fence10" parent="Buildings" instance=ExtResource("kit_iron_fence_5_painted")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, 0.0, 0, 1.0, 19.42, 0, -38.212)
+metadata/pad = false
+
+[node name="Fence11" parent="Buildings" instance=ExtResource("kit_iron_fence_5_painted")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, 0.0, 0, 1.0, 24.42, 0, -38.212)
+metadata/pad = false
+
+[node name="Fence12" parent="Buildings" instance=ExtResource("kit_iron_fence_5_painted")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, 0.0, 0, 1.0, 29.42, 0, -38.212)
+metadata/pad = false
+
+[node name="Fence13" parent="Buildings" instance=ExtResource("kit_iron_fence_5_painted")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, 0.0, 0, 1.0, 34.42, 0, -38.212)
+metadata/pad = false
+
+[node name="GateS1" parent="Buildings" instance=ExtResource("kit_iron_gate_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.9, 0, 37.88)
+metadata/pad = false
+
+[node name="Fence14" parent="Buildings" instance=ExtResource("kit_iron_fence_5_painted")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, 0.0, 0, 1.0, 10.905, 0, 37.88)
+metadata/pad = false
+
+[node name="Fence15" parent="Buildings" instance=ExtResource("kit_iron_fence_5_painted")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, 0.0, 0, 1.0, 5.905, 0, 37.88)
+metadata/pad = false
+
+[node name="Fence16" parent="Buildings" instance=ExtResource("kit_iron_fence_5_painted")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, 0.0, 0, 1.0, 0.905, 0, 37.88)
+metadata/pad = false
+
+[node name="Fence17" parent="Buildings" instance=ExtResource("kit_iron_fence_5_painted")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, 0.0, 0, 1.0, -4.095, 0, 37.88)
+metadata/pad = false
+
+[node name="Fence18" parent="Buildings" instance=ExtResource("kit_iron_fence_5_painted")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, 0.0, 0, 1.0, -9.095, 0, 37.88)
+metadata/pad = false
+
+[node name="Fence19" parent="Buildings" instance=ExtResource("kit_iron_fence_5_painted")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, 0.0, 0, 1.0, -14.095, 0, 37.88)
+metadata/pad = false
+
+[node name="Fence20" parent="Buildings" instance=ExtResource("kit_iron_fence_5_painted")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, 0.0, 0, 1.0, -19.095, 0, 37.88)
+metadata/pad = false
+
+[node name="Fence21" parent="Buildings" instance=ExtResource("kit_iron_fence_5_painted")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, 0.0, 0, 1.0, -24.095, 0, 37.88)
+metadata/pad = false
+
+[node name="Fence22" parent="Buildings" instance=ExtResource("kit_iron_fence_5_painted")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, 0.0, 0, 1.0, -29.095, 0, 37.88)
+metadata/pad = false
+
+[node name="Fence23" parent="Buildings" instance=ExtResource("kit_iron_fence_5_painted")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, 0.0, 0, 1.0, -34.095, 0, 37.88)
+metadata/pad = false
+
+[node name="Fence24" parent="Buildings" instance=ExtResource("kit_iron_fence_5_painted")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, 0.0, 0, 1.0, 20.905, 0, 37.88)
+metadata/pad = false
+
+[node name="Fence25" parent="Buildings" instance=ExtResource("kit_iron_fence_5_painted")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, 0.0, 0, 1.0, 25.905, 0, 37.88)
+metadata/pad = false
+
+[node name="Fence26" parent="Buildings" instance=ExtResource("kit_iron_fence_5_painted")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, 0.0, 0, 1.0, 30.905, 0, 37.88)
+metadata/pad = false
+
+[node name="GateE1" parent="Buildings" instance=ExtResource("kit_iron_gate_painted")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 38.24, 0, -0.89)
+metadata/pad = false
+
+[node name="Fence27" parent="Buildings" instance=ExtResource("kit_iron_fence_5_painted")]
+transform = Transform3D(0.0, 0, -1.0, 0, 1, 0, 1.0, 0, 0.0, 38.242, 0, -5.888)
+metadata/pad = false
+
+[node name="Fence28" parent="Buildings" instance=ExtResource("kit_iron_fence_5_painted")]
+transform = Transform3D(0.0, 0, -1.0, 0, 1, 0, 1.0, 0, 0.0, 38.242, 0, -10.888)
+metadata/pad = false
+
+[node name="Fence29" parent="Buildings" instance=ExtResource("kit_iron_fence_5_painted")]
+transform = Transform3D(0.0, 0, -1.0, 0, 1, 0, 1.0, 0, 0.0, 38.242, 0, -15.888)
+metadata/pad = false
+
+[node name="Fence30" parent="Buildings" instance=ExtResource("kit_iron_fence_5_painted")]
+transform = Transform3D(0.0, 0, -1.0, 0, 1, 0, 1.0, 0, 0.0, 38.242, 0, -20.888)
+metadata/pad = false
+
+[node name="Fence31" parent="Buildings" instance=ExtResource("kit_iron_fence_5_painted")]
+transform = Transform3D(0.0, 0, -1.0, 0, 1, 0, 1.0, 0, 0.0, 38.242, 0, -25.888)
+metadata/pad = false
+
+[node name="Fence32" parent="Buildings" instance=ExtResource("kit_iron_fence_5_painted")]
+transform = Transform3D(0.0, 0, -1.0, 0, 1, 0, 1.0, 0, 0.0, 38.242, 0, -30.888)
+metadata/pad = false
+
+[node name="Fence33" parent="Buildings" instance=ExtResource("kit_iron_fence_5_painted")]
+transform = Transform3D(0.0, 0, -1.0, 0, 1, 0, 1.0, 0, 0.0, 38.242, 0, 4.112)
+metadata/pad = false
+
+[node name="Fence34" parent="Buildings" instance=ExtResource("kit_iron_fence_5_painted")]
+transform = Transform3D(0.0, 0, -1.0, 0, 1, 0, 1.0, 0, 0.0, 38.242, 0, 9.112)
+metadata/pad = false
+
+[node name="Fence35" parent="Buildings" instance=ExtResource("kit_iron_fence_5_painted")]
+transform = Transform3D(0.0, 0, -1.0, 0, 1, 0, 1.0, 0, 0.0, 38.242, 0, 14.112)
+metadata/pad = false
+
+[node name="Fence36" parent="Buildings" instance=ExtResource("kit_iron_fence_5_painted")]
+transform = Transform3D(0.0, 0, -1.0, 0, 1, 0, 1.0, 0, 0.0, 38.242, 0, 19.112)
+metadata/pad = false
+
+[node name="Fence37" parent="Buildings" instance=ExtResource("kit_iron_fence_5_painted")]
+transform = Transform3D(0.0, 0, -1.0, 0, 1, 0, 1.0, 0, 0.0, 38.242, 0, 24.112)
+metadata/pad = false
+
+[node name="Fence38" parent="Buildings" instance=ExtResource("kit_iron_fence_5_painted")]
+transform = Transform3D(0.0, 0, -1.0, 0, 1, 0, 1.0, 0, 0.0, 38.242, 0, 29.112)
+metadata/pad = false
+
+[node name="Fence39" parent="Buildings" instance=ExtResource("kit_iron_fence_5_painted")]
+transform = Transform3D(0.0, 0, -1.0, 0, 1, 0, 1.0, 0, 0.0, 38.242, 0, 34.112)
+metadata/pad = false
+
+[node name="GateW1" parent="Buildings" instance=ExtResource("kit_iron_gate_painted")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -37.92, 0, 5.56)
+metadata/pad = false
+
+[node name="GateW2" parent="Buildings" instance=ExtResource("kit_iron_gate_painted")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -37.92, 0, 25.56)
+metadata/pad = false
+
+[node name="Fence40" parent="Buildings" instance=ExtResource("kit_iron_fence_5_painted")]
+transform = Transform3D(0.0, 0, -1.0, 0, 1, 0, 1.0, 0, 0.0, -37.917, 0, 10.557)
+metadata/pad = false
+
+[node name="Fence41" parent="Buildings" instance=ExtResource("kit_iron_fence_5_painted")]
+transform = Transform3D(0.0, 0, -1.0, 0, 1, 0, 1.0, 0, 0.0, -37.917, 0, 15.557)
+metadata/pad = false
+
+[node name="Fence42" parent="Buildings" instance=ExtResource("kit_iron_fence_5_painted")]
+transform = Transform3D(0.0, 0, -1.0, 0, 1, 0, 1.0, 0, 0.0, -37.917, 0, 20.557)
+metadata/pad = false
+
+[node name="Fence43" parent="Buildings" instance=ExtResource("kit_iron_fence_5_painted")]
+transform = Transform3D(0.0, 0, -1.0, 0, 1, 0, 1.0, 0, 0.0, -37.917, 0, 0.557)
+metadata/pad = false
+
+[node name="Fence44" parent="Buildings" instance=ExtResource("kit_iron_fence_5_painted")]
+transform = Transform3D(0.0, 0, -1.0, 0, 1, 0, 1.0, 0, 0.0, -37.917, 0, -4.443)
+metadata/pad = false
+
+[node name="Fence45" parent="Buildings" instance=ExtResource("kit_iron_fence_5_painted")]
+transform = Transform3D(0.0, 0, -1.0, 0, 1, 0, 1.0, 0, 0.0, -37.917, 0, -9.443)
+metadata/pad = false
+
+[node name="Fence46" parent="Buildings" instance=ExtResource("kit_iron_fence_5_painted")]
+transform = Transform3D(0.0, 0, -1.0, 0, 1, 0, 1.0, 0, 0.0, -37.917, 0, -14.443)
+metadata/pad = false
+
+[node name="Fence47" parent="Buildings" instance=ExtResource("kit_iron_fence_5_painted")]
+transform = Transform3D(0.0, 0, -1.0, 0, 1, 0, 1.0, 0, 0.0, -37.917, 0, -19.443)
+metadata/pad = false
+
+[node name="Fence48" parent="Buildings" instance=ExtResource("kit_iron_fence_5_painted")]
+transform = Transform3D(0.0, 0, -1.0, 0, 1, 0, 1.0, 0, 0.0, -37.917, 0, -24.443)
+metadata/pad = false
+
+[node name="Fence49" parent="Buildings" instance=ExtResource("kit_iron_fence_5_painted")]
+transform = Transform3D(0.0, 0, -1.0, 0, 1, 0, 1.0, 0, 0.0, -37.917, 0, -29.443)
+metadata/pad = false
+
+[node name="Fence50" parent="Buildings" instance=ExtResource("kit_iron_fence_5_painted")]
+transform = Transform3D(0.0, 0, -1.0, 0, 1, 0, 1.0, 0, 0.0, -37.917, 0, -34.443)
+metadata/pad = false
+
+[node name="Fence51" parent="Buildings" instance=ExtResource("kit_iron_fence_5_painted")]
+transform = Transform3D(0.0, 0, -1.0, 0, 1, 0, 1.0, 0, 0.0, -37.917, 0, 30.557)
+metadata/pad = false
+
+[node name="Fence52" parent="Buildings" instance=ExtResource("kit_iron_fence_5_painted")]
+transform = Transform3D(-0.96727, 0, -0.25376, 0, 1, 0, 0.25376, 0, -0.96727, -35.4985, 0, -37.5775)
+metadata/pad = false
+
+[node name="Fence53" parent="Buildings" instance=ExtResource("kit_iron_fence_5_painted")]
+transform = Transform3D(0.26429, 0, -0.96444, 0, 1, 0, 0.96444, 0, 0.26429, 37.581, 0, -35.8)
+metadata/pad = false
+
+[node name="Fence54" parent="Buildings" instance=ExtResource("kit_iron_fence_5_painted")]
+transform = Transform3D(-0.26434, 0, 0.96443, 0, 1, 0, -0.96443, 0, -0.26434, -37.256, 0, 35.4685)
+metadata/pad = false
+
+[node name="Fence55" parent="Buildings" instance=ExtResource("kit_iron_fence_5_painted")]
+transform = Transform3D(0.96732, 0, 0.25357, 0, 1, 0, -0.25357, 0, 0.96732, 35.8235, 0, 37.246)
+metadata/pad = false
+
+[node name="Lamps" type="Node3D" parent="."]
+
+[node name="Lamp1" type="Node3D" parent="Lamps"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -17.6, 0, 8.0)
+script = ExtResource("lamp")
+
+[node name="Lamp2" type="Node3D" parent="Lamps"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 20.6, 0, 10.6)
+script = ExtResource("lamp")
+
+[node name="Lamp3" type="Node3D" parent="Lamps"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -22.2, 0, -24.0)
+script = ExtResource("lamp")
+
+[node name="Vehicles" type="Node3D" parent="."]
