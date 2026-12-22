@@ -213,6 +213,13 @@ class Home(Build):
                 b3 = (u + sg * 0.012, yc + thick / 2 - 0.02, c) if ridge == "x" else (c, yc + thick / 2 - 0.02, u + sg * 0.012)
                 self.beam(a3, b3, 0.03, thick + 0.08, self.mat(edge))
 
+    def poly(self, pts, y_at, thick, mat, solid=True):
+        """A roof plane of any outline: pts [(x, z), ...], y_at(x, z) the height of its underside (keep it flat)."""
+        if sum(p[0] * q[1] - q[0] * p[1] for p, q in zip(pts, pts[1:] + pts[:1])) < 0:
+            pts = pts[::-1]
+        ys = [y_at(x, z) for x, z in pts]
+        self.slab(pts, 0, 0, self.mat(mat), solid=solid, bottom_y=ys, top_y=[y + thick for y in ys])
+
     def roof(self, ridge, u0, u1, lo, hi, eave_lo, eave_hi, top, top_y, mat, over=0.4, rake=0.35, thick=0.14, edge="trim", solid=True):
         """Two planes that meet at `top` (its place across, height top_y): the walls at lo and hi reach eave_lo and
         eave_hi, so the ridge need not be in the middle nor the eaves level. The planes run `over` past the walls."""
@@ -221,11 +228,19 @@ class Home(Build):
         self.plane((hi + over, eave_hi - s_hi * over), (top, top_y), u0 - rake, u1 + rake, ridge, thick, mat, solid, edge)
         self.put(ridge, (u0 + u1) / 2, top_y + thick, top, u1 - u0 + 2 * rake, 0.07, 0.24, mat)
 
-    def peak(self, along, face, out, lo, hi, eave_lo, eave_hi, top, top_y, base, skin, inside, holes=(), lap=None, lap_mat=None, thick=T):
-        """The wall under a roof's end, from `base` up to its two slopes. Its windows (few, small) are cut by columns."""
+    def peak(self, along, face, out, lo, hi, eave_lo, eave_hi, top, top_y, base, skin, inside, holes=(), lap=None, lap_mat=None, thick=T, prof=None):
+        """The wall under a roof's end, from `base` up to its two slopes. Its windows (few, small) are cut by columns.
+        prof: [(across, height), ...] from lo to hi instead, for a roof of more than two slopes."""
         d0, d1 = face - out * thick, face
         height = lambda u: eave_lo + (top_y - eave_lo) * (u - lo) / (top - lo) if u <= top else eave_hi + (top_y - eave_hi) * (hi - u) / (hi - top)
-        cuts = sorted({lo, hi, top} | {v for o in holes for v in (o["mid"] - o["w"] / 2, o["mid"] + o["w"] / 2)})
+        if prof:
+            top_y = max(y for _, y in prof)
+            def height(u):
+                for (u0, y0), (u1, y1) in zip(prof, prof[1:]):
+                    if u <= u1 + 1e-9:
+                        return y0 + (y1 - y0) * (u - u0) / (u1 - u0)
+                return prof[-1][1]
+        cuts = sorted({lo, hi, top} | {u for u, _ in prof or []} | {v for o in holes for v in (o["mid"] - o["w"] / 2, o["mid"] + o["w"] / 2)})
         def piece(u0, u1, b0, b1, t0, t1, d0, d1, mat, solid):
             q = [(u0, d0), (u1, d0), (u1, d1), (u0, d1)]
             q = q if along == "x" else [(d, u) for u, d in q]
@@ -266,6 +281,18 @@ class Home(Build):
             o = p - 0.1 if p == a else p + 0.1
             self.plane((o, eave - sl * 0.1), (m_, peak_y), wall, wall + rake, "z", thick, mat, True, None)
             self.beam((o, eave - sl * 0.1 + thick / 2, wall + rake + 0.015), (m_, peak_y + thick / 2, wall + rake + 0.015), 0.03, thick + 0.1, self.mat(edge))
+
+    def uprights(self, along, face, out, a, b, y0, top_at, holes, mat, step=0.42, w=0.05):
+        """Upright strips over the joints of a boarded wall, stopped at its windows; top_at(across) is how high each goes."""
+        n = int((b - a) / step)
+        for k in range(n + 1):
+            u = a + 0.05 + k * (b - a - 0.1) / n
+            y, top = y0, top_at(u)
+            for o in sorted([o for o in holes if abs(u - o["mid"]) < o["w"] / 2 + 0.13], key=lambda o: o["y0"]) + [None]:
+                y1 = min(top, o["y0"] - 0.08) if o else top
+                if y1 - y > 0.06:
+                    self.put(along, u, (y + y1) / 2, face + out * 0.012, w, y1 - y, 0.024, mat)
+                y = o["y1"] + 0.13 if o else y
 
     # ---- ways up ----------------------------------------------------------------------------------
     def steps(self, along, c, edge, direction, width, top, n, mat, run=0.30, ground=0.0):
