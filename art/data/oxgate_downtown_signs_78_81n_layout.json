@@ -1,0 +1,19 @@
+{"size": [1024, 960], "pieces": [
+{"name": "navy paint", "rect": [8, 920, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "Verdict Pie & Coffee sign", "rect": [8, 256, 1008, 93], "wrap": false, "metres": [10.623, 0.98]},
+{"name": "neon tube, navy", "rect": [32, 920, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "plum paint", "rect": [56, 920, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "Parking Tickets Paid Here sign", "rect": [8, 480, 749, 89], "wrap": false, "metres": [7.2, 0.86]},
+{"name": "lamp glass, lit", "rect": [80, 920, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "red paint", "rect": [104, 920, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "Ellison Court Suits sign", "rect": [8, 8, 1008, 107], "wrap": false, "metres": [10.155, 1.08]},
+{"name": "zinc paint", "rect": [128, 920, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "Jury Duty Child Care sign", "rect": [8, 816, 1008, 82], "wrap": false, "metres": [10.623, 0.86]},
+{"name": "green paint", "rect": [152, 920, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "brown paint", "rect": [176, 920, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "Translations sign", "rect": [8, 592, 716, 89], "wrap": false, "metres": [6.883, 0.86]},
+{"name": "back board paint", "rect": [200, 920, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "Moreno Private Investigations sign", "rect": [8, 368, 1008, 95], "wrap": false, "metres": [11.4, 1.08]},
+{"name": "Hot Dogs sign", "rect": [8, 704, 521, 89], "wrap": false, "metres": [5.013, 0.86]},
+{"name": "Hot dogs painted on the brick", "rect": [8, 136, 465, 104], "wrap": false, "metres": [9.3, 2.076]}
+]}

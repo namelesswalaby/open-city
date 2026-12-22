@@ -1,0 +1,20 @@
+{"size": [1024, 832], "pieces": [
+{"name": "red paint", "rect": [1008, 552, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "Radiator Shop sign", "rect": [8, 456, 707, 89], "wrap": false, "metres": [6.8, 0.86]},
+{"name": "lamp glass, out", "rect": [1008, 504, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "lamp glass, lit", "rect": [984, 552, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "green paint", "rect": [984, 480, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "Boat Motors sign", "rect": [8, 248, 667, 89], "wrap": false, "metres": [6.415, 0.86]},
+{"name": "brown paint", "rect": [1008, 480, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "Knives Sharpened sign", "rect": [144, 680, 749, 89], "wrap": false, "metres": [7.2, 0.86]},
+{"name": "navy paint", "rect": [984, 456, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "Paint & Wallpaper sign", "rect": [8, 568, 959, 89], "wrap": false, "metres": [9.22, 0.86]},
+{"name": "zinc paint", "rect": [984, 504, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "Coleman Vending Machines sign", "rect": [8, 360, 1008, 76], "wrap": false, "metres": [11.4, 0.86]},
+{"name": "plum paint", "rect": [1008, 528, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "Poplar Street Rooms sign", "rect": [8, 8, 1008, 97], "wrap": false, "metres": [10.155, 0.98]},
+{"name": "neon tube, red", "rect": [1008, 456, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "The Last Call sign", "rect": [8, 128, 764, 102], "wrap": false, "metres": [7.35, 0.98]},
+{"name": "neon tube, green", "rect": [984, 528, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "side window, low", "rect": [8, 680, 115, 70], "wrap": false, "metres": [1.86, 1.13]}
+]}
