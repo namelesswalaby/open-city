@@ -80397,6 +80397,7 @@ Run 1 of item 807 wrote this code and its check, but hit its turn cap before the
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
+- 2026-12-22, 11:47 when written, to Dave, on painted houses at night: "maybe there is a cheap way to imply people live in there by making the windows in a way where not too often but randomly you might see a shadow of a figure go past or a light turn off or on, can we do that cheaply like it wouldnt be a lot". Item 821, one house first, measured.
 - 2026-12-22, 11:19 when written, to Dave, asked whether all the walk-in shops on Main should get real glass, after seeing a painted window beside a real one: "Yes, all of them".
 - 2026-12-22, 11:11 when written, to Dave, on windows: "before we get too far, how much does it cost to make the glass parts of the window transparent so we can actually see inside", then "yeah we can approach second floors on a case by case basis". One shop is being made as a sample, to be measured before the rest.
 - 2026-12-22, 10:59 when written, to Dave, on four ideas for the tests (core and touched checks on each build and all at night, a robot that plays like a person and compares pictures, clearing the checks that are always red, a nightly speed reading on the PC): "I always want to hear solutions when there is a problem. I love innovation. go ahead". Items 812 to 815.
