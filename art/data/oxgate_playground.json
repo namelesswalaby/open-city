@@ -1,0 +1,71 @@
+{
+  "model": "oxgate_playground",
+  "file": "mods/base/models/oxgate_playground.glb",
+  "bytes": 118780,
+  "blender": "5.3.0",
+  "built": "2026-12-22",
+  "build_seconds": 0.12,
+  "triangles": 2020,
+  "size_m": [
+    10.65,
+    6.54,
+    3.78
+  ],
+  "roles": [
+    "chain_galv",
+    "concrete",
+    "mulch",
+    "pipe_gold",
+    "pipe_green",
+    "pipe_red",
+    "roof_cedar",
+    "rubber_dark",
+    "sign_panel",
+    "stainless",
+    "timber",
+    "timber_dark"
+  ],
+  "notes": "Oxgate neighbourhood park playground (oxgate_playground, asymmetrical 10.7 x 6.6 m curbed woodchip pit, +Z park walk front): painted steel tripod swing frame with two belt swings at unequal heights, one toddler bucket swing, and a top blank sign_panel sponsor plaque, paired with an offset east timber climbing fort under a tilted shed canopy, rear steel rung ladder, play steering wheel, forward stainless-steel slide chute, coil-spring rider, and low balance beam. Step-free walk-in curb openings front and rear. Solid collider: solid-colonly.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_playground",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1156,
+      "roles": [
+        "concrete",
+        "mulch",
+        "timber_dark",
+        "pipe_green",
+        "pipe_red",
+        "pipe_gold",
+        "sign_panel",
+        "chain_galv",
+        "rubber_dark",
+        "timber",
+        "roof_cedar",
+        "stainless"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 864,
+      "roles": [
+        "timber"
+      ]
+    }
+  ]
+}

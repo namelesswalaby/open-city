@@ -3,9 +3,12 @@
 [ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
 [ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
 [ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_bay_row_single_12.glb" id="kit_bay_row_single_12"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_bay_row_single_12_painted.glb" id="kit_bay_row_single_12_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_family_restaurant.glb" id="kit_family_restaurant"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_strip_mall_unit.glb" id="kit_strip_mall_unit"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_strip_mall_unit_b_painted.glb" id="kit_strip_mall_unit_b_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_strip_mall_unit_c_painted.glb" id="kit_strip_mall_unit_c_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_strip_mall_unit_d_painted.glb" id="kit_strip_mall_unit_d_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_strip_mall_unit_painted.glb" id="kit_strip_mall_unit_painted"]
 
 [node name="oxgate_mainsouth_c1" type="Node3D"]
 script = ExtResource("block")
@@ -72,67 +75,67 @@ metadata/pad = false
 metadata/height = 6.7
 metadata/walk_in = true
 
-[node name="ShopsC3" parent="Buildings" instance=ExtResource("kit_strip_mall_unit")]
+[node name="ShopsC3" parent="Buildings" instance=ExtResource("kit_strip_mall_unit_d_painted")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -47.0, 0, -12.3)
 metadata/pad = false
 metadata/height = 5.4
 metadata/walk_in = true
 
-[node name="ShopsC4" parent="Buildings" instance=ExtResource("kit_strip_mall_unit")]
+[node name="ShopsC4" parent="Buildings" instance=ExtResource("kit_strip_mall_unit_c_painted")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -41.0, 0, -12.3)
 metadata/pad = false
 metadata/height = 5.4
 metadata/walk_in = true
 
-[node name="ShopsC5" parent="Buildings" instance=ExtResource("kit_strip_mall_unit")]
+[node name="ShopsC5" parent="Buildings" instance=ExtResource("kit_strip_mall_unit_painted")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -35.0, 0, -12.3)
 metadata/pad = false
 metadata/height = 5.4
 metadata/walk_in = true
 
-[node name="ShopsC6" parent="Buildings" instance=ExtResource("kit_strip_mall_unit")]
+[node name="ShopsC6" parent="Buildings" instance=ExtResource("kit_strip_mall_unit_d_painted")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -29.0, 0, -12.3)
 metadata/pad = false
 metadata/height = 5.4
 metadata/walk_in = true
 
-[node name="ShopsD1" parent="Buildings" instance=ExtResource("kit_strip_mall_unit")]
+[node name="ShopsD1" parent="Buildings" instance=ExtResource("kit_strip_mall_unit_c_painted")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -1.0, 0, -12.3)
 metadata/pad = false
 metadata/height = 5.4
 metadata/walk_in = true
 
-[node name="ShopsD2" parent="Buildings" instance=ExtResource("kit_strip_mall_unit")]
+[node name="ShopsD2" parent="Buildings" instance=ExtResource("kit_strip_mall_unit_painted")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 5.0, 0, -12.3)
 metadata/pad = false
 metadata/height = 5.4
 metadata/walk_in = true
 
-[node name="ShopsD3" parent="Buildings" instance=ExtResource("kit_strip_mall_unit")]
+[node name="ShopsD3" parent="Buildings" instance=ExtResource("kit_strip_mall_unit_b_painted")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 11.0, 0, -12.3)
 metadata/pad = false
 metadata/height = 5.4
 metadata/walk_in = true
 
-[node name="ShopsD4" parent="Buildings" instance=ExtResource("kit_strip_mall_unit")]
+[node name="ShopsD4" parent="Buildings" instance=ExtResource("kit_strip_mall_unit_c_painted")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 17.0, 0, -12.3)
 metadata/pad = false
 metadata/height = 5.4
 metadata/walk_in = true
 
-[node name="ShopsD5" parent="Buildings" instance=ExtResource("kit_strip_mall_unit")]
+[node name="ShopsD5" parent="Buildings" instance=ExtResource("kit_strip_mall_unit_d_painted")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 23.0, 0, -12.3)
 metadata/pad = false
 metadata/height = 5.4
 metadata/walk_in = true
 
-[node name="ShopsD6" parent="Buildings" instance=ExtResource("kit_strip_mall_unit")]
+[node name="ShopsD6" parent="Buildings" instance=ExtResource("kit_strip_mall_unit_b_painted")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 29.0, 0, -12.3)
 metadata/pad = false
 metadata/height = 5.4
 metadata/walk_in = true
 
-[node name="ShopsD7" parent="Buildings" instance=ExtResource("kit_strip_mall_unit")]
+[node name="ShopsD7" parent="Buildings" instance=ExtResource("kit_strip_mall_unit_painted")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 35.0, 0, -12.3)
 metadata/pad = false
 metadata/height = 5.4
@@ -140,27 +143,27 @@ metadata/walk_in = true
 
 [node name="Bays" type="Node3D" parent="."]
 
-[node name="Row1" parent="Bays" instance=ExtResource("kit_bay_row_single_12")]
+[node name="Row1" parent="Bays" instance=ExtResource("kit_bay_row_single_12_painted")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50.0, 0, -36.3)
 metadata/pad = false
 
-[node name="Row2" parent="Bays" instance=ExtResource("kit_bay_row_single_12")]
+[node name="Row2" parent="Bays" instance=ExtResource("kit_bay_row_single_12_painted")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.2, 0, -36.3)
 metadata/pad = false
 
-[node name="Row3" parent="Bays" instance=ExtResource("kit_bay_row_single_12")]
+[node name="Row3" parent="Bays" instance=ExtResource("kit_bay_row_single_12_painted")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.6, 0, -36.3)
 metadata/pad = false
 
-[node name="Row4" parent="Bays" instance=ExtResource("kit_bay_row_single_12")]
+[node name="Row4" parent="Bays" instance=ExtResource("kit_bay_row_single_12_painted")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -50.0, 0, -22.7)
 metadata/pad = false
 
-[node name="Row5" parent="Bays" instance=ExtResource("kit_bay_row_single_12")]
+[node name="Row5" parent="Bays" instance=ExtResource("kit_bay_row_single_12_painted")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -12.2, 0, -22.7)
 metadata/pad = false
 
-[node name="Row6" parent="Bays" instance=ExtResource("kit_bay_row_single_12")]
+[node name="Row6" parent="Bays" instance=ExtResource("kit_bay_row_single_12_painted")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 25.6, 0, -22.7)
 metadata/pad = false
 

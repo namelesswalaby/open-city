@@ -1,0 +1,81 @@
+{
+  "model": "kit_shopfront_corner_w",
+  "file": "mods/base/models/kit_shopfront_corner_w.glb",
+  "bytes": 471716,
+  "blender": "5.3.0",
+  "built": "2026-12-22",
+  "build_seconds": 0.15,
+  "triangles": 8508,
+  "size_m": [
+    15.58,
+    31.58,
+    16.01
+  ],
+  "roles": [
+    "brick",
+    "brick_dark",
+    "concrete",
+    "counter",
+    "door",
+    "floor",
+    "glass",
+    "iron",
+    "plaster",
+    "roof",
+    "sandstone",
+    "sandstone_dark",
+    "shelf",
+    "sign_panel",
+    "tile",
+    "transom",
+    "trim"
+  ],
+  "notes": "Three-storey amber-brick and sandstone west-corner commercial block (15.00 x 30.00 m, flat blank East party wall strictly at +X = +7.50 m, Main Street +Z, side street -X, cornice 14.20 m, stepped Southwest corner crest 15.56 m). Recessed Southwest corner vestibule under a rusticated sandstone corner pier with open walk-in double entrance, asymmetric display windows and upper window bays, engaged West chimney breast, walkable columned corner shop interior, and open rear alley delivery door. Roles: trim, door, sign_panel.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_shopfront_corner_w",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 5712,
+      "roles": [
+        "concrete",
+        "floor",
+        "tile",
+        "brick_dark",
+        "brick",
+        "plaster",
+        "sandstone",
+        "trim",
+        "glass",
+        "transom",
+        "sandstone_dark",
+        "door",
+        "sign_panel",
+        "roof",
+        "iron",
+        "counter",
+        "shelf"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2796,
+      "roles": [
+        "brick"
+      ]
+    }
+  ]
+}

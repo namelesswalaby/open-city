@@ -1,0 +1,35 @@
+{
+  "bytes": 11048,
+  "triangles_drawn": 30,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 72,
+  "images": [
+    {
+      "size": [
+        64,
+        128
+      ],
+      "png_bytes": 6424,
+      "video_memory_rgba8_kb": 43,
+      "video_memory_bc1_kb": 5
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "kit_raised_bed_painted_far",
+  "file": "mods/base/models/kit_raised_bed_painted_far.glb",
+  "blender": "5.3.0",
+  "notes": "From far off: box, three bushes and the cloth, one surface."
+}

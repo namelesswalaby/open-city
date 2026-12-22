@@ -1,0 +1,91 @@
+{
+  "model": "oxgate_chicken_drive_thru",
+  "file": "mods/base/models/oxgate_chicken_drive_thru.glb",
+  "bytes": 238256,
+  "blender": "5.3.0",
+  "built": "2026-12-22",
+  "build_seconds": 0.1,
+  "triangles": 4132,
+  "size_m": [
+    13.805,
+    19.45,
+    7.77
+  ],
+  "roles": [
+    "barn_red",
+    "block_buff",
+    "brick_red",
+    "bucket_white",
+    "bulb_warm",
+    "chicken_gold",
+    "chrome",
+    "concrete",
+    "cream_siding",
+    "glass",
+    "glass_warm",
+    "mustard_gold",
+    "oil_drum",
+    "plaster",
+    "roof_red",
+    "roof_tar",
+    "sign_panel",
+    "steel",
+    "steel_dark",
+    "tile_floor",
+    "vinyl_red",
+    "wood_blonde"
+  ],
+  "notes": "Oxgate highway drive-through fried chicken restaurant (oxgate_chicken_drive_thru, asymmetrical 15.6 x 19.6 m footprint, +Z highway front): offset red-brick and cream-gable east dining wing with barn-red gable roof, cupola, covered mustard-post front porch, and window awnings, paired with a lower painted buff-block west and rear fryer kitchen wing, cantilevered drive-through pay and pickup canopies, outdoor hooded menu board and speaker post, and a tapered red-and-white striped rooftop fried-chicken bucket beacon. Step-free walkable floor through open front double doors, dining booths, order counter with warm chicken case, open kitchen passway, and open rear service door. Solid collider: solid-colonly.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_chicken_drive_thru",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2632,
+      "roles": [
+        "concrete",
+        "tile_floor",
+        "plaster",
+        "block_buff",
+        "glass",
+        "brick_red",
+        "cream_siding",
+        "chrome",
+        "barn_red",
+        "steel_dark",
+        "steel",
+        "glass_warm",
+        "sign_panel",
+        "mustard_gold",
+        "roof_tar",
+        "roof_red",
+        "bucket_white",
+        "chicken_gold",
+        "oil_drum",
+        "wood_blonde",
+        "vinyl_red",
+        "bulb_warm"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1500,
+      "roles": [
+        "brick_red"
+      ]
+    }
+  ]
+}

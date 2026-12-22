@@ -1,0 +1,53 @@
+{
+  "bytes": 263440,
+  "triangles_drawn": 652,
+  "surfaces_drawn": 4,
+  "triangles_solid": 636,
+  "vertices_drawn": 1304,
+  "images": [
+    {
+      "size": [
+        256,
+        128
+      ],
+      "png_bytes": 38730,
+      "video_memory_rgba8_kb": 171,
+      "video_memory_bc1_kb": 21
+    },
+    {
+      "size": [
+        512,
+        832
+      ],
+      "png_bytes": 120299,
+      "video_memory_rgba8_kb": 2219,
+      "video_memory_bc1_kb": 277
+    }
+  ],
+  "attributes": [
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "glass_clear": [
+      1,
+      1,
+      1
+    ],
+    "painted": [
+      1,
+      1,
+      1
+    ],
+    "wall": [
+      1.0,
+      0.915,
+      0.644
+    ]
+  },
+  "model": "kit_shopfront_narrow_f_painted_glass",
+  "file": "mods/base/models/kit_shopfront_narrow_f_painted_glass.glb",
+  "blender": "5.3.0",
+  "notes": "Main Street kit, painted: the black glass front of 1936. `wall` takes the game's tint; outside 2 surfaces, its room 1 in a part of its own (`inside`), one image painted by its script. 30 m deep. Same solid as kit_shopfront_narrow_f. Its shop windows are see-through: `glass` is one surface, `glass_clear`, with an empty at each pane (pane_*); show `inside` whenever this model is shown. Window goods: UV food, UV2 gifts, third UV home."
+}

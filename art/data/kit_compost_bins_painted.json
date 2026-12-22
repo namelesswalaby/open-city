@@ -1,0 +1,35 @@
+{
+  "bytes": 61136,
+  "triangles_drawn": 142,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 296,
+  "images": [
+    {
+      "size": [
+        512,
+        512
+      ],
+      "png_bytes": 46872,
+      "video_memory_rgba8_kb": 1365,
+      "video_memory_bc1_kb": 171
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "kit_compost_bins_painted",
+  "file": "mods/base/models/kit_compost_bins_painted.glb",
+  "blender": "5.3.0",
+  "notes": "The painted compost bins: three slatted bays, the slats and gaps painted. No solid shape, as kit_compost_bins."
+}

@@ -1,0 +1,76 @@
+{
+  "model": "oxgate_cemetery_chapel",
+  "file": "mods/base/models/oxgate_cemetery_chapel.glb",
+  "bytes": 231020,
+  "blender": "5.3.0",
+  "built": "2026-12-22",
+  "build_seconds": 0.09,
+  "triangles": 4112,
+  "size_m": [
+    15.2,
+    19.04,
+    10.46
+  ],
+  "roles": [
+    "brick_russet",
+    "bronze",
+    "bulb_warm",
+    "copper_patina",
+    "floor_flag",
+    "glass_amber",
+    "iron_dark",
+    "limestone",
+    "oak_dark",
+    "oak_pew",
+    "plaster",
+    "sign_panel",
+    "slate_roof",
+    "stone_trim",
+    "wreath_green"
+  ],
+  "notes": "Oxgate municipal cemetery memorial chapel (oxgate_cemetery_chapel, asymmetrical 15.3 x 19.7 m footprint inside 20 x 24 m site, +Z cemetery road front): one-storey coursed Indiana-limestone and russet-brick chapel under a steep dark-slate gable roof, featuring an off-center front-west timber-and-stone mourners' canopy porch with blank sign_panel notice board, an asymmetrical front-east limestone corner bell turret with open belfry, hanging bronze bell, and verdigris copper spire, and a lower east columbarium and flower-prep wing with open rear garden door and stone watering basin. Step-free walkable flagstone nave with oak pews and sanctuary lectern. Solid collider: solid-colonly.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_cemetery_chapel",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2456,
+      "roles": [
+        "stone_trim",
+        "floor_flag",
+        "oak_dark",
+        "plaster",
+        "limestone",
+        "glass_amber",
+        "brick_russet",
+        "slate_roof",
+        "bronze",
+        "copper_patina",
+        "sign_panel",
+        "oak_pew",
+        "wreath_green",
+        "bulb_warm"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1656,
+      "roles": [
+        "limestone"
+      ]
+    }
+  ]
+}

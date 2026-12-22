@@ -17,6 +17,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import oxgate_painted                                       # noqa: E402  (the painted buildings: every scene goes through it)
 import plan_oxgate_downtown as D                            # noqa: E402  (the lot's own choice of house: rng)
 import plan_oxgate_flats as F                               # noqa: E402  (which corners hold a tavern, a store or a church)
 
@@ -262,7 +263,7 @@ def write(name):
         out += ['[node name="%s" type="Node3D" parent="Paving"]' % node, 'transform = ' + FACE_S % (round(x, 2), round(z, 2)),
                 'script = ExtResource("paint")', 'size = Vector2(%s, %s)' % (round(across, 2), round(along, 2)), 'color = %s' % (colour[0] if colour else WALK[1]), '']
     path = os.path.join(OUT, name + ".tscn")
-    open(path, "w", encoding="utf-8", newline="\n").write("\n".join(out))
+    open(path, "w", encoding="utf-8", newline="\n").write(oxgate_painted.dress(name, "\n".join(out)))
     print("OXGATE_FLATS: wrote %s (%d pieces: %d houses, %d outbuildings, %d back yards; %d empty lots)"
           % (os.path.relpath(path, os.path.join(HERE, "..")), len(pieces), sum(1 for p in pieces if p[1] in (SHOTGUN, COTTAGE)),
              sum(1 for p in pieces if p[1] in (GARAGE, SHED)), sum(1 for p in pieces if p[1] in YARDS), len(empty)))

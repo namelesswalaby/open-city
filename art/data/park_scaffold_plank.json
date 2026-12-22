@@ -1,0 +1,43 @@
+{
+  "model": "park_scaffold_plank",
+  "file": "mods/base/models/park_scaffold_plank.glb",
+  "bytes": 11328,
+  "blender": "5.3.0",
+  "built": "2026-12-22",
+  "build_seconds": 0.08,
+  "triangles": 132,
+  "size_m": [
+    0.294,
+    3.86,
+    0.128
+  ],
+  "roles": [
+    "mortar",
+    "paint",
+    "steel",
+    "wood",
+    "wood_dark"
+  ],
+  "notes": "Weathered 3.86 m site scaffold plank (0.29 m wide, 0.13 m high on three uneven underside cleats grounded at Z = 0). Three slightly bowed timber sections with galvanized steel end-bands, blue contractor stripe at one end, and dried grey mortar splashes across the top.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "park_scaffold_plank",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 132,
+      "roles": [
+        "wood_dark",
+        "wood",
+        "steel",
+        "paint",
+        "mortar"
+      ]
+    }
+  ]
+}
