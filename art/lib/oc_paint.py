@@ -59,6 +59,11 @@ def _skin(how, U, Y, r, px):
         p = p or 0.4
         t = (U % p)
         return one * _table(r, np.floor(U / p), 0.05) * np.where(t < 0.05, 1.08, 1) * np.where((t >= 0.05) & (t < 0.05 + px * 1.05), 0.7, 1)
+    if name == "slats":                         # boards with the dark showing between them
+        p = p or 0.2
+        row = np.floor(Y / p)
+        t = (Y % p)
+        return one * _table(r, row, 0.09) * np.where(t < 0.05, 0.22, 1) * np.where(((U + row * 0.7) % 2.6) < px, 0.7, 1)
     if name == "tin":
         p = p or 0.16
         return one * (0.93 + 0.11 * np.sin(U / p * 2 * np.pi)) * _table(r, np.floor(U / 0.8), 0.05) * np.where(((Y + 0.4) % 2.4) < px, 0.8, 1)

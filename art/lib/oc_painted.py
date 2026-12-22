@@ -113,6 +113,25 @@ class Painted(Home):
                 if o.get("leaf"):
                     self.put(along, m + o["leaf"] * w / 2, (s + hd) / 2, at - out * (thick / 2 + w / 2), 0.05, hd - s - 0.04, w - 0.06, o.get("role", "door"))
 
+    def block(self, x0, x1, z0, z1, y0, y1, skin, front=(), back=(), left=(), right=(), solid=True, **k):
+        """Four painted walls round something nobody gets into: eight triangles. front is +z, left is +x, as on a car; each is a
+        list of win()s and door()s, a door with panel="role" being shut."""
+        if solid:
+            self.b(x0, x1, y0, y1, z0, z1, skin, seen=False)
+        for along, at, out, a, b, on in (("x", z1, 1, x0, x1, front), ("x", z0, -1, x0, x1, back), ("z", x1, 1, z0, z1, left), ("z", x0, -1, z0, z1, right)):
+            if on is None:
+                continue
+            o, u = ((a, y0, at), (1, 0, 0)) if along == "x" else ((at, y0, a), (0, 0, 1))
+            f = dict(shade=0.5, grime=0.5, trim="trim")
+            f.update(k)
+            f["trim"] = self.colours[f["trim"]]
+            f["marks"] = [(m[0], m[1], m[2], m[3], self.colours[m[4]]) + tuple(m[5:]) for m in f.get("marks", ())]
+            ws = [dict(w, casing=self.colours[w["casing"]] if "casing" in w else None, shutter=self.colours["door"]) for w in on if w["kind"] == "win"]
+            ds = [dict(d, casing=self.colours[d["casing"]] if "casing" in d else None, panel=self.colours[d["panel"]] if "panel" in d else None) for d in on if d["kind"] == "door"]
+            pic = self.picture(o, u, (0, 1, 0), b - a, y1 - y0, skin, windows=ws, doors=ds, **f)
+            pts = [(c, y, at) if along == "x" else (at, y, c) for c, y in ((a, y0), (b, y0), (b, y1), (a, y1))]
+            self.quad(pts, pic, (0, 0, out) if along == "x" else (out, 0, 0), True)
+
     def _pane(self, along, m, s, hd, w, at):
         self.hit((m, (s + hd) / 2, at) if along == "x" else (at, (s + hd) / 2, m), (w, hd - s, 0.1) if along == "x" else (0.1, hd - s, w))
 
@@ -250,7 +269,8 @@ class Painted(Home):
             self._look(look, lo, hi, cuts)
         if start:
             self._walk(start, rooms or {}, lo, hi)
-        self._far(notes, wide, mid, shots, look)
+        if len(self.seen.mesh.polygons) > 700:  # a small one is its own far model
+            self._far(notes, wide, mid, shots, look)
         return record
 
     @staticmethod
