@@ -79391,6 +79391,43 @@ Codex checked Windows 646 (its rows 472 to 474) and found three things. All thre
 **Verified.** `HIGHWAY_STRIP_LOOK: PASS`. The strip's stop bar is one piece, 0.35 to 9.15; the motorway's starts at its median's edge, 2.00. Each fault FAILs when run alone: `white`, with both yellows coloured `#e8e6df`; `dash`, with the lane dashes and yellow 1 at `[9.0, 3.0]`; `across`, reaching −9.15; `gap`, with 2 pieces; and the old 2.15 m start. `WAYS_LOOK` shows only `roundabout: corner_radius 6.0`, and its `--break=look` still FAILs. Load check: `LOAD fixed=311 roaming=77`, PASS.
 
 **Not verified.** With all five switches given at once, the tool takes the last `--hs-fault`, so the sweep's `--break` run proves `gap` and the 2.15 m start only. The other three were proved one at a time, here. The roundabout's corner is still red (out of scope).
+## Iteration 798 (2026-12-22 02:03): the handover trace counts only completed turns; the control placement still gets no handover, because from z 7820 its window is hidden (item 783, run 3)
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** Only `tools/handover_trace.gd` changed, with its sweep entry in `tools/sweep.json` (now 900 s, about 13 minutes). This follows Gemini rows 456 and 488, from Codex row 446. It is read-only: nothing in `core/` or `mods/` changed, and the game version stays the same.
+
+- **Only completed turns count.** Codex found that a control car given a turn and then lost before 9 m out, or stopped short of it, counted as a turn with no fast entry. Three such cars gave `LATE` with exit 0. Now a turn counts only when the car is seen to switch from its handed stretch onto the junction's exit (a right or a left) and its speed is read 9 m out. Each placement needs at least one completed turn (`MIN_TURNS`), or the verdict is `UNKNOWN`. A car that chose a turn but did not complete it is printed as `unfinished`.
+- **A self-test of the verdict runs first**, on made records. Codex's lost case and stopped case (3 control cars each, a right chosen, no switch, no speed 9 m out) must give `UNKNOWN`. A control with one completed slow turn must give `LATE`, and one with a completed fast turn `NOT_LATE`. A wrong answer prints `HANDOVER_TRACE: FAIL (self-test ...)`, exit 1.
+- **The control's camera** looks at the window itself, 66 to 81 m east of the junction, instead of halfway (halfway got no handovers in run 2, and none again in this run's first pass, 420 s). Once a car is handed over, the camera follows it to the junction, so ambient does not retire it. The player stays at (-6462, 7820), so the window does not move. The control now runs for 420 s (`CONTROL_SECS`). The near placement is unchanged, which keeps run 2's evidence.
+- **Two new logs.** Each handed car that leaves the traffic gives the reason, from ambient's own `gone_log`, `wrecks` or `driver_id`. Each far car of the lane offered for handover (`far.handovers`) is put through ambient's own tests (`_in_view`, `_road_at`, `ground_ready`, `_space_is_clear`) and counted, alongside ambient's `hand_*` counters for the placement.
+- `--ht-only=near|control` runs one placement, for looking. It always gives `UNKNOWN`, exit 3.
+
+**What was found.**
+
+- **Near (-6462, 7800), from completed turns.** Four runs had 16, 16, 13 and 18 lane handovers. Every one was 16.4 to 26.4 m out at 19.415 m/s, so all were late. The completed turns were 4 of 4, 4 of 4, 3 of 3 and 4 of 5 fast. This is the same as run 2, now counting completed turns only.
+- **Control (-6462, 7820): still `UNKNOWN`, and now we know why.** In the check run, 37 far cars of the lane were offered for handover in the window (65.9 to 102.8 m out). Only 2 were ever in view from the player's camera, and none was handed over. The control-only run gave 37 offered and 3 in view, again with none handed over. In the same 420 s, ambient handed over 83 and 85 cars from other lanes, and `hand_no_room` and `hand_full` were 0 to 4. So the window itself is hidden from z 7820: buildings stand between the player and Main 66 to 81 m east. Ambient hands over only a car the player can see (`_in_view`'s ray). A longer run or a wider look will not change that. From the near place, 13 of 14 and 18 of 18 offered were in view. **Not chased:** why the 2 or 3 in view by the trace's own test were not handed over. The trace may test a frame later than ambient, or ambient's `_cleared` refused them.
+- **Headless counts low here.** Item 342's "kept" handover hands over a far car that is already drawn, even behind a wall. A headless host draws nothing, so in the windowed game the control would probably get more handovers than this trace sees.
+- **Why handed cars leave the traffic 11 to 15 m out: `retired`.** This was 3 to 5 cars a run at the near place, plus 1 `wrecked`. Ambient's `gone` is 120 m (`mods/base/traffic/reach.json`), but a standing player is 148 m from the lane at z 7800 and 128 m at z 7820. The 150 m handover ring is outside `gone`, so a handed car is past `gone` from the moment it is put on. `_retire` takes it as soon as it is out of the camera (`kept_in_view` counted 94 to 101 refusals at the control, where the camera followed). A car is handed over at 150 m and taken off again at once beyond 120 m. That is a mismatch for Gemini, not mended here.
+
+**Verified** (Mark):
+
+- Made fault `--ht-break=old-count` (turns counted as run 2 did): the self-test gives `lost control: LATE (want UNKNOWN) WRONG` and `stopped control: LATE ... WRONG`, then `HANDOVER_TRACE: FAIL (self-test ...)`, exit 1. Codex's fault is reproduced and caught.
+- Without it, the self-test passes all four cases on every run: lost `UNKNOWN`, stopped `UNKNOWN`, slow `LATE`, fast `NOT_LATE`.
+- `python3 tools/check.py handover_trace`: `HANDOVER_TRACE: UNKNOWN (lane handovers fewer than 3 ...)`, exit 3, so the check stays red (unknown, not a pass). Near: 18 of 18 late, 5 completed turns of 6 chosen, 4 fast. Control: 0 handovers.
+- Made fault `--ht-break=same` (the control held at the near place): `HANDOVER_TRACE: NOT_LATE`, exit 2. That control had 44 handovers, all late (16.4 to 26.4 m out), and 14 of 14 completed turns fast. It is also a 420 s look at completed turns from the near place.
+- `load`: PASS (fixed=311, roaming in range, exit 0), 19 s.
+
+**Not verified.**
+
+- The control's own verdict. The item's done-when is not met: the trace cannot give a verdict for the control from completed turns, because from z 7820 the window is hidden and nothing is handed over there.
+- In-game lost and stopped control cars. With no control handovers there was nothing to lose or stop, so these cases are shown on the verdict's self-test only.
+- Whether the windowed game's "kept" handovers would give the control its cars.
+
+**Backlog.**
+
+- Item 783 (for Gemini): the control as placed cannot be measured headless. Choices, each Gemini's: move the control to a place that sees Main 66 to 81 m east of the junction (the same distance out, a clear line); take run 1's controlled put-on at 40 m out (4.6 m/s 9 m out) as the control; or measure it in a windowed run, where "kept" handovers apply. Default if nobody says: the first, as run 4.
+- For Gemini: the handover ring (150 m) lies outside ambient's `gone` (120 m) for a standing player, so handed cars are retired as soon as the camera loses them.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
