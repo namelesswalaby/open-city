@@ -6,6 +6,10 @@ everything in a table is in the map's own metres. To add a piece: its table, and
   11  the glass works' way out: the warehouse of empties round its yard, the full-goods warehouse, the truck court with its gate on
       Viaduct Street, Second Street from Poplar to Viaduct, and First Street's stub to the fence, where people bring bottles back.
       The full-goods warehouse has the collar the bottles' conveyor will come in by, over Second Street at z 8590: LANDING stays bare.
+  12  (next, not built) the hot end: squares x -78..-77, z 83..85, and x -76, z 84..85. The furnace hall is oxgate_glass_furnace_hall at (-7745, 8382).
+      The forming hall's lot waits for a model of its own (a painter has it). oxgate_glass_batch_house has the receiving shed in it: it stands whole,
+      its middle at about (-7621, 8461), and until the railway comes the sand trucks drive through the shed's open ends, on gravel. The siding is
+      dropped. Its streets need the squares south of Walnut Street, x -77..-75. Buildings longer than a square need the corners under them level (LEVEL_CORNERS).
 
     python tools/make_oxgate_works_west.py      writes the squares and their checks: OXGATE_WORKS_WEST: PASS or FAIL
     --break=lot | overlap | lane | door | landing | rail | cars | street | cell      made faults: each must FAIL, and nothing is written
