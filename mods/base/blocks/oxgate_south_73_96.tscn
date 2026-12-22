@@ -14,6 +14,8 @@ script = ExtResource("block")
 title = "Bottom Road, Oxgate's south side"
 ground_color = Color(0.36, 0.42, 0.27, 1)
 more = {"roads": false, "pavement_ring": false, "land_ground": true, "paint_reach": 50, "scatter": [{"models": ["models/tree_oak.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "kind": "tree", "count": 1, "area": [-40.2, -9.7, -37.2, -6.7], "gap": 2.0, "seed": 709, "height": [6, 10], "clear": []}, {"models": ["models/tree_oak.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "kind": "tree", "count": 4, "area": [20.0, 26.0, 46.0, 46.0], "gap": 6.0, "seed": 473, "height": [6, 11], "clear": []}]}
+metadata/walks = [["Home1", -43.63, -34.74, -43.63, -45.2], ["Home2", -16.99, -33.17, -16.99, -45.2], ["Home3", 33.97, -32.3, 33.97, -45.2]]
+metadata/ways_out = [["Drive2", -4.13, -30.97, -4.13, -49.9], ["Drive3", 28.29, -30.1, 28.29, -49.9]]
 metadata/_about = "A square of Oxgate's south side (docs/towns/oxgate_town.md). Written by tools/make_oxgate_south.py: do not edit by hand."
 
 [node name="Paint" type="Node3D" parent="."]

@@ -12,7 +12,9 @@
   "carry_ways": ["base:avenue_square", "base:circle_green", "base:circle_monument", "base:old_pit_track", "base:branches_ramp_flank",
                  "base:ferry_coldacre", "base:ferry_yards", "base:ferry_meet", "base:walabys_apron", "base:walabys_forecourt", "base:walabys_crossing", "base:oxgate_main_15n",
                  "base:oxgate_south_57_96", "base:oxgate_south_57_97", "base:oxgate_south_58_97", "base:oxgate_south_58_98", "base:oxgate_south_59_98",
-                 "base:oxgate_south_59_99", "base:oxgate_south_60_98", "base:oxgate_south_60_99", "base:oxgate_south_61_98", "base:oxgate_south_61_99"],
+                 "base:oxgate_south_59_99", "base:oxgate_south_60_98", "base:oxgate_south_60_99", "base:oxgate_south_61_98", "base:oxgate_south_61_99",
+                 "base:oxgate_south_65_96", "base:oxgate_south_66_98", "base:oxgate_south_67_98", "base:oxgate_south_68_98", "base:oxgate_south_69_97", "base:oxgate_south_69_98", "base:oxgate_south_70_97",
+                 "base:oxgate_south_70_99", "base:oxgate_south_71_98", "base:oxgate_south_71_99", "base:oxgate_south_72_98", "base:oxgate_south_74_96", "base:oxgate_south_74_97"],
   "town_extents": {
     "_source": "Walaby's 2026-12-12 blue marks, traced from the annotated 732 by 786 copy with the later Tolvermill rectangle excluded by owner direction. Red marks are terrain. Approximate stroke centres at the four extremes of each mark were rounded to the nearest square using (366, 402) as origin and 3.3 pixels per square.",
     "_use": "Planning limits only. Use the inclusive squares convention above. Take the union within a town. A box around a circle includes corners. These limits give no permission to build, fill land, or change the ordering or ownership of sections.",
