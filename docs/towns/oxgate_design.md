@@ -1,5 +1,7 @@
 # Oxgate, designed in pieces
 
+> **Stopped by walaby, 2026-12-21 21:32. A proposal only; do not build from this page.** It was drawn from the game's map and the signed drawings of 2026-12-14, and leaves out his river, island and railway of 2026-12-20 ([oxgate.md](oxgate.md), item 777). Where everything stands is settled first.
+
 Asked for by walaby on 2026-12-21: Oxgate is designed again a piece at a time, "like we did the branches so all the engineering is really clear", and **feel comes first**. This page is the design. [oxgate.md](oxgate.md) is the plan it grew from, and still holds for everything not named here. Nothing here is in the game until walaby chooses.
 
 ## What Oxgate should feel like

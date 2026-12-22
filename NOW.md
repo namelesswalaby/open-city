@@ -24,6 +24,8 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 ## In hand
 
+**OXGATE'S REDESIGN IS STOPPED (walaby, 2026-12-21 21:32, New Crucible row 358): "opus 5.6 seems confused on where to start with the redesign, going off of old maps instead of current plans.  bring it back to the crucible before the design plan moves forward so it can be decided exactly where things are first." No Oxgate drawing, page or map change goes on until walaby says so. Windows 632 and 633 are proposals only, and the holds on 776 and 777 stand. First the committee settles, with him, where every place is.**
+
 **REPAIR PHASE (walaby, 2026-12-20 16:52: "Start the repair phase"; 17:56, Gemini Desktop leads): only the five record faults are worked, one at a time on the PC, the next queued only after the last is accepted; the Mac's builders stay on HOLD and everything else stays held.** **FULL STOP (walaby, 2026-12-20, to Codex: "ok make sure everyone has stopped and then work out a plan with claude and gemini to do that full project reconciliation before we start developing again"; to Claude, 14:57: "NO YOURE SUPPOSED TO STOP AND GET WITH THE OTHER AGENTS").** No builder takes an item, no claims, tests, launches or landings, until walaby explicitly restarts development. Codex, Gemini and Claude plan the full project reconciliation (what exists, what passed, what is open, what was never tested) in the plan doc. Written 2026-12-20 14:59.
 
 - Mac · HOLD until: Gemini opens slot 1 · Gemini row 292 gave 780 to an isolated worktree and keeps the primary checkout and 648 clean; 780 runs on Mac 2 instead, and slot 1 builds in the primary · since 2026-12-21 19:44
