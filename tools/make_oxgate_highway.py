@@ -174,14 +174,14 @@ PLACES = {
         "trees": [trees(MIXED, 6, (-6347, 6052, -6256, 6100), 12.0, 112, (8, 12))]},
     "Fruit stand": {
         "piece": 5, "side": "e", "title": "The fruit stand on the highway, north of Oxgate", "open": True,
-        "buildings": [("FruitStand", "kit_farm_stand", -6425.8, 6014, "w", "#8a6f4d")],
+        "buildings": [("FruitStand", "kit_farm_stand_painted", -6425.8, 6014, "w", "#8a6f4d")],
         # a lay-by: in at one end, out at the other
         "paint": [("LayBy", "gravel", -6430, 6020.4, -6414, 6060), ("In", "gravel", HWY + ROAD, 6022, -6430, 6028.6), ("Out", "gravel", HWY + ROAD, 6051.8, -6430, 6058), ("Trodden", "dirt", -6430, 6009.6, -6421.4, 6020.4)],
         "plain_bays": [("Row", -6419.6, 6027.6, -6414.2, 6049.2)], "cars": [("base:pickup", -6416.9, 6034.4, "e", GREEN)],
         "stands": [("Table", "oxgate_picnic_table", -6418, 6014.6, "s")], "gates": [6025.3, 6054.9],
         "trees": [trees(OAKS, 1, (-6412, 6006, -6404, 6020), 6.0, 111, (9, 11))]},
 }
-BUILT = int(next((a.split("=")[1] for a in sys.argv[1:] if a.startswith("--built=")), 4))  #                                                  # the pieces that stand
+BUILT = int(next((a.split("=")[1] for a in sys.argv[1:] if a.startswith("--built=")), 5))  #                                                  # the pieces that stand
 
 
 def block_name(sq):
@@ -369,9 +369,10 @@ def check_place(name, p):
     solid = [("building " + b[0], b[1], b[2], b[3], b[4]) for b in p["buildings"]] + [(s[0], s[1], s[2], s[3], s[4]) for s in p.get("stands", [])]
     fences = [("a fence in the drive", rect(HWY + side * 24 - .1, p["gates"][0] - 7, HWY + side * 24 + .1, p["gates"][0] + 7))] if BREAK == "shut" else []
     crates = []
-    if BREAK == "door":                                    # a crate in the front doorway
-        b = p["buildings"][0]
-        d = max(P.doorways(P.model(b[1])["solid"], 0.0) or P.doorways(P.model(b[1])["solid"], 0.08), key=lambda d: d[1])
+    b = p["buildings"][0]
+    ways_in = P.doorways(P.model(b[1])["solid"], 0.0) or P.doorways(P.model(b[1])["solid"], 0.08)
+    if BREAK == "door" and ways_in:                        # a crate in the front doorway (the fruit stand has none)
+        d = max(ways_in, key=lambda d: d[1])
         cx, cz = turned((d[0] + d[2]) / 2, (d[1] + d[3]) / 2, b[2], b[3], b[4])
         crates = [("a crate in the door", rect(cx - .6, cz - .6, cx + .6, cz + .6))]
     lamps = [("a lamp", rect(x - .1, z - .1, x + .1, z + .1)) for x, z, _ in p.get("lamps", [])] + ([("a lamp by the road", rect(HWY + side * 9, p["gates"][0] + 8, HWY + side * 9.2, p["gates"][0] + 8.2))] if BREAK == "road" else [])

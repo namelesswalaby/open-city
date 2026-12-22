@@ -1,0 +1,56 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_farm_stand_painted.glb" id="kit_farm_stand_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_picnic_table.glb" id="oxgate_picnic_table"]
+
+[node name="oxgate_highway_64_60" type="Node3D"]
+script = ExtResource("block")
+title = "The fruit stand on the highway, north of Oxgate"
+ground_color = Color(0.36, 0.42, 0.27, 1)
+more = {"roads": false, "pavement_ring": false, "land_ground": true, "paint_reach": 50, "scatter": [{"models": ["models/tree_oak.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "kind": "tree", "count": 1, "area": [-12.0, 6.0, -4.0, 20.0], "gap": 6.0, "seed": 111, "height": [9, 11], "clear": []}]}
+metadata/_about = "Oxgate's highway (docs/towns/oxgate_town.md). Written by tools/make_oxgate_highway.py: do not edit by hand."
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="LayBy" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 0, 35.2)
+script = ExtResource("paint")
+size = Vector2(16, 29.6)
+color = Color(0.62, 0.59, 0.53, 1)
+
+[node name="In" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38.5, 0, 25.3)
+script = ExtResource("paint")
+size = Vector2(17, 6.6)
+color = Color(0.62, 0.59, 0.53, 1)
+
+[node name="Trodden" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25.7, 0, 15)
+script = ExtResource("paint")
+size = Vector2(8.6, 10.8)
+color = Color(0.45, 0.39, 0.31, 1)
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="FruitStand" parent="Buildings" instance=ExtResource("kit_farm_stand_painted")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -25.8, 0, 14)
+metadata/pad = "fruitstand"
+metadata/height = 2.5
+metadata/walk_in = true
+metadata/far_color = "#8a6f4d"
+
+[node name="Table" parent="Buildings" instance=ExtResource("oxgate_picnic_table")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0, 14.6)
+metadata/pad = false
+
+[node name="Vehicles" type="Node3D" parent="."]
+
+[node name="Car1" type="Node3D" parent="Vehicles"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -16.9, 0.3, 34.4)
+script = ExtResource("spawn")
+thing = "base:pickup"
+use_color = true
+color = Color(0.2, 0.36, 0.22, 1)
