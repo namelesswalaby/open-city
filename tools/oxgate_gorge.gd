@@ -6,6 +6,8 @@ extends Node
 ##                                                        without the map it has the sea there and G6 fails)
 ##     ... --gorge-alone        the host's checks only (G6 fails)
 ##     ... --gorge-no-stair     a made fault: the stair's model taken away before G8, which must FAIL
+##     ... --gorge-only=road    G9 alone (a quick look at the road down)
+##     ... --gorge-road-wall    a made fault: a wall stood across the road down before G9, which must FAIL
 ##     ... --earth-break=flat   the earthworks left out (core/earthworks.gd break_flat): it must FAIL
 ## A cut is not proved by its numbers: a player has to be able to live with it. So, at Main:
 ##   G1 the land in the game is the cut: the park at its level, the bed under 2 m of water or more from
@@ -20,6 +22,8 @@ extends Node
 ##      it swims, and the host sees it swim
 ##   G7 the bridge's south walk carries a person from Water Street's end to the west bank, level, without a gap
 ##   G8 the bluff stair carries a person from its landing by Water Street down to the park and up again
+##   G9 a car of the traffic's, put on Water Street going south, turns onto the north road down and drives it to the
+##      park, on the road all the way (the road is one way, down: the way up is the south road)
 ## Cars over the bridge are tools/bridges.gd's: `--bridges --bridges-only=row_5_1 --map=base:region`.
 ## Ends with GORGE: PASS or FAIL, and exits nonzero on FAIL.
 
@@ -39,6 +43,9 @@ var failed := 0
 var said := 0
 var s: Dictionary = {}
 var guest_seen: Dictionary = {}
+var _hold := Vector3.INF         # where the player is held, in the air, while a car is followed
+var only := ""
+const ROAD := "oxgate_park_road_north"
 
 
 func run(m: Node) -> void:
@@ -57,6 +64,13 @@ func run(m: Node) -> void:
 	for rule in ["base:pedestrians", "base:traffic", "base:police"]:
 		Rules.set_value(rule, 0)
 	var water: float = city.water_at(-8300.0, MAIN)
+	for a in args:
+		if a.begins_with("--gorge-only="):
+			only = a.get_slice("=", 1)
+	if only == "road":
+		await _road()
+		_end()
+		return
 
 	# G1: the land.
 	await _put(Vector3(-8190.0, 3.0, MAIN - 30.0), Vector3(-1, 0, 0))
@@ -212,8 +226,135 @@ func run(m: Node) -> void:
 		"G8 the stair: from its landing at %.2f m down to the park in %.1f s (at x %.1f, %.2f m up, %.1f m off its line; on the way their feet up to %.2f m over the bank, on its steps), and up again in %.1f s to x %.1f at %.2f m%s" % [
 			head_y, down_t, foot_at.x, foot_at.y, absf(foot_at.z - (MAIN + 16.5)), above, t, me.global_position.x, me.global_position.y, "; --gorge-no-stair: %d models taken away" % gone if gone > 0 or OS.get_cmdline_user_args().has("--gorge-no-stair") else ""])
 
+	await _road()
 	await _guest_part(water)
 	_end()
+
+
+# G9: the north road down, by car, both ways.
+func _road() -> void:
+	var ambient: Node = Hooks.get_node("base_ambient")
+	var road: Dictionary = {}
+	var street: Dictionary = {}
+	for way: Dictionary in city.ways.list:
+		if way["name"] == ROAD:
+			road = way
+		elif way["name"] == "col_-5_1":
+			street = way
+	if road.is_empty() or street.is_empty():
+		_say(false, "G9 the road down: no way called %s on the map" % ROAD)
+		return
+	var keys: Array = road["keys"]
+	var at_street: int = street["keys"].find(keys[0])
+	if at_street < 1 or at_street + 1 >= street["keys"].size():
+		_say(false, "G9 the road down: its first place is no place of Water Street's")
+		return
+	var walled := 0
+	if OS.get_cmdline_user_args().has("--gorge-road-wall"):      # (a made fault: the road shut by a wall half way down)
+		var mid: Vector3 = (city.corner_pos(keys[6]) + city.corner_pos(keys[7])) * 0.5
+		var body := StaticBody3D.new()
+		var shape := CollisionShape3D.new()
+		var box := BoxShape3D.new()
+		box.size = Vector3(40.0, 8.0, 1.0)
+		shape.shape = box
+		body.add_child(shape)
+		add_child(body)
+		body.global_position = mid + Vector3.UP * 2.0
+		walled = 1
+	var down: Dictionary = await _drive(ambient, [street["keys"][at_street - 1]] + keys, 120.0)
+	var north: Dictionary = await _drive(ambient, [street["keys"][at_street + 1]] + keys, 120.0)     # (a northbound car, turning left across the road into it)
+	_hold = Vector3.INF
+	var ok: bool = down["there"] and down["off"] < 5.0 and down["low"] > -1.0 and down["high"] < 2.5 and bool(road["one_way"]) and north["there"] and north["off"] < 8.0 and north["low"] > -1.0 and north["high"] < 2.5
+	_say(ok, "G9 the road down: a southbound car on Water Street %s in %.0f s (%.0f m driven, at most %.1f m off the road's middle, %.2f to %.2f m over the ground, %.1f m/s at its fastest; %s); a northbound one, turning across, %s in %.0f s (at most %.1f m off, %.2f to %.2f m over the ground; %s); the road is %s%s" % [
+		"reached the park" if down["there"] else "did NOT reach the park", down["secs"], down["driven"], down["off"], down["low"], down["high"], down["top"], down["end"],
+		"reached the park" if north["there"] else "did NOT reach the park", north["secs"], north["off"], north["low"], north["high"], north["end"],
+		"one way, down" if bool(road["one_way"]) else "NOT one way", "; --gorge-road-wall: a wall across it" if walled > 0 else ""])
+
+
+## A traffic car put on the first stretch of `route` (junction keys) and given the next stretch at every junction, as
+## tools/bridges.gd does; followed until it is on the last stretch and within 12 m of its end, or `limit` seconds.
+func _drive(ambient: Node, route: Array, limit: float) -> Dictionary:
+	Rules.set_value("base:traffic", 0)
+	await _wait(1.0)
+	var from: Vector2i = route[0]
+	var into: Vector2i = route[1]
+	var flat: Vector3 = (city.corner_pos(into) - city.corner_pos(from)) * Vector3(1, 0, 1)
+	var start_t := clampf(1.0 - 30.0 / maxf(flat.length(), 1.0), 0.15, 0.6)
+	var spot: Vector3 = Vector3(1, 0, 1) * city.corner_pos(from) + flat * start_t + ambient._right(flat.normalized()) * ambient._lane_off(city, from, into, 0)
+	_hold = Vector3(spot.x + 20.0, city.height(spot.x, spot.z) + 25.0, spot.z)
+	me.global_position = _hold
+	city.refresh()
+	var waited := 0.0
+	while (not city.ground_ready(spot) or not city._to_build.is_empty()) and waited < 40.0:
+		await _wait(0.25)
+		waited += 0.25
+	await _wait(0.5)
+	var got := {"there": false, "secs": 0.0, "driven": 0.0, "off": 0.0, "low": INF, "high": -INF, "top": 0.0, "end": ""}
+	var at := Vector3(spot.x, city.road_height(from, into, spot.x, spot.z) + 0.08, spot.z)
+	var node: Node = main.spawn_entity({"id": "base:sedan" if Mods.defs.has("base:sedan") else ambient._ids("vehicle")[0], "xform": Transform3D(Basis.looking_at(-flat.normalized(), Vector3.UP), at), "color": "#c04030", "transient": true})
+	if node == null:
+		got["end"] = "no car could be put down at %s" % at.round()
+		return got
+	node.autopilot = true
+	node.linear_velocity = flat.normalized() * ambient.CAR_STARTS_AT
+	var car := {"node": node, "a": from, "b": into, "next": route[2], "from": at, "born": Time.get_ticks_msec(), "wait": 0.0, "still": 0.0, "idle": 0.0, "back": 0.0, "dodge": 0.0, "side": 1.0, "lane": 0}
+	car.merge(ambient._new_driver(node))
+	ambient.cars.insert(0, car)
+	Rules.set_value("base:time_of_day", 13.0)      # (the traffic's number by the hour: at night it wants none, and takes this one off)
+	Rules.set_value("base:traffic", 12)
+	var goal: Vector3 = city.corner_pos(route[-1])
+	var last: Vector3 = at
+	var t := 0.0
+	while t < limit:
+		await get_tree().physics_frame
+		t += 1.0 / 60.0
+		if not is_instance_valid(car["node"]) or not ambient.cars.has(car):
+			var why := "its body gone"
+			if is_instance_valid(car["node"]):
+				var c0: Node3D = car["node"]
+				why = "at %s, wrecked %s, health %s, loaded %s" % [c0.global_position.round(), c0.get("wrecked"), c0.get("health"), city.is_loaded(city.cell_of(c0.global_position))]
+			got["end"] = "the car was taken out of the traffic on its way from %s to %s (%s; the traffic's last: %s)" % [city.corner_flat(car.get("a")).round(), city.corner_flat(car.get("b")).round(), why, ambient.gone_log.slice(-2)]
+			break
+		var v: Node3D = car["node"]
+		var n := route.find(car["b"])
+		if n >= 1 and n + 1 < route.size() and car["a"] == route[n - 1]:
+			car["next"] = route[n + 1]
+		_hold = v.global_position + Vector3(20.0, 25.0, 0.0)
+		if OS.get_cmdline_user_args().has("--gorge-road-say") and int(t * 60.0) % 180 == 0:
+			print("  road car %.0f s: at %s, %.1f m/s, heading %s, from %s to %s, wait %.1f still %.1f back %.1f dodge %.1f" % [t, v.global_position.snapped(Vector3.ONE * 0.1), v.linear_velocity.length(), (-v.global_basis.z).snapped(Vector3.ONE * 0.01),
+				city.corner_flat(car["a"]).round(), city.corner_flat(car["b"]).round(), float(car.get("wait", 0.0)), float(car.get("still", 0.0)), float(car.get("back", 0.0)), float(car.get("dodge", 0.0))])
+		got["driven"] += (v.global_position - last).length()
+		last = v.global_position
+		got["top"] = maxf(got["top"], v.linear_velocity.length())
+		var p := Vector2(v.global_position.x, v.global_position.z)
+		var off := INF                      # how far from the nearest stretch of its route
+		for i in route.size() - 1:
+			var fa: Vector2 = city.corner_flat(route[i])
+			var fb: Vector2 = city.corner_flat(route[i + 1])
+			var u := clampf((p - fa).dot(fb - fa) / maxf((fb - fa).length_squared(), 0.001), 0.0, 1.0)
+			off = minf(off, p.distance_to(fa.lerp(fb, u)))
+		got["off"] = maxf(got["off"], off)
+		var over: float = v.global_position.y - city.height(v.global_position.x, v.global_position.z)
+		got["low"] = minf(got["low"], over)
+		got["high"] = maxf(got["high"], over)
+		if car["b"] == route[-1] and car["a"] == route[-2] and Vector2(goal.x, goal.z).distance_to(p) < 12.0:
+			got["there"] = true
+			break
+	got["secs"] = t
+	if got["end"] == "" and is_instance_valid(car["node"]):
+		var c: Node3D = car["node"]
+		got["end"] = "it ended at %s, on its way from %s to %s" % [c.global_position.round(), city.corner_flat(car["a"]).round(), city.corner_flat(car["b"]).round()]
+	if is_instance_valid(car["node"]):
+		ambient.cars.erase(car)
+		car["node"].queue_free()
+	Rules.set_value("base:traffic", 0)
+	return got
+
+
+func _physics_process(_delta: float) -> void:
+	if _hold != Vector3.INF and me != null:
+		me.global_position = _hold
+		me.velocity = Vector3.ZERO
 
 
 func _guest_part(water: float) -> void:
@@ -326,8 +467,9 @@ func _wait(seconds: float) -> void:
 
 func _end() -> void:
 	if multiplayer.is_server():
-		var short := said < 8
-		print("GORGE: %s" % ("PASS" if failed == 0 and not short else "FAIL (%d failed, %d of 8 verdicts)" % [failed, said]))
+		var want := 1 if only != "" else 9
+		var short := said < want
+		print("GORGE: %s" % ("PASS" if failed == 0 and not short else "FAIL (%d failed, %d of %d verdicts)" % [failed, said, want]))
 		await _wait(0.3)
 		get_tree().quit(1 if failed > 0 or short else 0)
 		return
