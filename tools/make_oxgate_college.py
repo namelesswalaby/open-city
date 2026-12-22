@@ -24,6 +24,7 @@ OUT = os.path.join(ROOT, "mods", "base", "blocks")
 NEAR = json.load(open(os.path.join(ROOT, "art", "map", "oxgate_campus_near.json"), encoding="utf-8"))
 REGION = os.path.join(ROOT, "mods", "base", "maps", "region.json")
 PIECE = int(os.environ.get("OC_PIECE", 1))                 # how many of the five pieces stand
+BREAK = next((a[8:] for a in sys.argv if a.startswith("--break=")), "")     # --break=road, --break=air: a made fault, to see the check fail (nothing is written)
 CELL, STEP = 100.0, 2.0   # a square of the map; the ground's own grid
 GRASS = "Color(0.36, 0.42, 0.27, 1)"                                     # Oxgate's lawns (tools/make_oxgate_main.py)
 ASPHALT = "Color(0.24, 0.24, 0.25, 1)"
@@ -614,10 +615,10 @@ def record():
 
 def main():
     made = scenes()
-    json.dump(record(), open(os.path.join(HERE, "oxgate_college_ways.json"), "w", encoding="utf-8", newline="\n"), separators=(",", ":"))
+    BREAK or json.dump(record(), open(os.path.join(HERE, "oxgate_college_ways.json"), "w", encoding="utf-8", newline="\n"), separators=(",", ":"))
     bad = []
     for k, (text, holds) in made.items():
-        open(os.path.join(OUT, name_of(k) + ".tscn"), "w", encoding="utf-8", newline="\n").write(text)
+        BREAK or open(os.path.join(OUT, name_of(k) + ".tscn"), "w", encoding="utf-8", newline="\n").write(text)
         print("  %-20s %-10s %s" % (name_of(k), k, ", ".join("%s %s" % (n, v) for n, v in holds.items() if v)))
         if holds["paint"] > 40 or holds["cars"] > CARS_MOST:
             bad.append("%s: too much paint or too many cars" % name_of(k))
@@ -625,8 +626,14 @@ def main():
         for e in (q[0], q[-1]):
             near = min([math.dist(e, d) for d in P.DOOR.values()] + [P.to_line(e, r) - w2 / 2 for m, w2, r in walks() if m != n] + [P.to_line(e, line) - reach(e) for line, reach in road_lines()]
                        + [P.to_line(e, q2) for q2 in cuts()] + [P.to_line(e, P.box(l) + P.box(l)[:1]) - 1.5 for _, l in lots()] + [P.to_line(e, q2) - 3.0 for q2 in drives()])
-            if near > .6:
+            if near > (.6 if BREAK != "air" else -9.0):
                 bad.append("%s ends in the air at %s" % (n, (round(e[0]), round(e[1]))))
+    road = [tuple(p) for p in ways()[0]["run"]]
+    for n, q in [(m, P.foot(m)) for m in houses()] + [("%s' lot" % l[0], P.box(l)) for _, l in lots()]:
+        near = min(P.to_line(p, road) for p in P.points(q + q[:1], .5)) - (7.0 if BREAK != "road" else 60.0)
+        if near < 0:
+            bad.append("%s stands %.1f m into the road's room" % (n, -near))
+    print("  squares %d, buildings %d, homes 0, parking %d bays" % (len(made), len(houses()), sum(P.bays(l) for _, l in lots())))
     print("  cars parked: %d; piece %d of 5" % (len(cars()), PIECE))
     print("OXGATE_COLLEGE_BLOCKS: %s" % ("PASS" if not bad else "FAIL (%s)" % "; ".join(bad)))
     return 1 if bad else 0
