@@ -3563,7 +3563,8 @@ func _wet_ask() -> void:
 ## mods/base/scripts/ambient.gd): whoever stands where it will be within "look_secs", near
 ## enough its line (its half width, or the file's "dodge_wide" for wings, and "margin"; up and
 ## down as well, so a plane at head height counts and one well over the roofs does not), gets
-## out of the way sideways (core/npc.gd dodge). A helicopter's rotor, turning with somebody
+## out of the way sideways (core/npc.gd see_coming: by what they can see or hear of it, item 655,
+## then one dive, core/npc.gd dodge). A helicopter's rotor, turning with somebody
 ## (or the game) at the controls, sends whoever is under it and less than "wash_high" below it
 ## away from the spot under it ("wash_radius"). `vel` is its velocity (a tool gives one).
 var dodge_wide := -1.0            # "dodge_wide": metres either side of its line it sweeps (wings, a rotor); -1: half its body's width
@@ -3592,6 +3593,7 @@ func warn_walkers(vel: Vector3) -> void:
 	var wash_h := float(conf.get("wash_high", 9.0))
 	var secs := float(conf.get("dodge_secs", 1.4))
 	var far := maxf(reach + wide, wash_r) + 2.0
+	var heard := -1                                   # (worked out once, for the first one in its way)
 	for n in get_tree().get_nodes_in_group("npcs"):
 		if not n.has_method("dodge") or n.dead or n.knocked > 0.0:
 			continue
@@ -3607,7 +3609,12 @@ func warn_walkers(vel: Vector3) -> void:
 					if side.length() < 0.3:                      # dead on the line: off to its right, or the way they face
 						side = Vector3(dir.z, 0.0, -dir.x) if Vector3(dir.x, 0.0, dir.z).length() > 0.1 else n.global_basis.x
 					var was: int = n.dodges
-					n.dodge(side, secs)
+					if n.has_method("see_coming"):
+						if heard == -1:
+							heard = 1 if _heard_coming(conf) else 0
+						n.see_coming(side, global_position, maxf(along - body_size.z * 0.5, 0.0) / speed, heard == 1, conf)
+					else:
+						n.dodge(side, secs)
 					if n.dodges > was:
 						sent_aside += 1
 					continue
@@ -3619,6 +3626,22 @@ func warn_walkers(vel: Vector3) -> void:
 				n.dodge(flat if flat.length() > 0.3 else Vector3.RIGHT, secs)
 				if n.dodges > was2:
 					washed += 1
+
+
+## Can somebody in its way hear it coming, whichever way they face (item 655)? Its horn, its siren,
+## or its tyres skidding: a wheel on the ground with less grip left than "skid_grip" (VehicleWheel3D
+## skid info, 1 full grip, 0 none) above "skid_from" m/s. Read off the body on the host, never off
+## core/car_sound.gd, which is each machine's own and only the nearest cars'.
+func _heard_coming(conf: Dictionary) -> bool:
+	if horn or siren:
+		return true
+	if linear_velocity.length() < float(conf.get("skid_from", 3.0)):
+		return false
+	var grip := float(conf.get("skid_grip", 0.5))
+	for w in get_children():
+		if w is VehicleWheel3D and w.is_in_contact() and w.get_skidinfo() < grip:
+			return true
+	return false
 
 
 func _step_aside() -> void:

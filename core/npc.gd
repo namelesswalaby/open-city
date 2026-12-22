@@ -2223,6 +2223,44 @@ func dodge(side: Vector3, secs: float) -> void:
 	sleeping = false
 
 
+## A vehicle is coming at them (item 655; core/vehicle.gd warn_walkers, ten times a second while
+## they are in its way): do they know? Facing it (within "see_arc" of their front) and not on the
+## phone, they see it as soon as they are warned; otherwise only once it is "late_secs" off, unless
+## `heard` (its horn, its siren, its tyres skidding). Seen, they flinch for a moment by their nerve
+## ("flinch_secs" [at no nerve, at all nerve]), then dive one way for "dive_secs", once, not
+## re-aimed: the way off its line ("wrong_way" of the time the other way, across it). `side` is the
+## way off its line on their side, flat; `from` where it is; `due` seconds till it reaches them.
+## mods/base/rules/dodging.json. Host only.
+var _notice_at := -1.0           # host: when (s) the dive starts, once they have noticed; -1 not yet
+var _dive_side := Vector3.ZERO    # host: the way they will dive, chosen once when they notice
+var _dive_till := 0.0             # host: till when (s) they keep to the dive, warned or not
+var noticed := 0                  # times they have noticed a vehicle coming (host; for tests)
+
+func see_coming(side: Vector3, from: Vector3, due: float, heard: bool, conf: Dictionary) -> void:
+	var now := Time.get_ticks_msec() / 1000.0
+	if now < _dive_till:
+		return
+	if _notice_at >= 0.0 and now > _notice_at + 1.0:     # (an old notice of something that went by)
+		_notice_at = -1.0
+	if _notice_at < 0.0:
+		var to := from - global_position
+		to.y = 0.0
+		var arc := float(conf.get("see_arc", 150.0))
+		var on_phone := pose == "phone" or _call_in >= 0.0
+		var sees := not on_phone and to.length() > 0.01 and rad_to_deg(global_basis.z.angle_to(to)) <= arc * 0.5
+		if not sees and not heard and due > float(conf.get("late_secs", 0.3)):
+			return
+		var fl: Array = conf.get("flinch_secs", [0.5, 0.15])
+		_notice_at = now + lerpf(float(fl[0]), float(fl[1]), felt_nerve())
+		_dive_side = side if randf() >= float(conf.get("wrong_way", 0.1)) else -side
+		noticed += 1
+	if now >= _notice_at:
+		var secs := float(conf.get("dive_secs", 1.0))
+		dodge(_dive_side, secs)
+		_dive_till = now + secs
+		_notice_at = -1.0
+
+
 ## For script mods: a frightened person makes for this place first, and runs on from the
 ## danger once they are there. (Somebody thrown out of a car in the road is sent to the
 ## kerb this way.) Forgotten when they calm down or something new frightens them.

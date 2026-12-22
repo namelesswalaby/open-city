@@ -80704,6 +80704,26 @@ walaby, 2026-12-19 01:53: "This game needs to talk back to the player no matter 
 
 **Backlog.** Tune the numbers by eye; shoulders for sitting people.
 
+## Iteration 857 (2026-12-22 12:52): people dodge only the cars they can see or hear (item 655)
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.803
+
+walaby, 2026-12-19 02:14, of people on foot and cars: "theyre almost impossible to hit with a car lol".
+
+**What changed.**
+- `core/npc.gd` `see_coming` (new): a vehicle in their way is noticed when warned only if they face it (within `see_arc` 150 degrees of their front) and are not on the phone. Otherwise they notice it only `late_secs` (0.3 s) before it reaches them, unless they hear it. Once they notice, they flinch for `flinch_secs` (0.5 s with no nerve, 0.15 s with all of it), then make one dive for `dive_secs` (1 s). The side is chosen once and never re-aimed, and `wrong_way` (10%) dive the other way, across the car's line. Before this, everyone in the way was sent aside at once, whichever way they faced, and re-aimed every tenth of a second.
+- `core/vehicle.gd` `warn_walkers` hands people to `see_coming`. `_heard_coming` (new) is true for the horn, the siren, or a skid: a wheel on the ground with less than `skid_grip` (0.5) grip left above `skid_from` (3 m/s), read off the host's own wheels (`VehicleWheel3D.get_skidinfo`), never off `core/car_sound.gd`. The helicopter's wash still sends people straight away, as before.
+- `mods/base/rules/dodging.json`: the new numbers, with notes.
+- `tools/dodge.gd` (check `dodge`, already in the sweep; it was looser and is now stricter): three new lines. Ten sedans at 20 m/s (45 mph), each at one person 40 m ahead on its line. The plane and the boat are now warned ten times a second for 0.8 s, as their own step does, because a single warning no longer moves anyone before the flinch.
+
+**Verified.** `load` PASS (fixed=311). `dodge` PASS, 17 of 17: facing away, 3 of 3 were hit at 20 m/s; facing the car, 6 of 6 got clear (the check wants at least 4 of 6); facing away with the horn going, 1 of 1 got clear. With `see_arc` set to 360 (the old fault: no facing test), `dodge` FAILs, "the ones facing away were hit (0 of 3)". `busside` PASS: the bus's flank still clears its stops (item 491).
+The check's sweep break (`--rule=base:dodging=0`) is unchanged.
+
+**Not verified.** The skid and siren cues are coded but not tested (only the horn is). Not tried by a player in a real street at a tester's 6 to 14 m/s. Facing comes from the body's facing, not the head's glance (item 633's head turn is drawing only). The `wrong_way` dive and the flinch are random per notice (the check seeds 655), so a street run will vary. Not tested what a guest sees, though nothing new is sent.
+
+**Backlog.** walaby to play it: whether people facing the car now dodge too well or too badly at speed, and whether the 10% wrong way reads as funny or unfair. Perhaps the engine's own noise for slow cars near someone facing away.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:50 when written, to Dave, on measuring the painted town: "if you need to test speed fly a helicopter thru it, seriously like this was already a test". Speed is judged by `--heliframes`, the same flight over the old street and the painted one, not by a camera standing still.

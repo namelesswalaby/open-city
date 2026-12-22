@@ -13,12 +13,15 @@ extends Node
 ## A HELICOPTER hovering low with somebody at the controls: whoever is under the rotor backs
 ## away, nobody further off; the same one high up, or with nobody at the controls, sends
 ## nobody.
+## AT 45 MPH (item 655: walaby, "theyre almost impossible to hit with a car lol"): cars at 20 m/s,
+## each at one person on its line. Those facing away are hit (they notice too late); of those
+## facing it, most get out of the way; one facing away with the horn going hears it and does too.
 ## Ends with DODGE: PASS or FAIL.
 
 const AT := Vector3(0, 0, 0)
 const FLOOR := 300.0
 const KIND := "base:pedestrian"
-const EXPECTED := 14
+const EXPECTED := 17
 
 var main: Node
 var me: Node3D
@@ -69,23 +72,20 @@ func run(m: Node) -> void:
 	var plane: Node3D = await _vehicle("base:plane", Vector3(-60, 2.6, -80))
 	var wing := await _someone(Vector3(-56, 0, -96))       # 4 m off its line, 16 m ahead: under the wing
 	var past := await _someone(Vector3(-51, 0, -96))       # 9 m off: past the wingtip (5.2 + 1.2)
-	plane.warn_walkers(Vector3(0, 0, -30))
-	await get_tree().physics_frame
+	await _warn(plane, Vector3(0, 0, -30))
 	_say(wing.dodges > 0 and past.dodges == 0, "a plane coming in at head height: under the wing moved (%d), past the tip did not (%d)" % [wing.dodges, past.dodges])
 	await _wait(1.6)
 	var calm := await _someone(Vector3(-60, 0, -100))
 	plane.global_position = _on(Vector3(-60, 0, -80), 30.0)
 	await get_tree().physics_frame
-	plane.warn_walkers(Vector3(0, 0, -30))
-	await get_tree().physics_frame
+	await _warn(plane, Vector3(0, 0, -30))
 	_say(calm.dodges == 0, "the same plane 30 m up frightened nobody on its line (%d)" % calm.dodges)
 	_say(plane.sent_aside == 1, "the plane sent one aside in all (%d)" % plane.sent_aside)
 
 	# --- a boat at a pier's edge ---
 	var boat: Node3D = await _vehicle("base:motorboat", Vector3(30, 0.4, -60))
 	var on_pier := await _someone(Vector3(30.5, 0, -68))
-	boat.warn_walkers(Vector3(0, 0, -8))
-	await get_tree().physics_frame
+	await _warn(boat, Vector3(0, 0, -8))
 	_say(on_pier.dodges > 0 and boat.sent_aside == 1, "a boat coming at the pier's edge: the one in its way moved (%d, the boat says %d)" % [on_pier.dodges, boat.sent_aside])
 
 	# --- a helicopter ---
@@ -107,6 +107,21 @@ func run(m: Node) -> void:
 	await _wait(0.4)
 	_say(high_under.dodges == 0, "nor with nobody at the controls, low (%d)" % high_under.dodges)
 	heli.queue_free()
+
+	# --- at 45 mph, by which way they face ---
+	me.velocity = Vector3.ZERO
+	me.global_position = _on(Vector3(0, 0, 125), 0.05)        # (behind the cars, between two lanes: a vehicle far from everyone is put away)
+	await _wait(0.5)
+	var rush: Dictionary = await _rush(["away", "away", "away", "face", "face", "face", "face", "face", "face", "horn"])
+	var away_hit := 0
+	var face_clear := 0
+	for r in rush["away"]:
+		away_hit += 1 if r > 0.0 else 0
+	for r in rush["face"]:
+		face_clear += 1 if r == 0.0 else 0
+	_say(away_hit == rush["away"].size(), "at 20 m/s the ones facing away were hit (%d of %d; at %s m/s)" % [away_hit, rush["away"].size(), str(rush["away"])])
+	_say(face_clear * 3 >= rush["face"].size() * 2, "of those facing it, most got out of the way (%d of %d; hit at %s m/s)" % [face_clear, rush["face"].size(), str(rush["face"])])
+	_say(rush["horn"][0] == 0.0, "one facing away with the horn going heard it and got out of the way (hit at %.1f m/s)" % rush["horn"][0])
 
 	_say(said == EXPECTED - 1, "every part ran (%d of %d lines)" % [said + 1, EXPECTED])
 	print("DODGE: %s (%d)" % ["PASS" if failed == 0 else "FAIL", failed])
@@ -141,6 +156,46 @@ func _car(start: Vector3, keep_going: bool) -> Dictionary:
 	return who
 
 
+## Cars at 20 m/s (45 mph), side by side 24 m apart, each down -z at one person 40 m ahead on
+## its line: "away" faces away from it, "face" faces it, "horn" faces away with its horn going.
+## Returns, for each kind, how hard each was run down (0 for not).
+func _rush(kinds: Array) -> Dictionary:
+	seed(655)
+	var cars: Array = []
+	var who: Array = []
+	for i in kinds.size():
+		var x := -108.0 + 24.0 * i
+		var car: Node3D = await _vehicle("base:sedan", Vector3(x, 0.6, 110))
+		car.freeze = false
+		var turned := Basis(Vector3.UP, PI) if kinds[i] != "face" else Basis()
+		var p := await _someone(Vector3(x, 0, 70), turned)
+		p.last_run_down = 0.0
+		cars.append(car)
+		who.append(p)
+	var t := 0.0
+	while t < 3.0:
+		for i in cars.size():
+			var car: Node3D = cars[i]
+			if car.global_position.z > 30.0:
+				car.linear_velocity = Vector3(0, car.linear_velocity.y, -20.0)
+			if kinds[i] == "horn":
+				car.horn = true
+		await get_tree().physics_frame
+		t += get_physics_process_delta_time()
+	var out := {"away": [], "face": [], "horn": []}
+	for i in kinds.size():
+		out[kinds[i]].append(snappedf(who[i].last_run_down, 0.1))
+		cars[i].queue_free()
+	return out
+
+
+## Warn whoever is in its way as its own step does, ten times a second for most of a second.
+func _warn(v: Node3D, vel: Vector3) -> void:
+	for i in 8:
+		v.warn_walkers(vel)
+		await _wait(0.1)
+
+
 func _vehicle(id: String, spot: Vector3) -> Node3D:
 	var v: Node3D = main.spawn_entity({"id": id, "xform": Transform3D(Basis(), _on(Vector3(spot.x, 0, spot.z), spot.y)), "transient": true})
 	await _wait(0.3)
@@ -148,9 +203,9 @@ func _vehicle(id: String, spot: Vector3) -> Node3D:
 	return v
 
 
-func _someone(spot: Vector3) -> Node3D:
+func _someone(spot: Vector3, facing := Basis()) -> Node3D:
 	var at := _on(spot, 0.95)
-	var who: Node3D = main.spawn_entity({"id": KIND, "xform": Transform3D(Basis(), at), "path": [at], "transient": true, "fighter": false, "nerve": 0.5})
+	var who: Node3D = main.spawn_entity({"id": KIND, "xform": Transform3D(facing, at), "path": [at], "transient": true, "fighter": false, "nerve": 0.5})
 	await _wait(0.3)
 	who.health = 1000.0
 	return who
