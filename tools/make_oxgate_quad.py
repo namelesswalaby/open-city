@@ -28,8 +28,7 @@ BREAK = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--break=
 LOT, KERB, SIDE, WALK_IN = 39.0, 43.0, 50.0, 46.9            # ...and where a walk's edge is: 3.1 m inside the square's side
 MID = 49.25                                                 # where people walk on a walk: between two of its bollards
 CARS_MOST, PAINT_MOST = 6, 40
-# Not painted yet: change the name here when a painter has finished it, and run this again (found by itself too, once its file is here).
-DORMITORY = "kit_dormitory"
+DORMITORY = "kit_dormitory"                                 # (which of its paintings each wears: tools/oxgate_painted.py)
 BOLLARD = "oxgate_campus_bollard_painted"                   # three across each walk's mouth, 1.5 m apart: a walker and a bicycle pass, a car does not
 
 SQUARES = {"oxgate_quad_%d_77" % -i: (i, 77) for i in range(-72, -66)}
@@ -87,8 +86,8 @@ def campus(at):
         if on:
             lay("Walk" + n, s * WALK_IN, -LOT, s * SIDE, SIDE)
             posts_ += [(48.5, -37.6), (50.0, -37.6)] if s > 0 else [(-48.5, -37.6)]
-    for on, x in ((west, -37.8), (east, 38.4)):             # Elm walk's two ends: the middle post and the north one; Old Main's half has the third
-        posts_ += [(x, 48.5), (x, 50.0)] if on else []
+    for on, x in ((west, -37.8), (east, 38.4)):             # Elm walk's two ends, all three posts (Old Main's half of the walk has none)
+        posts_ += [(x, 48.5), (x, 50.0), (x, 51.5)] if on else []
     if BREAK == "bollard" and at == LIBRARY:
         posts_.pop()
     q["extras"] += [("Bollard%d" % (k + 1), BOLLARD, x, z, "s") for k, (x, z) in enumerate(posts_)]
@@ -158,7 +157,7 @@ def rack(x, z, turn):
 
 
 def lawn_west():
-    """The lawn's west half: the old trees, and the path everybody cuts from the station's footbridge to Old Main's back door."""
+    """The lawn's west half: the old trees, and the path everybody cuts from the station's footbridge to Old Main."""
     q = campus(LAWN_W)
     cut = curve([(-39.0, -39.0), (-24.0, -26.5), (0.0, -5.5), (22.0, 17.0), (46.0, 47.4)])
     if BREAK == "air":
@@ -535,7 +534,11 @@ def check():
         gaps = [b - a for a, b in zip([-3.1] + got, got + [3.1])]
         if len(got) != 3 or max(gaps) > 1.7 or min(gaps) < 1.2:
             wrong.append((x, [round(g, 1) for g in gaps]))
-    ok("bollards at each walk's mouth, 1.2 to 1.7 m apart", not wrong, "3 walks" if not wrong else "%s" % wrong)
+    for x in (-7237.8, -6761.6):
+        got = sorted(b[1] - 7750 for b in bollards if abs(b[0] - x) < .5)
+        if len(got) != 3 or any(not 1.2 <= b - a <= 1.7 for a, b in zip([-3.1] + got, got + [3.1])):
+            wrong.append((x, got))
+    ok("bollards at each walk's mouth, 1.2 to 1.7 m apart", not wrong, "5 mouths" if not wrong else "%s" % wrong)
     if not bad and not BREAK:
         cost = [write(nm, q) for nm, q in made]
         b = [b for _, q in made for b in q["buildings"]]

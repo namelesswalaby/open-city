@@ -73,6 +73,10 @@ metadata/pad = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.8, 0, 50.0)
 metadata/pad = false
 
+[node name="Bollard3" parent="Buildings" instance=ExtResource("oxgate_campus_bollard_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.8, 0, 51.5)
+metadata/pad = false
+
 [node name="Lamps" type="Node3D" parent="."]
 
 [node name="Lamp1" type="Node3D" parent="Lamps"]

@@ -6,7 +6,7 @@ Poplar). It is written the way tools/make_oxgate_downtown.py writes the rest of 
 piece's own is the tables below.
 
     python tools/make_oxgate_county.py          writes the squares and their checks: OXGATE_COUNTY: PASS or FAIL
-    --break=overlap | drive | door | cell | name | gate      made faults: each must FAIL, and nothing is written
+    --break=overlap | drive | door | cell | name | gate | reach      made faults: each must FAIL, and nothing is written
 
 New squares: tools/make_region.py first, then this. The names over the shops and on the county's, the police's and the fire
 house's own blank boards are art/oxgate_county_signs.py's, from ROWS and BOARDS here.
@@ -61,6 +61,7 @@ TREES = {THIRD: [(11.4, 36.6, 6.0), (15.4, 14.6, 7.5)], COUNTY: [(36.2, 21.0, 7.
 STREET_TREES = {THIRD: "n-28 n6 s-34 s-5", COUNTY: "n-22 n25 s-30 s1.5 s24", POLICE: "n-31 n-12 s22", LOW: "n-31 n12 s-9 s28", FLATS: "n-16 n30 s-25 s8", LOTS: "n-20 n3 n31"}
 CIVIC = ("Church", "County", "Police", "Fire")              # one of each at most to a square; tools/oxgate_downtown.gd walks into them
 BOUNDS = {}                                                 # a square whose buildings are not held to its lot lines: (x0, z0, x1, z1)
+OPEN = ()                                                   # a building that is a yard as much as a house: things stand inside its outline
 HYDRANT = {}                                                # which side its hydrant is on, if not the north (-1)
 OWN, NAME, SCRIPT = "oxgate_county_", "OXGATE_COUNTY", "tools/make_oxgate_county.py"      # (tools/make_oxgate_campus.py is written by this hand too)
 RING = {LOTS: False}                                        # no streets of its own: Mill Street and Poplar stop short of the rails
@@ -274,12 +275,18 @@ def write(nm, q):
     holds = [sum(b[0].startswith(p) for b in q["buildings"]) for p in ("Shop", "Home", "Carriage")] + [sum(b[0] in CIVIC for b in q["buildings"])]
     text = re.sub(r"(?m)^metadata/holds = .*$", "metadata/holds = %s" % holds, text, count=1)
     if not RING.get(at, True):
-        text = text.replace('"street_mix": false}', '"street_mix": false, "roads": false, "pavement_ring": false}', 1)
+        text = text.replace('"street_mix": false}', '"street_mix": false, "roads": false, "pavement_ring": false%s}' % (', "paint_reach": %d' % reach(at) if reach(at) > LOT else ""), 1)
     text = re.sub(r"(?m)^(metadata/alley = .*)$", lambda m: m.group(1) + "\nmetadata/drives = %s" % json.dumps(q["drives"]), text, count=1)
     if q["marker"]:
         text = text.rstrip("\n") + "\n\n" + "\n".join(['[node name="Outside" type="Node3D" parent="."]', ''] + [l for n, x, z in q["marker"] for l in ('[node name="%s" type="Marker3D" parent="Outside"]' % n, M.put("w", x, z), "")])
     open(path, "w", encoding="utf-8", newline="\n").write(text)
     return cost
+
+
+def reach(at):
+    """How far from its middle the ground draws a square's paint (core/square.gd): to its lot line, or to its edge where it has no
+    ring of pavement and lays its own."""
+    return LOT if RING.get(at, True) or BREAK == "reach" else 50.0
 
 
 def near_line(b, line, half=1.05):
@@ -317,7 +324,7 @@ def check():
         posts = [("a lamp", (x - .2, z - .2, x + .2, z + .2)) for x, z, _ in q["lamps"]] + [(t[0][5:], (t[1] - .5, t[2] - .5, t[1] + .5, t[2] + .5)) for t in q["things"]]
         all_ = solid + bits + parked + trunks + posts
         fence = lambda n: n.startswith(("YardWall", "Fence"))
-        into = [(a[0], b[0]) for i, a in enumerate(all_) for b in all_[i + 1:] if hit(a[1], b[1]) and not (fence(a[0]) and fence(b[0])) and (a[0], b[0]) != ("Fire", "Engine")]
+        into = [(a[0], b[0]) for i, a in enumerate(all_) for b in all_[i + 1:] if hit(a[1], b[1]) and not (fence(a[0]) and fence(b[0])) and (a[0], b[0]) != ("Fire", "Engine") and a[0] not in OPEN]
         ok("nothing stands in anything else", not into, "%d things" % len(all_) if not into else "%s" % into[:4])
         x0, z0, x1, z1 = BOUNDS.get(at, (-LOT, -LOT, LOT, LOT))
         over = [n for n, b in solid + bits if b[0] < x0 - .4 or b[2] > x1 + .4 or b[1] < z0 - .4 or b[3] > z1 + .4]
@@ -333,6 +340,8 @@ def check():
         ok("at most %d parked" % CARS_MOST, len(parked) <= CARS_MOST, "%d" % len(parked))
         names = [p[0] for p in q["paint"]]
         ok("at most 40 painted rectangles, all named apart", len(names) <= 40 and len(set(names)) == len(names), "%d" % len(names))
+        unseen = [p[0] for p in q["paint"] if max(-min(p[1], p[2]), max(p[3], p[4])) > 50.0 or not RING.get(at, True) and max(-min(p[1], p[2]), max(p[3], p[4])) > reach(at)]
+        ok("the ground draws all of its paint", not unseen, "to %g m" % reach(at) if not unseen else "%s" % unseen[:4])
         for side in "ns":
             if (at, side) in ROWS:
                 r, want = D.shops(at, side), 30.0 if (at, side) == (THIRD, "s") else 78.0

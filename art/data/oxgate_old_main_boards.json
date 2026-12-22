@@ -1,0 +1,44 @@
+{
+  "bytes": 21616,
+  "triangles_drawn": 10,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 20,
+  "images": [
+    {
+      "size": [
+        256,
+        32
+      ],
+      "png_bytes": 359,
+      "video_memory_rgba8_kb": 43,
+      "video_memory_bc1_kb": 5
+    },
+    {
+      "size": [
+        1024,
+        128
+      ],
+      "png_bytes": 18656,
+      "video_memory_rgba8_kb": 683,
+      "video_memory_bc1_kb": 85
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_old_main_boards",
+  "file": "mods/base/models/oxgate_old_main_boards.glb",
+  "blender": "5.3.1",
+  "notes": "Oxgate's university: Oxgate University. Zero is its building's own. Painted: art/lib/oc_painter_signs.py."
+}

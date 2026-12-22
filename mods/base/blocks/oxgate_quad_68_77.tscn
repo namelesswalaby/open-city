@@ -4,7 +4,7 @@
 [ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
 [ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
 [ext_resource type="Script" path="res://mods/base/ways/laid_ground.gd" id="laid"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_dormitory.glb" id="kit_dormitory"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_dormitory_painted_b.glb" id="kit_dormitory_painted_b"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_dumpster_pen.glb" id="kit_dumpster_pen"]
 [ext_resource type="PackedScene" path="res://mods/base/models/oxgate_campus_bollard_painted.glb" id="oxgate_campus_bollard_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/oxgate_picnic_table_painted.glb" id="oxgate_picnic_table_painted"]
@@ -140,14 +140,14 @@ laid = [{
 
 [node name="Buildings" type="Node3D" parent="."]
 
-[node name="DormNorth" parent="Buildings" instance=ExtResource("kit_dormitory")]
+[node name="DormNorth" parent="Buildings" instance=ExtResource("kit_dormitory_painted_b")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0.0, 0, -21.0)
 metadata/pad = "dormnorth"
 metadata/height = 16.7
 metadata/walk_in = true
 metadata/about = "about 200 beds, quiet hours posted"
 
-[node name="DormSouth" parent="Buildings" instance=ExtResource("kit_dormitory")]
+[node name="DormSouth" parent="Buildings" instance=ExtResource("kit_dormitory_painted_b")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0, 27.0)
 metadata/pad = "dormsouth"
 metadata/height = 16.7
@@ -170,6 +170,10 @@ metadata/pad = false
 
 [node name="Bollard3" parent="Buildings" instance=ExtResource("oxgate_campus_bollard_painted")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38.4, 0, 50.0)
+metadata/pad = false
+
+[node name="Bollard4" parent="Buildings" instance=ExtResource("oxgate_campus_bollard_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38.4, 0, 51.5)
 metadata/pad = false
 
 [node name="Table1" parent="Buildings" instance=ExtResource("oxgate_picnic_table_painted")]

@@ -1,0 +1,6 @@
+{"size": [1024, 128], "pieces": [
+{"name": "navy paint", "rect": [576, 8, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "Office of the President sign", "rect": [8, 8, 551, 64], "wrap": false, "metres": [7.352, 0.86]},
+{"name": "iron paint", "rect": [600, 8, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "lamp glass, lit", "rect": [624, 8, 8, 8], "wrap": false, "metres": [0.08, 0.08]}
+]}
