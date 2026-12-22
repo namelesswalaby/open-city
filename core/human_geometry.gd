@@ -72,7 +72,25 @@ static func material(roles: Dictionary, painted: bool, fixed := {}) -> ShaderMat
 		plain = mat
 	return mat
 
+## --- A skin is shaped on another thread ---
+## Reading a design's file and shaping its near and far skins takes 15 to 30 ms, and walkers and a
+## train's riders used to wait for it one by one inside a step. Now `ask` works out what a person
+## needs and gives the reading and shaping to a WorkerThreadPool thread; `done` says if it is ready;
+## `take` gives it, waiting for the thread if need be. The thread (_shape) is handed plain data and
+## writes only to its own job, read here once the pool says the task is done. The two meshes, `cache`
+## and `wardrobe` are touched on the main thread only. The same skin wanted twice is shaped once.
+static var jobs := {}            # key -> {"task": WorkerThreadPool id, "job": what _shape was handed, and once done its "out"}
+static var stats := {"threads": 0, "waited": 0, "main": 0, "worst_wait_ms": 0.0}      # (for the checks: shaped on a thread, of those waited for, shaped on the main thread)
+static var _spare: Array = []    # tasks whose skin the main thread shaped itself, still to be waited for
+static var on_main := OS.get_cmdline_user_args().has("--skins-break=main")   # tests only: shaped on the main thread, as it was
+static var stall_ms := 0         # tests only: each job takes this much longer, so people are taken away while it runs
+
+
 static func load_design(folder: String, id: int, choices: Dictionary, cabin := false, fit: Array = [], build := AUTHORED, form := 0.0, curves := Vector3.ONE, power := 1.0) -> Dictionary:
+	return take(ask(folder, id, choices, cabin, fit, build, form, curves, power))
+
+
+static func ask(folder: String, id: int, choices: Dictionary, cabin := false, fit: Array = [], build := AUTHORED, form := 0.0, curves := Vector3.ONE, power := 1.0) -> String:
 	var stem := folder.path_join("%02d.json" % id)
 	var pieces := []
 	if id == 0:
@@ -89,15 +107,109 @@ static func load_design(folder: String, id: int, choices: Dictionary, cabin := f
 		key_name += "|power%.2f" % power
 	if form > 0.0:
 		key_name += "|form%.2f|%.2f,%.2f,%.2f" % [form, curves.x, curves.y, curves.z]
-	if cache.has(key_name):
-		return cache[key_name]
-	if not FileAccess.file_exists(stem):
+	if cache.has(key_name) or jobs.has(key_name):
+		return key_name
+	var job := {"stem": stem, "folder": folder, "pieces": pieces, "cabin": cabin, "fit": fit.duplicate(), "build": build, "form": form,
+		"curves": curves, "power": power, "wardrobe": wardrobe.get(folder), "stall": stall_ms,
+		"lock": Mutex.new(), "claimed": false}
+	var task := -1
+	if on_main:
+		stats["main"] += 1
+		_shape(job)
+	else:
+		stats["threads"] += 1
+		task = WorkerThreadPool.add_task(_shape_on_thread.bind(job), false, "skin " + stem.get_file())
+	jobs[key_name] = {"task": task, "job": job}
+	_clear_spare(false)
+	return key_name
+
+
+static func done(key_name: String) -> bool:
+	return not jobs.has(key_name) or int(jobs[key_name]["task"]) < 0 or WorkerThreadPool.is_task_completed(int(jobs[key_name]["task"]))
+
+
+## The design, or {} if its files are missing or wrong.
+static func take(key_name: String) -> Dictionary:
+	if not jobs.has(key_name):
+		return cache.get(key_name, {})
+	var task := int(jobs[key_name]["task"])
+	var job: Dictionary = jobs[key_name]["job"]
+	if task >= 0:
+		if not WorkerThreadPool.is_task_completed(task):
+			var began := Time.get_ticks_usec()
+			if _claim(job):                      # (still in the queue, perhaps behind a square's heights: shaped here and now)
+				_shape(job)
+				_spare.append(task)
+			else:
+				WorkerThreadPool.wait_for_task_completion(task)
+			stats["waited"] += 1
+			stats["worst_wait_ms"] = maxf(stats["worst_wait_ms"], (Time.get_ticks_usec() - began) / 1000.0)
+		else:
+			WorkerThreadPool.wait_for_task_completion(task)      # (every task is waited for once, or the pool keeps it)
+	jobs.erase(key_name)
+	if job["wardrobe"] is Dictionary:
+		wardrobe[job["folder"]] = job["wardrobe"]
+	var item: Dictionary = job.get("out", {})
+	if item.is_empty():
 		return {}
+	for level in ["near", "far"]:
+		item[level] = _mesh_of(item[level])
+	cache[key_name] = item
+	return item
+
+
+## None left running as the program quits (core/mod_loader.gd, _exit_tree).
+static func wait_all() -> void:
+	for key_name in jobs:
+		if int(jobs[key_name]["task"]) >= 0:
+			WorkerThreadPool.wait_for_task_completion(int(jobs[key_name]["task"]))
+	jobs.clear()
+	_clear_spare(true)
+
+
+static func _clear_spare(wait: bool) -> void:
+	for i in range(_spare.size() - 1, -1, -1):
+		if wait or WorkerThreadPool.is_task_completed(_spare[i]):
+			WorkerThreadPool.wait_for_task_completion(_spare[i])
+			_spare.remove_at(i)
+
+
+## Whoever asks first shapes it: the pool's thread, or the main thread wanting it before a thread was free.
+static func _claim(job: Dictionary) -> bool:
+	var lock: Mutex = job["lock"]
+	lock.lock()
+	var mine: bool = not job["claimed"]
+	job["claimed"] = true
+	lock.unlock()
+	return mine
+
+
+static func _shape_on_thread(job: Dictionary) -> void:
+	if _claim(job):
+		_shape(job)
+
+
+## On a WorkerThreadPool thread. Nothing of the scene, and none of this script's static variables: only `job`.
+static func _shape(job: Dictionary) -> void:
+	if int(job["stall"]) > 0:
+		OS.delay_msec(int(job["stall"]))
+	var stem: String = job["stem"]
+	var pieces: Array = job["pieces"]
+	var cabin: bool = job["cabin"]
+	var fit: Array = job["fit"]
+	var build: Vector2 = job["build"]
+	var form: float = job["form"]
+	var curves: Vector3 = job["curves"]
+	var power: float = job["power"]
+	if not FileAccess.file_exists(stem):
+		return
 	var item = JSON.parse_string(FileAccess.get_file_as_string(stem))
 	if not item is Dictionary:
-		return {}
-	if not pieces.is_empty() and not wardrobe.has(folder):
-		wardrobe[folder] = JSON.parse_string(FileAccess.get_file_as_string(folder.path_join("pieces.json")))
+		return
+	if not pieces.is_empty() and not job["wardrobe"] is Dictionary:
+		job["wardrobe"] = JSON.parse_string(FileAccess.get_file_as_string(str(job["folder"]).path_join("pieces.json")))
+		if not job["wardrobe"] is Dictionary:
+			return
 	# Fit once per design, before computing face normals. Keep the same
 	# pivots and upper body taper across both levels of detail.
 	var span_ratio := 1.0
@@ -153,14 +265,13 @@ static func load_design(folder: String, id: int, choices: Dictionary, cabin := f
 				for part in ["thigh", "shin", "shoe"]:
 					names.erase(part + side)
 		if not builder.add_parts(item[level], names):
-			return {}
-		if not pieces.is_empty() and not builder.add_parts(wardrobe[folder], pieces, BONES.find("head")):
-			return {}
+			return
+		if not pieces.is_empty() and not builder.add_parts(job["wardrobe"], pieces, BONES.find("head")):
+			return
 		if level == "near" and not cabin:
 			item.bounds = builder.bounds
 		item[level] = builder.finish()
-	cache[key_name] = item
-	return item
+	job["out"] = item
 
 const SHOULDERS_IN := 0.9
 const HIPS_OUT := 1.07
@@ -431,7 +542,7 @@ func add_parts(src: Dictionary, names: Array, mount := -1) -> bool:
 			join_neck(palette[tone], uv[tone])
 	return true
 
-func finish() -> ArrayMesh:
+func finish() -> Array:
 	var array := []
 	array.resize(Mesh.ARRAY_MAX)
 	array[Mesh.ARRAY_VERTEX] = points
@@ -440,6 +551,9 @@ func finish() -> ArrayMesh:
 	array[Mesh.ARRAY_TEX_UV] = tags
 	array[Mesh.ARRAY_BONES] = bones
 	array[Mesh.ARRAY_WEIGHTS] = weights
+	return array
+
+static func _mesh_of(array: Array) -> ArrayMesh:
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, array)
 	return mesh

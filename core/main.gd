@@ -1588,6 +1588,11 @@ func _ready() -> void:
 			playercrowd.run(self)
 		elif arg == "--stepsplit":      # tool: a physics step split into scripts and the rest (Jolt, navigation), once a second, beside any tour (tools/step_split.gd)
 			add_child(load("res://tools/step_split.gd").new())
+		elif arg.begins_with("--coresbench="):      # tool: what a busy street, a drive through it and the first minute cost a frame and the main thread, in a window (tools/cores_bench.gd; item 374), then quit
+			Net.no_capture = true
+			var coresbench: Node = load("res://tools/cores_bench.gd").new()
+			add_child(coresbench)
+			coresbench.run(self)
 		elif arg == "--stepcost":       # check: what each script costs a physics step at downtown, the Yards, the portal and in country, and a ceiling on downtown's median (tools/step_cost.gd; item 464), then quit
 			Net.no_capture = true
 			var stepcost: Node = load("res://tools/step_cost.gd").new()

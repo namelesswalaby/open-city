@@ -45,9 +45,10 @@ const LIMP_BONES := {
 	"shin_l": ["shin_l", "shoe_l"], "shin_r": ["shin_r", "shoe_r"]
 }
 
-func install(f, config: Dictionary, street: bool, fixed: Dictionary) -> bool:
-	wardrobe = not street
-	style = 1 + f.number_for(f.pick, "street body") % int(config.count) if street else 0
+## The skin a figure will wear, as `Geometry.ask` has it: {"key", "style", ...}. The figure keeps this
+## until the skin is shaped (core/figure.gd, _skin_ask), then hands it to `install`.
+static func choose(f, config: Dictionary, street: bool, fixed: Dictionary) -> Dictionary:
+	var style: int = 1 + f.number_for(f.pick, "street body") % int(config.count) if street else 0
 	var path: String = f.mod_dir.path_join(config.folder)
 	var fit: Array = config.get("shoulder_fit", {}).get("%02d" % style, [])
 	var builds: Array = config.get("builds", {}).get("%02d" % style, [])
@@ -79,7 +80,16 @@ func install(f, config: Dictionary, street: bool, fixed: Dictionary) -> bool:
 	var jock: Dictionary = config.get("jock", {})
 	if Geometry.athlete(build) > 0.0 and f.number_for(f.pick, "strong jock") % 1000 < int(float(jock.get("strong_share", 0.0)) * 1000.0):
 		power = float(jock.get("strong", 1.0))
-	design = Geometry.load_design(path, style, f.look, false, fit, build, form, curves, power)
+	# (The body's own meshes, listed now: what it holds by the time the skin is ready stays in sight.)
+	return {"key": Geometry.ask(path, style, f.look, false, fit, build, form, curves, power), "style": style, "config": config, "street": street,
+		"fixed": fixed, "meshes": f._model.find_children("*", "MeshInstance3D", true, false)}
+
+
+func install(f, ask: Dictionary) -> bool:
+	var config: Dictionary = ask["config"]
+	wardrobe = not ask["street"]
+	style = ask["style"]
+	design = Geometry.take(ask["key"])
 	if design.is_empty():
 		surface.free()
 		return false
@@ -93,8 +103,11 @@ func install(f, config: Dictionary, street: bool, fixed: Dictionary) -> bool:
 	seat_time = maxf(0.12, float(settings.get("time", 0.35)))
 	scale = f.size
 	clock = (f.pick % 101) * 0.237
-	build_skin(Geometry.material(f.roles, wardrobe, fixed))
-	for node in f._model.find_children("*", "MeshInstance3D", true, false):
+	build_skin(Geometry.material(f.roles, wardrobe, ask["fixed"]))
+	for node in ask["meshes"]:
+		if not is_instance_valid(node):
+			continue
+		surface.transparency = node.transparency      # (someone still coming in see-through: core/fade_in.gd)
 		original[node] = node.layers
 		_set_layers(node, 0)
 	fit_limp(f)

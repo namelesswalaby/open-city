@@ -548,6 +548,7 @@ func _exit_tree() -> void:
 		if out:
 			out.free()
 	_model_jobs.clear()
+	(load("res://core/human_geometry.gd") as GDScript).wait_all()      # (nor a person's skin; loaded here, since what it preloads names Mods)
 	for path in _models:
 		if _models[path]:
 			_models[path].free()

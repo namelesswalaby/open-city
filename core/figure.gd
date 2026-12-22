@@ -58,7 +58,12 @@ const Aboard := preload("res://core/aboard.gd")      # (what carries the body: s
 const KICK_TIME := 0.16          # seconds for a shot's kick to settle
 
 var def: Dictionary = {}
-var human: HumanRig
+var human: HumanRig:             # the skin, or null for a figure without one. Whoever reads it gets it finished.
+	get:
+		if not _skin_ask.is_empty():
+			_put_skin()
+		return human
+var _skin_ask: Dictionary = {}   # the skin still being shaped on another thread (HumanRig.choose), or {} (see _skin_waits)
 var step_metres := 0.0
 var motion: PersonMotion
 var parts: Dictionary = {}       # part name -> Node3D
@@ -147,12 +152,9 @@ func build(figure_id: String, colors: Dictionary = {}, o: Dictionary = {}) -> bo
 	if def.has("motion"):
 		motion = PersonMotion.new(parts, def["motion"], number_for(pick, "motion"))
 	if def.has("human_rig") and not o.get("mechanical", false) and DisplayServer.get_name() != "headless":
-		human = HumanRig.new()
-		if human.install(self, def.human_rig, bool(o.get("street_looks", false)), o.get("fixed", {})):
-			add_child(human)
-		else:
-			human.free()
-			human = null
+		_skin_ask = HumanRig.choose(self, def.human_rig, bool(o.get("street_looks", false)), o.get("fixed", {}))
+		if HumanRig.Geometry.done(_skin_ask["key"]):      # (somebody has worn it before)
+			_put_skin()
 	var near: Dictionary = def.get("near", {})
 	for part_name in near:
 		var g := parts.get(part_name) as GeometryInstance3D
@@ -213,6 +215,9 @@ func carrier() -> Node3D:
 func _process(delta: float) -> void:
 	if parts.is_empty() or DisplayServer.get_name() == "headless" or not is_visible_in_tree():
 		return
+	if _skin_waits():
+		animate(delta)
+		return
 	if human != null:
 		if _out_of_view():
 			_unseen += delta              # (perf/overnight: no limbs worked out for nobody to see; the time is kept)
@@ -221,6 +226,45 @@ func _process(delta: float) -> void:
 		_unseen = 0.0
 	else:
 		animate(delta)
+
+
+## A skin nobody has worn yet is read and shaped on another thread (core/human_geometry.gd), a few
+## frames' work. Until it is ready the figure shows its own plain parts, which move the same way. That
+## is seen by nobody: a person in the camera's view within SKIN_NEAR metres gets the skin at once,
+## waited for, as it always was. So does whoever reads `human` (a fall, a wound, a severed limb).
+## SKINS_USEC of each frame goes on putting ready skins on, so a train's sixteen do not come together.
+const SKIN_NEAR := 40.0
+const SKINS_USEC := 1500
+static var _skins_frame := -1
+static var _skins_spent := 0
+
+
+func _skin_waits() -> bool:
+	if _skin_ask.is_empty():
+		return false
+	var frame := Engine.get_process_frames()
+	if frame != _skins_frame:
+		_skins_frame = frame
+		_skins_spent = 0
+	var cam := get_viewport().get_camera_3d()
+	var near := cam != null and cam.global_position.distance_squared_to(global_position) < SKIN_NEAR * SKIN_NEAR and not _outside_view()
+	if not near and (_skins_spent >= SKINS_USEC or not HumanRig.Geometry.done(_skin_ask["key"])):
+		return true
+	_put_skin()
+	return false
+
+
+func _put_skin() -> void:
+	var ask := _skin_ask
+	_skin_ask = {}                       # (first: install and the lines below read `human`)
+	var began := Time.get_ticks_usec()
+	var rig := HumanRig.new()
+	if rig.install(self, ask):
+		human = rig
+		add_child(rig)
+	else:
+		rig.free()
+	_skins_spent += Time.get_ticks_usec() - began
 
 
 ## perf/overnight: a person walking, standing or sat down plainly, well out of the camera's view, is not posed this frame:
@@ -246,6 +290,11 @@ func _out_of_view() -> bool:
 		return false
 	if _unseen > 1.0:
 		return false                       # (a pose a second at least, whatever: nothing drifts far)
+	return _outside_view()
+
+
+## More than OUT_MARGIN m outside what the camera sees.
+func _outside_view() -> bool:
 	var frame := Engine.get_process_frames()
 	if frame != _planes_frame:
 		_planes_frame = frame
