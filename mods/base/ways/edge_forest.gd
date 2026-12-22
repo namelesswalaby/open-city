@@ -24,6 +24,7 @@ var wanted := {}
 var last: Array[Vector2i] = []
 var rng := RandomNumberGenerator.new()
 var canopy: Array[Mesh] = []
+var forest_whole := "--forest-whole" in OS.get_cmdline_user_args()      # (every far tree its whole model, as before Windows 694)
 var kinds: Array
 var refresh := 0
 var mouths := []
@@ -263,8 +264,59 @@ func _stand(k: Vector2i, outside: bool, level: int, spots: Array) -> void:
 			spots.append([Vector3(p.x, y, p.y), h, turn])
 
 
+# Past half a kilometre a tree is a few points tall: one plain crown for all four kinds, as tall and
+# as wide as the tree it stands for and in its leaf's colour, so a tile is one draw and a tree 20
+# triangles, not four and 94. Ten high, its foot at 0 (the batch's shader thickens what lies within
+# 0.2 of the axis).
+var crown: ArrayMesh = null
+
+func _crown() -> ArrayMesh:
+	if crown != null:
+		return crown
+	const SIDES := 5
+	var rings := [[1.2, 1.1], [4.2, 3.3], [7.6, 2.0]]        # height, radius; and the tip at 10
+	var s := SurfaceTool.new()
+	s.begin(Mesh.PRIMITIVE_TRIANGLES)
+	s.set_smooth_group(-1)
+	var at := func(ring: int, i: int) -> Vector3:
+		if ring >= rings.size():
+			return Vector3.UP * 10.0
+		return Vector3(rings[ring][1], rings[ring][0], 0).rotated(Vector3.UP, TAU * (i + 0.5 * (ring % 2)) / SIDES)
+	for ring in rings.size():
+		for i in SIDES:
+			var a: Vector3 = at.call(ring, i)
+			var b: Vector3 = at.call(ring, i + 1)
+			var c: Vector3 = at.call(ring + 1, i)
+			var d: Vector3 = at.call(ring + 1, i + 1)
+			var faces := [[a, c, b], [b, c, d]] if ring + 1 < rings.size() else [[a, c, b]]
+			for f: Array in faces:
+				for p: Vector3 in f:
+					s.set_color(Color(0.74, 0.74, 0.74, 1.0) if ring == 0 else Color(1, 1, 1, 1))
+					s.add_vertex(p)
+	s.generate_normals()
+	crown = s.commit()
+	crown.surface_set_material(0, Batch.material())
+	return crown
+
+
 # No collision or shadow casters beyond the near playable tiles.
 func _draw_stand(root: Node3D, spots: Array, level: int) -> void:
+	if level < 2 and not forest_whole and not spots.is_empty():
+		var places := []
+		var leaves := []
+		var plain := _crown()
+		var thin: float = [1.65, 1.23][level]
+		for i in spots.size():
+			var kind: Dictionary = kinds[i % 4]
+			var box: AABB = city.flat_model(kind.path, city.TREE_FLAT).get_aabb()
+			var h: float = spots[i][1]
+			var w: float = h / box.end.y * kind.width * thin * maxf(box.size.x, box.size.z) / plain.get_aabb().size.x
+			places.append(Transform3D(Basis(Vector3.UP, spots[i][2]).scaled(Vector3(w, h / 10.0, w)), spots[i][0]))
+			leaves.append(city.tree_tint(kinds, i))
+		var stand := Batch.many(plain, places, leaves)
+		stand.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		root.add_child(stand)
+		return
 	var batches := [[], [], [], []]
 	var colors := [[], [], [], []]
 	var width: float = [1.65, 1.23, 1.0][level]
