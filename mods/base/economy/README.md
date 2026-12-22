@@ -11,6 +11,7 @@ amount, so nothing is minted. `core/bank.gd` is the bank (item 325). The rule `b
 | `money.json` | the money itself | `core/economy.gd`, `core/bank.gd` |
 | `trades.json` | each trade's till by the hour | `core/economy.gd` |
 | `bank.json` | the bank's hours, drawer, vault, alarm and vans | `core/bank.gd` |
+| `branches.json` | any building a branch: its money, counter, vault, staff and alarm | `core/bank.gd`, `core/bank_branches.gd` |
 | `work.json` | work picked up at its place | `core/bank.gd` |
 
 A mod's file of the same name replaces only the keys it names, whole; a mod's `work` adds jobs, or
@@ -78,6 +79,34 @@ The trade names are those of `hours/shops.json`, which says when each opens and 
 | `doors.least` | harm | 20 | a hit smaller than this does nothing to them |
 | `crew` | people | 2 | armed crew aboard when no player has signed on |
 | `spill` | bundles | 6 | how many bundles of cash it spills when forced |
+
+## Every key: branches.json
+
+Any building a branch of the bank (item 794; `core/bank.gd` "(e) branches", `core/bank_branches.gd`). An
+account is the player's, not a branch's: paid in at one branch, paid out at any. A map or block places a
+branch with a Node3D whose metadata `bank_branch` is the branch's id; the places below are in that node's
+frame, in metres (x right, y up, -z ahead). Branch `bank` is Open City Bank's own: its money stays
+bank.json's, only its places are read here.
+
+| key | unit | default | what it does |
+|---|---|---|---|
+| `use` | record | {} | what the use key does at a counter |
+| `use.withdraw` | money | 100 | drawn out at a press when the purse is empty (with cash, the whole purse is paid in) |
+| `use.hold_secs` | seconds | 3.0 | the drawer's 'rate' runs this long for each press with a weapon in hand |
+| `words.deposit` | text | "" (nothing said) | paid in: `{title}`, `{amount}`, `{account}` |
+| `words.withdraw` | text | "" (nothing said) | paid out: `{title}`, `{amount}`, `{account}` |
+| `words.empty` | text | "" (nothing said) | nothing to pay in, nothing in the account to pay out |
+| `words.shut` | text | "" (nothing said) | the counter is out of its hours: `{opens}` |
+| `words.hold_up` | text | "" (nothing said) | the teller hands over the drawer: `{amount}` |
+| `words.drawer_dry` | text | "" (nothing said) | held up with the drawer empty |
+| `words.far` | text | "" (nothing said) | asked from away from that counter |
+| `branches` | record | {} | branch id -> the branch; its `title`, `hours`, `drawer`, `vault` and `alarm` as bank.json's, its own money in `drawer:<id>` and `vault:<id>` |
+| `counter` | record | {} | the counter: `at` [x, y, z] and `reach` (metres, 2.2) |
+| `vault_at` | record | {} | the vault's door: `at` and `reach` |
+| `staff` | list | [] | the people behind it, each a record |
+| `staff.job` | text | "staff" | what they do there |
+| `staff.yaw` | degrees | 0 | which way they face |
+| `alarm_at` | [x, y, z] | [0, 2.5, -3] | where its alarm bell hangs |
 
 ## Every key: work.json
 

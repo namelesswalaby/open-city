@@ -77,6 +77,7 @@ var trains: Node                 # trains on the map's lines; see core/trains.gd
 var freight: Node                # freight trains a map file places on open ground; see core/freight.gd
 var barks: Node                  # lines people say unasked, over the head, on every machine in earshot (core/barks.gd; docs/people.md Job 7)
 var flybys: Node                 # planes overhead, flown by a pilot that sees ahead; see core/flybys.gd (item 300)
+var bank_branches: Node          # core/bank_branches.gd: any building a bank branch (item 794)
 var purse_loss: Node             # core/purse_loss.gd: a death drops the purse's share, an arrest gives it to the police (item 497)
 var staff_line: Node             # core/staff_line.gd: a staff-only line's riders, passes and security line (item 355)
 var ads: Node                    # billboards and posters, from mods/*/ads/ (core/ads.gd; item 330)
@@ -225,6 +226,10 @@ func _ready() -> void:
 	purse_loss.name = "PurseLoss"
 	add_child(purse_loss)
 	purse_loss.setup(self)
+	bank_branches = load("res://core/bank_branches.gd").new()      # any building a bank branch: its counter, the account shared (core/bank_branches.gd; item 794)
+	bank_branches.name = "BankBranches"
+	add_child(bank_branches)
+	bank_branches.setup(self)
 	ads = load("res://core/ads.gd").new()      # billboards and posters, picked by the clock and the place (core/ads.gd; item 330)
 	ads.name = "Ads"
 	add_child(ads)
@@ -600,6 +605,11 @@ func _ready() -> void:
 			court_tool.name = "CourtTool"
 			add_child(court_tool)
 			court_tool.run(self)
+		elif arg == "--branches":       # check, both halves (host and a guest): a second bank branch takes a deposit the first pays out, and is held up (tools/bank_branches.gd; item 794), then quit
+			var branch_tool: Node = load("res://tools/bank_branches.gd").new()
+			branch_tool.name = "BranchTool"
+			add_child(branch_tool)
+			branch_tool.run(self)
 		elif arg == "--purseloss":      # check, both halves (host and a guest): the purse lost on a death and an arrest, the account kept (tools/purse_loss.gd; item 497), then quit
 			var purse_tool: Node = load("res://tools/purse_loss.gd").new()
 			purse_tool.name = "PurseLossTool"

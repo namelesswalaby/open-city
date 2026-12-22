@@ -51,7 +51,7 @@ func setup(files: Dictionary) -> void:
 static func _from_mods() -> Dictionary:
 	var tree := Engine.get_main_loop() as SceneTree
 	var mods: Node = tree.root.get_node_or_null("Mods") if tree else null
-	var out := {"money": {}, "trades": {}, "bank": {}, "work": {}, "shops": HOURS.file("shops")}
+	var out := {"money": {}, "trades": {}, "bank": {}, "branches": {}, "work": {}, "shops": HOURS.file("shops")}
 	if mods == null:
 		return out
 	var all: Dictionary = mods.data(FOLDER)
