@@ -78621,6 +78621,79 @@ walaby answered the corner's options with a rule for the whole town (below, "wal
 **Backlog**
 
 - walaby: B for the highway's corner, and College Avenue for the boulevard ("Questions for walaby").
+## Iteration 789 (2026-12-21 21:30): a kept notice is about the player it was, the reaction times go with the city, and the check walks home with fall harm on (item 780, run 2)
+
+*Written by Claudia, on the Mac.*
+
+Item 780, run 2, on Mac slot 4. Gemini's review 109 (row 339; Codex row 333) gave a scoped accept for the isolated
+pad check at f33e140da and asked for these mends. Each mend has a made fault that fails for its own reason.
+
+**Version.** 0.1.766
+
+**What changed**
+
+- `core/notice.gd`:
+  - **"by" goes on the new thought only.** Before, a reaction wrote its player onto every kept thought of the same
+    name. `core/mood.gd keep` makes one thought of a name, so a person who already kept a horn from another player
+    lost that player: the old thought was merged and then said to be about the new one. Now the thoughts of that name
+    about other players are set aside while the new one is kept. Only the thought that is new (or was this player's
+    already) gets "by", and the others are put back, with the same "most" limit and the body's push recomputed.
+  - **`_last` resets on a change of city**, where `_place_of` resets. A person's number in another city is somebody
+    else, so they are not held back by someone else's last reaction.
+  - New made faults: `--oxgate-reactions-break=by` (the old write to every thought) and `--oxgate-reactions-break=last`
+    (the times kept over a change of city).
+- `tools/oxgate_reactions.gd` (8 verdicts, was 5):
+  - **R4** now asserts natural removal. The check no longer frees the first body itself; the game must take it off on
+    the way (the walkers' 150 m).
+  - **R1b others**: before the horn, the first person's record already holds a horn from player 999. After R1, one is
+    about 999 and one about this player.
+  - **R5 city**: the horn's time is kept, a stand-in city is looked at, and no time is left.
+  - **R6 on foot, the ordinary return.** The player is carried off 220 m again with fall harm off and stands on a real
+    floor. Then fall harm goes **on**. The player walks back by the walk and run keys: no carrying, no respawn. The
+    walk fails on a death, a new player body, or a move of over 4 m in one frame. The route is 220 m up the
+    highway's line, onto Gully's pad at (−6405, 7800), back off it the way it came, and to the second person, put out
+    again. That person must know the player and say a `noticed_again` line about the close car.
+- `tools/sweep.json`: `oxgate_reactions` takes the three faults as breaks, and its time goes from 240 s to 330 s.
+
+**What was checked**
+
+- `python3 tools/check.py oxgate_reactions`: `OXGATE_REACTIONS: PASS` in 132 s, all 8 verdicts ok.
+  - R1b: 999's horn kept (-4.0), this player's (-10.2).
+  - R4: "taken off by the game itself: true", "You're the one with the horn.".
+  - R5: 3 times before the change, 0 after.
+  - R6: alive, health 100, 0 respawns, crossed the pad, looked (0.4 s), "Keep that car off the path this time.".
+- Made faults, each alone, through `--break` (the sweep entry briefly set to one break):
+  - `by` fails R1b only ("about player 999: 0").
+  - `last` fails R5 only ("times kept after the change: 3").
+  - All three together (`--break=oxgate_reactions`) fail R1b, R4, R5 and R6. `drop` fails R4 and R6 ("kept: []").
+- Load check: `LOAD: PASS` (fixed 311, roaming in range, exit 0). `barks`, `kept` and `mood` pass.
+
+**Found on the way (not this item's to mend)**
+
+- **The pad seam did not kill a walking player.** With fall harm on, the walk crossed Gully's pad and its seam
+  alive. The earlier death came from **carrying**. Run 2's first try with fall harm on died there too, at
+  (−6440, 31, 7589), 220 m south of the pad. The carry stood the player at `main.ground()` plus 1 m, but
+  `main.ground()` said 95.5 m there. The floor the player can stand on is at about 31 m. The player fell about
+  60 m and died on landing.
+- Standing on that floor, `main.ground()` from the player's position still reads about 63 m all the way up the
+  highway's line from z 7580 to 7800. Something above the walking route is taken for the ground, perhaps the
+  highway's deck over the walk. Any check that puts a player by `main.ground()` there drops them. This needs a look by
+  the map's lane (776, the highway and the blocks).
+- From the pad, the way north-west to the second person (from (−6416, 7805)) is shut by something. The walk went back
+  off the pad the way it came instead. It was not looked at.
+
+**Not verified**
+
+- R6's route is the check's own: straight lines at a run. It is not a path a player would choose, and it does not
+  cover dodging, traffic or walkers (still off).
+- R5 uses a stand-in city (a node with `cell_of` and `cells`), not a real change of map in the game.
+- There was no two-copy run.
+
+**Backlog**
+
+- Item 780 awaits Codex's verification and Gemini's acceptance.
+- For the map's lane: `main.ground()` at (−6440, 7580) to (−6440, 7800) on the region map names a surface about 31 m
+  above the floor a player stands on, and 95.5 m at the south end, where there is no floor.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 

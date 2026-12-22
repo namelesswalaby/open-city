@@ -8,14 +8,19 @@ extends RefCounted
 ## has on the street; every number is the data file's. Nothing is ticked out of sight: the kept
 ## thought is read (and so pruned) only when the person is out again.
 ## Events (host): person_noticed {entity, event, do, by} (core/barks.gd says the bark).
-## Made fault: --oxgate-reactions-break=drop (the kept notice thoughts are dropped when the body goes:
-## tools/oxgate_reactions.gd must FAIL).
+## Made faults (tools/oxgate_reactions.gd must FAIL on each):
+##     --oxgate-reactions-break=drop   the kept notice thoughts are dropped when the body goes
+##     --oxgate-reactions-break=by     "by" is written on every kept thought of that name, the old one
+##                                     about another player too (the mend of run 2 undone)
+##     --oxgate-reactions-break=last   the times of the last reactions are kept over a change of city
 
 const Mood := preload("res://core/mood.gd")
 
 const THOUGHTS := ["honked_at", "driven_at", "walked_up"]
 
 static var break_drop := OS.get_cmdline_user_args().has("--oxgate-reactions-break=drop")
+static var break_by := OS.get_cmdline_user_args().has("--oxgate-reactions-break=by")
+static var break_last := OS.get_cmdline_user_args().has("--oxgate-reactions-break=last")
 static var stats := {"honked_at": 0, "driven_at": 0, "walked_up": 0, "noticed_again": 0, "dropped": 0}
 static var _conf: Dictionary = {}
 static var _place_of: Dictionary = {}    # cell -> whether it is one of the places (for the city it was worked out on)
@@ -39,6 +44,8 @@ static func in_place(city: Node, at: Vector3) -> bool:
 	if not is_same(_place_city, city):
 		_place_city = city
 		_place_of = {}
+		if not break_last:
+			_last = {}                   # (a person's number in another city is somebody else)
 	var cell: Vector2i = city.cell_of(at)
 	if _place_of.has(cell):
 		return _place_of[cell]
@@ -127,11 +134,36 @@ static func _react(people: Node, who: int, body: Node3D, peer: int, event: Strin
 		_turn(body, from, float(c.get("look_secs", 3.0)))
 	stats[event] += 1
 	body.mood_on = true              # (a player is within "see_within", well inside the mood's "near")
-	Mood.feel(body, event)           # (kept by people.gd _thought, with its hours from moods.json)
+	# The same thought about another player is set aside while this one is kept (core/mood.gd keep
+	# makes one thought of a name), so it is neither merged with this one nor said to be about them.
 	var r: Dictionary = people.cast.get(who, {})
-	for th in r.get("thoughts", []):
-		if str(th.get("id", "")) == event:
-			th["by"] = peer                # (about this player: the newest one it was)
+	var others: Array = []
+	var had: Array = []
+	if r.get("thoughts") is Array and not break_by:
+		var list: Array = r["thoughts"]
+		for i in range(list.size() - 1, -1, -1):
+			if str(list[i].get("id", "")) == event and list[i].has("by") and int(list[i]["by"]) != peer:
+				others.append(list[i])
+				list.remove_at(i)
+		had = list.duplicate()           # (the same dictionaries: what is new after the feel is this one)
+	Mood.feel(body, event)           # (kept by people.gd _thought, with its hours from moods.json)
+	r = people.cast.get(who, {})
+	if r.get("thoughts") is Array:
+		var list: Array = r["thoughts"]
+		for th in list:
+			if str(th.get("id", "")) == event and (break_by or not th.has("by") or not had.any(func(o): return is_same(o, th))):
+				th["by"] = peer            # (the one just kept: about this player)
+		for th in others:
+			list.append(th)              # (put back as they were; past "most" the one ending first goes)
+		var most := int(Mood.kept_conf().get("most", 4))
+		while list.size() > most:
+			var first := 0
+			for i in list.size():
+				if float(list[i]["until_hour"]) < float(list[first]["until_hour"]):
+					first = i
+			list.remove_at(first)
+		if not others.is_empty():
+			body.kept = Mood.kept_offset(list, Mood.game_hour())    # (their push, with the ones put back)
 	var seen: Dictionary = body.get_meta("noticed", {})
 	seen[peer] = true                # (met in this life: not "again")
 	body.set_meta("noticed", seen)

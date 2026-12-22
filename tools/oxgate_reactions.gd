@@ -14,10 +14,19 @@ extends Node
 ##   R4 again   the player walks off 250 m up the highway (carried along the ground, within the stream distance), the first
 ##              is taken off the street unseen (the body freed, as the pavement script does), and put out
 ##              again where they were as the player walks back: the new body knows the player, turns to
-##              look and says a noticed_again line about the horn
+##              look and says a noticed_again line about the horn. The game must take the first off by itself
+##              on the way (the walkers' 150 m): the check no longer frees the body for it
+##   R1b others the first already kept a horn from another player (999) before R1: after R1 that one is
+##              still about 999, and the new one about this player (made fault: --oxgate-reactions-break=by)
+##   R5 city    the times of the last reactions are let go when the city changes, as the places are
+##              (made fault: --oxgate-reactions-break=last)
+##   R6 on foot fall harm back on: carried off 220 m again, the player walks back by the walk and run keys
+##              (no carrying, no respawn), over Gully's pad, alive the whole way, and the second person,
+##              put out again, knows them and says a noticed_again line about the close car
 ## Ends with OXGATE_REACTIONS: PASS or FAIL.
 
 const Notice := preload("res://core/notice.gd")
+const Mood := preload("res://core/mood.gd")
 
 var main: Node
 var people: Node
@@ -26,19 +35,21 @@ var peer := 0
 var failed := 0
 var said := 0
 var barks: Dictionary = {}       # instance id -> [[event, line]]
+var respawns := 0
 
 
 func run(m: Node) -> void:
 	main = m
-	get_tree().create_timer(200.0).timeout.connect(func():
+	get_tree().create_timer(300.0).timeout.connect(func():
 		print("OXGATE_REACTIONS: FAIL (timed out)")
 		get_tree().quit(1))
-	if Notice.break_drop:
-		print("OXGATE_REACTIONS with a fault made on purpose: drop")
+	for b in ["drop", "by", "last"]:
+		if OS.get_cmdline_user_args().has("--oxgate-reactions-break=" + b):
+			print("OXGATE_REACTIONS with a fault made on purpose: " + b)
 	for rule in ["base:pedestrians", "base:traffic", "base:police", "base:dodging"]:
 		Rules.set_value(rule, 0)
 	Rules.set_value("base:time_of_day", 12.0)
-	Rules.set_value("base:fall_harm", false)       # (the player is carried over the ground's ups and downs: not a fall)
+	Rules.set_value("base:fall_harm", false)       # (the player is carried over the ground's ups and downs: not a fall; on again for R6)
 	while not main.in_game or main.local_player() == null:
 		await get_tree().physics_frame
 	me = main.local_player()
@@ -51,6 +62,7 @@ func run(m: Node) -> void:
 			if not barks.has(id):
 				barks[id] = []
 			barks[id].append([str(i.get("event", "")), str(i.get("line", ""))]))
+	Hooks.on("player_respawned", func(_i): respawns += 1)
 	var spawn_at: Vector3 = me.global_position
 	var gullys := Vector3(-6405, 0, 7800)          # (Gully's pad, strip 3e, by its forecourt: tools/plan_oxgate_crossroads.py)
 	var cell: Vector2i = main.city.cell_of(gullys)
@@ -73,6 +85,12 @@ func run(m: Node) -> void:
 		_end()
 		return
 	var who_a := int(a.person)
+	var who_b := int(b.person)
+	var rec_a: Variant = people._record(who_a, a)         # (their cast record, made as their first kept thought makes it)
+	if rec_a is Dictionary:
+		if not rec_a.get("thoughts") is Array:
+			rec_a["thoughts"] = []
+		rec_a["thoughts"].append({"id": "honked_at", "value": -4.0, "until_hour": Mood.game_hour() + 2.0, "by": 999})
 
 	# R1 the horn.
 	var car: Node3D = main.spawn_entity({"id": "base:sedan", "xform": Transform3D(Basis(), main.ground(at_a + Vector3(9, 0, 0)) + Vector3.UP * 0.8), "transient": true})
@@ -87,6 +105,11 @@ func run(m: Node) -> void:
 	car.honk(false)
 	_judge("R1 horn", a, "honked_at", float(a.watching) > 0.0, int(Notice.stats["honked_at"]) > before,
 		"in the car: %s; looking: %.1f s" % [me.get("vehicle") == car, float(a.watching)])
+	var kept_a: Array = people.cast.get(who_a, {}).get("thoughts", [])
+	var by_other := kept_a.filter(func(th): return str(th.get("id", "")) == "honked_at" and int(th.get("by", 0)) == 999)
+	var by_me := kept_a.filter(func(th): return str(th.get("id", "")) == "honked_at" and int(th.get("by", 0)) == peer)
+	_say("R1b others", rec_a is Dictionary and by_other.size() == 1 and by_me.size() == 1,
+		"the horn kept about player 999: %d, about player %d: %d; kept: %s" % [by_other.size(), peer, by_me.size(), kept_a])
 	await _wait(3.5)
 
 	# R2 a car close by: from 14 m short of the second, along the forecourt (z), 2.5 m off them, at 8 m/s.
@@ -119,19 +142,57 @@ func run(m: Node) -> void:
 	# R4 a leave and a return: the body goes while the player is away, and is put out again.
 	await _carry(mid + Vector3(-35, 0, 0))
 	await _carry(mid + Vector3(-35, 0, -250))      # (up the highway: west of the strip is the Wend)
-	var went_by_itself := not is_instance_valid(a)
-	if not went_by_itself:
-		a.queue_free()                 # (taken off unseen and far, as the pavement script does: ambient.gd)
-	print("OXGATE_REACTIONS the first, 250 m off: %s" % ("already taken off by the game" if went_by_itself else "still there, taken off as the pavement script does"))
 	await _wait(2.0)
+	var went_by_itself := not is_instance_valid(a)      # (the game's own removal, 150 m off: nothing here frees it)
 	var gone: bool = not people.out.has(who_a)
 	await _carry(mid + Vector3(-35, 0, 0))
 	var back: Node3D = await _person(at_a, cell, who_a)
 	await _go(at_a + Vector3(-8, 0, 0), 1.5)
 	var heard := _said(back, "noticed_again")
-	_say("R4 again", gone and back != null and int(back.person) == who_a and float(back.watching) > 0.0 and heard != "" and heard in _lines("noticed_again", "honked_at"),
-		"off the street: %s; put out again as the same person: %s; looking: %.1f s; said: \"%s\"; kept: %s" % [
-			gone, back != null and int(back.person) == who_a, float(back.watching) if back != null else -1.0, heard, people.cast.get(who_a, {}).get("thoughts", [])])
+	_say("R4 again", went_by_itself and gone and back != null and int(back.person) == who_a and float(back.watching) > 0.0 and heard != "" and heard in _lines("noticed_again", "honked_at"),
+		"taken off by the game itself: %s; off the street: %s; put out again as the same person: %s; looking: %.1f s; said: \"%s\"; kept: %s" % [
+			went_by_itself, gone, back != null and int(back.person) == who_a, float(back.watching) if back != null else -1.0, heard, people.cast.get(who_a, {}).get("thoughts", [])])
+
+	# R5 a change of city: the last reactions' times go with the places worked out.
+	var had_last: bool = Notice._last.has("%d:%d:honked_at" % [who_a, peer])
+	var other := Node.new()
+	var src := GDScript.new()
+	src.source_code = "extends Node\nvar cells := {}\nfunc cell_of(_p: Vector3) -> Vector2i:\n\treturn Vector2i.ZERO\n"
+	src.reload()
+	other.set_script(src)
+	Notice.in_place(other, Vector3.ZERO)
+	var left: int = Notice._last.size()
+	Notice.in_place(main.city, mid)
+	other.free()
+	_say("R5 city", had_last and left == 0, "the horn's time kept before: %s; times kept after the change: %d" % [had_last, left])
+
+	# R6 the ordinary return: fall harm on, the player walks back by the keys, over Gully's pad.
+	await _carry(mid + Vector3(-35, 0, 0))
+	await _carry(mid + Vector3(-35, 0, -220))
+	await _wait(2.0)
+	var b_went: bool = who_b > 0 and not people.out.has(who_b)
+	var settle := 0.0                  # (main.ground() can name a height with no floor under it here: stood on a real one first)
+	while settle < 10.0 and not (me.is_on_floor() and absf(me.velocity.y) < 0.5):
+		await get_tree().physics_frame
+		settle += get_physics_process_delta_time()
+	print("OXGATE_REACTIONS off 220 m: stood at %s after %.1f s; main.ground() says %.1f there" % [me.global_position.round(), settle, main.ground(me.global_position).y])
+	Rules.set_value("base:fall_harm", true)
+	var r0 := respawns
+	var trip: String = await _walk(mid + Vector3(-35, 0, 0), 60.0)
+	var back_b: Node3D = null
+	if trip == "":
+		back_b = await _person(at_b, cell, who_b)
+		trip = await _walk(mid, 15.0)                      # (onto Gully's pad, over its seam)
+	if trip == "":
+		trip = await _walk(mid + Vector3(-30, 0, 0), 15.0)  # (back off the pad the way they came: north of it is shut)
+	if trip == "":
+		trip = await _walk(at_b + Vector3(-6, 0, 0), 15.0)
+	await _wait(1.0)
+	var heard_b := _said(back_b, "noticed_again")
+	var alive: bool = not me.dead and float(main.combat.health.get(peer, 0.0)) > 0.0
+	_say("R6 on foot", b_went and trip == "" and alive and respawns == r0 and back_b != null and float(back_b.watching) > 0.0 and heard_b != "" and heard_b in _lines("noticed_again", "driven_at"),
+		"fall harm on; the second off the street on the way: %s; the walk: %s; alive: %s (health %s); respawns: %d; looking: %.1f s; said: \"%s\"" % [
+			b_went, "there" if trip == "" else trip, alive, main.combat.health.get(peer), respawns - r0, float(back_b.watching) if back_b != null else -1.0, heard_b])
 	_end()
 
 
@@ -160,6 +221,42 @@ func _carry(to: Vector3) -> void:
 		me.velocity = Vector3.ZERO
 		await get_tree().physics_frame
 	await _wait(0.5)
+
+
+## The player walks to `to` by the walk and run keys, turned towards it: "" there, else what went wrong.
+func _walk(to: Vector3, secs: float) -> String:
+	me = main.local_player()
+	var who_me := me
+	var last: Vector3 = me.global_position
+	var t := 0.0
+	var why := "not there in %.0f s" % secs
+	Input.action_press("move_fwd")
+	Input.action_press("sprint")
+	while t < secs:
+		if not is_instance_valid(who_me) or main.local_player() != who_me:
+			why = "a new player body"
+			break
+		if me.dead or float(main.combat.health.get(peer, 1.0)) <= 0.0:
+			why = "died at %s" % me.global_position.round()
+			break
+		if me.global_position.distance_to(last) > 4.0:
+			why = "moved %.1f m in one frame at %s" % [me.global_position.distance_to(last), me.global_position.round()]
+			break
+		if int(t / 3.0) != int((t + get_physics_process_delta_time()) / 3.0):
+			print("OXGATE_REACTIONS walking: %s, on the floor: %s, ground %.1f" % [me.global_position.round(), me.is_on_floor(), main.ground(me.global_position).y])
+		last = me.global_position
+		var d := to - me.global_position
+		if Vector2(d.x, d.z).length() < 1.0:
+			why = ""
+			break
+		me.rotation.y = atan2(-d.x, -d.z)
+		await get_tree().physics_frame
+		t += get_physics_process_delta_time()
+	Input.action_release("move_fwd")
+	Input.action_release("sprint")
+	if why.begins_with("not there"):
+		why += ", stopped at %s" % me.global_position.round()
+	return why
 
 
 ## A resident of `cell` (or `who`) put on the street at `at`, as the pavement script does.
@@ -213,8 +310,8 @@ func _say(name: String, ok: bool, what: String) -> void:
 
 
 func _end() -> void:
-	if said != 5:
-		print("OXGATE_REACTIONS FAIL: %d verdicts, 5 expected" % said)
+	if said != 8:
+		print("OXGATE_REACTIONS FAIL: %d verdicts, 8 expected" % said)
 		failed += 1
 	print("OXGATE_REACTIONS: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
 	await _wait(0.3)
