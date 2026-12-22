@@ -172,6 +172,7 @@ def paint(b):
     r.fill("#23262a", r.box(0, 2.0, 1.2, 2.3))
     r.drip(0.8, 2.0, 1.2, 0.2, op.RUST, 0.5)
     m["bin"] = r
+    b.name_all(m, {"board": "blackboard", "board2": "blackboard", "in": "window from inside", "g": "ground floor window", "u": "upper window", "stair": "stair window", "bay": "bay window", "gym_big": "hall window big", "gym": "hall window", "gym_low": "hall side window", "small": "small window", "bell": "belfry", "name": "school name", "gymname": "gymnasium sign", "door": "front door", "door_in": "inside door", "books": "bookcase", "trophy": "trophy case", "pinned": "pin board", "hoppers": "cereal hoppers", "hoop": "backboard", "bin": "dustbin"})
     b.plains({"trim": TRIM, "copper": COPPER, "iron": IRON, "wood": WOOD, "plaster": PLASTER, "steel": "#b0b5b6", "tile": "#dfe0d6", "stall": "#7f9188", "line": "#e6d77a",
               "orange": "#cf5c2f", "gilt": "#c9a24a", "red": "#b23a33", "yellow": "#d8a23c", "green": "#6fa08c", "dark": "#33302c", "string": "#5e4431", "reveal": "#c9bda2", "lamp": "#fbefc0", "paving": "#a19b90",
               "desk": "#a77a48", "paper": "#efe8d6"})

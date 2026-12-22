@@ -130,7 +130,7 @@ def concrete(r, colour=None, boarded=0.0, lift=0.0):
 
 def tables(b, wood, leg, px=26):
     """The three pictures Civic.table_at wants."""
-    a, c, t = b.piece(2.0, 0.75, px), b.piece(0.8, 0.75, px), b.piece(2.0, 0.8, px)
+    a, c, t = b.piece(2.0, 0.75, px, name="table side"), b.piece(0.8, 0.75, px, name="table end"), b.piece(2.0, 0.8, px, name="table top")
     leggy(a, wood, leg, 0.14, 0.05)
     leggy(c, wood, leg, 0.14, 0.12)
     boards(t, wood, 0.2, gap=0.2, vary=0.03)
@@ -244,10 +244,24 @@ class Sheet(op.Sheet):
     """oc_painter's sheet, packed into the tightest free corner instead of along a skyline, and no taller than it need be
     (a multiple of 64, at most the height asked for): a school has forty small pieces and ten long strips."""
 
+    home = None                                                               # art/data/<name>_sheet.png, once a Civic owns it
+
     def pack(self):
+        """As oc_painter's: a piece that was on the last build's sheet stays where it was, for a painting made by hand."""
         if self.packed:
             return
-        g = op.GUTTER
+        g, was, cap = op.GUTTER, None, self.h
+        if self.home and os.path.exists(op.layout_of(self.home)):
+            import json
+            with open(op.layout_of(self.home), encoding="utf-8") as f:
+                was = json.load(f)
+            self.path, self.h = self.home, min(cap, was["size"][1])
+            stays = was["size"][1] <= cap and self._stay(was)
+            self.path = None
+            if stays:
+                self.packed = True
+                return
+            self.h = cap
         cells = [(-(-(r.w + (0 if r.wrap else 2 * g)) // 8), -(-(r.h + 2 * g) // 8), 0 if r.wrap else g, r) for r in self.pieces]
         wide, need = self.w // 8, sum(c[0] * c[1] for c in cells) / (self.w // 8)
         for tall in range(max(8, int(need) // 8 * 8), self.h // 8 + 1, 8):
@@ -257,6 +271,10 @@ class Sheet(op.Sheet):
                     self.h, self.packed = tall * 8, True
                     for (x, y), (_, _, side, r) in spots:
                         r.rect = (x * 8 + side, y * 8 + g, r.w, r.h)
+                    if was:
+                        before = {q["name"]: q["rect"] for q in was["pieces"]}
+                        op.shout(self.home, "THE LAYOUT MOVED: the pieces would not fit where they were, so the sheet was laid out afresh",
+                                 [r.name for r in self.pieces if before.get(r.name) != list(r.rect)])
                     return
         raise ValueError("Sheet: %d x %d is too small; the pieces and gutters alone fill %d rows" % (self.w, self.h, need * 8))
 
@@ -347,21 +365,43 @@ class Civic(Build):
         self.sheet, self.rooms, self.px = sheet, list(rooms), px
         self.paints, self.polys, self.mass, self._plain = {}, [], [], {}
         self.rng = np.random.default_rng(11)
+        sheet.home = os.path.join(ROOT, "art", "data", name + "_sheet.png")
 
     # --- the sheet
-    def piece(self, mw, mh, px=None, wrap=False):
-        """Room on the sheet for mw x mh metres."""
+    def piece(self, mw, mh, px=None, wrap=False, name=""):
+        """Room on the sheet for mw x mh metres. name: what it is, in plain words, for whoever paints it by hand; a role's
+        paint takes the role's name, and `name_all` names a script's dict of pieces by its keys."""
         px = px or self.px
         if wrap:                                                          # a strip right across: all of these first
-            return self.sheet.place(self.sheet.w, int(round(mh * px)), self.sheet.w / px, mh, wrap=True)
-        return self.sheet.place(max(4, int(round(mw * px))), max(4, int(round(mh * px))), mw, mh)
+            r = self.sheet.place(self.sheet.w, int(round(mh * px)), self.sheet.w / px, mh, wrap=True, name=name or "strip")
+        else:
+            r = self.sheet.place(max(4, int(round(mw * px))), max(4, int(round(mh * px))), mw, mh, name=name or "piece")
+        r.unnamed = not name
+        return r
+
+    def call(self, region, name):
+        """A name for a piece that has none yet."""
+        if getattr(region, "unnamed", False):
+            taken = {p.name for p in self.sheet.pieces if p is not region}
+            name = name.replace("_", " ")
+            region.name = next(n for n in [name] + ["%s %d" % (name, i) for i in range(2, 999)] if n not in taken)
+            region.unnamed = False
+
+    def name_all(self, pieces, words=None, tail=""):
+        """pieces: {key: Region or Picture, or a list of them}. words: {key: a plainer name}."""
+        for k, v in pieces.items():
+            for q in v if isinstance(v, (list, tuple)) else [v]:
+                q = q.region if isinstance(q, Picture) else q
+                if isinstance(q, op.Region):
+                    self.call(q, (words or {}).get(k, str(k)) + tail)
 
     def plain(self, colour, side=16, wear=0.08, draw=None):
         """A small square of one worn colour (metres: one by one)."""
         key = (colour, side, wear)
         if draw is None and key in self._plain:
             return self._plain[key]
-        r = self.sheet.place(side, side, 1.0, 1.0)
+        r = self.sheet.place(side, side, 1.0, 1.0, name="plain")
+        r.unnamed = True
         r.fill(colour)
         r.mottle(0.45, 0.45, wear)
         r.shade(1 - ramp(r.Y, 0.0, 0.25), op.SOOT, 0.22)
@@ -378,6 +418,7 @@ class Civic(Build):
         length runs along the face's longer side. anchor: "foot", rows start at each face's own foot; "zero", at height 0. slide: how far along
         each row starts from the last, of the strip's length (0: seams run on). over: the paint for the rows over the first."""
         self.paints[name] = Paint(region, how, role, tint, grain, anchor, box, slide, "plaster" if name == "lined" and over is None else over)
+        self.call(region, {"lined": "inside wall"}.get(name, name) + (" colour" if region.mw == 1.0 == region.mh else ""))
         return self.m[name]
 
     def plains(self, colours, side=16):
@@ -935,7 +976,7 @@ class Civic(Build):
         mesh.update()
         obj = bpy.data.objects.new(name, mesh)
         bpy.context.scene.collection.objects.link(obj)
-        image = bpy.data.images.load(png, check_existing=True)
+        image = bpy.data.images.load((sheet.hand if sheet.hand else png), check_existing=True)
         for role in roles:
             obj.data.materials.append(op.painted_material(role, image, (tints or {}).get(role)))
         return obj
@@ -1249,11 +1290,11 @@ class Desks:
 
     def __init__(self, b, wood="#a77a48", seat="#8a5f38", leg="#2a2d30", w=0.7, inkwell=False, px=44):
         self.b, self.w = b, w
-        self.top, self.front, self.side = b.piece(w, 0.5, px), b.piece(w, 0.72, px * 0.7), b.piece(0.5, 0.72, px * 0.7)
+        self.top, self.front, self.side = b.piece(w, 0.5, px, name="desk top"), b.piece(w, 0.72, px * 0.7, name="desk front"), b.piece(0.5, 0.72, px * 0.7, name="desk side")
         desktop(self.top, wood, inkwell)
         leggy(self.front, wood, leg, 0.24, 0.07)
         leggy(self.side, wood, leg, 0.24, 0.10)
-        self.sside, self.sback, self.seat = b.piece(0.4, 0.44, px * 0.7), b.piece(0.4, 0.42, px * 0.8), b.plain(seat)
+        self.sside, self.sback, self.seat = b.piece(0.4, 0.44, px * 0.7, name="chair legs"), b.piece(0.4, 0.42, px * 0.8, name="chair back"), b.plain(seat)
         leggy(self.sside, seat, leg, 0.12, 0.10)
         self.sback.fill("#3a3129")
         for y in (0.26, 0.05):
@@ -1261,7 +1302,7 @@ class Desks:
             self.sback.light(self.sback.box(0, y + 0.12, 0.4, y + 0.14), "#ffffff", 0.3)
         for x in (0, 0.35):
             self.sback.fill(mix(seat, "#000000", 0.2), self.sback.box(x, 0, x + 0.05, 0.42))
-        self.name = "desk%d" % id(self)
+        self.name = "chair_seat"
         b.paint(self.name, self.seat)
 
     def desk(self, x, y, z, way, chair=True):
@@ -1508,12 +1549,12 @@ def stalls(b, x0, x1, z, y, n, way, stall, tile, pic=None):
 
 # ---------------------------------------------------------------- whole windows, ready for Civic.wall
 def outer_window(b, w, h, cols=2, rows=3, frame="#27443a", trim="#d6ccb4", arch=False, blinds=(0.25, 0.0), sides=0.10, sill=0.14, head=0.22, meet=0.5,
-                 seed=0.0, glow=0.0, px=None, extra=None, bar=0.045, joints=0.45):
+                 seed=0.0, glow=0.0, px=None, extra=None, bar=0.045, joints=0.45, name=""):
     """A window as it is seen from the street, in its surround: stone (or timber) at the sides, a sill, a lintel or a ring
     of stones. trim=None: no surround but a thin dark edge. extra(r, x0, y0, x1, y1) paints a last thing on the glass."""
     if arch:
         head = sides
-    r = b.piece(w + 2 * sides, h + sill + head, px)
+    r = b.piece(w + 2 * sides, h + sill + head, px, name=name or "window %.1f x %.1f" % (w, h))
     x0, y0, x1, y1 = sides, sill, sides + w, sill + h
     t = trim or "#4a4038"
     r.fill(t)
@@ -1549,9 +1590,9 @@ def outer_window(b, w, h, cols=2, rows=3, frame="#27443a", trim="#d6ccb4", arch=
     return Picture(r, w, h, (sides, sill, sides, head), arch=0.0001 if arch else 0.0)
 
 
-def inner_window(b, w, h, cols=2, rows=3, frame="#e8e0cc", wall="#e4dcc6", arch=False, sides=0.08, sill=0.10, px=None, blinds=(), meet=0.5, land="#7d8a5a", seed=0.0):
+def inner_window(b, w, h, cols=2, rows=3, frame="#e8e0cc", wall="#e4dcc6", arch=False, sides=0.08, sill=0.10, px=None, blinds=(), meet=0.5, land="#7d8a5a", seed=0.0, name=""):
     """The same window from the room."""
-    r = b.piece(w + 2 * sides, h + sill + sides, px or b.px * 0.8)
+    r = b.piece(w + 2 * sides, h + sill + sides, px or b.px * 0.8, name=name or "window %.1f x %.1f from inside" % (w, h))
     r.fill(mix(frame, wall, 0.4))
     r.raised(0, 0, r.mw, r.mh, 0.03)
     daylight(r, sides, sill, sides + w, sill + h, cols, rows, frame, 0.05, land, seed, blinds, meet)

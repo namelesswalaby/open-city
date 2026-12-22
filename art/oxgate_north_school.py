@@ -240,6 +240,8 @@ def paint(b):
         r.fill(c, r.oval(2, 2, q, q))
     r.mottle(0.08, 0.08, 0.12)
     k["rug"] = r
+    b.name_all(k, {"board": "blackboard", "board2": "blackboard", "in": "window bay from inside", "aqua": "window bay blue", "aqua2": "window bay blue papers", "mustard": "window bay yellow", "coral": "window bay red", "lobby": "lobby glass", "kg_aqua": "round room window blue", "kg_coral": "round room window red", "kg_mustard": "round room window yellow", "kg_in": "round room from inside", "name": "school name", "office": "office sign", "l_aqua": "lockers blue", "l_mustard": "lockers yellow", "l_coral": "lockers red", "pinned": "pin board", "case": "lobby case", "hoop": "backboard", "rug": "round rug"})
+    b.name_all(b.doors, {"door": "door leaf", "iron": "boiler door"})
     b.plains(PLAIN)
     g = b.plain("#7f9fa8", 24, draw=cv.glazed)
     b.paint("glass", g)
