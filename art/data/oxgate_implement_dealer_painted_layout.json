@@ -1,0 +1,21 @@
+{"size": [1024, 1856], "pieces": [
+{"name": "front", "rect": [8, 896, 960, 186], "wrap": false, "metres": [30.0, 5.8]},
+{"name": "back", "rect": [8, 1312, 720, 139], "wrap": false, "metres": [30.0, 5.8]},
+{"name": "west wall", "rect": [8, 1472, 480, 139], "wrap": false, "metres": [20.0, 5.8]},
+{"name": "east wall", "rect": [8, 1104, 640, 186], "wrap": false, "metres": [20.0, 5.8]},
+{"name": "roof", "rect": [0, 200, 1024, 126], "wrap": true, "metres": [10.0, 7.0]},
+{"name": "roof sign", "rect": [8, 1744, 640, 66], "wrap": false, "metres": [16.0, 1.65]},
+{"name": "workshop wall", "rect": [0, 8, 1024, 174], "wrap": true, "metres": [9.0, 5.8]},
+{"name": "shop floor", "rect": [8, 520, 540, 360], "wrap": false, "metres": [30.0, 20.0]},
+{"name": "parts racks", "rect": [8, 1632, 640, 96], "wrap": false, "metres": [16.0, 2.4]},
+{"name": "showroom wall", "rect": [0, 344, 1024, 116], "wrap": true, "metres": [9.0, 3.4]},
+{"name": "counter", "rect": [664, 1472, 288, 40], "wrap": false, "metres": [7.2, 1.0]},
+{"name": "counter top", "rect": [968, 1104, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "ceiling", "rect": [664, 1104, 151, 165], "wrap": false, "metres": [10.8, 11.8]},
+{"name": "door drum", "rect": [0, 480, 1024, 18], "wrap": true, "metres": [5.0, 0.3]},
+{"name": "tyre stack", "rect": [832, 1104, 56, 52], "wrap": false, "metres": [1.4, 1.3]},
+{"name": "green", "rect": [968, 1152, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "yellow", "rect": [968, 1200, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "steelwork", "rect": [968, 1248, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "kerb", "rect": [968, 1296, 48, 32], "wrap": false, "metres": [1.0, 0.7]}
+]}
