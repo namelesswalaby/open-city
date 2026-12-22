@@ -4,83 +4,83 @@ Written by `python tools/plan_oxgate_slice.py --list`; change the table in that 
 
 | No. | Name | What it sells | Open | Something to do | Front |
 |---|---|---|---|---|---|
-| 1577 | University Plaza Annex | the shopping center's overflow | 8 to 18 |  | wide_c (new) |
-| 1569 | Checks Cashed | for a share of it | 11 to 2 |  | narrow_c |
-| 1557 | Party Supply | balloons, helium | 8 to 18 |  | wide |
-| 1551 | Mail & Parcels | boxes to rent | 8 to 18 |  | narrow |
-| 1539 | Urgent Care | stitches, X-rays | all hours |  | wide_d (new) |
-| 1531 | Tacos Reyes | a counter and a grill | 11 to 2 | order, sit, eat, as at Gully's | narrow_e (new) |
-| 1519 | Carpet Remnants | carpet | 8 to 18 |  | wide_b |
-| 1511 | Phone Shop | this year's phones | 8 to 18 |  | narrow_c |
-| 1580 | Tanning | beds | 7 to 21 |  | narrow_d |
-| 1568 | Fabric & Yarn | cloth by the yard | 8 to 18 |  | wide_b |
-| 1562 | Sub Shop | subs | 11 to 2 | order, sit, eat, as at Gully's | narrow_b |
-| 1550 | Hearing Aids | free test | 8 to 18 |  | wide_e (new) |
-| 1542 | Bridal Alterations | let out, taken in | 8 to 18 |  | narrow_f (new) |
-| 1530 | Buffet | all you can eat, two hours | 7 to 21 | order, sit, eat, as at Gully's | wide_c (new) |
-| 1522 | Cell Repair | screens, batteries | 8 to 18 |  | narrow_d |
-| 1510 | Futons | futons | 8 to 18 |  | wide |
-| 1481 | Wigwam Bail & Cash | the second best bail | 8 to 18 |  | narrow_b |
-| 1469 | Karaoke Rooms | by the hour | 11 to 2 | a drink at the bar | wide_e (new) |
-| 1463 | Donut Robot | a machine, a line, no staff | all hours | order, sit, eat, as at Gully's | narrow |
-| 1451 | Driving School | two cars, one dented | 8 to 18 |  | wide_d (new) |
-| 1443 | Gold Bought | gold | 8 to 18 |  | narrow_f (new) |
-| 1431 | Reyes Tire & Brake Desk | the bays are on the alley | 8 to 18 |  | wide_c (new) |
-| 1423 | Vape & Lottery | both | all hours |  | narrow_e (new) |
-| 1411 | Mattress Outlet | closing down since 2019 | 8 to 18 |  | wide_b |
-| 1377 | Brouwer Heating & Air | furnaces, coolers | 8 to 18 |  | wide |
-| 1369 | Pet Fish | fish | 8 to 18 |  | narrow_d |
-| 1357 | Patel Pharmacy | pharmacy | 7 to 21 |  | wide_e (new) |
-| 1351 | Tarot & Tax Help | the same person | 8 to 18 |  | narrow_c |
-| 1339 | The Bowling Shirt | a bar with one lane | 11 to 2 | a drink at the bar | wide_d (new) |
-| 1331 | Vinyl Siding Samples | a showroom for siding | 8 to 18 |  | narrow_b |
-| 1319 | Okafor Physio & Sports | braces, tape | 8 to 18 |  | wide_c (new) |
-| 1311 | Smoothies | smoothies | 11 to 2 |  | narrow |
-| 1281 | Pressed | dry cleaning | 8 to 18 |  | narrow_f (new) |
-| 1269 | Karate & Ballet | alternate evenings | 7 to 21 |  | wide_b |
-| 1263 | Spectacle Repair | screws, mostly | 8 to 18 |  | narrow_e (new) |
-| 1251 | Galloway Music Lessons | piano upstairs, drums below | 8 to 18 |  | wide |
-| 1243 | Tattoo | tattoos, and covering them | 11 to 2 |  | narrow_d |
-| 1231 | Mendez Apartments | the office that has your deposit | 8 to 18 |  | wide_e (new) |
-| 1223 | Lucky Noodle | noodles until late | 11 to 2 | order, sit, eat, as at Gully's | narrow_c |
-| 1211 | Kowalski Appliance | washers, warranties | 8 to 18 |  | wide_d (new) |
-| 1177 | Student Union Tickets | games, shows, buses home | 8 to 18 |  | wide_c (new) |
-| 1169 | (to let) | three cafes since spring | shut |  | narrow_b |
-| 1157 | Quiet Please | a study hall that sells coffee | all hours |  | wide_b |
-| 1151 | Falafel Window | falafel, one stool | 11 to 2 | order, sit, eat, as at Gully's | narrow |
-| 1139 | Second Sun Vintage | clothes older than the students | 8 to 18 | try on clothes, as at home | wide |
-| 1131 | The Poster Shop | posters, frames | 8 to 18 |  | narrow_f (new) |
-| 1119 | Campus Credit Union | student loans, regret | 9 to 17 |  | wide_e (new) |
-| 1111 | Ibrahim Family Doctor | walk-ins until six | 8 to 18 |  | narrow_e (new) |
-| 1077 | Dice & Cardboard | board games, tables at the back | 11 to 2 |  | wide_d (new) |
-| 1065 | Burrito Science | burritos | 11 to 2 | order, sit, eat, as at Gully's | wide_c (new) |
-| 1053 | Costumes & Wigs | rental, deposit required | 8 to 18 | try on clothes, as at home | wide_b |
-| 1041 | Varsity Jackets | letters sewn on | 8 to 18 | try on clothes, as at home | wide |
-| 1033 | Choi Phones & Drones | screens while you wait | 8 to 18 |  | narrow_d |
-| 1027 | Ten Dollar Haircuts | now twenty-two dollars | 8 to 18 | change hair, as at home | narrow_c |
+| 1577 | University Plaza Annex | the shopping center's overflow | 8 to 18 |  | wide_b |
+| 1569 | Checks Cashed | for a share of it | 11 to 2 |  | narrow_d |
+| 1557 | Party Supply | balloons, helium | 8 to 18 |  | wide_e (new) |
+| 1551 | Mail & Parcels | boxes to rent | 8 to 18 |  | narrow_b |
+| 1539 | Urgent Care | stitches, X-rays | all hours |  | wide_c (new) |
+| 1531 | Tacos Reyes | a counter and a grill | 11 to 2 | order, sit, eat, as at Gully's | narrow_f (new) |
+| 1519 | Carpet Remnants | carpet | 8 to 18 |  | wide |
+| 1511 | Phone Shop | this year's phones | 8 to 18 |  | narrow_d |
+| 1580 | Tanning | beds | 7 to 21 |  | narrow_e (new) |
+| 1568 | Fabric & Yarn | cloth by the yard | 8 to 18 |  | wide |
+| 1562 | Sub Shop | subs | 11 to 2 | order, sit, eat, as at Gully's | narrow_c |
+| 1550 | Hearing Aids | free test | 8 to 18 |  | wide_d (new) |
+| 1542 | Bridal Alterations | let out, taken in | 8 to 18 |  | narrow |
+| 1530 | Buffet | all you can eat, two hours | 7 to 21 | order, sit, eat, as at Gully's | wide_b |
+| 1522 | Cell Repair | screens, batteries | 8 to 18 |  | narrow_e (new) |
+| 1510 | Futons | futons | 8 to 18 |  | wide_e (new) |
+| 1481 | Wigwam Bail & Cash | the second best bail | 8 to 18 |  | narrow_c |
+| 1469 | Karaoke Rooms | by the hour | 11 to 2 | a drink at the bar | wide_d (new) |
+| 1463 | Donut Robot | a machine, a line, no staff | all hours | order, sit, eat, as at Gully's | narrow_b |
+| 1451 | Driving School | two cars, one dented | 8 to 18 |  | wide_c (new) |
+| 1443 | Gold Bought | gold | 8 to 18 |  | narrow |
+| 1431 | Reyes Tire & Brake Desk | the bays are on the alley | 8 to 18 |  | wide_b |
+| 1423 | Vape & Lottery | both | all hours |  | narrow_f (new) |
+| 1411 | Mattress Outlet | closing down since 2019 | 8 to 18 |  | wide |
+| 1377 | Brouwer Heating & Air | furnaces, coolers | 8 to 18 |  | wide_e (new) |
+| 1369 | Pet Fish | fish | 8 to 18 |  | narrow_e (new) |
+| 1357 | Patel Pharmacy | pharmacy | 7 to 21 |  | wide_d (new) |
+| 1351 | Tarot & Tax Help | the same person | 8 to 18 |  | narrow_d |
+| 1339 | The Bowling Shirt | a bar with one lane | 11 to 2 | a drink at the bar | wide_c (new) |
+| 1331 | Vinyl Siding Samples | a showroom for siding | 8 to 18 |  | narrow_c |
+| 1319 | Okafor Physio & Sports | braces, tape | 8 to 18 |  | wide_b |
+| 1311 | Smoothies | smoothies | 11 to 2 |  | narrow_b |
+| 1281 | Pressed | dry cleaning | 8 to 18 |  | narrow |
+| 1269 | Karate & Ballet | alternate evenings | 7 to 21 |  | wide |
+| 1263 | Spectacle Repair | screws, mostly | 8 to 18 |  | narrow_f (new) |
+| 1251 | Galloway Music Lessons | piano upstairs, drums below | 8 to 18 |  | wide_e (new) |
+| 1243 | Tattoo | tattoos, and covering them | 11 to 2 |  | narrow_e (new) |
+| 1231 | Mendez Apartments | the office that has your deposit | 8 to 18 |  | wide_d (new) |
+| 1223 | Lucky Noodle | noodles until late | 11 to 2 | order, sit, eat, as at Gully's | narrow_d |
+| 1211 | Kowalski Appliance | washers, warranties | 8 to 18 |  | wide_c (new) |
+| 1177 | Student Union Tickets | games, shows, buses home | 8 to 18 |  | wide_b |
+| 1169 | (to let) | three cafes since spring | shut |  | narrow_c |
+| 1157 | Quiet Please | a study hall that sells coffee | all hours |  | wide |
+| 1151 | Falafel Window | falafel, one stool | 11 to 2 | order, sit, eat, as at Gully's | narrow_b |
+| 1139 | Second Sun Vintage | clothes older than the students | 8 to 18 | try on clothes, as at home | wide_e (new) |
+| 1131 | The Poster Shop | posters, frames | 8 to 18 |  | narrow |
+| 1119 | Campus Credit Union | student loans, regret | 9 to 17 |  | wide_d (new) |
+| 1111 | Ibrahim Family Doctor | walk-ins until six | 8 to 18 |  | narrow_f (new) |
+| 1077 | Dice & Cardboard | board games, tables at the back | 11 to 2 |  | wide_c (new) |
+| 1065 | Burrito Science | burritos | 11 to 2 | order, sit, eat, as at Gully's | wide_b |
+| 1053 | Costumes & Wigs | rental, deposit required | 8 to 18 | try on clothes, as at home | wide |
+| 1041 | Varsity Jackets | letters sewn on | 8 to 18 | try on clothes, as at home | wide_e (new) |
+| 1033 | Choi Phones & Drones | screens while you wait | 8 to 18 |  | narrow_e (new) |
+| 1027 | Ten Dollar Haircuts | now twenty-two dollars | 8 to 18 | change hair, as at home | narrow_d |
 | 1011 | The Dean's List | the students' bar | 11 to 2 | a drink at the bar | corner |
 | 975 | College Avenue Books | books, coffee, chess | 7 to 21 | order, sit, eat, as at Gully's | corner_b |
-| 967 | Bikes, Locks, Bolt Cutters | all three, one counter | 8 to 18 |  | narrow_b |
-| 959 | Pearl Tea | bubble tea | 7 to 21 |  | narrow |
-| 947 | Suds | a laundromat with a beer license | 11 to 2 | a drink at the bar | wide_e (new) |
-| 935 | Pizza By The Acre | sheet pizza | 11 to 2 | order, sit, eat, as at Gully's | wide_c (new) |
-| 923 | Old Main Copies | theses bound overnight | all hours |  | wide_b |
-| 911 | Textbooks Bought Back | for a tenth of what you paid | 8 to 18 |  | wide_d (new) |
+| 967 | Bikes, Locks, Bolt Cutters | all three, one counter | 8 to 18 |  | narrow_c |
+| 959 | Pearl Tea | bubble tea | 7 to 21 |  | narrow_b |
+| 947 | Suds | a laundromat with a beer license | 11 to 2 | a drink at the bar | wide_d (new) |
+| 935 | Pizza By The Acre | sheet pizza | 11 to 2 | order, sit, eat, as at Gully's | wide_b |
+| 923 | Old Main Copies | theses bound overnight | all hours |  | wide |
+| 911 | Textbooks Bought Back | for a tenth of what you paid | 8 to 18 |  | wide_c (new) |
 | 868 | The Crossing Tap | tavern, the last before the big houses | 11 to 23 | a drink at the bar | corner |
-| 862 | Old Coats | coats | 8 to 18 | try on clothes, as at home | narrow_f (new) |
-| 854 | Ramen | nine stools | 11 to 2 | order, sit, eat, as at Gully's | narrow_e (new) |
-| 846 | Ink | tattoos | 11 to 2 |  | narrow_d |
-| 834 | Skates & Boards | boards, wheels | 8 to 18 |  | wide |
-| 822 | Rehearsal Rooms | by the hour, thin walls | 11 to 2 |  | wide_e (new) |
-| 810 | Strickland Guitars | guitars, amps, a wall to try | 8 to 18 | pick up a guitar and play a few notes | wide_d (new) |
-| 763 | The Red Signal | tavern; half-price while a train is stopped | 11 to 23 | a drink at the bar | wide_c (new) |
-| 751 | Ferreira Upholstery | booths, car seats | 8 to 18 |  | wide_b |
+| 862 | Old Coats | coats | 8 to 18 | try on clothes, as at home | narrow |
+| 854 | Ramen | nine stools | 11 to 2 | order, sit, eat, as at Gully's | narrow_f (new) |
+| 846 | Ink | tattoos | 11 to 2 |  | narrow_e (new) |
+| 834 | Skates & Boards | boards, wheels | 8 to 18 |  | wide_e (new) |
+| 822 | Rehearsal Rooms | by the hour, thin walls | 11 to 2 |  | wide_d (new) |
+| 810 | Strickland Guitars | guitars, amps, a wall to try | 8 to 18 | pick up a guitar and play a few notes | wide_c (new) |
+| 763 | The Red Signal | tavern; half-price while a train is stopped | 11 to 23 | a drink at the bar | wide_b |
+| 751 | Ferreira Upholstery | booths, car seats | 8 to 18 |  | wide |
 | 739 | Hensley Pawn | guitars, drills, wedding rings | 8 to 18 |  | wide_e (new) |
 | 727 | Caldwell Vacuums & Floor Bots | sold, mended, buried | 8 to 18 |  | wide_c (new) |
 | 711 | Mill Street Doughnuts | shift-change doughnuts | 5 to 13 | order, sit, eat, as at Gully's | corner |
-| 756 | Crossing Coffee | a window for stopped traffic | all hours | order, sit, eat, as at Gully's | narrow_c |
-| 750 | Payday Loans | you pay them | 8 to 18 |  | narrow_b |
-| 738 | Plasma Center | they pay you | 8 to 18 |  | wide |
+| 752 | Crossing Coffee | a window for stopped traffic | all hours | order, sit, eat, as at Gully's | narrow_d |
+| 744 | Payday Loans | you pay them | 8 to 18 |  | narrow_c |
+| 738 | Plasma Center | they pay you | 8 to 18 |  | narrow_b |
 | 726 | Kovacs Welding Supply | gas, rods, masks | 8 to 18 |  | wide_d (new) |
 | 710 | Mill Street Grocery | groceries until late | 11 to 2 |  | corner_b |
 | 677 | (to let) | Beepis owns it and is in no hurry | shut |  | wide |

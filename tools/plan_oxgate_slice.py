@@ -4,9 +4,9 @@ from the highway to the river, its lamps, trees, parking and lights, and the riv
 and the park. A plan: nothing in the game reads it.
 
     python tools/plan_oxgate_slice.py            the numbers and the checks (PLAN_SLICE: PASS or FAIL)
-    python tools/plan_oxgate_slice.py --draw     and art/map/oxgate_slice_strip.png, _main_1..4.png and _river.png
+    python tools/plan_oxgate_slice.py --draw     and art/map/oxgate_slice_strip.png, _main_1..4.png, _lots.png and _river.png
     python tools/plan_oxgate_slice.py --list     every front as a table, for docs/towns/oxgate_slice_fronts.md
-    --break=fit | twin | door | dark | idle | steep | stair | name | homes | floors | bay | hydrant | pier | pilot      made faults, each must FAIL
+    --break=fit | twin | door | dark | idle | steep | stair | name | homes | floors | bay | hydrant | pier | pilot | lots | rail | track | access      made faults, each must FAIL
 
 The fronts' widths are the kit's own models, so a row is built by standing them side by side. x east, z south, metres.
 """
@@ -80,7 +80,7 @@ SOUTH = {
     -7700: ["W|Hobby Trains|the town in the window, to scale|shop|", "W|Okafor Pharmacy|pharmacy, with a night bell|allday|", "W|Brennan Electric|lamps, fuses|shop|", "W|Uniforms|Beepis, the hospital, the police|shop|wear", "N|Larson Crop Insurance|hail|shop|", "N|Shoe Shine|shines, phones charged|shop|", "C|Courthouse Drugs|a soda fountain on the green|late|eat"],
     -7600: ["green"],
     -7500: ["C|County Records|deeds, births, marriages|bank|", "N|Gruber Headstones|carved to order|shop|", "N|Flowers For Both|weddings, funerals, apologies|late|", "W|Bootmaker|boots, hats, belts|shop|wear", "W|Day Labor|work by the shift, from six|baker|", "W|Church Thrift|the church is behind|shop|wear", "W|Refrigerators|new, dented, used|shop|"],
-    -7400: ["C|Mill Street Grocery|groceries until late|late|", "W|Kovacs Welding Supply|gas, rods, masks|shop|", "W|Plasma Center|they pay you|shop|", "N|Payday Loans|you pay them|shop|", "N|Crossing Coffee|a window for stopped traffic|allday|eat"],
+    -7400: ["C|Mill Street Grocery|groceries until late|late|", "W|Kovacs Welding Supply|gas, rods, masks|shop|", "N|Plasma Center|they pay you|shop|", "N|Payday Loans|you pay them|shop|", "N|Crossing Coffee|a window for stopped traffic|allday|eat"],
     -7300: ["W|Strickland Guitars|guitars, amps, a wall to try|shop|play", "W|Rehearsal Rooms|by the hour, thin walls|late|", "W|Skates & Boards|boards, wheels|shop|", "N|Ink|tattoos|late|", "N|Ramen|nine stools|late|eat", "N|Old Coats|coats|shop|wear", "C|The Crossing Tap|tavern, the last before the big houses|pub|drink"],
     -6600: ["W|Futons|futons|shop|", "N|Cell Repair|screens, batteries|shop|", "W|Buffet|all you can eat, two hours|food|eat", "N|Bridal Alterations|let out, taken in|shop|", "W|Hearing Aids|free test|shop|", "N|Sub Shop|subs|late|eat", "W|Fabric & Yarn|cloth by the yard|shop|", "N|Tanning|beds|food|"],
 }
@@ -190,6 +190,57 @@ def to_line(x, z, line):
         k = max(0.0, min(1.0, ((x - ax) * (bx - ax) + (z - az) * (bz - az)) / max(1e-9, (bx - ax) ** 2 + (bz - az) ** 2)))
         best = min(best, math.hypot(x - ax - k * (bx - ax), z - az - k * (bz - az)))
     return best
+
+
+# ---- parking lots ---------------------------------------------------------------------------------------------------------
+# walaby, 2026-12-22: "really bud no parking lots". Each fills the back half of a square, on the back street and off the alley: none on
+# Main, none facing the green, as he signed downtown. (square, side, x0, x1, name, whose). Bays as the strip's: 2.7 by 5.4 m, 6.5 m aisles.
+STALL, STALL_W, AISLE = 5.4, 2.7, 6.5
+LOTS = [(-7900, "n", -7939, -7861, "Second Street lot", "signed", "public, paid; the theatre's crowd at night"),
+        (-7900, "s", -7939, -7861, "Market lot", "signed", "public, paid; wedding guests at Mendez Hall"),
+        (-7600, "n", -7639, -7561, "Fifth Street Building lot", "signed", "its tenants by day, anyone after six"),
+        (-7400, "n", -7439, -7359, "Mill Street lot", "signed", "public; shift change"),
+        (-7400, "s", -7439, -7394, "Grocery lot", "signed", "the grocery's customers"),
+        (-7100, "n", -7139, -7061, "College Avenue lot", "new", "public, paid; tows at midnight"),
+        (-6900, "s", -6939, -6861, "Permit lot", "new", "students with a permit, and their visitors"),
+        (-6700, "s", -6739, -6661, "Strip lot", "new", "free; the shops at the highway end")]
+if BREAK == "lots":
+    LOTS = [q for q in LOTS if q[5] == "signed"]
+# A single row off the alley behind each apartment building: (square, side, x0, x1, z of the row's building side, homes).
+ROWS = [(-6900, "s", -6936, -6864, 7985.0, 24), (-6700, "s", -6736, -6664, 7985.0, 18), (-6600, "n", -6636, -6564, 7882.0, 0), (-6600, "s", -6636, -6564, 8018.0, 0)]
+
+
+def accessible(n):
+    """Accessible spaces a lot of n must have: 2010 ADA Standards, table 208.2 (to 150 spaces)."""
+    return 0 if BREAK == "access" else next(a for a, most in enumerate((25, 50, 75, 100, 150), 1) if n <= most)
+
+
+def needed(n):
+    return next(a for a, most in enumerate((25, 50, 75, 100, 150), 1) if n <= most)
+
+
+def lots():
+    """[{x0, x1, z0, z1, n (spaces), access, cars, ...}]; a lot by the rails stops 20 m short of them, as the signed plans have it."""
+    out = []
+    for mid, side, x0, x1, name, whose, use in LOTS:
+        z0, z1 = (7861.0, 7897.0) if side == "n" else (8003.0, 8039.0)
+        full = x1
+        while BREAK != "rail" and min(to_line(x1, z, RAIL) for z in range(int(z0), int(z1) + 1, 4)) < 20:
+            x1 -= .5
+        n = 4 * int((x1 - x0 - 2 * AISLE) / STALL_W) - 2                    # four rows between two end aisles, less an island with a tree in the middle pair
+        n -= math.ceil(needed(n) / 2)                                       # the striped strips beside the accessible spaces
+        out.append(dict(mid=mid, side=side, x0=x0, x1=x1, z0=z0, z1=z1, n=n, access=accessible(n), cars=min(16, n // 4), name=name, whose=whose, use=use, cut=full - x1))
+    return out
+
+
+def rows_off_alley():
+    return [dict(mid=m, side=s, x0=a, x1=b, z=z, homes=h, n=int((b - a) / STALL_W) - 1) for m, s, a, b, z, h in ROWS]
+
+
+def walk(f, park):
+    """Metres on foot from a front's door to the nearest lot: along Main to the lot's side street, then up it."""
+    x = min(max(door(f), f["x0"]), f["x1"])
+    return min(abs(x - c) + 53 for q in park for c in (q["mid"] - 50, q["mid"] + 50) if c != -7350)
 
 
 def bay_faults(bays, things):
@@ -386,6 +437,16 @@ def main():
     under = [p for p in PIERS if p > r["west"]]
     gap = min([abs(JOG - p) - .8 - 1.5 for p in under] + [abs(FOOT - 4 - p) - .8 - 3.5 for p in under] + [abs(LIFT[0] - p) - .8 - 1.5 for p in under])
     ok("the walk, the road and the lift miss the piers", gap >= 1.0, "at least %.1f m of room" % gap)
+    park, off = lots(), rows_off_alley()
+    worst = max(rows, key=lambda f: walk(f, park))
+    ok("a parking lot within 250 m on foot of every door", walk(worst, park) <= 250, "%d lots, %d spaces; furthest %.0f m, %s; at most %d cars stood in them" % (len(park), sum(q["n"] for q in park), walk(worst, park), worst["name"], sum(q["cars"] for q in park)))
+    if BREAK == "track":
+        next(f for f in rows if f["name"] == "Crossing Coffee")["x1"] += 4.5
+    shops = min((to_line(x, MAIN + e * (WALL + deep), RAIL), f["name"]) for f in rows if f["kind"] not in "FS" for e in ((1 if f["side"] == "s" else -1),) for x in (f["x0"], f["x1"]) for deep in (0, 30))
+    clear = min(min(to_line(q["x1"], z, RAIL) for z in range(int(q["z0"]), int(q["z1"]) + 1, 4)) for q in park)
+    ok("shops and lots are 20 m clear of the rails", shops[0] >= 19.5 and clear >= 19.5, "nearest shop %.1f m, %s; " % shops + ", ".join("%s cut back %.0f m" % (q["name"], q["cut"]) for q in park if q["cut"]))
+    ok("accessible spaces, as the ADA's table", all(q["access"] >= needed(q["n"]) for q in park), "%d of them" % sum(q["access"] for q in park))
+    ok("a space for every apartment", all(q["n"] >= q["homes"] for q in off), "%d spaces in %d rows off the alleys" % (sum(q["n"] for q in off), len(off)))
     ok("the road down is no steeper than the Branches'", GRADE <= 0.096, "%.1f in 100, %.0f m long each way, for a climb of %.1f m" % (GRADE * 100, r["road"], r["climb"]))
     ok("both roads down fit beside the park", 30 + r["road"] < min(MAIN - P.PARK[1], P.PARK[3] - MAIN), "they reach Water Street at z %.0f and %.0f" % (MAIN - 30 - r["road"], MAIN + 30 + r["road"]))
     ok("the stair has a landing every 12 ft", r["climb"] / r["flights"] <= FLIGHT + .01 and r["rest"] >= 1.22, "%d steps in %d flights, landings %.1f m" % (r["steps"], r["flights"], r["rest"]))
@@ -407,6 +468,7 @@ def main():
     print("  homes: " + ", ".join("%s x%d" % (k, kinds.count(k)) for k in sorted(set(kinds))))
     if "--draw" in ARGS:
         draw(rows, things, bays, r)
+        lots_sheet(rows, bays, park, off)
     print("PLAN_SLICE: %s" % ("PASS" if not bad else "FAIL (%s)" % "; ".join(bad)))
     return 1 if bad else 0
 
@@ -442,7 +504,8 @@ def draw(rows, things, bays, r):
         for c in range(int(a), int(b) + 1, 100):
             if c == -7350 or c == -7250:
                 if c == -7350:
-                    d.line((X(TRACK) - 26, Y(MAIN - 45), X(TRACK) + 26, Y(MAIN + 45)), fill="#2b2420", width=8)
+                    rail = lambda z: next(p[0] + (q[0] - p[0]) * (z - p[1]) / (q[1] - p[1]) for p, q in zip(RAIL, RAIL[1:]) if (p[1] - z) * (q[1] - z) <= 0 and abs(p[0] - TRACK) < 400)
+                    d.line((X(rail(MAIN - 45)), Y(MAIN - 45), X(rail(MAIN + 45)), Y(MAIN + 45)), fill="#2b2420", width=8)
                     d.text((X(TRACK) + 34, Y(MAIN) - 14), "railroad, gates", "#ffffff", face(20, True))
                 if c == -7350:
                     continue
@@ -544,7 +607,7 @@ def draw(rows, things, bays, r):
             d.rectangle((X(-7328), Y(MAIN - 40), X(-7261), Y(MAIN - WALL)), fill="#c9c0a8")
             d.text((X(-7322), Y(MAIN - 34)), "The signal tower, a bench, a fence:", ink, face(20, True))
             d.text((X(-7322), Y(MAIN - 30)), "where people wait to watch the train", soft, face(18))
-        d.text((60, tall - 44), "North is up; the highway is at the right-hand end of sheet 1, the river past the left-hand end of sheet 4. Fronts are drawn folded flat, so you see their height.   Green tree   Yellow lamp   Red hydrant   Blue bus stop   Green light: signals", soft, face(18))
+        d.text((60, tall - 44), "North is up; the highway is at the right-hand end of sheet 1, the river past the left-hand end of sheet 4. Fronts are drawn folded flat, so you see their height. Parking lots are on the sheet from above.   Green tree   Yellow lamp   Red hydrant   Blue bus stop   Green light: signals", soft, face(18))
         path = os.path.join(ROOT, "art", "map", "oxgate_slice_main_%d.png" % i)
         im.save(path, optimize=True)
         print("  drawn: art/map/oxgate_slice_main_%d.png, %d by %d" % (i, wide, tall))
@@ -623,6 +686,125 @@ def strip_sheet(Image, ImageDraw, face, ink, soft, paper):
     path = os.path.join(ROOT, "art", "map", "oxgate_slice_strip.png")
     im.save(path, optimize=True)
     print("  drawn: art/map/oxgate_slice_strip.png, %d by %d" % im.size)
+
+
+def lots_sheet(rows, bays, park, off):
+    from PIL import Image, ImageDraw, ImageFont
+    ink, soft = "#1f2023", "#66645e"
+    face = lambda size, bold=False: ImageFont.truetype("segoeuib.ttf" if bold else "segoeui.ttf", size)
+    k, z0, z1 = 3.4, 7846.0, 8054.0
+    halves = [(-7250, -6450, 176), (-8050, -7250, 176 + (z1 - z0) * k + 90)]
+    im = Image.new("RGB", (int(800 * k) + 120, int(halves[1][2] + (z1 - z0) * k) + 120), "#faf8f3")
+    d = ImageDraw.Draw(im)
+    d.text((60, 22), "From above: the parking lots, and what stands behind the shops", ink, face(40, True))
+    x = 60
+    for c, words in (("#4a5a78", "Parking lot"), ("#cfc6b4", "Main Street's shops"), ("#e4dcc6", "What is behind them"), ("#b98a6a", "Homes"), ("#a9cc8b", "Green")):
+        d.rectangle((x, 90, x + 24, 114), fill=c, outline=soft)
+        d.text((x + 32, 86), words, ink, face(22))
+        x += 64 + int(d.textlength(words, face(22)))
+    signed = [b for _, b in P.W.detail_buildings()]
+    deep = {"T": 36, "B": 35, "H": 36, "O": 36, "S": 0, "F": 0}
+    gone = lambda q: any(l["whose"] == "new" and l["x0"] - 1 < q[0] < l["x1"] + 1 and l["z0"] - 1 < q[1] < l["z1"] + 1 for l in park)
+    for a, b, top in halves:
+        X, Y = (lambda x, a=a: 60 + (x - a) * k), (lambda z, top=top: top + (z - z0) * k)
+        d.rectangle((X(a), Y(z0), X(b), Y(z1)), fill="#d9d5cb")
+        for m in range(int(a) + 50, int(b), 100):
+            for u, v in ((7861, 7939), (7961, 8039)):
+                d.rectangle((X(m - 39), Y(u), X(m + 39), Y(v)), fill="#ece6d6")
+                if m != -7600 or u == 7861:
+                    d.rectangle((X(m - 39), Y(u + 36), X(m + 39), Y(u + 42)), fill="#8b8b88")
+        for z in (7850, MAIN, 8050):
+            d.rectangle((X(a), max(Y(z0), Y(z - 7)), X(b), min(Y(z1), Y(z + 7))), fill="#55565a")
+        for c in range(int(a), int(b) + 1, 100):
+            if c != -7350:
+                d.rectangle((max(X(a), X(c - 7)), Y(z0), min(X(b), X(c + 7)), Y(z1)), fill="#55565a")
+        if a <= -6500 < b:
+            for u, v in ((7861, 7939), (7961, 8039)):
+                d.rectangle((X(-6539), Y(u), X(-6470), Y(v)), fill="#4a5a78")
+        for q in signed:
+            xs, zs = [v[0] for v in q["poly"]], [v[1] for v in q["poly"]]
+            mx, mz = sum(xs) / len(xs), sum(zs) / len(zs)
+            back = 7855 < min(zs) and max(zs) < 7899 or 7999 < min(zs) and max(zs) < 8041
+            house = q["use"] in ("mansion", "rental", "carriage", "flats")
+            if not (a < min(xs) and max(xs) < b and (back or min(xs) > -6541 and 7855 < min(zs) and max(zs) < 8045 and max(xs) < -6461 or q["use"] == "carriage" and 7986 < min(zs) < 8000)) or q["use"] == "parking" or gone((mx, mz)):
+                continue
+            d.polygon([v for u in q["poly"] for v in (X(u[0]), Y(u[1]))], fill="#b98a6a" if house else "#e4dcc6", outline="#8d877a")
+        if a <= -7600 < b:
+            d.rectangle((X(-7639), Y(7961), X(-7561), Y(8039)), fill="#a9cc8b")
+            d.rectangle((X(-7625), Y(7984), X(-7575), Y(8020)), fill="#e4dcc6", outline="#4a4640")
+            d.text((X(-7600) - 74, Y(7996)), "The courthouse", ink, face(20, True))
+        for f in rows:
+            if a <= f["block"] < b and deep.get(f["kind"], 30):
+                dz = deep.get(f["kind"], 30)
+                u, v = (7939 - dz, 7939) if f["side"] == "n" else (7961, 7961 + dz)
+                d.rectangle((X(f["x0"]), Y(u), X(f["x1"]), Y(v)), fill="#5b6b86" if f["kind"] == "O" else "#cfc6b4", outline="#4a4640")
+        for m, kinds in HOUSES.items():
+            if a <= m < b:
+                step = 78.0 / len(kinds)
+                for j, kind in enumerate(kinds):
+                    c, w = m - 39 + step * (j + .5), HOMES[kind][1]
+                    d.rectangle((X(c - w / 2), Y(7969), X(c + w / 2), Y(7983 if w > 50 else 7985)), fill="#b98a6a", outline="#4a4640")
+        if a <= -6800 < b:
+            for j in range(4):
+                c = -6839 + 19.5 * (j + .5)
+                d.rectangle((X(c - 6), Y(8015), X(c + 6), Y(8031)), fill="#b98a6a", outline="#4a4640")
+        for x, s in bays:
+            if a <= x < b:
+                z = (MAIN - KERB, MAIN - KERB + 2.4) if s == "n" else (MAIN + KERB - 2.4, MAIN + KERB)
+                d.rectangle((X(x) + 1, Y(z[0]), X(x + 6.7) - 1, Y(z[1])), outline="#b9b9b6")
+        for q in park:
+            if not a <= q["mid"] < b:
+                continue
+            d.rectangle((X(q["x0"]), Y(q["z0"]), X(q["x1"]), Y(q["z1"])), fill="#4a5a78")
+            z = q["z0"] + .7
+            for pair in ((z, z + STALL), (z + STALL + AISLE, z + STALL * 3 + AISLE), (z + STALL * 3 + AISLE * 2, z + STALL * 4 + AISLE * 2)):
+                x = q["x0"] + AISLE
+                while x <= q["x1"] - AISLE:
+                    d.line((X(x), Y(pair[0]), X(x), Y(pair[1])), fill="#aeb7c8", width=1)
+                    x += STALL_W
+            mz, mx = (q["z0"] + q["z1"]) / 2, (q["x0"] + q["x1"]) / 2
+            d.ellipse((X(mx) - 8, Y(mz) - 8, X(mx) + 8, Y(mz) + 8), fill="#4f8f4a", outline="#ffffff")
+            way = q["z1"] - .7 - STALL - AISLE / 2 if q["side"] == "n" else q["z0"] + .7 + STALL + AISLE / 2     # in and out by the aisle nearest the alley
+            for e, c in ((q["x0"], q["mid"] - 43), (q["x1"], q["mid"] + 43)):
+                if not (q["mid"] == -7400 and c > q["mid"]):
+                    d.rectangle(sorted((X(e), X(c)))[:1] + [Y(way - 3)] + sorted((X(e), X(c)))[1:] + [Y(way + 3)], fill="#55565a")
+            words = ("%s" % q["name"], "%d spaces" % q["n"])
+            for j, w in enumerate(words):
+                f = face(18 if d.textlength(w, face(18, True)) < X(q["x1"]) - X(q["x0"]) - 12 else 14, True)
+                tw = d.textlength(w, f)
+                y = Y(q["z0"]) + 16 + j * 60
+                d.rectangle((X(mx) - tw / 2 - 5, y - 1, X(mx) + tw / 2 + 5, y + 25), fill="#4a5a78")
+                d.text((X(mx) - tw / 2, y), w, "#ffffff", f)
+        for q in off:
+            if a <= q["mid"] < b:
+                u = (q["z"], q["z"] + 12) if q["z"] in (7985.0, 7882.0) else (q["z"] - 12, q["z"])
+                d.rectangle((X(q["x0"]), Y(u[0]), X(q["x1"]), Y(u[1])), fill="#4a5a78")
+                w = "%d spaces for the apartments" % q["n"]
+                d.text((X((q["x0"] + q["x1"]) / 2) - d.textlength(w, face(15)) / 2, Y(sum(u) / 2) - 11), w, "#ffffff", face(15))
+        for p, q in zip(RAIL, RAIL[1:]):
+            if a < p[0] < b and a < q[0] < b and max(p[1], q[1]) > z0 and min(p[1], q[1]) < z1:
+                pts = []
+                for i in range(0, 41):
+                    z = p[1] + (q[1] - p[1]) * i / 40
+                    if z0 <= z <= z1:
+                        pts.append((X(p[0] + (q[0] - p[0]) * i / 40), Y(z)))
+                if len(pts) > 1:
+                    d.line(pts, fill="#2b2420", width=6)
+        for m, z, words in ((-7300, 7876, "The signal tower's yard"), (-7300, 8014, "The arena's plaza"), (-6494, 7926, "In the game now"), (-6494, 8026, "In the game now")):
+            if a <= m < b:
+                f = face(15, True)
+                d.text((X(m) - d.textlength(words, f) / 2, Y(z)), words, "#ffffff" if m == -6494 else ink, f)
+        for z, n in ((7850, "University Avenue"), (MAIN, "Main Street"), (8050, "Court Street")):
+            d.text((X(a) + 40, Y(z) - 13 if z != 7850 else Y(z) - 11), n if a > -7300 or z != 7850 else "Cherry Street", "#ffffff", face(18, True))
+        for c in range(int(a), int(b) + 1, 100):
+            n = STREETS.get(c)
+            if n:
+                w = d.textlength(n, face(18, True))
+                d.text((min(max(X(c) - w / 2, 62), X(b) - w - 2), Y(z1) + 6), n, ink, face(18, True))
+        d.text((X(a), Y(z0) - 30), "The railroad to the highway" if a > -7300 else "The river to the railroad", ink, face(21, True))
+    d.text((60, im.height - 40), "North is up. The back halves are what the signed drawings have, but for the three new lots. Apartment rows open off the alleys.", soft, face(18))
+    im.save(os.path.join(ROOT, "art", "map", "oxgate_slice_lots.png"), optimize=True)
+    print("  drawn: art/map/oxgate_slice_lots.png, %d by %d" % im.size)
 
 
 def river_sheet(r, Image, ImageDraw, face, ink, soft, paper):

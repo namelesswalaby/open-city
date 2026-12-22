@@ -23,6 +23,28 @@ Five lanes with a flush turning lane, lights hung over the road, Oxgate Motors a
 
 **If Main is blocked** by the river, go south on Water Street, east on Court Street and north on First Street, back to Main: about 300 m (Codex's route). Those stretches are built with the first two blocks from the river.
 
+**Parking lots.** walaby, 2026-12-22: "really bud no parking lots".
+
+![The parking lots from above](../../art/map/oxgate_slice_lots.png)
+
+Eight lots, 665 spaces, each on the back street behind the shops with its way in from the side street. None is on Main and none faces the green, as he signed downtown. No shop door is more than 202 m on foot from one.
+
+| Lot | Spaces | Accessible | Who parks there | |
+|---|---|---|---|---|
+| Second Street | 92 | 4 | public, paid; the theatre's crowd at night | signed |
+| Market | 92 | 4 | public, paid; wedding guests at Mendez Hall | signed |
+| Fifth Street Building | 92 | 4 | its tenants by day, anyone after six | signed |
+| Mill Street | 84 | 4 | public; shift change | signed, 8 m shorter |
+| Grocery | 29 | 2 | the grocery's customers | signed, 8 m shorter |
+| College Avenue | 92 | 4 | public, paid; tows at midnight | new |
+| Permit | 92 | 4 | students with a permit, and their visitors | new |
+| Strip | 92 | 4 | free; the shops at the highway end | new |
+
+- **Apartments** have a row of 25 spaces each off the alley, 100 in all. The big old houses have their carriage houses.
+- **By the highway**, the strip's own lots are in the game now.
+- **Cars**: at most 119 stand in the eight lots, so they look used without filling up. More would slow the game.
+- Lamps and pay stations are already made. Accessible spaces follow the [2010 ADA Standards](https://archive.ada.gov/regs2010/2010ADAStandards/2010ADAStandards.pdf), table 208.2.
+
 **Who owns what.** walaby, 2026-12-22: "its not uncommon for a bank to own a building and only take a floor or two then rent the rest out."
 
 - **The bank owns the whole north side of Main between Third and Fourth**: its own ten floors, and the six small shops beside it, which pay it rent.
@@ -90,12 +112,12 @@ The town stays up at 29 m and the river is 28 m below it. The park is cut out of
 |---|---|---|---|
 | **A. The strip** | the road from Elm to Court with the look of item 787; the corner and its lights; Motors' and Gully's fronts and driveways (788); traffic's turns (782, 783) | PC the first two, Macs the others | 4 |
 | **B. Models** | three wide shop fronts, two narrow, the two corners the other way round, and the fourplex | PC | 8 |
-| **C. Main Street** | 15 blocks, both sides at once, from the highway to the river | PC | 15 |
+| **C. Main Street** | 15 blocks, both sides at once, from the highway to the river, each with the parking behind it | PC | 15 |
 | **D. Inside** | hours for the new trades, meals anywhere, clothes and hair in a shop, a drink, the bank, the four new things, and the office lobbies' boards and elevators | Macs | 10 |
 | **E. The river** | the gorge, the bridge, the park and its bank, the two roads, the stair and the ramp, the lift, the planting and buildings, boats | PC, Macs the boats and the lift | 8 |
 | **F. The whole route** | driven and walked on a wet night, filmed, and put right | everyone | 1 |
 
-**46 commits.** A comes first. Then the first block of C, on its own, by the highway: its 16 fronts can all be built from models we have now (Codex found this). Its frame time is measured on a wet night and its picture shown before a second is started, and you can order a meal at one place on it, the Sub Shop. After that B, C, D and E can run at once, since none touches another's files.
+**46 commits.** A comes first. Then the first block of C, on its own, by the highway: its 16 fronts can all be built from models we have now (Codex found this). Its frame time is measured on a wet night and its picture shown before a second is started. After that B, C, D and E can run at once, since none touches another's files.
 
 Everything else on the street exists: the theatre, the ten-floor bank, Beepis's offices, the courthouse, the point building, the office block, the houses and apartments, the signal tower, the bandshell, the shelter and the boat ramp.
 
@@ -109,6 +131,8 @@ Everything else on the street exists: the theatre, the ten-floor bank, Beepis's 
 - **The shops west of the green** had three doors facing it at Main's end. One corner shop stands there now, with its door on the corner.
 - **One lot of the big old houses' third block** is a fourplex and one a duplex. The signed drawing has a big house on each.
 - **The north side facing the courthouse** has one office block where the signed drawing has small shops. Bramwell Feed & Seed and Flags & Trophies went to make room; the farm co-op's store off Market Road already sells feed.
+- **Three parking lots are new.** The one at College Avenue takes the place of six houses let to students; the other two are on land no drawing covered.
+- **Two signed lots by the railroad are 8 m shorter.** The railroad has moved since that drawing, and one lot ran onto it.
 - **Three blocks of homes** south of Main, between the big old houses and the highway, were on no drawing. So was the yard by the railroad with the signal tower.
 - **The riverside park is low**, by the water. The signed one was level with Water Street.
 
@@ -120,7 +144,7 @@ Everything else on the street exists: the theatre, the ten-floor bank, Beepis's 
 - Whether the shutters and shopkeepers of today's shops work on these buildings without changes.
 - No lift in the game carries people yet. Until this one works, the only way down without steps is the road, which is steep for a wheelchair.
 - The duplex was made for a newer town. Whether it looks right among old houses has to be seen.
-- Parking for the apartments is off the alley and is not drawn.
+- What the parked cars in the lots cost to draw. Nor whether 665 spaces is the right number for this many shops: it was set by the walk, not by counting customers.
 - The backs of the blocks follow the signed drawings and have no names yet.
 - The clearances for hydrants, bus stops and crossings are this plan's, not read from a code.
 - The names are proposals.

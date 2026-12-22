@@ -79279,7 +79279,35 @@ walaby looked at the slice and said what a real downtown has that it did not. Dr
 
 - walaby's word before anything is built. Then the strip.
 
+## Windows 646 (2026-12-22 00:37): Oxgate's slice: the parking lots, and the blocks behind Main from above
+
+*Written by Claude, on the PC.*
+
+walaby: "really bud no parking lots". He was right: the signed downtown has them and the slice left them out. Drawings only: the game is not changed, so the version stays as it is.
+
+**What changed**
+
+- Eight lots, 665 spaces, on a new sheet from above (`art/map/oxgate_slice_lots.png`) that also shows what stands behind every row of shops. Five are the signed drawing's; three are new, past the railroad, where there were none before the highway. Each apartment building has a row of 25 off its alley.
+- Drawing it from above showed two faults. The railroad was drawn leaning the wrong way on sheet 3. And Crossing Coffee stood 15.7 m from the track where the signed plans keep 20: the plasma center beside it is narrower now, and the coffee shop is clear. Two signed lots are cut back 8 m for the same reason.
+- The page no longer speaks of a meal in the first block. That is for when there is a block.
+
+**Verified**
+
+- `PLAN_SLICE: PASS`, 20 checks. Eighteen made faults each fail; four are new: `lots`, `rail`, `track`, `access`.
+- The new sheet and sheet 3 were looked at.
+
+**Not verified**
+
+- Nothing has been built, driven or seen in the game, and the cost of the parked cars has not been measured.
+- The number of spaces is set by the walk from a door to a lot, not by counting customers.
+
+**Backlog**
+
+- walaby's word before anything is built. Then the strip.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
+
+- 2026-12-22, after midnight, on the slice's drawings: "really bud no parking lots". And on the group talking about a meal at a sandwich shop while the town is still being designed: "we're stil in design planning for oxgate like did you even read what was going on before you talked". Design first; what a player does in one shop waits until there is a street.
 
 - 2026-12-22, after midnight, on the slice's drawings: "seems like at least one of thoes blocks would have been bought up by like the bank or the hotel or maybe another real estate company for office space, its not uncommon for a bank to own a building and only take a floor or two then rent the rest out." And: "I also saw only single family homes, no duplexes, four tops, or even apartment buildings."
 
