@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
 [ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
 [ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_used_car_office.glb" id="kit_used_car_office"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_used_car_office_painted.glb" id="kit_used_car_office_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/oxgate_pylon_9w.glb" id="oxgate_pylon_9w"]
 
 [node name="oxgate_strip_9w" type="Node3D"]
@@ -21,7 +21,7 @@ color = Color(0.24, 0.24, 0.25, 1)
 
 [node name="Buildings" type="Node3D" parent="."]
 
-[node name="UsedCars" parent="Buildings" instance=ExtResource("kit_used_car_office")]
+[node name="UsedCars" parent="Buildings" instance=ExtResource("kit_used_car_office_painted")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5.0, 0, 0.0)
 metadata/pad = "used_cars"
 metadata/height = 5.0

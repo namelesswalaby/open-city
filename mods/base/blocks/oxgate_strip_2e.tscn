@@ -8,7 +8,7 @@
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_bay_rows_painted.glb" id="kit_bay_rows_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_gas_station_painted.glb" id="kit_gas_station_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_muffler_shop_painted.glb" id="kit_muffler_shop_painted"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_roadside_pharmacy.glb" id="kit_roadside_pharmacy"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_roadside_pharmacy_painted.glb" id="kit_roadside_pharmacy_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_strip_mall_unit_b_painted.glb" id="kit_strip_mall_unit_b_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_strip_mall_unit_c_painted.glb" id="kit_strip_mall_unit_c_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_strip_mall_unit_d_painted.glb" id="kit_strip_mall_unit_d_painted"]
@@ -57,7 +57,7 @@ color = Color(0.36, 0.4, 0.26, 1)
 
 [node name="Buildings" type="Node3D" parent="."]
 
-[node name="Anchor" parent="Buildings" instance=ExtResource("kit_roadside_pharmacy")]
+[node name="Anchor" parent="Buildings" instance=ExtResource("kit_roadside_pharmacy_painted")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 26.0, 0, -21.0)
 metadata/pad = "anchor"
 metadata/height = 7.9
