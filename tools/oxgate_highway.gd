@@ -189,6 +189,7 @@ func _corner(nm: String, way: Array, corner: Vector2, paving: Array, post: bool)
 			var q := PhysicsShapeQueryParameters3D.new()
 			q.shape = box
 			q.collision_mask = FIXED
+			q.exclude = [car.get_rid()]
 			var c: Vector3 = car.global_position
 			q.transform = Transform3D(Basis(Vector3.UP, car.global_rotation.y), Vector3(c.x, _ground(c.x, c.z) + 0.55 + box.size.y * 0.5, c.z))
 			for hit: Dictionary in main.get_world_3d().direct_space_state.intersect_shape(q, 1):

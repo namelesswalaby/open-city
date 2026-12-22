@@ -557,7 +557,7 @@ def check_place(name, p):
         bad.append("no door anyone can walk to")
     ROUTES[name] = {"squares": sorted({square_of(b[2], b[3]) for b in p["buildings"]} | {square_of(*a) for w in drives + rigs for a in w}), "buildings": [b[0] for b in p["buildings"]],
                     "drives": [w for w in drives if len(w) > 2], "walks": sorted(walks), "trucks": rigs,
-                    "paving": [list(t[2:]) for t in p["paint"] if t[1] in DRIVEN] if rigs else []}
+                    "paving": [list(t[2:]) for t in p["paint"] if t[1] in DRIVEN] + [list(y) for y in p.get("yard", [])] if rigs else []}
     return bad, len(spots), doors
 
 
