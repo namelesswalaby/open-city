@@ -281,7 +281,11 @@ def main(argv):
         whole = "- it’s a café, ‘quoted’"
         cut = whole.encode("utf-8")[:-2]    # ends inside the closing curly quote
         cfg_on = os.path.join(d, "utf_roles")
-        for how, a, inp in (("whole, argument", whole.encode("utf-8"), None), ("cut, argument", cut, None),
+        # item 832: Windows builds its command line with list2cmdline, which decodes each argument and raises
+        # UnicodeDecodeError on the cut bytes before python starts; there the cut text goes by stdin (as the PC's
+        # watcher would send it), on POSIX by the argument, as bash passes it
+        cut_arg = ("cut, stdin (Windows)", b"-", cut) if os.name == "nt" else ("cut, argument", cut, None)
+        for how, a, inp in (("whole, argument", whole.encode("utf-8"), None), cut_arg,
                             ("whole, stdin", b"-", whole.encode("utf-8")), ("cut, stdin", b"-", cut)):
             rr = subprocess.run([sys.executable, os.path.abspath(__file__), "report", a, ul], input=inp, capture_output=True)
             check("a note with a curly quote and an accent is kept, not lost to an encoding error (%s; rc %d)" % (how, rr.returncode),

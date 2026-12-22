@@ -35,6 +35,7 @@ import sys
 import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+POOL = os.path.join(HERE, "pool.py")   # the pool.py copied into each test folder (a spoilt copy under --break=unmarked/sha)
 NOW = ("# Who\n\n## In hand\n- Mac · item 5, something else · core/ · since 2026-12-07 10:00\n\n"
        "## Queue for the Mac (Claudia), in order\n\n"
        "6. [bea] **The first slot's job** (walaby: \"one\")\n"
@@ -57,6 +58,23 @@ printf '%s\n' '{"type":"result","is_error":false,"result":"did the job\nnote for
 """
 
 
+def work_sha(root, subject):
+    """The full SHA of the one commit on origin/main with this subject ('' when none or more than one)."""
+    got = [l.split(" ", 1)[0] for l in git(root, "log", "--format=%H %s", "origin/main").stdout.splitlines()
+           if l.split(" ", 1)[1:] == [subject]]
+    return got[0] if len(got) == 1 else ""
+
+
+def marked(final, line, sha):
+    """Item 832: the queue holds exactly `line` marked merged with the work's own SHA, in place after its tags, and
+    nothing of it unmarked. A merged commit in the log alone is not enough (an unchanged queue passed, run 2 of 832)."""
+    if not sha or "**" not in line:
+        return False
+    want = line.replace("**", "**Merged, awaiting verification: %s; primary reader Codex, acceptance Gemini.** **" % sha[:9], 1)
+    q = final.split("## Back to Claudia")[0].splitlines()
+    return q.count(want) == 1 and line not in q
+
+
 def reports(root):
     """What the watcher kept for Claudia in the main folder's .test/reports.log (reports_local)."""
     p = os.path.join(root, ".test", "reports.log")
@@ -74,8 +92,9 @@ def repo(tmp, watch):
     git(root, "config", "user.email", "watch@test"), git(root, "config", "user.name", "watch")
     os.makedirs(os.path.join(root, "tools"))
     for f in ("pool.py", "watch_role.py", "manage.py", "roles.json", "queue_lint.py", "privacy.py"):
-        if os.path.exists(os.path.join(HERE, f)):
-            shutil.copy(os.path.join(HERE, f), os.path.join(root, "tools", f))
+        src = POOL if f == "pool.py" else os.path.join(HERE, f)
+        if os.path.exists(src):
+            shutil.copy(src, os.path.join(root, "tools", f))
     shutil.copy(watch, os.path.join(root, "tools", "watch.sh"))
     open(os.path.join(root, "NOW.md"), "w", encoding="utf-8").write(NOW)
     rj = os.path.join(root, "tools", "roles.json")   # reports kept local, whatever roles.json says today
@@ -134,12 +153,14 @@ def stale_cases(tmp, watch, env, out, check):
     git(root, "fetch", "-q", "origin")
     log = git(root, "log", "--format=%s", "origin/main").stdout
     final = git(root, "show", "origin/main:NOW.md").stdout
+    sha = work_sha(root, "Iteration 9 (test): the work (item 7)")
     check("(d) a fetch that meets a held ref lock is tried again, not left for the next cycle",
           "fetch failed, will try again" not in s and "NOW: Mac 2 merged item 7 at" in log)
     # item 735: the watcher marks the item merged, awaiting verification, in place: the claim comes out, the item stays
     check("(a) a claim whose work is on origin is marked merged: the claim out, the item left on the queue marked",
-          "NOW: Mac 2 merged item 7 at" in log and "awaiting verification (the watcher: claim out and item marked)" in log
+          ("NOW: Mac 2 merged item 7 at %s, awaiting verification (the watcher: claim out and item marked)" % sha[:9]) in log
           and "- Mac 2 · item 7" not in final and "A job for the second slot" in final.split("## Back to Claudia")[0])
+    check("(a) ... the queue's own item 7 line carries the merged status with the work's SHA (%s)" % sha[:9], marked(final, q7, sha))
     check("(a) ... with a line for Claudia in .test/reports.log, and no session started",
           "claim was still in hand and its own commit is on origin" in reports(root) and len(os.listdir(out)) == n0)
 
@@ -245,6 +266,7 @@ def import_cases(tmp, watch, env, out, check):
 
 
 def main(argv):
+    global POOL
     watch = os.path.join(HERE, "watch.sh")
     if "--watch" in argv:
         watch = os.path.abspath(argv[argv.index("--watch") + 1])
@@ -270,6 +292,17 @@ def main(argv):
             text = text.replace(a, b)
         watch = os.path.join(tempfile.mkdtemp(), "watch.sh")
         open(watch, "w", encoding="utf-8").write(text)
+
+    # item 832: a pool.py that leaves the queue unchanged, or marks it with a SHA not the work's, must fail the check
+    for flag, a, b in (("--break=unmarked", "l[:k] + merged_status(sha) + l[k:]", "l"),
+                       ("--break=sha", "l[:k] + merged_status(sha) + l[k:]", 'l[:k] + merged_status("0badc0ffee") + l[k:]')):
+        if flag in argv:
+            text = open(POOL, encoding="utf-8").read()
+            if a not in text:
+                print("WATCHCLAIM: FAIL (%s: pool.py no longer has %r)" % (flag, a))
+                return 1
+            POOL = os.path.join(tempfile.mkdtemp(), "pool.py")
+            open(POOL, "w", encoding="utf-8").write(text.replace(a, b))
 
     for flag, a, b in (("--break=local", 'watch_role.py" report "$2"', 'watch_role.py" no-report "$2"'),   # every report is a commit again
                        ("--break=except", '*"[ask"*|*FAILED*|', '*"[ask"*|'),                              # a failure is kept local too
@@ -333,8 +366,10 @@ def main(argv):
         check("after the session's push, one watcher commit marks the item merged and takes the claim out (%s)" % (fin[:1] or "none"),
               len(fin) == 1 and "awaiting verification" in fin[0]
               and log.index(fin[0]) > log.index("Iteration 1 (test): the work (item 7)") if fin and "Iteration 1 (test): the work (item 7)" in log else False)
-        check("... the claim is out of NOW.md and the item stays on the queue, marked merged",
-              "A job for the second slot" in final.split("## Back to Claudia")[0] and "- Mac 2 · item 7" not in final)
+        sha = work_sha(root, "Iteration 1 (test): the work (item 7)")
+        check("... naming the work's own SHA (%s)" % sha[:9], bool(fin) and fin[0].startswith("NOW: Mac 2 merged item 7 at %s," % sha[:9]) if sha else False)
+        check("... the claim is out of NOW.md and the item stays on the queue, marked merged with that SHA",
+              marked(final, '7. [bea] (alongside) **A job for the second slot** (walaby: "two")', sha) and "- Mac 2 · item 7" not in final)
         check("the other lines are untouched", "6. [bea] **The first slot's job**" in final and "- Mac · item 5, something else" in final
               and "8. [bea] (alongside) **A job that fails**" in final)
         # 2c. reports_local: the report is a line in the main folder's .test/reports.log, not a commit

@@ -59,6 +59,13 @@ def main(argv):
         watch = os.path.join(spoilt, "watch.sh")
         open(watch, "w", encoding="utf-8").write(text.replace("CARGS+=(--max-turns", "CARGS+=(--no-cap-x"))
         os.chmod(watch, 0o755)
+    for flag, a, b in (("--break=unmarked", "l[:k] + merged_status(sha) + l[k:]", "l"),   # item 832: the queue left unchanged
+                       ("--break=sha", "l[:k] + merged_status(sha) + l[k:]", 'l[:k] + merged_status("0badc0ffee") + l[k:]')):
+        if flag in argv:
+            text = open(cw.POOL, encoding="utf-8").read()
+            assert a in text, "pool.py no longer has %r" % a
+            cw.POOL = os.path.join(tempfile.mkdtemp(), "pool.py")
+            open(cw.POOL, "w", encoding="utf-8").write(text.replace(a, b))
     bad = []
 
     def check(name, ok):
@@ -112,8 +119,11 @@ def main(argv):
             check("the session was started with --max-turns 80", os.path.exists(os.path.join(out, "saw_cap")))
             check("a capped session is reported as 'hit the turn cap (80 turns)'", "hit the turn cap (80 turns)" in inbox)
             check("... not as a failure", "FAILED" not in inbox and not any(p in inbox for p in ("FAILED TWICE", "STOP:")))
-            check("... and, having pushed work, its item is marked merged and its claim taken out", "NOW: Mac 2 merged item 7" in log
-                  and "- Mac 2 · item 7" not in final and "A long job that pushes" in final.split("## Back to Claudia")[0])
+            sha = cw.work_sha(root, "Iteration 1 (test): part of the work (item 7)")
+            check("... and, having pushed work, its item is marked merged with the work's SHA (%s) and its claim taken out" % sha[:9],
+                  ("NOW: Mac 2 merged item 7 at %s," % sha[:9]) in log if sha else False)
+            check("... the queue's own item 7 line carries that status (item 832: an unchanged queue is a failure)",
+                  cw.marked(final, "7. [bea] (alongside) **A long job that pushes, then hits the cap**", sha) and "- Mac 2 · item 7" not in final)
             tries = os.path.join(root, ".test", "watch_mac.tries")
             check("no try is counted for it", not os.path.exists(tries) or not open(tries).read().strip())
 

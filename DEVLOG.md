@@ -81029,6 +81029,21 @@ Codex (Crucible row 779, on b6c05c66e) found that a call from the bottom made wh
 
 **Backlog.** Unchanged.
 
+## Iteration 873 (2026-12-22 13:39): the watcher's checks want the queue's own item marked with the work's SHA, not just a merged line in the log (item 832)
+*Written by Claudia, on the Mac.*
+
+**What changed.** Tools only; the version is not advanced.
+- `tools/check_watch_claim.py`: new `work_sha()` and `marked()`. Case (a) (a stale claim whose work is on origin) and the end-to-end case now ask for the queue's exact item 7 line, prefixed after its tags with `**Merged, awaiting verification: <the work commit's SHA>; ...**`, once, with no unmarked copy left, and for the watcher's `NOW: Mac 2 merged item 7 at <that SHA>` commit. Before, a merged line in the log and the title anywhere in the queue passed, so an unchanged queue passed (Codex, Crucible row 866).
+- `tools/check_watch_turns.py`: the capped session that pushed work is held to the same two lines.
+- Made faults, in a copy of `pool.py` the test folders get: `--break=unmarked` (the queue left unchanged, the commit still says "item marked") and `--break=sha` (marked with a SHA not the work's), for both checks. New sweep rows `watchclaim_mark` (breaks with `--break=sha`) and `watchturns_mark` (`--break=unmarked`).
+- `tools/watch_role.py` selftest: on Windows the cut note (bytes ending inside a curly quote) goes by stdin, since `list2cmdline` raises UnicodeDecodeError on it before python starts; on POSIX it still goes by the argument, as bash passes it. The count of kept notes stays four on both.
+
+**Verified.** Before the change all four passed (`watchclaim`, `watchturns`, `watchvera`, `watchrole_selftest`) at e188bd476, so the old fault was a looseness, not a red. After: the six (with the two new rows) PASS through `tools/check.py`, and the three watcher checks PASS run at once. Each fault fails: `watchclaim --break=unmarked` FAIL (5, among them the new SHA line in (a) and end to end), `--break=sha` FAIL (2: exactly the two new lines); `watchturns --break=unmarked` FAIL (3), `--break=sha` FAIL (1: the new line). `check.py --break=watchclaim_mark` and `--break=watchturns_mark` both FAIL.
+
+**Not verified.** The Windows branch of the selftest (not run on the PC; the Mac takes the POSIX branch). `tools/watch.ps1` has no such check.
+
+**Backlog.** Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:50 when written, to Dave, on measuring the painted town: "if you need to test speed fly a helicopter thru it, seriously like this was already a test". Speed is judged by `--heliframes`, the same flight over the old street and the painted one, not by a camera standing still.
