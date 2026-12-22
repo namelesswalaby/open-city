@@ -18,16 +18,19 @@ extends Node
 ##   queued  (item 797, run 3) the host's player rides up from the bottom; 5 s into the run the guest calls from the
 ##           bottom. At the top the car stands open for its `alight` before it answers, so the player walks out onto
 ##           the bridge's pavement half a second after the door opens (the door open at least `alight` s), and stays there while the car goes down for the guest's call; the guest sees it.
+##   mixed   (item 836) twenty calls from a fixed seed at both landings, the host's and the guest's, at any moment of a
+##           run: every stay, on both machines, has its door slide all the way and stand open `alight` s before the car goes.
 ## PASS needs all the verdicts and no FAIL; a FAIL quits with code 1.
 ## Made fault: --tall-lift-break=blind (the host never looks in the doorway: the door shuts and the car leaves with
 ## the player in it; doors fails); --tall-lift-break=hasty (a kept call is answered the moment the car stops: the
-## rider is carried back down; queued fails).
+## rider is carried back down; queued fails); --tall-lift-break=third (the car leaves once its door is a third open, the
+## play fault of item 836; mixed fails).
 
 const LiftScript := preload("res://core/blocks/lift.gd")
 const Reactions := preload("res://core/reactions.gd")
 const KIND := "base:bridge_park"
 const TRIPS := 20
-const VERDICTS := 5
+const VERDICTS := 6
 
 var main: Node
 var fails := 0
@@ -367,6 +370,7 @@ func _host() -> void:
 	_verdict("doors", ok, "; ".join(said))
 
 	await _queued_pair(me)
+	await _mixed(me)
 
 	# through: in at the bottom, up, and out on the far side; the far door shut and solid while the car is away
 	if brk.has("oneside"):
@@ -469,6 +473,118 @@ func _queued_pair(me: Node3D) -> void:
 		str(_stands_at(g_s, 0)), int(lift.get("answered")) - answered0])
 
 
+## Both machines, item 836: one frame of watching the car's real body and door leaves. A stay is from the car coming
+## to rest at a landing to its leaving; each that began while watching must have its door slide all the way and stand
+## fully open `alight` s (by this machine's clock, a tenth of a second given) before it goes; a door away from the
+## car must be shut.
+func _watch_frame(w: Dictionary) -> void:
+	var s := _see()
+	var travel: float = lift.get("travel")
+	var slide: float = float(lift.get("door_width")) * 1.05
+	var now_s := Time.get_ticks_usec() / 1000000.0
+	var dt := now_s - float(w.get("last", now_s))
+	w["last"] = now_s
+	var lv := -1
+	for l in 2:
+		if absf(float(s["car_y"]) - travel * l) < 0.03:
+			lv = l
+	if lv != int(w.get("at", -2)):
+		_judge(w)
+		w["fresh"] = w.has("at")
+		w["at"] = lv
+		w["max"] = 0.0
+		w["full"] = 0.0
+	for l in 2:
+		var leaf := float(s["leaf%d" % l])
+		if l == lv:
+			w["max"] = maxf(float(w["max"]), leaf)
+			if absf(leaf - slide) < 0.02:
+				w["full"] = float(w["full"]) + dt
+				w["open_at_%d" % l] = now_s
+		elif leaf > 0.02 and (w["bad"] as Array).size() < 8:
+			(w["bad"] as Array).append("door %d %.2f m open with the car at %.2f m" % [l, leaf, float(s["car_y"])])
+
+
+func _judge(w: Dictionary) -> void:
+	if not w.get("fresh", false) or int(w.get("at", -1)) < 0:
+		return
+	var slide: float = float(lift.get("door_width")) * 1.05
+	var alight: float = lift.get("alight")
+	w["stays"] = int(w.get("stays", 0)) + 1
+	if float(w["max"]) < slide - 0.02 or float(w["full"]) < alight - 0.1:
+		(w["bad"] as Array).append("stay %d at %d: door reached %.2f of %.2f m, fully open %.2f s (wanted %.1f)" % [
+			int(w["stays"]), int(w["at"]), float(w["max"]), slide, float(w["full"]), alight])
+
+
+## Guest: watch until told to stop, then report.
+var _w: Dictionary = {}
+var _watching := false
+
+
+func _guest_watch() -> void:
+	_w = {"bad": []}
+	_watching = true
+	while _watching:
+		_watch_frame(_w)
+		await get_tree().physics_frame
+
+
+## Host, item 836: twenty calls from a fixed seed (836) at both landings, from the host's buttons and the guest's, at
+## gaps that land anywhere in a run, its doors' opening and closing among them. Every stay of the car, on the host's
+## machine and on the guest's own, has its door slide all the way and stand fully open `alight` s before it goes, the
+## door away from the car shut; every call is answered by the car standing open at its landing after it.
+## Made fault: --tall-lift-break=third (the car leaves once its door is a third open, item 836's play fault).
+func _mixed(me: Node3D) -> void:
+	if brk.has("third"):
+		print("TALL_LIFT: the break: third (the car leaves once its door is a third open)")
+		lift.set("third", true)
+	lift.set("hasty", false)
+	var dx: float = lift.get("door_x")
+	await _hold_still(me, lift.to_global(Vector3(dx - 3.5, 0.1, -1.2)), 10)   # (at the foot, out of the doorway)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 836
+	var calls: Array = []
+	for i in 20:
+		calls.append({"level": rng.randi() % 2, "guest": rng.randi() % 3 == 0, "gap": rng.randf_range(0.2, 9.0)})
+	var w := {"bad": []}
+	await _step("mixon")
+	var pending: Array = []
+	var answered0 := int(lift.get("answered"))
+	var guest_calls := 0
+	for c: Dictionary in calls:
+		var until := Time.get_ticks_usec() / 1000000.0 + float(c["gap"])
+		while Time.get_ticks_usec() / 1000000.0 < until:
+			_watch_frame(w)
+			await get_tree().physics_frame
+		pending.append({"level": int(c["level"]), "t": Time.get_ticks_usec() / 1000000.0})
+		if bool(c["guest"]):
+			guest_calls += 1
+			_n += 1
+			Net.share("talllift_step", {"step": "pressm%d" % _n, "n": _n, "level": int(c["level"])})     # (not waited on)
+		else:
+			lift.call("press", int(c["level"]))
+	var limit := Time.get_ticks_usec() / 1000000.0 + 2.0 * float(lift.call("trip_seconds")) + 10.0
+	var unserved: Array = pending
+	while Time.get_ticks_usec() / 1000000.0 < limit:
+		_watch_frame(w)
+		unserved = pending.filter(func(p: Dictionary) -> bool: return float(w.get("open_at_%d" % int(p["level"]), -1.0)) <= float(p["t"]) + 0.05)
+		if unserved.is_empty() and float(w.get("full", 0.0)) >= float(lift.get("alight")):
+			break
+		await get_tree().physics_frame
+	w["fresh"] = w.get("fresh", false) and int(w.get("at", -1)) >= 0
+	_judge(w)
+	var g := await _step("mixoff")
+	var g_bad: Array = g.get("bad", ["no report"])
+	var both: bool = int(lift.get("answered")) - answered0 == calls.size()
+	_verdict("mixed", (w["bad"] as Array).is_empty() and int(w.get("stays", 0)) >= 4 and unserved.is_empty() and both
+		and g_bad.is_empty() and int(g.get("stays", 0)) >= 4,
+		"%d calls (%d the guest's): host %d stays%s; guest %d stays%s; unanswered %d; answered %d of %d" % [calls.size(), guest_calls,
+		int(w.get("stays", 0)), "" if (w["bad"] as Array).is_empty() else ": " + "; ".join((w["bad"] as Array).slice(0, 4)),
+		int(g.get("stays", 0)), "" if g_bad.is_empty() else ": " + "; ".join(g_bad.slice(0, 4)), unserved.size(),
+		int(lift.get("answered")) - answered0, calls.size()])
+	lift.set("third", false)
+
+
 func _guest() -> void:
 	while not Net.shared.has("talllift_place"):
 		await get_tree().physics_frame
@@ -488,6 +604,13 @@ func _guest() -> void:
 			break
 		if step == "rebuild":
 			_rebuild(at, true)
+		elif step == "mixon":
+			_guest_watch()
+		elif step == "mixoff":
+			_watching = false
+			await get_tree().physics_frame
+			tall_lift_says.rpc_id(1, step, _w)
+			continue
 		elif step.begins_with("press"):
 			lift.call("press", int(st.get("level", 0)))
 		else:

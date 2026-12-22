@@ -22,10 +22,16 @@ extends Node3D
 ## answered when it stops.
 ##
 ## Item 797, a tall outdoor lift (a bridge's pavement down to a park, 26 m; tools/tall_lift.gd): `kind` names a file
-## in a mod's lifts/ folder (mods/base/lifts/README.md) whose numbers replace the node's. On call, a car sent away
-## first shuts the door it stands at (the run's `c`, the moment it is shut) and sets off after; while that door
-## shuts the host looks in the doorway, and if anyone or anything is in it (a player, a person, a body) the door opens
-## again and the car stays, the press kept until the doorway is clear (`holds` counts it). `stays_open`: the door at
+## in a mod's lifts/ folder (mods/base/lifts/README.md) whose numbers replace the node's.
+##
+## Item 836: on call the car goes through its states in order, never by sums of when each press came: a run is
+## closing (the door it stands at shuts), moving, opening (the door where it arrives slides all the way), open (for
+## `alight` seconds, so its riders step out), then closing (or, `stays_open`, open until it is sent away). The host
+## keeps the calls waiting (`_waiting`) and looks at them only once the car has stood open its `alight`: a call
+## from the other landing then sends it; a call at the landing it stands at only opens its door again (a hold), and
+## once another call has waited past HOLD_LIMIT `alight`s after its arrival a hold is refused, so it can still leave.
+## While its door shuts to leave the host looks in the doorway, and if anyone or anything is in it (a player, a
+## person, a body) the door opens again and the car stays, the call kept until the doorway is clear (`holds`). `stays_open`: the door at
 ## the car's landing stays open while the car stands there, so it never shuts on anyone of itself. `car_gate`: the
 ## car's open side is solid unless it stands at an open landing, for a car out in the air with no shaft round it.
 
@@ -68,7 +74,9 @@ var doors: Array = []
 ## tools/station.gd --station-break=liftdoor: the doors stay open whatever the car does (a walker falls down the shaft).
 var doors_stuck_open := false
 ## On call: the run the car is on or last made {from, to, at} (the host's, shared).
-var run := {"from": 0, "to": 0, "at": -1000.0}
+## Item 836: {from, to, s (the clock time the door at `from` starts to shut; for a hold, the moment it was asked),
+## o (how open that door was then), since (when the car first stood at the landing it stands at)}.
+var run := {"from": 0, "to": 0, "s": -1000.0, "o": 0.0, "since": -1000.0}
 ## On call: presses made on this machine, and those the host has answered (for the checks).
 var presses := 0
 var answered := 0
@@ -77,7 +85,6 @@ var deaf := false
 ## tools/lobby.gd --lobby-break=frozen: the clock still runs the timetable, but the car, its door leaves and their
 ## colliders are never moved (the check reads the real bodies, not the clock's sums, so it must FAIL).
 var frozen := false
-var _queued := -1
 ## Item 797: doors opened again for someone in the doorway (host), what was there last, and the made fault
 ## --tall-lift-break=blind (the host never looks in the doorway: tools/tall_lift.gd must FAIL).
 var holds := 0
@@ -85,7 +92,11 @@ var held_by := ""
 var blind := false
 ## tools/tall_lift.gd --tall-lift-break=hasty: a kept call is answered the moment the car stops (the rider is carried back).
 var hasty := false
-var _requeued := false
+## tools/tall_lift.gd --tall-lift-break=third: a kept call is answered once the door is a third open (item 836's fault).
+var third := false
+## Host, item 836: the landings with a call not yet answered by a run.
+var _waiting: Dictionary = {}
+var _come_back := false        # a hold refused at the landing the car stands at: it comes back after
 var _gate: CollisionShape3D
 var _back: CollisionShape3D
 ## Item 808: the top landing's back door {body, shape, leaf} (made only with `back_door`).
@@ -95,6 +106,7 @@ var _buttons: Array = []       # each landing's button mesh
 var _button_on: StandardMaterial3D
 var _button_off: StandardMaterial3D
 const LEAD := 0.3              # a run starts this long after the press, so a guest is not shown it late
+const HOLD_LIMIT := 2.0        # item 836: no hold this many `alight`s after arrival while a call waits elsewhere
 
 
 func _ready() -> void:
@@ -174,10 +186,12 @@ func height_at(t: float) -> float:
 	if on_call:
 		var from := float(run["from"])
 		var to := float(run["to"])
-		var q := t - float(run["at"])
+		if from == to:
+			return travel * to
+		var q := t - goes_at()
 		if q <= 0.0:
 			return travel * from
-		return travel * lerpf(from, to, smoothstep(0.0, 1.0, q / maxf(_run_seconds(), 0.01)))
+		return travel * lerpf(from, to, smoothstep(0.0, 1.0, q / maxf(move_seconds(), 0.01)))
 	var p := fposmod(t, cycle())
 	var mv := move_seconds()
 	if p < dwell:
@@ -195,31 +209,25 @@ func height_at(t: float) -> float:
 ## How open the door at a landing (0 bottom, 1 top) is at clock time t: 0 shut to 1 open.
 func open_at(t: float, level: int) -> float:
 	if on_call:
-		if run.has("c") and int(run["from"]) == level and int(run["to"]) != level and t < float(run["c"]):
-			return clampf((float(run["c"]) - t) / maxf(door_seconds, 0.01), 0.0, 1.0)     # shutting before it goes
-		if int(run["to"]) != level:
+		var ds := maxf(door_seconds, 0.01)
+		var from := int(run["from"])
+		var to := int(run["to"])
+		if from != to and level == from:                                   # closing, before it goes
+			return clampf(float(run["o"]) - maxf(t - float(run["s"]), 0.0) / ds, 0.0, 1.0)
+		if level != to:
 			return 0.0
-		var q := t - float(run["at"]) - _run_seconds()
-		if q < 0.0 or (q > dwell and not stays_open):
-			return 0.0
-		if stays_open:
-			return clampf(q / maxf(door_seconds, 0.01), 0.0, 1.0)
-		return clampf(minf(q, dwell - q) / maxf(door_seconds, 0.01), 0.0, 1.0)
+		var q := t - arrives_at()
+		if q < 0.0:
+			return 0.0                                                     # (moving)
+		if q < ds:
+			return q / ds                                                  # opening, all the way
+		if stays_open or q < ds + alight:
+			return 1.0                                                     # open
+		return clampf(1.0 - (q - ds - alight) / ds, 0.0, 1.0)              # closing, then shut
 	var p := fposmod(t, cycle()) - (0.0 if level == 0 else dwell + move_seconds())
 	if p < 0.0 or p > dwell:
 		return 0.0
 	return clampf(minf(p, dwell - p) / maxf(door_seconds, 0.01), 0.0, 1.0)
-
-
-## Seconds from clock time t until the door at a landing is next fully open (0 if it is now).
-func until_open(t: float, level: int) -> float:
-	var step := 0.1
-	var waited := 0.0
-	while waited < cycle() + 1.0:
-		if open_at(t + waited, level) >= 1.0:
-			return waited
-		waited += step
-	return INF
 
 
 func _physics_process(_delta: float) -> void:
@@ -227,13 +235,10 @@ func _physics_process(_delta: float) -> void:
 		var got = Net.shared.get(_key())
 		if got is Dictionary:
 			run = got
-		if multiplayer.is_server() and not blind:
-			_mind_doorway(now())
-		if _queued >= 0 and multiplayer.is_server() and not moving(now()) and (_queued == int(run["to"]) or now() >= ready_at()):
-			var level := _queued
-			_queued = -1
-			_take(level, _requeued)
-			_requeued = false
+		if multiplayer.is_server():
+			if not blind:
+				_mind_doorway(now())
+			_serve(now())
 		_light_buttons()
 	_place(now())
 
@@ -244,22 +249,43 @@ func _key() -> String:
 	return "lift:%s" % str(get_path())
 
 
-## Seconds the run in hand takes (none when it calls the car where it stands).
-func _run_seconds() -> float:
-	return 0.0 if int(run["from"]) == int(run["to"]) else move_seconds()
+## Item 836: the clock time the car sets off (the door at `from` shut); for a hold, when it was asked.
+func goes_at() -> float:
+	if int(run["from"]) == int(run["to"]):
+		return float(run["s"])
+	return float(run["s"]) + float(run["o"]) * maxf(door_seconds, 0.01)
+
+
+## Item 836: the clock time the door at `to` starts to open (a hold starts from as open as the door was).
+func arrives_at() -> float:
+	if int(run["from"]) == int(run["to"]):
+		return float(run["s"]) - float(run["o"]) * maxf(door_seconds, 0.01)
+	return goes_at() + move_seconds()
+
+
+## The landing the car stands at at clock time t, or -1 while it moves.
+func stands_at(t: float) -> int:
+	if int(run["from"]) != int(run["to"]):
+		if t < goes_at():
+			return int(run["from"])
+		if t < arrives_at():
+			return -1
+	return int(run["to"])
 
 
 ## Is the car on its way at clock time t?
 func moving(t: float) -> bool:
-	return t >= float(run.get("p", float(run["at"]) - LEAD)) and t < float(run["at"]) + _run_seconds()
+	return int(run["from"]) != int(run["to"]) and t >= float(run["s"]) - LEAD and t < arrives_at()
 
 
-## Item 797, run 3: the clock time from which the car may leave the landing it went to (its door fully open for
-## `alight` seconds after the run); before then a call from the other landing is kept.
+## Item 836: the clock time from which the car may leave the landing it went to: its door has opened all the way and
+## stood open `alight` seconds. Before then every call is kept.
 func ready_at() -> float:
-	if hasty or int(run["from"]) == int(run["to"]):
-		return -INF
-	return float(run["at"]) + _run_seconds() + door_seconds + alight
+	if hasty:
+		return arrives_at()
+	if third:
+		return arrives_at() + door_seconds * 0.33
+	return arrives_at() + door_seconds + alight
 
 
 ## The landing the car stands at, or is bound for.
@@ -284,48 +310,83 @@ func _ask(level: int) -> void:
 		_take(level)
 
 
-## Host: a press taken. At its landing already: the door opens again; else the car goes there. While it moves: kept.
-func _take(level: int, kept := false) -> void:
+## Host: a press taken (counted once, here). At the landing the car stands at: its door opens again (a hold, refused
+## past HOLD_LIMIT if a call waits elsewhere). On its way there: nothing more. Else kept until the car may leave (_serve).
+func _take(level: int) -> void:
 	if deaf:
 		return
 	level = clampi(level, 0, 1)
+	answered += 1
 	var t := now()
-	if moving(t) or (level != int(run["to"]) and t < ready_at()):
-		_queued = level                          # (kept: on its way, or its riders still stepping out)
+	var at := stands_at(t)
+	if at < 0:
+		if level != int(run["to"]):
+			_waiting[level] = true
 		return
-	if not kept:
-		answered += 1                            # (a press kept for a doorway is counted once)
-	var here := int(run["to"])
-	var o := open_at(t, here)
-	if level == here and o > 0.0:
-		run = {"from": here, "to": here, "at": t - o * door_seconds}         # open already: it opens on from there
-	elif level != here and o > 0.0:
-		var c := t + LEAD + o * door_seconds                                 # item 797: the door shuts first
-		run = {"from": here, "to": level, "at": c + 0.3, "c": c, "p": t}
-	else:
-		run = {"from": here, "to": level, "at": t + LEAD}
+	if level != at:
+		_waiting[level] = true
+		return
+	var leaving := int(run["from"]) != int(run["to"]) and at == int(run["from"])
+	if (leaving or _waiting.has(1 - at)) and t > _since(t) + door_seconds + alight * HOLD_LIMIT:
+		if leaving:
+			_waiting[at] = true                  # (held long enough: it leaves for the other call, and comes back)
+		else:
+			_come_back = true
+		return
+	if leaving:
+		_waiting[int(run["to"])] = true
+	_hold(t, at)
+
+
+## Host, item 836: the door at the landing the car stands at opens again from as open as it is, for a full `alight`.
+func _hold(t: float, at: int) -> void:
+	run = {"from": at, "to": at, "s": t, "o": open_at(t, at), "since": _since(t)}
 	Net.share(_key(), run)
 
 
-## The longest a press can take, from the press to the door at the other landing fully open, seconds.
+## When the car first stood at the landing it stands at now.
+func _since(t: float) -> float:
+	if int(run["from"]) != int(run["to"]) and stands_at(t) == int(run["to"]):
+		return arrives_at()
+	return float(run.get("since", -1000.0))
+
+
+## Host, item 836, each frame: once the car has stood open its `alight` (ready_at), a call waiting at the other
+## landing sends it there; its door shuts first (the run's `s` and `o`), then it goes.
+func _serve(t: float) -> void:
+	if _waiting.is_empty():
+		return
+	var at := stands_at(t)
+	if at < 0 or at != int(run["to"]) or t < ready_at():
+		return
+	_waiting.erase(at)                           # (it stands there: that call is answered)
+	if not _waiting.has(1 - at):
+		return
+	_waiting.erase(1 - at)
+	if _come_back:
+		_waiting[at] = true                      # (a hold refused here: it comes back for them)
+		_come_back = false
+	run = {"from": at, "to": 1 - at, "s": t + LEAD, "o": open_at(t, at), "since": _since(t)}
+	Net.share(_key(), run)
+
+
+## The longest a press can take, from the press to the door at the other landing fully open, seconds: the car may
+## have just arrived (opening, then `alight`), then it shuts, goes and opens.
 func trip_seconds() -> float:
-	return LEAD + door_seconds + 0.3 + move_seconds() + door_seconds
+	return LEAD + 3.0 * door_seconds + alight + move_seconds()
 
 
 ## Host, item 797: a door shutting before its car goes, with anyone or anything in its doorway, opens again; the car
 ## stays, and the press is kept until the doorway is clear.
 func _mind_doorway(t: float) -> void:
-	if not run.has("c") or t >= float(run["c"]):
-		return
 	var level := int(run["from"])
+	if level == int(run["to"]) or t >= goes_at():
+		return
 	if doorway_clear(level):
 		return
 	holds += 1
-	_queued = int(run["to"])
-	_requeued = true
-	var o := open_at(t, level)
-	run = {"from": level, "to": level, "at": t - o * door_seconds}
-	Net.share(_key(), run)
+	_waiting[int(run["to"])] = true
+	_hold(t, level)
 
 
 ## Is the doorway at a landing (from just outside its door to the car's edge, the door's width and height) empty of
@@ -358,7 +419,7 @@ func _read_kind() -> void:
 	if d.is_empty():
 		push_warning("lift: no lifts/ file %s" % kind)
 		return
-	for key: String in ["travel", "speed", "dwell", "door_seconds", "door_x", "door_width", "door_height"]:
+	for key: String in ["travel", "speed", "dwell", "door_seconds", "alight", "door_x", "door_width", "door_height"]:
 		if d.has(key):
 			set(key, float(d[key]))
 	for key: String in ["car_size", "button"]:

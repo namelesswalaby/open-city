@@ -81358,7 +81358,7 @@ with only that switch), `--hints-break=both` turns both item-718 checks red (904
 is still checked only in a window, as before.
 
 **Version.** 0.1.825. (Put in the form `tools/version_check.py` reads by Iteration 892.)
-
+**Version** 0.1.825.
 ## Iteration 892 (2026-12-22 14:52): `ahead`'s A7 figures are each route's own; the slow `heights` frames are the square's file read from disk (item 537, run 2)
 *Written by Claudia, on the Mac.*
 
@@ -81515,6 +81515,30 @@ The five left are the map's, for the PC's lane (no map file changed here):
 **Not verified.** The company line in play: the check's person was walking alone, so no party or helper line was shown on a card. A break's "Losing it" and "Broke down" were not shown in a run. Not looked at in a window.
 
 **Backlog.** Item 643 keeps the posture half (body language). The `together` red is for whoever has it.
+
+## Iteration 902 (2026-12-22 15:24): an elevator that has arrived opens all the way before it goes anywhere (item 836)
+
+*Written by Claudia, on the Mac.*
+
+**What changed.**
+- `core/blocks/lift.gd`, on call only (the timetable lift at South Ditch is untouched): the car no longer works out times for each pair of presses. A run is states in order: closing (the door it stands at shuts, from as open as it was), moving, opening (the door where it arrives slides all the way), open for `alight` s, then closing, or, with `stays_open`, open until it is sent away. The host keeps the calls in `_waiting` and looks at them only once the car has stood fully open for `alight` (`ready_at`, `_serve`). Then a call from the other landing sends it. A press at the landing it stands at only opens the door again (a hold, a full `alight` more). Once another call has waited past `HOLD_LIMIT` (2) `alight`s after the car arrived, that hold is refused. The car leaves, and comes back for that caller. The doorway guard (item 797) is unchanged: anyone in the doorway while it shuts holds it the same way. The shared run is now `{from, to, s, o, since}`. Gone: `until_open`, `_run_seconds`, `_queued`, `_requeued` and the `c`/`p`/`at` sums.
+- `mods/base/lifts/bridge_park.json` has its own `"alight": 3.0`, and `_read_kind` reads `alight` from a lift's file. `mods/base/lifts/README.md` says what `alight` and `dwell` do now.
+- `tools/tall_lift.gd`: a sixth verdict, `mixed`. It makes twenty calls from seed 836 at both landings, 6 of them the guest's and the rest the host's buttons, with 0.2 to 9 s gaps that land anywhere in a run. Both the host and the guest's own machine watch the real door leaves each frame. Every stay of the car must have its door slide all the way and stand fully open for `alight` (to 0.1 s) before the car goes. A door away from the car must be shut, and every call must be answered by its landing standing open after it. A new made fault, `--tall-lift-break=third`, has the car leave once its door is a third open (the fault walaby saw). `tools/sweep.json` adds it to the check's breaks and raises the check's limit from 600 s to 900 s, because the verdict adds about 2 minutes.
+
+**Version.** 0.1.833.
+
+**Verified.**
+- `load` PASS (`LOAD fixed=311 roaming=77`). `lobby` PASS (6 verdicts, 81 s): the office lobby's lift on call, which is not `stays_open`, still opens, goes and comes back.
+- `tall_lift` with `--tall-lift-break=third` alone: `mixed` FAIL on both machines ("stay 1 at 1: door reached 0.51 of 1.47 m, fully open 0.00 s (wanted 3.0)", and the same on the guest).
+- `tall_lift` on the new code, run 2: trips, guest, doors, queued and mixed are ok. Mixed: 20 calls (6 the guest's), host 6 stays and guest 5, all full and open their `alight`, unanswered 0, answered 20 of 20. Queued: the top door is open 4.5 s before the car leaves.
+- Item 836 run 2 (a second session, cherry-picked onto main after item 834 took Iteration 893 and 0.1.827, and builds since took 894 to 901, so this is Iteration 902 and 0.1.833): `load` PASS (`LOAD fixed=311 roaming=77`); `tall_lift` PASS, all 6 verdicts, 649 s (mixed: host 6 stays, guest 5, answered 20 of 20; through: reached x 2.88, wanted 2.80). `tall_lift --break=tall_lift` (all four faults at once) FAIL, 4 of 6 verdicts: doors and queued (hasty), mixed ("door reached 0.49 of 1.47 m, fully open 0.00 s", third), through (oneside).
+
+**Not verified.**
+- In the first session's run 2, `through` (item 808's walk out of the back) FAILed: the player reached x -0.45, wanted 2.80. It passed in both full runs since, and this item touches neither that path nor its test, so it may be a flake. Why it failed is unknown.
+- In run 1, `trips` failed at trip 16 and `doors` after it, because the body rider had slid into the car's own doorway strip (x -1.3) and the car rightly held. That is the flake Iteration 852 recorded, and `doorway_clear` is unchanged.
+- The old `lift.gd` was not run against the new `mixed` verdict: a second checkout needed copying that was not allowed. So the item's test that "the old code must fail" is still owed. The `third` fault stands for it.
+- Nothing was seen in play.
+- The `mixed` minimum of 4 stays on each machine was lowered from my first 6, because the guest counts one stay fewer: its first stay starts before it watches.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 

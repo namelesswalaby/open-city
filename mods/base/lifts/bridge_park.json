@@ -2,6 +2,7 @@
   "travel": 26.0,
   "speed": 2.0,
   "door_seconds": 1.2,
+  "alight": 3.0,
   "car_size": [2.4, 2.5, 2.6],
   "door_x": -1.58,
   "door_width": 1.4,
