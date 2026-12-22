@@ -10,7 +10,7 @@ Same outside, porch, floor and rooms, and the same solid shape as today's model,
 folded back at each doorway. Shapes carry the outline and what sticks out or is touched: roofs, dormer, bay, porch,
 piers, rails, steps, chimney. Siding, windows, trim, footings and shingles are painted into one 1024 x 640 image a
 painting. Each keeps its own wall colour, near and far, and takes no tint from a block. The rooms are a part of their own
-(`inside`), and each has a far copy, <name>_far. Both have one surface outside.
+(`inside`), with a little furniture downstairs (nothing upstairs), and each has a far copy, <name>_far. Both have one surface outside.
 
 Run with:  python3 art/build.py kit_foursquare_painted
 """
@@ -23,6 +23,7 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, "lib"))
 sys.dont_write_bytecode = True
 import numpy as np
+import oc_house as oh
 import oc_main_homes as mh
 import oc_painter as op
 from oc_painter import BRASS, NIGHT, SOOT, STAIN, Sheet, Skin, flip, mix, pane, ramp
@@ -715,6 +716,7 @@ def paint(st, png):
     put("step", 88, 11, 2.02, 0.175, "step", step)
     for n, c in (("trim", st["trim"]), ("stone", mix(st["stone"], "#ffffff", 0.12)), ("dark", "#2e2a26"), ("mantel", st["door"]), ("metal", "#8a9094")):
         put(n, 14, 14, 0.5, 0.5, "plain " + n, lambda r: (r.fill(c), r.mottle(0.2, 0.2, 0.05)))
+    furnish_paint(s, p, st)
     s.save(png)
     return s, p
 
@@ -935,6 +937,85 @@ def porch(k, p, st):
 LEAVES = ((1.29, 1.35, 3.25, 4.35, 2.93), (-1.65, -1.59, -4.35, -3.33, 2.83))          # the doors, folded back inside: x, x, z, z, head
 
 
+# ------------------------------------------------------------------ furniture, on the ground floor only
+def furniture_solid(who):
+    """Boxes (x0, x1, y0, y1, z0, z1) of what would be bumped into: clear of every doorway and arch."""
+    X, y = A - T, 0.735
+    own = {"piano": [(-1.15, 0.33, y, y + 1.22, -0.12, 0.45), (-0.73, -0.09, y, y + 0.50, 0.85, 1.20)],
+           "mender": [(-1.15, 0.33, y, y + 1.18, -0.12, 0.52)],
+           "baby": [(-1.12, 0.30, y, y + 1.00, -0.12, 0.62)]}[who]
+    return own + [(-2.675, -0.925, y, y + 0.60, X - 0.80, X), (-X, -2.80, y, y + 0.93, -X, -X + 0.60),
+                  (2.40, 3.70, y, y + 0.78, -3.45, -2.55), (X - 0.36, X, y, y + 1.80, 3.05, 4.05)]
+
+
+def furnish_paint(s, p, st):
+    who = st["who"]
+    r = p["couch"] = s.place(40, 32, 1.4, 0.8, name="couch cloth")
+    r.fill({"piano": "#7a4a58", "mender": "#6a7248", "baby": "#8ab4ac"}[who])
+    r.mottle(0.2, 0.2, 0.2)
+    r.shade(r.box(0.68, 0, 0.72, 0.8) + r.box(0, 0.38, 1.4, 0.42), NIGHT, 0.45)
+    r = p["books"] = s.place(40, 72, 1.0, 1.80, name="bookshelf")
+    r.fill("#5a3a24")
+    for j in range(4):
+        y, x = 0.08 + j * 0.43, 0.06
+        r.fill("#24160e", r.box(0.05, y, 0.95, y + 0.37))
+        i = j * 3
+        while x < 0.86:
+            w = 0.055 + 0.03 * ((i * 7) % 3) / 2
+            r.fill(("#a8472f", "#d9c27a", "#5c7f86", "#efe6d2", "#7c9a58", "#35546c")[i % 6], r.box(x, y, x + w, y + 0.22 + 0.04 * ((i * 5) % 4)))
+            x, i = x + w + 0.008, i + 1
+    r = p["wood"] = s.place(24, 24, 0.6, 0.6, name="furniture wood")
+    planks(r, {"piano": "#4a2c1c", "mender": "#8a6038", "baby": "#e8dcc0"}[who], 0.15, worn=0.2)
+    if who == "mender":
+        r = p["set"] = s.place(36, 26, 0.50, 0.36, name="wireless on the bench")
+        r.fill("#3a2416")
+        wireless(r, 0.01, 0.01, 0.47, 0.33)
+    elif who == "baby":
+        r = p["slats"] = s.place(72, 50, 1.42, 1.00, name="cot side")
+        r.fill("#5a4a40")
+        r.fill("#f0d8d0", r.box(0, 0.32, 1.42, 0.55))
+        for i in range(12):
+            r.fill("#f4ead2", r.box(0.02 + i * 0.12, 0, 0.07 + i * 0.12, 1.0))
+        r.fill("#f4ead2", r.box(0, 0.88, 1.42, 1.0) + r.box(0, 0.22, 1.42, 0.32))
+
+
+def furnish(k, p, st):
+    X, y, who = A - T, 0.735, st["who"]
+    wd = p["wood"].uv()
+    oh.couch(k, p["couch"], "north", -1.80, X, y)
+    # the counter, in front of the one already painted on the kitchen wall
+    cup = p["in kitchen"].uv(0.20, 0, 2.80, 0.93)
+    k.box(-X, -2.80, y, y + 0.88, -X, -X + 0.60, cup, "SE", uvs={"E": p["in kitchen"].uv(0.20, 0, 0.84, 0.93)})
+    k.box(-X, -2.78, y + 0.88, y + 0.93, -X, -X + 0.62, p["stone"].uv(), "SEU")
+    # the table
+    k.box(2.40, 3.70, y + 0.72, y + 0.78, -3.45, -2.55, wd, "NSEWUD")
+    for x in (2.52, 3.52):
+        k.box(x, x + 0.06, y, y + 0.72, -3.35, -2.65, wd, "NSEW")
+    # the books
+    k.box(X - 0.36, X, y, y + 1.80, 3.05, 4.05, p["books"].uv(), "NSWU", uvs={"N": wd, "S": wd, "U": wd})
+    # and the thing that is theirs
+    if who == "piano":
+        art = p["in parlour"]
+        k.box(-1.15, 0.33, y, y + 1.22, -0.12, 0.28, art.uv(0.55, 0, 2.05, 1.22), "SEWU", uvs={"E": wd, "W": wd, "U": wd})
+        k.box(-1.08, 0.26, y + 0.62, y + 0.74, 0.28, 0.45, wd, "SEWUD", uvs={"U": art.uv(0.62, 0.62, 1.98, 0.74)})
+        k.box(-0.73, -0.09, y + 0.42, y + 0.50, 0.85, 1.20, wd, "NSEWUD")
+        for x in (-0.69, -0.19):
+            k.box(x, x + 0.06, y, y + 0.42, 0.90, 1.15, wd, "NSEW")
+    elif who == "mender":
+        k.box(-1.15, 0.33, y + 0.80, y + 0.88, -0.12, 0.52, wd, "SEWUD")
+        for x in (-1.10, 0.20):
+            k.box(x, x + 0.08, y, y + 0.80, -0.06, 0.46, wd, "NSEW")
+        for x, z in ((-1.02, 0.10), (-0.42, 0.02)):
+            k.box(x, x + 0.46, y + 0.88, y + 1.18, z, z + 0.24, p["set"].uv(), "SEWU", uvs={"E": wd, "W": wd, "U": wd})
+    else:
+        side = p["slats"].uv()
+        k.box(-1.12, 0.30, y + 0.12, y + 1.00, 0.58, 0.62, side, "NS")
+        k.box(-1.12, 0.30, y + 0.12, y + 1.00, -0.12, -0.08, side, "S")
+        for x in (-1.12, 0.26):
+            k.box(x, x + 0.04, y, y + 1.00, -0.08, 0.58, p["slats"].uv(0, 0, 0.66, 1.0), "EW")
+        k.up(-1.08, 0.26, -0.08, 0.58, y + 0.45, p["trim"].uv())
+
+
 def inside(k, p, st):
     """Four rooms round a cross of walls, as wide and as high as today's."""
     k.start_inside()
@@ -1000,6 +1081,7 @@ def inside(k, p, st):
             k.plate(way, m, m + w, 1.42, 3.06, at, flip(lit))
         else:
             k.plate(way, m - w, m + w, 1.42, 3.06, at, lit)
+    furnish(k, p, st)
 
 
 def indoors(q):
@@ -1066,7 +1148,7 @@ def build(only=None):
         name = NAME + tail
         png = os.path.join(HERE, "data", name + "_sheet.png")
         solid = op.borrow_solid(today, name)
-        mh.add_solid(solid, [(x0, x1, FLOOR, h, z0, z1) for x0, x1, z0, z1, h in LEAVES])
+        mh.add_solid(solid, [(x0, x1, FLOOR, h, z0, z1) for x0, x1, z0, z1, h in LEAVES] + furniture_solid(st["who"]))
         s, p = paint(st, png)
         k = Skin(s)
         shell(k, p, st)
@@ -1080,7 +1162,7 @@ def build(only=None):
         print("OC_BUILD   of which outside %d, inside %d" % (2 * k.inner, 2 * (len(k.quads) - k.inner)))
         op.export_painted(name, root, "The painted foursquare, " + {"piano": "a piano teacher's", "mender": "a mender's", "baby": "with a new baby and half its paint"}[st["who"]] +
                           ". One role, `painted`, on one 1024 x 640 image, its walls in their own colour, so a block does not tint it; the rooms are a part of their own, `inside`. "
-                          "Same solid shape as kit_foursquare, and its two doors.")
+                          "Same solid shape as kit_foursquare, its two doors, and the furniture downstairs.")
         mh.far_copy(k, name + "_far", png.replace("_sheet", "_far_sheet"), far_shapes(st))
         op.export_painted(name + "_far", root, "The painted foursquare from far off: one surface, its own colours in the picture. No solid shape.")
         oc.reset()

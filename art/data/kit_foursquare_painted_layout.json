@@ -14,7 +14,7 @@
 {"name": "porch footing right of the steps", "rect": [416, 504, 72, 32], "wrap": false, "metres": [1.7, 0.74]},
 {"name": "side footing", "rect": [168, 552, 180, 32], "wrap": false, "metres": [4.68, 0.74]},
 {"name": "porch rail", "rect": [8, 504, 140, 46], "wrap": false, "metres": [2.67, 0.92]},
-{"name": "board over the porch", "rect": [568, 568, 400, 15], "wrap": false, "metres": [9.32, 0.3]},
+{"name": "board over the porch", "rect": [568, 584, 400, 15], "wrap": false, "metres": [9.32, 0.3]},
 {"name": "porch pier", "rect": [8, 264, 18, 118], "wrap": false, "metres": [0.32, 2.35]},
 {"name": "wall right of the door", "rect": [456, 264, 92, 112], "wrap": false, "metres": [1.8, 2.24]},
 {"name": "notice by the door", "rect": [920, 488, 60, 42], "wrap": false, "metres": [0.62, 0.44]},
@@ -34,9 +34,12 @@
 {"name": "porch floor", "rect": [576, 480, 80, 62], "wrap": false, "metres": [2.4, 1.9]},
 {"name": "porch ceiling", "rect": [824, 488, 80, 62], "wrap": false, "metres": [2.4, 1.9]},
 {"name": "step", "rect": [8, 568, 88, 11], "wrap": false, "metres": [2.02, 0.175]},
-{"name": "plain trim", "rect": [1000, 368, 14, 14], "wrap": false, "metres": [0.5, 0.5]},
-{"name": "plain stone", "rect": [1000, 400, 14, 14], "wrap": false, "metres": [0.5, 0.5]},
-{"name": "plain dark", "rect": [1000, 432, 14, 14], "wrap": false, "metres": [0.5, 0.5]},
-{"name": "plain mantel", "rect": [1000, 464, 14, 14], "wrap": false, "metres": [0.5, 0.5]},
-{"name": "plain metal", "rect": [1000, 496, 14, 14], "wrap": false, "metres": [0.5, 0.5]}
+{"name": "plain trim", "rect": [1000, 456, 14, 14], "wrap": false, "metres": [0.5, 0.5]},
+{"name": "plain stone", "rect": [1000, 488, 14, 14], "wrap": false, "metres": [0.5, 0.5]},
+{"name": "plain dark", "rect": [1000, 520, 14, 14], "wrap": false, "metres": [0.5, 0.5]},
+{"name": "plain mantel", "rect": [984, 552, 14, 14], "wrap": false, "metres": [0.5, 0.5]},
+{"name": "plain metal", "rect": [112, 568, 14, 14], "wrap": false, "metres": [0.5, 0.5]},
+{"name": "couch cloth", "rect": [504, 504, 40, 32], "wrap": false, "metres": [1.4, 0.8]},
+{"name": "bookshelf", "rect": [976, 368, 40, 72], "wrap": false, "metres": [1.0, 1.8]},
+{"name": "furniture wood", "rect": [672, 544, 24, 24], "wrap": false, "metres": [0.6, 0.6]}
 ]}
