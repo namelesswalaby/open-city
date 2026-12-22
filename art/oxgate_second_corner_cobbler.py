@@ -1,248 +1,318 @@
-"""Oxgate north side, the second corner: the cobbler's (`oxgate_second_corner_cobbler`).
+"""Oxgate north side, the second corner: the cobbler's, painted (`oxgate_second_corner_cobbler`).
 
-The smallest of the four corner buildings: a dark red brick shop, 10 x 13 m, with a
-slate mansard storey over it, its dormers set where the rooms needed them rather than in a
-row. The cobbler's door stands back in a tiled porch at the +X end of the front, by the
-corner, under a boot hung on a bracket; a long window turns the corner on to the side
-street. Inside: a counter with a way round it, shelves of mended shoes, the bench and the
-finishing machine at the back, the back door to the yard. The flat over has its own door
-behind, shut.
+    python3 art/build.py oxgate_second_corner_cobbler
 
-Game axes (x east, y up, z south), front +Z, zero at the middle of the shop floor.
+A dark red brick shop of 1889, 10 x 13 m, under a slate mansard with six dormers placed where the flat's rooms are.
+Its iron shopfront is oxblood; the door stands back in a tiled porch at the corner, a boot hangs off the pier, and
+inside are the counter, a wall of mended shoes, the bench with its lasts and the finishing machine.
 
-    python3 build.py oxgate_second_corner_cobbler      (run from the art folder)
+The mansard, dormers, cornice, porch, boot and furniture are shapes. The whole front is one picture from pavement
+to cornice; brackets, slates, window frames, shoes and lettering are paint. The flat's door is shut, so its rooms
+are only their windows.
+
+Game axes (x east, y up, z south), front to the south, zero at the ground floor.
 """
+import math
 import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "lib"))
+sys.path.insert(0, HERE)
 sys.dont_write_bytecode = True
+import numpy as np
 import oc_build as oc
-from oc_game import Build, bl
+import oc_painter as op
+import oc_painter_civic as cv
+from oc_painter_civic import Civic, inner_window, old, outer_window
 
 NAME = "oxgate_second_corner_cobbler"
-COLOURS = {
-    "brick": ("#7b3a2c", 0.9),        # dark red brick
-    "brick_dark": ("#5a2a21", 0.9),
-    "slate": ("#4a4f58", 0.85),       # the mansard
-    "slate_dark": ("#363a41", 0.85),  # its flat top and the dormer cheeks' shadow
-    "front": ("#3d1f1e", 0.5),        # oxblood paint on the cast-iron shopfront
-    "trim": ("#d9d0bc", 0.7),         # dormer casings, cornice mouldings
-    "cornice": ("#5b4a3c", 0.6),      # the wooden cornice, brown
-    "glass": ("#7f9fa8", 0.2),
-    "door": ("#2f3a2f", 0.55),
-    "tile": ("#d6d0c2", 0.6),         # the porch floor, small hexagons read as one cream
-    "floor": ("#6a5038", 0.8),        # old boards in the shop
-    "plaster": ("#e2dac6", 0.9),
-    "wood": ("#8a6440", 0.7),
-    "leather": ("#5a3420", 0.6),      # the boot sign and the shoes
-    "leather_b": ("#2a2422", 0.6),
-    "leather_c": ("#8f6a3e", 0.6),
-    "iron": ("#2a2d30", 0.6),
-    "gilt": ("#c9a24a", 0.35),
-    "concrete": ("#939089", 0.95),
-    "lamp": ("#f6e7b0", 0.3),
-    "sign_panel": ("#efe8d6", 0.5),
-}
-
 X0, X1, Z0, Z1 = -5.0, 5.0, -7.0, 6.0
 T = 0.32
-H1 = 4.0                              # the shop's height to the cornice
-MB, MT = 4.45, 7.3                    # the mansard: bottom and top
-IN = 0.8                              # how far it leans in
+H1 = 4.0                                         # the shop, to its cornice
+MB, MT, IN = 4.45, 7.3, 0.8                      # the mansard: bottom, top, how far it leans in
+RX, PX, RZ = 2.7, 4.4, 4.5                       # the porch: its west side, the corner pier, its back
+
+PLAIN = {
+    "ox": "#4a2322", "trim": "#d9d0bc", "cornice_": "#5b4a3c", "green": "#2f3a2f", "wood": "#8a6440", "leather": "#6b3f24", "iron": "#2a2d30", "gilt": "#c9a24a", "plaster": "#e2dac6", "lamp": "#f6e7b0",
+    "reveal": "#8a6a58", "frame": "#4a2322", "machine": "#4f5d58",
+}
 
 
-def window(b, along, at, out, mid, sill, head, w, m, bars=1):
-    h, y = head - sill, (sill + head) / 2
-    if along == "x":
-        b.box((mid, y, at), (w, h, 0.05), m["glass"])
-        b.hit((mid, y, at), (w, h, 0.1))
-        b.box((mid, sill - 0.06, at + out * 0.2), (w + 0.16, 0.12, 0.2), m["brick_dark"])
-        b.box((mid, head + 0.15, at + out * 0.02), (w + 0.4, 0.3, T + 0.04), m["brick_dark"])
-        for i in range(bars):
-            b.box((mid - w / 2 + w * (i + 1) / (bars + 1), y, at + out * 0.04), (0.05, h, 0.04), m["front"])
-    else:
-        b.box((at, y, mid), (0.05, h, w), m["glass"])
-        b.hit((at, y, mid), (0.1, h, w))
-        b.box((at + out * 0.2, sill - 0.06, mid), (0.2, 0.12, w + 0.16), m["brick_dark"])
-        b.box((at + out * 0.02, head + 0.15, mid), (T + 0.04, 0.3, w + 0.4), m["brick_dark"])
-        for i in range(bars):
-            b.box((at + out * 0.04, y, mid - w / 2 + w * (i + 1) / (bars + 1)), (0.04, h, 0.05), m["front"])
+def shop(r, x0, y0, x1, y1):
+    """The cobbler's window: mended shoes on shelves, a lamp over the last."""
+    cv.shelves(r, x0 + 0.1, y0 + 0.55, x1 - 0.1, y1 - 0.25, 3, lambda q, a, c, y, h, i: cv.shoe_row(q, a, c, y, h), back="#5a4430")
+    r.fill("#6b4426", r.box(x0, y0, x1, y0 + 0.16))
+    for i, x in enumerate(np.arange(x0 + 0.25, x1 - 0.5, 0.62)):                   # the best pairs, up on stands
+        c = ("#8c2f26", "#26221f", "#a87a45", "#5a3420")[i % 4]
+        r.fill("#c9a24a", r.box(x + 0.10, y0 + 0.16, x + 0.14, y0 + 0.28))
+        r.fill(c, r.box(x, y0 + 0.28, x + 0.15, y0 + (0.68 if i % 2 else 0.46)) + r.oval(x + 0.20, y0 + 0.34, 0.15, 0.07))
+        r.fill("#1c1512", r.box(x, y0 + 0.26, x + 0.34, y0 + 0.29))
+    cv.lamp_in(r, (x0 + x1) / 2, y1 - 0.45, y1)
 
 
-def prism(b, lo, hi, mat, solid=True):
-    """A box that leans in: lo and hi are (x0, x1, z0, z1, y) in the game's axes."""
-    def p(r):
-        x0, x1, z0, z1, y = r
-        return ((x0 + x1) / 2, -(z0 + z1) / 2, y, x1 - x0, z1 - z0)
-    b.seen.prism(p(lo), p(hi), mat)
-    if solid:
-        b.solid.prism(p(lo), p(hi), b.first)
+def paint(b):
+    k = {}
 
+    def eaves(r):                                                               # brown wood, brackets, a row of dentils
+        r.fill("#5b4a3c")
+        r.fill("#d9d0bc", r.box(0, 0, r.mw, 0.12))
+        for x in np.arange(0, r.mw, 0.16):
+            r.shade(r.box(x, 0.0, x + 0.07, 0.10), op.SOOT, 0.7)
+        r.light(r.box(0, 0.40, r.mw, 0.45), "#ffffff", 0.25)
+        r.shade(r.box(0, 0.12, r.mw, 0.17), op.NIGHT, 0.5)
+        for x in np.arange(0.4, r.mw, 1.25):
+            r.fill("#6f5b49", r.box(x, 0.02, x + 0.16, 0.40))
+            r.shade(r.box(x + 0.16, 0.02, x + 0.21, 0.38), op.NIGHT, 0.6)
+            r.light(r.box(x, 0.02, x + 0.02, 0.40), "#ffffff", 0.3)
+    cv.strips(b, 20, {
+        "brick": (3.2, 36, lambda r: (op.brick(r, "wall"), cv.runs(r, 14, r.mh, (0.4, 1.6), "#8c857c", 0.35)), "wall", "zero"),
+        "base": (1.6, 30, lambda r: op.brick(r, "#5a2a21"), "painted", "zero"),
+        "slates": (3.0, 36, lambda r: cv.slate(r, "#596069", 0.2, 0.28)),
+        "eaves": (0.45, 44, eaves, "painted", "foot"),
+        "lined": (3.2, 28, lambda r: cv.lined(r, "#4f3a2c", "#e2dac6", 1.2, matchboard=True, rail="#3a281e", top="#c9bfa4", skirting="#2a1d16")),
+        "panel": (3.3, 36, lambda r: (r.fill("#4a2322"), r.mottle(0.5, 0.8, 0.08), [r.raised(x + 0.05, 0.1, x + 0.78, 0.68, 0.035, sunk=True) or r.raised(x + 0.05, 0.8, x + 0.78, 3.1, 0.035, sunk=True) for x in np.arange(0, 20, 0.833)])),
+        "boards": (1.4, 30, lambda r: cv.boards(r, "#7a5c40", 0.13)), "roof": (2.0, 28, cv.felt), "paving": (1.5, 30, lambda r: cv.ground(r, "#939089", joint=1.2))})
 
-def dormer(b, face, at, mid, w, m, sill=4.75, head=6.35, deep=1.2):
-    """A dormer standing on the mansard: cheeks of slate, a casing, a little gable roof."""
-    out = 1 if at > 0 else -1
-    y = (sill + head) / 2
-    h = head - sill
-    if face == "x":                     # on the front or back, facing +z or -z
-        zc = at - out * deep / 2
-        b.box((mid, y, zc), (w + 0.3, h + 0.3, deep), m["slate_dark"])
-        b.box((mid, y, at + out * 0.03), (w, h, 0.05), m["glass"])
-        b.box((mid, y, at + out * 0.05), (w + 0.2, 0.08, 0.04), m["trim"])
-        b.box((mid, sill - 0.05, at + out * 0.06), (w + 0.3, 0.1, 0.12), m["trim"])
-        b.box((mid, head + 0.1, at + out * 0.05), (w + 0.36, 0.12, 0.1), m["trim"])
-        b.gable((mid, head + 0.15, zc + out * 0.1), (w + 0.6, deep + 0.3), 0.55, m["slate"], ridge="z", ends=m["trim"], solid=False)
-    else:                               # on a side, facing +x or -x
-        xc = at - out * deep / 2
-        b.box((xc, y, mid), (deep, h + 0.3, w + 0.3), m["slate_dark"])
-        b.box((at + out * 0.03, y, mid), (0.05, h, w), m["glass"])
-        b.box((at + out * 0.05, y, mid), (0.04, 0.08, w + 0.2), m["trim"])
-        b.box((at + out * 0.06, sill - 0.05, mid), (0.12, 0.1, w + 0.3), m["trim"])
-        b.box((at + out * 0.05, head + 0.1, mid), (0.1, 0.12, w + 0.36), m["trim"])
-        b.gable((xc + out * 0.1, head + 0.15, mid), (deep + 0.3, w + 0.6), 0.55, m["slate"], ridge="x", ends=m["trim"], solid=False)
+    w = X1 - X0
+    r = b.piece(w, H1, 52, name="shopfront")
+    op.brick(r, "#8a4334")
+    r.shade(r.box(0, 0, w, 0.5) * op.ramp(-r.Y, -0.5, 0.0), op.SOOT, 0.4)
+    ox = "#4a2322"
+    r.fill(ox, r.box(0.6, 0, 9.4, H1))
+    r.mottle(0.6, 0.5, 0.06)
+    for i in range(3):
+        a = 0.74 + 2.29 * i
+        r.raised(a + 0.05, 0.12, a + 2.1, 0.62, 0.04, sunk=True)
+        cv.show_window(r, a, 0.74, a + 2.17, 3.22, shop, ox, 1, transom=0.45, warm="#a06a38", dark="#4a3626", seed=0.7 * i)
+    for x in (0.60, 2.86, 5.15, 7.48, 9.28):                                     # slim iron columns
+        r.fill(op.mix(ox, "#ffffff", 0.10), r.box(x, 0, x + 0.13, 3.28))
+        r.light(r.box(x + 0.02, 0.1, x + 0.04, 3.2), "#ffffff", 0.4)
+        r.fill("#c9a24a", r.box(x - 0.02, 3.14, x + 0.15, 3.24))
+    r.raised(0.62, 3.30, 9.38, 3.98, 0.04)
+    q = r.cut(0.85, 3.36, 6.95, 3.92, name="shop sign")
+    cv.signboard(q, "THE SOLE SURVIVOR", "#efe8d6", "#4a2322", edge="#c9a24a", second="BOOTS AND SHOES MENDED SINCE 1889")
+    q = r.cut(7.25, 3.40, 9.15, 3.90, name="flat to let")
+    cv.signboard(q, "KEYS CUT", "#4a2322", "#d9b95a", edge="#c9a24a", serif=False)
+    k["front"] = r
+
+    st = "#5f3226"
+    k["long"] = cv.shop_window(b, 3.6, 2.2, shop, ox, 3, px=46, trim=st, sill=0.12, head=0.26, sides=0.12, name="side street window", warm="#a06a38", dark="#4a3626", seed=1.9)
+    k["in"] = inner_window(b, 2.3, 2.2, 1, 2, frame=ox, wall="#e2dac6", px=24, meet=0.8, seed=1.0, land="#8d8878", name="window inside")
+    b.windows = {}
+    small = outer_window(b, 1.0, 1.6, 2, 2, "#d9d0bc", st, px=40, blinds=(0.3, 0.3), seed=1.0)
+    for q in ((1.0, 1.6), (1.1, 1.5), (0.9, 1.0)):
+        b.windows[q] = (small, k["in"])
+    for key, w, h, n, bl_ in (("dorm", 1.2, 1.9, 1, (0.45,)), ("dorm2", 2.0, 1.8, 3, (0.2, 0.0, 0.35))):
+        r = b.piece(w, h, 42, name={"dorm": "dormer", "dorm2": "wide dormer"}[key])
+        r.fill("#d9d0bc")
+        r.mottle(0.3, 0.8, 0.06)
+        for x in (0.0, w - 0.13):
+            r.raised(x + 0.01, 0.2, x + 0.12, h - 0.14, 0.02)
+        cv.lights(r, 0.15, 0.17, w - 0.15, h - 0.15, n, 2, "#7a2f2a", 0.05, bl_, 1.0 if n > 1 else 0.0, 0.2, 0.5)
+        r.fill("#efe8d6", r.box(0, 0.08, w, 0.16))
+        r.shade(r.box(0, 0, w, 0.08), op.SOOT, 0.6)
+        k[key] = r
+    r = b.piece(3.6, 0.45, 50, name="side sign")
+    cv.signboard(r, "HEELS WHILE YOU WAIT", "#efe8d6", "#4a2322", edge="#4a2322", serif=False)
+    k["side"] = r
+    r = b.piece(1.5, 3.3, 44, name="porch window")
+    r.fill(ox)
+    r.raised(0.08, 0.1, 1.42, 0.62, 0.04, sunk=True)
+    cv.show_window(r, 0.08, 0.74, 1.42, 3.2, shop, ox, 1, transom=0.45, warm="#a06a38", dark="#4a3626", seed=2.4)
+    k["porch"] = r
+    r = b.piece(1.7, 1.5, 40, name="porch floor")
+    cv.tiles(r, "#d6d0c2", "#c6bfae", 0.10, joint=0.012)
+    for x0, y0, x1, y1 in ((0.08, 0.08, 1.62, 0.16), (0.08, 1.34, 1.62, 1.42), (0.08, 0.08, 0.16, 1.42), (1.54, 0.08, 1.62, 1.42)):
+        r.fill("#4a2322", r.box(x0, y0, x1, y1), 0.8)
+    r.letters("MIND THE NAILS", 0.85, 0.66, 0.13, "#4a2322", thick=0.22, thin=0.16, gap=0.25, serif=False)
+    k["mat"] = r
+    r = b.piece(5.2, 2.55, 40, name="mended shoes")
+    cv.shelves(r, 0, 0, 5.2, 2.55, 6, lambda q, a, c, y, h, i: cv.shoe_row(q, a, c, y, h), back="#3a281e", wood="#8a6440")
+    k["shoes"] = r
+    r = b.piece(3.3, 1.0, 34, name="counter")
+    r.fill("#8a6440")
+    r.mottle(1.2, 0.15, 0.1)
+    for i in range(4):
+        r.raised(0.04 + 0.82 * i, 0.12, 0.78 + 0.82 * i, 0.9, 0.035)
+    k["counter"] = r
+    r = b.piece(3.4, 1.3, 40, name="work bench")                                  # drawers below, tools and lasts against the wall
+    r.fill("#6f4d30")
+    for i in range(5):
+        r.raised(0.05 + 0.67 * i, 0.5, 0.65 + 0.67 * i, 0.82, 0.02)
+        r.fill("#c9a24a", r.oval(0.35 + 0.67 * i, 0.66, 0.03, 0.03))
+    r.fill("#2a1d16", r.box(0.05, 0, 3.35, 0.46))
+    r.fill("#8a6440", r.box(0, 0.84, 3.4, 0.92))
+    r.fill("#e2dac6", r.box(0, 0.92, 3.4, 1.3))
+    for i, x in enumerate(np.arange(0.15, 3.2, 0.27)):
+        r.fill(("#4f4a44", "#a87a45")[i % 2], r.box(x, 0.94, x + 0.05, 1.22) + r.box(x - 0.05, 1.16, x + 0.10, 1.24) * (i % 2))
+    k["bench"] = r
+    r = b.piece(1.8, 1.2, 30, name="finishing machine")
+    r.fill("#4f5d58")
+    r.raised(0.05, 0.05, 1.75, 1.0, 0.04)
+    r.fill("#1f2423", r.box(0.2, 0.5, 1.6, 0.9))
+    r.fill("#c0432e", r.oval(1.5, 0.3, 0.06, 0.06))
+    r.letters("KEEP FINGERS", 0.8, 0.26, 0.10, "#e6dcc0", thick=0.2, thin=0.15, gap=0.25, serif=False)
+    k["machine"] = r
+    r = b.piece(0.5, 0.5, 40, name="brush")
+    r.fill("#8f6a3e")
+    r.shade(((np.hypot(r.X - 0.25, r.Y - 0.25) / 0.06) % 1.0 < 0.4) * 1.0, op.SOOT, 0.4)
+    r.fill("#2a2d30", r.oval(0.25, 0.25, 0.05, 0.05))
+    k["brush"] = r
+    r = b.piece(0.7, 0.7, 34, name="wheel")
+    cv.wheel_face(r)
+    k["wheel"] = r
+
+    b.doors = {}
+    for key, c, n, g in (("door", "#2f3a2f", "shop door", True), ("yard", "#3f4a3a", "yard door", False)):
+        r = b.piece(1.0, 2.35, 38, name=n)
+        cv.panel_door(r, c, glass=g)
+        b.doors[key] = r
+    b.plains(PLAIN)
+    b.desks = cv.Desks(b, "#8a6440", "#6b4426", "#2a1d16", px=30)
+    b.levels, b.casing_role, b.edge_role, b.string = [0.04], "ox", "ox", "wood"
+    return k
 
 
 def build():
     oc.reset()
-    m = {r: oc.mat(r, c, rough=k) for r, (c, k) in COLOURS.items()}
-    b = Build(NAME)
-    b.first = m["brick"]
+    b = Civic(NAME, cv.Sheet(1024, 1280, seed=1889), [(X0 + 0.1, RX - 0.03, 0.0, 3.97, Z0 + 0.1, Z1 - 0.1), (RX - 0.05, X1 - 0.1, 0.0, 3.97, Z0 + 0.1, RZ - 0.03)], px=42)
+    k = paint(b)
+    m = b.m
+    fz, bz, wx, ex = Z1 - T / 2, Z0 + T / 2, X0 + T / 2, X1 - T / 2
 
-    # --- floors ---
-    RX0, RZ = 2.7, Z1 - 1.5                  # the porch: from x RX0 to the corner pier, back to RZ
-    b.box((0.0, 0.025, -0.5), (X1 - X0, 0.05, Z1 - Z0), m["floor"])
-    b.box(((RX0 + X1 - 0.6) / 2, 0.03, (RZ + Z1) / 2), (X1 - 0.6 - RX0, 0.06, Z1 - RZ), m["tile"])
-    b.hit((0.0, 0.02, -0.5), (X1 - X0 + 1.0, 0.04, Z1 - Z0 + 1.0))
-    b.box((-0.5, 0.02, Z0 - 1.8), (9.0, 0.04, 3.6), m["concrete"])
-    for x, z, sx, sz in ((X0, -0.5, 0.2, 13.0), (X1, -0.5, 0.2, 13.0), (0.0, Z0, 10.0, 0.2), (0.0, Z1, 10.0, 0.2)):
-        b.box((x, -0.8, z), (sx, 1.6, sz), m["brick_dark"])
+    # --- the ground, the front, the porch ---
+    b.floor(X0, X1, Z0, Z1, 0.04, "boards", holes=[(RX, PX, RZ, Z1)], thick=0.04)
+    b.show("u", RX, PX, RZ, Z1, 0.045, k["mat"])
+    b.hit(((RX + PX) / 2, 0.02, (RZ + Z1) / 2), (PX - RX, 0.04, Z1 - RZ))
+    b.skirt(X0, X1, Z0, Z1, "base", out=0.03)
+    b.pad(-5.0, 4.0, Z0 - 3.6, Z0, "paving", edge="paving")
+    cv.front_on(b, "s", Z1, X0, X1, 0.0, k["front"], gaps=[((RX + PX) / 2, PX - RX, 0.0, 3.3)])
+    b.wall("x", fz, X0, RX, 0.0, H1, 1, None, "lined", t=T, line_base=0.04)
+    for a in (-4.3, -2.0, 0.3):
+        b.show("n", a, a + 2.17, 0.72, 3.3, Z1 - T - 0.03, k["in"])
+    b.hit(((RX + PX) / 2, (3.3 + H1) / 2, fz), (PX - RX, H1 - 3.3, T))
+    b.hit(((PX + X1) / 2, H1 / 2, fz), (X1 - PX, H1, T))
+    b.rect("w", Z1 - T, Z1, 0.0, 3.3, PX, "panel")
+    b.rect("n", PX, X1 - T, 0.0, 3.3, Z1 - T, "panel")
+    b.rect("d", RX, X1 - T, RZ, Z1, 3.3, "plaster")
+    b.show("e", RZ, Z1, 0.0, 3.3, RX + 0.05, k["porch"])
+    b.rect("w", RZ - 0.06, Z1 - T, 0.04, 3.96, RX - 0.05, "lined", base=0.04)
+    b.hit((RX, H1 / 2, (RZ + Z1 - T) / 2), (0.1, H1, Z1 - T - RZ))
+    way = (3.55, 1.3, 0.0, 2.4)
+    b.wall("x", RZ, RX - 0.05, X1 - T, 0.0, 3.96, 1, "panel", "lined", gaps=[way], t=0.12, base=0.0, line_base=0.04)
+    old.door(b, "x", RZ, 1, way, m, t=0.12, hinge=-1)
+    b.show("s", 2.95, 4.15, 2.62, 3.12, RZ + 0.09, k["porch"].uv(0.1, 2.76, 1.4, 3.18))
+    b.bar((X1, 3.3, Z1), (X1 + 0.9, 3.3, Z1 + 0.9), 0.06, 0.06, "iron")            # the boot
+    b.bar((X1, 2.75, Z1), (X1 + 0.55, 3.3, Z1 + 0.55), 0.04, 0.04, "iron")
+    b.block((X1 + 0.75, 2.79, Z1 + 0.75), (0.26, 0.74, 0.26), "leather", sides="nsewud")
+    b.block((X1 + 0.98, 2.5, Z1 + 0.75), (0.32, 0.2, 0.26), "leather", sides="nseud")
+    b.block((X1 + 0.86, 2.38, Z1 + 0.75), (0.56, 0.05, 0.28), "iron", sides="nsewd")
+    b.block((X1 + 0.75, 3.18, Z1 + 0.75), (0.32, 0.06, 0.32), "gilt", sides="nsewud")
 
-    # --- the front: cast-iron shopfront, a recessed door at the corner end ---
-    fz = Z1 - T / 2
-    b.box((X0 + 0.3, H1 / 2, fz), (0.6, H1, T), m["brick"], solid=True)          # west pier
-    b.box((X1 - 0.3, H1 / 2, fz), (0.6, H1, T), m["brick"], solid=True)          # the corner pier
-    b.box((-0.85, 0.35, fz), (6.9, 0.7, T), m["front"], solid=True)               # stallriser
-    b.box((-0.85, 1.75, fz), (6.8, 2.1, 0.06), m["glass"])
-    b.hit((-0.85, 1.75, fz), (6.9, 2.1, 0.1))
-    b.box((-0.85, 3.05, fz), (6.8, 0.5, 0.06), m["glass"])                        # transom lights
-    b.box((-0.85, 2.82, fz + 0.03), (6.9, 0.08, 0.1), m["front"])
-    b.box((0.9, 2.82, Z1 + 0.04), (8.4, 0.08, 0.06), m["front"])
-    for px in (-4.3, -2.2, 0.05, 2.62):
-        b.box((px, 1.65, Z1 + 0.03), (0.16, 3.3, 0.12), m["front"])
-    b.box((0.0, 3.62, fz), (X1 - X0 - 1.2, 0.76, T), m["front"], solid=True)      # the fascia
-    b.box((-0.9, 3.62, Z1 + 0.05), (5.8, 0.5, 0.04), m["sign_panel"])
-    # the porch: glass on its west side, the door at its back, a gilt step edge
-    b.box((RX0, 0.35, (RZ + Z1) / 2), (0.1, 0.7, Z1 - RZ), m["front"], solid=True)
-    b.box((RX0, 1.75, (RZ + Z1) / 2), (0.05, 2.1, Z1 - RZ - 0.1), m["glass"])
-    b.hit((RX0, 1.75, (RZ + Z1) / 2), (0.1, 2.1, Z1 - RZ))
-    b.wall("x", RZ, RX0, X1 - 0.6, 3.3, m["front"], gaps=[(3.55, 1.3, 0.0, 2.4)], thick=0.12)
-    b.box((3.55, 2.85, RZ), (1.2, 0.5, 0.05), m["glass"])
-    b.box((2.95, 1.2, RZ - 0.45), (0.05, 2.35, 0.85), m["door"])                  # open, in
-    b.box((3.55, 0.06, Z1 - 0.05), (1.6, 0.03, 0.1), m["gilt"])
-    b.box(((RX0 + X1 - 0.6) / 2, 3.28, (RZ + Z1) / 2), (X1 - 0.6 - RX0, 0.06, Z1 - RZ), m["plaster"])  # porch ceiling
-    # the boot on its bracket, off the corner pier
-    b.beam((X1 + 0.05, 3.2, Z1 + 0.05), (X1 + 0.9, 3.2, Z1 + 0.9), 0.06, 0.06, m["iron"])
-    b.beam((X1 + 0.05, 2.7, Z1 + 0.05), (X1 + 0.6, 3.2, Z1 + 0.6), 0.04, 0.04, m["iron"])
-    b.box((X1 + 0.75, 2.75, Z1 + 0.75), (0.24, 0.7, 0.24), m["leather"])
-    b.box((X1 + 0.62, 2.48, Z1 + 0.88), (0.5, 0.16, 0.24), m["leather"])
-    b.box((X1 + 0.77, 3.12, Z1 + 0.77), (0.3, 0.06, 0.3), m["gilt"])
+    # --- the side street, the party wall, the yard's wall ---
+    long_ = (2.4, 3.6, 0.7, 2.9, k["long"], k["in"])
+    g = (-4.4, 1.0, 1.0, 2.6)
+    old.wall(b, "z", ex, Z0, RZ, H1, "brick", [long_, g], line="lined", out=1, glazed=[g], t=T)
+    b.wall("z", ex, RZ, Z1, 0.0, H1, 1, "brick", "panel", t=T, base=0.0, line_base=0.0)
+    b.show("e", 0.8, 4.4, 3.42, 3.87, X1 + 0.03, k["side"])
+    b.block((X1 + 0.58, 0.12, -1.6), (1.1, 0.24, 1.4), "iron", solid=True, sides="nseu")
+    g = (-3.0, 0.9, 2.2, 3.2)
+    old.wall(b, "z", wx, Z0, Z1, H1, "brick", [g], line="lined", out=-1, glazed=[g], t=T)
+    yard, g = (-2.6, 1.2, 0.0, 2.3), (0.6, 1.1, 1.1, 2.6)
+    old.wall(b, "x", bz, X0, X1, H1, "brick", [yard, g], line="lined", out=-1, glazed=[g], t=T)
+    old.door(b, "x", bz, -1, yard, m, leaf="yard", t=T)
+    b.show("n", 2.9, 3.9, 0.04, 2.25, Z0 - 0.03, b.doors["yard"])
+    b.slope([(4.2, 2.45, Z0 - 0.9), (2.6, 2.45, Z0 - 0.9), (2.6, 2.75, Z0), (4.2, 2.75, Z0)], "slates", under="wood", edge="trim", thick=0.06, edges=(0, 1, 3), solid=False)
 
-    # --- the side street (+X): the long window, a cellar hatch, brick ---
-    ex = X1 - T / 2
-    side_gaps = [(2.4, 3.6, 0.7, 2.9), (-4.4, 1.0, 1.0, 2.6)]
-    b.wall("z", ex, Z0, Z1, H1, m["brick"], gaps=side_gaps, thick=T)
-    window(b, "z", ex, 1, 2.4, 0.7, 2.9, 3.6, m, bars=2)
-    window(b, "z", ex, 1, -4.4, 1.0, 2.6, 1.0, m)
-    b.box((X1 + 0.05, 3.62, 2.6), (0.04, 0.45, 3.6), m["sign_panel"])
-    b.box((X1 + 0.6, 0.12, -1.6), (1.1, 0.24, 1.4), m["iron"], solid=True)       # cellar hatch
-    # --- the west wall: party wall, blank but for one small window high up ---
-    wx = X0 + T / 2
-    b.wall("z", wx, Z0, Z1, H1, m["brick"], gaps=[(-3.0, 0.9, 2.2, 3.2)], thick=T)
-    window(b, "z", wx, -1, -3.0, 2.2, 3.2, 0.9, m, bars=0)
-    # --- the back: the shop's back door open to the yard; the flat's door shut ---
-    bz = Z0 + T / 2
-    b.wall("x", bz, X0, X1, H1, m["brick"], gaps=[(-2.6, 1.2, 0.0, 2.3), (3.4, 1.0, 0.0, 2.2), (0.6, 1.1, 1.1, 2.6)], thick=T)
-    window(b, "x", bz, -1, 0.6, 1.1, 2.6, 1.1, m)
-    b.box((-2.6, 2.45, Z0 - 0.02), (1.5, 0.3, 0.1), m["brick_dark"])
-    b.box((3.4, 1.1, Z0 - 0.02), (1.0, 2.2, 0.06), m["door"])
-    b.hit((3.4, 1.1, Z0 + 0.15), (1.0, 2.2, 0.3))
-    b.box((3.4, 2.55, Z0 - 0.45), (1.6, 0.08, 0.9), m["slate"])
-    for zz in (Z0 - 0.82,):
-        b.beam((2.7, 2.5, zz), (2.7, 2.1, Z0), 0.05, 0.05, m["iron"])
-        b.beam((4.1, 2.5, zz), (4.1, 2.1, Z0), 0.05, 0.05, m["iron"])
-    # --- the cornice: brown wood on brackets, a dentil band ---
-    for x, z, sx, sz in ((0.0, Z1 + 0.05, X1 - X0 + 0.5, 0.5), (0.0, Z0 - 0.05, X1 - X0 + 0.5, 0.5),
-                         (X0 - 0.05, -0.5, 0.5, Z1 - Z0 + 0.5), (X1 + 0.05, -0.5, 0.5, Z1 - Z0 + 0.5)):
-        b.box((x, H1 + 0.3, z), (sx, 0.3, sz), m["cornice"])
-        b.box((x, H1 + 0.08, z), (sx - 0.3 if sx > 1 else 0.3, 0.14, sz - 0.3 if sz > 1 else 0.3), m["trim"])
-    for bx in (-4.6, -3.1, -1.4, 0.4, 2.0, 3.3, 4.6):
-        b.box((bx, H1 + 0.05, Z1 + 0.18), (0.14, 0.35, 0.3), m["cornice"])
-    for bz_ in (-6.4, -3.9, -1.2, 1.6, 4.1, 5.7):
-        b.box((X1 + 0.18, H1 + 0.05, bz_), (0.3, 0.35, 0.14), m["cornice"])
-    b.box((0.0, H1 / 2 + H1 / 2 + 0.2, -0.5), (X1 - X0 - 0.1, 0.5, Z1 - Z0 - 0.1), m["plaster"], solid=True)  # ceiling/floor
+    # --- the cornice, the mansard, its dormers ---
+    b.block((0.0, H1 + 0.225, -0.5), (10.6, 0.45, 13.6), "eaves", sides="nsew")
+    b.rect("u", X0 - 0.3, X1 + 0.3, Z0 - 0.3, Z1 + 0.3, MB, "cornice_")
+    b.rect("d", X0 - 0.3, X1 + 0.3, Z0 - 0.3, Z1 + 0.3, H1, "cornice_")
+    b.rect("d", X0 + T, X1 - T, Z0 + T, Z1 - T, 3.96, "plaster")
+    b.hit((0.0, 4.2, -0.5), (10.6, 0.48, 13.6))
+    lo = [(X0 - 0.05, MB, Z1 + 0.05), (X1 + 0.05, MB, Z1 + 0.05), (X1 + 0.05, MB, Z0 - 0.05), (X0 - 0.05, MB, Z0 - 0.05)]
+    hi = [(X0 + IN, MT, Z1 - IN), (X1 - IN, MT, Z1 - IN), (X1 - IN, MT, Z0 + IN), (X0 + IN, MT, Z0 + IN)]
+    b.loft(lo, hi, solid=True, seen=False)
+    for i, look in enumerate(((0, 0.2, 1), (1, 0.2, 0), (0, 0.2, -1), (-1, 0.2, 0))):
+        j = (i + 1) % 4
+        b.poly([lo[i], lo[j], hi[j], hi[i]], "slates", look=look)
+    b.block((0.0, MT + 0.08, -0.5), (X1 - X0 - 2 * IN + 0.24, 0.28, Z1 - Z0 - 2 * IN + 0.24), "trim", sides="nsewd")
+    b.rect("u", X0 + IN - 0.12, X1 - IN + 0.12, Z0 + IN - 0.12, Z1 - IN + 0.12, MT + 0.22, "roof")
 
-    # --- the mansard storey ---
-    prism(b, (X0 - 0.05, X1 + 0.05, Z0 - 0.05, Z1 + 0.05, MB), (X0 + IN, X1 - IN, Z0 + IN, Z1 - IN, MT), m["slate"])
-    b.box((0.0, MT + 0.06, -0.5), (X1 - X0 - 2 * IN + 0.1, 0.12, Z1 - Z0 - 2 * IN + 0.1), m["slate_dark"])
-    tw, td = X1 - X0 - 2 * IN, Z1 - Z0 - 2 * IN
-    for x, z, sx, sz in ((0.0, Z1 - IN, tw + 0.2, 0.2), (0.0, Z0 + IN, tw + 0.2, 0.2), (X0 + IN, -0.5, 0.2, td + 0.2), (X1 - IN, -0.5, 0.2, td + 0.2)):
-        b.box((x, MT + 0.1, z), (sx, 0.2, sz), m["trim"])
-    # dormers where the rooms are: two on the front of different widths, two on the side, one west, one back
-    lean = 0.03
-    dormer(b, "x", Z1 + 0.05 - lean, -2.9, 0.9, m)
-    dormer(b, "x", Z1 + 0.05 - lean, 0.6, 1.7, m, sill=4.85)
-    dormer(b, "z", X1 + 0.05 - lean, -3.6, 0.9, m)
-    dormer(b, "z", X1 + 0.05 - lean, 1.3, 0.9, m, sill=4.95, head=6.25)
-    dormer(b, "z", X0 - 0.05 + lean, 0.2, 0.8, m, sill=5.05, head=6.2)
-    dormer(b, "x", Z0 - 0.05 + lean, -1.0, 1.1, m)
-    # the chimney, at the back on the west, and a vent pipe
-    b.box((-3.9, MT + 0.9, -5.2), (0.8, 2.0, 0.7), m["brick"])
-    b.box((-3.9, MT + 1.95, -5.2), (0.95, 0.12, 0.85), m["brick_dark"])
-    b.box((2.4, MT + 0.5, -2.0), (0.14, 1.0, 0.14), m["iron"])
+    def dormer(way, mid, sill, pic):
+        w, h = pic.mw, pic.mh
+        s = {"s": Z1 + 0.06, "n": Z0 - 0.06, "e": X1 + 0.06, "w": X0 - 0.06}[way]
+        d = -1.2 if way in "se" else 1.2
+        P = (lambda a, y, c: (a, y, c)) if way in "sn" else (lambda a, y, c: (c, y, a))
+        out = 1 if way in "se" else -1
+        N = lambda a, y, c: P(a, y, c)
+        b.show(way, mid - w / 2, mid + w / 2, sill, sill + h, s, pic)
+        for q in (-1, 1):
+            a = mid + q * w / 2
+            b.poly([P(a, sill, s), P(a, sill, s + d * 0.12), P(a, sill + h, s + d * 0.75), P(a, sill + h, s)], "slates", look=N(q, 0, 0))
+            e = mid + q * (w / 2 + 0.15)
+            top, eave = sill + h + 0.28 * w ** 0.5 + 0.18, sill + h - 0.05
+            face = [P(e, eave, s + out * 0.12), P(mid, top, s + out * 0.12), P(mid, top, s + d * 0.95), P(e, eave, s + d * 0.8)]
+            b.poly(face, "slates", look=N(q * 0.7, 1, 0))
+            b.poly([(x, y - 0.05, z) for x, y, z in face], "trim", look=N(-q * 0.7, -1, 0))
+        b.poly([P(mid - w / 2 - 0.15, eave, s + out * 0.12), P(mid + w / 2 + 0.15, eave, s + out * 0.12), P(mid, top, s + out * 0.12)], "trim", look=N(0, 0, out))
+    dormer("s", -2.9, 4.65, k["dorm"])
+    dormer("s", 0.9, 4.7, k["dorm2"])
+    dormer("e", -3.6, 4.65, k["dorm"])
+    dormer("e", 1.3, 4.72, k["dorm"])
+    dormer("w", 0.2, 4.7, k["dorm"])
+    dormer("n", -1.0, 4.65, k["dorm"])
+    b.block((-3.9, MT + 0.95, -5.2), (0.8, 2.0, 0.7), "brick", sides="nsew")
+    b.block((-3.9, MT + 1.98, -5.2), (0.95, 0.12, 0.85), "trim", sides="nsewud")
+    b.block((2.4, MT + 0.6, -2.0), (0.14, 0.9, 0.14), "iron")
 
-    # --- inside the shop: counter with a way round, shelves of shoes, the bench, the machine ---
-    b.box((-1.4, 0.5, 1.2), (6.6, 1.0, 0.7), m["wood"], solid=True)              # counter, x -4.7..1.9
-    b.box((-1.4, 1.03, 1.2), (6.8, 0.06, 0.8), m["front"])
-    b.box((-3.6, 1.2, 1.15), (0.45, 0.28, 0.35), m["iron"])                      # the till
-    b.box((X0 + T + 0.2, 1.3, -1.8), (0.4, 2.6, 5.2), m["wood"], solid=True)     # shelves on the west wall
-    for k, y in enumerate((0.5, 1.0, 1.5, 2.0)):
-        b.box((X0 + T + 0.25, y, -1.8), (0.35, 0.03, 5.1), m["plaster"])
-        for j in range(6):
-            b.box((X0 + T + 0.25, y + 0.1, -4.1 + j * 0.9 + 0.15 * (k % 2)), (0.28, 0.17, 0.5),
-                  m[("leather", "leather_b", "leather_c")[(j + k) % 3]])
-    b.box((0.6, 0.45, Z0 + 0.75), (3.4, 0.9, 0.9), m["wood"], solid=True)        # the bench along the back
-    b.wall("x", -5.4, 2.6, X1 - T, 3.9, m["plaster"], thick=0.12)                  # the flat's stair lobby
-    b.wall("z", 2.6, Z0 + T, -5.4, 3.9, m["plaster"], thick=0.12)
-    for lx in (-1.5, -0.7, 0.4, 1.9):
-        b.box((lx, 1.0, Z0 + 0.7), (0.12, 0.2, 0.28), m["leather_b"])           # lasts
-    b.box((3.6, 0.6, -3.4), (0.9, 1.2, 1.8), m["iron"], solid=True)              # the finishing machine
-    for dz in (-0.6, 0.0, 0.6):
-        b.seen.disc(bl((3.6, 1.35, -3.4 + dz)), 0.22, 0.08, m["leather_c"], axis="x", sides=8)
-    b.box((-1.8, 0.4, -3.0), (0.4, 0.8, 0.4), m["wood"])                         # stool
-    b.box((-0.5, 0.25, Z1 - 0.8), (4.6, 0.5, 0.6), m["front"])                   # the window's display step
-    for k, sx in enumerate((-2.4, -1.5, -0.4, 0.5, 1.3)):
-        b.box((sx, 0.6, Z1 - 0.8), (0.28, 0.2, 0.5), m[("leather", "leather_c", "leather_b")[k % 3]])
-    b.hit((-0.5, 0.35, Z1 - 0.8), (4.6, 0.7, 0.6))
-    for lz in (-3.5, 0.5, 3.6):
-        b.box((0.0, 3.68, lz), (0.3, 0.12, 0.3), m["lamp"])
-    # the yard: a bin, a bicycle against the wall
-    b.box((1.8, 0.55, Z0 - 0.8), (0.8, 1.1, 0.7), m["door"], solid=True)
-    b.seen.disc(bl((-4.0, 0.36, Z0 - 0.3)), 0.34, 0.04, m["iron"], axis="x", sides=10)
-    b.seen.disc(bl((-4.0, 0.36, Z0 - 1.35)), 0.34, 0.04, m["iron"], axis="x", sides=10)
-    b.beam((-4.0, 0.36, Z0 - 0.3), (-4.0, 0.85, Z0 - 0.85), 0.04, 0.04, m["door"])
-    b.beam((-4.0, 0.85, Z0 - 0.85), (-4.0, 0.36, Z0 - 1.35), 0.04, 0.04, m["door"])
+    # --- the shop ---
+    b.block((-1.4, 0.52, 1.2), (6.6, 0.96, 0.7), "wood", solid=True, sides="e")
+    for a in (-4.7, -1.4):
+        b.show("s", a, a + 3.3, 0.04, 1.0, 1.55, k["counter"])
+        b.show("n", a, a + 3.3, 0.04, 1.0, 0.85, k["counter"])
+    b.block((-1.4, 1.03, 1.2), (6.7, 0.06, 0.8), "ox", sides="nseud")
+    b.block((-3.6, 1.2, 1.15), (0.45, 0.28, 0.35), "iron")
+    b.block((X0 + T + 0.2, 1.32, -1.8), (0.4, 2.56, 5.2), "wood", solid=True, pics={"e": k["shoes"]})
+    b.block((0.6, 0.47, Z0 + 0.77), (3.4, 0.86, 0.9), "wood", solid=True, pics={"s": k["bench"].uv(0, 0, 3.4, 0.9)})
+    for x in (-0.7, 0.4, 1.9):
+        b.block((x, 1.0, Z0 + 0.8), (0.12, 0.2, 0.28), "leather")
+    old.wall(b, "x", -5.4, 2.6, X1 - T, 3.96, "lined", t=0.12, line="lined", base=0.04)
+    old.wall(b, "z", 2.6, Z0 + T, -5.34, 3.96, "lined", t=0.12, line="lined", base=0.04)
+    b.block((3.6, 0.64, -3.4), (0.9, 1.2, 1.8), "machine", solid=True, pics={"w": k["machine"], "e": k["machine"]})
+    for z in (-4.0, -3.4, -2.8):
+        for w, d in (("w", -0.05), ("e", 0.05)):
+            b.disc(w, (3.6 + d, 1.4, z), 0.24, None, 8, uv=k["brush"])
+    b.desks.chair(-1.8, 0.04, -3.2, "n")
+    b.block((-0.9, 0.29, Z1 - 0.75), (4.6, 0.5, 0.6), "ox", solid=True)
+    for i, x in enumerate((-2.8, -1.9, -0.8, 0.1, 0.9)):
+        b.block((x, 0.64, Z1 - 0.72), (0.14, 0.2, 0.3), "leather" if i % 2 else "iron")
+    for z in (-3.5, 0.5, 3.6):
+        b.block((0.0, 3.85, z), (0.4, 0.16, 0.4), "lamp", sides="nsewd")
+    # --- the yard ---
+    b.block((1.8, 0.58, Z0 - 0.8), (0.8, 1.08, 0.7), "green", solid=True)
+    cv.bicycle(b, -4.0, Z0 - 0.85, "green", k["wheel"])
 
-    notes = ("Oxgate north side, the second corner: the cobbler's. Dark red brick shop, 10 x 13 m, under a slate "
-             "mansard storey (the flat, 7.3 m to its flat top) with six dormers placed where its rooms are, not in a "
-             "row. Oxblood cast-iron shopfront; a step-free 1.3 m door at the back of a tiled porch at the +X end of "
-             "the front, by the corner, under a boot sign on a bracket; a 4 m window turns on to the side street. "
-             "Inside: a counter with a way round it, shelves of shoes, the bench and lasts, a finishing machine, "
-             "the back door open to the yard. The flat's own back door is shut. Blank sign boards (sign_panel).")
-    record = oc.export(NAME, [b.seen, b.solid], notes=notes)
-    b.solid.obj.hide_render = True
-    oc.preview(NAME, record["size_m"], shots=(("front", 40, 13), ("back", 205, 15)), middle=bl((0.0, 3.6, -0.5)))
+    notes = ("The second corner's cobbler: a brick shop 10 x 13 m under a slate mansard, 7.5 m to its flat top, six dormers. A step-free "
+             "door 1.3 m wide at the back of a corner porch; inside a counter with a way round it, shelves, a bench, a finishing "
+             "machine, and a back door to the yard. The flat's own door is shut and its windows are paint. One image, 1024 across, "
+             "painted by the script; the brick is the role `wall`, for the game to tint. The shop is a part of its own, `inside`.")
+
+    def far(f):
+        f.box(X0, X1, 0, H1, Z0, Z1, "nsew", proud=0.3)
+        f.box(X0 - 0.3, X1 + 0.3, H1, MB, Z0 - 0.3, Z1 + 0.3, "nsewu", proud=0.2, deep=0.3)
+        for i, look in enumerate(((0, 0.2, 1), (1, 0.2, 0), (0, 0.2, -1), (-1, 0.2, 0))):
+            j = (i + 1) % 4
+            f.poly([lo[i], lo[j], hi[j], hi[i]], look, proud=1.4, deep=0.3)
+        f.poly([(x, MT, z) for x, _, z in hi], (0, 1, 0), proud=0.3)
+        f.box(-4.3, -3.5, MT, MT + 2.0, -5.55, -4.85, "nsewu", proud=0.2)
+        for w, mid, h, wide in (("s", -2.9, 1.9, 1.2), ("s", 0.9, 1.8, 2.0), ("e", -3.6, 1.9, 1.2), ("e", 1.3, 1.9, 1.2), ("w", 0.2, 1.9, 1.2), ("n", -1.0, 1.9, 1.2)):
+            a, c = mid - wide / 2, mid + wide / 2
+            d = {"s": (a, c, 4.65, 4.65 + h, Z1 - 0.9, Z1 + 0.06), "n": (a, c, 4.65, 4.65 + h, Z0 - 0.06, Z0 + 0.9), "e": (X1 - 0.9, X1 + 0.06, 4.65, 4.65 + h, a, c), "w": (X0 - 0.06, X0 + 0.9, 4.65, 4.65 + h, a, c)}[w]
+            f.box(*d, sides=w + ("ew" if w in "sn" else "ns") + "u", proud=0.4, deep=0.3)
+    b.finish(notes, tints={"wall": "#8a4334"}, shots=(("front", 40, 13, 1.25), ("back", 205, 15, 1.25)), middle=(0.0, 3.9, -0.5), far=far,
+             eyes=((-1.0, 1.7, 14.5, 0), (3.6, 1.7, 9.5, 0), (13.0, 1.7, 2.0, 270), (3.5, 1.7, 3.9, 330), (-3.8, 1.7, -4.4, 130), (1.8, 1.7, 0.0, 300)))
 
 
 if __name__ == "__main__":

@@ -1932,6 +1932,15 @@ def shop_window(b, w, h, inside, frame="#35564a", cols=2, sides=0.08, sill=0.12,
     return Picture(r, w, h, (sides, sill, sides, head))
 
 
+def shoe_row(r, x0, x1, y, h, tones=("#6b3f24", "#26221f", "#8c2f26", "#a87a45", "#3f4a5a")):
+    """Boots and shoes side by side on a shelf, for `shelves`."""
+    for i, x in enumerate(np.arange(x0 + 0.04, x1 - 0.26, 0.31)):
+        c = tones[int(r.rng.integers(len(tones)))]
+        r.fill(c, r.box(x, y, x + 0.12, y + min(h * 0.75, 0.30 if i % 3 else 0.17)))
+        r.fill(c, r.oval(x + 0.15, y + 0.05, 0.11, 0.06))
+        r.fill("#1c1512", r.box(x, y, x + 0.26, y + 0.02))
+
+
 def fruit_row(r, x0, x1, y0, h, seed=0):
     """Greengrocer's boxes along a sill, tilted to the street: each heaped with one thing."""
     tones = ("#b5402c", "#d98a2e", "#7f9f45", "#d8b93a", "#6b3a5a", "#5f8a3a", "#c9703a")

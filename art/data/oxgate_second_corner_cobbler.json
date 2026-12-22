@@ -1,89 +1,47 @@
 {
+  "bytes": 385636,
+  "triangles_drawn": 858,
+  "surfaces_drawn": 3,
+  "triangles_solid": 348,
+  "vertices_drawn": 1686,
+  "images": [
+    {
+      "size": [
+        1024,
+        1152
+      ],
+      "png_bytes": 290032,
+      "video_memory_rgba8_kb": 6144,
+      "video_memory_bc1_kb": 768
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ],
+    "wall": [
+      0.254,
+      0.056,
+      0.034
+    ]
+  },
   "model": "oxgate_second_corner_cobbler",
   "file": "mods/base/models/oxgate_second_corner_cobbler.glb",
-  "bytes": 179184,
   "blender": "5.3.0",
-  "built": "2026-12-22",
-  "build_seconds": 0.09,
-  "triangles": 3060,
+  "notes": "The second corner's cobbler: a brick shop 10 x 13 m under a slate mansard, 7.5 m to its flat top, six dormers. A step-free door 1.3 m wide at the back of a corner porch; inside a counter with a way round it, shelves, a bench, a finishing machine, and a back door to the yard. The flat's own door is shut and its windows are paint. One image, 1024 across, painted by the script; the brick is the role `wall`, for the game to tint. The shop is a part of its own, `inside`.",
   "size_m": [
-    11.65,
-    17.6,
-    10.91
+    11.44,
+    17.521,
+    9.34
   ],
-  "roles": [
-    "brick",
-    "brick_dark",
-    "concrete",
-    "cornice",
-    "door",
-    "floor",
-    "front",
-    "gilt",
-    "glass",
-    "iron",
-    "lamp",
-    "leather",
-    "leather_b",
-    "leather_c",
-    "plaster",
-    "sign_panel",
-    "slate",
-    "slate_dark",
-    "tile",
-    "trim",
-    "wood"
-  ],
-  "notes": "Oxgate north side, the second corner: the cobbler's. Dark red brick shop, 10 x 13 m, under a slate mansard storey (the flat, 7.3 m to its flat top) with six dormers placed where its rooms are, not in a row. Oxblood cast-iron shopfront; a step-free 1.3 m door at the back of a tiled porch at the +X end of the front, by the corner, under a boot sign on a bracket; a 4 m window turns on to the side street. Inside: a counter with a way round it, shelves of shoes, the bench and lasts, a finishing machine, the back door open to the yard. The flat's own back door is shut. Blank sign boards (sign_panel).",
-  "markers": [],
-  "parts": [
-    {
-      "name": "oxgate_second_corner_cobbler",
-      "hangs_from": null,
-      "joint_m": [
-        0,
-        0,
-        0
-      ],
-      "lean_deg": 0.0,
-      "triangles": 2508,
-      "roles": [
-        "floor",
-        "tile",
-        "concrete",
-        "brick_dark",
-        "brick",
-        "front",
-        "glass",
-        "sign_panel",
-        "door",
-        "gilt",
-        "plaster",
-        "iron",
-        "leather",
-        "slate",
-        "cornice",
-        "trim",
-        "slate_dark",
-        "wood",
-        "leather_b",
-        "leather_c",
-        "lamp"
-      ]
-    },
-    {
-      "name": "solid-colonly",
-      "hangs_from": null,
-      "joint_m": [
-        0,
-        0,
-        0
-      ],
-      "lean_deg": 0.0,
-      "triangles": 552,
-      "roles": [
-        "brick"
-      ]
-    }
-  ]
+  "triangles_outside": 452,
+  "triangles_inside": 406
 }
