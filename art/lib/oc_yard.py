@@ -2,6 +2,7 @@
 panels, ground patches and the pictures they share, on top of art/lib/oc_trade.py and art/lib/oc_shape.py.
 """
 import math
+import os
 
 import numpy as np
 
@@ -75,6 +76,16 @@ def heap(t, r, base, top, lid=True):
         for i in range(1, n - 1, 2):
             c = [top[0], top[i], top[i + 1], top[min(i + 2, n - 1)]]
             quad(t, r, c, [at(q) for q in c])
+
+
+def no_far(file, tails=("",)):
+    """A small piece has no far copy: take away the one oc_trade.build has just written."""
+    here = os.path.dirname(os.path.abspath(file))
+    for tail in tails:
+        name = os.path.basename(file)[:-3] + tail + "_far"
+        for f in (("data", name + ".json"), ("data", name + "_sheet.png"), ("..", "mods", "base", "models", name + ".glb")):
+            if os.path.exists(os.path.join(here, *f)):
+                os.remove(os.path.join(here, *f))
 
 
 # ---- the pictures ----
