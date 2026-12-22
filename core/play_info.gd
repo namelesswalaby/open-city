@@ -80,6 +80,7 @@ var _refresh_left := 0.0
 var _log_left := 1.0
 var _last_pos := Vector3.INF
 var _last_pos_t := 0
+var skip_teleport_note := false   # tools/playinfo.gd --playinfo-break=teleport: a made fault, the jump not noted
 var _gpu_on := false
 
 
@@ -214,6 +215,18 @@ func _process(delta: float) -> void:
 			var spent := Time.get_ticks_usec() - t1
 			overlay_usec += spent
 			overlay_most_usec = maxi(overlay_most_usec, spent)
+
+
+## The player was put somewhere (respawn, arrest, mode jump; item 661): the jump is not a speed,
+## and the place under them is read and drawn at once, not up to a second later.
+func note_teleport() -> void:
+	if skip_teleport_note:
+		return
+	_last_pos = Vector3.INF
+	speed = 0.0
+	_sample(true)
+	if shown:
+		_draw()
 
 
 ## Read the world. `slow`: also the district, the block, the weather and the counts (once a second).

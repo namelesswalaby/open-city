@@ -3452,6 +3452,8 @@ func teleport(to: Vector3) -> void:
 	_held_for_ground = 0
 	_restand = 0
 	var scene_now := get_tree().current_scene
+	if scene_now.get("play_info") != null:
+		scene_now.play_info.note_teleport()     # item 661: the F3 line forgets the old place
 	scene_now.city.note_teleport(self)     # item 436: the jump is not a speed (the disc stays round the new place)
 	if scene_now.get("watchdog") != null:
 		scene_now.watchdog.doing = "the player put at %s by the host" % str(to.snapped(Vector3.ONE))

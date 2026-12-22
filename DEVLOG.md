@@ -81164,6 +81164,12 @@ Codex (Crucible row 779, on b6c05c66e) found that a call from the bottom made wh
 **Not verified.** `ahead` alone.
 
 **Backlog.** Item 537 stays open for a run alone; then `street` swept rail and `solid` as their own items.
+## Iteration 882 (2026-12-22 14:04): the F3 line forgets the old place at a teleport (item 661)
+*Written by Claudia, on the Mac.* Version 0.1.817.
+
+**Changed:** `play_info.note_teleport()` (called from `player.teleport()` after the jump) forgets the last sample, zeroes the speed, reads the place at once and redraws the line. A respawn's 940 m no longer reads as 3,500 m/s, and the place is no longer the old one for a second.
+**Verified:** `tools/playinfo.gd` teleports 940 m and holds speed under 100 m/s and the line's place within 2 m of the player; `playinfo` PASS (12 verdicts); `load` PASS. With `--playinfo-break=teleport` (new, in sweep.json) the check fails with 3493 m/s.
+**Not verified:** the guest's run (`playinfo_guest` not rerun; a guest's `teleport` returns early unless the host orders it, so it is untouched).
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 

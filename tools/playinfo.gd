@@ -3,6 +3,7 @@ extends Node
 ##     -- --host --port=24611 --playinfo                  (needs no window; about 75 s)
 ##     -- --join=127.0.0.1 --port=24611 --playinfo         (the same on a guest: its own place)
 ##     -- --host --playinfo-break=off                      (the log left off: must FAIL)
+##     -- --host --playinfo-break=teleport              (a teleport not noted: must FAIL)
 ##     -- --host --playinfo-keep                           (a copy of the log left as .test/playinfo_last.txt)
 ##     -- --host --playinfo-break=pos                      (the line's place 1.5 m off: must FAIL)
 ## F3 is pressed (as an input event, the key the controls file binds), the player is put at
@@ -71,6 +72,16 @@ func run(m: Node) -> void:
 		print("PLAYINFO line at (%.1f, %.1f, %.1f): %s" % [here.x, here.z, here.y, pi.label.text])
 	_verdict(seen == SPOTS.size() and worst <= 1.0, "the line's place is the player's within 1 m at %d of %d places (worst %.2f m)" % [seen, SPOTS.size(), worst])
 	_verdict(named > 0, "the line names the district or the block at %d of %d places (open country names neither; the last: %s / %s)" % [named, seen, pi.district, pi.place])
+	# Item 661: a teleport is not a speed, and the place is read at once
+	if "--playinfo-break=teleport" in OS.get_cmdline_user_args():
+		pi.skip_teleport_note = true
+	var far := Vector3(start.x + 940.0, start.y, start.z)
+	if main.city != null:
+		far.y = main.city.surface(far.x, far.z) + 0.05
+	me.teleport(far)
+	await _wait(0.4)
+	var tp_gap: float = Vector2(pi.pos.x - me.global_position.x, pi.pos.z - me.global_position.z).length()
+	_verdict(pi.speed < 100.0 and tp_gap < 2.0, "after a 940 m teleport the line shows no speed and the new place (speed %.0f m/s, place off by %.1f m)" % [pi.speed, tp_gap])
 	# F8, as the key, half way through the minute
 	while Time.get_ticks_msec() - began < LOG_SECONDS * 500.0:
 		await get_tree().process_frame
