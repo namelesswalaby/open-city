@@ -80682,7 +80682,9 @@ What casts the sun's shadows was counted too, 645 draws: buildings 427, cars 136
 
 **Found on the way.** Four squares inside the park had nowhere for anybody to walk, as no street passes them. They walk the park's paths now, and there is a new one from the car park to both stands.
 
-**Not verified.** The path to the stands, which should mend that failure, has not been in the game: the walk and the load check are owed on this build, and `OXGATE_NORTH_WALK` has not passed on it. No picture from the game, no frame time or draws. Every run was headless, with traffic and walkers off in the walk. Whether a bus uses the school's loop: no bus line goes there. A guest.
+**Checked after the path was laid** (16:14, the same game files). `tools/oxgate_north.tscn`: the ballfield's square alone passed, one pavement walked, then all of it: `OXGATE_NORTH_WALK: PASS (95 squares, 0 failed)`, every path within 0.27 m of the ground. The load check: `LOAD fixed=311 roaming=77`, no errors, exit 0.
+
+**Not verified.** The walk's made faults were not run again on this piece. No picture from the game, no frame time or draws. Every run was headless, with traffic and walkers off in the walk. Whether a bus uses the school's loop: no bus line goes there. A guest.
 
 **Backlog.** The straight streets over the mile road; Back Lane, Elder Lane and North School; the old village market's lot; rows of five, once they are painted.
 
