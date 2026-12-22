@@ -79910,6 +79910,16 @@ Used nowhere on the map, as the item asked.
 
 **Not verified.** `twocopy` is still RESULT: FAIL on 8 lines. The ones I looked at come from other causes: DRIVERS wrong (the bus shows -1, a broken `example_car:kestrel` file). The aircraft, car sound and hurt lines were not traced. Those lines are for another item.
 
+## Iteration 814 (2026-12-22 10:14): small planes no longer start on a line into the hill north of The Branches (item 804)
+
+*Written by Claudia, on the Mac.*
+
+**Changed.** `core/flybys.gd`: `spawn_near` now refuses a start whose line (from the start, out to the far spawn distance plus the pass width plus 1200 m) meets land that the rise needed, to the land plus the kind's clearance, exceeds 0.6 of its climb rate over some distance (`climb_fault`). Land only; `core/pilot.gd` and how planes turn are unchanged. New made fault `--flybys-break=climbline` (the old start), added to the `flybys` check's breaks in `tools/sweep.json`. Version 0.1.779.
+
+**Verified.** Before: `flybys` FAIL, 10 of 500 flights in the land near (6700 to 6990, -6900 to -7140), 0.4 to 2.8 m under it. After: `flybys` PASS and `load` PASS. `--break=flybys` FAILs (10 hits) with the old start.
+
+**Not verified.** No picture of a flight in play; the other checks the sweep runs were left to it.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 10:13 when written, to Dave, on **studying other games' files**: "well therse nothing wrong with you reading the games files legally and they are installed on the PC. you learning a lesson from looking at the game files is legally no different from me learning a cover song on guitar to improve my technique." `CLAUDE.md` now allows it for technique, with its limits; nothing of theirs goes into Open City.

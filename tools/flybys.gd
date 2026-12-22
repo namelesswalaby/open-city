@@ -21,6 +21,7 @@ extends Node
 ##     ... --flybys-break=spawn   a fixed low start, unchecked: F1 must FAIL
 ##     ... --flybys-break=nokeep  the answers not kept: F4 must FAIL
 ##     ... --flybys-break=timer   the timer runs down indoors: F2 must FAIL
+##     ... --flybys-break=climbline  starts whose line meets land too steep to climb allowed (item 804): F1 must FAIL
 ## Ends FLYBYS: PASS or FLYBYS: FAIL (n).
 
 const Pilot := preload("res://core/pilot.gd")
