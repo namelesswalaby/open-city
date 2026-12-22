@@ -1,0 +1,1379 @@
+"""What Main Street's painted shop fronts share, on top of the painter (art/lib/oc_painter.py).
+
+A front's own script (art/kit_shopfront_*_painted.py) says its decade, its colours, what is in its windows and its
+one flaw; this holds the brushes it uses and the shape every shop has: two party walls, a roof, a back on the alley
+and a room behind the door. Each model is
+
+    <name>            the outside: "wall" (the bricks, near neutral in the image, coloured by the material's own
+                      colour, so the game can give two copies two colours) and "painted" (everything else)
+    inside            the room, one surface ("painted"), so the street can hide it
+    solid-colonly     exactly the solid of the shop it replaces
+
+and all three surfaces look at one image. <name>_far is a second model of a few plain boxes with a small picture of
+the front, made from this one, so the two cannot disagree.
+
+Paint shade and dirt, never sunlight: the game's sun is real. No words: the names go on separately.
+Measured the game's way: x east, y up, z south (the street), zero on the ground in the middle of the lot.
+"""
+import importlib
+import json
+import math
+import os
+import struct
+import sys
+
+import numpy as np
+
+import oc_painter as op
+from oc_painter import Region, Sheet, Skin, borrow_solid, flip, mix, ramp, rgb
+from oc_game import wall_pieces
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ART = os.path.dirname(HERE)
+ROOT = os.path.dirname(ART)
+SOOT, STAIN, INK = "#5b4a40", "#7a5a3c", "#14161a"
+FL = 0.104                                                  # the boards you walk on
+
+
+# ================================================================== the image
+class Atlas:
+    """One image, its pieces placed by themselves: add() them all, then paint()."""
+    GUTTER = 4                                               # each side: 8 pixels clear, less if the sheet is full
+
+    def __init__(self, size=512, seed=1, ss=4):
+        self.size, self.sheet, self.want, self.p = size, Sheet(size, size, ss=ss, seed=seed), [], {}
+
+    def add(self, name, px, metres, brush, wrap=False):
+        """px: width and height in the image; metres: what it stands for; brush(region) paints it. A wrapped piece is
+        as wide as the image and repeats sideways."""
+        self.want.append((name, px, metres, brush, wrap))
+
+    def _place(self, order):
+        """Where each piece goes, taken in this order, or the ones that found no room."""
+        g = self.GUTTER
+        at, y = {}, self.size
+        for name, (w, h), _, _, wrap in self.want:
+            if wrap:
+                y -= h + g
+                at[name] = (0, y, self.size, h)
+        free = [(0, 0, self.size, y)]
+        for name, (w, h), _, _, _ in order:
+            W, H = w + 2 * g, h + 2 * g
+            fits = [(min(f[2] - W, f[3] - H), f) for f in free if f[2] >= W and f[3] >= H]
+            if not fits:
+                return at, [n for n, *_ in order if n not in at]
+            f = min(fits)[1]
+            at[name] = (f[0] + g, f[1] + g, w, h)
+            x0, y0, x1, y1 = f[0], f[1], f[0] + W, f[1] + H
+            out = []
+            for a, b, c, d in free:
+                if x0 >= a + c or x1 <= a or y0 >= b + d or y1 <= b:
+                    out.append((a, b, c, d))
+                    continue
+                out += [r for r in ((a, b, x0 - a, d), (x1, b, a + c - x1, d), (a, b, c, y0 - b), (a, y1, c, b + d - y1)) if r[2] > 0 and r[3] > 0]
+            out = sorted(set(out))
+            free = [r for r in out if not any(r != q and q[0] <= r[0] and q[1] <= r[1] and q[0] + q[2] >= r[0] + r[2] and q[1] + q[3] >= r[1] + r[3] for q in out)]
+        return at, []
+
+    def paint(self):
+        g = self.GUTTER
+        loose = [t for t in self.want if not t[4]]
+        orders = [sorted(loose, key=key) for key in (lambda t: (-t[1][1], -t[1][0]), lambda t: (-t[1][0], -t[1][1]), lambda t: -max(t[1]), lambda t: -t[1][0] * t[1][1])]
+        pick = np.random.default_rng(5)
+        orders += [sorted(loose, key=lambda t: -max(t[1]) * pick.uniform(0.6, 1.4)) for _ in range(400)]
+        best = None
+        for self.GUTTER in (4, 3, 2):
+            for o in orders:
+                at, left = self._place(o)
+                if best is None or len(left) < len(best[1]):
+                    best = (at, left)
+                if not left:
+                    break
+            if not left:
+                break
+        g = self.GUTTER
+        at, left = best
+        if left:
+            raise SystemExit("Atlas: no room for %s; %d%% wanted" % (left, 100 * sum((w + 2 * g) * (h + 2 * g) for _, (w, h), *_ in self.want) / self.size ** 2))
+        full = sum((w + 2 * g) * (h + 2 * g) for _, (w, h), _, _, wr in self.want if not wr) + sum(h * self.size for _, (_, h), _, _, wr in self.want if wr)
+        print("OC_BUILD   atlas %d%% used, %d pixels between" % (100 * full / self.size ** 2, 2 * g))
+        for name, _, (mw, mh), brush, wrap in self.want:
+            r = Brush(self.sheet, *at[name], mw, mh, wrap)
+            brush(r)
+            np.clip(r.px, 0, 1, out=r.px)
+            self.p[name] = r
+            self._bleed(at[name], wrap)
+        return self.p
+
+    def _bleed(self, rect, wrap):
+        """Each piece's edge carried out into the gap round it, so small copies of the image do not mix two pieces."""
+        s, g = self.sheet.ss, self.GUTTER
+        x, y, w, h = (v * s for v in rect)
+        k, a = g * s, self.sheet.px
+        up, dn = max(0, y - k), min(a.shape[0], y + h + k)
+        a[up:y, x:x + w] = a[y:y + 1, x:x + w]
+        a[y + h:dn, x:x + w] = a[y + h - 1:y + h, x:x + w]
+        if not wrap:
+            l, rr = max(0, x - k), min(a.shape[1], x + w + k)
+            a[up:dn, l:x] = a[up:dn, x:x + 1]
+            a[up:dn, x + w:rr] = a[up:dn, x + w - 1:x + w]
+
+
+class Brush(Region):
+    """The painter's piece of the sheet with a shop front's own strokes."""
+
+    def __init__(self, *a):
+        super().__init__(*a)
+        self.own = (self.X, self.Y)
+
+    def at(self, x, y):
+        """Measure from the building's own zero: the piece's bottom left corner stands at (x, y)."""
+        self.X, self.Y = self.own[0] + x, self.own[1] + y
+        return self
+
+    def noise(self, sx, sy, octaves=3):
+        was, (self.X, self.Y) = (self.X, self.Y), self.own
+        n = super().noise(sx, sy, octaves)
+        self.X, self.Y = was
+        return n
+
+    def edge(self, x0, y0, x1, y1):
+        """How far inside a box each point is, metres."""
+        return np.minimum(np.minimum(self.X - x0, x1 - self.X), np.minimum(self.Y - y0, y1 - self.Y))
+
+    def frame(self, x0, y0, x1, y1, wide, colour):
+        self.fill(colour, np.maximum(self.box(x0, y0, x1, y1) - self.box(x0 + wide, y0 + wide, x1 - wide, y1 - wide), 0))
+
+    def gloom(self, x0, y0, x1, y1, side=0.14, head=0.42, foot=0.0, a=0.6):
+        """The shade a recess has: deep at the head, soft at the sides."""
+        m = self.box(x0, y0, x1, y1)
+        self.shade(m * (1 - ramp(y1 - self.Y, 0.03, head)), "#1a1a22", a)
+        self.shade(m * (1 - ramp(np.minimum(self.X - x0, x1 - self.X), 0.0, side)), "#1a1a22", a * 0.75)
+        if foot:
+            self.shade(m * (1 - ramp(self.Y - y0, 0.0, foot)), "#1a1a22", a * 0.6)
+
+    def gleam(self, m, x0, y0, w, h, at=((0.62, 0.17, 0.32), (0.95, 0.05, 0.26)), lean=0.55, tint="#cfe3df"):
+        """Slanting light on glass: (where across, how wide, how strong), in the pane's own width."""
+        s = (self.X - x0) + (self.Y - y0) * lean
+        t = np.clip((self.Y - y0) / h, 0, 1)
+        for a, b, al in at:
+            self.light(m * np.clip(1 - np.abs(s - w * a) / (b * w + 0.02), 0, 1) ** 0.7 * ramp(t, 0.02, 0.7), tint, al)
+
+    def paint_wood(self, x0, y0, x1, y1, colour, lit, dark, edge=0.035, a=0.5, sunk=True, inner=None):
+        """A panel in painted timber."""
+        if inner:
+            self.fill(inner, self.box(x0, y0, x1, y1))
+        self.raised(x0, y0, x1, y1, edge, lit=lit, dark=dark, a=a, sunk=sunk)
+
+    def chips(self, colour, m=1.0, much=0.76, size=0.09, a=0.6):
+        """Paint gone from the high spots, down to what is under it."""
+        self.fill(colour, (self.noise(size, size * 0.7, 2) > much) * m, a)
+
+    def splash(self, high=0.42, a=0.7, colour="#5a4836"):
+        """Dirt kicked up off the walk."""
+        self.shade((1 - ramp(self.Y, 0.0, high)) * (0.45 + 0.75 * self.noise(0.3, 0.2, 3)), colour, a)
+
+
+# ================================================================== brushes
+def brick(r, tone="#d9d4cc", joint="#f4f0e8", long=0.32, high=0.10, vary=0.045, tints=("#c3bab0", "#e6e0d8", "#cdc2b6", "#b3a89e"), chance=0.45, gap=0.018, lip=0.10):
+    """Bricks near neutral: the wall material's own colour makes them red, buff or painted."""
+    r.blocks(tone, long, high, gap, joint, vary=vary, tints=tints, chance=chance, lip=lip)
+
+
+def side_wall(r, **k):
+    """The party walls and the back: bricks with a long slow weather over them. 12.8 x 2.4 m, meets itself every way."""
+    brick(r, **k)
+    r.mottle(1.8, 1.1, 0.10, warm=False)
+    n = r.noise(1.2, 2.2, 3)
+    edge = ramp(np.minimum(r.Y, r.mh - r.Y), 0.0, 0.25)
+    r.shade(n ** 2 * edge, "#8a7468", 0.34)
+
+
+def run_off(r, x0, x1, y, n=5, long=(0.4, 1.2), a=(0.25, 0.55), colour="#8a7468"):
+    """What the rain brings down off a sill or a ledge: heavier at its two ends."""
+    for k in range(n):
+        x = (x0, x1)[k] if k < 2 else r.rng.uniform(x0, x1)
+        big = 1.25 if k < 2 else 0.8
+        r.drip(x, y, r.rng.uniform(*long) * big, r.rng.uniform(0.05, 0.11) * big, colour, min(0.8, r.rng.uniform(*a) * big))
+
+
+def crack(r, x, y, steps, way=-1, run=0.16, rise=0.10, pale=0.08):
+    """A crack that goes down the joints like a stair from (x, y), and the pale mortar somebody pushed into it."""
+    pts = [(x, y)]
+    for _ in range(steps):
+        a, b = pts[-1]
+        go = run * (1 if r.rng.random() < 0.75 else 2) * way
+        pts += [(a + go, b), (a + go, b - rise * (1 if r.rng.random() < 0.7 else 2))]
+    for i, (p, q) in enumerate(zip(pts, pts[1:])):
+        r.fill("#fbf6ea", r.line(*p, *q, pale * (0.8 + 0.5 * r.rng.random()), 0.015), 0.92)
+    for p, q in zip(pts[: len(pts) * 2 // 3], pts[1:]):
+        r.shade(r.line(p[0], p[1], q[0], q[1], 0.032), "#2a2220", 0.8)
+
+
+def patch(r, x0, y0, x1, y1, tone="#f2eee6", tints=("#e4ded4", "#fbf7f0"), long=0.32, high=0.10):
+    """A hole made good with newer bricks, toothed into the old ones."""
+    row = np.floor(r.Y / high).astype(int)
+    tooth = np.where(row % 2 == 0, long / 2, 0.0)
+    m = ((r.X >= x0 - tooth) & (r.X < x1 + tooth) & (r.Y >= y0) & (r.Y < y1)).astype(np.float32)
+    keep = r.px.copy()
+    brick(r, tone=tone, tints=tints, long=long, high=high, chance=0.3, vary=0.025, joint="#c9c4ba")
+    r.px[:] = keep * (1 - m[..., None]) + r.px * m[..., None]
+    edge = np.clip(r.edge(x0 - long / 2, y0, x1 + long / 2, y1), 0, 1)
+    r.shade(m * (1 - ramp(edge, 0.0, 0.10)), "#8a7a6c", 0.35)
+
+
+def pane(r, x0, y0, x1, y1, seed=0.0, warm=0.0, sky="#5f8088", deep="#1d2a30"):
+    """One sheet of old glass from the street: a dark room, the sky and the roofs over the road in it."""
+    m, h, w = r.box(x0, y0, x1, y1), y1 - y0, x1 - x0
+    t = np.clip((r.Y - y0) / h, 0, 1)
+    r.fill(deep, m)
+    r.fill(sky, m * ramp(t, 0.15, 1.05), 0.85)
+    line = y0 + h * (0.40 + 0.10 * np.sign(np.sin((r.X + seed) * 3.1)) + 0.05 * np.sign(np.sin((r.X + seed) * 7.7)))
+    r.fill("#2a3334", m * (r.Y < line), 0.75)
+    if warm:
+        r.fill("#c98d45", m * r.oval((x0 + x1) / 2, y0 + h * 0.35, w * 0.6, h * 0.35, 0.8), warm)
+    r.gleam(m, x0, y0, w, h, at=((0.75, 0.16, 0.42), (1.05, 0.05, 0.35)), tint="#cfe6e6")
+    r.shade(m * (1 - ramp(r.edge(x0, y0, x1, y1), 0.0, 0.14)), "#3a3024", 0.5)
+
+
+def dressing(r, what, x0, y0, x1, y1):
+    """What whoever lives upstairs has in the window: one pane's worth, drawn on the glass."""
+    w, h = x1 - x0, y1 - y0
+    m = r.box(x0, y0, x1, y1)
+    if what.startswith("roller"):                            # a roller blind, "roller40": how far down
+        yb = y1 - h * int(what[6:] or 40) / 100.0
+        b = r.box(x0, yb, x1, y1)
+        r.fill("#d8c08a", b)
+        r.shade(b * (0.5 + 0.5 * np.sin(r.X * 34)) * 0.12, SOOT)
+        r.fill("#a88b56", r.box(x0, yb, x1, yb + 0.05))
+        r.shade(r.box(x0, yb - 0.09, x1, yb), "#101418", 0.6)
+        r.fill("#e9d7a6", r.oval((x0 + x1) / 2, yb - 0.10, 0.03, 0.03))
+    elif what == "curtain" or what == "drapes":              # two curtains tied back
+        c = "#c9b9a0" if what == "curtain" else "#7d3b34"
+        for s in (-1, 1):
+            mid = (x0 + x1) / 2
+            far = np.clip((r.Y - y0) / h, 0, 1)
+            reach = w * (0.19 + 0.17 * ramp(far, 0.32, 0.95) + 0.06 * (1 - ramp(far, 0.0, 0.32)))
+            q = m * ((r.X < x0 + reach) if s < 0 else (r.X > x1 - reach))
+            r.fill(c, q)
+            r.shade(q * (0.5 + 0.5 * np.sin(r.X * 46 + s * mid)), INK, 0.30)
+            r.shade(q * r.box(x0, y0 + h * 0.30, x1, y0 + h * 0.34), INK, 0.4)
+    elif what == "slats":                                    # a venetian blind, one end let down
+        yb = y1 - h * 0.62 + (r.X - x0) * 0.16
+        b = m * (r.Y > yb)
+        r.fill("#cfc9b4", b)
+        r.shade(b * (np.sin(r.Y * 72) > 0.1), INK, 0.42)
+        r.shade(b * (np.abs(r.X - (x0 + x1) / 2) < 0.02), INK, 0.3)
+    elif what == "lamp":                                     # a lamp left on
+        cx, cy = x0 + w * 0.62, y0 + h * 0.30
+        r.light(m * r.oval(cx, cy + 0.1, w * 0.75, h * 0.5, 0.95), "#f0a94e", 0.55)
+        r.fill("#ffd98a", r.poly([(cx - 0.17, cy), (cx + 0.17, cy), (cx + 0.10, cy + 0.22), (cx - 0.10, cy + 0.22)]))
+        r.fill("#3a2a20", r.box(cx - 0.015, y0, cx + 0.015, cy))
+        r.fill("#e8c997", r.box(x0, y0 + h * 0.66, x1, y1), 0.0)
+    elif what == "plant":
+        cx = x0 + w * 0.40
+        for k in range(9):
+            r.fill(("#5b7a3c", "#3f5f31", "#7a9448")[k % 3], r.line(cx, y0 + 0.16, cx - 0.26 + 0.065 * k, y0 + 0.42 + 0.07 * ((k * 2) % 3), 0.05))
+        r.fill("#a9552f", r.poly([(cx - 0.13, y0 + 0.20), (cx + 0.13, y0 + 0.20), (cx + 0.09, y0), (cx - 0.09, y0)]))
+    elif what == "cooler":                                   # an air conditioner that never left
+        r.fill("#b9b2a2", r.box(x0 + 0.06, y0, x1 - 0.06, y0 + 0.36))
+        for k in range(6):
+            r.fill("#6d675c", r.box(x0 + 0.10, y0 + 0.05 + 0.05 * k, x1 - 0.30, y0 + 0.07 + 0.05 * k))
+        r.raised(x0 + 0.06, y0, x1 - 0.06, y0 + 0.36, 0.03)
+    elif what == "cat":
+        cx = x0 + w * 0.66
+        r.fill("#16130f", r.oval(cx, y0 + 0.12, 0.13, 0.15))
+        r.fill("#16130f", r.oval(cx + 0.02, y0 + 0.31, 0.075, 0.07))
+        r.fill("#16130f", r.poly([(cx - 0.05, y0 + 0.33), (cx - 0.01, y0 + 0.36), (cx - 0.045, y0 + 0.43)]) + r.poly([(cx + 0.09, y0 + 0.33), (cx + 0.04, y0 + 0.36), (cx + 0.08, y0 + 0.43)]) > 0)
+    elif what == "boxes":                                    # storage: cartons against the glass
+        for a, b, c, d, k in ((0.02, 0.0, 0.55, 0.26, 0), (0.50, 0.0, 0.98, 0.18, 1), (0.10, 0.26, 0.48, 0.44, 2)):
+            col = ("#8d6d47", "#a5835a", "#7a5c3c")[k]
+            r.fill(col, r.box(x0 + w * a, y0 + h * b, x0 + w * c, y0 + h * d))
+            r.raised(x0 + w * a, y0 + h * b, x0 + w * c, y0 + h * d, 0.03, a=0.35)
+            r.fill("#cbb488", r.box(x0 + w * (a + c) / 2 - 0.04, y0 + h * b, x0 + w * (a + c) / 2 + 0.04, y0 + h * d), 0.7)
+
+
+def sash(r, frame, lit, dark, lites=(2, 1), dress=("roller40",), seed=0.0, warm=0.0, arch=0.0, meet=0.5, twin=False, deep=True, side=0.07):
+    """An upstairs window filling its piece: a painted frame, a top sash and a bottom one. lites: panes across, in the
+    (top, bottom) sash. dress: what hangs in it, drawn behind the bars. arch: how high the round of its head is.
+    twin: two windows side by side with a post between."""
+    w, h = r.mw, r.mh
+    r.fill(dark)
+    r.fill(frame, r.box(0.02, 0.02, w - 0.02, h - 0.02))
+    halves = ((side, w / 2 - 0.05), (w / 2 + 0.05, w - side)) if twin else ((side, w - side),)
+    for i, (x0, x1) in enumerate(halves):
+        y0, y1 = 0.09, h - 0.07
+        ym = y0 + (y1 - y0) * meet
+        for a, b in ((y0, ym - 0.03), (ym + 0.03, y1)):
+            pane(r, x0, a, x1, b, seed=seed + i * 1.7 + a, warm=warm if a == y0 else warm * 0.6)
+        for d in (dress[i % len(dress)] if twin else dress[0]).split("+"):
+            low = d in ("plant", "cooler", "cat", "boxes", "lamp")
+            dressing(r, d, x0, y0, x1, ym - 0.03 if low else y1)
+        r.fill(frame, r.box(x0, ym - 0.035, x1, ym + 0.035))
+        r.fill(lit, r.box(x0, ym + 0.010, x1, ym + 0.035), 0.75)
+        r.shade(r.box(x0, ym - 0.10, x1, ym - 0.035), INK, 0.5)
+        for n, a, b in ((lites[0], ym, y1), (lites[1], y0, ym)):
+            for k in range(1, n):
+                x = x0 + (x1 - x0) * k / n
+                r.fill(frame, r.box(x - 0.020, a, x + 0.020, b))
+                r.fill(lit, r.box(x - 0.020, a, x - 0.006, b), 0.6)
+        r.fill(lit, r.box(x0 - 0.02, y0 - 0.03, x1 + 0.02, y0), 0.6)
+        r.fill(lit, r.box(x0 - 0.022, y0, x0 - 0.004, y1), 0.45)
+    if deep:
+        r.gloom(0, 0, w, h, side=0.12, head=0.36, a=0.62)
+    if arch:                                                 # the frame follows a round head
+        cy = h - arch
+        d = np.sqrt(((r.X - w / 2) / (w / 2)) ** 2 + ((r.Y - cy) / arch) ** 2)
+        up = (r.Y > cy)
+        r.fill(frame, up * ramp(d, 0.80, 0.84))
+        r.shade(up * ramp(d, 0.90, 1.0), INK, 0.45)
+
+
+def stone(r, colour="#d9d0bc", block=0.0, seam=0.0, joint="#a89a82", stains=0.35):
+    """Limestone dressings: a plain piece, cut into blocks if asked."""
+    r.fill(colour)
+    if block:
+        r.blocks(colour, block, seam or r.mh, 0.02, joint, vary=0.03, offset=0.5 if seam else 0.0, lip=0.03)
+    r.mottle(0.5, 0.3, 0.07)
+    r.mottle(0.08, 0.25, 0.04)
+    if stains:
+        r.shade(r.noise(0.18, 0.9, 2) ** 2, STAIN, stains)
+
+
+def swatch(colour, seam=None, rough=0.10, edge=None):
+    """A plain painted piece. seam: a dark line every so many metres."""
+    def brush(r):
+        r.fill(colour)
+        r.mottle(0.3, 0.3, rough)
+        if seam:
+            for k in range(int(r.mw / seam) + 1):
+                r.shade(r.box(seam * k, 0, seam * k + 0.03, r.mh), "#2a2622", 0.7)
+        if edge:
+            r.light(r.box(0, r.mh - edge, r.mw, r.mh), "#ffffff", 0.3)
+            r.shade(r.box(0, 0, r.mw, edge), INK, 0.35)
+    return brush
+
+
+# ------------------------------------------------------------------ the shop window
+def goods(r, y, x0, x1, base, colours, low, high, thin=(0.07, 0.2), fade=0.45):
+    """A shelf of things nobody can name: boxes, tins, books, jars."""
+    x = x0
+    while x < x1 - 0.08:
+        bw, bh = r.rng.uniform(*thin), r.rng.uniform(low, high)
+        c = mix(colours[int(r.rng.integers(len(colours)))], base, fade)
+        if r.rng.random() < 0.25:
+            r.fill(c, r.oval(x + bw / 2, y + bh * 0.45, bw / 2, bh * 0.5))
+        else:
+            r.fill(c, r.box(x, y, min(x + bw, x1), y + bh))
+        r.light(r.box(x + bw * 0.15, y, x + bw * 0.28, y + bh), "#fff1d0", 0.10)
+        x += bw + r.rng.uniform(0.01, 0.08)
+
+
+def lamp(r, m, x, y, top, shade="#2f4d44", glow="#f7bf62", r0=0.55, a=0.42, globe=False):
+    r.fill("#1f2623", r.box(x - 0.01, y, x + 0.01, top))
+    if globe:
+        r.fill("#fff0c4", r.oval(x, y, 0.13, 0.13))
+        r.shade(r.oval(x + 0.04, y - 0.04, 0.09, 0.09, 0.4), "#c98d45", 0.4)
+    else:
+        r.fill(shade, r.poly([(x - 0.17, y), (x + 0.17, y), (x + 0.06, y + 0.14), (x - 0.06, y + 0.14)]))
+        r.fill("#ffe7a0", r.oval(x, y - 0.01, 0.11, 0.045))
+    r.light(m * r.oval(x, y - 0.22, r0, r0, 0.9), glow, a)
+
+
+MUTED = ("#9c3a28", "#c9973f", "#4d6f6b", "#b9a57c", "#5b4a6a", "#7a7f3a", "#a45b30", "#d8c79c")
+
+
+def scene(r, what, x0, y0, x1, y1, wall="#4c3a2a", glow="#8a6238", shade="#2f4d44"):
+    """What is behind the glass: a room any shop could have. No trade, no words, nothing that says shut."""
+    m, w, h, c = r.box(x0, y0, x1, y1), x1 - x0, y1 - y0, (x0 + x1) / 2
+    t = np.clip((r.Y - y0) / h, 0, 1)
+    r.fill(wall, m)
+    r.fill(glow, m * r.oval(c, y0 + h * 0.5, w * 0.62, h * 0.48, 0.9), 0.6)
+    bed = y0 + 0.13
+    if what == "shelves":
+        for f in (0.30, 0.50, 0.70):
+            y = y0 + h * f
+            r.fill(mix(wall, "#000000", 0.45), r.box(x0, y - 0.045, x1, y))
+            goods(r, y, x0 + 0.04, x1 - 0.04, wall, MUTED, h * 0.06, h * 0.14)
+        r.shade(m * ramp(t, 0.55, 1.0), "#201812", 0.75)
+        for f in ((0.28, 0.76) if w > 1.6 else (0.5,)):
+            lamp(r, m, x0 + w * f, y0 + h * 0.78, y1, shade=shade)
+        r.fill("#a98452", r.box(x0, y0, x1, bed))
+        for f, s in ((0.24, 1.0), (0.70, 0.8)):              # two plinths under cloth, a jar on one
+            px, ph = x0 + w * f, 0.34 * s
+            r.shade(r.oval(px, bed, 0.30, 0.05, 0.4), "#1c1410", 0.7)
+            r.fill("#d9cdb2", r.box(px - 0.22, bed - 0.02, px + 0.22, bed + ph))
+            r.shade(r.box(px - 0.22, bed, px + 0.22, bed + ph) * (0.5 + 0.5 * np.sin(r.X * 60)), STAIN, 0.35)
+        px = x0 + w * 0.24
+        r.fill("#6f8f96", r.oval(px, bed + 0.48, 0.10, 0.14) + r.box(px - 0.05, bed + 0.56, px + 0.05, bed + 0.68) > 0)
+        r.light(r.box(px - 0.06, bed + 0.40, px - 0.03, bed + 0.60), "#ffffff", 0.45)
+    elif what == "slats":                                    # a venetian blind drawn two thirds up over a lit room
+        for k in range(3):                                   # frames on the wall
+            a = x0 + w * (0.12 + 0.30 * k)
+            r.fill("#c8a35a", r.box(a, y0 + h * 0.36, a + w * 0.20, y0 + h * 0.58))
+            r.fill(("#5f7470", "#8a7355", "#6b5a66")[k], r.box(a + 0.04, y0 + h * 0.36 + 0.04, a + w * 0.20 - 0.04, y0 + h * 0.58 - 0.04))
+        lamp(r, m, x0 + w * 0.5, y0 + h * 0.62, y1, globe=True, a=0.5, r0=0.8)
+        r.fill("#9b7a4c", r.box(x0, y0, x1, bed))
+        for f in (0.20, 0.80):                               # a fern at each end
+            px = x0 + w * f
+            for k in range(11):
+                r.fill(("#5b7a3c", "#3f5f31", "#7a9448")[k % 3], r.line(px, bed + 0.18, px + (k - 5) * 0.055, bed + 0.36 + 0.06 * ((k * 3) % 4), 0.045))
+            r.fill("#8d5236", r.poly([(px - 0.14, bed + 0.24), (px + 0.14, bed + 0.24), (px + 0.10, bed - 0.03), (px - 0.10, bed - 0.03)]))
+            r.light(r.box(px - 0.10, bed, px - 0.06, bed + 0.22), "#ffffff", 0.25)
+        yb = y0 + h * 0.66
+        b = r.box(x0, yb, x1, y1)
+        r.fill("#ded6bd", b)
+        r.shade(b * (np.sin(r.Y * 78) > 0.0), "#5a4c3c", 0.45)
+        for f in (0.12, 0.5, 0.88):
+            r.shade(b * (np.abs(r.X - x0 - w * f) < 0.018), "#5a4c3c", 0.55)
+        r.fill("#b9ae90", r.box(x0, yb - 0.05, x1, yb + 0.01))
+        r.shade(r.box(x0, yb - 0.16, x1, yb - 0.05), "#101010", 0.45)
+    elif what == "cafe":                                     # a half curtain on a brass rod, globes over it
+        for y in (0.60, 0.74):
+            r.fill(mix(wall, "#000000", 0.4), r.box(x0, y0 + h * y - 0.04, x1, y0 + h * y))
+            goods(r, y0 + h * y, x0 + w * 0.08, x1 - w * 0.08, wall, MUTED, 0.08, h * 0.10, fade=0.35)
+        r.shade(m * ramp(t, 0.6, 1.0), "#201812", 0.6)
+        for f in ((0.22, 0.78) if w > 1.6 else (0.5,)):
+            lamp(r, m, x0 + w * f, y0 + h * 0.80, y1, globe=True, a=0.5, r0=0.6)
+        yr = y0 + h * 0.46
+        q = r.box(x0, y0, x1, yr)
+        r.fill("#d8cdb4", q)
+        r.shade(q * (0.5 + 0.5 * np.sin(r.X * 38 + 0.6 * np.sin(r.X * 9))), "#6d5a48", 0.42)
+        r.fill("#a8553c", r.box(x0, y0 + 0.10, x1, y0 + 0.16))
+        r.fill("#a8553c", r.box(x0, y0 + 0.20, x1, y0 + 0.22))
+        r.fill("#d8ab4e", r.box(x0, yr - 0.02, x1, yr + 0.02))
+        for k in range(int(w / 0.16)):
+            r.fill("#e9c878", r.oval(x0 + 0.08 + k * 0.16, yr, 0.022, 0.035))
+    elif what == "steps":                                    # stepped shelves of cloth, brass and glass, light behind
+        r.light(m * r.oval(c, y0 + h * 0.55, w * 0.5, h * 0.42, 0.9), "#e8c98c", 0.35)
+        for k in range(4):
+            y, a = bed + 0.24 * k, 0.05 + 0.09 * k
+            r.fill(mix("#7f2f35", "#000000", 0.10 * (3 - k)), r.box(x0 + a, y0, x1 - a, y + 0.22) * (r.Y > y - 0.02))
+            r.light(r.box(x0 + a, y + 0.19, x1 - a, y + 0.22), "#ffd9b0", 0.35)
+            x = x0 + a + 0.12
+            while x < x1 - a - 0.12:
+                kind = int(r.rng.integers(4))
+                col = ("#d8ab4e", "#c9c4b4", "#7fa3a6", "#b0623e")[kind]
+                if kind % 2:
+                    r.fill(col, r.box(x - 0.045, y + 0.22, x + 0.045, y + 0.40))
+                else:
+                    r.fill(col, r.oval(x, y + 0.29, 0.07, 0.08))
+                r.light(r.oval(x - 0.025, y + 0.32, 0.018, 0.035), "#ffffff", 0.6)
+                x += r.rng.uniform(0.22, 0.36)
+        r.shade(m * ramp(t, 0.72, 1.0), "#201812", 0.7)
+        for f in ((0.2, 0.5, 0.8) if w > 1.6 else (0.5,)):
+            r.fill("#ffeab4", r.oval(x0 + w * f, y1 - 0.09, 0.07, 0.035))
+            r.light(m * r.poly([(x0 + w * f - 0.05, y1 - 0.08), (x0 + w * f + 0.05, y1 - 0.08), (x0 + w * f + 0.4, y0 + h * 0.4), (x0 + w * f - 0.4, y0 + h * 0.4)]), "#f7d79a", 0.12)
+    elif what == "drape":                                    # a heavy curtain drawn to one side, a chair and a standard lamp
+        r.fill(mix(wall, "#000000", 0.25), r.box(x0, y0, x1, y0 + h * 0.34))
+        r.fill("#c8a35a", r.box(x0 + w * 0.36, y0 + h * 0.48, x0 + w * 0.62, y0 + h * 0.74))
+        r.fill("#6d8580", r.box(x0 + w * 0.36 + 0.05, y0 + h * 0.48 + 0.05, x0 + w * 0.62 - 0.05, y0 + h * 0.74 - 0.05))
+        r.fill("#53695a", r.oval(x0 + w * 0.36 + 0.2, y0 + h * 0.55, 0.16, 0.10))
+        px = x0 + w * 0.80
+        lampy = y0 + h * 0.60
+        r.fill("#2a1d14", r.box(px - 0.015, bed, px + 0.015, lampy))
+        r.fill("#e9c98a", r.poly([(px - 0.20, lampy - 0.02), (px + 0.20, lampy - 0.02), (px + 0.11, lampy + 0.24), (px - 0.11, lampy + 0.24)]))
+        r.light(m * r.oval(px, lampy, 0.8, 0.8, 0.9), "#f7bf62", 0.5)
+        r.fill("#7a4a2c", r.box(x0 + w * 0.42, bed, x0 + w * 0.70, bed + 0.42) - 0)
+        r.fill("#93603a", r.box(x0 + w * 0.42, bed + 0.36, x0 + w * 0.70, bed + 0.46))
+        r.fill("#5f7d86", r.oval(x0 + w * 0.56, bed + 0.60, 0.11, 0.15))
+        for k in range(7):
+            r.fill(("#c98f5a", "#d9b26a", "#8a7a4a")[k % 3], r.line(x0 + w * 0.56, bed + 0.70, x0 + w * 0.56 + (k - 3) * 0.06, bed + 1.02 + 0.05 * (k % 2), 0.022))
+        far = x0 + w * (0.20 + 0.10 * ramp(t, 0.35, 1.0))
+        q = m * (r.X < far)
+        r.fill("#7d3b34", q)
+        r.shade(q * (0.5 + 0.5 * np.sin(r.X * 40)), INK, 0.45)
+        r.fill("#d8ab4e", q * r.box(x0, y0 + h * 0.34, x1, y0 + h * 0.37))
+        q = r.box(x0, y1 - 0.20, x1, y1)
+        r.fill("#7d3b34", q * (r.Y > y1 - 0.14 - 0.05 * np.abs(np.sin(r.X * 9))))
+        r.shade(q * (0.5 + 0.5 * np.sin(r.X * 40)), INK, 0.35)
+    elif what == "kraft":                                    # to let: brown paper, taped, a hand's width short at the top
+        r.fill("#2a2623", m)
+        y = y1 - 0.24
+        for k in range(3):
+            a, b = x0 + w * k / 3 + 0.01, x0 + w * (k + 1) / 3 + 0.05
+            q = r.box(a, y0, min(b, x1), y - 0.05 * (k == 1))
+            r.fill(mix("#b89668", "#8f7048", 0.25 * k), q)
+            r.shade(q * r.noise(0.5, 0.7, 3) ** 2, STAIN, 0.55)
+            r.shade(r.box(b - 0.03, y0, b, y), INK, 0.35)
+        r.fill("#d9c79a", r.poly([(x0 + w * 0.30, y - 0.30), (x0 + w * 0.36, y - 0.30), (x0 + w * 0.37, y + 0.12), (x0 + w * 0.31, y + 0.12)]), 0.8)
+        r.fill("#2a2623", r.poly([(x1 - w * 0.22, y0 + h * 0.46), (x1 - w * 0.02, y0 + h * 0.60), (x1 - w * 0.04, y0 + h * 0.40)]))
+        r.fill("#cdae80", r.poly([(x1 - w * 0.22, y0 + h * 0.46), (x1 - w * 0.04, y0 + h * 0.40), (x1 - w * 0.17, y0 + h * 0.36)]))
+
+
+def display(r, look, what, bulk=0.72, glass=2.77, head=2.97, bars=(0.5,), base="wood", transom="prism", stripes=None):
+    """A shop window whole: what it stands on, the glass with a room behind it, the small panes over. Heights from the
+    piece's foot. look: {"trim", "lit", "dark"} paints and what else the brushes ask for."""
+    trim, lit, dark = look["trim"], look["lit"], look["dark"]
+    w, top = r.mw, r.mh
+    r.fill(trim)
+    r.mottle(0.6, 0.5, 0.08)
+    if base == "wood":
+        n = max(1, int(round(w / 0.95)))
+        for k in range(n):
+            a = 0.07 + k * (w - 0.08) / n
+            b = a + (w - 0.08) / n - 0.07
+            r.fill(mix(trim, lit, 0.10), r.box(a, 0.11, b, bulk - 0.11))
+            r.raised(a, 0.11, b, bulk - 0.11, 0.04, sunk=True, a=0.5, lit=lit, dark=dark)
+            r.raised(a + 0.09, 0.20, b - 0.09, bulk - 0.20, 0.03, a=0.45, lit=lit, dark=dark)
+        r.chips(look.get("under", "#c9b48a"), r.Y < bulk * 0.75)
+    elif base == "tile":
+        r.blocks(look.get("tile", "#4a6a72"), 0.152, 0.152, 0.012, look.get("grout", "#c8c2b2"), vary=0.07, offset=0.0, tints=look.get("tiles", ()), chance=0.25, lip=0.05)
+        q = r.box(0, bulk, w, top)
+        r.fill(trim, q)
+        r.fill(look.get("tile2", dark), r.box(0, bulk - 0.15, w, bulk))
+    elif base == "chips":                                    # terrazzo or marble slab
+        q = r.box(0, 0, w, bulk)
+        r.fill(look.get("slab", "#6b6e6c"), q)
+        for c, f in ((look.get("chip", "#c9c4b6"), 0.70), (dark, 0.74)):
+            r.fill(c, q * (r.noise(0.035, 0.035, 1) > f), 0.65)
+        r.shade(q * (np.abs((r.X % 1.05) - 0.01) < 0.012), INK, 0.6)
+        r.light(q * ramp(r.Y, bulk * 0.5, bulk), "#ffffff", 0.08)
+    r.fill(mix(trim, lit, 0.45), r.box(0, bulk - 0.05, w, bulk + 0.02))
+    r.shade(r.box(0, bulk - 0.10, w, bulk - 0.05), INK, 0.45)
+    # the glass
+    e = look.get("post", 0.06)
+    gx0, gx1, gy0, gy1 = e, w - e, bulk + 0.05, glass
+    m = r.box(gx0, gy0, gx1, gy1)
+    scene(r, what, gx0, gy0, gx1, gy1, **look.get("scene", {}))
+    gh, gw = gy1 - gy0, gx1 - gx0
+    t = np.clip((r.Y - gy0) / gh, 0, 1)
+    s = (r.X - gx0) + (r.Y - gy0) * 0.6
+    for a, b, al in ((0.55, 0.12, 0.30), (0.78, 0.04, 0.26), (1.55, 0.17, 0.26), (1.80, 0.035, 0.24)):
+        r.light(m * np.clip(1 - np.abs(s - a * gw) / (b * gw), 0, 1) ** 0.7, "#cfe3df", al)
+    r.fill("#7f9a9c", m * ramp(t, 0.80, 1.0), 0.24)
+    r.shade(m * (1 - ramp(r.edge(gx0, gy0, gx1, gy1), 0.0, 0.20)), "#14100e", 0.62)
+    for f in bars:
+        x = gx0 + gw * f
+        r.fill(trim, r.box(x - 0.035, gy0, x + 0.035, gy1))
+        r.fill(lit, r.box(x - 0.035, gy0, x - 0.012, gy1), 0.7)
+    r.fill(lit, r.box(gx0 - 0.02, gy0 - 0.03, gx1 + 0.02, gy0), 0.55)
+    r.fill(lit, r.box(gx0 - 0.03, gy0, gx0 - 0.008, gy1), 0.5)
+    # the rail, and the small panes that throw light to the back of the shop
+    r.fill(lit, r.box(0, head - 0.05, w, head), 0.6)
+    r.fill(dark, r.box(0, glass, w, glass + 0.03), 0.8)
+    if transom == "prism":
+        n = max(3, int(round(w / 0.42)))
+        for k in range(n):
+            a = 0.06 + k * (w - 0.10) / n
+            b = a + (w - 0.10) / n - 0.04
+            q = r.box(a, head + 0.04, b, top - 0.05)
+            c = look.get("prism", ("#6f9a86", "#c4a65a", "#86a99a", "#9fb58d"))
+            r.fill(mix(c[0], c[1 + int(r.rng.integers(len(c) - 1))], 0.45), q)
+            r.shade(q * (0.5 + 0.5 * np.sin(r.Y * 70)), dark, 0.45)
+            r.light(q * r.line(a, head + 0.05, b, top - 0.05, 0.10), "#ffffff", 0.35)
+    elif transom == "lead":                                  # leaded diamonds, one piece of colour in the middle of each
+        q = r.box(0.06, head + 0.04, w - 0.06, top - 0.05)
+        r.fill("#9fb0a2", q)
+        r.fill("#c9a24e", q * (r.noise(0.25, 0.25, 1) > 0.62), 0.6)
+        d = 0.19
+        for s in (1, -1):
+            f = ((r.X + s * r.Y * 0.8) / d) % 1.0
+            r.fill("#23241f", q * (np.abs(f - 0.5) < 0.06))
+        r.light(q * ramp(r.noise(0.4, 0.2, 2), 0.55, 0.8), "#ffffff", 0.25)
+    elif transom == "plain":
+        n = max(1, int(round(w / 1.1)))
+        for k in range(n):
+            a = 0.06 + k * (w - 0.08) / n
+            pane(r, a, head + 0.04, a + (w - 0.08) / n - 0.05, top - 0.05, seed=k * 2.3 + w, warm=0.25)
+    elif transom == "painted":                               # glass painted over the year the ceiling came down
+        n = max(1, int(round(w / 0.7)))
+        for k in range(n):
+            a = 0.06 + k * (w - 0.08) / n
+            b = a + (w - 0.08) / n - 0.05
+            r.fill(mix(trim, "#d8d2c0", 0.55), r.box(a, head + 0.04, b, top - 0.05))
+            r.raised(a, head + 0.04, b, top - 0.05, 0.025, sunk=True, lit=lit, dark=dark)
+            r.mottle(0.2, 0.2, 0.05)
+    r.shade(ramp(r.Y, top - 0.30, top), "#18201e", 0.55)
+    r.splash()
+
+
+def leaf(r, colour, lit="#c98d62", dark="#2a130d", glass=(0.36, 0.93), panels=1, brass="#dcb054", kick=True, seed=0.0):
+    """A door leaf: glass over a panel. glass: from and to, of its height."""
+    w, h = r.mw, r.mh
+    r.fill(colour)
+    r.mottle(0.08, 1.0, 0.11)
+    if glass:
+        a, b = h * glass[0], h * glass[1]
+        pane(r, 0.15, a, w - 0.15, b, warm=0.3, seed=seed)
+        r.raised(0.12, a - 0.03, w - 0.12, b + 0.03, 0.03, sunk=True, lit=lit, dark=dark)
+        r.fill("#ece2c6", r.box(w * 0.36, a + (b - a) * 0.52, w * 0.64, a + (b - a) * 0.68))        # the hours, too small to read
+        for k in range(4):
+            r.fill("#6a5a4a", r.box(w * 0.39, a + (b - a) * (0.545 + 0.032 * k), w * 0.60, a + (b - a) * (0.557 + 0.032 * k)))
+    low, high = 0.24, h * (glass[0] if glass else 0.95) - 0.12
+    for k in range(panels):
+        y0 = low + (high - low) * k / panels
+        y1 = low + (high - low) * (k + 1) / panels - (0.07 if k < panels - 1 else 0)
+        r.raised(0.14, y0, w - 0.14, y1, 0.035, sunk=True, lit=lit, dark=dark)
+        r.raised(0.20, y0 + 0.06, w - 0.20, y1 - 0.06, 0.025, lit=lit, dark=dark, a=0.4)
+    if kick:
+        r.fill(mix(brass, "#6a5a3a", 0.35), r.box(0.06, 0.0, w - 0.06, 0.17))
+        r.shade(r.box(0.06, 0.0, w - 0.06, 0.17) * r.noise(0.2, 0.05, 2), STAIN, 0.6)
+    r.fill(brass, r.box(w - 0.11, h * 0.40, w - 0.05, h * 0.55))
+    r.shade(1 - ramp(r.Y, 0, 0.5), "#4a3a2c", 0.5)
+
+
+def stair_door(r, colour, frame, lit, dark, brass="#d8a94a", glass=(0.44, 0.88), high=2.24, seed=1.0, transom=True):
+    """The door to the flat upstairs, shut, with its frame, step and the light over it."""
+    w, h = r.mw, r.mh
+    r.fill(frame)
+    r.mottle(0.2, 0.8, 0.07)
+    x0, x1 = 0.09, w - 0.09
+    r.fill(colour, r.box(x0, 0, x1, high))
+    r.shade(r.box(x0, 0, x1, high) * r.noise(0.07, 1.0, 2), INK, 0.25)
+    a, b = high * glass[0], high * glass[1]
+    pane(r, x0 + 0.13, a, x1 - 0.13, b, seed=seed)
+    dressing(r, "curtain", x0 + 0.13, a, x1 - 0.13, b)
+    r.raised(x0 + 0.10, a - 0.03, x1 - 0.10, b + 0.03, 0.03, sunk=True, lit=lit, dark=dark)
+    mid = (x0 + x1) / 2
+    for p, q in ((x0 + 0.11, mid - 0.04), (mid + 0.04, x1 - 0.11)):
+        r.raised(p, 0.20, q, a - 0.12, 0.035, sunk=True, lit=lit, dark=dark)
+    r.fill(brass, r.box(mid - 0.16, a - 0.095, mid + 0.16, a - 0.055))              # letters
+    r.fill(brass, r.oval(x1 - 0.06, high * 0.46, 0.032, 0.036))
+    r.fill("#8d7a5a", r.box(x0, 0.0, x1, 0.12))
+    r.raised(x0 - 0.05, -0.1, x1 + 0.05, high + 0.05, 0.03, lit=lit, dark=dark, a=0.45)
+    if transom:
+        r.fill(mix(frame, lit, 0.4), r.box(0, high + 0.05, w, high + 0.15))
+        r.shade(r.box(0, high + 0.0, w, high + 0.05), INK, 0.5)
+        pane(r, 0.12, high + 0.24, w - 0.12, h - 0.10, warm=0.55, seed=seed + 2)
+    r.shade(1 - ramp(r.Y, 0, 0.6), "#4a3a2c", 0.55)
+    r.gloom(0, 0, w, h, side=0.12, head=0.30, a=0.6)
+
+
+# ------------------------------------------------------------------ inside
+def ceiling(r, colour="#d9d2c0", tin=True):
+    """Pressed tin, 60 cm squares, or plain boards."""
+    r.fill(colour)
+    r.mottle(0.6, 0.6, 0.04)
+    if tin:
+        n = int(round(r.mw / 0.6))
+        for i in range(n):
+            for j in range(int(round(r.mh / 0.6))):
+                x, y = i * 0.6, j * 0.6
+                r.raised(x + 0.02, y + 0.02, x + 0.58, y + 0.58, 0.025, a=0.28, lit="#ffffff", dark="#6d6252")
+                r.raised(x + 0.12, y + 0.12, x + 0.48, y + 0.48, 0.03, a=0.24, lit="#ffffff", dark="#6d6252", sunk=True)
+                r.shade(r.oval(x + 0.30, y + 0.30, 0.10, 0.10) - r.oval(x + 0.29, y + 0.31, 0.075, 0.075) > 0.5, "#6d6252", 0.35)
+
+
+def boards(r, colour="#8a6238", wide=0.125):
+    n = int(math.ceil(r.mh / wide))
+    for k in range(n):
+        y = k * wide
+        r.fill(mix(colour, (mix(colour, "#ffffff", 0.18), mix(colour, "#000000", 0.22), mix(colour, "#c9a060", 0.2))[k % 3], r.rng.uniform(0.2, 0.7)), r.box(0, y, r.mw, y + wide))
+        r.shade(r.box(0, y, r.mw, y + 0.02), "#2c1a10", 0.6)
+        x = r.rng.uniform(0, r.mw)
+        r.shade(r.box(x, y, x + 0.03, y + wide), "#2c1a10", 0.7)
+    r.mottle(0.8, 0.2, 0.10)
+    r.light(r.oval(r.mw / 2, r.mh / 2, r.mw / 2, r.mh * 0.4, 0.8), "#e8c080", 0.12)
+
+
+def checks(r, a="#d6cdb8", b="#3c4644", size=0.375):
+    """Floor tiles, two colours, worn along the middle."""
+    k = (np.floor(r.X / size) + np.floor(r.Y / size)) % 2
+    r.fill(a)
+    r.fill(b, k * np.ones_like(r.Y))
+    r.mottle(0.375, 0.375, 0.10, octaves=1)
+    r.mottle(0.9, 0.9, 0.08)
+    r.shade(((r.X % size) < 0.014).astype(np.float32) + ((r.Y % size) < 0.014) > 0, INK, 0.45)
+    r.fill("#a89c86", r.oval(r.mw / 2, r.mh / 2, r.mw * 0.5, r.mh * 0.5, 0.9), 0.18)
+
+
+def room_wall(r, paint="#c9bd9c", wood="#6b4a30", low=1.05, shelf=True, pictures=True, stripe=None):
+    """The shop's long wall, one length of it: boards to the hip, plaster over, a shelf of odds and ends, a few
+    frames, a wall lamp. 5.88 m, repeated down the room."""
+    w, h = r.mw, r.mh
+    r.fill(paint)
+    if stripe:
+        r.fill(stripe, (np.floor(r.X / 0.14) % 2) * r.box(0, low, w, h * 0.86), 0.35)
+    r.mottle(0.9, 0.7, 0.06)
+    r.fill(wood, r.box(0, 0, w, low))
+    n = int(w / 0.1225)
+    for k in range(n):
+        r.shade(r.box(k * 0.1225, 0, k * 0.1225 + 0.022, low), INK, 0.45)
+    r.fill(mix(wood, "#ffffff", 0.22), r.box(0, low - 0.06, w, low + 0.03))
+    r.shade(r.box(0, low - 0.10, w, low - 0.06), INK, 0.5)
+    r.fill(mix(wood, "#000000", 0.3), r.box(0, 0, w, 0.16))
+    y = h * 0.86
+    r.fill(mix(wood, "#ffffff", 0.12), r.box(0, y, w, y + 0.07))
+    r.shade(r.box(0, y - 0.05, w, y), INK, 0.3)
+    r.fill(mix(paint, "#ffffff", 0.35), r.box(0, y + 0.07, w, h))
+    if shelf:
+        for sy in (1.42, 1.86, 2.30):
+            r.shade(r.box(0.25, sy - 0.18, 2.85, sy - 0.04), INK, 0.22)
+            goods(r, sy, 0.30, 2.80, paint, MUTED, 0.14, 0.33, fade=0.10)
+            r.fill(mix(wood, "#ffffff", 0.10), r.box(0.22, sy - 0.05, 2.88, sy))
+        for x in (0.22, 1.52, 2.82):
+            r.fill(wood, r.box(x, 1.37, x + 0.06, 2.66))
+    if pictures:
+        for x, y, a, b, c in ((3.25, 1.55, 0.62, 0.46, "#6b7f78"), (4.02, 1.45, 0.44, 0.62, "#8f7752"), (4.95, 1.60, 0.52, 0.40, "#5d6a80")):
+            r.shade(r.box(x + 0.03, y - 0.04, x + a + 0.03, y + b - 0.02), INK, 0.4)
+            r.fill("#3d2a1c", r.box(x, y, x + a, y + b))
+            r.fill("#e6dcc2", r.box(x + 0.04, y + 0.04, x + a - 0.04, y + b - 0.04))
+            r.fill(c, r.box(x + 0.09, y + 0.09, x + a - 0.09, y + b - 0.09))
+            r.fill(mix(c, "#e6dcc2", 0.5), r.box(x + 0.09, y + b * 0.55, x + a - 0.09, y + b - 0.09))
+    lx, ly = 3.02 + 1.72, 2.55
+    r.light(r.oval(lx, ly, 0.9, 0.8, 0.95), "#ffcf80", 0.40)
+    r.fill("#c79a44", r.box(lx - 0.02, ly - 0.22, lx + 0.02, ly))
+    r.fill("#fff0c0", r.poly([(lx - 0.12, ly - 0.02), (lx + 0.12, ly - 0.02), (lx + 0.07, ly + 0.18), (lx - 0.07, ly + 0.18)]))
+    r.shade(1 - ramp(r.Y, 0, 0.35), INK, 0.4)
+
+
+def shelf_unit(r, wood="#6b5540"):
+    """The long side of a shelf island: 2.6 m, three shelves, things on them."""
+    w, h = r.mw, r.mh
+    r.fill(mix(wood, "#000000", 0.55))
+    n = 3
+    for k in range(n):
+        y = 0.12 + k * (h - 0.14) / n
+        goods(r, y, 0.08, w - 0.08, wood, MUTED, 0.16, (h - 0.14) / n * 0.72, fade=0.08)
+        r.shade(r.box(0, y + (h - 0.14) / n - 0.16, w, y + (h - 0.14) / n), INK, 0.6)
+        r.fill(mix(wood, "#ffffff", 0.12), r.box(0, y - 0.05, w, y))
+        r.fill("#e2d6b6", r.box(0.1, y - 0.045, w - 0.1, y - 0.008), 0.35)
+    r.fill(mix(wood, "#ffffff", 0.18), r.box(0, h - 0.06, w, h))
+    for x in (0.0, w - 0.07):
+        r.fill(wood, r.box(x, 0, x + 0.07, h))
+    r.fill(mix(wood, "#000000", 0.3), r.box(0, 0, w, 0.08))
+
+
+def counter(r, wood="#6b4327", top="#a5713f"):
+    r.fill(wood)
+    r.mottle(0.1, 0.6, 0.10)
+    n = max(1, int(round(r.mw / 0.7)))
+    for k in range(n):
+        a = r.mw / n * k
+        r.raised(a + 0.07, 0.14, a + r.mw / n - 0.07, r.mh * 0.80, 0.045, sunk=True, lit=mix(wood, "#ffd9a0", 0.45), dark="#24120a")
+    r.fill(top, r.box(0, r.mh * 0.90, r.mw, r.mh))
+    r.shade(r.box(0, r.mh * 0.86, r.mw, r.mh * 0.90), INK, 0.5)
+    r.shade(1 - ramp(r.Y, 0, 0.3), "#1a100c", 0.5)
+
+
+def street_glass(r, frame="#3a3a34"):
+    """The shop window from inside: the street, too bright to see well."""
+    w, h = r.mw, r.mh
+    r.fill(mix(frame, "#000000", 0.35))
+    y0, y1 = h * 0.22, h * 0.80
+    m = r.box(0.07, y0, w - 0.07, y1)
+    r.fill("#c9d4d2", m)
+    r.fill("#a89a8a", m * (r.Y < y0 + (y1 - y0) * (0.62 + 0.10 * np.sign(np.sin(r.X * 4.1 + 1)))))
+    r.fill("#8f8478", m * (r.Y < y0 + (y1 - y0) * 0.62) * (np.sin(r.X * 11) > 0.45) * (r.Y > y0 + (y1 - y0) * 0.34))
+    r.fill("#b9b4a8", m * (r.Y < y0 + (y1 - y0) * 0.22))
+    r.light(m, "#fff6e0", 0.30)
+    r.fill("#d2dcc8", r.box(0.07, h * 0.845, w - 0.07, h * 0.965))
+    r.shade(r.box(0, 0, w, y0), INK, 0.25)
+    for x in (w * 0.5,):
+        r.fill(mix(frame, "#000000", 0.35), r.box(x - 0.03, y0, x + 0.03, y1))
+
+
+def rear_window(r, frame="#5a5a50", wall="#cfc6b4", seed=0.0, bars=True):
+    """An alley window with its stone sill and head, dirty, and barred on the ground floor."""
+    w, h = r.mw, r.mh
+    r.fill(wall)
+    r.mottle(0.3, 0.3, 0.08)
+    x0, x1, y0, y1 = 0.08, w - 0.08, 0.14, h - 0.14
+    r.fill(frame, r.box(x0, y0, x1, y1))
+    ym, xm = (y0 + y1) / 2, w / 2
+    for a, b in ((x0 + 0.06, xm - 0.02), (xm + 0.02, x1 - 0.06)):
+        for c, d in ((y0 + 0.06, ym - 0.03), (ym + 0.03, y1 - 0.05)):
+            pane(r, a, c, b, d, seed=a + c + seed)
+    r.shade(r.box(x0, y0, x1, y1) * (0.3 + 0.7 * r.noise(0.3, 0.4, 2)), STAIN, 0.40)
+    r.shade(r.box(x0, y1 - 0.24, x1, y1) * ramp(r.Y, y1 - 0.26, y1), "#14141a", 0.8)
+    r.shade(r.box(0, 0, w, 0.04), STAIN, 0.7)
+
+
+def roof(r, colour="#6a655c"):
+    """Tar and gravel, turned over at each join: black seams, brushed streaks, an old puddle gone pale."""
+    r.fill(colour)
+    r.mottle(1.6, 1.6, 0.16)
+    r.mottle(0.2, 0.2, 0.08)
+    s = r.mw / 6.0
+    r.fill("#9a9282", r.oval(4.1 * s, 1.9 * s, 1.3 * s, 0.8 * s, 0.5) * (0.4 + 0.6 * r.noise(0.7, 0.7)), 0.55)
+    for x in (0.0, 2.0, 4.0, 6.0):
+        r.fill("#2c2a2a", r.line(x * s, 0, x * s + 0.03, r.mh, 0.16, 0.05), 0.8)
+    for _ in range(9):
+        a, y = r.rng.uniform(0, r.mw * 0.8), r.rng.uniform(0.3, r.mh - 0.3)
+        r.fill("#2f2c2b", r.line(a, y, a + r.rng.uniform(0.6, 2.0), y + r.rng.uniform(-0.3, 0.3), r.rng.uniform(0.08, 0.22), 0.05), 0.6)
+
+
+def step(r, colour="#a89c86"):
+    r.fill(colour)
+    r.mottle(0.5, 0.4, 0.12)
+    r.mottle(0.06, 0.06, 0.05)
+    r.shade(r.noise(0.7, 0.5) ** 2, STAIN, 0.35)
+
+
+# ================================================================== the shape
+class Front(Skin):
+    """The seen faces, each in one of three surfaces, outside or in the room."""
+
+    def __init__(self, sheet, p, name, deep, wide):
+        super().__init__(sheet)
+        self.p, self.name, self.deep = p, name, deep
+        self.W, self.E, self.N, self.S = -wide / 2, wide / 2, -deep / 2.0, deep / 2.0
+        self.role = "painted"
+        self.small, self.smalls = False, []                  # sills and hoods: their shade on the wall is painted, not baked
+        self.room_box = None                                 # x0, x1, y0, y1, z0, z1 of the room
+
+    def quad(self, pts, uv, tint=1.0, role=None):
+        super().quad(pts, uv, tint, role if role not in (None, "painted") else self.role)
+        self.smalls.append(self.small)
+
+    def shape4(self, pts, uvs, tint=1.0):
+        """Any four corners, each with its own place in the image (sheet pixels)."""
+        self.quad_uv(pts, [tuple(u) for u in uvs], tint, self.role)
+        self.smalls.append(self.small)
+
+    def on(self, role):
+        """What the next faces are: "wall", "painted", or "room" (painted, and the first of them starts the inside)."""
+        if role == "room":
+            if self.inner is None:
+                self.start_inside()
+            role = "painted"
+        self.role = role
+        return self
+
+    # --- the front wall: one painted picture of it, with holes
+    def facade(self, reg, x0, x1, y0, y1, z, holes=(), ox=None, oy=None, cut_y=(), tint=1.0, flipx=False):
+        """The wall from x0 to x1 and y0 to y1 at z, less its holes (middle, width, sill, head). reg's own zero stands
+        at (ox, oy)."""
+        ox, oy = x0 if ox is None else ox, y0 if oy is None else oy
+        for a, b, c, d in wall_pieces(x0, x1, y0, y1, holes):
+            cuts = [c] + [q for q in cut_y if c + 0.05 < q < d - 0.05] + [d]
+            for lo, hi in zip(cuts, cuts[1:]):
+                uv = reg.uv(a - ox, lo - oy, b - ox, hi - oy)
+                if flipx:
+                    uv = reg.uv(reg.mw - (a - ox), lo - oy, reg.mw - (b - ox), hi - oy)
+                self.south(a, b, lo, hi, z, uv, tint=tint)
+
+    def window(self, uv, cx, wide, y0, y1, z, back=0.14, reveal=None, sill=None, head=None, over=0.10, out=0.10, high=0.13, hood=0.22, sill_uv=None, sides="LR"):
+        """An opening's glass, set back in the wall, its two sides and head, and a stone sill and head that stand out."""
+        x0, x1 = cx - wide / 2, cx + wide / 2
+        was = self.role
+        self.role, self.small = "painted", True
+        self.south(x0, x1, y0, y1, z - back, uv)
+        if reveal:
+            self.role = "wall"
+            if "L" in sides:
+                self.east(z - back, z, y0, y1, x0, reveal, tint=0.72)
+            if "R" in sides:
+                self.west(z - back, z, y0, y1, x1, reveal, tint=0.72)
+            self.down(x0, x1, z - back, z, y1, reveal, tint=0.55)
+        self.role = "painted"
+        if sill:
+            self.box(x0 - over, x1 + over, y0 - high, y0, z, z + out, sill, "SDEW")
+            self.up(x0 - over, x1 + over, z - back, z + out, y0, sill)
+        elif reveal:
+            self.up(x0, x1, z - back, z, y0, sill_uv or uv)
+        if head:
+            self.box(x0 - over, x1 + over, y1, y1 + hood, z, z + out * 0.8, head, "SUDEW")
+        self.role, self.small = was, False
+
+    def round_head(self, reg, cx, wide, y0, spring, top, z, x0, x1, back=0.14, ox=0.0, oy=0.0, n=6, reveal=None):
+        """A round-headed hole in the wall between x0 and x1, from its sill y0 to `top`: the wall round it (one picture
+        `reg`, whose zero stands at ox, oy) and the shade under the arch."""
+        rad = wide / 2
+        a, b = cx - rad, cx + rad
+        self.role = "wall"
+        for p, q in ((x0, a), (b, x1)):
+            if q - p > 1e-4:
+                self.south(p, q, y0, top, z, reg.uv(p - ox, y0 - oy, q - ox, top - oy))
+        pts = [(cx - rad * math.cos(math.pi * k / n), spring + rad * math.sin(math.pi * k / n)) for k in range(n + 1)]
+
+        def at(x, y):
+            u = reg.uv(x - ox, y - oy, x - ox, y - oy)
+            return u[0], u[1]
+        for (xa, ya), (xb, yb) in zip(pts, pts[1:]):
+            self.shape4([(xa, ya, z), (xb, yb, z), (xb, top, z), (xa, top, z)], [at(xa, ya), at(xb, yb), at(xb, top), at(xa, top)])
+            if reveal:
+                u0, v0, u1, v1 = reveal
+                self.shape4([(xb, yb, z), (xa, ya, z), (xa, ya, z - back), (xb, yb, z - back)], [(u0, v0), (u1, v0), (u1, v1), (u0, v1)], 0.6)
+        if reveal:
+            self.east(z - back, z, y0, spring, a, reveal, tint=0.72)
+            self.west(z - back, z, y0, spring, b, reveal, tint=0.72)
+        self.role = "painted"
+
+    def hood(self, uv, cx, rad, spring, z, thick=0.16, out=0.14, n=6, drop=0.0):
+        """A round moulding over an arch, standing out of the wall."""
+        u0, v0, u1, v1 = uv
+
+        def ring(r):
+            return [(cx - r * math.cos(math.pi * k / n), spring + r * math.sin(math.pi * k / n)) for k in range(n + 1)]
+        lo, hi = ring(rad), ring(rad + thick)
+        for k in range(n):
+            f, g = u0 + (u1 - u0) * k / n, u0 + (u1 - u0) * (k + 1) / n
+            a, b, c, d = lo[k], lo[k + 1], hi[k + 1], hi[k]
+            self.shape4([(*a, z + out), (*b, z + out), (*c, z + out), (*d, z + out)], [(f, v0), (g, v0), (g, v1), (f, v1)])
+            self.shape4([(*d, z + out), (*c, z + out), (*c, z), (*d, z)], [(f, v1), (g, v1), (g, v0), (f, v0)])
+            self.shape4([(*b, z + out), (*a, z + out), (*a, z), (*b, z)], [(g, v0), (f, v0), (f, v1), (g, v1)], 0.6)
+        if drop:
+            for s in (-1, 1):
+                x = cx + s * (rad + thick / 2)
+                self.box(x - thick / 2, x + thick / 2, spring - drop, spring, z, z + out, uv, "SEWD")
+
+    # --- what every shop on the row has
+    def party(self, high, para, cheek=3.0, brick_name="brick", coping="cream", thick=0.28, slide=0.32 * 13, front="S"):
+        """The two blank side walls, flush, their copings, and the front's returns above the roof line."""
+        W, E, N, S = self.W, self.E, self.N, self.S
+        b, cop = self.p[brick_name], self.p[coping].uv()
+        self.on("wall")
+        self.tiled("west", N, S, -0.10, high, W, b, slide=slide, tint=0.94)
+        self.tiled("east", N, S, -0.10, high, E, b, slide=slide, tint=0.94)
+        k = S - cheek
+        if para > high + 0.01:
+            for f, x in ((self.west, W), (self.east, E)):
+                f(k, S, high, para, x, b.uv(0, 0.1, cheek, 0.1 + min(para - high, 2.2)), tint=0.94)
+            for f, x in ((self.east, W + thick), (self.west, E - thick)):
+                f(k, S - 0.28, high, para, x, b.uv(0, 0.1, cheek, 0.1 + min(para - high, 2.2)), tint=0.85)
+        self.on("painted")
+        for x0 in (W, E - thick):
+            self.up(x0, x0 + thick, N, k, high, cop)
+            if para > high + 0.01:
+                self.up(x0, x0 + thick, k, S - 0.28, para, cop)
+                self.on("wall").north(x0, x0 + thick, high, para, k, b.uv(0, 0.1, thick, 0.1 + min(para - high, 2.2)))
+                self.on("painted")
+
+    def top(self, at, high, para, name="roof", brick_name="brick", thick=0.28, cells=(2, 5), coping="cream"):
+        """The flat roof in pieces, each turned over from the last, and the walls round it from inside."""
+        W, E, N, S = self.W, self.E, self.N, self.S
+        b = self.p[brick_name]
+        self.on("wall")
+        for f, x in ((self.east, W + thick), (self.west, E - thick)):
+            f(N + thick, S - 0.28, at, high, x, b.uv(0, 0, 12.0, min(high - at, 2.3)), tint=0.85)
+        self.south(W + thick, E - thick, at, high, N + thick, b.uv(0, 0, 7.0, min(high - at, 2.3)), tint=0.85)
+        self.north(W + thick, E - thick, at, para, S - 0.28, b.uv(0, 0, E - W, min(para - at, 2.3)), tint=0.85)
+        self.on("painted")
+        self.up(W, E, N, N + thick, high + 0.001, self.p[coping].uv())
+        nx, nz = cells
+        u0, v0, u1, v1 = self.p[name].uv()
+        for i in range(nx):
+            for j in range(nz):
+                xs = [W + thick + (E - W - 2 * thick) * q / nx for q in (i, i + 1)]
+                zs = [N + thick + (S - N - thick - 0.28) * q / nz for q in (j, j + 1)]
+                self.up(xs[0], xs[1], zs[0], zs[1], at, (u1 if i % 2 else u0, v1 if j % 2 else v0, u0 if i % 2 else u1, v0 if j % 2 else v1))
+
+    def alley(self, top, door, low=(), up=(), brick_name="brick", thick=0.28, slide=0.32 * 13, floor2=4.1, tint=0.94, room=True):
+        """The back: bricks, the open delivery door (middle, width, head), the windows (middle, width, sill, head, picture),
+        set back a little in the ground floor, standing proud with their stones above."""
+        W, E, N = self.W, self.E, self.N
+        b, cream = self.p[brick_name], self.p["cream"].uv()
+        dx, dw, dh = door
+        cut = max([floor2] + [q[3] + 0.2 for q in low])
+        gaps = [(dx, dw, 0.08, dh)] + [q[:4] for q in low]
+        self.on("wall")
+        for x0, x1, y0, y1 in wall_pieces(W, E, 0.08, cut, gaps):
+            y, lo = y0, (y0 - 0.08) % b.mh
+            while y < y1 - 1e-6:
+                hi = min(b.mh, lo + y1 - y)
+                self.north(x0, x1, y, y + hi - lo, N, b.uv(-x1 + 12, lo, -x0 + 12, hi), tint=tint)
+                y, lo = y + hi - lo, 0.0
+        self.tiled("north", W, E, cut, top, N, b, slide=slide, tint=tint, y_from=(cut - 0.08) % b.mh)
+        for x, f in ((dx - dw / 2, self.east), (dx + dw / 2, self.west)):
+            f(N, N + thick, 0.08, dh, x, b.uv(0, 0, 0.32, 2.2), tint=0.7)
+        self.on("painted").small = True
+        self.down(dx - dw / 2, dx + dw / 2, N, N + thick, dh, self.p["wood"].uv())
+        self.box(dx - dw / 2 - 0.12, dx + dw / 2 + 0.12, dh, dh + 0.18, N - 0.08, N, cream, "NUDEW")
+        for cx, w, y0, y1, pic in low:
+            self.north(cx - w / 2, cx + w / 2, y0, y1, N + 0.12, self.p[pic].uv())
+            for x, f in ((cx - w / 2, self.east), (cx + w / 2, self.west)):
+                f(N, N + 0.12, y0, y1, x, cream, tint=0.6)
+            self.box(cx - w / 2 - 0.08, cx + w / 2 + 0.08, y0 - 0.10, y0, N - 0.08, N, cream, "NDEW")
+            self.up(cx - w / 2 - 0.08, cx + w / 2 + 0.08, N - 0.08, N + 0.12, y0, cream)
+        for i, (cx, w, y0, y1, pic) in enumerate(up):
+            uv = self.p[pic].uv()
+            self.box(cx - w / 2, cx + w / 2, y0 - 0.12, y1 + 0.12, N - 0.08, N, cream, "NUEWD", uvs={"N": flip(uv) if i % 2 else uv})
+        self.small = False
+
+    def entry(self, left, right, back, face, high, head, d1, d2, trim, step="step", bulk=0.22, turned=(False, False), over=None, floor=True):
+        """The way in: a shop window each side (their two ends along x), the glass that turns in between them to the door
+        wall at `back`, the light over the door, the ceiling and the step."""
+        a, b = left[1], right[0]
+        self.on("painted")
+        for (x0, x1), d, t in ((left, d1, turned[0]), (right, d2, turned[1])):
+            self.south(x0, x1, 0.08, high, face, flip(d.uv()) if t else d.uv(), vs=(bulk,))
+        deep = face - back
+        u1, u2 = d1.uv(max(0, d1.mw - deep), 0, d1.mw, d1.mh), d2.uv(0, 0, min(deep, d2.mw), d2.mh)
+        if turned[0]:
+            u1 = flip(d1.uv(0, 0, min(deep, d1.mw), d1.mh))
+        if turned[1]:
+            u2 = flip(d2.uv(max(0, d2.mw - deep), 0, d2.mw, d2.mh))
+        self.east(back, face, 0.08, high, a, u1, vs=(bulk,))
+        self.west(back, face, 0.08, high, b, u2, vs=(bulk,))
+        self.south(a, b, head, high, back, over or d1.uv(0.12, head - 0.08, min(d1.mw, 0.12 + b - a), d1.mh))
+        self.down(a, b, back, face, high, trim)
+        if floor:
+            self.up(a, b, back, self.S, FL, self.p[step].uv())
+
+    def entry_inside(self, left, right, back, front, high, top, head, x0, x1, name="inwin", lap=0.06, wood="wood"):
+        """The same windows from the room, and the plaster round them."""
+        iw = self.p[name]
+        a, b = left[1], right[0]
+        self.on("room")
+        self.north(x0, a - lap, FL, high, front, iw.uv())
+        self.north(b + lap, right[1], FL, high, front, flip(iw.uv()))
+        if x1 - right[1] > 0.05:
+            self.room_end(right[1], x1, FL, high, front, way="north")
+        self.room_end(x0, x1, high, top, front, way="north")
+        c = min(iw.mw, front - back)
+        self.west(back, front, FL, high, a - lap, iw.uv(0, 0, c, iw.mh))
+        self.east(back, front, FL, high, b + lap, iw.uv(0, 0, c, iw.mh))
+        self.north(a - lap, b + lap, head, high, back - 0.08, self.plaster())
+        self.down(a, b, back - 0.08, back, head, self.p[wood].uv())
+
+    def partition(self, x0, x1, top, z, gap, thick=0.18, wood="wood"):
+        """The stockroom wall and its open doorway (middle, width, head)."""
+        gx, gw, gh = gap
+        self.on("room")
+        self.room_end(x0, x1, FL, top, z + thick / 2, [(gx, gw, FL, gh)])
+        self.room_end(x0, x1, FL, top, z - thick / 2, [(gx, gw, FL, gh)], way="north")
+        w = self.p[wood].uv()
+        self.east(z - thick / 2, z + thick / 2, FL, gh, gx - gw / 2, w)
+        self.west(z - thick / 2, z + thick / 2, FL, gh, gx + gw / 2, w)
+        self.down(gx - gw / 2, gx + gw / 2, z - thick / 2, z + thick / 2, gh, w)
+
+    def piers(self, spans, y1, back=0.12, brick_name="brick", jamb=None):
+        """Brick piers between the shop's windows, from the walk up."""
+        b = self.p[brick_name]
+        self.on("wall")
+        for a, c in spans:
+            y, lo = 0.08, 0.0
+            while y < y1 - 1e-6:
+                hi = min(b.mh, lo + y1 - y, 1.4 if y < 0.1 else 9)
+                self.south(a, c, y, y + hi - lo, self.S, b.uv(a + 7.0, lo, c + 7.0, hi))
+                y, lo = y + hi - lo, hi % b.mh
+            for x, f, end in ((a, self.west, self.W), (c, self.east, self.E)):
+                if abs(x - end) > 0.01:
+                    f(self.S - back, self.S, 0.08, y1, x, jamb or b.uv(0, 0, 0.3, b.mh), tint=0.7)
+        self.on("painted")
+
+    def ground(self, step="step", rear=None):
+        """The slab's edge on the street, and the alley's stoop: (x0, x1, how far out)."""
+        u = self.p[step]
+        self.on("painted").south(self.W, self.E, -0.45, 0.08, self.S, u.uv(0, 0, u.mw, 0.3))
+        if rear:
+            self.box(rear[0], rear[1], 0.0, 0.08, self.N - rear[2], self.N, u.uv(), "NUEW")
+
+    def door_leaf(self, x, z0, z1, y0, y1, uv, thick=0.06, edge=None, skip=""):
+        """A leaf standing open along z: both faces, the edge toward the street or the room."""
+        if "E" not in skip:
+            self.east(z0, z1, y0, y1, x + thick / 2, uv)
+        if "W" not in skip:
+            self.west(z0, z1, y0, y1, x - thick / 2, flip(uv))
+        self.north(x - thick / 2, x + thick / 2, y0, y1, z0, edge or uv)
+        self.south(x - thick / 2, x + thick / 2, y0, y1, z1, edge or uv)
+
+    def room(self, x0, x1, top, z0, z1, wall="room", floor="floor", tin="tin", bay=5.88, tile=(2, 6), back_gaps=(), ceil=(2, 8)):
+        """The room behind the shop: its long walls, floor and ceiling."""
+        self.on("room")
+        self.room_box = (x0, x1, 0.0, top, z0, z1)
+        w, f, c = self.p[wall], self.p[floor], self.p[tin]
+        n = max(1, int(round((z1 - z0) / bay)))
+        for j in range(n):
+            a, b = z0 + (z1 - z0) * j / n, z0 + (z1 - z0) * (j + 1) / n
+            self.east(a, b, FL, top, x0, w.uv(), vs=(0.25,))
+            self.west(a, b, FL, top, x1, flip(w.uv()), vs=(0.25,))
+        for reg, (nx, nz), at, y in ((f, tile, self.up, FL), (c, ceil, self.down, top)):
+            u0, v0, u1, v1 = reg.uv()
+            for i in range(nx):
+                for j in range(nz):
+                    uv = (u1 if (i + j) % 2 else u0, v0, u0 if (i + j) % 2 else u1, v1)
+                    at(x0 + (x1 - x0) * i / nx, x0 + (x1 - x0) * (i + 1) / nx, z0 + (z1 - z0) * j / nz, z0 + (z1 - z0) * (j + 1) / nz, y, uv)
+
+    def plaster(self):
+        """A clean piece of the room's wall over its rail, for the ends of it."""
+        w = self.p["room"]
+        return w.uv(3.0, w.mh * 0.88, 5.6, w.mh * 0.99)
+
+    def room_end(self, x0, x1, y0, y1, z, gaps=(), way="south"):
+        """An end wall of the room or the partition, in the room's plaster over its boards."""
+        w = self.p["room"]
+        for a, b, c, d in wall_pieces(x0, x1, y0, y1, gaps):
+            parts = [(c, min(d, 1.05)), (max(c, 1.05), d)] if c < 1.0 < d else [(c, d)]
+            for lo, hi in parts:
+                uv = w.uv(3.0, max(0, lo - FL), min(5.8, 3.0 + b - a), hi - FL) if hi <= 1.06 else self.plaster()
+                getattr(self, way)(a, b, lo, hi, z, uv)
+
+    def island(self, x0, x1, y1, z0, z1, side, end, top):
+        """Something solid standing in the room."""
+        self.box(x0, x1, 0.08, y1, z0, z1, side, "EWNS", uvs={"N": end, "S": end})
+        self.up(x0, x1, z0, z1, y1, top)
+
+    # --- shade
+    def bake(self, reach=3.0, rays=96, strength=0.58, ground=(0.70, 2.6), floor=0.30):
+        """One colour a corner, as the painter's own bake does it, but the walls do not feel their sills and hoods (the
+        picture has that shade already, and a corner every few metres would smear it), and corners that meet agree."""
+        from mathutils import Vector
+        from mathutils.bvhtree import BVHTree
+        trees = []
+        for all_of in (True, False):
+            verts, tris = [], []
+            for (pts, _, _, _), small in zip(self.quads, self.smalls):
+                if small and not all_of:
+                    continue
+                i = len(verts)
+                verts += pts
+                tris += [(i, i + 1, i + 2), (i, i + 2, i + 3)]
+            g = len(verts)
+            verts += [(-200, -0.02, -200), (200, -0.02, -200), (200, -0.02, 200), (-200, -0.02, 200)]
+            tris += [(g, g + 1, g + 2), (g, g + 2, g + 3)]
+            trees.append(BVHTree.FromPolygons(verts, tris))
+        rng = np.random.default_rng(3)
+        ball = rng.normal(size=(rays, 3))
+        ball /= np.linalg.norm(ball, axis=1)[:, None]
+        got, keys = {}, []
+        for pts, _, tint, role in self.quads:
+            p = np.array(pts)
+            n = np.cross(p[1] - p[0], p[3] - p[0])
+            if np.linalg.norm(n) < 1e-9:
+                n = np.cross(p[2] - p[1], p[3] - p[1])
+            n /= np.linalg.norm(n) or 1
+            mid = p.mean(axis=0)
+            dirs = ball + n * 1.001
+            dirs /= np.linalg.norm(dirs, axis=1)[:, None]
+            tree = trees[1 if role == "wall" else 0]
+            row = []
+            for q in p:
+                key = (role, tuple(np.round(q, 2)), tuple(np.round(n, 2)))
+                to = mid - q
+                far = np.linalg.norm(to) or 1
+                at = q + to / far * min(0.12, far * 0.4) + n * 0.02
+                hit = 0.0
+                for d in dirs:
+                    h = tree.ray_cast(Vector(at), Vector(d), reach)
+                    if h[0] is not None:
+                        hit += 1 - (h[3] / reach) ** 1.5
+                a = 1 - strength * hit / rays
+                lit = self.lit_inside(at)
+                a *= lit if lit is not None else ground[0] + (1 - ground[0]) * float(ramp(np.float32(q[1]), 0.0, ground[1]))
+                got.setdefault(key, []).append(max(a, floor))
+                row.append(key)
+            keys.append((row, p, n, tint))
+        self.colours = []
+        for row, p, n, tint in keys:
+            out = []
+            for key, q in zip(row, p):
+                a = float(np.mean(got[key]))
+                c = np.array([a ** 0.90, a ** 1.0, a ** 1.06]) * np.array(self.weather(q, n))       # shade goes warm brown, not grey
+                out.append(np.clip(c * tint, 0, 1))
+            self.colours.append(out)
+
+    def lit_inside(self, q):
+        if self.room_box is None:
+            return None
+        x0, x1, y0, y1, z0, z1 = self.room_box
+        x, y, z = q
+        if x0 - 0.03 < x < x1 + 0.03 and y0 < y < y1 + 0.02 and z0 - 0.03 < z < z1 + 0.05:
+            return 0.96 + 0.24 * float(ramp(np.float32(z), z1 - 10.0, z1)) + 0.08 * float(ramp(np.float32(-z), -z0 - 3.0, -z0))
+        return None
+
+    def weather(self, q, n):
+        """Broad weather over the party walls and the back."""
+        x, y, z = q
+        if abs(n[0]) > 0.9 and abs(x) > self.E - 0.02:
+            a = 0.90 + 0.10 * np.sin(z * 0.45 + y * 0.6 + self.E) + 0.06 * np.sin(z * 1.3)
+            return (a, a * 0.98, a * 0.95)
+        return (1, 1, 1)
+
+    # --- out
+    def picture_of_front(self, px=(96, 96), top=None, wall=(1, 1, 1), way="south"):
+        """The front (or the side street's front) as seen square on from far away: every face drawn into a small picture, nearest last."""
+        S = self.sheet.small()
+        k = 4
+        w, h = px[0] * k, px[1] * k
+        lo, hi = (self.W, self.E) if way == "south" else (self.N, self.S)
+        img, deep = np.zeros((h, w, 3), np.float32), np.full((h, w), -1e9, np.float32)
+        img[:] = rgb("#2c241d")                              # an open door: the dark of the shop
+        axis = 2 if way == "south" else 0
+        for (pts, uv, _, role), cc in zip(self.quads[:self.inner], self.colours):
+            p = np.array(pts)
+            n = np.cross(p[1] - p[0], p[3] - p[0])
+            if n[axis] <= 1e-9 or abs(n[axis]) < 0.6 * np.linalg.norm(n):
+                continue
+            for tri in ((0, 1, 2), (0, 2, 3)):
+                q = p[list(tri)]
+                x = (q[:, 0] - lo) / (hi - lo) * w if way == "south" else (hi - q[:, 2]) / (hi - lo) * w
+                y = (1 - q[:, 1] / top) * h
+                x0, x1, y0, y1 = int(max(0, x.min())), int(min(w, math.ceil(x.max()))), int(max(0, y.min())), int(min(h, math.ceil(y.max())))
+                d = (y[1] - y[2]) * (x[0] - x[2]) + (x[2] - x[1]) * (y[0] - y[2])
+                if x1 <= x0 or y1 <= y0 or abs(d) < 1e-9:
+                    continue
+                gx, gy = np.meshgrid(np.arange(x0, x1) + 0.5, np.arange(y0, y1) + 0.5)
+                a = ((y[1] - y[2]) * (gx - x[2]) + (x[2] - x[1]) * (gy - y[2])) / d
+                b = ((y[2] - y[0]) * (gx - x[2]) + (x[0] - x[2]) * (gy - y[2])) / d
+                c = 1 - a - b
+                z = a * q[0, axis] + b * q[1, axis] + c * q[2, axis]
+                m = (a >= -1e-6) & (b >= -1e-6) & (c >= -1e-6) & (z > deep[y0:y1, x0:x1])
+                if not m.any():
+                    continue
+                t = np.array([uv[i] for i in tri], np.float32)
+                u = np.clip((a * t[0, 0] + b * t[1, 0] + c * t[2, 0]), 0, 1e9) % self.sheet.w
+                v = np.clip(a * t[0, 1] + b * t[1, 1] + c * t[2, 1], 0, self.sheet.h - 1)
+                col = S[v[m].astype(int), np.minimum(u[m].astype(int), self.sheet.w - 1)]
+                sh = a[m][:, None] * cc[tri[0]] + b[m][:, None] * cc[tri[1]] + c[m][:, None] * cc[tri[2]]
+                col = col * sh
+                if role == "wall":
+                    col = to_srgb(to_linear(col) * to_linear(wall))
+                img[y0:y1, x0:x1][m] = col
+                deep[y0:y1, x0:x1][m] = z[m]
+        return img.reshape(px[1], k, px[0], k, 3).mean(axis=(1, 3))
+
+
+def to_linear(c):
+    c = np.asarray(c, np.float32)
+    return np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
+
+
+def to_srgb(c):
+    c = np.clip(np.asarray(c, np.float32), 0, 1)
+    return np.where(c <= 0.0031308, c * 12.92, 1.055 * c ** (1 / 2.4) - 0.055)
+
+
+def wall_factor(p, names, colour):
+    """The wall material's own colour, so that near-neutral paint averages out to `colour`."""
+    px = np.concatenate([to_linear(np.clip(p[n].px, 0, 1)).reshape(-1, 3) for n in names])
+    return tuple(float(v) for v in to_srgb(to_linear(rgb(colour)) / px.mean(axis=0)))
+
+
+# ================================================================== the file
+def clean():
+    import bpy
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+
+
+def far_shop(k, name, high, para, wall, notes, faces=1, crest=None, jut=0.35, lip=0.5, size=(256, 128), roof_name="roof", tops=None):
+    """The same building from the end of the street: pictures of its own front, back and side on a plain box, the wall
+    that stands up in front and the cornice as boxes of their own (a middle-of-the-lot tier, as the painter's far_model
+    has, would lift the whole roof). faces: 2 for a corner, whose side street has a picture of its own."""
+    W, E, N, S = k.W, k.E, k.N, k.S
+    sides = 0.42 if faces == 2 else 0.46                     # how much of the image the front has; the rest go narrower
+    ppm = min((size[1] - 2) / para, size[0] * sides / (E - W))
+    h, w, d = int(para * ppm), int((E - W) * ppm), int(k.deep * ppm)
+    room = size[0] - 30 - w - 6
+
+    def thin(a, n):
+        """A picture squeezed to n pixels across."""
+        c = np.concatenate([np.zeros((h, 1, 3), np.float64), np.cumsum(a, axis=1, dtype=np.float64)], axis=1)
+        e = np.linspace(0, a.shape[1], n + 1)
+        i = np.floor(e).astype(int).clip(0, a.shape[1] - 1)
+        at = c[:, i] + (c[:, i + 1] - c[:, i]) * (e - i)[None, :, None]
+        return ((at[:, 1:] - at[:, :-1]) / (a.shape[1] / n)).astype(np.float32)
+    tinted = [[c * wall for c in cc] if q[3] == "wall" else cc for q, cc in zip(k.quads, k.colours)]
+    was, k.colours = k.colours, tinted
+    small = k.sheet.small()
+    back = thin(op.elevation(k, small, "N", (E - W) / 2, para, ppm, w, h), int(room * (0.35 if faces == 2 else 0.5)))
+    west = op.elevation(k, small, "W", k.deep / 2, para, ppm, d, h)
+    k.colours = was
+    front = k.picture_of_front((w, h), para, wall)
+    pics = [front, back, thin(k.picture_of_front((d, h), para, wall, "east") if faces == 2 else west, room - back.shape[1])]
+    s = Sheet(*size, ss=1, base="#6b665c")
+    x, at = 0, []
+    for q in pics:
+        s.px[size[1] - h:, x:x + q.shape[1]] = q
+        at.append((x + 0.5, size[1] - 0.5, x + q.shape[1] - 0.5, size[1] - h + 0.5))
+        x += q.shape[1] + 3
+    a, b = x + 1, size[0] - 1
+    tar = small[tuple(slice(k.p[roof_name].rect[i], k.p[roof_name].rect[i] + k.p[roof_name].rect[i + 2]) for i in (1, 0))]
+    s.px[:60, x:] = tar[np.linspace(0, tar.shape[0] - 1, 60).astype(int)][:, np.linspace(0, tar.shape[1] - 1, size[0] - x).astype(int)]
+    y = int(h * lip / para)
+    s.px[64:84, x:] = front[max(0, y - 1):y + 2].mean(axis=(0, 1))
+    s.px[88:, x:] = west[: max(4, h // 3)].mean(axis=(0, 1))
+    png = os.path.join(ROOT, ".test", name + "_sheet.png")
+    s.save(png)
+    m = Skin(s)
+    roof_, trim_, side_ = (a, 58, b, 2), (a, 82, b, 66), (a, size[1] - 2, b, 92)
+
+    def part(uv, y0, y1):
+        return (uv[0], uv[1] + (uv[3] - uv[1]) * y0 / para, uv[2], uv[1] + (uv[3] - uv[1]) * y1 / para)
+    m.south(W, E, 0, para, S, at[0])
+    m.north(W, E, 0, high, N, part(at[1], 0, high))
+    m.west(N, S, 0, high, W, part(flip(at[2]) if faces == 2 else at[2], 0, high) if faces == 1 else side_)
+    if faces == 2:
+        m.east(N, S, 0, para, E, at[2])
+    else:
+        m.east(N, S, 0, high, E, part(flip(at[2]), 0, high))
+    m.up(W, E, N, S - 0.3, high, roof_)
+    if para > high + 0.05:
+        m.box(W, E, high, para, S - 0.3, S, side_, "NEWU")
+        if faces == 2:
+            m.box(E - 0.3, E, high, para, N, S - 0.3, side_, "WNU")
+    if jut:
+        m.box(W, E, para - 0.38, para, S, S + jut, trim_, "SUDEW")
+        if faces == 2:
+            m.box(E, E + jut, para - 0.38, para, N, S + jut, trim_, "EUDNS")
+    for c in crest or ():                                    # z measured from the front wall
+        m.box(c[0], c[1], c[2], c[3], S + c[4], S + c[5], trim_, "SNUEW")
+    if tops:
+        tops(m, k, trim_)
+    m.colours = [[np.ones(3)] * 4 for _ in m.quads]          # the shade is in the pictures already
+    clean()
+    m.make(name, png)
+    return op.export_painted(name, ROOT, notes)
+
+
+# ================================================================== pictures
+def look(names, eye, target, fov, path, size=(800, 900), places=None, words=()):
+    """A picture in the look test's daylight (art/look_test.py): models at (x, z of their middle)."""
+    import bpy
+    import look_test as lt
+    import oc_build as oc
+    oc.reset()
+    s = bpy.context.scene
+    s.render.engine = "BLENDER_EEVEE"
+    s.eevee.taa_render_samples = 16
+    lt.W, lt.H = size
+    s.render.resolution_x, s.render.resolution_y, s.render.resolution_percentage = size[0], size[1], 100
+    s.render.image_settings.file_format = "PNG"
+    s.view_settings.view_transform = "Standard"
+    lt.light()
+    for m in lt.street().values():
+        lt.haze(m)
+    for name, at in zip(names, places):
+        before = set(bpy.data.objects)
+        lt.load(name, at)
+        if len(at) > 2:
+            for o in set(bpy.data.objects) - before:
+                if o.parent is None:
+                    o.rotation_mode = "XYZ"
+                    o.rotation_euler[2] += math.radians(at[2])
+    for text, at in words:
+        lt.stroke_name(at)
+    lt.camera(eye, target, fov)
+    s.render.filepath = path
+    bpy.ops.render.render(write_still=True)
+
+
+def pictures(name, deep, high, wide, which=("front", "back")):
+    """art/data/<name>_front.png from across the road, _back.png from the alley's corner."""
+    d = os.path.join(ART, "data")
+    if "front" in which:
+        look([name], (-wide * 0.95, 1.7, 17.5), (-0.3, high * 0.44, 0.0), 39 if high < 11 else 50, os.path.join(d, name + "_front.png"), places=[(0.0, -deep / 2)])
+    if "back" in which:
+        look([name], (wide * 1.5, high * 1.3, -deep - 17.0), (0.0, high * 0.40, -deep * 0.72), 50, os.path.join(d, name + "_back.png"), places=[(0.0, -deep / 2)])
+    if "in" in which:                                        # to look at while working; not kept
+        look([name], (which[-1], 1.7, 3.6), (which[-1], 1.9, -4.0), 68, os.path.join(ROOT, ".test", name + "_in.png"), places=[(0.0, -deep / 2)])
+
+
+def build_set(base, depths, paint, shape, wall, wall_names, high, para, notes, seed_png=None, strength=0.58, far=None, tail="", mirror=False):
+    """Everything one front is: for each depth the shop and its far version, then the pictures of the deepest."""
+    name0 = base + tail + "_painted"
+    png = os.path.join(ART, "data", name0 + "_sheet.png")
+    p, sheet = paint()
+    sheet.save(png)
+    factor = wall_factor(p, wall_names, wall)
+    for turn, deep in enumerate(depths):
+        clean()
+        old = importlib.import_module(base)
+        old.WZ, old.N, old.S = float(deep), -deep / 2.0, deep / 2.0
+        name = "%s%s%s_painted" % (base, tail, "" if deep == 30 else "_%d" % deep)
+        solid = borrow_solid(old, name)
+        if mirror:
+            import mathutils
+            solid.data.transform(mathutils.Matrix.Scale(-1, 4, (1, 0, 0)))
+            solid.data.flip_normals()
+        k = shape(sheet, p, name, deep, turn)
+        k.bake(strength=strength)
+        k.make(name, png, tints={"wall": factor}, part="outside")
+        k.make("inside", png, part="inside")
+        solid.name = "solid-colonly"
+        rec = op.export_painted(name, ROOT, notes + (" %d m deep." % deep) + " Same solid as %s." % base)
+        print("OC_BUILD   outside %d, inside %d; %s" % (2 * k.inner, 2 * (len(k.quads) - k.inner), rec["roles"]))
+        far_shop(k, name + "_far", high, para, factor, "Far version of %s." % name, **(far or {}))
+    return name0
