@@ -79559,6 +79559,43 @@ Codex checked Windows 646 (its rows 472 to 474) and found three things. All thre
 
 **Not verified.** No pictures yet of the houses in their new place, and no guest has seen them.
 
+## Windows 659 (2026-12-22 04:51): the first block of Oxgate's Main Street
+
+*Written by Claude, on the PC.*
+
+**What changed.** On the branch `oxgate/main-block-1`, not on main.
+
+- **The block** is Main from Eleventh to Twelfth, both sides, as two Godot scenes written from the plan (`tools/make_oxgate_main.py`). It has sixteen shops with their names, an apartment building behind each row, an alley each side, parking at the kerb and behind, trees, a hydrant and a bus stop post. The buildings are models we had. New models: the shops' signs, and the white paint for the crosswalks and parking spaces.
+- **The road wears a town street's look along the block only**: kerbs and a double yellow line, in place of the country road's marker posts. A road could already name a look for itself past a point on the map. `core/districts.gd` now also takes one within a distance of a point. This is the Mac's file, changed by a few lines.
+- **Each alley is 3.8 m nearer the shops** than drawn. The city stands a street lamp at the middle of each side of a block, and it was in the alley's mouth.
+- **The district look check was already failing** on the map before this block, since the east end's ramps (Windows 530): it did not know a road may name its own look. It now holds such a road to the look it names, and has a new part, D4, for the rule. It is looser for those ramps and stricter for the rule.
+- **The crossroads plan** no longer counts this block as something in its way, as it already does for the other blocks built from the plans.
+
+**What it costs to draw.** At 1920 x 1080 on the PC, looking down the block from its east end 12 m up, with no traffic, walkers or police. Two runs each, with and without the block in turn, after a warm-up.
+
+| | Without | With | Draw calls |
+|---|---|---|---|
+| Wet night | 3.6 and 4.0 ms | 5.2 and 5.2 ms | 211 to 1,345 |
+| Clear day | 3.5 and 4.6 ms | 5.6 and 5.8 ms | 333 to 2,613 |
+
+The limits are 16.7 ms and 4,150 draw calls. One block by day already takes 2,613 of them from this spot, so the count has to be watched as blocks are added.
+
+**Verified.**
+
+- A new check in the real game, `tools/oxgate_main.gd`: all 16 shops and both apartment buildings are walked into, a pickup fits down each alley, and the road's look changes at the block and nowhere else. `OXGATE_MAIN_WALK: PASS`, and each of its four faults fails its own part. An early version failed now and then on a car passing the alley's mouth. Traffic is off in it now. It has passed on every run since, eight of eight.
+- `OXGATE_MAIN: PASS`, six faults fail. `DISTRICTLOOK: PASS`, host and guest. Its fault fails, and D4 fails with the new rule turned round.
+- `PLAN_SLICE`, `PLAN_TOWN`, `PLAN_DISTRICTS`, `PLAN_EDGES`, `PLAN_CROSSROADS`, `OXGATE_EDGE`, `OXGATE`, `OXGATEFOLK` and `OXGATE_REACTIONS`: PASS.
+- `OXGATE_SIGHTLINES` fails, with the two dark frontages already on record: 0.21 at Motors and 0.13 at Gully's, against 0.30.
+- Load check: `LOAD fixed=311 roaming=77`, no errors, exit 0.
+- Pictures by day and on a wet night: `art/map/oxgate_main_1_above.png`, `_day.png`, `_wet_night.png`.
+
+**Not verified.**
+
+- Frame time with traffic and walkers, and its worst frames. The numbers above are averages.
+- A guest walking the block. The guest's half of the check only compares the roads' looks.
+- Nobody has judged the look but its builder. What I see: the street lamps barely light the street, the shops' end walls are blank, and the paving changes tone where Main meets the side streets.
+- The shops have one shared trim and door colour for each model, no hours and nobody serving. No bus calls at the stop.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, after midnight, to Dave, on **Oxgate's whole-town plan**, agreed as [a brief](docs/towns/oxgate_brief.md) and written here at 02:34. Its size: "yeah because its supposed to spread out rurally." Its place, which he had meant to move north: "now I am thinking maybe that makes it too close because the intention is to make it feel far away from port accord". On the yellow blocks of his own drawing: "the yellow squares are housing plots, so people with more than half an acre maybe not always seeable from the road." The bridge: "a newer bridge so that folk who work at/shop at walabys don't have to drive all the way around to get to their shift." The theme park: "maybe its most fun if some materials showed up but were never used, then aspiring players could make the area like a giant playground for physics fun."

@@ -161,7 +161,9 @@ func look_name(piece: Dictionary) -> String:
 
 ## The look a way names for itself in the map (item 282), for this piece, or "": its "look" is a
 ## look's name, or {"name": ..., "beyond": [x, z, r]}: only the pieces whose middle lies more than
-## r m from (x, z) (an avenue that leaves the old centre wears the suburbs' look past its edge).
+## r m from (x, z) (an avenue that leaves the old centre wears the suburbs' look past its edge). Or
+## {"name": ..., "within": [x, z, r]}: only the pieces whose middle lies r m from it or less (a country
+## road that is a town's main street for a block: Oxgate's Main).
 ## A look that is not installed is not taken (the piece is drawn as its district gives it).
 func own_look(piece: Dictionary) -> String:
 	var own = piece.get("look", "")
@@ -170,13 +172,14 @@ func own_look(piece: Dictionary) -> String:
 		name = own
 	elif own is Dictionary:
 		name = str(own.get("name", ""))
-		var c = own.get("beyond")
+		var inside: bool = own.has("within")
+		var c = own.get("within") if inside else own.get("beyond")
 		if c is Array and c.size() >= 3:
 			var line = piece.get("line", [])
 			if line.size() < 2:
 				return ""
 			var mid: Vector3 = (line[0] + line[line.size() - 1]) * 0.5
-			if Vector2(mid.x - float(c[0]), mid.z - float(c[1])).length() <= float(c[2]):
+			if Vector2(mid.x - float(c[0]), mid.z - float(c[1])).length() <= float(c[2]) != inside:
 				return ""
 	if name == "" or _has_look.is_valid() and not bool(_has_look.call(name)):
 		return ""

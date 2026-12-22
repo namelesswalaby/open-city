@@ -1,0 +1,196 @@
+extends Node
+## Check: Oxgate's Main Street, the blocks built west of the highway (tools/make_oxgate_main.py), in the real game on
+## the squares the city builds:
+##   M1 every shop is walked into from Main: a person's own capsule goes from the pavement through its door to 3 m
+##      inside with nothing in the way, and the step up to its floor is no more than STEP;
+##   M2 each apartment building is walked into the same way, from the street behind;
+##   M3 a pickup's box goes the length of each alley, Eleventh to Twelfth, and hits nothing that stays put;
+##   M4 the road along the block wears the town street's look, and the country road's either side of it.
+##     godot --headless --path . tools/oxgate_main.tscn -- --solo --map=base:region
+## Ends with OXGATE_MAIN_WALK: PASS or FAIL. To see it fail: --break=shut (a pane across one shop's door, M1), --break=halls
+## (one across an apartment building's front, M2), --break=post (a post in an alley, M3), --break=country (no town look, M4).
+
+const SQUARES := {"oxgate_main_1n": Vector2i(-66, 79), "oxgate_main_1s": Vector2i(-66, 80)}
+const STEP := 0.3
+const FIXED := 1            # walls and ground, and cars too: so traffic and walkers are off (a Borg passing on Eleventh stood in the alley's mouth), and what is parked counts
+
+var main: Node
+var failed := 0
+var broke := ""
+
+
+func _ready() -> void:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--break="):
+			broke = a.get_slice("=", 1)
+	call_deferred("run")
+
+
+func _say(ok: bool, what: String) -> void:
+	print("OXGATE_MAIN_WALK %s: %s" % ["ok" if ok else "FAIL", what])
+	if not ok:
+		failed += 1
+
+
+## How far a shape goes from a to b before it meets something solid, 0 to 1.
+func _goes(shape: Shape3D, basis: Basis, a: Vector3, b: Vector3) -> float:
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = shape
+	q.collision_mask = FIXED
+	q.transform = Transform3D(basis, a)
+	var space: PhysicsDirectSpaceState3D = main.get_world_3d().direct_space_state
+	if not space.intersect_shape(q, 1).is_empty():
+		return 0.0
+	q.motion = b - a
+	return space.cast_motion(q)[0]
+
+
+## What a shape meets where it stands, in words.
+func _met(shape: Shape3D, at: Vector3) -> String:
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = shape
+	q.collision_mask = FIXED
+	q.transform = Transform3D(Basis.IDENTITY, at)
+	var out: Array = []
+	for hit: Dictionary in main.get_world_3d().direct_space_state.intersect_shape(q, 4):
+		var n: Node = hit["collider"]
+		out.append("%s %s at (%.1f, %.1f), layer %d" % [n.get_class(), n.get_path(), (n as Node3D).global_position.x, (n as Node3D).global_position.z, (n as CollisionObject3D).collision_layer])
+	return ", ".join(out) if not out.is_empty() else "nothing at (%.1f, %.1f)" % [at.x, at.z]
+
+
+func _floor(p: Vector3) -> float:
+	var q := PhysicsRayQueryParameters3D.create(p + Vector3.UP * 1.5, p + Vector3.DOWN * 1.5, FIXED)
+	var hit: Dictionary = main.get_world_3d().direct_space_state.intersect_ray(q)
+	return hit["position"].y if hit.has("position") else -INF
+
+
+## The ways in through a building's front (+Z in its own metres): [the middle of the widest, its width, the step up].
+func _way_in(node: Node3D, half: float, front: float) -> Array:
+	var body := CapsuleShape3D.new()
+	body.radius = 0.3
+	body.height = 1.7
+	var best := [0.0, 0.0, INF]
+	var from := INF
+	var x := -half + 0.4
+	while x <= half - 0.4 + 0.1:
+		var t := node.global_transform
+		var a := t * Vector3(x, 0.0, front + 1.2)
+		var b := t * Vector3(x, 0.0, front - 3.0)
+		var out := _floor(a)
+		var inside := _floor(b)
+		var y := maxf(out, inside) + 1.15          # (its feet 0.3 m up: a person steps over that much)
+		var through: bool = x <= half - 0.4 and out > -INF and inside > -INF and _goes(body, Basis.IDENTITY, Vector3(a.x, y, a.z), Vector3(b.x, y, b.z)) >= 1.0
+		if through and from == INF:
+			from = x
+		elif not through and from != INF:
+			if x - from + 0.5 > best[1]:
+				var mid := (from + x - 0.1) * 0.5
+				best = [mid, x - from + 0.5, absf(_floor(t * Vector3(mid, 0, front - 1.0)) - _floor(t * Vector3(mid, 0, front + 1.2)))]
+			from = INF
+		x += 0.1
+	return best
+
+
+## The highest single step a person meets going in at x, every 5 cm from z `from` in to z `to`.
+func _highest_rise(node: Node3D, x: float, from: float, to: float) -> float:
+	var most := 0.0
+	var last := _floor(node.global_transform * Vector3(x, 0.0, from))
+	var z := from
+	while z > to:
+		z -= 0.05
+		var y := _floor(node.global_transform * Vector3(x, 0.0, z))
+		if y > -INF and last > -INF:
+			most = maxf(most, y - last)
+		last = y
+	return most
+
+
+func _block(at: Transform3D, size: Vector3) -> void:
+	var b := StaticBody3D.new()
+	b.collision_layer = FIXED
+	var c := CollisionShape3D.new()
+	c.shape = BoxShape3D.new()
+	c.shape.size = size
+	b.add_child(c)
+	main.add_child(b)
+	b.global_transform = at
+
+
+func run() -> void:
+	main = get_parent()
+	while not main.in_game or main.local_player() == null:
+		await get_tree().physics_frame
+	for r in ["base:police", "base:pedestrians", "base:traffic"]:
+		Rules.set_value(r, 0)
+	var me: Node3D = main.local_player()
+	var city: Node = main.city
+	me.global_position = main.ground(Vector3(-6600, 0, 7944)) + Vector3.UP * 0.5
+	var t := 0.0
+	while t < 90.0 and not (city.is_loaded(SQUARES["oxgate_main_1n"]) and city.is_loaded(SQUARES["oxgate_main_1s"])):
+		await get_tree().create_timer(0.5).timeout
+		t += 0.5
+	await get_tree().create_timer(1.0).timeout
+	for nm: String in SQUARES:
+		var k: Vector2i = SQUARES[nm]
+		var root = city.cells.get(k, {}).get("root")
+		if root == null:
+			_say(false, "%s was not built" % nm)
+			continue
+		var shops: Array = (root as Node).find_children("Shop*", "Node3D", true, false)
+		if broke == "shut" and nm == "oxgate_main_1n":
+			_block(shops[2].global_transform * Transform3D(Basis.IDENTITY, Vector3(0, 1.5, 15.0)), Vector3(14, 3, 0.2))
+		var flats: Node3D = (root as Node).find_child("Flats", true, false)
+		if broke == "halls" and nm == "oxgate_main_1s":
+			_block(flats.global_transform * Transform3D(Basis.IDENTITY, Vector3(0, 1.5, 7.3)), Vector3(74, 3, 0.2))
+		var side := -1.0 if nm.ends_with("n") else 1.0
+		var alley := Vector3(k.x * 100.0, 0, k.y * 100.0 - side * 3.8)
+		if broke == "post" and nm == "oxgate_main_1s":
+			_block(Transform3D(Basis.IDENTITY, main.ground(alley + Vector3(20, 0, 0)) + Vector3.UP), Vector3(0.3, 2, 0.3))
+		await get_tree().physics_frame
+		await get_tree().physics_frame
+		var shut: Array = []
+		var least := INF
+		var step := 0.0
+		for s: Node3D in shops:
+			var w := _way_in(s, 3.75 if "narrow" in str(s.scene_file_path) or _narrow(s) else 6.0, 15.0)
+			if w[1] < 0.8 or w[2] > STEP:
+				shut.append("%s (%.1f m wide, a step of %.2f m)" % [s.name, w[1], w[2]])
+			else:
+				least = minf(least, w[1])
+				step = maxf(step, w[2])
+		_say(shops.size() == 8 and shut.is_empty(), "M1 %s: %d of %d shops walked into, the narrowest way in %.1f m, the highest step %.2f m%s" % [nm, shops.size() - shut.size(), shops.size(), least, step, "" if shut.is_empty() else "; shut: %s" % ", ".join(shut)])
+		var h := _way_in(flats, 36.0, 7.0)
+		var rise := _highest_rise(flats, h[0], 9.5, 4.0)
+		_say(h[1] >= 0.8 and rise <= STEP, "M2 %s: the apartments' widest way in is %.1f m, its floor %.2f m up, the highest single step %.2f m" % [nm, h[1], h[2], rise])
+		var truck := BoxShape3D.new()
+		truck.size = Vector3(5.2, 1.4, 2.1)
+		var got := 1.0
+		var met: Array = []
+		for n in 9:                                      # ten metres at a time, so the box follows the ground
+			var a: Vector3 = main.ground(alley + Vector3(-45 + n * 10.0, 0, 0))
+			var b: Vector3 = main.ground(alley + Vector3(-35 + n * 10.0, 0, 0))
+			var y := maxf(a.y, b.y) + 1.1
+			var part := _goes(truck, Basis.IDENTITY, Vector3(a.x, y, a.z), Vector3(b.x, y, b.z))
+			if part < 1.0:
+				met.append(_met(truck, Vector3(a.x, y, a.z).lerp(Vector3(b.x, y, b.z), minf(part + 0.03, 1.0))))
+			got = minf(got, part)
+		_say(got >= 1.0, "M3 %s: a pickup goes the length of the alley%s" % [nm, "" if got >= 1.0 else ": in it, %s" % "; ".join(met)])
+	var looks: Dictionary = {}
+	for k in [Vector2i(-68, 80), Vector2i(-66, 80), Vector2i(-65, 80)]:      # (z 7950 is the edge of two rows: its pieces are the southern one's)
+		for p: Dictionary in city.ways.strips(k):
+			var line = p.get("line", [])
+			if line.size() < 2 or absf(line[0].z - line[line.size() - 1].z) > 1.0 or absf(line[0].z - 7950.0) > 1.0:
+				continue
+			if broke == "country":
+				p["look"] = ""
+			looks[k.x] = city.districts.look_name(p)
+	_say(looks.get(-66, "") == "main_street" and looks.get(-65, "") == "country" and looks.get(-68, "") == "country", "M4 the road's look: %s along the block, %s east of it, %s west of it" % [looks.get(-66, "none"), looks.get(-65, "none"), looks.get(-68, "none")])
+	print("OXGATE_MAIN_WALK: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
+	main.quit_quietly(0 if failed == 0 else 1)
+
+
+func _narrow(s: Node3D) -> bool:
+	for m: MeshInstance3D in s.find_children("*", "MeshInstance3D", true, false):
+		if m.mesh != null:
+			return m.get_aabb().size.x < 9.0
+	return false

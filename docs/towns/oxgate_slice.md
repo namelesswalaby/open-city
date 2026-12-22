@@ -150,6 +150,18 @@ Everything else on the street exists: the theatre, the ten-floor bank, Beepis's 
 
 **What it costs to draw.** The fronts within 200 m of the busiest spot are 827 surfaces and 190,000 triangles. Gully's on a wet night draws about 1,500 calls, against a limit of 4,150. The backs of the blocks, people, cars and shadows come on top, which is why the first block is measured alone.
 
+## Built so far
+
+**The first block of Main**, Eleventh to Twelfth, both sides, on the branch `oxgate/main-block-1` (Windows 658 and 659). Not on main.
+
+![The first block from above](../../art/map/oxgate_main_1_above.png)
+![The first block by day](../../art/map/oxgate_main_1_day.png)
+![The first block on a wet night](../../art/map/oxgate_main_1_wet_night.png)
+
+Sixteen shops you can walk into, two apartment buildings behind them, two alleys, parking at the kerb and behind, trees, crosswalks. Different from the drawing: each alley is 3.8 m nearer the shops, because the city stands a street lamp where its mouth was.
+
+Not in it yet: each shop's own trim and door colours, hours, anyone serving, and the bus.
+
 ## What this changes from the drawings he signed
 
 - **Shop widths** are the models' own (7.5, 12 and 15 m), so rows can be built. The number of floors changes with them on some fronts.
@@ -167,7 +179,7 @@ Everything else on the street exists: the theatre, the ten-floor bank, Beepis's 
 
 ## Not checked
 
-- **Nothing has been built, driven or seen in the game.** Every number is from the drawing and the models.
+- **Only the first block of Main is built**, on a branch (below). Everything else has not been driven or seen in the game: its numbers are from the drawing and the models.
 - Cutting the park needs finer ground than the map's 100 m squares. The game's earthworks do that elsewhere; it has not been tried here, 28 m deep.
 - With only this piece dug, the river is a still pool, closed at both ends, until the rest of it is dug.
 - Whether the shutters and shopkeepers of today's shops work on these buildings without changes.

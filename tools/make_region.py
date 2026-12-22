@@ -93,6 +93,7 @@ import make_prison  # noqa: E402  (Wyrlstone State Prison west of the robot work
 import make_oxgate_flats  # noqa: E402  (Oxgate's river flats at its new site, a block at a time: docs/towns/oxgate.md, detail drawing 3)
 import make_oxgate_crossroads  # noqa: E402  (Oxgate's highway strip, a pad at a time: detail drawing 6)
 import make_oxgate_hospital  # noqa: E402  (Oxgate's hospital superblock and the map's streets round it: detail drawing 6)
+import make_oxgate_main  # noqa: E402  (Oxgate's Main Street west of the highway, a block at a time: docs/towns/oxgate_slice.md)
 import make_oxgate_edge  # noqa: E402  (Oxgate's ragged edge, a side of town at a time: NOW.md item 553)
 RING_1968 = "--ring=ellipse" not in sys.argv
 ELLIPSE_OUT = os.path.join(HERE, "..", ".test", "region_ellipse.json")
@@ -3413,6 +3414,7 @@ def build():
     squares += [tuple(c["at"]) for c in make_oxgate_crossroads.cells()]
     squares += [tuple(c["at"]) for c in make_oxgate_hospital.cells()]
     squares += [tuple(c["at"]) for c in make_oxgate_edge.cells()]
+    squares += [tuple(c["at"]) for c in make_oxgate_main.cells()]
     main_runs = [[((i - 0.5) * CELL, (j - 0.5) * CELL) for i, j in r["run"]] for r in PLAT["main_roads"] + NORTH["main_roads"] + EAST["main_roads"] + SOUTH["main_roads"] + WEST["main_roads"] + NORTH_EAST["main_roads"]]
     line, line_notes, line_fill = ditch_line(land, natural, cut, out_ways, main_runs, squares, true_cut)
     pit, pit_ways = old_pit(land, out_ways)
@@ -3422,6 +3424,9 @@ def build():
     out_ways.append(q_notes["road"])        # Stanehollow's station road (the PC's item 207)
     homes, home_cells = homes_record(out_rivers, out_ways, [PLAT["houseboat_from"][0], 1.0, PLAT["houseboat_from"][1]])
     circle_bays(out_ways, circle_mid)
+    for w in out_ways:                      # (the mile road is Oxgate's Main Street where its blocks are built, and a country road past them)
+        if w["name"] == "row_5_1" and make_oxgate_main.cells():
+            w["look"] = make_oxgate_main.LOOK
     return {
         "name": "Open City: the new map",
         "spawn": spawn,
@@ -3453,7 +3458,7 @@ def build():
         "canals": [{"name": CANAL["name"], "bed": CANAL["bed"], "run": [[(i - 0.5) * CELL, (j - 0.5) * CELL] for i, j in CANAL["corners"]]}],
         "ways": out_ways + [north_arrivals.approach()],
         "lines": [line, q_line] + mega_lines,
-        "cells": HAND_CELLS + WALABYS_CELLS + town_cells() + make_pharma_works.cells() + make_mrmc.cells() + make_prison.cells() + make_oxgate_flats.cells() + make_oxgate_crossroads.cells() + make_oxgate_hospital.cells() + make_oxgate_edge.cells() + ([OLD_PIT["block"]] if installed(OLD_PIT["block"]["block"]) else []) + home_cells,
+        "cells": HAND_CELLS + WALABYS_CELLS + town_cells() + make_pharma_works.cells() + make_mrmc.cells() + make_prison.cells() + make_oxgate_flats.cells() + make_oxgate_crossroads.cells() + make_oxgate_hospital.cells() + make_oxgate_edge.cells() + make_oxgate_main.cells() + ([OLD_PIT["block"]] if installed(OLD_PIT["block"]["block"]) else []) + home_cells,
         "homes": homes,
         "districts": districts_record(),
         "map_view": {"places": map_places(pit, hole) + [north_arrivals.PLACE], "picture_most": 4096},   # (20 km: 5 m to a dot, so a street shows on the corner map)
@@ -3801,7 +3806,7 @@ EDGE_DISTRICT = ("base:oxgate_edge", "x")
 
 def edge_squares():
     out = []
-    for tool in (make_oxgate_flats, make_oxgate_crossroads, make_oxgate_hospital, make_oxgate_edge):
+    for tool in (make_oxgate_flats, make_oxgate_crossroads, make_oxgate_hospital, make_oxgate_edge, make_oxgate_main):
         out += [tuple(c["at"]) for c in tool.cells()]
     return out
 

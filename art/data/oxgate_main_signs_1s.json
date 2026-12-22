@@ -1,0 +1,57 @@
+{
+  "model": "oxgate_main_signs_1s",
+  "file": "mods/base/models/oxgate_main_signs_1s.glb",
+  "bytes": 568632,
+  "blender": "5.3.1",
+  "built": "2026-12-22",
+  "build_seconds": 0.04,
+  "triangles": 10416,
+  "size_m": [
+    72.561,
+    0.225,
+    1.05
+  ],
+  "roles": [
+    "brown",
+    "face",
+    "green",
+    "navy",
+    "plum",
+    "red"
+  ],
+  "notes": "Oxgate, Main Street, the first block's south side: the names over its shops, west to east: Futons, Cell Repair, Buffet, Bridal Alterations, Hearing Aids, Sub Shop, Fabric & Yarn, Tanning.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_main_signs_1s",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 10416,
+      "roles": [
+        "navy",
+        "face",
+        "plum",
+        "red",
+        "green",
+        "brown"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 0,
+      "roles": []
+    }
+  ]
+}
