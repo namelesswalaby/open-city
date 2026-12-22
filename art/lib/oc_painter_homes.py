@@ -767,6 +767,48 @@ def hearth(r, colour):
     r.fill("#4a4644", r.box(w * 0.22, h * 0.07, w * 0.78, h * 0.10))
 
 
+def glazed(r, colour):
+    """A wall of glass from outside: dark at the foot, the sky in it higher up, a lit room showing through here and there."""
+    t = r.Y / r.mh
+    r.fill(rgb(op.GLASS_DARK))
+    r.fill(op.GLASS_SKY, r.full(ramp(t, 0.25, 1.0)), 0.75)
+    r.fill("#c8a060", r.noise(1.2, 0.9, 2) ** 3 * (1 - t), 0.55)
+    for x, w in ((0.15, 0.30), (0.62, 0.12), (0.8, 0.05)):
+        d = r.X / r.mw - x - (t - 0.5) * 0.35
+        r.light(r.full(np.abs(d) < w / 4), "#dfeef0", 0.22)
+    r.shade(r.noise(0.5, 1.0, 3) ** 2, NIGHT, 0.3)
+
+
+def view(r, ground=True):
+    """What a wall of glass shows from indoors: the far bank gone soft, the water, the sky."""
+    t = np.broadcast_to(r.Y / r.mh, (r.ny, r.nx))
+    r.fill("#a9c4cc")
+    r.light(ramp(t, 0.2, 1.0), "#fff6e0", 0.5)
+    r.mottle(1.2, 0.3, 0.05, warm=False)
+    if ground:
+        hill = 0.50 + 0.06 * np.sin(r.X * 2.2) + 0.03 * np.sin(r.X * 6.1)
+        r.fill("#7f9672", t < hill)
+        r.fill("#5f7a55", (t < hill) * (r.noise(0.25, 0.2, 2) > 0.5), 0.5)
+        r.fill("#8fb0b8", t < 0.36)
+        r.light((t < 0.36) * ((r.noise(0.9, 0.05, 2)) > 0.6), "#ffffff", 0.3)
+        r.fill("#7c9358", t < 0.14)
+
+
+def cordwood(r, colour):
+    """Split logs stacked, their ends towards you."""
+    r.fill("#1c1410")
+    s = 0.17
+    for j in range(int(r.mh / s) + 1):
+        for i in range(int(r.mw / s) + 1):
+            x, y = (i + 0.5 * (j % 2) + 0.3) * s, (j + 0.5) * s
+            c = mix(colour, ("#e8c890", "#7a5434", "#c89860")[r.rng.integers(3)], 0.35)
+            m = r.oval(x, y, s * r.rng.uniform(0.44, 0.52), s * r.rng.uniform(0.42, 0.5))
+            r.fill("#4a3424", m)
+            r.fill(c, r.oval(x, y, s * 0.40, s * 0.39))
+            r.shade(r.oval(x, y, s * 0.16, s * 0.15, 0.4), "#7a4e2c", 0.5)
+            r.shade(r.line(x, y, x + s * 0.3 * r.rng.uniform(-1, 1), y + s * 0.3, 0.008), "#3a2416", 0.6)
+
+
 TILES = {                                      # kind: (paint, metres across, metres up, step across, step up, pixels a metre)
     "siding": (op.siding, 3.2, 2.4, 0, None, 40), "battens": (battens, None, 2.4, None, 0, 38), "boards": (boards, 3.2, 2.4, 0.2, 0, 38),
     "planks": (lambda r, c, s=0.2: boards(r, c, s, across=True), 3.2, 2.4, 0, 0.2, 38), "shakes": (shakes, 3.2, 2.04, 0.32, 0.34, 40),
@@ -776,7 +818,7 @@ TILES = {                                      # kind: (paint, metres across, me
     "shingles": (shingles, 3.0, 2.4, 0.3, 0.4, 36), "seams": (seams, None, 3.0, None, 0, 30), "tin": (tin, 3.0, 2.4, 0.15, 0, 34),
     "deck": (deck, 2.4, 1.68, 0, 0.14, 36), "floor": (floor, 2.6, 1.92, 0, 0.12, 34), "lino": (lino, 1.6, 1.6, 0.8, 0.8, 30),
     "carpet": (carpet, 1.6, 1.6, 0, 0, 20), "concrete": (concrete, 2.4, 1.8, 0, 0, 28), "ceiling": (ceiling, 3.2, 3.2, 0, 0, 12),
-    "lattice": (lattice, 2.04, 1.02, 0.17, 0, 42),
+    "glazed": (glazed, 3.0, 3.0, 0, 0, 30), "lattice": (lattice, 2.04, 1.02, 0.17, 0, 42),
 }
 HOW = {                                        # what a role gets unasked
     "siding": "siding", "wall": "siding", "roof": "shingles", "brick": "brick", "brick_dark": "brick", "stone": "rubble", "stone_b": "rubble", "footing": "rubble",
@@ -793,7 +835,8 @@ SIDE = {"S": "front", "N": "back", "E": "left", "W": "right"}
 class Painting:
     """Mixed into a house builder (oc_home.Home): roles become paints when the shape is finished."""
 
-    def painting(self, hows=None, tint=None, seed=1, size=512, far_size=256):
+    def painting(self, hows=None, tint=None, seed=1, size=512, far_size=256, far_tint=True):
+        self.far_tint = far_tint                                # False: the far model keeps its true colours and is not repainted (role "painted")
         self.hows = dict(HOW, **(hows or {}))
         self.tints = (tint,) if isinstance(tint, str) else tuple(tint or ())    # several: the same colour, painted differently
         self.tint, self.seed, self.size, self.far_size = self.tints[0] if self.tints else None, seed, size, far_size
@@ -990,6 +1033,11 @@ class Painting:
         full = np.zeros(n, bool)
         ax = [lo[i] + (np.arange(n[i]) + 0.5) * g for i in range(3)]
         for s in shells:
+            ext = s["hi"] - s["lo"]
+            k = int(np.argmin(ext))
+            if s["planes"] is not None:                         # a crack is no way in, and a sheet of glass thinner than a cell shuts the air out
+                pad = max(0.035, (g - ext[k]) / 2 + 1e-3 if np.sort(ext)[1] > 0.4 else 0)
+                s = dict(s, planes=[(m, d + (pad if abs(m[k]) > 0.9 else 0.035)) for m, d in s["planes"]])
             r = [(max(0, int((s["lo"][i] - lo[i]) / g) - 1), min(n[i], int((s["hi"][i] - lo[i]) / g) + 2)) for i in range(3)]
             sub = [ax[i][r[i][0]:r[i][1]] for i in range(3)]
             if min(len(q) for q in sub) == 0:
@@ -1003,7 +1051,34 @@ class Painting:
         outside, both = self._flood(shut), self._flood(full)
         air = np.where(outside, 1, np.where(both, 2, 0)).astype(np.int8)
         air[shut & ~full] = 1
+        if os.environ.get("OC_LEAK"):
+            self._leak(shut, lo, g, [float(v) for v in os.environ["OC_LEAK"].split(",")])
         return air, lo, g
+
+    @staticmethod
+    def _leak(shut, lo, g, at):
+        """While working: how the open air gets from the sky to a room (OC_LEAK=x,y,z, a point in it) with its doors shut."""
+        from collections import deque
+        s = tuple(np.floor((np.array(at) - lo) / g).astype(int))
+        back, todo = {s: None}, deque([s])
+        while todo:
+            c = todo.popleft()
+            if c[1] == shut.shape[1] - 1:
+                way = []
+                while c:
+                    way.append(tuple(round(float(lo[i] + (c[i] + 0.5) * g), 2) for i in range(3)))
+                    c = back[c]
+                print("OC_BUILD LEAK", way[::-1][::3])
+                return
+            for k in range(3):
+                for d in (-1, 1):
+                    n = list(c)
+                    n[k] += d
+                    n = tuple(n)
+                    if 0 <= n[k] < shut.shape[k] and not shut[n] and n not in back:
+                        back[n] = c
+                        todo.append(n)
+        print("OC_BUILD LEAK none: %d cells of room" % len(back))
 
     @staticmethod
     def _flood(full):
@@ -1479,6 +1554,7 @@ class Painting:
         def srgb(c):
             return np.where(c <= 0.0031308, c * 12.92, 1.055 * np.maximum(c, 1e-9) ** (1 / 2.4) - 0.055)
         small, S = self.sheet.small(), self.far_size
+        colour = self.colours[self.tint] if self.tint and self.far_tint else None
         tint = lin(rgb(self.colours[self.tint])) if self.tint else np.ones(3)
         me = outside.data
         V, F = [tuple(v.co) for v in me.vertices], [tuple(p.vertices) for p in me.polygons]
@@ -1530,7 +1606,7 @@ class Painting:
                     k = np.array((1 - k1 - k2, k1, k2))
                     st = k @ uv[hit[2]]
                     c = lin(small[min(self.size - 1, max(0, int((1 - st[1]) * self.size))), min(self.size - 1, max(0, int(st[0] * self.size)))]) * lin(k @ col[hit[2]])
-                    got[b, a] = c if wall[hit[2]] else c / np.maximum(tint, 0.05)
+                    got[b, a] = (c if wall[hit[2]] else c / np.maximum(tint, 0.05)) if colour else c * tint if wall[hit[2]] else c
             if miss.any():
                 got[miss] = np.median(got[~miss], axis=0) * 0.25 if (~miss).any() else 0.05
             got = np.clip(got, 0, 1).reshape(hh, 2, w, 2, 3).mean(axis=(1, 3))
@@ -1555,7 +1631,7 @@ class Painting:
         for ob in keep_:
             bpy.context.scene.collection.objects.unlink(ob)
         name = self.name + "_far"
-        o = self._mesh(name, verts, faces, uvs, np.ones((len(uvs), 3)), [0] * len(faces), [op.painted_material("wall", bpy.data.images.load(png), self.colours[self.tint] if self.tint else None)])
+        o = self._mesh(name, verts, faces, uvs, np.ones((len(uvs), 3)), [0] * len(faces), [op.painted_material("wall" if colour else "painted", bpy.data.images.load(png), colour)])
         rec = op.export_painted(name, oc.ROOT, "What %s is far away: its outline, one surface, a %d px image taken off the house itself. No solid shape." % (self.name, S))
         self._record(rec)
         for ob in keep_:
@@ -1569,8 +1645,8 @@ class Painting:
 class PaintedHome(Painting, Home):
     """oc_home.Home, painted. Windows are pictures on both faces of an unbroken wall (each still stops a body as before)."""
 
-    def __init__(self, name, colours=None, hows=None, tint="siding", seed=1, size=512, far_size=256):
-        self.painting(hows, tint, seed, size, far_size)
+    def __init__(self, name, colours=None, hows=None, tint="siding", seed=1, size=512, far_size=256, far_tint=True):
+        self.painting(hows, tint, seed, size, far_size, far_tint)
         Home.__init__(self, name, colours, lean=True)
         self.same = {}
 
@@ -1713,7 +1789,7 @@ class PaintedHome(Painting, Home):
         if far:
             self.far.append(([(u, y, face) if along == "x" else (face, y, u) for u, y in outline], (0, 0, out) if along == "x" else (out, 0, 0)))
         for o in windows:
-            self._win(along, at, out, thick, dict(o, hole=False), o.get("casing", casing), sash, skin)
+            self._win(along, at, out, thick, dict(o, hole=bool(o.get("two"))), o.get("casing", casing), sash, skin, back if o.get("two") else None, foot)
         for m in marks:
             self.decal(along, m[0], m[1], m[2], m[3], face, out, m[4], 0.015)
 
@@ -1727,7 +1803,7 @@ class PaintedHome(Painting, Home):
             over = sum((a[0] > u) != (b[0] > u) and a[1] + (b[1] - a[1]) * (u - a[0]) / (b[0] - a[0]) > y for a, b in zip(outline, outline[1:] + outline[:1]))
             if abs(q[0] - p[0]) > 0.6 and over % 2 == 0 and any(abs(c[1] - y) > 0.02 for c in outline):
                 pts = [(p, d0), (q, d0), (q, d1), (p, d1)]
-                if (edges or {}).get(i, role) == role:
+                if (edges or {}).get(i) != "soffit":
                     self.far.append(([(c[0], c[1], d) if along == "x" else (d, c[1], c[0]) for c, d in pts], (0, 1, 0)))
 
     def roof(self, ridge, a0, a1, tops, role="roof", thick=0.16, solid=True, under="soffit", edge="trim", ends=None, marks=(), far=True, **_):

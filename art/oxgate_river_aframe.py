@@ -15,13 +15,14 @@ import os
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "lib"))
-from oc_home import Home, door, win
+from oc_painter_homes import PaintedHome, cordwood, door, view, win
 
-h = Home("oxgate_river_aframe", {
-    "siding": "#8f5535", "siding_line": "#6f4028", "roof": "#6b5d50", "shake": "#54483d", "door": "#d9722e", "trim": "#3f342c",
-    "sash": "#5a4636", "annex": "#4f7d80", "annex_line": "#3f666a", "plaster": "#d9b98a", "plaster_b": "#ddd8c8", "soffit": "#b98a58",
-    "floor": "#9a6c42", "sofa": "#b5762c", "blanket": "#5a7a4a", "rug": "#c9b48c", "deck": "#8b7a66", "water": "#5f9aa6", "gravel": "#8c877c",
-})
+h = PaintedHome("oxgate_river_aframe", {
+    "siding": "#8f5535", "roof": "#6b5d50", "shake": "#54483d", "door": "#d9722e", "trim": "#3f342c",
+    "sash": "#5a4636", "annex": "#4f7d80", "plaster": "#d9b98a", "plaster_b": "#ddd8c8", "soffit": "#b98a58",
+    "floor": "#9a6c42", "sofa": "#b5762c", "blanket": "#5a7a4a", "rug": "#c9b48c", "deck": "#8b7a66", "water": "#5f9aa6", "gravel": "#8c877c", "rug": "#9c4a34",
+}, {"siding": ("battens", 0.3), "roof": "shakes", "shake": "wood", "soffit": "planks", "annex": ("battens", 0.6), "plaster": ("room", "panel"), "plaster_b": ("room", "paint"),
+    "gravel": "concrete", "glass": "glazed", "timber": "wood"}, tint="siding", seed=1966, size=1024, far_tint=False)
 FY = h.floor_y = 0.7
 LY = FY + 2.6                                                   # the loft's floor
 PX, PY, WF, EF, FOOT = -0.3, 8.35, -4.4, 5.0, 0.42              # the peak, and where the two slopes come down
@@ -48,13 +49,6 @@ full = [(WF, FOOT), (PX, PY), (EF, FOOT)]
 part = [(wx(BT), BT), (PX, PY), (EF, FOOT)]
 for a, c, tops in ((N - 0.95, Z0, full), (Z0, Z1, part), (Z1, S + 0.7, full)):
     h.roof("z", a, c, tops, "roof", thick=RT, ends=("trim" if a < N else "soffit", "trim" if c > S else "soffit"))
-for i in range(1, 13):                                          # courses of shakes
-    y = FOOT + i * (PY - FOOT) / 13
-    x = wx(y)
-    for a, c in ((N - 0.95, -1.7), (3.7, S + 0.7)) if y < BT + 0.1 else ((N - 0.95, S + 0.7),):
-        h.stick((x - 0.01, y, a), (x - 0.01, y, c), 0.05, 0.07, "shake")
-    x = ex(y)
-    h.stick((x + 0.01, y, N - 0.95), (x + 0.01, y, S + 0.7), 0.05, 0.07, "shake")
 h.stick((PX, PY + 0.02, N - 1.0), (PX, PY + 0.02, S + 0.75), 0.34, 0.12, "shake")
 for i in range(5):                                              # rafters seen inside
     z = -4.2 + i * 1.12
@@ -65,24 +59,22 @@ for i in range(5):                                              # rafters seen i
 # ---- the road end -------------------------------------------------------------------------------------------------------------------
 Zs = S - 0.1
 R0, R1, RY = -2.7, 2.9, FY + 2.42
-h.wall("x", Zs, 1, R0, R1, FY - 0.05, RY, [door(-1.35, 1.1, leaf=-1), win(1.45, 1.5, FY + 1.05, FY + 2.05, lights=2, hung=False)], "siding", "plaster", battens=0.3)
+h.wall("x", Zs, 1, R0, R1, FY - 0.05, RY, [door(-1.35, 1.1, leaf=-1), win(1.45, 1.5, FY + 1.05, FY + 2.05, lights=2, hung=False)], "siding", "plaster")
 u = RT + 0.02
-h.gable_end("x", Zs, 1, [(wx(FY - 0.05, u), FY - 0.05), (R0, FY - 0.05), (R0, RY), (wx(RY, u), RY)], "siding", "plaster", battens=0.3)
-h.gable_end("x", Zs, 1, [(R1, FY - 0.05), (ex(FY - 0.05, u), FY - 0.05), (ex(RY, u), RY), (R1, RY)], "siding", "plaster", battens=0.3)
-h.gable_end("x", Zs, 1, [(wx(RY, u), RY), (ex(RY, u), RY), (PX, PY - u)], "siding", "plaster", battens=0.3, skip=[(-1.45, 0.65, LY + 0.5, LY + 2.05)])
-h.b(-1.4, 0.6, LY + 0.55, LY + 1.95, S, S + 0.03, "glass", solid=False)
-h.b(-1.4, 0.6, LY + 0.55, LY + 1.95, S - 0.23, S - 0.2, "glass", solid=False)
-for a, c, d, e in ((-1.5, 0.7, LY + 0.45, LY + 0.55), (-1.5, 0.7, LY + 1.95, LY + 2.05), (-1.5, -1.4, LY + 0.45, LY + 2.05), (0.6, 0.7, LY + 0.45, LY + 2.05), (-0.75, -0.67, LY + 0.55, LY + 1.95)):
-    h.b(a, c, d, e, S, S + 0.07, "trim", solid=False)
-    h.b(a, c, d, e, S - 0.26, S - 0.2, "timber", solid=False)
+h.gable_end("x", Zs, 1, [(wx(FY - 0.05, u), FY - 0.05), (R0, FY - 0.05), (R0, RY), (wx(RY, u), RY)], "siding", "plaster")
+h.gable_end("x", Zs, 1, [(R1, FY - 0.05), (ex(FY - 0.05, u), FY - 0.05), (ex(RY, u), RY), (R1, RY)], "siding", "plaster")
+h.gable_end("x", Zs, 1, [(wx(RY, u), RY), (ex(RY, u), RY), (PX, PY - u)], "siding", "plaster", windows=[win(-0.4, 2.0, LY + 0.55, LY + 1.95, lights=2, hung=False, two=True)])
 
 # ---- the river end: glass ------------------------------------------------------------------------------------------------------------
 Zn = N + 0.06
 GY = FY + 2.3
+h.doorways.append((0.1, 1.8, FY, GY, Zn - 0.1, Zn + 0.1))         # the slider stands open
+sky, look = h.pic(4.0, 2.8, lambda r: view(r, False), "sky", density=20), h.pic(3.2, 2.3, view, "view", density=36)
 u = RT + 0.03
-h.sheet("x", Zn - 0.03, Zn + 0.03, [(wx(GY + 0.16, u), GY + 0.16), (ex(GY + 0.16, u), GY + 0.16), (PX, PY - u)], "glass", solid=True)
-h.sheet("x", Zn - 0.03, Zn + 0.03, [(wx(FY, u), FY), (0.1, FY), (0.1, GY), (wx(GY, u), GY)], "glass", solid=True)
-h.sheet("x", Zn - 0.03, Zn + 0.03, [(1.8, FY), (ex(FY, u), FY), (ex(GY, u), GY), (1.8, GY)], "glass", solid=True)
+h.sheet("x", Zn - 0.03, Zn + 0.03, [(wx(GY + 0.16, u), GY + 0.16), (ex(GY + 0.16, u), GY + 0.16), (PX, PY - u)], "glass", solid=True, ends=("glass", sky))
+h.sheet("x", Zn - 0.03, Zn + 0.03, [(wx(FY, u), FY), (0.1, FY), (0.1, GY), (wx(GY, u), GY)], "glass", solid=True, ends=("glass", look))
+h.sheet("x", Zn - 0.03, Zn + 0.03, [(1.8, FY), (ex(FY, u), FY), (ex(GY, u), GY), (1.8, GY)], "glass", solid=True, ends=("glass", look))
+h.far.append(([(wx(FY, u), 0, Zn), (ex(FY, u), 0, Zn), (PX, PY - u, Zn)], (0, 0, -1)))
 h.b(wx(GY, RT), ex(GY, RT), GY, GY + 0.18, Zn - 0.09, Zn + 0.09, "timber")
 h.b(wx(FY, RT), 0.1, FY, FY + 0.12, Zn - 0.07, Zn + 0.07, "timber", solid=False)
 h.b(1.8, ex(FY, RT), FY, FY + 0.12, Zn - 0.07, Zn + 0.07, "timber", solid=False)
@@ -101,7 +93,7 @@ h.b(BE - 0.05, WF + 0.4, -0.6, FY - 0.002, Z0 - 0.1, Z1 + 0.1, "concrete")      
 h.floor(BW + 0.15, BE, 0.5, BS - 0.15, FY, "floor", boards="x")
 h.floor(BW + 0.15, BE, BN + 0.15, 0.5, FY, "lino")
 h.floor(BE, WF + 1.4, Z0, Z1, FY + 0.002, "floor", boards="x")
-bk = dict(skin="annex", inside="plaster_b", thick=0.16, line="annex_line", battens=0.61, casing="plaster_b")
+bk = dict(skin="annex", inside="plaster_b", thick=0.16, casing="plaster_b")
 h.wall("x", BS - 0.08, 1, BW, BE + 0.4, FY - 0.1, BT, [win(-7.0, 1.6, FY + 0.95, FY + 2.0, lights=2, hung=False)], **bk)
 h.wall("x", BN + 0.08, -1, BW, BE + 0.4, FY - 0.1, BT, [win(-5.6, 0.6, FY + 1.35, FY + 2.0, hung=False)], **bk)
 h.wall("z", BW + 0.08, -1, BN + 0.16, BS - 0.16, FY - 0.1, BT, [win(2.0, 0.9, FY + 0.5, FY + 2.0, hung=False), win(-0.6, 0.7, FY + 1.2, FY + 2.0, hung=False)], **bk)
@@ -117,13 +109,9 @@ h.b(-8.35, -7.55, FY + 0.45, FY + 0.95, BS, BS + 0.35, "steel", solid=True)     
 # ---- the dormer -------------------------------------------------------------------------------------------------------------------------------
 D0, D1, DT = 1.35, 3.35, LY + 2.2
 dx = ex(LY + 0.55)
-h.sheet("x", D0, D1, [(dx, LY + 0.5), (dx, DT - 0.28), (ex(DT) - 0.1, DT)], "siding")
-h.b(dx - 0.02, dx + 0.03, LY + 0.85, DT - 0.45, D0 + 0.2, D1 - 0.2, "glass", solid=False)
-for z in (D0 + 0.16, (D0 + D1) / 2 + 0.2, D1 - 0.16):
-    h.b(dx, dx + 0.07, LY + 0.77, DT - 0.37, z - 0.05, z + 0.05, "sash", solid=False)
-for y in (LY + 0.81, DT - 0.41):
-    h.b(dx, dx + 0.08, y - 0.05, y + 0.05, D0 + 0.1, D1 - 0.1, "sash", solid=False)
-h.sheet("x", D0 - 0.25, D1 + 0.25, [(dx + 0.4, DT - 0.32), (dx + 0.4, DT - 0.2), (ex(DT + 0.12) - 0.3, DT + 0.2), (ex(DT) - 0.4, DT)], "roof", edges={0: "trim"}, ends=("trim", "trim"))
+h.sheet("x", D0, D1, [(dx, LY + 0.5), (dx, DT - 0.28), (ex(DT) - 0.05, DT)], "siding")
+h.window_on("z", dx, 1, (D0 + D1) / 2, 1.5, LY + 0.85, DT - 0.45, "sash", lights=2, hung=False)
+h.sheet("x", D0 - 0.25, D1 + 0.25, [(dx + 0.4, DT - 0.32), (dx + 0.4, DT - 0.2), (ex(DT + 0.12) - 0.08, DT + 0.2), (ex(DT) - 0.12, DT)], "roof", edges={0: "trim"}, ends=("trim", "trim"))
 
 # ---- the stair to the loft, across the back of the sitting room -----------------------------------------------------------------------------------
 SX0, SX1, SZ = 2.85, -0.95, -0.27
@@ -136,20 +124,18 @@ h.rail((SX1 + 0.12, L0 + 0.02), (2.2, L0 + 0.02), LY, "timber", gap=0.25)
 
 # ---- the deck, the tub --------------------------------------------------------------------------------------------------------------------------------
 DN = -8.7
-h.b(-3.9, 5.2, FY - 0.16, FY, DN, N, "deck")
+h.b(-3.9, 5.2, FY - 0.16, FY, DN, N, "deck", far=True)
 h.b(-3.8, 5.1, -0.4, FY - 0.16, DN + 0.25, DN + 0.31, "dark")
 h.b(-3.75, -3.69, -0.4, FY - 0.16, DN + 0.3, N, "dark")
 h.b(5.0, 5.06, -0.4, FY - 0.16, DN + 0.3, N, "dark")
 for x in (-3.8, -1.5, 0.8, 3.1, 5.1):
     h.post(x, DN + 0.1, -0.5, FY - 0.16, 0.16, "timber")
-for i in range(1, 9):
-    h.b(-3.9, 5.2, FY, FY + 0.004, DN + i * 0.41 - 0.01, DN + i * 0.41 + 0.01, "dark", solid=False)
 h.steps("z", DN - 0.95, DN, 0, FY, -2.65, 2.1, "deck")
 h.rail((-1.5, DN + 0.08), (5.12, DN + 0.08), FY, "timber", gap=0.3)
 h.rail((5.12, DN + 0.08), (5.12, -6.1), FY, "timber", gap=0.3)
 h.rail((-3.82, DN + 0.08), (-3.82, -5.95), FY, "timber", gap=0.3)
-h.round(3.55, -7.2, [(FY - 0.1, 1.05), (FY + 0.72, 1.05), (FY + 0.78, 1.12), (FY + 0.82, 1.12)], 14, "siding", solid=None)
-h.round(3.55, -7.2, [(FY + 0.8, 0.95), (FY + 0.835, 0.95)], 14, "water")
+h.round(3.55, -7.2, [(FY - 0.1, 1.05), (FY + 0.72, 1.05), (FY + 0.78, 1.12), (FY + 0.82, 1.12)], 12, "siding", solid=None)
+h.round(3.55, -7.2, [(FY + 0.8, 0.95), (FY + 0.835, 0.95)], 12, "water")
 h.hit((3.55, FY + 0.4, -7.2), (1.7, 0.84, 2.1))
 h.hit((3.55, FY + 0.4, -7.2), (2.1, 0.84, 1.4))
 h.chair(-0.6, -7.3, "N", "door", solid=True)
@@ -162,16 +148,16 @@ h.steps("z", S + 2.45, S + 1.5, 0, FY, -1.35, 1.5, "deck")
 h.rail((0.04, S + 0.8), (0.04, S + 1.5), FY, "timber", gap=0.25)
 h.b(-0.05, 0.0, FY, FY + 0.75, S + 0.05, S + 0.75, "timber")
 for i in range(3):                                              # split logs, stacked by the door and half used
-    for j in range((5, 3, 1)[i]):
-        x = 0.7 + j * 0.36 + i * 0.14
-        h.b(x, x + 0.32, i * 0.27, i * 0.27 + 0.25, S + 0.35, S + 0.95, "timber" if (i + j) % 3 else "wood", solid=i == 0)
+    n = (5, 3, 1)[i]
+    ends = h.pic(n * 0.36, 0.26, lambda r: cordwood(r, h.colours["timber"]), "logs", density=70)
+    h.b(0.7 + i * 0.14, 0.7 + i * 0.14 + n * 0.36, i * 0.26, i * 0.26 + 0.26, S + 0.35, S + 0.95, "wood", solid=i == 0, faces={"front": ends, "back": ends})
 
 # ---- in the rooms ---------------------------------------------------------------------------------------------------------------------------------------------
 h.stove(1.7, -3.7, "W", PY + 0.2)
 h.round(1.7, -3.7, [(PY + 0.15, 0.15), (PY + 0.3, 0.15), (PY + 0.42, 0.0)], 7, "dark")
 h.sofa(-2.35, -3.0, "E", 2.0)
 h.sofa(-0.9, -1.45, "N", 0.95, role="blanket")
-h.b(-1.6, 0.7, FY + 0.022, FY + 0.03, -4.1, -2.2, "rug", solid=False)
+h.rug(-1.6, 0.7, -4.1, -2.2)
 h.b(-1.35, -0.75, FY, FY + 0.38, -3.5, -2.5, "wood")
 h.shelves(3.0, -2.3, "W", 1.3, 1.1)
 h.counter(1.55, S - 0.52, "N", 2.5, sink=-0.1, stove=0.85)
@@ -189,6 +175,7 @@ h.lamp(-1.3, 2.0, LY - 0.14)
 h.lamp(-6.6, 2.0, BT)
 h.lamp(-6.4, -0.6, BT)
 
+h.eyes = [(4.5, 1.7, 13.5, -1.5, 3.2, 3.6), (-8, 1.7, -14, 0, 3.0, -5), (2.6, FY + 1.6, 0.4, -1.5, FY + 1.6, -5.0), (0.5, FY + 1.6, -4.4, 0.0, FY + 2.0, 2), (-1.2, LY + 1.5, 0.5, 1.6, LY + 0.9, 3.2), (-4.6, FY + 1.6, 1.0, -8.0, FY + 0.7, 2.6)]
 h.done(
     "Oxgate river A-frame: a 1966 weekend house for Long Reach Lane's lots at the water. 9.4 x 9.2 m at the foot, 8.35 m to a ridge set off the "
     "middle, the river end glass to the peak; a flat-roofed box 4.4 x 5.1 m pushed through the west slope, a dormer in the east one, a deck with "
