@@ -21,7 +21,7 @@ extends Node
 const STEP := 0.3
 const HIGH := 0.14
 const FIXED := 1
-const CURB := 0.17                  # the curb is 0.15: no ramp can be had there (core/ways.gd drops curbs only at junctions)
+const CURB := 0.2                    # the curb as built, 0.19 on foot: no ramp can be had there (core/ways.gd drops curbs only at junctions)
 const CROSSING := Rect2(-3212.0, 7943.3, 4.0, 14.0)
 
 var main: Node
