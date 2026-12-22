@@ -4,7 +4,7 @@ What old city games really spent, read from copies walaby owns, on 2026-12-22. I
 
 Files were read where they sit, in memory. Nothing was copied, converted or added to the project, no lock was broken, and only numbers were kept.
 
-**Preliminary.** The study is still running. L.A. Noire, Watch Dogs 2 and GTA V Legacy are to come, so sections will be added and a number may change. Our own budgets are compared as they stood at 702a76676; Dave has changed some since.
+**Preliminary.** The study is still running. Watch Dogs 2 and GTA V Legacy are to come, so sections will be added and a number may change. Our own budgets are compared as they stood at 702a76676; Dave has changed some since.
 
 **How to read it.** Plain numbers are measured from the files. **[P]** is published by others. **[W]** is watched in walaby's recordings. **[I]** is our inference. "a / b / c" means the low tenth, the middle and the high tenth. A *draw* is one surface sent to the graphics card.
 
@@ -24,6 +24,7 @@ Files were read where they sit, in memory. Nothing was copied, converted or adde
 | San Andreas | The original PC game, re-issued by its publisher (program built 2019). **Not** the mobile port; no mobile port was found on the PC. | Yes, in full |
 | Bully: Scholarship Edition | The PC version, installed new on 2026-12-22 | Yes: the town, its images, people, cars and light settings |
 | Sleeping Dogs: Definitive Edition | The PC re-release, installed new on 2026-12-22 | Yes: the city's models, placements, materials and image sizes. Compressed, not locked. |
+| L.A. Noire | The PC version, installed new on 2026-12-22 | Mostly: models, cars and the distant city. Compressed, not locked. Image sizes on near buildings were not found. |
 | San Andreas, Definitive Edition | The 2021 remake, in Unreal Engine 4 | Partly: 16 of the 35 buildings compared below |
 | GTA III | The original PC game | Yes, in full |
 | GTA IV | The Complete Edition | Models locked. The plain lists and tables were read; some lists are in locked files, so counts are low. |
@@ -284,6 +285,25 @@ The kinds were sorted by name, so the edges are rough. The rest is rock, street 
 
 **For Oxgate:** this is the strongest case yet for a small wall kit with clutter on top. Five or six kinds of clutter (air conditioner, awning, pipe, vent, wire, shutter), stamped with small turns and color changes, would do more for a street than more triangles in the walls. [I]
 
+## L.A. Noire: every block built by hand, and what that costs
+
+The opposite of Sleeping Dogs. The near city is 1,472 large pieces, each a stretch of block, with no small kit we could see behind them.
+
+| | How many | Triangles (low / middle / high tenth) | Draws |
+|---|---|---|---|
+| A piece of the near city | 1,472 | 469 / **3,393** / 28,175 | 8 / **28** / 121 |
+| A detailed shopfront | 666 | 345 / 1,182 / 2,867 | 9 / 12 / 17 |
+| A street prop | 5,592 | 16 / 202 / 1,020 | 1 / 1 / 4 |
+| A car | 122 | 23,177 / 30,224 / 33,147 | 82 / 112 / 138 |
+
+These counts are everything in a file, which may include parts never drawn together.
+
+- **Many small draws.** A draw in the near city carries 60 triangles in the middle. Triangles were not the cost here; the number of separate pieces was. [I]
+- **The shopfront is its own model**, about 3 m wide, kept apart from the wall it sits in. One good shopfront can go into many plain walls.
+- **The distant city is a plain grid**: 2,743 tiles, each 125 m square with one image of its own, 512x512 for most and 512x1,024 for 330. That is about 4 pixels a meter. They cover roughly 9.5 by 12.6 km.
+
+**For Oxgate:** three games now agree on the distance. New Vegas folds far buildings into 234 m squares, Sleeping Dogs into about 180 m, and L.A. Noire into 125 m, and each square gets one image or close to it.
+
 ## GTA IV: how blocks fold up
 
 - **Three steps.** The near piece shows to about 100 m (building-sized ones 50 / 100 / 210). The far piece shows to 550 or 700 m. Then one piece stands for many, to 3,000 m.
@@ -387,6 +407,7 @@ Compared with MODELLING.md at 702a76676. Its closed-building and far rows were a
 
 - Nothing here was tried in our game. No frame was timed.
 - Draws in one frame of San Andreas, GTA III, GTA IV or New Vegas. The counts above are what is there, not what a camera sees.
+- L.A. Noire's near-building images, its signs, and the exact triangles in its distant tiles.
 - Sleeping Dogs' people, cars, crosswalk images and swap distances. Nearly all its building surfaces also name one shared noise image that we didn't find, so it may be blank.
 - Bully's scripts, which may add people beyond its table, and its traffic, which its table sets to zero.
 - One street in both GTA V editions. It needs Legacy installed, or the same corner recorded in both.
