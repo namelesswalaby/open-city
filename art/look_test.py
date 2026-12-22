@@ -28,7 +28,7 @@ import numpy as np
 from mathutils import Vector
 import oc_build as oc
 import strokes
-from look_paint import measure, write_png
+from oc_painter import measure, write_png
 from oc_game import Build
 
 MODELS = os.path.join(ROOT, "mods", "base", "models")

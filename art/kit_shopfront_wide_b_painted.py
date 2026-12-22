@@ -17,7 +17,7 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, "lib"))
 sys.dont_write_bytecode = True
 import numpy as np
-from look_paint import Sheet, Skin, borrow_solid, export_painted, mix, ramp
+from oc_painter import Sheet, Skin, borrow_solid, export_painted, flip, mix, pane, ramp
 
 NAME = "kit_shopfront_wide_b_painted"
 PNG = os.path.join(HERE, "data", NAME + "_sheet.png")
@@ -37,35 +37,6 @@ def stone(r, seam=0.46, block=0.92, x0=0.0):
     r.blocks(STONE, block, seam, 0.028, STONE_JOINT, vary=0.028, tints=("#e6d6b2", "#f6ecd2", "#e4d6bb"), chance=0.4, lip=0.05, x0=x0)
     r.mottle(1.1, 0.8, 0.055)
     r.mottle(0.12, 0.5, 0.03)
-
-
-def pane(r, x0, y0, x1, y1, blind, seed_x=0.0, warm=0.0):
-    """One sheet of old glass: dark room below, sky in the top, a building across the road, a roller blind."""
-    m = r.box(x0, y0, x1, y1)
-    h, w = y1 - y0, x1 - x0
-    t = np.clip((r.Y - y0) / h, 0, 1)
-    r.fill("#1d2a30", m)
-    r.fill("#5f8088", m * ramp(t, 0.15, 1.05), 0.85)
-    # the roofs over the road, thrown back dark
-    sky = y0 + h * (0.40 + 0.10 * np.sign(np.sin((r.X + seed_x) * 3.1)) + 0.05 * np.sign(np.sin((r.X + seed_x) * 7.7)))
-    r.fill("#2a3334", m * (r.Y < sky), 0.75)
-    if warm:
-        r.fill("#c98d45", m * r.oval((x0 + x1) / 2, y0 + h * 0.35, w * 0.6, h * 0.35, 0.8), warm)
-    # two slanting gleams
-    s = (r.X - x0) + (r.Y - y0) * 0.55
-    r.light(m * np.clip(1 - np.abs(s - w * 0.75) / (0.16 * w + 0.05), 0, 1) * ramp(t, 0.1, 0.8), "#cfe6e6", 0.42)
-    r.light(m * np.clip(1 - np.abs(s - w * 1.05) / (0.05 * w + 0.02), 0, 1) * ramp(t, 0.1, 0.8), "#cfe6e6", 0.35)
-    if blind > 0:
-        yb = y1 - h * blind
-        b = r.box(x0, yb, x1, y1)
-        r.fill("#d8c08a", b)
-        r.shade(b * (0.5 + 0.5 * np.sin(r.X * 34)) * 0.12, SOOT)
-        r.shade(b * ramp(t, 0.75, 1.0), SOOT, 0.55)
-        r.fill("#a88b56", r.box(x0, yb, x1, yb + 0.045))
-        r.shade(r.box(x0, yb - 0.09, x1, yb), "#101418", 0.6)
-    # grime in the corners of the glass
-    edge = np.minimum(np.minimum(r.X - x0, x1 - r.X), np.minimum(r.Y - y0, y1 - r.Y))
-    r.shade(m * (1 - ramp(edge, 0.0, 0.16)), "#3a3024", 0.55)
 
 
 def bay(sheet, x, y, w, h, mw, mh, top_floor):
@@ -500,11 +471,6 @@ def paint():
     p.update(swatches(s))
     s.save(PNG)
     return s, p
-
-
-def flip(uv):
-    """The same piece turned over, left for right."""
-    return (uv[2], uv[1], uv[0], uv[3])
 
 
 # ------------------------------------------------------------------ shape

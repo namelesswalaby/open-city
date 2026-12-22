@@ -21,6 +21,13 @@
     "POSITION",
     "TEXCOORD_0"
   ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
   "model": "kit_shopfront_wide_b_painted",
   "file": "mods/base/models/kit_shopfront_wide_b_painted.glb",
   "blender": "5.3.0",
