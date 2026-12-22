@@ -79938,6 +79938,17 @@ Used nowhere on the map, as the item asked.
 **Verified.** `load` passes (`fixed=311`). `freight` passes in 183 s; G1 shows `[test_road shut, test_road open]` on both machines, within 0.10 s. With only the invert fault, everything else stays green and G1 FAILs: `the guest's [test_road open, test_road shut], the host's [test_road shut, test_road open]`, so `FREIGHT: FAIL (1)`. Under the committed break (stop, guest clock and invert), `FREIGHT: FAIL (3)` and check.py reports `[exit code 1]`.
 
 **Not verified.** No run had a real always-open or always-shut guest; both would give a sequence of the wrong length or state, and that returns INF by the code above. With the clock fault alone (`--freight-break=guest`), I did not run it again after this change.
+## Iteration 817 (2026-12-22 10:27): Lakegate's streets lose the trolley bays (item 806)
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.780 (main stood at 0.1.779).
+
+**Changed:** `mods/base/districts/north_east.json`, `street_things`: `base:trolley_bay` swapped for `base:bin` and `base:bench` (weight 1 each; `base:sign` kept, so no-parking signs are not doubled). No district file uses a hydrant, so none was added.
+
+**Verified:** `load` PASS; `streets` PASS; `lanes` run: 31 things in lanes, none in a Lakegate square (no `north_east` line in the log). The older places left are all open country: ground and street squares on link ways (e.g. squares (-22, 3), (-23, 5), (-16, -30), (20, 10), (68, -54), (-80, 100), (-78, 94)), plus 143 at a lane's edge and 2 low-over decks at (17, 1) and (16, 1). They are not Lakegate and wait for their own items.
+
+**Not verified:** no picture of a Lakegate street was taken (no render run on this slot); owed, for the Windows PC.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
