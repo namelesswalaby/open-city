@@ -1292,6 +1292,9 @@ func tree_tint(kinds: Array, n: int) -> Color:
 ##              {"model": "base:models/tree_pine.glb", "leaves": ["#27503a"], "width": 1.1}]
 ## A model is built at any height (the game scales it), with its foot at 0 and material
 ## roles "bark", "leaves" and "leaves_dark"; the two leaf roles take the tree's colour.
+var plant_old_order := false
+
+
 func _plant_trees(k: Vector2i, root: Node3D, spots: Array, s: Dictionary) -> void:
 	if spots.is_empty():
 		return
@@ -1300,7 +1303,8 @@ func _plant_trees(k: Vector2i, root: Node3D, spots: Array, s: Dictionary) -> voi
 	while root.has_node("Trees" if group_no == 1 else "Trees%d" % group_no):
 		group_no += 1
 	body.name = "Trees" if group_no == 1 else "Trees%d" % group_no
-	root.add_child(body)
+	if plant_old_order:
+		root.add_child(body)             # only tools/forest_plant.gd --plant-break: the old order, which must fail
 	var kinds := tree_kinds(k, s)
 	var batches: Array = []              # per kind: [transforms, leaf colours]
 	for kind in kinds:
@@ -1327,6 +1331,8 @@ func _plant_trees(k: Vector2i, root: Node3D, spots: Array, s: Dictionary) -> voi
 		body.add_child(mmi)
 	if not plain.is_empty():
 		_plain_trees(body, plain, s)
+	if not plant_old_order:
+		root.add_child(body)             # last: a body that goes in whole costs 10 ms a tile, trunk by trunk in the world 60 (item 840)
 
 
 ## The part of a tree you can walk into.

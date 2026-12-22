@@ -247,6 +247,7 @@
     {"name": "seatport", "core": true, "args": ["--host", "--seatport"], "pass": "^SEATPORT: PASS", "break": ["--seatport-break=off"]},
     {"name": "uplands", "args": ["--host", "--uplands"], "pass": "^UPLANDS: PASS", "break": ["--rule=base:vehicle_power=0.2"]},
     {"name": "blockscene", "args": ["--host", "--blockscene"], "pass": "^BLOCKSCENE: PASS"},
+    {"name": "forestplant", "_about": "item 840: a near tile of the edge forest is planted in 25 ms or less and every trunk stops a ray; its break puts the body into the world first, as it was", "godot": ["tools/forest_plant.tscn"], "args": ["--solo", "--map=base:region", "--no-capture", "--weather=clear"], "pass": "^FOREST_PLANT: PASS", "fail": "SCRIPT ERROR|Parse Error|FOREST_PLANT: FAIL", "exit0": true, "secs": 150, "weight": 1, "lane": "Mac", "break": ["--plant-break"]},
     {"name": "country", "args": ["--host", "--country"], "pass": "^COUNTRY: PASS", "alone": true},
     {"name": "trainer", "args": ["--host", "--trainer"], "pass": "^TRAINER: PASS", "fail": "TRAINER: FAIL|SCRIPT ERROR|Parse Error", "exit0": true, "break": ["--trainer-break=keys", "--trainer-break=mods"]},
     {"name": "spawnmenu", "args": ["--host", "--spawnmenu"], "pass": "^SPAWNMENU: PASS", "break": ["--spawnmenu-break=pad-only"]},

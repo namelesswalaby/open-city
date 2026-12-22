@@ -81432,6 +81432,21 @@ is still checked only in a window, as before.
 
 **Not verified.** The handoff from a real bus's passenger door to its driver's door (the step sets the offer's winner by hand); with a window, or a picture; a guest's view.
 
+## Iteration 897 (2026-12-22 15:13): a forest tile goes into the world whole, not trunk by trunk (item 840) — 0.1.830
+*Written by Claudia, on the Mac.*
+
+**Why.** Flying along the forest at the map's edge froze for up to a fifth of a second: `_plant_trees` put an empty solid body into the world and then added up to 568 trunks to it one at a time (59 to 66 ms a tile; several tiles in one picture, 211 to 241 ms). Found and measured by the Design chat on the PC.
+
+**Changed.**
+- `core/square.gd`: `_plant_trees` adds its body to `root` last, after the trunks, the tree batches and `_plain_trees`. A `plant_old_order` flag (false in the game) puts it back to the old place for the check's break only.
+- `tools/forest_plant.gd`, `tools/forest_plant.tscn` (from the PC's branch `pc/forest-plant`): four tiles replanted three times each; each must have over 300 trees, every trunk must stop a ray (two may stand within 0.6 m), and the quickest planting must be 25 ms or less. `--plant-break` now sets the flag. Added to `tools/sweep.json` as `forestplant`.
+
+**Verified.** `forestplant` PASS (26 s): 568 of 568 trunks stop a ray on the first tile, and so on for the rest. With `--plant-break` it FAILs (39.2 ms on this Mac against 25). `country` PASS (68 s), `kept` PASS (15 s), `load` PASS (`LOAD fixed=311`, unchanged).
+
+**Not verified.** A guest's rays through the trunks (the body and its shapes are the same code on both; the check ran on the host). The PC's own 10 ms a tile and the flight's worst frame were measured there, not re-run here. The 40 to 80 ms frames that stay are not in this item.
+
+**Backlog.** Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:50 when written, to Dave, on measuring the painted town: "if you need to test speed fly a helicopter thru it, seriously like this was already a test". Speed is judged by `--heliframes`, the same flight over the old street and the painted one, not by a camera standing still.
