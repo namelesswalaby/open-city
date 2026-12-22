@@ -33,7 +33,7 @@ Files were read where they sit, in memory. Nothing was copied, converted or adde
 | GTA III | The original PC game | Yes, in full |
 | GTA IV | The Complete Edition | Models locked. The plain lists and tables were read; some lists are in locked files, so counts are low. |
 | GTA V Enhanced | The 2025 PC edition | Locked. Published studies and recordings only. |
-| GTA V Legacy | The original PC version, installing on 2026-12-22 | Locked. Its archives are encrypted, file lists and all, in all 81 we could read; the rest were still downloading. Published studies and older recordings only. |
+| GTA V Legacy | The original PC version, installed new on 2026-12-22 | Locked. All 179 archives are encrypted, file lists and all. The plain files beside them hold only mission names, icons and error messages. Published studies and older recordings only. |
 | Red Dead Redemption 1 | PC release | Locked. Recordings only. |
 | Red Dead Redemption 2 | PC release | Locked. One published study and recordings. |
 | Fallout: New Vegas | Original PC game | Yes. Added for towns in open country. |
@@ -338,6 +338,7 @@ These distances are the ones written in the files. The game's quality settings m
 - A piece folds into its parent only when all its children do, so there is never a gap or a double. [I, from the links]
 - Things under 3 m wide go at about 40 m. Cars lose fine detail at 20 m and drop to the plainest at 80 m; people at 15 m.
 - **People and cars** are capped by area and hour, with a separate cap for people standing at something (a stall, a bench) and for parked cars. Busiest areas: 65 walking, 30 to 50 at something, 20 to 25 cars. Industrial: 5 to 10 walking, 6 to 10 cars.
+- **What it costs to run.** Three results from the game's own benchmark were already saved on the Windows PC. Two full runs at 3840 x 2160 averaged **65.7 and 65.6 frames a second**, using 16% of the processor. The second had shadows and reflections turned up, and night shadows switched on, and lost nothing. So on this PC those settings were not what held it back. The likelier limit is one busy processor thread handing out draws. [I] These are averages only, with no slowest frames, and the texture filter and screen rate also differed between the runs. The third run stopped after 14 seconds and is left out.
 - Its curbs, ramps and crosswalks are in locked files. Not measured.
 
 ## GTA V: how it stays smooth
@@ -433,7 +434,7 @@ Compared with MODELLING.md at 702a76676. Its closed-building and far rows were a
 
 ## Not checked
 
-- Nothing here was tried in our game. No frame was timed.
+- Nothing here was tried in our game, and we timed no frames ourselves. The only frame rates are GTA IV's own saved averages.
 - Draws in one frame of San Andreas, GTA III, GTA IV or New Vegas. The counts above are what is there, not what a camera sees.
 - Watch Dogs 2's placement counts, its image sizes by use, and what takes over from its wall tiles at 150 m.
 - L.A. Noire's near-building images, its signs, and the exact triangles in its distant tiles.
