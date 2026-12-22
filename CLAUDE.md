@@ -38,6 +38,13 @@ fight and mod" (walaby, 2026-12-09), a PS2-era crime city crossed with a physics
   - **Keep motivated absurdity**: never be afraid to ask the question of a weird idea. If asking shows a funny, greedy or bureaucratic 2030 reason why it would exist (a city council buying PR posters for an AI court, a sleazy lawyer advertising next to it, an 80-pump travel centre spamming turnaround boards for kangaroo tacos), lean into it.
   - **No dead vehicle or prop shells**: a new specialty vehicle or prop must justify its polygons with a distinct role, silhouette or systemic interaction.
 
+- **The Expensive Way Rule** (walaby, 2026-12-22). **"do we really need to do this this way? what do we gain by
+  doing this the expensive way?"** Ask it before the first one is made, not after the fortieth. Expensive means
+  the player's frame rate, our hours or our tokens. Whoever gives or takes a job names the cheap way and what the
+  dear way adds that a player would see, touch or feel. If nobody can say, do it the cheap way. Make one, show it
+  beside the other, then make the rest. (Oxgate's bank was 12,382 triangles as shapes and 1,846 painted, and the
+  painted one is the one that looks like a building.)
+
 - **The What If Rule** (walaby, 2026-12-13). **Let players break the world without breaking the software.**
   Ask what someone normally does, what ridiculous thing a player will try, which other systems get involved,
   how the world visibly responds and how it recovers without a restart. Keep surprising interactions.
