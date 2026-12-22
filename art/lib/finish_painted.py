@@ -518,6 +518,10 @@ def run(b, notes, middle, shots, zoom):
             kind = what[4] if len(what) > 4 else ""
             P.ask(a[5], key + (v,), w, h, lambda r, what=what, v=v, key=key, f=f, c=c, kind=kind: f(r, what[1], what[2], c, v + 3 * (hash(key[1:3]) % 5), kind))
             a[7] = ("p", key + (v,))
+    used = {k[1] for k in P.asked}
+    lost = [k for k in b.paint if k not in used and k.rstrip("~") not in used and k not in b.known]
+    if lost:
+        print("OC_UNUSED paint nobody sees:", ", ".join(lost))         # a picture on the wrong side of its box, most likely
     png = {"painted": os.path.join(cl.ART, "data", b.name + "_sheet.png"), "inside": os.path.join(cl.ART, "data", b.name + "_inside_sheet.png")}
     sheets = P.paint(png)
 
