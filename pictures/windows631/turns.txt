@@ -22,3 +22,13 @@ straight way to way car           n=158  on a pavement corner:   0 worst 0.00 m 
 straight way to way long          n= 38  on a pavement corner:   0 worst 0.00 m | over the new road's middle line:   0 median 0.00 worst 0.00 m | past its far kerb   0 worst 0.00 | beyond the 3.8 m way edge   0 worst 0.00
 street cars going straight run 3.5 m from the middle of the road 23097
 way cars going straight run 1.75 m from the middle of the road 8786
+traces 972 left out {'began or ended inside 16 m (the recording, a spawn or a park)': 209, 'never within 9 m of the middle: same arm': 67, 'went back the way it came': 1, 'never within 9 m of the middle: a turn': 1}
+left out and on a pavement corner at some moment: 8
+   ('far', 12.219999999999999, 'base:borg_220', ('242753', '-6450', '7850'), '816.73')
+   ('far', 11.96, 'base:borg_220', ('242753', '-6450', '7850'), '865.67')
+   ('part', 11.600000000000001, 'base:borg_220', ('242753', '-6450', '7850'), '760.47')
+   ('part', 10.45, 'base:sedan', ('281674', '-6450', '7950'), '558.33')
+   ('far', 9.550457516339868, 'example:runabout', ('980457', '-6450', '7850'), '800.47')
+   ('part', 4.1899999999999995, 'example_car:kestrel', ('356412', '-6450', '7950'), '557.40')
+   ('part', 1.1899999999999995, 'base:sedan', ('231468', '-6450', '7950'), '753.20')
+   ('part', 0.09999999999999964, 'base:pickup', ('946298', '-6450', '7950'), '681.07')

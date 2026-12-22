@@ -78372,7 +78372,8 @@ walaby wants Oxgate first (New Crucible row 273), and Gemini asked for the trip 
 
 walaby, watching (2026-12-21 20:14, New Crucible row 310): "for the last few days I see NPCs make turns that are often wider than the intersection, so I wonder if our intersctions are too small." So 386 real turns were recorded round Oxgate's crossroads (`pictures/windows631/turns.txt`).
 
-- No car or van came onto a pavement corner: 0 of 386. There is room between the kerbs.
+- In those 386 clean turns no car came onto a pavement corner, whole outline and not only its corners (0 of 386). There is room between the kerbs.
+- **Corrected after Sherry's review (New Crucible row 328)**: the 386 are what was left after 278 other passes were put aside: 209 that began or ended inside the junction, 68 that never came within 9 m of its middle and 1 that turned back. Eight of those 278 had a car on a pavement corner or past it, six cars in all, some of them well into the lots. A Borg 220 went round and round by Gully's at full lock between 763 and 867 s. Steps where a car was backing up or going round a wreck were not recorded, so what sent them off is not known.
 - The highway and Main are painted 7.6 m wide on 14 m of asphalt (`main_from_above.jpg`). Turning cars leave the paint, so they look as if the junction is too small: 12 of 14 right turns from the highway to Main or back went past the painted edge, by up to 1.14 m.
 - Cars turning left cut across the middle line of the road they turn into: 98 of 115, by about a metre wherever the highway or Main is one of the two roads. The long car turning right swings over it every time, 51 of 51, by up to 2.43 m.
 - Going straight on, 1 of 308 crossed a middle line, so the measuring is not what puts them there.
