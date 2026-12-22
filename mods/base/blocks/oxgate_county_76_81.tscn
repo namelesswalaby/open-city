@@ -6,7 +6,7 @@
 [ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_bay_row_single_12_painted.glb" id="kit_bay_row_single_12_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_bay_rows_painted.glb" id="kit_bay_rows_painted"]
-[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_county_boards.glb" id="oxgate_county_boards"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_county_boards_painted.glb" id="oxgate_county_boards_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/oxgate_county_building_painted.glb" id="oxgate_county_building_painted"]
 
 [node name="oxgate_county_76_81" type="Node3D"]
@@ -94,7 +94,7 @@ metadata/deep = 5
 metadata/wide = 3.4
 metadata/about = "The county building: births, deaths and driveways. The jail is behind it"
 
-[node name="BoardsCounty" parent="Buildings" instance=ExtResource("oxgate_county_boards")]
+[node name="BoardsCounty" parent="Buildings" instance=ExtResource("oxgate_county_boards_painted")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0.0, 0, -21.05)
 metadata/pad = false
 

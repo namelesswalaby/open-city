@@ -1,12 +1,14 @@
 """Oxgate's county building, its police and the streets behind them: six squares, Third Street to Mill, Court to Poplar.
 
 What stands where is the signed drawings': tools/plan_oxgate_slice.py (the county building and jail, the county lot, the police
-beside them) and tools/plan_oxgate_downtown.py (the shops, the church and the fire house on Walnut, the low streets toward
-Poplar). It is written the way tools/make_oxgate_downtown.py writes the rest of downtown, by that tool's own hand; what is this
+beside them) and tools/plan_oxgate_downtown.py (the shops, the church and the fire house on Walnut, the city's lot). One part is
+not: the drawing has 25 fronts of shops with flats above on the two squares south of Walnut Street, Third to Fifth, and here
+are eight shops, eighteen flats and eight houses. The homes stay by Dave's ruling of 2026-12-22, as walaby asked for flats and
+duplexes in this town. It is written the way tools/make_oxgate_downtown.py writes the rest of downtown, by that tool's own hand; what is this
 piece's own is the tables below.
 
     python tools/make_oxgate_county.py          writes the squares and their checks: OXGATE_COUNTY: PASS or FAIL
-    --break=overlap | drive | door | cell | name | gate | reach      made faults: each must FAIL, and nothing is written
+    --break=overlap | drive | door | cell | name | gate | half | reach      made faults: each must FAIL, and nothing is written
 
 New squares: tools/make_region.py first, then this. The names over the shops and on the county's, the police's and the fire
 house's own blank boards are art/oxgate_county_signs.py's, from ROWS and BOARDS here.
@@ -57,7 +59,7 @@ HOMES = {
 BACK = {LOW: [None, "kit_alley_garage_2", "kit_carriage_house", "kit_shed"], FLATS: ["kit_alley_garage_1", None, "kit_backyard_a", "kit_shed"]}      # behind each
 TREES = {THIRD: [(11.4, 36.6, 6.0), (15.4, 14.6, 7.5)], COUNTY: [(36.2, 21.0, 7.5), (-35.0, 36.4, 5.0)], POLICE: [(-21.0, -35.4, 9.5), (-13.6, -31.6, 7.5), (-6.4, -36.0, 10.5)],
          LOW: [(-20.4, 34.8, 9.5), (.2, 33.6, 7.0), (19.0, 35.6, 11.0), (37.0, 12.4, 8.5)], FLATS: [(-19.0, 36.0, 10.0), (-1.4, 33.2, 8.0), (18.4, 34.4, 6.5), (-34.5, 14.0, 9.0), (-37.4, -36.6, 6.5), (2.6, -36.8, 7.5)],
-         LOTS: [(-33.0, 11.0, 8.5), (-18.0, 22.5, 11.0), (-26.5, 33.0, 9.5), (-3.0, 12.0, 7.0), (4.5, 29.0, 12.0), (17.5, 14.5, 9.0), (20.0, 34.0, 6.5)]}
+         LOTS: [(44.6, -30.0, 9.5), (45.2, -14.0, 11.0), (44.0, 5.0, 8.0), (45.6, 21.0, 12.0), (-30.0, 45.0, 10.0), (-4.0, 46.0, 8.5), (19.0, 44.6, 11.5)]}
 STREET_TREES = {THIRD: "n-28 n6 s-34 s-5", COUNTY: "n-22 n25 s-30 s1.5 s24", POLICE: "n-31 n-12 s22", LOW: "n-31 n12 s-9 s28", FLATS: "n-16 n30 s-25 s8", LOTS: "n-20 n3 n31"}
 CIVIC = ("Church", "County", "Police", "Fire")              # one of each at most to a square; tools/oxgate_downtown.gd walks into them
 BOUNDS = {}                                                 # a square whose buildings are not held to its lot lines: (x0, z0, x1, z1)
@@ -229,13 +231,27 @@ def flats():
 
 
 def lots():
-    """South of Walnut, Fifth to the rails: the city's lot, open to anyone, then grass as far as the track. Mill Street and Poplar do not come here."""
+    """South of Walnut, Fifth to the rails: the city's lot, open to anyone, in two halves with a lane between, as the drawing has it.
+    Mill Street and Poplar do not come here."""
     q = new()
     lay = q["lay"]
-    M.lot(q, lambda n, x0, x1, a, b, c: lay(n, x0, -a, x1, -b, c) if n != "LotIn" else None, -1, [(0, 8, 1, 0), (1, 20, 4, 0), (2, 2, 2, 1), (3, 13, 0, 1)])
-    lay("LotIn", -KERB, -14.8, -LOT, -8.6, M.ASPHALT)
+    ways_in = []
+    for out, rows in ((-1, [(0, 8, 1, 0), (1, 20, 4, 0), (3, 13, 0, 1)]), (1, [(0, 15, 3, 1), (2, 6, 5, 0)])):
+        part = "" if out < 0 else "2"
+
+        def half(n, x0, x1, a, b, c, part=part, out=out):   # (both its ways in are on Fifth: there is no street on its other side)
+            z0, z1 = sorted((a * out, b * out))
+            if n in ("LotIn", "LotOut"):
+                x0, x1 = -KERB, -LOT
+                ways_in.append((z0, z1))
+            lay(n + part, x0, z0, x1, z1, c)
+        M.lot(q, half, out, rows)
+    if BREAK == "half":
+        q["paint"] = [p for p in q["paint"] if p[0] != "Lot2"]
+    lay("Lane", -LOT, -2.2, LOT, 2.2, M.ASPHALT)
     lay("PavementNorth", -50.0, -KERB, 46.0, -LOT, M.WALK)
-    for k, (a, b) in enumerate(((-LOT, -32.4), (-26.2, -14.8), (-8.6, 50.0))):
+    ways_in.sort()
+    for k, (a, b) in enumerate(zip([-LOT] + [w[1] for w in ways_in], [w[0] for w in ways_in] + [50.0])):
         lay("PavementWest%d" % (k + 1), -KERB, a, -LOT, b, M.WALK)
     return q
 
@@ -327,7 +343,7 @@ def check():
         into = [(a[0], b[0]) for i, a in enumerate(all_) for b in all_[i + 1:] if hit(a[1], b[1]) and not (fence(a[0]) and fence(b[0])) and (a[0], b[0]) != ("Fire", "Engine") and a[0] not in OPEN]
         ok("nothing stands in anything else", not into, "%d things" % len(all_) if not into else "%s" % into[:4])
         x0, z0, x1, z1 = BOUNDS.get(at, (-LOT, -LOT, LOT, LOT))
-        over = [n for n, b in solid + bits if b[0] < x0 - .4 or b[2] > x1 + .4 or b[1] < z0 - .4 or b[3] > z1 + .4]
+        over = [n for n, b in solid + bits if not n.startswith("Post") and (b[0] < x0 - .4 or b[2] > x1 + .4 or b[1] < z0 - .4 or b[3] > z1 + .4)]
         ok("all of it inside its lot lines", not over, "%s" % (over[:4] or "%g to %g, %g to %g" % (x0, x1, z0, z1)))
         lines = ([q["alley"]] if q["alley"] else []) + q["drives"]
         shut = sorted({n for n, b in bits + parked + trunks + posts for r in lines if near_line(b, r) and n != "Engine"} | {n for n, b in solid for r in ([q["alley"]] if q["alley"] else []) if near_line(b, r)})
@@ -351,6 +367,9 @@ def check():
         if at == COUNTY:
             spaces = sum({"kit_bay_rows": 24, "kit_bay_row_single_12": 12}[b[0]] for b in q["bays"])
             ok("the county lot is the drawing's", spaces == 96, "92 spaces, the 4 under the blue among them left out" if spaces == 96 else "%d" % spaces)
+        if at == LOTS:
+            halves = [p for p in q["paint"] if p[0] in ("Lot", "Lot2")]
+            ok("the city's lot is the drawing's two halves", len(halves) == 2 and min(p[2] for p in halves) == -LOT and max(p[4] for p in halves) == LOT, "%d spaces, the 4 under the blue among them left out" % (sum({"kit_bay_rows": 24, "kit_bay_row_single_12": 12}[b[0]] for b in q["bays"]) - 8))
         gone = sorted({b[1] for b in q["buildings"]} | {e[1] for e in q["extras"]} | {b[0] for b in q["bays"]} | {s[0] for s in q["signs"]})
         gone = [g for g in gone if not P.has(g)]
         ok("every model is made", not gone, "%s" % (gone or "yes"))

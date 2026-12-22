@@ -1,0 +1,6 @@
+{"size": [1024, 192], "pieces": [
+{"name": "Dining Hall 0", "rect": [8, 8, 990, 81], "wrap": false, "metres": [10.8, 0.88]},
+{"name": "board's edge", "rect": [8, 112, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "lamp iron", "rect": [72, 112, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "lamp glass", "rect": [136, 112, 20, 14], "wrap": false, "metres": [0.2, 0.14]}
+]}

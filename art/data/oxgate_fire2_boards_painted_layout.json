@@ -1,0 +1,6 @@
+{"size": [1024, 128], "pieces": [
+{"name": "Oxgate Fire House No. 2 0", "rect": [8, 8, 924, 79], "wrap": false, "metres": [8.4, 0.72]},
+{"name": "board's edge", "rect": [952, 8, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "lamp iron", "rect": [952, 56, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "lamp glass", "rect": [8, 104, 20, 14], "wrap": false, "metres": [0.2, 0.14]}
+]}

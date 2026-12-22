@@ -1,0 +1,15 @@
+{
+  "models": {
+    "oxgate_dining_boards_painted": {
+      "lit": {
+        "image": [1024, 192],
+        "share": 0.6,
+        "lamp": "#ffd08a",
+        "power": 1.4,
+        "windows": [
+          [136, 112, 156, 126]
+        ]
+      }
+    }
+  }
+}

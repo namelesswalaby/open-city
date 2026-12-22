@@ -1,0 +1,35 @@
+{
+  "bytes": 114500,
+  "triangles_drawn": 114,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 228,
+  "images": [
+    {
+      "size": [
+        256,
+        704
+      ],
+      "png_bytes": 103145,
+      "video_memory_rgba8_kb": 939,
+      "video_memory_bc1_kb": 117
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "kit_dormitory_painted_b_far",
+  "file": "mods/base/models/kit_dormitory_painted_b_far.glb",
+  "blender": "5.3.0",
+  "notes": "From far off: the same picture a quarter the size, one surface. No solid shape."
+}

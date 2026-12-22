@@ -5,8 +5,9 @@
 [ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
 [ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_bike_rack.glb" id="kit_bike_rack"]
-[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_campus_chapel.glb" id="oxgate_campus_chapel"]
-[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_chapel_boards.glb" id="oxgate_chapel_boards"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_campus_bollard_painted.glb" id="oxgate_campus_bollard_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_campus_chapel_painted.glb" id="oxgate_campus_chapel_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_chapel_boards_painted.glb" id="oxgate_chapel_boards_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/oxgate_old_main_boards.glb" id="oxgate_old_main_boards"]
 [ext_resource type="PackedScene" path="res://mods/base/models/oxgate_old_main_painted.glb" id="oxgate_old_main_painted"]
 
@@ -41,9 +42,9 @@ size = Vector2(3.1, 85.9)
 color = Color(0.553, 0.553, 0.533, 1)
 
 [node name="PathOldMain" type="Node3D" parent="Paint"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48.7, 0, 34.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48.7, 0, 31.85)
 script = ExtResource("paint")
-size = Vector2(2.6, 9.0)
+size = Vector2(2.6, 14.3)
 color = Color(0.553, 0.553, 0.533, 1)
 
 [node name="PathChapel" type="Node3D" parent="Paint"]
@@ -71,7 +72,7 @@ metadata/wide = 14
 metadata/about = "Old Main, 1884: the clock is right twice a day on each of its four sides"
 metadata/stairs = true
 
-[node name="Chapel" parent="Buildings" instance=ExtResource("oxgate_campus_chapel")]
+[node name="Chapel" parent="Buildings" instance=ExtResource("oxgate_campus_chapel_painted")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.0, 0, 2.5)
 metadata/pad = "Chapel"
 metadata/walk_in = true
@@ -85,12 +86,20 @@ metadata/about = "The chapel: weddings booked to 2034"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50.0, 0, 0.0)
 metadata/pad = false
 
-[node name="BoardsChapel" parent="Buildings" instance=ExtResource("oxgate_chapel_boards")]
+[node name="BoardsChapel" parent="Buildings" instance=ExtResource("oxgate_chapel_boards_painted")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.0, 0, 2.5)
 metadata/pad = false
 
 [node name="Bikes1" parent="Buildings" instance=ExtResource("kit_bike_rack")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.4, 0, 36.6)
+metadata/pad = false
+
+[node name="Post1" parent="Buildings" instance=ExtResource("oxgate_campus_bollard_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47.0, 0, 38.4)
+metadata/pad = false
+
+[node name="Post2" parent="Buildings" instance=ExtResource("oxgate_campus_bollard_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.5, 0, 38.4)
 metadata/pad = false
 
 [node name="Lamps" type="Node3D" parent="."]

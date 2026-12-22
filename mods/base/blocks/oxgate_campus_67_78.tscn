@@ -5,12 +5,12 @@
 [ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_bungalow_painted_b.glb" id="kit_bungalow_painted_b"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_bungalow_painted_c.glb" id="kit_bungalow_painted_c"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_fire_house.glb" id="kit_fire_house"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_fire_house_painted.glb" id="kit_fire_house_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_foursquare_painted_b.glb" id="kit_foursquare_painted_b"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_foursquare_painted_c.glb" id="kit_foursquare_painted_c"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_gable_cottage_painted.glb" id="kit_gable_cottage_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_gable_cottage_painted_c.glb" id="kit_gable_cottage_painted_c"]
-[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_fire2_boards.glb" id="oxgate_fire2_boards"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_fire2_boards_painted.glb" id="oxgate_fire2_boards_painted"]
 
 [node name="oxgate_campus_67_78" type="Node3D"]
 script = ExtResource("block")
@@ -123,7 +123,7 @@ color = Color(0.42, 0.4, 0.36, 1)
 
 [node name="Buildings" type="Node3D" parent="."]
 
-[node name="Fire" parent="Buildings" instance=ExtResource("kit_fire_house")]
+[node name="Fire" parent="Buildings" instance=ExtResource("kit_fire_house_painted")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.6, 0, 24.4)
 metadata/pad = "Fire"
 metadata/walk_in = true
@@ -205,7 +205,7 @@ metadata/front = 7
 metadata/about = "somebody's cousin, then his friends"
 metadata/homes = 1
 
-[node name="BoardsFire" parent="Buildings" instance=ExtResource("oxgate_fire2_boards")]
+[node name="BoardsFire" parent="Buildings" instance=ExtResource("oxgate_fire2_boards_painted")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.6, 0, 24.4)
 metadata/pad = false
 

@@ -4,8 +4,9 @@
 [ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
 [ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
 [ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
-[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_president_boards.glb" id="oxgate_president_boards"]
-[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_president_house.glb" id="oxgate_president_house"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_campus_bollard_painted.glb" id="oxgate_campus_bollard_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_president_boards_painted.glb" id="oxgate_president_boards_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_president_house_painted.glb" id="oxgate_president_house_painted"]
 
 [node name="oxgate_campus_72_78" type="Node3D"]
 script = ExtResource("block")
@@ -45,9 +46,9 @@ size = Vector2(5.2, 9.0)
 color = Color(0.553, 0.553, 0.533, 1)
 
 [node name="PathOldMain" type="Node3D" parent="Paint"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.7, 0, 34.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.7, 0, 31.85)
 script = ExtResource("paint")
-size = Vector2(2.6, 9.0)
+size = Vector2(2.6, 14.3)
 color = Color(0.553, 0.553, 0.533, 1)
 
 [node name="PathGarden" type="Node3D" parent="Paint"]
@@ -58,7 +59,7 @@ color = Color(0.553, 0.553, 0.533, 1)
 
 [node name="Buildings" type="Node3D" parent="."]
 
-[node name="President" parent="Buildings" instance=ExtResource("oxgate_president_house")]
+[node name="President" parent="Buildings" instance=ExtResource("oxgate_president_house_painted")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.0, 0, 2.5)
 metadata/pad = "President"
 metadata/walk_in = true
@@ -68,8 +69,20 @@ metadata/deep = 10
 metadata/wide = 14
 metadata/about = "The president's house: offices now, and one bedroom nobody mentions"
 
-[node name="BoardsPresident" parent="Buildings" instance=ExtResource("oxgate_president_boards")]
+[node name="BoardsPresident" parent="Buildings" instance=ExtResource("oxgate_president_boards_painted")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.0, 0, 2.5)
+metadata/pad = false
+
+[node name="Post1" parent="Buildings" instance=ExtResource("oxgate_campus_bollard_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38.4, 0, -49.88)
+metadata/pad = false
+
+[node name="Post2" parent="Buildings" instance=ExtResource("oxgate_campus_bollard_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38.4, 0, -48.5)
+metadata/pad = false
+
+[node name="Post3" parent="Buildings" instance=ExtResource("oxgate_campus_bollard_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38.4, 0, -47.0)
 metadata/pad = false
 
 [node name="Lamps" type="Node3D" parent="."]

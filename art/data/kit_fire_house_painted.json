@@ -1,0 +1,35 @@
+{
+  "bytes": 758856,
+  "triangles_drawn": 464,
+  "surfaces_drawn": 2,
+  "triangles_solid": 1656,
+  "vertices_drawn": 936,
+  "images": [
+    {
+      "size": [
+        1024,
+        3136
+      ],
+      "png_bytes": 626050,
+      "video_memory_rgba8_kb": 16725,
+      "video_memory_bc1_kb": 2091
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "kit_fire_house_painted",
+  "file": "mods/base/models/kit_fire_house_painted.glb",
+  "blender": "5.3.0",
+  "notes": "The campus fire house, painted: limestone ground floor with two arched engine bays, brick upper floor, a crest with a blank tablet, the hose tower, the apparatus hall with lockers and pole, the watch office. One role, `painted`, in its own colours: not for a block to tint. The rooms are a part of their own, `inside`. Same solid shape as kit_fire_house."
+}

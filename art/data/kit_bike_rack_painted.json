@@ -1,0 +1,35 @@
+{
+  "bytes": 25764,
+  "triangles_drawn": 148,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 296,
+  "images": [
+    {
+      "size": [
+        1024,
+        256
+      ],
+      "png_bytes": 11482,
+      "video_memory_rgba8_kb": 1365,
+      "video_memory_bc1_kb": 171
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "kit_bike_rack_painted",
+  "file": "mods/base/models/kit_bike_rack_painted.glb",
+  "blender": "5.3.0",
+  "notes": "The bike rack: five park-green inverted U hoops on two steel rails (4.0 x 0.77 x 0.86 m). One role, `painted`, in its own colours: not for a block to tint. No solid shape, as kit_bike_rack."
+}

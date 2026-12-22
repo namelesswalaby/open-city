@@ -5,9 +5,10 @@
 [ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
 [ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_bike_rack.glb" id="kit_bike_rack"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_lecture_hall.glb" id="kit_lecture_hall"]
-[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_agronomy_boards.glb" id="oxgate_agronomy_boards"]
-[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_rhetoric_boards.glb" id="oxgate_rhetoric_boards"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_lecture_hall_painted.glb" id="kit_lecture_hall_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_agronomy_boards_painted.glb" id="oxgate_agronomy_boards_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_campus_bollard_painted.glb" id="oxgate_campus_bollard_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_rhetoric_boards_painted.glb" id="oxgate_rhetoric_boards_painted"]
 
 [node name="oxgate_campus_69_78" type="Node3D"]
 script = ExtResource("block")
@@ -71,7 +72,7 @@ color = Color(0.553, 0.553, 0.533, 1)
 
 [node name="Buildings" type="Node3D" parent="."]
 
-[node name="Agronomy" parent="Buildings" instance=ExtResource("kit_lecture_hall")]
+[node name="Agronomy" parent="Buildings" instance=ExtResource("kit_lecture_hall_painted")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0.0, 0, -26.0)
 metadata/pad = "Agronomy"
 metadata/walk_in = true
@@ -81,7 +82,7 @@ metadata/deep = 5
 metadata/wide = 8
 metadata/about = "Agronomy Hall: corn, mostly"
 
-[node name="Rhetoric" parent="Buildings" instance=ExtResource("kit_lecture_hall")]
+[node name="Rhetoric" parent="Buildings" instance=ExtResource("kit_lecture_hall_painted")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0, 20.0)
 metadata/pad = "Rhetoric"
 metadata/walk_in = true
@@ -91,11 +92,11 @@ metadata/deep = 5
 metadata/wide = 8
 metadata/about = "Rhetoric Hall: the argument about its roof is in year six"
 
-[node name="BoardsAgronomy" parent="Buildings" instance=ExtResource("oxgate_agronomy_boards")]
+[node name="BoardsAgronomy" parent="Buildings" instance=ExtResource("oxgate_agronomy_boards_painted")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0.0, 0, -26.0)
 metadata/pad = false
 
-[node name="BoardsRhetoric" parent="Buildings" instance=ExtResource("oxgate_rhetoric_boards")]
+[node name="BoardsRhetoric" parent="Buildings" instance=ExtResource("oxgate_rhetoric_boards_painted")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0, 20.0)
 metadata/pad = false
 
@@ -105,6 +106,26 @@ metadata/pad = false
 
 [node name="Bikes2" parent="Buildings" instance=ExtResource("kit_bike_rack")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.0, 0, 3.0)
+metadata/pad = false
+
+[node name="Post1" parent="Buildings" instance=ExtResource("oxgate_campus_bollard_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -49.88, 0, 38.4)
+metadata/pad = false
+
+[node name="Post2" parent="Buildings" instance=ExtResource("oxgate_campus_bollard_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48.5, 0, 38.4)
+metadata/pad = false
+
+[node name="Post3" parent="Buildings" instance=ExtResource("oxgate_campus_bollard_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -47.0, 0, 38.4)
+metadata/pad = false
+
+[node name="Post4" parent="Buildings" instance=ExtResource("oxgate_campus_bollard_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47.0, 0, 38.4)
+metadata/pad = false
+
+[node name="Post5" parent="Buildings" instance=ExtResource("oxgate_campus_bollard_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.5, 0, 38.4)
 metadata/pad = false
 
 [node name="Lamps" type="Node3D" parent="."]
