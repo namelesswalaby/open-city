@@ -46,10 +46,10 @@ With any one of the nine new road bridges shut, every part of town still reaches
 
 ## The districts nobody had drawn
 
-`python tools/plan_oxgate_districts.py --draw` draws them and checks them (`PLAN_DISTRICTS: PASS`): 81 new streets, 58 km of them, 4,763 homes and 50 other places. A home here is a place to live, not a building; there are 2,662 lots.
+`python tools/plan_oxgate_districts.py --draw` draws them and checks them (`PLAN_DISTRICTS: PASS`): 81 new streets, 58 km of them, 4,749 homes and 50 other places. A home here is a place to live, not a building; there are 2,652 lots.
 
 - **It thins out.** 10 homes to a built-up hectare near downtown, then 8, 3 and 2. The usual lot goes from 840 m2 to 2,000 m2, half an acre.
-- **Not only houses.** 61% of the homes share a building: 492 duplexes, 178 fourplexes, 79 rows of five and 69 blocks of twelve flats.
+- **Not only houses.** 61% of the homes share a building: 494 duplexes, 176 fourplexes, 79 rows of five and 69 blocks of twelve flats.
 - **Everyone can park.** Every home has at least one space, every place has room for the cars it draws, and every car park has a way in.
 - **Behind the streets**: allotments, garages, greens, overgrown lots, woods, hay and pasture.
 - **The freight railway** has a crossing at least every 1.6 km.
@@ -211,9 +211,9 @@ Twelve piles of what the lorries left, 161 loose pieces: steel tube, timber, con
 
 12.5 km: the college to Gully's along both sides of Main, down past the mall to the fairgrounds' gate, and back up the east side. A short stretch across the college's front joins the ends, so with any one stretch shut you can still walk between all three.
 
-- **Kept from the cars**: at least 5 m of grass and trees between the path and any car, all the way.
+- **Kept from the cars**: at least 5 m between the path and any road, driveway or parked car, but where it crosses one.
 - **Lit**: a lamp every 27 m, 464 of them.
-- **Crossings**: 20. Nine have their own lights, on Main, the mile roads and Bottom Road. Eleven are raised, on the small streets.
+- **Crossings**: it meets a road 27 times, and every one is protected. Ten have their own lights, on Main, the mile roads, Bottom Road and the mall's drive. Seventeen are raised, on the smaller streets.
 - **Behind Gully's and by the mall**, Thirteenth Street stops being a street. It becomes a 6 m lane for the strip's deliveries and staff, with the path beside it. The lots keep their edges.
 - **By the hospital and by the mall**, University Avenue and Court Street keep their two lanes, and lose the parking and one pavement to the path. Ambulances come in from Station Street, which does not change.
 - **On the strip**, the businesses near the lights that have no driveway on the highway are reached by that lane.
@@ -234,7 +234,7 @@ Proposed. Nothing starts until walaby says so, but for the one block of Main he 
 | **8** | The highway's shops, the truck stop and the elevator | 15 places | drive in from the north through a town |
 | **9** | The north side and the old village | 141 squares, 1,351 homes | |
 | **10** | The south side and the fairgrounds, after the south shore | 88 squares, 733 homes | race on the dirt track |
-| **11** | The east side, from the hospital outward, each part with its stretch of the path | 457 squares, 2,636 homes | |
+| **11** | The east side, from the hospital outward, each part with its stretch of the path | 457 squares, 2,622 homes | |
 | **12** | The second college, and the last of the path | 11 squares, 43 homes | |
 | **13** | The railways and the station | 10.8 km of passenger line | ride to Port Accord |
 | **14** | The river homes, then the other home plots, a lane at a time | 157 and 272 squares, 288 homes | |
@@ -244,7 +244,7 @@ Proposed. Nothing starts until walaby says so, but for the one block of Main he 
 ## The cost
 
 - **Time and tokens: not known.** Nothing this size has been built and metered here. The first block is timed and metered, and this table gets its numbers from that.
-- **Homes**: 5,057 with the plots and the river. About 700 squares of streets and homes, and 1,127 of water. Oxgate has 295 squares in the game today.
+- **Homes**: 5,043 with the plots and the river. About 700 squares of streets and homes, and 1,127 of water. Oxgate has 295 squares in the game today.
 - **Models to make for homes**: the fourplex, the row of five, and the six houses with rooms. The other kinds have a model already.
 - **Models to make for the rest**: the bridge, a jetty, the park's twelve kinds of piece, and a few of the shops. The others were matched by name to models we have; nobody has looked at each one in its place.
 - **Frame time**: not known for any of it. The game draws what is near, so what counts is the busiest spot. That is Main, which is why it is measured first.

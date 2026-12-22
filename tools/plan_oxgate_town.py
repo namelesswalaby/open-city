@@ -154,10 +154,10 @@ GATE = (-6060.0, 9640 - 25 * 310 / 590)     # the fairgrounds' gate for people, 
 # The students' path, a loop: the north side of Main from the second college to Gully's, down past the mall, the fairgrounds'
 # gate, and back up the east side; and the south side of Main.
 PATH = [
-    ("North side of Main", [(-3150, 7780), (-3330, 7830), (-3620, 7800), (-3900, 7855), (-4250, 7840), (-4520, 7830), (-4830, 7845), (-5200, 7805), (-5560, 7850), (-5850, 7848), (-6050, 7848), (-6200, 7850), (-6300, 7850), (-6335, 7848), (-6348, 7825), (-6350, 7790)]),
-    ("South side of Main", [(-3150, 7870), (-3290, 8010), (-3560, 8065), (-3860, 8050), (-4300, 8045), (-4640, 8090), (-5050, 8055), (-5420, 8100), (-5760, 8060), (-5950, 8050), (-6348, 8050)]),
-    ("Past Gully's and the mall", [(-6350, 7790), (-6350, 7850), (-6349, 7950), (-6348, 8050), (-6350, 8250), (-6350, 8450), (-6330, 8640), (-6290, 8900), (-6330, 9180), (-6240, 9430), (-6130, 9560), GATE]),
-    ("Up the east side", [GATE, (-5800, 9500), (-5350, 9440), (-4900, 9505), (-4480, 9420), (-4060, 9450), (-3780, 9330), (-3560, 9080), (-3600, 8760), (-3500, 8480), (-3560, 8240), (-3430, 8100), (-3290, 8010)]),
+    ("North side of Main", [(-3150, 7780), (-3330, 7830), (-3620, 7800), (-3900, 7855), (-4250, 7840), (-4520, 7830), (-4830, 7845), (-5200, 7805), (-5560, 7850), (-5850, 7848), (-5900, 7845), (-5950, 7843.5), (-6050, 7843.5), (-6200, 7843.5), (-6300, 7843.5), (-6335, 7843), (-6347, 7825), (-6347.5, 7790)]),
+    ("South side of Main", [(-3150, 7870), (-3290, 8010), (-3560, 8065), (-3860, 8050), (-4300, 8045), (-4640, 8090), (-5050, 8055), (-5420, 8100), (-5760, 8060), (-5850, 8050), (-5900, 8045), (-5950, 8043.5), (-6150, 8043.5), (-6347.5, 8043.5)]),
+    ("Past Gully's and the mall", [(-6347.5, 7790), (-6347.5, 7850), (-6347.5, 7950), (-6347.5, 8043.5), (-6347.5, 8250), (-6347.5, 8370), (-6346, 8450), (-6341, 8540), (-6330, 8640), (-6290, 8900), (-6330, 9180), (-6240, 9430), (-6130, 9560), GATE]),
+    ("Up the east side", [GATE, (-5985, 9600), (-5937, 9578), (-5926, 9550), (-5915, 9522), (-5870, 9500), (-5800, 9488), (-5350, 9440), (-4900, 9505), (-4480, 9420), (-4060, 9450), (-3780, 9330), (-3560, 9080), (-3600, 8760), (-3500, 8480), (-3560, 8240), (-3430, 8100), (-3290, 8010)]),
     ("Across the college's front", [(-3150, 7780), (-3128, 7800), (-3120, 7835), (-3132, 7858), (-3150, 7870)]),
 ]
 if BREAK == "short":                        # Codex's: the north side stops 62 m before the college
@@ -167,7 +167,7 @@ if BREAK == "campus":                       # the two sides of Main end 90 m apa
 if BREAK == "fence":                        # the path stops 7 m short of the fairgrounds
     PATH[2:4] = [(n, [(-6060, 9620) if q == GATE else q for q in l]) for n, l in PATH[2:4]]
 if BREAK == "path":                         # it runs through the hospital
-    PATH[0] = (PATH[0][0], PATH[0][1][:-6] + [(-6050, 7848), (-6240, 7730), (-6345, 7850), (-6350, 7790)])
+    PATH[0] = (PATH[0][0], PATH[0][1][:-6] + [(-6050, 7848), (-6240, 7730), (-6345, 7850), (-6347.5, 7790)])
 if BREAK == "mirror":
     PATH[1] = (PATH[1][0], [(x, 15900 - z) for x, z in PATH[0][1]])
 if BREAK == "far":
@@ -277,7 +277,7 @@ def study():
     far = lambda q, k: min(W.D.seg_dist(q, q, a, b) for a, b in zip(PATHS[k][1], PATHS[k][1][1:]))
     ends = [(PATHS[k][0], q, min(far(q, m) for m in range(len(PATHS)) if m != k)) for k in range(len(PATHS)) for q in (PATHS[k][1][0], PATHS[k][1][-1])]
     fence = lambda name: [(a, b) for n, _, q in PLACES if n == name for a, b in zip(q, q[1:] + q[:1])]
-    want = [("the fairgrounds' fence", fence("Fairgrounds")), ("the college", fence("Second college")), ("Gully's", [((-6350, 7790), (-6350, 7850))])]
+    want = [("the fairgrounds' fence", fence("Fairgrounds")), ("the college", fence("Second college")), ("Gully's", [((-6347.5, 7790), (-6347.5, 7850))])]
     touch = [[k for k in range(len(PATHS)) if min(W.D.seg_dist(c, d, a, b) for c, d in zip(PATHS[k][1], PATHS[k][1][1:]) for a, b in q) < 1] for _, q in want]
     lost = [n for (n, _), t in zip(want, touch) if not t]
     meets = {(k, m) for k in range(len(PATHS)) for m in range(len(PATHS)) if k != m and min(far(PATHS[k][1][0], m), far(PATHS[k][1][-1], m)) < 1}

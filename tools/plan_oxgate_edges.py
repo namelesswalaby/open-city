@@ -5,7 +5,7 @@ each part of the town comes to, for the build order. A drawing: nothing in the g
 
     python tools/plan_oxgate_edges.py            the checks (PLAN_EDGES: PASS or FAIL)
     python tools/plan_oxgate_edges.py --draw     and art/map/oxgate_{plots,lane,river_homes,newer_bridge,theme_park,path}.png
-    --break=small | bare | sealed | dark | low | steep | flood | pile | squeeze | open     made faults, each must FAIL
+    --break=small | bare | sealed | dark | low | steep | flood | pile | squeeze | open | unguarded | bell     made faults, each must FAIL
 """
 import math
 import os
@@ -246,16 +246,82 @@ def ways_net(shut_x=None):
     return e, key
 
 
-def crossings():
-    """Where the students' path meets a road: (road, x, z, how it is protected)."""
-    out = {}
-    for n, q in [(w["name"], [p[:2] for p in w["run"]]) for w in G.MAP["ways"]] + [(n, q) for _, n, _, q in D.ROADS]:
+def roads():
+    """Every road the path could meet: (name, its line, half its width). Those there are now, the signed streets of the
+    crossroads, the new ones and the drives. By the hospital and the mall the signed streets are as BANDS redraws them."""
+    import plan_oxgate_crossroads as C
+    out = [(w["name"], [tuple(p[:2]) for p in w["run"]], 4.5) for w in G.MAP["ways"]] + [(n, q, 3.25) for _, n, _, q in D.ROADS]
+    for s in C.street_list():
+        q = [tuple(p) for p in s["line"]]
+        if s["kind"] != "street" or s["name"] == "Thirteenth Street" or max(p[0] for p in q) < -6400:
+            continue                            # (Thirteenth is the lane, below)
+        if s["name"] in ("University Avenue", "Court Street"):
+            q = [(x, z + 4) for x, z in q]
+        if q[0] == (-6150, 8050):                # the mall's drive starts from Court Street, wherever that lies
+            q[0] = (-6150, 8054)
+        out.append((s["name"], q, 7.0 if s["name"] == "Mall Drive" else 3.5))
+    return out + [("the strip's lane", [(-6357.5, 7550), (-6357.5, 8450)], 3.0)] + [("a drive, " + n, q, w) for n, w, q in D.DRIVES]
+
+
+# Where the path is protected, each written down by hand and held against every road it really meets: (road, x, z, how).
+LIGHTS, RAISED = "its own lights", "a raised crossing"
+PROTECTED = [
+    ("Cemetery Lane", -4349, 8049, RAISED), ("Cemetery Lane", -3697, 9263, RAISED), ("Court Street", -6348, 8054, RAISED),
+    ("Lab Street", -3574, 7801, RAISED), ("Main Street East", -3215, 7950, LIGHTS), ("Mall Drive", -6348, 8250, LIGHTS),
+    ("Mallow Street", -5023, 7821, RAISED), ("Maple Street", -6348, 8450, RAISED), ("Mercer Street", -5750, 8061, RAISED),
+    ("Pond Lane", -4289, 7838, RAISED), ("Pond Lane", -3868, 7852, RAISED), ("Post Street", -5750, 7851, RAISED),
+    ("Rush Street", -5344, 7819, RAISED), ("Seventeenth Street", -5950, 7844, RAISED), ("Seventeenth Street", -5950, 8044, RAISED),
+    ("Sixteenth Street", -6050, 7844, RAISED), ("Tern Street", -5150, 8063, RAISED), ("University Avenue", -6348, 7854, RAISED),
+    ("Viaduct Street East", -6309, 8750, RAISED), ("col_-2_2", -3250, 7816, LIGHTS), ("col_-2_2", -3250, 7984, LIGHTS),
+    ("col_-3_2", -4850, 7844, LIGHTS), ("col_-3_2", -4850, 8072, LIGHTS), ("col_-3_2", -4850, 9501, LIGHTS),
+    ("row_5_1", -6348, 7950, LIGHTS), ("row_6_1", -6140, 9550, LIGHTS), ("row_6_1", -5926, 9550, LIGHTS),
+]
+if BREAK == "unguarded":                    # Codex's: the crossing of Main by Gully's left out
+    PROTECTED = [p for p in PROTECTED if p[0] != "row_5_1"]
+if BREAK == "bell":                         # Codex's: Bell Street run on to the path
+    D.ROADS = [(d, n, k, q[:-1] + [(-5650, 7850)] if n == "Bell Street" else q) for d, n, k, q in D.ROADS]
+
+
+def meetings():
+    """Where the path meets a road, from the lines themselves."""
+    out = []
+    for n, q, _ in roads():
         for _, p in O.PATHS:
             for c in O.cuts(p, q):
-                big = n[:3] in ("row", "col") or n == "Main Street East"
-                if not any(k[0] == n and math.dist(k[1:], c) < 40 for k in out):
-                    out[(n, round(c[0]), round(c[1]))] = "its own lights" if big else "a raised crossing"
-    return out
+                if not any(m[0] == n and math.dist(m[1:], c) < 8 for m in out):
+                    out.append((n, round(c[0]), round(c[1])))
+    return sorted(out)
+
+
+def room():
+    """The least room from the path's edge to any road's, drive's, car park's or home's cars, away from its crossings."""
+    C, grid = 40, {}
+    for _, q in O.PATHS:
+        for a, b in zip(q, q[1:]):
+            for i in range(int(min(a[0], b[0]) // C) - 1, int(max(a[0], b[0]) // C) + 2):
+                for j in range(int(min(a[1], b[1]) // C) - 1, int(max(a[1], b[1]) // C) + 2):
+                    grid.setdefault((i, j), []).append((a, b))
+    homes, _, _, drives, _, _ = D.layout()
+    things = roads() + [("a drive, " + n, q, w) for n, w, q in drives]
+    ring = lambda q: q + q[:1]
+    things += [("parking, " + s[1], ring(D.rect(*p)), 0.0) for s in D.SITES for p in s[5]] + [("cars at a home on " + h["street"], ring(h["cars"]), 0.0) for h in homes]
+    least = (99.0, "nothing", 0, 0)
+    for n, q, h in things:
+        for a, b in zip(q, q[1:]):
+            L = math.dist(a, b)
+            if not L:
+                continue
+            ox, oz = -(b[1] - a[1]) / L * h, (b[0] - a[0]) / L * h
+            for k in range(int(L / 2) + 2):
+                t = min(1.0, k * 2 / L)
+                for sgn in (1, -1) if h else (0,):
+                    p = (a[0] + (b[0] - a[0]) * t + ox * sgn, a[1] + (b[1] - a[1]) * t + oz * sgn)
+                    near = grid.get((int(p[0] // C), int(p[1] // C)))
+                    if near:
+                        r = min(W.D.seg_dist(p, p, *s) for s in near) - 1.75
+                        if r < least[0] and not any(math.dist(p, m[1:3]) < 20 for m in PROTECTED):
+                            least = (r, n, round(p[0]), round(p[1]))
+    return least
 
 
 def study():
@@ -316,10 +382,15 @@ def study():
     kept = min(w for b in BANDS.values() for (a, _), (n, w), (c, _) in zip(b, b[1:], b[2:]) if n == "grass and trees" and {a, c} & {"path"} and {a, c} & {"street", "access lane"})
     ok("the path fits between the signed lots, off the road", not tight and kept >= 4.5, "22 m between them; %.0f m of grass and trees between it and any car" % kept if not tight else "%s wants %.1f m" % (tight[0], wide[tight[0]]))
     length = sum(math.dist(a, b) for _, q in O.PATHS for a, b in zip(q, q[1:]))
-    cross = crossings()
+    met = meetings()
+    bare = ["%s at (%d, %d)" % m for m in met if not any(p[0] == m[0] and math.dist(p[1:3], m[1:]) < 12 and p[3] for p in PROTECTED)]
+    idle = ["%s at (%d, %d)" % p[:3] for p in PROTECTED if not any(p[0] == m[0] and math.dist(p[1:3], m[1:]) < 12 for m in met)]
+    near = room()
+    cross = {p[:3]: p[3] for p in PROTECTED}
     ok("it is lit all the way", LAMP <= 30, "%.1f km, %d lamps, one every %.0f m" % (length / 1000, length / LAMP, LAMP))
     lights = [k for k, v in cross.items() if "lights" in v]
-    ok("every road it meets has a protected crossing", len(cross) > 0 and all(cross.values()), "%d with their own lights, %d raised" % (len(lights), len(cross) - len(lights)))
+    ok("every road it meets has a protected crossing", met and not bare and not idle, "it meets a road %d times: %d with their own lights, %d raised" % (len(met), len(lights), len(cross) - len(lights)) if not bare and not idle else "; ".join(["bare: " + b for b in bare] + ["no road there: " + b for b in idle])[:300])
+    ok("5 m between it and any car, but at a crossing", near[0] >= 5, "least %.1f m, by %s (%d, %d)" % near)
     print("    lights at: " + "; ".join("%s (%d, %d)" % k for k in sorted(lights)))
     homes, _, _, _, _, _ = D.layout()
     print("  what each part comes to, in 100 m squares with something on them:")
@@ -570,8 +641,21 @@ def draw(all_plots, lines, g, docks, things, cross, foot):
             d.polygon([Q(p) for p in b["poly"]], fill=use.get(b["use"], (196, 192, 186)))
     d.rectangle([*Q((-6361, 7941)), *Q((-6339, 7959))], fill=ROAD)
     d.rectangle([(x1 - x0) * K * S, 60 * S, 1560 * S, 1240 * S], fill=PAPER)
-    for z in (7942, 7946, 7950, 7954):
-        d.rectangle([*Q((-6350, z)), *Q((-6344, z + 2))], fill=(255, 255, 255))
+    signed = [r for r in roads() if r[0] in ("Mall Drive", "Maple Street", "Sixteenth Street", "Seventeenth Street", "University Avenue", "Court Street")]
+    for n, q, h in signed:
+        if n in ("University Avenue", "Court Street"):
+            q = [q[0], (-6339, q[0][1])]
+        d.line([Q(p) for p in q], fill=ROAD, width=int(2 * h * K * S))
+    for n, q in O.PATHS:
+        d.line([Q(p) for p in q if x0 < p[0] < x1 and z0 < p[1] < z1] or [(0, 0), (0, 0)], fill=COL["path"], width=int(3.5 * K * S))
+    d.rectangle([(x1 - x0) * K * S, 60 * S, 1560 * S, 1240 * S], fill=PAPER)
+    for n, x, z, _ in PROTECTED:
+        if x0 < x < x1 - 8 and z0 < z < z1 - 8:
+            wide = next(h for m, _, h in roads() if m == n)
+            up = abs(x + 6348) < 3
+            for k in range(-int(wide), int(wide), 3):
+                a, b = ((x - 3, z + k), (x + 3, z + k + 1.6)) if up else ((x + k, z - 3), (x + k + 1.6, z + 3))
+                d.rectangle([*Q(a), *Q(b)], fill=(255, 255, 255))
     for p, w in (((-6395, 7800), "Gully's"), ((-6240, 7730), "Hospital"), ((-6160, 8245), "Mall"), ((-6250, 7950), "Main Street"), ((-6450, 7560), "The highway"), ((-6100, 7650), "Station Street")):
         d.text(Q(p), w, INK, font(14, True), anchor="mm", stroke_width=2 * S, stroke_fill=(255, 255, 255))
     y = 90

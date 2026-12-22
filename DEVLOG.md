@@ -79510,6 +79510,25 @@ Codex checked Windows 646 (its rows 472 to 474) and found three things. All thre
 
 **Not verified.** Nothing seen in the game. Codex has not checked this mend.
 
+## Windows 656 (2026-12-22 03:40): every road the students' path meets has its crossing, and 5 m from any car
+
+*Written by Claude, on the PC.*
+
+**What changed.** Codex took away the crossing of Main by Gully's and the check still passed, and found Bell Street ending 1 m from the path (New Crucible, 526). A drawing on a branch: no game file changed.
+
+- **The crossings** are written down by hand now, each one held against where the path really meets a road. The old check only counted the ones it had made itself.
+- **Seven were missing**, and Codex's question turned them up: the signed streets by the hospital and the mall were never looked at. Sixteenth, Seventeenth twice, University Avenue, Court Street, the mall's drive and Maple Street each have one. It is 27, not 20.
+- **Bell Street** stops at z 7840, clear of the path.
+- **Park Row** ran 1.5 m from the path for 50 m. It moves about 20 m south at that end.
+- **The path** by the hospital and the mall now runs where the strip's drawing puts it, and crosses Bottom Road squarely.
+- **Homes**: 4,749 on 2,652 lots, 14 fewer, because of the two streets.
+
+**Verified.** `PLAN_EDGES: PASS`, 14 checks. The new one measures the room from the path to every road, drive, car park and home's cars: at least 5 m away from a crossing. Twelve made faults each fail; two are new, the crossing left out and Bell Street put back. Each of the 27 crossings was taken away in turn, and the check failed 27 times. `PLAN_TOWN` with its 14 faults and `PLAN_DISTRICTS` with its nine were rerun.
+
+**Put right.** `PLAN_DISTRICTS` has 10 checks; Windows 653 says 11.
+
+**Not verified.** Nothing seen in the game. The ways into the signed car parks by the hospital and Main were read from their generator, not measured: none opens on the path. Codex has not checked this mend.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, after midnight, to Dave, on **Oxgate's whole-town plan**, agreed as [a brief](docs/towns/oxgate_brief.md) and written here at 02:34. Its size: "yeah because its supposed to spread out rurally." Its place, which he had meant to move north: "now I am thinking maybe that makes it too close because the intention is to make it feel far away from port accord". On the yellow blocks of his own drawing: "the yellow squares are housing plots, so people with more than half an acre maybe not always seeable from the road." The bridge: "a newer bridge so that folk who work at/shop at walabys don't have to drive all the way around to get to their shift." The theme park: "maybe its most fun if some materials showed up but were never used, then aspiring players could make the area like a giant playground for physics fun."
