@@ -1,18 +1,18 @@
 {
-  "bytes": 257828,
-  "triangles_drawn": 1146,
+  "bytes": 297208,
+  "triangles_drawn": 1148,
   "surfaces_drawn": 3,
   "triangles_solid": 1248,
-  "vertices_drawn": 2292,
+  "vertices_drawn": 2296,
   "images": [
     {
       "size": [
         512,
-        512
+        832
       ],
-      "png_bytes": 87654,
-      "video_memory_rgba8_kb": 1365,
-      "video_memory_bc1_kb": 171
+      "png_bytes": 126864,
+      "video_memory_rgba8_kb": 2219,
+      "video_memory_bc1_kb": 277
     }
   ],
   "attributes": [
@@ -28,9 +28,9 @@
       1
     ],
     "wall": [
-      0.724,
-      0.436,
-      0.218
+      0.707,
+      0.424,
+      0.212
     ]
   },
   "model": "kit_shopfront_wide_20_painted",

@@ -1,0 +1,45 @@
+{
+  "model": "park_steel_tube_long",
+  "file": "mods/base/models/park_steel_tube_long.glb",
+  "bytes": 23904,
+  "blender": "5.3.0",
+  "built": "2026-12-22",
+  "build_seconds": 0.08,
+  "triangles": 400,
+  "size_m": [
+    0.64,
+    5.21,
+    0.61
+  ],
+  "roles": [
+    "dark",
+    "label",
+    "paint",
+    "primer",
+    "steel",
+    "wood"
+  ],
+  "notes": "Long flanged steel roller-coaster column tube (5.19 m long, 0.56 m flange height, single loose piece grounded at Z = 0). Faded teal-blue steel barrel with red-oxide primer weld collar, welded lateral brace gusset lug, shipping label patch, bolted twelve-sided end flanges with dark pipe bores, and one wooden dunnage chock.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "park_steel_tube_long",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 400,
+      "roles": [
+        "paint",
+        "primer",
+        "steel",
+        "dark",
+        "label",
+        "wood"
+      ]
+    }
+  ]
+}

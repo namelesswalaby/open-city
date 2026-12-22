@@ -1,0 +1,47 @@
+{
+  "model": "park_cable_drum",
+  "file": "mods/base/models/park_cable_drum.glb",
+  "bytes": 29976,
+  "blender": "5.3.0",
+  "built": "2026-12-22",
+  "build_seconds": 0.1,
+  "triangles": 512,
+  "size_m": [
+    0.99,
+    1.642,
+    1.44
+  ],
+  "roles": [
+    "cable",
+    "copper",
+    "label",
+    "mark",
+    "metal",
+    "wood",
+    "wood_dark"
+  ],
+  "notes": "Wooden industrial power-cable drum (1.44 m tall, 0.96 m wide, single loose piece grounded at Z = 0). Twelve-sided timber reel flanges with iron axle bushings, steel tie straps, shipping stencil plate on one cheek, stepped coils of black armoured cable with a loose cut copper-tipped tail trailing to the ground, and a timber wedge chock.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "park_cable_drum",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 512,
+      "roles": [
+        "wood",
+        "wood_dark",
+        "metal",
+        "cable",
+        "label",
+        "mark",
+        "copper"
+      ]
+    }
+  ]
+}
