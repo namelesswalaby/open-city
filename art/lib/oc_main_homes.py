@@ -229,14 +229,21 @@ def sashes(r, st, x0, y0, x1, y1, lights, dress, bars=0):
 
 
 # ---------------------------------------------------------------- the far copy
-def far_copy(k, name, png, tints, shapes, size=(512, 256), density=9.0):
+def one_role(k):
+    """Every face under the one role: the walls carry their own colour, so nothing jumps where the near copy and the far
+    one swap, and the outside is one surface."""
+    k.quads = [(pts, uv, t, "painted") for pts, uv, t, _ in k.quads]
+    return k
+
+
+def far_copy(k, name, png, shapes, size=(512, 256), density=9.0):
     """<name>_far: `shapes` are its few faces, [(four corners as in Skin.quad, how far out to look from, "" or the name of a
-    plain colour), ...]. Each face's picture is taken off the near house by a ray a pixel: paint, tint and baked shade
-    together, so the copy is one surface with its own colours in it."""
+    plain colour), ...]. Each face's picture is taken off the near house by a ray a pixel, paint and baked shade together, and
+    so is where its windows are, for the night."""
     from mathutils import Vector
     from mathutils.bvhtree import BVHTree
     import oc_build as oc
-    small = k.sheet.small()
+    small, lamps = k.sheet.small(), op.lamps_of(k.sheet)[..., 0]
     H, W = small.shape[:2]
     last = len(k.quads) if k.inner is None else k.inner
     verts, tris, of = [], [], []
@@ -266,7 +273,7 @@ def far_copy(k, name, png, tints, shapes, size=(512, 256), density=9.0):
         lo, hi = q.min(0), q.max(0)
         w, h = max(4, round((hi[0] - lo[0]) * density)), max(4, round((hi[1] - lo[1]) * density))
         r = far.place(w, h, hi[0] - lo[0], hi[1] - lo[1], name="face %d" % n)
-        got, miss = np.zeros((r.ny, r.nx, 3), np.float32), np.zeros((r.ny, r.nx), bool)
+        got, miss, glow = np.zeros((r.ny, r.nx, 3), np.float32), np.zeros((r.ny, r.nx), bool), np.zeros((r.ny, r.nx), np.float32)
         for b in range(r.ny):
             for a in range(r.nx):
                 s = p[0] + along * (lo[0] + float(r.X[0, a])) + up * (lo[1] + float(r.Y[b, 0])) + nrm * out
@@ -275,7 +282,7 @@ def far_copy(k, name, png, tints, shapes, size=(512, 256), density=9.0):
                     miss[b, a] = True
                     continue
                 m, c = of[t]
-                P, uv, _, role = k.quads[m]
+                P, uv, _, _ = k.quads[m]
                 A, B, C = (np.array(P[j]) for j in c)
                 e0, e1, e2 = B - A, C - A, np.array(at) - A
                 d00, d01, d11, d20, d21 = e0 @ e0, e0 @ e1, e1 @ e1, e2 @ e0, e2 @ e1
@@ -284,11 +291,13 @@ def far_copy(k, name, png, tints, shapes, size=(512, 256), density=9.0):
                 f = (1 - k1 - k2, k1, k2)
                 u = sum(g * uv[j][0] for g, j in zip(f, c))
                 v = sum(g * uv[j][1] for g, j in zip(f, c))
-                col = small[min(H - 1, max(0, int(v))), int(u) % W] * sum(g * np.asarray(k.colours[m][j]) for g, j in zip(f, c))
-                got[b, a] = col * (rgb(tints[role]) if role in tints else 1)
+                i, j = min(H - 1, max(0, int(v))), int(u) % W
+                got[b, a] = small[i, j] * sum(g * np.asarray(k.colours[m][q]) for g, q in zip(f, c))
+                glow[b, a] = lamps[i, j]
         if miss.any():
             got[miss] = rgb("#2a2520")                       # an open doorway
         r.px[:] = got
+        _far_lamps(r, glow.reshape(r.h, 2, r.w, 2).mean(axis=(1, 3)) > 0.3)
         faces.append((p, r, q - lo))
     far.save(png)
     for f in (op.layout_of(png), png.replace("_sheet", "_guide")):                # nobody paints a far copy by hand: it follows the near one
@@ -304,6 +313,23 @@ def far_copy(k, name, png, tints, shapes, size=(512, 256), density=9.0):
     m.colours = [[np.ones(3)] * 4 for _ in m.quads]
     oc.reset()
     m.make(name, png)
+
+
+def _far_lamps(r, on):
+    """List the lit rectangles of a far picture, given as a mask a pixel each."""
+    sx, sy = r.mw / r.w, r.mh / r.h
+    for y0 in range(on.shape[0]):
+        for x0 in range(on.shape[1]):
+            if not on[y0, x0]:
+                continue
+            x1, y1 = x0, y0
+            while x1 < on.shape[1] and on[y0, x1]:
+                x1 += 1
+            while y1 < on.shape[0] and on[y1, x0:x1].mean() > 0.5:
+                y1 += 1
+            on[y0:y1, x0:x1] = False
+            if x1 - x0 > 1 and y1 - y0 > 1:
+                op.glows(r, x0 * sx, r.mh - y1 * sy, x1 * sx, r.mh - y0 * sy)
 
 
 def add_solid(obj, boxes):
