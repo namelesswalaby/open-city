@@ -67,16 +67,48 @@ def level(top, u):
     return top[0][1] if u < top[0][0] else top[-1][1]
 
 
-def wall(b, along, at, a, c, top, mat, gaps=(), bottom=0.0, t=T, line=None, out=1, solid=True):
+def pieces_of(a, c, bottom, top, gaps):
+    """The pieces of a flat-topped wall, cut in columns or in rows, whichever makes fewer (a
+    long front with its windows in line needs a third as many cut in rows)."""
+    cols = wall_pieces(a, c, bottom, top, gaps)
+    ys = sorted({bottom, top} | {min(max(y, bottom), top) for g in gaps for y in g[2:]})
+    rows = []
+    for y0, y1 in zip(ys, ys[1:]):
+        if y1 - y0 < 1e-6:
+            continue
+        u = a
+        for l, q in sorted((g[0] - g[1] / 2, g[0] + g[1] / 2) for g in gaps if g[2] < y1 - 1e-6 and g[3] > y0 + 1e-6):
+            if l > u + 1e-6:
+                rows.append((u, l, y0, y1))
+            u = max(u, q)
+        if c > u + 1e-6:
+            rows.append((u, c, y0, y1))
+    joined = []                       # the same span in the next row up is one piece
+    for l, q, y0, y1 in rows:
+        k = next((i for i, o in enumerate(joined) if abs(o[0] - l) + abs(o[1] - q) + abs(o[3] - y0) < 1e-6), None)
+        if k is None:
+            joined.append((l, q, y0, y1))
+        else:
+            joined[k] = (l, q, joined[k][2], y1)
+    rows = joined
+    return rows if len(rows) < len(cols) else cols
+
+
+def wall(b, along, at, a, c, top, mat, gaps=(), bottom=0.0, t=T, line=None, out=1, solid=True, seen=True, glazed=()):
     """A wall from a to c whose top may slope (a gable), less its gaps (middle, width, sill,
-    head). line: another material for the inside face; out: which side is outdoors."""
+    head). line: another material for the inside face; out: which side is outdoors.
+    glazed: the gaps that hold a window; the solid wall runs straight across them, so give
+    those windows solid=False."""
+    if glazed and solid:
+        wall(b, along, at, a, c, top, mat, [g for g in gaps if g not in glazed], bottom, t, None, out, True, False)
+        solid = False
     highest = max(y for _, y in top) if isinstance(top, (list, tuple)) else top
     gaps = [g for g in gaps if g[3] > bottom + 1e-6 and g[2] < highest - 1e-6]
     if isinstance(top, (list, tuple)):
         cuts = sorted({a, c} | {u for u, _ in top if a < u < c} | {min(max(g[0] + k * g[1] / 2, a), c) for g in gaps for k in (-1, 1)})
         low = min(y for _, y in top)
         flat = max([bottom] + [g[3] for g in gaps])
-        pieces = [(p0, p1, y0, y1, y1) for p0, p1, y0, y1 in wall_pieces(a, c, bottom, flat, gaps)] if flat < low - 0.01 else []
+        pieces = [(p0, p1, y0, y1, y1) for p0, p1, y0, y1 in pieces_of(a, c, bottom, flat, gaps)] if flat < low - 0.01 else []
         if pieces:                    # one body under the lowest eave, then the gable over it
             pieces += [(p0, p1, flat, level(top, p0), level(top, p1)) for p0, p1 in
                        zip(sorted({a, c} | {u for u, _ in top if a < u < c}), sorted({a, c} | {u for u, _ in top if a < u < c})[1:])]
@@ -92,45 +124,40 @@ def wall(b, along, at, a, c, top, mat, gaps=(), bottom=0.0, t=T, line=None, out=
                 if max(level(top, p0), level(top, p1)) > y + 1e-6:
                     pieces.append((p0, p1, y, max(level(top, p0), y), max(level(top, p1), y)))
     else:
-        pieces = [(p0, p1, y0, y1, y1) for p0, p1, y0, y1 in wall_pieces(a, c, bottom, top, gaps)]
+        pieces = [(p0, p1, y0, y1, y1) for p0, p1, y0, y1 in pieces_of(a, c, bottom, top, gaps)]
 
-    def block(p, mid, thick, material, solid_, seen_):
-        p0, p1, y0, ya, yb = p
+    inside = {("x", 1): "back", ("x", -1): "front", ("z", 1): "right", ("z", -1): "left"}[(along, out)]
+    for p0, p1, y0, ya, yb in pieces:
         if abs(ya - yb) < 1e-6:
-            face(b, along, at, 1)((p0 + p1) / 2, (y0 + ya) / 2, mid, (p1 - p0, ya - y0, thick), material, solid=solid_, seen=seen_)
-            return
+            mid, y = (p0 + p1) / 2, (y0 + ya) / 2
+            c_, s_ = ((mid, y, at), (p1 - p0, ya - y0, t)) if along == "x" else ((at, y, mid), (t, ya - y0, p1 - p0))
+            b.box(c_, s_, mat, solid=solid, seen=seen, faces={inside: line} if line else None)
+            continue
         ring = [(p0, y0), (p1, y0), (p1, yb), (p0, ya)]
         if min(ya, yb) < y0 + 1e-6:
             ring = [(p0, y0), (p1, y0), (p1, yb)] if ya < yb else [(p0, y0), (p1, y0), (p0, ya)]
-        ends = []
-        for d in (mid - thick / 2, mid + thick / 2):
-            ends.append([(u, y, at + d) if along == "x" else (at + d, y, u) for u, y in ring])
-        loft(b, ends[0], ends[1], material, solid=solid_, seen=seen_)
-
-    for p in pieces:
-        if line:
-            block(p, out * 0.02, t - 0.04, mat, False, True)
-            p0, p1, y0, ya, yb = p            # the lining stops short of the corners, or it shows outside
-            q0, q1 = max(p0, a + 0.1), min(p1, c - 0.1)
-            if q1 > q0:
-                slope = (yb - ya) / (p1 - p0)
-                block((q0, q1, y0, ya + slope * (q0 - p0), yb + slope * (q1 - p1)), -out * (t / 2 - 0.02), 0.04, line, False, True)
-            if solid:
-                block(p, 0.0, t, mat, True, False)
-        else:
-            block(p, 0.0, t, mat, solid, True)
+        lo, hi = ([(u, y, at + d) if along == "x" else (at + d, y, u) for u, y in ring] for d in (-t / 2, t / 2))
+        loft(b, lo, hi, mat, solid=solid, seen=seen, a_mat=line if out > 0 else None, b_mat=line if out < 0 else None)
 
 
-def window(b, along, at, out, gap, m, cols=2, rows=2, frame="frame", sill="stone", head="stone", t=T, fw=0.07, glass="glass", lift=0.22):
+def window(b, along, at, out, gap, m, cols=2, rows=2, frame="frame", sill="stone", head="stone", t=T, fw=0.07, glass="glass", lift=0.22, solid=True):
     """The window in a wall's gap: glass set back, a frame, bars, a sill and a lintel."""
     u, w, s, h = gap
     put = face(b, along, at, out)
     y, hh = (s + h) / 2, h - s
     put(u, y, 0.0, (w, hh, 0.04), m[glass])
-    put(u, y, 0.0, (w, hh, 0.12), m[glass], solid=True, seen=False)
-    for k in (-1, 1):
-        put(u + k * (w - fw) / 2, y, 0.02, (fw, hh, 0.12), m[frame])
-        put(u, y + k * (hh - fw) / 2, 0.02, (w - 2 * fw, fw, 0.12), m[frame])
+    if solid:
+        put(u, y, 0.0, (w, hh, 0.12), m[glass], solid=True, seen=False)
+    # the frame, one ring of 32 triangles
+    slot = b.seen._slot(m[frame])
+    rings = []
+    for grow, d in ((0.0, -0.04), (0.0, 0.08), (-fw, 0.08), (-fw, -0.04)):
+        x0, x1, y0, y1 = u - w / 2 - grow, u + w / 2 + grow, s - grow, h + grow
+        rings.append([b.seen._v(*bl((x, yy, at + out * d) if along == "x" else (at + out * d, yy, x))) for x, yy in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))])
+    for ra, rb in zip(rings, rings[1:] + rings[:1]):
+        for i in range(4):
+            j = (i + 1) % 4
+            b.seen.bm.faces.new((ra[i], ra[j], rb[j], rb[i])).material_index = slot
     for i in range(1, cols):
         put(u - w / 2 + w * i / cols, y, 0.02, (fw * 0.8, hh - 2 * fw, 0.09), m[frame])
     for i in range(1, rows):
