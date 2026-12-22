@@ -1,218 +1,294 @@
-"""Oxgate Main at the mile road rear repair garage and covered tow-truck berth (oxgate_filling_garage).
+"""Oxgate: the repair garage and tow berth behind the filling station, painted (`oxgate_filling_garage`).
 
-Asymmetrical small-town American mechanic's repair shop and tow-truck shelter (~24.0 x 13.6 m, +Z yard front):
-  * West-center painted cinder-block two-bay repair shop under a corrugated gable roof and ridge
-    ventilator, featuring an open high-clearance west wrecker bay (4.20 x 3.85 m), an adjacent closed
-    glazed sectional repair bay, an open walk-in mechanic's door (+Z), and an open rear yard door (-Z).
-  * Walkable shop floor holding an orange steel I-beam engine-hoist gantry, mechanic's workbench with
-    vise, blue horizontal air-compressor tank, and steel parts shelving.
-  * Attached east (+X) high-clearance open-front covered tow-truck parking berth ("the tow truck lives
-    behind") under a sloped galvanized roof with blank dispatch sign_panel fascia, safety-yellow column
-    guards, wheel chock stop, tow-chain wall rack, and stacked orange recovery cones (strictly <= 30 x 18 m).
+    python3 art/build.py oxgate_filling_garage
+
+Rattles Found, 1949: painted block under a ribbed tin roof, one bay always open and one door that has not opened since
+the car behind it was promised for Tuesday, and a lean-to where the tow truck lives.
+
+Walls, roofs, hoist, bench, racks, posts and drums are shapes. Block, windows, the shut door, tools, chains, parts and
+lettering are paint.
+
+Game axes (x east, y up, z south), front to the south, zero at the ground floor.
 """
+import math
 import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "lib"))
+sys.path.insert(0, HERE)
 sys.dont_write_bytecode = True
+import numpy as np
 import oc_build as oc
-from oc_game import Build, bl
+import oc_painter as op
+import oc_painter_civic as cv
+from oc_painter_civic import Civic, inner_window, old, outer_window
 
-COLOURS = {
-    "block_grey": "#cfc9bc",
-    "band_orange": "#c94e23",
-    "trim_teal": "#1f5a63",
-    "roof_galv": "#747d86",
-    "door_panel": "#ded9ce",
-    "concrete": "#96928a",
-    "floor_oil": "#7d7a73",
-    "hoist_orange": "#d96220",
-    "comp_blue": "#2b5e8a",
-    "safety_yellow": "#e0ab26",
-    "steel_dark": "#2b3036",
-    "chrome": "#bcc4cc",
-    "glass": "#2c4352",
-    "bulb_warm": "#fff0b8",
-    "sign_panel": "#f3efe2",
+NAME = "oxgate_filling_garage"
+X0, X1, X2, Z0, Z1, T = -11.8, 4.4, 11.6, -6.1, 5.3, 0.28                  # the shop, the berth's far side; rear, front
+S0, S1, H, C = -5.7, 4.9, 4.55, 4.43                                      # the berth, back and front; eaves, ceiling
+RZ, RY, EY, EZ = -0.4, 5.9, 4.56, 5.98                                    # the ridge and the eaves
+BX0, BX1, BY0, BY1 = X1 - 0.02, X2 + 0.26, 4.46, 3.78                     # the lean-to's roof, high side and low
+
+PLAIN = {
+    "teal": "#1f5a63", "orange": "#c4552b", "steel": "#858e94", "iron": "#2a2e32", "yellow": "#d6a42b", "plaster": "#d8d2c1", "lamp": "#fff0c4", "door": "#ddd6c4", "blue": "#2f5c80",
+    "reveal": "#b5afa0", "frame": "#8d969b", "kerb": "#8d897f", "top": "#9a7a52", "wood": "#65472c",
 }
 
-FLOOR_Y = 0.04
-T = 0.28
+
+def paint(b):
+    k = {}
+
+    def block(r):
+        r.blocks(op.NEUTRAL, 0.4, 0.2, 0.012, np.array(op.rgb("#aaa598"), np.float32), vary=0.045, offset=0.5)
+        r.mottle(1.6, 1.0, 0.07)
+        r.shade(r.box(0, 0, r.mw, 0.8) * op.ramp(-r.Y, -0.8, 0.0), op.STAIN, 0.55)
+        cv.runs(r, 24, r.mh, (0.4, 1.7), "#8c857c", 0.35)
+
+    def oily(r):
+        cv.ground(r, "#8b877e", joint=3.0)
+        r.shade(r.noise(0.9, 0.9) > 0.62, "#3a3630", 0.45)
+
+    def bench(r):
+        cv.lined(r, "#5f7a78", "#d9d3c1", 1.4, matchboard=False, rail="#c4552b", top=None, skirting="#2b3336")
+        r.shade(r.box(0, 0, r.mw, 0.9) * (r.noise(0.5, 0.4) > 0.55), op.SOOT, 0.3)
+
+    cv.strips(b, 24, {
+        "block": (4.6, 30, block, "wall", "zero"), "bay": (4.45, 24, bench),
+        "oily": (3.0, 26, oily), "concrete": (1.5, 26, lambda r: cv.ground(r, "#98948b", joint=1.5)),
+        "tin": (2.4, 26, lambda r: cv.seamed(r, "#7c858c", every=0.4, stain="#7a4a2c")),
+        "drum": (0.92, 34, lambda r: (r.fill("#2f5c80"), r.mottle(0.4, 0.4, 0.08), r.fill("#1f3f5a", r.box(0, 0.29, r.mw, 0.33) + r.box(0, 0.59, r.mw, 0.63)), r.shade(r.noise(0.2, 0.3) > 0.7, op.RUST, 0.6)))})
+    for q in ("tin", "drum"):
+        b.paints[q].slide = 0.0
+
+    k["sash"] = outer_window(b, 2.2, 1.4, 5, 3, "#1f5a63", "#b8b2a2", px=40, blinds=(0.0, 0.0), seed=4.0, glow=0.5, joints=0, meet=None, bar=0.035, name="workshop window")
+    k["sash_in"] = inner_window(b, 2.2, 1.4, 5, 3, frame="#1f5a63", wall="#d9d3c1", px=24, meet=None, seed=1.5, name="workshop window inside")
+
+    r = b.piece(3.9, 3.5, 40, name="shut bay door")
+    r.fill("#1f5a63")
+    r.fill("#ddd6c4", r.box(0.15, 0, 3.75, 3.35))
+    r.mottle(1.0, 0.6, 0.06)
+    for i in range(5):
+        y = 0.67 * i
+        r.raised(0.15, y, 3.75, y + 0.67, 0.02)
+        for j in range(4):
+            a = 0.25 + 0.88 * j
+            if i == 2:
+                r.fill("#2c4048", r.box(a, y + 0.12, a + 0.76, y + 0.55))
+                r.light(r.poly([(a + 0.1, y + 0.12), (a + 0.25, y + 0.12), (a + 0.5, y + 0.55), (a + 0.35, y + 0.55)]), "#c9dde2", 0.35)
+            else:
+                r.shade(r.box(a, y + 0.14, a + 0.76, y + 0.16), "#6e675c", 0.6)
+                r.light(r.box(a, y + 0.52, a + 0.76, y + 0.54), "#ffffff", 0.5)
+    r.fill("#26221f", r.box(1.8, 0.2, 2.1, 0.26))
+    r.fill("#f2ead2", r.box(1.35, 1.0, 2.55, 1.28))
+    r.letters("TUESDAY", 1.95, 1.07, 0.15, "#a9322a", thick=0.24, thin=0.17, gap=0.18, serif=False)
+    r.shade(r.box(0, 0, 3.9, 0.7) * op.ramp(-r.Y, -0.7, 0.0), op.STAIN, 0.6)
+    k["shut"] = r
+    r = b.piece(3.9, 3.5, 20, name="shut bay door inside")
+    r.fill("#5f7a78")
+    r.fill("#a9a698", r.box(0.15, 0, 3.75, 3.35))
+    for i in range(5):
+        y = 0.67 * i
+        r.fill("#6c7072", r.box(0.15, y, 3.75, y + 0.05))
+        if i == 2:
+            for j in range(4):
+                r.fill("#b9ccd4", r.box(0.25 + 0.88 * j, y + 0.12, 1.01 + 0.88 * j, y + 0.55))
+    for x in (0.15, 1.05, 1.92, 2.8, 3.67):
+        r.fill("#6c7072", r.box(x, 0, x + 0.08, 3.35))
+    k["shut_in"] = r
+
+    r = b.piece(5.8, 0.54, 48, name="shop sign")
+    cv.signboard(r, "RATTLES FOUND", "#f2ead6", "#c4552b", edge="#1f5a63", second="", serif=False)
+    k["sign"] = r
+    r = b.piece(6.6, 0.46, 46, name="tow sign")
+    r.fill("#c4552b")
+    r.fill("#f2ead6", r.box(0.0, 0.03, 6.6, 0.06) + r.box(0, 0.40, 6.6, 0.43))
+    r.letters("WE COME AND GET YOU", 3.3, 0.115, 0.23, "#f6efdc", thick=0.25, thin=0.18, gap=0.24, serif=False)
+    k["tow"] = r
+
+    r = b.piece(2.7, 1.3, 46, name="tool board")
+    r.fill("#a98656")
+    r.shade((r.X % 0.1 < 0.02) * (r.Y % 0.1 < 0.02) * 1.0, "#5a4428", 0.7)
+    for i in range(8):
+        x, h = 0.18 + 0.15 * i, 0.3 + 0.045 * i
+        r.shade(r.box(x - 0.01, 1.13 - h, x + 0.04, 1.13), "#4a3820", 0.6)
+        r.fill("#8d969b", r.box(x - 0.02, 1.15 - h, x + 0.02, 1.15) + r.oval(x, 1.15, 0.045, 0.045) + r.oval(x, 1.15 - h, 0.04, 0.04))
+    for i in range(5):
+        x = 0.25 + 0.2 * i
+        r.fill(("#a9322a", "#d6a42b")[i % 2], r.box(x - 0.025, 0.28, x + 0.025, 0.42))
+        r.fill("#8d969b", r.box(x - 0.01, 0.1, x + 0.01, 0.28))
+    r.fill("#f2ead2", r.box(1.5, 0.66, 2.55, 1.2))
+    r.letters("LOST", 2.025, 0.98, 0.12, "#26221f", thick=0.24, thin=0.17, gap=0.18, serif=False)
+    r.letters("10 MM", 2.025, 0.76, 0.15, "#a9322a", thick=0.24, thin=0.17, gap=0.18, serif=False)
+    r.fill("#26282b", r.oval(1.8, 0.34, 0.2, 0.2) + r.oval(2.3, 0.34, 0.24, 0.24))
+    r.fill("#a98656", r.oval(1.8, 0.34, 0.15, 0.15) + r.oval(2.3, 0.34, 0.19, 0.19))
+    k["board"] = r
+    r = b.piece(2.8, 0.92, 38, name="workbench")
+    r.fill("#33393d")
+    for i in range(4):
+        a = 0.06 + 0.68 * i
+        for j in range(3 if i % 2 else 1):
+            h = 0.25 if i % 2 else 0.77
+            r.fill("#4b5a5e", r.box(a, 0.08 + 0.27 * j, a + 0.62, 0.08 + 0.27 * j + h - 0.02))
+            r.fill("#aeb6ba", r.box(a + 0.2, 0.08 + 0.27 * j + h - 0.09, a + 0.42, 0.08 + 0.27 * j + h - 0.06))
+    k["bench"] = r
+
+    def parts(q, a, c, y, h, i):
+        x = a + 0.03
+        while x < c - 0.2:
+            w = q.rng.uniform(0.16, 0.38)
+            t = ("#b9925c", "#8a6440", "#c4552b", "#4b5a5e", "#2f5c80", "#d8d2c1")[int(q.rng.integers(6))]
+            u = q.rng.uniform(0.45, 0.8) * h
+            q.fill(t, q.box(x, y, x + w, y + u))
+            if q.rng.random() < 0.6:
+                q.fill("#f2ead2", q.box(x + w * 0.25, y + u * 0.3, x + w * 0.75, y + u * 0.6))
+            x += w + 0.03
+    r = b.piece(3.8, 2.1, 42, name="parts shelves")
+    cv.shelves(r, 0.0, 0.0, 3.8, 2.1, 4, parts, back="#24282b", wood="#858e94")
+    k["parts"] = r
+    r = b.piece(2.4, 1.5, 44, name="tow chains")
+    for x in (0.0,):
+        r.fill("#3a3f43")
+    r.fill("#65472c", r.box(0, 1.3, 2.4, 1.46))
+    for i in range(4):
+        x = 0.35 + 0.56 * i
+        for y in np.arange(0.3 + 0.12 * (i % 2), 1.3, 0.09):
+            r.fill("#d6a42b", r.oval(x, y, 0.045, 0.055))
+            r.fill("#3a3f43", r.oval(x, y, 0.018, 0.03))
+        r.fill("#aeb6ba", r.oval(x, 0.22 + 0.12 * (i % 2), 0.09, 0.1))
+        r.fill("#3a3f43", r.oval(x + 0.02, 0.24 + 0.12 * (i % 2), 0.045, 0.055))
+    k["chains"] = r
+    r = b.piece(1.3, 0.8, 30, name="roof vent")
+    r.fill("#858e94")
+    for y in np.arange(0.1, 0.72, 0.09):
+        r.fill("#444c51", r.box(0.08, y, 1.22, y + 0.045))
+    k["vent"] = r
+
+    b.doors = {}
+    r = b.piece(1.0, 2.25, 36, name="shop door")
+    cv.panel_door(r, "#1f5a63", glass=True)
+    b.doors["door"] = r
+    r = b.piece(1.0, 2.25, 30, name="back door")
+    cv.panel_door(r, "#1f5a63", glass=False)
+    b.doors["iron"] = r
+    b.plains(PLAIN)
+    b.levels, b.casing_role, b.edge_role, b.string = [0.04], "teal", "steel", "steel"
+    return k
+
+
+def lean(x):
+    return BY0 + (BY1 - BY0) * (x - BX0) / (BX1 - BX0)
 
 
 def build():
     oc.reset()
-    shiny = ("glass", "chrome", "roof_galv", "hoist_orange", "comp_blue", "safety_yellow", "bulb_warm")
-    m = {k: oc.mat(k, v, rough=0.28 if k in shiny else 0.86) for k, v in COLOURS.items()}
-    b = Build("oxgate_filling_garage")
-    b.first = m["block_grey"]
+    b = Civic(NAME, cv.Sheet(1024, 1408, seed=1949), [(X0 + 0.1, X1 - 0.1, 0.0, C + 0.02, Z0 + 0.1, Z1 - 0.1)], px=38)
+    k = paint(b)
+    m = b.m
 
-    # Footprint strictly inside 30.0 x 18.0 m (overall ~24.0 x 13.5 m):
-    # Enclosed two-bay shop: x = -11.80 .. +4.40 (16.20 m), z = -6.10 .. +5.30 (11.40 m), eaves 4.55 m
-    # Covered east tow-truck berth: x = +4.40 .. +11.60 (7.20 m), z = -5.70 .. +4.90 (10.60 m), roof 4.38 -> 3.68 m
-    x0, x1, x2 = -11.80, 4.40, 11.60
-    z0, z1 = -6.10, 5.30
-    zt0, zt1 = -5.70, 4.90
-    h_shop = 4.55
+    # --- the ground ---
+    b.pad(X0, X1, Z0, Z1, "oily")
+    b.pad(X1, X2, S0, S1, "concrete")
+    b.pad(-10.35, -5.25, Z1, 6.68, "concrete", edge="kerb", sides="sew")
+    b.pad(1.25, 3.45, Z1, 6.32, "concrete", edge="kerb", sides="sew")
+    b.pad(-5.5, -3.3, Z0 - 1.02, Z0, "concrete", edge="kerb", sides="new")
+    b.pad(-10.12, -8.28, Z0 - 1.02, Z0, "concrete", edge="kerb", sides="new")
+    b.skirt(X0, X1, Z0, Z1, "kerb", up=0.0, down=0.44, out=0.0)
+    b.skirt(X1, X2, S0, S1, "kerb", up=0.04, down=0.4, out=0.0, sides="nse")
 
-    # --- 1. Sunken Footings (y <= 0.00) & Step-Free Walkable Concrete Floors ---
-    b.box((-3.70, -0.22, -0.40), (16.24, 0.44, 11.44), m["concrete"], solid=True)
-    b.box((8.00, -0.20, -0.40), (7.24, 0.40, 10.64), m["concrete"], solid=True)
-    b.box((-7.80, -0.16, 6.00), (5.10, 0.32, 1.36), m["concrete"], solid=True)
+    # --- the shop's walls ---
+    bay, door, back, side = (-7.8, 4.2, 0.0, 3.82), (2.35, 1.3, 0.0, 2.28), (-4.4, 1.25, 0.0, 2.22), (1.6, 1.3, 0.0, 2.25)
+    sash = lambda u: (u, 2.2, 1.15, 2.55, k["sash"], k["sash_in"])
+    old.wall(b, "x", Z1 - T / 2, X0, X1, H, "block", [bay, door], line="bay", out=1, t=T, line_top=C)
+    old.wall(b, "x", Z0 + T / 2, X0, X1, H, "block", [sash(-8.6), back, sash(0.6)], line="bay", out=-1, t=T, line_top=C)
+    old.wall(b, "z", X0 + T / 2, Z0, Z1, H, "block", [sash(-3.1), sash(1.9)], line="bay", out=-1, t=T, line_top=C)
+    old.wall(b, "z", X1 - T / 2, Z0, Z1, H, "block", [side], line="bay", out=1, t=T, line_top=C)
+    b.casing("x", Z1 - T / 2, bay, 1, "teal", t=T)
+    b.casing("z", X1 - T / 2, side, 1, "teal", t=T)
+    old.door(b, "x", Z1 - T / 2, 1, door, m, t=T, hinge=1)
+    old.door(b, "x", Z0 + T / 2, -1, back, m, leaf="iron", t=T)
+    b.show("s", -3.85, 0.05, 0.04, 3.54, Z1 + 0.04, k["shut"])
+    b.show("n", -3.85, 0.05, 0.04, 3.54, Z1 - T - 0.04, k["shut_in"])
+    b.rect("d", X0 + T, X1 - T, Z0 + T, Z1 - T, C, "plaster")
+    b.block((-3.7, 4.22, Z1 + 0.02), (16.2, 0.22, 0.04), "orange", sides="sewud")
+    b.block((-1.9, 4.06, Z1 + 0.09), (5.8, 0.54, 0.08), "teal", pics={"s": k["sign"]}, sides="sewudn")
 
-    b.box((-3.70, FLOOR_Y / 2.0, -0.40), (16.14, FLOOR_Y, 11.34), m["floor_oil"], solid=True)
-    b.box((8.00, FLOOR_Y / 2.0, -0.40), (7.20, FLOOR_Y, 10.60), m["concrete"], solid=True)
-    b.box((-7.80, 0.02, 6.00), (5.10, 0.04, 1.36), m["concrete"], solid=True)
-    b.box((2.35, 0.02, 5.82), (2.20, 0.04, 1.00), m["concrete"], solid=True)
-    b.box((-4.40, 0.02, z0 - 0.52), (2.20, 0.04, 1.00), m["concrete"], solid=True)
+    # --- the roof ---
+    xe, xw, zs, zn = X1 + 0.28, X0 - 0.28, RZ + EZ, RZ - EZ
+    st = dict(under="steel", edge="orange", thick=0.13)
+    b.slope([(xw, EY, zs), (xe, EY, zs), (xe, RY, RZ), (xw, RY, RZ)], "tin", edges=(0, 1, 3), **st)
+    b.slope([(xe, EY, zn), (xw, EY, zn), (xw, RY, RZ), (xe, RY, RZ)], "tin", edges=(0, 1, 3), **st)
+    for x, s in ((X0, -1), (X1, 1)):
+        b.poly([(x, H, Z0), (x, H, Z1), (x, RY - 0.12, RZ)], "block", look=(s, 0, 0))
+    b.block((-5.4, 6.0, RZ), (1.45, 0.66, 1.1), "steel", solid=True, pics={w: k["vent"] for w in "nsew"}, sides="nsew")
+    b.block((-5.4, 6.38, RZ), (1.62, 0.1, 1.26), "iron", sides="nsewud")
 
-    b.box((-3.70, h_shop - 0.12, -0.40), (15.56, 0.10, 10.76), m["door_panel"], solid=True)
+    # --- the tow berth ---
+    b.slope([(BX1, BY1, S1 + 0.28), (BX1, BY1, S0 - 0.24), (BX0, BY0, S0 - 0.24), (BX0, BY0, S1 + 0.28)], "tin", under="steel", edge="steel", thick=0.13, edges=(0, 1, 3))
+    for z in (S0 + 0.36, -0.4, S1 - 0.22):
+        b.block((11.38, 2.0, z), (0.18, 3.2, 0.18), "iron", sides="nsew")
+        b.block((11.38, 0.5, z), (0.3, 0.92, 0.3), "yellow", sides="nsewu")
+        b.hit((11.38, 1.85, z), (0.24, 3.6, 0.24))
+    b.block((11.38, 3.60, -0.4), (0.2, 0.14, 10.4), "iron", sides="ewdns")
+    b.wall("x", S0 + 0.11, X1, 11.29, 0.04, 1.85, -1, "block", "block", t=0.22, solid=True)
+    b.rect("u", X1, 11.29, S0, S0 + 0.22, 1.85, "kerb")
+    b.rect("e", S0, S0 + 0.22, 0.04, 1.85, 11.29, "block")
+    b.block((8.0, 0.13, -4.15), (3.1, 0.18, 0.24), "yellow", solid=True)
+    z = S1 + 0.34
+    a, c = (4.8, lean(4.8) - 0.06), (11.4, lean(11.4) - 0.06)
+    b.picture([(a[0], a[1] - 0.4, z), (c[0], c[1] - 0.4, z), (c[0], c[1] + 0.06, z), (a[0], a[1] + 0.06, z)], k["tow"])
+    b.poly([(a[0], a[1] - 0.4, z - 0.05), (c[0], c[1] - 0.4, z - 0.05), (c[0], c[1] + 0.06, z - 0.05), (a[0], a[1] + 0.06, z - 0.05)], "orange", look=(0, 0, -1))
+    for p, q, w in (((a[0], a[1] - 0.4), (c[0], c[1] - 0.4), (0, -1, 0)), ((a[0], a[1] + 0.06), (c[0], c[1] + 0.06), (0, 1, 0)), ((a[0], a[1] - 0.4), (a[0], a[1] + 0.06), (-1, 0, 0)), ((c[0], c[1] - 0.4), (c[0], c[1] + 0.06), (1, 0, 0))):
+        b.poly([(*p, z), (*q, z), (*q, z - 0.05), (*p, z - 0.05)], "orange", look=w)
+    b.block((8.0, lean(8.0) - 0.2, -0.4), (0.26, 0.12, 1.8), "lamp", sides="nsewd")
+    b.show("e", -3.3, -0.9, 0.5, 2.0, X1 + 0.04, k["chains"])
+    b.block((10.6, 0.065, 3.9), (0.44, 0.05, 0.44), "iron", sides="nsewu")
+    b.turned(10.6, 3.9, [(0.09, 0.17), (0.38, 0.115), (0.55, 0.08), (0.78, 0.035)], ("orange", "lamp", "orange"), n=7, solid=1.0)
 
-    # --- 2. Enclosed Two-Bay Cinder-Block Repair Shop Walls ---
-    # Front (+Z at z1 = +5.30):
-    #   * Open high-clearance Bay 1 at x = -7.80 (4.20 x 3.82 m)
-    #   * Closed sectional Bay 2 opening at x = -1.90 (3.60 x 3.35 m, filled with ribbed sectional door + window row!)
-    #   * Open walk-in mechanic's steel door at x = +2.35 (1.30 x 2.28 m)
-    b.wall("x", z1 - T / 2.0, x0, x1, h_shop, m["block_grey"],
-           gaps=[
-               (-7.80, 4.20, 0.00, 3.82),
-               (-1.90, 3.60, 0.00, 3.35),
-               (2.35, 1.30, 0.00, 2.28),
-           ],
-           thick=T, bottom=FLOOR_Y)
+    # --- the shop inside: the open door up on its rails, the hoist, bench, air, parts ---
+    b.block((-7.8, 3.98, 2.85), (4.1, 0.08, 3.6), "door", sides="nsewud")
+    for x in (-10.15, -5.45):
+        b.block((x, 1.8, -2.2), (0.16, 3.52, 0.16), "orange", solid=True, sides="nsew")
+        b.block((x, 0.11, -2.2), (0.24, 0.14, 1.3), "orange", solid=True)
+    b.block((-7.8, 3.67, -2.2), (4.92, 0.22, 0.18), "orange", solid=True, sides="nsewud")
+    b.block((-7.45, 3.4, -2.2), (0.34, 0.32, 0.26), "iron", sides="nsewd")
+    b.block((-7.45, 2.85, -2.2), (0.04, 0.8, 0.04), "yellow", sides="nsew")
+    b.block((-7.45, 2.42, -2.2), (0.12, 0.14, 0.05), "yellow", sides="nsewd")
+    b.block((-11.09, 0.5, -0.5), (0.82, 0.92, 2.8), "iron", solid=True, pics={"e": k["bench"]}, sides="nse")
+    b.block((-11.07, 0.99, -0.5), (0.88, 0.06, 2.88), "top", sides="nseud")
+    b.block((-10.86, 1.12, 0.5), (0.2, 0.2, 0.34), "blue", sides="nsewu")
+    b.show("e", -1.85, 0.75, 1.3, 2.55, X0 + T + 0.04, k["board"])
+    b.turned(-11.02, -5.2, [(0.12, 0.34), (1.35, 0.34), (1.52, 0.16)], ("drum", "blue"), n=8, solid=0.8)
+    b.block((-11.0, 1.64, -5.2), (0.36, 0.26, 0.3), "iron", solid=True)
+    b.block((3.82, 1.09, -2.6), (0.6, 2.1, 3.8), "iron", solid=True, pics={"w": k["parts"]}, sides="nswu")
+    for x in (-7.8, -1.9, 2.3):
+        b.block((x, C - 0.05, -0.4), (0.26, 0.1, 2.6), "lamp", sides="nsewd")
 
-    # Bay 1 (-7.80): teal steel jambs + retracted overhead sectional door inside
-    for jx1 in (-9.96, -5.64):
-        b.box((jx1, 1.94, z1 + 0.03), (0.14, 3.86, 0.12), m["trim_teal"])
-    b.box((-7.80, 3.90, z1 + 0.03), (4.46, 0.14, 0.12), m["trim_teal"])
-    b.box((-7.80, 3.96, 2.85), (4.10, 0.08, 3.60), m["door_panel"])
+    # --- behind ---
+    for x in (-9.65, -8.75):
+        b.turned(x, Z0 - 0.52, [(0.04, 0.3), (0.96, 0.3)], "drum", n=8, solid=0.8)
 
-    # Bay 2 (-1.90): closed cream ribbed sectional door with glazed eye-level lites!
-    for jx2 in (-3.76, -0.04):
-        b.box((jx2, 1.70, z1 + 0.03), (0.14, 3.38, 0.12), m["trim_teal"])
-    b.box((-1.90, 3.42, z1 + 0.03), (3.86, 0.14, 0.12), m["trim_teal"])
-    b.box((-1.90, 1.69, z1 - T / 2.0), (3.56, 3.32, 0.10), m["door_panel"], solid=True)
-    for ry_rib in (0.68, 1.34, 2.68):
-        b.box((-1.90, ry_rib, z1 - 0.06), (3.54, 0.04, 0.04), m["steel_dark"])
-    for wx_p in (-3.00, -1.90, -0.80):
-        b.box((wx_p, 2.02, z1 - 0.06), (0.86, 0.44, 0.05), m["glass"])
+    notes = ("Oxgate's repair garage and tow berth, 1949: 24 x 13.5 m over all, painted block with its ridge at 5.9 m. One bay stands open, "
+             "4.20 x 3.82 m; the other's door is painted shut. Step free: a front door 1.30 x 2.28 m, a back door 1.25 x 2.22 m and a door "
+             "through to the berth 1.30 x 2.25 m. The berth is clear to 3.5 m for a tow truck. One image, 1024 across, painted by the "
+             "script; the block is the role `wall`, for the game to tint. The workshop is a part of its own, `inside`.")
 
-    # Open front walk-in personnel door (+2.35) swung inward + burnt-orange shop stripe & sign_panel
-    for jxp in (1.66, 3.04):
-        b.box((jxp, 1.16, z1 + 0.03), (0.09, 2.30, 0.10), m["trim_teal"])
-    b.box((2.35, 2.33, z1 + 0.03), (1.48, 0.10, 0.10), m["trim_teal"])
-    b.box((2.94, 1.12, z1 - T - 0.42), (0.06, 2.18, 0.78), m["trim_teal"], solid=True)
-
-    b.box((-3.70, 4.18, z1 + 0.03), (16.24, 0.24, 0.05), m["band_orange"])
-    b.box((-1.80, 4.02, z1 + 0.06), (5.80, 0.52, 0.08), m["trim_teal"])
-    b.box((-1.80, 4.02, z1 + 0.11), (5.56, 0.38, 0.03), m["sign_panel"])
-
-    # Rear (-Z at z0 = -6.10): open rear door at x = -4.40 (1.25 x 2.22 m) + two industrial steel sash windows
-    b.wall("x", z0 + T / 2.0, x0, x1, h_shop, m["block_grey"],
-           gaps=[
-               (-8.60, 2.20, 1.15, 2.55),
-               (-4.40, 1.25, 0.00, 2.22),
-               (0.60, 2.20, 1.15, 2.55),
-           ],
-           thick=T, bottom=FLOOR_Y)
-    for wx_r in (-8.60, 0.60):
-        b.box((wx_r, 1.85, z0 + T / 2.0), (2.14, 1.36, 0.05), m["glass"], solid=True)
-    b.box((-4.40, 2.28, z0 - 0.04), (1.44, 0.10, 0.12), m["steel_dark"])
-    b.box((-3.38, 1.10, z0 - 0.08), (0.76, 2.14, 0.06), m["trim_teal"], solid=True)
-
-    # West (-X at x0 = -11.80) wall with two high shop windows & East (+X at x1 = +4.40) wall with open door into tow berth!
-    b.wall("z", x0 + T / 2.0, z0 + T, z1 - T, h_shop, m["block_grey"],
-           gaps=[(-3.10, 2.20, 1.15, 2.55), (1.90, 2.20, 1.15, 2.55)], thick=T, bottom=FLOOR_Y)
-    for wz_w in (-3.10, 1.90):
-        b.box((x0 + T / 2.0, 1.85, wz_w), (0.05, 1.36, 2.14), m["glass"], solid=True)
-
-    b.wall("z", x1 - T / 2.0, z0 + T, z1 - T, h_shop, m["block_grey"],
-           gaps=[(1.60, 1.30, 0.00, 2.25)], thick=T, bottom=FLOOR_Y)
-
-    # Corrugated galvanized gable roof (ridge along X) + off-center galvanized ridge ventilator hood!
-    b.gable((-3.70, h_shop, -0.40), (16.76, 11.96), 1.30, m["roof_galv"], ridge="x", ends=m["block_grey"])
-    b.box((-5.40, 6.02, -0.40), (1.45, 0.62, 1.10), m["roof_galv"], solid=True)
-    b.box((-5.40, 6.36, -0.40), (1.62, 0.10, 1.26), m["steel_dark"])
-
-    # --- 3. East High-Clearance Open-Front Covered Tow-Truck Berth (x = +4.40 .. +11.60) ---
-    # Three steel H-columns along east edge (x = +11.38, height 3.66 m) with yellow concrete & pipe impact guards!
-    for pz_t in (zt0 + 0.22, -0.40, zt1 - 0.22):
-        b.box((11.38, 1.86, pz_t), (0.18, 3.64, 0.18), m["steel_dark"], solid=True)
-        b.box((11.38, 0.50, pz_t), (0.30, 0.92, 0.30), m["safety_yellow"], solid=True)
-    # Rear windbreak half-wall behind tow-truck berth (z = zt0 + 0.12, height 1.85 m) + yellow wheel-stop chock
-    b.wall("x", zt0 + 0.14, x1, 11.30, 1.85, m["block_grey"], thick=0.22, bottom=FLOOR_Y)
-    b.box((8.00, FLOOR_Y + 0.10, -4.15), (3.10, 0.18, 0.24), m["safety_yellow"], solid=True)
-
-    # Longitudinal steel header beam & sloped corrugated tin roof over tow-truck berth (4.36 -> 3.66 m, 3.66 m clear!)
-    b.box((11.38, 3.62, -0.40), (0.20, 0.18, 10.56), m["steel_dark"], solid=True)
-    b.slab(
-        [(x1 - 0.04, zt0 - 0.24), (x2 + 0.26, zt0 - 0.24), (x2 + 0.26, zt1 + 0.28), (x1 - 0.04, zt1 + 0.28)],
-        3.66,
-        4.48,
-        m["roof_galv"],
-        solid=True,
-        top_y=[4.48, 3.78, 3.78, 4.48],
-        bottom_y=[4.34, 3.66, 3.66, 4.34],
-    )
-    # Blank TOWING / WRECKER SERVICE fascia sign_panel across front eave of tow-truck berth + floodlight!
-    b.beam((4.65, 4.40, zt1 + 0.30), (11.50, 3.74, zt1 + 0.30), 0.10, 0.38, m["band_orange"])
-    b.beam((5.40, 4.33, zt1 + 0.36), (10.75, 3.81, zt1 + 0.36), 0.04, 0.24, m["sign_panel"])
-    b.box((7.90, 4.18, zt1 + 0.42), (0.44, 0.18, 0.16), m["bulb_warm"])
-
-    # Heavy tow-chain & recovery-hook wall rack along shared wall inside tow berth (x = +4.54, z = -1.60) + orange cones
-    b.box((4.54, 1.55, -1.60), (0.16, 0.14, 2.40), m["steel_dark"])
-    for cz_ch in (-2.40, -1.60, -0.80):
-        b.beam((4.58, 1.50, cz_ch), (4.62, 0.55, cz_ch + 0.06), 0.07, 0.07, m["safety_yellow"])
-    # Three nested orange recovery traffic cones beside front-east tow berth column (x = +10.82, z = +3.95)
-    b.box((10.82, FLOOR_Y + 0.03, 3.95), (0.44, 0.05, 0.44), m["steel_dark"], solid=True)
-    b.seen.lathe((10.82, -3.95), [(FLOOR_Y + 0.05, 0.17), (FLOOR_Y + 0.72, 0.05)], 8, m["band_orange"])
-
-    # --- 4. Walkable Shop Interior: Orange Engine-Hoist Gantry, Workbench, Air Compressor & Rear Oil Drums ---
-    # Orange steel A-frame overhead chain-hoist gantry spanning Bay 1 at z = -2.20 (clear headroom 3.45 m!)
-    for gx_h in (-10.15, -5.45):
-        b.box((gx_h, FLOOR_Y + 1.76, -2.20), (0.16, 3.52, 0.16), m["hoist_orange"], solid=True)
-        b.box((gx_h, FLOOR_Y + 0.08, -2.20), (0.24, 0.12, 1.30), m["hoist_orange"], solid=True)
-    b.box((-7.80, FLOOR_Y + 3.56, -2.20), (4.92, 0.22, 0.18), m["hoist_orange"], solid=True)
-    b.box((-7.45, FLOOR_Y + 3.38, -2.20), (0.36, 0.24, 0.26), m["steel_dark"])
-
-    # Heavy steel mechanic's workbench along west wall (-11.10, z = +0.80) + blue air-compressor tank (-11.05, z = -4.30)
-    b.box((-11.05, FLOOR_Y + 0.46, 0.80), (0.82, 0.92, 2.80), m["steel_dark"], solid=True)
-    b.box((-11.05, FLOOR_Y + 0.95, 0.80), (0.88, 0.06, 2.88), m["door_panel"])
-    b.seen.disc(bl((-11.00, FLOOR_Y + 0.46, -4.30)), 0.34, 1.45, m["comp_blue"], axis="y", sides=10)
-    b.box((-11.00, FLOOR_Y + 0.88, -4.15), (0.38, 0.34, 0.44), m["steel_dark"], solid=True)
-    b.box((-11.00, FLOOR_Y + 0.44, -4.30), (0.48, 0.84, 1.40), m["comp_blue"], solid=True, seen=False)
-
-    # Parts shelving along rear-east interior wall (x = +1.40, z = -5.45), leaving clear walk aisle front to back!
-    b.box((1.40, FLOOR_Y + 1.05, -5.42), (3.80, 2.10, 0.62), m["steel_dark"], solid=True)
-    for sy_sh in (0.60, 1.20, 1.80):
-        b.box((1.40, FLOOR_Y + sy_sh, -5.40), (3.66, 0.06, 0.58), m["chrome"])
-
-    # Two blue waste-oil drums on rear exterior concrete pad (x = -9.20, z = z0 - 0.56, no dumpsters!)
-    b.box((-9.20, 0.04, z0 - 0.56), (1.85, 0.08, 0.92), m["concrete"], solid=True)
-    for dx_dr in (-9.65, -8.75):
-        b.seen.disc(bl((dx_dr, 0.52, z0 - 0.56)), 0.29, 0.88, m["comp_blue"], axis="z", sides=10)
-        b.box((dx_dr, 0.52, z0 - 0.56), (0.38, 0.86, 0.38), m["comp_blue"], solid=True, seen=False)
-
-    # Interior ceiling fluorescent strips
-    for lx_g in (-7.80, -1.50, 2.20):
-        b.box((lx_g, h_shop - 0.18, -0.40), (0.24, 0.08, 3.20), m["bulb_warm"])
-
-    notes = (
-        "Oxgate Main at the mile road rear repair garage and tow-truck berth (oxgate_filling_garage, "
-        "asymmetrical 24.0 x 13.5 m footprint inside 30 x 18 m site, +Z yard front): painted cinder-block "
-        "two-bay repair shop under a corrugated galvanized gable roof and ridge ventilator, with an open "
-        "4.20 x 3.82 m high-clearance west wrecker bay, adjacent closed glazed sectional bay, open front "
-        "and rear walk-in doors, orange steel engine-hoist gantry, mechanic's workbench, and blue air "
-        "compressor, joined to a high-clearance east open-front covered tow-truck parking berth with blank "
-        "dispatch sign_panel fascia, yellow column guards, wheel stop, tow-chain rack, and recovery cones. "
-        "Solid collider: solid-colonly."
-    )
-    record = oc.export("oxgate_filling_garage", [b.seen, b.solid], notes=notes)
-    b.solid.obj.hide_render = True
-    b.solid.obj.hide_viewport = True
-    oc.preview("oxgate_filling_garage", record["size_m"])
-    return record
+    def far(f):
+        f.box(X0, X1, 0, H, Z0, Z1, "nsew", proud=0.2, deep=0.3)
+        for x, s in ((X0, -1), (X1, 1)):
+            f.poly([(x, H, Z0), (x, H, Z1), (x, RY - 0.05, RZ)], (s, 0, 0), proud=0.1, deep=0.1)
+        f.poly([(xw, EY, zs), (xe, EY, zs), (xe, RY, RZ), (xw, RY, RZ)], (0, 1, 1), proud=0.05, deep=0.1)
+        f.poly([(xe, EY, zn), (xw, EY, zn), (xw, RY, RZ), (xe, RY, RZ)], (0, 1, -1), proud=0.05, deep=0.1)
+        f.box(-6.12, -4.68, 5.7, 6.42, RZ - 0.55, RZ + 0.55, "nsewu", proud=0.1, deep=0.1)
+        for v in (1, -1):
+            f.poly([(BX1, BY1 - 0.06, S1 + 0.28), (BX1, BY1 - 0.06, S0 - 0.24), (BX0, BY0 - 0.06, S0 - 0.24), (BX0, BY0 - 0.06, S1 + 0.28)], (0, v, 0), proud=0.12, deep=0.12)
+        for v in (1, -1):
+            f.poly([(a[0], a[1] - 0.4, z), (c[0], c[1] - 0.4, z), (c[0], c[1] + 0.06, z), (a[0], a[1] + 0.06, z)], (0, 0, v), proud=0.08, deep=0.08)
+        f.box(X1, 11.29, 0, 1.85, S0, S0 + 0.22, "nseu", proud=0.05, deep=0.05)
+        for z_ in (S0 + 0.36, -0.4, S1 - 0.22):
+            f.box(11.24, 11.52, 0, 3.6, z_ - 0.14, z_ + 0.14, "nsew", proud=0.05, deep=0.1)
+    b.finish(notes, tints={"wall": "#d3ccba"}, shots=(("front", 28, 13, 0.92), ("back", 208, 15, 0.92)), middle=(-0.1, 2.6, -0.2), far=far,
+             eyes=((0.0, 1.7, 18.0, 0), (9.0, 1.7, 13.0, 340), (-7.8, 1.7, 8.0, 0), (-3.0, 1.7, 3.5, 310), (-10.0, 1.7, -4.5, 110), (8.5, 1.7, 3.0, 300), (2.3, 1.7, 4.4, 330), (-4.0, 1.7, -14.0, 185)))
 
 
 if __name__ == "__main__":
