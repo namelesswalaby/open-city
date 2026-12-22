@@ -1,0 +1,78 @@
+{
+  "model": "kit_shopfront_wide_25",
+  "file": "mods/base/models/kit_shopfront_wide_25.glb",
+  "bytes": 199696,
+  "blender": "5.3.1",
+  "built": "2026-12-22",
+  "build_seconds": 0.03,
+  "triangles": 3492,
+  "size_m": [
+    12.0,
+    26.57,
+    13.66
+  ],
+  "roles": [
+    "brick",
+    "brick_dark",
+    "concrete",
+    "counter",
+    "dark",
+    "door",
+    "floor",
+    "glass",
+    "iron",
+    "limestone",
+    "plaster",
+    "roof",
+    "shelf",
+    "sign_panel",
+    "transom",
+    "trim"
+  ],
+  "notes": "As kit_shopfront_wide, 25 m deep in place of 30.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_shopfront_wide_25",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2244,
+      "roles": [
+        "concrete",
+        "floor",
+        "brick_dark",
+        "brick",
+        "plaster",
+        "trim",
+        "glass",
+        "transom",
+        "door",
+        "sign_panel",
+        "limestone",
+        "roof",
+        "iron",
+        "counter",
+        "shelf"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1248,
+      "roles": [
+        "brick"
+      ]
+    }
+  ]
+}

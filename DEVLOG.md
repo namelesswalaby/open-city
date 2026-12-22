@@ -79622,6 +79622,31 @@ The limits are 16.7 ms and 4,150 draw calls. One block by day already takes 2,61
 
 **Not verified.** The check sweeps one line, down the middle of each way in, not the whole width. A real player's body has not been walked through the doors, nor a guest's.
 
+## Windows 662 (2026-12-22 06:23): the first block of Main: its two sides no longer match
+
+*Written by Claude, on the PC.*
+
+**What changed.** On the branch `oxgate/main-block-1`. Dave (New Crucible, 547) saw in the picture from above that the two sides of Main were mirror images, against walaby's rule on symmetry. The shops, their order and their doors are kept.
+
+- **How far back the buildings go**: eight of the sixteen shops are now 20 or 25 m deep, not 30, with yards behind. `art/oxgate_shops_short.py` builds the kit's own shops shorter.
+- **What stands behind**: the apartment building on the north side is now five houses of four flats, at uneven gaps and distances from the street. The signed drawing has one building of 18 flats there; this is 20. The south keeps its apartment building. The residents' cars stand differently on each side.
+- **Trees and cars**: no tree or parked car on Main faces another within 3 m. The two bus stops are at opposite ends. One tree and one parking bay fewer: 115 and 217 on the whole of Main.
+- **End walls**: windows upstairs on all four, and the shop's name painted on three.
+- **Doorways at night**: the shops' own walls and ceilings are lit inside, with the game's lit-window script and no added lamps.
+- `tools/make_oxgate_main.py` has checks for the matching sides and a made fault, `mirror`. `tools/oxgate_main.gd` walks into all five houses, and waits for the city to finish building before it quits: 2 of 4 cold runs without the wait ended with leak errors, none of 4 with it.
+- The plan's sheets were redrawn to match.
+
+**Verified.** `OXGATE_MAIN: PASS`, and its seven faults fail. `OXGATE_MAIN_WALK: PASS`: 16 of 16 shops, five houses and one apartment building, highest step 0.23 m; its six faults fail. Load check `LOAD fixed=311 roaming=77`, no errors. `OXGATE`, `OXGATEFOLK`, `OXGATE_REACTIONS`, `OXGATE_EDGE` and the plan checks (slice, town, districts, edges, crossroads, Wend) pass. `DISTRICTLOOK: PASS`. `OXGATE_SIGHTLINES: FAIL`, on the same two dark frontages on the highway as in Windows 659 and nothing new: Motors 0.21 and Gully's 0.13, where 0.30 is needed.
+
+**What it costs**, at 1920x1080 looking down the block, no traffic or people:
+
+| | Windows 661, two runs | now, seven runs |
+|---|---|---|
+| wet night | 5.4 and 5.5 ms, 1,351 draws | 5.4 to 6.0 ms, 1,595 draws |
+| day | 5.8 and 5.9 ms, 2,649 draws | 5.9 to 7.5 ms, 3,139 draws of 4,150 |
+
+**Not verified.** Which of the additions the 490 more draws by day come from. Frame time with traffic, and the slowest frames. A real player's body through the doors, or a guest's. The rest of Main's trees are still drawn as even fours; each block is to be made uneven when it is built.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, after midnight, to Dave, on **Oxgate's whole-town plan**, agreed as [a brief](docs/towns/oxgate_brief.md) and written here at 02:34. Its size: "yeah because its supposed to spread out rurally." Its place, which he had meant to move north: "now I am thinking maybe that makes it too close because the intention is to make it feel far away from port accord". On the yellow blocks of his own drawing: "the yellow squares are housing plots, so people with more than half an acre maybe not always seeable from the road." The bridge: "a newer bridge so that folk who work at/shop at walabys don't have to drive all the way around to get to their shift." The theme park: "maybe its most fun if some materials showed up but were never used, then aspiring players could make the area like a giant playground for physics fun."

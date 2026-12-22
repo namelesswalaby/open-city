@@ -3,7 +3,7 @@ extends Node
 ## the squares the city builds:
 ##   M1 every shop is walked into from Main: a person's own capsule goes from the pavement through its door to 3 m
 ##      inside with nothing in the way, and under it, every 5 cm, there is a floor and no step up or down over STEP;
-##   M2 each apartment building is walked into the same way, from the street behind;
+##   M2 every building of homes behind (an apartment building, five houses of flats) is walked into the same way, from the street behind;
 ##   M3 a pickup's box goes the length of each alley, Eleventh to Twelfth, and hits nothing that stays put;
 ##   M4 the road along the block wears the town street's look, and the country road's either side of it.
 ##     godot --headless --path . tools/oxgate_main.tscn -- --solo --map=base:region
@@ -13,6 +13,7 @@ extends Node
 ## building's door, M1 and M2: the building's own floor cannot be cut in a run, so these change what the sweep reads).
 
 const SQUARES := {"oxgate_main_1n": Vector2i(-66, 79), "oxgate_main_1s": Vector2i(-66, 80)}
+const HOMES := {"oxgate_main_1n": 5, "oxgate_main_1s": 1}
 const STEP := 0.3
 const FIXED := 1            # walls and ground, and cars too: so traffic and walkers are off (a Borg passing on Eleventh stood in the alley's mouth), and what is parked counts
 
@@ -68,7 +69,7 @@ func _floor(p: Vector3) -> float:
 
 
 ## The ways in through a building's front (+Z in its own metres): [the middle of the widest, its width, its floor's height over the pavement].
-func _way_in(node: Node3D, half: float, front: float) -> Array:
+func _way_in(node: Node3D, half: float, front: float, deep := 3.0) -> Array:
 	var body := CapsuleShape3D.new()
 	body.radius = 0.3
 	body.height = 1.7
@@ -78,7 +79,7 @@ func _way_in(node: Node3D, half: float, front: float) -> Array:
 	while x <= half - 0.4 + 0.1:
 		var t := node.global_transform
 		var a := t * Vector3(x, 0.0, front + 1.2)
-		var b := t * Vector3(x, 0.0, front - 3.0)
+		var b := t * Vector3(x, 0.0, front - deep)
 		var out := _floor(a)
 		var inside := _floor(b)
 		var y := maxf(out, inside) + 1.15          # (its feet 0.3 m up: a person steps over that much)
@@ -148,32 +149,40 @@ func run() -> void:
 		var shops: Array = (root as Node).find_children("Shop*", "Node3D", true, false)
 		if broke == "shut" and nm == "oxgate_main_1n":
 			_block(shops[2].global_transform * Transform3D(Basis.IDENTITY, Vector3(0, 1.5, 15.0)), Vector3(14, 3, 0.2))
-		var flats: Node3D = (root as Node).find_child("Flats", true, false)
+		var homes: Array = (root as Node).find_children("Flats", "Node3D", true, false) + (root as Node).find_children("Home?", "Node3D", true, false)
 		if broke == "halls" and nm == "oxgate_main_1s":
-			_block(flats.global_transform * Transform3D(Basis.IDENTITY, Vector3(0, 1.5, 7.3)), Vector3(74, 3, 0.2))
+			_block(homes[0].global_transform * Transform3D(Basis.IDENTITY, Vector3(0, 1.5, 7.3)), Vector3(74, 3, 0.2))
 		var side := -1.0 if nm.ends_with("n") else 1.0
 		var alley := Vector3(k.x * 100.0, 0, k.y * 100.0 - side * 3.8)
 		if broke == "post" and nm == "oxgate_main_1s":
 			_block(Transform3D(Basis.IDENTITY, main.ground(alley + Vector3(20, 0, 0)) + Vector3.UP), Vector3(0.3, 2, 0.3))
 		if broke in ["hole", "drop"]:
-			faulty = [shops[2], flats] if nm == "oxgate_main_1n" else []
+			faulty = [shops[2], homes[0]] if nm == "oxgate_main_1n" else []
 		await get_tree().physics_frame
 		await get_tree().physics_frame
 		var shut: Array = []
 		var least := INF
 		var step := 0.0
 		for s: Node3D in shops:
-			var w := _way_in(s, 3.75 if "narrow" in str(s.scene_file_path) or _narrow(s) else 6.0, 15.0)
-			var u := _underfoot(s, w[0], 16.2, 12.0, 15.0)
+			var front: float = s.get_meta("front", 0.0)           # (how far its front is from its middle: the shops are not all as deep)
+			var w := _way_in(s, 3.75 if _narrow(s) else 6.0, front)
+			var u := _underfoot(s, w[0], front + 1.2, front - 3.0, front)
 			if w[1] < 0.8 or u[0] > STEP or u[1] > 0.0:
 				shut.append("%s (%.1f m wide, a step of %.2f m, %.2f m with no floor)" % [s.name, w[1], u[0], u[1]])
 			else:
 				least = minf(least, w[1])
 				step = maxf(step, u[0])
 		_say(shops.size() == 8 and shut.is_empty(), "M1 %s: %d of %d shops walked into, the narrowest way in %.1f m, the highest step %.2f m%s" % [nm, shops.size() - shut.size(), shops.size(), least, step, "" if shut.is_empty() else "; shut: %s" % ", ".join(shut)])
-		var h := _way_in(flats, 36.0, 7.0)
-		var v := _underfoot(flats, h[0], 9.5, 4.0, 7.0)
-		_say(h[1] >= 0.8 and v[0] <= STEP and v[1] == 0.0, "M2 %s: the apartments' widest way in is %.1f m, its floor %.2f m up, the highest single step %.2f m, %.2f m with no floor" % [nm, h[1], h[2], v[0], v[1]])
+		var dark: Array = []
+		var most := 0.0
+		for home: Node3D in homes:
+			var front: float = home.get_meta("front", 0.0)
+			var h := _way_in(home, 36.0 if home.name == "Flats" else 5.5, front, 2.5 if home.name == "Flats" else 4.5)
+			var v := _underfoot(home, h[0], front + 1.2, front - (2.5 if home.name == "Flats" else 4.5), front)
+			most = maxf(most, v[0])
+			if h[1] < 0.8 or v[0] > STEP or v[1] > 0.0:
+				dark.append("%s (%.1f m wide, a step of %.2f m, %.2f m with no floor)" % [home.name, h[1], v[0], v[1]])
+		_say(homes.size() == HOMES[nm] and dark.is_empty(), "M2 %s: %d of %d buildings of homes walked into, the highest single step %.2f m%s" % [nm, homes.size() - dark.size(), homes.size(), most, "" if dark.is_empty() else "; shut: %s" % ", ".join(dark)])
 		var truck := BoxShape3D.new()
 		truck.size = Vector3(5.2, 1.4, 2.1)
 		var got := 1.0
@@ -198,6 +207,12 @@ func run() -> void:
 			looks[k.x] = city.districts.look_name(p)
 	_say(looks.get(-66, "") == "main_street" and looks.get(-65, "") == "country" and looks.get(-68, "") == "country", "M4 the road's look: %s along the block, %s east of it, %s west of it" % [looks.get(-66, "none"), looks.get(-65, "none"), looks.get(-68, "none")])
 	print("OXGATE_MAIN_WALK: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
+	var quiet := 0                       # (a square still being built as the program ends is reported as leaked)
+	var waited := 0
+	while quiet < 10 and waited < 3600:
+		await get_tree().process_frame
+		waited += 1
+		quiet = quiet + 1 if city._to_build.size() + city._to_wake.size() + city._heights_jobs.size() + city._to_free.size() == 0 else 0
 	main.quit_quietly(0 if failed == 0 else 1)
 
 

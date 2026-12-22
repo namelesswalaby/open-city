@@ -342,7 +342,7 @@ if BREAK == "court":
 if BREAK == "lots":
     LOTS = [q for q in LOTS if q[5] == "signed"]
 # A single row off the alley behind each apartment building: (square, side, x0, x1, z of the row's building side, homes).
-ROWS = [(-6900, "s", -6936, -6864, 7985.0, 24), (-6700, "s", -6736, -6664, 7985.0, 18), (-6600, "n", -6636, -6564, 7882.0, 18), (-6600, "s", -6636, -6564, 8018.0, 24)]     # the last two are the signed flats behind the strip, by the same two models
+ROWS = [(-6900, "s", -6936, -6864, 7985.0, 24), (-6700, "s", -6736, -6664, 7985.0, 18), (-6600, "n", -6636, -6564, 7882.0, 20), (-6600, "s", -6636, -6564, 8018.0, 24)]     # the last two are behind the strip, where the signed plan has flats: five houses of four on the north, one building on the south
 if BREAK == "rows":
     ROWS = ROWS[:2]
 
@@ -467,6 +467,11 @@ def door(f):
     return (f["x0"] + f["x1"]) / 2 if f["kind"] != "C" else (f["x0"] + 1.5 if f["x0"] < f["block"] else f["x1"] - 1.5)
 
 
+# Where the trees of a square stand along the kerb, for the squares built so far: not in facing pairs (walaby, 2026-12-22: "the more things dont
+# feel symmetrical the more its going to feel like it was made by humans"). The rest of the street still has the drawing's even four.
+UNEVEN = {(-6600, "n"): (-24, -4, 5, 34), (-6600, "s"): (-13, 14, 22)}
+
+
 def furniture(rows):
     """What stands on the pavement, 0.6 m in from the kerb: [(x, side, what)]. A thing that would stand before a door moves along."""
     out = []
@@ -478,7 +483,7 @@ def furniture(rows):
         while BREAK != "door" and step < 9 and (any(abs(x + step - d) < 1.5 for d in doors[s]) or any(abs(x + step - o[0]) < clear for o in out if o[1] == s) or any(abs(x + step - c) < 3 for c in corners) or abs(x + step - TRACK) < 12):
             step = -step if step > 0 else 0.5 - step
         out.append((x + step, s, what))
-    for x, s in ((-7830, "n"), (-7830, "s"), (-7430, "n"), (-7430, "s"), (-7130, "n"), (-7130, "s"), (-6630, "n"), (-6630, "s")):
+    for x, s in ((-7830, "n"), (-7830, "s"), (-7430, "n"), (-7430, "s"), (-7130, "n"), (-7130, "s"), (-6630, "n"), (-6568, "s")):         # (each of the first block's two stops is before its crossing, so they do not face)
         put(x, s, "bus stop", 2.0)
     for b in range(-8000, -6500, 100):
         for s in "ns":
@@ -487,7 +492,7 @@ def furniture(rows):
         for s in "ns":
             if b == -7300 and s == "n":
                 continue
-            for dx in (-30, -8, 10, 30):
+            for dx in UNEVEN.get((b, s), (-30, -8, 10, 30)):
                 put(b + dx, s, "tree", 3.0)
         put(b - 34, "n" if (b // 100) % 2 else "s", "hydrant", 2.0)
         if b == -6600:

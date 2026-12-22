@@ -25,7 +25,7 @@ Five lanes with a flush turning lane, lights hung over the road, Oxgate Motors a
 
 **The back streets.** Cherry and Court run a block either side of Main. The shops there are the ones the town needs and Main's rents push out: a butcher, a piano tuner, the Beepis union hall, a diner for the second shift, a free kitchen. Six face the courthouse green and live off it: suits by the hour, a sketch artist, character witnesses.
 
-**The street**: 14 m between kerbs, a lane each way, parking both sides, no raised middle. Lights at the highway, College Avenue, Mill, Fourth, Second and Water Street. 45 lamps, 116 trees in pits at the kerb, 16 hydrants, 8 bus stops. 218 parking bays, with at most 72 cars stood in them: about 900 parked cars once brought the crossroads to 11 frames a second.
+**The street**: 14 m between kerbs, a lane each way, parking both sides, no raised middle. Lights at the highway, College Avenue, Mill, Fourth, Second and Water Street. 45 lamps, 115 trees in pits at the kerb, 16 hydrants, 8 bus stops. 217 parking bays, with at most 72 cars stood in them: about 900 parked cars once brought the crossroads to 11 frames a second.
 
 **If Main is blocked** by the river, go south on Water Street, east on Court Street and north on First Street, back to Main: about 300 m (Codex's route). Those stretches are built with the first two blocks from the river.
 
@@ -48,7 +48,7 @@ Ten lots, 1,010 spaces, each entered from a side street. None is on Main and non
 | Eighth Street | 92 | 4 | anyone; students, and their visitors | new |
 | Eleventh Street | 92 | 4 | anyone; the shops at the highway end | new |
 
-- **Apartments** have a row of 25 spaces each off the alley: 100 in all, for 84 apartments in four buildings. Two face Main; the other two are the flats he signed behind the strip. The big old houses have their carriage houses; the duplexes and fourplexes have spaces off the alley.
+- **Apartments** have a row of 25 spaces each off the alley: 100 in all, for 86 apartments. Two of the buildings face Main. Behind the strip, where he signed flats, there is one long building on the south side and five big old houses cut into flats on the north. The big old houses have their carriage houses; the duplexes and fourplexes have spaces off the alley.
 - **By the highway**, the strip's own lots are in the game now.
 - **Cars**: at most 141 stand in the ten lots, so they look used without filling up. More would slow the game.
 - The lamps are already made. Accessible spaces follow the [2010 ADA Standards](https://archive.ada.gov/regs2010/2010ADAStandards/2010ADAStandards.pdf), table 208.2.
@@ -158,13 +158,25 @@ Everything else on the street exists: the theatre, the ten-floor bank, Beepis's 
 ![The first block by day](../../art/map/oxgate_main_1_day.png)
 ![The first block on a wet night](../../art/map/oxgate_main_1_wet_night.png)
 
-Sixteen shops you can walk into, two apartment buildings behind them, two alleys, parking at the kerb and behind, trees, crosswalks. Different from the drawing: each alley is 3.8 m nearer the shops, because the city stands a street lamp where its mouth was.
+![The end wall on Twelfth Street, north side](../../art/map/oxgate_main_1_end_ne.png)
+![The end wall on Twelfth Street, south side](../../art/map/oxgate_main_1_end_se.png)
+![The end wall on Eleventh Street, south side](../../art/map/oxgate_main_1_end_sw.png)
+![The end wall on Eleventh Street, north side](../../art/map/oxgate_main_1_end_nw.png)
+
+Sixteen shops you can walk into, two alleys, parking at the kerb and behind, crosswalks.
+
+**The two sides are not alike.** The first build had them as mirror images. Now eight of the shops are 5 or 10 m less deep than the rest, with a yard behind: a garage, a shed, a tree, staff cars. The homes behind are an apartment building on the south, and five houses at uneven distances on the north, with gardens. Their cars stand straight off the alley on the north and in a lot of their own on the south. No street tree or parked car faces another across Main, and the two bus stops are at opposite ends. The rest of Main's trees are still drawn as even fours: each block gets the same treatment when it is built.
+
+**The end walls** have windows upstairs, and three of the four have the shop's name painted on the brick. **At night** the rooms behind the open doors are lit.
+
+Different from the drawing: each alley is 3.8 m nearer the shops, because the city stands a street lamp where its mouth was.
 
 Not in it yet: each shop's own trim and door colours, hours, anyone serving, and the bus.
 
 ## What this changes from the drawings he signed
 
 - **Shop widths** are the models' own (7.5, 12 and 15 m), so rows can be built. The number of floors changes with them on some fronts.
+- **The flats behind the strip, north side**, are five houses of four flats. The signed drawing has one building, as on the south.
 - **Trees on Main.** The signed drawing has none. These stand in pits at the kerb and leave 2.2 m of pavement.
 - **The point building** at Market Road takes the end of one alley.
 - **The shops west of the green** had three doors facing it at Main's end. One corner shop stands there now, with its door on the corner.
