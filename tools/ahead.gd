@@ -445,6 +445,7 @@ func _one(name: String, start: Vector3, heading: Vector3, speed: float, fps: int
 	if not sj7.is_empty():
 		_verdict("%s A7 street" % name, float(sj7[1]) <= 12.0,
 			"the longest one frame's share of a square's ways %.1f ms (12 or under), %s, in %d frames; its slowest part %s, %.1f ms" % [float(sj7[1]), sj7[2], int(sj7[3]), sj7[6], float(sj7[7])])
+	print("AHEAD %s heights snap (main thread): most %.1f ms, %s; job %.1f ms each, waited %d times" % [name, float(city.stats.get("snap_most_ms", 0.0)), str(city.stats.get("snap_most", "none")), float(city.stats.get("heights_job_ms", 0.0)) / maxf(1.0, float(city.stats.get("heights_jobs", 0))), int(city.stats.get("heights_waits", 0))])
 	_verdict("%s A7 cost" % name, slowest_work <= 12.0,
 		"slowest frame of block work %.1f ms (12 or under); %d of %d frames over 12 ms; the slowest was: %s" % [slowest_work, over12, frames, slowest_what])
 	city.extra_anchors.clear()

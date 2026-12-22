@@ -81147,6 +81147,23 @@ Codex (Crucible row 779, on b6c05c66e) found that a call from the bottom made wh
 **Version.** 0.1.816
 
 **Backlog.** Item 676 mended, for Codex to check. Left: a closure switched on in sight (above).
+## Iteration 880 (2026-12-22 14:05): `ahead` is red on a different piece each run; the heights step is not the slow one (item 537)
+*Written by Claudia, on the Mac.*
+
+**Changed.** Measurement only, no correction. `core/square.gd` `_heights_snap` now times itself (the caches `_make_rough`/`_make_pads`, the ways' shape copies, the rest) and keeps the slowest in `stats`; `tools/ahead.gd` prints it as `AHEAD <name> heights snap (main thread)` before each A7 verdict. No budget or limit changed.
+
+**Found.** One full `ahead` run (other slots running, load average about 4 to 5, so not alone):
+- The main-thread snap before the worker job is never the slow part: most 2.2 ms (square (-20,1), all of it the rough/pads caches; the ways' copies 0.0 ms). The whole `heights` piece averages 2.2 to 2.5 ms a square; the worker job averages 10 ms, waited for 618 times in all, never inside a frame over budget.
+- The A7 frames over 12 ms were `solid` 20.7 ms and 17.3 ms, `street` 16.1 ms (swept rail, 13.2 ms, open country (-23,3)), `ground` 15.6 ms, `buildings` 13.3 ms (police_station): a different piece each time, none a heights frame. In the sweep's red it was `heights 13` (bungalows); in the issue's run `trees`, `ground`. So the red is one-in-2400 frames stalled by whatever else the machine was doing, not one step with a fixed cost.
+- The one heights outlier is at arrival: `heights 46 to 49 ms (base:terrace (-2,-2))`, the first square's first read (disk and first caches), outside the A7 walk.
+
+**Not mended.** The "smallest correction" is not one this evidence supports: splitting the snap would save at most 2.2 ms, and the over-12 frames are elsewhere. A quiet-machine run (nothing else on the box) is still owed to say whether the walk passes alone; if it still fails, `street` (swept rail 13.2 ms) and `solid` (21 ms) are the pieces to split, each its own item.
+
+**Verified.** `load` PASS (`LOAD fixed=311`, exit 0). `ahead` FAIL as above (not alone).
+
+**Not verified.** `ahead` alone.
+
+**Backlog.** Item 537 stays open for a run alone; then `street` swept rail and `solid` as their own items.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 

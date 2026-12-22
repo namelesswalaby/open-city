@@ -1477,6 +1477,9 @@ func _thing_models(ids: Array) -> Array:
 
 ## Copies of everything square k's heights are read from (see the note above), the caches made first.
 func _heights_snap(k: Vector2i) -> Dictionary:
+	var t0 := Time.get_ticks_usec()
+	var t_cache := 0
+	var t_ways := 0
 	var wide := int(cell_size / STEP) + 1 + 6
 	var near := {}
 	var segs := {}
@@ -1489,10 +1492,12 @@ func _heights_snap(k: Vector2i) -> Dictionary:
 			var e := {"c": PackedFloat64Array([corner_height(q), corner_height(q + Vector2i(1, 0)), corner_height(q + Vector2i(0, 1)), corner_height(q + Vector2i(1, 1))]),
 				"water": water_of(q), "bank": _lake_banks.get(q), "cell": null, "grid": null, "earth": null}
 			if cell != null:
+				var tc := Time.get_ticks_usec()
 				if cell["rough"] > 0.0 and not cell.has("rough_at"):
 					_make_rough(q)
 				if not cell["level"] and not cell.has("pads"):
 					_make_pads(q)
+				t_cache += Time.get_ticks_usec() - tc
 				var own := {"level": cell["level"], "pad": float(cell["pad"]), "rough": float(cell["rough"])}
 				if cell.has("rough_at"):
 					own["rough_at"] = cell["rough_at"]
@@ -1505,11 +1510,17 @@ func _heights_snap(k: Vector2i) -> Dictionary:
 				if not (plan[1] as Array).is_empty():
 					e["earth"] = plan
 			if ways != null and ways.near.has(q) and not fault_heights:
+				var tw := Time.get_ticks_usec()
 				var got: Array = ways.shape_copy(q)
+				t_ways += Time.get_ticks_usec() - tw
 				if not (got[0] as Array).is_empty():
 					e["grid"] = got[0]
 					segs.merge(got[1])
 			near[q] = e
+	var all_ms := (Time.get_ticks_usec() - t0) / 1000.0
+	if all_ms > float(stats.get("snap_most_ms", 0.0)):   # (item 537: the main thread's share of a square's heights, by part)
+		stats["snap_most_ms"] = all_ms
+		stats["snap_most"] = "%s: caches (rough, pads) %.1f ms, ways' shape copies %.1f ms, the rest %.1f ms" % [str(k), t_cache / 1000.0, t_ways / 1000.0, all_ms - (t_cache + t_ways) / 1000.0]
 	return {"k": k, "cs": cell_size, "wide": wide, "base": float(cell_at(k)["pad"]), "near": near, "segs": segs, "noise": _noise.duplicate()}
 
 
