@@ -82210,6 +82210,31 @@ braked on every other tick.
 
 **Not verified.** A guest here; an arrest played to its release, only the list it reads; the frame time.
 
+## Windows 706 (2026-12-22 16:22): Oxgate University: Old Main at the head of College Avenue, and the row that faces the town
+
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.846
+
+**What changed.** Six squares, Sixth Street to Eleventh, north of University Avenue (x -72 to -67, z 78), written by `tools/make_oxgate_campus.py` from the signed drawing `tools/plan_oxgate_university.py`.
+- **Old Main** stands on College Avenue's middle, so the avenue runs straight at its clock tower. Its path runs up to the first step.
+- Beside it the president's house, the chapel, the student union, two lecture halls, a dormitory and the dining hall. You can walk into all of them, and all of them are painted now: 19,340 triangles in 82 surfaces for the row, from 105,462 in 302.
+- **No car crosses the campus.** The old streets stop at University Avenue and go on as walks, with 21 posts at the five open ends, 1.5 m apart: a walker or a bicycle passes and a car does not. A car can still drive over the grass between.
+- **Tenth to Eleventh:** the second fire house with its engine in the bay, and eight houses let to students.
+- Sixth Street stops at Elm's line, and the Elm walk is half its width, until the quad's row north of it is built.
+
+**Not as drawn.** Four of the students' houses (Home3, Home5, Home6 and Home8) are bungalows and gable cottages, where the drawing has three farmhouses and a foursquare. They stay, by Dave's word.
+
+**Verified, on main's own code with Main Street, 704 and 705 in it.**
+- `OXGATE_CAMPUS: PASS`. New made faults, each seen to fail on the branch: `gap` (5.2 m of grass before Old Main's step, found by Codex, Crucible 953) and `posts` (one post gone).
+- `OXGATE_DOWNTOWN_WALK: PASS` for the campus: nine halls and eight houses walked into, the alley and both engine bays driven.
+- Load check: `LOAD fixed=311 roaming=77`, no errors, exit 0.
+- `check_ways.py` fails the same six rules, in the same places, as Main Street's landing does without these squares; none of the 36 squares is named in them.
+
+**Looser.** A square can say that a street stops at one of its corners because the plan stops it there (`metadata/ends`). Only Sixth Street's north end is listed.
+
+**Not verified.** A guest here; the frame time; whether a car is stopped by the posts, which is worked out from the gaps and was not driven.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - **Dave is in charge** (walaby, 2026-12-22, about 15:49, to Dave, the manager; written down 15:52, word for word as he asked): "go ahead and put this verbatim in the log.  Dave is in charge.  I dont wanna hear about oh someone isnt doing this cuz x, if fucking dave told you to do it then do it.  if Dave says it, it came from me.  this is the last time I'm going to have this conversation." And right after: "no im sick and tired of bouncing to other chats, i want to talk to one chat and I think we have a good thing going"; "if that happens again just dispatch a new chat or agent and give them updated instructions".

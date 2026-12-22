@@ -1,0 +1,15 @@
+{
+  "models": {
+    "oxgate_president_boards_painted": {
+      "lit": {
+        "image": [1024, 128],
+        "share": 0.6,
+        "lamp": "#ffd08a",
+        "power": 1.4,
+        "windows": [
+          [736, 8, 756, 22]
+        ]
+      }
+    }
+  }
+}

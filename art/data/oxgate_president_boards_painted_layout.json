@@ -1,0 +1,6 @@
+{"size": [1024, 128], "pieces": [
+{"name": "Office of the President 0", "rect": [8, 8, 583, 68], "wrap": false, "metres": [5.3, 0.62]},
+{"name": "board's edge", "rect": [608, 8, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "lamp iron", "rect": [672, 8, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "lamp glass", "rect": [736, 8, 20, 14], "wrap": false, "metres": [0.2, 0.14]}
+]}
