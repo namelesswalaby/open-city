@@ -74,6 +74,16 @@ instance uniform vec4 wall_tint : source_color = vec4(0.0);
 const PAINTED_ALBEDO := """vec3 base = mix(albedo.rgb, wall_tint.rgb, take_tint * step(0.5, wall_tint.a));
 	ALBEDO = base * texture(image, UV).rgb * mix(vec3(1.0), COLOR.rgb, use_vertex);"""
 
+## A painted model may carry a second, small picture: the light on it at full night (its glTF
+## emissive image, art/lib/oc_painter_signs.py). It follows oc_night and the surface's own colour
+## (so a dark letter stays dark and vertex shade and wall tint still count; neon on black glass
+## keeps a floor of 0.18). Same surface, no real light (item 819).
+const NIGHT_LIGHT_UNIFORMS := """uniform sampler2D night_light : source_color, filter_linear_mipmap, repeat_enable;
+uniform float night_light_power = 1.4;
+"""
+const NIGHT_LIGHT := """
+	EMISSION += texture(night_light, UV).rgb * max(ALBEDO, vec3(0.18)) * night_light_power * clamp(oc_night, 0.0, 1.0);"""
+
 ## The roles of a painted model that take a copy's wall tint.
 const TINTED_ROLES := ["wall"]
 
@@ -119,6 +129,7 @@ static var _shared: Dictionary = {}      # "<source material>|<role>|<colour>" -
 static var _images: Dictionary = {}      # a model's image (its instance id) -> the one painted_image() made of it (item 809)
 static var _painted_break := "--painted-break" in OS.get_cmdline_user_args()     # (tools/painted.gd's fault: the image dropped, as before item 809)
 static var _art_break := "--painted-break=art" in OS.get_cmdline_user_args()     # (tools/painted.gd's fault: a 512 image drawn that is not the model's own)
+static var _nolight_break := "--signnight-break" in OS.get_cmdline_user_args()     # (tools/sign_night.gd's fault: the night picture dropped, as before item 819)
 static var _clear_break := "--clearglass-break" in OS.get_cmdline_user_args()     # (tools/clear_glass.gd's fault: a see-through model material drawn solid, as before item 816)
 
 
@@ -132,7 +143,7 @@ static func mat(color, o: Dictionary = {}) -> ShaderMaterial:
 	if o.has("night") and float(o["night"]) < 1.0 and not _night_break:
 		key += "d"
 	if o.get("image") is Texture2D:
-		key += "t"
+		key += "lt" if o.get("night_light") is Texture2D else "t"
 	var m := ShaderMaterial.new()
 	m.shader = _shader(key)
 	if key.contains("d"):
@@ -141,6 +152,8 @@ static func mat(color, o: Dictionary = {}) -> ShaderMaterial:
 		m.set_shader_parameter("image", o["image"])
 		m.set_shader_parameter("use_vertex", 1.0 if o.get("vertex", false) else 0.0)
 		m.set_shader_parameter("take_tint", 1.0 if o.get("tint", false) else 0.0)
+		if key.ends_with("lt"):
+			m.set_shader_parameter("night_light", o["night_light"])
 	m.set_shader_parameter("albedo", c)
 	m.set_shader_parameter("rough", float(o.get("rough", 1.0)))
 	m.set_shader_parameter("metal", float(o.get("metal", 0.0)))
@@ -267,6 +280,8 @@ static func _converted(src: Material, colors: Dictionary) -> Material:
 			c = src.albedo_color
 		if src.albedo_texture != null and not _painted_break:     # (item 809: a painted model keeps its image)
 			o = {"image": painted_image(src.albedo_texture), "vertex": src.vertex_color_use_as_albedo, "tint": role in TINTED_ROLES}
+			if src.emission_enabled and src.emission_texture != null and not _nolight_break:     # (item 819: the light on a sign at night)
+				o["night_light"] = painted_image(src.emission_texture)
 	o["rough"] = rough
 	if _source_clear(src):
 		o["clear"] = true
@@ -374,6 +389,12 @@ static func _shader(key: String) -> Shader:
 		if key.ends_with("t"):         # (item 809: a painted model's image, its corner shade and a wall tint each copy may have)
 			code = code.replace("uniform float rough", PAINTED_UNIFORMS + "uniform float rough")
 			code = code.replace("ALBEDO = albedo.rgb;", PAINTED_ALBEDO)
+		if key.ends_with("lt"):        # (item 819: a painted model's light at night)
+			var add := NIGHT_LIGHT_UNIFORMS
+			if not code.contains("global uniform float oc_night"):
+				add = "global uniform float oc_night;\n" + add
+			code = code.replace("uniform float rough", add + "uniform float rough")
+			code = code.replace("EMISSION = glow * glow_power;", "EMISSION = glow * glow_power;" + NIGHT_LIGHT)
 		var s := Shader.new()
 		s.code = with_snap(code) if key[2] == "s" else code
 		_shaders[key] = s

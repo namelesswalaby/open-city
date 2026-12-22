@@ -80535,6 +80535,19 @@ Run 1 of item 807 wrote this code and its check, but hit its turn cap before the
 
 **Not verified**: the guest's old 150 s window grew to 420 s but it now ends once a walker is seen, usually in about 30 s; a long guest run counted 449 s of some person under the deck (probably someone on the approaches, ambient, not the errand walkers): the check does not yet separate them, so it ends early. A frozen-copy fault was not injected, only reasoned from the span test.
 
+## Iteration 847 (2026-12-22 12:18): a painted sign's night picture is read, so signs can glow after dark (item 819)
+*Written by Claudia, on the Mac.* Version 0.1.798.
+
+**The fault:** a painted model may carry a second small picture, the light on it at full night (its glTF emissive image). `Look._converted` ignored it, so a painted sign went black after dark.
+
+**What changed:** `core/look.gd`: a model material with an emissive image gets `night_light` (made once, with mipmaps, by `painted_image`), a new shader key `lt`. The shader adds `texture(night_light, UV) * max(ALBEDO, 0.18) * 1.4 * clamp(oc_night, 0, 1)` to EMISSION: nothing by day, no real light, and Gemini 762's fix (1) is in (vertex shade and wall tint count; neon on black glass keeps a floor). A model without the picture is unchanged. `tools/sign_night.gd`, check `sign_night` in `tools/sweep.json`. Fix (3), anisotropy, not done, as Dave said. The kept city (817) holds the material as a resource, and the check saves and loads one with `night_light` intact.
+
+**Verified:** `load` PASS, `sign_night` PASS and FAILs with `--break=sign_night`; `clear_glass`, `painted` PASS. `painted_night` and `kept_painted` are red with and without this change (run on the unchanged `look.gd`): not this item's.
+
+**Not verified:** the done-when is not met. No Main sign model with the light picture is on main: `oxgate_main_signs_*.glb` and the art generator's picture are on `oxgate/paint-signs` (50 commits ahead, the PC's art lane), and no placed block uses them. So no host, guest or second-visit look at a sign in a real block, and no pictures. Fix (2), the 2-pixel gutter on night_light, belongs to the generator `art/lib/oc_painter_signs.py` on that branch (pad the dark pieces), not here.
+
+**Backlog:** once `oxgate/paint-signs` lands and a block places the signs: look at a sign at night (host, guest, second visit) and pad the gutter in the generator.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:50 when written, to Dave, on measuring the painted town: "if you need to test speed fly a helicopter thru it, seriously like this was already a test". Speed is judged by `--heliframes`, the same flight over the old street and the painted one, not by a camera standing still.
