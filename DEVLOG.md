@@ -81401,6 +81401,22 @@ is still checked only in a window, as before.
 
 **Not verified.** The matched pair `east_west` / `ring_to_east_west_1` at (-2825.1, 321.6): no picture left, since the PC judges looks. This Mac cannot draw it; the check passes on its numbers only. Item 707/660 still rebuild the ramp mouths.
 
+## Iteration 895 (2026-12-22 15:04): the closed-lane check asks for moving cars and a player's drive (item 837, run 2)
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.828.
+
+**Why** (Codex 919, Gemini 922). Run 1's `tools/no_traffic.gd` (Iteration 888) asked only the lane's first stretch whether it was still in `city.roads`, counted any car seen on the ring (a still one passed), counted any far sample (one car sampled again and again passed), and never drove the lane. `core/far_crowd.gd` also made every way's far cars pay the per-car closure ask once any way was shut.
+
+**Changed.**
+- `core/ways.gd`: each way keeps `"traffic"` (false for a way the map shuts, unless `--notraffic-old`).
+- `core/far_crowd.gd`: a way with `"traffic": false` is left out when the far lanes are gathered, so it has no far cars at all; the per-car `shut_fade` ask is back to running only when the rule's `traffic_closures` hold something (Run 1 ran it whenever any way was shut).
+- `tools/no_traffic.gd`: every lane stretch in `city.roads` both ways; a rule's closure on the ring's far side, then one on the lane, then all cleared: the lane stays shut throughout and the ring's stretch opens again; the 300 s watch runs a third with no closure, a third with the ring closure, a third cleared; the same near car and the same far car (by its lane and number) must each move 30 m or more on the ring; then the player gets into a sedan and drives (as the keys do, `auto_drive`) from the ring 400 m along the lane and back to the ring. `tools/sweep.json`: its limit is 600 s.
+
+**Verified.** `notraffic` PASS (370 s): 13 of 13 stretches linked; closures true, true, true; a near car moved 943 m and a far car 1,208 m on the ring; 0 near car-steps and 0 of 4,772 far cars on the lane; the player drove 378 m in, within 1.0 m of the middle, and back to the ring in 54 s. With its break (`--notraffic-old`) it FAILs on marked, closures, near (13,260 car-steps) and far (1,108 far cars); the drive still passes, as it should. Load check PASS (`LOAD fixed=311 roaming=77`).
+
+**Not verified.** No made fault shows the "moving" verdict failing (a still world); the real fairground map (its own branch); a guest's view.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:50 when written, to Dave, on measuring the painted town: "if you need to test speed fly a helicopter thru it, seriously like this was already a test". Speed is judged by `--heliframes`, the same flight over the old street and the painted one, not by a camera standing still.

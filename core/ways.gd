@@ -241,6 +241,7 @@ func setup(c: Node, defs) -> void:
 				else:
 					faults.append("%s: a cut that is not [first place, last place]" % w["name"])
 		var no_cars: bool = not bool(d.get("traffic", true)) and not OS.get_cmdline_user_args().has("--notraffic-old")
+		w["traffic"] = not no_cars      # (item 837, run 2: core/far_crowd.gd leaves such a way out of its far lanes)
 		for n in keys.size() - 1:
 			var a: Vector2i = keys[n]
 			var b: Vector2i = keys[n + 1]

@@ -364,6 +364,8 @@ func _look_round(eye: Vector3, rules: Array = []) -> void:
 		# drawn where its stretches are in range. (They follow its bends and its decks.)
 		for w: int in way_near:
 			var def: Dictionary = city.ways.list[w]
+			if not def.get("traffic", true):
+				continue                     # (item 837, run 2: a way the map shuts to traffic has no far cars, so the others need no per-car ask)
 			var shape: Array = _way_shape(w)
 			var whole: float = shape[1][shape[1].size() - 1]
 			var spans: Array = []            # the stretches in range, as [from, to] metres along the run, next ones joined
@@ -575,7 +577,7 @@ func _place_cars(eye: Vector3, t: float, anchors: Array, draw: bool, into: Array
 				continue
 			var i := clampi(along.bsearch(at, false) - 1, 0, pts.size() - 2)
 			var shut := 0
-			if not city.traffic_closures.is_empty() or not city.ways.shut.is_empty():
+			if not city.traffic_closures.is_empty():
 				shut = shut_fade(l[3], along, i, at, way)
 				if shut >= 15:
 					var keys: Array = city.ways.list[l[3]]["keys"]
