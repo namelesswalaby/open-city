@@ -1,6 +1,6 @@
 """Puts the painted buildings' windows, as their own painter found them, in mods/base/painted.json.
 
-    python tools/make_painted_json.py [FOLDER]      a folder of what art/painted_windows.py wrote, one .json a script
+    python tools/make_painted_json.py               reads art/data/windows/, what art/painted_windows.py wrote, one .json a script
                                                     (a model it has nothing for takes the list its painter wrote, art/data/<name>_lit.json)
 
 Every painted model a block scene places must be there, or it fails: a building nobody listed would be dark all night. A model whose built picture is not the one its painter makes today is left out, and named: its lights would land on
@@ -42,7 +42,7 @@ for f in sorted(glob.glob(os.path.join(ROOT, "art", "data", "*_lit.json"))):
     for name, got in json.load(open(f, encoding="utf-8"))["models"].items():
         if got["lit"]["windows"] and "vacant" not in name:
             data["models"].setdefault(name, {})["lit"] = {**got["lit"], "share": SHARE, "lamp": LAMP, "power": POWER}
-for f in sorted(glob.glob(os.path.join(sys.argv[1], "*.json"))) if len(sys.argv) > 1 else []:
+for f in sorted(glob.glob(os.path.join(sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "art", "data", "windows"), "*.json"))):
     if ".json." in os.path.basename(f):                     # (what the painter wrote of its own while it ran)
         continue
     for name, got in json.load(open(f)).items():
