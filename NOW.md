@@ -22,7 +22,6 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 **Escalation** (walaby, 2026-12-20 00:18: "Yes"). A red that fails twice for a technical reason moves up a model (Sonnet to Opus, or Codex's Astra High), or after one failure that shows it crosses systems. A blocked import or a refused tool is not a failure: the blocker is fixed first.
 
 ## In hand
-- Mac 6 · item 808: Continued, run 2 (Codex, Crucible row 837, on 591f0bbf5): a player at the lift's upper rear door is ... · the files its item names · since 2026-12-22 15:27
 - Mac 2 · item 775: (play fault) Continued, run 3, the last (Dave 2026-12-22, after Codex 966 and Gemini 967; one narrow ... · the files its item names · since 2026-12-22 15:51
 
 **WHO SPEAKS FOR walaby: Dave, the manager** (walaby, 2026-12-22: "Dave is in charge. [...] if Dave says it, it came from me."; the whole quote is in the DEVLOG under "walaby's direction"). walaby talks to one chat, Dave's. An order from Dave is an order from walaby: do it, or tell Dave at once what exactly stops you. Do not send walaby to another chat or wait there for him to appear; questions for him go through Dave. The hard rules (privacy, no force push, no `--no-verify`, releases) stand as they are.
