@@ -446,7 +446,7 @@ def outside(k, p, st, far, hits):
             diamond(k, p["kite3"], 2.2, 2.45, PZ + 0.02, 0.62)
             diamond(k, p["kite0"], -2.05, 2.40, PZ + 0.02, 0.55)
             diamond(k, p["kite2"], 3.9, 2.40, PZ + 0.02, 0.50)
-        x, z = -5.55, PZ + 0.20
+        x, z = -5.30, PZ + 0.20
         k.box(x - 0.04, x + 0.04, 0.0, 2.2, z - 0.04, z + 0.04, p["wood"].uv(), "S" if far else "NSEW")
         hits.append(((x, 1.1, z), (0.08, 2.2, 0.08)))
         a, b = (x + 0.05, 2.20, 0.18), (x + 1.15, 1.98, 0.07)                    # the windsock, filling
@@ -494,9 +494,9 @@ def inside(k, p, st, hits):
     k.box(ix0, ix0 + 0.50, y0, CEIL, -0.85, 0.85, p["hearth"].uv(), "NSE", uvs={"N": p["hearth"].uv(0, 0, 0.3, 2.65), "S": p["hearth"].uv(1.4, 0, 1.7, 2.65)})
     # a sofa by the fire, a table in the kitchen, the counter
     sofa, top = p["sofa"].uv(), p["top"].uv()
-    k.box(-2.75, -2.05, y0, 0.95, -1.0, 1.0, sofa, "NSWU")
-    k.box(-2.25, -2.05, 0.95, 1.45, -1.0, 1.0, sofa, "NSEWU")
-    hits.append(((-2.40, 0.97, 0.0), (0.70, 0.98, 2.0)))
+    k.box(-3.10, -2.40, y0, 0.95, -1.0, 1.0, sofa, "NSWU")
+    k.box(-2.60, -2.40, 0.95, 1.45, -1.0, 1.0, sofa, "NSEWU")
+    hits.append(((-2.75, 0.97, 0.0), (0.70, 0.98, 2.0)))
     k.box(0.4, 2.0, 1.17, 1.25, -0.5, 0.5, wd, "NSEWUD", uvs={"U": p["table"].uv()})
     for x in (0.5, 1.9):
         k.box(x - 0.05, x + 0.05, y0, 1.17, -0.4, 0.4, wd, "NSEW")

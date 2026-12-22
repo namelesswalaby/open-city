@@ -580,14 +580,7 @@ def room(r, st, which):
         r.mottle(1.2, 1.2, 0.05)
         r.fill(wood if who != "baby" else "#f0ece0", r.box(0, 0, r.mw, 0.24))
         r.shade(r.box(0, 0.22, r.mw, 0.24), NIGHT, 0.4)
-        if who == "piano" and which == "parlour":                               # the other piano, for duets
-            r.fill("#3a2218", r.box(0.55, 0, 2.05, 1.22))
-            r.fill("#54301e", r.box(0.60, 0.80, 2.00, 1.17))
-            r.fill("#f6f0e0", r.box(0.62, 0.62, 1.98, 0.74))
-            r.fill("#1c1614", r.box(0.62, 0.67, 1.98, 0.74) * ((r.X / 0.085) % 1 < 0.45))
-            r.fill("#2a1810", r.box(0.52, 0.56, 2.08, 0.62))
-            r.fill("#1c1210", r.box(0.62, 0.02, 1.98, 0.50), 0.6)
-            r.fill("#f6f0e0", r.box(1.12, 0.84, 1.50, 1.12))
+        if who == "piano" and which == "parlour":                               # certificates over the piano, which stands here
             for x, y, s in ((0.85, 1.72, 0.30), (1.62, 1.80, 0.38)):               # certificates
                 r.fill(BRASS, r.box(x, y, x + s, y + s * 1.2))
                 r.fill("#f4ecd6", r.box(x + 0.03, y + 0.03, x + s - 0.03, y + s * 1.2 - 0.03))
@@ -595,18 +588,12 @@ def room(r, st, which):
             r.fill("#a8582a", r.oval(2.52, 0.42, 0.26, 0.26) + r.oval(2.52, 0.80, 0.20, 0.20))      # and a cello in the corner
             r.fill("#26180f", r.box(2.49, 0.45, 2.55, 1.62) + r.box(2.515, 0.03, 2.525, 0.2))
             r.fill("#a8582a", r.oval(2.52, 1.62, 0.05, 0.07))
-        elif who == "mender" and which == "parlour":                            # a bench, all of it in pieces
-            r.fill("#6a4a2c", r.box(0.52, 0.78, 2.04, 0.88) + r.box(0.58, 0, 0.67, 0.78) + r.box(1.89, 0, 1.98, 0.78))
-            for i in range(3):
-                wireless(r, 0.60 + i * 0.47, 0.88, 0.38, 0.30, ("#8a5630", "#a8402f", "#e0d8c0")[i])
+        elif who == "mender" and which == "parlour":                            # over the bench, and beside it
             for i in range(4):                                                  # and the ones that beat everybody
                 wireless(r, 2.28 + 0.03 * (i % 2), i * 0.30, 0.42, 0.29, ("#8a5630", "#3f6a70", "#a8402f", "#e0d8c0")[i])
             for i in range(3):
                 clock(r, 0.75 + i * 0.52, 1.90 + 0.10 * (i % 2), 0.17, rim=("#6b4529", "#3f6a70", BRASS, "#a8402f")[i], at=(i * 4 % 12, i * 5 % 12))
-        elif who == "baby" and which == "parlour":                              # half a cot, the instructions
-            r.fill("#e8d8b8", r.box(0.50, 0.10, 1.90, 0.18) + r.box(0.50, 0.92, 1.90, 1.00) + r.box(0.50, 0.10, 0.57, 1.10) + r.box(1.83, 0.10, 1.90, 0.60))
-            for i in range(6):
-                r.fill("#e8d8b8", r.box(0.66 + i * 0.13, 0.18, 0.70 + i * 0.13, 0.92))
+        elif who == "baby" and which == "parlour":                              # the cot's instructions, the bear, the moon
             r.fill("#ffffff", r.poly([(2.10, 0.02), (2.50, 0.02), (2.56, 0.30), (2.16, 0.30)]))
             teddy(r, 2.55, 0.24, 0.50)
             r.fill("#e8b83a", r.oval(1.20, 1.95, 0.20, 0.20))
@@ -824,11 +811,11 @@ def roofs(k, p, st):
         m = p["metal"].uv()
         both = lambda q: (k.quad(q, m), k.quad([q[1], q[0], q[3], q[2]], m))
         x, z = -2.25, -1.24
-        both([(x - 0.025, 9.0, z + 0.04), (x + 0.025, 9.0, z + 0.04), (x + 0.025, 12.0, z + 0.04), (x - 0.025, 12.0, z + 0.04)])
-        both([(x - 0.75, 11.78, z + 0.05), (x + 0.75, 11.78, z + 0.05), (x + 0.75, 11.83, z + 0.05), (x - 0.75, 11.83, z + 0.05)])
+        both([(x - 0.025, 9.0, z + 0.04), (x + 0.025, 9.0, z + 0.04), (x + 0.025, 10.12, z + 0.04), (x - 0.025, 10.12, z + 0.04)])
+        both([(x - 0.75, 10.04, z + 0.05), (x + 0.75, 10.04, z + 0.05), (x + 0.75, 10.09, z + 0.05), (x - 0.75, 10.09, z + 0.05)])
         for i in range(5):
-            q, h = x - 0.70 + i * 0.35, 0.62 - i * 0.09
-            both([(q - 0.02, 11.80, z + 0.05 + h), (q + 0.02, 11.80, z + 0.05 + h), (q + 0.02, 11.82, z + 0.05 - h), (q - 0.02, 11.82, z + 0.05 - h)])
+            q, h = x - 0.70 + i * 0.35, 0.09 - i * 0.008
+            both([(q - 0.02, 10.06, z + 0.05 + h), (q + 0.02, 10.06, z + 0.05 + h), (q + 0.02, 10.08, z + 0.05 - h), (q - 0.02, 10.08, z + 0.05 - h)])
 
 
 def porch(k, p, st):
@@ -948,6 +935,17 @@ def furniture_solid(who):
                   (2.40, 3.70, y, y + 0.78, -3.45, -2.55), (X - 0.36, X, y, y + 1.80, 3.05, 4.05)]
 
 
+def upright(r):
+    """The front of the upright piano, 1.5 x 1.22."""
+    r.fill("#3a2218")
+    r.fill("#54301e", r.box(0.05, 0.80, 1.45, 1.17))
+    r.fill("#f6f0e0", r.box(0.07, 0.62, 1.43, 0.74))
+    r.fill("#1c1614", r.box(0.07, 0.67, 1.43, 0.74) * ((r.X / 0.085) % 1 < 0.45))
+    r.fill("#2a1810", r.box(0, 0.56, 1.5, 0.62))
+    r.fill("#1c1210", r.box(0.07, 0.02, 1.43, 0.50), 0.6)
+    r.fill("#f6f0e0", r.box(0.57, 0.84, 0.95, 1.12))
+
+
 def furnish_paint(s, p, st):
     who = st["who"]
     r = p["couch"] = s.place(40, 32, 1.4, 0.8, name="couch cloth")
@@ -966,7 +964,10 @@ def furnish_paint(s, p, st):
             x, i = x + w + 0.008, i + 1
     r = p["wood"] = s.place(24, 24, 0.6, 0.6, name="furniture wood")
     planks(r, {"piano": "#4a2c1c", "mender": "#8a6038", "baby": "#e8dcc0"}[who], 0.15, worn=0.2)
-    if who == "mender":
+    if who == "piano":
+        p["upright"] = s.place(60, 48, 1.5, 1.22, name="upright piano")
+        upright(p["upright"])
+    elif who == "mender":
         r = p["set"] = s.place(36, 26, 0.50, 0.36, name="wireless on the bench")
         r.fill("#3a2416")
         wireless(r, 0.01, 0.01, 0.47, 0.33)
@@ -995,9 +996,9 @@ def furnish(k, p, st):
     k.box(X - 0.36, X, y, y + 1.80, 3.05, 4.05, p["books"].uv(), "NSWU", uvs={"N": wd, "S": wd, "U": wd})
     # and the thing that is theirs
     if who == "piano":
-        art = p["in parlour"]
-        k.box(-1.15, 0.33, y, y + 1.22, -0.12, 0.28, art.uv(0.55, 0, 2.05, 1.22), "SEWU", uvs={"E": wd, "W": wd, "U": wd})
-        k.box(-1.08, 0.26, y + 0.62, y + 0.74, 0.28, 0.45, wd, "SEWUD", uvs={"U": art.uv(0.62, 0.62, 1.98, 0.74)})
+        art = p["upright"]
+        k.box(-1.15, 0.33, y, y + 1.22, -0.12, 0.28, art.uv(), "SEWU", uvs={"E": wd, "W": wd, "U": wd})
+        k.box(-1.08, 0.26, y + 0.62, y + 0.74, 0.28, 0.45, wd, "SEWUD", uvs={"U": art.uv(0.07, 0.62, 1.43, 0.74)})
         k.box(-0.73, -0.09, y + 0.42, y + 0.50, 0.85, 1.20, wd, "NSEWUD")
         for x in (-0.69, -0.19):
             k.box(x, x + 0.06, y, y + 0.42, 0.90, 1.15, wd, "NSEW")
