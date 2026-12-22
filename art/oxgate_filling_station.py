@@ -1,256 +1,420 @@
-"""Oxgate Main at the mile road owner-operated filling station and quick-lube bay (oxgate_filling_station).
+"""Oxgate: the filling station where Main meets the mile road, painted (`oxgate_filling_station`).
 
-Asymmetrical small-town American 1950s/1960s porcelain-enamel and brick filling station (~22.6 x 14.7 m, +Z Main front):
-  * West taller painted brick and cream porcelain quick-lube bay with a wide open 3.60 x 3.35 m
-    drive-in overhead doorway, hydraulic floor lift rails, rolling red mechanic's tool cabinet, and
-    stacked tyres, joined to a lower projecting east plate-glass attendant's office with open front
-    and rear walk-through doors, cash counter, vintage red soda cooler, and motor-oil can display rack.
-  * Offset front-east steel forecourt fuel canopy (4.45 m clear height) shifted clear of the west lube
-    bay approach, sheltering a raised concrete island with two cream-and-orange fuel pumps, squeegee
-    stand, yellow bollards, and soffit light strips.
-  * Tall front-east roadside round emblem pole sign with blank sign_panel face, plus an east-side
-    cast-iron air-and-water hose pedestal (fits strictly inside 25 x 16 m front station box).
+    python3 art/build.py oxgate_filling_station
+
+Last Gas But One, 1958: a cream enamelled front with teal at its foot, brick behind, one lube bay with its door up, a
+glass office, two pumps under a wide canopy and a round sign on a pole. The last one shut, and nobody told the sign.
+
+Walls, canopy, island, pumps, pole sign, lift, tool chest and counter are shapes. Windows, enamel seams, hoses, dials,
+cans, tools and lettering are paint.
+
+Game axes (x east, y up, z south), front to the south, zero at the ground floor.
 """
+import math
 import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "lib"))
+sys.path.insert(0, HERE)
 sys.dont_write_bytecode = True
+import numpy as np
 import oc_build as oc
-from oc_game import Build, bl
+import oc_painter as op
+import oc_painter_civic as cv
+from oc_painter_civic import Civic, inner_window, old, outer_window
 
-COLOURS = {
-    "enamel_cream": "#f0eadb",
-    "enamel_orange": "#cf4f24",
-    "trim_teal": "#1e5e68",
-    "brick_tan": "#a87958",
-    "roof_tar": "#3b3f45",
-    "concrete": "#9a968e",
-    "asphalt_pad": "#686a6e",
-    "tile_floor": "#b8b0a0",
-    "chrome": "#c2cad1",
-    "steel_dark": "#2a2f35",
-    "safety_yellow": "#e0ab26",
-    "tool_red": "#bd2e24",
-    "tyre_black": "#202226",
-    "glass": "#2b4354",
-    "bulb_warm": "#fff1bd",
-    "sign_panel": "#f5f1e6",
+NAME = "oxgate_filling_station"
+X0, XM, X1, Z0, ZB, ZO, T = -11.1, -2.3, 4.5, -7.05, -0.35, 0.35, 0.26     # the bay, the office; rear, the bay's front, the office's front
+CB, LB, RB = 4.25, 4.42, 4.72                                              # the bay's ceiling, roof and rim
+CO, LO, RO = 3.62, 3.8, 4.12                                               # the office's
+KX0, KX1, KZ0, KZ1, KY0, KY1 = -2.1, 10.5, 1.45, 6.95, 4.44, 4.94          # the canopy
+KX, KZ = 4.2, 4.2
+PX, PZ, PY, PR = 11.1, 6.35, 6.18, 0.96                                    # the pole sign
+
+PLAIN = {
+    "cream": "#ece5d2", "teal": "#1e5e68", "orange": "#c9512a", "steel": "#8d969b", "iron": "#2a2e32", "chrome": "#c2cad1", "red": "#a9322a", "plaster": "#e3dcc9", "lamp": "#fff4cc",
+    "reveal": "#b9b2a0", "frame": "#8d969b", "kerb": "#8d897f", "yellow": "#d9a62a", "white": "#efeee8", "top": "#d8d0ba",
 }
 
-FLOOR_Y = 0.04
-T = 0.26
+
+def office(r, x0, y0, x1, y1):
+    """What is seen through the big glass: a road map, tins of oil, the soda chest."""
+    r.fill("#9fb0a0", r.box(x0, y0, x1, y1), 0.4)
+    r.fill("#8a6440", r.box(x0 + 0.2, y0 + 0.42, x0 + 1.5, y0 + 0.47))
+    for x in np.arange(x0 + 0.27, x0 + 1.45, 0.125):
+        for j in range(2):
+            r.fill(("#c9512a", "#e9e2cf", "#d9a62a")[int(r.rng.integers(3))], r.box(x - 0.045, y0 + 0.47 + 0.18 * j, x + 0.045, y0 + 0.62 + 0.18 * j))
+    r.fill("#a9322a", r.box(x1 - 1.1, y0, x1 - 0.25, y0 + 0.36))
+    r.fill("#efe5cd", r.box(x0 + 0.3, y1 - 0.75, x0 + 1.2, y1 - 0.2))
+    r.fill("#7fa65a", r.box(x0 + 0.35, y1 - 0.7, x0 + 1.15, y1 - 0.25), 0.5)
 
 
-def add_fuel_pump(b, cx, base_y, cz, m):
-    """Retro-modern small-town two-tone fuel dispenser with hose loop and top globe/header."""
-    b.box((cx, base_y + 0.56, cz), (0.86, 1.12, 0.52), m["enamel_cream"], solid=True)
-    b.box((cx, base_y + 1.24, cz), (0.90, 0.24, 0.56), m["enamel_orange"], solid=True)
-    b.box((cx, base_y + 0.22, cz), (0.88, 0.42, 0.54), m["trim_teal"])
-    for side_z in (-0.27, 0.27):
-        b.box((cx, base_y + 0.82, cz + side_z), (0.58, 0.34, 0.03), m["steel_dark"])
-        b.box((cx, base_y + 0.84, cz + side_z * 1.06), (0.44, 0.16, 0.02), m["sign_panel"])
-    # Hanging black fuel hose on east side of dispenser
-    b.beam((cx + 0.45, base_y + 1.06, cz), (cx + 0.48, base_y + 0.38, cz + 0.08), 0.04, 0.04, m["tyre_black"])
+def paint(b):
+    k = {}
+
+    def enamel(r):
+        r.fill("#ece5d2")
+        r.mottle(1.6, 1.2, 0.05)
+        for x in np.arange(0.0, r.mw, 1.1):
+            r.shade(r.box(x, 0, x + 0.022, r.mh), "#8d8672", 0.7)
+            r.light(r.box(x + 0.022, 0, x + 0.045, r.mh), "#ffffff", 0.5)
+        for y in np.arange(0.5, r.mh, 0.7):
+            r.shade(r.box(0, y, r.mw, y + 0.02), "#8d8672", 0.6)
+        for _ in range(26):
+            x, y = r.rng.uniform(0, r.mw), r.rng.uniform(0.5, 3.0)
+            r.fill("#7a4a2c", r.oval(x, y, r.rng.uniform(0.015, 0.04), r.rng.uniform(0.015, 0.035)), 0.8)
+        cv.runs(r, 22, 4.0, (0.3, 1.2), "#8a6a48", 0.25)
+        r.fill("#1e5e68", r.box(0, 0, r.mw, 0.48))
+        r.fill("#c9512a", r.box(0, 0.52, r.mw, 0.58))
+        r.shade(r.box(0, 0, r.mw, 0.3) * op.ramp(-r.Y, -0.3, 0.0), op.STAIN, 0.6)
+
+    def tyres(r):
+        r.fill("#25272a")
+        for i in range(4):
+            y = 0.24 * i
+            r.fill("#3a3d41", r.box(0, y + 0.05, r.mw, y + 0.19))
+            r.shade(((r.X + (r.Y % 0.05)) % 0.07 < 0.02) * r.box(0, y + 0.06, r.mw, y + 0.18), "#101214", 0.8)
+            r.fill("#0e1012", r.box(0, y, r.mw, y + 0.02))
+
+    def soffit(r):
+        cv.boards(r, "#e3dcc9", 0.3)
+
+    cv.strips(b, 24, {
+        "brick": (3.4, 30, lambda r: (op.brick(r, "wall"), cv.runs(r, 14, r.mh, (0.4, 1.8), "#8c857c", 0.3)), "wall", "zero"),
+        "enamel": (4.4, 32, enamel, "painted", "zero"),
+        "bay": (4.27, 24, lambda r: (cv.lined(r, "#4f7a78", "#d9d2bd", 1.5, matchboard=False, rail="#c9512a", top=None, skirting="#2e3a3a"), r.shade(r.box(0, 0, r.mw, 0.9) * (r.noise(0.5, 0.4) > 0.55), op.SOOT, 0.35))),
+        "lined": (3.64, 26, lambda r: cv.lined(r, "#1e5e68", "#e9e0ca", 0.95, matchboard=True, rail="#c2cad1", top=None, skirting="#2e2a26")),
+        "floor": (2.4, 28, lambda r: cv.tiles(r, "#d9d3c2", "#9f3d2a", 0.3, dark="#6e675c")),
+        "concrete": (1.5, 26, lambda r: cv.ground(r, "#98948b", joint=1.5)),
+        "roof": (2.0, 22, lambda r: cv.felt(r, "#494c50")), "deck": (2.0, 20, lambda r: cv.felt(r, "#b9b3a3")), "soffit": (1.5, 20, soffit), "tyres": (0.96, 40, tyres)})
+    for q in ("floor", "tyres"):
+        b.paints[q].slide = 0.0
+
+    kw = dict(frame="#aeb7bc", trim="#1e5e68", warm="#c9b98c", dark="#4a5a58", floor="#8a4a34", sill=0.12, head=0.08, sides=0.08)
+    k["front"] = cv.shop_window(b, 3.6, 2.0, office, cols=3, px=48, name="office window", seed=0.6, **kw)
+    k["side"] = cv.shop_window(b, 3.2, 2.0, office, cols=2, px=40, name="office side window", seed=2.1, **kw)
+    k["clear"] = inner_window(b, 3.6, 2.0, 3, 1, frame="#aeb7bc", wall="#e9e0ca", px=24, meet=None, seed=1.0, land="#8d8878", name="office window inside")
+    k["sash"] = outer_window(b, 2.2, 1.4, 5, 3, "#3b5558", "#b9a78c", px=38, blinds=(0.0, 0.0), seed=3.0, glow=0.5, joints=0, meet=None, bar=0.03, name="workshop window")
+    k["sash_in"] = inner_window(b, 2.2, 1.4, 5, 3, frame="#3b5558", wall="#d9d2bd", px=24, meet=None, seed=1.5, name="workshop window inside")
+
+    r = b.piece(8.9, 0.52, 40, name="lube bay sign")
+    r.fill("#c9512a")
+    r.fill("#ece5d2", r.box(0, 0.04, 8.9, 0.08) + r.box(0, 0.44, 8.9, 0.48))
+    r.letters("LUBE   TIRES   OPINIONS", 4.45, 0.13, 0.26, "#f6efdc", thick=0.24, thin=0.17, gap=0.25, serif=False)
+    cv.runs(r, 8, 0.5, (0.1, 0.35), "#5a2414", 0.3)
+    k["lube"] = r
+    r = b.piece(6.9, 0.54, 44, name="office sign")
+    r.fill("#1e5e68")
+    r.fill("#ece5d2", r.box(0, 0.04, 6.9, 0.07) + r.box(0, 0.47, 6.9, 0.50))
+    r.letters("NEXT TO LAST GAS", 3.45, 0.13, 0.28, "#f6efdc", thick=0.26, thin=0.18, gap=0.22, serif=False)
+    k["office"] = r
+    r = b.piece(12.6, 0.5, 40, name="canopy edge")
+    r.fill("#ece5d2")
+    r.fill("#1e5e68", r.box(0, 0, 12.6, 0.09))
+    r.fill("#c9512a", r.box(0, 0.38, 12.6, 0.5))
+    r.letters("FILL HER UP      OR HIM      WE DO NOT ASK", 6.3, 0.135, 0.19, "#1e5e68", thick=0.24, thin=0.17, gap=0.3, serif=False)
+    cv.runs(r, 14, 0.38, (0.1, 0.25), "#8a6a48", 0.3)
+    k["canopy"] = r
+
+    r = b.piece(0.86, 1.62, 74, name="pump face")
+    r.fill("#ece5d2")
+    r.fill("#1e5e68", r.box(0, 0, 0.86, 0.42))
+    r.fill("#c2cad1", r.box(0, 0.42, 0.86, 0.45))
+    r.fill("#c9512a", r.box(0, 1.36, 0.86, 1.62))
+    r.letters("GAS", 0.43, 1.42, 0.14, "#f6efdc", thick=0.26, thin=0.18, gap=0.18, serif=False)
+    r.fill("#8d969b", r.box(0.1, 0.80, 0.76, 1.30))
+    r.fill("#20262a", r.box(0.13, 0.83, 0.73, 1.27))
+    for y, t in ((1.09, "00.00"), (0.89, "00.00")):
+        r.fill("#efeee8", r.box(0.18, y - 0.03, 0.68, y + 0.13))
+        r.letters(t, 0.43, y, 0.095, "#20262a", thick=0.2, thin=0.15, gap=0.22, serif=False)
+    r.fill("#f2ead2", r.box(0.22, 0.52, 0.64, 0.74))
+    r.letters("PAY", 0.43, 0.64, 0.07, "#a9322a", thick=0.22, thin=0.16, gap=0.2, serif=False)
+    r.letters("INSIDE", 0.43, 0.55, 0.06, "#a9322a", thick=0.22, thin=0.16, gap=0.2, serif=False)
+    r.shade(r.box(0, 0, 0.86, 0.3) * op.ramp(-r.Y, -0.3, 0.0), op.STAIN, 0.5)
+    k["pump"] = r
+    r = b.piece(0.52, 1.62, 60, name="pump side and hose")
+    r.fill("#ece5d2")
+    r.fill("#1e5e68", r.box(0, 0, 0.52, 0.42))
+    r.fill("#c9512a", r.box(0, 1.36, 0.52, 1.62))
+    r.fill("#8d969b", r.box(0.17, 0.92, 0.35, 1.24))
+    r.fill("#20262a", r.box(0.22, 0.86, 0.30, 1.2))
+    for p, q in (((0.26, 1.2), (0.42, 1.0)), ((0.42, 1.0), (0.45, 0.6)), ((0.45, 0.6), (0.34, 0.24)), ((0.34, 0.24), (0.16, 0.26)), ((0.16, 0.26), (0.08, 0.6)), ((0.08, 0.6), (0.24, 0.88))):
+        r.fill("#16181a", r.line(*p, *q, 0.045))
+    k["hose"] = r
+
+    r = b.piece(1.92, 1.92, 62, name="round sign")
+    r.fill("#c9512a")
+    r.fill("#ece5d2", r.oval(0.96, 0.96, 0.8, 0.8))
+    r.fill("#1e5e68", r.box(0.1, 0.72, 1.82, 1.2) * r.oval(0.96, 0.96, 0.8, 0.8))
+    r.letters("LAST", 0.96, 0.79, 0.30, "#f6efdc", thick=0.28, thin=0.2, gap=0.18, serif=False)
+    r.letters("NEXT TO", 0.96, 1.32, 0.17, "#c9512a", thick=0.26, thin=0.18, gap=0.18, serif=False)
+    r.letters("GAS", 0.96, 0.43, 0.18, "#c9512a", thick=0.26, thin=0.18, gap=0.18, serif=False)
+    cv.runs(r, 5, 1.2, (0.2, 0.6), "#7a4a2c", 0.35)
+    k["round"] = r
+    r = b.piece(1.36, 0.58, 60, name="placard")
+    r.fill("#1e5e68")
+    r.fill("#f2ead2", r.box(0.05, 0.05, 1.31, 0.53))
+    r.letters("THE LAST ONE", 0.68, 0.33, 0.12, "#26221f", thick=0.22, thin=0.16, gap=0.2, serif=False)
+    r.letters("CLOSED", 0.68, 0.11, 0.16, "#a9322a", thick=0.26, thin=0.18, gap=0.2, serif=False)
+    k["shut"] = r
+
+    r = b.piece(1.36, 1.0, 50, name="tool chest")
+    r.fill("#a9322a")
+    for j in range(5):
+        for i in range(2 if j < 3 else 1):
+            w = 0.62 if j < 3 else 1.27
+            r.raised(0.045 + 0.65 * i, 0.12 + 0.17 * j, 0.045 + 0.65 * i + w, 0.27 + 0.17 * j, 0.02)
+            r.fill("#c2cad1", r.box(0.045 + 0.65 * i + w * 0.25, 0.225 + 0.17 * j, 0.045 + 0.65 * i + w * 0.75, 0.245 + 0.17 * j))
+    r.fill("#26221f", r.box(0, 0, 1.36, 0.08))
+    k["tools"] = r
+    r = b.piece(3.0, 1.3, 44, name="tool board")
+    r.fill("#b9925c")
+    r.shade((r.X % 0.1 < 0.02) * (r.Y % 0.1 < 0.02) * 1.0, "#5a4428", 0.7)
+    for i in range(9):
+        x, h = 0.2 + 0.17 * i, 0.62 - 0.045 * i
+        r.fill("#8d969b", r.box(x - 0.02, 1.15 - h, x + 0.02, 1.15) + r.oval(x, 1.15, 0.05, 0.045) + r.oval(x, 1.15 - h, 0.045, 0.04))
+        r.fill("#b9925c", r.oval(x, 1.18, 0.02, 0.03))
+    for x, w, t in ((1.98, 0.27, "#26282b"), (2.55, 0.33, "#26282b")):
+        r.fill(t, r.oval(x, 0.82, w, 0.36))
+        r.fill("#b9925c", r.oval(x, 0.82, w - 0.05, 0.30))
+    for i in range(6):
+        x = 0.3 + 0.25 * i
+        r.fill("#6b4a2c", r.box(x - 0.02, 0.1, x + 0.02, 0.3))
+        r.fill("#5a6066", r.box(x - 0.07, 0.3, x + 0.07, 0.37))
+    k["board"] = r
+
+    r = b.piece(1.95, 0.92, 38, name="counter")
+    r.fill("#1e5e68")
+    for x in np.arange(0.0, 1.95, 0.13):
+        r.shade(r.box(x, 0.1, x + 0.02, 0.86), "#0d2a30", 0.6)
+        r.light(r.box(x + 0.03, 0.1, x + 0.05, 0.86), "#ffffff", 0.15)
+    r.fill("#c2cad1", r.box(0, 0.84, 1.95, 0.9) + r.box(0, 0.04, 1.95, 0.1))
+    k["counter"] = r
+    r = b.piece(1.5, 0.92, 46, name="soda chest")
+    r.fill("#a9322a")
+    r.fill("#f6efdc", r.box(0.1, 0.24, 1.4, 0.62))
+    r.letters("COLD POP", 0.75, 0.34, 0.165, "#a9322a", thick=0.26, thin=0.18, gap=0.18, serif=True)
+    r.fill("#c2cad1", r.box(0, 0.84, 1.5, 0.92))
+    r.fill("#8d969b", r.box(1.2, 0.66, 1.34, 0.78))
+    k["soda"] = r
+    r = b.piece(0.96, 1.2, 46, name="oil cans")
+    r.fill("#2a2e32")
+    for j in range(3):
+        y = 0.12 + 0.36 * j
+        for i in range(7):
+            x = 0.09 + 0.13 * i
+            c = ("#c9512a", "#1e5e68", "#d9a62a")[j]
+            r.fill(c, r.box(x - 0.055, y, x + 0.055, y + 0.2))
+            r.fill("#ece5d2", r.box(x - 0.055, y + 0.07, x + 0.055, y + 0.13))
+            r.fill("#c2cad1", r.box(x - 0.055, y + 0.19, x + 0.055, y + 0.21))
+        r.fill("#8d969b", r.box(0, y - 0.03, 0.96, y))
+    k["oil"] = r
+    r = b.piece(2.0, 1.2, 48, name="road map")
+    r.fill("#6b4a2c")
+    r.fill("#e9e0c4", r.box(0.04, 0.04, 1.96, 1.16))
+    r.fill("#a9c08a", r.box(0.04, 0.04, 1.96, 1.16) * (r.noise(0.5, 0.4) > 0.5), 0.7)
+    r.fill("#7ba0b4", r.line(0.04, 0.3, 0.8, 0.5, 0.05) + r.line(0.8, 0.5, 1.2, 1.16, 0.05))
+    for p in ((0.04, 0.8, 1.96, 0.7), (0.5, 0.04, 0.6, 1.16), (1.4, 0.04, 1.3, 1.16), (0.55, 0.75, 1.9, 0.2)):
+        r.fill("#c0402e", r.line(*p, 0.022))
+    r.fill("#26221f", r.oval(1.35, 0.73, 0.045, 0.045))
+    r.fill("#f6efdc", r.box(1.05, 0.84, 1.9, 1.08))
+    r.letters("YOU ARE", 1.475, 0.97, 0.075, "#26221f", thick=0.22, thin=0.16, gap=0.2, serif=False)
+    r.letters("STILL HERE", 1.475, 0.87, 0.075, "#26221f", thick=0.22, thin=0.16, gap=0.2, serif=False)
+    k["map"] = r
+    r = b.piece(0.42, 1.62, 60, name="air and water")
+    r.fill("#a9322a")
+    r.fill("#f2ead2", r.oval(0.21, 1.41, 0.17, 0.17))
+    r.letters("AIR", 0.21, 1.355, 0.11, "#26221f", thick=0.24, thin=0.17, gap=0.16, serif=False)
+    r.fill("#16181a", r.oval(0.21, 0.8, 0.19, 0.24))
+    r.fill("#a9322a", r.oval(0.21, 0.8, 0.13, 0.18))
+    r.fill("#16181a", r.line(0.36, 0.7, 0.33, 0.2, 0.03))
+    r.fill("#f2ead2", r.box(0.05, 0.36, 0.31, 0.52))
+    r.letters("FREE", 0.18, 0.41, 0.07, "#a9322a", thick=0.24, thin=0.17, gap=0.16, serif=False)
+    k["air"] = r
+    r = b.piece(0.56, 0.72, 46, name="bin and squeegee")
+    r.fill("#1e5e68")
+    r.fill("#16181a", r.box(0.08, 0.5, 0.48, 0.62))
+    r.fill("#f2ead2", r.box(0.12, 0.2, 0.44, 0.36))
+    r.letters("TRASH", 0.28, 0.24, 0.08, "#1e5e68", thick=0.24, thin=0.17, gap=0.18, serif=False)
+    k["bin"] = r
+    r = b.piece(1.3, 0.8, 30, name="roof vent")
+    r.fill("#8d969b")
+    for y in np.arange(0.1, 0.72, 0.09):
+        r.fill("#4a5257", r.box(0.08, y, 1.22, y + 0.045))
+    k["vent"] = r
+
+    b.doors = {}
+    r = b.piece(1.0, 2.25, 36, name="office door")
+    cv.panel_door(r, "#8d969b", glass=True)
+    b.doors["door"] = r
+    r = b.piece(1.0, 2.25, 30, name="back door")
+    cv.panel_door(r, "#1e5e68", glass=False)
+    b.doors["iron"] = r
+    b.plains(PLAIN)
+    b.levels, b.casing_role, b.edge_role, b.string = [0.04], "teal", "steel", "steel"
+    return k
+
+
+def disc(b, r, x, y, z, rad, way, n=12):
+    """A round face with a picture on it."""
+    u0, v0, u1, v1 = r.uv()
+    pts, uvs = [], []
+    for i in range(n):
+        a = math.tau * (i + 0.5) / n * way
+        c, s = math.cos(a), math.sin(a)
+        pts.append((x + c * rad, y + s * rad, z))
+        uvs.append((u0 + (u1 - u0) * (0.5 + 0.5 * c * way), v0 + (v1 - v0) * (0.5 + 0.5 * s)))
+    b._add(pts, uvs, 1.0, "painted")
 
 
 def build():
     oc.reset()
-    shiny = ("glass", "chrome", "enamel_orange", "trim_teal", "bulb_warm", "safety_yellow")
-    m = {k: oc.mat(k, v, rough=0.26 if k in shiny else 0.86) for k, v in COLOURS.items()}
-    b = Build("oxgate_filling_station")
-    b.first = m["enamel_cream"]
+    b = Civic(NAME, cv.Sheet(1024, 1408, seed=1958), [(X0 + 0.1, XM - 0.05, 0.0, CB + 0.02, Z0 + 0.1, ZB - 0.1), (XM - 0.3, X1 - 0.1, 0.0, CO + 0.02, Z0 + 0.1, ZO - 0.1)], px=38)
+    k = paint(b)
+    m = b.m
 
-    # Footprint strictly inside 25.0 x 16.0 m (overall ~22.5 x 14.6 m):
-    # West lube bay:       x = -11.10 .. -2.30 (8.80 m), z = -7.05 .. -0.35 (6.70 m), parapet 4.48 m
-    # East glass office:   x = -2.30  .. +4.50 (6.80 m), z = -7.05 .. +0.35 (7.40 m), parapet 3.86 m
-    # East fuel canopy:    x = -2.10  .. +10.50 (12.60 m), z = +1.45 .. +6.95 (5.50 m), clear 4.42 m, top 4.94 m
-    # Roadside pole sign:  x = +10.55, z = +6.35, height 7.15 m
-    xb0, xm, xo1 = -11.10, -2.30, 4.50
-    zb0, zb1, zo1 = -7.05, -0.35, 0.35
-    h_bay, h_off = 4.35, 3.72
+    # --- the ground ---
+    b.pad(X0, XM, Z0, ZB, "concrete")
+    b.pad(XM, X1, Z0, ZO, "floor")
+    b.pad(-2.5, 10.9, ZO, 7.2, "concrete")
+    b.pad(-9.3, -4.1, ZB, 1.63, "concrete", edge="kerb", sides="sew")
+    b.pad(1.2, 3.2, Z0 - 1.0, Z0, "concrete", edge="kerb", sides="new")
+    b.skirt(X0, XM, Z0, ZB, "kerb", up=0.0, down=0.44, out=0.0, sides="nsw")
+    b.skirt(XM, X1, Z0, ZO, "kerb", up=0.0, down=0.44, out=0.0, sides="new")
+    b.skirt(-2.5, 10.9, ZO, 7.2, "kerb", up=0.04, down=0.4, out=0.0, sides="sew")
 
-    # --- 1. Sunken Footings (y <= 0.00) & Step-Free Walkable Floors / Forecourt Apron ---
-    b.box((-6.70, -0.22, -3.70), (8.84, 0.44, 6.74), m["concrete"], solid=True)
-    b.box((1.10, -0.22, -3.35), (6.84, 0.44, 7.44), m["concrete"], solid=True)
-    b.box((4.20, -0.20, 4.10), (13.40, 0.40, 6.20), m["concrete"], solid=True)
+    # --- the lube bay ---
+    bay, way, sash = (-6.7, 3.6, 0.0, 3.32), (-4.2, 1.25, 0.0, 2.25), (k["sash"], k["sash_in"])
+    old.wall(b, "x", ZB - T / 2, X0, XM, RB, "enamel", [bay], line="bay", out=1, t=T, line_top=CB)
+    old.wall(b, "x", Z0 + T / 2, X0, XM, RB, "brick", [(-6.7, 2.1, 1.15, 2.55) + sash], line="bay", out=-1, t=T, line_top=CB)
+    old.wall(b, "z", X0 + T / 2, Z0, ZB, RB, "brick", [(-3.7, 2.2, 1.15, 2.55) + sash], line="bay", out=-1, t=T, line_top=CB)
+    b.casing("x", ZB - T / 2, bay, 1, "teal", t=T)
+    b.rect("d", X0 + T, XM - T, Z0 + T, ZB - T, CB, "plaster")
+    old.wall(b, "z", XM - T / 2, Z0 + T, ZB, CO, "lined", [way], line="bay", out=1, t=T)
+    b.casing("z", XM - T / 2, way, 1, "teal", t=T)
+    b.rect("w", Z0 + T, ZB - T, CO, CB, XM - T, "bay")
+    b.rect("e", Z0, ZB, LO, RB, XM, "brick")
+    b.hit((XM - T / 2, (CO + RB) / 2, (Z0 + ZB) / 2), (T, RB - CO, ZB - Z0))
 
-    b.box((-6.70, FLOOR_Y / 2.0, -3.70), (8.74, FLOOR_Y, 6.64), m["concrete"], solid=True)
-    b.box((1.10, FLOOR_Y / 2.0, -3.35), (6.74, FLOOR_Y, 7.34), m["tile_floor"], solid=True)
-    # Concrete forecourt pad under fuel canopy & approach apron outside lube bay
-    b.box((4.20, 0.02, 4.10), (13.40, 0.04, 6.20), m["concrete"], solid=True)
-    b.box((-6.70, 0.02, 0.65), (5.20, 0.04, 1.96), m["concrete"], solid=True)
+    # --- the office ---
+    door, back = (-0.85, 1.3, 0.0, 2.28), (2.2, 1.25, 0.0, 2.22)
+    old.wall(b, "x", ZO - T / 2, XM, X1, RO, "enamel", [door, (2.25, 3.6, 0.58, 2.58, k["front"], k["clear"])], line="lined", out=1, t=T, line_top=CO)
+    old.wall(b, "z", X1 - T / 2, Z0, ZO, RO, "enamel", [(-1.65, 3.2, 0.58, 2.58, k["side"], k["clear"])], line="lined", out=1, t=T, line_top=CO)
+    old.wall(b, "x", Z0 + T / 2, XM, X1, RO, "brick", [(-0.35, 1.4, 1.05, 2.28) + sash, back], line="lined", out=-1, t=T, line_top=CO)
+    old.door(b, "x", ZO - T / 2, 1, door, m, t=T, hinge=-1)
+    old.door(b, "x", Z0 + T / 2, -1, back, m, leaf="iron", t=T)
+    b.rect("w", ZB, ZO, 0.0, RO, XM, "enamel")
+    b.rect("e", ZB, ZO - T, 0.04, CO, XM + T, "lined")
+    b.rect("n", XM, XM + T, 0.04, CO, ZB, "lined")
+    b.hit((XM + T / 2, RO / 2, 0.0), (T, RO, 0.7))
+    b.rect("d", XM, X1 - T, Z0 + T, ZO - T, CO, "plaster")
 
-    # Interior ceilings
-    b.box((-6.70, h_bay - 0.10, -3.70), (8.24, 0.10, 6.14), m["enamel_cream"], solid=True)
-    b.box((1.10, h_off - 0.10, -3.35), (6.24, 0.10, 6.84), m["enamel_cream"], solid=True)
+    # --- the roofs ---
+    b.rect("u", X0 + T, XM - T, Z0 + T, ZB - T, LB, "roof")
+    b.hit(((X0 + XM) / 2, LB - 0.08, (Z0 + ZB) / 2), (XM - X0, 0.16, ZB - Z0))
+    for way_, a, c, at in (("e", Z0 + T, ZB - T, X0 + T), ("w", Z0 + T, ZB - T, XM - T), ("s", X0 + T, XM - T, Z0 + T), ("n", X0 + T, XM - T, ZB - T)):
+        b.rect(way_, a, c, LB, RB, at, "cream")
+    for x0, x1, z0, z1 in ((X0, X0 + T, Z0, ZB), (XM - T, XM, Z0, ZB), (X0 + T, XM - T, Z0, Z0 + T), (X0 + T, XM - T, ZB - T, ZB)):
+        b.rect("u", x0, x1, z0, z1, RB, "orange")
+    b.rect("u", XM, X1 - T, Z0 + T, ZO - T, LO, "roof")
+    b.hit(((XM + X1) / 2, LO - 0.08, (Z0 + ZO) / 2), (X1 - XM, 0.16, ZO - Z0))
+    for way_, a, c, at in (("w", Z0 + T, ZO - T, X1 - T), ("s", XM, X1 - T, Z0 + T), ("n", XM + T, X1 - T, ZO - T), ("e", ZB, ZO - T, XM + T)):
+        b.rect(way_, a, c, LO, RO, at, "cream")
+    b.rect("n", XM, XM + T, LO, RO, ZB, "cream")
+    for x0, x1, z0, z1 in ((X1 - T, X1, Z0, ZO), (XM, X1 - T, Z0, Z0 + T), (XM + T, X1 - T, ZO - T, ZO), (XM, XM + T, ZB, ZO)):
+        b.rect("u", x0, x1, z0, z1, RO, "teal")
+    b.block((-6.7, 4.5, ZB + 0.025), (8.9, 0.52, 0.05), "orange", pics={"s": k["lube"]}, sides="nsewud")
+    b.block((1.1, 3.89, ZO + 0.025), (6.9, 0.54, 0.05), "teal", pics={"s": k["office"]}, sides="nsewud")
+    b.block((X1 + 0.025, 3.89, -3.35), (0.05, 0.54, 7.4), "teal", sides="neud")
+    b.block((-8.6, LB + 0.4, -4.6), (1.3, 0.8, 1.3), "steel", solid=True, pics={w: k["vent"] for w in "nsew"})
+    b.turned(-4.2, -2.4, [(LB, 0.16), (LB + 0.7, 0.16), (LB + 0.7, 0.3), (LB + 0.82, 0.3)], ("steel", "iron", "iron"), n=7)
+    b.block((1.9, LO + 0.35, -4.9), (1.25, 0.7, 1.1), "steel", solid=True, pics={w: k["vent"] for w in "nsew"})
+    b.slope([(1.4, 2.5, Z0 - 0.7), (3.0, 2.5, Z0 - 0.7), (3.0, 2.68, Z0), (1.4, 2.68, Z0)], "teal", under="iron", edge="teal", thick=0.07, edges=(0, 1, 3))
 
-    # --- 2. West Taller Single-Bay Service & Lube Wing (x = -11.10 .. -2.30) ---
-    # Front (+Z at zb1 = -0.35): wide open 3.60 x 3.32 m drive-in service bay doorway at x = -6.70!
-    b.wall("x", zb1 - T / 2.0, xb0, xm, h_bay, m["enamel_cream"],
-           gaps=[(-6.70, 3.60, 0.00, 3.32)], thick=T, bottom=FLOOR_Y)
-    for sx_j in (-8.56, -4.84):
-        b.box((sx_j, 1.68, zb1 + 0.03), (0.14, 3.36, 0.12), m["trim_teal"])
-    b.box((-6.70, 3.38, zb1 + 0.03), (3.86, 0.14, 0.12), m["trim_teal"])
-    # Open sectional overhead garage door retracted horizontally under bay ceiling!
-    b.box((-6.70, 3.46, -2.35), (3.52, 0.08, 3.20), m["enamel_cream"])
-    for gx_tr in (-8.48, -4.92):
-        b.box((gx_tr, 3.46, -2.35), (0.06, 0.08, 3.30), m["steel_dark"])
+    # --- the canopy, the island, the pumps ---
+    b.rect("u", KX0, KX1, KZ0, KZ1, KY1, "deck")
+    b.rect("d", KX0, KX1, KZ0, KZ1, KY0, "soffit")
+    c = k["canopy"]
+    b.show("s", KX0, KX1, KY0, KY1, KZ1, c)
+    b.show("n", KX0, KX1, KY0, KY1, KZ0, c)
+    b.show("e", KZ0, KZ1, KY0, KY1, KX1, c.uv(0.0, 0.0, 0.4, 0.5))
+    b.show("w", KZ0, KZ1, KY0, KY1, KX0, c.uv(12.2, 0.0, 12.6, 0.5))
+    b.hit((KX, (KY0 + KY1) / 2, KZ), (KX1 - KX0, KY1 - KY0, KZ1 - KZ0))
+    for x in (1.4, 4.2, 7.0):
+        b.block((x, KY0 - 0.04, KZ), (1.7, 0.08, 0.36), "lamp", sides="nsewd")
+    b.block((KX, 0.11, KZ), (8.2, 0.14, 1.32), "concrete", solid=True)
+    for x in (0.95, 7.45):
+        b.block((x, 2.31, KZ), (0.28, 4.26, 0.28), "cream", sides="nsew")
+        b.block((x, 0.56, KZ), (0.34, 0.76, 0.34), "teal", sides="nsewu")
+        b.hit((x, 2.3, KZ), (0.32, 4.28, 0.32))
+    for x in (0.32, 8.08):
+        for z in (-0.38, 0.38):
+            b.block((x, 0.51, KZ + z), (0.1, 0.66, 0.1), "yellow", sides="nsew")
+        b.block((x, 0.89, KZ), (0.1, 0.1, 0.86), "yellow", sides="nsewud")
+        b.hit((x, 0.56, KZ), (0.12, 0.76, 0.86))
+    for x in (2.45, 5.95):
+        b.block((x, 0.99, KZ), (0.86, 1.62, 0.52), "orange", solid=True, pics={"s": k["pump"], "n": k["pump"], "e": k["hose"], "w": k["hose"]})
+        b.turned(x, KZ, [(1.8, 0.1), (1.9, 0.2), (2.12, 0.2), (2.22, 0.09)], "lamp", n=7)
+    b.block((4.2, 0.54, KZ), (0.56, 0.72, 0.48), "teal", solid=True, pics={"s": k["bin"], "n": k["bin"]})
 
-    # Rear (-Z at zb0 = -7.05) & West (-X at xb0 = -11.10) tan-brick walls with steel workshop windows
-    b.wall("x", zb0 + T / 2.0, xb0, xm, h_bay, m["brick_tan"],
-           gaps=[(-6.70, 2.10, 1.15, 2.55)], thick=T, bottom=FLOOR_Y)
-    b.box((-6.70, 1.85, zb0 + T / 2.0), (2.04, 1.36, 0.05), m["glass"], solid=True)
+    # --- the pole sign, the air ---
+    b.block((PX, 0.12, PZ), (0.68, 0.48, 0.68), "kerb", solid=True)
+    b.block((PX, 2.8, PZ), (0.2, 4.88, 0.2), "iron", solid=True, sides="nsew")
+    n = 12
+    for way_, z in ((1, PZ + 0.13), (-1, PZ - 0.13)):
+        disc(b, k["round"], PX, PY, z, PR, way_, n)
+    for i in range(n):
+        a0, a1 = math.tau * (i + 0.5) / n, math.tau * (i + 1.5) / n
+        p, q = (PX + PR * math.cos(a0), PY + PR * math.sin(a0)), (PX + PR * math.cos(a1), PY + PR * math.sin(a1))
+        b.poly([(*p, PZ + 0.13), (*q, PZ + 0.13), (*q, PZ - 0.13), (*p, PZ - 0.13)], "orange", look=(math.cos((a0 + a1) / 2), math.sin((a0 + a1) / 2), 0))
+    b.hit((PX, PY, PZ), (1.36, 1.36, 0.24))
+    b.block((PX, 4.86, PZ), (1.36, 0.58, 0.14 + 0.1), "teal", solid=True, pics={"s": k["shut"], "n": k["shut"]}, sides="nsewud")
+    b.pad(5.03, 5.67, -2.52, -1.88, "concrete", edge="kerb", sides="nsew")
+    b.block((5.35, 0.85, -2.2), (0.24, 1.62, 0.42), "red", solid=True, pics={"e": k["air"], "w": k["air"]})
 
-    b.wall("z", xb0 + T / 2.0, zb0 + T, zb1 - T, h_bay, m["brick_tan"],
-           gaps=[(-3.70, 2.20, 1.15, 2.55)], thick=T, bottom=FLOOR_Y)
-    b.box((xb0 + T / 2.0, 1.85, -3.70), (0.05, 1.36, 2.14), m["glass"], solid=True)
+    # --- the office inside ---
+    b.block((0.55, 0.5, -4.85), (1.95, 0.92, 0.74), "teal", solid=True, pics={"s": k["counter"], "n": k["counter"]}, sides="nsew")
+    b.block((0.55, 0.99, -4.85), (2.05, 0.06, 0.82), "top", sides="nsewud")
+    b.block((0.85, 1.18, -4.85), (0.42, 0.32, 0.38), "iron", solid=True, sides="nsewu")
+    b.block((3.86, 0.5, -4.8), (0.76, 0.92, 1.5), "red", solid=True, pics={"w": k["soda"]}, sides="nswu")
+    b.block((3.45, 0.64, -0.55), (0.96, 1.2, 0.48), "iron", solid=True, pics={"n": k["oil"], "s": k["oil"]}, sides="nsewu")
+    b.show("s", -1.5, 0.5, 2.36, 3.52, Z0 + T + 0.04, k["map"])
+    b.block((1.35, CO - 0.05, -2.5), (1.8, 0.1, 0.26), "lamp", sides="nsewd")
 
-    # Interior divider wall at x = xm (-2.30) with open 1.25 x 2.25 m passway at z = -4.20 between office and bay!
-    b.wall("z", xm - T / 2.0, zb0 + T, zb1 - T, h_bay, m["brick_tan"],
-           gaps=[(-4.20, 1.25, 0.00, 2.25)], thick=T, bottom=FLOOR_Y)
+    # --- the bay inside: the door up on its rails, the lift, tools, tyres ---
+    b.block((-6.7, 3.5, -2.35), (3.52, 0.08, 3.2), "cream", sides="nsewud")
+    b.block((-6.7, CB - 0.05, -4.9), (2.4, 0.1, 0.26), "lamp", sides="nsewd")
+    b.turned(-6.7, -3.7, [(0.04, 0.24), (0.14, 0.24)], "chrome", n=8)
+    for x in (-7.55, -5.85):
+        b.block((x, 0.09, -3.7), (0.34, 0.1, 3.9), "red", solid=True)
+    b.block((-10.5, 0.54, -5.55), (0.66, 1.0, 1.36), "red", solid=True, pics={"e": k["tools"]}, sides="nseu")
+    b.show("s", -10.7, -8.2, 1.3, 2.4, Z0 + T + 0.04, k["board"])
+    b.turned(-10.42, -1.3, [(0.04, 0.34), (1.0, 0.34)], "tyres", n=8, solid=0.8)
+    b.turned(-10.42, -2.1, [(0.04, 0.34), (0.52, 0.34)], "tyres", n=8, solid=0.8)
 
-    # Flat tar roof & porcelain cream-and-orange parapet fascia on taller west lube wing
-    b.box((-6.70, h_bay + 0.06, -3.70), (8.52, 0.12, 6.42), m["roof_tar"], solid=True)
-    b.box((-6.70, h_bay + 0.22, zb1 - 0.08), (8.92, 0.32, 0.24), m["enamel_orange"], solid=True)
-    b.box((-6.70, h_bay + 0.22, zb1 + 0.06), (5.80, 0.22, 0.03), m["sign_panel"])
-    b.box((xb0 + 0.10, h_bay + 0.18, -3.70), (0.22, 0.24, 6.76), m["enamel_orange"], solid=True)
+    notes = ("Oxgate's filling station, 1958: 22.6 x 14.6 m over all, a lube bay 4.7 m tall with its 3.60 x 3.32 m door up, an enamel and "
+             "glass office 4.1 m tall, a canopy with 4.44 m clear over two pumps, and a round sign to 7.1 m. Step free: a front door 1.30 x "
+             "2.28 m, a back door 1.25 x 2.22 m and a way through to the bay 1.25 x 2.25 m. One image, 1024 across, painted by the script; "
+             "the brick is the role `wall`, for the game to tint. The two rooms are a part of their own, `inside`.")
 
-    # --- 3. East Projecting Porcelain & Glass Attendant's Office (x = -2.30 .. +4.50, z = -7.05 .. +0.35) ---
-    # Front (+Z at zo1 = +0.35): open walk-in front door (-0.85, 1.30 x 2.28) + wide corner display glass (+2.15)
-    b.wall("x", zo1 - T / 2.0, xm, xo1, h_off, m["enamel_cream"],
-           gaps=[
-               (-0.85, 1.30, 0.00, 2.28),
-               (2.25, 3.60, 0.58, 2.58),
-           ],
-           thick=T, bottom=FLOOR_Y)
-    b.box((2.25, 1.58, zo1 - T / 2.0), (3.54, 1.96, 0.05), m["glass"], solid=True)
-    b.box((2.25, 0.54, zo1 + 0.04), (3.72, 0.08, 0.12), m["chrome"])
-    for mx_m in (1.05, 2.25, 3.45):
-        b.box((mx_m, 1.58, zo1 + 0.02), (0.06, 1.98, 0.08), m["chrome"])
-    # Open office front door swung inward
-    for jx in (-1.53, -0.17):
-        b.box((jx, 1.15, zo1 + 0.03), (0.08, 2.30, 0.10), m["chrome"])
-    b.box((-0.85, 2.32, zo1 + 0.03), (1.44, 0.09, 0.10), m["chrome"])
-    b.box((-1.44, 1.12, zo1 - T - 0.38), (0.06, 2.18, 0.72), m["chrome"], solid=True)
-
-    # Short west return wall of projecting office nose (z = zb1 .. zo1 at x = xm)
-    b.wall("z", xm + T / 2.0, zb1 - T, zo1, h_off, m["enamel_cream"], thick=T, bottom=FLOOR_Y)
-
-    # East (+X at xo1 = +4.50): wrap-around front glass window (-1.65) + solid tan-brick rear half
-    b.wall("z", xo1 - T / 2.0, zb0 + T, zo1 - T, h_off, m["enamel_cream"],
-           gaps=[(-1.65, 3.20, 0.58, 2.58)], thick=T, bottom=FLOOR_Y)
-    b.box((xo1 - T / 2.0, 1.58, -1.65), (0.05, 1.96, 3.14), m["glass"], solid=True)
-    b.box((xo1 + 0.04, 0.54, -1.65), (0.12, 0.08, 3.32), m["chrome"])
-
-    # Rear (-Z at zb0 = -7.05): open rear walk-through door (+2.20, 1.25 x 2.22 m) facing the tow/repair garage behind!
-    b.wall("x", zb0 + T / 2.0, xm, xo1, h_off, m["brick_tan"],
-           gaps=[
-               (-0.35, 1.40, 1.05, 2.28),
-               (2.20, 1.25, 0.00, 2.22),
-           ],
-           thick=T, bottom=FLOOR_Y)
-    b.box((-0.35, 1.665, zb0 + T / 2.0), (1.34, 1.19, 0.05), m["glass"], solid=True)
-    b.box((2.20, 2.27, zb0 - 0.04), (1.42, 0.10, 0.12), m["steel_dark"])
-    b.box((3.22, 1.09, zb0 - 0.08), (0.76, 2.14, 0.06), m["trim_teal"], solid=True)
-
-    # Teal porcelain base stripe & orange/teal top parapet fascia on office wing + blank sign_panel
-    b.box((2.25, 0.28, zo1 + 0.03), (3.80, 0.44, 0.05), m["trim_teal"])
-    b.box((xo1 + 0.03, 0.28, -1.65), (0.05, 0.44, 3.40), m["trim_teal"])
-    b.box((1.10, h_off + 0.06, -3.35), (6.52, 0.12, 7.12), m["roof_tar"], solid=True)
-    b.box((1.10, h_off + 0.24, zo1 - 0.08), (6.92, 0.34, 0.22), m["trim_teal"], solid=True)
-    b.box((1.35, h_off + 0.24, zo1 + 0.05), (4.80, 0.22, 0.03), m["sign_panel"])
-    b.box((xo1 - 0.08, h_off + 0.24, -3.35), (0.22, 0.34, 7.46), m["trim_teal"], solid=True)
-
-    # --- 4. Offset Front-East Fuel Island Canopy, Two Pumps & Tall Mile-Road Pole Sign ---
-    # Canopy roof deck (x = -2.10 .. +10.50, z = +1.45 .. +6.95, y = 4.44 .. 4.92 m — 4.44 m clear headroom!)
-    cx_can, cz_can = 4.20, 4.20
-    cw_can, cd_can = 12.60, 5.50
-    b.box((cx_can, 4.68, cz_can), (cw_can, 0.46, cd_can), m["enamel_cream"], solid=True)
-    b.box((cx_can, 4.82, cz_can), (cw_can + 0.10, 0.14, cd_can + 0.10), m["enamel_orange"])
-    b.box((cx_can, 4.54, cz_can), (cw_can + 0.08, 0.10, cd_can + 0.08), m["trim_teal"])
-    b.box((cx_can, 4.68, 6.99), (6.40, 0.22, 0.03), m["sign_panel"])
-
-    # Raised concrete pump island (x = +0.10 .. +8.30, z = +4.20, height 0.14 m)
-    b.box((4.20, 0.11, cz_can), (8.20, 0.14, 1.32), m["concrete"], solid=True)
-    # Two stout steel canopy columns on the island + yellow steel U-bollards at island ends
-    for px_col in (0.95, 7.45):
-        b.box((px_col, 2.30, cz_can), (0.28, 4.28, 0.28), m["enamel_cream"], solid=True)
-        b.box((px_col, 0.55, cz_can), (0.34, 0.76, 0.34), m["trim_teal"])
-    for bx_bol in (0.32, 8.08):
-        for bz_bol in (cz_can - 0.38, cz_can + 0.38):
-            b.box((bx_bol, 0.50, bz_bol), (0.10, 0.72, 0.10), m["safety_yellow"], solid=True)
-        b.box((bx_bol, 0.84, cz_can), (0.10, 0.10, 0.86), m["safety_yellow"], solid=True)
-
-    # Two retro-modern fuel dispensers + central squeegee & trash cabinet
-    add_fuel_pump(b, 2.45, 0.18, cz_can, m)
-    add_fuel_pump(b, 5.95, 0.18, cz_can, m)
-    b.box((4.20, 0.52, cz_can), (0.56, 0.70, 0.48), m["trim_teal"], solid=True)
-
-    # Warm glowing canopy soffit light fixtures
-    for lx_s in (1.40, 4.20, 7.00):
-        b.box((lx_s, 4.43, cz_can), (1.70, 0.05, 0.36), m["bulb_warm"])
-
-    # Tall front-east mile-road round porcelain pole sign (x = +11.10, z = +6.35, clear east of canopy eave!)
-    sx_p, sz_p = 11.10, 6.35
-    b.box((sx_p, 0.12, sz_p), (0.68, 0.48, 0.68), m["concrete"], solid=True)
-    b.box((sx_p, 3.15, sz_p), (0.20, 5.80, 0.20), m["steel_dark"], solid=True)
-    b.seen.disc(bl((sx_p, 6.18, sz_p)), 0.96, 0.22, m["enamel_orange"], axis="y", sides=14)
-    b.seen.disc(bl((sx_p, 6.18, sz_p)), 0.80, 0.26, m["sign_panel"], axis="y", sides=14)
-    b.box((sx_p, 6.18, sz_p), (1.28, 1.28, 0.20), m["enamel_orange"], solid=True, seen=False)
-    # Lower price placard hung under the round sign disc
-    b.box((sx_p, 4.86, sz_p), (1.36, 0.58, 0.14), m["trim_teal"], solid=True)
-    b.box((sx_p, 4.86, sz_p + 0.08), (1.20, 0.42, 0.03), m["sign_panel"])
-    b.box((sx_p, 4.86, sz_p - 0.08), (1.20, 0.42, 0.03), m["sign_panel"])
-
-    # Cast-iron red FREE AIR & WATER hose stand beside east office wall (x = +5.35, z = -2.20)
-    b.box((5.35, 0.02, -2.20), (0.64, 0.08, 0.64), m["concrete"], solid=True)
-    b.box((5.35, 0.72, -2.20), (0.20, 1.36, 0.20), m["tool_red"], solid=True)
-    b.seen.disc(bl((5.35, 1.48, -2.20)), 0.20, 0.16, m["tool_red"], axis="y", sides=10, cap=m["sign_panel"])
-    b.seen.disc(bl((5.48, 0.86, -2.20)), 0.22, 0.06, m["tyre_black"], axis="x", sides=10)
-
-    # --- 5. Walkable Interior: Office Cash Counter, Soda Chest, Oil Rack & Service-Bay Hydraulic Lift ---
-    # Office counter at x = +0.55, z = -4.80 (leaving wide clear path from front door -0.85 to rear door +2.20 & side door!)
-    b.box((0.55, FLOOR_Y + 0.46, -4.85), (1.95, 0.92, 0.74), m["trim_teal"], solid=True)
-    b.box((0.55, FLOOR_Y + 0.95, -4.85), (2.05, 0.06, 0.82), m["enamel_cream"])
-    b.box((0.85, FLOOR_Y + 1.14, -4.85), (0.42, 0.32, 0.38), m["steel_dark"], solid=True)
-    # Vintage red chest soda cooler along east rear wall (x = +3.82, z = -4.80)
-    b.box((3.82, FLOOR_Y + 0.44, -4.80), (0.76, 0.88, 1.50), m["tool_red"], solid=True)
-    b.box((3.82, FLOOR_Y + 0.90, -4.80), (0.78, 0.05, 1.52), m["chrome"])
-    # Quart oil-can display rack inside front-east glass corner (x = +3.45, z = -0.55)
-    b.box((3.45, FLOOR_Y + 0.56, -0.55), (0.96, 1.12, 0.48), m["steel_dark"], solid=True)
-    for oy_shelf in (0.38, 0.76, 1.14):
-        b.box((3.45, FLOOR_Y + oy_shelf, -0.55), (0.88, 0.14, 0.40), m["enamel_orange"])
-
-    # West lube bay: low drive-over red steel H-frame hydraulic lift tracks & center cylinder + rolling tool chest & tyres
-    b.seen.disc(bl((-6.70, FLOOR_Y + 0.06, -3.70)), 0.24, 0.12, m["chrome"], axis="z", sides=10)
-    for rx_lift in (-7.55, -5.85):
-        b.box((rx_lift, FLOOR_Y + 0.07, -3.70), (0.34, 0.10, 3.90), m["tool_red"], solid=True)
-    # Red rolling mechanic's tool cabinet & stack of tyres against west wall (x = -10.35)
-    b.box((-10.38, FLOOR_Y + 0.54, -4.90), (0.66, 1.08, 1.36), m["tool_red"], solid=True)
-    for ty_k in range(4):
-        b.seen.disc(bl((-10.32, FLOOR_Y + 0.14 + ty_k * 0.24, -1.85)), 0.34, 0.22, m["tyre_black"], axis="z", sides=10)
-    b.box((-10.32, FLOOR_Y + 0.48, -1.85), (0.46, 0.92, 0.46), m["tyre_black"], solid=True, seen=False)
-
-    # Interior fluorescent ceiling lights
-    b.box((-6.70, h_bay - 0.16, -3.70), (0.24, 0.08, 2.40), m["bulb_warm"])
-    b.box((1.35, h_off - 0.16, -2.50), (1.80, 0.08, 0.24), m["bulb_warm"])
-
-    notes = (
-        "Oxgate Main at the mile road owner-run filling station (oxgate_filling_station, asymmetrical "
-        "22.6 x 14.5 m footprint inside 25 x 16 m site, +Z Main Street front): taller west brick-and-enamel "
-        "quick-lube bay with open 3.60 x 3.32 m drive-in doorway, floor lift rails, rolling tool chest, "
-        "and tyre stack, joined to a lower projecting east plate-glass office with open front and rear "
-        "walk-through doors, counter, vintage red soda cooler, and oil-can display rack, plus an offset "
-        "front-east 4.44 m clear fuel canopy over two two-tone fuel pumps, tall round roadside pole sign "
-        "with blank sign_panel faces, and red air-and-water hose stand. Solid collider: solid-colonly."
-    )
-    record = oc.export("oxgate_filling_station", [b.seen, b.solid], notes=notes)
-    b.solid.obj.hide_render = True
-    b.solid.obj.hide_viewport = True
-    oc.preview("oxgate_filling_station", record["size_m"])
-    return record
+    def far(f):
+        f.poly([(-2.5, 0.04, 7.2), (10.9, 0.04, 7.2), (10.9, 0.04, ZO), (-2.5, 0.04, ZO)], (0, 1, 0), proud=0.01, deep=0.05)
+        f.box(X0, XM, 0, RB, Z0, ZB, "nsew", proud=0.15, deep=0.3)
+        f.box(XM, X1, 0, RO, Z0, ZO, "nsew", proud=0.15, deep=0.3)
+        f.poly([(X0, RB, ZB), (XM, RB, ZB), (XM, RB, Z0), (X0, RB, Z0)], (0, 1, 0), proud=0.05, deep=0.4)
+        f.poly([(XM, RO, ZO), (X1, RO, ZO), (X1, RO, Z0), (XM, RO, Z0)], (0, 1, 0), proud=0.05, deep=0.4)
+        f.box(KX0, KX1, KY0, KY1, KZ0, KZ1, "nsewud", proud=0.1, deep=0.1)
+        for x in (0.95, 7.45):
+            f.box(x - 0.16, x + 0.16, 0, KY0, KZ - 0.16, KZ + 0.16, "nsew", proud=0.05, deep=0.1)
+        for x in (2.45, 5.95):
+            f.box(x - 0.43, x + 0.43, 0, 1.8, KZ - 0.26, KZ + 0.26, "nsew", proud=0.05, deep=0.1)
+        f.poly([(PX - 0.1, 0, PZ + 0.1), (PX + 0.1, 0, PZ + 0.1), (PX + 0.1, 5.3, PZ + 0.1), (PX - 0.1, 5.3, PZ + 0.1)], (0, 0, 1), proud=0.3, deep=0.3)
+        f.poly([(PX - 0.1, 0, PZ - 0.1), (PX + 0.1, 0, PZ - 0.1), (PX + 0.1, 5.3, PZ - 0.1), (PX - 0.1, 5.3, PZ - 0.1)], (0, 0, -1), proud=0.3, deep=0.3)
+        for v in (1, -1):
+            f.poly([(PX + PR * math.cos(math.tau * (i + 0.5) / 8), PY + PR * math.sin(math.tau * (i + 0.5) / 8), PZ + 0.13 * v) for i in range(8)], (0, 0, v), proud=0.05, deep=0.05)
+    b.finish(notes, tints={"wall": "#a87a5c"}, shots=(("front", 32, 13, 0.92), ("back", 212, 16, 0.92)), middle=(0.4, 2.6, 0.2), far=far,
+             eyes=((3.0, 1.7, 18.0, 350), (4.2, 1.7, 7.0, 340), (-0.9, 1.7, -0.6, 25), (3.0, 1.7, -4.0, 285), (-6.7, 1.7, 3.5, 0), (-5.0, 1.7, -0.9, 325), (13.5, 1.7, 1.0, 270), (2.4, 1.7, -14.0, 190)))
 
 
 if __name__ == "__main__":

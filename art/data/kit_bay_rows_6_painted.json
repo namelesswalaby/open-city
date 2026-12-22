@@ -1,0 +1,35 @@
+{
+  "bytes": 40560,
+  "triangles_drawn": 36,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 72,
+  "images": [
+    {
+      "size": [
+        512,
+        256
+      ],
+      "png_bytes": 35889,
+      "video_memory_rgba8_kb": 683,
+      "video_memory_bc1_kb": 85
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "kit_bay_rows_6_painted",
+  "file": "mods/base/models/kit_bay_rows_6_painted.glb",
+  "blender": "5.3.0",
+  "notes": "The painted double row of six bays: flat quads of worn line paint and two oil spots, 1.8 cm up, no collider. Same size and height as kit_bay_rows_6."
+}
