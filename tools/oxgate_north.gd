@@ -78,6 +78,7 @@ func run() -> void:
 			squares[nm] = Vector2i(int(c["at"][0]), int(c["at"][1]))
 	_say(squares.size() > 0, "N0 %d of the north side's squares are on the map" % squares.size())
 	var spoilt := broke
+	var told := false
 	for nm: String in squares:
 		var k: Vector2i = squares[nm]
 		me.global_position = main.ground(Vector3(k.x * 100.0, 0, k.y * 100.0)) + Vector3.UP * 0.5
@@ -108,7 +109,8 @@ func run() -> void:
 			spoilt = ""
 		var loops: Array = city._foot_loops(k, city.cells[k], 41.0)
 		if spoilt == "foot" and not loops.is_empty():
-			_block(Transform3D(Basis.IDENTITY, main.ground(loops[0][0].lerp(loops[0][1], 0.4)) + Vector3.UP), Vector3(0.5, 2, 0.5))
+			var post: Vector3 = loops[0][0].lerp(loops[0][1], 0.4)      # (on the ground there, whatever height the path carries)
+			_block(Transform3D(Basis.IDENTITY, main.ground(Vector3(post.x, 0, post.z)) + Vector3.UP), Vector3(0.5, 2, 0.5))
 			spoilt = ""
 		await get_tree().physics_frame
 		await get_tree().physics_frame
@@ -181,15 +183,29 @@ func run() -> void:
 				stuck.append("%s at (%.1f, %.1f), by %s" % [w[0], p.x, p.z, _met(nose, p)])
 		_say(stuck.is_empty(), "N3 %s: a car gets out of its %d drives and car parks%s" % [nm, ways.size(), "" if stuck.is_empty() else "; stuck: " + ", ".join(stuck)])
 		var on: Array = []
-		var off := 0.0                                         # how far a path's own height is from the ground's: the sweep goes by the ground's
-		for loop: Array in loops:
+		var off := 0.0                                         # how far a path's own height is from the ground's
+		for loop: Array in loops:                              # (a path's points carry their height, and ground() adds the land's: it is asked without)
 			for i in loop.size():
-				var a: Vector3 = main.ground(loop[i])
-				var b: Vector3 = main.ground(loop[(i + 1) % loop.size()])
-				off = maxf(off, absf(a.y - loop[i].y))
-				if a.distance_to(b) > 1.0 and _goes(body, Basis.IDENTITY, a + Vector3.UP * 1.3, b + Vector3.UP * 1.3) < 1.0:
-					on.append("(%.0f, %.0f) to (%.0f, %.0f)" % [a.x, a.z, b.x, b.z])
-		_say(not loops.is_empty() and on.is_empty(), "N5 %s: people walk %d of its pavements (their heights within %.2f m of the ground)%s" % [nm, loops.size(), off, "" if on.is_empty() else "; in the way from " + ", ".join(on)])
+				var p: Vector3 = loop[i]
+				var q: Vector3 = loop[(i + 1) % loop.size()]
+				var parts := maxi(1, int(ceil(Vector2(q.x - p.x, q.z - p.z).length() / 10.0)))
+				for part in parts:                             # ten metres at a time, so the person follows the ground
+					var from := p.lerp(q, float(part) / parts)
+					var to := p.lerp(q, float(part + 1) / parts)
+					var a: Vector3 = main.ground(Vector3(from.x, 0, from.z))
+					var b: Vector3 = main.ground(Vector3(to.x, 0, to.z))
+					if not told:
+						told = true
+						print("OXGATE_NORTH_WALK heights at (%.0f, %.0f): the path says %.2f, the ground is %.2f, ground() given the path's point says %.2f, a ray finds %.2f; the sweep goes at %.2f" % [
+							from.x, from.z, from.y, a.y, main.ground(from).y, _floor(a), a.y + 1.3])
+					off = maxf(off, absf(a.y - from.y))
+					if a.distance_to(b) <= 0.01:
+						continue
+					var lift := Vector3.UP * 1.3
+					var got := _goes(body, Basis.IDENTITY, a + lift, b + lift)
+					if got < 1.0:
+						on.append("(%.0f, %.0f) to (%.0f, %.0f): %s" % [a.x, a.z, b.x, b.z, _met(body, (a + lift).lerp(b + lift, minf(got + 0.03, 1.0)))])
+		_say(not loops.is_empty() and on.is_empty() and off <= 0.5, "N5 %s: people walk %d of its pavements (their heights within %.2f m of the ground)%s" % [nm, loops.size(), off, "" if on.is_empty() else "; in the way from " + ", ".join(on)])
 	print("OXGATE_NORTH_WALK: %s (%d squares, %d failed)" % ["PASS" if failed == 0 else "FAIL", squares.size(), failed])
 	main.quit_quietly(0 if failed == 0 else 1)
 
