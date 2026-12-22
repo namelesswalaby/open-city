@@ -1,0 +1,35 @@
+{
+  "bytes": 403364,
+  "triangles_drawn": 256,
+  "surfaces_drawn": 1,
+  "triangles_solid": 216,
+  "vertices_drawn": 512,
+  "images": [
+    {
+      "size": [
+        1024,
+        1600
+      ],
+      "png_bytes": 367505,
+      "video_memory_rgba8_kb": 8533,
+      "video_memory_bc1_kb": 1067
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_beepis_packaging_painted",
+  "file": "mods/base/models/oxgate_beepis_packaging_painted.glb",
+  "blender": "5.3.0",
+  "notes": "Painted Oxgate Beepis Cereal Works wedge-shaped packaging hall: right-triangle brick hall between Market Road and Mill Street with ten saw-tooth north-light roof monitors, eight South lorry dock doors with apron and canopies, elevated steel conveyor-bridge collar on Market Road, and blank sign panels. One role, `painted`, in its own colours: not for a block to tint. Same solid shape as oxgate_beepis_packaging."
+}
