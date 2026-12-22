@@ -52,6 +52,7 @@ class T:
         self.k.colours = []
         self.far = far
         self.indoors = False
+        self.stretch = False                                 # a wrapped strip laid flat: one face, stretched, not rows
 
     def inside(self):
         self.k.start_inside()
@@ -96,11 +97,11 @@ class T:
 
     def flat_up(self, x0, x1, z0, z1, y, r, light=1.0, down=False, whole=False):
         """A floor, a roof, a table top (down: a ceiling). r is stretched over it, or, if a wrapped strip, laid in rows."""
-        rows = 1 if whole or not r.wrap else max(1, int(np.ceil((z1 - z0) / r.mh - 1e-6)))
+        rows = 1 if whole or self.far or self.stretch or not r.wrap else max(1, int(np.ceil((z1 - z0) / r.mh - 1e-6)))
         deep = (z1 - z0) if rows == 1 else r.mh
         for i in range(rows):
             a, b = z0 + i * deep, min(z1, z0 + (i + 1) * deep)
-            uv = r.uv(0, 0, x1 - x0, b - a) if r.wrap else r.uv()
+            uv = r.uv(0, 0, x1 - x0, b - a if rows > 1 or whole else r.mh) if r.wrap else r.uv()
             if down:
                 pts = [(x0, y, a), (x1, y, a), (x1, y, b), (x0, y, b)]
                 self.quad(pts, uv, light * 0.8)
@@ -150,9 +151,9 @@ def pack(s):
         try:
             s.pack()
             return
-        except ValueError:
-            pass
-    raise ValueError("oc_trade: too much to paint for one sheet")
+        except ValueError as e:
+            why = e
+    raise ValueError("oc_trade: too much to paint for one sheet: %s; %s" % (why, sorted(((r.h, r.w, r.name) for r in s.pieces), reverse=True)[:14]))
 
 
 def build(file, today, styles, paint, model, notes, solid_shape=True):
