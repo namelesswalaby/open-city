@@ -11,7 +11,7 @@ extends "res://tools/oxgate_main.gd"
 ## the first house, W1), --break=hedge (a wall before the first door, W2), --break=post (a post in the first drive, W3),
 ## --break=foot (a post on the first pavement, W4).
 
-const OPEN := ["Backstop", "Bleachers", "Shed", "Garage", "Yard", "Bays", "Food", "Table", "Bales", "Grandstand", "StripShed", "PlotShed"]
+const OPEN := ["LotBays", "Backstop", "Bleachers", "Shed", "Garage", "Yard", "Bays", "Food", "Table", "Bales", "Grandstand", "StripShed", "PlotShed"]
 ## From a building's middle to its front wall, where a porch, a shelter or a sign stands before it.
 const WALLS := {"School": 8.0}
 var cars: Array[RID] = []       # the parked cars, which are looked past: a car in its own drive is no fault

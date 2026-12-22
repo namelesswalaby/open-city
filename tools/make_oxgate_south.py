@@ -48,12 +48,12 @@ STAND = {"stores": "oxgate_bottom_road_stores", "garage": "kit_garage", "shed": 
          "backstop": "oxgate_ballfield_backstop_painted", "bleachers": "oxgate_ballfield_bleachers_painted", "bales": "kit_hay_bales", "table": "oxgate_picnic_table"}
 FLAT = {"vegetables", "pool", "swing", "bays", "bales", "table", "swings", "backstop", "bleachers"}      # no level pad, no box in the far view
 # What the drawing calls a house, in the kit's models: (model, how often). A kind that is not here has no painted model yet, and
-# its lot stays open grass (the row of five and the apartments).
+# its lot stays open grass (the apartments: 50 m of street, and the painted garden flats are 73 m).
 HOUSES = {"house": [("kit_bungalow", 4), ("kit_gable_cottage", 5), ("kit_shotgun_house", 3), ("kit_cape_cod", 3)],
           "big house": [("kit_foursquare", 4), ("kit_victorian_frame", 3)],
-          "duplex": [("mill_glebe_duplex", 1)], "fourplex": [("oxgate_fourplex_painted", 1)],
+          "duplex": [("mill_glebe_duplex", 1)], "fourplex": [("oxgate_fourplex_painted", 1)], "row": [("oxgate_row_five_painted", 1)],
           "country house": [("kit_ranch_house", 4), ("kit_farmhouse", 4), ("oxgate_country_gambrel_house", 2)]}
-HOMES = {"house": 1, "big house": 1, "duplex": 2, "fourplex": 4, "country house": 1}
+HOMES = {"house": 1, "big house": 1, "duplex": 2, "fourplex": 4, "row": 5, "country house": 1}
 # Who lives there: (who, how often, garage or shed, yard, cars, lawn, tree)
 WHO = [("an old couple who never moved", 4, "garage", "vegetables", 1, "kept", True),
        ("a family with three children", 5, "shed", "swing", 2, "worn", True),
@@ -70,6 +70,10 @@ WHO_TOWN = WHO + [("three students who share it", 4, None, None, 2, "long", Fals
                   ("a woman who fixes mowers", 2, "shed", None, 1, "gravel", False)]
 WHO_FOUR = [("four tenants, and one mailbox that is always full", 4, None, None, 2, "worn", False), ("the owner on the ground floor and three tenants", 4, "garage", "vegetables", 2, "kept", True),
             ("a cook, a nurse, a drummer and a flat to let", 3, "shed", None, 2, "long", True), ("three flats let and a leak in the fourth", 3, None, None, 1, "gravel", False)]
+WHO_ROW = [("five households and three cars", 4, None, None, 2, "worn", False), ("five households; the end one was born there", 4, "shed", None, 2, "kept", True),
+           ("five households, one always moving out", 3, None, None, 2, "gravel", False), ("five households and somebody's drums", 3, "shed", None, 2, "long", True)]
+ROW_DOORS = [-9.37, -3.6, -1.8, 4.27, 16.15]      # the foot of each home's steps along the row's front, from its middle; the fifth's are at the east end, SIDE_BACK m behind the front
+SIDE_BACK = 4.7
 PASTURE = "Color(0.36, 0.42, 0.27, 1)"
 LAWN = {"kept": "Color(0.35, 0.46, 0.25, 1)", "worn": "Color(0.45, 0.45, 0.29, 1)", "long": "Color(0.4, 0.45, 0.25, 1)", "gravel": "Color(0.5, 0.47, 0.37, 1)"}
 PAVEMENT = "Color(0.553, 0.553, 0.533, 1)"
@@ -358,10 +362,10 @@ def build():
             waits.append(q)
             continue
         s, rnd = S[k], random.Random("%s %s %s" % (q["street"], q["x"], q["z"]))
-        row = (q["street"], q["side"]) + (("fourplex",) if q["kind"] == "fourplex" else ())      # (a fourplex has tenants of its own, and changes nobody next door)
+        row = (q["street"], q["side"]) + ((q["kind"],) if q["kind"] in ("fourplex", "row") else ())      # (these have tenants of their own, and change nobody next door)
         slant = q["street"] == "Bottom Street"             # (it runs askew, and its drives are laid in square steps, which take more room)
         # who, then the house: never the household or the house next door has
-        all_who = [w for w in (WHO_FOUR if q["kind"] == "fourplex" else WHO_TOWN if grid else WHO) if w[0] != last.get(row, ("", ""))[1]]
+        all_who = [w for w in (WHO_FOUR if q["kind"] == "fourplex" else WHO_ROW if q["kind"] == "row" else WHO_TOWN if grid else WHO) if w[0] != last.get(row, ("", ""))[1]]
         who = rnd.choices(all_who, [w[1] for w in all_who])[0]
         fits = [(m, n) for m, n in HOUSES[q["kind"]] if plan_of(m)[2] - plan_of(m)[0] + (6.4 if slant else 4.6) <= q["wide"]] or HOUSES[q["kind"]][:1]
         pick = [(m, n) for m, n in fits if m != last.get(row, ("", ""))[0]] or fits
@@ -373,6 +377,9 @@ def build():
         face = (math.degrees(math.atan2(*[at_lot(q, 0, -1)[n] - at_lot(q, 0, 0)[n] for n in (0, 1)])) + 360) % 360     # the model's +Z to the street
         deg = face + rnd.uniform(-1.6, 1.6)
         flip = -q["side"]                                   # the model's own +x runs along the street this way
+        if q["kind"] == "row":                              # its drive on the side away from the fifth home's steps, or none where the lot is too narrow
+            q["left"] = flip < 0
+            who = who[:4] + (0 if q["wide"] < 34.8 else who[4],) + who[5:]
         square_on = abs(math.sin(math.radians(2 * q["deg"]))) < .1      # (its street runs along the squares; else what it paints is laid in steps)
         spare = max(0.0, q["wide"] - (x1 - x0) - (5.0 if square_on else 6.8))
         off = 0.7 + rnd.uniform(0, spare)                   # the wall's distance from the lot's side away from the drive
@@ -447,6 +454,14 @@ def build():
                     x, z = P(ud, near + 1.2 + (2.9 if slant else 2.4) * t)
                     lay(S, k, "Drive%d_%d" % (n, t), rect(x - 1.6, z - 1.6, x + 1.6, z + 1.6), GRAVEL)
             s["drives"].append(("Drive%d" % n, q["street"], P(ud, near + .3), P(ud, min(back + 2.0, end - .4)), P(ud, near - (PAVE if grid else 3.6))))
+        if q["kind"] == "row":                              # five front doors, each with its own way to it
+            for d, at_x in enumerate(ROW_DOORS[1:]):
+                eu, ev = uc + flip * (at_x - (x0 + x1) / 2), back + (SIDE_BACK if d == 3 else 0.0)
+                if square_on:
+                    paint("Walk%d_%d" % (n, d + 2), eu - .5, near if grid else -5.2, eu + .5, ev, PATH)
+                taken += [rect(*P(eu - .6, 0), *P(eu + .6, ev))] if d == 3 else []
+                s["doors"].append(("Home%d door %d" % (n, d + 2), [P(eu, ev - .2), P(eu, near - 2.0 if grid else -5.2)]))
+            step = ROW_DOORS[0]
         du = uc + flip * (step - (x0 + x1) / 2)
         if square_on:
             paint("Walk%d" % n, du - .6, near if grid else -5.2, du + .6, back + (3.0 if BREAK == "door" else 0.0), PATH)
@@ -906,7 +921,7 @@ def check():
     for key, r in rows.items():                             # nothing mirrored or evenly spaced along a row
         r.sort()
         r = [(x if abs(r[-1][0] - r[0][0]) > 1 else z, z, g, who) for x, z, g, who in r]
-        bad += ["twins next door at x %.0f in row %s: %s, %s" % (a[0], key[0], a[2], a[3]) for a, b in zip(r, r[1:]) if a[2] == b[2] and "duplex" not in a[2] and "fourplex" not in a[2] or a[3] == b[3]]
+        bad += ["twins next door at x %.0f in row %s: %s, %s" % (a[0], key[0], a[2], a[3]) for a, b in zip(r, r[1:]) if a[2] == b[2] and "duplex" not in a[2] and "fourplex" not in a[2] and "row_five" not in a[2] or a[3] == b[3]]
         gaps = [round(b[0] - a[0], 1) for a, b in zip(r, r[1:])]
         if len(gaps) > 4 and max(gaps) - min(gaps) < 4:
             bad.append("row %s is evenly spaced: %s" % (key[0], gaps))
