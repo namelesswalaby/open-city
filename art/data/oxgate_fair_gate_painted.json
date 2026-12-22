@@ -1,0 +1,49 @@
+{
+  "bytes": 200328,
+  "triangles_drawn": 416,
+  "surfaces_drawn": 2,
+  "triangles_solid": 212,
+  "vertices_drawn": 924,
+  "images": [
+    {
+      "size": [
+        1024,
+        448
+      ],
+      "png_bytes": 76101,
+      "video_memory_rgba8_kb": 2389,
+      "video_memory_bc1_kb": 299
+    },
+    {
+      "size": [
+        892,
+        296
+      ],
+      "png_bytes": 69834,
+      "video_memory_rgba8_kb": 1375,
+      "video_memory_bc1_kb": 173
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ],
+    "painted_cutout": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_fair_gate_painted",
+  "file": "mods/base/models/oxgate_fair_gate_painted.glb",
+  "blender": "5.3.0",
+  "notes": "Oxgate's fairground gate, painted: two limestone-capped brick piers with lamp globes and wing walls, a see-through lattice arch over a 9.6 m drive with blank name boards, and a shingled ticket booth with its seller at the window. One role, `painted`, in its own colours: not for a block to tint. Same solid shape as oxgate_fair_gate."
+}

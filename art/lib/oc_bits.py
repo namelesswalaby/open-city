@@ -40,3 +40,15 @@ def beam(t, r, a, b, wide, high=None, ends=False, skip=""):
             y = np.cross(n, x)
             pts = [c - x * hw - y * hh, c + x * hw - y * hh, c + x * hw + y * hh, c - x * hw + y * hh]
             quad(t, r, *[tuple(float(v) for v in p) for p in pts])
+
+
+def globe(t, r, x, y, z, rad, high=None, sides=6):
+    """A lamp globe or finial: two cones meeting round the middle."""
+    import math
+    high = high or rad
+    for i in range(sides):
+        a, b = 2 * math.pi * i / sides, 2 * math.pi * (i + 1) / sides
+        pa, pb = (x + rad * math.sin(a), y, z + rad * math.cos(a)), (x + rad * math.sin(b), y, z + rad * math.cos(b))
+        u0, u1, m = r.mw * i / sides, r.mw * (i + 1) / sides, r.mh / 2
+        sh.shape(t, r, [pa, pb, (x, y + high, z)], [(u0, m), (u1, m), ((u0 + u1) / 2, r.mh)], 1.0)
+        sh.shape(t, r, [pb, pa, (x, y - high, z)], [(u1, m), (u0, m), ((u0 + u1) / 2, 0)], 0.85)
