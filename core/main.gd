@@ -1230,6 +1230,10 @@ func _ready() -> void:
 			var far_sky_tool: Node = load("res://tools/far_sky.gd").new()
 			add_child(far_sky_tool)
 			far_sky_tool.run(self)
+		elif arg == "--farcar" or arg == "--farcar=host":          # check: a standing car past 60 m is one mesh, whole again when driven, hurt or lit (tools/far_car.gd; item 799), then quit
+			var far_car_tool: Node = load("res://tools/far_car.gd").new()
+			add_child(far_car_tool)
+			far_car_tool.run(self)
 		elif arg == "--faroff":          # check: the rule Distant crowd off saves what it says (tools/far_off.gd; P101), then quit
 			var far_off_tool: Node = load("res://tools/far_off.gd").new()
 			add_child(far_off_tool)

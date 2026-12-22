@@ -79758,6 +79758,30 @@ Codex (Crucible row 591, on cec9dc92e) sent item 791 back once: `mods/base/scrip
 
 Version unchanged (a test alone).
 
+## Iteration 809 (2026-12-22 09:56): a standing sedan past 60 m is one plain mesh (item 799, run 2)
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.776 (Iteration 807 recorded 0.1.775 in its signature line).
+
+**What changed** (run 1's kept work, `keep/799-run1`, taken over and narrowed to the sedan):
+- `core/far_car.gd` (new): once a car has stood a second (no driver, not driven by the game, lamps off, unhurt, not moved), its visible parts are flattened into one mesh in their own colours (glass darkened, no lamps or wheels of their own), with one shadow. The swap is Godot's visibility range: the parts end at 60 m and the far mesh begins there, both with a 2 m margin, so nothing runs each frame and every machine swaps by its own camera. Driven, lit or moved: the parts are drawn at every distance again. Hurt (health, marks, lost parts, wreck, fire, smoke): the far mesh goes and never comes back.
+- `core/vehicle.gd`: makes one for a car whose file says `"far_plain": true`; only `mods/base/vehicles/sedan.json` says it for now (row added to the vehicles README). The pickup and the rest are the next item.
+- `tools/far_car.gd` (new, `--farcar`): FC1 to FC5 (far mesh taken; lights, a driver, a push, a hurt each bring the whole model back, hurt for good), host and guest. `--farcar-break=keep` keeps the far mesh whatever happens.
+- `tools/draws.gd`: `--draws-at=` measures from one place of your own; the census now counts `Entities` (the vehicles), which it skipped before, so draws numbers from the `draws` check go up by the cars in view (looser numbers than before? no: more honest, and that check has no limit); a line per car kind (within 300 m, past 60 m, one mesh); with `--farcar-make` it FAILs unless every sedan past 60 m is one mesh.
+- `tools/sweep.json`: `farcar`, `farcar_guest`, `farcar_draws`.
+
+**Verified** (`python3 tools/check.py`, this slot's port)
+- `load` PASS (`LOAD fixed=311`, exit 0), before and after the last edits.
+- `farcar` PASS: 13 of 13 standing sedans far, 49 surfaces a car drawn as one; FC2 to FC5 ok. Made fault `--farcar-break=keep`: FAIL (5): FC2, FC3, FC4, FC5 twice.
+- `farcar_guest` PASS: the guest's own copies take the far mesh, and the host's hurt (health 280 of 300) arrives and drops it.
+- Oxgate's Main by day (`base:region`, from x -5960 z 7944 at eye height, looking west along the street; Windows 665's street at 287f27833 is in this tree): **without** the far mesh (`--farcar-off`) 5,718 draws in view and 750 in the shadow pass; **with** it 5,329 and 697: **442 fewer** (389 + 53), with 15 of 15 sedans past 60 m one mesh. The 16 pickups past 60 m are untouched (next item). `farcar_draws` PASS, and FAILs with `--farcar-off` ("[22, 15, 0]").
+
+**Not verified**
+- No pop at the change: not looked at in a window. The far mesh is flat colour (no textures), so a pop at 60 m is possible; it needs matched pictures at 58 and 62 m on the PC.
+- The PC's two-ends figures (6,353 and 6,296) were taken from other spots with the renderer's own count; mine is the census of one end, headless. The other end and the middle were not measured.
+- A stolen car: a driver at the wheel (FC3) is checked; a real steal through the door, and a guest driving, were not played.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 09:23 when written, to Dave, on **who runs the team**. Asked whether Dave runs it under him, with Gemini reviewing instead of leading: "Yes, you run it". The rules in `CLAUDE.md`, `NOW.md`, `docs/org/who.md` and the packs now say so, and the lifted stops are out of them.
