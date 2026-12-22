@@ -1,6 +1,7 @@
 {"size": [1024, 704], "pieces": [
 {"name": "red paint", "rect": [1008, 32, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
 {"name": "Rope & Chain sign", "rect": [8, 240, 716, 89], "wrap": false, "metres": [6.883, 0.86]},
+{"name": "lamp glass, lit", "rect": [936, 8, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
 {"name": "green paint", "rect": [984, 8, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
 {"name": "Marten Taxidermy sign", "rect": [8, 8, 910, 89], "wrap": false, "metres": [8.753, 0.86]},
 {"name": "gold paint", "rect": [984, 80, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
@@ -13,6 +14,7 @@
 {"name": "Secondhand Canoes sign", "rect": [8, 480, 959, 89], "wrap": false, "metres": [9.22, 0.86]},
 {"name": "plum paint", "rect": [1008, 56, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
 {"name": "Supper At Five sign", "rect": [8, 352, 813, 102], "wrap": false, "metres": [7.818, 0.98]},
+{"name": "neon tube, plum", "rect": [960, 8, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
 {"name": "Quilts sign", "rect": [8, 120, 424, 102], "wrap": false, "metres": [4.078, 0.98]},
 {"name": "side window", "rect": [744, 120, 84, 132], "wrap": false, "metres": [1.36, 2.13]},
 {"name": "side window, blind down", "rect": [848, 224, 84, 132], "wrap": false, "metres": [1.36, 2.13]}

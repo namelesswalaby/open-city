@@ -401,7 +401,8 @@ def sign(m, x, foot, out, wide, style, face, text, sub, mark, tint, ghost, seed,
     line = top or [(0, 0), (1, 0)]
     n = 0 if loose or lit not in ("lamps", "lamp") else 1 if lit == "lamp" and wide < 5 else 2 if wide < 6.4 else 3
     over = [((k + .5) / n, 0 if n > 1 and seed % 7 == 4 and k == seed % n else 1) for k in range(n)]        # each lamp: where, and whether its bulb is good
-    hue = sg.NEON[next(k for k, c in TINTS.items() if c == tint)]
+    dye = next(k for k, c in TINTS.items() if c == tint)
+    hue = sg.NEON[dye]
 
     def night(X, Y):
         w, h = wide / big, TALL
@@ -442,7 +443,7 @@ def sign(m, x, foot, out, wide, style, face, text, sub, mark, tint, ghost, seed,
     for u, on in over:
         m.lamp(x0 + u * wide, y1 + np.interp(u, [p[0] for p in line], [p[1] for p in line]) + (.085 if shape == "cap" else 0), z1 - .08, iron, on)
     if shape == "step":                                              # two neon tubes, off if the place is shut
-        tube = m.bulb(op.mix(hue, "#f4efe4", .72), op.mix(hue, "#ffffff", .12), "neon tube") if lit == "neon" else m.flat("#d8d2c4")
+        tube = m.bulb(op.mix(hue, "#f4efe4", .72), op.mix(hue, "#ffffff", .12), "neon tube, " + dye) if lit == "neon" else m.flat("#d8d2c4")
         for v in (.045, TALL - .075):
             y = y0 + v * big
             m.quad([(x0 + .06, y, z1 + .012), (x1 - .06, y, z1 + .012), (x1 - .06, y + .03 * big, z1 + .012), (x0 + .06, y + .03 * big, z1 + .012)], tube)
@@ -474,7 +475,7 @@ def signs(name, row, turned, where="", boards=(), ends=None):
             word = "" if hung == "-" else hung
             p = page.ask(text + " hanging board", w, h, 104, lambda r, a=style, b=word, c=tint, d=mark or "star": sg.hanging(r, a, b, c, d), night=hung_light(sg.lighting(style, s["no"])))
             m.box(hx - .03, hx + .03, y, y + h, .30, .30 + w, m.flat(tint), "EWUDS", {"E": p, "W": p})
-            m.box(hx - .02, hx + .02, y + h + .06, y + h + .11, 0, 1.24, m.flat(IRON), "EWUDS")
+            m.box(hx - .02, hx + .02, y + h + .06, y + h + .11, 0, 1.24, m.flat(IRON), "EWDS")
             for z in (.42, 1.04):
                 m.quad([(hx, y + h, z + .012), (hx, y + h, z - .012), (hx, y + h + .06, z - .012), (hx, y + h + .06, z + .012)], m.flat(IRON))
                 m.quad([(hx, y + h, z - .012), (hx, y + h, z + .012), (hx, y + h + .06, z + .012), (hx, y + h + .06, z - .012)], m.flat(IRON))

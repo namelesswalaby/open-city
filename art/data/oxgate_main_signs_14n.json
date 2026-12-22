@@ -1,18 +1,27 @@
 {
-  "bytes": 203772,
-  "triangles_drawn": 404,
-  "surfaces_drawn": 2,
+  "bytes": 238492,
+  "triangles_drawn": 460,
+  "surfaces_drawn": 1,
   "triangles_solid": 0,
-  "vertices_drawn": 824,
+  "vertices_drawn": 936,
   "images": [
     {
       "size": [
-        1024,
-        960
+        256,
+        224
       ],
-      "png_bytes": 165772,
-      "video_memory_rgba8_kb": 5120,
-      "video_memory_bc1_kb": 640
+      "png_bytes": 32797,
+      "video_memory_rgba8_kb": 299,
+      "video_memory_bc1_kb": 37
+    },
+    {
+      "size": [
+        1024,
+        896
+      ],
+      "png_bytes": 163694,
+      "video_memory_rgba8_kb": 4779,
+      "video_memory_bc1_kb": 597
     }
   ],
   "attributes": [
@@ -26,11 +35,6 @@
       1,
       1,
       1
-    ],
-    "face": [
-      0.847,
-      0.791,
-      0.638
     ]
   },
   "model": "oxgate_main_signs_14n",

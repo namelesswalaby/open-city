@@ -7,6 +7,7 @@
 {"name": "Court Dates sign", "rect": [216, 240, 667, 89], "wrap": false, "metres": [6.415, 0.86]},
 {"name": "brown paint", "rect": [928, 240, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
 {"name": "Process Servers sign", "rect": [8, 352, 862, 89], "wrap": false, "metres": [8.285, 0.86]},
+{"name": "lamp glass, lit", "rect": [936, 8, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
 {"name": "navy paint", "rect": [976, 240, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
 {"name": "Paralegals sign", "rect": [8, 464, 619, 89], "wrap": false, "metres": [5.947, 0.86]},
 {"name": "back board paint", "rect": [952, 240, 8, 8], "wrap": false, "metres": [0.08, 0.08]},

@@ -4,6 +4,7 @@
 {"name": "green paint", "rect": [152, 944, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
 {"name": "Kovacs Eyeglasses sign", "rect": [8, 8, 749, 112], "wrap": false, "metres": [7.2, 1.08]},
 {"name": "iron paint", "rect": [8, 944, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "lamp glass, lit", "rect": [984, 8, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
 {"name": "Kovacs Eyeglasses hanging board", "rect": [848, 160, 89, 83], "wrap": false, "metres": [0.86, 0.8]},
 {"name": "brown paint", "rect": [104, 944, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
 {"name": "Bramwell Hardware sign", "rect": [8, 520, 959, 89], "wrap": false, "metres": [9.22, 0.86]},
