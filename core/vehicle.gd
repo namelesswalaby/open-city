@@ -1925,13 +1925,29 @@ func _add_smoke(how: int = 3) -> CPUParticles3D:
 ## between the car and that ground. Returns the first that passes, set down just over the ground,
 ## or `xform` unchanged when none does (the old behaviour).
 static func clear_spot(space: PhysicsDirectSpaceState3D, def: Dictionary, xform: Transform3D, toward: Vector3, reach := 12.0, fault := false) -> Transform3D:
-	if fault or def.get("boat") is Dictionary or not def.get("flight", {}).is_empty():
+	var spot = find_spot(space, def, xform, toward, reach, fault)
+	return xform if spot == null else spot
+
+
+## The same, but null when no spot is clear (item 716): the caller refuses with a toast and moves
+## nothing. A ground vehicle's whole length stays clear of `toward` (the asker: a 5.9 m Borg 220 was
+## stepped back to 1 m from them, round them). An aircraft was never tried at all: it is kept clear of
+## walls by its rotor circle (half its longest side and a metre), and of the asker by the same.
+static func find_spot(space: PhysicsDirectSpaceState3D, def: Dictionary, xform: Transform3D, toward: Vector3, reach := 12.0, fault := false):
+	if fault or def.get("boat") is Dictionary:
 		return xform
 	var body := _v3(def.get("body"), Vector3(1.8, 0.7, 4.2))
 	var cabin := _v3(def.get("cabin"), Vector3(1.6, 0.6, 2.0))
 	var body_at := float(def.get("body_at", 0.25))
+	var flies: bool = not def.get("flight", {}).is_empty()
 	var box := BoxShape3D.new()
-	box.size = Vector3(maxf(body.x, cabin.x) + 0.2, body.y + cabin.y, body.z + 0.2)
+	var near := body.z * 0.5 + 0.8                   # the nearest the middle may be to the asker
+	if flies:
+		var r := maxf(body.x, body.z) * 0.5 + 1.0
+		near = r
+		box.size = Vector3(r * 2.0, body.y + cabin.y + 0.5, r * 2.0)
+	else:
+		box.size = Vector3(maxf(body.x, cabin.x) + 0.2, body.y + cabin.y, body.z + 0.2)
 	var q := PhysicsShapeQueryParameters3D.new()
 	q.shape = box
 	q.collision_mask = 0xFFFFFFFF
@@ -1939,11 +1955,16 @@ static func clear_spot(space: PhysicsDirectSpaceState3D, def: Dictionary, xform:
 	var room := back.length()
 	back = back / room if room > 0.01 else -xform.basis.z
 	var aimed := xform.origin.y - 1.0      # the height of the point the aim hit
-	for step in int(minf(reach, maxf(room - 1.0, 0.0)) / 0.5) + 1:
+	for step in int(minf(reach, maxf(room - near, 0.0)) / 0.5) + 1:
 		var at: Vector3 = xform.origin + back * (step * 0.5)
-		q.transform = Transform3D(xform.basis, at + xform.basis * Vector3(0, body_at + box.size.y * 0.5, 0))
+		if Vector2(at.x - toward.x, at.z - toward.z).length() < near - 0.01:
+			return null                                 # stepping nearer only gets worse
+		var base := xform.basis if not flies else Basis.IDENTITY
+		q.transform = Transform3D(base, at + base * Vector3(0, body_at + box.size.y * 0.5, 0))
 		if not space.intersect_shape(q, 1).is_empty():
 			continue
+		if flies:
+			return Transform3D(xform.basis, at)
 		# Clear is not enough: 1 m over a low wall or a crash barrier the boxes touch nothing, and
 		# the car came down astride it and fell off nose first. Under all four corners, ground
 		# within 4 m and level to half a metre; it is set down just over the highest.
@@ -1971,7 +1992,7 @@ static func clear_spot(space: PhysicsDirectSpaceState3D, def: Dictionary, xform:
 			if not under.is_empty():
 				continue
 		return Transform3D(xform.basis, Vector3(at.x, minf(at.y, high + 0.6), at.z))
-	return xform
+	return null
 
 
 ## The puffs themselves, not yet in the tree (tools/fx_look.gd checks them headless).

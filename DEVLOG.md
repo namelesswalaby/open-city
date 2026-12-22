@@ -80881,7 +80881,7 @@ Codex (Crucible row 836, on 7fe575851) found Iteration 851's far tier half-worki
 ## Iteration 866 (2026-12-22 13:16): the camera's ball, not a ray, finds the wall beside the shoulder, so an angled wall stays outside it too (item 715)
 *Written by Claudia, on the Mac.*
 
-Game version 0.1.808.
+**Version.** 0.1.808
 
 Codex (Crucible row 860, run 2) found that Iteration 861's ray, pulled back 0.22 m along itself, left the camera only 0.156 m off a wall turned 45 degrees: its 0.22 m ball sat 0.064 m inside it. The check tested points, so it could not see that.
 
@@ -80894,6 +80894,24 @@ Codex (Crucible row 860, run 2) found that Iteration 861's ray, pulled back 0.22
 - On Iteration 861's ray code (the player script put back for one run): FAIL (1), `angled` at shoulder 0.38, "arm starts inside a wall", the number Codex gave. With `--break=camwall`: FAIL.
 
 **Not verified.** Not played; the shoulder still changes in one step, not eased. Walls are made boxes, not the map's colliders. Pictures not judged (Windows PC).
+
+**Backlog.** Unchanged.
+
+## Iteration 867 (2026-12-22 13:22): a spawned aircraft or long vehicle lands clear of walls and of the player, or is refused with a toast (item 716)
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.809
+
+**Why.** `Vehicle.clear_spot()` returned the spot unchanged for anything that flies, and stepped a ground vehicle back to within 1 m of the asker, inside a 5.9 m Borg 220.
+
+**Changed.**
+- `core/vehicle.gd`: new `find_spot()` (null when nothing is clear); `clear_spot()` wraps it and keeps its old answer. A ground vehicle's middle stays at least half its length + 0.8 m from the asker; an aircraft is tried with a rotor circle (half its longest side + 1 m) against walls and the asker.
+- `core/main.gd` `request_spawn`: null means the asker is told ("No room for the ... there") and nothing is spawned.
+- `tools/spawn_spot.gd`, check `spawn_spot` in `tools/sweep.json`.
+
+**Verified** (slot 3, headless): `load` PASS; `spawn_spot` PASS (helicopter at a wall stepped off with 2.7 m clear; Borg 1 m from the player refused; Borg 8 m off kept 3.7 m away; blocked way refused); with `--break=spawn_spot` (`--spawn-unclear`) it FAILs on the Borg and blocked cases; `runabout_frames` PASS.
+
+**Not verified.** The toast's wording is not seen in play; the check calls `find_spot` and does not drive `request_spawn`; helicopter rotors are a guess from the body, not the model's real blades. A Borg aimed within about 4 m of the player is now refused (it used to appear on them).
 
 **Backlog.** Unchanged.
 

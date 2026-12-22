@@ -1665,6 +1665,10 @@ func _ready() -> void:
 			come_back.name = "ComeBack"          # (the same path on both machines: the guest reports to it)
 			add_child(come_back)
 			come_back.run(self)
+		elif arg == "--spawn-spot":      # check: a spawned aircraft or long vehicle lands clear or is refused (tools/spawn_spot.gd; item 716), then quit
+			var spot_tool: Node = load("res://tools/spawn_spot.gd").new()
+			add_child(spot_tool)
+			spot_tool.run(self)
 		elif arg == "--runabout-frames": # check: what the runabout costs a frame against the sedan, and that it stays upright (tools/runabout_frames.gd; item 229), then quit
 			var rf_tool: Node = load("res://tools/runabout_frames.gd").new()
 			add_child(rf_tool)
@@ -2501,7 +2505,12 @@ func request_spawn(id: String, xform: Transform3D) -> void:
 	elif def.get("kind") == "vehicle":     # never half inside the wall it was aimed at (core/vehicle.gd clear_spot; item 229)
 		var asker := players.get_node_or_null(str(Net.sender())) as Node3D
 		if asker:
-			xform = Vehicle.clear_spot(asker.get_world_3d().direct_space_state, def, xform, asker.global_position, 12.0, OS.get_cmdline_user_args().has("--spawn-unclear"))
+			var spot = Vehicle.find_spot(asker.get_world_3d().direct_space_state, def, xform, asker.global_position, 12.0, OS.get_cmdline_user_args().has("--spawn-unclear"))
+			if spot == null:        # nowhere clear of the walls and of the asker: nothing is moved, they are told (item 716)
+				if not _spawn_quiet:
+					tell.rpc_id(Net.sender(), "No room for the %s there: it would land in the wall or on you. Aim at open ground, further off." % str(def.get("name", id)))
+				return
+			xform = spot
 	var node := _server_spawn({"id": id, "xform": xform}, Net.sender())
 	if node:
 		node.set_meta("spawned_by", Net.sender())     # a player's, not the town's: breaking it is nobody's loss (police.gd)
