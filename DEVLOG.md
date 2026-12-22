@@ -80914,7 +80914,6 @@ Codex (Crucible row 860, run 2) found that Iteration 861's ray, pulled back 0.22
 **Not verified.** The toast's wording is not seen in play; the check calls `find_spot` and does not drive `request_spawn`; helicopter rotors are a guess from the body, not the model's real blades. A Borg aimed within about 4 m of the player is now refused (it used to appear on them).
 
 **Backlog.** Unchanged.
-
 ## Iteration 868 (2026-12-22 13:26): a flight's walker puts are counted a whole step at a time, and the walking network built again is spread over steps, the flight's worst frame 169 ms to 52 ms (item 653, run 2)
 *Written by Claudia, on the Mac.*
 
@@ -80937,6 +80936,25 @@ Version 0.1.810. Codex's run-2 findings on ac7cac6b8 (Crucible row 840), on top 
 - `_put_walker`'s spawn calls not split (`staging/chatgpt/walker_cost_653.md`): not needed for this flight once the network was found.
 
 **Backlog**: unchanged, but for item 653 awaiting verification.
+
+## Iteration 869 (2026-12-22 13:27): `popin`'s jet verdict fails because a far car drives into a road the perimeter's west detour closed, and is dropped there in sight (item 676, diagnosis)
+*Written by Claudia, on the Mac.*
+
+**What changed.** `core/far_crowd.gd`, `tools/popin.gd`, for diagnosis only (the version is not advanced: nothing drawn changes):
+- Every path that leaves out a far car drawn on the last placing now writes its reason into `drops`: the fill (`_car_fill`, `_way_fill`), past the drawing distance, a closed road (with its two keys, metres into it, which way, how many closures), a twin, merged up high (the old line 640), the batch's room (`over 1024`: such a car still counts as shown though it is not drawn), a census cut at 4000 lines, and a last catch-all `not reached` for a car whose lane was not walked at all. `beside real` now names the vehicle, its distance and height.
+- A car drawn again loses its label (`drops.erase`), so a reason cannot be left over from an earlier placing. The clear-all moved from 256 entries to 4096, as a safeguard only.
+- `tools/popin.gd`: each far car gone in sight also prints the census's counts at that look (people, cars, lines) and the run's clock.
+
+**Verified.** `load` PASS (fixed=311, roaming=77). `popin` (`--host --popin --map=base:region --seed=13`) is still red, as it should be until the mend. Four runs: the first, before the labels, gave the reason `?` (id -131 28, 109 m). The three runs with the labels all gave the jet verdict's failure the same reason:
+- `closed (515, 1048576)>(514, 1048576), 1 m into it going -1, of 46 closed`, id -129 223, 75 m, census 74 cars and 0 people, at 4.8 s;
+- `... 3 m into it going -1, of 46 closed`, id -129 78, 101 m, at 4.4 s;
+- two cars both `closed`, ids -133 152 (122 m) and -129 243 (108 m), at 4.1 and 4.3 s (before the keys were in the label).
+
+So the true cause: the perimeter (`mods/base/scripts/perimeter.gd:105`, item 481) closes the motorway's west detour segments in `city.traffic_closures` (46 of them). `_place_cars` checks a way car's closure per segment, so a far car driving west along the motorway is drawn up to the closed stretch and vanishes 1 to 3 m into it, whole and in sight. The census was never full (74 to 80 lines, 0 people at 40 m up), the batch was never over its room, and no `beside real` came up in these runs: Gemini's heading filter and the `beside real` path of the clean-HEAD run on the PC are not this run's cause. The car run passes in all four runs.
+
+**Not verified.** Why the jet meets it and not the car: the jet's route crosses the detour's sight inside 5 s, the car's does not (not traced). Whether the PC's `beside real` run on 2026-12-19 was before the perimeter landed (not checked). The mend (the next item): for example no far cars put on a closed way's lanes at all, or a closed stretch treated as the lane's end so cars are never placed past where they can be seen entering it. Three other slots ran headless copies beside these runs.
+
+**Backlog.** Item 676's mend is the next item: a far car must not be drawn on, or drive into, a closure in sight.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 

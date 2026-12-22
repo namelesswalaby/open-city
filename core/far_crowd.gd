@@ -95,7 +95,8 @@ var _shown_eye := Vector3.ZERO
 var hand_wanted := false         # the host asks for hand-overs on the next placing
 var handovers: Array = []        # ...and gets [id string, place, heading, speed, colour, kept (item 342)] for each
 var stats_view := {"twins": 0, "held_out": 0, "kept_in": 0}
-var drops: Dictionary = {}       # far car id -> why a car drawn on the last placing was not drawn on this one (tools/popin.gd)
+var drops: Dictionary = {}       # far car id -> why a car drawn on the last placing was not drawn on this one (tools/popin.gd); item 676: every path that leaves one out says why, and a car drawn again loses its label
+var _dropped_now: Dictionary = {} # (item 676) the ids labelled on this placing, so the last catch-all does not overwrite them
 var _real: PackedVector3Array = PackedVector3Array()     # the real vehicles' places, gathered when a player is up high
 var stats_sky := {"kept": 0, "faded": 0, "hidden": 0}    # the last placing: far cars kept inside a high player's ring, of them partly faded, and those a real car left out
 var sky_lines: Array = []        # tools/far_sky.gd: with `into`, each far car's [id, fifteenths faded, place]
@@ -477,8 +478,9 @@ func _place_cars(eye: Vector3, t: float, anchors: Array, draw: bool, into: Array
 	var sky := _gather_real(anchors)
 	stats_sky = {"kept": 0, "faded": 0, "hidden": 0}
 	stats_view = {"twins": 0, "held_out": 0, "kept_in": 0}
-	if drops.size() > 256:
+	if drops.size() > 4096:
 		drops.clear()
+	_dropped_now.clear()
 	if not draw:
 		sky_lines.clear()
 	_gather_twins()
@@ -501,6 +503,7 @@ func _place_cars(eye: Vector3, t: float, anchors: Array, draw: bool, into: Array
 			var along := base + number * CAR_SLOT - low
 			number += 1
 			if _h(mine, number - 1, 13) >= _car_fill:
+				_drop(Vector2i(mine, number - 1), "fill %.2f" % _car_fill)
 				continue
 			var pts: PackedVector3Array = l[2]
 			var u := along / size * (pts.size() - 1)
@@ -508,6 +511,7 @@ func _place_cars(eye: Vector3, t: float, anchors: Array, draw: bool, into: Array
 			var offset: Vector3 = l[3]
 			var p := pts[i].lerp(pts[i + 1], u - i) + offset
 			if _flat2(p, eye) > to2:
+				_drop(Vector2i(mine, number - 1), "past %.0f" % to)
 				continue
 			var gone := _sky_gone(p, anchors, from2, sky and sky_roads)      # (item 424: not kept inside a high ring on the city's roads)
 			var dir := (pts[i + 1] - pts[i]).normalized() * float(way)
@@ -518,6 +522,10 @@ func _place_cars(eye: Vector3, t: float, anchors: Array, draw: bool, into: Array
 				if gone >= 15:
 					continue
 				shown_now[key] = true
+				drops.erase(key)
+				if cars >= most and _shown.has(key):
+					drops[key] = "over %d" % most      # (item 676: past the batch's room it still counts as shown, though not drawn)
+					_dropped_now[key] = true
 				if hand:
 					_hand_check(key, p, dir, speed, anchors, from2, _paint(_h(mine, number - 1, 16), _h(mine, number - 1, 17), _h(mine, number - 1, 18)), ringed, not sky_roads)
 			if gone >= 15:
@@ -536,6 +544,8 @@ func _place_cars(eye: Vector3, t: float, anchors: Array, draw: bool, into: Array
 			elif into.size() < 4000:
 				into.append("c %d %d %.1f %.1f" % [mine, number - 1, p.x, p.z])
 				sky_lines.append(["%d %d" % [mine, number - 1], gone, p])
+			else:
+				_drop(Vector2i(mine, number - 1), "census full")
 			cars += 1
 	# On ways: a lane of a way has round(length / CAR_SLOT) places for a car, evenly spaced,
 	# going round its run; car n is always car n, so nobody jumps as the clock goes on.
@@ -559,17 +569,20 @@ func _place_cars(eye: Vector3, t: float, anchors: Array, draw: bool, into: Array
 			var who := posmod(number, places)
 			number += 1
 			if _h(mine, who, 13) >= _way_fill:
+				_drop(Vector2i(mine, who), "way fill %.2f" % _way_fill)
 				continue
 			var i := clampi(along.bsearch(at, false) - 1, 0, pts.size() - 2)
 			if not city.traffic_closures.is_empty():
 				var keys: Array = city.ways.list[l[3]]["keys"]
 				var first := i if way > 0 else i + 1
 				if city.traffic_closed(keys[first], keys[first + way]):
+					_drop(Vector2i(mine, who), "closed %s>%s, %.0f m into it going %+d, of %d closed" % [keys[first], keys[first + way], (at - along[i]) if way > 0 else (along[i + 1] - at), way, city.traffic_closures.size()])
 					continue
 			var u := clampf((at - along[i]) / maxf(along[i + 1] - along[i], 0.001), 0.0, 1.0)
 			var run_dir := ((pts[i + 1] - pts[i]) * Vector3(1, 0, 1)).normalized()
 			var p := pts[i].lerp(pts[i + 1], u) + run_dir.cross(Vector3.UP) * float(l[4])
 			if _flat2(p, eye) > to2:
+				_drop(Vector2i(mine, who), "past %.0f" % to)
 				continue
 			var gone := _sky_gone(p, anchors, from2, sky_keeps)
 			var dir := run_dir * float(way)
@@ -580,6 +593,10 @@ func _place_cars(eye: Vector3, t: float, anchors: Array, draw: bool, into: Array
 				if gone >= 15:
 					continue
 				shown_now[key] = true
+				drops.erase(key)
+				if cars >= most and _shown.has(key):
+					drops[key] = "over %d" % most
+					_dropped_now[key] = true
 				if hand:
 					_hand_check(key, p, dir, speed, anchors, from2, _paint(_h(mine, who, 16), _h(mine, who, 17), _h(mine, who, 18)), ringed, not sky_keeps)
 			if gone >= 15:
@@ -597,11 +614,23 @@ func _place_cars(eye: Vector3, t: float, anchors: Array, draw: bool, into: Array
 			elif into.size() < 4000:
 				into.append("c %d %d %.1f %.1f" % [mine, who, p.x, p.z])
 				sky_lines.append(["%d %d" % [mine, who], gone, p])
+			else:
+				_drop(Vector2i(mine, who), "census full")
 			cars += 1
 	if not view_old:
+		for key: Vector2i in _shown:
+			if not shown_now.has(key) and not _dropped_now.has(key):
+				drops[key] = "not reached"         # (item 676: its lane was not walked this placing: the lanes round the eye changed)
 		_shown = shown_now
 		_shown_ready = true
 	return cars
+
+
+## Item 676: why a far car drawn on the last placing is not drawn on this one (only for those).
+func _drop(key: Vector2i, why: String) -> void:
+	if _shown.has(key):
+		drops[key] = why
+		_dropped_now[key] = true
 
 
 ## Item 291: every real vehicle that carries a far car's id (it was handed over from it).
@@ -622,23 +651,25 @@ func _gather_twins() -> void:
 func _view_gone(key: Vector2i, p: Vector3, eye: Vector3, anchors: Array, gone: int) -> int:
 	if _twins.has(key):
 		stats_view["twins"] += 1
+		_drop(key, "twin")
 		return 15
 	if not _shown_ready or view.is_empty():
-		if gone >= 15 and _shown.has(key):
-			drops[key] = "no view" if _shown_ready else "not ready"
+		if gone >= 15:
+			_drop(key, "no view" if _shown_ready else "not ready")
 		return gone
 	if gone >= 15:
 		if _shown.has(key) and not _too_near(p, anchors, KEEP_FROM * KEEP_FROM) and _seen(p) and not _beside_real(p):
 			stats_view["kept_in"] += 1
 			return 0
 		if _shown.has(key):
-			drops[key] = "near %.0f" % sqrt(_flat2(p, anchors[0])) if _too_near(p, anchors, KEEP_FROM * KEEP_FROM) else ("unseen" if not _seen(p) else "beside real")
+			_drop(key, "near %.0f" % sqrt(_flat2(p, anchors[0])) if _too_near(p, anchors, KEEP_FROM * KEEP_FROM) else ("unseen" if not _seen(p) else "beside real %s" % _beside_who(p)))
 		return 15
 	if not _shown.has(key) and _flat2(p, eye) < APPEAR_FROM * APPEAR_FROM and _seen(p):
 		stats_view["held_out"] += 1
 		return 15
 	if not sky_roads and _near_real(p):
 		stats_view["merged"] = int(stats_view.get("merged", 0)) + 1
+		_drop(key, "merged (up high)")
 		return 15           # (item 424: past the ring a real car kept in sight drove through the far ones on its road)
 	return gone
 
@@ -659,6 +690,14 @@ func _beside_real(p: Vector3) -> bool:
 		if v.global_position.distance_squared_to(p) < MERGE * MERGE:
 			return true
 	return false
+
+
+## Item 676: the real vehicle _beside_real found, for the drop's label: its name, metres off flat, and height.
+func _beside_who(p: Vector3) -> String:
+	for v: Node3D in get_tree().get_nodes_in_group("vehicles"):
+		if v.global_position.distance_squared_to(p) < MERGE * MERGE:
+			return "(%s %.1f m, %.1f up%s)" % [v.name, sqrt(_flat2(v.global_position, p)), v.global_position.y - p.y, ", far %s" % v.get("far_id") if str(v.get("far_id")) != "" else ""]
+	return "(?)"
 
 
 func _seen(p: Vector3) -> bool:

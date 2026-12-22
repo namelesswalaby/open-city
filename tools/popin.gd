@@ -106,6 +106,9 @@ func _host_for_guest() -> void:
 	get_tree().quit()
 
 
+var census_last := ""
+
+
 func _run(name: String, speed: float, up: float, secs: float) -> void:
 	_along = 0.0
 	_seg = 0
@@ -135,7 +138,9 @@ func _run(name: String, speed: float, up: float, secs: float) -> void:
 			var eye: Vector3 = me.global_position + Vector3.UP * 1.6
 			if me.get("view_lens") != null and me.view_lens.x > 0.0:
 				far.view = [me.view_at, me.view_dir, me.view_lens.x, me.view_lens.y]      # (as the game gives it its camera each frame)
-			for l: String in far.census(eye, main.radio.now(), [me.global_position])["lines"]:
+			var said: Dictionary = far.census(eye, main.radio.now(), [me.global_position])
+			census_last = "%d people, %d cars, %d lines" % [said["people"], said["cars"], said["lines"].size()]      # (item 676: a census cut short looks like cars gone)
+			for l: String in said["lines"]:
 				if not l.begins_with("c "):
 					continue
 				var parts := l.split(" ")
@@ -163,7 +168,7 @@ func _run(name: String, speed: float, up: float, secs: float) -> void:
 						far_merged += 1             # (item 291: let go into a real car standing in its place)
 					elif far_prev[id][1] and float(far_prev[id][0]) < far.CAR_FROM + 40.0:
 						var key := Vector2i(int(str(id).get_slice(" ", 0)), int(str(id).get_slice(" ", 1)))
-						far_gone.append([float(far_prev[id][0]), far.car_drawn(float(far_prev[id][0])), str(far.drops.get(key, "?")), id, ambient.cars.size() if ambient else -1])
+						far_gone.append([float(far_prev[id][0]), far.car_drawn(float(far_prev[id][0])), str(far.drops.get(key, "?")), id, ambient.cars.size() if ambient else -1, census_last, _clock])
 			far_prev = now_far
 		if ambient and radii == "" and _clock > SETTLE:
 			radii = "at %.0f m/s the traffic is put on %.0f to %.0f m out (%.0f where seen), taken off past %.0f (past %.0f if seen)" % [ambient.anchor_speed,
@@ -186,7 +191,7 @@ func _run(name: String, speed: float, up: float, secs: float) -> void:
 	_verdict(nearest >= APPEAR_NEAR, "%s: the nearest car to come into being in sight was %.0f m away (at least %.0f)" % [name, nearest, APPEAR_NEAR])
 	if far != null:
 		var whole := far_gone.filter(func(g): return g[1] >= 0.5)
-		print("%s %s far crowd, every stand-in car that went through its inner edge (%.0f m) in sight (metres at its last look / share drawn): %s" % [tag, name, far.CAR_FROM, " ".join(far_gone.map(func(g): return "%.0f/%.1f(%s, id %s, %d real)" % [g[0], g[1], g[2], g[3], g[4]]))])
+		print("%s %s far crowd, every stand-in car that went through its inner edge (%.0f m) in sight (metres at its last look / share drawn): %s" % [tag, name, far.CAR_FROM, " ".join(far_gone.map(func(g): return "%.0f/%.1f(%s, id %s, %d real, census %s, at %.1f s)" % [g[0], g[1], g[2], g[3], g[4], g[5], g[6]]))])
 		_verdict(whole.is_empty() and far_looks > 10, "%s: of %d far stand-in cars that went in sight at the inner edge, %d were drawn half or more at their last look (popped out), in %d looks" % [name, far_gone.size(), whole.size(), far_looks])
 		if not far.view_old:
 			var worst: float = far_swaps.max() if not far_swaps.is_empty() else 0.0
