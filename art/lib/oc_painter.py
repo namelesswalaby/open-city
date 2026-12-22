@@ -36,10 +36,18 @@ HOW TO, in a model script:
 
 CHANGED 2026-12-22, against flicker far away: pieces are no longer packed edge to edge. place() (and region(), whose x and y
 are now ignored) gives each its own 8 pixels of gutter on every side, 16 between two, filled with its own edge colour, so
-shrunk copies do not bleed into each other; the far sheet at a quarter keeps 2 a side. Sheets therefore need more height: 512 x 720
+shrunk copies do not bleed into each other; the far sheet at a quarter keeps 2 a side. Sheets therefore need more height: 512 x 896
 a shop, 1024 x 1280 the tower. siding, shingles and fascia fade instead of cutting hard. The 256 colours are dithered, so
 grime does not band. Paint every piece before the first save() or uv(). Repeats up and down: 15 cm or more (brick alone is
 10 cm, kept faint). plate() and strip() are new.
+
+PAINTED BY HAND (art/hand/README.md is for the artist). If art/hand/<name>_sheet.png exists, the build puts that image in the
+.glb, and makes the far copy from it, instead of the script's own; nothing here ever writes to art/hand/. It may be 1, 2 or 4 times
+the sheet's size. So, in a model script: give every piece a name in plain words (it is on <name>_guide.png); paint walls the
+right way up and unsquashed, pixels a metre alike both ways; paint a shop's or a house's front as ONE piece at its true
+proportions and cut() the windows, door and sign band out of it; leave corner shade to bake(). A piece keeps its place
+from build to build by its name and size (art/data/<name>_layout.json, commit it): do not rename or resize for nothing.
+A front too big for that (a tower), or one the game tints, stays in repeating pieces.
 
 RULES OF THE LOOK. Shapes carry the outline and what sticks out: recesses, sills, awnings, cornices, steps. Flat things
 are paint. Light tones go warm, shade goes brown, never grey. Paint soft shade, never sunlight: the game's sun is real.
@@ -61,6 +69,7 @@ NOT YET IN THE GAME. A block scene's models pass through Look.convert (core/bloc
 material's plain colour only: the image and the corner shade are dropped, and a painted building comes out flat. core/look.gd
 needs a kind of its surface shader that multiplies albedo by the image and by COLOR. Until then this shows in Blender only.
 """
+import json
 import math
 import os
 import struct
@@ -98,26 +107,40 @@ class Sheet:
         self.base = rgb(base)
         self.rng = np.random.default_rng(seed)
         self.pieces, self.packed = [], False
+        self.path = self.hand = None
 
-    def place(self, w, h, mw, mh, wrap=False):
-        """A piece w x h pixels that stands for mw x mh metres. Where it goes is settled when the sheet is first saved or a
-        uv is asked for, so paint every piece first. wrap: a strip that repeats sideways; give it the sheet's whole width."""
+    def place(self, w, h, mw, mh, wrap=False, name=""):
+        """A piece w x h pixels that stands for mw x mh metres. Where it goes is settled when the sheet is first saved, so
+        paint every piece first. wrap: a strip that repeats sideways; give it the sheet's whole width. name: what it is, in
+        plain words ("front", "left wall", "door"): it is written on the guide an artist paints from, and it is how the
+        piece keeps its place from one build to the next. Without one, the painting function's own name is used."""
         if self.packed:
             raise ValueError("Sheet: paint every piece before the first save() or uv()")
         if wrap and w != self.w:
             raise ValueError("Sheet: a wrapped strip must be as wide as the sheet")
         r = Region(self, w, h, mw, mh, wrap)
+        name = (name or sys._getframe(1).f_code.co_name.strip("<>")).replace("_", " ")
+        taken = {p.name for p in self.pieces}
+        r.name = next(n for n in [name] + ["%s %d" % (name, i) for i in range(2, 999)] if n not in taken)
         self.pieces.append(r)
         return r
 
     def region(self, x, y, w, h, mw, mh, wrap=False):
         """The old way, by hand. x and y are no longer used: hand-packed pieces had no gutter."""
-        return self.place(w, h, mw, mh, wrap)
+        return self.place(w, h, mw, mh, wrap, sys._getframe(1).f_code.co_name)
 
     def pack(self):
         """Find room for every piece, tallest first, each with GUTTER pixels round it and on a multiple of 8, so two
-        halvings keep it wholly apart from the next and a third nearly so."""
+        halvings keep it wholly apart from the next and a third nearly so. A piece that was on the last build's sheet stays
+        exactly where it was (art/data/<name>_layout.json), or a painting made by hand would no longer fit."""
         if self.packed:
+            return
+        old = None
+        if self.path and os.path.exists(layout_of(self.path)):
+            with open(layout_of(self.path), encoding="utf-8") as f:
+                old = json.load(f)
+        if old and self._stay(old):
+            self.packed = True
             return
         cells = []
         for r in self.pieces:
@@ -148,11 +171,56 @@ class Sheet:
             r, g = cells[i][:2]
             r.rect = (x + g, y + GUTTER, r.w, r.h)
         self.packed = True
+        if old:
+            was = {q["name"]: q for q in old["pieces"]}
+            shout(self.path, "THE LAYOUT MOVED: the pieces would not fit where they were, so the sheet was laid out afresh",
+                  [r.name for r in self.pieces if r.name not in was or list(r.rect) != was[r.name]["rect"]])
 
-    def small(self, shrink=1):
+    def _stay(self, old):
+        """Every piece back where the last build had it, and room found round them for any that are new or have changed
+        size. False if that cannot be done."""
+        if old["size"][0] != self.w:
+            return False
+        was = {q["name"]: q for q in old["pieces"]}
+        full = np.zeros((self.h // 8, self.w // 8), bool)
+        new = []
+
+        def cell(r, x, y):
+            g = 0 if r.wrap else GUTTER
+            return (slice((y - GUTTER) // 8, (y - GUTTER) // 8 - (-(r.h + 2 * GUTTER) // 8)), slice((x - g) // 8, (x - g) // 8 - (-(r.w + 2 * g) // 8)))
+        spots = {}
+        for r in self.pieces:
+            q = was.get(r.name)
+            if q and q["rect"][2:] == [r.w, r.h] and q["wrap"] == r.wrap and q["rect"][1] + r.h + GUTTER <= self.h:
+                spots[r.name] = tuple(q["rect"][:2])
+                full[cell(r, *spots[r.name])] = True
+            else:
+                new.append(r)
+        for r in sorted(new, key=lambda r: (-r.h, -r.w)):
+            g = 0 if r.wrap else GUTTER
+            ch, cw = -(-(r.h + 2 * GUTTER) // 8), -(-(r.w + 2 * g) // 8)
+            at = next(((x, y) for y in range(full.shape[0] - ch + 1) for x in range(full.shape[1] - cw + 1) if not full[y:y + ch, x:x + cw].any()), None)
+            if at is None:
+                return False
+            spots[r.name] = (at[0] * 8 + g, at[1] * 8 + GUTTER)
+            full[cell(r, *spots[r.name])] = True
+        for r in self.pieces:
+            r.rect = (*spots[r.name], r.w, r.h)
+        gone = [n for n in was if n not in spots]
+        if new or gone or old["size"][1] != self.h:
+            shout(self.path, "THE LAYOUT CHANGED: the sheet is %d x %d (it was %d x %d); every piece not named here is where it was" %
+                  (self.w, self.h, *old["size"]), ["new or resized: " + r.name for r in new] + ["gone: " + n for n in gone])
+        return True
+
+    def small(self, shrink=1, script=False):
         """The finished sheet, 0 to 1. Every piece's edge is carried 8 pixels out before any shrinking, so a shrunk sheet
-        holds the piece's own colour round it too."""
+        holds the piece's own colour round it too. If the sheet has been painted by hand, it is that painting (far copies
+        are made from it); script=True: the script's own all the same."""
         self.pack()
+        if self.hand and not script:
+            a = read_png(self.hand)
+            k = a.shape[1] // self.w * shrink
+            return a.reshape(a.shape[0] // k, k, a.shape[1] // k, k, 3).mean(axis=(1, 3))
         out = np.empty((self.h, self.w, 3), np.float32)
         out[:] = self.base
         s, g = self.ss, GUTTER
@@ -169,8 +237,16 @@ class Sheet:
     def save(self, path, colours=256, shrink=1, dither=0.35):
         """Shrink, settle on a palette, dither, write a PNG. The palette is only for a small file: the game unpacks and
         compresses the image itself. The dither (a fixed 8 x 8 pattern, `dither` of a palette step) keeps slow grime from
-        banding. shrink=4: the same sheet a quarter the size, for a far model. colours=0: every colour, a big file."""
-        a = (self.small(shrink) * 255.0).astype(np.float32)
+        banding. shrink=4: the same sheet a quarter the size, for a far model. colours=0: every colour, a big file.
+        The first full-size save also writes the layout and the guide for an artist, and looks for a painting by hand."""
+        first = shrink == 1 and self.path is None and self.ss > 1
+        if first:
+            self.path = path
+        self.pack()
+        if first:
+            self.hand = by_hand(path, (self.w, self.h))
+            self._remember()
+        a = (self.small(shrink, script=shrink == 1) * 255.0).astype(np.float32)
         if not colours:
             write_png(path, np.round(a).astype(np.uint8))
             return
@@ -208,6 +284,148 @@ class Sheet:
         write_png(path, idx, np.clip(np.round(pal), 0, 255).astype(np.uint8))
 
 
+    def _remember(self):
+        """The layout, for the next build to keep to, and the guide."""
+        rec = {"size": [self.w, self.h], "pieces": [{"name": r.name, "rect": list(r.rect), "wrap": r.wrap, "metres": [round(r.mw, 3), round(r.mh, 3)]}
+                                                    for r in self.pieces]}
+        with open(layout_of(self.path), "w", encoding="utf-8") as f:
+            f.write("{\"size\": %s, \"pieces\": [\n%s\n]}\n" % (json.dumps(rec["size"]), ",\n".join(json.dumps(q) for q in rec["pieces"])))
+        for r in self.pieces:                                                   # a brush stroke would come out stretched
+            q = (r.w / r.mw) / (r.h / r.mh)
+            if not 1 / 1.25 < q < 1.25 and min(r.w, r.h) > 40:
+                print("OC_BUILD   squashed: %s, %d by %d pixels a metre" % (r.name, r.w / r.mw, r.h / r.mh))
+        guide(self, self.path.replace("_sheet", "_guide"))
+
+
+# ---------------------------------------------------------------- painted by hand
+def layout_of(png):
+    return png.replace("_sheet.png", "_layout.json")
+
+
+def hand_path(png):
+    """art/data/x_sheet.png -> art/hand/x_sheet.png"""
+    return os.path.join(os.path.dirname(os.path.dirname(png)), "hand", os.path.basename(png))
+
+
+def shout(png, what, names):
+    """A layout that moves is said loudly; with a painting by hand waiting on it, the build stops."""
+    bar = "OC_BUILD " + "!" * 100
+    print("\n".join([bar, "OC_BUILD %s: %s" % (os.path.basename(png), what)] + ["OC_BUILD   " + n for n in names] + [bar]))
+    sys.stdout.flush()
+    if os.path.exists(hand_path(png)):
+        raise SystemExit("STOPPED: art/hand/%s was painted for the old layout and may no longer fit. Take it out of art/hand/, build, move its parts to "
+                         "where the new guide shows them, and put it back." % os.path.basename(png))
+
+
+def by_hand(png, size):
+    """The painting an artist made of this sheet, if there is one, once it is known to fit. Never written to."""
+    path = hand_path(png)
+    if not os.path.exists(path):
+        return None
+    name, (w, h) = "art/hand/" + os.path.basename(path), size
+    with open(path, "rb") as f:
+        head = f.read(26)
+    if head[:8] != b"\x89PNG\r\n\x1a\n":
+        raise SystemExit("STOPPED: %s is not a PNG. Save it again as PNG." % name)
+    a, b, bits = struct.unpack(">IIB", head[16:25])
+    if (a, b) not in [(w * k, h * k) for k in (1, 2, 4)]:
+        raise SystemExit("STOPPED: %s is %d x %d pixels. This sheet is %d x %d, so the painting must be that, %d x %d or %d x %d: the whole sheet, "
+                         "not cropped." % (name, a, b, w, h, 2 * w, 2 * h, 4 * w, 4 * h))
+    if bits > 8:
+        raise SystemExit("STOPPED: %s has %d bits a colour. Save it with 8." % (name, bits))
+    read_png(path)
+    print("OC_BUILD   painted by hand: %s, %d x %d" % (name, a, b))
+    return path
+
+
+def read_png(path):
+    """Any 8-bit PNG as rows of colour from the top, 0 to 1."""
+    import bpy
+    im = bpy.data.images.load(path)
+    a = np.empty(im.size[0] * im.size[1] * 4, np.float32)
+    im.pixels.foreach_get(a)
+    a = a.reshape(im.size[1], im.size[0], 4)[::-1]
+    bpy.data.images.remove(im)
+    if a[..., 3].min() < 0.99:
+        raise SystemExit("STOPPED: art/hand/%s has see-through parts. Flatten it onto the script's own sheet and save it again." % os.path.basename(path))
+    return a[..., :3].copy()
+
+
+def guide(sheet, path):
+    """The sheet twice its size, washed out, every piece outlined and named. What is too small for its name has a number,
+    and a key down the right side."""
+    K, dark, red, blue = 2, 0, 254, 253
+    pal = np.zeros((256, 3), np.uint8)
+    pal[:32] = np.linspace(0, 255, 32).astype(int)[:, None]
+    pal[red], pal[blue] = (200, 30, 30), (40, 80, 190)
+    a = sheet.small(script=True).mean(axis=2)
+    a = (19 + np.round(a * 11)).astype(np.uint8)                                  # pale greys
+    a = np.repeat(np.repeat(a, K, 0), K, 1)
+
+    def frame(x, y, w, h, c, t):
+        x, y, w, h = (int(v * K) for v in (x, y, w, h))
+        for s in ((slice(y, y + t), slice(x, x + w)), (slice(y + h - t, y + h), slice(x, x + w)), (slice(y, y + h), slice(x, x + t)), (slice(y, y + h), slice(x + w - t, x + w))):
+            a[s] = c
+
+    def width(t, size):
+        return int(sum(GLYPH_W.get(c, 0.62) + 0.26 for c in t) * size) + 1
+
+    def write(b, t, x, y, size, c):
+        for ch in t:
+            w = GLYPH_W.get(ch, 0.62) * size
+            for st in GLYPHS_.get(ch, []):
+                for (ax, ay), (bx, by) in zip(st, st[1:]):
+                    for q in np.linspace(0, 1, 2 + int(3 * math.hypot((bx - ax) * w, (by - ay) * size))):
+                        px, py = int(x + (ax + (bx - ax) * q) * w), int(y + (1 - ay - (by - ay) * q) * size)
+                        b[max(0, py):py + 2, max(0, px):px + 2] = c
+            x += w + 0.26 * size
+
+    def label(r, c):
+        """The name in the piece's top left corner, over as many lines as it takes. False if there is no room."""
+        x, y, w, h = (int(v * K) for v in r.rect)
+        for size in (20, 15, 11):
+            lines, words = [], r.name.upper().split()
+            for word in words:
+                if lines and width(lines[-1] + " " + word, size) <= w - 14:
+                    lines[-1] += " " + word
+                else:
+                    lines.append(word)
+            wide, high = max(width(t, size) for t in lines) + 8, int(len(lines) * size * 1.5) + 6
+            if wide <= w - 6 and high <= h - 6:
+                a[y + 3:y + 3 + high, x + 3:x + 3 + wide] = 31
+                for i, t in enumerate(lines):
+                    write(a, t, x + 7, y + 7 + int(i * size * 1.5), size, c)
+                return True
+        return False
+    key = []
+    for r in sheet.pieces:
+        for p in getattr(r, "parts", []):
+            p.uv()
+            frame(*p.rect, blue, 2)
+            label(p, blue)
+        if getattr(r, "parts", None):                                           # the whole: its name goes in the key, clear of its parts' names
+            frame(*r.rect, red, 4)
+            key.append(("", r))
+            continue
+        frame(*r.rect, red, 3)
+        if not label(r, dark):
+            key.append((str(len([1 for n, _ in key if n]) + 1), r))
+    for n, r in key:
+        if n:
+            x, y, w, h = (int(v * K) for v in r.rect)
+            size = 11
+            x0, y0 = x + max(0, (w - width(n, size)) // 2), y + max(0, (h - size) // 2)
+            a[max(0, y0 - 2):y0 + size + 4, max(0, x0 - 2):x0 + width(n, size) + 1] = 31
+            write(a, n, x0, y0, size, dark)
+    if key:
+        texts = [("%s %s" % (n, r.name) if n else "BLUE PARTS TOGETHER - %s" % r.name).upper() for n, r in key]
+        side = np.full((a.shape[0], max(width(t, 15) for t in texts) + 40), 31, np.uint8)
+        for i, t in enumerate(texts):
+            write(side, t, 20, 20 + i * 28, 15, dark)
+        a = np.concatenate([a, side], 1)
+    write_png(path, a, pal)
+
+
 def write_png(path, idx, pal=None):
     """8-bit PNG: palette if `pal`, else RGB."""
     def chunk(tag, data):
@@ -230,6 +448,7 @@ class Region:
     def __init__(self, sheet, w, h, mw, mh, wrap):
         self.sheet, self.w, self.h, self.mw, self.mh, self.wrap = sheet, w, h, mw, mh, wrap
         self.rect = None                                                        # x, y, w, h on the sheet, once it is packed
+        self.name, self.parts = "", []
         s = sheet.ss
         self.px = np.empty((h * s, w * s, 3), np.float32)
         self.px[:] = sheet.base
@@ -242,11 +461,21 @@ class Region:
         self.X = ((np.arange(self.nx) + 0.5) / self.nx * self.mw).astype(np.float32)[None, :]
         self.Y = ((self.ny - np.arange(self.ny) - 0.5) / self.ny * self.mh).astype(np.float32)[:, None]
 
-    def part(self, x, y, w, h, mw, mh):
+    def cut(self, x0, y0, x1, y1, name="", mw=None, mh=None):
+        """A piece within this one, given in metres from its bottom left: paint a shop's or a house's whole front as ONE piece and
+        cut its windows, door and sign band from it, so whoever repaints it sees a building and not a jigsaw. mw, mh:
+        the metres its painter thinks in, if a hair different."""
+        a, b = round(x0 / self.mw * self.w), round(x1 / self.mw * self.w)
+        t, u = self.h - round(y1 / self.mh * self.h), self.h - round(y0 / self.mh * self.h)
+        return self.part(a, t, b - a, u - t, mw or x1 - x0, mh or y1 - y0, name or sys._getframe(1).f_code.co_name)
+
+    def part(self, x, y, w, h, mw, mh, name=""):
         """A piece within this one, w x h pixels, x and y from its top left: for pictures that must touch, such as storeys
         a single tall face runs across."""
         r = Region.__new__(Region)
-        r.__dict__.update(self.__dict__, w=w, h=h, mw=mw, mh=mh, wrap=False, home=(self, x, y))
+        r.__dict__.update(self.__dict__, w=w, h=h, mw=mw, mh=mh, wrap=False, home=(self, x, y), parts=[],
+                          name=(name or sys._getframe(1).f_code.co_name).replace("_", " "))
+        self.parts.append(r)
         s = self.sheet.ss
         r.px = self.px[y * s:(y + h) * s, x * s:(x + w) * s]
         r._measure()
@@ -912,7 +1141,9 @@ class Skin:
         mesh.update()
         obj = bpy.data.objects.new(name, mesh)
         bpy.context.scene.collection.objects.link(obj)
-        image = bpy.data.images.load(png, check_existing=True)
+        with open(png, "rb") as f:
+            size = struct.unpack(">II", f.read(24)[16:])
+        image = bpy.data.images.load(by_hand(png, size) or png, check_existing=True)
         for role in roles:
             obj.data.materials.append(painted_material(role, image, (tints or {}).get(role)))
         return obj
@@ -1009,7 +1240,7 @@ def far_model(k, name, png, tiers, size=(512, 256), roof=None):
         a = roof.rect
         cut = small[a[1]:a[1] + a[3], a[0]:a[0] + a[2]]
         top.px[:] = cut[np.linspace(0, a[3] - 1, h).astype(int)][:, np.linspace(0, a[2] - 1, top.w).astype(int)]
-    far.save(png)
+    far.save(png)                                                               # (made from the near sheet, or from the painting made of it by hand)
     m = Skin(far)
 
     def uv(side, a, b, y0, y1):
@@ -1060,7 +1291,6 @@ def borrow_solid(module, name):
 def export_painted(name, root, notes):
     """Write the .glb with its image inside and its record. oc_build.export leaves out UVs and corner colours (no
     model had an image before), so this test writes its own."""
-    import json
     import bpy
     out = os.path.join(root, "mods", "base", "models", name + ".glb")
     bpy.ops.export_scene.gltf(filepath=out, export_format="GLB", export_yup=True, export_apply=True,
@@ -1078,7 +1308,6 @@ def export_painted(name, root, notes):
 
 def measure(path):
     """What a .glb holds, read from the file itself."""
-    import json
     with open(path, "rb") as f:
         data = f.read()
     n = struct.unpack("<I", data[12:16])[0]

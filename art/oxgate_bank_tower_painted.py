@@ -50,7 +50,7 @@ CELL_W, CELL_H = 3.0, 3.8
 
 def storey(column, y, kind):
     """One window of the shaft and the bronze panel over it, 3.0 x 3.8 m."""
-    r = column.part(0, y, 96, 122, CELL_W, CELL_H)
+    r = column.part(0, y, 96, 122, CELL_W, CELL_H, name="office" if kind != 6 else "lawyer")
     c = CELL_W / 2
     r.fill("#ecdfc5")
     r.mottle(0.8, 0.8, 0.05)
@@ -111,7 +111,7 @@ def storey(column, y, kind):
 def pier(sheet):
     """A stone pier three storeys high: reeded edges, courses, rain marks. Laid twice up the shaft, the upper one
     turned over, so nothing breaks at the join."""
-    r = sheet.place(48, 366, 1.24, 11.4)
+    r = sheet.place(48, 366, 1.24, 11.4, name="pier between the windows")
     ashlar(r, h=0.76, w=2.48, x0=0.62, vary=0.012, chance=0.25)
     for s in (0.14, 1.04):
         for k in range(2):
@@ -129,7 +129,7 @@ BAY_W, BAY_H, BAY_Y = 4.4, 6.52, 1.40
 
 def base_bay(sheet, x, lamp):
     """A tall banking-hall window in its stone wall, from the granite's top (1.40) to the belt course (7.92)."""
-    r = sheet.place(200, 366, BAY_W, BAY_H)
+    r = sheet.place(200, 296, BAY_W, BAY_H, name="ground floor window" + (" with a lamp" if lamp else ""))
     c = BAY_W / 2
     ashlar(r, h=0.66, w=1.46, x0=c - 0.73, y0=-0.02)
     x0, x1, y0, y1 = c - 1.12, c + 1.12, 0.10, 5.05
@@ -194,7 +194,7 @@ def base_bay(sheet, x, lamp):
 
 def hall_bay(sheet):
     """The same window from inside the hall: daylight in it, pilaster, green marble below. 4.4 x 7.46 m."""
-    r = sheet.place(192, 320, 4.4, 7.46)
+    r = sheet.place(192, 320, 4.4, 7.46, name="banking hall wall")
     c = 2.2
     r.fill("#e9dfc8")
     r.mottle(1.2, 1.0, 0.05)
@@ -229,7 +229,7 @@ def hall_bay(sheet):
 
 def crown_bay(sheet, x, mw, mh, y0, y1, w, brass):
     """A window of the ninth or tenth floor, wall and all."""
-    r = sheet.place(148, 160, mw, mh)
+    r = sheet.place(148, 160, mw, mh, name="top floor window" if brass else "ninth floor window")
     c = mw / 2
     ashlar(r, h=0.60, w=1.28, x0=c - 0.64)
     x0, x1 = c - w / 2, c + w / 2
@@ -258,7 +258,7 @@ def crown_bay(sheet, x, mw, mh, y0, y1, w, brass):
 
 def portal(sheet):
     """The grille over the way in: a rising sun in brass on dark glass, 3.2 x 2.76 m."""
-    r = sheet.place(186, 160, 3.2, 2.76)
+    r = sheet.place(186, 160, 3.2, 2.76, name="sun over the front door")
     pane(r, 0, 0, 3.2, 2.76, 0.0, warm=0.75)
     r.shade(np.ones((1, 1), np.float32), "#8a7a68", 0.35)
     for k in range(-5, 6):
@@ -290,7 +290,7 @@ def portal(sheet):
 
 def vault(sheet):
     """The round steel door in its granite wall, 4.6 x 4.4 m."""
-    r = sheet.place(167, 160, 4.6, 4.4)
+    r = sheet.place(167, 160, 4.6, 4.4, name="vault door")
     r.blocks("#6a686c", 1.15, 0.73, 0.03, "#3d3b40", vary=0.05, lip=0.04)
     r.mottle(0.3, 0.3, 0.06)
     cx, cy = 2.3, 1.92
@@ -327,7 +327,7 @@ def vault(sheet):
 
 
 def lift(sheet):
-    r = sheet.place(85, 160, 1.7, 3.30)
+    r = sheet.place(85, 160, 1.7, 3.30, name="lift doors")
     r.fill("#d9ccb0")
     r.fill(BRONZE, r.box(0, 0, 1.7, 2.80))
     r.mottle(0.2, 1.2, 0.08)
@@ -349,7 +349,7 @@ def lift(sheet):
 
 
 def leaf(sheet):
-    r = sheet.place(70, 160, 1.4, 3.30)
+    r = sheet.place(70, 160, 1.4, 3.30, name="front door leaf")
     r.fill(BRONZE)
     r.mottle(0.2, 1.0, 0.08)
     pane(r, 0.20, 1.10, 1.20, 3.05, 0.0, warm=0.35)
@@ -363,7 +363,7 @@ def leaf(sheet):
 
 
 def tar(sheet):
-    r = sheet.place(110, 110, 8.0, 8.0)
+    r = sheet.place(110, 110, 8.0, 8.0, name="roof")
     r.fill("#6e685e")
     r.mottle(2.0, 2.0, 0.16)
     r.mottle(0.25, 0.25, 0.07)
@@ -378,7 +378,7 @@ def tar(sheet):
 
 def ceiling(sheet):
     """One coffer of the hall's ceiling: cream and gold, 5.76 x 6.5 m."""
-    r = sheet.place(110, 110, 5.76, 6.5)
+    r = sheet.place(110, 110, 5.76, 6.5, name="hall ceiling")
     r.fill("#e3d7ba")
     r.raised(0.0, 0.0, 5.76, 6.5, 0.20)
     r.fill("#d2c29c", r.box(0.55, 0.55, 5.21, 5.95))
@@ -394,7 +394,7 @@ def ceiling(sheet):
 
 
 def lantern(sheet):
-    r = sheet.place(110, 50, 5.0, 2.06)
+    r = sheet.place(110, 50, 5.0, 2.06, name="lantern on the roof")
     r.fill("#e9b14e")
     r.light(r.oval(2.5, 1.0, 2.4, 1.0, 0.8), "#fff0b8", 0.75)
     for k in range(11):
@@ -407,7 +407,7 @@ def lantern(sheet):
 
 def desk(sheet, x, y, w, h, mw, mh, green):
     """A counter's front: panels, a top edge, a kicked foot."""
-    r = sheet.place(w, h, mw, mh)
+    r = sheet.place(w, h, mw, mh, name="teller counter" if green else "writing desk")
     r.fill(GREEN if green else WOOD)
     r.mottle(0.5, 0.4, 0.10)
     n = 4 if green else 3
@@ -428,7 +428,7 @@ def desk(sheet, x, y, w, h, mw, mh, green):
 
 def marble(sheet):
     """The hall's floor, 4.6 m square: cream slabs, green corners, laid turned over so the corners meet as diamonds."""
-    r = sheet.place(128, 128, 4.6, 4.6)
+    r = sheet.place(128, 128, 4.6, 4.6, name="hall floor")
     r.blocks("#e6dcc6", 1.15, 1.15, 0.025, "#a99a80", vary=0.03, offset=0.0, tints=("#ddd0b6", "#efe6d2"), chance=0.5)
     for _ in range(26):
         a, b = r.rng.uniform(0, 4.6), r.rng.uniform(0, 4.6)
@@ -444,7 +444,7 @@ def marble(sheet):
 
 
 def penthouse(sheet):
-    r = sheet.place(200, 120, 6.0, 3.6)
+    r = sheet.place(200, 120, 6.0, 3.6, name="penthouse vents")
     ashlar(r, h=0.60, w=1.2)
     for a in (0.7, 3.5):
         r.fill("#6c675c", r.box(a, 0.7, a + 1.8, 2.7))
@@ -461,7 +461,7 @@ def penthouse(sheet):
 
 
 def alley_window(sheet):
-    r = sheet.place(80, 100, 2.1, 2.70)
+    r = sheet.place(80, 100, 2.1, 2.70, name="alley window")
     ashlar(r, h=0.65, w=1.3)
     r.fill("#3a3a36", r.box(0.15, 0.20, 1.95, 2.45))
     pane(r, 0.22, 0.27, 1.88, 2.38, 0.0)
@@ -475,7 +475,7 @@ def alley_window(sheet):
 
 
 def service_door(sheet):
-    r = sheet.place(64, 114, 1.4, 2.5)
+    r = sheet.place(64, 114, 1.4, 2.5, name="alley door")
     r.fill("#6f7a80")
     r.mottle(0.3, 0.8, 0.10)
     r.raised(0.06, 0.05, 1.34, 2.44, 0.05, dark="#2c3236")
@@ -489,7 +489,7 @@ def service_door(sheet):
 
 
 def column(sheet):
-    r = sheet.place(32, 128, 0.72, 6.3)
+    r = sheet.place(32, 128, 0.72, 6.3, name="hall column")
     r.fill("#efe6d0")
     r.mottle(0.5, 0.9, 0.09)
     for _ in range(14):
@@ -505,7 +505,7 @@ def swatches(sheet):
     out = {}
     for name, x, y, w, h, colour in (("brass", 504, 526, 48, 40, BRASS), ("wood", 552, 526, 48, 40, WOOD), ("green", 504, 566, 48, 44, GREEN),
                                      ("plain", 552, 566, 48, 44, "#efe4cb"), ("bronze", 504, 610, 48, 44, BRONZE), ("copper", 552, 610, 48, 44, "#7fa593")):
-        r = sheet.place(w, h, 1.2, 1.1)
+        r = sheet.place(w, h, 1.2, 1.1, name="plain " + {"plain": "stone"}.get(name, name))
         r.fill(colour)
         r.mottle(0.3, 0.3, 0.09)
         if name == "brass":
@@ -523,7 +523,7 @@ def swatches(sheet):
 
 def nave(sheet):
     """The green-bordered carpet of marble down the middle of the hall, half of it: 4.6 x 6.0 m, mirrored."""
-    r = sheet.place(98, 128, 4.6, 6.0)
+    r = sheet.place(98, 128, 4.6, 6.0, name="hall carpet of marble")
     r.fill(GREEN)
     r.fill(BRASS, r.box(0.36, 0, 4.24, 5.64))
     r.fill("#e6dcc6", r.box(0.44, 0, 4.16, 5.56))
@@ -537,7 +537,7 @@ def nave(sheet):
 
 def sign(sheet):
     """The frieze over the door, 11.84 x 0.84 m: bronze letters let into the stone, gilding half gone."""
-    r = sheet.place(704, 50, 11.84, 0.84)
+    r = sheet.place(704, 50, 11.84, 0.84, name="sign over the front door")
     r.fill("#efe4ca")
     r.mottle(1.4, 0.4, 0.06)
     r.fill(BRONZE, np.maximum(np.ones((r.ny, r.nx), np.float32) - r.box(0.09, 0.09, 11.75, 0.75), 0))
@@ -556,10 +556,10 @@ def sign(sheet):
 
 def strips(sheet):
     out = {}
-    r = out["stone"] = sheet.place(1024, 146, 31.2, 3.90, wrap=True)      # plain wall, for the ends and the alley
+    r = out["stone"] = sheet.place(1024, 146, 31.2, 3.90, wrap=True, name="plain stone wall")      # plain wall, for the ends and the alley
     ashlar(r)
     r.shade(r.noise(1.5, 2.6, 3) ** 2, STAIN, 0.22)
-    r = out["granite"] = sheet.place(1024, 56, 24.0, 1.36, wrap=True)      # polished plinth, splashed
+    r = out["granite"] = sheet.place(1024, 56, 24.0, 1.36, wrap=True, name="granite along the pavement")      # polished plinth, splashed
     r.blocks(GRANITE, 2.0, 1.36, 0.03, "#29282c", vary=0.05, offset=0.0)
     r.mottle(0.5, 0.4, 0.10)
     r.fill("#8d8a8c", (r.noise(0.07, 0.07, 1) > 0.80), 0.35)
@@ -567,7 +567,7 @@ def strips(sheet):
     r.fill("#a8a29c", r.box(0, 1.29, 24, 1.36))
     r.shade((1 - ramp(r.Y, 0, 0.5)) * (0.5 + 0.6 * r.noise(0.6, 0.3)), "#4a4038", 0.6)
     r.fill("#a89a84", (1 - ramp(r.Y, 0.0, 0.22)) * r.noise(0.5, 0.2), 0.5)
-    r = out["belt"] = sheet.place(1024, 40, 16.0, 0.56, wrap=True)       # belt course: wave moulding
+    r = out["belt"] = sheet.place(1024, 40, 16.0, 0.56, wrap=True, name="moulding over the ground floor")       # belt course: wave moulding
     r.fill("#f3e8ce")
     r.mottle(0.8, 0.3, 0.05)
     r.light(r.box(0, 0.48, 16, 0.56), "#ffffff", 0.5)
@@ -580,7 +580,7 @@ def strips(sheet):
     r.shade(r.box(0, 0.0, 16, 0.09), SOOT, 0.65)
     for _ in range(26):
         r.drip(r.rng.uniform(0.2, 15.8), 0.5, r.rng.uniform(0.2, 0.5), r.rng.uniform(0.05, 0.12), STAIN, r.rng.uniform(0.25, 0.55))
-    r = out["chevron"] = sheet.place(1024, 40, 12.0, 0.46, wrap=True)      # the crown's brass chevrons
+    r = out["chevron"] = sheet.place(1024, 40, 12.0, 0.46, wrap=True, name="brass zigzag at the top")      # the crown's brass chevrons
     r.fill("#8c6526")
     for k in range(24):
         x = k * 0.5
@@ -589,7 +589,7 @@ def strips(sheet):
             r.fill(colour, r.line(x + 0.25, 0.36 + dy, x + 0.5, 0.06 + dy, w))
     r.fill(BRASS_LIT, r.box(0, 0.42, 12, 0.46), 0.8)
     r.fill(BRASS_DARK, r.box(0, 0.0, 12, 0.04))
-    r = out["coping"] = sheet.place(1024, 38, 16.0, 0.48, wrap=True)
+    r = out["coping"] = sheet.place(1024, 38, 16.0, 0.48, wrap=True, name="edge of the roof")
     r.fill("#f5ebd3")
     r.mottle(0.9, 0.3, 0.06)
     r.light(r.box(0, 0.40, 16, 0.48), "#ffffff", 0.45)
@@ -604,7 +604,7 @@ def strips(sheet):
 
 def paint():
     s = Sheet(1024, 1280, ss=4, seed=1927)
-    columns = [s.place(96, 366, CELL_W, 3 * CELL_H) for _ in range(4)]             # three storeys that touch, so one face can run across them
+    columns = [s.place(96, 366, CELL_W, 3 * CELL_H, name="office windows") for _ in range(4)]             # three storeys that touch, so one face can run across them
     p = {"cells": [storey(columns[i % 4], (i // 4) * 122, i) for i in range(12)]}
     p.update(pier=pier(s), bay=base_bay(s, 432, False), bay_lamp=base_bay(s, 632, True), hall=hall_bay(s),
              teller=desk(s, 832, 320, 192, 46, 4.0, 1.12, True), nine=crown_bay(s, 0, 3.85, 3.75, 0.66, 3.16, 2.0, False),

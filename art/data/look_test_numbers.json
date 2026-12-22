@@ -79,20 +79,20 @@
     }
   },
   "kit_shopfront_wide_b_painted": {
-    "bytes": 211360,
-    "triangles_drawn": 812,
+    "bytes": 261408,
+    "triangles_drawn": 808,
     "surfaces_drawn": 3,
     "triangles_solid": 720,
-    "vertices_drawn": 1624,
+    "vertices_drawn": 1616,
     "images": [
       {
         "size": [
           512,
-          720
+          896
         ],
-        "png_bytes": 98409,
-        "video_memory_rgba8_kb": 1920,
-        "video_memory_bc1_kb": 240
+        "png_bytes": 148802,
+        "video_memory_rgba8_kb": 2389,
+        "video_memory_bc1_kb": 299
       }
     ],
     "attributes": [
@@ -219,7 +219,7 @@
     }
   },
   "oxgate_bank_tower_painted": {
-    "bytes": 599200,
+    "bytes": 584444,
     "triangles_drawn": 1846,
     "surfaces_drawn": 2,
     "triangles_solid": 1608,
@@ -230,7 +230,7 @@
           1024,
           1280
         ],
-        "png_bytes": 350407,
+        "png_bytes": 335652,
         "video_memory_rgba8_kb": 6827,
         "video_memory_bc1_kb": 853
       }
@@ -250,7 +250,7 @@
     }
   },
   "oxgate_bank_tower_painted_far": {
-    "bytes": 75008,
+    "bytes": 74896,
     "triangles_drawn": 58,
     "surfaces_drawn": 1,
     "triangles_solid": 0,
@@ -261,7 +261,7 @@
           512,
           256
         ],
-        "png_bytes": 68120,
+        "png_bytes": 68005,
         "video_memory_rgba8_kb": 683,
         "video_memory_bc1_kb": 85
       }
