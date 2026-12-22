@@ -1896,16 +1896,23 @@ func _pad_step(delta: float) -> void:
 
 
 ## The camera arm's side offset, cut short so the arm never starts inside a wall: a ray from the
-## pivot out to the shoulder (and the camera's radius past it) that hits something stops it there.
+## pivot out to the shoulder stops it where the camera's own ball first touches a wall, so a wall at
+## any angle stays CAM_R clear (run 2: a ray pulled back CAM_R left a 45-degree wall only 0.16 m off).
 func _set_shoulder(want: float) -> void:
 	arm.position.x = want
 	if want <= 0.0 or pivot == null or not is_inside_tree() or shoulder_unchecked:
 		return
-	var from := pivot.global_position
-	var q := PhysicsRayQueryParameters3D.create(from, from + pivot.global_basis.x * (want + CAM_R), 1, [get_rid()])
-	var hit := get_world_3d().direct_space_state.intersect_ray(q)
-	if not hit.is_empty():
-		arm.position.x = maxf(0.0, from.distance_to(hit.position) - CAM_R)
+	var q := PhysicsShapeQueryParameters3D.new()
+	var ball := SphereShape3D.new()
+	ball.radius = CAM_R
+	q.shape = ball
+	q.transform = Transform3D(Basis.IDENTITY, pivot.global_position)
+	q.motion = pivot.global_basis.x * want
+	q.collision_mask = 1
+	q.exclude = [get_rid()]
+	var safe := get_world_3d().direct_space_state.cast_motion(q)
+	if safe[0] < 1.0:
+		arm.position.x = want * safe[0]
 
 
 func _update_camera() -> void:

@@ -80878,6 +80878,25 @@ Codex (Crucible row 836, on 7fe575851) found Iteration 851's far tier half-worki
 
 **Version.** 0.1.807 (unchanged by this entry)
 
+## Iteration 866 (2026-12-22 13:16): the camera's ball, not a ray, finds the wall beside the shoulder, so an angled wall stays outside it too (item 715)
+*Written by Claudia, on the Mac.*
+
+Game version 0.1.808.
+
+Codex (Crucible row 860, run 2) found that Iteration 861's ray, pulled back 0.22 m along itself, left the camera only 0.156 m off a wall turned 45 degrees: its 0.22 m ball sat 0.064 m inside it. The check tested points, so it could not see that.
+
+**Changed.**
+- `core/player.gd` `_set_shoulder()`: sweeps a `CAM_R` (0.22 m) ball from the pivot out to the shoulder (`cast_motion`) and stops the shoulder where it first touches, so it keeps 0.22 m clear of a wall at any angle. Open ground is unchanged (0.50 m).
+- `tools/cam_wall.gd`: tests the camera's own ball (less the arm's 1 cm margin) and the arm's start with a physics overlap, not a point in a box, and adds a fifth case, `angled`: a wall turned 45 degrees whose face crosses the shoulder line 0.6 m out, as in Codex's numbers.
+
+**Verified** (this Mac, slot 3, headless):
+- `load`: PASS (LOAD fixed=311). `camwall`: PASS: open 0.50; shoulder, doorway, corner 0.28 (the wall at 0.5 m less 0.22); angled 0.29, the exact limit for 0.22 m off a 45-degree face (0.6 - 0.22 x 1.414).
+- On Iteration 861's ray code (the player script put back for one run): FAIL (1), `angled` at shoulder 0.38, "arm starts inside a wall", the number Codex gave. With `--break=camwall`: FAIL.
+
+**Not verified.** Not played; the shoulder still changes in one step, not eased. Walls are made boxes, not the map's colliders. Pictures not judged (Windows PC).
+
+**Backlog.** Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:50 when written, to Dave, on measuring the painted town: "if you need to test speed fly a helicopter thru it, seriously like this was already a test". Speed is judged by `--heliframes`, the same flight over the old street and the painted one, not by a camera standing still.
