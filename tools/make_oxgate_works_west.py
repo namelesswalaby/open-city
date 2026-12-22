@@ -6,17 +6,19 @@ everything in a table is in the map's own metres. To add a piece: its table, and
   11  the glass works' way out: the warehouse of empties round its yard, the full-goods warehouse, the truck court with its gate on
       Viaduct Street, Second Street from Poplar to Viaduct, and First Street's stub to the fence, where people bring bottles back.
       The full-goods warehouse has the collar the bottles' conveyor will come in by, over Second Street at z 8590: LANDING stays bare.
-  12  (next, not built) the hot end: squares x -78..-77, z 83..85, and x -76, z 84..85. The furnace hall is oxgate_glass_furnace_hall at (-7745, 8382).
-      The forming hall's lot waits for a model of its own (a painter has it). oxgate_glass_batch_house has the receiving shed in it: it stands whole,
-      its middle at about (-7621, 8461), and until the railway comes the sand trucks drive through the shed's open ends, on gravel. The siding is
-      dropped. Its streets need the squares south of Walnut Street, x -77..-75. Buildings longer than a square need the corners under them level (LEVEL_CORNERS).
+  12  the hot end: the furnace hall and the forming hall, joined by the forming hall's own bridge 8.4 m over the yard, the batch house with
+      its sand shed and the half-length conveyor from its collar to the forming hall, the works lane from Fourth Street's stub, the south lane
+      to Second Street. Until the railroad's siding comes the sand trucks drive through the shed's open ends and round it on gravel (TRUCKS).
+      The bottling hall (a later piece) starts at z 8543: BOTTLING stays bare. The works lane goes on south from z 8550 with it.
 
     python tools/make_oxgate_works_west.py      writes the squares and their checks: OXGATE_WORKS_WEST: PASS or FAIL
-    --break=lot | overlap | lane | door | landing | rail | cars | street | cell      made faults: each must FAIL, and nothing is written
+    --break=lot | overlap | lane | door | landing | rail | cars | street | cell | bridge | truck | conveyor | level | post      made faults: each must
+                                                  FAIL, and nothing is written
 
 tools/make_region.py puts the squares, their streets and their level ground on the map. A model with no painting yet is named once,
 in MODEL; tools/oxgate_painted.py puts its painting in when there is one and this is run again.
 """
+import functools
 import json
 import math
 import os
@@ -30,15 +32,24 @@ import plan_oxgate_flats as F                               # noqa: E402
 
 OUT = os.path.join(HERE, "..", "mods", "base", "blocks")
 BREAK = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--break=")), "")
-BUILT = (11,)
+BUILT = (11, 12)
 # A model: its file, how tall its far stand-in is, from its middle to its front, to its back door (None: none), half its width, how deep to walk in.
-MODEL = {"store": ("kit_warehouse_bay", 17.0, 20.0, 20.0, 9.0, 4.0), "goods": ("oxgate_glass_warehouse", 11.0, None, None, 79.0, 0)}
+MODEL = {"store": ("kit_warehouse_bay", 17.0, 20.0, 20.0, 9.0, 4.0), "goods": ("oxgate_glass_warehouse", 11.0, None, None, 79.0, 0),
+         "furnace": ("oxgate_glass_furnace_hall", 20.6, None, None, 84.0, 0), "forming": ("oxgate_glass_forming_hall_painted", 16.5, None, None, 83.0, 0),
+         "batch": ("oxgate_glass_batch_house", 28.0, None, None, 18.0, 0), "conveyor": ("oxgate_conveyor_half_painted", 8.6, None, None, 11.0, 0)}
+# A building with several ways in: each one's middle in the model's own metres, the side it is on, how wide and how high.
+DOORS = {"furnace": [(x, 42.0, "s", 8.4, 6.1) for x in (-60, -24, 24, 60)], "forming": [(83.0, z, "e", 5.5, 5.5) for z in (-20, 0, 20)] + [(60.0, 45.0, "s", 1.8, 2.8)],
+         "batch": [(-18.0, 18.0, "w", 7.6, 6.8), (18.0, 18.0, "e", 7.6, 6.8)]}
 FENCE, TRUCK, CRATE, BAYS = "pharma_fence", "pharma_trailer", "crate", "kit_bay_row_single_12"
 CONCRETE, GRAVEL, WEEDS = "Color(0.6, 0.59, 0.55, 1)", "Color(0.52, 0.5, 0.44, 1)", "Color(0.4, 0.42, 0.3, 1)"
+SAND = "Color(0.71, 0.63, 0.47, 1)"
 CARS_MOST = 6
+# The trucks that call, measured off the game's own models: (wide, high, long, from its tail to its back axle).
+TRUCKS = {"sand": ("quarry_lorry", 2.54, 2.8, 8.32, 2.0), "delivery": ("mrmc_lorry", 2.74, 4.0, 16.38, 3.0)}
 LANDING = (-7869.0, 8583.0, -7855.0, 8597.0)                # nothing stands here: the conveyor's end, a later piece's
 LEVEL = 29.4                                                # m: the glass works stand on one level, for buildings longer than a square
-LEVEL_CORNERS = [(i, j) for i in (-80, -79, -78) for j in (84, 85, 86, 87)]
+LEVEL_CORNERS = {11: [(i, j) for i in (-80, -79, -78) for j in (84, 85, 86, 87)], 12: [(i, j) for i in (-77, -76, -75) for j in (84, 85, 86)]}
+BOTTLING = (-7830.0, 8540.0, -7700.0, 8550.0)              # nothing stands here: the bottling hall's north end, a later piece's
 # The railway that comes later: 8 m each side is grass and gravel, and no building within 20 m.
 RAIL = [[(-8230, 7500), (-7780, 7540), (-7270, 7540)], [(-7640, 8690), (-7450, 8300), (-7358, 7950), (-7300, 7700), (-7262, 7540)]]
 
@@ -54,9 +65,16 @@ def fence(x0, z0, x1, z1):
     return [(FENCE, round(x0 + (x1 - x0) * (k + .5) / n, 2), round(z0 + (z1 - z0) * (k + .5) / n, 2), "s" if z0 == z1 else "e") for k in range(n)]
 
 
+def bend(x, z, r, a0, a1, step=1.0):
+    """Part of a circle, for a truck's back axle: degrees from east, clockwise as seen from above (z is south)."""
+    n = max(2, math.ceil(abs(math.radians(a1 - a0)) * r / step))
+    return [(round(x + r * math.cos(math.radians(a0 + (a1 - a0) * k / n)), 2), round(z + r * math.sin(math.radians(a0 + (a1 - a0) * k / n)), 2)) for k in range(n + 1)]
+
+
 # A piece: its squares; the streets it adds (map corners); the sides a pavement runs along; the drawn lots it fills; buildings
 # [(name, kind, x, z, faces, who is there)]; paint [(name, x0, z0, x1, z1, colour)]; props [(model, x, z, faces)]; cars [(what, x, z, faces, colour)];
-# lamps [(x, z)]; trees [(x, z, height)]; brush [(x0, z0, x1, z1, how many)]; drives, the lines a pickup must be able to go.
+# lamps [(x, z)]; trees [(x, z, height)]; brush [(x0, z0, x1, z1, how many)]; drives, the lines a pickup must be able to go;
+# things [(what the game sets down there, x, z, faces)]; trucks [(which of TRUCKS, its back axle's line)]; joined, two buildings that touch on purpose.
 PIECES = {
     11: {"title": "The glass works, Oxgate", "key": "glass", "cols": (-80, -79), "rows": (83, 84, 85, 86, 87), "ground": M.GRASS,
          "streets": [[[-78, 83], [-78, 88]]], "walks": {"n": 8250, "s": 8750, "w": -8050, "e": -7850},
@@ -81,6 +99,35 @@ PIECES = {
                    (-7864.8, 8462, 6), (-7864.8, 8494, 7.5), (-7864.8, 8547, 6.5), (-7864.8, 8621, 7)],
          "brush": [],
          "drives": [[(-7855, 8380), (-8010, 8382.5)], [(-7855, 8435.5), (-8045, 8435.5)], [(-7991, 8748), (-7991, 8700), (-7895, 8700)], [(-7950, 8255), (-7950, 8303), (-7911, 8303)]]},
+    12: {"title": "The glass works, Oxgate", "key": "glass", "cols": (-78, -77, -76), "rows": (83, 84, 85), "ground": M.GRASS,
+         "streets": [], "walks": {"n": 8250, "w": -7850}, "lots": (F, ("furnace", "forming", "batch")),
+         "buildings": [("FurnaceHall", "furnace", -7745.0, 8382.0, "s", "the furnace crew: the tanks never go out, so there is always a shift"),
+                       ("FormingHall", "forming", -7745.0, 8481.35, "s", "the machine crews, making bottles of what comes over the bridge"),       # (at 8481.5 its bridge stops 10 cm short of the furnace hall's wall)
+                       ("BatchHouse", "batch", -7621.1, 8461.0, "s", "the batch man, who weighs out sand, soda ash and lime"),       # (at -7621.0 its collar stops 5 cm short of the conveyor)
+                       ("BatchConveyor", "conveyor", -7651.0, 8450.0, "s", "the mixed batch, on its way to the forming hall's end and the tanks")],
+         "joined": [("FurnaceHall", "FormingHall")],
+         "paint": [("Stub", -7753.7, 8257, -7746.3, 8314, M.ASPHALT), ("StubWalk", -7756.2, 8261, -7753.7, 8314, M.WALK), ("StubTurn", -7746.3, 8301.5, -7735.5, 8314, M.ASPHALT),
+                   ("GateStub", -7653.7, 8257, -7646.3, 8320, M.ASPHALT), ("GateWalk", -7656.2, 8261, -7653.7, 8424.6, M.WALK), ("CrewLot", -7646.3, 8295.5, -7612, 8314.5, GRAVEL),
+                   ("WorksLane", -7653.1, 8320, -7646.9, 8550, M.ASPHALT), ("HotYard", -7829, 8424, -7653.1, 8440.4, CONCRETE), ("Docks", -7662, 8440.4, -7653.1, 8526, CONCRETE),
+                   ("SouthLane", -7843, 8531.9, -7653.1, 8538.1, M.ASPHALT), ("CrewWalk", -7686.4, 8526.3, -7683.6, 8531.9, M.WALK),
+                   ("ShedIn", -7646.9, 8473.5, -7640, 8484, GRAVEL), ("Shed", -7640, 8468, -7602, 8492, GRAVEL), ("LoopOut", -7602, 8474, -7577, 8508, GRAVEL), ("LoopBack", -7646.9, 8498.5, -7602, 8508, GRAVEL),
+                   ("SandWest", -7643.6, 8480.9, -7638.6, 8483.3, SAND), ("SandWestTrail", -7646.4, 8481.6, -7643.6, 8482.7, SAND), ("SandWestFoot", -7641.4, 8483.3, -7639.2, 8484.6, SAND),
+                   ("SandEast", -7603.4, 8474.7, -7597.9, 8476.4, SAND), ("SandEastTrail", -7597.9, 8475.2, -7594.6, 8476.0, SAND)],
+         "props": [q for q in fence(-7833, 8318, -7657.9, 8318) + fence(-7645.2, 8318, -7552.3, 8318) + fence(-7833, 8318, -7833, 8530.1) + fence(-7833, 8539.85, -7833, 8549.95)],
+         "things": [("base:bench", -7672.6, 8425.3, "s"), ("base:crate", -7670.9, 8425.4, "s"), ("base:crate", -7660.9, 8470.2, "s"), ("base:crate", -7659.7, 8470.7, "s"), ("base:crate", -7660.7, 8472.0, "s")],
+         "cars": [("sedan", -7641.3, 8310.2, "s", 3), ("pickup", -7637.6, 8309.7, "n", 1), ("sedan", -7629.1, 8310.4, "s", 5), ("pickup", -7617.2, 8310.0, "s", 0), ("van", -7702.0, 8438.4, "e", 2)],
+         "lamps": [(-7658.9, 8316.4), (-7623.5, 8316.6), (-7644.9, 8371.0), (-7790.0, 8439.4), (-7711.5, 8439.4), (-7661.1, 8491.4), (-7644.6, 8489.6), (-7574.8, 8493.0), (-7680.9, 8528.0), (-7764.0, 8529.6), (-7644.8, 8529.0)],
+         "trees": [(-7826, 8274, 10), (-7811, 8299, 8.5), (-7797, 8268, 12), (-7779, 8290, 9.5), (-7764, 8272, 7.5), (-7727, 8281, 11.5), (-7709, 8303, 8), (-7698, 8269, 10.5), (-7671, 8287, 9),
+                   (-7634, 8275, 12), (-7611, 8268, 8), (-7596, 8292, 10), (-7571, 8279, 11), (-7806, 8328, 7), (-7741, 8330, 6), (-7689, 8327.5, 7.5),
+                   (-7627, 8352, 9), (-7604, 8391, 11), (-7582, 8367, 8), (-7618, 8415, 7.5), (-7568, 8424, 10)],
+         "brush": [(-7598, 8330, -7560, 8362, 5), (-7588, 8388, -7558, 8446, 7)],
+         "foot": {(-77, 84): [(45, -49), (45, 30.5), (-46, 30.5)]},
+         "drives": [[(-7650, 8252), (-7650, 8345)], [(-7650, 8345), (-7650, 8445)], [(-7650, 8445), (-7650, 8547)], [(-7750, 8254), (-7750, 8311)], [(-7650, 8255), (-7650, 8301.5), (-7615, 8301.5)],
+                    [(-7852, 8535), (-7755, 8535)], [(-7755, 8535), (-7652, 8535)], [(-7652, 8432.3), (-7745, 8432.3)], [(-7745, 8432.3), (-7825, 8432.3)]]
+         + [[(x, 8433), (x, 8419)] for x in (-7805, -7769, -7721, -7685)] + [[(-7652, z), (-7669, z)] for z in (8461.35, 8481.35, 8501.35)],
+         "trucks": [("sand", [(-7650.0, 8300.0), (-7650.0, 8469.0)] + bend(-7640, 8469, 10, 180, 90)[1:] + [(-7592.0, 8479.0)] + bend(-7592, 8491, 12, -90, 90)[1:] + [(-7640.0, 8503.0)]
+                     + bend(-7640, 8493, 10, 90, 180)[1:] + [(-7650.0, 8330.0)]),
+                    ("delivery", [(-7650.0 - 2 * k, 8432.4) for k in range(5, 81)])]},
 }
 ON = [n for n in BUILT if n in PIECES]
 
@@ -102,7 +149,7 @@ def roads():
 
 def lower(H):
     """The map's corners under the glass works, on one level (tools/make_region.py, once the roads are laid)."""
-    for c in LEVEL_CORNERS if 11 in ON else []:
+    for c in [c for n in ON for c in LEVEL_CORNERS.get(n, [])]:
         H[c] = LEVEL
     return H
 
@@ -114,11 +161,62 @@ def box(g, x, z, f):
     return x + a[0], z + b[0], x + a[1], z + b[1]
 
 
+@functools.lru_cache(None)
+def outlines(kind, x, z, f, low, high):
+    """What of a building is solid between two heights, as outlines on the ground where it stands."""
+    turn = {"s": lambda p: (p[0], p[1]), "n": lambda p: (-p[0], -p[1]), "e": lambda p: (p[1], -p[0]), "w": lambda p: (-p[1], p[0])}[f]
+    g = MODEL[kind][0]
+    return [tuple((x + turn(p)[0], z + turn(p)[1]) for p in s) for s in oxgate_painted.shadow(oxgate_painted.model(g)["solid"], low, high)]
+
+
+def meets(b, shape):
+    """Whether a box on the ground and an outline touch: no line lies between them."""
+    q = [(b[0], b[1]), (b[2], b[1]), (b[2], b[3]), (b[0], b[3])]
+    return touch(q, shape)
+
+
+def touch(q, shape):
+    """Whether two outlines (a line, or a polygon with no hollow side) touch."""
+    for one in (q, shape):
+        for (ax, az), (bx, bz) in zip(one, one[1:] + one[:1]):
+            nx, nz = bz - az, ax - bx
+            if abs(nx) + abs(nz) > 1e-9:
+                a, c = [nx * p[0] + nz * p[1] for p in q], [nx * p[0] + nz * p[1] for p in shape]
+                if max(a) <= min(c) + 1e-6 or max(c) <= min(a) + 1e-6:
+                    return False
+    return True
+
+
+def feet(b):
+    """The boxes a building stands on the ground with, its joined pieces each on their own: a bridge overhead is not one."""
+    x, z, f = b[2], b[3], b[4]
+    out = []
+    for lo, hi in oxgate_painted.lumps(oxgate_painted.model(MODEL[b[1]][0])["solid"]):
+        if lo[1] < 3.0:
+            p, q = ({"s": (c[0], c[2]), "n": (-c[0], -c[2]), "e": (c[2], -c[0]), "w": (-c[2], c[0])}[f] for c in (lo, hi))
+            out.append((x + min(p[0], q[0]), z + min(p[1], q[1]), x + max(p[0], q[0]), z + max(p[1], q[1])))
+    return [b for b in out if not any(o != b and o[0] <= b[0] and o[1] <= b[1] and o[2] >= b[2] and o[3] >= b[3] for o in out)]
+
+
+def poses(kind, line):
+    """A truck along its back axle's line, every half metre: each place it is in, as four corners."""
+    _, wide, _, long, tail = TRUCKS[kind]
+    out = []
+    for (ax, az), (bx, bz) in zip(line, line[1:]):
+        d = math.hypot(bx - ax, bz - az)
+        dx, dz = (bx - ax) / d, (bz - az) / d
+        for k in range(max(1, math.ceil(d / .5))):
+            x, z = ax + dx * min(k * .5, d), az + dz * min(k * .5, d)
+            out.append([(x + dx * u - dz * v, z + dz * u + dx * v) for u, v in ((-tail, -wide / 2), (long - tail, -wide / 2), (long - tail, wide / 2), (-tail, wide / 2))])
+    return out
+
+
 def paint_of(P):
     """A piece's paint: the pavement along its streets first, then its own, so a way in lies over the pavement."""
     x0, x1 = min(P["cols"]) * 100 - 50, max(P["cols"]) * 100 + 50
     z0, z1 = min(P["rows"]) * 100 - 50, max(P["rows"]) * 100 + 50
-    band = {"n": (x0 + 7, z0 + 7, x1 - 7, z0 + 11), "s": (x0 + 7, z1 - 11, x1 - 7, z1 - 7), "w": (x0 + 7, z0 + 7, x0 + 11, z1 - 7), "e": (x1 - 11, z0 + 7, x1 - 7, z1 - 7)}
+    a, b, c, d = (v + s * 7 * (f in P["walks"]) for v, s, f in ((x0, 1, "w"), (z0, 1, "n"), (x1, -1, "e"), (z1, -1, "s")))     # (it stops short only where another street crosses)
+    band = {"n": (a, z0 + 7, c, z0 + 11), "s": (a, z1 - 11, c, z1 - 7), "w": (x0 + 7, b, x0 + 11, d), "e": (x1 - 11, b, x1 - 7, d)}
     return [("Pavement" + s.upper(), *band[s], M.WALK) for s in P["walks"]] + list(P["paint"])
 
 
@@ -154,7 +252,7 @@ def square(nm):
     (i, j), n = squares()[nm]
     P, mx, mz = PIECES[n], i * 100, j * 100
     mine = lambda x, z: math.floor((x + 50) / 100) == i and math.floor((z + 50) / 100) == j
-    q = {k: [] for k in ("paint", "buildings", "props", "cars", "lamps", "trees", "brush", "drives")}
+    q = {k: [] for k in ("paint", "buildings", "props", "cars", "lamps", "trees", "brush", "drives", "things", "trucks")}
     for name, a, b, c, d, colour in paint_of(P):
         a, b, c, d = max(a, mx - 50) - mx, max(b, mz - 50) - mz, min(c, mx + 50) - mx, min(d, mz + 50) - mz
         if c - a > .05 and d - b > .05:
@@ -166,6 +264,8 @@ def square(nm):
     q["trees"] = [(x - mx, z - mz, h) for x, z, h in P["trees"] if mine(x, z)]
     q["brush"] = [(a - mx, b - mz, c - mx, d - mz, k) for a, b, c, d, k in P["brush"] if mine((a + c) / 2, (b + d) / 2)]
     q["drives"] = [[[x - mx, z - mz] for x, z in line] for line in P["drives"] if mine(*line[1])]
+    q["things"] = [(g, x - mx, z - mz, f) for g, x, z, f in P.get("things", []) if mine(x, z)]
+    q["trucks"] = [dict(zip(("model", "wide", "high", "long", "tail"), TRUCKS[t]), line=[[round(x - mx, 2), round(z - mz, 2)] for x, z in line]) for t, line in P.get("trucks", []) if mine(*line[len(line) // 2])]
     return q
 
 
@@ -182,15 +282,17 @@ def write(nm):
     o += ['', '[node name="%s" type="Node3D"]' % nm, 'script = ExtResource("block")', 'title = "%s"' % P["title"], 'ground_color = %s' % P["ground"],
           'more = ' + json.dumps(dict({"roads": False, "pavement_ring": False, "paint_reach": 50, "scatter": grow}, **({"paths": {"pavement": walk(P, *at)}} if walk(P, *at) else {}))),
           'metadata/_about = "A square of Oxgate\'s works (docs/towns/oxgate.md). Written by tools/make_oxgate_works_west.py: do not edit by hand."',
-          'metadata/holds = %d' % len(q["buildings"]), 'metadata/drives = %s' % json.dumps(q["drives"]), '', '[node name="Paint" type="Node3D" parent="."]', '']
+          'metadata/holds = %d' % len(q["buildings"]), 'metadata/drives = %s' % json.dumps(q["drives"])] + (['metadata/trucks = %s' % json.dumps(q["trucks"])] if q["trucks"] else []) + ['', '[node name="Paint" type="Node3D" parent="."]', '']
     for name, a, b, c, d, colour in q["paint"]:
         o += ['[node name="%s" type="Node3D" parent="Paint"]' % name, put("s", (a + c) / 2, (b + d) / 2), 'script = ExtResource("paint")', 'size = Vector2(%s, %s)' % (one(c - a), one(d - b)), 'color = %s' % colour, '']
     if q["buildings"] or q["props"]:
         o += ['[node name="Buildings" type="Node3D" parent="."]', '']
     for name, kind, x, z, f, about in q["buildings"]:
         g, tall, front, back, half, deep = MODEL[kind]
-        o += ['[node name="%s" parent="Buildings" instance=ExtResource("%s")]' % (name, g), put(f, x, z), 'metadata/pad = %s' % ("false" if n == 11 else '"%s"' % name.rstrip("0123456789").lower()),
-              'metadata/height = %s' % tall, 'metadata/walk_in = %s' % str(front is not None).lower(), 'metadata/about = "%s"' % about]
+        o += ['[node name="%s" parent="Buildings" instance=ExtResource("%s")]' % (name, g), put(f, x, z), 'metadata/pad = %s' % ("false" if n in LEVEL_CORNERS else '"%s"' % name.rstrip("0123456789").lower()),
+              'metadata/height = %s' % tall, 'metadata/walk_in = %s' % str(front is not None or kind in DOORS).lower(), 'metadata/about = "%s"' % about]
+        if kind in DOORS:
+            o += ['metadata/doors = %s' % json.dumps(DOORS[kind])]
         if front is not None:
             o += ['metadata/front = %s' % front, 'metadata/half = %s' % half, 'metadata/deep = %s' % deep] + (['metadata/back = %s' % back] if back else [])
         o += ['']
@@ -200,10 +302,12 @@ def write(nm):
         o += ['[node name="Lamps" type="Node3D" parent="."]', '']
     for k, (x, z, f) in enumerate(q["lamps"]):
         o += ['[node name="Lamp%d" type="Node3D" parent="Lamps"]' % (k + 1), put(f, x, z), 'script = ExtResource("lamp")', '']
-    if q["cars"]:
+    if q["cars"] or q["things"]:
         o += ['[node name="Vehicles" type="Node3D" parent="."]', '']
     for k, (w, x, z, f, c) in enumerate(q["cars"]):
         o += ['[node name="Car%d" type="Node3D" parent="Vehicles"]' % (k + 1), put(f, x, z, 0.3), 'script = ExtResource("spawn")', 'thing = "base:%s"' % w, 'use_color = true', 'color = %s' % M.COLOURS[c], '']
+    for k, (g, x, z, f) in enumerate(q["things"]):
+        o += ['[node name="Thing%d" type="Node3D" parent="Vehicles"]' % (k + 1), put(f, x, z, 0.1), 'script = ExtResource("spawn")', 'thing = "%s"' % g, '']
     text = oxgate_painted.dress(nm, "\n".join(o))
     open(os.path.join(OUT, nm + ".tscn"), "w", encoding="utf-8", newline="\n").write(text)
     return [oxgate_painted.cost(b[1] for b in oxgate_painted.buildings(t)) for t in ("\n".join(o), text)]
@@ -240,10 +344,15 @@ def check():
     streets = region["roads"] if BREAK != "street" else []
     lost = [s for s in roads() if s not in streets]
     ok("their streets are on the map", not lost, "%d" % len(roads()) if not lost else "%s" % lost)
-    if 11 in ON:
-        (oi, oj), rows = region["heights"]["origin"], region["heights"]["rows"]
-        off = [c for c in LEVEL_CORNERS if abs(rows[c[1] - oj][c[0] - oi] - LEVEL) > .01]
-        ok("the glass works' ground is level", not off, "%d corners at %.1f m" % (len(LEVEL_CORNERS), LEVEL) if not off else "%s" % off)
+    (oi, oj), rows = region["heights"]["origin"], region["heights"]["rows"]
+    level = [c for n in ON for c in LEVEL_CORNERS.get(n, [])]
+    off = [c for c in level if abs(rows[c[1] - oj][c[0] - oi] - (LEVEL if BREAK != "level" else LEVEL + .5)) > .01]
+    ok("the glass works' ground is level", not off, "%d corners at %.1f m" % (len(level), LEVEL) if not off else "%s" % off)
+    marks = [(p[0], p[1]) for w in region["ways"] if w.get("kind") == "country" for p in w["run"]]      # (the game stands a marker post 4.5 m each side of a country road's places)
+    if BREAK == "post":
+        marks.append((-7650.0, 8300.0))
+    shut = [q for n in ON for line in PIECES[n]["drives"] for q in marks if from_line((q[0], q[1], q[0], q[1]), line) < 4.5 + 1.6]
+    ok("no country road's marker post in a way in", not shut, "%d places looked at" % len(marks) if not shut else "%s" % shut[:4])
     for n in ON:
         P = PIECES[n]
         print("piece %d: %s" % (n, P["title"]))
@@ -264,20 +373,31 @@ def check():
                 cars += [("van", d0[0] + 7 * k, d0[1], "e", 1) for k in range(7)]
             if BREAK == "door":
                 trees.append((b0[2], b0[3] + (22.5 if b0[4] == "s" else -22.5), 6))
+        trucks = list(P.get("trucks", []))
+        if n == 12:                                         # the made faults that are this piece's
+            if BREAK == "bridge":
+                B[1] = B[1][:3] + (8481.5,) + B[1][4:]
+            if BREAK == "conveyor":
+                B[3] = B[3][:2] + (B[3][2] + 1.0,) + B[3][3:]
+            if BREAK == "truck":
+                props.append((CRATE, -7580.0, 8491.0, "s"))
         gone = sorted({g for g in {MODEL[b[1]][0] for b in B} | {p[0] for p in props} if not oxgate_painted.has(g)})
         ok("every model is made", not gone, "%s" % (gone or "yes"))
-        houses = [(b[0], box(MODEL[b[1]][0], b[2], b[3], b[4])) for b in B]
+        houses = [(b[0], box(MODEL[b[1]][0], b[2], b[3], b[4])) for b in B]      # (as drawn, all of it; and what of it stands on the ground)
+        ground = [(b[0], q) for b in B for q in feet(b)]
         parked = [("a " + w, (x - (1.05 if f in "ns" else 2.6), z - (2.6 if f in "ns" else 1.05), x + (1.05 if f in "ns" else 2.6), z + (2.6 if f in "ns" else 1.05))) for w, x, z, f, _ in cars]
         stood = [("a " + g, box(g, x, z, f)) for g, x, z, f in props if g not in (BAYS, FENCE)]
         posts = [("a tree", (x - .3, z - .3, x + .3, z + .3)) for x, z, _ in trees] + [("a lamp", (x - .2, z - .2, x + .2, z + .2)) for x, z in P["lamps"]]
         kerb = [("a street lamp", (x - .2, z - .2, x + .2, z + .2)) for x, z, _ in street_lamps(P)]
         rails = [("the fence", box(g, x, z, f)) for g, x, z, f in props if g == FENCE]
-        all_ = houses + parked + stood + posts + rails
-        into = [(a[0], b[0]) for k, a in enumerate(all_) for b in all_[k + 1:] if hit(a[1], b[1]) and not a[0] == b[0] == "the fence"]
+        parked += [("a " + g[5:], (x - w, z - .45, x + w, z + .45)) for g, x, z, _ in P.get("things", []) for w in [.86 if g == "base:bench" else .5]]
+        loose = parked + stood + posts + rails
+        all_ = ground + loose
+        into = [(a[0], b[0]) for k, a in enumerate(all_) for b in all_[k + 1:] if hit(a[1], b[1]) and not a[0] == b[0]]
         ok("nothing stands in anything else", not into, "%d things" % len(all_) if not into else "%s" % into[:4])
-        x0, x1 = min(P["cols"]) * 100 - 39, max(P["cols"]) * 100 + 39.05
+        x0, x1 = min(P["cols"]) * 100 - 39 - 11 * ("w" not in P["walks"]), max(P["cols"]) * 100 + 39.05 + 11 * ("e" not in P["walks"])
         z0, z1 = min(P["rows"]) * 100 - 39 - 11 * ("n" not in P["walks"]), max(P["rows"]) * 100 + 39 + 11 * ("s" not in P["walks"])
-        out = [a for a, b in all_ if b[0] < x0 or b[2] > x1 or b[1] < z0 or b[3] > z1] if BREAK != "rail" else []
+        out = [a for a, b in houses + loose if b[0] < x0 or b[2] > x1 or b[1] < z0 or b[3] > z1] if BREAK != "rail" else []
         ok("all of it back from the streets", not out, "%s" % (out[:4] or "yes"))
         T, labels = P["lots"]
         for r in T.layout()["buildings"]:
@@ -287,20 +407,39 @@ def check():
                 roof = sum(max(0, min(b[2], lot[2]) - max(b[0], lot[0])) * max(0, min(b[3], lot[3]) - max(b[1], lot[1])) for _, b in houses)
                 share = roof / ((lot[2] - lot[0]) * (lot[3] - lot[1]))
                 ok("the drawn lot at %d, %d is built" % lot[:2], share >= .25, "%s, %d%% of it under roof" % (r["label"], round(share * 100)))
+        solid = [(b[0], s) for b in B for s in outlines(b[1], b[2], b[3], b[4], .4, 1.8)]
         met = set()
         for line in P["drives"]:
             for (ax, az), (bx, bz) in zip(line, line[1:]):
                 for k in range(101):
                     x, z = ax + (bx - ax) * k / 100, az + (bz - az) * k / 100
-                    met |= {a for a, b in all_ + kerb if hit(b, (x - 1.2, z - 1.2, x + 1.2, z + 1.2))}
+                    me = (x - 1.2, z - 1.2, x + 1.2, z + 1.2)
+                    met |= {a for a, b in loose + kerb if hit(b, me)} | {a for a, s in solid if meets(me, s)}
         ok("the ways for trucks and cars are clear", not met, "%d of them" % len(P["drives"]) if not met else "%s" % sorted(met)[:4])
+        for t, line in trucks:
+            tall = [(b[0], s) for b in B for s in outlines(b[1], b[2], b[3], b[4], .3, TRUCKS[t][2])]
+            corners = lambda b: [(b[0], b[1]), (b[2], b[1]), (b[2], b[3]), (b[0], b[3])]
+            seen = poses(t, line)
+            met = {a for q in seen for a, s in tall + [(a, corners(b)) for a, b in loose + kerb] if touch(q, s)}
+            ok("a %s truck goes its whole way" % t, not met, "%.1f by %.1f m, %d m of it" % (TRUCKS[t][3], TRUCKS[t][1], sum(math.dist(a, b) for a, b in zip(line, line[1:]))) if not met else "%s" % sorted(met)[:4])
+        if n == 12:                                         # what joins on to what, off the models' own solid shapes
+            ends = {b[0]: [(b[2] + lo[0], b[3] + lo[2], b[2] + hi[0], b[3] + hi[2], lo[1], hi[1]) for lo, hi in oxgate_painted.lumps(oxgate_painted.model(MODEL[b[1]][0])["solid"])] for b in B}
+            bridge = min((q[1] for q in ends["FormingHall"] if q[4] > 8), default=0)
+            wall = max(q[3] for q in ends["FurnaceHall"])
+            ok("the bridge goes into the furnace hall's wall", 0 < wall - bridge < .3, "%.2f m" % (wall - bridge))
+            belt = [q for q in ends["BatchConveyor"] if q[2] - q[0] > 20][0]
+            west, east = max(q[2] for q in ends["FormingHall"]), min(q[0] for q in ends["BatchHouse"] if q[4] >= 4)
+            ok("the conveyor joins the batch house and the hall", abs(belt[0] - west) < .06 and 0 <= belt[2] - east < .15, "%.2f m off the hall, %.2f m into the collar" % (belt[0] - west, belt[2] - east))
+            under = [a for a, b in ground + loose + kerb if hit(b, BOTTLING)]
+            ok("the bottling hall's ground is bare", not under, "from z %d" % BOTTLING[1] if not under else "%s" % under[:4])
         doors = [(b[0], b[2], b[3] + s * (d + 1.5) * (1 if b[4] == "s" else -1)) for b in B for s, d in ((1, MODEL[b[1]][2]), (-1, MODEL[b[1]][3])) if d]
+        doors += [(b[0], b[2] + x + {"e": 1.5, "w": -1.5}.get(f, 0), b[3] + z + {"s": 1.5}.get(f, 0)) for b in B for x, z, f, _, _ in DOORS.get(b[1], [])]
         near = [(a, w) for a, x, z in doors for w, b in stood + parked + posts + rails if b[0] - 3 < x < b[2] + 3 and b[1] - 2.5 < z < b[3] + 2.5]
         ok("nothing stands before a door", not near, "%d doorways" % len(doors) if not near else "%s" % near[:4])
         if n == 11:
             under = [a for a, b in all_ + kerb if hit(b, LANDING) and a != "FullGoods"]
             ok("the conveyor's landing is bare", not under, "z 8590" if not under else "%s" % under)
-        close = [(a, round(from_line(b, line), 1)) for k, (a, b) in enumerate(all_) for line in RAIL if from_line(b, line) < (20 if k < len(houses) else 8)]
+        close = [(a, round(from_line(b, line), 1)) for k, (a, b) in enumerate(houses + loose) for line in RAIL if from_line(b, line) < (20 if k < len(houses) else 8)]
         ok("clear of the railway to come", not close, "yes" if not close else "%s" % close[:4])
         many = {}
         for _, x, z, _, _ in cars:

@@ -1,0 +1,35 @@
+{
+  "bytes": 220040,
+  "triangles_drawn": 188,
+  "surfaces_drawn": 1,
+  "triangles_solid": 132,
+  "vertices_drawn": 380,
+  "images": [
+    {
+      "size": [
+        1024,
+        512
+      ],
+      "png_bytes": 194388,
+      "video_memory_rgba8_kb": 2731,
+      "video_memory_bc1_kb": 341
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_conveyor_half_painted",
+  "file": "mods/base/models/oxgate_conveyor_half_painted.glb",
+  "blender": "5.3.0",
+  "notes": "The glass works' half conveyor bridge: a covered gallery 22 m along x, 3 m wide, 5 m clear, one braced leg near each end. One role, `painted`, in its own colours: not for a block to tint. Same solid shape as its own legs."
+}

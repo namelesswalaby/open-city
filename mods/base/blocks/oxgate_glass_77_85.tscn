@@ -1,0 +1,87 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_conveyor_half_painted.glb" id="oxgate_conveyor_half_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_glass_forming_hall_painted.glb" id="oxgate_glass_forming_hall_painted"]
+
+[node name="oxgate_glass_77_85" type="Node3D"]
+script = ExtResource("block")
+title = "The glass works, Oxgate"
+ground_color = Color(0.36, 0.42, 0.27, 1)
+more = {"roads": false, "pavement_ring": false, "paint_reach": 50, "scatter": []}
+metadata/_about = "A square of Oxgate's works (docs/towns/oxgate.md). Written by tools/make_oxgate_works_west.py: do not edit by hand."
+metadata/holds = 2
+metadata/drives = [[[-55, 35], [48, 35]], [[48, -38.649999999999636], [31, -38.649999999999636]], [[48, -18.649999999999636], [31, -18.649999999999636]], [[48, 1.3500000000003638], [31, 1.3500000000003638]]]
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="WorksLane" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.45, 0, 0.0)
+script = ExtResource("paint")
+size = Vector2(3.1, 100)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="Docks" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42.45, 0, -12.0)
+script = ExtResource("paint")
+size = Vector2(8.9, 76)
+color = Color(0.6, 0.59, 0.55, 1)
+
+[node name="SouthLane" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.55, 0, 35.0)
+script = ExtResource("paint")
+size = Vector2(96.9, 6.2)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="CrewWalk" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.0, 0, 29.1)
+script = ExtResource("paint")
+size = Vector2(2.8, 5.6)
+color = Color(0.553, 0.553, 0.533, 1)
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="FormingHall" parent="Buildings" instance=ExtResource("oxgate_glass_forming_hall_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -45.0, 0, -18.65)
+metadata/pad = false
+metadata/height = 16.5
+metadata/walk_in = true
+metadata/about = "the machine crews, making bottles of what comes over the bridge"
+metadata/doors = [[83.0, -20, "e", 5.5, 5.5], [83.0, 0, "e", 5.5, 5.5], [83.0, 20, "e", 5.5, 5.5], [60.0, 45.0, "s", 1.8, 2.8]]
+
+[node name="BatchConveyor" parent="Buildings" instance=ExtResource("oxgate_conveyor_half_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49.0, 0, -50.0)
+metadata/pad = false
+metadata/height = 8.6
+metadata/walk_in = false
+metadata/about = "the mixed batch, on its way to the forming hall's end and the tanks"
+
+[node name="Lamps" type="Node3D" parent="."]
+
+[node name="Lamp1" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38.9, 0, -8.6)
+script = ExtResource("lamp")
+
+[node name="Lamp2" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.1, 0, 28.0)
+script = ExtResource("lamp")
+
+[node name="Vehicles" type="Node3D" parent="."]
+
+[node name="Thing1" type="Node3D" parent="Vehicles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39.1, 0.1, -29.8)
+script = ExtResource("spawn")
+thing = "base:crate"
+
+[node name="Thing2" type="Node3D" parent="Vehicles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40.3, 0.1, -29.3)
+script = ExtResource("spawn")
+thing = "base:crate"
+
+[node name="Thing3" type="Node3D" parent="Vehicles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39.3, 0.1, -28.0)
+script = ExtResource("spawn")
+thing = "base:crate"
