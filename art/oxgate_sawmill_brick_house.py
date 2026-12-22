@@ -21,16 +21,17 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "lib"))
 sys.dont_write_bytecode = True
-from oc_home_lane import Home, door, win
+from oc_painter_homes import PaintedLane as Home, lane_door as door, lane_win as win, rosebush as roses_, soldiers, trellis
 
 COLOURS = {
-    "wall": "#7f3f35", "course": "#935549", "wall_g": "#8f5142", "soldier": "#6a322b", "trim": "#efe9da", "trim_in": "#e9e1cc", "stone": "#a39a88", "roof": "#54413d", "roof_b": "#473733",
+    "wall": "#a05846", "wall_g": "#8f5142", "soldier": "#6a322b", "trim": "#efe9da", "trim_in": "#e9e1cc", "stone": "#a39a88", "roof": "#54413d", "roof_b": "#473733",
     "door_f": "#2f4a3c", "door_in": "#8a5f3d", "door_g": "#dfd8c6", "glass": "#26323a", "plaster": "#ece4d0", "sage": "#c3ceb4", "cream": "#ecdcae", "lilac": "#cdc3d6", "blue": "#bccbd6",
     "floor": "#80562f", "floor_b": "#996c40", "lino": "#b4b8a0", "tile": "#d6dcd8", "slab": "#a7a49b", "wood": "#64432d", "wood_b": "#a37b51", "cabinet": "#e2dbc4", "white": "#ecece6", "steel": "#9ca1a3",
     "dark": "#26272a", "sofa": "#7d6f8c", "sofa_b": "#86663f", "quilt": "#b7a8c8", "quilt_b": "#c78d6b", "rug": "#6d3a3a", "rug_b": "#4d5f70", "curtain": "#e2d3b0", "shade": "#f2e2ba",
     "leaf": "#4c6b3f", "leaf_b": "#5d7b45", "rose": "#b8364a", "rose_b": "#e2a3a6", "soil": "#4a392b", "book": "#7a4a3a", "book_b": "#3f5a62", "bin": "#3f5648",
 }
-h = Home("oxgate_sawmill_brick_house", COLOURS)
+h = Home("oxgate_sawmill_brick_house", COLOURS, {"wall": "brick", "wall_g": ("brick"), "roof": ("shingles"), "roof_b": "shingles", "stone": "stone", "sage": ("room", "paper"), "cream": ("room", "wainscot"), "lilac": ("room", "stripe"),
+         "blue": ("room", "paint"), "plaster": ("room", "paint"), "door_g": "wood", "door_in": "wood", "soil": "concrete", "rose": "cloth", "bin": ""}, tint=("wall", "wall_g"), seed=1928, size=1024, far_tint=False)
 G, W, J, E, X, N, S = -10.25, -3.75, 1.75, 9.25, 10.25, -4.5, 4.5     # garage, house, the gable's east side, the front's end, the back's end
 HE = 4.25                                                   # the hall's east wall
 GN, GS_ = -3.5, 3.0                                         # the garage's back and front
@@ -38,7 +39,7 @@ FY, C, GY = 0.50, 3.10, 0.12
 gs, gh = FY + 0.85, FY + 2.15
 AX, AY = -1.3, 6.55                                         # the steep gable's ridge
 RZ, RY = 0.3, 5.6                                           # the long ridge
-br = dict(lap=0.225, lap_mat="course")
+br = {}
 
 h.deck(W - 0.05, N - 0.05, E + 0.05, S + 0.05, -0.6, FY, "stone"); h.deck(E - 0.2, N - 0.05, X + 0.05, 0.05, -0.6, FY, "stone")
 h.deck(G - 0.05, GN - 0.05, W, GS_ + 0.05, -0.6, GY, "slab")
@@ -61,7 +62,7 @@ h.shell("z", X, 1, N + 0.22, -0.22, FY, C, "wall", "lilac", e2, **br)
 h.shell("x", 0.0, 1, E - 0.22, X, FY, C, "wall", "lilac", [], **br)
 for along, face, out, holes in (("x", S, 1, front), ("x", N, -1, back), ("z", W, -1, west), ("z", E, 1, e1), ("z", X, 1, e2)):
     for o in holes:
-        h.put(along, o["mid"], o["y1"] + 0.25, face + out * 0.015, o["w"] + 0.5, 0.24, 0.03, "soldier")
+        h.decal(along, o["mid"] - o["w"] / 2 - 0.25, o["mid"] + o["w"] / 2 + 0.25, o["y1"] + 0.16, o["y1"] + 0.38, face, out, h.pic(1.8, 0.22, lambda r: soldiers(r, h.colours["soldier"]), "soldier", density=50), 0.014)
 
 # ---- the roofs
 sw, se = (AY - C) / (AX - W), (AY - C) / (J - AX)
@@ -85,10 +86,8 @@ for u0, u1, o, e in ((7.9, E + 0.37, 0.0, None), (E + 0.37, X + 0.3, 0.38, "trim
     h.plane((N - o, C - sq * o), (Q, QY), u0, u1, "x", 0.14, "roof", True, e, (False, True)); h.plane((0.0 + o, C - (QY - C) / -Q * o), (Q, QY), u0, u1, "x", 0.14, "roof", True, e, (False, True))
 h.peak("x", S, 1, W, J, C, C, AX, AY, C, "wall", "wall", [win(-1.3, 0.6, C + 0.95, C + 2.0, bars=1)], **br); h.peak("x", N, -1, W, J, C, C, AX, AY, C, "wall", "wall", [], **br)
 h.peak("z", E, 1, N, S, C, C, RZ, RY, C, "wall", "wall", [], **br); h.peak("z", X, 1, N, 0.0, C, C, Q, QY, C, "wall", "wall", [], **br)
-h.box((-1.3, C + 1.55, N - 0.02), (0.5, 0.7, 0.05), h.m["trim"])
-for k in range(4):
-    h.box((-1.3, C + 1.3 + k * 0.15, N - 0.05), (0.4, 0.05, 0.02), h.m["dark"])
-h.deck(-2.95, -0.95, -2.05, -0.2, C, 7.3, "wall"); h.deck(-3.03, -1.03, -1.97, -0.12, 7.05, 7.18, "stone", solid=False)      # the chimney, off the ridge
+h.vent("x", -1.55, -1.05, C + 1.2, C + 1.9, N, -1)
+h.deck(-2.95, -0.95, -2.05, -0.2, C, 7.3, "wall", far=True); h.deck(-3.03, -1.03, -1.97, -0.12, 7.05, 7.18, "stone", solid=False)      # the chimney, off the ridge
 for x in (-2.7, -2.3):
     h.turned(x, -0.57, [(7.3, 0.12), (7.6, 0.1)], 8, "quilt_b")
 
@@ -114,7 +113,7 @@ h.turned(3.25, S + 0.7, [(2.95, 0.04), (3.0, 0.12), (3.2, 0.1), (3.25, 0.02)], 8
 h.box((2.62, FY + 0.14, S + 0.4), (0.3, 0.3, 0.3), h.m["quilt_b"]); h.turned(2.62, S + 0.4, [(FY + 0.29, 0.14), (FY + 0.5, 0.22), (FY + 0.72, 0.06)], 7, "leaf_b")
 
 # ---- the garage, newer brick, set back
-gb = dict(lap=0.225, lap_mat="course")
+gb = {}
 GE, GRZ, GR = 2.78, -0.1, 4.25
 h.shell("x", GS_, 1, G, W, GY, GE, "wall_g", "wall_g", [door(-6.1, 2.9, GY, 2.3), win(-8.9, 1.0, GY + 1.1, GY + 2.1)], thick=0.18, **gb)
 h.shell("x", GN, -1, G, W, GY, GE, "wall_g", "wall_g", [win(-6.4, 1.1, GY + 1.15, GY + 2.1)], thick=0.18, **gb)
@@ -143,14 +142,11 @@ h.room("garage", -6.0, 0.5); h.room("garage, by the kitchen", -5.4, -2.0)
 
 # ---- roses: a trellis by the big window, the bed along the east front, one over the garage corner
 def roses(x, z, y, r, k):
-    h.turned(x, z, [(y, r * 0.5), (y + r * 0.7, r), (y + r * 1.5, r * 0.7), (y + r * 1.9, r * 0.15)], 7, "leaf" if k % 2 else "leaf_b")
-    for j in range(4):
-        a, b_ = ((0.7, 0.55), (-0.6, 0.7), (0.15, 0.95), (-0.95, 0.1))[j]
-        h.box((x + a * r * 0.85, y + r * (0.7 + 0.22 * ((j + k) % 4)), z + b_ * r * 0.85), (0.1, 0.1, 0.1), h.m["rose" if (j + k) % 3 else "rose_b"])
-for k in range(4):
-    h.box((-3.3 + k * 0.3, 1.6, S + 0.06), (0.035, 2.4, 0.03), h.m["trim"])
-for k in range(6):
-    h.box((-2.85, 0.6 + k * 0.42, S + 0.08), (1.0, 0.035, 0.03), h.m["trim"])
+    h.turned(x, z, [(y, r * 0.5), (y + r * 0.7, r), (y + r * 1.5, r * 0.7), (y + r * 1.9, r * 0.15)], 7, bush)
+
+
+bush = h.pic(1.0, 0.7, lambda r: roses_(r, h.colours["leaf"], h.colours["rose"], h.colours["rose_b"]), "roses", density=60)
+h.decal("x", -3.35, -2.35, 0.45, 2.85, S, 1, h.pic(1.0, 2.4, lambda r: trellis(r, h.colours["leaf"], h.colours["rose"], h.colours["rose_b"]), "trellis", density=52), 0.05)
 for k, (x, y, r) in enumerate(((-3.2, 0.1, 0.34), (-2.75, 0.45, 0.3), (-3.1, 1.0, 0.27), (-2.65, 1.45, 0.22), (-3.15, 1.8, 0.2))):
     roses(x, S + 0.22, y, r, k)
 h.deck(5.6, S + 0.05, 9.0, S + 0.75, -0.2, 0.14, "soil", solid=False)
@@ -171,7 +167,7 @@ h.inner("z", 6.75, N + 0.22, -0.17, FY, C, [], "plaster", "lilac")
 h.bit(J + 0.06, 0.2, "e", 0, 0.4, 0.18, 1.0, 0.8, 0.32, "wood", True); h.box((2.05, FY + 0.86, 0.4), (0.2, 0.1, 0.28), h.m["book"]); h.picture(J + 0.06, 0.2, "e", 0.7, 0.5, "leaf_b"); h.rug(2.7, 0.4, 3.6, 3.6, "rug")
 h.shelf(HE - 0.06, 0.0, "w", 1.6, 2.1, "wood", ("book", "book_b", "quilt_b", "dark"), 5); h.bulb(3.0, 1.5, C); h.room("hall", 3.1, 2.6); h.room("hall, back", 3.0, -3.4)
 # living room: the hearth, books, a piano
-h.deck(-3.0, -0.44, -2.0, -0.02, FY, C, "wall"); h.box((-2.5, FY + 0.42, -0.01), (0.62, 0.65, 0.03), h.m["dark"]); h.box((-2.5, FY + 1.12, 0.05), (1.3, 0.08, 0.26), h.m["trim_in"])
+h.deck(-3.0, -0.44, -2.0, -0.02, FY, C, "wall"); h.hearth_on("x", -2.95, -2.05, FY + 0.02, FY + 1.02, -0.02, 1, "wall"); h.box((-2.5, FY + 1.12, 0.05), (1.3, 0.08, 0.26), h.m["trim_in"])
 h.sofa(-1.2, S - 0.32, "n", 2.0, "sofa"); h.sofa(W + 0.3, 2.2, "e", 0.9, "sofa_b"); h.shelf(-0.9, -0.44, "s", 1.5, 2.2, "wood", ("book_b", "book", "dark", "quilt_b"), 5)
 h.bit(1.0, -0.44, "s", 0, 0.6, 0.28, 1.3, 1.2, 0.52, "wood", True); h.bit(1.0, -0.44, "s", 0, 0.72, 0.6, 1.2, 0.05, 0.2, "white")
 h.rug(-2.4, 0.9, 0.5, 3.0, "rug_b"); h.table(-1.0, 2.3, 1.0, 0.5, "wood", 0.42); h.lamp(-3.2, 3.2); h.box((-1.1, FY + 0.45, 2.3), (0.3, 0.06, 0.22), h.m["white"]); h.bulb(-1.0, 1.6, C); h.room("living room", 0.6, 1.8)
@@ -190,6 +186,8 @@ h.room("bedroom 2", 8.1, -1.5)
 # bathroom
 h.bath(5.75, -0.17, "n", 1.6); h.toilet(6.69, -3.6, "w"); h.basin(4.31, -3.75, "e"); h.rug(5.1, -3.2, 5.9, -2.4, "quilt"); h.bulb(5.5, -2.6, C); h.room("bathroom", 5.4, -2.5)
 
+h.start = (1.0, 11.0)
+h.eyes = [(5.0, 1.7, 14.0, 0.0, 2.4, 3.0), (-10, 1.7, -12, 0, 2.2, -2), (1.4, 2.1, 4.0, -2.8, 1.3, -0.2), (1.4, 2.1, -1.0, -2.6, 1.2, -4.2), (2.2, 2.1, 4.0, 3.6, 1.4, -2.0), (4.7, 2.1, 0.5, 8.6, 1.2, 3.8), (7.2, 2.1, -0.6, 9.6, 1.1, -4.0), (-4.5, 1.8, 2.4, -9.6, 1.0, -2.6)]
 h.done("Sawmill Lane 5, the brick house: 20.5 x 9 m of rooms and garage on one floor (22 x 12.6 m with the porch and steps), dark red "
        "brick, a steep gable over the living room and a lower roof running east from it, a brick porch with a roof that sweeps down on one "
        "side, a garage set back on the west, roses on a trellis and along the front. Every room walkable: hall, living room, kitchen, two "

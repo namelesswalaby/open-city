@@ -1,137 +1,50 @@
 {
+  "bytes": 575840,
+  "triangles_drawn": 3690,
+  "surfaces_drawn": 3,
+  "triangles_solid": 1504,
+  "vertices_drawn": 7357,
+  "images": [
+    {
+      "size": [
+        1024,
+        1024
+      ],
+      "png_bytes": 173975,
+      "video_memory_rgba8_kb": 5461,
+      "video_memory_bc1_kb": 683
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ],
+    "wall": [
+      0.352,
+      0.098,
+      0.061
+    ]
+  },
   "model": "oxgate_sawmill_brick_house",
   "file": "mods/base/models/oxgate_sawmill_brick_house.glb",
-  "bytes": 642468,
   "blender": "5.3.0",
-  "built": "2026-12-22",
-  "build_seconds": 0.19,
-  "triangles": 11344,
+  "notes": "Sawmill Lane 5, the brick house: 20.5 x 9 m of rooms and garage on one floor (22 x 12.6 m with the porch and steps), dark red brick, a steep gable over the living room and a lower roof running east from it, a brick porch with a roof that sweeps down on one side, a garage set back on the west, roses on a trellis and along the front. Every room walkable: hall, living room, kitchen, two bedrooms, bathroom, garage. Floors 0.50, garage 0.12. Zero in the middle of house and garage on the ground, front to +z.",
+  "triangles_outside": 2060,
+  "triangles_inside": 1630,
+  "surfaces_outside": 2,
+  "tinted": "wall",
   "size_m": [
     21.152,
     12.93,
     8.2
   ],
-  "roles": [
-    "bin",
-    "blue",
-    "book",
-    "book_b",
-    "cabinet",
-    "course",
-    "cream",
-    "curtain",
-    "dark",
-    "door_f",
-    "door_g",
-    "door_in",
-    "floor",
-    "floor_b",
-    "glass",
-    "leaf",
-    "leaf_b",
-    "lilac",
-    "lino",
-    "plaster",
-    "quilt",
-    "quilt_b",
-    "roof",
-    "roof_b",
-    "rose",
-    "rose_b",
-    "rug",
-    "rug_b",
-    "sage",
-    "shade",
-    "slab",
-    "sofa",
-    "sofa_b",
-    "soil",
-    "soldier",
-    "steel",
-    "stone",
-    "tile",
-    "trim",
-    "trim_in",
-    "wall",
-    "wall_g",
-    "white",
-    "wood",
-    "wood_b"
-  ],
-  "notes": "Sawmill Lane 5, the brick house: 20.5 x 9 m of rooms and garage on one floor (22 x 12.6 m with the porch and steps), dark red brick, a steep gable over the living room and a lower roof running east from it, a brick porch with a roof that sweeps down on one side, a garage set back on the west, roses on a trellis and along the front. Every room walkable: hall, living room, kitchen, two bedrooms, bathroom, garage. Floors 0.50, garage 0.12. Zero in the middle of house and garage on the ground, front to +z.",
-  "markers": [],
-  "parts": [
-    {
-      "name": "oxgate_sawmill_brick_house",
-      "hangs_from": null,
-      "joint_m": [
-        0,
-        0,
-        0
-      ],
-      "lean_deg": 0.0,
-      "triangles": 9276,
-      "roles": [
-        "stone",
-        "slab",
-        "floor",
-        "lino",
-        "floor_b",
-        "tile",
-        "plaster",
-        "sage",
-        "wall",
-        "blue",
-        "glass",
-        "trim",
-        "curtain",
-        "door_f",
-        "steel",
-        "cream",
-        "lilac",
-        "door_g",
-        "door_in",
-        "soldier",
-        "roof",
-        "roof_b",
-        "dark",
-        "quilt_b",
-        "bin",
-        "shade",
-        "leaf_b",
-        "wall_g",
-        "wood_b",
-        "wood",
-        "white",
-        "rose",
-        "rose_b",
-        "leaf",
-        "soil",
-        "trim_in",
-        "book",
-        "rug",
-        "book_b",
-        "sofa",
-        "sofa_b",
-        "rug_b",
-        "cabinet",
-        "quilt",
-        "course"
-      ]
-    },
-    {
-      "name": "solid-colonly",
-      "hangs_from": null,
-      "joint_m": [
-        0,
-        0,
-        0
-      ],
-      "lean_deg": 0.0,
-      "triangles": 2068,
-      "roles": [
-        "wall"
-      ]
-    }
-  ]
+  "built": "2026-12-22"
 }
