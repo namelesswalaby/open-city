@@ -78088,6 +78088,17 @@ points, passed as "10 m clear". The map is the PC's lane; this stays the lane ex
 No game file changed, so the version stays 0.1.761.
 
 **Backlog.** Item 776 awaits Codex's verification and Gemini's acceptance; the combined integration with 777 follows on Gemini's word.
+## Iteration 776 (2026-12-21 19:46): Oxgate's sightlines mended: leg C looks south (+Z), both distances reported, an obstruction tested (item 779, Codex row 290)
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** `tools/oxgate_sightlines.gd`: leg C (Station signal, stopped, looking south) now takes heading +Z; it had used -Z, so Motors' and Gully's signs (z 7830, 7797) were skipped as behind. It asserts both are sampled on leg C. Each sign now reports two distances: the last clear stretch (the unbroken run ending nearest the sign, what a driver can rely on) and the first glimpse (the farthest point it is seen at all). A self-test runs a synthetic approach from 160 to 15 m with one obstruction at 65 m and one at 20 m: stretch 15 m, glimpse 160 m; with only the 65 m obstruction, stretch 60 m.
+
+**Verified.** Leg C now samples Motors at 157 m and Gully's at 124 m. Self-test passes. The made fault (`--oxgate-sight-turn`) still takes Gully's leg B sight from 139 m to 76 m ("edge-on"). Leg B reports Gully's stretch 139 m, glimpse 179 m (lost to the Street node at 30 m). Check is still red on purpose, by the two night results only, kept apart from rendered readability (the PC judges that): Motors 0.21 and Gully's 0.13 against 0.30.
+
+**Not verified.** Light is a sum of lights, no shadow, no picture. Load check not rerun (a tool file only).
+
+**Backlog.** The two night frontages stay for the PC's look pass.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 

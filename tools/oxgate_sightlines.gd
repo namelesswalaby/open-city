@@ -42,6 +42,7 @@ var main: Node
 var fails: Array = []
 var signs: Array = []                      # {name, cell, node, top, mid, normal}
 var turn_on := false
+var c_sampled: Array = []
 
 
 func run(m: Node) -> void:
@@ -94,7 +95,10 @@ func _go() -> void:
 		skip.append((p as CollisionObject3D).get_rid())
 	_leg("A  Motors to the Main signal, southbound", Vector3(HWY_X - LANE, 0, 7740.0), Vector3(HWY_X - LANE, 0, MAIN_Z - 25.0), space, skip, "")
 	_leg("B  the Main signal to Gully's, northbound", Vector3(HWY_X + LANE, 0, MAIN_Z + 25.0), Vector3(HWY_X + LANE, 0, 7800.0), space, skip, "gully")
-	_leg("C  Station signal, stopped, looking south", Vector3(HWY_X + LANE, 0, STATION_Z + 25.0), Vector3(HWY_X + LANE, 0, STATION_Z + 25.0), space, skip, "")
+	_leg("C  Station signal, stopped, looking south", Vector3(HWY_X + LANE, 0, STATION_Z + 25.0), Vector3(HWY_X + LANE, 0, STATION_Z + 25.0), space, skip, "", Vector3(0, 0, 1))
+	if not c_sampled.has(MOTORS) or not c_sampled.has(GULLYS):
+		_fail("leg C did not sample both the Motors and Gully's signs (sampled %s)" % [str(c_sampled)])
+	_selftest()
 	await _light(city, p)
 	var verdict := "PASS" if fails.is_empty() else "FAIL"
 	if not fails.is_empty():
@@ -196,8 +200,8 @@ func _seen(space: PhysicsDirectSpaceState3D, eye: Vector3, heading: Vector3, sg:
 	return {"ok": true, "why": ""}
 
 
-func _leg(title: String, a: Vector3, b: Vector3, space: PhysicsDirectSpaceState3D, skip: Array[RID], kind: String) -> void:
-	var heading := (b - a).normalized() if a.distance_to(b) > 0.1 else Vector3(0, 0, -1)
+func _leg(title: String, a: Vector3, b: Vector3, space: PhysicsDirectSpaceState3D, skip: Array[RID], kind: String, fixed_heading := Vector3.ZERO) -> void:
+	var heading := fixed_heading if fixed_heading != Vector3.ZERO else (b - a).normalized()
 	var n := maxi(1, int(a.distance_to(b) / STEP))
 	var pts: Array = []
 	for i in n + 1:
@@ -218,18 +222,26 @@ func _leg(title: String, a: Vector3, b: Vector3, space: PhysicsDirectSpaceState3
 		var first := -1.0
 		var why_lost := ""
 		var any := false
+		var far_any := -1.0                 # the farthest point from which it is seen at all, obstructed or not between
 		if last >= 0:
-			for i in range(last, -1, -1):
+			var ds: Array = []
+			var oks: Array = []
+			var whys: Array = []
+			for i in range(0, last + 1):
 				var r := _seen(space, pts[i], heading, sg, skip)
-				if r["ok"]:
-					first = Vector2(pts[i].x - pos.x, pts[i].z - pos.z).length()
-					any = true
-				else:
-					why_lost = r["why"]
-					break
+				ds.append(Vector2(pts[i].x - pos.x, pts[i].z - pos.z).length())
+				oks.append(r["ok"])
+				whys.append(r["why"])
+			var res := _stretch(ds, oks, whys)
+			any = res["any"]
+			first = res["stretch"]
+			far_any = res["far_any"]
+			why_lost = res["why"]
+		if title.begins_with("C") and (sg["cell"] == MOTORS or sg["gully"]):
+			c_sampled.append(sg["cell"])
 		var from_start := Vector2(a.x - pos.x, a.z - pos.z).length()
 		var who := "pad %d,%d%s" % [sg["cell"].x, sg["cell"].y, " (Gully's)" if sg["gully"] else (" (Motors)" if sg["cell"] == MOTORS else "")]
-		var line := "  %s: first sight %s" % [who, ("%.0f m" % first) if any else "never"]
+		var line := "  %s: last clear stretch from %s, first glimpse %s" % [who, ("%.0f m" % first) if any else "never", ("%.0f m" % far_any) if far_any >= 0.0 else "never"]
 		if why_lost != "":
 			line += ", lost to %s" % why_lost
 		print("OXGATE_SIGHTLINES", line)
@@ -249,6 +261,48 @@ func _leg(title: String, a: Vector3, b: Vector3, space: PhysicsDirectSpaceState3
 			var need3 := minf(float(LIMITS["way_first_sight_min"]), from_start)
 			if not any or first < need3 - 1.0:
 				_fail("leg %s: %s first sight %s, needs %.0f m (%s)" % [title.substr(0, 1), who, ("%.0f m" % first) if any else "never", need3, why_lost])
+
+
+## ds: distance to the sign at each point, start first; oks: in view there. The last clear stretch is the unbroken run of
+## clear points ending nearest the sign (where a driver can rely on it); far_any is the farthest point clear at all.
+func _stretch(ds: Array, oks: Array, whys: Array) -> Dictionary:
+	var stretch := -1.0
+	var any := false
+	var why := ""
+	var far_any := -1.0
+	for i in range(ds.size() - 1, -1, -1):
+		if oks[i]:
+			far_any = maxf(far_any, ds[i])
+	for i in range(ds.size() - 1, -1, -1):
+		if oks[i]:
+			stretch = ds[i]
+			any = true
+		else:
+			why = whys[i]
+			break
+	return {"stretch": stretch, "any": any, "far_any": far_any, "why": why}
+
+
+## The made obstruction, on a synthetic approach from 160 to 20 m, a point every 5 m.
+func _selftest() -> void:
+	var ds: Array = []
+	for d in range(160, 14, -5):
+		ds.append(float(d))
+	var oks: Array = []
+	var whys: Array = []
+	for d in ds:
+		oks.append(not (d == 65.0 or d == 20.0))
+		whys.append("wall")
+	var r := _stretch(ds, oks, whys)
+	print("OXGATE_SIGHTLINES selftest: obstruction at 65 and 20 m: last clear stretch %.0f m, first glimpse %.0f m" % [r["stretch"], r["far_any"]])
+	if not r["any"] or r["stretch"] != 15.0 or r["far_any"] != 160.0:
+		_fail("selftest: obstructed approach gave stretch %.0f / glimpse %.0f, wanted 15 / 160" % [r["stretch"], r["far_any"]])
+	var clear: Array = []
+	for d in ds:
+		clear.append(not (d == 65.0))
+	var r2 := _stretch(ds, clear, whys)
+	if r2["stretch"] != 60.0 or r2["far_any"] != 160.0:
+		_fail("selftest: obstruction at 65 m gave stretch %.0f / glimpse %.0f, wanted 60 / 160" % [r2["stretch"], r2["far_any"]])
 
 
 func _luma(c: Color) -> float:
