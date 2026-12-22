@@ -1,0 +1,22 @@
+{"size": [1024, 512], "pieces": [
+{"name": "left side", "rect": [8, 8, 456, 118], "wrap": false, "metres": [14.2, 3.68]},
+{"name": "right side", "rect": [480, 8, 456, 118], "wrap": false, "metres": [14.2, 3.68]},
+{"name": "brake end", "rect": [8, 144, 102, 118], "wrap": false, "metres": [3.15, 3.68]},
+{"name": "plain end", "rect": [128, 144, 102, 118], "wrap": false, "metres": [3.15, 3.68]},
+{"name": "roof", "rect": [248, 144, 456, 104], "wrap": false, "metres": [14.32, 3.27]},
+{"name": "left sliding door", "rect": [720, 144, 100, 98], "wrap": false, "metres": [3.1, 3.03]},
+{"name": "right sliding door", "rect": [840, 144, 100, 98], "wrap": false, "metres": [3.1, 3.03]},
+{"name": "truck sideframe", "rect": [72, 280, 88, 18], "wrap": false, "metres": [2.5, 0.42]},
+{"name": "wheel face", "rect": [8, 280, 44, 44], "wrap": false, "metres": [0.92, 0.92]},
+{"name": "wheel tread", "rect": [72, 320, 72, 12], "wrap": false, "metres": [2.89, 0.14]},
+{"name": "hold side lining", "rect": [248, 264, 352, 84], "wrap": false, "metres": [14.06, 3.35]},
+{"name": "hold end lining", "rect": [616, 264, 78, 84], "wrap": false, "metres": [3.01, 3.35]},
+{"name": "hold plank floor", "rect": [712, 264, 160, 72], "wrap": false, "metres": [7.0, 3.0]},
+{"name": "pallet cartons", "rect": [888, 264, 92, 60], "wrap": false, "metres": [2.76, 1.8]},
+{"name": "plain under", "rect": [1000, 8, 16, 16], "wrap": false, "metres": [0.5, 0.5]},
+{"name": "plain metal", "rect": [1000, 40, 16, 16], "wrap": false, "metres": [0.5, 0.5]},
+{"name": "plain rail", "rect": [1000, 72, 16, 16], "wrap": false, "metres": [0.5, 0.5]},
+{"name": "plain body", "rect": [1000, 104, 16, 16], "wrap": false, "metres": [0.5, 0.5]},
+{"name": "plain ceil", "rect": [1000, 136, 16, 16], "wrap": false, "metres": [0.5, 0.5]},
+{"name": "plain brake", "rect": [1000, 168, 16, 16], "wrap": false, "metres": [0.5, 0.5]}
+]}
