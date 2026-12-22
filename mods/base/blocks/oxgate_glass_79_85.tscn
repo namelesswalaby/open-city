@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_glass_warehouse.glb" id="oxgate_glass_warehouse"]
+
+[node name="oxgate_glass_79_85" type="Node3D"]
+script = ExtResource("block")
+title = "The glass works, Oxgate"
+ground_color = Color(0.36, 0.42, 0.27, 1)
+more = {"roads": false, "paint_reach": 50, "street_mix": false, "scatter": [{"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [6, 6.4], "kind": "tree", "count": 1, "area": [35.1, -38.1, 35.3, -37.9], "gap": 0.5, "seed": 3300, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [7.5, 7.9], "kind": "tree", "count": 1, "area": [35.1, -6.1, 35.3, -5.9], "gap": 0.5, "seed": 3301, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [6.5, 6.9], "kind": "tree", "count": 1, "area": [35.1, 46.9, 35.3, 47.1], "gap": 0.5, "seed": 3302, "clear": [], "anywhere": true}]}
+metadata/_about = "A square of Oxgate's works (docs/towns/oxgate.md). Written by tools/make_oxgate_works_west.py: do not edit by hand."
+metadata/holds = 1
+metadata/drives = []
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="PavementE" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.0, 0, 0.0)
+script = ExtResource("paint")
+size = Vector2(4, 100)
+color = Color(0.553, 0.553, 0.533, 1)
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="FullGoods" parent="Buildings" instance=ExtResource("oxgate_glass_warehouse")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -49.5, 0, 40.0)
+metadata/pad = false
+metadata/height = 11.0
+metadata/walk_in = false
+metadata/about = "full bottles, by the pallet, for the trucks"
