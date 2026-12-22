@@ -674,6 +674,17 @@ class Civic(Build):
         from oxgate_shapes import loft
         loft(self, ra, rb, self.m[name], solid=solid, seen=seen)
 
+    def bar(self, p, q, w, h, name, solid=False):
+        """A straight bar from p to q, w across and h deep: an arm, a leaning back rest, a brace."""
+        p, q = np.array(p, float), np.array(q, float)
+        d = (q - p) / np.linalg.norm(q - p)
+        s = np.cross(d, (0, 1, 0) if abs(d[1]) < 0.95 else (0, 0, 1))
+        s = s / np.linalg.norm(s) * w / 2
+        u = np.cross(s, d)
+        u = u / np.linalg.norm(u) * h / 2
+        ring = lambda c: [tuple(c - s - u), tuple(c + s - u), tuple(c + s + u), tuple(c - s + u)]
+        self.loft(ring(p), ring(q), name, solid=solid)
+
     def slope(self, pts, name, under=None, edge=None, thick=0.16, solid=True, edges=None, base=None, tint=None):
         """A roof plane: its corners, level or sloped, in order; `edges` names the sides (0 is corner 0 to 1) that show."""
         P = [tuple(p) for p in pts]
@@ -1216,7 +1227,8 @@ class Far:
         sheet.save(png)
         if windows:
             with open(png.replace("_sheet.png", "_lit.json"), "w", encoding="utf-8") as f:
-                json.dump({"models": {name: {"lit": {"image": [sheet.w, sheet.h], "share": 0.6, "lamp": "#ffd08a", "power": 1.4, "windows": windows}}}}, f)
+                json.dump({"models": {name: {"lit": {"image": [sheet.w * 4, sheet.h * 4], "share": 0.6, "lamp": "#ffd08a", "power": 1.4,
+                                                              "windows": [[4 * v for v in q] for q in windows]}}}}, f)
                 f.write("\n")
             print("OC_BUILD   %d lit windows listed for %s" % (len(windows), name))
         oc.reset()
