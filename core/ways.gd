@@ -110,6 +110,11 @@ var _grid: Dictionary = {}           # square -> its stretches by 10 m bucket (m
 var _material: StandardMaterial3D
 var _rail_materials: Dictionary = {}     # "metal|rough" -> the swept rails' material (item 236)
 var _pattern_material: ShaderMaterial    # the looks' patterns (setts, slabs, a rough kerb's blocks): core/ways_pattern.gdshader
+var _scars = null                    # square -> the scars on its roads (scars_in)
+var _scar_materials: Dictionary = {}     # a sheet's path -> the one material of every square's scars (core/baked.gd names it "scars:<path>")
+var _scar_reads: Dictionary = {}         # a sheet's path -> [its read on a worker thread, {"image"}]
+static var scars_on := not "--noscars" in OS.get_cmdline_user_args()      # (--noscars: none laid; tools/oxgate_scars.gd must FAIL)
+static var scars_high := "--scars-break=high" in OS.get_cmdline_user_args()      # (a made fault: laid 6 cm over the road, floating)
 const PATTERNS := {"setts": 1, "slabs": 2, "blocks": 3, "chips": 4}
 var _looks = null                    # kind -> what it wears (look_of)
 var kerb_gap := true                 # no kerb shapes near where ways or streets meet (Ada's J8; tools/kerbs.gd turns it off to show its check fails)
@@ -1308,6 +1313,7 @@ func build_begin(k: Vector2i, root: Node3D) -> Dictionary:
 		"things": [],
 		"rail_solids": [],          # [street kind, xform]: a swept rail's solids, its pieces' boxes without their models (item 236)
 		"sweep_todo": [],           # each a swept rail still to draw, _sweep_rail's arguments: one a part, after the stretches (item 205)
+		"scars": {},                # a sheet's path -> {v, n, u}: the repairs and wear laid on the road, one mesh a sheet (WayScars)
 		"rmesh": {},                # "metal|rough" -> {v, c, n}: the swept rails, one mesh a finish (WayRails)
 		"kerb_grind": [],          # the kerbs' lips, two points each, as kerb_shapes (the body's "grind" meta)
 		"kerb_shapes": [],          # the kerbs' and pavements' solid, one shape a side a station (into the WayThings body)
@@ -1601,6 +1607,9 @@ func _build_piece(job: Dictionary, p: Dictionary) -> void:
 						if keep_drawn:
 							_keep_line(st, c, from, to, p, off)
 				s += period
+	if scars_on:
+		for sc: Dictionary in scars_in(job["k"]):
+			_lay_scar(job, sc, st, a_end, own_right, paved, d0, d1)
 	# Part 4 (d): rails let into the road, two steel lines a track, each track centred "at"
 	# metres across (+ right of the way's middle), the whole length of the piece.
 	if look.get("rails") is Dictionary:
@@ -1733,6 +1742,168 @@ func _finish_mesh(job: Dictionary) -> void:
 		pmi.mesh = pam
 		pmi.material_override = _pattern_material
 		root.add_child(pmi)
+
+
+	for path: String in job["scars"]:
+		var s: Dictionary = job["scars"][path]
+		var sarrays: Array = []
+		sarrays.resize(Mesh.ARRAY_MAX)
+		sarrays[Mesh.ARRAY_VERTEX] = s["v"]
+		sarrays[Mesh.ARRAY_NORMAL] = s["n"]
+		sarrays[Mesh.ARRAY_TEX_UV] = s["u"]
+		var sam := ArrayMesh.new()
+		sam.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, sarrays)
+		var smi := MeshInstance3D.new()
+		smi.name = "WayScars"
+		smi.mesh = sam
+		smi.material_override = scar_material(path)
+		scar_range(smi)
+		root.add_child(smi)
+
+
+# --- scars: what has been done to a road (walaby, 2026-12-22: "like a scar on a leg has a story") ---
+## A mod's ways file may hold "_scars": {"sheet": a png beside it, "pictures": {name: [u0, v0, u1, v1]},
+## "scars": [{"picture", "at": [x, z], "size": [along, across] in metres, "turn" in degrees, "flip", "why"}]}.
+## Each is laid flat on the road it is on, under the road's own paint, and a square's are one draw a
+## sheet, faded out past SCAR_FADE metres. They have no body. tools/make_oxgate_scars.py writes Oxgate's.
+const SCAR_UP := 0.008           # above the road, and below its paint (0.012 and up)
+const SCAR_FADE := Vector2(110.0, 140.0)
+const SCAR_SHADER := """
+shader_type spatial;
+render_mode blend_mix, depth_draw_never, cull_disabled, shadows_disabled;
+uniform sampler2D sheet : source_color, filter_linear_mipmap_anisotropic, repeat_disable, hint_default_transparent;
+uniform vec2 fade = vec2(110.0, 140.0);
+varying float away;
+void vertex() {
+	vec4 v = MODELVIEW_MATRIX * vec4(VERTEX, 1.0);
+	away = length(v.xyz);
+	v.xyz *= 0.998;               // (a hair nearer the eye than the road under it, so far off the two never flicker)
+	POSITION = PROJECTION_MATRIX * v;
+}
+void fragment() {
+	vec4 c = texture(sheet, UV);
+	ALBEDO = c.rgb;
+	ROUGHNESS = 0.9;
+	ALPHA = c.a * (1.0 - smoothstep(fade.x, fade.y, away));
+}
+"""
+
+
+## The scars whose middles lie in square k or one beside it (a road along the edge of two squares
+## is drawn by one of them, both its sides).
+func scars_in(k: Vector2i) -> Array:
+	if _scars == null:
+		_scars = {}
+		var files: Dictionary = Mods.data("ways")
+		for f: String in files:
+			var given = files[f].get("_scars")
+			if not given is Dictionary:
+				continue
+			var path := Mods.dir_of(f.get_slice(":", 0)).path_join("ways").path_join(str(given.get("sheet", "")))
+			var pictures: Dictionary = given.get("pictures", {})
+			for e in given.get("scars", []):
+				if not e is Dictionary or not e.get("at") is Array or not e.get("size") is Array or e["at"].size() != 2 or e["size"].size() != 2:
+					push_warning("Ways: a scar in %s has no place or size" % f)
+					continue
+				var uv: Array = pictures.get(str(e.get("picture", "")), [])
+				if uv.size() != 4:
+					push_warning("Ways: a scar in %s has no picture called '%s'" % [f, e.get("picture", "")])
+					continue
+				var at := Vector2(float(e["at"][0]), float(e["at"][1]))
+				var cell := Vector2i(roundi(at.x / city.cell_size), roundi(at.y / city.cell_size))
+				if not _scars.has(cell):
+					_scars[cell] = []
+				(_scars[cell] as Array).append({"at": at, "half": Vector2(float(e["size"][0]), float(e["size"][1])) * 0.5, "turn": deg_to_rad(float(e.get("turn", 0.0))),
+					"flip": bool(e.get("flip", false)), "uv": uv, "sheet": path, "picture": str(e["picture"]), "why": str(e.get("why", ""))})
+	var out: Array = []
+	for i in range(-1, 2):
+		for j in range(-1, 2):
+			out.append_array(_scars.get(k + Vector2i(i, j), []))
+	return out
+
+
+## One scar into the job, if its middle is on this stretch: cut where the road's slope changes, so
+## that it lies on every facet of it. Points are [metres along, metres across, u, v].
+func _lay_scar(job: Dictionary, sc: Dictionary, st: Array, from: Vector2, right3: Vector3, paved: float, d0: float, d1: float) -> void:
+	var right := Vector2(right3.x, right3.z)
+	var ahead := Vector2(right.y, -right.x)      # (_right() is (-dz, dx): this is the stretch's own direction)
+	var mid: Vector2 = sc["at"] - from
+	if absf(mid.dot(right)) > paved or mid.dot(ahead) < d0 or mid.dot(ahead) >= d1:
+		return
+	var half: Vector2 = sc["half"]
+	var uv: Array = sc["uv"]
+	var poly: Array = []
+	for c: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+		var p: Vector2 = mid + (c * half).rotated(sc["turn"])
+		var v := -c.y if sc["flip"] else c.y
+		poly.append([p.dot(ahead), p.dot(right), lerpf(uv[0], uv[2], c.x * 0.5 + 0.5), lerpf(uv[1], uv[3], v * 0.5 + 0.5)])
+	var path := str(sc["sheet"])
+	if not job["scars"].has(path):
+		job["scars"][path] = {"v": PackedVector3Array(), "n": PackedVector3Array(), "u": PackedVector2Array()}
+	var mesh: Dictionary = job["scars"][path]
+	var lift := Vector3.UP * (SCAR_UP + (0.06 if scars_high else 0.0))
+	for n in range(1, st.size()):
+		var piece := _cut_poly(_cut_poly(poly, maxf(d0, st[n - 1][2]), 1.0), minf(d1, st[n][2]), -1.0)
+		for i in range(2, piece.size()):
+			for q: Array in [piece[0], piece[i - 1], piece[i]]:
+				var at := _station(st, q[0])
+				mesh["v"].append(at[0] + at[1] * float(q[1]) + lift)
+				mesh["n"].append(Vector3.UP)
+				mesh["u"].append(Vector2(q[2], q[3]))
+
+
+## What is left of a shape past `d` along the road (keep +1) or before it (-1).
+static func _cut_poly(poly: Array, d: float, keep: float) -> Array:
+	var out: Array = []
+	for i in poly.size():
+		var a: Array = poly[i]
+		var b: Array = poly[(i + 1) % poly.size()]
+		var ka: float = (a[0] - d) * keep
+		var kb: float = (b[0] - d) * keep
+		if ka >= 0.0:
+			out.append(a)
+		if (ka > 0.0 and kb < 0.0) or (ka < 0.0 and kb > 0.0):
+			var t := ka / (ka - kb)
+			out.append([d, lerpf(a[1], b[1], t), lerpf(a[2], b[2], t), lerpf(a[3], b[3], t)])
+	return out
+
+
+## The one material of a sheet's scars. Its picture is read on a worker thread (nothing shows till it
+## is in), and is a plain png a modder can paint over.
+func scar_material(path: String) -> ShaderMaterial:
+	if not _scar_materials.has(path):
+		var shader := Shader.new()
+		shader.code = SCAR_SHADER
+		var mat := ShaderMaterial.new()
+		mat.shader = shader
+		mat.set_shader_parameter("fade", SCAR_FADE)
+		_scar_materials[path] = mat
+		var box := {"image": null}
+		_scar_reads[path] = [WorkerThreadPool.add_task(func() -> void:
+			var file := ProjectSettings.globalize_path(path)
+			if FileAccess.file_exists(file):
+				var img := Image.load_from_file(file)
+				if img != null and not img.is_empty():
+					img.generate_mipmaps()
+					box["image"] = img
+			_scar_read.call_deferred(path), true, "scars " + path), box]
+	return _scar_materials[path]
+
+
+func _scar_read(path: String) -> void:
+	WorkerThreadPool.wait_for_task_completion(int(_scar_reads[path][0]))
+	var img: Image = _scar_reads[path][1]["image"]
+	_scar_reads.erase(path)
+	if img == null:
+		push_warning("Ways: no picture for the roads' scars at %s" % path)
+		return
+	_scar_materials[path].set_shader_parameter("sheet", ImageTexture.create_from_image(img))
+
+
+## Past the fade a square's scars are not drawn at all (measured from the square's middle, so half a square more).
+static func scar_range(mi: MeshInstance3D) -> void:
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.visibility_range_end = SCAR_FADE.y + 55.0
 
 
 func _finish_things(job: Dictionary) -> void:

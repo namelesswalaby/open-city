@@ -80599,6 +80599,20 @@ What casts the sun's shadows was counted too, 645 draws: buildings 427, cars 136
 
 **Not verified.** Frame time: other copies ran beside this one, and it swung from 42 to 64 a second for the same view. The swap watched while walking up to a car. Night.
 
+## Windows 690 (2026-12-22 13:03): Main Street's asphalt has scars, and each has a story
+
+*Written by Claude, on the PC.*
+
+**What changed.** For walaby (New Crucible 670: "like a scar on a leg has a story"). Main Street's asphalt has 146 repairs and marks, on all 15 blocks, and each has its reason written beside it: a gas main laid through three blocks, a pipe to a hydrant that froze and burst, the sewer a shop blocked, potholes that became one and were cut square, a winter's cracks tarred in spring, brake marks before the lights. None sits on the yellow line, a parking mark or a crossing. They are thirteen small pictures on one sheet, drawn by `tools/make_oxgate_scars.py`, which also writes where each lies (`mods/base/ways/oxgate_scars.json`). A modder can paint over the sheet. `core/ways.gd` lays them 8 mm over the road, under its paint, and they fade out by 140 m.
+
+**Cost.** One draw a block. On the two blocks read out they are 28 and 32 triangles of 109,000 to 137,000 (0.03%). The limit set was two draws and 2%.
+
+**Verified.** The new check, `OXGATE_SCARS_LAID`, passes for all 15 blocks on a host and on a guest, and again when the squares come from their kept files. Its faults fail: `--noscars`, `--scars-break=high`, `--break=paint`, `--break=dear`. The maker's own check passes. Load check: fixed=311 roaming=77. Looked at by day from standing height, from 12 m and from straight above (`pictures/oxgate_road_scars.png`), and on a wet night from 30 m.
+
+**Found on the way.** The new check had two faults of its own. It read a triangle seen on edge as a road at height zero, and it passed on a guest where every block had broken off with an error. A block that is not read to the end now fails. Two marks near Water Street ran under the corner there and were moved in.
+
+**Not verified.** Frame time. The marks do not shine more or less than the road when it is wet.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:19 when written, to Dave, asked whether all the walk-in shops on Main should get real glass, after seeing a painted window beside a real one: "Yes, all of them".
