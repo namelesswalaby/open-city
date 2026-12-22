@@ -42,6 +42,7 @@ import oc_build as oc
 FROM = 160.0                        # metres: where station_open.tscn, the first to do it, changes over
 GLASS = (0.14, 0.20, 0.24)          # the panes' colour by day as Oxgate's scenes give it to night_glass.gd (not the model's own)
 LIT, LAMP = 0.42, 0.6
+EDGE = 3                            # dots of its own edge round every piece, so its neighbour does not bleed in when the image shrinks
 RAYS = 3                            # so many rays across a dot of the image, squared
 INSIDE, SHADE = 45.0, 0.5          # how far in through an open doorway is looked, and how much darker that is painted
 WELD = 1e-3
@@ -328,7 +329,7 @@ class Far:
             flat.append((across, up, u0, v0, max(p[0] for p in q) - u0, max(p[1] for p in q) - v0, q))
         scale = most
         while True:                                       # the most dots a metre that fit
-            sizes = [(max(1, math.ceil(f[4] * scale)) + 2, max(1, math.ceil(f[5] * scale)) + 2) for f in flat]
+            sizes = [(max(1, math.ceil(f[4] * scale)) + 2 * EDGE, max(1, math.ceil(f[5] * scale)) + 2 * EDGE) for f in flat]
             at = self._pack(sizes, side, side)
             if at:
                 break
@@ -358,7 +359,7 @@ class Far:
         missed = total = 0
         uvs = []
         for (points, n, role, of, out, deep), (across, up, u0, v0, w, h, q), (pw, ph), (px, py) in zip(faces, flat, sizes, at):
-            nu, nv = pw - 2, ph - 2
+            nu, nv = pw - 2 * EDGE, ph - 2 * EDGE
             base = across * u0 + up * v0 + n * (Vector(points[0]).dot(n) + out)
             du, dv = across * (w / nu / RAYS), up * (h / nv / RAYS)
             into, reach = -n, out + deep
@@ -381,10 +382,10 @@ class Far:
             missed += ok.size - int(ok.sum())
             got[ok] /= hits[ok][:, None]
             got[~ok] = colour.get(role, (0.0, 0.0, 0.0)) + (1.0,) if role in colour or not ok.any() else np.append(got[ok][:, :3].mean(axis=0), 1.0)
-            full = np.pad(got, ((1, 1), (1, 1), (0, 0)), mode="edge")      # an edge of its own, so its neighbour does not bleed in
+            full = np.pad(got, ((EDGE, EDGE), (EDGE, EDGE), (0, 0)), mode="edge")      # an edge of its own, so its neighbour does not bleed in
             image[py:py + ph, px:px + pw] = full
             done[py:py + ph, px:px + pw] = True
-            uvs.append([((px + 1 + (a - u0) / max(w, 1e-6) * nu) / side, (py + 1 + (b - v0) / max(h, 1e-6) * nv) / side) for a, b in q])
+            uvs.append([((px + EDGE + (a - u0) / max(w, 1e-6) * nu) / side, (py + EDGE + (b - v0) / max(h, 1e-6) * nv) / side) for a, b in q])
         image[~done] = np.append(image[done][:, :3].mean(axis=0), 1.0)     # (what is left over: the mean, for the small copies of the image)
         print("OC_FAR %s: image %d, %.1f dots a metre, %.0f%% of it used, %.1f%% met nothing" % (self.name, side, scale, 100 * done.mean(), 100.0 * missed / total))
         image = np.clip(image, 0, 1) * 255

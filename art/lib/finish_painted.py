@@ -188,6 +188,25 @@ def convex(p, n):
     return all(np.dot(np.cross(p[(i + 1) % k] - p[i], p[(i + 2) % k] - p[(i + 1) % k]), n) > -1e-6 for i in range(k))
 
 
+PLAIN = {"door_in": "room door", "door_out": "glazed door", "door": "door wood", "plaster": "plaster wall", "buff_brick": "buff brick wall", "buff_dark": "dark brick wall",
+         "brick_new": "newer brick wall", "roof": "flat roof", "lino": "lino floor", "carpet": "carpet floor", "terrazzo": "terrazzo floor", "treads": "fire stair treads"}
+
+
+def called(key, taken):
+    """A piece's name on the guide, in plain words; those of one kind are told apart by a letter."""
+    if isinstance(key, str):
+        return PLAIN.get(key, key.replace("_", " "))
+    if key[0] in ("window", "window_in"):
+        kind = {"room": "bedroom window", "hall": "window", "shop": "shop window", "stair": "stair window"}.get(key[6] if len(key) > 7 else "", "window")
+        name = "%s %dx%d panes" % (kind + (" from inside" if key[0] == "window_in" else ""), key[3] + 1, key[4] + 1)
+    else:
+        words = [k for k in key[1:] if isinstance(k, str) and k != "long"]
+        name = "%s on %s" % ("lintel" if key[0] == "head" else "panel under window" if key[0] == "under" and len(words) > 1 and key[-1] is None else "sill",
+                             words[0].replace("_", " "))
+    n = taken[name] = taken.get(name, 0) + 1
+    return "%s %s" % (name, "ABCDEFGHIJKLMNOPQRSTUVWXYZ"[n - 1] if n < 27 else n)
+
+
 class Paints:
     """What each face asks for, then the sheets, then where each piece landed."""
 
@@ -205,23 +224,31 @@ class Paints:
             if os.environ.get("OC_PIECES"):
                 for key, v in want:
                     print("OC_PIECE", name, key if not v[3] else "STRIP " + str(key), round(v[0], 2), round(v[1], 2), "x%d" % v[4])
-            scale = 1.0
-            while True:
-                s = op.Sheet(w, h, seed=self.b.seed)
+            tall, scale = h, 1.0
+
+            def lay(ss):
+                t, taken = op.Sheet(w, tall, ss=ss, seed=self.b.seed), {}
+                for key, (mw, mh, fn, wrap, n) in want:
+                    if wrap:
+                        r = t.place(w, max(8, round(mh * px * cl.FINE.get(key, 1.0) * min(1.0, scale * 1.1))), w / (40.0 * cl.FINE.get(key, 1.0)), mh, wrap=True, name=called(key, taken))
+                    else:
+                        r = t.place(max(6, min(w - 16, round(mw * px * scale))), max(6, round(mh * px * scale)), mw, mh, name=called(key, taken))
+                    self.got[(name, key)] = r
+                return t
+            while True:                                                 # as fine as fits; under 33 dots a metre a taller sheet is better
                 try:
-                    for key, (mw, mh, fn, wrap, n) in want:
-                        if wrap:
-                            self.got[(name, key)] = s.place(w, max(8, round(mh * px * cl.FINE.get(key, 1.0) * min(1.0, scale * 1.1))), w / 40.0, mh, wrap=True)
-                        else:
-                            self.got[(name, key)] = s.place(max(6, min(w - 8, round(mw * px * scale))), max(6, round(mh * px * scale)), mw, mh)
+                    lay(1).pack()
                     break
-                except (ValueError, RuntimeError, AssertionError):
-                    scale *= 0.94
-                    if scale < 0.35:
+                except ValueError:
+                    scale *= 0.95
+                    if px * scale < 33 and tall < h * 1.25:
+                        tall, scale = int(h * 1.25), 1.0
+                    elif scale < 0.35:
                         raise ValueError("%s: too much for one sheet" % name)
+            s = lay(4)
             for key, (mw, mh, fn, wrap, n) in want:
                 fn(self.got[(name, key)])
-            print("OC_SHEET %s: %d pieces at %.0f pixels a metre" % (name, len(want), px * scale))
+            print("OC_SHEET %s: %d x %d, %d pieces at %.0f pixels a metre" % (name, w, tall, len(want), px * scale))
             s.save(path[name])
             out[name] = s
         return out
@@ -311,7 +338,7 @@ def run(b, notes, middle, shots, zoom):
     for along, at, s, u0, u1, y0, y1, role, rects in b.planes:
         mine = {f[4] for f in b.levels for g in ((f[:4] if along == "x" else (*f[2:4], *f[:2])),) if min(u1, g[1]) - max(u0, g[0]) > 0.5 and g[2] - 0.4 < at < g[3] + 0.4}
         cuts = [y0] + [y for y in sorted(mine) if y0 + 0.05 < y < y1 - 1.0] + [y1] if role == "plaster" else [y0, y1]
-        walls += [(along, at, s, u0, u1, a, c, role, [r for r in rects if r[2] < c - 0.01 and r[3] > a + 0.01]) for a, c in zip(cuts, cuts[1:])]
+        walls += [(along, at, s, u0, u1, a, c - (0.02 if c < y1 else 0.0), role, [r for r in rects if r[2] < c - 0.01 and r[3] > a + 0.01]) for a, c in zip(cuts, cuts[1:])]
     for along, at, s, u0, u1, y0, y1, role, rects in walls:
         keep = []
         for r in rects:
@@ -390,7 +417,7 @@ def run(b, notes, middle, shots, zoom):
     for p, n, u, v, role, foot, what, sheet in kept:
         flip = False
         mat = sheet
-        if what is not None and what[0] != "role":
+        if what is not None and what[0] not in ("role", "shutter"):
             w, h = np.ptp(p @ u), np.ptp(p @ v)
             sort = what[0]
             if sort in ("window", "window_in"):
@@ -475,6 +502,8 @@ def run(b, notes, middle, shots, zoom):
                 return
             for i in range(1, len(p) - 1, 2):
                 q = [p[0], p[i], p[i + 1], p[min(i + 2, len(p) - 1)]]
+                if k[0] == "p" and isinstance(k[1], tuple) and k[1][0] != "window":
+                    skin.thin.add(len(skin.quads))
                 skin.quad_uv(q, [uv(x) for x in q], role=mat)
         r = P.got[(sheet, k[1])]
         a, c = p @ u, p @ v
@@ -483,31 +512,33 @@ def run(b, notes, middle, shots, zoom):
             t0, t1 = c.min(), c.max()
             rows = []
             if base:
-                y = t0
-                while y < t1 - 1e-5:
-                    s = y - foot if y - foot < H - 1e-4 else 2.2
-                    hi = min(t1, y + H - s)
-                    rows.append((y, hi, s))
-                    y = hi
+                if t1 - foot <= H + 1e-4:
+                    rows.append((t0, t1, t0 - foot, 1.0))
+                else:                                                   # a taller wall: its foot as painted, then plain paint drawn out to the top
+                    y = max(t0, foot + 2.2)
+                    if y > t0 + 1e-4:
+                        rows.append((t0, min(y, t1), t0 - foot, 1.0))
+                    if y < t1 - 1e-4:
+                        rows.append((y, t1, 2.05, min(1.0, 0.5 / (t1 - y))))
             else:
                 s = (t0 % cl.COURSE)
                 room = int((H - s - (t1 - t0)) / cl.COURSE + 1e-6)
                 if room >= 0:
-                    rows.append((t0, t1, s + cl.COURSE * int((math.sin(t0 * 12.9898) * 43758.5453) % 1 * (room + 1))))
+                    rows.append((t0, t1, s + cl.COURSE * int((math.sin(t0 * 12.9898) * 43758.5453) % 1 * (room + 1)), 1.0))
                 else:
                     y = t0
                     while y < t1 - 1e-5:
                         hi = min(t1, y + H - s)
-                        rows.append((y, hi, s))
+                        rows.append((y, hi, s, 1.0))
                         y, s = hi, 0.0
             pieces = [p] if len(p) <= 4 or convex(p, n) else [p[list(t)] if np.dot(np.cross(p[t[1]] - p[t[0]], p[t[2]] - p[t[0]]), n) > 0 else p[list(t)[::-1]]
                                                               for t in tessellate_polygon([[Vector(q) for q in p]])] if len(rows) > 1 else [p]
-            for y0, y1, s in rows:
+            for y0, y1, s, grow in rows:
                 slide = op.BRICK * int((math.sin(y0 * 78.233 + n[0] * 3 + n[2] * 5) * 43758.5453) % 1 * 60)
                 for piece in pieces:
                     q = clip(piece, v, y0, y1) if len(rows) > 1 else piece
                     if q is not None:
-                        lay(q, lambda x, y0=y0, s=s, slide=slide: r.uv(x @ u + slide, x @ v - y0 + s, x @ u + slide, x @ v - y0 + s)[:2])
+                        lay(q, lambda x, y0=y0, s=s, slide=slide, grow=grow: r.uv(x @ u + slide, (x @ v - y0) * grow + s, x @ u + slide, (x @ v - y0) * grow + s)[:2])
         else:
             a0, c0, w, h = a.min(), c.min(), np.ptp(a), np.ptp(c)
             if k[0] == "g":                                             # a grain keeps its size, runs the long way

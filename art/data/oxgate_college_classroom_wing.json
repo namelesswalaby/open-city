@@ -1,93 +1,74 @@
 {
+  "bytes": 1057440,
+  "triangles_drawn": 5149,
+  "surfaces_drawn": 4,
+  "triangles_solid": 2904,
+  "vertices_drawn": 10435,
+  "images": [
+    {
+      "size": [
+        1024,
+        1280
+      ],
+      "png_bytes": 302032,
+      "video_memory_rgba8_kb": 6827,
+      "video_memory_bc1_kb": 853
+    },
+    {
+      "size": [
+        1024,
+        1024
+      ],
+      "png_bytes": 144183,
+      "video_memory_rgba8_kb": 5461,
+      "video_memory_bc1_kb": 683
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ],
+    "glass": [
+      1,
+      1,
+      1
+    ],
+    "inside": [
+      1,
+      1,
+      1
+    ],
+    "lamp": [
+      1,
+      1,
+      1
+    ]
+  },
   "model": "oxgate_college_classroom_wing",
   "file": "mods/base/models/oxgate_college_classroom_wing.glb",
-  "bytes": 843032,
   "blender": "5.3.0",
-  "built": "2026-12-22",
-  "build_seconds": 0.13,
-  "triangles": 15234,
+  "notes": "Oxgate's second college, the classroom wing. 30 x 70 m, two storeys, flat roofs at 7.9 m, 1958: buff brick, aluminium ribbon windows, blue-green panels. Way in at the south end (+Z) through a 2.2 m door into a two-storey glass hall with an open stair; also from the court, the north end and the laboratories. One room deep, the corridor along the court. A wedge-shaped lecture theatre with stepped seats, laboratories with flues, a second stair at the north, a lift shaft of 1991 (its doors are shut). Blank sign boards (sign_panel).",
   "size_m": [
     29.95,
     70.0,
     11.9
   ],
-  "roles": [
-    "aluminium",
-    "bark",
-    "brick_new",
-    "buff_brick",
-    "buff_dark",
-    "ceiling",
-    "chalkboard",
-    "concrete",
-    "door",
-    "glass",
-    "hedge",
-    "iron",
-    "lamp",
-    "leaves",
-    "lino",
-    "panel",
-    "panel_new",
-    "paving",
-    "plaster",
-    "roof",
-    "seat",
-    "sign_panel",
-    "wood"
-  ],
-  "notes": "Oxgate's second college, the classroom wing. 30 x 70 m, two storeys, flat roofs at 7.9 m, 1958: buff brick, aluminium ribbon windows, blue-green panels. Way in at the south end (+Z) through a 2.2 m door into a two-storey glass hall with an open stair; also from the court, the north end and the laboratories. One room deep, the corridor along the court. A wedge-shaped lecture theatre with stepped seats, laboratories with flues, a second stair at the north, a lift shaft of 1991 (its doors are shut). Blank sign boards (sign_panel).",
-  "markers": [],
-  "parts": [
-    {
-      "name": "oxgate_college_classroom_wing",
-      "hangs_from": null,
-      "joint_m": [
-        0,
-        0,
-        0
-      ],
-      "lean_deg": 0.0,
-      "triangles": 12330,
-      "roles": [
-        "concrete",
-        "lino",
-        "panel",
-        "buff_brick",
-        "panel_new",
-        "plaster",
-        "glass",
-        "aluminium",
-        "sign_panel",
-        "door",
-        "iron",
-        "wood",
-        "buff_dark",
-        "seat",
-        "chalkboard",
-        "ceiling",
-        "roof",
-        "brick_new",
-        "lamp",
-        "paving",
-        "hedge",
-        "bark",
-        "leaves"
-      ]
+  "nodes": {
+    "oxgate_college_classroom_wing": {
+      "triangles": 1848,
+      "surfaces": 2
     },
-    {
-      "name": "solid-colonly",
-      "hangs_from": null,
-      "joint_m": [
-        0,
-        0,
-        0
-      ],
-      "lean_deg": 0.0,
-      "triangles": 2904,
-      "roles": [
-        "buff_brick"
-      ]
+    "oxgate_college_classroom_wing_inside": {
+      "triangles": 3301,
+      "surfaces": 2
     }
-  ]
+  }
 }

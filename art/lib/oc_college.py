@@ -388,6 +388,20 @@ def screen():
     return picture(1.0, 1.0, f)
 
 
+def panels(c):
+    """Insulated panels screwed up where glass was: joints, screws, rust under them, a tag nobody cleaned off."""
+    def f(r):
+        r.fill(c)
+        r.mottle(1.2, 0.8, 0.06)
+        for x in np.arange(0, r.mw + 0.1, 1.0):
+            r.shade(r.box(x - 0.02, 0, x + 0.02, r.mh), op.SOOT, 0.7)
+            for y in (0.15, 0.75, 1.35, 1.95):
+                r.fill("#5d5a52", r.oval(x + 0.08, y, 0.018, 0.018))
+                r.drip(x + 0.08, y, 0.22, 0.02, op.RUST, 0.5)
+        r.drip(1.4, 2.1, 0.9, 0.3, op.STAIN, 0.3)
+    return picture(4.0, 2.1, f)
+
+
 def vent(c):
     """A louvred vent in its frame."""
     def f(r):
@@ -427,7 +441,7 @@ def clock(ring, face):
         for t, n, w in ((2 * math.pi * 50 / 60, 0.70, 0.045), (2 * math.pi * (4 + 50 / 60) / 12, 0.44, 0.065)):
             r.fill("#1d2022", r.line(1 - 0.12 * math.sin(t), 1 - 0.12 * math.cos(t), 1 + n * math.sin(t), 1 + n * math.cos(t), w))
         r.fill("#1d2022", r.oval(1.0, 1.0, 0.05, 0.05))
-        r.drip(0.8, 1.2, 0.18, 0.4, 0.35)
+        r.drip(0.8, 0.3, 0.3, 0.12, op.STAIN, 0.35)
     return picture(2.0, 2.0, f)
 
 
@@ -924,7 +938,8 @@ class Painted(Hall):
             self.quad([at(u0, y - rise, lo), at(u0, y - rise, hi), at(u0, y, hi), at(u0, y, lo)], material, at(-sign, 0, 0))
             self.quad([at(u0, y, lo), at(u0, y, hi), at(u1, y, hi), at(u1, y, lo)], material, UP)
         for c, s in ((lo, -1), (hi, 1)):
-            self.quad([at(start, y0 - 0.2, c), at(end, y1 - 0.2, c), at(end, y1, c), at(end - sign * run / n, y1, c), at(start, y0 + rise, c)], material, at(0, 0, s))
+            e = end + sign * 0.004                                             # a hair into the landing, so the two never share an edge
+            self.quad([at(start, y0 - 0.2, c), at(e, y1 - 0.2, c), at(e, y1, c), at(end - sign * run / n, y1, c), at(start, y0 + rise, c)], material, at(0, 0, s))
         self.quad([at(start, y0 - 0.2, lo), at(start, y0 - 0.2, hi), at(end, y1 - 0.2, hi), at(end, y1 - 0.2, lo)], "ceiling", -UP)
         return end
 

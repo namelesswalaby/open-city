@@ -8,7 +8,7 @@ share, the worst of six views from 160 m at 1080 lines; "colour" is the mean dif
 
 | Model | Near triangles | Near surfaces | Far triangles | Far surfaces | Image | Far file | Outline, worst view | Colour off |
 |---|---|---|---|---|---|---|---|---|
-| `oxgate_college_classroom_wing` | 12,330 | 23 | 132 | 1 | 512 | 24 KB | 94.4% | 2.3% |
+| `oxgate_college_classroom_wing` | 5,149 | 4 | 132 | 1 | 512 | 128 KB | 94.3% | 2.2% |
 | `oxgate_college_dorm_north` | 7,141 | 4 | 160 | 1 | 512 | 165 KB | 99.3% | 2.3% |
 | `oxgate_college_dorm_west` | 6,644 | 4 | 126 | 1 | 512 | 145 KB | 98.4% | 3.2% |
 | `oxgate_college_library` | 10,480 | 29 | 174 | 1 | 512 | 30 KB | 98.5% | 1.8% |

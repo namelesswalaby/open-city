@@ -18,7 +18,10 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.dont_write_bytecode = True
-from oxgate_college_main_hall import COLOURS as MAIN, Hall, door, win
+sys.path.insert(0, os.path.join(HERE, "lib"))
+import oc_college as cl
+from oc_college import Painted
+from oxgate_college_main_hall import COLOURS as MAIN, door, win
 
 NAME = "oxgate_college_classroom_wing"
 COLOURS = {k: MAIN[k] for k in ("buff_brick", "buff_dark", "concrete", "glass", "roof", "plaster", "ceiling", "lino", "wood", "chalkboard", "iron", "lamp", "hedge", "sign_panel")}
@@ -52,12 +55,11 @@ def bar(b):
         for y in (Y0, Y1):
             if (i, y) in ((2, Y0), (5, Y1)):                      # half the glass gone to panels
                 ops.append(win(m - w / 4, w / 2, y + 0.9, y + 3.0, bars=2, rails=0))
-                b.box((WX + 0.1, y + 1.95, m + w / 4), (0.3, 2.1, w / 2), "panel_new")
+                b.box((WX - 0.03, y + 1.95, m + w / 4), (0.04, 2.1, w / 2), "panel_new", faces={"left": "panel_new"})
             elif (i, y) == (0, Y0):                               # the boiler room: a high window
                 ops.append(win(m, 3.0, 2.1, 3.0, bars=1, rails=0))
             else:
-                ops.append(win(m, w, y + 0.9, y + 3.0, bars=max(3, round(w / 1.5)), rails=1))
-                b.box((WX - 0.03, y + 0.47, m), (0.1, 0.74, w), "panel")
+                ops.append(win(m, w, y + 0.9, y + 3.0, bars=max(3, round(w / 1.5)), rails=1) + (dict(panel=("panel", 0.76), runs=0.1),))
         if i:
             b.box((WX - 0.12, RF / 2, a), (0.34, RF, 0.5), "buff_brick")
     b.face("z", WX + T / 2, -1, N, S, Y0, RF, "buff_brick", ops, thick=T)
@@ -89,7 +91,7 @@ def glass_hall(b):
     b.beam((3.3, 0.0, 34.85), (3.0, 2.86, 34.7), 0.12, 0.12, "iron", solid=True)
     b.box((1.4, 3.28, 34.85), (3.4, 0.4, 0.06), "sign_panel")
     b.bench(4.2, 31.4, 2.4, along="z", y=Y0)
-    b.box((-4.3, 1.7, 29.2), (0.06, 1.1, 2.4), "sign_panel")                 # the notice board
+    b.box((-4.3, 1.7, 29.2), (0.06, 1.1, 2.4), "sign_panel", faces={"right": "notices"})                 # the notice board
 
 
 def theatre(b):
@@ -111,6 +113,7 @@ def theatre(b):
     b.box((x1 + 0.05, 4.4, 13.6), (0.14, 3.4, 8.0), "buff_dark")           # a panel of brick laid proud
     b.slab([(x0, n0 - 0.4), (x1 + 0.4, n1 - 0.45), (x1 + 0.4, s1 + 0.45), (x0, s0 + 0.4)], h0, h1, "concrete", solid=True,
            top_y=[h0 + 0.3, h1 + 0.38, h1 + 0.38, h0 + 0.3], bottom_y=[h0 - 0.02, h1 + 0.06, h1 + 0.06, h0 - 0.02])
+    b.levels.append((x0, x1 + 0.5, n1, s1, Y0 + 1.9))                         # its back wall stands on the top step
     # its floor: flat by the board, then broad steps up to the back door
     b.slab([(x0, n0 + 0.2), (3.6, north(3.6) + 0.2), (3.6, south(3.6) - 0.2), (x0, s0 - 0.2)], -0.5, Y0, "lino", solid=True)
     n, step = 6, 1.5
@@ -126,9 +129,9 @@ def theatre(b):
         for lo, hi in ((za + 0.25, 10.7), (12.1, 21.7), (23.1, zc - 0.25)):
             zm, w = (lo + hi) / 2, hi - lo
             b.box((a + 0.95, y + 0.23, zm), (0.42, 0.46, w), "seat", solid=True)
-            b.box((a + 1.13, y + 0.68, zm), (0.07, 0.5, w), "seat")
-            b.box((a + 0.42, y + 0.72, zm), (0.38, 0.05, w), "wood")
-            b.box((a + 0.27, y + 0.36, zm), (0.06, 0.7, w), "wood")
+            b.box((a + 1.13, y + 0.68, zm), (0.07, 0.5, w), "seat", faces={"front": "none", "back": "none"})
+            b.box((a + 0.42, y + 0.72, zm), (0.38, 0.05, w), "wood", faces={"front": "none", "back": "none", "bottom": "none"})
+            b.box((a + 0.27, y + 0.36, zm), (0.06, 0.7, w), "wood", faces={"front": "none", "back": "none", "top": "none"})
             b.hit((a + 0.42, y + 0.37, zm), (0.4, 0.74, w))
     for zz in (11.4, 22.4):                                              # what a player walks up in the aisles
         b.slab([(2.1, zz - 0.65), (2.1, zz + 0.65), (11.1, zz + 0.65), (11.1, zz - 0.65)], 0.0, 1.0, b.first, solid=True, seen=False,
@@ -192,8 +195,6 @@ def floors_and_rooms(b):
         for z in cross:
             b.wall("x", z, WX + T, KX, top, "plaster", bottom=y)
         b.wall("z", KX, N + T, S - T, top, "plaster", gaps=[(z, 1.1, y, y + 2.25) for z in doors], bottom=y)
-        for z in doors:
-            b.box((KX, y + 2.31, z), (0.2, 0.12, 1.3), "door")
         b.lights([(-2.8, z) for z in (-30.0, -14.0, -2.0, 13.0, 24.0)], top, 0.3, 2.0)
         top = min(top, RF - 0.2)
         b.wall("z", 2.55, -24.98, LS - T, top, "plaster", bottom=y)           # the north stair's walls
@@ -211,10 +212,10 @@ def floors_and_rooms(b):
     b.table(-9.6, 26.0, 3.0, 1.4, Y0)                                         # the staff room, south end
     for x in (-10.4, -8.8):
         b.chair(x, 25.0, Y0, "+z", "seat")
-    b.box((-13.4, 0.95, 32.2), (1.2, 1.8, 0.7), "panel", solid=True)
+    b.box((-13.4, 0.95, 32.2), (1.2, 1.8, 0.7), "panel", solid=True, faces={"back": "machine", "front": "machine"})
     b.table(-2.7, -30.4, 0.6, 3.0, Y1)
     for z, w in ((-22.6, 5.6), (-13.4, 3.8), (4.2, 4.2), (13.4, 6.0)):      # lockers, where there is no door
-        b.box((KX + 0.29, 0.95, z), (0.42, 1.8, w), "panel", solid=True)
+        b.box((KX + 0.29, 0.95, z), (0.42, 1.8, w), "panel", solid=True, faces={"right": "lockers", "left": "lockers"})
 
 
 def court(b):
@@ -232,7 +233,11 @@ def court(b):
 
 
 def build():
-    b = Hall(NAME, COLOURS, "buff_brick")
+    paint = {"notices": cl.notices(), "lockers": cl.lockers(COLOURS["panel"][0]), "machine": cl.machine("#4f8079"), "panel_new": cl.panels(COLOURS["panel_new"][0])}
+    e = 0.1
+    b = Painted(NAME, COLOURS, "buff_brick", seed=58, paint=paint, window="hall",
+                indoors=[(WX + e, EX - e, N + e, S - e, -0.1, RF - 0.05), (KX + e, HX1 - 0.15, HN + e, HS - 0.15, -0.1, RF + 0.05), (EX - 0.2, LX1 - e, LN + e, LS - e, -0.1, RF - 0.05),
+                         (EX - 0.2, 12.95, 7.4, 26.6, -0.1, 7.1)])
     b.look.update(frame="aluminium", sill=None, head=None)
     for x0, x1, z0, z1 in ((WX, EX, N, S), (KX, HX1, S, HS), (EX, HX1, HN, S), (EX, LX1, LN, LS)):
         b.box(((x0 + x1) / 2, (Y0 - 1.5) / 2, (z0 + z1) / 2), (x1 - x0, Y0 + 1.5, z1 - z0), "concrete", solid=True, faces={"top": "lino"})
