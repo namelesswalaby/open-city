@@ -1,0 +1,28 @@
+{
+  "id": "gullys",
+  "notes": "Gully's (Elm Street Center, oxgate_strip_3e): a meal ordered at the counter is cooked, brought to a booth held for whoever ordered it, eaten seated there, and left on the table. Read by mods/base/scripts/gullys_meal.gd. Places are in the cafe's own metres (art/oxgate_gullys.py: the counter's front at z 0.11, the booth tables at x -4.45 and 4.45, z 1.6, 4.2 and 6.8). Times are seconds.",
+  "block": "base:oxgate_strip_3e",
+  "cafe": "OutFastFoodGullys",
+  "meal": "Gully Basket",
+  "counter": [-0.1, 0.0, 0.75],
+  "order_reach": 1.4,
+  "voice": [0.0, 1.9, -0.7],
+  "booths": [[-4.45, 1.6], [4.45, 1.6], [-4.45, 4.2], [4.45, 4.2], [-4.45, 6.8], [4.45, 6.8]],
+  "bench": {"z": 0.56, "y": 0.5, "x": 0.28},
+  "table_y": 0.86,
+  "cook": 6.0,
+  "bites": 5,
+  "bite_every": 2.0,
+  "away": 16.0,
+  "clear_after": 900.0,
+  "colours": {"tray": [0.62, 0.06, 0.03], "bun": [0.82, 0.55, 0.24], "patty": [0.30, 0.15, 0.08], "fries_box": [0.85, 0.08, 0.05], "fries": [0.98, 0.78, 0.30], "cup": [0.95, 0.93, 0.86], "paper": [0.92, 0.90, 0.82], "card": [0.97, 0.80, 0.25]},
+  "lines": {
+    "ordered": "One Gully Basket! Take booth %d, hon, we'll bring it out.",
+    "served": "Basket for booth %d, there you go.",
+    "eating": "Good, right? Gull sauce is the secret.",
+    "eaten": "All done? Leave the tray, we've got it.",
+    "busy": "Hold on, booth %d's basket is still coming.",
+    "left": "Booth %d walked off. Tray's staying till close.",
+    "back": "Back again? Booth %d's just as you left it."
+  }
+}

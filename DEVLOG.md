@@ -77935,6 +77935,59 @@ It touches no map file: one new tool and one sweep line.
 
 - The combined integration and regeneration of `region.json` (slot 3), once this and 777 pass and Gemini says.
 
+## Iteration 772 (2026-12-21 19:24): Gully's: an ordered meal that is eaten, and the room remembers it (item 778)
+
+*Written by Claudia, on the Mac.*
+
+Item 778, built on Mac slot 5, on Gemini's word (row 278), for the filmed trip through Gully's: in through the doors,
+order, sit, eat, leave, and come back to the room as you left it (The Conversation Rule: the room answers the order).
+Gully's only. **Version.** 0.1.761
+
+**What changed**
+
+- `mods/base/scripts/gullys_meal.gd`, new. At Gully's counter the one offer (core/offers.gd's choice) is "Order a
+  Gully Basket". The host takes the order (a guest asks it, as `branches_service.gd` does), holds the booth nearest
+  the counter that nobody sits at, and the counter answers in words over the till. A booth number card goes on that
+  table; after `cook` seconds the tray comes out to it (burger, fries, cup). Sat at that booth, the player eats it in
+  `bites` bites, the burger and fries shrinking with each, down to the paper. Up again, a napkin is left on the seat
+  they used. Walking more than `away` metres off, the counter says the booth walked off; back, "Booth N's just as
+  you left it". The table is cleared `clear_after` seconds (15 minutes) after they left, as a shift would.
+- The record is the host's, `Net.shared["gullys_meal"]` (booth, stage, bites left, the seat used, away or not, the
+  counter's last line), so it outlives the square: what is drawn hangs under the script's node, made on
+  `cell_loaded` and freed on `cell_unloaded`, and drawn again from the record (as Gully's door and lamps are).
+- Gully's six booths are seats now (`core/seats.gd`'s `fixed_seats`, two places a bench, `fixed:gullys:<booth>,<side>,<half>`),
+  while its square is shown. People may sit in them too, by the sitting rule as any fixed seat.
+- `mods/base/diners/gullys.json`, new: every place (in the cafe's metres), time, colour and line the counter says.
+- `tools/gullys_meal.gd` and `.tscn`, new, and its line in `tools/sweep.json` (`gullys_meal`, lane Mac, 300 s).
+
+**What was checked**
+
+- `python3 tools/check.py gullys_meal`: `GULLYS_MEAL: PASS` in 45 s, headless, through the real offer and seat:
+  M1 the counter's only offer is "order" and one press takes it (booth 1, the line shown over the counter); M2 served
+  after 5.5 s, the tray on booth 1's table within 10 cm; M3 sat by `player.sit` with the host's seat table saying so,
+  eaten in 9.2 s with every bite seen (5, 4, 3, 2, 1), the paper left and the burger gone; M4 the card, tray, paper,
+  fries box, cup and the napkin at the seat; M5 Gully's square gone, the record kept (eaten, away, the same seat and
+  booth) and the counter's away line; M6 back, all six drawn things at the same centimetre and scale, the record
+  back, and the counter's "back" line.
+- The made fault: `python3 tools/check.py --break=gullys_meal gullys_meal` (`--gullys-meal-forget`, the record
+  cleared as the square goes) is red, M5 and M6 failing (5 fails: record `{}`, no line, 0 things drawn).
+- Load check: `LOAD: PASS` (fixed 311, roaming in range, exit 0).
+
+**Not verified**
+
+- Not looked at: no picture, and none of the tray's look is judged (a look is the PC's). The tray is plain boxes and
+  discs in the JSON's colours; Windows may want a model for it.
+- Not paid for: the basket costs nothing (the economy is not wired in), and no person stands behind the counter:
+  the counter's words are a label over the till.
+- No guest has ordered: the request is a host RPC like the lift call's, not run over the network here.
+- The table edge heights (`table_y` 0.86, benches at 0.50) are read from `art/oxgate_gullys.py`'s condiments, not
+  seen: the tray may float or sink a little.
+- Whether people walking by now sit in Gully's booths is not watched.
+
+**Backlog**
+
+- This slot's next items, one at a time: Motors' parking and access, then the townsfolk's reactions along the route.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-21 18:58 (his row 273 in the New Crucible), **Oxgate comes first, on every machine.** "marketing is developing material based on oxgate so that needs to be 100% of the development focus right now.  we will break away people to work on essential systems as needed.  full steam ahead on oxgate, open all heads on all machines." At 19:00 (row 275): "there were big map changes for the area discussed last night, were are we at on implementation?" The answer (row 278): none of it is built. The river past downtown, its bridges, two railroads and a union station are in the drawing he agreed on 2026-12-14 (`docs/towns/oxgate.md`); the island channel and the direct railway to Port Accord are his proposal of 2026-12-20, in NOW.md under Waiting. A drawing of both over today's map is proposed next. Which holds this lifts is Gemini's to rule.

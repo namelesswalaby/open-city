@@ -537,6 +537,7 @@
     {"name": "growth", "cmd": ["python3", "tools/check_ways.py", "--growth"], "pass": "^GROWTH: PASS", "secs": 60, "lane": "PC", "break": ["--break=G1", "--break=G2", "--break=G3", "--break=G5", "--break=G6"]},
     {"name": "gullys_door", "godot": ["tools/gullys_door.tscn"], "args": ["--solo", "--map=base:region", "--gullys-door-only=walk"], "pass": "^GULLYS_DOOR: PASS", "fail": "Parse Error|GULLYS_DOOR FAIL|GULLYS_DOOR: FAIL", "secs": 240, "lane": "PC", "break": ["--gullys-door-stuck", "--gullys-door-slow", "--gullys-door-stranger", "--gullys-door-shuts"]},
     {"name": "gullys_door_reload", "godot": ["tools/gullys_door.tscn"], "args": ["--solo", "--map=base:region", "--gullys-door-only=reload"], "pass": "^GULLYS_DOOR: PASS", "fail": "Parse Error|GULLYS_DOOR FAIL|GULLYS_DOOR: FAIL", "secs": 180, "lane": "PC", "break": ["--break", "--gullys-door-decoy"]},
+    {"name": "gullys_meal", "godot": ["tools/gullys_meal.tscn"], "args": ["--solo", "--map=base:region"], "pass": "^GULLYS_MEAL: PASS", "fail": "Parse Error|GULLYS_MEAL FAIL|GULLYS_MEAL: FAIL", "secs": 300, "lane": "Mac", "break": ["--gullys-meal-forget"]},
     {"name": "metro_car", "cmd": ["python3", "tools/check_metro_car.py"], "pass": "^METROCAR: PASS", "secs": 60, "lane": "PC", "break": ["--break=leaf", "--break=floor"]},
 
     {"name": "junctions", "off": "about 160 s for each kind and pick, run one at a time by hand (CONTRIBUTING.md); a sweep of every one is longer than a build lasts", "args": ["--host", "--junctions", "--map=base:region"], "pass": "^JUNCTIONS: PASS"},
