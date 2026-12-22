@@ -9,7 +9,7 @@
 script = ExtResource("block")
 title = "Saddler Street, Oxgate's south side"
 ground_color = Color(0.36, 0.42, 0.27, 1)
-more = {"roads": false, "pavement_ring": false, "land_ground": true, "paint_reach": 50, "scatter": [{"models": ["models/tree_oak.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "kind": "tree", "count": 2, "area": [33.0, -33.0, 46.0, -22.0], "gap": 4.5, "seed": 600, "height": [6, 11], "clear": []}, {"models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "kind": "tree", "count": 2, "area": [-31.0, -33.0, -18.0, -22.0], "gap": 4.5, "seed": 601, "height": [6, 11], "clear": []}, {"models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "kind": "tree", "count": 3, "area": [1.0, 9.0, 14.0, 20.0], "gap": 4.5, "seed": 602, "height": [6, 11], "clear": []}, {"models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "kind": "tree", "count": 1, "area": [-15.0, 23.0, -2.0, 34.0], "gap": 4.5, "seed": 603, "height": [6, 11], "clear": []}, {"models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "kind": "tree", "count": 1, "area": [33.0, -19.0, 46.0, -8.0], "gap": 4.5, "seed": 604, "height": [6, 11], "clear": []}], "paths": {"pavement": [[-41.0, 0, 41.0], [41.0, 0, 41.0]]}}
+more = {"roads": false, "pavement_ring": false, "land_ground": true, "paint_reach": 50, "scatter": [{"models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "kind": "tree", "count": 3, "area": [1.0, -5.0, 14.0, 6.0], "gap": 4.5, "seed": 600, "height": [6, 11], "clear": []}, {"models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "kind": "tree", "count": 3, "area": [33.0, 23.0, 46.0, 34.0], "gap": 4.5, "seed": 601, "height": [6, 11], "clear": []}, {"models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "kind": "tree", "count": 3, "area": [17.0, 9.0, 30.0, 20.0], "gap": 4.5, "seed": 602, "height": [6, 11], "clear": []}, {"models": ["models/tree_oak.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "kind": "tree", "count": 2, "area": [-31.0, -5.0, -18.0, 6.0], "gap": 4.5, "seed": 603, "height": [6, 11], "clear": []}, {"models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "kind": "tree", "count": 3, "area": [-15.0, 23.0, -2.0, 34.0], "gap": 4.5, "seed": 604, "height": [6, 11], "clear": []}], "paths": {"pavement": [[-41.0, 0, 41.0], [41.0, 0, 41.0]]}}
 metadata/walks = []
 metadata/ways_out = []
 metadata/_about = "A square of Oxgate's south side (docs/towns/oxgate_town.md). Written by tools/make_oxgate_south.py: do not edit by hand."
@@ -21,6 +21,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 41)
 script = ExtResource("paint")
 size = Vector2(100, 4)
 color = Color(0.553, 0.553, 0.533, 1)
+
+[node name="PathDown_69_89" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -44.2, 0, -5.5)
+script = ExtResource("paint")
+size = Vector2(2.4, 89)
+color = Color(0.64, 0.63, 0.59, 1)
 
 [node name="Buildings" type="Node3D" parent="."]
 

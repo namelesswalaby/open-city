@@ -1,0 +1,35 @@
+{
+  "bytes": 51416,
+  "triangles_drawn": 204,
+  "surfaces_drawn": 1,
+  "triangles_solid": 300,
+  "vertices_drawn": 408,
+  "images": [
+    {
+      "size": [
+        256,
+        256
+      ],
+      "png_bytes": 15416,
+      "video_memory_rgba8_kb": 341,
+      "video_memory_bc1_kb": 43
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_picnic_table_painted",
+  "file": "mods/base/models/oxgate_picnic_table_painted.glb",
+  "blender": "5.3.0",
+  "notes": "The painted municipal park picnic table: five-plank cedar top with one newer replacement plank, accessible east overhang, shorter side benches, green pipe walk-through frame, umbrella collar and brass tag. One role, `painted`, in its own colors. Same solid shape as oxgate_picnic_table."
+}

@@ -4,7 +4,7 @@
 [ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
 [ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
 [ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
-[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_picnic_table.glb" id="oxgate_picnic_table"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_picnic_table_painted.glb" id="oxgate_picnic_table_painted"]
 
 [node name="oxgate_south_61_97" type="Node3D"]
 script = ExtResource("block")
@@ -49,15 +49,15 @@ color = Color(0.47, 0.45, 0.32, 1)
 
 [node name="Buildings" type="Node3D" parent="."]
 
-[node name="Table1" parent="Buildings" instance=ExtResource("oxgate_picnic_table")]
+[node name="Table1" parent="Buildings" instance=ExtResource("oxgate_picnic_table_painted")]
 transform = Transform3D(0.99027, 0, 0.13917, 0, 1, 0, -0.13917, 0, 0.99027, -3, 0, -44.5)
 metadata/pad = false
 
-[node name="Table2" parent="Buildings" instance=ExtResource("oxgate_picnic_table")]
+[node name="Table2" parent="Buildings" instance=ExtResource("oxgate_picnic_table_painted")]
 transform = Transform3D(0.93969, 0, -0.34202, 0, 1, 0, 0.34202, 0, 0.93969, 2.8, 0, -42)
 metadata/pad = false
 
-[node name="Table3" parent="Buildings" instance=ExtResource("oxgate_picnic_table")]
+[node name="Table3" parent="Buildings" instance=ExtResource("oxgate_picnic_table_painted")]
 transform = Transform3D(0.27564, 0, 0.96126, 0, 1, 0, -0.96126, 0, 0.27564, 14, 0, -43.8)
 metadata/pad = false
 
