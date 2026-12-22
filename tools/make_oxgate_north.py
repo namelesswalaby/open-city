@@ -16,7 +16,10 @@ Street church hall, whose hall the co-op rents on weekdays, and the first houses
 Piece 3, south to Cooper Street: Weft, Warp and Cooper Streets and the ends of the streets piece 2 began, the Warp Street bar,
 the Beepis housing office, and the homes along the west mile road as far as Cooper Street. Mill Street stops short, at the works' trees.
 
-Lots for a fourplex, a row of five or a block of flats stay grass until those models are painted (WAIT).
+Piece 4, over the mile road: Mill Street's north end and Plover Street round Mill Park (a ballfield, a shelter, a playground)
+and Mill School, whose buses turn in off Plover Street and whose yard is behind it.
+
+Lots for a row of five stay grass until that model is painted (WAIT).
 
 The farm road (farm_town_link in tools/make_region.py) crossed Station Street where the squares have no corner, so the
 two could not have met. bend() takes it through the corner at (-7150, 6850).
@@ -58,6 +61,8 @@ PIECES = {
                     "Beamer Street": [[-78, 64], [-78, 70]], "Loom Street": [[-76, 66], [-76, 70]], "Mill Street": [[-74, 64], [-74, 71]], "Spindle Street": [[-73, 64], [-73, 69]]},
         "squares": [(i, j) for j in (64, 65) for i in (-81, -80)] + [(i, 66) for i in (-81, -80, -79)] + [(i, 67) for i in (-81, -80, -79, -78, -77, -73)] + [(i, 68) for i in range(-81, -72)]
                    + [(i, 69) for i in range(-81, -71)] + [(i, 70) for i in range(-80, -73)]},
+    4: {"streets": {"Mill Street": [[-74, 61], [-74, 71]], "Plover Street": [[-74, 61], [-70, 61], [-70, 64]]},
+        "squares": [(i, 60) for i in range(-74, -70)] + [(i, j) for j in (61, 62, 63) for i in range(-75, -69)]},
 }
 DEAD_ENDS = [(-7450.0, 7050.0)]                             # where the plan stops a street on purpose
 BUILT = 3                                                   # the pieces that are in the game; --pieces=N to look at more or fewer
@@ -91,16 +96,20 @@ FOLK = [("a widow", 3, [], ["kit_backyard_a", "kit_shed"]), ("a family", 4, ["ba
 FLATS = {"OldMill": 40, "OldHospital": 40, "WeftFlats": 24, "BeamerFlats": 24, "SpindleFlats": 24}
 SHOPS = [("OldMill", "oxgate_mill_flats", -7601.7, 6982.8, 180, 25.0), ("OldHospital", "oxgate_old_hospital_flats", -7284.0, 6818.4, 0, 22.9), ("WeftFlats", "kit_garden_flats", -7309.6, 6872.0, 180, 13.3),
          ("BeamerFlats", "kit_garden_flats_b", -7871.6, 6890.0, 90, 11.9), ("SpindleFlats", "kit_garden_flats", -7371.6, 6796.0, 90, 13.3),
+         ("MillSchool", "oxgate_mill_school", -7113.0, 6223.0, 0, 25.8),
          ("ChurchHall", "oxgate_mill_church_hall", -7480.2, 6609.0, 90, 9.6),
          ("Grocer", "oxgate_second_corner_grocer", -7128.0, 6429.2, 0, 13.5), ("Barber", "oxgate_second_corner_barber", -7168.8, 6431.5, 0, 10.8),
          ("Cobbler", "oxgate_second_corner_cobbler", -7168.0, 6467.0, 90, 9.3), ("Tavern", "oxgate_second_corner_bar", -7131.6, 6468.8, -90, 9.1),
          ("WarpBar", "kit_corner_tavern", -7867.3, 6768.3, 90, 10.0), ("HousingOffice", "oxgate_housing_office", -7427.5, 6869.0, 180, 8.7), ("BinsWarp", "kit_dumpster_pen", -7880.0, 6780.0, 180, 0),
          ("BinsGrocer", "kit_dumpster_pen", -7112.0, 6411.0, 90, 0), ("BinsTavern", "kit_dumpster_pen", -7117.0, 6483.0, 90, 0)]
-NO_WINDOWS = ("kit_shed", "kit_garage", "kit_bay_row", "kit_compost_bins", "kit_backyard", "kit_dumpster", "tree_")      # nothing here to light (kit_garage's one window has nobody behind it)
+NO_WINDOWS = ("oxgate_playground", "oxgate_picnic", "oxgate_ballfield", "kit_park_shelter", "kit_shed", "kit_garage", "kit_bay_row", "kit_compost_bins", "kit_backyard", "kit_dumpster", "tree_")      # nothing here to light (kit_garage's one window has nobody behind it)
 STAIRS = [(-27.0, 7.0), (-9.0, 7.0), (9.0, 7.0), (27.0, 7.0)]
-DOOR_AT = {"ChurchHall": [(-6.2, 16.2)], "OldMill": [(23.0, 16.0)], "OldHospital": [(0.0, 19.6)], "WeftFlats": STAIRS, "BeamerFlats": STAIRS, "SpindleFlats": STAIRS}                      # a front door that is not in the middle: in the model's own metres (the shops' are on their corners)
+DOOR_AT = {"MillSchool": [(-7.0, 14.0)], "ChurchHall": [(-6.2, 16.2)], "OldMill": [(23.0, 16.0)], "OldHospital": [(0.0, 19.6)], "WeftFlats": STAIRS, "BeamerFlats": STAIRS, "SpindleFlats": STAIRS}                      # a front door that is not in the middle: in the model's own metres (the shops' are on their corners)
 # car parks: (name, box, bays: (x, z, the way their mouth faces), the way in: its box, lamps [(x, z)], cars [(thing, x, z)])
-PARKS = [("OldMillLot", (-7640.0, 6997.0, -7552.0, 7016.0), [(-7618.0, 7000.0, 0), (-7585.4, 7000.0, 0), (-7618.0, 7013.0, 180), (-7585.4, 7013.0, 180)], (-7559.5, 6957.0, -7553.5, 6997.0), (-7638.0, 7006.5), [("base:sedan", -7607.2, 7000.0), ("base:pickup", -7588.1, 7000.0), ("base:sedan", -7623.4, 7013.0)]),
+PARKS = [("ParkLot", (-7326.0, 6280.0, -7280.0, 6316.0), [(-7303.0, 6283.0, 0), (-7303.0, 6313.0, 180)], (-7323.0, 6316.0, -7317.0, 6345.6), (-7282.0, 6298.0), [("base:sedan", -7308.4, 6283.0), ("base:pickup", -7292.2, 6283.0)]),
+         ("BusLoop", (-7146.0, 6250.0, -7061.0, 6258.0), [], (-7061.0, 6250.5, -7057.0, 6257.5), (-7090.0, 6260.0), []),
+         ("SchoolLot", (-7146.0, 6280.0, -7066.0, 6316.0), [(-7117.8, 6283.0, 0), (-7085.3, 6283.0, 0), (-7117.8, 6313.0, 180), (-7085.3, 6313.0, 180)], (-7066.0, 6295.0, -7057.0, 6301.0), (-7144.0, 6298.0), [("base:sedan", -7123.2, 6283.0), ("base:sedan", -7101.6, 6283.0), ("base:pickup", -7090.7, 6283.0), ("base:sedan", -7079.9, 6313.0)]),
+         ("OldMillLot", (-7640.0, 6997.0, -7552.0, 7016.0), [(-7618.0, 7000.0, 0), (-7585.4, 7000.0, 0), (-7618.0, 7013.0, 180), (-7585.4, 7013.0, 180)], (-7559.5, 6957.0, -7553.5, 6997.0), (-7638.0, 7006.5), [("base:sedan", -7607.2, 7000.0), ("base:pickup", -7588.1, 7000.0), ("base:sedan", -7623.4, 7013.0)]),
          ("OldHospitalLot", (-7316.0, 6779.0, -7245.0, 6797.5), [(-7298.0, 6781.9, 0), (-7265.6, 6781.9, 0), (-7298.0, 6794.6, 180), (-7265.6, 6794.6, 180)], (-7251.5, 6797.5, -7245.5, 6843.0), (-7314.0, 6788.3), [("base:sedan", -7270.9, 6781.9), ("base:sedan", -7300.7, 6794.6)]),
          ("WeftLot", (-7346.0, 6882.0, -7262.0, 6896.0), [(-7328.0, 6893.1, 180), (-7295.6, 6893.1, 180)], (-7271.0, 6857.0, -7265.0, 6882.0), (-7264.0, 6889.0), [("base:sedan", -7325.4, 6893.1), ("base:pickup", -7290.2, 6893.1)]),
          ("BeamerLot", (-7895.5, 6855.0, -7880.5, 6935.0), [(-7892.6, 6872.0, 90), (-7892.6, 6904.4, 90)], (-7880.5, 6928.5, -7857.0, 6934.5), (-7888.0, 6856.5), [("base:sedan", -7892.6, 6869.4), ("base:sedan", -7892.6, 6915.2)]),
@@ -113,6 +122,19 @@ PARKS = [("OldMillLot", (-7640.0, 6997.0, -7552.0, 7016.0), [(-7618.0, 7000.0, 0
          ("CobblerYard", (-7196.0, 6496.0, -7161.0, 6530.0), [(-7178.6, 6499.2, 0), (-7178.6, 6526.6, 180)], (-7161.0, 6508.0, -7157.0, 6514.0), (-7194.0, 6513.0), [("base:sedan", -7170.4, 6499.2), ("base:pickup", -7186.6, 6526.6)])]
 # the grocer's van gets from the car park to his back door, the bar's beer from its car park
 YARDS = [("WarpYard", (-7884.0, 6763.0, -7873.0, 6782.0), GRAVEL), ("GrocerYard", (-7138.0, 6407.0, -7100.0, 6417.0), GRAVEL), ("TavernYard", (-7124.0, 6475.0, -7106.0, 6487.0), GRAVEL), ("CobblerBack", (-7180.0, 6474.0, -7170.0, 6496.0), GRAVEL)]
+# what stands in a park, once its painted model is here (until then nothing does): (name, model, x, z, deg)
+FURNITURE = [(n, m, x, z, d) for n, m, x, z, d in [
+    ("Backstop", "oxgate_ballfield_backstop", -7319.0, 6201.0, 45), ("StandFirst", "oxgate_ballfield_bleachers", -7301.0, 6191.5, 0), ("StandThird", "oxgate_ballfield_bleachers", -7331.0, 6221.0, 90),
+    ("DugoutFirst", "oxgate_ballfield_dugout", -7299.5, 6197.6, 0), ("DugoutThird", "oxgate_ballfield_dugout", -7324.0, 6219.0, 90), ("Scoreboard", "oxgate_ballfield_scoreboard", -7252.0, 6262.0, 225),
+    ("Shelter", "kit_park_shelter", -7190.0, 6208.0, 0), ("Playground", "oxgate_playground", -7216.0, 6224.0, 0), ("TableA", "oxgate_picnic_table", -7207.0, 6231.5, 20), ("TableB", "oxgate_picnic_table", -7176.5, 6214.0, 75),
+    ("TableC", "oxgate_picnic_table", -7139.0, 6175.0, 10), ("TableD", "oxgate_picnic_table", -7133.5, 6173.6, -15)] if P.has(m + "_painted")]
+DIRT, SAND = "Color(0.6, 0.45, 0.31, 1)", "Color(0.76, 0.69, 0.52, 1)"
+YARDS += [("Baseline1", (-7320.0, 6200.0, -7293.0, 6207.0), DIRT), ("Baseline2", (-7320.0, 6207.0, -7313.0, 6227.0), DIRT), ("Baseline3", (-7313.0, 6220.0, -7293.0, 6227.0), DIRT), ("Baseline4", (-7300.0, 6207.0, -7293.0, 6220.0), DIRT),
+          ("Mound", (-7308.0, 6212.0, -7305.0, 6215.0), DIRT), ("FoulLine1", (-7293.0, 6203.9, -7246.0, 6204.05), WALK), ("FoulLine2", (-7316.05, 6227.0, -7315.9, 6272.0), WALK),
+          ("PlaySand", (-7223.0, 6219.0, -7209.0, 6229.0), SAND), ("ParkPath1", (-7280.0, 6290.0, -7232.0, 6292.0), WALK), ("ParkPath2", (-7234.0, 6240.0, -7232.0, 6290.0), WALK), ("ParkPath3", (-7234.0, 6238.0, -7146.0, 6240.0), WALK),
+          ("ParkPath4", (-7191.0, 6212.6, -7189.0, 6238.0), WALK), ("ParkPath5", (-7217.0, 6229.0, -7215.0, 6238.0), WALK), ("ParkPath6", (-7148.0, 6202.0, -7146.0, 6238.0), WALK),
+          ("SchoolYard", (-7148.0, 6178.0, -7104.0, 6202.0), ASPHALT), ("SchoolFront", (-7146.0, 6241.0, -7083.0, 6250.0), WALK), ("BusLink", (-7146.0, 6258.0, -7140.0, 6280.0), ASPHALT)]
+OPEN = [(-7322.0, 6198.0, -7246.0, 6274.0)]                 # the ballfield: no trees
 BAYS = "kit_bay_row_single_12"
 # the allotments behind Corner Street, in from the mile road: the people in the flats grow what they eat. (name, the beds, what stands there)
 SOIL = "Color(0.3, 0.235, 0.17, 1)"
@@ -164,10 +186,11 @@ def bend(ways, before=False):
 
 def streets(mile=False):
     """[(name, a, b)] in metres; `mile`: the mile road too, along the squares that are here."""
-    out = [(n, corner(r[0]), corner(r[1])) for n, r in STREETS.items()]
+    out = [(n, corner(p), corner(q)) for n, r in STREETS.items() for p, q in zip(r, r[1:])]     # (a street that turns is two of them)
     if mile:
         for n, (axis, v) in MILE.items():
-            along = [k[axis == "z" and 0 or 1] * CELL for k in SQUARES if abs(abs(k[axis == "z" and 1 or 0] * CELL - v) - 50) < 1]
+            i, j = (0, 1) if axis == "z" else (1, 0)
+            along = [k[i] * CELL for k in SQUARES if abs(abs(k[j] * CELL - v) - 50) < 1]
             if along:
                 lo, hi = min(along) - 50, max(along) + 50
                 out.append((n, (lo, v), (hi, v)) if axis == "z" else (n, (v, lo), (v, hi)))
@@ -210,12 +233,12 @@ def side_streets(k):
 # ---- what stands where ----------------------------------------------------------------------------------------------------
 def on_street(x, z, by, but=""):
     """Is a place within `by` of the middle of a street of ours (not `but`)?"""
-    return any(n != but and min(c[0], d[0]) - by < x < max(c[0], d[0]) + by and min(c[1], d[1]) - by < z < max(c[1], d[1]) + by for n, c, d in streets())
+    return any((n, c, d) != but and min(c[0], d[0]) - by < x < max(c[0], d[0]) + by and min(c[1], d[1]) - by < z < max(c[1], d[1]) + by for n, c, d in streets())
 
 
 def homes():
     """Every lot whose street is built: [{"who", "model", "at", "deg", "box", "drive", "walks", "cars", "yard"}]."""
-    out, taken = [], [(p[3][0], p[3][1] - 1, p[3][2], p[3][3] + 1) for p in PARKS] + [(lambda b, g: (b[0] - g, b[1] - g, b[2] + g, b[3] + g))(box_of(m, x, z, d), 2.0 if name in FLATS else 0) for name, m, x, z, d, _ in SHOPS] + [p[1] for p in PARKS if square_of((p[1][0] + p[1][2]) / 2, p[1][1] + 9) in SQUARES] + [y[1] for y in YARDS] + [b for p in PLOTS for b in p[1]]
+    out, taken = [], [(p[3][0], p[3][1] - 1, p[3][2], p[3][3] + 1) for p in PARKS] + [(lambda b, g: (b[0] - g, b[1] - g, b[2] + g, b[3] + g))(box_of(m, x, z, d), 2.0 if name in FLATS else 0) for name, m, x, z, d, _ in SHOPS] + [p[1] for p in PARKS if square_of((p[1][0] + p[1][2]) / 2, p[1][1] + 9) in SQUARES] + [y[1] for y in YARDS] + [box_of(m, x, z, d) for _, m, x, z, d in FURNITURE] + [b for p in PLOTS for b in p[1]]
     skipped = {}
     last = {}
     road = [q for k in SQUARES for q in through(k)]
@@ -230,8 +253,12 @@ def homes():
     for l in lots:
         n = l["n"]
         a, b, c = l["lot"][0], l["lot"][1], l["lot"][2]
-        run = next((s for s in streets(True) if s[0] == l["street"]), None)
-        if not run or square_of(*l["house"]) not in SQUARES:
+        near = lambda s: all(min(s[1][0], s[2][0]) - 12 <= p[0] <= max(s[1][0], s[2][0]) + 12 and min(s[1][1], s[2][1]) - 12 <= p[1] <= max(s[1][1], s[2][1]) + 12 for p in (a, b))
+        run = next((s for s in sorted(streets(True), key=lambda s: not near(s)) if s[0] == l["street"]), None)
+        if square_of(*l["house"]) not in SQUARES:
+            continue
+        if not run:
+            skipped["on a street a later piece brings"] = skipped.get("on a street a later piece brings", 0) + 1
             continue
         w, deep = math.dist(a, b), math.dist(b, c)
         u, v = ((b[0] - a[0]) / w, (b[1] - a[1]) / w), ((c[0] - b[0]) / deep, (c[1] - b[1]) / deep)
@@ -239,7 +266,8 @@ def homes():
             u, v = (float(round(u[0])), float(round(u[1]))), (float(round(v[0])), float(round(v[1])))
         (sx0, sz0), (sx1, sz1) = run[1], run[2]
         if any(not (min(sx0, sx1) - 12 <= p[0] <= max(sx0, sx1) + 12 and min(sz0, sz1) - 12 <= p[1] <= max(sz0, sz1) + 12) for p in (a, b)):
-            continue                                        # its stretch of the street is a later piece's
+            skipped["on a stretch of street a later piece brings"] = skipped.get("on a stretch of street a later piece brings", 0) + 1
+            continue
         if l["kind"] in WAIT:
             skipped[l["kind"]] = skipped.get(l["kind"], 0) + 1
             continue
@@ -248,7 +276,7 @@ def homes():
         deg = round(math.degrees(math.atan2(-v[0], -v[1])))
         hand = 1 if spun(1, 0, deg)[0] * u[0] + spun(1, 0, deg)[1] * u[1] > 0 else -1       # the model's +X runs along the lot, or against it
         span = lambda m: (P.model(file_of(m))["box"][0], P.model(file_of(m))["box"][1])
-        free = [n * 0.5 for n in range(int(w * 2) + 1) if not on_street(*at(n * 0.5, 14.0), 11.4, l["street"])]     # a corner lot gives up what the other street's pavement takes
+        free = [n * 0.5 for n in range(int(w * 2) + 1) if not on_street(*at(n * 0.5, 14.0), 11.4, run)]     # a corner lot gives up what the other street's pavement takes
         if not free or free[-1] - free[0] < 9.5:
             skipped["too narrow beside a street"] = skipped.get("too narrow beside a street", 0) + 1
             continue
@@ -380,6 +408,8 @@ def scene(k, all_homes):
                 for side, r in {"W": (w, n_, b[0] + 2, s_), "E": (b[2] - 2, n_, e, s_), "N": (b[0] + 2, n_, b[2] - 2, b[1] + 2), "S": (b[0] + 2, b[3] - 2, b[2] - 2, s_)}.items():
                     if side.lower() in sides and min(r[2] - r[0], r[3] - r[1]) < 6 and r[2] > r[0] + 0.35 and r[3] > r[1] + 0.35:
                         lay(name + "Front" + side, r, WALK)
+    models += [(name, m, x - ox, z - oz, deg, False) for name, m, x, z, deg in FURNITURE if mine(x, z)]
+    clear += [[round(max(-60, r[0] - ox), 1), round(max(-60, r[1] - oz), 1), round(min(60, r[2] - ox), 1), round(min(60, r[3] - oz), 1)] for r in OPEN if hit(r, (ox - 50, oz - 50, ox + 50, oz + 50))]
     for n, h in enumerate(all_homes):                       # (a lot on two squares: each thing goes to the square it stands on)
         if max(abs(h["at"][0] - ox), abs(h["at"][1] - oz)) > 100:
             continue
@@ -519,7 +549,7 @@ def check():
     on = lambda p, a, b: min(a[0], b[0]) <= p[0] <= max(a[0], b[0]) and min(a[1], b[1]) <= p[1] <= max(a[1], b[1])
     for n, a, b in streets():
         for p in (a, b):
-            if p not in places and p not in DEAD_ENDS and not any(m != n and on(p, c, d) for m, c, d in streets()):
+            if p not in places and p not in DEAD_ENDS and not any((m, c, d) != (n, a, b) and on(p, c, d) for m, c, d in streets()):
                 bad.append("%s stops in the air at (%d, %d)" % (n, *p))
     solid = []                                              # everything a body bumps into: (what, box)
     for k, (_, c) in made.items():
