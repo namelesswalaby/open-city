@@ -996,8 +996,15 @@ func _at_street_corner(at: Vector3) -> bool:
 				continue
 			var f: Vector2 = city.corner_flat(c)
 			if absf(at.x - f.x) < city.ROAD_HALF and absf(at.z - f.y) < city.ROAD_HALF:
-				return true
+				# Item 708: the ground there must be within 3 m of the dash's height, as core/ways.gd's
+				# in_carriageway needs (a ramp stacked over a street corner is not cut by it).
+				# (--tighten-stacked: the height not asked, the old 6 m gap: "cut_stray" must come back.)
+				if _stacked_fault or absf(city.height(at.x, at.z) - at.y) < 3.0:
+					return true
 	return false
+
+
+var _stacked_fault := OS.get_cmdline_user_args().has("--tighten-stacked")
 
 
 func _in_lanes_of(own: int, at: Vector3, square_ends := false) -> String:
@@ -1217,6 +1224,17 @@ func _report(began: int) -> void:
 	bad_j += _dash_stray
 	for sa: String in _dash_stray_at.slice(0, 10):
 		print("TIGHTEN cut_stray: a dash of %s cut where no road's lanes lie across it" % sa)
+	# Item 708, made fault: a point 5 m over a street's corner (a ramp stacked over it) lies in no lane
+	# there, so the corner must not forgive it (the map holds no such stack today). --tighten-stacked
+	# restores the old gap and this must fail.
+	for ck: Vector2i in city.roads:
+		if not (city.roads[ck] as Array).is_empty():
+			var cf: Vector2 = city.corner_flat(ck)
+			var over := Vector3(cf.x, city.height(cf.x, cf.y) + 5.0, cf.y)
+			if _at_street_corner(over):
+				bad_j += 1
+				print("TIGHTEN cut_stray: made stacked corner at (%.0f, %.0f) forgiven 5 m above its street" % [cf.x, cf.y])
+			break
 	print("TIGHTEN dash cuts (item 708): %d dashes left out at another road's lanes, %d of them with no lanes across them; %d line points drawn intact" % [_dash_cuts, _dash_stray, line_points])
 	# Item 34 (paint and slots) took way_lamps, posts and crossings to 0, with its own four: they
 	# fail the run now. Paving and corners (the circle) still only with --tighten-junctions.

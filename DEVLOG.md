@@ -81390,6 +81390,17 @@ is still checked only in a window, as before.
 
 **Version** 0.1.827.
 
+## Iteration 894 (2026-12-22 15:02): `tighten`'s street-corner forgiveness asks the 3 m height `core/ways.gd` asks (item 708, second mend)
+*Written by Claudia, on the Mac.*
+
+**Changed.** `tools/tighten.gd` `_at_street_corner` forgave a cut dash anywhere in a street corner's 14 m square at any height, while `Ways.in_carriageway` only cuts when the ground there is within 3 m of the dash; a ramp stacked over a corner (up to 6 m above, per the finder's SAME_HEIGHT slack) was forgiven by the check and not by the cut. It now needs the ground within 3 m of the dash, so the two agree. Tools only: no game change, no version change.
+
+**Made fault.** The map holds no stacked corner today, so the fault is a probe: a point 5 m above a real street corner, which must not be forgiven. `--tighten-stacked` (added to `tighten`'s `break` in `tools/sweep.json`) restores the old gap and the finder prints `cut_stray: made stacked corner ...` and fails.
+
+**Verified.** `tighten` PASS (104 s); `tighten` with `--break` of `--tighten-stacked` alone: FAIL, with the made-corner line in its log; `load` PASS. The earlier overcut fault is kept beside it.
+
+**Not verified.** The matched pair `east_west` / `ring_to_east_west_1` at (-2825.1, 321.6): no picture left, since the PC judges looks. This Mac cannot draw it; the check passes on its numbers only. Item 707/660 still rebuild the ramp mouths.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:50 when written, to Dave, on measuring the painted town: "if you need to test speed fly a helicopter thru it, seriously like this was already a test". Speed is judged by `--heliframes`, the same flight over the old street and the painted one, not by a camera standing still.

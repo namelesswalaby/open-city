@@ -468,7 +468,7 @@
     {"name": "ways_region", "args": ["--host", "--ways", "--map=base:region"], "pass": "^WAYS: PASS", "weight": 2, "secs": 420},
     {"name": "land", "core": true, "args": ["--host", "--land", "--map=base:region"], "pass": "^LAND: PASS", "weight": 2, "break": ["--land-break=within", "--land-break=crops", "--land-break=fields", "--land-break=fencerows"]},
     {"name": "farways", "args": ["--host", "--farways", "--map=base:region"], "pass": "^FARWAYS: PASS", "weight": 2, "break": ["--farways-break=mesh", "--farways-break=strips", "--farways-break=lines"]},
-    {"name": "tighten", "args": ["--host", "--tighten", "--map=base:region"], "pass": "^TIGHTEN: PASS", "weight": 2, "lane": "PC", "break": ["--tighten-overcut"]},
+    {"name": "tighten", "args": ["--host", "--tighten", "--map=base:region"], "pass": "^TIGHTEN: PASS", "weight": 2, "lane": "PC", "break": ["--tighten-overcut", "--tighten-stacked"]},
     {"name": "popin", "args": ["--host", "--popin", "--map=base:region", "--seed=13"], "pass": "^POPIN: PASS", "weight": 2, "break": ["--reach-old", "--hand-once", "--low-old"]},
     {"name": "heli_walkers", "args": ["--host", "--heliframes", "--heliframes-only=downtown", "--map=base:region", "--heliframes-putmax=10", "--heliframes-crowd=2", "--heliframes-worst=70", "--heliframes-out=walkers653"], "pass": "^HELIPUT: PASS", "fail": "HELIPUT: FAIL|SCRIPT ERROR|Parse Error", "secs": 450, "break": ["--walkers-put-old", "--walknet-at-once"]},
     {"name": "helipopin", "args": ["--host", "--helipopin", "--map=base:region"], "pass": "^HELIPOPIN: PASS", "fail": "SCRIPT ERROR|Parse Error", "weight": 2, "secs": 480, "break": ["--square-fade-old"]},
