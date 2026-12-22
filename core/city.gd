@@ -694,7 +694,8 @@ var traffic_closures: Dictionary = {}
 
 
 func traffic_closed(a: Vector2i, b: Vector2i) -> bool:
-	return traffic_closures.has(Vector4i(a.x, a.y, b.x, b.y))
+	var k := Vector4i(a.x, a.y, b.x, b.y)
+	return traffic_closures.has(k) or (ways != null and ways.shut.has(k))   # (item 837: the map's own "traffic": false, apart from the rule's closures)
 
 
 ## Is the road between two junctions broken: a sheer drop in its carriageway, where the land

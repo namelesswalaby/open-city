@@ -105,6 +105,7 @@ var seg_way := PackedInt32Array()    # stretch -> which way
 var seg_at := PackedInt32Array()     # stretch -> which place of its way it starts at
 var in_cell: Dictionary = {}         # square -> PackedInt32Array: the stretches whose middle line crosses it
 var near: Dictionary = {}            # square -> true: a way may shape the land here
+var shut: Dictionary = {}            # item 837: a stretch (Vector4i a, b, both directions) of a way the map says is "traffic": false -> true; everyday cars keep off it, the player and police do not ask
 var faults: Array = []               # what is wrong with the map's ways, in words
 var _grid: Dictionary = {}           # square -> its stretches by 10 m bucket (made when first asked for)
 var _material: StandardMaterial3D
@@ -239,6 +240,7 @@ func setup(c: Node, defs) -> void:
 					cut_spans.append([int(span[0]), int(span[1])])
 				else:
 					faults.append("%s: a cut that is not [first place, last place]" % w["name"])
+		var no_cars: bool = not bool(d.get("traffic", true)) and not OS.get_cmdline_user_args().has("--notraffic-old")
 		for n in keys.size() - 1:
 			var a: Vector2i = keys[n]
 			var b: Vector2i = keys[n + 1]
@@ -263,6 +265,9 @@ func setup(c: Node, defs) -> void:
 			seg_at.append(n)
 			w["segs"].append(id)
 			_join(a, b, w["one_way"])
+			if no_cars:
+				shut[Vector4i(a.x, a.y, b.x, b.y)] = true
+				shut[Vector4i(b.x, b.y, a.x, a.y)] = true
 			city._ranks[edge] = {"rank": w["rank"], "speed": w["speed"]}
 			# Which squares its middle line crosses, and which it may shape the land of.
 			var reach: float = seg[id][6] + BLEND

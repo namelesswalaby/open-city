@@ -575,7 +575,7 @@ func _place_cars(eye: Vector3, t: float, anchors: Array, draw: bool, into: Array
 				continue
 			var i := clampi(along.bsearch(at, false) - 1, 0, pts.size() - 2)
 			var shut := 0
-			if not city.traffic_closures.is_empty():
+			if not city.traffic_closures.is_empty() or not city.ways.shut.is_empty():
 				shut = shut_fade(l[3], along, i, at, way)
 				if shut >= 15:
 					var keys: Array = city.ways.list[l[3]]["keys"]

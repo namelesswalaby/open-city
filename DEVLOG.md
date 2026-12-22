@@ -81300,6 +81300,15 @@ through `Mods.refuse`) stands.
 
 **Backlog.** A host-ordered guest jump in `playinfo_guest` (the host calls `teleport.rpc_id` on the guest's player), if the guest's half is wanted.
 
+## Iteration 888 (2026-12-22 14:34): a road the map closes to traffic stays free of traffic (item 837)
+*Written by Claudia, on the Mac.* Version 0.1.823.
+
+**What changed.** A way with `"traffic": false` (the county fairground's dirt oval and its trucks' lane on the south side) is now read in `core/ways.gd` (true when missing) into `ways.shut`: each of its stretches, both directions. `city.traffic_closed` answers yes for those as well as for `traffic_closures`, which stays the rule's own and can still be emptied while the game runs. Near cars, far cars (`far_crowd.gd`, whose gate now also runs when only `ways.shut` is set) and the self-drive all ask there already. The player and police do not ask it, and the lane stays in `city.roads`, so routes still use it. A map without the word behaves as before.
+
+**Verified.** New check `notraffic` (`tools/no_traffic.gd`, in `tools/sweep.json`), on the ways tool's map with its country lane marked: the lane shut both ways and the ring open; the lane still linked in `city.roads`; 136 everyday cars drove the ring beside it; over 300 s no near car was on the lane or routed onto it, and no far car was drawn on it. PASS. With `--notraffic-old` (ways.gd ignores the word) it FAILs: 17,337 near car-steps and 1,108 far cars on the lane. Load check PASS.
+
+**Not verified.** The player driving the lane (never asked, by reading the code only); the real fairground map (on its own branch).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:50 when written, to Dave, on measuring the painted town: "if you need to test speed fly a helicopter thru it, seriously like this was already a test". Speed is judged by `--heliframes`, the same flight over the old street and the painted one, not by a camera standing still.

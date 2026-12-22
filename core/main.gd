@@ -144,8 +144,13 @@ func _ready() -> void:
 			map = load("res://tools/road_scene.gd").made_map(map)
 		elif arg == "--country":               # the country tool runs on a map of its own, made in tools/country.gd
 			map = load("res://tools/country.gd").made_map(map)
-		elif (arg == "--waytraffic" or arg == "--ways") and not Array(OS.get_cmdline_user_args()).any(func(a): return a.begins_with("--map=") or a.begins_with("--town=")):
-			map = load("res://tools/ways.gd").made_map(map)   # ...and so do the ways tool (tools/ways.gd; with --map= it runs on that map) and the tool for traffic on ways (with --town=, a town's streets: tools/town_traffic.gd)
+		elif (arg == "--waytraffic" or arg == "--ways" or arg == "--notraffic") and not Array(OS.get_cmdline_user_args()).any(func(a): return a.begins_with("--map=") or a.begins_with("--town=")):
+			map = load("res://tools/ways.gd").made_map(map)
+			if arg == "--notraffic":
+				for way: Dictionary in map["ways"]:
+					if way["name"] == "lane":
+						way["traffic"] = false   # (item 837: tools/no_traffic.gd)
+			# ...and so do the ways tool (tools/ways.gd; with --map= it runs on that map) and the tool for traffic on ways (with --town=, a town's streets: tools/town_traffic.gd)
 		elif (arg == "--sluice" or arg == "--milldrive" or arg == "--quarrydrive") and not Array(OS.get_cmdline_user_args()).any(func(a): return a.begins_with("--map=")):
 			map_id = MAP_ID                    # the sluice check runs at the mill, on the game's own map (tools/sluice.gd)
 			map = Mods.maps.get(map_id, {})
@@ -1111,6 +1116,10 @@ func _ready() -> void:
 			var way_traffic: Node = load("res://tools/town_traffic.gd" if Array(OS.get_cmdline_user_args()).any(func(a): return a.begins_with("--town=")) else "res://tools/way_traffic.gd").new()
 			add_child(way_traffic)
 			way_traffic.run(self)
+		elif arg == "--notraffic":       # check: a way marked "traffic": false stays free of everyday cars (tools/no_traffic.gd; item 837), then quit
+			var no_traffic: Node = load("res://tools/no_traffic.gd").new()
+			add_child(no_traffic)
+			no_traffic.run(self)
 		elif arg == "--junctions":       # development tool: traffic through the city's junctions in region.json (tools/junction_traffic.gd; with --map=base:region), then quit
 			var junction_tool: Node = load("res://tools/junction_traffic.gd").new()
 			add_child(junction_tool)
