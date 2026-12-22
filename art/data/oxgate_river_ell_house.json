@@ -1,16 +1,16 @@
 {
-  "bytes": 418244,
-  "triangles_drawn": 2088,
+  "bytes": 500152,
+  "triangles_drawn": 2054,
   "surfaces_drawn": 3,
   "triangles_solid": 1008,
-  "vertices_drawn": 4200,
+  "vertices_drawn": 4134,
   "images": [
     {
       "size": [
         1024,
         1024
       ],
-      "png_bytes": 179103,
+      "png_bytes": 263853,
       "video_memory_rgba8_kb": 5461,
       "video_memory_bc1_kb": 683
     }
@@ -37,8 +37,8 @@
   "file": "mods/base/models/oxgate_river_ell_house.glb",
   "blender": "5.3.0",
   "notes": "Oxgate river ell house: a farm ell for the lanes back from the river. A storey-and-a-half end, 4.6 x 7.8 m, gable to the road; a lower wing 6.0 x 4.4 m beside it; a porch in the corner shut in with odd windows; a lean-to behind. Floor top 0.6. Walk-in: porch, kitchen, parlour, bedroom, back entry, bathroom; stair shut in, upstairs closed. Road to +z; zero on the ground near the corner of the ell.",
-  "triangles_outside": 1424,
-  "triangles_inside": 664,
+  "triangles_outside": 1264,
+  "triangles_inside": 790,
   "surfaces_outside": 2,
   "tinted": "siding",
   "size_m": [
