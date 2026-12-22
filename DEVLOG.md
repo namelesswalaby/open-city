@@ -79950,6 +79950,18 @@ Used nowhere on the map, as the item asked.
 
 **Not verified:** no picture of a Lakegate street was taken (no render run on this slot); owed, for the Windows PC.
 
+## Iteration 818 (2026-12-22 10:30): the film check compares the screen's real texture, so a frozen picture fails (item 796, run 2)
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.781 (main stood at 0.1.780).
+
+**Changed:** Codex (Crucible row 646) found `showing()` in `mods/base/scripts/cinema.gd` returned the expected shot's file name whenever the screen had any texture, so a picture frozen on the first shot, or shots in reverse, passed all six. It now compares the screen material's real `albedo_texture` with the cached texture of each shot's file (`_picture`, the expected shot first) and names the one it really is, or "(another picture)". The host's F4 and the guest's per-record comparison (`tools/cinema.gd`) both read it, so both now see the real picture. New made fault `--cinema-break=still` (any machine): the screen keeps its first texture while the shot number and caption go on; added to the `cinema` check's `break` and `guest_break` in `tools/sweep.json`.
+
+**Verified:** `load` PASS (fixed=311); `cinema` PASS (96 s, host and guest). With only `--cinema-break=still` on host and guest: host `CINEMA FAIL: F4 the screen showed {0..5: "shot_1.png"} (want shot_1..shot_6)`, while its captions line still passed (so the fault holds only the picture); guest `CINEMA guest: FAIL (12 differ, shots seen [0])`, each record from shot 1 on `NOT the same as the record`.
+
+**Not verified:** the reversed order was not made as a fault of its own; it is caught by the same comparison (each shot's texture must be that shot's file). `--break=cinema` with all faults together was not rerun after the list was put back.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 10:24 when written, to Dave, on **the painted shop beside today's** (`oxgate/look-test`): "yeah those shops look closer, we can reference more detail in those images than we can a bunch of expensive triangles. 3d objects like that should be reserved for physics objects to keep the budget down." Oxgate's buildings are repainted to match, Main's biggest first; detailed 3D is kept for what the physics moves.

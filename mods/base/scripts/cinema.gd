@@ -31,7 +31,8 @@ extends Node
 ## itself from "do": in from the door up the aisle to its seat, or back; the host times each walk the same.
 ##
 ## Made faults (tools/cinema.gd): --cinema-break=crowd brings nobody; --cinema-break=free takes no money;
-## --cinema-break=guest (a guest's) draws no shot after the first.
+## --cinema-break=guest (a guest's) draws no shot after the first; --cinema-break=still (any machine) keeps the
+## first picture on the screen while the shot number and the caption go on.
 
 const SHARED := "cinema"
 const EVERY := 0.25
@@ -527,6 +528,9 @@ func _draw(k: String) -> void:
 		if shot >= 0 and shot < shots.size():
 			var m := _mat(Color.WHITE, true)
 			m.albedo_texture = _picture(str(film["dir"]).path_join(str(shots[shot]["picture"])))
+			var was := screen.material_override as StandardMaterial3D
+			if broke.has("still") and was != null and was.albedo_texture != null:
+				m.albedo_texture = was.albedo_texture   # (made fault: the picture holds still, the rest goes on)
 			screen.material_override = m
 			(pl["caption"] as Label3D).text = str(shots[shot].get("caption", ""))
 			if int(pl["shot_drawn"]) < 0 and film.has("sound"):
@@ -631,14 +635,27 @@ func _picture(path: String) -> Texture2D:
 	return tex
 
 
-## For checks: the picture shown on a place's screen now ("" for none).
+## For checks: the picture shown on a place's screen now ("" for none): the file whose cached texture is the very
+## texture the screen draws (item 796), so a picture that holds still while the shot number and caption move on
+## names the shot it really came from, not the one expected.
 func showing(k: String) -> String:
 	var pl: Dictionary = places.get(k, {})
 	if pl.is_empty():
 		return ""
 	var shot := int(pl["shot_drawn"])
-	var shots: Array = film_of(pl["conf"]).get("shots", [])
+	var film := film_of(pl["conf"])
+	var shots: Array = film.get("shots", [])
 	if shot < 0 or shot >= shots.size():
 		return ""
 	var m := (pl["screen"] as MeshInstance3D).material_override as StandardMaterial3D
-	return str(shots[shot]["picture"]) if m != null and m.albedo_texture != null else "(no picture)"
+	if m == null or m.albedo_texture == null:
+		return "(no picture)"
+	var order := [shot]
+	for i in shots.size():
+		if i != shot:
+			order.append(i)
+	for i: int in order:
+		var tex := _picture(str(film["dir"]).path_join(str(shots[i]["picture"])))
+		if tex != null and tex == m.albedo_texture:
+			return str(shots[i]["picture"])
+	return "(another picture)"
