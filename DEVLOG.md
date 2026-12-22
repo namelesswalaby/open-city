@@ -81055,6 +81055,26 @@ Codex (Crucible row 779, on b6c05c66e) found that a call from the bottom made wh
 
 **Not verified**: the full `carfire` (stage parts), a guest's view of the bus entry.
 
+## Iteration 875 (2026-12-22 13:44): somebody getting up from a seat no longer steps through the shelter's panel (item 677)
+*Written by Claudia, on the Mac.*
+
+Game version 0.1.813.
+
+**Diagnosis first.** `tools/walkabout.gd` now prints a `WALK through a wall:` line: who, from where to where, through which body, and at the look before, whether they were sitting, on which seat, why they last stood and their last seat. Seven runs before the mend: 4 such lines, all the same. Each walker was **sitting** at the look before, stood up for `stranger` or `time` (not an alarm, so the check's alarm excuse did not cover it), and the next look found them past a static panel (`s:1,0,2`, `s:1,0,12`, `s:1,1,8`, `s:0,0,6`, shelter seats). `stand_spot` (`core/seats.gd`) tested room, not sight. Its first free spot behind the seat was the far side of the shelter's back panel. Gemini's diagnosis holds for this part.
+
+**Changed.** `core/seats.gd` `stand_spot`: a spot must also be in sight of the seat (two rays from just over the seat to the spot at 0.5 and 1.0 m; only a `StaticBody3D` blocks, so a loose crate or bench still does not). Spots further ahead (1.1 m) and five more in front and to the sides are tried before the one behind. The shelter's placement is unchanged (walaby's or the PC's).
+
+**Verified** (this Mac, slot 5, headless):
+- `load`: PASS (fixed=311).
+- `walkabout`: before, 4 seated through-a-wall lines in 7 runs (the old fault failing). After, 0 in 7 runs: 5 PASS, 2 FAIL. One FAIL was "they get up and walk on" and "people who see somebody killed react", which were also red before the change. The other is the case below.
+- `sit`: the first mend made S3 (a host gets up by jump with a crate in front) red: 0.85 m over the ground. The old order had put the host behind the seat, so that pass was likely through the panel too, not proven. With the extra in-sight spots: PASS. `sitpeople`, `seatport`: PASS.
+
+**Found, not mended.** A second, different through-a-wall: `pedestrian35`, **not** seated, moved 4.4 m in one look through the shelter at (12,-42), after the shot (calm again at that look). Possibly a run, a shove or a teleport. Its cause is not yet known. `walkabout` stays red for it, and for the two other reds above.
+
+**Not verified.** `walkabout_rain`. Not played: how a stand-up spot 1.1 to 1.5 m ahead looks.
+
+**Backlog.** Unchanged. The 4.4 m step is for Claudia.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:50 when written, to Dave, on measuring the painted town: "if you need to test speed fly a helicopter thru it, seriously like this was already a test". Speed is judged by `--heliframes`, the same flight over the old street and the painted one, not by a camera standing still.

@@ -343,7 +343,10 @@ func stand_spot(seat: String, body: PhysicsBody3D) -> Vector3:
 	var ahead := -x.basis.z
 	var side := x.basis.x
 	var base := x.origin
-	var offs: Array = [ahead * 0.55, ahead * 0.55 + side * 0.6, ahead * 0.55 - side * 0.6, side * 0.75, -side * 0.75, -ahead * 0.75, ahead * 1.1]
+	# (Further ahead before behind: behind a seat is the far side of its back or a shelter's panel more
+	# often than not. Item 677.)
+	var offs: Array = [ahead * 0.55, ahead * 0.55 + side * 0.6, ahead * 0.55 - side * 0.6, side * 0.75, -side * 0.75, ahead * 1.1,
+		ahead * 0.55 + side * 1.2, ahead * 0.55 - side * 1.2, ahead * 1.1 + side * 0.7, ahead * 1.1 - side * 0.7, ahead * 1.5, -ahead * 0.75]
 	var space := body.get_world_3d().direct_space_state
 	var cap := CapsuleShape3D.new()
 	cap.radius = 0.3
@@ -357,12 +360,28 @@ func stand_spot(seat: String, body: PhysicsBody3D) -> Vector3:
 	for off: Vector3 in offs:
 		var p: Vector3 = base + off
 		p.y = float(main.city.stand_on(p)) + 0.05 if main.city != null else base.y - 0.45
+		# Item 677: room is not enough, the spot must be in sight of the seat. A shelter's back or side
+		# panel is thin: a spot past it has room, and standing there was a step through the wall.
+		if not _in_sight(space, base, p, body):
+			continue
 		if first == Vector3.INF:
 			first = p
 		q.transform = Transform3D(Basis(), p + Vector3.UP * 0.9)
 		if space.intersect_shape(q, 1).is_empty():
 			return p
 	return base + Vector3.UP * 0.3 if first == Vector3.INF else first + Vector3.UP * 0.3
+
+
+## Whether nothing fixed stands between a seat and a spot by it (a ray from just over the seat to the
+## spot's knee and waist heights; a loose thing in the way is not a wall, it is pushed).
+func _in_sight(space: PhysicsDirectSpaceState3D, base: Vector3, p: Vector3, body: PhysicsBody3D) -> bool:
+	for h: float in [0.5, 1.0]:
+		var r := PhysicsRayQueryParameters3D.create(base + Vector3.UP * 0.25, p + Vector3.UP * h, 1, [body.get_rid()])
+		r.collide_with_areas = false
+		var hit := space.intersect_ray(r)
+		if not hit.is_empty() and hit.collider is StaticBody3D:
+			return false
+	return true
 
 
 ## The loose thing a seat is on, or null (a street thing has no node of its own).

@@ -439,7 +439,15 @@ func _look() -> void:
 			if not hit.is_empty() and hit.collider is StaticBody3D and (mk["last"] as Vector3).distance_to(p) < 5.0 and _wall_all_along(space, n, mk["last"], p):
 				counts["through_wall"] += 1
 				wall_ones[n] = true
+				# Item 677: say who, through what, and how they sat at the look before (a stand-up's spot
+				# is tested for room, not for sight of the seat: core/seats.gd stand_spot).
+				var was: Dictionary = mk.get("was", {})
+				print("WALK through a wall: %s from %.1f,%.1f to %.1f,%.1f through %s; the look before: sitting %s, seat '%s', stood for '%s', sat last on '%s'; now: sitting %s, seat '%s', stood for '%s', sat last on '%s'" % [
+					n.name, (mk["last"] as Vector3).x, (mk["last"] as Vector3).z, p.x, p.z, _wall_name(hit.collider),
+					str(was.get("sitting")), str(was.get("seat")), str(was.get("stood_for")), str(was.get("sit_last")),
+					str(n.get("sitting")), str(n.get("seat")), str(n.get("stood_for")), str(n.get("_sit_last"))])
 		mk["last"] = p
+		mk["was"] = {"sitting": n.get("sitting"), "seat": n.get("seat"), "stood_for": n.get("stood_for"), "sit_last": n.get("_sit_last")}
 		# Fell through: well under the ground.
 		if p.y < city.surface(p.x, p.z) - 0.6 and not _floor_under(space, n):          # (their middle stands 0.95 m over the ground; under it on a floor, a station's or an underpass's, is not fallen: item 343)
 			counts["fell"] += 1
@@ -468,6 +476,22 @@ func _look() -> void:
 		if not is_instance_valid(n):
 			marks.erase(n)
 	primed = true
+
+
+## A wall's name for the through-a-wall line: the body and the two above it (a street thing's panel
+## is a shape under its block's body).
+func _wall_name(c: Object) -> String:
+	var node := c as Node
+	if node == null:
+		return str(c)
+	var s := str(node.name)
+	var up := node.get_parent()
+	for i in 2:
+		if up == null:
+			break
+		s = "%s/%s" % [up.name, s]
+		up = up.get_parent()
+	return s
 
 
 ## A step that clips the end of a wall (somebody going round a panel's corner, item 533: the chord of two
