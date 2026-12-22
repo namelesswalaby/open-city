@@ -102,8 +102,10 @@ class Plan:
     def __init__(self, got, cfg):
         self.got, self.cfg = got, cfg
         keep, flat = set(cfg.get("model", ())), set(cfg.get("flat", ()))
-        boxes = got["boxes"] + [Box(c, s, role, False) for c, s, role in cfg.get("add", ())]
-        thick = [b for b in boxes if (min(b.s) > 0.2 or b.solid or b.role in keep or ("glass" in b.role and sorted(b.s)[1] * sorted(b.s)[2] > 0.6))
+        drop = cfg.get("drop", lambda b: False)
+        boxes = [b for b in got["boxes"] if not drop(b)] + [Box(c, s, role, False) for c, s, role in cfg.get("add", ())]
+        glazed = lambda b: "glass" in b.role and b.role not in cfg.get("thin", ())
+        thick = [b for b in boxes if (min(b.s) > 0.2 or b.solid or b.role in keep or (glazed(b) and sorted(b.s)[1] * sorted(b.s)[2] > 0.6))
                  and b.role not in flat]
         self.solid, self.details = list(thick), []              # details: (face, host plane, box)
         for b in boxes:
@@ -140,7 +142,7 @@ class Plan:
             most = max(wide.values())
             for f in FACES:
                 at, u0, v0, u1, v1 = b.face(f)
-                if u1 - u0 < 0.015 or v1 - v0 < 0.015 or (wide[f] < 0.1 and most >= 0.1):
+                if u1 - u0 < 0.015 or v1 - v0 < 0.015 or (wide[f] < 0.1 and most >= 0.1 and b.role not in cfg.get("edges", ())):
                     continue
                 if f == "D" and b.lo[1] <= 0.02:
                     continue
@@ -284,9 +286,14 @@ def paint_planes(plan, sheet, cfg, scale):
             r.px[:] = 0.0
             r.fill(cfg.get("ceiling", "#cdc8b8") if inner and f == "D" else colours[plan.faces[big][1].role])
         pieces[key] = (r, u0, v0)
-    used = {(b.role) for f, b, *_ in plan.faces} | {b[4] for b in plan.got["beams"]} | {x[2] for x in plan.got["lathes"]} \
+    used = {(b.role) for f, b, *_ in plan.faces} | {b[4] for b in list(plan.got["beams"]) + list(cfg.get("beams", ()))} | {x[2] for x in plan.got["lathes"]} \
         | {x[3] for x in plan.got["slabs"]} | {x[2] for x in plan.got["prisms"]}
     for role in sorted(used):
+        if role in cfg.get("swatch", {}):
+            r = pieces[role] = sheet.place(192, 16, 12.0, 1.0, name="plain " + role)
+            r.fill(colours[role])
+            cfg["swatch"][role](r)
+            continue
         r = pieces[role] = sheet.place(14, 14, 0.5, 0.5, name="plain " + role)
         r.fill(colours[role])
         r.mottle(0.2, 0.2, 0.06)
@@ -295,7 +302,9 @@ def paint_planes(plan, sheet, cfg, scale):
 
 def shapes(k, plan, pieces):
     """The beams, poles, sloped slabs and gables, as today, in their own colours."""
-    for a, b, w, h, role in plan.got["beams"]:
+    for a, b, w, h, role in list(plan.got["beams"]) + list(plan.cfg.get("beams", ())):
+        if role in plan.cfg.get("no_beams", ()):
+            continue
         uv = pieces[role].uv()
         a, b = np.array(a, float), np.array(b, float)
         d = (b - a) / np.linalg.norm(b - a)
@@ -303,6 +312,11 @@ def shapes(k, plan, pieces):
         side /= np.linalg.norm(side)
         up = np.cross(side, d)
         c = [side * w / 2 + up * h / 2, -side * w / 2 + up * h / 2, -side * w / 2 - up * h / 2, side * w / 2 - up * h / 2]
+        if plan.cfg.get("ribbon"):                                # a brace is one flat strip, seen from both sides
+            strip = [a - up * h / 2, b - up * h / 2, b + up * h / 2, a + up * h / 2]
+            k.quad(strip, uv)
+            k.quad(strip[::-1], uv)
+            continue
         for i in range(4):
             p, q = c[i], c[(i + 1) % 4]
             k.quad([a + q, b + q, b + p, a + p], uv)
@@ -374,7 +388,9 @@ def model(plan, cfg, sheet, pieces, far, hits):
     k = Skin(sheet)
     faces = list(enumerate(plan.faces))
     if far:
-        faces = list(enumerate(joined(plan.faces)[:cfg.get("far_faces", 48)]))
+        faces = list(enumerate(joined([f for f in plan.faces if f[1].role not in cfg.get("far_skip", ())])[:cfg.get("far_faces", 48)]))
+        down = cfg.get("far_ground", ())                         # posts reach the floor where their piers are left out
+        faces = [(i, x[:4] + (0.04,) + x[5:]) if x[1].role in down and x[6] - x[4] > 1.5 else (i, x) for i, x in faces]
     faces = sorted(faces, key=lambda q: q[1][7])                  # outside first
     keep = cfg.get("roles", {})
 
@@ -398,7 +414,7 @@ def model(plan, cfg, sheet, pieces, far, hits):
                 if x[7]:
                     quad(*x)
     else:
-        shapes(k, type("P", (), {"got": dict(plan.got, beams=[], lathes=[])}), pieces)          # roofs only
+        shapes(k, type("P", (), {"cfg": {}, "got": dict(plan.got, beams=[], lathes=[])}), pieces)          # roofs only
     rooms = cfg.get("rooms", ())
 
     def indoors(q):
@@ -416,7 +432,7 @@ def repaint(file, today, seed, notes, **cfg):
 
     def paint(st, png):
         height = cfg.get("sheet", 1024)
-        for scale in (1.0, 0.86, 0.74, 0.63, 0.54, 0.46, 0.39, 0.33):
+        for scale in (1.0, 0.86, 0.74, 0.63, 0.54, 0.46, 0.39, 0.33, 0.28, 0.23):
             s = Sheet(1024, height, ss=2, seed=st["seed"])
             try:
                 p = paint_planes(plan, s, cfg, scale)
