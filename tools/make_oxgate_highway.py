@@ -290,6 +290,31 @@ def squares():
     return out
 
 
+def materials(model):
+    """A model's materials: {name: is it painted (does it wear a picture)}."""
+    raw = open(os.path.join(P.MODELS, model + ".glb"), "rb").read()
+    doc = json.loads(raw[20:20 + int.from_bytes(raw[12:16], "little")])
+    return {m.get("name", ""): "baseColorTexture" in m.get("pbrMetallicRoughness", {}) for m in doc.get("materials", [])}
+
+
+def has_glass(model):
+    return materials(model).get("glass") is False
+
+
+def unlit(model, entries):
+    """What keeps a building's windows dark at night, in plain words."""
+    out = []
+    if any(materials(model).values()):
+        for m in [model] + ([model + "_far"] if P.has(model + "_far") else []):
+            if not entries.get(m, {}).get("lit", {}).get("windows"):
+                out.append("%s has no windows in mods/base/painted.json (tools/make_painted_json.py --add)" % m)
+        if not P.has(model + "_far"):
+            out.append("%s has no far version" % model)
+    elif not has_glass(model):
+        out.append("%s has neither painted windows nor glass" % model)
+    return out
+
+
 def write(sq, S):
     nm = block_name(sq)
     cx, cz = sq[0] * CELL, sq[1] * CELL
@@ -303,6 +328,7 @@ def write(sq, S):
            '[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]']
     out += ['[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]'] if S["cars"] or S["things"] else []
     out += ['[ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]'] if S["lamps"] else []
+    out += ['[ext_resource type="Script" path="res://core/blocks/night_glass.gd" id="night_glass"]'] if any(has_glass(b[1]) for b in S["buildings"]) else []
     out += ['[ext_resource type="PackedScene" path="res://mods/base/models/%s.glb" id="%s"]' % (m, m) for m in sorted({b[1] for b in S["buildings"] + S["stands"]})]
     out += ['', '[node name="%s" type="Node3D"]' % nm, 'script = ExtResource("block")', 'title = "%s"' % title, 'ground_color = %s' % PASTURE,
             'more = ' + json.dumps({"roads": False, "pavement_ring": False, "land_ground": True, "paint_reach": 50, "scatter": scatter}),
@@ -321,6 +347,8 @@ def write(sq, S):
     for label, model, x, z, f, far in S["buildings"]:
         out += ['[node name="%s" parent="Buildings" instance=ExtResource("%s")]' % (label, model), 'transform = %s%s)' % (basis(f), where(x, z)),
                 'metadata/pad = %s' % ('"%s"' % label.lower() if not any(PLACES[n].get("wide") and b in PLACES[n]["buildings"] for n in S["places"] for b in [(label, model, x, z, f, far)]) else "false"), 'metadata/height = %.1f' % P.model(model)["box"][1][1], 'metadata/walk_in = true', 'metadata/far_color = "%s"' % far, '']
+        if has_glass(model):                                # (a plain model's panes; a painted one's windows are lit by mods/base/painted.json alone)
+            out += ['[node name="NightGlass" type="Node3D" parent="Buildings/%s"]' % label, 'script = ExtResource("night_glass")', 'target = NodePath("..")', 'role = "glass"', 'share = 0.5', 'by_world = true', '']
     for label, model, x, z, f in S["stands"]:
         out += ['[node name="%s" parent="Buildings" instance=ExtResource("%s")]' % (label, model), 'transform = %s%s)' % (basis(f), where(x, z)), 'metadata/pad = false', '']
     for label, _, mx, my, mz, size, colour, text, b in S["words"]:
@@ -580,6 +608,11 @@ def check():
                 bad.append("%s has a painted one" % m)
     if "--count" in sys.argv:
         print("  in all: %d models, %d triangles, %d surfaces near by" % tuple(total))
+    entries = json.load(open(os.path.join(HERE, "..", "mods", "base", "painted.json"), encoding="utf-8"))["models"]
+    houses = sorted({b[1] for p in standing().values() for b in p["buildings"]})
+    if BREAK == "lights":                                   # one far version's windows not written down
+        entries.pop(next(m for m in houses if P.has(m + "_far")) + "_far", None)
+    bad += [w for m in houses for w in unlit(m, entries)]
     for b in both:
         print("  taken: " + b)
     ok = not bad

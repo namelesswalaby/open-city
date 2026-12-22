@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
 [ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
 [ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
+[ext_resource type="Script" path="res://core/blocks/night_glass.gd" id="night_glass"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_used_car_office.glb" id="kit_used_car_office"]
 
 [node name="oxgate_highway_65_66" type="Node3D"]
@@ -221,6 +222,13 @@ metadata/pad = "office"
 metadata/height = 4.6
 metadata/walk_in = true
 metadata/far_color = "#3b4a5e"
+
+[node name="NightGlass" type="Node3D" parent="Buildings/Office"]
+script = ExtResource("night_glass")
+target = NodePath("..")
+role = "glass"
+share = 0.5
+by_world = true
 
 [node name="PughWords" type="Label3D" parent="Buildings"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 10.58, 3.87, 38.2)

@@ -5,10 +5,11 @@ extends Node
 ##   H1 a car's width goes from the highway up every drive, round every lane and to the far end of every car park, over
 ##      ground that never steps more than STEP in a metre, and meets nothing solid;
 ##   H2 a person's capsule goes through every door on the ground floor, in and out, with a floor under it;
+##   H4 every building with painted windows wears the material that lights them, near and far, and a plain one has lit panes;
 ##   H3 a truck's height and width go the whole way round where there is one.
 ##     godot --headless --path . tools/oxgate_highway.tscn -- --solo --map=base:region
 ## Ends with OXGATE_HIGHWAY_GAME: PASS or FAIL. To see it fail: --break=door (a pane across the first door), --break=post (a post in
-## the first drive), --break=gone (a building read as missing).
+## the first drive), --break=gone (a building read as missing), --break=dark (one building's lit material read as missing).
 
 const STEP := 0.3
 const FIXED := 1
@@ -79,6 +80,27 @@ func _along(way: Array, radius: float, height: float, over: float) -> String:
 		if met != "":
 			return met
 	return ""
+
+
+## What of a building would stay dark at night: its near meshes, or its far version's.
+func _dark(node: Node, label: String, first: bool) -> Array:
+	var far := node.get_node_or_null("Far")
+	var lit := {"near": 0, "far": 0}
+	for mi: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
+		if mi.mesh == null:
+			continue
+		for i in mi.mesh.get_surface_count():
+			var m := mi.get_surface_override_material(i)
+			if m is ShaderMaterial and m.shader != null and (m.shader.code.contains("oc_window_light") or m.shader.code.contains("uniform vec3 lamp")):
+				lit["far" if far != null and (mi == far or far.is_ancestor_of(mi)) else "near"] += 1
+	if broke == "dark" and first:
+		lit["near"] = 0
+	var out: Array = []
+	if lit["near"] == 0:
+		out.append("%s has no lit window near by" % label)
+	if far != null and lit["far"] == 0:
+		out.append("%s has none far off" % label)
+	return out
 
 
 func run() -> void:
@@ -152,6 +174,13 @@ func run() -> void:
 		if not place["trucks"].is_empty():
 			var stuck: Array = place["trucks"].map(func(w): return _along(w, 1.5, 3.4, 0.5)).filter(func(e): return e != "")
 			_say(stuck.is_empty(), "H3 %s: the trucks' way round%s" % [nm, "" if stuck.is_empty() else ": " + "; ".join(stuck)])
+		var dark: Array = []
+		for b: String in place["buildings"]:
+			for root in roots:
+				var node: Node = (root as Node).find_child(b, true, false) if is_instance_valid(root) else null
+				if node != null:
+					dark.append_array(_dark(node, b, first))
+		_say(dark.is_empty(), "H4 %s: its windows at night%s" % [nm, "" if dark.is_empty() else ": " + "; ".join(dark)])
 		first = false
 	var left: Array = on_map.keys().filter(func(k): return not seen.has(k))
 	print("OXGATE_HIGHWAY_GAME squares of ground alone, not visited: %s" % [left])
