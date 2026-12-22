@@ -12,7 +12,7 @@
 script = ExtResource("block")
 title = "Mill Street, Oxgate"
 ground_color = Color(0.36, 0.42, 0.27, 1)
-more = {"roads": false, "pavement_ring": false, "paint_reach": 50, "lamps": [[42.4, -40.0, 90], [42.4, 17.0, 90], [-40.0, -42.4, 180], [-21.4, -42.4, 180], [40.0, 42.4, 0], [-18.7, 42.4, 0], [-40.0, 12.0, 90]], "scatter": [{"models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [7.0, 11.0], "kind": "tree", "count": 11, "area": [-46, -46, 46, 46], "gap": 9.0, "seed": 7566, "clear": [[38.0, -44.0, 44.0, 44.0], [-51.0, -44.0, 44.0, -38.0], [-51.0, 38.0, 44.0, 44.0], [-43.0, -15.0, 2.0, 33.0], [-5.8, 31.0, 1.6, 44.0], [26.4, -27.5, 40.0, -22.3], [35.0, -20.4, 40.0, -17.2], [-40.7, -16.0, -3.3, -5.6], [-40.7, 1.2, -3.3, 11.6], [-40.7, 23.6, -3.3, 34.0], [-0.3, -8.1, 41.3, 23.6], [17.2, -23.0, 38.9, -12.8], [9.7, -31.4, 19.5, -22.8]]}], "paths": {"pavement": [[-41.0, 0, 41.0], [41.0, 0, 41.0], [41.0, 0, -41.0], [-41.0, 0, -41.0], [41.0, 0, -41.0], [41.0, 0, 41.0]]}}
+more = {"roads": false, "pavement_ring": false, "paint_reach": 50, "lamps": [[42.4, -40.0, 90], [42.4, 17.0, 90], [-40.0, -42.4, 180], [-21.4, -42.4, 180], [40.0, 42.4, 0], [-18.7, 42.4, 0], [-40.0, 12.0, 90]], "scatter": [{"models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [7.0, 11.0], "kind": "tree", "count": 11, "area": [-46, -46, 46, 46], "gap": 9.0, "seed": 7566, "clear": [[38.0, -44.0, 44.0, 44.0], [-51.0, -44.0, 44.0, -38.0], [-51.0, 38.0, 44.0, 44.0], [-43.0, -15.0, 2.0, 33.0], [-5.8, 31.0, 1.6, 44.0], [35.0, 12.9, 41.0, 17.5], [26.4, -27.5, 40.0, -22.3], [35.0, -20.4, 40.0, -17.2], [-40.7, -16.0, -3.3, -5.6], [-40.7, 1.2, -3.3, 11.6], [-40.7, 23.6, -3.3, 34.0], [-0.3, -8.1, 41.3, 23.6], [17.2, -23.0, 38.9, -12.8], [9.7, -31.4, 19.5, -22.8]]}], "paths": {"pavement": [[-41.0, 0, 41.0], [41.0, 0, 41.0], [41.0, 0, -41.0], [-41.0, 0, -41.0], [41.0, 0, -41.0], [41.0, 0, 41.0]]}}
 metadata/_about = "A square of Oxgate's north side (docs/towns/oxgate_town.md). Written by tools/make_oxgate_north.py: do not edit by hand."
 metadata/ways_out = [["Drive4", 37.8, -24.9, 48.8, -24.9], ["ChurchLot", -2.1, 32.5, -2.1, 48.5]]
 
@@ -47,6 +47,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.1, 0, 37.5)
 script = ExtResource("paint")
 size = Vector2(5.4, 11.0)
 color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="ChurchHallWalk" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38.0, 0, 15.2)
+script = ExtResource("paint")
+size = Vector2(4.0, 2.6)
+color = Color(0.72, 0.7, 0.66, 1)
 
 [node name="Drive4" type="Node3D" parent="Paint"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.2, 0, -24.93)

@@ -292,6 +292,15 @@ def scene(k, all_homes):
     for name, m, x, z, deg, tall in SHOPS:
         if mine(x, z):
             models.append((name, m, x - ox, z - oz, deg, tall or False))
+            b = box_of(m, x, z, deg)
+            if name in DOOR_AT:                             # a hall: a walk from its door, over the grass
+                a, f = spun(*DOOR_AT[name], deg), spun(0, 1, deg)
+                lay(name + "Walk", (x + a[0] - 1.3 * abs(f[1]) + min(0, f[0]) * 4, z + a[1] - 1.3 * abs(f[0]) + min(0, f[1]) * 4, x + a[0] + 1.3 * abs(f[1]) + max(0, f[0]) * 4, z + a[1] + 1.3 * abs(f[0]) + max(0, f[1]) * 4), WALK)
+            else:                                           # a shop: paved from under its awning to the pavement, on the sides that have one
+                w, n_, e, s_ = (ox - PAVE_IN if "w" in sides else b[0]), (oz - PAVE_IN if "n" in sides else b[1]), (ox + PAVE_IN if "e" in sides else b[2]), (oz + PAVE_IN if "s" in sides else b[3])
+                for side, r in {"W": (w, n_, b[0] + 2, s_), "E": (b[2] - 2, n_, e, s_), "N": (b[0] + 2, n_, b[2] - 2, b[1] + 2), "S": (b[0] + 2, b[3] - 2, b[2] - 2, s_)}.items():
+                    if side.lower() in sides and min(r[2] - r[0], r[3] - r[1]) < 6 and r[2] > r[0] + 0.35 and r[3] > r[1] + 0.35:
+                        lay(name + "Front" + side, r, WALK)
     for n, h in enumerate(all_homes):                       # (a lot on two squares: each thing goes to the square it stands on)
         if max(abs(h["at"][0] - ox), abs(h["at"][1] - oz)) > 100:
             continue
