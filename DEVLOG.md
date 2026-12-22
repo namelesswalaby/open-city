@@ -80613,6 +80613,17 @@ walaby's 0.722 helicopter route over downtown (31 m/s, 46 m up) cost 34.3 ms a f
 **Verified.** `tall_lift` has a fourth verdict, `through`, and builds a second place with the setting on after the trips and doors verdicts, so they ride the unchanged lift. With the car away the back door is shut and solid; the player rides up, the back door opens, the guest sees it open, and the player walks on out the back (x 2.83 of 2.80 wanted). Made fault `--tall-lift-break=oneside` (the shaft made with no back door) FAILs `through` (the back stays solid, the player reaches x 0.79). `station` PASS, `lobby` PASS (6 verdicts), `load` PASS.
 
 **Not verified.** `tall_lift` as a whole did not pass in the runs: the new `through` verdict passed in all of them, but `trips` or `doors` failed in a different place each run (a rider held in the doorway at trip 5; a body that fell 31 m at the top doorway; a person out of the car at trip 17), and one run passed both. They run before the new place is built and on code this item did not change, so it looks like the check's existing flakiness, but I did not run it on the unchanged code to say so. No block scene sets `back_door` yet (the Oxgate shaft is the map's), and the doorway hold (`doorway_clear`) looks only at the front door.
+## Iteration 853 (2026-12-22 12:38): `arrive` tells a slow machine from a slow game (item 823)
+
+*Written by Claudia, on the Mac.*
+
+**Which of the five a player would notice:** none. Each fault was one frame of 55 to 110 ms (towers, shops, houses, estate, works; the spots changed from run to run) while two other test slots ran beside it. The 0.593 freeze a player felt was 934 ms. The check was judging the machine, not the game.
+
+**Changed (the check, not the game):** `tools/arrive.gd`: when an own or other arrival has a frame over 45 ms, it goes home, settles, tries the same place once more, and judges the second try. A fault in the game repeats; a busy machine seldom does. The limit is still 45 ms (looser only by that one retry). A new break, `--arrive-break=stall` (90 ms stall in each own arrival, in `tools/sweep.json` as the check's `break`), was added.
+
+**Verified:** `arrive` PASS twice (it was FAIL (5), and FAIL (1) on the first retry run); `arrive --break=arrive` FAIL (5); `load` PASS.
+
+**Not verified:** whether the terrace "heights" piece (47 ms in one run, 249 ms in another) is slow in the game or only on a loaded machine; it sat in no failing frame, so it is left for the sweep to show.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
