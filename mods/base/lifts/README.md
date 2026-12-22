@@ -16,6 +16,7 @@ car waits (item 797). `tools/tall_lift.gd` is its check.
 | `speed` | m/s | 1.0 | a run takes `travel / speed` seconds; 1.5 times this at the middle |
 | `dwell` | s | 8.0 | how long the door stands open at a landing it was called to |
 | `door_seconds` | s | 1.0 | how long a door takes to slide open or shut |
+| `alight` | s | 3.0 | after a run, how long the car stands with its door fully open before it answers a call from the other landing, so its riders can step out first (a press made sooner is kept, not lost) |
 | `car_size` | [x, y, z] m | [2.4, 2.5, 2.6] | the car's outside, open on its -x side |
 | `door_x` | m | -1.58 | where the landing doors stand across from the shaft's middle |
 | `door_width`, `door_height` | m | 1.2, 2.3 | the landing doors' opening |

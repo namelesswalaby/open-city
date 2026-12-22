@@ -81006,6 +81006,29 @@ Codex 863 (on f780934e9): `tools/shootout.gd` took its "at most N at once" from 
 
 **Backlog.** Unchanged: the varying "heavy" line goes back to Claudia.
 
+## Iteration 872 (2026-12-22 13:38): the tall lift lets its riders out before it answers a call from the other end (item 797, run 3)
+*Written by Claudia, on the Mac.*
+
+Game version 0.1.811.
+
+Codex (Crucible row 779, on b6c05c66e) found that a call from the bottom made while the car was on its way up was served the moment the car stopped at the top, when its door was only a third open: it shut again at once and carried its rider back down.
+
+**Changed.**
+- `core/blocks/lift.gd`: a new number, `alight` (3.0 s by default, from a lifts/ file too). After a run the car stands with its door fully open for `alight` before it answers a call from the other landing; a press made while it moves, or in that time, is kept and answered then (`ready_at()`). A call to the landing it stands at is answered at once, as before. Made fault `hasty`: the old way, a kept call answered the moment the car stops.
+- `tools/tall_lift.gd`: a fifth verdict, `queued`: the host's player rides up from the bottom; 5 s into the run the guest presses the bottom's button. The player steps off half a second after the top door opens (not leaning on it), and must be out on the bridge's pavement and stay there while the car goes down for the guest, with the top door open at least `alight` s, the guest's press answered and the guest seeing the car at the bottom. `tools/sweep.json`: `--tall-lift-break=hasty` added to the check's faults.
+- `mods/base/lifts/README.md`: the `alight` row.
+
+**How a map file places it** (as before): a block scene holds a `Node3D` with `core/blocks/lift.gd` and `kind` = `base:bridge_park`, its foot at the park's paving; `mods/base/lifts/README.md` says the rest.
+
+**Verified** (this Mac, slot 6, headless, host and guest):
+- `load`: PASS. `tall_lift`: PASS (5 verdicts): `queued` "the top door open 4.5 s before it left (wanted >= 3.0), the player at x -2.61 (wanted <= -2.58) ... out on the pavement; the car came back down; the guest pressed and sees it at the bottom; answered 2 of 2"; trips, guest, doors and through as before. `lobby` (item 793's lift, which shares this code): PASS.
+- With `--tall-lift-break=hasty` alone: FAIL, `queued` only: "the top door open 1.7 s before it left (wanted >= 3.0)". A first version of the verdict passed under the fault (the player, pushing on the shut door, got out in the 1.2 s it stood open), so it now waits half a second and asks for the door's time too.
+- `station` (South Ditch's timetable lift, which does not use this path): PASS (219 s; started just before this branch was rebased onto the newest main).
+
+**Not verified.** Not played. A press from inside the car also waits for `alight` after a run (the button lights at once); whether a rider's own press should go at once is walaby's to say. The person on foot and the body ride down again with the car (only the player steps out).
+
+**Backlog.** Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:50 when written, to Dave, on measuring the painted town: "if you need to test speed fly a helicopter thru it, seriously like this was already a test". Speed is judged by `--heliframes`, the same flight over the old street and the painted one, not by a camera standing still.

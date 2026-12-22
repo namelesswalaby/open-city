@@ -15,15 +15,19 @@ extends Node
 ##           door never turns solid on them; stepped in, the kept call is answered and the car goes up. Then the body
 ##           lies in the top doorway when the bottom calls: the same for 4 s; moved into the car (as a player would
 ##           drag it), the kept call is answered and down it comes with it inside.
-## PASS needs all three verdicts and no FAIL; a FAIL quits with code 1.
+##   queued  (item 797, run 3) the host's player rides up from the bottom; 5 s into the run the guest calls from the
+##           bottom. At the top the car stands open for its `alight` before it answers, so the player walks out onto
+##           the bridge's pavement half a second after the door opens (the door open at least `alight` s), and stays there while the car goes down for the guest's call; the guest sees it.
+## PASS needs all the verdicts and no FAIL; a FAIL quits with code 1.
 ## Made fault: --tall-lift-break=blind (the host never looks in the doorway: the door shuts and the car leaves with
-## the player in it; doors fails).
+## the player in it; doors fails); --tall-lift-break=hasty (a kept call is answered the moment the car stops: the
+## rider is carried back down; queued fails).
 
 const LiftScript := preload("res://core/blocks/lift.gd")
 const Reactions := preload("res://core/reactions.gd")
 const KIND := "base:bridge_park"
 const TRIPS := 20
-const VERDICTS := 4
+const VERDICTS := 5
 
 var main: Node
 var fails := 0
@@ -362,6 +366,8 @@ func _host() -> void:
 		said.append("no body to try")
 	_verdict("doors", ok, "; ".join(said))
 
+	await _queued_pair(me)
+
 	# through: in at the bottom, up, and out on the far side; the far door shut and solid while the car is away
 	if brk.has("oneside"):
 		print("TALL_LIFT: the break: oneside (the shaft is made with no back door: the rider is shut in)")
@@ -407,6 +413,60 @@ func _host() -> void:
 	else:
 		print("TALL_LIFT: FAIL (%d of %d verdicts failed, %d of %d given)" % [fails, verdicts, verdicts, VERDICTS])
 		main.quit_quietly(1)
+
+
+## Host, item 797 run 3: up from the bottom, called from the bottom again by the guest 5 s into the run: the rider
+## steps out at the top before the car answers.
+func _queued_pair(me: Node3D) -> void:
+	var travel: float = lift.get("travel")
+	var dx: float = lift.get("door_x")
+	if brk.has("hasty"):
+		print("TALL_LIFT: the break: hasty (a kept call is answered the moment the car stops)")
+		lift.set("hasty", true)
+	if not _stands_at(_see(), 0):
+		lift.call("press", 0)
+		await _arrive(0, float(lift.call("trip_seconds")) * 2.0 + float(lift.get("alight")) + 15.0)
+	await _hold_still(me, lift.to_global(Vector3(0.0, 0.1, 0.0)), 10)
+	var answered0 := int(lift.get("answered"))
+	lift.call("press", 1)
+	await _pause(5.0)
+	var g := await _step("pressq", {"level": 0})
+	var t := 0.0
+	var limit := float(lift.call("trip_seconds")) + 10.0
+	while t < limit and _car().position.y < travel - 0.01:
+		await get_tree().physics_frame
+		t += get_physics_process_delta_time()
+	var reached := _car().position.y >= travel - 0.01
+	# walk out of the car's open side (-x) onto the bridge's pavement, and count how long the top door stands open
+	var ax: Vector3 = (lift.global_transform.basis * Vector3.RIGHT).normalized()
+	var want: float = dx - 1.0
+	var open_s := 0.0
+	var tt := 0.0
+	var out_x: float = lift.to_local(me.global_position).x
+	while tt < 8.0 and _car().position.y > travel - 0.05:
+		if out_x > want and open_s >= 0.5:          # (a rider steps off half a second after the door is open, not leaning on it)
+			Input.action_press("move_fwd")
+			me.rotation.y = atan2(ax.x, ax.z)
+			me.stamina = 1.0
+		else:
+			Input.action_release("move_fwd")
+		await get_tree().physics_frame
+		tt += get_physics_process_delta_time()
+		if not bool(_see()["solid1"]):
+			open_s += get_physics_process_delta_time()
+		out_x = lift.to_local(me.global_position).x
+	Input.action_release("move_fwd")
+	var down := await _arrive(0, float(lift.call("trip_seconds")) + float(lift.get("alight")) + 15.0)
+	var out_y: float = lift.to_local(me.global_position).y - travel
+	var stayed: bool = out_x <= want and absf(out_y) < 0.8 and not _inside(me.global_position)
+	var g_s := await _step("seeq")
+	var guest_ok: bool = not g.is_empty() and _stands_at(g_s, 0)
+	var both: bool = int(lift.get("answered")) == answered0 + 2
+	var alight: float = lift.get("alight")
+	_verdict("queued", reached and open_s >= alight and stayed and down and guest_ok and both,
+		"up from the bottom, the guest called from the bottom at 5 s: reached the top %s, the top door open %.1f s before it left (wanted >= %.1f), the player at x %.2f (wanted <= %.2f), %.2f m from the top floor, %s; the car came back down %s; the guest pressed %s and sees it at the bottom %s; answered %d of 2" % [
+		str(reached), open_s, alight, out_x, want, out_y, "out on the pavement" if stayed else "NOT out (carried back)", str(down), str(not g.is_empty()),
+		str(_stands_at(g_s, 0)), int(lift.get("answered")) - answered0])
 
 
 func _guest() -> void:

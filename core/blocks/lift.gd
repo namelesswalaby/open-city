@@ -56,6 +56,9 @@ extends Node3D
 ## Item 808: the car opens at its back (+x) too, at the top landing, onto a second door there (a lift you walk through: in
 ## at the bottom, out on the far side at the top). Off: the back is solid and no second door stands, as for every lift before.
 @export var back_door := false
+## Item 797, run 3: after a run, how long the car stands with its door fully open before it answers a call from the other
+## landing (a press kept while it moved, or one made as it arrives), so its riders can step out first, seconds.
+@export var alight := 3.0
 @export var car_model: PackedScene
 @export var door_model: PackedScene
 
@@ -80,6 +83,8 @@ var _queued := -1
 var holds := 0
 var held_by := ""
 var blind := false
+## tools/tall_lift.gd --tall-lift-break=hasty: a kept call is answered the moment the car stops (the rider is carried back).
+var hasty := false
 var _requeued := false
 var _gate: CollisionShape3D
 var _back: CollisionShape3D
@@ -224,7 +229,7 @@ func _physics_process(_delta: float) -> void:
 			run = got
 		if multiplayer.is_server() and not blind:
 			_mind_doorway(now())
-		if _queued >= 0 and multiplayer.is_server() and not moving(now()):
+		if _queued >= 0 and multiplayer.is_server() and not moving(now()) and (_queued == int(run["to"]) or now() >= ready_at()):
 			var level := _queued
 			_queued = -1
 			_take(level, _requeued)
@@ -247,6 +252,14 @@ func _run_seconds() -> float:
 ## Is the car on its way at clock time t?
 func moving(t: float) -> bool:
 	return t >= float(run.get("p", float(run["at"]) - LEAD)) and t < float(run["at"]) + _run_seconds()
+
+
+## Item 797, run 3: the clock time from which the car may leave the landing it went to (its door fully open for
+## `alight` seconds after the run); before then a call from the other landing is kept.
+func ready_at() -> float:
+	if hasty or int(run["from"]) == int(run["to"]):
+		return -INF
+	return float(run["at"]) + _run_seconds() + door_seconds + alight
 
 
 ## The landing the car stands at, or is bound for.
@@ -277,8 +290,8 @@ func _take(level: int, kept := false) -> void:
 		return
 	level = clampi(level, 0, 1)
 	var t := now()
-	if moving(t):
-		_queued = level
+	if moving(t) or (level != int(run["to"]) and t < ready_at()):
+		_queued = level                          # (kept: on its way, or its riders still stepping out)
 		return
 	if not kept:
 		answered += 1                            # (a press kept for a doorway is counted once)
