@@ -1,0 +1,57 @@
+{
+  "model": "oxgate_fair_poultry_barn",
+  "file": "mods/base/models/oxgate_fair_poultry_barn.glb",
+  "bytes": 485724,
+  "blender": "5.3.0",
+  "built": "2026-12-22",
+  "build_seconds": 11.37,
+  "triangles": 2382,
+  "drawn_triangles": 1422,
+  "surfaces": 2,
+  "image_px": [
+    1024,
+    1024
+  ],
+  "size_m": [
+    50.2,
+    16.95,
+    9.1
+  ],
+  "roles": [
+    "painted",
+    "sign_panel"
+  ],
+  "notes": "Oxgate fairgrounds: barn 4, poultry and rabbits, 50 x 18 m, 1954 (long axis x, front +Z). A round-roofed room 41 x 13 m with no posts (7.9 m high) on low walls of orange clay tile, and a flat-roofed rabbit room at the east end. Step-free 2.4 m way in under a gable off centre, 1.8 m doors to a canvas washing side, a back door and the rabbits' own; rows of cages, a judging ring. The junior club's rooster (west end) and rabbit (east end) are painted. The birds in the cages are paint, not animals. One painted image, two surfaces. Blank sign board.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_fair_poultry_barn",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1422,
+      "roles": [
+        "painted",
+        "sign_panel"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 960,
+      "roles": [
+        "tile"
+      ]
+    }
+  ]
+}
