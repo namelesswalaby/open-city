@@ -119,7 +119,7 @@ func run() -> void:
 		var lit := 0
 		for b: Node3D in built:
 			var model := b.scene_file_path.get_file().get_basename()
-			if model.contains("_painted") and not model.contains("shed"):
+			if model.contains("_painted") and not model.contains("shed") and not model.contains("glass_warehouse"):      # (neither has a window: DARK in tools/make_painted_json.py)
 				if NightGlass.painted(model).has("lit") and NightGlass.painted(model + "_far").has("lit"):
 					lit += 1
 				else:
