@@ -54,6 +54,10 @@ are paint. Light tones go warm, shade goes brown, never grey. Paint soft shade, 
 One flaw and one sign of life a building (an air conditioner, a plant, a blind half down). Low contrast in brick and
 stone, or it turns to noise far off. Letters never on a piece that is turned over (flip): they read backwards.
 
+NIGHT. Every pane() (so every window() and door()) is listed in art/data/<name>_lit.json at each build, in the form
+mods/base/painted.json reads. Take the "image" and "windows" from there; never type them. glows() adds glass
+painted without pane(), a shop's display for one. lights=False keeps one dark.
+
 TINTED WALLS. The game recolours by ROLE, the material's name (core/look.gd, Look.convert(model, {"wall": colour})): it
 has no mask image, so walls to be tinted are a role of their own. Paint them with "wall" (near neutral), give their faces
 role="wall", and pass make() the colour they wear by default. Both roles share the one image, so it costs one more
@@ -108,6 +112,7 @@ class Sheet:
         self.rng = np.random.default_rng(seed)
         self.pieces, self.packed = [], False
         self.path = self.hand = None
+        self.lamps = []                                                         # every pane painted: (piece, x0, y0, x1, y1) in metres
 
     def place(self, w, h, mw, mh, wrap=False, name=""):
         """A piece w x h pixels that stands for mw x mh metres. Where it goes is settled when the sheet is first saved, so
@@ -212,15 +217,16 @@ class Sheet:
                   (self.w, self.h, *old["size"]), ["new or resized: " + r.name for r in new] + ["gone: " + n for n in gone])
         return True
 
-    def small(self, shrink=1, script=False):
+    def small(self, shrink=1, script=False, wash=None):
         """The finished sheet, 0 to 1. Every piece's edge is carried 8 pixels out before any shrinking, so a shrunk sheet
         holds the piece's own colour round it too. If the sheet has been painted by hand, it is that painting (far copies
-        are made from it); script=True: the script's own all the same."""
+        are made from it); script=True: the script's own all the same. wash: {piece's name: colour}, laid over a near-neutral
+        wall the way the game's tint is, for a far copy that carries its colour in its picture."""
         self.pack()
         if self.hand and not script:
             a = read_png(self.hand)
             k = a.shape[1] // self.w * shrink
-            return a.reshape(a.shape[0] // k, k, a.shape[1] // k, k, 3).mean(axis=(1, 3))
+            return self._washed(a.reshape(a.shape[0] // k, k, a.shape[1] // k, k, 3).mean(axis=(1, 3)), wash, shrink)
         out = np.empty((self.h, self.w, 3), np.float32)
         out[:] = self.base
         s, g = self.ss, GUTTER
@@ -232,9 +238,53 @@ class Sheet:
             out[y - g:y + h + g, x - side:x + w + side] = a
         if shrink > 1:
             out = out.reshape(self.h // shrink, shrink, self.w // shrink, shrink, 3).mean(axis=(1, 3))
-        return np.clip(out, 0, 1)
+        return self._washed(np.clip(out, 0, 1), wash, shrink)
 
-    def save(self, path, colours=256, shrink=1, dither=0.35):
+    def _washed(self, a, wash, shrink):
+        for name, colour in (wash or {}).items():
+            r = {q.name: q for q in self.pieces}[name]
+            x, y, w, h = r.rect
+            side = 0 if r.wrap else GUTTER
+            t = a[(y - GUTTER) // shrink:(y + h + GUTTER) // shrink, max(0, x - side) // shrink:(x + w + side) // shrink]
+            c = np.array(rgb(colour), np.float32)
+            line = lambda v: np.where(v <= 0.04045, v / 12.92, ((v + 0.055) / 1.055) ** 2.4)          # multiplied in linear light, as a tint is
+            v = line(t) * line(c)
+            t[:] = np.where(v <= 0.0031308, v * 12.92, 1.055 * np.maximum(v, 1e-9) ** (1 / 2.4) - 0.055)
+        return a
+
+    def lit_windows(self, path, shrink=1):
+        """Every pane painted, as mods/base/painted.json lists them: [left, top, right, bottom] in the image's pixels. Panes with a
+        glazing bar between them (under 0.25 m) are one window. Written beside the sheet as <name>_lit.json at each save, so
+        nobody measures them by hand. A far copy that is this sheet shrunk lists them in the same order, so the same ones light."""
+        done = []                                                               # [piece, x0, y0, x1, y1, area of glass]
+        for r, *b in self.lamps:
+            new = [r, *b, (b[2] - b[0]) * (b[3] - b[1])]
+            again = True
+            while again:
+                again = False
+                for o in done:
+                    if o[0] is not r or max(new[1] - o[3], o[1] - new[3], new[2] - o[4], o[2] - new[4]) > 0.25:
+                        continue
+                    j = [min(new[1], o[1]), min(new[2], o[2]), max(new[3], o[3]), max(new[4], o[4])]
+                    if (j[2] - j[0]) * (j[3] - j[1]) <= 1.5 * (new[5] + o[5]):     # side by side or one over another, not corner to corner
+                        done.remove(o)
+                        new = [r, *j, new[5] + o[5]]
+                        again = True
+                        break
+            done.append(new)
+        rects = []
+        for r, x0, y0, x1, y1, _ in done:
+            u0, v0, u1, v1 = r.uv(x0, y0, x1, y1)
+            rects.append([int(u0 / shrink), int(v1 / shrink), math.ceil(u1 / shrink), math.ceil(v0 / shrink)])
+        name = os.path.basename(path).replace("_sheet.png", "")
+        out = os.path.join(os.path.dirname(path), name + "_lit.json")
+        with open(out, "w", encoding="utf-8") as f:
+            f.write('{\n  "models": {\n    "%s": {\n      "lit": {\n        "image": [%d, %d],\n        "share": 0.6,\n        "lamp": "#ffd08a",\n'
+                    '        "power": 1.4,\n        "windows": [\n%s\n        ]\n      }\n    }\n  }\n}\n'
+                    % (name, self.w // shrink, self.h // shrink, ",\n".join("          " + json.dumps(q) for q in rects)))
+        print("OC_BUILD   %d lit windows listed for %s" % (len(rects), name))
+
+    def save(self, path, colours=256, shrink=1, dither=0.35, wash=None):
         """Shrink, settle on a palette, dither, write a PNG. The palette is only for a small file: the game unpacks and
         compresses the image itself. The dither (a fixed 8 x 8 pattern, `dither` of a palette step) keeps slow grime from
         banding. shrink=4: the same sheet a quarter the size, for a far model. colours=0: every colour, a big file.
@@ -246,7 +296,9 @@ class Sheet:
         if first:
             self.hand = by_hand(path, (self.w, self.h))
             self._remember()
-        a = (self.small(shrink, script=shrink == 1) * 255.0).astype(np.float32)
+        if self.lamps:
+            self.lit_windows(path, shrink)
+        a = (self.small(shrink, script=shrink == 1, wash=wash) * 255.0).astype(np.float32)
         if not colours:
             write_png(path, np.round(a).astype(np.uint8))
             return
@@ -814,9 +866,17 @@ def plaster(r, colour=None):
     r.shade(r.noise(0.5, 1.4, 3) ** 2, STAIN if stray == 1 else "#8c857c", 0.18)
 
 
-def pane(r, x0, y0, x1, y1, blind=0.0, seed_x=0.0, warm=0.0):
+def glows(r, x0, y0, x1, y1):
+    """This part of a piece may light at night. pane() says so itself; call it for glass you painted some other way."""
+    r.sheet.lamps.append((r, x0, y0, x1, y1))
+
+
+def pane(r, x0, y0, x1, y1, blind=0.0, seed_x=0.0, warm=0.0, lights=True):
     """One sheet of old glass: a dark room, sky in the top, the roofs over the road thrown back, two slanting gleams.
-    blind: how far a roller blind is down (0 to 1). warm: lamplight inside. seed_x: moves the skyline."""
+    blind: how far a roller blind is down (0 to 1). warm: lamplight inside. seed_x: moves the skyline.
+    lights: may light at night (Sheet.lit_windows); False for a door that stands open, or a room nobody rents."""
+    if lights:
+        glows(r, x0, y0, x1, y1)
     m = r.box(x0, y0, x1, y1)
     h, w = y1 - y0, x1 - x0
     t = np.clip((r.Y - y0) / h, 0, 1)
@@ -841,7 +901,7 @@ def pane(r, x0, y0, x1, y1, blind=0.0, seed_x=0.0, warm=0.0):
     r.shade(m * (1 - ramp(edge, 0.0, 0.16)), "#3a3024", 0.55)
 
 
-def window(r, x0, y0, x1, y1, blinds=(0.3, 0.0), frame=SHOP_GREEN, trim="#f1e4c4", sash=True, glow=0.0, sill=True, runs=True, seed_x=0.0):
+def window(r, x0, y0, x1, y1, blinds=(0.3, 0.0), frame=SHOP_GREEN, trim="#f1e4c4", sash=True, glow=0.0, sill=True, runs=True, seed_x=0.0, lights=True):
     """A whole window: trim, frame, a light for each number in `blinds`, the reveal's shadow, the sill with its shadow
     and the stains under it. x0..y1 is the opening. Leave about 0.45 m of wall under it for the runs."""
     lit, dark = mix(frame, "#ffffff", 0.35), mix(frame, "#000000", 0.45)
@@ -854,7 +914,7 @@ def window(r, x0, y0, x1, y1, blinds=(0.3, 0.0), frame=SHOP_GREEN, trim="#f1e4c4
     w = (x1 - x0 - 0.07 * (n + 1)) / n
     for i, b in enumerate(blinds):
         a = x0 + 0.07 + i * (w + 0.07)
-        pane(r, a, y0 + 0.08, a + w, y1 - 0.07, b, seed_x=seed_x + i * 1.7, warm=glow)
+        pane(r, a, y0 + 0.08, a + w, y1 - 0.07, b, seed_x=seed_x + i * 1.7, warm=glow, lights=lights)
         if sash:
             meet = y0 + (y1 - y0) * 0.52
             r.fill(frame, r.box(a, meet - 0.03, a + w, meet + 0.03))
@@ -880,7 +940,7 @@ def cooler(r, x, y, w=0.45, h=0.27):
     r.drip(x + w * 0.6, y - 0.24, 0.6, 0.12, RUST, 0.6)
 
 
-def door(r, x0, y0, x1, y1, colour="#7a3f2a", glass=True, number=""):
+def door(r, x0, y0, x1, y1, colour="#7a3f2a", glass=True, number="", lights=True):
     """A panelled door: glass above, panels below, a brass kick plate and pull."""
     w, h = x1 - x0, y1 - y0
     lit, dark = mix(colour, "#ffd9a8", 0.45), mix(colour, "#000000", 0.65)
@@ -892,7 +952,7 @@ def door(r, x0, y0, x1, y1, colour="#7a3f2a", glass=True, number=""):
         if not glass:
             r.raised(a, mid + 0.06, b, y1 - 0.12, 0.035, sunk=True, lit=lit, dark=dark)
     if glass:
-        pane(r, x0 + 0.13, mid + 0.04, x1 - 0.13, y1 - 0.14)
+        pane(r, x0 + 0.13, mid + 0.04, x1 - 0.13, y1 - 0.14, lights=lights)
         r.raised(x0 + 0.10, mid + 0.01, x1 - 0.10, y1 - 0.11, 0.03, sunk=True, lit=lit, dark=dark)
     if number:
         r.letters(number, (x0 + x1) / 2, mid + (y1 - mid) * 0.55, 0.18, "#e8bf5e", thick=0.2, thin=0.13, serif=False)
@@ -1195,6 +1255,26 @@ def elevation(k, small, side, half, height, ppm, w, h):
     H, W = small.shape[:2]
     for _, p, uv, cc in sorted(faces, key=lambda f: f[0]):
         u = p[:, across[0]] * across[1] + half
+        if max(abs(u[0] - u[3]), abs(u[1] - u[2]), abs(p[0, 1] - p[1, 1]), abs(p[3, 1] - p[2, 1])) > 0.01:      # a gable, a dome: two triangles
+            sx, sy = u * ppm * q, h * q - p[:, 1] * ppm * q
+            for t in ((0, 1, 2), (0, 2, 3)):
+                (xa, xb, xc), (ya, yb, yc) = sx[list(t)], sy[list(t)]
+                area = (xb - xa) * (yc - ya) - (xc - xa) * (yb - ya)
+                c0, c1 = max(0, int(min(xa, xb, xc))), min(w * q, int(max(xa, xb, xc)) + 1)
+                r0, r1 = max(0, int(min(ya, yb, yc))), min(h * q, int(max(ya, yb, yc)) + 1)
+                if abs(area) < 1e-6 or c1 <= c0 or r1 <= r0:
+                    continue
+                gx, gy = np.arange(c0, c1)[None, :] + 0.5, np.arange(r0, r1)[:, None] + 0.5
+                kb = ((gx - xa) * (yc - ya) - (xc - xa) * (gy - ya)) / area
+                kc = ((xb - xa) * (gy - ya) - (gx - xa) * (yb - ya)) / area
+                ks = (1 - kb - kc, kb, kc)
+                on = (ks[0] >= -1e-3) & (kb >= -1e-3) & (kc >= -1e-3)
+                px = sum(m * uv[i][0] for m, i in zip(ks, t)).astype(int) % W
+                py = np.clip(sum(m * uv[i][1] for m, i in zip(ks, t)).astype(int), 0, H - 1)
+                shade = sum(m[..., None] * np.asarray(cc[i], np.float32) for m, i in zip(ks, t))
+                out[r0:r1, c0:c1][on] = (small[py, px] * shade)[on]
+                has[r0:r1, c0:c1] |= on
+            continue
         x0, x1, y0, y1 = u[0], u[1], p[0, 1], p[3, 1]
         c0, c1 = max(0, int(round(x0 * ppm * q))), min(w * q, int(round(x1 * ppm * q)))
         r0, r1 = max(0, int(round(h * q - y1 * ppm * q))), min(h * q, int(round(h * q - y0 * ppm * q)))

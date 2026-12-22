@@ -23,7 +23,7 @@ sys.path.insert(0, os.path.join(HERE, "lib"))
 sys.dont_write_bytecode = True
 import numpy as np
 
-from oc_painter import far_model, Sheet, Skin, borrow_solid, export_painted, flip, mix, pane, ramp
+from oc_painter import far_model, Sheet, Skin, borrow_solid, export_painted, flip, glows, mix, pane, ramp
 
 NAME = "oxgate_bank_tower_painted"
 PNG = os.path.join(HERE, "data", NAME + "_sheet.png")
@@ -152,6 +152,7 @@ def base_bay(sheet, x, lamp):
     for i in (0, 2):
         for j in (0, 2, 4):
             m = np.maximum(m, r.box(cols[i], rows[j], cols[i + 1], rows[j + 1]))
+    glows(r, x0, y0, x1, y1)
     # the whole window is one picture seen through its bars: the hall inside, the street thrown back over it
     t = (r.Y - y0) / (y1 - y0)
     r.fill("#1c272c", m)
@@ -352,7 +353,7 @@ def leaf(sheet):
     r = sheet.place(70, 160, 1.4, 3.30, name="front door leaf")
     r.fill(BRONZE)
     r.mottle(0.2, 1.0, 0.08)
-    pane(r, 0.20, 1.10, 1.20, 3.05, 0.0, warm=0.35)
+    pane(r, 0.20, 1.10, 1.20, 3.05, 0.0, warm=0.35, lights=False)
     r.raised(0.16, 1.06, 1.24, 3.09, 0.04, lit=BRONZE_LIT, dark=BRONZE_DARK, a=0.9, sunk=True)
     for k in range(-2, 3):
         r.fill(BRASS, r.line(0.7, 1.15, 0.7 + k * 0.24, 3.0, 0.035))
