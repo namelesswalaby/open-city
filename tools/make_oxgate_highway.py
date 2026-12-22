@@ -180,7 +180,7 @@ PLACES = {
         "stands": [("Table", "oxgate_picnic_table", -6418, 6014.6, "s")], "gates": [6025.3, 6054.9],
         "trees": [trees(OAKS, 1, (-6412, 6006, -6404, 6020), 6.0, 111, (9, 11))]},
 }
-BUILT = int(next((a.split("=")[1] for a in sys.argv[1:] if a.startswith("--built=")), 2))  #                                                  # the pieces that stand
+BUILT = int(next((a.split("=")[1] for a in sys.argv[1:] if a.startswith("--built=")), 3))  #                                                  # the pieces that stand
 
 
 def block_name(sq):
