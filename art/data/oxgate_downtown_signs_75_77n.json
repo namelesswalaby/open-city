@@ -1,0 +1,44 @@
+{
+  "bytes": 171848,
+  "triangles_drawn": 344,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 690,
+  "images": [
+    {
+      "size": [
+        256,
+        176
+      ],
+      "png_bytes": 26071,
+      "video_memory_rgba8_kb": 235,
+      "video_memory_bc1_kb": 29
+    },
+    {
+      "size": [
+        1024,
+        704
+      ],
+      "png_bytes": 114298,
+      "video_memory_rgba8_kb": 3755,
+      "video_memory_bc1_kb": 469
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_downtown_signs_75_77n",
+  "file": "mods/base/models/oxgate_downtown_signs_75_77n.glb",
+  "blender": "5.3.0",
+  "notes": "Oxgate, Depot Street, Fifth to Mill, 77n: the names over its shops, west to east: Depot Street Grill, Model Trains, Money Orders, Mattresses Rebuilt, Stuck Safes, Mill Street Hardware. Painted: art/lib/oc_painter_signs.py."
+}
