@@ -11,11 +11,9 @@ ground_color = Color(0.372549, 0.431373, 0.282353, 1)
 more = {"roads": false, "pavement_ring": false}
 metadata/about = "Written by tools/make_oxgate_river.py: change the tool and run it with --write."
 
-[node name="Stair" type="Node3D" parent="."]
+[node name="Stair" parent="." instance=ExtResource("stair")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.0, 0, -33.5)
 script = ExtResource("stand_at")
 height = 1.0
 metadata/pad = false
-
-[node name="Model" parent="Stair" instance=ExtResource("stair")]
-
+metadata/about = "The model is the piece itself, not a child of one: core/block_scene.gd gives a far copy only to a piece that is a model's own scene."

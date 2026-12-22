@@ -320,6 +320,7 @@ func _crash(keys: Array, decks: Array, at_d: float, heading: float, side: float,
 	if no_rails:
 		_strip_rails()
 	var y0: float = city.ways.height_on(a, b, start.x, start.y)
+	var land_gap: float = city.ways.height_on(a, b, hit.x, hit.y) - city.height(hit.x, hit.y)      # the land under the rail's line here, below the deck's top (Windows 674: a deck's end over the land)
 	var dir3 := Vector3(go.x, 0.0, go.y)
 	var node: Node = main.spawn_entity({"id": "base:sedan" if Mods.defs.has("base:sedan") else ambient._ids("vehicle")[0], "xform": Transform3D(Basis.looking_at(-dir3, Vector3.UP), Vector3(start.x, y0 + 0.6, start.y)), "color": "#3070c0", "transient": true})
 	if node == null:
@@ -347,7 +348,7 @@ func _crash(keys: Array, decks: Array, at_d: float, heading: float, side: float,
 		if at_rail < 0.0 and past > -3.0:
 			at_rail = v.linear_velocity.length()
 		var top: float = city.ways.height_on(a, b, p.x, p.y)
-		if past > 0.0:
+		if past >= 0.0:
 			drop = maxf(drop, top - city.height(p.x, p.y))
 		if OS.get_cmdline_user_args().has("--bridges-crash-say"):
 			print("BRIDGES crash t %.2f at %s v %s past %.2f above %.2f freeze %s sleep %s" % [clock - t0, v.global_position, node.linear_velocity, past, v.global_position.y - top, node.freeze, node.sleeping])
@@ -358,9 +359,12 @@ func _crash(keys: Array, decks: Array, at_d: float, heading: float, side: float,
 	# Windows 674: a deck's end may lie over the land (Oxgate's bridge at Main runs 13 m on from its abutment to Water
 	# Street). A car that leaves the road there is on the ground beside it, as beside any road: no drop, so no rail is
 	# asked for. BESIDE is the most the land may lie under the deck's top for that.
-	var beside := reached and out >= 0.0 and low > -LOW and drop < BESIDE
+	# Tightened after Codex's check (Crucible 879): it holds only where the land under the rail's own line at the crash's
+	# place is that near the deck's top (so never in mid-span, whatever the car then lands on), only for a car that
+	# came at the line at speed, and only for one that truly left the road.
+	var beside := reached and at_rail >= CRASH_SPEED * 0.5 and out > 0.0 and land_gap < BESIDE and low > -LOW and drop < BESIDE
 	var ok := reached and low > -LOW and (out < 0.0 or beside)
-	var said_it := "%s, %.1f m/s at the rail, at most %.1f m past its line, at least %.2f m above the deck's top%s" % [("left it for the land beside it, %.2f m down at most (no rail there, and no drop)" % drop) if beside else "stayed on" if ok else ("NEVER REACHED THE RAIL" if not reached else "WENT OVER"), maxf(at_rail, 0.0), out, low, "" if ok else " (at %s)" % where_low.round()]
+	var said_it := "%s, %.1f m/s at the rail, at most %.1f m past its line, at least %.2f m above the deck's top%s" % [("left it for the land beside it, %.2f m down at most (no rail there, and no drop: the land %.2f m under the deck's top at the rail's line)" % [drop, land_gap]) if beside else "stayed on" if ok else ("NEVER REACHED THE RAIL" if not reached else "WENT OVER"), maxf(at_rail, 0.0), out, low, "" if ok else " (at %s)" % where_low.round()]
 	node.queue_free()
 	return [ok, "%s (at %.0f m along the deck)" % [said_it, at_d], reached]
 

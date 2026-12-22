@@ -13,9 +13,11 @@
         no height of its own), sag (one place of the deck 14 m low), nostair (the stair's square not in the map),
         noroad (the north road down not in the map), nojoin (Water Street without the road's place), nobench (the
         road's bench not in the gorge's earthwork: the road hangs over the bank)
-        nolook (the bridge in Main's plain look: the road's own rail and piers drawn through the model's)
+        nolook (the bridge in Main's plain look: the road's own rail and piers drawn through the model's),
+        nowest (the west end's block of solid railings not in the map)
       and three more in the tool: stair (the stair stood 3 m low, its flights under the bank), roadsteep (the road
-        down in 200 m less: 13 in 100), bare (the bridge left in Main's plain look)
+        down in 200 m less: 13 in 100), bare (the bridge left in Main's plain look), nogate (the lift's opening in
+        the bridge's railing left open over the drop)
     python tools/make_oxgate_river.py --write         writes the stair's block scene (mods/base/blocks/oxgate_gorge_stair.tscn)
 
 tools/make_region.py reads it: lower() sets the gorge's corners in the map's "heights", earthworks() goes into
@@ -86,8 +88,8 @@ OWN_WAYS = [WAY, "col_-5_1", "farm_town_link"]  # the roads that meet at the bri
 SPURS = [] if BREAK == "mirror" else [(7650.0, 95.0, -8380.0, 22.0), (7965.0, 105.0, -8390.0, 28.0), (8228.0, 140.0, -8332.0, 7.0)]
 EAST_CORNER, WEST_CORNER = (-80, 80), (-84, 80)  # the bridge's two ends, as corners of the squares: the west one is raised to the east one's height, and the deck is level
 LOOK = {"name": "main_street" if BREAK == "bare" else "main_street_bridge", "within": [-8250.0, MAIN, 212.0]}    # the bridge wears Main's look: kerbs and a walk each side (mods/base/ways/ways_look.json)
-TOOL_FAULTS = ("park", "wet", "steep", "mirror", "deck", "dry", "stair", "roadsteep", "bare")
-MAP_FAULTS = ("prior", "nocut", "noy", "sag", "nostair", "noroad", "nojoin", "nobench", "nolook")
+TOOL_FAULTS = ("park", "wet", "steep", "mirror", "deck", "dry", "stair", "roadsteep", "bare", "nogate")
+MAP_FAULTS = ("prior", "nocut", "noy", "sag", "nostair", "noroad", "nojoin", "nobench", "nolook", "nowest")
 WALK = 29.43                                    # the bridge's walks, as the game stands a person on them (the road's 29.20 + 0.08 + the 0.15 kerb)
 STAIR_CELL = (-81, 80)                          # the square the stair's block is on: the bank south of the bridge's east end
 STAIR_AT = (-8104.0, -2.0 if BREAK == "stair" else PARK, 7966.5)    # the stair's middle, and its foot's height (art/oxgate_gorge_stair.py)
@@ -100,6 +102,12 @@ PAINTED = os.path.join(ROOT, "mods", "base", "painted.json")
 MODELS = os.path.join(ROOT, "mods", "base", "models")
 SCENE = os.path.join(ROOT, "mods", "base", "blocks", "oxgate_gorge_stair.tscn")
 BRIDGE_SCENE = os.path.join(ROOT, "mods", "base", "blocks", "oxgate_gorge_bridge.tscn")
+GATE = (-8178.25, -8175.75)                     # the opening in the model's south railing kept for the lift (art/oxgate_gorge_bridge.py: LIFT_X 76.5, 1.25 each side): shut by a plain gate until the lift stands there
+RAIL_Z = 10.82                                  # the railings' middle line, from the bridge's own (the model: 10.64 to 11.0)
+WEST_SCENE = os.path.join(ROOT, "mods", "base", "blocks", "oxgate_gorge_bridge_west.tscn")
+WEST_CELL = (-84, 80)                           # the square at the bridge's west end: it holds that end's railings as solid shapes alone, for a player whose view is too short to have the model's square built yet
+WEST_RAILS = (-8444.0, -8350.0)                 # what they cover, west to east
+VIEW_LEAST = 160.0                              # the shortest view the game allows (mods/base/rules/view_distance.json)
 BRIDGE_CELL = (-82, 80)                         # the square the bridge's model is built with: x -8250 to -8150, so the bridge's far end is 194 m from it and its near end 87 (a square is built by its distance from the player: in the stair's it would go at the west end, 294 m off, on a short view distance)
 ROAD = "oxgate_park_road_north"                 # the north road down, from Water Street to the park (the slice's drawing: 318 m at 9.5 in 100)
 ROAD_TOP = (STREET, 7602.0)                     # where it leaves Water Street: a place of its own on that road
@@ -232,7 +240,8 @@ def stair_y(x):
 def cells():
     """The squares this tool puts a block on, for the map's "cells"."""
     return ([{"at": list(STAIR_CELL), "block": "base:oxgate_gorge_stair"}] if os.path.exists(SCENE) else []) \
-        + ([{"at": list(BRIDGE_CELL), "block": "base:oxgate_gorge_bridge"}] if os.path.exists(BRIDGE_SCENE) and BREAK != "bare" else [])
+        + ([{"at": list(BRIDGE_CELL), "block": "base:oxgate_gorge_bridge"}] if os.path.exists(BRIDGE_SCENE) and BREAK != "bare" else []) \
+        + ([{"at": list(WEST_CELL), "block": "base:oxgate_gorge_bridge_west"}] if os.path.exists(WEST_SCENE) and BREAK != "bare" else [])
 
 
 def scene():
@@ -251,25 +260,53 @@ ground_color = Color(0.372549, 0.431373, 0.282353, 1)
 more = {"roads": false, "pavement_ring": false}
 metadata/about = "Written by tools/make_oxgate_river.py: change the tool and run it with --write."
 
-[node name="Stair" type="Node3D" parent="."]
+[node name="Stair" parent="." instance=ExtResource("stair")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, %(x)s, 0, %(z)s)
 script = ExtResource("stand_at")
 height = %(y)s
 metadata/pad = false
-
-[node name="Model" parent="Stair" instance=ExtResource("stair")]
-
+metadata/about = "The model is the piece itself, not a child of one: core/block_scene.gd gives a far copy only to a piece that is a model's own scene."
 """ % {"x": STAIR_AT[0] - cx, "z": STAIR_AT[2] - cz, "y": STAIR_AT[1]}
 
 
 def bridge_scene():
     """The bridge's block scene, as text: the model, stood at its own place from its square's middle."""
     cx, cz = BRIDGE_CELL[0] * CELL, BRIDGE_CELL[1] * CELL
-    return """[gd_scene load_steps=4 format=3]
+    gate = "" if BREAK == "nogate" else """
+[node name="LiftGate" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, %(gx)s, 0, %(gz)s)
+script = ExtResource("stand_at")
+height = %(gy)s
+metadata/pad = false
+metadata/deck_rail = true
+metadata/about = "A plain stand-in: the opening in the south railing kept for the lift, over a 28 m drop, shut by a steel gate until the lift stands there (Codex, Crucible 879). Take it out with the lift's own block."
+
+[node name="Panel" type="MeshInstance3D" parent="LiftGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.56, 0)
+mesh = SubResource("gate_mesh")
+
+[node name="Body" type="StaticBody3D" parent="LiftGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="LiftGate/Body"]
+shape = SubResource("gate_shape")
+""" % {"gx": (GATE[0] + GATE[1]) / 2 - cx, "gz": MAIN + RAIL_Z - cz, "gy": WALK}
+    return """[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
 [ext_resource type="Script" path="res://core/blocks/stand_at.gd" id="stand_at"]
 [ext_resource type="PackedScene" path="res://mods/base/models/oxgate_gorge_bridge.glb" id="bridge"]
+
+[sub_resource type="StandardMaterial3D" id="gate_mat"]
+albedo_color = Color(0.168627, 0.188235, 0.2, 1)
+roughness = 0.6
+
+[sub_resource type="BoxMesh" id="gate_mesh"]
+material = SubResource("gate_mat")
+size = Vector3(%(gw)s, 1.12, 0.06)
+
+[sub_resource type="BoxShape3D" id="gate_shape"]
+size = Vector3(%(gw)s, 1.2, 0.36)
 
 [node name="oxgate_gorge_bridge" type="Node3D"]
 script = ExtResource("block")
@@ -278,16 +315,54 @@ ground_color = Color(0.372549, 0.431373, 0.282353, 1)
 more = {"roads": false, "pavement_ring": false}
 metadata/about = "Written by tools/make_oxgate_river.py: change the tool and run it with --write."
 
-[node name="Bridge" type="Node3D" parent="."]
+[node name="Bridge" parent="." instance=ExtResource("bridge")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, %(bx)s, 0, %(bz)s)
 script = ExtResource("stand_at")
 height = %(by)s
 metadata/pad = false
 metadata/deck_rail = true
 metadata/about = "Main Street's bridge, all the road does not draw: girders, piers, railings, lamps and the stone landing at the stair's head (art/oxgate_gorge_bridge.py). The road's own rail and piers are off there (the look main_street_bridge), so this is what keeps a car on the deck."
+""" % {"bx": BRIDGE_AT[0] - cx, "bz": BRIDGE_AT[2] - cz, "by": BRIDGE_AT[1], "gw": GATE[1] - GATE[0]} + gate
 
-[node name="Model" parent="Bridge" instance=ExtResource("bridge")]
-""" % {"bx": BRIDGE_AT[0] - cx, "bz": BRIDGE_AT[2] - cz, "by": BRIDGE_AT[1]}
+
+def west_scene():
+    """The block at the bridge's west end, as text: that end's two railings as solid shapes and nothing drawn. The
+    model's square is 194 m from this end, and a player whose view is shorter than that (the least is 160) has the deck
+    under them before the model: these are built with the deck there, so a car is kept on it all the same."""
+    cx, cz = WEST_CELL[0] * CELL, WEST_CELL[1] * CELL
+    return """[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/stand_at.gd" id="stand_at"]
+
+[sub_resource type="BoxShape3D" id="rail_shape"]
+size = Vector3(%(len)s, 1.2, 0.36)
+
+[node name="oxgate_gorge_bridge_west" type="Node3D"]
+script = ExtResource("block")
+title = "Main Street Bridge, west end"
+ground_color = Color(0.372549, 0.431373, 0.282353, 1)
+more = {"roads": false, "pavement_ring": false}
+metadata/about = "Written by tools/make_oxgate_river.py: change the tool and run it with --write."
+
+[node name="BridgeWestRails" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, %(x)s, 0, %(z)s)
+script = ExtResource("stand_at")
+height = %(y)s
+metadata/pad = false
+metadata/deck_rail = true
+metadata/about = "The west end's railings as solid shapes alone, nothing drawn: the bridge's model, which draws them, is built with the square two east of this one."
+
+[node name="Body" type="StaticBody3D" parent="BridgeWestRails"]
+
+[node name="North" type="CollisionShape3D" parent="BridgeWestRails/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, %(n)s)
+shape = SubResource("rail_shape")
+
+[node name="South" type="CollisionShape3D" parent="BridgeWestRails/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, %(s)s)
+shape = SubResource("rail_shape")
+""" % {"len": WEST_RAILS[1] - WEST_RAILS[0], "x": (WEST_RAILS[0] + WEST_RAILS[1]) / 2 - cx, "z": MAIN - cz, "y": WALK, "n": -RAIL_Z, "s": RAIL_Z}
 
 
 # ---- the check ----------------------------------------------------------------------------------------------------------
@@ -359,6 +434,8 @@ def check():
             got["cells"] = [c for c in got["cells"] if c["block"] != "base:oxgate_gorge_stair"]
         elif BREAK == "nolook":
             next(v for v in got["ways"] if v["name"] == WAY)["look"] = [{"name": "main_street", "within": LOOK["within"]}]
+        elif BREAK == "nowest":
+            got["cells"] = [c for c in got["cells"] if c["block"] != "base:oxgate_gorge_bridge_west"]
         elif BREAK == "noroad":
             got["ways"] = [v for v in got["ways"] if v["name"] != ROAD]
         elif BREAK == "nojoin":
@@ -553,10 +630,20 @@ def check():
     stood = os.path.exists(BRIDGE_SCENE) and open(BRIDGE_SCENE, encoding="utf-8", newline="").read().replace("\r\n", "\n") == bridge_scene() \
         and 'metadata/deck_rail = true' in bridge_scene() and any(c["at"] == list(BRIDGE_CELL) and c["block"] == "base:oxgate_gorge_bridge" for c in got["cells"])
     off = max(abs(BRIDGE_ENDS[0] - (BRIDGE_CELL[0] - 0.5) * CELL), abs(BRIDGE_ENDS[1] - (BRIDGE_CELL[0] + 0.5) * CELL))      # (from each end of the bridge to the square's nearer edge: core/city.gd builds a square by that distance)
-    ok("the bridge wears its model, not the road's rail", len(worn) == 1 and bare and not files and stood and far_at >= reach + 100.0 and off <= 200.0,
-       "its look there %s (%s); %s; its block %s on a square of its own, %.0f m from the bridge's further end; its far copy takes over %.0f m from its middle, %.0f m past its ends" % (
+    # ...its railing has no opening (the lift's is gated), and where the model's square is further from the bridge than the
+    # shortest view, the west end's block holds the railings as solid shapes
+    gated = "LiftGate" in bridge_scene() and GATE[1] - GATE[0] >= 2.5
+    west = os.path.exists(WEST_SCENE) and open(WEST_SCENE, encoding="utf-8", newline="").read().replace("\r\n", "\n") == west_scene() \
+        and any(c["at"] == list(WEST_CELL) and c["block"] == "base:oxgate_gorge_bridge_west" for c in got["cells"])
+    bare_end = (BRIDGE_CELL[0] - 0.5) * CELL - VIEW_LEAST          # west of this, a player with the shortest view has no model yet
+    covered = west and WEST_RAILS[0] <= BRIDGE_ENDS[0] and WEST_RAILS[1] >= bare_end and (BRIDGE_ENDS[1] - (BRIDGE_CELL[0] + 0.5) * CELL) <= VIEW_LEAST \
+        and abs(BRIDGE_ENDS[0] - (WEST_CELL[0] + 0.5) * CELL) <= VIEW_LEAST
+    ok("the bridge wears its model, not the road's rail", len(worn) == 1 and bare and not files and stood and far_at >= reach + 100.0 and off <= 200.0 and gated and covered,
+       "its look there %s (%s); %s; its block %s on a square of its own, %.0f m from the bridge's further end; its far copy takes over %.0f m from its middle, %.0f m past its ends; "
+       "the lift's opening %s; the west end's railings %s (the model is not built west of x %.0f on the shortest view, %.0f m)" % (
            " and ".join(worn) if worn else "none", "no rail or piers of the road's, Main's kerbs and walks" if bare else "NOT bare of the road's rail and piers",
-           "the model and its far copy are there" if not files else "missing: %s" % ", ".join(files), "stands it" if stood else "does NOT stand it", off, far_at, far_at - reach))
+           "the model and its far copy are there" if not files else "missing: %s" % ", ".join(files), "stands it" if stood else "does NOT stand it", off, far_at, far_at - reach,
+           "is gated, %.2f m" % (GATE[1] - GATE[0]) if gated else "is NOT gated", "are solid in a block of their own, x %.0f to %.0f" % WEST_RAILS if covered else "are NOT solid there", bare_end, VIEW_LEAST))
     print("OXGATE_RIVER: %s" % ("FAIL (%s)" % ", ".join(bad) if bad else "PASS"))
     return 1 if bad else 0
 
@@ -566,5 +653,7 @@ if __name__ == "__main__":
         open(SCENE, "w", encoding="utf-8", newline="\n").write(scene())
         open(BRIDGE_SCENE, "w", encoding="utf-8", newline="\n").write(bridge_scene())
         print("wrote %s" % os.path.relpath(BRIDGE_SCENE, ROOT).replace(os.sep, "/"))
+        open(WEST_SCENE, "w", encoding="utf-8", newline="\n").write(west_scene())
+        print("wrote %s" % os.path.relpath(WEST_SCENE, ROOT).replace(os.sep, "/"))
         print("wrote %s" % os.path.relpath(SCENE, ROOT).replace(os.sep, "/"))
     sys.exit(check())

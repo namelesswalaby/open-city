@@ -7,6 +7,9 @@ extends Node
 ##     ... --gorge-alone        the host's checks only (G6 fails)
 ##     ... --gorge-no-stair     a made fault: the stair's model taken away before G8, which must FAIL
 ##     ... --gorge-no-bridge    a made fault: the bridge's model taken away before G8, its landing with it (must FAIL)
+##     ... --gorge-no-gate      a made fault: the gate at the lift's opening taken away before G10 (must FAIL)
+##     ... --gorge-no-west      a made fault: the west end's solid railings taken away before G11 (must FAIL)
+##     ... --far-break          core's own made fault, no far copies: G8 must FAIL (the stair's is gone)
 ##     ... --gorge-only=road    G9 alone (a quick look at the road down)
 ##     ... --gorge-road-wall    a made fault: a wall stood across the road down before G9, which must FAIL
 ##     ... --earth-break=flat   the earthworks left out (core/earthworks.gd break_flat): it must FAIL
@@ -25,6 +28,8 @@ extends Node
 ##   G8 the bluff stair carries a person from its landing by Water Street down to the park and up again
 ##   G9 a car of the traffic's, put on Water Street going south, turns onto the north road down and drives it to the
 ##      park, on the road all the way (the road is one way, down: the way up is the south road)
+##   G10 the opening kept for the lift in the bridge's south railing is gated: a person running at it stays on the walk
+##   G11 on the shortest view, at the bridge's west end before the model is built, the railing's line still stops a person
 ## Cars over the bridge are tools/bridges.gd's: `--bridges --bridges-only=row_5_1 --map=base:region`.
 ## Ends with GORGE: PASS or FAIL, and exits nonzero on FAIL.
 
@@ -197,6 +202,52 @@ func run(m: Node) -> void:
 		"G7 along the bridge's south walk, running west: from x %.0f to %.1f in %.1f s, the feet from %.2f to %.2f m (the walk at the middle %.2f), %.1f m off its line at the end" % [
 			TOP + 6.0, me.global_position.x, t, lo, hi, walk_y, absf(me.global_position.z - (MAIN + 9.0))])
 
+	# G10: the opening in the south railing kept for the lift (x -8178.25 to -8175.75, over a 28 m drop) is shut by a
+	# gate until the lift stands there: a person running at it from the walk stays on the bridge (Codex, Crucible 879).
+	var no_gate := 0
+	if OS.get_cmdline_user_args().has("--gorge-no-gate"):       # (a made fault: the gate taken away; G10 must FAIL)
+		for n in get_tree().root.find_children("LiftGate", "Node3D", true, false):
+			n.queue_free()
+			no_gate += 1
+		await _wait(0.5)
+	await _put(Vector3(-8177.0, walk_y + 0.6, MAIN + 8.5), Vector3(0, 0, 1))
+	await _built(20.0)
+	await _wait(1.0)
+	var gate: Array = await _run_south(walk_y, 4.0)
+	var bridge_far: float = _far_from("oxgate_gorge_bridge.glb")
+	_say(gate[0] < MAIN + 10.9 and gate[1] > walk_y - 0.2 and bridge_far >= 400.0, "G10 the bridge's model (its far copy from %s) and the lift's opening in its railing: a person running at it from the walk %s (no further than z %.2f, the railing's line %.2f; their feet at %.2f m at the lowest, the walk %.2f)%s" % [
+		("%.0f m" % bridge_far) if bridge_far >= 0.0 else "NOWHERE, it has none", "is stopped" if gate[0] < MAIN + 10.9 and gate[1] > walk_y - 0.2 else "goes THROUGH", gate[0], MAIN + 10.82, gate[1], walk_y, "; --gorge-no-gate: %d taken away" % no_gate if OS.get_cmdline_user_args().has("--gorge-no-gate") else ""])
+
+	# G11: the bridge's west end on the shortest view the game allows. The model, whose railing keeps people and cars on
+	# the deck, is built with a square 194 m from that end: a player coming from the west has the deck under them 34 m
+	# before it. The west end's block holds the railings as solid shapes for that stretch.
+	var view_was: float = float(Rules.get_value("base:view_distance", 800.0))
+	Rules.set_value("base:view_distance", 160)
+	var model_cell: Vector2i = city.cell_of(Vector3(-8200.0, 0.0, MAIN + 50.0))
+	await _put(Vector3(-8800.0, city.height(-8800.0, MAIN) + 2.0, MAIN), Vector3(1, 0, 0))
+	t = 0.0
+	while city.is_loaded(model_cell) and t < 30.0:
+		city.refresh()
+		await _wait(0.5)
+		t += 0.5
+	var no_west := 0
+	await _put(Vector3(-8438.0, walk_y + 0.6, MAIN + 8.5), Vector3(0, 0, 1))
+	await _built(20.0)
+	if OS.get_cmdline_user_args().has("--gorge-no-west"):       # (a made fault: the west end's solid railings taken away; G11 must FAIL)
+		for n in get_tree().root.find_children("BridgeWestRails", "Node3D", true, false):
+			n.queue_free()
+			no_west += 1
+		await _wait(0.5)
+	await _wait(1.0)
+	var model_there: bool = city.is_loaded(model_cell)
+	var west_run: Array = await _run_south(walk_y, 4.0)
+	Rules.set_value("base:view_distance", view_was)
+	await _put(Vector3(-8070.0, walk_y + 0.6, MAIN + 9.0), Vector3(1, 0, 0))      # (back by the stair, and the models built again, before G8)
+	await _built(30.0)
+	_say(not model_there and west_run[0] < MAIN + 10.9 and west_run[1] > walk_y - 0.2, "G11 the bridge's west end with the view at 160 m: the model's square %s; a person running at the south railing's line at x -8438 %s (no further than z %.2f, their feet at %.2f m at the lowest)%s" % [
+		"is not built there, as it should not be" if not model_there else "IS built (the test did not get its short view)", "is stopped by the west end's own railings" if west_run[0] < MAIN + 10.9 and west_run[1] > walk_y - 0.2 else "goes OVER the edge",
+		west_run[0], west_run[1], "; --gorge-no-west: %d taken away" % no_west if OS.get_cmdline_user_args().has("--gorge-no-west") else ""])
+
 	# G8: the bluff stair, from the bridge's own walk: east along the south walk to the railing's end, south over the
 	# stone landing (the bridge's model, Windows 674: no going round by Water Street), then west down the stair to the
 	# park, and back up to the walk the same way. Forward and a turn at each corner, nothing else.
@@ -227,6 +278,7 @@ func run(m: Node) -> void:
 	var by_landing: bool = on_walk and me.global_position.z >= MAIN + 16.5 and walk_y - land_lo < 0.1 and absf(me.global_position.x + 8062.0) < 1.0
 	me.rotation.y = atan2(1.0, 0.0)                 # west, down the stair
 	await _wait(0.5)
+	var far_from: float = _far_from("oxgate_gorge_stair.glb")     # (--far-break, core's own made fault, leaves the far copies out and G8 must FAIL)
 	var gone := 0
 	if OS.get_cmdline_user_args().has("--gorge-no-stair"):      # (a made fault: the stair's model taken away, the bank left; G8 must FAIL)
 		for n in get_tree().root.find_children("*", "Node3D", true, false):
@@ -251,7 +303,7 @@ func run(m: Node) -> void:
 	me.rotation.y = atan2(-1.0, 0.0)
 	Input.action_press("move_fwd")
 	t = 0.0
-	while t < 90.0 and me.global_position.x < -8062.0:
+	while t < 90.0 and me.global_position.x < -8061.6:      # (0.4 m past the stair's open end: nearer, a person turning north catches the end of its north cheek)
 		await get_tree().physics_frame
 		t += 1.0 / 60.0
 	Input.action_release("sprint")
@@ -263,9 +315,9 @@ func run(m: Node) -> void:
 		t += 1.0 / 60.0
 	Input.action_release("move_fwd")
 	await _wait(0.5)
-	_say(by_landing and absf(head_y - walk_y) < 0.1 and foot_at.x <= FOOT + 2.0 and absf(foot_at.y - PARK) < 0.4 and absf(foot_at.z - (MAIN + 16.5)) < 1.5 and me.global_position.z <= MAIN + 9.0 and absf(me.global_position.y - walk_y) < 0.1 and above > 1.0,
-		"G8 the stair: from the bridge's south walk over the landing %s (their feet never more than %.2f m under the walk), from its head at %.2f m down to the park in %.1f s (at x %.1f, %.2f m up, %.1f m off its line; on the way their feet up to %.2f m over the bank, on its steps), up again in %.1f s and back on the walk at z %.1f, %.2f m%s" % [
-			"to the stair's head" if by_landing else "NOT to the stair's head (at %.1f, %.1f)" % [me.global_position.x, me.global_position.z], walk_y - land_lo, head_y, down_t, foot_at.x, foot_at.y, absf(foot_at.z - (MAIN + 16.5)), above, up_t, me.global_position.z, me.global_position.y, "; --gorge-no-stair: %d models taken away" % gone if gone > 0 or OS.get_cmdline_user_args().has("--gorge-no-stair") else ""])
+	_say(by_landing and absf(head_y - walk_y) < 0.1 and foot_at.x <= FOOT + 2.0 and absf(foot_at.y - PARK) < 0.4 and absf(foot_at.z - (MAIN + 16.5)) < 1.5 and me.global_position.z <= MAIN + 9.0 and absf(me.global_position.y - walk_y) < 0.1 and above > 1.0 and far_from >= 100.0,
+		"G8 the stair (its far copy from %s): from the bridge's south walk over the landing %s (their feet never more than %.2f m under the walk), from its head at %.2f m down to the park in %.1f s (at x %.1f, %.2f m up, %.1f m off its line; on the way their feet up to %.2f m over the bank, on its steps), up again in %.1f s and back on the walk at z %.1f, %.2f m%s" % [
+			("%.0f m" % far_from) if far_from >= 0.0 else "NOWHERE, it has none", "to the stair's head" if by_landing else "NOT to the stair's head (at %.1f, %.1f)" % [me.global_position.x, me.global_position.z], walk_y - land_lo, head_y, down_t, foot_at.x, foot_at.y, absf(foot_at.z - (MAIN + 16.5)), above, up_t, me.global_position.z, me.global_position.y, "; --gorge-no-stair: %d models taken away" % gone if gone > 0 or OS.get_cmdline_user_args().has("--gorge-no-stair") else ""])
 
 	await _road()
 	await _guest_part(water)
@@ -474,6 +526,44 @@ func _deck_top(x: float) -> float:
 
 
 ## Put the player at a point, facing a way, and hold them there until the ground around is built.
+## Where the far copy of the model `glb` takes over from it, in metres (core/block_scene.gd attach_far hangs it under the
+## model as "Far"); -1 if the model is not there or has none.
+func _far_from(glb: String) -> float:
+	var out := -1.0
+	for n in get_tree().root.find_children("*", "Node3D", true, false):
+		if str(n.scene_file_path).ends_with(glb) and n.has_node("Far"):
+			var far_node: Node = n.get_node("Far")
+			for mi in far_node.find_children("*", "MeshInstance3D", true, false) + ([far_node] if far_node is MeshInstance3D else []):
+				out = (mi as MeshInstance3D).visibility_range_begin
+	return out
+
+
+## Waits until the loader has nothing left to build round the player, or `limit` seconds.
+func _built(limit: float) -> void:
+	var waited := 0.0
+	while not city._to_build.is_empty() and waited < limit:
+		await _wait(0.25)
+		waited += 0.25
+
+
+## The player runs south (+z) for `secs`: [the furthest south they got, the lowest their feet were].
+func _run_south(_walk_y: float, secs: float) -> Array:
+	me.rotation.y = atan2(0.0, -1.0)
+	Input.action_press("move_fwd")
+	Input.action_press("sprint")
+	var far := -INF
+	var low := INF
+	var t := 0.0
+	while t < secs:
+		await get_tree().physics_frame
+		t += 1.0 / 60.0
+		far = maxf(far, me.global_position.z)
+		low = minf(low, me.global_position.y)
+	Input.action_release("move_fwd")
+	Input.action_release("sprint")
+	return [far, low]
+
+
 func _put(at: Vector3, facing: Vector3) -> void:
 	for key in ["move_fwd", "sprint", "jump", "crouch"]:
 		Input.action_release(key)
@@ -508,7 +598,7 @@ func _wait(seconds: float) -> void:
 
 func _end() -> void:
 	if multiplayer.is_server():
-		var want := 1 if only != "" else 9
+		var want := 1 if only != "" else 11
 		var short := said < want
 		print("GORGE: %s" % ("PASS" if failed == 0 and not short else "FAIL (%d failed, %d of %d verdicts)" % [failed, said, want]))
 		await _wait(0.3)

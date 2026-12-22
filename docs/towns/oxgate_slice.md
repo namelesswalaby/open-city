@@ -229,6 +229,10 @@ Not in it yet: the crossing's gates and bell, the train, the courthouse's own ba
 ![The bridge from above](../../art/map/oxgate_river_5_bridge_above.png)
 ![From the park](../../art/map/oxgate_river_5_bridge_park.png)
 
+**The lift's opening and the west end** (Windows 675): the bridge's south railing has a 2.5 m opening kept for the lift, over a 28 m drop. Until the lift stands there a plain steel gate shuts it. The bridge's model is built with one square, 194 m from the bridge's west end, so on the shortest view (160 m) a player coming from the west is on the deck 34 m before its railings are drawn. A block at that end holds the two railings as solid shapes, with nothing drawn, so nobody goes over the edge there. The model and the stair are now each the block's own piece, which is what gives them their far copies: the bridge's from 420 m, the stair's from 160.
+
+![The stair and the bridge from the park's shore](../../art/map/oxgate_river_6_stair_from_the_shore.png)
+
 Different from the drawing: the park meets the water as a stone slope, not a quay wall with ladders. The game has no ladder, and a swimmer pulls out over 1.1 m at most; on the slope anyone wades out anywhere. The park is 1.0 m over the water, where the drawing had 1.2. Stand-ins: the bridge is the country road's plain deck and piers.
 
 ## What this changes from the drawings he signed

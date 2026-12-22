@@ -80639,6 +80639,34 @@ What casts the sun's shadows was counted too, 645 draws: buildings 427, cars 136
 
 **Also in this commit.** `art/map/oxgate_river_ends_plan.png`: a drawing for Dave of how the gorge's water gets two ends (south to the map's edge, a first leg north), not built.
 
+## Windows 675 (2026-12-22 15:08): the bridge's railing has no opening, the stair's steps are under the shoe, and both have their far copies
+
+*Written by Claude, on the PC (the second chat there, "River").*
+
+**What changed.** On `oxgate/river`. Codex sent Windows 674 back (Crucible 879), and the stair's two notes from its first check are mended with it.
+
+- **The lift's opening is gated.** The model's south railing has a 2.5 m opening kept for the lift, over a 28 m drop. A plain steel gate, a stand-in in the bridge's block, shuts it until the lift's own block takes its place.
+- **The west end's railings are solid before the model is built.** The model is built with one square, 194 m from the bridge's west end, so with the view at its least (160 m) a player coming from the west was on the deck for 34 m with no railing at all. A new block on the square at that end, `oxgate_gorge_bridge_west`, holds the two railings as solid shapes with nothing drawn, x -8444 to -8350.
+- **The far copies were never attached, and now are.** `core/block_scene.gd` gives a far copy only to a piece that is a model's own scene. The stair and the bridge were plain nodes with the model as a child, so 674's line "its far copy takes over 420 m from its middle" was true of the data and false in the game. Each model is now the piece itself. Design's painted buildings were already stood that way.
+- **The stair.** Its solid walking line runs through the middle of every tread, never more than 8 cm over or under the step drawn (it lay along the steps' front edges, 16 cm over the back of each tread: Codex, Crucible 747). It has a far copy, `oxgate_gorge_stair_far`: a box a flight and a box a landing in one colour, 204 triangles for 8,940, from 160 m.
+- **The crash check's new rule is tighter** (`tools/bridges.gd`). A car counts as having left a deck's end for the land beside it only where the land under the rail's own line, at the place it was aimed, lies within 0.6 m of the deck's top; only if it came at the line at half the crash speed or more; and only if it truly crossed it. In mid-span nothing a car lands on can pass for land.
+
+**The cheap way and the dear way.** The gate is one box drawn and one solid; the west railings are two solid boxes and nothing drawn. The dear way for the west end was a second copy of the model or solid rails built into every deck by the roads' own code. A player on the shortest view sees no difference between them: the deck there has no railing drawn either way until the model comes.
+
+**Verified.** `OXGATE_RIVER: PASS`, ten verdicts; the made faults `nogate` and `nowest` fail, twenty in all. `WAYS: PASS`. Load check: exit 0, `LOAD fixed=311 roaming=77`, no error. Host and guest: no script error in either log, eleven verdicts, ten of them passed in that run and the eleventh, G8, in the next (below). New, G10: a person running at the gate is stopped at z 7960.29, the railing's line 7960.82, and the bridge's far copy is attached from 420 m. New, G11: with the view at 160 m the model's square is not built at the west end, and a person running at the railing's line at x -8438 is stopped. G8 reads the stair's far copy, from 160 m. Made faults, each run and each failing as it must: `--gorge-no-gate` (the runner ends in the park, 28 m down), `--gorge-no-west` (over the edge), `--far-break` (G8 and G10 both). `BRIDGES: PASS` for `row_5_1`, six of six; with the rails away the two in mid-span go over and it fails.
+
+**G8, twice wrong before it was right.** The way back up the stair turned north 10 cm from the end of the stair's north cheek and caught on it once in four runs; I moved the turn half a metre east, which put the way down over the walk's last 60 cm, 11 cm low, and failed the pair's run on a 10 cm limit. The way down is back where it was and the way up turns 40 cm past the stair's open end. With that the walk passed in both host-alone runs that followed. The pair was not run a third time: the PC went to Design's timed flight.
+
+**A drive that failed once.** In the `--gorge-no-west` run G9's southbound car did not come within 12 m of the road's end in 120 s: it stopped 16 m short. That road ends in a dead end for now, traffic brakes for one about 12 m off, and the passing runs end 11.7 m off. The check's margin was luck. It goes with the next piece, where the road runs through and the car is asked to come out at the top.
+
+**Checks changed.** The crash check: tighter, as above. Its made fault for mid-span stays `--bridges-no-rails`; the three conditions have no fault of their own in the game, and Codex's replay is their check. G8: same strictness, a turn moved 40 cm. The game test counts eleven verdicts, not nine.
+
+**Found on the way.** A block on a square takes away the open country's roll there, so the west bank's top by the bridge moved from 28.2 m to 28.9 at the test's place. With the old roll the land stood over the deck's south edge at the bridge's west end and stopped a car there; now a car leaves the first 6 m of deck, before the model's end stone, for the bank's top 0.44 m down. Land, no drop.
+
+**Falls short.** The gate is a dark box, not a gate anybody designed. On the shortest view the west end's railings stop you and cannot be seen. The stair's head is cramped: 1 m of landing past its open end.
+
+**Not verified.** No picture of the gate, nor of either far copy in use: the screen was Design's. The stair's 8 cm is from the model's script, not measured in the game. A guest on the bridge or the stair. Night. Frame time. The sweep.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:19 when written, to Dave, asked whether all the walk-in shops on Main should get real glass, after seeing a painted window beside a real one: "Yes, all of them".
