@@ -47,6 +47,7 @@ var shut: Dictionary = {}           # crossing name -> bool (as last looked)
 var stats := {"struck": 0, "thrown": 0}
 var break_stop := 0.0               # made fault (--freight-break=stop): the train stands this many metres past its stop (tools/freight.gd's S1 must FAIL)
 var break_guest := false            # made fault (--freight-break=guest): a guest's train runs on its own machine's clock, not the host's (G1 must FAIL)
+var break_invert := false           # made fault (--freight-break=invert): a guest's crossing signal says shut when it opens and open when it shuts, on the right times (G1 must FAIL)
 var posed_t := 0.0                  # the clock time the bodies were last posed for
 var posed_shared := 0.0             # the trains' clock itself at that moment (tests: the same as posed_t but under --freight-break=guest)
 var _look_in := 0.0
@@ -62,6 +63,8 @@ func _ready() -> void:
 			break_stop = 6.0
 		elif arg == "--freight-break=guest":
 			break_guest = true
+		elif arg == "--freight-break=invert":
+			break_invert = true
 
 
 func setup(m: Node) -> void:
@@ -348,7 +351,7 @@ func _physics_process(delta: float) -> void:
 				if s != bool(shut.get(c["name"], false)):
 					shut[c["name"]] = s
 					print("FREIGHT crossing %s %s" % [c["name"], "shut" if s else "open"])
-					crossing_changed.emit(c["name"], s)
+					crossing_changed.emit(c["name"], s != (break_invert and not multiplayer.is_server()))
 
 
 func _anyone_near(lname: String, at: Dictionary) -> bool:

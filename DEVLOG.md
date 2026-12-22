@@ -79930,6 +79930,15 @@ Used nowhere on the map, as the item asked.
 
 **Not verified / still red.** `twocopy` is RESULT: FAIL on 8 other lines, none of the seven: aircraft, car sounds, a driven car is heard, a player who is hurt is told so, someone is seen at the wheel, every gun is a model, a crash strips the nose, and "comes back at the start with full health". They were red in the first logs too, so they do not come from the bare request. The seven were matched from this session's logs, not from a run at 5ab0f20 itself, which was not re-run.
 
+## Iteration 815 (2026-12-22 10:23): the freight check compares the crossing's signal itself, not only its times (item 790, run 2)
+*Written by Claudia, on the Mac.*
+
+**Changed.** Codex (Crucible row 598) found that `tools/freight.gd`'s G1 compared only the times of the crossing's changes, so a guest whose crossing was inverted, always open or always shut could still pass. G1 now gets the crossing's name with each change (the guest's report carries it). It wants both machines to record exactly `test_road` shut, then `test_road` open, at each change the same crossing and state, within 0.5 s. Anything else is INF and FAIL, and the line prints both sequences. New made fault `--freight-break=invert` (`core/freight.gd`, `break_invert`): the guest's `crossing_changed` gives the opposite state, at the right times. The tool now exits 1 on a FAIL (it quit with 0 before). In `tools/sweep.json` the `freight` check now wants exit 0 (`exit0`) and no `SCRIPT ERROR` or `Parse Error` in either log (a `fail` pattern, which the sweep also reads in the guest's log). Its guest break is now `guest` and `invert` together. The signal's name stays `crossing_changed(crossing, shut)`. No game behaviour changed, so the version stays 0.1.778.
+
+**Verified.** `load` passes (`fixed=311`). `freight` passes in 183 s; G1 shows `[test_road shut, test_road open]` on both machines, within 0.10 s. With only the invert fault, everything else stays green and G1 FAILs: `the guest's [test_road open, test_road shut], the host's [test_road shut, test_road open]`, so `FREIGHT: FAIL (1)`. Under the committed break (stop, guest clock and invert), `FREIGHT: FAIL (3)` and check.py reports `[exit code 1]`.
+
+**Not verified.** No run had a real always-open or always-shut guest; both would give a sequence of the wrong length or state, and that returns INF by the code above. With the clock fault alone (`--freight-break=guest`), I did not run it again after this change.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 10:24 when written, to Dave, on **the painted shop beside today's** (`oxgate/look-test`): "yeah those shops look closer, we can reference more detail in those images than we can a bunch of expensive triangles. 3d objects like that should be reserved for physics objects to keep the budget down." Oxgate's buildings are repainted to match, Main's biggest first; detailed 3D is kept for what the physics moves.
