@@ -96,18 +96,21 @@ func _board(yaw: float = -PI * 0.5) -> bool:
 func _put_away() -> void:
 	me.auto_drive = null
 	me.auto_aim = null
-	if is_instance_valid(craft):
-		if craft.driver_id != 0:
-			craft.rpc_id(1, "request_exit")
-			await _wait(0.5)
-		main.rpc_id(1, "request_remove", str(craft.name))
-		await _wait(0.5)
-		if is_instance_valid(craft):
-			craft.queue_free()
+	# Take the craft away without asking for the exit (the exit let the player fall from the air),
+	# and stand the player on the ground in the same step.
+	var gone: Node3D = craft
 	craft = null
 	me.position = main.ground(Vector3(RUNWAY_EAST - 20.0, 1.0, RUNWAY_Z + 16.0))
 	me.velocity = Vector3.ZERO
+	if is_instance_valid(gone):
+		main.rpc_id(1, "request_remove", str(gone.name))
+		await _wait(0.5)
+		if is_instance_valid(gone):
+			gone.queue_free()
+	me.position = main.ground(Vector3(RUNWAY_EAST - 20.0, 1.0, RUNWAY_Z + 16.0))
+	me.velocity = Vector3.ZERO
 	await _wait(1.0)
+	_check("the player is alive after it", not me.dead)
 
 
 func _aircraft() -> void:

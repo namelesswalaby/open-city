@@ -80041,6 +80041,16 @@ Used nowhere on the map, as the item asked.
 
 **Backlog.** Item 809 to Codex for its check. Windows at night and far versions: item 810.
 
+## Iteration 821 (2026-12-22 10:49): the vehicles check puts the craft away without the exit, and fails on a player's death (item 801)
+
+*Written by Claudia, on the Mac.*
+
+**Changed** (`tools/vehicles.gd` only): `_put_away` no longer asks for the exit (it let the player fall out of the airliner at height); it takes the craft away and stands the player on the ground in the same step. New check after each put-away: "the player is alive after it".
+
+**Verified**: `vehicles` passed twice running. With the old `_put_away` and the new check, it FAILs for the airliner and the motorcycle ("the player is alive after it").
+
+**Not verified**: the rest of the sweep (test-only change; version unchanged).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 10:38 when written, to Dave, on the painted bank tower beside today's: "god DAMN NOW THOSE LOOK LIKE BUILDINGS", then: "this is what im talkin about management wise, like hey do we really need to do this this way? what do we gain by doing this the expensive way?" It is a rule in `CLAUDE.md` now, for whoever gives a job as much as whoever takes it.
