@@ -1765,6 +1765,13 @@ func _ground_look(k: Vector2i, block: Dictionary) -> Dictionary:
 		for c in 4:
 			owned[c] = 1.0 if ways.junctions.records.get(which[c], {}).get("drawn", false) else 0.0
 	m["owned"] = (owned)
+	var pads := Color(0, 0, 0, 0)
+	var dress = get("districts")             # (core/districts.gd, held by core/city_shape.gd)
+	if dress != null:
+		var said := str((dress.defs.get(dress.of_square(k), {}) as Dictionary).get("crossing_pads", ""))
+		if said != "":
+			pads = _rgb(said)
+	m["pads"] = (pads)
 	# The block's "paint": flat coloured rectangles, later ones on top.
 	var rects := PackedVector4Array()
 	var colours := PackedColorArray()
@@ -1802,6 +1809,7 @@ uniform vec4 owned;         // ...one the ways draw (core/ways.gd, N8): it paint
 uniform float ring = 1.0;
 uniform vec4 marked;        // does that side's street have pavement both sides (so it gets striped crossings)
 uniform vec4 stops;         // what is painted across the lane arriving along that side: 0 nothing, 1 a broken give-way line, 2 a stop line
+uniform vec4 pads : source_color = vec4(0.0);   // the ribbed pad at the foot of each crossing here ("crossing_pads" in the district's file); alpha 0: none
 uniform vec4 mains;         // is that side's street a main road (a double line down its middle)
 uniform float half_size = 50.0;
 uniform float road_half = 7.0;
@@ -1840,6 +1848,24 @@ void fragment() {
 		if (m > half_size - road_half - 0.3) {
 			col = min(pavement * 1.22, vec3(1.0));        // the kerb stone
 		}
+		// Where a crossing meets the pavement: no kerb stone, and a ribbed pad to feel underfoot (as the ways'
+		// ramped corners have them, core/ways.gd). Painted: these streets' pavements are level with the road.
+		vec2 from_kerb = vec2(half_size - road_half) - abs(p);
+		if (pads.a > 0.5 && max(from_kerb.x, from_kerb.y) < 4.0) {
+			int c = (p.x < 0.0 ? 0 : 1) + (p.y < 0.0 ? 0 : 2);
+			float over_x = p.x < 0.0 ? marked.x : marked.y;      // the crossing over the street to the west or east
+			float over_z = p.y < 0.0 ? marked.z : marked.w;      // ...and over the one to the north or south
+			if (junctions[c] > 0.5 && owned[c] < 0.5) {
+				bool foot_x = over_x > 0.5 && from_kerb.y > 0.7 && from_kerb.y < 3.3;
+				bool foot_z = over_z > 0.5 && from_kerb.x > 0.7 && from_kerb.x < 3.3;
+				if ((foot_x && from_kerb.x < 0.3) || (foot_z && from_kerb.y < 0.3)) {
+					col = pavement;
+				}
+				if ((foot_x && from_kerb.x > 0.35 && from_kerb.x < 0.95) || (foot_z && from_kerb.y > 0.35 && from_kerb.y < 0.95)) {
+					col = pads.rgb;
+				}
+			}
+		}
 	}
 	// Beach: land near the waterline turns to sand, and darkens with depth below it.
 	col = mix(col, sand, clamp((water_y + 1.2 - world_y) / 1.0, 0.0, 1.0));
@@ -1876,6 +1902,9 @@ void fragment() {
 			at_b *= 1.0 - (run_z ? (low ? owned.z : owned.w) : (low ? owned.y : owned.w));
 			if (is_marked > 0.5) {
 				float near = min(at_a > 0.5 ? to_a : 99.0, at_b > 0.5 ? to_b : 99.0);
+				if (pads.a > 0.5 && near < 4.3 && (mark_x || mark_z)) {
+					col = asphalt;        // (the line down the middle stops short of the crossing, as on the ways)
+				}
 				if (near > 0.7 && near < 3.3 && fract(across / 1.4 + 0.25) < 0.5) {
 					col = vec3(0.80);
 				}

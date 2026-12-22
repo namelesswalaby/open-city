@@ -80625,6 +80625,18 @@ What casts the sun's shadows was counted too, 645 draws: buildings 427, cars 136
 
 **Not verified.** Frame time.
 
+## Windows 692 (2026-12-22 13:13): the streets that cross Main have its corners too
+
+*Written by Claude, on the PC.*
+
+**What changed.** The streets that cross Main have the same corners as Main now, at their far ends. A yellow ribbed pad lies at the foot of each crossing, the kerb stone stops there, and the yellow line down the middle ends at the stop line instead of running through the stripes. Those pavements are level with the road, so there is no curb to climb and no ramp is needed. It is all painted by the ground's own shader (`core/square.gd`): no new triangles and no new draws. A district asks for it with `"crossing_pads"`, a colour (`mods/base/districts/README.md`); only `oxgate_edge.json` does.
+
+**Verified.** Looked at from above and from standing height at z 7850 and 8050 (`pictures/oxgate_side_corner_above.png`, `_foot.png`). `OXGATE_CORNERS` passes for Main's 15 corners. Its new part, C4, finds pads asked for on the 133 squares of the town's edge and on none of the other 948, so nothing else changes its look. Its two new faults, `bare` and `spread`, fail. Load check: fixed=311 roaming=77.
+
+**The check changed.** C4 is new. A wheel that leaves its crossing sideways now counts as stopped even if it comes back (Codex). Stricter. All 15 corners passed with that; C4 was then mended and run with one corner.
+
+**Not verified.** C4 reads what each square asks for, not the painted pixels. The crossing streets were not looked at on a wet night, and a guest was not run.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:19 when written, to Dave, asked whether all the walk-in shops on Main should get real glass, after seeing a painted window beside a real one: "Yes, all of them".
