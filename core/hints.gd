@@ -146,13 +146,18 @@ func situations() -> Dictionary:
 
 
 func _process(delta: float) -> void:
-	if showing != "" and not fault_both and str(_def(showing).get("when", "")) == "near_car" and _offer_is_car():
-		showing = ""                    # the car's offer won: its get-in hint goes this frame, not at the tick nor by fading (item 718, run 2)
+	var on_screen := showing if showing != "" or fault_fade else _on_screen      # the row drawn, up or still fading (item 718, run 3)
+	if on_screen != "" and not fault_both and str(_def(on_screen).get("when", "")) == "near_car" and _offer_is_car():
+		if showing != "":
+			_quiet_until = Time.get_ticks_msec() / 1000.0 - _started + GAP
+		showing = ""                    # the car's offer won: its get-in hint goes this frame, not at the tick nor by fading (item 718, runs 2 and 3)
+		_on_screen = ""
 		modulate.a = 0.0
 		hide()
-		_quiet_until = Time.get_ticks_msec() / 1000.0 - _started + GAP
 	modulate.a = move_toward(modulate.a, 1.0 if showing != "" else 0.0, delta * 4.0)
 	visible = modulate.a > 0.01
+	if not visible and showing == "":
+		_on_screen = ""                 # its fade has ended
 	_tick -= delta
 	if _tick > 0.0:
 		return
@@ -187,6 +192,7 @@ func _process(delta: float) -> void:
 		var def: Dictionary = pair[1]
 		if holds.has(str(def.get("when", "always"))) and not _spent.has(pair[0]) and int(Options.hints_seen.get(pair[0], 0)) < int(def.get("times", 2)):
 			showing = pair[0]
+			_on_screen = pair[0]
 			_spent[pair[0]] = true
 			_write(def)
 			_until = now + float(def.get("seconds", 7.0))
@@ -198,6 +204,8 @@ func _process(delta: float) -> void:
 static var break_both := OS.get_cmdline_user_args().has("--hints-break=both")
 var fault_both := break_both          # tools/hints.gd --hints-break=both: the hint draws beside the offer (the old way)
 var _near_car_held := false           # near_car held at the last tick (item 718, run 2)
+var _on_screen := ""                  # the hint whose row is drawn, kept until its fade ends (item 718, run 3)
+var fault_fade := OS.get_cmdline_user_args().has("--hints-break=fade")      # tools/hints.gd: a fading row is forgotten when its hint ends (run 2's way: FAIL)
 
 
 ## True while the use key's prompt (core/offers.gd) is offering a car.

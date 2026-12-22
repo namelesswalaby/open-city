@@ -81417,6 +81417,21 @@ is still checked only in a window, as before.
 
 **Not verified.** No made fault shows the "moving" verdict failing (a still world); the real fairground map (its own branch); a guest's view.
 
+## Iteration 896 (2026-12-22 15:06): a fading get-in hint goes the frame the car's Get in wins (item 718, run 3)
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.829.
+
+**Why** (Codex 934, Dave's ruling). Run 2 (Iteration 891) cleared the hint only while `showing` named it. When the get-in hint expired while a passenger door's Ride offer won, `showing` went to "" and the row kept fading. If Get in then won, nothing hid the row, so both prompts were drawn for up to 14 frames (Codex).
+
+**Changed.**
+- `core/hints.gd`: the hint whose row is drawn (`_on_screen`) is kept until its fade ends. If that row is a `near_car` hint and the car's offer wins, it is hidden that frame, whether the hint is still up or already fading. `--hints-break=fade` forgets the fading row the way run 2 did.
+- `tools/hints.gd`: a new step goes through this handoff. The offer's look is paused and its winner set by hand to Ride. The get-in hint comes up and expires, then Get in wins 1, 7 and 13 frames later. Every frame after that is checked for both prompts, and the car's prompt has to have been drawn for the step to count. `tools/sweep.json`: `hints` adds `--hints-break=fade` to its breaks.
+
+**Verified.** `hints` PASS (53 s): the hint was up under Ride 3 of 3 times and the car's prompt was drawn for 89 frames, with both prompts drawn together in [0, 0, 0] frames. On d8efd7163's `core/hints.gd` with the new check, FAIL: [28, 27, 22] frames with both drawn (more frames than Codex's 14/8/2 because headless frames are shorter); run 2's 12-phase step still passed there. `--hints-break=fade` alone gives FAIL (1), [29, 28, 20], only on the new step. With all three breaks, FAIL (5). Load check PASS (`LOAD fixed=311 roaming` in range).
+
+**Not verified.** The handoff from a real bus's passenger door to its driver's door (the step sets the offer's winner by hand); with a window, or a picture; a guest's view.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:50 when written, to Dave, on measuring the painted town: "if you need to test speed fly a helicopter thru it, seriously like this was already a test". Speed is judged by `--heliframes`, the same flight over the old street and the painted one, not by a camera standing still.

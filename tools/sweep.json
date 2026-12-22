@@ -235,7 +235,7 @@
     {"name": "textsize", "args": ["--host", "--textsize"], "pass": "^TEXTSIZE: PASS", "fail": "ERROR|Parse Error", "exit0": true, "secs": 120, "break": ["--textsize-break=scale", "--textsize-break=small"]},
     {"name": "words", "args": ["--words"], "pass": "^WORDS: PASS"},
     {"name": "remap", "args": ["--host", "--remap"], "pass": "^REMAP: PASS", "break_env": {"OC_REMAP_FAULT": "clash"}},
-    {"name": "hints", "args": ["--host", "--hints"], "pass": "^HINTS: PASS", "break": ["--hints-break=fists", "--hints-break=both"]},
+    {"name": "hints", "args": ["--host", "--hints"], "pass": "^HINTS: PASS", "break": ["--hints-break=fists", "--hints-break=both", "--hints-break=fade"]},
     {"name": "firsthints", "args": ["--host", "--firsthints"], "pass": "^FIRST_HINTS: PASS", "fail": "ERROR|Parse Error", "secs": 120, "break": ["--putdown-break", "--healthbar-break"]},
     {"name": "minimap", "args": ["--host", "--minimap"], "pass": "^MINIMAP: PASS", "break": ["--minimap-break=jump", "--minimap-break=stuck"]},
     {"name": "arrest", "args": ["--host", "--arrest"], "pass": "^ARREST: PASS", "break": ["--rule=base:police=0"]},

@@ -104,6 +104,44 @@ func run(m: Node) -> void:
 				run += 1
 		worst = maxi(worst, run)
 	_say(twice == 0, "(item 718) the car brought into reach at 12 phases, 90 frames each: frames with both get-in prompts drawn: %d (most in one handoff: %d)" % [twice, worst])
+
+	# --- (item 718, run 3) the hint expires while Ride wins (a passenger door), and Get in wins 1, 7 and 13
+	# frames later, while its row is still fading: the row goes that frame. The offer's choice is held by hand
+	# (its look paused) so the handoff lands on those frames; the car's prompt must be up for it to count ---
+	var fade_twice: Array = []
+	var car_frames := 0
+	var hint_up := 0
+	me.global_position = car.global_position + Vector3(-2.2, 0.5, 0)
+	for late in [1, 7, 13]:
+		main.offers._look_in = 999.0
+		main.offers.winner = {"verb": "ride", "label": "Ride", "action": "use", "at": car.global_position, "d": 1.0, "thing": car}
+		await _wait(0.5)
+		Options.hints_seen.erase("base:get_in")
+		hints._spent.erase("base:get_in")
+		hints._quiet_until = 0.0
+		await _until_showing(2.0)
+		if hints.showing == "base:get_in":
+			hint_up += 1
+		await _wait(0.4)                 # up at full strength
+		hints._until = 0.0
+		for f in 60:
+			if hints.showing == "":
+				break
+			await get_tree().process_frame
+		for f in late:
+			await get_tree().process_frame
+		main.offers.winner = {"verb": "car", "label": "Get in", "action": "use", "at": car.global_position, "d": 1.0, "thing": car}
+		var n := 0
+		for f in 30:
+			await get_tree().process_frame
+			var offer_up: bool = main.offers.prompt_text().contains("Get in")
+			if offer_up:
+				car_frames += 1
+			if offer_up and hints.visible and hints.modulate.a > 0.01 and hints.text.to_lower().contains("get in"):
+				n += 1
+		fade_twice.append(n)
+	main.offers._look_in = 0.0
+	_say(hint_up == 3 and car_frames > 0 and fade_twice == [0, 0, 0], "(item 718, run 3) the get-in hint up under Ride (%d of 3), expired, then Get in winning 1, 7 and 13 frames later (car prompt drawn %d frames): frames with both drawn %s" % [hint_up, car_frames, fade_twice])
 	Options.hints_seen = seen_before
 
 	# --- a hint goes when its situation does ---
