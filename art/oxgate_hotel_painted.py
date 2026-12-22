@@ -242,7 +242,8 @@ def outside(t, p, far):
     t.box((0, 3.98, S + 1.6), (9.44, 0.98, 3.36), p["canopy"], sides="SEWUD", per=canopy)
     t.face("south", -4.1, 4.1, 3.71, 4.25, S + 3.29, p["valance"], whole=True, ground=False)
     for x in (-6.8, -2.2, 2.2, 6.8):
-        cv.post(t, x, z, 30.6, 32.4, 0.2, p["iron"], sides="SNEW" if not far else "S")
+        if not far or abs(x) > 3:
+            cv.post(t, x, z, 30.6, 32.4, 0.2, p["iron"], sides="SNEW" if not far else "S")
     if far:
         return
     for x in (-6.8, -2.2, 2.2, 6.8):
