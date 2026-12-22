@@ -148,7 +148,7 @@ func run() -> void:
 		var nm := str(c.get("block", "")).trim_prefix("base:")
 		if nm.begins_with("oxgate_main_") and (only.is_empty() or nm.trim_prefix("oxgate_main_").left(-1) in only):
 			squares[nm] = Vector2i(int(c["at"][0]), int(c["at"][1]))
-	_say(squares.size() >= 2, "M0 %d of Main's squares are on the map" % squares.size())
+	_say(squares.size() == 30 if only.is_empty() else squares.size() == only.size() * 2, "M0 %d of Main's squares are on the map" % squares.size())
 	for nm: String in squares:
 		var k: Vector2i = squares[nm]
 		me.global_position = main.ground(Vector3(k.x * 100.0, 0, 7944)) + Vector3.UP * 0.5

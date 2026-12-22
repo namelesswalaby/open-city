@@ -135,6 +135,7 @@ const Controls := preload("res://core/controls.gd")
 const Buoyancy := preload("res://core/buoyancy.gd")
 const Weather := preload("res://core/weather.gd")
 const CarLights := preload("res://core/car_lights.gd")
+const FarCar := preload("res://core/far_car.gd")
 const Brands := preload("res://core/brands.gd")
 
 var def_id := ""
@@ -420,6 +421,7 @@ var _bumped_by := 0
 var _age := 0
 const SETTLE_STEPS := 60           # a car just put down is not hurt by landing: 30 was too few once a late touch was measured from LOOK_BACK steps (a saloon set down from 0.6 m took 2.2, pool P67)
 var _beam: SpotLight3D
+var far_car: RefCounted = null     # core/far_car.gd: a standing car past 30 m is one plain mesh (item 799); null for what it is not made for
 var lights_look: Node3D = null     # core/car_lights.gd: brake lights, headlight cones, wet paint (Windows 124)
 var _lamp_mats: Array = []
 var _lights_shown := false
@@ -831,6 +833,10 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 	if figure and figure.parts.has("fork"):
 		_fork = figure.parts["fork"]
 		_fork_rest = _fork.basis
+	# a car whose file says "far_plain" (the sedan, item 799) is one plain mesh past 60 m while it stands
+	# (headless draws nothing, so only tools/far_car.gd, --farcar, makes them there)
+	if figure and bool(def.get("far_plain", false)) and fly.is_empty() and boat.is_empty() and tank.is_empty() and not _wheels.is_empty() and (DisplayServer.get_name() != "headless" or OS.get_cmdline_user_args().has("--farcar") or OS.get_cmdline_user_args().has("--farcar-make")) and not OS.get_cmdline_user_args().has("--farcar-off"):
+		far_car = FarCar.new(self)
 	if figure and not fly.is_empty():
 		for part_name in ["propeller", "elevator", "rudder", "aileron_l", "aileron_r", "rotor", "tail_rotor"]:
 			if figure.parts.has(part_name):
@@ -1075,6 +1081,8 @@ func _process(_delta: float) -> void:
 			get_tree().current_scene.toast("The engine is flooded. Get out and swim (E)")
 	if fire != _fire_shown:
 		_show_fire()
+	if far_car:
+		far_car.step(_delta, driver_id == 0 and not autopilot and not lights_on and riders.count(0) == riders.size(), health < full_health or marks != "" or lost != "" or wrecked or fire != 0 or smoke != 0)
 	if wrecked and fire != 1 and not _wreck_shown:      # (while it burns it still has its paint)
 		_wreck_shown = true
 		for m in _body_mats:              # burnt out

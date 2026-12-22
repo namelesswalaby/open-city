@@ -18,7 +18,8 @@
   },
   "street_things": {
     "base:sign": 1,
-    "base:trolley_bay": 1
+    "base:bin": 1,
+    "base:bench": 1
   },
   "facades": [
     "base:sheet",

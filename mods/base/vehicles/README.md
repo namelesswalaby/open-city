@@ -79,6 +79,7 @@ The ones a new car changes first. Every one is optional: the default is used.
 |---|---|---|---|
 | `name` | text | the id | shown in the spawn menu |
 | `color`, `roof_color` | `#rrggbb` | `#a02c2c` | the paint; the roof's (a figure's `roof` parts, or the cabin box) |
+| `far_plain` | true/false | false (the sedan and the pickup: true) | past 30 m, while it stands unlit, unhurt and nobody drives it, the car is drawn as one plain mesh in its own colours (core/far_car.gd) |
 | `mass` | kg | 1100 | heavier: slower to speed up and to stop, harder to push |
 | `center_of_mass` | m, [x, y, z] | [0, 0.15, 0] | where the weight sits from the body's zero; higher rolls over sooner |
 | `engine_force` | N | 3000 | the push of the engine: speed up and top speed |

@@ -3,12 +3,11 @@
 An open-source, open-world city sandbox in Godot 4.7: "a living low-poly city to drive, fly,
 fight and mod" (walaby, 2026-12-09), a PS2-era crime city crossed with a physics toybox. Read these first, in this order:
 
-1. `DEVLOG.md`: the build log. Its **last sections are the source of truth**: "walaby's
-   direction", "Questions for walaby", "The bar, and what is missing against it", "Towards
-   a release", and "Backlog (in order)". The newest iteration entry sits just above
-   "walaby's direction".
+1. `DEVLOG.md`, only two parts of it: under "walaby's direction", the quotes of the **last three
+   days**, and "Backlog (in order)". Search it (`grep`) for anything older when a job needs it; never
+   read it whole. An older quote stands until a later one replaces it.
 2. `CONTRIBUTING.md`: where things are, the rules the code keeps, every test command.
-3. `NOW.md`: the one list and what is in hand right now ("How the work runs" below). Read it before
+3. `NOW.md`: the top, down to the end of "In hand", and your own item. Read that much before
    starting anything. A session the watcher started for one item
    does not open it: the watcher hands it the item whole.
 4. `CLAUDE.local.md`, if it exists: this machine's paths (Godot, Blender, the design doc)
@@ -22,7 +21,7 @@ fight and mod" (walaby, 2026-12-09), a PS2-era crime city crossed with a physics
   characters, maps, art or music from one. The content is original.
 - Fully open source and redistributable. No downloaded asset packs: models are built by
   the Blender scripts in `art/`, sounds are made for it. The game never reads another game's
-  files. Studying other games to learn from them is fine (walaby, 2026-12-06: "if I learn
+  files while it runs. Studying other games, their files too, is fine (walaby, 2026-12-06: "if I learn
   someone elses song I havnet stolen their song"), but nothing of theirs goes into Open City.
 - Interiors are seamless: you walk in through the door, no loading screen, no teleport.
 - No missions in the base game (walaby, 2026-12-09: "im not going to do missions. tahts for people to make"):
@@ -38,6 +37,13 @@ fight and mod" (walaby, 2026-12-09), a PS2-era crime city crossed with a physics
   - **Cut unmotivated filler**: if no person, company, agency or player in the city has a real motive to build, buy or use it (a highway billboard advertising a state prison, or a secret orbital force), do not ship it.
   - **Keep motivated absurdity**: never be afraid to ask the question of a weird idea. If asking shows a funny, greedy or bureaucratic 2030 reason why it would exist (a city council buying PR posters for an AI court, a sleazy lawyer advertising next to it, an 80-pump travel centre spamming turnaround boards for kangaroo tacos), lean into it.
   - **No dead vehicle or prop shells**: a new specialty vehicle or prop must justify its polygons with a distinct role, silhouette or systemic interaction.
+
+- **The Expensive Way Rule** (walaby, 2026-12-22). **"do we really need to do this this way? what do we gain by
+  doing this the expensive way?"** Ask it before the first one is made, not after the fortieth. Expensive means
+  the player's frame rate, our hours or our tokens. Whoever gives or takes a job names the cheap way and what the
+  dear way adds that a player would see, touch or feel. If nobody can say, do it the cheap way. Make one, show it
+  beside the other, then make the rest. (Oxgate's bank was 12,382 triangles as shapes and 1,846 painted, and the
+  painted one is the one that looks like a building.)
 
 - **The What If Rule** (walaby, 2026-12-13). **Let players break the world without breaking the software.**
   Ask what someone normally does, what ridiculous thing a player will try, which other systems get involved,
@@ -87,11 +93,11 @@ fight and mod" (walaby, 2026-12-09), a PS2-era crime city crossed with a physics
   (and picture it, for a look), then the rest a piece at a time, each its own commit. An item too big for that is
   split before it is queued; a session that finds its item is a sweeping pass does the first piece and
   says what is left.
-  - **Lead and main chat: Gemini Desktop** (walaby, 2026-12-20 17:56; the record keeper and verifier is Codex, the builder Claude on the PC: "How the work runs"). Keep one active assignment in `NOW.md` with the
+  - **One active assignment** in `NOW.md`, kept by Dave ("How the work runs"), with the
     objective, deliverable, exclusions and what counts as done. On resuming or after compaction, read
     that assignment and walaby's latest direction first. Check the recorded status before acting.
-  - **Unresolved design decisions belong to walaby.** The main chat may choose how to implement an
-    approved design. If a creative choice is missing, ask walaby and wait for his answer. Recommendations
+  - **Unresolved design decisions belong to walaby.** Dave and the builders may choose how to implement an
+    approved design. If a creative choice is missing, Dave asks walaby; wait for his answer. Recommendations
     remain proposals until he approves them. A correction rules out the mistaken assumption and gives
     no approval for a replacement.
   - **A stop stays in force across compaction and new chats.** When walaby stops work to discuss it,
@@ -106,7 +112,15 @@ fight and mod" (walaby, 2026-12-09), a PS2-era crime city crossed with a physics
 - **Look at what the old games did before solving a cost** (walaby, 2026-12-09: "study those games so we
   don't keep making mistakes that we could have already known about"). Before an item on speed, streaming,
   drawing, traffic or physics, read `docs/lessons/what_we_missed.md` and `streaming.md`: if a row covers it, do
-  what the row says; if none does, find what those games did and add a row. Their files are never read.
+  what the row says; if none does, find what those games did and add a row. **Nothing is off the table for research**
+  (walaby, 2026-12-22, who had said it several times before it was written down: "nothing is off the table for
+  research because we arent going to directly copy anyone. but i also dont believe that one line of code is any
+  different than a single guitar chord"). Any game, any year, GTA IV and V on his PC among them: play it, read
+  what is published, and look through the files of copies he owns ("you learning a lesson from looking at the
+  game files is legally no different from me learning a cover song on guitar"; this replaces "their files are
+  never read"). A technique, a number, a formula or a common line of code is a chord: use it. What we ship is
+  still written, drawn and recorded by us: no model, picture, sound, name, map or passage of code lifted from
+  one. Two limits, Dave's, his to overrule: no encryption is broken, and no leaked source is used.
 - **A refused tool is a question, not a puzzle** (Claudia, 2026-12-07, after Windows 136 ran an installer and a
   card query through Python because its tool list allowed neither). When the watcher's tool list or the
   machine refuses something, do not reach it another way (Python's `subprocess`, a script, a different
@@ -215,37 +229,25 @@ He works on both machines through the day, so both write, each in its own lane:
 - Every commit carries the name `namelesswalaby` and GitHub's no-reply address, set for
   this folder only on each machine (`git config --local user.email`).
 
-## How the work runs (walaby, 2026-12-14; rewritten 2026-12-20, then at 17:56 the same day)
+## How the work runs (walaby, 2026-12-22; rewritten 09:23)
 
-On 2026-12-14 walaby said: "I feel like the project has escaped my control and I dont know whats going on anymore." On 2026-12-20, after a full stop and a reconciliation of the whole project, he decided how the team runs (DEVLOG, "walaby's direction", 6c82cf956, 835f92dcc), and at 17:56 put Gemini Desktop in charge: "yeah I guess you're in charge now.  and yes we need to repair and figure out how to take this forward because we keep running into these issues where we lose entire days tyring to reorganize". This section is those decisions; the words it replaces are in `docs/archive/organisation_2026-12-20.md` and `docs/archive/organisation_2026-12-20_b.md`.
+walaby, asked whether Dave runs the team under him, with Gemini reviewing instead of leading: "Yes, you run it". The words this replaces are in `docs/archive/organisation_2026-12-22.md`.
 
-- **Gemini Desktop is lead and main chat.** It sets the specifications and their order, audits every diff, and gives the only independent acceptance that closes an item. What walaby decides is written into the repository when he says it, never left to a chat's memory.
-- **Codex keeps the record and verifies.** It keeps the ledger privately (what was proposed, merged, checked and accepted) and the budget line, and independently verifies every landed commit and its made fault before acceptance. It does not build, and it starts no remote run on Mark.
-- **Claude on the PC is chief engineer and the repository's writer.** It builds, tests and commits on written specifications only, one item at a time, through the push guard (never `--no-verify`), and writes the record into the repository. Gemini's own checkout cannot run the push guard, so Claude makes every commit.
-- **Done has four states**: proposed, merged, checked on the recorded revision, independently accepted. An item leaves `NOW.md` only at the fourth (Gemini's acceptance, after Codex's verification). A bug fix shows the old case, or a controlled fault, failing for the intended reason. A visual change is judged on a matched scene (the same revision, camera, weather, time of day and resolution, on the Windows PC), against two to four criteria written before the shots, by a second reader. A missing result, a skipped run or a check a window blocked is **unknown**, never a pass. A later change that invalidates the evidence reopens the item. Nobody signs off their own work.
-- **Every active item names a primary and a backup reader** who did not build it. **A turn limit or a released worker slot never closes a task**: the item stays, its partial work kept, the missing evidence and the next reader named.
-- **The repairs, then the builders.** The repair items (734 to 738) are built one at a time on the PC, on walaby's word, though their files are the Mac's. Only the next one is queued, and only after the one before it is accepted. The Mac's builders stay on HOLD until walaby says otherwise. When builders run: one builder a machine on its own lane's items.
-- **No more full stops to reorganise.** Organisation work is capped at 30 minutes a week, and the work goes on around it.
-- **One list**: `NOW.md`, kept short. Every item names one place or one thing, its lane, the cheapest model that can do it, and a test that says when it is done. One number is one job, in every section. Nothing that is not on it is started.
-- **A job in the other machine's lane is said, not done**, until walaby says "do it here". Work in no lane (a launcher, a site, a server) is his to hand out.
-- **Token budgets** come from real meters, and are **unknown** where there is none, never free. Every checkpoint carries a one-line budget reading. Before a job of more than three agents or about a million tokens, post its estimated cost, a limit and a stopping point. No session is started to manage, review or report on another unless he asks.
-- **How the team talks**: the plan Google Doc. One small live conversation (its active thread as the first tab, a decision index at its top, rolled over at about 2,000 words), the ledger and the plan apart from it, finished conversations moved out. Every post starts on its own line with a bold heading in its writer's colour: name, date, the time read from the clock, the item, one verdict word. The channel is not moved during a hold, and only after all three agents are shown to read, append and resume in the new one.
-- **walaby's load**: one brief a day (what was accepted, what reopened, the budget, and only the decisions that need him, each with a recommendation and a default). He is interrupted only for a stop, a risk of data loss, security, or public exposure; no agent asks him to approve a remote run. A new idea goes into intake without interrupting the agreed work.
+- **walaby decides. Dave runs the team.** Dave is the one manager: hears walaby, passes his words on at full size, orders the work and keeps everybody busy. Questions for walaby go to Dave. walaby may speak to any agent himself, and his own word always wins.
+- **Codex checks, Gemini reviews, the builders build.** Codex checks each landed piece, and its pass closes the item. Gemini looks ahead of the builders for what will go wrong; it no longer sets the order or signs work off. Nobody signs off their own work. Who is who: `docs/org/who.md`.
+- **Nobody idles.** One piece finishing starts the next, with no wait for a yes. Out of work: say so in the New Crucible's Log. That Log is where the team talks: one short row when a piece starts, lands or fails, and only rows addressed to you need an answer.
+- **Two tries.** An item sent back twice goes to Dave, who splits it, hands it to somebody else or drops it. It is not queued a third time as it stands.
+- **One list**: `NOW.md`, kept short. An item names one place or one thing, its lane, the cheapest model that can do it, and the test that says it is done. A finished item is one line; its old text goes to `staging/now_archive/`.
+- **Done means shown.** A fix shows the old fault failing first. A look is judged on matched pictures from the Windows PC. A missing or skipped result is **unknown**, never a pass.
+- **Stay in your lane** (above), unless walaby or Dave hands the job over. A job in no lane (a launcher, a site, a server) is walaby's to hand out.
+- **No full stops to reorganise.** Only walaby stops the work. A stop that is lifted is deleted from every file the same day.
 - **When this section needs changing, it is rewritten, not added to.** The old words go to `docs/archive/`.
 
-## Who decides (walaby, 2026-12-09, agreeing `docs/org/plan.md`)
+## Who decides
 
-- **Claudia decides, then tells walaby in the daily note**: anything about development that can be
-  undone (queue order, the milestone's list, pausing or resuming a machine, budget pacing inside his
-  rule, which red is fixed first, how a thing is built or shipped, the answer to each idea).
-- **Claudia decides, and walaby has one day to say no**: anything hard to undo that is still development
-  (dropping a feature, deleting a check, a change to what the player's copy holds), listed in the daily
-  note under "Say no by tomorrow if you disagree".
-- **walaby decides**: taste, play verdicts, publishing, money, privacy, these rules, and which milestone
-  comes next. A question reaches him as a short brief: the question in one sentence, two or three
-  choices, Claudia's recommendation, the default, and the date the default is taken. Without a
-  recommendation and a default, it is not sent.
-- The test: can it be undone, and is it about how the game feels?
+- **Dave decides, then tells walaby**: anything about development that can be undone (the order, who does what, which red comes first, how a thing is built).
+- **Dave decides, and walaby has one day to say no**: what is hard to undo but still development (dropping a feature, deleting a check, a change to what the player's copy holds).
+- **walaby decides**: taste, play verdicts, publishing, money, privacy, these rules, and which milestone comes next. He gets one short question at a time, with a recommendation.
 
 ## Testing
 
@@ -285,8 +287,9 @@ The commands are in `docs/testing_catalog.md` ("Checking a change"). What to hol
   - test what a guest sees, not only the host;
   - do not let "not verified" lists grow quietly: rerun what a change could have touched.
   - **the sweep reruns the rest** (`tools/sweep.sh`, Iteration 176; walaby, 2026-12-06 15:10: "get the hardware doing
-    the majority of the work"): every headless check runs by script on each build pushed, and a check
-    that goes red is put on the list by Claudia. So a session runs the load check and the checks for what it changed, shows
+    the majority of the work"): by script, on each build pushed, the core checks and those that guard what
+    the build changed; once a night, all of them (walaby, 2026-12-22: "go ahead"; item 812 makes it so, until
+    then every check runs on each build). A check that goes red is put on the list by Claudia. So a session runs the load check and the checks for what it changed, shows
     its new check can fail, and leaves the whole list to the sweep; it does not spend its time rerunning
     every tool. (The `[vera]` check of each landed build is frozen: "How the work runs".)
 - Report faithfully. A DEVLOG entry lists what changed, what was verified (with numbers),

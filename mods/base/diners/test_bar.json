@@ -1,0 +1,41 @@
+{
+  "id": "test_bar",
+  "notes": "A bar served from data alone (item 791): the test place's (tools/meals_place.tscn), and the pattern for any bar. The same keys as test_diner.json (its notes say each); a drink is served like a dish and drunk sip by sip ('eaten': 'y'). The stools are along the shelf by the back wall, away from where drinks are asked for at the bar.",
+  "counter": [0.0, 0.0, -1.2],
+  "order_reach": 1.4,
+  "voice": [0.0, 2.1, -1.9],
+  "ask": "Buy a %s (%s)",
+  "till": "town",
+  "away": 16.0,
+  "clear_after": 600.0,
+  "ticket": [0.30, 0.25, 0.20],
+  "menu": [
+    {"name": "Pint of Lager", "price": 6, "at": [-0.7, 0.0, -1.2], "cook": 2.0, "bites": 4, "bite_every": 1.5, "parts": [
+      {"name": "Mat", "shape": "box", "at": [0.0, 0.0, 0.0], "size": [0.10, 0.004, 0.10], "colour": [0.80, 0.15, 0.10]},
+      {"name": "Glass", "shape": "disc", "at": [0.0, 0.004, 0.0], "size": [0.042, 0.16], "colour": [0.85, 0.92, 0.95, 0.35]},
+      {"name": "Beer", "shape": "disc", "at": [0.0, 0.006, 0.0], "size": [0.038, 0.14], "colour": [0.92, 0.65, 0.15], "eaten": "y"}
+    ]},
+    {"name": "Whisky", "price": 8, "at": [0.7, 0.0, -1.2], "cook": 1.0, "bites": 2, "bite_every": 2.0, "parts": [
+      {"name": "Mat", "shape": "box", "at": [0.0, 0.0, 0.0], "size": [0.10, 0.004, 0.10], "colour": [0.10, 0.20, 0.45]},
+      {"name": "Glass", "shape": "disc", "at": [0.0, 0.004, 0.0], "size": [0.04, 0.08], "colour": [0.85, 0.92, 0.95, 0.35]},
+      {"name": "Whisky", "shape": "disc", "at": [0.0, 0.008, 0.0], "size": [0.036, 0.035], "colour": [0.70, 0.40, 0.10], "eaten": "y"}
+    ]}
+  ],
+  "seats": [
+    {"at": [-1.0, 0.75, 2.5], "yaw": 180, "table": [-1.0, 1.05, 3.0]},
+    {"at": [0.0, 0.75, 2.5], "yaw": 180, "table": [0.0, 1.05, 3.0]},
+    {"at": [1.0, 0.75, 2.5], "yaw": 180, "table": [1.0, 1.05, 3.0]}
+  ],
+  "lines": {
+    "ordered": "%s, coming up. Stool %d's free.",
+    "served": "%s on the shelf by stool %d.",
+    "eating": "Easy with that %s.",
+    "eaten": "Another %s? You know where I am.",
+    "busy": "Finish waiting on your %s first. Stool %d.",
+    "full": "No stools left. Drink standing or wait.",
+    "short": "%s is %s. Not on credit.",
+    "gone": "Stool %d's free again.",
+    "left": "Stool %d's gone off. I'll leave the glass a while.",
+    "back": "Stool %d again? Glass is where you left it."
+  }
+}

@@ -1,20 +1,20 @@
 {
   "model": "oxgate_main_marks_1",
   "file": "mods/base/models/oxgate_main_marks_1.glb",
-  "bytes": 25100,
+  "bytes": 10864,
   "blender": "5.3.1",
   "built": "2026-12-22",
-  "build_seconds": 1.24,
-  "triangles": 444,
+  "build_seconds": 1.29,
+  "triangles": 180,
   "size_m": [
-    85.0,
+    61.92,
     13.7,
     0.01
   ],
   "roles": [
     "paint_white"
   ],
-  "notes": "Oxgate, Main Street, block 1's white paint: a crosswalk at each end and 13 kerb parking spaces' marks. No body. Zero on the ground, on Main's middle line.",
+  "notes": "Oxgate, Main Street, block 1's white paint: 13 kerb parking spaces' marks. No body. Zero on the ground, on Main's middle line.",
   "markers": [],
   "parts": [
     {
@@ -26,7 +26,7 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 444,
+      "triangles": 180,
       "roles": [
         "paint_white"
       ]

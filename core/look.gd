@@ -61,6 +61,21 @@ void fragment() {
 }
 """
 
+## Item 809: a painted model (art/MODELLING.md, rule 5) keeps its image. One material is shared
+## by every copy; a copy's own wall colour is an instance parameter on it ("wall_tint", alpha 1:
+## Look.wall_tint), worn only by the surfaces whose role takes a tint ("wall"). Alpha 0 (left
+## out) keeps the model's own colour. The corner colours carry the shade baked in Blender.
+const PAINTED_UNIFORMS := """uniform sampler2D image : source_color, filter_linear_mipmap, repeat_enable;
+uniform float use_vertex = 0.0;
+uniform float take_tint = 0.0;
+instance uniform vec4 wall_tint : source_color = vec4(0.0);
+"""
+const PAINTED_ALBEDO := """vec3 base = mix(albedo.rgb, wall_tint.rgb, take_tint * step(0.5, wall_tint.a));
+	ALBEDO = base * texture(image, UV).rgb * mix(vec3(1.0), COLOR.rgb, use_vertex);"""
+
+## The roles of a painted model that take a copy's wall tint.
+const TINTED_ROLES := ["wall"]
+
 const SCREEN := """
 shader_type canvas_item;
 uniform sampler2D screen : hint_screen_texture, filter_nearest;
@@ -100,6 +115,9 @@ static var _registered := false
 static var _snap := 0.0
 static var _night_break := "--waternight-break" in OS.get_cmdline_user_args()     # (tools/water_night.gd's break: "night" ignored, as before item 365)
 static var _shared: Dictionary = {}      # "<source material>|<role>|<colour>" -> the one material every sharing model uses
+static var _images: Dictionary = {}      # a model's image (its instance id) -> the one painted_image() made of it (item 809)
+static var _painted_break := "--painted-break" in OS.get_cmdline_user_args()     # (tools/painted.gd's fault: the image dropped, as before item 809)
+static var _art_break := "--painted-break=art" in OS.get_cmdline_user_args()     # (tools/painted.gd's fault: a 512 image drawn that is not the model's own)
 
 
 ## A material in the given colour (a Color or a "#rrggbb" string).
@@ -111,10 +129,16 @@ static func mat(color, o: Dictionary = {}) -> ShaderMaterial:
 	var key := ("u" if o.get("unshaded", false) else "s") + ("a" if c.a < 1.0 else "o") + ("s" if o.get("snap", true) else "n")
 	if o.has("night") and float(o["night"]) < 1.0 and not _night_break:
 		key += "d"
+	if o.get("image") is Texture2D:
+		key += "t"
 	var m := ShaderMaterial.new()
 	m.shader = _shader(key)
-	if key.length() > 3:
+	if key.contains("d"):
 		m.set_shader_parameter("night_keep", clampf(float(o["night"]), 0.0, 1.0))
+	if key.ends_with("t"):
+		m.set_shader_parameter("image", o["image"])
+		m.set_shader_parameter("use_vertex", 1.0 if o.get("vertex", false) else 0.0)
+		m.set_shader_parameter("take_tint", 1.0 if o.get("tint", false) else 0.0)
 	m.set_shader_parameter("albedo", c)
 	m.set_shader_parameter("rough", float(o.get("rough", 1.0)))
 	m.set_shader_parameter("metal", float(o.get("metal", 0.0)))
@@ -207,13 +231,79 @@ static func convert(root: Node, colors: Dictionary = {}, share: bool = false) ->
 
 ## The material convert() makes for a model's own material `src`.
 static func _converted(src: Material, colors: Dictionary) -> Material:
-	var c = colors.get(str(src.resource_name) if src else "")
+	var role := str(src.resource_name) if src else ""
+	var c = colors.get(role)
 	var rough := 0.9
+	var o := {}
 	if src is BaseMaterial3D:
 		rough = src.roughness
 		if c == null:
 			c = src.albedo_color
-	return mat(c if c != null else Color.GRAY, {"rough": rough})
+		if src.albedo_texture != null and not _painted_break:     # (item 809: a painted model keeps its image)
+			o = {"image": painted_image(src.albedo_texture), "vertex": src.vertex_color_use_as_albedo, "tint": role in TINTED_ROLES}
+	o["rough"] = rough
+	return mat(c if c != null else Color.GRAY, o)
+
+
+## The image a painted model's material draws (item 809): the model's own when it already has
+## mipmaps (an imported .glb's); otherwise one copy with them made, and squeezed to the card's
+## block format (S3TC, else ETC2) where this machine can, so a 512 image is 171 kB, not 1,365.
+## Made once per image, shared by every material that uses it.
+static func painted_image(tex: Texture2D) -> Texture2D:
+	var id := tex.get_instance_id()
+	if _images.has(id):
+		return _images[id]
+	var out: Texture2D = tex
+	var img := tex.get_image()
+	if img != null and not img.has_mipmaps():
+		img = img.duplicate() as Image
+		if img.is_compressed():
+			img.decompress()
+		img.generate_mipmaps()
+		var squeeze := -1
+		if RenderingServer.has_os_feature("s3tc"):
+			squeeze = Image.COMPRESS_S3TC
+		elif RenderingServer.has_os_feature("etc2"):
+			squeeze = Image.COMPRESS_ETC2
+		if squeeze >= 0:
+			var packed := img.duplicate() as Image
+			if packed.compress(squeeze, Image.COMPRESS_SOURCE_SRGB) == OK:
+				img = packed
+		out = ImageTexture.create_from_image(img)
+	if _art_break and out.get_image() != null:    # (tools/painted.gd's fault: wrong art of the same size, the model's own sheet mirrored)
+		var wrong := out.get_image().duplicate() as Image
+		if wrong.is_compressed():
+			wrong.decompress()
+		wrong.clear_mipmaps()
+		wrong.flip_x()
+		wrong.generate_mipmaps()
+		if RenderingServer.has_os_feature("s3tc"):
+			wrong.compress(Image.COMPRESS_S3TC, Image.COMPRESS_SOURCE_SRGB)
+		out = ImageTexture.create_from_image(wrong)
+	_images[id] = out
+	return out
+
+
+## Gives one copy of a model (every mesh under `root`) its own wall colour (item 809): its painted
+## surfaces of a tinted role wear it, over the shared material. A flat-coloured model ignores it.
+static func wall_tint(root: Node, color: Color) -> void:
+	var meshes: Array = root.find_children("*", "GeometryInstance3D", true, false)
+	if root is GeometryInstance3D:
+		meshes.append(root)
+	for g: GeometryInstance3D in meshes:
+		if _has_painted(g):
+			g.set_instance_shader_parameter("wall_tint", Color(color, 1.0))
+
+
+static func _has_painted(g: GeometryInstance3D) -> bool:
+	if not (g is MeshInstance3D) or (g as MeshInstance3D).mesh == null:
+		return false
+	var mi := g as MeshInstance3D
+	for s in mi.mesh.get_surface_count():
+		var m := mi.get_active_material(s)
+		if m is ShaderMaterial and m.shader != null and m.shader.code.contains("instance uniform vec4 wall_tint"):
+			return true
+	return false
 
 
 ## The one material convert(.., share = true) gives every model whose material is `src` (made
@@ -252,6 +342,9 @@ static func _shader(key: String) -> Shader:
 		if key.length() > 3 and key[3] == "d":
 			code = code.replace("uniform float rough", "global uniform float oc_night;\nuniform float night_keep = 1.0;\nuniform float rough")
 			code = code.replace("//@night", "ALBEDO *= mix(1.0, night_keep, clamp(oc_night, 0.0, 1.0));")
+		if key.ends_with("t"):         # (item 809: a painted model's image, its corner shade and a wall tint each copy may have)
+			code = code.replace("uniform float rough", PAINTED_UNIFORMS + "uniform float rough")
+			code = code.replace("ALBEDO = albedo.rgb;", PAINTED_ALBEDO)
 		var s := Shader.new()
 		s.code = with_snap(code) if key[2] == "s" else code
 		_shaders[key] = s

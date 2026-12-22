@@ -74,6 +74,7 @@ var haze: Haze                   # the haze thins and opens out with the eye's h
 var combat: Combat               # health, damage, weapons; see core/combat.gd
 var radio: Radio                 # car radios; see core/radio.gd
 var trains: Node                 # trains on the map's lines; see core/trains.gd
+var freight: Node                # freight trains a map file places on open ground; see core/freight.gd
 var barks: Node                  # lines people say unasked, over the head, on every machine in earshot (core/barks.gd; docs/people.md Job 7)
 var flybys: Node                 # planes overhead, flown by a pilot that sees ahead; see core/flybys.gd (item 300)
 var purse_loss: Node             # core/purse_loss.gd: a death drops the purse's share, an arrest gives it to the police (item 497)
@@ -147,6 +148,8 @@ func _ready() -> void:
 		elif (arg == "--sluice" or arg == "--milldrive" or arg == "--quarrydrive") and not Array(OS.get_cmdline_user_args()).any(func(a): return a.begins_with("--map=")):
 			map_id = MAP_ID                    # the sluice check runs at the mill, on the game's own map (tools/sluice.gd)
 			map = Mods.maps.get(map_id, {})
+		elif arg == "--crossing" or arg == "--crossing=guest":     # the railroad crossing check: the ways tool's land, a ring of road and a crossing on it (tools/crossing.gd; item 789)
+			map = load("res://tools/crossing.gd").made_map(map)
 		elif arg == "--rampjoin":              # the ramp join check: the ways tool's land and a motorway with ramps joined at its lane's edge (tools/ramp_join.gd; item 707)
 			map = load("res://tools/ramp_join.gd").made_map(map)
 		elif arg == "--trench":                # the trench check: the ways tool's map and a road in a cut (tools/trench.gd)
@@ -202,6 +205,9 @@ func _ready() -> void:
 	trains = load("res://core/trains.gd").new()      # trains on the map's lines, by the clock (core/trains.gd; the metro's L5)
 	add_child(trains)
 	trains.setup(self)
+	freight = load("res://core/freight.gd").new()     # freight trains on open ground, by the trains' clock (core/freight.gd; item 790)
+	add_child(freight)
+	freight.setup(self)
 	barks = load("res://core/barks.gd").new()        # barks over the head (core/barks.gd; docs/people.md Job 7): the same node on every machine
 	barks.name = "Barks"
 	add_child(barks)
@@ -428,7 +434,7 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--mode="):
 			start_mode = arg.get_slice("=", 1)
-		elif arg == "--skatenet" or arg == "--comeback" or arg == "--districtlook" or arg == "--dress" or arg == "--bugreport" or arg == "--world" or arg == "--home" or arg == "--homelife" or arg == "--deathhang" or arg == "--watchdog" or arg == "--lagrec" or arg == "--lagrecaboard" or arg == "--homesmap" or arg.begins_with("--trylist") or arg == "--homedoor" or arg == "--shophours" or arg == "--wardrobe" or arg == "--bedchest" or arg == "--stairbed" or arg == "--berth" or arg == "--sluice" or arg == "--milldrive" or arg == "--quarrydrive" or arg == "--troll" or arg == "--houseboat" or arg == "--mod" or arg == "--words" or arg.begins_with("--drivehud") or arg.begins_with("--hudbars") or arg.begins_with("--weathers") or arg.begins_with("--hudfocus") or arg.begins_with("--weaponsfit") or arg.begins_with("--photo"):
+		elif arg == "--skatenet" or arg == "--comeback" or arg == "--districtlook" or arg == "--dress" or arg == "--bugreport" or arg == "--world" or arg == "--home" or arg == "--homelife" or arg == "--deathhang" or arg == "--watchdog" or arg == "--lagrec" or arg == "--lagrecaboard" or arg == "--homesmap" or arg.begins_with("--trylist") or arg == "--homedoor" or arg == "--shophours" or arg == "--wardrobe" or arg == "--fitting" or arg == "--bedchest" or arg == "--stairbed" or arg == "--berth" or arg == "--sluice" or arg == "--milldrive" or arg == "--quarrydrive" or arg == "--troll" or arg == "--houseboat" or arg == "--freight" or arg == "--mod" or arg == "--words" or arg.begins_with("--drivehud") or arg.begins_with("--hudbars") or arg.begins_with("--weathers") or arg.begins_with("--hudfocus") or arg.begins_with("--weaponsfit") or arg.begins_with("--photo"):
 			Net.no_capture = true      # (as for the tools in the line below)
 		elif arg.begins_with("--popin") or arg == "--talk" or arg == "--longdrive" or arg == "--tour" or arg == "--stepover" or arg.begins_with("--clothes") or arg == "--mapshots" or arg == "--closeten" or arg == "--squarejoins" or arg == "--roam":
 			Net.no_capture = true      # (as for the tools in the line below)
@@ -1226,6 +1232,10 @@ func _ready() -> void:
 			var far_sky_tool: Node = load("res://tools/far_sky.gd").new()
 			add_child(far_sky_tool)
 			far_sky_tool.run(self)
+		elif arg == "--farcar" or arg == "--farcar=host":          # check: a standing car past 30 m is one mesh, whole again when driven, hurt or lit (tools/far_car.gd; item 799), then quit
+			var far_car_tool: Node = load("res://tools/far_car.gd").new()
+			add_child(far_car_tool)
+			far_car_tool.run(self)
 		elif arg == "--faroff":          # check: the rule Distant crowd off saves what it says (tools/far_off.gd; P101), then quit
 			var far_off_tool: Node = load("res://tools/far_off.gd").new()
 			add_child(far_off_tool)
@@ -1735,6 +1745,10 @@ func _ready() -> void:
 			var adder: Node = load("res://tools/ads.gd").new()
 			add_child(adder)
 			adder.run(self, arg.get_slice("=", 1) if arg.contains("=") else "")
+		elif arg == "--crossing" or arg == "--crossing=guest":    # check, both halves: cars and people wait at a railroad crossing, the same on a guest (tools/crossing.gd; item 789)
+			var crosser: Node = load("res://tools/crossing.gd").new()
+			add_child(crosser)
+			crosser.run(self, arg.get_slice("=", 1) if arg.contains("=") else "")
 		elif arg == "--calendar" or arg == "--calendar=guest":    # check, both halves: the game's date from the day count, the same on a guest (tools/calendar.gd; item 426)
 			var dater: Node = load("res://tools/calendar.gd").new()
 			add_child(dater)
@@ -1962,6 +1976,11 @@ func _ready() -> void:
 			stairbed_tool.name = "StairBedCheck"     # (the same path on both machines: the guest reports to it)
 			add_child(stairbed_tool)
 			stairbed_tool.run(self)
+		elif arg == "--freight":         # check, both halves (host and guest): item 790, a freight train on open ground that stops across a road (tools/freight.gd; core/freight.gd)
+			var freight_tool: Node = load("res://tools/freight.gd").new()
+			freight_tool.name = "FreightCheck"       # (the same path on both machines: the guest reports to it)
+			add_child(freight_tool)
+			freight_tool.run(self)
 		elif arg == "--houseboat":       # check, both halves (host and guest): player homes H10, the houseboat that moves (tools/houseboat.gd; core/home_hull.gd)
 			var houseboat_tool: Node = load("res://tools/houseboat.gd").new()
 			houseboat_tool.name = "HouseboatCheck"   # (the same path on both machines: the guest reports to it)
@@ -1972,6 +1991,11 @@ func _ready() -> void:
 			berth_tool.name = "BerthCheck"           # (the same path on both machines: the guest reports to it)
 			add_child(berth_tool)
 			berth_tool.run(self)
+		elif arg == "--fitting":         # check, both halves (host and guest): a shop's fitting room and a hairdresser's chair (tools/fitting.gd; core/wardrobe.gd; item 792)
+			var fitting_tool: Node = load("res://tools/fitting.gd").new()
+			fitting_tool.name = "FittingCheck"       # (the same path on both machines: the guest reports to it)
+			add_child(fitting_tool)
+			fitting_tool.run(self)
 		elif arg == "--wardrobe":        # check, both halves (host and guest): player homes H5, the wardrobe (tools/wardrobe.gd; core/wardrobe.gd)
 			var wardrobe_tool: Node = load("res://tools/wardrobe.gd").new()
 			wardrobe_tool.name = "WardrobeCheck"     # (the same path on both machines: the guest reports to it)
@@ -1987,6 +2011,11 @@ func _ready() -> void:
 			shop_tool.name = "ShopHoursCheck"    # (the same path on both machines: the guest reports to it)
 			add_child(shop_tool)
 			shop_tool.run(self)
+		elif arg == "--lobby":           # check, both halves (host and guest): item 793, a Main Street's trades' hours and an office lobby's board and lift (tools/lobby.gd)
+			var lobby_tool: Node = load("res://tools/lobby.gd").new()
+			lobby_tool.name = "LobbyCheck"       # (the same path on both machines: the guest reports to it, and the lift's press goes to the host's)
+			add_child(lobby_tool)
+			lobby_tool.run(self)
 		elif arg == "--homedoor":        # check, both halves (host and guest): player homes H4, the door, the inside and the truce (tools/home_door.gd; core/home.gd)
 			var door_tool: Node = load("res://tools/home_door.gd").new()
 			door_tool.name = "HomeDoorCheck"     # (the same path on both machines: the guest reports to it)

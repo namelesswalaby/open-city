@@ -20,6 +20,7 @@ extends Node
 ## none on a piece put back from the kept city's file: it FAILs on a run that reads the files (a
 ## second run on the same scripts; "DRAWS kept city" says how many were read).
 
+const FarCar := preload("res://core/far_car.gd")
 const UP := 300.0
 const PLACES := [
 	["ring", Vector3(3560.0, 0.0, -700.0), Vector3(0.0, 0.0, 1.0)],
@@ -33,6 +34,7 @@ var main: Node
 var cam: Camera3D
 var failed: Array = []
 var max_draws := 0
+var places: Array = PLACES
 
 
 func run(m: Node) -> void:
@@ -40,6 +42,9 @@ func run(m: Node) -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--draws-max="):
 			max_draws = int(a.get_slice("=", 1))
+		if a.begins_with("--draws-at="):      # item 799: one place of your own instead: x,z,dir x,dir z,height above the ground,drop over 100 m (one end of Oxgate's Main at eye height: -6560,7944,-1,0,1.7,0)
+			var v := a.get_slice("=", 1).split_floats(",")
+			places = [["at", Vector3(v[0], 0.0, v[1]), Vector3(v[2], 0.0, v[3]), v[4], v[5]]]
 		if a == "--draws-fault=seen":
 			preload("res://core/square.gd").seen_fault = true
 		if a == "--draws-fault=kept":
@@ -58,14 +63,15 @@ func run(m: Node) -> void:
 	main.add_child(cam)
 	cam.make_current()
 	var windowed := DisplayServer.get_name() != "headless"
-	for place: Array in PLACES:
+	for place: Array in places:
 		var at: Vector3 = place[1]
 		var dir: Vector3 = place[2]
-		var y: float = city.height(at.x, at.z) + UP
+		var y: float = city.height(at.x, at.z) + (float(place[3]) if place.size() > 3 else UP)
+		var drop: float = float(place[4]) if place.size() > 4 else 45.0
 		city.extra_anchors.clear()
 		city.extra_anchors.append(Vector3(at.x, y, at.z))
 		cam.global_position = Vector3(at.x, y, at.z)
-		cam.look_at(cam.global_position + dir * 100.0 + Vector3(0.0, -45.0, 0.0))
+		cam.look_at(cam.global_position + dir * 100.0 + Vector3(0.0, -drop, 0.0))
 		# (The city queues the anchor's squares at its next refresh: until then _to_build is empty,
 		# and tools/frames.gd's same wait ends at once. So: a second for the queue, then until it
 		# has been empty for a second.)
@@ -82,6 +88,8 @@ func run(m: Node) -> void:
 				break
 		for i in 30:
 			await get_tree().process_frame
+		if OS.get_cmdline_user_args().has("--farcar-make") or windowed:      # (item 799: the parked cars have stood their second and taken their far mesh)
+			await get_tree().create_timer(FarCar.STILL_FOR + 1.0).timeout
 		var name: String = place[0]
 		var c := _census()
 		var line := "DRAWS %s: %d draws in view (%d in the shadow pass) from %d instances; lights %d (%d casting shadows); small street things drawn past their seen_to %d; squares built %d, waiting %d" % [
@@ -93,6 +101,24 @@ func run(m: Node) -> void:
 				calls += Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)
 			line += "; the renderer's count %.0f" % (calls / 30.0)
 		print(line)
+		var cars := {}      # (item 799) the vehicles within 300 m of the camera, by kind: how many, how many past 60 m, how many of those one mesh
+		for v in get_tree().get_nodes_in_group("vehicles"):
+			var d: float = cam.global_position.distance_to(v.global_position)
+			if d > 300.0:
+				continue
+			var k := str(v.get("def_id"))
+			if not cars.has(k):
+				cars[k] = [0, 0, 0]
+			cars[k][0] += 1
+			if d > FarCar.FROM:
+				cars[k][1] += 1
+				var f = v.get("far_car")
+				if f != null and f.on:
+					cars[k][2] += 1
+		for k in cars:
+			print("DRAWS %s cars %s: %d within 300 m, %d past %.0f m, %d of those one mesh" % [name, k, cars[k][0], cars[k][1], FarCar.FROM, cars[k][2]])
+		if OS.get_cmdline_user_args().has("--farcar-make") and (not cars.has("base:sedan") or cars["base:sedan"][1] == 0 or cars["base:sedan"][2] < cars["base:sedan"][1]):
+			failed.append("%s: not every standing sedan past %.0f m is one mesh (%s)" % [name, FarCar.FROM, str(cars.get("base:sedan", "none"))])
 		for row in _top(c["parts"]):
 			print("DRAWS %s part %s: %d draws, %d instances" % [name, row[0], row[1], row[2]])
 		for row in _top(c["blocks"]):
@@ -130,7 +156,7 @@ func _census() -> Dictionary:
 	for id: String in kinds:
 		if float(kinds[id].get("seen_to", 0.0)) > 0.0:
 			seen[id.get_slice(":", 1)] = float(kinds[id]["seen_to"])
-	var stack: Array = [main.world, main.city]
+	var stack: Array = [main.world, main.city, main.entities]      # (item 799: Entities, the vehicles, counted too)
 	while not stack.is_empty():
 		var n: Node = stack.pop_back()
 		if n is Node3D and not (n as Node3D).visible:
@@ -165,6 +191,8 @@ func _census() -> Dictionary:
 			continue
 		var dist := cam.global_position.distance_to(box.get_center())
 		if g.visibility_range_end > 0.0 and dist > g.visibility_range_end:
+			continue
+		if g.visibility_range_begin > 0.0 and dist < g.visibility_range_begin:      # (item 799: a far car's one mesh, nearer than it begins)
 			continue
 		var parent_name := String(g.get_parent().name) if g.get_parent() else ""
 		if g is MultiMeshInstance3D and (parent_name.begins_with("Street") or parent_name.begins_with("WayThings")) \

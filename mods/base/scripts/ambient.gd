@@ -164,6 +164,7 @@ var stats := {"honks": 0, "walker_moved": 0.0, "car_moved": 0.0, "walkers_seen":
 var _at_lights: Dictionary = {}  # cars (nodes) standing at a red light, or in the queue behind one: they are not stuck
 var _queues: Dictionary = {}    # junction -> the cars standing at its stop lines, first come first
 var _crossing: Dictionary = {}  # junction -> the car that has been let across and is still in it
+var _xings: Node = null         # the railroad crossings (mods/base/scripts/crossings.gd, item 789), found at the first drive
 var stranded_wait := not OS.get_cmdline_user_args().has("--lights-no-stranded")      # a car let go by a green light waits for one the last phase left in the junction (--lights-no-stranded turns it off, for tools/junction_traffic.gd to fail on)
 var median_barriers := true     # no left turn across a median with a barrier (_choices; tools/way_traffic.gd turns it off to show its check fails)
 var _timer := 0.0
@@ -645,6 +646,9 @@ func _keep_population(main: Node) -> void:
 			var d := _nearest(at, anchors)
 			if d < _r("near") or d > far_ok or not city.ground_ready(at) or not _space_is_clear(at, 22.0) or _cleared(at):
 				continue
+			if _xings != null and _xings.any() and not _xings.spawn_clear(at, flat, CAR_STARTS_AT):      # (a railroad crossing: never on it, nor too near to stop for it shut, item 789)
+				stats["crossing_skipped"] = int(stats.get("crossing_skipped", 0)) + 1
+				continue
 			var watched := _in_view(main, at, ViewCone.CAR_MARGIN, ViewCone.SPARE_ADD)      # (item 291: well clear of the screen's edge, as the camera turns)
 			if watched < _r("seen_near") or (not view_old and watched < INF):      # (item 291: only where nobody sees it)
 				stats["cars_not_shown"] = int(stats.get("cars_not_shown", 0)) + 1      # (a place in plain view: try another)
@@ -1079,6 +1083,8 @@ func _send_on(city: Node, net, loops: Array, weights: Array, w: Dictionary, c: D
 
 func _drive(main: Node, delta: float) -> void:
 	var city = main.city
+	if _xings == null:
+		_xings = Hooks.get_node_or_null("base_crossings")
 	_ghosts_wake_odd()
 	var all_cars: Array = get_tree().get_nodes_in_group("vehicles")
 	var obstacles: Array = []
@@ -1490,6 +1496,21 @@ func _drive(main: Node, delta: float) -> void:
 			if c["bus"].holding(c):
 				hold = true
 				waiting = true
+		# A railroad crossing shut ahead (mods/base/scripts/crossings.gd, item 789): to a stand short of
+		# its line, waiting (not stuck) until its gates are up. A car fleeing the police runs it.
+		c.erase("x_wait")
+		c.erase("x_stop")
+		if _xings != null and _xings.any() and not c.get("flee", false):
+			var to_x: float = _xings.stop_for(v, c["half"], speed, c)
+			c["x_to"] = to_x                # (tools/crossing.gd's trace of a car that reached the track)
+			if to_x < INF:
+				c["x_stop"] = true          # (braked to the plan as at a red light, below: the soft brake let a car 16 m/s onto the track)
+				want = minf(want, sqrt(2.0 * SLOWING * maxf(0.0, to_x - 1.0 - 0.08 * speed)))
+				if to_x < 12.0 and speed < 1.0:
+					waiting = true
+					c["x_wait"] = true
+					if to_x < 2.5:
+						hold = true
 		# The wreck: round it now if the way is clear and it is near enough; otherwise come
 		# to a stand WRECK_SHORT m short of it and wait for the way to clear (not stuck: it
 		# does not back up into the car behind).
@@ -1772,7 +1793,7 @@ func _drive(main: Node, delta: float) -> void:
 				c["wait"] = 0.0
 			v.in_throttle = clampf((want - speed) * 0.6, 0.0, 1.0)
 			v.in_brake = 1.0 if want < 0.2 else clampf((speed - want - 0.4) * 0.6, 0.0, 1.0)
-			if (c["stopping"] or c.get("lining", false)) and want >= 0.2:       # coming up to a red light or a line: keep to the plan closely, so the stop is at the line
+			if (c["stopping"] or c.get("lining", false) or c.get("x_stop", false)) and want >= 0.2:       # coming up to a red light or a line: keep to the plan closely, so the stop is at the line
 				v.in_brake = clampf((speed - want) * 1.5, 0.0, 1.0)
 
 
@@ -3041,6 +3062,9 @@ func _hand_over(main: Node, city: Node, anchors: Array, most: int, car_kinds: Ar
 		var b: Vector2i = road[1]
 		var at := Vector3(p.x, city.road_height(a, b, p.x, p.z) + 0.08, p.z)
 		if _cleared(at):
+			continue
+		if _xings != null and _xings.any() and not _xings.spawn_clear(at, dir, float(h[3])):      # (item 789: as the spawn)
+			stats["crossing_skipped"] = int(stats.get("crossing_skipped", 0)) + 1
 			continue
 		var paint: Color = h[4]
 		var spec := {"id": _pick_kind(car_kinds, _district_file(city, at)), "xform": Transform3D(Basis.looking_at(-dir.normalized(), Vector3.UP), at), "transient": true,

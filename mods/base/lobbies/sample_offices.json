@@ -1,0 +1,11 @@
+{
+  "about": "An office lobby's board (item 793; core/blocks/board.gd with 'directory' set to this file's id, base:sample_offices): who is on each floor, listed top floor first as written here. 'title' heads the board. Each of 'floors' is a 'floor' (what the board calls it), 'who' (the names on that floor, in order) and, if it keeps hours, 'open' (a span by the game's clock, as in hours/: [from, until], a pair past midnight a night span); outside it the board says 'closed' after that floor. A floor with no 'open' never says closed. The lobby's lift (core/blocks/lift.gd, 'on_call') answers whatever the floors' hours are. This one is placed on no map: it is the worked example, and the test place's (tools/lobby.gd).",
+  "title": "Corn Exchange Chambers",
+  "floors": [
+    { "floor": "4", "who": ["To let"] },
+    { "floor": "3", "who": ["Hesketh & Rudd, solicitors", "County Land Survey"], "open": [8, 18] },
+    { "floor": "2", "who": ["Plainview Dental"], "open": [8, 17] },
+    { "floor": "1", "who": ["Second Chance Bail Bonds"] },
+    { "floor": "G", "who": ["Lobby", "Lift"] }
+  ]
+}

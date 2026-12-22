@@ -155,3 +155,166 @@ func _pane_colours(arrays: Array, mi: MeshInstance3D) -> PackedColorArray:
 static func _hash(p: Vector3) -> float:
 	var q := (p * 10.0).round()
 	return fposmod(sin(q.x * 12.9898 + q.y * 78.233 + q.z * 37.719) * 43758.5453, 1.0)
+
+
+# --- painted windows (item 810) ---------------------------------------------------------------
+## A painted model (art/MODELLING.md, rule 5) has no glass part: its windows are paint in its
+## image. Their places are data (mods/base/painted.json, "lit"): from them a small mask is made
+## once per model, each window its own number in it, and the model's painted material gets a
+## version of its shader that reads the mask in the same pass (no extra draw call, one material
+## shared by every copy). Whether a window is lit is a hash of its number and where the building
+## stands (NODE_POSITION_WORLD), so no two buildings light the same windows, every machine lights
+## the same ones, and nothing is kept per copy. They come on one by one as oc_night rises at dusk
+## and go out the same way by morning.
+
+const LIT_CODE := """
+uniform sampler2D lit_mask : filter_nearest, repeat_enable;
+uniform vec3 lit_lamp : source_color = vec3(1.0, 0.82, 0.52);
+uniform float lit_power = 1.0;
+uniform float lit_share = 0.5;
+float oc_lit_hash(float id, vec3 at) {
+	uint k = uint(int(id)) * 747796405u;
+	k ^= uint(int(floor(at.x + 0.5))) * 2891336453u;
+	k ^= uint(int(floor(at.z + 0.5))) * 1181783497u;
+	k ^= k >> 16u; k *= 2246822519u; k ^= k >> 13u; k *= 3266489917u; k ^= k >> 16u;
+	return float(k & 65535u) / 65536.0;
+}
+vec3 oc_window_light(vec2 uv, vec3 at) {
+	float id = floor(texture(lit_mask, uv).r * 255.0 + 0.5);
+	if (id < 0.5) { return vec3(0.0); }
+	float night = @NIGHT;
+	return lit_lamp * lit_power * float(oc_lit_hash(id, at) < lit_share * clamp(night * 1.6 - 0.1, 0.0, 1.0));
+}
+"""
+
+static var _lit_break := "--nightlit-break" in OS.get_cmdline_user_args()   # (tools/painted_night.gd's fault: the windows ignore the night)
+static var _painted_data := {}          # model name -> its entry in the mods' painted.json files
+static var _painted_far := {}           # the "far" defaults
+static var _painted_read := false
+static var _lit_shaders := {}           # a painted shader's code -> its version with windows
+static var _lit_mats := {}              # "<material id>|<model>" -> the lit material every copy shares
+static var _masks := {}                 # model name -> its mask
+
+
+## What the mods' painted.json files say about a model ({} if nothing).
+static func painted(model: String) -> Dictionary:
+	_read_painted()
+	return _painted_data.get(model, {})
+
+
+## The "far" defaults: "at" (metres) and "margin".
+static func far_defaults() -> Dictionary:
+	_read_painted()
+	return _painted_far
+
+
+static func _read_painted() -> void:
+	if _painted_read:
+		return
+	_painted_read = true
+	_painted_far = {"at": 160.0, "margin": 12.0}
+	for m in Mods.mods:
+		var path := str(m["dir"]).path_join("painted.json")
+		if not FileAccess.file_exists(path):
+			continue
+		var d = JSON.parse_string(FileAccess.get_file_as_string(path))
+		if not (d is Dictionary):
+			push_warning("night_glass: %s is not a JSON object" % path)
+			continue
+		if d.get("far") is Dictionary:
+			_painted_far.merge(d["far"], true)
+		if d.get("models") is Dictionary:
+			_painted_data.merge(d["models"], true)
+
+
+## Lights the painted windows of one copy of `model` (its name, no folder or ending), once the
+## game's look is on it (Look.convert). Returns how many surfaces now light their windows.
+static func paint_windows(node: Node, model: String) -> int:
+	var lit = painted(model).get("lit")
+	if not (lit is Dictionary) or not (lit.get("windows") is Array):
+		return 0
+	var mask := window_mask(model)
+	if mask == null:
+		return 0
+	var meshes: Array = node.find_children("*", "MeshInstance3D", true, false)
+	if node is MeshInstance3D:
+		meshes.append(node)
+	var done := 0
+	for mi: MeshInstance3D in meshes:
+		if mi.mesh == null:
+			continue
+		for s in mi.mesh.get_surface_count():
+			var m := mi.get_surface_override_material(s)
+			if not (m is ShaderMaterial) or m.shader == null or m.get_shader_parameter("image") == null:
+				continue
+			mi.set_surface_override_material(s, _lit_material(m, model, lit, mask))
+			done += 1
+	return done
+
+
+static func _lit_material(m: ShaderMaterial, model: String, lit: Dictionary, mask: Texture2D) -> ShaderMaterial:
+	if m.shader.code.contains("oc_window_light"):
+		return m
+	var key := "%d|%s" % [m.get_instance_id(), model]
+	if _lit_mats.has(key):
+		return _lit_mats[key]
+	var code: String = m.shader.code
+	if not _lit_shaders.has(code):
+		var add := LIT_CODE.replace("@NIGHT", "1.0" if _lit_break else "clamp(oc_night, 0.0, 1.0)")
+		if not code.contains("global uniform float oc_night"):
+			add = "global uniform float oc_night;\n" + add
+		var s := Shader.new()
+		s.code = code.replace("void vertex()", add + "\nvoid vertex()").replace("EMISSION = glow * glow_power;", "EMISSION = glow * glow_power + oc_window_light(UV, NODE_POSITION_WORLD);")
+		_lit_shaders[code] = s
+	var out := m.duplicate() as ShaderMaterial
+	out.shader = _lit_shaders[code]
+	out.set_shader_parameter("lit_mask", mask)
+	out.set_shader_parameter("lit_lamp", Color.from_string(str(lit.get("lamp", "#ffd28a")), Color(1.0, 0.82, 0.52)))
+	out.set_shader_parameter("lit_power", float(lit.get("power", 1.0)))
+	out.set_shader_parameter("lit_share", float(lit.get("share", 0.5)))
+	_lit_mats[key] = out
+	return out
+
+
+## The mask of a model's painted windows: a quarter of the image's size, one channel (64 kB for
+## a 512 image), 0 where there is no window and each window's number (1, 2, ...) in its place.
+static func window_mask(model: String) -> Texture2D:
+	if _masks.has(model):
+		return _masks[model]
+	var lit = painted(model).get("lit", {})
+	var size: Array = lit.get("image", [512, 512])
+	var w := maxi(1, int(size[0]) / 4)
+	var h := maxi(1, int(size[1]) / 4)
+	var img := Image.create(w, h, false, Image.FORMAT_L8)
+	var n := 0
+	for r in lit.get("windows", []):
+		if n >= 255:
+			push_warning("night_glass: %s has more than 255 windows; the rest stay dark" % model)
+			break
+		n += 1
+		var x0 := clampi(floori(float(r[0]) / 4.0), 0, w - 1)
+		var y0 := clampi(floori(float(r[1]) / 4.0), 0, h - 1)
+		var x1 := clampi(ceili(float(r[2]) / 4.0), x0 + 1, w)
+		var y1 := clampi(ceili(float(r[3]) / 4.0), y0 + 1, h)
+		img.fill_rect(Rect2i(x0, y0, x1 - x0, y1 - y0), Color8(n, n, n))
+	var tex: Texture2D = ImageTexture.create_from_image(img) if n > 0 else null
+	_masks[model] = tex
+	return tex
+
+
+## The shader's choice, for the checks (tools/painted_night.gd): is window `id` of a building
+## standing at `at` lit at this much night (0 by day, 1 at full night)? The same sums as
+## oc_lit_hash in LIT_CODE, on 32-bit unsigned numbers.
+static func window_lit(id: int, at: Vector3, share: float, night: float) -> bool:
+	if _lit_break:
+		night = 1.0
+	night = clampf(night, 0.0, 1.0)
+	var k := (id * 747796405) & 0xFFFFFFFF
+	k ^= (int(floor(at.x + 0.5)) * 2891336453) & 0xFFFFFFFF
+	k ^= (int(floor(at.z + 0.5)) * 1181783497) & 0xFFFFFFFF
+	k ^= k >> 16
+	k = (k * 2246822519) & 0xFFFFFFFF
+	k ^= k >> 13
+	k = (k * 3266489917) & 0xFFFFFFFF
+	k ^= k >> 16
+	return float(k & 65535) / 65536.0 < share * clampf(night * 1.6 - 0.1, 0.0, 1.0)

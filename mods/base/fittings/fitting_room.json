@@ -1,0 +1,19 @@
+{
+  "name": "Fitting room",
+  "prompt": "The fitting room. Press <use> to try things on.",
+  "pieces": {
+    "hair": {"hat": 30}
+  },
+  "colours": {
+    "shirt": {"#3b6ea5": 25, "#a5463b": 25, "#4f8a4a": 25, "#8a7a3b": 20, "#6b4a8a": 30, "#2f2f35": 35, "#c9c2b0": 20, "#d8d8d2": 20},
+    "trousers": {"#2f3440": 40, "#3d3a33": 35, "#4a5568": 40, "#1f2933": 45, "#6b5d4d": 35},
+    "hat": {"#3d4a5c": 15, "#7a2f1c": 15, "#2f5a41": 15, "#1f1f24": 20},
+    "shoes": {"#1c1c1f": 50, "#3b2a1e": 45, "#d8d8d2": 60}
+  },
+  "words": {
+    "paid": "Paid {price}. They're yours.",
+    "too_dear": "That comes to {price}, and you haven't got it. You put it all back.",
+    "left": "You walk out in your own clothes: the shop keeps theirs.",
+    "nothing": "You leave it all on the rail."
+  }
+}
