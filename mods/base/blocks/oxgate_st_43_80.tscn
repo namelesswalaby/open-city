@@ -4,55 +4,102 @@
 [ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
 [ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_gable_cottage_painted_c.glb" id="kit_gable_cottage_painted_c"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_garage_painted_b.glb" id="kit_garage_painted_b"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_garage_painted_c.glb" id="kit_garage_painted_c"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_fourplex_painted.glb" id="oxgate_fourplex_painted"]
 
 [node name="oxgate_st_43_80" type="Node3D"]
 script = ExtResource("block")
 title = "Main Street East, Oxgate"
 ground_color = Color(0.36, 0.42, 0.27, 1)
-more = {"roads":false,"pavement_ring":false,"land_ground":true,"paint_reach":50,"scatter":[{"kind":"tree","models":["models/tree_oak.glb"],"leaves":["#5a8a4c","#66944f","#4f7e45"],"count":8,"area":[-48,-48,48,48],"gap":11.0,"seed":4380,"height":[6,11],"clear":[[-30.1,-47.6,-25.3,-11.3],[-40.0,-30.9,-27.8,-12.1],[-32.2,-14.6,-23.3,-3.3],[-50.0,-50,50.0,-43.5],[36.7,39.1,50,47.5],[18.0,39.5,36.9,48.2],[-0.2,40.2,18.3,49.0],[-22.8,41.0,0.3,50],[-44.6,42.5,-22.1,50],[-50,44.5,-43.7,50]]}]}
+more = {"roads":false,"pavement_ring":false,"land_ground":true,"paint_reach":50,"scatter":[{"kind":"tree","models":["models/tree_oak.glb"],"leaves":["#5a8a4c","#66944f","#4f7e45"],"count":8,"area":[-48,-48,48,48],"gap":11.0,"seed":4380,"height":[6,11],"clear":[[-30.1,-47.6,-25.3,-11.7],[45.8,-47.6,50.6,-13.1],[37.8,-15.3,50.6,-2.5],[-39.9,-31.2,-27.8,-12.5],[-32.2,-15.0,-23.2,-3.6],[28.6,-33.1,48.1,-12.9],[-50.0,-50,50.0,-43.5],[36.7,39.1,50,47.5],[18.0,39.5,36.9,48.2],[-0.2,40.2,18.3,49.0],[-22.8,41.0,0.3,50],[-44.6,42.5,-22.1,50],[-50,44.5,-43.7,50]]}]}
 metadata/_about = "Written by tools/make_oxgate_streets.py from tools/oxgate_streets/: do not edit by hand."
-metadata/ways_out = [["Drive54",-27.7,-45.6,-27.7,-50.0]]
+metadata/ways_out = [["Drive63",-27.7,-45.6,-27.7,-50.0],["Drive64",48.2,-45.6,48.2,-50.0]]
 
 [node name="Paint" type="Node3D" parent="."]
 
-[node name="Lawn54_0" type="Node3D" parent="Paint"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32.05, 0, -24.35)
+[node name="Lawn63_0" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32.05, 0, -24.53)
 script = ExtResource("paint")
-size = Vector2(15.7, 38.51)
+size = Vector2(15.7, 38.13)
 color = Color(0.35, 0.46, 0.25, 1)
 
-[node name="Drive54_1" type="Node3D" parent="Paint"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.75, 0, -29.45)
+[node name="Lawn64_1" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43.5, 0, -24.77)
 script = ExtResource("paint")
-size = Vector2(2.8, 34.31)
+size = Vector2(13, 37.66)
+color = Color(0.4, 0.45, 0.25, 1)
+
+[node name="Drive63_2" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.7, 0, -29.63)
+script = ExtResource("paint")
+size = Vector2(2.8, 33.93)
 color = Color(0.24, 0.24, 0.25, 1)
 
-[node name="Walk54a_2" type="Node3D" parent="Paint"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35.51, 0, -37.53)
+[node name="Walk63a_3" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35.46, 0, -37.71)
 script = ExtResource("paint")
-size = Vector2(1.2, 17.35)
+size = Vector2(1.2, 16.97)
+color = Color(0.66, 0.65, 0.61, 1)
+
+[node name="Drive64_4" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.24, 0, -30.37)
+script = ExtResource("paint")
+size = Vector2(2.8, 32.46)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="Yard64_5" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44.24, 0, -8.94)
+script = ExtResource("paint")
+size = Vector2(10.8, 10.8)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="Walk64a_6" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39.93, 0, -38.64)
+script = ExtResource("paint")
+size = Vector2(1.2, 15.13)
 color = Color(0.66, 0.65, 0.61, 1)
 
 [node name="Buildings" type="Node3D" parent="."]
 
-[node name="Home54" parent="Buildings" instance=ExtResource("kit_gable_cottage_painted_c")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -33.91, 0, -21.11)
-metadata/pad = "home54"
+[node name="Home63" parent="Buildings" instance=ExtResource("kit_gable_cottage_painted_c")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -33.86, 0, -21.49)
+metadata/pad = "home63"
 metadata/height = 8.12
 metadata/walk_in = true
 metadata/doors = [[1.6, 8.54]]
 metadata/_who = "hospital shift"
 
-[node name="Home54Yard1" parent="Buildings" instance=ExtResource("kit_garage_painted_b")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -27.75, 0, -8.84)
-metadata/pad = "home54yard1"
+[node name="Home63Yard1" parent="Buildings" instance=ExtResource("kit_garage_painted_c")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -27.7, 0, -9.22)
+metadata/pad = "home63yard1"
+
+[node name="Home64" parent="Buildings" instance=ExtResource("oxgate_fourplex_painted")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 38.23, 0, -22.89)
+metadata/pad = "home64"
+metadata/height = 9.93
+metadata/walk_in = true
+metadata/doors = [[-1.7, 8.98]]
+metadata/_who = "widow"
 
 [node name="Vehicles" type="Node3D" parent="."]
 
 [node name="Car1" type="Node3D" parent="Vehicles"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.75, 0.3, -25.85)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.7, 0.3, -26.23)
 script = ExtResource("spawn")
 thing = "base:sedan"
 use_color = true
+color = Color(0.62, 0.5, 0.3, 1)
+
+[node name="Car2" type="Node3D" parent="Vehicles"]
+transform = Transform3D(-0.99985, 0, 0.01729, 0, 1, 0, -0.01729, 0, -0.99985, 48.29, 0.3, -6.14)
+script = ExtResource("spawn")
+thing = "base:pickup"
+use_color = true
 color = Color(0.55, 0.57, 0.6, 1)
+
+[node name="Car3" type="Node3D" parent="Vehicles"]
+transform = Transform3D(-0.99981, 0, -0.01929, 0, 1, 0, 0.01929, 0, -0.99981, 45.59, 0.3, -6.14)
+script = ExtResource("spawn")
+thing = "base:sedan"
+use_color = true
+color = Color(0.88, 0.86, 0.8, 1)
