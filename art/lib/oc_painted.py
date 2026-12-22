@@ -269,7 +269,7 @@ class Painted(Home):
             self._look(look, lo, hi, cuts)
         if start:
             self._walk(start, rooms or {}, lo, hi)
-        if len(self.seen.mesh.polygons) > 700:  # a small one is its own far model
+        if record["triangles"] > 1000:           # a small one is its own far model
             self._far(notes, wide, mid, shots, look)
         return record
 
