@@ -14,7 +14,7 @@ extends "res://tools/oxgate_main.gd"
 const ARMS := {Vector2i(-71, 64): 3, Vector2i(-73, 64): 3, Vector2i(-69, 64): 3, Vector2i(-73, 65): 2, Vector2i(-71, 65): 4, Vector2i(-69, 65): 2, Vector2i(-71, 69): 3}      # piece 1
 const ARMS_2 := {Vector2i(-73, 65): 4, Vector2i(-74, 65): 4, Vector2i(-75, 65): 3, Vector2i(-77, 65): 4, Vector2i(-78, 65): 3, Vector2i(-78, 66): 2, Vector2i(-77, 66): 3,
 	Vector2i(-76, 66): 3, Vector2i(-74, 66): 3, Vector2i(-76, 67): 2, Vector2i(-74, 67): 3, Vector2i(-73, 67): 2, Vector2i(-78, 64): 3, Vector2i(-77, 64): 3, Vector2i(-75, 64): 3, Vector2i(-74, 64): 3}
-const WALLS := {"ChurchHall": 19.0, "Grocer": 8.0, "Barber": 7.0, "Cobbler": 6.0, "Tavern": 5.0}       # from a shop's middle to its front wall
+const WALLS := {"ChurchHall": 16.4, "Grocer": 8.0, "Barber": 7.0, "Cobbler": 6.0, "Tavern": 5.0}       # from a shop's middle to its front wall
 ## A door in a corner, not in the front: the way in, place by place, in the shop's own metres (the grocer's is cut across his
 ## corner; a bar's faces the side, back in a porch).
 const CORNER_DOOR := {"Grocer": [[-9.9, 7.9], [-6.1, 4.1]], "Tavern": [[4.7, 7.0], [4.7, 3.85], [2.4, 3.85]]}
@@ -88,9 +88,10 @@ func run() -> void:
 		var fronts: Array = (root as Node).find_children("*", "Node3D", true, false).filter(func(n):
 			return WALLS.has(str(n.name)) or (str(n.name).begins_with("Home") and not str(n.name).contains("Yard") and str(n.name).trim_prefix("Home").is_valid_int()))
 		var here := Vector3(k.x * 100.0, 0, k.y * 100.0)
-		if spoilt == "shut" and not fronts.is_empty():
-			var n: Node3D = fronts[0]
-			_block(n.global_transform * Transform3D(Basis.IDENTITY, Vector3(0, 1.5, 9.4)), Vector3(16, 3, 0.2))
+		var houses := fronts.filter(func(n): return str(n.name).begins_with("Home"))
+		if spoilt == "shut" and not houses.is_empty():             # (a house: a pane before a shop leaves its corner door open)
+			var n: Node3D = houses[0]
+			_block(n.global_transform * Transform3D(Basis.IDENTITY, Vector3(0, 1.5, _bounds(n).end.z + 0.2)), Vector3(16, 3, 0.2))
 			spoilt = ""
 		if spoilt == "post" and not ways.is_empty():
 			var w: Array = ways[0]

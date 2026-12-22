@@ -80599,6 +80599,25 @@ What casts the sun's shadows was counted too, 645 draws: buildings 427, cars 136
 
 **Not verified.** Frame time: other copies ran beside this one, and it swung from 42 to 64 a second for the same view. The swap watched while walking up to a car. Night.
 
+## Windows 697 (2026-12-22 13:30): Oxgate's second corner: four shops, 42 homes, and the farm road bent to meet Station Street
+
+*Written by a builder for Claude, on the Mac.*
+
+**What changed.** On the branch `oxgate/north-side`, from `oxgate/town` with `oxgate/place-homes` merged in. The first piece of Oxgate's north side (`docs/towns/oxgate_town.md`). `tools/make_oxgate_north.py`, new, writes it from the plan's own lots, kept in `tools/oxgate_north_lots.json` because the plan reads the squares already built and would draw round these.
+
+- **Station Street** runs from the mile road to the farm road, and **Corner Street** from Spindle Street to Thrush Street. Those two run up to the mile road. No street stops in the air. Station Street goes no further until there is a station.
+- **A road that was in the game has moved.** The farm road from the old village to Water Street (`farm_town_link`) crossed Station Street where the squares have no corner, so the two could not have met. It now goes through the corner at (-7150, 6850), about 14 m from its old line, and is back on that line 160 m further on. No other road moved.
+- **The second corner**: the grocer, the barber, the cobbler and the bar, each with its door to the corner, a yard behind the grocer, the cobbler and the bar, and three car parks.
+- **42 homes in 29 houses.** What stands in a yard says who rents it: a widow's beds and washing, a family's swings, a line worker's garage. Behind Corner Street are two allotments.
+- Lots for a fourplex, a row of five or a block of flats are grass until those models are painted: 5 of them here.
+
+**Verified.** 13 squares, 4 shops, 42 homes in 29 houses, 72 marked bays, 29 drives, at most 6 parked cars a square. 70 models: 25,006 triangles in 211 surfaces. The same places with the unpainted models were 130,206 in 768. `OXGATE_NORTH: PASS`, and FAIL for each of its five made faults (a street that stops in the air, two houses in one place, a door to no street, a shut drive, an unpainted model). `WAYS: PASS`. The load check: `LOAD fixed=311 roaming=77`, no errors, exit 0. In the game, `tools/oxgate_north.tscn`: `OXGATE_NORTH_WALK: PASS` over 13 squares. A person walks from the pavement in through the front of every home and shop, a car gets out of every drive and car park, and all seven corners join the roads they were drawn to.
+
+**Not verified.** Nobody has seen it: no picture, and no frame time or draws. Every run was headless. Traffic and walkers were off in the walk check. A guest. The farm road's new bend, driven. The squares' lawn is one green, and may show against the fields at the edges.
+
+**Backlog.** Piece 2, west to Beamer Street with the church hall. Then Weft, Warp and Cooper Streets, the park and the schools, and the lanes to the north.
+
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:19 when written, to Dave, asked whether all the walk-in shops on Main should get real glass, after seeing a painted window beside a real one: "Yes, all of them".
