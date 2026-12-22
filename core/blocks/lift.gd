@@ -10,7 +10,16 @@ extends Node3D
 ## The car keeps a timetable read from the clock, as core/blocks/turn.gd's wheels do, so every copy of the game has it
 ## at the same height without a word over the network: the trains' clock (core/trains.gd now(), the host's, which a
 ## guest learns), or this machine's own until that is known. It waits `dwell` seconds at the bottom with its door
-## open, rises, waits at the top, comes down. No call buttons yet: you wait for it, as for a train.
+## open, rises, waits at the top, comes down. No call buttons on that one: you wait for it, as for a train.
+##
+## `on_call` (item 793, an office lobby's lift): no timetable. The car waits at the landing it was last sent to and
+## answers the use key: pressed at a landing's call button (`button`, beside that landing's door) it comes there and
+## opens; pressed inside, it goes to the other landing. It answers at every hour, whatever the floors' hours are (the
+## lobby's board, core/blocks/board.gd, says which floors are shut): a press is never met with nothing, and the
+## pressed button lights at once on the presser's machine. The host decides: a guest's press is sent to it, and the
+## run it starts is shared (Net.shared "lift:<the node's path>": {from, to, at}, `at` on the trains' clock), so
+## every machine has the car at the same height with nothing else sent. A press while the car moves is kept and
+## answered when it stops.
 
 ## How far the top landing is above the bottom one, metres.
 @export var travel := 6.4
@@ -26,6 +35,10 @@ extends Node3D
 @export var door_x := -1.58
 @export var door_width := 1.2
 @export var door_height := 2.3
+## No timetable: the car comes when called (item 793; above).
+@export var on_call := false
+## Where a landing's call button is from the middle of that landing's door at its foot (x across, y up, z along), metres.
+@export var button := Vector3(-0.3, 1.1, 0.95)
 @export var car_model: PackedScene
 @export var door_model: PackedScene
 
@@ -34,6 +47,22 @@ var car: AnimatableBody3D
 var doors: Array = []
 ## tools/station.gd --station-break=liftdoor: the doors stay open whatever the car does (a walker falls down the shaft).
 var doors_stuck_open := false
+## On call: the run the car is on or last made {from, to, at} (the host's, shared).
+var run := {"from": 0, "to": 0, "at": -1000.0}
+## On call: presses made on this machine, and those the host has answered (for the checks).
+var presses := 0
+var answered := 0
+## tools/lobby.gd --lobby-break=deaf: the host takes no press (the lift shut with the floors; the check must FAIL).
+var deaf := false
+## tools/lobby.gd --lobby-break=frozen: the clock still runs the timetable, but the car, its door leaves and their
+## colliders are never moved (the check reads the real bodies, not the clock's sums, so it must FAIL).
+var frozen := false
+var _queued := -1
+var _lit := [0.0, 0.0]         # each landing's button: lit until this (this machine's seconds)
+var _buttons: Array = []       # each landing's button mesh
+var _button_on: StandardMaterial3D
+var _button_off: StandardMaterial3D
+const LEAD := 0.3              # a run starts this long after the press, so a guest is not shown it late
 
 
 func _ready() -> void:
@@ -59,6 +88,10 @@ func _ready() -> void:
 		var leaf: Node3D = door_model.instantiate() if door_model != null else Node3D.new()
 		body.add_child(leaf)
 		doors.append({"body": body, "shape": shape, "leaf": leaf, "level": level})
+	if on_call:
+		_make_buttons()
+		if not Engine.is_editor_hint():
+			add_to_group("offer_providers")
 	_place(now())
 
 
@@ -92,6 +125,13 @@ func cycle() -> float:
 
 ## The car's floor over the bottom landing at clock time t, metres.
 func height_at(t: float) -> float:
+	if on_call:
+		var from := float(run["from"])
+		var to := float(run["to"])
+		var q := t - float(run["at"])
+		if q <= 0.0:
+			return travel * from
+		return travel * lerpf(from, to, smoothstep(0.0, 1.0, q / maxf(_run_seconds(), 0.01)))
 	var p := fposmod(t, cycle())
 	var mv := move_seconds()
 	if p < dwell:
@@ -108,6 +148,13 @@ func height_at(t: float) -> float:
 
 ## How open the door at a landing (0 bottom, 1 top) is at clock time t: 0 shut to 1 open.
 func open_at(t: float, level: int) -> float:
+	if on_call:
+		if int(run["to"]) != level:
+			return 0.0
+		var q := t - float(run["at"]) - _run_seconds()
+		if q < 0.0 or q > dwell:
+			return 0.0
+		return clampf(minf(q, dwell - q) / maxf(door_seconds, 0.01), 0.0, 1.0)
 	var p := fposmod(t, cycle()) - (0.0 if level == 0 else dwell + move_seconds())
 	if p < 0.0 or p > dwell:
 		return 0.0
@@ -126,11 +173,120 @@ func until_open(t: float, level: int) -> float:
 
 
 func _physics_process(_delta: float) -> void:
+	if on_call and not Engine.is_editor_hint():
+		var got = Net.shared.get(_key())
+		if got is Dictionary:
+			run = got
+		if _queued >= 0 and multiplayer.is_server() and not moving(now()):
+			var level := _queued
+			_queued = -1
+			_take(level)
+		_light_buttons()
 	_place(now())
 
 
+# --- on call (item 793) ----------------------------------------------------------------------------
+
+func _key() -> String:
+	return "lift:%s" % str(get_path())
+
+
+## Seconds the run in hand takes (none when it calls the car where it stands).
+func _run_seconds() -> float:
+	return 0.0 if int(run["from"]) == int(run["to"]) else move_seconds()
+
+
+## Is the car on its way at clock time t?
+func moving(t: float) -> bool:
+	return t >= float(run["at"]) - LEAD and t < float(run["at"]) + _run_seconds()
+
+
+## The landing the car stands at, or is bound for.
+func bound_for() -> int:
+	return int(run["to"])
+
+
+## A press, on the presser's machine: for `level` (0 the bottom landing, 1 the top). The button lights here at
+## once; the host takes it, a guest sends it to the host.
+func press(level: int) -> void:
+	presses += 1
+	_lit[clampi(level, 0, 1)] = Time.get_ticks_msec() / 1000.0 + 1.5
+	if multiplayer.multiplayer_peer == null or multiplayer.is_server():
+		_take(level)
+	else:
+		_ask.rpc_id(1, level)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _ask(level: int) -> void:
+	if multiplayer.is_server():
+		_take(level)
+
+
+## Host: a press taken. At its landing already: the door opens again; else the car goes there. While it moves: kept.
+func _take(level: int) -> void:
+	if deaf:
+		return
+	level = clampi(level, 0, 1)
+	var t := now()
+	if moving(t):
+		_queued = level
+		return
+	answered += 1
+	run = {"from": int(run["to"]), "to": level, "at": t + LEAD}
+	Net.share(_key(), run)
+
+
+## Every machine: what the use key offers here: a landing's call button within reach, or the other landing from inside.
+func offers_for(me: Node3D) -> Array:
+	var out: Array = []
+	if not on_call or me == null or car == null:
+		return out
+	var pos := me.global_position
+	for level in 2:
+		var b := to_global(Vector3(door_x, travel * level, 0) + button)
+		if absf(pos.y - (b.y - 1.1)) < 1.2 and Vector2(pos.x - b.x, pos.z - b.z).length() < 1.8:
+			out.append({"verb": "lift", "label": "Call the lift", "action": "use", "at": b, "thing": self, "do": press.bind(level)})
+	var local := to_local(pos) - car.position
+	if absf(local.x) < car_size.x * 0.5 and absf(local.z) < car_size.z * 0.5 and local.y > -0.6 and local.y < car_size.y:
+		var other := 0 if height_at(now()) > travel * 0.5 else 1
+		out.append({"verb": "lift", "label": "Up" if other == 1 else "Down", "action": "use", "at": car.global_position + Vector3.UP,
+			"d": 0.0, "faced": true, "thing": self, "do": press.bind(other)})
+	return out
+
+
+## Is a landing's button lit on this machine (pressed just now, or the car on its way to that landing)?
+func button_lit(level: int) -> bool:
+	return Time.get_ticks_msec() / 1000.0 < float(_lit[level]) or (moving(now()) and bound_for() == level)
+
+
+func _make_buttons() -> void:
+	_button_on = StandardMaterial3D.new()
+	_button_on.albedo_color = Color(1.0, 0.85, 0.5)
+	_button_on.emission_enabled = true
+	_button_on.emission = Color(1.0, 0.8, 0.4)
+	_button_on.emission_energy_multiplier = 2.0
+	_button_off = StandardMaterial3D.new()
+	_button_off.albedo_color = Color(0.55, 0.55, 0.52)
+	for level in 2:
+		var m := MeshInstance3D.new()
+		m.name = "Button%d" % level
+		var mesh := BoxMesh.new()
+		mesh.size = Vector3(0.04, 0.12, 0.12)
+		m.mesh = mesh
+		m.position = Vector3(door_x, travel * level, 0) + button
+		m.material_override = _button_off
+		add_child(m)
+		_buttons.append(m)
+
+
+func _light_buttons() -> void:
+	for level in _buttons.size():
+		(_buttons[level] as MeshInstance3D).material_override = _button_on if button_lit(level) else _button_off
+
+
 func _place(t: float) -> void:
-	if car == null:
+	if car == null or frozen:
 		return
 	car.position = Vector3(0, height_at(t), 0)
 	for d: Dictionary in doors:

@@ -477,6 +477,16 @@ func _make(key: String, k: Vector2i, b: Dictionary, trade: String, c: Vector2) -
 			"door_at": list[j]["at"], "lit": null}
 
 
+## A place stood by hand, not found on the map (item 793: a test place, or a mod's script): `b` a building
+## record as a block's ("size", "pos", floor-level "openings"), its middle at `centre` on the ground, keeping
+## `trade` (a key of the file's "trades"). Shut and opened by the hour like any other, and taken away when no
+## player is within "far" of it. `key` must be the same on every machine. Its doors' keys.
+func place(key: String, b: Dictionary, trade: String, centre: Vector2) -> Array:
+	if not doors.has(key + ":0"):
+		_make(key, Vector2i.ZERO, b, trade, centre)
+	return doors.keys().filter(func(k: String) -> bool: return building_key(k) == key)
+
+
 ## A board over the door: lit while open, dark while shut. (A plain box until the PC draws one.)
 func _make_sign(holder: Node3D, gap: Vector3, trade: String) -> MeshInstance3D:
 	var sign := MeshInstance3D.new()

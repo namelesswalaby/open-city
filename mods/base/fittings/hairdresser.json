@@ -1,0 +1,17 @@
+{
+  "name": "Hairdresser's chair",
+  "prompt": "The hairdresser's chair. Press <use> to sit for a cut.",
+  "pieces": {
+    "hair": {"hair_short": 15, "hair_long": 20, "hair_bun": 20, "hair_top": 25, "": 10},
+    "beard": {"": 8}
+  },
+  "colours": {
+    "hair": {"#2a1d14": 20, "#14110f": 20, "#6b4a2b": 20, "#a8843c": 25, "#8c8c8c": 25, "#7a2f1c": 30, "#d8d8d2": 30}
+  },
+  "words": {
+    "paid": "Paid {price}. Suits you.",
+    "too_dear": "That's {price}, and you haven't got it. The hairdresser puts it back as it was.",
+    "left": "You get up mid-cut and walk out: it's put back as it was.",
+    "nothing": "You get up as you sat down."
+  }
+}

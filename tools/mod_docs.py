@@ -42,6 +42,8 @@ BASE = "mods/base"
 # readers: the scripts that read the subject's files (globs from the project's root).
 # names: keys that are names a modder picks, not keys of the format.
 SUBJECTS = [
+	{"name": "freight", "readme": f"{BASE}/freight/README.md", "files": [f"{BASE}/freight/*.json"],
+	 "readers": ["core/freight.gd", "core/trains.gd"]},
 	{"name": "weather", "readme": f"{BASE}/weather/README.md", "files": [f"{BASE}/weather/*.json"],
 	 "readers": ["core/weather.gd", "core/weather_sound.gd", "core/lightning.gd", "core/bolt_look.gd",
 				 "core/haze.gd", "core/daylight.gd", "core/look.gd", "core/rain_*.gd", "core/*.gd"],
@@ -49,6 +51,8 @@ SUBJECTS = [
 	{"name": "hours", "readme": f"{BASE}/hours/README.md", "files": [f"{BASE}/hours/*.json"],
 	 "readers": ["core/hours.gd", "core/hours_keeper.gd", "core/people.gd", "core/far_crowd.gd",
 				 "mods/base/scripts/ambient.gd", "core/police*.gd", "mods/base/scripts/*.gd"], "names": ["quarry"]},
+	{"name": "lobbies", "readme": f"{BASE}/lobbies/README.md", "files": [f"{BASE}/lobbies/*.json"],
+	 "readers": ["core/blocks/board.gd"]},
 	{"name": "economy", "readme": f"{BASE}/economy/README.md", "files": [f"{BASE}/economy/*.json"],
 	 "readers": ["core/economy.gd", "core/bank.gd", "core/purse_loss.gd", "tools/bank.gd"], "names": ["baker", "shop", "pub", "filling", "van_driver", "van_guard"]},
 	{"name": "homes", "readme": f"{BASE}/homes/README.md", "files": [f"{BASE}/homes/*.json"],
