@@ -3,7 +3,8 @@
 Same outside size, same open doors, same walkable shop and exactly the same solid shape as today's
 model, which is not changed. What differs is how it is drawn: simple shapes carry what sticks out
 (piers, sills, belt course, cornice, crest, door recess) and everything flat is painted into one
-512 x 512 image made below from numbers and a seed. One material, so one draw.
+512 x 512 image made below from numbers and a seed. The outside is two draws, the brick (role "wall", for the game to
+tint) and the rest; the inside is a part of its own, one draw. The sign band is blank, for each shop's own name.
 
 Run with:  python3 art/build.py kit_shopfront_wide_b_painted
 Writes mods/base/models/kit_shopfront_wide_b_painted.glb, art/data/kit_shopfront_wide_b_painted.json and
@@ -17,7 +18,7 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, "lib"))
 sys.dont_write_bytecode = True
 import numpy as np
-from oc_painter import Sheet, Skin, borrow_solid, export_painted, flip, mix, pane, ramp
+from oc_painter import BRICK, Sheet, Skin, borrow_solid, brick, export_painted, fascia, flip, mix, pane, ramp
 
 NAME = "kit_shopfront_wide_b_painted"
 PNG = os.path.join(HERE, "data", NAME + "_sheet.png")
@@ -405,28 +406,9 @@ def date_stone(sheet):
 
 
 def sign(sheet):
-    """The fascia, 11.56 m: cream letters on oxblood, sun-bleached toward the west end, brushed on by hand."""
+    """The sign band, 11.56 m, left blank: each shop's own name is put on it by the block."""
     r = sheet.region(0, 344, 512, 40, 11.56, 0.46)
-    r.fill("#8c3524")
-    r.mottle(1.6, 0.4, 0.13)
-    r.fill("#c07a58", (1 - ramp(r.X, 0.0, 5.5)) * (0.55 + 0.5 * r.noise(0.9, 0.3)), 0.40)          # sun fade
-    e = 0.028
-    for a in (0.035,):
-        r.fill("#dfb565", np.maximum(r.box(0.05, a, 11.51, 0.46 - a) - r.box(0.05 + e, a + e, 11.51 - e, 0.46 - a - e), 0), 0.9)
-    r.letters("TILLMAN", 3.05, 0.105, 0.25, "#f5e4b4", thick=0.27, thin=0.12, gap=0.34, squeeze=1.22, wobble=0.008,
-              shade="#3c120c", shade_off=(0.10, -0.09))
-    r.letters("HARDWARE", 8.05, 0.105, 0.25, "#f5e4b4", thick=0.27, thin=0.12, gap=0.32, squeeze=1.22, wobble=0.008,
-              shade="#3c120c", shade_off=(0.10, -0.09))
-    for cx in (5.42,):                                                          # a painted key between the words
-        r.fill("#dfb565", r.oval(cx - 0.17, 0.23, 0.10, 0.10))
-        r.fill("#7a2d1f", r.oval(cx - 0.17, 0.23, 0.05, 0.05))
-        r.fill("#dfb565", r.box(cx - 0.08, 0.205, cx + 0.28, 0.255))
-        r.fill("#dfb565", r.box(cx + 0.14, 0.13, cx + 0.18, 0.21))
-        r.fill("#dfb565", r.box(cx + 0.22, 0.13, cx + 0.26, 0.21))
-    r.fill("#b98a6a", (r.noise(0.10, 0.06, 2) > 0.80), 0.55)                      # flakes
-    for k in range(16):
-        r.drip(r.rng.uniform(0.1, 11.4), 0.46, r.rng.uniform(0.15, 0.4), r.rng.uniform(0.03, 0.07), "#4a2a20", r.rng.uniform(0.2, 0.5))
-    r.shade(ramp(r.Y, 0.36, 0.46), "#2a1410", 0.5)
+    fascia(r)
     return r
 
 
@@ -452,14 +434,10 @@ def cornice(sheet):
     return r
 
 
-BRICK = 12.8 / 40
-
-
-def brick(sheet):
+def party_brick(sheet):
+    """Painted near neutral: the game gives the role "wall" its colour, so two of these need not match."""
     r = sheet.region(0, 412, 512, 100, 12.8, 2.5, wrap=True)
-    r.blocks("#a4694e", BRICK, 0.10, 0.018, "#b3937a", vary=0.035, tints=("#935a45", "#b07658", "#aa6e52", "#84503f"), chance=0.42, lip=0.1)
-    r.mottle(1.8, 1.1, 0.10)
-    r.shade(r.noise(1.2, 2.2, 3) ** 2, STAIN, 0.30)
+    brick(r, "wall")
     return r
 
 
@@ -467,7 +445,7 @@ def paint():
     s = Sheet(512, 512, ss=4, seed=1911)
     p = {"bay2": bay(s, 0, 0, 176, 176, 3.65, 3.70, False), "bay3": bay(s, 176, 0, 176, 176, 3.65, 3.70, True)}
     p.update(display=display(s), pier=pier(s), stair=stair_door(s), door=shop_door(s), shelves=shelves(s), rear=back_window(s),
-             roof=roof(s), floor=floor(s), counter=counter(s), step=step(s), sign=sign(s), cornice=cornice(s), brick=brick(s), date=date_stone(s))
+             roof=roof(s), floor=floor(s), counter=counter(s), step=step(s), sign=sign(s), cornice=cornice(s), brick=party_brick(s), date=date_stone(s))
     p.update(swatches(s))
     s.save(PNG)
     return s, p
@@ -539,17 +517,17 @@ def shape(s, p):
     k.south(-0.95, 0.95, 13.53, 14.05, S + 0.15, p["date"].uv())
     for a, b in ((-2.90, -0.95), (0.95, 2.90)):
         k.south(a, b, 13.53, 14.05, S + 0.15, co.uv(0, 0.27, 1.95, 0.60))
-    k.north(W, E, ROOF, 13.53, S - 0.30, p["brick"].uv(0, 0.4, 12, 1.89))
+    k.north(W, E, ROOF, 13.53, S - 0.30, p["brick"].uv(0, 0.4, 12, 1.89), role="wall")
     # --- party walls: brick, long rows slid along by whole bricks
     b = p["brick"]
     slide = BRICK * 13
-    k.tiled("west", N, S, -0.10, 12.40, W, b, slide=slide)
-    k.tiled("east", N, S, -0.10, 12.40, E, b, slide=slide)
+    k.tiled("west", N, S, -0.10, 12.40, W, b, slide=slide, role="wall")
+    k.tiled("east", N, S, -0.10, 12.40, E, b, slide=slide, role="wall")
     for f, x in ((k.west, W), (k.east, E)):                                     # the front's stone turns the corner
         f(12.0, S - 0.30, 12.40, 13.53, x, plain)
         f(14.40, S, 0.08, 12.40, x + (-0.012 if x < 0 else 0.012), p["bay2"].uv(0.02, 0.1, 0.36, 3.6), vs=(0.1, 0.9))
     for f, x in ((k.east, W + 0.30), (k.west, E - 0.30)):
-        f(N + 0.30, S - 0.30, ROOF, 12.40, x, b.uv(0, 0, 12.8, 0.4))
+        f(N + 0.30, S - 0.30, ROOF, 12.40, x, b.uv(0, 0, 12.8, 0.4), role="wall")
         f(12.0, S - 0.30, 12.40, 13.53, x, plain)
     for x0 in (W, E - 0.30):
         k.up(x0, x0 + 0.30, N, 12.0, 12.40, cream)
@@ -558,11 +536,11 @@ def shape(s, p):
     # --- rear: brick with its door and windows
     gaps = [(-2.20, 1.60, 0.08, 2.38), (2.40, 1.50, 1.25, 2.75)]
     for x0, x1, y0, y1 in wall_pieces(W, E, 0.08, 4.90, gaps):
-        k.tiled("north", x0, x1, y0, y1, N, b, y_from=0.0 if y0 < 2.4 else 0.1)
+        k.tiled("north", x0, x1, y0, y1, N, b, y_from=0.0 if y0 < 2.4 else 0.1, role="wall")
         k.south(x0, x1, y0, min(y1, 4.16), N + 0.30, p["shelves"].uv(0.1, 3.16, 0.7, 3.3))
-    k.tiled("north", W, E, 4.90, 12.40, N, b, slide=slide)
+    k.tiled("north", W, E, 4.90, 12.40, N, b, slide=slide, role="wall")
     k.up(W, E, N, N + 0.30, 12.401, cream)
-    k.south(W, E, ROOF, 12.40, N + 0.30, b.uv(0, 0, 12, 0.4))
+    k.south(W, E, ROOF, 12.40, N + 0.30, b.uv(0, 0, 12, 0.4), role="wall")
     k.north(1.65, 3.15, 1.25, 2.75, N + 0.12, p["rear"].uv())
     k.south(1.65, 3.15, 1.25, 2.75, N + 0.18, p["rear"].uv())
     for y in (6.15, 9.85):
@@ -570,7 +548,7 @@ def shape(s, p):
             uv = p["rear"].uv()
             k.box(x - 0.65, x + 0.65, y - 0.90, y + 0.90, N - 0.12, N, cream, "NUEWD", uvs={"N": flip(uv) if i % 2 else uv})
     for x, f in ((-3.0, k.east), (-1.40, k.west)):
-        f(N, N + 0.30, 0.08, 2.38, x, b.uv(0, 0, 0.32, 2.3))
+        f(N, N + 0.30, 0.08, 2.38, x, b.uv(0, 0, 0.32, 2.3), role="wall")
     k.down(-3.0, -1.40, N, N + 0.30, 2.38, wood)
     for f, x in ((k.east, -1.45), (k.west, -1.51)):
         f(N + 0.32, N + 1.64, 0.10, 2.36, x, p["door"].uv())
@@ -586,7 +564,8 @@ def shape(s, p):
             u0, v0, u1, v1 = p["roof"].uv()
             uv = (u1 if i else u0, v1 if j % 2 else v0, u0 if i else u1, v0 if j % 2 else v1)
             k.up(xs[i], xs[i + 1], zs[j], zs[j + 1], ROOF, uv)
-    # --- the shop inside: stocked walls, boards, ceiling, the counter
+    # --- the shop inside: stocked walls, boards, ceiling, the counter: a part of its own, so the game can hide it by distance
+    k.start_inside()
     zi = [N + 0.30 + 5.88 * i for i in range(6)]
     for j in range(5):
         a = c = p["shelves"].uv()                      # words on it, so repeated and never turned over
@@ -643,9 +622,11 @@ def build():
     s, p = paint()
     k = shape(s, p)
     k.bake(strength=0.58, inside=inside, tint_at=sun_and_soot)
-    k.make(NAME, PNG)
+    k.make(NAME, PNG, tints={"wall": "#b0705a"}, part="outside")
+    k.make("inside", PNG, part="inside")
+    print("OC_BUILD   of which outside %d, inside %d" % (2 * k.inner, 2 * (len(k.quads) - k.inner)))
     solid.name = "solid-colonly"
-    export_painted(NAME, os.path.dirname(HERE), "Look test: the painted twin of kit_shopfront_wide_b. One material, one 512 x 512 image "
+    export_painted(NAME, os.path.dirname(HERE), "Look test: the painted twin of kit_shopfront_wide_b. Two roles, `wall` to be tinted and `painted`, on one 512 x 512 image "
                    "painted by this script, shade baked in the corner colours. Same solid shape as today's model.")
 
 

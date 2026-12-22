@@ -12,7 +12,8 @@ Writes art/data/look_test_1.png .. _4.png and the numbers in art/data/look_test_
 
 The light is the game's daytime light (core/main.gd): a sun of energy 1 pitched 50 degrees down, a flat fill of
 (0.52, 0.56, 0.64), no other shade, and the same distance haze from 60 m. Today's shop is given the painted-stroke
-name the game puts on every shop's sign, so it is seen as it is seen in play.
+name the game puts on every shop's sign, and the bank the name it carries on Main Street, so both are seen as in play
+(the shop's name here is made up for the test).
 """
 import json
 import math
@@ -36,6 +37,7 @@ WORK = os.path.join(ROOT, ".test", "look")
 HAZE = (0.78, 0.76, 0.70)
 FILL = (0.52, 0.56, 0.64)
 SKY = (0.36, 0.52, 0.74)
+SIDE = -78.0            # the side street's middle, x
 SHOP, TOWER = "kit_shopfront_wide_b", "oxgate_bank_tower"
 W, H = 800, 900
 
@@ -108,14 +110,19 @@ def load(name, at):
 def street():
     """A plain road and walks, the game's colours, along the front of both (the fronts stand at z = 0)."""
     m = {k: oc.mat("street_" + k, c, rough=0.95) for k, c in
-         {"road": "#4d4b4d", "walk": "#a7a398", "joint": "#918d83", "kerb": "#bdb9ae", "line": "#d8c06a", "land": "#8a9170"}.items()}
+         {"road": "#3f3f42", "walk": "#96948c", "joint": "#7f7d76", "kerb": "#a8a69d", "line": "#cdb45e", "land": "#66744c"}.items()}
     b = Build("street", None)
     b.box((0, -0.62, 0), (900, 1.0, 900), m["land"])
     b.box((0, -0.12, 11.5), (600, 0.02, 14.6), m["road"])
-    for z0, z1 in ((0.0, 4.2), (18.8, 23.0)):
-        b.box((0, -0.12, (z0 + z1) / 2), (600, 0.24, z1 - z0), m["walk"])
-    for z in (4.12, 18.88):
-        b.box((0, -0.115, z), (600, 0.24, 0.18), m["kerb"])
+    b.box((SIDE, -0.12, 168.8), (14.6, 0.02, 300), m["road"])                                  # a side street, to stand in for the far view
+    near, far = SIDE - 7.3, SIDE + 7.3
+    for a, c in ((-300, 300), (-300, near), (far, 300)):
+        z0, z1 = (0.0, 4.2) if c - a == 600 else (18.8, 23.0)
+        b.box(((a + c) / 2, -0.12, (z0 + z1) / 2), (c - a, 0.24, z1 - z0), m["walk"])
+        b.box(((a + c) / 2, -0.115, 4.12 if z0 == 0 else 18.88), (c - a, 0.24, 0.18), m["kerb"])
+    for x, k in ((near, -1), (far, 1)):
+        b.box((x + k * 2.1, -0.12, 173.0), (4.2, 0.24, 300), m["walk"])
+        b.box((x + k * 0.08, -0.115, 171.0), (0.18, 0.24, 304.4), m["kerb"])
     for z0, z1 in ((0.0, 4.02), (18.98, 23.0)):
         for i in range(-60, 61):
             b.box((i * 2.0, 0.002, (z0 + z1) / 2), (0.035, 0.004, z1 - z0), m["joint"])
@@ -126,13 +133,18 @@ def street():
     return m
 
 
-def stroke_name(at):
-    """The game's own lettering on today's shop (core/shopfront.gd draws names in strokes)."""
-    ink = oc.mat("sign_ink", "#3a2a24")
+def stroke_name(at, text, y, out, width, colour="#3a2a24"):
+    """The game's own lettering on a shop (core/shopfront.gd draws names in strokes). The painted shop's band is blank
+    too, so it gets the same letters, in cream."""
+    role = "sign_ink_" + colour[1:]
+    fresh = role not in oc._materials
+    ink = oc.mat(role, colour)
     b = Build("sign_letters", None)
-    strokes.paint(b, ink, "TILLMAN HARDWARE", (at[0], 4.10, at[1] + 15.09), (1, 0), 0.05, 0.045)
+    unit = strokes.fit(text, width, 0.05 if width < 11 else 0.075)
+    strokes.paint(b, ink, text, (at[0], y, at[1] + out), (1, 0), unit, unit * 0.9)
     b.seen.finish()
-    haze(ink)
+    if fresh:
+        haze(ink)
     return [b.seen.obj]
 
 
@@ -232,8 +244,8 @@ def main():
         # eye, target, field of view, {model: place}
         1: ((-11.0, 1.7, 20.5), (-1.0, 6.0, -3.0), 49, {SHOP: shop_at}),
         2: ((-0.2, 1.7, 4.0), (-1.75, 2.15, 0.0), 68, {SHOP: shop_at}),
-        3: ((-38.0, 1.7, 41.0), (0.5, 21.5, -8.0), 58, {TOWER: tower_at}),
-        4: ((-78.0, 1.7, 130.0), (8.0, 17.0, -10.0), 24, {TOWER: tower_at, SHOP: far_shop}),
+        3: ((-50.0, 1.7, 21.5), (-4.0, 20.0, -11.0), 56, {TOWER: tower_at}),
+        4: ((SIDE + 9.0, 1.7, 122.0), (7.0, 17.5, -10.0), 24, {TOWER: tower_at, SHOP: far_shop}),
     }
     want = [int(x) for x in os.environ.get("OC_LOOK", "1,2,3,4").split(",")]
     loaded = {}
@@ -249,8 +261,10 @@ def main():
                 key = (name + tail, at)
                 if key not in loaded:
                     loaded[key] = load(name + tail, at)
-                    if name == SHOP and not tail:
-                        loaded[key] += stroke_name(at)
+                    if name == SHOP:
+                        loaded[key] += stroke_name(at, "TILLMAN HARDWARE", 4.10, 15.09, 10.0, "#f2e2b6" if tail else "#3a2a24")
+                    elif not tail:
+                        loaded[key] += stroke_name(at, "OXGATE FIRST NATIONAL", 7.36, 17.65, 11.0)
                 show += loaded[key]
             for objs in loaded.values():
                 for o in objs:
@@ -260,7 +274,7 @@ def main():
         a[:, W - 2:W + 2] = 0.04
         write_png(os.path.join(HERE, "data", "look_test_%d.png" % n), (np.clip(a, 0, 1) * 255 + 0.5).astype(np.uint8))
     numbers = {}
-    for name in (SHOP, SHOP + "_painted", TOWER, TOWER + "_painted"):
+    for name in (SHOP, SHOP + "_painted", TOWER, TOWER + "_painted", TOWER + "_painted_far"):
         path = os.path.join(MODELS, name + ".glb")
         if os.path.exists(path):
             numbers[name] = measure(path)

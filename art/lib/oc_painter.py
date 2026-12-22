@@ -42,7 +42,11 @@ has no mask image, so walls to be tinted are a role of their own. Paint them wit
 role="wall", and pass make() the colour they wear by default. Both roles share the one image, so it costs one more
 surface (2 in all) and no memory. Windows in a tinted wall must be faces of their own: Skin.holed() cuts the wall round them.
 SIGNS. A kit shop's band stays blank, since each shop's own name goes on it: op.fascia(r) with no text.
-FAR MODEL. Same script, fewer faces, and the same sheet at a quarter size: s.save(PNG_FAR, shrink=4) keeps every uv.
+INSIDES. k.start_inside() before the first face of a room: make(part="outside") and make(part="inside") then give two
+objects, so the game can hide the inside by distance. bake() once, for both.
+FAR MODEL. Same script: far_model(k, NAME, PNG_FAR, tiers) looks at the finished near model square on from four sides, keeps
+those four pictures in one small image, and puts them on plain boxes: 10 triangles a box, 1 surface, and it cannot
+fail to match. Call it after make() and export; it empties the scene.
 
 NOT YET IN THE GAME. A block scene's models pass through Look.convert (core/block_scene.gd, pieces), which today keeps a
 material's plain colour only: the image and the corner shade are dropped, and a painted building comes out flat. core/look.gd
@@ -630,12 +634,16 @@ class Skin:
 
     def __init__(self, sheet):
         self.sheet = sheet
+        self.inner = None       # the number of the first face indoors
         self.quads = []         # (four corners from the bottom left as seen, four uv pixels, tint, role)
 
     def quad(self, pts, uv, tint=1.0, role="painted"):
         """pts: bottom left, bottom right, top right, top left as seen from outside. uv: from Region.uv."""
         u0, v0, u1, v1 = uv
         self.quads.append(([tuple(float(c) for c in p) for p in pts], [(u0, v0), (u1, v0), (u1, v1), (u0, v1)], tint, role))
+
+    def start_inside(self):
+        self.inner = len(self.quads)
 
     def quad_uv(self, pts, corners, tint=1.0, role="painted"):
         """Four corners, each with its own place on the sheet (pixels)."""
@@ -711,9 +719,10 @@ class Skin:
                 y = top
 
     # --- baked shade
-    def bake(self, reach=3.0, rays=96, strength=0.75, ground=(0.70, 2.6), inside=None, floor=0.30, tint_at=None):
+    def bake(self, reach=3.0, rays=96, strength=0.75, ground=(0.70, 2.6), inside=None, floor=0.30, tint_at=None, inset=0.12):
         """One colour a corner: how much open air it sees within `reach` metres, times the grime near the ground.
-        inside(point) -> a base brightness for corners under a roof. tint_at(point, normal) -> extra colour."""
+        inside(point) -> a base brightness for corners under a roof. tint_at(point, normal) -> extra colour. inset: how far in from a corner
+        its light is measured (metres); 1 or more for big uncut faces, or a ledge darkens a whole pier."""
         from mathutils import Vector
         from mathutils.bvhtree import BVHTree
         verts, tris = [], []
@@ -740,7 +749,7 @@ class Skin:
                 key = (tuple(np.round(q, 2)), tuple(np.round(n, 2)), tuple(np.sign(np.round(mid - q, 3))))
                 if key not in seen:
                     to = mid - q
-                    at = q + to / (np.linalg.norm(to) or 1) * min(0.12, np.linalg.norm(to) * 0.4) + n * 0.02
+                    at = q + to / (np.linalg.norm(to) or 1) * min(inset, np.linalg.norm(to) * 0.4) + n * 0.02
                     hit = 0.0
                     dirs = ball + n * 1.001
                     dirs /= np.linalg.norm(dirs, axis=1)[:, None]
@@ -763,13 +772,16 @@ class Skin:
                 out.append(np.clip(c, 0, 1))
             self.colours.append(out)
 
-    def make(self, name, png, tints=None):
-        """The Blender object: a material a role, all on one image. tints: {role: the colour it wears by default}."""
+    def make(self, name, png, tints=None, part=None):
+        """The Blender object: a material a role, all on one image. tints: {role: the colour it wears by default}.
+        part: "outside" or "inside" for only those faces (start_inside)."""
+        cut = len(self.quads) if self.inner is None else self.inner
+        first, last = {None: (0, len(self.quads)), "outside": (0, cut), "inside": (cut, len(self.quads))}[part]
         import bpy
         mesh = bpy.data.meshes.new(name)
         verts, faces, uvs, cols, slots, roles = [], [], [], [], [], []
         W, H = self.sheet.w, self.sheet.h
-        for (pts, uv, _, role), cc in zip(self.quads, self.colours):
+        for (pts, uv, _, role), cc in zip(self.quads[first:last], self.colours[first:last]):
             i = len(verts)
             if role not in roles:
                 roles.append(role)
@@ -793,7 +805,7 @@ class Skin:
         mesh.update()
         obj = bpy.data.objects.new(name, mesh)
         bpy.context.scene.collection.objects.link(obj)
-        image = bpy.data.images.load(png)
+        image = bpy.data.images.load(png, check_existing=True)
         for role in roles:
             obj.data.materials.append(painted_material(role, image, (tints or {}).get(role)))
         return obj
@@ -802,6 +814,9 @@ class Skin:
 def painted_material(role, image, tint=None):
     import bpy
     import oc_build as oc
+    m = bpy.data.materials.get(role)
+    if m:                                                 # a second part shares it: "painted.001" would be no role at all
+        return m
     m = bpy.data.materials.new(role)
     m.use_nodes = True
     m.use_backface_culling = True
@@ -821,6 +836,93 @@ def painted_material(role, image, tint=None):
         out = x.outputs["Result"]
     t.links.new(out, b.inputs["Base Color"])
     return m
+
+
+def elevation(k, small, side, half, height, ppm, w, h):
+    """The model seen square on from one side ("S", "N", "E", "W"), w x h pixels, its own paint and baked shade and no
+    sunlight. small: the near sheet (Sheet.small()). Four samples a pixel each way."""
+    q = 4
+    out = np.zeros((h * q, w * q, 3), np.float32)
+    has = np.zeros((h * q, w * q), bool)
+    across = {"S": (0, 1), "N": (0, -1), "E": (2, -1), "W": (2, 1)}[side]           # which axis runs to the right, and its sign
+    depth = {"S": (2, 1), "N": (2, -1), "E": (0, 1), "W": (0, -1)}[side]
+    faces = []
+    last = len(k.quads) if k.inner is None else k.inner
+    for (pts, uv, _, _), cc in zip(k.quads[:last], k.colours[:last]):
+        p = np.array(pts)
+        n = np.cross(p[1] - p[0], p[3] - p[0])
+        n = n / (np.linalg.norm(n) or 1)
+        if n[depth[0]] * depth[1] > 0.5:
+            faces.append((p[:, depth[0]].mean() * depth[1], p, uv, cc))
+    H, W = small.shape[:2]
+    for _, p, uv, cc in sorted(faces, key=lambda f: f[0]):
+        u = p[:, across[0]] * across[1] + half
+        x0, x1, y0, y1 = u[0], u[1], p[0, 1], p[3, 1]
+        c0, c1 = max(0, int(round(x0 * ppm * q))), min(w * q, int(round(x1 * ppm * q)))
+        r0, r1 = max(0, int(round(h * q - y1 * ppm * q))), min(h * q, int(round(h * q - y0 * ppm * q)))
+        if c1 <= c0 or r1 <= r0:
+            continue
+        a = np.clip(((np.arange(c0, c1) + 0.5) / (ppm * q) - x0) / (x1 - x0), 0, 1)[None, :]
+        b = np.clip(((h * q - np.arange(r0, r1) - 0.5) / (ppm * q) - y0) / (y1 - y0), 0, 1)[:, None]
+        px = ((uv[0][0] + (uv[1][0] - uv[0][0]) * a).astype(int)) % W
+        py = np.clip((uv[0][1] + (uv[3][1] - uv[0][1]) * b).astype(int), 0, H - 1)
+        c = [np.asarray(x, np.float32) for x in cc]
+        shade = (c[0] * (1 - a)[..., None] + c[1] * a[..., None]) * (1 - b)[..., None] + (c[3] * (1 - a)[..., None] + c[2] * a[..., None]) * b[..., None]
+        out[r0:r1, c0:c1] = small[np.broadcast_to(py, (r1 - r0, c1 - c0)), np.broadcast_to(px, (r1 - r0, c1 - c0))] * shade
+        has[r0:r1, c0:c1] = True
+    for y in range(1, h * q):                                                   # nothing there: carry the edge along, so no gap shows
+        gap = ~has[y] & has[y - 1]
+        out[y][gap], has[y][gap] = out[y - 1][gap], True
+    for y in range(h * q - 2, -1, -1):
+        gap = ~has[y] & has[y + 1]
+        out[y][gap], has[y][gap] = out[y + 1][gap], True
+    return out.reshape(h, q, w, q, 3).mean(axis=(1, 3))
+
+
+def far_model(k, name, png, tiers, size=(512, 256), roof=None):
+    """The far copy, ready to export. tiers: [(half width, half depth, y0, y1), ...] from the ground up; the last may
+    have a fifth number, the half width of its top, for a point. roof: a near piece's Region for the flat tops. East and
+    west share a picture. Returns nothing; export_painted(name, ...) next."""
+    import oc_build as oc
+    small = k.sheet.small()
+    W, H = size
+    hw, hd, high = max(t[0] for t in tiers), max(t[1] for t in tiers), max(t[3] for t in tiers)
+    ppm = min((W - 12) / (4 * hw + 2 * hd), H / high)
+    far = Sheet(W, H, ss=1, base="#6b665c")
+    x, at = 0, {}
+    h = int(high * ppm)
+    for side, half in (("S", hw), ("N", hw), ("W", hd)):
+        w = int(2 * half * ppm)
+        far.px[H - h:, x:x + w] = elevation(k, small, side, half, high, ppm, w, h)
+        at[side] = (x, half)
+        x += w + 4
+    at["E"] = at["W"]
+    top = [x + 1, 1, W - 1, H - 1]                                              # what is left over holds the roof
+    if roof:
+        a = roof.rect
+        cut = small[a[1]:a[1] + a[3], a[0]:a[0] + a[2]]
+        ys, xs = np.linspace(0, a[3] - 1, H).astype(int), np.linspace(0, a[2] - 1, max(1, W - x)).astype(int)
+        far.px[:, x:W] = cut[ys][:, xs]
+    if W - x < 4:
+        raise ValueError("far_model: no room for the roof; give a wider size")
+    far.save(png)
+    m = Skin(far)
+
+    def uv(side, a, b, y0, y1):
+        x0, half = at[side]
+        return (x0 + (a + half) * ppm, H - y0 * ppm, x0 + (b + half) * ppm, H - y1 * ppm)
+    for t in tiers:
+        a, d, y0, y1 = t[:4]
+        b = t[4] if len(t) > 4 else a
+        e = b if len(t) > 4 else d
+        for side, pts, half in (("S", [(-a, y0, d), (a, y0, d), (b, y1, e), (-b, y1, e)], a), ("N", [(a, y0, -d), (-a, y0, -d), (-b, y1, -e), (b, y1, -e)], a),
+                                ("E", [(a, y0, d), (a, y0, -d), (b, y1, -e), (b, y1, e)], d), ("W", [(-a, y0, -d), (-a, y0, d), (-b, y1, e), (-b, y1, -e)], d)):
+            m.quad(pts, uv(side, -half, half, y0, y1))
+        if len(t) == 4:
+            m.up(-a, a, -d, d, y1, tuple(top[i] for i in (0, 3, 2, 1)))
+    m.colours = [[np.ones(3)] * 4 for _ in m.quads]                              # the shade is in the picture already
+    oc.reset()
+    m.make(name, png)
 
 
 def borrow_solid(module, name):
