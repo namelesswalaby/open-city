@@ -21,7 +21,7 @@ fight and mod" (walaby, 2026-12-09), a PS2-era crime city crossed with a physics
   characters, maps, art or music from one. The content is original.
 - Fully open source and redistributable. No downloaded asset packs: models are built by
   the Blender scripts in `art/`, sounds are made for it. The game never reads another game's
-  files. Studying other games to learn from them is fine (walaby, 2026-12-06: "if I learn
+  files while it runs. Studying other games, their files too, is fine (walaby, 2026-12-06: "if I learn
   someone elses song I havnet stolen their song"), but nothing of theirs goes into Open City.
 - Interiors are seamless: you walk in through the door, no loading screen, no teleport.
 - No missions in the base game (walaby, 2026-12-09: "im not going to do missions. tahts for people to make"):
@@ -105,13 +105,15 @@ fight and mod" (walaby, 2026-12-09), a PS2-era crime city crossed with a physics
 - **Look at what the old games did before solving a cost** (walaby, 2026-12-09: "study those games so we
   don't keep making mistakes that we could have already known about"). Before an item on speed, streaming,
   drawing, traffic or physics, read `docs/lessons/what_we_missed.md` and `streaming.md`: if a row covers it, do
-  what the row says; if none does, find what those games did and add a row. **Their files may be studied, by hand, for technique**
-  (walaby, 2026-12-22: "you learning a lesson from looking at the game files is legally no different from me
-  learning a cover song on guitar to improve my technique"; this replaces "their files are never read"). Only
-  copies he owns and has installed, looked at where they are, opened with no lock or encryption broken and no
-  leaked source. What comes out is numbers and lessons in our own words (`docs/lessons/`). No file, picture,
-  shape, sound, name or map of theirs is copied, traced, converted, committed or sent anywhere, and the game
-  itself still reads none of them.
+  what the row says; if none does, find what those games did and add a row. **Nothing is off the table for research**
+  (walaby, 2026-12-22, who had said it several times before it was written down: "nothing is off the table for
+  research because we arent going to directly copy anyone. but i also dont believe that one line of code is any
+  different than a single guitar chord"). Any game, any year, GTA IV and V on his PC among them: play it, read
+  what is published, and look through the files of copies he owns ("you learning a lesson from looking at the
+  game files is legally no different from me learning a cover song on guitar"; this replaces "their files are
+  never read"). A technique, a number, a formula or a common line of code is a chord: use it. What we ship is
+  still written, drawn and recorded by us: no model, picture, sound, name, map or passage of code lifted from
+  one. Two limits, Dave's, his to overrule: no encryption is broken, and no leaked source is used.
 - **A refused tool is a question, not a puzzle** (Claudia, 2026-12-07, after Windows 136 ran an installer and a
   card query through Python because its tool list allowed neither). When the watcher's tool list or the
   machine refuses something, do not reach it another way (Python's `subprocess`, a script, a different
