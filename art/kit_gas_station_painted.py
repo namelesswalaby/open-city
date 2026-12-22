@@ -522,6 +522,10 @@ def outside(k, p, st, far):
     if far:
         k.up(-IX - 0.28, IX + 0.28, IF, ZF, ROOF + 0.001, p["roof"].uv())
         return
+    lamp = p["soffit"].uv(2.5, 1.35, 2.7, 1.55)                           # its own surface: the block lights it at night by this name
+    for x in (-4.4, 0.0, 4.4):
+        for z in (CZ - 1.55, CZ + 1.55):
+            k.down(x - 0.675, x + 0.675, z - 0.325, z + 0.325, CB - 0.015, lamp, role="lamp_canopy")
     pad = p["pad"]
     k.up(-9.0, 9.0, -8.2, 8.8, PAD, pad.uv())
     edge = p["concrete"].uv()

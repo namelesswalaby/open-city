@@ -1,9 +1,9 @@
 {
-  "bytes": 312296,
-  "triangles_drawn": 400,
-  "surfaces_drawn": 2,
+  "bytes": 314400,
+  "triangles_drawn": 412,
+  "surfaces_drawn": 3,
   "triangles_solid": 720,
-  "vertices_drawn": 800,
+  "vertices_drawn": 824,
   "images": [
     {
       "size": [
@@ -26,6 +26,11 @@
       1,
       1,
       1
+    ],
+    "lamp_canopy": [
+      1,
+      0.922,
+      0.738
     ]
   },
   "model": "kit_gas_station_painted",
