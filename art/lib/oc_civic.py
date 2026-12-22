@@ -221,3 +221,51 @@ def see_through(panes, alpha=0.22, tint=(0.34, 0.5, 0.55)):
     m.surface_render_method = "BLENDED"
     mesh.materials.append(m)
     return obj
+
+
+def thin(t, r, pts, at, light=None):
+    """A thin face (a brace, a rail, a tie rod) seen from both sides."""
+    import oc_shape as sh
+    sh.shape(t, r, pts, at, light)
+    sh.shape(t, r, [pts[1], pts[0], pts[3], pts[2]] if len(pts) == 4 else [pts[1], pts[0], pts[2]],
+             [at[1], at[0], at[3], at[2]] if len(at) == 4 else [at[1], at[0], at[2]], light)
+
+
+def rail(t, r, a, b, high=0.92, posts=4, thick=0.05):
+    """A handrail from a to b [(x, y, z) at the foot]: two rails and posts, thin faces."""
+    for h in (high, high * 0.5):
+        pts = [(a[0], a[1] + h - thick, a[2]), (b[0], b[1] + h - thick, b[2]), (b[0], b[1] + h, b[2]), (a[0], a[1] + h, a[2])]
+        thin(t, r, pts, [(0, 0), (1, 0), (1, 0.05), (0, 0.05)])
+    d = ((b[0] - a[0]) ** 2 + (b[2] - a[2]) ** 2) ** 0.5 or 1.0
+    ux, uz = (b[0] - a[0]) / d * thick / 2, (b[2] - a[2]) / d * thick / 2
+    for k in range(posts):
+        q = k / (posts - 1)
+        x, y, z = a[0] + (b[0] - a[0]) * q, a[1] + (b[1] - a[1]) * q, a[2] + (b[2] - a[2]) * q
+        thin(t, r, [(x - ux, y, z - uz), (x + ux, y, z + uz), (x + ux, y + high, z + uz), (x - ux, y + high, z - uz)],
+             [(0, 0), (0.05, 0), (0.05, 0.9), (0, 0.9)])
+
+
+def gable_roof(t, roof, end, x, y, z, w, d, rise, ridge="z", under=None, ends=(True, True)):
+    """A pitched roof on a w x d footprint centred on (x, z), eaves at y. ridge: the axis it runs along. end: the gable
+    triangles' picture (None: open). under: seen from below, for a room with no ceiling. ends: (south or east, north or
+    west) triangle wanted."""
+    import oc_shape as sh
+    x0, x1, z0, z1, top = x - w / 2, x + w / 2, z - d / 2, z + d / 2, y + rise
+    if ridge == "z":
+        L, run = d, (rise ** 2 + (w / 2) ** 2) ** 0.5
+        slopes = ([(x0, y, z0), (x0, y, z1), (x, top, z1), (x, top, z0)], [(x1, y, z1), (x1, y, z0), (x, top, z0), (x, top, z1)])
+        tris = ([(x0, y, z1), (x1, y, z1), (x, top, z1)], [(x1, y, z0), (x0, y, z0), (x, top, z0)])
+        span_ = w
+    else:
+        L, run = w, (rise ** 2 + (d / 2) ** 2) ** 0.5
+        slopes = ([(x0, y, z1), (x1, y, z1), (x1, top, z), (x0, top, z)], [(x1, y, z0), (x0, y, z0), (x0, top, z), (x1, top, z)])
+        tris = ([(x1, y, z1), (x1, y, z0), (x1, top, z)], [(x0, y, z0), (x0, y, z1), (x0, top, z)])
+        span_ = d
+    for pts in slopes:
+        sh.shape(t, roof, pts, [(0, 0), (L, 0), (L, run), (0, run)])
+        if under:
+            sh.shape(t, under, [pts[1], pts[0], pts[3], pts[2]], [(0, 0), (L, 0), (L, run), (0, run)], 0.72)
+    if end:
+        for pts, want in zip(tris, ends):
+            if want:
+                sh.shape(t, end, pts, [(0, 0), (span_, 0), (span_ / 2, rise)])
