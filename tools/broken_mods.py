@@ -61,9 +61,10 @@ EXPECTED = [
     ("vehicles/sled.json", "cd_wheels", "wheel_radius"),
     ("weather/states.json", "ce_sandstorm", "sandstorm"),
     ("vehicles/broken.json", "cf_notjson", "not a JSON object"),
+    ("scripts/oops.gd", "cg_script", "did not load"),
 ]
 # Mods that are the host's and that a guest without them must be told of; the refused never.
-HOSTS_OWN = ["aa_late", "twin", "ca_model", "cb_repeat", "cc_shape", "cd_wheels", "ce_sandstorm", "cf_notjson", "zz_first"]
+HOSTS_OWN = ["aa_late", "twin", "ca_model", "cb_repeat", "cc_shape", "cd_wheels", "ce_sandstorm", "cf_notjson", "cg_script", "zz_first"]
 NEVER_THE_HOSTS = ["ab_orphan", "ac_badjson"]
 
 PROBE = r'''extends Node
@@ -138,6 +139,8 @@ def write_scratch() -> str:
     put(root, "ce_sandstorm/weather/states.json", {"states": {"sandstorm": {"wind": 1, "sight": 80}}})
     put(root, "cf_notjson/mod.json", {"id": "cf_notjson"})
     put(root, "cf_notjson/vehicles/broken.json", '{ "name": "Broken", ')
+    put(root, "cg_script/mod.json", {"id": "cg_script"})
+    put(root, "cg_script/scripts/oops.gd", "extends Node\nfunc _ready( -> void:\n\tthis is not gdscript\n")
     put(root, "zz_first/mod.json", {"id": "zz_first", "name": "First"})
     put(root, "zz_first/scripts/probe.gd", PROBE)
     return root
@@ -188,7 +191,8 @@ def main() -> int:
 
     # B1: up, listed, quit cleanly.
     dumps = sum(1 for l in host_out.splitlines() if l.startswith("DUMP "))
-    bad = [l.strip() for l in host_out.splitlines() if "SCRIPT ERROR" in l or "Parse Error" in l or "CrashHandler" in l or "Program crashed" in l]
+    hl_ = host_out.splitlines()
+    bad = [l.strip() for i, l in enumerate(hl_) if ("SCRIPT ERROR" in l and "oops.gd" not in " ".join(hl_[i:i + 2])) or ("Parse Error" in l and "SCRIPT ERROR" not in l) or "CrashHandler" in l or "Program crashed" in l]
     if dumps < 100:
         fail.append("B1 the host wrote %d DUMP lines (under 100: it did not come up)" % dumps)
     if code != 0:

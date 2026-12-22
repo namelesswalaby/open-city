@@ -93,11 +93,11 @@ func _start_scripts() -> void:
 				continue
 			var script = load(dir.path_join(f))
 			if script == null or not script.can_instantiate():
-				push_warning("Hooks: could not load %s" % dir.path_join(f))
+				Mods.refuse(str(mod["id"]), "scripts/" + f, "the script did not load (a mistake in it), so it does not run")
 				continue
 			var node = script.new()
 			if not node is Node:
-				push_warning("Hooks: %s must extend Node" % f)
+				Mods.refuse(str(mod["id"]), "scripts/" + f, "a script must extend Node")
 				continue
 			node.name = "%s_%s" % [mod["id"], f.get_basename()]
 			add_child(node)

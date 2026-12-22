@@ -81121,6 +81121,16 @@ Codex (Crucible row 779, on b6c05c66e) found that a call from the bottom made wh
 
 **Backlog.** Unchanged.
 
+## Iteration 880 (2026-12-22 13:58): a mod's broken script is refused where the player can see it (item 717)
+
+*Written by Claudia, on the Mac.* Version 0.1.815.
+
+**Changed.** `core/hooks.gd`: a mod script that does not load, or does not extend Node, now goes through `Mods.refuse` (the same path as a broken data file), so the mod screen and the "Mods: refused" log line name it. Before, only `push_warning()`.
+
+**Verified.** `tools/broken_mods.py` has a new mod `cg_script` with a script that does not parse; B2 expects its refusal line. With the old `hooks.gd` the check fails (B2: no line for `scripts/oops.gd`); with the new it passes (BROKENMODS: PASS). The check ignores the engine's own parse-error lines for that one file only. Load check passes.
+
+**Not verified.** The PC's #501 look at the screen in the pinned copy.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:50 when written, to Dave, on measuring the painted town: "if you need to test speed fly a helicopter thru it, seriously like this was already a test". Speed is judged by `--heliframes`, the same flight over the old street and the painted one, not by a camera standing still.
