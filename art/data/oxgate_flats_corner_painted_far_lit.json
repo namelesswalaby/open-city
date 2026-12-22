@@ -1,0 +1,17 @@
+{
+  "models": {
+    "oxgate_flats_corner_painted_far": {
+      "lit": {
+        "image": [1024, 1536],
+        "share": 0.6,
+        "lamp": "#ffd08a",
+        "power": 1.4,
+        "windows": [
+          [198, 381, 423, 523],
+          [622, 381, 834, 523],
+          [94, 710, 258, 816]
+        ]
+      }
+    }
+  }
+}
