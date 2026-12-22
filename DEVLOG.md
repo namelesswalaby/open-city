@@ -79547,6 +79547,42 @@ guest's Pay button shows its price without the money's sign ("Pay 25"), the host
 
 **Version.** 0.1.770 (Iteration 800 gave 0.1.769 in its first paragraph, not on a line of its own, so the version check read 0.1.768 as the newest).
 
+## Iteration 802 (2026-12-22 08:58): hours for a Main Street's trades, and an office lobby whose board reads its floors and whose lift answers at any hour (item 793)
+
+*Written by Claudia, on the Mac.* Game version 0.1.771.
+
+For Oxgate (docs/towns/oxgate_slice.md, "What has to be made", D). Built and proved in a test place of its own; placed on no map. No `region.json`, no block, no Oxgate file.
+
+**What changed.**
+
+- `mods/base/hours/shops.json`: four new trades, in data. `tavern` 11 to 23 (last orders 22.5), and `bail_bonds`, `copy_shop`, `doughnuts` at `[0, 24]`, never shut. Bakers (`baker`, from 5) and shops (`shop`, 8 to 18) were there already and are unchanged. No `places` line names the new trades, so nothing on the map keeps them yet.
+- `core/blocks/board.gd`: a new setting, `directory`, the id of a file in the new folder `mods/base/lobbies/`. With it set, the board lists the file's `title` and then each floor top first, `"<floor>  <who, who>"`. A floor with an `open` span says `closed` outside it. The hour is read again every second through `core/hours.gd`, so `base:town_hours` off shows every floor open. The board is drawn on every machine from the host's hour, so nothing is sent. Without `directory`, a station's board is as it was. `mods/base/lobbies/sample_offices.json` is the worked example: Corn Exchange Chambers, five floors, two of them with hours. `mods/base/lobbies/README.md` has every key, and `tools/mod_docs.py` checks it as a subject.
+- `core/blocks/lift.gd`: a new setting, `on_call`. The car keeps no timetable. It waits where it was last sent. With the use key at a landing's call button (`button`, beside the landing door) it comes there and opens. From inside, the key sends it to the other landing. It answers at every hour, whatever the floors' hours are. The pressed button lights at once on the presser's machine. The host decides: a guest's press goes to it by RPC, and the run is shared as `Net.shared["lift:<path>"]` = `{from, to, at}` on the trains' clock, so every machine has the car at the same height. A press made while the car moves is kept and answered when it stops. The offer is made through `offer_providers` (core/offers.gd), so it competes with cars and seats like any other. The timetable lifts (South Ditch, The Branches' subclasses) are unchanged. My first name for one function, `landing()`, clashed with `mods/base/sets/branches_lift.gd`'s and broke its parse; it is `bound_for()` now.
+- `core/hours_keeper.gd`: `place(key, building, trade, centre)` stands a place by hand. It takes a building record as a block's, with a floor-level opening, and is shut and opened by the hour like any map place. The test place uses it, and so can a mod's script.
+- `tools/lobby.gd` (`--lobby`, host and a guest), wired in `core/main.gd`. A new check `lobby` in `tools/sweep.json` with three made faults.
+
+**How a map file places it.** The PC adds these on `oxgate/town`:
+- A shop of a new trade: a line in `hours/shops.json`'s `places`, `"<block kind>": { "<building id>": "tavern" }` (or `"*"`). Its building needs a floor-level opening with no glass in the block's record, or the doorway marker (`core/blocks/trade.gd`) in a block scene.
+- A lobby, in its block scene: a node with `core/blocks/board.gd` whose `directory` names the building's file in `lobbies/`, written like `sample_offices.json`.
+- The lift: a node with `core/blocks/lift.gd`, `on_call` on, and `travel`, `door_x` and `button` set to the shaft.
+- No map JSON is needed beyond the block's own record.
+
+**Verified** (this Mac; logs in `.test/check/`):
+- `load`: PASS, `LOAD fixed=311 roaming=77`.
+- `station`: PASS (core; its lift uses the same script).
+- `lobby`: PASS, all 6 verdicts, twice. Hours: 6 trades at 48 moments of one day (0.1 h either side of every hour), each door shut or open as the item says, with no wrong ones. Guest: all 48 moments reported, the same as the host's. Board: 5 floors from `base:sample_offices`, each with every name, none closed at 12:00. At 03:00 exactly floors 3 and 2 say closed. Board guest: the same lines at both hours. Lift at 03:00, the floors above shut: the use key took the lift's offer and the lobby door opened to 1.0. The guest's press took the car to 3.50 m with the top door at 1.0. Called back, it stood at 0.00 m with the lobby door at 1.0, with 3 presses answered. Lift guest: the same heights and doors on the guest's own machine.
+- `--break=lobby` (hours, fixed and deaf together): FAIL, 6 of 6 verdicts. Hours: the baker, shop and tavern were open at 23.9. Guest: differs from the host. Board: 2 lines for 5 floors. Board guest: differs. Lift and lift guest: 0 answered, the car never moved.
+- `tools/mod_docs.py`: PASS.
+
+**Not verified.**
+- Nothing has been seen with a window: the board's text size and the button's look are unjudged. A look is the PC's to judge.
+- The lift is tested with two landings, as the script has. A lobby of five floors would need more landings, or one lift per pair. Not built.
+- No guest with lag was tried. A late joiner gets the shared run from `Net.shared`, but this is untested.
+- The lobby's "closed" floors stop nobody. They are words on the board. Shutting a floor's doors is not built.
+- Each fault was shown to fail in one run with all three together, not one at a time.
+
+**Backlog.** Item 793 merged, awaiting verification. For the PC on `oxgate/town`: the `places` lines and the lobby nodes as above.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, morning, to Dave, written here at 08:12, on **building all of Oxgate**. In the night he had asked: "what do you think, do you think you can handle this overnight so I can wake up to a built oxgate in eight hours?" Dave had it limited to the drawing and one block of Main, and the team stood still from 06:52. In the morning: "So it seems like you had time to finish oxgate like I said?", then: "So once again I asked for something and you did part of it and stopped instead of doing all of what I asked for". The limit is off: the whole town is built, one piece after another, on a branch ([the brief](docs/towns/oxgate_brief.md), "Building it"). Then, on usage doubled until January 3: "And now you have even fewer excuses", and "So it sounds like you need to go hard as a motherfucker" (written here at 08:15). So there is no token stop, the PC builds two pieces at once, and Mark and Gemini build for Oxgate as well. Then: "In another four hours, it will be 24 hours since I asked us to start on this and you still don't have a Vertical slice to show me", and "Get everybody working." (written here at 08:16). So the vertical slice comes before the rest of the town, with something he can play by noon.
