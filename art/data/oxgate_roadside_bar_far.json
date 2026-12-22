@@ -1,0 +1,35 @@
+{
+  "bytes": 46616,
+  "triangles_drawn": 78,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 160,
+  "images": [
+    {
+      "size": [
+        512,
+        256
+      ],
+      "png_bytes": 38182,
+      "video_memory_rgba8_kb": 683,
+      "video_memory_bc1_kb": 85
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_roadside_bar_far",
+  "file": "mods/base/models/oxgate_roadside_bar_far.glb",
+  "blender": "5.3.0",
+  "notes": "The far copy of oxgate_roadside_bar: plain shapes, each wearing what the near model shows in its place. No solid shape."
+}
