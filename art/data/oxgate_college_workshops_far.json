@@ -1,11 +1,11 @@
 {
   "model": "oxgate_college_workshops_far",
   "file": "mods/base/models/oxgate_college_workshops_far.glb",
-  "bytes": 30480,
+  "bytes": 153116,
   "blender": "5.3.0",
   "triangles": 184,
-  "near_triangles": 11454,
-  "near_surfaces": 29,
+  "near_triangles": 5773,
+  "near_surfaces": 4,
   "size_m": [
     90.1,
     39.8,
@@ -19,8 +19,8 @@
       512,
       512
     ],
-    "png_bytes": 16557,
-    "dots_a_metre": 4.56
+    "png_bytes": 139189,
+    "dots_a_metre": 4.29
   },
   "notes": "The workshops seen from far off: the hangar shed under its arch, the brick shed with its lantern, the new steel shed. Drawn only, past 160 m, in place of oxgate_college_workshops, whose zero it shares; no solid, no inside. One image, painted from the near model; alpha 0.6 marks a window lit at night.",
   "markers": [],

@@ -38,14 +38,14 @@ UP = np.array([0.0, 1.0, 0.0])
 CELL = 0.1
 COURSE = 0.10
 # roofs and ground are seen from far enough off to be painted at half the pixels
-FINE = {"roof": 0.5, "paving": 0.6, "hedge": 0.7, "shingle": 0.8, "asphalt": 0.5, "ceiling": 0.6, "lino": 0.8, "carpet": 0.7, "plaster": 0.8}
+FINE = {"roof": 0.5, "paving": 0.6, "hedge": 0.7, "shingle": 0.8, "asphalt": 0.6, "shop_floor": 0.6, "hangar_roof": 0.6, "metal_roof": 0.6, "deck": 0.6, "ceiling": 0.6, "lino": 0.8, "carpet": 0.7, "plaster": 0.8}
 
 
 # ------------------------------------------------------------------------------------- paints: strips
 # A strip repeats sideways for ever. (metres high, how v is found, painter). "world": courses keep to the height
 # above the ground; "base": the strip's foot stands on the wall's foot (a skirting, a dado).
 HIGH_IN = {"buff_brick": 1.4, "buff_dark": 1.4, "brick_new": 1.4}     # indoors a shorter strip does
-OUTDOORS = ("roof", "paving", "hedge", "asphalt")
+OUTDOORS = ("roof", "paving", "hedge", "asphalt", "hangar_roof", "metal_roof")
 
 
 def _brick(c, **k):
@@ -160,6 +160,98 @@ def _flagstones(c):
         r.blocks(c, 0.8, 0.6, 0.025, op.mix(c, "#4a4038", 0.6), vary=0.04)
         r.mottle(1.5, 1.0, 0.10)
         r.shade(r.noise(0.6, 0.5, 3) ** 3, op.STAIN, 0.4)
+    return f
+
+
+def _ribs(r, pitch, deep=0.35):
+    f = (r.X / pitch) % 1.0
+    r.shade(np.broadcast_to(op.ramp(f, 0.55, 0.75) * (1 - op.ramp(f, 0.85, 1.0)), (r.ny, r.nx)), op.NIGHT, deep)
+    r.light(np.broadcast_to(op.ramp(f, 0.0, 0.12) * (1 - op.ramp(f, 0.2, 0.4)), (r.ny, r.nx)), "#ffffff", deep * 0.6)
+
+
+def _sheet(c, pitch=0.25, rust=0.5):
+    """Ribbed metal: its ribs, where one sheet laps the next, the screws along the lap and the rust that starts there."""
+    def f(r):
+        r.fill(c)
+        r.mottle(1.2, 2.0, 0.09)
+        _ribs(r, pitch)
+        for x in np.arange(0, r.mw, 1.0):
+            r.shade(r.box(x, 0, x + 1.0, r.mh), op.SOOT, r.rng.uniform(0, 0.13))
+        r.shade(r.box(0, 0.10, r.mw, 0.16), op.NIGHT, 0.5)
+        r.light(r.box(0, 0.16, r.mw, 0.20), "#ffffff", 0.2)
+        for x in np.arange(pitch, r.mw, pitch * 2):
+            r.fill("#4d4a45", r.oval(x, 0.28, 0.022, 0.022))
+            if r.rng.random() < rust:
+                r.drip(x, 0.28, r.rng.uniform(0.15, 0.27), 0.05, op.RUST, 0.6)
+        for _ in range(int(r.mw * rust * 0.7)):
+            x, y = r.rng.uniform(0.3, r.mw - 0.3), r.rng.uniform(0.5, r.mh)
+            r.drip(x, y, r.rng.uniform(0.3, 1.1), r.rng.uniform(0.05, 0.2), op.RUST, r.rng.uniform(0.2, 0.5))
+    return f
+
+
+def _clad(c, low):
+    """A steel shed's wall from the ground: a darker skirt, dents where trucks touched it, ribs all the way up."""
+    def f(r):
+        r.fill(c)
+        r.mottle(1.4, 2.0, 0.05)
+        r.fill(low, r.box(0, 0, r.mw, 1.45))
+        r.shade(r.box(0, 1.41, r.mw, 1.45), op.NIGHT, 0.5)
+        r.light(r.box(0, 1.45, r.mw, 1.49), "#ffffff", 0.4)
+        for _ in range(int(r.mw * 0.5)):
+            x, y, w = r.rng.uniform(0.3, r.mw - 1.0), r.rng.uniform(0.3, 1.2), r.rng.uniform(0.2, 0.7)
+            r.fill(op.mix(low, "#d6d2c6", 0.5), r.line(x, y, x + w, y + r.rng.uniform(-0.05, 0.05), 0.035, 0.015), 0.8)
+        for _ in range(int(r.mw * 0.4)):
+            r.drip(r.rng.uniform(0.1, r.mw - 0.1), 1.45, r.rng.uniform(0.3, 0.9), 0.05, op.RUST, 0.45)
+        _ribs(r, 0.3)
+        r.shade(1 - op.ramp(r.Y, 0, 0.5), op.SOOT, 0.45)
+    return f
+
+
+def _workfloor(c):
+    """Concrete that trucks and lathes stand on: saw cuts, oil, a crack someone filled, tyre marks."""
+    def f(r):
+        r.fill(c)
+        r.mottle(2.4, 1.4, 0.10)
+        r.mottle(0.3, 0.3, 0.04)
+        for x in np.arange(0, r.mw - 0.1, 3.0):
+            r.shade(r.box(x, 0, x + 0.05, r.mh), op.NIGHT, 0.45)
+        r.shade(r.box(0, 0, r.mw, 0.05), op.NIGHT, 0.45)
+        for _ in range(int(r.mw * 0.55)):
+            x, y, w = r.rng.uniform(0.7, r.mw - 0.7), r.rng.uniform(0.6, r.mh - 0.6), r.rng.uniform(0.12, 0.5)
+            r.shade(r.oval(x, y, w, w * r.rng.uniform(0.5, 0.9), 0.35), "#2b2622", r.rng.uniform(0.3, 0.65))
+        for _ in range(int(r.mw * 0.15)):
+            x, y = r.rng.uniform(0.5, r.mw - 4.0), r.rng.uniform(0.4, r.mh - 0.4)
+            r.shade(r.line(x, y, x + r.rng.uniform(1.5, 3.4), y + r.rng.uniform(-0.3, 0.3), 0.16, 0.06), "#2b2622", 0.3)
+        for _ in range(int(r.mw * 0.12)):
+            x, y = r.rng.uniform(0.5, r.mw - 2.0), r.rng.uniform(0.4, r.mh - 1.0)
+            for _ in range(4):
+                q, t = x + r.rng.uniform(0.2, 0.45), y + r.rng.uniform(-0.12, 0.25)
+                r.fill("#b3afa4", r.line(x, y, q, t, 0.05), 0.7)
+                x, y = q, t
+    return f
+
+
+def _asphalt(c):
+    """A yard laid once and dug up since: square cuts filled with newer, darker tar, their sealed edges, cracks, oil."""
+    def f(r):
+        r.fill(c)
+        r.mottle(2.6, 1.6, 0.11)
+        r.mottle(0.12, 0.12, 0.07)
+        for _ in range(int(r.mw * 0.16)):
+            w, h = r.rng.uniform(1.0, 4.0), r.rng.uniform(0.8, 2.0)
+            x, y = r.rng.uniform(0.2, r.mw - w - 0.2), r.rng.uniform(0.2, r.mh - h - 0.2)
+            r.fill(op.mix(c, ("#1f2022", "#1f2022", "#8d8a80")[int(r.rng.integers(3))], 0.5), r.box(x, y, x + w, y + h, 0.02), 0.85)
+            for e in ((x, y, x + w, y), (x, y + h, x + w, y + h), (x, y, x, y + h), (x + w, y, x + w, y + h)):
+                r.fill("#232325", r.line(*e, 0.07), 0.75)
+        for _ in range(int(r.mw * 0.25)):
+            x, y = r.rng.uniform(0.5, r.mw - 3.0), r.rng.uniform(0.3, r.mh - 0.3)
+            for _ in range(6):
+                q, t = x + r.rng.uniform(0.15, 0.5), y + r.rng.uniform(-0.3, 0.3)
+                r.shade(r.line(x, y, q, t, 0.035), "#1b1a1a", 0.7)
+                x, y = q, t
+        for _ in range(int(r.mw * 0.2)):
+            x, y, w = r.rng.uniform(0.6, r.mw - 0.6), r.rng.uniform(0.5, r.mh - 0.5), r.rng.uniform(0.15, 0.45)
+            r.shade(r.oval(x, y, w, w * 0.7, 0.4), "#1c1a19", 0.5)
     return f
 
 
@@ -400,6 +492,163 @@ def panels(c):
                 r.drip(x + 0.08, y, 0.22, 0.02, op.RUST, 0.5)
         r.drip(1.4, 2.1, 0.9, 0.3, op.STAIN, 0.3)
     return picture(4.0, 2.1, f)
+
+
+def hangar_leaf(c):
+    """One leaf of the hangar's door: ribbed steel in a frame, a row of wired panes, a wicket door, a mended corner."""
+    def f(r):
+        r.fill(c)
+        r.mottle(1.2, 1.6, 0.08)
+        _ribs(r, 0.3)
+        for i in range(4):
+            x = 0.3 + i * 1.38
+            op.pane(r, x, 3.35, x + 1.26, 4.45, seed_x=i)
+            r.fill("#4a5054", r.box(x + 0.61, 3.35, x + 0.65, 4.45) + r.box(x, 3.88, x + 1.26, 3.92))
+        for x in (0.0, 1.94, 3.92, 5.86):
+            r.fill(op.mix(c, "#20282c", 0.45), r.box(x, 0, x + 0.14, 5.2))
+        for y in (0.0, 2.5, 5.02):
+            r.fill(op.mix(c, "#20282c", 0.45), r.box(0, y, 6.0, y + 0.18))
+        r.raised(2.35, 0.2, 3.25, 2.25, 0.04)
+        r.fill("#d8b23a", r.box(3.08, 1.05, 3.16, 1.25))
+        r.fill("#a7725a", r.box(4.3, 0.25, 5.5, 1.1), 0.85)
+        r.shade(r.box(4.3, 1.06, 5.5, 1.1), op.NIGHT, 0.5)
+        for _ in range(12):
+            r.drip(r.rng.uniform(0.2, 5.8), r.rng.choice([3.3, 2.5, 5.0]), r.rng.uniform(0.4, 1.4), r.rng.uniform(0.05, 0.14), op.RUST, 0.5)
+        r.shade(1 - op.ramp(r.Y, 0, 0.7), op.SOOT, 0.5)
+    return picture(6.0, 5.2, f)
+
+
+def drawers(c, n=6):
+    """A mechanic's tool chest: drawers, their long pulls, stickers, one drawer not quite shut."""
+    def f(r):
+        r.fill(c)
+        for i in range(n):
+            y = 0.12 + i * 1.2 / n
+            r.raised(0.05, y, 1.15, y + 1.2 / n - 0.03, 0.02)
+            r.fill("#c9cbc6", r.box(0.12, y + 1.2 / n - 0.09, 1.08, y + 1.2 / n - 0.05))
+        r.shade(r.box(0.05, 0.50, 1.15, 0.53), op.NIGHT, 0.8)
+        r.fill("#e6d590", r.box(0.16, 0.9, 0.34, 1.02))
+        r.fill("#4c7a88", r.box(0.38, 0.92, 0.50, 1.0))
+        r.shade(r.noise(0.4, 0.3, 3) ** 3, op.SOOT, 0.5)
+    return picture(1.2, 1.4, f)
+
+
+def bins(frame, shades=("#a8362c", "#4a6da0", "#d8b23a", "#66757f", "#8e9391", "#a7725a")):
+    """Steel shelves of parts: boxes, tins, coils, a gap where something was borrowed."""
+    def f(r):
+        r.fill(op.mix(frame, "#0c0d0e", 0.72))
+        for b in range(4):
+            y, x = 0.06 + b * 0.56, 0.06
+            while x < 2.7:
+                w, h = r.rng.uniform(0.14, 0.42), r.rng.uniform(0.18, 0.42)
+                w = min(w, 2.94 - x)
+                if r.rng.random() > 0.16:
+                    c = op.mix(shades[int(r.rng.integers(len(shades)))], "#5d584e", r.rng.uniform(0.1, 0.55))
+                    r.fill(c, r.box(x, y, x + w - 0.02, y + h))
+                    r.shade(r.box(x, y, x + w - 0.02, y + h * 0.35), op.NIGHT, 0.3)
+                    if r.rng.random() < 0.5:
+                        r.fill("#e6dfca", r.box(x + w * 0.25, y + h * 0.5, x + w * 0.7, y + h * 0.75), 0.85)
+                x += w
+            r.fill(frame, r.box(0, y - 0.06, 3.0, y))
+        for x in (0.0, 1.48, 2.95):
+            r.fill(frame, r.box(x, 0, x + 0.05, 2.3))
+    return picture(3.0, 2.3, f)
+
+
+def lathe(c):
+    """A lathe's front: feed levers, the lead screw, a tray of swarf, the maker's plate, oil down its paint."""
+    def f(r):
+        r.fill(c)
+        r.mottle(0.6, 0.3, 0.08)
+        r.fill("#2a2d2c", r.box(0.75, 0.0, 1.7, 0.42))
+        r.fill("#8e8a76", r.box(0.7, 0.42, 2.4, 0.50))
+        r.fill("#a9adab", r.box(0.7, 0.60, 2.4, 0.64))
+        r.raised(0.05, 0.05, 0.68, 0.76, 0.02)
+        r.raised(1.76, 0.05, 2.36, 0.40, 0.02)
+        for x, y in ((0.16, 0.62), (0.34, 0.62), (0.52, 0.62)):
+            r.fill("#1d2022", r.oval(x, y, 0.05, 0.05))
+            r.fill("#c9cbc6", r.line(x, y, x + 0.05, y - 0.11, 0.02))
+        r.fill("#c9b25a", r.box(0.18, 0.30, 0.46, 0.42))
+        r.fill("#b0b5b3", r.oval(1.25, 0.66, 0.10, 0.10))
+        r.fill(c, r.oval(1.25, 0.66, 0.06, 0.06))
+        for _ in range(6):
+            r.drip(r.rng.uniform(0.1, 2.3), r.rng.uniform(0.4, 0.8), 0.3, 0.05, "#241f1a", 0.5)
+    return picture(2.4, 0.8, f)
+
+
+def head(c):
+    """The box over it: speed dials, a chart, a red stop."""
+    def f(r):
+        r.fill(c)
+        r.raised(0.02, 0.02, 0.68, 0.54, 0.02)
+        for x in (0.16, 0.36):
+            r.fill("#d9d6cb", r.oval(x, 0.36, 0.08, 0.08))
+            r.fill("#1d2022", r.line(x, 0.36, x + 0.04, 0.42, 0.02))
+        r.fill("#e6dfca", r.box(0.08, 0.10, 0.44, 0.22))
+        r.fill("#b5322a", r.oval(0.57, 0.20, 0.05, 0.05))
+    return picture(0.7, 0.56, f)
+
+
+def chuck(c):
+    """Its end: the chuck and three jaws, bright where hands keep them so."""
+    def f(r):
+        r.fill(c)
+        r.fill("#3a3d3e", r.oval(0.3, 0.30, 0.21, 0.21))
+        r.fill("#b9bdba", r.oval(0.3, 0.30, 0.19, 0.19))
+        for a in (0.5, 2.6, 4.7):
+            r.fill("#5d6264", r.line(0.3, 0.30, 0.3 + 0.17 * math.cos(a), 0.30 + 0.17 * math.sin(a), 0.07))
+        r.fill("#17191a", r.oval(0.3, 0.30, 0.05, 0.05))
+    return picture(0.6, 0.56, f)
+
+
+def cutter(c):
+    """The computer-driven cutter: sliding doors with a lit window, a keypad, a safety notice, one yellow stripe."""
+    def f(r):
+        r.fill("#c3c8c6")
+        r.fill(c, r.box(0, 0, 4.4, 0.55))
+        r.fill("#d8b23a", r.box(0, 0.55, 4.4, 0.62))
+        op.pane(r, 1.0, 0.95, 3.2, 1.85, warm=0.6)
+        r.raised(0.9, 0.7, 2.09, 1.98, 0.03)
+        r.raised(2.11, 0.7, 3.3, 1.98, 0.03)
+        r.fill("#1d2022", r.box(3.55, 0.9, 4.15, 1.7))
+        r.fill("#79c0b4", r.box(3.62, 1.32, 4.08, 1.62))
+        for i in range(12):
+            r.fill("#cfd2cc", r.box(3.63 + (i % 4) * 0.115, 0.97 + (i // 4) * 0.1, 3.71 + (i % 4) * 0.115, 1.04 + (i // 4) * 0.1))
+        r.fill("#e6d23a", r.box(0.3, 1.3, 0.65, 1.62))
+        r.fill("#1d2022", r.poly([(0.36, 1.35), (0.59, 1.35), (0.475, 1.57)]))
+        r.shade(r.noise(0.8, 0.5, 3) ** 3, op.SOOT, 0.5)
+    return picture(4.4, 2.1, f)
+
+
+def engine(c):
+    """Bare metal: pipes, a belt, bolts, oil."""
+    def f(r):
+        r.fill(c)
+        r.mottle(0.2, 0.2, 0.18)
+        for y in (0.2, 0.5, 0.8):
+            r.shade(r.box(0, y, 1.2, y + 0.04), op.NIGHT, 0.7)
+        for x in (0.2, 0.45, 0.7, 0.95):
+            r.fill(op.mix(c, "#c9cbc6", 0.45), r.box(x, 0.55, x + 0.12, 0.95))
+            r.shade(r.box(x + 0.08, 0.55, x + 0.12, 0.95), op.NIGHT, 0.6)
+        r.fill("#17191a", r.oval(0.35, 0.3, 0.2, 0.2))
+        r.fill(op.mix(c, "#c9cbc6", 0.5), r.oval(0.35, 0.3, 0.15, 0.15))
+        r.fill("#a7572f", r.box(0.62, 0.12, 1.1, 0.42), 0.6)
+        r.shade(r.noise(0.25, 0.35, 3) ** 2, "#1b1613", 0.6)
+    return picture(1.2, 1.0, f)
+
+
+def frame_ends(c):
+    """A stack of boards seen from the side: the gaps between them, stickers of pale wood, a stamped mark."""
+    def f(r):
+        r.fill(c)
+        for i in range(1, 5):
+            r.shade(r.box(0, i * 0.09 - 0.012, 4.0, i * 0.09 + 0.006), op.NIGHT, 0.75)
+        for i in range(5):
+            r.fill(op.mix(c, ("#e6cf9a", "#8a6238")[i % 2], 0.35), r.box(0, i * 0.09 + 0.006, 4.0, (i + 1) * 0.09 - 0.012), 0.5)
+        for x in np.arange(0.35, 4.0, 1.0):
+            r.shade(r.box(x, 0, x + 0.02, 0.45), op.NIGHT, 0.5)
+        r.fill("#6d3a34", r.box(1.6, 0.13, 2.1, 0.30), 0.5)
+    return picture(4.0, 0.45, f)
 
 
 def vent(c):
@@ -658,6 +907,12 @@ def paints(colours):
     strip("terrazzo", 1.6, _speckle)
     strip("carpet", 1.5, _carpet)
     strip("ceiling", 1.2, _ceiling)
+    strip("hangar_roof", 3.0, lambda x: _sheet(x, 0.25, 0.7))
+    strip("metal_roof", 3.0, lambda x: _sheet(x, 0.5, 0.15))
+    strip("siding", 3.0, lambda x: _clad(x, c.get("siding_low", x)), "base")
+    strip("deck", 1.0, lambda x: _sheet(x, 0.2, 0.05))
+    strip("shop_floor", 3.0, _workfloor)
+    strip("asphalt", 4.0, _asphalt)
     strip("plaster", 3.3, lambda x: _plaster(x, "#a3ae93"), "base")
     for k in ("wood", "seat", "door"):
         if k in c:
@@ -754,6 +1009,10 @@ class Painted(Hall):
         if k["head"]:
             out.append((x0 - 0.1, x1 + 0.1, y1, y1 + 0.23, ("head", material, k["head"])))
         return out
+
+    def pane(self, along, at, s, x0, x1, y0, y1, bars=1, rails=1, frame="iron", kind=None):
+        """A window on its own, laid on whatever is behind it: a picture of glass, no wall."""
+        self.planes.append((along, at, s, x0, x1, y0, y1, frame, [(x0, x1, y0, y1, ("window", bars, rails, frame, kind or self.window_kind))]))
 
     def _stop(self, along, at, p0, p1, q0, q1, thick):
         t = thick / 2

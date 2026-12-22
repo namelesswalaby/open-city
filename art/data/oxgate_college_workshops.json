@@ -1,105 +1,74 @@
 {
+  "bytes": 1097516,
+  "triangles_drawn": 5773,
+  "surfaces_drawn": 4,
+  "triangles_solid": 2336,
+  "vertices_drawn": 11935,
+  "images": [
+    {
+      "size": [
+        1024,
+        1280
+      ],
+      "png_bytes": 280326,
+      "video_memory_rgba8_kb": 6827,
+      "video_memory_bc1_kb": 853
+    },
+    {
+      "size": [
+        1024,
+        1024
+      ],
+      "png_bytes": 175371,
+      "video_memory_rgba8_kb": 5461,
+      "video_memory_bc1_kb": 683
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ],
+    "glass": [
+      1,
+      1,
+      1
+    ],
+    "inside": [
+      1,
+      1,
+      1
+    ],
+    "lamp": [
+      1,
+      1,
+      1
+    ]
+  },
   "model": "oxgate_college_workshops",
   "file": "mods/base/models/oxgate_college_workshops.glb",
-  "bytes": 764264,
   "blender": "5.3.0",
-  "built": "2026-12-22",
-  "build_seconds": 0.49,
-  "triangles": 13790,
+  "notes": "Oxgate's second college, the big workshops. 90 x 40 m, one storey, three sheds that open into each other: a surplus hangar of 1948 with a bowed roof 11.3 m high and a 12 m door (truck lifts, welding booths, a hoist), the machine shop of 1966 under a glazed monitor (lathes, mills, benches) with an office and tool store in front, and a ribbed steel shed of 2009 with a half-framed house in it. Front (+Z), with the truck doors, is the Workshop Road side. People's doors 1.2 to 1.8 m; vehicle doors 12.0, 5.0, 5.0, 4.2 and 3.6 m wide stand open. Blank sign boards (sign_panel).",
   "size_m": [
     90.05,
     39.8,
     13.85
   ],
-  "roles": [
-    "asphalt",
-    "bottle",
-    "buff_brick",
-    "buff_dark",
-    "ceiling",
-    "concrete",
-    "curtain",
-    "door",
-    "glass",
-    "hangar_roof",
-    "iron",
-    "lamp",
-    "machine",
-    "machine_b",
-    "metal_roof",
-    "paint_line",
-    "patch",
-    "plaster",
-    "ply",
-    "roof",
-    "shop_floor",
-    "siding",
-    "siding_low",
-    "sign_panel",
-    "steel",
-    "steel_sash",
-    "timber",
-    "tool_red",
-    "wood"
-  ],
-  "notes": "Oxgate's second college, the big workshops. 90 x 40 m, one storey, three sheds that open into each other: a surplus hangar of 1948 with a bowed roof 11.3 m high and a 12 m door (truck lifts, welding booths, a hoist), the machine shop of 1966 under a glazed monitor (lathes, mills, benches) with an office and tool store in front, and a ribbed steel shed of 2009 with a half-framed house in it. Front (+Z), with the truck doors, is the Workshop Road side. People's doors 1.2 to 1.8 m; vehicle doors 12.0, 5.0, 5.0, 4.2 and 3.6 m wide stand open. Blank sign boards (sign_panel).",
-  "markers": [],
-  "parts": [
-    {
-      "name": "oxgate_college_workshops",
-      "hangs_from": null,
-      "joint_m": [
-        0,
-        0,
-        0
-      ],
-      "lean_deg": 0.0,
-      "triangles": 11454,
-      "roles": [
-        "concrete",
-        "shop_floor",
-        "buff_brick",
-        "plaster",
-        "steel_sash",
-        "door",
-        "steel",
-        "glass",
-        "buff_dark",
-        "hangar_roof",
-        "sign_panel",
-        "patch",
-        "iron",
-        "ceiling",
-        "roof",
-        "paint_line",
-        "tool_red",
-        "wood",
-        "machine_b",
-        "siding",
-        "siding_low",
-        "metal_roof",
-        "curtain",
-        "bottle",
-        "lamp",
-        "machine",
-        "ply",
-        "timber",
-        "asphalt"
-      ]
+  "nodes": {
+    "oxgate_college_workshops": {
+      "triangles": 2016,
+      "surfaces": 2
     },
-    {
-      "name": "solid-colonly",
-      "hangs_from": null,
-      "joint_m": [
-        0,
-        0,
-        0
-      ],
-      "lean_deg": 0.0,
-      "triangles": 2336,
-      "roles": [
-        "buff_brick"
-      ]
+    "oxgate_college_workshops_inside": {
+      "triangles": 3757,
+      "surfaces": 2
     }
-  ]
+  }
 }

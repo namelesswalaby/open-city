@@ -106,6 +106,8 @@ def frame(n, p):
         u = np.array([0.0, 0.0, 1.0]) if d[2] > d[0] else np.array([1.0, 0.0, 0.0])
         if n[1] < 0:
             u = -u
+        u = u - n * (u @ n)                                             # (a roof that falls a little is not quite level)
+        u /= np.linalg.norm(u)
     else:
         u = np.cross(UP, n)
         u /= np.linalg.norm(u)
@@ -446,6 +448,7 @@ def run(b, notes, middle, shots, zoom):
         spec = b.paint.get(role) or cl.plain(b.colours.get(role, role if role.startswith("#") else "#8a8a8a"))
         if what is not None and what[0] == "shutter":
             spec = ("picture", 2.0, 2.0, lambda r, c=b.colours[what[1]]: cl.paint_shutter(r, c))
+            role = what[1] + "_shutter"
         if spec[0] == "strip":
             high = cl.HIGH_IN.get(role, spec[1]) if sheet == "inside" else spec[1]
             P.ask(sheet, role, 0, high, spec[2], wrap=True)
