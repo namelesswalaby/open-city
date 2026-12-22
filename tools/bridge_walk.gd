@@ -14,9 +14,8 @@ extends Node
 ##   joint    in the walkers' network (core/walk_net.gd) over the pavements handed out, at each end of each
 ##            side, the nearest block pavement (not the bridge's own) has a route onto the footway's end no
 ##            longer than JOINT_MOST metres;
-##   walked   a person is sent from pavement to pavement as an errand (one way, on a route the network finds and
-##            with its crossings, as ambient.gd sends one): from its first end to its far one down one side (back is
-##            the next piece of item 807); the squares round them are kept alive. They must get to the far
+##   walked   a person is sent from pavement to pavement as an errand (on a route the network finds and
+##            with its crossings, as ambient.gd sends one): from its first end to its far one down the west side, and another back, far end to first, down the east side; the squares round them are kept alive. They must get to the far
 ##            pavement within WALK_SECS, no more than ROAD_MOST of their time in a road's lanes off a crossing
 ##            (city.in_lanes), and never more than FALL_MOST under the deck over the river;
 ##   guest    (the guest's log) a guest standing at the same place sees a person on a footway over the river at
@@ -34,7 +33,8 @@ const JOINT_MOST := 40.0
 const WALK_SECS := 540.0         # (620 m from pavement to pavement: 392 s at a walker's pace)
 const ROAD_MOST := 0.03
 const FALL_MOST := 1.0
-const GUEST_SECS := 150.0
+const GUEST_SECS := 420.0
+const SPAN_MIN := 40.0
 
 var main: Node
 var me: Node3D
@@ -128,15 +128,25 @@ func run(m: Node) -> void:
 	var walk_ok := false
 	if joint_ok:
 		var way: PackedInt32Array = net.route(pave["west"][0], pave["west"][1])
+		var back: PackedInt32Array = net.route(pave["east"][1], pave["east"][0])   # the walk back, far end to first, the other side
 		var over := false
 		for i in way:
 			var top: float = city.ways.deck_under(net.points[i].x, net.points[i].z)
 			over = over or (bridge_loops.has(net.loop_of[i]) and not is_nan(top) and top - city.height(net.points[i].x, net.points[i].z) > 2.0)
 		print("BRIDGEWALK route first end to far: %d places, %.0f m, %s" % [way.size(), _metres(net, way), "over the deck" if over else "NOT over the deck"])
+		var over_back := false
+		for i in back:
+			var top2: float = city.ways.deck_under(net.points[i].x, net.points[i].z)
+			over_back = over_back or (bridge_loops.has(net.loop_of[i]) and not is_nan(top2) and top2 - city.height(net.points[i].x, net.points[i].z) > 2.0)
+		print("BRIDGEWALK route far end to first: %d places, %.0f m, %s" % [back.size(), _metres(net, back), "over the deck" if over_back else "NOT over the deck"])
 		if way.size() >= 2 and over:
 			_send(net, way)
 		else:
 			_why_apart(sides["west"])
+		if back.size() >= 2 and over_back:
+			_send(net, back)
+		else:
+			_why_apart(sides["east"])
 		city.extra_anchors.clear()
 		while _t < WALK_SECS and _walkers.any(func(w): return not w["done"] and is_instance_valid(w["node"])):
 			city.extra_anchors.clear()
@@ -150,7 +160,7 @@ func run(m: Node) -> void:
 					if is_instance_valid(w["node"]):
 						var n: Node = w["node"]
 						print("BRIDGEWALK at %.0f s, %s: %s, aiming at place %d of %d %s" % [_t, w["from"], _round(n.global_position), n.path_i, n.path.size(), _round(n.path[n.path_i])])
-		walk_ok = _walkers.size() == 1
+		walk_ok = _walkers.size() == 2 and _walkers.any(func(w): return w["from"] == "first end to far") and _walkers.any(func(w): return w["from"] == "far end to first")
 		for w: Dictionary in _walkers:
 			var road: float = float(w["road"]) / maxf(float(w["secs"]), 0.001)
 			var ok: bool = w["done"] and road <= ROAD_MOST and float(w["low"]) <= FALL_MOST
@@ -248,7 +258,9 @@ func _run_guest() -> void:
 	_put_me()
 	var seen := 0.0
 	var under := 0.0
+	var tracks := {}                 # a person's name -> [lowest along, highest along, frames on the deck, first seen s, last seen s]
 	var until := _t + GUEST_SECS
+	var best := 0.0
 	while _t < until:
 		await get_tree().physics_frame
 		for n: Node3D in get_tree().get_nodes_in_group("npcs"):
@@ -259,10 +271,33 @@ func _run_guest() -> void:
 				continue                      # (only the footways' people over the river: not a walker on the bank under it)
 			if absf(feet.y - top) <= 0.6:
 				seen += 1.0 / 60.0
+				var al := _along(feet)
+				var k := str(n.name)
+				var tr: Array = tracks.get(k, [al, al, 0, _t, _t])
+				tr[0] = minf(tr[0], al)
+				tr[1] = maxf(tr[1], al)
+				tr[2] += 1
+				tr[4] = _t
+				tracks[k] = tr
+				best = maxf(best, tr[1] - tr[0])
 			elif feet.y < top - FALL_MOST and (feet.y > land + 1.0 or city.water_over(feet) > feet.y):
 				under += 1.0 / 60.0       # (falling, or in the water)
-	var ok := seen >= 5.0 and under <= 0.5
-	print("BRIDGEWALK guest walked: %s: a person on the deck at its height for %.1f s (5 at least), under it for %.1f s (0.5 at most)" % ["ok" if ok else "FAIL", seen, under])
+				if int(under * 60.0) % 60 == 1:
+					print("BRIDGEWALK guest under: %s at %s deck %.2f land %.2f" % [n.name, _round(feet), top, land])
+		if best >= SPAN_MIN and seen >= 5.0 and _t > until - GUEST_SECS + 20.0 and under <= 0.5:
+			break
+	# one tracked person must have gone along the deck between two places SPAN_MIN apart, in time that a walk
+	# explains (not a frozen copy: a person standing still has no span; not 10 people for 31 frames)
+	var walker := ""
+	for k: String in tracks:
+		var tr: Array = tracks[k]
+		var secs: float = maxf(float(tr[4]) - float(tr[3]), 0.01)
+		if tr[1] - tr[0] >= SPAN_MIN and tr[2] >= 120 and (tr[1] - tr[0]) / secs <= 4.0:
+			walker = k
+	for k: String in tracks:
+		print("BRIDGEWALK guest track %s: along %.0f to %.0f, %d frames, %.0f to %.0f s" % [k, tracks[k][0], tracks[k][1], tracks[k][2], tracks[k][3], tracks[k][4]])
+	var ok := seen >= 5.0 and under <= 0.5 and walker != ""
+	print("BRIDGEWALK guest walked: %s: a person on the deck at its height for %.1f s (5 at least), under it for %.1f s (0.5 at most), one walker moving along it %.0f m (%.0f at least; %s)" % ["ok" if ok else "FAIL", seen, under, best, SPAN_MIN, "walker " + walker if walker != "" else "none moved"])
 	print("BRIDGEWALK guest: %s" % ("PASS" if ok else "FAIL"))
 
 

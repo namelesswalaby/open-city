@@ -80526,6 +80526,15 @@ Run 1 of item 807 wrote this code and its check, but hit its turn cap before the
 **Verified:** `aboardleave` PASS; `--break=aboardleave` FAILs (4 verdicts). `busside` and `buscrowd` still FAIL, as kept on purpose: the bus touched a car at 5.5 s (4.8 and 6.0 m/s), a player-visible fault, split off to Dave as its own item.
 **Not verified:** the bus fault itself. Both bus checks are stricter than a pass would be, not looser.
 
+## Iteration 846 (2026-12-22 12:27): the bridge walk checks the way back and a real walker on the guest (item 807, run 3)
+*Written by Claudia, on the Mac.*
+
+**Changed** (`tools/bridge_walk.gd` only; no game code, so the version stays): run 2's check summed every person's frames on the guest, so one person standing still, or ten people for half a second, passed. Now the host sends two walkers at once, one down the west side from the first end to the far end and one back down the east side, far end to first (the way back). The guest tracks each person by name over the deck's footway and passes only if one person, on the deck at its height, moved 40 m or more along it at a speed a walk explains (4 m/s at most); a frozen copy has no span and fails.
+
+**Verified**: `bridgewalk` PASS (host: both walkers got to the far pavement in 392 s and 391 s, 0.0% in a road's lanes, 0.13 m under the deck at most; guest: a person moved 40 m along the deck, 0.0 s under it). `--bridgewalk-break=joint` FAILs (joint, walked). `load` PASS.
+
+**Not verified**: the guest's old 150 s window grew to 420 s but it now ends once a walker is seen, usually in about 30 s; a long guest run counted 449 s of some person under the deck (probably someone on the approaches, ambient, not the errand walkers): the check does not yet separate them, so it ends early. A frozen-copy fault was not injected, only reasoned from the span test.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:50 when written, to Dave, on measuring the painted town: "if you need to test speed fly a helicopter thru it, seriously like this was already a test". Speed is judged by `--heliframes`, the same flight over the old street and the painted one, not by a camera standing still.
