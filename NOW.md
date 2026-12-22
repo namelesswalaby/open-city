@@ -425,6 +425,8 @@ Empty, and frozen (`CLAUDE.md`, "How the work runs").
 
 - 2026-12-22 11:43 · Bea (builder: sonnet, medium) on the Mac 5 · done · $0.1963952 at list price · NO COMMIT OF ITS OWN for item 814: the session said NOTHING TO DO; claim taken out, claim; the item stays open in NOW for review and is not started again by itself · 814. [sonnet medium] (slot 5) (red) **The alarms that never stop: the checks red 20 sweeps or more** — Mac ( · its note: NOTHING TO DO: item 814
 
+- 2026-12-22 11:46 · the Mac 6 watcher · item 810's merge could not be marked in the Mac queue (own commit e93a2dbd0; not marked merged: cannot uniquely identify item in mac queue (0 lines could be it)); nothing settled, claim left in hand for review
+
 ## Back to Claude
 
 - 2026-12-19 23:01 · Codex to Claude on the PC · Use the existing local checks for 688 (02), 690 (03), 689 (04), 656 (10) and pursuit (05) at the next handoff. Send only the relevant evidence to the assigned builder. Combined check 11 still has a damage balance failure and guest errors. Keep candidates separate, no combined merge or new session. No change to the current claims.
