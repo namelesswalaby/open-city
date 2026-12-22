@@ -79,7 +79,7 @@ def hangar(b):
     # sides and back
     b.face("z", x0 + T / 2, -1, z0, z1 - T, Y0, EAVE, "buff_brick",
            [win(z, w, 1.6, 4.4, bars=n, rails=2) for z, w, n in ((-15.8, 4.0, 3), (-10.0, 4.0, 3), (-4.4, 4.0, 3), (7.8, 5.2, 4))] + [door(1.8, 3.4, Y0, 3.8, "rolled")], thick=T)
-    b.box((x0 + 0.13, 3.0, 13.4), (0.3, 2.8, 3.0), "buff_dark", faces={"left": "bricked"})                        # a window filled in
+    b.box((x0 + 0.13, 3.0, 13.4), (0.3, 2.8, 3.0), "buff_dark", faces={"right": "bricked"})                        # a window filled in
     for z in (-18.2, -12.9, -7.2, -1.2, 4.4, 11.3, 15.9):
         b.box((x0 - 0.12, EAVE / 2 - 0.2, z), (0.3, EAVE + 0.2, 0.7), "buff_dark")
     b.face("x", z0 + T / 2, -1, x0 + T, x1, Y0, EAVE, "buff_brick",
@@ -206,7 +206,7 @@ def engines_and_welding(b):
     b.table(-43.2, 4.2, 0.9, 5.6, Y0, high=0.92)
     b.table(-43.2, 11.6, 0.9, 4.2, Y0, high=0.92)
     for z in (-6.0, 13.0):
-        b.box((-43.7, 0.75, z), (0.6, 1.4, 1.2), "tool_red", solid=True, faces={"right": "drawers"})            # tool chests
+        b.box((-43.7, 0.75, z), (0.6, 1.4, 1.2), "tool_red", solid=True, faces={"left": "drawers"})            # tool chests
     # welding booths along the back, each with a bench and a curtain half drawn
     for i in range(5):
         x = -43.6 + i * 3.6
@@ -235,7 +235,7 @@ def lathes(b):
     """What is in the machine shop."""
     def lathe_(x, z, m):
         b.box((x, 0.45, z), (2.4, 0.8, 0.7), m, solid=True, faces={"front": "lathe" if m == "machine" else "lathe_b", "back": "lathe~" if m == "machine" else "lathe_b~"})
-        b.box((x - 0.85, 1.12, z), (0.7, 0.56, 0.6), m, solid=True, faces={"front": "head" if m == "machine" else "head_b", "right": "chuck"})
+        b.box((x - 0.85, 1.12, z), (0.7, 0.56, 0.6), m, solid=True, faces={"front": "head" if m == "machine" else "head_b", "left": "chuck"})
         b.box((x + 0.9, 1.02, z), (0.4, 0.34, 0.4), m)
         b.box((x + 0.2, 0.95, z), (1.4, 0.14, 0.4), "zinc")
     for x, z, m in ((-8.4, -13.0, "machine"), (-8.4, -10.2, "machine"), (-0.8, -13.0, "machine"), (-0.8, -10.0, "machine_b"), (6.2, -11.8, "machine"), (-8.4, -5.4, "machine_b"), (-1.0, -5.4, "machine")):

@@ -1,16 +1,16 @@
 {
-  "bytes": 1097516,
-  "triangles_drawn": 5773,
+  "bytes": 1100092,
+  "triangles_drawn": 5781,
   "surfaces_drawn": 4,
   "triangles_solid": 2336,
-  "vertices_drawn": 11935,
+  "vertices_drawn": 11951,
   "images": [
     {
       "size": [
         1024,
         1280
       ],
-      "png_bytes": 280326,
+      "png_bytes": 281891,
       "video_memory_rgba8_kb": 6827,
       "video_memory_bc1_kb": 853
     },
@@ -19,7 +19,7 @@
         1024,
         1024
       ],
-      "png_bytes": 175371,
+      "png_bytes": 175696,
       "video_memory_rgba8_kb": 5461,
       "video_memory_bc1_kb": 683
     }
@@ -63,11 +63,11 @@
   ],
   "nodes": {
     "oxgate_college_workshops": {
-      "triangles": 2016,
+      "triangles": 2018,
       "surfaces": 2
     },
     "oxgate_college_workshops_inside": {
-      "triangles": 3757,
+      "triangles": 3763,
       "surfaces": 2
     }
   }
