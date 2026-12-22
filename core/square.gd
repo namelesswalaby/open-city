@@ -123,6 +123,7 @@ void fragment() {
 """
 var broken_things: Dictionary = {} # "cx,cz,n" -> true: street things broken this game (the host's word, shared; see break_thing)
 var _ground_shader: Shader
+var trees_apart := "--trees-apart" in OS.get_cmdline_user_args()      # (see _scatter)
 var _ground_indices := PackedInt32Array()
 var hole_off := OS.get_cmdline_user_args().has("--lines-break=hole")   # made fault: the metro's holes (M5) not cut, the ground left whole (tools/lines.gd's "mouth" and "the way down" must FAIL)
 var _ranks: Dictionary = {}      # a stretch of road (see _road_key) -> {"rank", "speed"}, for the map's main roads
@@ -1055,7 +1056,12 @@ func _square_has_hole(k: Vector2i) -> bool:
 ##                  "clear": [[x, z, radius], [x0, z0, x1, z1], ...],      (circles and rectangles kept empty)
 ##                  "anywhere": true,                                      (see below; leave it out)
 ##                  "models": ["models/tree_oak.glb", ...] } ]              (see _plant_trees)
+## A block whose every tree is an entry of its own (a street's: Oxgate's Main has eight a square) still draws
+## each model once: the entries' copies go into one batch a model, on the first entry's body (--trees-apart: one
+## batch an entry, as before; tools/tree_draws.gd must FAIL).
 func _scatter(k: Vector2i, root: Node3D) -> void:
+	var gathered := {}                       # a tree model's file -> [transforms, leaf colours]
+	var first: Node = null
 	for s in cell_at(k)["block"].get("scatter", []):
 		var kind := str(s.get("kind", "tree"))
 		if kind == "thing" or kind == "hedge":
@@ -1065,7 +1071,15 @@ func _scatter(k: Vector2i, root: Node3D) -> void:
 		if kind != "tree":
 			push_warning("City: scatter kind '%s' is not known." % s.get("kind"))
 			continue
-		_plant_trees(k, root, scatter_spots(k, s), s)
+		var body := _plant_trees(k, root, scatter_spots(k, s), s, null if trees_apart else gathered)
+		if first == null:
+			first = body
+	var n := 0
+	for path: String in gathered:
+		var mmi := Batch.many(flat_model(path, TREE_FLAT), gathered[path][0], gathered[path][1])
+		mmi.name = "Kind%d" % n
+		first.add_child(mmi)
+		n += 1
 
 
 ## Where one "scatter" entry puts its things in one cell: [[foot, height, turn], ...], with
@@ -1292,9 +1306,11 @@ func tree_tint(kinds: Array, n: int) -> Color:
 ##              {"model": "base:models/tree_pine.glb", "leaves": ["#27503a"], "width": 1.1}]
 ## A model is built at any height (the game scales it), with its foot at 0 and material
 ## roles "bark", "leaves" and "leaves_dark"; the two leaf roles take the tree's colour.
-func _plant_trees(k: Vector2i, root: Node3D, spots: Array, s: Dictionary) -> void:
+## With `gathered` (a dictionary), the batches are not made here but put there, for the caller to make: see _scatter.
+## Returns the body it stood, or null for no trees.
+func _plant_trees(k: Vector2i, root: Node3D, spots: Array, s: Dictionary, gathered = null) -> StaticBody3D:
 	if spots.is_empty():
-		return
+		return null
 	var body := StaticBody3D.new()
 	var group_no := 1                    # a block with several scatters has "Trees", "Trees2", ... (two children of one name would have the second renamed to nothing readable)
 	while root.has_node("Trees" if group_no == 1 else "Trees%d" % group_no):
@@ -1322,11 +1338,17 @@ func _plant_trees(k: Vector2i, root: Node3D, spots: Array, s: Dictionary) -> voi
 	for i in kinds.size():
 		if batches[i][0].is_empty():
 			continue
+		if gathered != null:
+			var g: Array = gathered.get_or_add(kinds[i]["path"], [[], []])
+			g[0].append_array(batches[i][0])
+			g[1].append_array(batches[i][1])
+			continue
 		var mmi := Batch.many(flat_model(kinds[i]["path"], TREE_FLAT), batches[i][0], batches[i][1])
 		mmi.name = "Kind%d" % i
 		body.add_child(mmi)
 	if not plain.is_empty():
 		_plain_trees(body, plain, s)
+	return body
 
 
 ## The part of a tree you can walk into.

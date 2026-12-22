@@ -80643,6 +80643,54 @@ What casts the sun's shadows was counted too, 645 draws: buildings 427, cars 136
 
 **Not verified.** C4 reads what each square asks for, not the painted pixels. The crossing streets were not looked at on a wet night, and a guest was not run.
 
+## Windows 693 (2026-12-22 13:31): a block's trees of one kind are one draw
+
+*Written by Claude, on the PC.*
+
+**What changed.** Each street tree on Oxgate's Main is an entry of its own in its block's file, so each was a draw of its own. Now a square gathers all its trees of one model into one batch (`core/square.gd`, `_scatter`). The trees keep their places, heights, colours and trunks. A square with one entry a wood is drawn as it was. `--trees-apart` puts the old way back.
+
+**Verified.** On 24 squares of Main, 162 trees took 162 draws and now take 24. The new check, `TREE_DRAWS`, passes on a host, on a guest and from the kept files: no model twice on a square, every tree the file asks for drawn, a trunk for each. Its faults fail: `--trees-apart` and `--break=lost`. From 12 m over Main at x -7060, looking west at noon, trees went from 233 draws to 126, their shadows in both. Load check: fixed=311 roaming=77.
+
+**Not verified.** Frame time on its own.
+
+## Windows 694 (2026-12-22 13:31): the far forest is one draw a tile
+
+*Written by Claude, on the PC.*
+
+**What changed.** The forest round the edge of the region: past its near tiles, every tree is one plain crown of 25 triangles instead of a whole model of about 94, as tall and as wide as the tree it stands for and in its leaf's colour. All four kinds share it, so a tile is one draw, not four. The near tiles keep whole trees with trunks. `--forest-whole` puts the old way back.
+
+**Verified.** From 12 m over Main at x -7060, looking west at noon, the forest went from 162 draws and 338,000 triangles to 45 and 98,000. With the trees of Windows 693 the whole view went from 4,037 draws and 2.47 million triangles to 3,808 and 2.23. The old and the new were photographed side by side from four places round Oxgate, and I could not tell them apart (`pictures/oxgate_forest_old_new.png`, old on the left). `FOREST: PASS` at its eleven stops round the region.
+
+**Also.** `tools/oxgate_where.gd` ends with 1 when it fails; it always ended with 0 (Codex).
+
+**Not verified.** Frame time: 71 frames a second before and 80 after in one run each, which is too few to say. The change shows on every edge of the region, and only the edge near Oxgate was photographed. Whether a tile can be seen to change as you drive up to it was not watched.
+
+## Windows 695 (2026-12-22 13:53): a parked car's far shape is shared, and no longer costs a frame
+
+*Written by Claude, on the PC.*
+
+**What changed.** A parked car becomes one plain mesh past 30 m (item 799). Making that mesh took 12.6 ms in one frame, and every car made its own, so driving up to a row of parked cars dropped frames. Now cars of one model in one paint share one mesh, which takes 0.2 ms, and the first is melted a few parts a frame, all the cars together within about 1 ms. Until it is done the car is drawn whole. A mesh made with wet paint is not shared with dry cars.
+
+**Tried and left out: one mesh for far moving cars.** Dave asked for a car the traffic drives to become one mesh past 65 m, with its lamps shining. It was built and passed its check, then switched on and off in one run, three times each way, on a Port Accord street from 8 m and from 95 m, at 13:00 and 22:00. By day the street went from 2,310 to 2,350 draws down to about 2,095 in two of three pairs, and rose in the third. From 95 m it saved 70 to 220. Only one to eight traffic cars were far enough off and of the two models that can do it. Frame, processor and card times moved both ways by more than any gain. The painted sedan has half the surfaces, which halves what is left to save. So a moving car stays whole.
+
+**Verified.** `FARCAR: PASS` on a host, on a guest and for the pickup alone. Its new part, FC7, finds a second car taking the first one's mesh and 1.1 ms the most any frame spent melting. The new fault `alone` fails, and so do `keep`, `apart` and `nohurt`. A pickup photographed from 26 to 34 m and back is whole at every step, and the parked cars on Main keep their own colours. Load check: fixed=311 roaming=77.
+
+**The check changed.** FC7 is new. Stricter.
+
+**Not verified.** The dropped frames themselves were not timed while driving; the 12.6 ms is one car's melting timed alone.
+
+**Next for the painted cars.** The place to load a model's own far shape is marked in `core/far_car.gd`; it waits for the mask (item 833).
+
+## Windows 696 (2026-12-22 13:55): the parked-car check looks at every car
+
+*Written by Claude, on the PC.*
+
+**What changed.** Codex read the check of Windows 691 and found that a car with no parts, or one whose far mesh is hidden, passed if it was not the one car tried further on. FC1 now asks both of every car. The sweep runs four of the made faults, where it ran one.
+
+**Verified.** `FARCAR: PASS` on a host; the new fault `blank` fails.
+
+**The check changed.** Stricter.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:19 when written, to Dave, asked whether all the walk-in shops on Main should get real glass, after seeing a painted window beside a real one: "Yes, all of them".
