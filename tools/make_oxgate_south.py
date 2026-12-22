@@ -18,7 +18,7 @@ Piece five, the west streets: Sixth, College, Brine, Hatter and Chandler, the we
 that bend, Kiln End and Bottom Street, which come out on Bottom Road; the Viaduct Street shops, Viaduct Park, the south church.
 
     python3 tools/make_oxgate_south.py              writes the squares' scenes, then the checks (OXGATE_SOUTH: PASS or FAIL)
-    python3 tools/make_oxgate_south.py --break=road | overlap | twin | door | cars | nocell | track | shore | lane | grass | dark | path | orphan | short | carry | air | pave | marker      made faults, each must FAIL
+    python3 tools/make_oxgate_south.py --break=road | overlap | twin | door | cars | nocell | track | shore | lane | grass | dark | path | orphan | short | carry | air | pave | marker | lamp      made faults, each must FAIL
                                                     (nothing is written)
 """
 import json
@@ -562,7 +562,9 @@ def school(S):
         t["models"].append(("Bays%d" % (n + 1), STAND["bays"], -6816.6, bz, deg, None))
     t["bays"] += 48
     t["cars"] += [(-6806.0, 8990.9, 0.0, 0, 1), (-6827.6, 8990.7, 180.0, 1, 0), (-6811.4, 9003.0, 180.0, 0, 4)]
-    t["lamps"] += [(-6844.0, 9004.0, 90.0), (-6798.6, 8999.0, -90.0)]
+    t["lamps"] += [(-6844.0, 9004.0, 90.0), (-6796.8 if BREAK != "lamp" else -6798.6, 8999.0, -90.0)]
+    turns = [(-6798.6, 9042.0), (-6798.6, 8984.0), (x + 6.4, 8984.0), (x + 6.4, 8950.0)]      # the path's bends, from Saddler Street to the school's own ground
+    t["doors"] += [("School path %d" % (n + 1), [b, a]) for n, (a, b) in enumerate(zip(turns, turns[1:]))]
     t["drives"].append(("LotDrive", "Saddler Street", (-6838.0, 9038.6), (-6838.0, 9015.0), (-6838.0, 9050.0)))
 
 
@@ -689,6 +691,9 @@ def allotments(S):
         S[k]["models"].append(("StripShed", STAND["shed"], k[0] * CELL + (-22.0 if k[0] == -68 else 17.0), 9482.0, 172.0 if k[0] == -68 else 187.0, None))
 
 
+# Buildings one enters with no path to the door, on purpose: animals and trucks come over the whole of a barn's yard.
+OPEN_GROUND = {"Poultry": "its yard is open to the lane", "Cattle": "its yard is open to the lane", "Horses": "its yard is open to the lane", "Sheep": "its yard is open to the lane"}
+NO_WAY_IN = {STAND[n] for n in ("garage", "shed", "food", "grandstand", "swings")} | {STAND[n] for n in FLAT}      # nobody goes in, or it has no inside
 DUST, MOWN, TROD = "Color(0.47, 0.45, 0.32, 1)", ("Color(0.42, 0.48, 0.29, 1)", "Color(0.38, 0.44, 0.26, 1)"), "Color(0.54, 0.49, 0.37, 1)"
 FIELD = (-6330.0, 9660.0, -6170.0, 9930.0)          # where the cars go on fair days: 43,200 square metres, 36 to a car with its share of the way
 
@@ -805,6 +810,7 @@ def write(k, s):
           'more = ' + json.dumps({"roads": False, "pavement_ring": False, "land_ground": True, "paint_reach": 50, "scatter": scatter, **({"paths": {"pavement": [[p[0], 0, p[1]] for p in footpath(k)]}} if footpath(k) else {})}),
           'metadata/walks = ' + json.dumps([[n] + [round(v, 2) for p in w for v in (p[0] - cx, p[1] - cz)] for n, w in s["doors"]]),       # (for tools/oxgate_south.gd: each door and where one comes to it from; each drive and the middle of its street)
           'metadata/ways_out = ' + json.dumps([[d[0]] + [round(v, 2) for p in d[3:5] for v in (p[0] - cx, p[1] - cz)] for d in s["drives"] + s["mouths"]]),
+          *(['metadata/open_ground = ' + json.dumps({m[0]: OPEN_GROUND[m[0]] for m in s["models"] if m[0] in OPEN_GROUND})] if any(m[0] in OPEN_GROUND for m in s["models"]) else []),      # (entered with no path to the door, and why)
           'metadata/_about = "A square of Oxgate\'s south side (docs/towns/oxgate_town.md). Written by tools/make_oxgate_south.py: do not edit by hand."', '', '[node name="Paint" type="Node3D" parent="."]', '']
     for n, r, colour in s["paint"]:
         xs, zs = [max(-50, min(50, p[0] - cx)) for p in r], [max(-50, min(50, p[1] - cz)) for p in r]
@@ -884,6 +890,9 @@ def check():
         bad += ["%s car %d stands in %s" % (nm, n + 1, m) for n, c in enumerate(carq) for m, g, q in quads if g != STAND["bays"] and meet(c, q)]
         bad += ["%s cars %d and %d touch" % (nm, a + 1, b + 1) for a in range(len(carq)) for b in range(a) if meet(carq[a], carq[b])]
         bad += ["%s car %d blocks the way to %s" % (nm, n + 1, d) for n, c in enumerate(carq) for d, w in s["doors"] if meet(c, strip(w, .5)[0])]
+        bad += ["%s lamp %d stands on %s" % (nm, n + 1, pn) for n, (lx, lz, _) in enumerate(s["lamps"]) for pn, r, _ in s["paint"] if pn.startswith(("Walk", "Path", "Drive", "LotDrive")) and meet(rect(lx - .3, lz - .3, lx + .3, lz + .3), r, 0)]
+        ways_in = {d.split()[0] for d, _ in s["doors"]} | ({"Shops"} if any(d == "Bakery" for d, _ in s["doors"]) else set())
+        bad += ["%s %s has no way to its door on the list, and no reason (OPEN_GROUND)" % (nm, m[0]) for m in s["models"] if m[1] not in NO_WAY_IN and m[0] not in ways_in and m[0] not in OPEN_GROUND]
         if len(s["cars"]) > CARS_MOST or len(s["paint"]) > PAINT_MOST:
             bad.append("%s has %d cars and %d painted pieces" % (nm, len(s["cars"]), len(s["paint"])))
         for street, side, x, z, g, who in s["rows"]:
