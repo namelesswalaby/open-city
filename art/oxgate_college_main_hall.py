@@ -420,7 +420,7 @@ def shell(b):
     b.face("z", WX + T / 2, -1, Z0, Z1 - T, G, PAR, "buff_brick",
            [win(6.6, 1.45, y + 0.95, y + 3.2) for y in F] + [win(0.8, 1.6, y + 0.95, y + 3.2) for y in F[1:]] +
            [win(-5.0, 1.45, F[2] + 0.95, F[2] + 3.2)], thick=T)
-    b.box((WX - 0.05, 6.5, -5.0), (0.1, 2.0, 1.45), "buff_dark", faces={"left": "bricked"})                  # a window bricked up when the stage lights came
+    b.box((WX - 0.05, 6.5, -5.0), (0.1, 2.0, 1.45), "buff_dark", faces={"right": "bricked"})                  # a window bricked up when the stage lights came
     # back: the assembly hall below on the west, windows over it, the plain east half
     up = [win(x, 1.45, y + 0.95, y + 3.2) for y in F[1:] for x in (-35.2, -31.6, -28.8, -24.4, -21.6, -17.4)]
     b.face("x", Z0 + T / 2, -1, WX, -36.0, G, PAR, "buff_brick", thick=T)
@@ -549,8 +549,8 @@ def inside(b):
         b.box((x, G + 0.7, 9.2), (0.5, 1.4, 0.6), "steel_sash", solid=True, faces={"back": "cabinet", "front": "cabinet"})       # filing cabinets
     b.bench(-23.6, 3.0, 2.4, y=G)
     # the lobby: a glass case of prizes for welding, a notice board, two benches
-    b.box((-13.0, G + 1.1, 6.6), (0.5, 2.2, 3.4), "wood", solid=True, faces={"right": "prizes"})
-    b.box((-5.33, G + 1.6, 5.8), (0.06, 1.2, 2.6), "sign_panel", faces={"left": "notices"})
+    b.box((-13.0, G + 1.1, 6.6), (0.5, 2.2, 3.4), "wood", solid=True, faces={"left": "prizes"})
+    b.box((-5.33, G + 1.6, 5.8), (0.06, 1.2, 2.6), "sign_panel", faces={"right": "notices"})
     b.bench(-5.7, 8.6, 2.4, along="z", y=G)
     # the lounge, east of the lobby
     for x, z in ((-2.6, 5.0), (1.0, 7.6), (4.6, 4.8)):
@@ -574,7 +574,7 @@ def inside(b):
             b.box((x, G + 0.23, z), (0.5, 0.46, w), "seat", faces={"right": "none"})
             b.box((x + 0.24, G + 0.46, z), (0.08, 0.92, w), "seat", faces={"front": "none", "back": "none"})
             b.hit((x + 0.05, G + 0.45, z), (0.6, 0.9, w))
-    b.box((-35.6, G + 2.4, -7.0), (0.12, 2.6, 9.0), "seat", faces={"right": "curtain"})                        # the curtain
+    b.box((-35.6, G + 2.4, -7.0), (0.12, 2.6, 9.0), "seat", faces={"left": "curtain", "right": "curtain"})                        # the curtain
     # washrooms
     for x in (-4.9, -3.4, -1.9):
         b.box((x, G + 1.0, -7.4), (0.06, 1.9, 2.2), "limestone", solid=True)
