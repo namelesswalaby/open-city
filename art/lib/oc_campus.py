@@ -193,3 +193,34 @@ def room_floor(x_from, x_to, z_from, z_to, cuts):
                 xs = [(p, q) for u, v in xs for p, q in ((u, min(v, c0)), (max(u, c1), v)) if q - p > 1e-3]
         for u, v in xs:
             yield u, v, a, b
+
+
+AHEAD = {"south": 1, "east": 1, "north": -1, "west": -1}
+INWARD = {"south": ("east", "west"), "north": ("east", "west"), "east": ("south", "north"), "west": ("south", "north")}
+
+
+def span(way, depth0, depth1, edge):
+    """Where two depths behind a wall at `edge` fall on the wall's axis, low first."""
+    return sorted((edge - AHEAD[way] * depth0, edge - AHEAD[way] * depth1))
+
+
+def porch(t, way, edge, half, cheek, depth, y0, y1, r_wall, r_cheek, r_under, holes=()):
+    """A porch cut back into a side: its wall with the doors, the two cheeks at +-cheek and the soffit at y1."""
+    t.wall(way, edge - AHEAD[way] * depth, -half, half, y0, y1, r_wall, holes, Y0=y0)
+    a, b = span(way, depth, 0.0, edge)
+    for face, u in zip(INWARD[way], (-cheek, cheek)):
+        t.face(face, a, b, y0, y1, u, r_cheek, whole=True)
+    if way in ("south", "north"):
+        t.flat_up(-half, half, a, b, y1, r_under, down=True, whole=True)
+    else:
+        t.flat_up(a, b, -half, half, y1, r_under, down=True, whole=True)
+
+
+def parapet(t, x0, x1, z0, z1, thick, over, deck, lip, r_roof, r_cope):
+    """The roof deck inside its parapet: the deck, the parapet's inner faces and the coping."""
+    a, b, c, d = x0 + thick, x1 - thick, z0 + thick, z1 - thick
+    t.flat_up(a, b, c, d, deck, r_roof)
+    for u0, u1, v0, v1 in ((x0 - over, x1 + over, z0 - over, c), (x0 - over, x1 + over, d, z1 + over), (x0 - over, a, c, d), (b, x1 + over, c, d)):
+        t.flat_up(u0, u1, v0, v1, lip, r_cope, whole=True)
+    for way, at, u, v in (("south", c, a, b), ("north", d, a, b), ("east", a, c, d), ("west", b, c, d)):
+        t.face(way, u, v, deck, lip, at, r_cope, ground=False)
