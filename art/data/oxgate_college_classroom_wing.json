@@ -1,25 +1,25 @@
 {
-  "bytes": 1057440,
-  "triangles_drawn": 5149,
+  "bytes": 1025784,
+  "triangles_drawn": 5157,
   "surfaces_drawn": 4,
   "triangles_solid": 2904,
-  "vertices_drawn": 10435,
+  "vertices_drawn": 10451,
   "images": [
     {
       "size": [
         1024,
-        1280
+        1024
       ],
-      "png_bytes": 302032,
-      "video_memory_rgba8_kb": 6827,
-      "video_memory_bc1_kb": 853
+      "png_bytes": 268706,
+      "video_memory_rgba8_kb": 5461,
+      "video_memory_bc1_kb": 683
     },
     {
       "size": [
         1024,
         1024
       ],
-      "png_bytes": 144183,
+      "png_bytes": 145163,
       "video_memory_rgba8_kb": 5461,
       "video_memory_bc1_kb": 683
     }
@@ -63,7 +63,7 @@
   ],
   "nodes": {
     "oxgate_college_classroom_wing": {
-      "triangles": 1848,
+      "triangles": 1856,
       "surfaces": 2
     },
     "oxgate_college_classroom_wing_inside": {

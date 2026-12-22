@@ -91,7 +91,7 @@ def glass_hall(b):
     b.beam((3.3, 0.0, 34.85), (3.0, 2.86, 34.7), 0.12, 0.12, "iron", solid=True)
     b.box((1.4, 3.28, 34.85), (3.4, 0.4, 0.06), "sign_panel")
     b.bench(4.2, 31.4, 2.4, along="z", y=Y0)
-    b.box((-4.3, 1.7, 29.2), (0.06, 1.1, 2.4), "sign_panel", faces={"right": "notices"})                 # the notice board
+    b.box((-4.3, 1.7, 29.2), (0.06, 1.1, 2.4), "sign_panel", faces={"left": "notices"})                 # the notice board
 
 
 def theatre(b):
