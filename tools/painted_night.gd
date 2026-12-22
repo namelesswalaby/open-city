@@ -9,7 +9,8 @@ extends SceneTree
 ## and holds them to:
 ##   N1 the windows are read from a mask in the same material: every painted surface wears one lit
 ##      material shared by both copies, whose shader samples the mask and adds its light to EMISSION;
-##      the mask holds every window mods/base/painted.json lists, each its own number;
+##      the mask holds every window mods/base/painted.json lists, each its own number, at each
+##      window's centre, and every wall texel outside the windows is dark;
 ##   N2 dusk and morning (NightGlass.window_lit, the shader's own sums): none lit by day (oc_night 0)
 ##      or at first dusk (0.05); some lit at full night, more than at half dark; the two buildings
 ##      do not light the same windows;
@@ -18,8 +19,11 @@ extends SceneTree
 ##      "far_at" in painted.json; both fade over the same margin; every mesh of both has the same
 ##      middle (the distance is measured there), so from 0 to 600 m exactly one is shown at every
 ##      distance outside the margin (no gap, no flicker) and both inside it;
-##   F2 the hardware store has no `_far` yet: attach_far leaves it alone (said, not failed).
-## --nightlit-break: the windows ignore the night (N2 FAILS); --far-break: no far version (F1 FAILS).
+##      The same is held of the hardware store once its `_far` lands (until then it is said, not failed);
+##   F2 a model with no `_far` beside it is left alone: a copy of the store's file in a folder of its
+##      own under user://, so the store's far landing never fails it.
+## --nightlit-break: the windows ignore the night (N2 FAILS); --far-break: no far version (F1 FAILS);
+## --mask-shift-break: the mask's windows drawn 6 texels off, their numbers kept (N1 FAILS).
 ## Ends with PAINTED_NIGHT: PASS or FAIL.
 
 const SHOP := "models/kit_shopfront_wide_b_painted.glb"
@@ -96,6 +100,42 @@ func _initialize() -> void:
 		print("PAINTED_NIGHT: mask %dx%d, %d windows in it" % [img.get_width(), img.get_height(), seen.size()])
 		if seen.size() != windows.size():
 			_fail("the mask holds %d windows, painted.json lists %d" % [seen.size(), windows.size()])
+		# each window's own number at its centre, and the wall dark: every texel outside all the
+		# windows (each grown by one texel for the rounding) is 0 (Codex, row 736: a shifted mask
+		# that keeps its 8 numbers passed the count above)
+		var centres_ok := 0
+		for i in windows.size():
+			var r: Array = windows[i]
+			var cx := clampi(floori((float(r[0]) + float(r[2])) * 0.5 / 4.0), 0, img.get_width() - 1)
+			var cy := clampi(floori((float(r[1]) + float(r[3])) * 0.5 / 4.0), 0, img.get_height() - 1)
+			var v := roundi(img.get_pixel(cx, cy).r * 255.0)
+			if v != i + 1:
+				_fail("window %d's centre (%d, %d in the mask) holds %d, not %d" % [i + 1, cx, cy, v, i + 1])
+			else:
+				centres_ok += 1
+		var wall_lit := 0
+		var wall_dark := 0
+		var first_lit := Vector2i(-1, -1)
+		for y in img.get_height():
+			for x in img.get_width():
+				var inside := false
+				for r: Array in windows:
+					if x >= floori(float(r[0]) / 4.0) - 1 and x < ceili(float(r[2]) / 4.0) + 1 and y >= floori(float(r[1]) / 4.0) - 1 and y < ceili(float(r[3]) / 4.0) + 1:
+						inside = true
+						break
+				if inside:
+					continue
+				if img.get_pixel(x, y).r > 0.0:
+					wall_lit += 1
+					if first_lit.x < 0:
+						first_lit = Vector2i(x, y)
+				else:
+					wall_dark += 1
+		print("PAINTED_NIGHT: mask: %d of %d window centres hold their own number; wall %d texels dark, %d lit" % [centres_ok, windows.size(), wall_dark, wall_lit])
+		if wall_dark == 0:
+			_fail("the mask has no wall outside the windows to check")
+		if wall_lit > 0:
+			_fail("%d wall texels of the mask are lit (the first at %s): the windows are not where painted.json puts them" % [wall_lit, first_lit])
 	else:
 		_fail("no window mask")
 
@@ -122,23 +162,66 @@ func _initialize() -> void:
 	if sets[0] == sets[1]:
 		_fail("both buildings light the same windows at night (%s)" % [sets[0]])
 
-	# F1: the far version takes over
-	var tower: Node3D = mods.model(dir.path_join(TOWER))
+	# F1: the far version takes over (the bank tower; and the hardware store too, once its far lands)
+	_far_check(mods, dir, TOWER, Look, BlockScene, NightGlass)
+	var shop_far := dir.path_join(SHOP).get_basename() + "_far.glb"
+	if FileAccess.file_exists(shop_far):
+		_far_check(mods, dir, SHOP, Look, BlockScene, NightGlass)
+	else:
+		print("PAINTED_NIGHT: the hardware store has no %s yet: it stays near at every distance (owed by the PC)" % shop_far.get_file())
+
+	# F2: a model with no far version is left alone. The fixture is a copy of the store's file in a
+	# folder of its own under user://, so no far can ever be beside it (Codex, Crucible row 736: the
+	# store's own far landing must not fail this case).
+	var lone_dir := "user://painted_night_lone"
+	DirAccess.make_dir_recursive_absolute(lone_dir)
+	DirAccess.remove_absolute(lone_dir.path_join("lone_painted_far.glb"))
+	var lone_path := lone_dir.path_join("lone_painted.glb")
+	var fa := FileAccess.open(lone_path, FileAccess.WRITE)
+	fa.store_buffer(FileAccess.get_file_as_bytes(dir.path_join(SHOP)))
+	fa.close()
+	var lone: Node3D = mods.model(lone_path)
+	if lone == null:
+		_fail("the lone fixture (%s) did not load" % lone_path)
+	else:
+		root.add_child(lone)
+		if BlockScene.attach_far(lone, lone_path) != null:
+			_fail("a model with no _far beside it (the lone fixture) got a far version")
+		else:
+			print("PAINTED_NIGHT: F2 a model with no _far beside it (the lone fixture) stays near at every distance")
+
+	if DisplayServer.get_name() != "headless":
+		var cam := Camera3D.new()
+		root.add_child(cam)
+		cam.position = Vector3(10, 4, 40)
+		cam.look_at(Vector3(10, 4, 20))
+		RenderingServer.global_shader_parameter_set("oc_night", 1.0)
+		for i in 3:
+			await process_frame
+		print("PAINTED_NIGHT: drew a frame at night (a fault in the shader prints SHADER ERROR above)")
+	_end()
+
+
+## F1 for one model with a `_far` beside it: the near meshes end, and the far ones begin, at its
+## far_at, fading over one margin, all measured from one middle; 0 to 600 m has no gap.
+func _far_check(mods, dir: String, file: String, Look, BlockScene, NightGlass) -> void:
+	var model := file.get_file().get_basename()
+	var tower: Node3D = mods.model(dir.path_join(file))
 	if tower == null:
-		_fail("the bank tower is not there (%s)" % TOWER)
-		return _end()
+		_fail("%s is not there" % file)
+		return
 	root.add_child(tower)
 	Look.convert(tower, {}, true)
 	var near: Array = tower.find_children("*", "MeshInstance3D", true, false)
-	var far: Node3D = BlockScene.attach_far(tower, dir.path_join(TOWER))
-	var want := float(NightGlass.painted("oxgate_bank_tower_painted").get("far_at", -1.0))
+	var far: Node3D = BlockScene.attach_far(tower, dir.path_join(file))
+	var want := float(NightGlass.painted(model).get("far_at", NightGlass.far_defaults().get("at", -1.0)))
 	if far == null:
-		_fail("the bank tower's far version is not put in (oxgate_bank_tower_painted_far.glb is beside it)")
+		_fail("%s's far version is not put in (%s_far.glb is beside it)" % [model, model])
 	else:
 		var far_meshes: Array = far.find_children("*", "MeshInstance3D", true, false)
 		if far is MeshInstance3D:
 			far_meshes.append(far)
-		print("PAINTED_NIGHT: tower: %d near meshes, %d far, far_at %.0f" % [near.size(), far_meshes.size(), want])
+		print("PAINTED_NIGHT: %s: %d near meshes, %d far, far_at %.0f" % [model, near.size(), far_meshes.size(), want])
 		if near.is_empty() or far_meshes.is_empty():
 			_fail("the tower has %d near and %d far meshes" % [near.size(), far_meshes.size()])
 		var middle = null
@@ -174,28 +257,9 @@ func _initialize() -> void:
 				gaps += 1
 			elif shown == 2:
 				both += 1
-		print("PAINTED_NIGHT: 0 to 600 m: %d distances with nothing drawn, %d with both (the fade, %.0f m either side of %.0f)" % [gaps, both, margin, want])
+		print("PAINTED_NIGHT: %s, 0 to 600 m: %d distances with nothing drawn, %d with both (the fade, %.0f m either side of %.0f)" % [model, gaps, both, margin, want])
 		if gaps > 0:
-			_fail("%d distances with neither the near nor the far tower" % gaps)
-
-	# F2: a model with no far version is left alone
-	var lone: Node3D = mods.model(dir.path_join(SHOP))
-	root.add_child(lone)
-	if BlockScene.attach_far(lone, dir.path_join(SHOP)) != null:
-		_fail("the hardware store got a far version, but none is beside it")
-	else:
-		print("PAINTED_NIGHT: the hardware store has no kit_shopfront_wide_b_painted_far.glb yet: it stays near at every distance (owed by the PC)")
-
-	if DisplayServer.get_name() != "headless":
-		var cam := Camera3D.new()
-		root.add_child(cam)
-		cam.position = Vector3(10, 4, 40)
-		cam.look_at(Vector3(10, 4, 20))
-		RenderingServer.global_shader_parameter_set("oc_night", 1.0)
-		for i in 3:
-			await process_frame
-		print("PAINTED_NIGHT: drew a frame at night (a fault in the shader prints SHADER ERROR above)")
-	_end()
+			_fail("%d distances with neither the near nor the far %s" % [gaps, model])
 
 
 func _surfaces(n: Node) -> Array:

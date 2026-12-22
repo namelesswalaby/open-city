@@ -188,6 +188,7 @@ vec3 oc_window_light(vec2 uv, vec3 at) {
 """
 
 static var _lit_break := "--nightlit-break" in OS.get_cmdline_user_args()   # (tools/painted_night.gd's fault: the windows ignore the night)
+static var _shift_break := "--mask-shift-break" in OS.get_cmdline_user_args()   # (its fault: the mask's windows drawn 6 texels right and down, their numbers kept)
 static var _painted_data := {}          # model name -> its entry in the mods' painted.json files
 static var _painted_far := {}           # the "far" defaults
 static var _painted_read := false
@@ -324,7 +325,8 @@ static func window_mask(model: String) -> Texture2D:
 		var y0 := clampi(floori(float(r[1]) / 4.0), 0, h - 1)
 		var x1 := clampi(ceili(float(r[2]) / 4.0), x0 + 1, w)
 		var y1 := clampi(ceili(float(r[3]) / 4.0), y0 + 1, h)
-		img.fill_rect(Rect2i(x0, y0, x1 - x0, y1 - y0), Color8(n, n, n))
+		var off := 6 if _shift_break else 0
+		img.fill_rect(Rect2i(x0 + off, y0 + off, x1 - x0, y1 - y0), Color8(n, n, n))
 	var tex: Texture2D = ImageTexture.create_from_image(img) if n > 0 else null
 	_masks[model] = tex
 	return tex

@@ -80154,7 +80154,7 @@ Version unchanged (checks and the record only, nothing in the game).
 - **`mods/base/painted.json`** (new, data; every mod's is read, a later one wins): per model, `lit` (the windows painted in its image as pixel rectangles, `share`, `lamp`, `power`) and `far_at`; and `far` defaults (`at` 160 m, `margin` 12 m). The hardware store (`kit_shopfront_wide_b_painted`, Tillman Hardware in the PC's look test) has its 8 windows listed (two upstairs, two in the door, the two display panes, the paint-and-nails shelves, the side window), share 0.6, far at 120 m.
 - **`core/blocks/night_glass.gd`**: `paint_windows(node, model)`. From the rectangles it makes a mask once per model (a quarter of the image, one channel: 64 kB for 512, each window its own number). The painted material gets a version of its own shader that reads the mask and adds lamplight to `EMISSION`, in the same pass, one material shared by every copy: no extra draw. Which windows are lit is an integer hash of the window's number and where the building stands (`NODE_POSITION_WORLD`), so no two buildings light the same, every machine (host or guest) lights the same ones, and nothing is kept per copy. They come on one by one as `oc_night` rises (none below 0.06) and go out the same way by morning. `window_lit()` is the same sums in GDScript, for the check.
 - **`core/block_scene.gd`**: each piece from a model file has its windows lit and, with `attach_far`, its `<name>_far` (if there is one) put inside it. Godot's visibility ranges do the switch: the near meshes end where the far ones begin (`far_at`), both fading across the same margin. Every mesh of both gets the same box (`custom_aabb`), because Godot measures the distance to a box's middle: one distance for both, so no gap and no flicker.
-- **`mods/base/models/oxgate_bank_tower_painted.glb`, `_far.glb`**: from the PC's `oxgate/look-test` (23cea5c97), unchanged, the one painted model with a far version, brought in for the check (PC lane's files; same blobs as that branch). `far_at` 200 m.
+- **`mods/base/models/oxgate_bank_tower_painted.glb`, `_far.glb`**: from the PC's `oxgate/look-test` at d55b244e6, unchanged, byte for byte (near 599,200 bytes, far 75,008; corrected by Iteration 838: this line first said 23cea5c97, whose near is 467,076 bytes and far 75,532), the one painted model with a far version, brought in for the check (PC lane's files; same blobs as that branch). `far_at` 200 m.
 - **`tools/painted_night.gd`**, the check `painted_night` in `tools/sweep.json`.
 
 **Verified** (Mark):
@@ -80371,6 +80371,29 @@ Run 1 of item 807 wrote this code and its check, but hit its turn cap before the
 **Verified.** `tall_lift` PASS, 420 s: 20 trips in a row, 5 called at the top button, 5 at the bottom one, 5 by the use key inside (as a player presses it), 5 by the guest. Riding all 20 were the host's player, a person on foot and a body. After each trip the car was at the called landing with that door open and the other shut and solid, all three riders were inside, the player lost no health and was never put back on the ground, and the person stayed alive and unhurt. On the guest's own machine all 20 stops were the same, and its 5 presses were answered. Doors: with the player in the bottom doorway and the top calling, the car rose 0.00 m and the door was solid 0 frames; once the player stepped in, the kept call took it up. With the body in the top doorway and the bottom calling, the car fell 0.00 m and the door stayed open (held by `pedestrian2`); moved into the car, the body came down in it. Made fault `--tall-lift-break=blind` FAILs: the car rises 26.00 m, the door is solid 1086 frames, and the player is pushed 0.57 m and left behind. `station` (South Ditch's own) PASS, `lobby` PASS (6 verdicts; one earlier run failed because my first change to its second wait read the guest's door while it was shutting, and that wait is back as it was), `load` PASS (`LOAD fixed=311 roaming=77`).
 
 **Not verified, and why.** It has not been seen in a window. Its look is plain boxes (the car, two door leaves, the buttons) until the art has a model. A body lying across the doorway holds the lift until someone moves it: it is never pushed in, which is the Conversation rule's door bumping open, but a body left there keeps the lift from leaving. A person on foot who walks off at a landing is their own business; the check's person stands still. The 20 trips ran on one machine pair once.
+
+## Iteration 838 (2026-12-22 11:45): the painted-night check survives the store's far model, and checks where the windows are (item 810, run 2)
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** Codex (Crucible row 736, on 72dc5aa93) found three things in Iteration 827. **Version** 0.1.793 (main stood at 0.1.792).
+
+- **`tools/painted_night.gd`**: F2's negative case (a model with no `_far` is left alone) used the hardware store itself, so it would FAIL the day the PC lands `kit_shopfront_wide_b_painted_far.glb`. Its fixture is now a copy of the store's file in a folder of its own under `user://`, with nothing beside it. F1 is now a function. It runs on the bank tower, and on the store too once the store's far file is there. Until then the check says the far file is owed.
+- **The mask**: counting 8 window numbers let a shifted mask pass. Now each window's centre must hold its own number, and every wall texel outside the windows must be 0. Each window is grown by one texel to allow for the quarter-size rounding. New made fault `--mask-shift-break` in `core/blocks/night_glass.gd` draws every window 6 texels off and keeps the numbers. It is added to `painted_night`'s breaks in `tools/sweep.json`.
+- **DEVLOG 827 corrected in place**: both bank models match d55b244e6 byte for byte (near 599,200 bytes, far 75,008; blobs ce9e5912 and 709fe35d), not 23cea5c97 (467,076 and 75,532).
+
+**Verified** (Mark):
+
+- `python3 tools/check.py painted_night load`: both **PASS** (`LOAD fixed=311`). Mask: 8 of 8 centres hold their own number; 11,497 wall texels dark, 0 lit. Tower 0 to 600 m: 0 gaps, 48 with both. F2 holds on the lone fixture.
+- `--mask-shift-break` alone: **FAIL** (3). The centres of windows 3 and 4 hold 0, and 1,205 wall texels are lit. Under the old count it would have passed: "8 windows in it". `check.py --break=painted_night` (all three faults at once): FAIL (11).
+- A stand-in for the store's far: the tower's far file was copied beside the store as `kit_shopfront_wide_b_painted_far.glb`, then removed after the run. **PASS**: F1 ran on the store (3 near meshes and 1 far, far at 120 m) and F2 still held. Under the old F2 this setup FAILs with "the hardware store got a far version".
+
+**Not verified.**
+
+- **The store's own far model, driven across 120 m on host and guest**: `kit_shopfront_wide_b_painted_far.glb` has not landed (PC lane). That is owed when it lands. The check above covers the ranges, not a drive.
+- Whether a guest sees the same mask: the mask is built from `painted.json` on each machine, so it should match, but no guest run checked it.
+
+**Backlog.** Item 810 back to Codex. For the PC: `kit_shopfront_wide_b_painted_far`.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
