@@ -21,16 +21,17 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "lib"))
 sys.dont_write_bytecode = True
 from oc_game import wall_pieces
-from oc_home_lane import Home, door, win
+from oc_painter_homes import PaintedLane as Home, cupboards, lane_door as door, lane_win as win
 
 COLOURS = {
-    "wall": "#e3dcc6", "rib": "#cbc3ab", "band": "#5fa09c", "patch": "#a5abab", "trim": "#d9dcda", "trim_in": "#8a6c4c", "skirt": "#b9b6aa", "block": "#8f8d86", "dark": "#232528",
-    "roof": "#b4b8b6", "roof_seam": "#9a9f9e", "door_f": "#6f3a30", "door_b": "#c9cdca", "door_in": "#a98a62", "glass": "#26323a", "panel": "#9a7a54", "plaster": "#e2dccb", "blue": "#a9bcc6",
+    "wall": "#e3dcc6", "band": "#5fa09c", "patch": "#a5abab", "trim": "#d9dcda", "trim_in": "#8a6c4c", "skirt": "#b9b6aa", "block": "#8f8d86", "dark": "#232528",
+    "roof": "#b4b8b6", "door_f": "#6f3a30", "door_b": "#c9cdca", "door_in": "#a98a62", "glass": "#26323a", "panel": "#9a7a54", "plaster": "#e2dccb", "blue": "#a9bcc6",
     "lino": "#b7a888", "carpet": "#7a5f4a", "carpet_b": "#5f6a5e", "wood": "#6b4e35", "wood_b": "#a98457", "ply": "#c2a06c", "cabinet": "#8f6b45", "white": "#e9e8e0", "steel": "#9ca1a3",
     "sofa": "#6d6a4a", "sofa_b": "#8a4a35", "quilt": "#7b3b35", "quilt_b": "#3f5468", "rug": "#6a4437", "curtain": "#d98f4a", "shade": "#f0dfb0", "tyre": "#2b2c2e", "tin": "#9aa3a2",
     "rust": "#8f5b3c", "orange": "#d2722e", "red": "#a83a30", "engine": "#4d5b6b",
 }
-h = Home("oxgate_sawmill_mobile_home", COLOURS)
+h = Home("oxgate_sawmill_mobile_home", COLOURS, {"wall": ("siding", 0.13), "roof": ("seams", 0.6), "tin": "tin", "skirt": ("battens", 0.5), "block": "block", "patch": ("seams", 0.42), "panel": ("room", "panel"),
+         "plaster": ("room", "paint"), "blue": ("room", "stripe"), "ply": ("deck"), "carpet": "carpet", "carpet_b": "carpet", "door_in": "wood", "rust": "tin"}, seed=1978, size=1024)
 W, E, N, S = -2.5, 2.5, -8.25, 8.25
 FY, C = 0.60, 3.00
 TH = 0.16
@@ -44,10 +45,6 @@ for x0, z0, x1, z1 in ((W, S - 0.06, E, S), (W, N, E, N + 0.06), (W, N, W + 0.06
 for z in (-5.0, -4.1):
     h.deck(E - 0.35, z - 0.2, E - 0.05, z + 0.2, -0.3, FY - 0.14, "block")
 h.beam((E + 0.45, 0.02, -6.6), (E + 0.45, 0.02, -8.0), 0.45, 0.04, h.m["skirt"])          # the length that came off
-for z in range(-7, 8, 2):
-    for x, o in ((W, -1), (E, 1)):
-        if not (o > 0 and -5.6 < z < -3.4):
-            h.box((x + o * 0.01, 0.2, z + 0.1), (0.02, 0.5, 0.05), h.m["block"])
 h.beam((-0.55, 0.42, S), (0, 0.42, S + 1.25), 0.1, 0.14, h.m["dark"]); h.beam((0.55, 0.42, S), (0, 0.42, S + 1.25), 0.1, 0.14, h.m["dark"])     # the hitch
 h.box((0, 0.44, S + 1.3), (0.2, 0.18, 0.3), h.m["steel"]); h.deck(-0.2, S + 0.95, 0.2, S + 1.3, -0.1, 0.33, "block"); h.hit((0, 0.25, S + 0.6), (1.0, 0.6, 1.3))
 
@@ -69,21 +66,14 @@ h.shell("z", W, -1, N + TH, S - TH, FY, C + 0.1, "wall", rooms_w, west, thick=TH
 for along, face, out, a, b, holes in (("x", S, 1, W, E, end_s), ("x", N, -1, W, E, end_n), ("z", W, -1, N, S, west), ("z", E, 1, N, S, east)):
     gaps = [(o["mid"], o["w"] + 0.22, o["y0"] - 0.08, o["y1"] + 0.13) for o in holes]
     for p0, p1, q0, q1 in wall_pieces(a, b, BAND0, BAND1, [g for g in gaps if g[2] < BAND1]):
-        h.put(along, (p0 + p1) / 2, (q0 + q1) / 2, face + out * 0.008, p1 - p0, q1 - q0, 0.016, "band")
-    y = FY + 0.12
-    while y < C:
-        if not BAND0 - 0.02 < y < BAND1 + 0.02:
-            for p0, p1, q0, q1 in wall_pieces(a + 0.03, b - 0.03, y - 0.01, y + 0.01, gaps):
-                h.line(along, p0, p1, y, face, out, "rib", 0.028)
-        y += 0.13
-h.box((W - 0.02, FY + 1.2, -1.7), (0.04, 2.36, 1.25), h.m["patch"])                            # a new panel, never painted
-for k in range(5):
-    h.box((W - 0.045, FY + 0.25 + k * 0.48, -1.7), (0.012, 0.03, 1.2), h.m["steel"])
+        h.decal(along, p0, p1, q0, q1, face, out, "band", 0.01)
+h.decal("z", -2.32, -1.08, FY + 0.02, FY + 2.38, W, -1, "patch", 0.02)                            # a new panel, never painted
 
 # ---- the roof: low and crowned, a gutter, tyres on it
 for lo, hi in (((W - 0.12, C + 0.06), (0, C + 0.36)), ((E + 0.12, C + 0.06), (0, C + 0.36))):
     h.plane(lo, hi, N - 0.12, S + 0.12, "z", 0.08, "roof", True, "trim")
 for z, o in ((S, 1), (N, -1)):
+    h._see("x", z, o, [(W, C + 0.05), (E, C + 0.05), (0, C + 0.36)])
     for s in (-1, 1):
         d0, d1 = z - o * TH, z
         q = [(s * 2.5, d0), (0, d0), (0, d1), (s * 2.5, d1)]
@@ -91,10 +81,6 @@ for z, o in ((S, 1), (N, -1)):
         if sum(a[0] * c[1] - c[0] * a[1] for a, c in zip(q, q[1:] + q[:1])) < 0:
             q, ys = q[::-1], ys[::-1]
         h.slab(q, 0, 0, h.m["wall"], bottom_y=[C + 0.05] * 4, top_y=ys)
-for k in range(9):
-    z = N + 0.6 + k * 1.92
-    for s in (-1, 1):
-        h.beam((s * 2.6, C + 0.15, z), (0, C + 0.45, z), 0.06, 0.03, h.m["roof_seam"])
 for x, z, r in ((-1.2, 5.9, 0.34), (0.9, 3.6, 0.31), (-0.7, 0.4, 0.34), (1.3, -2.6, 0.36), (-1.4, -4.9, 0.31), (0.4, -6.9, 0.34)):
     y = C + 0.45 - abs(x) * 0.12
     h.turned(x, z, [(y - 0.05, r * 0.6), (y - 0.05, r), (y + 0.15, r), (y + 0.15, r * 0.6), (y + 0.02, r * 0.55)], 10, "tyre")
@@ -109,8 +95,7 @@ for z in (3.55, 4.0):                                                           
 # ---- the deck they built, joining the doors
 DX, DZ0, DZ1 = E + 2.3, 0.1, 6.6
 h.deck(E - 0.02, DZ0, DX, DZ1, FY - 0.1, FY - 0.01, "ply")
-for k in range(22):
-    h.box((E + 1.16, FY - 0.004, DZ0 + 0.15 + k * 0.297), (2.26, 0.012, 0.03), h.m["wood"])
+h.mass(E, DX, 0.0, FY - 0.01, DZ0, DZ1)
 h.deck(E + 0.15, DZ0 + 0.1, DX - 0.1, DZ1 - 0.1, 0.0, FY - 0.1, "dark", solid=True)
 h.box((DX - 0.04, FY - 0.17, (DZ0 + DZ1) / 2), (0.06, 0.16, DZ1 - DZ0), h.m["wood_b"])
 h.steps("x", 4.9, DX, 1, 1.5, FY - 0.01, 3, "ply"); h.steps("z", E + 1.1, DZ0, -1, 1.2, FY - 0.01, 3, "wood_b")
@@ -118,8 +103,7 @@ for z in (DZ1 - 0.08, 3.9, 2.1 - 0.3):
     h.post(DX - 0.08, z, -0.1, 2.75, 0.1, "wood_b")
 h.rail((DX - 0.08, 3.9), (DX - 0.08, DZ0 + 0.08), FY, "wood_b", gap=0.45, bars=0.06); h.rail((DX - 0.08, DZ1 - 0.08), (E + 0.05, DZ1 - 0.08), FY, "wood_b", gap=0.45, bars=0.06)
 h.plane((DX + 0.25, 2.62), (E, 2.98), 1.5, DZ1 + 0.2, "z", 0.05, "tin", True, None)
-for k in range(12):
-    h.beam((DX + 0.25, 2.69, 1.6 + k * 0.45), (E, 3.05, 1.6 + k * 0.45), 0.05, 0.03, h.m["rust" if k in (2, 3, 8) else "tin"])
+h.quad([(DX + 0.2, 2.70, 2.3), (DX + 0.2, 2.70, 3.4), (E + 0.4, 3.0, 3.4), (E + 0.4, 3.0, 2.3)], "rust", (0, 1, 0))          # one sheet came from somewhere else
 h.beam((DX - 0.08, 2.58, 1.55), (DX - 0.08, 2.58, DZ1 + 0.1), 0.08, 0.14, h.m["wood_b"])
 h.y = FY - 0.01
 h.sofa(E + 0.12, 3.35, "e", 1.7, "sofa_b"); h.box((DX - 0.5, FY + 0.2, 2.9), (0.55, 0.4, 0.4), h.m["red"], solid=True); h.box((DX - 0.5, FY + 0.42, 2.9), (0.57, 0.05, 0.42), h.m["white"])     # the sofa that was inside; a cooler
@@ -132,8 +116,7 @@ h.beam((HX - 1.1, 2.38, HZ), (HX + 1.1, 2.38, HZ), 0.1, 0.14, h.m["orange"])
 h.box((HX, 1.85, HZ), (0.04, 0.95, 0.04), h.m["steel"]); h.box((HX, 1.08, HZ), (0.5, 0.5, 0.7), h.m["engine"], solid=True); h.box((HX, 1.4, HZ), (0.24, 0.16, 0.6), h.m["steel"])
 h.box((HX + 0.28, 1.2, HZ), (0.16, 0.14, 0.56), h.m["rust"]); h.box((HX, 0.78, HZ + 0.02), (0.34, 0.14, 0.5), h.m["dark"]); h.turned(HX, HZ + 0.42, [(1.0, 0.16), (1.2, 0.16)], 10, "steel")
 h.box((HX, 0.04, HZ), (0.7, 0.08, 0.9), h.m["dark"]); h.box((HX - 1.9, 0.45, HZ - 0.1), (0.7, 0.8, 0.45), h.m["red"], solid=True)
-for k in range(4):
-    h.box((HX - 1.9, 0.2 + k * 0.18, HZ + 0.13), (0.62, 0.015, 0.01), h.m["dark"])
+h.decal("x", HX - 2.23, HX - 1.57, 0.08, 0.84, HZ + 0.125, 1, h.pic(0.66, 0.76, lambda r: cupboards(r, h.colours["red"], True), "tools", density=44), 0.012)
 
 # ---- inside
 h.y = FY
@@ -159,6 +142,8 @@ h.bed(E - TH, -4.15, "w", 0.95, "quilt_b", length=1.9); h.shelf(1.2, -2.61, "n",
 h.bed(0.6, N + TH + 0.02, "s", 1.5, "quilt"); h.wardrobe(1.7, -4.81, "n", 1.2); h.chest(W + TH, -7.4, "e", 1.0, 0.85); h.rug(-1.3, -7.4, -0.3, -5.8, "rug"); h.bulb(-0.2, -6.2, C)
 h.box((-0.6, FY + 0.12, -5.1), (0.4, 0.2, 0.28), h.m["red"]); h.room("bedroom 1", -0.9, -6.2)
 
+h.start = (-4.0, 11.0)
+h.eyes = [(9.0, 1.7, 13.0, 0.5, 1.8, 3.0), (-9, 1.7, -11, 0, 1.8, -2), (2.0, 2.2, 3.9, -1.6, 1.4, 7.6), (1.9, 2.2, 0.4, -2.0, 1.3, 2.6), (2.0, 2.2, -4.4, 0.0, 1.3, -2.8), (-2.0, 2.2, -5.2, 1.4, 1.2, -7.8), (4.4, 2.1, 8.0, 2.8, 1.4, 1.5)]
 h.done("Sawmill Lane 4, the mobile home: 5 x 16.5 m of rooms, its narrow end and hitch to the lane (8.4 x 19 m with the deck, its steps "
        "and the engine hoist), cream ribbed metal with a turquoise band and one bare patch, tyres on the roof, a home-made deck joining both "
        "doors on the east side. Every room walkable: lounge, kitchen, passage, bathroom, two bedrooms. Floor 0.60. Zero in the middle of "

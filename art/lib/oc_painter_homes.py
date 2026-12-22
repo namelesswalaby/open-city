@@ -812,6 +812,55 @@ def chart(r, colour):
     r.fill("#5a5040", r.full(1.0) - r.box(0.012, 0.012, w - 0.012, h - 0.012), 0.7)
 
 
+def soldiers(r, colour):
+    """A course of bricks on end, over an opening."""
+    r.fill(mix(colour, "#b8a890", 0.5))
+    n = int(round(r.mw / 0.075))
+    for i in range(n):
+        c = mix(colour, ("#3a1c18", "#c88a6a", "#7a4a3a")[r.rng.integers(3)], 0.28 * r.rng.random())
+        r.fill(c, r.box(i * r.mw / n + 0.006, 0.01, (i + 1) * r.mw / n - 0.006, r.mh - 0.01))
+    r.light(r.box(0, r.mh - 0.03, r.mw, r.mh), "#ffe8d0", 0.25)
+    r.shade(r.box(0, 0, r.mw, 0.03), SOOT, 0.6)
+    r.mottle(0.3, 0.2, 0.08)
+
+
+def _flowers(r, rose, pale, n, inside=None):
+    for k in range(n):
+        x, y = r.rng.uniform(0.05, r.mw - 0.05), r.rng.uniform(0.05, r.mh - 0.05)
+        if inside is not None and not inside(x, y):
+            continue
+        s, c = r.rng.uniform(0.028, 0.045), rose if k % 3 else pale
+        r.shade(r.oval(x + 0.01, y - 0.015, s, s), "#141c0c", 0.6)
+        r.fill(mix(c, "#4a1020", 0.35), r.oval(x, y, s, s))
+        r.fill(c, r.oval(x - 0.004, y + 0.006, s * 0.72, s * 0.7))
+        r.fill(mix(c, "#ffffff", 0.35), r.oval(x - 0.008, y + 0.012, s * 0.3, s * 0.28))
+
+
+def rosebush(r, leaf_, rose, pale):
+    ivy(r, leaf_)
+    _flowers(r, rose, pale, 34)
+
+
+def trellis(r, leaf_, rose, pale, wood="#d8d0bc", wall="#5a2c26"):
+    """Roses up a lattice of laths, thick at the foot, a few sprays at the top."""
+    r.fill(wall)
+    r.shade(r.noise(0.2, 0.08, 2), "#2a1410", 0.4)
+    for x in (0.05, 0.35, 0.65, 0.95):
+        r.fill(wood, r.box(x * r.mw - 0.018, 0, x * r.mw + 0.018, r.mh))
+    for k in range(6):
+        y = 0.12 + k * (r.mh - 0.2) / 5
+        r.fill(wood, r.box(0, y - 0.018, r.mw, y + 0.018))
+        r.shade(r.box(0, y - 0.035, r.mw, y - 0.018), SOOT, 0.5)
+
+    def grown(x, y):
+        return y < r.mh * (0.78 + 0.2 * math.sin(x * 9.0)) * (0.62 + 0.38 * abs(math.sin(x * 4.0 + 0.6)))
+    for k in range(620):
+        x, y, s = r.rng.uniform(0, r.mw), r.rng.uniform(0, r.mh), r.rng.uniform(0.03, 0.055)
+        if grown(x, y) and r.rng.random() < 1.15 - 0.5 * y / r.mh:
+            r.fill(mix(leaf_, ("#1c2814", "#a8b868", "#3c5a2c")[k % 3], 0.4), r.oval(x, y, s, s * 0.7))
+    _flowers(r, rose, pale, 60, grown)
+
+
 def framed(r, frame, colour):
     """A picture on a wall: a field and a hill in its colour, in a frame."""
     w, h = r.mw, r.mh
