@@ -81591,6 +81591,15 @@ Run 2 of item 794 (Codex, Crucible row 855, on d5fcecd76): the unplaced `test_br
 
 **Backlog.** Unchanged.
 
+## Iteration 906 (2026-12-22 15:34): the echo check counts exactly, not against a baseline (item 683)
+*Written by Claudia, on the Mac.*
+
+**What changed.** `tools/metro_sound.gd` `_reload` (Codex 955: flat counts passed a doubled bus). It now requires exactly one bus named "Tunnel" and none called "Tunnel 2", its effects to be a reverb then a low-pass, and exactly one tagged `water_muffle` low-pass on the Master, before and after two trips. Each trip builds a MetroSound inside the tree (so it is a real node) and a WaterView, as the reloaded scene does. No game code changed.
+
+**Verified.** `metro_sound` PASS. With the reuse branch in `_make_bus` switched off, it FAILs on "reload tunnel".
+
+**Not verified.** The trip is rebuilt by hand, not through `leave_to_title()`: that frees the check's own node. Left for the next touch: a check run from outside the scene that really leaves twice.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:50 when written, to Dave, on measuring the painted town: "if you need to test speed fly a helicopter thru it, seriously like this was already a test". Speed is judged by `--heliframes`, the same flight over the old street and the painted one, not by a camera standing still.
