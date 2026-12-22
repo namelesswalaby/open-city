@@ -401,6 +401,8 @@ Empty, and frozen (`CLAUDE.md`, "How the work runs").
 
 - 2026-12-22 10:32 · Bea (builder: opus, medium) on the Mac 6 · done · $3.8363712 at list price · NO COMMIT OF ITS OWN for item 797: the session pushed no commit naming it; claim taken out, claim; the item stays open in NOW for review and is not started again by itself · 797. [opus medium] (slot 6) **A tall outdoor elevator that comes when called** — Mac (`core/blocks/lift.gd`; · its note: Item 797 is unfinished, all uncommitted in .test/wt_mac6: run `tall_lift` once to PASS, make `--break=tall_lift` end in FAIL inside its 600 s, then commit as Iteration 816 / 0.1.780 with the DEVLOG entry (map placement: a block scene holds a lift.gd node with kind base:bridge_park); station, load and lobby already pass.
 
+- 2026-12-22 10:46 · Bea (builder: opus, medium) on the Mac 5 · hit the turn cap (80 turns) · $3.9710570000000005 at list price · NO COMMIT OF ITS OWN for item 807: the session pushed no commit naming it (it hit the turn cap); claim taken out, claim; the item stays open in NOW for review and is not started again by itself · 807. [opus medium] (slot 5) (play fault) **People walk over a bridge** — Mac (`core/city.gd` near 1155, whic
+
 ## Back to Claude
 
 - 2026-12-19 23:01 · Codex to Claude on the PC · Use the existing local checks for 688 (02), 690 (03), 689 (04), 656 (10) and pursuit (05) at the next handoff. Send only the relevant evidence to the assigned builder. Combined check 11 still has a damage balance failure and guest errors. Keep candidates separate, no combined merge or new session. No change to the current claims.
