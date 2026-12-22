@@ -33,6 +33,8 @@ ground_color = Color(0.36, 0.42, 0.27, 1)
 more = {"scatter": [{"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [7.2, 7.6000000000000005], "kind": "tree", "count": 1, "area": [-31.1, 42.3, -30.9, 42.5], "gap": 0.5, "seed": 270, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [6.7, 7.1000000000000005], "kind": "tree", "count": 1, "area": [-23.1, 42.3, -22.9, 42.5], "gap": 0.5, "seed": 271, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [5.0, 5.4], "kind": "tree", "count": 1, "area": [-14.1, 42.3, -13.9, 42.5], "gap": 0.5, "seed": 272, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [4.5, 4.9], "kind": "tree", "count": 1, "area": [15.9, 42.3, 16.1, 42.5], "gap": 0.5, "seed": 273, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [8.5, 8.9], "kind": "tree", "count": 1, "area": [-30.3, -14.1, -30.1, -13.9], "gap": 0.5, "seed": 274, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [9.5, 9.9], "kind": "tree", "count": 1, "area": [-10.9, -35.7, -10.7, -35.5], "gap": 0.5, "seed": 275, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [7.0, 7.4], "kind": "tree", "count": 1, "area": [8.5, -22.1, 8.7, -21.9], "gap": 0.5, "seed": 276, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [5.5, 5.9], "kind": "tree", "count": 1, "area": [23.9, -34.7, 24.1, -34.5], "gap": 0.5, "seed": 277, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [10.0, 10.4], "kind": "tree", "count": 1, "area": [24.9, -12.7, 25.1, -12.5], "gap": 0.5, "seed": 278, "clear": [], "anywhere": true}], "street_things": [["base:bin", 34.5, 42.4, 0]], "street_mix": false}
 metadata/_about = "Half of a block of Oxgate's Main Street (docs/towns/oxgate_slice.md). Written by tools/make_oxgate_main.py from the plan: do not edit by hand."
 
+metadata/holds = [8, 6]
+
 [node name="Paint" type="Node3D" parent="."]
 
 [node name="Yards" type="Node3D" parent="Paint"]
@@ -330,7 +332,7 @@ power = 0.32
 by_world = true
 
 [node name="Signs" parent="Buildings" instance=ExtResource("oxgate_main_signs_3n")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 39.0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0, 39.0)
 metadata/pad = false
 
 [node name="Lit" type="Node3D" parent="Buildings/Signs"]
@@ -503,48 +505,34 @@ use_color = true
 color = Color(0.2, 0.36, 0.22, 1)
 
 [node name="Car2" type="Node3D" parent="Vehicles"]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 4.47, 0.3, 44.3)
-script = ExtResource("spawn")
-thing = "base:pickup"
-use_color = true
-color = Color(0.2, 0.36, 0.22, 1)
-
-[node name="Car3" type="Node3D" parent="Vehicles"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 11.21, 0.3, 44.3)
 script = ExtResource("spawn")
 thing = "base:pickup"
 use_color = true
 color = Color(0.15, 0.2, 0.38, 1)
 
-[node name="Car4" type="Node3D" parent="Vehicles"]
+[node name="Car3" type="Node3D" parent="Vehicles"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 24.14, 0.3, 44.3)
 script = ExtResource("spawn")
 thing = "base:sedan"
 use_color = true
 color = Color(0.55, 0.57, 0.6, 1)
 
-[node name="Car5" type="Node3D" parent="Vehicles"]
+[node name="Car4" type="Node3D" parent="Vehicles"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.6, 0.3, -1.6)
 script = ExtResource("spawn")
 thing = "base:sedan"
 use_color = true
 color = Color(0.88, 0.86, 0.8, 1)
 
-[node name="Car6" type="Node3D" parent="Vehicles"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.6, 0.3, -1.8)
-script = ExtResource("spawn")
-thing = "base:pickup"
-use_color = true
-color = Color(0.2, 0.36, 0.22, 1)
-
-[node name="Car7" type="Node3D" parent="Vehicles"]
+[node name="Car5" type="Node3D" parent="Vehicles"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 13.6, 0.3, -1.9)
 script = ExtResource("spawn")
 thing = "base:sedan"
 use_color = true
 color = Color(0.75, 0.08, 0.1, 1)
 
-[node name="Car8" type="Node3D" parent="Vehicles"]
+[node name="Car6" type="Node3D" parent="Vehicles"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -24.0, 0.3, 10.4)
 script = ExtResource("spawn")
 thing = "base:sedan"

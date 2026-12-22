@@ -28,7 +28,7 @@ for n, block in sorted(M.BLOCKS.items()):
     m = oc.mat("paint_white", "#dcdad2", rough=0.9)
     b = Build("oxgate_main_marks_%d" % n)
     b.first = m
-    for x in (-M.CROSS, M.CROSS):
+    for x in [e * M.CROSS for e in (-1, 1) if block["MID"] + 50 * e in M.plan()[0].STREETS]:      # (none at the rails: no street there)
         for k in range(11):
             b.box((x, TOP - 0.005, (k - 5) * 1.2), (3.0, 0.01, 0.6), m)
     marks = M.kerb_marks(block["MID"])

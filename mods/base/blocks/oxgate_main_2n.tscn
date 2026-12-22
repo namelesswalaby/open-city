@@ -28,8 +28,10 @@
 script = ExtResource("block")
 title = "Main Street, Oxgate, Tenth to Eleventh"
 ground_color = Color(0.36, 0.42, 0.27, 1)
-more = {"scatter": [{"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [5.7, 6.1000000000000005], "kind": "tree", "count": 1, "area": [-15.1, 42.3, -14.9, 42.5], "gap": 0.5, "seed": 170, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [6.9, 7.300000000000001], "kind": "tree", "count": 1, "area": [1.9, 42.3, 2.1, 42.5], "gap": 0.5, "seed": 171, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [6.4, 6.800000000000001], "kind": "tree", "count": 1, "area": [26.9, 42.3, 27.1, 42.5], "gap": 0.5, "seed": 172, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [9.0, 9.4], "kind": "tree", "count": 1, "area": [-22.9, -24.1, -22.7, -23.9], "gap": 0.5, "seed": 173, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [7.0, 7.4], "kind": "tree", "count": 1, "area": [8.5, -31.1, 8.7, -30.9], "gap": 0.5, "seed": 174, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [10.0, 10.4], "kind": "tree", "count": 1, "area": [24.9, -12.1, 25.1, -11.9], "gap": 0.5, "seed": 175, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [6.0, 6.4], "kind": "tree", "count": 1, "area": [-34.1, -17.1, -33.9, -16.9], "gap": 0.5, "seed": 176, "clear": [], "anywhere": true}], "street_things": [["base:hydrant", -34.5, 42.4, 0]], "street_mix": false}
+more = {"scatter": [{"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [5.7, 6.1000000000000005], "kind": "tree", "count": 1, "area": [-15.1, 42.3, -14.9, 42.5], "gap": 0.5, "seed": 170, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [6.9, 7.300000000000001], "kind": "tree", "count": 1, "area": [1.9, 42.3, 2.1, 42.5], "gap": 0.5, "seed": 171, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [6.4, 6.800000000000001], "kind": "tree", "count": 1, "area": [26.9, 42.3, 27.1, 42.5], "gap": 0.5, "seed": 172, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [9.0, 9.4], "kind": "tree", "count": 1, "area": [-22.9, -24.1, -22.7, -23.9], "gap": 0.5, "seed": 173, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [7.0, 7.4], "kind": "tree", "count": 1, "area": [8.5, -31.1, 8.7, -30.9], "gap": 0.5, "seed": 174, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [10.0, 10.4], "kind": "tree", "count": 1, "area": [24.9, -12.1, 25.1, -11.9], "gap": 0.5, "seed": 175, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [6.0, 6.4], "kind": "tree", "count": 1, "area": [-34.1, -17.1, -33.9, -16.9], "gap": 0.5, "seed": 176, "clear": [], "anywhere": true}], "street_things": [["base:hydrant", -35.35, 42.4, 0]], "street_mix": false}
 metadata/_about = "Half of a block of Oxgate's Main Street (docs/towns/oxgate_slice.md). Written by tools/make_oxgate_main.py from the plan: do not edit by hand."
+
+metadata/holds = [8, 5]
 
 [node name="Paint" type="Node3D" parent="."]
 
@@ -388,7 +390,7 @@ power = 0.32
 by_world = true
 
 [node name="Signs" parent="Buildings" instance=ExtResource("oxgate_main_signs_2n")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 39.0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0, 39.0)
 metadata/pad = false
 
 [node name="Lit" type="Node3D" parent="Buildings/Signs"]
@@ -547,57 +549,22 @@ use_color = true
 color = Color(0.15, 0.2, 0.38, 1)
 
 [node name="Car4" type="Node3D" parent="Vehicles"]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -31.95, 0.3, -1.95)
-script = ExtResource("spawn")
-thing = "base:sedan"
-use_color = true
-color = Color(0.55, 0.57, 0.6, 1)
-
-[node name="Car5" type="Node3D" parent="Vehicles"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.85, 0.3, -1.95)
 script = ExtResource("spawn")
 thing = "base:sedan"
 use_color = true
 color = Color(0.55, 0.57, 0.6, 1)
 
-[node name="Car6" type="Node3D" parent="Vehicles"]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -21.15, 0.3, -1.95)
-script = ExtResource("spawn")
-thing = "base:sedan"
-use_color = true
-color = Color(0.55, 0.57, 0.6, 1)
-
-[node name="Car7" type="Node3D" parent="Vehicles"]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -7.65, 0.3, -1.95)
-script = ExtResource("spawn")
-thing = "base:sedan"
-use_color = true
-color = Color(0.55, 0.57, 0.6, 1)
-
-[node name="Car8" type="Node3D" parent="Vehicles"]
+[node name="Car5" type="Node3D" parent="Vehicles"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.85, 0.3, -1.95)
 script = ExtResource("spawn")
 thing = "base:sedan"
 use_color = true
 color = Color(0.55, 0.57, 0.6, 1)
 
-[node name="Car9" type="Node3D" parent="Vehicles"]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 8.55, 0.3, -1.95)
-script = ExtResource("spawn")
-thing = "base:sedan"
-use_color = true
-color = Color(0.55, 0.57, 0.6, 1)
-
-[node name="Car10" type="Node3D" parent="Vehicles"]
+[node name="Car6" type="Node3D" parent="Vehicles"]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 24.75, 0.3, -1.95)
 script = ExtResource("spawn")
 thing = "base:sedan"
 use_color = true
 color = Color(0.55, 0.57, 0.6, 1)
-
-[node name="Car11" type="Node3D" parent="Vehicles"]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 9.4, 0.3, 10.6)
-script = ExtResource("spawn")
-thing = "base:sedan"
-use_color = true
-color = Color(0.88, 0.86, 0.8, 1)

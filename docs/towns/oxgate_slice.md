@@ -179,11 +179,25 @@ Different from the drawing: each alley is 3.8 m nearer the shops, because the ci
 ![Blocks 4 and 5 from above](../../art/map/oxgate_main_4_above.png)
 ![Block 6 from above, the students' shops on the right](../../art/map/oxgate_main_6_above.png)
 ![On foot in block 6](../../art/map/oxgate_main_6_foot.png)
-![Where the building stops for now, at Sixth](../../art/map/oxgate_main_7_end.png)
 
 Stand-ins: the fourplexes are the big Victorian and brick houses, and the shops use the fronts the kit has.
 
-Not in it yet: each shop's own trim and door colours, hours, anyone serving, and the bus.
+**Main from Sixth Street down to Water Street**, blocks 8 to 15 (Windows 666). Main now stands from the highway to where the river's edge will be.
+
+![Block 8: the railroad's signal tower on the right](../../art/map/oxgate_main_8_above.png)
+![The railroad crosses Main](../../art/map/oxgate_main_9_foot.png)
+![Block 10: Beepis' head office, the church, the courthouse behind](../../art/map/oxgate_main_10_above.png)
+![Block 11: the courthouse green and the Fifth Street Building](../../art/map/oxgate_main_11_above.png)
+![Block 12: the bank tower](../../art/map/oxgate_main_12_above.png)
+![Block 13: the movie palace](../../art/map/oxgate_main_13_above.png)
+![Block 14: the lots on both sides](../../art/map/oxgate_main_14_above.png)
+![Block 15: down to Water Street](../../art/map/oxgate_main_15_above.png)
+
+There are no streets beside the railroad: Cherry and Court stop at Mill Street, as the drawing has them. Traffic lights stand at the highway, College Avenue, Mill, Fourth, Second and Water Street. Six cars at most are parked on a square, so the lots look emptier than the drawing.
+
+Different from the drawing: behind the four big buildings the alley is 7.6 m further from Main, past the street lamps, because their backs reach into the old one. The point building stands clear of Market Road, which is the road that was there already.
+
+Not in it yet: the crossing's gates and bell, the train, the courthouse's own bays, and what the big buildings hold inside. Also missing: each shop's own trim and door colours, hours, anyone serving, and the bus.
 
 ## What this changes from the drawings he signed
 

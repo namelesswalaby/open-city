@@ -70,8 +70,9 @@ def side_paint(b, mat, text, centre, right, unit, stroke):
         u0 += 4 + strokes.GAP
 
 
-def signs(name, row, turned):
-    """`turned`: the row looks north, so its west end is on the reader's right."""
+def signs(name, row, turned, where="", boards=(), ends=None):
+    """`turned`: the row looks north (or up its own street), so its west end is on the reader's right. `boards`: words for a
+    big building's own blank boards, [(x, y, z, how wide, text)]. `ends`: which of the row's two ends has nothing against it."""
     oc.reset()
     m = {"face": oc.mat("face", FACE, rough=0.5)}
     m.update({k: oc.mat(k, c, rough=0.7) for k, c in TINTS.items()})
@@ -89,12 +90,15 @@ def signs(name, row, turned):
         unit = strokes.fit(text, wide - 0.6, 0.085)
         strokes.paint(b, tint, text, (x, y, out + 0.13), (1, 0), unit, max(0.045, unit * 0.9))
     m.update({"glass": oc.mat("glass", "#23323b", rough=0.32), "sill": oc.mat("sill", "#cfc8b8", rough=0.9), "wall_paint": oc.mat("wall_paint", "#d8ceb4", rough=0.95)})
-    for s in (row[0], row[-1]):
-        if "corner" in s["model"]:
+    for x, y, z, w, text in boards:
+        unit = strokes.fit(text, w, 0.4)
+        strokes.paint(b, m["wall_paint"], text, (x, y, z), (1, 0), unit, max(0.05, unit))
+    for k, s in enumerate((row[0], row[-1])):
+        if "corner" in s["model"] or not (ends or (True, True))[k]:
             continue
         panes, words = end_wall(s)
         e = (1 if s is row[-1] else -1) * (-1 if turned else 1)         # which way the wall looks, along x
-        x = e * M.LOT
+        x = (s["x1"] if s is row[-1] else s["x0"]) * (-1 if turned else 1)
         for back, y, w, h in panes:
             b.box((x + e * 0.03, y, -back), (0.06, h + 0.24, w + 0.24), m["sill"])
             b.box((x + e * 0.05, y, -back), (0.06, h, w), m["glass"])
@@ -103,11 +107,18 @@ def signs(name, row, turned):
             text, back, y, w = words
             unit = strokes.fit(text, w, 0.6)
             side_paint(b, m["wall_paint"], text, (x + e * 0.02, y, -back), -e, unit, unit * 1.1)
-    b.done("Oxgate, Main Street, %s, the %s side: the names over its shops, west to east: %s." % (name.split("_")[-1], "south" if turned else "north", ", ".join(s["name"] or "to let" for s in row)),
+    b.done("Oxgate, %s, %s: the names over its shops, west to east: %s." % (where or "Main Street", name.split("_")[-1] + (", the %s side" % ("south" if turned else "north") if not where else ""), ", ".join(s["name"] or "to let" for s in row)),
            shots=(("front", 0, 5),), middle=bl((0, 4.0, 0)))
 
 
 ONLY = [int(a) for a in sys.argv[sys.argv.index("--") + 1:] if a.isdigit()] if "--" in sys.argv else []
 for n, block in sorted(M.BLOCKS.items()):
-    for side, row in M.shops(block["MID"]).items() if not ONLY or n in ONLY else ():
-        signs("oxgate_main_signs_%d%s" % (n, side), row, side == "s")
+    if ONLY and n not in ONLY:
+        continue
+    for side, row in M.shops(block["MID"]).items():
+        big = M.bigs(block["MID"], side)
+        walls = [b[6] for b in big] + [b[6] + 2 * M.BIG[k][2] for b in big for k in M.BIG if M.BIG[k][0] == b[1]]       # where a big building stands against the row
+        boards = [(b[2] + x, y, z - b[3] - b[7], w, text) for b in big for x, y, z, w, text in b[5]]
+        signs("oxgate_main_signs_%d%s" % (n, side), row, side == "s", "", boards, [all(abs(w - e) > 0.6 for w in walls) for e in (row[0]["x0"], row[-1]["x1"])])
+    for row in M.rear(block["MID"]):
+        signs("oxgate_main_signs_%d%s%s" % (n, row["side"], row["key"]), row["shops"], row["face"] in "ne", {"n": "Cherry Street", "s": "Court Street", "e": "Fourth Street, on the green", "w": "Fifth Street, on the green"}[row["face"]])
