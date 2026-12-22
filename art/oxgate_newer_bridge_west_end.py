@@ -1,8 +1,11 @@
 """Oxgate newer 615 m river bridge: 7.50 m west town-side land abutment.
 
 Measured in game axes (+X east onto the bridge, -X west onto land, +Y up, +Z south):
-  * Part of the 615.0 m crossing (7.50 m west abutment + twenty 30.00 m spans + 7.50 m east
-    abutment = 615.0 m). Zero (0, 0, 0) sits on the roadway crown at the piece's middle.
+  * Part of the 615.0 m crossing (7.50 m west abutment + eighteen 30.00 m and three 20.00 m spans +
+    7.50 m east abutment = 615.0 m; art/oxgate_newer_bridge_span.py lists them). Zero (0, 0, 0) sits
+    on the roadway crown at the piece's middle.
+  * Stands from x -1397.5 to -1390 on z 4750, tipped 1 in 25 with the approach: its road is at
+    4.70 m at the land end and 5.00 m at the bridge end.
   * Matches the exact 14.50 m asymmetric cross-section (z = -7.25 .. +7.25 m):
       - z = -7.25 .. -6.75 m (0.50 m): north concrete and steel bridge parapet.
       - z = -6.75 .. +3.25 m (10.00 m): two 3.50 m lanes (centre at z = -1.75 m) flanked by
@@ -62,7 +65,13 @@ def build():
         b.box((3.20, -2.075, bz), (0.86, 0.15, 1.15), m["concrete"], solid=True)
         b.box((3.20, -1.98, bz), (0.64, 0.05, 0.84), m["rail_dark"])
     # Backwall behind girder ends (x = +2.35 .. +2.65 m, y = -2.15 .. -0.24 m)
-    b.box((2.50, -1.195, 0.0), (0.30, 1.91, 14.50), m["concrete"], solid=True)
+    b.box((2.50, -1.195, 0.0), (0.30, 1.91, 14.46), m["concrete"], solid=True)
+
+    # The first span's girders carry on over the bearings: their ends, drawn here (the span is only as long as its deck)
+    for gz in (-5.10, -0.20, 4.90):
+        b.box((3.17, -1.12, gz), (1.04, 1.76, 0.22), m["steel_slate"], solid=True)
+        b.box((3.17, -1.93, gz), (1.04, 0.14, 0.58), m["rail_dark"])
+        b.box((3.17, -0.30, gz), (1.04, 0.12, 0.52), m["rail_dark"])
 
     # --- 2. Asymmetric 14.50 m Deck Surfaces (y = 0.00 m) ---
     # Concrete deck structural sub-slab (x = -3.75 .. +3.75 m, y = -0.24 .. -0.02 m)
@@ -121,7 +130,8 @@ def build():
 
     notes = (
         "West town-side land abutment of the 615.0 m newer river bridge (7.50 m along X, 14.50 m "
-        "deck width, roadway top at y = 0.00 m, footing to y = -6.50 m). Carries the asymmetric "
+        "deck width, roadway top at y = 0.00 m, footing to y = -6.50 m). Stands "
+        "at x -1397.5 to -1390, tipped 1 in 25 with the approach. Carries the asymmetric "
         "10.00 m two-lane roadway with 1.50 m shoulders on the north (-Z), 0.50 m concrete "
         "separator barrier with west amber hazard nose, and 3.00 m green walk-and-cycle path on "
         "the south (+Z). Stepped east girder bearing shelf at y = -2.00 m with elastomeric pads, "

@@ -1,11 +1,11 @@
 {
   "model": "oxgate_newer_bridge_west_end",
   "file": "mods/base/models/oxgate_newer_bridge_west_end.glb",
-  "bytes": 47396,
+  "bytes": 55160,
   "blender": "5.3.0",
   "built": "2026-12-22",
   "build_seconds": 0.08,
-  "triangles": 732,
+  "triangles": 876,
   "size_m": [
     7.5,
     18.2,
@@ -23,7 +23,7 @@
     "stripe_white",
     "stripe_yellow"
   ],
-  "notes": "West town-side land abutment of the 615.0 m newer river bridge (7.50 m along X, 14.50 m deck width, roadway top at y = 0.00 m, footing to y = -6.50 m). Carries the asymmetric 10.00 m two-lane roadway with 1.50 m shoulders on the north (-Z), 0.50 m concrete separator barrier with west amber hazard nose, and 3.00 m green walk-and-cycle path on the south (+Z). Stepped east girder bearing shelf at y = -2.00 m with elastomeric pads, flared concrete wing walls, and north lighting feeder cabinet. Solid shape: solid-colonly.",
+  "notes": "West town-side land abutment of the 615.0 m newer river bridge (7.50 m along X, 14.50 m deck width, roadway top at y = 0.00 m, footing to y = -6.50 m). Stands at x -1397.5 to -1390, tipped 1 in 25 with the approach. Carries the asymmetric 10.00 m two-lane roadway with 1.50 m shoulders on the north (-Z), 0.50 m concrete separator barrier with west amber hazard nose, and 3.00 m green walk-and-cycle path on the south (+Z). Stepped east girder bearing shelf at y = -2.00 m with elastomeric pads, flared concrete wing walls, and north lighting feeder cabinet. Solid shape: solid-colonly.",
   "markers": [],
   "parts": [
     {
@@ -35,17 +35,17 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 492,
+      "triangles": 600,
       "roles": [
         "concrete_dark",
         "concrete",
         "rail_dark",
+        "steel_slate",
         "shoulder",
         "asphalt",
         "path_green",
         "stripe_yellow",
         "stripe_white",
-        "steel_slate",
         "reflector"
       ]
     },
@@ -58,7 +58,7 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 240,
+      "triangles": 276,
       "roles": [
         "concrete"
       ]
