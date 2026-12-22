@@ -317,12 +317,12 @@ A 2016 city, and its ordinary buildings are still a kit. We read 9,186 of its mo
 | Wall tile, second version | 6 / 34 / 91 | 25 / 40 / 150 m |
 | Wall tile, third version | 4 / 18 / 50 | 150 m, then gone |
 
-- **One or two draws a tile**, and one style's tiles make a whole street of buildings. One 47-style city is closer to our plan than it sounds: Oxgate needs perhaps four styles.
+- **One or two draws a tile**, and about 30 tiles make a whole style of building.
 - **Beyond the tiles, merged buildings.** 49 large meshes each hold the buildings of an area about 380 m across, in the middle 8,515 triangles, or 3,725 in the simpler version, with 3 draws. They look like what takes over at 150 m, but only 375 of the 647 map squares with wall tiles also hold one, so that is likely and not proven. [I]
 - **Signs** are 178 triangles in the middle, swap at 20 m and are gone at 150 m.
 - **Murals and painted grime are flat**: 2 triangles each. Big murals stay to 1,000 m, small grime goes at about 100 m.
 - **A car** is about 30,000 triangles close up and swaps at 20, 30, 45 and 90 m before going at 300 m.
-- **Light is baked in squares too.** Each 128 m square has its own file of stored light, about 1.1 MB, 3.3 GB for the map. That is how shade under an awning looks right without a live light. We could store far less: one value a corner in the model does the same job for a fixed sun.
+- **Light is baked in squares too.** Each 128 m square has its own file of stored light, about 1.1 MB, 3.3 GB for the map. That is how shade under an awning looks right without a live light. We could store far less by painting only the soft shade that never moves, such as under an awning or in a corner, into the model. The sun's own shadow has to stay live.
 
 These distances are the ones written in the files. The game's quality settings may stretch them.
 
