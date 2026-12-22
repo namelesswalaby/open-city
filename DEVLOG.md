@@ -80643,6 +80643,30 @@ What casts the sun's shadows was counted too, 645 draws: buildings 427, cars 136
 **Backlog.** Weft, Warp and Cooper Streets with the housing office and the Warp Street bar; Mill Park and the mill school; Finch, Reed, Carder and Heron to the south; Back Lane, Elder Lane and North School. The fourplex, row and flats lots, once their models are painted.
 
 
+## Windows 699 (2026-12-22 15:32): Oxgate's north side goes south to Cooper Street, and the lots that waited have fourplexes and flats
+
+*Written by a builder for Claude, on the Mac.*
+
+**What changed.** On the branch `oxgate/north-side`. The third piece.
+
+- **Weft, Warp and Cooper Streets**, and the ends of Canal, Beamer, Loom, Mill and Spindle Streets: 39 squares. People live on both sides of the west mile road as far as Cooper Street. Mill Street stops short at the works' trees, as the plan has it.
+- **The Warp Street bar and the Beepis housing office**, each with its lot. The second corner has its own painted bar now, not the kit's tavern, and the flat over it is walked into from Corner Street.
+- **Fourplexes stand on the lots that waited for them**, in all three pieces: 31.
+- **Five blocks of flats**: the old textile mill on Cooper Street, the old hospital on Weft Street, and three garden blocks. **The drawing gives way in one thing**: the painted flats are 60 to 73 m wide and the drawn lots 52, so each takes the lot next door too. A lot for flats that none fits has two fourplexes. Rows of five are still grass, 22 lots, until that model is painted.
+- **The farm road's corner with Station Street is opened** from 45 to 51 degrees, by one more place 5 m off the straight line.
+- `tools/oxgate_painted.py` remembers what it worked out for the whole town: the same paintings, in one minute and not in many.
+
+**Verified.** All three pieces: 73 squares, 615 homes in 289 houses and 5 blocks of flats, 312 marked bays, 289 drives, 613 models, 233,608 triangles in 1,937 surfaces. `OXGATE_NORTH: PASS`, and FAIL for each of eight made faults, two of them new: a lamp before a door, and a drive that runs on to a square nobody lays. `WAYS: PASS`. `SECTION oxgate: PASS`. The load check: `LOAD fixed=311 roaming=77`, no errors, exit 0. In the game, `OXGATE_NORTH_WALK: PASS` over 73 squares: into every home, shop, hall and block of flats, and out of every drive. The opened bend, driven both ways: `OXGATE_BEND: PASS`, at most 2.6 m from the middle of a road paved 3.5 m a side.
+
+**A check that could not fail.** The walk along the pavements (N5) swept a person at the path's own height, which is up to 28.9 m from the ground's: it met nothing because there was nothing there. The river flats' builder found the same lines in his. It goes by the ground now, over all three pieces, and nothing stands on a pavement. The four faults last seen to fail on the first piece, `foot`, `shut`, `post` and `arm`, fail again, each in its own part.
+
+**Found on the way.** A drive opened on one of the marker posts a country road has every 100 m; such a drive goes to the other side of its lot now, and the offline check refuses one. The first version of this piece had lost the homes on the north mile road without a word: every lot that is left out is counted with its reason now.
+
+**Not verified.** No picture from the game, no frame time or draws. Every run was headless, with traffic and walkers off in the walk and the drive. A guest.
+
+**Backlog.** Mill Park and Mill School; the streets over the mile road; Back Lane, Elder Lane and North School; the old village market's lot; rows of five and the school flats, once they are painted. Station Street past the farm road, once there is a station.
+
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:19 when written, to Dave, asked whether all the walk-in shops on Main should get real glass, after seeing a painted window beside a real one: "Yes, all of them".
