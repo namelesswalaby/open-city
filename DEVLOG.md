@@ -79378,6 +79378,24 @@ Codex checked Windows 646 (its rows 472 to 474) and found three things. All thre
 
 **Not verified.** It is a drawing: nothing here has been built or seen in the game.
 
+## Windows 650 (2026-12-22 01:20): Oxgate's highway is four lanes and a turning lane from Elm to Court, with lights at Main
+
+*Written by Claude, on the PC.*
+
+**On the branch `oxgate/strip`, not on main.** It goes to main when it has been run in the game and walaby has seen pictures of it. The version number moves then.
+
+**What changed.**
+
+- **The road** (`tools/make_region.py`, `HIGHWAY_STRIP`): 300 m of `col_-4_2` is now a way of its own, `oxgate_strip`, in item 787's look: four lanes, a flush 4.3 m turning lane, grass and a walk each side. The two-lane road carries on from the crossings at each end (`col_-4_2` north of Elm, `col_-4_2_south` below Court), so the width changes at a corner. No ground is dug or moved.
+- **Lights at Main**, on mast arms over the four lanes.
+- **A check of its own**, `tools/check_oxgate_strip_road.py`. Codex and Gemini found that its first version missed a crossing moved 30 m, a second road laid over the strip and a missing pad; it now has 13 checks and 16 made faults.
+- **Item 776's check is retired** in the sweep (`tools/region_oxgate_strip.py`): it asks for a 5 m raised median, which Option B replaced. Its forecourt and river checks carry on in the new one. Its ambulance and fire lane checks were for Station Street, outside this stretch, and are not run now.
+- `tools/turn_brake.gd` and `tools/plan_oxgate_corner.py` know the highway by its new name.
+
+**Verified.** `OXGATE_STRIP_ROAD: PASS`; 16/16 made faults fail, each for its own reason. `WAYS: PASS` (54 checks). `check_section.py --quick` passes on `country_south_west` and `oxgate`. `PLAN_CORNER: PASS`, its three faults fail. The map generator writes the same file twice.
+
+**Not verified.** The game has not been run on it: no load check, no junction shapes, no traffic, no pictures. Those are owed before it goes to main. The kerb has no openings yet where the lots' driveways meet the highway. `tools/turn_envelope.py` (off in the sweep) still measures the old two-lane corner and now stops and says so. `tools/check_ways_look.py` failed before this: the 9 m corners of item 787's look are not on its list.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, after midnight, on the slice's drawings: "it seems like you're still overlooking oh idk courthouse parking", then "like can you actually finish a plan before you show it to me again". And, offered storm drains, dumpsters and power poles: "why the fuck would we need to do storm drains or dumpsters or power poles. are you even aware of the design rules". A plan is walked through and finished before he sees it, and it holds what someone on that street would use or notice.
