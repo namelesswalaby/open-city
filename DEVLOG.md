@@ -80301,6 +80301,27 @@ Tools only, so the game's version stays as it is. walaby, 2026-12-22, on the fou
 
 **Backlog.** Unchanged. Placing the line in Oxgate is the PC's, on `oxgate/town`.
 
+## Iteration 833 (2026-12-22 11:31): people walk over a bridge, the west bridge, one way first (item 807)
+*Written by Claudia, on the Mac.* Version 0.1.789.
+
+Run 1 of item 807 wrote this code and its check, but hit its turn cap before the check had ever passed, and nothing was pushed. It had picked the south bridge, where both of its walkers stood still on the south approach for 400 s. This run found why: the two slip roads to the east-west road meet that bridge at its south end, and the footway ran straight through their lanes, where a walker's lane guard (`core/npc.gd` `_lane_look`) turns them aside. Nobody may cross a slip road on foot (`city.NO_FOOT_KINDS`), so that bridge cannot be walked end to end as the map stands.
+
+**What changed.**
+- `core/city.gd` `bridge_walks`: a way named in `mods/*/people/footways.json` "bridges", with a deck and a look that draws a pavement, gets a footway down each pavement, at the deck's top and kerb on the deck and on the land off it. Each footway's ends are drawn back to the pavement line of the street it meets, so the walkers' network joins it to the block pavements. It is handed out with the pavements (`pavement_loops`) while a square at either end is alive. New: `_walk_pieces` cuts a footway where another road's lanes cross it, 2 m back from each side, so the network joins the pieces as a crossing (where a walker looks for traffic). On the west bridge nothing crosses, so each side is one piece.
+- `core/ways.gd` `deck_under`: the deck's top over a place, or none. `city.walk_ground` stands a walker on the deck, not the river bed, where their footway is at the deck's height (`mods/base/scripts/ambient.gd` `_put_walker`).
+- `mods/base/people/footways.json`: `"bridges": ["west_bridge"]`, z -450 from x -750 to -1350, over the river west of the city. It is an avenue (avenue_suburb) with no slip road at either end, already on the map.
+- `tools/bridge_walk.gd`, the check `bridgewalk` (host and guest, in `tools/sweep.json`; break `--bridgewalk-break=joint`, which draws the footway ends 60 m back off the pavements).
+
+**Verified.**
+- Load check: `LOAD fixed=311 roaming=75`, PASS (20 s).
+- `bridgewalk` with the guest: **PASS** in 239 s. The run counted 2 footways, both handed out, with 396 places over the deck, at most 0.11 m off its top. All 4 ends joined to the block pavements by an 18.2 m route (40 at most). One person was sent as an errand from the east end to the west end on a route the network found: 155 places, 619 m, over the deck. They got to the far pavement in 392 s, with 0.0% of that time in a road's lanes and at most 0.13 m under the deck's top. The guest saw people on the footway at the deck's height (5 s needed) and none under it or in the water (0.0 s).
+- With the joint broken (`--break=bridgewalk`), it FAILs in 28 s: "joint, walked".
+- On the south bridge, the same code FAILed "walked": no route, because the gap at the slip road was refused by `no_foot_between`. The check now names the bridge it walks.
+
+**Not verified.** The other direction (west to east) has no check of its own yet. The guest's look counts any person on the footways, not one sent each way. No check here covers the item's "broken-joint fault" in play (a player pushing a walker off the deck, or a car on the pavement). Oxgate's bridge at Main (`docs/towns/oxgate_traps.md` 7) is not on the map yet; it needs only its name added under "bridges" once it is. Other walker checks (`walkabout`, `errands`, `kerb_step`) were not rerun here; the sweep reruns them. The look on the PC was not checked.
+
+**Backlog.** Item 807 run 2, its second push: the walk back the other way, west to east, in the same check; and the item's broken-joint fault. The south and east bridges stay unwalked: slip roads meet them, and nobody crosses a slip road on foot.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:19 when written, to Dave, asked whether all the walk-in shops on Main should get real glass, after seeing a painted window beside a real one: "Yes, all of them".

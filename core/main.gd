@@ -1254,6 +1254,11 @@ func _ready() -> void:
 			var road_walk_tool: Node = load("res://tools/road_walk.gd").new()
 			add_child(road_walk_tool)
 			road_walk_tool.run(self)
+		elif arg == "--bridgewalk" or arg == "--bridgewalk=guest":   # check, both halves (host and a guest): people walk over the west bridge, joined to the pavements at both ends (tools/bridge_walk.gd; item 807), then quit
+			var bridge_walk_tool: Node = load("res://tools/bridge_walk.gd").new()
+			bridge_walk_tool.name = "BridgeWalkTool"
+			add_child(bridge_walk_tool)
+			bridge_walk_tool.run(self)
 		elif arg == "--pavewalk":        # check: Stanehollow's people walk on its pavements, not the road's shoulder, on region.json (tools/pave_walk.gd; item 249), then quit
 			var pave_walk_tool: Node = load("res://tools/pave_walk.gd").new()
 			add_child(pave_walk_tool)

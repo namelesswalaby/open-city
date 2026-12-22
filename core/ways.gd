@@ -860,6 +860,35 @@ func deck_top(id: int, x: float, z: float) -> float:
 	return lerpf(s[4], s[5], t) + deck_lift
 
 
+## Item 807: the top of the highest deck whose paving (its pavements too) is over a place, or NAN where none is.
+## A walker put on a bridge's footway stands here, not on the land under it (mods/base/scripts/ambient.gd).
+func deck_under(x: float, z: float) -> float:
+	var k := Vector2i(roundi(x / city.cell_size), roundi(z / city.cell_size))
+	if _grid.get(k) == null:
+		_make_grid(k)
+	var g: Array = _grid.get(k, [])
+	if g.is_empty():
+		return NAN
+	var cs: float = city.cell_size
+	var n := int(cs / BUCKET)
+	var here: PackedInt32Array = g[clampi(int((z - (k.y - 0.5) * cs) / BUCKET), 0, n - 1) * n + clampi(int((x - (k.x - 0.5) * cs) / BUCKET), 0, n - 1)]
+	var best := NAN
+	var p := Vector2(x, z)
+	for id in here:
+		if id >= seg.size() or seg[id][7] < 0.5:
+			continue
+		var s := _ready_seg(id)
+		var a := Vector2(s[0], s[1])
+		var d := Vector2(s[2], s[3]) - a
+		var w: Dictionary = list[seg_way[id]]
+		if p.distance_to(a + d * clampf((p - a).dot(d) / maxf(d.length_squared(), 0.0001), 0.0, 1.0)) > float(w["width"]) * 0.5 + outside(str(w["kind"])):
+			continue
+		var top := deck_top(id, x, z)
+		if is_nan(best) or top > best:
+			best = top
+	return best
+
+
 ## Is the stretch between two junctions a deck?
 func is_deck(a: Vector2i, b: Vector2i) -> bool:
 	var id: int = edges.get(city._road_key(a, b), -1)
