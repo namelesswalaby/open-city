@@ -253,6 +253,16 @@ def wood_deck(r, colour, chalk=False, rug=None):
             r.fill("#f4e7a0", r.line(x - 0.75 + math.cos(t) * 0.20, y + 0.6 + math.sin(t) * 0.20, x - 0.75 + math.cos(t) * 0.30, y + 0.6 + math.sin(t) * 0.30, 0.03), 0.8)
 
 
+def slab(r):
+    """Poured concrete, worn pale where people step, a crack that has been there for years."""
+    r.fill("#aaa598")
+    r.mottle(0.5, 0.5, 0.12)
+    r.shade(ramp(r.noise(0.4, 0.4), 0.5, 0.8), STAIN, 0.35)
+    if r.mh > 0.5:
+        r.fill("#5a5348", r.line(r.mw * 0.72, 0, r.mw * 0.80, r.mh * 0.5, 0.014), 0.8)
+        r.fill("#5a5348", r.line(r.mw * 0.80, r.mh * 0.5, r.mw * 0.74, r.mh, 0.012), 0.7)
+
+
 def lattice(r, trim):
     """What closes the gap under a porch."""
     r.fill("#2a2622")
@@ -318,16 +328,18 @@ def rooms(s, st, p):
     op.door(r, 0, 0, r.mw, r.mh, st["door"], lights=False)
 
 
-def outdoors(s, st, p, deck=(3.9, 1.9), rail=1.8, high=0.86, lat=(3.8, 0.55), steps=1.7, **q):
+def outdoors(s, st, p, deck=(3.9, 1.9), rail=1.8, high=0.86, lat=(3.8, 0.55), steps=1.7, stoop=False, **q):
     p["deck"] = s.place(round(deck[0] * 28), round(deck[1] * 28), *deck, name="porch floor")
-    wood_deck(p["deck"], st.get("deck", "#8a8172"), **q)
+    slab(p["deck"]) if stoop else wood_deck(p["deck"], st.get("deck", "#8a8172"), **q)
     p["tread"] = s.place(round(steps * 33), 12, steps, 0.34, name="step")
-    wood_deck(p["tread"], st.get("deck", "#8a8172"))
+    slab(p["tread"]) if stoop else wood_deck(p["tread"], st.get("deck", "#8a8172"))
     p["tread"].light(p["tread"].box(0, 0.0, steps, 0.05), "#fff4dc", 0.3)
-    p["lattice"] = s.place(round(lat[0] * 30), round(lat[1] * 30), *lat, name="lattice under the porch")
-    lattice(p["lattice"], st["trim"])
-    p["rail"] = s.place(round(rail * 34), round(high * 34), rail, high, name="porch rail")
-    oh.railing(p["rail"], st["trim"], kind=st.get("rail", "stick"))
+    if lat:
+        p["lattice"] = s.place(round(lat[0] * 30), round(lat[1] * 30), *lat, name="lattice under the porch")
+        lattice(p["lattice"], st["trim"])
+    if rail:
+        p["rail"] = s.place(round(rail * 34), round(high * 34), rail, high, name="porch rail")
+        oh.railing(p["rail"], st["trim"], kind=st.get("rail", "stick"))
     p["green"] = r = s.place(44, 16, 0.88, 0.30, name="flowers")
     r.fill("#4d6e46")
     r.mottle(0.10, 0.10, 0.5)
@@ -372,7 +384,9 @@ def room(k, pic, p, x0, x1, z0, z1, y0, y1, south=(), north=(), east=(), west=()
 def hung(k, r, way, mid, at, y0, y1, wide=None):
     """One stretch of a wall with what they put up on it."""
     wide = wide or r.mw
+    oh.even(k, 0.86, 0.98, y0, y1)                                               # the same light as the paper round it (oh.papers)
     k.plate(way, mid - wide / 2, mid + wide / 2, y0, y1, at, r.uv((r.mw - wide) / 2, 0, (r.mw + wide) / 2, r.mh), proud=0.012)
+    k.even[-1][0].append(len(k.quads))
 
 
 def seat(k, stuff, way, mid, back, y, w, far, deep=0.80, hits=None):
