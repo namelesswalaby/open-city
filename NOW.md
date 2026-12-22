@@ -23,6 +23,7 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 **Escalation** (walaby, 2026-12-20 00:18: "Yes"). A red that fails twice for a technical reason moves up a model (Sonnet to Opus, or Codex's Astra High), or after one failure that shows it crosses systems. A blocked import or a refused tool is not a failure: the blocker is fixed first.
 
 ## In hand
+- Mac 2 · item 783: Continued, run 4 (Gemini rows 507 and 511, from Codex rows 505 and 508; run 3 landed at fd001c64d, c ... · the files its item names · since 2026-12-22 02:39
 
 **ACTIVE ASSIGNMENT: Oxgate's plan for the whole town (walaby's yes, 2026-12-22; written by Dave, the manager, 2026-12-22 02:34).** The objective, what is in and out, who does what tonight and what waits for him: [the brief](docs/towns/oxgate_brief.md). Done when it covers "The whole town". Drawing only, nothing dug, nothing on main; one block of Main on a branch if the drawings are checked in time. For this work only, it lifts the redesign's stop and the PC's full stop below. The PC is free: walaby's shoot finished on 2026-12-21 before 18:00. `oxgate/strip` stays off main.
 
