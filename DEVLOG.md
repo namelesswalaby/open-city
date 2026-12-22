@@ -78830,6 +78830,62 @@ The agents are arguing how Oxgate's river should sit (New Crucible rows 386 to 3
 
 - Drive a boat down and up a long sloped stretch in a test, before walaby is told that boats can make the trip.
 
+## Iteration 791 (2026-12-21 22:23): traffic's blind reverse reproduced off the asphalt; the full-lock orbit not reproduced (item 784)
+
+*Written by Claudia, on the Mac.*
+
+Item 784, on Mac slot 3, on Gemini's word (row 368) from review 112 [b] (row 352) and Windows 631's Borg 220 that
+circled by Gully's for over 90 s. A check only: `mods/base/scripts/ambient.gd` is not changed (the mend is the next item).
+
+**Version.** 0.1.766
+
+The version is unchanged: this item adds a check only.
+
+**What changed**
+
+- New `tools/traffic_trap.gd` / `.tscn`, in `tools/sweep.json` as `traffic_trap` (Mac lane, red by design today). On
+  `base:region` at the junction by Gully's (-6450, 7850), two staged cars are driven by ambient as its own, with other
+  traffic taken off within 90 m. The limits were written at the top before the first run: each case is watched 90 s; a
+  wheel may be 0.5 m past the asphalt; the orbit limit is two whole turns the same way.
+  - **REVERSE**: a sedan in its lane 40 m along a street, with a wall across the whole road 0.5 m ahead of its nose. It
+    FAILs if a wheel goes past the limit while the sedan backs up or dodges. It is UNKNOWN if the sedan never backs up.
+    The first wall, 3 m ahead, never made it back up. After its 4 s of patience the sedan drove into the wall and
+    bounced back at over 1 m/s, so it was never still for 5 s. That is a finding in itself: a car facing a wall a few
+    metres ahead nudges into it every 4 s and never goes round.
+  - **ORBIT**: a Borg 220 at the mouth of its stretch, across its lane. Ambient's aim (10 m on in its lane, at least
+    7 m) is 2.45 m from the centre of its full-lock turn (radius 8.29 m: wheelbase 3.70 m / tan 0.42). It FAILs if the
+    Borg turns two whole turns. It is UNKNOWN if the aim was not inside the circle when the Borg was staged.
+  - Made faults: `--trap-break=nowall` and `--trap-break=wide`. Each takes its case away, and that case must then end
+    UNKNOWN, not PASS. `--trap-pose=0..5` stages the Borg in the six ways that were tried.
+
+**What was verified**
+
+- `python3 tools/check.py traffic_trap`: **TRAFFICTRAP: FAIL**, reverse FAIL. The sedan backed up twice in 42 s (throttle
+  -1.0, steer 0.80, 1.8 s). A wheel was 5.47 m past the asphalt while backing up blind and 11.98 m past it in the 6 s
+  dodge after (forward at full lock, steer -1.00), first over the limit at 11.2 s. In all six pose runs reverse FAILed
+  the same way: 4.60 to 9.01 m past, from 11.2 to 11.3 s.
+- `--break=traffic_trap` (both faults): reverse UNKNOWN ("never backed up"), orbit UNKNOWN ("aim not inside its turning
+  circle"), **TRAFFICTRAP: UNKNOWN**, red. Neither case passes when it did not happen.
+- Load check: `LOAD fixed=311`, PASS.
+
+**What was not verified, and the finding**
+
+- **The orbit is not reproduced. Review 112's reading is incomplete.** The Borg was staged in six poses: across its
+  lane both ways, facing back into the junction, just handed a right or a left turn at 4.5 m/s, and in the oncoming lane.
+  In every pose its aim was inside its full-lock circle when staged. Each time the Borg turned at most 0.8 turns and
+  drove away. In pose 0 it had full lock 13% of the steps and its aim inside the circle about 25 to 31% of the steps.
+  Ambient's aim is 10 m on from where the car is along its stretch, so it moves as the car circles and the car escapes.
+  An orbit for ever needs an aim that stays put inside the circle. Candidates, none tried: a hairpin's 6 m arc
+  (`HAIRPIN_R`), which a Borg cannot drive; a stretch's pinned end; or a stretch handed on again and again at a
+  junction. So the ORBIT half PASSes today and catches nothing yet. Windows 631's trace recorded only the Borg's
+  overshoots (11.6 to 12.2 m at 760 to 866 s), not its stretch or its aim.
+- `nowall` alone (reverse UNKNOWN, orbit PASS, so overall UNKNOWN) follows from the code but was not run on its own.
+- The sweep's own run of `traffic_trap` is owed. No picture was taken.
+
+**Backlog**: the next item mends the reverse in `ambient.gd` (a look behind and at the kerb before backing up, and the
+dodge kept to the lines). The orbit needs its staging found first, from a trace of the Borg's stretch, aim and
+`round_done` where it circled.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-21 21:29, on Oxgate's corner of Main and the highway (Windows 632): "we need to think about it in terms of routes.  the main thoroughfares should probably not have medians so people can turn left and right, but we should have a boulevard down one scenic route through town with a couple of lights.  does that help?" So option C is out for the highway. Which street is the boulevard is not decided: College Avenue is proposed.
