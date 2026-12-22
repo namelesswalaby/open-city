@@ -1972,6 +1972,8 @@ static func find_spot(space: PhysicsDirectSpaceState3D, def: Dictionary, xform: 
 		if not space.intersect_shape(q, 1).is_empty():
 			continue
 		if flies:
+			if OS.get_cmdline_user_args().has("--spawn-break=short"):    # made fault (tools/spawn_spot.gd): the aircraft's step falls 3 m short, back into the wall
+				at -= back * 3.0
 			return Transform3D(xform.basis, at)
 		# Clear is not enough: 1 m over a low wall or a crash barrier the boxes touch nothing, and
 		# the car came down astride it and fell off nose first. Under all four corners, ground

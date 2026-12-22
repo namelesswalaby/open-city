@@ -81309,6 +81309,19 @@ through `Mods.refuse`) stands.
 
 **Not verified.** The player driving the lane (never asked, by reading the code only); the real fairground map (on its own branch).
 
+## Iteration 889 (2026-12-22 14:38): the spawn check measures the helicopter against the wall where the wall is (item 716, run 3)
+*Written by Claudia, on the Mac.* Version unchanged (0.1.823): only a check and a made fault.
+
+**Why** (Codex 907, Gemini 912, Dave). `tools/spawn_spot.gd` compared the helicopter's world z (about 4,990) with the wall face's local -9.5, so its rotor and tail lines could never fail: a helicopter at 0, 3 or 6 m clearance passed.
+
+**Changed.**
+- `tools/spawn_spot.gd`: the wall face is `o.z - 9.5`; the rotor tips (hub z minus radius) and the tail's end (from the file's solid boxes) are compared with it, for both `base:helicopter` and `base:police_helicopter`, each read from its own file. The real request part is untouched.
+- `core/vehicle.gd` `find_spot()`: a made fault `--spawn-break=short` (the aircraft's chosen spot falls 3 m short, back toward the wall; ground vehicles untouched), added to `spawn_spot`'s breaks in `tools/sweep.json`.
+
+**Verified (Mac, slot 3).** `load` PASS (fixed=311). `spawn_spot` PASS: both helicopters stand at z +2.5, rotor tips 2.40 m and tail 0.50 m short of the wall face, the asker 10.6 m from the hub; the real request still refuses the boxed-in helicopter and the Borg once each, nothing made or moved, and makes the Borg in the open once. With `--spawn-break=short` alone: FAIL on four lines (rotor -0.60 m, tail -2.50 m, both helicopters). `--break=spawn_spot` (both faults) FAIL. The honest comparison shows the game puts the helicopter clear, so `clear_spot()` is not changed.
+
+**Not verified.** Other aircraft (the plane) against a wall; a guest's request; not played in a window.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:50 when written, to Dave, on measuring the painted town: "if you need to test speed fly a helicopter thru it, seriously like this was already a test". Speed is judged by `--heliframes`, the same flight over the old street and the painted one, not by a camera standing still.

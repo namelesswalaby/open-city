@@ -10,7 +10,9 @@ extends Node
 ## refused with one line to the asker, nothing made and nothing moved; a Borg in the open is made,
 ## once, with no line, and stays put through a refusal after it. Ends with SPAWNSPOT: PASS or FAIL.
 ## Faults, each must FAIL: --spawn-unclear (a spot is always returned, the old behaviour),
-## --spawn-break=quiet (refused in silence), --spawn-break=anyway (told, then made all the same).
+## --spawn-break=quiet (refused in silence), --spawn-break=anyway (told, then made all the same),
+## --spawn-break=short (an aircraft's step falls 3 m short, its rotor back in the wall; item 716 run 3:
+## the wall was compared in its local z with the world's z, so a rotor in the wall passed).
 
 const Vehicle := preload("res://core/vehicle.gd")
 var main: Node
@@ -72,25 +74,27 @@ func run(m: Node) -> void:
 	await get_tree().physics_frame
 	await get_tree().physics_frame
 	var space: PhysicsDirectSpaceState3D = main.get_world_3d().direct_space_state
-	var heli: Dictionary = Mods.defs["base:helicopter"]
 	var borg: Dictionary = Mods.defs["base:borg_220"]
-	var rotor: Dictionary = heli["flight"]["rotor"]
-	var rad := float(rotor.get("radius", 0.0))
-	var hub_z := float(rotor.get("hub", [0, 0, 0])[2])
-	var tail := 0.0                                                   # how far the tail reaches back (-z), from the file's solid boxes
-	for sb in heli.get("solid", []):
-		tail = minf(tail, float(sb["pos"][2]) - float(sb["size"][2]) * 0.5)
-	_ok(rad >= 4.0, "the helicopter's file gives its rotor (%.1f m of blade)" % rad)
 	var player := o + Vector3(0, 0, 8)
-	# A helicopter aimed at the wall's foot, the asker 18 m back.
-	var xf := Transform3D(Basis(Vector3.UP, 0.0), o + Vector3(0, 1, -9.5))
-	var s = Vehicle.find_spot(space, heli, xf, player, 12.0, fault)
-	_ok(s is Transform3D, "helicopter at the wall is given a spot (%s)" % str(s))
-	if s is Transform3D:
-		var z: float = (s as Transform3D).origin.z
-		_ok(z + hub_z - rad > -9.5, "its rotor tips (%.2f) are short of the wall face (-9.5)" % (z + hub_z - rad - o.z))
-		_ok(z + tail > -9.5, "its tail's end (%.2f) is short of the wall face" % (z + tail - o.z))
-		_ok(player.z - (z + hub_z) > rad, "the asker (%.2f m from the hub) is outside the rotor" % (player.z - (z + hub_z)))
+	var face := o.z - 9.5                                             # the wall's face, in the world (Dave, run 3: not the local -9.5)
+	for id in ["base:helicopter", "base:police_helicopter"]:
+		var d: Dictionary = Mods.defs[id]
+		var rotor: Dictionary = d["flight"]["rotor"]
+		var rad := float(rotor.get("radius", 0.0))
+		var hub_z := float(rotor.get("hub", [0, 0, 0])[2])
+		var tail := 0.0                                               # how far the tail reaches back (-z), from the file's solid boxes
+		for sb in d.get("solid", []):
+			tail = minf(tail, float(sb["pos"][2]) - float(sb["size"][2]) * 0.5)
+		_ok(rad >= 4.0 and tail < -2.0, "%s: its file gives the rotor (%.1f m of blade) and the tail (%.1f m back)" % [id, rad, tail])
+		# Aimed at the wall's foot, the asker 18 m back.
+		var xf := Transform3D(Basis(Vector3.UP, 0.0), o + Vector3(0, 1, -9.5))
+		var s = Vehicle.find_spot(space, d, xf, player, 12.0, fault)
+		_ok(s is Transform3D, "%s at the wall is given a spot (%s)" % [id, str(s)])
+		if s is Transform3D:
+			var z: float = (s as Transform3D).origin.z
+			_ok(z + hub_z - rad > face, "%s: its rotor tips (%.2f m clear) are short of the wall face" % [id, z + hub_z - rad - face])
+			_ok(z + tail > face, "%s: its tail's end (%.2f m clear) is short of the wall face" % [id, z + tail - face])
+			_ok(player.z - (z + hub_z) > rad, "%s: the asker (%.2f m from the hub) is outside the rotor" % [id, player.z - (z + hub_z)])
 	# A Borg aimed at the player's feet: its whole length must stay clear, or be refused.
 	var feet := Transform3D(Basis(Vector3.UP, 0.0), player + Vector3(0, 1, -1.0))
 	var b = Vehicle.find_spot(space, borg, feet, player, 12.0, fault)
