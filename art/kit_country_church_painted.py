@@ -107,6 +107,7 @@ def tower_face(w, front):
         r.fill(ST["trim"], r.box(x - 1.12, FL, x + 1.12, FL + 2.74))
         r.fill(ST["trim"], r.poly([(x - 1.2, FL + 2.72), (x + 1.2, FL + 2.72), (x, FL + 3.45)]))
         r.fill("#c9c4b4", r.poly([(x - 0.86, FL + 2.80), (x + 0.86, FL + 2.80), (x, FL + 3.28)]))
+        r.fill("#2a1e16", r.box(x - 0.90, FL, x + 0.90, FL + 2.50))                  # the open door, for the far copy (cut out up close)
         lancet(r, x, 5.40, 7.40, 1.05)
     else:
         lancet(r, x, 5.60, 7.10, 0.60)
@@ -242,7 +243,7 @@ def ring(k, uv, cx, cz, profile, sides, inward=False):
 def outside(k, p, far):
     tr, sk = p["trim"].uv(), p["skirt"]
     for way, at in (("west", W), ("east", E)):
-        p[way].flat(k, at, N, S, FL if far else 0.0, EAVE)
+        p[way].flat(k, at, N, S, 0.0, EAVE)
     f, b = p["fgable"], p["rgable"]
     f.holed(k, S, () if far else [ARCH], a=W, b=-TX, bottom=0.0, top=EAVE)
     f.holed(k, S, () if far else [ARCH], a=TX, b=E, bottom=0.0, top=EAVE)
@@ -257,7 +258,7 @@ def outside(k, p, far):
     oh.gable_roof(k, p["roof"], p["trim"], "z", 0.0, -8.45, 8.45, 5.48, 4.564, 8.56, thick=0.16, far=far, board=0.24)
     # the tower
     t, ts = p["tfront"], p["tside"]
-    t.holed(k, TZ1, () if far else [DOOR], bottom=0.0 if not far else FL, top=SHAFT)
+    t.holed(k, TZ1, () if far else [DOOR], bottom=0.0, top=SHAFT)
     k.west(S, TZ1, FL, SHAFT, -TX, ts.uv(S, TZ1, FL, SHAFT))
     k.east(S, TZ1, FL, SHAFT, TX, ts.uv(S, TZ1, FL, SHAFT))
     k.north(-TX, TX, EAVE, SHAFT, S, ts.uv(S, TZ1, EAVE, SHAFT))
