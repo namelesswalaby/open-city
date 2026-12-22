@@ -80618,6 +80618,31 @@ What casts the sun's shadows was counted too, 645 draws: buildings 427, cars 136
 **Backlog.** Piece 2, west to Beamer Street with the church hall. Then Weft, Warp and Cooper Streets, the park and the schools, and the lanes to the north.
 
 
+## Windows 698 (2026-12-22 14:26): Oxgate's north side goes west to Beamer Street, with the church hall
+
+*Written by a builder for Claude, on the Mac.*
+
+**What changed.** On the branch `oxgate/north-side`. The second piece.
+
+- **Seven more streets**: Mill, Heron, Carder, Beamer, Loom, Canal and Bobbin, 21 squares. Corner Street now runs from Thrush Street to Beamer Street, and the first houses stand on the mile road itself.
+- **The Mill Street church hall**, with a walk to its porch and a car park off Bobbin Street.
+- **110 more homes.** Lots for fourplexes, rows of five and flats are still grass: 24 in both pieces.
+- **The four corner shops stand on paving.** They stood on lawn, which the first picture showed and no check did.
+- **No lamp before a front door.** Two were, and the generator refuses it now.
+- The grocer, the church hall and North School wear their American signs.
+- **Station Street's last 100 m has its sidewalk on the west side only, on purpose.** The square on its east side, (-71, 68), is the farm road's: the road crosses it corner to corner. A listed square with a road through it is a red in `tools/check_section.py` (B1), as at (-80, 79), and nobody lives on that side.
+
+**Verified.** Both pieces: 34 squares, 152 homes in 111 houses, 4 shops and the church hall, 108 marked bays, 111 drives, 227 models, 83,274 triangles in 677 surfaces (486,412 in 2,712 unpainted). `OXGATE_NORTH: PASS`, and FAIL for each of six made faults, a lost window list among them. `WAYS: PASS`. The load check: `LOAD fixed=311 roaming=77`, no errors, exit 0. In the game, `OXGATE_NORTH_WALK: PASS` over 34 squares: into every home, shop and hall, out of every drive, and every painted building with windows lights them at night, near and far.
+
+**The farm road's bend, driven** (`tools/oxgate_bend.gd`, new). A sedan on its own self drive took it both ways to a pin in 35 and 36 s, unhurt, at most 2.3 m from the middle of a road paved 3.5 m a side. A wall across the bend FAILs, and so does a road counted 3 m narrower a side.
+
+**Found on the way.** The walk check first called the church hall open by a place that is not its door, 11 m along the front; it goes in by the porch now. One load check on the shared test folder gave 207 errors, all of them Main Street's sign pictures not found. The next, on the same game files, gave none. Why is not known.
+
+**Not verified.** No picture from the game, no frame time or draws. The preview was put together in Blender. Every run was headless, with traffic and walkers off in the walk and the drive. A guest. `tools/check_section.py`. The walk check's faults `shut`, `post`, `arm` and `foot` were last seen to fail on the first piece.
+
+**Backlog.** Weft, Warp and Cooper Streets with the housing office and the Warp Street bar; Mill Park and the mill school; Finch, Reed, Carder and Heron to the south; Back Lane, Elder Lane and North School. The fourplex, row and flats lots, once their models are painted.
+
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:19 when written, to Dave, asked whether all the walk-in shops on Main should get real glass, after seeing a painted window beside a real one: "Yes, all of them".
