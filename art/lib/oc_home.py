@@ -8,6 +8,9 @@ of any section, steps that are solid as a ramp, furniture turned to face a way, 
 
 done() walks a body 0.56 m wide and 1.8 m high from `start` on the ground over the solid shape and stops the build if a
 room in `rooms` cannot be reached (a door too narrow, a sofa in the way, a step too high).
+Home(name, colours, lean=True) builds the cheap way, and new models should: walls plain (no laps, battens or courses), a
+window a flat panel on each face of an unbroken wall, furniture a box or two, and the small roles folded into about ten (SAME),
+since every colour is a draw of its own. What is left is the outline, what sticks out and what a player touches.
 With OC_LOOK set to a folder it also saves plans cut at the heights in `cuts` there, to look at while working.
 """
 import math
@@ -23,7 +26,12 @@ COLOURS = {
     "brick": "#8c4a38", "brick_dark": "#6c3a2e", "floor": "#8d6a45", "lino": "#b5b09a", "deck": "#85796a", "wood": "#6d5138",
     "timber": "#9a7b55", "dark": "#1e1f20", "steel": "#9aa0a2", "rust": "#8a5338", "white": "#ebebe5", "cabinet": "#c4b795",
     "counter": "#5f5a52", "sofa": "#6c5a48", "bed": "#c8c3b4", "blanket": "#7c4238", "rug": "#7a4a3e", "concrete": "#a19d94",
-    "plant": "#4d6a42", "door_in": "#d8cfba", "soffit": "#b9b3a3",
+    "plant": "#4d6a42", "door_in": "#d8cfba", "cloth": "#7a4a3e", "soffit": "#b9b3a3",
+}
+SAME = {                                       # lean: which roles share one colour
+    "sash": "trim", "white": "trim", "bed": "trim", "soffit": "trim", "plaster_b": "plaster", "door_in": "plaster", "timber": "wood",
+    "deck": "wood", "cabinet": "wood", "counter": "wood", "shutter": "door", "footing": "stone", "stone_b": "stone", "concrete": "stone", "steel": "stone",
+    "lino": "stone", "brick_dark": "brick", "dark": "glass", "sofa": "cloth", "blanket": "cloth", "rug": "cloth", "rust": "brick",
 }
 TURN = {"S": 0, "W": 1, "N": 2, "E": 3}        # which way a thing faces: S is +z, the front of the house
 
@@ -37,9 +45,10 @@ def door(mid, width=1.1, sill=None, head=None, **k):
 
 
 class Home(Build):
-    def __init__(self, name, colours=None):
+    def __init__(self, name, colours=None, lean=False, same=None):
         oc.reset()
         super().__init__(name)
+        self.lean, self.same = lean, dict(SAME, **(same or {})) if lean else {}
         self.m = {}
         self.colours = dict(COLOURS, **(colours or {}))
         self.first = self.mat("footing")
@@ -50,6 +59,7 @@ class Home(Build):
     def mat(self, role):
         if not isinstance(role, str):
             return role
+        role = self.same.get(role, role)
         if role not in self.m:
             self.m[role] = oc.mat(role, self.colours[role], rough=0.35 if role in ("glass", "steel", "white") else 0.88)
         return self.m[role]
@@ -131,6 +141,8 @@ class Home(Build):
             if o["kind"] == "door":
                 o["sill"] = self.floor_y if o["sill"] is None else o["sill"]
                 o["head"] = o["sill"] + 2.2 if o["head"] is None else o["head"]
+            if o["kind"] == "win" and self.lean:
+                o["hole"], o["two"] = False, o.get("hole", True)
             if o.get("hole", True):
                 gaps.append((o["mid"], o["width"], o["sill"], o["head"]))
         side = {("x", 1): "front", ("x", -1): "back", ("z", 1): "left", ("z", -1): "right"}[(along, out)]
@@ -142,13 +154,13 @@ class Home(Build):
                 self.box((at, (q0 + q1) / 2, c), (thick, q1 - q0, s), self.mat(inside), solid=True, faces={side: self.mat(skin)})
         face = at + out * thick / 2
         wide = [(o["mid"], o["width"] + 0.24, o["sill"] - 0.12 if o["kind"] == "win" else o["sill"], o["head"] + 0.14) for o in openings]
-        if laps:
+        if laps and not self.lean:
             y = y0 + laps
             while y < y1 - 0.05:
                 for p0, p1, _, _ in wall_pieces(a, b, y - 0.01, y + 0.01, [g for g in wide if g[2] < y < g[3]]):
                     self.line(along, p0, p1, y - 0.013, y + 0.013, face, out, line)
                 y += laps
-        if battens:
+        if battens and not self.lean:
             u = a + battens / 2
             while u < b:
                 for _, _, q0, q1 in wall_pieces(u - 0.02, u + 0.02, y0, y1, wide):
@@ -162,6 +174,14 @@ class Home(Build):
 
     def _window(self, along, at, out, thick, o):
         mid, w, s, h = o["mid"], o["width"], o["sill"], o["head"]
+        if self.lean:
+            self._panel(along, at + out * thick / 2, out, mid, w, s, h, o["casing"], o.get("lights", 1), o.get("hung", True))
+            self.put(along, mid, s - 0.05, at + out * (thick / 2 + 0.05), w + 0.26, 0.08, 0.12, o["casing"])
+            if o.get("two"):
+                self._panel(along, at - out * thick / 2, -out, mid, w, s, h, "trim", 1, False)
+            for k in o.get("shutters", ()):
+                self.line(along, mid + k * (w / 2 + 0.3) - 0.19, mid + k * (w / 2 + 0.3) + 0.19, s - 0.05, h + 0.05, at + out * thick / 2, out, "shutter", 0.03)
+            return
         face, hole, yc, hh = at + out * thick / 2, o.get("hole", True), (s + h) / 2, h - s
         g = at if hole else face + out * 0.012
         gs = 0.05 if hole else 0.03
@@ -185,19 +205,35 @@ class Home(Build):
             for q in (-0.25, 0.25):
                 self.put(along, mid + k * (w / 2 + 0.3), yc + q * hh, face + out * 0.058, 0.28, hh * 0.4, 0.015, "trim")
 
+    def _panel(self, along, face, out, mid, w, s, h, casing, lights=1, hung=True):
+        """A window as flat panels: the casing, the glass over it, a bar or two over that."""
+        self.line(along, mid - w / 2 - 0.1, mid + w / 2 + 0.1, s - 0.06, h + 0.12, face, out, casing, 0.012)
+        self.line(along, mid - w / 2, mid + w / 2, s, h, face, out, "glass", 0.02)
+        for k in range(1, lights):
+            u = mid - w / 2 + k * w / lights
+            self.line(along, u - 0.035, u + 0.035, s, h, face, out, "sash", 0.028)
+        if hung:
+            self.line(along, mid - w / 2, mid + w / 2, (s + h) / 2 - 0.03, (s + h) / 2 + 0.03, face, out, "sash", 0.028)
+
     def _door(self, along, at, out, thick, o):
         mid, w, s, h = o["mid"], o["width"], o["sill"], o["head"]
-        for f, k in ((at + out * (thick / 2 + 0.02), 1), (at - out * (thick / 2 + 0.015), 0)):
+        for f, k in () if self.lean else ((at + out * (thick / 2 + 0.02), 1), (at - out * (thick / 2 + 0.015), 0)):
             for e in (-1, 1):
                 self.put(along, mid + e * (w / 2 + 0.06), (s + h) / 2, f, 0.12, h - s, 0.05, o["casing"])
             self.put(along, mid, h + 0.07, f, w + (0.32 if k else 0.24), 0.14, 0.06, o["casing"])
+        if self.lean:
+            for f, k in ((at + out * thick / 2, out), (at - out * thick / 2, -out)):
+                for e in (-1, 1):
+                    u = mid + e * (w / 2 + 0.06)
+                    self.line(along, u - 0.06, u + 0.06, s, h + 0.12, f, k, o["casing"], 0.015)
+                self.line(along, mid - w / 2, mid + w / 2, h, h + 0.12, f, k, o["casing"], 0.015)
         self.put(along, mid, s + 0.015, at, w, 0.03, thick + 0.06, "wood")
         if o.get("leaf"):                       # the leaf, stood open inside against its hinge side (-1 or 1)
             e = mid + o["leaf"] * (w / 2 + 0.0)
             d = at - out * (thick / 2 + (w - 0.04) / 2)
             role = o.get("role", "door")
             self.put(along, e, (s + h) / 2, d, 0.05, h - s - 0.04, w - 0.06, role)
-            if o.get("pane", True):
+            if o.get("pane", True) and not self.lean:
                 self.put(along, e, s + (h - s) * 0.72, d, 0.06, (h - s) * 0.32, (w - 0.06) * 0.62, "glass")
 
     def inner(self, along, at, a, b, openings=(), role="plaster", thick=0.12, top=None, bottom=None, other=None):
@@ -208,7 +244,7 @@ class Home(Build):
         for p0, p1, q0, q1 in wall_pieces(a, b, y0, y1, gaps):
             c, s = (p0 + p1) / 2, p1 - p0
             self.box((c, (q0 + q1) / 2, at) if along == "x" else (at, (q0 + q1) / 2, c), (s, q1 - q0, thick) if along == "x" else (thick, q1 - q0, s), self.mat(role), solid=True, faces=faces)
-        for m, w, s, hd in gaps:
+        for m, w, s, hd in () if self.lean else gaps:
             for k in (-1, 1):
                 self.put(along, m + k * (w / 2 + 0.035), (s + hd) / 2, at, 0.07, hd - s, thick + 0.05, "door_in")
             self.put(along, m, hd + 0.04, at, w + 0.14, 0.08, thick + 0.05, "door_in")
@@ -226,7 +262,7 @@ class Home(Build):
                     f = (v - p[k]) / (q[k] - p[k])
                     got.append(p[1 - k] + f * (q[1 - k] - p[1 - k]))
             return sorted(got)
-        if laps:
+        if laps and not self.lean:
             y = min(ys) + laps
             while y < max(ys) - 0.1:
                 c = cross(1, y)
@@ -234,7 +270,7 @@ class Home(Build):
                     for u0, u1, _, _ in wall_pieces(p, q, y - 0.01, y + 0.01, [((s0 + s1) / 2, s1 - s0, t0, t1) for s0, s1, t0, t1 in skip if t0 < y < t1]):
                         self.line(along, u0, u1, y - 0.013, y + 0.013, face, out, line)
                 y += laps
-        if battens:
+        if battens and not self.lean:
             us = [u for u, _ in outline]
             u = min(us) + battens / 2
             while u < max(us):
@@ -252,7 +288,7 @@ class Home(Build):
         edges = {i: under for i in range(n, 2 * n)}
         edges[n - 1] = edges[2 * n - 1] = edge
         self.sheet("z" if ridge == "x" else "x", a0, a1, list(tops) + low, role, solid=solid, edges=edges, ends=ends or (edge, edge))
-        if seams:                               # a metal roof's standing seams
+        if seams and not self.lean:                               # a metal roof's standing seams
             k = max(1, int(round((a1 - a0) / seams)))
             for i in range(k + 1):
                 r = a0 + 0.03 + i * (a1 - a0 - 0.06) / k
@@ -264,7 +300,7 @@ class Home(Build):
     def floor(self, x0, x1, z0, z1, y, role="floor", boards=None, line="wood"):
         """A room's floor: a sheet 2 cm thick on what holds it up; boards: "x" or "z" draws a few joints along that way."""
         self.b(x0, x1, y - 0.005, y + 0.02, z0, z1, role, solid=False)
-        if boards:
+        if boards and not self.lean:
             lo, hi = (z0, z1) if boards == "x" else (x0, x1)
             k = max(2, int((hi - lo) / 0.55))
             for i in range(1, k):
@@ -298,7 +334,7 @@ class Home(Build):
         at = lambda f, dy: (p[0] + f * (q[0] - p[0]), y + f * (y2 - y) + dy, p[1] + f * (q[1] - p[1]))
         self.stick(at(0, high), at(1, high), 0.08, 0.06, role)
         self.stick(at(0, 0.12), at(1, 0.12), 0.05, 0.05, role)
-        k = int(L / gap)
+        k = int(L / (max(0.9, gap * 3) if self.lean else gap))
         for i in range(1, k):
             f = i / k
             c = at(f, (high + 0.12) / 2)
@@ -316,9 +352,10 @@ class Home(Build):
 
     def chimney(self, x, z, w, d, y0, y1, role="brick", cap="stone", pots=1):
         self.b(x - w / 2, x + w / 2, y0, y1, z - d / 2, z + d / 2, role)
-        self.b(x - w / 2 - 0.05, x + w / 2 + 0.05, y1 - 0.3, y1 - 0.18, z - d / 2 - 0.05, z + d / 2 + 0.05, role, solid=False)
+        if not self.lean:
+            self.b(x - w / 2 - 0.05, x + w / 2 + 0.05, y1 - 0.3, y1 - 0.18, z - d / 2 - 0.05, z + d / 2 + 0.05, role, solid=False)
         self.b(x - w / 2 - 0.08, x + w / 2 + 0.08, y1, y1 + 0.1, z - d / 2 - 0.08, z + d / 2 + 0.08, cap, solid=False)
-        for i in range(pots):
+        for i in range(0 if self.lean else pots):
             o = (i - (pots - 1) / 2) * 0.35
             self.seen.lathe((x + (o if w > d else 0), -(z + (0 if w > d else o))), [(y1 + 0.05, 0.11), (y1 + 0.4, 0.09)], 7, self.mat("rust"))
 
@@ -334,6 +371,11 @@ class Home(Build):
         return place
 
     def sofa(self, x, z, face, w=1.9, role="sofa", y=None):
+        if self.lean:
+            p = self.at(x, z, face, y)
+            p(0, 0.02, 0.0, 0.42, w, 0.82, role)
+            p(0, -0.32, 0.42, 0.82, w, 0.2, role)
+            return
         p = self.at(x, z, face, y)
         p(0, 0.02, 0.1, 0.42, w, 0.82, role)
         p(0, -0.32, 0.42, 0.82, w, 0.2, role)
@@ -345,6 +387,12 @@ class Home(Build):
 
     def bed(self, x, z, face, w=1.5, blanket="blanket", y=None):
         """x, z is its middle; the pillow end is away from the way it faces."""
+        if self.lean:
+            p = self.at(x, z, face, y)
+            p(0, 0.3, 0.0, 0.55, w, 1.4, blanket)
+            p(0, -0.72, 0.0, 0.58, w, 0.64, "white")
+            p(0, -1.05, 0.0, 1.0, w + 0.06, 0.06, "wood")
+            return
         p = self.at(x, z, face, y)
         p(0, 0, 0.12, 0.36, w, 2.0, "wood")
         p(0, 0.02, 0.36, 0.55, w - 0.06, 1.92, "bed", False)
@@ -356,7 +404,9 @@ class Home(Build):
     def table(self, x, z, sx=1.4, sz=0.85, chairs="NSEW", role="wood", y=None, seat=None):
         base = self.floor_y if y is None else y
         self.b(x - sx / 2, x + sx / 2, base + 0.7, base + 0.76, z - sz / 2, z + sz / 2, role)
-        for i in (-1, 1):
+        if self.lean:
+            self.b(x - sx * 0.3, x + sx * 0.3, base, base + 0.7, z - 0.08, z + 0.08, role, solid=False)
+        for i in () if self.lean else (-1, 1):
             for j in (-1, 1):
                 self.b(x + i * (sx / 2 - 0.08) - 0.035, x + i * (sx / 2 - 0.08) + 0.035, base, base + 0.7, z + j * (sz / 2 - 0.08) - 0.035, z + j * (sz / 2 - 0.08) + 0.035, role, solid=False)
         for c in chairs:
@@ -364,6 +414,11 @@ class Home(Build):
             self.chair(x + dx, z + dz, {"N": "S", "S": "N", "E": "W", "W": "E"}[c], seat or role, y)
 
     def chair(self, x, z, face, role="wood", y=None, solid=False):
+        if self.lean:
+            p = self.at(x, z, face, y)
+            p(0, 0, 0.0, 0.45, 0.4, 0.4, role, solid)
+            p(0, -0.18, 0.45, 0.92, 0.4, 0.05, role, False)
+            return
         p = self.at(x, z, face, y)
         p(0, 0, 0.42, 0.47, 0.42, 0.42, role, solid)
         p(0, -0.19, 0.47, 0.92, 0.4, 0.04, role, False)
@@ -373,6 +428,17 @@ class Home(Build):
 
     def counter(self, x, z, face, length, sink=None, stove=None, upper=(), y=None, role="cabinet"):
         """A run of cupboards 0.62 deep, its back against the wall behind it; sink, stove: metres along from its middle."""
+        if self.lean:
+            p = self.at(x, z, face, y)
+            p(0, 0, 0.0, 0.92, length, 0.62, role)
+            if sink is not None:
+                p(sink, 0.02, 0.92, 0.935, 0.62, 0.42, "steel", False)
+            if stove is not None:
+                p(stove, 0.03, 0.0, 0.95, 0.68, 0.64, "white", False)
+                p(stove, 0.03, 0.95, 0.96, 0.52, 0.48, "dark", False)
+            for u, w in upper:
+                p(u, -0.13, 1.45, 2.1, w, 0.34, role, False)
+            return
         p = self.at(x, z, face, y)
         p(0, 0, 0.08, 0.88, length, 0.6, role)
         p(0, 0.01, 0.88, 0.93, length + 0.02, 0.64, "counter", False)
@@ -396,6 +462,9 @@ class Home(Build):
             p(u, 0.045, 1.49, 2.06, w - 0.08, 0.015, "door_in", False)
 
     def fridge(self, x, z, face, role="white", y=None):
+        if self.lean:
+            self.at(x, z, face, y)(0, 0, 0.0, 1.72, 0.72, 0.68, role)
+            return
         p = self.at(x, z, face, y)
         p(0, 0, 0.03, 1.72, 0.72, 0.68, role)
         p(0, 0.345, 1.2, 1.215, 0.7, 0.01, "dark", False)
@@ -403,6 +472,12 @@ class Home(Build):
         p(-0.28, 0.36, 1.28, 1.55, 0.03, 0.04, "steel", False)
 
     def shelves(self, x, z, face, w=0.9, high=1.9, role="wood", full=True, y=None):
+        if self.lean:
+            p = self.at(x, z, face, y)
+            p(0, 0, 0, high, w, 0.3, role)
+            for i in range(int(high / 0.45)):    # the books, a stripe to a shelf
+                p(0.04 * (-1) ** i, 0.155, 0.12 + i * 0.45, 0.4 + i * 0.45, w - 0.2, 0.01, "blanket", False)
+            return
         p = self.at(x, z, face, y)
         p(0, -0.14, 0, high, w, 0.03, role)
         for s in (-1, 1):
@@ -428,6 +503,11 @@ class Home(Build):
         p(0, -0.26, 0.36, 0.78, 0.42, 0.18, "white")
 
     def basin(self, x, z, face, y=None):
+        if self.lean:
+            p = self.at(x, z, face, y)
+            p(0, 0, 0.0, 0.86, 0.52, 0.42, "white")
+            p(0, -0.2, 1.25, 1.85, 0.5, 0.02, "glass", False)
+            return
         p = self.at(x, z, face, y)
         p(0, 0, 0.0, 0.8, 0.5, 0.4, "cabinet")
         p(0, 0, 0.8, 0.88, 0.58, 0.46, "white", False)
@@ -436,6 +516,11 @@ class Home(Build):
 
     def stove(self, x, z, face, pipe, y=None):
         """A wood stove with its pipe up to `pipe`."""
+        if self.lean:
+            p = self.at(x, z, face, y)
+            p(0, 0, 0.1, 0.82, 0.62, 0.52, "dark")
+            self.seen.lathe((x, -z), [((self.floor_y if y is None else y) + 0.8, 0.09), (pipe, 0.09)], 5, self.mat("dark"))
+            return
         p = self.at(x, z, face, y)
         base = self.floor_y if y is None else y
         p(0, 0, 0, 0.04, 1.1, 1.0, "brick_dark", False)
@@ -448,6 +533,8 @@ class Home(Build):
         self.seen.lathe((x, -z), [(base + 0.82, 0.08), (pipe, 0.08)], 7, self.mat("dark"))
 
     def lamp(self, x, z, y, role="sash"):
+        if self.lean:
+            return
         self.b(x - 0.16, x + 0.16, y - 0.12, y, z - 0.16, z + 0.16, role, solid=False)
 
     def round(self, x, z, profile, sides, role, solid=None):
@@ -465,7 +552,7 @@ class Home(Build):
         c = [self.seen.obj.matrix_world @ v.co for v in self.seen.mesh.vertices]
         lo, hi = [min(p[i] for p in c) for i in range(3)], [max(p[i] for p in c) for i in range(3)]
         mid = middle or ((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, hi[2] / 2)
-        print("OC_BUILD %s: x %.2f..%.2f z %.2f..%.2f top %.2f" % (self.name, lo[0], hi[0], -hi[1], -lo[1], hi[2]))
+        print("OC_BUILD %s: %d colours; x %.2f..%.2f z %.2f..%.2f top %.2f" % (self.name, len(self.m), lo[0], hi[0], -hi[1], -lo[1], hi[2]))
         self.solid.obj.hide_render = True       # the pictures show what the game draws, not what it bumps into
         wide = 0.84 * math.hypot(hi[0] - lo[0], hi[1] - lo[1])      # a wide house seen from its corner still fits the picture
         oc.preview(self.name, [wide, wide, max(wide, hi[2])], shots=shots, middle=mid)
