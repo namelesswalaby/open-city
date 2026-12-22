@@ -23,6 +23,7 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 **Escalation** (walaby, 2026-12-20 00:18: "Yes"). A red that fails twice for a technical reason moves up a model (Sonnet to Opus, or Codex's Astra High), or after one failure that shows it crosses systems. A blocked import or a refused tool is not a failure: the blocker is fixed first.
 
 ## In hand
+- Mac 2 · item 789: Cars and people wait at a railroad crossing — Mac (`mods/base/scripts/ambient.gd`, a crossing script ... · the files its item names · since 2026-12-22 08:40
 
 **ACTIVE ASSIGNMENT: build Oxgate, the whole town (walaby, 2026-12-22; written by Dave, the manager, 2026-12-22 08:12).** walaby asked for "a built oxgate"; the plan is drawn and checked, one block of Main is built, and the one-block limit Dave had set is off. What, in what order, and how: [the brief](docs/towns/oxgate_brief.md), "Building it". Done when the town in the plan is built. **The vertical slice comes first: Gully's to the corner and down Main, something walaby can play by 12:00 today.** One piece finishing starts the next, with no hold between them. All on the branch `oxgate/town`, nothing on main until walaby says. The Macs build what the town needs beside it, items 789 to 793 (systems only, nothing placed). For Oxgate, the pause on new buildings to 2 January is lifted too. For this work only, it lifts the redesign's stop, the repair phase's hold and the PC's full stop below.
 
