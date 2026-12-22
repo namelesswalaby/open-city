@@ -1,0 +1,77 @@
+{
+  "model": "kit_shopfront_narrow_c_25",
+  "file": "mods/base/models/kit_shopfront_narrow_c_25.glb",
+  "bytes": 90292,
+  "blender": "5.3.1",
+  "built": "2026-12-22",
+  "build_seconds": 0.04,
+  "triangles": 1468,
+  "size_m": [
+    7.5,
+    27.39,
+    9.62
+  ],
+  "roles": [
+    "alum_panel",
+    "alum_rib",
+    "alum_trim",
+    "brick",
+    "brick_dark",
+    "concrete",
+    "counter",
+    "door",
+    "floor",
+    "glass",
+    "limestone",
+    "plaster",
+    "roof",
+    "sign_panel",
+    "trim"
+  ],
+  "notes": "As kit_shopfront_narrow_c, 25 m deep in place of 30.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_shopfront_narrow_c_25",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 952,
+      "roles": [
+        "concrete",
+        "floor",
+        "brick_dark",
+        "brick",
+        "plaster",
+        "trim",
+        "glass",
+        "door",
+        "alum_trim",
+        "sign_panel",
+        "limestone",
+        "alum_panel",
+        "alum_rib",
+        "roof",
+        "counter"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 516,
+      "roles": [
+        "brick"
+      ]
+    }
+  ]
+}
