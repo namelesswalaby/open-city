@@ -123,3 +123,13 @@ def frustum(t, r, x, z, w0, d0, y0, w1, d1, y1, dx=0.0, dz=0.0, top=True, under=
         shape(t, p, hi, [(0, 0), (p.mw, 0), (p.mw, p.mh), (0, p.mh)])
     if under:
         shape(t, under, [lo[3], lo[2], lo[1], lo[0]], [(0, 0), (under.mw, 0), (under.mw, under.mh), (0, under.mh)])
+
+
+def disc(t, r, x, y, z, rad, way, sides=8):
+    """A flat many-sided disc facing "S" or "N" (a wheel, a dial), the whole of r across it."""
+    k = 1 if way == "S" else -1
+    a = [k * (i + 0.5) * 2 * math.pi / sides for i in range(sides)]
+    pts = [(x + rad * math.sin(q), y + rad * math.cos(q), z) for q in a][::-1]
+    at = [(r.mw * (0.5 + 0.5 * k * math.sin(q)), r.mh * (0.5 + 0.5 * math.cos(q))) for q in a][::-1]
+    for i in range(1, sides - 1):
+        shape(t, r, [pts[0], pts[i], pts[i + 1]], [at[0], at[i], at[i + 1]], 0.95)
