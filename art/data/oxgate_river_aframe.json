@@ -1,0 +1,50 @@
+{
+  "bytes": 513256,
+  "triangles_drawn": 2853,
+  "surfaces_drawn": 3,
+  "triangles_solid": 976,
+  "vertices_drawn": 5719,
+  "images": [
+    {
+      "size": [
+        1024,
+        1024
+      ],
+      "png_bytes": 210519,
+      "video_memory_rgba8_kb": 5461,
+      "video_memory_bc1_kb": 683
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ],
+    "wall": [
+      0.275,
+      0.091,
+      0.036
+    ]
+  },
+  "model": "oxgate_river_aframe",
+  "file": "mods/base/models/oxgate_river_aframe.glb",
+  "blender": "5.3.0",
+  "notes": "Oxgate river A-frame: a 1966 weekend house for Long Reach Lane's lots at the water. 9.4 x 9.2 m at the foot, 8.35 m to a ridge set off the middle, the river end glass to the peak; a flat-roofed box 4.4 x 5.1 m pushed through the west slope, a dormer in the east one, a deck with a hot tub to the river. Floor top 0.7. Walk-in: sitting room, kitchen, the stair and the loft, the box's bedroom and bathroom. Road to +z, river to -z; zero on the ground.",
+  "triangles_outside": 1471,
+  "triangles_inside": 1382,
+  "surfaces_outside": 2,
+  "tinted": "siding",
+  "size_m": [
+    14.4,
+    16.3,
+    9.47
+  ],
+  "built": "2026-12-22"
+}

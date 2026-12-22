@@ -1,63 +1,44 @@
 {
-  "model": "oxgate_main_signs_1s",
-  "file": "mods/base/models/oxgate_main_signs_1s.glb",
-  "bytes": 665172,
-  "blender": "5.3.1",
-  "built": "2026-12-22",
-  "build_seconds": 0.05,
-  "triangles": 12144,
-  "size_m": [
-    78.4,
-    22.625,
-    8.184
-  ],
-  "roles": [
-    "brown",
-    "face",
-    "glass",
-    "green",
-    "navy",
-    "plum",
-    "red",
-    "sill",
-    "wall_paint"
-  ],
-  "notes": "Oxgate, Main Street, 1s, the south side: the names over its shops, west to east: Futons, Cell Repair, Buffet, Bridal Alterations, Hearing Aids, Sub Shop, Fabric & Yarn, Tanning.",
-  "markers": [],
-  "parts": [
+  "bytes": 254952,
+  "triangles_drawn": 414,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 842,
+  "images": [
     {
-      "name": "oxgate_main_signs_1s",
-      "hangs_from": null,
-      "joint_m": [
-        0,
-        0,
-        0
+      "size": [
+        256,
+        224
       ],
-      "lean_deg": 0.0,
-      "triangles": 12144,
-      "roles": [
-        "navy",
-        "face",
-        "plum",
-        "red",
-        "green",
-        "brown",
-        "sill",
-        "glass",
-        "wall_paint"
-      ]
+      "png_bytes": 28973,
+      "video_memory_rgba8_kb": 299,
+      "video_memory_bc1_kb": 37
     },
     {
-      "name": "solid-colonly",
-      "hangs_from": null,
-      "joint_m": [
-        0,
-        0,
-        0
+      "size": [
+        1024,
+        896
       ],
-      "lean_deg": 0.0,
-      "triangles": 0,
-      "roles": []
+      "png_bytes": 188019,
+      "video_memory_rgba8_kb": 4779,
+      "video_memory_bc1_kb": 597
     }
-  ]
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_main_signs_1s",
+  "file": "mods/base/models/oxgate_main_signs_1s.glb",
+  "blender": "5.3.0",
+  "notes": "Oxgate, Main Street, 1s, the south side: the names over its shops, west to east: Futons, Cell Repair, Buffet, Bridal Alterations, Hearing Aids, Sub Shop, Fabric & Yarn, Tanning. Painted: art/lib/oc_painter_signs.py."
 }

@@ -1,0 +1,40 @@
+{
+  "bytes": 139244,
+  "triangles_drawn": 328,
+  "surfaces_drawn": 3,
+  "triangles_solid": 216,
+  "vertices_drawn": 656,
+  "images": [
+    {
+      "size": [
+        512,
+        640
+      ],
+      "png_bytes": 95128,
+      "video_memory_rgba8_kb": 1707,
+      "video_memory_bc1_kb": 213
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ],
+    "wall": [
+      0.68,
+      0.576,
+      0.422
+    ]
+  },
+  "model": "kit_shopfront_narrow_d_painted",
+  "file": "mods/base/models/kit_shopfront_narrow_d_painted.glb",
+  "blender": "5.3.0",
+  "notes": "Main Street kit, painted: the one-storey shop of 1954. `wall` takes the game's tint; outside 2 surfaces, its room 1 in a part of its own (`inside`), one image painted by its script. 30 m deep. Same solid as kit_shopfront_narrow_d."
+}

@@ -1,0 +1,22 @@
+{"size": [1024, 704], "pieces": [
+{"name": "red paint", "rect": [104, 680, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "Mill Street Doughnuts sign", "rect": [8, 352, 1008, 89], "wrap": false, "metres": [11.09, 0.98]},
+{"name": "lamp glass, out", "rect": [952, 136, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "lamp glass, lit", "rect": [976, 136, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "Mill Street Doughnuts hanging board", "rect": [8, 464, 89, 83], "wrap": false, "metres": [0.86, 0.8]},
+{"name": "iron paint", "rect": [8, 680, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "green paint", "rect": [80, 680, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "Caldwell Vacuums & Floor Bots sign", "rect": [8, 584, 1008, 76], "wrap": false, "metres": [11.4, 0.86]},
+{"name": "gold paint", "rect": [32, 680, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "brown paint", "rect": [152, 680, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "Hensley Pawn sign", "rect": [112, 136, 716, 89], "wrap": false, "metres": [6.883, 0.86]},
+{"name": "Hensley Pawn hanging board", "rect": [112, 248, 89, 83], "wrap": false, "metres": [0.86, 0.8]},
+{"name": "navy paint", "rect": [56, 680, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "Ferreira Upholstery sign", "rect": [8, 8, 1008, 107], "wrap": false, "metres": [10.155, 1.08]},
+{"name": "plum paint", "rect": [128, 680, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "The Red Signal sign", "rect": [120, 464, 813, 102], "wrap": false, "metres": [7.818, 0.98]},
+{"name": "neon tube, plum", "rect": [1000, 136, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "The Red Signal hanging board", "rect": [224, 248, 89, 83], "wrap": false, "metres": [0.86, 0.8]},
+{"name": "side window", "rect": [8, 136, 84, 132], "wrap": false, "metres": [1.36, 2.13]},
+{"name": "side window, blind down", "rect": [848, 136, 84, 132], "wrap": false, "metres": [1.36, 2.13]}
+]}

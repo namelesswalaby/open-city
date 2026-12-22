@@ -1,0 +1,47 @@
+{
+  "bytes": 648028,
+  "triangles_drawn": 2954,
+  "surfaces_drawn": 4,
+  "triangles_solid": 1872,
+  "vertices_drawn": 5878,
+  "images": [
+    {
+      "size": [
+        1024,
+        1024
+      ],
+      "png_bytes": 289109,
+      "video_memory_rgba8_kb": 5461,
+      "video_memory_bc1_kb": 683
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ],
+    "wall": [
+      0.434,
+      0.122,
+      0.067
+    ]
+  },
+  "model": "oxgate_southeast_school",
+  "file": "mods/base/models/oxgate_southeast_school.glb",
+  "blender": "5.3.0",
+  "notes": "South-east School: an elementary school of 1994, 49.3 x 28.9 m on its 55 x 40 m plot by the ballfield car park. Brick with cream courses under seamed slate-blue roofs: two storeys of classrooms (ridge 10.6 m), a gabled commons (8.4 m), a porch with the clock, a half-octagon library bay. Step-free doors front (2.2 m), west (2.0 m) and to the playground (1.85 m). Walkable: lobby and stair, office, library, corridors with lockers, five classrooms, the commons and its stage. One image, 1024 across, painted by the script; the brick is the role `wall`, for the game to tint. The rooms are a part of their own, `inside`.",
+  "size_m": [
+    49.28,
+    28.86,
+    10.64
+  ],
+  "triangles_outside": 998,
+  "triangles_inside": 1956
+}

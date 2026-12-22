@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
 [ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
 [ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_bay_row_single_12.glb" id="kit_bay_row_single_12"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_bay_row_single_12_painted.glb" id="kit_bay_row_single_12_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_road_hotel.glb" id="kit_road_hotel"]
 
 [node name="oxgate_mainnorth_a1" type="Node3D"]
@@ -67,19 +67,19 @@ metadata/walk_in = true
 
 [node name="Bays" type="Node3D" parent="."]
 
-[node name="Row1" parent="Bays" instance=ExtResource("kit_bay_row_single_12")]
+[node name="Row1" parent="Bays" instance=ExtResource("kit_bay_row_single_12_painted")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.4, 0, 23.7)
 metadata/pad = false
 
-[node name="Row2" parent="Bays" instance=ExtResource("kit_bay_row_single_12")]
+[node name="Row2" parent="Bays" instance=ExtResource("kit_bay_row_single_12_painted")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.4, 0, 23.7)
 metadata/pad = false
 
-[node name="Row3" parent="Bays" instance=ExtResource("kit_bay_row_single_12")]
+[node name="Row3" parent="Bays" instance=ExtResource("kit_bay_row_single_12_painted")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -13.4, 0, 36.3)
 metadata/pad = false
 
-[node name="Row4" parent="Bays" instance=ExtResource("kit_bay_row_single_12")]
+[node name="Row4" parent="Bays" instance=ExtResource("kit_bay_row_single_12_painted")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 24.4, 0, 36.3)
 metadata/pad = false
 

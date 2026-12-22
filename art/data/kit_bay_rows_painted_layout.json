@@ -1,0 +1,11 @@
+{"size": [512, 256], "pieces": [
+{"name": "short line 0", "rect": [8, 152, 168, 10], "wrap": false, "metres": [2.6, 0.12]},
+{"name": "long line 0", "rect": [8, 120, 480, 10], "wrap": false, "metres": [10.8, 0.12]},
+{"name": "short line 1", "rect": [88, 40, 168, 10], "wrap": false, "metres": [2.6, 0.12]},
+{"name": "long line 1", "rect": [8, 216, 480, 10], "wrap": false, "metres": [10.8, 0.12]},
+{"name": "short line 2", "rect": [88, 8, 168, 10], "wrap": false, "metres": [2.6, 0.12]},
+{"name": "long line 2", "rect": [8, 88, 480, 10], "wrap": false, "metres": [10.8, 0.12]},
+{"name": "short line 3", "rect": [272, 8, 168, 10], "wrap": false, "metres": [2.6, 0.12]},
+{"name": "long line 3", "rect": [8, 184, 480, 10], "wrap": false, "metres": [10.8, 0.12]},
+{"name": "oil", "rect": [8, 8, 64, 64], "wrap": false, "metres": [1.0, 1.0]}
+]}

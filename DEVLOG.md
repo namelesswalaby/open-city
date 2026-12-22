@@ -80096,7 +80096,10 @@ Main Street's bridge is level. Its west landing, one corner on the west bank, ca
 
 **Not verified.** A guest on the stair. The walk was run before the landing's slab got its concrete colour; the pictures were taken after, with no error. The lamps on its posts at night. Frame time and draws at the gorge. Whether the other river parts merged here (lift, dock, rails, the newer bridge's spans) fit in the game: none is placed.
 
+## Windows 667 (2026-12-22 11:03): Main Street's corners, Oxgate: level crossings, ramps and one set of stripes
+
 ## Windows 668 (2026-12-22 11:25): Water Street's corner, where Main meets its bridge
+
 
 *Written by Claude, on the PC.*
 
@@ -80104,7 +80107,10 @@ Main Street's bridge is level. Its west landing, one corner on the west bank, ca
 
 **Verified.** `OXGATE_CORNERS: PASS` at 15 corners as host, and as guest before the check was made stricter. It now counts the stripes drawn and not only planned, and a wheel that leaves the crossing sideways has not crossed (Codex 744); `--break=undrawn` fails. Ramps are measured from the road, not from the river bank under it. `GORGE: PASS`, host and guest, 8 verdicts. Its bridge walk (G7) starts on the new ramp, so it now asks for the walk's height from 14 m on: looser over the ramp, as strict after it. `KERBS` passes. `junctionsolid`: no hole at 1,199 junctions. Load check: fixed=311 roaming=77, no errors. Pictures: `pictures/oxgate_water_street_*.png`.
 
-**Not verified.** Frame time. Traffic through the corner. `--bridges` was not rerun. The bridge's rail still closes the stair's landing off.
+**Verified.** `tools/oxgate_corners.gd`, new: `OXGATE_CORNERS: PASS` at all 15 corners as host and as guest. From sidewalk to sidewalk over every crossing the highest step is 2 cm, nothing is steeper than 1 in 12 (the check allows 1 in 10.5, for the land's own slope), and a loose wheel pushed with 25 N crosses both ways. The lowest stripe lies 6 mm over the road. Its faults fail: curbs with no ramps, stripes 5 cm lower, one crossing missing. `OXGATE_MAIN: PASS`, and `nocell`, `farcell` and `block` fail. `OXGATE_MAIN_WALK`, `KERBS` pass. `junctionsolid`: no hole at 1,199 junctions; it now expects a ramped corner to be level, which it was not told before. Load check: fixed=311 roaming=77, no errors. Pictures: `pictures/oxgate_corner_light_*.png` and `oxgate_corner_plain_*.png`.
+
+**Not verified.** Frame time after the change. `--ways` fails "the pieces" at the Lake Town roundabout, `--tighten` lists 28 junction counts elsewhere and Market Road over block 15's ground, and `junctionsolid` says 1,269 squares' solids differ between file and live. None was compared with the revision before, so whether they are older is not known, though none of the places is a corner of Main's but the Market Road one. A real bicycle or wheelchair: the game has none.
+
 
 ## Iteration 810 (2026-12-22 09:57): cars and people wait at a railroad crossing: gates, flashing lamps and a bell, from data (item 789)
 
@@ -80598,6 +80604,8 @@ Tools only, so the game's version stays as it is. walaby, 2026-12-22, on the fou
 What casts the sun's shadows was counted too, 645 draws: buildings 427, cars 136, signs 32, trees 26, lamps 16. Bins, benches and hydrants together cast one.
 
 **Not verified.** Frame time: other copies ran beside this one, and it swung from 42 to 64 a second for the same view. The swap watched while walking up to a car. Night.
+**Not verified.** Frame time. Traffic through the corner. `--bridges` was not rerun. The bridge's rail still closes the stair's landing off.
+
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 

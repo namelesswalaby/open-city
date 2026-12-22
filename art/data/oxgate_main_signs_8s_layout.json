@@ -1,0 +1,23 @@
+{"size": [1024, 704], "pieces": [
+{"name": "navy paint", "rect": [920, 600, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "Strickland Guitars sign", "rect": [8, 360, 1008, 89], "wrap": false, "metres": [9.688, 0.86]},
+{"name": "gold paint", "rect": [968, 600, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "lamp glass, lit", "rect": [936, 8, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "Strickland Guitars hanging board", "rect": [112, 472, 89, 83], "wrap": false, "metres": [0.86, 0.8]},
+{"name": "iron paint", "rect": [944, 576, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "plum paint", "rect": [968, 576, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "Rehearsal Rooms sign", "rect": [8, 248, 862, 89], "wrap": false, "metres": [8.285, 0.86]},
+{"name": "red paint", "rect": [992, 600, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "Skates & Boards sign", "rect": [8, 136, 862, 89], "wrap": false, "metres": [8.285, 0.86]},
+{"name": "green paint", "rect": [944, 600, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "Ink sign", "rect": [112, 584, 278, 102], "wrap": false, "metres": [2.675, 0.98]},
+{"name": "back board paint", "rect": [920, 576, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "neon tube, green", "rect": [960, 8, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "brown paint", "rect": [992, 576, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "Ramen sign", "rect": [408, 584, 375, 89], "wrap": false, "metres": [3.61, 0.86]},
+{"name": "Old Coats sign", "rect": [224, 472, 570, 89], "wrap": false, "metres": [5.48, 0.86]},
+{"name": "The Crossing Tap sign", "rect": [8, 8, 910, 112], "wrap": false, "metres": [8.753, 1.08]},
+{"name": "The Crossing Tap hanging board", "rect": [920, 472, 89, 83], "wrap": false, "metres": [0.86, 0.8]},
+{"name": "side window", "rect": [8, 472, 84, 132], "wrap": false, "metres": [1.36, 2.13]},
+{"name": "side window, blind down", "rect": [816, 472, 84, 132], "wrap": false, "metres": [1.36, 2.13]}
+]}

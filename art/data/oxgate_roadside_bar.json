@@ -1,0 +1,85 @@
+{
+  "model": "oxgate_roadside_bar",
+  "file": "mods/base/models/oxgate_roadside_bar.glb",
+  "bytes": 174244,
+  "blender": "5.3.0",
+  "built": "2026-12-22",
+  "build_seconds": 0.14,
+  "triangles": 3008,
+  "size_m": [
+    15.42,
+    14.71,
+    6.55
+  ],
+  "roles": [
+    "bar_oak",
+    "block_sage",
+    "bulb_warm",
+    "chrome",
+    "concrete",
+    "cooler_steel",
+    "felt_green",
+    "floor_oak",
+    "glass",
+    "neon_amber",
+    "neon_red",
+    "pine_clapboard",
+    "plaster",
+    "porch_wood",
+    "roof_rust",
+    "sign_panel",
+    "steel_dark",
+    "tin_galv",
+    "vinyl_red"
+  ],
+  "notes": "Oxgate south-highway roadside bar (oxgate_roadside_bar, asymmetrical 16.6 x 14.8 m footprint, +Z gravel lot front): painted sage cinderblock taproom under a corrugated galvanized gable roof with stovepipe chimney, offset covered timber front porch with walkable ramp, bench, and roadside timber sign topped by twin chrome semi-truck air horns; east pine-clapboard pool-room addition jutting forward under a sloped tin roof; and rear-west corrugated walk-in beer cooler lean-to with stacked aluminum kegs. Walkable porch and oak floor through open front and rear doors, oak bar with stools, lighted jukebox, booth, and green-felt pool table. Solid collider: solid-colonly.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_roadside_bar",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1868,
+      "roles": [
+        "concrete",
+        "floor_oak",
+        "porch_wood",
+        "plaster",
+        "block_sage",
+        "glass",
+        "neon_red",
+        "neon_amber",
+        "bar_oak",
+        "tin_galv",
+        "pine_clapboard",
+        "roof_rust",
+        "sign_panel",
+        "bulb_warm",
+        "vinyl_red",
+        "chrome",
+        "steel_dark",
+        "cooler_steel",
+        "felt_green"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1140,
+      "roles": [
+        "block_sage"
+      ]
+    }
+  ]
+}

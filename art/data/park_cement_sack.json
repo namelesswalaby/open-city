@@ -1,0 +1,45 @@
+{
+  "model": "park_cement_sack",
+  "file": "mods/base/models/park_cement_sack.glb",
+  "bytes": 11404,
+  "blender": "5.3.0",
+  "built": "2026-12-22",
+  "build_seconds": 0.08,
+  "triangles": 120,
+  "size_m": [
+    0.55,
+    0.89,
+    0.262
+  ],
+  "roles": [
+    "brand",
+    "cement",
+    "cement_light",
+    "label",
+    "paper",
+    "paper_dark"
+  ],
+  "notes": "Rain-hardened petrified sack of cement with split kraft paper bag (0.89 x 0.55 x 0.26 m, single loose piece grounded flat at Z = 0). Slumped asymmetric pillow shape with pinched stitched paper ears, faded red-and-cream printed label band on one half, and a burst corner revealing the lumpy grey hardened cement block inside.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "park_cement_sack",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 120,
+      "roles": [
+        "paper_dark",
+        "paper",
+        "cement",
+        "cement_light",
+        "label",
+        "brand"
+      ]
+    }
+  ]
+}

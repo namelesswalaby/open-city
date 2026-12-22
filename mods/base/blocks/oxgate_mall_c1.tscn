@@ -3,8 +3,8 @@
 [ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
 [ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
 [ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_bay_rows.glb" id="kit_bay_rows"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_bay_rows_6.glb" id="kit_bay_rows_6"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_bay_rows_painted.glb" id="kit_bay_rows_painted"]
 
 [node name="oxgate_mall_c1" type="Node3D"]
 script = ExtResource("block")
@@ -91,11 +91,11 @@ color = Color(0.553, 0.553, 0.533, 1)
 
 [node name="Bays" type="Node3D" parent="."]
 
-[node name="Row1" parent="Bays" instance=ExtResource("kit_bay_rows")]
+[node name="Row1" parent="Bays" instance=ExtResource("kit_bay_rows_painted")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.8, 0, -6.0)
 metadata/pad = false
 
-[node name="Row2" parent="Bays" instance=ExtResource("kit_bay_rows")]
+[node name="Row2" parent="Bays" instance=ExtResource("kit_bay_rows_painted")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.0, 0, -6.0)
 metadata/pad = false
 
@@ -103,15 +103,15 @@ metadata/pad = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.5, 0, 12.1)
 metadata/pad = false
 
-[node name="Row4" parent="Bays" instance=ExtResource("kit_bay_rows")]
+[node name="Row4" parent="Bays" instance=ExtResource("kit_bay_rows_painted")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.2, 0, 12.1)
 metadata/pad = false
 
-[node name="Row5" parent="Bays" instance=ExtResource("kit_bay_rows")]
+[node name="Row5" parent="Bays" instance=ExtResource("kit_bay_rows_painted")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.8, 0, 30.2)
 metadata/pad = false
 
-[node name="Row6" parent="Bays" instance=ExtResource("kit_bay_rows")]
+[node name="Row6" parent="Bays" instance=ExtResource("kit_bay_rows_painted")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.0, 0, 30.2)
 metadata/pad = false
 
@@ -119,7 +119,7 @@ metadata/pad = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.5, 0, 48.3)
 metadata/pad = false
 
-[node name="Row8" parent="Bays" instance=ExtResource("kit_bay_rows")]
+[node name="Row8" parent="Bays" instance=ExtResource("kit_bay_rows_painted")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.2, 0, 48.3)
 metadata/pad = false
 
