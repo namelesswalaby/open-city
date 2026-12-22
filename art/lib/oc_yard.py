@@ -61,6 +61,22 @@ def disc(t, r, cx, cz, rad, y, sides, turn=0.0):
         quad(t, r, c, [(r.mw * (0.5 + (q[0] - cx) / rad / 2), r.mh * (0.5 - (q[2] - cz) / rad / 2)) for q in c])
 
 
+def heap(t, r, base, top, lid=True):
+    """A lumpy mound (a tarp over junk, a pile of dirt): base and top are rings of (x, y, z), as many in one as the other,
+    going round from the south west eastwards. The piece is wrapped round the sides and laid over the top (4 or 6 points)."""
+    n = len(base)
+    for i in range(n):
+        j = (i + 1) % n
+        a, b = r.mw * i / n, r.mw * (i + 1) / n
+        quad(t, r, [base[i], base[j], top[j], top[i]], [(a, 0), (b, 0), (b, r.mh * 0.8), (a, r.mh * 0.8)])
+    if lid:
+        xs, zs = [q[0] for q in top], [q[2] for q in top]
+        at = lambda q: (r.mw * (q[0] - min(xs)) / (max(xs) - min(xs)), r.mh * (0.35 + 0.65 * (max(zs) - q[2]) / (max(zs) - min(zs))))
+        for i in range(1, n - 1, 2):
+            c = [top[0], top[i], top[i + 1], top[min(i + 2, n - 1)]]
+            quad(t, r, c, [at(q) for q in c])
+
+
 # ---- the pictures ----
 
 def plain(s, name, colour, grime=0.18, metres=(1.0, 1.0), px=64):
