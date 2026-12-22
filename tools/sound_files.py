@@ -45,6 +45,30 @@ END = "<!-- end of sound files -->"
 # Files kept with no use, and why. Each one is a question for walaby to settle (delete it, or
 # give it a use); until then it is listed here so that a new orphan still fails.
 KEPT = {
+    "mods/base/sounds/siren_containment.wav":
+        "no data file or script names it yet; kept for a use that has not landed (item 825)",
+    "mods/base/sounds/smg.wav":
+        "no data file or script names it yet; kept for a use that has not landed (item 825)",
+    "mods/base/sounds/branches/branches_air.wav":
+        "no data file or script names it yet; kept for a use that has not landed (item 825)",
+    "mods/base/sounds/branches/branches_birds.wav":
+        "no data file or script names it yet; kept for a use that has not landed (item 825)",
+    "mods/base/sounds/branches/branches_canopy.wav":
+        "no data file or script names it yet; kept for a use that has not landed (item 825)",
+    "mods/base/sounds/branches/branches_cup.wav":
+        "no data file or script names it yet; kept for a use that has not landed (item 825)",
+    "mods/base/sounds/branches/branches_lift.wav":
+        "no data file or script names it yet; kept for a use that has not landed (item 825)",
+    "mods/base/sounds/branches/branches_motor.wav":
+        "no data file or script names it yet; kept for a use that has not landed (item 825)",
+    "mods/base/sounds/branches/branches_neighbours.wav":
+        "no data file or script names it yet; kept for a use that has not landed (item 825)",
+    "mods/base/sounds/branches/branches_service.wav":
+        "no data file or script names it yet; kept for a use that has not landed (item 825)",
+    "mods/base/sounds/branches/branches_slide.wav":
+        "no data file or script names it yet; kept for a use that has not landed (item 825)",
+    "mods/base/sounds/branches/branches_water.wav":
+        "no data file or script names it yet; kept for a use that has not landed (item 825)",
     "mods/base/radio/claude_radio/host_01.ogg":
         "the first edition's first host line, off the air since the set's last line leads into First Light "
         "(host_script.txt); tools/make_claude_radio.py writes it again whenever the first edition is made",
@@ -64,6 +88,10 @@ MAKERS = [
     (r"mods/base/radio/[^/]+/story_\d{3}\.ogg$", "tools/make_story.py", STORY_VOICE),
     (r"mods/base/sounds/announce/[^/]+/[^/]+\.wav$", "tools/make_announcements.py",
      "Claudia's voice, Piper's en_US-ljspeech-high (tools/radio_talk/claudia.json)"),
+    (r"mods/base/sounds/branches/branches_[a-z_0-9]+\.wav$", "tools/make_branches_sounds.py", "synthesised"),
+    (r"mods/base/sounds/guitar/n\d\.wav$", "tools/make_play_sounds.py", "synthesised (Karplus-Strong)"),
+    (r"mods/base/sounds/(armored_diesel|inboard_v8|tiller_skiff|vtol_ducted|siren_containment|m4|place_river_wharf)\.wav$",
+     "tools/sounds.py", "a stand-in; the script that wrote it is not in tools/ yet (listed in its KINDS)"),
     (r"mods/base/sounds/metro_(arrive|doors|closing)_(open|under)\.wav$", "tools/make_metro_voice_sounds.py", "synthesised"),
 ]
 

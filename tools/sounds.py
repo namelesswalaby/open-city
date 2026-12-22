@@ -198,6 +198,9 @@ def references(broken):
                     if not os.path.isfile(os.path.join(ROOT, own)) and os.path.isfile(os.path.join(ROOT, "mods/base", m)):
                         own = "mods/base/" + m
                     add(own, where)
+                elif "/films/" in "/" + where:
+                    # a film's sound sits in its own folder (the "folder" key), beside its pictures
+                    add(os.path.dirname(where) + "/" + (re.search(r'"folder"\s*:\s*"([^"]+)"', text) or [None, ""])[1] + "/" + m, where)
                 else:
                     add(os.path.dirname(where) + "/" + m, where)
     # every script under core/, its folders too (core/blocks/mill_drive.gd names the mill's own

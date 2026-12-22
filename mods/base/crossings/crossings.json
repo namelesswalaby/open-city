@@ -18,7 +18,7 @@
 			"bell_strikes": 2.4,
 			"bell_db": -4.0,
 			"break_speed": 2.0,
-			"break_sound": "crash_2.wav",
+			"break_sound": "sounds/crash_2.wav",
 			"walk_wait": 4.5
 		}
 	}

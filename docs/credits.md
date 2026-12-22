@@ -61,6 +61,7 @@ Open an issue on GitHub saying which file. It will be taken out or replaced.
 Which script made each sound file in `mods/base/`, and whose voice speaks it. `tools/sound_files.py` fails when a file has no line here, or a line names a file that is gone.
 
 <!-- sound files: written by python3 tools/sound_files.py --write; do not edit by hand -->
+- `mods/base/films/last_bus/score.wav`: `tools/make_film.py`; synthesised
 - `mods/base/radio/claude_radio/almost.ogg`: `tools/make_claude_radio_2.py`; music synthesised from the notes written in it
 - `mods/base/radio/claude_radio/already_started.ogg`: `tools/make_claude_radio_2.py`; music synthesised from the notes written in it
 - `mods/base/radio/claude_radio/context_window.ogg`: `tools/make_claude_radio.py`; music synthesised from the notes written in it
@@ -167,7 +168,30 @@ Which script made each sound file in `mods/base/`, and whose voice speaks it. `t
 - `mods/base/sounds/announce/megacorp_wendwater/terminates.wav`: `tools/make_announcements.py`; Claudia's voice, Piper's en_US-ljspeech-high (tools/radio_talk/claudia.json)
 - `mods/base/sounds/announce/megacorp_wendwater/this_megacorp_tower_north.wav`: `tools/make_announcements.py`; Claudia's voice, Piper's en_US-ljspeech-high (tools/radio_talk/claudia.json)
 - `mods/base/sounds/announce/megacorp_wendwater/this_megacorp_wendwater.wav`: `tools/make_announcements.py`; Claudia's voice, Piper's en_US-ljspeech-high (tools/radio_talk/claudia.json)
+- `mods/base/sounds/arcade/coin.wav`: `tools/make_play_sounds.py`; synthesised
+- `mods/base/sounds/arcade/crash.wav`: `tools/make_play_sounds.py`; synthesised
+- `mods/base/sounds/arcade/move.wav`: `tools/make_play_sounds.py`; synthesised
+- `mods/base/sounds/arcade/pass.wav`: `tools/make_play_sounds.py`; synthesised
+- `mods/base/sounds/armored_diesel.wav`: `tools/sounds.py`; a stand-in; the script that wrote it is not in tools/ yet (listed in its KINDS)
 - `mods/base/sounds/bat.wav`: `tools/make_sounds.py`; synthesised
+- `mods/base/sounds/beam_hum.wav`: `tools/make_beam_sound.py`; synthesised
+- `mods/base/sounds/borg_v8.wav`: `tools/make_borg_v8.py`; synthesised
+- `mods/base/sounds/branches/branches_air.wav`: `tools/make_branches_sounds.py`; synthesised
+- `mods/base/sounds/branches/branches_birds.wav`: `tools/make_branches_sounds.py`; synthesised
+- `mods/base/sounds/branches/branches_canopy.wav`: `tools/make_branches_sounds.py`; synthesised
+- `mods/base/sounds/branches/branches_cup.wav`: `tools/make_branches_sounds.py`; synthesised
+- `mods/base/sounds/branches/branches_lift.wav`: `tools/make_branches_sounds.py`; synthesised
+- `mods/base/sounds/branches/branches_motor.wav`: `tools/make_branches_sounds.py`; synthesised
+- `mods/base/sounds/branches/branches_neighbours.wav`: `tools/make_branches_sounds.py`; synthesised
+- `mods/base/sounds/branches/branches_service.wav`: `tools/make_branches_sounds.py`; synthesised
+- `mods/base/sounds/branches/branches_slide.wav`: `tools/make_branches_sounds.py`; synthesised
+- `mods/base/sounds/branches/branches_stone_1.wav`: `tools/make_branches_sounds.py`; synthesised
+- `mods/base/sounds/branches/branches_stone_2.wav`: `tools/make_branches_sounds.py`; synthesised
+- `mods/base/sounds/branches/branches_stone_3.wav`: `tools/make_branches_sounds.py`; synthesised
+- `mods/base/sounds/branches/branches_water.wav`: `tools/make_branches_sounds.py`; synthesised
+- `mods/base/sounds/branches/branches_wood_1.wav`: `tools/make_branches_sounds.py`; synthesised
+- `mods/base/sounds/branches/branches_wood_2.wav`: `tools/make_branches_sounds.py`; synthesised
+- `mods/base/sounds/branches/branches_wood_3.wav`: `tools/make_branches_sounds.py`; synthesised
 - `mods/base/sounds/crash_1.wav`: `tools/make_car_sounds.py`; synthesised
 - `mods/base/sounds/crash_2.wav`: `tools/make_car_sounds.py`; synthesised
 - `mods/base/sounds/crash_3.wav`: `tools/make_car_sounds.py`; synthesised
@@ -175,15 +199,25 @@ Which script made each sound file in `mods/base/`, and whose voice speaks it. `t
 - `mods/base/sounds/explosion.wav`: `tools/make_sounds.py`; synthesised
 - `mods/base/sounds/fire.wav`: `tools/make_sounds.py`; synthesised
 - `mods/base/sounds/glass.wav`: `tools/make_sounds.py`; synthesised
+- `mods/base/sounds/guitar/n1.wav`: `tools/make_play_sounds.py`; synthesised (Karplus-Strong)
+- `mods/base/sounds/guitar/n2.wav`: `tools/make_play_sounds.py`; synthesised (Karplus-Strong)
+- `mods/base/sounds/guitar/n3.wav`: `tools/make_play_sounds.py`; synthesised (Karplus-Strong)
+- `mods/base/sounds/guitar/n4.wav`: `tools/make_play_sounds.py`; synthesised (Karplus-Strong)
+- `mods/base/sounds/guitar/n5.wav`: `tools/make_play_sounds.py`; synthesised (Karplus-Strong)
+- `mods/base/sounds/guitar/n6.wav`: `tools/make_play_sounds.py`; synthesised (Karplus-Strong)
+- `mods/base/sounds/guitar/n7.wav`: `tools/make_play_sounds.py`; synthesised (Karplus-Strong)
+- `mods/base/sounds/guitar/n8.wav`: `tools/make_play_sounds.py`; synthesised (Karplus-Strong)
 - `mods/base/sounds/heartbeat.wav`: `tools/make_sounds.py`; synthesised
 - `mods/base/sounds/home_hull_return.wav`: `tools/make_home_hull_sound.py`; synthesised
 - `mods/base/sounds/horn.wav`: `tools/make_car_sounds.py`; synthesised
 - `mods/base/sounds/hurt.wav`: `tools/make_sounds.py`; synthesised
+- `mods/base/sounds/inboard_v8.wav`: `tools/sounds.py`; a stand-in; the script that wrote it is not in tools/ yet (listed in its KINDS)
 - `mods/base/sounds/jet_engine.wav`: `tools/make_car_sounds.py`; synthesised
 - `mods/base/sounds/knife.wav`: `tools/make_sounds.py`; synthesised
 - `mods/base/sounds/land.wav`: `tools/make_sounds.py`; synthesised
 - `mods/base/sounds/launcher.wav`: `tools/make_sounds.py`; synthesised
 - `mods/base/sounds/lockon.wav`: `tools/make_lockon_sound.py`; synthesised
+- `mods/base/sounds/m4.wav`: `tools/sounds.py`; a stand-in; the script that wrote it is not in tools/ yet (listed in its KINDS)
 - `mods/base/sounds/metro_arrive_open.wav`: `tools/make_metro_voice_sounds.py`; synthesised
 - `mods/base/sounds/metro_arrive_under.wav`: `tools/make_metro_voice_sounds.py`; synthesised
 - `mods/base/sounds/metro_closing_open.wav`: `tools/make_metro_voice_sounds.py`; synthesised
@@ -203,6 +237,7 @@ Which script made each sound file in `mods/base/`, and whose voice speaks it. `t
 - `mods/base/sounds/place_mill.wav`: `tools/make_place_sounds.py`; synthesised
 - `mods/base/sounds/place_pub.wav`: `tools/make_place_sounds.py`; synthesised
 - `mods/base/sounds/place_quarry.wav`: `tools/make_place_sounds.py`; synthesised
+- `mods/base/sounds/place_river_wharf.wav`: `tools/sounds.py`; a stand-in; the script that wrote it is not in tools/ yet (listed in its KINDS)
 - `mods/base/sounds/police_v8.wav`: `tools/make_police_v8.py`; synthesised
 - `mods/base/sounds/power_fist.wav`: `tools/make_sounds.py`; synthesised
 - `mods/base/sounds/punch.wav`: `tools/make_sounds.py`; synthesised
@@ -215,6 +250,7 @@ Which script made each sound file in `mods/base/`, and whose voice speaks it. `t
 - `mods/base/sounds/rain_tin.wav`: `tools/make_weather_sounds.py`; synthesised
 - `mods/base/sounds/shop_bell.wav`: `tools/make_shop_bell_sound.py`; synthesised
 - `mods/base/sounds/shotgun.wav`: `tools/make_sounds.py`; synthesised
+- `mods/base/sounds/siren_containment.wav`: `tools/sounds.py`; a stand-in; the script that wrote it is not in tools/ yet (listed in its KINDS)
 - `mods/base/sounds/siren_hi_lo.wav`: `tools/make_sounds.py`; synthesised
 - `mods/base/sounds/siren_wail.wav`: `tools/make_sounds.py`; synthesised
 - `mods/base/sounds/siren_yelp.wav`: `tools/make_sounds.py`; synthesised
@@ -254,11 +290,13 @@ Which script made each sound file in `mods/base/`, and whose voice speaks it. `t
 - `mods/base/sounds/thunder_far.wav`: `tools/make_weather_sounds.py`; synthesised
 - `mods/base/sounds/thunder_mid.wav`: `tools/make_weather_sounds.py`; synthesised
 - `mods/base/sounds/thunder_near.wav`: `tools/make_weather_sounds.py`; synthesised
+- `mods/base/sounds/tiller_skiff.wav`: `tools/sounds.py`; a stand-in; the script that wrote it is not in tools/ yet (listed in its KINDS)
 - `mods/base/sounds/train_brake.wav`: `tools/make_train_sounds.py`; synthesised
 - `mods/base/sounds/train_chime.wav`: `tools/make_train_sounds.py`; synthesised
 - `mods/base/sounds/train_roar.wav`: `tools/make_train_sounds.py`; synthesised
 - `mods/base/sounds/train_squeal.wav`: `tools/make_train_sounds.py`; synthesised
 - `mods/base/sounds/truck_diesel.wav`: `tools/make_truck_diesel.py`; synthesised
 - `mods/base/sounds/tyres_wet.wav`: `tools/make_weather_sounds.py`; synthesised
+- `mods/base/sounds/vtol_ducted.wav`: `tools/sounds.py`; a stand-in; the script that wrote it is not in tools/ yet (listed in its KINDS)
 - `mods/base/sounds/wind.wav`: `tools/make_weather_sounds.py`; synthesised
 <!-- end of sound files -->
