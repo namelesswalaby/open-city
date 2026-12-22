@@ -196,3 +196,33 @@ def build(file, today, styles, paint, model, notes, solid_shape=True):
         t.k.make(name + "_far", small)
         op.export_painted(name + "_far", root, "From far off: the same picture a quarter the size, one surface. No solid shape.")
     oc.reset()
+
+
+def glazing(r, x0, y0, x1, y1, panes=3, frame="#4a4038", lit=True, day=False):
+    """A big window, painted: frame, mullions and dark glass. day: seen from indoors, looking out at the light."""
+    r.fill(frame, r.box(x0 - 0.07, y0 - 0.07, x1 + 0.07, y1 + 0.07))
+    w = (x1 - x0) / panes
+    for i in range(panes):
+        a, b = x0 + i * w + 0.04, x0 + (i + 1) * w - 0.04
+        op.pane(r, a, y0 + 0.02, b, y1 - 0.02, seed_x=i * 1.3, lights=lit and not day)
+        if day:
+            r.light(r.box(a, y0 + 0.02, b, y1 - 0.02), "#dceaf2", 0.5)
+
+
+def foot(r, amount=0.3):
+    r.shade(1 - op.ramp(r.Y, 0.0, 0.9), "#6a5a48", amount)
+
+
+def under(r, amount=0.55, deep=0.6):
+    """The dark under a ceiling or an eave, along the top of a wall."""
+    r.shade(r.box(0, r.mh - deep, r.mw, r.mh) * op.ramp(r.Y, r.mh - deep, r.mh), "#8a7a68", amount)
+
+
+def parapet(t, p, x0, x1, z0, z1, roof, top, thick, r_roof, r_wall, r_cope):
+    """A flat roof inside its parapet: the deck, the inside of the wall round it and the coping."""
+    a, b, c, d = x0 + thick, x1 - thick, z0 + thick, z1 - thick
+    t.flat_up(a, b, c, d, roof, r_roof, whole=True)
+    for way, at, lo, hi in (("south", c, a, b), ("north", d, a, b), ("east", a, c, d), ("west", b, c, d)):
+        t.face(way, lo, hi, roof, top, at, r_wall, whole=True, ground=False)
+    for u0, u1, v0, v1 in ((x0, x1, z0, c), (x0, x1, d, z1), (x0, a, c, d), (b, x1, c, d)):
+        t.flat_up(u0, u1, v0, v1, top, r_cope, whole=True)

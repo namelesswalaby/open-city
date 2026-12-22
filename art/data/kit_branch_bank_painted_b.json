@@ -1,0 +1,35 @@
+{
+  "bytes": 443796,
+  "triangles_drawn": 262,
+  "surfaces_drawn": 2,
+  "triangles_solid": 600,
+  "vertices_drawn": 524,
+  "images": [
+    {
+      "size": [
+        1024,
+        2112
+      ],
+      "png_bytes": 385772,
+      "video_memory_rgba8_kb": 11264,
+      "video_memory_bc1_kb": 1408
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "kit_branch_bank_painted_b",
+  "file": "mods/base/models/kit_branch_bank_painted_b.glb",
+  "blender": "5.3.0",
+  "notes": "A roadside branch bank, painted: portico, drive-up window, teller counter, vault door and two desks. One role, `painted`, in its own colours: not for a block to tint. The rooms are a part of their own, `inside`. Same solid shape as kit_branch_bank."
+}
