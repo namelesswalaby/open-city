@@ -1,0 +1,35 @@
+{
+  "bytes": 425248,
+  "triangles_drawn": 526,
+  "surfaces_drawn": 1,
+  "triangles_solid": 456,
+  "vertices_drawn": 1052,
+  "images": [
+    {
+      "size": [
+        1024,
+        1536
+      ],
+      "png_bytes": 353211,
+      "video_memory_rgba8_kb": 8192,
+      "video_memory_bc1_kb": 1024
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_glass_warehouse_painted",
+  "file": "mods/base/models/oxgate_glass_warehouse_painted.glb",
+  "blender": "5.3.0",
+  "notes": "Oxgate Glass & Bottling Works' warehouse, painted: ribbed steel over a brick dado, fourteen dock doors under a long steel canopy, yellow bollards, roof fans, the conveyor collar on the east wall and two blank sign boards. One role, `painted`, in its own colours: not for a block to tint. Same solid shape as oxgate_glass_warehouse."
+}
