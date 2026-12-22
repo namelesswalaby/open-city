@@ -21,6 +21,7 @@ title = "Court Street, Oxgate, College to Seventh"
 ground_color = Color(0.36, 0.42, 0.27, 1)
 more = {"scatter": [{"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [9.0, 9.4], "kind": "tree", "count": 1, "area": [-20.7, -35.1, -20.5, -34.9], "gap": 0.5, "seed": 940, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [11.0, 11.4], "kind": "tree", "count": 1, "area": [0.7, -33.7, 0.9, -33.5], "gap": 0.5, "seed": 941, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [8.0, 8.4], "kind": "tree", "count": 1, "area": [-0.7, 36.3, -0.5, 36.5], "gap": 0.5, "seed": 942, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [12.0, 12.4], "kind": "tree", "count": 1, "area": [20.3, 35.1, 20.5, 35.3], "gap": 0.5, "seed": 943, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [7.5, 7.9], "kind": "tree", "count": 1, "area": [18.7, -36.9, 18.9, -36.7], "gap": 0.5, "seed": 944, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [5.5, 5.9], "kind": "tree", "count": 1, "area": [-12.1, -42.4, -11.9, -42.2], "gap": 0.5, "seed": 945, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [6.5, 6.9], "kind": "tree", "count": 1, "area": [26.9, -42.4, 27.1, -42.2], "gap": 0.5, "seed": 946, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [7.5, 7.9], "kind": "tree", "count": 1, "area": [-31.9, 42.2, -31.7, 42.4], "gap": 0.5, "seed": 947, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [6.0, 6.4], "kind": "tree", "count": 1, "area": [4.9, 42.2, 5.1, 42.4], "gap": 0.5, "seed": 948, "clear": [], "anywhere": true}], "street_things": [["base:hydrant", 37.0, -42.4, 0]], "street_mix": false}
 metadata/_about = "A square of Oxgate's downtown (docs/towns/oxgate.md). Written by tools/make_oxgate_downtown.py: do not edit by hand."
+metadata/next_door = 24.0
 metadata/holds = [0, 8, 8, 0]
 metadata/alley = [[-45.0, -3.8], [-37.0, -3.8], [-31.0, 0.0], [31.0, 0.0], [37.0, 3.8], [45.0, 3.8]]
 
@@ -223,7 +224,7 @@ metadata/front = 8.9
 metadata/about = "4 flats, 5 doorbells"
 metadata/homes = 4
 
-[node name="Carriage1" parent="Buildings" instance=ExtResource("kit_carriage_house_painted")]
+[node name="Carriage1" parent="Buildings" instance=ExtResource("kit_carriage_house_painted_b")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.55, 0, -8.4)
 metadata/pad = "flats"
 metadata/height = 8.2
@@ -271,7 +272,7 @@ metadata/front = 8.4
 metadata/about = "a judge, retired"
 metadata/homes = 1
 
-[node name="Carriage4" parent="Buildings" instance=ExtResource("kit_carriage_house_painted_b")]
+[node name="Carriage4" parent="Buildings" instance=ExtResource("kit_carriage_house_painted")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.75, 0, -8.4)
 metadata/pad = "flats"
 metadata/height = 8.2
@@ -287,7 +288,7 @@ metadata/front = 8.4
 metadata/about = "4 flats, 5 doorbells"
 metadata/homes = 4
 
-[node name="Carriage5" parent="Buildings" instance=ExtResource("kit_carriage_house_painted_b")]
+[node name="Carriage5" parent="Buildings" instance=ExtResource("kit_carriage_house_painted")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -23.85, 0, 8.4)
 metadata/pad = "flats"
 metadata/height = 8.2
@@ -303,7 +304,7 @@ metadata/front = 8.4
 metadata/about = "one family, three generations"
 metadata/homes = 1
 
-[node name="Carriage6" parent="Buildings" instance=ExtResource("kit_carriage_house_painted")]
+[node name="Carriage6" parent="Buildings" instance=ExtResource("kit_carriage_house_painted_b")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -14.05, 0, 8.4)
 metadata/pad = "flats"
 metadata/height = 8.2
@@ -319,7 +320,7 @@ metadata/front = 8.9
 metadata/about = "6 flats, 7 doorbells"
 metadata/homes = 6
 
-[node name="Carriage7" parent="Buildings" instance=ExtResource("kit_carriage_house_painted_b")]
+[node name="Carriage7" parent="Buildings" instance=ExtResource("kit_carriage_house_painted")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 14.65, 0, 8.4)
 metadata/pad = "flats"
 metadata/height = 8.2
@@ -335,7 +336,7 @@ metadata/front = 8.4
 metadata/about = "a doctor from the hospital"
 metadata/homes = 1
 
-[node name="Carriage8" parent="Buildings" instance=ExtResource("kit_carriage_house_painted")]
+[node name="Carriage8" parent="Buildings" instance=ExtResource("kit_carriage_house_painted_b")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 24.15, 0, 8.4)
 metadata/pad = "flats"
 metadata/height = 8.2

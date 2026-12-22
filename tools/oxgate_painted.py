@@ -51,6 +51,7 @@ KEEP_ROLES = {"door_leaf"}                                  # parts the game loo
 PLAIN = {("oxgate_strip_3e", "Buildings/OutFastFood"): "Gully's cafe has its own finish, laid on the old model's parts (mods/base/scripts/gullys_finish.gd)"}
 CELL = 100.0                                                # m, a square of the map
 NEXT, ROW = 15.0, 6.0                                       # next door: this far along the row at most, and this far out of line
+REACH = re.compile(r"^metadata/next_door = ([\d.]+)", re.M)   # a block with wider lots says so itself, and two such blocks look that far along the row
 ACROSS, LINE = 55.0, 5.0                                    # straight across: this far in front at most, and this far to the side
 BREAK = next((a.split("=")[1] for a in sys.argv[1:] if a.startswith("--break=")), "")
 
@@ -333,7 +334,12 @@ def buildings(text):
     return out
 
 
-_town, _at = {}, {}
+_town, _at, _reach = {}, {}, {}
+
+
+def reach_of(text):
+    m = REACH.search(text)
+    return float(m.group(1)) if m else NEXT
 
 
 def town():
@@ -343,7 +349,8 @@ def town():
             _at.setdefault(str(c.get("block", "")).replace("base:", ""), []).append((c["at"], int(c.get("turn", 0)) % 4))
         for f in glob.glob(path_of("oxgate_*")):
             name = os.path.basename(f)[:-5]
-            _town[name] = buildings(read(name))
+            text = read(name)
+            _town[name], _reach[name] = buildings(text), reach_of(text)
     return _town
 
 
@@ -358,8 +365,9 @@ def stands(name, t):
     return out
 
 
-def neighbours(places):
-    """Who is next door to or straight across from whom: {a building's place in the list: the others'}."""
+def neighbours(places, names):
+    """Who is next door to or straight across from whom: {a building's place in the list: the others'}. names: each one's block."""
+    far = [_reach.get(n, NEXT) for n in names]
     out = {i: set() for i in range(len(places))}
     spots = [(i, *q) for i, all_ in enumerate(places) for q in all_]
 
@@ -375,7 +383,7 @@ def neighbours(places):
             if other is me or abs(u - x) > ACROSS + 1 or abs(w - z) > ACROSS + 1:
                 continue
             ahead, side = (u - x) * fx + (w - z) * fz, (w - z) * fx - (u - x) * fz
-            if fx * gx + fz * gz > 0.9 and abs(side) <= NEXT and abs(ahead) <= ROW:
+            if fx * gx + fz * gz > 0.9 and abs(side) <= min(far[i], far[k]) and abs(ahead) <= ROW:
                 pair(i, k)
             elif fx * gx + fz * gz < -0.9 and 0 < ahead <= ACROSS and abs(side) <= LINE:
                 across.append((ahead, k))
@@ -437,7 +445,7 @@ def choose(blocks, name):
     for kit, all_ in kinds.items():
         looks = [g for g in paintings(kit) if fits(kit, g)[0]]
         if looks and any(not mains(q[0]) for q in all_):
-            near = neighbours([stands(q[0], q[3]) for q in all_])
+            near = neighbours([stands(q[0], q[3]) for q in all_], [q[0] for q in all_])
             got = share_out(["%s|%s|%.2f %.2f" % (q[0], q[1], q[3][9], q[3][11]) for q in all_], near, looks, {i: q[2] for i, q in enumerate(all_) if mains(q[0])})
             out.update({(q[0], q[1]): got[i] for i, q in enumerate(all_) if not mains(q[0])})
     return out
@@ -492,6 +500,7 @@ LEFT = {}                                                   # block -> why its p
 def dress(name, text):
     """A block's scene with the painted models in it. The scripts that write Oxgate's blocks call this before they save."""
     blocks = dict(town(), **{name: buildings(text)})
+    _reach[name] = reach_of(text)
     picks = {p: g for (n, p), g in choose(blocks, name).items() if n == name}
     plain = {b[0]: kit_of(b[1]) for b in blocks[name]}
     before, after = cost(plain.values()), cost(picks.get(p, g) for p, g in plain.items())
@@ -576,7 +585,7 @@ def check(old, new):
     for kit, all_ in kinds.items():
         if len([g for g in paintings(kit) if not has(kit) or fits(kit, g)[0]]) < 2:
             continue
-        near = neighbours([stands(q[0], q[3]) for q in all_])
+        near = neighbours([stands(q[0], q[3]) for q in all_], [q[0] for q in all_])
         for i in near:
             for k in near[i]:
                 if i < k and (all_[i][0] in new or all_[k][0] in new) and not (mains(all_[i][0]) and mains(all_[k][0])):
