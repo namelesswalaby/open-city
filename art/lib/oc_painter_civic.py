@@ -1636,7 +1636,7 @@ class old:
 
     @staticmethod
     def wall(b, along, at, a, c, top, mat, gaps=(), bottom=0.0, t=0.3, line=None, out=1, solid=True, seen=True, glazed=(), base=0.0, skip_out=()):
-        gaps = [old.pics(b, g) if g in glazed else g for g in gaps]
+        gaps = [old.pics(b, tuple(g)) if g in glazed else tuple(g) for g in gaps]
         mat, line = _n(mat), _n(line)
         slope = isinstance(top, (list, tuple))
         low = min(y for _, y in top) if slope else top
@@ -1646,6 +1646,18 @@ class old:
         flat = [g for g in gaps if g not in high]
         levels = [v for v in getattr(b, "levels", [0.04])]
         lined_ = line == "lined"
+        way = next((g for g in high if len(g) == 4), None)
+        if way:                                                             # a door under a slope: the wall either side of it, and over it
+            from oxgate_shapes import level
+            u0, u1 = way[0] - way[1] / 2, way[0] + way[1] / 2
+            rest = [g for g in gaps if g is not way]
+            for p, q, y in ((a, u0, bottom), (u0, u1, way[3]), (u1, c, bottom)):
+                if q - p > 0.01:
+                    part = [(p, level(top, p))] + [v for v in top if p + 1e-6 < v[0] < q - 1e-6] + [(q, level(top, q))]
+                    here = [g for g in rest if p <= g[0] <= q]
+                    old.wall(b, along, at, p, q, part, mat, here, y, t, line, out, solid, seen, [g for g in here if len(g) > 4], base, skip_out)
+            b.wall(along, at, u0, u1, bottom, way[3], out, None, None, gaps=[way], t=t, solid=False)
+            return
 
         def bands(y0, y1):
             if not lined_:
