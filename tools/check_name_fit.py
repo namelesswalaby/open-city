@@ -4,8 +4,6 @@ but theyre called opal").
     python tools/check_name_fit.py [--break=overlap|unmarked|form]
 
 N1 lists     mods/base/people/names.json has "women", "men" and "either", none empty, no name in two of them
-N2 first     the old single "first" list holds every woman's and man's name (nothing lost while core/people.gd still
-             reads it)
 N3 marked    figures/person.json human_rig.reads marks every street design 01 .. human_rig.count as "woman", "man" or
              "either", and nothing else
 N4 forms     no design given a woman's form (human_rig.forms) is marked "man", and every design marked "woman" has one
@@ -44,9 +42,6 @@ def main():
                 both = sorted(set(lists[a]) & set(lists[b]))
                 if both:
                     faults.append("N1 lists: in both '%s' and '%s': %s" % (a, b, ", ".join(both)))
-    lost = sorted((set(women) | set(men)) - set(names.get("first", [])))
-    if lost:
-        faults.append("N2 first: not in the old 'first' list: %s" % ", ".join(lost))
     count = int(rig.get("count", 0))
     for i in range(1, count + 1):
         k = "%02d" % i

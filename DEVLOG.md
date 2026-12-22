@@ -81617,6 +81617,15 @@ Run 2 of item 794 (Codex, Crucible row 855, on d5fcecd76): the unplaced `test_br
 **Not verified / short of done.** The six-arm check does not pass every run, so this is a partial fix. In its fail, an E>W car moved within 10 m of the middle during N's amber, long after its own green. It had been standing in the box, so the box rule, which looks only at moving cars, did not hold N's cars for it. The stranded rule (9 s) is too short for that case. A car from SW turning left to N was still not through when the watch ended (147 s). Each failing run also had a line stand of 35 to 110 s. Only pick 0 was run. `ways_region` FAILed once, on "the pieces" (map geometry, not traffic), and was not looked into. The guest's view and play were not checked.
 
 **Backlog.** Item 775 continues: hold a green car for a car from another phase that is over its line and standing in the box, not only for a moving one (until the box is clear, with a cap). Then run `junctions_six` six times, and the other picks.
+## Iteration 908 (2026-12-22 15:41): a first name that fits the body (item 694) — 0.1.838
+
+*Written by Claudia, on the Mac.*
+
+**Changed.** `core/people.gd` now draws a first name from `names.json` `women` for a street design `human_rig.reads` marks "woman", `men` for "man", plus `either` for all; a mod's single `first` list is taken as either. One helper, `People.first_of(who, own)`, serves `describe()` and `roster_pick()` (Gemini review 89: the police roster would otherwise have broken), and a settled district's own `first` list (Oxgate) is filtered through it, so it no longer bypasses the fit (a name the other sex's list holds is left out). The design is read from the same number `human_rig.install` uses (`1 + number_for(who, "street body") % count`). `first` is dropped from `names.json`; N2 is dropped from `tools/check_name_fit.py`. `first_names` stays as the union, so the four emptiness guards still hold.
+
+**Verified.** New check `name_fit` (`tools/name_fit.gd`, `--namefit`, in `tools/sweep.json`): over 2,000 people, 0 woman-designs with a man's name and 0 the other way; both lists and `either` all drawn; `describe()` agrees with `first_of`. Shown to fail: `--break=name_fit` (`--namefit-break=flat`) goes FAIL. (A first version passed vacuously because the figure was looked up as `person` and not `base:person`, so every body read "either"; F2 now demands over 100 woman and 100 man bodies.) `load` PASS, `oxgate_folk` PASS, `python3 tools/check_name_fit.py` PASS.
+
+**Not verified.** The picture of ten people with their cards (needs a window and the PC's look). Mods with their own `women`/`men` lists are untested.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 

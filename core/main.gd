@@ -532,6 +532,10 @@ func _ready() -> void:
 			var trip: Node = load("res://tools/travel.gd").new()
 			add_child(trip)
 			trip.run(self, arg.get_slice("=", 1) if arg.contains("=") else "tour")
+		elif arg == "--namefit":          # check: a first name that fits the body, over 2,000 people (tools/name_fit.gd; item 694), then quit
+			var name_fit: Node = load("res://tools/name_fit.gd").new()
+			add_child(name_fit)
+			name_fit.run(self)
 		elif arg == "--oxgatefolk":      # development tool: Oxgate's census, its people dressed, named and minded by its district's settlers (tools/oxgate_folk.gd; item 279), then quit
 			var oxgate_folk: Node = load("res://tools/oxgate_folk.gd").new()
 			add_child(oxgate_folk)
