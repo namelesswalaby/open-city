@@ -231,6 +231,7 @@ Delgado Bakery | script | Bread at six | wheat | Bread
 Surplus | painted:poster | Army, navy, whatever | star
 Nieminen Cabinets | raised:roman | Est. 1937
 Landing Outfitters | painted:slab || anchor | -
+Dry Socks | hand | For whoever fell in | drop | -
 Haddad's Lunch Counter | script | Pie | cup | Eat
 Kessler Print & Sign | gilt:roman | We did this one | bird | Signs
 Riverside Rooms | gilt | By the night or the month | key | Rooms

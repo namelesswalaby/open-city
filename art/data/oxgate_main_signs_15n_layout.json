@@ -1,14 +1,19 @@
-{"size": [1024, 512], "pieces": [
-{"name": "red paint", "rect": [80, 464, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
-{"name": "Landing Outfitters sign", "rect": [8, 248, 1008, 89], "wrap": false, "metres": [9.688, 0.86]},
-{"name": "lamp glass, lit", "rect": [584, 128, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
-{"name": "Landing Outfitters hanging board", "rect": [472, 128, 89, 83], "wrap": false, "metres": [0.86, 0.8]},
-{"name": "iron paint", "rect": [8, 464, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
-{"name": "green paint", "rect": [32, 464, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
-{"name": "Haddad's Lunch Counter sign", "rect": [8, 360, 1008, 87], "wrap": false, "metres": [11.4, 0.98]},
-{"name": "Haddad's Lunch Counter hanging board", "rect": [360, 128, 89, 83], "wrap": false, "metres": [0.86, 0.8]},
-{"name": "brown paint", "rect": [56, 464, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
-{"name": "Kessler Print & Sign sign", "rect": [8, 8, 1008, 102], "wrap": false, "metres": [10.623, 1.08]},
-{"name": "Kessler Print & Sign hanging board", "rect": [248, 128, 89, 83], "wrap": false, "metres": [0.86, 0.8]},
-{"name": "TAP sign", "rect": [8, 128, 217, 103], "wrap": false, "metres": [1.817, 0.86]}
+{"size": [1024, 576], "pieces": [
+{"name": "red paint", "rect": [104, 560, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "Landing Outfitters sign", "rect": [248, 8, 749, 89], "wrap": false, "metres": [7.2, 0.86]},
+{"name": "back board paint", "rect": [56, 560, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "lamp glass, lit", "rect": [128, 560, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "green paint", "rect": [8, 560, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "Dry Socks sign", "rect": [440, 248, 570, 89], "wrap": false, "metres": [5.48, 0.86]},
+{"name": "Dry Socks hanging board", "rect": [8, 248, 89, 83], "wrap": false, "metres": [0.86, 0.8]},
+{"name": "iron paint", "rect": [80, 560, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "brown paint", "rect": [152, 560, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "Haddad's Lunch Counter sign", "rect": [8, 456, 1008, 87], "wrap": false, "metres": [11.4, 0.98]},
+{"name": "Haddad's Lunch Counter hanging board", "rect": [8, 352, 89, 83], "wrap": false, "metres": [0.86, 0.8]},
+{"name": "navy paint", "rect": [32, 560, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "Kessler Print & Sign sign", "rect": [8, 128, 1008, 102], "wrap": false, "metres": [10.623, 1.08]},
+{"name": "Kessler Print & Sign hanging board", "rect": [328, 248, 89, 83], "wrap": false, "metres": [0.86, 0.8]},
+{"name": "TAP sign", "rect": [8, 8, 217, 103], "wrap": false, "metres": [1.817, 0.86]},
+{"name": "side window, blind down", "rect": [224, 248, 84, 132], "wrap": false, "metres": [1.36, 2.13]},
+{"name": "side window", "rect": [120, 248, 84, 132], "wrap": false, "metres": [1.36, 2.13]}
 ]}

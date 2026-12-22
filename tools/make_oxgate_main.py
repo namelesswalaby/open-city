@@ -129,7 +129,7 @@ def rear(mid):
 
 
 STANDS_BACK = 17.2                                          # the point building's front from Main's shop line: clear of Market Road and of the shops on Cherry Street
-MARKET = lambda z: (50.0 - z) * .8333 - 50.0                # Market Road's middle on its square: the map's own way from Water Street's corner (tools/make_region.py, farm_town_link)
+MARKET = lambda z: -z                                                  # Market Road's middle on its square: from corner to corner at 45 degrees (tools/make_oxgate_market.py, ROAD)
 
 
 def bigs(mid, side):
@@ -525,7 +525,7 @@ def check():
             ok("the alley is open end to end", len(lanes) == 1 and not shut and not post, "a street lamp in its mouth" if post else "6 m wide, %d cars parked off it" % len(q["cars"]) if not shut else "in it: %s" % (shut[0][:2],))
         ok("no more than %d parked cars" % CARS_MOST, len([c for c in q["cars"]]) <= CARS_MOST + (BREAK == "alley"), "%d" % len(q["cars"]))
         if nm.endswith("_15n"):
-            on = lambda x, z: abs(x - MARKET(z * out)) * .768 - 5.5
+            on = lambda x, z: abs(x - MARKET(z * out)) * .7071 - 5.5
             clear = min([on(x, z) for b in boxes if not b[0].startswith("Big") for x in (b[1], b[3]) for z in (b[2], b[4])] + [on(b[2] + x, b[3] * out + z) for b in q["bigs"] for x, z in ((12.5, 15.2), (-12.5, -15.2))] + [on(x, z * out) for x, z, _ in q["back_trees"]])
             ok("Market Road runs clear", clear >= 1.0 and lanes[0][1] >= MARKET(4.0), "nothing nearer than %.1f m to its edge" % clear)
         need = needs(q)

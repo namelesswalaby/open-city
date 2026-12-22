@@ -1,27 +1,27 @@
 {
-  "bytes": 130860,
-  "triangles_drawn": 306,
+  "bytes": 153396,
+  "triangles_drawn": 362,
   "surfaces_drawn": 1,
   "triangles_solid": 0,
-  "vertices_drawn": 628,
+  "vertices_drawn": 740,
   "images": [
     {
       "size": [
         256,
-        128
+        144
       ],
-      "png_bytes": 14827,
-      "video_memory_rgba8_kb": 171,
-      "video_memory_bc1_kb": 21
+      "png_bytes": 21028,
+      "video_memory_rgba8_kb": 192,
+      "video_memory_bc1_kb": 24
     },
     {
       "size": [
         1024,
-        512
+        576
       ],
-      "png_bytes": 87282,
-      "video_memory_rgba8_kb": 2731,
-      "video_memory_bc1_kb": 341
+      "png_bytes": 98802,
+      "video_memory_rgba8_kb": 3072,
+      "video_memory_bc1_kb": 384
     }
   ],
   "attributes": [
@@ -40,5 +40,5 @@
   "model": "oxgate_main_signs_15n",
   "file": "mods/base/models/oxgate_main_signs_15n.glb",
   "blender": "5.3.0",
-  "notes": "Oxgate, Main Street, 15n, the north side: the names over its shops, west to east: Landing Outfitters, Haddad's Lunch Counter, Kessler Print & Sign. Painted: art/lib/oc_painter_signs.py."
+  "notes": "Oxgate, Main Street, 15n, the north side: the names over its shops, west to east: Landing Outfitters, Dry Socks, Haddad's Lunch Counter, Kessler Print & Sign. Painted: art/lib/oc_painter_signs.py."
 }

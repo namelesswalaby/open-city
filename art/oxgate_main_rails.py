@@ -78,11 +78,11 @@ def market():
     m = {k: oc.mat(k, c, rough=.95) for k, c in (("walk", "#8d8d88"), ("brick", "#7d6a5c"))}
     b = Build("oxgate_main_market")
     b.first = m["walk"]
-    at = lambda z, off: (M.MARKET(z) + off * .768, z + off * .64)
+    at = lambda z, off: (M.MARKET(z) + off * .7071, z + off * .7071)
     ribbon(b, [at(z, 5.5) for z in (34, 26, 18, 10, 5)], .85, -.05, .05, m["walk"])            # the east side, open where the alley comes out
-    ribbon(b, [at(z, 5.5) for z in (-5, -14, -23, -32, -41)], .85, -.05, .05, m["walk"])
-    ribbon(b, [at(z, -5.5) for z in (30, 20, 10, 0, -10, -20, -30, -34)], .85, -.05, .05, m["walk"])
-    edge = lambda z, side: M.MARKET(z) + side * 4.7 / .768
+    ribbon(b, [at(z, 5.5) for z in (-5, -13, -20, -28, -35)], .85, -.05, .05, m["walk"])
+    ribbon(b, [at(z, -5.5) for z in (34, 23, 12, 0, -12, -24, -35)], .85, -.05, .05, m["walk"])
+    edge = lambda z, side: M.MARKET(z) + side * 4.7 / .7071
     slab(b, [(-39, 29), (-39, -9), (edge(-9, -1), -9), (edge(29, -1), 29)], -.05, .04, m["brick"])      # the point: brick, round the building
     slab(b, [(edge(39, 1), 39), (-4, 39), (-4, 14), (edge(14, 1), 14)], -.05, .04, m["brick"])          # and the corner across the road from it
     b.done("The pavements of Market Road, Oxgate, and the brick round the point building where it comes in to Main and Water Street. No road (the map's own), no body. Zero on the ground at its square's middle.",

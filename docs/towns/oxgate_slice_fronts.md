@@ -145,7 +145,8 @@ Written by `python tools/plan_oxgate_slice.py --list`; change the table in that 
 | 210 | Dolan Taxi | dispatch and one bench | all hours |  | narrow_c |
 | 173 | Kessler Print & Sign | every sign on this street | 8 to 18 |  | corner |
 | 161 | Haddad's Lunch Counter | lunch since 1919 | 7 to 21 | order, sit, eat, as at Gully's | wide_c (new) |
-| 147 | Landing Outfitters | rope, waders, life jackets | 8 to 18 |  | corner_b |
+| 153 | Dry Socks | socks, towels, one dry coat to borrow | 8 to 18 |  | narrow |
+| 147 | Landing Outfitters | rope, waders, life jackets | 8 to 18 |  | narrow_c |
 | 111 | The Flatiron Tap | tavern, at the point of Market Road | 11 to 23 | a drink at the bar | kit_flatiron |
 | 176 | Nieminen Cabinets | kitchens | 8 to 18 |  | wide_e (new) |
 | 164 | Surplus | army coats, tents, radios | 8 to 18 | try on clothes, as at home | wide_d (new) |

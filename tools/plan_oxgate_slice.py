@@ -47,7 +47,7 @@ DO = {"eat": ("extend", "order, sit, eat, as at Gully's"), "drink": ("new", "a d
 
 # Each square of Main, by its middle, west to east: "kind|name|what it sells|trade|do". "gap" is a passage through to the alley.
 NORTH = {
-    -8000: ["F|The Flatiron Tap|tavern, at the point of Market Road|pub|drink", "@-8004", "C|Landing Outfitters|rope, waders, life jackets|shop|", "W|Haddad's Lunch Counter|lunch since 1919|food|eat", "C|Kessler Print & Sign|every sign on this street|shop|"],
+    -8000: ["F|The Flatiron Tap|tavern, at the point of Market Road|pub|drink", "@-8004", "N|Landing Outfitters|rope, waders, life jackets|shop|", "N|Dry Socks|socks, towels, one dry coat to borrow|shop|", "W|Haddad's Lunch Counter|lunch since 1919|food|eat", "C|Kessler Print & Sign|every sign on this street|shop|"],
     -7900: ["W|Lindner Auto Parts|parts, and advice about parts|shop|", "W|Beckman Hitch & Trailer|trailers, plow mounts|shop|", "W||was a robot cafe, nobody tipped|empty|", "W|Whitaker Insurance|cars, crops, robots|shop|",
             "N|Szymanski Keys & Locks|keys cut, no questions|shop|", "N|Nguyen Nails|nails|shop|", "C|Second Street Pharmacy|pills, greeting cards|shop|"],
     -7800: ["N|Late Slice|pizza until two|late|eat", "T|The Oxgate|one screen, two shows a night|film|film", "gap", "N|Strickland Records|records, radios, repairs|shop|", "N|The Understudy|a bar the width of a hallway|late|drink",

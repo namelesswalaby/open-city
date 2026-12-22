@@ -1,14 +1,14 @@
 {
   "model": "oxgate_main_market",
   "file": "mods/base/models/oxgate_main_market.glb",
-  "bytes": 12872,
-  "blender": "5.3.1",
+  "bytes": 12240,
+  "blender": "5.3.0",
   "built": "2026-12-22",
   "build_seconds": 0.01,
-  "triangles": 204,
+  "triangles": 192,
   "size_m": [
-    69.707,
-    77.064,
+    78.49,
+    78.49,
     0.1
   ],
   "roles": [
@@ -27,7 +27,7 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 204,
+      "triangles": 192,
       "roles": [
         "walk",
         "brick"

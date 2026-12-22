@@ -3,8 +3,9 @@ extends Node
 ## region.json, Windows 15 to 17), driven by mods/base/scripts/ambient.gd.
 ##     -- --host --junctions --map=base:region      (no window; about 160 s a junction, 10 junctions: half an hour)
 ##     ... --junctions-all                           (every six-armed corner, not one an avenue)
-##     ... --junctions-only=six (avenue, highway, slip, "slip end", "slip start")   one kind
+##     ... --junctions-only=six (avenue, highway, market, slip, "slip end", "slip start")   one kind
 ##     ... --junctions-pick=0,2                      only these of each kind's junctions, by place
+##     ... --junctions-look=400                      seconds at each junction at most, for a corner whose every way in and out is to be driven (it says which were not)
 ##     ... --junctions-why                           print each car that backs up near the middle (what it saw and touched) and each meeting
 ##     ... --things-in-roads                         a way's lamps stand in the streets' lanes again (core/ways.gd): "six arms" must FAIL
 ##     ... --lights-no-stranded                      a car let go by a green no longer waits for one the last phase left in the junction (ambient.gd)
@@ -16,6 +17,8 @@ extends Node
 ##   highway:     the old highway leaving from the north-west avenue's end, on the edge road;
 ##   slip end:    the one-way slip off the north-south motorway ending on a corner of the
 ##                edge road, with a street going on west;
+##   market road: Oxgate's Market Road through three corners of its streets at 45 degrees
+##                (tools/make_oxgate_market.py): two of six arms, and Depot and Third of five;
 ##   slip start:  the one-way slip onto the motorway starting from a corner of the edge road.
 ## At each junction tried, the player is put beside it (off the roads, and held still) and
 ## the traffic turned up. Every car that comes up to the junction from far enough out is
@@ -37,7 +40,7 @@ extends Node
 const STUCK := 40.0              # seconds standing still that count as stopped for ever...
 var _stuck := STUCK              # ...or, at a junction with lights, its red, its green and 10 s (a six-arm corner's red is two other phases long: 34.5 s)
 const LOOK := 90.0               # seconds of traffic at a junction at least...
-const LOOK_MOST := 150.0         # ...and at most, while a way through it has not been tried
+var _look_most := 150.0          # ...and at most, while a way through it has not been tried (--junctions-look=)
 const FOLLOW_LIMIT := 75.0       # seconds a car given a way out may take to be 30 m along it
 const ONWARD := 30.0             # metres along the way out that count as through
 const NEAR := 30.0               # metres from a junction's middle that count as near it
@@ -113,8 +116,11 @@ func run(m: Node) -> void:
 		"highway": [by_name["old_highway"]["keys"][0]],
 		"slip end": [by_name["north_south_to_plat_1"]["keys"][-1]],
 		"slip start": [by_name["plat_to_north_south_1"]["keys"][0]],
+		"market road": [Vector2i(-79, 79), Vector2i(-78, 78), Vector2i(-77, 77)],
 	}
 	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--junctions-look="):
+			_look_most = float(arg.get_slice("=", 1))
 		if arg.begins_with("--junctions-only="):      # (one kind only, for a quicker look: --junctions-only=six, =avenue, =highway, =slip)
 			only = true
 			for kind: String in kinds.keys():
@@ -133,8 +139,8 @@ func run(m: Node) -> void:
 				if kinds[kind].is_empty():
 					kinds.erase(kind)
 	print("JUNCTIONS map %s: %d junctions of six arms; tried: %s" % [main.map_id, six_all.size(), kinds])
-	if six_all.size() != 16:
-		failed.append("%d junctions of six arms, 16 expected (Windows 15)" % six_all.size())
+	if six_all.size() != 18:
+		failed.append("%d junctions of six arms, 18 expected (the city's 16, Windows 15, and two on Oxgate's Market Road)" % six_all.size())
 
 	var totals := {"meetings": 0, "lane_worst": 0.0, "lane_samples": 0, "off_road": 0, "off_worst": 0.0, "stuck": 0, "followed": 0, "through": 0}
 	for kind: String in kinds:
@@ -204,11 +210,11 @@ func _watch(k: Vector2i, got: Dictionary) -> void:
 	watching = true
 	Rules.set_value("base:traffic", TRAFFIC)
 	var t0 := clock
-	while clock - t0 < LOOK_MOST:
+	while clock - t0 < _look_most:
 		await get_tree().physics_frame
 		if clock - t0 > LOOK and _all_tried() and follow.filter(func(f): return f["why"] == "").is_empty():
 			break
-		if clock - t0 > LOOK_MOST - FOLLOW_LIMIT:
+		if clock - t0 > _look_most - FOLLOW_LIMIT:
 			given[-1] = true      # (no new cars given a way out near the end: those followed have time to finish)
 	watching = false
 	for f: Dictionary in follow:
@@ -216,6 +222,14 @@ func _watch(k: Vector2i, got: Dictionary) -> void:
 			f["why"] = "still not through when the watch ended, %.0f s after" % (clock - f["t0"])
 			got["fails"].append(_who(f) + ": " + f["why"])
 	print("JUNCTIONS at %s: %s" % [j, ", ".join(tried.keys().map(func(t): return "%s x%d" % [t, tried[t]]))])
+	var never: Array = []
+	for from: Vector2i in city.arms(j):
+		if city.roads.get(from, []).has(j):
+			for n: Vector2i in ambient._choices(city, from, j):
+				var way := "%s>%s" % [_bearing(j, from), _bearing(j, n)]
+				if not tried.has(way):
+					never.append(way)
+	print("JUNCTIONS at %s: never tried: %s" % [j, ", ".join(never) if not never.is_empty() else "none of those the traffic is offered (it never doubles back sharply)"])
 
 
 ## Every step at a junction: give cars their ways out, follow them, and look at everything near.
