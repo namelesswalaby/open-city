@@ -1,0 +1,17 @@
+{
+  "models": {
+    "kit_shopfront_narrow_d_painted_glass_far": {
+      "lit": {
+        "image": [384, 128],
+        "share": 0.6,
+        "lamp": "#ffd08a",
+        "power": 1.4,
+        "windows": [
+          [66, 45, 91, 60],
+          [47, 46, 67, 94],
+          [47, 46, 67, 94]
+        ]
+      }
+    }
+  }
+}

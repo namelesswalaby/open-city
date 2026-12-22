@@ -1,0 +1,81 @@
+{
+  "model": "oxgate_main_bar",
+  "file": "mods/base/models/oxgate_main_bar.glb",
+  "bytes": 161832,
+  "blender": "5.3.0",
+  "built": "2026-12-22",
+  "build_seconds": 0.09,
+  "triangles": 2856,
+  "size_m": [
+    11.765,
+    13.61,
+    5.67
+  ],
+  "roles": [
+    "bin_green",
+    "brass",
+    "brick_clinker",
+    "burgundy",
+    "cedar_slat",
+    "chrome",
+    "concrete",
+    "floor_wood",
+    "glass_amber",
+    "mahogany",
+    "neon_amber",
+    "roof_tar",
+    "sign_panel",
+    "steel_dark",
+    "steel_galv",
+    "trim_cream",
+    "vinyl_red"
+  ],
+  "notes": "Oxgate Main Street East brother's neighbourhood bar (oxgate_main_bar, asymmetrical 12.8 x 15.6 m footprint pairing beside oxgate_laundromat inside the 30 x 22 m site, +Z Main Street front): one-storey dark clinker-brick and cedar-slat tavern with stepped taller east fascia parapet, blank sign_panel, projecting corner blade sign, amber glass-block windows with neon trim, and recessed west covered vestibule with open walk-in doorway. Step-free walkable barroom with mahogany and brass-rail bar counter, swivel stools, lit bottle back-bar, west booths, jukebox, and open rear service door to exhaust vent duct, beer kegs, and four round lidded refuse bins. Solid collider: solid-colonly.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_main_bar",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1860,
+      "roles": [
+        "concrete",
+        "floor_wood",
+        "mahogany",
+        "cedar_slat",
+        "brass",
+        "glass_amber",
+        "brick_clinker",
+        "burgundy",
+        "neon_amber",
+        "roof_tar",
+        "trim_cream",
+        "sign_panel",
+        "steel_dark",
+        "steel_galv",
+        "chrome",
+        "bin_green",
+        "vinyl_red"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 996,
+      "roles": [
+        "brick_clinker"
+      ]
+    }
+  ]
+}

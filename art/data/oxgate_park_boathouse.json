@@ -1,0 +1,87 @@
+{
+  "model": "oxgate_park_boathouse",
+  "file": "mods/base/models/oxgate_park_boathouse.glb",
+  "bytes": 190756,
+  "blender": "5.3.0",
+  "built": "2026-12-22",
+  "build_seconds": 0.1,
+  "triangles": 3292,
+  "size_m": [
+    17.58,
+    16.12,
+    7.56
+  ],
+  "roles": [
+    "awning_red",
+    "boat_blue",
+    "bulb_warm",
+    "concrete",
+    "cone_tan",
+    "dock_wood",
+    "glass",
+    "ice_mint",
+    "ice_pink",
+    "ice_vanilla",
+    "limestone",
+    "roof_green",
+    "siding_cream",
+    "siding_sage",
+    "sign_panel",
+    "stainless",
+    "steel_dark",
+    "trim_green",
+    "vest_orange",
+    "wood_dark"
+  ],
+  "notes": "Oxgate City Park pond boathouse with summer ice-cream wing (oxgate_park_boathouse, asymmetrical 17.6 x 15.9 m footprint inside 20 x 18 m site, +Z park front, -Z pond dock): sage board-and-batten skiff rental hall on limestone plinth with green gable roof, cupola, blank gable sign_panel plaques, life-vest and oar racks, open front double doors, wide pond boat-launch portal, and timber dock with mooring cleats and upturned blue rowboat, joined to a lower cream-and-red summer ice-cream wing with striped walk-up awning, serving counter, pastel dipping tubs, rooftop waffle-cone emblem, and rear service door with metal refuse cans. Step-free walkable floor throughout. Solid collider: solid-colonly.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_park_boathouse",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2128,
+      "roles": [
+        "limestone",
+        "concrete",
+        "wood_dark",
+        "dock_wood",
+        "steel_dark",
+        "siding_cream",
+        "siding_sage",
+        "glass",
+        "trim_green",
+        "roof_green",
+        "sign_panel",
+        "stainless",
+        "awning_red",
+        "cone_tan",
+        "ice_pink",
+        "ice_vanilla",
+        "vest_orange",
+        "ice_mint",
+        "bulb_warm",
+        "boat_blue"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1164,
+      "roles": [
+        "siding_sage"
+      ]
+    }
+  ]
+}

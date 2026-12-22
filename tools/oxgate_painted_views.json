@@ -1,0 +1,10 @@
+[
+ {"name": "street_noon", "from": [-7655, 1.7, 7941.5], "at": [-7745, 5, 7936], "hour": 12.0, "weather": "clear"},
+ {"name": "across_noon", "from": [-7712, 1.7, 7957.5], "at": [-7690, 7, 7934], "hour": 12.0, "weather": "clear"},
+ {"name": "above_noon", "from": [-7640, 45, 7995], "at": [-7705, 0, 7945], "hour": 12.0, "weather": "clear"},
+ {"name": "along_noon", "from": [-7540, 1.7, 7950.5], "at": [-7700, 6, 7948], "hour": 12.0, "weather": "clear"},
+ {"name": "street_night", "from": [-7655, 1.7, 7941.5], "at": [-7745, 5, 7936], "hour": 22.0, "weather": "rain"},
+ {"name": "across_night", "from": [-7712, 1.7, 7957.5], "at": [-7690, 7, 7934], "hour": 22.0, "weather": "rain"},
+ {"name": "above_night", "from": [-7640, 45, 7995], "at": [-7705, 0, 7945], "hour": 22.0, "weather": "rain"},
+ {"name": "along_night", "from": [-7540, 1.7, 7950.5], "at": [-7700, 6, 7948], "hour": 22.0, "weather": "rain"}
+]

@@ -1,0 +1,47 @@
+{
+  "bytes": 395896,
+  "triangles_drawn": 1390,
+  "surfaces_drawn": 4,
+  "triangles_solid": 660,
+  "vertices_drawn": 2778,
+  "images": [
+    {
+      "size": [
+        1024,
+        960
+      ],
+      "png_bytes": 235807,
+      "video_memory_rgba8_kb": 5120,
+      "video_memory_bc1_kb": 640
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ],
+    "wall": [
+      0.397,
+      0.497,
+      0.361
+    ]
+  },
+  "model": "oxgate_second_corner_barber",
+  "file": "mods/base/models/oxgate_second_corner_barber.glb",
+  "blender": "5.3.0",
+  "notes": "Oxgate north side, the second corner: the barber's, 1911. A two-storey clapboard frame building, 12 x 12 m, gable to the street, ridge 9.9 m. The corner of the ground floor is cut away and held on one turned post: the 1.3 m step-free door stands back in that porch, a striped pole by it. Two red chairs, the mirror wall, a waiting bench; a lean-to back room; the flat over it, up an outside stair to a covered landing and a 1.0 m door. One image, 1024 across, painted by the script; the boards are the role `wall`, for the game to tint. The rooms are a part of their own, `inside`.",
+  "size_m": [
+    14.05,
+    17.15,
+    10.81
+  ],
+  "triangles_outside": 764,
+  "triangles_inside": 626
+}

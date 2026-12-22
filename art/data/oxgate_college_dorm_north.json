@@ -1,0 +1,74 @@
+{
+  "bytes": 1434284,
+  "triangles_drawn": 7113,
+  "surfaces_drawn": 4,
+  "triangles_solid": 6756,
+  "vertices_drawn": 14303,
+  "images": [
+    {
+      "size": [
+        1024,
+        1280
+      ],
+      "png_bytes": 250907,
+      "video_memory_rgba8_kb": 6827,
+      "video_memory_bc1_kb": 853
+    },
+    {
+      "size": [
+        1024,
+        1280
+      ],
+      "png_bytes": 197045,
+      "video_memory_rgba8_kb": 6827,
+      "video_memory_bc1_kb": 853
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ],
+    "glass": [
+      1,
+      1,
+      1
+    ],
+    "inside": [
+      1,
+      1,
+      1
+    ],
+    "lamp": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_college_dorm_north",
+  "file": "mods/base/models/oxgate_college_dorm_north.glb",
+  "blender": "5.3.0",
+  "notes": "Oxgate's second college, the hall of residence by the gate, north. 50 x 16 m, four storeys, 2006: two floors of buff brick, two of boards, a shingled roof to 16.4 m, a gabled bay on the west, a glass stair 16.7 m high on the east corner. A 3.8 m passage two storeys high runs through it from front to back, off the middle; the lobby opens on it. Ways in: 2.2 m front door (+Z), a 1.8 and a 1.3 m door in the passage, the glass stair, the west end and the back. Two stairs (drawn as steps, solid as ramps); about half the rooms' doors are shut. Blank sign boards (sign_panel).",
+  "size_m": [
+    50.08,
+    16.0,
+    18.53
+  ],
+  "nodes": {
+    "oxgate_college_dorm_north": {
+      "triangles": 1982,
+      "surfaces": 2
+    },
+    "oxgate_college_dorm_north_inside": {
+      "triangles": 5131,
+      "surfaces": 2
+    }
+  }
+}

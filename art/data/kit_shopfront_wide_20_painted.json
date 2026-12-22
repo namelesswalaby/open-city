@@ -1,0 +1,40 @@
+{
+  "bytes": 297208,
+  "triangles_drawn": 1148,
+  "surfaces_drawn": 3,
+  "triangles_solid": 1248,
+  "vertices_drawn": 2296,
+  "images": [
+    {
+      "size": [
+        512,
+        832
+      ],
+      "png_bytes": 126864,
+      "video_memory_rgba8_kb": 2219,
+      "video_memory_bc1_kb": 277
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ],
+    "wall": [
+      0.707,
+      0.424,
+      0.212
+    ]
+  },
+  "model": "kit_shopfront_wide_20_painted",
+  "file": "mods/base/models/kit_shopfront_wide_20_painted.glb",
+  "blender": "5.3.0",
+  "notes": "Main Street kit, painted: the buff three-storey front of 1903. `wall` takes the game's tint; outside 2 surfaces, its room 1 in a part of its own (`inside`), one 512 x 512 image painted by its script. 20 m deep. Same solid as kit_shopfront_wide."
+}

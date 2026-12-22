@@ -183,7 +183,10 @@ vec3 oc_window_light(vec2 uv, vec3 at) {
 	float id = floor(texture(lit_mask, uv).r * 255.0 + 0.5);
 	if (id < 0.5) { return vec3(0.0); }
 	float night = @NIGHT;
-	return lit_lamp * lit_power * float(oc_lit_hash(id, at) < lit_share * clamp(night * 1.6 - 0.1, 0.0, 1.0));
+	// The light comes through the paint: what stands in a shop window is seen lit, not washed over.
+	vec3 paint = texture(image, uv).rgb;
+	if (id > 254.5) { return lit_lamp * paint * 0.5 * night; }        // a shop's own room, always lit
+	return lit_lamp * lit_power * (0.18 + 1.1 * paint) * float(oc_lit_hash(id, at) < lit_share * clamp(night * 1.6 - 0.1, 0.0, 1.0));
 }
 """
 
@@ -283,20 +286,22 @@ static func window_mask(model: String) -> Texture2D:
 		return _masks[model]
 	var lit = painted(model).get("lit", {})
 	var size: Array = lit.get("image", [512, 512])
-	var w := maxi(1, int(size[0]) / 4)
-	var h := maxi(1, int(size[1]) / 4)
+	var step := maxi(1, int(lit.get("step", 4)))
+	var w := maxi(1, int(size[0]) / step)
+	var h := maxi(1, int(size[1]) / step)
 	var img := Image.create(w, h, false, Image.FORMAT_L8)
 	var n := 0
 	for r in lit.get("windows", []):
-		if n >= 255:
+		if n >= 255 and r.size() < 5:
 			push_warning("night_glass: %s has more than 255 windows; the rest stay dark" % model)
 			break
 		n += 1
-		var x0 := clampi(floori(float(r[0]) / 4.0), 0, w - 1)
-		var y0 := clampi(floori(float(r[1]) / 4.0), 0, h - 1)
-		var x1 := clampi(ceili(float(r[2]) / 4.0), x0 + 1, w)
-		var y1 := clampi(ceili(float(r[3]) / 4.0), y0 + 1, h)
-		img.fill_rect(Rect2i(x0, y0, x1 - x0, y1 - y0), Color8(n, n, n))
+		var x0 := clampi(roundi(float(r[0]) / float(step)), 0, w - 1)
+		var y0 := clampi(roundi(float(r[1]) / float(step)), 0, h - 1)
+		var x1 := clampi(roundi(float(r[2]) / float(step)), x0 + 1, w)
+		var y1 := clampi(roundi(float(r[3]) / float(step)), y0 + 1, h)
+		var id := clampi(int(r[4]), 1, 255) if r.size() > 4 else n       # (a fifth number: panes of one window share it, and light together)
+		img.fill_rect(Rect2i(x0, y0, x1 - x0, y1 - y0), Color8(id, id, id))
 	var tex: Texture2D = ImageTexture.create_from_image(img) if n > 0 else null
 	_masks[model] = tex
 	return tex

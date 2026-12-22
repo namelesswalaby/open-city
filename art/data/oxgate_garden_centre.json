@@ -1,0 +1,47 @@
+{
+  "bytes": 571024,
+  "triangles_drawn": 1758,
+  "surfaces_drawn": 4,
+  "triangles_solid": 892,
+  "vertices_drawn": 3554,
+  "images": [
+    {
+      "size": [
+        1024,
+        1088
+      ],
+      "png_bytes": 364968,
+      "video_memory_rgba8_kb": 5803,
+      "video_memory_bc1_kb": 725
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ],
+    "wall": [
+      0.352,
+      0.045,
+      0.03
+    ]
+  },
+  "model": "oxgate_garden_centre",
+  "file": "mods/base/models/oxgate_garden_centre.glb",
+  "blender": "5.3.0",
+  "notes": "The garden centre: a feed store 20 x 11.6 m under a tin roof, ridge 6.7 m, with a porch; a glasshouse 15.5 x 10.4 m joined on, ridge 4.7 m; a fenced gravel yard behind with an open gate 3.4 m wide. Step-free doors front and back, a loading door 2.4 m wide to the west, a way through between the two. One image, 1024 across, painted by the script; the boards are the role `wall`, for the game to tint. The rooms are a part of their own, `inside`.",
+  "size_m": [
+    35.96,
+    22.81,
+    7.77
+  ],
+  "triangles_outside": 1337,
+  "triangles_inside": 421
+}

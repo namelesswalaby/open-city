@@ -1,0 +1,18 @@
+{
+  "models": {
+    "kit_strip_mall_unit_c_painted_far": {
+      "lit": {
+        "image": [256, 128],
+        "share": 0.6,
+        "lamp": "#ffd08a",
+        "power": 1.4,
+        "windows": [
+          [40, 34, 41, 41],
+          [40, 34, 41, 41],
+          [40, 34, 41, 41],
+          [69, 36, 114, 67]
+        ]
+      }
+    }
+  }
+}
