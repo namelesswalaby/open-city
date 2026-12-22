@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://mods/base/ways/laid_ground.gd" id="laid"]
+
+[node name="oxgate_college_h1" type="Node3D"]
+script = ExtResource("block")
+title = "The college, Oxgate"
+ground_color = Color(0.36, 0.42, 0.27, 1)
+more = {"roads": false, "pavement_ring": false, "land_ground": true, "paint_reach": 50, "scatter": [{"kind": "tree", "count": 5, "models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [4.4, 7.8], "area": [-32.0, 12.0, -2.0, 50.0], "gap": 3.6, "seed": 1942, "clear": [[-32.5, 42.5, 4.0], [-32.5, 47.5, 4.0], [-32.5, 52.5, 4.0]]}], "street_things": [["base:oxgate_yard_fence", -44.75, 5.92, 359.1], ["base:oxgate_yard_fence", -39.35, 10.96, 277.4], ["base:oxgate_yard_fence", -38.18, 19.98, 277.4], ["base:oxgate_yard_fence", -37.0, 29.0, 277.4], ["base:oxgate_yard_fence", -35.82, 38.02, 277.4], ["base:oxgate_yard_fence", -34.65, 47.04, 277.4]], "street_mix": false}
+metadata/_about = "A square of the second college's ground (art/map/oxgate_campus.png). Written by tools/make_oxgate_college.py from the drawing's script: do not edit by hand."
+
+[node name="Laid" type="Node3D" parent="."]
+script = ExtResource("laid")
+laid = [{
+"color": "#8f8674",
+"lift": 0.034,
+"at": PackedVector2Array(-50.0, 5.84, -40.0, 6.0, -50.0, 8.22, -40.0, 6.0, -40.0, 10.0, -40.48, 10.0, -40.0, 10.0, -40.0, 20.0, -41.68, 20.0, -40.0, 10.0, -41.68, 20.0, -40.48, 10.0, -40.0, 20.0, -40.0, 30.0, -42.88, 30.0, -40.0, 20.0, -42.88, 30.0, -41.68, 20.0, -40.0, 30.0, -40.0, 40.0, -44.08, 40.0, -40.0, 30.0, -44.08, 40.0, -42.88, 30.0, -40.0, 40.0, -40.0, 50.0, -45.28, 50.0, -40.0, 40.0, -45.28, 50.0, -44.08, 40.0, -40.0, 6.0, -39.48, 10.0, -40.0, 10.0, -39.48, 10.0, -38.17, 20.0, -40.0, 20.0, -39.48, 10.0, -40.0, 20.0, -40.0, 10.0, -38.17, 20.0, -36.87, 30.0, -40.0, 30.0, -38.17, 20.0, -40.0, 30.0, -40.0, 20.0, -36.87, 30.0, -35.57, 40.0, -40.0, 40.0, -36.87, 30.0, -40.0, 40.0, -40.0, 30.0, -35.57, 40.0, -34.26, 50.0, -40.0, 50.0, -35.57, 40.0, -40.0, 50.0, -40.0, 40.0, -40.0, 6.0, -40.48, 10.0, -43.28, 10.0, -40.48, 10.0, -41.68, 20.0, -50.0, 20.0, -40.48, 10.0, -50.0, 20.0, -50.0, 18.2, -40.48, 10.0, -50.0, 18.2, -43.28, 10.0, -41.68, 20.0, -42.88, 30.0, -50.0, 30.0, -41.68, 20.0, -50.0, 30.0, -50.0, 20.0, -42.88, 30.0, -44.08, 40.0, -50.0, 40.0, -42.88, 30.0, -50.0, 40.0, -50.0, 30.0, -44.08, 40.0, -45.28, 50.0, -50.0, 50.0, -44.08, 40.0, -50.0, 50.0, -50.0, 40.0, -40.0, 6.0, -50.0, 18.2, -50.0, 15.77, -40.0, 6.0, -50.0, 15.77, -50.0, 10.77, -40.0, 6.0, -50.0, 10.77, -50.0, 8.22)
+}]

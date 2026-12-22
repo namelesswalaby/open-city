@@ -23,7 +23,7 @@ import plan_oxgate_campus as P  # noqa: E402
 OUT = os.path.join(ROOT, "mods", "base", "blocks")
 NEAR = json.load(open(os.path.join(ROOT, "art", "map", "oxgate_campus_near.json"), encoding="utf-8"))
 REGION = os.path.join(ROOT, "mods", "base", "maps", "region.json")
-PIECE = int(os.environ.get("OC_PIECE", 3))                 # how many of the five pieces stand
+PIECE = int(os.environ.get("OC_PIECE", 4))                 # how many of the five pieces stand
 BREAK = next((a[8:] for a in sys.argv if a.startswith("--break=")), "")     # --break=road, air, mouth, dark: a made fault, to see the check fail (nothing is written)
 CELL, STEP = 100.0, 2.0   # a square of the map; the ground's own grid
 GRASS = "Color(0.36, 0.42, 0.27, 1)"                                     # Oxgate's lawns (tools/make_oxgate_main.py)
@@ -111,8 +111,8 @@ def mouths(line):
         out += [(along(e) - wide / 2 - 1, along(e) + wide / 2 + 1) for e in (q[0], q[-1]) if P.to_line(e, line) < 13.0]
     stub = [along(p) for p in P.points(NEAR["roads"][0][2], .5) if p[0] > -2880 and P.to_line(p, line) < 9.0]     # (Main's last stretch, where Workshop Road turns off it)
     out.append((min(stub) - 2, max(stub) + 2))
-    by = [along(p) for p in P.points(TRUCK_WAY, .5) if 3.0 < P.to_line(p, line) < 7.0]
-    return out + [(min(m) - 3, max(m) + 3) for m in ([d for d in by if d < sum(by) / len(by)], [d for d in by if d > sum(by) / len(by)])]
+    by = [along(p) for p in P.points(TRUCK_WAY, .5) if 2.0 < P.to_line(p, line) < 7.0]     # (its trailer cuts inside its own line)
+    return out + [(min(m) - 4, max(m) + 4) for m in ([d for d in by if d < sum(by) / len(by)], [d for d in by if d > sum(by) / len(by)])]
 
 
 @functools.lru_cache(1)
@@ -129,7 +129,7 @@ def ways():
         if not any(m < long < n for m, n in shut):
             free.append((long, b))
     while total - last > 42.0:                              # (the map's rule: 20 m apart at the least)
-        last, at = min((f for f in free if 0 < f[0] - last < 40.0 and math.dist(f[1], run[-1]) > 20.2), key=lambda f: abs(f[0] - last - 21.0))
+        last, at = min((f for f in free if 0 < f[0] - last < 45.0 and math.dist(f[1], run[-1]) > 20.2), key=lambda f: abs(f[0] - last - 21.0))
         run.append(at)
     run.append(line[-1])
     return [{"name": "main_street_east", "kind": "country", "run": [[round(x, 1), round(z, 1)] for x, z in run], "lanes": 2, "speed": 13, "rank": 1,
@@ -655,7 +655,7 @@ def main():
             posts += [(q[0] + (r[1] - p[1]) / d * f, q[1] - (r[0] - p[0]) / d * f) for f in (-4.5, 4.5)]
     if BREAK == "mouth":
         posts.append((-2951.7, 7587.1))
-    for n, w, q in walks() + [("drive %d" % i, 5.0, q) for i, q in enumerate(drives())] + ([("the truck's way", 3.0, TRUCK_WAY)] if PIECE >= 4 else []):
+    for n, w, q in walks() + [("drive %d" % i, 5.0, q) for i, q in enumerate(drives())] + ([("the truck's way", 4.2, TRUCK_WAY)] if PIECE >= 4 else []):
         bad += ["a marker post stands in %s at (%.1f, %.1f)" % (n, *c) for c in posts if P.to_line(c, q) < w / 2 + .3]
     lights = json.load(open(os.path.join(ROOT, "mods", "base", "painted.json"), encoding="utf-8"))["models"]     # (tools/make_painted_json.py --add puts them there)
     bad += ["%s has no windows in mods/base/painted.json: dark at night" % g for m in houses() for g in ("oxgate_college_" + m, "oxgate_college_%s_far" % m)
