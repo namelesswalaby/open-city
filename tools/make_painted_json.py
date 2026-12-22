@@ -17,6 +17,8 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "mods", "base", "painted.json")
 SHARE, LAMP, POWER = 0.6, "#ffd08a", 1.4                    # how many windows are lit on a full night, by what, how bright
+ALWAYS = ("oxgate_glass_furnace_hall",)                     # every window of it, every night: the glass works' tanks never go out
+share = lambda name: 1.0 if name.startswith(ALWAYS) else SHARE
 DARK = ("alley_garage", "vacant", "kit_shed_", "kit_garage_", "kit_bay_row", "derelict", "kit_house_frame", "kit_country_church", "oxgate_motors", "oxgate_glass_warehouse")    # no windows is no fault: nobody is in a shop to let, a shed, a garage, an empty house or the church at night; bays are paint on the ground, a house frame has no glass, Motors is only the trim on the car dealer, the glass works' warehouse is cladding and dock doors
 ADD = "--add" in sys.argv
 FOLDER = [a for a in sys.argv[1:] if a != "--add"]
@@ -46,7 +48,7 @@ refused, other, n = [], [], 0
 for f in sorted(glob.glob(os.path.join(ROOT, "art", "data", "*_lit.json"))):
     for name, got in json.load(open(f, encoding="utf-8"))["models"].items():
         if got["lit"]["windows"] and "vacant" not in name and not (ADD and "step" in have(name) and fits(name, have(name)["image"])):
-            data["models"].setdefault(name, {})["lit"] = {**got["lit"], "share": SHARE, "lamp": LAMP, "power": POWER}
+            data["models"].setdefault(name, {})["lit"] = {**got["lit"], "share": share(name), "lamp": LAMP, "power": POWER}
 for f in sorted(glob.glob(os.path.join(FOLDER[0], "*.json"))) if FOLDER else []:
     if ".json." in os.path.basename(f):                     # (what the painter wrote of its own while it ran)
         continue
@@ -56,7 +58,7 @@ for f in sorted(glob.glob(os.path.join(FOLDER[0], "*.json"))) if FOLDER else []:
             continue
         if not got["windows"] or "vacant" in name:           # (a shop to let is dark)
             continue
-        data["models"].setdefault(name, {})["lit"] = {"image": got["image"], "step": 1 if name.endswith("_far") else 2, "share": SHARE, "lamp": LAMP, "power": POWER,
+        data["models"].setdefault(name, {})["lit"] = {"image": got["image"], "step": 1 if name.endswith("_far") else 2, "share": share(name), "lamp": LAMP, "power": POWER,
                                                       "windows": got["windows"]}
 for name, m in data["models"].items():
     if "lit" in m:
