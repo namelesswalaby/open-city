@@ -1,0 +1,11 @@
+{"size": [1024, 512], "pieces": [
+{"name": "gallery south", "rect": [8, 8, 1008, 133], "wrap": false, "metres": [22.0, 2.9]},
+{"name": "gallery north", "rect": [8, 160, 1008, 133], "wrap": false, "metres": [22.0, 2.9]},
+{"name": "deck underside", "rect": [8, 312, 440, 60], "wrap": false, "metres": [22.0, 3.0]},
+{"name": "roof sheets", "rect": [8, 392, 660, 52], "wrap": false, "metres": [22.0, 1.75]},
+{"name": "gallery end", "rect": [856, 312, 24, 24], "wrap": false, "metres": [3.0, 2.9]},
+{"name": "leg steel", "rect": [688, 312, 40, 40], "wrap": false, "metres": [0.6, 4.2]},
+{"name": "flange", "rect": [896, 312, 24, 24], "wrap": false, "metres": [3.1, 2.9]},
+{"name": "pier concrete", "rect": [744, 312, 40, 40], "wrap": false, "metres": [0.86, 1.14]},
+{"name": "vent", "rect": [800, 312, 40, 40], "wrap": false, "metres": [0.55, 0.6]}
+]}
