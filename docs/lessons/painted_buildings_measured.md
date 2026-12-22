@@ -180,7 +180,7 @@ A plain table sets the most allowed for each kind of area, every two hours. Busi
 
 ### What the remake lost: a checklist for our painters
 
-walaby, 2026-12-22, on our painted Main Street: "a properly remastered ps2 game", because the remake "was not properly lol". This is what to check our own work against.
+walaby called our painted Main Street a "properly remastered ps2 game" (2026-12-22, passed on by Dave), and said the remake "was not properly lol". This is what to check our own work against.
 
 **The likely root of it [I]:** the images grew about four times each way, from 128 or 256 to 512 or 1,024, and gained bumps and shine. But 9 of the 16 buildings kept their old shapes exactly. Sharp paint on a simple box makes the box show. Our shape and our paint must be drawn for each other.
 
@@ -195,7 +195,7 @@ The recordings are of the patched remake, and no two show the same spot at the s
 | **Haze and distance** | Haze starts within 100 m in most weathers and hides everything by 400 to 1,150 m in the cities, 1,500 m in the country. | Launched with none, so the whole map showed and felt small. [P] A ground haze came later as a setting, off by default. [P] | Haze that starts near and matches the sky at the horizon. Let it hide the far models. | From the highest roof, you should not see the far edge of the map. |
 | **Rain** | Haze starts 5 m away, and the view drops to 650 m. The rain is in the air as much as in the streaks. | Hard white lines, some falling indoors; patched. [P] | Close the view in first, then dim the light, wet the ground, and add thin streaks last. | Turn the streaks off. It should still look like rain. |
 | **People and proportions** | Angular, exaggerated figures that suit the simple city. | Corners rounded off, which reviewers called plastic. [P, said of GTA III's remake] | Keep edges and strong outlines. Add detail in the paint, not by smoothing. | Black out the figure. You should still know who it is. |
-| **Plastic and clean** | No live shine on 1,816 of 1,834 buildings: brick, wood and concrete are matte. | Smooth, soft highlights on things like a shop counter till. [W] | Matte by default. Shine only on glass, metal, wet ground and polished floors, broken up by dirt. | Circle everything that shines, and name what it is made of. |
+| **Plastic and clean** | 1,816 of 1,834 buildings carry painted light only, with nothing for a live light to shine on. | Smooth, soft highlights on things like a shop counter till. [W] | Matte by default. Shine only on glass, metal, wet ground and polished floors, broken up by dirt. | Circle everything that shines, and name what it is made of. |
 | **Jokes and small details** | Made by people who knew the joke. | A badly rounded nut on a shop sign spoiled its pun; patched. [P] | Whoever paints a sign is told what it means. | Ask someone new to explain it. |
 
 **What it did well, so we don't throw it out:** the later patches brought back haze and sky; car paint reflects street lights; and road cracks and patches are worth having, as long as the big soft marks come first.
