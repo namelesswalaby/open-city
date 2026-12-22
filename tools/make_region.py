@@ -3814,12 +3814,24 @@ def city_districts():
 # Windows 372: the squares Oxgate grew into, beyond its TOWN_PLANS squares, are a district of their own
 # (mods/base/districts/oxgate_edge.json), for how many walk there: with none, the whole Pedestrians rule.
 EDGE_DISTRICT = ("base:oxgate_edge", "x")
+# The name the game shows there (walaby, through Dave, 2026-12-22): the campus says "Oxgate University", downtown and Main say "Oxgate",
+# and the highway's strip, the hospital and the mall keep "the Crossroads" (mods/base/lore/city.json).
+TOWN_DISTRICT, CAMPUS_DISTRICT = ("base:oxgate_town", "t"), ("base:oxgate_university", "u")
+
+
+def oxgate_district(tool, square):
+    if tool is make_oxgate_campus:
+        return CAMPUS_DISTRICT
+    if tool in (make_oxgate_crossroads, make_oxgate_hospital) or (tool is make_oxgate_edge and square[0] > -67) or (tool is make_oxgate_main and square[0] > -67):
+        return EDGE_DISTRICT
+    return TOWN_DISTRICT
 
 
 def edge_squares():
-    out = []
+    out = {}
     for tool in (make_oxgate_flats, make_oxgate_crossroads, make_oxgate_hospital, make_oxgate_edge, make_oxgate_main, make_oxgate_downtown, make_oxgate_county, make_oxgate_campus):
-        out += [tuple(c["at"]) for c in tool.cells()]
+        for c in tool.cells():
+            out.setdefault(tuple(c["at"]), oxgate_district(tool, c["at"]))
     return out
 
 
@@ -3834,10 +3846,10 @@ def districts_record():
         legend[plan["letter"]] = plan["district"]
         for k in plan_squares(plan):
             letter_at[k] = plan["letter"]
-    for k in edge_squares():
+    for k, (district, letter) in edge_squares().items():
         if k not in letter_at:
-            legend[EDGE_DISTRICT[1]] = EDGE_DISTRICT[0]
-            letter_at[k] = EDGE_DISTRICT[1]
+            legend[letter] = district
+            letter_at[k] = letter
     if not letter_at:
         return {}
     i0, i1 = min(k[0] for k in letter_at), max(k[0] for k in letter_at)

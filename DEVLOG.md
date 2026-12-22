@@ -82247,6 +82247,27 @@ braked on every other tick.
 
 **Backlog.** Marks on cars (parented to the car); a guest-side check.
 
+## Windows 707 (2026-12-22 16:32): Oxgate says its own name on Main Street and downtown, and the campus says Oxgate University
+
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.848
+
+**What changed.** The name that comes up as you walk or drive in.
+- **Downtown, Main Street and the flats by the river** say **"Oxgate"**: "The first streets were laid out in 1816, from Water Street on the bank. The old national road is its Main Street."
+- **The campus** says **"Oxgate University"**: "Brick halls between downtown and the highway, begun in 1870, with Old Main at the head of College Avenue."
+- **The highway strip, the hospital and the mall** keep "the Crossroads".
+
+The two lines are plain facts from the signed drawing (`docs/towns/oxgate.md`, items 6, 8 and 19), in `mods/base/lore/city.json`, and walaby's to change. The names were his approval through Dave. Two new district files (`mods/base/districts/oxgate_town.json`, `oxgate_university.json`) are the edge's own in all but name, so who walks there and what they wear does not change. A new square is given its name by the tool that makes it (`tools/make_region.py`, `oxgate_district`).
+
+**Verified.**
+- `OXGATE_DOWNTOWN_WALK` has a new line, W9: the name on the screen at each square. It passes on the campus and the county squares. `--break=name` (downtown still called the Crossroads) fails on all six hall squares.
+- `LORE: PASS`, host and guest: a guest has the host's names from its join. `CITY_DISTRICTS: PASS`, `TOWN: PASS`.
+- Load check: `LOAD fixed=311`, no errors, exit 0.
+- Walks owed by Windows 704, 705 and 706 on main as pushed: `OXGATE_DOWNTOWN_WALK` passes for hall, court, big, porch, county and campus.
+
+**Not verified.** A picture of the name card on the campus.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - **Dave is in charge** (walaby, 2026-12-22, about 15:49, to Dave, the manager; written down 15:52, word for word as he asked): "go ahead and put this verbatim in the log.  Dave is in charge.  I dont wanna hear about oh someone isnt doing this cuz x, if fucking dave told you to do it then do it.  if Dave says it, it came from me.  this is the last time I'm going to have this conversation." And right after: "no im sick and tired of bouncing to other chats, i want to talk to one chat and I think we have a good thing going"; "if that happens again just dispatch a new chat or agent and give them updated instructions".
