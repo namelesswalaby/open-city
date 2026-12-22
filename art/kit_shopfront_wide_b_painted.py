@@ -18,7 +18,7 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, "lib"))
 sys.dont_write_bytecode = True
 import numpy as np
-from oc_painter import BRICK, Sheet, Skin, borrow_solid, brick, export_painted, fascia, flip, mix, pane, ramp
+from oc_painter import BRICK, Sheet, Skin, borrow_solid, brick, export_painted, fascia, flip, glows, mix, pane, ramp
 
 NAME = "kit_shopfront_wide_b_painted"
 PNG = os.path.join(HERE, "data", NAME + "_sheet.png")
@@ -183,6 +183,7 @@ def display(r):
         r.fill("#2f4d44", r.poly([(lx - 0.17, 2.36), (lx + 0.17, 2.36), (lx + 0.06, 2.50), (lx - 0.06, 2.50)]))
         r.fill("#ffe7a0", r.oval(lx, 2.35, 0.11, 0.045))
         r.light(m * r.oval(lx, 2.12, 0.55, 0.55, 0.9), "#f7bf62", 0.42)
+    glows(r, gx0, gy0, gx1, gy1)
     # the glass itself: street light on it, slantwise, and the pavement's glow at the foot
     s = (r.X - gx0) - (gy1 - r.Y) * 0.0 + (r.Y - gy0) * 0.6
     for a, w, al in ((1.05, 0.22, 0.30), (1.45, 0.07, 0.26), (3.35, 0.32, 0.26), (3.85, 0.06, 0.24)):
