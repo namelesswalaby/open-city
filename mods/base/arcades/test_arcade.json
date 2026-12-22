@@ -1,0 +1,30 @@
+{
+  "id": "test_arcade",
+  "notes": "An arcade cabinet from data alone (item 795): the test place's (tools/arcade_place.tscn), and the pattern for any cabinet. Read by mods/base/scripts/arcade.gd, which runs every Node3D in the group 'arcade_places' whose metadata 'arcade' is this file's id. In the place's own metres: its origin the cabinet's foot, the screen facing +Z. 'stand' is where the player stands to play, within 'reach' metres. 'game': the road's 'lanes' and 'rows', one row every 'tick' seconds, cones on every 'row_every'th row after the first 'clear' ticks, two in a row now and then after 'two_after'. 'best_kept' high scores are kept. 'sounds' are files in the mod, each replaceable. Lines: %s a price or a name, %d a score or a player's number.",
+  "title": "CONE RUN",
+  "colour": "#2a3a8a",
+  "price": 1,
+  "till": "town",
+  "stand": [0.0, 0.0, 0.9],
+  "reach": 1.3,
+  "screen": {"at": [0.0, 1.45, 0.36], "size": [0.42, 0.6]},
+  "marquee": [0.0, 1.92, 0.36],
+  "voice": [0.0, 2.3, 0.6],
+  "game": {"lanes": 3, "rows": 9, "tick": 0.25, "row_every": 2, "clear": 6, "two_after": 40},
+  "best_kept": 5,
+  "sounds": {
+    "coin": "sounds/arcade/coin.wav",
+    "move": "sounds/arcade/move.wav",
+    "pass": "sounds/arcade/pass.wav",
+    "crash": "sounds/arcade/crash.wav"
+  },
+  "lines": {
+    "coin": "INSERT COIN %s",
+    "short": "It takes %s. You're short.",
+    "start": "Left and right. Don't touch the cones.",
+    "over": "GAME OVER. %d.",
+    "walked": "Walked off on %d.",
+    "top": "NEW HIGH SCORE: %s, %d!",
+    "name": "PLAYER %d"
+  }
+}

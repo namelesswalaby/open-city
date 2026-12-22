@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[node name="ArcadePlace" type="Node3D"]
+
+[node name="Arcade" type="Node3D" parent="." groups=["arcade_places"]]
+metadata/arcade = "test_arcade"
+
+[node name="Guitar" type="Node3D" parent="." groups=["guitar_places"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 0)
+metadata/guitar = "test_guitar"

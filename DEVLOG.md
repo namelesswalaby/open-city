@@ -80051,6 +80051,34 @@ Used nowhere on the map, as the item asked.
 
 **Not verified**: the rest of the sweep (test-only change; version unchanged).
 
+## Iteration 822 (2026-12-22 10:51): an arcade cabinet and a guitar you can play, from data (item 795)
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.784 (main stood at 0.1.783).
+
+**Changed** (new files only, built the way the cinema of item 796 is: a keeper script that finds places by group, a data file, a test place). Nothing on the map uses them. The PC places them on `oxgate/town`.
+- `mods/base/scripts/arcade.gd` and `mods/base/arcades/test_arcade.json`: a cabinet running **Cone Run**, a small original game. A car at the foot of a three-lane road, cones coming down a row every 0.25 s, Left and Right to change lane, a point for each cone passed. The first cone hit ends it. Use at the cabinet asks the host, which takes a $1 coin through `core/economy.gd`. The whole game follows from a seed, the moves and the tick, so every machine draws the same screen from those three. The player's own machine runs the game's clock and predicts it. The host takes each tick no faster than its own clock allows, decides when the game is over and what it scored, and runs the clock on if the player stops sending (gone or hung): a cabinet is never left held. The best five scores are drawn on the cabinet for everyone and kept by the host in `user://arcade_best.json` (not while a check runs). Playing holds the player still (`Net.ui_open`). Use, Crouch or Pause walks away, and dying or being moved off ends the game.
+- `mods/base/scripts/guitar.gd` and `mods/base/guitars/test_guitar.json`: a guitar on a hook. Use picks it up (the host allows one holder at a time) and holds the player still to play. Keys 1 to 8 (the `menu_1`..`menu_8` actions, named in the file) each play one note. Every note goes to the host, which sends it to every machine, played from the guitar wherever it is. People the host runs within 12 m may stop and face it, using `core/npc.gd`'s `watching`, as they do for a fight. Each person's choice is fixed for each guitar, with a 0.6 chance, and the shop's line counts them. Use, Crouch or Pause puts the guitar back on its hook. A holder who dies, leaves or goes more than 3 m from it has it put back by the host: "Hey! That stays in the shop."
+- Sounds, each a file of its own named in the data file, swappable by a mod: `mods/base/sounds/arcade/{coin,move,pass,crash}.wav` and `mods/base/sounds/guitar/n1..n8.wav` (plucked strings, E major from E3). All are made by `tools/make_play_sounds.py`.
+- **How a map file places them**: a Node3D in a block's scene, in the group, with the file's id as metadata. The cabinet's origin is its foot, with the screen facing +Z. The guitar's origin is the floor under the hook, with the wall at -Z.
+  `[node name="Arcade" type="Node3D" parent="." groups=["arcade_places"]]` with `metadata/arcade = "test_arcade"`.
+  `[node name="Guitar" type="Node3D" parent="." groups=["guitar_places"]]` with `metadata/guitar = "test_guitar"`.
+  For a cabinet or guitar of its own, a town copies the JSON under a new id (title, price, colour, notes, lines). `tools/arcade_place.tscn` is the test place.
+- New check `arcade` (`tools/arcade.gd`, `tools/arcade.tscn`, in `tools/sweep.json`), host and guest, using the real offers and the real input actions. A1: idle, and the offer is to play. A2: the coin leaves the purse and the player is held. A3: played with Left and Right by an autopilot that reads the road ahead, then steered into a cone. The host's score equals the one worked out again from the record, it heads the high scores, and the player is free. A4: a second game with Use pressed halfway: walked off, and the player walks 3 m. G1: picked up. G2: five people pass by. Keys 1 to 5 give five notes on the record and five heard, and some stop. G3: put back on its hook, and the player walks. G4: carried 7 m off: put back with the shop's line. The guest compares the very texture on its cabinet's screen with the picture the record makes, the high-score board, where the guitar hangs, and that it heard every note.
+
+**Verified**: the load check passes (`LOAD fixed=311`). `arcade` passed 7 times out of 7 after the two check fixes below: host PASS, and the guest PASS with 89 screens matching the record and 0 differing. In G2, 2, 4 and 5 of the 5 people stopped in different runs. The made faults FAIL: `--arcade-break=free` (A2: purse 50 -> 50), `--arcade-break=stuck` (A4), `--guitar-break=stuck` (G3, G4) and `--guitar-break=nobody` (G2: 0 of 5) on the host. On the guest, `--arcade-break=guest` fails with 0 screens the same and 155 not. `--guitar-break=deaf` on its own (host unbroken) fails with "notes 5 heard 0". Found on the way:
+- Pressing an action from a timer's callback comes after that frame's `_process`, so "just pressed" never shows. The check presses as a frame starts.
+- In the headless renderer `ImageTexture.update()` leaves the texture showing the picture it was made with. The screen now takes a new 24-by-54 texture at each change (at most four a second). The made fault shows the guest check would catch a screen that does not change.
+- Walkers the check spawned walked off toward the pavements before the notes. In 1 of 3 runs all five were past the 12 m hearing range. The check now spawns them just before playing.
+
+**Not verified**:
+- The rest of the sweep: the new files touch nothing else.
+- How either looks, and whether the sounds sound right: they were made, not listened to here. Cabinet and guitar are boxes until the PC's models replace them.
+- A pad: the guitar's notes are keys 1 to 8 only, and the menu actions have no pad buttons. The cabinet's Left/Right and Use do work on a pad.
+- The high-score file across a restart: not run, since the check never writes it.
+- **Where it falls short of the bar**: one game on the cabinet. The guitar is single notes, with no chords or strumming. Listeners stop and face it but say nothing and tip nothing.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 10:51 when written, to Dave, on Main Street's painted shop fronts in a row (`art/data/paint_main_row.png`): "now THAT looks like a fuckin properly remastered ps2 game bUDDY". It heads `art/ART_DIRECTION.md` now, as the target.
