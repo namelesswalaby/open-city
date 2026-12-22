@@ -325,6 +325,7 @@ def scene(k, all_homes):
     for s in sorted(sides):
         for p in (rnd.choice((-1, 1)) * 40.0, rnd.uniform(-22, 22)):
             for _ in range(90):                             # not in anybody's drive, nor before a door
+                p = round(p, 1)                             # (as it is written, so that the check judges the same place)
                 x, z = {"w": (-42.4, p), "e": (42.4, p), "n": (p, -42.4), "s": (p, 42.4)}[s]
                 if not any(r[0] - 1 < x < r[2] + 1 and r[1] - 4.5 < z < r[3] + 4.5 or r[0] - 4.5 < x < r[2] + 4.5 and r[1] - 1 < z < r[3] + 1 for q, r, _ in paint if q.startswith("Drive") or "WayIn" in q) and not any(hit((x, z, x, z), q, 0.0) for q in doors):
                     break
