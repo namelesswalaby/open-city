@@ -8,10 +8,9 @@ extends "res://tools/oxgate_main.gd"
 ##   W4 a pickup drives the length of each alley, its turns too, and in and out of each parking lot.
 ##   W5 every painted building's windows are ready to light at night, close by and in its far version (mods/base/painted.json).
 ##   W6 a pickup drives every line a square lists ("drives"): in at a garage door, a yard's gate, a fire house's bays.
-##   W7 far off, a painted building's plain box is its painting's average colour (mods/base/painted.json), not white.
 ##     godot --headless --path . tools/oxgate_downtown.tscn -- --solo --map=base:region      (--piece=big, court or county for one of them)
 ## Ends with OXGATE_DOWNTOWN_WALK: PASS or FAIL. To see it fail: --break=shut (a pane across a front door, W1), --break=path (a
-## box on a front path, W2), --break=dark (one building's lit windows read as missing, W5), --break=post (a post in an alley, W4), --painted-far-white (core/block_scene.gd: the paint's own colour, white, W7), --break=drive (a post at a drive's end, W6), --break=gone (a house read as missing, W0).
+## box on a front path, W2), --break=dark (one building's lit windows read as missing, W5), --break=post (a post in an alley, W4), --break=drive (a post at a drive's end, W6), --break=gone (a house read as missing, W0).
 
 const NightGlass := preload("res://core/blocks/night_glass.gd")
 
@@ -191,17 +190,6 @@ func run() -> void:
 		if not alley.is_empty():
 			var met := _drive(middle, alley)
 			_say(met.is_empty(), "W4 %s: a pickup goes the length of the alley%s" % [nm, "" if met.is_empty() else ": in it, %s" % "; ".join(met.slice(0, 3))])
-		var pale: Array = []
-		var boxes := 0
-		for b: Dictionary in city.cell_at(k)["block"].get("buildings", []):
-			var stands := (root as Node).find_child(str(b["id"]), true, false)
-			if stands == null or not stands.scene_file_path.contains("_painted"):
-				continue
-			boxes += 1
-			if Color.from_string(str(b["color"]), Color.WHITE).get_luminance() > 0.85:
-				pale.append("%s %s" % [b["id"], b["color"]])
-		if boxes > 0:
-			_say(pale.is_empty(), "W7 %s: %d painted buildings wear their paint's colour far off%s" % [nm, boxes, "" if pale.is_empty() else "; white: %s" % ", ".join(pale.slice(0, 4))])
 		for n in drives.size():
 			if broke == "drive" and n == 0:
 				_block(Transform3D(Basis.IDENTITY, main.ground(middle + Vector3(drives[0][-1][0], 0, drives[0][-1][1])) + Vector3.UP), Vector3(3, 2, 0.3))

@@ -80715,6 +80715,16 @@ On a guest joined to a headless host: PASS, 14 of 14, the most 1.4 ms in a frame
 
 **Not verified.** A picture from far off, before and after, comes with the county building's entry. Paintings on models that are not placed by a block scene do not go through this. The game on a guest: the colour is worked out the same way on each machine and nothing is sent, but it was not run there.
 
+## Windows 699 (2026-12-22 14:38): 698's far colour is taken out again: Main Street's own mend is the one to keep
+
+*Written by Claude, on the PC.*
+
+Windows 698 mended a fault that the design of Main Street had already mended better on its own branch (`oxgate/blocks-trial`, 6573c7ac9): there a painted building's far box wears the average colour of its outside walls alone, and the highway pylons are covered too. Mine averaged the whole picture, roof and all. Two answers to one fault would clash when the branches meet, so 698's is taken out of `core/block_scene.gd`, `tools/make_painted_json.py` and `mods/base/painted.json`, and its check with it.
+
+Until Main Street comes in here, painted buildings on this branch are white boxes from far off again. `tools/oxgate_downtown.gd` keeps its other two new abilities, climbing to a door and driving a listed line.
+
+Still to do when the branches have met: run `tools/make_painted_json.py` once, so that the 74 painted models only this branch has get their colour as well.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:19 when written, to Dave, asked whether all the walk-in shops on Main should get real glass, after seeing a painted window beside a real one: "Yes, all of them".
