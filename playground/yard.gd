@@ -16,7 +16,7 @@ var hud := Label.new()
 var note := "Pick up a beam and park it overhead."
 var args := OS.get_cmdline_user_args()
 var rigs := preload("res://playground/rigs.gd").new()
-var testing := rigs.demo or "--swing" in args or "--stock" in args or "--ride" in args or "--burst" in args or "--motion" in args
+var testing := "--models" in args or rigs.demo or "--swing" in args or "--stock" in args or "--ride" in args or "--burst" in args or "--motion" in args
 var scraps := {}
 var spares := {}
 var pending: Array[int] = []
@@ -116,14 +116,16 @@ func _ready():
 	hud.add_theme_color_override("font_outline_color", Color("#11202c"))
 	var aim := Label.new()
 	add_child(aim)
-	aim.text = "+"
+	aim.text = "" if "--models" in args else "+"
 	aim.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	if replica:
 		set_process(false)
 		set_physics_process(false)
 		set_process_unhandled_input(false)
 	elif testing:
-		if rigs.demo:
+		if "--models" in args:
+			model_check.call_deferred()
+		elif rigs.demo:
 			rigs.run.call_deferred()
 		elif "--motion" in args:
 			motion_check.call_deferred()
@@ -313,11 +315,7 @@ func prepare_half(p: Prop):
 	other.max_contacts_reported = 0
 	var dim := p.size()
 	dim.x *= 0.5
-	for c in other.get_children():
-		if c is CollisionShape3D:
-			c.shape.size = dim
-		if c is MeshInstance3D:
-			c.mesh.size = dim
+	other.resize_box(dim)
 	spares[p.index] = other
 
 func _exit_tree():
@@ -370,11 +368,7 @@ func split(i: int, cracked: bool, pose: Transform3D):
 		remove_child(scraps[i])
 		scraps.erase(i)
 		p.mass = p.spec.mass
-	for c in p.get_children():
-		if c is CollisionShape3D:
-			c.shape.size = dim
-		if c is MeshInstance3D and c.mesh is BoxMesh:
-			c.mesh.size = dim
+	p.resize_box(dim)
 
 func recover(i: int):
 	rigs.cancel(i)
@@ -961,4 +955,41 @@ func motion_check():
 		ok = ok and fired == 161 and local == 161 and remote == 161
 		reset_all()
 	print("MOTION: ", "PASS" if ok else "FAIL")
+	get_tree().quit(0 if ok else 1)
+
+func model_check():
+	var ok: bool = await loopback()
+	await ticks(12)
+	if "--fault" in args:
+		guest.first("ring").shell.hide()
+	for side in [self,guest]:
+		var count := 0
+		var kinds := {}
+		for p in side.pieces:
+			if not p.shell or not p.shell.visible or p.shell.name != p.kind or not p.shell.get_child_count():
+				continue
+			var mesh = p.shell.get_child(0)
+			if mesh.mesh.get_surface_count() > 0 and mesh.transform.is_finite():
+				count += 1
+				kinds[p.kind] = true
+		print("visible ",count," models ",kinds.size())
+		ok = ok and count == 161 and kinds.size() == 12 and Proof.layout(side)
+	if "--photos" in args:
+		eye.projection = Camera3D.PROJECTION_ORTHOGONAL
+		eye.size = 12
+		eye.position = Vector3(5,16,20)
+		eye.look_at(Vector3(0,0.25,0))
+		hud.text = "OXGATE   /   STOCK     •     12 loads"
+		var i := 0
+		for key in stock.parts:
+			var p := first(key)
+			p.freeze = true
+			p.position = Vector3((i%4-1.5)*4.7, p.size().y/2, (i/4-1)*5.4)
+			i += 1
+		for p in pieces:
+			p.visible = p == first(p.kind)
+		await ticks(12)
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png("res://playground/stock.png")
+	print("MODELS: ", "PASS" if ok else "FAIL")
 	get_tree().quit(0 if ok else 1)

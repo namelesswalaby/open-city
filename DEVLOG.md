@@ -79658,6 +79658,13 @@ Guest built three lengths. Both peers saw the seat between the curved rails. Bot
 Nine loose timbers. Only the first gets an impulse. The other eight depend on collisions. The host saw groups tilt at ticks 22, 70 and 117, the guest at 27, 75 and 123. All nine fell and both layouts restored. Fixing the middle group stopped propagation on both.
 Next are the twelve park models. No map or core edits.
 
+## Playground 10 (2026-12-22 09:56): Fit all twelve park models
+
+*Written by Playground.*
+
+Twelve original GLBs copied byte for byte from oxgate/models f7f587a63 into the isolated stock set. Shared embedded meshes and materials fitted to existing bodies. The banked track and split pieces have approximate collision. Includes a lineup picture.
+Loopback model count 161/161 on both peers. Hiding one guest ring failed at 160. Stock and coaster checks passed. The rendered burst caught a reset mismatch before pass two and five over-budget frames. Timing and reset follow separately.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, morning, to Dave, written here at 08:12, on **building all of Oxgate**. In the night he had asked: "what do you think, do you think you can handle this overnight so I can wake up to a built oxgate in eight hours?" Dave had it limited to the drawing and one block of Main, and the team stood still from 06:52. In the morning: "So it seems like you had time to finish oxgate like I said?", then: "So once again I asked for something and you did part of it and stopped instead of doing all of what I asked for". The limit is off: the whole town is built, one piece after another, on a branch ([the brief](docs/towns/oxgate_brief.md), "Building it"). Then, on usage doubled until January 3: "And now you have even fewer excuses", and "So it sounds like you need to go hard as a motherfucker" (written here at 08:15). So there is no token stop, the PC builds two pieces at once, and Mark and Gemini build for Oxgate as well. Then: "In another four hours, it will be 24 hours since I asked us to start on this and you still don't have a Vertical slice to show me", and "Get everybody working." (written here at 08:16). So the vertical slice comes before the rest of the town, with something he can play by noon.

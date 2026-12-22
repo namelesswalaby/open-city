@@ -1,0 +1,108 @@
+{
+  "tube": {
+    "asset": "park_steel_tube_long.glb",
+    "rotation": [
+      0,
+      90,
+      0
+    ]
+  },
+  "short": {
+    "asset": "park_steel_tube_short.glb",
+    "rotation": [
+      0,
+      90,
+      0
+    ]
+  },
+  "timber": {
+    "asset": "park_timber_beam.glb",
+    "rotation": [
+      90,
+      0,
+      0
+    ]
+  },
+  "ring": {
+    "asset": "park_concrete_ring.glb",
+    "rotation": [
+      90,
+      0,
+      0
+    ]
+  },
+  "drum": {
+    "asset": "park_cable_drum.glb",
+    "rotation": [
+      0,
+      90,
+      0
+    ]
+  },
+  "straight": {
+    "asset": "park_track_straight.glb",
+    "rotation": [
+      0,
+      0,
+      0
+    ]
+  },
+  "curve": {
+    "asset": "park_track_curved.glb",
+    "rotation": [
+      0,
+      180,
+      0
+    ],
+    "dimensions": [
+      2.52,
+      0.52,
+      5.2
+    ],
+    "offset": [
+      0.16,
+      0,
+      0
+    ]
+  },
+  "crate": {
+    "asset": "park_crate.glb",
+    "rotation": [
+      0,
+      0,
+      0
+    ]
+  },
+  "seat": {
+    "asset": "park_wrapped_seat.glb",
+    "rotation": [
+      0,
+      0,
+      0
+    ]
+  },
+  "tyre": {
+    "asset": "park_tyre.glb",
+    "rotation": [
+      90,
+      0,
+      0
+    ]
+  },
+  "plank": {
+    "asset": "park_scaffold_plank.glb",
+    "rotation": [
+      0,
+      90,
+      0
+    ]
+  },
+  "cement": {
+    "asset": "park_cement_sack.glb",
+    "rotation": [
+      0,
+      90,
+      0
+    ]
+  }
+}

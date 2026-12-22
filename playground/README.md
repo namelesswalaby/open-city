@@ -69,3 +69,11 @@ Fly north beyond the track piles and aim at bare ground. **3** places the first 
 ### Three piles
 
 On clear ground, **4** lays three groups of timber. L pushes one beam at its top. Try moving the middle group out of line, or drive a seat into the other end. P packs up. `--chain` measures arrival order, the fall of every beam and both restored layouts. `--fault` locks the middle group.
+
+### Stock models
+
+The twelve park GLBs are original bytes from oxgate/models at f7f587a63. They live with this test scene for a standalone checkout. The runtime loader shares meshes, keeps embedded materials, and fits the art to the tuned collision proxies using skins.json. This deliberately preserves the ride physics. It approximates the banked steel rail and scales split debris to half length.
+
+`--models` counts visible modeled parts on both peers. Add `--fault` to hide one guest ring. Add `--photos` in a window to show one of each.
+
+![Twelve loose parts](stock.png)

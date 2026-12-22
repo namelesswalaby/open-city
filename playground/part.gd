@@ -1,5 +1,6 @@
 extends "res://core/prop.gd"
 
+var shell: Node3D
 var home: Transform3D
 var kind: String
 var spec: Dictionary
@@ -59,6 +60,22 @@ func make(data_set: Dictionary, key: String, n: int, pose: Transform3D):
 			m.rotation.x = PI / 2
 			m.position.z = side * (spec.height - config.rail + config.clearance) / 2
 			add_child(m)
+
+	shell = preload("res://playground/skins.gd").dress(self)
+	if shell:
+		for child in get_children():
+			if child is GeometryInstance3D:
+				child.free()
+		add_child(shell)
+
+func resize_box(dim: Vector3):
+	for c in get_children():
+		if c is CollisionShape3D:
+			c.shape.size = dim
+		elif c is MeshInstance3D and c.mesh is BoxMesh:
+			c.mesh.size = dim
+	if shell:
+		shell.scale = dim / size()
 
 func size() -> Vector3:
 	return Vector3(spec.size[0], spec.size[1], spec.size[2])
