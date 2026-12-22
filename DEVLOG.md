@@ -80334,6 +80334,18 @@ Run 1 of item 807 wrote this code and its check, but hit its turn cap before the
 
 **Not verified.** The chain break on its own; a pad in hand; the title-screen options, where Report a bug is hidden (the chain goes to Copy log, which is always shown).
 
+## Iteration 835 (2026-12-22 11:40): the kept city keeps painted buildings, their lit windows and their far versions (item 817)
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.791
+
+**Changed.** Gemini's review 173 (Crucible row 732), read in the code by Dave, was right on both counts. (1) `NightGlass.paint_windows` puts a lit copy of Look's shared material on a painted surface; the kept city (`core/baked.gd`, `_record`) knew only the shared one, so it refused the whole block ("a surface's material nobody can name") and the block was built anew at every visit. Now `core/blocks/night_glass.gd` names its lit materials (`kept_name`: "lit:<model>", only when made from that very surface's look) and gives the very same one back (`kept_material`). `baked.gd` asks each kind in `PAINTED_KINDS` in turn, so item 819's signs add one line there and two functions of their own. (2) Nothing kept a mesh's draw distances or box, so a kept block's near and far versions would both have been drawn at every distance. Now each mesh's visibility range, margins, fade mode and `custom_aabb` are kept when set, and the far version (`core/block_scene.gd` attach_far, its making split out as `far_copy`, which marks it with its file) is kept as one record, made again from its file, with each of its meshes' distances, box and wall tint. The K1 signature now holds the distances and box too (stricter). A side effect: the lamps' `seen_to` distances (`core/city.gd`) were dropped by the kept city the same way and are now kept.
+
+**Verified.** New check `kept_painted` (`tools/kept_painted.gd`, in `tools/sweep.json`): the painted shopfront (lit windows) and the painted bank tower (far version, given the shopfront's windows in the check, since no model has both yet), each placed as a block scene's piece is, read by the kept city, through bytes, put back, then read and put back again: 11 records each visit; 6 surfaces, 5 lit, 1 far version as built and on both visits; tints the same; at 187 m 2 of 2 near and 0 of 1 far drawn, at 213 m 0 of 2 near and 1 of 1 far, on both visits; one box for all; signatures built/first and first/second the same. PASS. Each half left out FAILs alone: `--keptpaint-break=lit` "the kept city refuses the block: a surface's material nobody can name"; `--keptpaint-break=far` "the far version has no distance to begin at", the ranges and the signature differ. `load`, `painted`, `painted_night`, `kept`, `keptback`, `bakefiles`, `bakek7`, `sweep_selftest` PASS.
+
+**Not verified.** No real block in the map places a painted model yet (Main's are coming), so the check builds its block from the two models the way `pieces_more` does, not from a block file streamed in play; a guest in play (it keeps its squares with the same code, but no two-copy run was made); the look at night on the PC; the K1 check over the whole map (`bake_all` is off).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:19 when written, to Dave, asked whether all the walk-in shops on Main should get real glass, after seeing a painted window beside a real one: "Yes, all of them".

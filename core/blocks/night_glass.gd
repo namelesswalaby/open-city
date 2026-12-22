@@ -273,7 +273,35 @@ static func _lit_material(m: ShaderMaterial, model: String, lit: Dictionary, mas
 	out.set_shader_parameter("lit_power", float(lit.get("power", 1.0)))
 	out.set_shader_parameter("lit_share", float(lit.get("share", 0.5)))
 	_lit_mats[key] = out
+	_lit_of[out] = [m, model]
 	return out
+
+
+# --- the kept city's names (item 817) ----------------------------------------------------------
+## The kept city (core/baked.gd) keeps a surface's material by name. A lit painted surface wears
+## the lit version of Look's shared material `base`, made here: its name is "lit:<model>", and
+## kept_material gives the very same one back. "" for a material this file did not make from
+## `base`. (Each painted kind answers here in turn, core/baked.gd PAINTED_KINDS: item 819's signs
+## are the next.)
+static var _lit_of := {}                # a lit material -> [the material it was made from, model]
+
+
+static func kept_name(o: Material, base: Material) -> String:
+	var e = _lit_of.get(o)
+	if e is Array and e[0] == base:
+		return "lit:" + str(e[1])
+	return ""
+
+
+static func kept_material(name: String, base: Material) -> Material:
+	if not name.begins_with("lit:") or not (base is ShaderMaterial):
+		return null
+	var model := name.substr(4)
+	var lit = painted(model).get("lit")
+	var mask := window_mask(model)
+	if not (lit is Dictionary) or mask == null:
+		return null
+	return _lit_material(base, model, lit, mask)
 
 
 ## The mask of a model's painted windows: a quarter of the image's size, one channel (64 kB for

@@ -74,6 +74,12 @@ const Look := preload("res://core/look.gd")
 const Batch := preload("res://core/batch.gd")
 const BuildingDetail := preload("res://core/building_detail.gd")
 const MapBuilder := preload("res://core/map_builder.gd")
+const NightGlass := preload("res://core/blocks/night_glass.gd")
+const BlockScene := preload("res://core/block_scene.gd")
+## The painted kinds that name their own materials (item 817): each has kept_name(material, the
+## look it was made from) -> a name or "", and kept_material(name, look) -> that material or null.
+## Item 819's signs add theirs here.
+const PAINTED_KINDS := [NightGlass]
 
 @export var form := 0               # (set to FORM when written: Godot does not write a value that is its default, so an old file would read as new)
 @export var square := Vector2i.ZERO
@@ -108,6 +114,8 @@ static var fault_k3 := false          # --bake-fault=k3: inputs_of leaves out th
 static var fault_names := false       # --bake-fault=names: "buildings" gives back a copy of the material (K1 names must FAIL)
 static var fault_k7 := false          # --bake-fault=k7: a kept square's street things put back without the broken list (K7 must FAIL)
 static var fault_tint := "--painted-break=kept" in OS.get_cmdline_user_args()     # (tools/painted.gd: a kept copy's wall tint dropped, as before item 809)
+static var fault_kept_lit := "--keptpaint-break=lit" in OS.get_cmdline_user_args()   # (tools/kept_painted.gd: a lit surface comes back unlit, as before item 817)
+static var fault_kept_far := "--keptpaint-break=far" in OS.get_cmdline_user_args()   # (tools/kept_painted.gd: the draw distances and box dropped, as before item 817)
 static var fault_pieces := false    # --bake-fault=pieces: "look" gives back a copy (K1 names and K1 same scene pieces must FAIL)
 static var fault_code := false       # --bakestamp-break: a shaping script's code left out of the stamp (tools/bake_stamp.gd must FAIL)
 static var edits: Dictionary = {}     # tools/bake_stamp.gd: a script path -> [[text, its replacement ("" before it: added at the end)], ...] read as if the file said so
@@ -844,6 +852,8 @@ static func _read_nodes(city: Node, k: Vector2i, root: Node3D, made: Array):
 		rec["parent"] = parent
 		index[n] = recs.size()
 		recs.append(rec)
+		if rec["kind"] == "Far":
+			continue                             # (item 817: made again whole from its file)
 		var kids: Array = []
 		for ch in n.get_children():
 			kids.append([ch, index[n]])
@@ -879,6 +889,8 @@ static func _record(city: Node, n: Node):
 			return "an object in its metadata (%s)" % m
 		meta[str(m)] = v
 	rec["meta"] = meta
+	if n is Node3D and n.has_meta("far_path") and str(n.name) == "Far":
+		return _record_far(n as Node3D, rec)
 	if n.get_script() != null:
 		if n.get_script() != StreetPiece:
 			return "a node with a script (%s)" % n.get_script().resource_path
@@ -891,6 +903,7 @@ static func _record(city: Node, n: Node):
 			pass
 		"MeshInstance3D":
 			var mi := n as MeshInstance3D
+			_record_range(mi, rec)
 			var mat := _mat_name(city, mi.material_override)
 			if mat == "":
 				return "a material nobody can name (a mesh's)"
@@ -907,12 +920,16 @@ static func _record(city: Node, n: Node):
 				var over: Array = []
 				for s in mi.mesh.get_surface_count():
 					var o := mi.get_surface_override_material(s)
+					var base := _look_of(mi.mesh.surface_get_material(s), false)
 					if o == null:
 						over.append("-")
-					elif o == _look_of(mi.mesh.surface_get_material(s), false):
+					elif o == base:
 						over.append("look")
 					else:
-						return "a surface's material nobody can name"
+						var painted := _painted_name(o, base)
+						if painted == "":
+							return "a surface's material nobody can name"
+						over.append(painted)          # (item 817: a painted surface's lit windows, "lit:<model>")
 				rec["overrides"] = over
 				return rec
 			for s in mi.get_surface_override_material_count():
@@ -1113,6 +1130,85 @@ static func _put_nodes(city: Node, recs: Array, rows: Dictionary, root: Node3D) 
 	return top
 
 
+## The name of a painted surface's own material made from Look's shared `base` (item 817), or "".
+static func _painted_name(o: Material, base: Material) -> String:
+	if fault_kept_lit or base == null:
+		return ""
+	for kind in PAINTED_KINDS:
+		var name: String = kind.kept_name(o, base)
+		if name != "":
+			return name
+	return ""
+
+
+static func _painted_of(name: String, base: Material) -> Material:
+	for kind in PAINTED_KINDS:
+		var m: Material = kind.kept_material(name, base)
+		if m != null:
+			return m
+	return base
+
+
+## A mesh's draw distances and box, when set (item 817: a painted model and its far version, core/block_scene.gd attach_far).
+static func _record_range(g: GeometryInstance3D, rec: Dictionary) -> void:
+	if fault_kept_far:
+		return
+	if g.visibility_range_begin > 0.0 or g.visibility_range_end > 0.0:
+		rec["range"] = [g.visibility_range_begin, g.visibility_range_begin_margin, g.visibility_range_end, g.visibility_range_end_margin, g.visibility_range_fade_mode]
+	if g.custom_aabb.size != Vector3.ZERO:
+		rec["box"] = g.custom_aabb
+
+
+static func _put_range(g: GeometryInstance3D, rec: Dictionary) -> void:
+	if rec.get("range") is Array:
+		var r: Array = rec["range"]
+		g.visibility_range_begin = r[0]
+		g.visibility_range_begin_margin = r[1]
+		g.visibility_range_end = r[2]
+		g.visibility_range_end_margin = r[3]
+		g.visibility_range_fade_mode = int(r[4])
+	if rec.get("box") is AABB:
+		g.custom_aabb = rec["box"]
+
+
+## A far version (core/block_scene.gd attach_far) kept as one record: its file, and each of its
+## meshes' draw distances, box and wall tint, in find_children's order (item 817).
+static func _record_far(far: Node3D, rec: Dictionary):
+	rec["kind"] = "Far"
+	rec["path"] = str(far.get_meta("far_path"))
+	rec["meta"] = {}
+	var meshes: Array = []
+	for mi: MeshInstance3D in _far_meshes(far):
+		var one := {}
+		_record_range(mi, one)
+		var tint = mi.get_instance_shader_parameter("wall_tint")
+		if tint is Color:
+			one["wall_tint"] = tint
+		meshes.append(one)
+	rec["meshes"] = meshes
+	return rec
+
+
+static func _far_meshes(far: Node3D) -> Array:
+	var out: Array = far.find_children("*", "MeshInstance3D", true, false)
+	if far is MeshInstance3D:
+		out.push_front(far)
+	return out
+
+
+static func _make_far(rec: Dictionary) -> Node:
+	var far := BlockScene.far_copy(str(rec["path"]))
+	if far == null:
+		return Node3D.new()                      # (its file gone: the near version stays alone)
+	var meshes := _far_meshes(far)
+	var kept: Array = rec["meshes"]
+	for i in mini(meshes.size(), kept.size()):
+		_put_range(meshes[i], kept[i])
+		if kept[i].get("wall_tint") is Color and not fault_tint:
+			(meshes[i] as GeometryInstance3D).set_instance_shader_parameter("wall_tint", kept[i]["wall_tint"])
+	return far
+
+
 static func _make(city: Node, rec: Dictionary) -> Node:
 	var n: Node
 	match str(rec["kind"]):
@@ -1136,13 +1232,18 @@ static func _make(city: Node, rec: Dictionary) -> Node:
 				for s in (mini(over.size(), mi.mesh.get_surface_count()) if mi.mesh != null else 0):
 					if over[s] == "look":
 						mi.set_surface_override_material(s, _look_of(mi.mesh.surface_get_material(s), true))
+					elif over[s] != "-":
+						mi.set_surface_override_material(s, _painted_of(str(over[s]), _look_of(mi.mesh.surface_get_material(s), true)))
 			else:
 				mi.mesh = rec["made"]
 			mi.material_override = _mat_of(city, str(rec["material"]))
 			mi.cast_shadow = int(rec["shadow"])
 			if rec.get("wall_tint") is Color and not fault_tint:
 				mi.set_instance_shader_parameter("wall_tint", rec["wall_tint"])
+			_put_range(mi, rec)
 			n = mi
+		"Far":
+			n = _make_far(rec)
 		"MultiMeshInstance3D":
 			var mm := MultiMesh.new()
 			mm.transform_format = MultiMesh.TRANSFORM_3D
@@ -1236,6 +1337,7 @@ static func signature(top: Array) -> Array:
 		if n is MeshInstance3D:
 			var am: Mesh = n.mesh
 			line.append([n.material_override.get_instance_id() if n.material_override else 0, n.cast_shadow])
+			line.append([n.visibility_range_begin, n.visibility_range_begin_margin, n.visibility_range_end, n.visibility_range_end_margin, n.visibility_range_fade_mode, var_to_str(n.custom_aabb)])   # (item 817)
 			if am == null:
 				line.append("no mesh")
 				am = ArrayMesh.new()
