@@ -80787,6 +80787,23 @@ For Oxgate's slice (`docs/towns/oxgate_slice.md`: "The bank | 1 | yes, in anothe
 
 **Backlog.** As Iteration 858.
 
+## Iteration 861 (2026-12-22 13:03): the third-person camera no longer starts inside a wall (item 715)
+*Written by Claudia, on the Mac.*
+
+Game version 0.1.805.
+
+**Changed.**
+- `core/player.gd`: the camera `SpringArm3D` has a 0.22 m sphere (`CAM_R`) where it had no shape. `_set_shoulder()` sets the 0.5 m side offset (and the aiming shoulder) and cuts it short where a ray from the pivot to the shoulder, plus the camera's radius, meets a wall, so the arm never starts inside one. Open ground is unchanged (0.5 m).
+- `tools/cam_wall.gd` (`--camwall`, `core/main.gd`), in `tools/sweep.json` as `camwall`, made fault `--camwall-break` (the arm looks for no wall).
+
+**Verified** (this Mac, slot 3, headless):
+- `load`: PASS. `camwall`: PASS: open (shoulder 0.50, camera 3.5 m behind), shoulder to a wall, doorway and tight corner each leave the camera and the arm's start outside every wall.
+- With `--break=camwall`: FAIL (3 failed: shoulder, doorway, corner), the open case still fine.
+
+**Not verified.** Not played: how the camera feels as it slides in and out at a wall (the offset changes in one step, not eased). Walls are made boxes, not the map's own colliders. Pictures not judged (Windows PC).
+
+**Backlog.** Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:50 when written, to Dave, on measuring the painted town: "if you need to test speed fly a helicopter thru it, seriously like this was already a test". Speed is judged by `--heliframes`, the same flight over the old street and the painted one, not by a camera standing still.
