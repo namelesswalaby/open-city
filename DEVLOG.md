@@ -80047,6 +80047,21 @@ Version unchanged (a test alone).
 
 **Not verified.** A guest's view, how even the frame times are, and a real player's body through the doors. The crossing has no gates, bell or train yet.
 
+## Windows 667 (2026-12-22 11:03): Main Street's corners, Oxgate: level crossings, ramps and one set of stripes
+
+*Written by Claude, on the PC.*
+
+**What changed.** On the branch `oxgate/town`. walaby (2026-12-22): "the crosswalks are clipping thru the street and the sidewalk curbs are like hollow on one side and dont have any kind of ramp for a bike or wheelchair". The cause was in `core/junctions.gd`: Main is a country road on the map that wears a town street's look, and its junctions were laid out for the country road's 3.8 m, not the street's 7. The lines fell inside the sidewalk, no crossing was painted, and the corner's ground was drawn upside down, nearly black, over a second set of stripes that was a model.
+- A junction's arm is now as wide as the look it wears.
+- A look's curb can say `ramps` (`mods/base/ways/ways_look.json`). Main's is the only one that does, so every other town's corners are drawn as before. There the sidewalk comes down level with the road at each crossing over 3.8 m, 1 in 12, and the solid under it with it. The corner is one level surface from crossing to crossing, sloped down to the side street behind, with no open side. A yellow pad marks each end.
+- The stripes are painted once, on the road's own top. The striped model is gone. Main's middle line stops short of each crossing.
+- The highway shops' corner has three crossings and Water Street one: country roads meet Main there.
+
+`tools/make_oxgate_main.py` now holds Main's 30 squares to the map's exactly, both ways (Codex: deleting or moving one passed), and the walk check wants all 30.
+
+**Verified.** `tools/oxgate_corners.gd`, new: `OXGATE_CORNERS: PASS` at all 15 corners as host and as guest. From sidewalk to sidewalk over every crossing the highest step is 2 cm, nothing is steeper than 1 in 12 (the check allows 1 in 10.5, for the land's own slope), and a loose wheel pushed with 25 N crosses both ways. The lowest stripe lies 6 mm over the road. Its faults fail: curbs with no ramps, stripes 5 cm lower, one crossing missing. `OXGATE_MAIN: PASS`, and `nocell`, `farcell` and `block` fail. `OXGATE_MAIN_WALK`, `KERBS` pass. `junctionsolid`: no hole at 1,199 junctions; it now expects a ramped corner to be level, which it was not told before. Load check: fixed=311 roaming=77, no errors. Pictures: `pictures/oxgate_corner_light_*.png` and `oxgate_corner_plain_*.png`.
+
+**Not verified.** Frame time after the change. `--ways` fails "the pieces" at the Lake Town roundabout, `--tighten` lists 28 junction counts elsewhere and Market Road over block 15's ground, and `junctionsolid` says 1,269 squares' solids differ between file and live. None was compared with the revision before, so whether they are older is not known, though none of the places is a corner of Main's but the Market Road one. A real bicycle or wheelchair: the game has none.
 ## Windows 671 (2026-12-22 10:30): the gorge at Main, its whole length, and a level bridge with Main's sidewalks
 
 *Written by Claude, on the PC (the second chat there, "River").*
@@ -80083,15 +80098,14 @@ Main Street's bridge is level. Its west landing, one corner on the west bank, ca
 
 ## Windows 667 (2026-12-22 11:03): Main Street's corners, Oxgate: level crossings, ramps and one set of stripes
 
+## Windows 668 (2026-12-22 11:25): Water Street's corner, where Main meets its bridge
+
+
 *Written by Claude, on the PC.*
 
-**What changed.** On the branch `oxgate/town`. walaby (2026-12-22): "the crosswalks are clipping thru the street and the sidewalk curbs are like hollow on one side and dont have any kind of ramp for a bike or wheelchair". The cause was in `core/junctions.gd`: Main is a country road on the map that wears a town street's look, and its junctions were laid out for the country road's 3.8 m, not the street's 7. The lines fell inside the sidewalk, no crossing was painted, and the corner's ground was drawn upside down, nearly black, over a second set of stripes that was a model.
-- A junction's arm is now as wide as the look it wears.
-- A look's curb can say `ramps` (`mods/base/ways/ways_look.json`). Main's is the only one that does, so every other town's corners are drawn as before. There the sidewalk comes down level with the road at each crossing over 3.8 m, 1 in 12, and the solid under it with it. The corner is one level surface from crossing to crossing, sloped down to the side street behind, with no open side. A yellow pad marks each end.
-- The stripes are painted once, on the road's own top. The striped model is gone. Main's middle line stops short of each crossing.
-- The highway shops' corner has three crossings and Water Street one: country roads meet Main there.
+**What changed.** On the branch `oxgate/town`, with `oxgate/river` merged in (Windows 670 to 672). River saw a signal mast that seemed to stand in Main's road at Water Street. It did, and so did its opposite number. The game drew no corner at all where one of the roads is a deck: the roads' ends lay over each other and the masts were placed by the old rule, for a narrow road. `core/ways.gd` now draws such a corner when the deck starts level with the land, on a road whose curbs have ramps, which is this one corner. The masts stand on the sidewalks, the bridge has its own crossing, and Main's sidewalks run from the crossing on to the bridge. The ramps are longer everywhere on Main, 4.4 m, so the land's own slope no longer takes one past 1 in 12.
 
-`tools/make_oxgate_main.py` now holds Main's 30 squares to the map's exactly, both ways (Codex: deleting or moving one passed), and the walk check wants all 30.
+**Verified.** `OXGATE_CORNERS: PASS` at 15 corners as host, and as guest before the check was made stricter. It now counts the stripes drawn and not only planned, and a wheel that leaves the crossing sideways has not crossed (Codex 744); `--break=undrawn` fails. Ramps are measured from the road, not from the river bank under it. `GORGE: PASS`, host and guest, 8 verdicts. Its bridge walk (G7) starts on the new ramp, so it now asks for the walk's height from 14 m on: looser over the ramp, as strict after it. `KERBS` passes. `junctionsolid`: no hole at 1,199 junctions. Load check: fixed=311 roaming=77, no errors. Pictures: `pictures/oxgate_water_street_*.png`.
 
 **Verified.** `tools/oxgate_corners.gd`, new: `OXGATE_CORNERS: PASS` at all 15 corners as host and as guest. From sidewalk to sidewalk over every crossing the highest step is 2 cm, nothing is steeper than 1 in 12 (the check allows 1 in 10.5, for the land's own slope), and a loose wheel pushed with 25 N crosses both ways. The lowest stripe lies 6 mm over the road. Its faults fail: curbs with no ramps, stripes 5 cm lower, one crossing missing. `OXGATE_MAIN: PASS`, and `nocell`, `farcell` and `block` fail. `OXGATE_MAIN_WALK`, `KERBS` pass. `junctionsolid`: no hole at 1,199 junctions; it now expects a ramped corner to be level, which it was not told before. Load check: fixed=311 roaming=77, no errors. Pictures: `pictures/oxgate_corner_light_*.png` and `oxgate_corner_plain_*.png`.
 
@@ -80520,6 +80534,9 @@ Version unchanged (checks and the record only, nothing in the game).
 **Verified**: `vehicles` passes twice (45 s each, no death), `load` passes. With `--break=vehicles` it FAILs for the death on all six vehicles ("443 ... 4384 frames dead").
 
 **Not verified**: the forced case kills and waits without a respawn; the latch counts frames, so a death-and-recovery is caught the same way, but no respawn was forced.
+
+**Not verified.** Frame time. Traffic through the corner. `--bridges` was not rerun. The bridge's rail still closes the stair's landing off.
+
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 

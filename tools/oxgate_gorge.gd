@@ -167,11 +167,14 @@ func run(m: Node) -> void:
 	while t < 150.0 and me.global_position.x > WEST_TOP + 4.0:
 		await get_tree().physics_frame
 		t += 1.0 / 60.0
+		if me.global_position.x > TOP - 8.0:        # (the ramp up from the crossing at Water Street, 1 in 14: Windows 673)
+			lo = me.global_position.y
+			hi = lo
 		lo = minf(lo, me.global_position.y)
 		hi = maxf(hi, me.global_position.y)
 	Input.action_release("sprint")
 	Input.action_release("move_fwd")
-	_say(me.global_position.x <= WEST_TOP + 4.0 and absf(w0 - walk_y) < 0.1 and hi - lo < 0.15 and absf(me.global_position.z - (MAIN + 9.0)) < 1.5,
+	_say(me.global_position.x <= WEST_TOP + 4.0 and w0 > walk_y - 0.33 and w0 < walk_y + 0.1 and absf(lo - walk_y) < 0.1 and hi - lo < 0.15 and absf(me.global_position.z - (MAIN + 9.0)) < 1.5,
 		"G7 along the bridge's south walk, running west: from x %.0f to %.1f in %.1f s, the feet from %.2f to %.2f m (the walk at the middle %.2f), %.1f m off its line at the end" % [
 			TOP + 6.0, me.global_position.x, t, lo, hi, walk_y, absf(me.global_position.z - (MAIN + 9.0))])
 
