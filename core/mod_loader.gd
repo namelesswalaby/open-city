@@ -114,9 +114,12 @@ func reload() -> void:
 	print("Mods: %d loaded, %d spawnable things, %d maps, %d refused, from %s" % [mods.size(), defs.size(), maps.size(), refused.size(), ", ".join(found)])
 
 
-## Says one thing refused, in one line, and keeps it for the screen and the checks.
+## Says one thing refused, in one line, and keeps it for the screen and the checks. A file read
+## again (Mods.data reads a folder the loader read already) is one fault: refused, and counted, once.
 func refuse(mod_id: String, what: String, why: String) -> void:
 	var entry := {"mod": mod_id, "what": what, "why": why}
+	if refused.has(entry):
+		return
 	refused.append(entry)
 	print("Mods: refused %s (mod %s): %s" % [what, mod_id, why])
 	refusal.emit(entry)

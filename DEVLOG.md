@@ -81245,6 +81245,44 @@ Codex (Crucible row 779, on b6c05c66e) found that a call from the bottom made wh
 
 **Backlog.** Unchanged.
 
+## Iteration 886 (2026-12-22 14:24): the broken-script check fails on the wrong errors, and reads the screen's list (item 717, run 2)
+
+*Written by Claudia, on the Mac.*
+
+Version 0.1.821. Codex 899 sent run 1 back: `tools/broken_mods.py` let off any SCRIPT ERROR whose next line named
+oops.gd (so an Invalid call just before the refusal passed), any parse error anywhere, a guest's SCRIPT ERROR, and a
+probe that printed PASS beside a FAIL. Run 1's game change (`core/hooks.gd` refusing a broken or non-Node script
+through `Mods.refuse`) stands.
+
+**What changed**
+- `tools/broken_mods.py`: the verdicts are one function, `judge()`. The log is read as error blocks (a head line and
+  its indented lines); the only one let off is oops.gd's own parse error (`SCRIPT ERROR: Parse Error` at
+  `GDScript::reload (.../cg_script/scripts/oops.gd:N)`, and the loader's `Failed to load script ".../oops.gd" with
+  error "Parse error"`). Any other SCRIPT ERROR, Parse Error, failed script load or crash fails, on the host's log and
+  now the guest's too. B3 wants exactly one probe verdict, `PASS (0 failed)`, no probe line saying FAIL, and all 11
+  probe checks ok. B4 fails if the guest's MODCHECK lines disagree. B2 fails a refusal said twice.
+- The probe (the game's half) now asserts the refusal in what the screen reads: `Mods.refused` holds cg_script's
+  `scripts/oops.gd` once, and the mod line on the screen (`main._status_lines["mods_refused"]`) is shown and counts
+  every refusal.
+- New B5, run after every passing run: the judge is fed this run's logs made wrong in each way Codex named (a runtime
+  error by the refusal, a parse error in another file, another script failing to load, a second failing verdict, a
+  probe FAIL, oops.gd missing from the screen's list, a guest SCRIPT ERROR, two MODCHECK lines); each must fail.
+  `--selftest` runs B5 alone on the last logs. `--break=hidden` adds a mod script that takes oops.gd out of
+  `Mods.refused` after the log has said it.
+- `core/mod_loader.gd` `refuse()`: the stricter B2 found `vehicles/broken.json` refused twice (the loader, then
+  `Mods.data("vehicles")` for the car sounds), so the screen said 13 refused for 12 faults. An exact repeat is now
+  skipped: one fault, one refusal.
+
+**Verified**
+- `broken_mods` PASS (29 s): 12 refusals of 12, none twice, 0 error lines on host and guest, 11 probe checks ok, B5
+  8 of 8 wrong logs failed. Before the loader fix it failed: `B2 refused 2 times: vehicles/broken.json`.
+- `--break=hidden` FAIL (`BROKENPROBE script refused FAIL ... []`); `--break=unguarded` (the sweep's break) FAIL.
+- `load` PASS: `LOAD fixed=311`, exit 0.
+
+**Not verified**
+- The title desktop's Mod Folder window still lists only the loaded mods, not the refused; the refusal shows on the
+  in-game status line (the first one named, the rest counted). The PC's #501 check in the pinned copy is not run here.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:50 when written, to Dave, on measuring the painted town: "if you need to test speed fly a helicopter thru it, seriously like this was already a test". Speed is judged by `--heliframes`, the same flight over the old street and the painted one, not by a camera standing still.
