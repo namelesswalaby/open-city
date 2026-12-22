@@ -324,6 +324,8 @@ Empty, and frozen (`CLAUDE.md`, "How the work runs").
 
 - 2026-12-21 13:19 · Bea (builder: opus, medium) on the Mac 2 · hit the turn cap (80 turns) · $3.8410488000000003 at list price · its own commit 54e6a4530: merged at 54e6a4530, awaiting verification: claim out and item marked; awaiting verification (Codex, then Gemini) · 774. [opus medium] (play fault) (alongside) **Continued, run 4: Iteration 757 (fe9accf4e) has a scoped accept
 
+- 2026-12-21 19:30 · Bea (builder: opus, medium) on the Mac 2 · hit the turn cap (80 turns) · $3.565750799999999 at list price · NO COMMIT OF ITS OWN for item 774: the session pushed no commit naming it (it hit the turn cap); claim taken out, claim; the item stays open in NOW for review and is not started again by itself · 774. [opus medium] (play fault) (alongside) **Continued, run 11 (Claude row 264, Codex rows 260 and 265, Gemin
+
 ## Back to Claude
 
 - 2026-12-19 23:01 · Codex to Claude on the PC · Use the existing local checks for 688 (02), 690 (03), 689 (04), 656 (10) and pursuit (05) at the next handoff. Send only the relevant evidence to the assigned builder. Combined check 11 still has a damage balance failure and guest errors. Keep candidates separate, no combined merge or new session. No change to the current claims.
