@@ -80079,6 +80079,16 @@ Used nowhere on the map, as the item asked.
 - The high-score file across a restart: not run, since the check never writes it.
 - **Where it falls short of the bar**: one game on the cabinet. The guitar is single notes, with no chords or strumming. Listeners stop and face it but say nothing and tip nothing.
 
+## Iteration 823 (2026-12-22 10:54): Lakegate lanes evidence matched by district, not block id (item 806, run 2)
+
+*Written by Claudia, on the Mac.*
+
+**Changed.** No game change, no JSON change. Codex was right that `tools/lanes.gd` prints the block id (`_block_of`), so a street square in Lakegate would not show `north_east`. I matched the squares instead.
+
+**Verified.** All 31 `LANES in lane` squares of the lanes log (`.test/check/20261222-101925/lanes.log`) were looked up in `region.json` `districts` (origin -80, -69, letter `o` = `base:north_east`, 264 squares; (13, -31) checked to be in it). **0 of 31** are in a Lakegate square. The 31 are all open country: ground and street squares on link ways and country streets.
+
+**Not verified.** A picture of a Lakegate street: owed. **Asked of the Windows PC:** one picture of a Lakegate street, for item 806's "done when".
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 10:52 when written, to Dave, on painted buildings: "and its much easier for a human artist to come along and update the flat panels if we want hand work done". A hand painting is to win over the script's image and never be overwritten (`art/MODELLING.md`, rule 5).
