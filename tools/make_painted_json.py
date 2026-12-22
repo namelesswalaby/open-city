@@ -17,7 +17,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "mods", "base", "painted.json")
 SHARE, LAMP, POWER = 0.6, "#ffd08a", 1.4                    # how many windows are lit on a full night, by what, how bright
-DARK = ("vacant", "kit_shed_", "kit_garage_", "kit_bay_row", "kit_park_shelter_", "oxgate_playground_", "oxgate_ballfield_")    # no windows is no fault: nobody is in a shop to let, a shed or a garage at night, bays are paint on the ground, and a park's shelter, swings and dugouts have none
+DARK = ("vacant", "kit_shed_", "kit_garage_", "kit_backyard_", "kit_bay_row", "kit_park_shelter_", "oxgate_playground_", "oxgate_ballfield_")    # no windows is no fault: nobody is in a shop to let, a shed or a garage at night, bays are paint on the ground, and a park's shelter, swings and dugouts have none
 ADD = "--add" in sys.argv
 FOLDER = [a for a in sys.argv[1:] if a != "--add"]
 

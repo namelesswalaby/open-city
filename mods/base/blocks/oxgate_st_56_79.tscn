@@ -1,0 +1,53 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_bungalow_painted.glb" id="kit_bungalow_painted"]
+
+[node name="oxgate_st_56_79" type="Node3D"]
+script = ExtResource("block")
+title = "Main Street East, Oxgate"
+ground_color = Color(0.36, 0.42, 0.27, 1)
+more = {"roads":false,"pavement_ring":false,"land_ground":true,"paint_reach":50,"scatter":[{"kind":"tree","models":["models/tree_oak.glb"],"leaves":["#5a8a4c","#66944f","#4f7e45"],"count":8,"area":[-48,-48,48,48],"gap":11.0,"seed":5679,"height":[6,11],"clear":[[24.9,21.1,29.7,47.6],[13.1,13.6,27.2,32.1],[-50.0,43.5,50.0,50],[39.7,-50,50,-46.0],[16.4,-50,40.2,-44.7],[-7.4,-50,16.8,-43.8],[-31.2,-50,-7.1,-43.3],[-50,-50,-31.1,-43.1]]}]}
+metadata/_about = "Written by tools/make_oxgate_streets.py from tools/oxgate_streets/: do not edit by hand."
+metadata/ways_out = [["Drive0",27.3,45.6,27.3,50.0]]
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="Lawn0_0" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.2, 0, 25.09)
+script = ExtResource("paint")
+size = Vector2(16.8, 37.02)
+color = Color(0.45, 0.45, 0.29, 1)
+
+[node name="Drive0_1" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.27, 0, 34.33)
+script = ExtResource("paint")
+size = Vector2(2.8, 24.53)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="Walk0a_2" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.85, 0, 38.13)
+script = ExtResource("paint")
+size = Vector2(1.2, 16.13)
+color = Color(0.66, 0.65, 0.61, 1)
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Home0" parent="Buildings" instance=ExtResource("kit_bungalow_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.15, 0, 23.05)
+metadata/pad = "home0"
+metadata/height = 7.68
+metadata/walk_in = true
+metadata/doors = [[1.7, 7.82]]
+metadata/_who = "tenants"
+
+[node name="Vehicles" type="Node3D" parent="."]
+
+[node name="Car1" type="Node3D" parent="Vehicles"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 27.27, 0.3, 27.07)
+script = ExtResource("spawn")
+thing = "base:pickup"
+use_color = true
+color = Color(0.88, 0.86, 0.8, 1)

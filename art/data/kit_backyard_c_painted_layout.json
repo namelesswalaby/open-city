@@ -1,0 +1,16 @@
+{"size": [1024, 256], "pieces": [
+{"name": "swing steel", "rect": [424, 8, 64, 64], "wrap": false, "metres": [1.0, 1.0]},
+{"name": "chain", "rect": [896, 72, 32, 32], "wrap": false, "metres": [1.0, 1.0]},
+{"name": "seat", "rect": [944, 72, 32, 32], "wrap": false, "metres": [1.0, 1.0]},
+{"name": "scuff", "rect": [264, 8, 48, 78], "wrap": false, "metres": [0.8, 1.3]},
+{"name": "slide chute", "rect": [8, 8, 50, 240], "wrap": false, "metres": [0.52, 2.5]},
+{"name": "slide plastic", "rect": [504, 8, 64, 64], "wrap": false, "metres": [1.0, 1.0]},
+{"name": "slide ladder", "rect": [584, 8, 64, 64], "wrap": false, "metres": [1.0, 1.0]},
+{"name": "sandbox timber", "rect": [424, 88, 205, 22], "wrap": false, "metres": [2.05, 0.22]},
+{"name": "sand", "rect": [80, 8, 164, 164], "wrap": false, "metres": [2.05, 2.05]},
+{"name": "red plastic", "rect": [664, 8, 64, 64], "wrap": false, "metres": [0.4, 0.4]},
+{"name": "ball", "rect": [824, 8, 50, 50], "wrap": false, "metres": [0.28, 0.28]},
+{"name": "toy truck", "rect": [896, 8, 79, 47], "wrap": false, "metres": [0.44, 0.26]},
+{"name": "dock", "rect": [744, 8, 64, 64], "wrap": false, "metres": [1.0, 1.0]},
+{"name": "mower", "rect": [328, 8, 78, 72], "wrap": false, "metres": [0.52, 0.48]}
+]}

@@ -1,0 +1,9 @@
+{"group": "main_front",
+ "about": "Homes that face Main Street East itself, from the end of the hospital's side to the last mile road. The road is the map's.",
+ "streets": [
+  {"name": "row_5_1", "kind": "front", "run": [[-5650, 7950], [-3250, 7950]],
+   "about": "The oldest houses of the east side, big ones a doctor or a storekeeper built when this was the road out of town. Nurses rent rooms in them now, and the traffic goes by all day.",
+   "houses": {"kit_foursquare": 4, "kit_victorian_frame": 4, "kit_gable_cottage": 3, "kit_bungalow": 4, "kit_ranch_house": 1, "mill_glebe_duplex": 3, "damhead_hillside_duplex": 2},
+   "folk": {"old couple": 4, "hospital shift": 5, "tenants": 3, "widow": 3, "mall shift": 2, "nobody since spring": 1},
+   "trees": [8, "oak", 11.0], "lawn": "kept", "drive": "asphalt", "setback": 2.0}
+ ]}
