@@ -31,6 +31,8 @@ VIEWS = {
                             ((-2.0, 1.7, 1.0), (12, 1.3, 6.0), 80), ((150, 45, 230), (0, 3, 0), 26)],
     "kit_tire_centre": [((22, 8, 36), (0, 2.4, 0), 42), ((-14, 1.8, 20), (-4, 2.4, 8), 55), ((-6.0, 1.7, 7.6), (-10.5, 1.2, -5.0), 85),
                         ((2.0, 1.7, 9.0), (6.0, 1.6, -5.0), 85), ((80, 25, 120), (0, 2, 0), 18)],
+    "oxgate_motors": [((12, 6, 36), (0, 4, 8), 42), ((-4, 2.0, 19), (-4, 4.0, 9), 62), ((0.0, 1.7, 8.0), (-3.0, 2.8, -9.0), 80),
+                      ((5.5, 2.0, 7.0), (2.0, 0.9, 2.0), 55), ((60, 15, 100), (0, 4, 0), 18)],
 }
 
 
@@ -50,6 +52,7 @@ def one(name):
             L.haze(o.data.materials[0])
     was = L.load(name, (0, 0))
     now = L.load(name + "_painted", (0, 0))
+    host = L.load("kit_showroom", (0, 0)) if name == "oxgate_motors" else []
     far = L.load(name + "_painted_far", (0, 0))
     other = L.load(name + "_painted_b", (0, 0)) if os.path.exists(os.path.join(ROOT, "mods", "base", "models", name + "_painted_b.glb")) else []
     seen = set()
@@ -61,8 +64,8 @@ def one(name):
     shot = os.path.join(ROOT, ".test", "strip", "shot.png")
 
     def pic(objs, eye, look, fov, w=800, h=480):
-        for o in was + now + far + other:
-            o.hide_render = o not in objs or "colonly" in o.name
+        for o in was + now + far + other + host:
+            o.hide_render = (o not in objs and o not in host) or "colonly" in o.name
         L.W, L.H = s.render.resolution_x, s.render.resolution_y = w, h
         L.camera(eye, look, fov)
         a = L.render(shot)
