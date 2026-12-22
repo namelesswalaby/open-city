@@ -1,0 +1,35 @@
+{
+  "bytes": 79640,
+  "triangles_drawn": 72,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 148,
+  "images": [
+    {
+      "size": [
+        256,
+        560
+      ],
+      "png_bytes": 71723,
+      "video_memory_rgba8_kb": 747,
+      "video_memory_bc1_kb": 93
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_church_stone_painted_far",
+  "file": "mods/base/models/oxgate_church_stone_painted_far.glb",
+  "blender": "5.3.0",
+  "notes": "From far off: the same picture a quarter the size, one surface. No solid shape."
+}
