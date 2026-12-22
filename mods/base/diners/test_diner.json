@@ -38,6 +38,7 @@
     "busy": "Your %s's still coming to seat %d.",
     "full": "Every seat's taken. Ask again when one frees up.",
     "short": "%s is %s, and you're short. Come back with money.",
+    "gone": "Clearing seat %d.",
     "left": "Seat %d walked out. Plate stays till close.",
     "back": "Back at seat %d? Just as you left it."
   }

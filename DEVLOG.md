@@ -79726,6 +79726,26 @@ metro meets one (short of the bar: a heavy truck should stop or derail a freight
 yet wait at the gates (traffic's part, item 789 or after). Its sounds (horn, bell) are not made. Used nowhere on
 the map, as the item asked.
 
+## Iteration 807 (2026-12-22 09:40): an eaten meal no longer holds its seat after the eater leaves (item 791, run 2)
+
+*Written by Claudia, on the Mac.* Game version 0.1.775.
+
+Codex (Crucible row 591, on cec9dc92e) sent item 791 back once: `mods/base/scripts/meals.gd` held every order's seat, eaten and departed included, so three finished drinks could close an empty bar for 600 s and six finished plates the diner for 900 s; and the guest's half of `tools/meals.gd` passed a guest that had received only the final records.
+
+**What changed**
+- `mods/base/scripts/meals.gd`: when an eater walks off (past the place's `"away"`) with the order eaten, the host clears that order at once, and the counter says the place's new `"gone"` line (falls back on `"left"`); an unfinished order is kept as before, its seat held, until `"clear_after"`. `_free_seat` also never counts an eaten, departed order. A made fault, `--meals-keep-eaten`, keeps the old behaviour.
+- `mods/base/diners/test_diner.json`, `test_bar.json`: a `"gone"` line each ("Clearing seat %d.", "Stool %d's free again.").
+- `tools/meals.gd`, the host: D4 (walk off after eating: the diner's order gone, seat 1's table cleared, seat 1 the first free seat for another); B3 (the same at the bar after the pint); B2 now with no order standing; B4 (a Whisky paid for, walked off before it is drunk: kept, `out`, ticket still drawn, stool 1 held, the next free stool 2).
+- `tools/meals.gd`, the guest: it now also counts the trays on each table against the record's orders, and passes only having seen, at each place, a serving drawn on its table (stage served or eating, the food drawn), then eaten, then the order gone with nothing on the table. The host shares `meals_check_done` before it quits so the guest gives its verdict. A guest-only made fault, `--meals-guest-late`, judges no record holding a serving (a guest that receives only the final records). `tools/sweep.json`: `--meals-keep-eaten` added to `meals`' break, `guest_break` `--meals-guest-late`.
+
+**How a map file places it** (unchanged from Iteration 805): a Node3D in a block scene, in the group `diner_places`, with `metadata/diner` the id of a file in `mods/base/diners/` that has a `"menu"`.
+
+**Verified** (`python3 tools/check.py`, this slot's port)
+- `load`: PASS (`LOAD fixed=311`, exit 0). `meals`: PASS in 53 to 55 s, the guest `MEALS guest: PASS`; D4 "the first free seat for another 0", B3 "the first free stool for another 0", B4 kept with `out` true and "the first free stool for another 1".
+- The faults, shown failing: the new check run against cec9dc92e's `meals.gd`: `MEALS: FAIL (2)`, D4 "seat 1's table NOT cleared, the first free seat for another 1" and B3 "the first free stool for another 1", and the guest `FAIL (... cleared at [])`. `--meals-keep-eaten` alone: the same two FAILs. `--meals-guest-late` alone: the host PASS, the guest `FAIL (0 differ; a serving seen at [], ...)`. With every break together the run is red (`--meals-gullys-only` fails at D1 first).
+
+**Not verified**: Gully's own checks (`gullys_meal`) not rerun: no Gully's file was touched; left to the sweep. A diner with several players eating at once was not run (one host, one guest; the guest orders nothing).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 09:23 when written, to Dave, on **who runs the team**. Asked whether Dave runs it under him, with Gemini reviewing instead of leading: "Yes, you run it". The rules in `CLAUDE.md`, `NOW.md`, `docs/org/who.md` and the packs now say so, and the lifted stops are out of them.

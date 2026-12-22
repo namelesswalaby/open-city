@@ -12,15 +12,20 @@ extends Node
 ##   B1 at the bar, the Pint of Lager: paid, stool 1 held; served on the shelf by stool 1; sat there, drunk
 ##      sip by sip, the glass left and the beer gone;
 ##   B2 the purse emptied to less than a Whisky: asked, the bar says so, nothing taken, the pint left as it is.
+##   D4, B3 walked off with it eaten or drunk: the order is cleared, seat 1 free for anybody (Codex, row 591);
+##   B4 a Whisky paid for and left undrunk: walked off, it is kept and its stool held.
 ## The guest (the same scene, --join) draws from the host's record alone: at every change it compares its
-## own counter words and the parts on each table with what the record says, and ends with MEALS guest: PASS
-## once it has seen both places' meals eaten and drawn the same.
+## own counter words and the trays and parts on each table with what the record says, and ends with
+## MEALS guest: PASS once it has seen, at each place, a serving drawn on its table, then eaten, then cleared.
 ##     godot --headless --path . tools/meals.tscn -- --host     (and a second: tools/meals.tscn -- --join=127.0.0.1)
 ## Ends with MEALS: PASS or FAIL. Made faults: --meals-gullys-only (no place but Gully's is served: D1 fails),
-## --meals-free (no money taken: D1 and B1 fail).
+## --meals-free (no money taken: D1 and B1 fail), --meals-keep-eaten (an eaten order outlives its eater:
+## D4 and B3 fail, and the guest never sees one cleared); on the guest alone, --meals-guest-late (it judges no
+## record with a serving in it, as a guest that receives only the final records: the guest fails).
 
 const PLACE := preload("res://tools/meals_place.tscn")
 const SHARED_AT := "meals_check_at"
+const SHARED_DONE := "meals_check_done"
 
 var main: Node
 var me: Node3D
@@ -142,6 +147,13 @@ func _until(k: String, stage: String, most: float) -> float:
 	return t
 
 
+## Walks well away from both places (past their "away"), and waits for the host's clock to see it.
+func _leave() -> void:
+	me.unseat()
+	await _stand(place, Vector3(7.0, 0, 30.0), Vector3(7.0, 0, 40.0))
+	await _wait(1.5)
+
+
 func host() -> void:
 	main.economy.force = 1          # money on: the price is paid
 	var at := _clear_spot()
@@ -212,6 +224,11 @@ func host() -> void:
 	me.unseat()
 	await _wait(0.6)
 
+	# --- D4: walk off with the plate eaten: the order is cleared, seat 1 free for anybody (Codex, row 591).
+	await _leave()
+	_say(_order(dk).is_empty() and _drawn(dk, "Seat1") == null and keeper._free_seat(dk, keeper._place(dk), 99999) == 0,
+		"D4 walked off after eating: the order is %s, seat 1's table %s, the first free seat for another %d" % [_order(dk), "cleared" if _drawn(dk, "Seat1") == null else "NOT cleared", keeper._free_seat(dk, keeper._place(dk), 99999)])
+
 	# --- B1: a pint at the bar.
 	await _stand(bar, Vector3(-0.7, 0, -0.5), Vector3(-0.7, 0, -2.0))
 	won = main.offers.look(me)
@@ -233,6 +250,11 @@ func host() -> void:
 	me.unseat()
 	await _wait(0.6)
 
+	# --- B3: walk off with the glass drunk: the order is cleared, stool 1 free.
+	await _leave()
+	_say(_order(bk).is_empty() and _drawn(bk, "Seat1") == null and keeper._free_seat(bk, keeper._place(bk), 99999) == 0,
+		"B3 walked off after drinking: the order is %s, the first free stool for another %d" % [_order(bk), keeper._free_seat(bk, keeper._place(bk), 99999)])
+
 	# --- B2: short of a Whisky.
 	main.economy.move("purse:" + key, "town", maxi(0, main.economy.purse(key) - 3), "check: emptied")
 	await _stand(bar, Vector3(0.7, 0, -0.5), Vector3(0.7, 0, -2.0))
@@ -240,7 +262,18 @@ func host() -> void:
 	main.offers.press(me, "use")
 	await _wait(0.6)
 	_say(_voice(bk) == str(bc["lines"]["short"]) % ["Whisky", main.economy.shown(8)] and main.economy.purse(key) == 3 and _order(bk) == before,
-		"B2 with 3 in the purse the bar says '%s', and the pint is left as it was" % _voice(bk))
+		"B2 with 3 in the purse the bar says '%s', and nothing is ordered" % _voice(bk))
+
+	# --- B4: a Whisky paid for and left undrunk: walked off, it is kept and its stool held.
+	main.economy.move("town", "purse:" + key, 10, "check: refilled")
+	main.offers.press(me, "use")
+	await _wait(0.6)
+	_say(str(_order(bk).get("stage", "")) == "ordered" and int(_order(bk).get("seat", -1)) == 0, "B4 a Whisky ordered: %s" % _order(bk))
+	await _leave()
+	_say(bool(_order(bk).get("out", false)) and str(_order(bk).get("stage", "")) in ["ordered", "served"] and _drawn(bk, "Seat1/Ticket") != null and keeper._free_seat(bk, keeper._place(bk), 99999) == 1,
+		"B4 walked off before drinking it: the order is kept (%s), stool 1 held, the first free stool for another %d" % [_order(bk), keeper._free_seat(bk, keeper._place(bk), 99999)])
+	await _wait(1.5)
+	Net.share(SHARED_DONE, true)   # the guest gives its verdict
 	await _wait(3.0)               # (the guest's last look)
 	print("MEALS: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
 	get_tree().quit(0 if failed == 0 else 1)
@@ -262,10 +295,13 @@ func guest() -> void:
 	var aside := place.global_position + Vector3(7, 0, 9)
 	aside.y = main.city.stand_on(aside) + 0.2
 	me.teleport(aside)
-	var seen := {}
+	var seen := {}                        # places where an order was seen eaten
+	var served := {}                      # places where a serving was seen drawn on its table
+	var gone := {}                        # places where an eaten order was then seen cleared
 	var bad := 0
 	var last := ""
-	while t < 180.0:
+	var late := "--meals-guest-late" in OS.get_cmdline_user_args()
+	while t < 180.0 and not Net.shared.has(SHARED_DONE):
 		await _wait(0.5)
 		t += 0.5
 		var all: Dictionary = Net.shared.get("meals", {})
@@ -273,6 +309,8 @@ func guest() -> void:
 		if now == last:
 			continue
 		last = now
+		if late and now.contains('"stage":"served"') or late and now.contains('"stage":"eating"'):
+			continue                      # made fault: a guest that misses every serving (Codex, row 591)
 		# The keeper draws on its next look: judge a record it has drawn (the host may move on meanwhile).
 		for i in 8:
 			await _wait(0.3)
@@ -290,23 +328,39 @@ func guest() -> void:
 				bad += 1
 				continue
 			var same := _voice(k) == str(rec.get("line", ""))
-			for who in rec.get("orders", {}):
-				var o: Dictionary = rec["orders"][who]
+			var orders: Dictionary = rec.get("orders", {})
+			var trays := 0
+			for n in (keeper.places[k]["holder"] as Node3D).get_children():
+				if str(n.name).begins_with("Seat") and not n.is_queued_for_deletion():
+					trays += 1
+			same = same and trays == orders.size()
+			var place_id := str(k).get_slice("@", 0)
+			for who in orders:
+				var o: Dictionary = orders[who]
 				var n := "Seat%d/" % (int(o["seat"]) + 1)
 				var stage := str(o["stage"])
 				same = same and _drawn(k, n + "Ticket") != null
 				var dish: Dictionary = keeper.places[k]["conf"]["menu"][int(o["item"])]
+				var food := 0
 				for part in dish["parts"]:
 					var want: bool = stage != "ordered" and not (part.has("eaten") and stage == "eaten") and not (bool(part.get("after", false)) and stage != "eaten")
 					if (_drawn(k, n + str(part["name"])) != null) != want:
 						same = false
+					if want and part.has("eaten"):
+						food += 1
+				if same and stage in ["served", "eating"] and food > 0:
+					served[place_id] = true       # a serving seen on its table
 				if stage == "eaten":
-					seen[k.get_slice("@", 0)] = true
-			print("MEALS guest sees %s: '%s', %s" % [k, _voice(k), "the same as the record" if same else "NOT the same as the record"])
+					seen[place_id] = true
+			if same and orders.is_empty() and seen.has(place_id):
+				gone[place_id] = true             # ... and, eaten, cleared away as its eater left
+			print("MEALS guest sees %s: '%s', %d on the tables, %s" % [k, _voice(k), trays, "the same as the record" if same else "NOT the same as the record"])
 			if not same:
 				bad += 1
-		if seen.has("test_diner") and seen.has("test_bar"):
+		if seen.has("test_diner") and seen.has("test_bar") and gone.has("test_diner") and gone.has("test_bar"):
 			break
-	var ok := bad == 0 and seen.has("test_diner") and seen.has("test_bar")
-	print("MEALS guest: %s" % ("PASS" if ok else "FAIL (%d differ, eaten seen %s)" % [bad, seen.keys()]))
+	var ok := bad == 0
+	for id in ["test_diner", "test_bar"]:
+		ok = ok and served.has(id) and seen.has(id) and gone.has(id)
+	print("MEALS guest: %s" % ("PASS" if ok else "FAIL (%d differ; a serving seen at %s, eaten at %s, cleared at %s)" % [bad, served.keys(), seen.keys(), gone.keys()]))
 	get_tree().quit(0 if ok else 1)

@@ -13,7 +13,7 @@ extends Node
 ## Everything else is the file's, in the place's own metres (-Z the way the place faces, as the node is
 ## turned): the counter, the menu (each dish or drink: its price, where along the counter it is asked for,
 ## how long it takes, how many bites or sips, and what is drawn), the seats and the table top in front of
-## each, the counter's words. tools/meals_place.tscn is the test place: a diner and a bar, nothing else.
+## each, the counter's words ("gone", said as a finished eater leaves, falls back on "left"). tools/meals_place.tscn is the test place: a diner and a bar, nothing else.
 ##
 ## Walk up to the counter where a dish is asked for, Use: the price is taken from the purse (the economy's
 ## one gate; with money off nothing moves), a free seat is held, the counter says so and puts the ticket
@@ -29,8 +29,11 @@ extends Node
 ## A place's key is its diner id and where it stands ("oxgate_test_diner@1204,-388"), so two places of one
 ## chain are two places. Its seats are fixed seats (core/seats.gd): "fixed:meal:<place key>:<n>".
 ##
+## An eaten order is cleared as its eater walks off, so a finished plate never holds its seat (Codex, row 591:
+## three finished drinks closed an empty bar for ten minutes); an unfinished one waits for "clear_after".
+##
 ## Made faults (tools/meals.gd): --meals-gullys-only serves no place but Gully's (as before item 791);
-## --meals-free takes no money.
+## --meals-free takes no money; --meals-keep-eaten keeps an eaten order after its eater leaves (as on cec9dc92e).
 
 const SHARED := "meals"
 const EVERY := 0.25
@@ -41,6 +44,7 @@ var places: Dictionary = {}       # place key -> {"node", "conf", "xf", "holder"
 var seat_places := {}             # every shown place's seats, for core/seats.gd
 var gullys_only := false
 var free := false
+var keep_eaten := false
 var _look := 0.0
 var _clock: Dictionary = {}       # host: "<place>|<peer>" -> seconds until the next step (cooking, a bite)
 
@@ -49,6 +53,7 @@ func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
 	gullys_only = "--meals-gullys-only" in args
 	free = "--meals-free" in args
+	keep_eaten = "--meals-keep-eaten" in args
 	for id in Mods.data_by_id("diners"):
 		var d: Dictionary = Mods.data_by_id("diners")[id]
 		if d.has("menu"):
@@ -207,13 +212,15 @@ func _place(k: String) -> Dictionary:
 	return rec
 
 
-## The first seat nobody sits at and nobody else's order holds, or -1.
+## The first seat nobody sits at and nobody else's order holds, or -1. An eaten order whose eater has gone
+## holds nothing.
 func _free_seat(k: String, rec: Dictionary, id: int) -> int:
 	var taken: Dictionary = Net.shared.get("seats", {})
 	var held := {}
 	for who in rec["orders"]:
-		if who != str(id):
-			held[int(rec["orders"][who]["seat"])] = true
+		var o: Dictionary = rec["orders"][who]
+		if who != str(id) and (keep_eaten or not (str(o["stage"]) == "eaten" and bool(o.get("out", false)))):
+			held[int(o["seat"])] = true
 	for i in (places[k]["conf"]["seats"] as Array).size():
 		if not held.has(i) and not taken.has("fixed:meal:%s:%d" % [k, i]):
 			return i
@@ -274,6 +281,10 @@ func _host(k: String, step: float) -> void:
 			if away:
 				o["left_at"] = Time.get_ticks_msec()
 			rec["line"] = str(lines["left" if away else "back"]) % (int(o["seat"]) + 1)
+			if away and str(o["stage"]) == "eaten" and not keep_eaten:
+				orders.erase(who)                 # finished and gone: the table is cleared, the seat free
+				_clock.erase(tick)
+				rec["line"] = str(lines.get("gone", lines["left"])) % (int(o["seat"]) + 1)
 			continue
 		if away:
 			if Time.get_ticks_msec() - int(o.get("left_at", 0)) > float(conf["clear_after"]) * 1000.0:

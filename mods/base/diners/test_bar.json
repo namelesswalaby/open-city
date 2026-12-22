@@ -34,6 +34,7 @@
     "busy": "Finish waiting on your %s first. Stool %d.",
     "full": "No stools left. Drink standing or wait.",
     "short": "%s is %s. Not on credit.",
+    "gone": "Stool %d's free again.",
     "left": "Stool %d's gone off. I'll leave the glass a while.",
     "back": "Stool %d again? Glass is where you left it."
   }
