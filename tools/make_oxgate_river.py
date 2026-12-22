@@ -95,6 +95,7 @@ ROAD_BENDS = [(-8064.9, 7616.9), (-8074.8, 7634.8)]   # it leaves at 45 degrees 
 ROAD_FOOT = (-8139.0, MAIN - 35.0)              # ...and runs straight down the bank's face to its foot, the bank's own ground within 2 m of it all the way...
 ROAD_END = (-8152.0, MAIN - 8.0)                # ...then out onto the park, level, to the bridge's north edge, between two of its piers and clear of the stair's foot
 ROAD_N = 8 if BREAK == "roadsteep" else 10      # its stretches down the bank, each some 32 m
+ROAD_MOUTH = 0.25                               # the road's fall over its first stretch, at Water Street: all but level
 ROAD_W = 18.0                                   # the bench cut and filled for it in the bank (the Branches' lake ramp: 18 m)
 ROAD_BED = 0.12                                 # the bench lies this far under the road (core/ways.gd pulls the land to the road itself)
 BANK_W = -8443.0                                # where the west bank starts down (7 m east of the corners at -8450)
@@ -132,8 +133,8 @@ def spur(mid, half, nose, top):
 
 
 def road_run(top_y):
-    """The north road's places, each with a height of its own: an even fall from Water Street's (the land's there)
-    to the bank's foot, then level across the park to the bridge."""
+    """The north road's places, each with a height of its own: all but level from Water Street's (the land's there) to
+    its first bend, an even fall from there to the bank's foot, then level across the park to the bridge."""
     foot = ROAD_FOOT if BREAK != "roadsteep" else (ROAD_FOOT[0], ROAD_FOOT[1] - 120.0)      # (the fault: the same fall in 200 m)
     line = [ROAD_TOP] + ROAD_BENDS
     a = line[-1]
@@ -141,7 +142,12 @@ def road_run(top_y):
     far = [0.0]
     for p, q in zip(line, line[1:]):
         far.append(far[-1] + math.hypot(q[0] - p[0], q[1] - p[1]))
-    return [[p[0], p[1], round(top_y + (PARK - top_y) * d / far[-1], 2)] for p, d in zip(line, far)] + [[ROAD_END[0], ROAD_END[1], PARK]]
+    # Its mouth is all but level, as a road is built out to the brow before it tips over: ROAD_MOUTH of fall in the first
+    # stretch, the even fall after it. (Falling from the first metre it was up to 1 m under the bank's flat top there, where
+    # no wall is drawn so near a junction, and the grass stood through the junction's own surface.)
+    brow = top_y - ROAD_MOUTH
+    return [[p[0], p[1], round(top_y - ROAD_MOUTH * d / far[1] if d <= far[1] else brow + (PARK - brow) * (d - far[1]) / (far[-1] - far[1]), 2)] for p, d in zip(line, far)] \
+        + [[ROAD_END[0], ROAD_END[1], PARK]]
 
 
 def road_bench(run):

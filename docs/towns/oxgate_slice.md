@@ -217,6 +217,12 @@ Not in it yet: the crossing's gates and bell, the train, the courthouse's own ba
 ![The stair and the bridge's east end from above](../../art/map/oxgate_river_3_stair_above.png)
 ![From the stair's head](../../art/map/oxgate_river_3_stair_head.png)
 
+**The north road down** (Windows 673): 359 m from Water Street, 348 m north of Main, down the bank to the park at 9 in 100, on a bench 18 m wide cut into the slope, with a wall on its uphill side where the cut is deep. It leaves Water Street at 45 degrees, all but level as far as the brow, straightens over two bends and ends level under the bridge's north edge. It is one way, down: the south road will be the way up. Written by `tools/make_oxgate_river.py` (`ROAD_TOP`, `ROAD_BENDS`, `ROAD_FOOT`, `ROAD_END`).
+
+![The north road from above](../../art/map/oxgate_river_4_road_above.png)
+![On the road, halfway down](../../art/map/oxgate_river_4_road_down.png)
+![Its mouth on Water Street](../../art/map/oxgate_river_4_road_mouth.png)
+
 Different from the drawing: the park meets the water as a stone slope, not a quay wall with ladders. The game has no ladder, and a swimmer pulls out over 1.1 m at most; on the slope anyone wades out anywhere. The park is 1.0 m over the water, where the drawing had 1.2. Stand-ins: the bridge is the country road's plain deck and piers.
 
 ## What this changes from the drawings he signed

@@ -155,7 +155,11 @@ func run(m: Node) -> void:
 		"G4 swimming at the park's shore with forward held: in the water '%s'; after %.1f s '%s' at x %.1f (the shore %.0f), %.2f m up, %.2f m of water on them" % [
 			in_stance, t, me.stance, me.global_position.x, SHORE, me.global_position.y, maxf(me.water_depth(), 0.0)])
 
-	# G5: up the bank to Water Street.
+	# G5: up the bank to Water Street, south of the bridge and the stair. (North of the bridge the road down now lies
+	# across the bank, with a wall on its uphill side: a walker straight up from the park stops at it, at x -8133, and
+	# goes by the road. Windows 673 moved this climb from z 7920 to 7995, the same bank, as steep.)
+	await _put(Vector3(SHORE + 8.0, PARK + 0.6, MAIN + 45.0), Vector3(1, 0, 0))
+	await _wait(1.0)
 	var from_y: float = me.global_position.y
 	Input.action_press("move_fwd")
 	Input.action_press("sprint")
@@ -166,8 +170,8 @@ func run(m: Node) -> void:
 	Input.action_release("sprint")
 	Input.action_release("move_fwd")
 	_say(me.global_position.x >= TOP + 3.0 and me.global_position.y > 27.5 and from_y < PARK + 0.5,
-		"G5 from the park up the bank to Water Street, running: at x %.1f, %.1f m up, after %.1f s (%.0f m, a climb of %.1f m)" % [
-			me.global_position.x, me.global_position.y, t, TOP + 3.0 - SHORE - 6.0, me.global_position.y - from_y])
+		"G5 from the park up the bank to Water Street, running, south of the stair: at x %.1f, %.1f m up, after %.1f s (%.0f m, a climb of %.1f m)" % [
+			me.global_position.x, me.global_position.y, t, TOP + 3.0 - SHORE - 8.0, me.global_position.y - from_y])
 
 	# G7: the bridge's south walk, end to end on foot: from Water Street's end to the west bank without leaving it.
 	await _put(Vector3(TOP + 6.0, walk_y + 0.6, MAIN + 9.0), Vector3(-1, 0, 0))

@@ -80599,6 +80599,24 @@ What casts the sun's shadows was counted too, 645 draws: buildings 427, cars 136
 
 **Not verified.** Frame time: other copies ran beside this one, and it swung from 42 to 64 a second for the same view. The swap watched while walking up to a car. Night.
 
+## Windows 673 (2026-12-22 12:56): the north road down to the riverside park
+
+*Written by Claude, on the PC (the second chat there, "River").*
+
+**What changed.** On `oxgate/river`. A road now runs from Water Street down the gorge's bank to the park: `oxgate_park_road_north`, 359 m, written by `tools/make_oxgate_river.py`. It leaves Water Street 348 m north of Main at 45 degrees, all but level as far as the brow, straightens over two bends of 16 degrees, falls 9 in 100 down the bank and runs level across the park to end under the bridge's north edge, clear of the stair's foot. It lies on a bench 18 m wide cut and filled in the bank (a ramp in the gorge's earthwork), and is a cut along its whole length, so the game draws a wall on the uphill side where the bank stands over it. Water Street has a new place of its own where the road meets it. The road is one way, down: a car coming up could only leave it by a turn of 135 degrees. The south road will be the way up.
+
+**The cheap way and the dear way** (walaby's rule). The cheap way is a road laid on the bank as it is: it would tilt sideways with the slope, 1 in 3. The bench and the wall are what a driver notices: a level road with a hill on one side and the river on the other. Nothing was modelled for it; the wall is the one the game already draws for a cut.
+
+**Verified.** `OXGATE_RIVER: PASS`, nine verdicts; the new one: 13 stretches of 20 m or more, the steepest 9.0 in 100, 0.00 m off the land at Water Street and at the park, on its bench all the way, the bank's own ground 2.3 m under to 0.3 m over its middle. Four new made faults fail (`roadsteep`, `noroad`, `nojoin`, `nobench`), sixteen in all. `WAYS: PASS` (no bend over 20 degrees: an earlier mouth at 60 degrees failed it at 46.8). `OXGATE_MAIN: PASS`. Earthworks E1 to E5 pass for the gorge, its one ramp 1 in 11.1. Load check: exit 0, `LOAD fixed=311 roaming=77`, no error. In the game (`--gorge-only=road`): a traffic car southbound on Water Street takes the road and reaches the park in 47 s, at most 4.0 m off its middle; a northbound one turns across and reaches it in 56 s. With a wall built across the road (`--gorge-road-wall`) both stop and the check fails. Host and guest, `GORGE: PASS`, nine verdicts.
+
+**Checks changed.** G5, the run up the bank from the park, moved from north of the bridge to south of the stair: the first run failed there, the walker stopped at x -8133 by the road's uphill wall. It is the same bank and as strict. G9 is new.
+
+**Put right on the way.** The first mouth, at 31 degrees, drew as a long ragged patch; at 45 degrees and falling from its first metre, grass stood through the junction's surface. Level to the brow, it is clean (picture).
+
+**Falls short.** The road ends in the park: nothing drives back up until the south road is built. North of the bridge a walker can no longer go straight up the bank; they meet the wall and take the road. The wall is one plain grey face, 300 m long. No rail on the river side, where the fill at the brow stands up to 2.3 m over the bank. No sign says one way. The junction's own surface is the game's dark patch, darker than both roads.
+
+**Not verified.** The host and guest run and the wall fault were run before the mouth was made level; after it, only the drive, the load check and the paper checks were run again. A player driving down, and anything longer than a car. Night and rain. Frame time. A guest's view of the road. `--bridges` was not rerun.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:19 when written, to Dave, asked whether all the walk-in shops on Main should get real glass, after seeing a painted window beside a real one: "Yes, all of them".
