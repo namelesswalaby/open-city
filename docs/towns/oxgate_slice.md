@@ -211,6 +211,12 @@ Not in it yet: the crossing's gates and bell, the train, the courthouse's own ba
 ![The bridge from the park](../../art/map/oxgate_river_2_park.png)
 ![The bridge and the town from the west bank's point, evening](../../art/map/oxgate_river_2_west_point.png)
 
+**The bluff stair** (Windows 672): 173 steps in eight flights beside the bridge, from a landing by Water Street at the walk's height down to the park, a block scene on the bank's square (`mods/base/blocks/oxgate_gorge_stair.tscn`). Its landing is a plain slab until the bridge's own model brings the stone one.
+
+![The stair from the park](../../art/map/oxgate_river_3_stair_foot.png)
+![The stair and the bridge's east end from above](../../art/map/oxgate_river_3_stair_above.png)
+![From the stair's head](../../art/map/oxgate_river_3_stair_head.png)
+
 Different from the drawing: the park meets the water as a stone slope, not a quay wall with ladders. The game has no ladder, and a swimmer pulls out over 1.1 m at most; on the slope anyone wades out anywhere. The park is 1.0 m over the water, where the drawing had 1.2. Stand-ins: the bridge is the country road's plain deck and piers.
 
 ## What this changes from the drawings he signed

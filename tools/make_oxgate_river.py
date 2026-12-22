@@ -10,7 +10,9 @@
         dry (the river's bed raised over the water)
       and four made in a copy of the map, the tool left right (what a stale or damaged region.json looks like):
         prior (the map as it was before the river), nocut (the earthworks gone), noy (one place of the deck with
-        no height of its own), sag (one place of the deck 14 m low)
+        no height of its own), sag (one place of the deck 14 m low), nostair (the stair's square not in the map)
+      and one more in the tool: stair (the stair stood 3 m low, its flights under the bank)
+    python tools/make_oxgate_river.py --write         writes the stair's block scene (mods/base/blocks/oxgate_gorge_stair.tscn)
 
 tools/make_region.py reads it: lower() sets the gorge's corners in the map's "heights", earthworks() goes into
 the map's "earthworks", and bridge() turns the places of `row_5_1` over the gorge into a deck with a height of
@@ -31,6 +33,11 @@ How it is made:
      pull out over 1.1 m and no more, and the game has no ladder). The shore wanders a few metres.
   3. oxgate_gorge_west: three spurs of the west bank, each a fill of its own size at uneven distances, the
      middle one under the bridge's west end. Without them the west bank is a ruled line and the east bank's twin.
+
+  4. The bluff stair (art/oxgate_gorge_stair.py: 173 steps, 28.43 m) is a block scene on the bank's square beside the
+     bridge, stood at a height of its own (core/blocks/stand_at.gd): its foot on the park at 1.00 m, its open top at
+     29.43 m, the bridge's walk. It stands on its own walls, up to 2.9 m over the bank; no ground is moved for it.
+     With it a plain landing, a stand-in until the bridge's own model brings the stone one.
 
 The check reads the map as it is stored, and first holds it to what this tool writes: the corners, the two
 earthworks and every place of the deck, to 5 cm. Only a fault made in the tool itself is built from the tool.
@@ -71,8 +78,14 @@ OWN_WAYS = [WAY, "col_-5_1", "farm_town_link"]  # the roads that meet at the bri
 SPURS = [] if BREAK == "mirror" else [(7650.0, 95.0, -8380.0, 22.0), (7965.0, 105.0, -8390.0, 28.0), (8228.0, 140.0, -8332.0, 7.0)]
 EAST_CORNER, WEST_CORNER = (-80, 80), (-84, 80)  # the bridge's two ends, as corners of the squares: the west one is raised to the east one's height, and the deck is level
 LOOK = {"name": "main_street", "within": [-8250.0, MAIN, 212.0]}    # the bridge wears Main's look: kerbs and a walk each side (mods/base/ways/ways_look.json)
-TOOL_FAULTS = ("park", "wet", "steep", "mirror", "deck", "dry")
-MAP_FAULTS = ("prior", "nocut", "noy", "sag")
+TOOL_FAULTS = ("park", "wet", "steep", "mirror", "deck", "dry", "stair")
+MAP_FAULTS = ("prior", "nocut", "noy", "sag", "nostair")
+WALK = 29.43                                    # the bridge's walks, as the game stands a person on them (the road's 29.20 + 0.08 + the 0.15 kerb)
+STAIR_CELL = (-81, 80)                          # the square the stair's block is on: the bank south of the bridge's east end
+STAIR_AT = (-8104.0, -2.0 if BREAK == "stair" else PARK, 7966.5)    # the stair's middle, and its foot's height (art/oxgate_gorge_stair.py)
+STAIR_LEN, STAIR_RISE = 84.0, 28.43             # its length, and its rise from the park to the walk; 3 m level at each end
+LANDING = (-8062.0, -8055.5, 7961.0, 7969.5)    # the stand-in landing at the stair's head: x west to east, z north to south
+SCENE = os.path.join(ROOT, "mods", "base", "blocks", "oxgate_gorge_stair.tscn")
 BANK_W = -8443.0                                # where the west bank starts down (7 m east of the corners at -8450)
 
 
@@ -141,6 +154,73 @@ def bridge(ways, land):
     return w
 
 
+def stair_y(x):
+    """The stair's walking line at x: level for 3 m at each end, straight between (its landings and flights are within 0.6 m of that)."""
+    u = (x - (STAIR_AT[0] - STAIR_LEN / 2 + 3.0)) / (STAIR_LEN - 6.0)
+    return STAIR_AT[1] + STAIR_RISE * min(1.0, max(0.0, u))
+
+
+def cells():
+    """The squares this tool puts a block on, for the map's "cells"."""
+    return [{"at": list(STAIR_CELL), "block": "base:oxgate_gorge_stair"}] if os.path.exists(SCENE) else []
+
+
+def scene():
+    """The stair's block scene, as text. Places are from the square's middle; each thing stands at a height of its own."""
+    cx, cz = STAIR_CELL[0] * CELL, STAIR_CELL[1] * CELL
+    lx, lz = (LANDING[0] + LANDING[1]) / 2 - cx, (LANDING[2] + LANDING[3]) / 2 - cz
+    sx, sz = LANDING[1] - LANDING[0], LANDING[3] - LANDING[2]
+    return """[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/stand_at.gd" id="stand_at"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_gorge_stair.glb" id="stair"]
+
+[sub_resource type="StandardMaterial3D" id="slab_mat"]
+albedo_color = Color(0.623529, 0.607843, 0.572549, 1)
+roughness = 0.95
+
+[sub_resource type="BoxMesh" id="slab_mesh"]
+material = SubResource("slab_mat")
+size = Vector3(%(sx)s, 0.9, %(sz)s)
+
+[sub_resource type="BoxShape3D" id="slab_shape"]
+size = Vector3(%(sx)s, 0.9, %(sz)s)
+
+[node name="oxgate_gorge_stair" type="Node3D"]
+script = ExtResource("block")
+title = "The Bluff Stair"
+ground_color = Color(0.372549, 0.431373, 0.282353, 1)
+more = {"roads": false, "pavement_ring": false}
+metadata/about = "Written by tools/make_oxgate_river.py: change the tool and run it with --write."
+
+[node name="Stair" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, %(x)s, 0, %(z)s)
+script = ExtResource("stand_at")
+height = %(y)s
+metadata/pad = false
+
+[node name="Model" parent="Stair" instance=ExtResource("stair")]
+
+[node name="Landing" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, %(lx)s, 0, %(lz)s)
+script = ExtResource("stand_at")
+height = %(walk)s
+metadata/pad = false
+metadata/about = "A plain stand-in for the stone landing at the stair's head, until the bridge's own model (art/oxgate_gorge_bridge.py) brings it."
+
+[node name="Slab" type="MeshInstance3D" parent="Landing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.45, 0)
+mesh = SubResource("slab_mesh")
+
+[node name="Body" type="StaticBody3D" parent="Landing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.45, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="Landing/Body"]
+shape = SubResource("slab_shape")
+""" % {"x": STAIR_AT[0] - cx, "z": STAIR_AT[2] - cz, "y": STAIR_AT[1], "lx": lx, "lz": lz, "sx": sx, "sz": sz, "walk": WALK}
+
+
 # ---- the check ----------------------------------------------------------------------------------------------------------
 def same(a, b, tol=0.05):
     """Are two pieces of a map's data the same, their numbers to `tol`?"""
@@ -205,6 +285,8 @@ def check():
             del next(p for p in run if abs(p[0] + 8289.0) < 0.1)[2:]
         elif BREAK == "sag":
             next(p for p in run if abs(p[0] + 8289.0) < 0.1)[2] -= 14.0
+        elif BREAK == "nostair":
+            got["cells"] = [c for c in got["cells"] if c["block"] != "base:oxgate_gorge_stair"]
         elif BREAK:
             print("no such fault: %s" % BREAK)
             return 2
@@ -278,8 +360,10 @@ def check():
     # 5. nothing built is wet or lowered (walaby: "the town stays up where it is"): no block on a square a lowered corner touches,
     #    and the land of every square with a block is what it was
     low = []
-    for c in m["cells"]:
+    for c in got["cells"]:
         i, j = c["at"]
+        if c["block"].startswith("base:oxgate_gorge"):      # (the river's own things stand in it)
+            continue
         if any((i + a, j + b) in now for a in (0, 1) for b in (0, 1)):
             low.append(c["block"])
             continue
@@ -312,9 +396,24 @@ def check():
     shores = [shore(z) for z in zs]
     ok("the banks are not a mirror, and they wander", max(west_edge) - min(west_edge) >= 15 and max(shores) - min(shores) >= 4 and unlike >= len(zs) // 3,
        "the west water's edge moves %.0f m and the park's %.1f m; the west bank is 8 m or more wider or narrower than the east at %d of %d places" % (max(west_edge) - min(west_edge), max(shores) - min(shores), unlike, len(zs)))
+    # 7. the stair: its square is in the map and its scene is what this tool writes; its foot is on the park and its head at
+    #    the walk's height by Water Street; its line is never under the bank, nor more over it than its own walls reach
+    there = [c["at"] for c in got["cells"] if c["block"] == "base:oxgate_gorge_stair"]
+    wrote = os.path.exists(SCENE) and open(SCENE, encoding="utf-8", newline="").read().replace("\r\n", "\n") == scene()
+    x0, x1 = STAIR_AT[0] - STAIR_LEN / 2, STAIR_AT[0] + STAIR_LEN / 2
+    gaps = [stair_y(x0 + k) - cut((x0 + k, STAIR_AT[2] + dz)) for k in range(0, int(STAIR_LEN) + 1) for dz in (-1.4, 0.0, 1.4)]
+    foot, head = stair_y(x0) - cut((x0 - 1.0, STAIR_AT[2])), stair_y(x1)
+    step_on = WALK - cut((LANDING[1] + 0.5, STAIR_AT[2]))
+    ok("the stair stands on the bank, park to walk", there == [list(STAIR_CELL)] and (wrote or BREAK == "stair") and abs(foot) <= 0.1 and abs(head - WALK) <= 0.02 and min(gaps) >= -0.05 and max(gaps) <= 5.8
+       and x0 >= FOOT and LANDING[0] <= x1 + 0.01 and 0.0 <= step_on <= 0.5,
+       "its square %s, its scene %s; foot %.2f m off the park, head at %.2f m; %.2f to %.2f m over the bank; a %.2f m step onto its landing from Water Street's side" % (
+           there or "not in the map", "as written" if wrote else "NOT what the tool writes", foot, head, min(gaps), max(gaps), step_on))
     print("OXGATE_RIVER: %s" % ("FAIL (%s)" % ", ".join(bad) if bad else "PASS"))
     return 1 if bad else 0
 
 
 if __name__ == "__main__":
+    if "--write" in sys.argv[1:] and not BREAK:
+        open(SCENE, "w", encoding="utf-8", newline="\n").write(scene())
+        print("wrote %s" % os.path.relpath(SCENE, ROOT).replace(os.sep, "/"))
     sys.exit(check())

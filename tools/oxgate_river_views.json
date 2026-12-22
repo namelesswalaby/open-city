@@ -7,5 +7,8 @@
   {"name": "river06_far_from_main_street", "from": [-7600, 110, 7760], "at": [-8250, 0, 7950], "hour": 11.0, "settle": 10.0},
   {"name": "river07_far_from_the_south", "from": [-8200, 150, 9400], "at": [-8250, 0, 7950], "hour": 11.0, "settle": 10.0},
   {"name": "river08_along_the_bridge_walk", "from": [-8072, 31.1, 7959.3], "abs_from": true, "at": [-8300, 29.6, 7955], "hour": 11.0, "settle": 8.0},
-  {"name": "river09_the_bridge_end_at_water_street", "from": [-8022, 2.6, 7956], "at": [-8120, 29.0, 7953], "hour": 11.0, "settle": 8.0}
+  {"name": "river09_the_bridge_end_at_water_street", "from": [-8022, 2.6, 7956], "at": [-8120, 29.0, 7953], "hour": 11.0, "settle": 8.0},
+  {"name": "river10_the_stair_from_the_park", "from": [-8168, 1.7, 7990], "at": [-8104, 16, 7966], "hour": 11.0, "settle": 8.0},
+  {"name": "river11_down_the_stair", "from": [-8057.5, 31.2, 7966.5], "abs_from": true, "at": [-8146, 2, 7966.5], "hour": 11.0, "settle": 8.0},
+  {"name": "river12_the_stair_from_above", "from": [-8110, 75, 8040], "abs_from": true, "at": [-8100, 14, 7962], "hour": 11.0, "settle": 8.0}
 ]

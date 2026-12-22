@@ -5,6 +5,7 @@ extends Node
 ##     -- --join=127.0.0.1 --gorge --map=base:region --port=24671   (the guest does what the host tells it;
 ##                                                        without the map it has the sea there and G6 fails)
 ##     ... --gorge-alone        the host's checks only (G6 fails)
+##     ... --gorge-no-stair     a made fault: the stair's model taken away before G8, which must FAIL
 ##     ... --earth-break=flat   the earthworks left out (core/earthworks.gd break_flat): it must FAIL
 ## A cut is not proved by its numbers: a player has to be able to live with it. So, at Main:
 ##   G1 the land in the game is the cut: the park at its level, the bed under 2 m of water or more from
@@ -18,6 +19,7 @@ extends Node
 ##   G6 a guest: its own copy has the same ground at the same places and the water at 0; put in the river
 ##      it swims, and the host sees it swim
 ##   G7 the bridge's south walk carries a person from Water Street's end to the west bank, level, without a gap
+##   G8 the bluff stair carries a person from its landing by Water Street down to the park and up again
 ## Cars over the bridge are tools/bridges.gd's: `--bridges --bridges-only=row_5_1 --map=base:region`.
 ## Ends with GORGE: PASS or FAIL, and exits nonzero on FAIL.
 
@@ -173,6 +175,43 @@ func run(m: Node) -> void:
 		"G7 along the bridge's south walk, running west: from x %.0f to %.1f in %.1f s, the feet from %.2f to %.2f m (the walk at the middle %.2f), %.1f m off its line at the end" % [
 			TOP + 6.0, me.global_position.x, t, lo, hi, walk_y, absf(me.global_position.z - (MAIN + 9.0))])
 
+	# G8: the bluff stair: from its head by Water Street down to the park, and up again, with forward alone.
+	await _put(Vector3(-8058.5, walk_y + 0.6, MAIN + 16.5), Vector3(-1, 0, 0))
+	await _wait(1.5)
+	var gone := 0
+	if OS.get_cmdline_user_args().has("--gorge-no-stair"):      # (a made fault: the stair's model taken away, the bank left; G8 must FAIL)
+		for n in get_tree().root.find_children("*", "Node3D", true, false):
+			if str(n.scene_file_path).ends_with("oxgate_gorge_stair.glb"):
+				n.queue_free()
+				gone += 1
+		await _wait(0.5)
+	var head_y: float = me.global_position.y
+	var above := 0.0
+	Input.action_press("move_fwd")
+	Input.action_press("sprint")
+	t = 0.0
+	while t < 60.0 and me.global_position.x > FOOT + 2.0:
+		await get_tree().physics_frame
+		t += 1.0 / 60.0
+		if me.is_on_floor():
+			above = maxf(above, me.global_position.y - city.height(me.global_position.x, me.global_position.z))
+	var down_t := t
+	var foot_at: Vector3 = me.global_position
+	Input.action_release("move_fwd")
+	await _wait(0.5)
+	me.rotation.y = atan2(-1.0, 0.0)
+	Input.action_press("move_fwd")
+	t = 0.0
+	while t < 90.0 and me.global_position.x < -8060.0:
+		await get_tree().physics_frame
+		t += 1.0 / 60.0
+	Input.action_release("sprint")
+	Input.action_release("move_fwd")
+	await _wait(0.5)
+	_say(absf(head_y - walk_y) < 0.1 and foot_at.x <= FOOT + 2.0 and absf(foot_at.y - PARK) < 0.4 and absf(foot_at.z - (MAIN + 16.5)) < 1.5 and me.global_position.x >= -8060.0 and absf(me.global_position.y - walk_y) < 0.1 and above > 1.0,
+		"G8 the stair: from its landing at %.2f m down to the park in %.1f s (at x %.1f, %.2f m up, %.1f m off its line; on the way their feet up to %.2f m over the bank, on its steps), and up again in %.1f s to x %.1f at %.2f m%s" % [
+			head_y, down_t, foot_at.x, foot_at.y, absf(foot_at.z - (MAIN + 16.5)), above, t, me.global_position.x, me.global_position.y, "; --gorge-no-stair: %d models taken away" % gone if gone > 0 or OS.get_cmdline_user_args().has("--gorge-no-stair") else ""])
+
 	await _guest_part(water)
 	_end()
 
@@ -287,8 +326,8 @@ func _wait(seconds: float) -> void:
 
 func _end() -> void:
 	if multiplayer.is_server():
-		var short := said < 7
-		print("GORGE: %s" % ("PASS" if failed == 0 and not short else "FAIL (%d failed, %d of 7 verdicts)" % [failed, said]))
+		var short := said < 8
+		print("GORGE: %s" % ("PASS" if failed == 0 and not short else "FAIL (%d failed, %d of 8 verdicts)" % [failed, said]))
 		await _wait(0.3)
 		get_tree().quit(1 if failed > 0 or short else 0)
 		return
