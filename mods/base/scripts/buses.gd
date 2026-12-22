@@ -861,4 +861,17 @@ func send_for_test(main: Node, route: int, leg: int, along_share: float) -> Dict
 	var c := _send_out(main, ambient, routes[route], [], leg, along_share)
 	if not c.is_empty():
 		c["kept"] = true                  # (not taken off for the rule's number: the test sets it to 0 so no other bus is sent)
+		# A bus sent for the game is put only where no vehicle is within TEST_CLEAR m (_send_out's _space_is_clear);
+		# one sent for a test at a given street is put there whatever stands there, so the traffic there is taken
+		# away, as the game would have waited for. (Item 818: the sweep's `busside` red, the bus touching a runabout
+		# at 6.0 m/s at 5.5 s, was the moment it was sent: put on top of it, not driven into it.)
+		var at: Vector3 = c["node"].global_position
+		for o in ambient.cars.duplicate():
+			var n: Node = o["node"]
+			if n != c["node"] and is_instance_valid(n) and not o.has("bus") and int(n.get("driver_id")) == 0 and n.global_position.distance_to(at) < TEST_CLEAR:
+				ambient.let_go(n)
+				ambient.note_gone(n, "bus sent for a test")
+				n.queue_free()
+				stats["test_cleared"] = int(stats.get("test_cleared", 0)) + 1
 	return c
+const TEST_CLEAR := 22.0

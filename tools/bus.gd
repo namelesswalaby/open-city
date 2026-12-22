@@ -130,7 +130,9 @@ func run(m: Node) -> void:
 				knocks.append("%s was knocked down %.1f m from the bus at %.1f s" % [n.name, n.global_position.distance_to(bus.global_position), clock]))
 	var s0: Dictionary = service.stats.duplicate()
 	_boarded_seen = int(s0["boarded"])
-	print("BUS sent: %s on leg %d (%s > %s), %d aboard, its first stop %d" % [bus.name, leg, c["a"], c["b"], c["riders"].size(), c["stop_i"]])
+	print("BUS sent: %s on leg %d (%s > %s), %d aboard, its first stop %d, %d traffic cars within %.0f m taken away (item 818)" % [bus.name, leg, c["a"], c["b"], c["riders"].size(), c["stop_i"], int(service.stats.get("test_cleared", 0)), service.TEST_CLEAR])
+	if "--bus-lead" in OS.get_cmdline_user_args():
+		_put_lead(c)
 	var touches_look: Array = []   # what is wrong with the bus's look (item 182): its model, doors, board
 	_look_faults(bus, str(r["def"].get("sign", r["def"].get("name", ""))), touches_look)
 	var opened: Array = []         # [stop name, front door from the shelter (m), seconds]
@@ -176,6 +178,7 @@ func run(m: Node) -> void:
 		_was_open = bus.doors_open
 		if side_want > 0:
 			_stage_side()
+		_watch_lead()
 		if int(service.stats["boarded"]) != _boarded_seen:
 			_boarded_seen = int(service.stats["boarded"])
 			_last_on = [clock, str(c["riders"][-1]["node"].name) if not c["riders"].is_empty() and is_instance_valid(c["riders"][-1]["node"]) else "?"]
@@ -211,12 +214,18 @@ func run(m: Node) -> void:
 	bad.append_array(knocks)
 	bad.append_array(leaps)
 	bad.append_array(aloft)
+	if "--bus-lead" in OS.get_cmdline_user_args() and _lead_close == INF:
+		bad.append("no car was seen in front of the bus (--bus-lead)")
+	elif _lead_close < LEAD_KEEP:
+		bad.append("the bus came within %.2f m of the car in front (it keeps %.1f m)" % [_lead_close, LEAD_KEEP])
 	if side_put.size() < side_want:
 		bad.append("only %d of %d people were put at the moving bus's side" % [side_put.size(), side_want])
 	if stood_most > STAND_MOST:
 		bad.append("the bus stood %.0f s on end with its doors shut (more than %.0f s: stuck)" % [stood_most, STAND_MOST])
 	bad.append_array(touches_look)
 	var said := "%d stops (%s), %d got on, %d got off, %d people waiting were put at the stops, touched nothing, %s" % [opened.size(), ", ".join(opened.map(func(o): return "%s door %.1f m off at %.0f s" % o)), got_on, got_off, int(service.stats["waiting_put"]) - int(s0["waiting_put"]), _look_said(bus)]
+	if _lead_close < INF:
+		said += "; the car put in front came within %.1f m of its nose" % _lead_close
 	if side_want > 0:
 		var waited := 0
 		for e in side_put:
@@ -546,6 +555,50 @@ func _physics_process(delta: float) -> void:
 		_hold(_hold_over.global_position - _hold_over.global_basis.z * 12.0)
 	elif _hold_at != Vector3.INF:
 		_hold(_hold_at)
+
+
+## --bus-lead (item 818): a traffic car standing in the bus's lane LEAD_GAP m in front of its nose as it is
+## sent out at the traffic's starting pace, as a car pulling away from a line or the back of a queue is
+## (the sweep's `busside` red: the bus touched a runabout 5.5 s after it was sent, at 6.0 m/s). The bus
+## must stand off it, as any traffic does; touching it fails as anything does. `--bus-break=gap` (the
+## traffic, mods/base/scripts/ambient.gd) lets the bus ignore the room to the car in front: FAIL.
+const LEAD_GAP := 9.0
+const LEAD_KEEP := 1.5           # metres the bus keeps off the car in front, at the least (the traffic plans 2.5: ambient.gd; with --bus-break=gap it came to 0.78)
+var lead: Node3D
+var _lead_close := INF           # the least room seen between the bus's nose and the lead car's back (m)
+func _put_lead(c: Dictionary) -> void:
+	var amb: Node = Hooks.get_node_or_null("base_ambient")
+	var a: Vector2i = c["a"]
+	var b: Vector2i = c["b"]
+	var dir: Vector3 = ((city.corner_pos(b) - city.corner_pos(a)) * Vector3(1, 0, 1)).normalized()
+	var id := "base:sedan"
+	var half_car: float = float(Mods.defs[id].get("body", [1.8, 0.7, 4.4])[2]) * 0.5
+	var spot: Vector3 = bus.global_position * Vector3(1, 0, 1) + dir * (float(c["half"]) + LEAD_GAP + half_car)
+	var at := Vector3(spot.x, city.road_height(a, b, spot.x, spot.z) + 0.08, spot.z)
+	lead = main.spawn_entity({"id": id, "xform": Transform3D(Basis.looking_at(-dir, Vector3.UP), at), "color": "#c8b040", "transient": true})
+	if lead == null or amb == null:
+		print("BUS lead: no car could be put in front")
+		return
+	lead.autopilot = true
+	var car := {"node": lead, "a": a, "b": b, "next": c["next"], "from": at, "born": Time.get_ticks_msec(), "wait": 0.0, "still": 0.0, "idle": 0.0, "back": 0.0, "dodge": 0.0, "side": 1.0, "lane": int(c["lane"])}
+	car.merge(amb._new_driver(lead))
+	amb.cars.append(car)
+	print("BUS lead: %s put standing %.1f m in front of the bus's nose on %s>%s lane %d, the bus at %.1f m/s" % [lead.name, LEAD_GAP, a, b, int(c["lane"]), bus.linear_velocity.length()])
+
+
+## The room between the bus's nose and the lead car's back, along the bus (item 818).
+func _watch_lead() -> void:
+	if lead == null or not is_instance_valid(lead) or not is_instance_valid(bus):
+		return
+	var fwd: Vector3 = (bus.global_basis.z * Vector3(1, 0, 1)).normalized()
+	var along: float = ((lead.global_position - bus.global_position) * Vector3(1, 0, 1)).dot(fwd)
+	var aside: float = absf(((lead.global_position - bus.global_position) * Vector3(1, 0, 1)).dot(fwd.cross(Vector3.UP)))
+	if along > 0.0 and aside < 2.5:
+		var room: float = along - float(bus.body_size.z) * 0.5 - float(lead.body_size.z) * 0.5
+		if room < _lead_close:
+			_lead_close = room
+			if Engine.get_physics_frames() % 6 == 0 or room < 1.0:
+				print("BUS lead  %.2f s: %.2f m between the bus's nose and %s, the bus at %.1f m/s, it at %.1f m/s" % [clock, room, lead.name, bus.linear_velocity.length(), lead.linear_velocity.length()])
 
 
 func _touched(other: Node) -> void:

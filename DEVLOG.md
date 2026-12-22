@@ -80548,6 +80548,24 @@ Run 1 of item 807 wrote this code and its check, but hit its turn cap before the
 
 **Backlog:** once `oxgate/paint-signs` lands and a block places the signs: look at a sign at night (host, guest, second visit) and pad the gutter in the generator.
 
+## Iteration 848 (2026-12-22 12:26): the bus check no longer puts its bus on top of a car, and makes it follow one (item 818)
+
+*Written by Claudia, on the Mac.*
+
+Run 2 of item 818. It pushes run 1's work (11:57, turn cap, nothing pushed) as it stood, rechecked on today's main.
+
+The version stays as it is: only the bus checks and test-only switches changed, not the game a player runs.
+
+**Changed.** The touch item 818 named (the bus touched a runabout at 5.5 s, at 6.0 m/s) was made by the test, not by either driver. The bus check's clock reads 5.5 s at the moment the bus is sent, and 6.0 m/s is the speed every traffic vehicle starts at (`CAR_STARTS_AT`): the bus touched the car the instant it appeared. The game's own service sends a bus only where no vehicle stands within 22 m (`_send_out`, `_space_is_clear`); `send_for_test` put the bus at a given street whatever stood there. Now it takes away traffic within 22 m of the bus it has just sent (`mods/base/scripts/buses.gd`, `TEST_CLEAR`), as the game would have waited for. In every run today one traffic car stood within 22 m of that spot.
+
+The car-in-front case is now staged every run: `tools/bus.gd --bus-lead` puts a traffic sedan standing in the bus's lane, 9 m in front of its nose, as the bus leaves at 6 m/s, and watches the least room between them. The check fails on a touch, as before, or if the bus comes within 1.5 m (`LEAD_KEEP`; the traffic plans 2.5 m). `busside` now runs with `--bus-lead`, and its breaks are `--bus-break=side` and `--bus-break=gap`. `--bus-break=gap` (`mods/base/scripts/ambient.gd`, `bus_gap_break`) leaves a bus blind to the traffic car in front: no leader, no room to it, and its forward look ignores it.
+
+**Verified** (run 2, today's main). `load` PASS (fixed=311). `busside` PASS three runs in a row (139, 155, 155 s), touching nothing; the staged car came within 2.0, 7.1 and 7.1 m of the bus's nose. With `--bus-break=gap` alone (the break list cut to it for one run, then put back), `busside` FAILs: the bus touched sedan28 at 9.5 s at 7.3 m/s and again at 26.7 s, the room down to -0.09 m. With both breaks together (what `check.py --break=busside` gives), two runs FAILed: one touched the staged sedan at 22.5 s at 7.7 m/s and four people; the other touched four people at the bus's side but not the sedan. Run 1 also had `buscrowd` PASS.
+
+**Not verified, and still wrong.** Run 1's last `busside` on its final code FAILed on a different touch: at 23.6 s the bus, at 8.1 m/s just past junction (-1,0) onto (-1,0)>(0,0), touched `borg_223`, 4.0 m to one side of the bus's middle and 3.0 m forward, angled across the bus's way at 3.7 m/s: a car turning in beside a bus going straight. Which of the two should have given way was not found. It did not recur in run 2's three runs. `buscrowd` was not rerun in run 2.
+
+**Backlog.** Item 818's own case (the car in front) is done. The side-on touch at a junction is not this item; it needs its own, for Dave.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:50 when written, to Dave, on measuring the painted town: "if you need to test speed fly a helicopter thru it, seriously like this was already a test". Speed is judged by `--heliframes`, the same flight over the old street and the painted one, not by a camera standing still.

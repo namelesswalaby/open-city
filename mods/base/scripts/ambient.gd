@@ -181,6 +181,8 @@ const RING_LOOK := 5.5          # metres along the ring's arc a car aims ahead o
 const RING_DROP := 3.5          # m/s under its leader's pace a car overlapping it on a ring drops to, until there is room (item 774, run 8)
 const RING_OUT_AT := 5.0        # metres before its exit's place a car turns off the ring onto its exit
 var _rings: Dictionary = {}     # way index -> {"c": the ring's middle (x, z), "r": its lane's middle radius, "index"}
+## `--bus-break=gap` (item 818): a bus ignores the traffic car in front, both the room to it and its look at it (tools/bus.gd --bus-lead, the sweep's `busside`, must FAIL)
+var bus_gap_break := OS.get_cmdline_user_args().has("--bus-break=gap")
 var rbt_break: Array = []       # tests only (tools/roundabout_traffic.gd), every --rbt-break= given: "aim" drives the rings as before item 774; "lap" passes the chosen exit once; "look" starts _ahead's look at the stretch's height alone; "mouth" lets a car on from an arm with one leaving by it; "exit" turns a longer vehicle off the ring where a car turns off; "behind" steers by pure pursuit even with the ring's aim behind the car; "faceoff" lets a ring's leaver stand for the car held at its arm's entering line; "limit" lets the line's patience send a car on with a leaver in its mouth; "abreast" lets two cars level on a ring both lead (no tie, the old overlap floor, the follower only held to the leader's pace)
 
 
@@ -1244,6 +1246,8 @@ func _drive(main: Node, delta: float) -> void:
 		# Behind another traffic car going the same way, it simply queues: only the car at
 		# the front of a queue tries to get round whatever is stopping it.
 		var thing: Object = _ahead(v, speed * c["gap"] * lerpf(1.0, c["wet_gap"], wet_k), city, c if on_way or city.is_way(c["b"], c["next"]) else {})
+		if bus_gap_break and c.has("bus") and thing != null and thing.get("autopilot") == true:
+			thing = null                  # (--bus-break=gap, item 818: blind to the traffic car in front as well as to the room to it)
 		if thing != null and ((c.get("round") != null and is_same(thing, c["round"])) or (not block.is_empty() and is_same(thing, block["node"]))):
 			thing = null                  # the wreck it is going round, or coming up to: dealt with below, not by standing on the brakes where the look first met it
 		# Leaving a ring's place by an arm, the look across the mouth meets the car standing at the entering line
@@ -1324,6 +1328,9 @@ func _drive(main: Node, delta: float) -> void:
 				room = gap_to
 				leader = o
 				lead_ring = kept_lead
+		if bus_gap_break and c.has("bus"):
+			leader = {}
+			room = INF
 		if not leader.is_empty() and room < 14.0 and leader["node"].linear_velocity.length() < 3.0:
 			queued = true                 # (standing or creeping behind it: waiting in a queue, not stuck)
 			thing = leader["node"] if thing == null else thing
