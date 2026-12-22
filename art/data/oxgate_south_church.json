@@ -1,0 +1,57 @@
+{
+  "model": "oxgate_south_church",
+  "file": "mods/base/models/oxgate_south_church.glb",
+  "bytes": 565628,
+  "blender": "5.3.0",
+  "built": "2026-12-22",
+  "build_seconds": 0.71,
+  "triangles": 4114,
+  "drawn_triangles": 2562,
+  "surfaces": 2,
+  "image_px": [
+    1024,
+    1024
+  ],
+  "size_m": [
+    23.475,
+    31.45,
+    15.15
+  ],
+  "roles": [
+    "painted",
+    "sign_panel"
+  ],
+  "notes": "Oxgate south side: the south side church, 1851, on a lot of 24 x 32 m with its closed graveyard. Field stone, no tower: a bellcote on the front gable (13.5 m to the cross), a steep roof that sweeps low over an east aisle, a timber porch at the south-west corner, a vestry with its own door. Step-free 1.7 m door; nave, aisle and vestry walkable, the chancel up a 0.2 m slope. Graves stand eight degrees off the church. One painted image (everything flat), two surfaces. Blank sign boards (sign_panel).",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_south_church",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2562,
+      "roles": [
+        "painted",
+        "sign_panel"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1552,
+      "roles": [
+        "stone"
+      ]
+    }
+  ]
+}
