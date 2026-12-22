@@ -74,7 +74,7 @@ THE FILE (what is the same as city.json means the same):
       - The circle's middle line is 62 m from the centre, not 60, with 19 places: at 60 m
         no number of places is both 20 m apart and 20 degrees or less a bend with room to spare.
 """
-import json, math, os, random
+import json, math, os, random, re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LAYOUT = os.path.join(HERE, "..", "art", "map", "layout.json")
@@ -3877,7 +3877,7 @@ def write():
     m, notes = build()
     if RING_1968:
         check_walabys_site(m["cells"])
-    one = lambda v: json.dumps(v, separators=(",", ":"))
+    one = lambda v: re.sub(r"(?<=[\[,:])-0\.0(?=[,\]}])", "0.0", json.dumps(v, separators=(",", ":")))     # (minus nothing is nothing: one Python writes it, another does not)
     lines = ["{"]
     for key, v in m.items():
         if key in ("ways", "rivers"):

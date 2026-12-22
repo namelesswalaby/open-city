@@ -23,8 +23,8 @@ import plan_oxgate_campus as P  # noqa: E402
 OUT = os.path.join(ROOT, "mods", "base", "blocks")
 NEAR = json.load(open(os.path.join(ROOT, "art", "map", "oxgate_campus_near.json"), encoding="utf-8"))
 REGION = os.path.join(ROOT, "mods", "base", "maps", "region.json")
-PIECE = int(os.environ.get("OC_PIECE", 1))                 # how many of the five pieces stand
-BREAK = next((a[8:] for a in sys.argv if a.startswith("--break=")), "")     # --break=road, --break=air: a made fault, to see the check fail (nothing is written)
+PIECE = int(os.environ.get("OC_PIECE", 2))                 # how many of the five pieces stand
+BREAK = next((a[8:] for a in sys.argv if a.startswith("--break=")), "")     # --break=road, air, mouth, dark: a made fault, to see the check fail (nothing is written)
 CELL, STEP = 100.0, 2.0   # a square of the map; the ground's own grid
 GRASS = "Color(0.36, 0.42, 0.27, 1)"                                     # Oxgate's lawns (tools/make_oxgate_main.py)
 ASPHALT = "Color(0.24, 0.24, 0.25, 1)"
@@ -55,7 +55,7 @@ WOODS = [((-3174, 7600, -3154, 7772), 26, 2.6, 4.6), ((-3174, 7786, -3140, 7880)
          ((-2986, 7650, -2966, 7702), 3, 2.4, 3.6), ((-2760, 7850, -2620, 7900), 8, 2.2, 3.8)]          # (where, how many, crowns from, to)
 
 # what is laid: colour, metres over the land (a later one lies over an earlier one)
-LAID = {"cut": ("#8a7f58", 0.03), "sill": ("#a9a294", 0.032), "gravel": ("#8f8674", 0.034), "drive": ("#454542", 0.038), "coal": ("#857d70", 0.044), "walk": ("#a9a294", 0.05), "path": ("#2f6f5e", 0.054), "line": ("#d8d6cc", 0.05), "loop": ("#776a52", 0.042),
+LAID = {"cut": ("#8a7f58", 0.03), "sill": ("#a9a294", 0.032), "gravel": ("#8f8674", 0.034), "drive": ("#454542", 0.038), "coal": ("#857d70", 0.044), "court": ("#a9a294", 0.046), "walk": ("#a9a294", 0.05), "path": ("#2f6f5e", 0.054), "line": ("#d8d6cc", 0.05), "loop": ("#776a52", 0.042),
         "wet": ("#4f6548", 0.03), "soil": ("#6e583e", 0.03), "beans": ("#4e7038", 0.05), "ash": ("#9c8a62", 0.03), "stripe": ("#e7e7e7", 0.10)}
 HEIGHT = {"main_hall": 15.0, "classroom_wing": 8.0, "library": 9.0, "workshops": 11.0, "dorm_west": 13.0, "dorm_north": 14.0, "shops": 8.5}
 # from a door's place on the plan to its sill, by the model's own floor: metres, and which way (in the model)
@@ -68,6 +68,9 @@ CARS_IN = {0: 6, 1: 6, 2: 4, 3: 4, 4: 4, 5: 4}
 CARS_MOST = 6                                                         # parked in each lot of the plan's (the game's cars are real ones: docs/towns/oxgate_traps.md)
 CARS = ["base:sedan", "base:pickup", "base:sedan", "base:van"]
 COLOURS = ["Color(0.75, 0.08, 0.1, 1)", "Color(0.15, 0.2, 0.38, 1)", "Color(0.88, 0.86, 0.8, 1)", "Color(0.55, 0.57, 0.6, 1)", "Color(0.2, 0.36, 0.22, 1)", "Color(0.62, 0.5, 0.3, 1)"]
+# a truck and trailer: off Workshop Road, in by one gate, past the trailers and the big doors, round, and out by the other
+TRUCK_WAY = P.smooth([(-2852, 7581.6), (-2834, 7581.6), (-2822, 7583), (-2814, 7588), (-2811, 7597), (-2810.5, 7606), (-2808, 7617), (-2799, 7625), (-2785, 7628), (-2740, 7629), (-2700, 7630), (-2680, 7629), (-2667, 7624), (-2659, 7615),
+                      (-2656.5, 7605), (-2656, 7597), (-2653, 7589), (-2645, 7585.7), (-2630, 7587)])
 LIT = ["front walk", "back court", "gate path"]                                                     # the ways lit after dark, as the drawing says
 LAMP_APART = 24.0
 SHELTERS = [(-3046.5, 7940.6, 0), (-3080.5, 7594.6, 180)]                    # (the drawing's two, on the kerb side of each road)
@@ -97,20 +100,37 @@ def earthworks():
 
 
 # ---- the road: Main Street East and Workshop Road are one way round the campus, both ends on roads that are there ---------------------
+def mouths(line):
+    """Where walks, drives and trucks come out on the road, all five pieces' (so its places never move): metres along it, from and to. The game stands
+    a marker post each side of a country road at every place of its line, so no place may lie there."""
+    out, all_, long = [], P.points(line, .5), [0.0]
+    for a, b in zip(all_, all_[1:]):
+        long.append(long[-1] + math.dist(a, b))
+    along = lambda p: long[min(range(len(all_)), key=lambda i: math.dist(p, all_[i]))]
+    for wide, q in [(w, q) for _, w, q in P.WALKS] + [(6.0, q) for q in P.DRIVES]:
+        out += [(along(e) - wide / 2 - 1, along(e) + wide / 2 + 1) for e in (q[0], q[-1]) if P.to_line(e, line) < 13.0]
+    stub = [along(p) for p in P.points(NEAR["roads"][0][2], .5) if p[0] > -2880 and P.to_line(p, line) < 9.0]     # (Main's last stretch, where Workshop Road turns off it)
+    out.append((min(stub) - 2, max(stub) + 2))
+    by = [along(p) for p in P.points(TRUCK_WAY, .5) if 3.0 < P.to_line(p, line) < 7.0]
+    return out + [(min(m) - 3, max(m) + 3) for m in ([d for d in by if d < sum(by) / len(by)], [d for d in by if d > sum(by) / len(by)])]
+
+
+@functools.lru_cache(1)
 def ways():
     east, back = NEAR["roads"][0][2], NEAR["roads"][1][2]
     line = [tuple(p) for p in east if p[0] <= -2880] + [tuple(p) for p in back[::-1]][1:]
-    run, since = [line[0]], 0.0
-    for a, b in zip(line, line[1:]):                       # a place about every 21 m: bends stay under 20 degrees a place
-        d = math.dist(a, b)
-        while since + d >= 21.0:
-            t = (21.0 - since) / d
-            a = (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
-            run.append(a)
-            d, since = math.dist(a, b), 0.0
-        since += d
-    if math.dist(run[-1], line[-1]) < 20.0:
-        run.pop()
+    shut, step = mouths(line), .5
+    fine, long = P.points(line, step), 0.0
+    run, last = [fine[0]], 0.0
+    total = sum(math.dist(a, b) for a, b in zip(fine, fine[1:]))
+    free = []                                               # a place about every 21 m, bends stay under 20 degrees a place; never at a mouth
+    for a, b in zip(fine, fine[1:]):
+        long += math.dist(a, b)
+        if not any(m < long < n for m, n in shut):
+            free.append((long, b))
+    while total - last > 42.0:                              # (the map's rule: 20 m apart at the least)
+        last, at = min((f for f in free if 0 < f[0] - last < 40.0 and math.dist(f[1], run[-1]) > 20.2), key=lambda f: abs(f[0] - last - 21.0))
+        run.append(at)
     run.append(line[-1])
     return [{"name": "main_street_east", "kind": "country", "run": [[round(x, 1), round(z, 1)] for x, z in run], "lanes": 2, "speed": 13, "rank": 1,
              "look": [{"name": "main_street", "within": [-3120.0, 7950.0, 130.0]}]}]
@@ -349,7 +369,7 @@ def laid():
         s.strip({"the coal road": "coal", "the students' path": "path"}.get(n, "walk"), close(off_roads(q)), w, lambda p: not in_house(p))
     for m, need, q in COURTS:
         if need <= PIECE:
-            s.lay("walk", q)
+            s.lay("court", q)
     for _, l in lots():
         for za in (l[2], l[2] + P.DEEP + P.LANE):
             for i in range(P.bays(l) // 2 + 1):
@@ -598,11 +618,6 @@ def cells():
     return [{"at": list(k), "block": "base:" + name_of(k)} for k, need in SQUARE_PIECE.items() if need <= PIECE]
 
 
-# a truck and trailer: off Workshop Road, in by one gate, past the trailers and the big doors, round, and out by the other
-TRUCK_WAY = P.smooth([(-2852, 7581.6), (-2834, 7581.6), (-2822, 7583), (-2814, 7588), (-2811, 7597), (-2810.5, 7606), (-2808, 7617), (-2799, 7625), (-2785, 7628), (-2740, 7629), (-2700, 7630), (-2680, 7629), (-2667, 7624), (-2659, 7615),
-                      (-2656.5, 7605), (-2656, 7597), (-2653, 7589), (-2645, 7585.7), (-2630, 7587)])
-
-
 def record():
     """What tools/oxgate_college.gd walks and drives in the game: every way as built, and the way in at every door to 3 m past its sill."""
     ins = {d: [P.at(HOUSE_OF[d], SILL[d][0] + SILL[d][2] * t, SILL[d][1] + SILL[d][3] * t) for t in (-.4, SILL[d][4] + (3.0 if not d.startswith("pass") else 10.0))] for d in doors()}
@@ -633,6 +648,18 @@ def main():
         near = min(P.to_line(p, road) for p in P.points(q + q[:1], .5)) - (7.0 if BREAK != "road" else 60.0)
         if near < 0:
             bad.append("%s stands %.1f m into the road's room" % (n, -near))
+    posts = []                                              # (the game's marker posts: 4.5 m each side of a country road's places)
+    for p, q, r in zip(road, road[1:], road[2:]):
+        if q[0] > -2990 or q[1] < 7800:
+            d = math.dist(p, r)
+            posts += [(q[0] + (r[1] - p[1]) / d * f, q[1] - (r[0] - p[0]) / d * f) for f in (-4.5, 4.5)]
+    if BREAK == "mouth":
+        posts.append((-2951.7, 7587.1))
+    for n, w, q in walks() + [("drive %d" % i, 5.0, q) for i, q in enumerate(drives())] + ([("the truck's way", 3.0, TRUCK_WAY)] if PIECE >= 4 else []):
+        bad += ["a marker post stands in %s at (%.1f, %.1f)" % (n, *c) for c in posts if P.to_line(c, q) < w / 2 + .3]
+    lights = json.load(open(os.path.join(ROOT, "mods", "base", "painted.json"), encoding="utf-8"))["models"]     # (tools/make_painted_json.py --add puts them there)
+    bad += ["%s has no windows in mods/base/painted.json: dark at night" % g for m in houses() for g in ("oxgate_college_" + m, "oxgate_college_%s_far" % m)
+            if BREAK == "dark" or not lights.get(g, {}).get("lit", {}).get("windows")]
     print("  squares %d, buildings %d, homes 0, parking %d bays" % (len(made), len(houses()), sum(P.bays(l) for _, l in lots())))
     print("  cars parked: %d; piece %d of 5" % (len(cars()), PIECE))
     print("OXGATE_COLLEGE_BLOCKS: %s" % ("PASS" if not bad else "FAIL (%s)" % "; ".join(bad)))
