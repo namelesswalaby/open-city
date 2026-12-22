@@ -1,10 +1,30 @@
 {
   "parts": {
-    "tube": {"mass": 95, "size": [4, 0.36, 0.36], "color": "#28858e"},
-    "timber": {"mass": 28, "size": [0.4, 3, 0.4], "color": "#e27b34", "spin_damping": 0.08}
+    "tube": {"mass":95,"size":[4,0.36,0.36],"color":"#28858e"},
+    "short": {"mass":48,"size":[2,0.36,0.36],"color":"#4dacaa"},
+    "timber": {"mass":28,"size":[0.4,3,0.4],"color":"#e27b34","spin_damping":0.08},
+    "ring": {"mass":540,"size":[2.2,2.2,1],"color":"#bdbaa8","rim":0.2,"friction":0.8,"spin_damping":0.14},
+    "drum": {"mass":76,"size":[1.6,1.6,1.1],"color":"#c58a46","shape":"cylinder","height":1.1,"radius":0.8,"spin_damping":0.1},
+    "straight": {"mass":110,"size":[2.2,0.4,5],"color":"#be5340","turn":0},
+    "curve": {"mass":120,"size":[2.2,0.4,5],"color":"#de5a32","turn":30},
+    "crate": {"mass":32,"size":[1.1,1.1,1.1],"color":"#bd9d69","crush":210},
+    "seat": {"mass":18,"size":[1.2,0.6,1.45],"color":"#e1d386","friction":0.12},
+    "tyre": {"mass":12,"size":[0.9,0.9,0.35],"color":"#272d3c","rim":0.15,"bounce":0.82,"friction":0.95,"spin_damping":0.15},
+    "plank": {"mass":9,"size":[3.8,0.16,0.55],"color":"#e9b877","crush":55},
+    "cement": {"mass":55,"size":[0.75,0.42,0.55],"color":"#9eaa9e","friction":0.95}
   },
-  "piles": [["tube", -1, 0, 1], ["timber", 2, 0, 1]],
-  "reach": 12, "walk": 7, "sensitivity": 0.003, "kick": 142, "port": 32671,
-  "eye": [0, 2.3, 7], "ground": [120, 1, 120],
-  "sky": "#a2c7df", "floor": "#63737e", "pin": "#ffd34b"
+  "piles": [
+    ["tube",-3.3,0,14,2,2], ["short",-13.5,0,18,4,2], ["timber",5,0,16,4,1],
+    ["ring",14,-7,9,3,1], ["drum",14,4,7,3,1], ["straight",-11,-13,8,4,2],
+    ["curve",3,-14,6,3,2], ["crate",-21,1,15,3,2], ["seat",10,13,20,5,2],
+    ["tyre",20,6,22,4,1], ["plank",-6,12,14,2,2], ["cement",-17,10,12,4,1]
+  ],
+  "demo": [["tube",-1,0,1,1,1],["timber",2,0,1,1,1]],
+  "reach":12, "walk":7, "sensitivity":0.003, "kick":142, "port":32671,
+  "eye":[0,2.3,7], "ground":[120,1,120],
+  "sky":"#a2c7df", "floor":"#63737e", "pin":"#ffd34b",
+  "gap":0.38, "clearance":0.01, "rim_segments":16, "curve_segments":6,
+  "rail":0.14, "rail_color":"#e5d5c1", "friction":0.63, "bounce":0.035,
+  "blast_radius":8, "blast_impulse":1450, "max_speed":36, "max_spin":18,
+  "return_radius":56, "fall_limit":-4, "flash":"#ffad36", "flash_time":0.28
 }

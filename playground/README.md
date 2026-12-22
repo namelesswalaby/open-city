@@ -14,3 +14,7 @@ For a repeatable demonstration append `--swing`. A guest lifts both pieces, requ
 
 ![Host swing](swing25.png)
 ![Guest on return](swing108.png)
+
+The playable yard uses the twelve pile counts from the town drawing, compressed around a flat test apron. Dimensions and masses are provisional. The two-piece demonstration remains separate. B blasts a pile. R returns a piece, or takes you home when aimed at open ground. Shift R restores the yard for everyone from the host. Drop a ring on a plank and look for two independently moving halves.
+
+Use `--stock` to check initial sleep, a rolling drum, a tyre rebound, a ring crushing a plank, guest fragments, a blast and restoration. Add `--fault` to suspend the ring before impact.

@@ -1,6 +1,6 @@
 extends Node3D
 
-const Prop = preload("res://core/prop.gd")
+const Prop = preload("res://playground/part.gd")
 var stock: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://playground/stock.json"))
 var players := Node3D.new()
 var eye := Camera3D.new()
@@ -13,6 +13,8 @@ var reach := 0.0
 var hud := Label.new()
 var note := "Pick up a beam and park it overhead."
 var args := OS.get_cmdline_user_args()
+var testing := "--swing" in args or "--stock" in args
+var scraps := {}
 
 func vec(a: Array) -> Vector3:
 	return Vector3(a[0], a[1], a[2])
@@ -24,8 +26,8 @@ var markers: Array = []
 func _ready():
 	if not replica and not Engine.has_meta("yard_offline"):
 		Net.host_offline()
-		if "--serve" in args or "--swing" in args:
-			if "--swing" in args:
+		if "--serve" in args or testing:
+			if testing:
 				# The guest subtree has only a yard, no second set of autoloads.
 				multiplayer.peer_connected.disconnect(Mods._on_peer_connected)
 				multiplayer.peer_connected.disconnect(Rules._on_peer_connected)
@@ -67,17 +69,22 @@ func _ready():
 	add_child(floor_body)
 	floor_body.position.y = -box.size.y / 2
 	block(floor_body, box.size, Color(stock.floor))
-	for pile in stock.piles:
-		var spec: Dictionary = stock.parts[pile[0]].duplicate()
-		spec.id = "play:" + pile[0]
-		var p := Prop.new()
-		var pos := Vector3(pile[1], spec.size[1] / 2.0 + 0.01, pile[2])
-		p.setup(spec, {"asleep": true, "xform": Transform3D(Basis.IDENTITY, pos)})
-		p.name = "Part%d" % pieces.size()
-		add_child(p)
-		if multiplayer.is_server():
-			PhysicsServer3D.body_set_state(p.get_rid(), PhysicsServer3D.BODY_STATE_SLEEPING, true)
-		pieces.append(p)
+	for pile in (stock.demo if "--swing" in args else stock.piles):
+		var size := vec(stock.parts[pile[0]].size)
+		var count := int(pile[3])
+		var cols := int(pile[4])
+		var rows := ceili(float(count) / cols / pile[5])
+		for n in count:
+			var p := Prop.new()
+			var column := n % cols
+			var row := (n / cols) % rows
+			var layer := n / (cols * rows)
+			var x: float = pile[1] + (column - (cols-1)*0.5) * (size.x + stock.gap)
+			var z: float = pile[2] + (row - (rows-1)*0.5) * (size.z + stock.gap)
+			var pos := Vector3(x, (layer+0.5) * (size.y + stock.clearance), z)
+			p.make(stock, pile[0], pieces.size(), Transform3D(Basis.IDENTITY, pos))
+			add_child(p)
+			pieces.append(p)
 	add_child(hud)
 	hud.position = Vector2(20, 18)
 	hud.add_theme_constant_override("outline_size", 6)
@@ -89,8 +96,11 @@ func _ready():
 	if replica:
 		set_physics_process(false)
 		set_process_unhandled_input(false)
-	elif "--swing" in args:
-		swing.call_deferred()
+	elif testing:
+		if "--stock" in args:
+			stock_check.call_deferred()
+		else:
+			swing.call_deferred()
 	else:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
@@ -109,16 +119,16 @@ func target() -> Dictionary:
 	var ray := PhysicsRayQueryParameters3D.create(eye.position, eye.position - eye.basis.z * float(stock.reach))
 	return get_world_3d().direct_space_state.intersect_ray(ray)
 
-var fresh := true
+var fresh := 1
 
 func _physics_process(dt):
 	# Jolt wakes bodies as the colliders enter the space. Set sleep after insertion.
 	if fresh and multiplayer.is_server():
-		fresh = false
+		fresh -= 1
 		for p in pieces:
 			if not p.holder:
 				p.sleeping = true
-	if "--swing" in args:
+	if testing:
 		return
 	if not multiplayer.is_server() and multiplayer.multiplayer_peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED:
 		locate.rpc_id(1, eye.position)
@@ -131,7 +141,7 @@ func _physics_process(dt):
 	var hit := target()
 	var p = hit.get("collider")
 	var hint := "%s  ·  %d kg" % [p.def_id, p.mass] if p is Prop else "Aim at loose stock"
-	hud.text = "OXGATE    /    SALVAGE     •     " + hint + "\n" + note + "\nLMB lift / drop    RMB park    Wheel reach    J pin two points    X cut    F shove\nWASD fly    Space / Ctrl rise / dive    Esc cursor"
+	hud.text = "OXGATE    /    SALVAGE     •     " + hint + "\n" + note + "\nLMB lift / drop    RMB park    Wheel reach    J pin two points    X cut    F shove\nWASD fly    Space / Ctrl rise / dive    Esc cursor    B blast    R return    Shift R reset"
 
 func _unhandled_input(event):
 	if event.is_action_pressed("ui_cancel"):
@@ -158,6 +168,18 @@ func _unhandled_input(event):
 				note = "Reach %.1f m" % reach if held >= 0 else "Lift a piece first"
 	if event is InputEventKey:
 		match event.keycode:
+			KEY_B: command.rpc_id(1, "blast", i, Vector3.ZERO)
+			KEY_R:
+				if held >= 0:
+					release(false)
+				mark = -1
+				if event.shift_pressed:
+					reset_all.rpc_id(1)
+				elif i >= 0:
+					command.rpc_id(1, "recover", i, Vector3.ZERO)
+				else:
+					eye.position = vec(stock.eye)
+					note = "Back at the entrance"
 			KEY_J: select_pin(i, hit.get("position", Vector3.ZERO))
 			KEY_X: cut(i)
 			KEY_F: shove(i, -eye.basis.z)
@@ -176,12 +198,127 @@ func release(park: bool):
 	held = -1
 	note = "Locked in place" if park else "Released"
 
+func blast(origin: Vector3):
+	flash.rpc(origin, float(stock.blast_radius))
+	for p in pieces:
+		var offset := p.position - origin
+		var strength := 1.0 - offset.length() / float(stock.blast_radius)
+		if strength <= 0 or p.freeze or p.holder:
+			continue
+		var dir := (offset.normalized() + Vector3.UP).normalized()
+		p.apply_impulse(dir * strength * float(stock.blast_impulse), p.basis.x * p.size().x / 4)
+
+@rpc("authority", "call_local", "reliable")
+func flash(pos: Vector3, radius: float):
+	var m := MeshInstance3D.new()
+	var hoop := TorusMesh.new()
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = Color(stock.flash)
+	hoop.material = mat
+	m.mesh = hoop
+	add_child(m)
+	m.position = pos
+	var tween := m.create_tween()
+	tween.tween_property(m, "scale", Vector3.ONE * radius, stock.flash_time)
+	tween.tween_callback(m.queue_free)
+
+func fracture(i: int):
+	var p := pieces[i]
+	if not p.queued or p.broken:
+		return
+	sever(i)
+	p.drop()
+	split.rpc(i, true, p.transform)
+	flash.rpc(p.position, p.size().x / 2)
+	p.queued = false
+
+@rpc("authority", "call_local", "reliable")
+func split(i: int, cracked: bool, pose: Transform3D):
+	var p := pieces[i]
+	if p.broken == cracked:
+		return
+	p.broken = cracked
+	var dim := p.size()
+	if cracked:
+		dim.x *= 0.5
+		var other := Prop.new()
+		other.make(stock, p.kind, i, pose.translated_local(Vector3.RIGHT * dim.x / 2))
+		other.name = "Scrap%d" % i
+		other.broken = true
+		other.remove_from_group("grabbable")
+		other.mass = p.spec.mass / 2
+		p.mass = other.mass
+		for c in other.get_children():
+			if c is CollisionShape3D:
+				c.shape.size = dim
+			if c is MeshInstance3D:
+				c.mesh.size = dim
+		add_child(other)
+		scraps[i] = other
+		if multiplayer.is_server():
+			p.position -= pose.basis.x * dim.x / 2
+			other.linear_velocity = p.linear_velocity
+			other.angular_velocity = p.angular_velocity
+			other.sleeping = false
+	else:
+		scraps[i].free()
+		scraps.erase(i)
+		p.mass = p.spec.mass
+	for c in p.get_children():
+		if c is CollisionShape3D:
+			c.shape.size = dim
+		if c is MeshInstance3D and c.mesh is BoxMesh:
+			c.mesh.size = dim
+
+func recover(i: int):
+	var p := pieces[i]
+	if not links.is_empty():
+		sever(i)
+	if p.broken:
+		split.rpc(i, false, p.home)
+	p.drop()
+	p.freeze = false
+	p.transform = p.home
+	p.linear_velocity = Vector3.ZERO
+	p.angular_velocity = Vector3.ZERO
+	p.sleeping = true
+	p.queued = false
+	released.rpc(i)
+
+@rpc("authority", "call_local", "reliable")
+func released(i: int):
+	if held == i:
+		held = -1
+		pieces[i].carried_here = false
+	if mark == i:
+		mark = -1
+
+@rpc("any_peer", "call_local", "reliable")
+func reset_all():
+	if not multiplayer.is_server():
+		return
+	if Net.sender() != 1:
+		answer.rpc_id(Net.sender(), "Host resets the yard   •   R returns one piece")
+		return
+	for link in links:
+		link[2].free()
+	links.clear()
+	sync_links()
+	for i in pieces.size():
+		recover(i)
+	fresh = 2
+	note = "Piles restored"
+
 func arrive(id: int):
 	var body := Node3D.new()
 	body.name = str(id)
 	players.add_child(body)
 	body.position = vec(stock.eye)
 	sync_links(id)
+	for p in pieces:
+		if p.broken:
+			split.rpc_id(id, p.index, true, p.transform)
 
 func depart(id: int):
 	for p in pieces:
@@ -249,6 +386,12 @@ func command(action: String, i: int, point: Vector3, a := -1, at := Vector3.ZERO
 				msg = "Choose two free points"
 				if a != i and allowed(id, a, at):
 					msg = pin(a, i, at, point)
+			"blast":
+				blast(b.position)
+				msg = "Blast!"
+			"recover":
+				recover(i)
+				msg = "Returned to pile"
 			"cut":
 				msg = sever(i)
 			"shove":
@@ -390,4 +533,53 @@ func swing():
 	print("released ", pieces[1].position)
 	print("arc ", lo, " .. ", hi, " drift ", drift)
 	print("SWING: ", "PASS" if ok else "FAIL")
+	get_tree().quit(0 if ok else 1)
+
+func first(key: String) -> Prop:
+	for p in pieces:
+		if p.kind == key:
+			return p
+	return null
+
+func stock_check():
+	if not await loopback():
+		get_tree().quit(1)
+		return
+	await ticks(12)
+	var asleep := pieces.filter(func(p): return p.sleeping).size()
+	print("sleep ", asleep, " of ", pieces.size())
+	var ok: bool = asleep == 161 and stock.piles.size() == 12
+	var ring := first("ring")
+	var plank := first("plank")
+	var tyre := first("tyre")
+	var drum := first("drum")
+	plank.position = Vector3(0, 0.1, 20)
+	ring.position = Vector3(0, 5, 20)
+	tyre.position = Vector3(5, 4, 20)
+	drum.position = Vector3(-5, 0.82, 20)
+	for p in [ring, plank, tyre, drum]:
+		p.sleeping = false
+	if "--fault" in args:
+		ring.freeze = true
+	drum.apply_central_impulse(Vector3.LEFT * stock.kick)
+	var bounced := 0.0
+	var spin := 0.0
+	for t in 105:
+		await ticks(1)
+		bounced = maxf(bounced, tyre.linear_velocity.y)
+		spin = maxf(spin, absf(drum.angular_velocity.z))
+	print("rebound ", bounced, " roll ", spin, " snap ", scraps.keys(), " guest ", guest.scraps.keys())
+	ok = ok and bounced > 3 and spin > 0.5 and plank.broken and guest.scraps.has(plank.index)
+	blast(first("crate").position)
+	await ticks(18)
+	ok = ok and first("crate").position.distance_to(first("crate").home.origin) > 0.5
+	reset_all()
+	await ticks(20)
+	for p in pieces:
+		if p.position.distance_to(p.home.origin) >= 0.02:
+			print("offset ", p.kind, p.index, " ", p.home.origin, " ", p.position)
+	var restored := pieces.filter(func(p): return p.sleeping and p.position.distance_to(p.home.origin) < 0.02).size()
+	print("restored ", restored, " asleep ", pieces.filter(func(p): return p.sleeping).size(), " first ", pieces[0].position, " expected ", pieces[0].home.origin)
+	ok = ok and restored == 161 and guest.scraps.is_empty() and scraps.is_empty()
+	print("STOCK: ", "PASS" if ok else "FAIL")
 	get_tree().quit(0 if ok else 1)
