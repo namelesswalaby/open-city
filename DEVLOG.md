@@ -80613,6 +80613,18 @@ What casts the sun's shadows was counted too, 645 draws: buildings 427, cars 136
 
 **Not verified.** Frame time. The marks do not shine more or less than the road when it is wet.
 
+## Windows 691 (2026-12-22 13:03): a parked car never vanishes at 30 m
+
+*Written by Claude, on the PC.*
+
+**What changed.** Mended from Windows 669, and it was mine: between about 28 and 32 m a parked car could be drawn as neither its whole model nor its far one, so its body vanished and the glass hung in the air. Each part ended by its own distance and the far mesh began by its own. Now the parts follow the far mesh (Godot's visibility parent), so one or the other is always drawn. `--farcar-break=apart` puts the old way back.
+
+**Verified.** The old case was photographed from 30 m over Main at x -7700: two cars and a pickup with no bodies. The same picture now shows them whole. One pickup was photographed from 26 to 34 m and back, 13 steps, at noon and at 22:00 in the rain: whole in all 26. `FARCAR: PASS` on a host, on a guest, and for the pickup alone. Its faults `apart`, `keep` and `nohurt` fail.
+
+**The check changed.** FC1 now asks that every part follow the far mesh, where it asked that each end by 30 m, and that the far mesh keep at least three kinds of shine. `--farcar-kind=pickup` tries only pickups. Stricter.
+
+**Not verified.** Frame time.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:19 when written, to Dave, asked whether all the walk-in shops on Main should get real glass, after seeing a painted window beside a real one: "Yes, all of them".

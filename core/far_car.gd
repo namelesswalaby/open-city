@@ -41,6 +41,7 @@ void fragment() {
 """
 
 static var _material: ShaderMaterial
+static var break_apart := "--farcar-break=apart" in OS.get_cmdline_user_args()      # (each part ends by its own distance, as before Windows 691: between 28 and 32 m a car can be drawn as neither)
 static var break_keep := "--farcar-break=keep" in OS.get_cmdline_user_args()
 
 var car: Node3D
@@ -92,8 +93,10 @@ func _on() -> void:
 	for e in parts:
 		var g: GeometryInstance3D = e[0]
 		if is_instance_valid(g):
-			g.visibility_range_end = FROM if float(e[1]) <= 0.0 else minf(float(e[1]), FROM)
-			g.visibility_range_end_margin = MARGIN
+			g.visibility_parent = NodePath("") if break_apart else g.get_path_to(far)
+			if break_apart:
+				g.visibility_range_end = FROM if float(e[1]) <= 0.0 else minf(float(e[1]), FROM)
+				g.visibility_range_end_margin = MARGIN
 	far.visible = true
 	on = true
 	swaps += 1
@@ -103,6 +106,7 @@ func _off() -> void:
 	for e in parts:
 		var g: GeometryInstance3D = e[0]
 		if is_instance_valid(g):
+			g.visibility_parent = NodePath("")
 			g.visibility_range_end = float(e[1])
 			g.visibility_range_end_margin = float(e[2])
 	if far:

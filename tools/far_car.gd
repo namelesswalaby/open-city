@@ -3,7 +3,7 @@ extends Node
 ## back to its whole model the moment it is driven, hurt or lit.
 ##     -- --port=24641 --host --farcar          (headless; ends FARCAR: PASS or FAIL)
 ## FC1: parked cars stand and take their far mesh: one surface, with corners, beginning at FROM, and
-##      every part it stands for ending at FROM. Prints the draws a far car saves (parts' surfaces,
+##      every part it stands for following it, so the car is never drawn as both or as neither. Prints the draws a far car saves (parts' surfaces,
 ##      shadow pass left out, against one).
 ## FC2: its lights on: the far mesh goes and the parts are drawn at every distance; off: it comes back.
 ## FC3: somebody at the wheel (the host's own player): it goes; gone again: it comes back.
@@ -15,6 +15,8 @@ extends Node
 ## --farcar-break=keep (core/far_car.gd): the far mesh is kept whatever happens: FC2 to FC5 must FAIL.
 ## --farcar-break=nohurt: the host never hurts the car (FC5 must FAIL, on the host and the guest:
 ## a car at full health is no proof that hurt drops the far mesh).
+## --farcar-break=apart: each part ends by its own distance instead (FC1 must FAIL).
+## --farcar-kind=pickup: only cars whose id holds that word.
 ## FC1 holds every standing sedan to it: all of them must take the far mesh, not half.
 
 const FarCar := preload("res://core/far_car.gd")
@@ -38,10 +40,14 @@ func run(m: Node) -> void:
 		Rules.set_value("base:traffic", 0)
 	await _wait(4.0)
 	var cars: Array = []
+	var kind := ""                       # (--farcar-kind=pickup: only those)
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--farcar-kind="):
+			kind = a.get_slice("=", 1)
 	for v in get_tree().get_nodes_in_group("vehicles"):
-		if v.get("far_car") != null and v.driver_id == 0 and not v.autopilot:
+		if v.get("far_car") != null and v.driver_id == 0 and not v.autopilot and (kind == "" or str(v.def_id).contains(kind)):
 			cars.append(v)
-	if cars.size() < 2:
+	if cars.size() < (2 if kind == "" else 1):
 		_end("FC1 only %d standing cars with a far mesh to try" % cars.size())
 		return
 	# (Codex, run 3: half was enough before. Every one must take it, given up to SETTLE seconds to stand.)
@@ -60,10 +66,15 @@ func run(m: Node) -> void:
 		var mesh: Mesh = f.far.mesh
 		if mesh.get_surface_count() != 1 or mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX].size() < 24 or f.far.visibility_range_begin != FarCar.FROM:
 			bad = "%s far mesh %d surfaces" % [v.name, mesh.get_surface_count()]
+		var shines := {}                 # (each part as rough and as metal as its own material: Windows 669)
+		for uv: Vector2 in mesh.surface_get_arrays(0)[Mesh.ARRAY_TEX_UV]:
+			shines[uv.snapped(Vector2(0.01, 0.01))] = true
+		if shines.size() < 3:
+			bad = "%s far mesh has %d kinds of shine" % [v.name, shines.size()]
 		for e in f.parts:
 			var g: GeometryInstance3D = e[0]
-			if g.visibility_range_end <= 0.0 or g.visibility_range_end > FarCar.FROM:
-				bad = "%s part %s ends at %.0f" % [v.name, g.name, g.visibility_range_end]
+			if g.get_node_or_null(g.visibility_parent) != f.far:      # (the far mesh decides for them all: never both, never neither)
+				bad = "%s part %s does not follow the far mesh" % [v.name, g.name]
 			if g is MeshInstance3D and g.mesh:
 				surfaces += g.mesh.get_surface_count()
 	print("FARCAR FC1: %d of %d standing cars far; their parts are %d surfaces, %.1f a car, drawn past %.0f m as one" % [on, cars.size(), surfaces, float(surfaces) / maxf(on, 1), FarCar.FROM])
@@ -147,7 +158,7 @@ func _expect(what: String, car: Node, far_on: bool) -> void:
 	var whole := true
 	for e in f.parts:
 		var g: GeometryInstance3D = e[0]
-		if is_instance_valid(g) and g.visibility_range_end != float(e[1]):
+		if is_instance_valid(g) and (g.visibility_range_end != float(e[1]) or not g.visibility_parent.is_empty()):
 			whole = false
 	var ok: bool = f.on == far_on and (f.far.visible == far_on) and (whole != far_on)
 	print("FARCAR %s: far %s, parts whole %s: %s" % [what, f.on, whole, "ok" if ok else "WRONG"])
