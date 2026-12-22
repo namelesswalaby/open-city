@@ -2,13 +2,15 @@ extends Node
 ## Check: Oxgate's Main Street, the blocks built west of the highway (tools/make_oxgate_main.py), in the real game on
 ## the squares the city builds:
 ##   M1 every shop is walked into from Main: a person's own capsule goes from the pavement through its door to 3 m
-##      inside with nothing in the way, and the step up to its floor is no more than STEP;
+##      inside with nothing in the way, and under it, every 5 cm, there is a floor and no step up or down over STEP;
 ##   M2 each apartment building is walked into the same way, from the street behind;
 ##   M3 a pickup's box goes the length of each alley, Eleventh to Twelfth, and hits nothing that stays put;
 ##   M4 the road along the block wears the town street's look, and the country road's either side of it.
 ##     godot --headless --path . tools/oxgate_main.tscn -- --solo --map=base:region
 ## Ends with OXGATE_MAIN_WALK: PASS or FAIL. To see it fail: --break=shut (a pane across one shop's door, M1), --break=halls
-## (one across an apartment building's front, M2), --break=post (a post in an alley, M3), --break=country (no town look, M4).
+## (one across an apartment building's front, M2), --break=post (a post in an alley, M3), --break=country (no town look, M4),
+## --break=hole and --break=drop (the floor read as gone, or as 0.5 m lower, 1.2 to 2.8 m inside one shop and one apartment
+## building's door, M1 and M2: the building's own floor cannot be cut in a run, so these change what the sweep reads).
 
 const SQUARES := {"oxgate_main_1n": Vector2i(-66, 79), "oxgate_main_1s": Vector2i(-66, 80)}
 const STEP := 0.3
@@ -17,6 +19,7 @@ const FIXED := 1            # walls and ground, and cars too: so traffic and wal
 var main: Node
 var failed := 0
 var broke := ""
+var faulty: Array = []      # the buildings whose floor --break=hole or drop spoils
 
 
 func _ready() -> void:
@@ -64,7 +67,7 @@ func _floor(p: Vector3) -> float:
 	return hit["position"].y if hit.has("position") else -INF
 
 
-## The ways in through a building's front (+Z in its own metres): [the middle of the widest, its width, the step up].
+## The ways in through a building's front (+Z in its own metres): [the middle of the widest, its width, its floor's height over the pavement].
 func _way_in(node: Node3D, half: float, front: float) -> Array:
 	var body := CapsuleShape3D.new()
 	body.radius = 0.3
@@ -91,18 +94,24 @@ func _way_in(node: Node3D, half: float, front: float) -> Array:
 	return best
 
 
-## The highest single step a person meets going in at x, every 5 cm from z `from` in to z `to`.
-func _highest_rise(node: Node3D, x: float, from: float, to: float) -> float:
+## The floor under a person going in at x, every 5 cm from z `from` in to z `to`: [the highest step up or down, the
+## metres of it with no floor].
+func _underfoot(node: Node3D, x: float, from: float, to: float, front: float) -> Array:
 	var most := 0.0
-	var last := _floor(node.global_transform * Vector3(x, 0.0, from))
-	var z := from
-	while z > to:
-		z -= 0.05
+	var gone := 0.0
+	var last := -INF
+	for i in roundi((from - to) / 0.05) + 1:
+		var z := from - i * 0.05
 		var y := _floor(node.global_transform * Vector3(x, 0.0, z))
-		if y > -INF and last > -INF:
-			most = maxf(most, y - last)
+		if node in faulty and z < front - 1.2 and z > front - 2.8:
+			y = -INF if broke == "hole" else y - 0.5
+		if y == -INF:
+			gone += 0.05
+			continue
+		if last > -INF:
+			most = maxf(most, absf(y - last))
 		last = y
-	return most
+	return [most, gone]
 
 
 func _block(at: Transform3D, size: Vector3) -> void:
@@ -146,6 +155,8 @@ func run() -> void:
 		var alley := Vector3(k.x * 100.0, 0, k.y * 100.0 - side * 3.8)
 		if broke == "post" and nm == "oxgate_main_1s":
 			_block(Transform3D(Basis.IDENTITY, main.ground(alley + Vector3(20, 0, 0)) + Vector3.UP), Vector3(0.3, 2, 0.3))
+		if broke in ["hole", "drop"]:
+			faulty = [shops[2], flats] if nm == "oxgate_main_1n" else []
 		await get_tree().physics_frame
 		await get_tree().physics_frame
 		var shut: Array = []
@@ -153,15 +164,16 @@ func run() -> void:
 		var step := 0.0
 		for s: Node3D in shops:
 			var w := _way_in(s, 3.75 if "narrow" in str(s.scene_file_path) or _narrow(s) else 6.0, 15.0)
-			if w[1] < 0.8 or w[2] > STEP:
-				shut.append("%s (%.1f m wide, a step of %.2f m)" % [s.name, w[1], w[2]])
+			var u := _underfoot(s, w[0], 16.2, 12.0, 15.0)
+			if w[1] < 0.8 or u[0] > STEP or u[1] > 0.0:
+				shut.append("%s (%.1f m wide, a step of %.2f m, %.2f m with no floor)" % [s.name, w[1], u[0], u[1]])
 			else:
 				least = minf(least, w[1])
-				step = maxf(step, w[2])
+				step = maxf(step, u[0])
 		_say(shops.size() == 8 and shut.is_empty(), "M1 %s: %d of %d shops walked into, the narrowest way in %.1f m, the highest step %.2f m%s" % [nm, shops.size() - shut.size(), shops.size(), least, step, "" if shut.is_empty() else "; shut: %s" % ", ".join(shut)])
 		var h := _way_in(flats, 36.0, 7.0)
-		var rise := _highest_rise(flats, h[0], 9.5, 4.0)
-		_say(h[1] >= 0.8 and rise <= STEP, "M2 %s: the apartments' widest way in is %.1f m, its floor %.2f m up, the highest single step %.2f m" % [nm, h[1], h[2], rise])
+		var v := _underfoot(flats, h[0], 9.5, 4.0, 7.0)
+		_say(h[1] >= 0.8 and v[0] <= STEP and v[1] == 0.0, "M2 %s: the apartments' widest way in is %.1f m, its floor %.2f m up, the highest single step %.2f m, %.2f m with no floor" % [nm, h[1], h[2], v[0], v[1]])
 		var truck := BoxShape3D.new()
 		truck.size = Vector3(5.2, 1.4, 2.1)
 		var got := 1.0

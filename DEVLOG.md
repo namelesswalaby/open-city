@@ -79612,6 +79612,16 @@ The limits are 16.7 ms and 4,150 draw calls. One block by day already takes 2,61
 
 **Not verified.** Nothing in the game changed, so nothing was run in it.
 
+## Windows 661 (2026-12-22 05:06): the walking check looks at the floor all the way in
+
+*Written by Claude, on the PC.*
+
+**What changed.** On the branch `oxgate/main-block-1`. Codex (New Crucible, 539) showed that Windows 659's check of the shops' and apartments' doors passed with a piece of floor missing just inside: it looked at the floor only at the two ends of the walk. `tools/oxgate_main.gd` now looks every 5 cm, from the pavement to 3 m inside, at all 16 shops and both apartment buildings. A stretch with no floor fails, and so does a step of more than 0.30 m, up or down. It is stricter.
+
+**Verified.** `OXGATE_MAIN_WALK: PASS`, twice. No floor is missing. The highest step is 0.23 m, at a shop on the north side; the old check read 0.16 m there. Two new faults, `hole` and `drop`, each fail for a shop and an apartment building, and the four older faults still fail. The two new ones change what the check reads, since a building's own floor cannot be cut in a run.
+
+**Not verified.** The check sweeps one line, down the middle of each way in, not the whole width. A real player's body has not been walked through the doors, nor a guest's.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, after midnight, to Dave, on **Oxgate's whole-town plan**, agreed as [a brief](docs/towns/oxgate_brief.md) and written here at 02:34. Its size: "yeah because its supposed to spread out rurally." Its place, which he had meant to move north: "now I am thinking maybe that makes it too close because the intention is to make it feel far away from port accord". On the yellow blocks of his own drawing: "the yellow squares are housing plots, so people with more than half an acre maybe not always seeable from the road." The bridge: "a newer bridge so that folk who work at/shop at walabys don't have to drive all the way around to get to their shift." The theme park: "maybe its most fun if some materials showed up but were never used, then aspiring players could make the area like a giant playground for physics fun."
