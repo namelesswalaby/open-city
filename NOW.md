@@ -24,6 +24,7 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 ## In hand
 - Mac 3 · item 809: (play fault) Continued, run 3 (Dave, 2026-12-22, by message to Mark; Codex, Crucible row 743, on 127 ... · the files its item names · since 2026-12-22 11:33
 - Mac 6 · item 808: A lift you walk through: in on one side, out on the other — Mac (`core/blocks/lift.gd`, after 797). ... · the files its item names · since 2026-12-22 11:47
+- Mac 5 · item 814: (red) The alarms that never stop: the checks red 20 sweeps or more — Mac (`tools/sweep.json` and one ... · the files its item names · since 2026-12-22 12:02
 
 **ACTIVE ASSIGNMENT: build Oxgate, the whole town (walaby, 2026-12-22; written by Dave, the manager, 2026-12-22 08:12).** walaby asked for "a built oxgate"; the plan is drawn and checked, one block of Main is built, and the one-block limit Dave had set is off. What, in what order, and how: [the brief](docs/towns/oxgate_brief.md), "Building it". Done when the town in the plan is built. **The vertical slice comes first: Gully's to the corner and down Main, something walaby can play by 12:00 today.** One piece finishing starts the next, with no hold between them. All on the branch `oxgate/town`, nothing on main until walaby says. The Macs build what the town needs beside it, items 789 to 798 (systems only, nothing placed). For Oxgate, the pause on new buildings to 2 January is lifted too. The older stops are deleted (Dave, 2026-12-22).
 
