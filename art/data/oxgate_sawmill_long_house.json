@@ -1,135 +1,50 @@
 {
+  "bytes": 554228,
+  "triangles_drawn": 3362,
+  "surfaces_drawn": 3,
+  "triangles_solid": 1632,
+  "vertices_drawn": 6724,
+  "images": [
+    {
+      "size": [
+        1024,
+        1024
+      ],
+      "png_bytes": 172681,
+      "video_memory_rgba8_kb": 5461,
+      "video_memory_bc1_kb": 683
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ],
+    "wall": [
+      0.275,
+      0.366,
+      0.323
+    ]
+  },
   "model": "oxgate_sawmill_long_house",
   "file": "mods/base/models/oxgate_sawmill_long_house.glb",
-  "bytes": 614284,
   "blender": "5.3.0",
-  "built": "2026-12-22",
-  "build_seconds": 0.13,
-  "triangles": 10808,
+  "notes": "Sawmill Lane 2, the long low house: 20 x 8 m of rooms on one floor (24.6 x 12.4 m with the carport and slabs), tan brick to the sills and green-grey boards over it, a low roof that steps down over the bedrooms, a brick chimney up the front, a tin carport on the west end. Every room walkable: entry, living room, den, kitchen, bathroom, corridor, three bedrooms; doors at the front, the kitchen and the den. Floor 0.30. Zero in the middle of the walls on the ground, front to +z.",
+  "triangles_outside": 1605,
+  "triangles_inside": 1757,
+  "surfaces_outside": 2,
+  "tinted": "wall",
   "size_m": [
     24.577,
     13.2,
     6.2
   ],
-  "roles": [
-    "brick",
-    "cabinet",
-    "carpet",
-    "carpet_b",
-    "course",
-    "curtain",
-    "dark",
-    "door_b",
-    "door_f",
-    "door_in",
-    "glass",
-    "hivis",
-    "lap",
-    "lino",
-    "mint",
-    "panel",
-    "peach",
-    "pink",
-    "plant",
-    "plaster",
-    "post",
-    "quilt",
-    "quilt_b",
-    "quilt_c",
-    "roof",
-    "roof_b",
-    "rug",
-    "scrub",
-    "shade",
-    "sky",
-    "slab",
-    "sofa",
-    "sofa_b",
-    "steel",
-    "stone",
-    "tile",
-    "tin",
-    "toy",
-    "trim",
-    "trim_in",
-    "wall",
-    "white",
-    "wood",
-    "wood_b"
-  ],
-  "notes": "Sawmill Lane 2, the long low house: 20 x 8 m of rooms on one floor (24.6 x 12.4 m with the carport and slabs), tan brick to the sills and green-grey boards over it, a low roof that steps down over the bedrooms, a brick chimney up the front, a tin carport on the west end. Every room walkable: entry, living room, den, kitchen, bathroom, corridor, three bedrooms; doors at the front, the kitchen and the den. Floor 0.30. Zero in the middle of the walls on the ground, front to +z.",
-  "markers": [],
-  "parts": [
-    {
-      "name": "oxgate_sawmill_long_house",
-      "hangs_from": null,
-      "joint_m": [
-        0,
-        0,
-        0
-      ],
-      "lean_deg": 0.0,
-      "triangles": 8624,
-      "roles": [
-        "stone",
-        "carpet_b",
-        "carpet",
-        "lino",
-        "tile",
-        "plaster",
-        "panel",
-        "brick",
-        "mint",
-        "sky",
-        "pink",
-        "wall",
-        "glass",
-        "trim",
-        "curtain",
-        "door_f",
-        "steel",
-        "quilt",
-        "quilt_c",
-        "peach",
-        "door_b",
-        "roof",
-        "roof_b",
-        "slab",
-        "post",
-        "wood",
-        "plant",
-        "quilt_b",
-        "toy",
-        "tin",
-        "wood_b",
-        "hivis",
-        "sofa",
-        "dark",
-        "trim_in",
-        "door_in",
-        "rug",
-        "shade",
-        "scrub",
-        "white",
-        "sofa_b",
-        "cabinet",
-        "course",
-        "lap"
-      ]
-    },
-    {
-      "name": "solid-colonly",
-      "hangs_from": null,
-      "joint_m": [
-        0,
-        0,
-        0
-      ],
-      "lean_deg": 0.0,
-      "triangles": 2184,
-      "roles": [
-        "wall"
-      ]
-    }
-  ]
+  "built": "2026-12-22"
 }
