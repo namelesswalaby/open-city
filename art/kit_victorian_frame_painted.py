@@ -820,10 +820,11 @@ def build(only=None):
                           "the rooms are a part of their own, `inside`. Same solid shape as kit_victorian_frame.")
         oc.reset()
         small = png.replace("_sheet", "_far_sheet")
-        s.save(small, shrink=4)
+        s.save(small, shrink=4, wash={"walls boards": st["wall"], "gables fish-scale shingles": st["wall"]})      # one surface: the colour is in the picture
         k = model(s, p, True)
-        k.make(name + "_far", small, tints={"wall": st["wall"]})
-        op.export_painted(name + "_far", root, "The painted frame Victorian from far off: the same two roles, the same image a quarter the size. No solid shape.")
+        k.quads = [(pts, uv, t, "painted") for pts, uv, t, _ in k.quads]
+        k.make(name + "_far", small)
+        op.export_painted(name + "_far", root, "The painted frame Victorian from far off: one role, the same image a quarter the size with this painting's own wall colour in it. No solid shape.")
         oc.reset()
 
 
