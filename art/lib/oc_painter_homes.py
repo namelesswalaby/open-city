@@ -19,6 +19,7 @@ two always match; its one surface is "wall" too, so the same colour tints it.
 import json
 import math
 import os
+import re
 import sys
 import time
 
@@ -37,6 +38,14 @@ T, IT = 0.22, 0.12                             # the lane houses' walls: outer, 
 
 
 # ================================================================ paints
+# what the pieces are called on the guide a person repaints from: pictures by their first word, paints by their role
+CALL = {"winin": "window seen from indoors", "runs": "stains under a window", "open": "open door", "shut": "shut door", "cup": "kitchen cupboards", "cup1": "kitchen cupboard", "hob": "cooker top",
+        "stores": "shelves of stores", "seat": "sofa seat", "bed": "bed from above", "tub": "bath from above", "worktop": "worktop", "slide": "sliding barn door", "trellis": "climbing roses", "roses": "rose bush", "soldier": "bricks over a window", "win": "window"}
+ROLES = {"wall": "house wall", "wall_b": "house wall second colour", "wall_g": "gable wall", "siding": "house wall", "door_f": "front door", "door_b": "back door", "door_in": "indoor door", "floor": "floorboards",
+         "lino": "lino", "tile": "bathroom tiles", "trim": "outside trim", "trim_in": "indoor trim", "stone": "stonework", "roof": "roof"}
+SIDES = {(0, 1): "front", (0, -1): "back", (-1, 0): "left side", (1, 0): "right side"}
+
+
 class Patch(op.Region):
     """A piece that also meets itself top to bottom."""
 
@@ -1460,26 +1469,70 @@ class Painting:
             spot[0] += w + gap
         return at
 
+    @staticmethod
+    def _fits(want, size):
+        """Whether op.Sheet will find room for pieces of these sizes, its gutters and all (its own first try)."""
+        g, used = 2 * op.GUTTER, [0] * (size // 8)
+        for w, h in sorted(((-(-(w + g) // 8), -(-(h + g) // 8)) for w, h in want), key=lambda c: (-c[1], -c[0])):
+            if w > len(used):
+                return False
+            y, x = min((max(used[x:x + w]), x) for x in range(len(used) - w + 1))
+            used[x:x + w] = [y + h] * w
+            if (y + h) * 8 > size:
+                return False
+        return True
+
+    def _call(self, key):
+        """What a piece is, in plain words, for whoever repaints it by hand."""
+        if key[0] == "@":
+            k = re.split("[;|~]", key[1:])[0]
+            if re.fullmatch("p[0-9]+", k):
+                f = self.specs[key]["paint"]
+                k = next((n for n in getattr(f, "__code__", None).co_names if n not in ("h", "self", "colours", "op", "m", "np")), "picture") if hasattr(f, "__code__") else "picture"
+            word = re.match("[a-z]*[0-9]?", k.replace("_", " "))[0]
+            if re.match("win[0-9.]", k):
+                word = "win"
+            what = CALL.get(word) or CALL.get(word.rstrip("0123456789")) or re.sub("[0-9.]+", " ", k.replace("_", " "))
+            if what == "window":
+                n = next(c[4] for c in self.cells if c[2] == key)
+                what += " " + SIDES.get((int(round(n[0])), int(round(n[2]))), "")
+            return what
+        role, how = key.split("~")
+        what = ROLES.get(role) or re.sub(" b$", " 2", re.sub(" c$", " 3", role.replace("_", " ")))
+        mode = self.specs[key]["mode"]
+        return what + {"room": " room wall", "tile": " ceiling" if how == "ceiling" else " repeats both ways", "strip": " long edge"}.get(mode, " small faces" if how == "plain" else " " + how)
+
     def _sheet(self):
-        used = {k: self.specs[k] for k in dict.fromkeys(c[2] for c in self.cells)}
-        f = 1.6
-        while True:
-            at = self._pack({k: (max(8, int(round(s["mw"] * s["px"] * f))), max(s.get("tall", 8), int(round(s["mh"] * s["px"] * f)))) for k, s in used.items()}, self.size, 6)
-            if at:
-                break
-            f *= 0.98
+        used = {k: self.specs[k] for k in sorted({c[2] for c in self.cells})}
+        self.png = os.path.join(oc.ROOT, "art", "data", self.name + "_sheet.png")
+        names, old = {}, {}
+        for k in used:
+            n = re.sub(" +", " ", re.sub("[^a-z0-9 ]", " ", self._call(k).lower())).strip()
+            names[k] = next(m for m in [n] + ["%s %d" % (n, i) for i in range(2, 999)] if m not in names.values())
+        if os.path.exists(op.layout_of(self.png)):
+            with open(op.layout_of(self.png), encoding="utf-8") as f:
+                old = json.load(f)
+            old = {q["name"]: tuple(q["rect"][2:]) for q in old["pieces"]} if old["size"][0] == self.size else {}
+
+        def sizes(f):
+            return {k: (max(8, int(round(s["mw"] * s["px"] * f))), max(s.get("tall", 8), int(round(s["mh"] * s["px"] * f)))) for k, s in used.items()}
+        steps = [1.6 * 0.98 ** i for i in range(120)]
+        same = [sum(old.get(names[k]) == v for k, v in sizes(f).items()) for f in steps] if old else [0]
+        first = same.index(max(same)) if max(same) > len(used) * 0.6 else 0     # as fine as last time, so nothing moves under a painting by hand
+        f = next(f for f in steps[first:] if self._fits(sizes(f).values(), self.size))
         self.sheet, self.dens = op.Sheet(self.size, self.size, ss=4 if self.size < 1000 else 3, seed=self.seed), f
-        for k, (x, y, w, h) in at.items():
+        for k, (w, h) in sizes(f).items():
             s = used[k]
-            r = Patch(self.sheet, x, y, w, h, s["mw"], s["mh"], s["mode"] in ("tile", "room"))
+            r = Patch(self.sheet, w, h, s["mw"], s["mh"], s["mode"] in ("tile", "room"))
             r.rng = np.random.default_rng([self.seed, sum(ord(c) * (i + 1) for i, c in enumerate(k))])
             r.px[:] = 0.5
             s["paint"](r)
             np.clip(r.px, 0, 1, out=r.px)
-            self.sheet.placed.append((r, 6))
-            s["at"] = (x, y, w, h)
-        self.png = os.path.join(oc.ROOT, "art", "data", self.name + "_sheet.png")
+            r.wrap, r.name, s["piece"] = False, names[k], r            # (it repeats by being cut at its edge, not by running off the sheet)
+            self.sheet.pieces.append(r)
         self.sheet.save(self.png)
+        for k in used:
+            used[k]["at"] = used[k]["piece"].rect
 
     def _uv(self, key, uv):
         s = self.specs[key]
@@ -1598,7 +1651,7 @@ class Painting:
         bpy.data.objects.remove(self.seen.obj)
         self.solid.finish()
         self.solid.obj.data.materials.clear()
-        image = bpy.data.images.load(self.png)
+        image = bpy.data.images.load(self.sheet.hand or self.png)
         outside = self._object(self.name, 1, image)
         inside = self._object("inside", 2, image) if any(c[3] == 2 for c in self.cells) else None
         rec = op.export_painted(self.name, oc.ROOT, notes)
@@ -1790,8 +1843,7 @@ class Painting:
                 got[miss] = np.median(got[~miss], axis=0) * 0.25 if (~miss).any() else 0.05
             got = np.clip(got, 0, 1).reshape(hh, 2, w, 2, 3).mean(axis=(1, 3))
             img[y:y + hh, x:x + w] = srgb(got)
-            img[y:y + hh, x + w:x + w + 2] = img[y:y + hh, x + w - 1:x + w]
-            img[y + hh:y + hh + 2, x:x + w] = img[y + hh - 1:y + hh, x:x + w]
+            img[max(0, y - 2):y + hh + 2, max(0, x - 2):x + w + 2] = np.pad(img[y:y + hh, x:x + w], ((min(y, 2), min(2, S - y - hh)), (min(x, 2), min(2, S - x - w)), (0, 0)), mode="edge")
             j = len(verts)
             verts += [(c[0], -c[2], c[1]) for c in p]
             t = np.stack([(x + np.clip((q[:, 0] - l[0]) / (h[0] - l[0]) * w, 0.5, w - 0.5)) / S, 1 - (y + hh - np.clip((q[:, 1] - l[1]) / (h[1] - l[1]) * hh, 0.5, hh - 0.5)) / S], axis=1)

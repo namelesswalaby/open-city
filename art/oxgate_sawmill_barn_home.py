@@ -31,7 +31,7 @@ COLOURS = {
     "sofa_b": "#58707a", "quilt": "#a4483c", "quilt_b": "#e3d9bd", "rug": "#3f5a5c", "rug_b": "#a3603c", "curtain": "#d8cdb0", "shade": "#f3e3ba", "orange": "#d0662a", "blue": "#3f6f94", "clay": "#b5765a", "plant": "#4f6b45",
 }
 h = Home("oxgate_sawmill_barn_home", COLOURS, {"wall": ("battens", 0.5), "wall_b": ("battens", 0.5), "roof": "tin", "tin": ("seams", 0.5), "roof_rib": "tin", "stone": "rubble", "slab": "concrete", "plaster": ("room", "paint"),
-         "board": ("room", "board"), "board_b": "planks", "door_f": ("boards", 0.24), "door_in": "wood", "clay": "", "blue": ""}, tint=("wall",), seed=1911, size=1024)
+         "board": ("room", "board"), "board_b": "planks", "door_f": ("boards", 0.24), "door_in": "wood", "clay": "", "blue": ""}, tint=("wall",), seed=1911, size=1024, far_tint=False)
 W, E, N, S = -5.0, 5.0, -7.5, 7.5
 FY, C1, UP = 0.20, 3.25, 3.50
 IW, HX, BZ = -1.5, 1.0, -4.5                                # the rooms behind the workshop; the kitchen's east wall; the washroom's front
