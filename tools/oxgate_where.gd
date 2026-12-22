@@ -91,7 +91,7 @@ func run() -> void:
 	if own.size() > 0:
 		cam.far = own[0].far
 		cam.fov = own[0].fov
-	cam.look_at_from_position(main.ground(Vector3(at.x, 0, at.y)) + Vector3.UP * 12.0, main.ground(Vector3(look.x, 0, look.y)))
+	cam.look_at_from_position(main.ground(Vector3(at.x, 0, at.y)) + Vector3.UP * float(_arg("--height", "12")), main.ground(Vector3(look.x, 0, look.y)))
 	cam.current = true
 	vp = get_viewport().get_viewport_rid()
 	RenderingServer.viewport_set_measure_render_time(vp, true)

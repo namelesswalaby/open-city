@@ -15,6 +15,8 @@ extends Node
 ## --farcar-break=keep (core/far_car.gd): the far mesh is kept whatever happens: FC2 to FC5 must FAIL.
 ## --farcar-break=nohurt: the host never hurts the car (FC5 must FAIL, on the host and the guest:
 ## a car at full health is no proof that hurt drops the far mesh).
+## FC7: cars of one model in one paint share one mesh, and no frame spends more than MELT_MOST melting one.
+## --farcar-break=alone: each car melts its own, all at once, as before Windows 695 (FC7 must FAIL).
 ## --farcar-break=apart: each part ends by its own distance instead (FC1 must FAIL).
 ## --farcar-kind=pickup: only cars whose id holds that word.
 ## FC1 holds every standing sedan to it: all of them must take the far mesh, not half.
@@ -23,6 +25,7 @@ const FarCar := preload("res://core/far_car.gd")
 
 const HURT_AFTER := 25.0         # guest: seconds after it joins that the host hurts every standing car
 const SETTLE := 10.0             # FC1: seconds every standing sedan is given to take its far mesh
+const MELT_MOST := 3000          # microseconds: MELT_USEC and the one part that runs over it
 static var NO_HURT := "--farcar-break=nohurt" in OS.get_cmdline_user_args()
 
 var main: Node
@@ -88,6 +91,19 @@ func run(m: Node) -> void:
 	if car == null:
 		_end("FC1 no car took its far mesh")
 		return
+	# FC7: the melting
+	var twin = FarCar.new(car)
+	var frames := 0
+	while twin.far == null and frames < 600:
+		twin._build()
+		frames += 1
+		await get_tree().process_frame
+	var one: bool = twin.far != null and twin.far.mesh == car.far_car.far.mesh
+	print("FARCAR FC7: a second car like it shares its mesh: %s, in %d frame(s); the most a frame spent melting: %.1f ms" % [one, frames, FarCar.worst / 1000.0])
+	if not one or frames > 1 or FarCar.worst > MELT_MOST:
+		failed.append("FC7 shared %s, %.1f ms in a frame" % [one, FarCar.worst / 1000.0])
+	if twin.far != null:
+		twin.far.free()
 	# FC2: lit
 	await _hold(car, "lights_on", true, 0.3)      # (held each frame: the host puts a parked car's lamps out itself)
 	_expect("FC2 lights on", car, false)

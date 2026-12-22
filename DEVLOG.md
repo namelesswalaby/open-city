@@ -80659,6 +80659,22 @@ What casts the sun's shadows was counted too, 645 draws: buildings 427, cars 136
 
 **Not verified.** Frame time: 71 frames a second before and 80 after in one run each, which is too few to say. The change shows on every edge of the region, and only the edge near Oxgate was photographed. Whether a tile can be seen to change as you drive up to it was not watched.
 
+## Windows 695 (2026-12-22 13:53): a parked car's far shape is shared, and no longer costs a frame
+
+*Written by Claude, on the PC.*
+
+**What changed.** A parked car becomes one plain mesh past 30 m (item 799). Making that mesh took 12.6 ms in one frame, and every car made its own, so driving up to a row of parked cars dropped frames. Now cars of one model in one paint share one mesh, which takes 0.2 ms, and the first is melted a few parts a frame, all the cars together within about 1 ms. Until it is done the car is drawn whole. A mesh made with wet paint is not shared with dry cars.
+
+**Tried and left out: one mesh for far moving cars.** Dave asked for a car the traffic drives to become one mesh past 65 m, with its lamps shining. It was built and passed its check, then switched on and off in one run, three times each way, on a Port Accord street from 8 m and from 95 m, at 13:00 and 22:00. By day the street went from 2,310 to 2,350 draws down to about 2,095 in two of three pairs, and rose in the third. From 95 m it saved 70 to 220. Only one to eight traffic cars were far enough off and of the two models that can do it. Frame, processor and card times moved both ways by more than any gain. The painted sedan has half the surfaces, which halves what is left to save. So a moving car stays whole.
+
+**Verified.** `FARCAR: PASS` on a host, on a guest and for the pickup alone. Its new part, FC7, finds a second car taking the first one's mesh and 1.1 ms the most any frame spent melting. The new fault `alone` fails, and so do `keep`, `apart` and `nohurt`. A pickup photographed from 26 to 34 m and back is whole at every step, and the parked cars on Main keep their own colours. Load check: fixed=311 roaming=77.
+
+**The check changed.** FC7 is new. Stricter.
+
+**Not verified.** The dropped frames themselves were not timed while driving; the 12.6 ms is one car's melting timed alone.
+
+**Next for the painted cars.** The place to load a model's own far shape is marked in `core/far_car.gd`; it waits for the mask (item 833).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:19 when written, to Dave, asked whether all the walk-in shops on Main should get real glass, after seeing a painted window beside a real one: "Yes, all of them".

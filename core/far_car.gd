@@ -13,6 +13,10 @@ extends RefCounted
 ##
 ## The moment the car is driven, hurt or lit the far mesh is dropped and the parts are drawn at
 ## every distance again; a hurt car never goes back (its dents and lost parts are its own).
+## Melting the parts into one mesh takes about 13 ms (Windows 695), so cars of one model in one paint share one
+## mesh, and the first is melted a few parts a frame, all the cars together within MELT_USEC. Until it is done the
+## car is drawn whole. (A car the traffic drives stays whole at every distance: tried with Windows 695, it saved
+## 100 to 250 draws of 2,300 and no time that could be measured.)
 ##
 ##     const FarCar := preload("res://core/far_car.gd")
 ##     var far := FarCar.new(vehicle)          # once, after its figure is built and its wheels hung
@@ -24,6 +28,7 @@ extends RefCounted
 const Look := preload("res://core/look.gd")
 
 const FROM := 30.0            # metres from the camera: past this a standing car is one mesh
+const MELT_USEC := 1000        # microseconds a frame, for all the cars together, spent melting parts into one mesh
 const MARGIN := 2.0           # the hysteresis either side of FROM (both sides use the same)
 const STILL_FOR := 1.0        # seconds a car must not have moved before it is called standing
 const STILL_BY := 0.02        # metres it may move in that time and still be standing
@@ -42,6 +47,11 @@ void fragment() {
 
 static var _material: ShaderMaterial
 static var break_apart := "--farcar-break=apart" in OS.get_cmdline_user_args()      # (each part ends by its own distance, as before Windows 691: between 28 and 32 m a car can be drawn as neither)
+static var break_alone := "--farcar-break=alone" in OS.get_cmdline_user_args()      # (each car melts its own mesh, all at once, as before Windows 695)
+static var _shapes := {}            # a model in its colours -> its one mesh
+static var _frame := -1             # the frame `_spent` counts
+static var _spent := 0
+static var worst := 0               # the most microseconds a frame spent melting (tools/far_car.gd)
 static var break_keep := "--farcar-break=keep" in OS.get_cmdline_user_args()
 
 var car: Node3D
@@ -50,6 +60,7 @@ var parts: Array = []               # [GeometryInstance3D, its own range end, it
 var on := false                     # the far mesh is in use (the parts end at FROM)
 var spoilt := false                 # hurt: never again
 var _still := 0.0
+var _work = null                    # the mesh being melted: {key, todo, v, n, c, f, i, back}
 var _last := Vector3.INF
 var swaps := 0                      # how many times it went to or from the far mesh (tools/far_car.gd)
 
@@ -78,6 +89,8 @@ func step(delta: float, standing: bool, hurt: bool) -> void:
 	else:
 		_still += delta
 	var want := not spoilt and (standing or break_keep) and _still >= STILL_FOR
+	if not want:
+		_work = null
 	if on and not want and not break_keep:
 		_off()
 	elif want and not on:
@@ -87,6 +100,8 @@ func step(delta: float, standing: bool, hurt: bool) -> void:
 func _on() -> void:
 	if far == null:
 		_build()
+		if _work != null:               # (not all melted yet: again next frame)
+			return
 		if far == null:
 			spoilt = true
 			return
@@ -117,75 +132,141 @@ func _off() -> void:
 
 ## The car's own parts as one mesh, each corner painted its part's colour, in the car's own space.
 ## Parts that are hidden (lost) or end nearer than FROM (a cab's inside, the "near" of a figure) are
-## left out: they are not seen from there anyway.
+## left out: they are not seen from there anyway. Leaves `_work` set while there is more to melt.
+## (The place for a model's own far shape, a "<name>_far.glb" beside it, is before the melting, once the
+## game can tint it by its corners' mask: item 833.)
 func _build() -> void:
+	if _work == null:
+		_begin()
+		if _work == null:
+			return
+	if _frame != Engine.get_process_frames():
+		_frame = Engine.get_process_frames()
+		_spent = 0
+	var known: Mesh = null if break_alone else _shapes.get(_work["key"])
+	while known == null and not (_work["todo"] as Array).is_empty():
+		if _spent >= MELT_USEC and not break_alone:
+			return
+		var t := Time.get_ticks_usec()
+		_melt(_work["todo"].pop_back())
+		_spent += Time.get_ticks_usec() - t
+		worst = maxi(worst, _spent)
+	if known == null:
+		if _work["v"].is_empty():
+			_work = null
+			return
+		known = _mesh_of(_work)
+		_shapes[_work["key"]] = known
+	_work = null
+	far = MeshInstance3D.new()
+	far.name = "FarCar"
+	far.mesh = known
+	far.visibility_range_begin = FROM
+	far.visibility_range_begin_margin = MARGIN
+	far.visible = false
+	car.add_child(far)
+
+
+## Which parts there are to melt, and the name their mesh is shared by: the model, and each part's paint.
+func _begin() -> void:
 	var figure: Node3D = car.get("figure")
 	if figure == null:
 		return
-	var verts := PackedVector3Array()
-	var normals := PackedVector3Array()
-	var colours := PackedColorArray()
-	var feel := PackedVector2Array()
-	var indices := PackedInt32Array()
-	var to_car: Transform3D = car.global_transform.affine_inverse()
-	var dict: Dictionary = figure.get("parts")
-	for n in dict.values():
+	parts = []
+	var key := str(car.get("def_id"))
+	var todo: Array = []             # [part, surface]
+	for n in (figure.get("parts") as Dictionary).values():
 		var mi := n as MeshInstance3D
 		if mi == null or mi.mesh == null or not mi.is_inside_tree():
 			continue
 		var end := mi.visibility_range_end
 		parts.append([mi, end, mi.visibility_range_end_margin])
-		if not mi.is_visible_in_tree() or (end > 0.0 and end < FROM):
+		var seen := mi.is_visible_in_tree() and not (end > 0.0 and end < FROM)
+		key += "|" if seen else "|-"
+		if not seen:
 			continue
-		var xf: Transform3D = to_car * mi.global_transform
 		for i in mi.mesh.get_surface_count():
-			var m: Material = mi.get_surface_override_material(i)
-			if m == null:
-				m = mi.mesh.surface_get_material(i)
-			var c := Color.GRAY
-			var f := Vector2(0.7, 0.0)
-			if m is ShaderMaterial and m.get_shader_parameter("rough") != null:
-				f = Vector2(float(m.get_shader_parameter("rough")), float(m.get_shader_parameter("metal")) if m.get_shader_parameter("metal") != null else 0.0)
-			if m is ShaderMaterial and m.get_shader_parameter("albedo") is Color:
-				c = m.get_shader_parameter("albedo")
-			elif m is BaseMaterial3D:
-				c = (m as BaseMaterial3D).albedo_color
-			if c.a < 1.0:           # glass: what is seen through it from outside is mostly the dark inside
-				c = c.lerp(Color(0.16, 0.19, 0.22), 1.0 - c.a)
-			c = c.srgb_to_linear()
-			c.a = 1.0
-			var arrays: Array = mi.mesh.surface_get_arrays(i)
-			var sv: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-			var sn = arrays[Mesh.ARRAY_NORMAL]
-			var first := verts.size()
-			for v in sv.size():
-				verts.append(xf * sv[v])
-				normals.append((xf.basis * sn[v]).normalized() if sn != null and v < sn.size() else Vector3.UP)
-				colours.append(c)
-				feel.append(f)
-			var si = arrays[Mesh.ARRAY_INDEX]
-			if si != null and si.size() > 0:
-				for k in si:
-					indices.append(first + k)
-			else:
-				for v in sv.size():
-					indices.append(first + v)
-	if verts.is_empty():
+			var m := _material_of(mi, i)
+			key += "%s%.1f" % [_paint_of(m).to_html(), _feel_of(m).x]      # (paint is glossier in the wet: core/car_lights.gd)
+			todo.append([mi, i])
+	_work = {"key": key, "todo": todo, "v": PackedVector3Array(), "n": PackedVector3Array(), "c": PackedColorArray(),
+		"f": PackedVector2Array(), "i": PackedInt32Array(), "back": car.global_transform.affine_inverse()}
+
+
+static func _material_of(mi: MeshInstance3D, i: int) -> Material:
+	var m := mi.get_surface_override_material(i)
+	return m if m != null else mi.mesh.surface_get_material(i)
+
+
+static func _paint_of(m: Material) -> Color:
+	if m is ShaderMaterial and m.get_shader_parameter("albedo") is Color:
+		return m.get_shader_parameter("albedo")
+	return (m as BaseMaterial3D).albedo_color if m is BaseMaterial3D else Color.GRAY
+
+
+## How rough and how much a metal.
+static func _feel_of(m: Material) -> Vector2:
+	if m is ShaderMaterial and m.get_shader_parameter("rough") != null:
+		return Vector2(float(m.get_shader_parameter("rough")), float(m.get_shader_parameter("metal")) if m.get_shader_parameter("metal") != null else 0.0)
+	return Vector2(0.7, 0.0)
+
+
+## One surface of one part, into the work.
+func _melt(piece: Array) -> void:
+	var mi: MeshInstance3D = piece[0]
+	if not is_instance_valid(mi) or mi.mesh == null:
 		return
+	var xf: Transform3D = _work["back"] * mi.global_transform
+	var m := _material_of(mi, piece[1])
+	var f := _feel_of(m)
+	var c := _paint_of(m)
+	if c.a < 1.0:           # glass: what is seen through it from outside is mostly the dark inside
+		c = c.lerp(Color(0.16, 0.19, 0.22), 1.0 - c.a)
+	c = c.srgb_to_linear()
+	c.a = 1.0
+	var arrays: Array = mi.mesh.surface_get_arrays(piece[1])
+	var sv: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var sn = arrays[Mesh.ARRAY_NORMAL]
+	var verts: PackedVector3Array = xf * sv
+	var normals := PackedVector3Array()
+	var colours := PackedColorArray()
+	var feel := PackedVector2Array()
+	normals.resize(sv.size())
+	colours.resize(sv.size())
+	feel.resize(sv.size())
+	normals.fill(Vector3.UP)
+	colours.fill(c)
+	feel.fill(f)
+	if sn != null:
+		for v in mini(sn.size(), sv.size()):
+			normals[v] = (xf.basis * sn[v]).normalized()
+	var first: int = _work["v"].size()
+	var indices := PackedInt32Array()
+	var si = arrays[Mesh.ARRAY_INDEX]
+	if si != null and si.size() > 0:
+		indices.resize(si.size())
+		for k in si.size():
+			indices[k] = first + si[k]
+	else:
+		indices.resize(sv.size())
+		for v in sv.size():
+			indices[v] = first + v
+	_work["v"] += verts            # (written back: a packed array held in a dictionary drops what is appended to a copy)
+	_work["n"] += normals
+	_work["c"] += colours
+	_work["f"] += feel
+	_work["i"] += indices
+
+
+static func _mesh_of(work: Dictionary) -> ArrayMesh:
 	var arrays: Array = []
 	arrays.resize(Mesh.ARRAY_MAX)
-	arrays[Mesh.ARRAY_VERTEX] = verts
-	arrays[Mesh.ARRAY_NORMAL] = normals
-	arrays[Mesh.ARRAY_COLOR] = colours
-	arrays[Mesh.ARRAY_TEX_UV] = feel
-	arrays[Mesh.ARRAY_INDEX] = indices
+	arrays[Mesh.ARRAY_VERTEX] = work["v"]
+	arrays[Mesh.ARRAY_NORMAL] = work["n"]
+	arrays[Mesh.ARRAY_COLOR] = work["c"]
+	arrays[Mesh.ARRAY_TEX_UV] = work["f"]
+	arrays[Mesh.ARRAY_INDEX] = work["i"]
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	mesh.surface_set_material(0, material())
-	far = MeshInstance3D.new()
-	far.name = "FarCar"
-	far.mesh = mesh
-	far.visibility_range_begin = FROM
-	far.visibility_range_begin_margin = MARGIN
-	far.visible = false
-	car.add_child(far)
+	return mesh
