@@ -1,61 +1,40 @@
 {
+  "bytes": 126492,
+  "triangles_drawn": 226,
+  "surfaces_drawn": 2,
+  "triangles_solid": 0,
+  "vertices_drawn": 452,
+  "images": [
+    {
+      "size": [
+        1024,
+        512
+      ],
+      "png_bytes": 104414,
+      "video_memory_rgba8_kb": 2731,
+      "video_memory_bc1_kb": 341
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ],
+    "face": [
+      0.847,
+      0.791,
+      0.638
+    ]
+  },
   "model": "oxgate_main_signs_10st",
   "file": "mods/base/models/oxgate_main_signs_10st.glb",
-  "bytes": 372156,
-  "blender": "5.3.1",
-  "built": "2026-12-22",
-  "build_seconds": 0.03,
-  "triangles": 6768,
-  "size_m": [
-    36.4,
-    28.375,
-    6.8
-  ],
-  "roles": [
-    "brown",
-    "face",
-    "glass",
-    "green",
-    "navy",
-    "plum",
-    "red",
-    "sill",
-    "wall_paint"
-  ],
-  "notes": "Oxgate, Fifth Street, on the green, 10st: the names over its shops, west to east: Green Side Ice Cream, Sketch Artist, Law Books.",
-  "markers": [],
-  "parts": [
-    {
-      "name": "oxgate_main_signs_10st",
-      "hangs_from": null,
-      "joint_m": [
-        0,
-        0,
-        0
-      ],
-      "lean_deg": 0.0,
-      "triangles": 6768,
-      "roles": [
-        "red",
-        "face",
-        "green",
-        "brown",
-        "sill",
-        "glass",
-        "wall_paint"
-      ]
-    },
-    {
-      "name": "solid-colonly",
-      "hangs_from": null,
-      "joint_m": [
-        0,
-        0,
-        0
-      ],
-      "lean_deg": 0.0,
-      "triangles": 0,
-      "roles": []
-    }
-  ]
+  "blender": "5.3.0",
+  "notes": "Oxgate, Fifth Street, on the green, 10st: the names over its shops, west to east: Green Side Ice Cream, Sketch Artist, Law Books. Painted: art/lib/oc_painter_signs.py."
 }

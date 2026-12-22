@@ -1,0 +1,23 @@
+{"size": [1024, 832], "pieces": [
+{"name": "red paint", "rect": [984, 712, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "Textbooks Bought Back sign", "rect": [8, 616, 1008, 78], "wrap": false, "metres": [11.09, 0.86]},
+{"name": "iron paint", "rect": [1008, 736, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "green paint", "rect": [1008, 712, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "Old Main Copies sign", "rect": [112, 120, 862, 89], "wrap": false, "metres": [8.285, 0.86]},
+{"name": "gold paint", "rect": [984, 784, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "brown paint", "rect": [1008, 760, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "Pizza By The Acre sign", "rect": [8, 712, 959, 89], "wrap": false, "metres": [9.22, 0.86]},
+{"name": "Pizza By The Acre hanging board", "rect": [712, 344, 89, 83], "wrap": false, "metres": [0.86, 0.8]},
+{"name": "zinc paint", "rect": [984, 736, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "Suds sign", "rect": [600, 232, 327, 89], "wrap": false, "metres": [3.143, 0.86]},
+{"name": "plum paint", "rect": [984, 760, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "Pearl Tea sign", "rect": [8, 232, 570, 89], "wrap": false, "metres": [5.48, 0.86]},
+{"name": "Pearl Tea hanging board", "rect": [824, 344, 89, 83], "wrap": false, "metres": [0.86, 0.8]},
+{"name": "Bikes, Locks, Bolt Cutters sign", "rect": [112, 8, 749, 89], "wrap": false, "metres": [7.2, 0.86]},
+{"name": "back board paint", "rect": [1008, 784, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "College Avenue Books sign", "rect": [8, 496, 1008, 102], "wrap": false, "metres": [10.623, 1.08]},
+{"name": "College Avenue Books hanging board", "rect": [496, 344, 89, 83], "wrap": false, "metres": [0.86, 0.8]},
+{"name": "side window, blind half down", "rect": [608, 344, 84, 132], "wrap": false, "metres": [1.36, 2.13]},
+{"name": "side window", "rect": [8, 8, 84, 132], "wrap": false, "metres": [1.36, 2.13]},
+{"name": "Textbooks painted on the brick", "rect": [8, 344, 465, 93], "wrap": false, "metres": [9.3, 1.85]}
+]}

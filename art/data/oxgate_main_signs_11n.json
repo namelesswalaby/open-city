@@ -1,63 +1,40 @@
 {
+  "bytes": 205292,
+  "triangles_drawn": 314,
+  "surfaces_drawn": 2,
+  "triangles_solid": 0,
+  "vertices_drawn": 632,
+  "images": [
+    {
+      "size": [
+        1024,
+        1024
+      ],
+      "png_bytes": 175495,
+      "video_memory_rgba8_kb": 5461,
+      "video_memory_bc1_kb": 683
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ],
+    "face": [
+      0.847,
+      0.791,
+      0.638
+    ]
+  },
   "model": "oxgate_main_signs_11n",
   "file": "mods/base/models/oxgate_main_signs_11n.glb",
-  "bytes": 1058296,
-  "blender": "5.3.1",
-  "built": "2026-12-22",
-  "build_seconds": 0.07,
-  "triangles": 19416,
-  "size_m": [
-    75.231,
-    25.135,
-    6.693
-  ],
-  "roles": [
-    "brown",
-    "face",
-    "glass",
-    "green",
-    "navy",
-    "plum",
-    "red",
-    "sill",
-    "wall_paint"
-  ],
-  "notes": "Oxgate, Main Street, 11n, the north side: the names over its shops, west to east: Bail Bonds, Judged By A Machine?, Notary & Passport Photos, Courthouse Cafe, Pennington Used Books.",
-  "markers": [],
-  "parts": [
-    {
-      "name": "oxgate_main_signs_11n",
-      "hangs_from": null,
-      "joint_m": [
-        0,
-        0,
-        0
-      ],
-      "lean_deg": 0.0,
-      "triangles": 19416,
-      "roles": [
-        "red",
-        "face",
-        "green",
-        "brown",
-        "navy",
-        "plum",
-        "wall_paint",
-        "sill",
-        "glass"
-      ]
-    },
-    {
-      "name": "solid-colonly",
-      "hangs_from": null,
-      "joint_m": [
-        0,
-        0,
-        0
-      ],
-      "lean_deg": 0.0,
-      "triangles": 0,
-      "roles": []
-    }
-  ]
+  "blender": "5.3.0",
+  "notes": "Oxgate, Main Street, 11n, the north side: the names over its shops, west to east: Bail Bonds, Judged By A Machine?, Notary & Passport Photos, Courthouse Cafe, Pennington Used Books. Painted: art/lib/oc_painter_signs.py."
 }

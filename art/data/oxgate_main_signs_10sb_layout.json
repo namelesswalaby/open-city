@@ -1,0 +1,6 @@
+{"size": [1024, 128], "pieces": [
+{"name": "red paint", "rect": [904, 8, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "Boots & Belts sign", "rect": [8, 8, 764, 89], "wrap": false, "metres": [7.35, 0.86]},
+{"name": "Boots & Belts hanging board", "rect": [792, 8, 89, 83], "wrap": false, "metres": [0.86, 0.8]},
+{"name": "iron paint", "rect": [928, 8, 8, 8], "wrap": false, "metres": [0.08, 0.08]}
+]}

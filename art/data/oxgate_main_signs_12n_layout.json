@@ -1,0 +1,22 @@
+{"size": [1024, 960], "pieces": [
+{"name": "red paint", "rect": [56, 944, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "Cunningham Coins & Stamps sign", "rect": [8, 392, 738, 112], "wrap": false, "metres": [7.1, 1.08]},
+{"name": "green paint", "rect": [152, 944, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "Kovacs Eyeglasses sign", "rect": [8, 8, 749, 112], "wrap": false, "metres": [7.2, 1.08]},
+{"name": "iron paint", "rect": [8, 944, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "Kovacs Eyeglasses hanging board", "rect": [848, 160, 89, 83], "wrap": false, "metres": [0.86, 0.8]},
+{"name": "brown paint", "rect": [104, 944, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "Bramwell Hardware sign", "rect": [8, 520, 959, 89], "wrap": false, "metres": [9.22, 0.86]},
+{"name": "gold paint", "rect": [176, 944, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "Bramwell Hardware hanging board", "rect": [736, 160, 89, 83], "wrap": false, "metres": [0.86, 0.8]},
+{"name": "navy paint", "rect": [128, 944, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "Davenport Physical Therapy sign", "rect": [8, 752, 1008, 76], "wrap": false, "metres": [11.4, 0.86]},
+{"name": "plum paint", "rect": [80, 944, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "McAllister Title & Tax sign", "rect": [8, 136, 707, 112], "wrap": false, "metres": [6.8, 1.08]},
+{"name": "Aldridge Watches sign", "rect": [8, 264, 749, 112], "wrap": false, "metres": [7.2, 1.08]},
+{"name": "back board paint", "rect": [32, 944, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "OXGATE FIRST NATIONAL sign", "rect": [8, 848, 1008, 79], "wrap": false, "metres": [10.972, 0.86]},
+{"name": "side window", "rect": [776, 8, 84, 132], "wrap": false, "metres": [1.36, 2.13]},
+{"name": "side window, blind down", "rect": [880, 8, 84, 132], "wrap": false, "metres": [1.36, 2.13]},
+{"name": "Cunningham painted on the brick", "rect": [8, 632, 570, 103], "wrap": false, "metres": [11.4, 2.063]}
+]}

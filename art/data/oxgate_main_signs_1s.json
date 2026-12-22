@@ -1,63 +1,40 @@
 {
+  "bytes": 218880,
+  "triangles_drawn": 324,
+  "surfaces_drawn": 2,
+  "triangles_solid": 0,
+  "vertices_drawn": 652,
+  "images": [
+    {
+      "size": [
+        1024,
+        896
+      ],
+      "png_bytes": 188220,
+      "video_memory_rgba8_kb": 4779,
+      "video_memory_bc1_kb": 597
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ],
+    "face": [
+      0.847,
+      0.791,
+      0.638
+    ]
+  },
   "model": "oxgate_main_signs_1s",
   "file": "mods/base/models/oxgate_main_signs_1s.glb",
-  "bytes": 665172,
-  "blender": "5.3.1",
-  "built": "2026-12-22",
-  "build_seconds": 0.05,
-  "triangles": 12144,
-  "size_m": [
-    78.4,
-    22.625,
-    8.184
-  ],
-  "roles": [
-    "brown",
-    "face",
-    "glass",
-    "green",
-    "navy",
-    "plum",
-    "red",
-    "sill",
-    "wall_paint"
-  ],
-  "notes": "Oxgate, Main Street, 1s, the south side: the names over its shops, west to east: Futons, Cell Repair, Buffet, Bridal Alterations, Hearing Aids, Sub Shop, Fabric & Yarn, Tanning.",
-  "markers": [],
-  "parts": [
-    {
-      "name": "oxgate_main_signs_1s",
-      "hangs_from": null,
-      "joint_m": [
-        0,
-        0,
-        0
-      ],
-      "lean_deg": 0.0,
-      "triangles": 12144,
-      "roles": [
-        "navy",
-        "face",
-        "plum",
-        "red",
-        "green",
-        "brown",
-        "sill",
-        "glass",
-        "wall_paint"
-      ]
-    },
-    {
-      "name": "solid-colonly",
-      "hangs_from": null,
-      "joint_m": [
-        0,
-        0,
-        0
-      ],
-      "lean_deg": 0.0,
-      "triangles": 0,
-      "roles": []
-    }
-  ]
+  "blender": "5.3.0",
+  "notes": "Oxgate, Main Street, 1s, the south side: the names over its shops, west to east: Futons, Cell Repair, Buffet, Bridal Alterations, Hearing Aids, Sub Shop, Fabric & Yarn, Tanning. Painted: art/lib/oc_painter_signs.py."
 }

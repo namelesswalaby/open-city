@@ -1,0 +1,21 @@
+{"size": [1024, 832], "pieces": [
+{"name": "navy paint", "rect": [984, 680, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "Water Street Fish Fry sign", "rect": [8, 496, 1008, 89], "wrap": false, "metres": [11.09, 0.98]},
+{"name": "Water Street Fish Fry hanging board", "rect": [760, 608, 89, 83], "wrap": false, "metres": [0.86, 0.8]},
+{"name": "iron paint", "rect": [984, 632, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "plum paint", "rect": [984, 656, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "Galloway Boat Supply sign", "rect": [8, 392, 1008, 82], "wrap": false, "metres": [10.623, 0.86]},
+{"name": "gold paint", "rect": [1008, 656, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "Galloway Boat Supply hanging board", "rect": [648, 608, 89, 83], "wrap": false, "metres": [0.86, 0.8]},
+{"name": "red paint", "rect": [1008, 608, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "Bait & Ice sign", "rect": [8, 608, 619, 89], "wrap": false, "metres": [5.947, 0.86]},
+{"name": "green paint", "rect": [984, 608, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "Varga Glass sign", "rect": [8, 128, 667, 112], "wrap": false, "metres": [6.415, 1.08]},
+{"name": "brown paint", "rect": [1008, 632, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "Delgado Bakery sign", "rect": [8, 272, 813, 102], "wrap": false, "metres": [7.818, 0.98]},
+{"name": "Delgado Bakery hanging board", "rect": [800, 120, 89, 83], "wrap": false, "metres": [0.86, 0.8]},
+{"name": "Surplus sign", "rect": [496, 8, 473, 89], "wrap": false, "metres": [4.545, 0.86]},
+{"name": "Nieminen Cabinets sign", "rect": [8, 720, 959, 89], "wrap": false, "metres": [9.22, 0.86]},
+{"name": "side window, blind down", "rect": [696, 120, 84, 132], "wrap": false, "metres": [1.36, 2.13]},
+{"name": "Nieminen painted on the brick", "rect": [8, 8, 465, 104], "wrap": false, "metres": [9.3, 2.076]}
+]}

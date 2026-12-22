@@ -1,0 +1,22 @@
+{"size": [1024, 1024], "pieces": [
+{"name": "zinc paint", "rect": [992, 376, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "Mattress Outlet sign", "rect": [8, 440, 862, 89], "wrap": false, "metres": [8.285, 0.86]},
+{"name": "green paint", "rect": [992, 448, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "Vape & Lottery sign", "rect": [112, 8, 738, 89], "wrap": false, "metres": [7.1, 0.86]},
+{"name": "iron paint", "rect": [992, 472, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "brown paint", "rect": [992, 400, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "Reyes Tire & Brake Desk sign", "rect": [8, 232, 1008, 76], "wrap": false, "metres": [11.4, 0.86]},
+{"name": "navy paint", "rect": [992, 424, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "Gold Bought sign", "rect": [112, 120, 667, 89], "wrap": false, "metres": [6.415, 0.86]},
+{"name": "Gold Bought hanging board", "rect": [840, 328, 89, 83], "wrap": false, "metres": [0.86, 0.8]},
+{"name": "plum paint", "rect": [992, 328, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "Driving School sign", "rect": [8, 328, 813, 89], "wrap": false, "metres": [7.818, 0.86]},
+{"name": "Donut Robot sign", "rect": [8, 664, 667, 89], "wrap": false, "metres": [6.415, 0.86]},
+{"name": "back board paint", "rect": [992, 352, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "Karaoke Rooms sign", "rect": [8, 904, 764, 102], "wrap": false, "metres": [7.35, 0.98]},
+{"name": "Karaoke Rooms hanging board", "rect": [736, 552, 89, 83], "wrap": false, "metres": [0.86, 0.8]},
+{"name": "Wigwam Bail & Cash sign", "rect": [8, 552, 707, 89], "wrap": false, "metres": [6.8, 0.86]},
+{"name": "side window", "rect": [8, 8, 84, 132], "wrap": false, "metres": [1.36, 2.13]},
+{"name": "side window, blind half down", "rect": [888, 432, 84, 132], "wrap": false, "metres": [1.36, 2.13]},
+{"name": "Wigwam painted on the brick", "rect": [8, 776, 360, 105], "wrap": false, "metres": [7.2, 2.1]}
+]}

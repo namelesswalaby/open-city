@@ -1,62 +1,40 @@
 {
+  "bytes": 157844,
+  "triangles_drawn": 404,
+  "surfaces_drawn": 2,
+  "triangles_solid": 0,
+  "vertices_drawn": 810,
+  "images": [
+    {
+      "size": [
+        1024,
+        704
+      ],
+      "png_bytes": 120378,
+      "video_memory_rgba8_kb": 3755,
+      "video_memory_bc1_kb": 469
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ],
+    "face": [
+      0.847,
+      0.791,
+      0.638
+    ]
+  },
   "model": "oxgate_main_signs_15sb",
   "file": "mods/base/models/oxgate_main_signs_15sb.glb",
-  "bytes": 558808,
-  "blender": "5.3.1",
-  "built": "2026-12-22",
-  "build_seconds": 0.04,
-  "triangles": 10188,
-  "size_m": [
-    74.141,
-    21.785,
-    6.9
-  ],
-  "roles": [
-    "brown",
-    "face",
-    "glass",
-    "green",
-    "navy",
-    "plum",
-    "red",
-    "sill",
-    "wall_paint"
-  ],
-  "notes": "Oxgate, Court Street, 15sb: the names over its shops, west to east: Rope & Chain, Marten Taxidermy, River Smokehouse, Secondhand Canoes, Supper At Five, Quilts.",
-  "markers": [],
-  "parts": [
-    {
-      "name": "oxgate_main_signs_15sb",
-      "hangs_from": null,
-      "joint_m": [
-        0,
-        0,
-        0
-      ],
-      "lean_deg": 0.0,
-      "triangles": 10188,
-      "roles": [
-        "red",
-        "face",
-        "green",
-        "brown",
-        "navy",
-        "plum",
-        "sill",
-        "glass"
-      ]
-    },
-    {
-      "name": "solid-colonly",
-      "hangs_from": null,
-      "joint_m": [
-        0,
-        0,
-        0
-      ],
-      "lean_deg": 0.0,
-      "triangles": 0,
-      "roles": []
-    }
-  ]
+  "blender": "5.3.0",
+  "notes": "Oxgate, Court Street, 15sb: the names over its shops, west to east: Rope & Chain, Marten Taxidermy, River Smokehouse, Secondhand Canoes, Supper At Five, Quilts. Painted: art/lib/oc_painter_signs.py."
 }

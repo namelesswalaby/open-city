@@ -1,56 +1,40 @@
 {
+  "bytes": 38160,
+  "triangles_drawn": 80,
+  "surfaces_drawn": 2,
+  "triangles_solid": 0,
+  "vertices_drawn": 164,
+  "images": [
+    {
+      "size": [
+        1024,
+        128
+      ],
+      "png_bytes": 28524,
+      "video_memory_rgba8_kb": 683,
+      "video_memory_bc1_kb": 85
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ],
+    "face": [
+      0.847,
+      0.791,
+      0.638
+    ]
+  },
   "model": "oxgate_main_signs_10sb",
   "file": "mods/base/models/oxgate_main_signs_10sb.glb",
-  "bytes": 102484,
-  "blender": "5.3.1",
-  "built": "2026-12-22",
-  "build_seconds": 0.01,
-  "triangles": 1860,
-  "size_m": [
-    7.35,
-    0.145,
-    0.86
-  ],
-  "roles": [
-    "brown",
-    "face",
-    "glass",
-    "green",
-    "navy",
-    "plum",
-    "red",
-    "sill",
-    "wall_paint"
-  ],
-  "notes": "Oxgate, Court Street, 10sb: the names over its shops, west to east: Boots & Belts.",
-  "markers": [],
-  "parts": [
-    {
-      "name": "oxgate_main_signs_10sb",
-      "hangs_from": null,
-      "joint_m": [
-        0,
-        0,
-        0
-      ],
-      "lean_deg": 0.0,
-      "triangles": 1860,
-      "roles": [
-        "red",
-        "face"
-      ]
-    },
-    {
-      "name": "solid-colonly",
-      "hangs_from": null,
-      "joint_m": [
-        0,
-        0,
-        0
-      ],
-      "lean_deg": 0.0,
-      "triangles": 0,
-      "roles": []
-    }
-  ]
+  "blender": "5.3.0",
+  "notes": "Oxgate, Court Street, 10sb: the names over its shops, west to east: Boots & Belts. Painted: art/lib/oc_painter_signs.py."
 }

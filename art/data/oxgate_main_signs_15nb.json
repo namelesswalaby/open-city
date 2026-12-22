@@ -1,60 +1,40 @@
 {
+  "bytes": 89608,
+  "triangles_drawn": 196,
+  "surfaces_drawn": 2,
+  "triangles_solid": 0,
+  "vertices_drawn": 398,
+  "images": [
+    {
+      "size": [
+        1024,
+        384
+      ],
+      "png_bytes": 69904,
+      "video_memory_rgba8_kb": 2048,
+      "video_memory_bc1_kb": 256
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ],
+    "face": [
+      0.847,
+      0.791,
+      0.638
+    ]
+  },
   "model": "oxgate_main_signs_15nb",
   "file": "mods/base/models/oxgate_main_signs_15nb.glb",
-  "bytes": 274236,
-  "blender": "5.3.1",
-  "built": "2026-12-22",
-  "build_seconds": 0.03,
-  "triangles": 4980,
-  "size_m": [
-    19.343,
-    26.685,
-    5.047
-  ],
-  "roles": [
-    "brown",
-    "face",
-    "glass",
-    "green",
-    "navy",
-    "plum",
-    "red",
-    "sill",
-    "wall_paint"
-  ],
-  "notes": "Oxgate, Cherry Street, 15nb: the names over its shops, west to east: Riverside Rooms, Nets & Trampolines.",
-  "markers": [],
-  "parts": [
-    {
-      "name": "oxgate_main_signs_15nb",
-      "hangs_from": null,
-      "joint_m": [
-        0,
-        0,
-        0
-      ],
-      "lean_deg": 0.0,
-      "triangles": 4980,
-      "roles": [
-        "navy",
-        "face",
-        "plum",
-        "sill",
-        "glass",
-        "wall_paint"
-      ]
-    },
-    {
-      "name": "solid-colonly",
-      "hangs_from": null,
-      "joint_m": [
-        0,
-        0,
-        0
-      ],
-      "lean_deg": 0.0,
-      "triangles": 0,
-      "roles": []
-    }
-  ]
+  "blender": "5.3.0",
+  "notes": "Oxgate, Cherry Street, 15nb: the names over its shops, west to east: Riverside Rooms, Nets & Trampolines. Painted: art/lib/oc_painter_signs.py."
 }

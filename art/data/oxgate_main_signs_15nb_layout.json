@@ -1,0 +1,11 @@
+{"size": [1024, 384], "pieces": [
+{"name": "navy paint", "rect": [1000, 56, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "Riverside Rooms sign", "rect": [8, 248, 862, 112], "wrap": false, "metres": [8.285, 1.08]},
+{"name": "iron paint", "rect": [1000, 8, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "Riverside Rooms hanging board", "rect": [888, 120, 89, 83], "wrap": false, "metres": [0.86, 0.8]},
+{"name": "plum paint", "rect": [1000, 32, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "Nets & Trampolines sign", "rect": [216, 8, 738, 89], "wrap": false, "metres": [7.1, 0.86]},
+{"name": "side window, blind half down", "rect": [8, 8, 84, 132], "wrap": false, "metres": [1.36, 2.13]},
+{"name": "side window", "rect": [112, 8, 84, 132], "wrap": false, "metres": [1.36, 2.13]},
+{"name": "Nets painted on the brick", "rect": [216, 120, 255, 107], "wrap": false, "metres": [5.1, 2.149]}
+]}
