@@ -7,8 +7,9 @@ sheets under the sills and by the downpipe. Its flaw: a bracket fell off the cor
 were never painted. `wall` is the paint on the front, so the game's tint repaints the front and leaves the sides brick.
 
 Run with:  python3 art/build.py kit_shopfront_narrow_b_painted
-Writes kit_shopfront_narrow_b_painted, _20_painted and _25_painted, a _far of each, their records, the image and two
-pictures. The three depths have their windows dressed differently. Brushes and shared shape: art/lib/oc_painter_main.py.
+Writes kit_shopfront_narrow_b_painted, _20 and _25, the same with see-through shop windows (..._painted_glass), a _far of each, their records,
+the image and pictures. Brushes and shared shape: art/lib/oc_painter_main.py.
+The three depths have their windows dressed differently.
 """
 import os
 import sys
@@ -141,11 +142,10 @@ def paint():
     a.add("crown", (108, 36), (2.7, 0.9), crown)
     a.add("column", (16, 164), (0.30, 3.66), column)
     a.add("sign", (180, 14), (7.1, 0.48), lambda r: M.board(r, mix(TRIM, DARK, 0.3), GOLD))
-    a.add("room", (140, 92), (5.88, 4.0), lambda r: M.room_wall(r, paint="#a9b39a", wood="#4c3526"))
+    M.indoors(a, 4.0, "#a9b39a", "#4c3526", stock=False, first="food")
     a.add("rear", (44, 82), (1.18, 2.60), lambda r: M.rear_window(r))
     a.add("roof", (76, 76), (6.0, 6.0), M.roof)
     a.add("floor", (76, 58), (3.0, 2.25), lambda r: M.boards(r, "#7a5230"))
-    a.add("tin", (52, 52), (2.4, 2.4), M.ceiling)
     a.add("counter", (64, 32), (2.1, 0.98), lambda r: M.counter(r, wood="#5a3222", top="#8d5a35"))
     a.add("step", (48, 32), (2.0, 1.25), M.step)
     a.add("inwin", (50, 90), (2.0, 3.66), lambda r: M.street_glass(r, TRIM))
@@ -228,6 +228,6 @@ def shape(sheet, p, name, deep, turn):
 if __name__ == "__main__":
     M.build_set(BASE, (30, 25, 20), paint, shape, WALL, ("front",), HIGH, 10.11,
                 "Main Street kit, painted: the Italianate of 1884. `wall`, the paint on its front, takes the game's tint; outside 2 "
-                "surfaces, its room 1 in a part of its own (`inside`), one 512 x 512 image painted by its script.",
+                "surfaces, its room 1 in a part of its own (`inside`), one image painted by its script.",
                 far={"jut": 0.60, "lip": 0.2, "crest": [(-1.35, 1.35, 10.11, 11.0, -0.05, 0.42)]})
     M.pictures(BASE + "_painted", 30, 11.0, 7.5, ("front", "back", "in", -0.55))
