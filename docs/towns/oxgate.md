@@ -385,7 +385,7 @@ walaby, 2026-12-21 21:39: "maybe the best place to start is with the terrain cha
 
 | | Gorge | Valley | Water held up |
 |---|---|---|---|
-| What happens | the land stands as it is and drops about 30 m to the river | the land slopes down over 900 m, the generator's own rule for a river | the river round the town is held at 22 m, as the reservoir is held at 30, and comes down to Lowside in four steps |
+| What happens | the land stands as it is and drops about 30 m to the river | the land slopes down over 900 m, the generator's own rule for a river | the river round the town is held at 22 m, as the reservoir is held at 30, and comes down to Lowside in four rapids |
 | Built blocks lowered by over 1 m | none of 119 | 107 of 119, by up to 28 m | none of 119 |
 | Main at Water Street | 29 m, as today | 3 m | 29 m, as today |
 | Hospital's ambulance door | 32 m, as today | 21 m | 32 m, as today |
@@ -393,12 +393,12 @@ walaby, 2026-12-21 21:39: "maybe the best place to start is with the terrain cha
 | Water Street's riverside, by z 7650, 7950, 8250 | 70 m wide, climbs 29 m: a cliff, not a park | 36 m wide, climbs 3 m | 52 to 54 m wide, climbs 7 m |
 | Getting down to the water | the landing of Windows 635 | anywhere | anywhere |
 | The channel where it is narrowest, 2 m deep or more | 35 m, by (-5705, 6450) | 75 m | 55 m |
-| Boats from Lowside | come up to the town | come up to the town | stop at the first step, by (-1669, 2170), unless there are locks or slipways |
+| Boats from Lowside | come up to the town | come up to the town | up and down the rapids: tried on a trial slope (Windows 639), not on this river |
 | The railway at 1 in 100, clear of every road | within 15 m of the ground | within 24 m | within 14 m |
 
 A slope over 400 m was tried too, and is the worst of them: blocks would fall up to 15 m from corner to corner.
 
-**What holding the water up costs.** The town's water would then stand above Lowside's, so it runs from Oxgate down to Lowside, the other way from walaby's proposal, and the present river below Lowside has to stay open to carry it off (777 closes it). The four steps are 5, 5, 6 and 6 m, at (-1669, 2170), (-3020, 3644), (-4544, 5363) and (-5115, 6058): the design session's idea (New Crucible row 386), moved a little by Codex (389), in place of one 24 m weir. Every bank then stands at least 2.4 m over the water, and at most 9 m, where the gorge's stand up to 31 m. The game keeps one water level to a 100 m square, so each step has to lie on the line between two squares (Gemini, 390).
+**What holding the water up costs.** The town's water would then stand above Lowside's, so it runs from Oxgate down to Lowside, the other way from walaby's proposal, and the present river below Lowside has to stay open to carry it off (777 closes it). The four rapids climb 5, 5, 6 and 6 m at 1 in 25, from (-1669, 2170), (-3020, 3644), (-4544, 5363) and (-5115, 6058): the design session's idea (New Crucible row 386), moved a little by Codex (389), in place of one 24 m weir. Every bank then stands at least 2.6 m over the water, and at most 9 m, where the gorge's stand up to 31 m. The riverbed slopes with the water, so a boat has at least 3.2 m under it all the way; with the bed left in steps, two of the rapids would run dry (Codex, 400). The game keeps one level of water to a 100 m square, so a sloped river needs a change to `core/`, which is the Mac's. The game's water has no current.
 
 **True of all three**
 - **A road lies in the second channel.** `row_4_1` (z 6350) runs down its north arm for 850 to 920 m. One of them has to move.
@@ -409,7 +409,7 @@ A slope over 400 m was tried too, and is the worst of them: blocks would fall up
 
 **Assumed**: a river's bed is every corner within 15 m of its true edge (for the channel that is the generator's own 75 m); roads climb to a bridge at 1 in 20; boats need item 777's 9 and 6 m, and a deck is 2 m deep; a train needs 7 m under a road's deck and a road 5 m under the railway's.
 
-**Not checked**: none of this was generated or seen in the game, and no boat was tried. A block that is levelled keeps its own flat ground, which softens the valley's slopes and makes steps at its edges. These are the grid's own 100 m banks; `core/earthworks.gd` can shape a bank or a terrace to 2 m, so the real edges can be better than drawn. The held water is drawn ending by z 10300, inside the map (Codex, 392); where it rises there, and the steps, are not designed. Rapids in place of steps, so a boat might pass, are the design session's proposal (Windows 637) and are not tested. The railway's own drawing is `art/map/oxgate_ground_rail.png`.
+**Not checked**: none of this was generated or seen in the game, and no boat was tried. A block that is levelled keeps its own flat ground, which softens the valley's slopes and makes steps at its edges. These are the grid's own 100 m banks; `core/earthworks.gd` can shape a bank or a terrace to 2 m, so the real edges can be better than drawn. The held water is drawn ending by z 10300, inside the map (Codex, 392); where it rises there is not designed. The railway's own drawing is `art/map/oxgate_ground_rail.png`.
 
 ## Open, for walaby
 

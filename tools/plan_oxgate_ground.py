@@ -5,10 +5,10 @@ into it by the generator's own rules, four ways. Numbers and a drawing: nothing 
 
     python tools/plan_oxgate_ground.py            the numbers and the checks (PLAN_GROUND: PASS or FAIL)
     python tools/plan_oxgate_ground.py --draw     and art/map/oxgate_ground.png, oxgate_ground_rail.png
-    --break=bed | flat | bridge | level | track | dam | deck   made faults, each must FAIL
+    --break=bed | flat | bridge | level | track | dam | deck | stepbed   made faults, each must FAIL
 
 x east, z south, metres; heights over the sea, which is where every river lies today (0). "held" keeps
-the water round the town up behind four low weirs, as the map's "waters" do for the reservoir. The land's corners are
+the water round the town up at the top of four sloped rapids, as the map's "waters" do for the reservoir. The land's corners are
 100 m apart, so no bank can be shaped finer than that.
 """
 import contextlib
@@ -35,7 +35,8 @@ ROAD_HALF, EASE = (float(re.search(r"const %s := ([0-9.]+)" % n, SQUARE).group(1
 VIEW = (-8900, 6000, -4800, 10300)
 MARGIN = 15.0                               # corners this far past a river's true edge are still its bed: 75 m for the channel, the generator's own RIVER_REACH
 RIVERS = [("the Wend", W.WEND, W.W_WEND, W.CLEAR_WEND), ("the channel", W.CHANNEL, W.W_CHANNEL, W.CLEAR_CHANNEL)]
-STEPS = [(1100.0, 5.0), (3100.0, 10.0), (5400.0, 16.0), (6300.0, 31.0 if BREAK == "level" else 22.0)]      # the held water: metres down 777's Wend from Lowside, and the level from there on (New Crucible rows 386 and 389)
+STEPS = [(1100.0, 5.0), (3100.0, 10.0), (5400.0, 16.0), (6300.0, 31.0 if BREAK == "level" else 22.0)]      # the held water: the foot of each rise, metres down 777's Wend from Lowside, and the level it climbs to (New Crucible rows 386 and 389)
+RAPID = 1 / 25.0                            # each rise is a slope of water, as a motorboat drove up and down in tools/boat_slope.gd (Windows 639)
 WAYS_OUT = [("gorge", 0.0, []), ("terraces", 400.0, []), ("valley", 900.0, []), ("held", 0.0, STEPS)]   # how far from the middle the land is back at its old height; the water's steps
 HEAD = 10300.0                              # the held water ends here, inside the map: the land past it, to the south edge, is not cut
 WHOLE = (-9650, 2300, -1900, 10400)         # the ground this lays rivers in, and its roads: past the present river's own banks
@@ -92,20 +93,30 @@ class Ground:
                 NEAR[(wide, i, j)] = near(p, line)
             d, bed = NEAR[(wide, i, j)], wide / 2 + MARGIN
             if d <= bed:
-                return h if BREAK == "bed" else M.RIVER_BED + self.water(*p)
+                return h if BREAK == "bed" else M.RIVER_BED + self.water(*p, bed=True)
             if self.reach and h > M.BANK:
                 h = M.BANK + (h - M.BANK) * M.smooth(bed, self.reach, d)
         return h
 
-    def water(self, x, z):
-        """The level water stands at here: the step this stretch of the Wend is on, the top one in the channel, or 0."""
+    def water(self, x, z, bed=False):
+        """The level water stands at here: along the Wend it climbs each rapid in turn, the channel is at the top, or 0."""
         if not self.steps:
             return 0.0
-        k = (round(x / 10), round(z / 10))
-        if k not in HELD:
-            q = min(range(0, len(LINES[0][1]), 5), key=lambda n: math.dist(LINES[0][1][n], (x, z)))
-            HELD[k] = 1e9 if near((x, z), LINES[1][1]) < math.dist(LINES[0][1][q], (x, z)) else q * 10.0
-        return max([v for c, v in self.steps if HELD[k] >= c], default=0.0)
+        if (x, z) not in HELD:
+            line = LINES[0][1]
+            q = min(range(0, len(line), 20), key=lambda n: math.dist(line[n], (x, z)))
+            d, ch = min((math.dist((a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t), (x, z)), (n + t) * 10.0)
+                        for n in range(max(0, q - 21), min(len(line) - 1, q + 21)) for a, b in [line[n:n + 2]]
+                        for t in [min(1.0, max(0.0, ((x - a[0]) * (b[0] - a[0]) + (z - a[1]) * (b[1] - a[1])) / (math.dist(a, b) ** 2 or 1.0)))])
+            HELD[(x, z)] = 1e9 if near((x, z), LINES[1][1]) < d else ch
+        return self.level_at(HELD[(x, z)], bed and BREAK == "stepbed")
+
+    def level_at(self, ch, sheer=False):
+        h = 0.0
+        for foot, level in self.steps:
+            if ch >= foot:
+                h = level if sheer else min(level, h + (ch - foot) * RAPID)
+        return h
 
     def wet(self, x, z):
         h = self.at(x, z)
@@ -286,6 +297,11 @@ def tracks(g, bridges):
     return sorted(out)
 
 
+def metres(prof, on):
+    """How much of the line a thing is true of: whole between two places where it is, half where it is at one end."""
+    return sum((b[0] - a[0]) * (p + q) / 2 for a, b, p, q in zip(prof, prof[1:], on, on[1:]))
+
+
 def rail(g, roads, forced=(), move=None):
     """The least the Wend Line must be cut below or lifted above the land to keep 1 in 100, its ends at the land's own
     height and level for 300 m there (777's LEVEL_ENDS), boats under its bridge, and every road (moved up or down by at most what `move` gives it) passed over or under with room: by halving
@@ -353,7 +369,7 @@ def rail(g, roads, forced=(), move=None):
         v = min(prof, key=lambda q: abs(q[0] - c))[2]
         did.append((c, name, p, h, v, v >= h - move.get(name, 0.0) + W.CLEAR_ROAD + W.DEPTH - .05 or v <= h + move.get(name, 0.0) - W.DEPTH - W.CLEAR_TRAIN + .05))
     high = [v - h for (_, h, v), on in zip(prof, spanned) if on]
-    return b, ch, sum(g.wet(*p) for _, p, _ in pts) * 20.0, prof, did, (len(high) * 20.0, max(high, default=0.0))
+    return b, ch, metres(prof, [g.wet(*p) for _, p, _ in pts]), prof, did, (metres(prof, spanned), max(high, default=0.0))
 
 
 def net(g):
@@ -480,7 +496,7 @@ def lay(name, far, level):
     print("    its bridge over the channel: %.0f m long, up to %.0f m over the ground or bed under it" % span)
     asked = rail(g, [q for q in roads if q[1] in ("row_4_1", "col_-3_2")], {"row_4_1": "over", "col_-3_2": "level"})[0]
     print("    as 777 has it, over row_4_1 and level across col_-3_2, both roads at their own heights: %s" % ("no line keeps 1 in 100" if asked >= 90 else "%.1f m" % asked))
-    print("  the Wend Line at 1 in 100, %.1f km: at best cut or lifted %.1f m from the land level for 300 m at both ends, %s; %.1f km of it cut or lifted over 2 m; %.0f m over water" % (total / 1000, r["rail"], "roads moved: " + (", ".join("%s by %.1f m" % q for q in move.items()) or "none"), sum(abs(v - h) > 2 for _, h, v in r["line"]) * .02, wet))
+    print("  the Wend Line at 1 in 100, %.1f km: at best cut or lifted %.1f m from the land level for 300 m at both ends, %s; %.1f km of it cut or lifted over 2 m; %.0f m over water" % (total / 1000, r["rail"], "roads moved: " + (", ".join("%s by %.1f m" % q for q in move.items()) or "none"), metres(r["line"], [abs(v - h) > 2 for _, h, v in r["line"]]) / 1000, wet))
     print("    its two ends, ground / rail: " + "; ".join("%.1f km %.0f / %.0f" % (c / 1000, h, t) for c, h, t in r["line"] if any(abs(c - k) < 10 for k in (0, 500, 1000, 1500, 2000, 3000, total - 3000, total - 2000, total - 1000, total - 500)))
           + "; the end %.0f / %.0f" % r["line"][-1][1:])
     for c, n, p, h, v, _ in r["tracks"]:
@@ -500,7 +516,22 @@ def lay(name, far, level):
     if level:
         rim = min((g.corner(i, j), (i - .5) * CELL, (j - .5) * CELL) for i, j in g.moved if (j - .5) * CELL > HEAD and min(near(((i - .5) * CELL, (j - .5) * CELL), q[1]) - q[2] / 2 for q in LINES) < MARGIN + CELL)
         ok(bad, "%s: the water is shut in before the map's edge" % name, rim[0] >= level[-1][1] + 1.5, "past z %.0f the land by it is lowest at (%.0f, %.0f): %.1f m" % (HEAD, rim[1], rim[2], rim[0]))
-        ok(bad, "%s: the land holds the water in" % name, banks[0][0] >= 1.5, "steps of %s m at %s" % (", ".join("%.0f" % (b - a) for a, b in zip([0] + [v for _, v in level], [v for _, v in level])),
+        line, deep = LINES[0][1], []
+        for n in range(0, len(line) - 1):                # a strip 12 m wide down the middle, every 2.5 m, to the channel's mouth
+            (ax, az), (bx, bz) = line[n], line[n + 1]
+            L = math.dist(line[n], line[n + 1]) or 1.0
+            if not 800 <= n * 10 <= 6700:
+                continue
+            for t in (0.0, .25, .5, .75):
+                for e in (-6, -3, 0, 3, 6):
+                    x, z = ax + (bx - ax) * t - (bz - az) / L * e, az + (bz - az) * t + (bx - ax) / L * e
+                    deep.append((g.water(x, z) - g.at(x, z), (n + t) * 10))
+        each, was = [], 0.0
+        for c, v in level:
+            each.append("%.1f" % min(d for d, at in deep if c - 50 <= at <= c + (v - was) / RAPID + 50))
+            was = v
+        ok(bad, "%s: a boat has water under it all the way up" % name, min(deep)[0] >= 2.0, "least %.1f m, %.1f km from Lowside; at the four rapids %s m" % (min(deep)[0], min(deep)[1] / 1000, ", ".join(each)))
+        ok(bad, "%s: the land holds the water in" % name, banks[0][0] >= 1.5, "rapids of %s m from %s" % (", ".join("%.0f" % (b - a) for a, b in zip([0] + [v for _, v in level], [v for _, v in level])),
            ", ".join("(%.0f, %.0f)" % LINES[0][1][int(c // 10)] for c, _ in level)))
     drive = lambda e, shut=(), line=(): reach(e, (-8050.0, 7950.0), shut, line).get((round(HOSPITAL_AT[0] / 5), round(HOSPITAL_AT[1] / 5)))
     edges, brs = net(g)
@@ -642,7 +673,7 @@ def draw(before, res):
             tag(-8560, 8300, "Channel")
             tag(-7000, 6190, "a road lies in the water here")
         if n == 3:
-            tag(-5190, 6560, "top step")
+            tag(-5190, 6560, "top rapid")
     y = TOP + MAPH + 16
     d.text((15, y), "Height over the sea", SOFT, font(20))
     for k in range(160):
@@ -696,11 +727,11 @@ def draw(before, res):
     wend = LINES[0][1]
     main = next(c for w in MAP["ways"] if w["name"] == "row_5_1" for c, _ in W.crossings(wend, [q[:2] for q in w["run"]]))
     for name, key, words in (("Gorge: by boat from Lowside (left) to Main Street's bridge, %.1f km" % (main / 1000), "gorge", "one river at one level: a boat goes all the way"),
-                             ("Water held up: the same trip", "held", "four steps: a boat from Lowside stops at the first")):
+                             ("Water held up: the same trip", "held", "four rapids: a motorboat drove up and down one like these in a test")):
         g = res[key]["g"]
         Q, tall = panel(y, name, 0, main, 7.0)
         side, water = [], []
-        for n in range(0, int(main // 10), 2):
+        for n in range(0, int(main // 10)):
             (ax, az), (bx, bz) = wend[n], wend[n + 1]
             L = math.dist(wend[n], wend[n + 1]) or 1.0
             off = [((ax - (bz - az) / L * e * 165), (az + (bx - ax) / L * e * 165)) for e in (-1, 1)]
@@ -708,10 +739,11 @@ def draw(before, res):
             water.append(Q(n * 10, g.water(ax, az)))
         d.polygon(side + [Q(main, -6), Q(0, -6)], fill=(150, 126, 82))
         d.polygon(water + [Q(main, -6), Q(0, -6)], fill=WET)
+        was = 0.0
         for k, (c, v) in enumerate(g.steps):
-            q = Q(c, v)
-            d.line([(q[0], q[1] - 4), Q(c, ([0] + [u for _, u in g.steps])[k])], fill=INK, width=6)
-            d.text((q[0], Q(0, -1)[1]), "step %d, %.0f m" % (k + 1, v - ([0] + [u for _, u in g.steps])[k]), INK, font(20, True), anchor="mm")
+            d.line([Q(c, was), Q(c + (v - was) / RAPID, v)], fill=INK, width=6)
+            d.text((Q(c + 60, 0)[0], Q(0, -1)[1]), "rapid %d, %.0f m" % (k + 1, v - was), INK, font(20, True), anchor="mm")
+            was = v
         d.text((Q(main / 2, 0)[0], Q(0, 34)[1]), words, INK, font(22, True), anchor="mm")
         d.text((W_ - 25, Q(0, -6)[1] + 6), "Brown: the lower bank. Blue: the river. Heights drawn %.0f times too tall." % tall, SOFT, font(18), anchor="ra")
         y += 440

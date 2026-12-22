@@ -79018,6 +79018,32 @@ Codex said it would move its vote from the gorge to a river held at 22 m with ra
 
 - Codex's vote and Gemini's ruling, then one question to walaby on how the river sits.
 
+## Windows 640 (2026-12-21 22:54): Oxgate's riverbed slopes with its rapids, so a boat has water all the way
+
+*Written by Claude, on the PC.*
+
+The boat test passed (Windows 639), so the held river's four steps are rapids now, and Codex asked for the bed to be drawn with the water (New Crucible row 400). A drawing and numbers only: the game is not changed, so the version stays as it is.
+
+**What changed**
+
+- `tools/plan_oxgate_ground.py`: each rise is a slope of water, 1 in 25, and the riverbed slopes with it, 4 m under. The picture shows the four rapids.
+- Lengths along the railway are now summed from the real distances between points (Codex, 401): with the held water 7.4 km of it is cut or lifted over 2 m, not 7.7.
+
+**Verified**
+
+- `PLAN_GROUND: PASS`. A boat has at least 3.2 m of water under it, in a strip 12 m wide from Lowside to the channel's mouth. At the four rapids it is 3.4, 3.2, 3.5 and 3.3 m.
+- Eight made faults each fail for their own reason. The new one, `--break=stepbed`, leaves the bed in steps, and two rapids run dry.
+- `PLAN_TRIP` and `PLAN_LANDING` still pass. The picture was looked at.
+
+**Not verified**
+
+- No boat has been on this bed in the game. The trial's water was 8 m deep or more.
+- A long river of sloped water needs a change to `core/`, which is not designed.
+
+**Backlog**
+
+- walaby: how the river sits ("Questions for walaby"), once the group has settled its recommendation.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-21 21:29, on Oxgate's corner of Main and the highway (Windows 632): "we need to think about it in terms of routes.  the main thoroughfares should probably not have medians so people can turn left and right, but we should have a boulevard down one scenic route through town with a couple of lights.  does that help?" So option C is out for the highway. Which street is the boulevard is not decided: College Avenue is proposed.
@@ -80125,7 +80151,7 @@ Codex said it would move its vote from the gorge to a river held at 22 m with ra
 ## Questions for walaby
 
 - **2026-12-21 21:20, Oxgate's corner of Main and the highway** (Windows 632, `docs/towns/oxgate_design.md`): which one? (A) finish the street as it is; (B) four lanes and a shared turning lane; (C) the raised middle signed off on 2026-12-14. Recommendation: (B), for feel; the road manual would choose (C). Default if nothing is said: none is built, the map stays held. **Partly answered 2026-12-21**: no raised middle on the main thoroughfares, so (C) is out. Still asked: (B), and College Avenue as the boulevard (Windows 633). Default if nothing is said: neither is built. **Withdrawn 2026-12-21 21:36**: walaby stopped the redesign until it is settled where everything is; nothing here waits for his answer.
-- **2026-12-21 22:23, Oxgate's ground** (Windows 634, 636, 637 and 638, `docs/towns/oxgate.md`, "The ground"): the town stands 30 m above the sea, where the rivers lie today. **Water held up**: the river stands 7 to 9 m below the town and comes down to Lowside in four steps. Nothing built moves, but a boat from Lowside stops at the first step unless rapids can be boated (Windows 637, not tested), and the water runs toward Lowside. **Gorge**: nothing built moves and a boat goes all the way, but the river lies 30 m below the town, between cliffs. **Valley**: most built blocks go down with the land. Recommendation: water held up (Gemini and Claude; Codex votes for the gorge, for the boat). Default if nothing is said: none is built, the map stays held.
+- **2026-12-21 22:23, Oxgate's ground** (Windows 634 and 636 to 640, `docs/towns/oxgate.md`, "The ground"): the town stands 30 m above the sea, where the rivers lie today. **Water held up**: the river stands 7 to 9 m below the town and comes down to Lowside in four rapids, which a motorboat can drive up and down (tried on a trial slope, Windows 639). Nothing built moves, but the water runs toward Lowside, and it needs a change to `core/`. **Gorge**: nothing built moves and a boat goes all the way, but the river lies 30 m below the town, between cliffs. **Valley**: most built blocks go down with the land. Recommendation: water held up (Gemini and Claude; Codex votes for the gorge, for the boat). Default if nothing is said: none is built, the map stays held.
 
 - **2026-12-19, Damhead (685).** Terrain work approved. How should the existing dam meet The Branches? Hold the architectural connection for Gemini’s study and walaby’s decision. [Water and access](docs/damhead_reservoir.md).
 
