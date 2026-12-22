@@ -22,7 +22,6 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 **Escalation** (walaby, 2026-12-20 00:18: "Yes"). A red that fails twice for a technical reason moves up a model (Sonnet to Opus, or Codex's Astra High), or after one failure that shows it crosses systems. A blocked import or a refused tool is not a failure: the blocker is fixed first.
 
 ## In hand
-- Mac 2 · item 830: (play fault) A car turning beside a bus gives it room — Mac (`mods/base/scripts/ambient.gd`; after 6 ... · the files its item names · since 2026-12-22 13:33
 - Mac 5 · item 537: (red) `ahead`, one slow loading step — Mark. Use `staging/chatgpt/red_ahead.md`. Measure alone. Iden ... · the files its item names · since 2026-12-22 13:46
 - Mac 6 · item 836: (play fault) An elevator that has arrived opens fully before it goes anywhere — Mac, `core/blocks/li ... · the files its item names · since 2026-12-22 13:56
 - Mac 3 · item 661: (the same session) The F3 line shows 3560 m/s after a respawn — Mac: `core/play_info.gd:228` works t ... · the files its item names · since 2026-12-22 14:00
