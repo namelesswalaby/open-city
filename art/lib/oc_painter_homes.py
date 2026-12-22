@@ -26,12 +26,14 @@ import bpy
 import numpy as np
 import oc_build as oc
 import oc_painter as op
-from oc_game import bl, wall_pieces
+from oc_game import Build, bl, wall_pieces
 from oc_home import Home, door, win  # noqa: F401  (a script takes all three from here)
+from oc_home_lane import Home as LaneHome, door as lane_door, win as lane_win  # noqa: F401
 from oc_painter import NIGHT, SOOT, STAIN, mix, ramp, rgb
 
 sys.dont_write_bytecode = True
 GREY = "#77726b"
+T, IT = 0.22, 0.12                             # the lane houses' walls: outer, inner
 
 
 # ================================================================ paints
@@ -361,11 +363,11 @@ def room(r, colour, kind="paint", trim="#ece7da"):
             r.shade(r.box(0, j * 0.2, r.mw, j * 0.2 + 0.018), "#241610", 0.7)
         r.mottle(1.0, 0.03, 0.14)
     elif kind == "tile":
-        op.stone(r, c, h=0.15, w=0.15, vary=0.02, chance=0.2)
+        op.stone(r, colour, h=0.15, w=0.15, vary=0.02, chance=0.2)
         r.fill(mix(c, "#f4f0e4", 0.6), r.box(0, 1.35, r.mw, r.mh))
         r.fill(mix(c, "#24343a", 0.45), r.box(0, 1.30, r.mw, 1.36))
     elif kind == "block":
-        op.stone(r, c, h=0.2, w=0.4, vary=0.03, chance=0.4)
+        op.stone(r, colour, h=0.2, w=0.4, vary=0.03, chance=0.4)
     r.mottle(1.3, 1.0, 0.055)
     if kind == "wainscot":
         r.fill(mix(trim, "#d8cdb0", 0.3), r.box(0, 0, r.mw, 0.92))
@@ -742,6 +744,74 @@ def lattice(r, colour):
         r.fill(mix(colour, "#000000", 0.25 if k == 1 else 0.0), r.full(f < 0.30), a)
         r.shade(r.full((f >= 0.30) & (f < 0.38)), "#000000", 0.5)
     r.shade(r.noise(0.4, 0.4), "#3a2e22", 0.4)
+
+
+def stores(r, colour, fill, n=4):
+    """Shelves of what a household keeps: boxes, tins and jars, folded things, books, in the colours given."""
+    w, h = r.mw, r.mh
+    r.fill(mix(colour, "#000000", 0.6))
+    s = (h - 0.06) / n
+    for j in range(n):
+        y, x = 0.04 + j * s, 0.05
+        while x < w - 0.1:
+            c, k = fill[r.rng.integers(len(fill))], r.rng.integers(5)
+            bw = min((0.05, 0.10, 0.24, 0.30, 0.07)[k] * r.rng.uniform(0.8, 1.2), w - 0.05 - x)
+            bh = s * (0.72, 0.5, 0.55, 0.32, 0.62)[k] * r.rng.uniform(0.8, 1.05)
+            if r.rng.random() < 0.12:
+                x += 0.1
+                continue
+            c = mix(c, "#e8dcc0", 0.25 * r.rng.random())
+            r.fill(c, r.box(x, y, x + bw - 0.01, y + bh))
+            r.light(r.box(x, y + bh - 0.018, x + bw - 0.01, y + bh), "#ffffff", 0.35)
+            r.shade(r.box(x + bw * 0.7, y, x + bw - 0.01, y + bh), NIGHT, 0.3)
+            if k in (1, 2):
+                r.fill("#e4dcc4", r.box(x + bw * 0.2, y + bh * 0.3, x + bw * 0.75, y + bh * 0.6), 0.8)
+            if k == 3:
+                r.shade(r.box(x, y + bh * 0.48, x + bw - 0.01, y + bh * 0.54), NIGHT, 0.5)
+            x += bw
+        r.shade(r.box(0, y + s * 0.65, w, y + s), "#120c08", 0.5)
+        r.fill(colour, r.box(0, y - 0.035, w, y))
+        r.light(r.box(0, y - 0.01, w, y), "#ffe8c0", 0.4)
+    for a, b in ((0, 0.04), (w - 0.04, w)):
+        r.fill(colour, r.box(a, 0, b, h))
+    r.fill(colour, r.box(0, h - 0.04, w, h))
+
+
+def coats(r, colours):
+    """Coats on their hooks along a board."""
+    n = len(colours)
+    r.fill("#d8ccb0")
+    r.fill("#6a4a30", r.box(0, r.mh - 0.09, r.mw, r.mh))
+    for i, c in enumerate(colours):
+        x, w = (i + 0.5) * r.mw / n, r.mw / n * 0.92
+        d = r.mh * r.rng.uniform(0.02, 0.22)
+        m = r.poly([(x - w * 0.5, d), (x + w * 0.5, d), (x + w * 0.42, r.mh * 0.75), (x + 0.04, r.mh - 0.05), (x - 0.04, r.mh - 0.05), (x - w * 0.42, r.mh * 0.75)])
+        r.shade(r.box(x - w * 0.5 + 0.03, d - 0.02, x + w * 0.5 + 0.03, r.mh * 0.75), SOOT, 0.4)
+        r.fill(c, m)
+        r.shade(m * (0.5 + 0.5 * np.sin((r.X - x) * 60)), NIGHT, 0.35)
+        r.shade(m * r.box(x - 0.008, d, x + 0.008, r.mh * 0.8), NIGHT, 0.6)
+        r.light(m * (r.X < x - w * 0.25), "#ffffff", 0.12)
+
+
+def framed(r, frame, colour):
+    """A picture on a wall: a field and a hill in its colour, in a frame."""
+    w, h = r.mw, r.mh
+    r.fill(frame)
+    e = min(w, h) * 0.12
+    m = r.box(e, e, w - e, h - e)
+    r.fill(mix(colour, "#efe6cc", 0.7), m)
+    t = 0.42 + 0.12 * np.sin(r.X / w * 5.0)
+    r.fill(colour, m * (r.Y / h < t))
+    r.fill(mix(colour, "#2a2418", 0.5), m * (r.Y / h < t - 0.16))
+    r.shade(r.box(0, 0, w, e * 0.4), SOOT, 0.5)
+
+
+def telly(r, colour="#1c2024"):
+    """A television, off, with the room in it."""
+    r.fill(colour)
+    m = r.box(0.03, 0.05, r.mw - 0.03, r.mh - 0.03)
+    r.fill("#20303a", m)
+    r.light(m * r.poly([(r.mw * 0.5, r.mh), (r.mw * 0.8, r.mh), (r.mw * 0.5, 0), (r.mw * 0.3, 0)]), "#a8c4cc", 0.22)
 
 
 def louvre(r, colour):
@@ -1184,7 +1254,7 @@ class Painting:
         for i in range(1, len(pts) - 1):
             a, b, c = pts[0], pts[i], pts[i + 1]
             m = max(np.linalg.norm(b - a), np.linalg.norm(c - a), np.linalg.norm(c - b))
-            k = int(min(7, max(2, math.ceil(m / 0.45))))
+            k = int(min(14, max(4, math.ceil(m / 0.25))))
             for x in range(k):
                 for y in range(k - x):
                     s, t = (x + 1 / 3) / k, (y + 1 / 3) / k
@@ -1261,6 +1331,8 @@ class Painting:
                     q, uv = q[keep], uv[keep]
                     if len(q) > 2:
                         s2 = state(q, n) if len(pieces) > 1 else st
+                        if not s2 and n[1] > 0.9 and np.sort(q.max(axis=0) - q.min(axis=0))[1] < 0.15:
+                            s2 = st                             # a sliver of floor along a wall
                         if s2:
                             self.cells.append((q, uv, key, s2, n))
         self._part_twins()
@@ -1962,3 +2034,270 @@ class PaintedHome(Painting, Home):
 
 
 sink_ = sink
+
+
+# ================================================================ the houses built with oc_home_lane
+LANE = {"wood_b": "wood", "wood": "wood", "deck_new": "deck", "sofa_b": "cloth", "quilt": "cloth", "quilt_b": "cloth", "quilt_c": "cloth", "curtain": "cloth", "rug_b": "cloth",
+        "floor_b": "floor", "tile": "lino", "tin": "tin", "crate": "wood", "door_f": "wood", "door_b": "wood", "log": "wood", "beam": "wood", "slab": "concrete", "leaf": "plant", "leaf_b": "plant"}
+METAL = ("shingles", "seams", "tin")
+
+
+class _Roles:
+    """h.m["wood"], as the lane's scripts say it."""
+
+    def __init__(self, home):
+        self.home = home
+
+    def __getitem__(self, role):
+        return self.home.mat(role)
+
+
+class PaintedLane(Painting, LaneHome):
+    """oc_home_lane.Home, painted: the same words, the same solids, but a window is a picture on an unbroken wall, laps, ribs and
+    battens are paint, and a piece of furniture is a box or two with a picture on its front."""
+
+    def __init__(self, name, colours, hows=None, tint="wall", seed=1, size=1024, far_size=256, far_tint=True):
+        self.painting(dict(LANE, **(hows or {})), tint, seed, size, far_size, far_tint)
+        oc.reset()
+        Build.__init__(self, name)
+        self.colours = dict({"door": "#7a4a34", "counter": "#8a7a62", "soffit": "#b8ae98", "rust": "#8a5a3f", "white": "#ecece6", "cabinet": "#d8cfb8"}, **colours)
+        self.m, self.first = _Roles(self), self.mat(self.tint or "wall")
+        self.y, self.rooms, self.start, self.cuts = 0.0, [], (0.0, 13.0), None
+
+    floor_y = property(lambda self: self.y)
+    window_on, door_on, at, rug_on, hearth_on, vent, _walk = (PaintedHome.window_on, PaintedHome.door_on, PaintedHome.at, PaintedHome.rug, PaintedHome.hearth_on,
+                                                              PaintedHome.vent, Home._walk)
+
+    # -- walls --------------------------------------------------------------------------------------------------------------------------------
+    def line(self, *_, **__):
+        """A lap or a course: the paint has it."""
+
+    uprights = line
+
+    def shell(self, along, face, out, a, b, y0, y1, skin, inside, holes=(), thick=T, trim="trim", far=True, runs=True, **_):
+        at, side, gaps = face - out * thick / 2, {("x", 1): "front", ("x", -1): "back", ("z", 1): "left", ("z", -1): "right"}[(along, out)], []
+        for o in holes:
+            if o["kind"] == "door":
+                gaps.append((o["mid"], o["w"], o["y0"], o["y1"]))
+                d, u, v = tuple(sorted((face, face - out * thick))), (o["mid"] - o["w"] / 2, o["mid"] + o["w"] / 2), (o["y0"], o["y1"])
+                self.doorways.append(u + v + d if along == "x" else d + v + u)
+        rooms = inside if isinstance(inside, list) else [(a, b, inside)]
+        for s0, s1, role in rooms:
+            s0, s1 = max(s0, a), min(s1, b)
+            for p0, p1, q0, q1 in wall_pieces(s0, s1, y0, y1, [g for g in gaps if g[0] + g[1] / 2 > s0 and g[0] - g[1] / 2 < s1]) if s1 > s0 else ():
+                faces = {side: self.mat(skin)}
+                for end, k in ((abs(p0 - a) < 1e-4, "right" if along == "x" else "back"), (abs(p1 - b) < 1e-4, "left" if along == "x" else "front")):
+                    if end:
+                        faces[k] = self.mat(skin)
+                self.put(along, (p0 + p1) / 2, (q0 + q1) / 2, at, p1 - p0, q1 - q0, thick, role, solid=True, faces=faces)
+        if far:
+            low = 0.0 if y0 < 1.45 else y0
+            self._see(along, face, out, [(a, low), (b, low), (b, y1), (a, y1)])
+        for o in holes:
+            if o["kind"] == "win":
+                role = next((r for s0, s1, r in rooms if s0 <= o["mid"] <= s1), None)
+                self._window(along, face, out, thick, o, o.get("frame", trim), skin if runs else None, role if role != skin else None, y0)
+            else:
+                self._door(along, face, out, thick, o, o.get("frame", trim))
+
+    def _see(self, along, face, out, outline):
+        self.far.append(([(u, y, face) if along == "x" else (face, y, u) for u, y in outline], (0, 0, out) if along == "x" else (out, 0, 0)))
+
+    def _window(self, along, face, out, thick, o, trim, skin=None, inside=None, low=0.0):
+        mid, w, s, t, n = o["mid"], o["w"], o["y0"], o["y1"], o.get("bars", 1)
+        k = dict(lights=n + 1, bars=0) if n and w / (n + 1) > 0.5 else dict(lights=1, bars=n)
+        self.window_on(along, face, out, mid, w, s, t, trim, o.get("sash"), skin, look=o.get("look"), shutters=o.get("sides", (-1, 1)) if o.get("shutters") else (),
+                       low=low, hung=o.get("rail", True), **k)
+        if inside:
+            tr, wide = self.colours["trim"], w > 1.35
+            pic = self.pic(1.9 if wide else 1.1, 1.3, lambda r: window_in(r, tr), "winin%d" % wide, density=40)
+            self.decal(along, mid - w / 2 - 0.09, mid + w / 2 + 0.09, s - 0.08, t + 0.08, face - out * thick, -out, pic, 0.014)
+
+    def _frame(self, along, mid, w, s, h, faces, role, wide=0.1):
+        """Painted boards round a doorway, on each (face, out)."""
+        for f, k in faces:
+            for e in (-1, 1):
+                u = mid + e * (w / 2 + wide / 2)
+                self.decal(along, u - wide / 2, u + wide / 2, s, h + wide, f, k, role, 0.018)
+            self.decal(along, mid - w / 2, mid + w / 2, h, h + wide, f, k, role, 0.018)
+
+    def _door(self, along, face, out, thick, o, trim):
+        mid, w, s, t = o["mid"], o["w"], o["y0"], o["y1"]
+        self._frame(along, mid, w, s, t, ((face, out), (face - out * thick, -out)), trim, 0.12)
+        self.put(along, mid, s + 0.012, face - out * thick / 2, w, 0.024, thick + 0.06, o.get("step", trim))
+        if o.get("leaf"):
+            self.leaf(along, mid + o.get("hinge", 1) * (w / 2 - 0.02), face - out * thick, -out, -o.get("hinge", 1), w - 0.05, s, t - s - 0.03, o["leaf"], o.get("swing", 86), glass=o.get("lite"))
+
+    def leaf(self, along, hinge, at, into, across, w, y0, hgt, mat, swing=86, glass=None):
+        c, s = math.cos(math.radians(swing)), math.sin(math.radians(swing))
+        n = (-into * s, across * c)                             # level, square to the leaf: (along the wall, off it)
+
+        def p(r, y, q=0.0):
+            u, d = hinge + across * c * r + n[0] * q, at + into * (0.03 + s * r) + n[1] * q
+            return (u, y, d) if along == "x" else (d, y, u)
+        n = (into * s, -across * c)
+        self.beam(p(0, y0 + 0.02 + hgt / 2), p(w, y0 + 0.02 + hgt / 2), 0.045, hgt, self.mat(mat))
+        colour, kind = self.colours[mat], "glass" if glass else "panel"
+        pic = self.pic(1.0, 2.1, lambda r: leaf(r, colour, kind), "open|%s|%s" % (mat, kind), density=48)
+        for q in (-1, 1):
+            t = (n[0] * q, 0, n[1] * q) if along == "x" else (n[1] * q, 0, n[0] * q)
+            self.quad([p(r, y, q * 0.027) for r, y in ((0, y0 + 0.02), (w, y0 + 0.02), (w, y0 + 0.02 + hgt), (0, y0 + 0.02 + hgt))], pic, t)
+
+    def corner(self, x, z, sx, sz, y0, y1, mat="trim", w=0.13):
+        self.decal("x", min(x, x - sx * w), max(x, x - sx * w), y0, y1, z, sz, mat, 0.016)
+        self.decal("z", min(z, z - sz * w), max(z, z - sz * w), y0, y1, x, sx, mat, 0.016)
+
+    def inner(self, along, at, a, b, y0, y1, doors=(), near="plaster", far=None, thick=IT, head=2.12, trim="trim_in"):
+        far, key = far or near, "front" if along == "x" else "left"
+        for p0, p1, q0, q1 in wall_pieces(a, b, y0, y1, [(d[0], d[1], y0, y0 + head) for d in doors]):
+            self.put(along, (p0 + p1) / 2, (q0 + q1) / 2, at, p1 - p0, q1 - q0, thick, near, solid=True, faces={key: self.mat(far)})
+        for d in doors:
+            self._frame(along, d[0], d[1], y0, y0 + head, ((at + thick / 2, 1), (at - thick / 2, -1)), trim)
+            u, v, y = (d[0] - d[1] / 2, d[0] + d[1] / 2), (at - thick / 2 - 0.03, at + thick / 2 + 0.03), y0 + 0.016        # its threshold, over the floors' joint
+            self.quad([(p, y, q) if along == "x" else (q, y, p) for p, q in ((u[0], v[0]), (u[1], v[0]), (u[1], v[1]), (u[0], v[1]))], "wood|-", (0, 1, 0))
+            if len(d) > 2:
+                self.leaf(along, d[0] + d[3] * (d[1] / 2 - 0.02), at + d[4] * thick / 2, d[4], -d[3], d[1] - 0.05, y0, head - 0.03, d[2])
+
+    def floor(self, x0, z0, x1, z1, y, mat, way="x"):
+        self.floors.append((min(x0, x1), max(x0, x1), min(z0, z1), max(z0, z1), y))
+        self.quad([(x0, y + 0.012, z0), (x1, y + 0.012, z0), (x1, y + 0.012, z1), (x0, y + 0.012, z1)], mat + "|" + way, (0, 1, 0))
+
+    def deck(self, x0, z0, x1, z1, y0, y1, mat, solid=True, faces=None, far=False):
+        x0, x1, z0, z1 = min(x0, x1), max(x0, x1), min(z0, z1), max(z0, z1)
+        LaneHome.deck(self, x0, z0, x1, z1, y0, y1, mat, solid, faces)
+        if faces and "top" in faces:
+            self.floors.append((x0, x1, z0, z1, y1))
+        if far:
+            self.mass(x0, x1, y0, y1, z0, z1)
+
+    def mass(self, x0, x1, y0, y1, z0, z1):
+        """Counts in the outline seen from far away."""
+        y0 = max(y0, 0.0)
+        for along, face, out, a, b in (("x", z1, 1, x0, x1), ("x", z0, -1, x0, x1), ("z", x1, 1, z0, z1), ("z", x0, -1, z0, z1)):
+            self._see(along, face, out, [(a, y0), (b, y0), (b, y1), (a, y1)])
+        self.far.append(([(x0, y1, z0), (x1, y1, z0), (x1, y1, z1), (x0, y1, z1)], (0, 1, 0)))
+
+    # -- roofs --------------------------------------------------------------------------------------------------------------------------------
+    def slab(self, outline, y0, y1, material, solid=False, seen=True, top_y=None, bottom_y=None, far=None):
+        """Build's. A roof's underside is its soffit, and a big one counts in the outline seen from far away."""
+        Build.slab(self, outline, y0, y1, material, solid, seen, top_y, bottom_y)
+        role = material.name[1:]
+        if not seen or self._how(role)[0] not in METAL:
+            return
+        bm = self.seen.bm
+        bm.faces.ensure_lookup_table()
+        bm.faces[-(len(outline) + 2)].material_index = self.seen._slot(self.mat("soffit"))
+        pts = [(x, y, z) for (x, z), y in zip(outline, top_y or [y1] * len(outline))]
+        size = sum(np.linalg.norm(np.cross(np.subtract(pts[i], pts[0]), np.subtract(pts[i + 1], pts[0]))) / 2 for i in range(1, len(pts) - 1))
+        if size > 3.0 if far is None else far:
+            self.far.append((pts, (0, 1, 0)))
+
+    def peak(self, along, face, out, lo, hi, eave_lo, eave_hi, top, top_y, base, skin, inside, holes=(), thick=T, prof=None, **_):
+        """The wall under a roof's end: whole, its windows pictures on it."""
+        prof = prof or [(lo, eave_lo), (top, top_y), (hi, eave_hi)]
+        d0, d1 = sorted((face, face - out * thick))
+        for (u0, t0), (u1, t1) in zip(prof, prof[1:]):
+            q = [(u0, d0), (u1, d0), (u1, d1), (u0, d1)]
+            q, ts = q if along == "x" else [(d, u) for u, d in q], [max(t, base) for t in (t0, t1, t1, t0)]
+            if sum(o[0] * n[1] - n[0] * o[1] for o, n in zip(q, q[1:] + q[:1])) < 0:
+                q, ts = q[::-1], ts[::-1]
+            Build.slab(self, q, 0, 0, self.mat(inside), solid=True, bottom_y=[base] * 4, top_y=ts)
+        outline = [(lo, base), (hi, base)] + [(u, y) for u, y in prof[::-1] if y > base + 0.01]
+        self.quad([(u, y, face + out * 0.004) if along == "x" else (face + out * 0.004, y, u) for u, y in outline], skin, (0, 0, out) if along == "x" else (out, 0, 0))
+        self._see(along, face, out, outline)
+        for o in holes:
+            self._window(along, face, out, thick, o, o.get("frame", "trim"), skin, inside if inside != skin else None, base)
+
+    # -- what stands in the rooms: (x, z) is the middle of a piece's back ----------------------------------------------------------------------
+    def rail(self, a, b, y, mat, h=0.92, post=0.07, gap=0.27, bars=0.04, solid=True, yb=None):
+        LaneHome.rail(self, a, b, y, mat, h, post, max(gap, 0.27), max(bars, 0.04), solid, yb)
+
+    def turned(self, x, z, profile, sides, mat, solid=None):
+        LaneHome.turned(self, x, z, profile, min(sides, 7), mat, solid)
+
+    def sofa(self, x, z, face, w, mat, arm=0.16):
+        p, c, n = self.at(x, z, face.upper()), self.colours[mat], 2 if w > 1.3 else 1
+        seat = self.pic(1.9 if n == 2 else 0.9, 0.62, lambda r: cushions(r, c, n), "seat|%s|%d" % (mat, n), density=34)
+        p(0, 0.44, 0.0, 0.43, w, 0.82, mat, front=self.pic(1.9 if n == 2 else 0.9, 0.42, lambda r: sofa_front(r, c), "sofa|%s|%d" % (mat, n), density=34), top=seat)
+        p(0, 0.12, 0.43, 0.84, w, 0.22, mat, front=seat)
+        for s in (-1, 1):
+            p(s * (w / 2 - arm / 2), 0.46, 0.43, 0.63, arm, 0.78, mat, False)
+
+    def bed(self, x, z, face, w, cover, wood="wood", length=2.0, sheet="white"):
+        p, c, two = self.at(x, z, face.upper()), self.colours[cover], w > 1.2
+        p(0, length / 2 + 0.05, 0.0, 0.52, w, length, cover, top=self.pic(1.5 if two else 0.95, 2.0, lambda r: bed_top(r, c), "bed|%s|%d" % (cover, two), density=36))
+        p(0, 0.025, 0.0, 1.0, w + 0.06, 0.05, wood)
+
+    def table(self, x, z, w, d, mat="wood", h=0.76):
+        """A top and two boards under it."""
+        self.box((x, self.y + h - 0.03, z), (w, 0.06, d), self.mat(mat + "|-"))
+        for s in (-1, 1):
+            c, e = ((x + s * (w / 2 - 0.1), z), (0.06, d - 0.14)) if w >= d else ((x, z + s * (d / 2 - 0.1)), (w - 0.14, 0.06))
+            self.box((c[0], self.y + h / 2 - 0.03, c[1]), (e[0], h - 0.06, e[1]), self.mat(mat + "|-"))
+        self.hit((x, self.y + h / 2, z), (w, h, d))
+
+    def chair(self, x, z, face, mat="wood"):
+        p = self.at(x, z, face.upper())
+        p(0, 0.21, 0.0, 0.46, 0.4, 0.4, mat + "|-")
+        p(0, 0.03, 0.46, 0.94, 0.4, 0.05, mat + "|-", False)
+
+    def _fronts(self, w, h, role):
+        c = self.colours[role]
+        return self.pic(min(max(1, round(w / 0.5)) * 0.5, 2.0), h, lambda r: cupboards(r, c), "cup|%s" % role, density=42)
+
+    def counter(self, x, z, face, w, front="cabinet", top="wood", sink=None, doors=True):
+        p, t = self.at(x, z, face.upper()), self.colours[top]
+        p(0, 0.31, 0.0, 0.92, w, 0.62, front, front=self._fronts(w, 0.92, front) if doors else None, top=self.pic(1.6, 0.62, lambda r: plain(r, t, "wood"), "worktop|" + top, density=28))
+        if sink is not None:
+            p(sink, 0.32, 0.915, 0.935, 0.62, 0.42, "steel", False, top=self.pic(0.62, 0.42, sink_, "sink", density=50))
+            p(sink, 0.09, 0.92, 1.14, 0.04, 0.04, "steel", False)
+
+    def cupboard(self, x, z, face, w, front="cabinet", y=1.45, h=0.62):
+        self.at(x, z, face.upper())(0, 0.17, y, y + h, w, 0.32, front, False, front=self._fronts(w, 0.65, front))
+
+    def cooker(self, x, z, face, mat="white"):
+        p, c = self.at(x, z, face.upper()), self.colours[mat]
+        p(0, 0.32, 0.0, 0.93, 0.62, 0.62, mat, front=self.pic(0.68, 0.95, lambda r: cooker(r, c), "cooker|" + mat, density=50), top=self.pic(0.68, 0.64, lambda r: hob(r, c), "hob|" + mat, density=42))
+        p(0, 0.04, 0.93, 1.1, 0.62, 0.06, mat, False)
+
+    def fridge(self, x, z, face, mat="white", h=1.72):
+        c = self.colours[mat]
+        self.at(x, z, face.upper())(0, 0.34, 0.0, h, 0.7, 0.66, mat, front=self.pic(0.72, 1.72, lambda r: fridge(r, c), "fridge|" + mat, density=44))
+
+    def basin(self, x, z, face, mirror=True):
+        p, c, glass = self.at(x, z, face.upper()), self.colours["cabinet"], globals()["mirror"]
+        p(0, 0.22, 0.0, 0.87, 0.5, 0.42, "white", front=self.pic(0.5, 0.92, lambda r: cupboards(r, c), "cup1", density=42), top=self.pic(0.62, 0.42, sink_, "sink", density=50))
+        if mirror:
+            p(0, 0.02, 1.2, 1.8, 0.5, 0.03, "white", False, front=self.pic(0.5, 0.6, glass, "mirror", density=42))
+
+    def bath(self, x, z, face, length=1.6):
+        self.at(x, z, face.upper())(0, 0.37, 0.0, 0.54, length, 0.72, "white", top=self.pic(1.6, 0.74, tub, "tub", density=36))
+
+    def shelf(self, x, z, face, w, h, mat="wood", fill=("dark",), n=4):
+        c, f = self.colours[mat], tuple(self.colours[k] for k in fill)
+        self.at(x, z, face.upper())(0, 0.16, 0.0, h, w, 0.32, mat, front=self.pic(round(w * 2) / 2 or 0.5, round(h * 2) / 2, lambda r: stores(r, c, f, n), "stores|%s|%s" % (mat, "".join(fill)), density=46))
+
+    def chest(self, x, z, face, w, h, d=0.48, mat="wood", drawers=3):
+        c = self.colours[mat]
+        self.at(x, z, face.upper())(0, d / 2 + 0.01, 0.0, h, w, d, mat + "|-", front=self.pic(1.0, 0.85, lambda r: cupboards(r, c, True), "chest|" + mat, density=44))
+
+    def wardrobe(self, x, z, face, w=1.1, h=1.95, mat="wood"):
+        c = self.colours[mat]
+        self.at(x, z, face.upper())(0, 0.3, 0.0, h, w, 0.58, mat + "|-", front=self.pic(1.1, 1.9, lambda r: wardrobe(r, c), "wardrobe|" + mat, density=42))
+
+    def telly(self, x, z, face, w=1.1, stand="wood"):
+        p = self.at(x, z, face.upper())
+        p(0, 0.22, 0.0, 0.48, w + 0.2, 0.4, stand + "|-", front=self._fronts(w + 0.2, 0.5, stand))
+        p(0, 0.2, 0.5, 1.13, w, 0.05, "dark", False, front=self.pic(1.1, 0.62, lambda r: telly(r), "telly", density=36))
+
+    def rug(self, x0, z0, x1, z1, mat):
+        self.rug_on(min(x0, x1), max(x0, x1), min(z0, z1), max(z0, z1), mat)
+
+    def picture(self, x, z, face, w, h, mat, y=1.55, frame="wood"):
+        a, b = self.colours[frame], self.colours[mat]
+        self.at(x, z, face.upper())(0, 0.015, y - h / 2 - 0.04, y + h / 2 + 0.04, w + 0.08, 0.025, frame + "|-", False, front=self.pic(w, h, lambda r: framed(r, a, b), "framed|" + mat, density=60))
+
+    # -- the record ------------------------------------------------------------------------------------------------------------------------------
+    def done(self, notes, shots=None, middle=None):
+        cuts = self.cuts or sorted({round(r[2], 1) + 2.0 for r in self.rooms})[:3]
+        return self.finish_painted(notes, self.start, {n: (x, y, z) for n, x, y, z in self.rooms}, shots, middle, cuts)
