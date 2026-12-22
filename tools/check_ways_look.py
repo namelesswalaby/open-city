@@ -369,6 +369,8 @@ def radius_rule(name, named):
     the years of the districts that name it."""
     if name in ("motorway", "ramp"):
         return 0.0
+    if name == "highway_strip":  # Option B, signed for Oxgate's strip (Gemini row 435, item 787): a 19.5 m
+        return 9.0               # four-lane road with a turning lane turns wide; CR2's age rule does not reach it
     if name in ("avenue", "avenue_suburb", "boulevard", "country"):
         return 6.0
     if name == "dirt_track":

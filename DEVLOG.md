@@ -79378,6 +79378,20 @@ Codex checked Windows 646 (its rows 472 to 474) and found three things. All thre
 
 **Not verified.** It is a drawing: nothing here has been built or seen in the game.
 
+## Iteration 797 (2026-12-22 01:23): item 787, run 2: the highway strip's check tightened, and Option B's corners admitted
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** Two checking tools and the sweep's list; no game file, so the version stays 0.1.768 (Gemini rows 477, 484 and 488, from Codex row 457).
+
+- `tools/highway_strip_look.gd` now holds the turning lane's lines to yellow `#c9b037` (white passed before), every broken line to `[3, 9]` (a reversed `[9, 3]` passed), and the stop bar to one continuous piece from 0.35 to 9.15 m on the approach side only (before, a bar across the opposing lanes passed, and so did one broken from 1.0 to 2.15 m, because the tool kept only the nearest and farthest points). It now measures every piece of the stop line and merges them.
+- Four new made faults, each its own switch: `--hs-fault=white`, `dash`, `across`, `gap`. The sweep's `break` lists all five with the old `--highway-strip-break`.
+- `tools/check_ways_look.py`: CR2 gives `highway_strip` 9.0 m, Option B as signed for Oxgate's strip (Gemini row 435). A 19.5 m four-lane road with a turning lane turns wide, and the age rule does not reach a kind no district wears yet. The roundabout's 6.0 fault was there before 787 and is not part of this item.
+
+**Verified.** `HIGHWAY_STRIP_LOOK: PASS`. The strip's stop bar is one piece, 0.35 to 9.15; the motorway's starts at its median's edge, 2.00. Each fault FAILs when run alone: `white`, with both yellows coloured `#e8e6df`; `dash`, with the lane dashes and yellow 1 at `[9.0, 3.0]`; `across`, reaching −9.15; `gap`, with 2 pieces; and the old 2.15 m start. `WAYS_LOOK` shows only `roundabout: corner_radius 6.0`, and its `--break=look` still FAILs. Load check: `LOAD fixed=311 roaming=77`, PASS.
+
+**Not verified.** With all five switches given at once, the tool takes the last `--hs-fault`, so the sweep's `--break` run proves `gap` and the 2.15 m start only. The other three were proved one at a time, here. The roundabout's corner is still red (out of scope).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, after midnight, on the slice's drawings: "it seems like you're still overlooking oh idk courthouse parking", then "like can you actually finish a plan before you show it to me again". And, offered storm drains, dumpsters and power poles: "why the fuck would we need to do storm drains or dumpsters or power poles. are you even aware of the design rules". A plan is walked through and finished before he sees it, and it holds what someone on that street would use or notice.
