@@ -97,6 +97,7 @@ var _lap_m := 0.0
 var _traffic_ms: Array = []        # each leg's traffic driving, ms a physics step (item 654)
 var mean_limit := 0.0              # --heliframes-mean=22: also a HELIMEAN verdict on the flight's mean frame (item 654)
 var put_off_least := 0.0           # --heliframes-putoff=40: and the traffic's decisions put off, at least this % of its cars' steps
+var put_max := 0.0                 # --heliframes-putmax=12: and no step spends more than this many ms putting walkers out (item 653)
 var _put_off := [0.0, 0.0]         # decisions put off, cars' steps, over the flight
 var quiet: Array = []               # --heliframes-quiet=people,traffic,police: those rules set to 0 (to find whose a cost is)
 var _file: FileAccess
@@ -133,6 +134,8 @@ func run(m: Node) -> void:
 			replay = a.get_slice("=", 1)
 		elif a.begins_with("--heliframes-mean="):
 			mean_limit = float(a.get_slice("=", 1))
+		elif a.begins_with("--heliframes-putmax="):
+			put_max = float(a.get_slice("=", 1))
 		elif a.begins_with("--heliframes-putoff="):
 			put_off_least = float(a.get_slice("=", 1))
 		elif a.begins_with("--heliframes-quiet="):
@@ -721,6 +724,10 @@ func _report() -> void:
 		var share: float = 100.0 * _put_off[0] / maxf(1.0, _put_off[1])
 		var ok: bool = all.size() >= 60 and mean < mean_limit and share >= put_off_least
 		print("HELIMEAN: %s (the flight's mean frame %.1f ms over %d frames, the limit %.0f ms; the traffic put off %.0f%% of its decisions, at least %.0f%%)" % ["PASS" if ok else "FAIL", mean, all.size(), mean_limit, share, put_off_least])
+	if put_max > 0.0:
+		var amb: Node = Hooks.get_node_or_null("base_ambient")
+		var worst := float(amb.stats.get("put_worst_ms", 0.0)) if amb != null else 999.0
+		print("HELIPUT: %s (the worst step putting walkers out %.1f ms over %d steps, the limit %.0f ms)" % ["PASS" if worst <= put_max and amb != null else "FAIL", worst, int(amb.stats.get("put_steps", 0)) if amb != null else 0, put_max])
 	if not _lap_error.is_empty():
 		print("HELIFRAMES: FAIL (", _lap_error, ")")
 	elif all.size() < (600 if only == "" else 60):

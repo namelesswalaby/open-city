@@ -80624,6 +80624,19 @@ walaby's 0.722 helicopter route over downtown (31 m/s, 46 m up) cost 34.3 ms a f
 **Verified:** `arrive` PASS twice (it was FAIL (5), and FAIL (1) on the first retry run); `arrive --break=arrive` FAIL (5); `load` PASS.
 
 **Not verified:** whether the terrace "heights" piece (47 ms in one run, 249 ms in another) is slow in the game or only on a loaded machine; it sat in no failing frame, so it is left for the sweep to show.
+## Iteration 854 (2026-12-22 12:38): walkers are put out within a time budget a step, the rest owed to the next steps (item 653)
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** `ambient.gd`'s walker batch (up to 12 slots while settling, 6 after) ran whole in one physics step, about 24 ms a slot (the spawn calls are most of it, `staging/chatgpt/walker_cost_653.md`). Now `_put_owed` puts slots until the step has spent 8 ms (`PUT_STEP_USEC`) and owes the rest to the next physics steps, whole slots (a leader with its party) at a time; the slot count, the pavement choice and the visibility of people are unchanged. `stats["put_worst_ms"]` holds the worst step. New check `heli_walkers` (`--heliframes-putmax=10`, verdict `HELIPUT`), break `--walkers-put-old`.
+
+**Verified (Mac, headless).** Load check PASS. `heli_walkers`: new code worst step 8.1 ms over 46 steps; with `--walkers-put-old` 13.8 ms (the limit then 45, so that run passed; at the limit 10 the break should fail, narrowly).
+
+**Not verified.** The limit-10 runs were HELD (a windowed copy started). The Mac flight did not reproduce the PC's 100 to 240 ms spikes, so the item's "worst frame under 70 ms" is **unknown** until the PC flies `--heliframes-only=downtown --map=base:region`. No Prof marks inside `_put_walker`: a slot's own cost is not split further.
+
+**Backlog.** Item 653: the PC flies it and reports the worst frame; if still over, split `_put_walker` (describe, dress, spawn).
+
+**Version.** 0.1.801
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 

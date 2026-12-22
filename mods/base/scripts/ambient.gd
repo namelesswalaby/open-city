@@ -170,6 +170,10 @@ var median_barriers := true     # no left turn across a median with a barrier (_
 var _timer := 0.0
 var _warmup := 1.0
 var draw_ignored := false       # tests only (tools/hours.gd --hours=where --hours-nodraw): pavements picked at random, the break
+const PUT_STEP_USEC := 8000       # item 653: what one physics step may spend putting walkers out
+var put_old := OS.get_cmdline_user_args().has("--walkers-put-old")     # (item 653's break: the whole batch in one step)
+var _owed := 0
+var _owed_ctx := {}
 var _settling := 6              # the first few ticks fill the streets at once, near and far, before anyone has looked round
 var _sizes_of: Dictionary = {}  # junction -> (how far from its middle its lines are, how near its middle a car counts as in it)
 # A single-lane roundabout (a way named roundabout_*, closed and one-way; item 774, the spec
@@ -366,6 +370,8 @@ func _physics_process(delta: float) -> void:
 		var kept_began := Time.get_ticks_usec()
 		_keep_population(main)
 		stats["keep_ms"] = float(stats.get("keep_ms", 0.0)) + (Time.get_ticks_usec() - kept_began) / 1000.0      # what keeping the street full costs, for the tests (tools/longdrive.gd)
+	if _owed > 0:
+		_put_owed(main)
 	var began := Time.get_ticks_usec()
 	_drive(main, delta)
 	_ghosts(main, delta)
@@ -479,18 +485,11 @@ func _keep_population(main: Node) -> void:
 	var weights: Array = draw_weights(city, loops) if batch > 0 else []
 	# Out of doors (T8a): at the pub's closing and in the morning, some of them come out of a door.
 	var doors_now: Array = out_of_doors_now() if batch > 0 else []
-	for one in batch:
-		var at_door := false
-		for entry: Dictionary in doors_now:
-			if randf() < float(entry.get("share", 0.0)) and _put_at_door(main, city, loops, anchors, kinds, people, entry):
-				at_door = true
-				break
-		if at_door:
-			continue
-		for attempt in 8:
-			if _put_walker(main, city, _drawn(loops, weights), anchors, kinds, near_limit, people, 0):
-				break
-
+	# Item 653: the slots are not all put in one step. A step puts slots until it has spent PUT_STEP_USEC, and
+	# the rest are owed to the next physics steps (_put_owed), whole parties at a time.
+	_owed = batch
+	_owed_ctx = {"city": city, "loops": loops, "anchors": anchors, "kinds": kinds, "people": people, "near": near_limit, "weights": weights, "doors": doors_now}
+	_put_owed(main)
 	parts["walkers put (%d)" % batch] = Time.get_ticks_usec() - part_began
 	part_began = Time.get_ticks_usec()
 	# --- cars ---
@@ -740,6 +739,41 @@ func _keep_population(main: Node) -> void:
 
 
 ## How many people the bus service has out (waiting at its stops, or riding): 0 with no service.
+## Item 653: puts the owed walker slots, one after another, until this step has spent its time (a slot is a
+## walker with its party, about 24 ms: the spawn calls are most of it). The rest wait for the next step.
+func _put_owed(main: Node) -> void:
+	if _owed <= 0:
+		return
+	var began := Time.get_ticks_usec()
+	var c := _owed_ctx
+	var city = c["city"]
+	if not is_instance_valid(city) or main.players.get_child_count() == 0:
+		_owed = 0
+		return
+	var anchors: Array = []
+	for p in main.players.get_children():
+		anchors.append(p.global_position)
+	var before := walkers.size()
+	while _owed > 0:
+		_owed -= 1
+		var at_door := false
+		for entry: Dictionary in c["doors"]:
+			if randf() < float(entry.get("share", 0.0)) and _put_at_door(main, city, c["loops"], anchors, c["kinds"], c["people"], entry):
+				at_door = true
+				break
+		if not at_door:
+			for attempt in 8:
+				if _put_walker(main, city, _drawn(c["loops"], c["weights"]), anchors, c["kinds"], c["near"], c["people"], 0):
+					break
+		if walkers.size() >= _want_walkers:
+			_owed = 0
+		if not put_old and Time.get_ticks_usec() - began > PUT_STEP_USEC:
+			break
+	var spent := (Time.get_ticks_usec() - began) / 1000.0
+	stats["put_worst_ms"] = maxf(float(stats.get("put_worst_ms", 0.0)), spent)
+	stats["put_steps"] = int(stats.get("put_steps", 0)) + 1
+
+
 func _carried() -> int:
 	var service: Node = Hooks.get_node_or_null("base_buses")
 	return int(service.people_out()) if service != null and service.has_method("people_out") else 0
