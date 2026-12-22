@@ -24,9 +24,9 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 ## In hand
 
-**ACTIVE ASSIGNMENT: Oxgate's plan for the whole town (walaby's yes, 2026-12-22; written by Dave, the manager, 2026-12-22 02:34).** The objective, what is in and out, who does what tonight and what waits for him: [the brief](docs/towns/oxgate_brief.md). Done when it covers "The whole town". Drawing only, nothing dug, nothing on main; one block of Main on a branch if the drawings are checked in time. For this work only, it lifts the redesign's stop and the PC's full stop below. The PC is free: walaby's shoot finished on 2026-12-21 before 18:00. `oxgate/strip` stays off main.
+**ACTIVE ASSIGNMENT: build Oxgate, the whole town (walaby, 2026-12-22; written by Dave, the manager, 2026-12-22 08:12).** walaby asked for "a built oxgate"; the plan is drawn and checked, one block of Main is built, and the one-block limit Dave had set is off. What, in what order, and how: [the brief](docs/towns/oxgate_brief.md), "Building it". Done when the town in the plan is built. One piece finishing starts the next, with no hold between them. All on the branch `oxgate/town`, nothing on main until walaby says. For this work only, it lifts the redesign's stop, the repair phase's hold and the PC's full stop below.
 
-- PC · Claude · Oxgate's whole-town plan, then one block of Main on a branch · `docs/towns/`, `art/map/`, `tools/plan_oxgate_*`, `tools/make_town_plan.py`; the block's own files on its branch · since 2026-12-22 02:34
+- PC · Claude · Oxgate, the whole town, on the branch `oxgate/town` · the map, blocks, models, `art/` and the `tools/make_*` and `tools/plan_oxgate_*` for Oxgate's squares · since 2026-12-22 08:12
 
 **(Lifted on 2026-12-22 for the active assignment above.) OXGATE'S REDESIGN IS STOPPED (walaby, 2026-12-21 21:32, New Crucible row 358): "opus 5.6 seems confused on where to start with the redesign, going off of old maps instead of current plans.  bring it back to the crucible before the design plan moves forward so it can be decided exactly where things are first." No Oxgate drawing, page or map change goes on until walaby says so. Windows 632 and 633 are proposals only, and the holds on 776 and 777 stand. First the committee settles, with him, where every place is.**
 
