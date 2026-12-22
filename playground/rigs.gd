@@ -5,7 +5,8 @@ var yard
 var cfg: Dictionary
 var machines := {}
 var used := {}
-var demo := "--throw" in OS.get_cmdline_user_args()
+var args := OS.get_cmdline_user_args()
+var demo := "--throw" in args or "--sling" in args
 var fault := "--fault" in OS.get_cmdline_user_args()
 
 func _ready():
@@ -15,6 +16,7 @@ func _ready():
 func input(key, hit):
 	var point: Vector3 = hit.get("position", Vector3.INF)
 	match key.keycode:
+		KEY_2: request.rpc_id(1, "sling", point)
 		KEY_1:
 			var kind := "seat" if key.alt_pressed else ("tyre" if key.shift_pressed else "crate")
 			request.rpc_id(1, kind, point)
@@ -95,6 +97,8 @@ func request(action: String, point: Vector3):
 		point.y = 0
 		if action in ["crate","tyre","seat"] and free_site(point, cfg.clear):
 			reply = catapult(peer, point, action)
+		elif action == "sling" and free_site(point,cfg.clear):
+			reply = sling(peer, point)
 	yard.answer.rpc_id(peer, reply)
 
 func catapult(peer: int, at: Vector3, kind: String) -> String:
@@ -102,7 +106,7 @@ func catapult(peer: int, at: Vector3, kind: String) -> String:
 	if parts.is_empty():
 		return "Return a timber, steel tube, concrete ring and load to stock"
 	var c: Dictionary = cfg.thrower
-	var pivot := at + Vector3.UP * float(c.height)
+	var pivot: Vector3 = at + Vector3.UP * float(c.height)
 	var tilt := Basis(Vector3.BACK, deg_to_rad(c.angle))
 	park(parts[0], at + Vector3.UP * parts[0].size().y / 2 + Vector3.FORWARD * float(c.stand))
 	park(parts[1], pivot + tilt.x * float(c.offset), tilt)
@@ -131,6 +135,16 @@ func start(peer: int) -> String:
 	if not machines.has(peer):
 		return "Build on clear ground first"
 	var m: Dictionary = machines[peer]
+	if m.kind == "sling":
+		var chair = m.parts.back()
+		if not yard.links.any(func(link): return link[1] == chair.index):
+			return "Cable cut   •   P packs the parts"
+		var tangent: Vector3 = chair.basis.z
+		var sign_z := 1 if chair.linear_velocity.dot(tangent) > 0 else -1
+		if absf(chair.linear_velocity.dot(tangent)) > cfg.sling.limit:
+			return "At speed   •   coast through the top"
+		chair.apply_central_impulse(tangent * sign_z * float(cfg.sling.push))
+		return "Pushed!"
 	if m.state != "ready":
 		return "Already released   •   P to pack"
 	var parts: Array = m.parts
@@ -157,6 +171,9 @@ func _physics_process(_dt):
 			yard.sever(m.parts[3].index)
 
 func run():
+	if "--sling" in args:
+		await sling_check()
+		return
 	if not await yard.loopback():
 		get_tree().quit(1)
 		return
@@ -201,4 +218,82 @@ func run():
 		await yard.ticks(35)
 		ok = ok and not machines.has(id) and guest.follow == -1
 	print("THROW: ", "PASS" if ok else "FAIL")
+	get_tree().quit(0 if ok else 1)
+
+func sling(peer: int, at: Vector3) -> String:
+	var parts := take(["timber","timber","tube","drum","seat"])
+	if parts.is_empty():
+		return "Need two timbers, a tube, a cable drum and a seat"
+	var height: float = parts[0].size().y
+	var pivot: Vector3 = at + Vector3.UP * (height + parts[2].size().y/2)
+	for i in 2:
+		park(parts[i], at + Vector3((2*i-1)*cfg.sling.span, height/2, 0))
+	park(parts[2], pivot)
+	park(parts[3], pivot + Vector3.UP * (parts[3].size().y + parts[2].size().y)/2, Basis(Vector3.UP,PI/2))
+	var seat = parts[4]
+	park(seat, pivot - Vector3.UP * float(cfg.sling.drop))
+	free_part(seat)
+	var joint := HingeJoint3D.new()
+	joint.transform = Transform3D(Basis(Vector3.UP,PI/2), pivot)
+	yard.add_child(joint)
+	joint.node_a = joint.get_path_to(parts[2])
+	joint.node_b = joint.get_path_to(seat)
+	yard.links.append([parts[2].index, seat.index, joint, Vector3.ZERO, "sling"])
+	yard.sync_links()
+	remember(peer, "sling", parts, at)
+	return "Cables hung   •   E sit   •   L pump   •   X cuts the crossbar loose"
+
+func cables(seat):
+	for side in [-1,1]:
+		var cable := CylinderMesh.new()
+		cable.top_radius = cfg.sling.radius
+		cable.bottom_radius = cfg.sling.radius
+		cable.height = cfg.sling.drop
+		var line := MeshInstance3D.new()
+		line.mesh = cable
+		line.material_override = preload("res://core/look.gd").mat(Color(cfg.sling.color))
+		line.position = Vector3(side * seat.size().x/2,cable.height/2,0)
+		seat.add_child(line)
+		yard.markers.append(line)
+
+func sling_check():
+	var ok: bool = await yard.loopback()
+	await yard.ticks(10)
+	var g = yard.guest
+	var id: int = g.multiplayer.get_unique_id()
+	var at := Vector3(0,0,29)
+	g.locate.rpc_id(1, at + Vector3(0,3,7))
+	yard.eye.position = at + Vector3(4,3,5)
+	await yard.ticks(5)
+	g.rigs.request.rpc_id(1,"sling",at)
+	await yard.ticks(20)
+	if not machines.has(id):
+		print("SLING: FAIL ",g.note)
+		get_tree().quit(1)
+		return
+	var parts: Array = machines[id].parts
+	var i: int = parts.back().index
+	g.command.rpc_id(1,"ride",i,Vector3.ZERO)
+	await yard.ticks(8)
+	ok = ok and g.markers.size() == 3 and g.follow == i and yard.riders.get(id) == i
+	if not fault:
+		g.rigs.request.rpc_id(1,"go",Vector3.ZERO)
+	var lo := Vector2.ZERO
+	var hi := Vector2.ZERO
+	var drift := 0.0
+	for t in 205:
+		await yard.ticks(1)
+		g.chase()
+		var delta := Vector2(yard.pieces[i].position.z,g.pieces[i].position.z) - Vector2.ONE * at.z
+		lo = lo.min(delta)
+		hi = hi.max(delta)
+		drift = maxf(drift, absf(parts[2].position.distance_to(parts[4].position) - cfg.sling.drop))
+	yard.cut(parts[2].index)
+	await yard.ticks(12)
+	ok = ok and g.markers.is_empty() and g.follow == i and yard.links.is_empty()
+	g.dismount.rpc_id(1)
+	await yard.ticks(5)
+	ok = ok and g.follow < 0 and drift < 0.04 and maxf(lo.x,lo.y) < -1 and minf(hi.x,hi.y) > 1
+	print("arc ",lo," to ",hi," drift ",drift)
+	print("SLING: ", "PASS" if ok else "FAIL")
 	get_tree().quit(0 if ok else 1)

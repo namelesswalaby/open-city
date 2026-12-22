@@ -51,3 +51,9 @@ Use `--motion` for the two launches without timing. The `--frozen` and `--stale`
 Fly out to the clear south apron beyond the seats. Aim down at empty ground and press **1** for a crate, **Shift 1** for a tyre or **Alt 1** for a rider seat. The tool fetches a timber, tube, concrete counterweight and load from undisturbed piles. Watch them leave the piles. E boards the seat. L drops the weight. The catch opens on the upswing and lets the load keep its velocity. E exits, P packs your build. A missing ingredient has to be returned first.
 
 Use `--throw` for all three loads on both peers. Add `--fault` to leave the catch armed.
+
+### Cable swing
+
+Aim at clear ground and press **2**. Two timbers carry the crossbar and a cable drum supplies twin lines. E sits, L pumps along the tangent, E gets off. Another player can cut the crossbar with X while you ride. P returns the parts after dismount. The taut lines share a rigid hinge and rotate with the seat. They do not simulate slack.
+
+`--sling` measures both sides of the arc, radius error, occupied cut and dismount. `--fault` withholds the push.

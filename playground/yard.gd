@@ -197,7 +197,7 @@ func _physics_process(dt):
 	var hit := target()
 	var p = hit.get("collider")
 	var hint := "%s  ·  %d kg" % [p.def_id, p.mass] if p is Prop else "Aim at loose stock"
-	hud.text = "OXGATE    /    SALVAGE     •     " + hint + "\n" + note + "\nLMB lift / drop    RMB park    Wheel reach    J pin    K weld    X cut    F shove\nWASD fly    Space / Ctrl rise / dive    Esc cursor    B blast    R return    Shift R reset\nG launch all    Q T Z turn parked    Shift reverses    E ride    W S drive    A D steer\n1 catapult   Shift tyre   Alt seat    L release    P pack"
+	hud.text = "OXGATE    /    SALVAGE     •     " + hint + "\n" + note + "\nLMB lift / drop    RMB park    Wheel reach    J pin    K weld    X cut    F shove\nWASD fly    Space / Ctrl rise / dive    Esc cursor    B blast    R return    Shift R reset\nG launch all    Q T Z turn parked    Shift reverses    E ride    W S drive    A D steer\n2 swing    1 catapult   Shift tyre   Alt seat    L release    P pack"
 
 func _unhandled_input(event):
 	if multiplayer.multiplayer_peer.get_connection_status() != MultiplayerPeer.CONNECTION_CONNECTED:
@@ -577,7 +577,7 @@ func sever(i: int) -> String:
 func sync_links(peer := 0):
 	var data := []
 	for link in links:
-		data.append([link[0], link[3]])
+		data.append([link[0], link[3], link[1] if link.size() > 4 and link[4] == "sling" else -1])
 	draw_links.rpc_id(peer, data)
 
 @rpc("authority", "call_local", "reliable")
@@ -589,6 +589,8 @@ func draw_links(data: Array):
 		var bolt := block(pieces[item[0]], Vector3(0.24, 0.24, 0.6), Color(stock.pin))
 		bolt.position = item[1]
 		markers.append(bolt)
+		if item[2] >= 0:
+			rigs.cables(pieces[item[2]])
 
 # A second SceneMultiplayer and independent physics world in the same process.
 func loopback():
