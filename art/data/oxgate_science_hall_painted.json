@@ -1,0 +1,35 @@
+{
+  "bytes": 777420,
+  "triangles_drawn": 1042,
+  "surfaces_drawn": 2,
+  "triangles_solid": 1920,
+  "vertices_drawn": 2086,
+  "images": [
+    {
+      "size": [
+        1024,
+        3584
+      ],
+      "png_bytes": 580892,
+      "video_memory_rgba8_kb": 19115,
+      "video_memory_bc1_kb": 2389
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_science_hall_painted",
+  "file": "mods/base/models/oxgate_science_hall_painted.glb",
+  "blender": "5.3.0",
+  "notes": "Oxgate University's science hall, painted: buff brick with limestone courses and long lit laboratory windows, four porches with blank tablets, the rooftop fume house and stacks, and the walkable atrium and demonstration hall with its bench, board, tiered rows and specimen cases. One role, `painted`, in its own colours: not for a block to tint. The rooms are a part of their own, `inside`. Same solid shape as oxgate_science_hall."
+}

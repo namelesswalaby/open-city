@@ -9,7 +9,7 @@
 script = ExtResource("block")
 title = "Two single-wides off Twelfth Street, Oxgate's west edge"
 ground_color = Color(0.36, 0.42, 0.27, 1)
-more = {"roads": false, "pavement_ring": false, "land_ground": true, "paint_reach": 50, "scatter": [{"models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "kind": "tree", "count": 14, "area": [-46, -44, -22, 44], "gap": 4.5, "seed": 61, "height": [3, 6], "clear": []}]}
+more = {"roads": false, "pavement_ring": false, "land_ground": true, "paint_reach": 50, "scatter": [{"models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "kind": "tree", "count": 14, "area": [-46, -44, -22, 38], "gap": 4.5, "seed": 61, "height": [3, 6], "clear": []}]}
 metadata/_about = "A square of Oxgate's ragged edge (NOW.md item 553; the design is staging/gemini/oxgate_edge.md). Written by tools/make_oxgate_edge.py: do not edit by hand."
 
 [node name="Paint" type="Node3D" parent="."]
