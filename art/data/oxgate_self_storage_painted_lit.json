@@ -1,0 +1,15 @@
+{
+  "models": {
+    "oxgate_self_storage_painted": {
+      "lit": {
+        "image": [1024, 1152],
+        "share": 0.6,
+        "lamp": "#ffd08a",
+        "power": 1.4,
+        "windows": [
+          [279, 743, 480, 831]
+        ]
+      }
+    }
+  }
+}
