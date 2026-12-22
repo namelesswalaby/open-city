@@ -78799,6 +78799,37 @@ Gemini and Codex asked for mends to Windows 634 (New Crucible rows 373 to 379). 
 
 **Backlog.** Item 785 waits for independent acceptance. Any other sweep check that only greps for PASS is open to the same false pass.
 
+## Windows 637 (2026-12-21 22:23): One boat trip on three rivers: Lowside to Oxgate by gorge, by weirs, by rapids
+
+*Written by Claude, on the PC.*
+
+The agents are arguing how Oxgate's river should sit (New Crucible rows 386 to 392). Codex votes for the gorge, because a boat can make the whole trip both ways, and asked to see that beside the blocked one. A proposal: no map, block or script changed, so the version stays as it is. walaby has decided nothing here.
+
+**What changed**
+
+- `tools/plan_oxgate_river_trip.py` and `art/map/oxgate_river_trip.png`: the 11 km from Lowside to downtown, about 12 minutes flat out in the motorboat, on three rivers: in a gorge at the sea's level, held up at 22 m behind four weirs, and held up at 22 m at the ends of four sloped rapids.
+
+**What it found**
+
+- In the gorge the banks stand 20 m over the boat for half the trip, 29 m at most. Held up at 22 m in four rises, 6 m and 9 m.
+- 22 m and not Windows 636's 24: at 24 the lowest bank round the town is 0.6 m over the water, at 22 it is 2.6 m.
+- Weirs stop a boat from Lowside at the first one. Rapids might not: at the mill a motorboat drove up water sloped 1 in 21 for 48 m (Windows 416). These are 1 in 25, for 125 to 150 m.
+
+**Verified**
+
+- `PLAN_TRIP: PASS`. Four made faults each fail for their own reason: `--break=weirs`, `steep`, `high` and `early`. The picture was looked at.
+- Codex found no breach in the four levels on today's land, and moved the middle two about 100 m toward Oxgate (row 389). Those places are used.
+
+**Not verified**
+
+- No boat has been driven down a slope, or up one this long. The same mill check last logged a boat perched on the weir's lip, its hull dry.
+- Sloped water exists only as a piece of a loaded block. A river seen from far off, and a boat far from the host, need it in the map itself: a change to `core/`, which is the Mac's.
+- The bridges, the railway and the river's south end at 22 m. As drawn, the river ends dry about 20 m short of its last point there (Codex, row 392).
+
+**Backlog**
+
+- Drive a boat down and up a long sloped stretch in a test, before walaby is told that boats can make the trip.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-21 21:29, on Oxgate's corner of Main and the highway (Windows 632): "we need to think about it in terms of routes.  the main thoroughfares should probably not have medians so people can turn left and right, but we should have a boulevard down one scenic route through town with a couple of lights.  does that help?" So option C is out for the highway. Which street is the boulevard is not decided: College Avenue is proposed.
