@@ -80638,6 +80638,45 @@ walaby's 0.722 helicopter route over downtown (31 m/s, 46 m up) cost 34.3 ms a f
 
 **Version.** 0.1.801
 
+## Iteration 855 (2026-12-22 12:47): cops can panic: a partner maimed in front of them routs the shaky ones, the force is a tie, and some know each other (item 656)
+*Written by Claudia, on the Mac.*
+
+walaby, 2026-12-19 02:14: "cops who get scared and run when they see their friend get his leg blown off was something I was hoping to achieve with the health and psych systems"; 10:01: "I dont want cops to never get scared. cops are effectively a gang yes, so they would look out for each other by affiliation. maybe some cops know each other from different encounters, much like npcs would." Version 0.1.802.
+
+**What changed.**
+- `mods/base/people/reactions.json`: a new event, `partner_maimed` (within 25 m, in sight). Its answers: `rout` for one who knows the maimed officer personally (`knows` `workmate`) with nerve under 0.75, `rout` for anyone of the force with nerve under 0.5, otherwise `hold`. Both routs `calls`. Its `about` says how it works.
+- `core/npc.gd`:
+  - `hurt()` notes when a blow took a part off or laid one open, and then calls `_tell_partner_maimed`. That tells each human of the same force within range and in sight, **whatever his anger**: `friend_hurt` skips anybody already in a fight, so it never reached a cop. It reaches nobody on the ground or in a car, never an android, and each officer once for each one maimed.
+  - `partner_maimed()` reads the table. A `rout` calls off the fight, starts the fright for the table's seconds and runs from the one who did it. The event `officer_routed` lets the police act on it.
+  - `go_after()` refuses a routed officer until his fright is over. The police's half-second round calls it for every crew member (Gemini's R19-2), and would have sent him straight back in.
+  - `tie_with()` is the one place a tie is read: a party, then `People.knows`, then the same force. Officers who share a watch get `workmate`, and the rest of the force gets `force`, the badge alone. `friend_hurt` and `body_found` now use it too, so a calm officer whose partner is knocked down answers as his friend and draws. Before, he answered as a stranger: `People.knows` gives `""` to anyone who is not a resident, and no officer is.
+- `core/people.gd`: `force_knows(a, b, force, watches)`. Two officers of one force know each other personally when each one's own number draws him to the same watch, the way a resident's number draws his home and work. There is no `a % 17` formula (as the item's 11:34 note asks). With six watches, 98 of 600 officers know officer 1, the same both ways.
+- `mods/base/npcs/` `officer`, `armed_officer`, `county_deputy`, `federal_agent`, `spi_agent`: `"force"` (`police` for the first two, then `county`, `federal`, `spi`) and `"force_watches"`, plus a `"nerve"` range. No officer file set a nerve, so every officer had 0.5 and a nerve check would have gone the same way for all of them. Now it is `[0.3, 0.85]` for the patrol officer and the deputy, and `[0.45, 0.95]` for the armed, federal and SPI ones. This also moves each officer's shock line (`BodyHealth.shock_line`) by -12 to +18 from 75.
+- `mods/base/scripts/police.gd`: `_routed` handles `officer_routed`. An officer of a unit heads first for cover 2.5 m behind his own car, on its far side from the danger, when the car is within 20 m of him and more than 4 m from the danger. With `calls` he radios for backup: the player who did it is wanted one rung more, at most once every `backup_every` seconds (15). The roadblock crew's "never frightened" line skips a routed officer. Stats `routed`, `to_cover`, `backup_calls`; the event `officer_called_backup`.
+- `tools/cops_panic.gd` (`--copspanic`, `core/main.gd`), in `tools/sweep.json` as `cops_panic`, with the made fault `--maimed-break=blind` (`core/reactions.gd`).
+
+**Not done as the item words it.** `"flees": false` stays in the officer files. The item says "no officer is set never to flee". Gemini's R19-1 showed what taking it out would do: officers with low nerve would run from any distant shot, from an aimed pistol and from a body on the pavement, and `runs_below` would put most armed ones back to never. So `flees` now means only that ordinary frights do not move them. A partner maimed is a fright of its own that does not ask `flees`, so an officer can now be scared and run. walaby may still want the ordinary frights for cops too; that would be a separate item.
+
+**Verified** (this Mac, slot 4, headless):
+- `load`: PASS (`LOAD fixed=311`, roaming in range, exit 0).
+- `cops_panic`: PASS, 17 lines, among them:
+  - the shaky officer, mid-fight, routs (anger 0.0, fright 9.3 s), makes for (0, -12.5) behind the car, calls once, and runs from 8.5 m to 15.7 m in 1.6 s through the police's rounds;
+  - a steady officer fights on, the android does not answer, and a passer-by is not told;
+  - two officers' ties are `["force", "force", "force"]` where they were `""`;
+  - of two steady officers, the one on the victim's watch routs and the other holds.
+- With `--break=cops_panic`: `COPSPANIC: FAIL (7)`, and every partner_maimed line fails.
+- `friend_hurt`, `body_found`, `bumps`: PASS. `police` and `arrest`: PASS. After rebasing on main, `load`, `cops_panic` and `friend_hurt` again: PASS.
+
+**Not verified.**
+- It has not been played. Nobody has watched a cop run in a real chase.
+- The cover point has not been tested where the car lies between him and the player.
+- How often cops rout across a whole fight at each rung.
+- The test's wanted level went 0 to 2, but the kill itself is a crime too, so the one-rung backup is shown only by the single `officer_called_backup` event, not by the level.
+- A guest's view of a routed cop. He runs as any frightened person does, which guests already see.
+- A partner maimed by a car or a blast with nobody to blame: he runs from where it happened.
+
+**Backlog.** Unchanged, but for 656 going to Codex for checking.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:50 when written, to Dave, on measuring the painted town: "if you need to test speed fly a helicopter thru it, seriously like this was already a test". Speed is judged by `--heliframes`, the same flight over the old street and the painted one, not by a camera standing still.

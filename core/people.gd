@@ -424,6 +424,16 @@ static func knows(a: int, b: int) -> String:
 	return ""
 
 
+## Whether two of one force (an officer's file "force") know each other personally (item 656): "workmate"
+## when both were drawn to the same watch of it (one of `watches`, by each one's own number, as a
+## resident's home and workplace are drawn), or "". Not a resident's tie: officers have no address.
+## A pure function of their numbers: the same on every machine, nothing stored.
+static func force_knows(a: int, b: int, force: String, watches: int) -> String:
+	if a <= 0 or b <= 0 or a == b or force == "" or watches <= 0:
+		return ""
+	return "workmate" if Figure.number_for(a, force + " watch") % watches == Figure.number_for(b, force + " watch") % watches else ""
+
+
 ## A number from 0 to 1 for a quality: `span` is one number or [least, most], drawn by the person's own number.
 static func _drawn(span: Variant, who: int, quality: String) -> float:
 	if span is Array and (span as Array).size() >= 2:

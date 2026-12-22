@@ -218,6 +218,7 @@ var arrest: Dictionary = {}        # peer id -> seconds an officer has had hold 
 var _crime_at: Dictionary = {}
 var _last_crime: Dictionary = {}
 var _life_start_us := {}      # peer -> respawn time on the host, for delayed witness calls
+var _backup_at: Dictionary = {}    # peer id -> when a routed officer last called for backup about them (item 656)
 var _last_unit: Dictionary = {}    # peer id -> when a unit was last sent for them
 var _was_at: Dictionary = {}       # peer id -> where they were a step ago (their speed, as the host sees it)
 var moving: Dictionary = {}        # peer id -> their velocity on the flat, smoothed (as the host sees it; "ahead")
@@ -276,6 +277,7 @@ func _ready() -> void:
 		if who != null and who.has_meta("police_unit"):
 			stats["shots"] += 1)
 	Hooks.on("crowd_called", _called)
+	Hooks.on("officer_routed", _routed)
 	Net.shared_changed.connect(_on_shared)
 
 
@@ -576,6 +578,38 @@ func _is_police(n) -> bool:
 		if u["node"] == n:
 			return true
 	return false
+
+
+## An officer routed (item 656: a partner maimed in front of them; core/npc.gd partner_maimed): one of a
+## unit makes first for cover behind their own car, on its far side from the danger, when the car is
+## near them and not where the danger is; with "calls" they radio for help about the player who did it,
+## who is wanted one rung more (backup comes), once each "backup_every" seconds (police data, 15).
+## stats "routed", "to_cover", "backup_calls"; the event officer_called_backup {entity, by, level}.
+func _routed(info: Dictionary) -> void:
+	if not multiplayer.is_server():
+		return
+	var o = info.get("entity")
+	if not o is Node3D or not is_instance_valid(o):
+		return
+	stats["routed"] = int(stats.get("routed", 0)) + 1
+	var from: Vector3 = info.get("from") if info.get("from") is Vector3 else o.global_position
+	for u in units:
+		if not u.get("crew", []).has(o):
+			continue
+		var car = u.get("node")
+		if car is Node3D and is_instance_valid(car):
+			var away: Vector3 = car.global_position - from
+			away.y = 0.0
+			if away.length() > 4.0 and o.global_position.distance_to(car.global_position) < 20.0:
+				o.make_for(car.global_position + away.normalized() * 2.5)
+				stats["to_cover"] = int(stats.get("to_cover", 0)) + 1
+		break
+	var peer := int(info.get("by", 0))
+	if bool(info.get("calls", false)) and peer > 0 and _now() - float(_backup_at.get(peer, -INF)) >= float(response.get("backup_every", 15.0)):
+		_backup_at[peer] = _now()
+		var level := raise_rungs(peer, 1, 0, "")
+		stats["backup_calls"] = int(stats.get("backup_calls", 0)) + 1
+		Hooks.emit("officer_called_backup", {"entity": o, "by": peer, "level": level})
 
 
 ## A player the police no longer want: their heat, an officer's hold on them and whether
@@ -1142,8 +1176,8 @@ func _manage_units(main: Node, strength: float) -> void:
 			o.hold_fire = not may_shoot(u["target"])
 			if not u.get("roadblock", false) or u.get("met", false):     # (a roadblock's crew stand by it until their quarry comes,
 				o.go_after(u["target"], 5.0)
-			else:                                                       # and the others' gunfire does not send them running)
-				o.scared = 0.0
+			elif not o.routed():                                        # and the others' gunfire does not send them running;
+				o.scared = 0.0                                          # a partner maimed in front of them does: item 656)
 		if car_ok:
 			car.siren = true
 			car.beacons = true
