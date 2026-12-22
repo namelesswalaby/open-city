@@ -1,0 +1,102 @@
+{
+  "model": "oxgate_college_dorm_north",
+  "file": "mods/base/models/oxgate_college_dorm_north.glb",
+  "bytes": 1494568,
+  "blender": "5.3.0",
+  "built": "2026-12-22",
+  "build_seconds": 0.15,
+  "triangles": 27230,
+  "size_m": [
+    50.08,
+    16.0,
+    18.53
+  ],
+  "roles": [
+    "bark",
+    "blanket_a",
+    "blanket_b",
+    "blanket_c",
+    "boards",
+    "boards_red",
+    "buff_brick",
+    "buff_dark",
+    "carpet",
+    "ceiling",
+    "concrete",
+    "door",
+    "glass",
+    "hedge",
+    "iron",
+    "lamp",
+    "leaves",
+    "limestone",
+    "mattress",
+    "paving",
+    "plaster",
+    "seat",
+    "shingle",
+    "sign_panel",
+    "soffit",
+    "white_goods",
+    "white_sash",
+    "wood"
+  ],
+  "notes": "Oxgate's second college, the hall of residence by the gate, north. 50 x 16 m, four storeys, 2006: two floors of buff brick, two of boards, a shingled roof to 16.4 m, a gabled bay on the west, a glass stair 16.7 m high on the east corner. A 3.8 m passage two storeys high runs through it from front to back, off the middle; the lobby opens on it. Ways in: 2.2 m front door (+Z), a 1.8 and a 1.3 m door in the passage, the glass stair, the west end and the back. Two stairs (drawn as steps, solid as ramps); about half the rooms' doors are shut. Blank sign boards (sign_panel).",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_college_dorm_north",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 20474,
+      "roles": [
+        "limestone",
+        "carpet",
+        "buff_brick",
+        "plaster",
+        "glass",
+        "white_sash",
+        "door",
+        "boards",
+        "boards_red",
+        "iron",
+        "soffit",
+        "sign_panel",
+        "paving",
+        "lamp",
+        "shingle",
+        "concrete",
+        "ceiling",
+        "wood",
+        "mattress",
+        "blanket_c",
+        "seat",
+        "blanket_a",
+        "white_goods",
+        "blanket_b",
+        "hedge",
+        "bark",
+        "leaves"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 6756,
+      "roles": [
+        "buff_brick"
+      ]
+    }
+  ]
+}
