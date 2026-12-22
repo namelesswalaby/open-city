@@ -81643,6 +81643,15 @@ Run 2 of item 794 (Codex, Crucible row 855, on d5fcecd76): the unplaced `test_br
 
 **Backlog.** Unchanged: the three map items of Iteration 898 for the PC's lane.
 
+## Iteration 910 (2026-12-22 15:45): the lamp check counts its comparisons before it passes (item 839, run 2)
+*Written by Claudia, on the Mac.*
+
+**Changed.** `tools/lampsout.gd` counts finished pair comparisons (three pairs on two turns, six), counted after each pair's assertions, and fails with "N finished comparisons, not 6" if short; it marks a turn seen only after `_try` returns, and exits 1 on a failure. `tools/sweep.json`'s `lampsout` now also fails on `SCRIPT ERROR`. The lamp code is unchanged. Tests only, so the version stays.
+
+**Verified.** `load` PASS; `lampsout` PASS; `--break=lampsout` FAILs.
+
+**Not verified.** The rest of the sweep.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:50 when written, to Dave, on measuring the painted town: "if you need to test speed fly a helicopter thru it, seriously like this was already a test". Speed is judged by `--heliframes`, the same flight over the old street and the painted one, not by a camera standing still.

@@ -6,6 +6,7 @@ extends Node
 const NAMES := {"n": Vector2(0, -1), "e": Vector2(1, 0), "s": Vector2(0, 1), "w": Vector2(-1, 0), "ne": Vector2(1, -1), "se": Vector2(1, 1), "sw": Vector2(-1, 1), "nw": Vector2(-1, -1)}
 
 var fails: Array = []
+var compared := 0                       # finished pair comparisons; six wanted (3 pairs x 2 turns)
 
 func run(m: Node) -> void:
 	while not m.in_game or m.local_player() == null:
@@ -19,14 +20,16 @@ func run(m: Node) -> void:
 		var turn := posmod(int(cell.get("turn", 0)), 4)
 		if turn > 1 or seen[turn] or not cell["block"].get("pavement_ring", true):
 			continue
-		seen[turn] = true
 		_try(city, k, cell, turn, broken)
+		seen[turn] = true
 		if seen[0] and seen[1]:
 			break
 	if not seen[0] or not seen[1]:
 		fails.append("no plain and turned cell with a pavement ring found (%s)" % seen)
+	if compared != 6:
+		fails.append("%d finished comparisons, not 6" % compared)
 	print("LAMPSOUT: ", "PASS" if fails.is_empty() else "FAIL (%d): %s" % [fails.size(), "; ".join(fails)])
-	get_tree().quit(0)
+	get_tree().quit(0 if fails.is_empty() else 1)
 
 func _try(city: Node3D, k: Vector2i, cell: Dictionary, turn: int, broken: bool) -> void:
 	var original: Dictionary = cell["block"]
@@ -62,6 +65,7 @@ func _try(city: Node3D, k: Vector2i, cell: Dictionary, turn: int, broken: bool) 
 				continue
 			if not got.any(func(y: Transform3D): return Vector2(y.origin.x, y.origin.z).distance_to(o) < 0.1):
 				fails.append("turn %d %s: the post at %s went too" % [turn, pair, o])
+		compared += 1                             # counted only after every assertion for the pair ran
 	var told := 0
 	for key in city._lamps_out_told:
 		if str(key).begins_with(str(block["name"]) + "|x_nowhere"):
