@@ -11,6 +11,7 @@ share, the worst of six views from 160 m at 1080 lines; "colour" is the mean dif
 | `oxgate_college_classroom_wing` | 12,330 | 23 | 132 | 1 | 512 | 24 KB | 94.4% | 2.3% |
 | `oxgate_college_dorm_north` | 20,474 | 27 | 160 | 1 | 512 | 37 KB | 99.2% | 2.0% |
 | `oxgate_college_dorm_west` | 24,892 | 27 | 224 | 1 | 512 | 37 KB | 98.6% | 2.9% |
+| `oxgate_college_library` | 10,480 | 29 | 174 | 1 | 512 | 30 KB | 98.5% | 1.8% |
 
 ## The change-over distance
 
