@@ -1,0 +1,53 @@
+{
+  "model": "oxgate_country_gambrel_house",
+  "file": "mods/base/models/oxgate_country_gambrel_house.glb",
+  "bytes": 697532,
+  "blender": "5.3.0",
+  "built": "2026-12-22",
+  "build_seconds": 0.34,
+  "triangles": 3634,
+  "size_m": [
+    11.05,
+    14.23,
+    8.32
+  ],
+  "roles": [
+    "glass",
+    "painted"
+  ],
+  "notes": "Oxgate country gambrel house: a cannery foreman's house of 1912 for Cannery Lane and Island Lane. 8.0 x 10.0 m under a gambrel roof with its end to the road, a dormer on the east side only, a box bay, a porch 2.3 m deep down the west side with the front door in it, a back room 3.5 x 2.2 m. Floor top 0.6. Walk-in: porch, front room, kitchen, back room, bedroom, bathroom; the stair is shut in. The outside is painted in one image. Road to +z; zero on the ground in the middle of the house.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_country_gambrel_house",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2170,
+      "roles": [
+        "painted",
+        "glass"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1464,
+      "roles": [
+        "painted"
+      ]
+    }
+  ],
+  "image_px": 1024,
+  "surfaces": 2
+}
