@@ -282,7 +282,7 @@ def paint_planes(plan, sheet, cfg, scale):
                 fn(spot)
         if np.isnan(r.px).any():                                  # too small a piece for the paint's grain: leave it plain
             r.px[:] = 0.0
-            r.fill(colours[plan.faces[big][1].role])
+            r.fill(cfg.get("ceiling", "#cdc8b8") if inner and f == "D" else colours[plan.faces[big][1].role])
         pieces[key] = (r, u0, v0)
     used = {(b.role) for f, b, *_ in plan.faces} | {b[4] for b in plan.got["beams"]} | {x[2] for x in plan.got["lathes"]} \
         | {x[3] for x in plan.got["slabs"]} | {x[2] for x in plan.got["prisms"]}
@@ -398,7 +398,7 @@ def model(plan, cfg, sheet, pieces, far, hits):
                 if x[7]:
                     quad(*x)
     else:
-        shapes(k, type("P", (), {"got": dict(plan.got, beams=[], lathes=[], slabs=[])}), pieces)   # roofs only
+        shapes(k, type("P", (), {"got": dict(plan.got, beams=[], lathes=[])}), pieces)          # roofs only
     rooms = cfg.get("rooms", ())
 
     def indoors(q):
