@@ -1195,6 +1195,26 @@ def elevation(k, small, side, half, height, ppm, w, h):
     H, W = small.shape[:2]
     for _, p, uv, cc in sorted(faces, key=lambda f: f[0]):
         u = p[:, across[0]] * across[1] + half
+        if max(abs(u[0] - u[3]), abs(u[1] - u[2]), abs(p[0, 1] - p[1, 1]), abs(p[3, 1] - p[2, 1])) > 0.01:      # a gable, a dome: two triangles
+            sx, sy = u * ppm * q, h * q - p[:, 1] * ppm * q
+            for t in ((0, 1, 2), (0, 2, 3)):
+                (xa, xb, xc), (ya, yb, yc) = sx[list(t)], sy[list(t)]
+                area = (xb - xa) * (yc - ya) - (xc - xa) * (yb - ya)
+                c0, c1 = max(0, int(min(xa, xb, xc))), min(w * q, int(max(xa, xb, xc)) + 1)
+                r0, r1 = max(0, int(min(ya, yb, yc))), min(h * q, int(max(ya, yb, yc)) + 1)
+                if abs(area) < 1e-6 or c1 <= c0 or r1 <= r0:
+                    continue
+                gx, gy = np.arange(c0, c1)[None, :] + 0.5, np.arange(r0, r1)[:, None] + 0.5
+                kb = ((gx - xa) * (yc - ya) - (xc - xa) * (gy - ya)) / area
+                kc = ((xb - xa) * (gy - ya) - (gx - xa) * (yb - ya)) / area
+                ks = (1 - kb - kc, kb, kc)
+                on = (ks[0] >= -1e-3) & (kb >= -1e-3) & (kc >= -1e-3)
+                px = sum(m * uv[i][0] for m, i in zip(ks, t)).astype(int) % W
+                py = np.clip(sum(m * uv[i][1] for m, i in zip(ks, t)).astype(int), 0, H - 1)
+                shade = sum(m[..., None] * np.asarray(cc[i], np.float32) for m, i in zip(ks, t))
+                out[r0:r1, c0:c1][on] = (small[py, px] * shade)[on]
+                has[r0:r1, c0:c1] |= on
+            continue
         x0, x1, y0, y1 = u[0], u[1], p[0, 1], p[3, 1]
         c0, c1 = max(0, int(round(x0 * ppm * q))), min(w * q, int(round(x1 * ppm * q)))
         r0, r1 = max(0, int(round(h * q - y1 * ppm * q))), min(h * q, int(round(h * q - y0 * ppm * q)))
