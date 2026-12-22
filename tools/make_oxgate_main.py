@@ -444,13 +444,18 @@ def cells():
 
 def check():
     bad, made = [], []
-    on_map = {str(c.get("block", "")).replace("base:", "") for c in json.load(open(os.path.join(HERE, "..", "mods", "base", "maps", "region.json"), encoding="utf-8"))["cells"]}
-    lost = sorted(n for n in on_map if n.startswith("oxgate_main_") and n not in SQUARES)
+    on_map = sorted((str(c.get("block", "")).replace("base:", ""), tuple(c["at"])) for c in json.load(open(os.path.join(HERE, "..", "mods", "base", "maps", "region.json"), encoding="utf-8"))["cells"] if str(c.get("block", "")).startswith("base:oxgate_main_"))
+    if BREAK == "nocell":
+        on_map = [c for c in on_map if c[0] != "oxgate_main_15n"]
+    if BREAK == "farcell":
+        on_map = [(n, (at[0] - 4, at[1]) if n == "oxgate_main_15n" else at) for n, at in on_map]
+    ours = sorted((n, tuple(v[0])) for n, v in SQUARES.items())
+    lost = sorted({"%s at %s" % c for c in set(on_map) ^ set(ours)} | {"%s twice" % n for n, _ in on_map if [m for m, _ in on_map].count(n) > 1})
     if BREAK == "block":
-        lost = ["oxgate_main_1n"] if "oxgate_main_1n" in on_map else []
-    print("  %-46s %s  %s" % ("every square of Main's on the map is made here", "FAIL" if lost else "pass", ", ".join(lost) or "%d" % len(SQUARES)))
+        lost = ["oxgate_main_1n"]
+    print("  %-46s %s  %s" % ("Main's squares and the map's are the same", "FAIL" if lost else "pass", ", ".join(lost) or "%d" % len(SQUARES)))
     if lost:
-        bad.append("every square of Main's on the map is made here")
+        bad.append("Main's squares and the map's are the same")
 
     def ok(name, good, note):
         print("  %-46s %s  %s" % (name, "pass" if good else "FAIL", note))

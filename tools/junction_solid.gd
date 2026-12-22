@@ -184,6 +184,8 @@ func _samples(rec: Dictionary) -> Array:
 		var kerb_at: Vector2 = arc[arc.size() / 2]
 		var back: Vector2 = c["back"]
 		var hw := (float(pair[0]["kerb_h"]) + float(pair[1]["kerb_h"])) * 0.5
+		if city.ways.ramped(rec) and (int(pair[0]["way"]) >= 0) != (int(pair[1]["way"]) >= 0):
+			hw = 0.0                         # (a corner with ramps is level with the road: ways.gd, _ramp_corners; walked by tools/oxgate_corners.gd)
 		var kw := (float(pair[0]["kerb_w"]) + float(pair[1]["kerb_w"])) * 0.5
 		var away := (back - kerb_at)
 		if away.length() < kw + 0.3:
