@@ -4,7 +4,7 @@
 [ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
 [ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_bay_row_single_12_painted.glb" id="kit_bay_row_single_12_painted"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_grocery.glb" id="kit_grocery"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_grocery_painted.glb" id="kit_grocery_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_strip_mall_unit_b_painted.glb" id="kit_strip_mall_unit_b_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_strip_mall_unit_c_painted.glb" id="kit_strip_mall_unit_c_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_strip_mall_unit_d_painted.glb" id="kit_strip_mall_unit_d_painted"]
@@ -111,7 +111,7 @@ metadata/pad = false
 metadata/height = 5.4
 metadata/walk_in = true
 
-[node name="Grocery" parent="Buildings" instance=ExtResource("kit_grocery")]
+[node name="Grocery" parent="Buildings" instance=ExtResource("kit_grocery_painted")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 19.0, 0, -5.0)
 metadata/pad = false
 metadata/height = 7.2

@@ -582,7 +582,8 @@ def dressed():
 
 def lit_at_night():
     """Each NIGHT_LIT light on a node its scene has, whose model has a material of that role (the glTF names its
-    materials in its JSON chunk): a light on nothing would leave the sign as dark as before, and say nothing."""
+    materials in its JSON chunk): a light on nothing would leave the sign as dark as before, and say nothing. A painted
+    sign has no such role: it is lit by a night picture inside its model instead (item 819), and that must be there."""
     import re
     good = True
     for (row, side), table in NIGHT_LIT.items():
@@ -591,7 +592,9 @@ def lit_at_night():
             m = re.search(r'\[node name="%s" parent="Buildings" instance=ExtResource\("([^"]+)"\)\]' % node, text)
             glb = os.path.join(HERE, "..", "mods", "base", "models", (m.group(1) if m else "") + ".glb")
             has = bool(m) and os.path.exists(glb) and ('"name":"%s"' % role).encode() in open(glb, "rb").read()
-            lit = ('parent="Buildings/%s"' % node) in text and has
+            own = bool(m) and os.path.exists(glb) and b'"emissiveTexture"' in open(glb, "rb").read()
+            lit = ('parent="Buildings/%s"' % node) in text and has or own
+            role = "own night picture" if own and not has else role
             print("  %s's %s lit at night by its %s: %s" % (block_name(row, side), node, role, "yes" if lit else "NO (no such node, model or role)"))
             good = good and lit
     return good

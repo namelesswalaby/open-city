@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
 [ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_farmhouse.glb" id="kit_farmhouse"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_farmhouse_painted.glb" id="kit_farmhouse_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_shed_painted.glb" id="kit_shed_painted"]
 
 [node name="oxgate_edge_w8" type="Node3D"]
@@ -22,7 +22,7 @@ color = Color(0.62, 0.59, 0.53, 1)
 
 [node name="Buildings" type="Node3D" parent="."]
 
-[node name="Farmhouse" parent="Buildings" instance=ExtResource("kit_farmhouse")]
+[node name="Farmhouse" parent="Buildings" instance=ExtResource("kit_farmhouse_painted")]
 transform = Transform3D(0.05234, 0, 0.99863, 0, 1, 0, -0.99863, 0, 0.05234, 15.4, 0, -6.0)
 metadata/pad = "farmhouse"
 metadata/height = 11.2

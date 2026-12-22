@@ -4,7 +4,7 @@
 [ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
 [ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_bay_row_single_12_painted.glb" id="kit_bay_row_single_12_painted"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_bay_rows_6.glb" id="kit_bay_rows_6"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_bay_rows_6_painted.glb" id="kit_bay_rows_6_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_bay_rows_painted.glb" id="kit_bay_rows_painted"]
 
 [node name="oxgate_hospital_b2" type="Node3D"]
@@ -90,7 +90,7 @@ metadata/pad = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.7, 0, 3.0)
 metadata/pad = false
 
-[node name="Row5" parent="Bays" instance=ExtResource("kit_bay_rows_6")]
+[node name="Row5" parent="Bays" instance=ExtResource("kit_bay_rows_6_painted")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.0, 0, 3.0)
 metadata/pad = false
 

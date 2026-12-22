@@ -34,7 +34,7 @@ color = Color(0.62, 0.59, 0.53, 1)
 
 [node name="Buildings" type="Node3D" parent="."]
 
-[node name="HomeH" parent="Buildings" instance=ExtResource("kit_mobile_home_painted_b")]
+[node name="HomeH" parent="Buildings" instance=ExtResource("kit_mobile_home_painted")]
 transform = Transform3D(0.97815, 0, -0.20791, 0, 1, 0, 0.20791, 0, 0.97815, 33.5, 0, -30.0)
 metadata/pad = "homeh"
 metadata/height = 4.2

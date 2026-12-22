@@ -3,7 +3,7 @@
     python tools/oxgate_painted.py               every block of Oxgate but Main Street's, then the lit windows, the counts and the checks
     python tools/oxgate_painted.py NAME ...      only these blocks (oxgate_flats_lime_1)
     python tools/oxgate_painted.py --look        says what fits and what does not, and writes nothing
-    python tools/oxgate_painted.py --break=lost | moved | twin | missing      spoils the result on purpose: the check must FAIL
+    python tools/oxgate_painted.py --break=lost | moved | twin | missing | nofar      spoils the result on purpose: the check must FAIL
 
 Run it again whenever painters finish more. The scripts that write these blocks (make_oxgate.py, _flats, _edge, _hospital, _crossroads)
 pass each scene through dress() before they save it, so running one of them again keeps the paintings. Main Street's blocks
@@ -13,6 +13,7 @@ A painted model takes a building's place, turn and all it says of itself. It is 
   - nothing of the old solid shape is gone, and what the painter added (furniture) lies within the old outline;
   - what was added leaves every doorway, the way through the rooms and the path to the front door WAY m clear;
   - it is drawn no bigger than the old one, give or take SPILL m;
+  - its far version is beside it (<name>_far), and it has the parts the game looks for by name;
 and a block takes its paintings only if neither its triangles nor its surfaces go up, and one of them comes down.
 Its own colours stay (no tint), and night lights that looked for a part it does not have are left out: mods/base/painted.json
 lights its windows (tools/make_painted_json.py --add). Its far version is the game's to put in (core/block_scene.gd, attach_far).
@@ -38,8 +39,13 @@ REGION = os.path.join(ROOT, "mods", "base", "maps", "region.json")
 WAY = 0.8                                                   # m kept clear at doors, through rooms and to the front door
 SPILL = 0.15                                                # m a painting may stick out past the old one (a rake against a wall)
 # Painted, and not to be placed yet: take a line out when it is settled, and run this again.
-HOLD = {"oxgate_house_old": "its door and room are being checked", "kit_raised_bed": "the painted plants are not good enough",
-        "pylon": "the highway's pylons go dark at night until item 819 is on main"}
+HOLD = {"kit_raised_bed": "the painted plants are not good enough"}
+TALLER = {"kit_mobile_home_painted_c"}                      # drawn more than SPILL m past the old one and still right: only its aerial is taller
+# No far version, and none wanted: flat paint on the ground, 60 triangles or fewer in 1 surface, so there is nothing cheaper to swap to.
+FLAT = {"kit_bay_rows_painted", "kit_bay_row_single_12_painted", "kit_bay_rows_6_painted"}
+KEEP_ROLES = {"door_leaf"}                                  # parts the game looks for by name (Gully's hides its cafe's door leaves and hangs its own)
+# One building that stays as it is though its kind has paintings.
+PLAIN = {("oxgate_strip_3e", "Buildings/OutFastFood"): "Gully's cafe has its own finish, laid on the old model's parts (mods/base/scripts/gullys_finish.gd)"}
 CELL = 100.0                                                # m, a square of the map
 NEXT, ROW = 15.0, 6.0                                       # next door: this far along the row at most, and this far out of line
 ACROSS, LINE = 55.0, 5.0                                    # straight across: this far in front at most, and this far to the side
@@ -270,12 +276,17 @@ def fits(kit, painted):
                     why.append("solid pieces were added and no doorway was found to check them against")
         over = max(max(a["box"][0][i] - b["box"][0][i], b["box"][1][i] - a["box"][1][i]) for i in range(3))
         less = max([b["box"][0][i] - a["box"][0][i] for i in (0, 2)] + [a["box"][1][i] - b["box"][1][i] for i in range(3)])
-        if over > SPILL:
+        if over > SPILL and painted not in TALLER:
             why.append("it is drawn %.2f m bigger" % over)
         elif over > .02:
             note.append("drawn %.2f m past the old one" % over)
         if less > SPILL:
             note.append("drawn %.2f m short of the old one" % less)
+        if not has(painted + "_far") and painted not in FLAT:
+            why.append("it has no far version beside it")
+        lost = sorted((KEEP_ROLES & a["roles"]) - b["roles"])
+        if lost:
+            why.append("it has no part called " + ", ".join(lost))
         _fits[painted] = (not why, "; ".join(why), "; ".join(note))
     return _fits[painted]
 
@@ -325,7 +336,7 @@ def town():
     """Every block of Oxgate as it is on disk: name -> buildings."""
     if not _town:
         for c in json.load(open(REGION, encoding="utf-8"))["cells"]:
-            _at.setdefault(str(c.get("block", "")).replace("base:", ""), (c["at"], int(c.get("turn", 0)) % 4))
+            _at.setdefault(str(c.get("block", "")).replace("base:", ""), []).append((c["at"], int(c.get("turn", 0)) % 4))
         for f in glob.glob(path_of("oxgate_*")):
             name = os.path.basename(f)[:-5]
             _town[name] = buildings(read(name))
@@ -333,32 +344,39 @@ def town():
 
 
 def stands(name, t):
-    """Where a building stands on the map and which way it faces: x, z, and a step in front of it."""
-    (cx, cz), turn = _at.get(name, ((zlib.crc32(name.encode()) % 9999 + 9999, 0), 0))
-    x, z, fx, fz = t[9], t[11], t[2], t[8]                  # (the basis is written by rows: its third column is the model's own front)
-    for _ in range(turn):                                   # (core/map_builder.gd, turned)
-        x, z, fx, fz = -z, x, -fz, fx
-    return cx * CELL + x, cz * CELL + z, fx, fz
+    """Where a building stands on the map and which way it faces, once for each square its block is used on: (x, z, and a step in front of it)."""
+    out = []
+    for (cx, cz), turn in _at.get(name) or [((zlib.crc32(name.encode()) % 9999 + 9999, 0), 0)]:
+        x, z, fx, fz = t[9], t[11], t[2], t[8]              # (the basis is written by rows: its third column is the model's own front)
+        for _ in range(turn):                               # (core/map_builder.gd, turned)
+            x, z, fx, fz = -z, x, -fz, fx
+        out.append((cx * CELL + x, cz * CELL + z, fx, fz))
+    return out
 
 
-def neighbours(spots):
-    """Who is next door to or straight across from whom: pairs of places in the list."""
-    out = {i: set() for i in range(len(spots))}
-    for i, (x, z, fx, fz) in enumerate(spots):
+def neighbours(places):
+    """Who is next door to or straight across from whom: {a building's place in the list: the others'}."""
+    out = {i: set() for i in range(len(places))}
+    spots = [(i, *q) for i, all_ in enumerate(places) for q in all_]
+
+    def pair(i, k):
+        if i != k:                                          # (a block used twice, opposite itself, cannot differ from itself)
+            out[i].add(k)
+            out[k].add(i)
+    for me in spots:
+        i, x, z, fx, fz = me
         across = []
-        for k, (u, w, gx, gz) in enumerate(spots):
-            if i == k or abs(u - x) > ACROSS + 1 or abs(w - z) > ACROSS + 1:
+        for other in spots:
+            k, u, w, gx, gz = other
+            if other is me or abs(u - x) > ACROSS + 1 or abs(w - z) > ACROSS + 1:
                 continue
             ahead, side = (u - x) * fx + (w - z) * fz, (w - z) * fx - (u - x) * fz
             if fx * gx + fz * gz > 0.9 and abs(side) <= NEXT and abs(ahead) <= ROW:
-                out[i].add(k)
-                out[k].add(i)
+                pair(i, k)
             elif fx * gx + fz * gz < -0.9 and 0 < ahead <= ACROSS and abs(side) <= LINE:
                 across.append((ahead, k))
         if across:
-            k = min(across)[1]
-            out[i].add(k)
-            out[k].add(i)
+            pair(i, min(across)[1])
     return out
 
 
@@ -410,7 +428,7 @@ def choose(blocks, name):
     here = {kit_of(b[1]) for b in blocks[name]}
     for n in sorted(blocks):
         for path, g, t, _ in blocks[n]:
-            if kit_of(g) in here and not (mains(n) and g == kit_of(g)):        # (Main's buildings that are not painted match nobody)
+            if kit_of(g) in here and (n, path) not in PLAIN and not (mains(n) and g == kit_of(g)):        # (Main's buildings that are not painted match nobody)
                 kinds[kit_of(g)].append((n, path, g, t))
     for kit, all_ in kinds.items():
         looks = [g for g in paintings(kit) if fits(kit, g)[0]]
@@ -435,8 +453,7 @@ def swap(text, new):
     here = buildings(text)
     was = {b[0]: b[1] for b in here}
     new = {p: g for p, g in new.items() if was.get(p, g) != g}
-    if not new:
-        return text
+    now = dict(was, **new)
     parts = re.split(r"\n(?=\[)", text)
     out = []
     for part in parts:
@@ -445,10 +462,11 @@ def swap(text, new):
         if m and path in new:
             part = part[:m.start(3)] + new[path] + part[m.end(3):]
             part = re.sub(r"\nmetadata/wall_tint = [^\n]*", "", part)
-        elif head and head.group(2) in new and 'ExtResource("night_glass")' in part:
+        elif head and head.group(2) in now and 'ExtResource("night_glass")' in part:
             role = re.search(r'^role = "([^"]+)"', part, re.M)
-            if (role.group(1) if role else "glass") not in model(new[head.group(2)])["roles"]:
-                continue                                    # its light looked for a part the painting does not have
+            it = model(now[head.group(2)])
+            if "painted" in it["roles"] and (role.group(1) if role else "glass") not in it["roles"]:
+                continue                                    # its light looks for a part the painting does not have (the pylons are painted in place)
         out.append(part)
     text = "\n".join(out)
     used, ids = {m.group(3) for m in NODE.finditer(text)}, {i for _, i in MODEL.findall(text)}
@@ -507,6 +525,9 @@ def main():
             t = re.sub(r'(models/kit_\w+_painted)_[b-z](\.glb" id="kit_\w+_painted)_[b-z]"', r'\1\2"', t)
         elif BREAK == "missing":
             t = t.replace('_painted.glb"', '_painted_z.glb"')
+        elif BREAK == "nofar":
+            real = has
+            globals()["has"] = lambda g: g != "kit_shed_painted_far" and real(g)
         new[n] = t
     fails = check(old, new)
     if BREAK or fails:
@@ -531,6 +552,9 @@ def check(old, new):
         names_ = [g for g, _ in MODEL.findall(new[n]) if not has(g)]
         if names_:
             bad.append("%s: no such model as %s" % (n, ", ".join(names_)))
+        near_only = sorted({q[1] for q in buildings(new[n]) if q[1] != kit_of(q[1]) and q[1] not in FLAT and not has(q[1] + "_far")})
+        if near_only:
+            bad.append("%s: no far version beside %s" % (n, ", ".join(near_only)))
         if a != b or any(v > 1 for v in b.values()):
             bad.append("%s: %d buildings lost or moved, %d new or doubled" % (n, sum((a - b).values()), sum((b - a).values()) + sum(v - 1 for v in b.values() if v > 1)))
         if len(NODE.findall(old[n])) != len(NODE.findall(new[n])):

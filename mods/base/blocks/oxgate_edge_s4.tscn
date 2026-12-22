@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
 [ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_farm_stand.glb" id="kit_farm_stand"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_farmhouse.glb" id="kit_farmhouse"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_farmhouse_painted.glb" id="kit_farmhouse_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_mailbox_cluster.glb" id="kit_mailbox_cluster"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_shed_painted_b.glb" id="kit_shed_painted_b"]
 
@@ -24,7 +24,7 @@ color = Color(0.62, 0.59, 0.53, 1)
 
 [node name="Buildings" type="Node3D" parent="."]
 
-[node name="Farmhouse" parent="Buildings" instance=ExtResource("kit_farmhouse")]
+[node name="Farmhouse" parent="Buildings" instance=ExtResource("kit_farmhouse_painted")]
 transform = Transform3D(-0.99756, 0, -0.06976, 0, 1, 0, 0.06976, 0, -0.99756, 4.0, 0, 6.0)
 metadata/pad = "farmhouse"
 metadata/height = 11.2

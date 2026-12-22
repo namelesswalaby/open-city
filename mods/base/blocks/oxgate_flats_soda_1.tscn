@@ -5,7 +5,7 @@
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_backyard_a.glb" id="kit_backyard_a"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_backyard_b.glb" id="kit_backyard_b"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_backyard_c.glb" id="kit_backyard_c"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_corner_tavern.glb" id="kit_corner_tavern"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_corner_tavern_painted.glb" id="kit_corner_tavern_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_gable_cottage_painted.glb" id="kit_gable_cottage_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_gable_cottage_painted_b.glb" id="kit_gable_cottage_painted_b"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_gable_cottage_painted_c.glb" id="kit_gable_cottage_painted_c"]
@@ -31,7 +31,7 @@ color = Color(0.5, 0.47, 0.4, 1)
 
 [node name="Buildings" type="Node3D" parent="."]
 
-[node name="Store" parent="Buildings" instance=ExtResource("kit_corner_tavern")]
+[node name="Store" parent="Buildings" instance=ExtResource("kit_corner_tavern_painted")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -32.1, 0, -33.0)
 metadata/pad = "store"
 metadata/height = 10.5

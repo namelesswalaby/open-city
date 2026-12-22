@@ -2,8 +2,8 @@
 
 [ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
 [ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_mobile_home_painted.glb" id="kit_mobile_home_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_mobile_home_painted_b.glb" id="kit_mobile_home_painted_b"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_mobile_home_painted_c.glb" id="kit_mobile_home_painted_c"]
 
 [node name="oxgate_edge_e6" type="Node3D"]
 script = ExtResource("block")
@@ -40,25 +40,25 @@ color = Color(0.62, 0.59, 0.53, 1)
 
 [node name="Buildings" type="Node3D" parent="."]
 
-[node name="HomeA" parent="Buildings" instance=ExtResource("kit_mobile_home_painted")]
+[node name="HomeA" parent="Buildings" instance=ExtResource("kit_mobile_home_painted_c")]
 transform = Transform3D(0.98481, 0, 0.17365, 0, 1, 0, -0.17365, 0, 0.98481, 33.5, 0, -22.0)
 metadata/pad = "homea"
 metadata/height = 4.2
 metadata/walk_in = true
 
-[node name="HomeB" parent="Buildings" instance=ExtResource("kit_mobile_home_painted_b")]
+[node name="HomeB" parent="Buildings" instance=ExtResource("kit_mobile_home_painted_c")]
 transform = Transform3D(0.99027, 0, -0.13917, 0, 1, 0, 0.13917, 0, 0.99027, 33.5, 0, 8.0)
 metadata/pad = "homeb"
 metadata/height = 4.2
 metadata/walk_in = true
 
-[node name="HomeC" parent="Buildings" instance=ExtResource("kit_mobile_home_painted")]
+[node name="HomeC" parent="Buildings" instance=ExtResource("kit_mobile_home_painted_b")]
 transform = Transform3D(0.95106, 0, 0.30902, 0, 1, 0, -0.30902, 0, 0.95106, 33.0, 0, 34.0)
 metadata/pad = "homec"
 metadata/height = 4.2
 metadata/walk_in = true
 
-[node name="HomeD" parent="Buildings" instance=ExtResource("kit_mobile_home_painted")]
+[node name="HomeD" parent="Buildings" instance=ExtResource("kit_mobile_home_painted_c")]
 transform = Transform3D(0.9703, 0, -0.24192, 0, 1, 0, 0.24192, 0, 0.9703, -3.0, 0, 0.0)
 metadata/pad = "homed"
 metadata/height = 4.2
@@ -70,13 +70,13 @@ metadata/pad = "homee"
 metadata/height = 4.2
 metadata/walk_in = true
 
-[node name="HomeF" parent="Buildings" instance=ExtResource("kit_mobile_home_painted_b")]
+[node name="HomeF" parent="Buildings" instance=ExtResource("kit_mobile_home_painted_c")]
 transform = Transform3D(-0.20791, 0, 0.97815, 0, 1, 0, -0.97815, 0, -0.20791, -35.0, 0, 34.0)
 metadata/pad = "homef"
 metadata/height = 4.2
 metadata/walk_in = true
 
-[node name="HomeG" parent="Buildings" instance=ExtResource("kit_mobile_home_painted")]
+[node name="HomeG" parent="Buildings" instance=ExtResource("kit_mobile_home_painted_c")]
 transform = Transform3D(0.99619, 0, -0.08716, 0, 1, 0, 0.08716, 0, 0.99619, 0.0, 0, -34.0)
 metadata/pad = "homeg"
 metadata/height = 4.2

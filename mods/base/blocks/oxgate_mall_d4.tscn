@@ -3,9 +3,9 @@
 [ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
 [ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
 [ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_bay_rows_6.glb" id="kit_bay_rows_6"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_bay_rows_6_painted.glb" id="kit_bay_rows_6_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_bay_rows_painted.glb" id="kit_bay_rows_painted"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_water_tower.glb" id="kit_water_tower"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_water_tower_painted.glb" id="kit_water_tower_painted"]
 
 [node name="oxgate_mall_d4" type="Node3D"]
 script = ExtResource("block")
@@ -72,7 +72,7 @@ color = Color(0.553, 0.553, 0.533, 1)
 
 [node name="Buildings" type="Node3D" parent="."]
 
-[node name="WaterTower" parent="Buildings" instance=ExtResource("kit_water_tower")]
+[node name="WaterTower" parent="Buildings" instance=ExtResource("kit_water_tower_painted")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.0, 0, 15.0)
 metadata/pad = false
 metadata/height = 29.4
@@ -96,7 +96,7 @@ metadata/pad = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.6, 0, -19.0)
 metadata/pad = false
 
-[node name="Row5" parent="Bays" instance=ExtResource("kit_bay_rows_6")]
+[node name="Row5" parent="Bays" instance=ExtResource("kit_bay_rows_6_painted")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.1, 0, -19.0)
 metadata/pad = false
 
