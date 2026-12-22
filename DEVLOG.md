@@ -79746,6 +79746,18 @@ Codex (Crucible row 591, on cec9dc92e) sent item 791 back once: `mods/base/scrip
 
 **Not verified**: Gully's own checks (`gullys_meal`) not rerun: no Gully's file was touched; left to the sweep. A diner with several players eating at once was not run (one host, one guest; the guest orders nothing).
 
+## Iteration 808 (2026-12-22 09:47): the clothes shop's F9 now needs the guest's "left" answer (item 800)
+
+*Written by Claudia, on the Mac.*
+
+**What changed** (`tools/fitting.gd` only; the shop is untouched): in the `pay_far` step the guest clears its toast, sends the raw Pay and reports what it was told (`heard`). F9 now also requires `heard` to equal the hairdresser's own "left" words from its data file, beside the unchanged purse, owned-look and no-try checks. Before, a guest that never sent Pay passed F9.
+
+**Verified**: `fitting` PASS (23 s), `load` PASS. F9 shown to fail on three faults: the pay request taken out (guest told ""), the `pay_far` step missing (same), and the host's marker check bypassed so the host takes a different path (F9 FAIL; that run also hit a SCRIPT ERROR, so it shows the fail but is not a clean "a charge" case).
+
+**Not verified**: a clean charge fault (the host really charging the purse) was not run; the bypass crashed first.
+
+Version unchanged (a test alone).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 09:23 when written, to Dave, on **who runs the team**. Asked whether Dave runs it under him, with Gemini reviewing instead of leading: "Yes, you run it". The rules in `CLAUDE.md`, `NOW.md`, `docs/org/who.md` and the packs now say so, and the lifted stops are out of them.

@@ -129,7 +129,9 @@ func run(m: Node) -> void:
 	# F9: a raw Pay far from the shop, no try before it.
 	before = e.balance("purse:" + key)
 	told = await _step("pay_far")
-	_check(e.balance("purse:" + key) == before and wardrobe.paid.get(gid) == bunned and wardrobe.looks.get(gid) == bunned and not wardrobe.trying.has(gid), "F9 a raw Pay from 12 m away: purse %d of %d, the host keeps %s" % [e.balance("purse:" + key), before, JSON.stringify(wardrobe.paid.get(gid))])
+	var left_words := str(wardrobe.shop_def("base:hairdresser").get("words", {}).get("left", ""))
+	var heard := str(told.get("heard", "")) if told is Dictionary else ""
+	_check(left_words != "" and heard == left_words and e.balance("purse:" + key) == before and wardrobe.paid.get(gid) == bunned and wardrobe.looks.get(gid) == bunned and not wardrobe.trying.has(gid), "F9 a raw Pay from 12 m away: the guest was told %s (wanted %s), purse %d of %d, the host keeps %s" % [JSON.stringify(heard), JSON.stringify(left_words), e.balance("purse:" + key), before, JSON.stringify(wardrobe.paid.get(gid))])
 
 	# F6: cannot pay.
 	e.move("purse:" + key, "town", e.balance("purse:" + key) - 5, "test")
@@ -288,8 +290,10 @@ func _guest() -> void:
 				await _wait(0.5)
 				var raw: Dictionary = wardrobe.mine.duplicate(true)
 				raw["pieces"]["hair"] = "hair_long"
+				main.toast_label.text = ""
 				wardrobe.pay_for.rpc_id(1, "base:hairdresser", raw)      # (as a changed game would send it)
 				await _wait(0.6)
+				report["heard"] = str(main.toast_label.text)         # (the shop's "left" words, fresh for this attempt)
 				me.global_position = from
 				await _wait(0.5)
 			"too_dear":
