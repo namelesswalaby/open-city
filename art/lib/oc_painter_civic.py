@@ -128,6 +128,16 @@ def concrete(r, colour=None, boarded=0.0, lift=0.0):
         r.drip(r.rng.uniform(0, r.mw), r.mh, r.rng.uniform(0.3, 0.9) * r.mh, r.rng.uniform(0.05, 0.14), "#6f675c", r.rng.uniform(0.12, 0.32))
 
 
+def tables(b, wood, leg, px=26):
+    """The three pictures Civic.table_at wants."""
+    a, c, t = b.piece(2.0, 0.75, px), b.piece(0.8, 0.75, px), b.piece(2.0, 0.8, px)
+    leggy(a, wood, leg, 0.14, 0.05)
+    leggy(c, wood, leg, 0.14, 0.12)
+    boards(t, wood, 0.2, gap=0.2, vary=0.03)
+    t.raised(0, 0, t.mw, t.mh, 0.02)
+    return a, c, t
+
+
 def lined(r, low="#6f8070", high="#e4dcc6", at=1.15, matchboard=True, rail="#5b4632", top="#cfc4a8", skirting="#4a382a"):
     """An inside wall, floor to ceiling: painted boards (or gloss paint) to the elbow, a rail, plaster over, a skirting."""
     op.plaster(r, high)
@@ -300,8 +310,9 @@ def prism(points, y0, y1):
 
 # ---------------------------------------------------------------- the building
 class Paint:
-    def __init__(self, region, how, role, tint, grain, anchor, box=None):
+    def __init__(self, region, how, role, tint, grain, anchor, box=None, slide=0.37, over=None):
         self.region, self.how, self.role, self.tint, self.grain, self.anchor, self.box = region, how, role, tint, grain, anchor, box
+        self.slide, self.over = slide, over
 
 
 class Mats(dict):
@@ -361,11 +372,12 @@ class Civic(Build):
             self._plain[key] = r
         return r
 
-    def paint(self, name, region, how="fit", role="painted", tint=1.0, grain=False, anchor="foot", box=None):
+    def paint(self, name, region, how="fit", role="painted", tint=1.0, grain=False, anchor="foot", box=None, slide=0.37, over=None):
         """How a role's faces are painted. how: "strip" goes round for ever sideways and is cut every region.mh upwards;
         "fit" is stretched over each face; "true" keeps its size if the face is smaller than the piece. grain: the piece's
-        length runs along the face's longer side. anchor: "foot", rows start at each face's own foot; "zero", at height 0."""
-        self.paints[name] = Paint(region, how, role, tint, grain, anchor, box)
+        length runs along the face's longer side. anchor: "foot", rows start at each face's own foot; "zero", at height 0. slide: how far along
+        each row starts from the last, of the strip's length (0: seams run on). over: the paint for the rows over the first."""
+        self.paints[name] = Paint(region, how, role, tint, grain, anchor, box, slide, "plaster" if name == "lined" and over is None else over)
         return self.m[name]
 
     def plains(self, colours, side=16):
@@ -446,7 +458,7 @@ class Civic(Build):
             rel = rel * (r.mh / top)                                         # squashed a little sooner than cut
             top = r.mh
         first, last = int(math.floor(rel.min() / r.mh + 1e-4)), int(math.ceil(top / r.mh - 1e-4))
-        slide = 0.37 * r.mw
+        slide = p.slide * r.mw
         for k in range(first, max(last, first + 1)):
             a, b = k * r.mh, (k + 1) * r.mh
             piece = [(P[i], uv[i, 0], rel[i]) for i in range(len(P))]
@@ -464,6 +476,9 @@ class Civic(Build):
                 if len(piece) < 3:
                     break
             if len(piece) >= 3 and np.linalg.norm(sum(np.cross(piece[i][0] - piece[0][0], piece[i + 1][0] - piece[0][0]) for i in range(1, len(piece) - 1))) > 1e-5:
+                if p.over and k >= 1:
+                    self.poly([q for q, _, _ in piece], p.over)
+                    continue
                 off = math.floor(piece[0][1] / r.mw) * r.mw - slide * (k - first)
                 self._add([q for q, _, _ in piece], [px(u - off, t - a) for _, u, t in piece], tint, p.role)
 
@@ -758,6 +773,15 @@ class Civic(Build):
             dx, dz = q[0] - p[0], q[2] - p[2]
             k = 0.05 / (math.hypot(dx, dz) or 1.0)
             loft(self, [(x - dz * k, y, z + dx * k) for x, y, z in lo], [(x + dz * k, y, z - dx * k) for x, y, z in lo], self.first, solid=True, seen=False)
+
+    def table_at(self, x, y, z, sx, sz, h=0.75, solid=True):
+        """A table: one box, its sides painted with legs and the dark between them. self.tables = (long side, end, top)."""
+        long_, end, top = self.tables
+        wide = sx >= sz
+        pics = {"n": long_ if wide else end, "s": long_ if wide else end, "e": end if wide else long_, "w": end if wide else long_, "u": top}
+        self.block((x, y + h / 2, z), (sx, h, sz), "wood", pics=pics)
+        if solid:
+            self.hit((x, y + h / 2, z), (sx, h, sz))
 
     def post(self, x, z, y0, y1, w, name, solid=True):
         self.block((x, (y0 + y1) / 2, z), (w, y1 - y0, w), name, sides="nsew")
@@ -1538,3 +1562,207 @@ def inner_window(b, w, h, cols=2, rows=3, frame="#e8e0cc", wall="#e4dcc6", arch=
         r.fill(wall, (r.Y > cy) * (d > k + 0.05))
         r.fill(frame, (r.Y > cy) * (d > k - 0.03) * (d <= k + 0.05))
     return Picture(r, w, h, (sides, sill, sides, sides))
+
+
+# ---------------------------------------------------------------- the older scripts' calls, painted
+def _n(mat):
+    return mat if isinstance(mat, str) or mat is None else mat.name
+
+
+def glazed(r, warm=0.0):
+    op.pane(r, 0.0, 0.0, r.mw, r.mh, 0.0, warm=warm)
+
+
+class old:
+    """The calls the unpainted schools, halls and shops were built with (wall, door, sheet, pad ...), giving painted faces, so
+    a script keeps its plan and its solid shape. Set on the Civic first:
+      b.windows   {name or (width, height): (Picture outside, Picture inside)}: a glazed gap takes the one nearest its size
+      b.doors     {"door": Region, ...}: a leaf's picture by its role; anything unknown takes "door"
+      b.levels    the floors' heights, where the inside wall's paint starts anew
+      b.desks     a Desks; b.casing_role, b.string: paints for door casings and for the sides of stairs"""
+
+    @staticmethod
+    def pics(b, gap):
+        if len(gap) > 4:
+            return gap
+        w, h = gap[1], gap[3] - gap[2]
+        best = min(b.windows, key=lambda k: abs(math.log(k[0] / w)) + abs(math.log(k[1] / h)))
+        off = max(abs(math.log(best[0] / w)), abs(math.log(best[1] / h)))
+        if off > 0.42:
+            print("OC_BUILD   window %.2f x %.2f wears one made for %.2f x %.2f" % (w, h, *best))
+        out, in_ = b.windows[best]
+        return tuple(gap) + (out, in_)
+
+    @staticmethod
+    def wall(b, along, at, a, c, top, mat, gaps=(), bottom=0.0, t=0.3, line=None, out=1, solid=True, seen=True, glazed=(), base=0.0, skip_out=()):
+        gaps = [old.pics(b, g) if g in glazed else g for g in gaps]
+        mat, line = _n(mat), _n(line)
+        slope = isinstance(top, (list, tuple))
+        low = min(y for _, y in top) if slope else top
+        if low <= bottom + 0.01:
+            low = bottom
+        high = [g for g in gaps if g[3] > low - 0.05 and slope]
+        flat = [g for g in gaps if g not in high]
+        levels = [v for v in getattr(b, "levels", [0.04])]
+        lined_ = line == "lined"
+
+        def bands(y0, y1):
+            if not lined_:
+                return [(y0, y1, y0)]
+            cuts = [v for v in levels if y0 + 0.05 < v < y1 - 0.3]
+            ys = [y0] + cuts + [y1]
+            return [(p, q, max([v for v in levels if v <= p + 0.05] or [p])) for p, q in zip(ys, ys[1:])]
+        if low > bottom:
+            b.wall(along, at, a, c, bottom, low, out, mat, gaps=flat, t=t, solid=solid, base=base, skip_out=skip_out)
+            if line:
+                for y0, y1, foot in bands(bottom, low):
+                    b.wall(along, at, a, c, y0, y1, out, None, line, gaps=flat, t=t, solid=False, reveal=None, line_base=foot)
+        if slope:
+            P = [q for q in top if a - 1e-6 <= q[0] <= c + 1e-6]
+            turn = [(q[0] - p[0]) * (r[1] - q[1]) - (q[1] - p[1]) * (r[0] - q[0]) for p, q, r in zip(P, P[1:], P[2:])]
+            parts = [P] if all(v <= 1e-6 for v in turn) else [[p, q] for p, q in zip(P, P[1:])]
+            for q in parts:
+                ring = [(q[0][0], low), (q[-1][0], low)] + [p for p in q[::-1] if p[1] > low + 1e-4]
+                if len(ring) >= 3 and q[-1][0] - q[0][0] > 0.01:
+                    b.gable_end(along, at, ring, out, mat, None if not line else "plaster" if lined_ else line, t=t, solid=solid, base=base)
+        front, back = (("s", "n") if along == "x" else ("e", "w"))[::1 if out > 0 else -1]
+        for g in high:
+            for side, k, s in ((front, 4, out), (back, 5, -out)):
+                pic = g[k] if len(g) > k else None
+                if pic is None or (k == 5 and not line):
+                    continue
+                kx, ky = g[1] / pic.w, (g[3] - g[2]) / pic.h
+                b.show(side, g[0] - g[1] / 2 - pic.margin[0] * kx, g[0] + g[1] / 2 + pic.margin[2] * kx, g[2] - pic.margin[1] * ky, g[3] + pic.margin[3] * ky, at + s * (t / 2 + 0.03), pic)
+
+    @staticmethod
+    def window(b, *a, **k):
+        """Nothing: the wall wears it."""
+
+    @staticmethod
+    def door(b, along, at, out, gap, m, leaves=1, leaf="door", frame=None, shut=False, light=True, t=0.3, inwards=True, hinge=1, swing=90.0):
+        u, w, s, h = gap[:4]
+        pic = b.doors.get(leaf) or b.doors["door"]
+        role = getattr(b, "casing_role", "frame")
+        b.casing(along, at, gap, out, role, t=t)
+        if shut:
+            front, back = (("s", "n") if along == "x" else ("e", "w"))[::1 if out > 0 else -1]
+            for side, d in ((front, 0.05), (back, -0.05)):
+                for i in range(leaves):
+                    b.show(side, u - w / 2 + w * i / leaves, u - w / 2 + w * (i + 1) / leaves, s, h, at + out * d, pic)
+            b.hit((u, (s + h) / 2, at) if along == "x" else (at, (s + h) / 2, u), (w, h - s, 0.2) if along == "x" else (0.2, h - s, w))
+        else:
+            b.leaf(along, at, gap, out, pic, role, leaves=leaves, inwards=inwards, hinge=hinge, t=t, swing=swing)
+
+    @staticmethod
+    def loft(b, ra, rb, mat, solid=False, seen=True, a_mat=None, b_mat=None):
+        from oxgate_shapes import loft
+        loft(b, ra, rb, mat, solid=solid, seen=seen, a_mat=a_mat, b_mat=b_mat)
+
+    @staticmethod
+    def sheet(b, pts, thick, mat, under=None, solid=True, seen=True, edge=None, edges=None):
+        b.slope(pts, _n(mat), under=_n(under) or _n(mat), edge=_n(edge) or getattr(b, "edge_role", None) or _n(mat), thick=thick, solid=solid, edges=edges)
+
+    @staticmethod
+    def pad(b, x0, x1, z0, z1, mat, top=0.04, deep=0.04):
+        b.pad(x0, x1, z0, z1, _n(mat), top=top)
+
+    @staticmethod
+    def footing(b, x0, x1, z0, z1, mat, up=0.0, down=1.6, out=0.06):
+        b.skirt(x0, x1, z0, z1, _n(mat), up=up, down=down, out=out)
+
+    @staticmethod
+    def floor(b, rect, y, mat, holes=(), thick=0.25, under=None, solid=True):
+        b.floor(*rect, y, _n(mat), holes, thick=thick, under=_n(under), solid=solid, edge=getattr(b, "string", None) if holes else None)
+
+    @staticmethod
+    def stair(b, along, u0, u1, c0, c1, y0, y1, mat, soffit=0.22, filled=False):
+        b.stair(along, u0, u1, c0, c1, y0, y1, _n(mat), getattr(b, "string", None) or _n(mat), under=_n(mat), filled=filled)
+
+    @staticmethod
+    def rail(b, p, q, mat, h=1.0, every=1.6, solid=True, bars=1):
+        b.rail(p, q, _n(mat), h=h, every=max(every, 1.6), solid=solid, bars=bars)
+
+    @staticmethod
+    def table(b, x, z, sx, sz, m, top="wood", leg="iron", h=0.75, solid=True, y=0.0):
+        """A table: a body whose sides are painted with legs, and its top."""
+        b.table_at(x, y, z, sx, sz, h, solid)
+
+    @staticmethod
+    def seat(b, x, y, z, way, *a, **k):
+        b.desks.chair(x, y, z, way)
+
+    @staticmethod
+    def glazing(b, along, at, out, a, c, pics, inner, top, y=0.0, solid=True, t=0.12):
+        """A wall of window bays side by side: pics, one picture of a bay from outside each; inner, one or more from the room."""
+        n = len(pics)
+        w = (c - a) / n
+        front, back = (("s", "n") if along == "x" else ("e", "w"))[::1 if out > 0 else -1]
+        inner = inner if isinstance(inner, (list, tuple)) else [inner]
+        for i, p in enumerate(pics):
+            b.show(front, a + w * i, a + w * (i + 1), y, top, at + out * t / 2, p)
+            b.show(back, a + w * i, a + w * (i + 1), y, top, at - out * t / 2, inner[i % len(inner)])
+        c_, s_ = (((a + c) / 2, (y + top) / 2, at), (c - a, top - y, t)) if along == "x" else ((at, (y + top) / 2, (a + c) / 2), (t, top - y, c - a))
+        if solid:
+            b.hit(c_, s_)
+
+    @staticmethod
+    def lockers(b, x0, k, z, way, pic, y=0.04, w=0.42, deep=0.38, top="iron"):
+        """A run of k lockers whose backs are at z, looking `way` ("n" or "s"): one box, its front a picture."""
+        zc = z + (deep / 2 if way == "s" else -deep / 2)
+        b.block((x0 + w * k / 2, y + 0.88, zc), (w * k, 1.76, deep), top, pics={way: pic.uv(0, 0, min(pic.mw, w * k), pic.mh)}, sides=way + "ewu", solid=True)
+
+
+def bay(r, panel, frame="#e6e6dc", sill=0.9, head=None, lights_=2, blinds=(0.2, 0.0), seed=0.0, extra=None, glow=0.0, post=0.10):
+    """One bay of a 1950s window wall: an enamel panel, glass, a band over, a post each side."""
+    head = head or r.mh - 0.30
+    r.fill(frame)
+    if panel:
+        r.fill(panel, r.box(post, 0.06, r.mw - post, sill - 0.05))
+        r.mottle(0.7, 0.4, 0.05)
+        r.light(r.box(post, sill - 0.11, r.mw - post, sill - 0.05), "#ffffff", 0.3)
+        r.shade(r.box(post, 0.06, r.mw - post, 0.30), op.SOOT, 0.45)
+        for _ in range(4):
+            r.drip(r.rng.uniform(post, r.mw - post), sill, r.rng.uniform(0.3, 0.7), 0.05, op.RUST, 0.3)
+    lights(r, post * 0.8, sill if panel else 0.05, r.mw - post * 0.8, head, lights_, 1 if not panel else 2, frame, 0.05, blinds, seed, glow)
+    if extra:
+        extra(r, post, sill, r.mw - post, head)
+    for x in (0.0, r.mw - post * 0.8):
+        r.fill(frame, r.box(x, 0, x + post * 0.8, r.mh))
+        r.shade(r.box(x, 0, x + 0.02, r.mh), op.STAIN, 0.6)
+    r.fill(frame, r.box(0, head, r.mw, r.mh))
+    r.shade(r.box(0, head, r.mw, head + 0.03), op.STAIN, 0.6)
+    r.shade(r.box(0, r.mh - 0.10, r.mw, r.mh), op.NIGHT, 0.45)                    # under the eaves
+
+
+def bay_inside(r, frame="#ece9dc", panel="#d8d3c0", sill=0.9, head=None, cols=2, seed=0.0, things=True):
+    head = head or r.mh - 0.30
+    r.fill(frame)
+    if sill > 0.2:
+        r.fill(panel, r.box(0, 0.12, r.mw, sill - 0.04))
+        r.mottle(0.8, 0.5, 0.05)
+    r.fill("#5a5046", r.box(0, 0, r.mw, 0.12))
+    daylight(r, 0.05, sill, r.mw - 0.05, head, cols, 1, frame, 0.05, seed=seed)
+    if things and sill > 0.2:                                                   # what stands on the sill: a jar, books, a plant
+        for x, c, w, h in ((0.35, "#4d7a50", 0.16, 0.30), (0.62, "#b5532f", 0.12, 0.16), (1.55, "#d3a236", 0.22, 0.14), (1.80, "#4f6f9c", 0.10, 0.24)):
+            if x + w < r.mw - 0.1:
+                r.fill(c, r.box(x, sill + 0.02, x + w, sill + h), 0.95)
+    r.shade(r.box(0, r.mh - 0.08, r.mw, r.mh), op.STAIN, 0.4)
+
+
+def locker_fronts(r, colour, n, dented=True):
+    w = r.mw / n
+    r.fill(colour)
+    r.mottle(0.5, 0.9, 0.06)
+    for i in range(n):
+        x = i * w
+        r.fill(mix(colour, "#ffffff", r.rng.uniform(-0.0, 0.10)), r.box(x, 0, x + w, r.mh), 0.6)
+        r.shade(r.box(x, 0, x + 0.03, r.mh), op.NIGHT, 0.75)
+        r.light(r.box(x + 0.03, 0.1, x + 0.05, r.mh), "#ffffff", 0.3)
+        for k in range(4):
+            r.shade(r.box(x + 0.12, r.mh - 0.20 - 0.07 * k, x + w - 0.09, r.mh - 0.17 - 0.07 * k), op.NIGHT, 0.7)
+        r.fill("#c8c8c0", r.box(x + w - 0.09, r.mh * 0.52, x + w - 0.06, r.mh * 0.60))
+        if r.rng.random() < 0.25:
+            c = ("#efe8d6", "#d8a23c", "#b23a33")[int(r.rng.integers(3))]
+            r.fill(c, r.box(x + 0.12, r.mh * 0.62, x + 0.26, r.mh * 0.74))
+    r.shade(r.box(0, 0, r.mw, 0.12), op.NIGHT, 0.7)
+    r.light(r.box(0, r.mh - 0.03, r.mw, r.mh), "#ffffff", 0.35)
