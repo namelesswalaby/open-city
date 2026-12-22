@@ -1,14 +1,19 @@
-"""Oxgate's glass works, a signed piece at a time.
+"""Oxgate's works, their west side, a signed piece at a time: the glass works' way out, and the dark mills.
 
-What stands where is the signed drawings': tools/plan_oxgate_flats.py. The lots are read from the drawings here, so the two cannot drift apart. One short table a piece, in PIECES below;
+What stands where is the signed drawings': tools/plan_oxgate_flats.py (the glass works) and tools/plan_oxgate_works.py (the old
+mill wing). The lots are read from the drawings here, so the two cannot drift apart. One short table a piece, in PIECES below;
 everything in a table is in the map's own metres. To add a piece: its table, and its number in BUILT.
 
   11  the glass works' way out: the warehouse of empties round its yard, the full-goods warehouse, the truck court with its gate on
       Viaduct Street, Second Street from Poplar to Viaduct, and First Street's stub to the fence, where people bring bottles back.
       The full-goods warehouse has the collar the bottles' conveyor will come in by, over Second Street at z 8590: LANDING stays bare.
+  22  the dark mills, south row, on the works' yard road: the works still stores cartons at the west end and keeps its repair shop at the
+      east; the long middle is empty and stands open, and one mill is down to its floor slab.
+  24  the dark mills, north row, on Oat Street: the oldest, at Water Street, has been made into apartments; the rest is dark. With it come Oat
+      Street, the lane between the rows, and Mill Street from Oat Street down to Market Road.
 
     python tools/make_oxgate_works_west.py      writes the squares and their checks: OXGATE_WORKS_WEST: PASS or FAIL
-    --break=lot | overlap | lane | door | landing | rail | cars | street | cell      made faults: each must FAIL, and nothing is written
+    --break=lot | twin | overlap | lane | door | landing | rail | cars | street | cell      made faults: each must FAIL, and nothing is written
 
 tools/make_region.py puts the squares, their streets and their level ground on the map. A model with no painting yet is named once,
 in MODEL; tools/oxgate_painted.py puts its painting in when there is one and this is run again.
@@ -23,12 +28,15 @@ sys.path.insert(0, HERE)
 import make_oxgate_main as M                                # noqa: E402  (its colours, how a thing is put in a scene)
 import oxgate_painted                                       # noqa: E402  (the painted buildings: every scene goes through it)
 import plan_oxgate_flats as F                               # noqa: E402
+import plan_oxgate_works as W                               # noqa: E402
 
 OUT = os.path.join(HERE, "..", "mods", "base", "blocks")
 BREAK = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--break=")), "")
-BUILT = (11,)
+BUILT = (11,)                                             # (22 and 24, the mills, have their tables here and are not built yet: add their numbers, and call ways() in tools/make_region.py)
 # A model: its file, how tall its far stand-in is, from its middle to its front, to its back door (None: none), half its width, how deep to walk in.
-MODEL = {"store": ("kit_warehouse_bay", 17.0, 20.0, 20.0, 9.0, 4.0), "goods": ("oxgate_glass_warehouse", 11.0, None, None, 79.0, 0)}
+MODEL = {"store": ("kit_warehouse_bay", 17.0, 20.0, 20.0, 9.0, 4.0), "goods": ("oxgate_glass_warehouse", 11.0, None, None, 79.0, 0),
+         "mill": ("kit_mill_bay", 25.4, 20.0, 20.0, 9.0, 4.0), "lofts": ("oxgate_mill_flats", 17.0, 15.0, None, 34.0, 8.0),
+         "stone": ("oxgate_river_warehouse", 19.0, None, None, 19.0, 0), "shed": ("oxgate_shed_old", 3.0, None, None, 2.0, 0), "wreck": ("oxgate_shed_derelict", 3.0, None, None, 2.0, 0)}
 FENCE, TRUCK, CRATE, BAYS = "pharma_fence", "pharma_trailer", "crate", "kit_bay_row_single_12"
 CONCRETE, GRAVEL, WEEDS = "Color(0.6, 0.59, 0.55, 1)", "Color(0.52, 0.5, 0.44, 1)", "Color(0.4, 0.42, 0.3, 1)"
 CARS_MOST = 6
@@ -78,6 +86,45 @@ PIECES = {
          "brush": [],
          "drives": [[(-7855, 8380), (-8010, 8382.5)], [(-7855, 8435.5), (-8045, 8435.5)], [(-7991, 8748), (-7991, 8700), (-7895, 8700)], [(-7950, 8255), (-7950, 8303), (-7911, 8303)]]},
 }
+LONG = lambda z: [[(x, z), (x + 97, z)] for x in (-8045, -7948, -7851, -7754, -7657, -7560)]       # the length of the mills, a square at a time
+PIECES[22] = {
+    "title": "The old mills, Oxgate", "key": "mills", "cols": (-80, -79, -78, -77, -76, -75), "rows": (72,), "ground": WEEDS, "streets": [], "walks": {}, "lots": (W, ("oldmill",)),
+    "buildings": row("Cartons", "store", -8032.0, 3, 7206.0, "s", "the works' cartons, a season ahead")
+    + [("Patterns", "stone", -7956.0, 7209.0, "e", "the works' old patterns and dies, locked")]
+    + row("Bagging", "store", -7930.0, 3, 7181.0, "s", "nobody since the layoffs")
+    + [("Seed", "stone", -7829.5, 7214.0, "s", "a mover's storehouse, let by the floor")]
+    + row("Rolling", "mill", -7800.0, 2, 7205.0, "s", "nobody since the layoffs; the hoppers were too big to sell") + row("Drying", "store", -7738.0, 3, 7190.0, "n", "nobody since the layoffs")
+    + [("DryingShed", "wreck", -7672.0, 7222.0, "w", "a watchman's, once")]
+    + row("Sacks", "store", -7646.0, 2, 7200.0, "n", "nobody since the layoffs") + row("Repairs", "store", -7546.0, 3, 7198.0, "s", "the works' own millwrights and electricians")
+    + [("RepairsShed", "shed", -7474.0, 7186.0, "w", "the millwrights' oxygen and gas")],
+    "paint": [("YardRoad", -8045.5, 7236.9, -7462, 7243.1, M.ASPHALT), ("CartonsApron", -8034, 7227, -7970, 7236.9, CONCRETE), ("SeedApron", -7850, 7228, -7809, 7236.9, CONCRETE),
+              ("BaggingYard", -7931, 7203, -7869, 7236.9, GRAVEL), ("RollingYard", -7803, 7226, -7757, 7236.9, GRAVEL), ("DryingWay", -7756, 7168, -7748, 7236.9, GRAVEL), ("DryingYard", -7748, 7152, -7676, 7168, GRAVEL),
+              ("SacksWay", -7604.5, 7158, -7598, 7236.9, GRAVEL), ("SacksYard", -7646, 7158, -7604.5, 7178, GRAVEL), ("FloorSlab", -7594, 7170, -7554, 7228, CONCRETE), ("RepairsYard", -7547, 7219, -7468, 7236.9, M.ASPHALT)],
+    "props": [(BAYS, -7516.0, 7233.6, "s"), (TRUCK, -8012.0, 7232.4, "e"), (CRATE, -7975, 7233, "s"), (CRATE, -7973.8, 7233.2, "s"), (CRATE, -7587, 7181, "s"), (CRATE, -7575.6, 7203, "e")],
+    "cars": [("van", -7986.5, 7232.0, "e", 2), ("pickup", -7844.0, 7233.0, "e", 4), ("pickup", -7528.2, 7233.4, "s", 1), ("van", -7517.4, 7233.4, "n", 2), ("sedan", -7506.6, 7233.4, "s", 5), ("pickup", -7476.0, 7206.0, "s", 0)],
+    "lamps": [(-7968.0, 7234.5), (-7858.0, 7234.8), (-7552.0, 7234.8), (-7471.0, 7222.0)],
+    "trees": [(-8036, 7163, 9), (-7941, 7228, 7), (-7862, 7172, 10.5), (-7806, 7219, 6), (-7664, 7181, 8.5), (-7655.5, 7204, 11), (-7549.5, 7190, 6.5), (-7473, 7163, 10)],
+    "brush": [(-8030, 7154, -7976, 7178, 14), (-7945, 7160, -7934, 7196, 6), (-7848, 7153, -7808, 7192, 16), (-7800, 7153, -7760, 7180, 9), (-7592, 7172, -7558, 7226, 11), (-7540, 7153, -7488, 7172, 10)],
+    "foot": {(-80, 72): [(-36, 35.2), (28, 35.2)], (-75, 72): [(-45, 35.2), (26, 35.2)]},      # (the only two squares anybody works in)
+    "drives": LONG(7240)}
+PIECES[24] = {
+    "title": "Oat Street, Oxgate", "key": "mills", "cols": (-80, -79, -78, -77, -76, -75), "rows": (71,), "ground": WEEDS, "streets": [[[-80, 71], [-74, 71]], [[-74, 71], [-74, 72]]], "walks": {"n": 7050, "e": -7450},
+    "homes": 24, "lots": (W, ("oldmill",)),
+    "buildings": [("Lofts", "lofts", -7998.0, 7083.2, "n", "24 apartments: millwrights' widows on the ground floor, two nurses, a sign painter, a teacher")]
+    + row("Malting", "mill", -7938.0, 3, 7096.0, "n", "nobody since the layoffs") + [("MaltingShed", "wreck", -7867.0, 7084.0, "e", "pigeons")]
+    + row("Oats", "mill", -7850.0, 4, 7081.8, "n", "nobody since the layoffs: the longest of them, right at the pavement") + [("Counting", "stone", -7752.0, 7087.0, "w", "a church's rummage, let for a dollar a year")]
+    + row("Milling", "store", -7732.0, 3, 7092.0, "n", "nobody on the upper floors; a band practises on the first") + row("Coopers", "store", -7646.0, 2, 7086.0, "n", "nobody since the layoffs")
+    + row("Corn", "mill", -7580.0, 3, 7083.5, "n", "nobody since the layoffs"),
+    "paint": [("Lane", -8045.5, 7141.9, -7457, 7148.1, M.ASPHALT), ("LoftsWalk", -8024, 7061, -8018, 7069, M.WALK), ("LoftsLot", -8017, 7102, -7973, 7121, M.ASPHALT), ("LoftsWay", -7980, 7121, -7973, 7141.9, M.ASPHALT),
+              ("MaltingFront", -7939, 7061, -7877, 7075, GRAVEL), ("OatsBack", -7851, 7103, -7769, 7141.9, GRAVEL), ("MillingFront", -7733, 7061, -7671, 7071, CONCRETE), ("MillingBack", -7733, 7114, -7671, 7141.9, GRAVEL),
+              ("CoopersFront", -7647, 7061, -7605, 7064, CONCRETE), ("CoopersBack", -7647, 7108, -7605, 7141.9, GRAVEL), ("CornBack", -7581, 7105, -7519, 7141.9, GRAVEL), ("CornerLot", -7508, 7072, -7461, 7112, GRAVEL), ("CornerWay", -7461, 7084, -7457, 7092, GRAVEL)],
+    "props": [(BAYS, -7997.4, 7104.8, "n"), (BAYS, -7997.4, 7118.0, "s"), (CRATE, -7738, 7117, "s"), (CRATE, -7736.7, 7117.2, "s"), (CRATE, -7640, 7118, "s")],
+    "cars": [("sedan", -8009.6, 7104.9, "n", 3), ("pickup", -7998.8, 7104.9, "s", 4), ("sedan", -7988.0, 7118.0, "s", 0), ("sedan", -8012.3, 7118.0, "n", 1), ("van", -7726.0, 7134.0, "e", 5), ("pickup", -7492.0, 7079.0, "s", 2), ("sedan", -7483.5, 7104.0, "n", 5)],
+    "lamps": [(-8019.0, 7112.0), (-7971.5, 7125.0), (-7510.0, 7114.0)],
+    "trees": [(-8036, 7071, 10), (-7953, 7070, 8.5), (-7945, 7112, 11), (-7861, 7067, 9), (-7857, 7121, 7), (-7663, 7074, 10), (-7596, 7070, 8), (-7589, 7092, 11.5), (-7514, 7067, 6.5), (-7466, 7066, 9), (-7465, 7126, 10)],
+    "brush": [(-7936, 7120, -7880, 7139, 12), (-7848, 7108, -7815, 7138, 8), (-7603, 7074, -7584, 7136, 14), (-7506, 7117, -7470, 7139, 11)],
+    "drives": LONG(7145) + [[(-7976.5, 7143), (-7976.5, 7111.5)], [(-7976.5, 7111.4), (-8014, 7111.4)], [(-7452, 7088), (-7500, 7088)]]}
+MARKET_AT = [-7450.0, 7230.0]                               # where Mill Street meets Market Road, on the drawing
 ON = [n for n in BUILT if n in PIECES]
 
 
@@ -101,6 +148,15 @@ def lower(H):
     for c in LEVEL_CORNERS if 11 in ON else []:
         H[c] = LEVEL
     return H
+
+
+def ways(out_ways):
+    """Mill Street's end, from its last corner to Market Road (tools/make_region.py): the diagonal meets it between two of the map's corners."""
+    if 24 not in ON:
+        return
+    run = next(w for w in out_ways if w["name"] == "farm_town_link")["run"]
+    run.insert(next(k for k, p in enumerate(run) if p[1] > MARKET_AT[1]), list(MARKET_AT))
+    out_ways.append({"name": "mill_street_south", "kind": "country", "lanes": 2, "speed": 11, "rank": 1, "run": [[-7450.0, 7150.0], [-7450.0, 7190.0], list(MARKET_AT)]})
 
 
 def box(g, x, z, f):
@@ -249,7 +305,7 @@ def check():
             if BREAK == "lot":
                 B = B[:-1]
             if BREAK == "rail":
-                B.append(("Made", "store", -7460.0, 7560.0, "s", ""))
+                B.append(("Made", "stone", -7460.0, 7560.0, "s", ""))
             if BREAK == "overlap":
                 props.append((CRATE, b0[2], b0[3], "s"))
             if BREAK == "landing":
@@ -283,6 +339,15 @@ def check():
                 roof = sum(max(0, min(b[2], lot[2]) - max(b[0], lot[0])) * max(0, min(b[3], lot[3]) - max(b[1], lot[1])) for _, b in houses)
                 share = roof / ((lot[2] - lot[0]) * (lot[3] - lot[1]))
                 ok("the drawn lot at %d, %d is built" % lot[:2], share >= .25, "%s, %d%% of it under roof" % (r["label"], round(share * 100)))
+        if W is T:                                          # no two rows of bays side by side made alike: how long, how tall, how far back
+            runs = {}
+            for b in B:
+                if b[1] in ("mill", "store"):
+                    runs.setdefault(b[0].rstrip("0123456789"), []).append(b)
+            made = [(len(v), v[0][1], round(v[0][3])) for v in runs.values()]
+            made[1:2] = made[:1] if BREAK == "twin" else made[1:2]
+            alike = [k for k in range(len(made) - 1) if made[k] == made[k + 1]]
+            ok("no mill is its neighbour over again", not alike and len({m[1] for m in made}) > 1, "%d rows of bays, each its own" % len(made) if not alike else "rows %s" % alike)
         met = set()
         for line in P["drives"]:
             for (ax, az), (bx, bz) in zip(line, line[1:]):

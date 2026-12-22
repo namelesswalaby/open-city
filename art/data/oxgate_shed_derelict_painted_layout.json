@@ -1,0 +1,10 @@
+{"size": [1024, 896], "pieces": [
+{"name": "back", "rect": [40, 448, 480, 184], "wrap": false, "metres": [6.0, 2.3]},
+{"name": "back in", "rect": [536, 448, 480, 184], "wrap": false, "metres": [6.0, 2.3]},
+{"name": "side", "rect": [40, 648, 296, 184], "wrap": false, "metres": [3.7, 2.3]},
+{"name": "side in", "rect": [352, 648, 296, 184], "wrap": false, "metres": [3.7, 2.3]},
+{"name": "tin", "rect": [0, 8, 1024, 260], "wrap": true, "metres": [3.0, 4.65]},
+{"name": "tin underside", "rect": [0, 288, 1024, 140], "wrap": true, "metres": [3.0, 4.65]},
+{"name": "post", "rect": [8, 448, 13, 236], "wrap": false, "metres": [0.16, 2.9]},
+{"name": "weeds", "rect": [664, 648, 48, 32], "wrap": false, "metres": [1.0, 0.7]}
+]}

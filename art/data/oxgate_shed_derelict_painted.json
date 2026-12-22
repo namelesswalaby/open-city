@@ -1,0 +1,35 @@
+{
+  "bytes": 244992,
+  "triangles_drawn": 112,
+  "surfaces_drawn": 1,
+  "triangles_solid": 108,
+  "vertices_drawn": 284,
+  "images": [
+    {
+      "size": [
+        1024,
+        896
+      ],
+      "png_bytes": 224904,
+      "video_memory_rgba8_kb": 4779,
+      "video_memory_bc1_kb": 597
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_shed_derelict_painted",
+  "file": "mods/base/models/oxgate_shed_derelict_painted.glb",
+  "blender": "5.3.0",
+  "notes": "An Oxgate cart shed, derelict, painted: open-fronted, 6 x 4 m, timber posts, boarded back and sides, a corrugated lean-to; half its sheets gone, one in the yard, a post leaning. One role, `painted`, in its own colours: not for a block to tint. Same solid shape as oxgate_shed_derelict."
+}
