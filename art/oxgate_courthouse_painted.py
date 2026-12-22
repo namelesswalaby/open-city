@@ -762,10 +762,12 @@ def far(k, p):
         low = int(18.7 * ppm)                                                    # the block below, the tower above, each its own piece
         r = pic[side] = sheet.place(w, low, w / ppm, low / ppm, name="long side" if side == "S" else "short side")
         r.px[:] = a[h - low:]
+        op.far_lamps(r, k, side, w / ppm / 2, h / ppm, ppm, w, h, (0, h - low))
         if side == "S":
             tw, th = int(10.4 * ppm), h - int(base * ppm)
             r = pic["tower"] = sheet.place(tw, th, tw / ppm, th / ppm, name="tower")
             r.px[:] = a[:th, w // 2 - tw // 2:w // 2 - tw // 2 + tw]
+            op.far_lamps(r, k, side, w / ppm / 2, h / ppm, ppm, w, h, (w // 2 - tw // 2, 0))
     ro, cu = sheet.place(48, 48, 20, 10, name="roof"), sheet.place(24, 24, 1, 1, name="dome")
     for r, src, wide in ((ro, p["slate"], 400), (cu, p["copper"], 160)):
         x, y, _, h = src.rect

@@ -10,7 +10,7 @@ sides, not sixteen.
     kit_victorian_frame_painted_b    mustard and brown, sawn boards, roller blinds
     kit_victorian_frame_painted_c    faded blue, a boarded porch, heavy drapes
 
-Each has two roles outside: `wall`, near neutral, which a block can tint, and `painted`. The rooms are a part of their
+Each keeps its own wall colour, near and far, and takes no tint from a block. The rooms are a part of their
 own (`inside`), and each has a far copy, <name>_far, on the same image a quarter the size.
 
 Run with:  python3 art/build.py kit_victorian_frame_painted
@@ -319,6 +319,8 @@ def paint(st, png):
     f, row = (r.Y / 0.18) % 1.0, np.floor(r.Y / 0.18)
     c = ((r.X / 0.20 + 0.5 * (row % 2)) % 1.0 - 0.5) * 2
     r.shade(1 - ramp(f - 0.42 * np.abs(c) ** 2.2, -0.10, 0.16), "#77726b", 0.6)
+    for n in ("siding", "scales"):
+        p[n].wash(st["wall"])                                                    # its own colour, near and far: no tint, so nothing jumps where they swap
     p["roof"] = s.place(1024, 96, 38.4, 4.0, wrap=True, name="roof")
     op.shingles(p["roof"], st["roof"], row=0.25, tab=0.40)
     win = lambda w, n, **k: sash_window(p.setdefault("win%d" % n if w == 1.05 else "w%d" % n, s.place(round((w + 0.24) * 54), 122, w + 0.24, 2.25, name=("window with a plant", "window with a lamp", "window", "window with a cooler", "wide window", "narrow window", "narrow window lit")[n])), st, n, **k)
@@ -800,6 +802,11 @@ def model(s, p, far):
     return k
 
 
+def one_role(k):
+    k.quads = [(pts, uv, t, "painted") for pts, uv, t, _ in k.quads]
+    return k
+
+
 def build(only=None):
     import kit_victorian_frame as today
     import oc_build as oc
@@ -811,20 +818,19 @@ def build(only=None):
         png = os.path.join(HERE, "data", name + "_sheet.png")
         solid = op.borrow_solid(today, name)
         s, p = paint(st, png)
-        k = model(s, p, False)
-        k.make(name, png, tints={"wall": st["wall"]}, part="outside")
+        k = one_role(model(s, p, False))
+        k.make(name, png, part="outside")
         k.make("inside", png, part="inside")
         solid.name = "solid-colonly"
         print("OC_BUILD   of which outside %d, inside %d" % (2 * k.inner, 2 * (len(k.quads) - k.inner)))
-        op.export_painted(name, root, "The painted frame Victorian. Roles `wall` (near neutral, for a block to tint) and `painted` on one 1024 x 640 image; "
+        op.export_painted(name, root, "The painted frame Victorian. One role, `painted`, on one 1024 x 640 image, its walls in their own colour, so a block does not tint it; "
                           "the rooms are a part of their own, `inside`. Same solid shape as kit_victorian_frame.")
         oc.reset()
         small = png.replace("_sheet", "_far_sheet")
-        s.save(small, shrink=4, wash={"walls boards": st["wall"], "gables fish-scale shingles": st["wall"]})      # one surface: the colour is in the picture
-        k = model(s, p, True)
-        k.quads = [(pts, uv, t, "painted") for pts, uv, t, _ in k.quads]
+        s.save(small, shrink=4)
+        k = one_role(model(s, p, True))
         k.make(name + "_far", small)
-        op.export_painted(name + "_far", root, "The painted frame Victorian from far off: one role, the same image a quarter the size with this painting's own wall colour in it. No solid shape.")
+        op.export_painted(name + "_far", root, "The painted frame Victorian from far off: the same image a quarter the size, one surface. No solid shape.")
         oc.reset()
 
 
