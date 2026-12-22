@@ -1,0 +1,90 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_bay_rows_6_painted.glb" id="kit_bay_rows_6_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_bay_rows_painted.glb" id="kit_bay_rows_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_post_street_shops.glb" id="oxgate_post_street_shops"]
+
+[node name="oxgate_east_shops" type="Node3D"]
+script = ExtResource("block")
+title = "The Post Street shops, Oxgate"
+ground_color = Color(0.36, 0.42, 0.27, 1)
+more = {"roads": false, "pavement_ring": false, "land_ground": true, "paint_reach": 50, "scatter": [{"kind": "tree", "models": ["models/tree_oak.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "count": 4, "area": [30, -30, 46, 38], "gap": 11.0, "seed": 5, "height": [6, 11], "clear": []}, {"kind": "tree", "models": ["models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "count": 2, "area": [-46, 8, -38, 36], "gap": 9.0, "seed": 12, "height": [6, 11], "clear": []}]}
+metadata/_about = "A place on Oxgate's east side (docs/towns/oxgate_town.md). Written by tools/make_oxgate_east.py: do not edit by hand."
+metadata/ways = [[18.0, -5.5, 25.0, 46.0]]
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="Lot" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.5, 0, -19.25)
+script = ExtResource("paint")
+size = Vector2(67.0, 27.5)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="Way" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.5, 0, 20.25)
+script = ExtResource("paint")
+size = Vector2(7.0, 51.5)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="Front" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.5, 0, 25.3)
+script = ExtResource("paint")
+size = Vector2(53.0, 3.4)
+color = Color(0.55, 0.55, 0.53, 1)
+
+[node name="ToMain" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.5, 0, 35.0)
+script = ExtResource("paint")
+size = Vector2(3.0, 16.0)
+color = Color(0.55, 0.55, 0.53, 1)
+
+[node name="Behind" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.5, 0, -0.95)
+script = ExtResource("paint")
+size = Vector2(53.0, 9.1)
+color = Color(0.55, 0.55, 0.53, 1)
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Shops" parent="Buildings" instance=ExtResource("oxgate_post_street_shops")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -11.0, 0, 14.0)
+metadata/pad = "shops"
+metadata/doors = [[0.0, 9.0], [3.3, 9.0], [-13.2, 9.0], [-4.4, 9.0], [12.0, 9.0], [0.1, -8.6], [-6.5, -8.6]]
+metadata/height = 9.2
+metadata/walk_in = true
+
+[node name="Bays" type="Node3D" parent="."]
+
+[node name="Row1" parent="Bays" instance=ExtResource("kit_bay_rows_painted")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -20.0, 0, -20.0)
+metadata/pad = false
+
+[node name="Row2" parent="Bays" instance=ExtResource("kit_bay_rows_6_painted")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 6.0, 0, -20.0)
+metadata/pad = false
+
+[node name="Vehicles" type="Node3D" parent="."]
+
+[node name="Car1" type="Node3D" parent="Vehicles"]
+transform = Transform3D(-1.0, 0, 0.0, 0, 1, 0, -0.0, 0, -1.0, -29.5, 0.3, -17.3)
+script = ExtResource("spawn")
+thing = "base:pickup"
+use_color = true
+color = Color(0.62, 0.6, 0.55, 1)
+
+[node name="Car2" type="Node3D" parent="Vehicles"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -10.6, 0.3, -22.7)
+script = ExtResource("spawn")
+thing = "base:sedan"
+use_color = true
+color = Color(0.2, 0.32, 0.36, 1)
+
+[node name="Car3" type="Node3D" parent="Vehicles"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 3.3, 0.3, -17.3)
+script = ExtResource("spawn")
+thing = "base:sedan"
+use_color = true
+color = Color(0.5, 0.14, 0.1, 1)
