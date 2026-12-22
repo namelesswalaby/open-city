@@ -22,7 +22,7 @@ To add streets: write a file (or a line in yours), run this, then tools/make_reg
 scene is made from all the files, so after a merge run both again and take what they write.
 
     python tools/make_oxgate_streets.py            writes the squares and checks them: OXGATE_STREETS: PASS or FAIL
-    --break=air | overlap | twin | drive | road | dark | wet | post | carry | mouth | corner | walk     made faults, each must FAIL (nothing is written)
+    --break=air | overlap | twin | drive | road | dark | wet | post | carry | mouth | corner | walk | bend     made faults, each must FAIL (nothing is written)
     godot --headless --path . tools/oxgate_streets.tscn -- --solo --map=base:region      the same streets in the game
 """
 import glob
@@ -704,12 +704,46 @@ def carry(names):
         open(SECTIONS, "w", encoding="utf-8", newline="\n").write(new)
 
 
+OFF, RUN_ON = 10.0, 19.0                                   # m a lane may lie from its drawn line; and go on past its drawn end, to the road it comes out on
+
+
+def strayed():
+    """The lanes that have left their drawn lines (the map eases every sharp bend, which moves a lane off the plan)."""
+    lines, out = plan()["lines"], []
+
+    def away(p, a, b):
+        t = max(0.0, min(1.0, ((p[0] - a[0]) * (b[0] - a[0]) + (p[1] - a[1]) * (b[1] - a[1])) / (math.dist(a, b) ** 2 or 1)))
+        return math.dist(p, (a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])))
+
+    def along(run):
+        for a, b in zip(run, run[1:]):
+            n = max(1, int(math.dist(a, b) / 2))
+            for t in range(n + 1):
+                yield (a[0] + (b[0] - a[0]) * t / n, a[1] + (b[1] - a[1]) * t / n)
+
+    for s in STREETS:
+        if s["kind"] != "lane":
+            continue
+        drawn, run = lines[s["name"]], list(s["run"])
+        if BREAK == "bend" and len(run) > 2:
+            run[len(run) // 2] = (run[len(run) // 2][0] + 30, run[len(run) // 2][1] + 30)
+        worst = (0.0, None)
+        for from_, to, past in ((run, drawn, True), (drawn, run, False)):
+            for p in along(from_):
+                d = min(away(p, a, b) for a, b in zip(to, to[1:]))
+                if d > OFF and not (past and min(math.dist(p, drawn[0]), math.dist(p, drawn[-1])) <= min(RUN_ON, d + 0.5)):
+                    worst = max(worst, (d, p))
+        if worst[1]:
+            out.append("%s is %.0f m from its drawn line at (%.0f, %.0f)" % (s["name"], worst[0], *worst[1]))
+    return out
+
+
 def check():
     homes, left, others = build()
     dead = ends()
     keys = squares(homes, others)
     made = {k: scene(k, homes, dead) for k in keys}
-    bad = list(TWICE) + ["%s stops in the air at (%d, %d)" % d[:3] for d in dead if not d[3]]
+    bad = list(TWICE) + strayed() + ["%s stops in the air at (%d, %d)" % d[:3] for d in dead if not d[3]]
     lit = {g for g, m in json.load(open(os.path.join(HERE, "..", "mods", "base", "painted.json"), encoding="utf-8"))["models"].items() if m.get("lit", {}).get("windows")}
     if BREAK == "dark":
         lit.discard(homes[0]["glb"] + "_far")

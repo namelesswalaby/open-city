@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_shed_painted_b.glb" id="kit_shed_painted_b"]
+
+[node name="oxgate_st_51_78" type="Node3D"]
+script = ExtResource("block")
+title = "Mallow Street, Oxgate"
+ground_color = Color(0.36, 0.42, 0.27, 1)
+more = {"roads":false,"pavement_ring":false,"land_ground":true,"paint_reach":50,"scatter":[{"kind":"tree","models":["models/tree_oak.glb","models/tree_oak.glb","models/tree_poplar.glb"],"leaves":["#5a8a4c","#66944f","#4f7e45"],"count":7,"area":[-48,-48,48,48],"gap":10.0,"seed":5178,"height":[6,11],"clear":[[39.6,-6.8,48.9,1.4],[45.3,12.9,50,24.0],[24.3,10.1,46.4,20.9],[3.2,7.5,25.3,18.1],[-17.7,5.2,4.1,15.5],[-38.5,3.4,-17.0,13.2],[-50,2.0,-37.9,11.4]]}]}
+metadata/_about = "Written by tools/make_oxgate_streets.py from tools/oxgate_streets/: do not edit by hand."
+metadata/ways_out = []
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Home811Yard1" parent="Buildings" instance=ExtResource("kit_shed_painted_b")]
+transform = Transform3D(0.07427, 0, 0.99724, 0, 1, 0, -0.99724, 0, 0.07427, 44.06, 0, -2.72)
+metadata/pad = "home811yard1"

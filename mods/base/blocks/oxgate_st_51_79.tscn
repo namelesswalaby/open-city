@@ -13,7 +13,7 @@
 script = ExtResource("block")
 title = "Main Street East, Oxgate"
 ground_color = Color(0.36, 0.42, 0.27, 1)
-more = {"roads":false,"pavement_ring":false,"land_ground":true,"paint_reach":50,"scatter":[{"kind":"tree","models":["models/tree_oak.glb"],"leaves":["#5a8a4c","#66944f","#4f7e45"],"count":8,"area":[-48,-48,48,48],"gap":11.0,"seed":5179,"height":[6,11],"clear":[[-45.0,17.8,-40.2,47.6],[-17.7,12.5,-12.9,47.6],[-42.5,18.6,-25.6,32.8],[-47.0,9.8,-38.1,21.1],[-40.1,10.9,-27.9,20.4],[-15.2,13.3,-1.2,31.8],[-19.8,4.4,-10.8,15.8],[-50.0,43.5,50.0,50]]}]}
+more = {"roads":false,"pavement_ring":false,"land_ground":true,"paint_reach":50,"scatter":[{"kind":"tree","models":["models/tree_oak.glb"],"leaves":["#5a8a4c","#66944f","#4f7e45"],"count":8,"area":[-48,-48,48,48],"gap":11.0,"seed":5179,"height":[6,11],"clear":[[-45.0,17.8,-40.2,47.6],[-17.7,12.5,-12.9,47.6],[46.2,12.2,51,17.2],[-42.5,18.6,-25.6,32.8],[-47.0,9.8,-38.1,21.1],[-40.1,10.9,-27.9,20.4],[-15.2,13.3,-1.2,31.8],[-19.8,4.4,-10.8,15.8],[38.4,10.2,49.9,19.3],[-50.0,43.5,50.0,50]]}]}
 metadata/_about = "Written by tools/make_oxgate_streets.py from tools/oxgate_streets/: do not edit by hand."
 metadata/ways_out = [["Drive371",-42.6,45.6,-42.6,50.0],["Drive372",-15.3,45.6,-15.3,50.0]]
 
@@ -67,6 +67,12 @@ script = ExtResource("paint")
 size = Vector2(1.2, 16.44)
 color = Color(0.66, 0.65, 0.61, 1)
 
+[node name="Drive813_8" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.59, 0, 14.66)
+script = ExtResource("paint")
+size = Vector2(2.81, 3)
+color = Color(0.24, 0.24, 0.25, 1)
+
 [node name="Buildings" type="Node3D" parent="."]
 
 [node name="Home371" parent="Buildings" instance=ExtResource("mill_glebe_duplex_painted_c")]
@@ -96,6 +102,10 @@ metadata/_who = "hospital shift"
 [node name="Home372Yard1" parent="Buildings" instance=ExtResource("kit_garage_painted_b")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.29, 0, 10.02)
 metadata/pad = "home372yard1"
+
+[node name="Home813Yard1" parent="Buildings" instance=ExtResource("kit_garage_painted_b")]
+transform = Transform3D(-0.02077, 0, 0.99978, 0, 1, 0, -0.99978, 0, -0.02077, 44.04, 0, 14.75)
+metadata/pad = "home813yard1"
 
 [node name="Vehicles" type="Node3D" parent="."]
 

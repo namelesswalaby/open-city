@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_shed_painted.glb" id="kit_shed_painted"]
+
+[node name="oxgate_st_52_69" type="Node3D"]
+script = ExtResource("block")
+title = "School Street, Oxgate"
+ground_color = Color(0.36, 0.42, 0.27, 1)
+more = {"roads":false,"pavement_ring":false,"land_ground":true,"paint_reach":50,"scatter":[{"kind":"tree","models":["models/tree_oak.glb"],"leaves":["#5a8a4c","#66944f","#4f7e45"],"count":6,"area":[-48,-48,48,48],"gap":11.0,"seed":5269,"height":[6,11],"clear":[[-46.4,-50.9,-38.1,-41.5]]}]}
+metadata/_about = "Written by tools/make_oxgate_streets.py from tools/oxgate_streets/: do not edit by hand."
+metadata/ways_out = []
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Home723Yard1" parent="Buildings" instance=ExtResource("kit_shed_painted")]
+transform = Transform3D(-0.99601, 0, 0.0892, 0, 1, 0, -0.0892, 0, -0.99601, -42.28, 0, -46.01)
+metadata/pad = "home723yard1"
