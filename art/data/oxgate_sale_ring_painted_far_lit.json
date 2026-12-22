@@ -1,0 +1,17 @@
+{
+  "models": {
+    "oxgate_sale_ring_painted_far": {
+      "lit": {
+        "image": [1024, 320],
+        "share": 0.6,
+        "lamp": "#ffd08a",
+        "power": 1.4,
+        "windows": [
+          [119, 172, 147, 190],
+          [786, 172, 814, 190],
+          [84, 265, 108, 290]
+        ]
+      }
+    }
+  }
+}
