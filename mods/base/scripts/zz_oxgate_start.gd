@@ -5,7 +5,8 @@ extends Node
 const AT := Vector3(-6578.0, 1.0, 7940.6)
 
 func _ready() -> void:
-	Hooks.on("player_comes_back", _start)
+	if OS.get_environment("OC_START_OFF") != "1":         # (the made fault: nobody sent to Oxgate)
+		Hooks.on("player_comes_back", _start)
 	if OS.get_environment("OC_START_CHECK") != "":       # (the check of this build only: where everyone really stands, every 5 s)
 		_report()
 
