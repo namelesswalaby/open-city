@@ -2,7 +2,7 @@
 
 **Not a complete development plan, and not ready to sign off** (walaby asked, 2026-12-22, whether it was one; it is not). It settles where things go and which piece comes first. Nothing on it is dug or built until he says so.
 
-**Still missing before anyone could build from it**: the slice street by street (doors, heights, what each shop is, which you can enter, lamps, trees, parking); the river at Main in cross-section, with heights; who is there and what they do; what has to be made, by whom, and what it costs to draw; the size of each piece; and every district listed at the end as never drawn.
+**The slice, pieces 1 to 3, now has its own full plan: [Oxgate's slice](oxgate_slice.md).** Still missing for the rest: the same detail for pieces 4 to 9, and every district listed at the end as never drawn.
 
 ![The whole town, with the gorge](../../art/map/oxgate_master_plan.png)
 
@@ -13,7 +13,7 @@
 | | On this plan | Why |
 |---|---|---|
 | **The second channel's north arm** | round the outside of the town, at z 5200, where draft 6 had the river | Nothing he agreed is under water. Item 777's course (z 6440) runs through the second shopping corner and down `row_4_1`; one at z 6175 drowns the grain elevator, a park and a school. It is a longer dig. |
-| **The channel's west side** | 100 m further west, at x -8300 | It makes room for the riverside park: 80 m wide and flat by the water, then a bank 93 m long climbing 27 m to Water Street. Nothing is built over there. At 60 m west the game's grid pinches the river to 44 m wide. |
+| **The channel's west side** | 100 m further west, at x -8300 | It makes room for the riverside park, cut out of the gorge's side: 80 m wide and flat by the water, then a bank 93 m long climbing 27 m to Water Street. Nothing is built over there. At 60 m west the game's grid pinches the river to 44 m wide. |
 | **Two parks, each with its school** | moved off the Wend: one to the south end of the big old houses, one north of the grain elevator | The Wend's bend lies over them |
 | **The strip's south end** | stops at Viaduct Street | The highway's bridge over the Wend starts there |
 | **The railway** | one line: the town's first railroad runs on up the river to Port Accord | Item 777 had a second track beside it. One line keeps the signed crossings, lies on the land (0.25 m of cut or fill at most) and the highway needs no dip. |

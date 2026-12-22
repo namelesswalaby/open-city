@@ -79226,7 +79226,35 @@ walaby asked for Oxgate as a vertical slice and, twelve hours later, still had n
 
 - Corrected after walaby asked whether this was a complete plan: it is a layout and a build order, not one he should sign yet. The page lists what is missing, the slice's detail first.
 
+## Windows 644 (2026-12-22 00:14): Oxgate's slice in full: Main Street front by front, the strip, and the river at Main
+
+*Written by Claude, on the PC.*
+
+The plan walaby asked for: the slice drawn so that it can be built from. Drawings and a list only: the game is not changed, so the version stays as it is.
+
+**What changed**
+
+- `docs/towns/oxgate_slice.md`: the slice on one page, with a day on the street, what has to be made, by whom and in how many commits (43), and what it changes from the signed drawings.
+- `docs/towns/oxgate_slice_fronts.md`: all 151 fronts on Main, each with a number, a name, a trade, its hours, what you can do there and its building.
+- `tools/plan_oxgate_slice.py` draws and checks it: six pictures, `art/map/oxgate_slice_*.png`.
+
+**Verified**
+
+- `PLAN_SLICE: PASS`: every row of shops fits its block, no front stands beside or across from its twin, something to do in every block and a light in every block at 10 at night, nothing before a door, the roads down to the river no steeper than the Branches' ramp, a landing every 12 ft on the stair.
+- Eight made faults each fail for their own reason. The pictures were looked at.
+- What can be done in a shop was checked against the code: a meal works at Gully's only, clothes at home only, and no pub sells a drink yet. The page says so.
+
+**Not verified**
+
+- Nothing has been built, driven or seen in the game. The page has the rest of the list.
+
+**Backlog**
+
+- walaby's word before anything is built. Then the strip.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
+
+- 2026-12-22, just after midnight, asked whether Claude should draw the slice he had already asked for: "I feel like I'm pretty clear on what I want and it always comes down to you asking me if you want to do what I already asked you to do like I didnt already ask for it." So what he has asked for is done, not handed back to him as a question.
 
 - 2026-12-21, about 23:55 (his row 447 in the New Crucible): "I said lets prepare oxgate as a vertical slice literally twelve hours ago, and somehow we still dont have a development plan." And to Claude, just before, on being told a dig had started: "what part of moving forward with a development plan made you think break ground right now". So the plan comes first, whole, and nothing is dug until he says yes to it (Windows 643).
 
@@ -80336,7 +80364,7 @@ walaby asked for Oxgate as a vertical slice and, twelve hours later, still had n
 ## Questions for walaby
 
 - **2026-12-21 21:20, Oxgate's corner of Main and the highway** (Windows 632, `docs/towns/oxgate_design.md`): which one? (A) finish the street as it is; (B) four lanes and a shared turning lane; (C) the raised middle signed off on 2026-12-14. Recommendation: (B), for feel; the road manual would choose (C). Default if nothing is said: none is built, the map stays held. **Partly answered 2026-12-21**: no raised middle on the main thoroughfares, so (C) is out. Still asked: (B), and College Avenue as the boulevard (Windows 633). Default if nothing is said: neither is built. **Withdrawn 2026-12-21 21:36**: walaby stopped the redesign until it is settled where everything is; nothing here waits for his answer.
-- **2026-12-22, Oxgate's layout and build order** (Windows 643, `docs/towns/oxgate_master_plan.md`): not ready for his yes. It is a layout, not a complete development plan; the page lists what is missing. Asked of him: whether Claude draws the slice (the strip, Main Street, the river at Main) in full detail next. If he says nothing, nothing is dug.
+- **2026-12-22, Oxgate's slice** (Windows 644, `docs/towns/oxgate_slice.md`): the plan he asked for, waiting for him to look at. Nothing is dug or built until he says so.
 
 - **2026-12-19, Damhead (685).** Terrain work approved. How should the existing dam meet The Branches? Hold the architectural connection for Gemini’s study and walaby’s decision. [Water and access](docs/damhead_reservoir.md).
 

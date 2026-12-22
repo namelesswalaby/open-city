@@ -1,6 +1,6 @@
 # Oxgate: the town's plan
 
-**The whole town on one sheet, with the gorge and the build order: [the layout and build order](oxgate_master_plan.md) (2026-12-22; not yet a complete development plan).** This page is the detail behind it.
+**The whole town on one sheet, with the gorge and the build order: [the layout and build order](oxgate_master_plan.md) (2026-12-22; not yet a complete development plan). The slice, drawn in full: [Oxgate's slice](oxgate_slice.md).** This page is the detail behind it.
 
 **Status: draft 6's placement agreed** (walaby, 2026-12-14, asked whether it reads as the town he wants: "Yes, that's it"). **The detail drawings, district by district, have begun: downtown, the first, is signed off (walaby, 2026-12-14: "Looks right"). The cereal works, the second, are signed off too (walaby, 2026-12-14: "Looks right"). The glass works, the viaduct and the river flats, the third, are signed off as well (walaby, 2026-12-14: "Looks right"). The Victorian quarter and the arena, the fourth, are signed off (walaby, 2026-12-14: "Looks right"). The university, the fifth, is signed off (walaby, 2026-12-14: "Looks right"). The crossroads, the sixth, is signed off (walaby, 2026-12-14: "looks good"). **What the six drawings still leave out is listed under "What the detail drawings do not show yet"**, after walaby asked about sidewalks. Nothing in the map is changed yet.** Written by Claude on the PC from what walaby decided on 2026-12-14. Nothing here is built until he signs this page off, and the map changes only after that, one section at a time.
 
