@@ -28,6 +28,7 @@
 | Main Street | (-8300, 7950) | the ring |
 | Bottom Road (`row_6_1`) | (-8300, 9550) | the ring |
 | The passenger railway, on its own | (-4381, 4484) | the ring, 387 m from the nearest road bridge |
+| The freight railway, on its own | (-8301, 7487) | the ring, 463 m from the nearest road bridge |
 
 With any one of the nine new road bridges shut, every part of town still reaches the hospital, 2.6 km further at worst.
 
@@ -208,10 +209,10 @@ Twelve piles of what the lorries left, 161 loose pieces: steel tube, timber, con
 
 ![](../../art/map/oxgate_path.png)
 
-12.5 km: the college to Gully's along both sides of Main, down past the mall to the fairgrounds' gate, and back up the east side.
+12.5 km: the college to Gully's along both sides of Main, down past the mall to the fairgrounds' gate, and back up the east side. A short stretch across the college's front joins the ends, so with any one stretch shut you can still walk between all three.
 
 - **Kept from the cars**: at least 5 m of grass and trees between the path and any car, all the way.
-- **Lit**: a lamp every 27 m, 467 of them.
+- **Lit**: a lamp every 27 m, 464 of them.
 - **Crossings**: 20. Nine have their own lights, on Main, the mile roads and Bottom Road. Eleven are raised, on the small streets.
 - **Behind Gully's and by the mall**, Thirteenth Street stops being a street. It becomes a 6 m lane for the strip's deliveries and staff, with the path beside it. The lots keep their edges.
 - **By the hospital and by the mall**, University Avenue and Court Street keep their two lanes, and lose the parking and one pavement to the path. Ambulances come in from Station Street, which does not change.
@@ -229,7 +230,7 @@ Proposed. Nothing starts until walaby says so, but for the one block of Main he 
 | **4** | The strip redrawn round the path, and the path from the hospital to the mall | 0.9 km of the strip | walk from the mall to Gully's without crossing traffic, but at Main |
 | **5** | The rest of [the slice](oxgate_slice.md): Main to the river, and the park | the slice's own list, 59 commits with 1 in it | the whole of Main |
 | **6** | Sawmill Lane | 6 homes, 45 rooms | visit, or break in |
-| **7** | The water, from the open water upward: the south shore, the west side, the north, then the east. Each road's bridge goes in before the cut under it | 1,127 squares, 9 road bridges and one for the railway | go by boat, further each time |
+| **7** | The water, from the open water upward: the south shore, the west side, the north, then the east. Each road's bridge goes in before the cut under it | 1,127 squares, 9 road bridges and two for the railways | go by boat, further each time |
 | **8** | The highway's shops, the truck stop and the elevator | 15 places | drive in from the north through a town |
 | **9** | The north side and the old village | 141 squares, 1,351 homes | |
 | **10** | The south side and the fairgrounds, after the south shore | 88 squares, 733 homes | race on the dirt track |

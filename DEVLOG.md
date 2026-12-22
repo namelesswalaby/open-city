@@ -79492,6 +79492,24 @@ Codex checked Windows 646 (its rows 472 to 474) and found three things. All thre
 
 **Not verified.** Nothing seen, walked or driven in the game. Time, tokens and frame time are not known until the first block of Main is built and measured. Codex, Gemini and Dave have not checked the drawing yet. `PLAN_DISTRICTS`' own faults were not rerun, since its file did not change. The road on the strip's branch does not have the path yet.
 
+## Windows 655 (2026-12-22 03:20): Oxgate's path joins at both ends, and the freight railway has its bridge
+
+*Written by Claude, on the PC.*
+
+**What changed.** Codex checked the layout and found three things that did not join (New Crucible, 523). A drawing on a branch: no game file changed.
+
+- **The path at the college**: its two sides ended 90 m apart. A stretch across the college's front joins them.
+- **Two stretches ran side by side** for the last 200 m to the college. They are one now, so the path is 12.5 km with 464 lamps, where Windows 654 says 12.6.
+- **The path at the fairgrounds** stopped 7 m short of the fence. It ends at the gate.
+- **The freight railway** crosses the ring river at (-8301, 7487), and no bridge was listed. It is now, 463 m from the nearest road's.
+- **The check that passed all this** measured some ends against numbers typed into it. It now measures each stretch against the others, the college, Gully's and the fence, and shuts each stretch in turn. It is stricter.
+
+**Verified.** `PLAN_TOWN: PASS`, 20 checks, and 14 made faults each fail. Four are new: the freight line cut short, the path stopping 62 m before the college (Codex's), the college stretch left out, and the 7 m gap put back. `PLAN_DISTRICTS` and `PLAN_EDGES` were rerun on the new path and pass, with nine and ten faults failing.
+
+**Put right.** Windows 654 says `PLAN_EDGES` has 14 checks. It has 13. The commit before this one (716ed576a) holds the drawing and the tool of this entry, and went out with no heading in its message.
+
+**Not verified.** Nothing seen in the game. Codex has not checked this mend.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, after midnight, to Dave, on **Oxgate's whole-town plan**, agreed as [a brief](docs/towns/oxgate_brief.md) and written here at 02:34. Its size: "yeah because its supposed to spread out rurally." Its place, which he had meant to move north: "now I am thinking maybe that makes it too close because the intention is to make it feel far away from port accord". On the yellow blocks of his own drawing: "the yellow squares are housing plots, so people with more than half an acre maybe not always seeable from the road." The bridge: "a newer bridge so that folk who work at/shop at walabys don't have to drive all the way around to get to their shift." The theme park: "maybe its most fun if some materials showed up but were never used, then aspiring players could make the area like a giant playground for physics fun."
