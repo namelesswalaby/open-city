@@ -79596,6 +79596,22 @@ The limits are 16.7 ms and 4,150 draw calls. One block by day already takes 2,61
 - Nobody has judged the look but its builder. What I see: the street lamps barely light the street, the shops' end walls are blank, and the paving changes tone where Main meets the side streets.
 - The shops have one shared trim and door colour for each model, no hours and nobody serving. No bus calls at the stop.
 
+## Windows 660 (2026-12-22 04:52): the moved houses' check no longer passes them back on Main
+
+*Written by Claude, on the PC.*
+
+**What changed.** On the branch `oxgate/main-block-1`. Codex (New Crucible, 536) found two holes in Windows 658's check, and Gemini asked for them to be closed here (538).
+
+- **The seven houses back where they stood** passed, even under Main's new blocks on the same squares. The check still allowed the map from before the move. It no longer does.
+- **A block of Main on the map twice** passed. Now each may be there once, alone on its square.
+- Three made faults were added for these: `rollback`, `overlap` and `again`. The check is stricter.
+
+**Seven shops in Windows 659 wear stand-in models**, which that entry left out. The plan gives them fronts that are not made yet, and the block was to use only models we have: Futons (1510), Cell Repair (1522), Tacos Reyes (1531), Urgent Care (1539), Hearing Aids (1550), Party Supply (1557) and Tanning (1580). No two alike stand side by side or facing.
+
+**Verified.** `PLAN_SLICE: PASS` on the map as built, and its houses check passes without the two new blocks too. The check as it was in 658 passes all three new faults; now they fail, and so do the five from 658.
+
+**Not verified.** Nothing in the game changed, so nothing was run in it.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, after midnight, to Dave, on **Oxgate's whole-town plan**, agreed as [a brief](docs/towns/oxgate_brief.md) and written here at 02:34. Its size: "yeah because its supposed to spread out rurally." Its place, which he had meant to move north: "now I am thinking maybe that makes it too close because the intention is to make it feel far away from port accord". On the yellow blocks of his own drawing: "the yellow squares are housing plots, so people with more than half an acre maybe not always seeable from the road." The bridge: "a newer bridge so that folk who work at/shop at walabys don't have to drive all the way around to get to their shift." The theme park: "maybe its most fun if some materials showed up but were never used, then aspiring players could make the area like a giant playground for physics fun."

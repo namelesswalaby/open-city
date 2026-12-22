@@ -6,7 +6,7 @@ and the park. A plan: nothing in the game reads it.
     python tools/plan_oxgate_slice.py            the numbers and the checks (PLAN_SLICE: PASS or FAIL)
     python tools/plan_oxgate_slice.py --draw     and art/map/oxgate_slice_strip.png, _main_1..4.png, _map.png, _lots.png, _back.png, _court.png and _river.png
     python tools/plan_oxgate_slice.py --list     every front as a table, for docs/towns/oxgate_slice_fronts.md
-    --break=fit | twin | door | dark | idle | steep | stair | name | homes | floors | bay | hydrant | pier | pilot | lots | rail | track | access | court | back | street | train | pads | seen | standing | slant | landing | noon | rows | stacked | taken | squat | twice      made faults, each must FAIL
+    --break=fit | twin | door | dark | idle | steep | stair | name | homes | floors | bay | hydrant | pier | pilot | lots | rail | track | access | court | back | street | train | pads | seen | standing | slant | landing | noon | rows | stacked | taken | squat | rollback | overlap | again | twice      made faults, each must FAIL
 
 The fronts' widths are the kit's own models, so a row is built by standing them side by side. x east, z south, metres.
 """
@@ -118,13 +118,15 @@ MAIN_BLOCKS = {"oxgate_main_1n": (-66, 79), "oxgate_main_1s": (-66, 80)}      # 
 
 
 def west_bank(cells):
-    """Where the map has the seven houses: (moved whole or not at all, what it found). `cells` is [(square, block)].
-    Before the move each group stands once in Main's way and its new square is empty; after it, each stands once on
-    its own new square, alone, and nothing is left in Main's way but Main's own blocks."""
+    """Where the map has the seven houses: (moved whole, what it found). `cells` is [(square, block)]. Each group stands
+    once on its own new square, alone, and nothing is in Main's way but Main's own blocks, each once at most and alone on
+    its own square. The houses back where they stood fail, with or without Main's blocks on top of them (Codex, 536)."""
     at = {}
     for k, b in cells:
         at.setdefault(k, []).append(b)
     goal = {(x // 100, z // 100): b for x, z, b in WEST_BANK}
+    shared = {k: bs for k, bs in at.items() if -80 <= k[0] <= -66 and k[1] in (79, 80) and len(bs) > 1}
+    again = [b for b in MAIN_BLOCKS if sum(bs.count(b) for bs in at.values()) > 1]
     way = [(k, b) for k, bs in at.items() if -80 <= k[0] <= -66 and k[1] in (79, 80) for b in bs if MAIN_BLOCKS.get(b) != k]
     there = {k: at.get(k, []) for k in goal}
     count = {b: sum(bs.count(b) for bs in at.values()) for b in NOW}
@@ -132,8 +134,8 @@ def west_bank(cells):
         return False, "two groups are given one square"
     if any(n != 1 for n in count.values()):
         return False, "not on the map once each: %s" % {b: n for b, n in count.items() if n != 1}
-    if sorted(b for _, b in way) == sorted(NOW) and not any(there.values()):
-        return True, "%d squares of houses still to move, each to an empty square of its own" % len(NOW)
+    if shared or again:
+        return False, "two on one of Main's squares, or one there twice: %s %s" % (shared, again)
     if way:
         return False, "still in Main's way: %s" % sorted(way)
     wrong = {k: bs for k, bs in there.items() if bs != [goal[k]]}
@@ -154,6 +156,13 @@ def built_cells():
         out.append(((-87, 79), "oxgate_clinic_a1"))
     if BREAK == "squat":                                    # something else in Main's way
         out.append(((-67, 80), "oxgate_clinic_a1"))
+    old = {"oxgate_edge_w3": (-66, 79), "oxgate_edge_w4": (-67, 79), "oxgate_edge_w5": (-66, 80)}
+    if BREAK == "rollback":                                 # the houses back where they stood, Main's blocks gone
+        out = [(old.get(b, k), b) for k, b in out if b not in MAIN_BLOCKS]
+    if BREAK == "overlap":                                  # the houses back where they stood, under Main's blocks
+        out = [(old.get(b, k), b) for k, b in out if b not in MAIN_BLOCKS] + [(k, b) for b, k in MAIN_BLOCKS.items()]
+    if BREAK == "again":                                    # one of Main's blocks twice on its square
+        out += [((-66, 79), "oxgate_main_1n")] * (2 - out.count(((-66, 79), "oxgate_main_1n")))
     if BREAK == "twice":                                    # one group on the map twice
         out.append(((-88, 79), "oxgate_edge_w3"))
     return out
