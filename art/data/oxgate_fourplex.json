@@ -1,0 +1,103 @@
+{
+  "model": "oxgate_fourplex",
+  "file": "mods/base/models/oxgate_fourplex.glb",
+  "bytes": 544484,
+  "blender": "5.3.0",
+  "built": "2026-12-22",
+  "build_seconds": 0.21,
+  "triangles": 9818,
+  "size_m": [
+    15.55,
+    16.923,
+    11.09
+  ],
+  "roles": [
+    "bedding",
+    "bedding_b",
+    "brick",
+    "cabinet",
+    "concrete",
+    "dark",
+    "deck",
+    "door",
+    "door_in",
+    "floor",
+    "floor_b",
+    "footing",
+    "glass",
+    "mortar",
+    "plant",
+    "plaster",
+    "plaster_b",
+    "roof",
+    "sash",
+    "shingle",
+    "shingle_line",
+    "sofa_a",
+    "sofa_b",
+    "steel",
+    "tile",
+    "trim",
+    "white",
+    "wood"
+  ],
+  "notes": "Oxgate fourplex: 14.0 x 11.0 m, two storeys of brick and shingle under a hipped roof with an off-centre gable dormer; a shared entry porch west of the middle, a side bay on the west, a chimney on the east and a two-storey back porch. The stair hall and both ground-floor homes (a one-bedroom and a two-bedroom) can be walked into; upstairs is shut. Floor top 0.50; zero at the middle of the walls on the ground, front to +z.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_fourplex",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 8006,
+      "roles": [
+        "footing",
+        "concrete",
+        "floor",
+        "floor_b",
+        "tile",
+        "plaster",
+        "brick",
+        "shingle",
+        "glass",
+        "trim",
+        "sash",
+        "door",
+        "shingle_line",
+        "mortar",
+        "wood",
+        "roof",
+        "dark",
+        "plant",
+        "steel",
+        "plaster_b",
+        "door_in",
+        "sofa_b",
+        "sofa_a",
+        "cabinet",
+        "white",
+        "bedding",
+        "bedding_b",
+        "deck"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1812,
+      "roles": [
+        "brick"
+      ]
+    }
+  ]
+}
