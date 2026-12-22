@@ -3,7 +3,7 @@
 A plan, from reading our own files at 4811b50bd on 2026-12-22. Nothing was built and no game was started. It follows [cars, measured](cars_measured.md). **[I]** is our judgment.
 
 **Two things to settle first**
-1. **The Borg 220 is about a third of city traffic, and the dearest car we have.** Its file gives no `traffic_share`, so it counts as a full 1, the same as the sedan. By the rules it is 31% of cars downtown and 33% at the capitol. It costs 124 surfaces against the sedan's 49. A share of 0.1 would take the average downtown car from 71 surfaces to 50, with one line of data and no art. **Whether it was meant to be this common is walaby's call.**
+1. **The Borg 220 is in traffic by mistake, and it is the dearest car we have.** The log entry that added it (Windows 215) says it is "not in traffic (no `traffic_share`)". But a file with no `traffic_share` counts as 1, the same as the sedan. By the rules it is 31% of cars downtown and 33% at the capitol, at 124 surfaces against the sedan's 49. What keeps a vehicle out is `"no_ambient": true`, which its file does not have. That one line would take the average downtown car from 71 surfaces to 47, with no art. If walaby likes seeing it on the road, a small share does nearly as much.
 2. **One sheet needs a paint mask.** Our painted shader tints a whole surface at once, and only for the role `wall`. A car's body needs its paint, its roof color and its untinted trim on one surface. That is a small shader change with a mark on each corner, and it belongs in the sample.
 
 ## Every road vehicle
@@ -70,18 +70,18 @@ The steering wheel is left out because it belongs to the driver's model. **The t
 | Bus | a 256 side: belt, door seams, inside panels. Its route signs stay as they are. |
 | Switchback, Ridgebacks | a 128 badge and stripe each |
 
-**A fire engine is a red van today.** A real one, with a ladder, would be a new model, and new vehicles are frozen until January 2. Painted lockers and a painted ladder are what fits before then [I].
+**A fire engine is a red van today.** A real one, with a ladder, would be a new model, and no new vehicle is started before January 3. Painted lockers and a painted ladder are what fits before then [I].
 
 ## The order
 
 | | Do | Why here |
 |---|---|---|
-| 0 | Settle the Borg's share. Give the van, pickup and Borg the sedan's far mesh. | No art. The pickup's far mesh is already the next item after 799. |
+| 0 | Take the Borg out of traffic, or give it a small share. Give the van, pickup and Borg the sedan's far mesh. | No art. The pickup's far mesh is already the next item after 799. |
 | 1 | The shared sheet, the paint mask and the sample sedan | Everything waits on it |
 | 2 | Police car | The sedan with a shield: the cheapest car on the list |
 | 3 | Van, then its three liveries | One model, four vehicles, and the plainest shape we have |
 | 4 | Pickup | 152 placed. Its cab is also the Borg's, so this does part of the next one. |
-| 5 | Borg 220, then county and SPI | The largest saving a car: 124 surfaces to 28. **Goes to second if it stays common.** |
+| 5 | Borg 220, then county and SPI | The largest saving a car: 124 surfaces to 28. **Goes to second if it stays common in traffic.** |
 | 6 | Bus | One at a time on the road, and already the cheapest for its size |
 | 7 | Switchback, Ridgebacks, bikes | Rarely seen |
 
