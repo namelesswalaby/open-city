@@ -5,9 +5,9 @@ down, a lamp on, a fern. Its flaw: the wall settled at the west end and cracked 
 pale mortar into it. Drops into the old model's place: same outside, doors, floor and solid.
 
 Run with:  python3 art/build.py kit_shopfront_narrow_painted
-Writes kit_shopfront_narrow_painted, _20_painted and _25_painted, a _far of each, their records, the image
-(art/data/kit_shopfront_narrow_painted_sheet.png) and two pictures. The three depths have their windows dressed
-differently. Brushes and shared shape: art/lib/oc_painter_main.py.
+Writes kit_shopfront_narrow_painted, _20 and _25, the same with see-through shop windows (..._painted_glass), a _far of each, their records,
+the image and pictures. Brushes and shared shape: art/lib/oc_painter_main.py.
+The three depths have their windows dressed differently.
 """
 import os
 import sys
@@ -99,11 +99,10 @@ def paint():
     a.add("up3", (52, 96), (1.08, 2.0), lambda r: M.sash(r, TRIM, LIT, DARK, lites=(2, 2), dress=("roller18+plant",), seed=4.1))
     a.add("cornice", (284, 32), (7.5, 0.78), cornice)
     a.add("sign", (200, 16), (7.2, 0.48), sign)
-    a.add("room", (150, 96), (5.88, 3.76), lambda r: M.room_wall(r))
+    M.indoors(a, 3.76, "#c9bd9c", "#6b4a30")
     a.add("rear", (52, 72), (1.18, 1.94), lambda r: M.rear_window(r))
     a.add("roof", (84, 84), (6.0, 6.0), M.roof)
     a.add("floor", (84, 64), (3.0, 2.25), M.boards)
-    a.add("tin", (60, 60), (2.4, 2.4), M.ceiling)
     a.add("shelf", (88, 60), (2.6, 1.7), M.shelf_unit)
     a.add("counter", (64, 32), (2.1, 0.96), M.counter)
     a.add("step", (56, 36), (2.0, 1.25), M.step)
@@ -173,5 +172,5 @@ def shape(sheet, p, name, deep, turn):
 if __name__ == "__main__":
     M.build_set(BASE, (30, 25, 20), paint, shape, WALL, ("front", "brick"), HIGH, 8.78,
                 "Main Street kit, painted: the red two-storey front of 1895. `wall` takes the game's tint; outside 2 surfaces, "
-                "its room 1 in a part of its own (`inside`), one 512 x 512 image painted by its script.", far={"jut": 0.50, "lip": 0.6})
+                "its room 1 in a part of its own (`inside`), one image painted by its script.", far={"jut": 0.50, "lip": 0.6})
     M.pictures(BASE + "_painted", 30, 8.8, 7.5, ("front", "back", "in", -0.55))

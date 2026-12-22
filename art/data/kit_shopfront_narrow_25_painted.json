@@ -1,5 +1,5 @@
 {
-  "bytes": 179084,
+  "bytes": 217856,
   "triangles_drawn": 682,
   "surfaces_drawn": 3,
   "triangles_solid": 720,
@@ -8,11 +8,11 @@
     {
       "size": [
         512,
-        512
+        768
       ],
-      "png_bytes": 77335,
-      "video_memory_rgba8_kb": 1365,
-      "video_memory_bc1_kb": 171
+      "png_bytes": 116106,
+      "video_memory_rgba8_kb": 2048,
+      "video_memory_bc1_kb": 256
     }
   ],
   "attributes": [
@@ -28,13 +28,13 @@
       1
     ],
     "wall": [
-      0.576,
-      0.203,
-      0.141
+      0.558,
+      0.196,
+      0.136
     ]
   },
   "model": "kit_shopfront_narrow_25_painted",
   "file": "mods/base/models/kit_shopfront_narrow_25_painted.glb",
   "blender": "5.3.0",
-  "notes": "Main Street kit, painted: the red two-storey front of 1895. `wall` takes the game's tint; outside 2 surfaces, its room 1 in a part of its own (`inside`), one 512 x 512 image painted by its script. 25 m deep. Same solid as kit_shopfront_narrow."
+  "notes": "Main Street kit, painted: the red two-storey front of 1895. `wall` takes the game's tint; outside 2 surfaces, its room 1 in a part of its own (`inside`), one image painted by its script. 25 m deep. Same solid as kit_shopfront_narrow."
 }

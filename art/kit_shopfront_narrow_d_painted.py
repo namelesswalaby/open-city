@@ -5,8 +5,10 @@ flat roof with a cooling box on it. Its flaw: something hit the big window. The 
 come. Drops into the old model's place: same outside, doors, floor and solid.
 
 Run with:  python3 art/build.py kit_shopfront_narrow_d_painted
-Writes kit_shopfront_narrow_d_painted and _20_painted, a _far of each, their records, the image and two pictures. The two
-depths have their windows dressed differently. Brushes and shared shape: art/lib/oc_painter_main.py.
+Writes kit_shopfront_narrow_d_painted and _20, the same with see-through shop windows (..._painted_glass), a _far of each, their records,
+the image and pictures. Brushes and shared shape: art/lib/oc_painter_main.py.
+The two depths have their windows dressed differently. With real glass the crack goes with the pane; the tape stays, as
+two strips of its own.
 """
 import os
 import sys
@@ -102,10 +104,10 @@ def paint():
     a.add("leaf", (46, 104), (0.96, 2.26), lambda r: M.leaf(r, DOOR, lit="#ecc272", dark="#4a3210", glass=(0.10, 0.94), panels=1))
     a.add("hvac", (74, 38), (1.80, 0.88), box_side)
     a.add("fan", (74, 62), (1.80, 1.50), fan)
-    a.add("room", (154, 104), (5.88, 4.10), lambda r: M.room_wall(r, paint="#aebfae", wood="#7d7a6a", stripe=None))
+    M.indoors(a, 4.10, "#aebfae", "#7d7a6a", tin=False, stock=False, first="home")
+    a.add("tape", (24, 8), (0.6, 0.1), M.swatch("#d8cda6"))
     a.add("roof", (90, 90), (6.0, 6.0), M.roof)
     a.add("floor", (78, 78), (3.0, 3.0), lambda r: M.checks(r, a="#cfc6a8", b="#7d5a48"))
-    a.add("tin", (60, 60), (2.4, 2.4), lambda r: M.ceiling(r, tin=False))
     a.add("counter", (72, 36), (2.1, 0.96), lambda r: M.counter(r, wood="#7d5a48", top="#d6cfbd"))
     a.add("step", (56, 36), (2.0, 1.25), M.step)
     a.add("inwin", (62, 92), (2.18, 3.13), lambda r: M.street_glass(r, TRIM))
@@ -127,6 +129,13 @@ def shape(sheet, p, name, deep, turn):
     k.south(-3.39, -2.30, 0.08, H, G, p["shop1"].uv(), vs=(0.17,))
     k.south(-1.00, 3.39, 0.08, H, G, d2, us=(0.33, 0.66), vs=(0.17,))
     k.south(-2.30, -1.00, 2.47, H, G, p["over"].uv())
+    if k.glass:                                              # the tape over the star, now that the pane is real
+        tape = p["tape"].uv()
+        x, y = -1.00 + 4.39 * 0.55, 1.83
+        for i, (a, n) in enumerate(((0.75, 0.52), (-0.65, 0.46))):
+            u, v = np.array((np.cos(a), np.sin(a))) * n, np.array((-np.sin(a), np.cos(a))) * 0.037
+            q = [(x, y) + s * u + t * v for s, t in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+            k.shape4([(float(px), float(py), G + 0.004 + 0.003 * i) for px, py in q], [(tape[0], tape[1]), (tape[2], tape[1]), (tape[2], tape[3]), (tape[0], tape[3])])
     k.box(-2.32, -0.98, HEAD, 2.47, S - 0.15, S - 0.05, trim, "SDU")
     for x, f in ((-2.30, k.east), (-1.00, k.west)):          # the frame's depth at the door
         f(S - 0.28, G, 0.08, HEAD, x, p["trim"].uv(0, 0, 0.5, 0.14), tint=0.8)
@@ -164,7 +173,7 @@ def shape(sheet, p, name, deep, turn):
 if __name__ == "__main__":
     M.build_set(BASE, (30, 20), paint, shape, WALL, ("front", "brick"), HIGH, 5.25,
                 "Main Street kit, painted: the one-storey shop of 1954. `wall` takes the game's tint; outside 2 surfaces, its room 1 in a "
-                "part of its own (`inside`), one 512 x 512 image painted by its script.",
+                "part of its own (`inside`), one image painted by its script.",
                 strength=0.5, far={"jut": 0.18, "lip": 0.1, "roof_name": "roof",
                                    "tops": lambda m, k, trim: m.box(-0.10, 1.70, ROOF, 5.39, -3.25, -1.75, trim, "NSEWU")})
     M.pictures(BASE + "_painted", 30, 5.6, 7.5, ("front", "back", "in", -1.65))
