@@ -24,6 +24,8 @@ extends Node
 ##       near the body, charges nothing and keeps the look owned.
 ##   F6  the guest cannot pay (a purse of 5): refused, its own look put back, the purse as it was.
 ## The host's copy exits 1 when a verdict FAILs (and the sweep fails a SCRIPT ERROR on either copy).
+## F9 faults, host only (item 800): `--fitting-break=charge` (20 debited before F9), `=nopay` (the guest sends no
+## Pay), `=nostep` (the step is never asked). Each must FAIL F9 and nothing else.
 ## Break, on the host: `--fitting-break=free` (the host never puts a look back: F2, F5 and F6 must FAIL).
 
 const Look := preload("res://core/look.gd")
@@ -128,7 +130,14 @@ func run(m: Node) -> void:
 
 	# F9: a raw Pay far from the shop, no try before it.
 	before = e.balance("purse:" + key)
-	told = await _step("pay_far")
+	var fault := ""
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--fitting-break="):
+			fault = a.substr(16)
+	if fault == "charge":        # (harness only: the shop's rejection is untouched; 20 goes out of the purse first)
+		e.move("purse:" + key, "town", 20, "test")
+		main.purse_loss._share_purses()
+	told = await _step("pay_far", fault == "nopay") if fault != "nostep" else null
 	var left_words := str(wardrobe.shop_def("base:hairdresser").get("words", {}).get("left", ""))
 	var heard := str(told.get("heard", "")) if told is Dictionary else ""
 	_check(left_words != "" and heard == left_words and e.balance("purse:" + key) == before and wardrobe.paid.get(gid) == bunned and wardrobe.looks.get(gid) == bunned and not wardrobe.trying.has(gid), "F9 a raw Pay from 12 m away: the guest was told %s (wanted %s), purse %d of %d, the host keeps %s" % [JSON.stringify(heard), JSON.stringify(left_words), e.balance("purse:" + key), before, JSON.stringify(wardrobe.paid.get(gid))])
@@ -183,10 +192,10 @@ func guest_says(step: String, report: Dictionary) -> void:
 		_from_guest[step] = report
 
 
-func _step(step: String) -> Variant:
+func _step(step: String, skip_pay := false) -> Variant:
 	_n += 1
 	_from_guest.erase(step)
-	Net.share("fittingcheck", {"step": step, "n": _n})
+	Net.share("fittingcheck", {"step": step, "n": _n, "skip_pay": skip_pay})
 	await _until(func(): return _from_guest.has(step), 10.0)
 	return _from_guest.get(step)
 
@@ -291,7 +300,8 @@ func _guest() -> void:
 				var raw: Dictionary = wardrobe.mine.duplicate(true)
 				raw["pieces"]["hair"] = "hair_long"
 				main.toast_label.text = ""
-				wardrobe.pay_for.rpc_id(1, "base:hairdresser", raw)      # (as a changed game would send it)
+				if not st.get("skip_pay", false):         # (--fitting-break=nopay: the request is taken out)
+					wardrobe.pay_for.rpc_id(1, "base:hairdresser", raw)      # (as a changed game would send it)
 				await _wait(0.6)
 				report["heard"] = str(main.toast_label.text)         # (the shop's "left" words, fresh for this attempt)
 				me.global_position = from

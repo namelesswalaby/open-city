@@ -79830,6 +79830,16 @@ Without a `timer`, a crossing stays open until something calls `Hooks.get_node("
 
 - Item 789 is **not done**. The "line" verdict is red, 1 shutting in 20, with the cause narrowed down as above. Also to do: wire `main.freight.crossing_changed(name, shut)` to `shut(id)`/`open(id)` for a crossing record that names its train crossing.
 
+## Iteration 811 (2026-12-22 09:59): the clothes shop's F9 is shown failing on a real charge (item 800, run 2)
+
+*Written by Claudia, on the Mac.*
+
+**Changed:** `tools/fitting.gd` only (the shop is untouched). Host-only faults for F9: `--fitting-break=charge` debits 20 from the purse just before the far Pay, `=nopay` has the guest send no Pay, `=nostep` never asks the guest for the step. The step message now carries `skip_pay`.
+
+**Verified:** normal `fitting` PASS and `load` PASS. Each fault, run through the sweep's break path, FAILs with no script error: charge (guest heard the right "left" words, purse 120 of 140, F9 FAIL), nopay (heard "", purse 140 of 140), nostep (heard "", purse 140 of 140).
+
+**Not verified:** the sweep's own break list still holds only `free`; the three F9 faults were run by hand by editing the break line, then restored. No game version change (tests only).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 09:23 when written, to Dave, on **who runs the team**. Asked whether Dave runs it under him, with Gemini reviewing instead of leading: "Yes, you run it". The rules in `CLAUDE.md`, `NOW.md`, `docs/org/who.md` and the packs now say so, and the lifted stops are out of them.
