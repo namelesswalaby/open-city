@@ -1,0 +1,35 @@
+{
+  "bytes": 136644,
+  "triangles_drawn": 138,
+  "surfaces_drawn": 2,
+  "triangles_solid": 264,
+  "vertices_drawn": 276,
+  "images": [
+    {
+      "size": [
+        512,
+        800
+      ],
+      "png_bytes": 107373,
+      "video_memory_rgba8_kb": 2133,
+      "video_memory_bc1_kb": 267
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "kit_garage_painted_b",
+  "file": "mods/base/models/kit_garage_painted_b.glb",
+  "blender": "5.3.0",
+  "notes": "The painted one-car garage, three households. One role, `painted`, in its own colours: not for a block to tint. The rooms are a part of their own, `inside`. Same solid shape as kit_garage."
+}
