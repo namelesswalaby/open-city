@@ -51,6 +51,7 @@ Each piece is its own commit, on a branch until its checks pass and its pictures
 
 - **Nothing here has been driven, walked or seen in the game.** The river's banks are the grid's 100 m ones; the park and the river road are shaped when 3 is built.
 - The channel pinches to about 35 m wide at its north-west bend, by the game's grid. It wants widening when 5 is built.
+- The railway's curve at the station is 329 m, where item 777's own rule was 400 m (Codex measured it too). It is eased, or the rule changed, before piece 7.
 - How deep Mill Street dips under the second railroad.
 - Where the two railroads go beyond this drawing, to the south, east and west.
 - **Never drawn in detail**: the north, south and east sides, the second shopping corner, the rail yards, the fairgrounds, the college and the west bank. Each needs its own drawing before 9 reaches it.

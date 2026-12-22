@@ -21,6 +21,8 @@ Five lanes with a flush turning lane, lights hung over the road, Oxgate Motors a
 
 **The street**: 14 m between kerbs, a lane each way, parking both sides, no raised middle. Lights at the highway, College Avenue, Mill, Fourth, Second and Water Street. 45 lamps, 116 trees in pits at the kerb, 15 hydrants, 8 bus stops. 220 parking bays, with at most 73 cars stood in them: about 900 parked cars once brought the crossroads to 11 frames a second.
 
+**If Main is blocked** by the river, go south on Water Street, east on Court Street and north on First Street, back to Main: about 300 m (Codex's route). Those stretches are built with the first two blocks from the river.
+
 **What you can do**
 
 | | Places | In the game today |
