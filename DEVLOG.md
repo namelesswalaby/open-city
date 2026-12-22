@@ -80724,6 +80724,29 @@ The check's sweep break (`--rule=base:dodging=0`) is unchanged.
 
 **Backlog.** walaby to play it: whether people facing the car now dodge too well or too badly at speed, and whether the 10% wrong way reads as funny or unfair. Perhaps the engine's own noise for slow cars near someone facing away.
 
+## Iteration 858 (2026-12-22 12:55): a slot's rebase is no longer stopped by Godot's own .uid and .import files
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.803 (unchanged: only the watcher's tools and a git hook changed, not the game).
+
+**Changed.** Items 819 and 821 each lost their push to the same thing. Godot, run by the builder in its slot's checkout, makes `.uid` and `.import` files. When main later commits files at the same paths, the builder's `git pull --rebase` stops with "could not detach HEAD". 821 hit its 80-turn cap there with its work done. Dave asked for exactly this and no wider:
+- `tools/clear_generated.sh` takes away an untracked file whose name ends in `.uid` or `.import` when origin/main tracks that same path. Any other untracked file at a tracked path stays and is named in the log. It never runs git clean and never stashes.
+- `tools/hooks/pre-rebase` runs it before every rebase, including `git pull --rebase`, but only in a slot's own checkout (`.test/wt_*/.test/wt_*`), never in the main folder or anyone's clone. It never refuses a rebase. The hook reaches each slot's checkout with the next session, so a session in progress is not touched.
+- `tools/watch.sh` also runs it before a new session, and gives the hook the watcher's log (`OC_WATCH_LOG`).
+
+**Verified.**
+- `cleargen` (new, in the sweep) passes. In a throwaway clone it removes an untracked `.uid` and `.import` that main tracks. It keeps, and names, an untracked `.gd` that main tracks, and keeps an untracked `.uid` that main does not have. With `--break` it FAILs.
+- The fault itself, in a throwaway checkout nested like a slot's, at cbe96737e~1 with an untracked glass `.import` in the way: `git rebase origin/main` fails with "could not detach HEAD" without the hook. With the hook it removes the file, names it, and the rebase goes through; an untracked `.uid` beside it stays.
+- `bash -n tools/watch.sh` passes.
+
+**Not verified.**
+- `watchclaim`, `watchturns` and `watchvera` FAIL (12, 3 and 1), but identically on main without this change. All three were run at once, and not each on its own, so whether they are red on main or only collide is not known.
+- No slot has run a session with the hook yet.
+- On the PC, slots with nested checkouts match the same pattern; that was not tried.
+
+**Backlog.** Watch the next slot rebase in a watcher log for a `clear_generated:` line. The watcher's three red checks belong to whoever owns them next.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:50 when written, to Dave, on measuring the painted town: "if you need to test speed fly a helicopter thru it, seriously like this was already a test". Speed is judged by `--heliframes`, the same flight over the old street and the painted one, not by a camera standing still.

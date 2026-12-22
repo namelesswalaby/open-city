@@ -1,0 +1,10 @@
+#!/bin/sh
+# Before a rebase (and git pull --rebase) in a slot's own checkout, Godot's untracked .uid and .import files at
+# paths origin/main tracks are taken away, so the rebase is not refused (tools/clear_generated.sh; Dave,
+# 2026-12-22). Only in a watcher slot's checkout (.test/wt_<slot>/.test/wt_<slot>...), never the main folder
+# or anyone's own clone. It never refuses a rebase.
+top=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0
+case "$top" in
+  */.test/wt_*/.test/wt_*) [ -f "$top/tools/clear_generated.sh" ] && ( cd "$top" && sh tools/clear_generated.sh ) ;;
+esac
+exit 0

@@ -85,6 +85,7 @@
     {"name": "watchsections", "cmd": ["python3", "tools/check_watch_sections.py"], "pass": "^WATCHSECTIONS: PASS", "secs": 240, "lane": "PC", "break": ["--break"]},
     {"name": "watchturns", "cmd": ["python3", "tools/check_watch_turns.py"], "pass": "^WATCHTURNS: PASS", "secs": 200, "break": ["--break=cap"]},
     {"name": "watchvera", "cmd": ["python3", "tools/check_watch_vera.py"], "pass": "^WATCHVERA: PASS", "secs": 200, "break": ["--break=race"]},
+    {"name": "cleargen", "cmd": ["sh", "tools/clear_generated.sh", "--selftest"], "pass": "^CLEARGEN: PASS", "secs": 60, "break": ["--break"]},
     {"name": "drivehud", "args": ["--host", "--drivehud"], "pass": "^DRIVEHUD: PASS", "break": ["--drivehud-break"]},
     {"name": "weaponsfit", "args": ["--host", "--weaponsfit"], "pass": "^WEAPONSFIT: PASS", "fail": "WEAPONSFIT: FAIL|ERROR|Parse Error", "secs": 120, "break": ["--weaponsfit-break"]},
     {"name": "hudbars", "args": ["--host", "--hudbars"], "pass": "^HUDBARS: PASS", "fail": "HUDBARS: FAIL|ERROR|Parse Error", "secs": 150, "break": ["--hudbars-break"]},
