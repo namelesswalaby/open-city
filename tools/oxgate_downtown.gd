@@ -15,7 +15,7 @@ extends "res://tools/oxgate_main.gd"
 const NightGlass := preload("res://core/blocks/night_glass.gd")
 
 ## Painted, with nothing to light (tools/make_painted_json.py's DARK).
-const NO_WINDOWS := ["vacant", "bay_row", "alley_garage", "kit_iron_", "kit_shed_", "raised_bed", "compost_bins"]
+const NO_WINDOWS := ["vacant", "bay_row", "alley_garage", "kit_iron_", "kit_shed_", "raised_bed", "compost_bins", "backyard", "bike_rack"]
 
 var piece := ""
 

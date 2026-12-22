@@ -80685,6 +80685,23 @@ What casts the sun's shadows was counted too, 645 draws: buildings 427, cars 136
 
 **The check changed.** Stricter.
 
+## Windows 703 (2026-12-22 15:34): Oxgate's porch houses go south to Viaduct Street
+
+*Written by a builder for Claude, on the Mac.*
+
+**What changed.** On the branch `oxgate/porch-houses`, from `oxgate/downtown-homes`. Nine squares, Sixth to Eighth Street and Maple to Viaduct, by `tools/plan_oxgate_quarter.py`. The table is in `tools/make_oxgate_downtown.py` (`PORCH_SOUTH`).
+
+- **108 houses**: 37 foursquares, 38 bungalows and 33 farmhouses, each on the lot and of the kind the drawing gives it, with 75 garages on the alley where it has them. Locust, Hickory and Viaduct Streets are streets here now. Viaduct Street is level.
+- **Behind and before them**: 15 back yards, sheds, dug vegetable beds, compost, bikes, two yard sales, cars on tarmac by the alley and a few on the grass. Lawns are 5 to 6.7 m deep, and no square is laid out like another.
+- **Painted yards and bike racks** (from `oxgate/paint-civic`) also stand on the six older squares whose table names its paintings.
+- The painted raised bed is on the painters' hold list, so the beds here are dug in the ground.
+
+**Verified.** 235 models: 86,358 triangles in 380 surfaces, against 639,106 in 2,587 unpainted. 18 parked cars. `OXGATE_DOWNTOWN: PASS` for its 33 squares; no house wears the painting of the one next door or straight across, in 246 pairs. Two new made faults, `mouth` (a yard where the alley swings out) and `garage`, each FAIL. `PAINTED WINDOWS: PASS`. In the game, `tools/oxgate_downtown.tscn` over the 12 porch squares: `OXGATE_DOWNTOWN_WALK: PASS`. A person walks up the path and into every house, a pickup drives every alley, no street stops short and the ground has no hole. Three made faults (a shut door, a box on a path, a post in an alley) each FAIL. The load check: `LOAD fixed=311 roaming=77`, no errors, exit 0. No height on the map changed.
+
+**Not verified.** Nobody has seen it: no picture, no frame time, no draws counted in the game. Traffic and walkers were off in the walking check. It does not drive into the garages, and ran on the porch squares only, not on the other 21 of this generator. A guest. Night.
+
+**Backlog.** The districts' drawing has a house across the south end of Eighth Street (Viaduct Street, x -6954 to -6940, north side). It is not built. It must move before the south side builds that row. `kit_yard_sale` has no painting.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:19 when written, to Dave, asked whether all the walk-in shops on Main should get real glass, after seeing a painted window beside a real one: "Yes, all of them".
