@@ -80229,6 +80229,7 @@ Version 0.1.787. Codex (row 711) found that `tools/painted.gd` passed wrong 512 
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
+- 2026-12-22, 11:11 when written, to Dave, on windows: "before we get too far, how much does it cost to make the glass parts of the window transparent so we can actually see inside", then "yeah we can approach second floors on a case by case basis". One shop is being made as a sample, to be measured before the rest.
 - 2026-12-22, 10:59 when written, to Dave, on four ideas for the tests (core and touched checks on each build and all at night, a robot that plays like a person and compares pictures, clearing the checks that are always red, a nightly speed reading on the PC): "I always want to hear solutions when there is a problem. I love innovation. go ahead". Items 812 to 815.
 - 2026-12-22, 10:52 when written, to Dave, on painted buildings: "and its much easier for a human artist to come along and update the flat panels if we want hand work done". A hand painting is to win over the script's image and never be overwritten (`art/MODELLING.md`, rule 5).
 - 2026-12-22, 10:51 when written, to Dave, on Main Street's painted shop fronts in a row (`art/data/paint_main_row.png`): "now THAT looks like a fuckin properly remastered ps2 game bUDDY". It heads `art/ART_DIRECTION.md` now, as the target.
