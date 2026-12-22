@@ -6,14 +6,27 @@ Asked for by walaby on 2026-12-21: Oxgate is designed again a piece at a time, "
 
 You come up the highway and it opens out. Signs stand tall on both sides, the lights hang over the road, and you are the fastest thing on it. The traffic goes about its shopping at 35 mph and there is always a lane to go round it. The corners are round enough to take with your foot down, and wide enough to get wrong without hitting a lamp post. Turn off on Main and it draws in: parked cars, shop fronts, people crossing, half the speed. Get out and you can walk it: a kerb to stand on, somewhere to cross, and a reason to be there. The highway is for driving and Main is for walking, and the corner where they meet is where you feel the change.
 
+## The routes
+
+walaby, 2026-12-21: "we need to think about it in terms of routes. the main thoroughfares should probably not have medians so people can turn left and right, but we should have a boulevard down one scenic route through town with a couple of lights."
+
+![The routes](../../art/map/oxgate_routes.png)
+
+- **The thoroughfares have no raised middle**: the highway, Main Street, Water Street and Viaduct Street. You can turn off them, or across them, anywhere. For the highway that rules out option C below. It also ends the old rule from drawing 6 that most side streets may only be turned into on the right.
+- **One boulevard, to cruise. Proposed: College Avenue**, 900 m, not yet agreed. It starts at the front door of the university's Old Main, crosses Main Street, runs down past the big old houses and their park, and ends on Viaduct Street. Its two lights are at Main and at Viaduct Street. The first is already in the plan; the second was to be a four-way stop.
+- **They make a loop**: the highway, Main, the boulevard, Viaduct Street and back. It is 3.0 km, 3.2 minutes at 35 mph without stopping: about a song.
+- **Why not Water Street**, which has the river: it is a main thoroughfare, and the river's own drawing waits for walaby's sign-off.
+- **Nothing is built on College Avenue yet**, so its width is free to choose. The signed drawing gives it an ordinary street's 22 m from lawn to lawn. A raised middle with trees needs more, so the first row of house lots on each side will be drawn again. How wide is for its own piece.
+
 ## The pieces, in order
 
 1. **The corner of Main and the highway.** Below, waiting for walaby's choice.
 2. **The highway from the corner to Oxgate Motors and Gully's**, with their driveways.
 3. **Main Street**, both ways from the corner.
-4. **Station Street.**
-5. **The Mall**, and its drive.
-6. **The wet-night round trip**: the whole of it driven, walked and filmed in the rain, and whatever that shows put right.
+4. **College Avenue, the boulevard**, if walaby agrees the street.
+5. **Station Street.**
+6. **The Mall**, and its drive.
+7. **The wet-night round trip**: the whole of it driven, walked and filmed in the rain, and whatever that shows put right.
 
 The committee had Main second and the driveways third. They are swapped because the driveways are on the next block of the same highway: the width chosen at the corner decides their shape, and until they are done the road would change width at Gully's door.
 
@@ -22,6 +35,8 @@ The committee had Main second and the driveways third. They are swapped because 
 ## Piece 1: the corner
 
 Main Street meets the highway at x -6450, z 7950.
+
+**Since the options were drawn**, walaby has said the thoroughfares have no raised middle ("The routes" above). That rules out C here. B still waits for his yes.
 
 ### What is wrong today
 

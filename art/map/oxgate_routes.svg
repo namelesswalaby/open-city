@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1395 1082" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="100%" height="100%" fill="#17181b"/>
+<rect x="0" y="96" width="1395" height="886" fill="#2c3036"/>
+<text x="24" y="44" font-size="34" fill="#fff" font-weight="700">Oxgate's routes</text>
+<text x="24" y="78" font-size="21" fill="#c9cbd1" >Open roads you can turn off anywhere, and one boulevard to cruise.</text>
+<rect x="676" y="211" width="304" height="113" fill="#3f4650"/>
+<text x="828" y="267" font-size="20" fill="#fff" text-anchor="middle">The university</text>
+<text x="828" y="289" font-size="15" fill="#c9cbd1" text-anchor="middle">Old Main faces down the avenue</text>
+<rect x="676" y="403" width="46" height="480" fill="#3d4a3c"/>
+<rect x="741" y="403" width="108" height="480" fill="#3d4a3c"/>
+<text x="795" y="643" font-size="20" fill="#fff" text-anchor="middle">Old houses</text>
+<text x="795" y="665" font-size="15" fill="#c9cbd1" text-anchor="middle">and their park</text>
+<rect x="217" y="177" width="260" height="208" fill="#3f4650"/>
+<text x="347" y="280" font-size="20" fill="#fff" text-anchor="middle">Downtown</text>
+<rect x="217" y="403" width="260" height="164" fill="#3f4650"/>
+<rect x="1246" y="239" width="99" height="42" fill="#3f4650"/>
+<text x="1296" y="260" font-size="20" fill="#fff" text-anchor="middle">Hospital</text>
+<rect x="1240" y="505" width="124" height="180" fill="#3f4650"/>
+<text x="1302" y="595" font-size="20" fill="#fff" text-anchor="middle">The Mall</text>
+<rect x="1110" y="285" width="43" height="34" fill="#3f4650"/>
+<text x="1132" y="308" font-size="15" fill="#c9cbd1" text-anchor="middle">Motors</text>
+<rect x="1178" y="285" width="43" height="34" fill="#3f4650"/>
+<text x="1200" y="308" font-size="15" fill="#c9cbd1" text-anchor="middle">Gully's</text>
+<polyline points="1166,102 1166,976" fill="none" stroke="#ffb23e" stroke-width="10" />
+<polyline points="50,394 1364,394" fill="none" stroke="#ffb23e" stroke-width="10" />
+<polyline points="174,102 174,976" fill="none" stroke="#ffb23e" stroke-width="10" />
+<polyline points="174,890 1166,890" fill="none" stroke="#ffb23e" stroke-width="10" />
+<polyline points="732,332 732,890" fill="none" stroke="#36b35f" stroke-width="22" /><polyline points="732,332 732,890" fill="none" stroke="#a5e8b8" stroke-width="5" />
+<polyline points="1166,394 732,394 732,890 1166,890 1166,394" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="9 9"/>
+<circle cx="732" cy="394" r="9" fill="#ff4a3d" stroke="#101113" stroke-width="3"/>
+<circle cx="732" cy="890" r="9" fill="#ff4a3d" stroke="#101113" stroke-width="3"/>
+<circle cx="1166" cy="208" r="9" fill="#8f929a" stroke="#101113" stroke-width="3"/>
+<circle cx="1166" cy="394" r="9" fill="#8f929a" stroke="#101113" stroke-width="3"/>
+<circle cx="1166" cy="580" r="9" fill="#8f929a" stroke="#101113" stroke-width="3"/>
+<text x="849" y="382" font-size="21" fill="#fff" >Main Street</text>
+<text x="825" y="876" font-size="21" fill="#fff" >Viaduct Street</text>
+<text x="1023" y="772" font-size="21" fill="#fff" >The highway</text>
+<text x="186" y="809" font-size="21" fill="#fff" >Water Street</text>
+<text x="477" y="722" font-size="21" fill="#a5e8b8" font-weight="700">College Avenue</text>
+<rect x="24" y="1005" width="28" height="18" rx="4" fill="#ffb23e"/><text x="62" y="1021" font-size="20" fill="#fff" >no raised middle</text>
+<rect x="290" y="1005" width="28" height="18" rx="4" fill="#36b35f"/><text x="328" y="1021" font-size="20" fill="#fff" >the boulevard (proposed)</text>
+<rect x="640" y="1005" width="28" height="18" rx="4" fill="#ff4a3d"/><text x="678" y="1021" font-size="20" fill="#fff" >its two lights</text>
+<rect x="860" y="1005" width="28" height="18" rx="4" fill="#8f929a"/><text x="898" y="1021" font-size="20" fill="#fff" >lights on the highway</text>
+<text x="24" y="1059" font-size="17" fill="#8f929a" >Dashed: a loop of 3.0 km. North is up. To scale; road widths are not. Only the highway, Main and Water Street are in the game today.</text>
+</svg>

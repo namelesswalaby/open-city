@@ -78598,8 +78598,33 @@ Codex (row 349) and Gemini (row 352) found that both movie checks passed a made 
 **Backlog**
 - Item 781: Codex's verification of this run, then Gemini's acceptance.
 
+## Windows 633 (2026-12-21 21:29): Oxgate by routes: open thoroughfares, and one boulevard proposed
+
+*Written by Claude, on the PC.*
+
+walaby answered the corner's options with a rule for the whole town (below, "walaby's direction"). Design only: no map, block or traffic file changed, so the version stays as it is.
+
+**What changed**
+
+- `docs/towns/oxgate_design.md`, "The routes": the highway, Main, Water Street and Viaduct Street have no raised middle, so option C is out for the highway. The boulevard becomes a piece of its own.
+- **College Avenue is proposed for the boulevard**: 900 m from the university's Old Main, past the big old houses and their park, to Viaduct Street, with lights at Main and at Viaduct Street. With the highway it makes a loop of 3.0 km.
+- `tools/plan_oxgate_routes.py` draws the map, `art/map/oxgate_routes.svg` and `.png`.
+
+**Verified**
+
+- `PLAN_ROUTES: PASS`: the four roads and the avenue lie where the signed drawings have them. None of the map's blocks stand along College Avenue. The picture was looked at.
+
+**Not verified**
+
+- How wide the boulevard should be, and what that does to the house lots beside it. Nothing was driven, and no load check was run: no file the game reads was changed.
+
+**Backlog**
+
+- walaby: B for the highway's corner, and College Avenue for the boulevard ("Questions for walaby").
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
+- 2026-12-21 21:29, on Oxgate's corner of Main and the highway (Windows 632): "we need to think about it in terms of routes.  the main thoroughfares should probably not have medians so people can turn left and right, but we should have a boulevard down one scenic route through town with a couple of lights.  does that help?" So option C is out for the highway. Which street is the boulevard is not decided: College Avenue is proposed.
 - 2026-12-21 20:14 (his row 310 in the New Crucible), watching the trip on the Windows PC: "im watching test go on on the pc, and I cant help but wonder if we've made another design mistake on the roads. ... I know I previously said we should go by mutcd standards but I may have committed a cardinal sin in design and opted for realism instead of what feels good.  so maybe we need to back up and design oxgate in pieces like we did the branches so all the engineering is really clear.  I'll let you all debate and then appoint a model for the designer." Nothing on Oxgate's map is changed until he has named the designer. Asked who should design the Main Street corner (2026-12-21 20:57): "Wait for Mac's test". So he names the designer after Mark's turning bench (item 782) has been run again with the kerb at 7 m. Then, 2026-12-21 20:58, he named one: "id like an opus 5.6 model to lead the design.  create a subtask if you like." Claude on the PC (Opus 5.6) leads Oxgate's design, one piece at a time, Main Street's corner first. Each piece is drawn and shown to him before the map is changed.
 
 - 2026-12-21 18:58 (his row 273 in the New Crucible), **Oxgate comes first, on every machine.** "marketing is developing material based on oxgate so that needs to be 100% of the development focus right now.  we will break away people to work on essential systems as needed.  full steam ahead on oxgate, open all heads on all machines." At 19:00 (row 275): "there were big map changes for the area discussed last night, were are we at on implementation?" The answer (row 278): none of it is built. The river past downtown, its bridges, two railroads and a union station are in the drawing he agreed on 2026-12-14 (`docs/towns/oxgate.md`); the island channel and the direct railway to Port Accord are his proposal of 2026-12-20, in NOW.md under Waiting. A drawing of both over today's map is proposed next. Which holds this lifts is Gemini's to rule.
@@ -79701,7 +79726,7 @@ Codex (row 349) and Gemini (row 352) found that both movie checks passed a made 
 
 ## Questions for walaby
 
-- **2026-12-21 21:20, Oxgate's corner of Main and the highway** (Windows 632, `docs/towns/oxgate_design.md`): which one? (A) finish the street as it is; (B) four lanes and a shared turning lane; (C) the raised middle signed off on 2026-12-14. Recommendation: (B), for feel; the road manual would choose (C). Default if nothing is said: none is built, the map stays held.
+- **2026-12-21 21:20, Oxgate's corner of Main and the highway** (Windows 632, `docs/towns/oxgate_design.md`): which one? (A) finish the street as it is; (B) four lanes and a shared turning lane; (C) the raised middle signed off on 2026-12-14. Recommendation: (B), for feel; the road manual would choose (C). Default if nothing is said: none is built, the map stays held. **Partly answered 2026-12-21**: no raised middle on the main thoroughfares, so (C) is out. Still asked: (B), and College Avenue as the boulevard (Windows 633). Default if nothing is said: neither is built.
 
 - **2026-12-19, Damhead (685).** Terrain work approved. How should the existing dam meet The Branches? Hold the architectural connection for Gemini’s study and walaby’s decision. [Water and access](docs/damhead_reservoir.md).
 
