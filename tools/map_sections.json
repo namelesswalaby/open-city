@@ -13,6 +13,8 @@
                  "base:ferry_coldacre", "base:ferry_yards", "base:ferry_meet", "base:walabys_apron", "base:walabys_forecourt", "base:walabys_crossing", "base:oxgate_main_15n",
                  "base:oxgate_east_school",
                  "base:oxgate_east_church",
+                 "base:oxgate_clinic_a1", "base:oxgate_edge_e1", "base:oxgate_edge_e2",
+                 "base:oxgate_east_wash",
                  "base:oxgate_st_49_83", "base:oxgate_st_50_83", "base:oxgate_st_51_81", "base:oxgate_st_51_82", "base:oxgate_st_51_83", "base:oxgate_st_52_80",
                  "base:oxgate_st_52_81", "base:oxgate_st_52_82", "base:oxgate_st_52_83", "base:oxgate_st_53_83", "base:oxgate_st_54_83", "base:oxgate_st_54_84",
                  "base:oxgate_st_54_85"],

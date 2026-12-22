@@ -7,6 +7,7 @@ extends "res://tools/oxgate_east.gd"
 ##   S4 every painted house has its night mask, near and far;
 ##   S0 every square written is on the map.
 ##     godot --headless --path . tools/oxgate_streets.tscn -- --solo --map=base:region [--squares=57_77,56_79]
+## With --memory=x,z it only stands there until every square near is up and prints the memory in use (OXGATE_STREETS_MEMORY).
 ## Ends with OXGATE_STREETS_WALK: PASS or FAIL. Made faults, each must FAIL: --break=shut (a pane across one door),
 ## --break=wall (a wall across one drive), --break=post (a post on one sidewalk), --break=dark (one more house expected to light).
 
@@ -45,6 +46,10 @@ func run() -> void:
 			only = Array(a.trim_prefix("--squares=").split(","))
 	var me: Node3D = main.local_player()
 	var city: Node = main.city
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--memory="):
+			await _memory(me, city, a.trim_prefix("--memory=").split_floats(","))
+			return
 	var person := CapsuleShape3D.new()
 	person.radius = 0.3
 	person.height = 1.4
@@ -155,3 +160,22 @@ func _path_of(nm: String, mid: Vector3) -> Array:
 	var path: Array = (scene.get("more") as Dictionary).get("paths", {}).get("pavement", [])
 	scene.free()
 	return path.map(func(p): return mid + Vector3(p[0], 0, p[2]))
+
+
+## The memory in use with every square near a place up, and how many of the squares up are streets of homes.
+func _memory(me: Node3D, city: Node, at: PackedFloat64Array) -> void:
+	var quiet := 0
+	var waited := 0
+	while quiet < 180 and waited < 7200:
+		me.global_position = main.ground(Vector3(at[0], 0, at[1])) + Vector3.UP * 0.5
+		await get_tree().process_frame
+		waited += 1
+		quiet = quiet + 1 if city._to_build.size() + city._to_wake.size() + city._heights_jobs.size() == 0 else 0
+	var of: Dictionary = {}
+	for c: Dictionary in JSON.parse_string(FileAccess.get_file_as_string("res://mods/base/maps/region.json"))["cells"]:
+		of[Vector2i(int(c["at"][0]), int(c["at"][1]))] = str(c.get("block", ""))
+	var homes := 0
+	for k: Vector2i in city.cells:
+		homes += 1 if str(of.get(k, "")).begins_with("base:oxgate_st_") else 0
+	print("OXGATE_STREETS_MEMORY: %.1f MB static, %.1f MB of it at most, %d nodes, %d squares up, %d of them streets of homes, after %d frames" % [OS.get_static_memory_usage() / 1048576.0, OS.get_static_memory_peak_usage() / 1048576.0, get_tree().get_node_count(), city.cells.size(), homes, waited])
+	main.quit_quietly(0)
