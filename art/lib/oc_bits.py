@@ -1,0 +1,42 @@
+"""Small shapes the painted fairground and park pieces share, on top of oc_shape.
+
+    quad(t, piece, p0, p1, p2, p3)        # one face, the whole piece on it: bottom left, bottom right, top right, top left as seen
+    beam(t, piece, a, b, wide, high)      # a square-cut timber or pipe from a to b: four sides (ends=True: six)
+"""
+import numpy as np
+
+import oc_shape as sh
+
+
+def quad(t, r, p0, p1, p2, p3, light=None):
+    sh.shape(t, r, [p0, p1, p2, p3], [(0, 0), (r.mw, 0), (r.mw, r.mh), (0, r.mh)], light)
+
+
+def beam(t, r, a, b, wide, high=None, ends=False, skip=""):
+    """skip: "u" leaves out the top face, "d" the underside."""
+    a, b = np.array(a, float), np.array(b, float)
+    d = b - a
+    length = np.linalg.norm(d)
+    d /= length
+    side = np.cross(d, (0.0, 1.0, 0.0))
+    if np.linalg.norm(side) < 1e-6:
+        side = np.array((1.0, 0.0, 0.0))
+    side /= np.linalg.norm(side)
+    up = np.cross(side, d)
+    hw, hh = wide / 2, (high or wide) / 2
+    for key, n, hn, hu in (("s", side, hw, hh), ("", -side, hw, hh), ("u", up, hh, hw), ("d", -up, hh, hw)):
+        if key and key in skip:
+            continue
+        v = np.cross(n, d)
+        pts = [a + n * hn - v * hu, b + n * hn - v * hu, b + n * hn + v * hu, a + n * hn + v * hu]
+        sh.shape(t, r, [tuple(float(x) for x in p) for p in pts], [(0, 0), (min(length, r.mw) if not r.wrap else length, 0),
+                                                                   (min(length, r.mw) if not r.wrap else length, r.mh), (0, r.mh)])
+    if ends:
+        for c, n in ((a, -d), (b, d)):
+            x = np.cross((0.0, 1.0, 0.0), n)
+            if np.linalg.norm(x) < 1e-6:
+                x = side
+            x /= np.linalg.norm(x)
+            y = np.cross(n, x)
+            pts = [c - x * hw - y * hh, c + x * hw - y * hh, c + x * hw + y * hh, c - x * hw + y * hh]
+            quad(t, r, *[tuple(float(v) for v in p) for p in pts])
