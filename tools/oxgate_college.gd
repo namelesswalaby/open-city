@@ -7,11 +7,13 @@ extends Node
 ##   C3 every door: the same, from outside it to 3 m inside (the north hall's passage, through it);
 ##   C4 every drive: a pickup's box goes the length of it and meets nothing that stays put;
 ##   C5 the truck's way, once the yard stands: an articulated truck's outline goes in by one gate, round the yard and out by the other;
-##   C6 what is laid on the land lies on it: no corner of it under the ground or more than HIGH over it.
+##   C6 what is laid on the land lies on it: no corner of it under the ground or more than HIGH over it;
+##   C7 at night each building's own windows light, near and far off, and nothing of its rooms does: their paint is a second picture,
+##      which the windows' places mean nothing on (core/blocks/night_glass.gd, paint_windows, leaves out a surface called "inside").
 ##     godot --headless --path . tools/oxgate_college.tscn -- --solo --map=base:region
 ## Ends with OXGATE_COLLEGE: PASS or FAIL. To see it fail: --break=wall (a wall across the first walk, C2), --break=shut (a pane across
 ## the first door, C3), --break=post (a post in the first drive, C4), --break=sunk (the laid ground read 0.2 m lower, C6),
-## --break=gate (a car's length of wall in the truck's way, C5).
+## --break=gate (a car's length of wall in the truck's way, C5), --break=dark (the lists of windows read as empty, C7).
 
 const STEP := 0.3
 const HIGH := 0.14
@@ -26,6 +28,8 @@ var metres: Dictionary = {}
 var highest := 0.0
 var lowest_laid := INF
 var highest_laid := -INF
+var lit_near := 0
+var lit_far := 0
 
 
 func _ready() -> void:
@@ -162,6 +166,23 @@ func _truck(line: Array) -> Array:
 	return out
 
 
+## The surfaces of one building that light windows at night: its near ones, its far ones, and those of its rooms, which must not.
+func _lights(house: Node, k: String) -> void:
+	var seen := {"near": 0, "far": 0, "rooms": 0}
+	for mi: MeshInstance3D in house.find_children("*", "MeshInstance3D", true, false):
+		var far: Node = house.get_node_or_null("Far")
+		for i in (mi.mesh.get_surface_count() if mi.mesh != null else 0):
+			var m := mi.get_surface_override_material(i) as ShaderMaterial
+			if m == null or m.get_shader_parameter("lit_mask") == null or broke == "dark":
+				continue
+			var own: Material = mi.mesh.surface_get_material(i)
+			seen["rooms" if own != null and own.resource_name == "inside" else ("far" if far != null and far.is_ancestor_of(mi) else "near")] += 1
+	lit_near += seen["near"]
+	lit_far += seen["far"]
+	if seen["near"] == 0 or seen["far"] == 0 or seen["rooms"] > 0:
+		_fault("C7", "%s: %d near surfaces, %d far, %d of its rooms" % [k, seen["near"], seen["far"], seen["rooms"]])
+
+
 func run() -> void:
 	main = get_parent()
 	while not main.in_game or main.local_player() == null:
@@ -196,6 +217,7 @@ func run() -> void:
 		for h: String in plan["houses"]:
 			if root.find_child(h, true, false) != null:
 				standing.append(h)
+				_lights(root.find_child(h, true, false), h)
 		if not broken and broke in ["wall", "shut", "post", "gate"]:
 			var line: Array = {"wall": plan["walks"].values()[0], "shut": plan["doors"].values()[0]["line"], "post": plan["drives"][0], "gate": plan["truck"]}[broke]
 			@warning_ignore("integer_division")
@@ -239,13 +261,13 @@ func run() -> void:
 				if over < 0.005 or over > HIGH:
 					_fault("C6", "%.2f m over the land at (%.1f, %.1f)" % [over, w.x, w.z])
 	_say(built == plan["squares"].size() and standing.size() == plan["houses"].size(), "C1 %d of %d squares and %d of %d buildings stand" % [built, plan["squares"].size(), standing.size(), plan["houses"].size()])
-	var words := {"C2": "the walks", "C3": "the %d doors" % plan["doors"].size(), "C4": "the drives", "C5": "the truck's way", "C6": "what is laid, %.3f to %.3f m over the land" % [lowest_laid, highest_laid]}
+	var words := {"C2": "the walks", "C3": "the %d doors" % plan["doors"].size(), "C4": "the drives", "C5": "the truck's way", "C6": "what is laid, %.3f to %.3f m over the land" % [lowest_laid, highest_laid], "C7": "the windows at night, %d near surfaces and %d far" % [lit_near, lit_far]}
 	for kind: String in words:
 		if kind == "C5" and rolled.is_empty():
 			print("OXGATE_COLLEGE note: C5 the yard does not stand yet")
 			continue
 		var bad: Array = faults.get(kind, [])
-		_say(bad.is_empty() and (kind == "C6" or float(metres.get(kind, 0.0)) > 1.0), "%s %s%s%s" % [kind, words[kind], "" if kind == "C6" else ", %.0f m" % metres.get(kind, 0.0), "" if bad.is_empty() else ": %s" % "; ".join(bad)])
+		_say(bad.is_empty() and (kind in ["C6", "C7"] or float(metres.get(kind, 0.0)) > 1.0), "%s %s%s%s" % [kind, words[kind], "" if kind in ["C6", "C7"] else ", %.0f m" % metres.get(kind, 0.0), "" if bad.is_empty() else ": %s" % "; ".join(bad)])
 	print("OXGATE_COLLEGE note: the highest step on foot %.2f m" % highest)
 	print("OXGATE_COLLEGE: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
 	var quiet := 0

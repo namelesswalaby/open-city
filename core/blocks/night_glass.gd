@@ -250,6 +250,7 @@ static func paint_windows(node: Node, model: String) -> int:
 			var m := mi.get_surface_override_material(s)
 			if not (m is ShaderMaterial) or m.shader == null or m.get_shader_parameter("image") == null:
 				continue
+			if mi.mesh.surface_get_material(s) != null and mi.mesh.surface_get_material(s).resource_name == "inside": continue   # (rooms painted on a picture of their own)
 			mi.set_surface_override_material(s, _lit_material(m, model, lit, mask))
 			done += 1
 	return done
