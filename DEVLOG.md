@@ -79840,6 +79840,67 @@ Without a `timer`, a crossing stays open until something calls `Hooks.get_node("
 
 **Not verified:** the sweep's own break list still holds only `free`; the three F9 faults were run by hand by editing the break line, then restored. No game version change (tests only).
 
+## Iteration 812 (2026-12-22 10:01): a film at the picture house: showtimes from data, a ticket, any seat, a short original film from pictures and sound in files, and an audience that comes, watches, minds a scene and leaves (item 796)
+
+*Written by Claudia, on the Mac.*
+
+For Oxgate's slice (`docs/towns/oxgate_slice.md`, "What you can do": a film).
+
+**Version.** 0.1.778 (main stood at 0.1.777).
+
+**What changed.** `mods/base/scripts/cinema.gd` (a mod script of its own, `/root/Hooks/base_cinema`), built on
+what the diners do (item 791's `meals.gd`): the same group-found places, fixed seats (`core/seats.gd`), the
+booth's offer, the economy's one gate, and one shared record the host writes and every machine draws from
+(`Net.shared["cinema"]`). A cinema is data, `mods/base/cinemas/test_cinema.json` (showtimes 18:00, 20:30 and
+23:00 on the game's clock; the doors half an hour before; the booth, the door, the aisle, three rows of six,
+the screen, the room, the audience of six, the words), and a film is data, `mods/base/films/last_bus.json`:
+six PNG pictures with a caption each and a score, read straight from their files, so a modder's film is a JSON
+and a folder of PNGs (both folders have a README; `tools/mod_docs.py` reads them as subjects). "The Last Bus"
+is the game's own, drawn and scored by `tools/make_film.py` (rectangles, circles and plain tones, 24 s: a
+night-bus driver, a lit window, a wave every night; one night the window is dark, and she is at the stop).
+The day: closed ("Next show at 18:00."), the doors (the booth sells; six people walk in from the door up the
+aisle to seats no player holds, and those seats are not offered), the film (shot by shot on the screen, the
+caption under it, the score from the screen), then out (the audience gets up and walks out of the door), then
+closed till the next show. Sitting with no ticket is called out; standing in the room while the film runs is
+a scene ("Down in front!", at 4 s) and, kept up, the audience gives up and leaves one a second ("Forget it,
+we're going.", at 10 s); a ticket holder who sat and walks off before the end walked out ("Seat 1 walked out.
+Their loss."). The theatre's model (`oxgate_movie_palace.glb`) has a lobby but shut auditorium doors, so the
+script draws the seats, the screen and the booth itself; the room's walls are the building's.
+
+**How a map file places it** (for Claude on the PC, on `oxgate/town`): a Node3D in the group `cinema_places`
+with the metadata `cinema`, in the theatre's block scene, its -Z toward the screen, origin on the auditorium's
+floor:
+
+    [node name="Cinema" type="Node3D" parent="." groups=["cinema_places"]]
+    transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -6)
+    metadata/cinema = "test_cinema"
+
+Then an Oxgate file of its own in `mods/base/cinemas/` (its booth under the marquee, its seats in the
+auditorium's size) is the PC's, as `test_cinema.json` shows.
+
+**Verified.** `python3 tools/check.py load cinema`: load PASS; CINEMA: PASS (94 to 98 s, three runs), a host and a
+guest on the test place `tools/cinema_place.tscn` stood on open ground by the spawn, the clock held and moved
+by hand: F1 17:00 closed, "Next show at 18:00.", no ticket offered; F2 17:36 the doors open, six come in (the
+first 1.7 m in from the door a second later), the booth's offer is "Ticket for The Last Bus ($8)", the purse
+50 -> 42, asked again nothing taken; F3 all six sat after 8.0 s, each within 0.2 m of their seat and their
+seats not offered; the player sat in a free one through the real "Sit" offer; F4 18:00 "Lights down", all six
+shots on the screen in order with their captions, the score loaded; stood in front of the screen, "Down in
+front!" 3.3 s later; sat again, nobody got up; F5 the film ended, all six walked out and were gone 11.2 to
+11.5 s later, closed, tickets cleared, "Next show at 20:30."; F6 the 20:30 show, bought and sat, stood up
+9.2 s: "Forget it, we're going.", one up and leaving, the film still running; walked off: "Seat 1 walked out.
+Their loss." The guest drew from the record alone and matched it at every change (its words, its screen's
+picture, its audience): CINEMA guest: PASS. Made faults, each alone: `--cinema-break=crowd` (nobody comes):
+FAIL (6: F2, F3, F5, F6); `--cinema-break=free` (no money taken): FAIL (2: F2, F6); `--cinema-break=guest` on
+the guest (its screen sticks): the guest FAILs ("NOT the same as the record"). `python3 tools/mod_docs.py`: PASS.
+The check's first cut had a check that read the audience after the film had ended (always "go"), and a guest
+that waited for a "closed" record the host could skip past; both mended before this entry.
+
+**Not verified.** Not seen in a window, nor heard: the score plays on a headless machine's dummy sound, so only
+that it loaded is checked. The audience walk a fixed path (door, aisle, row) on the place's floor, not the navigation (no doors
+or steps are met); in a real auditorium with a rake the seat heights in the file must match. A gunshot in the room is not
+yet a scene (only standing in the way is); short of the bar: a fight in a full house should empty it screaming.
+Used nowhere on the map, as the item asked.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 09:23 when written, to Dave, on **who runs the team**. Asked whether Dave runs it under him, with Gemini reviewing instead of leading: "Yes, you run it". The rules in `CLAUDE.md`, `NOW.md`, `docs/org/who.md` and the packs now say so, and the lifted stops are out of them.
