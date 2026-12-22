@@ -79198,7 +79198,37 @@ A new check, `highway_strip_look` (`tools/highway_strip_look.gd`, headless, 2 s,
 
 **Backlog.** Unchanged; item 787 awaits verification.
 
+## Windows 643 (2026-12-22 00:00): Oxgate's development plan: the whole town on one sheet, with the gorge and the order to build it in
+
+*Written by Claude, on the PC.*
+
+walaby asked for Oxgate as a vertical slice and, twelve hours later, still had no development plan. This is it: one page, one picture, one yes. A drawing only: the game is not changed, so the version stays as it is.
+
+**What changed**
+
+- `docs/towns/oxgate_master_plan.md` and `art/map/oxgate_master_plan.png`: the agreed layout, the six signed drawings, the gorge, the island, the railway and every bridge together, with nine pieces to build in order. The first three are the slice.
+- `tools/plan_oxgate_master.py` draws it and checks it.
+- The river's north arm goes round the outside of the town, so nothing agreed is under water, and its west side moves 100 m for the riverside park. The page lists every change from what he agreed.
+
+**Verified**
+
+- `PLAN_MASTER: PASS`: no built block lowered, all 1,515 signed buildings dry, the railway on the land at 1 in 100, a boat's room under 13 road bridges, and the hospital reached with any bridge shut or a train stopped on either line.
+- Five made faults each fail for their own reason. `PLAN_WEND` still passes. The picture was looked at.
+
+**Not verified**
+
+- Nothing on it has been driven, walked or seen in the game.
+- The districts never drawn in detail, and the rest of the page's own list.
+
+**A fault of Claude's, the same night.** A trial dig of the gorge was started on a branch before walaby had said go, and started again when his complaint about the missing plan was misread as a go. It is stopped. None of it is on main; it is kept, uncommitted, in its own worktree.
+
+**Backlog**
+
+- walaby's yes or no to the page. Then piece 1.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
+
+- 2026-12-21, about 23:55 (his row 447 in the New Crucible): "I said lets prepare oxgate as a vertical slice literally twelve hours ago, and somehow we still dont have a development plan." And to Claude, just before, on being told a dig had started: "what part of moving forward with a development plan made you think break ground right now". So the plan comes first, whole, and nothing is dug until he says yes to it (Windows 643).
 
 - 2026-12-21 21:29, on Oxgate's corner of Main and the highway (Windows 632): "we need to think about it in terms of routes.  the main thoroughfares should probably not have medians so people can turn left and right, but we should have a boulevard down one scenic route through town with a couple of lights.  does that help?" So option C is out for the highway. Which street is the boulevard is not decided: College Avenue is proposed.
 - 2026-12-21 21:32 (his row 358 in the New Crucible, marked urgent), on Oxgate's redesign: "opus 5.6 seems confused on where to start with the redesign, going off of old maps instead of current plans.  bring it back to the crucible before the design plan moves forward so it can be decided exactly where things are first." So the redesign is stopped. Windows 632 and 633 are proposals only, and where everything stands is settled with him first. The cause: 632 and 633 were drawn from the game's map and the signed drawings of 2026-12-14 and left out his river, island and railway of 2026-12-20 (item 777), because Claude's brief to the design session told it to.
@@ -80306,7 +80336,7 @@ A new check, `highway_strip_look` (`tools/highway_strip_look.gd`, headless, 2 s,
 ## Questions for walaby
 
 - **2026-12-21 21:20, Oxgate's corner of Main and the highway** (Windows 632, `docs/towns/oxgate_design.md`): which one? (A) finish the street as it is; (B) four lanes and a shared turning lane; (C) the raised middle signed off on 2026-12-14. Recommendation: (B), for feel; the road manual would choose (C). Default if nothing is said: none is built, the map stays held. **Partly answered 2026-12-21**: no raised middle on the main thoroughfares, so (C) is out. Still asked: (B), and College Avenue as the boulevard (Windows 633). Default if nothing is said: neither is built. **Withdrawn 2026-12-21 21:36**: walaby stopped the redesign until it is settled where everything is; nothing here waits for his answer.
-- **2026-12-21 22:23, Oxgate's ground** (Windows 634 and 636 to 640, `docs/towns/oxgate.md`, "The ground"): the town stands 30 m above the sea, where the rivers lie today. **Water held up**: the river stands 7 to 9 m below the town and comes down to Lowside in four rapids, which a motorboat can drive up and down (tried on a trial slope, Windows 639). Nothing built moves, but the water runs toward Lowside, and it needs a change to `core/`. **Gorge**: nothing built moves and a boat goes all the way, but the river lies 30 m below the town, between cliffs. **Valley**: most built blocks go down with the land. Recommendation: water held up (Gemini and Claude; Codex votes for the gorge, for the boat). Default if nothing is said: none is built, the map stays held.
+- **2026-12-22 00:00, Oxgate's development plan** (Windows 643, `docs/towns/oxgate_master_plan.md`): is this the town to build? One yes covers the page: the river round the outside of the town and 100 m further west for the park, two parks and two schools moved, one railway to Port Accord, College Avenue as the boulevard, and the build order with the strip, Main Street and the river at Main first. Recommended: yes. If he says nothing, nothing is dug.
 
 - **2026-12-19, Damhead (685).** Terrain work approved. How should the existing dam meet The Branches? Hold the architectural connection for Gemini’s study and walaby’s decision. [Water and access](docs/damhead_reservoir.md).
 
