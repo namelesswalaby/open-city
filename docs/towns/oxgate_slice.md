@@ -204,6 +204,13 @@ Not in it yet: the crossing's gates and bell, the train, the courthouse's own ba
 ![The first piece of the gorge from above](../../art/map/oxgate_river_1_above.png)
 ![The bridge from the park's ground](../../art/map/oxgate_river_1_park.png)
 
+**The gorge at Main, its whole length** (Windows 671): 800 m of it, from z 7550 to 8350, the park's 760 m flat at 1.0 m along its east shore, still closed at both ends until the ring is cut. Three lines of the map's corners went down, so it shows from far off, and three uneven spurs stand out of the west bank. The bridge is level: its road is stored at 29.20 m, and it wears Main's own look, a kerb and a 3.7 m walk each side at 29.43 m, with the rail outside the walks. The stair and the lift are built to that: both rise 28.43 m from the park. Not there yet: the two roads down, the stair, the lift, the ramp and the dock, the bridge's own model (its piers are the game's plain ones), anything growing or built in the park.
+
+![The gorge from above](../../art/map/oxgate_river_2_above.png)
+![Along the bridge's south walk](../../art/map/oxgate_river_2_walk.png)
+![The bridge from the park](../../art/map/oxgate_river_2_park.png)
+![The bridge and the town from the west bank's point, evening](../../art/map/oxgate_river_2_west_point.png)
+
 Different from the drawing: the park meets the water as a stone slope, not a quay wall with ladders. The game has no ladder, and a swimmer pulls out over 1.1 m at most; on the slope anyone wades out anywhere. The park is 1.0 m over the water, where the drawing had 1.2. Stand-ins: the bridge is the country road's plain deck and piers.
 
 ## What this changes from the drawings he signed

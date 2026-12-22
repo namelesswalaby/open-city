@@ -280,7 +280,7 @@ func _rails(way: Dictionary) -> void:
 			var r: Array = []
 			for tries in 3:
 				var dd: float = float(w[0]) + 5.0 * tries * (1.0 if float(w[0]) < total * 0.75 else -1.0)
-				r = await _crash(keys, decks, dd, float(w[1]), side, half)
+				r = await _crash(keys, decks, dd, float(w[1]), side, half, str(way["kind"]))
 				if r[2]:
 					break
 			kept.append("%s %s: %s" % [w[2], "left" if side < 0.0 else "right", r[1]])
@@ -291,7 +291,7 @@ func _rails(way: Dictionary) -> void:
 
 ## One crash: [stayed on, what was seen, reached the rail]. Stayed on: it reached the rail,
 ## its middle never crossed the deck's outer edge, and it was never LOW m under the deck's top.
-func _crash(keys: Array, decks: Array, at_d: float, heading: float, side: float, half: float) -> Array:
+func _crash(keys: Array, decks: Array, at_d: float, heading: float, side: float, half: float, kind := "") -> Array:
 	var d := at_d
 	var a: Vector2i = keys[decks[0]]
 	var b: Vector2i = keys[decks[0] + 1]
@@ -302,6 +302,9 @@ func _crash(keys: Array, decks: Array, at_d: float, heading: float, side: float,
 		if d <= l or i == decks[-1]:
 			break
 		d -= l
+	var own: String = city.ways.look_name_at(a, b)      # (a stretch may wear a look of its own, wider than its kind's: Oxgate's Main is a country road with a main street's kerbs and walks over its bridge, and the rail stands at their outer edge)
+	if kind != "" and own != "" and own != kind:
+		half += city.ways.outside(own) - city.ways.outside(kind)
 	var fa: Vector2 = city.ways.flat(a)
 	var fb: Vector2 = city.ways.flat(b)
 	var dn := (fb - fa).normalized()

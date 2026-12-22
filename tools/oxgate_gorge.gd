@@ -96,7 +96,7 @@ func run(m: Node) -> void:
 	var health0: float = main.combat.health_of(multiplayer.get_unique_id())
 	await _put(Vector3(-8300.0, deck + 0.6, MAIN + 9.0), Vector3(0, 0, 1))
 	await _wait(1.5)
-	var walk: float = me.global_position.y
+	var walk_y: float = me.global_position.y
 	var stood: bool = me.is_on_floor() and absf(me.global_position.z - (MAIN + 9.0)) < 0.5
 	Input.action_press("move_fwd")
 	var over := false
@@ -112,16 +112,16 @@ func run(m: Node) -> void:
 		t += 1.0 / 60.0
 		tick += 1
 		fastest = maxf(fastest, -me.velocity.y)
-		if not over and me.global_position.y < walk - 3.0:
+		if not over and me.global_position.y < walk_y - 3.0:
 			over = true
 			Input.action_release("move_fwd")
 			Input.action_release("jump")
 	Input.action_release("move_fwd")
 	Input.action_release("jump")
 	var health1: float = main.combat.health_of(multiplayer.get_unique_id())
-	_say(deck - water > 25.0 and stood and walk - deck > 0.05 and walk - deck < 0.3 and over and me.stance == "swim" and health1 > 0.0 and not main.combat.is_downed(multiplayer.get_unique_id()),
+	_say(deck - water > 25.0 and stood and walk_y - deck > 0.05 and walk_y - deck < 0.3 and over and me.stance == "swim" and health1 > 0.0 and not main.combat.is_downed(multiplayer.get_unique_id()),
 		"G3 off the bridge: stood on its south walk at %.2f m (the road %.2f, %.1f m over the river); over the rail %s, falls at up to %.1f m/s, then '%s' after %.1f s; health %.0f to %.0f" % [
-			walk, deck, deck - water, "by a vault" if over else "NOT", fastest, me.stance, t, health0, health1])
+			walk_y, deck, deck - water, "by a vault" if over else "NOT", fastest, me.stance, t, health0, health1])
 	Rules.set_value("base:fall_harm", false)
 
 	# G4: out at the park's shore, forward only.
@@ -154,7 +154,7 @@ func run(m: Node) -> void:
 			me.global_position.x, me.global_position.y, t, TOP + 3.0 - SHORE - 6.0, me.global_position.y - from_y])
 
 	# G7: the bridge's south walk, end to end on foot: from Water Street's end to the west bank without leaving it.
-	await _put(Vector3(TOP + 6.0, walk + 0.6, MAIN + 9.0), Vector3(-1, 0, 0))
+	await _put(Vector3(TOP + 6.0, walk_y + 0.6, MAIN + 9.0), Vector3(-1, 0, 0))
 	await _wait(1.5)
 	var w0: float = me.global_position.y
 	var lo := w0
@@ -169,9 +169,9 @@ func run(m: Node) -> void:
 		hi = maxf(hi, me.global_position.y)
 	Input.action_release("sprint")
 	Input.action_release("move_fwd")
-	_say(me.global_position.x <= WEST_TOP + 4.0 and absf(w0 - walk) < 0.1 and hi - lo < 0.15 and absf(me.global_position.z - (MAIN + 9.0)) < 1.5,
+	_say(me.global_position.x <= WEST_TOP + 4.0 and absf(w0 - walk_y) < 0.1 and hi - lo < 0.15 and absf(me.global_position.z - (MAIN + 9.0)) < 1.5,
 		"G7 along the bridge's south walk, running west: from x %.0f to %.1f in %.1f s, the feet from %.2f to %.2f m (the walk at the middle %.2f), %.1f m off its line at the end" % [
-			TOP + 6.0, me.global_position.x, t, lo, hi, walk, absf(me.global_position.z - (MAIN + 9.0))])
+			TOP + 6.0, me.global_position.x, t, lo, hi, walk_y, absf(me.global_position.z - (MAIN + 9.0))])
 
 	await _guest_part(water)
 	_end()
