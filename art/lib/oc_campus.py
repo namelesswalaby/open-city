@@ -224,3 +224,66 @@ def parapet(t, x0, x1, z0, z1, thick, over, deck, lip, r_roof, r_cope):
         t.flat_up(u0, u1, v0, v1, lip, r_cope, whole=True)
     for way, at, u, v in (("south", c, a, b), ("north", d, a, b), ("east", a, c, d), ("west", b, c, d)):
         t.face(way, u, v, deck, lip, at, r_cope, ground=False)
+
+
+def entry(t, p, way, edge, half, depth, fl, top, r_wall, door, high, columns, thick=0.44):
+    """A whole porch cut into a side: walls, fluted columns, the two steps in the plinth, the doorway and its open doors.
+    p: needs "cheek", "under", "column", "plinth", "tread", "riser", "door"."""
+    cheek = half - thick
+    porch(t, way, edge, half, cheek, depth, fl, top, r_wall, p["cheek"], p["under"], [(0.0, door, fl, fl + high)])
+    across = way in ("south", "north")
+    for u in columns:
+        c = edge - AHEAD[way] * 0.34
+        t.box((u, (fl + top) / 2, c) if across else (c, (fl + top) / 2, u), (0.48, top - fl, 0.48), p["column"], sides="SNEW")
+    flight(t, p["tread"], p["riser"], way, 0.0, 2 * half, edge, [(0, fl / 2), (depth - 0.8, fl), (depth, fl)])
+    a, b = span(way, 0.0, depth, edge)
+    for face, u in zip(INWARD[way], (-cheek, cheek)):
+        t.face(face, a, b, 0, fl, u, p["plinth"])
+    a, b = span(way, depth, depth + thick, edge)
+    cv.reveals(t, p["under"], "x" if across else "z", a, b, 0.0, door, fl, high)
+    inward = edge - AHEAD[way] * (depth + thick + 0.6)
+    for d in (-1, 1):
+        u = d * (door / 2 - 0.08)
+        if across:
+            t.box((u, fl + high / 2 - 0.02, inward), (0.08, high - 0.08, 1.18), p["door"], sides="EW")
+        else:
+            t.box((inward, fl + high / 2 - 0.02, u), (1.18, high - 0.08, 0.08), p["door"], sides="SN")
+
+
+def stone_plinth(s, fl):
+    r = ot.strip(s, "plinth", 6.0, fl, 44)
+    r.fill(LDARK)
+    r.mottle(0.6, 0.3, 0.14)
+    for k in range(5):
+        r.shade(r.box(1.2 * k, 0, 1.2 * k + 0.04, fl), "#3a3428", 0.6)
+    r.light(r.box(0, fl - 0.06, 6, fl), alpha=0.3)
+    r.shade(r.box(0, 0, 6, fl * 0.3), "#3a4024", 0.4)
+    return r
+
+
+def porch_stone(s, name, wide, fl, top, door, high, lamps=True, transom=True, px=40):
+    """The limestone wall inside a porch, round its door: a transom, two lanterns, the shade under the soffit."""
+    r = ot.block(s, name, wide, top - fl, px)
+    cv.ashlar(r, LIME, JOINT, 1.2, 0.45)
+    r.shade(op.ramp(r.Y, (top - fl) * 0.55, top - fl), "#3a3428", 0.32)
+    mid = wide / 2
+    r.fill("#c8bfa6", r.box(mid - door / 2 - 0.3, 0, mid + door / 2 + 0.3, min(top - fl, high + 1.3)))
+    r.fill("#24180e", r.box(mid - door / 2, 0, mid + door / 2, high))
+    if transom:
+        for k in range(3):
+            op.pane(r, mid - door / 2 + 0.06 + door / 3 * k, high + 0.14, mid - door / 2 - 0.06 + door / 3 * (k + 1), high + 0.94, seed_x=k, warm=0.7)
+    if lamps:
+        for u in (mid - door / 2 - 0.9, mid + door / 2 + 0.9):
+            r.fill(BRONZE, r.box(u - 0.2, 2.0, u + 0.2, 2.8))
+            r.fill("#f4e0a0", r.box(u - 0.13, 2.1, u + 0.13, 2.7))
+            op.glows(r, u - 0.13, 2.1, u + 0.13, 2.7)
+    cv.weather(r, 3, 0.35)
+    return r
+
+
+def cheek_stone(s, depth, high):
+    r = ot.block(s, "porch side", depth, high, 30)
+    cv.ashlar(r, LIME, JOINT, 0.9, 0.45)
+    r.shade(op.ramp(r.Y, high * 0.5, high), "#3a3428", 0.3)
+    cv.weather(r, 1, 0.35)
+    return r
