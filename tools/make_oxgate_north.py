@@ -80,6 +80,7 @@ SHOPS = [("ChurchHall", "oxgate_mill_church_hall", -7480.2, 6609.0, 90, 9.6),
          ("Grocer", "oxgate_second_corner_grocer", -7128.0, 6429.2, 0, 13.5), ("Barber", "oxgate_second_corner_barber", -7168.8, 6431.5, 0, 10.8),
          ("Cobbler", "oxgate_second_corner_cobbler", -7168.0, 6467.0, 90, 9.3), ("Tavern", "kit_corner_tavern", -7131.7, 6467.3, 180, 10.0),
          ("BinsGrocer", "kit_dumpster_pen", -7112.0, 6411.0, 90, 0), ("BinsTavern", "kit_dumpster_pen", -7117.0, 6483.0, 90, 0)]
+DOOR_AT = {"ChurchHall": (-6.2, 16.2)}                      # a front door that is not in the middle: in the model's own metres (the shops' are on their corners)
 # car parks: (name, box, bays: (x, z, the way their mouth faces), the way in: its box, lamps [(x, z)], cars [(thing, x, z)])
 PARKS = [("ChurchLot", (-7542.0, 6586.0, -7499.0, 6632.0), [(-7522.0, 6589.2, 0), (-7522.0, 6606.4, 180), (-7522.0, 6628.8, 180)], (-7504.8, 6632.0, -7499.4, 6643.0), (-7540.0, 6612.0), [("base:sedan", -7529.6, 6589.2), ("base:pickup", -7518.8, 6628.8)]),
          ("GrocerLot", (-7100.0, 6408.0, -7064.0, 6436.0), [(-7082.0, 6411.0, 0), (-7082.0, 6428.5, 180)], (-7098.8, 6436.0, -7092.8, 6443.0), (-7066.0, 6419.0), [("base:sedan", -7072.0, 6411.0), ("base:pickup", -7088.2, 6411.0), ("base:sedan", -7077.4, 6428.5)]),
@@ -320,11 +321,12 @@ def scene(k, all_homes):
         clear.append([round(b[0] - 2.5, 1), round(b[1] - 2.5, 1), round(b[2] + 2.5, 1), round(b[3] + 2.5, 1)])
     # lamps on the kerb, their arms over the street: one by a corner, one somewhere along, no two sides alike
     lamps = []
+    doors = [(q[0] - ox, q[1] - oz, q[2] - ox, q[3] - oz) for q in before_doors(all_homes)]
     for s in sorted(sides):
         for p in (rnd.choice((-1, 1)) * 40.0, rnd.uniform(-22, 22)):
-            for _ in range(40):                             # not in anybody's drive
+            for _ in range(90):                             # not in anybody's drive, nor before a door
                 x, z = {"w": (-42.4, p), "e": (42.4, p), "n": (p, -42.4), "s": (p, 42.4)}[s]
-                if not any(r[0] - 1 < x < r[2] + 1 and r[1] - 4.5 < z < r[3] + 4.5 or r[0] - 4.5 < x < r[2] + 4.5 and r[1] - 1 < z < r[3] + 1 for q, r, _ in paint if q.startswith("Drive") or "WayIn" in q):
+                if not any(r[0] - 1 < x < r[2] + 1 and r[1] - 4.5 < z < r[3] + 4.5 or r[0] - 4.5 < x < r[2] + 4.5 and r[1] - 1 < z < r[3] + 1 for q, r, _ in paint if q.startswith("Drive") or "WayIn" in q) and not any(hit((x, z, x, z), q, 0.0) for q in doors):
                     break
                 p = max(-40.0, min(40.0, p + 1.0)) if p < 40 else -38.0
             if not any(math.dist((x, z), l[:2]) < 8 for l in lamps):
@@ -399,6 +401,16 @@ def roads():
     return [r for r in STREETS.values()] if cells() else []
 
 
+def before_doors(all_homes):
+    """The ground straight out from every front door as far as the kerb, a metre to spare each side: no lamp stands there."""
+    out = [(d, spun(0, 1, h["deg"])) for h in all_homes for d in h["doors"]]
+    for name, m, x, z, deg, _ in SHOPS:
+        if name in DOOR_AT:
+            a = spun(DOOR_AT[name][0], DOOR_AT[name][1], deg)
+            out.append(((x + a[0] - 0.9, z + a[1] - 0.9, x + a[0] + 0.9, z + a[1] + 0.9), spun(0, 1, deg)))
+    return [(d[0] + min(0, f[0]) * 8 - abs(f[1]) * 0.8, d[1] + min(0, f[1]) * 8 - abs(f[0]) * 0.8, d[2] + max(0, f[0]) * 8 + abs(f[1]) * 0.8, d[3] + max(0, f[1]) * 8 + abs(f[0]) * 0.8) for d, f in out]
+
+
 def check():
     all_homes, skipped = homes()
     made = {k: scene(k, all_homes) for k in SQUARES}
@@ -431,6 +443,10 @@ def check():
                     if math.hypot(max(p[0] - x, 0, x - p[2]), max(p[1] - z, 0, z - p[3])) < WAYS[w["name"]]:
                         bad.append("%s stands on %s" % (a, w["name"]))
                         break
+    for k, (_, c) in made.items():
+        for l in c["lamps"]:
+            x, z = l[0] + k[0] * CELL, l[1] + k[1] * CELL
+            bad += ["%s: a lamp at (%.0f, %.0f) stands before a door" % (name_of(k), x, z) for q in before_doors(all_homes) if hit((x, z, x, z), q, 0.0)]
     reached = lambda r: any(hit(r, (c[0], c[1], d[0], c[1] + 50 - PATH_IN + 0.05), 0.0) for n, c, d in streets(True) if n in MILE) or any(hit(r, (min(c[0], d[0]) - 11.05, min(c[1], d[1]) - 11.05, max(c[0], d[0]) + 11.05, max(c[1], d[1]) + 11.05), 0.0) for _, c, d in streets())
     for h in all_homes:                                     # every front door faces its street with nothing in the way, and every drive gets there
         what = "%s, the %s at (%d, %d)" % (h["street"], h["model"], *h["at"])

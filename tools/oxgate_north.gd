@@ -133,7 +133,8 @@ func run() -> void:
 				var ya := _floor(a) + 1.25
 				var yb := _floor(b) + 1.25
 				if _goes(body, Basis.IDENTITY, Vector3(a.x, ya, a.z), Vector3(b.x, yb, b.z)) < 1.0:
-					barred.append(str(n.name))
+					var met := _met(body, Vector3(a.x, ya, a.z).lerp(Vector3(b.x, yb, b.z), minf(1.0, _goes(body, Basis.IDENTITY, Vector3(a.x, ya, a.z), Vector3(b.x, yb, b.z)) + 0.03)))
+					barred.append("%s (its way in at %.1f, from (%.1f, %.1f) to (%.1f, %.1f), by %s)" % [n.name, w[0], a.x, a.z, b.x, b.z, met])
 		_say(shut.is_empty(), "N1 %s: %d of %d buildings walked into, the narrowest way in %.1f m%s" % [nm, fronts.size() - shut.size(), fronts.size(), narrowest, "" if shut.is_empty() else "; shut: " + ", ".join(shut)])
 		_say(barred.is_empty(), "N2 %s: a straight walk from the pavement to each door%s" % [nm, "" if barred.is_empty() else "; barred: " + ", ".join(barred)])
 		var stuck: Array = []
