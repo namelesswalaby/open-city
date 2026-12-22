@@ -60,6 +60,75 @@ class TallSheet(Sheet):
                 pass
         raise SystemExit("TallSheet: the pieces do not fit")
 
+    def lit_windows(self, path, shrink=1):
+        """The painter's list, the shop windows last: a see-through front has the same numbers but for those. Kept here
+        too: `lit` with the shop windows painted, `lit_glass` without."""
+        shop = getattr(self, "shop", [])
+        every, self.lamps = self.lamps, [q for q in self.lamps if not any(q is z for z in shop)]
+        for self.lamps, name in ((self.lamps, "lit_glass"), (self.lamps + shop, "lit")):
+            super().lit_windows(path, shrink)
+            with open(path.replace("_sheet.png", "_lit.json"), encoding="utf-8") as f:
+                setattr(self, name, next(iter(json.load(f)["models"].values()))["lit"]["windows"])
+        self.lamps = every
+
+
+ROOM = ("room", "stock", "tin", "lamps", "floor", "shelf", "counter")        # the pieces only a room shows
+
+
+def write_lit(name, size, windows, rooms=()):
+    """art/data/<name>_lit.json, as mods/base/painted.json has it. rooms: for each room the shop windows look into, its pieces
+    of the image, to light all together or not at all, and as their paint multiplied by the lamp, not a plain glow (a
+    window's glass glows flat; a room so lit would be a blank)."""
+    def rows(q):
+        return ",\n".join("          " + json.dumps(z) for z in q)
+    with open(os.path.join(ART, "data", name + "_lit.json"), "w", encoding="utf-8") as f:
+        f.write('{\n  "models": {\n    "%s": {\n      "lit": {\n        "image": [%d, %d],\n        "share": 0.6,\n        "lamp": "#ffd08a",\n'
+                '        "power": 1.4,\n        "windows": [\n%s\n        ]%s\n      }\n    }\n  }\n}\n'
+                % (name, *size, rows(windows), "".join(',\n        "rooms": [\n%s\n        ]' % rows([q]) for q in rooms)))
+
+
+def lit_of(p, sheet, glass):
+    """What lights at night in the image: the windows, then the round lamp on the shop's ceiling; and the room's pieces."""
+    windows, rooms = list(sheet.lit_glass if glass else sheet.lit), []
+    if "lamps" in p:
+        x0, y0, x1, y1 = p["lamps"].uv(0.86, 0.86, 1.54, 1.54)
+        windows.append([int(x0), int(y1), math.ceil(x1), math.ceil(y0)])
+        for q in p.values():
+            q.uv()
+        rooms = [[[q.rect[0], q.rect[1], q.rect[0] + q.rect[2], q.rect[1] + q.rect[3]] for n, q in p.items() if n in ROOM or n.startswith("goods")]]
+    return windows, rooms
+
+
+def far_lit(k, windows, top, pics):
+    """The same windows, by the same numbers, in the far copy's small pictures. pics: ("south" or "east", its place on the far image)."""
+    out, more = [None] * len(windows), []
+    for (pts, uv, _, _), _ in zip(k.quads[:k.inner], k.colours):
+        p, uv = np.array(pts), [tuple(q) for q in uv]
+        n = np.cross(p[1] - p[0], p[3] - p[0])
+        for way, (px, py, pw, ph) in pics:
+            axis = 2 if way == "south" else 0
+            if n[axis] <= 1e-9 or n[axis] < 0.6 * np.linalg.norm(n) or p[:, 1].min() < -0.01:
+                continue
+            u0, u1, v0, v1 = uv[0][0], uv[1][0], uv[0][1], uv[3][1]
+            if abs(u1 - u0) < 1e-6 or abs(v1 - v0) < 1e-6 or abs(uv[1][1] - v0) > 0.01 or abs(uv[3][0] - u0) > 0.01:
+                continue
+            for i, (a, b, c, d) in enumerate(windows):
+                s, t = sorted(np.clip([(q - u0) / (u1 - u0) for q in (a, c)], 0, 1)), sorted(np.clip([(q - v0) / (v1 - v0) for q in (b, d)], 0, 1))
+                if (s[1] - s[0]) * abs(u1 - u0) < 0.5 * (c - a) or (t[1] - t[0]) * abs(v1 - v0) < 0.5 * (d - b):
+                    continue
+                e = [p[0] + (p[1] - p[0]) * q + (p[3] - p[0]) * z for q, z in ((s[0], t[0]), (s[1], t[1]))]
+                x = sorted((q[0] - k.W) / (k.E - k.W) if way == "south" else (k.S - q[2]) / (k.S - k.N) for q in e)
+                y = sorted(1 - q[1] / top for q in e)
+                box = [int(px + x[0] * pw), int(py + y[0] * ph), math.ceil(px + x[1] * pw), math.ceil(py + y[1] * ph)]
+                if out[i] is None:
+                    out[i] = box
+                elif box != out[i]:
+                    more.append(box)
+    last = max([i for i, q in enumerate(out) if q] or [-1])
+    for i in range(last, -1, -1):                            # one that cannot be seen from there keeps its number: the next one is written over it
+        out[i] = out[i] or out[i + 1]
+    return out[:last + 1] + more
+
 
 NAMES = {"brick": "side and back walls brick", "front": "front", "shop1": "shop window left", "shop2": "shop window right", "stair": "door to the stairs",
          "leaf": "door", "over": "glass over the door", "room": "shop wall indoors", "rear": "back window", "roof": "roof", "floor": "shop floor", "tin": "ceiling",
@@ -202,7 +271,7 @@ def patch(r, x0, y0, x1, y1, tone="#f2eee6", tints=("#e4ded4", "#fbf7f0"), long=
     r.shade(m * (1 - ramp(edge, 0.0, 0.10)), "#8a7a6c", 0.35)
 
 
-def pane(r, x0, y0, x1, y1, seed=0.0, warm=0.0, sky="#5f8088", deep="#1d2a30"):
+def pane(r, x0, y0, x1, y1, seed=0.0, warm=0.0, sky="#5f8088", deep="#1d2a30", lights=True):
     """One sheet of old glass from the street: a dark room, the sky and the roofs over the road in it."""
     m, h, w = r.box(x0, y0, x1, y1), y1 - y0, x1 - x0
     t = np.clip((r.Y - y0) / h, 0, 1)
@@ -214,6 +283,8 @@ def pane(r, x0, y0, x1, y1, seed=0.0, warm=0.0, sky="#5f8088", deep="#1d2a30"):
         r.fill("#c98d45", m * r.oval((x0 + x1) / 2, y0 + h * 0.35, w * 0.6, h * 0.35, 0.8), warm)
     r.gleam(m, x0, y0, w, h, at=((0.75, 0.16, 0.42), (1.05, 0.05, 0.35)), tint="#cfe6e6")
     r.shade(m * (1 - ramp(r.edge(x0, y0, x1, y1), 0.0, 0.14)), "#3a3024", 0.5)
+    if lights:
+        op.glows(r, x0, y0, x1, y1)
 
 
 def dressing(r, what, x0, y0, x1, y1):
@@ -335,6 +406,38 @@ def casement(r, frame, lit, dark, cols=4, rows=4, dress=("roller30",), seed=0.0,
         a, b = x0 + (x1 - x0) * c / cols, y0 + (y1 - y0) * q / rows
         r.frame(a, b, a + (x1 - x0) * nc / cols, b + (y1 - y0) * nq / rows, 0.045, mix(frame, lit, 0.35))
     r.gloom(0, 0, w, h, side=0.10, head=0.34, a=0.6)
+
+
+def bay_window(r, side, trim, lit, dark, sill=0.50, head=0.24, dress=("curtain", "roller40", "curtain"), panes=(1, 2, 1), warm=0.0, seed=0.0, panel=True, lights=1):
+    """A window that hangs out over the walk, its three sides unrolled (for Front.oriel): side is how wide each slanting side
+    is; panels to the sill, a sash in each side (lights: how many in the front one), a band over them."""
+    w, h = r.mw, r.mh
+    r.fill(trim)
+    r.mottle(0.5, 0.4, 0.09)
+    cuts = [0.0, side] + [side + (w - 2 * side) * (k + 1) / lights for k in range(lights)] + [w]
+    for i, (a, b) in enumerate(zip(cuts, cuts[1:])):
+        x0, x1, y0, y1 = a + 0.10, b - 0.10, sill + 0.06, h - head - 0.05
+        ym = y0 + (y1 - y0) * 0.52
+        if panel:
+            r.raised(a + 0.08, 0.09, b - 0.08, sill - 0.08, 0.035, sunk=True, lit=lit, dark=dark, a=0.6)
+        for lo, hi in ((y0, ym - 0.03), (ym + 0.03, y1)):
+            pane(r, x0, lo, x1, hi, seed=seed + 1.7 * i + lo, warm=warm)
+        for d in dress[i % len(dress)].split("+"):
+            if d:
+                dressing(r, d, x0, y0, x1, ym - 0.03 if d in ("plant", "cooler", "cat", "boxes", "lamp") else y1)
+        r.fill(trim, r.box(x0, ym - 0.03, x1, ym + 0.03))
+        r.fill(lit, r.box(x0, ym + 0.01, x1, ym + 0.03), 0.7)
+        for k in range(1, panes[i % len(panes)]):
+            x = x0 + (x1 - x0) * k / panes[i % len(panes)]
+            r.fill(trim, r.box(x - 0.018, ym, x + 0.018, y1))
+        r.fill(lit, r.box(x0 - 0.03, y0 - 0.035, x1 + 0.03, y0), 0.6)
+        r.gloom(x0, y0, x1, y1, side=0.08, head=0.30, a=0.55)
+        r.fill(lit, r.box(a + 0.012, 0, a + 0.040, h), 0.45)
+        r.shade(r.box(b - 0.03, 0, b, h), dark, 0.55)
+    r.fill(lit, r.box(0, sill - 0.02, w, sill + 0.02), 0.6)
+    r.shade(r.box(0, sill - 0.07, w, sill - 0.02), dark, 0.55)
+    r.fill(lit, r.box(0, h - 0.05, w, h - 0.02), 0.6)
+    r.shade(r.box(0, h - head, w, h - head + 0.03), dark, 0.6)
 
 
 def stone(r, colour="#d9d0bc", block=0.0, seam=0.0, joint="#a89a82", stains=0.35):
@@ -616,6 +719,12 @@ def scene(r, what, x0, y0, x1, y1, wall="#4c3a2a", glow="#8a6238", shade="#2f4d4
         r.fill("#cdae80", r.poly([(x1 - w * 0.22, y0 + h * 0.46), (x1 - w * 0.04, y0 + h * 0.40), (x1 - w * 0.17, y0 + h * 0.36)]))
 
 
+def shop_glass(r):
+    """r.opening is glass onto the shop: at night it glows, or the room behind it does."""
+    op.glows(r, r.opening[0], r.opening[2], r.opening[1], r.opening[3])
+    r.sheet.shop = getattr(r.sheet, "shop", []) + [r.sheet.lamps[-1]]
+
+
 def display(r, look, what, bulk=0.72, glass=2.77, head=2.97, bars=(0.5,), base="wood", transom="prism", stripes=None):
     """A shop window whole: what it stands on, the glass with a room behind it, the small panes over. Heights from the
     piece's foot. look: {"trim", "lit", "dark"} paints and what else the brushes ask for."""
@@ -652,6 +761,7 @@ def display(r, look, what, bulk=0.72, glass=2.77, head=2.97, bars=(0.5,), base="
     r.opening, r.bars, r.rails = (gx0, gx1, gy0, gy1), [gx0 + (gx1 - gx0) * f for f in bars], []       # what the glass version cuts out
     m = r.box(gx0, gy0, gx1, gy1)
     scene(r, what, gx0, gy0, gx1, gy1, **look.get("scene", {}))
+    shop_glass(r)
     gh, gw = gy1 - gy0, gx1 - gx0
     t = np.clip((r.Y - gy0) / gh, 0, 1)
     s = (r.X - gx0) + (r.Y - gy0) * 0.6
@@ -738,7 +848,7 @@ def stair_door(r, colour, frame, lit, dark, brass="#d8a94a", glass=(0.44, 0.88),
     r.fill(colour, r.box(x0, 0, x1, high))
     r.shade(r.box(x0, 0, x1, high) * r.noise(0.07, 1.0, 2), INK, 0.25)
     a, b = high * glass[0], high * glass[1]
-    pane(r, x0 + 0.13, a, x1 - 0.13, b, seed=seed)
+    pane(r, x0 + 0.13, a, x1 - 0.13, b, seed=seed, lights=False)
     dressing(r, "curtain", x0 + 0.13, a, x1 - 0.13, b)
     r.raised(x0 + 0.10, a - 0.03, x1 - 0.10, b + 0.03, 0.03, sunk=True, lit=lit, dark=dark)
     mid = (x0 + x1) / 2
@@ -1362,7 +1472,10 @@ class Front(Skin):
             self.room_end(right[1], x1, FL, high, front, way="north")
         self.room_end(x0, x1, high, top, front, way="north")
         c = min(iw.mw, front - back)
-        self.west(back, front, FL, high, a - lap, iw.uv(0, 0, c, iw.mh))
+        if west and a - left[0] < 0.05:                      # (no window that side: its back is plaster)
+            self.west(back, front, FL, high, a - lap, self.plaster())
+        else:
+            self.west(back, front, FL, high, a - lap, iw.uv(0, 0, c, iw.mh))
         self.east(back, front, FL, high, b + lap, iw.uv(0, 0, c, iw.mh))
         over = any(w["o"][1] > 1.5 and abs(w["o"][2] - back) < 0.1 for w in self.windows)       # glass over the door as well
         if not over:
@@ -2018,6 +2131,8 @@ def far_shop(k, name, high, para, wall, notes, faces=1, crest=None, jut=0.35, li
     strip = put(strip, "plain")
     png = os.path.join(ROOT, ".test", name + "_sheet.png")
     s.save(png)
+    if hasattr(k.sheet, "lit"):
+        write_lit(name, size, far_lit(k, k.sheet.lit, para, [("south", pics[0].rect)] + ([("east", pics[2].rect)] if faces == 2 else [])))
     at = [q.uv() for q in pics]
 
     def colour(i):
@@ -2127,12 +2242,13 @@ def fill_in(solid, x0, x1, y0, y1, thick):
 NOW_GLASS = False                                            # what the next Front is
 
 
-def build_set(base, depths, paint, shape, wall, wall_names, high, para, notes, strength=0.58, far=None, tail="", mirror=False, west=False, block=None):
+def build_set(base, depths, paint, shape, wall, wall_names, high, para, notes, strength=0.58, far=None, tail="", mirror=False, west=False, block=None, own=None):
     """Everything one front is: for each depth the shop and its far version, painted and see-through (KINDS).
     west: the old model has its side street on the west already: the shape is made the first way round and turned over, the
-    solid is left as it is. block: (x0, x1, y0, y1, thick), a doorway in the back wall that is shut, in the solid too."""
+    solid is left as it is. block: (x0, x1, y0, y1, thick), a doorway in the back wall that is shut, in the solid too.
+    own: the image's name, where one depth has a painting of its own."""
     global NOW_GLASS
-    name0 = base + tail + "_painted"
+    name0 = own or base + tail + "_painted"
     png = os.path.join(ART, "data", name0 + "_sheet.png")
     p, sheet = paint()
     sheet.save(png)
@@ -2182,6 +2298,7 @@ def build_set(base, depths, paint, shape, wall, wall_names, high, para, notes, s
                     say += " Window goods: UV %s, UV2 %s, third UV %s." % tuple(SETS[(first + i) % 3] for i in range(3))
             solid.name = "solid-colonly"
             op.export_painted(name, ROOT, say)
+            write_lit(name, (sheet.w, sheet.h), *lit_of(p, sheet, glass))
             print("OC_BUILD   outside %d, inside %d, glass %d" % (2 * inner, 2 * (len(k.quads) - inner), 2 * len(k.panes)))
             far_shop(copy.copy(seen), name + "_far", high, para, factor, "Far version of %s." % name, mirror=mirror, **(far or {}))
     NOW_GLASS = False
