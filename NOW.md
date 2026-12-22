@@ -22,7 +22,6 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 **Escalation** (walaby, 2026-12-20 00:18: "Yes"). A red that fails twice for a technical reason moves up a model (Sonnet to Opus, or Codex's Astra High), or after one failure that shows it crosses systems. A blocked import or a refused tool is not a failure: the blocker is fixed first.
 
 ## In hand
-- Mac 4 · item 818: (red) The bus does not drive into the car in front — Mac (`core/` bus and traffic driving; check `bu ... · the files its item names · since 2026-12-22 11:17
 - Mac 3 · item 809: (play fault) Continued, run 3 (Dave, 2026-12-22, by message to Mark; Codex, Crucible row 743, on 127 ... · the files its item names · since 2026-12-22 11:33
 - Mac 6 · item 808: A lift you walk through: in on one side, out on the other — Mac (`core/blocks/lift.gd`, after 797). ... · the files its item names · since 2026-12-22 11:47
 - Mac 5 · item 813: Continued, run 2 (Codex, Crucible row 780, on 6df95ad79): an empty route passes. Keep Gully's 16 ste ... · the files its item names · since 2026-12-22 11:48
