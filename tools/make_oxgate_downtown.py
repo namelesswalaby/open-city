@@ -6,7 +6,7 @@ apart. What a drawing leaves open is one short table a piece below: which house,
 is in the shops. No two rows are alike, on purpose (walaby, 2026-12-22, on symmetry).
 
     python tools/make_oxgate_downtown.py        writes the squares and their checks: OXGATE_DOWNTOWN: PASS or FAIL
-    --break=lot | overlap | alley | cars | twin | row | door | cell | dark | next       made faults: each must FAIL, and nothing is written
+    --break=lot | overlap | alley | cars | twin | row | door | cell | dark | next | gap       made faults: each must FAIL, and nothing is written
 
 tools/make_region.py puts new squares on the map: run it first, then this (a painting is chosen by what its neighbours wear). The names
 over the shops are art/oxgate_downtown_signs.py's, from the ROWS here. To add a piece: its squares in SQUARES, its table, and
@@ -17,6 +17,7 @@ drawings' alleys run down the middle, where the game stands a street lamp at eac
 step aside, behind the shops the whole alley lies to one side.
 """
 import json
+import math
 import os
 import sys
 
@@ -32,8 +33,8 @@ LOT, KERB, KIT = M.LOT, M.KERB, M.KIT
 CARS_MOST = 6
 NEXT_DOOR = 24.0                                            # m: these lots are 19.5 m wide, so tools/oxgate_painted.py is to look this far for the house next door
 # Not painted yet, or not made: change the name here when a painter has finished one, and run this again.
-STAND_INS = {"park fence": "hedge",                         # wanted: an iron fence, about 5 m a piece
-             "fire stair": None}                            # wanted: an outside stair for the rentals' side; none until then
+STAND_INS = {"fire stair": None}                            # none: kit_fire_stair_3_painted lands where these houses have no door, and its upper flight crosses their windows
+NO_WINDOWS = ("vacant", "kit_bay_row", "kit_alley_garage_", "kit_iron_", "kit_shed_", "kit_raised_bed", "kit_compost_bins")      # painted, with nothing to light (tools/make_painted_json.py's DARK)
 
 # ---- (1) the big old houses, north: Court Street to Poplar, Sixth to Eighth ----
 # A row, west to east: (B brick or F frame, metres off the lot's middle, its lawn's depth, its carriage house off the lot's
@@ -57,6 +58,42 @@ BIG = {
                 "s": [("F", -0.6, 7.6, 4.4, ""), ("F", 1.4, 5.9, -5.2, "mail bikes"), ("B", 0.1, 6.9, 4.7, "yard_b"), ("B", -0.8, 8.0, -4.4, "pad grass")]},
 }
 PARK = (-71, 82)
+# The same, south: Poplar to Oak. Which house and which painting (a, b, c) is the lot sheet's, already told apart from its
+# neighbours, so the painter leaves these as they are; how far each stands off its lot's middle and off the street is mine.
+BIG_SOUTH = {
+    (-72, 83): {"mouths": (1, -1), "trees": [(-20.4, -35.2, 9.5), (0.4, -36.6, 7.5), (20.2, -34.0, 11.0), (-19.2, 34.2, 8.5), (1.2, 36.2, 12.0), (-37.6, -12.0, 9.0)],
+                "n": [("Bc", 0.6, 7.4, 4.6, "yard_b"), ("Ba", -1.0, 8.1, 4.4, "pad2 bikes"), ("Fc", 1.3, 6.2, -4.7, ""), ("Fb", -0.5, 7.7, -5.2, "mail couch")],
+                "s": [("Bb", 1.0, 6.7, 4.4, ""), ("Fc", 0.4, 8.0, 4.9, "pad mail"), ("Bb", -1.2, 7.1, 4.5, "yard_a"), ("Fc", 0.8, 6.0, -5.2, "bikes grass")]},
+    (-71, 83): {"mouths": (-1, -1), "trees": [(-19.6, -36.4, 11.5), (19.0, -35.0, 8.0), (-20.8, 36.0, 7.5), (0.2, 33.8, 10.5), (20.6, 36.6, 9.0)],
+                "n": [("Ba", -0.7, 7.9, 4.9, "bikes mail"), ("Fb", 1.4, 6.4, -4.4, "yard_c"), ("Ba", 0.3, 7.0, 5.1, "pad couch grass"), ("Bb", -1.1, 8.2, -4.7, "")],
+                "s": [("Fa", 0.9, 6.9, 5.3, "pad2 mail"), ("Bb", -0.4, 7.8, 4.4, "yard_a"), ("Ba", -1.3, 6.1, -4.8, "bikes"), ("Fb", 1.1, 7.3, -5.0, "yard_b")]},
+    (-70, 83): {"mouths": (-1, 1), "trees": [(-20.0, -34.6, 8.0), (1.0, -36.0, 12.0), (-0.8, 35.4, 9.0), (19.8, 34.4, 11.0), (37.4, 13.0, 7.5)],
+                "n": [("Fb", 1.2, 6.6, 4.8, ""), ("Ba", 0.5, 7.5, -5.2, "mail pad"), ("Bb", -0.9, 8.0, -4.5, "yard_a"), ("Fb", 0.7, 5.9, 4.4, "couch bikes")],
+                "s": [("Fb", -0.6, 7.6, -5.1, ""), ("Ba", 1.0, 6.3, 5.4, "pad2 bikes"), ("Fb", -1.4, 7.2, 4.6, "yard_c"), ("Bc", 0.2, 8.1, -4.3, "mail grass")]},
+}
+# And the older porch houses, Oak to Maple, six to a side on 13 m lots: (4 foursquare, B bungalow or F farmhouse with its
+# painting, off the lot's middle, its lawn's depth, its garage's middle off the lot's or None, what else is in the yard).
+# yard_a..c, pad (tarmac for a car: a lot with no garage), shed, bed (vegetables), compost, bikes, grass, sale (a yard sale on the lawn).
+PORCH = {
+    (-72, 84): {"mouths": (-1, 1), "trees": [(-26.2, -36.4, 7.0), (12.6, -35.8, 9.5), (-13.4, 36.2, 8.5), (26.6, 35.0, 6.5), (-1.1, 36.8, 10.0)],
+                "n": [("Fa", 0.4, 6.3, None, ""), ("Bc", -0.5, 5.6, 2.4, "bed"), ("4a", 0.2, 6.6, 2.8, ""), ("Fa", 0.6, 5.2, None, "pad"), ("Bc", -0.2, 6.0, 2.6, "shed"), ("4a", 0.5, 5.4, 2.3, "bikes")],
+                "s": [("Ba", -0.3, 5.9, 2.7, ""), ("4a", 0.5, 6.4, 2.2, "compost"), ("4c", -0.4, 5.3, 2.5, "bikes"), ("Fb", 0.3, 6.1, None, "pad grass"), ("Fa", -0.6, 5.0, None, "yard_c"), ("Bc", 0.1, 6.7, 2.9, "bed")]},
+    (-71, 84): {"mouths": (-1, 1), "trees": [(-13.0, -36.0, 9.0), (26.0, -36.6, 7.5), (-26.6, 35.4, 10.5), (13.4, 36.4, 6.5)],
+                "n": [("Fb", -0.4, 5.5, None, ""), ("4c", 0.6, 6.2, 2.5, ""), ("Bc", 0.1, 5.1, 2.8, "shed"), ("Fb", -0.6, 6.5, None, "pad"), ("4c", 0.3, 5.8, 2.2, "bed"), ("Bb", -0.1, 6.6, 2.6, "sale")],
+                "s": [("Fb", 0.5, 6.0, None, "pad2"), ("4a", -0.2, 5.4, 2.6, "bikes"), ("4b", 0.4, 6.6, 2.3, ""), ("Ba", -0.5, 5.7, 2.9, "compost"), ("4c", 0.2, 5.1, 2.4, "shed"), ("Bb", 0.6, 6.3, 2.7, "")]},
+    (-70, 84): {"mouths": (1, -1), "trees": [(-26.0, -35.4, 8.0), (0.4, -36.8, 10.0), (13.2, -36.2, 6.5), (-0.6, 35.6, 7.5), (26.2, 36.6, 9.5), (37.8, -11.0, 7.0)],
+                "n": [("Fb", 0.2, 5.8, None, "yard_c"), ("Ba", -0.6, 6.4, 2.9, "bed"), ("Bc", 0.5, 5.0, 2.3, ""), ("4a", -0.3, 6.1, 2.6, "bikes"), ("4b", 0.4, 5.6, 2.8, "shed"), ("Fa", -0.5, 6.7, None, "pad grass")],
+                "s": [("4b", -0.5, 5.2, 2.4, "bikes"), ("Fa", 0.3, 6.5, None, "yard_a"), ("Bc", 0.6, 5.9, 2.7, ""), ("4c", -0.1, 5.5, 2.2, "compost"), ("Fa", 0.5, 6.2, None, "pad"), ("Bc", -0.4, 5.3, 2.8, "bed")]},
+}
+PORCH_HOUSE = {"4": ("kit_foursquare_painted", 8.52, 6.96, 10.1, 1.95), "B": ("kit_bungalow_painted", 7.02, 7.47, 7.7, 0.0), "F": ("kit_farmhouse_painted", 6.89, 7.06, 10.7, 0.0)}      # as HOUSE
+GARAGE = ("kit_alley_garage_1_painted", 3.5, 3.9)
+NEIGHBORS = ["a glass blower and his mother-in-law", "a night nurse, asleep until two", "a family of five and one bathroom", "a retired conductor who still counts the cars", "two sisters who do not speak", "a school bus driver",
+             "the man who fixes everyone's mower", "a choir director with a drum kit", "newlyweds, still on the first can of paint", "a mail carrier who walks for fun", "four students and a snake", "a widow with the best tomatoes on Maple",
+             "a machinist and three hounds", "a family saving for a bigger one", "the substitute teacher everybody had", "a baker, up at three"]
+# The park's iron fence, in 5 m pieces: a gate at each walk, a slanted piece across each corner, and no gap
+# (the four lines and the five gates' middles were worked out together for that).
+FENCE = {"n": (-38.212, [-20.58]), "s": (37.88, [15.905]), "e": (38.242, [-0.888]), "w": (-37.917, [5.557, 25.557])}
+PIECE = 5.0
 HOUSE = {"B": ("kit_victorian_brick", 8.9, 8.7, 12.6, 0.0), "F": ("kit_victorian_frame", 8.4, 9.2, 13.1, -0.8)}      # to its front, to its back, how high, its steps off its middle
 COUCH = {"B": (-3.2, 5.6), "F": (-3.4, 6.3)}                 # on the porch, clear of the steps
 CARRIAGE = ("kit_carriage_house", 4.9, 4.4, 8.2)
@@ -90,12 +127,18 @@ LOT_CARS = {(-79, 81): ([(0, 3, 1, 1), (1, 17, 4, 0), (3, 8, 0, 0)], [(0, 14, 2,
 LOT_TREES = {(-79, 81): [(-36.4, -6.0, 6.0), (36.2, -21.0, 7.5), (-14.0, 4.2, 8.0), (9.5, 4.0, 9.5), (-30.0, 34.6, 7.0), (-12.0, 33.4, 9.0), (21.5, 35.0, 6.5)],
              (-78, 82): [(-33.0, -34.0, 9.5), (4.0, -35.2, 7.0), (26.0, -33.6, 8.5), (-8.0, -4.2, 7.5), (22.5, -4.0, 9.0), (36.2, 21.0, 6.5), (-35.0, 36.4, 5.5)]}
 YARD_CARS = {(-80, 81): [(-12.0, 2), (17.6, 1)], (-78, 81): [(-20.0, 0), (6.6, 4), (24.8, 3)], (-80, 82): [(20.4, 5)], (-79, 82): [(-26.2, 1), (11.0, 2)]}      # behind the shops: (along the alley, colour)
-STREET_TREES = {(-72, 81): "n-29 n8 s-6 s31", (-71, 81): "n-12 n27 s-31 s5", (-70, 81): "n-34 n-1 n19 s-22 s14", (-72, 82): "n-17 n33 s-35 s2", (-70, 82): "n-8 n30 s-15 s24", PARK: "n-26 n13 s-9 s29",
+STREET_TREES = {(-72, 83): "n-30 n5 s-14 s25", (-71, 83): "n-7 n36 s-34 s-2 s17", (-70, 83): "n-24 n11 s-10 s32", (-72, 84): "n-19 n16 s-27 s9", (-71, 84): "n-31 n-3 n23 s-16 s34", (-70, 84): "n-10 n29 s-33 s4",
+                (-72, 81): "n-29 n8 s-6 s31", (-71, 81): "n-12 n27 s-31 s5", (-70, 81): "n-34 n-1 n19 s-22 s14", (-72, 82): "n-17 n33 s-35 s2", (-70, 82): "n-8 n30 s-15 s24", PARK: "n-26 n13 s-9 s29",
                 (-80, 81): "n-25 n2.5 s-9 s22", (-78, 81): "n9.5 n28 s-20.5 s31", (-80, 82): "n-37.5 n-8.8 n19 s-16 s17", (-79, 82): "n-32 n0 s-14.5 s7.5", (-79, 81): "n-33 n6 n30 s-18 s12", (-78, 82): "n-14 n23 s-30 s3 s33"}
 STREETS_X = {-80: ("Water", "First"), -79: ("First", "Second"), -78: ("Second", "Third"), -72: ("Sixth", "College"), -71: ("College", "Seventh"), -70: ("Seventh", "Eighth")}
-STREETS_Z = {81: ("Court", "Walnut"), 82: ("Walnut", "Poplar")}
+STREETS_Z = {81: ("Court", "Walnut"), 82: ("Walnut", "Poplar"), 83: ("Poplar", "Oak"), 84: ("Oak", "Maple")}
 SQUARES = {"oxgate_big_%d_%d" % (-i, j): (i, j) for i, j in list(BIG) + [PARK]}
 SQUARES.update({"oxgate_court_%d_%d" % (-i, j): (i, j) for i, j in sorted(SIDE) + sorted(LOTS)})
+SQUARES.update({"oxgate_big_%d_%d" % (-i, j): (i, j) for i, j in BIG_SOUTH})      # (a new piece goes last: a square's trees are numbered by its place here)
+SQUARES.update({"oxgate_porch_%d_%d" % (-i, j): (i, j) for i, j in PORCH})
+BIG.update(BIG_SOUTH)
+OURS = ("oxgate_big_", "oxgate_court_", "oxgate_porch_")
+GIVEN = set(BIG_SOUTH) | set(PORCH)                         # squares whose paintings are in the table: tools/oxgate_painted.py keeps them
 
 
 def cells():
@@ -107,7 +150,7 @@ def drawn(at):
     """The drawing's houses on a square: {side: [(its middle, "mansion" or "rental") west to east]}."""
     out = {"n": [], "s": []}
     for b in Q._layout_plain()["buildings"]:
-        if b["use"] in ("mansion", "rental", "church"):
+        if b["use"] in ("mansion", "rental", "church", "house"):
             x, z = Q.D.centroid(b["poly"])
             x, z = x - at[0] * 100, z - at[1] * 100
             if abs(x) < 50 and abs(z) < 50:
@@ -115,8 +158,13 @@ def drawn(at):
     return {k: sorted(v) for k, v in out.items()}
 
 
+def look(kind, g):
+    """The painting a table's row names: "Bc" is the brick house's third; "B" is left to the painter."""
+    return g if len(kind) == 1 else (g if "_painted" in g else g + "_painted") + ("" if kind[1] == "a" else "_" + kind[1])
+
+
 def new():
-    return {"paint": [], "buildings": [], "extras": [], "bays": [], "cars": [], "trees": [], "things": [], "lamps": [], "props": [], "signs": [], "alley": None, "doors": []}
+    return {"gates": [], "paint": [], "buildings": [], "extras": [], "bays": [], "cars": [], "trees": [], "things": [], "lamps": [], "props": [], "signs": [], "alley": None, "doors": []}
 
 
 def big_square(at):
@@ -145,7 +193,8 @@ def big_square(at):
             extra, rental = extra.split(), plan[side][k][1] == "rental"
             lot = -29.25 + 19.5 * k
             x = lot + dx + (9.0 if BREAK == "overlap" and at == (-71, 81) and no == 2 else 0.0)
-            g, front, behind, high, step = HOUSE[kind]
+            g, front, behind, high, step = HOUSE[kind[0]]
+            g = look(kind, g)
             z = s * (LOT - lawn - front)
             flats = 3 + (no * 7 + at[0] + at[1]) % 4
             about = "%d flats, %d doorbells" % (flats, flats + 1) if rental else FAMILY[(no * 3 + at[0] * 5 + at[1]) % len(FAMILY)]
@@ -153,7 +202,7 @@ def big_square(at):
             q["doors"].append(("Home%d" % no, x + s * step, s))
             lay("Path%d" % no, x + s * step - .7, s * (LOT - lawn - .3), x + s * step + .7, s * LOT, M.WALK)
             cz = s * (3.1 + .4 + CARRIAGE[1] - (3.0 if BREAK == "alley" and at == (-70, 81) and no == 3 else 0.0))
-            q["buildings"].append(("Carriage%d" % no, CARRIAGE[0], lot + cdx, cz, "s" if side == "n" else "n", {"pad": "flats", "height": CARRIAGE[3], "front": CARRIAGE[1], "about": "carriage house"}))
+            q["buildings"].append(("Carriage%d" % no, CARRIAGE[0] + ("_painted" + "_b" * ((k + (s > 0)) % 2) if at in GIVEN else ""), lot + cdx, cz, "s" if side == "n" else "n", {"pad": "flats", "height": CARRIAGE[3], "front": CARRIAGE[1], "about": "carriage house"}))
             lay("Apron%d" % no, lot + cdx - 2.2, s * 3.1, lot + cdx + 2.2, s * 3.8, M.ASPHALT)
             way = 1 if cdx > 0 else -1
             back = lot + way * (abs(cdx) - 4.8) / 2
@@ -171,12 +220,85 @@ def big_square(at):
                 elif e == "mail":
                     q["extras"].append(("Mail%d" % no, "kit_mailbox_cluster", x + s * step + 2.3, s * (LOT - .9), side))
                 elif e == "couch":
-                    cx, cy = COUCH[kind]
-                    q["props"].append(("Couch%d" % no, "base:sofa", x + s * cx, z + s * cy, side, 1.3, kind))
+                    cx, cy = COUCH[kind[0]]
+                    q["props"].append(("Couch%d" % no, "base:sofa", x + s * cx, z + s * cy, side, 1.3, kind[0]))
                 elif e == "grass":
                     q["cars"].append((x - 4.2, s * (LOT - 2.4), "e", (no + at[0]) % 6))
     q["trees"] = list(T["trees"])
     return q
+
+
+def porch_square(at):
+    """A square of the older porch houses: six to a side, a garage on the alley where the drawing has one."""
+    q, T = new(), PORCH[at]
+    lay = lambda n, x0, z0, x1, z1, c: q["paint"].append((n, min(x0, x1), min(z0, z1), max(x0, x1), max(z0, z1), c))
+    west, east = (m * 3.8 for m in T["mouths"])
+    lay("Alley", -36, -3.1, 36, 3.1, M.ASPHALT)
+    for n, s, m in (("West", -1, west), ("East", 1, east)):
+        lay("Mouth" + n, s * 36, m - 3, s * KERB, m + 3, M.ASPHALT)
+        lay("Turn" + n, s * 33, min(-3.1, m - 3), s * 38, max(3.1, m + 3), M.ASPHALT)
+    q["alley"] = [[-45.0, west], [-37.0, west], [-31.0, 0.0], [31.0, 0.0], [37.0, east], [45.0, east]]
+    no = 0
+    for side, s in (("n", -1), ("s", 1)):
+        for k, (kind, dx, lawn, gdx, extra) in enumerate(T[side]):
+            no += 1
+            extra, lot = extra.split(), -32.5 + 13.0 * k
+            g, front, behind, high, step = PORCH_HOUSE[kind[0]]
+            x, z = lot + dx, s * (LOT - lawn - front)
+            door = x + s * step
+            q["buildings"].append(("Home%d" % no, look(kind, g), x, z, side, {"pad": "flats", "height": high, "walk_in": True, "front": front, "about": NEIGHBORS[(no * 5 + at[0]) % len(NEIGHBORS)], "homes": 1}))
+            q["doors"].append(("Home%d" % no, door, s))
+            lay("Path%d" % no, door - .6, s * (LOT - lawn - .3), door + .6, s * LOT, M.WALK)
+            if gdx is not None:
+                near = 7.2 if k == 5 and s == T["mouths"][1] else 4.1      # (the last one by the alley's mouth stands back: the lane swings past it)
+                q["buildings"].append(("Garage%d" % no, GARAGE[0] + "_b" * ((k + (s > 0)) % 2), lot + gdx, s * (near + GARAGE[1]), "s" if side == "n" else "n", {"pad": "flats", "height": GARAGE[2], "front": GARAGE[1], "about": "garage"}))
+                lay("Apron%d" % no, lot + gdx - 1.8, s * 3.1, lot + gdx + 1.8, s * (near + .2), M.ASPHALT)
+                lay("Back%d" % no, lot - 1.1, s * 3.1, lot - .1, s * (LOT - lawn - front - behind + .3), M.WALK)
+            for e in extra:
+                if e.startswith("yard"):
+                    q["extras"].append(("Yard%d" % no, "kit_back" + e, lot + 1.6, s * 9.0, side))
+                elif e in ("pad", "pad2"):
+                    lay("Pad%d" % no, lot - 3.0, s * 3.1, lot + 3.0, s * 8.8, M.ASPHALT)
+                    for c in range(1 if e == "pad" else 2):
+                        q["cars"].append((lot + (1.5 if c else -1.4), s * 5.9, side if c else ("s" if side == "n" else "n"), (no * 5 + c * 2 + at[0]) % 6))
+                elif e == "grass":
+                    q["cars"].append((x - 4.0, s * (LOT - 2.2), "e", (no + at[0]) % 6))
+                elif e == "sale":
+                    q["extras"].append(("Sale%d" % no, "kit_yard_sale", x - 3.6, s * (LOT - 2.6), side))
+                else:
+                    m, ex, ez = {"shed": ("kit_shed_painted" + "_b" * (no % 2), 3.7, 6.6), "bed": ("kit_raised_bed_painted", 3.5, 9.2), "compost": ("kit_compost_bins_painted", 3.7, 5.0), "bikes": ("kit_bike_rack", 3.6, 12.6)}[e]
+                    q["extras"].append((e.capitalize() + str(no), m, lot - ex, s * ez, "ns"[side == "n"] if e == "shed" else side))
+    q["trees"] = list(T["trees"])
+    return q
+
+
+def fence(q):
+    """The park's fence and gates; the slanted pieces join the ends the straight runs leave."""
+    at = lambda f, a: (a, FENCE[f][0]) if f in "ns" else (FENCE[f][0], a)
+    ends, no = {}, [0]
+
+    def piece(a, b):
+        no[0] += 1
+        q["extras"].append(("Fence%d" % no[0], "kit_iron_fence_5_painted", (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, round(math.degrees(math.atan2(a[1] - b[1], b[0] - a[0])), 3)))
+        q["gates"].append((a, b))
+    edge = {"n": ("w", "e"), "s": ("w", "e"), "w": ("n", "s"), "e": ("n", "s")}
+    for f, (_, gates) in FENCE.items():
+        low, high = (FENCE[e][0] for e in edge[f])
+        for k, g in enumerate(gates):
+            q["extras"].append(("Gate%s%d" % (f.upper(), k + 1), "kit_iron_gate_painted", *at(f, g), f))
+        for k in range(len(gates) - 1):                     # between two gates
+            for i in range(round((gates[k + 1] - gates[k] - PIECE) / PIECE)):
+                piece(at(f, gates[k] + PIECE * (i + .5)), at(f, gates[k] + PIECE * (i + 1.5)))
+        for end, start, way in ((low, gates[0] - PIECE / 2, -1), (high, gates[-1] + PIECE / 2, 1)):
+            n = int((abs(end - start) - .8) // PIECE)
+            for i in range(n):
+                a, b = at(f, start + way * PIECE * i), at(f, start + way * PIECE * (i + 1))
+                piece(*((a, b) if way > 0 else (b, a)))
+            ends[(f, edge[f][way > 0])] = at(f, start + way * PIECE * n)
+    for a, b in (("n", "w"), ("n", "e"), ("s", "w"), ("s", "e")):
+        piece(ends[(a, b)], ends[(b, a)])
+    if BREAK == "gap":
+        q["gates"].pop(20)
 
 
 def park():
@@ -191,10 +313,7 @@ def park():
     lay("Short", -21.0, 6.4, -18.9, 26.0)
     lay("ToCollege", -39.0, 23.8, -21.0, 26.0)
     q["buildings"].append(("Bandstand", "kit_bandstand", 10.6, 2.6, "w", {"pad": "shops", "height": 7.8, "about": "The bandstand"}))
-    for k, (x, z, f) in enumerate(((-16.6, -39.0, "n"), (-23.0, -39.0, "n"), (12.0, 39.0, "s"), (18.8, 39.0, "s"), (39.0, -4.4, "e"), (39.0, 3.6, "e"), (-39.0, 1.2, "w"), (-39.0, 9.2, "w"))):
-        far = {"n": (0, 1), "s": (0, -1), "e": (-1, 0), "w": (1, 0)}[f]
-        along = 1.9 * (1 if k in (0, 3, 5, 7) else -1)      # each piece stands off the walk it is beside
-        q["extras"].append(("Fence%d" % (k + 1), STAND_INS["park fence"], x + far[0] * .8 + (along if f in "ns" else 0), z + far[1] * .8 + (along if f in "ew" else 0), f))
+    fence(q)
     q["things"] = [["base:bench", -16.9, -14.0, -90], ["base:bench", -22.7, 15.5, 90], ["base:bench", 4.6, 12.1, 180], ["base:bench", 21.4, -3.3, 0], ["base:bench", 27.0, 2.4, 180], ["base:bin", -17.2, 2.6, 0], ["base:bin", 18.4, 12.0, 0]]
     q["lamps"] = [(-17.6, 8.0, 180), (20.6, 10.6, -90), (-22.2, -24.0, 90)]
     q["trees"] = [(-32.0, -31.0, 13.0), (-11.0, -33.0, 11.0), (3.5, -27.0, 14.0), (17.0, -34.5, 10.0), (31.0, -26.0, 12.5), (-30.5, -13.5, 12.0), (-8.5, -15.5, 13.5), (15.0, -16.5, 9.0), (34.0, -10.5, 11.0), (-31.5, 14.5, 10.5),
@@ -280,7 +399,7 @@ def lot_square(at):
 
 def square(nm):
     at = SQUARES[nm]
-    q = big_square(at) if at in BIG else park() if at == PARK else court_square(at) if at in SIDE else lot_square(at)
+    q = big_square(at) if at in BIG else porch_square(at) if at in PORCH else park() if at == PARK else court_square(at) if at in SIDE else lot_square(at)
     def aside(x, s):                                        # the nearest place to x on that pavement that is before no door
         return next(v for d in range(40) for v in (x + d * .4, x - d * .4) if abs(v) < 39.5 and all(abs(v - dx) > 2.0 for _, dx, side in q["doors"] if side == s))
     for w in STREET_TREES[at].split():
@@ -294,6 +413,20 @@ def square(nm):
     return q
 
 
+def before(e, out):
+    """The place `out` metres in front of something."""
+    dx, dz = {"n": (0, -1), "s": (0, 1), "e": (1, 0), "w": (-1, 0)}[e[4]]
+    return [round(e[2] + dx * out, 2), round(e[3] + dz * out, 2)]
+
+
+def put(f, x, z):
+    """Where something stands: f is the side it looks to, or how many degrees it is turned."""
+    if isinstance(f, str):
+        return M.put(f, x, z)
+    c, n = math.cos(math.radians(f)), math.sin(math.radians(f))
+    return "transform = Transform3D(%s, 0, %s, 0, 1, 0, %s, 0, %s, %s, 0, %s)" % tuple(round(v, 5) + 0.0 for v in (c, n, -n, c, x, z))
+
+
 def write(nm, q):
     at = SQUARES[nm]
     num = lambda v: ("%.3f" % v).rstrip("0").rstrip(".") if isinstance(v, float) else str(v)
@@ -304,18 +437,21 @@ def write(nm, q):
     o = ['[gd_scene format=3]', ''] + ['[ext_resource type="Script" path="res://core/blocks/%s.gd" id="%s"]' % (s, s) for s in used]
     o += ['[ext_resource type="PackedScene" path="res://mods/base/models/%s.glb" id="%s"]' % (g, g) for g in glbs]
     holds = [sum(b[0].startswith(p) for b in q["buildings"]) for p in ("Shop", "Home", "Carriage", "Church")]
+    garages = sum(b[0].startswith("Garage") for b in q["buildings"])
+    holds += [garages] if garages else []
     o += ['', '[node name="%s" type="Node3D"]' % nm, 'script = ExtResource("block")', 'title = "%s Street, Oxgate, %s to %s"' % ((STREETS_Z[at[1]][0],) + STREETS_X[at[0]]), 'ground_color = %s' % M.GRASS,
           'more = ' + json.dumps({"scatter": trees, "street_things": q["things"], "street_mix": False}),
           'metadata/_about = "A square of Oxgate\'s downtown (docs/towns/oxgate.md). Written by tools/make_oxgate_downtown.py: do not edit by hand."',
-          *(['metadata/next_door = %s' % NEXT_DOOR] if at in BIG else []),
-          'metadata/holds = %s' % holds, 'metadata/alley = %s' % json.dumps(q["alley"] or []), '', '[node name="Paint" type="Node3D" parent="."]', '']
+          *(['metadata/next_door = %s' % NEXT_DOOR] if at in BIG or at in PORCH else []),
+          *(['metadata/paintings = "given"'] if at in GIVEN else []),
+          'metadata/holds = %s' % holds, 'metadata/alley = %s' % json.dumps(q["alley"] or []), *(['metadata/gates = %s' % json.dumps([before(e, 3.6) + before(e, -4.0) for e in q["extras"] if e[0].startswith("Gate")])] if q["gates"] else []), '', '[node name="Paint" type="Node3D" parent="."]', '']
     for n, x0, z0, x1, z1, c in q["paint"]:
         o += ['[node name="%s" type="Node3D" parent="Paint"]' % n, M.put("s", (x0 + x1) / 2, (z0 + z1) / 2), 'script = ExtResource("paint")', 'size = Vector2(%s, %s)' % (round(x1 - x0, 2), round(z1 - z0, 2)), 'color = %s' % c, '']
     o += ['[node name="Buildings" type="Node3D" parent="."]', '']
     for n, g, x, z, f, meta in q["buildings"]:
         o += ['[node name="%s" parent="Buildings" instance=ExtResource("%s")]' % (n, g), M.put(f, x, z)] + ['metadata/%s = %s' % (k, say(v)) for k, v in meta.items()] + ['']
     for n, g, x, z, f in q["extras"]:
-        o += ['[node name="%s" parent="Buildings" instance=ExtResource("%s")]' % (n, g), M.put(f, x, z), 'metadata/pad = false', '']
+        o += ['[node name="%s" parent="Buildings" instance=ExtResource("%s")]' % (n, g), put(f, x, z), 'metadata/pad = false', '']
     for k, (g, f) in enumerate(q["signs"]):
         o += ['[node name="Signs%d" parent="Buildings" instance=ExtResource("%s")]' % (k + 1, g), M.put(f, 0, LOT if f == "s" else -LOT), 'metadata/pad = false', '']
     if q["bays"]:
@@ -333,37 +469,36 @@ def write(nm, q):
         o += ['[node name="%s" type="Node3D" parent="Vehicles"]' % n, M.put(f, x, z, y), 'script = ExtResource("spawn")', 'thing = "%s"' % thing, '']
     text = oxgate_painted.dress(nm, "\n".join(o))
     open(os.path.join(OUT, nm + ".tscn"), "w", encoding="utf-8", newline="\n").write(text)
-    was, now = oxgate_painted.cost(b[1] for b in oxgate_painted.buildings("\n".join(o))), oxgate_painted.cost(b[1] for b in oxgate_painted.buildings(text))
+    was, now = oxgate_painted.cost(oxgate_painted.kit_of(b[1]) for b in oxgate_painted.buildings("\n".join(o))), oxgate_painted.cost(b[1] for b in oxgate_painted.buildings(text))
     return was, now
 
 
 def box(g, x, z, f):
     """A model's outline on the ground where it stands: (x0, z0, x1, z1)."""
     lo, hi = oxgate_painted.model(g)["box"]
+    if not isinstance(f, str):
+        c, n = math.cos(math.radians(f)), math.sin(math.radians(f))
+        spots = [(x + c * a + n * b, z - n * a + c * b) for a in (lo[0], hi[0]) for b in (lo[2], hi[2])]
+        return min(p[0] for p in spots), min(p[1] for p in spots), max(p[0] for p in spots), max(p[1] for p in spots)
     a, b = {"s": ((lo[0], hi[0]), (lo[2], hi[2])), "n": ((-hi[0], -lo[0]), (-hi[2], -lo[2])), "e": ((lo[2], hi[2]), (-hi[0], -lo[0])), "w": ((-hi[2], -lo[2]), (lo[0], hi[0]))}[f]
     return x + a[0], z + b[0], x + a[1], z + b[1]
 
 
 def twins():
     """Houses next door to or straight across from one that wears the same painting, as the scenes are on disk; and how many pairs were looked at."""
-    homes, out, pairs = [], [], 0
+    homes, out = [], []
     for nm, at in SQUARES.items():
         for path, g, t, _ in oxgate_painted.buildings(oxgate_painted.read(nm)):
             if path.startswith("Buildings/Home"):
                 homes.append((at[0] * 100 + t[9], at[1] * 100 + t[11], t[8] > 0, g, "%s %s" % (nm, path[10:])))
     homes.sort()
-    if BREAK == "next":
-        i = next(i for i in range(1, len(homes)) if homes[i][0] - homes[i - 1][0] > 15 and homes[i][2] == homes[i - 1][2] and abs(homes[i][1] - homes[i - 1][1]) < 6)
-        homes[i] = homes[i][:3] + (homes[i - 1][3],) + homes[i][4:]
     for i, a in enumerate(homes):
         for b in homes[i + 1:]:
             dx, dz = b[0] - a[0], b[1] - a[1]
             faces = a[2] != b[2] and (dz > 0) == a[2] and abs(dz) < 55 and dx < 5
             if faces or (a[2] == b[2] and dx < NEXT_DOOR and abs(dz) < 6):
-                pairs += 1
-                if a[3] == b[3]:
-                    out.append((a[4], b[4], a[3]))
-    return out, pairs
+                out.append((a[4], b[4], a[3], a[3] if BREAK == "next" and not out else b[3]))
+    return [p[:3] for p in out if p[2] == p[3]], len(out)
 
 
 def check():
@@ -375,7 +510,7 @@ def check():
         if not good:
             bad.append(name)
     region = json.load(open(os.path.join(HERE, "..", "mods", "base", "maps", "region.json"), encoding="utf-8"))
-    on_map = {(str(c["block"])[5:], tuple(c["at"])) for c in region["cells"] if str(c.get("block", "")).startswith(("base:oxgate_big_", "base:oxgate_court_"))}
+    on_map = {(str(c["block"])[5:], tuple(c["at"])) for c in region["cells"] if str(c.get("block", "")).startswith(tuple("base:" + o for o in OURS))}
     ours = {(n, a) for n, a in SQUARES.items()} - ({("oxgate_court_79_81", (-79, 81))} if BREAK == "cell" else set())
     print("the map")
     ok("these squares and the map's are the same", on_map == ours, "%d" % len(ours) if on_map == ours else "%s: run tools/make_region.py" % sorted(n for n, _ in on_map ^ ours))
@@ -401,8 +536,19 @@ def check():
         shut = sorted({n for n, b in all_ for r in lanes if hit(b, r)})
         ok("the alley and the ways in are clear", not shut and (lanes or at == PARK), "%d pieces" % len(lanes) if not shut else "%s" % shut[:4])
         walks = [p for p in q["paint"] if p[0].startswith(("Path", "Back", "Passage", "FromCourt", "Long", "ToSeventh", "ToPoplar", "Short", "ToCollege", "Walk"))]
-        in_way = sorted({(n, p[0]) for n, b in all_ for p in walks if hit(b, p[1:5]) and not (n[:4] == "Home" or n in ("Church", "Bandstand"))})
+        in_way = sorted({(n, p[0]) for n, b in all_ for p in walks if hit(b, p[1:5]) and not (n[:4] == "Home" or n in ("Church", "Bandstand") or n[:4] == "Gate")})
         ok("the paths are clear", not in_way, "%d of them" % len(walks) if not in_way else "%s" % in_way[:4])
+        if at == PARK:                                      # shut all the way round but for its gates, and every walk that reaches the street goes through one
+            posts = [p for ab in q["gates"] for p in ab] + [(e[2] + (d if e[4] in "ns" else 0), e[3] + (d if e[4] in "ew" else 0)) for e in q["extras"] if e[0].startswith("Gate") for d in (-PIECE / 2, PIECE / 2)]
+            off = max([min(math.dist(a, b) for k, b in enumerate(posts) if k != i) for i, a in enumerate(posts)] + [abs(math.dist(a, b) - PIECE) for a, b in q["gates"]])
+            gates = [box(*e[1:]) for e in q["extras"] if e[0].startswith("Gate")]
+            out = [p for p in walks if max(abs(v) for v in p[1:5]) >= LOT]
+            def through(p, g):                              # the walk's end at the street lies inside this gate's opening
+                a = 0 if (g[2] - g[0]) > (g[3] - g[1]) else 1       # along x or along z
+                lo, hi, far = p[1 + a], p[3 + a], (g[1 - a] + g[3 - a]) / 2
+                return g[a] + .25 < lo and hi < g[a + 2] - .25 and (p[4 - a] >= LOT if far > 0 else p[2 - a] <= -LOT)
+            shut = [p[0] for p in out if not any(through(p, g) for g in gates)]
+            ok("the park's fence has no gap but its gates", off < .02 and not shut and len(out) == len(gates), "%d pieces, %d gates, the widest gap %.3f m" % (len(q["gates"]), len(gates), off) if not shut else "walks with no gate: %s" % shut)
         near = [(n, w) for n, x, s in q["doors"] for w, b in trunks + posts if b[1] * s > LOT - 6 and b[0] - 1.0 < x < b[2] + 1.0]
         ok("nothing stands before a door", not near, "%d doors" % len(q["doors"]) if not near else "%s" % near[:4])
         ok("at most %d parked cars" % CARS_MOST, len(q["cars"]) <= CARS_MOST, "%d" % len(q["cars"]))
@@ -429,6 +575,17 @@ def check():
                 lx, lz = (x - b[2]) * k, (z - b[3]) * k
                 on = [t for t in oxgate_painted.model(b[1])["solid"] if min(p[0] for p in t) < lx + .94 and max(p[0] for p in t) > lx - .94 and min(p[2] for p in t) < lz + .43 and max(p[2] for p in t) > lz - .43 and max(p[1] for p in t) > .95 and min(p[1] for p in t) < 1.8]
                 ok("%s stands free on the porch" % n, not on, "%d solid faces in its place" % len(on))
+        if at in PORCH:
+            plan, here = drawn(at), {sd: sorted(b[2] for b in q["buildings"] if b[0].startswith("Home") and b[4] == sd) for sd in "ns"}
+            off = [(sd, a) for sd in "ns" for a, b in zip(here[sd], plan[sd]) if abs(a - b[0]) > 1.0]
+            ok("the drawing's houses, on their lots", not off and all(len(here[sd]) == len(plan[sd]) == 6 for sd in "ns"), "12" if not off else "%s" % off)
+            want = [Q.D.centroid(b["poly"]) for b in Q._layout_plain()["buildings"] if b["use"] == "carriage"]
+            want = {(round(x - at[0] * 100, 1), z > at[1] * 100) for x, z in want if abs(x - at[0] * 100) < 50 and abs(z - at[1] * 100) < 50}
+            mine = [(b[2], b[3] > 0) for b in q["buildings"] if b[0].startswith("Garage")]
+            lost = [w for w in want if not any(abs(w[0] - m[0]) < 1.6 and w[1] == m[1] for m in mine)]
+            ok("a garage where the drawing has one", not lost and len(mine) == len(want), "%d" % len(mine) if not lost else "none at %s" % lost)
+            z = {round(abs(b[3]), 1) for b in q["buildings"] if b[0].startswith("Home")}
+            ok("no two sides alike, no row in line", [r[0][0] for r in PORCH[at]["n"]] != [r[0][0] for r in PORCH[at]["s"]] and len(z) >= 6, "%d depths" % len(z))
         if at in SIDE:
             for side in "ns":
                 r = shops(at, side)
@@ -450,7 +607,7 @@ def check():
     again = sorted(n for n, w in seen.items() if len(w) > 1 or n in mains)
     ok("no shop's name used twice, or on Main", not again, "%d names" % len(seen) if not again else "%s" % again)
     if not bad and not BREAK:
-        for piece, key in (("big houses", "oxgate_big"), ("Court Street", "oxgate_court")):
+        for piece, key in (("big houses", "oxgate_big"), ("porch houses", "oxgate_porch"), ("Court Street", "oxgate_court")):
             cost = [write(nm, q) for nm, q in made if nm.startswith(key)]
             mine = [q for nm, q in made if nm.startswith(key)]
             b = [b for q in mine for b in q["buildings"]]
@@ -461,7 +618,7 @@ def check():
         for n, why in oxgate_painted.LEFT.items():
             print("  not painted: %s, %s" % (n, why))
     if not bad:                                             # as the scenes are on disk: every painting's windows light at night, near and far
-        placed = {g for nm in SQUARES for _, g in [(0, b[1]) for b in oxgate_painted.buildings(oxgate_painted.read(nm))] if "_painted" in g and not any(d in g for d in ("vacant", "kit_bay_row"))}
+        placed = {g for nm in SQUARES for _, g in [(0, b[1]) for b in oxgate_painted.buildings(oxgate_painted.read(nm))] if "_painted" in g and not any(d in g for d in NO_WINDOWS)}
         listed = json.load(open(os.path.join(HERE, "..", "mods", "base", "painted.json"), encoding="utf-8"))["models"]
         if BREAK == "dark":
             listed.pop("kit_victorian_frame_painted_far")
