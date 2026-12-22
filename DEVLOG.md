@@ -78012,6 +78012,56 @@ Gully's only. **Version.** 0.1.761
 
 **Backlog.** Item 779's failures for the PC's look pass: the two night frontages above.
 
+## Iteration 774 (2026-12-21 19:30): The Wend's bend, Oxgate's island and the Wend Line to Port Accord, drawn and checked, design only (item 777)
+
+*Written by Claudia, on the Mac.*
+
+**What changed.**
+- `tools/plan_oxgate_wend.py` holds walaby's proposal of 2026-12-20 21:56 as data and checks.
+  - `python3 tools/make_town_plan.py oxgate_wend` draws it to `art/map/plan_oxgate_wend.svg`, in the style of the Oxgate drawings, with 11 numbered items.
+  - Its `inputs()` gives the lines in `region.json`'s shapes, read by nothing.
+- A new section in `docs/towns/oxgate.md` says how it was fitted, what is checked and the build order.
+- A new check, `plan_wend`, is in `tools/sweep.json`, its fault `--break=low_bridge`.
+- No game file changed: `region.json`, `make_region.py`, `make_map.py` and every block are untouched, and the version stays as it is.
+
+**The course, fitted to the signed drawings.**
+- The Wend, 180 m wide, leaves its present course south-west of Lowside, below the ferry. It runs 12.6 km south-west and passes the Crossroads 100 m off the built east-edge blocks. It bends west round the mall and the Victorian quarter, then south between the quarter and the flats.
+- The second channel is 120 m wide and keeps downtown's drawn bank at x −8140. It rings all six signed drawings, an island of 6.7 km². No channel fits round downtown alone: the works and the university stand 44 m and 75 m from it, so a ring round downtown would cut a signed drawing.
+- The Wend Line runs 10.9 km with no stops, from Union Station along the Wend's north-west bank and the present river's west bank, 450 m back, into Port Accord Yards. It never crosses the Wend. The ring road passes over it on its own bridge. The east-west motorway is to be carried over it, a change for the motorway's own section.
+
+**Verified.**
+- `python3 tools/check.py plan_wend` prints `PLAN_WEND: PASS`, 10 rules:
+  - 1,515 buildings and lots of the six drawings 20 m back from a bank;
+  - the old centre an island, all 340 downtown buildings on it;
+  - the hospital, its door (−6125, 7661), Station Street to the door and the fire lane at z 7775 all 20 m clear of water and track;
+  - the railway 20 m clear of buildings;
+  - the tightest curve 860 m (400 m allowed);
+  - grades no steeper than 1 in 100, level 300 m at both ends, 4 level crossings and no road met on a ramp;
+  - 18 bridges with their boat clearance (9 m on the Wend, 6 m on the channel);
+  - none of the map's blocks under water;
+  - all 6 sections it crosses in the build order;
+  - the 11 numbers on the map and in the legend.
+- The made faults fail for the intended reasons:
+  - `--break=plan_wend` (the railway's bridge 3 m too low): `boat clearance ... FAIL`.
+  - `--break=hospital` (a channel cut through the Crossroads): the setbacks, the hospital's access, the blocks under water and the grades all FAIL.
+- The checks caught real faults in the first drafts before the PASS:
+  - the Wend over 7 of the built Crossroads east-edge blocks and the ferry meet;
+  - the railway on the wrong bank;
+  - a 282 m curve at the Yards;
+  - two roads met on the railway's ramps;
+  - the motorway and river bridges' ramps with no room for the track under them.
+
+**Not verified.**
+- The map's land heights are not read: the banks are taken as 2 m above the water.
+- The road bridges' decks are set by the rule the check tests.
+- No road ramp lengths are worked out, and the draft-6 railroads' grades over their new bridges are not checked.
+- No picture of the drawing was looked at on the Mac: the previewer needed approval.
+- The load check was not run: no game script changed.
+
+**Backlog.**
+- The section order is for Gemini to slice: `oxgate`, `country_south_west` (most of the work, to be split), `inside_ring`, `ring`, `east_west`, `west`.
+- walaby's sign-off is owed before any of it is built.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-21 18:58 (his row 273 in the New Crucible), **Oxgate comes first, on every machine.** "marketing is developing material based on oxgate so that needs to be 100% of the development focus right now.  we will break away people to work on essential systems as needed.  full steam ahead on oxgate, open all heads on all machines." At 19:00 (row 275): "there were big map changes for the area discussed last night, were are we at on implementation?" The answer (row 278): none of it is built. The river past downtown, its bridges, two railroads and a union station are in the drawing he agreed on 2026-12-14 (`docs/towns/oxgate.md`); the island channel and the direct railway to Port Accord are his proposal of 2026-12-20, in NOW.md under Waiting. A drawing of both over today's map is proposed next. Which holds this lifts is Gemini's to rule.

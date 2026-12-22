@@ -331,6 +331,50 @@ The nearest corner is 3.1 km from the ring where it was 2.2, and downtown 7.5 km
 
 "I dont have a problem with some repeating houses because kit homes were and are still a thing", so long as they differ in colour. So a neighbourhood is a few kit-house models repeated (`art/kit_*.py`: bungalow, ranch, foursquare, farmhouse, and more to come), each copy given its own siding and roof colour from a list in a data file, some with a garage or a shed behind; the choice comes from the house's place, so the host and every guest see the same house on the same corner. The game already colours each copy of a repeated model this way for trees and boulders (`core/blocks/dress.gd`); doing it for a house's siding and roof alone is a builder's item, not yet queued. The kit's houses already name their siding, roof and trim apart, and Gemini's pack now holds every house to those names.
 
+## The Wend's bend, Oxgate's island and the Wend Line to Port Accord: draft 1, the drawing only (item 777; not signed off)
+
+walaby's proposal (2026-12-20 21:56): bring the Wend south-west from Lowside and fit Oxgate to its bend by the Crossroads and Gully's; a second channel leaves the Wend and rejoins it downstream, so the old centre sits on an island reached by bridges; an old railway follows the river's bends from Oxgate Union Station to Port Accord Yards with no stops. `art/map/plan_oxgate_wend.svg`, drawn by `python3 tools/make_town_plan.py oxgate_wend` from `tools/plan_oxgate_wend.py`; `python3 tools/plan_oxgate_wend.py` runs its checks (`PLAN_WEND: PASS`; in the sweep as `plan_wend`). Its numbers, 1 to 11, are its own. **Nothing in the game changes**: `region.json`, `make_region.py`, `make_map.py` and every block are untouched, and the lines' `inputs()` (a river's centre line and width, a line's run with its heights, in `region.json`'s shapes) is read by nothing until walaby signs this off.
+
+**How it was fitted.** The course is placed against the six signed detail drawings, not over them: every building and lot in all six stays dry and 20 m or more back from a bank. That decides the island. No channel fits between downtown and its neighbours (the works are 44 m from downtown across the second railroad, the university 75 m across the first), so a ring round downtown alone would cut a signed drawing. The ring goes round the outside of all six instead: the island is the old centre with the districts that grew round it, 6.7 km².
+
+- **The Wend** (1, 2), 180 m: it leaves its present course at (−840, 1450), south-west of Lowside and below the ferry, and runs south-west across the farms, 12.6 km. It comes down past the Crossroads 100 m off the game's built east-edge blocks (a first course 250 m further west drowned seven of them, `oxgate_edge_e1` to `e7`, and the ferry meet: the check found them). It bends west round the south of the mall and the Victorian quarter, then south between the quarter and the flats, and is met by the second channel before it leaves the map.
+- **The second channel** (3), 120 m, 6.5 km: it leaves the Wend at the bend's head, runs north of the old village (40 m off it), down the west side of downtown centred at x −8200, so its east bank is the x −8140 that the riverside park, the works and the flats were drawn to, and rejoins the Wend at the south.
+- **The Wend Line** (6), 10.9 km, no stops: from Union Station (−7270, 7540) north-east through the rail yards, over the channel at its mouth, then along the Wend's north-west bank 170 m from its centre, up the present river's west bank 450 m back, and into Port Accord Yards (−1690, −790). It never crosses the Wend itself. 450 m because the river's own road bridges stand only 4.8 m above the water and the track cannot pass under their ramps; that far back they meet it on the ground.
+- **Bridges** (5): 18. Three are the railway's: over the channel (8 m deck, 6 m for a launch); over `row_4_1`, which meets that bridge's ramp; and the east-west motorway carried over the line (11 m, 7 m for a train), a change to the motorway's own section. The ring road already passes over it at 17.5 m. Fifteen carry roads and the draft-6 railroads over the new water: 9 m clear on the Wend (a towboat), 6 m on the channel.
+- **Given up** (10): the present course below Lowside, and draft 6's northern reach.
+
+**Checked by script** (`PLAN_WEND`):
+- the six drawings' 1,515 buildings and lots 20 m back from a bank;
+- the old centre ringed by water, every downtown building on the island (a flood fill from the courthouse green that must not reach the frame);
+- the hospital, its door (−6125, 7661), Station Street from the highway's signal to that door, and the fire lane at z 7775, all 20 m clear of water and track;
+- the railway 20 m clear of every building;
+- curves no tighter than 400 m (the tightest is 860 m);
+- grades no steeper than 1 in 100, level for 300 m at both ends, and every road it meets either level with it or with room under (4 level crossings);
+- boat clearance under every bridge;
+- none of the map's blocks under the new water;
+- every map section it crosses listed in the build order;
+- the 11 numbers on the map and in the legend.
+
+**Made faults**: the railway's bridge 3 m too low (`--break=low_bridge`) fails the clearance; a channel cut through the Crossroads (`--break=hospital`) fails the setbacks, the hospital's access, the blocks under water and the grades.
+
+**Build order**, a section at a time, the water dug from its mouth upward so nothing is opened until what is below it is there (Gemini to slice):
+
+1. `oxgate`: the channel's north arm past the old village and its bridges, the smallest piece, where the bank and bridge rules are proved.
+2. `country_south_west`: the rest of the channel, the Wend's new course from its mouth up, every road bridge; then the line from the channel's mouth up the Wend's bank. Most of the work: it needs slicing.
+3. `inside_ring`: the Wend opened at Lowside and the present course below closed; the line up the west bank.
+4. `ring`: the line under the ring road's own bridge.
+5. `east_west`: the east-west motorway carried over the line.
+6. `west`: the line's last stretch and Port Accord Yards.
+
+**Not checked, and owed**:
+- The map's land heights are not read: the banks are taken as 2 m above the water everywhere.
+- The road bridges' decks are set by the same rule the check tests, so that check proves the rule is applied, not a design.
+- No ramp length is worked out for a road bridge.
+- The draft-6 railroads' own grades over their new bridges are not checked.
+- The Crossroads' built east edge now faces the river across 100 m, which nobody has looked at in the game.
+- Lowside itself is untouched, and the ferry meet keeps its river.
+- The drawing was checked by script, and no picture of it was looked at on the Mac.
+
 ## Open, for walaby
 
 1. Does draft 6 feel like the place, and a town that size.
