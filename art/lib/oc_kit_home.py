@@ -371,6 +371,13 @@ def footing(k, uv, x0, x1, z0, z1, low=-0.5, top=0.0):
         getattr(k, way)(a, b, low, top, at, uv)
 
 
+def deck(k, r, x0, x1, z0, z1, y, shade=0.80):
+    """A porch floor: one face, all of whose corners are in corners, so it is given its shade."""
+    oh.even(k, shade, shade, y, y + 1)
+    k.up(x0, x1, z0, z1, y, r.uv(0, 0, x1 - x0, z1 - z0))
+    k.even[-1][0].append(len(k.quads))
+
+
 def room(k, pic, p, x0, x1, z0, z1, y0, y1, south=(), north=(), east=(), west=(), start=0):
     """Four papered walls, named for where they stand, the floor and the ceiling."""
     oh.papers(k, pic, "north", x0, x1, z1, y0, y1, south, start)

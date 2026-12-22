@@ -135,7 +135,7 @@ def outside(k, p, st, far, hits):
     hm.chimney(k, p, -0.65, -0.80, 0.72, 6.2, 8.02, far)
     # the porch: a deck on lattice, four posts, a gable of its own
     x0, x1, z0, z1 = PORCH
-    k.up(x0, x1, z0, z1, 0.56, p["deck"].uv(0, 0, x1 - x0, z1 - z0))
+    hm.deck(k, p["deck"], x0, x1, z0, z1, 0.56)
     k.south(x0, x1, 0.0, 0.56, z1, p["lattice"].uv())
     k.west(z0, z1, 0.0, 0.56, x0, p["lattice"].uv(0, 0, 1.9, 0.55))
     k.east(z0, z1, 0.0, 0.56, x1, p["lattice"].uv(1.9, 0, 3.8, 0.55))
