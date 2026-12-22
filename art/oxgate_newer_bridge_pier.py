@@ -4,6 +4,10 @@ Measured in game axes (bridge runs along X, +Y up, -Z upstream north, +Z downstr
   * Zero (0, 0, 0) sits at river water datum (y = 0.00 m):
       - Bearing cap top sits strictly at y = +9.00 m, matching the 2.00 m steel plate girders under
         the 11.00 m roadway to give an exact 9.00 m towboat navigation clearance.
+      - Twenty stand on z 4750, one at each joint between spans: x -1360, -1330, -1300, -1270, then the
+        crest's -1240, -1220, -1200, -1170, -1140, -1110, -1080, -1050, -1020, -990 and -960 at the water's
+        level, then -930, -900, -870, -840 and -810. An approach pier is lowered 0.04 m for each metre
+        past the crest's end.
       - Deep foundation plinth extends to y = -5.00 m so channel piers ground in the riverbed and
         lowered approach piers bury cleanly into the 1-in-25 approach banks while remaining plumb.
   * Asymmetric structural design matching the 14.50 m asymmetric deck:
@@ -11,7 +15,7 @@ Measured in game axes (bridge runs along X, +Y up, -Z upstream north, +Z downstr
         and +0.50 m), tied by a mid-height web strut.
       - At y = +7.45 .. +9.00 m, the concrete hammerhead cap beam cantilevers asymmetrically south
         to z = +5.85 m on a tapered corbel haunch to carry the south walk-and-cycle girder.
-      - Six elastomeric bearing pads at z = -5.10, -0.20, and +4.90 m seat adjacent 30.0 m spans.
+      - Six elastomeric bearing pads at z = -5.10, -0.20, and +4.90 m seat adjacent spans.
       - Water-level barge fender plinth (y = -5.00 .. +2.10 m) with dark wet staining, pointed
         upstream (-Z) ice-breaker cutwater nose, timber barge rubbing strakes, and towboat
         navigation marker panels. Solid collider: solid-colonly.
@@ -112,7 +116,8 @@ def build():
     notes = (
         "Repeating plumb concrete river and approach pier bent for the 615.0 m newer river bridge "
         "(water datum at y = 0.00 m, bearing pads strictly at y = +9.00 m for 9.00 m towboat "
-        "clearance, riverbed footing to y = -5.00 m). Twin heavy concrete columns under the north "
+        "clearance, riverbed footing to y = -5.00 m). Twenty stand at the span joints, x -1360 to -810 on "
+        "z 4750. Twin heavy concrete columns under the north "
         "roadway (z = -4.90 and +0.50 m) support an asymmetric hammerhead cap beam cantilevering "
         "south to z = +5.90 m under the 3.00 m walk-and-cycle girder. Waterline barge fender "
         "plinth features wet staining, armored upstream (-Z) cutwater prow, timber rubbing "
