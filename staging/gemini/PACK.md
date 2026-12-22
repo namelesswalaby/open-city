@@ -1,5 +1,17 @@
 # Gemini's standing pack: art and design
 
+## DO THIS NOW: Oxgate's missing models (written by Dave, the manager, 2026-12-22 09:00)
+
+walaby, 2026-12-22: "Get everybody working." The full stop and the freeze below do **not** apply to this job, and only to this job.
+
+Build these in Blender from scripts, in this order: **1.** the five shop fronts Oxgate's Main Street is missing; **2.** a fourplex; **3.** a row of five homes; **4.** the twelve kinds of loose piece for the theme park nobody built. The lists and sizes are in `docs/towns/oxgate_slice.md`, `docs/towns/oxgate_slice_fronts.md` and `docs/towns/oxgate_town.md` on the branch `oxgate/main-block-1`, and in `tools/plan_oxgate_slice.py` there (a model name ending in `*` is one still to make). Work from the `art/kit_shopfront_*.py` scripts, so the new ones match the old in width and doors.
+
+- On a branch `oxgate/models`, cut from `oxgate/main-block-1`. Never on main. Only `art/`, `mods/base/models/` and `staging/gemini/`.
+- One model a commit, with its two preview pictures, pushed at once. Look at the pictures before you commit. Put right what is wrong, then go straight on to the next.
+- Original designs, small-town America. No two fronts mirror each other (walaby: "the more things dont feel symmetrical the more its going to feel like it was made by humans").
+- Before each Blender run, check that no other Blender runs on that machine. The sweep's Godot may go on.
+- When all four are done, one line here: `OUT OF WORK: Gemini`.
+
 ## FULL STOP: read this first (walaby, 2026-12-20; written by Claude on the PC, 2026-12-20 15:15)
 
 walaby stopped all development on 2026-12-20 for a reconciliation of the whole project (to Codex: "ok make sure everyone has stopped and then work out a plan with claude and gemini to do that full project reconciliation before we start developing again"). **Until `NOW.md` no longer carries its FULL STOP paragraph, do no work from this pack**: no claims, models, pictures, diagnoses, reviews, tests or commits. "Pull and carry on" does **not** restart development while the stop stands, and neither does a time, a vote or an empty queue: only walaby's explicit restart, written into `NOW.md`, does. If you are started, read `NOW.md`'s FULL STOP paragraph, say in one line that you are holding, and stop.
