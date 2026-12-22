@@ -178,6 +178,30 @@ A plain table sets the most allowed for each kind of area, every two hours. Busi
 - The lesson: 584 triangles still served in 2021. They spent on images and light first.
 - The other 19 could not be read reliably and are left out.
 
+### What the remake lost: a checklist for our painters
+
+walaby, 2026-12-22, on our painted Main Street: "a properly remastered ps2 game", because the remake "was not properly lol". This is what to check our own work against.
+
+**The likely root of it [I]:** the images grew about four times each way, from 128 or 256 to 512 or 1,024, and gained bumps and shine. But 9 of the 16 buildings kept their old shapes exactly. Sharp paint on a simple box makes the box show. Our shape and our paint must be drawn for each other.
+
+The recordings are of the patched remake, and no two show the same spot at the same hour. So **[W]** here means "seen in each", not a matched test.
+
+| | What the original did | What the remake did | What we do | Check |
+|---|---|---|---|---|
+| **Signs and lettering** | Letters painted at the size they are shown, about 35 pixels a metre. | Shipped with misspelled signs. Patches fixed some; a 2022 report says plenty stayed, and blames upscaling. [P] | Type every sign fresh from a list of words. Never enlarge or clean up an old one. | A second person reads every sign aloud against the list. |
+| **Wear and grime** | Big soft marks: tire tracks, dark lanes, stains, streaked walls. They read from across the street. [W] | Even, fine grit over whole roads. Cracks and patches added, but walls and sidewalks look evenly clean. [W] | Paint the large marks first, where feet, tires and water would leave them. Grit last, and faint. | Shrink the picture to a quarter. If the wear is gone, it was only grit. |
+| **Light and shade** | Shade painted into each corner of the mesh, darkest tenth 0.05, brightest 0.62. | New lighting, brighter and sunnier. [P] | Keep painted shade under eaves, in doorways and at the ground, with our real sun on top. | Turn the sun off. The street should still have shape. |
+| **Sky color** | 20 outdoor weathers, each with 8 times of day, all set by hand. | Launched without the golden, murky sunsets. [P] A 2024 patch added a classic sky setting. [P] | Choose sky, haze and light together, for each hour. | Guess the hour from a picture with no clock in it. |
+| **Haze and distance** | Haze starts within 100 m in most weathers and hides everything by 400 to 1,150 m in the cities, 1,500 m in the country. | Launched with none, so the whole map showed and felt small. [P] A ground haze came later as a setting, off by default. [P] | Haze that starts near and matches the sky at the horizon. Let it hide the far models. | From the highest roof, you should not see the far edge of the map. |
+| **Rain** | Haze starts 5 m away, and the view drops to 650 m. The rain is in the air as much as in the streaks. | Hard white lines, some falling indoors; patched. [P] | Close the view in first, then dim the light, wet the ground, and add thin streaks last. | Turn the streaks off. It should still look like rain. |
+| **People and proportions** | Angular, exaggerated figures that suit the simple city. | Corners rounded off, which reviewers called plastic. [P, said of GTA III's remake] | Keep edges and strong outlines. Add detail in the paint, not by smoothing. | Black out the figure. You should still know who it is. |
+| **Plastic and clean** | No live shine on 1,816 of 1,834 buildings: brick, wood and concrete are matte. | Smooth, soft highlights on things like a shop counter till. [W] | Matte by default. Shine only on glass, metal, wet ground and polished floors, broken up by dirt. | Circle everything that shines, and name what it is made of. |
+| **Jokes and small details** | Made by people who knew the joke. | A badly rounded nut on a shop sign spoiled its pun; patched. [P] | Whoever paints a sign is told what it means. | Ask someone new to explain it. |
+
+**What it did well, so we don't throw it out:** the later patches brought back haze and sky; car paint reflects street lights; and road cracks and patches are worth having, as long as the big soft marks come first.
+
+Published sources: [GamingBolt](https://gamingbolt.com/grand-theft-auto-san-andreas-definitive-edition-graphics-analysis-whats-changed), [Kotaku](https://kotaku.com/grand-theft-auto-the-trilogy-definitive-edition-patches-1848920282), [PC Gamer](https://www.pcgamer.com/uk/rockstar-fixes-gta-trilogys-busted-nuts-and-bad-spelling-in-a-new-patch/), [TheGamer](https://www.thegamer.com/gta-san-andreas-update-fog-fix/), [Wccftech](https://wccftech.com/gta-trilogy-definitive-edition-patch-classic-lighting-mode/), [VGC](https://www.videogameschronicle.com/news/gta-trilogys-first-major-patch-fixes-over-50-issues-including-new-rain-effects/), and [Gamepressure on Digital Foundry](https://www.gamepressure.com/newsroom/gta-trilogy-definitive-edition-digital-foundry-criticizes-gta-3-r/zf3c7b). Some speak of all three remakes, not San Andreas alone.
+
 ## GTA III, for scale
 
 508 buildings: 135 / 476 / 1,677 triangles, 9 images, mostly 64 and 128 square, 22 pixels a metre. One set of baked light, no night set. Far versions about 31 triangles, seen to 600 to 2,000 m. San Andreas added little shape in three years. It added detail in its images and a second set of light.
@@ -287,6 +311,7 @@ Compared with MODELLING.md at 702a76676. Its closed-building and far rows were a
 - Curb ramp sizes in GTA IV and V, by number.
 - Far land and trees in both Red Deads.
 - Our own 29% for signs. That is Dave's number, not measured here.
-- Signs in the 2021 remake.
+- The remake's own sign images, and which signs are still misspelled.
+- The same street in the original and the remake, at the same hour. The checklist's watched parts rest on different places.
 - Triangles in Just Cause 2 and Arkham City, and prop triangles in Left 4 Dead 2.
 - How Easy Delivery Co. lays out the image on its one-surface buildings.
