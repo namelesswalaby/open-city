@@ -329,6 +329,8 @@ def scene(k, all_homes):
                 if not any(r[0] - 1 < x < r[2] + 1 and r[1] - 4.5 < z < r[3] + 4.5 or r[0] - 4.5 < x < r[2] + 4.5 and r[1] - 1 < z < r[3] + 1 for q, r, _ in paint if q.startswith("Drive") or "WayIn" in q) and not any(hit((x, z, x, z), q, 0.0) for q in doors):
                     break
                 p = max(-40.0, min(40.0, p + 1.0)) if p < 40 else -38.0
+            else:
+                continue                                    # a side that is all drives and doors goes without
             if not any(math.dist((x, z), l[:2]) < 8 for l in lamps):
                 lamps.append([round(x, 1), round(z, 1), {"w": -90, "e": 90, "n": 180, "s": 0}[s]])
     lamps += [[round(p[4][0] - ox, 1), round(p[4][1] - oz, 1), 90 if p[4][0] < (p[1][0] + p[1][2]) / 2 else -90] for p in PARKS if mine(*p[4])]
