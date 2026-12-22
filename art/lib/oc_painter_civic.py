@@ -685,6 +685,25 @@ class Civic(Build):
         ring = lambda c: [tuple(c - s - u), tuple(c + s - u), tuple(c + s + u), tuple(c - s + u)]
         self.loft(ring(p), ring(q), name, solid=solid)
 
+    def turned(self, x, z, rings, names, n=7, solid=0.0, top=True):
+        """Something round standing at (x, z): rings [(y, radius), ...] from the ground up, a paint for each band between
+        them (one name does for all). A last radius of 0 is a point. solid: how much of its widest a body bumps into."""
+        names = [names] * len(rings) if isinstance(names, str) else list(names)
+        at = lambda y, r, i: (x + r * math.cos(math.tau * i / n), y, z + r * math.sin(math.tau * i / n))
+        for (y0, r0), (y1, r1), name in zip(rings, rings[1:], names):
+            for i in range(n):
+                a = math.tau * (i + 0.5) / n
+                q = [at(y0, r0, i), at(y0, r0, i + 1)] + ([at(y1, r1, i + 1), at(y1, r1, i)] if r1 > 1e-6 else [(x, y1, z)])
+                if r0 < 1e-6:
+                    q = q[1:]
+                self.poly(q, name, look=(math.cos(a), (r0 - r1) / max(y1 - y0, 1e-6), math.sin(a)))
+        y, r = rings[-1]
+        if top and r > 1e-6:
+            self.poly([at(y, r, i) for i in range(n)], names[min(len(rings) - 1, len(names) - 1)], look=(0, 1, 0))
+        if solid:
+            w, y0 = 2 * solid * max(r for _, r in rings), rings[0][0]
+            self.hit((x, (y0 + y) / 2, z), (w, y - y0, w))
+
     def slope(self, pts, name, under=None, edge=None, thick=0.16, solid=True, edges=None, base=None, tint=None):
         """A roof plane: its corners, level or sloped, in order; `edges` names the sides (0 is corner 0 to 1) that show."""
         P = [tuple(p) for p in pts]
@@ -1741,6 +1760,41 @@ def strips(b, wide, table):
         r = b.piece(wide, mh, px, wrap=True)
         how(r)
         b.paint(name, r, "strip", role=more[0] if more else "painted", anchor=more[1] if len(more) > 1 else "foot")
+
+
+def upright(r, colour=None, board=0.28, batten=0.05, worn=0.4):
+    """Upright boards with a batten over each joint: a barn's walls. "wall": near neutral, for the game to tint."""
+    near = colour == "wall"
+    base = np.array(op.rgb(op.NEUTRAL if near else colour or "#8f342a"), np.float32)
+    r.px[:] = base
+    n = max(1, round(r.mw / board))
+    w = r.mw / n
+    k = np.array([r.rng.uniform(-0.07, 0.06) for _ in range(n + 1)], np.float32)
+    r.px *= 1 + k[np.minimum((r.X / w).astype(int), n)][..., None]
+    r.mottle(0.12, 2.0, 0.10)
+    d = np.abs((r.X / w + 0.5) % 1.0 - 0.5) * w
+    on = np.broadcast_to(d < batten / 2, (r.ny, r.nx)) * 1.0
+    r.light(on, "#ffffff", 0.16)
+    side = np.broadcast_to((((r.X / w + 0.5) % 1.0 - 0.5) * w > batten / 2) & (((r.X / w + 0.5) % 1.0 - 0.5) * w < batten / 2 + 0.035), (r.ny, r.nx)) * 1.0
+    r.shade(side, op.SOOT if near else op.NIGHT, 0.6)
+    if worn:
+        r.fill("#a3937c" if near else "#a08a74", ramp(r.noise(0.10, 0.9, 2), 0.74 - 0.10 * worn, 0.95 - 0.10 * worn), 0.5)
+
+
+def leaves(r, soil=0.0, tones=("#3f6a34", "#55843a", "#6f9a45", "#2f5530"), blooms=(), size=0.07, n=None):
+    """Foliage filling a piece, dark low and light at the top; blooms: colours dotted through it."""
+    r.fill(tones[3])
+    n = n or int(r.mw * r.mh / (size * size) * 1.1)
+    order = sorted(((r.rng.uniform(0, r.mw), r.rng.uniform(soil, r.mh)) for _ in range(n)), key=lambda q: -q[1])
+    for i, (x, y) in enumerate(order):
+        up = (y - soil) / max(r.mh - soil, 1e-6)
+        c = tones[int(np.clip(up * 3 + r.rng.uniform(-0.9, 0.9), 0, 2.99))] if up > 0.15 else tones[3]
+        r.fill(c, r.oval(x, y, size * r.rng.uniform(0.5, 1.0), size * r.rng.uniform(0.35, 0.8)))
+    for _ in range(int(n * 0.16) if blooms else 0):
+        x, y = r.rng.uniform(0, r.mw), r.rng.uniform(soil + 0.25 * (r.mh - soil), r.mh)
+        r.fill(blooms[int(r.rng.integers(len(blooms)))], r.oval(x, y, size * 0.5, size * 0.45))
+    if soil:
+        r.fill("#3a2a1e", r.box(0, 0, r.mw, soil))
 
 
 def runs(r, n, top, long=(0.4, 1.6), colour=op.SOOT, alpha=0.3):
