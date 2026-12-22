@@ -1,4 +1,5 @@
 extends Node
+const Proof = preload("res://playground/proof.gd")
 # A build tool for the isolated yard. Consume only undisturbed stock and
 # hand it back to the ordinary grab, joint, rider and recovery paths.
 var yard
@@ -6,7 +7,7 @@ var cfg: Dictionary
 var machines := {}
 var used := {}
 var args := OS.get_cmdline_user_args()
-var demo := "--throw" in args or "--sling" in args
+var demo := "--throw" in args or "--sling" in args or "--coast" in args
 var fault := "--fault" in OS.get_cmdline_user_args()
 
 func _ready():
@@ -16,6 +17,8 @@ func _ready():
 func input(key, hit):
 	var point: Vector3 = hit.get("position", Vector3.INF)
 	match key.keycode:
+		KEY_3: request.rpc_id(1, "left" if key.alt_pressed else ("right" if key.shift_pressed else "straight"),point)
+		KEY_C: request.rpc_id(1, "collapse",Vector3.ZERO)
 		KEY_2: request.rpc_id(1, "sling", point)
 		KEY_1:
 			var kind := "seat" if key.alt_pressed else ("tyre" if key.shift_pressed else "crate")
@@ -86,6 +89,11 @@ func request(action: String, point: Vector3):
 	var reply := "Aim at clear ground nearby"
 	if action == "go":
 		reply = start(peer)
+	elif action == "collapse":
+		reply = collapse(peer)
+	elif action in ["left","right","straight"]:
+		if machines.has(peer) or body.position.distance_to(point) <= yard.stock.reach + 1:
+			reply = track(peer,point,action)
 	elif action == "pack":
 		reply = "No build to pack"
 		if machines.has(peer) and not machines[peer].parts.any(func(p): return p.holder or p.index in yard.riders.values()):
@@ -135,6 +143,8 @@ func start(peer: int) -> String:
 	if not machines.has(peer):
 		return "Build on clear ground first"
 	var m: Dictionary = machines[peer]
+	if m.kind == "rail":
+		return stage_car(peer,m)
 	if m.kind == "sling":
 		var chair = m.parts.back()
 		if not yard.links.any(func(link): return link[1] == chair.index):
@@ -173,6 +183,9 @@ func _physics_process(_dt):
 				m.state = "spent"
 
 func run():
+	if "--coast" in args:
+		await coast_check()
+		return
 	if "--sling" in args:
 		await sling_check()
 		return
@@ -310,4 +323,100 @@ func sling_check():
 	ok = ok and g.follow < 0 and drift < 0.04 and maxf(lo.x,lo.y) < -1 and minf(hi.x,hi.y) > 1
 	print("arc ",lo," to ",hi," drift ",drift)
 	print("SLING: ", "PASS" if ok else "FAIL")
+	get_tree().quit(0 if ok else 1)
+
+func track(peer: int, at: Vector3, action: String) -> String:
+	var m: Dictionary = machines.get(peer,{})
+	if not m.is_empty() and (m.kind != "rail" or m.state != "ready"):
+		return "Pack your other build first"
+	var first := m.is_empty()
+	if first and (not at.is_finite() or absf(at.y) > cfg.pick_tol or at.length() > cfg.bound or not free_site(at,cfg.clear)):
+		return "Aim at clear ground"
+	var bits := take(["straight" if action == "straight" or first else "curve"])
+	if bits.is_empty():
+		return "No loose track left"
+	var p = bits[0]
+	if first:
+		park(p, at + Vector3.UP * float(cfg.track_height))
+		remember(peer, "rail", bits, at)
+		machines[peer].exit = -0.5
+	else:
+		var prev = m.parts.back()
+		var side := -0.5 if action == "left" else 0.5
+		var end: Transform3D = prev.transform * prev.station(m.exit)
+		var dir: Vector3 = end.basis.z * signf(m.exit)
+		if (end.origin + dir * p.size().z).length() >= yard.stock.return_radius - 1:
+			return "Yard edge   •   finish the ride here"
+		yard.pin(prev.index,p.index,prev.station(m.exit).origin,p.station(side).origin,true)
+		m.exit = -side
+		m.parts.append(p)
+		used[p.index] = peer
+	return "%d lengths   •   3 straight   Shift / Alt bend   L add seat" % machines[peer].parts.size()
+
+func stage_car(peer: int, m: Dictionary) -> String:
+	if m.state != "ready":
+		return "Car already placed"
+	var seat := take(["seat"])
+	if seat.is_empty():
+		return "Return a seat first"
+	var p = seat[0]
+	var lead = m.parts[0]
+	var height: float = (p.size().y - lead.size().y)/2 + yard.stock.rail + cfg.pick_tol
+	park(p, lead.to_global(Vector3(0,height,lead.size().z/4)),lead.basis)
+	free_part(p)
+	m.parts.append(p)
+	used[p.index] = peer
+	m.state = "running"
+	return "E board at the first section   •   W drive    C drop track"
+
+func collapse(peer: int) -> String:
+	var m: Dictionary = machines.get(peer,{})
+	if m.get("kind") != "rail" or m.state != "running" or m.parts.size() < 3:
+		return "Lay at least two sections and add a seat"
+	yard.sever(m.parts[0].index)
+	m.state = "collapsed"
+	return "First splice let go!"
+
+func coast_check():
+	var ok: bool = await yard.loopback()
+	await yard.ticks(10)
+	var g = yard.guest
+	var id: int = g.multiplayer.get_unique_id()
+	var at := Vector3(0,0,-26)
+	g.locate.rpc_id(1, at + Vector3(0,5,7))
+	await yard.ticks(5)
+	for action in ["straight","right","straight","go"]:
+		g.rigs.request.rpc_id(1,action,at)
+		await yard.ticks(10)
+	if not machines.has(id) or machines[id].parts.size() != 4:
+		print("COASTER: FAIL ",g.note)
+		get_tree().quit(1)
+		return
+	var parts: Array = machines[id].parts
+	var seat = parts.back()
+	var remote = g.pieces[seat.index]
+	var curve = parts[1]
+	var bend = g.pieces[curve.index]
+	ok = ok and g.markers.size() == 2 and yard.links.size() == 2
+	g.command.rpc_id(1,"ride",seat.index,Vector3.ZERO)
+	await yard.ticks(8)
+	var crossed := false
+	for t in 100:
+		g.drive.rpc_id(1,Vector2.DOWN)
+		await yard.ticks(1)
+		if g.follow == seat.index:
+			g.chase()
+		if Proof.on_curve(curve,seat) and Proof.on_curve(bend,remote):
+			crossed = true
+			break
+	print("on bend ",crossed," ",seat.position, " guest ",remote.position," deck ",curve.position)
+	if not fault:
+		g.rigs.request.rpc_id(1,"collapse",Vector3.ZERO)
+	await yard.ticks(44)
+	print("fallen ",curve.position.y," ",bend.position.y, " riders ",yard.riders)
+	ok = ok and crossed and yard.links.size() == 1 and g.markers.size() == 1 and g.follow == seat.index and yard.riders.get(id) == seat.index and maxf(curve.position.y,bend.position.y) < cfg.track_height - 1
+	g.dismount.rpc_id(1)
+	await yard.ticks(8)
+	ok = ok and g.follow == -1 and not yard.riders.has(id)
+	print("COASTER: ", "PASS" if ok else "FAIL")
 	get_tree().quit(0 if ok else 1)

@@ -1,5 +1,5 @@
 {
-  "rigs":{"sling":{"span":1.7,"drop":2.55,"push":74,"limit":9,"radius":0.033,"color":"#42342c"},"pick_tol":0.08,"clear":4.5,"bound":41,"thrower":{"height":2.9,"stand":0.81,"angle":-38,"offset":0.5,"weight":1.39,"tip":2.18,"release":25}},
+  "rigs":{"track_height":2.6,"sling":{"span":1.7,"drop":2.55,"push":74,"limit":9,"radius":0.033,"color":"#42342c"},"pick_tol":0.08,"clear":4.5,"bound":41,"thrower":{"height":2.9,"stand":0.81,"angle":-38,"offset":0.5,"weight":1.39,"tip":2.18,"release":25}},
   "parts": {
     "tube": {"mass":95,"size":[4,0.36,0.36],"color":"#28858e"},
     "short": {"mass":48,"size":[2,0.36,0.36],"color":"#4dacaa"},
