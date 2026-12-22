@@ -217,16 +217,15 @@ class Sheet:
                   (self.w, self.h, *old["size"]), ["new or resized: " + r.name for r in new] + ["gone: " + n for n in gone])
         return True
 
-    def small(self, shrink=1, script=False, wash=None):
+    def small(self, shrink=1, script=False):
         """The finished sheet, 0 to 1. Every piece's edge is carried 8 pixels out before any shrinking, so a shrunk sheet
         holds the piece's own colour round it too. If the sheet has been painted by hand, it is that painting (far copies
-        are made from it); script=True: the script's own all the same. wash: {piece's name: colour}, laid over a near-neutral
-        wall the way the game's tint is, for a far copy that carries its colour in its picture."""
+        are made from it); script=True: the script's own all the same."""
         self.pack()
         if self.hand and not script:
             a = read_png(self.hand)
             k = a.shape[1] // self.w * shrink
-            return self._washed(a.reshape(a.shape[0] // k, k, a.shape[1] // k, k, 3).mean(axis=(1, 3)), wash, shrink)
+            return a.reshape(a.shape[0] // k, k, a.shape[1] // k, k, 3).mean(axis=(1, 3))
         out = np.empty((self.h, self.w, 3), np.float32)
         out[:] = self.base
         s, g = self.ss, GUTTER
@@ -238,24 +237,15 @@ class Sheet:
             out[y - g:y + h + g, x - side:x + w + side] = a
         if shrink > 1:
             out = out.reshape(self.h // shrink, shrink, self.w // shrink, shrink, 3).mean(axis=(1, 3))
-        return self._washed(np.clip(out, 0, 1), wash, shrink)
-
-    def _washed(self, a, wash, shrink):
-        for name, colour in (wash or {}).items():
-            r = {q.name: q for q in self.pieces}[name]
-            x, y, w, h = r.rect
-            side = 0 if r.wrap else GUTTER
-            t = a[(y - GUTTER) // shrink:(y + h + GUTTER) // shrink, max(0, x - side) // shrink:(x + w + side) // shrink]
-            c = np.array(rgb(colour), np.float32)
-            line = lambda v: np.where(v <= 0.04045, v / 12.92, ((v + 0.055) / 1.055) ** 2.4)          # multiplied in linear light, as a tint is
-            v = line(t) * line(c)
-            t[:] = np.where(v <= 0.0031308, v * 12.92, 1.055 * np.maximum(v, 1e-9) ** (1 / 2.4) - 0.055)
-        return a
+        return np.clip(out, 0, 1)
 
     def lit_windows(self, path, shrink=1):
         """Every pane painted, as mods/base/painted.json lists them: [left, top, right, bottom] in the image's pixels. Panes with a
         glazing bar between them (under 0.25 m) are one window. Written beside the sheet as <name>_lit.json at each save, so
-        nobody measures them by hand. A far copy that is this sheet shrunk lists them in the same order, so the same ones light."""
+        nobody measures them by hand. A far copy that is this sheet shrunk lists them in the same order, so the same ones light.
+        The game's window mask is a quarter of "image" across; a small sheet (a far copy) is listed at four times its size, so
+        that its windows, a dozen pixels wide, do not run together. Only the mask's size comes from "image", so that is safe."""
+        fine = 1 if self.ss > 1 and shrink == 1 else 4
         done = []                                                               # [piece, x0, y0, x1, y1, area of glass]
         for r, *b in self.lamps:
             new = [r, *b, (b[2] - b[0]) * (b[3] - b[1])]
@@ -275,16 +265,17 @@ class Sheet:
         rects = []
         for r, x0, y0, x1, y1, _ in done:
             u0, v0, u1, v1 = r.uv(x0, y0, x1, y1)
-            rects.append([int(u0 / shrink), int(v1 / shrink), math.ceil(u1 / shrink), math.ceil(v0 / shrink)])
+            q = fine / shrink
+            rects.append([int(u0 * q), int(v1 * q), math.ceil(u1 * q), math.ceil(v0 * q)])
         name = os.path.basename(path).replace("_sheet.png", "")
         out = os.path.join(os.path.dirname(path), name + "_lit.json")
         with open(out, "w", encoding="utf-8") as f:
             f.write('{\n  "models": {\n    "%s": {\n      "lit": {\n        "image": [%d, %d],\n        "share": 0.6,\n        "lamp": "#ffd08a",\n'
                     '        "power": 1.4,\n        "windows": [\n%s\n        ]\n      }\n    }\n  }\n}\n'
-                    % (name, self.w // shrink, self.h // shrink, ",\n".join("          " + json.dumps(q) for q in rects)))
+                    % (name, self.w * fine // shrink, self.h * fine // shrink, ",\n".join("          " + json.dumps(q) for q in rects)))
         print("OC_BUILD   %d lit windows listed for %s" % (len(rects), name))
 
-    def save(self, path, colours=256, shrink=1, dither=0.35, wash=None):
+    def save(self, path, colours=256, shrink=1, dither=0.35):
         """Shrink, settle on a palette, dither, write a PNG. The palette is only for a small file: the game unpacks and
         compresses the image itself. The dither (a fixed 8 x 8 pattern, `dither` of a palette step) keeps slow grime from
         banding. shrink=4: the same sheet a quarter the size, for a far model. colours=0: every colour, a big file.
@@ -298,7 +289,7 @@ class Sheet:
             self._remember()
         if self.lamps:
             self.lit_windows(path, shrink)
-        a = (self.small(shrink, script=shrink == 1, wash=wash) * 255.0).astype(np.float32)
+        a = (self.small(shrink, script=shrink == 1) * 255.0).astype(np.float32)
         if not colours:
             write_png(path, np.round(a).astype(np.uint8))
             return
@@ -640,6 +631,12 @@ class Region:
         w = width * (0.55 + 0.45 * np.clip(1 - t, 0, 1))
         across = np.clip(1 - np.abs(self.X - x - wob) / w, 0, 1)
         self.shade(on * across ** 0.8 * np.clip(1 - t, 0, 1) ** 1.3, colour, alpha)
+
+    def wash(self, colour):
+        """Colour a piece painted near neutral ("wall"), the way the game's tint would: for a wall that keeps its own colour."""
+        line = lambda v: np.where(v <= 0.04045, v / 12.92, ((v + 0.055) / 1.055) ** 2.4)
+        v = line(self.px) * line(np.array(rgb(colour), np.float32))
+        self.px[:] = np.where(v <= 0.0031308, v * 12.92, 1.055 * np.maximum(v, 1e-9) ** (1 / 2.4) - 0.055)
 
     def raised(self, x0, y0, x1, y1, edge, lit="#fff4d8", dark="#4a3a30", a=0.55, sunk=False):
         """The painted bevel of a panel: light on its top and left, dark at the bottom and right."""
@@ -1297,6 +1294,37 @@ def elevation(k, small, side, half, height, ppm, w, h):
     return out.reshape(h, q, w, q, 3).mean(axis=(1, 3))
 
 
+def lamps_of(sheet):
+    """The finished sheet as a picture of its windows alone: white where a pane may light, black elsewhere."""
+    a = np.zeros((sheet.h, sheet.w, 3), np.float32)
+    for r, *b in sheet.lamps:
+        u0, v0, u1, v1 = r.uv(*b)
+        a[int(v1):math.ceil(v0), int(u0):math.ceil(u1)] = 1
+    return a
+
+
+def far_lamps(r, k, side, half, height, ppm, w, h, crop=None):
+    """List the windows of a far picture r: the near model looked at the same way as elevation(), seeing only its panes.
+    crop: (x, y) in pixels of r's top left corner in that picture, where r is only part of it."""
+    a = elevation(k, lamps_of(k.sheet), side, half, height, ppm, w, h)
+    x, y = crop or (0, 0)
+    on = a[y:y + r.h, x:x + r.w].min(axis=2) > 0.15
+    sx, sy = r.mw / r.w, r.mh / r.h
+    for y0 in range(on.shape[0]):
+        for x0 in range(on.shape[1]):
+            if not on[y0, x0]:
+                continue
+            x1 = x0
+            while x1 < on.shape[1] and on[y0, x1]:
+                x1 += 1
+            y1 = y0
+            while y1 < on.shape[0] and on[y1, x0:x1].mean() > 0.5:
+                y1 += 1
+            on[y0:y1, x0:x1] = False
+            if x1 - x0 > 1 and y1 - y0 > 1:
+                r.sheet.lamps.append((r, x0 * sx, r.mh - y1 * sy, x1 * sx, r.mh - y0 * sy))
+
+
 def far_model(k, name, png, tiers, size=(512, 256), roof=None):
     """The far copy, ready to export. tiers: [(half width, half depth, y0, y1), ...] from the ground up; the last may
     have a fifth number, the half width of its top, for a point. roof: a near piece's Region for the flat tops. East and
@@ -1312,6 +1340,7 @@ def far_model(k, name, png, tiers, size=(512, 256), roof=None):
         w = int(2 * half * ppm)
         at[side] = far.place(w, h, w / ppm, h / ppm)
         at[side].px[:] = elevation(k, small, side, w / ppm / 2, h / ppm, ppm, w, h)
+        far_lamps(at[side], k, side, w / ppm / 2, h / ppm, ppm, w, h)
         room -= -(-(w + 2 * GUTTER) // 8) * 8
     at["E"] = at["W"]
     top = far.place(room - 2 * GUTTER, h, 1, 1)                                  # what is left over holds the roof

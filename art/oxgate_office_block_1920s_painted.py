@@ -661,13 +661,14 @@ def far(k, p):
     sheet = Sheet(512, 256, ss=1)
     pic, h = {}, int(TOP * ppm)
     for side, half, name in (("S", 16.0, "main street side"), ("W", 19.0, "side street side"), ("N", 16.0, "back wing")):
-        w = int(2 * half * ppm)
+        w, c0 = int(2 * half * ppm), 0
         a = op.elevation(k, small, side, w / ppm / 2, h / ppm, ppm, w, h)
         if side == "N":                                                          # one wing's end is enough: x from 15 to 5 as it is seen
             c0 = w // 2 - int(15 * ppm)
             a = a[:, c0:c0 + int(10 * ppm)]
         r = pic[side] = sheet.place(a.shape[1], h, a.shape[1] / ppm, h / ppm, name=name)
         r.px[:] = a
+        op.far_lamps(r, k, side, w / ppm / 2, h / ppm, ppm, w, h, (c0, 0))
     pieces = {}
     for name, src, w, hh in (("roof", "tar", 96, 40), ("lift house", "pent", 48, 24)):
         r = pieces[src] = sheet.place(w, hh, 1, 1, name=name)
