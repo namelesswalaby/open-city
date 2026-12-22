@@ -1,0 +1,35 @@
+{
+  "bytes": 602564,
+  "triangles_drawn": 808,
+  "surfaces_drawn": 2,
+  "triangles_solid": 240,
+  "vertices_drawn": 1624,
+  "images": [
+    {
+      "size": [
+        1024,
+        1664
+      ],
+      "png_bytes": 516640,
+      "video_memory_rgba8_kb": 8875,
+      "video_memory_bc1_kb": 1109
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_phone_exchange_painted",
+  "file": "mods/base/models/oxgate_phone_exchange_painted.glb",
+  "blender": "5.3.0",
+  "notes": "Oxgate's telephone exchange, painted: blind brick in precast piers, belt and cornice, a 20 m lattice mast with four microwave dishes, one steel door into a small lit vestibule, a blank name plate. One role, `painted`, in its own colours: not for a block to tint. The rooms are a part of their own, `inside`. Same solid shape as oxgate_phone_exchange."
+}
