@@ -17,7 +17,10 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.dont_write_bytecode = True
-from oxgate_college_main_hall import COLOURS as MAIN, Hall, door, win
+sys.path.insert(0, os.path.join(HERE, "lib"))
+import oc_college as cl
+from oc_college import Painted
+from oxgate_college_main_hall import COLOURS as MAIN, door, win
 
 NAME = "oxgate_college_dorm_north"
 COLOURS = {k: MAIN[k] for k in ("buff_brick", "buff_dark", "limestone", "concrete", "glass", "plaster", "ceiling", "iron", "lamp", "sign_panel", "wood", "hedge")}
@@ -63,7 +66,7 @@ def windows(cuts, floors, skip=(), shift=0):
                 continue
             m = (a + c) / 2 + (0.3 if (i + shift) % 2 else -0.2)
             w = min(c - a - 1.0, (2.3, 1.5, 2.3, 1.9)[(i + shift) % 4])
-            ops.append((k, i, win(m, w, F[k] + 0.85, F[k] + 2.6, bars=1 if w > 1.6 else 0, rails=1 if k < 2 else 0)))
+            ops.append((k, i, win(m, w, F[k] + 0.85, F[k] + 2.6, bars=1 if w > 1.6 else 0, rails=1 if k < 2 else 0) + (dict(kind="room", runs=0.35),)))
     return ops
 
 
@@ -99,7 +102,7 @@ def outside(b):
     b.face("x", z, -1, W, PX0, F[0], mid, "buff_brick", [o for k, i, o in back if k < 2 and o[0] < PX0] + [door(-0.2, 1.2, F[0], 2.3, "door", 1)], thick=T)
     b.face("x", z, -1, PX1, E, F[0], mid, "buff_brick", [o for k, i, o in back if k < 2 and o[0] > PX1], thick=T)
     b.look.update(sill=None, head=None)
-    b.face("x", z, -1, W, E, mid, EV, "boards", [o for k, i, o in back if k > 1] + [win(3.3, 1.2, 7.8, 11.6, bars=0, rails=3)], thick=T)
+    b.face("x", z, -1, W, E, mid, EV, "boards", [o for k, i, o in back if k > 1] + [win(3.3, 1.2, 7.8, 11.6, bars=0, rails=3) + (dict(kind="stair"),)], thick=T)
     # the ends
     b.look.update(sill="limestone", head="limestone")
     b.face("z", W + T / 2, -1, N + T, S - T, F[0], mid, "buff_brick", [win(-0.25, 1.1, F[1] + 0.5, F[1] + 2.6, bars=0), door(-0.25, 1.2, F[0], 2.3, "door", 1), win(3.6, 1.1, F[0] + 0.85, F[0] + 2.6, bars=0)], thick=T)
@@ -116,11 +119,11 @@ def outside(b):
     b.box((W - 0.05, mid, (N + S) / 2), (0.14, 0.3, S - N), "limestone")
     for x, z in ((W, S), (W, N), (E, N), (BX0, BS), (BX1, BS)):
         b.box((x, (mid + EV) / 2, z), (0.22, EV - mid, 0.22), "white_sash")
-    for x, y in ((-8.35, F[2]), (-4.2, F[3]), (14.2, F[2]), (-11.9, F[3]), (18.2, F[3])):   # rails across some of the low windows
+    for x, y in ((-8.35, F[2]), (14.2, F[2]), (-11.9, F[3]), (18.2, F[3])):   # rails across some of the low windows
         zz = BS if x == -11.9 else S
-        for dy in (0.95, 0.65, 0.35):
+        for dy in (0.95, 0.5):
             b.box((x, y + 0.45 + dy, zz + 0.12), (2.3, 0.05, 0.05), "iron")
-        for dx in (-1.1, 0.0, 1.1):
+        for dx in (-1.1, 1.1):
             b.box((x + dx, y + 0.95, zz + 0.12), (0.05, 1.0, 0.05), "iron")
 
 
@@ -144,8 +147,8 @@ def passage(b):
 def glass_stair(b):
     b.look.update(frame="white_sash", sill=None, head=None)
     t = 0.24
-    b.face("x", TS - t / 2, 1, E, TE, F[0], TOP, "boards_red", [win(22.7, 3.6, 0.6, 15.0, bars=2, rails=8)], thick=t)
-    b.face("z", TE - t / 2, 1, TN, TS - t, F[0], TOP, "boards_red", [win(5.0, 4.2, 3.0, 15.0, bars=2, rails=7), door(0.1, 1.6, F[0], 2.5), win(0.1, 1.6, F[1] + 0.5, F[1] + 2.6, bars=0, rails=0), win(0.1, 1.6, F[2] + 0.5, F[2] + 2.6, bars=0, rails=0), win(0.1, 1.6, F[3] + 0.5, F[3] + 2.6, bars=0, rails=0)], thick=t)
+    b.face("x", TS - t / 2, 1, E, TE, F[0], TOP, "boards_red", [(win(22.7, 3.6, 0.6, 15.0, bars=2, rails=8) + (dict(kind="stair"),))], thick=t)
+    b.face("z", TE - t / 2, 1, TN, TS - t, F[0], TOP, "boards_red", [(win(5.0, 4.2, 3.0, 15.0, bars=2, rails=7) + (dict(kind="stair"),)), door(0.1, 1.6, F[0], 2.5), (win(0.1, 1.6, F[1] + 0.5, F[1] + 2.6, bars=0, rails=0) + (dict(kind="stair"),)), (win(0.1, 1.6, F[2] + 0.5, F[2] + 2.6, bars=0, rails=0) + (dict(kind="stair"),)), (win(0.1, 1.6, F[3] + 0.5, F[3] + 2.6, bars=0, rails=0) + (dict(kind="stair"),))], thick=t)
     b.face("x", TN + t / 2, -1, E, TE - t, F[0], TOP, "boards_red", thick=t)
     b.face("z", E + t / 2, -1, S - T, TS - t, F[0], TOP, "boards_red", thick=t)
     b.face("z", E + t / 2, -1, TN + t, S - T, EV, TOP, "boards_red", thick=t)
@@ -198,11 +201,12 @@ def inside(b):
                     gaps.append(((a + c) / 2, 1.3, y, y + 2.3))
                     continue
                 d = a + 0.8 if (i + k) % 2 else c - 0.8
-                gaps.append((d, 1.0, y, y + 2.15))
-                if locked(k, i, front):
-                    b.box((d, y + 1.07, zc), (0.98, 2.13, 0.06), "door", solid=True)
+                shut = locked(k, i, front)
+                gaps.append((d, 1.0, y, y + 2.15) + (("shut",) if shut else ()))
+                if shut:
+                    b.box((d, y + 1.07, zc), (0.98, 2.13, 0.06), "door", solid=True, seen=False)
                     continue
-                b.box((d + (0.47 if (i + k) % 2 else -0.47), y + 1.05, zc + s * 0.5), (0.05, 2.08, 0.95), "door")
+                b.box((d + (0.47 if (i + k) % 2 else -0.47), y + 1.05, zc + s * 0.5), (0.05, 2.08, 0.95), "door", faces={"left": "door_in", "right": "door_in"})
                 room(b, a, c, y, far, zc, s, i, k, d)
             for x0, x1 in (((W + T, PX0 - T), (PX1 + T, E - T)) if k < 2 else ((W + T, E - T),)):
                 b.wall("x", zc, x0, x1, top, "plaster", gaps=[g for g in gaps if x0 < g[0] < x1], bottom=y, thick=0.12)
@@ -218,7 +222,7 @@ def inside(b):
     # the lobby: a desk, letter boxes, a sofa towards the passage
     b.box((-3.6, 0.6, 2.4), (0.7, 1.12, 2.4), "wood", solid=True)
     b.box((-3.6, 1.2, 2.4), (0.85, 0.06, 2.55), "limestone")
-    b.box((-6.2, 1.2, 1.6), (0.1, 1.2, 1.5), "iron")
+    b.box((-6.2, 1.2, 1.6), (0.1, 1.2, 1.5), "iron", faces={"left": "pigeonholes", "right": "pigeonholes"})
     b.box((3.9, 0.27, 4.6), (1.9, 0.46, 0.9), "seat", solid=True)
     b.box((3.9, 0.68, 4.98), (1.9, 0.5, 0.16), "seat")
     b.table(-5.6, 4.4, 1.0, 1.0, F[0])
@@ -227,7 +231,7 @@ def inside(b):
         b.table(x, 3.0, 1.9, 1.1, F[0], top="limestone")
         for dx, dz, f in ((-0.45, -0.85, "+z"), (0.5, 0.88, "-z")):
             b.chair(x + dx, 3.0 + dz, F[0], f, "seat")
-    b.box((19.1, 1.5, 3.2), (0.08, 1.2, 2.4), "sign_panel")
+    b.box((19.1, 1.5, 3.2), (0.08, 1.2, 2.4), "sign_panel", faces={"right": "notices"})
 
 
 def room(b, a, c, y, far, zc, s, i, k, d):
@@ -237,22 +241,24 @@ def room(b, a, c, y, far, zc, s, i, k, d):
     t = 1 if left else -1
     if s < 0 and i == 9 and k == 0:               # the laundry
         for n in range(4):
-            b.box((a + 0.7 + 0.78 * n, y + 0.46, far + 0.4), (0.74, 0.9, 0.7), "white_goods", solid=True)
+            b.box((a + 0.7 + 0.78 * n, y + 0.46, far + 0.4), (0.74, 0.9, 0.7), "white_goods", solid=True, faces={"front": "washer"})
         return
     if s < 0 and i == 4:                          # a kitchen on every floor
-        b.box(((a + c) / 2, y + 0.46, far + 0.36), (c - a - 0.3, 0.9, 0.62), "wood", solid=True)
+        b.box(((a + c) / 2, y + 0.46, far + 0.36), (c - a - 0.3, 0.9, 0.62), "wood", solid=True, faces={"front": "cupboards", "top": "worktop"})
         b.box((e + t * 0.5, y + 0.92, far + 1.2), (0.75, 1.8, 0.75), "white_goods", solid=True)
         b.table((a + c) / 2, -3.4, 1.5, 0.9, y)
-        b.chair((a + c) / 2 - 0.3, -2.6, y, "-z", "seat")
+        if k in (0, 3):
+            b.chair((a + c) / 2 - 0.3, -2.6, y, "-z", "seat")
         return
     bx = e + t * 0.62
     zb = far - s * 1.25
-    b.box((bx, y + 0.27, zb), (0.95, 0.52, 2.0), "wood", solid=True, faces={"top": "mattress"})
-    b.box((bx, y + 0.5, zb - s * 0.28), (0.99, 0.16, 1.36), BLANKETS[(i + 2 * k) % 5])
+    q, w, r = BLANKETS[(i + 2 * k) % 5][-1], "~" if s > 0 else "", "" if s > 0 else "~"      # the pillow is at the window
+    b.box((bx, y + 0.27, zb), (0.95, 0.52, 2.0), "wood", solid=True, seen=False)
+    b.box((bx, y + 0.29, zb), (0.95, 0.56, 2.0), "wood", faces={"top": "bed_" + q + w, "left": "side_" + q + r, "right": "side_" + q + w, "front" if s > 0 else "back": "none"})
     o = a + c - bx
     b.table(o, far - s * 0.95, 0.65, 1.4, y)
     b.chair(o - (0.75 if left else -0.75), far - s * 0.95, y, "+x" if left else "-x", "seat")
-    b.box((e + t * 0.36, y + 1.0, zc + s * 1.0), (0.6, 1.95, 1.3), "wood", solid=True)
+    b.box((e + t * 0.36, y + 1.0, zc + s * 1.0), (0.6, 1.95, 1.3), "wood", solid=True, faces={"left": "wardrobe", "right": "wardrobe", "top": "none"})
 
 
 def roofs(b):
@@ -265,8 +271,7 @@ def roofs(b):
         b.beam((W - 0.42, EV - 0.04, zc + s * 6.9), (W - 0.42, EV + 3.64, zc), 0.12, 0.26, "white_sash")
     b.box((xm, EV + 0.06, 7.74), (9.6, 0.24, 0.1), "white_sash")
     b.box((W - 0.42, EV + 0.06, zc), (0.1, 0.24, 13.4), "white_sash")
-    b.box(((BX0 + BX1) / 2 - 0.3, EV + 1.2, BS + 0.52), (1.3, 1.1, 0.1), "white_sash")       # a vent in the gable
-    b.box(((BX0 + BX1) / 2 - 0.3, EV + 1.2, BS + 0.56), (1.1, 0.9, 0.08), "iron")
+    b.box(((BX0 + BX1) / 2 - 0.3, EV + 1.2, BS + 0.54), (1.3, 1.1, 0.12), "iron", faces={"front": "vent"})       # a vent in the gable
     b.gable((13.4, EV + 0.9, -4.7), (3.2, 4.4), 1.0, "shingle", ridge="z", ends="boards")      # two dormers at the back, not a pair
     b.box((13.4, EV + 0.5, -4.7), (2.8, 0.82, 4.2), "boards", solid=True)
     b.box((13.4, EV + 0.62, -6.83), (1.7, 0.5, 0.06), "glass")
@@ -296,11 +301,18 @@ def grounds(b):
     b.bike_rack(-19.6, N - 0.75, 8)
     b.box((14.8, 0.6, N - 0.7), (2.6, 1.2, 1.0), "door", solid=True)               # the bins
     b.drum((-8.6, 7.1), [(0.0, 0.11), (2.0, 0.08)], 5, "bark", solid_r=0.1)
-    b.drum((-8.6, 7.1), [(1.6, 0.35), (2.6, 0.85), (4.0, 0.6), (4.7, 0.0)], 6, "leaves")
+    b.drum((-8.6, 7.1), [(1.6, 0.35), (2.7, 0.9), (4.7, 0.0)], 5, "leaves")
 
 
 def build():
-    b = Hall(NAME, COLOURS, "buff_brick")
+    paint = {"washer": cl.washers(), "cupboards": cl.cupboards("#b98f5a"), "worktop": cl.worktop(), "wardrobe": cl.wardrobe("#a87f4d"),
+             "notices": cl.notices(), "vent": cl.vent(COLOURS["white_sash"][0]), "pigeonholes": cl.pigeonholes(), "door_in": cl.flush_door("#3f6a76"), "door_out": cl.leaf("#2f5560")}
+    for k in "abc":
+        paint["bed_" + k], paint["side_" + k] = cl.bed(COLOURS["blanket_" + k][0]), cl.bedside(COLOURS["blanket_" + k][0])
+    e, mid = 0.1, F[2] - 0.3
+    b = Painted(NAME, COLOURS, "buff_brick", seed=6, paint=paint, window="hall",
+                indoors=[(W + e, PX0 - e, N + e, S - e, -0.1, EV), (PX1 + e, E - e, N + e, S - e, -0.1, EV), (PX0 - 0.2, PX1 + 0.2, N + e, S - e, mid, EV),
+                         (BX0 + e, BX1 - e, S - 0.2, BS - e, -0.1, EV), (E - 0.2, TE - e, TN + e, TS - e, -0.1, TOP)])
     for part in (outside, passage, glass_stair, inside, roofs, grounds):
         part(b)
     b.finish("Oxgate's second college, the hall of residence by the gate, north. 50 x 16 m, four storeys, 2006: two floors of buff "
