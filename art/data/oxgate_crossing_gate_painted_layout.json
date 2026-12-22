@@ -1,0 +1,14 @@
+{"size": [1024, 320], "pieces": [
+{"name": "metal", "rect": [376, 8, 96, 96], "wrap": false, "metres": [1.0, 1.0]},
+{"name": "mast", "rect": [8, 8, 34, 278], "wrap": false, "metres": [0.6, 4.9]},
+{"name": "machine", "rect": [312, 8, 48, 120], "wrap": false, "metres": [0.4, 1.0]},
+{"name": "relay case", "rect": [64, 8, 77, 143], "wrap": false, "metres": [0.7, 1.3]},
+{"name": "footing", "rect": [648, 8, 65, 43], "wrap": false, "metres": [0.9, 0.6]},
+{"name": "crossbuck board", "rect": [648, 72, 288, 32], "wrap": false, "metres": [2.4, 0.27]},
+{"name": "plate backs", "rect": [488, 8, 74, 74], "wrap": false, "metres": [0.92, 0.92]},
+{"name": "lens face", "rect": [160, 8, 129, 129], "wrap": false, "metres": [0.92, 0.92]},
+{"name": "arm lamp", "rect": [64, 208, 80, 24], "wrap": false, "metres": [0.5, 0.15]},
+{"name": "bell", "rect": [488, 104, 126, 27], "wrap": false, "metres": [1.4, 0.3]},
+{"name": "gate arm", "rect": [64, 168, 931, 20], "wrap": false, "metres": [7.45, 0.16]},
+{"name": "counterweights", "rect": [584, 8, 44, 50], "wrap": false, "metres": [0.37, 0.42]}
+]}
