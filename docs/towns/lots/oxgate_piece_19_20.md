@@ -95,4 +95,4 @@ What waits for it:
 - the smokestack's painting
 - window lists for the mill bay, ovens, boiler house, gate and church: `tools/make_painted_json.py --add`, near and far
 
-Piece 19: 2 buildings, the mill of 28 bays and the ovens. Piece 20: 7 things standing and 384 spaces. No homes. Nothing was run in the game.
+Piece 19: 2 buildings, the mill of 28 bays and the ovens. Piece 20: 6 things standing and 384 spaces. No homes. Nothing was run in the game.
