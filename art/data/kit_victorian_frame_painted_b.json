@@ -1,0 +1,40 @@
+{
+  "bytes": 322532,
+  "triangles_drawn": 862,
+  "surfaces_drawn": 3,
+  "triangles_solid": 1642,
+  "vertices_drawn": 1726,
+  "images": [
+    {
+      "size": [
+        1024,
+        640
+      ],
+      "png_bytes": 155197,
+      "video_memory_rgba8_kb": 3413,
+      "video_memory_bc1_kb": 427
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ],
+    "wall": [
+      0.687,
+      0.451,
+      0.133
+    ]
+  },
+  "model": "kit_victorian_frame_painted_b",
+  "file": "mods/base/models/kit_victorian_frame_painted_b.glb",
+  "blender": "5.3.0",
+  "notes": "The painted frame Victorian. Roles `wall` (near neutral, for a block to tint) and `painted` on one 1024 x 640 image; the rooms are a part of their own, `inside`. Same solid shape as kit_victorian_frame."
+}
