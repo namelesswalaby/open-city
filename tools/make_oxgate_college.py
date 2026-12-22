@@ -23,7 +23,7 @@ import plan_oxgate_campus as P  # noqa: E402
 OUT = os.path.join(ROOT, "mods", "base", "blocks")
 NEAR = json.load(open(os.path.join(ROOT, "art", "map", "oxgate_campus_near.json"), encoding="utf-8"))
 REGION = os.path.join(ROOT, "mods", "base", "maps", "region.json")
-PIECE = int(os.environ.get("OC_PIECE", 2))                 # how many of the five pieces stand
+PIECE = int(os.environ.get("OC_PIECE", 3))                 # how many of the five pieces stand
 BREAK = next((a[8:] for a in sys.argv if a.startswith("--break=")), "")     # --break=road, air, mouth, dark: a made fault, to see the check fail (nothing is written)
 CELL, STEP = 100.0, 2.0   # a square of the map; the ground's own grid
 GRASS = "Color(0.36, 0.42, 0.27, 1)"                                     # Oxgate's lawns (tools/make_oxgate_main.py)
