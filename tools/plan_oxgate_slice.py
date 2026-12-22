@@ -10,9 +10,11 @@ and the park. A plan: nothing in the game reads it.
 
 The fronts' widths are the kit's own models, so a row is built by standing them side by side. x east, z south, metres.
 """
+import glob
 import json
 import math
 import os
+import runpy
 import struct
 import sys
 
@@ -114,7 +116,8 @@ if BREAK == "seen":
 # blocks go; they move over the river, along the road west, which becomes the town's ragged edge. Nothing else built is in the way.
 NOW = {"oxgate_edge_w3": "two bungalows and a cottage", "oxgate_edge_w4": "the house in frame", "oxgate_edge_w5": "a ranch house, a bungalow, a cottage, the town limit sign"}
 WEST_BANK = [(-8600, 7900, "oxgate_edge_w3"), (-8700, 7900, "oxgate_edge_w4"), (-8600, 8000, "oxgate_edge_w5")]
-MAIN_BLOCKS = {"oxgate_main_1n": (-66, 79), "oxgate_main_1s": (-66, 80)}      # Main's own squares, as each is built (tools/make_oxgate_main.py)
+BUILT = [runpy.run_path(f) for f in sorted(glob.glob(os.path.join(ROOT, "tools", "oxgate_blocks", "b*.py")))]      # the blocks built, each its own file
+MAIN_BLOCKS = {"oxgate_main_%d%s" % ((-6500 - b["MID"]) // 100, s): (b["MID"] // 100, 79 if s == "n" else 80) for b in BUILT for s in "ns"}      # and their squares (tools/make_oxgate_main.py)
 
 
 def west_bank(cells):
@@ -469,7 +472,7 @@ def door(f):
 
 # Where the trees of a square stand along the kerb, for the squares built so far: not in facing pairs (walaby, 2026-12-22: "the more things dont
 # feel symmetrical the more its going to feel like it was made by humans"). The rest of the street still has the drawing's even four.
-UNEVEN = {(-6600, "n"): (-24, -4, 5, 34), (-6600, "s"): (-13, 14, 22)}
+UNEVEN = {(b["MID"], s): t for b in BUILT for s, t in b["TREES"].items()}
 
 
 def furniture(rows):
