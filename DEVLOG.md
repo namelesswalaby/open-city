@@ -80705,6 +80705,18 @@ What casts the sun's shadows was counted too, 645 draws: buildings 427, cars 136
 
 **Backlog.** The viaduct on its strip and the railroad's track, when their turns come.
 
+## Windows 702 (2026-12-22 14:53): Oxgate's river flats get their painted back yards, bin pen and wire fence
+
+*Written by a builder for Claude, on the Mac.*
+
+**What changed.** On the branch `oxgate/river-flats`: the models are from `oxgate/paint-civic`. 182 painted back yards in the flats' 37 blocks, a bin pen, and 22 lengths of the railroad's wire fence. Nothing moved. The yards' first paintings had no solid shape, so a person would have walked through the barbecue; `tools/oxgate_painted.py` refused them until they were mended.
+
+**Verified.** The 37 blocks near by: 264,498 triangles in 1,588 surfaces; with the yards still plain, 298,062 in 3,247. The two new ends: 70,182 in 447, and 79,752 in 688 before this entry. `OXGATE_PAINTED: PASS`, `PAINTED WINDOWS: PASS`. In the game: `OXGATE_FLATS_WALK: PASS` over the 13 new squares and their 116 houses. The load check: `LOAD fixed=311 roaming=77`, no errors, exit 0.
+
+**Not verified.** Nobody has seen it: no picture, no frame time.
+
+**Backlog.** `crash_barrier` is the last model of the flats with no painting.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:19 when written, to Dave, asked whether all the walk-in shops on Main should get real glass, after seeing a painted window beside a real one: "Yes, all of them".

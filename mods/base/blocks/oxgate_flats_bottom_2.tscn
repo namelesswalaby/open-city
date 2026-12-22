@@ -4,7 +4,7 @@
 [ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
 [ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
 [ext_resource type="PackedScene" path="res://mods/base/models/crash_barrier.glb" id="crash_barrier"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_backyard_a.glb" id="kit_backyard_a"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_backyard_a_painted_b.glb" id="kit_backyard_a_painted_b"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_fencerow_20_painted.glb" id="kit_fencerow_20_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_gable_cottage_painted_b.glb" id="kit_gable_cottage_painted_b"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_gable_cottage_painted_c.glb" id="kit_gable_cottage_painted_c"]
@@ -174,7 +174,7 @@ metadata/pad = "house5"
 metadata/height = 8.6
 metadata/walk_in = true
 
-[node name="Yard5" parent="Buildings" instance=ExtResource("kit_backyard_a")]
+[node name="Yard5" parent="Buildings" instance=ExtResource("kit_backyard_a_painted_b")]
 transform = Transform3D(-1.0, 0, 0.0, 0, 1, 0, 0.0, 0, -1.0, -21.41, 0, 15.69)
 metadata/pad = false
 

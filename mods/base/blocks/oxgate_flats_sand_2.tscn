@@ -3,8 +3,8 @@
 [ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
 [ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
 [ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_backyard_a.glb" id="kit_backyard_a"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_backyard_b.glb" id="kit_backyard_b"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_backyard_a_painted_b.glb" id="kit_backyard_a_painted_b"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_backyard_b_painted_b.glb" id="kit_backyard_b_painted_b"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_corner_tavern_painted.glb" id="kit_corner_tavern_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_dumpster_pen_painted.glb" id="kit_dumpster_pen_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_gable_cottage_painted.glb" id="kit_gable_cottage_painted"]
@@ -221,7 +221,7 @@ transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, 0.0, 0, 1.0, -2.23, 0, -7.25)
 metadata/pad = "back3"
 metadata/height = 3.7
 
-[node name="Yard3" parent="Buildings" instance=ExtResource("kit_backyard_b")]
+[node name="Yard3" parent="Buildings" instance=ExtResource("kit_backyard_b_painted_b")]
 transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, 0.0, 0, 1.0, -4.88, 0, -14.89)
 metadata/pad = false
 
@@ -270,7 +270,7 @@ transform = Transform3D(-1.0, 0, 0.0, 0, 1, 0, 0.0, 0, -1.0, -27.02, 0, 6.45)
 metadata/pad = "back9"
 metadata/height = 3.7
 
-[node name="Yard9" parent="Buildings" instance=ExtResource("kit_backyard_a")]
+[node name="Yard9" parent="Buildings" instance=ExtResource("kit_backyard_a_painted_b")]
 transform = Transform3D(-1.0, 0, 0.0, 0, 1, 0, 0.0, 0, -1.0, -24.38, 0, 16.29)
 metadata/pad = false
 
