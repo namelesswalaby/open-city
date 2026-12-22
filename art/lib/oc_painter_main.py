@@ -354,6 +354,17 @@ def swatch(colour, seam=None, rough=0.10, edge=None):
     return brush
 
 
+def board(r, colour, line, wide=0.028):
+    """The sign band over a shop, blank: every shop's own name hangs on it."""
+    r.fill(colour)
+    r.mottle(1.3, 0.3, 0.07)
+    if line:
+        r.frame(0.05, r.mh * 0.08, r.mw - 0.05, r.mh * 0.92, wide, line)
+    r.shade(ramp(r.Y, r.mh * 0.70, r.mh), INK, 0.4)
+    for _ in range(int(r.mw * 1.1)):
+        r.drip(r.rng.uniform(0.1, r.mw), r.mh, r.rng.uniform(0.15, 0.4), 0.05, INK, r.rng.uniform(0.15, 0.35))
+
+
 # ------------------------------------------------------------------ the shop window
 def goods(r, y, x0, x1, base, colours, low, high, thin=(0.07, 0.2), fade=0.45):
     """A shelf of things nobody can name: boxes, tins, books, jars."""
@@ -383,7 +394,7 @@ def lamp(r, m, x, y, top, shade="#2f4d44", glow="#f7bf62", r0=0.55, a=0.42, glob
 MUTED = ("#9c3a28", "#c9973f", "#4d6f6b", "#b9a57c", "#5b4a6a", "#7a7f3a", "#a45b30", "#d8c79c")
 
 
-def scene(r, what, x0, y0, x1, y1, wall="#4c3a2a", glow="#8a6238", shade="#2f4d44"):
+def scene(r, what, x0, y0, x1, y1, wall="#4c3a2a", glow="#8a6238", shade="#2f4d44", cloth="#7f2f35"):
     """What is behind the glass: a room any shop could have. No trade, no words, nothing that says shut."""
     m, w, h, c = r.box(x0, y0, x1, y1), x1 - x0, y1 - y0, (x0 + x1) / 2
     t = np.clip((r.Y - y0) / h, 0, 1)
@@ -446,9 +457,9 @@ def scene(r, what, x0, y0, x1, y1, wall="#4c3a2a", glow="#8a6238", shade="#2f4d4
             r.fill("#e9c878", r.oval(x0 + 0.08 + k * 0.16, yr, 0.022, 0.035))
     elif what == "steps":                                    # stepped shelves of cloth, brass and glass, light behind
         r.light(m * r.oval(c, y0 + h * 0.55, w * 0.5, h * 0.42, 0.9), "#e8c98c", 0.35)
-        for k in range(4):
+        for k in (3, 2, 1, 0):                               # the back step first
             y, a = bed + 0.24 * k, 0.05 + 0.09 * k
-            r.fill(mix("#7f2f35", "#000000", 0.10 * (3 - k)), r.box(x0 + a, y0, x1 - a, y + 0.22) * (r.Y > y - 0.02))
+            r.fill(mix(cloth, "#000000", 0.08 * k), r.box(x0 + a, y0, x1 - a, y + 0.22) * (r.Y > y - 0.02))
             r.light(r.box(x0 + a, y + 0.19, x1 - a, y + 0.22), "#ffd9b0", 0.35)
             x = x0 + a + 0.12
             while x < x1 - a - 0.12:
