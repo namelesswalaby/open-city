@@ -1,0 +1,109 @@
+{
+  "model": "oxgate_river_gallery_house",
+  "file": "mods/base/models/oxgate_river_gallery_house.glb",
+  "bytes": 876188,
+  "blender": "5.3.0",
+  "built": "2026-12-22",
+  "build_seconds": 0.41,
+  "triangles": 15830,
+  "size_m": [
+    14.78,
+    13.92,
+    12.45
+  ],
+  "roles": [
+    "bed",
+    "blanket",
+    "brick",
+    "brick_dark",
+    "cabinet",
+    "counter",
+    "dark",
+    "deck",
+    "door",
+    "door_in",
+    "floor",
+    "footing",
+    "glass",
+    "lino",
+    "plaster",
+    "plaster_b",
+    "roof",
+    "rug",
+    "rust",
+    "sash",
+    "shutter",
+    "siding",
+    "siding_line",
+    "sofa",
+    "soffit",
+    "steel",
+    "stone",
+    "stone_b",
+    "trim",
+    "white",
+    "wood"
+  ],
+  "notes": "Oxgate river gallery house: a river pilot's house of about 1884 for Ferry Lane's lots at the water. Main block 9.2 x 7.0 m, two storeys, an older one-storey kitchen wing 4.5 m to the west, a two-storey gallery the length of the river side with a stair in it to the upper deck, a glazed lookout on the ridge. Floor top 0.95. Walk-in: hall, sitting room, dining room, back bedroom, kitchen, bathroom, both gallery decks; the hall's stair shut in, the upstairs rooms closed. Road to +z, river to -z; zero on the ground.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_river_gallery_house",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 13682,
+      "roles": [
+        "stone",
+        "stone_b",
+        "footing",
+        "floor",
+        "wood",
+        "lino",
+        "plaster",
+        "siding",
+        "trim",
+        "door",
+        "glass",
+        "sash",
+        "shutter",
+        "door_in",
+        "plaster_b",
+        "steel",
+        "roof",
+        "soffit",
+        "brick",
+        "rust",
+        "brick_dark",
+        "dark",
+        "deck",
+        "sofa",
+        "blanket",
+        "rug",
+        "cabinet",
+        "siding_line",
+        "white",
+        "bed",
+        "counter"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2148,
+      "roles": [
+        "footing"
+      ]
+    }
+  ]
+}

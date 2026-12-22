@@ -44,6 +44,8 @@ class Home(Build):
         self.colours = dict(COLOURS, **(colours or {}))
         self.first = self.mat("footing")
         self.floor_y = 0.0
+        self._edge_out = {}
+        self.lines = []                         # laps and battens, faces only: added when the shape is finished
 
     def mat(self, role):
         if not isinstance(role, str):
@@ -62,6 +64,40 @@ class Home(Build):
             self.box((u, y, d), (su, sy, sd), self.mat(role), solid=solid)
         else:
             self.box((d, y, u), (sd, sy, su), self.mat(role), solid=solid)
+
+    def line(self, along, u0, u1, y0, y1, face, out, role, proud=0.012, sides=False):
+        """A flat strip on a wall's face: two triangles, not a box's twelve (a sided house has hundreds of them)."""
+        self.lines.append((along, u0, u1, y0, y1, face + out * proud, out, self.mat(role)))
+        if sides:                               # a batten's two edges
+            for u in (u0, u1):
+                self._edge_out[(along, face)] = out
+                self.lines.append((along, u, None, y0, y1, face, proud * (1 if u == u1 else -1), self.mat(role)))
+
+    def _finish(self):
+        import bmesh
+        part, bm = self.seen, self.seen.bm
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+        for along, u0, u1, y0, y1, d, out, mat in self.lines:
+            if u1 is None:                      # an edge, from the wall's face out
+                w, sg = abs(out), 1 if out > 0 else -1
+                pts = [(u0, y0, 0), (u0, y0, 1), (u0, y1, 1), (u0, y1, 0)]
+                o2 = self._edge_out
+                pts = [(u, y, d + o2.get((along, d), 1) * w * k) for u, y, k in pts]
+                want = (sg, 0, 0) if along == "x" else (0, 0, sg)
+            else:
+                pts = [(u0, y0, d), (u1, y0, d), (u1, y1, d), (u0, y1, d)]
+                want = (0, 0, 1 if out > 0 else -1) if along == "x" else (1 if out > 0 else -1, 0, 0)
+            f = bm.faces.new([part._v(*bl((u, y, e) if along == "x" else (e, y, u))) for u, y, e in pts])
+            f.normal_update()
+            n = f.normal
+            if n.x * want[0] - n.y * want[2] < 0:
+                f.normal_flip()
+            f.material_index = part._slot(mat)
+        bmesh.ops.triangulate(bm, faces=bm.faces[:])
+        bm.to_mesh(part.mesh)
+        bm.free()
+        part.mesh.update()
+        return part
 
     def stick(self, a, b, w, h, role, solid=False):
         self.beam(a, b, w, h, self.mat(role), solid=solid)
@@ -109,14 +145,14 @@ class Home(Build):
         if laps:
             y = y0 + laps
             while y < y1 - 0.05:
-                for p0, p1, _, _ in wall_pieces(a, b, y - 0.01, y + 0.01, wide):
-                    self.put(along, (p0 + p1) / 2, y, face + out * 0.006, p1 - p0, 0.025, 0.012, line)
+                for p0, p1, _, _ in wall_pieces(a, b, y - 0.01, y + 0.01, [g for g in wide if g[2] < y < g[3]]):
+                    self.line(along, p0, p1, y - 0.013, y + 0.013, face, out, line)
                 y += laps
         if battens:
             u = a + battens / 2
             while u < b:
                 for _, _, q0, q1 in wall_pieces(u - 0.02, u + 0.02, y0, y1, wide):
-                    self.put(along, u, (q0 + q1) / 2, face + out * 0.012, 0.05, q1 - q0, 0.024, line)
+                    self.line(along, u - 0.025, u + 0.025, q0, q1, face, out, line, 0.024, True)
                 u += battens
         if base_role:
             for p0, p1, q0, q1 in wall_pieces(a, b, y0, y0 + base, gaps):
@@ -195,8 +231,8 @@ class Home(Build):
             while y < max(ys) - 0.1:
                 c = cross(1, y)
                 for p, q in zip(c[::2], c[1::2]):
-                    for u0, u1, _, _ in wall_pieces(p, q, y - 0.01, y + 0.01, [((s0 + s1) / 2, s1 - s0, t0, t1) for s0, s1, t0, t1 in skip]):
-                        self.put(along, (u0 + u1) / 2, y, face + out * 0.006, u1 - u0, 0.025, 0.012, line)
+                    for u0, u1, _, _ in wall_pieces(p, q, y - 0.01, y + 0.01, [((s0 + s1) / 2, s1 - s0, t0, t1) for s0, s1, t0, t1 in skip if t0 < y < t1]):
+                        self.line(along, u0, u1, y - 0.013, y + 0.013, face, out, line)
                 y += laps
         if battens:
             us = [u for u, _ in outline]
@@ -205,7 +241,7 @@ class Home(Build):
                 c = cross(0, u)
                 for p, q in zip(c[::2], c[1::2]):
                     for _, _, t0, t1 in wall_pieces(u - 0.02, u + 0.02, p, q, [((s0 + s1) / 2, s1 - s0, e0, e1) for s0, s1, e0, e1 in skip]):
-                        self.put(along, u, (t0 + t1) / 2, face + out * 0.012, 0.05, t1 - t0, 0.024, line)
+                        self.line(along, u - 0.025, u + 0.025, t0, t1, face, out, line, 0.024, True)
                 u += battens
 
     def roof(self, ridge, a0, a1, tops, role="roof", thick=0.16, solid=True, under="soffit", edge="trim", seams=0.0, seam_role=None):
@@ -255,7 +291,7 @@ class Home(Build):
                     p, q = (e, p[1], start), (e, q[1], end)
                 self.stick(p, q, 0.06, 0.26, stringer or role)
 
-    def rail(self, p, q, y, role="trim", high=0.95, gap=0.16, posts=True, solid=True, y2=None, pick=0.035):
+    def rail(self, p, q, y, role="trim", high=0.95, gap=0.2, posts=True, solid=True, y2=None, pick=0.035):
         """A railing from p to q (x, z) standing at y (and y2 at q, on a flight)."""
         y2 = y if y2 is None else y2
         L = math.dist(p, q)
@@ -424,6 +460,7 @@ class Home(Build):
 
     # -- done ------------------------------------------------------------------------------------------------------------
     def done(self, notes, start=None, rooms=None, shots=(("front", 28, 14), ("back", 208, 14)), middle=None, cuts=()):
+        self.seen.finish = self._finish
         record = oc.export(self.name, [self.seen, self.solid], notes=notes)
         c = [self.seen.obj.matrix_world @ v.co for v in self.seen.mesh.vertices]
         lo, hi = [min(p[i] for p in c) for i in range(3)], [max(p[i] for p in c) for i in range(3)]

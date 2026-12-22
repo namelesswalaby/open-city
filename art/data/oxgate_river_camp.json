@@ -1,11 +1,11 @@
 {
   "model": "oxgate_river_camp",
   "file": "mods/base/models/oxgate_river_camp.glb",
-  "bytes": 575428,
+  "bytes": 538816,
   "blender": "5.3.0",
   "built": "2026-12-22",
-  "build_seconds": 0.21,
-  "triangles": 10210,
+  "build_seconds": 0.16,
+  "triangles": 9532,
   "size_m": [
     10.507,
     16.281,
@@ -58,7 +58,7 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 8402,
+      "triangles": 7724,
       "roles": [
         "post",
         "concrete",
@@ -70,7 +70,6 @@
         "lino",
         "plaster",
         "siding",
-        "siding_line",
         "glass",
         "trim",
         "sash",
@@ -91,6 +90,7 @@
         "blanket",
         "brick_dark",
         "rug",
+        "siding_line",
         "bed"
       ]
     },
