@@ -496,7 +496,7 @@
     {"name": "railbridge", "args": ["--host", "--railbridge", "--map=base:region"], "pass": "^RAILBRIDGE: PASS", "fail": "SCRIPT ERROR|Parse Error", "secs": 300, "lane": "PC", "break": ["--railbridge-break=bare"]},
     {"name": "waternight", "args": ["--host", "--waternight"], "pass": "^WATERNIGHT: PASS", "fail": "SCRIPT ERROR|Parse Error", "secs": 240, "lane": "PC", "break": ["--waternight-break"]},
     {"name": "models", "core": true, "args": ["--host", "--models", "--models=thread", "--map=base:region"], "pass": "^MODELS: PASS", "weight": 2, "break": ["--models-fault"]},
-    {"name": "jshape", "args": ["--host", "--jshape", "--map=base:region"], "guest": ["--jshape", "--map=base:region"], "pass": "^JSHAPE: PASS", "weight": 2, "break": ["--jshape-break-radius", "--jshape-break-mouth", "--jshape-break-arc", "--jshape-break-slot", "--jshape-break-through", "--jshape-break-outline"]},
+    {"name": "jshape", "args": ["--host", "--jshape", "--map=base:region"], "guest": ["--jshape", "--map=base:region"], "pass": "^JSHAPE: PASS", "fail": "SCRIPT ERROR|Parse Error", "exit0": true, "weight": 2, "break": ["--jshape-break-verdict", "--jshape-break-radius", "--jshape-break-mouth", "--jshape-break-arc", "--jshape-break-slot", "--jshape-break-through", "--jshape-break-outline"]},
     {"name": "padfeel", "args": ["--host", "--padfeel"], "pass": "^PADFEEL: PASS"},
     {"name": "steerfeel", "args": ["--host", "--steerfeel"], "pass": "^STEERFEEL: PASS", "break": ["--steerfeel-break"]},
     {"name": "padplay", "args": ["--host", "--padplay"], "pass": "^PADPLAY: PASS", "fail": "SCRIPT ERROR", "break": ["--padplay-break=nopad"], "secs": 300},

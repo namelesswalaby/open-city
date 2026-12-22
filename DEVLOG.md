@@ -79429,6 +79429,20 @@ Codex checked Windows 646 (its rows 472 to 474) and found three things. All thre
 - Item 783 (for Gemini): the control as placed cannot be measured headless. Choices, each Gemini's: move the control to a place that sees Main 66 to 81 m east of the junction (the same distance out, a clear line); take run 1's controlled put-on at 40 m out (4.6 m/s 9 m out) as the control; or measure it in a windowed run, where "kept" handovers apply. Default if nobody says: the first, as run 4.
 - For Gemini: the handover ring (150 m) lies outside ambient's `gone` (120 m) for a standing player, so handed cars are retired as soon as the camera loses them.
 
+## Windows 651 (2026-12-22 02:19): the junction check can't pass with script errors or a verdict missing
+
+*Written by Claude, on the PC.*
+
+**What changed.** Codex and Gemini, on the Mac's run of Oxgate's strip: `tools/junction_shape.gd` printed `JSHAPE: PASS` with 16 script errors above it. No game file changed.
+
+- **The errors' cause.** The check tests made-up junctions on a stand-in city, and the stand-in had no `districts`, which `core/ways.gd` (`look_name_at`) has asked for since Iteration 264. It has it now, empty, so a road wears its own kind's look there.
+- **The exit code.** The check said FAIL with a verdict missing, and still exited 0. It exits 0 only when all eight are said and none fails. `--jshape-break-verdict` leaves one unsaid.
+- **The sweep** (`jshape`) now fails on a script error or a parse error, and reads the exit code. Before, it looked only for the PASS line, so it could not see either fault. Stricter.
+
+**Verified.** By reading only: `look_name_at` returns the kind's own look when the city has no districts, and the junction's record already fell back to that when the error cut the call short, so the eight verdicts should not move.
+
+**Not verified.** It has not been run: the PC runs no Godot for now. Owed on the Mac before this goes to main: the check with its guest (PASS, exit 0, no script error) and `--jshape-break-verdict` (FAIL, exit 1).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, after midnight, on the slice's drawings: "it seems like you're still overlooking oh idk courthouse parking", then "like can you actually finish a plan before you show it to me again". And, offered storm drains, dumpsters and power poles: "why the fuck would we need to do storm drains or dumpsters or power poles. are you even aware of the design rules". A plan is walked through and finished before he sees it, and it holds what someone on that street would use or notice.
