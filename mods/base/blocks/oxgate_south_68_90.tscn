@@ -6,15 +6,15 @@
 [ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_backyard_a.glb" id="kit_backyard_a"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_bay_row_single_12_painted.glb" id="kit_bay_row_single_12_painted"]
-[ext_resource type="PackedScene" path="res://mods/base/models/mill_glebe_duplex_painted.glb" id="mill_glebe_duplex_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/mill_glebe_duplex_painted_c.glb" id="mill_glebe_duplex_painted_c"]
 
 [node name="oxgate_south_68_90" type="Node3D"]
 script = ExtResource("block")
 title = "Saddler Street, Oxgate's south side"
 ground_color = Color(0.36, 0.42, 0.27, 1)
 more = {"roads": false, "pavement_ring": false, "land_ground": true, "paint_reach": 50, "scatter": [{"models": ["models/tree_oak.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "kind": "tree", "count": 1, "area": [26.2, 13.3, 29.2, 16.3], "gap": 2.0, "seed": 889, "height": [6, 10], "clear": []}, {"models": ["models/tree_oak.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "kind": "tree", "count": 1, "area": [1.0, -47.0, 14.0, -36.0], "gap": 4.5, "seed": 600, "height": [6, 11], "clear": []}, {"models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "kind": "tree", "count": 2, "area": [1.0, -33.0, 14.0, -22.0], "gap": 4.5, "seed": 601, "height": [6, 11], "clear": []}, {"models": ["models/tree_oak.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "kind": "tree", "count": 2, "area": [17.0, -19.0, 30.0, -8.0], "gap": 4.5, "seed": 602, "height": [6, 11], "clear": []}, {"models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "kind": "tree", "count": 2, "area": [17.0, -5.0, 30.0, 6.0], "gap": 4.5, "seed": 603, "height": [6, 11], "clear": []}, {"models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "kind": "tree", "count": 2, "area": [17.0, -47.0, 30.0, -36.0], "gap": 4.5, "seed": 604, "height": [6, 11], "clear": []}], "paths": {"pavement": [[-41.0, 0, 41.0], [41.0, 0, 41.0], [41.0, 0, -41.0], [41.0, 0, 41.0]]}}
-metadata/walks = [["Home1", 25.74, 38.09, 25.74, 41.0]]
-metadata/ways_out = [["LotDrive", -38.0, 15.0, -38.0, 50.0], ["Drive1", 36.72, 35.89, 36.72, 50.0]]
+metadata/walks = [["School path 1", 1.4, -16.0, 1.4, 42.0], ["School path 2", -9.6, -16.0, 1.4, -16.0], ["School path 3", -9.6, -50.0, -9.6, -16.0], ["Home4", 25.74, 38.09, 25.74, 41.0]]
+metadata/ways_out = [["LotDrive", -38.0, 15.0, -38.0, 50.0], ["Drive4", 36.72, 35.89, 36.72, 50.0]]
 metadata/_about = "A square of Oxgate's south side (docs/towns/oxgate_town.md). Written by tools/make_oxgate_south.py: do not edit by hand."
 
 [node name="Paint" type="Node3D" parent="."]
@@ -67,19 +67,19 @@ script = ExtResource("paint")
 size = Vector2(30, 29)
 color = Color(0.45, 0.45, 0.29, 1)
 
-[node name="Lawn1" type="Node3D" parent="Paint"]
+[node name="Lawn4" type="Node3D" parent="Paint"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.36, 0, 26.65)
 script = ExtResource("paint")
 size = Vector2(20.13, 24.7)
 color = Color(0.35, 0.46, 0.25, 1)
 
-[node name="Drive1" type="Node3D" parent="Paint"]
+[node name="Drive4" type="Node3D" parent="Paint"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36.72, 0, 36.15)
 script = ExtResource("paint")
 size = Vector2(3.6, 5.9)
 color = Color(0.62, 0.59, 0.53, 1)
 
-[node name="Walk1" type="Node3D" parent="Paint"]
+[node name="Walk4" type="Node3D" parent="Paint"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.74, 0, 38.44)
 script = ExtResource("paint")
 size = Vector2(1.2, 1.11)
@@ -103,14 +103,14 @@ metadata/pad = false
 transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -16.6, 0, 20.9)
 metadata/pad = false
 
-[node name="Home1" parent="Buildings" instance=ExtResource("mill_glebe_duplex_painted")]
+[node name="Home4" parent="Buildings" instance=ExtResource("mill_glebe_duplex_painted_c")]
 transform = Transform3D(0.99984, 0, -0.01781, 0, 1, 0, 0.01781, 0, 0.99984, 25.74, 0, 32.73)
-metadata/pad = "home1"
+metadata/pad = "home4"
 metadata/height = 6.95
 metadata/walk_in = true
 metadata/_who = "a night nurse who sleeps till two"
 
-[node name="Yard1" parent="Buildings" instance=ExtResource("kit_backyard_a")]
+[node name="Yard4" parent="Buildings" instance=ExtResource("kit_backyard_a")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 25.74, 0, 23.08)
 metadata/pad = false
 
@@ -121,7 +121,7 @@ transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -44, 0, 4)
 script = ExtResource("lamp")
 
 [node name="Lamp2" type="Node3D" parent="Lamps"]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 1.4, 0, -1)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 3.2, 0, -1)
 script = ExtResource("lamp")
 
 [node name="Lamp3" type="Node3D" parent="Lamps"]
