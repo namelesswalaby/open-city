@@ -921,6 +921,8 @@ class Civic(Build):
                     hit = 0.0
                     for d in dirs:
                         h = tree.ray_cast(Vector(at), Vector(d), far_)
+                        if h[0] is not None and abs(np.dot(h[1], n)) > 0.95 and abs(np.dot(np.array(h[0]) - at, n)) < 0.06:
+                            h = tree.ray_cast(h[0] + Vector(d) * 0.005, Vector(d), far_)      # a sign or a sill flat to the wall shades nothing
                         if h[0] is not None:
                             hit += 1 - (h[3] / far_) ** 1.5
                     a = 1 - k_ * hit / rays
