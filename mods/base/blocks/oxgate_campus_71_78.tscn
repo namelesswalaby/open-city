@@ -1,0 +1,110 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_bike_rack.glb" id="kit_bike_rack"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_campus_chapel.glb" id="oxgate_campus_chapel"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_chapel_boards.glb" id="oxgate_chapel_boards"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_old_main_boards.glb" id="oxgate_old_main_boards"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_old_main_painted.glb" id="oxgate_old_main_painted"]
+
+[node name="oxgate_campus_71_78" type="Node3D"]
+script = ExtResource("block")
+title = "Old Main"
+ground_color = Color(0.36, 0.42, 0.27, 1)
+more = {"scatter": [{"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [10.5, 10.9], "kind": "tree", "count": 1, "area": [-43.7, -40.1, -43.5, -39.9], "gap": 0.5, "seed": 940, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [12.5, 12.9], "kind": "tree", "count": 1, "area": [-26.1, -39.1, -25.9, -38.9], "gap": 0.5, "seed": 941, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [11.5, 11.9], "kind": "tree", "count": 1, "area": [-8.1, -14.1, -7.9, -13.9], "gap": 0.5, "seed": 942, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [9.5, 9.9], "kind": "tree", "count": 1, "area": [-8.1, 13.9, -7.9, 14.1], "gap": 0.5, "seed": 943, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [12.0, 12.4], "kind": "tree", "count": 1, "area": [-7.5, 33.9, -7.3, 34.1], "gap": 0.5, "seed": 944, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [11.0, 11.4], "kind": "tree", "count": 1, "area": [24.5, -37.6, 24.7, -37.4], "gap": 0.5, "seed": 945, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [9.5, 9.9], "kind": "tree", "count": 1, "area": [40.9, -24.1, 41.1, -23.9], "gap": 0.5, "seed": 946, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [12.0, 12.4], "kind": "tree", "count": 1, "area": [41.3, -2.1, 41.5, -1.9], "gap": 0.5, "seed": 947, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [10.5, 10.9], "kind": "tree", "count": 1, "area": [40.9, 21.9, 41.1, 22.1], "gap": 0.5, "seed": 948, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [7.0, 7.4], "kind": "tree", "count": 1, "area": [-34.1, 42.2, -33.9, 42.4], "gap": 0.5, "seed": 949, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [5.5, 5.9], "kind": "tree", "count": 1, "area": [-6.1, 42.2, -5.9, 42.4], "gap": 0.5, "seed": 950, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [6.5, 6.9], "kind": "tree", "count": 1, "area": [33.9, 42.2, 34.1, 42.4], "gap": 0.5, "seed": 951, "clear": [], "anywhere": true}], "street_things": [["base:bench", -14.6, 37.4, 180], ["base:bench", 2.0, -43.4, 180], ["base:bench", 30.0, -43.4, 180], ["base:hydrant", 36.8, 42.4, 0]], "street_mix": false, "roads": false, "pavement_ring": false, "paint_reach": 50}
+metadata/_about = "A square of Oxgate's downtown (docs/towns/oxgate.md). Written by tools/make_oxgate_campus.py: do not edit by hand."
+metadata/holds = [0, 0, 0, 2]
+metadata/alley = []
+metadata/drives = []
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="PavementSouth" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0, 41.0)
+script = ExtResource("paint")
+size = Vector2(100.0, 4.0)
+color = Color(0.553, 0.553, 0.533, 1)
+
+[node name="WalkElm" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0, -48.45)
+script = ExtResource("paint")
+size = Vector2(100.0, 3.1)
+color = Color(0.553, 0.553, 0.533, 1)
+
+[node name="WalkEast" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.45, 0, -3.95)
+script = ExtResource("paint")
+size = Vector2(3.1, 85.9)
+color = Color(0.553, 0.553, 0.533, 1)
+
+[node name="PathOldMain" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48.7, 0, 34.5)
+script = ExtResource("paint")
+size = Vector2(2.6, 9.0)
+color = Color(0.553, 0.553, 0.533, 1)
+
+[node name="PathChapel" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.0, 0, 34.5)
+script = ExtResource("paint")
+size = Vector2(5.2, 9.0)
+color = Color(0.553, 0.553, 0.533, 1)
+
+[node name="PathGarden" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.0, 0, -35.95)
+script = ExtResource("paint")
+size = Vector2(2.4, 21.9)
+color = Color(0.553, 0.553, 0.533, 1)
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="OldMain" parent="Buildings" instance=ExtResource("oxgate_old_main_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50.0, 0, 0.0)
+metadata/pad = "OldMain"
+metadata/walk_in = true
+metadata/height = 22.8
+metadata/front = 30
+metadata/deep = 14
+metadata/wide = 14
+metadata/about = "Old Main, 1884: the clock is right twice a day on each of its four sides"
+metadata/stairs = true
+
+[node name="Chapel" parent="Buildings" instance=ExtResource("oxgate_campus_chapel")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.0, 0, 2.5)
+metadata/pad = "Chapel"
+metadata/walk_in = true
+metadata/height = 17.6
+metadata/front = 27.5
+metadata/deep = 6
+metadata/wide = 6
+metadata/about = "The chapel: weddings booked to 2034"
+
+[node name="BoardsOldMain" parent="Buildings" instance=ExtResource("oxgate_old_main_boards")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50.0, 0, 0.0)
+metadata/pad = false
+
+[node name="BoardsChapel" parent="Buildings" instance=ExtResource("oxgate_chapel_boards")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.0, 0, 2.5)
+metadata/pad = false
+
+[node name="Bikes1" parent="Buildings" instance=ExtResource("kit_bike_rack")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.4, 0, 36.6)
+metadata/pad = false
+
+[node name="Lamps" type="Node3D" parent="."]
+
+[node name="Lamp1" type="Node3D" parent="Lamps"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -40.6, 0, 37.2)
+script = ExtResource("lamp")
+
+[node name="Lamp2" type="Node3D" parent="Lamps"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 6.0, 0, 36.8)
+script = ExtResource("lamp")
+
+[node name="Lamp3" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.0, 0, -44.6)
+script = ExtResource("lamp")
+
+[node name="Vehicles" type="Node3D" parent="."]

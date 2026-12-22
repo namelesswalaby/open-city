@@ -1,0 +1,44 @@
+{
+  "bytes": 16952,
+  "triangles_drawn": 50,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 100,
+  "images": [
+    {
+      "size": [
+        256,
+        32
+      ],
+      "png_bytes": 4361,
+      "video_memory_rgba8_kb": 43,
+      "video_memory_bc1_kb": 5
+    },
+    {
+      "size": [
+        1024,
+        128
+      ],
+      "png_bytes": 6500,
+      "video_memory_rgba8_kb": 683,
+      "video_memory_bc1_kb": 85
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_president_boards",
+  "file": "mods/base/models/oxgate_president_boards.glb",
+  "blender": "5.3.1",
+  "notes": "Oxgate's university: Office of the President. Zero is its building's own. Painted: art/lib/oc_painter_signs.py."
+}

@@ -80767,6 +80767,26 @@ Still to do when the branches have met: run `tools/make_painted_json.py` once, s
 
 **Not verified.** Any other town's squares that lay their own pavement were not looked at for the same fault.
 
+## Windows 703 (2026-12-22 15:16): Old Main at the head of College Avenue, and the university's row that faces the town
+
+*Written by Claude, on the PC.*
+
+**What changed.** Piece 4 of the slice (`tools/make_oxgate_campus.py`, from the signed drawing `tools/plan_oxgate_university.py`): six squares, Sixth Street to Eleventh, Elm's old line to University Avenue.
+
+- **Old Main** stands on College Avenue's middle, so the avenue runs straight at its clock tower from two blocks south of Main.
+- Beside it the president's house, the chapel, the student union, two lecture halls, a dormitory and the dining hall, each with its name cut on its own blank stone. You can walk into all of them.
+- **No car crosses the campus.** The old streets stop at University Avenue and go on as walks. There are benches, bike racks, lamps and trees.
+- **Tenth to Eleventh:** the second fire house with its engine in the bay, and eight houses let to students.
+- **Sixth Street** runs up the campus's west side and stops at Elm's line; the next row north, the quad, takes it on.
+
+**The cost.** Old Main and the houses are painted. The other eight halls have no painted model yet and stand in plain brick red: 104,538 triangles in 281 surfaces as first made, 61,514 in 178 now. The halls are most of what is left.
+
+**Verified, on this PC.** The maker passes and its seven made faults fail. In the game, headless, a person walks into all nine halls and all eight houses, and a pickup drives the alley, both fire engine bays and the kitchen's bay (`tools/oxgate_downtown.gd --piece=campus`: PASS); made faults `shut`, `path`, `post`, `dark`, `drive` and `still` FAIL. The county's squares still PASS. `check_ways.py`: 54 checks, 0 failed. The load check: fixed=311 roaming=77, exit 0. Looked at in the game: `pictures/oxgate_university_row.png`.
+
+**A check that got looser.** A square can now say that a street stops at one of its corners because the plan stops it there (`metadata/ends`). Only Sixth Street's north end is listed.
+
+**Not verified.** Nothing keeps a car off the walks: the drawing asks for bollards and there is no bollard model. The walk was not run with a guest. The frame rate here was not measured. The Elm walk is half its width until the quad's row lays the other half.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:19 when written, to Dave, asked whether all the walk-in shops on Main should get real glass, after seeing a painted window beside a real one: "Yes, all of them".

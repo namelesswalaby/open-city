@@ -14,7 +14,7 @@ extends "res://tools/oxgate_main.gd"
 
 const NightGlass := preload("res://core/blocks/night_glass.gd")
 
-const CIVIC := ["Church", "County", "Police", "Fire"]      # one of each at most to a square, walked into as the churches are
+const CIVIC := ["Church", "County", "Police", "Fire", "OldMain", "President", "Chapel", "Union", "Agronomy", "Rhetoric", "Prairie", "Dining"]      # one of each at most to a square, walked into as the churches are
 
 var piece := ""
 
@@ -64,7 +64,7 @@ func run() -> void:
 	var city: Node = main.city
 	for c: Dictionary in JSON.parse_string(FileAccess.get_file_as_string("res://mods/base/maps/region.json"))["cells"]:
 		var nm := str(c.get("block", "")).trim_prefix("base:")
-		if (nm.begins_with("oxgate_big_") and piece in ["", "big"]) or (nm.begins_with("oxgate_court_") and piece in ["", "court"]) or (nm.begins_with("oxgate_county_") and piece in ["", "county"]):
+		if (nm.begins_with("oxgate_big_") and piece in ["", "big"]) or (nm.begins_with("oxgate_court_") and piece in ["", "court"]) or (nm.begins_with("oxgate_county_") and piece in ["", "county"]) or (nm.begins_with("oxgate_campus_") and piece in ["", "campus"]):
 			squares[nm] = Vector2i(int(c["at"][0]), int(c["at"][1]))
 	_say(not squares.is_empty(), "W0 %d squares on the map" % squares.size())
 	var first := true
@@ -85,6 +85,7 @@ func run() -> void:
 		var alley: Array = scene.get_meta("alley", [])
 		var holds: Array = scene.get_meta("holds", [])
 		var drives: Array = scene.get_meta("drives", [])
+		var ends: Array = scene.get_meta("ends", [])            # corners where the plan has a street stop, [x, z] of the junction
 		var lanes: Array = scene.find_children("Lot*", "Node3D", true, false).filter(func(n): return n.name.begins_with("LotIn") or n.name.begins_with("LotOut")).map(func(n): return (n as Node3D).position)
 		scene.free()
 		var of := func(what: String) -> Array: return (root as Node).find_children("*" if what == "Church" else what + "*", "Node3D", true, false).filter(func(n): return n.has_meta("front") and str(n.name).trim_prefix(what).is_valid_int() or what == "Church" and str(n.name) in CIVIC and n.has_meta("front"))
@@ -104,7 +105,7 @@ func run() -> void:
 					holes += 1
 		var stops: Array = []
 		for corner: Vector2i in [k, k + Vector2i(1, 0), k + Vector2i(0, 1), k + Vector2i(1, 1)]:
-			if (city.roads.get(corner, []) as Array).size() == 1:      # (none at all: no street comes there, as by the rails)
+			if (city.roads.get(corner, []) as Array).size() == 1 and not ends.has([corner.x, corner.y]):      # (none at all: no street comes there, as by the rails)
 				stops.append(corner)
 		_say(have == holds and holes == 0 and stops.is_empty(), "W0 %s: %s shops, houses, carriage houses and churches stand (written with %s), %d holes in the ground, streets that stop: %s" % [nm, have, holds, holes, "none" if stops.is_empty() else str(stops)])
 		if broke == "shut" and here:
