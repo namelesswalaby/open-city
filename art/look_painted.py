@@ -59,6 +59,33 @@ L.FONT.update({" ": "00000 " * 7, "b": "10000 10000 10110 11001 10001 10001 1111
                "a": "00000 00000 01110 00001 01111 10001 01111", "e": "00000 00000 01110 10001 11111 10000 01110"})
 
 
+# small houses: today's beside the paintings, then the swap to the far copy, all on the same street
+HOUSES = {      # name: (today's model, paintings, how far back it stands, the eye, what it looks at, field of view)
+    "duplex": ("mill_glebe_duplex", ("", "_b", "_c"), 8.0, (-4.5, 1.7, 7.0), (0.4, 2.7, -4.0), 62),
+}
+for n, (today, tails, back, eye, at, fov) in HOUSES.items():
+    P, near, wide = today + "_painted", (32.0, 1.7, 130.0), 9.0
+    SETS[n] = (P + "_look.png", back, [(today, "now", eye, at, fov)] + [(P + t, "painted" + t.replace("_", " "), eye, at, fov) for t in tails])
+    SETS[n + "_far"] = (P + "_far_look.png", back, [
+        (today, "now 140 m", near, (0, 3, -back), wide), (P, "painted near 140 m", near, (0, 3, -back), wide),
+        (P + "_far", "painted far 140 m", near, (0, 3, -back), wide), (P + "_far", "painted far 40 m", (-16.0, 1.7, 26.0), (0, 3, -back), 24)])
+
+G = "kit_garden_flats"
+SETS["flats"] = (G + "_painted_look.png", 11.0, [
+    (G, "now", (-20.0, 1.7, 14.0), (4, 4.4, -5), 66), (G + "_painted", "painted", (-20.0, 1.7, 14.0), (4, 4.4, -5), 66),
+    (G + "_painted", "painted", (-13.0, 1.7, 3.0), (-8.0, 3.6, -5), 72), (G + "_painted", "painted", (-27.3, 2.2, -5.6), (-26.6, 1.8, -16), 72)])
+SETS["flats_far"] = (G + "_painted_far_look.png", 11.0, [
+    (G + t, l, e, (0, 5, -11), f) for t, l, e, f in (("", "now 140 m", (-60.0, 1.7, 118.0), 30), ("_painted", "painted near 140 m", (-60.0, 1.7, 118.0), 30),
+                                                     ("_painted_far", "painted far 140 m", (-60.0, 1.7, 118.0), 30), ("_painted_far", "painted far 60 m", (-40.0, 1.7, 40.0), 62))])
+I = "kit_flatiron"
+SETS["flatiron"] = (I + "_painted_look.png", 20.0, [
+    (I, "now", (-24.0, 1.7, 8.0), (-9.0, 5.0, -10), 72), (I + "_painted", "painted", (-24.0, 1.7, 8.0), (-9.0, 5.0, -10), 72),
+    (I + "_painted_glass", "painted", (5.0, 1.7, -16.0), (-6.0, 2.2, -22), 78), (I + "_painted_glass", "painted", (-7.5, 1.75, -14.0), (-12.4, 1.5, -22), 84)])
+SETS["flatiron_far"] = (I + "_painted_far_look.png", 20.0, [
+    (I + t, l, e, (-2, 6, -18), f) for t, l, e, f in (("", "now 140 m", (-70.0, 1.7, 104.0), 24), ("_painted", "painted near 140 m", (-70.0, 1.7, 104.0), 24),
+                                                      ("_painted_far", "painted far 140 m", (-70.0, 1.7, 104.0), 24), ("_painted_far", "painted far 60 m", (-46.0, 1.7, 22.0), 44))])
+
+
 def picture(out, back, views):
     L.W, L.H = 800, 450
     oc.reset()
