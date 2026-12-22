@@ -1,0 +1,179 @@
+{
+  "model": "oxgate_hopper",
+  "file": "mods/base/models/oxgate_hopper.glb",
+  "bytes": 192680,
+  "blender": "5.3.0",
+  "built": "2026-12-22",
+  "build_seconds": 0.14,
+  "triangles": 3476,
+  "size_m": [
+    3.747,
+    15.62,
+    5.059
+  ],
+  "roles": [
+    "dark",
+    "metal",
+    "paint",
+    "rail",
+    "roof",
+    "rust",
+    "streak",
+    "under",
+    "walk",
+    "wheel"
+  ],
+  "notes": "Oxgate covered hopper: an original three-bay covered hopper, 15.0 m over the couplers, 3.2 m wide, 4.5 m to the roof walk. Zero on the rail in the middle; A end to Blender +Y, brake on the B end. End platforms 1.25 m up with two sill steps a corner; side ladders to the roof walk on opposite corners. Solid 'solid-colonly' hangs from the body. Parts: body, solid-colonly, bogie_a/b, axle_<a|b>_<1|2>. Markers: coupler_a/b.",
+  "markers": [
+    {
+      "name": "coupler_b",
+      "hangs_from": "body",
+      "at_m": [
+        0,
+        -7.7,
+        0.9
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "coupler_a",
+      "hangs_from": "body",
+      "at_m": [
+        0,
+        7.7,
+        0.9
+      ],
+      "turn_deg": 0.0
+    }
+  ],
+  "parts": [
+    {
+      "name": "body",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2364,
+      "roles": [
+        "paint",
+        "under",
+        "metal",
+        "dark",
+        "streak",
+        "roof",
+        "walk",
+        "rust",
+        "rail"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": "body",
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 304,
+      "roles": [
+        "paint"
+      ]
+    },
+    {
+      "name": "axle_a_1",
+      "hangs_from": "bogie_a",
+      "joint_m": [
+        0,
+        6.44,
+        0.46
+      ],
+      "lean_deg": 0.0,
+      "triangles": 148,
+      "roles": [
+        "wheel",
+        "metal"
+      ]
+    },
+    {
+      "name": "axle_a_2",
+      "hangs_from": "bogie_a",
+      "joint_m": [
+        0,
+        4.66,
+        0.46
+      ],
+      "lean_deg": 0.0,
+      "triangles": 148,
+      "roles": [
+        "wheel",
+        "metal"
+      ]
+    },
+    {
+      "name": "bogie_a",
+      "hangs_from": "body",
+      "joint_m": [
+        0,
+        5.55,
+        0.8
+      ],
+      "lean_deg": 0.0,
+      "triangles": 108,
+      "roles": [
+        "under",
+        "dark",
+        "metal"
+      ]
+    },
+    {
+      "name": "axle_b_1",
+      "hangs_from": "bogie_b",
+      "joint_m": [
+        0,
+        -4.66,
+        0.46
+      ],
+      "lean_deg": 0.0,
+      "triangles": 148,
+      "roles": [
+        "wheel",
+        "metal"
+      ]
+    },
+    {
+      "name": "axle_b_2",
+      "hangs_from": "bogie_b",
+      "joint_m": [
+        0,
+        -6.44,
+        0.46
+      ],
+      "lean_deg": 0.0,
+      "triangles": 148,
+      "roles": [
+        "wheel",
+        "metal"
+      ]
+    },
+    {
+      "name": "bogie_b",
+      "hangs_from": "body",
+      "joint_m": [
+        0,
+        -5.55,
+        0.8
+      ],
+      "lean_deg": 0.0,
+      "triangles": 108,
+      "roles": [
+        "under",
+        "dark",
+        "metal"
+      ]
+    }
+  ]
+}
