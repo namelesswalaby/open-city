@@ -399,6 +399,7 @@ def build():
              "the brick is the role `wall`, for the game to tint. The two rooms are a part of their own, `inside`.")
 
     def far(f):
+        f.poly([(-2.5, 0.04, 7.2), (10.9, 0.04, 7.2), (10.9, 0.04, ZO), (-2.5, 0.04, ZO)], (0, 1, 0), proud=0.01, deep=0.05)
         f.box(X0, XM, 0, RB, Z0, ZB, "nsew", proud=0.15, deep=0.3)
         f.box(XM, X1, 0, RO, Z0, ZO, "nsew", proud=0.15, deep=0.3)
         f.poly([(X0, RB, ZB), (XM, RB, ZB), (XM, RB, Z0), (X0, RB, Z0)], (0, 1, 0), proud=0.05, deep=0.4)
