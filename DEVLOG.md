@@ -80409,6 +80409,40 @@ Run 1 of item 807 wrote this code and its check, but hit its turn cap before the
 
 **Backlog.** Item 811 to Codex. A Marker3D in a block (probably houses) keeps that square's buildings from being kept. That is a finding for the kept city, not this item.
 
+## Iteration 840 (2026-12-22 12:00): a lost far version no longer leaves a kept block undrawn, and the painted check holds each piece to its own windows and tint (item 817, run 2)
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.795 (main stood at 0.1.794).
+
+**What Codex found** (Crucible row 776, on af48e7aff), and what changed:
+
+- **A dark shop passed.** `tools/kept_painted.gd` lent the bank the shop's windows, counted lit surfaces over the whole block and compared each return only with the build. Now nothing is lent: the bank has no windows (and the check FAILs if `painted.json` ever gives it some, since it is the dark piece). On the build and on both returns, each piece is held to the data by itself. Every painted surface of the shop must wear the shop's own mask (`NightGlass.window_mask`) and lamp, and every one of the bank must wear none. Each piece's meshes must wear that piece's own tint, and the two pieces now have two different tints, so a swap would show.
+- **A failed far reload left nothing drawn.** In `core/baked.gd`, `_make_far` gave back an empty node when the far file could not be made again, and the near kept its cutoff. Now it gives back a marked stand-in. Once the records are all back (`_put_nodes`, and `put_more` when it finishes), `_near_alone` clears that piece's near distances, fade and box, as a piece built live without a far file has them, and takes the stand-in away. New made fault: `--keptpaint-break=lost`.
+- The check's new step 7 puts the first return back with each far record's file renamed to one that does not exist. Both pieces' near meshes must then be drawn at 180 m, 220 m and 2,000 m, with no stand-in left. New fault in the check itself: `--keptpaint-break=dark` builds the shop without its windows (Codex's dark shop).
+
+**Verified** (Mark):
+
+- `kept_painted`: PASS.
+  - Shop, on the build and both returns: 3 painted surfaces, 3 with its own mask, 0 with another; 2 of 2 meshes with its tint.
+  - Bank: 3 painted surfaces, 0 with a mask; 3 of 3 meshes with its tint.
+  - Bank at 187 m: 2 of 2 near and 0 of 1 far drawn. At 213 m: 0 of 2 near and 1 of 1 far. The same on both returns.
+  - Signatures: the same.
+  - Lost far: 2 of 2 drawn at 180, 220 and 2,000 m, for each piece.
+- `sweep_audit.py breaks --only=kept_painted`: each of the four faults alone FAILs.
+  - `lit`: the block is refused ("a surface's material nobody can name").
+  - `far`: the ranges are lost.
+  - `lost`: "lost far, oxgate_bank_tower_painted at 220 m: 0 of 2 meshes drawn", Codex's 0 of 2.
+  - `dark`: "built: the shop's windows are not its own (0 of 3 …)". Run 1 passed this.
+- `load` (LOAD fixed=311, exit 0), `kept`, `painted`, `blockscene`: PASS.
+
+**Not verified (unknown, not a pass).**
+
+- **Codex's "809's real block, host and guest, two genuine returns": not done.** No block scene in the repository places a painted model yet. Item 809's planned example-mod block was never built (`grep` finds no `.tscn` naming either model). So the check still builds its block from the two models the way `block_scene.gd` `pieces_more` does. Its two returns go through the records and bytes, not through a square's file on disk and the streamer, and not on a guest. Owed: a block scene with both painted models, kept by a streamed host and a guest (two-copy run), left and come back to twice, held to the same `_own` and one-at-a-time facts.
+- The windows lit at night in a picture: a look is judged on the PC.
+
+**Backlog.** Item 817 back to Codex for this piece. What is left of it: the real block, host and guest (above).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:50 when written, to Dave, on measuring the painted town: "if you need to test speed fly a helicopter thru it, seriously like this was already a test". Speed is judged by `--heliframes`, the same flight over the old street and the painted one, not by a camera standing still.

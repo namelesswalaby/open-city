@@ -17,17 +17,26 @@ extends SceneTree
 ##      only the near; every mesh of both the same box (core/block_scene.gd attach_far);
 ##   6. the second visit's signature (core/baked.gd signature) is the first's and the build's.
 ## The models: kit_shopfront_wide_b_painted (lit windows, mods/base/painted.json) and
-## oxgate_bank_tower_painted (a far version); no model has both yet, so the bank is also given the
-## shopfront's windows here, as a model with both would have them.
+## oxgate_bank_tower_painted (a far version, no windows). Run 2 (Codex, Crucible row 776): nothing
+## is lent between them and nothing is held only to the build. On the build and on both visits,
+## each piece by itself: every painted surface of the shop wears the shop's own window mask
+## (NightGlass.window_mask of that model) and lamp, every one of the bank none; every mesh of the
+## shop the shop's tint and of the bank the bank's (two tints, so a swap shows).
+##   7. a far version whose file cannot be read on the way back (the record's file renamed) leaves
+##      the near drawn at every distance (before run 2: 0 of 2 near and 0 of 1 far past the switch).
 ## --keptpaint-break=lit names no lit material (as before 817) and must FAIL; --keptpaint-break=far
-## keeps no distances or box (as before 817) and must FAIL.
+## keeps no distances or box (as before 817) and must FAIL; --keptpaint-break=lost leaves the near
+## cut off when the far is lost (as before run 2) and must FAIL; --keptpaint-break=dark builds the
+## shop without its windows (Codex's dark shop, which run 1 passed) and must FAIL.
 ## The host and a guest build and keep their squares with this same code; no network is involved.
 ## Ends with KEPT_PAINTED: PASS or FAIL.
 
 const MODELS := ["kit_shopfront_wide_b_painted", "oxgate_bank_tower_painted"]
-const TINT := Color(0.62, 0.18, 0.12)
+const TINTS := [Color(0.62, 0.18, 0.12), Color(0.20, 0.32, 0.55)]
+const SHOP := "kit_shopfront_wide_b_painted"
 
 var fails: Array = []
+var far_at := 160.0
 
 
 func _initialize() -> void:
@@ -45,9 +54,13 @@ func _initialize() -> void:
 	if not (shop_lit is Dictionary):
 		_fail("the shopfront has no lit windows in painted.json")
 		return _end()
-	NightGlass._read_painted()
-	NightGlass._painted_data["oxgate_bank_tower_painted"] = NightGlass.painted("oxgate_bank_tower_painted").duplicate()
-	NightGlass._painted_data["oxgate_bank_tower_painted"]["lit"] = shop_lit
+	var shop_mask = NightGlass.window_mask(SHOP)
+	if shop_mask == null:
+		_fail("the shopfront has no window mask")
+		return _end()
+	if NightGlass.painted(MODELS[1]).get("lit") != null:
+		_fail("the bank has windows of its own now: this check's dark piece is no longer dark")
+	far_at = float(NightGlass.painted(MODELS[1]).get("far_at", 160.0))
 
 	var city := Node.new()
 	var cs := GDScript.new()
@@ -70,16 +83,16 @@ func _initialize() -> void:
 		var node := packed.instantiate() as Node3D
 		node.position = Vector3(40.0 * i, 0, 0)
 		Look.convert(node, {}, true)
-		NightGlass.paint_windows(node, node.scene_file_path.get_file().get_basename())
+		if not (MODELS[i] == SHOP and "--keptpaint-break=dark" in OS.get_cmdline_user_args()):
+			NightGlass.paint_windows(node, node.scene_file_path.get_file().get_basename())
 		BlockScene.attach_far(node, node.scene_file_path)
-		Look.wall_tint(node, TINT)
+		Look.wall_tint(node, TINTS[i])
 		built.add_child(node)
 		pieces.append(node)
 	if pieces.size() != MODELS.size():
 		return _end()
 	var want := _facts(built, "built")
-	if int(want["lit"]) == 0:
-		_fail("nothing was lit as built (the check checks nothing)")
+	_own(built, "built", shop_mask, shop_lit)
 	if int(want["far"]) == 0:
 		_fail("no far version was attached as built (the check checks nothing)")
 
@@ -95,6 +108,7 @@ func _initialize() -> void:
 		for key in ["surfaces", "lit", "tints", "far", "ranges"]:
 			if got[key] != want[key]:
 				_fail("%s visit: %s %s, built %s" % [pair[1], key, got[key], want[key]])
+		_own(pair[0], pair[1], shop_mask, shop_lit)
 		_one_at_a_time(pair[0], pair[1])
 	var d1: String = Baked.differ(Baked.signature(built.get_children()), Baked.signature(first.get_children()))
 	var d2: String = Baked.differ(Baked.signature(first.get_children()), Baked.signature(second.get_children()))
@@ -103,7 +117,79 @@ func _initialize() -> void:
 		_fail("the first visit differs from the build: %s" % d1)
 	if d2 != "":
 		_fail("the second visit differs from the first: %s" % d2)
+	_far_lost(Baked, city, first)
 	_end()
+
+
+## Each piece holds its own: the shop's painted surfaces lit with the shop's mask and lamp, the
+## bank's none; each piece's meshes its own tint. Held to the data, not to the build.
+func _own(block: Node3D, label: String, mask: Texture2D, lit: Dictionary) -> void:
+	var lamp := Color.from_string(str(lit.get("lamp", "")), Color.BLACK)
+	for i in MODELS.size():
+		var piece := block.get_child(i) as Node3D
+		var painted := 0
+		var with_mask := 0
+		var other := 0
+		var tinted := 0
+		var meshes: Array = piece.find_children("*", "MeshInstance3D", true, false)
+		for mi: MeshInstance3D in meshes:
+			if mi.get_instance_shader_parameter("wall_tint") == TINTS[i]:
+				tinted += 1
+			for s in mi.mesh.get_surface_count():
+				var m := mi.get_active_material(s) as ShaderMaterial
+				if m == null or m.get_shader_parameter("image") == null:
+					continue
+				painted += 1
+				var lm = m.get_shader_parameter("lit_mask")
+				if lm == null:
+					continue
+				if lm == mask and m.shader.code.contains("oc_window_light") and m.get_shader_parameter("lit_lamp") == lamp:
+					with_mask += 1
+				else:
+					other += 1
+		print("KEPT_PAINTED: %s, %s: %d painted surfaces, %d with the shop's mask, %d with another; %d of %d meshes its own tint" % [label, MODELS[i], painted, with_mask, other, tinted, meshes.size()])
+		if painted == 0:
+			_fail("%s, %s: no painted surface (the check checks nothing)" % [label, MODELS[i]])
+		if MODELS[i] == SHOP and (with_mask != painted or other != 0):
+			_fail("%s: the shop's windows are not its own (%d of %d painted surfaces with its mask, %d with another)" % [label, with_mask, painted, other])
+		if MODELS[i] != SHOP and with_mask + other != 0:
+			_fail("%s: the bank wears windows it has none of (%d)" % [label, with_mask + other])
+		if tinted != meshes.size():
+			_fail("%s, %s: %d of %d meshes wear its own tint" % [label, MODELS[i], tinted, meshes.size()])
+
+
+## The far version's file cannot be read on the way back: the near must be drawn at every distance.
+func _far_lost(Baked, city: Node, block: Node3D) -> void:
+	var got = Baked._read_nodes(city, Vector2i(0, 0), block, block.get_children())
+	if got is String:
+		_fail("lost far: the kept city refuses the block: %s" % got)
+		return
+	var recs = bytes_to_var(var_to_bytes(got[0]))
+	var renamed := 0
+	for rec: Dictionary in recs:
+		if rec["kind"] == "Far":
+			rec["path"] = str(rec["path"]).get_basename() + "_gone.glb"
+			renamed += 1
+	if renamed == 0:
+		_fail("lost far: no far version kept (the check checks nothing)")
+		return
+	var back := Node3D.new()
+	back.name = "Lost"
+	root.add_child(back)
+	Baked._put_nodes(city, recs, {}, back)
+	for i in MODELS.size():
+		var piece := back.get_child(i) as Node3D
+		var near: Array = piece.find_children("*", "MeshInstance3D", true, false)
+		for d in [far_at - 20.0, far_at + 20.0, 2000.0]:
+			var on := 0
+			for mi: MeshInstance3D in near:
+				on += int(_drawn(mi, d))
+			print("KEPT_PAINTED: lost far, %s at %.0f m: %d of %d drawn" % [MODELS[i], d, on, near.size()])
+			if on != near.size() or near.is_empty():
+				_fail("lost far, %s at %.0f m: %d of %d meshes drawn" % [MODELS[i], d, on, near.size()])
+		for ch in piece.get_children():
+			if str(ch.name).begins_with("Far"):
+				_fail("lost far, %s: a stand-in for the lost far version stays (%s)" % [MODELS[i], ch.name])
 
 
 ## Read `block` as the kept city does, through bytes, and put it back under a new root.

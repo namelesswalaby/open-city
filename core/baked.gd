@@ -125,6 +125,7 @@ static var fault_k7 := false          # --bake-fault=k7: a kept square's street 
 static var fault_tint := "--painted-break=kept" in OS.get_cmdline_user_args()     # (tools/painted.gd: a kept copy's wall tint dropped, as before item 809)
 static var fault_kept_lit := "--keptpaint-break=lit" in OS.get_cmdline_user_args()   # (tools/kept_painted.gd: a lit surface comes back unlit, as before item 817)
 static var fault_kept_far := "--keptpaint-break=far" in OS.get_cmdline_user_args()   # (tools/kept_painted.gd: the draw distances and box dropped, as before item 817)
+static var fault_far_lost := "--keptpaint-break=lost" in OS.get_cmdline_user_args()   # (tools/kept_painted.gd: a far version whose file cannot be read leaves the near cut off at its switch, as before item 817 run 2)
 static var fault_pieces := false    # --bake-fault=pieces: "look" gives back a copy (K1 names and K1 same scene pieces must FAIL)
 static var fault_code := false       # --bakestamp-break: a shaping script's code left out of the stamp (tools/bake_stamp.gd must FAIL)
 static var edits: Dictionary = {}     # tools/bake_stamp.gd: a script path -> [[text, its replacement ("" before it: added at the end)], ...] read as if the file said so
@@ -818,7 +819,12 @@ static func put_more(city: Node, job: Dictionary, usec: int) -> bool:
 			break
 	job["steps"] = int(job["steps"]) + 1
 	job["longest_ms"] = maxf(float(job["longest_ms"]), (Time.get_ticks_usec() - began) / 1000.0)
-	return int(job["next"]) >= recs.size()
+	if int(job["next"]) < recs.size():
+		return false
+	for n: Node in nodes:
+		if is_instance_valid(n) and n.has_meta("far_lost"):
+			_near_alone(n)
+	return true
 
 
 ## Put a kept trees' piece back under `root`; returns the top nodes it added.
@@ -1130,6 +1136,9 @@ static func _put_nodes(city: Node, recs: Array, rows: Dictionary, root: Node3D) 
 			top.append(n)
 		else:
 			nodes[parent].add_child(n)
+	for n: Node in nodes:
+		if n.has_meta("far_lost"):
+			_near_alone(n)
 	if not rows.is_empty():
 		var pieces: Dictionary = root.get_meta("street_pieces", {})     # (added to: the street's and the street things' share it)
 		for key: String in rows:
@@ -1208,7 +1217,10 @@ static func _far_meshes(far: Node3D) -> Array:
 static func _make_far(rec: Dictionary) -> Node:
 	var far := BlockScene.far_copy(str(rec["path"]))
 	if far == null:
-		return Node3D.new()                      # (its file gone: the near version stays alone)
+		var lost := Node3D.new()                 # (its file gone or unreadable: _near_alone draws the near at every distance)
+		lost.name = "FarLost"
+		lost.set_meta("far_lost", true)
+		return lost
 	var meshes := _far_meshes(far)
 	var kept: Array = rec["meshes"]
 	for i in mini(meshes.size(), kept.size()):
@@ -1216,6 +1228,29 @@ static func _make_far(rec: Dictionary) -> Node:
 		if kept[i].get("wall_tint") is Color and not fault_tint:
 			(meshes[i] as GeometryInstance3D).set_instance_shader_parameter("wall_tint", kept[i]["wall_tint"])
 	return far
+
+
+## A far version that could not be made again (item 817, run 2: its file gone or unreadable): its
+## piece's near meshes are drawn at every distance, as a piece built live without a far file is
+## (core/block_scene.gd attach_far sets nothing then), and the stand-in is taken away. Before,
+## the near kept its cutoff and past the switch the block drew nothing.
+static func _near_alone(lost: Node) -> void:
+	var piece := lost.get_parent()
+	lost.remove_meta("far_lost")
+	if piece == null or fault_far_lost:
+		return
+	var near: Array = piece.find_children("*", "MeshInstance3D", true, false)
+	if piece is MeshInstance3D:
+		near.append(piece)
+	for mi: MeshInstance3D in near:
+		mi.visibility_range_begin = 0.0
+		mi.visibility_range_begin_margin = 0.0
+		mi.visibility_range_end = 0.0
+		mi.visibility_range_end_margin = 0.0
+		mi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
+		mi.custom_aabb = AABB()
+	piece.remove_child(lost)
+	lost.queue_free()
 
 
 static func _make(city: Node, rec: Dictionary) -> Node:
