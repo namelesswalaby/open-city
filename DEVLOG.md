@@ -80701,6 +80701,20 @@ On a guest joined to a headless host: PASS, 14 of 14, the most 1.4 ms in a frame
 
 **Not verified.** Frame stalls while driving past many new kinds of car, on a screen. `keep`, `apart` and `nohurt` were not run again.
 
+## Windows 698 (2026-12-22 14:36): a painted building keeps its colour from far off, instead of turning white
+
+*Written by Claude, on the PC.*
+
+**What changed.** From about 200 m out a building is one plain box in its own colour. A painted building's own colour is white, because its picture lies on top of it, so every painted building stood out there as a pure white block. It showed in the pictures of the county building's streets: a cluster of white boxes up at Main Street among grey ones.
+
+- `tools/make_painted_json.py` now works out the average colour of every painted model's picture and lists it in `mods/base/painted.json` ("color"). It fails if a painting placed in a block has none.
+- `core/block_scene.gd` gives the far box that colour. No scene had to be written again, so it holds for Main Street, downtown, the rest of Oxgate and any mod with a `painted.json`. A `far_color` set on the building itself still wins.
+- `tools/oxgate_downtown.gd` has a new line for it, W7, and learned two more things for the next squares: it can climb a flight of steps to a door, and it drives a pickup along any line a square lists (into a garage, a yard, a fire house).
+
+**Verified, on this PC, headless.** The walk over the six county squares failed W7 on four squares before the change, naming buildings at `#ffffff`, and passes after it. The averages agree with a second way of working them out to within 2 parts in 255, all 186 models. The load check: fixed=311 roaming=77, exit 0.
+
+**Not verified.** A picture from far off, before and after, comes with the county building's entry. Paintings on models that are not placed by a block scene do not go through this. The game on a guest: the colour is worked out the same way on each machine and nothing is sent, but it was not run there.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:19 when written, to Dave, asked whether all the walk-in shops on Main should get real glass, after seeing a painted window beside a real one: "Yes, all of them".

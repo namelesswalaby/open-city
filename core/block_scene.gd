@@ -22,6 +22,7 @@ const Look := preload("res://core/look.gd")
 const HeldWater := preload("res://core/held_water.gd")
 const Dry := preload("res://core/dry.gd")
 const NightGlass := preload("res://core/blocks/night_glass.gd")
+static var _white_break := OS.get_cmdline_user_args().has("--painted-far-white")      # made fault (tools/oxgate_downtown.gd W7): a painted building's far box is white
 static var _far_break := "--far-break" in OS.get_cmdline_user_args()     # (tools/painted_night.gd's fault: no far version, as before item 810)
 
 static var _packed: Dictionary = {}     # a block scene's path -> its PackedScene, once pieces() has needed it
@@ -182,6 +183,8 @@ static func _piece(top: Node3D, node: Node3D, at: Transform3D, block: Dictionary
 		box = part if first else box.merge(part)
 		if first and m.mesh.get_surface_count() > 0 and m.mesh.surface_get_material(0) is BaseMaterial3D:
 			colour = m.mesh.surface_get_material(0).albedo_color
+			if node.scene_file_path != "" and not _white_break:      # (a painted model's own colour is white, under its picture: what it looks like far off is listed)
+				colour = Color.from_string(str(NightGlass.painted(node.scene_file_path.get_file().get_basename()).get("color", "")), colour)
 		first = false
 	if first or not (pad is String or minf(box.size.x, box.size.z) >= 3.0):
 		return
