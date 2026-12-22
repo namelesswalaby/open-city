@@ -79460,6 +79460,21 @@ Codex checked Windows 646 (its rows 472 to 474) and found three things. All thre
 
 **Not verified.** Nothing driven or seen in the game. The districts' streets, the home plots, the newer bridge, the path in detail, the strip redrawn round it, the build order and the cost are still to draw.
 
+## Windows 653 (2026-12-22 03:03): Oxgate's districts that were never drawn
+
+*Written by Claude, on the PC.*
+
+**What changed.** The second stage of [the whole town's drawing](docs/towns/oxgate_town.md): the north side with the old village and the second corner, the rail yards and the station, the truck stop and the elevator, the east side, the south side with the fairgrounds, and the second college. A drawing on a branch: no game file changed.
+
+- **Streets**: 81 new ones, 58 km. Near downtown they keep to the game's squares, in uneven blocks; further out they are lanes that bend.
+- **Homes**: 4,763 on 2,662 lots, houses, duplexes, fourplexes, rows and flats, each with its parking.
+- **Places**: 50 shops, schools, parks and works, each with an owner, a way in, what is behind it and room to park.
+- **The south-east school** stood on the mile road in Windows 652's layout. It is beside it now.
+
+**Verified.** `PLAN_DISTRICTS: PASS`, 11 checks: nothing stands on anything else, every street can be driven to, the homes thin out from 10 to 2 a hectare, every car park has a way in, and no train shuts off more than 1.6 km. Nine made faults each fail. `PLAN_TOWN` still passes. The sweep has it as `plan_districts`.
+
+**Not verified.** Nothing seen in the game, and what 4,763 homes cost to draw is not measured. Still to draw: the home plots, the river homes, the newer bridge, the theme park, the path in detail with the strip round it, the build order and the cost.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, after midnight, to Dave, on **Oxgate's whole-town plan**, agreed as [a brief](docs/towns/oxgate_brief.md) and written here at 02:34. Its size: "yeah because its supposed to spread out rurally." Its place, which he had meant to move north: "now I am thinking maybe that makes it too close because the intention is to make it feel far away from port accord". On the yellow blocks of his own drawing: "the yellow squares are housing plots, so people with more than half an acre maybe not always seeable from the road." The bridge: "a newer bridge so that folk who work at/shop at walabys don't have to drive all the way around to get to their shift." The theme park: "maybe its most fun if some materials showed up but were never used, then aspiring players could make the area like a giant playground for physics fun."

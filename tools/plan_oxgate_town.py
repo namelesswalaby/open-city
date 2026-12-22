@@ -123,7 +123,7 @@ PLACES = [
     ("North field", "park", box(-7620, 5780, -7480, 5900)), ("North School", "civic", box(-7470, 5790, -7370, 5900)),
     ("Elevator Park", "park", box(-5560, 6060, -5380, 6200)), ("East School", "civic", box(-5250, 6870, -5100, 7010)), ("East ballfield", "park", box(-5450, 6860, -5270, 7030)),
     ("Orchard Park", "park", box(-4150, 6720, -3990, 6860)), ("Pond School", "civic", box(-4350, 7480, -4230, 7600)),
-    ("South ballfield", "park", box(-5080, 8780, -4890, 8940)), ("South-east School", "civic", box(-4870, 8800, -4720, 8930)),
+    ("South ballfield", "park", box(-5080, 8780, -4890, 8940)), ("South-east School", "civic", box(-4830, 8800, -4690, 8930)),
     ("Cemetery Lane green", "park", box(-3790, 8690, -3690, 8770)), ("Shore Park", "park", [(-4600, 9760), (-4310, 9730), (-4040, 9700), (-4090, 9860), (-4330, 9930), (-4590, 9950)]),
     ("Viaduct Park", "park", box(-7060, 8890, -6900, 9030)), ("South School", "civic", box(-6880, 8890, -6780, 9030)),
     ("The theme park nobody built", "dark", [(-4150, 1950), (-3420, 1880), (-2830, 1990), (-2790, 2560), (-3080, 2880), (-3700, 3010), (-4210, 2840)]),
