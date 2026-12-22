@@ -182,6 +182,9 @@ func spawn_near(near: Vector3, name: String, force_fail: int = -1) -> Dictionary
 		if why != "":
 			stats["refused"] = int(stats["refused"]) + 1
 			continue
+		if break_mode != "climbline" and climb_fault(start, Pilot.fwd(bearing), float(k.get("climb", 0.12)), float(k.get("clearance", 60.0)), float(seen[1]) + float(conf.get("pass_within", 400.0)) + 1200.0) != "":
+			stats["refused"] = int(stats["refused"]) + 1
+			continue
 		pilot.setup(city, k, start, bearing, conf)
 		pilot.line_at = line
 		pilot.wind = wind_now()
@@ -218,6 +221,19 @@ func spawn_fault(at: Vector3, span: float, clearance: float) -> String:
 				return "inside"
 	if Pilot.zone_top(city, at.x, at.z) > at.y - clearance * 0.5:
 		return "no-fly"
+	return ""
+
+
+## Item 804: "" when a plane starting at `at` can climb over the land along its line (the rise it
+## needs stays under 0.6 of its climb rate over every distance), else "too steep". Land only.
+func climb_fault(at: Vector3, dir: Vector3, climb: float, clearance: float, length: float) -> String:
+	var city: Node = main.city
+	var d := 50.0
+	while d <= length:
+		var q := at + dir * d
+		if (city.height(q.x, q.z) + clearance - at.y) / d > climb * 0.6:
+			return "too steep"
+		d += 50.0
 	return ""
 
 

@@ -107,7 +107,8 @@ static var tag := ""                  # --bake-dir=<name>: a cache of its own (a
 static var fault_k3 := false          # --bake-fault=k3: inputs_of leaves out the neighbours (K3 must FAIL)
 static var fault_names := false       # --bake-fault=names: "buildings" gives back a copy of the material (K1 names must FAIL)
 static var fault_k7 := false          # --bake-fault=k7: a kept square's street things put back without the broken list (K7 must FAIL)
-static var fault_pieces := false     # --bake-fault=pieces: "look" gives back a copy (K1 names and K1 same scene pieces must FAIL)
+static var fault_tint := "--painted-break=kept" in OS.get_cmdline_user_args()     # (tools/painted.gd: a kept copy's wall tint dropped, as before item 809)
+static var fault_pieces := false    # --bake-fault=pieces: "look" gives back a copy (K1 names and K1 same scene pieces must FAIL)
 static var fault_code := false       # --bakestamp-break: a shaping script's code left out of the stamp (tools/bake_stamp.gd must FAIL)
 static var edits: Dictionary = {}     # tools/bake_stamp.gd: a script path -> [[text, its replacement ("" before it: added at the end)], ...] read as if the file said so
 static var _owners: Dictionary = {}   # a model or block scene file -> itself, held so that the parts named in it ("res:") stay loaded
@@ -895,6 +896,9 @@ static func _record(city: Node, n: Node):
 				return "a material nobody can name (a mesh's)"
 			rec["material"] = mat
 			rec["shadow"] = mi.cast_shadow
+			var tint = mi.get_instance_shader_parameter("wall_tint")
+			if tint is Color:
+				rec["wall_tint"] = tint              # (item 809: a painted copy's own wall colour, kept with it)
 			var named := _res_name(mi.mesh)
 			if named != "":
 				# A block scene's piece (Iteration 205): its mesh is its file's, named; the materials
@@ -1136,6 +1140,8 @@ static func _make(city: Node, rec: Dictionary) -> Node:
 				mi.mesh = rec["made"]
 			mi.material_override = _mat_of(city, str(rec["material"]))
 			mi.cast_shadow = int(rec["shadow"])
+			if rec.get("wall_tint") is Color and not fault_tint:
+				mi.set_instance_shader_parameter("wall_tint", rec["wall_tint"])
 			n = mi
 		"MultiMeshInstance3D":
 			var mm := MultiMesh.new()

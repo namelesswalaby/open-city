@@ -1,5 +1,11 @@
 # Open City art direction
 
+**The target in walaby's words (2026-12-22), on Main Street's painted shop fronts:** "now THAT looks like a
+fuckin properly remastered ps2 game". Hold new buildings, signs and props against this picture: simple shapes, a
+painted image with a history in it, no two alike.
+
+![Four painted shop fronts on Main, Oxgate](data/paint_main_row.png)
+
 Walaby chose **Gully’s on Elm Street, Windows 402** on 16 December 2026. Aim for a lived-in PS2-era city. From the road you should know what a place is and how to get in. Up close you should see how people use it. Keep both views convincing while the whole sandbox runs.
 
 | From the street | Through the door |
@@ -11,7 +17,7 @@ Walaby chose **Gully’s on Elm Street, Windows 402** on 16 December 2026. Aim f
 
 1. Find the version that actually appears in play. Start with a picture of it in context. Keep the work that already gives it character, including local colours, lettering, proportions and purpose. Reuse its source, rig, parts and materials where they work. Keep private photos out of the repository. Study their proportions, construction and wear, then draw original details.
 2. Check the silhouette at playing distance. Give the eye one clear feature to follow. Then show how the object is made and where people touch it. Gully’s kept its gull and red booths. The window frames have depth, the glass catches sky, cups stand on the counter and light falls where customers walk. A different business should have its own story and palette.
-3. Put geometry where it changes the outline, catches light or explains movement. Use a few deliberate tones to separate materials. Try existing colours, shared surfaces and cheap shading before adding maps or real lights. Keep distant shapes simple. Preserve doors, seats, contact points, collisions, streaming and mod hooks.
+3. Put geometry where it changes the outline, catches light or explains movement. Use a few deliberate tones to separate materials. Paint what is flat into one small image instead of modelling it ([rule 5](MODELLING.md): geometry for what a player touches, an image for what they only see). Use cheap shading before real lights. Keep distant shapes simple. Preserve doors, seats, contact points, collisions, streaming and mod hooks.
 4. **Show one finished example in Godot before repeating it.** Match the old and new camera, time, weather and seed at up to 1920 × 1080. Show the approach and close view, check daylight and wet night, then use the object in play. Look for popping, clipping, unreadable signs and detail that flickers in motion. Keep evidence and open questions with the change.
 5. Measure the cost where it repeats. Record triangles near and far, surfaces, new texture or mesh storage and the change in draw calls and GPU time for the same view. Compare a crowd, traffic or a street where appropriate. Separate a paused rendering comparison from live frame rate. Windows 402 added about 0.07 ms at the street and 0.24 ms inside on the Windows RTX 3060. Those numbers describe one restaurant.
 

@@ -21,6 +21,8 @@ extends RefCounted
 const Look := preload("res://core/look.gd")
 const HeldWater := preload("res://core/held_water.gd")
 const Dry := preload("res://core/dry.gd")
+const NightGlass := preload("res://core/blocks/night_glass.gd")
+static var _far_break := "--far-break" in OS.get_cmdline_user_args()     # (tools/painted_night.gd's fault: no far version, as before item 810)
 
 static var _packed: Dictionary = {}     # a block scene's path -> its PackedScene, once pieces() has needed it
 static var _asked: Dictionary = {}      # a block scene's path -> the name its threaded load was asked under ("" if the asking failed): out on Godot's loading threads (item 38)
@@ -251,6 +253,11 @@ static func pieces_more(job: Dictionary, usec: int) -> bool:
 				node.get_parent().remove_child(node)
 				node.owner = null
 				Look.convert(node, {}, true)
+				if node.scene_file_path != "":     # (item 810: a painted model's windows at night, and its far version)
+					NightGlass.paint_windows(node, node.scene_file_path.get_file().get_basename())
+					attach_far(node, node.scene_file_path)
+				if node.has_meta("wall_tint"):   # (item 809: this copy of a painted model in its own wall colour, one material shared)
+					Look.wall_tint(node, Color.from_string(str(node.get_meta("wall_tint")), Color.WHITE) if node.get_meta("wall_tint") is String else node.get_meta("wall_tint"))
 				_mark_grinds(node)
 				job["out"].append([entry, node])
 			if int(job["next"]) >= list.size():
@@ -260,6 +267,62 @@ static func pieces_more(job: Dictionary, usec: int) -> bool:
 		if usec <= 0 or Time.get_ticks_usec() - began >= usec:
 			break
 	return job["done"]
+
+
+## Item 810: where a model file has a `<name>_far` beside it (art/lib/oc_painter.py's far_model:
+## four pictures on plain boxes), a copy of the far one is put inside `node` (a copy of the model,
+## wearing the game's look) and takes over past the distance mods/base/painted.json sets (the
+## model's "far_at", else "far" "at"). Godot's visibility ranges do the switch on the drawing
+## thread, so it costs the game nothing a frame: the near meshes end where the far ones begin,
+## both fading across the same margin. Every mesh of both is given the same box (custom_aabb, the
+## two models' boxes together), because the distance is measured to a box's middle: one distance
+## for both, so they can never both be out (a gap) nor swap back and forth (a flicker).
+## Returns the far copy, or null when there is none.
+static func attach_far(node: Node3D, model_path: String) -> Node3D:
+	if _far_break or node.has_node("Far"):
+		return null
+	var far_path := model_path.get_basename() + "_far." + model_path.get_extension()
+	var far: Node3D = null
+	if ResourceLoader.exists(far_path, "PackedScene"):
+		var packed := load(far_path) as PackedScene
+		far = packed.instantiate() as Node3D if packed else null
+	elif FileAccess.file_exists(far_path):
+		far = Mods.model(far_path)
+	if far == null:
+		return null
+	var name := model_path.get_file().get_basename()
+	var data := NightGlass.painted(name)
+	var defaults := NightGlass.far_defaults()
+	var at := float(data.get("far_at", defaults.get("at", 160.0)))
+	var margin := float(data.get("far_margin", defaults.get("margin", 12.0)))
+	Look.convert(far, {}, true)
+	NightGlass.paint_windows(far, far_path.get_file().get_basename())
+	var near: Array = node.find_children("*", "MeshInstance3D", true, false)
+	if node is MeshInstance3D:
+		near.append(node)
+	far.name = "Far"
+	node.add_child(far)
+	var far_meshes: Array = far.find_children("*", "MeshInstance3D", true, false)
+	if far is MeshInstance3D:
+		far_meshes.append(far)
+	var box := AABB()
+	var first := true
+	for mi: MeshInstance3D in near + far_meshes:
+		if mi.mesh == null:
+			continue
+		var part: AABB = _within(mi, node) * mi.mesh.get_aabb()
+		box = part if first else box.merge(part)
+		first = false
+	for mi: MeshInstance3D in near + far_meshes:
+		mi.custom_aabb = _within(mi, node).affine_inverse() * box
+		mi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+	for mi: MeshInstance3D in near:
+		mi.visibility_range_end = at
+		mi.visibility_range_end_margin = margin
+	for mi: MeshInstance3D in far_meshes:
+		mi.visibility_range_begin = at
+		mi.visibility_range_begin_margin = margin
+	return far
 
 
 ## A node given the metadata "grind" in the editor (an Array of polylines, each an Array of

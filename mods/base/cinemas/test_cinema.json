@@ -1,0 +1,40 @@
+{
+  "id": "test_cinema",
+  "notes": "A cinema from data alone (item 796): the test place's (tools/cinema_place.tscn), and the pattern for any picture house. Read by mods/base/scripts/cinema.gd, which runs every Node3D in the group 'cinema_places' whose metadata 'cinema' is this file's id. Every place is in the place's own metres: its origin on the floor, -Z toward the screen. 'shows': the hours the film starts (24-hour, the game's clock); 'doors' hours before each the booth sells and people come in. 'film' is a file in a mod's films/ folder. 'booth' is where a ticket is bought, 'door' where people come in and go out, 'aisle' the x they walk up and down. 'rows': seats in a row from 'from' [x, y, z] (y the seat's top), 'count' of them 'step' metres apart along +X. 'room' is the auditorium's half size [x, y, z] about 'room_at': a player stood in it during the film for 'scene_after' seconds is making a scene, and after 'fed_up_after' the audience starts to leave. Further than 'away' metres from the room's middle is walking out. 'audience' people come to each show, at 'walk' m/s. Lines: %d a seat's number, %s a price, an hour or the film's title. Times are seconds unless said.",
+  "film": "base:last_bus",
+  "shows": [18.0, 20.5, 23.0],
+  "doors": 0.5,
+  "price": 8,
+  "till": "town",
+  "booth": [0.0, 0.0, 6.5],
+  "booth_reach": 1.4,
+  "door": [-5.0, 0.0, 6.0],
+  "aisle": -4.0,
+  "voice": [0.0, 3.2, 4.0],
+  "screen": {"at": [0.0, 2.9, -7.5], "size": [6.4, 3.6]},
+  "room_at": [0.0, 2.0, -1.0],
+  "room": [5.5, 2.0, 6.5],
+  "rows": [
+    {"from": [-2.5, 0.45, -2.0], "count": 6, "step": 1.0},
+    {"from": [-2.5, 0.45, 0.0], "count": 6, "step": 1.0},
+    {"from": [-2.5, 0.45, 2.0], "count": 6, "step": 1.0}
+  ],
+  "audience": 6,
+  "walk": 1.4,
+  "away": 14.0,
+  "scene_after": 4.0,
+  "fed_up_after": 10.0,
+  "lines": {
+    "closed": "Next show at %s.",
+    "open": "Now showing: %s. Tickets at the booth.",
+    "sold": "One for %s. Sit anywhere.",
+    "have": "You've got a ticket. Go on in.",
+    "short": "It's %s, and you're short.",
+    "starting": "Lights down. Phones away.",
+    "no_ticket": "Seat %d, where's your ticket?",
+    "scene": "Down in front!",
+    "fed_up": "Forget it, we're going.",
+    "walked_out": "Seat %d walked out. Their loss.",
+    "ended": "That's the show. Mind the step."
+  }
+}

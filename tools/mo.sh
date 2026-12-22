@@ -40,6 +40,17 @@ once() {
     printf '%s\n' "$mo" | grep -q "queued a \[bea\] item for the sweep" && msg="NOW: the manager queues a check the sweep saw go red; STATUS"
     printf '%s\n' "$mo" | grep -q "from the milestone's ranked list" && msg="NOW: the manager queues an item from the milestone (item 402); STATUS"
     printf '%s\n' "$mo" | grep -q "answered asks\? from Back to Claudia" && msg="NOW: the manager takes answered asks out of Back to Claudia (item 322); STATUS"
+    # A plain report goes out once an hour at most (Dave, 2026-12-22: 955 of 2,866 commits on main since
+    # December 15 were this report). A report that queues something still goes at once. A held report puts
+    # the manager's memory back, so the next look sees the same changes again.
+    local last now
+    last=$(git log -1 --format=%ct --grep="^STATUS: the manager's report\$" origin/main 2>/dev/null); now=$(date +%s)
+    if [ "$msg" = "STATUS: the manager's report" ] && [ -n "$last" ] && [ $((now - last)) -lt "${OC_STATUS_EVERY:-3600}" ]; then
+      cp "$st.before" "$st" 2>/dev/null
+      log "MO: held, the last report went $(( (now - last) / 60 )) minutes ago"
+      git worktree remove --force "$WT" >/dev/null 2>&1
+      return
+    fi
     for try in 1 2 3; do
       if ( cd "$WT" && git add STATUS.md NOW.md docs/status.html docs/org/score.csv docs/org/milestone.md && git commit -q -m "$msg" \
            && { git push -q origin HEAD:main || { git pull --rebase -q origin main && git push -q origin HEAD:main; }; } ) >>"$LOG" 2>&1; then

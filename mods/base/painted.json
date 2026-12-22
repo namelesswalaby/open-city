@@ -1,0 +1,26 @@
+{
+  "_doc": "Painted models (art/MODELLING.md, rule 5) at night and far off (item 810). Read by core/blocks/night_glass.gd and core/block_scene.gd; every mod's painted.json is read, a later mod's entry wins. far: where a model has a <name>_far beside it, past `at` metres the far one is drawn instead, crossfading over `margin` metres; a model's own far_at overrides it. lit: the windows painted in a model's image, each [left, top, right, bottom] in the image's pixels (image is its size); each lights at night or not by a hash of the window and where the building stands, so no two buildings light the same; share is how many of them are lit at full night, lamp the light behind them, power how bright.",
+  "far": {"at": 160, "margin": 12},
+  "models": {
+    "kit_shopfront_wide_b_painted": {
+      "far_at": 120,
+      "lit": {
+        "image": [512, 512],
+        "share": 0.6,
+        "lamp": "#ffd08a",
+        "power": 1.4,
+        "windows": [
+          [26, 44, 150, 140],
+          [200, 44, 326, 140],
+          [386, 10, 430, 52],
+          [442, 10, 474, 68],
+          [6, 200, 88, 312],
+          [92, 200, 172, 312],
+          [178, 218, 348, 318],
+          [456, 184, 504, 232]
+        ]
+      }
+    },
+    "oxgate_bank_tower_painted": {"far_at": 200}
+  }
+}

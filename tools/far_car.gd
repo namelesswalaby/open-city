@@ -13,10 +13,15 @@ extends Node
 ## own copies; for FC5 the host hurts every standing car once the guest has been in HURT_AFTER seconds,
 ## and the guest's far mesh must go when the shared health arrives.
 ## --farcar-break=keep (core/far_car.gd): the far mesh is kept whatever happens: FC2 to FC5 must FAIL.
+## --farcar-break=nohurt: the host never hurts the car (FC5 must FAIL, on the host and the guest:
+## a car at full health is no proof that hurt drops the far mesh).
+## FC1 holds every standing sedan to it: all of them must take the far mesh, not half.
 
 const FarCar := preload("res://core/far_car.gd")
 
 const HURT_AFTER := 25.0         # guest: seconds after it joins that the host hurts every standing car
+const SETTLE := 10.0             # FC1: seconds every standing sedan is given to take its far mesh
+static var NO_HURT := "--farcar-break=nohurt" in OS.get_cmdline_user_args()
 
 var main: Node
 var failed: Array = []
@@ -39,12 +44,17 @@ func run(m: Node) -> void:
 	if cars.size() < 2:
 		_end("FC1 only %d standing cars with a far mesh to try" % cars.size())
 		return
+	# (Codex, run 3: half was enough before. Every one must take it, given up to SETTLE seconds to stand.)
+	var settle := Time.get_ticks_msec() + int(SETTLE * 1000.0)
+	while Time.get_ticks_msec() < settle and cars.any(func(v): return not v.far_car.on):
+		await get_tree().process_frame
 	var on := 0
 	var surfaces := 0
 	var bad := ""
 	for v in cars:
 		var f = v.far_car
 		if not f.on:
+			print("FARCAR FC1: %s at %s did not take its far mesh (spoilt %s, lights %s)" % [v.name, v.global_position.round(), f.spoilt, v.lights_on])
 			continue
 		on += 1
 		var mesh: Mesh = f.far.mesh
@@ -57,7 +67,7 @@ func run(m: Node) -> void:
 			if g is MeshInstance3D and g.mesh:
 				surfaces += g.mesh.get_surface_count()
 	print("FARCAR FC1: %d of %d standing cars far; their parts are %d surfaces, %.1f a car, drawn past %.0f m as one" % [on, cars.size(), surfaces, float(surfaces) / maxf(on, 1), FarCar.FROM])
-	if on < cars.size() / 2 or bad != "":
+	if on < cars.size() or bad != "":
 		failed.append("FC1 %d of %d far %s" % [on, cars.size(), bad])
 	var car = null
 	for v in cars:
@@ -87,7 +97,8 @@ func run(m: Node) -> void:
 	await _wait(2.0)
 	# FC5: hurt (a guest waits for the host's hurt to arrive, in the shared health)
 	if multiplayer.is_server():
-		car.hurt(20.0, 0, {})
+		if not NO_HURT:
+			car.hurt(20.0, 0, {})
 		await _wait(0.3)
 	else:
 		var t := Time.get_ticks_msec() + int(HURT_AFTER * 1000.0 + 15000.0)
@@ -95,6 +106,10 @@ func run(m: Node) -> void:
 			await get_tree().process_frame
 		await _wait(0.3)
 		print("FARCAR guest: the host's hurt arrived: health %.0f of %.0f" % [car.health, car.full_health])
+	# (Codex, run 3: a car still at full health with its whole model passed. The hurt must be real,
+	# and the far mesh must be given up for good because of it, not because the car moved.)
+	if car.health >= car.full_health or not car.far_car.spoilt:
+		failed.append("FC5 no real hurt: health %.0f of %.0f, spoilt %s" % [car.health, car.full_health, car.far_car.spoilt])
 	_expect("FC5 hurt", car, false)
 	await _wait(2.0)
 	_expect("FC5 still hurt later", car, false)
@@ -115,8 +130,9 @@ func _host_for_guest() -> void:
 	var hurt := 0
 	for v in get_tree().get_nodes_in_group("vehicles"):
 		if v.get("figure") != null and v.driver_id == 0 and not v.autopilot:      # (a headless host makes no far meshes of its own)
-			v.hurt(20.0, 0, {})
-			hurt += 1
+			if not NO_HURT:
+				v.hurt(20.0, 0, {})
+				hurt += 1
 	print("FARCAR host: hurt %d standing cars" % hurt)
 	waited = 0.0
 	while main.players.get_child_count() >= 2 and waited < 120.0:

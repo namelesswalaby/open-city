@@ -1,0 +1,25 @@
+{
+	"_about": "Kinds of railroad crossing (item 789; mods/base/scripts/crossings.gd). A map places a crossing by naming one of these in its own \"crossings\" list: see README.md.",
+	"kinds": {
+		"base:gated": {
+			"name": "A road crossing with half-barrier gates, flashing lights and a bell",
+			"warn_secs": 4.0,
+			"gate_secs": 3.0,
+			"zone_half": 2.6,
+			"stop_back": 3.0,
+			"arm_height": 1.05,
+			"arm_thick": 0.12,
+			"arm_colors": ["#e8e4dc", "#c8202a"],
+			"post_color": "#d8d6d0",
+			"lamp_color": "#ff2a14",
+			"lamp_off": "#3a0a06",
+			"flash_hz": 1.1,
+			"bell_hz": 1180.0,
+			"bell_strikes": 2.4,
+			"bell_db": -4.0,
+			"break_speed": 2.0,
+			"break_sound": "crash_2.wav",
+			"walk_wait": 4.5
+		}
+	}
+}
