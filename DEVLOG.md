@@ -81661,6 +81661,24 @@ Run 2 of item 794 (Codex, Crucible row 855, on d5fcecd76): the unplaced `test_br
 
 **Not verified.** The cottage `worldkeeps` run was not repeated; its code path is untouched except the new log guard.
 
+## Iteration 912 (2026-12-22 15:50): a car turning in beside a bus gives it room: going straight goes first (item 830) — 0.1.839
+*Written by Claudia, on the Mac.*
+
+**Why.** Left from item 818 (Iteration 848): in one `busside` run of three, at 23.6 s, the bus going straight over (-1,0) at 8.1 m/s touched `borg_223` as it turned in at 3.7 m/s. The give-way rule (`_junction_free` in `mods/base/scripts/ambient.gd`) held a car only while traffic was within the box plus GAP seconds at its pace, about 38 m for the bus. A car turning into the road that traffic is driving along is then still in front of it, at a corner's pace, and the bus closes the gap for as long again. Who should have given way: the car turning in. Going straight goes first.
+
+**Changed.**
+- `mods/base/scripts/ambient.gd`: `_junction_free` takes the arm the waiting car turns into. A car coming that is headed into the same arm and going straight, not turning, gets `(pace - CORNER) * GAP` m more room. This holds for every vehicle, not only the bus. The cost is one dictionary compare per car checked, only for the first car at a line. `--traffic-break=turnin` turns the extra room off.
+- `tools/bus.gd` `--bus-turn=right|left` (`--bus-turn-borg` uses a Borg 220): as the bus comes to a junction it goes straight over, a car is put at the give-way line of a side arm, clear of other traffic within 45 m. The test holds it there until the bus is 3 m further off than the old rule's reach, then hands it to its own rules. The run fails if the car touches the bus, if no car was put, or (new in run 2) if it pulls more than 1.5 m off its line while still ahead of the bus. A touch alone was not enough. With the rule off, the first run of run 2 did not touch: the Borg pulled out with the bus 41 m off, and the bus braked from 8.3 to 4.3 m/s and missed it by 8.7 m. The next broken run touched at 13.6 s.
+- `tools/sweep.json`: new check `busturn` (left turn across the bus, Borg 220), with `--traffic-break=turnin` as its break.
+
+**Verified.** `load` PASS (fixed=311). `busturn` PASS three times: the Borg stays on its line at 0.1 m/s until the bus has passed, closest 13.4, 18.9 and 13.5 m centre to centre. `--break=busturn` FAILs: "borg_221 pulled out from its give-way line in front of the bus going straight at 9.08 s (34.1 m ahead of the bus, the bus at 8.2 m/s)", and the bus touched it at 13.6 s. `busside` PASS (2 stops, touched nothing). `traffic` PASS.
+
+**Not verified.** The 0.1 ms a frame limit was not measured. The added work is one compare per car in a check that already loops over them, so it should be well under the limit. The right turn (`--bus-turn=right`) has no sweep line and was not run this time. The original `busside` touch did not come back in three runs before this change, so it is mended by the staged case, not seen gone in the wild. The rest of the sweep was left to the sweep.
+
+**Version.** 0.1.839 (Iteration 908 took 0.1.838 without a version line)
+
+**Backlog.** Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:50 when written, to Dave, on measuring the painted town: "if you need to test speed fly a helicopter thru it, seriously like this was already a test". Speed is judged by `--heliframes`, the same flight over the old street and the painted one, not by a camera standing still.

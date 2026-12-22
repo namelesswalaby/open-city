@@ -69,6 +69,8 @@ func run(m: Node) -> void:
 			want = int(arg.get_slice("=", 1))
 		if arg.begins_with("--bus-side="):
 			side_want = int(arg.get_slice("=", 1))
+		if arg.begins_with("--bus-turn="):
+			_turn_want = arg.get_slice("=", 1)
 	Rules.set_value("base:police", 0)
 	Rules.set_value("base:time_of_day", 13.0)
 	Rules.set_value("base:buses", 0)            # (none sent by the service itself: the test sends its own)
@@ -179,6 +181,9 @@ func run(m: Node) -> void:
 		if side_want > 0:
 			_stage_side()
 		_watch_lead()
+		if _turn_want != "":
+			_stage_turn(c, _turn_want)
+			_watch_turn()
 		if int(service.stats["boarded"]) != _boarded_seen:
 			_boarded_seen = int(service.stats["boarded"])
 			_last_on = [clock, str(c["riders"][-1]["node"].name) if not c["riders"].is_empty() and is_instance_valid(c["riders"][-1]["node"]) else "?"]
@@ -214,6 +219,10 @@ func run(m: Node) -> void:
 	bad.append_array(knocks)
 	bad.append_array(leaps)
 	bad.append_array(aloft)
+	if _turn_cut != "":
+		bad.append(_turn_cut)
+	if _turn_want != "" and _turn_close == INF:
+		bad.append("no car was put to turn in beside the bus (--bus-turn=%s): no junction it went straight over had such an arm" % _turn_want)
 	if "--bus-lead" in OS.get_cmdline_user_args() and _lead_close == INF:
 		bad.append("no car was seen in front of the bus (--bus-lead)")
 	elif _lead_close < LEAD_KEEP:
@@ -226,6 +235,8 @@ func run(m: Node) -> void:
 	var said := "%d stops (%s), %d got on, %d got off, %d people waiting were put at the stops, touched nothing, %s" % [opened.size(), ", ".join(opened.map(func(o): return "%s door %.1f m off at %.0f s" % o)), got_on, got_off, int(service.stats["waiting_put"]) - int(s0["waiting_put"]), _look_said(bus)]
 	if _lead_close < INF:
 		said += "; the car put in front came within %.1f m of its nose" % _lead_close
+	if _turn_close < INF:
+		said += "; the car put to turn in beside it came within %.1f m of its middle" % _turn_close
 	if side_want > 0:
 		var waited := 0
 		for e in side_put:
@@ -584,6 +595,127 @@ func _put_lead(c: Dictionary) -> void:
 	car.merge(amb._new_driver(lead))
 	amb.cars.append(car)
 	print("BUS lead: %s put standing %.1f m in front of the bus's nose on %s>%s lane %d, the bus at %.1f m/s" % [lead.name, LEAD_GAP, a, b, int(c["lane"]), bus.linear_velocity.length()])
+
+
+## --bus-turn=right|left (item 830): the bus coming up to a junction it goes straight over, on a road with
+## no line, a traffic sedan (--bus-turn-borg: a Borg 220, the sweep's `busturn`) is put standing at the give-way line of a side arm of that junction, to turn into
+## the road the bus goes on along (right: from the bus's right, turning right into its lane; left: from its
+## left, across it). The test holds it there until the bus is TURN_EARLY m further off than the old give-way
+## rule held a car for (the box and GAP seconds at the bus's pace of the moment), then lets it go to its own rules. Going straight goes
+## first: the car must not pull out into the bus's way (with the left turn and the Borg, and
+## --traffic-break=turnin, it did: touched at 13.6 s, the Borg at 3.7 m/s across the bus's lane). Touching it fails, as anything does; so does a run
+## where no such junction came (no car put). Other traffic within 45 m of that junction (and not near the bus) is taken away first, so the car's own rule decides, not who else is passing.
+var turner: Node3D
+var _turn_close := INF           # the least room seen between the bus and the turning sedan (centre to centre, m)
+var _turn_tried := false
+var _turn_want := ""
+const TURN_EARLY := 3.0          # metres beyond where the old give-way rule (the box and GAP s at its pace) holds a car that the bus is when the car is put at its line (--bus-turn-early=M to try others)
+var _turn_car: Dictionary = {}
+var _turn_released := false
+var _turn_from := Vector3.ZERO   # where the turning car was put
+var _turn_cut := ""              # said once it pulls out in front of the bus (a failure)
+const TURN_CUT := 1.5            # metres off its line that count as pulling out
+func _stage_turn(c: Dictionary, which: String) -> void:
+	var amb: Node = Hooks.get_node_or_null("base_ambient")
+	if _turn_tried:
+		# Held at its line by the test until the bus is TURN_EARLY m beyond where the old rule holds a car for, at
+		# its pace of the moment; then let go to its own rules (its give-way pause over), first in the line's queue.
+		if _turn_released or _turn_car.is_empty() or not is_instance_valid(turner) or not is_instance_valid(bus):
+			return
+		var jj: Vector2i = _turn_car["b"]
+		var hold_now: float = float(amb._sizes(city, jj, _turn_car["bus_a"]).y) + maxf(bus.linear_velocity.length(), 3.6) * float(amb.GAP)
+		var off_now: float = amb._off(bus, city.corner_pos(jj))
+		if off_now <= hold_now + _turn_early():
+			_turn_released = true
+			_turn_car["pause"] = 0.0
+			# Nothing else coming in or about the junction (oncoming traffic held it in one run of three): its rule
+			# is judged against the bus alone.
+			for o in amb.cars.duplicate():
+				var on: Node = o["node"]
+				if is_instance_valid(on) and on != turner and not o.has("bus") and int(on.get("driver_id")) == 0 and (o["b"] == jj or o["a"] == jj or on.global_position.distance_to(city.corner_pos(jj)) < 45.0) \
+						and on.global_position.distance_to(bus.global_position) > 20.0:
+					amb.let_go(on)
+					amb.note_gone(on, "cleared for the turn test")
+					on.queue_free()
+			var q: Array = amb._queues.get(jj, [])
+			q.erase(_turn_car)
+			q.push_front(_turn_car)
+			print("BUS turn: %s let go to its own rules at %.2f s, the bus %.1f m off at %.1f m/s (the old rule held a car for within %.1f m), its line '%s'" % [turner.name, clock, off_now, bus.linear_velocity.length(), hold_now, _turn_car.get("line")])
+		return
+	if bus.doors_open or bus.linear_velocity.length() < 3.0:
+		return
+	var a: Vector2i = c["a"]
+	var j: Vector2i = c["b"]
+	var n = c.get("next")
+	if amb == null or n == null or not amb._straight_on(city, a, j, n) or city.line_at(a, j) != "":
+		return
+	var mid: Vector3 = city.corner_pos(j)
+	var pace: float = bus.linear_velocity.length()
+	var hold_at: float = float(amb._sizes(city, j, a).y) + maxf(pace, 3.6) * float(amb.GAP)
+	var off: float = amb._off(bus, mid)
+	if off > hold_at + 30.0 or off < hold_at + 12.0:      # (put early, then held by the test: above)
+		return
+	for s: Vector2i in city.arms(j):
+		if s == a or s == n or city.traffic_closed(s, j) or city.line_at(s, j) != "give_way":
+			continue
+		if amb._turns_right(city, s, j, n) != (which == "right"):
+			continue
+		_turn_tried = true
+		var dir: Vector3 = ((mid - city.corner_pos(s)) * Vector3(1, 0, 1)).normalized()
+		var kind := "base:borg_220" if OS.get_cmdline_user_args().has("--bus-turn-borg") else "base:sedan"
+		var half_car: float = float(Mods.defs[kind].get("body", [1.8, 0.7, 4.4])[2]) * 0.5
+		var d: float = float(amb._sizes(city, j, s).x) + half_car + 1.0       # (its nose a metre short of its line)
+		for o in amb.cars.duplicate():
+			var on: Node = o["node"]
+			if is_instance_valid(on) and not o.has("bus") and int(on.get("driver_id")) == 0 and on.global_position.distance_to(mid) < 45.0 and on.global_position.distance_to(bus.global_position) > 30.0:
+				amb.let_go(on)
+				amb.note_gone(on, "cleared for the turn test")
+				on.queue_free()
+		var spot: Vector3 = mid * Vector3(1, 0, 1) - dir * d + amb._right(dir) * float(amb._lane_off(city, s, j, 0))
+		var at := Vector3(spot.x, city.road_height(s, j, spot.x, spot.z) + 0.08, spot.z)
+		turner = main.spawn_entity({"id": kind, "xform": Transform3D(Basis.looking_at(-dir, Vector3.UP), at), "color": "#30a0c0", "transient": true})
+		if turner == null:
+			print("BUS turn: no car could be put on %s>%s" % [s, j])
+			return
+		turner.autopilot = true
+		_turn_from = turner.global_position
+		var car := {"node": turner, "a": s, "b": j, "next": n, "from": at, "born": Time.get_ticks_msec(), "wait": 0.0, "still": 0.0, "idle": 0.0, "back": 0.0, "dodge": 0.0, "side": 1.0, "lane": 0}
+		car.merge(amb._new_driver(turner))
+		# Standing at its line, held (as ambient.gd's line rule makes it), its pause long until the test lets it go.
+		car.merge({"line": "held", "held": 0.0, "first_for": 0.0, "held_from": [1.0, 0.0], "stood": true, "past": -INF, "pause": 1.0e9, "bus_a": a}, true)
+		if not amb._queues.has(j):
+			amb._queues[j] = []
+		amb._queues[j].push_front(car)
+		amb.cars.push_front(car)      # (first, as the oldest: a traffic over its number takes off its newest, and it was this one)
+		_turn_car = car
+		print("BUS turn: %s put standing at its give-way line on %s>%s (%.1f m from the middle), to turn %s into %s>%s; the bus %.1f m off on %s>%s at %.1f m/s going straight" % [turner.name, s, j, d, which, j, n, off, a, j, pace])
+		return
+
+
+func _turn_early() -> float:
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--bus-turn-early="):
+			return float(arg.get_slice("=", 1))
+	return TURN_EARLY
+
+
+func _watch_turn() -> void:
+	if turner == null or not is_instance_valid(turner) or not is_instance_valid(bus):
+		return
+	var gap: float = ((turner.global_position - bus.global_position) * Vector3(1, 0, 1)).length()
+	# Pulled out in front: it left its line (TURN_CUT m from where it was put) while still ahead of the bus. With the rule
+	# off it did so at once, the bus 41 m off, and the bus braked from 8.3 to 4.3 m/s for it (touching in one run of
+	# three, not in the others): a touch alone does not say the rule held, so this does.
+	var ahead: float = (bus.global_transform.affine_inverse() * turner.global_position).z
+	var moved: float = ((turner.global_position - _turn_from) * Vector3(1, 0, 1)).length()
+	if _turn_cut == "" and ahead > 0.0 and moved > TURN_CUT:
+		_turn_cut = "%s pulled out from its give-way line in front of the bus going straight at %.2f s (it %.1f m off its line, %.1f m ahead of the bus, the bus at %.1f m/s): going straight goes first" % [turner.name, clock, moved, ahead, bus.linear_velocity.length()]
+		print("BUS turn: " + _turn_cut)
+	if gap < _turn_close:
+		_turn_close = gap
+		if Engine.get_physics_frames() % 6 == 0 or gap < 7.0:
+			var rel: Vector3 = bus.global_transform.affine_inverse() * turner.global_position
+			print("BUS turn  %.2f s: %s %.1f m from the bus (%.1f aside, %.1f along), the bus at %.1f m/s, it at %.1f m/s" % [clock, turner.name, gap, rel.x, rel.z, bus.linear_velocity.length(), turner.linear_velocity.length()])
 
 
 ## The room between the bus's nose and the lead car's back, along the bus (item 818).

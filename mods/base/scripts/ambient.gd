@@ -190,6 +190,7 @@ const RING_OUT_AT := 5.0        # metres before its exit's place a car turns off
 var _rings: Dictionary = {}     # way index -> {"c": the ring's middle (x, z), "r": its lane's middle radius, "index"}
 ## `--bus-break=gap` (item 818): a bus ignores the traffic car in front, both the room to it and its look at it (tools/bus.gd --bus-lead, the sweep's `busside`, must FAIL)
 var bus_gap_break := OS.get_cmdline_user_args().has("--bus-break=gap")
+var turnin_break := OS.get_cmdline_user_args().has("--traffic-break=turnin")      # tests only (tools/bus.gd --bus-turn, item 830): a car at a give-way line turning into the road traffic is coming along takes no more room than one crossing it
 var rbt_break: Array = []       # tests only (tools/roundabout_traffic.gd), every --rbt-break= given: "aim" drives the rings as before item 774; "lap" passes the chosen exit once; "look" starts _ahead's look at the stretch's height alone; "mouth" lets a car on from an arm with one leaving by it; "exit" turns a longer vehicle off the ring where a car turns off; "behind" steers by pure pursuit even with the ring's aim behind the car; "faceoff" lets a ring's leaver stand for the car held at its arm's entering line; "limit" lets the line's patience send a car on with a leaver in its mouth; "abreast" lets two cars level on a ring both lead (no tie, the old overlap floor, the follower only held to the leader's pace)
 
 
@@ -1699,7 +1700,7 @@ func _drive(main: Node, delta: float) -> void:
 				# cars in the junction at once. A junction blocked for good still frees: its first car goes.
 				if first:
 					c["first_for"] = float(c.get("first_for", 0.0)) + dt
-				var turn: bool = first and _junction_free(j, v, all_cars, city, sizes, c["a"])
+				var turn: bool = first and _junction_free(j, v, all_cars, city, sizes, c["a"], c.get("next"))
 				# The line's patience never lets a car on from a ring's arm while one leaving by that arm is still in
 				# the mouth: at north's place 8 it let the waiting car go into the leaver, nose to nose (item 774, run 5).
 				var mouth: bool = not turn and not rbt_break.has("limit") and _mouth_busy(j, v, city, sizes, c["a"])
@@ -2382,7 +2383,7 @@ func _hairpin_target(city: Node, c: Dictionary, p: Vector3, aside: float) -> Arr
 ## will not stop is a few seconds away: traffic on a road with no line of its own (or one
 ## standing at the junction's mouth, waiting to turn across the road), or a player's car
 ## heading in at speed.
-func _junction_free(j: Vector2i, me: Node3D, all_cars: Array, city: Node, sizes: Vector2, from_arm = null) -> bool:
+func _junction_free(j: Vector2i, me: Node3D, all_cars: Array, city: Node, sizes: Vector2, from_arm = null, into = null) -> bool:
 	var mid: Vector3 = city.corner_pos(j)
 	var bx: float = sizes.y
 	# At a ring's place, a car coming on from a two-way arm gives way to one leaving by that arm until the
@@ -2407,7 +2408,14 @@ func _junction_free(j: Vector2i, me: Node3D, all_cars: Array, city: Node, sizes:
 			continue
 		var pace: float = node.linear_velocity.length()
 		var off: float = _off(node, mid)
-		if off < bx + maxf(pace, 3.6) * GAP:      # (however slowly: one that has slowed for something, or is waiting to turn across the road, sets off without warning)
+		var near: float = bx + maxf(pace, 3.6) * GAP      # (however slowly: one that has slowed for something, or is waiting to turn across the road, sets off without warning)
+		# Item 830: turning into the road it is going on along, this car is in front of it at a corner's pace, and it
+		# closes at the difference for as long again: a Borg 220 let out from a give-way line 41 m ahead of a bus at
+		# 8.2 m/s (GAP's 38 m and 3 more) was still at 3.7 m/s across its lane when the bus came up, and it touched.
+		# Going straight goes first: the one turning in waits for that much more room. --traffic-break=turnin: not.
+		if into != null and not turnin_break and o.get("next") == into and o["a"] != into:
+			near += maxf(0.0, pace - CORNER) * GAP
+		if off < near:
 			return false
 	# At a ring's place, ring traffic coming round to it, measured along the arc (item 774, run 10): a ring's stretch
 	# is 7 m, so the rule above saw only the car on the last stretch before the place, and at south a Kestrel two
