@@ -121,7 +121,7 @@ var carries := ""             # the gun they carry, "" = none (host only; see "a
 var drawn := ""               # the weapon in their hand just now. Set by the host, shared with everyone.
 var hold_fire := false        # after someone but not to hurt them (host only; script mods set it)
 var relentless := false       # set on by go_after(): does not give up because the quarry is in a car or far off
-var nerve := 0.5              # 0 to 1: how hard to frighten (host only)
+var nerve := 0.5              # 0 to 1: how hard to frighten (drawn in setup() from the spawn data, the same on every machine; what it decides is the host's)
 var temper := 0.5             # 0 to 1: how quick to anger (host only)
 var draws_at := 2.0           # armed, with this much temper: goes for someone shooting nearby (2 = never)
 var _crowd: Dictionary = {}   # the data file's "crowd": how a fight seen, or a shot heard from further off, is met (see_fight)

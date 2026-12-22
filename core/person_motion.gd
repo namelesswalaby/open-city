@@ -86,9 +86,29 @@ func draw(f: Node3D, delta: float, flinching: bool) -> void:
 	var main := f.get_tree().current_scene
 	var clock: Node = main.get("trains") if main != null else null
 	var now := float(clock.now()) if clock != null and clock.clock_known() else Time.get_ticks_msec() * 0.001
-	regard_see(f, camera.global_position if camera != null else f.global_position, distance)
+	# The camera only says whether this figure is drawn closely; the look goes to the player's body
+	# (item 633 run 2: aiming at the camera turned them the wrong way when it was beside the player).
+	# Only people look: a player's own figure (or another player's) never does.
+	var target := regard_target(f.get_tree()) if f.get_parent() != null and f.get_parent().is_in_group("npcs") else null
+	if target != null and target != f.get_parent():
+		var at := target.global_position
+		regard_see(f, at, at.distance_squared_to(f.global_position))
+	else:
+		regard_in = false
 	var weight := 1.0 - smoothstep(0.64 * near_sq, near_sq, distance)
 	sample(f, delta, now, weight)
+
+
+## The player on this machine, looked up once a frame for every person drawn (a crowd costs one lookup).
+static var _target_frame := -1
+static var _target: Node3D
+static func regard_target(tree: SceneTree) -> Node3D:
+	var frame := Engine.get_process_frames()
+	if frame != _target_frame:
+		_target_frame = frame
+		var main: Node = tree.current_scene if tree != null else null
+		_target = main.local_player() if main != null and main.has_method("local_player") else null
+	return _target if is_instance_valid(_target) else null
 
 
 ## Is the player (at `at`, `distance_sq` away) near enough and in front of them?

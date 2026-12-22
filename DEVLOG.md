@@ -81224,6 +81224,27 @@ Codex (Crucible row 779, on b6c05c66e) found that a call from the bottom made wh
 
 **Backlog.** Unchanged.
 
+## Iteration 885 (2026-12-22 14:20): a passer-by looks at the player, not at the camera (item 633, run 2)
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.820.
+
+**Why** (Codex 848, Gemini 851). Run 1 aimed the look at the camera: with the player at (+2,0,3) and the camera at (-2,0,3) the head turned -0.412 rad, away from the player. The player's own figure ran the same code, so it could stare back into the camera. The check called `regard_see()` and `sample()` itself with a made-up position and measured an unsigned turn, so it missed both.
+
+**Changed.**
+- `core/person_motion.gd` `draw()`: the camera still decides whether a figure is near enough to be drawn closely (the cost cut stays); the look now goes to the body of this machine's player (`main.local_player()`, looked up once a frame for the whole crowd, `regard_target()`). Only a figure whose owner is in the `npcs` group looks; a player's figure never does.
+- `tools/regard.gd`: every case goes through `draw()`, with the game's own local player placed beside the person and a camera of its own placed on the other side. It asserts the signed turn on both sides, the shoulders turning the same way, the look let go (bold within 6 s, the turn back to 0), shy letting go 0.8 s sooner than bold, nothing for a player behind, far, or for a player's own figure. Stricter than run 1's check.
+- `core/npc.gd`: the comment on `nerve` said "host only". It is drawn in `setup()` from the spawn data, and `_spawn_entity` is the spawner's spawn function, so it runs on every machine with the same data: a guest's people have the host's nerve (without the shocks only the host lives through), not 0.5. Gemini 851's guest point is so answered by the code path; the comment now says it. No change in behaviour.
+
+**Verified** (this Mac, slot 4, headless).
+- `regard` PASS: right +0.412 (shoulders +0.176), left -0.412 (-0.176), bold let go at 3.27 s, shy at 1.07 s, behind/far/player's figure 0.0.
+- Shown failing: `--break=regard` FAIL; the look aimed at the camera again: FAIL with right -0.412 and left +0.412 (Codex's number), the shoulders and shy failing too; the `npcs` test taken out: FAIL "a player's own figure does not look".
+- `load` PASS (`LOAD fixed=311`).
+
+**Not verified.** A guest's look was not run with a real guest joining: the nerve claim rests on the spawn path read above. Not seen in a window: how the turn looks on a crowded street, and its cost there (one lookup a frame plus one `to_local` a close person, as before).
+
+**Backlog.** Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:50 when written, to Dave, on measuring the painted town: "if you need to test speed fly a helicopter thru it, seriously like this was already a test". Speed is judged by `--heliframes`, the same flight over the old street and the painted one, not by a camera standing still.
