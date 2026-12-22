@@ -105,7 +105,13 @@ fight and mod" (walaby, 2026-12-09), a PS2-era crime city crossed with a physics
 - **Look at what the old games did before solving a cost** (walaby, 2026-12-09: "study those games so we
   don't keep making mistakes that we could have already known about"). Before an item on speed, streaming,
   drawing, traffic or physics, read `docs/lessons/what_we_missed.md` and `streaming.md`: if a row covers it, do
-  what the row says; if none does, find what those games did and add a row. Their files are never read.
+  what the row says; if none does, find what those games did and add a row. **Their files may be studied, by hand, for technique**
+  (walaby, 2026-12-22: "you learning a lesson from looking at the game files is legally no different from me
+  learning a cover song on guitar to improve my technique"; this replaces "their files are never read"). Only
+  copies he owns and has installed, looked at where they are, opened with no lock or encryption broken and no
+  leaked source. What comes out is numbers and lessons in our own words (`docs/lessons/`). No file, picture,
+  shape, sound, name or map of theirs is copied, traced, converted, committed or sent anywhere, and the game
+  itself still reads none of them.
 - **A refused tool is a question, not a puzzle** (Claudia, 2026-12-07, after Windows 136 ran an installer and a
   card query through Python because its tool list allowed neither). When the watcher's tool list or the
   machine refuses something, do not reach it another way (Python's `subprocess`, a script, a different
