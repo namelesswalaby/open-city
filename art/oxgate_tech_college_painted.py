@@ -75,6 +75,8 @@ def facade(s, name, front):
         r.shade(r.box(u(-2.3), 2.4, u(3.0), 3.4) * op.ramp(r.Y, 2.4, 3.4), "#3a3028", 0.55)
         hm.poster(r, u(2.0), 1.1, 0.34, 0.5, "#e8d060", "#2f4f5e")
     r.shade(op.ramp(r.Y, H - 0.7, H), "#3a2c22", 0.4)
+    a, b = sorted((u(-0.6), u(1.6)))
+    r.fill("#2a2622", r.box(a, 0, b, 2.64))                                        # dark within: what the far copy shows
     return r
 
 
@@ -94,6 +96,7 @@ def shopwall(s, name, window):
         r.fill("#6c6a62", r.box(7.28, 1.7, 7.36, 3.2))
     else:                                                                        # the front, round the roll-up door
         u = BAY[0] - SX0
+        r.fill("#2a2622", r.box(u - 1.9, 0, u + 1.9, 3.44))
         r.fill(CONC, r.box(u - 2.3, 3.44, u + 2.3, 4.0))
         r.shade(r.box(u - 2.3, 3.36, u + 2.3, 3.44), "#2a2018", 0.6)
         for side in (-2.05, 2.05):
