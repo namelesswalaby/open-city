@@ -364,14 +364,7 @@ def build():
     k = paint(b)
     m = b.m
 
-    def shell(along, at, a, c, top, ceil, out, face, gaps=(), cap="trim", inside=True, solid=True, base=0.0):
-        """A wall to its parapet: paint outside, the room's lining to the ceiling, the parapet's back over the roof."""
-        gaps = [g if len(g) > 4 or g[2] < 0.1 else old.pics(b, g) for g in gaps]
-        b.wall(along, at, a, c, 0.0, top, out, face, None, gaps=gaps, solid=solid, cap=cap, base=base)
-        if inside:
-            b.wall(along, at, a, c, 0.0, ceil, out, None, "lined", gaps=gaps, solid=False, reveal=None, line_base=0.04)
-        way = {("x", 1): "n", ("x", -1): "s", ("z", 1): "w", ("z", -1): "e"}[(along, out)]
-        b.rect(way, a, c, ceil + 0.2, top, at - out * T / 2, face or "brick", base=0.0)
+    shell = lambda *a, **q: cv.shell(b, *a, **q)
 
     # --- the ground ---
     b.slab([(BX0, BZ0), (-9.4, BZ0), (-9.4, BZ1)] + corner, 0.0, 0.04, m["floor"], solid=True)
@@ -497,7 +490,7 @@ def build():
     tops = [(x0 - BX1 + BX1, x1, y) for x0, x1, y in STEPS]
     cv.front_on(b, "s", FZ, BX1, PX1, 0.0, k["pawn"], tops, [PD])
     pw = old.pics(b, PW)[:4] + (k["shop"][4], k["shop"][5])
-    shell("x", pz, BX1, PX1, 4.7, 3.83, 1, None, [pw, PD], cap=None)
+    shell("x", pz, BX1, PX1, 4.7, 3.83, 1, None, [pw, PD], cap=None, back="brick")
     for x0, x1, y in STEPS:
         b.rect("n", x0, x1, 4.03, y, FZ - T, "brick", base=0.0)
         b.block(((x0 + x1) / 2, y + 0.06, pz), (x1 - x0 + 0.1, 0.12, T + 0.16), "trim", sides="nsewud")
@@ -539,7 +532,7 @@ def build():
     # --- the tax man ---
     cv.front_on(b, "s", FZ, PX1, XX1, 0.0, k["tax"], None, [TD])
     tw = TW + (k["shop"][4], k["shop"][5])
-    shell("x", pz, PX1, XX1, 3.9, 3.33, 1, None, [tw, TD])
+    shell("x", pz, PX1, XX1, 3.9, 3.33, 1, None, [tw, TD], back="brick")
     old.door(b, "x", pz, 1, TD, m, leaf="chair")
     b.slope([(PX1 + 0.05, 4.7, FZ - 0.1), (PX1 + 0.05, 2.95, FZ + 1.15), (XX1 + 0.35, 2.95, FZ + 1.15), (XX1 + 0.05, 4.7, FZ - 0.1)], "shingle", under="wood", edge="wood")
     b.block((12.6, 3.62, FZ + 0.72), (4.4, 0.7, 0.98), "trim", pics={"s": k["tax_sign"]}, sides="sewu")
