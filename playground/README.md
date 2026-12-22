@@ -24,3 +24,20 @@ Park a piece, then rotate it in 15° steps with Q, T or Z. Shift reverses the tu
 Drop a seat between the rails. E boards the piece in your sights. W and S apply force down its long axis, A and D steer, F kicks it up and forward. E exits to the saved view, even upside down. Try the same on a drum. The gold block marks a rider.
 
 `--ride` joins a straight to a curve and puts the guest at the controls. The check requires crossing the seam on both views, a launch, exit and cut. Add `--fault` to withhold drive.
+
+G on the host launches the entire loose yard. Shift R restores it. For frame times, add `--burst` in a window with VSync off. It requires all 161 sleeping before launch and moving on both peers after launch. The budget applies to every frame, including the first one, over three seconds per view.
+
+One process runs two ENet peers in separate worlds. Each pass renders one view, first host and then guest, with the same camera at the window resolution. Both passes include both peers' CPU work. Timings use wall time between consecutive frame draws, including stalls. They do not isolate the cost of a separate computer. Running headless cannot pass. The zero-budget fault is `--fault`.
+
+Measured with Godot 4.7.2 Forward+, one window, both peers on loopback.
+
+```
+godot --resolution 960x540 --disable-vsync --audio-driver Dummy playground/yard.tscn -- --skip-mod=base --skip-mod=example_car --burst
+```
+
+| Drawn view | Frames | Mean ms | P95 ms | Worst ms | Over 16.7 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Host | 489 | 6.151 | 11.132 | 15.173 | 0 |
+| Guest | 489 | 6.147 | 10.952 | 12.761 | 0 |
+
+Both runs started asleep and moved all 161 on both peers. This is one passing sample after optimization. Earlier builds had intermittent overruns. The measurement excludes city streaming, finished models and off-machine networking.

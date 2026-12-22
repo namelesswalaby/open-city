@@ -24,7 +24,8 @@
   "eye":[0,2.3,7], "ground":[120,1,120],
   "sky":"#a2c7df", "floor":"#63737e", "pin":"#ffd34b",
   "drive_timeout":250, "motor":240, "steer":21, "turn_step":15, "chase":5, "rise":2.5, "badge":[0.4,0.64,0.32],
-  "gap":0.38, "clearance":0.01, "rim_segments":16, "curve_segments":6,
+  "splits_per_frame":2, "burst_speed":10, "burst_spin":4, "burst_lift":9, "frame_limit":16.7, "sample_seconds":3,
+  "gap":0.38, "clearance":0.01, "rim_segments":12, "curve_segments":5,
   "rail":0.14, "rail_color":"#e5d5c1", "friction":0.63, "bounce":0.035,
   "blast_radius":8, "blast_impulse":1450, "max_speed":36, "max_spin":18,
   "return_radius":56, "fall_limit":-4, "flash":"#ffad36", "flash_time":0.28

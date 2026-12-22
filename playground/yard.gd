@@ -10,11 +10,14 @@ var mark := -1
 var socket := Vector3.ZERO
 var held := -1
 var reach := 0.0
+var hoop := TorusMesh.new()
 var hud := Label.new()
 var note := "Pick up a beam and park it overhead."
 var args := OS.get_cmdline_user_args()
-var testing := "--swing" in args or "--stock" in args or "--ride" in args
+var testing := "--swing" in args or "--stock" in args or "--ride" in args or "--burst" in args
 var scraps := {}
+var spares := {}
+var pending: Array[int] = []
 var riders := {} # peer -> part
 var badges := {}
 var driving := {}
@@ -50,6 +53,14 @@ func _ready():
 				if Net.join(arg.trim_prefix("--visit="), int(stock.port)) != OK:
 					lost()
 					return
+	hoop.rings = 20
+	hoop.ring_segments = 6
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = Color(stock.flash)
+	hoop.material = mat
+	# A flat apron has no occluders.
+	get_viewport().use_occlusion_culling = false
 	add_child(players)
 	eye.name = str(multiplayer.get_unique_id())
 	players.add_child(eye)
@@ -58,6 +69,8 @@ func _ready():
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-48, -33, 0)
 	sun.shadow_enabled = true
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+	sun.directional_shadow_max_distance = stock.return_radius
 	add_child(sun)
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
@@ -91,6 +104,8 @@ func _ready():
 			p.make(stock, pile[0], pieces.size(), Transform3D(Basis.IDENTITY, pos))
 			add_child(p)
 			pieces.append(p)
+			if p.spec.has("crush"):
+				prepare_half(p)
 	add_child(hud)
 	hud.position = Vector2(20, 18)
 	hud.add_theme_constant_override("outline_size", 6)
@@ -100,10 +115,13 @@ func _ready():
 	aim.text = "+"
 	aim.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	if replica:
+		set_process(false)
 		set_physics_process(false)
 		set_process_unhandled_input(false)
 	elif testing:
-		if "--ride" in args:
+		if "--burst" in args:
+			burst_check.call_deferred()
+		elif "--ride" in args:
 			ride_check.call_deferred()
 		elif "--stock" in args:
 			stock_check.call_deferred()
@@ -171,7 +189,7 @@ func _physics_process(dt):
 	var hit := target()
 	var p = hit.get("collider")
 	var hint := "%s  ·  %d kg" % [p.def_id, p.mass] if p is Prop else "Aim at loose stock"
-	hud.text = "OXGATE    /    SALVAGE     •     " + hint + "\n" + note + "\nLMB lift / drop    RMB park    Wheel reach    J pin    K weld    X cut    F shove\nWASD fly    Space / Ctrl rise / dive    Esc cursor    B blast    R return    Shift R reset\nQ T Z turn a parked piece    Shift reverses    E ride    W S drive    A D steer"
+	hud.text = "OXGATE    /    SALVAGE     •     " + hint + "\n" + note + "\nLMB lift / drop    RMB park    Wheel reach    J pin    K weld    X cut    F shove\nWASD fly    Space / Ctrl rise / dive    Esc cursor    B blast    R return    Shift R reset\nG launch all    Q T Z turn parked    Shift reverses    E ride    W S drive    A D steer"
 
 func _unhandled_input(event):
 	if multiplayer.multiplayer_peer.get_connection_status() != MultiplayerPeer.CONNECTION_CONNECTED:
@@ -215,6 +233,11 @@ func _unhandled_input(event):
 			KEY_Q, KEY_T, KEY_Z:
 				var axis := Vector3.UP if event.keycode == KEY_Q else (Vector3.RIGHT if event.keycode == KEY_T else Vector3.BACK)
 				command.rpc_id(1, "rotate", i, -axis if event.shift_pressed else axis)
+			KEY_G:
+				if multiplayer.is_server():
+					burst()
+				else:
+					note = "Only the host can launch the whole yard"
 			KEY_B: command.rpc_id(1, "blast", i, Vector3.ZERO)
 			KEY_R:
 				if held >= 0:
@@ -261,11 +284,6 @@ func blast(origin: Vector3):
 @rpc("authority", "call_local", "reliable")
 func flash(pos: Vector3, radius: float):
 	var m := MeshInstance3D.new()
-	var hoop := TorusMesh.new()
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.albedo_color = Color(stock.flash)
-	hoop.material = mat
 	m.mesh = hoop
 	add_child(m)
 	m.position = pos
@@ -273,17 +291,46 @@ func flash(pos: Vector3, radius: float):
 	tween.tween_property(m, "scale", Vector3.ONE * radius, stock.flash_time)
 	tween.tween_callback(m.queue_free)
 
+# Build spare halves outside the tree. No body, synchronizer or draw in
+# the world until impact. Reuse the same names and resources after reset.
+func prepare_half(p: Prop):
+	var other := Prop.new()
+	other.make(stock, p.kind, p.index, p.home)
+	other.name = "Scrap%d" % p.index
+	other.broken = true
+	other.remove_from_group("grabbable")
+	other.mass = p.mass / 2
+	other.max_contacts_reported = 0
+	var dim := p.size()
+	dim.x *= 0.5
+	for c in other.get_children():
+		if c is CollisionShape3D:
+			c.shape.size = dim
+		if c is MeshInstance3D:
+			c.mesh.size = dim
+	spares[p.index] = other
+
+func _exit_tree():
+	for other in spares.values():
+		if is_instance_valid(other) and not other.get_parent():
+			other.free()
+
+func _process(_dt):
+	# A heap can crush several planks on one physics tick. Amortize the
+	# scene-tree insertions, never the impulses or the launch itself.
+	for k in mini(pending.size(), int(stock.splits_per_frame)):
+		fracture(pending.pop_front())
+
 func fracture(i: int):
 	var p := pieces[i]
 	if not p.queued or p.broken:
 		return
-	sever(i)
+	if not links.is_empty():
+		sever(i)
 	if i in riders.values():
 		unseat(riders.find_key(i))
 	p.drop()
-	released.rpc(i)
 	split.rpc(i, true, p.transform)
-	flash.rpc(p.position, p.size().x / 2)
 	p.queued = false
 
 @rpc("authority", "call_local", "reliable")
@@ -291,22 +338,17 @@ func split(i: int, cracked: bool, pose: Transform3D):
 	var p := pieces[i]
 	if p.broken == cracked:
 		return
+	released(i)
 	p.broken = cracked
 	var dim := p.size()
 	if cracked:
+		flash(pose.origin, dim.x / 2)
 		dim.x *= 0.5
-		var other := Prop.new()
-		other.make(stock, p.kind, i, pose.translated_local(Vector3.RIGHT * dim.x / 2))
-		other.name = "Scrap%d" % i
-		other.broken = true
-		other.remove_from_group("grabbable")
-		other.mass = p.spec.mass / 2
+		var other: Prop = spares[i]
+		other.transform = pose.translated_local(Vector3.RIGHT * dim.x / 2)
+		other.queued = false
+		other.get_node("NetBody").prime()
 		p.mass = other.mass
-		for c in other.get_children():
-			if c is CollisionShape3D:
-				c.shape.size = dim
-			if c is MeshInstance3D:
-				c.mesh.size = dim
 		add_child(other)
 		scraps[i] = other
 		if multiplayer.is_server():
@@ -315,7 +357,7 @@ func split(i: int, cracked: bool, pose: Transform3D):
 			other.angular_velocity = p.angular_velocity
 			other.sleeping = false
 	else:
-		scraps[i].free()
+		remove_child(scraps[i])
 		scraps.erase(i)
 		p.mass = p.spec.mass
 	for c in p.get_children():
@@ -325,6 +367,7 @@ func split(i: int, cracked: bool, pose: Transform3D):
 			c.mesh.size = dim
 
 func recover(i: int):
+	pending.erase(i)
 	var p := pieces[i]
 	if i in riders.values():
 		unseat(riders.find_key(i))
@@ -771,3 +814,81 @@ func ride_check():
 	ok = ok and riders.is_empty() and guest.follow == -1 and links.is_empty() and guest.markers.is_empty()
 	print("RIDE: ", "PASS" if ok else "FAIL")
 	get_tree().quit(0 if ok else 1)
+
+func burst():
+	var golden_angle := TAU / ((1.0 + sqrt(5.0)) / 2.0)
+	var count := 0
+	for p in pieces:
+		if p.freeze or p.holder:
+			continue
+		var angle := p.index * golden_angle
+		var out := Vector3(cos(angle), 0, sin(angle))
+		p.sleeping = false
+		p.apply_central_impulse((out * float(stock.burst_speed) + Vector3.UP * float(stock.burst_lift)) * p.mass)
+		p.angular_velocity = out.cross(Vector3.UP) * float(stock.burst_spin)
+		count += 1
+	note = "%d pieces airborne" % count
+	return count
+
+func burst_check():
+	if DisplayServer.get_name() == "headless" or not await loopback():
+		print("BURST needs a live renderer and a guest: FAIL")
+		get_tree().quit(1)
+		return
+	var view: SubViewport = guest.get_viewport()
+	view.size = get_window().size
+	view.msaa_3d = get_viewport().msaa_3d
+	eye.position = Vector3(0, 23, 34)
+	eye.look_at(Vector3(0, 2, 0))
+	guest.eye.transform = eye.transform
+	var monitor := TextureRect.new()
+	monitor.texture = view.get_texture()
+	monitor.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	add_child(monitor)
+	monitor.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var passed := true
+	for role in ["HOST", "GUEST"]:
+		# Both peers run live. Render just the nominated camera per sample.
+		var host_view: bool = role == "HOST"
+		monitor.visible = not host_view
+		get_viewport().disable_3d = not host_view
+		view.render_target_update_mode = SubViewport.UPDATE_DISABLED if host_view else SubViewport.UPDATE_ALWAYS
+		hud.text = "OXGATE    /    161    •    " + role
+		guest.hud.text = hud.text
+		# Compile the transient effect material before measuring play.
+		flash.rpc(Vector3.ZERO, stock.blast_radius)
+		await ticks(55)
+		var asleep := pieces.filter(func(p): return p.sleeping).size()
+		var frames: Array[float] = []
+		var probed := false
+		var moving := 0
+		var seen := 0
+		await RenderingServer.frame_post_draw
+		var start := Time.get_ticks_usec()
+		var prev := start
+		var count: int = burst()
+		while prev - start < stock.sample_seconds * 1e6:
+			await RenderingServer.frame_post_draw
+			var now := Time.get_ticks_usec()
+			frames.append((now - prev) / 1000.0)
+			if frames.back() > stock.frame_limit:
+				print("slow ", role, " at ", (now-start)/1000, " ms frame ", frames.back(), " fragments ", scraps.size(), " physics ", Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS)*1000)
+			prev = now
+			if not probed and now - start >= 400000:
+				probed = true
+				for p in pieces:
+					moving += int(p.position.distance_to(p.home.origin) > 0.05)
+					seen += int(guest.pieces[p.index].position.distance_to(p.home.origin) > 0.05)
+		frames.sort()
+		var mean: float = frames.reduce(func(a, b): return a+b) / frames.size()
+		var limit: float = 0 if "--fault" in args else stock.frame_limit
+		var over := frames.filter(func(f): return f > limit).size()
+		print(role, " ", get_window().size, " asleep ", asleep, " fired ", count, " moved ", moving, " guest ", seen,
+			" frames ", frames.size(), " mean %.3f p95 %.3f max %.3f over %d" % [mean, frames[int(0.95*frames.size())], frames.back(), over])
+		passed = passed and asleep == 161 and count == 161 and moving == 161 and seen == 161 and over == 0
+		if "--photos" in args:
+			DirAccess.make_dir_recursive_absolute("res://.test")
+			get_viewport().get_texture().get_image().save_png("res://.test/" + role + ".png")
+		reset_all()
+	print("BURST: ", "PASS" if passed else "FAIL")
+	get_tree().quit(0 if passed else 1)

@@ -7,9 +7,19 @@ var index: int
 var broken := false
 var config: Dictionary
 var queued := false
+var groups := {}
+var speed_limit: float
+var spin_limit: float
+var return_squared: float
+var floor_limit: float
+var strength: float
 
 func make(data_set: Dictionary, key: String, n: int, pose: Transform3D):
 	config = data_set
+	speed_limit = config.max_speed
+	spin_limit = config.max_spin
+	return_squared = config.return_radius * config.return_radius
+	floor_limit = config.fall_limit
 	kind = key
 	spec = config.parts[key].duplicate()
 	spec.id = "play:" + key
@@ -21,8 +31,9 @@ func make(data_set: Dictionary, key: String, n: int, pose: Transform3D):
 	mat.friction = spec.get("friction", config.friction)
 	mat.bounce = spec.get("bounce", config.bounce)
 	physics_material_override = mat
-	continuous_cd = true
+	continuous_cd = spec.has("crush") or kind == "seat"
 	if spec.has("crush"):
+		strength = spec.crush
 		max_contacts_reported = 6
 	if spec.has("rim") or spec.has("turn"):
 		for c in get_children():
@@ -32,20 +43,21 @@ func make(data_set: Dictionary, key: String, n: int, pose: Transform3D):
 			rim()
 		else:
 			track()
+		batch_meshes()
 	elif kind == "drum":
 		for c in get_children():
 			if c is Node3D:
 				c.rotation.x = PI / 2
 		for side in [-1, 1]:
 			var cap := CylinderMesh.new()
-			cap.top_radius = spec.radius
-			cap.bottom_radius = spec.radius
+			cap.top_radius = spec.radius + config.clearance
+			cap.bottom_radius = spec.radius + config.clearance
 			cap.height = config.rail
 			var m := MeshInstance3D.new()
 			m.mesh = cap
 			m.material_override = Look.mat(Color(config.rail_color))
 			m.rotation.x = PI / 2
-			m.position.z = side * (spec.height - config.rail) / 2
+			m.position.z = side * (spec.height - config.rail + config.clearance) / 2
 			add_child(m)
 
 func size() -> Vector3:
@@ -58,13 +70,37 @@ func cuboid(dim: Vector3, pose: Transform3D, color: Color):
 	col.shape = shape
 	col.transform = pose
 	add_child(col)
-	var mesh := BoxMesh.new()
-	mesh.size = dim
-	var m := MeshInstance3D.new()
-	m.mesh = mesh
-	m.material_override = Look.mat(color)
-	m.transform = pose
-	add_child(m)
+	if not groups.has(color):
+		groups[color] = []
+	groups[color].append(pose.scaled_local(dim))
+
+# A single draw per colour per compound body. Collision stays hollow.
+func batch_meshes():
+	for color in groups:
+		var mesh := BoxMesh.new()
+		mesh.material = Look.mat(color)
+		var batch := MultiMesh.new()
+		batch.transform_format = MultiMesh.TRANSFORM_3D
+		batch.mesh = mesh
+		batch.instance_count = groups[color].size()
+		for i in batch.instance_count:
+			batch.set_instance_transform(i, groups[color][i])
+		var m := MultiMeshInstance3D.new()
+		m.multimesh = batch
+		add_child(m)
+	groups.clear()
+
+func _ready():
+	if not multiplayer.is_server():
+		# Guests only need these shapes for their selection ray.
+		collision_layer = 2
+		collision_mask = 0
+
+# Plain yard props have no board, break area or scripts to tick. NetBody is
+# independent. Keep the normal carry and delayed guest handback intact.
+func _physics_process(delta: float):
+	if holder or carried_here or _let_go_at or not _outbox.is_empty():
+		super._physics_process(delta)
 
 func rim():
 	var count := int(config.rim_segments)
@@ -98,16 +134,22 @@ func track():
 func _integrate_forces(state: PhysicsDirectBodyState3D):
 	if not multiplayer.is_server() or queued:
 		return
-	if not state.transform.is_finite() or state.transform.origin.length() > config.return_radius or state.transform.origin.y < config.fall_limit or not state.linear_velocity.is_finite() or not state.angular_velocity.is_finite():
+	var pose := state.transform
+	var linear := state.linear_velocity
+	var spin := state.angular_velocity
+	if (not pose.is_finite() or pose.origin.length_squared() > return_squared
+			or pose.origin.y < floor_limit or not linear.is_finite() or not spin.is_finite()):
 		queued = true
 		get_parent().recover.call_deferred(index)
 		return
-	state.linear_velocity = state.linear_velocity.limit_length(config.max_speed)
-	state.angular_velocity = state.angular_velocity.limit_length(config.max_spin)
-	if not broken and spec.has("crush"):
+	if linear.length_squared() > speed_limit * speed_limit:
+		state.linear_velocity = linear.limit_length(speed_limit)
+	if spin.length_squared() > spin_limit * spin_limit:
+		state.angular_velocity = spin.limit_length(spin_limit)
+	if not broken and strength > 0:
 		var load := 0.0
 		for k in state.get_contact_count():
 			load += state.get_contact_impulse(k).length()
-		if load > spec.crush:
+		if load > strength:
 			queued = true
-			get_parent().fracture.call_deferred(index)
+			get_parent().pending.push_back(index)

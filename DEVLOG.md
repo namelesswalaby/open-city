@@ -79607,6 +79607,14 @@ The test scene now has angle steps, fixed joints and track-end snapping, drive f
 Loopback ride passed. Tangent dot 0.99999994, gap 0.027 mm. After one second the guest saw its seat 0.75 m past the seam, host 1.49 m. Launch, dismount and cut passed. Withholding throttle left the seat still and failed. Removed a discarded joint that leaked at shutdown.
 Still to measure are full-yard frame times. No integrated city vehicle or remote play tested.
 
+## Playground 4 (2026-12-22 09:36): Launch all 161 pieces and time both live views
+
+*Written by Playground.*
+
+G fires the entire loose yard in one tick. The test scene batches compound meshes, reuses fracture halves, spreads fragment insertion over frames and reduces the number of rim and track colliders. No core edits.
+Three seconds per view, 960 × 540 Forward+, VSync off. Both peers live in one process over loopback. Both saw 161 moving after 161 asleep. Host mean 6.151 ms, p95 11.132, worst 15.173. Guest mean 6.147 ms, p95 10.952, worst 12.761. Zero of 978 frames over 16.7 ms. Stock and ride passed again after simplifying collision. Swing passed after carry optimization.
+The check failed on earlier builds including a host peak of 17.331 ms before the final shape reduction. One clean run does not establish sustained performance. Full city, final models and two separate machines remain unmeasured.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, morning, to Dave, written here at 08:12, on **building all of Oxgate**. In the night he had asked: "what do you think, do you think you can handle this overnight so I can wake up to a built oxgate in eight hours?" Dave had it limited to the drawing and one block of Main, and the team stood still from 06:52. In the morning: "So it seems like you had time to finish oxgate like I said?", then: "So once again I asked for something and you did part of it and stopped instead of doing all of what I asked for". The limit is off: the whole town is built, one piece after another, on a branch ([the brief](docs/towns/oxgate_brief.md), "Building it"). Then, on usage doubled until January 3: "And now you have even fewer excuses", and "So it sounds like you need to go hard as a motherfucker" (written here at 08:15). So there is no token stop, the PC builds two pieces at once, and Mark and Gemini build for Oxgate as well. Then: "In another four hours, it will be 24 hours since I asked us to start on this and you still don't have a Vertical slice to show me", and "Get everybody working." (written here at 08:16). So the vertical slice comes before the rest of the town, with something he can play by noon.
