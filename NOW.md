@@ -23,7 +23,6 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 **Escalation** (walaby, 2026-12-20 00:18: "Yes"). A red that fails twice for a technical reason moves up a model (Sonnet to Opus, or Codex's Astra High), or after one failure that shows it crosses systems. A blocked import or a refused tool is not a failure: the blocker is fixed first.
 
 ## In hand
-- Mac 2 · item 774: (play fault) Continued, run 11 (Claude row 264, Codex rows 260 and 265, Gemini row 266): 0593f842d ( ... · the files its item names · since 2026-12-21 18:44
 - Mac 4 · item 777: The Wend's bend, Oxgate's island and the straight railway to Port Accord: the design drawing only — ... · the files its item names · since 2026-12-21 19:17
 - Mac 6 · item 779: Oxgate's filmed trip: what the camera can see, measured — Mac, read-only for the map, on Gemini's wo ... · the files its item names · since 2026-12-21 19:18
 
