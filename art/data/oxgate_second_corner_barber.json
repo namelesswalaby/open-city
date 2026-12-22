@@ -1,0 +1,88 @@
+{
+  "model": "oxgate_second_corner_barber",
+  "file": "mods/base/models/oxgate_second_corner_barber.glb",
+  "bytes": 306688,
+  "blender": "5.3.0",
+  "built": "2026-12-22",
+  "build_seconds": 0.09,
+  "triangles": 5400,
+  "size_m": [
+    14.85,
+    17.3,
+    12.06
+  ],
+  "roles": [
+    "chair",
+    "chrome",
+    "clapboard",
+    "clapboard_dark",
+    "concrete",
+    "door",
+    "floor",
+    "floor_dark",
+    "foundation",
+    "glass",
+    "iron",
+    "lamp",
+    "mirror",
+    "plaster",
+    "pole_blue",
+    "pole_red",
+    "pole_white",
+    "shingle",
+    "sign_panel",
+    "trim",
+    "wood"
+  ],
+  "notes": "Oxgate north side, the second corner: the barber's. Two-storey painted clapboard frame building, 12 x 12 m, gable to the street, ridge 9.9 m. The ground floor's +X/+Z corner is cut away under the upper floor and held on one turned post: the barber's 1.3 m step-free door stands back in that porch, a striped pole by it. Shop with two red chairs, the mirror wall, a waiting bench. A lean-to back room on the west half only, with its own yard door. The flat over is reached by an outside wooden stair up the east side (drawn as treads, solid as a 35-degree ramp) to a covered landing and a 1.0 m door. Blank sign board (sign_panel).",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_second_corner_barber",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 4080,
+      "roles": [
+        "floor",
+        "floor_dark",
+        "wood",
+        "concrete",
+        "foundation",
+        "clapboard",
+        "glass",
+        "trim",
+        "sign_panel",
+        "door",
+        "chrome",
+        "pole_red",
+        "pole_white",
+        "pole_blue",
+        "shingle",
+        "clapboard_dark",
+        "plaster",
+        "lamp",
+        "mirror",
+        "chair"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1320,
+      "roles": [
+        "clapboard"
+      ]
+    }
+  ]
+}
