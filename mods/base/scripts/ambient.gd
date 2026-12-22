@@ -60,6 +60,13 @@ const CAR_SPACING := 80.0       # quiet roads stay quiet: at most one car for th
 const STUCK_AFTER := 5.0        # seconds not moving before a car backs up and goes round
 const HONK_AFTER := 2.0         # seconds held up by something that is not traffic before a driver may sound the horn
 const GIVE_UP_AFTER := 30.0     # seconds not moving before a car nobody is near is removed
+# Item 786: backing up looks behind. A wheel this near the asphalt's edge where it will be BACK_LOOK s on
+# straightens the wheel; nearer than BACK_CUT, and getting nearer, the reverse ends. The dodge after keeps the
+# car's side DODGE_MARGIN inside the asphalt.
+const BACK_LOOK := 0.5
+const BACK_STRAIGHT := 1.5
+const BACK_CUT := 0.4
+const DODGE_MARGIN := 0.4
 # A wreck in the lane (or anything else standing there that is not traffic: a car left by a
 # player, a van on its roof). A car sees it by where it lies on the road, not by a look along
 # its own nose (which missed a van lying half over the middle line, and four cars ran into it).
@@ -117,6 +124,7 @@ const TAKE_EACH := 3            # at most this many taken off each look (every h
 const TAKE_LOOKS := 12          # ...out of this many, the farthest first, looked at to see whether a player can see them
 var hours_flat := OS.get_cmdline_user_args().has("--hours-flat")
 var free_in_view := OS.get_cmdline_user_args().has("--hours-free-in-view")
+var blind_back := OS.get_cmdline_user_args().has("--traffic-break=blindback")     # made fault (item 786): a stuck car backs up blind and dodges its full 3.4 m, as before
 var home_break := OS.get_cmdline_user_args().has("--home-break=view")      # made fault (item 610): nobody goes in at their own place in sight, as before
 ## Item 399: tools/alive.gd --alive=crowd --alive-break=crowd sets it: the districts' "crowd" unread,
 ## one number each for the whole map as before.
@@ -1142,7 +1150,9 @@ func _drive(main: Node, delta: float) -> void:
 		# a lane is the same all along and this changes nothing.
 		var look_on := WRECK_ROUND_LOOK if c.get("round") != null else 10.0
 		var aim_at: float = clampf(done + look_on, 7.0, span.length())
-		var lane: float = _lane_off(city, c["a"], c["b"], c["lane"], _lane_t(aim_at, done, span.length())) + aside
+		# (Item 786: a dodge keeps the car on the asphalt; going round a wreck, its own aside, is left as it was. -1 is "no clamp".)
+		var dhw: float = float(c.get("hw", 1.0)) if c.get("round") == null else -1.0
+		var lane: float = _dodge_lane(city, c["a"], c["b"], _lane_off(city, c["a"], c["b"], c["lane"], _lane_t(aim_at, done, span.length())), aside, dhw)
 		var target: Vector3 = from + dir * aim_at + _right(dir) * lane
 		if on_way:
 			# A way bends at its places and is driven fast: look further ahead, and past the
@@ -1153,10 +1163,10 @@ func _drive(main: Node, delta: float) -> void:
 				var onward: Vector3 = (city.corner_pos(c["next"]) - there) * Vector3(1, 0, 1)
 				var onward_dir: Vector3 = onward.normalized()
 				var past: float = done + look - span.length()
-				target = there + onward_dir * past + _right(onward_dir) * (_lane_off(city, c["b"], c["next"], c["lane"], _lane_t(past, 0.0, onward.length())) + aside)
+				target = there + onward_dir * past + _right(onward_dir) * _dodge_lane(city, c["b"], c["next"], _lane_off(city, c["b"], c["next"], c["lane"], _lane_t(past, 0.0, onward.length())), aside, dhw)
 			else:
 				var aim_way: float = clampf(done + look, 7.0, span.length())
-				target = from + dir * aim_way + _right(dir) * (_lane_off(city, c["a"], c["b"], c["lane"], _lane_t(aim_way, done, span.length())) + aside)
+				target = from + dir * aim_way + _right(dir) * _dodge_lane(city, c["a"], c["b"], _lane_off(city, c["a"], c["b"], c["lane"], _lane_t(aim_way, done, span.length())), aside, dhw)
 			_watch_way(city, c, v, way)
 		# On a roundabout, a point RING_LOOK along the lane's own arc from the car's place on it, not a
 		# chord to the place after next (item 774). Its lane is taken outward or inward from the arc, and a
@@ -1620,9 +1630,38 @@ func _drive(main: Node, delta: float) -> void:
 		c["since_back"] = 0.0 if c["back"] > 0.0 else float(c.get("since_back", 99.0)) + dt
 		if c["back"] > 0.0:
 			c["back"] -= dt
-			v.in_steer = 0.8 * c["side"]
+			# Item 786: not blind. Each wheel where it will be in BACK_LOOK s: near the edge the wheel
+			# straightens; at the edge, and going further over, the reverse stops there and the dodge begins.
+			var steer: float = 0.8 * c["side"]
+			if not blind_back:
+				var look: Vector3 = v.linear_velocity * BACK_LOOK
+				var turn: Vector3 = v.angular_velocity * BACK_LOOK
+				var cut := false
+				for w: Node3D in _wheels_of(c, v):
+					var now_p: Vector3 = w.global_position
+					var then_p: Vector3 = now_p + look + turn.cross(now_p - v.global_position)
+					var then_past: float = _past_edge(city, then_p)
+					if then_past > -BACK_CUT and then_past > _past_edge(city, now_p):
+						cut = true
+					elif then_past > -BACK_STRAIGHT:
+						steer = 0.0
+				if cut:
+					c["back"] = 0.0
+					stats["back_cut"] = int(stats.get("back_cut", 0)) + 1
+					v.in_steer = 0.0
+					v.in_throttle = 0.0
+					v.in_brake = 1.0
+					continue
+			v.in_steer = steer
 			v.in_throttle = -1.0
 			v.in_brake = 0.0
+			continue
+		# (Item 786: a reverse just ended, cut or run out, the car still rolling back is braked to a stand
+		# before the dodge drives on: rolling on at 2.7 m/s with no throttle took it 1.75 m off the asphalt.)
+		if not blind_back and float(c["since_back"]) < 2.0 and v.linear_velocity.dot(v.global_basis.z) < -0.3:
+			v.in_steer = 0.0
+			v.in_throttle = 0.0
+			v.in_brake = 1.0
 			continue
 		v.in_steer = clampf(angle * 1.6, -1.0, 1.0)
 		if not ring.is_empty() and not hairpin:
@@ -2339,6 +2378,32 @@ func _straight_on(city: Node, a: Vector2i, b: Vector2i, n: Vector2i) -> bool:
 ## tools/ramp_join.gd --rampjoin-break=ambient-aim, the old fault, to show its check fails.
 func _lane_t(aim: float, done: float, length: float) -> float:
 	return clampf((aim if join_aim else done) / maxf(length, 0.1), 0.0, 1.0)
+
+
+## Item 786: how far a point is past the asphalt of the road nearest it (below 0 inside), as the road's own
+## half-width measures it (tools/traffic_trap.gd's _wheels_off judges the same way). No road at all is INF.
+func _past_edge(city: Node, p: Vector3) -> float:
+	var r: Dictionary = city.on_road(p)
+	if r.is_empty():
+		return INF
+	var w = city.way_of(r["ends"][0], r["ends"][1])
+	return float(r["off"]) - (float(w["width"]) * 0.5 if w != null else float(city.ROAD_HALF))
+
+
+func _wheels_of(c: Dictionary, v: Node) -> Array:
+	if not c.has("wheels"):
+		c["wheels"] = v.find_children("*", "VehicleWheel3D", true, false)
+	return c["wheels"]
+
+
+## Item 786: a lane's offset with a dodge's `aside` added, the car's side kept DODGE_MARGIN inside the
+## asphalt of road a to b (a lane already outside that is not pushed further out).
+func _dodge_lane(city: Node, a: Vector2i, b: Vector2i, lane: float, aside: float, hw: float) -> float:
+	if aside == 0.0 or blind_back or hw < 0.0:
+		return lane + aside
+	var w = city.way_of(a, b)
+	var room: float = (float(w["width"]) * 0.5 if w != null else float(city.ROAD_HALF)) - hw - DODGE_MARGIN
+	return clampf(lane + aside, minf(-room, lane), maxf(room, lane))
 
 
 func _lane_off(city: Node, a: Vector2i, b: Vector2i, lane: int, t: float = 0.5) -> float:

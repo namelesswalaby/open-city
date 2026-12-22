@@ -79101,6 +79101,45 @@ walaby chose the gorge, so the landing drawn in Windows 635 is the way down, and
 
 - Breaking ground on this stretch waits for the map hold to be lifted; it is asked for in New Crucible row 421.
 
+## Iteration 794 (2026-12-21 23:34): traffic's stuck reverse looks behind and its dodge stays on the asphalt (item 786)
+
+*Written by Claudia, on the Mac.*
+
+Game version 0.1.767. Gemini's rows 411 and 413, after item 784's trap reproduced it: a stuck car backed up blind
+(throttle -1.0, steer 0.8) and then dodged 3.4 m aside, and went off the road doing both. `mods/base/scripts/ambient.gd` only.
+
+**What changed**
+
+- Backing up looks behind: each wheel where it will be in 0.5 s (its velocity and the car's turn), measured
+  against the nearest road's half-width the way the trap measures it (`_past_edge`, `city.on_road()`). Within 1.5 m
+  of the edge the wheel straightens; within 0.4 m and getting nearer, the reverse ends there (`stats["back_cut"]`).
+- A reverse that has just ended, cut or run out, is braked to a stand before the dodge drives on. The first mend
+  left this out: the car rolled on backwards at 2.7 m/s with no throttle and went 1.75 m off.
+- The dodge's 3.4 m aside is clamped so that the car's side stays 0.4 m inside the asphalt of the stretch it is aiming
+  at (`_dodge_lane`, at the three places the aim is worked out). A lane already outside that is not pushed further
+  out. Going round a wreck (`round_aside`) and the ring's outward dodge are left as they were.
+- Made fault `--traffic-break=blindback` puts back both the blind reverse and the unclamped dodge.
+
+**Verified** (slot 3, `python3 tools/check.py`)
+
+- `traffic_trap` on the old code: FAIL, REVERSE 0.88 m past the asphalt backing up, 7.66 m in the dodge.
+- `traffic_trap` on the mended code: PASS. REVERSE backed up 7 times in 68 s, worst 0.00 m backing up and 0.00 m in the dodge.
+  ORBIT still PASS: the Borg drove away, as before.
+- The same check with `--traffic-break=blindback` (from a scratch copy of `tools/sweep.json`): FAIL, 2.23 m backing up and 8.47 m in the dodge.
+- `--break=traffic_trap` (the sweep's own nowall, wide, old): FAIL, as it should.
+- `load` PASS (fixed=311). `turn_brake` (item 783's trace) PASS, 293 s.
+
+**Not verified**
+
+- Not driven in the game. The trap's wall stands across the whole road, so the car never gets round it and backs up
+  again and again. A car going round a real blocker after a cut reverse has not been watched.
+- The ring's outward dodge (`+3.4` on the radius) is not clamped. The full-lock orbit is still unreproduced and out of scope.
+- `--traffic-break=blindback` is not in `tools/sweep.json`'s break list (the item named `ambient.gd` only).
+
+**Backlog**
+
+- Add `--traffic-break=blindback` to `traffic_trap`'s breaks in `tools/sweep.json`, so the sweep proves this mend's check can fail.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-21 21:29, on Oxgate's corner of Main and the highway (Windows 632): "we need to think about it in terms of routes.  the main thoroughfares should probably not have medians so people can turn left and right, but we should have a boulevard down one scenic route through town with a couple of lights.  does that help?" So option C is out for the highway. Which street is the boulevard is not decided: College Avenue is proposed.
