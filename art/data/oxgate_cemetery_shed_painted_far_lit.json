@@ -1,0 +1,17 @@
+{
+  "models": {
+    "oxgate_cemetery_shed_painted_far": {
+      "lit": {
+        "image": [1024, 512],
+        "share": 0.6,
+        "lamp": "#ffd08a",
+        "power": 1.4,
+        "windows": [
+          [331, 104, 381, 150],
+          [580, 95, 625, 133],
+          [250, 257, 298, 295]
+        ]
+      }
+    }
+  }
+}
