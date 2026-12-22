@@ -1,0 +1,5 @@
+{"size": [1024, 256], "pieces": [
+{"name": "bale a", "rect": [208, 8, 280, 71], "wrap": false, "metres": [4.71, 1.2]},
+{"name": "bale b", "rect": [504, 8, 280, 71], "wrap": false, "metres": [4.71, 1.2]},
+{"name": "bale end", "rect": [8, 8, 180, 180], "wrap": false, "metres": [1.5, 1.5]}
+]}
