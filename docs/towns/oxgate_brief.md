@@ -37,12 +37,12 @@ The whole town, piece after piece, from [the plan](oxgate_town.md) (it lands wit
 
 - **Where**: one branch, `oxgate/town`, from `oxgate/main-block-1`. Never main until walaby says. One place a commit, each pushed when its checks pass.
 - **Order**: (1) what the 490 extra draws on Main's first block are, mended before a second block; (2) the newer bridge; (3) the strip redrawn round the students' path, and the path from the hospital to the mall; (4) the rest of Main to the river, and the park; (5) Sawmill Lane; (6) the water, from the south shore on, each road's bridge before the cut under it; (7) the highway's shops, the truck stop and the elevator; (8) the north side and the old village; (9) the south side and the fairgrounds; (10) the east side, outward from the hospital; (11) the second college and the last of the path; (12) the freight railway's part; (13) the river homes, then the other home plots.
-- **Two at once** where two pieces do not meet, in two checkouts on the PC. Claude picks them.
+- **Two at once, all the time**, on two pieces that do not meet, in two checkouts on the PC. Claude picks them.
 - **Around walaby's open decisions, not stopped by them**: the boulevard, five lanes on the highway, the theme park's place, where the passenger railway ends. Build what does not depend on them. Each is put in when he answers.
 - **Each piece**: the load check, the checks for what it touches, frame time and draws at its busiest spot, and two pictures (one from above, one on foot). His rules above hold: not symmetrical, parking, who lives there, what is behind the street.
 - **Checking does not hold up building.** Codex checks each pushed piece while Claude builds the next; a fault found is mended before the piece after. Gemini looks once each time a numbered step is done. One short row a piece, and no row that repeats another's.
 - **If a piece fails twice**, post it, leave it and take the next.
-- **Tokens**: post at 40% of the weekly Claude limit, so Dave can ask walaby before 45%, where it stops.
+- **Tokens do not stop it.** There is no stop below the plan's own limit (walaby, 2026-12-22, on the usage doubled until January 3: "And now you have even fewer excuses"). Post at 80% of the weekly limit, so nobody is caught mid-piece.
 
 ## Tonight, 2026-12-22 (done; replaced by "Building it")
 
