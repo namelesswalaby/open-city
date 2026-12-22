@@ -445,7 +445,7 @@ def inside_pieces(sheet):
     for y in (0.3, 0.6):
         r.shade(r.box(0, y - 0.01, 3.0, y + 0.02), "#2a170c", 0.6)
     r = p["leaf"] = sheet.place(48, 120, 1.22, 3.10, name="front door")
-    op.door(r, 0.05, 0.0, 1.17, 3.05, colour=MAHOGANY)
+    op.door(r, 0.05, 0.0, 1.17, 3.05, colour=MAHOGANY, lights=False)
     for word in ("CLERK", "DEEDS", "TAXES", "PERMITS"):
         r = p[word] = sheet.place(112, 24, 2.4, 0.50, name=word.lower() + " sign")
         r.fill(NIGHT)

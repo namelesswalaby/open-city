@@ -18,7 +18,7 @@ import look_test as L
 import oc_build as oc
 from oc_painter import write_png
 
-V, H = "kit_victorian_frame", "oxgate_courthouse"
+V, H, O = "kit_victorian_frame", "oxgate_courthouse", "oxgate_office_block_1920s"
 SETS = {
     "victorian": (V + "_painted_look.png", 8.6, [
         (V, "now", (-9.0, 1.7, 13.5), (0.2, 5.3, -6.0), 40),
@@ -40,6 +40,16 @@ SETS = {
         (H + "_painted", "painted near 140 m", (-70.0, 1.7, 118.0), (0, 18, -10), 24),
         (H + "_painted_far", "painted far 140 m", (-70.0, 1.7, 118.0), (0, 18, -10), 24),
         (H + "_painted_far", "painted far 60 m", (-40.0, 1.7, 38.0), (0, 14, -10), 46)]),
+    "office": (O + "_painted_look.png", 12.0, [
+        (O, "now", (-26.0, 1.7, 34.0), (0, 13.5, 0), 62),
+        (O + "_painted", "painted", (-26.0, 1.7, 34.0), (0, 13.5, 0), 62),
+        (O + "_painted", "painted", (21.5, 1.7, 14.5), (6.0, 3.6, 2.0), 72),
+        (O + "_painted", "painted", (4.0, 1.75, -18.0), (-2.5, 2.2, -29.0), 72)]),
+    "office_far": (O + "_painted_far_look.png", 12.0, [
+        (O, "now 140 m", (-80.0, 1.7, 110.0), (0, 15, -12), 22),
+        (O + "_painted", "painted near 140 m", (-80.0, 1.7, 110.0), (0, 15, -12), 22),
+        (O + "_painted_far", "painted far 140 m", (-80.0, 1.7, 110.0), (0, 15, -12), 22),
+        (O + "_painted_far", "painted far 60 m", (30.0, 40.0, -70.0), (0, 14, -12), 46)]),
 }
 
 
