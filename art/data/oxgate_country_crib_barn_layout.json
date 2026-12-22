@@ -1,0 +1,17 @@
+{"size": [512, 512], "pieces": [
+{"name": "leaf", "rect": [104, 160, 53, 117], "wrap": false, "metres": [0.8, 1.75]},
+{"name": "leaf 2", "rect": [104, 8, 60, 130], "wrap": false, "metres": [0.9, 1.95]},
+{"name": "leaf 3", "rect": [8, 8, 80, 137], "wrap": false, "metres": [1.2, 2.05]},
+{"name": "loft doors and the hay", "rect": [368, 8, 120, 127], "wrap": false, "metres": [1.6, 1.7]},
+{"name": "boards repeats both ways", "rect": [184, 8, 162, 122], "wrap": false, "metres": [3.2, 2.4]},
+{"name": "dark small faces", "rect": [344, 416, 40, 40], "wrap": false, "metres": [1.0, 1.0]},
+{"name": "hay small faces", "rect": [400, 416, 40, 40], "wrap": false, "metres": [1.0, 1.0]},
+{"name": "post small faces", "rect": [456, 416, 40, 40], "wrap": false, "metres": [1.0, 1.0]},
+{"name": "post long edge", "rect": [8, 424, 115, 10], "wrap": false, "metres": [2.4, 0.2]},
+{"name": "roof repeats both ways", "rect": [368, 288, 136, 109], "wrap": false, "metres": [3.0, 2.4]},
+{"name": "rust repeats both ways", "rect": [192, 296, 136, 109], "wrap": false, "metres": [3.0, 2.4]},
+{"name": "slats repeats both ways", "rect": [8, 296, 163, 107], "wrap": false, "metres": [3.06, 2.0]},
+{"name": "tin repeats both ways", "rect": [368, 152, 120, 120], "wrap": false, "metres": [3.0, 3.0]},
+{"name": "outside trim long edge", "rect": [144, 424, 115, 10], "wrap": false, "metres": [2.4, 0.2]},
+{"name": "wood repeats both ways", "rect": [184, 152, 162, 122], "wrap": false, "metres": [3.2, 2.4]}
+]}
