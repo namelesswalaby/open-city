@@ -78487,6 +78487,58 @@ The verdict word stays FAIL, because the tyres alone fail on the default. Load c
 
 **Not verified.** The traced 8 of 8 broadside walk run and a forced runner stall were not rerun; the stall is explained by the double run, not by the 0.3 s gap.
 
+## Iteration 787 (2026-12-21 21:02): the turning bench rerun with the kerb at 7 m, the whole outline and the occupied approach (item 782, run 2)
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** `tools/turn_envelope.py`, after Claude row 332, Codex rows 330 and 333, Sherry row 328 and Gemini row 329. Run 1 (Iteration 784) put the kerb right behind the lane edge at 3.5 m. In the game the asphalt runs on to the street's 7 m edge (`pictures/windows631/main_from_above.jpg`), so run 1's "no vehicle can turn right without a tyre on the pavement" was about a road that is not built. That sentence is withdrawn. The map and the game's driving are untouched, and the version stays the same.
+- **Three boundaries, reported apart:** the lane edge at 3.50 m, the country surface at 3.80 m (`core/ways.gd` `paved_of`, a 0.3 m shoulder), and the kerb at 7.00 m (`core/square.gd` ROAD_HALF). Only the kerb is the pavement, and only it is judged.
+- **The whole outline:** the body is measured along all four sides, every 0.1 m and wherever a side crosses a diagonal, not only at its corners. At a true corner the deepest point of a side is at one of its ends or on a diagonal. Sherry's case runs on every pass: a side from (6, 9) to (9, 6). Its corners read 0.00 m, its whole outline reads 0.50 m, and it must be OVER, or the bench FAILs.
+- **The limit for the body on the pavement went from 0.5 m to 0.0 m, which is stricter.** It was set before run 2's first run. Run 1's 0.5 m allowed for overhang over a kerb at the lane edge. With the kerb at 7 m there are 3.5 m of asphalt outside the lane, and Sherry's 0.5 m must fail. The other limits are unchanged.
+- **Empty and occupied are measured apart.** Occupied: the sedan waits at its line and the person stands at the corner, and the driver brakes for either when its one look along the nose meets them (`ambient.gd` `_ahead`). A vehicle that has stood 4 s for the same thing is marked "held". The game would then back up and go round; the bench does not model that and lets it go on. Empty: the gaps to where they would stand are printed but not judged.
+- **(c) is split up:** radius alone (7.5 m, 10.5 m), then lane width alone (3.75 m, 4.0 m), then the two together, as before.
+- `tools/sweep.json`: the `turn_envelope` entry stays off. Its reason now gives run 2's finding, and `--break=footprint` is added to its faults.
+
+**The table (metres; tyre/body).** The default, empty:
+
+| vehicle | turn | past lane edge | past surface | past kerb | into oncoming | gap to sedan* | gap to person* |
+|---|---|---|---|---|---|---|---|
+| sedan | right | 1.92/2.01 | 1.62/1.71 | 0/0 | 0/0 | 2.04 | 2.93 |
+| sedan | left | 0.33/0.43 | 0.03/0.13 | 0/0 | 4.37/4.62 | -0.02 | 7.17 |
+| pickup | right | 1.64/1.74 | 1.34/1.44 | 0/0 | 0/0 | 1.39 | 3.38 |
+| pickup | left | 0.05/0.16 | 0/0 | 0/0 | 3.69/3.89 | 0.41 | 6.51 |
+| van | right | 1.65/1.74 | 1.35/1.44 | 0/0 | 0/0 | 1.33 | 3.39 |
+| van | left | 0.05/0.13 | 0/0 | 0/0 | 3.63/3.81 | 0.46 | 6.44 |
+| Borg 220 | right | 1.34/1.44 | 1.04/1.14 | 0/0 | 0.22/0.58 | 0.27 | 3.89 |
+| Borg 220 | left | 0/0 | 0/0 | 0/0 | 2.96/3.13 | 1.04 | 5.56 |
+| bus | right | 2.32/2.47 | 2.02/2.17 | 0/0 | 0/0.69 | 0.18 | 2.35 |
+| bus | left | 0.18/0.34 | 0/0.04 | 0/0 | 3.98/4.34 | 0.03 | 4.89 |
+
+\* Judged only when occupied. Occupied, the paths are the same except for two. The Borg 220 and the bus, turning right, point their nose at the waiting sedan and stand for it until held (4 s, through 19.6 and 19.1 s instead of 14.0 and 13.4). The sedan, pickup, van and bus turning left come within 0.5 m of that sedan (-0.02 to 0.46 m). Nobody brakes for the person or comes near them.
+
+"Into oncoming" counts both the arm left and the arm entered. On the south arm, 4.4 m is the whole 3.5 m oncoming lane and 0.9 m of the extra asphalt beyond it.
+
+Runs over the limits (empty/occupied, of 10 each): default 7/7, a6 7/7, a14 5/5, b_arc 3/3, c_r7.5 7/7, c_r10.5 7/7, c_lane3.75 7/7, c_lane4.0 7/7, c_local 7/7, c_arterial 7/7. No variant has all ten inside the limits.
+
+What the numbers say:
+- **With the kerb at 7 m, no vehicle reaches the pavement in any variant: 0 of 200 runs, by the whole outline.** This agrees with Windows 631's 0 of 386 clean turns. In the default the right turns leave the paint (lane edge) by 1.3 to 2.5 m and the 3.8 m country surface by 1.0 to 2.2 m, and stay on the asphalt. Windows 631 counted 12 of 14 right turns past the paint, by up to 1.14 m.
+- **Radius alone changes nothing about where the vehicles go.** It changes the path by at most 0.03 m, because no path comes near a 7 m kerb. It only moves the line out (11.6 m to 19 and 22 m) and the person further away. A wider corner mends nothing that is happening here.
+- **Lane width alone** brings the right turns 0.2 to 0.5 m nearer the paint. It trims the left-turn cut by 0.3 to 0.9 m but does not end it: at 4.0 m every left turn is still 2.3 to 3.5 m into oncoming.
+- **The left turns' cut is steering.** In the default every left turn crosses the centre line, by 3 to 4.4 m. Aiming 6 m ahead (a6) brings that to 1.6 to 2.7 m, and aiming 14 m ahead (a14) makes it worse (up to 5.5 m). Windows 631: 98 of 115 left turns cut it, by about a metre. So the bench cuts deeper than the recorded game; see "Not verified". A wider corner does not mend it. The arc (b) does for the sedan, pickup and van (0.00 m), the Borg 220 is left 0.6 m over, and the bus is worse on it (1.0/2.7 m).
+- **The long right turns swing over the centre line**: Borg 220 0.22/0.58 and bus 0/0.69 in the default, in every corner and lane variant too. Windows 631: 51 of 51 long-car right turns, by up to 2.43 m. In the bench it is the body more than the tyres; in the game it is more.
+
+So run 1's conclusion that the corner's size mends the right turns is withdrawn. At this junction as built, the problem is the driving: where the aim sends a left turn, and how the long vehicles swing. It is not the kerb.
+
+**Verified.** The bench runs in 18 s (200 runs) and prints `TURN_ENVELOPE: FAIL` on the default (7 of 10 over, empty and occupied). Sherry's case reads 0.50 m and is OVER. Both made faults change the result:
+- `--break=footprint` (corners only) reads Sherry's case as 0.00 m, and the bench prints `TURN_ENVELOPE: FAIL: Sherry's case is not seen`.
+- `--break=corners` changes the counts: the default goes from 7/7 to 6/7, and c_r7.5 from 7/7 to 6/6.
+
+`python3 tools/check.py turn_envelope --even-off` gives FAIL, as expected. Load check PASS: `LOAD fixed=311 roaming=77`, exit 0.
+
+**Not verified.** The bench is still kinematic (a bicycle on the back axle, no slip), and its left-turn cut (3 to 4.4 m) is deeper than the game's recorded one (about 1 m, Windows 631). The physics, the braking at the line, or Windows 631 measuring only the road turned into could each explain that; it was not checked which. `.test/turns/trace.csv` is on the PC and was not read here. "Held" ends after 4 s in the bench; the game's back-up-and-go-round is not modelled. The kerb at 7 m is the picture's and ROAD_HALF's, not a reading taken in the game at this corner.
+
+**Backlog.** The table goes to walaby's design call and to the designer he names (map writes held). Owed: a comparison of the bench's left turn with `.test/turns/trace.csv` on the PC, arm by arm, to find where the 3 m gap between bench and game comes from, before any steering variant goes into the default driving.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-21 20:14 (his row 310 in the New Crucible), watching the trip on the Windows PC: "im watching test go on on the pc, and I cant help but wonder if we've made another design mistake on the roads. ... I know I previously said we should go by mutcd standards but I may have committed a cardinal sin in design and opted for realism instead of what feels good.  so maybe we need to back up and design oxgate in pieces like we did the branches so all the engineering is really clear.  I'll let you all debate and then appoint a model for the designer." Nothing on Oxgate's map is changed until he has named the designer. Asked who should design the Main Street corner (2026-12-21 20:57): "Wait for Mac's test". So he names the designer after Mark's turning bench (item 782) has been run again with the kerb at 7 m. Then, 2026-12-21 20:58, he named one: "id like an opus 5.6 model to lead the design.  create a subtask if you like." Claude on the PC (Opus 5.6) leads Oxgate's design, one piece at a time, Main Street's corner first. Each piece is drawn and shown to him before the map is changed.

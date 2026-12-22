@@ -6,11 +6,16 @@ the game's own driving is not touched. Every variant lives only inside this benc
     python3 tools/turn_envelope.py                  the table, then TURN_ENVELOPE: PASS or FAIL
     python3 tools/turn_envelope.py --csv=FILE       every tick of every run as well (all four tyres and body corners)
     python3 tools/turn_envelope.py --break=corners  a made fault: the body corners are not checked (the verdict must change)
+    python3 tools/turn_envelope.py --break=footprint  a made fault: four corners only, not the whole outline (Sherry's case is then missed: FAIL)
 
 What it drives. The junction at (-6450, 7950): the highway (col_-4_2, north to south) crosses Main (row_5_1, east to
-west), both two-lane ways in region.json (one 3.5 m lane each way, no median: core/ways.gd LANE, lane_offset), a
-kerb at the lanes' edge (main_street's look: kerb 0.3 m, pavement 3.7 m) and a corner radius of 0 m, as Codex
-(row 315), Sherry (row 317) and Gemini (row 320) measured it. A vehicle comes north up the highway's south arm and
+west), both two-lane ways in region.json (one 3.5 m lane each way, no median: core/ways.gd LANE, lane_offset) and a
+corner radius of 0 m, as Codex (row 315), Sherry (row 317) and Gemini (row 320) measured it. Run 2 (Codex rows 330
+and 333, Sherry row 328): three boundaries, reported apart: the lane edge at 3.50 m, the country surface at 3.80 m
+(core/ways.gd paved_of), and the kerb at 7 m, where the asphalt ends (pictures/windows631/main_from_above.jpg). Only
+the kerb is the pavement, and only it is judged. Run 1 put the kerb at 3.5 m, a road not built. The body is measured
+by its whole outline, not its corners (Sherry's case, checked every run: a side from (6, 9) to (9, 6) whose corners
+are clear and whose middle is 0.5 m on the pavement). A vehicle comes north up the highway's south arm and
 turns right (east onto Main) or left (west onto Main), traffic keeping right.
 
 How it drives: mods/base/scripts/ambient.gd's own law, step for step at 60 steps a second (its constants are read
@@ -23,21 +28,25 @@ wheel_base, track, max_steer, its wheels at half the wheel base each side of the
 bicycle on its back axle: no tyre slip, no body roll. So this says where the driving law puts a vehicle, not where
 the physics lets it slide.
 
-Each run is driven empty, then with a sedan waiting at the line on the road it turns into (in the lane opposite
-the one it turns into: what a wide swing meets) and a person standing 0.5 m back from the kerb at the inside
-corner. Neither makes the driver steer differently (ambient.gd brakes for things in its lane, it does not steer
-round a car waiting at a line): the second run measures how near it comes to them.
+Each run is driven empty, then occupied: a sedan waiting at the line on the road it turns into (in the lane opposite
+the one it turns into: what a wide swing meets) and a person standing 0.8 m in from the kerb at the inside corner.
+Occupied, the driver brakes for either when its one look along the nose meets them (ambient.gd _ahead); standing
+HOLD_SECS for the same thing it is "held" (the game backs up and goes round: not modelled, the bench lets it on).
+Empty, the gaps to where they would stand are printed and not judged.
 
 The variants, one change at a time, each only here:
   default     the game as it is
   a6, a14     (a) the aim distance alone: 6 m, then 14 m, instead of 10
   b_arc       (b) a tangent arc between the two lanes with pure pursuit on the back axle (the lock ambient.gd already
               uses on a ring, item 774): radius at least 1.2 times the vehicle's own turning circle at its back axle
-  c_local     (c) a wider kerb return alone: 7.5 m radius, 3.75 m lanes (the local street's range is 6 to 7.5 m)
-  c_arterial  (c) the same, 10.5 m radius, 4.0 m lanes (the arterial's range is 9 to 10.5 m)
+  c_r7.5, c_r10.5         (c) the kerb return's radius alone, 3.5 m lanes (local 6 to 7.5 m, arterial 9 to 10.5 m)
+  c_lane3.75, c_lane4.0   (c) the lane width alone, a true corner
+  c_local     (c) both: 7.5 m radius, 3.75 m lanes
+  c_arterial  (c) both: 10.5 m radius, 4.0 m lanes
   (with a wider return the line moves out with the mouth, as the game paints it: max(LINE_AT, mouth + 4.5))
 
-The limits, written before the first run (2026-12-21) and not moved after it:
+The limits, written before the first run (2026-12-21) and not moved after it, but for BODY_KERB, set for run 2 before
+its first run (below):
 """
 import argparse
 import csv
@@ -49,13 +58,16 @@ import sys
 
 # ---- The limits (metres). A tyre is its contact point; a body corner is the body box's corner, seen from above.
 TYRE_KERB = 0.0          # no tyre past the kerb face onto the pavement
-BODY_KERB = 0.5          # a body corner may overhang the kerb this far (it rides 0.25 m up, over a 0.15 m kerb)
+BODY_KERB = 0.0          # run 2: no part of the body over the pavement (run 1 allowed 0.5 m with the kerb at the lanes'
+                         # edge; at the 7 m kerb there are 3.5 m of asphalt outside the lane to swing in, and Sherry's
+                         # case, a side 0.5 m onto the pavement, must fail). Written before run 2's first run.
 TYRE_ONCOMING = 0.0      # no tyre past the centre line into the oncoming lane of the road it leaves or enters
 BODY_ONCOMING = 0.5      # a body corner may cross the centre line this far
 WAIT_CLEAR = 0.5         # the body keeps this far from the sedan waiting at its line
 PED_CLEAR = 0.5          # ...and from the person at the corner (0.3 m across)
 LIMITS_NOTE = ("limits: tyre past kerb <= %.1f, body corner past kerb <= %.1f, tyre into oncoming <= %.1f, body corner into oncoming <= %.1f, "
                "gap to the waiting sedan >= %.1f, gap to the person >= %.1f (m)" % (TYRE_KERB, BODY_KERB, TYRE_ONCOMING, BODY_ONCOMING, WAIT_CLEAR, PED_CLEAR))
+HOLD_SECS = 4.0          # stood this long for the same thing, it is "held" (ambient.gd backs up and goes round: not modelled)
 EPS = 0.02               # numbers this near a limit are on it
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
@@ -65,8 +77,9 @@ WAYS = ("col_-4_2", "row_5_1")       # the highway and Main
 DT = 1.0 / 60.0
 STEER_RATE = 2.5                     # rad/s: core/vehicle.gd AI_STEERING "rate" (Controls.steer_step's floor)
 ACCEL = 2.5                          # m/s each second, speeding up (the bench's; slowing follows the plan's want)
-PAVEMENT = 3.7                       # main_street's kerb: pavement 3.7 m
-KERB_W = 0.3
+KERB_AT = 7.0                        # the kerb, from the middle: core/square.gd ROAD_HALF (run 2: not the lanes' edge)
+SHOULDER = 0.3                       # the country surface past the lane edge: 3.80 m (core/ways.gd paved_of)
+FAULT_CORNERS_ONLY = False           # --break=footprint: measure the four corners only, as run 1 did
 
 
 def ambient_consts():
@@ -106,41 +119,64 @@ def vehicle(name):
             "track": float(d.get("track", 1.6)), "max_steer": float(d.get("max_steer", 0.5)), "pace": float(d.get("traffic_speed", 1.0))}
 
 
-# ---- The junction: middle at (0, 0), x east, y north. Half width w (the kerb), corner radius r.
+# ---- The junction: middle at (0, 0), x east, y north. Three boundaries apart (run 2, Codex rows 330 and 333):
+# the lane edge (lane_w * lanes each way), the country surface (core/ways.gd paved_of: the lanes and a 0.3 m
+# shoulder), and the kerb, at the street's 7 m edge (core/square.gd ROAD_HALF; the asphalt runs on to it,
+# pictures/windows631/main_from_above.jpg). Only the kerb is the pavement. A corner radius r rounds the kerb.
 class Junction:
     def __init__(self, lane_w, lanes_each, r, k):
         self.lane_w = lane_w
-        self.w = lane_w * lanes_each
+        self.lane_edge = lane_w * lanes_each
+        self.surface = self.lane_edge + SHOULDER
+        self.w = KERB_AT                              # the kerb
         self.lo = lane_w * 0.5                       # lane_offset: one lane each way, no median
         self.r = r
         self.line = max(k["LINE_AT"], self.w + r + 4.5)   # a way's line: mouth + 4.5, never under LINE_AT
-        # the kerb of one corner (the first quadrant), as a line from far up the y arm to far out the x arm
-        w, pts = self.w, []
-        pts.append((w, 200.0))
-        if r > 0:
-            cx = cy = w + r
-            for i in range(0, 25):
-                a = math.pi + (math.pi / 2) * i / 24.0      # from (w, w+r) round to (w+r, w)
-                pts.append((cx + r * math.cos(a), cy + r * math.sin(a)))
-        else:
-            pts.append((w, w))
-        pts.append((200.0, w))
-        self.kerb = pts
 
-    def on_pavement(self, x, y):
-        ax, ay, w, r = abs(x), abs(y), self.w, self.r
-        if ax <= w or ay <= w:
-            return False
-        if r > 0 and ax < w + r and ay < w + r and math.hypot(ax - (w + r), ay - (w + r)) > r:
-            return False
-        return True
+    def pen(self, x, y, b=None, r=0.0):
+        """How far a point is inside a corner beyond boundary b (the kerb, rounded by r, if b is None): 0 if not.
+        Inside a corner is past b on both axes; its depth is to the nearer boundary (min(|x|, |y|) - b at a true corner)."""
+        if b is None:
+            b, r = self.w, self.r
+        ax, ay = abs(x), abs(y)
+        if ax <= b or ay <= b:
+            return 0.0
+        if r > 0 and ax < b + r and ay < b + r:
+            return max(0.0, r - math.hypot(ax - (b + r), ay - (b + r)))
+        return min(ax - b, ay - b)
 
     def past_kerb(self, x, y):
-        """How far a point is past the kerb face (0 on the road)."""
-        if not self.on_pavement(x, y):
-            return 0.0
-        p = (abs(x), abs(y))
-        return min(seg_dist(p, self.kerb[i], self.kerb[i + 1]) for i in range(len(self.kerb) - 1))
+        return self.pen(x, y)
+
+
+def footprint(poly, step=0.05):
+    """The box's whole outline, not only its corners: its corners, points every step along each side, and where each
+    side crosses a diagonal |x| = |y| (at a true corner the deepest point of a side is at an end or on a diagonal,
+    Sherry's case, New Crucible row 328). The deepest point of a box in a corner is on its outline: the depth only
+    grows going further in."""
+    if FAULT_CORNERS_ONLY:
+        return list(poly)
+    pts = []
+    n = len(poly)
+    for i in range(n):
+        (x1, y1), (x2, y2) = poly[i], poly[(i + 1) % n]
+        ln = math.hypot(x2 - x1, y2 - y1)
+        k = max(1, int(ln / step))
+        ts = [j / k for j in range(k)]
+        for sgn in (1.0, -1.0):          # x = y and x = -y
+            d = (x2 - x1) - sgn * (y2 - y1)
+            if abs(d) > 1e-9:
+                t = (sgn * y1 - x1) / d
+                if 0.0 < t < 1.0:
+                    ts.append(t)
+        pts += [(x1 + t * (x2 - x1), y1 + t * (y2 - y1)) for t in ts]
+    return pts
+
+
+def reaches_corner(poly, b):
+    """Whether the box's bounds reach past b on both axes at some corner (else no point of it can be in one)."""
+    xs, ys = [p[0] for p in poly], [p[1] for p in poly]
+    return (max(xs) > b or min(xs) < -b) and (max(ys) > b or min(ys) < -b)
 
 
 def seg_dist(p, a, b):
@@ -175,6 +211,19 @@ def poly_gap(a, b):
     return best
 
 
+def seg_box_hit(a, b, box):
+    """Whether the segment a-b meets the box (an end inside it, or crossing a side)."""
+    if point_box_gap(a, box) <= 0 or point_box_gap(b, box) <= 0:
+        return True
+    def cross(o, p, q):
+        return (p[0] - o[0]) * (q[1] - o[1]) - (p[1] - o[1]) * (q[0] - o[0])
+    for i in range(4):
+        c, d = box[i], box[(i + 1) % 4]
+        if cross(a, b, c) * cross(a, b, d) < 0 and cross(c, d, a) * cross(c, d, b) < 0:
+            return True
+    return False
+
+
 def point_box_gap(p, box):
     inside = True
     for i in range(4):
@@ -190,8 +239,11 @@ def wrap(a):
 
 
 # ---- One drive through one turn.
-def drive(v, j, turn, k, variant, cruise, rows=None):
-    """turn: +1 right (east), -1 left (west). Returns the worst of each measure."""
+def drive(v, j, turn, k, variant, cruise, occupied, rows=None):
+    """turn: +1 right (east), -1 left (west). occupied: a sedan waits at the line of the road it turns into and a
+    person stands at the inside corner, and the driver brakes for either when its look meets them (ambient.gd
+    _ahead: one look along the nose, from max(2.4, half its length - 1) out, max(4, 1.1 speed) long); empty: nothing
+    there, and the gaps to where they would stand are still measured. Returns the worst of each measure."""
     lo = j.lo
     # roads as (start point, direction): the approach north up the south arm in the east half; the exit east (right,
     # in the south half) or west (left, in the north half)
@@ -202,14 +254,17 @@ def drive(v, j, turn, k, variant, cruise, rows=None):
     turn_at = k["TURN_AT"] - (max(0.0, half - k["CAR_HALF"]) if turn < 0 else 0.0)
     # a tangent arc for b_arc: on the back axle's path
     r_min = v["wb"] / math.tan(v["max_steer"])
-    R = max(1.2 * r_min, (j.w + lo) if turn < 0 else (j.w - lo + 2.0))
+    R = max(1.2 * r_min, (j.lane_edge + lo) if turn < 0 else (j.lane_edge - lo + 2.0))
     # back axle state
     x, y, h = lo, -60.0, math.pi / 2
     speed = min(cruise, k["CORNER"] + 2.0)
     steer = 0.0
     stage = 0                     # 0 on the approach, 1 on the road it turns into
     t = 0.0
-    worst = {"tyre_kerb": 0.0, "body_kerb": 0.0, "tyre_onc": 0.0, "body_onc": 0.0, "wait_gap": 99.0, "ped_gap": 99.0, "time": 0.0, "lost": False}
+    worst = {"tyre_kerb": 0.0, "body_kerb": 0.0, "tyre_onc": 0.0, "body_onc": 0.0, "wait_gap": 99.0, "ped_gap": 99.0, "time": 0.0, "lost": False,
+             "tyre_lane": 0.0, "body_lane": 0.0, "tyre_surf": 0.0, "body_surf": 0.0, "stood": 0.0, "held": ""}
+    nose = max(2.4, half - 1.0)
+    standing = 0.0
     # the sedan waiting at its line in the lane opposite the one turned into, facing the junction; the person at the inside corner
     wait_c = (ex[0] * (j.line + 2.1), -ex_lane[1])
     wait_box = rect(wait_c[0], wait_c[1], math.atan2(0.0, -ex[0]), 4.2, 1.8)
@@ -261,6 +316,27 @@ def drive(v, j, turn, k, variant, cruise, rows=None):
             want = min(cruise, math.sqrt(k["CORNER"] ** 2 + 2 * k["SLOWING"] * max(0.0, dist - k["SLOW_FROM"] - (bx - k["BOX"]))))
         if abs(bear) >= 0.3:
             want = min(want, k["CORNER"])
+        if occupied:
+            # the look along the nose (ambient.gd _ahead): the sedan at its line, the person at the corner
+            fx, fy = math.cos(h), math.sin(h)
+            cx0, cy0 = x + fx * v["wb"] / 2, y + fy * v["wb"] / 2
+            a0 = (cx0 + fx * nose, cy0 + fy * nose)
+            reach = max(4.0, speed * 1.1)
+            a1 = (cx0 + fx * (nose + reach), cy0 + fy * (nose + reach))
+            hit = ""
+            if seg_dist(ped, a0, a1) < 0.15:
+                hit = "the person"
+            elif seg_box_hit(a0, a1, wait_box):
+                hit = "the waiting sedan"
+            if hit and standing < HOLD_SECS:
+                want = 0.0
+                if speed < 0.05:
+                    standing += DT
+                    worst["stood"] += DT
+                    if standing >= HOLD_SECS:
+                        worst["held"] = hit        # ambient.gd would back up and go round (not modelled): the bench lets it on
+            elif not hit:
+                standing = 0.0
         speed = min(want, speed + ACCEL * DT) if want > speed else max(want, speed - 4.0 * DT)
         # move the back axle
         h += speed * math.tan(steer) / v["wb"] * DT
@@ -273,19 +349,28 @@ def drive(v, j, turn, k, variant, cruise, rows=None):
         body = rect(cxm, cym, h, v["L"], v["W"])
         tyres = rect(cxm, cym, h, v["wb"], v["track"])
         tk = [j.past_kerb(*p) for p in tyres]
-        bk = [j.past_kerb(*p) for p in body]
         to = [oncoming(p, turn, j) for p in tyres]
+        near = reaches_corner(body, j.lane_edge)
+        fp = footprint(body, 0.1) if near else body
+        bk = [j.past_kerb(*p) for p in body]           # (each corner, for the CSV)
         bo = [oncoming(p, turn, j) for p in body]
+        bk_all = max(j.past_kerb(*p) for p in fp) if near else max(bk)
+        bo_all = max(oncoming(p, turn, j) for p in fp) if near else max(bo)
+        if near:
+            worst["tyre_lane"] = max(worst["tyre_lane"], max(j.pen(px, py, j.lane_edge) for px, py in tyres))
+            worst["tyre_surf"] = max(worst["tyre_surf"], max(j.pen(px, py, j.surface) for px, py in tyres))
+            worst["body_lane"] = max(worst["body_lane"], max(j.pen(px, py, j.lane_edge) for px, py in fp))
+            worst["body_surf"] = max(worst["body_surf"], max(j.pen(px, py, j.surface) for px, py in fp))
         wg = poly_gap(body, wait_box)
         pg = point_box_gap(ped, body) - 0.15
         worst["tyre_kerb"] = max(worst["tyre_kerb"], max(tk))
-        worst["body_kerb"] = max(worst["body_kerb"], max(bk))
+        worst["body_kerb"] = max(worst["body_kerb"], bk_all)
         worst["tyre_onc"] = max(worst["tyre_onc"], max(to))
-        worst["body_onc"] = max(worst["body_onc"], max(bo))
+        worst["body_onc"] = max(worst["body_onc"], bo_all)
         worst["wait_gap"] = min(worst["wait_gap"], wg)
         worst["ped_gap"] = min(worst["ped_gap"], pg)
         if rows is not None:
-            rows.append([v["name"], variant, "right" if turn > 0 else "left", round(t, 3), round(speed, 2), round(math.degrees(steer), 1)]
+            rows.append([v["name"], variant, "occupied" if occupied else "empty", "right" if turn > 0 else "left", round(t, 3), round(speed, 2), round(math.degrees(steer), 1)]
                         + [round(c, 3) for p in tyres for c in p] + [round(c, 3) for p in body for c in p]
                         + [round(q, 3) for q in tk + bk + to + bo] + [round(wg, 3), round(pg, 3)])
         if stage == 1 and cxm * ex[0] > 40.0:
@@ -302,14 +387,15 @@ def drive(v, j, turn, k, variant, cruise, rows=None):
 def oncoming(p, turn, j):
     """How far a point is past the centre line into the oncoming lane, on the arm it leaves or the arm it enters."""
     x, y = p
-    if j.on_pavement(x, y):
+    if j.pen(x, y) > 0:
         return 0.0
     worst = 0.0
-    if y < -j.w:                       # the south arm: northbound keeps east, oncoming is west of the line
+    e = j.lane_edge                    # the arms' centre lines run to the crossing road's lane edge
+    if y < -e:                       # the south arm: northbound keeps east, oncoming is west of the line
         worst = max(worst, -x)
-    if turn > 0 and x > j.w:           # the east arm, eastbound in the south half
+    if turn > 0 and x > e:           # the east arm, eastbound in the south half
         worst = max(worst, y)
-    if turn < 0 and x < -j.w:          # the west arm, westbound in the north half
+    if turn < 0 and x < -e:          # the west arm, westbound in the north half
         worst = max(worst, -y)
     return worst
 
@@ -351,7 +437,8 @@ def path_aim(x, y, turn, lo, R, ld, j):
     return pts[-1]
 
 
-def judge(w, corners=True):
+def judge(w, corners=True, occupied=True):
+    """The gaps count only where the sedan and the person are there (occupied); empty, they are where they would stand."""
     why = []
     if w["lost"]:
         why.append("never through")
@@ -363,14 +450,25 @@ def judge(w, corners=True):
         why.append("tyre in the oncoming lane")
     if corners and w["body_onc"] > BODY_ONCOMING + EPS:
         why.append("body in the oncoming lane")
-    if corners and w["wait_gap"] < WAIT_CLEAR - EPS:
+    if occupied and corners and w["wait_gap"] < WAIT_CLEAR - EPS:
         why.append("near the waiting sedan")
-    if corners and w["ped_gap"] < PED_CLEAR - EPS:
+    if occupied and corners and w["ped_gap"] < PED_CLEAR - EPS:
         why.append("near the person")
     return why
 
 
+def sherry_case(j):
+    """The made fault every run carries (Sherry, New Crucible row 328): a body whose side runs from (6, 9) to (9, 6) m
+    from Main's corner. Both ends are off the pavement; the middle of the side, (7.5, 7.5), is 0.5 m onto it. Measured
+    by the whole outline it must be over the limit."""
+    box = [(6.0, 9.0), (9.0, 6.0), (5.0, 2.0), (2.0, 5.0)]
+    ends = max(j.past_kerb(*p) for p in box)
+    whole = max(j.past_kerb(*p) for p in footprint(box))
+    return ends, whole
+
+
 def main():
+    global FAULT_CORNERS_ONLY
     ap = argparse.ArgumentParser()
     ap.add_argument("--csv", default="")
     ap.add_argument("--break", dest="brk", default="")
@@ -380,44 +478,58 @@ def main():
     roads = map_roads()
     lanes_each = max(1, int(roads["col_-4_2"].get("lanes", 2)) // 2)
     corners = args.brk != "corners"
-    variants = {"default": (3.5, 0.0), "a6": (3.5, 0.0), "a14": (3.5, 0.0), "b_arc": (3.5, 0.0), "c_local": (3.75, 7.5), "c_arterial": (4.0, 10.5)}
+    FAULT_CORNERS_ONLY = args.brk == "footprint"
+    # one change at a time: radius alone and lane width alone before the two together (Codex row 333)
+    variants = {"default": (3.5, 0.0), "a6": (3.5, 0.0), "a14": (3.5, 0.0), "b_arc": (3.5, 0.0),
+                "c_r7.5": (3.5, 7.5), "c_r10.5": (3.5, 10.5), "c_lane3.75": (3.75, 0.0), "c_lane4.0": (4.0, 0.0),
+                "c_local": (3.75, 7.5), "c_arterial": (4.0, 10.5)}
     if args.only:
         variants = {n: variants[n] for n in args.only.split(",")}
     rows = [] if args.csv else None
     print("TURN_ENVELOPE at Main and the highway (-6450, 7950): %s %s lanes, %s %s lanes; driving law from ambient.gd (aim %.0f m, turn %.0f m short, gain %.1f, corner %.1f m/s)"
           % ("col_-4_2", roads["col_-4_2"].get("lanes"), "row_5_1", roads["row_5_1"].get("lanes"), k["AIM"], k["TURN_AT"], k["GAIN"], k["CORNER"]))
-    print("TURN_ENVELOPE " + LIMITS_NOTE + ("; MADE FAULT: body corners not checked" if not corners else ""))
-    print("TURN_ENVELOPE columns: past kerb (tyre/body), into oncoming (tyre/body), gap to the waiting sedan, gap to the person, seconds from 60 m out to 40 m along; m")
+    print("TURN_ENVELOPE " + LIMITS_NOTE + ("; MADE FAULT: body corners not checked" if not corners else "")
+          + ("; MADE FAULT: corners only, not the whole outline" if FAULT_CORNERS_ONLY else ""))
+    j0 = Junction(3.5, lanes_each, 0.0, k)
+    print("TURN_ENVELOPE boundaries from the middle: lane edge %.2f m, country surface %.2f m, kerb %.2f m (the pavement; only it is judged)" % (j0.lane_edge, j0.surface, j0.w))
+    ends, whole = sherry_case(j0)
+    sherry_ok = whole > BODY_KERB + EPS and abs(whole - 0.5) < 0.01
+    print("TURN_ENVELOPE Sherry's case, a side from (6, 9) to (9, 6): corners %.2f m onto the pavement, whole outline %.2f m: %s"
+          % (ends, whole, "OVER, as it must be" if sherry_ok else "NOT SEEN: the bench misses a side across the corner"))
+    print("TURN_ENVELOPE columns, m: past the lane edge, the country surface and the kerb (tyre/body), into oncoming (tyre/body), "
+          "gap to the waiting sedan, gap to the person, seconds stood for them, seconds from 60 m out to 40 m along")
     failed_default = []
-    passing = {}
     counts = {}
     for name, (lane_w, r) in variants.items():
         j = Junction(lane_w, lanes_each, r, k)
-        print("TURN_ENVELOPE variant %-10s  lanes %.2f m, kerb half width %.2f m, corner radius %.1f m, line %.1f m out" % (name, lane_w, j.w, r, j.line))
-        print("  %-9s %-5s | kerb tyre body | oncoming tyre body | waiting | person | secs | verdict" % ("vehicle", "turn"))
-        ok_all = True
-        over = alone = 0
-        for vn in VEHICLES:
-            v = vehicle(vn)
-            cruise = float(roads["col_-4_2"].get("speed", 20)) * v["pace"]
-            for turn in (1, -1):
-                w = drive(v, j, turn, k, name, cruise, rows)
-                why = judge(w, corners)
-                ok_all = ok_all and not why
-                over += 1 if why else 0
-                alone += 1 if why and not judge(w, False) else 0     # over only by what a body corner (or the body's gap) says
-                if name == "default" and why:
-                    failed_default.append("%s %s: %s" % (vn, "right" if turn > 0 else "left", ", ".join(why)))
-                print("  %-9s %-5s |      %4.2f %4.2f |          %4.2f %4.2f | %7.2f | %6.2f | %4.1f | %s" % (
-                    vn, "right" if turn > 0 else "left", w["tyre_kerb"], w["body_kerb"], w["tyre_onc"], w["body_onc"], w["wait_gap"], w["ped_gap"], w["time"],
-                    "ok" if not why else "OVER: " + ", ".join(why)))
-        passing[name] = ok_all
-        counts[name] = (over, alone)
-        print("  %s: %d of %d runs over the limits, %d of them by the body alone (its corners, or its gap to the sedan or the person)" % (name, over, 2 * len(VEHICLES), alone))
+        print("TURN_ENVELOPE variant %-11s lanes %.2f m (lane edge %.2f, surface %.2f), kerb %.2f m, corner radius %.1f m, line %.1f m out"
+              % (name, lane_w, j.lane_edge, j.surface, j.w, r, j.line))
+        print("  %-9s %-5s %-8s | lane t/b  | surf t/b  | kerb t/b  | onc t/b   | waiting | person | stood | secs | verdict" % ("vehicle", "turn", "approach"))
+        for occupied in (False, True):
+            over = alone = 0
+            for vn in VEHICLES:
+                v = vehicle(vn)
+                cruise = float(roads["col_-4_2"].get("speed", 20)) * v["pace"]
+                for turn in (1, -1):
+                    w = drive(v, j, turn, k, name, cruise, occupied, rows)
+                    why = judge(w, corners, occupied)
+                    if w["held"]:
+                        why.append("held by " + w["held"])
+                    over += 1 if why else 0
+                    alone += 1 if why and not judge(w, False, occupied) and not w["held"] else 0
+                    tn = "right" if turn > 0 else "left"
+                    ap_ = "occupied" if occupied else "empty"
+                    if name == "default" and why:
+                        failed_default.append("%s %s %s: %s" % (vn, tn, ap_, ", ".join(why)))
+                    print("  %-9s %-5s %-8s | %4.2f %4.2f | %4.2f %4.2f | %4.2f %4.2f | %4.2f %4.2f | %7.2f | %6.2f | %5.1f | %4.1f | %s" % (
+                        vn, tn, ap_, w["tyre_lane"], w["body_lane"], w["tyre_surf"], w["body_surf"], w["tyre_kerb"], w["body_kerb"],
+                        w["tyre_onc"], w["body_onc"], w["wait_gap"], w["ped_gap"], w["stood"], w["time"], "ok" if not why else "OVER: " + ", ".join(why)))
+            counts[(name, occupied)] = (over, alone)
+            print("  %s %s: %d of %d runs over the limits, %d of them by the body alone" % (name, "occupied" if occupied else "empty", over, 2 * len(VEHICLES), alone))
     if rows is not None:
         with open(args.csv, "w", newline="") as f:
             wr = csv.writer(f)
-            head = ["vehicle", "variant", "turn", "t", "speed", "steer_deg"]
+            head = ["vehicle", "variant", "approach", "turn", "t", "speed", "steer_deg"]
             for what in ("tyre", "body"):
                 for c in ("fl", "fr", "br", "bl"):
                     head += ["%s_%s_x" % (what, c), "%s_%s_y" % (what, c)]
@@ -426,13 +538,17 @@ def main():
             wr.writerow(head + ["wait_gap", "ped_gap"])
             wr.writerows(rows)
         print("TURN_ENVELOPE wrote %d ticks to %s" % (len(rows), os.path.basename(args.csv)))
-    print("TURN_ENVELOPE variants with every vehicle in both turns inside the limits: %s" % (", ".join(n for n, ok in passing.items() if ok) or "none"))
-    print("TURN_ENVELOPE runs over: " + ", ".join("%s %d (body alone %d)" % (n, c[0], c[1]) for n, c in counts.items()))
-    if "default" in variants:
+    print("TURN_ENVELOPE variants with every vehicle in both turns inside the limits, empty and occupied: %s"
+          % (", ".join(n for n in variants if counts[(n, False)][0] == 0 and counts[(n, True)][0] == 0) or "none"))
+    print("TURN_ENVELOPE runs over (empty/occupied, of %d each): " % (2 * len(VEHICLES))
+          + ", ".join("%s %d/%d" % (n, counts[(n, False)][0], counts[(n, True)][0]) for n in variants))
+    if not sherry_ok:
+        print("TURN_ENVELOPE: FAIL: Sherry's case is not seen: a body side across the corner reads %.2f m (it is 0.50 m onto the pavement)" % whole)
+    elif "default" in variants:
         if failed_default:
             print("TURN_ENVELOPE: FAIL: the default driving at the junction as built: " + "; ".join(failed_default))
         else:
-            print("TURN_ENVELOPE: PASS: every vehicle, both turns, inside the limits with the default driving")
+            print("TURN_ENVELOPE: PASS: every vehicle, both turns, empty and occupied, inside the limits with the default driving")
 
 
 if __name__ == "__main__":
