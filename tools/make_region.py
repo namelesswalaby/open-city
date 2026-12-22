@@ -90,6 +90,8 @@ import damhead_lake
 import make_pharma_works  # noqa: E402  (Wendwater's works north of the city, the PC's item 287: its squares and scenes)
 import make_mrmc  # noqa: E402  (Megacorp's robot works west of the ring, the PC's item 320: its squares and scenes)
 import make_prison  # noqa: E402  (Wyrlstone State Prison west of the robot works, the PC's item 331: its squares and scenes)
+import oxgate_gorge  # noqa: E402  (Oxgate's gorge by Main and Water Street, its first stretch: walaby, 2026-12-21)
+import make_oxgate_riverside  # noqa: E402  (Oxgate's riverside park, in the gorge)
 import make_oxgate_flats  # noqa: E402  (Oxgate's river flats at its new site, a block at a time: docs/towns/oxgate.md, detail drawing 3)
 import make_oxgate_crossroads  # noqa: E402  (Oxgate's highway strip, a pad at a time: detail drawing 6)
 import make_oxgate_hospital  # noqa: E402  (Oxgate's hospital superblock and the map's streets round it: detail drawing 6)
@@ -3413,6 +3415,7 @@ def build():
     squares += [tuple(c["at"]) for c in make_oxgate_crossroads.cells()]
     squares += [tuple(c["at"]) for c in make_oxgate_hospital.cells()]
     squares += [tuple(c["at"]) for c in make_oxgate_edge.cells()]
+    squares += [tuple(c["at"]) for c in make_oxgate_riverside.cells()]
     main_runs = [[((i - 0.5) * CELL, (j - 0.5) * CELL) for i, j in r["run"]] for r in PLAT["main_roads"] + NORTH["main_roads"] + EAST["main_roads"] + SOUTH["main_roads"] + WEST["main_roads"] + NORTH_EAST["main_roads"]]
     line, line_notes, line_fill = ditch_line(land, natural, cut, out_ways, main_runs, squares, true_cut)
     pit, pit_ways = old_pit(land, out_ways)
@@ -3422,6 +3425,8 @@ def build():
     out_ways.append(q_notes["road"])        # Stanehollow's station road (the PC's item 207)
     homes, home_cells = homes_record(out_rivers, out_ways, [PLAT["houseboat_from"][0], 1.0, PLAT["houseboat_from"][1]])
     circle_bays(out_ways, circle_mid)
+    gorge = oxgate_gorge.earthworks(land)
+    oxgate_gorge.ways(land, out_ways)
     return {
         "name": "Open City: the new map",
         "spawn": spawn,
@@ -3447,13 +3452,13 @@ def build():
         "legend": {ch: legend[ch] for ch in sorted({c for row in g_rows for c in row} - {"."})},
         "grid": {"origin": g_origin, "rows": g_rows, "turns": ["".join(r) for r in turns]},
         "roads": make_oxgate_hospital.roads(), "main_roads": PLAT["main_roads"] + NORTH["main_roads"] + EAST["main_roads"] + SOUTH["main_roads"] + WEST["main_roads"] + NORTH_EAST["main_roads"],
-        "earthworks": [pit, hole] + ([line_fill] if line_fill else []) + [DAM_WORKS, ROWING_BANK, BRANCHES_CUT, BRANCHES_LAKE_RAMP, north_arrivals.court()] + east_end_earth,
+        "earthworks": [pit, hole] + ([line_fill] if line_fill else []) + [DAM_WORKS, ROWING_BANK, BRANCHES_CUT, BRANCHES_LAKE_RAMP, north_arrivals.court()] + east_end_earth + gorge,
         "waters": [reservoir, hole_water],
         "rivers": out_rivers,
         "canals": [{"name": CANAL["name"], "bed": CANAL["bed"], "run": [[(i - 0.5) * CELL, (j - 0.5) * CELL] for i, j in CANAL["corners"]]}],
         "ways": out_ways + [north_arrivals.approach()],
         "lines": [line, q_line] + mega_lines,
-        "cells": HAND_CELLS + WALABYS_CELLS + town_cells() + make_pharma_works.cells() + make_mrmc.cells() + make_prison.cells() + make_oxgate_flats.cells() + make_oxgate_crossroads.cells() + make_oxgate_hospital.cells() + make_oxgate_edge.cells() + ([OLD_PIT["block"]] if installed(OLD_PIT["block"]["block"]) else []) + home_cells,
+        "cells": HAND_CELLS + WALABYS_CELLS + town_cells() + make_pharma_works.cells() + make_mrmc.cells() + make_prison.cells() + make_oxgate_flats.cells() + make_oxgate_crossroads.cells() + make_oxgate_hospital.cells() + make_oxgate_edge.cells() + make_oxgate_riverside.cells() + ([OLD_PIT["block"]] if installed(OLD_PIT["block"]["block"]) else []) + home_cells,
         "homes": homes,
         "districts": districts_record(),
         "map_view": {"places": map_places(pit, hole) + [north_arrivals.PLACE], "picture_most": 4096},   # (20 km: 5 m to a dot, so a street shows on the corner map)

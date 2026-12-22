@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
+
+[node name="oxgate_riverside_82_79" type="Node3D"]
+script = ExtResource("block")
+title = "Riverside Park, Oxgate"
+ground_color = Color(0.33, 0.42, 0.25, 1)
+more = {"roads": false, "pavement_ring": false, "roadside": false, "street_mix": false, "scatter": [{"kind": "tree", "models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [7.0, 11.0], "count": 13, "area": [19.0, -46.0, 49.0, 46.0], "gap": 7.5, "seed": 5, "clear": [[0.0, 36.0, 150.0, 74.0]]}], "entities": [{"id": "base:bench", "pos": [15.600000000000364, 0.45, -39.0], "yaw": -90}, {"id": "base:bench", "pos": [15.600000000000364, 0.45, -15.0], "yaw": -90}, {"id": "base:bench", "pos": [15.600000000000364, 0.45, 9.0], "yaw": -90}, {"id": "base:bench", "pos": [15.600000000000364, 0.45, 33.0], "yaw": -90}]}
+metadata/_about = "Oxgate's riverside park, one square of it (docs/towns/oxgate.md, number 7). Written by tools/make_oxgate_riverside.py: do not edit by hand."
+
+[node name="Pieces" type="Node3D" parent="."]
+
+[node name="Paving" type="Node3D" parent="."]
+
+[node name="P0" type="Node3D" parent="Paving"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0, 0)
+script = ExtResource("paint")
+size = Vector2(3.5, 100)
+color = Color(0.72, 0.7, 0.66, 1)
+
+[node name="P14" type="Node3D" parent="Paving"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31.5, 0, 5)
+script = ExtResource("paint")
+size = Vector2(37, 2.5)
+color = Color(0.72, 0.7, 0.66, 1)
+
+[node name="Lamps" type="Node3D" parent="."]
+
+[node name="L6" type="Node3D" parent="Lamps"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 15.6, 0, -27)
+script = ExtResource("lamp")
+
+[node name="L7" type="Node3D" parent="Lamps"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 15.6, 0, 9)
+script = ExtResource("lamp")

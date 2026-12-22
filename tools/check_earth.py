@@ -130,6 +130,7 @@ class Land:
         self.cell = float(m.get("cell_size", 100))
         self.i0, self.j0 = h["origin"]
         self.rows = h["rows"]
+        self.before = []
 
     def corner(self, i, j):
         r = self.rows[max(0, min(len(self.rows) - 1, j - self.j0))]
@@ -146,15 +147,21 @@ class Land:
         return (t - q * 0.5) / (1.0 - q)
 
     def at(self, p):
+        h = self.raw(p)
+        for e in self.before:                # the earthworks written before this one have shaped it already (core/earthworks.gd's order)
+            h = shaped(self, e, p, len(e["levels"]), h)
+        return h
+
+    def raw(self, p):
         i, j = int(math.floor(p[0] / self.cell + 0.5)), int(math.floor(p[1] / self.cell + 0.5))
         tx, tz = self.ramp(p[0] - i * self.cell), self.ramp(p[1] - j * self.cell)
         a, b, c, d = self.corner(i, j), self.corner(i + 1, j), self.corner(i, j + 1), self.corner(i + 1, j + 1)
         return (a * (1 - tx) + b * tx) * (1 - tz) + (c * (1 - tx) + d * tx) * tz
 
 
-def shaped(land, e, p, upto):
+def shaped(land, e, p, upto, h=None):
     """The land at p after the earthwork's first `upto` levels (Iteration 239, rule 2)."""
-    h = land.at(p)
+    h = land.at(p) if h is None else h
     face = float(e.get("face", 3.0))
     for lv in e["levels"][:upto]:
         t = smoothstep(0.0, face, signed(p, lv["line"]))
@@ -162,6 +169,21 @@ def shaped(land, e, p, upto):
         how = lv.get("how", "cut")
         aim = min(h, y) if how == "cut" else (max(h, y) if how == "fill" else y)
         h = h + (aim - h) * t
+    return h
+
+
+def as_built(e, p, h):
+    """The land at p, h without this earthwork, with all its levels and then its ramps (rules 2 and 4), as core/earthworks.gd's shape_from()."""
+    h = shaped(None, e, p, len(e["levels"]), h)
+    for r in e.get("ramps", []):
+        half, best, y = max(float(r.get("width", 8.0)), 1.0) * 0.5, 1e9, 0.0
+        for a, b in zip(r["run"], r["run"][1:]):
+            dx, dz = b[0] - a[0], b[1] - a[1]
+            t = max(0.0, min(1.0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dz) / max(dx * dx + dz * dz, 1e-6)))
+            d = math.hypot(p[0] - a[0] - dx * t, p[1] - a[1] - dz * t)
+            if d < best:
+                best, y = d, a[2] + (b[2] - a[2]) * t
+        h += (y - h) * (1.0 - smoothstep(half, half + 2.0, best))
     return h
 
 
@@ -443,6 +465,8 @@ def main():
                 said = "run %.0f m straight, the land along it at most %.2f m off %.1f, %.1f m from the nearest deeper line or ramp%s" % (
                     length, worst, y, nearest, (", the mouth %.1f m from the first line" % rim) if mouth is not None else "")
             verdict("E6 station", not bad, "%s: %s" % (tag, "; ".join(bad) or said))
+        if all(len(lv.get("line", [])) >= 3 for lv in levels):
+            land.before.append(e)
 
     ok = all(verdicts)
     print("CHECK_EARTH: %s (%d verdicts, %d earthworks)" % ("PASS" if ok else "FAIL", len(verdicts), len(works)))

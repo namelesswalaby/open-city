@@ -1,0 +1,57 @@
+{
+  "model": "oxgate_gorge_stair",
+  "file": "mods/base/models/oxgate_gorge_stair.glb",
+  "bytes": 447196,
+  "blender": "5.3.1",
+  "built": "2026-12-21",
+  "build_seconds": 0.14,
+  "triangles": 8388,
+  "size_m": [
+    58.578,
+    3.48,
+    31.12
+  ],
+  "roles": [
+    "base",
+    "concrete",
+    "edge",
+    "lamp",
+    "steel"
+  ],
+  "notes": "The stair from Water Street down to Oxgate's riverside park: 153 steps in eight flights. Solid collider: `solid-colonly`.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_gorge_stair",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 6168,
+      "roles": [
+        "concrete",
+        "edge",
+        "base",
+        "steel",
+        "lamp"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2220,
+      "roles": [
+        "concrete"
+      ]
+    }
+  ]
+}
