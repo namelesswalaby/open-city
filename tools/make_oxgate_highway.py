@@ -217,7 +217,7 @@ PLACES = {
                   ("StoreWords", "TruckStop", 9, 5.03, 20.15, 0.0068, "Color(0.72, 0.1, 0.08, 1)", "OSTRANDER'S   Loretta cooks here")],
         "trees": [trees(OAKS, 3, (-6246, 5180, -6192, 5385), 30.0, 131, (9, 12))]},
 }
-BUILT = int(next((a.split("=")[1] for a in sys.argv[1:] if a.startswith("--built=")), 6))  #                                                  # the pieces that stand
+BUILT = int(next((a.split("=")[1] for a in sys.argv[1:] if a.startswith("--built=")), 7))  #                                                  # the pieces that stand
 
 
 def block_name(sq):
