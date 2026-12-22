@@ -4,7 +4,7 @@ What old city games really spent, read from copies walaby owns, on 2026-12-22. I
 
 Files were read where they sit, in memory. Nothing was copied, converted or added to the project, no lock was broken, and only numbers were kept.
 
-**Preliminary.** The study is still running. GTA V Legacy is to come, so sections will be added and a number may change. Our own budgets are compared as they stood at 702a76676; Dave has changed some since.
+**Finished 2026-12-22.** Every game on the list has been opened, or found locked and left alone. None of it has been tried in our game yet. Our own budgets are compared as they stood at 702a76676; Dave has changed some since.
 
 **How to read it.** Plain numbers are measured from the files. **[P]** is published by others. **[W]** is watched in walaby's recordings. **[I]** is our inference. "a / b / c" means the low tenth, the middle and the high tenth. A *draw* is one surface sent to the graphics card.
 
@@ -13,9 +13,12 @@ Files were read where they sit, in memory. Nothing was copied, converted or adde
 - Rule 5 is right. A San Andreas building is **584 triangles**, and nearly everything above head height is paint.
 - They look rich through **many small shared images**, not one good image each: 8 on a building, about 33 pixels a metre, borrowed by its neighbors.
 - **Four of five have a far version**, about 86 triangles.
-- For Oxgate, swap at **about 90 m**, not 140 m. 140 m is the middle of a whole state with towers in it. Small-town buildings swapped at 80 to 100 m.
+- For Oxgate, **try** swapping at about 90 m, not 140 m, on one shop first. 140 m is the middle of a whole state with towers in it. Small-town buildings swapped at 80 to 100 m.
 - **A shop sign is paint on a flat board**, letters and all: 9 to 15 triangles each in San Andreas, 5 to 10 in GTA III. Ours were 29% of Main Street's triangles, by Dave's count.
-- Far country is cheap when it is merged by **map square**. New Vegas draws each 234 m square of distant buildings as one mesh with one image.
+- Far country is cheap when it is merged by **map square**. New Vegas draws each 234 m square of distant buildings as one mesh with one image. Sleeping Dogs and L.A. Noire do much the same.
+- **Plain walls, cheap clutter.** Sleeping Dogs has the richest streets here, from a small kit of plain walls with air conditioners, awnings and pipes stamped on top.
+- **Wear is loose patches**, not finer walls: about 1.4% of the triangles in Bully, 0.2% in Sleeping Dogs.
+- **Drop small detail early, swap the building late.** Watch Dogs 2 simplifies most wall tiles at 15 to 35 m, but keeps a plain wall to 150 m.
 
 ## Which edition each game is
 
@@ -30,7 +33,7 @@ Files were read where they sit, in memory. Nothing was copied, converted or adde
 | GTA III | The original PC game | Yes, in full |
 | GTA IV | The Complete Edition | Models locked. The plain lists and tables were read; some lists are in locked files, so counts are low. |
 | GTA V Enhanced | The 2025 PC edition | Locked. Published studies and recordings only. |
-| GTA V Legacy | Not installed; the leftover files are locked | Older recordings only |
+| GTA V Legacy | The original PC version, installing on 2026-12-22 | Locked. Its archives are encrypted, file lists and all, in all 81 we could read; the rest were still downloading. Published studies and older recordings only. |
 | Red Dead Redemption 1 | PC release | Locked. Recordings only. |
 | Red Dead Redemption 2 | PC release | Locked. One published study and recordings. |
 | Fallout: New Vegas | Original PC game | Yes. Added for towns in open country. |
@@ -343,7 +346,8 @@ These distances are the ones written in the files. The game's quality settings m
 - **[P]** Far lights are small glowing squares drawn all together. Swaps are hidden by a dotted cross-fade. Grass stops at a set distance.
 - **[W]** Curbs are about 0.15 m. Corner ramps are cut into the sidewalk, with a yellow bumpy pad. The sidewalk stays one sheet, with scored bands around the ramp. Stripes start at the ramp, with the stop line behind them. Painted lines are worn, and patches and cracks do much of the work.
 - **[W]** A street view holds only 5 to 10 people and 5 to 8 cars. Haze turns anything a few blocks off pale blue, which hides the simple shapes.
-- **One street in both editions was not compared.** No two recordings show the same spot, and Legacy is not installed.
+- **[P]** Flying is a special case. Planes are slowed on purpose, and models are drawn simpler while you fly, because the disk cannot keep up. A PC setting turns that off. [Study, part 2](https://www.adriancourreges.com/blog/2015/11/02/gta-v-graphics-study-part-2/) Our players fly too, so test every swap from the air as well.
+- **One street in both editions was not compared.** Both are locked, and no two recordings show the same spot.
 
 ## Red Dead 1 and 2: small towns and open country
 
@@ -435,7 +439,7 @@ Compared with MODELLING.md at 702a76676. Its closed-building and far rows were a
 - L.A. Noire's near-building images, its signs, and the exact triangles in its distant tiles.
 - Sleeping Dogs' people, cars, crosswalk images and swap distances. Nearly all its building surfaces also name one shared noise image that we didn't find, so it may be blank.
 - Bully's scripts, which may add people beyond its table, and its traffic, which its table sets to zero.
-- One street in both GTA V editions. It needs Legacy installed, or the same corner recorded in both.
+- One street in both GTA V editions. It needs the same corner recorded in both.
 - Curb ramp sizes in GTA IV and V, by number.
 - Far land and trees in both Red Deads.
 - Our own 29% for signs. That is Dave's number, not measured here.
