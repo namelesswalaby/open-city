@@ -123,17 +123,33 @@ func batch_meshes():
 		add_child(m)
 	groups.clear()
 
+var puppet: NetBody
+
 func _ready():
 	if not multiplayer.is_server():
 		# Guests only need these shapes for their selection ray.
 		collision_layer = 2
 		collision_mask = 0
+		puppet = get_node("NetBody")
+		puppet.set_physics_process(false)
 
-# Plain yard props have no board, break area or scripts to tick. NetBody is
-# independent. Keep the normal carry and delayed guest handback intact.
+# Fold the guest NetBody callback into this one. For unheld stock,
+# interpolate the same replicated pose in a single transform write so
+# Jolt only has to update one set of bounds. Keep the standard carry,
+# latency and handback paths for everything else.
 func _physics_process(delta: float):
 	if holder or carried_here or _let_go_at or not _outbox.is_empty():
 		super._physics_process(delta)
+	if not puppet:
+		return
+	if carried_here or holder or Net.lag > 0.0 or rider:
+		puppet._physics_process(delta)
+		return
+	puppet.seen_pos = puppet.net_pos
+	puppet.seen_rot = puppet.net_rot
+	var goal := Transform3D(Basis(puppet.seen_rot.normalized()),puppet.seen_pos)
+	if transform != goal:
+		transform = transform.interpolate_with(goal,1.0-exp(-float(config.glide)*delta))
 
 func rim():
 	var count := int(config.rim_segments)

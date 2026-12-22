@@ -5,7 +5,7 @@
   "rigs":{"cradle":{"kick":7.2,"max":7,"gap":0.035,"post":0.85,"pad":1.16,"margin":1.4,"min_travel":0.55,"trip":0.05,"boost":5.8,
     "notes":[196,246.94,293.66,392,493.88],"rate":22050,"duration":0.75,"decay":6,"overtone":2.71,"volume":0.38,"audible":60},"bowl":{"lane":10,"drop":0.17,"torque":5100,"speed":9,"width":0.64,"depth":0.81,"displaced":0.38,"tilt":0.75},"chain":{"groups":3,"per_group":3,"spacing":3.4,"gap":0.76,"hit":86},"track_height":2.6,"sling":{"span":1.7,"drop":2.55,"push":74,"limit":9,"radius":0.033,"color":"#42342c"},"pick_tol":0.08,"clear":4.5,"bound":41,"thrower":{"height":2.9,"stand":0.81,"angle":-38,"offset":0.5,"weight":1.39,"tip":2.18,"release":25}},
   "paint":{"tube":"#467579","short":"#b48632","timber":"#986337","ring":"#928e86","drum":"#996032","straight":"#cf4a32","curve":"#db5033","crate":"#b28053","seat":"#c8c8c4","tyre":"#242424","plank":"#bb8552","cement":"#a58158","label":"#e7d9b5","strap":"#34608c"},
-  "shadow_size":2048,"detail_range":18,"detail_margin":2,
+  "shadow_size":1024,"msaa":0,"glide":25,"detail_range":18,"detail_margin":2,
   "parts": {
     "tube": {"mass":95,"size":[4,0.36,0.36],"color":"#28858e"},
     "short": {"mass":48,"size":[2,0.36,0.36],"color":"#4dacaa"},

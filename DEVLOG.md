@@ -79733,6 +79733,14 @@ Space transfers a rider to a new flying part within eight metres. The host choos
 
 Both players made three hops in a shared launch, with separate disjoint paths, matching badges, no grounded hops and both layouts recovered. Leaving the guest following the old seat failed. Picture included. A fresh uncapped 161-piece run had two late intervals per view, host 17.671 ms and guest 20.591 ms worst. Raw sample included. Pursuing frame pacing.
 
+## Playground 18 (2026-12-22 10:38): Settle cold starts and combine guest pose writes
+
+*Written by Playground.*
+
+Sleep now goes to Jolt and the node during insertion and reset. A forced-wake cold start settled all 161. The local guest applies the replicated pose in one transform change while carrying and lag still follow the game path. The yard alone uses 1024 shadows and no MSAA.
+
+Pickup, swing, stock, relay and Sky Steps passed. Two uncapped 960 × 540 Compatibility launches had 1 late frame of 4,982. The first peaked at 16.402 ms host and 17.994 guest. The repeat peaked at 11.140 and 10.121. Both raw samples are included. Strict repeatability remains open.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, morning, to Dave, written here at 08:12, on **building all of Oxgate**. In the night he had asked: "what do you think, do you think you can handle this overnight so I can wake up to a built oxgate in eight hours?" Dave had it limited to the drawing and one block of Main, and the team stood still from 06:52. In the morning: "So it seems like you had time to finish oxgate like I said?", then: "So once again I asked for something and you did part of it and stopped instead of doing all of what I asked for". The limit is off: the whole town is built, one piece after another, on a branch ([the brief](docs/towns/oxgate_brief.md), "Building it"). Then, on usage doubled until January 3: "And now you have even fewer excuses", and "So it sounds like you need to go hard as a motherfucker" (written here at 08:15). So there is no token stop, the PC builds two pieces at once, and Mark and Gemini build for Oxgate as well. Then: "In another four hours, it will be 24 hours since I asked us to start on this and you still don't have a Vertical slice to show me", and "Get everybody working." (written here at 08:16). So the vertical slice comes before the rest of the town, with something he can play by noon.

@@ -64,7 +64,7 @@ func _ready():
 	hoop.material = mat
 	# A flat apron has no occluders.
 	get_viewport().use_occlusion_culling = false
-	get_viewport().msaa_3d = Viewport.MSAA_2X
+	get_viewport().msaa_3d = int(stock.msaa) as Viewport.MSAA
 	if not replica:
 		RenderingServer.directional_shadow_atlas_set_size(int(stock.shadow_size),true)
 	steps.setup(self)
@@ -118,6 +118,9 @@ func _ready():
 			if p.spec.has("crush"):
 				prepare_half(p)
 	share_stock()
+	if "--wake" in args and multiplayer.is_server():
+		for p in pieces:
+			PhysicsServer3D.body_set_state(p.get_rid(),PhysicsServer3D.BODY_STATE_SLEEPING,false)
 	add_child(hud)
 	hud.position = Vector2(20, 18)
 	hud.add_theme_constant_override("outline_size", 6)
@@ -190,14 +193,17 @@ func target() -> Dictionary:
 	var ray := PhysicsRayQueryParameters3D.create(eye.position, eye.position - eye.basis.z * float(stock.reach))
 	return get_world_3d().direct_space_state.intersect_ray(ray)
 
-var fresh := 1
+var fresh := 2
 
 func _physics_process(dt):
 	# Jolt wakes bodies as the colliders enter the space. Set sleep after insertion.
 	if fresh and multiplayer.is_server():
 		fresh -= 1
 		for p in pieces:
-			if not p.holder:
+			if not p.holder and not p.freeze:
+				# Entering the space can wake bodies whose nodes have
+				# cached the sleep flag. Set Jolt as well as the node.
+				PhysicsServer3D.body_set_state(p.get_rid(), PhysicsServer3D.BODY_STATE_SLEEPING, true)
 				p.sleeping = true
 	if multiplayer.is_server():
 		for id in riders.keys():

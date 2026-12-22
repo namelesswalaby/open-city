@@ -141,3 +141,16 @@ The host chooses the target from the actual moving pieces. No repeats during a s
 ![Three hops into the launch](steps.png)
 
 A [fresh uncapped launch with Sky Steps](frames-steps.csv) had two late frames per view. The worst was 17.671 ms on the host and 20.591 ms on the guest. The earlier two passes did not repeat reliably.
+
+### Latest rendering profile
+
+The yard now defaults to a 1024 directional shadow map with multisampling off. The two controls live in stock.json. Set shadow_size to 2048 and msaa to 1 to reproduce the earlier 2× MSAA setting. The project defaults are untouched. Use the same uncapped Compatibility command above. Both peers must start settled, and all 161 pieces must move on each. Each row includes every frame in its three-second pass.
+
+| Raw intervals | View | Frames | Mean ms | P95 ms | Worst ms | Over 16.7 |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| [Run 1](frames-yard-1.csv) | HOST | 1273 | 2.358 | 5.318 | 16.402 | 0 |
+| [Run 1](frames-yard-1.csv) | GUEST | 1276 | 2.351 | 5.675 | 17.994 | 1 |
+| [Run 2](frames-yard-2.csv) | HOST | 1215 | 2.473 | 6.272 | 11.140 | 0 |
+| [Run 2](frames-yard-2.csv) | GUEST | 1218 | 2.464 | 5.898 | 10.121 | 0 |
+
+One guest frame in the first run exceeded 16.7 ms. The repeat stayed inside the budget. The guest glides to the replicated pose in one transform write while unloaded. Carry, handback and simulated lag use the ordinary NetBody path. `--stock --wake` forces the bodies awake on insertion and requires 161 asleep before the first interaction.
