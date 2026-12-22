@@ -216,7 +216,7 @@ def build():
     old.wall(b, "x", HZ0 + T / 2, X0, XM, HALL, "sage", [slip, (0.62, 1.1, 0.96, 2.32) + w2], line="boat", out=-1, t=T)
     old.wall(b, "z", X0 + T / 2, HZ0, HZ1, HALL, "sage", [(-2.7, 1.8, 1.05, 2.38) + w2, (2.1, 1.8, 1.05, 2.38) + w2], line="boat", out=-1, t=T)
     old.wall(b, "z", XM - T / 2, HZ0, IZ0, HALL, "sage", line="boat", out=1, t=T)
-    old.wall(b, "z", XM - T / 2, IZ0, HZ1, HC, "parlour", [way], line="boat", out=1, t=T)
+    old.wall(b, "z", XM - T / 2, IZ0, HZ1, HC, "boat", [way], line="parlour", out=-1, t=T, line_top=IC)
     b.rect("e", IZ0, HZ1, ICE, HALL, XM, "sage")
     b.casing("z", XM - T / 2, way, 1, "red", t=T)
     b.casing("z", XM - T / 2, way, -1, "green", t=T)
@@ -251,10 +251,10 @@ def build():
 
     # --- the ice cream wing ---
     hatch, back = (4.95, 1.7, 1.02, 2.28), (5.15, 1.25, 0.0, 2.22)
-    old.wall(b, "x", IZ1 - T / 2, XM, X1, RIM, "ice", [hatch], line="parlour", out=1, t=T)
-    old.wall(b, "z", X1 - T / 2, IZ0, IZ1, RIM, "ice", [(2.2, 2.2, 0.95, 2.3, k["cafe"], k["in2"])], line="parlour", out=1, t=T)
-    old.wall(b, "x", IZ0 + T / 2, XM, X1, ICE, "ice", [back], line="parlour", out=-1, t=T)
-    old.wall(b, "z", XM + T / 2, HZ1 - T, IZ1, RIM, "ice", line="parlour", out=-1, t=T)
+    old.wall(b, "x", IZ1 - T / 2, XM, X1, RIM, "ice", [hatch], line="parlour", out=1, t=T, line_top=IC)
+    old.wall(b, "z", X1 - T / 2, IZ0, IZ1, RIM, "ice", [(2.2, 2.2, 0.95, 2.3, k["cafe"], k["in2"])], line="parlour", out=1, t=T, line_top=IC)
+    old.wall(b, "x", IZ0 + T / 2, XM, X1, ICE, "ice", [back], line="parlour", out=-1, t=T, line_top=IC)
+    old.wall(b, "z", XM + T / 2, HZ1 - T, IZ1, RIM, "ice", line="parlour", out=-1, t=T, line_top=IC)
     b.rect("n", XM, XM + T, 0.04, IC, HZ1 - T, "parlour")
     old.door(b, "x", IZ0 + T / 2, -1, back, m, leaf="iron", t=T)
     b.rect("d", XM, X1 - T, IZ0 + T, IZ1 - T, IC, "plaster")

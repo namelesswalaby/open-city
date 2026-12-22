@@ -244,11 +244,12 @@ def build():
     # --- the taproom ---
     win = lambda u, w, y0, y1, key: (u, w, y0, y1, k[key], k["in"])
     door, back, arch = (-0.55, 1.5, D, D + 2.3), (1.75, 1.25, D, D + 2.25), (0.15, 3.1, D, D + 2.45)
-    old.wall(b, "x", Z1 - T / 2, X0, X1, HALL, "block", [door, win(-4.35, 2.1, 1.12, 2.32, "beer"), win(2.35, 1.55, 1.18, 2.32, "open")], line="lined", out=1, t=T)
+    low = lambda g: (g[0], g[1], 0.0, g[3])                                    # the wall opens to the ground; the floor makes the sill
+    old.wall(b, "x", Z1 - T / 2, X0, X1, HALL, "block", [low(door), win(-4.35, 2.1, 1.12, 2.32, "beer"), win(2.35, 1.55, 1.18, 2.32, "open")], line="lined", out=1, t=T)
     old.wall(b, "z", X0 + T / 2, Z0, Z1, HALL, "block", [win(-0.5, 1.8, 1.95, 2.55, "slit")], line="lined", out=-1, t=T)
-    old.wall(b, "x", Z0 + T / 2, X0, X1, HALL, "block", [back, win(-0.85, 0.95, 1.85, 2.45, "slit")], line="lined", out=-1, t=T)
+    old.wall(b, "x", Z0 + T / 2, X0, X1, HALL, "block", [low(back), win(-0.85, 0.95, 1.85, 2.45, "slit")], line="lined", out=-1, t=T)
     old.wall(b, "z", X1 - T / 2, Z0, AZ0, HALL, "block", line="lined", out=1, t=T)
-    old.wall(b, "z", X1 - T / 2, AZ0, Z1, C1, "lined", [arch], line="lined", out=1, t=T)
+    old.wall(b, "z", X1 - T / 2, AZ0, Z1, C1, "lined", [low(arch)], line="lined", out=-1, t=T, line_top=C2)
     b.rect("e", AZ0, Z1, 3.0, HALL, X1, "block")
     for s in (1, -1):
         b.casing("z", X1 - T / 2, arch, s, "oak", t=T)
@@ -327,7 +328,7 @@ def build():
     b.block((-4.55, D + 0.36, 2.15), (0.8, 0.7, 0.08), "iron", solid=True, sides="nsew")
     for s in (-1, 1):
         b.block((-4.55, D + 0.23, 2.15 + s * 0.8), (1.6, 0.46, 0.48), "vinyl", solid=True)
-        b.block((-4.55, D + 0.52, 2.15 + s * 0.98), (1.6, 1.04, 0.14), "vinyl", solid=True)
+        b.block((-4.55, D + 0.75, 2.15 + s * 0.98), (1.6, 0.58, 0.14), "vinyl", solid=True)
     b.show("w", -4.6, -1.8, D + 1.25, D + 2.3, X1 - T - 0.04, k["plates"])
     b.show("s", 5.0, 7.4, D + 0.55, D + 2.05, AZ0 + TA + 0.04, k["cues"])
     b.block((6.25, D + 0.78, 0.2), (1.42, 0.2, 2.52), "oak", solid=True, pics={"u": k["table"]}, sides="nsewud")

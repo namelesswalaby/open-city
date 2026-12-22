@@ -235,7 +235,7 @@ def build():
         b.rect(way, a, c, 0.0, 0.52, at, "base")
     old.door(b, "x", fz, 1, main, m, t=T, hinge=-1)
     old.door(b, "x", bz, -1, back, m, leaf="rear", t=T)
-    b.floor(X0 + T, X1 - T, Z0 + T, Z1 - T, F2, "boards", holes=[(SX, X1 - T, SZ0, SZ1)], thick=F2 - C1, under="plaster", edge="oak")
+    b.floor(X0 + T, X1 - T + 0.02, Z0 + T, Z1 - T, F2, "boards", holes=[(SX, X1 - T + 0.02, SZ0, SZ1)], thick=F2 - C1, under="plaster", edge="oak")
     b.rect("d", X0 + T, X1 - T, Z0 + T, Z1 - T, C2, "plaster")
 
     # --- the roof, the chimney, the mast ---

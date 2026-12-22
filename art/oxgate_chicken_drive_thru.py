@@ -286,12 +286,12 @@ def build():
     door = (1.85, 1.7, 0.0, 2.35)
     old.wall(b, "x", Z1 - T / 2, XM, X1, HIGH, "brick", [door, (0.15, 1.2, 0.72, 2.55) + s, (4.75, 3.1, 0.72, 2.55) + f], line="lined", out=1, t=T)
     old.wall(b, "z", X1 - T / 2, ZM, Z1, HIGH, "brick", [(0.65, 2.1, 0.72, 2.55) + s, (3.55, 2.1, 0.72, 2.55) + s, (6.35, 1.8, 0.72, 2.55) + s], line="lined", out=1, t=T)
-    old.wall(b, "x", Z1 - T / 2, X0, XM, PAR, "buff", [(-2.8, 1.6, 1.05, 2.45, k["small"], k["win"])], line="lined", out=1, t=T)
-    old.wall(b, "z", X1 - T / 2, Z0, ZM, PAR, "buff", [(-4.6, 1.3, 1.35, 2.35, k["small"], k["small_in"])], line="tiled", out=1, t=T)
+    old.wall(b, "x", Z1 - T / 2, X0, XM, PAR, "buff", [(-2.8, 1.6, 1.05, 2.45, k["small"], k["win"])], line="lined", out=1, t=T, line_top=CK)
+    old.wall(b, "z", X1 - T / 2, Z0, ZM, PAR, "buff", [(-4.6, 1.3, 1.35, 2.35, k["small"], k["small_in"])], line="tiled", out=1, t=T, line_top=CK)
     rear = (2.45, 1.25, 0.0, 2.25)
-    old.wall(b, "x", Z0 + T / 2, X0, X1, PAR, "buff", [rear, (-1.9, 1.2, 1.4, 2.35, k["small"], k["small_in"])], line="tiled", out=-1, t=T)
-    old.wall(b, "z", X0 + T / 2, Z0, -1.35, PAR, "buff", line="tiled", out=-1, t=T)
-    old.wall(b, "z", X0 + T / 2, -1.35, Z1, PAR, "buff", [(3.15, 1.75, 1.0, 2.32, k["pick"], k["win"])], line="lined", out=-1, t=T)
+    old.wall(b, "x", Z0 + T / 2, X0, X1, PAR, "buff", [rear, (-1.9, 1.2, 1.4, 2.35, k["small"], k["small_in"])], line="tiled", out=-1, t=T, line_top=CK)
+    old.wall(b, "z", X0 + T / 2, Z0, -1.35, PAR, "buff", line="tiled", out=-1, t=T, line_top=CK)
+    old.wall(b, "z", X0 + T / 2, -1.35, Z1, PAR, "buff", [(3.15, 1.75, 1.0, 2.32, k["pick"], k["win"])], line="lined", out=-1, t=T, line_top=CK)
     old.door(b, "x", Z1 - T / 2, 1, door, m, leaves=2, t=T)
     old.door(b, "x", Z0 + T / 2, -1, rear, m, leaf="iron", t=T)
     old.wall(b, "x", -1.35, X0 + T, X1 - T, CK, "lined", [(2.22, 2.15, 0.0, 2.55)], line="tiled", out=1, t=0.2)
@@ -398,7 +398,7 @@ def build():
         b.block((5.9, 0.38, z), (0.9, 0.7, 0.08), "iron", solid=True, sides="nsw")
         for s_ in (-1, 1):
             b.block((5.78, 0.26, z + s_ * 0.80), (1.65, 0.44, 0.5), "vinyl", solid=True, sides="nswu")
-            b.block((5.78, 0.66, z + s_ * 0.98), (1.65, 1.24, 0.14), "vinyl", solid=True, sides="nswu")
+            b.block((5.78, 0.88, z + s_ * 0.98), (1.65, 0.8, 0.14), "vinyl", solid=True, sides="nswu")
     for x, y, z in ((2.65, CD, 2.2), (2.65, CD, 5.6), (-2.4, CK, 3.6), (0.8, CK, -4.6)):
         b.block((x, y - 0.05, z), (2.1, 0.1, 0.26), "lamp", sides="nsewd")
 
