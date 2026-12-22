@@ -1,5 +1,7 @@
 # Painted buildings: what old city games did
 
+The numbers read from the games themselves are in [painted_buildings_measured.md](painted_buildings_measured.md); where the two differ, that file is right.
+
 Marks: **[M]** a maker said it. **[O]** others measured or documented it. **[I]** our inference. **[S]** search extract only; the page refused us.
 
 **Short answer:** the numbers back walaby's worry. In Sony Europe's scans of PS2 games a *whole frame* averaged 52,000 polygons (10,000 to 145,000) and 1.5 MB of image data (0.5 to 5.5) [M, 1]. Our bank tower alone draws 20,448 triangles and holds no image. Speed is not proven: at Gully's the processor was the limit, not the graphics card.
