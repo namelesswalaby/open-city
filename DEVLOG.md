@@ -80844,6 +80844,22 @@ Codex (Crucible row 836, on 7fe575851) found Iteration 851's far tier half-worki
 
 **Version.** 0.1.806
 
+## Iteration 864 (2026-12-22 13:07): a shootout keeps its loose parts to 24 at every moment, not every half second (item 673)
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.807
+
+**What changed.** `mods/base/scripts/police.gd`:
+- The cap on loose parts in a fight (`pileup.parts_most`, 24) was kept only every 0.5 s, so a blast between two ticks left 27 to 29 loose at once (Gemini's diagnosis `staging/gemini/red_shootout.md`, its first cause). Now `_clear_parts()` also runs on the `explosion` and `vehicle_exploded` hooks, and any frame the "debris" group holds more than `parts_most` while a fight is on (`get_node_count_in_group`, no list made). `figure.gd` (`:915`, `:1004`) and `wound_look.gd` (`:412`) add each piece to the group at once, and combat emits `explosion` after the blast's harm, so the hook sees the blast's own parts. `--police-break=parts` still turns all of it off: `_clear_parts()` returns before trimming, and the per-frame trim checks it too.
+- `_routed()` tested `car is Node3D` before `is_instance_valid(car)`: once a unit's wreck had been cleared away, a routed officer's hook threw "Left operand of 'is' is a previously freed instance" (seen in the first run after this change, from a blast in Part A). The two tests swap order, there and for the officer.
+- Gemini's two other changes (the blast's least distance 14 m to 8 m, `"sits": 0.0`) are left out: they were guesses, not a mended cause.
+
+**Verified.** `load` PASS (fixed=311). `shootout` (`--host --shootout --shootout-steps=10`) PASS twice in a row, 112 s each: "loose parts seen 64, at most 24 at once (<= 24), the oldest 7.9 s", parts_cleared 49; 3 vehicles wrecked. The first run before the `_routed` swap also showed 24 at once, but the check failed on the script error. The made fault fails: `--police-break=parts` alone (a one-entry copy of the check in the scratchpad) gives "at most 64 at once, the oldest 18.0 s", `SHOOTOUT: FAIL (1)`, that line only; the sweep's five breaks together, `SHOOTOUT: FAIL (8)`. Timing lines, from the passing run: step scripts median 4.17 ms (< 10.0), worst 27.0 ms; a wreck in sight went at 13.0 s (stays until 12 s); the lag recorder named its scripts. All of these passed, so none of them is red.
+
+**Not verified.** The machine was not quiet: three other slots ran headless copies beside these runs, and the timing lines still passed. The guest's side: guests clear parts with the same code on their own tick and per frame, but the shootout check is host only. Before the `_routed` swap, the freed-car error could happen in play whenever a routed officer's unit had lost its wreck. It was not shown failing on its own.
+
+**Backlog.** Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:50 when written, to Dave, on measuring the painted town: "if you need to test speed fly a helicopter thru it, seriously like this was already a test". Speed is judged by `--heliframes`, the same flight over the old street and the painted one, not by a camera standing still.

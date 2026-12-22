@@ -278,6 +278,8 @@ func _ready() -> void:
 			stats["shots"] += 1)
 	Hooks.on("crowd_called", _called)
 	Hooks.on("officer_routed", _routed)
+	Hooks.on("explosion", func(_info): _clear_parts())          # (item 673: a blast's parts are trimmed at once, not
+	Hooks.on("vehicle_exploded", func(_info): _clear_parts())   # up to half a second later; figure.gd adds them at once)
 	Net.shared_changed.connect(_on_shared)
 
 
@@ -589,7 +591,7 @@ func _routed(info: Dictionary) -> void:
 	if not multiplayer.is_server():
 		return
 	var o = info.get("entity")
-	if not o is Node3D or not is_instance_valid(o):
+	if not is_instance_valid(o) or not o is Node3D:
 		return
 	stats["routed"] = int(stats.get("routed", 0)) + 1
 	var from: Vector3 = info.get("from") if info.get("from") is Vector3 else o.global_position
@@ -597,7 +599,7 @@ func _routed(info: Dictionary) -> void:
 		if not u.get("crew", []).has(o):
 			continue
 		var car = u.get("node")
-		if car is Node3D and is_instance_valid(car):
+		if is_instance_valid(car) and car is Node3D:      # (item 673: a wreck already cleared away is freed: test that first)
 			var away: Vector3 = car.global_position - from
 			away.y = 0.0
 			if away.length() > 4.0 and o.global_position.distance_to(car.global_position) < 20.0:
@@ -1834,6 +1836,8 @@ func _process(delta: float) -> void:
 	if _parts_tick <= 0.0:
 		_parts_tick = 0.5
 		_clear_parts()
+	elif fight_on and not break_parts and get_tree().get_node_count_in_group("debris") > int(_pileup("parts_most", 24.0)):
+		_clear_parts()      # (item 673: the cap is kept every frame, so a burst between ticks never leaves 27 to 29)
 	if _busted != null and _busted.text != "" and Time.get_ticks_msec() >= _busted_until:
 		_busted.text = ""
 	if _court != null:
