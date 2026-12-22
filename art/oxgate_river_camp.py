@@ -16,13 +16,14 @@ import os
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "lib"))
-from oc_home import Home, door, win
+from oc_painter_homes import PaintedHome, door, win
 
-h = Home("oxgate_river_camp", {
-    "siding": "#7f9384", "siding_line": "#65786b", "trim": "#e3dcc6", "roof": "#8a5a44", "door": "#c4923a", "post": "#4e443a",
+h = PaintedHome("oxgate_river_camp", {
+    "siding": "#7f9384", "trim": "#e3dcc6", "roof": "#8a5a44", "door": "#c4923a", "post": "#4e443a",
     "patch": "#a8a08c", "boat": "#6f7f6a", "mark": "#d8d2be", "screen": "#4a514e", "floor": "#a07c50", "plaster": "#c9a878",
-    "plaster_b": "#d9d6c4", "sofa": "#5d6b52", "blanket": "#a8552f",
-})
+    "plaster_b": "#d9d6c4", "sofa": "#5d6b52", "blanket": "#a8552f", "rug": "#6f7d52",
+}, {"siding": ("battens", 0.4), "patch": ("battens", 0.4), "roof": ("seams", 0.5), "plaster": ("room", "board"), "plaster_b": ("room", "paint"), "post": "wood",
+    "boat": "wood", "timber": "wood", "mark": "plain"}, tint="siding", seed=1951, size=1024)
 FY = h.floor_y = 2.6
 CL = FY + 2.5
 W, E, N, S = -3.7, 3.7, -4.9, 3.6
@@ -32,13 +33,13 @@ PKX, PK = -0.9, CL + 1.55                                       # the ridge, off
 # ---- what holds it up -------------------------------------------------------------------------------------------------
 for x in (-3.45, 0.0, 3.45):
     for z in (-7.25, -4.7, -0.7, 3.35):
-        h.post(x, z, 0.12, FY - 0.45, 0.3, "post")
+        h.b(x - 0.15, x + 0.15, 0.12, FY - 0.45, z - 0.15, z + 0.15, "post", far=x != 0 and z in (-7.25, 3.35))
         h.b(x - 0.32, x + 0.32, -0.5, 0.14, z - 0.32, z + 0.32, "concrete")
 for z in (-7.25, -4.7, -0.7, 3.35):
     h.b(W, E, FY - 0.45, FY - 0.2, z - 0.1, z + 0.1, "post")
-h.b(W, E, FY - 0.2, FY, PN, S, "deck")
-for i in range(9):
-    h.b(W + 0.05, E - 0.05, FY - 0.4, FY - 0.2, PN + 0.7 + i * 1.2 - 0.03, PN + 0.7 + i * 1.2 + 0.03, "timber", solid=False)
+h.b(W, E, FY - 0.2, FY, PN, S, "deck", far=True)
+for i in range(4):
+    h.b(W + 0.05, E - 0.05, FY - 0.4, FY - 0.2, PN + 1.4 + i * 2.6 - 0.04, PN + 1.4 + i * 2.6 + 0.04, "timber", solid=False)
 for a, c in (((-3.45, 0.4, -4.7), (-3.45, 2.1, -0.7)), ((-3.45, 2.1, -4.7), (-3.45, 0.4, -0.7)), ((-3.45, 0.4, 3.35), (0.0, 2.1, 3.35))):
     h.stick(a, c, 0.06, 0.16, "timber")
 h.sheet("z", -3.5, -3.4, [(-4.7, 0.3), (-0.7, 0.3), (-0.7, 2.1), (-4.7, 2.1)], "timber", solid=True, seen=False)
@@ -52,55 +53,46 @@ h.floor(-0.6, 1.6, 0, S - 0.1, FY, "lino")
 h.floor(1.6, E - 0.1, 0, S - 0.1, FY, "floor", boards="z")
 T = 0.16
 h.wall("x", S - T / 2, 1, W, E, FY - 0.25, CL, [win(-2.3, 1.3, FY + 0.95, FY + 2.0, lights=2, hung=False), win(0.45, 0.6, FY + 1.4, FY + 2.0, hung=False),
-       win(2.7, 0.8, FY + 0.85, FY + 2.0)], thick=T, battens=0.62)
-h.wall("x", N + T / 2, -1, W, E, FY - 0.25, CL, [door(-1.5, 1.5, FY, FY + 2.2), win(1.7, 2.1, FY + 0.95, FY + 2.05, lights=3, hung=False)], thick=T, battens=0.62)
-h.wall("z", E - T / 2, 1, N + T, S - T, FY - 0.25, CL, [door(-0.75, 1.1, leaf=1), win(-3.1, 1.0, FY + 1.1, FY + 2.0, hung=False, lights=2), win(1.9, 0.8, FY + 0.95, FY + 2.0)], thick=T, battens=0.62)
-h.wall("z", W + T / 2, -1, N + T, S - T, FY - 0.25, CL, [win(-3.6, 1.1, FY + 0.85, FY + 2.0), win(1.6, 1.0, FY + 0.95, FY + 2.0)], thick=T, battens=0.62)
-h.b(W + 0.62 * 7.35, W + 0.62 * 9.3, FY + 0.05, FY + 0.7, S, S + 0.03, "patch", solid=False)      # a panel put back in another colour
-h.b(W - 0.03, W, FY - 0.2, FY + 1.15, -1.7, -0.5, "patch", solid=False)
-for x, z in ((W, S), (E, S), (E, N), (W, N)):
-    h.b(x - 0.08, x + 0.08, FY - 0.25, CL, z - 0.08, z + 0.08, "trim", solid=False)
+       win(2.7, 0.8, FY + 0.85, FY + 2.0)], thick=T, ends=0.1, marks=[(0.3, 1.5, FY + 0.02, FY + 0.75, "patch")])
+h.wall("x", N + T / 2, -1, W, E, FY - 0.25, CL, [door(-1.5, 1.5, FY, FY + 2.2), win(1.7, 2.1, FY + 0.95, FY + 2.05, lights=3, hung=False)], thick=T, ends=0.1)
+h.wall("z", E - T / 2, 1, N + T, S - T, FY - 0.25, CL, [door(-0.75, 1.1, leaf=1), win(-3.1, 1.0, FY + 1.1, FY + 2.0, hung=False, lights=2), win(1.9, 0.8, FY + 0.95, FY + 2.0)], thick=T, ends=0.1)
+h.wall("z", W + T / 2, -1, N + T, S - T, FY - 0.25, CL, [win(-3.6, 1.1, FY + 0.85, FY + 2.0), win(1.6, 1.0, FY + 0.95, FY + 2.0)], thick=T, ends=0.1, marks=[(-1.8, -0.6, FY - 0.24, FY + 1.15, "patch")])
 
 h.inner("x", 0, W + T, E - T, [(-2.4, 1.05), (0.45, 1.0), (2.75, 1.05)], top=CL)
 h.inner("z", -0.6, 0.06, S - T, top=CL)
 h.inner("z", 1.6, 0.06, S - T, top=CL)
-h.b(W, E, CL, CL + 0.12, N, S, "plaster_b")
+h.b(W + 0.05, E - 0.05, CL, CL + 0.09, N + 0.05, S - 0.05, "plaster_b")
 
 # ---- the roof, down over the landing on the east and out over the porch on the river ------------------------------------
 WE, EE = CL + 0.22, CL - 0.02
 top = [(W - 0.45, WE - 0.12), (PKX, PK), (E + 1.75, EE - 0.38)]
-h.roof("z", N - 0.25, S + 0.55, top, "roof", thick=0.12, seams=0.78, under="timber")
+h.roof("z", N - 0.25, S + 0.55, top, "roof", thick=0.12, under="timber")
 for z, o in ((S - T / 2, 1), (N + T / 2, -1)):
     f = lambda x: PK - 0.13 - (PK - EE + 0.38) * (x - PKX) / (E + 1.75 - PKX)
-    h.gable_end("x", z, o, [(W, CL), (E, CL), (E, f(E)), (PKX, PK - 0.13), (W, CL + 0.1)], thick=T, battens=0.62)
-h.put("x", PKX - 0.2, CL + 0.72, S + 0.01, 0.6, 0.4, 0.04, "dark")          # the vent in the front gable
-for i in range(4):
-    h.put("x", PKX - 0.2, CL + 0.58 + i * 0.1, S + 0.035, 0.56, 0.03, 0.04, "trim")
+    h.gable_end("x", z, o, [(W, CL), (E, CL), (E, f(E)), (PKX, PK - 0.13), (W, CL + 0.1)], thick=T)
+h.vent("x", PKX - 0.55, PKX + 0.15, CL + 0.5, CL + 0.95, S, 1)          # in the front gable
 h.round(-2.95, -2.0, [(CL, 0.13), (PK + 0.55, 0.13), (PK + 0.56, 0.2), (PK + 0.68, 0.2), (PK + 0.8, 0.0)], 8, "steel")
 
 # ---- the screened porch -------------------------------------------------------------------------------------------------
 h.floor(W, E, PN, N, FY, "deck", boards="x", line="post")
 PW = 1.0
-h.roof("x", W - 0.4, E + 0.3, [(PN - 0.45, FY + 2.12), (N + 0.02, CL + 0.12)], "roof", thick=0.1, seams=0.78, under="timber")
+h.roof("x", W - 0.4, E + 0.3, [(PN - 0.45, FY + 2.12), (N + 0.02, CL + 0.12)], "roof", thick=0.1, under="timber")
 for x in (W + 0.06, -1.85, 0.0, 1.85, E - 0.06):
-    h.post(x, PN + 0.06, FY, FY + 2.16, 0.12, "trim")
+    h.post(x, PN + 0.06, FY, FY + 2.1, 0.12, "trim")
 for x in (W + 0.06, E - 0.06):
     h.post(x, -6.2, FY, FY + 2.3, 0.12, "trim")
-h.b(W, E, FY + 2.1, FY + 2.22, PN, PN + 0.12, "trim", solid=False)
+h.b(W, E, FY + 1.98, FY + 2.08, PN, PN + 0.12, "trim", solid=False)
 h.b(W, E, FY + 0.72, FY + 0.8, PN, PN + 0.12, "trim", solid=False)
 h.b(W, E, FY, FY + 0.72, PN + 0.03, PN + 0.09, "siding")
 h.b(W, E, FY + 0.8, FY + 2.1, PN + 0.05, PN + 0.07, "screen", seen=False)
-for i in range(1, 12):                                          # the screen, as a few wires: it is looked through
-    x = W + i * (E - W) / 12
-    h.b(x - 0.008, x + 0.008, FY + 0.8, FY + 2.1, PN + 0.05, PN + 0.066, "screen", solid=False)
-for i in range(1, 4):
-    h.b(W, E, FY + 0.8 + i * 0.325 - 0.008, FY + 0.8 + i * 0.325 + 0.008, PN + 0.05, PN + 0.066, "screen", solid=False)
+for i in range(1, 8, 2):                                        # the screen is looked through: its frames only
+    x = W + i * (E - W) / 8
+    h.b(x - 0.015, x + 0.015, FY + 0.8, FY + 2.1, PN + 0.045, PN + 0.075, "screen", solid=False)
 h.b(E - 0.09, E - 0.03, FY, FY + 0.72, PN, N, "siding")
 h.b(E - 0.12, E, FY + 0.72, FY + 0.8, PN, N, "trim", solid=False)
 h.b(E - 0.07, E - 0.05, FY + 0.8, FY + 2.3, PN, N, "screen", seen=False)
-for i in range(1, 5):
-    z = PN + i * (N - PN) / 5
-    h.b(E - 0.07, E - 0.054, FY + 0.8, FY + 2.15, z - 0.008, z + 0.008, "screen", solid=False)
+z = (PN - 6.2) / 2
+h.b(E - 0.075, E - 0.045, FY + 0.8, FY + 2.15, z - 0.015, z + 0.015, "screen", solid=False)
 h.b(W + 0.03, W + 0.09, FY, FY + 0.72, PN, -6.26, "siding")     # the west end: a way out beside the house
 h.b(W, W + 0.12, FY + 0.72, FY + 0.8, PN, -6.26, "trim", solid=False)
 
@@ -139,9 +131,7 @@ h.b(0.42, 1.78, 1.15, 1.21, -6.78, -6.02, "white", solid=False)
 for x in (0.6, 1.6):
     h.b(x - 0.1, x + 0.1, 0, 0.3, -6.7, -6.1, "concrete")
 h.b(-3.2, -0.6, 0.0, 1.9, 2.55, 3.15, "siding")                 # a locker for tools, its doors a hand off the ground
-h.b(-1.92, -1.88, 0.12, 1.8, 3.15, 3.17, "dark", solid=False)
-for x in (-2.0, -1.8):
-    h.b(x - 0.02, x + 0.02, 0.9, 1.08, 3.15, 3.2, "steel", solid=False)
+h.door_on("x", 3.15, 1, -1.9, 1.8, 0.12, 1.8, "patch", "barn")
 for i, y in enumerate((1.1, 1.24, 1.38)):                       # poles hung along a beam
     h.stick((-3.3, FY - 0.55 - i * 0.07, 0.2 + i * 0.1), (0.4, FY - 0.55 - i * 0.07, 0.35 + i * 0.1), 0.03, 0.03, "timber")
 h.seen.lathe((2.6, 5.9), [(0.0, 0.32), (0.75, 0.32), (0.78, 0.3)], 10, h.mat("rust"))
@@ -156,7 +146,7 @@ h.table(0.9, -3.75, 1.5, 0.85, "SW", seat="cabinet")
 h.sofa(-0.4, -2.3, "W", 1.9)
 h.chair(-2.9, -3.15, "E")
 h.stove(-3.0, -2.0, "E", CL)
-h.b(-2.7, -0.9, FY + 0.021, FY + 0.03, -2.6, -1.3, "rug", solid=False)
+h.rug(-2.7, -0.9, -2.6, -1.3)
 h.shelves(-3.38, -4.35, "E", 0.8, 1.3)
 h.b(-0.1, 0.9, FY + 1.35, FY + 1.75, -0.1, -0.06, "timber", solid=False)     # a big fish on a board
 h.b(0.05, 0.6, FY + 1.47, FY + 1.63, -0.14, -0.1, "steel", solid=False)
@@ -178,6 +168,7 @@ h.b(-0.5, -0.1, FY + 0.75, FY + 0.79, -7.15, -6.8, "steel", solid=False)
 for x, z in ((0.3, -2.6), (-2.2, 1.6), (0.45, 1.6), (2.4, 1.0)):
     h.lamp(x, z, CL)
 
+h.eyes = [(4.0, 1.7, 13.0, 0.3, 2.8, 3.6), (-9, 1.7, -15, 0, 2.8, -6), (3.0, FY + 1.6, -0.6, -2, FY + 0.8, -4.5), (0.0, 1.7, 9, 0, 1.4, 0), (-1.0, FY + 1.6, 0.5, -3, FY + 0.5, 3), (3.3, FY + 1.6, 0.4, 2.7, FY + 0.7, 3)]
 h.done(
     "Oxgate river camp: a fishing camp on posts for the narrow lots at the water, 7.4 x 11.1 m under one off-centre rusted metal roof "
     "that runs down over the landing. Floor top 2.6: a car, a boat and a freezer under it, high water marked on a post. Outside stair to "
