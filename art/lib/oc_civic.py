@@ -81,3 +81,115 @@ def counter(t, x, z, y, w, h, d, front, top, over=0.2):
 
 def post(t, x, z, y0, y1, w, r, d=None, sides="SNEW"):
     t.box((x, (y0 + y1) / 2, z), (w, y1 - y0, d or w), r, sides=sides)
+
+
+def ordered(poly):
+    """A convex outline [(x, z)] the way round that walls read left to right from outside."""
+    area = sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(poly, poly[1:] + poly[:1]))
+    return list(poly) if area < 0 else list(poly)[::-1]
+
+
+def inset(poly, by):
+    """A convex outline moved `by` metres inward (negative: outward), edge by edge."""
+    poly = ordered(poly)
+    lines = []
+    for a, b in zip(poly, poly[1:] + poly[:1]):
+        dx, dz = b[0] - a[0], b[1] - a[1]
+        L = (dx * dx + dz * dz) ** 0.5
+        nx, nz = -dz / L, dx / L                                    # outward
+        lines.append(((a[0] - nx * by, a[1] - nz * by), (dx / L, dz / L)))
+    out = []
+    for (p, d), (q, e) in zip(lines[-1:] + lines[:-1], lines):
+        cross = d[0] * e[1] - d[1] * e[0]
+        k = ((q[0] - p[0]) * e[1] - (q[1] - p[1]) * e[0]) / cross
+        out.append((p[0] + d[0] * k, p[1] + d[1] * k))
+    return out
+
+
+def span(t, r, a, b, y0, y1, holes=(), u0=0.0, v0=None, light=None):
+    """A wall from a to b [(x, z), left to right as seen], less its holes [(metres along, width, sill, head)]."""
+    from oc_game import wall_pieces
+    L = ((b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2) ** 0.5
+    v0 = y0 if v0 is None else v0
+    for p0, p1, q0, q1 in wall_pieces(0.0, L, y0, y1, holes):
+        c, d = [(a[0] + (b[0] - a[0]) * p / L, a[1] + (b[1] - a[1]) * p / L) for p in (p0, p1)]
+        sh.shape(t, r, [(c[0], q0, c[1]), (d[0], q0, d[1]), (d[0], q1, d[1]), (c[0], q1, c[1])],
+                 [(u0 + p0, q0 - v0), (u0 + p1, q0 - v0), (u0 + p1, q1 - v0), (u0 + p0, q1 - v0)], light)
+
+
+def fan(t, r, poly, y, down=False, light=None):
+    """A flat convex floor, roof or ceiling; r laid in metres from the outline's north-west corner."""
+    x0, z0 = min(p[0] for p in poly), min(p[1] for p in poly)
+    poly = ordered(poly)
+    if down:
+        poly = poly[::-1]
+    for i in range(1, len(poly) - 1, 2):
+        pts = [poly[0]] + poly[i:i + 3]
+        sh.shape(t, r, [(p[0], y, p[1]) for p in pts], [(p[0] - x0, p[1] - z0) for p in pts], light)
+
+
+def prism(t, poly, y0, y1, side, top=None, under=None, v0=None, skip=(), whole=False):
+    """An upright convex block: its sides (a strip runs round it), its top and, if wanted, its underside."""
+    poly = ordered(poly)
+    u = 0.0
+    for i, (a, b) in enumerate(zip(poly, poly[1:] + poly[:1])):
+        L = ((b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2) ** 0.5
+        if i not in skip:
+            if whole:
+                sh.shape(t, side, [(a[0], y0, a[1]), (b[0], y0, b[1]), (b[0], y1, b[1]), (a[0], y1, a[1])],
+                         [(0, 0), (side.mw, 0), (side.mw, side.mh), (0, side.mh)])
+            else:
+                span(t, side, a, b, y0, y1, u0=u, v0=v0)
+        u += L
+    if top:
+        fan(t, top, poly, y1)
+    if under:
+        fan(t, under, poly, y0, down=True)
+
+
+def square(x, z, w, d):
+    return [(x - w / 2, z + d / 2), (x + w / 2, z + d / 2), (x + w / 2, z - d / 2), (x - w / 2, z - d / 2)]
+
+
+def arched(r, cx, y0, w, h, trim=LIME, lit=True, day=False, frame=BRONZE):
+    """A tall round-headed window in a stone arch with a keystone."""
+    x0, x1, half = cx - w / 2, cx + w / 2, w / 2
+    spring = y0 + h - half
+
+    def arch(g):
+        return (r.box(x0 - g, y0 - g, x1 + g, spring) + r.oval(cx, spring, half + g, half + g) * r.box(x0 - g - 0.1, spring, x1 + g + 0.1, y0 + h + g + 0.1)).clip(0, 1)
+    r.fill(trim, arch(0.3))
+    r.fill(trim, r.box(cx - 0.18, y0 + h, cx + 0.18, y0 + h + 0.5))
+    r.shade(arch(0.06), "#3a2c22", 0.55)
+    glass = arch(-0.02)
+    r.fill("#3d5766", glass)
+    r.light(r.poly([(x0, y0 + 0.5), (x0 + w * 0.7, y0 + h), (x0 + w, y0 + h), (x0, y0 + 0.9)]) * glass, "#bcd4e0", 0.55)
+    if day:
+        r.light(glass, "#e4f0f8", 0.55)
+    for k in (-1, 0, 1):
+        r.fill(frame, r.box(cx + k * w * 0.25 - 0.035, y0, cx + k * w * 0.25 + 0.035, y0 + h) * glass)
+    y = y0 + 0.7
+    while y < spring + 0.1:
+        r.fill(frame, r.box(x0, y - 0.035, x1, y + 0.035) * glass)
+        y += 0.7
+    r.fill(trim, r.box(x0 - 0.35, y0 - 0.25, x1 + 0.35, y0))
+    r.shade(r.box(x0 - 0.3, y0 - 0.5, x1 + 0.3, y0 - 0.25), "#3a2c22", 0.45)
+    if lit:
+        op.glows(r, x0, y0, x1, spring)
+
+
+def books(r, shelf=0.48):
+    """Shelves of spines."""
+    r.fill("#4c301a")
+    y = 0.12
+    while y + shelf < r.mh + 0.05:
+        x = 0.05
+        while x < r.mw - 0.1:
+            w = float(r.rng.uniform(0.07, 0.17))
+            h = float(r.rng.uniform(0.26, shelf - 0.09))
+            if r.rng.random() < 0.93:
+                r.fill(("#8f322c", "#315375", "#356144", "#b58636", "#6a4a6a", "#d8ccb0")[int(r.rng.integers(6))], r.box(x, y, x + w - 0.015, y + h))
+                r.light(r.box(x, y + h - 0.1, x + w - 0.015, y + h - 0.07), "#ffe9b0", 0.5)
+            x += w
+        r.fill("#8a6038", r.box(0, y - 0.07, r.mw, y))
+        y += shelf
