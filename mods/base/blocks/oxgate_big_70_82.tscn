@@ -21,6 +21,7 @@ title = "Walnut Street, Oxgate, Seventh to Eighth"
 ground_color = Color(0.36, 0.42, 0.27, 1)
 more = {"scatter": [{"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [8.5, 8.9], "kind": "tree", "count": 1, "area": [-20.1, -36.5, -19.9, -36.3], "gap": 0.5, "seed": 1060, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [11.5, 11.9], "kind": "tree", "count": 1, "area": [19.5, -34.3, 19.7, -34.1], "gap": 0.5, "seed": 1061, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [12.0, 12.4], "kind": "tree", "count": 1, "area": [0.5, 35.9, 0.7, 36.1], "gap": 0.5, "seed": 1062, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [7.5, 7.9], "kind": "tree", "count": 1, "area": [-20.9, 33.9, -20.7, 34.1], "gap": 0.5, "seed": 1063, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [8.5, 8.9], "kind": "tree", "count": 1, "area": [36.9, 10.4, 37.1, 10.6], "gap": 0.5, "seed": 1064, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [5.5, 5.9], "kind": "tree", "count": 1, "area": [-10.1, -42.4, -9.9, -42.2], "gap": 0.5, "seed": 1065, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [6.5, 6.9], "kind": "tree", "count": 1, "area": [28.3, -42.4, 28.5, -42.2], "gap": 0.5, "seed": 1066, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [7.5, 7.9], "kind": "tree", "count": 1, "area": [-15.1, 42.2, -14.9, 42.4], "gap": 0.5, "seed": 1067, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [6.0, 6.4], "kind": "tree", "count": 1, "area": [23.9, 42.2, 24.1, 42.4], "gap": 0.5, "seed": 1068, "clear": [], "anywhere": true}], "street_things": [["base:hydrant", -36.2, -42.4, 0]], "street_mix": false}
 metadata/_about = "A square of Oxgate's downtown (docs/towns/oxgate.md). Written by tools/make_oxgate_downtown.py: do not edit by hand."
+metadata/next_door = 24.0
 metadata/holds = [0, 8, 8, 0]
 metadata/alley = [[-45.0, 3.8], [-37.0, 3.8], [-31.0, 0.0], [31.0, 0.0], [37.0, -3.8], [45.0, -3.8]]
 
@@ -233,7 +234,7 @@ metadata/front = 8.4
 metadata/about = "5 flats, 6 doorbells"
 metadata/homes = 5
 
-[node name="Carriage2" parent="Buildings" instance=ExtResource("kit_carriage_house_painted_b")]
+[node name="Carriage2" parent="Buildings" instance=ExtResource("kit_carriage_house_painted")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.25, 0, -8.4)
 metadata/pad = "flats"
 metadata/height = 8.2

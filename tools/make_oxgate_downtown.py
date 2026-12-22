@@ -6,7 +6,7 @@ apart. What a drawing leaves open is one short table a piece below: which house,
 is in the shops. No two rows are alike, on purpose (walaby, 2026-12-22, on symmetry).
 
     python tools/make_oxgate_downtown.py        writes the squares and their checks: OXGATE_DOWNTOWN: PASS or FAIL
-    --break=lot | overlap | alley | cars | twin | row | door | cell | dark       made faults: each must FAIL, and nothing is written
+    --break=lot | overlap | alley | cars | twin | row | door | cell | dark | next       made faults: each must FAIL, and nothing is written
 
 tools/make_region.py puts new squares on the map: run it first, then this (a painting is chosen by what its neighbours wear). The names
 over the shops are art/oxgate_downtown_signs.py's, from the ROWS here. To add a piece: its squares in SQUARES, its table, and
@@ -30,6 +30,7 @@ OUT = os.path.join(HERE, "..", "mods", "base", "blocks")
 BREAK = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--break=")), "")
 LOT, KERB, KIT = M.LOT, M.KERB, M.KIT
 CARS_MOST = 6
+NEXT_DOOR = 24.0                                            # m: these lots are 19.5 m wide, so tools/oxgate_painted.py is to look this far for the house next door
 # Not painted yet, or not made: change the name here when a painter has finished one, and run this again.
 STAND_INS = {"park fence": "hedge",                         # wanted: an iron fence, about 5 m a piece
              "fire stair": None}                            # wanted: an outside stair for the rentals' side; none until then
@@ -306,6 +307,7 @@ def write(nm, q):
     o += ['', '[node name="%s" type="Node3D"]' % nm, 'script = ExtResource("block")', 'title = "%s Street, Oxgate, %s to %s"' % ((STREETS_Z[at[1]][0],) + STREETS_X[at[0]]), 'ground_color = %s' % M.GRASS,
           'more = ' + json.dumps({"scatter": trees, "street_things": q["things"], "street_mix": False}),
           'metadata/_about = "A square of Oxgate\'s downtown (docs/towns/oxgate.md). Written by tools/make_oxgate_downtown.py: do not edit by hand."',
+          *(['metadata/next_door = %s' % NEXT_DOOR] if at in BIG else []),
           'metadata/holds = %s' % holds, 'metadata/alley = %s' % json.dumps(q["alley"] or []), '', '[node name="Paint" type="Node3D" parent="."]', '']
     for n, x0, z0, x1, z1, c in q["paint"]:
         o += ['[node name="%s" type="Node3D" parent="Paint"]' % n, M.put("s", (x0 + x1) / 2, (z0 + z1) / 2), 'script = ExtResource("paint")', 'size = Vector2(%s, %s)' % (round(x1 - x0, 2), round(z1 - z0, 2)), 'color = %s' % c, '']
@@ -340,6 +342,28 @@ def box(g, x, z, f):
     lo, hi = oxgate_painted.model(g)["box"]
     a, b = {"s": ((lo[0], hi[0]), (lo[2], hi[2])), "n": ((-hi[0], -lo[0]), (-hi[2], -lo[2])), "e": ((lo[2], hi[2]), (-hi[0], -lo[0])), "w": ((-hi[2], -lo[2]), (lo[0], hi[0]))}[f]
     return x + a[0], z + b[0], x + a[1], z + b[1]
+
+
+def twins():
+    """Houses next door to or straight across from one that wears the same painting, as the scenes are on disk; and how many pairs were looked at."""
+    homes, out, pairs = [], [], 0
+    for nm, at in SQUARES.items():
+        for path, g, t, _ in oxgate_painted.buildings(oxgate_painted.read(nm)):
+            if path.startswith("Buildings/Home"):
+                homes.append((at[0] * 100 + t[9], at[1] * 100 + t[11], t[8] > 0, g, "%s %s" % (nm, path[10:])))
+    homes.sort()
+    if BREAK == "next":
+        i = next(i for i in range(1, len(homes)) if homes[i][0] - homes[i - 1][0] > 15 and homes[i][2] == homes[i - 1][2] and abs(homes[i][1] - homes[i - 1][1]) < 6)
+        homes[i] = homes[i][:3] + (homes[i - 1][3],) + homes[i][4:]
+    for i, a in enumerate(homes):
+        for b in homes[i + 1:]:
+            dx, dz = b[0] - a[0], b[1] - a[1]
+            faces = a[2] != b[2] and (dz > 0) == a[2] and abs(dz) < 55 and dx < 5
+            if faces or (a[2] == b[2] and dx < NEXT_DOOR and abs(dz) < 6):
+                pairs += 1
+                if a[3] == b[3]:
+                    out.append((a[4], b[4], a[3]))
+    return out, pairs
 
 
 def check():
@@ -443,6 +467,8 @@ def check():
             listed.pop("kit_victorian_frame_painted_far")
         dark = sorted(g for p in placed for g in (p, p + "_far") if not listed.get(g, {}).get("lit", {}).get("windows"))
         ok("every painting's windows are listed", not dark, "%d paintings, near and far" % len(placed) if not dark else "%s: run tools/make_painted_json.py --add" % dark)
+        same, pairs = twins()
+        ok("no house wears its neighbour's painting", not same and pairs, "%d pairs next door or straight across" % pairs if not same else "%s" % same[:4])
     print("OXGATE_DOWNTOWN: %s" % ("PASS (%d squares)" % len(SQUARES) if not bad else "FAIL (%s)" % "; ".join(sorted(set(bad)))))
     return not bad
 
