@@ -375,6 +375,40 @@ walaby's proposal (2026-12-20 21:56): bring the Wend south-west from Lowside and
 - Lowside itself is untouched, and the ferry meet keeps its river.
 - The drawing was checked by script, and no picture of it was looked at on the Mac.
 
+## The ground: terrain and water before anything else (2026-12-21; a study, nothing decided)
+
+walaby, 2026-12-21 21:39: "maybe the best place to start is with the terrain changes?" `python tools/plan_oxgate_ground.py --draw` lays item 777's Wend and second channel into the game's own height grid by the generator's rules.
+
+![Today, with bluffs, and with a valley](../../art/map/oxgate_ground.png)
+
+**The town stands about 30 m above the water, and the river has to lie at 0.** It comes down from Lowside, where it is at 0 already. Item 777 took the banks as 2 m above the water and did not read the heights. So the land must end in bluffs or slope down.
+
+| | A. Bluffs | B. Valley |
+|---|---|---|
+| The land beside the river | stands as it is, then drops about 30 m in one 100 m square | slopes down over 900 m, the generator's own rule for a river |
+| Built blocks lowered by over 1 m | none of 119 | 107 of 119, by up to 28 m; steepest, 6 m across a block |
+| Main at Water Street | 29 m, as today | 3 m |
+| Main at the highway | 32 m, as today | 32 m, as today |
+| Hospital's ambulance door | 32 m, as today | 21 m |
+| Main's bridge over the Wend | 370 m, level, 30 m up | 515 m, 11 m up, ramps at 1 in 20 |
+| Water Street's riverside | 70 m wide but climbs 29 m: a cliff, not a park | 36 m wide, climbs 3 m |
+| Viaduct Street and the highway's bridge | the bridge begins 115 m past the junction | the bridge begins at the junction itself |
+| The railway at 1 in 100 | within 4 m of the ground | 11 m of cutting or embankment |
+
+In between, a slope over 400 m is the worst of both: the flats, the old village and downtown would stand on ground falling up to 14 m across one block.
+
+**True of both**
+- **A road lies in the second channel.** `row_4_1` (z 6350) runs down its north arm for 850 to 920 m. One of them has to move.
+- **The hospital can be reached with any one of the ten road bridges shut**, from the north, east, south and west; the longest way round is 3.8 km more. But with Main shut at the first railroad, downtown reaches it only over bridges (4.5 km instead of 1.9), until Viaduct Street is built (3.5 km, no bridge).
+- **Item 777's railway is underground** nearly all the way from Union Station to Port Accord as drawn. It needs a new profile, not one lift.
+- The two parks with schools and the piece of the south strip that lie under the water (New Crucible row 362) are unchanged by this.
+
+**With bluffs only**: the 100 m grid cannot hold a 120 m channel by the highway (-6416, 6426), and leaves a bar of land across it. The north arm would have to move or widen there, which could be done together with the road.
+
+**Assumed**: a river's bed is every corner within 15 m of its true edge (for the channel that is the generator's own 75 m); roads climb to a bridge at 1 in 20; boats need item 777's 9 and 6 m, and a deck is 2 m deep.
+
+**Not checked**: none of this was generated or seen in the game. A block that is levelled keeps its own flat ground, which softens B's slopes and makes steps at its edges. The old river below Lowside, which 777 closes, is not refilled here. Water held higher by a dam was not studied.
+
 ## Open, for walaby
 
 1. Does draft 6 feel like the place, and a town that size.

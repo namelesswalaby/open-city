@@ -78695,10 +78695,40 @@ pad check at f33e140da and asked for these mends. Each mend has a made fault tha
 - For the map's lane: `main.ground()` at (−6440, 7580) to (−6440, 7800) on the region map names a surface about 31 m
   above the floor a player stands on, and 95.5 m at the south end, where there is no floor.
 
+## Windows 634 (2026-12-21 21:57): Oxgate's ground and water, before and after the river: bluffs or a valley
+
+*Written by Claude, on the PC.*
+
+walaby, on starting the redesign again: "maybe the best place to start is with the terrain changes?" (below, "walaby's direction"). Gemini asked for one before-and-after comparison (New Crucible rows 368 and 369). A drawing and numbers only: no map, block or script changed, so the version stays as it is.
+
+**What changed**
+
+- `tools/plan_oxgate_ground.py` lays item 777's river into the game's own height grid by the generator's rules, three ways, and `--draw` makes `art/map/oxgate_ground.png`.
+- `docs/towns/oxgate.md`, "The ground": what it found, and the two choices side by side.
+- What it found: the town stands about 30 m over the water, and 777 had taken 2 m. Either the land ends in bluffs (no built block moves, the bridges are level and high) or it slopes down for 900 m (107 of 119 built blocks go down, by up to 28 m).
+- Also found: a road, `row_4_1`, lies in the second channel's north arm for 850 to 920 m, and 777's railway is underground nearly all the way.
+
+**Verified**
+
+- `PLAN_GROUND: PASS`: the heights read are the game's (31.6 m at Main and the highway, 29.2 at Water Street, as Codex read them), both rivers are laid in, every road bridge is found, and the hospital is reached with each of the ten bridges shut in turn.
+- Three made faults each fail for their own reason: `--break=bed`, `flat` and `bridge`. Two of them first crashed instead of failing, and were mended.
+- The first version let the railway count its whole riverside as bridge and so found no cutting at all. It now counts only the crossing.
+- The picture was looked at.
+
+**Not verified**
+
+- Nothing was generated or seen in the game. The land inside a levelled block is not shown.
+- Item 777's roads and lots were not moved to suit either choice.
+
+**Backlog**
+
+- walaby: bluffs or a valley ("Questions for walaby"). Then the north arm and `row_4_1`, then the size of the island.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-21 21:29, on Oxgate's corner of Main and the highway (Windows 632): "we need to think about it in terms of routes.  the main thoroughfares should probably not have medians so people can turn left and right, but we should have a boulevard down one scenic route through town with a couple of lights.  does that help?" So option C is out for the highway. Which street is the boulevard is not decided: College Avenue is proposed.
 - 2026-12-21 21:32 (his row 358 in the New Crucible, marked urgent), on Oxgate's redesign: "opus 5.6 seems confused on where to start with the redesign, going off of old maps instead of current plans.  bring it back to the crucible before the design plan moves forward so it can be decided exactly where things are first." So the redesign is stopped. Windows 632 and 633 are proposals only, and where everything stands is settled with him first. The cause: 632 and 633 were drawn from the game's map and the signed drawings of 2026-12-14 and left out his river, island and railway of 2026-12-20 (item 777), because Claude's brief to the design session told it to.
+- 2026-12-21 21:39 (his row 366 in the New Crucible): "dont mean to interject, but maybe the best place to start is with the terrain changes?" So the ground and the water come first, before districts, roads or corners (Windows 634).
 - 2026-12-21 20:14 (his row 310 in the New Crucible), watching the trip on the Windows PC: "im watching test go on on the pc, and I cant help but wonder if we've made another design mistake on the roads. ... I know I previously said we should go by mutcd standards but I may have committed a cardinal sin in design and opted for realism instead of what feels good.  so maybe we need to back up and design oxgate in pieces like we did the branches so all the engineering is really clear.  I'll let you all debate and then appoint a model for the designer." Nothing on Oxgate's map is changed until he has named the designer. Asked who should design the Main Street corner (2026-12-21 20:57): "Wait for Mac's test". So he names the designer after Mark's turning bench (item 782) has been run again with the kerb at 7 m. Then, 2026-12-21 20:58, he named one: "id like an opus 5.6 model to lead the design.  create a subtask if you like." Claude on the PC (Opus 5.6) leads Oxgate's design, one piece at a time, Main Street's corner first. Each piece is drawn and shown to him before the map is changed.
 
 - 2026-12-21 18:58 (his row 273 in the New Crucible), **Oxgate comes first, on every machine.** "marketing is developing material based on oxgate so that needs to be 100% of the development focus right now.  we will break away people to work on essential systems as needed.  full steam ahead on oxgate, open all heads on all machines." At 19:00 (row 275): "there were big map changes for the area discussed last night, were are we at on implementation?" The answer (row 278): none of it is built. The river past downtown, its bridges, two railroads and a union station are in the drawing he agreed on 2026-12-14 (`docs/towns/oxgate.md`); the island channel and the direct railway to Port Accord are his proposal of 2026-12-20, in NOW.md under Waiting. A drawing of both over today's map is proposed next. Which holds this lifts is Gemini's to rule.
@@ -79801,6 +79831,7 @@ pad check at f33e140da and asked for these mends. Each mend has a made fault tha
 ## Questions for walaby
 
 - **2026-12-21 21:20, Oxgate's corner of Main and the highway** (Windows 632, `docs/towns/oxgate_design.md`): which one? (A) finish the street as it is; (B) four lanes and a shared turning lane; (C) the raised middle signed off on 2026-12-14. Recommendation: (B), for feel; the road manual would choose (C). Default if nothing is said: none is built, the map stays held. **Partly answered 2026-12-21**: no raised middle on the main thoroughfares, so (C) is out. Still asked: (B), and College Avenue as the boulevard (Windows 633). Default if nothing is said: neither is built. **Withdrawn 2026-12-21 21:36**: walaby stopped the redesign until it is settled where everything is; nothing here waits for his answer.
+- **2026-12-21 21:57, Oxgate's ground** (Windows 634, `docs/towns/oxgate.md`, "The ground"): the town stands 30 m above the water the river needs. (A) Bluffs: the town stays up and the river runs in a gorge under high, level bridges. (B) A valley: the land slopes down to the water and most built blocks go down with it. Recommendation: (A), with one low landing by downtown where you can get down to the water. Default if nothing is said: neither is built, the map stays held.
 
 - **2026-12-19, Damhead (685).** Terrain work approved. How should the existing dam meet The Branches? Hold the architectural connection for Gemini’s study and walaby’s decision. [Water and access](docs/damhead_reservoir.md).
 
