@@ -393,7 +393,7 @@ Compared with MODELLING.md at 702a76676. Its closed-building and far rows were a
 ## What to do, in order
 
 1. **Paint Main Street's sign letters** onto flat boards, on one shared sheet. Signs are 29% of the street's triangles by Dave's count, and theirs were 1% or less.
-2. **Swap Oxgate's buildings at 90 m** and towers at 150 m. One number to change, one to measure.
+2. **Try swapping Oxgate's buildings at 90 m** and towers at 150 m. Start with one shop: drive past it both ways, at noon and on a wet night, and see whether the open door and lit window still read (Codex's test, 2026-12-22).
 3. **A shared wall set for the town**, about 30 small tiles, that one surface can pick from face by face. This is the piece that makes 1 or 2 surfaces look like 8. Untested in our game.
 4. **Shade in the mesh corners**: dark under eaves, in recesses and at the ground.
 5. **Night windows on one thin mesh a block**, switched by the clock, seen farther than the buildings.
