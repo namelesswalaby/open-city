@@ -1,16 +1,16 @@
 {
-  "bytes": 472084,
-  "triangles_drawn": 3343,
+  "bytes": 543632,
+  "triangles_drawn": 3260,
   "surfaces_drawn": 3,
   "triangles_solid": 1388,
-  "vertices_drawn": 6717,
+  "vertices_drawn": 6552,
   "images": [
     {
       "size": [
         1024,
         1024
       ],
-      "png_bytes": 104347,
+      "png_bytes": 182994,
       "video_memory_rgba8_kb": 5461,
       "video_memory_bc1_kb": 683
     }
@@ -37,8 +37,8 @@
   "file": "mods/base/models/oxgate_river_camp.glb",
   "blender": "5.3.0",
   "notes": "Oxgate river camp: a fishing camp on posts for the narrow lots at the water, 7.4 x 11.1 m under one off-centre rusted metal roof that runs down over the landing. Floor top 2.6: a car, a boat and a freezer under it, high water marked on a post. Outside stair to the kitchen door on the east; a second down from the screened river porch. Walk-in: kitchen and sitting room, bedroom, bathroom, bunk room, porch. Road to +z, river to -z; zero on the ground in the middle.",
-  "triangles_outside": 2759,
-  "triangles_inside": 584,
+  "triangles_outside": 2716,
+  "triangles_inside": 544,
   "surfaces_outside": 2,
   "tinted": "siding",
   "size_m": [

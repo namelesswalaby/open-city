@@ -1,5 +1,5 @@
 {
-  "bytes": 67432,
+  "bytes": 68696,
   "triangles_drawn": 70,
   "surfaces_drawn": 1,
   "triangles_solid": 0,
@@ -10,7 +10,7 @@
         256,
         256
       ],
-      "png_bytes": 59837,
+      "png_bytes": 61103,
       "video_memory_rgba8_kb": 341,
       "video_memory_bc1_kb": 43
     }

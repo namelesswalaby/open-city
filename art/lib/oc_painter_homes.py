@@ -1826,7 +1826,7 @@ class Painting:
                 if m != j or not q[:, k].min() - 0.05 < p[0][k] < q[:, k].max() + 0.05:
                     continue
                 for end in (p[:, j].min(), p[:, j].max()):
-                    if 0.005 < abs(end - q[0][j]) < 0.3:
+                    if 0.005 < abs(end - q[0][j]) < 0.3 and np.abs(p[:, j] - q[0][j]).max() > 0.3:     # (never a narrow wall down to nothing)
                         p[np.abs(p[:, j] - end) < 1e-4, j] = q[0][j]
         rects = []
         for p, t in keep:
