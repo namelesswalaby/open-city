@@ -81357,8 +81357,27 @@ with only that switch), `--hints-break=both` turns both item-718 checks red (904
 **Not verified.** Only headless, so no picture of the handoff. The look in a window and on a pad is unchecked. Getting into the car
 is still checked only in a window, as before.
 
-**Version** 0.1.825.
+**Version.** 0.1.825. (Put in the form `tools/version_check.py` reads by Iteration 892.)
 
+## Iteration 892 (2026-12-22 14:52): `ahead`'s A7 figures are each route's own; the slow `heights` frames are the square's file read from disk (item 537, run 2)
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.826.
+
+**Changed.** Measurement only; no limit, budget or loading order changed.
+- `tools/ahead.gd`: Codex 901's fault mended. The heights line under each route now reports only that route. Before, it printed the run's running maximum (`snap_most_ms`) and running sums. Now the slowest snap is cleared at each route's start, and the worker figures (jobs begun, jobs taken, worker ms, waits, waited ms) are differences from that start. The worker's average is over jobs taken (`heights_reaped`, new in `core/city.gd`), not jobs begun. A figure with no sample prints `unknown`, never 0: the @30 routes print `unknown (none timed)`. A frame whose pieces were not logged now says `unknown (not logged)` instead of `?`.
+- `core/city.gd`: the `heights` build piece times its three parts and keeps the slowest per route: the square's baked file (`_square_file`, disk), the snap and job begun (`_heights_start`), and the models listed and asked for (`_models_want`).
+
+**Found.** Two full `ahead` runs on Mark, not alone (the other slots were running; load average 3.2 to 5.4 on 12 cores, so A7 frames are still affected by the busy machine):
+- Disk, square work and queue, separated. Over 22 routes, the main thread never waited for a worker (queue delay: none). The snap was at most 1.0 ms and the models list at most 0.3 ms. The worker took 7.5 to 14.4 ms a square, off the main thread.
+- **The one step over budget is the baked square file read on the main thread.** Every slow `heights` frame was the file: `country 50 @60` 15.8 ms, of which the file took 15.7 ms (base:walled_field (70, 56)); `city 95 @60` 12.5 ms, of which the file took 12.2 ms (open country (4, -7)). On other routes the file took 4.7 to 9.6 ms. So the sweep's `heights 13 (base:bungalows)` red was disk time, not height work.
+- The other A7 reds differ from run to run, as in Iteration 880: `solid` 16 to 26 ms, `ground` 22 to 40 ms (open country), `buildings` 11 ms (police_station), `street` up to 15 ms, and once `trees` 186 ms (city 95, open country). Run 1 failed 5 of 106 verdicts and run 2 failed 7 of 105.
+
+**Verified.** `load` PASS (`LOAD fixed=311`, exit 0) after each script change. `ahead` FAIL both times, as above: 5 of 106, then 7 of 105, all A7 (one was A7 street, 11.1 to 15 ms, swept rail).
+
+**Not verified.** `ahead` alone on a quiet machine: none was quiet. No correction was tried. The smallest one the evidence supports is reading the baked square file (`Baked.load_file`) on another thread and taking it at `heights 2`, as the models already are (item 38). That would take 5 to 16 ms out of the `heights` frame. It is not tried here, because one `ahead` run takes 14 minutes.
+
+**Backlog.** Item 537: next, read the baked square file on a worker (one piece), then `ahead` alone at 12 ms. `ground`/`solid` in open country (16 to 40 ms) and the one `trees` 186 ms frame are separate items.
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:50 when written, to Dave, on measuring the painted town: "if you need to test speed fly a helicopter thru it, seriously like this was already a test". Speed is judged by `--heliframes`, the same flight over the old street and the painted one, not by a camera standing still.

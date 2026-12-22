@@ -2135,10 +2135,18 @@ func _build_step(k: Vector2i) -> bool:
 	var more := false                # a piece that is not finished yet (the street, item 39): the same stage next time
 	match piece:
 		"heights":
+			var t_file := Time.get_ticks_usec()
 			if bake:
 				_square_file(k, b)   # the square's file, if it is kept and its stamp holds (core/baked.gd, F7): its heights taken from it (F5)
+			var t_start := Time.get_ticks_usec()
 			_heights_start(k)        # the shape of the land here, worked out on another thread (item 23) and kept for everything after
+			var t_models := Time.get_ticks_usec()
 			b["models"] = _models_want(k)    # and the models it will draw, read on another thread the first time (item 38; _models_waiting)
+			var t_end := Time.get_ticks_usec()
+			if t_end - t_file > int(float(stats.get("heights_piece_most_us", 0.0))):   # (item 537, run 2: the piece's slowest, by part)
+				stats["heights_piece_most_us"] = t_end - t_file
+				stats["heights_piece_most"] = "%s %s: square file (disk) %.1f ms, snap and job begun %.1f ms, models listed and asked for %.1f ms" % [
+					str(k), str(cell.get("block_id", "?")), (t_start - t_file) / 1000.0, (t_models - t_start) / 1000.0, (t_end - t_models) / 1000.0]
 		"heights 2":
 			_heights_finish(k)
 			if not heights_on_main:  # the ground's points made from them on another thread (F5), taken at "ground"
@@ -3662,6 +3670,7 @@ func _heights_reap(k: Vector2i, wait: bool) -> void:
 		cell["heights"] = job["out"]
 		cell.erase("heights_half")
 	stats["heights_job_ms"] = float(stats.get("heights_job_ms", 0.0)) + float(job.get("ms", 0.0))
+	stats["heights_reaped"] = int(stats.get("heights_reaped", 0)) + 1   # (item 537: the jobs heights_job_ms sums; "heights_jobs" counts those begun)
 
 
 ## No job is left running when the city goes (a script function still running on another
