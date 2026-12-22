@@ -100,7 +100,11 @@ class Home(Build):
             s0, s1 = max(s0, a), min(s1, b)
             near = [g for g in gaps if g[0] + g[1] / 2 > s0 and g[0] - g[1] / 2 < s1]
             for p0, p1, q0, q1 in wall_pieces(s0, s1, y0, y1, near):
-                self.put(along, (p0 + p1) / 2, (q0 + q1) / 2, at, p1 - p0, q1 - q0, thick, role, solid=True, faces={key: self.mat(skin)})
+                faces = {key: self.mat(skin)}
+                for end, side in ((abs(p0 - a) < 1e-4, "right" if along == "x" else "back"), (abs(p1 - b) < 1e-4, "left" if along == "x" else "front")):
+                    if end:
+                        faces[side] = self.mat(skin)                      # the wall's own end, seen at the corner
+                self.put(along, (p0 + p1) / 2, (q0 + q1) / 2, at, p1 - p0, q1 - q0, thick, role, solid=True, faces=faces)
         if lap:
             wide = [(o["mid"], o["w"] + 0.24 + (0.9 * o["w"] if o.get("shutters") else 0.0), o["y0"] - 0.1, o["y1"] + 0.16) for o in holes]
             y = (lap_from if lap_from is not None else y0) + lap

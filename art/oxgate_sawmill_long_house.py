@@ -51,7 +51,8 @@ def walls(along, face, out, a, b, inside, holes, top=C):
     key = ("front" if out > 0 else "back") if along == "x" else ("left" if out > 0 else "right")
     for s0, s1, role in (inside if isinstance(inside, list) else [(a, b, inside)]):
         for p0, p1, q0, q1 in wall_pieces(max(s0, a), min(s1, b), FY, BR, [g for g in gaps if g[0] + g[1] / 2 > s0 and g[0] - g[1] / 2 < s1]):
-            h.put(along, (p0 + p1) / 2, (q0 + q1) / 2, face - out * 0.11, p1 - p0, q1 - q0, 0.22, role, solid=True, faces={key: h.m["brick"]})
+            h.put(along, (p0 + p1) / 2, (q0 + q1) / 2, face - out * 0.11, p1 - p0, q1 - q0, 0.22, role, solid=True,
+                  faces=dict({key: h.m["brick"]}, **({"right": h.m["brick"]} if along == "x" and p0 == a else {}), **({"left": h.m["brick"]} if along == "x" and p1 == b else {})))
     wide = [(g[0], g[1] + 0.24, g[2] - 0.1, g[3]) for g in gaps]
     for k in range(1, 4):
         for p0, p1, q0, q1 in wall_pieces(a, b, FY + 0.2 * k - 0.01, FY + 0.2 * k + 0.01, wide):
