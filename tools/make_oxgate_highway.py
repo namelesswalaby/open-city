@@ -8,8 +8,9 @@ from its drawn box, so that it does not lie across two squares.
 
     python tools/make_oxgate_highway.py            writes the scenes, checks them, prints OXGATE_HIGHWAY: PASS or FAIL
     python tools/make_oxgate_highway.py --count    the same, and what each place costs (models, triangles, surfaces)
-    --break=shut | road | door | square | bays     made faults (nothing is written), each must FAIL:
-        a fence across a drive; a lamp where a wider highway goes; a crate in a doorway; a square somebody has; a car park too small
+    --break=shut | road | door | square | bays | lights     made faults (nothing is written), each must FAIL:
+        a fence across a drive; a lamp where a wider highway goes; a crate in a doorway; a square somebody has; a car park too small;
+        a painted building with no lit windows listed
 
 The highway stays as it is, two lanes (its width is walaby's open decision): every way in is paint that runs up to today's
 road, and nothing solid stands nearer its middle than CLEAR, the wide road's own edge in the drawing, so a wider one covers
@@ -18,7 +19,6 @@ some paint and touches nothing else.
 Not here, and why:
   Self-storage and the farm machinery dealer      each stands already at the town's north edge (oxgate_edge_n3 and _n2); their plots,
                                                   (-6655..-6520, 5400..5460) and (-6424..-6360, 6975..7060), are left as country
-  The lumber yard and the truck stop              still to come
 """
 import collections
 import json
@@ -110,7 +110,7 @@ PLACES = {
         "trees": [trees(OAKS, 2, (-6426, 6858, -6408, 6884), 8.0, 105, (8, 11)), trees(MIXED, 4, (-6357, 6862, -6352, 6940), 9.0, 106, (7, 10))]},
     "Used cars": {
         "piece": 3, "side": "w", "title": "Lyle Pugh's used cars on the highway, Oxgate",
-        "buildings": [("Office", "kit_used_car_office", -6494.5, 6638.2, "e", "#3b4a5e")],
+        "buildings": [("Office", "kit_used_car_office_painted", -6494.5, 6638.2, "e", "#3b4a5e")],
         "paint": [("Lot", "worn", -6505, 6570, -6474, 6624), ("BackRow", "gravel", -6530, 6570, -6505, 6624), ("Front", "asphalt", -6489.2, 6624, -6474, 6645),
                   ("Drive", "asphalt", -6474, 6608.4, HWY - ROAD, 6616), ("BehindHut", "dirt", -6518, 6624, -6501.4, 6647)],
         "bays": [("RowRoad", -6479.6, 6572.4, -6474.2, 6604.8), ("RowMiddle", -6496, 6574, -6490.6, 6611.8)],
@@ -556,7 +556,8 @@ def check_place(name, p):
     if not doors and not p.get("open"):                    # ("open": a stand, all counter and no room)
         bad.append("no door anyone can walk to")
     ROUTES[name] = {"squares": sorted({square_of(b[2], b[3]) for b in p["buildings"]} | {square_of(*a) for w in drives + rigs for a in w}), "buildings": [b[0] for b in p["buildings"]],
-                    "drives": [w for w in drives if len(w) > 2], "walks": sorted(walks), "trucks": rigs}
+                    "drives": [w for w in drives if len(w) > 2], "walks": sorted(walks), "trucks": rigs,
+                    "paving": [list(t[2:]) for t in p["paint"] if t[1] in DRIVEN] if rigs else []}
     return bad, len(spots), doors
 
 
