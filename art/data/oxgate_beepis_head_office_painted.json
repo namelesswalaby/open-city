@@ -1,0 +1,35 @@
+{
+  "bytes": 340152,
+  "triangles_drawn": 742,
+  "surfaces_drawn": 2,
+  "triangles_solid": 828,
+  "vertices_drawn": 1484,
+  "images": [
+    {
+      "size": [
+        1024,
+        1024
+      ],
+      "png_bytes": 228781,
+      "video_memory_rgba8_kb": 5461,
+      "video_memory_bc1_kb": 683
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_beepis_head_office_painted",
+  "file": "mods/base/models/oxgate_beepis_head_office_painted.glb",
+  "blender": "5.3.0",
+  "notes": "The painted Beepis head office and cereal museum. One role, `painted`, in its own colours: not for a block to tint. The rooms are a part of their own, `inside`. Same solid shape as oxgate_beepis_head_office."
+}

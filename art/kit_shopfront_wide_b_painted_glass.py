@@ -94,6 +94,10 @@ def build():
                       % tuple(M.SETS[(M.SETS.index("home") + i) % 3] for i in range(3)))
     M.write_lit(NAME, (s.w, s.h), *M.lit_of(p, type("L", (), {"lit_glass": windows, "lit": windows})(), True))
     print("OC_BUILD   outside %d, inside %d, glass %d" % (2 * k.inner, 2 * (len(k.quads) - k.inner), 2 * len(k.panes)))
+    M.clean()                                                # the far copy, made from the painted shop's own image
+    painted, parts = T.paint()
+    T.Skin = op.Skin
+    T.far(NAME + "_far", painted, parts)
 
 
 if __name__ == "__main__":

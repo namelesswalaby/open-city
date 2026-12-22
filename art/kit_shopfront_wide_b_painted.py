@@ -666,6 +666,28 @@ def sun_and_soot(q, n):
     return (1, 1, 1)
 
 
+def far(name, s, p):
+    """The same building from the end of the street, as the 20 m and 25 m shops have theirs (art/lib/oc_painter_main.py,
+    far_shop): pictures of this one on a plain box. The see-through shop's far copy is the same one under its own name."""
+    global Skin
+    import json
+    import oc_painter as op
+    import oc_painter_main as M
+    with open(PNG.replace("_sheet.png", "_lit.json"), encoding="utf-8") as f:
+        s.lit = next(iter(json.load(f)["models"].values()))["lit"]["windows"]
+    was, Skin = Skin, lambda sheet: M.Front(sheet, p, name, 30, 12.0)
+    M.NOW_GLASS = False
+    k = shape(s, p)
+    Skin = was
+    k.thin = set()                                           # (M.Front keeps a flag here, the plain bake a list)
+    op.Skin.bake(k, strength=0.58, inside=inside, tint_at=sun_and_soot)
+    for i, q in enumerate(k.quads[:k.inner]):                 # the back wall seen through the open door: dark, from out here
+        if max(v[2] for v in q[0]) < -14.0 and (q[0][1][0] - q[0][0][0]) > 0:
+            k.colours[i] = [c * 0.22 for c in k.colours[i]]
+    M.far_shop(k, name, 12.40, 13.53, M.rgb("#b0705a"), "Far version of %s." % name[:-4], jut=0.52, lip=0.7,
+               crest=[(-2.9, 2.9, 13.53, 14.05, -0.23, 0.15)])
+
+
 def build():
     import bpy
     import kit_shopfront_wide_b as today
@@ -679,6 +701,9 @@ def build():
     solid.name = "solid-colonly"
     export_painted(NAME, os.path.dirname(HERE), "Look test: the painted twin of kit_shopfront_wide_b. Two roles, `wall` to be tinted and `painted`, on one 512 x 896 image "
                    "painted by this script, shade baked in the corner colours. Same solid shape as today's model.")
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    s.lamps = []
+    far(NAME + "_far", s, p)
 
 
 if __name__ == "__main__":
