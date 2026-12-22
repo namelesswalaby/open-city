@@ -1,0 +1,107 @@
+{
+  "model": "oxgate_mill_church_hall",
+  "file": "mods/base/models/oxgate_mill_church_hall.glb",
+  "bytes": 586864,
+  "blender": "5.3.0",
+  "built": "2026-12-22",
+  "build_seconds": 0.12,
+  "triangles": 10402,
+  "size_m": [
+    26.822,
+    36.6,
+    11.25
+  ],
+  "roles": [
+    "bell",
+    "bin",
+    "boards",
+    "brick",
+    "chair",
+    "crate",
+    "curtain",
+    "door",
+    "earth",
+    "floor",
+    "frame",
+    "glass",
+    "greens",
+    "iron",
+    "lamp",
+    "line_paint",
+    "paving",
+    "plaster",
+    "roots",
+    "scenery",
+    "scenery_hill",
+    "shingle",
+    "sign_panel",
+    "stage",
+    "steel",
+    "stone",
+    "stucco",
+    "tile",
+    "timber",
+    "wood"
+  ],
+  "notes": "Oxgate north side: the Mill Street church hall and its yard, a lot of about 30 x 38 m. A parish hall of 1926: brown brick to the sills, stucco and dark timber over, one green shingle roof (8.5 m) whose west slope runs on over a low aisle and whose front gable is clipped. Step-free 1.8 m doors in a timber porch on Mill Street, left of the big window. Walkable inside: lobby, hall open to its trusses, stage (0.9 m, up a flight), washroom, chair store, kitchen with a hatch and its own yard door. The co-op's vegetable boxes, beds and hand cart; the bell of an older church on a frame. Blank sign boards (sign_panel).",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_mill_church_hall",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 8286,
+      "roles": [
+        "floor",
+        "tile",
+        "stone",
+        "paving",
+        "brick",
+        "plaster",
+        "stucco",
+        "glass",
+        "frame",
+        "timber",
+        "door",
+        "wood",
+        "boards",
+        "shingle",
+        "sign_panel",
+        "lamp",
+        "steel",
+        "iron",
+        "chair",
+        "curtain",
+        "crate",
+        "stage",
+        "scenery",
+        "scenery_hill",
+        "line_paint",
+        "greens",
+        "roots",
+        "earth",
+        "bell",
+        "bin"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2116,
+      "roles": [
+        "brick"
+      ]
+    }
+  ]
+}
