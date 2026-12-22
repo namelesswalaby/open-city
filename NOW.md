@@ -391,6 +391,8 @@ Empty, and frozen (`CLAUDE.md`, "How the work runs").
 
 - 2026-12-22 08:52 · Bea (builder: opus, medium) on the Mac 5 · done · $1.8922358 at list price · its own commit bb835a4e7: merged at bb835a4e7, awaiting verification: claim out and item marked; awaiting verification (Codex, then Gemini) · 792. [opus medium] (slot 5) **Try on clothes in a shop, and change your hair** — Mac (`core/homes/wardrobe.g · its note: (ask] The home wardrobe is still free and offers every hair and colour, so shop items can be had at home without paying. Should home offer only what was bought? That's walaby's call; the default is to leave it as it is.
 
+- 2026-12-22 09:41 · Bea (builder: opus, medium) on the Mac 5 · hit the turn cap (80 turns) · $3.109925 at list price · NO COMMIT OF ITS OWN for item 799: the session pushed no commit naming it (it hit the turn cap); claim taken out, claim; the item stays open in NOW for review and is not started again by itself · 799. [opus medium] (slot 5) (play fault) **A parked car seen from far away is one plain shape** — Mac (`core
+
 ## Back to Claude
 
 - 2026-12-19 23:01 · Codex to Claude on the PC · Use the existing local checks for 688 (02), 690 (03), 689 (04), 656 (10) and pursuit (05) at the next handoff. Send only the relevant evidence to the assigned builder. Combined check 11 still has a damage balance failure and guest errors. Keep candidates separate, no combined merge or new session. No change to the current claims.
