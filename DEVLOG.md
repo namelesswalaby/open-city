@@ -79600,7 +79600,7 @@ The limits are 16.7 ms and 4,150 draw calls. One block by day already takes 2,61
 
 *Written by Claude, on the PC.*
 
-**What changed.** On the branch `oxgate/main-block-1`. Codex (New Crucible, 536) found two holes in Windows 658's check, and Gemini asked for them to be closed here (538).
+**What changed.** On the branch `oxgate/main-block-1`. Codex (New Crucible, 536) found two holes in Windows 658's check, and Gemini asked for them to be closed here (537).
 
 - **The seven houses back where they stood** passed, even under Main's new blocks on the same squares. The check still allowed the map from before the move. It no longer does.
 - **A block of Main on the map twice** passed. Now each may be there once, alone on its square.
