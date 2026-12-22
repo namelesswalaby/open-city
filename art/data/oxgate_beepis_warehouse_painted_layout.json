@@ -1,0 +1,20 @@
+{"size": [1024, 1664], "pieces": [
+{"name": "warehouse clad wall", "rect": [0, 8, 1024, 582], "wrap": true, "metres": [16.0, 10.78]},
+{"name": "west lorry dock wall", "rect": [0, 608, 1024, 367], "wrap": true, "metres": [27.0, 10.78]},
+{"name": "office south wall", "rect": [8, 1072, 468, 226], "wrap": false, "metres": [18.0, 8.68]},
+{"name": "office west wall", "rect": [496, 1072, 468, 226], "wrap": false, "metres": [18.0, 8.68]},
+{"name": "blank sign panel", "rect": [440, 1544, 468, 40], "wrap": false, "metres": [26.0, 2.2]},
+{"name": "dock concrete apron", "rect": [0, 992, 1024, 58], "wrap": true, "metres": [18.0, 1.2]},
+{"name": "dispatch lobby wall", "rect": [568, 1320, 416, 89], "wrap": false, "metres": [17.32, 3.72]},
+{"name": "dispatch inside south", "rect": [568, 1432, 416, 89], "wrap": false, "metres": [17.32, 3.72]},
+{"name": "dispatch inside west", "rect": [8, 1544, 416, 89], "wrap": false, "metres": [17.32, 3.72]},
+{"name": "dispatch floor", "rect": [8, 1320, 208, 208], "wrap": false, "metres": [17.32, 17.32]},
+{"name": "dispatch ceiling", "rect": [408, 1320, 139, 139], "wrap": false, "metres": [17.32, 17.32]},
+{"name": "dispatch counter", "rect": [440, 1600, 196, 31], "wrap": false, "metres": [7.0, 1.1]},
+{"name": "warehouse tar roof", "rect": [232, 1320, 160, 160], "wrap": false, "metres": [32.0, 32.0]},
+{"name": "medium steel", "rect": [928, 1544, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "dark steel", "rect": [928, 1592, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "safety bollard yellow", "rect": [656, 1600, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "plain concrete", "rect": [720, 1600, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "counter laminate", "rect": [784, 1600, 48, 32], "wrap": false, "metres": [1.0, 0.7]}
+]}

@@ -4,7 +4,7 @@
 [ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
 [ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
 [ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
-[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_beepis_warehouse.glb" id="oxgate_beepis_warehouse"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_beepis_warehouse_painted.glb" id="oxgate_beepis_warehouse_painted"]
 
 [node name="oxgate_cereal_79_73" type="Node3D"]
 script = ExtResource("block")
@@ -25,7 +25,7 @@ color = Color(0.24, 0.24, 0.25, 1)
 
 [node name="Buildings" type="Node3D" parent="."]
 
-[node name="Warehouse" parent="Buildings" instance=ExtResource("oxgate_beepis_warehouse")]
+[node name="Warehouse" parent="Buildings" instance=ExtResource("oxgate_beepis_warehouse_painted")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.5, 0, 20.25)
 metadata/pad = false
 metadata/height = 10.2

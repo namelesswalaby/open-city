@@ -1,0 +1,17 @@
+{
+  "models": {
+    "oxgate_beepis_packaging_painted_far": {
+      "lit": {
+        "image": [1024, 1600],
+        "share": 0.6,
+        "lamp": "#ffd08a",
+        "power": 1.4,
+        "windows": [
+          [175, 134, 849, 371],
+          [303, 670, 721, 760],
+          [24, 1130, 1000, 1273]
+        ]
+      }
+    }
+  }
+}
