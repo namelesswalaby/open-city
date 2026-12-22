@@ -402,6 +402,7 @@ def vquad(t, r, a, b, y0, y1, whole=True):
 
 
 def model(t, p, st, far):
+    t.stretch = True                                                             # long tops as one face each
     top = PAR if far else PAR + 0.12
     front_door = () if far else ((0.6, 1.2, 0.0, 2.3),)
     back_door = () if far else ((4.4, 1.2, 0.0, 2.3),)
