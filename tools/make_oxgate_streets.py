@@ -22,7 +22,7 @@ To add streets: write a file (or a line in yours), run this, then tools/make_reg
 scene is made from all the files, so after a merge run both again and take what they write.
 
     python tools/make_oxgate_streets.py            writes the squares and checks them: OXGATE_STREETS: PASS or FAIL
-    --break=air | overlap | twin | drive | road | dark | wet | post | carry     made faults, each must FAIL (nothing is written)
+    --break=air | overlap | twin | drive | road | dark | wet | post | carry | mouth | corner | walk     made faults, each must FAIL (nothing is written)
     godot --headless --path . tools/oxgate_streets.tscn -- --solo --map=base:region      the same streets in the game
 """
 import glob
@@ -161,6 +161,13 @@ def streets():
     return out
 
 
+def region():
+    """The map as it is without our own lanes in it, which make_region.py puts there."""
+    R = json.load(open(REGION, encoding="utf-8"))
+    R["ways"] = [w for w in R["ways"] if not w["name"].startswith("oxgate_lane_")]
+    return R
+
+
 def corners(run):
     """The map's corners along a straight street."""
     (x0, z0), (x1, z1) = run[0], run[-1]
@@ -211,6 +218,12 @@ def meetings(all_):
                 if q not in o["run"]:
                     lead(o, m, q)
                 s["run"] = [q] + s["run"] if end == 0 else s["run"] + [q]
+    for s in lanes:                                         # an end within 19 m of a corner that a road of the map has a place at comes out there
+        for end in (0, -1):
+            for q in {tuple(p[:2]) for w in region()["ways"] if w["name"][:3] in ("row", "col") for p in w["run"]}:
+                p = s["run"][end]
+                if 0.2 < math.dist(p, q) < 19 and all(abs((v - 50) % 100) < 0.1 for v in q) and (abs(p[0] - q[0]) < 0.1 or abs(p[1] - q[1]) < 0.1):
+                    s["run"][end] = q
     held = {q for s in all_ if s["kind"] == "street" for q in corners(s["run"])}
     for s in lanes:                                         # the map's places are 20 to 150 m apart: the plan's line has them closer
         fixed = held | {q for o in lanes if o is not s for q in o["run"]} | {s["run"][0], s["run"][-1]}
@@ -245,19 +258,17 @@ def meetings(all_):
 
 TWICE = []
 STREETS = streets() if os.path.exists(os.path.join(DATA, "lots.json")) else []
-if BREAK == "air":
-    next(s for s in STREETS if s["kind"] == "street")["run"][0] = tuple(v + d for v, d in zip(next(s for s in STREETS if s["kind"] == "street")["run"][0], (0, -100)))
+if BREAK == "corner":                       # a street written ten metres short
+    s = next(s for s in STREETS if s["kind"] == "street")
+    s["run"][-1] = tuple(v + (a > v) * 10 - (a < v) * 10 for v, a in zip(s["run"][-1], s["run"][0]))
+if BREAK == "air":                          # a street that goes on past its end for no reason
+    s = next(s for s in STREETS if s["kind"] == "street")
+    s["run"][-1] = tuple(v + (v > a) * 100 - (v < a) * 100 for v, a in zip(s["run"][-1], s["run"][0]))
+    s.pop("stops", None)
 
 
 def name_of(k):
     return PRE + "%d_%d" % (-k[0], k[1])
-
-
-def region():
-    """The map as it is without our own lanes in it, which make_region.py puts there."""
-    R = json.load(open(REGION, encoding="utf-8"))
-    R["ways"] = [w for w in R["ways"] if not w["name"].startswith("oxgate_lane_")]
-    return R
 
 
 def keep_lots():
@@ -381,8 +392,9 @@ def build():
                     d_mid = a + da + (w1 + 0.7 + 1.4 if near_left else w0 - 0.7 - 1.4)
                     way = [at(d_mid - 1.4, kerb), at(d_mid + 1.4, kerb), at(d_mid + 1.4, b + 6.5), at(d_mid - 1.4, b + 6.5)]
                     path = [at(a + da + w0, kerb + 1), at(a + da + w1, kerb + 1), at(a + da + w1, b), at(a + da + w0, b)]
+                    walks = [strip([at(a + da + hand * d, kerb + 1), at(a + da + hand * d, kerb - 1.5)], 0.7)[0] for d in DOORS[m] + [q[0] for q in ASIDE.get(m, [])]]
                     own = ("road " + street,)
-                    if ground.hit(q) or ground.hit([at(d_mid - 1.6, kerb - 1.5), at(d_mid + 1.6, kerb - 1.5)] + way[2:], but=own) or ground.hit(path, 0.3, but=own) or any(square_of(*p) in others for p in way):
+                    if ground.hit(q) or ground.hit([at(d_mid - 1.6, kerb - 1.5), at(d_mid + 1.6, kerb - 1.5)] + way[2:], but=own) or ground.hit(path, 0.3, but=own) or any(ground.hit(q, but=own) for q in walks) or any(square_of(*p) in others for p in way):
                         continue
                     done = (m, g, c, a + da, b, d_mid, way)
                     break
@@ -496,6 +508,10 @@ def squares(homes, others):
     return sorted(k for k in out if k not in others)
 
 
+WIDE_ROAD, LANE_HALF = 44.5, 4.2                            # in a square, where a sidewalk ends at a road of the map (5.5 m from its middle); half a lane's mouth
+on_line = lambda p, a, b: min(a[0], b[0]) - 1 <= p[0] <= max(a[0], b[0]) + 1 and min(a[1], b[1]) - 1 <= p[1] <= max(a[1], b[1]) + 1
+
+
 def scene(k, homes, dead, coarse=False):
     ox, oz, rnd = k[0] * CELL, k[1] * CELL, random.Random(name_of(k))
     sides, mine = sides_of(k), lambda p: square_of(*p) == k
@@ -513,10 +529,25 @@ def scene(k, homes, dead, coarse=False):
         lo, hi = -PAVE_OUT if e[0] in sides else -50.0, PAVE_OUT if e[1] in sides else 50.0
         for n, far in ((0, -1), (1, 1)):                    # (a road of the map across its end: only as far as that road's own edge)
             p = {"w": (ox - 50, oz + far * 50), "e": (ox + 50, oz + far * 50), "n": (ox + far * 50, oz - 50), "s": (ox + far * 50, oz + 50)}[d]
-            if e[n] not in sides and any(abs(p[1] - 7950) < 1 and w["name"] == "row_5_1" for w in WAYS):
-                lo, hi = (-44.5, hi) if n == 0 else (lo, 44.5)
+            if e[n] not in sides and any(on_line(p, a, b) for w in WAYS if w["name"][:3] in ("row", "col") for a, b in zip(w["run"], w["run"][1:])) and BREAK != "mouth":
+                lo, hi = (-WIDE_ROAD, hi) if n == 0 else (lo, WIDE_ROAD)
         r = {"w": (-PAVE_OUT, lo, -PAVE_IN, hi), "e": (PAVE_IN, lo, PAVE_OUT, hi), "n": (lo, -PAVE_OUT, hi, -PAVE_IN), "s": (lo, PAVE_IN, hi, PAVE_OUT)}[d]
-        lay("Sidewalk" + d.upper(), box(r[0] + ox, r[1] + oz, r[2] + ox, r[3] + oz), PAVEMENT)
+        v = 1 if d in "we" else 0                           # which way it runs; it stops on both sides of a lane that comes out across it
+        cuts = []
+        for l in STREETS if BREAK != "mouth" else ():
+            for a, b in zip(l["run"], l["run"][1:]) if l["kind"] == "lane" else ():
+                m = math.ceil(math.dist(a, b) / 0.5)
+                for t in range(m + 1):
+                    p = (a[0] + (b[0] - a[0]) * t / m - ox, a[1] + (b[1] - a[1]) * t / m - oz)
+                    if r[0] - LANE_HALF < p[0] < r[2] + LANE_HALF and r[1] - LANE_HALF < p[1] < r[3] + LANE_HALF:
+                        cuts.append((p[v] - LANE_HALF, p[v] + LANE_HALF))
+        at_ = lo
+        for c0, c1 in sorted(cuts) + [(hi, hi)]:
+            if c0 - at_ > 0.5:
+                q = [r[0], r[1], r[2], r[3]]
+                q[v], q[v + 2] = at_, c0
+                lay("Sidewalk" + d.upper(), box(q[0] + ox, q[1] + oz, q[2] + ox, q[3] + oz), PAVEMENT)
+            at_ = max(at_, c1)
     for n, x, z, _ in dead:
         r = lay("TurnRound", box(x - 9, z - 9, x + 9, z + 9), ASPHALT)
         if r:
@@ -716,10 +747,27 @@ def check():
         bad += ["%s: %s stands on its drive" % (what, o)] if o else []
         o = h["court"] and solid.hit(h["court"], 0.2)
         bad += ["%s: %s stands in its yard" % (what, o)] if o else []
+        for p, q in h["doors"]:
+            n = math.dist(p, q) or 1
+            far = (q[0] + (q[0] - p[0]) / n * 1.5, q[1] + (q[1] - p[1]) / n * 1.5)
+            bad += ["%s: a marker post stands in its front walk at (%.1f, %.1f)" % (what, *o) for o in stakes + ([far] if BREAK == "walk" and h is homes[0] else []) if math.dist(o, h["at"]) < 60 and meet(strip([p, far], 0.6)[0], box(o[0] - 0.1, o[1] - 0.1, o[0] + 0.1, o[1] + 0.1), 0.0)]
         for p, q in h["doors"]:                             # from its door to the street, half a metre each side
             o = solid.hit([(p[0] - 0.5, p[1] - 0.5), (p[0] + 0.5, p[1] - 0.5), (q[0] + 0.5, q[1] + 0.5), (q[0] - 0.5, q[1] + 0.5)] if abs(p[0] - q[0]) < abs(p[1] - q[1]) and p[1] < q[1] else strip([p, q], 0.5)[0], 0.6, but=(what,))
             bad += ["%s: %s stands before its door" % (what, o)] if o else []
         bad += ["%s and its twin at (%d, %d)" % (what, *o["at"]) for o in homes if o is not h and (o["glb"] == h["glb"] and math.dist(o["at"], h["at"]) < 24.9 or o["model"] == h["model"] and math.dist(o["at"], h["at"]) < 20.9)]
+    drawn = Ground()                                        # the roads as they are drawn
+    for w in WAYS:
+        for q in strip([p[:2] for p in w["run"]], 5.0) if w["name"][:3] in ("row", "col") else ():
+            drawn.add(q, w["name"])
+    for s in STREETS:
+        for q in strip(s["run"], 6.8 if s["kind"] == "street" else 3.4) if s["kind"] != "front" else ():
+            drawn.add(q, s["name"])
+    for k, (_, c) in made.items():
+        for n, p, _ in c["paint"]:
+            o = n.startswith("Sidewalk") and drawn.hit(box(p[0] + k[0] * CELL, p[1] + k[1] * CELL, p[2] + k[0] * CELL, p[3] + k[1] * CELL), -0.05)
+            bad += ["%s: a sidewalk lies on %s" % (name_of(k), o)] if o else []
+    bad += ["%s: its end (%.0f, %.0f) is not on a corner of the map, which lays a street from corner to corner: write its run to one, or make it a lane" % (s["name"], *p)
+            for s in STREETS if s["kind"] == "street" for p in (s["run"][0], s["run"][-1]) if any(abs((v - 50) % 100) > 0.1 for v in p)]
     for k, (t, c) in made.items():
         if len(c["paint"]) > PAINT_MOST or len(c["cars"]) > CARS_MOST:
             bad.append("%s: %d painted, %d cars" % (name_of(k), len(c["paint"]), len(c["cars"])))
