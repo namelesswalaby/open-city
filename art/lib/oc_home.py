@@ -227,7 +227,10 @@ def scraped(w, a, b, y0, y1, new, primer="#b9b4a6"):
     if w.x(b) < w.x(a):
         t = 1 - t
     r.fill(primer, m * (t + 0.30 * (edge - 0.5) > 0.0), 0.62)
-    r.fill(new, m * (t + 0.35 * (edge - 0.5) > 0.42), 0.80)
+    r.fill(new, m * (t + 0.35 * (edge - 0.5) > 0.42), 0.88)
+    f = (r.Y / 0.15) % 1.0                                                       # the boards show through both
+    r.shade(m * (1 - ramp(f, 0.06, 0.48)), SOOT, 0.5)
+    r.light(m * ramp(f, 0.62, 0.98), "#ffffff", 0.2)
 
 
 # ------------------------------------------------------------------ pieces
@@ -289,7 +292,10 @@ def rooms(s, st, p):
     if "bedroom" in st:
         r = p["bedroom"] = s.place(118, 108, 3.0, 2.75, name="bedroom wall")
         oh.papered(r, *st["bedroom"])
-        quilt(p.setdefault("bed", s.place(48, 64, 1.45, 2.0, name="bed from above")), st.get("quilt", ("#c9553f", "#e8d9b8", "#46627c", "#d9a13f")))
+        r = p["bedpaper"] = s.place(60, 108, 1.5, 2.75, name="bedroom paper")
+        oh.papered(r, *st["bedroom"][:3])
+        p["bed"] = s.place(48, 64, 1.45, 2.0, name="bed from above")
+        quilt(p["bed"], st.get("quilt", ("#c9553f", "#e8d9b8", "#46627c", "#d9a13f")))
     r = p["sofa"] = s.place(36, 26, 1.1, 0.8, name="sofa")
     r.fill(st["sofa"])
     r.mottle(0.12, 0.12, 0.18)
