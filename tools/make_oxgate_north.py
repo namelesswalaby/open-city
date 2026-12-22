@@ -19,7 +19,7 @@ The farm road (farm_town_link in tools/make_region.py) crossed Station Street wh
 two could not have met. bend() takes it through the corner at (-7150, 6850).
 
     python tools/make_oxgate_north.py       writes the squares and checks them: OXGATE_NORTH: PASS or FAIL
-    --break=air | overlap | door | drive | plain      made faults, each must FAIL (nothing is written)
+    --break=air | overlap | door | drive | plain | dark    made faults, each must FAIL (nothing is written)
 After it: tools/make_region.py, then tools/oxgate_painted.py with this tool's squares (--names prints them).
 """
 import json
@@ -80,6 +80,7 @@ SHOPS = [("ChurchHall", "oxgate_mill_church_hall", -7480.2, 6609.0, 90, 9.6),
          ("Grocer", "oxgate_second_corner_grocer", -7128.0, 6429.2, 0, 13.5), ("Barber", "oxgate_second_corner_barber", -7168.8, 6431.5, 0, 10.8),
          ("Cobbler", "oxgate_second_corner_cobbler", -7168.0, 6467.0, 90, 9.3), ("Tavern", "kit_corner_tavern", -7131.7, 6467.3, 180, 10.0),
          ("BinsGrocer", "kit_dumpster_pen", -7112.0, 6411.0, 90, 0), ("BinsTavern", "kit_dumpster_pen", -7117.0, 6483.0, 90, 0)]
+NO_WINDOWS = ("kit_shed", "kit_garage", "kit_bay_row", "kit_compost_bins", "kit_backyard", "kit_dumpster", "tree_")      # nothing here to light (kit_garage's one window has nobody behind it)
 DOOR_AT = {"ChurchHall": (-6.2, 16.2)}                      # a front door that is not in the middle: in the model's own metres (the shops' are on their corners)
 # car parks: (name, box, bays: (x, z, the way their mouth faces), the way in: its box, lamps [(x, z)], cars [(thing, x, z)])
 PARKS = [("ChurchLot", (-7542.0, 6586.0, -7499.0, 6632.0), [(-7522.0, 6589.2, 0), (-7522.0, 6606.4, 180), (-7522.0, 6628.8, 180)], (-7504.8, 6632.0, -7499.4, 6643.0), (-7540.0, 6612.0), [("base:sedan", -7529.6, 6589.2), ("base:pickup", -7518.8, 6628.8)]),
@@ -484,6 +485,13 @@ def check():
     laid = {n for _, c in made.values() for n, _, _ in c["paint"]}
     bad += ["%s has no drive painted" % h["street"] for n, h in enumerate(all_homes) if "Drive%d" % (n + 1) not in laid]
     texts = {k: t for k, (t, _) in made.items()}
+    # every building with windows lights them at night, near and far (mods/base/painted.json, written by tools/make_painted_json.py --add)
+    lit = {g for g, m in json.load(open(os.path.join(os.path.dirname(REGION), "..", "painted.json"), encoding="utf-8"))["models"].items() if m.get("lit", {}).get("windows")}
+    if BREAK == "dark":
+        lit.discard("oxgate_second_corner_grocer_far")      # one entry lost
+    for g in sorted({g for t in texts.values() for g, _ in P.MODEL.findall(t)}):
+        if not g.startswith(NO_WINDOWS):
+            bad += ["%s has no lit windows in painted.json: run tools/make_painted_json.py --add" % q for q in (g, g + "_far") if P.has(q) and q not in lit]
     for k, t in texts.items():
         used = {g for g, _ in P.MODEL.findall(t)}
         bad += ["%s: no such model as %s" % (name_of(k), g) for g in used if not P.has(g)]

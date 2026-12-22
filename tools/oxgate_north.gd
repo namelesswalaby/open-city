@@ -9,7 +9,8 @@ extends "res://tools/oxgate_main.gd"
 ##     godot --headless --path . tools/oxgate_north.tscn -- --solo --map=base:region
 ## --squares=72_64,71_64 for those only. Ends with OXGATE_NORTH_WALK: PASS or FAIL. To see it fail: --break=shut (a pane across
 ## the first house, N1 and N2), --break=post (a post in the first drive, N3), --break=arm (one road too many asked for, N4),
-## --break=foot (a post on the first pavement, N5).
+## --break=foot (a post on the first pavement, N5), --break=dark (the game forgets every window, N6).
+##   N6 every painted building with windows lights them at night, near and far.
 
 const ARMS := {Vector2i(-71, 64): 3, Vector2i(-73, 64): 3, Vector2i(-69, 64): 3, Vector2i(-73, 65): 2, Vector2i(-71, 65): 4, Vector2i(-69, 65): 2, Vector2i(-71, 69): 3}      # piece 1
 const ARMS_2 := {Vector2i(-73, 65): 4, Vector2i(-74, 65): 4, Vector2i(-75, 65): 3, Vector2i(-77, 65): 4, Vector2i(-78, 65): 3, Vector2i(-78, 66): 2, Vector2i(-77, 66): 3,
@@ -17,6 +18,7 @@ const ARMS_2 := {Vector2i(-73, 65): 4, Vector2i(-74, 65): 4, Vector2i(-75, 65): 
 const WALLS := {"ChurchHall": 16.4, "Grocer": 8.0, "Barber": 7.0, "Cobbler": 6.0, "Tavern": 5.0}       # from a shop's middle to its front wall
 ## A door in a corner, not in the front: the way in, place by place, in the shop's own metres (the grocer's is cut across his
 ## corner; a bar's faces the side, back in a porch).
+const NightGlass := preload("res://core/blocks/night_glass.gd")
 const CORNER_DOOR := {"Grocer": [[-9.9, 7.9], [-6.1, 4.1]], "Tavern": [[4.7, 7.0], [4.7, 3.85], [2.4, 3.85]]}
 
 
@@ -52,6 +54,9 @@ func run() -> void:
 		await get_tree().physics_frame
 	for r in ["base:police", "base:pedestrians", "base:traffic"]:
 		Rules.set_value(r, 0)
+	if broke == "dark":                                          # the game forgets every window
+		NightGlass._read_painted()
+		NightGlass._painted_data.clear()
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--squares="):
 			only = Array(a.get_slice("=", 1).split(","))
@@ -135,6 +140,26 @@ func run() -> void:
 				if _goes(body, Basis.IDENTITY, Vector3(a.x, ya, a.z), Vector3(b.x, yb, b.z)) < 1.0:
 					var met := _met(body, Vector3(a.x, ya, a.z).lerp(Vector3(b.x, yb, b.z), minf(1.0, _goes(body, Basis.IDENTITY, Vector3(a.x, ya, a.z), Vector3(b.x, yb, b.z)) + 0.03)))
 					barred.append("%s (its way in at %.1f, from (%.1f, %.1f) to (%.1f, %.1f), by %s)" % [n.name, w[0], a.x, a.z, b.x, b.z, met])
+		# N6: every painted building with windows wears the night light, near and far (core/blocks/night_glass.gd)
+		var dark: Array = []
+		var shine := 0
+		for n: Node3D in fronts:
+			for mi: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
+				var model := str(n.scene_file_path).get_file().get_basename()
+				if n.has_node("Far") and (mi == n.get_node("Far") or n.get_node("Far").is_ancestor_of(mi)):
+					model += "_far"
+				if mi.mesh == null or (NightGlass.painted(model).get("lit", {}) as Dictionary).get("windows", []).is_empty() and broke != "dark":
+					dark.append(model)
+					continue
+				for s in mi.mesh.get_surface_count():
+					var m := mi.get_surface_override_material(s)
+					if m is ShaderMaterial and m.get_shader_parameter("lit_mask") != null:
+						shine += 1
+					elif m is ShaderMaterial and m.get_shader_parameter("image") != null:
+						dark.append(model)
+			if n.find_children("*", "MeshInstance3D", true, false).is_empty():
+				dark.append("%s has no mesh" % n.name)
+		_say(dark.is_empty() and (shine >= fronts.size() * 2 or fronts.is_empty()), "N6 %s: %d painted surfaces light at night, near and far, on %d buildings%s" % [nm, shine, fronts.size(), "" if dark.is_empty() else "; dark: " + ", ".join(dark.slice(0, 6))])
 		_say(shut.is_empty(), "N1 %s: %d of %d buildings walked into, the narrowest way in %.1f m%s" % [nm, fronts.size() - shut.size(), fronts.size(), narrowest, "" if shut.is_empty() else "; shut: " + ", ".join(shut)])
 		_say(barred.is_empty(), "N2 %s: a straight walk from the pavement to each door%s" % [nm, "" if barred.is_empty() else "; barred: " + ", ".join(barred)])
 		var stuck: Array = []
