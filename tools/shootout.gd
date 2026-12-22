@@ -19,7 +19,12 @@ extends Node
 ##    front stays until wreck_seen_secs (12 s for the check) and then goes; with nobody wanted one behind stays.
 ## S  Strays (item 488): twelve officers left behind near the player, the units forgotten: no more than
 ##    strays_most stay, and those who can fight count towards the rung's headcount (fewer units sent).
+##    Item 673: the peak of loose parts is the live pieces not yet queued for freeing, counted on every frame of
+##    Part A after the police's clean-up (this node is processed after it), and in the third second 5 pieces over
+##    parts_most are put down at once just after a half-second tick, with no hook fired (as a part from a cause no
+##    hook names): only the clean-up kept each frame holds them to parts_most.
 ## Made faults: --police-break=dead (B must FAIL), --lagrec-break=top (C must FAIL), --police-break=parts (A),
+##   --police-break=frametrim (A: the cap kept only each half second; the injected 5 over must show),
 ## --police-break=wrecks (W), --police-break=pileup (S).
 ## Ends with SHOOTOUT: PASS or FAIL (n).
 
@@ -30,10 +35,38 @@ var cops: Node
 var me: Node3D
 var failed := 0
 var steps_ceiling := 16.0
+var _sampling := false                 # (item 673: Part A's every-frame count of live loose parts)
+var _peak := 0
+var _inject := 0                       # (pieces over parts_most still to put down, once just after a tick)
+var _injected := 0
+
+
+## Item 673: run after the police's _process (a higher priority goes later), so the count is what the
+## clean-up left on this frame; then, if asked, the burst for the next frame's clean-up to meet.
+func _process(_delta: float) -> void:
+	if not _sampling:
+		return
+	var live := 0
+	for piece in get_tree().get_nodes_in_group("debris"):
+		if is_instance_valid(piece) and not piece.is_queued_for_deletion():
+			live += 1
+	_peak = maxi(_peak, live)
+	if _inject > 0 and bool(cops.get("fight_on")) and float(cops.get("_parts_tick")) > 0.4:
+		var most := int(cops.response.get("pileup", {}).get("parts_most", 24))
+		var n := maxi(most + _inject - live, _inject)
+		for i in n:
+			var piece := RigidBody3D.new()
+			piece.freeze = true
+			piece.add_to_group("debris")
+			add_child(piece)
+			piece.global_position = me.global_position + Vector3(i * 0.3, -40.0, 0)
+		_injected = n
+		_inject = 0
 
 
 func run(m: Node) -> void:
 	main = m
+	process_priority = 100000              # (after the police script's _process: item 673)
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--shootout-steps="):
 			steps_ceiling = float(a.get_slice("=", 1))
@@ -107,18 +140,19 @@ func _part_a() -> void:
 	Hooks.on("vehicle_wrecked", func(_info): wrecked[0] += 1)
 	var part_seen := {}
 	var part_oldest := 0.0
-	var part_most := 0
+	_peak = 0
+	_sampling = true
 	for s in 30:
 		_heat()
 		_keep_alive()
+		if s == 2:
+			_inject = 5
 		if s >= 6 and s % 2 == 0 and _blast():
 			blasts += 1
 		for t in 4:
 			await _wait(0.25)
 			var now := Time.get_ticks_msec() / 1000.0
 			var pieces := get_tree().get_nodes_in_group("debris")
-			if t == 3:
-				part_most = maxi(part_most, pieces.size())      # (a second after a blast: the cap is kept each half second)
 			for piece in pieces:
 				var first := float(part_seen.get_or_add(piece.get_instance_id(), now))
 				part_oldest = maxf(part_oldest, now - first)
@@ -129,6 +163,10 @@ func _part_a() -> void:
 			most[k] = maxi(int(most.get(k, 0)), int(c[k]))
 		if s % 5 == 4:
 			print("SHOOTOUT A %2d s: %s" % [s + 1, c])
+	_sampling = false
+	var part_most := _peak
+	print("SHOOTOUT A put down %d loose pieces at once, no hook fired, just after a tick" % _injected)
+	_say(_injected >= 5, "the burst over parts_most was put down (%d)" % _injected)
 	var median: float = sys.median_ms()
 	print("SHOOTOUT A most: %s; units sent %d" % [most, int(cops.stats["units_spawned"])])
 	print("SHOOTOUT A step scripts: median %.2f ms, worst %.1f ms; %s" % [median, float(sys.worst["ms"]), sys.top_words(8)])

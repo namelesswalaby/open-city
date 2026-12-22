@@ -167,6 +167,7 @@ var strays: Array = []             # officers left behind by their vehicle: [npc
 var break_strays := OS.get_cmdline_user_args().has("--metropolice-break=strays")    # made fault (tools/metro_police.gd): a stray is cleared when its time is up, before a player's eyes, as before item 317
 var break_pileup := OS.get_cmdline_user_args().has("--police-break=pileup")    # made fault (tools/shootout.gd): strays neither counted nor capped, as before item 488
 var break_parts := OS.get_cmdline_user_args().has("--police-break=parts")      # made fault: loose parts keep their 25 s in a fight
+var break_frametrim := OS.get_cmdline_user_args().has("--police-break=frametrim")    # made fault (tools/shootout.gd, item 673): the cap kept only each half second, as before
 var break_wrecks := OS.get_cmdline_user_args().has("--police-break=wrecks")    # made fault: wrecks stay, as before item 488
 var _wrecked_at: Dictionary = {}   # instance id of a wrecked vehicle -> when it was first seen wrecked (host)
 var _parts_at: Dictionary = {}     # instance id of a loose part -> when it was first seen (every machine)
@@ -1836,7 +1837,7 @@ func _process(delta: float) -> void:
 	if _parts_tick <= 0.0:
 		_parts_tick = 0.5
 		_clear_parts()
-	elif fight_on and not break_parts and get_tree().get_node_count_in_group("debris") > int(_pileup("parts_most", 24.0)):
+	elif fight_on and not break_parts and not break_frametrim and get_tree().get_node_count_in_group("debris") > int(_pileup("parts_most", 24.0)):
 		_clear_parts()      # (item 673: the cap is kept every frame, so a burst between ticks never leaves 27 to 29)
 	if _busted != null and _busted.text != "" and Time.get_ticks_msec() >= _busted_until:
 		_busted.text = ""

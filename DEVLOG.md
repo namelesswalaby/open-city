@@ -80983,6 +80983,29 @@ Codex 849 sent Iteration 857 back: `tools/dodge.gd`'s 45 mph trials started ever
 
 **Backlog.** walaby to play it, as Iteration 857.
 
+## Iteration 871 (2026-12-22 13:36): the shootout's peak of loose parts is counted on every frame (item 673, run 2)
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.810 (unchanged: a check and a made fault changed, not the game).
+
+Codex 863 (on f780934e9): `tools/shootout.gd` took its "at most N at once" from only the fourth quarter-second sample of each second. The old code passed with 29, 24, 24, 24, and so did a disabled frame trim on debris that no hook announces.
+
+**What changed.**
+- `tools/shootout.gd`, check `shootout` (stricter). The node now runs after the police script each frame (`process_priority` 100000). On every frame of Part A it counts the live `debris` pieces that are not yet queued for freeing, and the peak of that count is "at most N at once". In the third second, just after a half-second tick (`_parts_tick` > 0.4, `fight_on`), it puts down enough frozen pieces at once to make 5 over `parts_most` (29 here). It fires no hook. Only the every-frame trim can hold that peak to 24. A new line requires the burst to have been put down.
+- `mods/base/scripts/police.gd`: a new made fault, `--police-break=frametrim`. With it, the cap is kept only on the half-second tick, as before item 673. Nothing else in the game changes. Added to the `shootout` break list in `tools/sweep.json`.
+
+**Verified** (three other headless copies were running beside these runs):
+- `load` PASS (fixed=311, roaming=77).
+- `shootout`: at most **24** at once with the 29 put down, the oldest 7.9 s, 12 blasts.
+- `--police-break=frametrim` alone FAILs the parts line: at most **29** at once (<= 24).
+- `--police-break=parts` alone FAILs it: at most 147, the oldest 28.2 s.
+- Both breaks were run alone through `tools/check.py --from` with a throwaway list.
+
+**Not verified.**
+- The `shootout` run without a fault ended FAIL (1) on a line this change does not touch: "the shootout is heavy: 12 blasts, 2 vehicles wrecked". That line wants 3. The `parts` run beside it wrecked 3 and passed that line, so the count of wrecked vehicles varies from run to run. A quiet run is owed. The timing lines named in the item (median, lag recorder, the 11.5 s wreck) have not been judged on a quiet machine: this run's median was 3.80 ms.
+
+**Backlog.** Unchanged: the varying "heavy" line goes back to Claudia.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:50 when written, to Dave, on measuring the painted town: "if you need to test speed fly a helicopter thru it, seriously like this was already a test". Speed is judged by `--heliframes`, the same flight over the old street and the painted one, not by a camera standing still.
