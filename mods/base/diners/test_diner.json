@@ -1,0 +1,44 @@
+{
+  "id": "test_diner",
+  "notes": "A diner served from data alone (item 791): the test place's (tools/meals_place.tscn), and the pattern for any diner. Read by mods/base/scripts/meals.gd, which serves every Node3D in the group 'diner_places' whose metadata 'diner' is this file's id. Places are in the place's own metres: its origin on the floor, -Z toward the counter. 'menu': each dish's price, where along the counter it is asked for ('at'), 'cook' seconds, 'bites' and 'bite_every' seconds, and its 'parts' drawn on the table (a 'box' size [x, y, z] or a 'disc' [radius, height], 'at' where it stands on the table top; 'eaten' 'xz' shrinks it across as it is eaten, 'y' down, gone at the last bite; 'after' is drawn only once it is all eaten). 'seats': where each is sat ('at', the seat's top; 'yaw' degrees, 0 looking toward -Z) and the table top in front of it ('table'). 'till' is the store the money goes to (core/economy.gd). Lines: %s the dish, %d the seat's number. Times are seconds.",
+  "counter": [0.0, 0.0, -1.2],
+  "order_reach": 1.4,
+  "voice": [0.0, 2.0, -1.8],
+  "ask": "Order %s (%s)",
+  "till": "town",
+  "away": 16.0,
+  "clear_after": 900.0,
+  "ticket": [0.97, 0.80, 0.25],
+  "menu": [
+    {"name": "Blue Plate", "price": 9, "at": [-0.7, 0.0, -1.2], "cook": 4.0, "bites": 4, "bite_every": 1.5, "parts": [
+      {"name": "Plate", "shape": "disc", "at": [0.0, 0.0, 0.0], "size": [0.13, 0.015], "colour": [0.95, 0.95, 0.92]},
+      {"name": "Meatloaf", "shape": "box", "at": [-0.03, 0.015, 0.0], "size": [0.10, 0.05, 0.06], "colour": [0.42, 0.20, 0.10], "eaten": "xz"},
+      {"name": "Mash", "shape": "disc", "at": [0.05, 0.015, 0.03], "size": [0.04, 0.035], "colour": [0.96, 0.92, 0.75], "eaten": "xz"},
+      {"name": "Fork", "shape": "box", "at": [0.0, 0.016, -0.06], "size": [0.14, 0.006, 0.015], "colour": [0.75, 0.75, 0.78], "after": true}
+    ]},
+    {"name": "Coffee", "price": 2, "at": [0.7, 0.0, -1.2], "cook": 2.0, "bites": 3, "bite_every": 1.5, "parts": [
+      {"name": "Saucer", "shape": "disc", "at": [0.0, 0.0, 0.0], "size": [0.07, 0.01], "colour": [0.95, 0.95, 0.92]},
+      {"name": "Mug", "shape": "disc", "at": [0.0, 0.01, 0.0], "size": [0.04, 0.09], "colour": [0.85, 0.30, 0.20]},
+      {"name": "Coffee", "shape": "disc", "at": [0.0, 0.098, 0.0], "size": [0.035, 0.004], "colour": [0.20, 0.11, 0.05], "eaten": "xz"}
+    ]}
+  ],
+  "seats": [
+    {"at": [-2.0, 0.45, 1.5], "yaw": 0, "table": [-2.0, 0.75, 1.0]},
+    {"at": [0.0, 0.45, 1.5], "yaw": 0, "table": [0.0, 0.75, 1.0]},
+    {"at": [2.0, 0.45, 1.5], "yaw": 0, "table": [2.0, 0.75, 1.0]},
+    {"at": [-2.0, 0.45, 3.5], "yaw": 0, "table": [-2.0, 0.75, 3.0]},
+    {"at": [0.0, 0.45, 3.5], "yaw": 0, "table": [0.0, 0.75, 3.0]},
+    {"at": [2.0, 0.45, 3.5], "yaw": 0, "table": [2.0, 0.75, 3.0]}
+  ],
+  "lines": {
+    "ordered": "One %s! Take seat %d, it'll be right out.",
+    "served": "%s for seat %d.",
+    "eating": "How's the %s? Same recipe since forever.",
+    "eaten": "That %s went fast. Leave the plate, hon.",
+    "busy": "Your %s's still coming to seat %d.",
+    "full": "Every seat's taken. Ask again when one frees up.",
+    "short": "%s is %s, and you're short. Come back with money.",
+    "left": "Seat %d walked out. Plate stays till close.",
+    "back": "Back at seat %d? Just as you left it."
+  }
+}

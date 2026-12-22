@@ -79640,6 +79640,41 @@ Codex, Crucible row 571, on f81c4c0e4: the lift verdicts read `height_at()` and 
 - The frozen fault is on the host only. The guest's bodies are checked, but no guest-side fault shows that part failing.
 
 **Backlog.** Item 793 merged again, awaiting verification (primary reader Codex, acceptance Gemini).
+## Iteration 805 (2026-12-22 09:20): order, sit and eat at any diner, and buy a drink at a bar, from data alone (item 791)
+
+*Written by Claudia, on the Mac.* Game version 0.1.773.
+
+For Oxgate (docs/towns/oxgate_slice.md, "What has to be made"). Built and proved in a test place of its own; placed on no map. No `region.json`, no block, no Oxgate file. Gully's is untouched: its keeper (`mods/base/scripts/gullys_meal.gd`) and `mods/base/diners/gullys.json` are as they were, and its check passes.
+
+**What changed.**
+
+- `mods/base/scripts/meals.gd`, new: serves every place but Gully's. A place is any Node3D in the group `diner_places` with the metadata `diner`, the id of a file in `mods/base/diners/` that has a `menu`. The file says the rest, in the place's own metres: the counter, the menu (each dish or drink: price, where along the counter it is asked for, cook time, bites or sips, and the parts drawn on the table, boxes and discs that shrink across as food is eaten or down as a drink is drunk, and what is left after), the seats and the table top in front of each, the till the money goes to, and the counter's words. Use at the counter: the price leaves the purse (the economy's one gate; with money off nothing moves), a free seat is held, the counter says so and a ticket goes on that seat's table. It is brought out after its cook time; sitting at that seat (core/seats.gd, fixed seats `fixed:meal:<place>:<n>`) it is eaten bite by bite, and the plate or glass stays. A full room or a short purse: the counter says so, and nothing is taken or promised. The host keeps every place's orders, one a player, in `Net.shared["meals"]`; every machine draws from it. A place's key is its id and where it stands, so two places of one chain are two places.
+- `mods/base/diners/test_diner.json` (a Blue Plate and a Coffee, six seats) and `test_bar.json` (a Pint of Lager and a Whisky, three stools at a shelf): the test place's, and the pattern for Oxgate's own. Their `notes` say every key.
+- `tools/meals_place.tscn`: the test place, a diner and a bar turned a quarter round. `tools/meals.gd` and `tools/meals.tscn`: the check, host and a guest. A new check `meals` in `tools/sweep.json`, with two made faults: `--meals-gullys-only` (no place but Gully's served, as before) and `--meals-free` (no money taken).
+
+**How a map file places it.** The PC, on `oxgate/town`, in the block's scene (`mods/base/blocks/<name>.tscn`), adds one node a place, on the floor in front of where the counter is to be, -Z toward the counter:
+
+    [node name="Diner" type="Node3D" parent="." groups=["diner_places"]]
+    transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, -4)
+    metadata/diner = "oxgate_diner"
+
+and writes `mods/base/diners/oxgate_diner.json` like `test_diner.json`, its counter, seats and tables measured against the model. A bar is the same with a bar's file. No map JSON and no script change are needed. The seats are where people sit: the chairs and stools themselves are the block's models.
+
+**Verified** (this Mac; logs in `.test/check/` and `.test/sweep_audit/`):
+- `load`: PASS, `LOAD fixed=311 roaming=77`, on the rebased build.
+- `gullys_meal`: PASS (Gully's own check), on the rebased build.
+- `meals`: PASS, three runs green in a row on the final code and once more after the rebase. The host: at the diner's counter the offer is "Order Blue Plate ($9)", and a step along "Order Coffee ($2)"; ordered, the purse 50 to 41, seat 1 held, the counter's words, the ticket on seat 1's table; served after 2.5 s, the meatloaf on seat 1's table; "Sit" offered on that seat and taken; eaten in 5.8 s, bites 4, 3, 2, 1, the plate and fork left. At the bar: "Buy a Pint of Lager ($6)", paid 41 to 35, stool 1, served by stool 1, sat there, drunk in 5.5 s, the glass left and the beer gone. With 3 in the purse a Whisky is refused in words ("Whisky is $8. Not on credit."), nothing taken, the pint as it was. The guest: at every change of the record, its own counter words and every part on every table the same as the record says, both places' meals seen eaten: `MEALS guest: PASS`.
+- Each made fault alone (`tools/sweep_audit.py breaks --only=meals`): `--meals-gullys-only` FAIL at D1 (no offer at the counter); `--meals-free` FAIL at D1 (the purse 50 to 50).
+- `mod_docs`: PASS.
+- Mended in the check before it was trusted: the test place first stood 8 m from the spawn, where a wall or the guest's own body pushed the player off the counter (red on 4 of 5 runs, good code and faults alike); it now finds an open, level patch by a shape query and the guest stands aside. The guest's comparison first raced the host's next change (1 false "not the same"); it now judges only a record the keeper has drawn.
+
+**Not verified.**
+- Nothing has been seen with a window: the food's and drinks' look, and the counter's words' size, are unjudged; a look is the PC's to judge.
+- A guest ordering for itself is not tested (the guest watches the host's meal). Two players at one place hold two seats in the code; untested.
+- Walking off and coming back (the `left` and `back` words, the table cleared after `clear_after`) is written as Gully's is, but not checked here; nor a full room at these places.
+- No lag. This keeper does not share the purse with the guest's HUD itself.
+
+**Backlog.** Item 791 merged, awaiting verification. For the PC on `oxgate/town`: a diner's and a bar's node and file as above.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
