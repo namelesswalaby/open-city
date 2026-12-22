@@ -253,6 +253,9 @@ def shape(sheet, p, name, deep, turn):
     k.west(DZ, z1, FL, H, -2.38, iw.uv(0, 0, 1.1, iw.mh))
     k.north(-2.38, -0.92, HEAD, H, DZ - 0.08, k.plaster())
     k.down(-2.32, -0.98, DZ - 0.08, DZ, HEAD, wood)
+    for x0_, x1_, x, f in ((-2.38, -2.32, -2.32, k.east), (-0.98, -0.92, -0.98, k.west)):
+        k.north(x0_, x1_, FL, HEAD, DZ - 0.08, wood)
+        f(DZ - 0.08, DZ, FL, HEAD, x, wood)
     iu = iw.uv()
     a, b = (-0.92, DZ - 0.08), (2.08, z1)
     k.shape4([(b[0], FL, b[1]), (a[0], FL, a[1]), (a[0], H, a[1]), (b[0], H, b[1])], [(iu[0], iu[1]), (iu[2], iu[1]), (iu[2], iu[3]), (iu[0], iu[3])])

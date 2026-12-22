@@ -927,10 +927,13 @@ class Front(Skin):
         super().quad(pts, uv, tint, role if role not in (None, "painted") else self.role)
         self.smalls.append(2 if self.thin else self.small)
 
+    def quad_uv(self, pts, corners, tint=1.0, role="painted"):
+        super().quad_uv(pts, corners, tint, self.role if role == "painted" else role)
+        self.smalls.append(2 if self.thin else self.small)
+
     def shape4(self, pts, uvs, tint=1.0):
         """Any four corners, each with its own place in the image (sheet pixels)."""
-        self.quad_uv(pts, [tuple(u) for u in uvs], tint, self.role)
-        self.smalls.append(2 if self.thin else self.small)
+        self.quad_uv(pts, [tuple(u) for u in uvs], tint)
 
     def on(self, role):
         """What the next faces are: "wall", "painted", or "room" (painted, and the first of them starts the inside)."""
@@ -1152,7 +1155,7 @@ class Front(Skin):
             self.box(cx - w / 2, cx + w / 2, y0 - 0.12, y1 + 0.12, N - 0.08, N, cream, "NUEWD", uvs={"N": flip(uv) if i % 2 else uv})
         self.small = False
 
-    def entry(self, left, right, back, face, high, head, d1, d2, trim, step="step", bulk=0.22, turned=(False, False), over=None, floor=True):
+    def entry(self, left, right, back, face, high, head, d1, d2, trim, step="step", bulk=0.22, turned=(False, False), over=None, floor=True, cheek2=None):
         """The way in: a shop window each side (their two ends along x), the glass that turns in between them to the door
         wall at `back`, the light over the door, the ceiling and the step."""
         a, b = left[1], right[0]
@@ -1165,6 +1168,7 @@ class Front(Skin):
             u1 = flip(d1.uv(0, 0, min(deep, d1.mw), d1.mh))
         if turned[1]:
             u2 = flip(d2.uv(max(0, d2.mw - deep), 0, d2.mw, d2.mh))
+        u2 = cheek2 or u2
         self.east(back, face, 0.08, high, a, u1, vs=(bulk,))
         self.west(back, face, 0.08, high, b, u2, vs=(bulk,))
         self.south(a, b, head, high, back, over or d1.uv(0.12, head - 0.08, min(d1.mw, 0.12 + b - a), d1.mh))
@@ -1186,7 +1190,11 @@ class Front(Skin):
         self.west(back, front, FL, high, a - lap, iw.uv(0, 0, c, iw.mh))
         self.east(back, front, FL, high, b + lap, iw.uv(0, 0, c, iw.mh))
         self.north(a - lap, b + lap, head, high, back - 0.08, self.plaster())
-        self.down(a, b, back - 0.08, back, head, self.p[wood].uv())
+        w = self.p[wood].uv()
+        self.down(a, b, back - 0.08, back, head, w)
+        for p, q, x, f in ((a - lap, a, a, self.east), (b, b + lap, b, self.west)):       # the frame either side of the way in
+            self.north(p, q, FL, head, back - 0.08, w)
+            f(back - 0.08, back, FL, head, x, w)
 
     def partition(self, x0, x1, top, z, gap, thick=0.18, wood="wood"):
         """The stockroom wall and its open doorway (middle, width, head)."""
@@ -1411,13 +1419,32 @@ def clean():
     bpy.ops.wm.read_factory_settings(use_empty=True)
 
 
+def ring(k, cx, cz, rows, angles, uv, tint=1.0, role="painted", turn=False):
+    """Something round about (cx, cz): rows = (radius, height) going up, angles in degrees (0 east, 90 south), one flat face
+    between each two. uv: one picture round the whole of it, or with turn the same picture on every face."""
+    u0, v0, u1, v1 = uv
+    angles = sorted(angles, reverse=True)                    # left to right as seen from outside
+    hs = [0.0]
+    for (r0, y0), (r1, y1) in zip(rows, rows[1:]):
+        hs.append(hs[-1] + math.hypot(r1 - r0, y1 - y0))
+    n = len(angles) - 1
+    for i in range(n):
+        p = [(math.cos(math.radians(q)), math.sin(math.radians(q))) for q in (angles[i], angles[i + 1])]
+        a, b = (u0, u1) if turn else (u0 + (u1 - u0) * i / n, u0 + (u1 - u0) * (i + 1) / n)
+        for ((r0, y0), (r1, y1)), h0, h1 in zip(zip(rows, rows[1:]), hs, hs[1:]):
+            va, vb = v0 + (v1 - v0) * h0 / hs[-1], v0 + (v1 - v0) * h1 / hs[-1]
+            pts = [(cx + p[0][0] * r0, y0, cz + p[0][1] * r0), (cx + p[1][0] * r0, y0, cz + p[1][1] * r0),
+                   (cx + p[1][0] * r1, y1, cz + p[1][1] * r1), (cx + p[0][0] * r1, y1, cz + p[0][1] * r1)]
+            k.quad_uv(pts, [(a, va), (b, va), (b, vb), (a, vb)], tint, role)
+
+
 def turn_over(k):
     """The same building with its side street on the other side: every face changes over, picture and shade and all."""
     k.quads = [([(-p[0], p[1], p[2]) for p in (pts[1], pts[0], pts[3], pts[2])], [uv[1], uv[0], uv[3], uv[2]], tint, role) for pts, uv, tint, role in k.quads]
     k.colours = [[c[1], c[0], c[3], c[2]] for c in k.colours]
 
 
-def far_shop(k, name, high, para, wall, notes, faces=1, crest=None, jut=0.35, lip=0.5, size=(256, 128), roof_name="roof", tops=None, mirror=False):
+def far_shop(k, name, high, para, wall, notes, faces=1, crest=None, jut=0.35, lip=0.5, size=(256, 128), roof_name="roof", tops=None, mirror=False, dome=None):
     """The same building from the end of the street: pictures of its own front, back and side on a plain box, the wall
     that stands up in front and the cornice as boxes of their own (a middle-of-the-lot tier, as the painter's far_model
     has, would lift the whole roof). faces: 2 for a corner, whose side street has a picture of its own."""
@@ -1457,7 +1484,7 @@ def far_shop(k, name, high, para, wall, notes, faces=1, crest=None, jut=0.35, li
     png = os.path.join(ROOT, ".test", name + "_sheet.png")
     s.save(png)
     m = Skin(s)
-    roof_, trim_, side_ = (a, 58, b, 2), (a, 82, b, 66), (a, size[1] - 2, b, 92)
+    roof_, trim_, side_ = (a, 44 if dome else 58, b, 2), (a, 82, b, 66), (a, size[1] - 2, b, 92)
 
     def part(uv, y0, y1):
         return (uv[0], uv[1] + (uv[3] - uv[1]) * y0 / para, uv[2], uv[1] + (uv[3] - uv[1]) * y1 / para)
@@ -1482,6 +1509,10 @@ def far_shop(k, name, high, para, wall, notes, faces=1, crest=None, jut=0.35, li
     if tops:
         tops(m, k, trim_)
     m.colours = [[np.ones(3)] * 4 for _ in m.quads]          # the shade is in the pictures already
+    if dome:                                                 # (its middle x, z from the front wall, colour, ((radius, height), ...))
+        s.px[48:60, x:] = rgb(dome[2])
+        s.save(png)
+        ring(m, dome[0], S + dome[1], dome[3], [45 * i for i in range(9)], (a, 57, b, 51))
     if mirror:
         turn_over(m)
     clean()
