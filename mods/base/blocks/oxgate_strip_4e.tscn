@@ -5,7 +5,7 @@
 [ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_bay_rows_6_painted.glb" id="kit_bay_rows_6_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_bay_rows_painted.glb" id="kit_bay_rows_painted"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_branch_bank.glb" id="kit_branch_bank"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_branch_bank_painted.glb" id="kit_branch_bank_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_roadside_diner_painted_b.glb" id="kit_roadside_diner_painted_b"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_shoe_outlet_painted.glb" id="kit_shoe_outlet_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_strip_mall_unit_b_painted.glb" id="kit_strip_mall_unit_b_painted"]
@@ -104,7 +104,7 @@ metadata/pad = "bays"
 metadata/height = 5.4
 metadata/walk_in = true
 
-[node name="OutBank" parent="Buildings" instance=ExtResource("kit_branch_bank")]
+[node name="OutBank" parent="Buildings" instance=ExtResource("kit_branch_bank_painted")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -14.8, 0, -7.5)
 metadata/pad = "outbank"
 metadata/height = 6.7

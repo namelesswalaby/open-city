@@ -9,7 +9,7 @@
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_strip_mall_unit_c_painted.glb" id="kit_strip_mall_unit_c_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_strip_mall_unit_d_painted.glb" id="kit_strip_mall_unit_d_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_strip_mall_unit_painted.glb" id="kit_strip_mall_unit_painted"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_tire_centre.glb" id="kit_tire_centre"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_tire_centre_painted.glb" id="kit_tire_centre_painted"]
 
 [node name="oxgate_mainsouth_a1" type="Node3D"]
 script = ExtResource("block")
@@ -64,7 +64,7 @@ metadata/pad = false
 metadata/height = 5.7
 metadata/walk_in = true
 
-[node name="TireCentre" parent="Buildings" instance=ExtResource("kit_tire_centre")]
+[node name="TireCentre" parent="Buildings" instance=ExtResource("kit_tire_centre_painted")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 43.0, 0, -10.0)
 metadata/pad = false
 metadata/height = 6.8

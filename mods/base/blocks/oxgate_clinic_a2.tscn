@@ -5,7 +5,7 @@
 [ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_bay_rows_6_painted.glb" id="kit_bay_rows_6_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_bay_rows_painted.glb" id="kit_bay_rows_painted"]
-[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_nursing_home.glb" id="oxgate_nursing_home"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_nursing_home_painted.glb" id="oxgate_nursing_home_painted"]
 
 [node name="oxgate_clinic_a2" type="Node3D"]
 script = ExtResource("block")
@@ -60,7 +60,7 @@ color = Color(0.553, 0.553, 0.533, 1)
 
 [node name="Buildings" type="Node3D" parent="."]
 
-[node name="NursingHome" parent="Buildings" instance=ExtResource("oxgate_nursing_home")]
+[node name="NursingHome" parent="Buildings" instance=ExtResource("oxgate_nursing_home_painted")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0, 13.0)
 metadata/pad = false
 metadata/height = 11.7

@@ -5,7 +5,7 @@
 [ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_bay_rows_6_painted.glb" id="kit_bay_rows_6_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_bay_rows_painted.glb" id="kit_bay_rows_painted"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_drugstore.glb" id="kit_drugstore"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_drugstore_painted.glb" id="kit_drugstore_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_roadside_diner_painted_b.glb" id="kit_roadside_diner_painted_b"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_strip_mall_unit_b_painted.glb" id="kit_strip_mall_unit_b_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_strip_mall_unit_c_painted.glb" id="kit_strip_mall_unit_c_painted"]
@@ -56,7 +56,7 @@ color = Color(0.36, 0.4, 0.26, 1)
 
 [node name="Buildings" type="Node3D" parent="."]
 
-[node name="Anchor" parent="Buildings" instance=ExtResource("kit_drugstore")]
+[node name="Anchor" parent="Buildings" instance=ExtResource("kit_drugstore_painted")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -27.0, 0, -21.0)
 metadata/pad = "anchor"
 metadata/height = 7.4

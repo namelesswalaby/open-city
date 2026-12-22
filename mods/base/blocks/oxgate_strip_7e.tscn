@@ -11,7 +11,7 @@
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_strip_mall_unit_c_painted.glb" id="kit_strip_mall_unit_c_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_strip_mall_unit_d_painted.glb" id="kit_strip_mall_unit_d_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_strip_mall_unit_painted.glb" id="kit_strip_mall_unit_painted"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_tire_centre.glb" id="kit_tire_centre"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_tire_centre_painted.glb" id="kit_tire_centre_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/oxgate_pylon_7e.glb" id="oxgate_pylon_7e"]
 
 [node name="oxgate_strip_7e" type="Node3D"]
@@ -56,7 +56,7 @@ color = Color(0.36, 0.4, 0.26, 1)
 
 [node name="Buildings" type="Node3D" parent="."]
 
-[node name="Anchor" parent="Buildings" instance=ExtResource("kit_tire_centre")]
+[node name="Anchor" parent="Buildings" instance=ExtResource("kit_tire_centre_painted")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 28.0, 0, -23.0)
 metadata/pad = "anchor"
 metadata/height = 6.8

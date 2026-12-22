@@ -570,8 +570,7 @@ def dressed():
     good = True
     for (row, side), table in DRESS.items():
         for label, (model, suffix, _) in table.items():
-            use = 'instance=ExtResource("%s")' % model
-            where = [os.path.basename(f)[:-5] for f in sorted(glob.glob(os.path.join(OUT, "*.tscn"))) for _ in range(open(f, encoding="utf-8").read().count(use))]
+            where = [os.path.basename(f)[:-5] for f in sorted(glob.glob(os.path.join(OUT, "*.tscn"))) for g in re.findall(r'instance=ExtResource\("([^"]+)"\)', open(f, encoding="utf-8").read()) if oxgate_painted.kit_of(g) == model]
             text = open(os.path.join(OUT, block_name(row, side) + ".tscn"), encoding="utf-8").read()
             at = {n: t for n, t in re.findall(r'\[node name="(%s(?:%s)?)" parent="Buildings"[^\n]*\ntransform = ([^\n]*)' % (label, suffix), text)}
             one = where == [block_name(row, side)] and len(at) == 2 and len(set(at.values())) == 1
