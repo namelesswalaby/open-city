@@ -4,7 +4,7 @@ What old city games really spent, read from copies walaby owns, on 2026-12-22. I
 
 Files were read where they sit, in memory. Nothing was copied, converted or added to the project, no lock was broken, and only numbers were kept.
 
-**Preliminary.** The study is still running. Sleeping Dogs, L.A. Noire, Watch Dogs 2 and GTA V Legacy are to come, so sections will be added and a number may change. Our own budgets are compared as they stood at 702a76676; Dave has changed some since.
+**Preliminary.** The study is still running. L.A. Noire, Watch Dogs 2 and GTA V Legacy are to come, so sections will be added and a number may change. Our own budgets are compared as they stood at 702a76676; Dave has changed some since.
 
 **How to read it.** Plain numbers are measured from the files. **[P]** is published by others. **[W]** is watched in walaby's recordings. **[I]** is our inference. "a / b / c" means the low tenth, the middle and the high tenth. A *draw* is one surface sent to the graphics card.
 
@@ -23,6 +23,7 @@ Files were read where they sit, in memory. Nothing was copied, converted or adde
 |---|---|---|
 | San Andreas | The original PC game, re-issued by its publisher (program built 2019). **Not** the mobile port; no mobile port was found on the PC. | Yes, in full |
 | Bully: Scholarship Edition | The PC version, installed new on 2026-12-22 | Yes: the town, its images, people, cars and light settings |
+| Sleeping Dogs: Definitive Edition | The PC re-release, installed new on 2026-12-22 | Yes: the city's models, placements, materials and image sizes. Compressed, not locked. |
 | San Andreas, Definitive Edition | The 2021 remake, in Unreal Engine 4 | Partly: 16 of the 35 buildings compared below |
 | GTA III | The original PC game | Yes, in full |
 | GTA IV | The Complete Edition | Models locked. The plain lists and tables were read; some lists are in locked files, so counts are low. |
@@ -240,6 +241,50 @@ The nearest thing here to Oxgate: one school, a shopping street, a rich quarter,
 
 **For Oxgate:** build a plain block and a separate detail piece that drops out at about 80 m, then lay the wear on top as loose patches. That is cheaper than fine geometry, and it is what our painters' wear row above is asking for.
 
+## Sleeping Dogs: a dense city from a kit
+
+The richest streets measured so far, and the most reused. The files are only compressed. Where each field sits came from notes [modders have published](https://github.com/matteo101man/sdmod); the numbers were read here. 372 neighborhoods were read, each about 180 m across, holding about 300,000 placed things. About 3% of the placed things name a model we didn't find, and pieces shown only at certain times or events are counted too.
+
+**Buildings are a kit.** Pieces are named by width and height in meters or floors: a shopfront, a middle, a top, a corner, a tower. 744 pieces are over 4 m tall and 5 m wide, and they are placed 8,634 times: 4 uses each in the middle, 31 at the high tenth, and 207 for the busiest.
+
+| One kit piece (744) | Low tenth | Middle | High tenth |
+|---|---|---|---|
+| Triangles | 54 | **347** | 1,601 |
+| Images | 2 | 5 | 13 |
+| Draws | 2 | 6 | 13 |
+| Pixels a meter | 24 | 95 | 160 |
+
+Even towers over 40 m are light: 46 / 190 / 718 triangles a piece.
+
+**Where a neighborhood's triangles go.** The middle neighborhood has about 670 placed things and 136,000 triangles.
+
+| Kind of thing | Placed | Share of triangles |
+|---|---|---|
+| Trees, bushes and plants | 60,093 | 27.2% |
+| Buildings, all pieces | 16,891 | 10.8% |
+| Railings, fences and barriers | 24,135 | 8.1% |
+| Pipes, wires and ducts | 24,972 | 6.9% |
+| Lamps | 20,442 | 4.4% |
+| Shutters, balconies and laundry | 15,648 | 3.1% |
+| Air conditioners | 16,528 | 2.4% |
+| Awnings | 9,721 | 2.0% |
+| Signs | 9,904 | 1.1% |
+| Trash, grime and cracks | 10,798 | 0.2% |
+
+The kinds were sorted by name, so the edges are rough. The rest is rock, street furniture, ground and one-offs.
+
+**What it teaches:**
+
+- **The walls are cheap and plain. The clutter is what looks rich.** An air conditioner is 59 triangles, an awning 122, a rack of laundry about 80, and each is stamped thousands of times over the same few walls.
+- **Signs are 8 triangles** in the middle, and 197 images cover 690 of them. Only 111 of the 690 glow by themselves.
+- **Grime is almost free**: 10,798 loose patches for 0.2% of the triangles, about 6 triangles each. One grime image is on 109 building pieces. Bully does the same thing with its wear.
+- **Shared images.** 1,026 color images cover the kit, mostly 512x512 and 171 kB each. One concrete is on 166 pieces, one set of trims on 138, one window glass on 136.
+- **Break-up.** 94% of building surfaces carry a second, shared noise image over the first, so a tile that repeats doesn't look as if it does.
+- **Over half the kit can light up**: 569 of 1,018 pieces have a glow image for windows. There are also 30,511 real lights, very uneven: 3 in the middle neighborhood and 170 at the high tenth.
+- **Each neighborhood folds into one distant model**: 2,382 triangles in the middle, 1 or 2 draws, and one image of its own, 1,024 or 2,048 by 256, at about 11 pixels a meter. That is 136,000 triangles down to 2,400.
+
+**For Oxgate:** this is the strongest case yet for a small wall kit with clutter on top. Five or six kinds of clutter (air conditioner, awning, pipe, vent, wire, shutter), stamped with small turns and color changes, would do more for a street than more triangles in the walls. [I]
+
 ## GTA IV: how blocks fold up
 
 - **Three steps.** The near piece shows to about 100 m (building-sized ones 50 / 100 / 210). The far piece shows to 550 or 700 m. Then one piece stands for many, to 3,000 m.
@@ -330,18 +375,20 @@ Compared with MODELLING.md at 702a76676. Its closed-building and far rows were a
 
 1. **Paint Main Street's sign letters** onto flat boards, on one shared sheet. Signs are 29% of the street's triangles by Dave's count, and theirs were 1% or less.
 2. **Swap Oxgate's buildings at 90 m** and towers at 150 m. One number to change, one to measure.
-3. **A shared wall set for the town**, about 30 small tiles, that one surface can pick from face by face. This is the piece that makes 1 or 2 surfaces look like 8. Untested in our game.
+3. **A shared wall set for the town**, about 30 small tiles, that one surface can pick from face by face. This is the piece that makes 1 or 2 surfaces look like 8. A shared noise image over it hides the repeat, as Sleeping Dogs does. Untested in our game.
 4. **Shade in the mesh corners**: dark under eaves, in recesses and at the ground.
 5. **Night windows on one thin mesh a block**, switched by the clock, seen farther than the buildings.
 6. **Merge far buildings by map square**, about 230 m, from the far versions only, starting past about 550 m.
 7. **Crosswalks in the ground surface**, never a layer above it.
 8. **People and cars from a table**, by kind of area and hour. Small town: about 10 to 20 people and 10 to 15 cars. [I]
 9. **Wear as loose patches**: about ten small see-through images (cracks, repairs, tire tracks, drains, litter), laid over roads and walls. Bully spends about 1.4% of its triangles on it. Untested in our game.
+10. **Clutter as a kit**: five or six cheap models of 60 to 120 triangles, stamped over plain walls and drawn together. Untested in our game.
 
 ## Not checked
 
 - Nothing here was tried in our game. No frame was timed.
 - Draws in one frame of San Andreas, GTA III, GTA IV or New Vegas. The counts above are what is there, not what a camera sees.
+- Sleeping Dogs' people, cars, crosswalk images and swap distances.
 - Bully's scripts, which may add people beyond its table, and its traffic, which its table sets to zero.
 - One street in both GTA V editions. It needs Legacy installed, or the same corner recorded in both.
 - Curb ramp sizes in GTA IV and V, by number.
