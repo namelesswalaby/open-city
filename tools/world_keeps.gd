@@ -198,12 +198,21 @@ func _load() -> void:
 		"K6 the chest holds %s, the drive keeps %s, and a %s stands in it" % [HomeChest.list_of(rec), rec.get("berths"), stood.get("def_id") if is_instance_valid(stood) else "nothing"])
 	if boat:
 		var n := 0
+		var boat_node: Node3D = null
 		for v in get_tree().get_nodes_in_group("vehicles"):
 			if str(v.get("def_id")) == str(BERTHS[BERTH_NAME]["id"]):
 				n += 1
+				boat_node = v
 		var me: Node3D = main.local_player()
-		_check(homes.is_inside(PID, me.global_position) and n == 1,
-			"K10 the owner wakes aboard the houseboat (%s, at %s) and one kept boat stands (%d)" % [homes.is_inside(PID, me.global_position), me.global_position, n])
+		var mark: Node3D = main.home_berth.mark_named(PID, BERTH_NAME)
+		if boat_node != null and "--keeps-boat-away" in OS.get_cmdline_user_args():
+			boat_node.global_position += Vector3(100, 0, 0)   # (the made fault: a kept boat 100 m from its berth)
+		var off := INF
+		if boat_node != null and mark != null:
+			var d: Vector3 = mark.global_transform.affine_inverse() * boat_node.global_position   # (in the mooring's own space, so the houseboat's place and heading drop out)
+			off = Vector2(d.x, d.z).length()
+		_check(homes.is_inside(PID, me.global_position) and n == 1 and off < 3.0,
+			"K10 the owner wakes aboard the houseboat (%s, at %s), one kept boat stands (%d) and it is %.1f m from its mooring (under 3)" % [homes.is_inside(PID, me.global_position), me.global_position, n, off])
 	_check(_same(Net.shared.get(HoursKeeper.BROKEN, {}), e["broken"]) and not (e["broken"] as Dictionary).is_empty(),
 		"K7 the broken lock is still broken (the shop shut at this hour): %s, kept %s" % [Net.shared.get(HoursKeeper.BROKEN, {}), e["broken"]])
 	var now: float = main.trains.now()

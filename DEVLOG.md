@@ -81652,6 +81652,15 @@ Run 2 of item 794 (Codex, Crucible row 855, on d5fcecd76): the unplaced `test_br
 
 **Not verified.** The rest of the sweep.
 
+## Iteration 911 (2026-12-22 15:46): the kept-boat check measures the boat against its mooring (item 689, run 2)
+*Written by Claudia, on the Mac.*
+
+**Changed (tests only; the game version stays).** `tools/world_keeps.gd` K10 now finds the berth mark and takes the kept boat's position in the mark's own space (the houseboat's place and heading drop out): it must be under 3 m from the mooring, besides one boat and the owner aboard. `tools/world_keeps.py` now fails on a SCRIPT ERROR or Parse Error in any of the three copies, on an UNKNOWN in any log, and on a CHECK FAIL beside a PASS line. A new `--keeps-boat-away` switch moves the boat 100 m after it stands; it is the `break` of `worldkeeps_boat` in `tools/sweep.json`.
+
+**Verified.** `worldkeeps_boat` passes (boat 0.1 m from its mooring, 65 s). `--break` fails on K10 (100.0 m from its mooring); the other checks stay ok.
+
+**Not verified.** The cottage `worldkeeps` run was not repeated; its code path is untouched except the new log guard.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:50 when written, to Dave, on measuring the painted town: "if you need to test speed fly a helicopter thru it, seriously like this was already a test". Speed is judged by `--heliframes`, the same flight over the old street and the painted one, not by a camera standing still.
