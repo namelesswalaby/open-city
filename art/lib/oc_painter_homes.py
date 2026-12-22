@@ -914,7 +914,7 @@ class Painting:
             if order[1] < (0.3 if how == "deck" and inside else 0.075) and how not in ("shingles", "seams", "tin"):
                 return self._strip(role, c, how in ("deck", "boards", "planks", "floor"))
             return self._tile(role, how, p, role in self.tints)
-        wood, across = how == "wood", 0 if tag.endswith("|-") else max(size[0], size[2])
+        wood, across = how == "wood", 0 if tag.endswith("|-") or role not in ("wood", "cabinet", "counter", "bench") else max(size[0], size[2])
         if wood and inside and abs(n[1]) < 0.3 and size[1] > 0.5 and 0.45 < across < 2.6:
             if size[1] > 1.4:
                 return self._spec("%s~wardrobe" % role, mw=1.1, mh=1.9, px=40, mode="fit", paint=lambda r: wardrobe(r, c))
@@ -929,7 +929,7 @@ class Painting:
     # -- laying pictures on: a face cut where its picture ends ----------------------------------------------------------------------
     @staticmethod
     def _axes(n, way=None, face=None):
-        if abs(n[1]) > 0.98:
+        if abs(n[1]) > 0.9999:
             if face:
                 v = -np.array(AXIS[face], float)
                 return np.cross(v, (0, 1.0, 0)) * (1 if n[1] > 0 else -1), v

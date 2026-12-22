@@ -16,13 +16,14 @@ import os
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "lib"))
-from oc_home import Home, door, win
+from oc_painter_homes import PaintedHome, door, leaf, win
 
-h = Home("oxgate_river_boat_shed", {
-    "siding": "#8b9094", "siding_line": "#6e7377", "boards": "#8a6f55", "boards_line": "#6a543f", "roof": "#7a4d3c", "clear": "#b9cfc9",
+h = PaintedHome("oxgate_river_boat_shed", {
+    "siding": "#8b9094", "boards": "#8a6f55", "roof": "#7a4d3c", "clear": "#b9cfc9",
     "door": "#3f6b5a", "trim": "#c9c0aa", "plaster": "#a78a66", "hull": "#e6e2d4", "hull_b": "#b5482f", "varnish": "#a5693a", "tyre": "#26262a",
     "canvas": "#7d8a63", "blanket": "#46607c",
-})
+}, {"siding": ("tin", 0.16), "boards": ("planks", 0.2), "roof": ("tin", 0.15), "plaster": ("room", "board"), "footing": "concrete", "clear": "glazed", "door": "wood",
+    "hull": "wood", "hull_b": "wood", "varnish": "wood", "canvas": "cloth"}, tint="siding", seed=1977, size=512)
 h.floor_y = 0.03
 W, E, N, S = -2.75, 2.55, -4.9, 4.7
 EV = 3.25
@@ -37,18 +38,14 @@ h.sheet("x", N - 1.3, N, [(-1.6, -0.3), (1.5, -0.3), (1.5, 0.012), (-1.6, 0.012)
 h.b(-0.6, 0.35, 0.03, 0.036, -1.6, 0.4, "footing", solid=False)      # an oil stain nobody mentions
 
 # ---- the bay's walls: tin on three sides, boards on the east --------------------------------------------------------------------
-tin = dict(skin="siding", inside="plaster", thick=T, battens=0.28)
+tin = dict(ends=0.1, runs=False, skin="siding", inside="plaster", thick=T)
 h.wall("x", S - T / 2, 1, W, E, 0.0, EV, [door(-0.4, 3.3, 0.03, 2.95)], **tin)
 h.wall("x", N + T / 2, -1, W, E, 0.0, EV, [door(0.1, 3.0, 0.03, 2.75)], **tin)
-h.wall("z", E - T / 2, 1, N + T, S - T, 0.0, EV, [win(2.2, 1.1, 1.2, 2.1, lights=2, hung=False), win(-2.7, 0.8, 1.35, 2.2)], skin="boards", inside="plaster", thick=T, laps=0.27, line="boards_line")
+h.wall("z", E - T / 2, 1, N + T, S - T, 0.0, EV, [win(2.2, 1.1, 1.2, 2.1, lights=2, hung=False), win(-2.7, 0.8, 1.35, 2.2)], skin="boards", inside="plaster", thick=T, ends=0.1, marks=[(-1.4, 0.6, 0.06, 1.15, "siding")])        # tin over the rot
 h.wall("z", W + T / 2, -1, N + T, S - T, 0.0, EV, [door(1.2, 1.1, 0.03, 2.18)], **tin)
-h.b(E, E + 0.03, 0.1, 1.15, -1.4, 0.6, "siding", solid=False)   # tin over the rot
-for x, z in ((W, S), (E, S), (E, N), (W, N)):
-    h.b(x - 0.07, x + 0.07, 0, EV - 0.15, z - 0.07, z + 0.07, "trim", solid=False)
 kw_, ke_ = (RY - EV - 0.02) / (RX - W), (RY - EV - 0.02) / (E - RX)
 for z, o in ((S - T / 2, 1), (N + T / 2, -1)):
-    h.gable_end("x", z, o, [(W, EV), (E, EV), (RX, RY - 0.13)], "siding", "plaster", thick=T, battens=0.28,
-                skip=[(-0.55, 0.85, EV + 0.28, EV + 1.12)] if o > 0 else [])
+    h.gable_end("x", z, o, [(W, EV), (E, EV), (RX, RY - 0.13)], "siding", "plaster", thick=T)
 h.b(-0.45, 0.75, EV + 0.38, EV + 1.02, S, S + 0.04, "hull_b", solid=False)
 h.stick((-0.25, EV + 0.7, S + 0.05), (0.55, EV + 0.7, S + 0.05), 0.02, 0.09, "hull")      # an old transom, hung up for its colour
 
@@ -56,11 +53,11 @@ h.stick((-0.25, EV + 0.7, S + 0.05), (0.55, EV + 0.7, S + 0.05), 0.02, 0.09, "hu
 C0, C1 = -1.9, -0.5
 yl, yr = EV + 0.02 - 0.35 * kw_, EV + 0.02 - 0.4 * ke_
 for a, c in ((N - 0.35, C0), (C1, S + 0.5)):
-    h.roof("z", a, c, [(W - 0.35, yl), (RX, RY), (E + 0.4, yr)], "roof", thick=0.1, seams=0.7)
+    h.roof("z", a, c, [(W - 0.35, yl), (RX, RY), (E + 0.4, yr)], "roof", thick=0.1)
 xa, xb = RX + 0.55, E - 0.3
 ya = lambda x: RY - ke_ * (x - RX)
-h.roof("z", C0, C1, [(W - 0.35, yl), (RX, RY), (xa, ya(xa))], "roof", thick=0.1, seams=0.7, ends=("roof", "roof"))
-h.roof("z", C0, C1, [(xb, ya(xb)), (E + 0.4, yr)], "roof", thick=0.1, seams=0.7, ends=("roof", "roof"))
+h.roof("z", C0, C1, [(W - 0.35, yl), (RX, RY), (xa, ya(xa))], "roof", thick=0.1, ends=("roof", "roof"))
+h.roof("z", C0, C1, [(xb, ya(xb)), (E + 0.4, yr)], "roof", thick=0.1, ends=("roof", "roof"))
 h.roof("z", C0 - 0.05, C1 + 0.05, [(xa - 0.1, ya(xa - 0.1) + 0.03), (xb + 0.1, ya(xb + 0.1) + 0.03)], "clear", thick=0.03, under="clear", edge="clear")
 for z in (-3.4, 0.0, 2.4):                                      # ties, with a canoe slung from two of them
     h.b(W + T, E - T, EV - 0.02, EV + 0.14, z - 0.05, z + 0.05, "timber")
@@ -71,16 +68,14 @@ for (z0, r0), (z1, r1) in zip(prof, prof[1:]):
 
 # the road doors: one slid aside, the other off its rail and leaning on the wall
 h.b(W - 0.2, E + 0.45, 3.05, 3.15, S + 0.02, S + 0.1, "steel", solid=False)
-h.b(1.32, 2.92, 0.08, 3.05, S + 0.05, S + 0.11, "door")
-for y in (0.6, 1.55, 2.5):
-    h.b(1.35, 2.89, y - 0.07, y + 0.07, S + 0.11, S + 0.14, "trim", solid=False)
-h.stick((1.4, 0.6, S + 0.125), (2.84, 1.55, S + 0.125), 0.02, 0.12, "trim")
+barn = h.pic(1.6, 2.97, lambda r: leaf(r, h.colours["door"], "barn"), "barn", density=50)
+h.b(1.32, 2.92, 0.08, 3.05, S + 0.05, S + 0.11, "door", faces={"front": barn})
 h.stick((E + 0.42, 0.0, 3.4), (E + 0.08, 2.85, 3.4), 1.7, 0.06, "door", solid=True)
 
 # ---- the lean-to -------------------------------------------------------------------------------------------------------------------------
-h.wall("x", LS - 0.06, 1, LW, W, 0.0, LT, [door(-4.0, 1.1, 0.03, 2.2, leaf=-1, pane=False)], "boards", "plaster", thick=0.12, laps=0.27, line="boards_line")
-h.wall("x", LN + 0.06, -1, LW, W, 0.0, LT, [win(-4.2, 0.9, 1.1, 1.95, lights=2, hung=False)], "boards", "plaster", thick=0.12, laps=0.27, line="boards_line")
-h.wall("z", LW + 0.06, -1, LN + 0.12, LS - 0.12, 0.0, LT, [win(1.5, 0.7, 1.1, 1.95), win(-1.1, 1.3, 1.1, 1.95, lights=3, hung=False)], "boards", "plaster", thick=0.12, laps=0.27, line="boards_line")
+h.wall("x", LS - 0.06, 1, LW, W, 0.0, LT, [door(-4.0, 1.1, 0.03, 2.2, leaf=-1, pane=False)], "boards", "plaster", thick=0.12)
+h.wall("x", LN + 0.06, -1, LW, W, 0.0, LT, [win(-4.2, 0.9, 1.1, 1.95, lights=2, hung=False)], "boards", "plaster", thick=0.12)
+h.wall("z", LW + 0.06, -1, LN + 0.12, LS - 0.12, 0.0, LT, [win(1.5, 0.7, 1.1, 1.95), win(-1.1, 1.3, 1.1, 1.95, lights=3, hung=False)], "boards", "plaster", thick=0.12)
 for z in (LS - 0.06, LN + 0.06):
     o = 1 if z > 0 else -1
     h.gable_end("x", z, o, [(LW, LT), (W, LT), (W, LT + 0.52), (LW, LT + 0.0001)], "boards", "plaster", thick=0.12)
@@ -114,8 +109,7 @@ h.hit((-0.05, 0.3, 0.1), (1.9, 0.55, 6.0))
 # ---- things ---------------------------------------------------------------------------------------------------------------------------------------
 h.shelves(E - T - 0.17, 0.0, "W", 1.5, 2.0, "timber")
 for i, (x, z, c) in enumerate(((1.9, 4.2, "hull_b"), (1.95, 3.9, "hull"), (1.3, 1.95, "hull_b"))):
-    h.round(x, z, [(0.03, 0.09), (0.26, 0.09)], 8, ["steel"], solid=None)
-    h.round(x, z, [(0.255, 0.08), (0.265, 0.08)], 8, c)
+    h.round(x, z, [(0.03, 0.09), (0.26, 0.09)], 8, c, solid=None)
 h.b(-2.55, -2.1, 0.03, 0.5, -4.5, -3.7, "door")                 # life jackets in a crate
 h.b(-2.5, -2.15, 0.45, 0.62, -4.45, -3.75, "varnish", solid=False)
 for i in range(3):
@@ -141,6 +135,7 @@ h.round(3.3, -3.2, [(0.0, 0.3), (0.85, 0.3), (0.88, 0.27)], 10, "rust", solid=0.
 h.b(2.75, 3.55, 0.0, 0.5, -2.4, -1.3, "timber")                 # crab pots
 h.b(2.85, 3.45, 0.5, 0.95, -2.25, -1.55, "timber")
 
+h.eyes = [(4.5, 1.7, 12.0, -0.8, 2.2, 3.6), (-9, 1.7, -10, 0, 1.8, -2), (-1.9, 1.7, 4.2, 0.5, 1.3, -3), (-4.4, 1.7, 2.6, -4.6, 0.9, -2.5)]
 h.done(
     "Oxgate river boat shed: 5.3 x 9.6 m bay open at both ends (3.3 x 2.9 m to the road, 3.0 x 2.7 m to the river) with a boat on its trailer in it, "
     "a 2.6 x 6.3 m workshop lean-to on the west with its own door, tin on three sides and boards on the others, a clear sheet in the roof. Slab level "

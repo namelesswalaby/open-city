@@ -1,105 +1,50 @@
 {
+  "bytes": 200848,
+  "triangles_drawn": 1343,
+  "surfaces_drawn": 3,
+  "triangles_solid": 692,
+  "vertices_drawn": 2703,
+  "images": [
+    {
+      "size": [
+        512,
+        512
+      ],
+      "png_bytes": 42968,
+      "video_memory_rgba8_kb": 1365,
+      "video_memory_bc1_kb": 171
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ],
+    "wall": [
+      0.258,
+      0.279,
+      0.296
+    ]
+  },
   "model": "oxgate_river_boat_shed",
   "file": "mods/base/models/oxgate_river_boat_shed.glb",
-  "bytes": 315208,
   "blender": "5.3.0",
-  "built": "2026-12-22",
-  "build_seconds": 0.12,
-  "triangles": 5410,
+  "notes": "Oxgate river boat shed: 5.3 x 9.6 m bay open at both ends (3.3 x 2.9 m to the road, 3.0 x 2.7 m to the river) with a boat on its trailer in it, a 2.6 x 6.3 m workshop lean-to on the west with its own door, tin on three sides and boards on the others, a clear sheet in the roof. Slab level with the ground. Zero on the ground in the middle of the bay; the road to +z.",
+  "triangles_outside": 507,
+  "triangles_inside": 836,
+  "surfaces_outside": 2,
+  "tinted": "siding",
   "size_m": [
     9.3,
     11.8,
-    5.741
+    5.004
   ],
-  "roles": [
-    "blanket",
-    "boards",
-    "boards_line",
-    "cabinet",
-    "canvas",
-    "clear",
-    "concrete",
-    "dark",
-    "door",
-    "footing",
-    "glass",
-    "hull",
-    "hull_b",
-    "plaster",
-    "roof",
-    "rug",
-    "rust",
-    "sash",
-    "siding",
-    "siding_line",
-    "sofa",
-    "soffit",
-    "steel",
-    "timber",
-    "trim",
-    "tyre",
-    "varnish",
-    "white",
-    "wood"
-  ],
-  "notes": "Oxgate river boat shed: 5.3 x 9.6 m bay open at both ends (3.3 x 2.9 m to the road, 3.0 x 2.7 m to the river) with a boat on its trailer in it, a 2.6 x 6.3 m workshop lean-to on the west with its own door, tin on three sides and boards on the others, a clear sheet in the roof. Slab level with the ground. Zero on the ground in the middle of the bay; the road to +z.",
-  "markers": [],
-  "parts": [
-    {
-      "name": "oxgate_river_boat_shed",
-      "hangs_from": null,
-      "joint_m": [
-        0,
-        0,
-        0
-      ],
-      "lean_deg": 0.0,
-      "triangles": 4434,
-      "roles": [
-        "concrete",
-        "footing",
-        "plaster",
-        "siding",
-        "trim",
-        "wood",
-        "boards",
-        "glass",
-        "sash",
-        "hull_b",
-        "hull",
-        "roof",
-        "soffit",
-        "clear",
-        "timber",
-        "door",
-        "steel",
-        "varnish",
-        "dark",
-        "tyre",
-        "sofa",
-        "rug",
-        "cabinet",
-        "blanket",
-        "siding_line",
-        "canvas",
-        "white",
-        "rust",
-        "boards_line"
-      ]
-    },
-    {
-      "name": "solid-colonly",
-      "hangs_from": null,
-      "joint_m": [
-        0,
-        0,
-        0
-      ],
-      "lean_deg": 0.0,
-      "triangles": 976,
-      "roles": [
-        "footing"
-      ]
-    }
-  ]
+  "built": "2026-12-22"
 }
