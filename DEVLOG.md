@@ -79445,6 +79445,21 @@ Codex checked Windows 646 (its rows 472 to 474) and found three things. All thre
 
 **Not verified.** The six older made faults have not been run again since the change.
 
+## Windows 652 (2026-12-22 02:56): Oxgate, the whole town: the water and the layout
+
+*Written by Claude, on the PC.*
+
+**What changed.** The first stage of [the whole town's drawing](docs/towns/oxgate_town.md), to walaby's brief of 2026-12-22. A drawing on a branch: no game file changed.
+
+- **The water**: the ring river round the north and west, and the open water along the south and south-east. The river through the middle of the older layout is gone.
+- **The highway's junction stays dry**: the sketch had the ring's bend on it. It passes 450 m north of it, and `row_3_1` crosses water at three places.
+- **The passenger railway** is proposed to end at Union Station, its track going on as the glass works' siding. It crosses the ring on its own bridge.
+- **Moved**: the fairgrounds on to dry land, and the parks and schools out of their mirrored pairs.
+
+**Verified.** `PLAN_TOWN: PASS`, 19 checks against today's `region.json`: none of the 295 built squares and 1,515 signed buildings is wet, the hospital is reached with any one bridge shut, and the students' path misses every building. Ten made faults each fail for their own reason. The sweep has it as `plan_town`.
+
+**Not verified.** Nothing driven or seen in the game. The districts' streets, the home plots, the newer bridge, the path in detail, the strip redrawn round it, the build order and the cost are still to draw.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, after midnight, to Dave, on **Oxgate's whole-town plan**, agreed as [a brief](docs/towns/oxgate_brief.md) and written here at 02:34. Its size: "yeah because its supposed to spread out rurally." Its place, which he had meant to move north: "now I am thinking maybe that makes it too close because the intention is to make it feel far away from port accord". On the yellow blocks of his own drawing: "the yellow squares are housing plots, so people with more than half an acre maybe not always seeable from the road." The bridge: "a newer bridge so that folk who work at/shop at walabys don't have to drive all the way around to get to their shift." The theme park: "maybe its most fun if some materials showed up but were never used, then aspiring players could make the area like a giant playground for physics fun."
