@@ -81322,6 +81322,21 @@ through `Mods.refuse`) stands.
 
 **Not verified.** Other aircraft (the plane) against a wall; a guest's request; not played in a window.
 
+## Iteration 890 (2026-12-22 14:46): the play log times every line, its opening and rotating on their own (item 674, run 2)
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.824 (Iteration 888 took 0.1.823 without this line).
+
+**Why** (Codex 905, Gemini 912). The play log's timing check had three holes. `tools/playinfo.gd` judged the costs before it forced the rotation, and forced it through the untimed `_write`, so a 6,000 us rotation passed. `core/play_info.gd` left the whole of any line that opened or rotated the file out of the 1 ms limit, so a 279 us open plus 5,104 us of ordinary work passed (a run on this Mac had exactly that: line 5, 5,104 us). And F8's line was never timed at all.
+
+**Changed.**
+- `core/play_info.gd`: one timed path, `write_line()`, for the once-a-second line, F8's and a test's. `_write` now times the open and the rotation themselves (`_event_usec`, the microseconds spent, not a flag) and the flush on its own (`_flush_usec`). Every line is held to its own work, the whole line less its open and rotation: the longest is kept with its sampling, writing and flush (`log_steady_*`); the open and the rotation keep their own figures (under 5 ms); the worst whole line is still reported (`log_most_*`). `log_lines_timed` counts the lines timed. Nothing in the written line changes, and the flush stays (crash recovery untouched; Codex's note: the flush is now isolated in the report first). A made fault `fault_slow_usec`: ordinary work on a line that opens or rotates.
+- `tools/playinfo.gd`: the forced rotation goes through `write_line()`, and the cost verdicts come after it: every line timed (lines timed = lines written), no line over 1,000 us beyond opening and rotating, the open and the rotation under 5,000 us, and the rotation was timed. New break `--playinfo-break=slow` (1.5 ms on the lines that open or rotate), added to `playinfo`'s breaks in `tools/sweep.json`.
+
+**Verified (Mac, slot 4).** `load` PASS (fixed=311). `playinfo` PASS twice: 93 of 93 lines timed; the longest line less its events 544 us (sampling 76, writing 468, of it the flush 436), then 904 us (sampling 69, writing 835, of it the flush 798); open 293 and 378 us, rotation 453 and 426 us. `playinfo_guest` PASS with its own guest verdict: `PLAYINFO: PASS (14 verdicts)`, 93 of 93 timed, the longest 404 us (flush 308), open 428 us, rotation 398 us. `--playinfo-break=slow` alone: FAIL on exactly one verdict, line 1 (the opening line, which the old code left out) at 1,640 us. `--break=playinfo` (off, pos, teleport, nodraw, slow together): FAIL, 8 of 17, among them pos at 1.98 m and off with no log.
+
+**Not verified.** The PC's two passes (owed, Windows). The Mac's second run came within 96 us of the limit, nearly all of it the flush: if the PC or a slow disk goes over, the flush is the cost to look at (a flush every few lines, or none, would change what a crash loses: walaby's or Dave's call, not made here).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:50 when written, to Dave, on measuring the painted town: "if you need to test speed fly a helicopter thru it, seriously like this was already a test". Speed is judged by `--heliframes`, the same flight over the old street and the painted one, not by a camera standing still.

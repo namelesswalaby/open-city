@@ -65,15 +65,22 @@ var cars_near := 0
 # Costs (tests; tools/playlog.gd)
 var overlay_usec := 0            # time spent on the overlay since the run began
 var overlay_most_usec := 0       # the longest one refresh took
-var log_most_usec := 0           # the longest one line (gathering and writing) took
+var log_most_usec := 0           # the longest one line (gathering and writing, its events too) took
 var log_most_line := 0           # which line that was (1 the first, which opens the file), and of it
 var log_most_write_usec := 0     # the writing alone (item 408)
-var log_open_usec := 0           # item 674: the first file open and its header line (once a run)
-var log_rotate_usec := 0         # item 674: the longest rotation (close, rename, reopen)
-var log_steady_most_usec := 0    # item 674: the longest line that opened and rotated nothing
-var log_steady_line := 0
-var log_steady_write_usec := 0   # the writing of that line
-var _event_usec := 0             # set by _write when it opened or rotated this line
+# Item 674, run 2: the events (opening the file, rotating it) are timed on their own, and every
+# line, F8's and the ones that opened or rotated included, is held to the rest: its own work.
+var log_open_usec := 0           # the first file open and its header line (once a run)
+var log_rotate_usec := 0         # the longest rotation (close, rename, reopen)
+var log_steady_most_usec := 0    # the longest any line took less its events (sampling and writing)
+var log_steady_line := 0         # which line that was
+var log_steady_write_usec := 0   # its writing, less its events
+var log_steady_sample_usec := 0  # its sampling
+var log_steady_flush_usec := 0   # its flush (kept on its own: the flush is what survives a crash)
+var log_lines_timed := 0         # lines held to the rest (tests: a line missed is a line not counted)
+var fault_slow_usec := 0         # tools/playinfo.gd --playinfo-break=slow: a made fault, this much ordinary work on a line that opens or rotates
+var _event_usec := 0             # this line's open and rotation, set by _write
+var _flush_usec := 0             # this line's flush, set by _write
 var frames := 0
 
 var _file: FileAccess
@@ -173,9 +180,8 @@ func places_path() -> String:
 ## F8: a marked line in the log, now.
 func mark() -> void:
 	marks += 1
-	_sample(true)
 	if log_on():
-		_write(marks)
+		write_line(marks)
 		main.toast("Marked %d in the play log" % marks)
 	else:
 		main.toast("The play log is off (Esc, options, Game tab: Play log)")
@@ -203,20 +209,7 @@ func _process(delta: float) -> void:
 			_log_left += 1.0
 			if _log_left < 0.0:
 				_log_left = 1.0
-			var t0 := Time.get_ticks_usec()
-			_sample(true)
-			var tw := Time.get_ticks_usec()
-			_write(0)
-			var line_usec := Time.get_ticks_usec() - t0
-			if _event_usec == 0 and line_usec > log_steady_most_usec:
-				log_steady_most_usec = line_usec
-				log_steady_line = lines_written
-				log_steady_write_usec = Time.get_ticks_usec() - tw
-			_event_usec = 0
-			if line_usec > log_most_usec:
-				log_most_usec = line_usec
-				log_most_line = lines_written
-				log_most_write_usec = Time.get_ticks_usec() - tw
+			write_line(0)
 	if shown:
 		_refresh_left -= delta
 		if _refresh_left <= 0.0:
@@ -337,19 +330,46 @@ func _clean(s: String) -> String:
 	return s.replace("\t", " ").replace("\n", " ").replace("=", "-")
 
 
+## One line of the log, sampled, written and timed: the once-a-second line, F8's and a test's
+## forced ones all come here, so none is left out of the costs (item 674).
+func write_line(mark_n: int) -> void:
+	var t0 := Time.get_ticks_usec()
+	_sample(true)
+	var tw := Time.get_ticks_usec()
+	var before := lines_written
+	_write(mark_n)
+	var t1 := Time.get_ticks_usec()
+	var line_usec := t1 - t0
+	var own := line_usec - _event_usec            # the line's own work: all but opening and rotating
+	if lines_written > before:
+		log_lines_timed += 1
+	if own > log_steady_most_usec:
+		log_steady_most_usec = own
+		log_steady_line = lines_written
+		log_steady_write_usec = t1 - tw - _event_usec
+		log_steady_sample_usec = tw - t0
+		log_steady_flush_usec = _flush_usec
+	if line_usec > log_most_usec:
+		log_most_usec = line_usec
+		log_most_line = lines_written
+		log_most_write_usec = t1 - tw
+
+
 func _write(mark_n: int) -> void:
+	_event_usec = 0
+	_flush_usec = 0
 	var day := Time.get_date_string_from_system()
 	if _file == null or day != _file_day:
 		var to := Time.get_ticks_usec()
 		_open(day)
-		_event_usec = 1
+		var opened := Time.get_ticks_usec() - to
+		_event_usec += opened
 		if log_open_usec == 0:
-			log_open_usec = Time.get_ticks_usec() - to
+			log_open_usec = opened
 	if _file == null:
 		return
 	if _file.get_length() > rotate_bytes:
 		var tr := Time.get_ticks_usec()
-		_event_usec = 1
 		_file.close()
 		_file = null
 		var dir := DirAccess.open(log_dir)
@@ -359,11 +379,19 @@ func _write(mark_n: int) -> void:
 				dir.remove(old.get_file())
 			dir.rename(log_path.get_file(), old.get_file())
 		_open(day, true)
-		log_rotate_usec = maxi(log_rotate_usec, Time.get_ticks_usec() - tr)
+		var rotated := Time.get_ticks_usec() - tr
+		_event_usec += rotated
+		log_rotate_usec = maxi(log_rotate_usec, rotated)
 		if _file == null:
 			return
+	if fault_slow_usec > 0 and _event_usec > 0:
+		var until := Time.get_ticks_usec() + fault_slow_usec
+		while Time.get_ticks_usec() < until:
+			pass
 	_file.store_line(line(mark_n))
+	var tf := Time.get_ticks_usec()
 	_file.flush()
+	_flush_usec = Time.get_ticks_usec() - tf
 	lines_written += 1
 
 

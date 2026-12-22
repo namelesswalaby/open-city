@@ -7,13 +7,15 @@ extends Node
 ##     -- --host --playinfo-break=nodraw                (noted, but the line not read and drawn again: must FAIL)
 ##     -- --host --playinfo-keep                           (a copy of the log left as .test/playinfo_last.txt)
 ##     -- --host --playinfo-break=pos                      (the line's place 1.5 m off: must FAIL)
+##     -- --host --playinfo-break=slow                     (1.5 ms of a line's own work hidden behind an open or rotation: must FAIL)
 ## F3 is pressed (as an input event, the key the controls file binds), the player is put at
 ## six places, and each time the line is drawn its x, z and h are read back off the label and
 ## held against where the player is: within 1 m. The log is written to a folder of user:// of
 ## this run's own for 62 s; then it must hold a line for every second (the widest gap at most
 ## 2 s unless the line after a gap shows the game stood still that long, the span at least 60 s), the F8 press (an input event too) a line with mark=1, and no
 ## line a folder of the machine or the user's name. Costs: the overlay under 0.1 ms a frame on
-## average, no line of the log over 1 ms. Last, the file is rotated at a made small size.
+## average; the file rotated at a made small size; then, last, no line of the log over 1 ms
+## beyond opening and rotating, which are timed on their own (under 5 ms; item 674).
 ## Ends PLAYINFO: PASS or FAIL.
 
 const SPOTS := [Vector2(0, 0), Vector2(30, 10), Vector2(-25, 40), Vector2(60, -30), Vector2(-50, -50), Vector2(15, 70)]
@@ -36,6 +38,8 @@ func run(m: Node) -> void:
 	pi._log_left = 1.0
 	if "--playinfo-break=pos" in OS.get_cmdline_user_args():
 		pi.fault_offset = Vector3(1.5, 0.0, 0.0)
+	if "--playinfo-break=slow" in OS.get_cmdline_user_args():
+		pi.fault_slow_usec = 1500    # ordinary work on the lines that open or rotate: the hole item 674 closed
 	var began := Time.get_ticks_msec()
 	# F3, as the key
 	_key(KEY_F3)
@@ -125,8 +129,6 @@ func run(m: Node) -> void:
 		await get_tree().process_frame
 	var per_frame: float = float(pi.overlay_usec - usec0) / maxf(1.0, float(pi.frames - frames0))
 	_verdict(per_frame < 100.0, "the overlay costs under 0.1 ms a frame (%.1f us a frame on average over %d frames, its longest refresh %d us)" % [per_frame, pi.frames - frames0, pi.overlay_most_usec])
-	_verdict(off or pi.log_steady_most_usec < 1000, "no steady line of the log took 1 ms (the longest %d us, line %d of %d, its writing %d us)" % [pi.log_steady_most_usec, pi.log_steady_line, pi.lines_written, pi.log_steady_write_usec])
-	_verdict(off or (pi.log_open_usec < 5000 and pi.log_rotate_usec < 5000), "the once-only costs stay under 5 ms (file open with its header %d us, rotation %d us; the worst line of all %d us, line %d, its writing %d us)" % [pi.log_open_usec, pi.log_rotate_usec, pi.log_most_usec, pi.log_most_line, pi.log_most_write_usec])
 	# The file
 	var path: String = pi.log_path
 	var lines: Array = []
@@ -183,10 +185,16 @@ func run(m: Node) -> void:
 	if not off and path != "":
 		pi.rotate_bytes = 2000
 		for i in 30:
-			pi._write(0)
+			pi.write_line(0)        # (item 674: through the timed path, so the costs below include it)
+		_verdict(pi.log_rotate_usec > 0, "the forced rotation was timed (%d us)" % pi.log_rotate_usec)
 		var old: String = path.trim_suffix(".txt") + ".old.txt"
 		var now_len := FileAccess.get_file_as_string(path).length()
 		_verdict(FileAccess.file_exists(old) and now_len <= 2000 + 400, "at the size it is moved to .old.txt and begun again (old %s, the new %d bytes)" % [FileAccess.file_exists(old), now_len])
+	# Costs, judged last, after the forced rotation (item 674): the events on their own, under 5 ms;
+	# every line, F8's and those that opened or rotated included, held to 1 ms for the rest of its work.
+	_verdict(off or (pi.log_lines_timed == pi.lines_written and pi.lines_written > 0), "every line of the log was timed (%d of %d)" % [pi.log_lines_timed, pi.lines_written])
+	_verdict(off or pi.log_steady_most_usec < 1000, "no line of the log took 1 ms beyond opening and rotating (the longest %d us, line %d of %d: sampling %d us, writing %d us of which the flush %d us)" % [pi.log_steady_most_usec, pi.log_steady_line, pi.lines_written, pi.log_steady_sample_usec, pi.log_steady_write_usec, pi.log_steady_flush_usec])
+	_verdict(off or (pi.log_open_usec < 5000 and pi.log_rotate_usec < 5000), "the once-only costs stay under 5 ms (file open with its header %d us, rotation %d us; the worst line of all %d us, line %d, its writing %d us)" % [pi.log_open_usec, pi.log_rotate_usec, pi.log_most_usec, pi.log_most_line, pi.log_most_write_usec])
 	# Tidy: the test's folder goes
 	var dir_path: String = pi.log_dir
 	pi.forced_log = false
