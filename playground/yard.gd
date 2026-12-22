@@ -382,7 +382,11 @@ func recover(i: int):
 		split.rpc(i, false, p.home)
 	p.drop()
 	p.freeze = false
+	# Input and a rendered reset can arrive between physics ticks. Send
+	# the teleport to Jolt before the previous pose can be read back.
 	p.transform = p.home
+	PhysicsServer3D.body_set_state(p.get_rid(), PhysicsServer3D.BODY_STATE_TRANSFORM, p.home)
+	p.get_node("NetBody").prime()
 	p.linear_velocity = Vector3.ZERO
 	p.angular_velocity = Vector3.ZERO
 	p.sleeping = true
@@ -891,6 +895,7 @@ func burst_check():
 		if "--stale" in args:
 			guest.first("crate").position.x += 0.1
 		var ready := Proof.layout(self) and Proof.layout(guest) and Proof.still(guest, settled)
+		print(role," layouts at rest ",ready)
 		var local_start := Proof.snapshot(self)
 		var guest_start := Proof.snapshot(guest)
 		var asleep := pieces.filter(func(p): return p.sleeping).size()
@@ -928,6 +933,7 @@ func burst_check():
 		if "--photos" in args:
 			DirAccess.make_dir_recursive_absolute("res://.test")
 			get_viewport().get_texture().get_image().save_png("res://.test/" + role + ".png")
+		await ticks(1)
 		reset_all()
 	print("BURST: ", "PASS" if passed else "FAIL")
 	get_tree().quit(0 if passed else 1)

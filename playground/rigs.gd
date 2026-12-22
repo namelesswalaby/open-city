@@ -321,8 +321,15 @@ func sling_check():
 	var lo := Vector2.ZERO
 	var hi := Vector2.ZERO
 	var drift := 0.0
+	var remote_drift := 0.0
+	var gseat = g.pieces[i]
+	var gbar = g.pieces[parts[2].index]
+	var level: float = gseat.position.y
 	for t in 205:
 		await yard.ticks(1)
+		if "--slide" in args:
+			gseat.position.y = level
+		remote_drift = maxf(remote_drift,absf(gseat.position.distance_to(gbar.position)-cfg.sling.drop))
 		g.chase()
 		var delta := Vector2(yard.pieces[i].position.z,g.pieces[i].position.z) - Vector2.ONE * at.z
 		lo = lo.min(delta)
@@ -333,8 +340,8 @@ func sling_check():
 	ok = ok and g.markers.is_empty() and g.follow == i and yard.links.is_empty()
 	g.dismount.rpc_id(1)
 	await yard.ticks(5)
-	ok = ok and g.follow < 0 and drift < 0.04 and maxf(lo.x,lo.y) < -1 and minf(hi.x,hi.y) > 1
-	print("arc ",lo," to ",hi," drift ",drift)
+	ok = ok and g.follow < 0 and remote_drift < 0.04 and drift < 0.04 and maxf(lo.x,lo.y) < -1 and minf(hi.x,hi.y) > 1
+	print("arc ",lo," to ",hi," drift ",drift," remote ",remote_drift)
 	print("SLING: ", "PASS" if ok else "FAIL")
 	get_tree().quit(0 if ok else 1)
 
@@ -399,7 +406,7 @@ func coast_check():
 	g.locate.rpc_id(1, at + Vector3(0,5,7))
 	await yard.ticks(5)
 	for action in ["straight","right","straight","go"]:
-		g.rigs.request.rpc_id(1,action,at)
+		g.rigs.request.rpc_id(1,"straight" if action == "right" and "--straight" in args else action,at)
 		await yard.ticks(10)
 	if not machines.has(id) or machines[id].parts.size() != 4:
 		print("COASTER: FAIL ",g.note)
@@ -413,6 +420,12 @@ func coast_check():
 	ok = ok and g.markers.size() == 2 and yard.links.size() == 2
 	g.command.rpc_id(1,"ride",seat.index,Vector3.ZERO)
 	await yard.ticks(8)
+	for side in [yard,g]:
+		var entry = side.pieces[parts[0].index]
+		var exit = side.pieces[parts[2].index]
+		var turn: float = rad_to_deg(entry.basis.z.signed_angle_to(exit.basis.z,Vector3.UP))
+		print("right turn ",turn)
+		ok = ok and absf(turn + yard.stock.parts.curve.turn) < 1.0
 	var crossed := false
 	for t in 100:
 		g.drive.rpc_id(1,Vector2.DOWN)
@@ -473,18 +486,27 @@ func chain_check():
 			parts[i].freeze = true
 	g.rigs.request.rpc_id(1,"go",Vector3.ZERO)
 	var arrivals := [[],[]]
+	for k in 2:
+		arrivals[k].resize(int(cfg.chain.groups))
+		arrivals[k].fill(-1)
+		var side = yard if k == 0 else g
+		for p in parts:
+			ok = ok and side.pieces[p.index].basis.y.y > 0.99
 	for t in 270:
 		await yard.ticks(1)
 		for k in 2:
 			var times: Array = arrivals[k]
-			if times.size() == cfg.chain.groups:
-				continue
-			var i: int = parts[times.size()*int(cfg.chain.per_group)].index
-			var beam = yard.pieces[i] if k == 0 else g.pieces[i]
-			if beam.basis.y.x > 0.35:
-				times.append(t)
+			for group in times.size():
+				var i: int = parts[group*int(cfg.chain.per_group)].index
+				var beam = yard.pieces[i] if k == 0 else g.pieces[i]
+				if "--together" in args and t == 2:
+					beam.rotation.z = -PI/3
+				if times[group] < 0 and beam.basis.y.x > 0.35:
+					times[group] = t
 	for times in arrivals:
-		ok = ok and times.size() == 3 and times[0] < times[1] and times[1] < times[2]
+		ok = ok and times[0] >= 0
+		for group in range(1,times.size()):
+			ok = ok and times[group] > times[group-1]
 	for p in parts:
 		ok = ok and p.basis.y.y < 0.85 and g.pieces[p.index].basis.y.y < 0.85
 	print("arrivals ", arrivals, " last up ",parts.back().basis.y.y)

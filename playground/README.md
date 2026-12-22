@@ -77,3 +77,5 @@ The twelve park GLBs are original bytes from oxgate/models at f7f587a63. They li
 `--models` counts visible modeled parts on both peers. Add `--fault` to hide one guest ring. Add `--photos` in a window to show one of each.
 
 ![Twelve loose parts](stock.png)
+
+Additional fault controls include `--sling --slide` (level guest seat), `--coast --straight` (substitute a straight for the requested right) and `--chain --together` (all leaders fall simultaneously).
