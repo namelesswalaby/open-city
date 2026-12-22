@@ -2239,14 +2239,25 @@ def fill_in(solid, x0, x1, y0, y1, thick):
     b.free()
 
 
+def plug(solid, x0, x1, y0, y1, z0, z1):
+    """Adds a box anywhere to the solid, in the game's own directions: a gap in the old wall that nobody meant."""
+    import bmesh
+    import mathutils
+    b = bmesh.new()
+    b.from_mesh(solid.data)
+    bmesh.ops.create_cube(b, size=1.0, matrix=mathutils.Matrix.Translation(((x0 + x1) / 2, -(z0 + z1) / 2, (y0 + y1) / 2)) @ mathutils.Matrix.Diagonal((x1 - x0, z1 - z0, y1 - y0, 1)))
+    b.to_mesh(solid.data)
+    b.free()
+
+
 NOW_GLASS = False                                            # what the next Front is
 
 
-def build_set(base, depths, paint, shape, wall, wall_names, high, para, notes, strength=0.58, far=None, tail="", mirror=False, west=False, block=None, own=None):
+def build_set(base, depths, paint, shape, wall, wall_names, high, para, notes, strength=0.58, far=None, tail="", mirror=False, west=False, block=None, own=None, plugs=()):
     """Everything one front is: for each depth the shop and its far version, painted and see-through (KINDS).
     west: the old model has its side street on the west already: the shape is made the first way round and turned over, the
     solid is left as it is. block: (x0, x1, y0, y1, thick), a doorway in the back wall that is shut, in the solid too.
-    own: the image's name, where one depth has a painting of its own."""
+    own: the image's name, where one depth has a painting of its own. plugs: boxes added to the solid (plug())."""
     global NOW_GLASS
     name0 = own or base + tail + "_painted"
     png = os.path.join(ART, "data", name0 + "_sheet.png")
@@ -2270,6 +2281,8 @@ def build_set(base, depths, paint, shape, wall, wall_names, high, para, notes, s
                 solid.data.flip_normals()
             if block:
                 fill_in(solid, *block)
+            for q in plugs:
+                plug(solid, *q)
             NOW_GLASS = glass
             k = shape(sheet, p, name, deep, turn)
             if glass:
@@ -2285,7 +2298,7 @@ def build_set(base, depths, paint, shape, wall, wall_names, high, para, notes, s
                 turn_over(k)
             inner = len(k.quads) if k.inner is None else k.inner
             k.make(name, png, tints={"wall": factor}, part="outside")
-            say = notes + " %d m deep. Same solid as %s%s." % (deep, base, ", its back door shut" if block else "")
+            say = notes + " %d m deep. Same solid as %s%s." % (deep, base, ", its back door shut" if block else ", a gap in its side wall closed" if plugs else "")
             if inner < len(k.quads):
                 room = k.make("inside", png, part="inside")
                 if k.panes and k.swaps:
