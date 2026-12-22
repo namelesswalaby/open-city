@@ -11,8 +11,12 @@ extends Node
 ##            up or dodges. UNKNOWN if it never backed up (the case did not happen).
 ##   ORBIT    a Borg 220 at the junction's mouth, across its lane, with the point ambient aims it at inside
 ##            its full-lock turning circle (radius: wheelbase / tan(max_steer)). FAIL if its heading turns
-##            through ORBIT_TURNS whole turns the same way within CASE_FOR s. UNKNOWN if its aim was not
-##            inside the circle when staged (the case did not happen).
+##            through ORBIT_TURNS whole turns the same way within CASE_FOR s (one run, not the net). PASS only
+##            if it is seen DEPART_M from where it was staged; lost first, or never gone, is UNKNOWN. UNKNOWN
+##            too if its aim was not inside the circle when staged (the case did not happen).
+## REVERSE PASSes only when a back-up and its dodge are seen to their end. Before staging, _replay() feeds
+## made-up traces (Codex row 395's three false passes and a control) to the orbit's verdict: a wrong answer
+## is FAIL. "--trap-break=old" puts back the net count and the PASS without a departure, which the replay catches.
 ## Both cases run CASE_FOR s of game time. Last line: "TRAFFICTRAP: PASS", "FAIL" (exit 2) or "UNKNOWN" (exit 3).
 ## Made faults (--trap-break=...): "nowall" stages no wall, "wide" stages the Borg along its lane with its
 ## aim well outside the circle: each removes its case, which must then end UNKNOWN, never a vacuous PASS.
@@ -21,7 +25,10 @@ extends Node
 const CASE_FOR := 90.0          # seconds of game time each case is watched
 const OFF_LIMIT := 0.5          # metres a wheel may be past the asphalt's edge (a tyre on the kerb's lip is not off the road)
 const ORBIT_TURNS := 2.0        # whole turns of heading the same way in CASE_FOR: no car on a street does two
-const WALL_AHEAD := 0.5         # metres from the reversing car's nose to the wall (3 m was tried first: after its 4 s of patience
+const DEPART_M := 30.0          # item 784 run 2: the orbit case PASSes only when the car is seen this far from where it was staged
+                                # (a full-lock circle of a Borg 220 stays inside 16.6 m of it)
+const REVERSAL := PI * 0.25     # a run of turning the same way ends when the heading comes back this far from its farthest
+const WALL_AHEAD := 0.5        # metres from the reversing car's nose to the wall (3 m was tried first: after its 4 s of patience
                                 # the car drove into it, bounced back over 1 m/s and was never still for 5 s, so never backed up)
 const SPOT := Vector2(-6450.0, 7850.0)
 const KEEP_CLEAR := 90.0        # metres round the cases in which other traffic is taken off
@@ -67,6 +74,7 @@ func _end(verdict: String) -> void:
 
 func _run() -> void:
 	main = get_parent()
+	var replay_ok := _replay()       # (a wrong answer is a fault in the last line; the cases still run, so each break shows)
 	while not main.in_game or main.local_player() == null:
 		await get_tree().process_frame
 	me = main.local_player()
@@ -163,9 +171,9 @@ func _run() -> void:
 	var rev_worst := 0.0
 	var rev_worst_why := ""
 	var rev_off_at := -1.0
-	var yaw_last: float = ov.global_rotation.y
-	var turned := 0.0                # signed, radians
-	var orbit_at := -1.0
+	var ow: Dictionary = _orbit_new(ov.global_position, ov.global_rotation.y)
+	var rev_done := false            # a back-up and its dodge both seen to their end while watched
+	var rev_fail_where := ""
 	var lock_steps := 0
 	var steps := 0
 	var fast_steps := 0
@@ -190,10 +198,12 @@ func _run() -> void:
 			orb_lost = "left ambient's cars at %.1f s, %.0f m from the junction (%s)" % [clock, (orb_gone_from - jp).length(), ambient.gone_log.slice(-1)]
 		if int(clock * 60.0) % 120 == 0 and rev_lost == "" and orb_lost == "":
 			print("TRAFFICTRAP t %.0f s: reverse speed %.1f still %.1f wait %.1f back %.1f dodge %.1f, at %.1f m along; orbit speed %.1f steer %.2f, %.2f turns, on %s>%s" % [clock, rv.linear_velocity.length(), rev["still"], rev["wait"], rev["back"], rev["dodge"],
-				((rv.global_position - jp) * Vector3(1, 0, 1)).dot(dir_rev), ov.linear_velocity.length(), ov.in_steer, turned / TAU, orb["a"], orb["b"]])
+				((rv.global_position - jp) * Vector3(1, 0, 1)).dot(dir_rev), ov.linear_velocity.length(), ov.in_steer, float(ow["turned"]) / TAU, orb["a"], orb["b"]])
 		# REVERSE
 		if rev_lost == "":
 			var backing: bool = float(rev["back"]) > 0.0
+			if backs > 0 and not backing and float(rev["dodge"]) <= 0.0:
+				rev_done = true
 			if backing and not was_back:
 				backs += 1
 				print("TRAFFICTRAP reverse: backs up at %.1f s (throttle %.1f, steer %.2f, for %.1f s, then a 6 s dodge)" % [clock, rv.in_throttle, rv.in_steer, rev["back"]])
@@ -209,13 +219,16 @@ func _run() -> void:
 					rev_worst_why = "%s at %.1f s, %s (throttle %.1f, steer %.2f), %.2f m past the edge" % [off[1], clock, "backing up blind" if backing else "in the dodge after backing up", rv.in_throttle, rv.in_steer, off[0]]
 				if off[0] > OFF_LIMIT and rev_off_at < 0.0:
 					rev_off_at = clock
+					rev_fail_where = _where(rev, rv)
 					print("TRAFFICTRAP reverse: off the asphalt at %.1f s, %s" % [clock, rev_worst_why])
 		# ORBIT
 		if orb_lost == "":
 			orb_gone_from = ov.global_position
-			var yaw: float = ov.global_rotation.y
-			turned += wrapf(yaw - yaw_last, -PI, PI)
-			yaw_last = yaw
+			var was_orbit: bool = float(ow["orbit_at"]) >= 0.0
+			_orbit_step(ow, clock, ov.global_rotation.y, ov.global_position)
+			if not was_orbit and float(ow["orbit_at"]) >= 0.0:
+				ow["where"] = _where(orb, ov)
+				print("TRAFFICTRAP orbit: %.1f turns the same way by %.1f s, %s" % [float(ow["best_run"]) / TAU, clock, ow["where"]])
 			steps += 1
 			orb_t += get_physics_process_delta_time()
 			if absf(float(ov.in_steer)) >= 0.99:
@@ -227,42 +240,124 @@ func _run() -> void:
 			if Vector2(al.x - signf(al.x) * radius, al.z).length() < radius:
 				in_circle_steps += 1
 			orb_worst = maxf(orb_worst, _wheels_off(ov)[0])
-			if orbit_at < 0.0 and absf(turned) >= ORBIT_TURNS * TAU:
-				orbit_at = clock
-				print("TRAFFICTRAP orbit: %.1f turns by %.1f s" % [absf(turned) / TAU, clock])
+	if orb_lost != "":
+		ow["lost"] = orb_lost
 	var bad: Array = []
 	var unknown: Array = []
+	if not replay_ok:
+		bad.append("replay: the orbit's verdict gave a wrong answer to a made-up trace (the replay lines)")
 	# REVERSE's verdict
 	print("TRAFFICTRAP reverse: backed up %d times in %.0f s%s; worst past the asphalt %.2f m while backing up, %.2f m in the dodge after; the worst: %s" % [backs, clock, ", then " + rev_lost if rev_lost != "" else "", back_worst, dodge_worst, rev_worst_why if rev_worst_why != "" else "none"])
 	var rev_v := "PASS"
 	if rev_off_at >= 0.0:
 		rev_v = "FAIL"
-		bad.append("reverse: a wheel %.2f m past the asphalt (limit %.1f) from %.1f s (%.2f m backing up, %.2f m in the dodge): ambient backs up %.1f to %.1f s at throttle -1.0 and steer 0.8 with no look behind, then dodges 6 s at 3.4 m aside, past its lines and obstacle braking" % [rev_worst, OFF_LIMIT, rev_off_at, back_worst, dodge_worst, 1.2, 2.4])
+		bad.append("reverse: a wheel %.2f m past the asphalt (limit %.1f) from %.1f s (%.2f m backing up, %.2f m in the dodge), %s: ambient backs up %.1f to %.1f s at throttle -1.0 and steer 0.8 with no look behind, then dodges 6 s at 3.4 m aside, past its lines and obstacle braking" % [rev_worst, OFF_LIMIT, rev_off_at, back_worst, dodge_worst, rev_fail_where, 1.2, 2.4])
 	elif backs == 0:
 		rev_v = "UNKNOWN"
 		unknown.append("reverse: the car never backed up (no case)")
-	elif rev_lost != "":
+	elif not rev_done:
 		rev_v = "UNKNOWN"
-		unknown.append("reverse: the car %s" % rev_lost)
+		unknown.append("reverse: a back-up and its dodge were not seen to their end%s (no PASS without the whole manoeuvre)" % (", the car " + rev_lost if rev_lost != "" else " in %.0f s" % clock))
 	print("TRAFFICTRAP reverse: %s" % rev_v)
 	# ORBIT's verdict
 	var lock_share: float = float(lock_steps) / maxf(1.0, float(steps))
-	print("TRAFFICTRAP orbit: %.1f turns in %.0f s watched%s; full lock %.0f%% of steps; moving above 0.5 m/s %.0f%% of steps (which keeps ambient's still and idle at 0); aim inside the circle %.0f%% of steps; worst wheel past the asphalt %.2f m" % [absf(turned) / TAU, orb_t, ", then " + orb_lost if orb_lost != "" else "", lock_share * 100.0, 100.0 * fast_steps / maxf(1.0, float(steps)), 100.0 * in_circle_steps / maxf(1.0, float(steps)), orb_worst])
-	var orb_v := "PASS"
-	if aim_in >= radius:
-		orb_v = "UNKNOWN"
-		unknown.append("orbit: its aim was not inside its turning circle when staged (no case)")
-	elif orbit_at >= 0.0:
-		orb_v = "FAIL"
-		bad.append("orbit: the %s turned %.1f whole turns (limit %.0f) by %.1f s: its aim inside its %.2f m full-lock circle, ambient steers full lock and, moving, it is never 'still', so never backs out" % [ov.def_id, absf(turned) / TAU, ORBIT_TURNS, orbit_at, radius])
-	elif orb_lost != "" and absf(turned) < 1.0 and (orb_gone_from - jp).length() < 60.0:
-		orb_v = "UNKNOWN"
-		unknown.append("orbit: the car %s, near the junction, before it had circled or driven away" % orb_lost)
-	print("TRAFFICTRAP orbit: %s%s" % [orb_v, " (it drove away: the aim inside the circle did not hold it)" if orb_v == "PASS" else ""])
+	print("TRAFFICTRAP orbit: %.1f turns net, longest run the same way %.2f turns, farthest %.1f m from where staged, in %.0f s watched%s; full lock %.0f%% of steps; moving above 0.5 m/s %.0f%% of steps (which keeps ambient's still and idle at 0); aim inside the circle %.0f%% of steps; worst wheel past the asphalt %.2f m" % [float(ow["turned"]) / TAU, float(ow["best_run"]) / TAU, float(ow["far"]), orb_t, ", then " + orb_lost if orb_lost != "" else "", lock_share * 100.0, 100.0 * fast_steps / maxf(1.0, float(steps)), 100.0 * in_circle_steps / maxf(1.0, float(steps)), orb_worst])
+	var ov_res: Array = _orbit_verdict(ow, aim_in < radius)
+	var orb_v: String = ov_res[0]
+	if orb_v == "FAIL":
+		bad.append("orbit: the %s %s: its aim inside its %.2f m full-lock circle, ambient steers full lock and, moving, it is never 'still', so never backs out" % [ov.def_id, ov_res[1], radius])
+	elif orb_v == "UNKNOWN":
+		unknown.append("orbit: " + ov_res[1])
+	print("TRAFFICTRAP orbit: %s (%s)" % [orb_v, ov_res[1]])
 	if wall != null:
 		wall.queue_free()
 	print("TRAFFICTRAP: %d faults %s; %d unknown %s" % [bad.size(), bad, unknown.size(), unknown])
 	_end("FAIL" if not bad.is_empty() else ("UNKNOWN" if not unknown.is_empty() else "PASS"))
+
+
+## Where a staged car is, for a failure's line: its stretch, where it is and the point ambient aims it at.
+func _where(c: Dictionary, v: Node3D) -> String:
+	var aim: Vector3 = _aim(c)
+	return "on %s>%s at %s, aiming at %s (%.1f m off)" % [c["a"], c["b"], v.global_position.round(), aim.round(), Vector2(aim.x - v.global_position.x, aim.z - v.global_position.z).length()]
+
+
+## The orbit case's watch, kept apart from the engine so the replay can drive it with made-up traces.
+## A "run" is heading turned the same way: it ends only when the heading has come back REVERSAL from the
+## run's farthest point, and the next run starts from that point. The net is printed, never judged.
+func _orbit_new(start: Vector3, yaw: float) -> Dictionary:
+	return {"start": start, "yaw": yaw, "turned": 0.0, "run_from": 0.0, "run_ext": 0.0, "run_dir": 0, "best_run": 0.0,
+		"orbit_at": -1.0, "far": 0.0, "departed_at": -1.0, "lost": "", "where": "", "clock": 0.0}
+
+
+func _orbit_step(st: Dictionary, t: float, yaw: float, pos: Vector3) -> void:
+	st["clock"] = t
+	var turned: float = float(st["turned"]) + wrapf(yaw - float(st["yaw"]), -PI, PI)
+	st["turned"] = turned
+	st["yaw"] = yaw
+	var d: int = int(st["run_dir"])
+	if brk.has("old"):                    # the made fault: the net, as the check counted before run 2
+		st["run_from"] = 0.0
+		st["run_ext"] = turned
+	elif d == 0:
+		if absf(turned - float(st["run_from"])) > 0.01:
+			st["run_dir"] = signi(int(signf(turned - float(st["run_from"]))))
+			st["run_ext"] = turned
+	elif (turned - float(st["run_ext"])) * d > 0.0:
+		st["run_ext"] = turned
+	elif (float(st["run_ext"]) - turned) * d > REVERSAL:
+		st["run_from"] = st["run_ext"]
+		st["run_dir"] = -d
+		st["run_ext"] = turned
+	st["best_run"] = maxf(float(st["best_run"]), absf(float(st["run_ext"]) - float(st["run_from"])))
+	if float(st["orbit_at"]) < 0.0 and float(st["best_run"]) >= ORBIT_TURNS * TAU:
+		st["orbit_at"] = t
+	st["far"] = maxf(float(st["far"]), Vector2(pos.x - st["start"].x, pos.z - st["start"].z).length())
+	if float(st["departed_at"]) < 0.0 and float(st["far"]) >= DEPART_M:
+		st["departed_at"] = t
+
+
+## [verdict, why]. FAIL on a run of ORBIT_TURNS; PASS only on a departure seen (DEPART_M from where it was
+## staged); anything else, a car lost first or one that never left, is UNKNOWN, never PASS.
+func _orbit_verdict(st: Dictionary, case_on: bool) -> Array:
+	if not case_on:
+		return ["UNKNOWN", "its aim was not inside its turning circle when staged (no case)"]
+	if float(st["orbit_at"]) >= 0.0:
+		return ["FAIL", "turned %.2f whole turns the same way (limit %.0f, net %.2f) by %.1f s, %s" % [float(st["best_run"]) / TAU, ORBIT_TURNS, float(st["turned"]) / TAU, float(st["orbit_at"]), st["where"]]]
+	if brk.has("old"):
+		return ["PASS", "the old verdict: no two turns net, and no departure asked for"]
+	if float(st["departed_at"]) >= 0.0:
+		return ["PASS", "it drove away: %.0f m from where staged by %.1f s, its longest run %.2f turns" % [DEPART_M, float(st["departed_at"]), float(st["best_run"]) / TAU]]
+	if str(st["lost"]) != "":
+		return ["UNKNOWN", "the car %s, %.1f m at most from where staged, before a departure (%.0f m) was seen" % [st["lost"], float(st["far"]), DEPART_M]]
+	return ["UNKNOWN", "no departure in %.0f s: %.1f m at most from where staged (needs %.0f m), longest run %.2f turns" % [float(st["clock"]), float(st["far"]), DEPART_M, float(st["best_run"]) / TAU]]
+
+
+## Codex's three cases (row 395) and two controls, fed to the orbit's watch at 60 steps a second with no
+## engine: each must end as written, or the check is FAIL before anything is staged.
+func _replay() -> bool:
+	var cases := [
+		["lost after 90 degrees 8 m on", ["UNKNOWN"], func(t): return [clampf(t / 3.0, 0.0, 1.0) * PI * 0.5, Vector3(0, 0, -8.0 * clampf(t / 3.0, 0.0, 1.0))], 3.5, true],
+		["standing still 90 s", ["UNKNOWN"], func(_t): return [0.0, Vector3.ZERO], CASE_FOR, false],
+		["-1/4 then +2.05 turns", ["FAIL"], func(t): return [(-0.25 * clampf(t / 5.0, 0.0, 1.0) + 2.05 * clampf((t - 5.0) / 60.0, 0.0, 1.0)) * TAU, Vector3(8.0 * sin(t), 0, 8.0 * cos(t) - 8.0)], CASE_FOR, false],
+		["+2.05 turns alone", ["FAIL"], func(t): return [2.05 * clampf(t / 60.0, 0.0, 1.0) * TAU, Vector3(8.0 * sin(t), 0, 8.0 * cos(t) - 8.0)], CASE_FOR, false],
+		["a quarter turn, then 40 m away (control)", ["PASS"], func(t): return [clampf(t / 3.0, 0.0, 1.0) * PI * 0.5, Vector3(maxf(0.0, t - 3.0) * 5.0, 0, 0)], 20.0, false],
+	]
+	var ok := true
+	for c: Array in cases:
+		var f: Callable = c[2]
+		var st := _orbit_new(Vector3.ZERO, 0.0)
+		var t := 0.0
+		while t < float(c[3]):
+			t += 1.0 / 60.0
+			var s: Array = f.call(t)
+			_orbit_step(st, t, wrapf(float(s[0]), -PI, PI), s[1])
+		if c[4]:
+			st["lost"] = "left ambient's cars at %.1f s (replayed)" % t
+		var v: Array = _orbit_verdict(st, true)
+		var good: bool = (c[1] as Array).has(v[0])
+		ok = ok and good
+		print("TRAFFICTRAP replay %s: %s (%s)%s" % [c[0], v[0], v[1], "" if good else " -- WRONG, wanted %s" % [c[1]]])
+	return ok
 
 
 ## The point ambient steers a car on a street for (its _drive, before rings and hairpins): 10 m on along
@@ -284,7 +379,10 @@ func _wheels_off(v: Node3D) -> Array:
 	for w: Node3D in v.find_children("*", "VehicleWheel3D", true, false):
 		var p: Vector3 = w.global_position
 		var r: Dictionary = city.on_road(p)
-		if r.is_empty():
+		if r.is_empty():                 # (no road found at all is not "on the road": it counts as off, never skipped; item 784 run 2)
+			if INF > worst:
+				worst = INF
+				who = "wheel %s (no road found under it)" % w.name
 			continue
 		var way = city.way_of(r["ends"][0], r["ends"][1])
 		var half: float = float(way["width"]) * 0.5 if way != null else float(city.ROAD_HALF)

@@ -78956,6 +78956,37 @@ Codex found a fault in Windows 636 (New Crucible row 387) and the design session
 - For Gemini: the slowing law needs no change for a car already on its approach. The next step proposed is read-only: log every hand-over and put-on within 40 m of a junction (place, speed, next road) during a recording at the corner, to show whether the fast turns came from there. Possible mends, each walaby's or Gemini's to choose and none made: a hand-over gives no turn when the car is too near to slow, or the far cars slow before a junction.
 - The `turn_brake` check is in the sweep (`lane` Mac, about 5 minutes, break `--tb-break=hot`).
 
+## Iteration 793 (2026-12-21 22:42): the trap check's false passes mended: an orbit is a run the same way, and PASS needs a departure seen (item 784, run 2)
+
+*Written by Claudia, on the Mac.*
+
+Codex (row 395) found false passes in Iteration 791's `tools/traffic_trap.gd` by replaying it without the engine, and Gemini (row 399) sent it back. The check is mended. `ambient.gd` is unchanged, and the game version stays the same because only a test changed.
+
+**What changed** (`tools/traffic_trap.gd`, and the break list in `tools/sweep.json`):
+
+1. **PASS needs an observed departure.** The orbit case passes only if the Borg is seen `DEPART_M` = 30 m from where it was staged. A full-lock circle stays within 16.6 m. A car lost before that point, or one that never leaves, is UNKNOWN with the distance it reached. The old test `absf(turned) < 1.0` compared radians against a value meant as turns, and it is gone. The reverse case passes only once a back-up and its dodge have both been seen to the end.
+2. **The check counts consecutive turns in the same direction, not the net.** A run ends when the heading comes back 45° from its farthest point. The next run starts from there. The net turn is still printed but no longer decides the verdict.
+3. **On a failure, the log shows the stretch and the aim**: where the car was, the point ambient aimed it at, and how far off that point was, for both cases.
+4. **`_wheels_off()` no longer skips a wheel when `city.on_road(p)` is empty.** That wheel now counts as off the road ("no road found under it").
+5. **A replay runs before staging.** It feeds Codex's three cases and two controls, at 60 steps a second, to the same orbit watch the live run uses. Any wrong answer is a fault in the last line. A new made fault, `--trap-break=old`, restores the net count and the PASS without a departure. It is added to the check's `break` list alongside `nowall` and `wide`.
+
+**Verified.**
+
+- Replay on the mended code: lost after 90° at 8 m gives UNKNOWN ("8.0 m at most from where staged, before a departure (30 m) was seen"). Standing still for 90 s gives UNKNOWN ("no departure in 90 s: 0.0 m"). −¼ then +2.05 turns gives FAIL ("2.05 whole turns the same way (limit 2, net 1.80)"). +2.05 alone gives FAIL. The control (a quarter turn, then 40 m away) gives PASS.
+- `check.py traffic_trap` on today's code: FAIL. REVERSE still fails for its cause: 7.18 m past the asphalt in the dodge after backing up. The line now names the stretch (-64, 79)>(-65, 79), the position and the aim. ORBIT is PASS on an observed departure: the Borg was 30 m from its start by 6.7 s and 117 m when it left ambient's cars at 11.6 s, with a longest run of 0.30 turns. As in Iteration 791, the orbit is still not reproduced.
+- `check.py --break=traffic_trap` (nowall, wide and old together) gives FAIL. Under `old`, the replay gets 3 of 5 wrong (lost, still, −¼ then +2.05, each a PASS), and that is the fault. The two cases removed by the breaks each end UNKNOWN ("never backed up", "aim not inside its turning circle").
+- Load check: PASS (`LOAD fixed=311`, exit 0).
+
+**Not verified.**
+
+- The done-when said today's code should still FAIL "both cases". Only REVERSE fails. ORBIT was never reproduced (Iteration 791), and it now passes only because a departure was actually seen.
+- The `no road found` branch of `_wheels_off()` never ran here, because the map always has a road near.
+- Only one run of the live cases.
+
+**Backlog.**
+
+- For Gemini: the orbit case still has no staging that traps the Borg. Iteration 791's six poses all drove away. Reproducing Windows 631's circling probably needs that car's own state (its stretch, `next` and speed at the moment it began) rather than a pose. Mending `ambient.gd`'s blind reverse is the next item, as before.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-21 21:29, on Oxgate's corner of Main and the highway (Windows 632): "we need to think about it in terms of routes.  the main thoroughfares should probably not have medians so people can turn left and right, but we should have a boulevard down one scenic route through town with a couple of lights.  does that help?" So option C is out for the highway. Which street is the boulevard is not decided: College Avenue is proposed.
