@@ -10,15 +10,15 @@ title = "The county fairgrounds, Oxgate"
 ground_color = Color(0.36, 0.42, 0.27, 1)
 more = {"roads": false, "pavement_ring": false, "land_ground": true, "paint_reach": 50, "scatter": [{"models": ["models/tree_oak.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "kind": "tree", "count": 5, "area": [-36.0, -36.0, 40.0, -10.0], "gap": 12.0, "seed": 304, "height": [8, 12], "clear": []}]}
 metadata/walks = []
-metadata/ways_out = [["FieldDrive", -50.0, 40.0, -50.0, -50.0]]
+metadata/ways_out = [["FieldDrive", -45.5, 40.0, -45.5, -50.0]]
 metadata/_about = "A square of Oxgate's south side (docs/towns/oxgate_town.md). Written by tools/make_oxgate_south.py: do not edit by hand."
 
 [node name="Paint" type="Node3D" parent="."]
 
 [node name="FieldDrive" type="Node3D" parent="Paint"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48.25, 0, 1.8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -45.5, 0, 1.8)
 script = ExtResource("paint")
-size = Vector2(3.5, 96.4)
+size = Vector2(7, 96.4)
 color = Color(0.62, 0.59, 0.53, 1)
 
 [node name="Buildings" type="Node3D" parent="."]

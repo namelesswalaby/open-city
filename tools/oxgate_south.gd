@@ -3,15 +3,18 @@ extends "res://tools/oxgate_main.gd"
 ##   W1 every building there is walked into through its front, 5 m deep: a person's own capsule, floor under it all the way
 ##      and no step over STEP (the grandstand, the sheds, garages and food stands are walked up to only, OPEN);
 ##   W2 from the road to each door a person walks with nothing in the way, over the ground as it lies;
-##   W3 out of every drive a car's nose gets to the middle of its road, and no step on the way is over 0.3 m;
+##   W3 out of every drive, and out of every street of the town onto a country road, a car's nose gets to the middle of the
+##      road, over no step higher than 0.35 m (parked cars are looked past);
 ##   W4 people have somewhere to walk in every square a town street passes, and nothing solid stands on it.
 ##     godot --headless --path . tools/oxgate_south.tscn -- --solo --map=base:region
 ## --squares=74_98,68_97 for those only. Ends with OXGATE_SOUTH_WALK: PASS or FAIL. To see it fail: --break=shut (a pane across
-## the first house, W1), --break=hedge (a wall before the first door, W2), --break=post (a post in the first drive, W3).
+## the first house, W1), --break=hedge (a wall before the first door, W2), --break=post (a post in the first drive, W3),
+## --break=foot (a post on the first pavement, W4).
 
 const OPEN := ["Shed", "Garage", "Yard", "Bays", "Food", "Table", "Bales", "Grandstand", "StripShed", "PlotShed"]
 ## From a building's middle to its front wall, where a porch, a shelter or a sign stands before it.
 const WALLS := {"School": 8.0}
+var cars: Array[RID] = []       # the parked cars, which are looked past: a car in its own drive is no fault
 const LEG := 2.0                # m of a walk at a time, so that it follows the ground
 
 
@@ -55,6 +58,7 @@ func run() -> void:
 		var scene: Node = (load("res://mods/base/blocks/%s.tscn" % nm) as PackedScene).instantiate()
 		var walks: Array = scene.get_meta("walks", [])
 		var ways: Array = scene.get_meta("ways_out", [])
+		var paved: bool = scene.more.has("paths")
 		var names: Array = scene.get_node("Buildings").get_children().map(func(n): return str(n.name))
 		scene.free()
 		var here := Vector3(k.x * 100.0, 0, k.y * 100.0)
@@ -71,14 +75,21 @@ func run() -> void:
 			spoilt = ""
 		if spoilt == "hedge" and not walks.is_empty():
 			var w: Array = walks[0]
-			_block(Transform3D(Basis.IDENTITY, at.call((w[1] + w[3]) * 0.5, (w[2] + w[4]) * 0.5) + Vector3.UP * 0.7), Vector3(9, 1.4, 1.0))
+			_block(Transform3D(Basis.IDENTITY, at.call((w[1] + w[3]) * 0.5, (w[2] + w[4]) * 0.5) + Vector3.UP * 0.7), Vector3(1.4, 1.4, 1.4))
 			spoilt = ""
 		if spoilt == "post" and not ways.is_empty():
 			var w: Array = ways[0]
 			_block(Transform3D(Basis.IDENTITY, at.call((w[1] + w[3]) * 0.5, (w[2] + w[4]) * 0.5) + Vector3.UP), Vector3(0.6, 2, 0.6))
 			spoilt = ""
+		var loops: Array = city._foot_loops(k, city.cells[k], 41.0)
+		if spoilt == "foot" and not loops.is_empty():
+			_block(Transform3D(Basis.IDENTITY, _on_land((loops[0][0] as Vector3).lerp(loops[0][1], 0.4)) + Vector3.UP), Vector3(0.5, 2, 0.5))
+			spoilt = ""
 		await get_tree().physics_frame
 		await get_tree().physics_frame
+		cars.clear()
+		for v: Node in main.get_node("Entities").find_children("*", "VehicleBody3D", true, false):
+			cars.append((v as VehicleBody3D).get_rid())
 		var body := CapsuleShape3D.new()
 		body.radius = 0.3
 		body.height = 1.7
@@ -117,42 +128,64 @@ func run() -> void:
 			if met != "":
 				stuck.append("%s (%s)" % [w[0], met])
 		_say(stuck.is_empty(), "W3 %s: a car gets out of its %d drives%s" % [nm, ways.size(), "" if stuck.is_empty() else "; stuck: " + ", ".join(stuck)])
-		var loops: Array = city._foot_loops(k, city.cells[k], 41.0)
 		var on: Array = []
 		for loop: Array in loops:
 			for i in loop.size():
-				var a: Vector3 = loop[i]
-				var b: Vector3 = loop[(i + 1) % loop.size()]
+				var a: Vector3 = _on_land(loop[i])                     # (the loop's own heights may lie under the street)
+				var b: Vector3 = _on_land(loop[(i + 1) % loop.size()])
 				var met := _walks(body, 0.3, a, b) if a.distance_to(b) > 1.0 else ""
 				tally[3] += 1
 				if met != "":
 					on.append("(%.0f, %.0f) to (%.0f, %.0f): %s" % [a.x, a.z, b.x, b.z, met])
-		_say(on.is_empty(), "W4 %s: people walk %d of its pavements%s" % [nm, loops.size(), "" if on.is_empty() else "; in the way from " + ", ".join(on)])
+		_say(on.is_empty() and (paved == not loops.is_empty()), "W4 %s: people walk %d of its pavements%s%s" % [nm, loops.size(), "" if paved == not loops.is_empty() else " though it %s" % ("has some" if paved else "has none"), "" if on.is_empty() else "; in the way from " + ", ".join(on)])
 	print("OXGATE_SOUTH_WALK: %s (%d squares, %d buildings, %d walks, %d drives, %d stretches of pavement, %d failed)" % ["PASS" if failed == 0 else "FAIL", squares.size(), tally[0], tally[1], tally[2], tally[3], failed])
 	main.quit_quietly(0 if failed == 0 else 1)
+
+
+## A point put on the land. (main.ground() adds the land's height to the point's own, so its own is taken off first.)
+func _on_land(p: Vector3) -> Vector3:
+	return main.ground(Vector3(p.x, 0, p.z))
+
+
+## The ground at a place, cars looked past.
+func _land(p: Vector3) -> float:
+	var q := PhysicsRayQueryParameters3D.create(p + Vector3.UP * 1.5, p + Vector3.DOWN * 1.5, FIXED, cars)
+	var hit: Dictionary = main.get_world_3d().direct_space_state.intersect_ray(q)
+	return hit["position"].y if hit.has("position") else -INF
 
 
 ## A shape taken from a to b along the ground, `up` m over it: "" if it gets there, or what is in the way and where.
 func _walks(shape: Shape3D, up: float, a: Vector3, b: Vector3) -> String:
 	var tall: float = shape.height if shape is CapsuleShape3D else shape.size.y
 	var legs := maxi(1, ceili(Vector2(b.x - a.x, b.z - a.z).length() / LEG))
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = shape
+	q.collision_mask = FIXED
+	q.exclude = cars
+	var space: PhysicsDirectSpaceState3D = main.get_world_3d().direct_space_state
 	var last := a
-	var y0 := _floor(a)
-	if y0 == -INF:
+	last.y = _land(a)
+	if last.y == -INF:
 		return "no ground at (%.1f, %.1f)" % [a.x, a.z]
-	last.y = y0
+	if last.y - a.y > 0.5:                     # (a is on the land as it is given: else the walk would begin on top of what is in the way)
+		return "something %.1f m high stands at (%.1f, %.1f), where it starts" % [last.y - a.y, a.x, a.z]
 	for i in legs:
 		var p := a.lerp(b, float(i + 1) / legs)
 		p.y = last.y
-		var y := _floor(p)
+		var y := _land(p)
 		if y == -INF:
 			return "no ground at (%.1f, %.1f)" % [p.x, p.z]
 		if absf(y - last.y) > 0.9:
 			return "%.2f m up or down in %.1f m at (%.1f, %.1f)" % [y - last.y, LEG, p.x, p.z]
 		p.y = y
 		var lift := Vector3.UP * (up + tall * 0.5 + 0.02)
-		if _goes(shape, Basis.IDENTITY, last + lift, p + lift) < 1.0:
-			return _met(shape, p + lift) if not _met(shape, p + lift).begins_with("nothing") else "something between (%.1f, %.1f) and (%.1f, %.1f)" % [last.x, last.z, p.x, p.z]
+		q.motion = p - last
+		q.transform = Transform3D(Basis.IDENTITY, last + lift)
+		if space.cast_motion(q)[0] < 1.0 or not space.intersect_shape(q, 1).is_empty():
+			q.transform.origin = last.lerp(p, minf(1.0, space.cast_motion(q)[1] + 0.02)) + lift
+			q.motion = Vector3.ZERO
+			var hits := space.intersect_shape(q, 1)
+			return "%s at (%.1f, %.1f)" % [str((hits[0]["collider"] as Node).get_path()).trim_prefix("/root/Main/World/") if not hits.is_empty() else "something", q.transform.origin.x, q.transform.origin.z]
 		last = p
 	return ""
 

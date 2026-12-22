@@ -15,12 +15,6 @@ metadata/_about = "A square of Oxgate's south side (docs/towns/oxgate_town.md). 
 
 [node name="Paint" type="Node3D" parent="."]
 
-[node name="FieldDrive" type="Node3D" parent="Paint"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.25, 0, 1.8)
-script = ExtResource("paint")
-size = Vector2(3.5, 96.4)
-color = Color(0.62, 0.59, 0.53, 1)
-
 [node name="Buildings" type="Node3D" parent="."]
 
 [node name="Vehicles" type="Node3D" parent="."]
