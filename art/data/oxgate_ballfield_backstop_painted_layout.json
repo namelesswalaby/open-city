@@ -1,0 +1,13 @@
+{"size": [256, 256], "pieces": [
+{"name": "green base kickboard", "rect": [72, 8, 140, 40], "wrap": false, "metres": [2.5, 0.7]},
+{"name": "galvanized post", "rect": [8, 8, 12, 144], "wrap": false, "metres": [0.3, 4.2]},
+{"name": "galvanized rail", "rect": [40, 120, 128, 12], "wrap": false, "metres": [2.6, 0.22]},
+{"name": "galvanized wire", "rect": [184, 104, 64, 8], "wrap": false, "metres": [1.4, 0.08]},
+{"name": "blank rules sign", "rect": [72, 64, 56, 36], "wrap": false, "metres": [0.94, 0.62]},
+{"name": "ash baseball bat", "rect": [40, 8, 12, 48], "wrap": false, "metres": [0.16, 0.88]},
+{"name": "batting helmet", "rect": [184, 64, 24, 20], "wrap": false, "metres": [0.26, 0.2]},
+{"name": "umpire ball bucket", "rect": [144, 64, 24, 28], "wrap": false, "metres": [0.4, 0.48]},
+{"name": "plain concrete", "rect": [232, 8, 14, 14], "wrap": false, "metres": [0.5, 0.5]},
+{"name": "plain steel dark", "rect": [232, 40, 14, 14], "wrap": false, "metres": [0.5, 0.5]},
+{"name": "plain lid white", "rect": [224, 72, 14, 14], "wrap": false, "metres": [0.5, 0.5]}
+]}
