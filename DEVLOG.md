@@ -80685,6 +80685,46 @@ What casts the sun's shadows was counted too, 645 draws: buildings 427, cars 136
 
 **The check changed.** Stricter.
 
+## Windows 697 (2026-12-22 14:34): distant parked cars share a mesh only with their own finish, and the whole job is timed
+
+*Written by Claude, on the PC.*
+
+**What changed.** Codex's asks on Windows 695 and 696 (the sheet's rows 895 and 897).
+
+- Parked cars that share one distant mesh now share it by everything the mesh carries. The shared name left out how much of a metal each part is and rounded how rough it is to a tenth, while the mesh kept both exactly, so two cars alike in paint and different in finish could have worn one finish. Both now come from one answer, to a twentieth.
+- The limit of 1 ms a frame covers the whole job: listing the parts, melting them and making the mesh. Before, only the melting was counted.
+- The check (`tools/far_car.gd`, FC7) uses two different cars of one model in one paint, then changes one part's finish on the second. The first pair must share a mesh and the changed car must have its own. Before, it wrapped the same car twice. The hidden-car fault now hides the car before the real test looks, and has no verdict of its own.
+
+**Verified, on this PC, headless.** `--farcar` PASS: 14 of 14 standing cars take their distant mesh; the most one frame spent on all of it 1.7 ms, against a limit of 3 (the 1 ms, and the one step that runs over it). Made faults, each FAIL for its own reason: `finish` (new: the name leaves the finish out; the changed car shared the first one's mesh), `blank` (FC1), `alone` (each car made its own at once: 6.5 ms). The load check: fixed=311 roaming=77, exit 0.
+
+On a guest joined to a headless host: PASS, 14 of 14, the most 1.4 ms in a frame, the hurt car back to its whole model.
+
+**Not verified.** Frame stalls while driving past many new kinds of car, on a screen. `keep`, `apart` and `nohurt` were not run again.
+
+## Windows 698 (2026-12-22 14:36): a painted building keeps its colour from far off, instead of turning white
+
+*Written by Claude, on the PC.*
+
+**What changed.** From about 200 m out a building is one plain box in its own colour. A painted building's own colour is white, because its picture lies on top of it, so every painted building stood out there as a pure white block. It showed in the pictures of the county building's streets: a cluster of white boxes up at Main Street among grey ones.
+
+- `tools/make_painted_json.py` now works out the average colour of every painted model's picture and lists it in `mods/base/painted.json` ("color"). It fails if a painting placed in a block has none.
+- `core/block_scene.gd` gives the far box that colour. No scene had to be written again, so it holds for Main Street, downtown, the rest of Oxgate and any mod with a `painted.json`. A `far_color` set on the building itself still wins.
+- `tools/oxgate_downtown.gd` has a new line for it, W7, and learned two more things for the next squares: it can climb a flight of steps to a door, and it drives a pickup along any line a square lists (into a garage, a yard, a fire house).
+
+**Verified, on this PC, headless.** The walk over the six county squares failed W7 on four squares before the change, naming buildings at `#ffffff`, and passes after it. The averages agree with a second way of working them out to within 2 parts in 255, all 186 models. The load check: fixed=311 roaming=77, exit 0.
+
+**Not verified.** A picture from far off, before and after, comes with the county building's entry. Paintings on models that are not placed by a block scene do not go through this. The game on a guest: the colour is worked out the same way on each machine and nothing is sent, but it was not run there.
+
+## Windows 699 (2026-12-22 14:38): 698's far colour is taken out again: Main Street's own mend is the one to keep
+
+*Written by Claude, on the PC.*
+
+Windows 698 mended a fault that the design of Main Street had already mended better on its own branch (`oxgate/blocks-trial`, 6573c7ac9): there a painted building's far box wears the average colour of its outside walls alone, and the highway pylons are covered too. Mine averaged the whole picture, roof and all. Two answers to one fault would clash when the branches meet, so 698's is taken out of `core/block_scene.gd`, `tools/make_painted_json.py` and `mods/base/painted.json`, and its check with it.
+
+Until Main Street comes in here, painted buildings on this branch are white boxes from far off again. `tools/oxgate_downtown.gd` keeps its other two new abilities, climbing to a door and driving a listed line.
+
+Still to do when the branches have met: run `tools/make_painted_json.py` once, so that the 74 painted models only this branch has get their colour as well.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:19 when written, to Dave, asked whether all the walk-in shops on Main should get real glass, after seeing a painted window beside a real one: "Yes, all of them".

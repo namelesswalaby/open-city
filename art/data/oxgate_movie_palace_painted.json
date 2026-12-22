@@ -1,0 +1,35 @@
+{
+  "bytes": 658704,
+  "triangles_drawn": 404,
+  "surfaces_drawn": 2,
+  "triangles_solid": 468,
+  "vertices_drawn": 808,
+  "images": [
+    {
+      "size": [
+        1024,
+        3136
+      ],
+      "png_bytes": 595534,
+      "video_memory_rgba8_kb": 16725,
+      "video_memory_bc1_kb": 2091
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_movie_palace_painted",
+  "file": "mods/base/models/oxgate_movie_palace_painted.glb",
+  "blender": "5.3.0",
+  "notes": "Oxgate's movie palace on Main Street, painted: cream terracotta front with teal and gold, a blank bulb-lit marquee and blade, the ticket booth and vestibule with its picture bills, two open lobby doors, the walkable lobby with its popcorn counter, brick auditorium and fly tower behind. One role, `painted`, in its own colours: not for a block to tint. The rooms are a part of their own, `inside`. Same solid shape as oxgate_movie_palace."
+}
