@@ -21,7 +21,10 @@ extends Node
 ##      same clock time, its crossing shut and open within 0.5 s of the host's, and the host
 ##      drawn aboard the car on the guest's machine.
 ## Breaks: `--freight-break=stop` (on both: the train stands 6 m past its stop): T1 and R1 FAIL;
-## `--freight-break=guest` (the guest's train on its own clock): G1 FAILs.
+## `--freight-break=guest` (the guest's train on its own clock): G1 FAILs;
+## `--freight-break=invert` (the guest's crossing says shut for open and open for shut, on the right times): G1 FAILs.
+## G1's crossing: each change on both machines the same crossing and state, shut then open, nothing more.
+## Exits 1 on a FAIL.
 
 const Aboard := preload("res://core/aboard.gd")
 const LINE := "test_freight"
@@ -182,20 +185,40 @@ func _host() -> void:
 	_check(open_at > tail_gone and open_at < tail_gone + float(line["kind"]["after"]) + 0.6, "X2 the crossing opened %.1f s after the tail had gone" % [open_at - tail_gone])
 	await _until(func(): return report.has("end"), 20.0)
 	_check(struck >= 1 and bool(report.get("pushed", false)), "H1 the guest struck by the train going (%d struck), pushed %.1f m on its machine" % [struck, float(report.get("pushed_m", 0.0))])
-	var g_cross := 0.0
+	# the crossing's changes on both machines, one by one: the same crossing, the same state, shut then open
+	# (Codex, Crucible row 598: the times alone passed an inverted, an always-open and an always-shut guest)
 	var gx: Array = report.get("x", [])
-	if gx.size() != host_x.size():
-		g_cross = INF
-	else:
-		for i in gx.size():
-			g_cross = maxf(g_cross, absf(float(gx[i][0]) - float(host_x[i][0])))
+	var g_cross := _crossing_gap(host_x, gx)
 	var g_eng := 0.0
 	for s: Array in report.get("eng", []):
 		g_eng = maxf(g_eng, (s[1] as Vector3).distance_to(fr.part_transform(LINE, fr.train_at(LINE, float(s[0])), 0).origin))
 	if report.get("eng", []).is_empty():
 		g_eng = INF
-	_check(g_eng < 0.3 and g_cross < 0.5 and float(report.get("host_in", INF)) < 0.5, "G1 the guest's engine within %.3f m of the host's, its crossing within %.2f s (%d changes, the host's %d), the host drawn %.2f m from the car on the guest's" % [g_eng, g_cross, gx.size(), host_x.size(), float(report.get("host_in", INF))])
+	_check(g_eng < 0.3 and g_cross < 0.5 and float(report.get("host_in", INF)) < 0.5, "G1 the guest's engine within %.3f m of the host's, its crossing shut then open within %.2f s (the guest's %s, the host's %s), the host drawn %.2f m from the car on the guest's" % [g_eng, g_cross, _seq(gx), _seq(host_x), float(report.get("host_in", INF))])
 	_end()
+
+
+## The largest gap in seconds between the host's crossing changes and the guest's; INF unless both are exactly
+## the test road shutting and then opening, the same crossing and the same state at each change.
+func _crossing_gap(host: Array, guest: Array) -> float:
+	var want := [["test_road", true], ["test_road", false]]
+	if host.size() != want.size() or guest.size() != want.size():
+		return INF
+	var gap := 0.0
+	for i in want.size():
+		var h: Array = host[i]
+		var g: Array = guest[i]
+		if h.size() < 3 or g.size() < 3 or str(h[2]) != want[i][0] or str(g[2]) != want[i][0] or bool(h[1]) != want[i][1] or bool(g[1]) != want[i][1]:
+			return INF
+		gap = maxf(gap, absf(float(g[0]) - float(h[0])))
+	return gap
+
+
+func _seq(x: Array) -> String:
+	var out := []
+	for e: Array in x:
+		out.append("%s %s" % [e[2] if e.size() > 2 else "?", "shut" if e[1] else "open"])
+	return "[" + ", ".join(out) + "]"
 
 
 func _nose_along(engine: Node3D) -> float:
@@ -295,7 +318,7 @@ func _guest() -> void:
 	await _until_clock(go + 42.0)
 	var x: Array = []
 	for e: Array in guest_x:
-		x.append([e[0], e[1]])
+		x.append([e[0], e[1], e[2]])
 	_report.rpc_id(1, {"end": true, "eng": eng, "x": x, "pushed": pushed_m > 2.0, "pushed_m": pushed_m, "host_in": host_in})
 	await get_tree().create_timer(30.0).timeout
 
@@ -322,4 +345,4 @@ func _end() -> void:
 		print("CHECK FAIL: freight, %d verdicts, %d expected (a step did not run)" % [checks, CHECKS])
 	print("FREIGHT: ", "PASS" if failed == 0 else "FAIL (%d)" % failed)
 	await get_tree().create_timer(0.5).timeout
-	get_tree().quit()
+	get_tree().quit(0 if failed == 0 else 1)

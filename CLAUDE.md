@@ -21,7 +21,7 @@ fight and mod" (walaby, 2026-12-09), a PS2-era crime city crossed with a physics
   characters, maps, art or music from one. The content is original.
 - Fully open source and redistributable. No downloaded asset packs: models are built by
   the Blender scripts in `art/`, sounds are made for it. The game never reads another game's
-  files. Studying other games to learn from them is fine (walaby, 2026-12-06: "if I learn
+  files while it runs. Studying other games, their files too, is fine (walaby, 2026-12-06: "if I learn
   someone elses song I havnet stolen their song"), but nothing of theirs goes into Open City.
 - Interiors are seamless: you walk in through the door, no loading screen, no teleport.
 - No missions in the base game (walaby, 2026-12-09: "im not going to do missions. tahts for people to make"):
@@ -37,6 +37,13 @@ fight and mod" (walaby, 2026-12-09), a PS2-era crime city crossed with a physics
   - **Cut unmotivated filler**: if no person, company, agency or player in the city has a real motive to build, buy or use it (a highway billboard advertising a state prison, or a secret orbital force), do not ship it.
   - **Keep motivated absurdity**: never be afraid to ask the question of a weird idea. If asking shows a funny, greedy or bureaucratic 2030 reason why it would exist (a city council buying PR posters for an AI court, a sleazy lawyer advertising next to it, an 80-pump travel centre spamming turnaround boards for kangaroo tacos), lean into it.
   - **No dead vehicle or prop shells**: a new specialty vehicle or prop must justify its polygons with a distinct role, silhouette or systemic interaction.
+
+- **The Expensive Way Rule** (walaby, 2026-12-22). **"do we really need to do this this way? what do we gain by
+  doing this the expensive way?"** Ask it before the first one is made, not after the fortieth. Expensive means
+  the player's frame rate, our hours or our tokens. Whoever gives or takes a job names the cheap way and what the
+  dear way adds that a player would see, touch or feel. If nobody can say, do it the cheap way. Make one, show it
+  beside the other, then make the rest. (Oxgate's bank was 12,382 triangles as shapes and 1,846 painted, and the
+  painted one is the one that looks like a building.)
 
 - **The What If Rule** (walaby, 2026-12-13). **Let players break the world without breaking the software.**
   Ask what someone normally does, what ridiculous thing a player will try, which other systems get involved,
@@ -105,7 +112,15 @@ fight and mod" (walaby, 2026-12-09), a PS2-era crime city crossed with a physics
 - **Look at what the old games did before solving a cost** (walaby, 2026-12-09: "study those games so we
   don't keep making mistakes that we could have already known about"). Before an item on speed, streaming,
   drawing, traffic or physics, read `docs/lessons/what_we_missed.md` and `streaming.md`: if a row covers it, do
-  what the row says; if none does, find what those games did and add a row. Their files are never read.
+  what the row says; if none does, find what those games did and add a row. **Nothing is off the table for research**
+  (walaby, 2026-12-22, who had said it several times before it was written down: "nothing is off the table for
+  research because we arent going to directly copy anyone. but i also dont believe that one line of code is any
+  different than a single guitar chord"). Any game, any year, GTA IV and V on his PC among them: play it, read
+  what is published, and look through the files of copies he owns ("you learning a lesson from looking at the
+  game files is legally no different from me learning a cover song on guitar"; this replaces "their files are
+  never read"). A technique, a number, a formula or a common line of code is a chord: use it. What we ship is
+  still written, drawn and recorded by us: no model, picture, sound, name, map or passage of code lifted from
+  one. Two limits, Dave's, his to overrule: no encryption is broken, and no leaked source is used.
 - **A refused tool is a question, not a puzzle** (Claudia, 2026-12-07, after Windows 136 ran an installer and a
   card query through Python because its tool list allowed neither). When the watcher's tool list or the
   machine refuses something, do not reach it another way (Python's `subprocess`, a script, a different
@@ -272,8 +287,9 @@ The commands are in `docs/testing_catalog.md` ("Checking a change"). What to hol
   - test what a guest sees, not only the host;
   - do not let "not verified" lists grow quietly: rerun what a change could have touched.
   - **the sweep reruns the rest** (`tools/sweep.sh`, Iteration 176; walaby, 2026-12-06 15:10: "get the hardware doing
-    the majority of the work"): every headless check runs by script on each build pushed, and a check
-    that goes red is put on the list by Claudia. So a session runs the load check and the checks for what it changed, shows
+    the majority of the work"): by script, on each build pushed, the core checks and those that guard what
+    the build changed; once a night, all of them (walaby, 2026-12-22: "go ahead"; item 812 makes it so, until
+    then every check runs on each build). A check that goes red is put on the list by Claudia. So a session runs the load check and the checks for what it changed, shows
     its new check can fail, and leaves the whole list to the sweep; it does not spend its time rerunning
     every tool. (The `[vera]` check of each landed build is frozen: "How the work runs".)
 - Report faithfully. A DEVLOG entry lists what changed, what was verified (with numbers),

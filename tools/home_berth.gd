@@ -127,6 +127,7 @@ func run(m: Node) -> void:
 
 	# K3: someone else aboard.
 	berth.anyone = false                     # (the break is K2's; K3 asks the owner's question)
+	me.set("pending_vehicle", van)      # as E does (item 802)
 	van.request_enter.rpc_id(1)
 	await _until(func(): return int(van.driver_id) == 1, 3.0)
 	var at_wheel: bool = int(van.driver_id) == 1

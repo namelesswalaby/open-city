@@ -1,0 +1,14 @@
+{
+  "title": "The Last Bus",
+  "notes": "A film (item 796): its shots in order, each a picture in the folder 'folder' beside this file and how many seconds it is on the screen, with a caption under it; 'sound' plays from the first shot. Pictures are PNGs of any size (drawn 16:9 on the screen), sound a .wav or .ogg. Written by tools/make_film.py. A mod's film is a file like this in mods/<mod>/films/ with its pictures beside it; a cinema names it as '<mod>:<file>'.",
+  "folder": "last_bus",
+  "sound": "score.wav",
+  "shots": [
+    {"picture": "shot_1.png", "secs": 4.0, "caption": "Every night, the last bus."},
+    {"picture": "shot_2.png", "secs": 4.0, "caption": "Every night, a lamp in the same window."},
+    {"picture": "shot_3.png", "secs": 4.0, "caption": "He rings the bell twice."},
+    {"picture": "shot_4.png", "secs": 4.0, "caption": "She waves."},
+    {"picture": "shot_5.png", "secs": 4.0, "caption": "One night the window is dark."},
+    {"picture": "shot_6.png", "secs": 4.0, "caption": "And she is at the stop."}
+  ]
+}

@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[node name="CinemaPlace" type="Node3D"]
+
+[node name="Cinema" type="Node3D" parent="." groups=["cinema_places"]]
+metadata/cinema = "test_cinema"

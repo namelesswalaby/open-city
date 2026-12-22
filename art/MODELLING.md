@@ -36,8 +36,36 @@ with no window. Nothing else is needed: no add-ons, no manual steps.
 4. **Colour by role.** Materials are named for what they are ("skin", "shirt", "paint",
    "glass"), not for a colour. The game recolours roles per object, so one model is many
    people or many cars.
-5. **Flat shaded, no textures (yet), small polygons.** The old-console look snaps corners;
-   it needs corners to snap. One huge flat face does not wobble, it swings.
+5. **Geometry for what a player touches, a painted image for what they only see** (walaby,
+   2026-12-22: "if these are buildings we cant enter, what do we gain by making them out of
+   geometery"; this replaces "no textures (yet)").
+   - **Detailed 3D is kept for physics objects** (walaby, the same day: "we can reference more detail in those
+     images than we can a bunch of expensive triangles. 3d objects like that should be reserved for physics
+     objects to keep the budget down"): cars, props you can knock over, throw, break or pick up, and people.
+     The scenery round them is simple shapes with painted detail. The look to match is the painted hardware
+     store, `oxgate/look-test`.
+   - **A person can repaint it** (walaby, the same day: "its much easier for a human artist to come along and
+     update the flat panels if we want hand work done"). Every painted model keeps its image as a plain PNG with
+     the front whole and the right way up, and its layout does not move between builds. A picture painted by hand
+     wins over the script's and no script ever writes over it (`art/hand/`, being built in `oc_painter.py`).
+   - **Windows** (walaby, the same day): a shop you can walk into gets real see-through glass on the ground
+     floor ("Yes, all of them", for Main). Its cost is measured on Main's first painted block, and each script keeps
+     a switch back to a painted window. Upstairs stays painted, and a real second floor is
+     decided "on a case by case basis": say what a player would do up there, and ask. Far versions are always painted.
+   - **Geometry**: the outline, whatever sticks out (cornice, awning, porch, sign box), the
+     doorway, whatever a body bumps into, climbs or hides behind, and rooms you can walk into.
+   - **Painted**: everything flat. Bricks, siding, upper windows and their frames, sills, trim,
+     stains, sun fading, grime at the ground, lettering, road paint.
+   - **A building or floor nobody can get into is a plain shape with painted walls.** That holds
+     for the upper floors of a building whose ground floor is the only one open.
+   - The image is small (512 across, 1024 for a big one) and painted by our own script; a street of
+     shops can share one of 2048. Walls repeat a small shared tile (brick, siding, stone, shingles), so a
+     sheet's room goes to the front, the windows and the sign. Share walls, never signs or stains: a kit piece leaves its sign
+     blank for each shop's own. Paint shade and grime, never sunlight: our sun is real. No
+     photographs and no picture from another game. Each colour kept as its own material is a surface
+     of its own, and each surface is a draw, so one image takes the place of many.
+   - Keep a separate role only where the game recolours, lights or breaks that part (rule 4).
+   - Small polygons still matter where a big flat face would swing instead of snap.
 6. **A model of only boxes has no far level unless it is given one** (Windows 129). Godot's
    importer thins a mesh by merging corners whose normals are within 60 degrees, and a box's
    edges are 90, so it cannot thin one. Either set that mesh's `lods/normal_merge_angle` to 91 in
@@ -55,6 +83,9 @@ with no window. Nothing else is needed: no add-ons, no manual steps.
 | Car | 600-1000 | 1012 (sedan, second pass), 884 (pickup), 984 (van). Raised from 300-600: the car is what you look at most, and only a few dozen are ever in view. |
 | Street prop | 20-120 | 64 to 94 used (trees, lamp posts) |
 | Furniture | 50-230 | 60 (bunk) to 228 (stocked shop shelving); most about 100. A room holds a dozen, a big shop forty. |
+| Building nobody can enter | about 600, a tower 1,000 | 1 or 2 surfaces. Rows for buildings: third numbers, 2026-12-22, after San Andreas was measured (median 584 over 1,834 outdoor buildings, about 33 pixels a metre up close) and [painted buildings](../docs/lessons/painted_buildings.md); the frame measurement still to come may move them. |
+| Building with rooms you walk into | up to 2,500 for a shop, 8,000 for a big one, rooms counted | Outside 2 surfaces; inside up to 4, as its own node, so the street can hide it past about 40 m. |
+| Any building, far away | about 100; a whole block merged into one, 2,500 | 1 surface. Nearly every building has one, built by the same script. San Andreas swapped at 140 m. |
 | Light aircraft | 600-900 | 696 (plane), in eleven parts. A guess at a range from one model. |
 
 ## Helpers (`art/lib/oc_build.py`)
