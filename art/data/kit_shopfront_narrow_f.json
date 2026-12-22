@@ -1,0 +1,83 @@
+{
+  "model": "kit_shopfront_narrow_f",
+  "file": "mods/base/models/kit_shopfront_narrow_f.glb",
+  "bytes": 108444,
+  "blender": "5.3.0",
+  "built": "2026-12-22",
+  "build_seconds": 0.09,
+  "triangles": 1776,
+  "size_m": [
+    7.5,
+    31.07,
+    8.97
+  ],
+  "roles": [
+    "brick",
+    "brick_party",
+    "concrete",
+    "counter",
+    "door",
+    "floor",
+    "glass",
+    "plaster",
+    "roof",
+    "shelf",
+    "sign_panel",
+    "steel",
+    "stone",
+    "tile",
+    "tile_cope",
+    "transom",
+    "trim",
+    "vitrolite"
+  ],
+  "notes": "Two-storey 1930s Vitrolite and buff-brick narrow shopfront (7.50 x 30.00 m, flat blank side party walls at +/-3.75 m, glazed green tile coping 8.12 m, west stepped pylon crest 8.52 m). Glossy Vitrolite storefront with stainless speed-bars, west-side recessed walk-in shop entrance, wide centre-east counter window with glass-block transom, asymmetric second-floor ribbon and casement windows, walkable diner/shop interior, and open rear alley delivery door. Roles: trim, door, sign_panel.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_shopfront_narrow_f",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1140,
+      "roles": [
+        "concrete",
+        "floor",
+        "brick_party",
+        "brick",
+        "plaster",
+        "vitrolite",
+        "steel",
+        "glass",
+        "transom",
+        "tile",
+        "trim",
+        "door",
+        "sign_panel",
+        "stone",
+        "tile_cope",
+        "roof",
+        "counter",
+        "shelf"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 636,
+      "roles": [
+        "brick"
+      ]
+    }
+  ]
+}

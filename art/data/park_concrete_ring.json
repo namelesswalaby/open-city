@@ -1,0 +1,43 @@
+{
+  "model": "park_concrete_ring",
+  "file": "mods/base/models/park_concrete_ring.glb",
+  "bytes": 15496,
+  "blender": "5.3.0",
+  "built": "2026-12-22",
+  "build_seconds": 0.1,
+  "triangles": 228,
+  "size_m": [
+    1.483,
+    1.483,
+    0.94
+  ],
+  "roles": [
+    "concrete",
+    "concrete_dark",
+    "concrete_raw",
+    "mark",
+    "metal"
+  ],
+  "notes": "Precast hollow concrete culvert ring (1.50 m outer diameter, 1.08 m bore, 0.94 m tall, single loose piece grounded at Z = 0). Watertight twelve-sided hollow concrete ring with flared damp-stained bell base, stepped upper spigot joint lip with one chipped edge, two steel lifting lugs, and an orange stencil patch.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "park_concrete_ring",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 228,
+      "roles": [
+        "concrete_dark",
+        "concrete",
+        "concrete_raw",
+        "metal",
+        "mark"
+      ]
+    }
+  ]
+}
