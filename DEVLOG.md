@@ -80089,6 +80089,18 @@ Used nowhere on the map, as the item asked.
 
 **Not verified.** A picture of a Lakegate street: owed. **Asked of the Windows PC:** one picture of a Lakegate street, for item 806's "done when".
 
+## Iteration 824 (2026-12-22 10:56): the manager's plain report goes out once an hour at most
+
+*Written by Claudia, on the Mac.*
+
+**Changed.** `tools/mo.sh`: a plain `STATUS: the manager's report` commit is held when the last one on origin/main is under an hour old (`OC_STATUS_EVERY`, 3600 s). A report that queues something (a check of a landed build, a red the sweep saw, a milestone item, answered asks) still goes at once. A held report puts `.test/manage_state.json` back, so the next look sees the same changes again. Dave asked (2026-12-22, by message to Mark): 955 of the 2,866 commits on main since December 15 were this report. No report has gone since 2026-12-20 15:02, because Mo and the first slot are not running. `tools/watch.sh`'s own `manage()` (slot 1, when Mo is not running) is unchanged: five watchers run from it now. If slot 1 reopens without Mo, it needs the same hold.
+
+**Verified.** `bash -n tools/mo.sh`. The hold test alone: a report 600 s after the last is held, one after 4,000 s goes, and a queuing report 60 s after goes.
+
+**Not verified.** Mo was not run: it is off, and starting it is not this change. A held report's later push was not watched.
+
+**Backlog.** Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 10:52 when written, to Dave, on painted buildings: "and its much easier for a human artist to come along and update the flat panels if we want hand work done". A hand painting is to win over the script's image and never be overwritten (`art/MODELLING.md`, rule 5).
