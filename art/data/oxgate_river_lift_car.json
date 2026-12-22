@@ -1,0 +1,53 @@
+{
+  "model": "oxgate_river_lift_car",
+  "file": "mods/base/models/oxgate_river_lift_car.glb",
+  "bytes": 40340,
+  "blender": "5.3.0",
+  "built": "2026-12-22",
+  "build_seconds": 0.13,
+  "triangles": 624,
+  "size_m": [
+    2.48,
+    2.56,
+    2.93
+  ],
+  "roles": [
+    "brass",
+    "button",
+    "cedar",
+    "copper",
+    "floor",
+    "glass",
+    "lamp",
+    "stainless",
+    "steel",
+    "steel_dark"
+  ],
+  "notes": "Scenic outdoor cab for the riverside tall lift (2.36 x 2.46 m outer, 2.34 m clear inside headroom, zero on the floor top at the middle, seen-only part). Open 1.40 x 2.26 m walkthrough portals on both south (+Z park landing) and north (-Z bridge walk) ends. Panoramic west river-view glazing with stainless handrail, east cedar wainscoting with upper bluff window, narrow cedar rest perch, exterior east guide shoes, northeast stainless control panel, brass inspection plate, warm ceiling diffuser, copper drip hood, and offset steel hoisting yoke.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_river_lift_car",
+      "hangs_from": null,
+      "joint_m": [
+        0.0,
+        -0.0,
+        0.0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 624,
+      "roles": [
+        "steel_dark",
+        "floor",
+        "stainless",
+        "steel",
+        "glass",
+        "cedar",
+        "button",
+        "brass",
+        "lamp",
+        "copper"
+      ]
+    }
+  ]
+}
