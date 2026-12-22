@@ -100,3 +100,5 @@ Both passes started with 161 settled pieces and both peers saw all 161 move agai
 | Guest | 464 | 6.467 | 11.550 | 22.493 | 7 |
 
 The strict frame budget failed. Each sample includes both live peers’ CPU work. Spikes persisted with frame caps of 120 and 144. A stalled drawing window can prevent a complete sample, so the test scene now fails on timeout as well.
+
+Bowling requires the same peak pin count on both views over 215 ticks, with a minimum of three. The `--bowl --missing-pin` fault keeps one guest timber upright.

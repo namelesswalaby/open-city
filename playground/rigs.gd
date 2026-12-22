@@ -579,12 +579,16 @@ func roll(peer: int, m: Dictionary) -> String:
 	m.state = "rolling"
 	return "Rolling!   •   0 / 10"
 
-func score(peer: int, m: Dictionary):
+func pins_down(side, m: Dictionary) -> int:
 	var n := 0
 	for i in m.rack.size():
-		var pin = m.parts[i+2]
+		var pin = side.pieces[m.parts[i+2].index]
 		if pin.position.distance_to(m.rack[i]) > cfg.bowl.displaced or absf(pin.basis.y.y) < cfg.bowl.tilt:
 			n += 1
+	return n
+
+func score(peer: int, m: Dictionary):
+	var n := pins_down(yard, m)
 	if n > m.score:
 		m.score = n
 		yard.answer.rpc_id(peer,"STRIKE!   •   10 / 10" if n == 10 else "Concrete bowling   •   %d / 10" % n)
@@ -618,9 +622,9 @@ func bowl_check():
 	yard.eye.look_at(at + Vector3(0,1,-9))
 	var spin := Vector2.ZERO
 	var error := 0.0
+	var seen := 0
+	var local := 0
 	for t in 215:
-		if t % 30 == 0:
-			print(t, " wheel ",wheel.position," pin ",m.parts[2].position," seat ",chair.position)
 		if "--photos" in args and t in [57,88]:
 			yard.hud.text = "OXGATE    /    CONCRETE BOWLING      •      %d / 10" % m.score
 			await RenderingServer.frame_post_draw
@@ -629,11 +633,11 @@ func bowl_check():
 		g.chase()
 		spin = spin.max(Vector2(-wheel.basis.y.y, -g.pieces[wheel.index].basis.y.y))
 		error = maxf(error, absf(wheel.position.distance_to(chair.position)-cfg.bowl.drop))
-	var seen := 0
-	for i in 10:
-		var pin = g.pieces[m.parts[i+2].index]
-		if pin.position.distance_to(m.rack[i]) > cfg.bowl.displaced or absf(pin.basis.y.y) < cfg.bowl.tilt:
-			seen += 1
+		if "--missing-pin" in args:
+			g.pieces[m.parts[2].index].transform = Transform3D(Basis.IDENTITY,m.rack[0])
+		local = maxi(local,pins_down(yard,m))
+		seen = maxi(seen,pins_down(g,m))
+	ok = ok and local == seen and m.score == local
 	print("spin ",spin," score ",m.score," remote ",seen," drift ",error," distance ",at.z-chair.position.z," guest ",at.z-remote.position.z)
 	ok = ok and minf(spin.x,spin.y) > 0.85 and m.score >= 3 and seen >= 3 and error < 0.08 and g.follow == chair.index
 	ok = ok and at.z-maxf(chair.position.z,remote.position.z) > cfg.bowl.lane-1
