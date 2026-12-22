@@ -7,8 +7,10 @@ window look out again, with a sheet of cardboard in the broken pane. `wall` is t
 the coat and leaves the bricks alone.
 
 Run with:  python3 art/build.py kit_shopfront_narrow_c_painted
-Writes kit_shopfront_narrow_c_painted, _20_painted and _25_painted, a _far of each, their records, the image and two
-pictures. The three depths have their windows dressed differently. Brushes and shared shape: art/lib/oc_painter_main.py.
+Writes kit_shopfront_narrow_c_painted, _20 and _25, the same with see-through shop windows (..._painted_glass), a _far of
+each, their records, the image and pictures. The three depths have their windows dressed differently. The slanting window
+is not square to the street, so the kit gives it no shelf: it is put in here (window_shelf). Brushes and shared shape:
+art/lib/oc_painter_main.py.
 """
 import os
 import sys
@@ -147,11 +149,10 @@ def paint():
     a.add("canopy", (240, 16), (7.5, 0.44), canopy)
     a.add("soffit", (72, 30), (3.75, 1.5), soffit)
     a.add("slab", (18, 112), (0.5, 3.43), slab)
-    a.add("room", (130, 84), (5.88, 3.76), lambda r: M.room_wall(r, paint="#c8b98a", wood="#6f7f78"))
+    M.indoors(a, 3.76, "#c8b98a", "#6f7f78", tin=False, stock=False)
     a.add("rear", (44, 74), (1.18, 2.2), lambda r: M.rear_window(r))
     a.add("roof", (70, 70), (6.0, 6.0), M.roof)
     a.add("floor", (64, 64), (3.0, 3.0), M.checks)
-    a.add("tin", (48, 48), (2.4, 2.4), lambda r: M.ceiling(r, tin=False))
     a.add("counter", (60, 30), (2.1, 0.96), lambda r: M.counter(r, wood="#3f7f7c", top="#d6cfbd"))
     a.add("step", (44, 30), (2.0, 1.25), M.step)
     a.add("inwin", (56, 84), (2.0, 3.43), lambda r: M.street_glass(r, TRIM))
@@ -159,6 +160,40 @@ def paint():
     a.add("trim", (36, 22), (1.0, 0.6), M.swatch(TRIM, edge=0.04))
     a.add("wood", (24, 24), (0.7, 0.7), M.swatch("#6a4a34"))
     return a.paint(), a.sheet
+
+
+def window_shelf(k):
+    """Behind the slanting glass: the shelf and three things on it, made the way the kit makes them for a square window."""
+    base = k.open_up
+
+    def open_up():
+        base()
+        for i, w in enumerate(k.windows):
+            if not 0.9 < w["out"][2] < 0.99:
+                continue
+            k.panes[i] = ("pane_front_2", k.panes[i][1])
+
+            def put(pts, uv, tint=1.0):
+                """pts: (along, up, how far in)"""
+                k.quad([tuple(w["o"] * (1, 0, 1) + w["hat"] * s - w["out"] * d + np.array((0, y, 0))) for s, y, d in pts], uv, tint)
+            L, y, far = w["long"], w["y0"], 0.45
+            put([(0, y, 0.02), (L, y, 0.02), (L, y, far), (0, y, far)], k.p["cream"].uv())
+            put([(L, FL, far), (0, FL, far), (0, y, far), (L, y, far)], k.p["wood"].uv())
+            for (slot, gw, gh, gd), spot in zip((M.SLOTS[1], M.SLOTS[2], M.SLOTS[3]), (0.20, 0.50, 0.80)):
+                g, n, at, d0, d1, hw, top = k.p["goods0 " + slot], len(k.quads), L * spot, 0.13, 0.13 + gd, gw / 2, y + gh
+                end = g.uv(0, 0, gd, gh)
+                k.small = True
+                put([(at - hw, y, d0), (at + hw, y, d0), (at + hw, top, d0), (at - hw, top, d0)], g.uv())
+                put([(at + hw, y, d1), (at - hw, y, d1), (at - hw, top, d1), (at + hw, top, d1)], g.uv())
+                put([(at - hw, y, d1), (at - hw, y, d0), (at - hw, top, d0), (at - hw, top, d1)], end, 0.85)
+                put([(at + hw, y, d0), (at + hw, y, d1), (at + hw, top, d1), (at + hw, top, d0)], end, 0.85)
+                put([(at - hw, top, d0), (at + hw, top, d0), (at + hw, top, d1), (at - hw, top, d1)], g.uv(0, gh - 0.08, gw, gh))
+                k.small = False
+                for q in range(n, len(k.quads)):             # where the other two sets have the same box
+                    for j in (1, 2):
+                        k.p["goods%d %s" % (j, slot)].uv()
+                    k.swaps[q] = [tuple(b - a for a, b in zip(g.rect[:2], k.p["goods%d %s" % (j, slot)].rect[:2])) for j in (1, 2)]
+    k.open_up = open_up
 
 
 def shape(sheet, p, name, deep, turn):
@@ -180,14 +215,15 @@ def shape(sheet, p, name, deep, turn):
     k.east(DZ, G, 0.08, H, -2.32, flip(d1.uv()), vs=(0.2,))
     uv = flip(d2.uv()) if turn == 2 else d2.uv()
     a, b = (-0.98, DZ), (2.08, S - 0.18)
-    for i in range(2):                                       # the slant, in two so its shade is not one smear
-        (xa, za), (xb, zb) = [tuple(a[q] + (b[q] - a[q]) * t for q in (0, 1)) for t in (i / 2, (i + 1) / 2)]
-        u0, u1 = [uv[0] + (uv[2] - uv[0]) * t for t in (i / 2, (i + 1) / 2)]
-        k.shape4([(xa, 0.08, za), (xb, 0.08, zb), (xb, H, zb), (xa, H, za)], [(u0, uv[1]), (u1, uv[1]), (u1, uv[3]), (u0, uv[3])])
+    k.face((a[0], 0.08, a[1]), (b[0] - a[0], 0, b[1] - a[1]), (0, H - 0.08, 0), uv, us=(0.5,))      # (in two so its shade is not one smear)
     k.south(-2.32, -0.98, HEAD + 0.08, H, DZ, p["over"].uv())
     k.box(-2.32, -0.98, HEAD, HEAD + 0.08, DZ, DZ + 0.05, trim, "SD")
     k.south(2.26, 3.35, 0.08, H, S - 0.16, p["stair"].uv())
-    k.up(-2.32, 2.06, DZ, S, FL, p["step"].uv())
+    st, y = p["step"], FL + 0.004                            # the doorway's floor, up to the slant and a hair over the room's
+    k.up(-2.32, -0.98, DZ, S, y, st.uv(0, 0, 0.6, st.mh))
+    u0, v0, u1, v1 = st.uv(0.6, 0, 2.0, st.mh)
+    k.shape4([(-0.98, y, S), (2.08, y, S), (2.08, y, S - 0.18), (-0.98, y, DZ)], [(u0, v0), (u1, v0), (u1, v1), (u0, v1)])
+    window_shelf(k)
     k.door_leaf(-1.05, DZ - 1.01, DZ - 0.05, 0.10, 2.36, p["leaf"].uv(), edge=trim)
     # --- the canopy
     so, ca = p["soffit"].uv(), p["canopy"]
@@ -258,7 +294,7 @@ def shape(sheet, p, name, deep, turn):
         f(DZ - 0.08, DZ, FL, HEAD, x, wood)
     iu = iw.uv()
     a, b = (-0.92, DZ - 0.08), (2.08, z1)
-    k.shape4([(b[0], FL, b[1]), (a[0], FL, a[1]), (a[0], H, a[1]), (b[0], H, b[1])], [(iu[0], iu[1]), (iu[2], iu[1]), (iu[2], iu[3]), (iu[0], iu[3])])
+    k.face((b[0], FL, b[1]), (a[0] - b[0], 0, a[1] - b[1]), (0, H - FL, 0), iu)
     k.room_end(b[0], x1, FL, H, z1, way="north")
     k.room_end(x0, x1, H, top, z1, way="north")
     ct = p["counter"]
@@ -269,6 +305,6 @@ def shape(sheet, p, name, deep, turn):
 if __name__ == "__main__":
     M.build_set(BASE, (30, 25, 20), paint, shape, WALL, ("front",), HIGH, 9.17,
                 "Main Street kit, painted: the brick front in its aluminium coat of 1962. `wall`, the metal, takes the game's tint; "
-                "outside 2 surfaces, its room 1 in a part of its own (`inside`), one 512 x 512 image painted by its script.",
+                "outside 2 surfaces, its room 1 in a part of its own (`inside`), one image painted by its script.",
                 strength=0.44, far={"jut": 0, "lip": 0.2, "tops": lambda m, k, trim: m.box(k.W, k.E, 3.51, 3.95, k.S, k.S + 1.45, trim, "SUDEW")})
     M.pictures(BASE + "_painted", 30, 9.2, 7.5, ("front", "back", "in", -1.65))
