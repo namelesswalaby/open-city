@@ -16,13 +16,14 @@ import os
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "lib"))
-from oc_home import Home, door, win
+from oc_painter_homes import PaintedHome, door, oculus, win
 
-h = Home("oxgate_country_brick_farmhouse", {
-    "brick": "#a5593f", "brick_line": "#8d4a35", "brick_dark": "#7c3f2f", "roof": "#4a4f55", "slate_band": "#6d6257", "trim": "#e9e2cd",
-    "door": "#2f4a37", "hood": "#cfc5ac", "siding": "#d8d0b8", "siding_line": "#b3ab93", "plaster": "#d8cfb4", "plaster_b": "#c3cbb6",
-    "paper": "#b9a27f", "sofa": "#54603f", "blanket": "#8c3f36", "rug": "#6b3a34", "iron": "#2b2a2a", "vine": "#5b7443", "cabinet": "#d7cfae",
-}, lean=True, same={"hood": "trim", "paper": "plaster", "slate_band": "roof", "iron": "glass", "stone_b": "stone"})
+h = PaintedHome("oxgate_country_brick_farmhouse", {
+    "brick": "#a5593f", "brick_dark": "#7c3f2f", "roof": "#4a4f55", "slate_band": "#6d6257", "trim": "#e9e2cd",
+    "door": "#2f4a37", "hood": "#cfc5ac", "siding": "#d8d0b8", "plaster": "#d8cfb4", "plaster_b": "#c3cbb6",
+    "paper": "#b9a27f", "sofa": "#54603f", "blanket": "#8c3f36", "rug": "#6b3a34", "iron": "#2b2a2a", "vine": "#5b7443", "cabinet": "#d7cfae", "sash": "#e9e2cd", "stone": "#a09884", "stone_b": "#948b78",
+}, {"brick": "brick", "paper": ("room", "paper"), "plaster": ("room", "stripe"), "plaster_b": ("room", "wainscot"), "vine": "ivy", "hood": "stone", "slate_band": "shingles"},
+    tint="brick", seed=1874, size=1024, far_tint=False)
 FY = h.floor_y = 0.75
 CL = FY + 2.9
 UP = CL + 0.28
@@ -47,7 +48,7 @@ h.floor(KW + 0.18, KE - 0.18, KN + 0.18, WN, FY, "lino")
 # ---- walls -----------------------------------------------------------------------------------------------------------------------------
 G = (FY + 0.65, FY + 2.4)
 U = (UP + 0.6, UP + 2.1)
-br = dict(skin="brick", thick=T, laps=0.42, line="brick_line", casing="hood")
+br = dict(skin="brick", thick=T, casing="trim")
 hoods = []
 
 
@@ -65,7 +66,7 @@ h.wall("z", ME - T / 2, 1, MN + T, MS - T, FY, EV, [tall("z", ME, 1, 2.75, 0.95,
 h.wall("z", MW + T / 2, -1, WS, MS - T, FY, EV, [tall("z", MW, -1, 3.05, 0.8, U, False)], inside="paper", **br)
 h.wall("z", MW + T / 2, -1, MN + T, WN, FY, EV, [], **br)
 h.wall("z", MW + T / 2, -1, WN, WS, WV - 0.3, EV, [], **br)
-h.wall("z", MW + T / 2, -1, WN, WS, FY, WV - 0.3, [door(0.88, 1.05), door(-0.55, 1.05)], "plaster_b", thick=T, casing="door_in")
+h.wall("z", MW + T / 2, -1, WN, WS, FY, WV - 0.3, [door(0.88, 1.05), door(-0.55, 1.05)], "plaster_b", thick=T, casing="trim", far=False)
 h.wall("x", WS - T / 2, 1, WW, MW, FY, WV, [door(-0.6, 1.15, FY, FY + 2.35, leaf=-1), tall("x", WS, 1, -2.55, 0.9, G), tall("x", WS, 1, -4.3, 0.9, G),
        tall("x", WS, 1, -4.3, 0.8, (UP + 0.45, UP + 1.7), False), tall("x", WS, 1, -1.5, 0.8, (UP + 0.45, UP + 1.7), False)], **br)
 h.wall("x", WN + T / 2, -1, WW, MW, FY, WV, [door(-2.4, 1.1), tall("x", WN, -1, -3.2, 0.8, (UP + 0.45, UP + 1.7), False)], **br)
@@ -83,15 +84,13 @@ PX, PY = 3.2, EV + 2.5
 kw_, ke_ = (PY - EV) / (PX - MW), (PY - EV) / (ME - PX)
 h.roof("z", MN - 0.5, MS + 0.6, [(MW - 0.5, EV - 0.5 * kw_ + 0.12), (PX, PY + 0.12), (ME + 0.5, EV - 0.5 * ke_ + 0.12)], "roof", thick=0.2)
 for z, o in ((MS - T / 2, 1), (MN + T / 2, -1)):
-    h.gable_end("x", z, o, [(MW, EV), (ME, EV), (PX, PY - 0.09)], "brick", thick=T, laps=0.42, line="brick_line", skip=[(PX - 0.65, PX + 0.65, EV + 0.45, EV + 1.75)] if o > 0 else [])
-h.seen.disc((PX - 0.1, -(MS + 0.02), EV + 1.1), 0.46, 0.1, h.mat("hood"), sides=12)
-h.seen.disc((PX - 0.1, -(MS + 0.05), EV + 1.1), 0.34, 0.1, h.mat("glass"), sides=12)
-h.b(PX - 0.12, PX - 0.08, EV + 0.76, EV + 1.44, MS + 0.09, MS + 0.12, "sash", solid=False)
-h.b(PX - 0.44, PX + 0.24, EV + 1.08, EV + 1.12, MS + 0.09, MS + 0.12, "sash", solid=False)
+    h.gable_end("x", z, o, [(MW, EV), (ME, EV), (PX, PY - 0.09)], "brick", thick=T)
+eye = h.mat(h.pic(0.92, 0.92, lambda r: oculus(r, h.colours["hood"], h.colours["trim"]), "oculus", density=60))
+h.seen.disc((PX - 0.1, -(MS + 0.02), EV + 1.1), 0.46, 0.1, h.mat("hood"), sides=12, cap=eye)
 WZ, WY = -0.5, WV + 1.75
 tn, ts = (WY - WV) / (WZ - WN), (WY - WV) / (WS - WZ)
 h.roof("x", WW - 0.5, MW, [(WN - 0.45, WV - 0.45 * tn + 0.12), (WZ, WY + 0.12), (WS + 0.45, WV - 0.45 * ts + 0.12)], "roof", thick=0.2)
-h.gable_end("z", WW + T / 2, -1, [(WN, WV), (WS, WV), (WZ, WY - 0.09)], "brick", thick=T, laps=0.42, line="brick_line")
+h.gable_end("z", WW + T / 2, -1, [(WN, WV), (WS, WV), (WZ, WY - 0.09)], "brick", thick=T)
 for z in [MN + 0.3 + k * 1.34 for k in range(7)]:               # brackets, two by two
     for x, o in ((MW, -1), (ME, 1)):
         if x == MW and WN - 0.5 < z < WS + 0.6:
@@ -109,8 +108,7 @@ h.b(WW + T, MW, CL, CL + 0.2, WN + T, WS - T, "plaster_b")
 h.inner("x", 0.3, MW + T, ME - T, [(4.6, 1.1, 2.3)], top=CL, role="paper", other="plaster")
 h.inner("z", -1.55, WN + T, WS - T, [(0.75, 1.1, 2.3)], top=CL, role="plaster_b")
 h.b(-1.49, MW, FY, CL, WN + T, -1.25, "plaster_b")              # the stair, shut in at the back of the hall
-h.b(-1.25, -0.4, FY, FY + 2.1, -1.25, -1.21, "door_in", solid=False)
-h.b(-0.52, -0.47, FY + 1.0, FY + 1.05, -1.21, -1.16, "steel", solid=False)
+h.door_on("x", -1.25, 1, -0.82, 0.85, FY + 0.02, FY + 2.1, "door_in")
 
 # ---- the porch in the corner --------------------------------------------------------------------------------------------------------------------------
 QW, QS = -5.2, 3.85
@@ -150,19 +148,17 @@ h.rail((ME + 1.24, -3.5), (ME + 1.24, -2.0), FY, "iron", gap=0.3)
 h.rail((ME + 0.05, -3.5), (ME + 1.24, -3.5), FY, "iron", gap=0.3)
 
 # ---- the frame kitchen ------------------------------------------------------------------------------------------------------------------------------------------
-kt = dict(thick=0.18, laps=0.2)
+kt = dict(thick=0.18, ends=0.12)
 h.wall("x", KN + 0.09, -1, KW, KE, FY, KV, [win(-4.05, 0.6, FY + 1.3, FY + 2.05, hung=False), win(-2.2, 0.9, FY + 0.9, FY + 2.1)], **kt)
 h.wall("z", KE - 0.09, 1, KN + 0.18, WN, FY, KV, [door(-4.45, 1.05, FY, FY + 2.15, leaf=-1), win(-6.0, 0.9, FY + 0.95, FY + 2.1)], **kt)
 h.wall("z", KW + 0.09, -1, KN + 0.18, WN, FY, KV, [win(-4.8, 1.3, FY + 1.05, FY + 2.1, lights=2), win(-6.85, 0.5, FY + 1.3, FY + 2.05, hung=False)], **kt)
 KX, KY = -3.15, KV + 1.45
 kl, kr = (KY - KV) / (KX - KW), (KY - KV) / (KE - KX)
 h.roof("z", KN - 0.3, WN, [(KW - 0.32, KV - 0.32 * kl + 0.08), (KX, KY + 0.08), (KE + 0.32, KV - 0.32 * kr + 0.08)], "slate_band", thick=0.14)
-h.gable_end("x", KN + 0.09, -1, [(KW, KV), (KE, KV), (KX, KY - 0.07)], thick=0.18, laps=0.2)
+h.gable_end("x", KN + 0.09, -1, [(KW, KV), (KE, KV), (KX, KY - 0.07)], thick=0.18)
 h.b(KW + 0.18, KE - 0.18, KV, KV + 0.12, KN + 0.18, WN, "plaster_b")
 h.inner("x", -5.95, KW + 0.18, KE - 0.18, [(-3.0, 1.0)], top=KV, role="plaster_b")
 h.chimney(-4.55, -5.6, 0.55, 0.55, KV, KY + 0.75, "brick_dark", pots=0)
-for x, z in ((KW, KN), (KE, KN)):
-    h.b(x - 0.07, x + 0.07, FY - 0.02, KV - 0.1, z - 0.07, z + 0.07, "trim", solid=False)
 h.b(KE, KE + 1.1, -0.4, FY * 0.5, -5.05, -3.85, "stone_b")
 h.steps("x", KE + 1.65, KE + 1.1, 0, FY * 0.5, -4.45, 1.2, "stone_b")
 h.steps("x", KE + 0.6, KE, FY * 0.5, FY, -4.45, 1.2, "stone_b")
@@ -174,7 +170,7 @@ for z in (-2.48, -1.72):
 
 # ---- what is in the rooms -------------------------------------------------------------------------------------------------------------------------------------------
 h.sofa(1.25, 2.5, "E", 1.9)
-h.b(1.9, 3.8, FY + 0.021, FY + 0.03, 1.4, 3.5, "rug", solid=False)
+h.rug(1.9, 3.8, 1.4, 3.5)
 h.sofa(4.5, 3.75, "N", 0.95, role="rug")
 h.b(4.75, 5.35, FY, FY + 1.25, 1.0, 2.0, "wood")                # a parlour organ, unplayed
 h.b(4.55, 4.75, FY + 0.68, FY + 0.76, 1.05, 1.95, "white", solid=False)
@@ -183,13 +179,13 @@ h.b(0.75, 1.2, FY, FY + 2.05, -3.75, -2.35, "wood")             # a cupboard wit
 for i in range(3):
     h.b(1.2, 1.22, FY + 0.95 + i * 0.35, FY + 1.2 + i * 0.35, -3.6, -2.5, "white", solid=False)
 h.b(WW + T, WW + T + 0.4, FY, CL, -0.65, 0.95, "brick")   # the sitting room's fire
-h.b(WW + T + 0.38, WW + T + 0.42, FY + 0.06, FY + 0.78, -0.25, 0.55, "dark", solid=False)
+h.hearth_on("z", -0.45, 0.75, FY + 0.05, FY + 1.1, WW + T + 0.4, 1)
 h.b(WW + T, WW + T + 0.55, FY + 1.15, FY + 1.24, -0.75, 1.05, "wood", solid=False)
 h.sofa(-3.6, 0.9, "N", 1.8, role="blanket")
 h.shelves(-1.8, -1.2, "W", 1.2, 2.1)
 h.b(-5.35, -4.6, FY, FY + 0.76, -2.95, -2.5, "wood")
 h.chair(-4.2, -2.4, "W")
-h.b(-4.6, -2.6, FY + 0.021, FY + 0.03, -1.7, 0.4, "rug", solid=False)
+h.rug(-4.6, -2.6, -1.7, 0.4)
 h.counter(-4.6, -4.75, "E", 2.2, sink=-0.1, stove=0.68)
 h.fridge(-1.45, -5.5, "W", "white")
 h.table(-2.6, -5.1, 0.95, 0.75, "N")
@@ -202,6 +198,7 @@ for x, z in ((3.0, 2.4), (3.0, -1.6), (-3.6, -0.7), (-0.6, 0.3)):
 h.lamp(-3.0, -4.8, KV)
 h.lamp(-3.0, -6.9, KV)
 
+h.eyes = [(4.5, 1.7, 14.0, 0.0, 3.4, 3.6), (9, 1.7, -14, 0, 3.0, -2), (0.9, FY + 1.6, 4.0, 4.5, FY + 0.8, 0.9), (-1.8, FY + 1.6, 1.2, -5.4, FY + 0.9, -1.0), (5.2, FY + 1.6, 0.0, 1.0, FY + 0.8, -3.5), (-1.3, FY + 1.6, -3.7, -4.6, FY + 0.8, -5.2)]
 h.done(
     "Oxgate country brick farmhouse: about 1874, for the big lots of Hollow Road, Stump Lane and Clay Pit Lane. A two-storey end 5.3 x 8.7 m, gable to the road, "
     "stone hoods and bracketed eaves; a lower two-storey wing 6.1 x 4.9 m with a porch in the corner; a one-storey frame kitchen 4.2 x 4.4 m behind; a side door "

@@ -203,7 +203,7 @@ def stucco(r, colour):
     r.fill(base)
     r.mottle(0.05, 0.05, 0.08, warm=False)
     r.mottle(0.9, 0.9, 0.08)
-    for _ in range(3):
+    for _ in range(3 if r.mh > 1 else 0):
         x, y = r.rng.uniform(0.3, r.mw - 0.6), r.rng.uniform(0.5, r.mh - 0.2)
         for _ in range(5):
             a, b = x + r.rng.uniform(-0.14, 0.16), y - r.rng.uniform(0.05, 0.2)
@@ -754,6 +754,24 @@ def louvre(r, colour):
     r.raised(0, 0, r.mw, r.mh, 0.025)
 
 
+def oculus(r, ring, sash):
+    """A round window in a stone ring."""
+    c, R = r.mw / 2, r.mw / 2
+    r.fill(rgb(ring))
+    r.mottle(0.2, 0.2, 0.1)
+    for k in range(12):
+        a = k * math.pi / 6
+        r.shade(r.line(c + R * 0.7 * math.cos(a), c + R * 0.7 * math.sin(a), c + R * math.cos(a), c + R * math.sin(a), 0.02), SOOT, 0.7)
+    r.shade(r.oval(c, c, R * 0.76, R * 0.76), NIGHT, 0.6)
+    r.fill(sash, r.oval(c, c, R * 0.72, R * 0.72))
+    m = r.oval(c, c, R * 0.60, R * 0.60)
+    r.fill(op.GLASS_DARK, m)
+    r.fill(op.GLASS_SKY, m * ramp(r.Y, c - R * 0.3, c + R * 0.7), 0.7)
+    r.light(m * r.line(c - R * 0.5, c - R * 0.4, c + R * 0.2, c + R * 0.6, 0.06), "#ffffff", 0.35)
+    r.fill(sash, m * r.box(c - 0.02, 0, c + 0.02, r.mh))
+    r.fill(sash, m * r.box(0, c - 0.02, r.mw, c + 0.02))
+
+
 def hearth(r, colour):
     """The mouth of a fireplace: sooty brick, a grate, embers."""
     w, h = r.mw, r.mh
@@ -809,6 +827,18 @@ def cordwood(r, colour):
             r.shade(r.line(x, y, x + s * 0.3 * r.rng.uniform(-1, 1), y + s * 0.3, 0.008), "#3a2416", 0.6)
 
 
+def ivy(r, colour):
+    """Leaves over leaves, for what grows on a wall."""
+    r.fill(mix(colour, "#10180c", 0.7))
+    for k in range(420):
+        x, y, s = r.rng.uniform(0, r.mw), r.rng.uniform(0, r.mh), r.rng.uniform(0.03, 0.055)
+        c = mix(mix(colour, "#1c2814", 0.55 * (1 - k / 420)), ("#a8b868", "#6a8a3c", "#3c5a2c")[k % 3], 0.35)
+        m = r.oval(x, y, s, s * 0.75)
+        r.shade(r.oval(x + 0.012, y - 0.014, s, s * 0.75), "#141c0c", 0.55)
+        r.fill(c, m)
+        r.light(m * (r.Y > y), "#f0f4c0", 0.14)
+
+
 TILES = {                                      # kind: (paint, metres across, metres up, step across, step up, pixels a metre)
     "siding": (op.siding, 3.2, 2.4, 0, None, 40), "battens": (battens, None, 2.4, None, 0, 38), "boards": (boards, 3.2, 2.4, 0.2, 0, 38),
     "planks": (lambda r, c, s=0.2: boards(r, c, s, across=True), 3.2, 2.4, 0, 0.2, 38), "shakes": (shakes, 3.2, 2.04, 0.32, 0.34, 40),
@@ -818,7 +848,7 @@ TILES = {                                      # kind: (paint, metres across, me
     "shingles": (shingles, 3.0, 2.4, 0.3, 0.4, 36), "seams": (seams, None, 3.0, None, 0, 30), "tin": (tin, 3.0, 2.4, 0.15, 0, 34),
     "deck": (deck, 2.4, 1.68, 0, 0.14, 36), "floor": (floor, 2.6, 1.92, 0, 0.12, 34), "lino": (lino, 1.6, 1.6, 0.8, 0.8, 30),
     "carpet": (carpet, 1.6, 1.6, 0, 0, 20), "concrete": (concrete, 2.4, 1.8, 0, 0, 28), "ceiling": (ceiling, 3.2, 3.2, 0, 0, 12),
-    "glazed": (glazed, 3.0, 3.0, 0, 0, 30), "lattice": (lattice, 2.04, 1.02, 0.17, 0, 42),
+    "ivy": (ivy, 1.4, 1.4, 0, 0, 44), "glazed": (glazed, 3.0, 3.0, 0, 0, 30), "lattice": (lattice, 2.04, 1.02, 0.17, 0, 42),
 }
 HOW = {                                        # what a role gets unasked
     "siding": "siding", "wall": "siding", "roof": "shingles", "brick": "brick", "brick_dark": "brick", "stone": "rubble", "stone_b": "rubble", "footing": "rubble",
