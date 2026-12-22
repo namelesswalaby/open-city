@@ -94,6 +94,10 @@ var only := ""                      # --heliframes-only=quarry: that place's leg
 var _lap_error := ""
 var _lap_camera := false
 var _lap_m := 0.0
+var _traffic_ms: Array = []        # each leg's traffic driving, ms a physics step (item 654)
+var mean_limit := 0.0              # --heliframes-mean=22: also a HELIMEAN verdict on the flight's mean frame (item 654)
+var put_off_least := 0.0           # --heliframes-putoff=40: and the traffic's decisions put off, at least this % of its cars' steps
+var _put_off := [0.0, 0.0]         # decisions put off, cars' steps, over the flight
 var quiet: Array = []               # --heliframes-quiet=people,traffic,police: those rules set to 0 (to find whose a cost is)
 var _file: FileAccess
 var _prev_city: Dictionary = {}
@@ -127,6 +131,10 @@ func run(m: Node) -> void:
 			only = a.get_slice("=", 1)
 		elif a.begins_with("--heliframes-replay="):
 			replay = a.get_slice("=", 1)
+		elif a.begins_with("--heliframes-mean="):
+			mean_limit = float(a.get_slice("=", 1))
+		elif a.begins_with("--heliframes-putoff="):
+			put_off_least = float(a.get_slice("=", 1))
 		elif a.begins_with("--heliframes-quiet="):
 			quiet = a.get_slice("=", 1).split(",")
 	while not main.in_game or main.local_player() == null:
@@ -510,10 +518,17 @@ func _fly(place: String, name: String, v: float, height: float, secs: float) -> 
 	speed = v
 	var gone := 0.0
 	var first := _rows.size()
+	var amb: Node = Hooks.get_node_or_null("base_ambient")
+	var st0: Dictionary = amb.stats.duplicate() if amb != null else {}
+	var cars_seen := 0
+	var steps := 0
 	while gone < secs:
 		await get_tree().physics_frame
 		var dt := get_physics_process_delta_time()
 		gone += dt
+		steps += 1
+		if amb != null:
+			cars_seen += amb.cars.size()
 		at += heading * v * dt
 		at.y = city.height(at.x, at.z) + height
 		up = height
@@ -526,6 +541,14 @@ func _fly(place: String, name: String, v: float, height: float, secs: float) -> 
 	var mine := _rows.slice(first).filter(func(r): return r[1] == name and r[0] == place)
 	var ms: Array = mine.map(func(r): return r[3])
 	print("HELI %s %s: %s" % [place, name, _sum(ms)])
+	if amb != null and steps > 0:      # item 654: what the traffic's own driving cost, a physics step, on this leg
+		var st: Dictionary = amb.stats
+		var d := func(k: String) -> float: return float(st.get(k, 0)) - float(st0.get(k, 0))
+		var drive_ms: float = d.call("drive_ms") / maxf(1.0, d.call("drive_steps"))
+		_traffic_ms.append(drive_ms)
+		_put_off[0] += d.call("think_skipped")
+		_put_off[1] += float(cars_seen)
+		print("HELI traffic %s %s: driving %.3f ms a step, keeping %.1f ms in all, %.1f cars, %d decisions put off (%.0f%% of the cars' steps)" % [place, name, drive_ms, d.call("keep_ms"), float(cars_seen) / steps, int(d.call("think_skipped")), 100.0 * d.call("think_skipped") / maxf(1.0, cars_seen)])
 
 
 func _sum(ms: Array) -> String:
@@ -688,6 +711,16 @@ func _report() -> void:
 	for name in names.slice(0, 10):
 		print("HELI subtree %s: _process %.2f ms a frame (worst %.1f), physics %.2f ms a frame (worst %.1f)" % [name, _sub[name][0] / n, _sub[name][2], _sub[name][1] / n, _sub[name][3]])
 	var all: Array = by.get("all", [])
+	if mean_limit > 0.0:
+		var total := 0.0
+		for x: float in all:
+			total += x
+		var mean := total / maxf(1.0, all.size())
+		# (The frame's mean is item 654's measure, on the PC; a Mac draws headless under its 60 a second and hides the
+		# traffic's cost under it, so the share of the traffic's decisions put off is held too, the same on any machine.)
+		var share: float = 100.0 * _put_off[0] / maxf(1.0, _put_off[1])
+		var ok: bool = all.size() >= 60 and mean < mean_limit and share >= put_off_least
+		print("HELIMEAN: %s (the flight's mean frame %.1f ms over %d frames, the limit %.0f ms; the traffic put off %.0f%% of its decisions, at least %.0f%%)" % ["PASS" if ok else "FAIL", mean, all.size(), mean_limit, share, put_off_least])
 	if not _lap_error.is_empty():
 		print("HELIFRAMES: FAIL (", _lap_error, ")")
 	elif all.size() < (600 if only == "" else 60):

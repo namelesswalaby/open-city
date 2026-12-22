@@ -87,7 +87,7 @@ var see_wrecks := not OS.get_cmdline_user_args().has("--wreck-blind")   # (--wre
 # above when no mod has one. --reach-old: as before item 64, fixed radii, no fading, a car in
 # plain view taken away at CAR_GONE (tools/popin.gd must FAIL).
 var reach_old := OS.get_cmdline_user_args().has("--reach-old")
-var reach := {"near": CAR_NEAR, "seen_near": CAR_SEEN_NEAR, "far": CAR_FAR, "gone": CAR_GONE, "ahead_secs": 0.0, "most_speed": 0.0, "gone_seen": CAR_GONE, "fade_in": 0.0, "fade_out": 0.0, "wreck_secs": 60.0, "wrecks_most": 8.0, "ahead_from": 8.0, "ahead_picks": 4.0, "ahead_far": 100.0, "ahead_each": 2.0, "physics_from": 0.0, "physics_back": 0.0, "physics_lead": 1.0, "bus_far": CAR_FAR, "bus_gone": CAR_GONE, "think_far": 0.0, "think_every": 1.0, "think_junction": 25.0}
+var reach := {"near": CAR_NEAR, "seen_near": CAR_SEEN_NEAR, "far": CAR_FAR, "gone": CAR_GONE, "ahead_secs": 0.0, "most_speed": 0.0, "gone_seen": CAR_GONE, "fade_in": 0.0, "fade_out": 0.0, "wreck_secs": 60.0, "wrecks_most": 8.0, "ahead_from": 8.0, "ahead_picks": 4.0, "ahead_far": 100.0, "ahead_each": 2.0, "physics_from": 0.0, "physics_back": 0.0, "physics_lead": 1.0, "bus_far": CAR_FAR, "bus_gone": CAR_GONE, "think_far": 0.0, "think_every": 1.0, "think_junction": 25.0, "think_far2": 0.0, "think_every2": 1.0}
 var _was_at: Dictionary = {}    # player -> where they were at the last look, for their speed
 var _moving: Dictionary = {}    # player -> metres a second, flat, over the last look
 var anchor_speed := 0.0         # the fastest player's speed at the last look, metres a second (what the radii grew by)
@@ -199,6 +199,8 @@ func _ready() -> void:
 			rbt_break.append(arg.get_slice("=", 1))
 	if OS.get_cmdline_user_args().has("--think-all"):       # (perf/overnight's switch: every car decides every step, as before)
 		reach["think_every"] = 1.0
+	if OS.get_cmdline_user_args().has("--traffic-think-old"):     # (item 654's break: no far tier, and the blocker's full scan)
+		reach["think_every2"] = 1.0
 	if OS.get_cmdline_user_args().has("--reach-wide"):      # (item 373's break: the radii before it, 45 to 140 m made, 175 m removed)
 		reach["near"] = CAR_NEAR
 		reach["far"] = CAR_FAR
@@ -1808,30 +1810,45 @@ func _drive(main: Node, delta: float) -> void:
 ## perf/overnight: does this car leave deciding to a later step? Only past reach.json's think_far from every player,
 ## on its own beat (its instance id spreads the cars over the steps). Never while it backs up, dodges, goes round a
 ## wreck, flees or has a temper up; and while it moves, never while it comes to a line or a light, waits, crosses or
-## nears a junction (think_junction m). Standing on its brakes, it may wait its turn on the beat.
+## nears a junction (think_junction m). Standing on its brakes, it may wait its turn on the beat. Past think_far2
+## (item 654) its beat is think_every2, and coming to a line or a junction it keeps think_every's.
 ## The step it skips is owed to it (c["think_owed"]) and added to its next decision's time.
 func _thinks_later(main: Node, c: Dictionary, v: Node3D, delta: float) -> bool:
 	var every := int(reach["think_every"])
 	if every <= 1 or float(reach["think_far"]) <= 0.0:
 		return false
-	if (Engine.get_physics_frames() + v.get_instance_id()) % every == 0:
+	var beat_now: bool = (Engine.get_physics_frames() + v.get_instance_id()) % every == 0
+	if beat_now:
 		return false
 	if float(c["back"]) > 0.0 or float(c["dodge"]) > 0.0 or c.get("round") != null or float(c.get("rage", 0.0)) > 0.0 or c.get("flee", false):
 		return false
+	var near2 := INF
+	for p in main.players.get_children():
+		near2 = minf(near2, (p as Node3D).global_position.distance_squared_to(v.global_position))
+	if near2 < float(reach["think_far"]) * float(reach["think_far"]):
+		return false
+	# Item 654: past think_far2 from every player (a helicopter's or a fast car's traffic, most of it, at downtown's
+	# 31 m/s and 46 m up almost none was within think_far) a car decides every think_every2 steps as it drives,
+	# and coming to a line or a junction on think_every's beat, not every step: 4 and 2 steps are 67 and 33 ms
+	# of held controls, under a metre at a city street's speed, seen from 120 m.
+	var far2: float = float(reach["think_far2"])
+	var every2: int = int(reach["think_every2"])
+	var far_tier: bool = far2 > 0.0 and every2 > every and near2 >= far2 * far2
 	# Standing on its brakes (at a light, a line, in a queue, waiting for a gap): its controls are the same next step
-	# whatever it decides, but when it is to go; that waits a step at most, and its waiting is timed in full.
+	# whatever it decides, but when it is to go; that waits a step at most (far, every2 - 1 steps), and its waiting is timed in full.
 	var standing: bool = v.linear_velocity.length() < 0.5 and float(v.in_brake) >= 1.0 and float(v.in_throttle) <= 0.0
+	var exact := false
 	if not standing:
 		if c["line"] != "" or c.get("stopping", false) or c.get("lining", false) or c["in"] != null or c.get("over", false) \
 				or float(c.get("wait", 0.0)) > 0.0 or _at_lights.has(v):
+			exact = true
+		else:
+			var to_junction: float = ((main.city.corner_pos(c["b"]) - v.global_position) * Vector3(1, 0, 1)).length()
+			exact = to_junction < float(reach["think_junction"])
+		if exact and not far_tier:
 			return false
-		var to_junction: float = ((main.city.corner_pos(c["b"]) - v.global_position) * Vector3(1, 0, 1)).length()
-		if to_junction < float(reach["think_junction"]):
-			return false
-	var far2 := float(reach["think_far"]) * float(reach["think_far"])
-	for p in main.players.get_children():
-		if (p as Node3D).global_position.distance_squared_to(v.global_position) < far2:
-			return false
+	if far_tier and not exact and (Engine.get_physics_frames() + v.get_instance_id()) % every2 == 0:
+		return false
 	c["think_owed"] = float(c.get("think_owed", 0.0)) + delta
 	stats["think_skipped"] = int(stats.get("think_skipped", 0)) + 1
 	return true
@@ -2691,6 +2708,9 @@ func _footprint(o: Node3D, from: Vector3, dir: Vector3) -> Array:
 ## Keep group order for ties. The distance, lane and footprint checks remain per driver.
 func _stopped_cars(all_cars: Array) -> Array:
 	var stopped: Array = []
+	_obst_at = PackedVector3Array()
+	_obst_r = PackedFloat32Array()
+	_obst_list = stopped
 	var now := Time.get_ticks_msec()
 	for o in all_cars:
 		if not is_instance_valid(o) or o.get("def_id") == null:
@@ -2703,7 +2723,31 @@ func _stopped_cars(all_cars: Array) -> Array:
 		if not o.wrecked and now - int(o.get_meta("moved_ms", 0)) < int(WRECK_LEFT * 1000.0):
 			continue                     # a car (a player's) that has only just stopped: waited behind, as at a line
 		stopped.append(o)
+		_obst_at.append(o.global_position)
+		_obst_r.append(_reach_of(o))
 	return stopped
+
+
+## Item 654: the stopped cars' places and reach, read once a step (they stand still, and nothing moves while the
+## drivers decide) instead of once for every driver that looks. The reach is the farthest any corner `_footprint`
+## takes can lie from the car's own place: half its body's diagonal (cabin or roof included) and the quarter of its
+## height the footprint's middle is raised by. A stopped car whose reach cannot meet the lane ahead is passed by
+## without its footprint; the footprint, and so the answer, is the same as before for every other.
+var _obst_list: Array = []
+var _obst_at := PackedVector3Array()
+var _obst_r := PackedFloat32Array()
+var _reach_by_def: Dictionary = {}
+var blocker_full := OS.get_cmdline_user_args().has("--traffic-think-old")
+func _reach_of(o: Node3D) -> float:
+	var id = o.get("def_id")
+	if _reach_by_def.has(id):
+		return _reach_by_def[id]
+	var def: Dictionary = Mods.defs.get(id, {})
+	var body: Array = def.get("body", [1.8, 0.7, 4.4])
+	var tall: float = float(body[1]) + (float(def["cabin"][1]) if def.get("cabin") is Array else 0.6)
+	var r: float = 0.5 * Vector3(float(body[0]), tall, float(body[2])).length() + 0.25 * tall + 0.05
+	_reach_by_def[id] = r
+	return r
 
 
 ## The nearest thing standing in this car's lane ahead on its stretch that is not traffic (a
@@ -2714,12 +2758,24 @@ func _blocker(c: Dictionary, v: Node3D, from: Vector3, dir: Vector3, done: float
 	var lane: float = _lane_off(city, c["a"], c["b"], c["lane"], clampf(done / maxf(length, 0.1), 0.0, 1.0))
 	var hw: float = float(c.get("hw", 0.9)) + WRECK_CLEAR * 0.5
 	var best: Dictionary = {}
-	for o in obstacles:
+	var cached: bool = is_same(obstacles, _obst_list) and _obst_at.size() == obstacles.size() and not blocker_full
+	var me: Vector3 = v.global_position
+	var right := _right(dir)
+	for i in obstacles.size():
+		var o = obstacles[i]
 		if o == v or not is_instance_valid(o):
 			continue
-		var d: Vector3 = (o.global_position - v.global_position) * Vector3(1, 0, 1)
-		if d.length() > WRECK_LOOK + 6.0 or absf(o.global_position.y - v.global_position.y) > 4.0:
+		var at: Vector3 = _obst_at[i] if cached else o.global_position
+		var d: Vector3 = (at - me) * Vector3(1, 0, 1)
+		if d.length() > WRECK_LOOK + 6.0 or absf(at.y - me.y) > 4.0:
 			continue
+		if cached:                       # (item 654: what its footprint cannot pass, skipped before it is worked out)
+			var r: float = _obst_r[i]
+			var p: Vector3 = (at - from) * Vector3(1, 0, 1)
+			var along: float = p.dot(dir)
+			var side: float = p.dot(right)
+			if along + r < done or along - r - done > WRECK_LOOK or along - r > length + 2.0 or side + r < lane - hw or side - r > lane + hw:
+				continue
 		var f: Array = _footprint(o, from, dir)
 		if f[1] < done or f[0] - done > WRECK_LOOK or f[0] > length + 2.0:
 			continue                     # behind its middle, or too far, or past the end of this stretch

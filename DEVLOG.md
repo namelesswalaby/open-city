@@ -80587,6 +80587,24 @@ Codex (Crucible row 751, on 5ea3098b3) found it: the night's list starts on buil
 
 **Backlog.** Item 812's second run's fault is mended. Version unchanged: tools only.
 
+## Iteration 851 (2026-12-22 12:33): far traffic decides less often over downtown, and its wreck scan skips what cannot be in its lane (item 654)
+
+*Written by Claudia, on the Mac.*
+
+walaby's 0.722 helicopter route over downtown (31 m/s, 46 m up) cost 34.3 ms a frame on the PC with traffic and 17.7 without. ChatGPT's measurements (`staging/chatgpt/traffic_cost_654.md`, `traffic_cells_654.md`) put most of it in the driving decisions. On the Mac the same flight showed why the existing "cheap when far" rule saved little there: almost no car was within `think_far` (60 m), yet only 24% of the cars' steps were put off. Half of all steps were decisions on the beat, and most of the others were coming to a line, a light or a junction (downtown's blocks are short), which forced a decision every step. Two changes:
+
+- **A far tier** (`mods/base/traffic/reach.json` `think_far2` 60 m, `think_every2` 4; `_thinks_later` in `mods/base/scripts/ambient.gd`). Past it from every player, a car decides every 4 physics steps as it drives. Coming to a line, a light or a junction, it decides every 2 steps, where it used to decide every step. That is 67 and 33 ms of held controls, under a metre at street speed. Backing up, going round a wreck, fleeing or angry, it still decides every step. Nearer than 60 m nothing changes: the cars a player is close to drive as they did.
+- **The wreck scan** (`_blocker`): the stopped cars' places and how far each one's footprint can reach are read once a step in `_stopped_cars`, not once for each driver. A stopped car whose reach cannot meet this driver's lane ahead is skipped before its eight-corner footprint is worked out. For every other car the answer is the same as before (the reach is half the body's diagonal, roof included, plus the quarter of its height the footprint's middle is raised by).
+- **The check**: `heli_downtown` (new in `tools/sweep.json`) flies the downtown legs and prints `HELIMEAN`. It passes when the flight's mean frame is under 22 ms (the item's measure) **and** the traffic put off at least 40% of its cars' steps. The second condition is there because a headless Mac draws at 60 frames a second and hides traffic's cost under that cap (17.0 ms with traffic, 16.8 ms without, before the change). `tools/heli_frames.gd` now prints each leg's traffic cost (`HELI traffic`: driving ms a step, keeping ms, cars, decisions put off). `--traffic-think-old` puts back the old beat and the full scan.
+
+**Verified (Mac, headless).** Moving leg, driving cost a physics step: before, 2.234 ms for 22.5 cars (0.099 ms a car-step, 24% put off); after, 1.224 to 1.392 ms for 21.7 to 23.9 cars (0.056 to 0.058 ms a car-step, 48% put off), a cut of about 42% a car. With `--break=heli_downtown` (`--traffic-think-old`): 0.095 ms a car-step, 22% put off, `HELIMEAN: FAIL`. Normal run: `HELIMEAN: PASS` (16.9 ms, 48%). `load` (fixed=311), `traffic`, `wreck` (8 of 8 went round), `alive_traffic`, `longdrive` and `waytraffic` PASS.
+
+**Not verified.** The item's measure: the PC's mean frame on this flight. The Mac cannot show it (see above), so whether it is now under 22 ms is **unknown**. A 42% cut in a car's driving probably does not reach it alone: on the PC traffic cost 16.6 ms a frame, and the target needs about 75% off. Fewer physics steps a frame should compound the saving, but by how much is unmeasured. What is left of the driving: the look ahead (`_ahead`, two rays and the road's heights) was 26% of it after the change, the blocker 10% and the walkers' look 7%. Placement ("keeping", about 23 ms every half second on the Mac) is mostly the far crowd's forced `_look_round` on a headless host (ChatGPT, round 11); a rendered game does that look anyway. Nobody has watched far cars at 4-step decisions in play, from the ground or from the air.
+
+**Backlog.** Item 654: the PC flies `heli_downtown` (or `--heliframes --heliframes-only=downtown --map=base:region --heliframes-mean=22`) and reports `HELIMEAN` and `HELI traffic`. If it is still over 22 ms, the next cut is `_ahead` for far-tier cars.
+
+**Version.** 0.1.799
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:50 when written, to Dave, on measuring the painted town: "if you need to test speed fly a helicopter thru it, seriously like this was already a test". Speed is judged by `--heliframes`, the same flight over the old street and the painted one, not by a camera standing still.

@@ -89,6 +89,7 @@
     {"name": "weaponsfit", "args": ["--host", "--weaponsfit"], "pass": "^WEAPONSFIT: PASS", "fail": "WEAPONSFIT: FAIL|ERROR|Parse Error", "secs": 120, "break": ["--weaponsfit-break"]},
     {"name": "hudbars", "args": ["--host", "--hudbars"], "pass": "^HUDBARS: PASS", "fail": "HUDBARS: FAIL|ERROR|Parse Error", "secs": 150, "break": ["--hudbars-break"]},
     {"name": "helimix", "args": ["--host", "--helimix"], "pass": "^HELIMIX: PASS", "fail": "HELIMIX FAIL|ERROR|Parse Error", "secs": 200, "break": ["--helimix-break"]},
+    {"name": "heli_downtown", "args": ["--host", "--heliframes", "--heliframes-only=downtown", "--map=base:region", "--heliframes-mean=22", "--heliframes-putoff=40", "--heliframes-out=downtown654"], "pass": "^HELIMEAN: PASS", "fail": "HELIMEAN: FAIL|SCRIPT ERROR|Parse Error", "secs": 450, "break": ["--traffic-think-old"]},
     {"name": "helipops", "args": ["--host", "--helipops"], "pass": "^HELIPOPS: PASS", "fail": "HELIPOPS FAIL|ERROR|Parse Error", "secs": 150, "break": ["--helipops-break=seam"]},
     {"name": "flybys", "args": ["--host", "--map=base:region", "--flybys"], "pass": "^FLYBYS: PASS", "fail": "FLYBYS FAIL|ERROR|Parse Error", "secs": 400, "break": ["--flybys-break=spawn", "--flybys-break=nokeep", "--flybys-break=timer", "--flybys-break=climbline"]},
     {"name": "helistill", "args": ["--host", "--helistill"], "pass": "^HELISTILL: PASS", "fail": "HELISTILL FAIL|ERROR|Parse Error", "secs": 120, "break": ["--helistill-break"]},
