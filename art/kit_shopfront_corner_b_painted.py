@@ -8,8 +8,10 @@ between two stone columns. Each of the two has a painting of its own:
               street and stopped. The dome is still brown.
 
 Run with:  python3 art/build.py kit_shopfront_corner_b_painted
-Writes kit_shopfront_corner_b_painted and kit_shopfront_corner_b_k_painted, a _far of each, their records, an image each
-(1024) and two pictures each. Brushes and shared shape: art/lib/oc_painter_main.py.
+Writes kit_shopfront_corner_b_painted and kit_shopfront_corner_b_k_painted, each also with see-through banking-hall
+windows (..._painted_glass), a _far of each, their records, an image each (1024) and pictures. With real glass what hung in
+a tall window (blind, curtain, lamp, plant) stands behind it as a flat card. Brushes and shared shape:
+art/lib/oc_painter_main.py.
 """
 import math
 import os
@@ -326,6 +328,45 @@ def grille(r):
         r.shade(r.box(0, y - 0.02, 2.4, y), INK, 0.6)
 
 
+BANK = (2.20, 3.25)                                          # a banking-hall window, wide and high
+GLASS = (0.10, BANK[0] - 0.10, 0.09, BANK[1] - 0.07)         # its glass inside the frame (M.sash's own numbers)
+MEET = 0.09 + (GLASS[3] - GLASS[2]) * 0.62
+
+
+def bank(r, t, l, d, w, seed):
+    """A tall window of the hall: with real glass, `opening` is what is cut out, and it glows only while painted."""
+    lamps = getattr(r.sheet, "lamps", [])
+    had = len(lamps)
+    M.sash(r, t, l, d, lites=(3, 3), dress=w, seed=seed, warm=0.45, meet=0.62, side=0.10)
+    r.opening = GLASS
+    r.bars = [GLASS[0] + (GLASS[1] - GLASS[0]) * q / 3 for q in (1, 2)]
+    r.rails = [MEET]
+    r.sheet.shop = getattr(r.sheet, "shop", []) + list(r.sheet.lamps[had:])
+
+
+def cards(reg, words):
+    """What hangs in a window, as flat pieces of its own painting: (left foot, right foot, right head, left head) each, in
+    the piece's metres."""
+    x0, x1, y0, y1 = GLASS
+    w, h, out = x1 - x0, y1 - y0, []
+
+    def box(a, b, c, d):
+        out.append(((a, c), (b, c), (b, d), (a, d)))
+    for word in words.split("+"):
+        if word.startswith("roller"):
+            box(x0, x1, y1 - h * int(word[6:]) / 100.0 - 0.02, y1)
+        elif word == "slats":                                # one end let down
+            out.append(((x0, y1 - h * 0.62), (x1, y1 - h * 0.62 + w * 0.16), (x1, y1), (x0, y1)))
+        elif word in ("curtain", "drapes"):
+            box(x0, x0 + w * 0.24, y0, y1)
+            box(x1 - w * 0.24, x1, y0, y1)
+        elif word == "lamp":
+            box(x0 + w * 0.62 - 0.19, x0 + w * 0.62 + 0.19, y0, y0 + (MEET - y0) * 0.30 + 0.24)
+        elif word == "plant":
+            box(x0 + w * 0.40 - 0.30, x0 + w * 0.40 + 0.30, y0, y0 + 0.66)
+    return out
+
+
 def bronze(r, look):
     """A heavy bronze leaf, 1.15 x 2.85 m: six sunk panels with a stud in each."""
     r.fill(look.door)
@@ -347,7 +388,7 @@ def painter(k):
         t, l, d = look.trim, look.lit, look.dark
         a = M.Atlas(1024, seed=1906 if k else 1905)
         grey = dict(tone="#8f7a68" if k else "#8c8576", joint="#a89a88", tints=("#7f6b5b", "#9c8673") if k else ("#7d7768", "#9b9484"), vary=0.05)
-        a.add("brick", (512, 88), (12.8, 2.4), lambda r: M.side_wall(r, **grey), wrap=True)
+        a.add("brick", (1024, 88), (25.6, 2.4), lambda r: M.side_wall(r, **grey), wrap=True)
         a.add("gs", (380, 180), (11.2, 5.32), lambda r: ground(r, [x + 7.5 for x in XS], False, look))
         a.add("ge", (890, 180), (26.2, 5.32), lambda r: ground(r, [CZ0 - z for z in ZS], True, look))
         a.add("us", (280, 205), (11.2, 8.2), lambda r: upper(r, [x + 7.5 for x in XS], False, look))
@@ -362,7 +403,7 @@ def painter(k):
         a.add("copper", (256, 52), (15.8, 2.95), lambda r: copper(r, look))
         dress = (("slats",), ("curtain+lamp",), ("roller28+plant",)) if not k else (("drapes+lamp",), ("roller44",), ("slats+plant",))
         for i, w in enumerate(dress):
-            a.add("bank%d" % (i + 1), (80, 118), (2.20, 3.25), lambda r, w=w, i=i: M.sash(r, t, l, d, lites=(3, 3), dress=w, seed=1.1 * i + 2 * k, warm=0.45, meet=0.62, side=0.10))
+            a.add("bank%d" % (i + 1), (80, 118), BANK, lambda r, w=w, i=i: bank(r, t, l, d, w, 1.1 * i + 2 * k))
         dress = (("roller40",), ("curtain",), ("slats+boxes",), ("roller20+plant",)) if not k else (("slats",), ("roller55",), ("drapes+lamp",), ("roller24+cooler",))
         for i, w in enumerate(dress):
             a.add("up%d" % (i + 1), (58, 74), (1.75, 2.25), lambda r, w=w, i=i: M.sash(r, t, l, d, lites=(2, 2), dress=w, seed=0.8 * i + 3 * k, warm=0.2 if "lamp" in w[0] else 0.0))
@@ -371,6 +412,7 @@ def painter(k):
         a.add("hall", (156, 140), (5.88, 5.28), lambda r: hall(r, look))
         a.add("marble", (90, 90), (3.0, 3.0), marble)
         a.add("tin", (72, 72), (2.4, 2.4), coffer)
+        a.add("lamps", (56, 56), (2.4, 2.4), lambda r: (coffer(r), r.light(r.oval(1.2, 1.2, 1.2, 1.2, 0.95), "#ffffff", 0.9), r.fill("#ffffff", r.oval(1.2, 1.2, 0.34, 0.34, 0.12))), label="ceiling with a light")
         a.add("glow", (70, 104), (2.20, 3.25), lambda r: M.street_glass(r, t))
         a.add("counter", (72, 38), (2.1, 1.16), lambda r: M.counter(r, wood="#5e3f24", top="#d9d0b8"))
         a.add("grille", (84, 18), (2.4, 0.48), grille)
@@ -383,7 +425,9 @@ def painter(k):
         a.add("cream", (48, 48), (1.0, 1.0), lambda r: M.stone(r, "#cfc6b0" if not k else "#9c7f64"))
         a.add("pale", (48, 48), (1.0, 1.0), lambda r: M.stone(r, "#efebe0", stains=0.25))
         a.add("wood", (28, 28), (0.7, 0.7), M.swatch("#5e3f24"))
-        return a.paint(), a.sheet
+        p = a.paint()
+        p["room"], p["floor"] = p["hall"], p["marble"]      # their names for the night: the hall lights as a shop's room does
+        return p, a.sheet
     return paint
 
 
@@ -399,11 +443,22 @@ def shape(sheet, p, name, deep, turn):
     # --- the hall's wall on both streets, its tall windows
     k.on("wall").facade(p["gs"], W, CX0, 0.08, 5.40, S, [(x, 2.20, 1.05, 4.30) for x in XS])
     k.side_facade(p["ge"], N, CZ0, 0.08, 5.40, E, [(z, 2.20, 1.05, 4.30) for z in ZS])
-    for i, x in enumerate(XS):
-        k.bay("S", p["bank%d" % ((i + 1) % 3 + 1)].uv(), x, 2.20, 1.05, 4.30, S, back=0.20, reveal=side)
-    for i, z in enumerate(ZS):
-        uv = p["bank%d" % ((i * 2) % 3 + 1)].uv()
-        k.bay("E", flip(uv) if i % 2 else uv, z, 2.20, 1.05, 4.30, E, back=0.20, reveal=side)
+    dress = (("drapes+lamp", "roller44", "slats+plant") if kk else ("slats", "curtain+lamp", "roller28+plant"))
+    for way, mids, at in (("S", XS, S), ("E", ZS, E)):
+        for i, c in enumerate(mids):
+            n = (i + 1) % 3 if way == "S" else (i * 2) % 3
+            reg, turned = p["bank%d" % (n + 1)], way == "E" and i % 2 == 1
+            k.bay(way, flip(reg.uv()) if turned else reg.uv(), c, BANK[0], 1.05, 4.30, at, back=0.20, reveal=side)
+            if not k.glass:
+                continue
+            for q in cards(reg, dress[n]):
+                pic = [(reg.uv(x, y, x, y)[0], reg.uv(x, y, x, y)[1]) for x, y in q]
+                if turned:
+                    q = [(BANK[0] - x, y) for x, y in q]
+                    q, pic = [q[1], q[0], q[3], q[2]], [pic[1], pic[0], pic[3], pic[2]]
+                deep = at - 0.27
+                pts = [(c - BANK[0] / 2 + x, 1.05 + y, deep) if way == "S" else (deep, 1.05 + y, c + BANK[0] / 2 - x) for x, y in q]
+                k.on("painted").shape4(pts, pic, 0.9)
     k.on("wall").small = True
     for x in XS:
         k.box(x - 1.24, x + 1.24, 0.88, 1.05, S, S + 0.17, pale, "SUEW")
@@ -480,11 +535,11 @@ def shape(sheet, p, name, deep, turn):
     bits = us.uv(0.02, 0.3, 0.18, 7.9)                       # the slivers of wall between the streets and the round
     k.shape4([(CX0, 5.40, S), (3.86, 5.40, S - 0.16), (3.86, 13.6, S - 0.16), (CX0, 13.6, S)], [(bits[0], bits[1]), (bits[2], bits[1]), (bits[2], bits[3]), (bits[0], bits[3])])
     k.shape4([(E - 0.16, 5.40, CZ0 + 0.16), (E, 5.40, CZ0), (E, 13.6, CZ0), (E - 0.16, 13.6, CZ0 + 0.16)], [(bits[0], bits[1]), (bits[2], bits[1]), (bits[2], bits[3]), (bits[0], bits[3])])
-    full = [45 + 20 * i for i in range(19)]
+    full = [45 + 30 * i for i in range(13)]
     M.ring(k, cx, cz, ((R, 13.45), (2.95, 13.62), (2.95, 14.10)), full, c.uv(0, 0, 7.5, 0.6), turn=False)
     M.ring(k, cx, cz, ((2.95, 14.10), (2.72, 14.20), (2.72, 14.90), (2.50, 14.92)), full, ra.uv(0.56, 0.0, 1.60, 0.85), turn=True)
     k.on("painted")
-    M.ring(k, cx, cz, ((2.52, 14.90), (2.30, 15.55), (1.85, 16.10), (0.72, 16.95), (0.06, 17.35)), full, p["copper"].uv())
+    M.ring(k, cx, cz, ((2.52, 14.90), (2.05, 15.95), (0.95, 16.88), (0.06, 17.35)), full, p["copper"].uv())
     # --- the way in: two columns, the great stone, the step
     k.on("wall")
     for x, z in ((CX0 + 0.35, S - 0.35), (E - 0.35, CZ0 + 0.35)):
@@ -545,13 +600,20 @@ def shape(sheet, p, name, deep, turn):
     for j in range(5):
         a_, b_ = z0 + (z1 - z0) * j / 5, z0 + (z1 - z0) * (j + 1) / 5
         k.east(a_, b_, FL, top, x0, h.uv())
+    holes = lambda mids: [(c, BANK[0] - 0.2, 1.14, 4.23) for c in mids] if k.glass else []
     for i in range(2):                                       # the street walls: the same paint, daylight where the windows are
         a_, b_ = x0 + (CX0 - x0) * i / 2, x0 + (CX0 - x0) * (i + 1) / 2
-        k.north(a_, b_, FL, top, z1, h.uv(0, 0, b_ - a_, h.mh))
-    for j in range(5):
-        a_, b_ = z0 + (CZ0 - z0) * j / 5, z0 + (CZ0 - z0) * (j + 1) / 5
-        k.west(a_, b_, FL, top, x1, h.uv(0, 0, b_ - a_, h.mh))
+        for q0, q1, c_, d_ in M.wall_pieces(a_, b_, FL, top, holes(XS)):
+            k.north(q0, q1, c_, d_, z1, h.uv(b_ - q1, c_ - FL, b_ - q0, d_ - FL))
+    for q0, q1, c_, d_ in M.wall_pieces(z0, CZ0, FL, top, holes(ZS)):
+        for j in range(5):
+            a_, b_ = max(q0, z0 + (CZ0 - z0) * j / 5), min(q1, z0 + (CZ0 - z0) * (j + 1) / 5)
+            if b_ - a_ > 0.01:
+                u = a_ - (z0 + (CZ0 - z0) * j / 5)
+                k.west(a_, b_, c_, d_, x1, h.uv(u, c_ - FL, u + b_ - a_, d_ - FL))
     gl = p["glow"].uv()
+    k.sill = 0.0                                             # a tall window's foot is the wall's own: no shelf behind it
+    k.plaster = lambda: h.uv(0.9, 2.0, 1.2, 3.4)
     k.thin = True
     for x in XS:
         k.north(x - 1.10, x + 1.10, 1.05, 4.30, z1 - 0.015, gl)
@@ -563,7 +625,7 @@ def shape(sheet, p, name, deep, turn):
             for j in range(gz):
                 q = (xa + (xb - xa) * i / gx, xa + (xb - xa) * (i + 1) / gx, za + (zb - za) * j / gz, za + (zb - za) * (j + 1) / gz)
                 k.up(*q, FL, flip(mb) if (i + j) % 2 else mb)
-                k.down(*q, top, tn)
+                k.down(*q, top, p["lamps"].uv() if (i % 2, j % 2) == (1, 1) else tn)
     mid = (CX0 + (S - CZ0) / 2, S - (S - CZ0) / 2)
     for quad in ([(CX0, z1), (CX0 + S - z1, z1), mid, (CX0, CZ0)], [(CX0, CZ0), mid, (x1, CX0 + S - x1), (x1, CZ0)]):
         k.shape4([(x, FL, z) for x, z in quad], corners(mb))
@@ -592,7 +654,7 @@ if __name__ == "__main__":
         look = Look(kk)
         n = M.build_set(BASE, (30,), painter(kk), shape, look.wall, ("pil", "drum") if kk else ("gs", "ge", "us", "ue"), 14.05, 14.90,
                         "Main Street kit, painted: the old bank of 1905%s. `wall`, its cut stone, takes the game's tint; outside 2 surfaces, its hall 1 "
-                        "in a part of its own (`inside`), one 1024 x 1024 image painted by its script." % (", its side street on its left, with a painting of its own" if kk else ""),
+                        "in a part of its own (`inside`), one image painted by its script." % (", its side street on its left, with a painting of its own" if kk else ""),
                         tail="_k" if kk else "", mirror=kk,
                         far={"jut": 0.5, "lip": 0.3, "faces": 2, "size": (512, 256), "dome": (4.95, -2.55, look.copper, ((2.8, 14.0), (2.5, 14.95), (1.85, 16.1), (0.06, 17.35)))})
         M.pictures(n, 30, 16.0, 15.0, ("front", "back", "in", -5.0 if kk else 5.0), side=-1 if kk else 1)
