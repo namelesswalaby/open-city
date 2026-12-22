@@ -1,0 +1,61 @@
+{
+  "model": "oxgate_main_signs_10n",
+  "file": "mods/base/models/oxgate_main_signs_10n.glb",
+  "bytes": 403392,
+  "blender": "5.3.1",
+  "built": "2026-12-22",
+  "build_seconds": 0.03,
+  "triangles": 7344,
+  "size_m": [
+    62.152,
+    25.475,
+    19.797
+  ],
+  "roles": [
+    "brown",
+    "face",
+    "glass",
+    "green",
+    "navy",
+    "plum",
+    "red",
+    "sill",
+    "wall_paint"
+  ],
+  "notes": "Oxgate, Main Street, 10n, the north side: the names over its shops, west to east: The Beepis Shop, Halvorsen Plumbing, to let.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_main_signs_10n",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 7344,
+      "roles": [
+        "red",
+        "face",
+        "green",
+        "brown",
+        "wall_paint",
+        "sill",
+        "glass"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 0,
+      "roles": []
+    }
+  ]
+}

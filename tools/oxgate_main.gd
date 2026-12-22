@@ -2,25 +2,26 @@ extends Node
 ## Check: Oxgate's Main Street, the blocks built west of the highway (tools/make_oxgate_main.py), in the real game on
 ## the squares the city builds:
 ##   M1 every shop is walked into from Main: a person's own capsule goes from the pavement through its door to 3 m
-##      inside with nothing in the way, and under it, every 5 cm, there is a floor and no step up or down over STEP;
-##   M2 every building of homes behind (an apartment building, five houses of flats) is walked into the same way, from the street behind;
+##      inside with nothing in the way, and under it, every 5 cm, there is a floor and no step up or down over STEP (one to let is locked);
+##   M2 every building of homes, on Main or behind it, and every big one (the bank, the theatre, the courthouse) the same way;
 ##   M3 a pickup's box goes the length of each alley, Eleventh to Twelfth, and hits nothing that stays put;
 ##   M4 the road along the block wears the town street's look, and the country road's either side of it.
 ##     godot --headless --path . tools/oxgate_main.tscn -- --solo --map=base:region
+## Which squares: every one of Main's the map has. --blocks=2,3 for those blocks only.
 ## Ends with OXGATE_MAIN_WALK: PASS or FAIL. To see it fail: --break=shut (a pane across one shop's door, M1), --break=halls
 ## (one across an apartment building's front, M2), --break=post (a post in an alley, M3), --break=country (no town look, M4),
 ## --break=hole and --break=drop (the floor read as gone, or as 0.5 m lower, 1.2 to 2.8 m inside one shop and one apartment
 ## building's door, M1 and M2: the building's own floor cannot be cut in a run, so these change what the sweep reads),
-## --break=outer and --break=inner (20 cm of floor read as gone outside the south apartment building's door, or 2.75 m inside it, M2).
+## --break=gone (one square's homes read as missing, M0), --break=path (the paths 3 m along from the doors, M2), --break=outer and --break=inner (20 cm of floor read as gone outside the south apartment building's door, or 2.75 m inside it, M2).
 
-const SQUARES := {"oxgate_main_1n": Vector2i(-66, 79), "oxgate_main_1s": Vector2i(-66, 80)}
-const HOMES := {"oxgate_main_1n": 5, "oxgate_main_1s": 1}
 const STEP := 0.3
 const FIXED := 1            # walls and ground, and cars too: so traffic and walkers are off (a Borg passing on Eleventh stood in the alley's mouth), and what is parked counts
 
 var main: Node
 var failed := 0
 var broke := ""
+var squares: Dictionary = {}         # "oxgate_main_1n" -> its square, from the map
+var only: Array = []
 var faulty: Array = []      # the buildings whose floor --break=hole or drop spoils
 
 
@@ -28,6 +29,8 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--break="):
 			broke = a.get_slice("=", 1)
+		if a.begins_with("--blocks="):
+			only = Array(a.get_slice("=", 1).split(","))
 	call_deferred("run")
 
 
@@ -69,12 +72,14 @@ func _floor(p: Vector3) -> float:
 	return hit["position"].y if hit.has("position") else -INF
 
 
-## The ways in through a building's front (+Z in its own metres): [the middle of the widest, its width, its floor's height over the pavement].
+## The way in through a building's front (+Z in its own metres): [its middle, its width]. The widest that has no step over
+## STEP under it (a low window is no way in), or the widest of all if none has.
 func _way_in(node: Node3D, half: float, front: float, deep := 3.0) -> Array:
 	var body := CapsuleShape3D.new()
 	body.radius = 0.3
 	body.height = 1.7
-	var best := [0.0, 0.0, INF]
+	var best := [0.0, 0.0]
+	var good := false
 	var from := INF
 	var x := -half + 0.4
 	while x <= half - 0.4 + 0.1:
@@ -88,9 +93,11 @@ func _way_in(node: Node3D, half: float, front: float, deep := 3.0) -> Array:
 		if through and from == INF:
 			from = x
 		elif not through and from != INF:
-			if x - from + 0.5 > best[1]:
-				var mid := (from + x - 0.1) * 0.5
-				best = [mid, x - from + 0.5, absf(_floor(t * Vector3(mid, 0, front - 1.0)) - _floor(t * Vector3(mid, 0, front + 1.2)))]
+			var mid := (from + x - 0.1) * 0.5
+			var level: bool = _underfoot(node, mid, front + 1.2, front - deep, front)[0] <= STEP
+			if (level and not good) or (level == good and x - from + 0.5 > best[1]):
+				best = [mid, x - from + 0.5]
+				good = good or level
 			from = INF
 		x += 0.1
 	return best
@@ -137,24 +144,39 @@ func run() -> void:
 		Rules.set_value(r, 0)
 	var me: Node3D = main.local_player()
 	var city: Node = main.city
-	me.global_position = main.ground(Vector3(-6600, 0, 7944)) + Vector3.UP * 0.5
-	var t := 0.0
-	while t < 90.0 and not (city.is_loaded(SQUARES["oxgate_main_1n"]) and city.is_loaded(SQUARES["oxgate_main_1s"])):
-		await get_tree().create_timer(0.5).timeout
-		t += 0.5
-	await get_tree().create_timer(1.0).timeout
-	for nm: String in SQUARES:
-		var k: Vector2i = SQUARES[nm]
+	for c: Dictionary in JSON.parse_string(FileAccess.get_file_as_string("res://mods/base/maps/region.json"))["cells"]:
+		var nm := str(c.get("block", "")).trim_prefix("base:")
+		if nm.begins_with("oxgate_main_") and (only.is_empty() or nm.trim_prefix("oxgate_main_").left(-1) in only):
+			squares[nm] = Vector2i(int(c["at"][0]), int(c["at"][1]))
+	_say(squares.size() >= 2, "M0 %d of Main's squares are on the map" % squares.size())
+	for nm: String in squares:
+		var k: Vector2i = squares[nm]
+		me.global_position = main.ground(Vector3(k.x * 100.0, 0, 7944)) + Vector3.UP * 0.5
+		var t := 0.0
+		while t < 90.0 and not city.is_loaded(k):
+			await get_tree().create_timer(0.5).timeout
+			t += 0.5
+		await get_tree().create_timer(1.0).timeout
 		var root = city.cells.get(k, {}).get("root")
 		if root == null:
 			_say(false, "%s was not built" % nm)
 			continue
-		var shops: Array = (root as Node).find_children("Shop*", "Node3D", true, false)
+		var shops: Array = (root as Node).find_children("Shop*", "Node3D", true, false).filter(func(n): return n.has_meta("front"))
 		if broke == "shut" and nm == "oxgate_main_1n":
 			_block(shops[2].global_transform * Transform3D(Basis.IDENTITY, Vector3(0, 1.5, 15.0)), Vector3(14, 3, 0.2))
-		var homes: Array = (root as Node).find_children("Flats", "Node3D", true, false) + (root as Node).find_children("Home?", "Node3D", true, false)
+		var homes: Array = (root as Node).find_children("Flats", "Node3D", true, false) + (root as Node).find_children("Home?", "Node3D", true, false) + (root as Node).find_children("Front?", "Node3D", true, false)
+		homes += (root as Node).find_children("*", "Node3D", true, false).filter(func(n): return n.has_meta("wide"))      # Main's big buildings, and the courthouse
 		if broke == "halls" and nm == "oxgate_main_1s":
 			_block(homes[0].global_transform * Transform3D(Basis.IDENTITY, Vector3(0, 1.5, 7.3)), Vector3(74, 3, 0.2))
+		var scene: Node = (load("res://mods/base/blocks/%s.tscn" % nm) as PackedScene).instantiate()
+		var lane: Array = scene.get_meta("alley", [-43.0, 43.0, 3.8 if nm.ends_with("n") else -3.8])      # (from one mouth to the other, and how far from the middle; none where the courthouse stands)
+		var holds: Array = scene.get_meta("holds", [-1, -1])
+		var paths: Array = scene.find_children("Path*", "Node3D", true, false).map(func(n): return (n as Node3D).position)      # (from the scene: the game paints them and lets the nodes go)
+		scene.free()
+		if broke == "gone" and nm == "oxgate_main_1n":
+			homes.clear()
+		if holds != [shops.size(), homes.size()]:
+			_say(false, "M0 %s: %d shops and %d homes and big buildings stand, and it was written with %s" % [nm, shops.size(), homes.size(), holds])
 		var side := -1.0 if nm.ends_with("n") else 1.0
 		var alley := Vector3(k.x * 100.0, 0, k.y * 100.0 - side * 3.8)
 		if broke == "post" and nm == "oxgate_main_1s":
@@ -170,32 +192,63 @@ func run() -> void:
 		var step := 0.0
 		for s: Node3D in shops:
 			var front: float = s.get_meta("front", 0.0)           # (how far its front is from its middle: the shops are not all as deep)
-			var w := _way_in(s, 3.75 if _narrow(s) else 6.0, front)
+			var w := _way_in(s, _half(s), front)
 			var u := _underfoot(s, w[0], front + 1.2, front - 3.0, front)
+			if not s.get_meta("walk_in", true):                   # (to let: locked, and it has to be)
+				if w[1] >= 0.8:
+					shut.append("%s is to let, and open" % s.name)
+				continue
 			if w[1] < 0.8 or u[0] > STEP or u[1] > 0.0:
 				shut.append("%s (%.1f m wide, a step of %.2f m, %.2f m with no floor)" % [s.name, w[1], u[0], u[1]])
 			else:
 				least = minf(least, w[1])
 				step = maxf(step, u[0])
-		_say(shops.size() == 8 and shut.is_empty(), "M1 %s: %d of %d shops walked into, the narrowest way in %.1f m, the highest step %.2f m%s" % [nm, shops.size() - shut.size(), shops.size(), least, step, "" if shut.is_empty() else "; shut: %s" % ", ".join(shut)])
+		if not shops.is_empty():
+			_say(shut.is_empty(), "M1 %s: %d of %d shops walked into, the narrowest way in %.1f m, the highest step %.2f m%s" % [nm, shops.size() - shut.size(), shops.size(), least, step, "" if shut.is_empty() else "; shut: %s" % ", ".join(shut)])
 		var dark: Array = []
 		var most := 0.0
 		for home: Node3D in homes:
 			var front: float = home.get_meta("front", 0.0)
-			var deep := 3.0 if home.name == "Flats" else 4.5      # (a house's porch is before its door)
-			var h := _way_in(home, 36.0 if home.name == "Flats" else 5.5, front, deep)
+			var deep: float = 3.0 if home.name == "Flats" else home.get_meta("deep", 4.5)      # (a house's porch is before its door)
+			var h := _way_in(home, 36.0 if home.name == "Flats" else float(home.get_meta("wide", 11.0)) * 0.5, front, deep)
 			var v := _underfoot(home, h[0], front + 2.5, front - deep, front)
 			most = maxf(most, v[0])
 			if h[1] < 0.8 or v[0] > STEP or v[1] > 0.0:
-				dark.append("%s (%.1f m wide, a step of %.2f m, %.2f m with no floor)" % [home.name, h[1], v[0], v[1]])
-		_say(homes.size() == HOMES[nm] and dark.is_empty(), "M2 %s: %d of %d buildings of homes walked into, the highest single step %.2f m%s" % [nm, homes.size() - dark.size(), homes.size(), most, "" if dark.is_empty() else "; shut: %s" % ", ".join(dark)])
+				dark.append("%s (at x %.1f, %.1f m wide, a step of %.2f m, %.2f m with no floor)" % [home.name, h[0], h[1], v[0], v[1]])
+		var astray: Array = []                                   # each front path of an apartment building ends at a way in
+		for home: Node3D in homes:
+			if home.name != "Flats":
+				continue
+			if paths.is_empty():
+				astray.append("one: it has none")
+			for path: Vector3 in paths:
+				var x: float = (home.global_transform.affine_inverse() * ((root as Node3D).global_transform * path)).x + (3.0 if broke == "path" else 0.0)
+				var body := CapsuleShape3D.new()
+				body.radius = 0.3
+				body.height = 1.7
+				var front: float = home.get_meta("front", 0.0)
+				var a: Vector3 = home.global_transform * Vector3(x, 0.0, front + 1.2)
+				var b: Vector3 = home.global_transform * Vector3(x, 0.0, front - 3.0)
+				var y := maxf(_floor(a), _floor(b)) + 1.15
+				if y < -1000.0 or _goes(body, Basis.IDENTITY, Vector3(a.x, y, a.z), Vector3(b.x, y, b.z)) < 1.0:
+					astray.append("the one %.0f m along" % x)
+		if homes.any(func(h): return h.name == "Flats"):
+			_say(astray.is_empty(), "M2 %s: every front path ends at a door%s" % [nm, "" if astray.is_empty() else "; not %s" % ", ".join(astray)])
+		if not homes.is_empty():
+			_say(dark.is_empty(), "M2 %s: %d of %d homes and big buildings walked into, the highest single step %.2f m%s" % [nm, homes.size() - dark.size(), homes.size(), most, "" if dark.is_empty() else "; shut: %s" % ", ".join(dark)])
+		if lane.is_empty():
+			continue
+		alley.z = k.y * 100.0 + float(lane[2])
 		var truck := BoxShape3D.new()
 		truck.size = Vector3(5.2, 1.4, 2.1)
 		var got := 1.0
 		var met: Array = []
-		for n in 9:                                      # ten metres at a time, so the box follows the ground
-			var a: Vector3 = main.ground(alley + Vector3(-45 + n * 10.0, 0, 0))
-			var b: Vector3 = main.ground(alley + Vector3(-35 + n * 10.0, 0, 0))
+		var from := float(lane[0]) - 2.0
+		var parts := int(ceil((float(lane[1]) + (2.0 if lane[1] >= 43.0 else -3.0) - from) / 10.0))
+		var each := (float(lane[1]) + (2.0 if lane[1] >= 43.0 else -3.0) - from) / parts
+		for n in parts:                                  # ten metres at a time, so the box follows the ground
+			var a: Vector3 = main.ground(alley + Vector3(from + n * each, 0, 0))
+			var b: Vector3 = main.ground(alley + Vector3(from + (n + 1) * each, 0, 0))
 			var y := maxf(a.y, b.y) + 1.1
 			var part := _goes(truck, Basis.IDENTITY, Vector3(a.x, y, a.z), Vector3(b.x, y, b.z))
 			if part < 1.0:
@@ -203,15 +256,22 @@ func run() -> void:
 			got = minf(got, part)
 		_say(got >= 1.0, "M3 %s: a pickup goes the length of the alley%s" % [nm, "" if got >= 1.0 else ": in it, %s" % "; ".join(met)])
 	var looks: Dictionary = {}
-	for k in [Vector2i(-68, 80), Vector2i(-66, 80), Vector2i(-65, 80)]:      # (z 7950 is the edge of two rows: its pieces are the southern one's)
-		for p: Dictionary in city.ways.strips(k):
+	var west := 0
+	var east := -1000
+	for k: Vector2i in squares.values():
+		west = mini(west, k.x)
+		east = maxi(east, k.x)
+	for x in range(west - 2, east + 2):                      # (z 7950 is the edge of two rows: its pieces are the southern one's)
+		for p: Dictionary in city.ways.strips(Vector2i(x, 80)):
 			var line = p.get("line", [])
 			if line.size() < 2 or absf(line[0].z - line[line.size() - 1].z) > 1.0 or absf(line[0].z - 7950.0) > 1.0:
 				continue
 			if broke == "country":
 				p["look"] = ""
-			looks[k.x] = city.districts.look_name(p)
-	_say(looks.get(-66, "") == "main_street" and looks.get(-65, "") == "country" and looks.get(-68, "") == "country", "M4 the road's look: %s along the block, %s east of it, %s west of it" % [looks.get(-66, "none"), looks.get(-65, "none"), looks.get(-68, "none")])
+			looks[x] = city.districts.look_name(p)
+	var plain: Array = looks.keys().filter(func(x): return x >= west and x <= east and looks[x] != "main_street")
+	if only.is_empty():
+		_say(plain.is_empty() and looks.get(east + 1, "") == "country" and looks.get(west - 2, "") == "country", "M4 the road's look: main_street along %d squares%s, %s east of them, %s west" % [east - west + 1 - plain.size(), "" if plain.is_empty() else " but not at %s" % [plain], looks.get(east + 1, "none"), looks.get(west - 2, "none")])
 	print("OXGATE_MAIN_WALK: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
 	var quiet := 0                       # (a square still being built as the program ends is reported as leaked)
 	var waited := 0
@@ -222,8 +282,10 @@ func run() -> void:
 	main.quit_quietly(0 if failed == 0 else 1)
 
 
-func _narrow(s: Node3D) -> bool:
+## Half a shop's width, less its walls' overhang: 3.75, 6 or 7.5 m.
+func _half(s: Node3D) -> float:
 	for m: MeshInstance3D in s.find_children("*", "MeshInstance3D", true, false):
 		if m.mesh != null:
-			return m.get_aabb().size.x < 9.0
-	return false
+			var w := m.get_aabb().size.x
+			return 3.75 if w < 9.0 else 6.0 if w < 14.0 else 7.5
+	return 6.0

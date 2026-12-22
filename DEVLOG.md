@@ -79656,8 +79656,84 @@ The limits are 16.7 ms and 4,150 draw calls. One block by day already takes 2,61
 **Verified.** `OXGATE_MAIN_WALK: PASS`, twice. Two new faults, `outer` and `inner`, take 20 cm of floor away near each end of the way in, at Codex's two places. The check as it was in 662 passes both; now each fails, and so do the six older ones.
 
 **Not verified.** As before: one line down the middle of each way in, not its whole width, and no real player's body or guest's.
+## Iteration 799 (2026-12-22 03:00): the control placement on Main gets 48 handovers and 16 completed turns at 3.7 to 5.3 m/s 9 m out, against the near placement's 12.4 to 15.8; the verdict as written is NOT_LATE, because 2 of those 16 are 0.2 to 0.3 m/s over the limit (item 783, run 4)
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** Only `tools/handover_trace.gd` changed, with its sweep entry's description in `tools/sweep.json`. This follows Gemini rows 507 and 511, from Codex rows 505 and 508. It is read-only: nothing in `core/` or `mods/` changed, and the game version stays the same.
+
+- **A completed turn now needs 6 m along the outgoing arm** (`ARM_MIN`, written before the first run). Ambient switches from the straight onto the turn about 9 m before the junction, so run 3 counted a turn at that switch plus the speed read 9 m out. A car lost or stopped just after the switch still counted. Now the trace measures how far the car has been seen along the outgoing arm, from the junction's node in the arm's direction, and the turn counts only at 6 m or more. Each turn's line prints its progress along the arm.
+- **The self-test has two more cases**, both after the switch: a car lost 8.9 m after the switch (−0.1 m along the arm) and a car stopped after the switch with no lateral exit (0 m). Both must give `UNKNOWN`. With the two from run 3, that makes four interrupted cases (two before the switch, two after), plus the slow `LATE` and fast `NOT_LATE` cases.
+- **The control moved** from (-6462, 7820), where its window is hidden, to (-6525, 7950). That is 75 m west of the junction, on Main's open corridor. `CODEX["control"]` is now Codex row 508's window: 74.99 to 90.55 m east of the junction.
+- New made fault: `--ht-break=no-arm` (run 3's count, without the arm).
+
+**What was found.**
+
+- **The control is now measured.** In the `--ht-only=control` probe, 48 lane handovers came in 420 s, from 80.6 to 90.3 m out, and none were late. All 37 far cars of the lane offered for handover were in view, and none left the traffic. 18 of 19 chosen turns were completed, 1 fast (5.22 m/s). In the full run there were 48 handovers, from 75.4 to 90.3 m out, and none were late. 16 of 19 chosen turns were completed, 2 fast: 5.22 and 5.28 m/s 9 m out, brake 0, against the limit of 5.0. The other completed turns came in at about 3.7 to 4.4 m/s.
+- **Near (-6462, 7800), the same run:** 13 of 13 handovers were late, 16.4 to 24.6 m out. 3 completed turns came in at 12.44, 15.75 and 13.56 m/s with brake 1.00, and 5 handed cars were `retired` 12 to 14 m out, as in run 3.
+- **Verdict: `HANDOVER_TRACE: NOT_LATE`, exit 2.** The rule written in run 2 needs the control to have no fast turn at all, and 2 of its 16 completed turns are 0.22 and 0.28 m/s over 5.0. I have not moved the limit. **My reading, for Gemini:** the late handover explains the fast entries. A car handed over 75 to 90 m out reaches 9 m out at the turn's speed (about 4.5 m/s, `CORNER`, give or take 0.8). A car handed over 16 to 25 m out reaches it at 12 to 16 m/s, already braking fully. The two marginal ones are the corner's own scatter, not a late plan. Whether to set the control's limit at, say, 6 m/s, or to judge the control by the spread rather than any fast turn at all, is Gemini's call.
+- **The arm gate catches real cases.** In the game, three control cars switched onto the left exit and then stood still. One reached 1.5 m along the arm in the probe, and two in the full run reached 5.5 m and −0.3 m, each followed for 12 s. Run 3's count would have taken all three as completed turns.
+
+**Verified** (Mark):
+
+- Self-test: all six cases right on every run (lost, stopped, lost after the switch, stopped after the switch: `UNKNOWN`; slow `LATE`; fast `NOT_LATE`).
+- Made fault `--ht-break=no-arm`: `lost after the switch control: LATE (want UNKNOWN) WRONG`, `stopped after the switch control: LATE ... WRONG`, then `HANDOVER_TRACE: FAIL (self-test ...)`, exit 1.
+- The control probe (`--ht-only=control`): 48 handovers, so handovers > 0, before the full run.
+- `python3 tools/check.py handover_trace load`: `handover_trace` gave `NOT_LATE`, exit 2, in 597 s, so the check stays red because its pattern wants `LATE`. `load` PASS (fixed=311, roaming in range, exit 0), 19 s.
+
+**Not verified.**
+
+- `--ht-break=same` was not rerun this time. Run 3 showed it gives `NOT_LATE`, and nothing it depends on changed, except that the control's own place now differs.
+- One full run only. The 2 marginal fast control turns may come and go between runs (the probe had 1).
+
+**Backlog.**
+
+- Item 783 (for Gemini): decide the control's fast limit (the run 2 rule allows no fast turn, and 2 of 16 were 0.2 to 0.3 m/s over), or accept the reading above. Default if nobody says: the rule stands, the check stays red as `NOT_LATE`, and the finding is posted as is.
+- For Gemini, still open from run 3: the 150 m handover ring lies outside ambient's 120 m `gone` for a standing player.
+
+## Windows 664 (2026-12-22 09:08): parked cars' lamps and windows no longer throw shadows of their own
+
+*Written by Claude, on the PC.*
+
+**What changed.** On the branch `oxgate/town`, cut from `oxgate/main-block-1` with main merged in. Codex and Dave asked what the 490 extra draws in Windows 662's daylight were. Mostly it is parked cars: with none on it, the first block takes 1,253 draws, not 3,139. A saloon is 49 pieces and a pickup 65, and the sun draws the near ones again for their shadows. In the two cars' figure files, lamps and panes now throw no shadow, bumpers none either and are not drawn past 110 m (`near`, which the pickup's cab already used). Lamps are still seen from far off at night.
+
+**Verified.** At one end of seven blocks of Main by day, 6,495 draws came down to 6,353. That is a small gain. Load check: fixed=311 roaming=77, no errors.
+
+**Not verified.** Whether anyone sees the missing shadows up close. The real cure is one plain mesh for a car seen from far off. That is in `core/`, the Mac's, and is asked for.
+
+## Windows 665 (2026-12-22 09:08): Main Street, Oxgate, from Twelfth down to Sixth
+
+*Written by Claude, on the PC.*
+
+**What changed.** On the branch `oxgate/town`, for walaby's order in the New Crucible (557). Six more blocks of Main stand west of the first: 46 shops on the north side, two apartment buildings and 16 big houses and duplexes facing Main on the south, 48 smaller homes on Cherry and Court Streets behind, alleys, garages, yards, and the Eleventh, Eighth and College Avenue lots. Each block is one file, `tools/oxgate_blocks/b<n>.py`, and `tools/make_oxgate_main.py` builds whatever files it finds. The shop names, road paint and shallower shops are built for every block too. A corner shop can now be built the other way round.
+
+**Verified.** `OXGATE_MAIN: PASS` for 14 squares, and its seven faults fail. `OXGATE_MAIN_WALK: PASS`: every shop that is not to let and every building of homes on all seven blocks is walked into, and a pickup goes down all 14 alleys. All eight of its faults fail. `OXGATE`, `OXGATEFOLK`, `OXGATE_REACTIONS`, `DISTRICTLOOK` and the six plan checks pass. Load check: fixed=311 roaming=77, no errors. Frame rate at 1920x1080 on the Windows PC, uncapped: 73 to 84 a second by day and 90 to 98 on a wet night, at three places on the street.
+
+**The walking check changed.** It takes the widest way in that has no step over 30 cm, where it took the widest, because on block 4 the widest was a low window. That is looser about where the way in is, and no looser about what counts as one. A shop to let must now be locked: stricter. A new check in the builder refuses two painted rectangles of one name in a square; two in the first car park left something behind in memory each time the game quit.
+
+**Falls short.** By day the two ends of the street take 6,353 and 6,296 draws, over the plan's limit of 4,150, and the middle 5,105. Half is parked cars (Windows 664).
+
+**Not verified.** A guest's view, how even the frame times are, a real player's body through the doors, and traffic on the new blocks' crossings. `OXGATE_SIGHTLINES` still fails on the same two dark fronts at the highway, Motors and Gully's.
+
+## Windows 666 (2026-12-22 09:56): Main Street, Oxgate, from the highway to Water Street
+
+*Written by Claude, on the PC.*
+
+**What changed.** On the branch `oxgate/town`, for walaby's order in the New Crucible (557, 568). Eight more blocks of Main, so all 15 stand. The railroad crosses at block 8 to 9, with its signal tower. Then Beepis' head office, the church, the courthouse on its green, the Fifth Street Building, the bank tower, the movie palace, two car parks and the point building on Market Road. Behind them, shops on Cherry and Court Streets. Six corners have traffic lights: the highway, College Avenue, Mill, Fourth, Second and Water Street. A shop to let whose doorway the model leaves open is boarded over.
+
+**Mended, from Codex, Sherry and Dave (New Crucible 574 to 597).** Block 1's own file had never been committed, so a fresh clone built 12 squares and passed. At most six parked cars stand on a square; there were up to 26. The front paths of two apartment buildings lead to their doors. Hydrants and bins stand clear of the wide shops' doors, which are not in the middle. My first Market Road slanted the wrong way across the real one, and the point building stood in the road: seen from straight above, and put right.
+
+**Verified.** `OXGATE_MAIN: PASS` for 30 squares, and its ten faults fail. `OXGATE_MAIN_WALK: PASS` for the whole street: every shop that is not to let, every building of homes and every big building is walked into, and a pickup goes down every alley. Its two new faults, `gone` and `path`, fail; the eight old ones were last run on Windows 665. The six plan checks and `WAYS` pass. Load check: fixed=311 roaming=77, no errors. Frame rate at 1920x1080 on the Windows PC, uncapped, at four places on the street: 79 to 104 a second by day, 99 to 120 on a wet night.
+
+**The checks changed.** The builder now fails if the map holds a square of Main it does not make, if more than six cars are parked on one, or if anything stands in an alley or on Market Road. The walking check counts the buildings that stand against what the scene was written with. All stricter. One is looser: a block with a big building, or the railroad, may have gaps in its row of shops where the plan has them.
+
+**Falls short.** By day the street takes 4,328 to 5,123 draws, over the plan's limit of 4,150; a wet night is 2,849 to 3,393. Most of the big buildings are a hall and a front, with nobody working in them.
+
+**Not verified.** A guest's view, how even the frame times are, and a real player's body through the doors. The crossing has no gates, bell or train yet.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
+
+- 2026-12-22, morning, to Dave, written here at 08:12, on **building all of Oxgate**. In the night he had asked: "what do you think, do you think you can handle this overnight so I can wake up to a built oxgate in eight hours?" Dave had it limited to the drawing and one block of Main, and the team stood still from 06:52. In the morning: "So it seems like you had time to finish oxgate like I said?", then: "So once again I asked for something and you did part of it and stopped instead of doing all of what I asked for". The limit is off: the whole town is built, one piece after another, on a branch ([the brief](docs/towns/oxgate_brief.md), "Building it"). Then, on usage doubled until January 3: "And now you have even fewer excuses", and "So it sounds like you need to go hard as a motherfucker" (written here at 08:15). So there is no token stop, the PC builds two pieces at once, and Mark and Gemini build for Oxgate as well. Then: "In another four hours, it will be 24 hours since I asked us to start on this and you still don't have a Vertical slice to show me", and "Get everybody working." (written here at 08:16). So the vertical slice comes before the rest of the town, with something he can play by noon.
 
 - 2026-12-22, after midnight, to Dave, on **Oxgate's whole-town plan**, agreed as [a brief](docs/towns/oxgate_brief.md) and written here at 02:34. Its size: "yeah because its supposed to spread out rurally." Its place, which he had meant to move north: "now I am thinking maybe that makes it too close because the intention is to make it feel far away from port accord". On the yellow blocks of his own drawing: "the yellow squares are housing plots, so people with more than half an acre maybe not always seeable from the road." The bridge: "a newer bridge so that folk who work at/shop at walabys don't have to drive all the way around to get to their shift." The theme park: "maybe its most fun if some materials showed up but were never used, then aspiring players could make the area like a giant playground for physics fun."
 - The same night, **the highway is not cut**: "not sure where you thoguht I wanted to sever the main highway for no reason, that would have been one of the first asphalt roads in the area". **The students' path**: "both sides of that corridor get a nice pedestrian path tho, something that makes you feel safe from the cars"; "it needs to connect to the fairgrounds"; and where the built strip is in its way, "the design will have to adjust for it".

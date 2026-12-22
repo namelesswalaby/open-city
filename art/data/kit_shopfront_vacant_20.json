@@ -1,0 +1,79 @@
+{
+  "model": "kit_shopfront_vacant_20",
+  "file": "mods/base/models/kit_shopfront_vacant_20.glb",
+  "bytes": 95100,
+  "blender": "5.3.1",
+  "built": "2026-12-22",
+  "build_seconds": 0.02,
+  "triangles": 1548,
+  "size_m": [
+    7.5,
+    21.3,
+    9.2
+  ],
+  "roles": [
+    "brass",
+    "brick",
+    "brick_dark",
+    "concrete",
+    "door",
+    "floor_dust",
+    "glass",
+    "kraft_paper",
+    "limestone",
+    "mail_manila",
+    "mail_white",
+    "plaster",
+    "plywood",
+    "roof",
+    "sign_panel",
+    "trim"
+  ],
+  "notes": "As kit_shopfront_vacant, 20 m deep in place of 30.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_shopfront_vacant_20",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 972,
+      "roles": [
+        "concrete",
+        "floor_dust",
+        "brick_dark",
+        "brick",
+        "plaster",
+        "trim",
+        "glass",
+        "kraft_paper",
+        "sign_panel",
+        "door",
+        "brass",
+        "mail_white",
+        "mail_manila",
+        "limestone",
+        "plywood",
+        "roof"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 576,
+      "roles": [
+        "brick"
+      ]
+    }
+  ]
+}
