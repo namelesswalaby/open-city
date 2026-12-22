@@ -1,0 +1,44 @@
+{
+  "bytes": 202888,
+  "triangles_drawn": 554,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 1120,
+  "images": [
+    {
+      "size": [
+        256,
+        208
+      ],
+      "png_bytes": 31282,
+      "video_memory_rgba8_kb": 277,
+      "video_memory_bc1_kb": 35
+    },
+    {
+      "size": [
+        1024,
+        832
+      ],
+      "png_bytes": 121695,
+      "video_memory_rgba8_kb": 4437,
+      "video_memory_bc1_kb": 555
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_main_signs_13sb",
+  "file": "mods/base/models/oxgate_main_signs_13sb.glb",
+  "blender": "5.3.0",
+  "notes": "Oxgate, Court Street, 13sb: the names over its shops, west to east: Pawlak Butcher, Egg Store, Wedding Cakes, Chess Repair, Foam & Batting, Buttons, Third & Court. Painted: art/lib/oc_painter_signs.py."
+}

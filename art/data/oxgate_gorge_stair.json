@@ -1,0 +1,69 @@
+{
+  "model": "oxgate_gorge_stair",
+  "file": "mods/base/models/oxgate_gorge_stair.glb",
+  "bytes": 493300,
+  "blender": "5.3.0",
+  "built": "2026-12-22",
+  "build_seconds": 0.1,
+  "triangles": 8940,
+  "size_m": [
+    84.0,
+    5.64,
+    33.04
+  ],
+  "roles": [
+    "concrete",
+    "concrete_dark",
+    "drain_grate",
+    "handrail",
+    "iron",
+    "lamp",
+    "limestone",
+    "limestone_dark",
+    "nosing",
+    "step",
+    "timber"
+  ],
+  "notes": "Downtown river gorge stair: 173 steps in 8 unequal flights (22, 21, 22, 21, 21, 22, 22, 22 steps) with 7 flat intermediate landings, rising 28.43 m from the riverside landing (y = 0.00 m at the open west foot) to Water Street and the south bridge walk (y = 28.43 m at the open east top) over 84.00 m along X. Stands with its middle at x -8104, z 7966.5 and its foot at 1.00 m. Clear 2.80 m walkthrough width, battered limestone lower retaining bastion, south bench overlook at Landing 3, north drinking-post alcove at Landing 6, and staggered lantern pilasters. Solid-colonly: one 26.5-degree ramp a flight along the steps' front edges, and cheeks and rails solid to 0.95 m.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_gorge_stair",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 7416,
+      "roles": [
+        "limestone_dark",
+        "concrete",
+        "drain_grate",
+        "limestone",
+        "iron",
+        "lamp",
+        "step",
+        "nosing",
+        "concrete_dark",
+        "handrail",
+        "timber"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1524,
+      "roles": [
+        "concrete"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "bytes": 721780,
+  "triangles_drawn": 4355,
+  "surfaces_drawn": 3,
+  "triangles_solid": 1332,
+  "vertices_drawn": 8787,
+  "images": [
+    {
+      "size": [
+        1024,
+        1024
+      ],
+      "png_bytes": 267922,
+      "video_memory_rgba8_kb": 5461,
+      "video_memory_bc1_kb": 683
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ],
+    "wall": [
+      0.254,
+      0.06,
+      0.037
+    ]
+  },
+  "model": "oxgate_sawmill_barn_home",
+  "file": "mods/base/models/oxgate_sawmill_barn_home.glb",
+  "blender": "5.3.0",
+  "notes": "Sawmill Lane 6, the barn someone moved into: 10 x 15 m of rooms on two floors (13 x 18.2 m with the overhangs, the ramp, the side step and the steel bird), red and grey boards, a bent slope on the west and a long straight one on the east, a sliding front door open on the workshop, a wide window over it for the gallery. Every room walkable: workshop, kitchen, stairs' hall, washroom; gallery, landing, bedroom, bathroom. Floors 0.20 and 3.50. Zero in the middle of the walls on the ground, front to +z.",
+  "triangles_outside": 1373,
+  "triangles_inside": 2982,
+  "surfaces_outside": 2,
+  "tinted": "wall",
+  "size_m": [
+    11.849,
+    18.294,
+    10.858
+  ],
+  "built": "2026-12-22"
+}

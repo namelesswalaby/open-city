@@ -1,0 +1,44 @@
+{
+  "bytes": 206780,
+  "triangles_drawn": 490,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 980,
+  "images": [
+    {
+      "size": [
+        256,
+        208
+      ],
+      "png_bytes": 28105,
+      "video_memory_rgba8_kb": 277,
+      "video_memory_bc1_kb": 35
+    },
+    {
+      "size": [
+        1024,
+        832
+      ],
+      "png_bytes": 134750,
+      "video_memory_rgba8_kb": 4437,
+      "video_memory_bc1_kb": 555
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_main_signs_13nb",
+  "file": "mods/base/models/oxgate_main_signs_13nb.glb",
+  "blender": "5.3.0",
+  "notes": "Oxgate, Cherry Street, 13nb: the names over its shops, west to east: Stage Door Grill, Piano Tuner, Second Street Lockers, Shutter & Lens, Beepis Union Hall, Typewriter Hospital, Cherry Street Billiards. Painted: art/lib/oc_painter_signs.py."
+}

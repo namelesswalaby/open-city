@@ -1,0 +1,44 @@
+{
+  "bytes": 178444,
+  "triangles_drawn": 446,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 896,
+  "images": [
+    {
+      "size": [
+        256,
+        176
+      ],
+      "png_bytes": 30692,
+      "video_memory_rgba8_kb": 235,
+      "video_memory_bc1_kb": 29
+    },
+    {
+      "size": [
+        1024,
+        704
+      ],
+      "png_bytes": 107443,
+      "video_memory_rgba8_kb": 3755,
+      "video_memory_bc1_kb": 469
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_main_signs_8s",
+  "file": "mods/base/models/oxgate_main_signs_8s.glb",
+  "blender": "5.3.0",
+  "notes": "Oxgate, Main Street, 8s, the south side: the names over its shops, west to east: Strickland Guitars, Rehearsal Rooms, Skates & Boards, Ink, Ramen, Old Coats, The Crossing Tap. Painted: art/lib/oc_painter_signs.py."
+}

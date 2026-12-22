@@ -57,8 +57,8 @@ func _initialize() -> void:
 		id += 1
 		for r: Array in g:
 			total += 1
-			var cx := clampi(floori((float(r[0]) + float(r[2])) * 0.5 / 4.0), 0, img.get_width() - 1)
-			var cy := clampi(floori((float(r[1]) + float(r[3])) * 0.5 / 4.0), 0, img.get_height() - 1)
+			var cx := clampi(floori((float(r[0]) + float(r[2])) * 0.5 * img.get_width() / float(lit["image"][0])), 0, img.get_width() - 1)
+			var cy := clampi(floori((float(r[1]) + float(r[3])) * 0.5 * img.get_height() / float(lit["image"][1])), 0, img.get_height() - 1)
 			if roundi(img.get_pixel(cx, cy).r * 255.0) == id:
 				ok += 1
 	var seen := {}

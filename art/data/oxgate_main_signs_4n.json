@@ -1,0 +1,44 @@
+{
+  "bytes": 269360,
+  "triangles_drawn": 580,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 1172,
+  "images": [
+    {
+      "size": [
+        256,
+        256
+      ],
+      "png_bytes": 41163,
+      "video_memory_rgba8_kb": 341,
+      "video_memory_bc1_kb": 43
+    },
+    {
+      "size": [
+        1024,
+        1024
+      ],
+      "png_bytes": 176049,
+      "video_memory_rgba8_kb": 5461,
+      "video_memory_bc1_kb": 683
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_main_signs_4n",
+  "file": "mods/base/models/oxgate_main_signs_4n.glb",
+  "blender": "5.3.0",
+  "notes": "Oxgate, Main Street, 4n, the north side: the names over its shops, west to east: Kowalski Appliance, Lucky Noodle, Mendez Apartments, Tattoo, Galloway Music Lessons, Spectacle Repair, Karate & Ballet, Pressed. Painted: art/lib/oc_painter_signs.py."
+}

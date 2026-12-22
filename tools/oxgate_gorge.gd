@@ -1,0 +1,338 @@
+extends Node
+## Development tool: Oxgate's gorge at Main, in the game (tools/make_oxgate_river.py cuts it;
+## docs/towns/oxgate_slice.md, section 3). Both halves.
+##     -- --host --gorge --map=base:region --port=24671
+##     -- --join=127.0.0.1 --gorge --map=base:region --port=24671   (the guest does what the host tells it;
+##                                                        without the map it has the sea there and G6 fails)
+##     ... --gorge-alone        the host's checks only (G6 fails)
+##     ... --gorge-no-stair     a made fault: the stair's model taken away before G8, which must FAIL
+##     ... --earth-break=flat   the earthworks left out (core/earthworks.gd break_flat): it must FAIL
+## A cut is not proved by its numbers: a player has to be able to live with it. So, at Main:
+##   G1 the land in the game is the cut: the park at its level, the bed under 2 m of water or more from
+##      shore to shore, Water Street's walk and the west bank's top where they were (the town stays up)
+##   G2 a person walks off the west bank's top down to the river and is swimming when they get there,
+##      never falling through the ground on the way
+##   G3 a person stood on the bridge's south walk (a kerb over its road) runs at the rail, vaults it, falls to the
+##      river, lives (the fall rule on), and swims
+##   G4 swimming at the park's shore they come out onto it on their feet, dry, with no key but forward
+##   G5 from the park they walk up the bank to Water Street: out of the gorge without a road or a stair
+##   G6 a guest: its own copy has the same ground at the same places and the water at 0; put in the river
+##      it swims, and the host sees it swim
+##   G7 the bridge's south walk carries a person from Water Street's end to the west bank, level, without a gap
+##   G8 the bluff stair carries a person from its landing by Water Street down to the park and up again
+## Cars over the bridge are tools/bridges.gd's: `--bridges --bridges-only=row_5_1 --map=base:region`.
+## Ends with GORGE: PASS or FAIL, and exits nonzero on FAIL.
+
+const Movement := preload("res://core/movement.gd")
+const MAIN := 7950.0
+const SHORE := -8230.0
+const FOOT := -8150.0
+const TOP := -8063.0
+const WEST_TOP := -8443.0
+const PARK := 1.0
+const PROBES := [Vector2(-8190.0, 7930.0), Vector2(-8300.0, 7970.0), Vector2(-8100.0, 7990.0), Vector2(-8380.0, 7910.0), Vector2(-8236.0, 7950.0), Vector2(-8056.0, 7900.0)]
+
+var main: Node
+var me: Node3D
+var city: Node
+var failed := 0
+var said := 0
+var s: Dictionary = {}
+var guest_seen: Dictionary = {}
+
+
+func run(m: Node) -> void:
+	main = m
+	name = "GorgeTool"
+	while not main.in_game or main.local_player() == null:
+		await get_tree().physics_frame
+	me = main.local_player()
+	city = main.city
+	s = Movement.conf()["swim"]
+	var args := OS.get_cmdline_user_args()
+	if not multiplayer.is_server():
+		await _wait(600.0)
+		_end()
+		return
+	for rule in ["base:pedestrians", "base:traffic", "base:police"]:
+		Rules.set_value(rule, 0)
+	var water: float = city.water_at(-8300.0, MAIN)
+
+	# G1: the land.
+	await _put(Vector3(-8190.0, 3.0, MAIN - 30.0), Vector3(-1, 0, 0))
+	await _wait(1.0)
+	var park: Array = []
+	for x in range(-8226, -8152, 6):
+		for z in [7900.0, 7930.0, 7975.0, 8000.0]:
+			park.append(city.height(float(x), z))
+	var bed: Array = []
+	for x in range(-8340, -8250, 6):
+		for z in [7900.0, 7950.0, 8000.0]:
+			bed.append(city.height(float(x), z))
+	var walk: float = city.height(TOP + 4.0, MAIN - 40.0)
+	var west: float = city.height(WEST_TOP - 6.0, MAIN + 40.0)
+	_say(absf(float(park.min()) - PARK) < 0.06 and absf(float(park.max()) - PARK) < 0.06 and float(bed.max()) <= water - 2.0 and walk > 28.0 and west > 27.5,
+		"G1 the land: the park %.2f to %.2f m (%.1f set), the bed %.1f m under the water or deeper from shore to shore, Water Street's walk at %.1f m and the west bank's top at %.1f" % [
+			park.min(), park.max(), PARK, water - float(bed.max()), walk, west])
+
+	# G2: walk off the west bank's top, east, into the river.
+	var start := Vector3(WEST_TOP - 5.0, 0.0, MAIN + 40.0)
+	start.y = city.height(start.x, start.z) + 0.1
+	await _put(start, Vector3(1, 0, 0))
+	await _wait(0.5)
+	Input.action_press("move_fwd")
+	var under := 0.0                 # the most the feet were ever under the land
+	var t := 0.0
+	while t < 60.0 and me.stance != "swim":
+		await get_tree().physics_frame
+		t += 1.0 / 60.0
+		under = maxf(under, city.height(me.global_position.x, me.global_position.z) - me.global_position.y)
+	Input.action_release("move_fwd")
+	_say(me.stance == "swim" and under < 0.6 and me.global_position.x > start.x + 20.0,
+		"G2 off the west bank's top, walking east: '%s' after %.1f s, %.0f m on, at %.1f m; the feet never more than %.2f m under the land" % [
+			me.stance, t, me.global_position.x - start.x, me.global_position.y, under])
+
+	# G3: off the bridge as a player gets off it: stood on the south walk, they run at the rail, jump (a vault), and fall.
+	Rules.set_value("base:fall_harm", true)
+	var deck: float = await _deck_top(-8300.0)
+	var health0: float = main.combat.health_of(multiplayer.get_unique_id())
+	await _put(Vector3(-8300.0, deck + 0.6, MAIN + 9.0), Vector3(0, 0, 1))
+	await _wait(1.5)
+	var walk_y: float = me.global_position.y
+	var stood: bool = me.is_on_floor() and absf(me.global_position.z - (MAIN + 9.0)) < 0.5
+	Input.action_press("move_fwd")
+	var over := false
+	var fastest := 0.0
+	var tick := 0
+	t = 0.0
+	while t < 30.0 and not (over and me.stance == "swim" and absf(me.velocity.y) < 0.5):
+		if not over and tick % 30 == 0:
+			Input.action_press("jump")
+		elif tick % 30 == 4:
+			Input.action_release("jump")
+		await get_tree().physics_frame
+		t += 1.0 / 60.0
+		tick += 1
+		fastest = maxf(fastest, -me.velocity.y)
+		if not over and me.global_position.y < walk_y - 3.0:
+			over = true
+			Input.action_release("move_fwd")
+			Input.action_release("jump")
+	Input.action_release("move_fwd")
+	Input.action_release("jump")
+	var health1: float = main.combat.health_of(multiplayer.get_unique_id())
+	_say(deck - water > 25.0 and stood and walk_y - deck > 0.05 and walk_y - deck < 0.3 and over and me.stance == "swim" and health1 > 0.0 and not main.combat.is_downed(multiplayer.get_unique_id()),
+		"G3 off the bridge: stood on its south walk at %.2f m (the road %.2f, %.1f m over the river); over the rail %s, falls at up to %.1f m/s, then '%s' after %.1f s; health %.0f to %.0f" % [
+			walk_y, deck, deck - water, "by a vault" if over else "NOT", fastest, me.stance, t, health0, health1])
+	Rules.set_value("base:fall_harm", false)
+
+	# G4: out at the park's shore, forward only.
+	await _put(Vector3(SHORE - 25.0, water - float(s["float"]), MAIN - 30.0), Vector3(1, 0, 0))
+	await _wait(1.0)
+	var in_stance: String = me.stance
+	Input.action_press("move_fwd")
+	t = 0.0
+	while t < 40.0 and not (me.global_position.x > SHORE + 6.0 and me.is_on_floor()):
+		await get_tree().physics_frame
+		t += 1.0 / 60.0
+	Input.action_release("move_fwd")
+	await _wait(0.5)
+	_say(in_stance == "swim" and me.global_position.x > SHORE + 6.0 and me.stance != "swim" and absf(me.global_position.y - PARK) < 0.3 and me.water_depth() <= 0.0,
+		"G4 swimming at the park's shore with forward held: in the water '%s'; after %.1f s '%s' at x %.1f (the shore %.0f), %.2f m up, %.2f m of water on them" % [
+			in_stance, t, me.stance, me.global_position.x, SHORE, me.global_position.y, maxf(me.water_depth(), 0.0)])
+
+	# G5: up the bank to Water Street.
+	var from_y: float = me.global_position.y
+	Input.action_press("move_fwd")
+	Input.action_press("sprint")
+	t = 0.0
+	while t < 90.0 and me.global_position.x < TOP + 3.0:
+		await get_tree().physics_frame
+		t += 1.0 / 60.0
+	Input.action_release("sprint")
+	Input.action_release("move_fwd")
+	_say(me.global_position.x >= TOP + 3.0 and me.global_position.y > 27.5 and from_y < PARK + 0.5,
+		"G5 from the park up the bank to Water Street, running: at x %.1f, %.1f m up, after %.1f s (%.0f m, a climb of %.1f m)" % [
+			me.global_position.x, me.global_position.y, t, TOP + 3.0 - SHORE - 6.0, me.global_position.y - from_y])
+
+	# G7: the bridge's south walk, end to end on foot: from Water Street's end to the west bank without leaving it.
+	await _put(Vector3(TOP + 6.0, walk_y + 0.6, MAIN + 9.0), Vector3(-1, 0, 0))
+	await _wait(1.5)
+	var w0: float = me.global_position.y
+	var lo := w0
+	var hi := w0
+	Input.action_press("move_fwd")
+	Input.action_press("sprint")
+	t = 0.0
+	while t < 150.0 and me.global_position.x > WEST_TOP + 4.0:
+		await get_tree().physics_frame
+		t += 1.0 / 60.0
+		if me.global_position.x > TOP - 8.0:        # (the ramp up from the crossing at Water Street, 1 in 14: Windows 673)
+			lo = me.global_position.y
+			hi = lo
+		lo = minf(lo, me.global_position.y)
+		hi = maxf(hi, me.global_position.y)
+	Input.action_release("sprint")
+	Input.action_release("move_fwd")
+	_say(me.global_position.x <= WEST_TOP + 4.0 and w0 > walk_y - 0.33 and w0 < walk_y + 0.1 and absf(lo - walk_y) < 0.1 and hi - lo < 0.15 and absf(me.global_position.z - (MAIN + 9.0)) < 1.5,
+		"G7 along the bridge's south walk, running west: from x %.0f to %.1f in %.1f s, the feet from %.2f to %.2f m (the walk at the middle %.2f), %.1f m off its line at the end" % [
+			TOP + 6.0, me.global_position.x, t, lo, hi, walk_y, absf(me.global_position.z - (MAIN + 9.0))])
+
+	# G8: the bluff stair: from its head by Water Street down to the park, and up again, with forward alone.
+	await _put(Vector3(-8058.5, walk_y + 0.6, MAIN + 16.5), Vector3(-1, 0, 0))
+	await _wait(1.5)
+	var gone := 0
+	if OS.get_cmdline_user_args().has("--gorge-no-stair"):      # (a made fault: the stair's model taken away, the bank left; G8 must FAIL)
+		for n in get_tree().root.find_children("*", "Node3D", true, false):
+			if str(n.scene_file_path).ends_with("oxgate_gorge_stair.glb"):
+				n.queue_free()
+				gone += 1
+		await _wait(0.5)
+	var head_y: float = me.global_position.y
+	var above := 0.0
+	Input.action_press("move_fwd")
+	Input.action_press("sprint")
+	t = 0.0
+	while t < 60.0 and me.global_position.x > FOOT + 2.0:
+		await get_tree().physics_frame
+		t += 1.0 / 60.0
+		if me.is_on_floor():
+			above = maxf(above, me.global_position.y - city.height(me.global_position.x, me.global_position.z))
+	var down_t := t
+	var foot_at: Vector3 = me.global_position
+	Input.action_release("move_fwd")
+	await _wait(0.5)
+	me.rotation.y = atan2(-1.0, 0.0)
+	Input.action_press("move_fwd")
+	t = 0.0
+	while t < 90.0 and me.global_position.x < -8060.0:
+		await get_tree().physics_frame
+		t += 1.0 / 60.0
+	Input.action_release("sprint")
+	Input.action_release("move_fwd")
+	await _wait(0.5)
+	_say(absf(head_y - walk_y) < 0.1 and foot_at.x <= FOOT + 2.0 and absf(foot_at.y - PARK) < 0.4 and absf(foot_at.z - (MAIN + 16.5)) < 1.5 and me.global_position.x >= -8060.0 and absf(me.global_position.y - walk_y) < 0.1 and above > 1.0,
+		"G8 the stair: from its landing at %.2f m down to the park in %.1f s (at x %.1f, %.2f m up, %.1f m off its line; on the way their feet up to %.2f m over the bank, on its steps), and up again in %.1f s to x %.1f at %.2f m%s" % [
+			head_y, down_t, foot_at.x, foot_at.y, absf(foot_at.z - (MAIN + 16.5)), above, t, me.global_position.x, me.global_position.y, "; --gorge-no-stair: %d models taken away" % gone if gone > 0 or OS.get_cmdline_user_args().has("--gorge-no-stair") else ""])
+
+	await _guest_part(water)
+	_end()
+
+
+func _guest_part(water: float) -> void:
+	if "--gorge-alone" in OS.get_cmdline_user_args():
+		_say(false, "G6 the guest's half skipped (--gorge-alone)")
+		return
+	var waited := 0.0
+	while multiplayer.get_peers().is_empty() and waited < 90.0:
+		await _wait(0.5)
+		waited += 0.5
+	if multiplayer.get_peers().is_empty():
+		_say(false, "G6 a guest joins (none after %.0f s)" % waited)
+		return
+	var guest: int = multiplayer.get_peers()[0]
+	var at := Vector3(-8300.0, water - 0.4, MAIN + 25.0)
+	await _put(Vector3(SHORE + 10.0, PARK + 0.1, MAIN + 25.0), Vector3(-1, 0, 0))     # the host on the park, watching the river
+	guest_seen = {}
+	var tries := 0
+	while tries < 30:
+		guest_do.rpc_id(guest, "stand", at)
+		await _wait(2.5)
+		if str(guest_seen.get("stance", "")) == "swim" and guest_seen.has("land"):
+			break
+		tries += 1
+	var mine: Array = []
+	for p: Vector2 in PROBES:
+		mine.append(city.height(p.x, p.y))
+	var theirs: Array = guest_seen.get("land", [])
+	var worst := 99.0
+	if theirs.size() == mine.size():
+		worst = 0.0
+		for i in mine.size():
+			worst = maxf(worst, absf(float(mine[i]) - float(theirs[i])))
+	var body: Node3D = main.players.get_node_or_null(str(guest))
+	var host_sees: String = str(body.get("stance")) if body != null else "?"
+	_say(worst < 0.02 and str(guest_seen.get("stance", "")) == "swim" and absf(float(guest_seen.get("water", -99.0)) - water) < 0.01 and host_sees == "swim" and body != null and absf(water - body.global_position.y - float(s["float"])) < 0.5,
+		"G6 a guest in the river: its ground at %d places is the host's to %.3f m; its water at %.2f, '%s', feet %.2f m under; the host sees it '%s', %.2f m under (%d tries)" % [
+			mine.size(), worst, float(guest_seen.get("water", -99.0)), guest_seen.get("stance", "?"), float(guest_seen.get("depth", -9.0)), host_sees, water - body.global_position.y if body != null else -9.0, tries])
+	if worst >= 0.02:
+		print("GORGE (the two grounds) host %s guest %s" % [mine, theirs])
+	guest_do.rpc_id(guest, "end", at)
+	await _wait(0.5)
+
+
+## Guest: the host's word. "stand" in the river and report; "end".
+@rpc("authority", "call_remote", "reliable")
+func guest_do(what: String, at: Vector3) -> void:
+	if what == "end":
+		_end()
+		return
+	me.velocity = Vector3.ZERO
+	me.global_position = at
+	city.refresh()
+	for i in 90:
+		await get_tree().physics_frame
+	var land: Array = []
+	for p: Vector2 in PROBES:
+		land.append(city.height(p.x, p.y))
+	guest_state.rpc_id(1, {"stance": me.stance, "depth": me.water_depth(), "land": land,
+		"water": float(city.water_at(me.global_position.x, me.global_position.z))})
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func guest_state(seen: Dictionary) -> void:
+	guest_seen = seen
+
+
+## The top of whatever is solid on the bridge's middle line at x (its deck), from 60 m up.
+func _deck_top(x: float) -> float:
+	await _put(Vector3(x, 40.0, MAIN + 30.0), Vector3(1, 0, 0))
+	await _wait(1.0)
+	var q := PhysicsRayQueryParameters3D.create(Vector3(x, 60.0, MAIN + 1.75), Vector3(x, -10.0, MAIN + 1.75))
+	q.exclude = [me.get_rid()]
+	var hit := me.get_world_3d().direct_space_state.intersect_ray(q)
+	return float(hit["position"].y) if not hit.is_empty() else -99.0
+
+
+## Put the player at a point, facing a way, and hold them there until the ground around is built.
+func _put(at: Vector3, facing: Vector3) -> void:
+	for key in ["move_fwd", "sprint", "jump", "crouch"]:
+		Input.action_release(key)
+	me.rotation.y = atan2(-facing.x, -facing.z)
+	me.global_position = at
+	me.velocity = Vector3.ZERO
+	city.refresh()
+	var waited := 0.0
+	while not city.ground_ready(at) and waited < 20.0:
+		me.global_position = at
+		me.velocity = Vector3.ZERO
+		await get_tree().physics_frame
+		waited += 1.0 / 60.0
+	me.global_position = at
+	me.velocity = Vector3.ZERO
+	await get_tree().physics_frame
+
+
+func _say(ok: bool, what: String) -> void:
+	print("GORGE %s: %s" % ["ok" if ok else "FAIL", what])
+	said += 1
+	if not ok:
+		failed += 1
+
+
+func _wait(seconds: float) -> void:
+	var t := 0.0
+	while t < seconds:
+		await get_tree().physics_frame
+		t += get_physics_process_delta_time()
+
+
+func _end() -> void:
+	if multiplayer.is_server():
+		var short := said < 8
+		print("GORGE: %s" % ("PASS" if failed == 0 and not short else "FAIL (%d failed, %d of 8 verdicts)" % [failed, said]))
+		await _wait(0.3)
+		get_tree().quit(1 if failed > 0 or short else 0)
+		return
+	await _wait(0.3)
+	get_tree().quit(0)

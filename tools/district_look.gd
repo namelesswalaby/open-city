@@ -85,6 +85,7 @@ func _base(city: Node) -> void:
 	# and streets are dressed.)
 	var n := 0
 	var own := 0
+	var by_way := 0
 	var stray: Array = []
 	var named := {}
 	for id in defs:
@@ -96,12 +97,17 @@ func _base(city: Node) -> void:
 		for p: Dictionary in city.ways.strips(k):
 			n += 1
 			var look := str(city.districts.look_name(p))
-			if look == str(p["kind"]):
+			var given := str(city.districts.own_look(p))
+			if given != "":
+				by_way += 1
+				if look != given and stray.size() < 4:
+					stray.append("%s as %s, though its way names %s" % [p["kind"], look, given])
+			elif look == str(p["kind"]):
 				own += 1
 			elif not named.has("%s>%s" % [p["kind"], look]) and stray.size() < 4:
 				stray.append("%s as %s" % [p["kind"], look])
-	_check(n > 100 and stray.is_empty() and (own == n) == (city.districts.count() == 0) and city.districts.faults.is_empty(),
-		"D0 the base map's districts (%d squares in one, faults %s): of its %d pieces of way %d are drawn as their kind, %d wear a district's look, each one a district file names for that kind (not: %s)" % [city.districts.count(), str(city.districts.faults), n, own, n - own, str(stray)])
+	_check(n > 100 and stray.is_empty() and (own + by_way == n) == (city.districts.count() == 0) and city.districts.faults.is_empty(),
+		"D0 the base map's districts (%d squares in one, faults %s): of its %d pieces of way %d are drawn as their kind, %d the look their way names for itself (item 282), %d a district's look, each one a district file names for that kind (not: %s)" % [city.districts.count(), str(city.districts.faults), n, own, by_way, n - own - by_way, str(stray)])
 
 
 # --- D1 to D3: the rules on made-up pieces ---
@@ -140,6 +146,14 @@ func _rules(city: Node) -> void:
 	_check(tie.look_name(_piece("avenue", 0.0)) == "avenue", "D1 test:twin names a look that is not installed: its avenue is drawn as avenue (got %s)" % tie.look_name(_piece("avenue", 0.0)))
 	var lone := _made(["n", "."], on, city)
 	_check(lone.look_name(_piece("avenue", 50.0)) == "street", "D2 an avenue between a district and open country wears the district's look (got %s)" % lone.look_name(_piece("avenue", 50.0)))
+	# D4: a way that names its own look, for all of itself, past a point or near one (item 282; Oxgate's Main Street, Windows 659)
+	var got: Array = []
+	for look in ["street", {"name": "street", "beyond": [0.0, 0.0, 50.0]}, {"name": "street", "within": [0.0, 0.0, 50.0]}, {"name": "nowhere", "within": [0.0, 0.0, 50.0]}]:
+		for z in [0.0, 100.0]:
+			var p := _piece("country", z)
+			p["look"] = look
+			got.append(str(lone.look_name(p)))
+	_check(got == ["street", "street", "country", "street", "street", "country", "country", "country"], "D4 a country road that names the look street wears it everywhere, only past 50 m, or only within 50 m, and never one that is not installed (got %s)" % str(got))
 	var bad := _made(["oxz"], {"o": "test:old", "z": "base:nowhere"}, city)
 	_check(bad.count() == 1 and bad.faults.size() == 2, "D3 a letter not in the legend and a district not installed are said (%d faults: %s), the rest read (%d square)" % [bad.faults.size(), str(bad.faults), bad.count()])
 

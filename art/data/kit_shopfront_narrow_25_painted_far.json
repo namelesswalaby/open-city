@@ -1,0 +1,35 @@
+{
+  "bytes": 33532,
+  "triangles_drawn": 28,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 56,
+  "images": [
+    {
+      "size": [
+        384,
+        128
+      ],
+      "png_bytes": 29588,
+      "video_memory_rgba8_kb": 256,
+      "video_memory_bc1_kb": 32
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "kit_shopfront_narrow_25_painted_far",
+  "file": "mods/base/models/kit_shopfront_narrow_25_painted_far.glb",
+  "blender": "5.3.0",
+  "notes": "Far version of kit_shopfront_narrow_25_painted."
+}

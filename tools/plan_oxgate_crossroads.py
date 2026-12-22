@@ -220,7 +220,10 @@ def check(svg_path=None):
                                                                                     # the town's ragged edge, built beside this drawing to its own
                                                                                     # (tools/make_oxgate_edge.py, which checks that none of its
                                                                                     # squares is one of this drawing's: Windows 383)
-                                                                                    "base:oxgate_edge_"))
+                                                                                    "base:oxgate_edge_",
+                                                                                    # Main Street west of the highway, built to the whole-town plan
+                                                                                    # (tools/make_oxgate_main.py: Windows 659)
+                                                                                    "base:oxgate_main_"))
              and BOX[0] <= c["at"][0] * 100 <= BOX[2] and BOX[1] <= c["at"][1] * 100 <= BOX[3]]
     res("no block standing there today", not cells, "%d of the map's blocks inside the drawing" % len(cells))
     bad = [(t["name"] or t["label"], s["name"] or s["kind"]) for t in B + P for s in S for a, b in zip(s["line"], s["line"][1:])

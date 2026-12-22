@@ -1,0 +1,44 @@
+{
+  "bytes": 243072,
+  "triangles_drawn": 514,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 1056,
+  "images": [
+    {
+      "size": [
+        256,
+        256
+      ],
+      "png_bytes": 29506,
+      "video_memory_rgba8_kb": 341,
+      "video_memory_bc1_kb": 43
+    },
+    {
+      "size": [
+        1024,
+        1024
+      ],
+      "png_bytes": 166439,
+      "video_memory_rgba8_kb": 5461,
+      "video_memory_bc1_kb": 683
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_main_signs_14s",
+  "file": "mods/base/models/oxgate_main_signs_14s.glb",
+  "blender": "5.3.0",
+  "notes": "Oxgate, Main Street, 14s, the south side: the names over its shops, west to east: Dolan Taxi, Market Laundry, Tobacconist, Tanner Roofing, Bicycles, Mendez Hall, to let, Larson Seed Loans. Painted: art/lib/oc_painter_signs.py."
+}

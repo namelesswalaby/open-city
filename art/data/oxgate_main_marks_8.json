@@ -1,0 +1,47 @@
+{
+  "model": "oxgate_main_marks_8",
+  "file": "mods/base/models/oxgate_main_marks_8.glb",
+  "bytes": 15404,
+  "blender": "5.3.1",
+  "built": "2026-12-22",
+  "build_seconds": 0.01,
+  "triangles": 264,
+  "size_m": [
+    75.02,
+    13.7,
+    0.01
+  ],
+  "roles": [
+    "paint_white"
+  ],
+  "notes": "Oxgate, Main Street, block 8's white paint: 20 kerb parking spaces' marks. No body. Zero on the ground, on Main's middle line.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_main_marks_8",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 264,
+      "roles": [
+        "paint_white"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 0,
+      "roles": []
+    }
+  ]
+}

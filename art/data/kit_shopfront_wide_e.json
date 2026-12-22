@@ -1,0 +1,81 @@
+{
+  "model": "kit_shopfront_wide_e",
+  "file": "mods/base/models/kit_shopfront_wide_e.glb",
+  "bytes": 237528,
+  "blender": "5.3.0",
+  "built": "2026-12-22",
+  "build_seconds": 1.16,
+  "triangles": 4164,
+  "size_m": [
+    12.0,
+    31.54,
+    12.97
+  ],
+  "roles": [
+    "brick",
+    "brick_iron",
+    "brick_party",
+    "concrete",
+    "copper",
+    "counter",
+    "door",
+    "floor",
+    "glass",
+    "plaster",
+    "roof",
+    "shelf",
+    "sign_panel",
+    "stone",
+    "tile",
+    "transom",
+    "trim"
+  ],
+  "notes": "Three-storey 1908 Roman-brick and copper-oriel wide shopfront (12.00 x 30.00 m, flat blank side party walls at +/-6.00 m, parapet 11.95 m, off-centre east hall crest 12.52 m). West-side recessed walk-in shop entrance, two unequal centre-east display windows, east upstairs hall stair door, projecting copper second-floor oriel bay window, asymmetric arched third-floor lodge windows, walkable shop interior, and open rear alley delivery door. Roles: trim, door, sign_panel.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_shopfront_wide_e",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2760,
+      "roles": [
+        "concrete",
+        "floor",
+        "brick_party",
+        "brick",
+        "plaster",
+        "brick_iron",
+        "stone",
+        "trim",
+        "glass",
+        "transom",
+        "tile",
+        "door",
+        "sign_panel",
+        "copper",
+        "roof",
+        "counter",
+        "shelf"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1404,
+      "roles": [
+        "brick"
+      ]
+    }
+  ]
+}

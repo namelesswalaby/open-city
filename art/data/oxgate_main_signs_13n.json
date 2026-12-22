@@ -1,0 +1,44 @@
+{
+  "bytes": 178548,
+  "triangles_drawn": 372,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 756,
+  "images": [
+    {
+      "size": [
+        256,
+        192
+      ],
+      "png_bytes": 22238,
+      "video_memory_rgba8_kb": 256,
+      "video_memory_bc1_kb": 32
+    },
+    {
+      "size": [
+        1024,
+        768
+      ],
+      "png_bytes": 122042,
+      "video_memory_rgba8_kb": 4096,
+      "video_memory_bc1_kb": 512
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_main_signs_13n",
+  "file": "mods/base/models/oxgate_main_signs_13n.glb",
+  "blender": "5.3.0",
+  "notes": "Oxgate, Main Street, 13n, the north side: the names over its shops, west to east: Late Slice, Strickland Records, The Understudy, Marquee Candy, Third Street Shoes. Painted: art/lib/oc_painter_signs.py."
+}

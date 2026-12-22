@@ -1,0 +1,35 @@
+{
+  "bytes": 13912,
+  "triangles_drawn": 28,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 56,
+  "images": [
+    {
+      "size": [
+        256,
+        128
+      ],
+      "png_bytes": 9968,
+      "video_memory_rgba8_kb": 171,
+      "video_memory_bc1_kb": 21
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "kit_strip_mall_unit_b_painted_far",
+  "file": "mods/base/models/kit_strip_mall_unit_b_painted_far.glb",
+  "blender": "5.3.0",
+  "notes": "Far version of kit_strip_mall_unit_b_painted."
+}

@@ -1,0 +1,44 @@
+{
+  "bytes": 107688,
+  "triangles_drawn": 240,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 480,
+  "images": [
+    {
+      "size": [
+        256,
+        128
+      ],
+      "png_bytes": 14518,
+      "video_memory_rgba8_kb": 171,
+      "video_memory_bc1_kb": 21
+    },
+    {
+      "size": [
+        1024,
+        512
+      ],
+      "png_bytes": 70732,
+      "video_memory_rgba8_kb": 2731,
+      "video_memory_bc1_kb": 341
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_main_signs_12st",
+  "file": "mods/base/models/oxgate_main_signs_12st.glb",
+  "blender": "5.3.0",
+  "notes": "Oxgate, Fourth Street, on the green, 12st: the names over its shops, west to east: Suits By The Hour, The Hung Jury, Character Witnesses. Painted: art/lib/oc_painter_signs.py."
+}

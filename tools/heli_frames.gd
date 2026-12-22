@@ -14,6 +14,7 @@ extends Node
 ## Vsync is off and the frame rate capped at 60, so a frame's time is the game's work, never a wait
 ## for the screen: a frame over 16.7 ms is a frame the game took too long over.
 ##
+## (--heliframes-only=oxgate also writes where the craft was, x and z: heli_frames_read.py --x=FROM,TO reads one block's seconds.)
 ## Every frame is written to .test/heliframes/<out>.csv (--heliframes-out=NAME, default "flight"):
 ## the leg, the speed and height, the frame's time and its parts (tools/frame_marks.gd), shaders
 ## built that frame, things in view and draw calls, and what the city did that frame (squares asked
@@ -24,6 +25,7 @@ extends Node
 ##     HELIFRAMES: PASS (no frame over 33 ms in the flight)         or FAIL (n frames over 33 ms ...)
 ## --heliframes-fault=stall makes one frame in the middle's 80 m/s run take 40 ms (a busy wait in a
 ## script): the check must FAIL (the proof that it can).
+## --heliframes-uncapped takes the 60 a second cap off, so that a frame already under 16.7 ms still shows what it gains.
 ## --heliframes-legs=N flies only the first N legs (a quick look).
 ## --heliframes-only=ring --map=base:region follows the closed motorway at 80 m/s
 ## and 150 m above sea level. Each kilometre is a leg. The final CSV columns
@@ -42,8 +44,11 @@ const PLACES := {
 	# Item 652, --heliframes-only=downtown --map=base:region: walaby's 0.722 route over the offices
 	# squares, where his solo host froze 2.6, 2.6, 12.2 and 20.5 s, flown at his speed and height.
 	"downtown": [Vector3(100.0, 0.0, -450.0), Vector3(-0.71, 0.0, -0.70)],
+	# --heliframes-only=oxgate --map=base:region: along Oxgate's Main Street from its east end to the river, 1,500 m, and back,
+	# to compare its buildings with the painted ones (walaby, 2026-12-22: "fly a helicopter thru it").
+	"oxgate": [Vector3(-6550.0, 0.0, 7950.0), Vector3(-1.0, 0.0, 0.0)],
 }
-## [place, name, speed m/s, height above the ground m, seconds]. A leg whose place differs from the
+## [place, name, speed m/s, height above the ground m, seconds, "back" when it turns round first]. A leg whose place differs from the
 ## one before is flown from that place's start after the city there is built; otherwise it goes on
 ## from where the last ended, climbing or descending at CLIMB to its height first (logged as a climb).
 const FLIGHT := [
@@ -61,6 +66,8 @@ const FLIGHT := [
 	["quarry", "80 at 300", 80.0, 300.0, 8.0],
 	["downtown", "31 at 46", 31.0, 46.0, 22.0],
 	["downtown", "hover 46", 0.0, 46.0, 6.0],
+	["oxgate", "20 at 30", 20.0, 30.0, 75.0],
+	["oxgate", "40 at 100", 40.0, 100.0, 37.5, "back"],
 ]
 ## A mark put after each of main's children: nodes of one process priority run in tree order, so the
 ## time between two marks is the subtree between them (its _process, and apart its _physics_process).
@@ -160,7 +167,7 @@ func run(m: Node) -> void:
 			Rules.set_value(rule, 0)
 			print("HELI quiet: %s set to 0" % rule)
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
-	Engine.max_fps = 60
+	Engine.max_fps = 0 if "--heliframes-uncapped" in OS.get_cmdline_user_args() else 60
 	marks = FrameMarks.new()
 	add_child(marks)
 	process_priority = -999999          # (after FrameMarks' first half: the frame before is closed, the marks still hold its times)
@@ -184,7 +191,7 @@ func run(m: Node) -> void:
 	print("HELI marks after %d of main's children; the root's other children: %s" % [_marks.size(), ", ".join(others)])
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://.test/heliframes"))
 	_file = FileAccess.open("res://.test/heliframes/%s.csv" % out, FileAccess.WRITE)
-	var extra := ",distance_m,x,z,shot" if only == "ring" else ""
+	var extra := ",distance_m,x,z,shot" if only == "ring" else ",x,z,triangles" if only == "oxgate" else ""
 	_file.store_line("t,place,leg,speed,height,total,physics_scripts,physics_engine,scripts,tidying,drawing,draw_setup,draw_cpu,draw_gpu,shaders,objects,calls,to_build,%s,middle_puts,far_ms,nodes,city_ms,weather_ms,bake_pieces,bake_ms,subtrees,events" % ",".join(CITY_KEYS) + extra)
 	print("HELI: window %s, driver %s, adapter %s, MSAA %d, shadow distance %.0f m, camera clip %.0f m" % [
 		str(get_viewport().get_visible_rect().size), RenderingServer.get_current_rendering_driver_name(), RenderingServer.get_video_adapter_name(),
@@ -211,12 +218,14 @@ func run(m: Node) -> void:
 			break
 		if only != "" and l[0] != only:
 			continue
-		if only == "" and l[0] == "downtown":     # (item 652: a look on request, not part of the check)
+		if only == "" and l[0] in ["downtown", "oxgate"]:     # (item 652: a look on request, not part of the check)
 			continue
 		if l[0] != place:
 			place = l[0]
 			if not await _arrive(place, float(l[3])):
 				return
+		if l.size() > 5:
+			heading = -heading
 		await _climb(place, float(l[3]))
 		await _fly(place, l[1], float(l[2]), float(l[3]), float(l[4]))
 	logging = false
@@ -704,7 +713,7 @@ func _process(_delta: float) -> void:
 			events.append("%s x%d" % [k, more])
 	var place := ""
 	for p in PLACES:
-		if p == "downtown" and only != "downtown":
+		if p in ["downtown", "oxgate"] and only != p:
 			continue
 		var s: Vector3 = PLACES[p][0]
 		if Vector2(at.x - s.x, at.z - s.z).length() < 2500.0:
@@ -715,6 +724,8 @@ func _process(_delta: float) -> void:
 		var cine = main.local_player().get("_cine")
 		var shot: String = cine.shot.get("kind", "none") if _lap_camera and cine != null else "chase"
 		extra = ",%.1f,%.1f,%.1f,%s" % [_lap_m, at.x, at.z, shot]
+	elif only == "oxgate":
+		extra = ",%.1f,%.1f,%d" % [at.x, at.z, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)]
 	var t := (Time.get_ticks_usec() - _t0) / 1000000.0 if _t0 != 0 else 0.0
 	if _t0 == 0:
 		_t0 = Time.get_ticks_usec()

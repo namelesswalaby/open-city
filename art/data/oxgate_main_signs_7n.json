@@ -1,0 +1,44 @@
+{
+  "bytes": 234688,
+  "triangles_drawn": 542,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 1092,
+  "images": [
+    {
+      "size": [
+        256,
+        208
+      ],
+      "png_bytes": 34948,
+      "video_memory_rgba8_kb": 277,
+      "video_memory_bc1_kb": 35
+    },
+    {
+      "size": [
+        1024,
+        832
+      ],
+      "png_bytes": 151011,
+      "video_memory_rgba8_kb": 4437,
+      "video_memory_bc1_kb": 555
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_main_signs_7n",
+  "file": "mods/base/models/oxgate_main_signs_7n.glb",
+  "blender": "5.3.0",
+  "notes": "Oxgate, Main Street, 7n, the north side: the names over its shops, west to east: Textbooks Bought Back, Old Main Copies, Pizza By The Acre, Suds, Pearl Tea, Bikes, Locks, Bolt Cutters, College Avenue Books. Painted: art/lib/oc_painter_signs.py."
+}

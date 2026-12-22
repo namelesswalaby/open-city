@@ -1,0 +1,40 @@
+{
+  "bytes": 710904,
+  "triangles_drawn": 1594,
+  "surfaces_drawn": 3,
+  "triangles_solid": 2808,
+  "vertices_drawn": 3188,
+  "images": [
+    {
+      "size": [
+        1024,
+        1024
+      ],
+      "png_bytes": 417896,
+      "video_memory_rgba8_kb": 5461,
+      "video_memory_bc1_kb": 683
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ],
+    "wall": [
+      1.0,
+      0.566,
+      0.225
+    ]
+  },
+  "model": "kit_shopfront_corner_w_painted",
+  "file": "mods/base/models/kit_shopfront_corner_w_painted.glb",
+  "blender": "5.3.0",
+  "notes": "Main Street kit, painted: the striped corner of 1896, its side street on its left. `wall` takes the game's tint; outside 2 surfaces, its room 1 in a part of its own (`inside`), one 1024-wide image painted by its script. 30 m deep. Same solid as kit_shopfront_corner_w, a gap in its side wall closed."
+}

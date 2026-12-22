@@ -1,0 +1,44 @@
+{
+  "bytes": 250256,
+  "triangles_drawn": 482,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 980,
+  "images": [
+    {
+      "size": [
+        256,
+        256
+      ],
+      "png_bytes": 31882,
+      "video_memory_rgba8_kb": 341,
+      "video_memory_bc1_kb": 43
+    },
+    {
+      "size": [
+        1024,
+        1024
+      ],
+      "png_bytes": 174487,
+      "video_memory_rgba8_kb": 5461,
+      "video_memory_bc1_kb": 683
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_main_signs_11n",
+  "file": "mods/base/models/oxgate_main_signs_11n.glb",
+  "blender": "5.3.0",
+  "notes": "Oxgate, Main Street, 11n, the north side: the names over its shops, west to east: Bail Bonds, Judged By A Machine?, Notary & Passport Photos, Courthouse Cafe, Pennington Used Books. Painted: art/lib/oc_painter_signs.py."
+}

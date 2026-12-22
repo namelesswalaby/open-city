@@ -22,6 +22,7 @@ const Look := preload("res://core/look.gd")
 const HeldWater := preload("res://core/held_water.gd")
 const Dry := preload("res://core/dry.gd")
 const NightGlass := preload("res://core/blocks/night_glass.gd")
+static var _white_break := "--painted-break=white" in OS.get_cmdline_user_args()    # (tools/painted.gd's fault: painted buildings are white boxes far off)
 static var _far_break := "--far-break" in OS.get_cmdline_user_args()     # (tools/painted_night.gd's fault: no far version, as before item 810)
 
 static var _packed: Dictionary = {}     # a block scene's path -> its PackedScene, once pieces() has needed it
@@ -184,6 +185,11 @@ static func _piece(top: Node3D, node: Node3D, at: Transform3D, block: Dictionary
 		if first and m.mesh.get_surface_count() > 0 and m.mesh.surface_get_material(0) is BaseMaterial3D:
 			colour = m.mesh.surface_get_material(0).albedo_color
 		first = false
+	# A painted model's first surface is a white sheet with its picture on it: far off and on the paper map it wears the mean colour
+	# of its outside walls, worked out when mods/base/painted.json is written (tools/make_painted_json.py).
+	var mean := str(NightGlass.painted(node.scene_file_path.get_file().get_basename()).get("color", ""))
+	if mean != "" and not _white_break:
+		colour = Color.from_string(mean, colour)
 	if first or not (pad is String or minf(box.size.x, box.size.z) >= 3.0):
 		return
 	var middle := box.get_center()
@@ -270,12 +276,19 @@ static func pieces_more(job: Dictionary, usec: int) -> bool:
 	return job["done"]
 
 
+## The parts of a painted model that are its room, not its outside (core/square_fade.gd keeps them unseen while a square fades in).
+const ROOMS := ["inside", "hall"]
+static var _room_break := "--room-fade-break" in OS.get_cmdline_user_args()    # (the fault again: walls half see-through, the room showing through them)
+
+
 ## Item 810: where a model file has a `<name>_far` beside it (art/lib/oc_painter.py's far_model:
 ## four pictures on plain boxes), a copy of the far one is put inside `node` (a copy of the model,
 ## wearing the game's look) and takes over past the distance mods/base/painted.json sets (the
 ## model's "far_at", else "far" "at"). Godot's visibility ranges do the switch on the drawing
-## thread, so it costs the game nothing a frame: the near meshes end where the far ones begin,
-## both fading across the same margin. Every mesh of both is given the same box (custom_aabb, the
+## thread, so it costs the game nothing a frame: the far meshes fade in across a margin either side
+## of that distance, over the near ones, which stay solid and go once the far are whole. (Until
+## 2026-12-22 both faded, and for 24 m every building stood half see-through with its rooms showing:
+## walaby, from the helicopter: "I see the interiors of homes because theres no walls".) Every mesh of both is given the same box (custom_aabb, the
 ## two models' boxes together), because the distance is measured to a box's middle: one distance
 ## for both, so they can never both be out (a gap) nor swap back and forth (a flicker).
 ## Returns the far copy, or null when there is none.
@@ -310,8 +323,12 @@ static func attach_far(node: Node3D, model_path: String) -> Node3D:
 		mi.custom_aabb = _within(mi, node).affine_inverse() * box
 		mi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 	for mi: MeshInstance3D in near:
-		mi.visibility_range_end = at
-		mi.visibility_range_end_margin = margin
+		if _room_break:
+			mi.visibility_range_end = at
+			mi.visibility_range_end_margin = margin
+			continue
+		mi.visibility_range_end = at + margin + 0.5        # (solid until the far one is whole: a wall that fades is a wall you see the furniture through)
+		mi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
 	for mi: MeshInstance3D in far_meshes:
 		mi.visibility_range_begin = at
 		mi.visibility_range_begin_margin = margin

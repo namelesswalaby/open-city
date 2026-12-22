@@ -10,7 +10,7 @@
 
 [node name="oxgate_edge_w5" type="Node3D"]
 script = ExtResource("block")
-title = "Twelfth Street's last houses, north, Oxgate's west edge"
+title = "Three houses off the road west, across the river from Oxgate"
 ground_color = Color(0.36, 0.42, 0.27, 1)
 more = {"roads": false, "pavement_ring": false, "land_ground": true, "paint_reach": 50, "scatter": [{"models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "kind": "tree", "count": 16, "area": [-47, -47, -37, 47], "gap": 3.5, "seed": 65, "height": [5, 9], "clear": []}]}
 metadata/_about = "A square of Oxgate's ragged edge (NOW.md item 553; the design is staging/gemini/oxgate_edge.md). Written by tools/make_oxgate_edge.py: do not edit by hand."
@@ -33,6 +33,12 @@ color = Color(0.62, 0.59, 0.53, 1)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38.05, 0, 30.0)
 script = ExtResource("paint")
 size = Vector2(17.9, 3.0)
+color = Color(0.62, 0.59, 0.53, 1)
+
+[node name="Lane" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.3, 0, -7.5)
+script = ExtResource("paint")
+size = Vector2(3.4, 79.0)
 color = Color(0.62, 0.59, 0.53, 1)
 
 [node name="Buildings" type="Node3D" parent="."]

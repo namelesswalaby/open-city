@@ -1,0 +1,44 @@
+{
+  "bytes": 282232,
+  "triangles_drawn": 580,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 1170,
+  "images": [
+    {
+      "size": [
+        256,
+        256
+      ],
+      "png_bytes": 40970,
+      "video_memory_rgba8_kb": 341,
+      "video_memory_bc1_kb": 43
+    },
+    {
+      "size": [
+        1024,
+        1024
+      ],
+      "png_bytes": 189182,
+      "video_memory_rgba8_kb": 5461,
+      "video_memory_bc1_kb": 683
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_main_signs_3n",
+  "file": "mods/base/models/oxgate_main_signs_3n.glb",
+  "blender": "5.3.0",
+  "notes": "Oxgate, Main Street, 3n, the north side: the names over its shops, west to east: Smoothies, Okafor Physio & Sports, Vinyl Siding Samples, The Bowling Shirt, Tarot & Tax Help, Patel Pharmacy, Pet Fish, Brouwer Heating & Air. Painted: art/lib/oc_painter_signs.py."
+}

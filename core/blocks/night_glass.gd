@@ -183,7 +183,9 @@ vec3 oc_window_light(vec2 uv, vec3 at) {
 	float id = floor(texture(lit_mask, uv).r * 255.0 + 0.5);
 	if (id < 0.5) { return vec3(0.0); }
 	float night = @NIGHT;
-	return lit_lamp * lit_power * float(oc_lit_hash(id, at) < lit_share * clamp(night * 1.6 - 0.1, 0.0, 1.0));
+	// The light comes through the paint: what stands in a shop window is seen lit, not washed over.
+	vec3 paint = texture(image, uv).rgb;
+	return lit_lamp * lit_power * (0.18 + 1.1 * paint) * float(oc_lit_hash(id, at) < lit_share * clamp(night * 1.6 - 0.1, 0.0, 1.0));
 }
 """
 
@@ -343,8 +345,9 @@ static func window_mask(model: String, list := "windows") -> Texture2D:
 		return _masks[mkey]
 	var lit = painted(model).get("lit", {})
 	var size: Array = lit.get("image", [512, 512])
-	var w := maxi(1, int(size[0]) / 4)
-	var h := maxi(1, int(size[1]) / 4)
+	var step := maxi(1, int(lit.get("step", 4)))
+	var w := maxi(1, int(size[0]) / step)
+	var h := maxi(1, int(size[1]) / step)
 	var img := Image.create(w, h, false, Image.FORMAT_L8)
 	var n := 0
 	var rects: Array = []
@@ -359,17 +362,17 @@ static func window_mask(model: String, list := "windows") -> Texture2D:
 				rects.append([r, g_id])
 	else:
 		for r in lit.get("windows", []):
-			rects.append([r, rects.size() + 1])
+			rects.append([r, int(r[4]) if r.size() > 4 else rects.size() + 1])       # (a fifth number: panes of one window share it, and light together)
 	for e in rects:
 		var r: Array = e[0]
-		if e[1] > 255:
+		if e[1] < 1 or e[1] > 255:
 			push_warning("night_glass: %s has more than 255 %s; the rest stay dark" % [model, list])
-			break
+			continue
 		n = maxi(n, e[1])
-		var x0 := clampi(floori(float(r[0]) / 4.0), 0, w - 1)
-		var y0 := clampi(floori(float(r[1]) / 4.0), 0, h - 1)
-		var x1 := clampi(ceili(float(r[2]) / 4.0), x0 + 1, w)
-		var y1 := clampi(ceili(float(r[3]) / 4.0), y0 + 1, h)
+		var x0 := clampi(roundi(float(r[0]) / float(step)), 0, w - 1)
+		var y0 := clampi(roundi(float(r[1]) / float(step)), 0, h - 1)
+		var x1 := clampi(roundi(float(r[2]) / float(step)), x0 + 1, w)
+		var y1 := clampi(roundi(float(r[3]) / float(step)), y0 + 1, h)
 		var off := 6 if _shift_break else 0
 		img.fill_rect(Rect2i(x0 + off, y0 + off, x1 - x0, y1 - y0), Color8(e[1], e[1], e[1]))
 	var tex: Texture2D = ImageTexture.create_from_image(img) if n > 0 else null

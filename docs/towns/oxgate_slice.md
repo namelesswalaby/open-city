@@ -25,7 +25,7 @@ Five lanes with a flush turning lane, lights hung over the road, Oxgate Motors a
 
 **The back streets.** Cherry and Court run a block either side of Main. The shops there are the ones the town needs and Main's rents push out: a butcher, a piano tuner, the Beepis union hall, a diner for the second shift, a free kitchen. Six face the courthouse green and live off it: suits by the hour, a sketch artist, character witnesses.
 
-**The street**: 14 m between kerbs, a lane each way, parking both sides, no raised middle. Lights at the highway, College Avenue, Mill, Fourth, Second and Water Street. 45 lamps, 116 trees in pits at the kerb, 16 hydrants, 8 bus stops. 218 parking bays, with at most 72 cars stood in them: about 900 parked cars once brought the crossroads to 11 frames a second.
+**The street**: 14 m between kerbs, a lane each way, parking both sides, no raised middle. Lights at the highway, College Avenue, Mill, Fourth, Second and Water Street. 45 lamps, 115 trees in pits at the kerb, 16 hydrants, 8 bus stops. 217 parking bays, with at most 72 cars stood in them: about 900 parked cars once brought the crossroads to 11 frames a second.
 
 **If Main is blocked** by the river, go south on Water Street, east on Court Street and north on First Street, back to Main: about 300 m (Codex's route). Those stretches are built with the first two blocks from the river.
 
@@ -48,7 +48,7 @@ Ten lots, 1,010 spaces, each entered from a side street. None is on Main and non
 | Eighth Street | 92 | 4 | anyone; students, and their visitors | new |
 | Eleventh Street | 92 | 4 | anyone; the shops at the highway end | new |
 
-- **Apartments** have a row of 25 spaces each off the alley: 100 in all, for 84 apartments in four buildings. Two face Main; the other two are the flats he signed behind the strip. The big old houses have their carriage houses; the duplexes and fourplexes have spaces off the alley.
+- **Apartments** have a row of 25 spaces each off the alley: 100 in all, for 86 apartments. Two of the buildings face Main. Behind the strip, where he signed flats, there is one long building on the south side and five big old houses cut into flats on the north. The big old houses have their carriage houses; the duplexes and fourplexes have spaces off the alley.
 - **By the highway**, the strip's own lots are in the game now.
 - **Cars**: at most 141 stand in the ten lots, so they look used without filling up. More would slow the game.
 - The lamps are already made. Accessible spaces follow the [2010 ADA Standards](https://archive.ada.gov/regs2010/2010ADAStandards/2010ADAStandards.pdf), table 208.2.
@@ -130,7 +130,7 @@ The apartment buildings' stair halls are open; the homes above are shut. Mendez 
 
 The town stays up at 29 m and the river is 28 m below it. The park is cut out of the gorge's side: 80 m of flat ground by the water, 760 m long. Two roads run down to it, one each way from Main, so you can drive down one and up the other. A stair of 158 steps comes straight down beside the bridge. A lift goes from the bridge's pavement to the same place, for anyone who can't take the stair. There is a boat ramp, a river walk that steps round one of the bridge's piers, a bandshell and a picnic shelter. Two motorboats are tied to the dock, there to take. Lamps line the walk and the bridge, and 18 cars and 7 boat trailers can park on the landing. Water Street has a walk along the top with a rail, benches and the view.
 
-**Over the bridge** the road goes on to the farms, as it does now. Seven houses at the town's west edge stand today where Main's first two blocks go. They move across the river and stand along that road, with the town limit sign, before the first block of Main is built.
+**Over the bridge** the road goes on to the farms, as it does now. Seven houses stand along it, with the town limit sign. They stood where Main's first two blocks go, and were moved over to make room.
 
 ## What has to be made
 
@@ -150,9 +150,79 @@ Everything else on the street exists: the theatre, the ten-floor bank, Beepis's 
 
 **What it costs to draw.** The fronts within 200 m of the busiest spot are 827 surfaces and 190,000 triangles. Gully's on a wet night draws about 1,500 calls, against a limit of 4,150. The backs of the blocks, people, cars and shadows come on top, which is why the first block is measured alone.
 
+## Built so far
+
+**The first block of Main**, Eleventh to Twelfth, both sides, on the branch `oxgate/main-block-1` (Windows 658 and 659). Not on main.
+
+![The first block from above](../../art/map/oxgate_main_1_above.png)
+![The first block by day](../../art/map/oxgate_main_1_day.png)
+![The first block on a wet night](../../art/map/oxgate_main_1_wet_night.png)
+
+![The end wall on Twelfth Street, north side](../../art/map/oxgate_main_1_end_ne.png)
+![The end wall on Twelfth Street, south side](../../art/map/oxgate_main_1_end_se.png)
+![The end wall on Eleventh Street, south side](../../art/map/oxgate_main_1_end_sw.png)
+![The end wall on Eleventh Street, north side](../../art/map/oxgate_main_1_end_nw.png)
+
+Sixteen shops you can walk into, two alleys, parking at the kerb and behind, crosswalks.
+
+**The two sides are not alike.** The first build had them as mirror images. Now eight of the shops are 5 or 10 m less deep than the rest, with a yard behind: a garage, a shed, a tree, staff cars. The homes behind are an apartment building on the south, and five houses at uneven distances on the north, with gardens. Their cars stand straight off the alley on the north and in a lot of their own on the south. No street tree or parked car faces another across Main, and the two bus stops are at opposite ends. The rest of Main's trees are still drawn as even fours: each block gets the same treatment when it is built.
+
+**The end walls** have windows upstairs, and three of the four have the shop's name painted on the brick. **At night** the rooms behind the open doors are lit.
+
+Different from the drawing: each alley is 3.8 m nearer the shops, because the city stands a street lamp where its mouth was.
+
+**Main from Twelfth Street down to Sixth**, blocks 2 to 7, on the branch `oxgate/town` (Windows 665). Each block's trees, yards, cars and homes are a file of its own, `tools/oxgate_blocks/b<n>.py`; `tools/make_oxgate_main.py` builds whatever files are there.
+
+![Block 2 from above, looking west](../../art/map/oxgate_main_2_above.png)
+![The Eleventh Street lot behind the apartment building](../../art/map/oxgate_main_2_lot.png)
+![On foot in block 3](../../art/map/oxgate_main_3_foot.png)
+![Blocks 4 and 5 from above](../../art/map/oxgate_main_4_above.png)
+![Block 6 from above, the students' shops on the right](../../art/map/oxgate_main_6_above.png)
+![On foot in block 6](../../art/map/oxgate_main_6_foot.png)
+
+Stand-ins: the fourplexes are the big Victorian and brick houses, and the shops use the fronts the kit has.
+
+**Main from Sixth Street down to Water Street**, blocks 8 to 15 (Windows 666). Main now stands from the highway to where the river's edge will be.
+
+![Block 8: the railroad's signal tower on the right](../../art/map/oxgate_main_8_above.png)
+![The railroad crosses Main](../../art/map/oxgate_main_9_foot.png)
+![Block 10: Beepis' head office, the church, the courthouse behind](../../art/map/oxgate_main_10_above.png)
+![Block 11: the courthouse green and the Fifth Street Building](../../art/map/oxgate_main_11_above.png)
+![Block 12: the bank tower](../../art/map/oxgate_main_12_above.png)
+![Block 13: the movie palace](../../art/map/oxgate_main_13_above.png)
+![Block 14: the lots on both sides](../../art/map/oxgate_main_14_above.png)
+![Block 15: down to Water Street](../../art/map/oxgate_main_15_above.png)
+
+There are no streets beside the railroad: Cherry and Court stop at Mill Street, as the drawing has them. Traffic lights stand at the highway, College Avenue, Mill, Fourth, Second and Water Street. Six cars at most are parked on a square, so the lots look emptier than the drawing.
+
+Different from the drawing: behind the four big buildings the alley is 7.6 m further from Main, past the street lamps, because their backs reach into the old one. The point building stands clear of Market Road, which is the road that was there already.
+
+Not in it yet: the crossing's gates and bell, the train, the courthouse's own bays, and what the big buildings hold inside. Also missing: each shop's own trim and door colours, hours, anyone serving, and the bus.
+
+**The gorge at Main, a first piece**, on the branch `oxgate/river` (Windows 670). 360 m of it, from z 7770 to 8130, closed at both ends until the rest is cut, with Main Street's bridge over it: 371 m of deck, 28.6 m over the water, on the game's own piers. `tools/make_oxgate_river.py` cuts it and `tools/oxgate_gorge.gd` walks it.
+
+![The first piece of the gorge from above](../../art/map/oxgate_river_1_above.png)
+![The bridge from the park's ground](../../art/map/oxgate_river_1_park.png)
+
+**The gorge at Main, its whole length** (Windows 671): 800 m of it, from z 7550 to 8350, the park's 760 m flat at 1.0 m along its east shore, still closed at both ends until the ring is cut. Three lines of the map's corners went down, so it shows from far off, and three uneven spurs stand out of the west bank. The bridge is level: its road is stored at 29.20 m, and it wears Main's own look, a kerb and a 3.7 m walk each side at 29.43 m, with the rail outside the walks. The stair and the lift are built to that: both rise 28.43 m from the park. Not there yet: the two roads down, the stair, the lift, the ramp and the dock, the bridge's own model (its piers are the game's plain ones), anything growing or built in the park.
+
+![The gorge from above](../../art/map/oxgate_river_2_above.png)
+![Along the bridge's south walk](../../art/map/oxgate_river_2_walk.png)
+![The bridge from the park](../../art/map/oxgate_river_2_park.png)
+![The bridge and the town from the west bank's point, evening](../../art/map/oxgate_river_2_west_point.png)
+
+**The bluff stair** (Windows 672): 173 steps in eight flights beside the bridge, from a landing by Water Street at the walk's height down to the park, a block scene on the bank's square (`mods/base/blocks/oxgate_gorge_stair.tscn`). Its landing is a plain slab until the bridge's own model brings the stone one.
+
+![The stair from the park](../../art/map/oxgate_river_3_stair_foot.png)
+![The stair and the bridge's east end from above](../../art/map/oxgate_river_3_stair_above.png)
+![From the stair's head](../../art/map/oxgate_river_3_stair_head.png)
+
+Different from the drawing: the park meets the water as a stone slope, not a quay wall with ladders. The game has no ladder, and a swimmer pulls out over 1.1 m at most; on the slope anyone wades out anywhere. The park is 1.0 m over the water, where the drawing had 1.2. Stand-ins: the bridge is the country road's plain deck and piers.
+
 ## What this changes from the drawings he signed
 
 - **Shop widths** are the models' own (7.5, 12 and 15 m), so rows can be built. The number of floors changes with them on some fronts.
+- **The flats behind the strip, north side**, are five houses of four flats. The signed drawing has one building, as on the south.
 - **Trees on Main.** The signed drawing has none. These stand in pits at the kerb and leave 2.2 m of pavement.
 - **The point building** at Market Road takes the end of one alley.
 - **The shops west of the green** had three doors facing it at Main's end. One corner shop stands there now, with its door on the corner.
@@ -167,8 +237,8 @@ Everything else on the street exists: the theatre, the ten-floor bank, Beepis's 
 
 ## Not checked
 
-- **Nothing has been built, driven or seen in the game.** Every number is from the drawing and the models.
-- Cutting the park needs finer ground than the map's 100 m squares. The game's earthworks do that elsewhere; it has not been tried here, 28 m deep.
+- **Only the first block of Main is built**, on a branch (below). Everything else has not been driven or seen in the game: its numbers are from the drawing and the models.
+- Cutting the park needs finer ground than the map's 100 m squares. The game's earthworks do that, and it has now been tried here, 28 m deep (Windows 670): a player walks in, swims, gets out and climbs back to Water Street.
 - With only this piece dug, the river is a still pool, closed at both ends, until the rest of it is dug.
 - Whether the shutters and shopkeepers of today's shops work on these buildings without changes.
 - The lift. The game has one that carries people, at the South Ditch station, on a timetable. This one is 26 m, taller than that, and has not been tried.

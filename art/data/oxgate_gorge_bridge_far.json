@@ -1,0 +1,25 @@
+{
+  "model": "oxgate_gorge_bridge_far",
+  "file": "mods/base/models/oxgate_gorge_bridge_far.glb",
+  "bytes": 79740,
+  "blender": "5.3.0",
+  "triangles": 358,
+  "solid_triangles": 0,
+  "surfaces": 1,
+  "image": "painted, 256 x 256",
+  "size_m": [
+    381.0,
+    23.65,
+    35.93
+  ],
+  "notes": "The far version of oxgate_gorge_bridge: the same place and zero, one surface, no solid. No lamps, rails, beams or landing.",
+  "parts": [
+    {
+      "name": "oxgate_gorge_bridge_far",
+      "triangles": 358,
+      "roles": [
+        "painted"
+      ]
+    }
+  ]
+}

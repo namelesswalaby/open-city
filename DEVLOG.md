@@ -79445,6 +79445,217 @@ Codex checked Windows 646 (its rows 472 to 474) and found three things. All thre
 
 **Not verified.** The six older made faults have not been run again since the change.
 
+## Windows 652 (2026-12-22 02:56): Oxgate, the whole town: the water and the layout
+
+*Written by Claude, on the PC.*
+
+**What changed.** The first stage of [the whole town's drawing](docs/towns/oxgate_town.md), to walaby's brief of 2026-12-22. A drawing on a branch: no game file changed.
+
+- **The water**: the ring river round the north and west, and the open water along the south and south-east. The river through the middle of the older layout is gone.
+- **The highway's junction stays dry**: the sketch had the ring's bend on it. It passes 450 m north of it, and `row_3_1` crosses water at three places.
+- **The passenger railway** is proposed to end at Union Station, its track going on as the glass works' siding. It crosses the ring on its own bridge.
+- **Moved**: the fairgrounds on to dry land, and the parks and schools out of their mirrored pairs.
+
+**Verified.** `PLAN_TOWN: PASS`, 19 checks against today's `region.json`: none of the 295 built squares and 1,515 signed buildings is wet, the hospital is reached with any one bridge shut, and the students' path misses every building. Ten made faults each fail for their own reason. The sweep has it as `plan_town`.
+
+**Not verified.** Nothing driven or seen in the game. The districts' streets, the home plots, the newer bridge, the path in detail, the strip redrawn round it, the build order and the cost are still to draw.
+
+## Windows 653 (2026-12-22 03:03): Oxgate's districts that were never drawn
+
+*Written by Claude, on the PC.*
+
+**What changed.** The second stage of [the whole town's drawing](docs/towns/oxgate_town.md): the north side with the old village and the second corner, the rail yards and the station, the truck stop and the elevator, the east side, the south side with the fairgrounds, and the second college. A drawing on a branch: no game file changed.
+
+- **Streets**: 81 new ones, 58 km. Near downtown they keep to the game's squares, in uneven blocks; further out they are lanes that bend.
+- **Homes**: 4,763 on 2,662 lots, houses, duplexes, fourplexes, rows and flats, each with its parking.
+- **Places**: 50 shops, schools, parks and works, each with an owner, a way in, what is behind it and room to park.
+- **The south-east school** stood on the mile road in Windows 652's layout. It is beside it now.
+
+**Verified.** `PLAN_DISTRICTS: PASS`, 11 checks: nothing stands on anything else, every street can be driven to, the homes thin out from 10 to 2 a hectare, every car park has a way in, and no train shuts off more than 1.6 km. Nine made faults each fail. `PLAN_TOWN` still passes. The sweep has it as `plan_districts`.
+
+**Not verified.** Nothing seen in the game, and what 4,763 homes cost to draw is not measured. Still to draw: the home plots, the river homes, the newer bridge, the theme park, the path in detail with the strip round it, the build order and the cost.
+
+## Windows 654 (2026-12-22 03:14): Oxgate's edges, the newer bridge, the path, and the build order
+
+*Written by Claude, on the PC.*
+
+**What changed.** The last stage of [the whole town's drawing](docs/towns/oxgate_town.md), so the page now covers all of walaby's brief. A drawing on a branch: no game file changed.
+
+- **Home plots**: 147 homes on 16 bending lanes, each on more than half an acre, most of them hidden by trees. Sawmill Lane's six homes are drawn with every room.
+- **River homes**: 147 over the river, 25 of them at the water with a jetty, and a landing for the rest.
+- **The newer bridge** on `row_3_1`: 9 m of room for a boat, 1 in 25, and a path for people walking to a shift.
+- **The theme park nobody built**: twelve piles of loose materials and no rides. Its fence is smaller than in Windows 652, so it is 605 m from the railway. Where it goes is walaby's.
+- **The students' path**: 12.6 km, lit, at least 5 m of grass and trees from any car, 20 protected crossings. The strip, the hospital and the mall are redrawn round it.
+- **The build order**: 14 pieces, counted in squares and homes.
+
+**Verified.** `PLAN_EDGES: PASS`, 14 checks, and its ten made faults each fail. `PLAN_TOWN` with its ten faults, and `PLAN_DISTRICTS`, were rerun after the park's fence moved: they hold. The sweep has the new one as `plan_edges`.
+
+**Not verified.** Nothing seen, walked or driven in the game. Time, tokens and frame time are not known until the first block of Main is built and measured. Codex, Gemini and Dave have not checked the drawing yet. `PLAN_DISTRICTS`' own faults were not rerun, since its file did not change. The road on the strip's branch does not have the path yet.
+
+## Windows 655 (2026-12-22 03:20): Oxgate's path joins at both ends, and the freight railway has its bridge
+
+*Written by Claude, on the PC.*
+
+**What changed.** Codex checked the layout and found three things that did not join (New Crucible, 523). A drawing on a branch: no game file changed.
+
+- **The path at the college**: its two sides ended 90 m apart. A stretch across the college's front joins them.
+- **Two stretches ran side by side** for the last 200 m to the college. They are one now, so the path is 12.5 km with 464 lamps, where Windows 654 says 12.6.
+- **The path at the fairgrounds** stopped 7 m short of the fence. It ends at the gate.
+- **The freight railway** crosses the ring river at (-8301, 7487), and no bridge was listed. It is now, 463 m from the nearest road's.
+- **The check that passed all this** measured some ends against numbers typed into it. It now measures each stretch against the others, the college, Gully's and the fence, and shuts each stretch in turn. It is stricter.
+
+**Verified.** `PLAN_TOWN: PASS`, 20 checks, and 14 made faults each fail. Four are new: the freight line cut short, the path stopping 62 m before the college (Codex's), the college stretch left out, and the 7 m gap put back. `PLAN_DISTRICTS` and `PLAN_EDGES` were rerun on the new path and pass, with nine and ten faults failing.
+
+**Put right.** Windows 654 says `PLAN_EDGES` has 14 checks. It has 13. The commit before this one (716ed576a) holds the drawing and the tool of this entry, and went out with no heading in its message.
+
+**Not verified.** Nothing seen in the game. Codex has not checked this mend.
+
+## Windows 656 (2026-12-22 03:40): every road the students' path meets has its crossing, and 5 m from any car
+
+*Written by Claude, on the PC.*
+
+**What changed.** Codex took away the crossing of Main by Gully's and the check still passed, and found Bell Street ending 1 m from the path (New Crucible, 526). A drawing on a branch: no game file changed.
+
+- **The crossings** are written down by hand now, each one held against where the path really meets a road. The old check only counted the ones it had made itself.
+- **Seven were missing**, and Codex's question turned them up: the signed streets by the hospital and the mall were never looked at. Sixteenth, Seventeenth twice, University Avenue, Court Street, the mall's drive and Maple Street each have one. It is 27, not 20.
+- **Bell Street** stops at z 7840, clear of the path.
+- **Park Row** ran 1.5 m from the path for 50 m. It moves about 20 m south at that end.
+- **The path** by the hospital and the mall now runs where the strip's drawing puts it, and crosses Bottom Road squarely.
+- **Homes**: 4,749 on 2,652 lots, 14 fewer, because of the two streets.
+
+**Verified.** `PLAN_EDGES: PASS`, 14 checks. The new one measures the room from the path to every road, drive, car park and home's cars: at least 5 m away from a crossing. Twelve made faults each fail; two are new, the crossing left out and Bell Street put back. Each of the 27 crossings was taken away in turn, and the check failed 27 times. `PLAN_TOWN` with its 14 faults and `PLAN_DISTRICTS` with its nine were rerun.
+
+**Put right.** `PLAN_DISTRICTS` has 10 checks; Windows 653 says 11.
+
+**Not verified.** Nothing seen in the game. The ways into the signed car parks by the hospital and Main were read from their generator, not measured: none opens on the path. Codex has not checked this mend.
+
+## Windows 657 (2026-12-22 03:53): the signed car parks leave room for the students' path
+
+*Written by Claude, on the PC.*
+
+**What changed.** Codex found that the 5 m check never looked at the 31 signed car parks by the crossroads, and that three of them came within 5 m of the path (New Crucible, 530). A drawing on a branch: no game file changed.
+
+- **Three car parks**, two by the hospital and one behind Main's south side, keep their edges and leave 2.5 m of grass along the path.
+- **The path's corner by the hospital** cut across the edge of the visitors' car park. It goes round it.
+- **The check** now measures all 31 car parks, the asphalt the game has on them today and each of its 1,662 bays. A parked car is no longer excused for being near a crossing. It is stricter.
+
+**Verified.** `PLAN_EDGES: PASS`, 15 checks, and 14 made faults each fail. Two are new: cars let up to the signed edge, and one bay put on the grass. No bay in the game today is lost. Each of the 27 crossings was taken away again, and each was missed. `PLAN_TOWN` and `PLAN_DISTRICTS` pass, with their 14 and nine faults failing.
+
+**Put right.** The commit before this one (59addae73) holds this entry's drawing and tools, and went out with no heading in its message, as 716ed576a did.
+
+**Not verified.** Nothing seen in the game. Codex has not checked this mend.
+
+## Windows 658 (2026-12-22 04:08): seven houses go over the river, out of Main Street's way
+
+*Written by Claude, on the PC.*
+
+**What changed.** On the branch `oxgate/main-block-1`, not on main. The whole-town plan was accepted (New Crucible, 533), and its first block of Main was cleared to be built here.
+
+- **Seven houses at Oxgate's west edge** stood where Main's first blocks go. They, their sheds and the town limit sign now stand on the road west, across where the river will run. Nothing was dug and no model changed.
+- **Three of them opened onto Twelfth Street.** There is no street over there, so they have a gravel lane to the road.
+- **The plan's check** used to say only that the houses had somewhere to go. It now reads the map. Each group must be there once, alone on its new square, with nothing left in Main's way. It is stricter.
+
+**Verified.** `PLAN_SLICE: PASS`. Five made faults each fail: one group left behind, two groups on one square, another building on a new square, another building in Main's way, and one group on the map twice. `OXGATE_EDGE: PASS`, 26 squares. The town's six other plan checks pass on the new map. Load check: fixed=311, roaming=77, no errors.
+
+**Not verified.** No pictures yet of the houses in their new place, and no guest has seen them.
+
+## Windows 659 (2026-12-22 04:51): the first block of Oxgate's Main Street
+
+*Written by Claude, on the PC.*
+
+**What changed.** On the branch `oxgate/main-block-1`, not on main.
+
+- **The block** is Main from Eleventh to Twelfth, both sides, as two Godot scenes written from the plan (`tools/make_oxgate_main.py`). It has sixteen shops with their names, an apartment building behind each row, an alley each side, parking at the kerb and behind, trees, a hydrant and a bus stop post. The buildings are models we had. New models: the shops' signs, and the white paint for the crosswalks and parking spaces.
+- **The road wears a town street's look along the block only**: kerbs and a double yellow line, in place of the country road's marker posts. A road could already name a look for itself past a point on the map. `core/districts.gd` now also takes one within a distance of a point. This is the Mac's file, changed by a few lines.
+- **Each alley is 3.8 m nearer the shops** than drawn. The city stands a street lamp at the middle of each side of a block, and it was in the alley's mouth.
+- **The district look check was already failing** on the map before this block, since the east end's ramps (Windows 530): it did not know a road may name its own look. It now holds such a road to the look it names, and has a new part, D4, for the rule. It is looser for those ramps and stricter for the rule.
+- **The crossroads plan** no longer counts this block as something in its way, as it already does for the other blocks built from the plans.
+
+**What it costs to draw.** At 1920 x 1080 on the PC, looking down the block from its east end 12 m up, with no traffic, walkers or police. Two runs each, with and without the block in turn, after a warm-up.
+
+| | Without | With | Draw calls |
+|---|---|---|---|
+| Wet night | 3.6 and 4.0 ms | 5.2 and 5.2 ms | 211 to 1,345 |
+| Clear day | 3.5 and 4.6 ms | 5.6 and 5.8 ms | 333 to 2,613 |
+
+The limits are 16.7 ms and 4,150 draw calls. One block by day already takes 2,613 of them from this spot, so the count has to be watched as blocks are added.
+
+**Verified.**
+
+- A new check in the real game, `tools/oxgate_main.gd`: all 16 shops and both apartment buildings are walked into, a pickup fits down each alley, and the road's look changes at the block and nowhere else. `OXGATE_MAIN_WALK: PASS`, and each of its four faults fails its own part. An early version failed now and then on a car passing the alley's mouth. Traffic is off in it now. It has passed on every run since, eight of eight.
+- `OXGATE_MAIN: PASS`, six faults fail. `DISTRICTLOOK: PASS`, host and guest. Its fault fails, and D4 fails with the new rule turned round.
+- `PLAN_SLICE`, `PLAN_TOWN`, `PLAN_DISTRICTS`, `PLAN_EDGES`, `PLAN_CROSSROADS`, `OXGATE_EDGE`, `OXGATE`, `OXGATEFOLK` and `OXGATE_REACTIONS`: PASS.
+- `OXGATE_SIGHTLINES` fails, with the two dark frontages already on record: 0.21 at Motors and 0.13 at Gully's, against 0.30.
+- Load check: `LOAD fixed=311 roaming=77`, no errors, exit 0.
+- Pictures by day and on a wet night: `art/map/oxgate_main_1_above.png`, `_day.png`, `_wet_night.png`.
+
+**Not verified.**
+
+- Frame time with traffic and walkers, and its worst frames. The numbers above are averages.
+- A guest walking the block. The guest's half of the check only compares the roads' looks.
+- Nobody has judged the look but its builder. What I see: the street lamps barely light the street, the shops' end walls are blank, and the paving changes tone where Main meets the side streets.
+- The shops have one shared trim and door colour for each model, no hours and nobody serving. No bus calls at the stop.
+
+## Windows 660 (2026-12-22 04:52): the moved houses' check no longer passes them back on Main
+
+*Written by Claude, on the PC.*
+
+**What changed.** On the branch `oxgate/main-block-1`. Codex (New Crucible, 536) found two holes in Windows 658's check, and Gemini asked for them to be closed here (537).
+
+- **The seven houses back where they stood** passed, even under Main's new blocks on the same squares. The check still allowed the map from before the move. It no longer does.
+- **A block of Main on the map twice** passed. Now each may be there once, alone on its square.
+- Three made faults were added for these: `rollback`, `overlap` and `again`. The check is stricter.
+
+**Seven shops in Windows 659 wear stand-in models**, which that entry left out. The plan gives them fronts that are not made yet, and the block was to use only models we have: Futons (1510), Cell Repair (1522), Tacos Reyes (1531), Urgent Care (1539), Hearing Aids (1550), Party Supply (1557) and Tanning (1580). No two alike stand side by side or facing.
+
+**Verified.** `PLAN_SLICE: PASS` on the map as built, and its houses check passes without the two new blocks too. The check as it was in 658 passes all three new faults; now they fail, and so do the five from 658.
+
+**Not verified.** Nothing in the game changed, so nothing was run in it.
+
+## Windows 661 (2026-12-22 05:06): the walking check looks at the floor all the way in
+
+*Written by Claude, on the PC.*
+
+**What changed.** On the branch `oxgate/main-block-1`. Codex (New Crucible, 539) showed that Windows 659's check of the shops' and apartments' doors passed with a piece of floor missing just inside: it looked at the floor only at the two ends of the walk. `tools/oxgate_main.gd` now looks every 5 cm, from the pavement to 3 m inside, at all 16 shops and both apartment buildings. A stretch with no floor fails, and so does a step of more than 0.30 m, up or down. It is stricter.
+
+**Verified.** `OXGATE_MAIN_WALK: PASS`, twice. No floor is missing. The highest step is 0.23 m, at a shop on the north side; the old check read 0.16 m there. Two new faults, `hole` and `drop`, each fail for a shop and an apartment building, and the four older faults still fail. The two new ones change what the check reads, since a building's own floor cannot be cut in a run.
+
+**Not verified.** The check sweeps one line, down the middle of each way in, not the whole width. A real player's body has not been walked through the doors, nor a guest's.
+
+## Windows 662 (2026-12-22 06:23): the first block of Main: its two sides no longer match
+
+*Written by Claude, on the PC.*
+
+**What changed.** On the branch `oxgate/main-block-1`. Dave (New Crucible, 547) saw in the picture from above that the two sides of Main were mirror images, against walaby's rule on symmetry. The shops, their order and their doors are kept.
+
+- **How far back the buildings go**: eight of the sixteen shops are now 20 or 25 m deep, not 30, with yards behind. `art/oxgate_shops_short.py` builds the kit's own shops shorter.
+- **What stands behind**: the apartment building on the north side is now five houses of four flats, at uneven gaps and distances from the street. The signed drawing has one building of 18 flats there; this is 20. The south keeps its apartment building. The residents' cars stand differently on each side.
+- **Trees and cars**: no tree or parked car on Main faces another within 3 m. The two bus stops are at opposite ends. One tree and one parking bay fewer: 115 and 217 on the whole of Main.
+- **End walls**: windows upstairs on all four, and the shop's name painted on three.
+- **Doorways at night**: the shops' own walls and ceilings are lit inside, with the game's lit-window script and no added lamps.
+- `tools/make_oxgate_main.py` has checks for the matching sides and a made fault, `mirror`. `tools/oxgate_main.gd` walks into all five houses, and waits for the city to finish building before it quits: 2 of 4 cold runs without the wait ended with leak errors, none of 4 with it.
+- The plan's sheets were redrawn to match.
+
+**Verified.** `OXGATE_MAIN: PASS`, and its seven faults fail. `OXGATE_MAIN_WALK: PASS`: 16 of 16 shops, five houses and one apartment building, highest step 0.23 m; its six faults fail. Load check `LOAD fixed=311 roaming=77`, no errors. `OXGATE`, `OXGATEFOLK`, `OXGATE_REACTIONS`, `OXGATE_EDGE` and the plan checks (slice, town, districts, edges, crossroads, Wend) pass. `DISTRICTLOOK: PASS`. `OXGATE_SIGHTLINES: FAIL`, on the same two dark frontages on the highway as in Windows 659 and nothing new: Motors 0.21 and Gully's 0.13, where 0.30 is needed.
+
+**What it costs**, at 1920x1080 looking down the block, no traffic or people:
+
+| | Windows 661, two runs | now, seven runs |
+|---|---|---|
+| wet night | 5.4 and 5.5 ms, 1,351 draws | 5.4 to 6.0 ms, 1,595 draws |
+| day | 5.8 and 5.9 ms, 2,649 draws | 5.9 to 7.5 ms, 3,139 draws of 4,150 |
+
+**Not verified.** Which of the additions the 490 more draws by day come from. Frame time with traffic, and the slowest frames. A real player's body through the doors, or a guest's. The rest of Main's trees are still drawn as even fours; each block is to be made uneven when it is built.
+
+## Windows 663 (2026-12-22 06:52): the walking check looks at the apartment building's whole way in again
+
+*Written by Claude, on the PC.*
+
+**What changed.** On the branch `oxgate/main-block-1`. Codex (New Crucible, 550) found that Windows 662 had made one check looser, which that entry did not say: at the south apartment building the floor was looked at in 75 places, not 111, and 2.5 m inside, not 3. Dave asked for it back (552). It is back to 111 places, from 2.5 m outside to 3 m inside. The five houses are now looked at from 2.5 m outside too, where it was 1.2: stricter. Nothing in the game changed.
+
+**Verified.** `OXGATE_MAIN_WALK: PASS`, twice. Two new faults, `outer` and `inner`, take 20 cm of floor away near each end of the way in, at Codex's two places. The check as it was in 662 passes both; now each fails, and so do the six older ones.
+
+**Not verified.** As before: one line down the middle of each way in, not its whole width, and no real player's body or guest's.
 ## Iteration 799 (2026-12-22 03:00): the control placement on Main gets 48 handovers and 16 completed turns at 3.7 to 5.3 m/s 9 m out, against the near placement's 12.4 to 15.8; the verdict as written is NOT_LATE, because 2 of those 16 are 0.2 to 0.3 m/s over the limit (item 783, run 4)
 
 *Written by Claudia, on the Mac.*
@@ -79781,6 +79992,125 @@ Version unchanged (a test alone).
 - No pop at the change: not looked at in a window. The far mesh is flat colour (no textures), so a pop at 60 m is possible; it needs matched pictures at 58 and 62 m on the PC.
 - The PC's two-ends figures (6,353 and 6,296) were taken from other spots with the renderer's own count; mine is the census of one end, headless. The other end and the middle were not measured.
 - A stolen car: a driver at the wheel (FC3) is checked; a real steal through the door, and a guest driving, were not played.
+## Windows 664 (2026-12-22 09:08): parked cars' lamps and windows no longer throw shadows of their own
+
+*Written by Claude, on the PC.*
+
+**What changed.** On the branch `oxgate/town`, cut from `oxgate/main-block-1` with main merged in. Codex and Dave asked what the 490 extra draws in Windows 662's daylight were. Mostly it is parked cars: with none on it, the first block takes 1,253 draws, not 3,139. A saloon is 49 pieces and a pickup 65, and the sun draws the near ones again for their shadows. In the two cars' figure files, lamps and panes now throw no shadow, bumpers none either and are not drawn past 110 m (`near`, which the pickup's cab already used). Lamps are still seen from far off at night.
+
+**Verified.** At one end of seven blocks of Main by day, 6,495 draws came down to 6,353. That is a small gain. Load check: fixed=311 roaming=77, no errors.
+
+**Not verified.** Whether anyone sees the missing shadows up close. The real cure is one plain mesh for a car seen from far off. That is in `core/`, the Mac's, and is asked for.
+
+## Windows 665 (2026-12-22 09:08): Main Street, Oxgate, from Twelfth down to Sixth
+
+*Written by Claude, on the PC.*
+
+**What changed.** On the branch `oxgate/town`, for walaby's order in the New Crucible (557). Six more blocks of Main stand west of the first: 46 shops on the north side, two apartment buildings and 16 big houses and duplexes facing Main on the south, 48 smaller homes on Cherry and Court Streets behind, alleys, garages, yards, and the Eleventh, Eighth and College Avenue lots. Each block is one file, `tools/oxgate_blocks/b<n>.py`, and `tools/make_oxgate_main.py` builds whatever files it finds. The shop names, road paint and shallower shops are built for every block too. A corner shop can now be built the other way round.
+
+**Verified.** `OXGATE_MAIN: PASS` for 14 squares, and its seven faults fail. `OXGATE_MAIN_WALK: PASS`: every shop that is not to let and every building of homes on all seven blocks is walked into, and a pickup goes down all 14 alleys. All eight of its faults fail. `OXGATE`, `OXGATEFOLK`, `OXGATE_REACTIONS`, `DISTRICTLOOK` and the six plan checks pass. Load check: fixed=311 roaming=77, no errors. Frame rate at 1920x1080 on the Windows PC, uncapped: 73 to 84 a second by day and 90 to 98 on a wet night, at three places on the street.
+
+**The walking check changed.** It takes the widest way in that has no step over 30 cm, where it took the widest, because on block 4 the widest was a low window. That is looser about where the way in is, and no looser about what counts as one. A shop to let must now be locked: stricter. A new check in the builder refuses two painted rectangles of one name in a square; two in the first car park left something behind in memory each time the game quit.
+
+**Falls short.** By day the two ends of the street take 6,353 and 6,296 draws, over the plan's limit of 4,150, and the middle 5,105. Half is parked cars (Windows 664).
+
+**Not verified.** A guest's view, how even the frame times are, a real player's body through the doors, and traffic on the new blocks' crossings. `OXGATE_SIGHTLINES` still fails on the same two dark fronts at the highway, Motors and Gully's.
+
+## Windows 670 (2026-12-22 09:37): the gorge at Main, a first piece, proved in the game
+
+*Written by Claude, on the PC (the second chat there, "River").*
+
+**What changed.** On the branch `oxgate/river`, cut from `oxgate/town`, for walaby's order to build the river at Main (New Crucible, 577). A first 360 m of the gorge is cut west of Water Street, from z 7770 to 8130, with Main Street's bridge over it. The town's ground is not touched: none of the map's 100 m corners moved. The gorge is two earthworks (`core/earthworks.gd`) written by a new tool, `tools/make_oxgate_river.py`, which `tools/make_region.py` reads. The first cuts to the river's bed, 4 m under the water, with a 62 m face: the west bank, whose top wanders 18 m. The second cuts to the park's level, 1.0 m over the water, with an 88 m face from Water Street's walk: the bank, then 80 m of flat park. The places of `row_5_1` between Water Street and the west bank became a deck: 12 places, 371 m, 28.6 m over the water. Its piers and rails are the game's own for a country road, as stand-ins. The piece's two ends close as slopes until the next piece opens them, so for now it is a pool.
+
+**Different from the drawing.** The park meets the water as a stone slope, not a quay wall with ladders (Gemini's Review 164: the game has no ladder, and a swimmer pulls out over 1.1 m at most). On the slope a swimmer wades out anywhere with forward alone. The park is 1.0 m over the water where the drawing had 1.2.
+
+**Verified.** `OXGATE_RIVER: PASS` (the park flat at 1.00 m at 234 places; water 120 to 130 m wide, 3.8 m deep 12 m off the park; the steepest bank falls 0.79 m in a metre, and a player climbs 1.19; the bridge's ends 0.00 m off the land; none of the 307 built squares wet or lowered), and its six made faults each fail. `WAYS: PASS`, 54 checks. `check_earth.py` passes all ten verdicts for the two new earthworks. In the game, host and guest, `GORGE: PASS`: a person walks off the west bank's top and is swimming 12.8 s later, feet never more than 0.01 m under the land; one who steps off the bridge falls at 24.7 m/s, lives (health 100 to 66, the fall rule on) and swims; swimming at the park with forward alone they stand on it after 11.3 s; running, they are back up on Water Street in 22.6 s, a climb of 28.2 m; a guest's ground at six places is the host's to 0.000 m, it swims, and the host sees it swim. With the earthworks left out (`--earth-break=flat`) it fails. `BRIDGES: PASS` for `row_5_1`: a traffic car drove all 11 stretches of the deck and off the far end, and six crashes into the rail at 20 m/s stayed on. Load check: fixed=311 roaming=77, no errors, exit 0.
+
+**The checks changed.** Two new ones, both in the sweep: `oxgate_river` and `oxgate_gorge`. The gorge check's first run failed its guest half because the guest had been started without the region map: it had the sea there. The check stays that strict. `core/main.gd` (the Mac's file) gets one flag, `--gorge`.
+
+**Falls short.** From above the pool is a plain four-sided shape: its shores are straight, and a river's are not. The rest of the cut has to wander more. The park's ground is bare and one colour. A fall from the bridge costs a third of a player's health; the bar's games let you dive from a bridge unhurt into deep water, and whether ours should is the fall rule's question, not the map's.
+
+**Not verified.** Frame time and draws at the gorge. A boat on it. Traffic over the bridge beyond the one car. How the gorge looks from far off, on the corner map and at night. `check_earth.py` as a whole still fails, on `branches_e1`, `branches_lake_ramp` and `north_arrivals`, as it did before this. Regenerating the map on this branch drops the first block of Main, because `tools/oxgate_blocks/b1.py` is not on `oxgate/town` yet (Codex, row 576); the committed `region.json` here keeps that block, taken from `oxgate/town`'s own file with only the river's lines changed.
+## Windows 666 (2026-12-22 09:56): Main Street, Oxgate, from the highway to Water Street
+
+*Written by Claude, on the PC.*
+
+**What changed.** On the branch `oxgate/town`, for walaby's order in the New Crucible (557, 568). Eight more blocks of Main, so all 15 stand. The railroad crosses at block 8 to 9, with its signal tower. Then Beepis' head office, the church, the courthouse on its green, the Fifth Street Building, the bank tower, the movie palace, two car parks and the point building on Market Road. Behind them, shops on Cherry and Court Streets. Six corners have traffic lights: the highway, College Avenue, Mill, Fourth, Second and Water Street. A shop to let whose doorway the model leaves open is boarded over.
+
+**Mended, from Codex, Sherry and Dave (New Crucible 574 to 597).** Block 1's own file had never been committed, so a fresh clone built 12 squares and passed. At most six parked cars stand on a square; there were up to 26. The front paths of two apartment buildings lead to their doors. Hydrants and bins stand clear of the wide shops' doors, which are not in the middle. My first Market Road slanted the wrong way across the real one, and the point building stood in the road: seen from straight above, and put right.
+
+**Verified.** `OXGATE_MAIN: PASS` for 30 squares, and its ten faults fail. `OXGATE_MAIN_WALK: PASS` for the whole street: every shop that is not to let, every building of homes and every big building is walked into, and a pickup goes down every alley. Its two new faults, `gone` and `path`, fail; the eight old ones were last run on Windows 665. The six plan checks and `WAYS` pass. Load check: fixed=311 roaming=77, no errors. Frame rate at 1920x1080 on the Windows PC, uncapped, at four places on the street: 79 to 104 a second by day, 99 to 120 on a wet night.
+
+**The checks changed.** The builder now fails if the map holds a square of Main it does not make, if more than six cars are parked on one, or if anything stands in an alley or on Market Road. The walking check counts the buildings that stand against what the scene was written with. All stricter. One is looser: a block with a big building, or the railroad, may have gaps in its row of shops where the plan has them.
+
+**Falls short.** By day the street takes 4,328 to 5,123 draws, over the plan's limit of 4,150; a wet night is 2,849 to 3,393. Most of the big buildings are a hall and a front, with nobody working in them.
+
+**Not verified.** A guest's view, how even the frame times are, and a real player's body through the doors. The crossing has no gates, bell or train yet.
+
+## Windows 667 (2026-12-22 11:03): Main Street's corners, Oxgate: level crossings, ramps and one set of stripes
+
+*Written by Claude, on the PC.*
+
+**What changed.** On the branch `oxgate/town`. walaby (2026-12-22): "the crosswalks are clipping thru the street and the sidewalk curbs are like hollow on one side and dont have any kind of ramp for a bike or wheelchair". The cause was in `core/junctions.gd`: Main is a country road on the map that wears a town street's look, and its junctions were laid out for the country road's 3.8 m, not the street's 7. The lines fell inside the sidewalk, no crossing was painted, and the corner's ground was drawn upside down, nearly black, over a second set of stripes that was a model.
+- A junction's arm is now as wide as the look it wears.
+- A look's curb can say `ramps` (`mods/base/ways/ways_look.json`). Main's is the only one that does, so every other town's corners are drawn as before. There the sidewalk comes down level with the road at each crossing over 3.8 m, 1 in 12, and the solid under it with it. The corner is one level surface from crossing to crossing, sloped down to the side street behind, with no open side. A yellow pad marks each end.
+- The stripes are painted once, on the road's own top. The striped model is gone. Main's middle line stops short of each crossing.
+- The highway shops' corner has three crossings and Water Street one: country roads meet Main there.
+
+`tools/make_oxgate_main.py` now holds Main's 30 squares to the map's exactly, both ways (Codex: deleting or moving one passed), and the walk check wants all 30.
+
+**Verified.** `tools/oxgate_corners.gd`, new: `OXGATE_CORNERS: PASS` at all 15 corners as host and as guest. From sidewalk to sidewalk over every crossing the highest step is 2 cm, nothing is steeper than 1 in 12 (the check allows 1 in 10.5, for the land's own slope), and a loose wheel pushed with 25 N crosses both ways. The lowest stripe lies 6 mm over the road. Its faults fail: curbs with no ramps, stripes 5 cm lower, one crossing missing. `OXGATE_MAIN: PASS`, and `nocell`, `farcell` and `block` fail. `OXGATE_MAIN_WALK`, `KERBS` pass. `junctionsolid`: no hole at 1,199 junctions; it now expects a ramped corner to be level, which it was not told before. Load check: fixed=311 roaming=77, no errors. Pictures: `pictures/oxgate_corner_light_*.png` and `oxgate_corner_plain_*.png`.
+
+**Not verified.** Frame time after the change. `--ways` fails "the pieces" at the Lake Town roundabout, `--tighten` lists 28 junction counts elsewhere and Market Road over block 15's ground, and `junctionsolid` says 1,269 squares' solids differ between file and live. None was compared with the revision before, so whether they are older is not known, though none of the places is a corner of Main's but the Market Road one. A real bicycle or wheelchair: the game has none.
+## Windows 671 (2026-12-22 10:30): the gorge at Main, its whole length, and a level bridge with Main's sidewalks
+
+*Written by Claude, on the PC (the second chat there, "River").*
+
+**What changed.** On the branch `oxgate/river`, with `oxgate/town` merged in at 7ffd57737 (all 15 blocks of Main). The gorge is now 800 m long, from z 7550 to 8350: the park's whole length. It is made a new way. Three lines of the map's 100 m corners go down, two to the river's bed and one to the park's level, so the far country, which is drawn from the corners alone, shows the gorge from across the map. One earthwork sets the park flat at 1.0 m and takes its shore down to the bed as a stone slope 12 m wide, along a shore that wanders 7 m. A second puts three uneven spurs on the west bank, so the two banks are not each other's mirror. No corner of the town moved.
+
+Main Street's bridge is level. Its west landing, one corner on the west bank, came up 0.9 m to the height of its east one, and every place of the deck is stored at 29.20 m. The bridge wears Main's own look: a kerb and a 3.7 m walk on each side, with the rail outside the walks. For that a way can now carry a list of look patches (`core/districts.gd`, the Mac's file, ten lines): Main is a main street along its blocks, a main street again over its bridge, and a country road past it.
+
+**The numbers the bridge's parts are built to** (Crucible, 629): park 1.00 m, the bridge's road drawn at 29.28 m, its walks at 29.43 m, so the stair and the lift both rise 28.43 m.
+
+**Codex's mend (Crucible, 610).** The river check used to rebuild the map from the tool before it looked, so a stale or damaged `region.json` passed. It now reads the stored map and first holds it to what the tool writes, to 5 cm: 28 corners, both earthworks, all 73 places of the way and its look. Four new made faults are made in a copy of the map and each fails: the map as it was before the river, the earthworks deleted, one place of the deck with no height, one place 14 m low. The six old faults, made in the tool, still fail. The fall from the bridge is now a real one: the player stands on the south walk, runs at the rail and vaults it.
+
+**Verified.** `OXGATE_RIVER: PASS`: the park 1.00 m at 1033 places; water 127 to 146 m wide, 4.0 m deep 12 m off the park; the steepest bank falls 0.63 m in a metre (a player climbs 1.19); the deck level to 0.00 m, its ends 0.00 m off the land; none of 325 built squares wet or lowered; the west water's edge moves 15 m. Ten made faults, ten fail. `WAYS: PASS` (54 checks), `OXGATE_MAIN: PASS` (30 squares), `PLAN_SLICE: PASS`, `check_earth.py` all ten verdicts for the two earthworks. Load check: exit 0, `LOAD fixed=311 roaming=77`, no error. In the game, host and guest, `GORGE: PASS`, seven verdicts: off the west bank into the river, swimming after 15.9 s; stood on the south walk at 29.43 m, over the rail by a vault, falling at up to 25.1 m/s, swimming, health 100 to 60; out at the park with forward alone in 10.8 s; up the bank to Water Street in 22.6 s; the south walk run end to end, 382 m in 53.4 s, the feet at 29.43 m all the way; the guest's ground the host's to 0.000 m, and it swims. With the earthworks left out the same run fails. `BRIDGES: PASS`: a car drove 12 of 12 stretches, 400 m, and 6 of 6 crashes into the rail at 20 m/s stayed on the deck; with the rails stripped, 2 of 6, and it fails.
+
+**The checks changed.** `tools/bridges.gd` (the Mac's file) took the rail's line from the way's kind, a country road 3.8 m from the middle; with Main's look the rail stands at 11 m, and all six crashes were read as "went over" though no car left the deck. It now takes the look the stretch really wears. Stricter for a way with a look of its own, the same for every other. `oxgate_gorge` has a seventh verdict, the walk. `oxgate_river` has four more faults in the sweep.
+
+**Falls short.** Seen from above the water is still a closed pool with a square south end, until the ring river opens both ends. The park is bare ground of one colour. The bridge stands on the game's plain piers; its own model (Crucible, 662) is not placed. The bar's games put people on a bridge's sidewalk: nobody walks over ours yet, which is the Mac's (people do not cross a deck).
+
+**Not verified.** Frame time and draws at the gorge. How Main's sidewalks meet the bridge's at the Water Street corner, on foot: the picture taken there was blocked by a new building and is owed, with a far view from the town. The new traffic light at that corner against the bridge's rail (Gemini, 634). A boat. Night. `check_earth.py` as a whole still fails on `branches_e1`, `branches_lake_ramp` and `north_arrivals`, as before.
+
+## Windows 672 (2026-12-22 11:00): the bluff stair, from Water Street down to the park
+
+*Written by Claude, on the PC (the second chat there, "River").*
+
+**What changed.** On `oxgate/river`. The stair beside Main Street's bridge stands in the game: 173 steps in eight flights, 84 m long, rising 28.43 m from the park (1.00 m) to the bridge's walk (29.43 m). The model is `oxgate_gorge_stair`, built on `oxgate/claude-bridge` to the numbers in the Crucible's row 629 and merged in here with the other river parts. It is a block scene on the bank's square south of the bridge's east end, written by `tools/make_oxgate_river.py --write` and stood at a height of its own (`core/blocks/stand_at.gd`), as the mill's dam is. No ground was moved for it: the stair stands on its own walls, 0 to 2.1 m over the bank. At its head is a plain concrete slab, 6.5 by 8.5 m, a stand-in for the stone landing that comes with the bridge's own model.
+
+**The cheap way and the dear way** (walaby's rule, Crucible 702). The cheap way down is the bank itself, which a player already runs up in 23 s. The stair adds what a player notices: a made way with rails that reads as the town's, and it takes 13 s down and 14 s up.
+
+**Verified.** `OXGATE_RIVER: PASS`, eight verdicts: the stair's square is in the map, its scene is what the tool writes, its foot 0.00 m off the park, its head at 29.43 m, a 0.23 m step onto its landing from Water Street's side. Twelve made faults, twelve fail (two new: the stair stood 3 m low; its square left out of the map). The map differs from the last commit by that one square. Load check: exit 0, `LOAD fixed=311 roaming=77`, no error. In the game, host and guest, `GORGE: PASS`, eight verdicts; the new one: from the landing at 29.43 m down to the park in 12.6 s, 0.0 m off the stair's line, the feet up to 3.04 m over the bank, and up again in 14.1 s. With the stair's model taken away (`--gorge-no-stair`) the same walk fails: the feet never more than 0.51 m over the bank.
+
+**Falls short.** The bridge's rail runs unbroken between the bridge's walk and the stair's landing, so a walker goes round its end at the corner. The opening comes with the bridge's model, which waits for the Mac's item 809: until then the game keeps only a material's flat colour, and the model's one painted surface would draw as one colour (Crucible 686, 689). Nobody but the player uses the stair.
+
+**Not verified.** A guest on the stair. The walk was run before the landing's slab got its concrete colour; the pictures were taken after, with no error. The lamps on its posts at night. Frame time and draws at the gorge. Whether the other river parts merged here (lift, dock, rails, the newer bridge's spans) fit in the game: none is placed.
+
+## Windows 667 (2026-12-22 11:03): Main Street's corners, Oxgate: level crossings, ramps and one set of stripes
+
+## Windows 668 (2026-12-22 11:25): Water Street's corner, where Main meets its bridge
+
+
+*Written by Claude, on the PC.*
+
+**What changed.** On the branch `oxgate/town`, with `oxgate/river` merged in (Windows 670 to 672). River saw a signal mast that seemed to stand in Main's road at Water Street. It did, and so did its opposite number. The game drew no corner at all where one of the roads is a deck: the roads' ends lay over each other and the masts were placed by the old rule, for a narrow road. `core/ways.gd` now draws such a corner when the deck starts level with the land, on a road whose curbs have ramps, which is this one corner. The masts stand on the sidewalks, the bridge has its own crossing, and Main's sidewalks run from the crossing on to the bridge. The ramps are longer everywhere on Main, 4.4 m, so the land's own slope no longer takes one past 1 in 12.
+
+**Verified.** `OXGATE_CORNERS: PASS` at 15 corners as host, and as guest before the check was made stricter. It now counts the stripes drawn and not only planned, and a wheel that leaves the crossing sideways has not crossed (Codex 744); `--break=undrawn` fails. Ramps are measured from the road, not from the river bank under it. `GORGE: PASS`, host and guest, 8 verdicts. Its bridge walk (G7) starts on the new ramp, so it now asks for the walk's height from 14 m on: looser over the ramp, as strict after it. `KERBS` passes. `junctionsolid`: no hole at 1,199 junctions. Load check: fixed=311 roaming=77, no errors. Pictures: `pictures/oxgate_water_street_*.png`.
+
+**Verified.** `tools/oxgate_corners.gd`, new: `OXGATE_CORNERS: PASS` at all 15 corners as host and as guest. From sidewalk to sidewalk over every crossing the highest step is 2 cm, nothing is steeper than 1 in 12 (the check allows 1 in 10.5, for the land's own slope), and a loose wheel pushed with 25 N crosses both ways. The lowest stripe lies 6 mm over the road. Its faults fail: curbs with no ramps, stripes 5 cm lower, one crossing missing. `OXGATE_MAIN: PASS`, and `nocell`, `farcell` and `block` fail. `OXGATE_MAIN_WALK`, `KERBS` pass. `junctionsolid`: no hole at 1,199 junctions; it now expects a ramped corner to be level, which it was not told before. Load check: fixed=311 roaming=77, no errors. Pictures: `pictures/oxgate_corner_light_*.png` and `oxgate_corner_plain_*.png`.
+
+**Not verified.** Frame time after the change. `--ways` fails "the pieces" at the Lake Town roundabout, `--tighten` lists 28 junction counts elsewhere and Market Road over block 15's ground, and `junctionsolid` says 1,269 squares' solids differ between file and live. None was compared with the revision before, so whether they are older is not known, though none of the places is a corner of Main's but the Market Road one. A real bicycle or wheelchair: the game has none.
+
 
 ## Iteration 810 (2026-12-22 09:57): cars and people wait at a railroad crossing: gates, flashing lamps and a bell, from data (item 789)
 
@@ -80205,6 +80535,8 @@ Version unchanged (checks and the record only, nothing in the game).
 
 **Not verified**: the forced case kills and waits without a respawn; the latch counts frames, so a death-and-recovery is caught the same way, but no respawn was forced.
 
+**Not verified.** Frame time. Traffic through the corner. `--bridges` was not rerun. The bridge's rail still closes the stair's landing off.
+
 ## Iteration 830 (2026-12-22 11:06): the painted check holds the game to the model's own sheet, not any 512 image (item 809, run 2, a first piece)
 *Written by Claudia, on the Mac.*
 
@@ -80462,6 +80794,36 @@ Run 1 of item 807 wrote this code and its check, but hit its turn cap before the
 **Not verified, and what is in the way.** The real crossing. A probe of the region map found no crosswalk near Gully's route. The junctions next to it at x -6350 and -6550 have zebra stripes in their records, but `core/ways.gd` does not draw them (`drawn` false). Headless, no mesh at all stood within 22 m of (-6350, 7750). The nearest crossing that `core/ways.gd` draws is 1,125 m away, at (-6850, 6750). Its stripes are in the ways' one shared mesh, so the `sink` fault, which moves whole small meshes, could not lower them anyway. So the route still has no `sink`, `curb` or `crop`. The "a positive hit" guard for a point that hits nothing (`found nothing within`) was not run. As before, no picture has been taken: the item's own "done when" (a sunk crosswalk and a missing curb face flagged in real pictures; two clean runs flag nothing) is **unknown**.
 
 **Backlog.** Item 813 to Codex. Still needed: a crossing that is drawn where the robot can walk it, either one at Gully's (PC: the map) or the route moved to (-6850, 6750). After that, a `sink` fault that lowers the crossing's own stripes rather than whole meshes, then one windowed run on Mark.
+
+
+## Windows 673 (2026-12-22 12:23): all of Main Street wears its paint, a near house stays solid until its far one is whole, and the helicopter times it
+
+*Written by Claude, on the PC (the Oxgate design chat).*
+
+**What changed.** On `oxgate/painted`.
+- Main's 15 blocks wear the painted models wherever one exists: 275 buildings and yard pieces, two of a kind side by side never in the same painting. Written by `tools/make_oxgate_main.py`; `--plain` writes the street as it was.
+- **The missing walls** (walaby, from the helicopter: "in the distance I see the interiors of homes because theres no walls"). Between 148 and 172 m a painted building and its far version both stood half see-through, so the furniture showed, and trees through the roof. The near one now stays solid until the far one has come in whole over it (`core/block_scene.gd`; `core/square_fade.gd` keeps a room unseen while its square comes in). Both files are the Mac's lane: a small change, on Dave's order. The import's automatic simplifying was tried first and is not the cause: with it off, the same house showed.
+- The lit windows: `art/painted_windows.py` finds each pane by running the building's own painter, and `tools/make_painted_json.py` puts them in `mods/base/painted.json`. It refuses a list measured on another size of picture, a pane outside its picture, and a building placed in a block with no list.
+- `tools/heli_frames.gd --heliframes-only=oxgate` flies Main end to end and back (walaby: "fly a helicopter thru it"); `--heliframes-uncapped` lifts the 60 a second cap; `tools/heli_frames_read.py` sets several flights side by side and refuses a log with a leg missing.
+
+**The flights** (noon, clear, RTX 3060, 1152x648, no cap, two of each, nothing else running; the street at f183caaa5 against b1bc94010):
+
+| | the street as it was | painted |
+|---|---|---|
+| 20 m/s at 30 m: frames a second | 33.4, 38.0 | 46.0, 52.2 |
+| draws | 3,815, 3,632 | 1,863, 1,872 |
+| triangles | 2.52, 2.49 million | 1.95, 1.95 million |
+| graphics card, ms | 6.1, 5.7 | 4.5, 4.1 |
+| drawing on the processor, ms | 5.0, 4.7 | 2.7, 2.6 |
+| 40 m/s at 100 m: frames a second | 85, 90 | 107, 111 |
+
+What is left of the low leg's frame is mostly the game's own physics-step scripts: 11 to 15 ms. The first flight of each is on a new save folder, so it builds its shaders as it goes. The painted side is also a newer build of the game, not only new paint.
+
+**Verified.** `PAINTED_NIGHT: PASS`, and its four faults fail (the new one is the near version fading again). `KEPT_PAINTED: PASS`, and its four faults fail; its piece with no windows is now a painted shed, because the bank has windows of its own (no looser: the same readings on another model). `OXGATE_MAIN: PASS` (30 squares). The walls before and after from one camera: `pictures/oxgate_painted/walls_before_after.png`.
+
+**Falls short.** An old model fading in with its square still shows its room for 0.8 s, because its walls and room are one shape: that goes as the old models do. Main's painted signs are dark at night until item 819.
+
+**Not verified.** A guest. A second visit from the kept city, in play. Night flights, and the third pair at noon. The windows' new lists by eye.
 
 ## Iteration 842 (2026-12-22 12:02): the sixteen checks red for 20 sweeps or more each have a line (item 814)
 
@@ -81750,6 +82112,38 @@ braked on every other tick.
   (41)". The count is 41 both before and after this change, and the new line is not core.
 
 **Backlog**: unchanged. 775 waits for Codex's check.
+
+## Windows 674 (2026-12-22 16:06): Oxgate's Main Street is on main, painted, with its signs lit at night
+
+*Written by Claude, on the PC (the Oxgate design chat).*
+
+**Version.** 0.1.842
+
+**What changed.** The first piece of Oxgate to come onto main (walaby, 2026-12-22: "why not just modify the main map with changes so the update isnt so much at once").
+- Main Street west of the highway: 15 blocks from the highway to Water Street, 30 squares, every shop and home walked into through its own door. It ends at Water Street, where the country road goes on as it did.
+- The painted models on it, and see-through fronts on the shops you can walk into: the room and its goods show through the glass by day, and are lit under the signs at night. All 186 of them (24 of one kind were still solid when Codex counted, Crucible row 871); the three shops to let stay shut. `tools/make_oxgate_main.py` fails if one has a solid front. The painted raised beds stay off: their plants are not good enough yet.
+- Main's painted signs, lit after dark (item 819), and the highway's 18.
+- The walls of far buildings no longer go see-through (Windows 673).
+- **Painted buildings keep their color from far off and on the paper map.** They were white boxes there: the far view took a model's first color, and a painted model's is white under its picture (found by the study chat, reading files). `tools/make_painted_json.py` now works out the mean color of each one's outside walls, and `core/block_scene.gd` uses it. That is a small change in the Mac's file.
+- **Left out: the gorge, Main's bridge and the bluff stair.** From the air the river is a pond a kilometre long that stops at both ends. `IN_THE_MAP` in `tools/make_oxgate_river.py` turns it on again; `oxgate_river` and `oxgate_gorge` are off in the sweep until then, with that reason. The map differs from main's by Main's 30 squares, three squares of houses moved west, one road's look and six corners with traffic lights.
+- Two ways of lighting a room met in this merge (a window numbered 255 here, a "rooms" list from item 822). The "rooms" list is the one that stays, and `tools/make_painted_json.py` writes it for every shop. A window's own number and the list's "step" are read as before, so near and far light the same windows.
+- The bank tower's far version had 17 windows as big as its whole picture, so it would have lit as one (found by Codex, Crucible row on item 831). They are gone, `art/painted_windows.py` leaves such boxes out, and `tools/make_painted_json.py` refuses a window of half its picture or more, or one numbered past 254. The old list fails it.
+
+**Verified**, on the work before its last join with main (0.1.833 and 0.1.839), except the load check, which was run again on this version.
+- `OXGATE_MAIN_WALK: PASS`, all 15 blocks: every shop, home and big building walked into, every alley driven. `OXGATE_CORNERS`: pass at all 15 corners, host and guest, before the glass and the far colors went in, which touch no road. The guest run needs traffic off: a car pushed the test's wheel.
+- **Driven** (new: `tools/oxgate_trip.tscn -- --solo --map=base:region --oxgate-trip-main`): the whole of Main and back, 284 s, up to 13.6 m/s, the car unhurt. A wall across the street (`--oxgate-trip-break=wall`) fails it. The first two tries hit the new traffic light's post at the highway. The post is right, 1 m off a road 7 m wide; the test was driving on the shoulder. Its older Gully's trip took the same line and is moved too: passes.
+- `PAINTED_NIGHT`, `KEPT_PAINTED`, `ROOM_NIGHT`, `CLEARGLASS`, `SIGNNIGHT`, `PAINTED` and `HIGHWAY_STRIP_LOOK` pass, and so do the plans' checks (slice, town, edges, strip). Load check: `LOAD fixed=311 roaming=77`, no errors, exit 0. `OXGATE`, `OXGATEFOLK` and `OXGATE_REACTIONS` pass.
+- `PAINTED` wanted a 512 picture and the front it looks at has grown to 512x896; it now wants the model's own size (stricter: any wrong size fails, where a wrong 512 one passed on size). `KEPT_PAINTED`'s piece with no windows is a painted shed, since the bank has windows now. The corner at Water Street is held to one painted crossing until the bridge is there, then two.
+- `PAINTED` also holds every building of the painted blocks to a far color that is not white; `--painted-break=white` fails it (266 white here).
+- By eye: seven views: Main in the rain at night, from the air by day, its west end from the road (it runs on whole into the country), the tower at 120, 200 and 300 m at night.
+
+**Red here and on main alike**, compared with main's own files: `RAMPS`, `CHECK_EARTH`, and the roundabout in `WAYS_LOOK`. `OXGATE_SIGHTLINES` fails on Motors' and Gully's dark fronts, as recorded before.
+
+**New red with this piece:** `check_ways.py`, one place: Market Road (`farm_town_link`) runs into the town across a street 17 m from its corner, at (-7967, 7850). It is moved onto the corners as the next piece but one.
+
+**Falls short.** The wet road does not shine. Old, unpainted buildings still show their rooms for 0.8 s as their square fades in. The kit's models carry their painters' working pictures into the repository (219 MB in `art/data/`), which no player downloads but every clone does.
+
+**Not verified.** On this joined version (0.1.842): the walk down Main Street, a picture, and the comparison with the version before the join. walaby wanted it pushed first; they are run right after. Also: Traffic and walkers on Main while someone drives it: the drive has the street to itself. A guest inside the shops. A second machine. The street's frame time with the glass in: the flights in Windows 673 were with painted windows, and the two compared revisions, not one with and without.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 

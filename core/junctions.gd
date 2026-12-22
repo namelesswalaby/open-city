@@ -111,8 +111,8 @@ func make(j: Vector2i) -> Dictionary:
 			a["kind"] = str(w["kind"])
 			a["look"] = dressed
 			a["median"] = float(w["median"])
-			a["paved"] = float(ways.paved_of(w))
-			a["outer"] = float(w["width"]) * 0.5 + float(ways.outside(str(w["kind"])))
+			a["paved"] = float(ways.paved_of(w, dressed))      # (as wide as it is drawn: Oxgate's Main Street, a country road's way in a street's look, had its lines and crossings 3.2 m out)
+			a["outer"] = float(w["width"]) * 0.5 + float(ways.outside(dressed))
 			var kerb = look.get("kerb")
 			a["kerb_w"] = float(kerb.get("width", 0.3)) if kerb is Dictionary else 0.0
 			a["kerb_h"] = float(kerb.get("height", 0.15)) if kerb is Dictionary else 0.0

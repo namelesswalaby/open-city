@@ -1,0 +1,44 @@
+{
+  "bytes": 186660,
+  "triangles_drawn": 356,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 724,
+  "images": [
+    {
+      "size": [
+        256,
+        224
+      ],
+      "png_bytes": 20941,
+      "video_memory_rgba8_kb": 299,
+      "video_memory_bc1_kb": 37
+    },
+    {
+      "size": [
+        1024,
+        896
+      ],
+      "png_bytes": 132824,
+      "video_memory_rgba8_kb": 4779,
+      "video_memory_bc1_kb": 597
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_main_signs_12nb",
+  "file": "mods/base/models/oxgate_main_signs_12nb.glb",
+  "blender": "5.3.0",
+  "notes": "Oxgate, Cherry Street, 12nb: the names over its shops, west to east: Permit Runners, Abernathy Blueprints, Zoning Consultant, City Lunch, Safes Opened, Pinochle Club, Dispute-A-Ticket. Painted: art/lib/oc_painter_signs.py."
+}

@@ -1,0 +1,72 @@
+{
+  "model": "oxgate_newer_bridge_span_20",
+  "file": "mods/base/models/oxgate_newer_bridge_span_20.glb",
+  "bytes": 82276,
+  "blender": "5.3.0",
+  "built": "2026-12-22",
+  "build_seconds": 0.09,
+  "triangles": 1356,
+  "size_m": [
+    20.0,
+    14.5,
+    8.515
+  ],
+  "roles": [
+    "asphalt",
+    "asphalt_patch",
+    "concrete",
+    "concrete_dark",
+    "lamp",
+    "lamp_metal",
+    "path_green",
+    "rail_dark",
+    "shoulder",
+    "steel_dark",
+    "steel_slate",
+    "stripe_white",
+    "stripe_yellow"
+  ],
+  "notes": "The 20.00 m deck and steel plate-girder span of the 615.0 m newer river bridge (20.00 x 14.50 m, roadway crown at y = 0.00 m, girder soffit strictly at y = -2.00 m), the 30.00 m span's section and parts, so that joints fall at both grade changes. Three stand on z 4750: level at 11.00 m from x -1240 to -1220 and from -1220 to -1200, and tipped 1 in 25 from -810 to -790. Solid shape: solid-colonly.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_newer_bridge_span_20",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1188,
+      "roles": [
+        "concrete",
+        "shoulder",
+        "asphalt",
+        "path_green",
+        "asphalt_patch",
+        "stripe_yellow",
+        "stripe_white",
+        "rail_dark",
+        "steel_slate",
+        "steel_dark",
+        "lamp_metal",
+        "lamp"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 168,
+      "roles": [
+        "concrete"
+      ]
+    }
+  ]
+}

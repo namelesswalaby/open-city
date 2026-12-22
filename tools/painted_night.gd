@@ -16,12 +16,14 @@ extends SceneTree
 ##      do not light the same windows;
 ##   F1 the far version (oxgate_bank_tower_painted, the one painted model with a `_far` beside it):
 ##      BlockScene.attach_far puts it in; the near meshes end, and the far ones begin, at its
-##      "far_at" in painted.json; both fade over the same margin; every mesh of both has the same
+##      "far_at" in painted.json; the far one fades in over the near; every mesh of both has the same
 ##      middle (the distance is measured there), so from 0 to 600 m exactly one is shown at every
 ##      distance outside the margin (no gap, no flicker) and both inside it;
 ##      The same is held of the hardware store once its `_far` lands (until then it is said, not failed);
 ##   F2 a model with no `_far` beside it is left alone: a copy of the store's file in a folder of its
 ##      own under user://, so the store's far landing never fails it.
+##   F3 the near version stays solid until the far one is whole over it, so nobody sees a room through its walls.
+## --room-fade-break: the near version fades too, as it did before 2026-12-22 (F3 FAILS);
 ## --nightlit-break: the windows ignore the night (N2 FAILS); --far-break: no far version (F1 FAILS);
 ## --mask-shift-break: the mask's windows drawn 6 texels off, their numbers kept (N1 FAILS).
 ## Ends with PAINTED_NIGHT: PASS or FAIL.
@@ -46,6 +48,13 @@ func _initialize() -> void:
 	var lit: Dictionary = NightGlass.painted(name).get("lit", {})
 	var windows: Array = lit.get("windows", [])
 	var share := float(lit.get("share", 0.0))
+	var step := float(lit.get("step", 4))            # how much coarser the mask is than the picture
+	var ids: Array = []                              # each window's number: its place in the list, or the one written fifth (panes of one window)
+	for i in windows.size():
+		ids.append(int(windows[i][4]) if windows[i].size() > 4 else i + 1)
+	var numbers := {}
+	for id in ids:
+		numbers[id] = true
 	print("PAINTED_NIGHT: %s lists %d windows, share %.2f, far at %s" % [name, windows.size(), share, NightGlass.painted(name).get("far_at")])
 	if windows.is_empty():
 		_fail("mods/base/painted.json lists no windows for %s" % name)
@@ -124,19 +133,19 @@ func _initialize() -> void:
 				if v > 0:
 					seen[v] = true
 		print("PAINTED_NIGHT: mask %dx%d, %d windows in it" % [img.get_width(), img.get_height(), seen.size()])
-		if seen.size() != windows.size():
-			_fail("the mask holds %d windows, painted.json lists %d" % [seen.size(), windows.size()])
+		if seen.size() != numbers.size():
+			_fail("the mask holds %d windows, painted.json lists %d" % [seen.size(), numbers.size()])
 		# each window's own number at its centre, and the wall dark: every texel outside all the
 		# windows (each grown by one texel for the rounding) is 0 (Codex, row 736: a shifted mask
 		# that keeps its 8 numbers passed the count above)
 		var centres_ok := 0
 		for i in windows.size():
 			var r: Array = windows[i]
-			var cx := clampi(floori((float(r[0]) + float(r[2])) * 0.5 / 4.0), 0, img.get_width() - 1)
-			var cy := clampi(floori((float(r[1]) + float(r[3])) * 0.5 / 4.0), 0, img.get_height() - 1)
+			var cx := clampi(floori((float(r[0]) + float(r[2])) * 0.5 / step), 0, img.get_width() - 1)
+			var cy := clampi(floori((float(r[1]) + float(r[3])) * 0.5 / step), 0, img.get_height() - 1)
 			var v := roundi(img.get_pixel(cx, cy).r * 255.0)
-			if v != i + 1:
-				_fail("window %d's centre (%d, %d in the mask) holds %d, not %d" % [i + 1, cx, cy, v, i + 1])
+			if v != ids[i]:
+				_fail("window %d's centre (%d, %d in the mask) holds %d, not %d" % [i + 1, cx, cy, v, ids[i]])
 			else:
 				centres_ok += 1
 		var wall_lit := 0
@@ -146,7 +155,7 @@ func _initialize() -> void:
 			for x in img.get_width():
 				var inside := false
 				for r: Array in windows:
-					if x >= floori(float(r[0]) / 4.0) - 1 and x < ceili(float(r[2]) / 4.0) + 1 and y >= floori(float(r[1]) / 4.0) - 1 and y < ceili(float(r[3]) / 4.0) + 1:
+					if x >= floori(float(r[0]) / step) - 1 and x < ceili(float(r[2]) / step) + 1 and y >= floori(float(r[1]) / step) - 1 and y < ceili(float(r[3]) / step) + 1:
 						inside = true
 						break
 				if inside:
@@ -171,9 +180,9 @@ func _initialize() -> void:
 		var by := {}
 		for night in [0.0, 0.05, 0.5, 1.0]:
 			var on: Array = []
-			for i in windows.size():
-				if NightGlass.window_lit(i + 1, p, share, night):
-					on.append(i + 1)
+			for id: int in numbers:
+				if NightGlass.window_lit(id, p, share, night):
+					on.append(id)
 			by[night] = on
 		print("PAINTED_NIGHT: building at %s lit: day %s, dusk %s, half dark %s, night %s" % [p, by[0.0], by[0.05], by[0.5], by[1.0]])
 		if not by[0.0].is_empty():
@@ -258,17 +267,21 @@ func _far_check(mods, dir: String, file: String, Look, BlockScene, NightGlass) -
 				middle = c
 			elif c.distance_to(middle) > 0.01:
 				_fail("%s's middle is %s, not %s: the two are measured from different places" % [mi.name, c, middle])
-			if mi.visibility_range_fade_mode != GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF:
-				_fail("%s does not fade" % mi.name)
-		for mi: MeshInstance3D in near:
-			if absf(mi.visibility_range_end - want) > 0.01 or mi.visibility_range_begin != 0.0:
-				_fail("near %s is drawn from %.1f to %.1f, not to %.1f" % [mi.name, mi.visibility_range_begin, mi.visibility_range_end, want])
-			margin = mi.visibility_range_end_margin
 		for mi: MeshInstance3D in far_meshes:
 			if absf(mi.visibility_range_begin - want) > 0.01 or mi.visibility_range_end != 0.0:
 				_fail("far %s is drawn from %.1f to %.1f, not from %.1f" % [mi.name, mi.visibility_range_begin, mi.visibility_range_end, want])
-			if absf(mi.visibility_range_begin_margin - margin) > 0.01 or margin <= 0.0:
-				_fail("far %s fades over %.1f m, the near over %.1f" % [mi.name, mi.visibility_range_begin_margin, margin])
+			if mi.visibility_range_fade_mode != GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF:
+				_fail("far %s does not fade in" % mi.name)
+			margin = maxf(margin, mi.visibility_range_begin_margin)
+		if margin <= 0.0:
+			_fail("the far version comes in all at once")
+		# F3: the near one, its room with it, is solid until the far one is whole over it, and gone at once then
+		for mi: MeshInstance3D in near:
+			var last := mi.visibility_range_end + mi.visibility_range_end_margin
+			if mi.visibility_range_fade_mode != GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED:
+				_fail("near %s goes see-through at %.0f m: what is inside shows through its walls" % [mi.name, mi.visibility_range_end - mi.visibility_range_end_margin])
+			elif mi.visibility_range_begin != 0.0 or last < want + margin or last > want + margin + 2.0:
+				_fail("near %s is drawn from %.1f to %.1f, not to %.1f, where the far one is whole" % [mi.name, mi.visibility_range_begin, last, want + margin])
 		var gaps := 0
 		var both := 0
 		for step in 1200:

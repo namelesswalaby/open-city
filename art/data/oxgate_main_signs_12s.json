@@ -1,0 +1,44 @@
+{
+  "bytes": 237292,
+  "triangles_drawn": 540,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 1080,
+  "images": [
+    {
+      "size": [
+        256,
+        240
+      ],
+      "png_bytes": 32597,
+      "video_memory_rgba8_kb": 320,
+      "video_memory_bc1_kb": 40
+    },
+    {
+      "size": [
+        1024,
+        960
+      ],
+      "png_bytes": 156451,
+      "video_memory_rgba8_kb": 5120,
+      "video_memory_bc1_kb": 640
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_main_signs_12s",
+  "file": "mods/base/models/oxgate_main_signs_12s.glb",
+  "blender": "5.3.0",
+  "notes": "Oxgate, Main Street, 12s, the south side: the names over its shops, west to east: Hobby Trains, Okafor Pharmacy, Brennan Electric, Uniforms, Larson Crop Insurance, Shoe Shine, Courthouse Drugs. Painted: art/lib/oc_painter_signs.py."
+}

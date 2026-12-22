@@ -1,0 +1,44 @@
+{
+  "bytes": 254528,
+  "triangles_drawn": 514,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 1038,
+  "images": [
+    {
+      "size": [
+        256,
+        256
+      ],
+      "png_bytes": 36012,
+      "video_memory_rgba8_kb": 341,
+      "video_memory_bc1_kb": 43
+    },
+    {
+      "size": [
+        1024,
+        1024
+      ],
+      "png_bytes": 172116,
+      "video_memory_rgba8_kb": 5461,
+      "video_memory_bc1_kb": 683
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_main_signs_5n",
+  "file": "mods/base/models/oxgate_main_signs_5n.glb",
+  "blender": "5.3.0",
+  "notes": "Oxgate, Main Street, 5n, the north side: the names over its shops, west to east: Ibrahim Family Doctor, Campus Credit Union, The Poster Shop, Second Sun Vintage, Falafel Window, Quiet Please, to let, Student Union Tickets. Painted: art/lib/oc_painter_signs.py."
+}

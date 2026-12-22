@@ -12,6 +12,9 @@ extends SceneTree
 ##   4. kept: a copy recorded by the kept city (core/baked.gd, _record) and made again (_make)
 ##      keeps its wall tint;
 ##   5. a flat-coloured model (kit_shopfront_wide_b) looks as it did: the plain shader, its own colour.
+##   6. far off and on the paper map no building of a block that has painted ones is a white box: each has the
+##      mean colour of its walls (mods/base/painted.json, "color"; core/block_scene.gd, _piece).
+## --painted-break=white leaves the sheets' own white, and must FAIL.
 ## --painted-break drops the image (as before item 809) and must FAIL; --painted-break=kept drops
 ## a kept copy's tint and must FAIL; --painted-break=art draws a 512 image that is not the model's
 ## own (its sheet mirrored) and must FAIL: what is drawn is compared with the sheet read from the
@@ -65,8 +68,8 @@ func _initialize() -> void:
 		print("PAINTED: %s corner shade on: %s" % [pair[0], m.get_shader_parameter("use_vertex")])
 		print("PAINTED: %s image %dx%d mipmaps=%s format=%s compressed=%s (s3tc here: %s)" % [pair[0], img.get_width(), img.get_height(),
 			im.has_mipmaps() if im else "?", im.get_format() if im else "?", im.is_compressed() if im else "?", RenderingServer.has_os_feature("s3tc")])
-		if img.get_width() != 512 or img.get_height() != 512:
-			_fail("role %s: image %dx%d, 512 wanted" % [pair[0], img.get_width(), img.get_height()])
+		if sheet != null and (img.get_width() != sheet.get_width() or img.get_height() != sheet.get_height()):
+			_fail("role %s: image %dx%d, the model's own sheet is %dx%d" % [pair[0], img.get_width(), img.get_height(), sheet.get_width(), sheet.get_height()])
 		if im != null and not im.has_mipmaps():
 			_fail("role %s: the image has no mipmaps (it shimmers far off)" % pair[0])
 		if im != null and RenderingServer.has_os_feature("s3tc") and not im.is_compressed():
@@ -159,6 +162,7 @@ func _initialize() -> void:
 		Look.wall_tint(flat, RED)
 		if _tint_of(flat) != null:
 			_fail("a flat model took a wall tint")
+	_far_colours(dir)
 	_end()
 
 
@@ -241,6 +245,28 @@ func _tint_of(n: Node):
 				return g.get_instance_shader_parameter("wall_tint")
 		return null
 	return mi.get_instance_shader_parameter("wall_tint")
+
+
+## 6. what the far view and the paper map paint each building.
+func _far_colours(dir: String) -> void:
+	var BlockScene = load("res://core/block_scene.gd")
+	var looked := 0
+	var painted := 0
+	var white: Array = []
+	for f in DirAccess.get_files_at(dir.path_join("blocks")):
+		if not f.ends_with(".tscn") or not FileAccess.get_file_as_string(dir.path_join("blocks").path_join(f)).contains("_painted"):
+			continue
+		painted += 1
+		for b: Dictionary in BlockScene.read(dir.path_join("blocks").path_join(f)).get("buildings", []):
+			looked += 1
+			var c := Color.from_string(str(b["color"]), Color.WHITE)
+			if minf(c.r, minf(c.g, c.b)) > 0.93:
+				white.append("%s %s" % [f.get_basename(), b["id"]])
+	print("PAINTED: %d buildings in %d painted blocks looked at from far off, %d white" % [looked, painted, white.size()])
+	if looked == 0:
+		_fail("no building in a painted block (the check checks nothing)")
+	if not white.is_empty():
+		_fail("%d buildings are white boxes far off: %s" % [white.size(), ", ".join(white.slice(0, 5))])
 
 
 func _fail(why: String) -> void:

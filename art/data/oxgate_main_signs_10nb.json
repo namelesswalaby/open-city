@@ -1,0 +1,44 @@
+{
+  "bytes": 198300,
+  "triangles_drawn": 386,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 772,
+  "images": [
+    {
+      "size": [
+        256,
+        208
+      ],
+      "png_bytes": 24261,
+      "video_memory_rgba8_kb": 277,
+      "video_memory_bc1_kb": 35
+    },
+    {
+      "size": [
+        1024,
+        832
+      ],
+      "png_bytes": 139050,
+      "video_memory_rgba8_kb": 4437,
+      "video_memory_bc1_kb": 555
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_main_signs_10nb",
+  "file": "mods/base/models/oxgate_main_signs_10nb.glb",
+  "blender": "5.3.0",
+  "notes": "Oxgate, Cherry Street, 10nb: the names over its shops, west to east: Second Shift Diner, Dented Box, Office Chairs, Resumes, Goggles & Gloves, Badge Photos, Brandt Uniform Laundry. Painted: art/lib/oc_painter_signs.py."
+}

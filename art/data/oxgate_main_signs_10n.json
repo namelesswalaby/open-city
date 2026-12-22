@@ -1,0 +1,44 @@
+{
+  "bytes": 105900,
+  "triangles_drawn": 254,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 518,
+  "images": [
+    {
+      "size": [
+        256,
+        160
+      ],
+      "png_bytes": 19267,
+      "video_memory_rgba8_kb": 213,
+      "video_memory_bc1_kb": 27
+    },
+    {
+      "size": [
+        1024,
+        640
+      ],
+      "png_bytes": 62600,
+      "video_memory_rgba8_kb": 3413,
+      "video_memory_bc1_kb": 427
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_main_signs_10n",
+  "file": "mods/base/models/oxgate_main_signs_10n.glb",
+  "blender": "5.3.0",
+  "notes": "Oxgate, Main Street, 10n, the north side: the names over its shops, west to east: The Beepis Shop, Halvorsen Plumbing, to let. Painted: art/lib/oc_painter_signs.py."
+}

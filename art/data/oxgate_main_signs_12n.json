@@ -1,0 +1,44 @@
+{
+  "bytes": 243584,
+  "triangles_drawn": 544,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 1090,
+  "images": [
+    {
+      "size": [
+        256,
+        240
+      ],
+      "png_bytes": 32705,
+      "video_memory_rgba8_kb": 320,
+      "video_memory_bc1_kb": 40
+    },
+    {
+      "size": [
+        1024,
+        960
+      ],
+      "png_bytes": 162212,
+      "video_memory_rgba8_kb": 5120,
+      "video_memory_bc1_kb": 640
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_main_signs_12n",
+  "file": "mods/base/models/oxgate_main_signs_12n.glb",
+  "blender": "5.3.0",
+  "notes": "Oxgate, Main Street, 12n, the north side: the names over its shops, west to east: Cunningham Coins & Stamps, Kovacs Eyeglasses, Bramwell Hardware, Davenport Physical Therapy, McAllister Title & Tax, Aldridge Watches. Painted: art/lib/oc_painter_signs.py."
+}

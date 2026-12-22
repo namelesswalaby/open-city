@@ -1,0 +1,35 @@
+{
+  "bytes": 56496,
+  "triangles_drawn": 82,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 164,
+  "images": [
+    {
+      "size": [
+        256,
+        320
+      ],
+      "png_bytes": 47891,
+      "video_memory_rgba8_kb": 427,
+      "video_memory_bc1_kb": 53
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "kit_flatiron_painted_far",
+  "file": "mods/base/models/kit_flatiron_painted_far.glb",
+  "blender": "5.3.0",
+  "notes": "The painted Flatiron from far off: the same picture a quarter the size, one surface. No solid shape."
+}

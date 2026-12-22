@@ -1,0 +1,44 @@
+{
+  "bytes": 214096,
+  "triangles_drawn": 362,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 732,
+  "images": [
+    {
+      "size": [
+        256,
+        256
+      ],
+      "png_bytes": 22083,
+      "video_memory_rgba8_kb": 341,
+      "video_memory_bc1_kb": 43
+    },
+    {
+      "size": [
+        1024,
+        1024
+      ],
+      "png_bytes": 158771,
+      "video_memory_rgba8_kb": 5461,
+      "video_memory_bc1_kb": 683
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_main_signs_2n",
+  "file": "mods/base/models/oxgate_main_signs_2n.glb",
+  "blender": "5.3.0",
+  "notes": "Oxgate, Main Street, 2n, the north side: the names over its shops, west to east: Mattress Outlet, Vape & Lottery, Reyes Tire & Brake Desk, Gold Bought, Driving School, Donut Robot, Karaoke Rooms, Wigwam Bail & Cash. Painted: art/lib/oc_painter_signs.py."
+}
