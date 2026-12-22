@@ -1,8 +1,8 @@
 {
-  "bytes": 102140,
+  "bytes": 110688,
   "triangles_drawn": 208,
   "surfaces_drawn": 1,
-  "triangles_solid": 0,
+  "triangles_solid": 156,
   "vertices_drawn": 418,
   "images": [
     {
@@ -31,5 +31,5 @@
   "model": "kit_backyard_b_painted_b",
   "file": "mods/base/models/kit_backyard_b_painted_b.glb",
   "blender": "5.3.0",
-  "notes": "Back yard with an above-ground pool, its ladder and pump, a small deck with two chairs and a parcel box (9.0 x 6.0 m, house side -Z, alley +Z, no grass). One role, `painted`, in its own colours: not for a block to tint. No solid shape, as kit_backyard_b."
+  "notes": "Back yard with an above-ground pool, its ladder and pump, a small deck with two chairs and a parcel box (9.0 x 6.0 m, house side -Z, alley +Z, no grass). One role, `painted`, in its own colours: not for a block to tint. Same solid shape as kit_backyard_b."
 }

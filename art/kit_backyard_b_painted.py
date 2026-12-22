@@ -2,7 +2,7 @@
 
 Run with:  python3 art/build.py kit_backyard_b_painted
 Today's size (art/kit_backyard_b.py), on art/lib/oc_yard.py. A family's one splurge: the liner patched, a float and a
-swim ring left in, a towel over the rim, the grill-night chairs, a locker so nothing sits on the step. No solid shape.
+swim ring left in, a towel over the rim, the grill-night chairs, a locker so nothing sits on the step. Solid as the plain yard.
 """
 import math
 import os
@@ -143,4 +143,4 @@ ot.build(__file__, "kit_backyard_b", {
     "": dict(seed=553, pool="#d4d0c4", stripe="#3f7f9c", ring="#d8573f", float="#e8a83c", chair="#e2ded2", towel="#c05a48"),
     "_b": dict(seed=561, pool="#b7a98c", stripe="#7a4f36", ring="#e8c23c", float="#c86a8a", chair="#5f8a7a", towel="#3f6ca0"),
 }, paint, model, "Back yard with an above-ground pool, its ladder and pump, a small deck with two chairs and a parcel box "
-    "(9.0 x 6.0 m, house side -Z, alley +Z, no grass).", solid_shape=False)
+    "(9.0 x 6.0 m, house side -Z, alley +Z, no grass).")

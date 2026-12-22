@@ -2,7 +2,7 @@
 
 Run with:  python3 art/build.py kit_backyard_a_painted
 Today's size (art/kit_backyard_a.py), on art/lib/oc_yard.py. Someone grows their own now that the store costs what it
-does: tomatoes staked in one row, the hoe left in another, work shirts and a patched sheet out to dry. No solid shape.
+does: tomatoes staked in one row, the hoe left in another, work shirts and a patched sheet out to dry. Solid as the plain yard.
 """
 import os
 import sys
@@ -139,4 +139,4 @@ ot.build(__file__, "kit_backyard_a", {
     "": dict(seed=553, sheet="#e8e4da", patch="#b8705a", one="#5d7fa4", two="#b45446", towel="#d8a53c", barrel="#38627e"),
     "_b": dict(seed=557, sheet="#c9d8cf", patch="#e8d8a8", one="#76854e", two="#e2dccb", towel="#8a5a86", barrel="#7c4a34"),
 }, paint, model, "Back yard with a vegetable plot, a clothesline with the wash out, a compost bin and a rain barrel "
-    "(9.0 x 6.0 m, house side -Z, alley +Z, no grass).", solid_shape=False)
+    "(9.0 x 6.0 m, house side -Z, alley +Z, no grass).")

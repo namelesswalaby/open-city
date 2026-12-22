@@ -2,7 +2,7 @@
 
 Run with:  python3 art/build.py kit_backyard_c_painted
 Today's size (art/kit_backyard_c.py), on art/lib/oc_yard.py. Children live here: one swing has been re-hung higher than
-the other, the grass under them is scuffed to dirt, the truck was left where the game ended. No solid shape.
+the other, the grass under them is scuffed to dirt, the truck was left where the game ended. Solid as the plain yard.
 """
 import os
 import sys
@@ -126,4 +126,4 @@ ot.build(__file__, "kit_backyard_c", {
     "": dict(seed=553, frame="#3e6c58", slide="#d8b240", ladder="#4b79a1", red="#c04a3c", truck="#3f70a0"),
     "_b": dict(seed=569, frame="#7a3f34", slide="#4f8fa0", ladder="#d0a030", red="#6a9a3c", truck="#c06a2c"),
 }, paint, model, "Back yard with a swing set, a slide, a sandbox with toys and a mower robot on its dock "
-    "(9.0 x 6.0 m, house side -Z, alley +Z, no grass but the dirt worn under the swings).", solid_shape=False)
+    "(9.0 x 6.0 m, house side -Z, alley +Z, no grass but the dirt worn under the swings).")

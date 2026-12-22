@@ -1,8 +1,8 @@
 {
-  "bytes": 161800,
+  "bytes": 175004,
   "triangles_drawn": 248,
   "surfaces_drawn": 1,
-  "triangles_solid": 0,
+  "triangles_solid": 232,
   "vertices_drawn": 496,
   "images": [
     {
@@ -31,5 +31,5 @@
   "model": "kit_backyard_wide_a_painted_b",
   "file": "mods/base/models/kit_backyard_wide_a_painted_b.glb",
   "blender": "5.3.0",
-  "notes": "Wide back yard with a patio, table and four chairs, a grill, a trampoline with its net as poles and two cords, and a mower robot on its dock (13.0 x 9.0 m, house side -Z, alley +Z, no grass). One role, `painted`, in its own colours: not for a block to tint. No solid shape, as kit_backyard_wide_a."
+  "notes": "Wide back yard with a patio, table and four chairs, a grill, a trampoline with its net as poles and two cords, and a mower robot on its dock (13.0 x 9.0 m, house side -Z, alley +Z, no grass). One role, `painted`, in its own colours: not for a block to tint. Same solid shape as kit_backyard_wide_a."
 }

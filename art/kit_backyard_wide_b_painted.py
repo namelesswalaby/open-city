@@ -3,7 +3,7 @@ flower bed half dug and a rain barrel, in two color versions.
 
 Run with:  python3 art/build.py kit_backyard_wide_b_painted
 Today's size (art/kit_backyard_wide_b.py), on art/lib/oc_yard.py. Somebody meant to finish this weekend: half the bed is
-planted, the shovel stands in the rest, the pavers have waited since spring. No solid shape.
+planted, the shovel stands in the rest, the pavers have waited since spring. Solid as the plain yard.
 """
 import math
 import os
@@ -166,5 +166,4 @@ ot.build(__file__, "kit_backyard_wide_b", {
     "": dict(seed=553, tarp="#2f659a", barrow="#a83c2e", flower="#e0ac34", barrel="#38627e"),
     "_b": dict(seed=577, tarp="#54764a", barrow="#3f6a92", flower="#c05888", barrel="#8a5432"),
 }, paint, model, "Wide back yard with junk under a tarp, pavers on a pallet, a wheelbarrow, a basketball hoop on a pole, a "
-    "flower bed half planted with the shovel in it, and a rain barrel (13.0 x 9.0 m, house side -Z, alley +Z, no grass).",
-    solid_shape=False)
+    "flower bed half planted with the shovel in it, and a rain barrel (13.0 x 9.0 m, house side -Z, alley +Z, no grass).")

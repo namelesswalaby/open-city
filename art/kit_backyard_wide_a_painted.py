@@ -3,7 +3,7 @@ color versions.
 
 Run with:  python3 art/build.py kit_backyard_wide_a_painted
 Today's size (art/kit_backyard_wide_a.py), on art/lib/oc_yard.py. The yard that hosts: four chairs pushed back as the
-people left them, supper things still on the table, grease under the grill. No solid shape.
+people left them, supper things still on the table, grease under the grill. Solid as the plain yard.
 """
 import math
 import os
@@ -151,4 +151,4 @@ ot.build(__file__, "kit_backyard_wide_a", {
     "": dict(seed=553, table="#d4cfc4", chair="#47695c", cushion="#c8603c", grill="#2a2d32", pad="#3a6c9e"),
     "_b": dict(seed=573, table="#8c9aa2", chair="#d8d2c2", cushion="#3f6a96", grill="#8a2c24", pad="#4c8a4a"),
 }, paint, model, "Wide back yard with a patio, table and four chairs, a grill, a trampoline with its net as poles and two "
-    "cords, and a mower robot on its dock (13.0 x 9.0 m, house side -Z, alley +Z, no grass).", solid_shape=False)
+    "cords, and a mower robot on its dock (13.0 x 9.0 m, house side -Z, alley +Z, no grass).")

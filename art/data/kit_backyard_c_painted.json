@@ -1,8 +1,8 @@
 {
-  "bytes": 62144,
+  "bytes": 69264,
   "triangles_drawn": 204,
   "surfaces_drawn": 1,
-  "triangles_solid": 0,
+  "triangles_solid": 120,
   "vertices_drawn": 408,
   "images": [
     {
@@ -31,5 +31,5 @@
   "model": "kit_backyard_c_painted",
   "file": "mods/base/models/kit_backyard_c_painted.glb",
   "blender": "5.3.0",
-  "notes": "Back yard with a swing set, a slide, a sandbox with toys and a mower robot on its dock (9.0 x 6.0 m, house side -Z, alley +Z, no grass but the dirt worn under the swings). One role, `painted`, in its own colours: not for a block to tint. No solid shape, as kit_backyard_c."
+  "notes": "Back yard with a swing set, a slide, a sandbox with toys and a mower robot on its dock (9.0 x 6.0 m, house side -Z, alley +Z, no grass but the dirt worn under the swings). One role, `painted`, in its own colours: not for a block to tint. Same solid shape as kit_backyard_c."
 }
