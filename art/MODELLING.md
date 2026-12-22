@@ -49,7 +49,8 @@ with no window. Nothing else is needed: no add-ons, no manual steps.
      the front whole and the right way up, and its layout does not move between builds. A picture painted by hand
      wins over the script's and no script ever writes over it (`art/hand/`, being built in `oc_painter.py`).
    - **Windows** (walaby, the same day): a shop you can walk into gets real see-through glass on the ground
-     floor, once the first sample has been seen and measured. Upstairs stays painted, and a real second floor is
+     floor ("Yes, all of them", for Main). Its cost is measured on Main's first painted block, and each script keeps
+     a switch back to a painted window. Upstairs stays painted, and a real second floor is
      decided "on a case by case basis": say what a player would do up there, and ask. Far versions are always painted.
    - **Geometry**: the outline, whatever sticks out (cornice, awning, porch, sign box), the
      doorway, whatever a body bumps into, climbs or hides behind, and rooms you can walk into.
