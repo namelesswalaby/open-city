@@ -1,91 +1,74 @@
 {
+  "bytes": 1179888,
+  "triangles_drawn": 7885,
+  "surfaces_drawn": 4,
+  "triangles_solid": 3864,
+  "vertices_drawn": 15921,
+  "images": [
+    {
+      "size": [
+        1024,
+        1024
+      ],
+      "png_bytes": 159248,
+      "video_memory_rgba8_kb": 5461,
+      "video_memory_bc1_kb": 683
+    },
+    {
+      "size": [
+        1024,
+        1024
+      ],
+      "png_bytes": 121304,
+      "video_memory_rgba8_kb": 5461,
+      "video_memory_bc1_kb": 683
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ],
+    "glass": [
+      1,
+      1,
+      1
+    ],
+    "inside": [
+      1,
+      1,
+      1
+    ],
+    "lamp": [
+      1,
+      1,
+      1
+    ]
+  },
   "model": "oxgate_college_main_hall",
   "file": "mods/base/models/oxgate_college_main_hall.glb",
-  "bytes": 1326380,
   "blender": "5.3.0",
-  "built": "2026-12-22",
-  "build_seconds": 0.15,
-  "triangles": 24234,
+  "notes": "Oxgate's second college, the main hall: the front door on Main. 80 x 30 m, three storeys on a 0.6 m plinth, parapet 13.4 m, clock tower 20.9 m. Buff brick and limestone of 1936 with a concrete-framed 1974 end on the east. Way in up the front steps or a 1 in 13 ramp through a 2.6 m door; a second door in the 1974 end and one out of the assembly hall. Corridor the whole length on every floor, two stairs a player can climb (drawn as steps, solid as ramps). Clock dials on the +Z and -X faces only. Blank sign boards (sign_panel).",
   "size_m": [
     78.6,
     29.9,
     26.6
   ],
-  "roles": [
-    "bronze",
-    "buff_brick",
-    "buff_dark",
-    "ceiling",
-    "chalkboard",
-    "concrete",
-    "copper",
-    "dial",
-    "door",
-    "glass",
-    "hedge",
-    "iron",
-    "lamp",
-    "limestone",
-    "lino",
-    "plaster",
-    "roof",
-    "seat",
-    "sign_panel",
-    "steel_sash",
-    "terrazzo",
-    "wood"
-  ],
-  "notes": "Oxgate's second college, the main hall: the front door on Main. 80 x 30 m, three storeys on a 0.6 m plinth, parapet 13.4 m, clock tower 20.9 m. Buff brick and limestone of 1936 with a concrete-framed 1974 end on the east. Way in up the front steps or a 1 in 13 ramp through a 2.6 m door; a second door in the 1974 end and one out of the assembly hall. Corridor the whole length on every floor, two stairs a player can climb (drawn as steps, solid as ramps). Clock dials on the +Z and -X faces only. Blank sign boards (sign_panel).",
-  "markers": [],
-  "parts": [
-    {
-      "name": "oxgate_college_main_hall",
-      "hangs_from": null,
-      "joint_m": [
-        0,
-        0,
-        0
-      ],
-      "lean_deg": 0.0,
-      "triangles": 20370,
-      "roles": [
-        "limestone",
-        "terrazzo",
-        "buff_brick",
-        "plaster",
-        "glass",
-        "steel_sash",
-        "buff_dark",
-        "concrete",
-        "door",
-        "sign_panel",
-        "dial",
-        "iron",
-        "roof",
-        "copper",
-        "ceiling",
-        "bronze",
-        "lamp",
-        "hedge",
-        "wood",
-        "lino",
-        "seat",
-        "chalkboard"
-      ]
+  "nodes": {
+    "oxgate_college_main_hall": {
+      "triangles": 3437,
+      "surfaces": 2
     },
-    {
-      "name": "solid-colonly",
-      "hangs_from": null,
-      "joint_m": [
-        0,
-        0,
-        0
-      ],
-      "lean_deg": 0.0,
-      "triangles": 3864,
-      "roles": [
-        "buff_brick"
-      ]
+    "oxgate_college_main_hall_inside": {
+      "triangles": 4448,
+      "surfaces": 2
     }
-  ]
+  }
 }

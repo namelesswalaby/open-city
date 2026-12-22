@@ -307,14 +307,24 @@ def run(b, notes, middle, shots, zoom):
 
     # the walls, cut round the openings that show
     todo = [(p, role, foot, None) for p, role, foot in faces + b.extra]
+    walls = []                                                         # a room's wall stands on its own floor, not on the building's
     for along, at, s, u0, u1, y0, y1, role, rects in b.planes:
+        mine = {f[4] for f in b.levels for g in ((f[:4] if along == "x" else (*f[2:4], *f[:2])),) if min(u1, g[1]) - max(u0, g[0]) > 0.5 and g[2] - 0.4 < at < g[3] + 0.4}
+        cuts = [y0] + [y for y in sorted(mine) if y0 + 0.05 < y < y1 - 1.0] + [y1] if role == "plaster" else [y0, y1]
+        walls += [(along, at, s, u0, u1, a, c, role, [r for r in rects if r[2] < c - 0.01 and r[3] > a + 0.01]) for a, c in zip(cuts, cuts[1:])]
+    for along, at, s, u0, u1, y0, y1, role, rects in walls:
         keep = []
         for r in rects:
             if r[4] is not None and r[4][0] in ("window_in", "role"):
                 q = rect(along, at, s, *r[:4])
                 if not air.seen(q[0], q[1] - q[0], q[3] - q[0], normal(q)).any():
                     continue
-            keep.append((max(r[0], u0), min(r[1], u1), max(r[2], y0), min(r[3], y1), r[4]))
+            r = (max(r[0], u0), min(r[1], u1), max(r[2], y0), min(r[3], y1), r[4])
+            if r[4] is not None and r[4][0] in ("under", "head", "window_in"):      # laid on the wall, so the wall need not be cut for it
+                if r[1] - r[0] > 0.01 and r[3] - r[2] > 0.01:
+                    todo.append((rect(along, at + s * 0.012, s, *r[:4]), role, y0, r[4]))
+                continue
+            keep.append(r)
         for a0, a1, h0, h1, what in cut(u0, u1, y0, y1, keep):
             if what != "hole":
                 todo.append((rect(along, at, s, a0, a1, h0, h1), role, y0, what))
@@ -345,10 +355,16 @@ def run(b, notes, middle, shots, zoom):
         o, w, h = p[0] + u * (a.min() - a[0]) + v * (c.min() - c[0]), np.ptp(a), np.ptp(c)
         if w < 0.004 or h < 0.004:
             continue
+        if n[1] < -0.9 and w * h < 6.0 and min(w, h) > 0.3 and max(w, h) < 5.0 and not air.at(o + u * w / 2 + v * h / 2 + np.outer(np.arange(0.12, 1.2, 0.1), (0, -1, 0))).all():
+            dropped += 1                                               # the underside of a desk, on any floor
+            continue
+        if min(w, h) < 0.45 and what is None and not bare(boxes, o, u, v, n, w, h):
+            dropped += 1                                               # the end of a wall in another wall
+            continue
         m = air.seen(o, u * w, v * h, n)
         if not m.any() and what is None and min(w, h) < 0.45 and max(w, h) > 0.5:   # a sliver beside a corner: the grid is too coarse for it
             e, g = (0.12, 0.0) if w < h else (0.0, 0.12)
-            if air.seen(o - u * e - v * g, u * (w + 2 * e), v * (h + 2 * g), n).any() and bare(boxes, o, u, v, n, w, h):
+            if air.seen(o - u * e - v * g, u * (w + 2 * e), v * (h + 2 * g), n).any():
                 m = np.ones((1, 1), bool)
         if not m.any():
             dropped += 1
@@ -469,7 +485,7 @@ def run(b, notes, middle, shots, zoom):
             if base:
                 y = t0
                 while y < t1 - 1e-5:
-                    s = y - foot if y - foot < H - 1e-4 else 1.35
+                    s = y - foot if y - foot < H - 1e-4 else 2.2
                     hi = min(t1, y + H - s)
                     rows.append((y, hi, s))
                     y = hi
@@ -517,6 +533,10 @@ def run(b, notes, middle, shots, zoom):
             else:
                 lay(p, lambda x: (lambda s, t: r.uv(s, t, s, t)[:2])(((x @ u - a0) / w if not flip else 1 - (x @ u - a0) / w) * r.mw, (x @ v - c0) / h * r.mh))
 
+    if os.environ.get("OC_THIN"):
+        for p, n, u, v, foot, sheet, mat, k, flip in asks:
+            w, h = np.ptp(p @ u), np.ptp(p @ v)
+            print("OC_FACE", sheet, k[1] if isinstance(k[1], str) else k[1][0], "%.2f %.2f" % (w, h), "at", *["%.1f" % x for x in p.mean(axis=0)], "facing", *["%.0f" % x for x in n])
     if os.environ.get("OC_PIECES"):
         for who, t in sorted(had.items(), key=lambda t: -t[1]):
             print("OC_SPENT", *who, t)

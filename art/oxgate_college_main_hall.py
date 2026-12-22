@@ -409,14 +409,8 @@ def shell(b):
     b.box((-9.5, 3.95, TZ1 + 0.5), (2.6, 0.5, 0.06), "sign_panel")
     b.box((-9.5, 12.75, TZ1 + 0.06), (3.0, 0.9, 0.2), "limestone")
     b.box((-9.5, 8.7, TZ1 + 0.04), (3.0, 0.5, 0.14), "buff_dark")
-    b.dial((-9.5, 16.3, TZ1 + 0.08), 1.45, 0.2, "limestone", sides=16)
-    b.dial((-9.5, 16.3, TZ1 + 0.2), 1.2, 0.08, "dial", sides=16)
-    b.beam((-9.5, 16.3, TZ1 + 0.27), (-9.5, 17.25, TZ1 + 0.27), 0.05, 0.12, "iron")
-    b.beam((-9.5, 16.3, TZ1 + 0.27), (-8.95, 15.95, TZ1 + 0.27), 0.05, 0.12, "iron")
-    b.dial((TX0 - 0.08, 16.3, 7.9), 1.45, 0.2, "limestone", along="z", sides=16)
-    b.dial((TX0 - 0.2, 16.3, 7.9), 1.2, 0.08, "dial", along="z", sides=16)
-    b.beam((TX0 - 0.27, 16.3, 7.9), (TX0 - 0.27, 17.25, 7.9), 0.12, 0.05, "iron")
-    b.beam((TX0 - 0.27, 16.3, 7.9), (TX0 - 0.27, 15.95, 8.45), 0.12, 0.05, "iron")
+    b.clock((-9.5, 16.3, TZ1), 1.45, 0.2)
+    b.clock((TX0, 16.3, 7.9), 1.45, 0.2, along="z")
     b.ring(TX0, TX1, TZ0, TZ1, TT, TT + 0.3, 0.18, "limestone")
     b.floor(TX0 + T, TX1 - T, TZ0 + T, TZ1 - T, TT, "roof", under=None)
     b.hip(TX0 + 1.1, TX1 - 1.3, TZ0 + 1.0, TZ1 - 1.0, TT, 1.7, 2.2, 1.4, "copper", dx=-0.3)
@@ -426,7 +420,7 @@ def shell(b):
     b.face("z", WX + T / 2, -1, Z0, Z1 - T, G, PAR, "buff_brick",
            [win(6.6, 1.45, y + 0.95, y + 3.2) for y in F] + [win(0.8, 1.6, y + 0.95, y + 3.2) for y in F[1:]] +
            [win(-5.0, 1.45, F[2] + 0.95, F[2] + 3.2)], thick=T)
-    b.box((WX - 0.05, 6.5, -5.0), (0.1, 2.0, 1.45), "buff_dark")                  # a window bricked up when the stage lights came
+    b.box((WX - 0.05, 6.5, -5.0), (0.1, 2.0, 1.45), "buff_dark", faces={"left": "bricked"})                  # a window bricked up when the stage lights came
     # back: the assembly hall below on the west, windows over it, the plain east half
     up = [win(x, 1.45, y + 0.95, y + 3.2) for y in F[1:] for x in (-35.2, -31.6, -28.8, -24.4, -21.6, -17.4)]
     b.face("x", Z0 + T / 2, -1, WX, -36.0, G, PAR, "buff_brick", thick=T)
@@ -531,9 +525,6 @@ def inside(b):
         top = y + CH if i < 2 else ROOF - 0.25
         for z, d in ((C1, south[i]), (C0, north[i])):
             b.wall("x", z, WX + T, EX - T, top, "plaster", gaps=[(x, w, y, y + (2.3 if w < 4 else 3.0)) for x, w in d], bottom=y)
-            for x, w in d:
-                if w < 4:
-                    b.box((x, y + 2.36, z), (w + 0.2, 0.12, 0.2), "door")
         for x in (SX0 - 0.1, SX1 + 0.1):                           # the stair's own walls
             b.wall("z", x, Z0 + T, C0, top, "plaster", bottom=y)
         b.lights([(x, 0.8) for x in (-33.0, -22.0, -9.4, 4.0, 14.0, 23.0)], top, 1.8, 0.25)
@@ -555,19 +546,18 @@ def inside(b):
         b.table(x, 8.0, 1.6, 0.8, G)
         b.chair(x, 8.75, G, "-z", "seat")
     for x in (-25.2, -24.6):
-        b.box((x, G + 0.7, 9.2), (0.5, 1.4, 0.6), "steel_sash", solid=True)       # filing cabinets
+        b.box((x, G + 0.7, 9.2), (0.5, 1.4, 0.6), "steel_sash", solid=True, faces={"back": "cabinet", "front": "cabinet"})       # filing cabinets
     b.bench(-23.6, 3.0, 2.4, y=G)
     # the lobby: a glass case of prizes for welding, a notice board, two benches
-    b.box((-13.0, G + 1.1, 6.6), (0.5, 2.2, 3.4), "wood", solid=True)
-    b.box((-12.72, G + 1.3, 6.6), (0.05, 1.4, 3.1), "glass")
-    b.box((-5.33, G + 1.6, 5.8), (0.06, 1.2, 2.6), "sign_panel")
+    b.box((-13.0, G + 1.1, 6.6), (0.5, 2.2, 3.4), "wood", solid=True, faces={"right": "prizes"})
+    b.box((-5.33, G + 1.6, 5.8), (0.06, 1.2, 2.6), "sign_panel", faces={"left": "notices"})
     b.bench(-5.7, 8.6, 2.4, along="z", y=G)
     # the lounge, east of the lobby
     for x, z in ((-2.6, 5.0), (1.0, 7.6), (4.6, 4.8)):
         b.table(x, z, 1.2, 1.2, G, top="limestone")
         for dx, f in ((-0.95, "+x"), (0.95, "-x")):
             b.chair(x + dx, z, G, f, "seat")
-    b.box((6.9, G + 0.95, 9.0), (1.9, 1.9, 0.8), "seat", solid=True)               # the drinks machine
+    b.box((6.9, G + 0.95, 9.0), (1.9, 1.9, 0.8), "seat", solid=True, faces={"front": "machine", "back": "machine"})               # the drinks machine
     b.classroom(8.1, EX - T, C1 + 0.1, Z1 - T, G, "+x", 5, 2)
     # the assembly hall: a low stage at the west, rows of seats, the back pillars
     b.wall("z", -36.0 + 0.08, Z0, C0, G + CH, "plaster", bottom=G)
@@ -581,10 +571,10 @@ def inside(b):
     for i in range(6):
         x = -27.4 + i * 1.55 + (0.5 if i > 3 else 0.0)
         for z, w in ((-10.9, 2.8), (-5.4, 5.0)):
-            b.box((x, G + 0.23, z), (0.5, 0.46, w), "seat")
-            b.box((x + 0.24, G + 0.65, z), (0.08, 0.55, w), "seat")
+            b.box((x, G + 0.23, z), (0.5, 0.46, w), "seat", faces={"right": "none"})
+            b.box((x + 0.24, G + 0.46, z), (0.08, 0.92, w), "seat", faces={"front": "none", "back": "none"})
             b.hit((x + 0.05, G + 0.45, z), (0.6, 0.9, w))
-    b.box((-35.6, G + 2.4, -7.0), (0.12, 2.6, 9.0), "seat")                        # the curtain
+    b.box((-35.6, G + 2.4, -7.0), (0.12, 2.6, 9.0), "seat", faces={"right": "curtain"})                        # the curtain
     # washrooms
     for x in (-4.9, -3.4, -1.9):
         b.box((x, G + 1.0, -7.4), (0.06, 1.9, 2.2), "limestone", solid=True)
@@ -598,7 +588,7 @@ def inside(b):
     for z in (-4.4, -2.6):
         b.table(30.4, z, 6.2, 0.8, G, top="limestone")
         for x in (28.2, 30.0, 31.8):
-            b.box((x, G + 0.98, z), (0.5, 0.42, 0.3), "iron")
+            b.box((x, G + 0.98, z), (0.5, 0.42, 0.3), "iron", faces={"front": "screen"})
     for x in (32.0, 36.0):
         b.table(x, 5.2, 1.4, 1.4, G, top="limestone")
         b.chair(x, 6.2, G, "-z", "seat")
@@ -626,7 +616,13 @@ def roofs(b):
 
 
 def build():
-    b = Hall(NAME, COLOURS, "buff_brick")
+    import oc_college as cl                # (it takes Hall from this file, so not at the top)
+    e, paint = 0.1, {"clock": cl.clock(COLOURS["limestone"][0], COLOURS["dial"][0]), "bricked": cl.bricked(COLOURS["buff_dark"][0]), "prizes": cl.prizes(COLOURS["wood"][0]),
+                     "notices": cl.notices(), "machine": cl.machine("#a8443a"), "curtain": cl.curtain(COLOURS["seat"][0]), "screen": cl.screen(),
+                     "cabinet": cl.cabinet(COLOURS["steel_sash"][0])}
+    b = cl.Painted(NAME, COLOURS, "buff_brick", seed=36, paint=paint, window="hall",
+                   indoors=[(WX + e, EX, Z0 + e, Z1 - e, 0.0, ROOF - 0.1), (TX0 + e, TX1 - e, Z1 - 0.2, TZ1 - e, 0.0, ROOF - 0.1),
+                            (-36.0 + e, -15.0 - e, -13.4 + e, Z0 + 0.2, 0.0, 5.4), (EX - 0.2, AX1 - e, AZ0 + e, AZ1 - e, 0.0, AR - 0.05)])
     shell(b)
     grounds(b)
     inside(b)

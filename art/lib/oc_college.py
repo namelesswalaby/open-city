@@ -87,11 +87,11 @@ def _speckle(c):
         r.fill(c)
         r.mottle(1.4, 1.0, 0.07)
         n = r.noise(0.07, 0.07, 1)
-        r.fill("#8a7a63", (n > 0.80) * 1.0, 0.5)
-        r.fill("#f2ead8", (n < 0.18) * 1.0, 0.5)
+        r.fill("#8a7a63", (n > 0.80) * 1.0, 0.3)
+        r.fill("#f2ead8", (n < 0.18) * 1.0, 0.3)
         for x in np.arange(0, r.mw, 1.6):
-            r.shade(r.box(x, 0, x + 0.03, r.mh), op.STAIN, 0.6)
-        r.shade(r.box(0, 0, r.mw, 0.03), op.STAIN, 0.6)
+            r.shade(r.box(x, 0, x + 0.02, r.mh), op.STAIN, 0.4)
+        r.shade(r.box(0, 0, r.mw, 0.02), op.STAIN, 0.4)
     return f
 
 
@@ -413,6 +413,67 @@ def machine(c, word="COLD"):
     return picture(1.1, 1.86, f)
 
 
+def clock(ring, face):
+    """A clock's dial with its stone rim, ten to five for good."""
+    def f(r):
+        r.fill(ring)
+        r.shade(1 - r.oval(1.0, 1.0, 0.86, 0.86), op.SOOT, 0.25)
+        r.fill("#6d675b", r.oval(1.0, 1.0, 0.86, 0.86))
+        r.fill(face, r.oval(1.0, 1.0, 0.83, 0.83))
+        for i in range(12):
+            t = math.pi * i / 6
+            s0 = 0.62 if i % 3 == 0 else 0.69
+            r.fill("#2a2d30", r.line(1 + s0 * math.sin(t), 1 + s0 * math.cos(t), 1 + 0.77 * math.sin(t), 1 + 0.77 * math.cos(t), 0.05 if i % 3 == 0 else 0.03))
+        for t, n, w in ((2 * math.pi * 50 / 60, 0.70, 0.045), (2 * math.pi * (4 + 50 / 60) / 12, 0.44, 0.065)):
+            r.fill("#1d2022", r.line(1 - 0.12 * math.sin(t), 1 - 0.12 * math.cos(t), 1 + n * math.sin(t), 1 + n * math.cos(t), w))
+        r.fill("#1d2022", r.oval(1.0, 1.0, 0.05, 0.05))
+        r.drip(0.8, 1.2, 0.18, 0.4, 0.35)
+    return picture(2.0, 2.0, f)
+
+
+def prizes(c):
+    """A glass case: cups, a plaque, a gap where one is out for cleaning."""
+    def f(r):
+        r.fill(c)
+        r.fill("#2b2420", r.box(0.12, 0.35, 3.28, 2.0))
+        for y in (0.42, 1.2):
+            r.fill(op.mix(c, "#ffffff", 0.25), r.box(0.12, y - 0.05, 3.28, y))
+            for i in range(9):
+                x = 0.35 + i * 0.34
+                if (i, y) == (5, 1.2):
+                    continue
+                g = ("#d6b04a", "#c9ccc8", "#b0743f")[(i * 2 + int(y)) % 3]
+                k = 0.10 + 0.025 * ((i * 3) % 4)
+                r.fill(g, r.oval(x, y + 0.24 + k, k, k * 1.1))
+                r.fill(g, r.box(x - 0.02, y + 0.05, x + 0.02, y + 0.26))
+                r.fill("#1d1a18", r.box(x - 0.07, y, x + 0.07, y + 0.07))
+        for i in range(1, 3):
+            r.fill(op.mix(c, "#000000", 0.2), r.box(i * 1.13 - 0.02, 0.35, i * 1.13 + 0.02, 2.0))
+        r.light(r.poly([(0.3, 0.35), (0.9, 0.35), (1.7, 2.0), (1.1, 2.0)]), "#cfe0e2", 0.18)
+    return picture(3.4, 2.2, f)
+
+
+def curtain(c):
+    """A stage curtain, its folds, the hem dark with years of floor."""
+    def f(r):
+        r.fill(c)
+        r.shade((0.5 + 0.5 * np.sin(r.X * 14 + 0.7 * np.sin(r.X * 3))) * np.ones_like(r.Y), op.NIGHT, 0.5)
+        r.light((np.clip(np.sin(r.X * 14 + 1.9), 0, 1) ** 4) * np.ones_like(r.Y), "#f0c0a0", 0.16)
+        r.shade((1 - op.ramp(r.Y, 0.0, 0.5)) * np.ones_like(r.X), op.SOOT, 0.5)
+    return picture(3.0, 2.6, f)
+
+
+def cabinet(c):
+    """A filing cabinet's drawers."""
+    def f(r):
+        r.fill(c)
+        for i in range(4):
+            r.raised(0.03, 0.04 + i * 0.34, 0.57, 0.35 + i * 0.34, 0.012)
+            r.fill("#cfd3d0", r.box(0.22, 0.24 + i * 0.34, 0.38, 0.29 + i * 0.34))
+            r.fill("#22272a", r.box(0.24, 0.15 + i * 0.34, 0.36, 0.18 + i * 0.34))
+    return picture(0.6, 1.4, f)
+
+
 def treads(c="#2a2d30", n=9):
     """Steel steps from above: each one's lit nosing, the dark under it, the grip worn bright in the middle."""
     def f(r):
@@ -604,9 +665,9 @@ class Painted(Hall):
         self.indoors, self.seed = indoors, seed
         self.sizes = {"painted": (sheet, sheet, px), "inside": (*inside, px_in)}
         self.planes, self.flats, self.stops, self.extra = [], [], [], []
-        self.window_kind = window
+        self.window_kind, self.levels = window, []
         self.rng = np.random.default_rng(seed)
-        self.steps, self.posts = True, None
+        self.steps, self.posts, self.rows = True, None, None
 
     def _m(self, r):
         """Any name is a role: paint is found by it when the building is finished."""
@@ -692,6 +753,11 @@ class Painted(Hall):
         if r[2] > y0 + 0.02:
             self.flats.append((along, at, r[0], r[1], r[2], 1, thick, material))
 
+    def floor(self, x0, x1, z0, z1, y, material, *a, **k):
+        if material != "roof":
+            self.levels.append((x0, x1, z0, z1, y))
+        super().floor(x0, x1, z0, z1, y, material, *a, **k)
+
     def _caps(self, along, at, a, b, y0, y1, thick, material):
         t = thick / 2
         for u, s in ((a, -1), (b, 1)):
@@ -727,8 +793,17 @@ class Painted(Hall):
 
     # --- cheaper furniture, the same solids ----------------------------------------------------
     def table(self, x, z, sx, sz, y, top="wood", leg="iron", high=0.74):
-        a, b = ("left", "right") if sx >= sz else ("front", "back")            # (its short edges are not drawn)
-        self.box((x, y + high - 0.03, z), (sx, 0.06, sz), top, faces={a: "none", b: "none"})
+        edge = ("left", "right", "front", "back") if self.rows else ("left", "right") if sx >= sz else ("front", "back")
+        self.box((x, y + high - 0.03, z), (sx, 0.06, sz), top, faces={k: "none" for k in edge})        # (its short edges are not drawn)
+        if self.rows:                                                           # a row in a classroom: one long panel under it
+            h0, h1 = y + 0.1, y + high
+            for t in (-1, 1):
+                if sx >= sz:
+                    self.quad([(x - sx * 0.47, h0, z + t * 0.02), (x + sx * 0.47, h0, z + t * 0.02), (x + sx * 0.47, h1, z + t * 0.02), (x - sx * 0.47, h1, z + t * 0.02)], leg, (0, 0, t), y)
+                else:
+                    self.quad([(x + t * 0.02, h0, z - sz * 0.47), (x + t * 0.02, h0, z + sz * 0.47), (x + t * 0.02, h1, z + sz * 0.47), (x + t * 0.02, h1, z - sz * 0.47)], leg, (t, 0, 0), y)
+            self.hit((x, y + high / 2, z), (sx, high, sz))
+            return
         for s in (-1, 1):                                                       # each end's legs are one thin panel
             h0, h1 = y, y + high - 0.06
             for t in (-1, 1):
@@ -752,6 +827,22 @@ class Painted(Hall):
                 u = z - s * 0.19 + t * 0.015
                 self.quad([(x - 0.21, y + 0.46, u), (x + 0.21, y + 0.46, u), (x + 0.21, y + 0.87, u), (x - 0.21, y + 0.87, u)], seat, (0, 0, t), y)
 
+    def classroom(self, x0, x1, z0, z1, y, facing, rows, cols, top="wood", seat="seat", board="chalkboard"):
+        """Hall's own, less what is under a desk or behind a board."""
+        self.rows = {"+x": "right", "-x": "left", "+z": "front", "-z": "back"}[facing]
+        super().classroom(x0, x1, z0, z1, y, facing, rows, cols, top, seat, board)
+        self.rows = None
+
+    def clock(self, c, r, depth, along="x", sides=16, rim="limestone"):
+        """A dial `depth` thick, its face looking along +z (along x) or -x (along z): one picture and a rim."""
+        t = [2 * math.pi * (i + 0.5) / sides for i in range(sides)]
+        at = (lambda u, y, d: (c[0] + u, c[1] + y, c[2] + d)) if along == "x" else (lambda u, y, d: (c[0] - d, c[1] + y, c[2] + u))
+        out = np.array((0, 0, 1.0) if along == "x" else (-1.0, 0, 0))
+        ring = [(r * math.cos(a), r * math.sin(a)) for a in t]
+        self.quad([at(u, y, depth) for u, y in ring], "clock", out)
+        for (u, y), (w, q) in zip(ring, ring[1:] + ring[:1]):
+            self.quad([at(u, y, 0), at(u, y, depth), at(w, q, depth), at(w, q, 0)], rim, np.array(at(u + w, y + q, 0)) - np.array(at(0, 0, 0)))
+
     def shelf(self, x, z, sx, sz, high, y, frame, goods=(), boards=3, front="books"):
         self.box((x, y + high / 2, z), (sx, high, sz), frame, solid=True,
                  faces={"front": front, "back": front} if sx >= sz else {"left": front, "right": front})
@@ -759,7 +850,7 @@ class Painted(Hall):
     def quad(self, pts, role, out, foot=0.0):
         """One flat face given by its corners in order, turned to look towards `out`."""
         p = np.array(pts, float)
-        n = np.cross(p[1] - p[0], p[2] - p[0])
+        n = sum(np.cross(p[i] - p[0], p[i + 1] - p[0]) for i in range(1, len(p) - 1))
         self.extra.append((p if np.dot(n, out) > 0 else p[::-1], role, foot))
 
     def bar(self, a, b, width, height, material):
@@ -778,6 +869,8 @@ class Painted(Hall):
             self.posts += 1
             if self.posts % 2 == 0:
                 return
+        if self.rows and s[1] == 0.46 and not faces:
+            faces = {self.rows: "none"}
         thin = sorted(range(3), key=lambda i: s[i])
         if seen and not faces and s[thin[1]] <= 0.17 and s[thin[2]] > 0.3:
             i = thin[2]
@@ -800,7 +893,21 @@ class Painted(Hall):
 
     def flight(self, axis, lo, hi, start, sign, y0, y1, material, run=None, ground=False, riser=0.17):
         if ground:
-            return super().flight(axis, lo, hi, start, sign, y0, y1, material, run, ground, riser)
+            keep, self.steps = self.steps, False
+            end = self.flight(axis, lo, hi, start, sign, y0, y1, material, run)
+            self.steps = keep
+            run = run or (y1 - y0) * 1.5
+            at = (lambda u, y, c: (u, y, c)) if axis == "x" else (lambda u, y, c: (c, y, u))
+            n = max(2, round((y1 - y0) / riser))
+            line = [(start, y0 - 0.1)]
+            for i in range(n):
+                u0, u1, ya, yb = start + sign * run * i / n, start + sign * run * (i + 1) / n, y0 + (y1 - y0) * i / n, y0 + (y1 - y0) * (i + 1) / n
+                line += [(u0, yb), (u1, yb)]
+                self.quad([at(u0, ya - (0.1 if i == 0 else 0), lo), at(u0, ya - (0.1 if i == 0 else 0), hi), at(u0, yb, hi), at(u0, yb, lo)], material, at(-sign, 0, 0))
+                self.quad([at(u0, yb, lo), at(u0, yb, hi), at(u1, yb, hi), at(u1, yb, lo)], material, UP)
+            for c, s in ((lo, -1), (hi, 1)):
+                self.quad([at(u, y, c) for u, y in line + [(end, y0 - 0.1)]], material, at(0, 0, s))
+            return end
         run = run or (y1 - y0) * 1.5                                           # the solid ramp, as Hall has it
         end = start + sign * run
         pts = [(start, lo), (start, hi), (end, hi), (end, lo)]
