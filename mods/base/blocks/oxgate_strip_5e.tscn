@@ -9,7 +9,10 @@
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_gas_station.glb" id="kit_gas_station"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_medical_supply.glb" id="kit_medical_supply"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_roadside_diner.glb" id="kit_roadside_diner"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_strip_mall_unit.glb" id="kit_strip_mall_unit"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_strip_mall_unit_b_painted.glb" id="kit_strip_mall_unit_b_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_strip_mall_unit_c_painted.glb" id="kit_strip_mall_unit_c_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_strip_mall_unit_d_painted.glb" id="kit_strip_mall_unit_d_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_strip_mall_unit_painted.glb" id="kit_strip_mall_unit_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/oxgate_pylon_5e.glb" id="oxgate_pylon_5e"]
 
 [node name="oxgate_strip_5e" type="Node3D"]
@@ -60,43 +63,43 @@ metadata/pad = "anchor"
 metadata/height = 6.4
 metadata/walk_in = true
 
-[node name="Bays1" parent="Buildings" instance=ExtResource("kit_strip_mall_unit")]
+[node name="Bays1" parent="Buildings" instance=ExtResource("kit_strip_mall_unit_c_painted")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 29.7, 0, -3.0)
 metadata/pad = "bays"
 metadata/height = 5.4
 metadata/walk_in = true
 
-[node name="Bays2" parent="Buildings" instance=ExtResource("kit_strip_mall_unit")]
+[node name="Bays2" parent="Buildings" instance=ExtResource("kit_strip_mall_unit_painted")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 29.7, 0, 3.0)
 metadata/pad = "bays"
 metadata/height = 5.4
 metadata/walk_in = true
 
-[node name="Bays3" parent="Buildings" instance=ExtResource("kit_strip_mall_unit")]
+[node name="Bays3" parent="Buildings" instance=ExtResource("kit_strip_mall_unit_d_painted")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 29.7, 0, 9.0)
 metadata/pad = "bays"
 metadata/height = 5.4
 metadata/walk_in = true
 
-[node name="Bays4" parent="Buildings" instance=ExtResource("kit_strip_mall_unit")]
+[node name="Bays4" parent="Buildings" instance=ExtResource("kit_strip_mall_unit_c_painted")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 29.7, 0, 15.0)
 metadata/pad = "bays"
 metadata/height = 5.4
 metadata/walk_in = true
 
-[node name="Bays5" parent="Buildings" instance=ExtResource("kit_strip_mall_unit")]
+[node name="Bays5" parent="Buildings" instance=ExtResource("kit_strip_mall_unit_painted")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 29.7, 0, 21.0)
 metadata/pad = "bays"
 metadata/height = 5.4
 metadata/walk_in = true
 
-[node name="Bays6" parent="Buildings" instance=ExtResource("kit_strip_mall_unit")]
+[node name="Bays6" parent="Buildings" instance=ExtResource("kit_strip_mall_unit_d_painted")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 29.7, 0, 27.0)
 metadata/pad = "bays"
 metadata/height = 5.4
 metadata/walk_in = true
 
-[node name="Bays7" parent="Buildings" instance=ExtResource("kit_strip_mall_unit")]
+[node name="Bays7" parent="Buildings" instance=ExtResource("kit_strip_mall_unit_b_painted")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 29.7, 0, 33.0)
 metadata/pad = "bays"
 metadata/height = 5.4

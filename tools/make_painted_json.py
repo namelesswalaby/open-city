@@ -2,7 +2,7 @@
 
     python tools/make_painted_json.py [FOLDER]      a folder of what art/painted_windows.py wrote, one .json a script
                                                     (a model it has nothing for takes the list its painter wrote, art/data/<name>_lit.json)
-    python tools/make_painted_json.py --add         no folder: what art/painted_windows.py measured stays, and every list a painter wrote is put in
+    python tools/make_painted_json.py --add         no folder: what art/painted_windows.py measured stays while it fits the picture, and every other list a painter wrote is put in
 
 Every painted model a block scene places must be there, or it fails: a building nobody listed would be dark all night. A model whose built picture is not the one its painter makes today is left out, and named: its lights would land on
 the bricks; so is one whose list was measured on a picture of another size. What the file already says of a model besides its windows (how far off its far version starts) is kept.
@@ -39,12 +39,13 @@ def fits(name, size):
 
 
 data = json.load(open(OUT, encoding="utf-8"))
+have = lambda name: data["models"].get(name, {}).get("lit", {})
 for m in [] if ADD else data["models"].values():                           # (nothing is kept from the last time: a list nobody made again is an old one)
     m.pop("lit", None)
 refused, other, n = [], [], 0
 for f in sorted(glob.glob(os.path.join(ROOT, "art", "data", "*_lit.json"))):
     for name, got in json.load(open(f, encoding="utf-8"))["models"].items():
-        if got["lit"]["windows"] and "vacant" not in name and not (ADD and "step" in data["models"].get(name, {}).get("lit", {})):
+        if got["lit"]["windows"] and "vacant" not in name and not (ADD and "step" in have(name) and fits(name, have(name)["image"])):
             data["models"].setdefault(name, {})["lit"] = {**got["lit"], "share": SHARE, "lamp": LAMP, "power": POWER}
 for f in sorted(glob.glob(os.path.join(FOLDER[0], "*.json"))) if FOLDER else []:
     if ".json." in os.path.basename(f):                     # (what the painter wrote of its own while it ran)

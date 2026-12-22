@@ -279,7 +279,10 @@ def fits(kit, painted):
 def kit_of(g):
     """The model a painting is of; any other model is itself."""
     m = re.match(r"(.+)_painted(_glass)?(_[b-z])?$", g)
-    return m.group(1) if m and has(m.group(1)) else g
+    for kit in (m.group(1), re.sub(r"_[b-z]$", "", m.group(1))) if m else ():      # (kit_strip_mall_unit_b_painted: there is no _b but the painting)
+        if has(kit):
+            return kit
+    return g
 
 
 _looks = {}
@@ -288,7 +291,7 @@ _looks = {}
 def paintings(kit):
     """Every painting of a model, usable or not (the _glass ones are Main's)."""
     if kit not in _looks:
-        _looks[kit] = [kit + t for t in ["_painted"] + ["_painted_" + c for c in "bcdefghij"] if has(kit + t)]
+        _looks[kit] = [g for g in [kit + "_painted"] + [kit + t % c for c in "bcdefghij" for t in ("_painted_%s", "_%s_painted")] if has(g) and kit_of(g) == kit]
     return _looks[kit]
 
 
