@@ -3422,7 +3422,7 @@ def build():
     main_runs = [[((i - 0.5) * CELL, (j - 0.5) * CELL) for i, j in r["run"]] for r in PLAT["main_roads"] + NORTH["main_roads"] + EAST["main_roads"] + SOUTH["main_roads"] + WEST["main_roads"] + NORTH_EAST["main_roads"]]
     line, line_notes, line_fill = ditch_line(land, natural, cut, out_ways, main_runs, squares, true_cut)
     pit, pit_ways = old_pit(land, out_ways)
-    out_ways += pit_ways + make_oxgate_south.ways()
+    out_ways += pit_ways + make_oxgate_south.ways(out_ways)
     mega_lines, mega_notes = megacorp_lines(land)
     q_line, q_notes = quarry_line(land, out_ways, line, {(c[0], c[1]): float(w["level"]) for w in ([{"level": RESERVOIR["level"], "cells": wet_cells}, hole_water]) for c in w["cells"]})
     out_ways.append(q_notes["road"])        # Stanehollow's station road (the PC's item 207)

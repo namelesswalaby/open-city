@@ -4,8 +4,8 @@
 [ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
 [ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
 [ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_fair_stand.glb" id="kit_fair_stand"]
-[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_fair_gate.glb" id="oxgate_fair_gate"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_fair_stand_painted.glb" id="kit_fair_stand_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_fair_gate_painted.glb" id="oxgate_fair_gate_painted"]
 
 [node name="oxgate_south_61_96" type="Node3D"]
 script = ExtResource("block")
@@ -24,26 +24,26 @@ color = Color(0.62, 0.59, 0.53, 1)
 
 [node name="Buildings" type="Node3D" parent="."]
 
-[node name="Gate" parent="Buildings" instance=ExtResource("oxgate_fair_gate")]
+[node name="Gate" parent="Buildings" instance=ExtResource("oxgate_fair_gate_painted")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 37, 0, 22)
 metadata/pad = "gate"
-metadata/height = 9.48
+metadata/height = 9.5
 metadata/walk_in = true
 metadata/_who = "the county; a retired teacher keeps the ticket booth"
 
-[node name="Food1" parent="Buildings" instance=ExtResource("kit_fair_stand")]
+[node name="Food1" parent="Buildings" instance=ExtResource("kit_fair_stand_painted")]
 transform = Transform3D(0.99863, 0, 0.05234, 0, 1, 0, -0.05234, 0, 0.99863, -6.5, 0, 44.4)
 metadata/pad = "food1"
 metadata/height = 3.69
 metadata/walk_in = true
 
-[node name="Food2" parent="Buildings" instance=ExtResource("kit_fair_stand")]
+[node name="Food2" parent="Buildings" instance=ExtResource("kit_fair_stand_painted")]
 transform = Transform3D(0.99939, 0, -0.0349, 0, 1, 0, 0.0349, 0, 0.99939, 5, 0, 45.2)
 metadata/pad = "food2"
 metadata/height = 3.69
 metadata/walk_in = true
 
-[node name="Food3" parent="Buildings" instance=ExtResource("kit_fair_stand")]
+[node name="Food3" parent="Buildings" instance=ExtResource("kit_fair_stand_painted")]
 transform = Transform3D(0.99619, 0, 0.08716, 0, 1, 0, -0.08716, 0, 0.99619, 17.6, 0, 43.6)
 metadata/pad = "food3"
 metadata/height = 3.69
