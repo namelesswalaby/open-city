@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
 [ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
-[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_self_storage.glb" id="oxgate_self_storage"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_self_storage_painted.glb" id="oxgate_self_storage_painted"]
 
 [node name="oxgate_edge_n3" type="Node3D"]
 script = ExtResource("block")
@@ -27,7 +27,7 @@ color = Color(0.62, 0.59, 0.53, 1)
 
 [node name="Buildings" type="Node3D" parent="."]
 
-[node name="Storage" parent="Buildings" instance=ExtResource("oxgate_self_storage")]
+[node name="Storage" parent="Buildings" instance=ExtResource("oxgate_self_storage_painted")]
 transform = Transform3D(0.99756, 0, -0.06976, 0, 1, 0, 0.06976, 0, 0.99756, 9.0, 0, -3.0)
 metadata/pad = "storage"
 metadata/height = 4.4

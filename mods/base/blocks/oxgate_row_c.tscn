@@ -3,13 +3,13 @@
 [ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
 [ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
 [ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
-[ext_resource type="Script" path="res://core/blocks/night_glass.gd" id="night_glass"]
 [ext_resource type="PackedScene" path="res://mods/base/models/oxgate_gate_derelict.glb" id="oxgate_gate_derelict"]
 [ext_resource type="PackedScene" path="res://mods/base/models/oxgate_gate_new.glb" id="oxgate_gate_new"]
 [ext_resource type="PackedScene" path="res://mods/base/models/oxgate_gate_old.glb" id="oxgate_gate_old"]
-[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_house_derelict.glb" id="oxgate_house_derelict"]
-[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_house_new.glb" id="oxgate_house_new"]
-[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_house_old.glb" id="oxgate_house_old"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_house_derelict_painted.glb" id="oxgate_house_derelict_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_house_new_painted_c.glb" id="oxgate_house_new_painted_c"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_house_old_painted.glb" id="oxgate_house_old_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_house_old_painted_c.glb" id="oxgate_house_old_painted_c"]
 [ext_resource type="PackedScene" path="res://mods/base/models/oxgate_rails.glb" id="oxgate_rails"]
 [ext_resource type="PackedScene" path="res://mods/base/models/oxgate_shed_derelict.glb" id="oxgate_shed_derelict"]
 [ext_resource type="PackedScene" path="res://mods/base/models/oxgate_shed_new.glb" id="oxgate_shed_new"]
@@ -24,44 +24,26 @@ metadata/_about = "Oxgate's Street: four houses of brick and weatherboard facing
 
 [node name="Buildings" type="Node3D" parent="."]
 
-[node name="House1" parent="Buildings" instance=ExtResource("oxgate_house_new")]
+[node name="House1" parent="Buildings" instance=ExtResource("oxgate_house_new_painted_c")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -27.0, 0, -36.0)
 metadata/pad = "oxgate"
 metadata/height = 9.5
 
-[node name="NightGlass" type="Node3D" parent="Buildings/House1"]
-script = ExtResource("night_glass")
-target = NodePath("..")
-share = 0.4
-by_world = true
-
-[node name="House2" parent="Buildings" instance=ExtResource("oxgate_house_old")]
+[node name="House2" parent="Buildings" instance=ExtResource("oxgate_house_old_painted")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -9.0, 0, -36.0)
 metadata/pad = "oxgate"
 metadata/height = 9.5
 
-[node name="NightGlass" type="Node3D" parent="Buildings/House2"]
-script = ExtResource("night_glass")
-target = NodePath("..")
-share = 0.4
-by_world = true
-
-[node name="House3" parent="Buildings" instance=ExtResource("oxgate_house_derelict")]
+[node name="House3" parent="Buildings" instance=ExtResource("oxgate_house_derelict_painted")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 9.0, 0, -36.0)
 metadata/pad = "oxgate"
 metadata/walk_in = true
 metadata/height = 9.5
 
-[node name="House4" parent="Buildings" instance=ExtResource("oxgate_house_old")]
+[node name="House4" parent="Buildings" instance=ExtResource("oxgate_house_old_painted_c")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 27.0, 0, -36.0)
 metadata/pad = "oxgate"
 metadata/height = 9.5
-
-[node name="NightGlass" type="Node3D" parent="Buildings/House4"]
-script = ExtResource("night_glass")
-target = NodePath("..")
-share = 0.4
-by_world = true
 
 [node name="Yards" type="Node3D" parent="."]
 

@@ -60,6 +60,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import oxgate_painted                                       # noqa: E402  (the painted buildings: every scene goes through it)
 OUT = os.path.join(HERE, "..", "mods", "base", "blocks")
 CELL = 100.0
 INSIDE = 48.5               # nothing stands farther from a square's middle than this, where its neighbour is open land
@@ -313,7 +314,7 @@ def write(key):
                 'metadata/pad = "%s"' % label.lower(), 'metadata/height = %s' % S.get("far", {}).get(label, (MODELS[model][3],))[0], 'metadata/walk_in = true'])
         out += ['metadata/far_color = "%s"' % S["far"][label][1]] if label in S.get("far", {}) else []
         out += ['']
-    open(os.path.join(OUT, nm + ".tscn"), "w", encoding="utf-8", newline="\n").write("\n".join(out))
+    open(os.path.join(OUT, nm + ".tscn"), "w", encoding="utf-8", newline="\n").write(oxgate_painted.dress(nm, "\n".join(out)))
     return nm
 
 

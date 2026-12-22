@@ -1,0 +1,35 @@
+{
+  "bytes": 500480,
+  "triangles_drawn": 504,
+  "surfaces_drawn": 2,
+  "triangles_solid": 936,
+  "vertices_drawn": 1008,
+  "images": [
+    {
+      "size": [
+        1024,
+        1856
+      ],
+      "png_bytes": 403526,
+      "video_memory_rgba8_kb": 9899,
+      "video_memory_bc1_kb": 1237
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "kit_medical_offices_painted",
+  "file": "mods/base/models/kit_medical_offices_painted.glb",
+  "blender": "5.3.0",
+  "notes": "Two-storey medical offices, painted: porches front and back, the waiting room with its desk, seats and planters. One role, `painted`, in its own colours: not for a block to tint. The rooms are a part of their own, `inside`. Same solid shape as kit_medical_offices."
+}

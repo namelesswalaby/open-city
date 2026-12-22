@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
 [ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_garage_clear.glb" id="kit_garage_clear"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_used_car_office.glb" id="kit_used_car_office"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_used_car_office_painted.glb" id="kit_used_car_office_painted"]
 
 [node name="oxgate_edge_s1" type="Node3D"]
 script = ExtResource("block")
@@ -22,7 +22,7 @@ color = Color(0.62, 0.59, 0.53, 1)
 
 [node name="Buildings" type="Node3D" parent="."]
 
-[node name="Office" parent="Buildings" instance=ExtResource("kit_used_car_office")]
+[node name="Office" parent="Buildings" instance=ExtResource("kit_used_car_office_painted")]
 transform = Transform3D(0.17365, 0, 0.98481, 0, 1, 0, -0.98481, 0, 0.17365, -8.0, 0, -12.0)
 metadata/pad = "office"
 metadata/height = 5.0

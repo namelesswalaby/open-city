@@ -1,0 +1,47 @@
+{
+  "bytes": 435520,
+  "triangles_drawn": 1490,
+  "surfaces_drawn": 3,
+  "triangles_solid": 948,
+  "vertices_drawn": 2964,
+  "images": [
+    {
+      "size": [
+        1024,
+        1088
+      ],
+      "png_bytes": 252399,
+      "video_memory_rgba8_kb": 5803,
+      "video_memory_bc1_kb": 725
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ],
+    "wall": [
+      0.791,
+      0.716,
+      0.552
+    ]
+  },
+  "model": "oxgate_boat_caravan_sales",
+  "file": "mods/base/models/oxgate_boat_caravan_sales.glb",
+  "blender": "5.3.0",
+  "notes": "Oxgate's boat and caravan lot, 1971: 15.8 x 16.8 m of gravel, a shop under a roof tipped up to 4.5 m with its sign to 5.3 m, an open rigging bay, a runabout and a skiff on trailers, and two lived-in caravans behind with an awning and a table. Step free: a front door 1.45 x 2.30 m and a back door 1.20 x 2.20 m. The caravans are shut. One image, 1024 across, painted by the script; the ribbed walls are the role `wall`, for the game to tint. The shop's room is a part of its own, `inside`.",
+  "size_m": [
+    15.82,
+    16.8,
+    5.29
+  ],
+  "triangles_outside": 1330,
+  "triangles_inside": 160
+}

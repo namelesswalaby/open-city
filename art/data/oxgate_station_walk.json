@@ -1,0 +1,73 @@
+{
+  "model": "oxgate_station_walk",
+  "file": "mods/base/models/oxgate_station_walk.glb",
+  "bytes": 125748,
+  "blender": "5.3.0",
+  "built": "2026-12-22",
+  "build_seconds": 0.09,
+  "triangles": 2188,
+  "size_m": [
+    5.6,
+    16.625,
+    4.69
+  ],
+  "roles": [
+    "brass",
+    "brick_depot",
+    "bulb_warm",
+    "clock_face",
+    "concrete",
+    "glass",
+    "iron_green",
+    "limestone",
+    "paver_walk",
+    "sign_panel",
+    "slate_roof",
+    "tactile_yellow",
+    "timber_oak"
+  ],
+  "notes": "Oxgate Union Station north car park covered passenger walkway and taxi drop-off shelter (oxgate_station_walk, asymmetrical 6.1 x 16.3 m footprint, +Z taxi and bus turning loop front, -Z station platform): step-free 15.8 m brick-paved promenade with yellow tactile warning strips, west car-park brick-and-limestone splash wall with glazed windscreens and 2.20 m mid-walk entry gap, open east cast-iron colonnade, and a flared front-east enclosed glass waiting alcove with oak bench, timetable sign_panel, and projecting brass depot bracket clock under a dark-slate gable canopy roof with warm hanging globe lamps and portal sign_panel headers. Solid collider: solid-colonly.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_station_walk",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1492,
+      "roles": [
+        "concrete",
+        "paver_walk",
+        "tactile_yellow",
+        "limestone",
+        "iron_green",
+        "brick_depot",
+        "glass",
+        "timber_oak",
+        "sign_panel",
+        "brass",
+        "clock_face",
+        "slate_roof",
+        "bulb_warm"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 696,
+      "roles": [
+        "brick_depot"
+      ]
+    }
+  ]
+}

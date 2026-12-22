@@ -2,8 +2,9 @@
 
 [ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
 [ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_house_frame.glb" id="kit_house_frame"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_ranch_house.glb" id="kit_ranch_house"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_house_frame_painted.glb" id="kit_house_frame_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_ranch_house_painted.glb" id="kit_ranch_house_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_ranch_house_painted_b.glb" id="kit_ranch_house_painted_b"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_yard_sale.glb" id="kit_yard_sale"]
 
 [node name="oxgate_edge_e3" type="Node3D"]
@@ -53,19 +54,19 @@ color = Color(0.62, 0.59, 0.53, 1)
 
 [node name="Buildings" type="Node3D" parent="."]
 
-[node name="RanchNorth" parent="Buildings" instance=ExtResource("kit_ranch_house")]
+[node name="RanchNorth" parent="Buildings" instance=ExtResource("kit_ranch_house_painted")]
 transform = Transform3D(0.96593, 0, 0.25882, 0, 1, 0, -0.25882, 0, 0.96593, -20.0, 0, -24.0)
 metadata/pad = "ranchnorth"
 metadata/height = 6.3
 metadata/walk_in = true
 
-[node name="RanchSouth" parent="Buildings" instance=ExtResource("kit_ranch_house")]
+[node name="RanchSouth" parent="Buildings" instance=ExtResource("kit_ranch_house_painted_b")]
 transform = Transform3D(-0.99027, 0, 0.13917, 0, 1, 0, -0.13917, 0, -0.99027, -14.0, 0, 25.0)
 metadata/pad = "ranchsouth"
 metadata/height = 6.3
 metadata/walk_in = true
 
-[node name="Frame" parent="Buildings" instance=ExtResource("kit_house_frame")]
+[node name="Frame" parent="Buildings" instance=ExtResource("kit_house_frame_painted")]
 transform = Transform3D(0.10453, 0, -0.99452, 0, 1, 0, 0.99452, 0, 0.10453, 34.0, 0, 2.0)
 metadata/pad = "frame"
 metadata/height = 5.7

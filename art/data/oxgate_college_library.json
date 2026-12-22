@@ -1,0 +1,74 @@
+{
+  "bytes": 1067664,
+  "triangles_drawn": 5223,
+  "surfaces_drawn": 4,
+  "triangles_solid": 2188,
+  "vertices_drawn": 10477,
+  "images": [
+    {
+      "size": [
+        1024,
+        1280
+      ],
+      "png_bytes": 299132,
+      "video_memory_rgba8_kb": 6827,
+      "video_memory_bc1_kb": 853
+    },
+    {
+      "size": [
+        1024,
+        1024
+      ],
+      "png_bytes": 194235,
+      "video_memory_rgba8_kb": 5461,
+      "video_memory_bc1_kb": 683
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ],
+    "glass": [
+      1,
+      1,
+      1
+    ],
+    "inside": [
+      1,
+      1,
+      1
+    ],
+    "lamp": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_college_library",
+  "file": "mods/base/models/oxgate_college_library.glb",
+  "blender": "5.3.0",
+  "notes": "Oxgate's second college, the library and student hall. 60 x 34 m, two storeys. The library, 1973: a concrete upper floor held out over a brick and glass ground floor, a brick stair tower 12 m high, a light well under a skylight, stacks and tables on both floors. The student hall, 1997: a green metal roof with its ridge off the middle, a gallery, a kitchen counter, a terrace. Ways in on +Z: a 2.8 m door to the library, 2.0 and 1.9 m doors to the hall; the two join on both floors. Stairs in the tower and from the hall to the gallery (drawn as steps, solid as ramps). Blank sign boards (sign_panel).",
+  "size_m": [
+    60.05,
+    33.55,
+    13.75
+  ],
+  "nodes": {
+    "oxgate_college_library": {
+      "triangles": 2090,
+      "surfaces": 2
+    },
+    "oxgate_college_library_inside": {
+      "triangles": 3133,
+      "surfaces": 2
+    }
+  }
+}

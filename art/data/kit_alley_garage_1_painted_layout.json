@@ -1,0 +1,12 @@
+{"size": [512, 768], "pieces": [
+{"name": "front", "rect": [8, 8, 232, 253], "wrap": false, "metres": [3.6, 3.92]},
+{"name": "back", "rect": [256, 8, 154, 168], "wrap": false, "metres": [3.6, 3.92]},
+{"name": "east side", "rect": [8, 280, 320, 135], "wrap": false, "metres": [6.5, 2.75]},
+{"name": "west side", "rect": [8, 432, 240, 102], "wrap": false, "metres": [6.5, 2.75]},
+{"name": "roof west", "rect": [264, 432, 240, 89], "wrap": false, "metres": [6.98, 2.493]},
+{"name": "roof east", "rect": [264, 544, 240, 89], "wrap": false, "metres": [6.98, 2.493]},
+{"name": "under the roof", "rect": [8, 552, 48, 48], "wrap": false, "metres": [1.5, 1.5]},
+{"name": "plain trim", "rect": [72, 552, 14, 14], "wrap": false, "metres": [0.5, 0.5]},
+{"name": "plain roof", "rect": [104, 552, 14, 14], "wrap": false, "metres": [0.5, 0.5]},
+{"name": "plain concrete", "rect": [136, 552, 14, 14], "wrap": false, "metres": [0.5, 0.5]}
+]}

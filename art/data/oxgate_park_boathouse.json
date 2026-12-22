@@ -1,0 +1,47 @@
+{
+  "bytes": 426792,
+  "triangles_drawn": 1014,
+  "surfaces_drawn": 3,
+  "triangles_solid": 648,
+  "vertices_drawn": 2036,
+  "images": [
+    {
+      "size": [
+        1024,
+        1216
+      ],
+      "png_bytes": 300092,
+      "video_memory_rgba8_kb": 6485,
+      "video_memory_bc1_kb": 811
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ],
+    "wall": [
+      0.624,
+      0.672,
+      0.552
+    ]
+  },
+  "model": "oxgate_park_boathouse",
+  "file": "mods/base/models/oxgate_park_boathouse.glb",
+  "blender": "5.3.0",
+  "notes": "Oxgate's park boathouse, 1926 and 1958: 17.4 x 15.9 m, a boat hall with its ridge at 5.78 m and a flat ice cream wing. Double doors to the park, 1.70 x 2.35 m, a way 3.40 x 2.75 m to the dock, a way through to the wing and a door behind it, all on one floor with no gap between its pieces. One image, 1024 across, painted by the script; the boards of the hall are the role `wall`, for the game to tint. The rooms are a part of their own, `inside`.",
+  "size_m": [
+    17.48,
+    15.86,
+    6.96
+  ],
+  "triangles_outside": 758,
+  "triangles_inside": 256
+}

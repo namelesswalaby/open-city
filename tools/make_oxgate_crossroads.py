@@ -19,6 +19,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import oxgate_painted                                       # noqa: E402  (the painted buildings: every scene goes through it)
 import plan_oxgate_crossroads as C                          # noqa: E402  (the drawing: STRIP, HWY_X, W_HWY)
 
 OUT = os.path.join(HERE, "..", "mods", "base", "blocks")
@@ -395,7 +396,7 @@ def write_center(row, side):
                 'transform = ' + (FACE_E if cx > center(row, side)[1][0] else FACE_W).replace(", 0, %s)", ", 0.3, %s)") % (round(cx, 2), round(cz, 2)),
                 'script = ExtResource("spawn")', 'thing = "%s"' % kind, 'use_color = true', 'color = %s' % colour, '']
     path = os.path.join(OUT, nm + ".tscn")
-    open(path, "w", encoding="utf-8", newline="\n").write("\n".join(out))
+    open(path, "w", encoding="utf-8", newline="\n").write(oxgate_painted.dress(nm, "\n".join(out)))
     print("OXGATE_STRIP: wrote %s (%s: %s)" % (os.path.relpath(path, os.path.join(HERE, "..")), spec["title"],
           ", ".join("%s%s" % (b[0], " x%d" % b[5] if b[5] > 1 else "") for b in builds)))
 
@@ -512,7 +513,7 @@ def write(row, side):
                 'transform = ' + (FACE_E if (i + row // 100) % 2 else FACE_W).replace(", 0, %s)", ", 0.3, %s)") % (round(cx, 2), round(cz, 2)),
                 'script = ExtResource("spawn")', 'thing = "%s"' % kind, 'use_color = true', 'color = %s' % colour, '']
     path = os.path.join(OUT, nm + ".tscn")
-    open(path, "w", encoding="utf-8", newline="\n").write("\n".join(out))
+    open(path, "w", encoding="utf-8", newline="\n").write(oxgate_painted.dress(nm, "\n".join(out)))
     print("OXGATE_STRIP: wrote %s (the %s)" % (os.path.relpath(path, os.path.join(HERE, "..")), name))
 
 
@@ -569,8 +570,7 @@ def dressed():
     good = True
     for (row, side), table in DRESS.items():
         for label, (model, suffix, _) in table.items():
-            use = 'instance=ExtResource("%s")' % model
-            where = [os.path.basename(f)[:-5] for f in sorted(glob.glob(os.path.join(OUT, "*.tscn"))) for _ in range(open(f, encoding="utf-8").read().count(use))]
+            where = [os.path.basename(f)[:-5] for f in sorted(glob.glob(os.path.join(OUT, "*.tscn"))) for g in re.findall(r'instance=ExtResource\("([^"]+)"\)', open(f, encoding="utf-8").read()) if oxgate_painted.kit_of(g) == model]
             text = open(os.path.join(OUT, block_name(row, side) + ".tscn"), encoding="utf-8").read()
             at = {n: t for n, t in re.findall(r'\[node name="(%s(?:%s)?)" parent="Buildings"[^\n]*\ntransform = ([^\n]*)' % (label, suffix), text)}
             one = where == [block_name(row, side)] and len(at) == 2 and len(set(at.values())) == 1
@@ -581,7 +581,8 @@ def dressed():
 
 def lit_at_night():
     """Each NIGHT_LIT light on a node its scene has, whose model has a material of that role (the glTF names its
-    materials in its JSON chunk): a light on nothing would leave the sign as dark as before, and say nothing."""
+    materials in its JSON chunk): a light on nothing would leave the sign as dark as before, and say nothing. A painted
+    sign has no such role: it is lit by a night picture inside its model instead (item 819), and that must be there."""
     import re
     good = True
     for (row, side), table in NIGHT_LIT.items():
@@ -590,7 +591,9 @@ def lit_at_night():
             m = re.search(r'\[node name="%s" parent="Buildings" instance=ExtResource\("([^"]+)"\)\]' % node, text)
             glb = os.path.join(HERE, "..", "mods", "base", "models", (m.group(1) if m else "") + ".glb")
             has = bool(m) and os.path.exists(glb) and ('"name":"%s"' % role).encode() in open(glb, "rb").read()
-            lit = ('parent="Buildings/%s"' % node) in text and has
+            own = bool(m) and os.path.exists(glb) and b'"emissiveTexture"' in open(glb, "rb").read()
+            lit = ('parent="Buildings/%s"' % node) in text and has or own
+            role = "own night picture" if own and not has else role
             print("  %s's %s lit at night by its %s: %s" % (block_name(row, side), node, role, "yes" if lit else "NO (no such node, model or role)"))
             good = good and lit
     return good

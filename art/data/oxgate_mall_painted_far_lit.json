@@ -1,0 +1,15 @@
+{
+  "models": {
+    "oxgate_mall_painted_far": {
+      "lit": {
+        "image": [1024, 4032],
+        "share": 0.6,
+        "lamp": "#ffd08a",
+        "power": 1.4,
+        "windows": [
+          [345, 3593, 631, 3663]
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "bytes": 397936,
+  "triangles_drawn": 1006,
+  "surfaces_drawn": 3,
+  "triangles_solid": 636,
+  "vertices_drawn": 2006,
+  "images": [
+    {
+      "size": [
+        1024,
+        960
+      ],
+      "png_bytes": 273049,
+      "video_memory_rgba8_kb": 5120,
+      "video_memory_bc1_kb": 640
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ],
+    "wall": [
+      0.156,
+      0.04,
+      0.025
+    ]
+  },
+  "model": "oxgate_main_bar",
+  "file": "mods/base/models/oxgate_main_bar.glb",
+  "blender": "5.3.0",
+  "notes": "Oxgate's bar on Main Street East, 1936: 11.8 x 13.5 m, its front 5.2 m over the bar and 4.6 m over the porch. Step free: a door 1.42 x 2.30 m at the back of a corner porch, a clear way through, a yard door 1.25 x 2.24 m. A bar with stools, two booths, a jukebox. One image, 1024 across, painted by the script; the brick is the role `wall`, for the game to tint. The room is a part of its own, `inside`.",
+  "size_m": [
+    11.78,
+    13.53,
+    5.32
+  ],
+  "triangles_outside": 592,
+  "triangles_inside": 414
+}

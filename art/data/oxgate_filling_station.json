@@ -1,0 +1,47 @@
+{
+  "bytes": 401256,
+  "triangles_drawn": 1019,
+  "surfaces_drawn": 3,
+  "triangles_solid": 612,
+  "vertices_drawn": 2011,
+  "images": [
+    {
+      "size": [
+        1024,
+        1152
+      ],
+      "png_bytes": 277379,
+      "video_memory_rgba8_kb": 6144,
+      "video_memory_bc1_kb": 768
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ],
+    "wall": [
+      0.392,
+      0.195,
+      0.107
+    ]
+  },
+  "model": "oxgate_filling_station",
+  "file": "mods/base/models/oxgate_filling_station.glb",
+  "blender": "5.3.0",
+  "notes": "Oxgate's filling station, 1958: 22.6 x 14.6 m over all, a lube bay 4.7 m tall with its 3.60 x 3.32 m door up, an enamel and glass office 4.1 m tall, a canopy with 4.44 m clear over two pumps, and a round sign to 7.1 m. Step free: a front door 1.30 x 2.28 m, a back door 1.25 x 2.22 m and a way through to the bay 1.25 x 2.25 m. One image, 1024 across, painted by the script; the brick is the role `wall`, for the game to tint. The two rooms are a part of their own, `inside`.",
+  "size_m": [
+    23.177,
+    15.25,
+    7.107
+  ],
+  "triangles_outside": 671,
+  "triangles_inside": 348
+}

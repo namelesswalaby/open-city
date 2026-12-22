@@ -1,0 +1,47 @@
+{
+  "model": "park_crate",
+  "file": "mods/base/models/park_crate.glb",
+  "bytes": 29748,
+  "blender": "5.3.0",
+  "built": "2026-12-22",
+  "build_seconds": 0.08,
+  "triangles": 444,
+  "size_m": [
+    1.631,
+    1.116,
+    1.1
+  ],
+  "roles": [
+    "dark",
+    "label",
+    "mark",
+    "metal",
+    "wood",
+    "wood_dark",
+    "wood_light"
+  ],
+  "notes": "Heavy slatted ride-machinery shipping crate (1.63 x 1.06 x 1.10 m, single loose piece grounded on three uneven forklift skids at Z = 0). Pine board crate with outer battens, asymmetric single diagonal braces, steel banding straps, corner iron brackets, manifest card, orange customs tag, and one pried top plank showing a dark gap inside.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "park_crate",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 444,
+      "roles": [
+        "wood_dark",
+        "wood",
+        "dark",
+        "wood_light",
+        "metal",
+        "label",
+        "mark"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{"size": [1024, 640], "pieces": [
+{"name": "front", "rect": [296, 8, 400, 280], "wrap": false, "metres": [8.0, 5.6]},
+{"name": "back", "rect": [296, 304, 330, 231], "wrap": false, "metres": [8.0, 5.6]},
+{"name": "west end", "rect": [8, 8, 270, 306], "wrap": false, "metres": [7.0, 7.94]},
+{"name": "east end", "rect": [712, 8, 230, 261], "wrap": false, "metres": [7.0, 7.94]},
+{"name": "roof", "rect": [648, 304, 320, 170], "wrap": false, "metres": [8.5, 4.5]},
+{"name": "chimney", "rect": [8, 336, 50, 100], "wrap": false, "metres": [1.0, 2.0]},
+{"name": "step", "rect": [160, 336, 60, 16], "wrap": false, "metres": [1.5, 0.4]},
+{"name": "plain trim", "rect": [984, 8, 14, 14], "wrap": false, "metres": [0.5, 0.5]},
+{"name": "plain under", "rect": [984, 40, 14, 14], "wrap": false, "metres": [0.5, 0.5]},
+{"name": "plain dark", "rect": [984, 72, 14, 14], "wrap": false, "metres": [0.5, 0.5]},
+{"name": "plain wood", "rect": [984, 104, 14, 14], "wrap": false, "metres": [0.5, 0.5]},
+{"name": "plain iron", "rect": [984, 136, 14, 14], "wrap": false, "metres": [0.5, 0.5]},
+{"name": "plain soot", "rect": [984, 168, 14, 14], "wrap": false, "metres": [0.5, 0.5]},
+{"name": "plain leaf", "rect": [984, 200, 14, 14], "wrap": false, "metres": [0.5, 0.5]},
+{"name": "worm cooler", "rect": [80, 336, 64, 40], "wrap": false, "metres": [0.95, 0.6]}
+]}

@@ -1,0 +1,47 @@
+{
+  "bytes": 394160,
+  "triangles_drawn": 1230,
+  "surfaces_drawn": 3,
+  "triangles_solid": 624,
+  "vertices_drawn": 2452,
+  "images": [
+    {
+      "size": [
+        1024,
+        960
+      ],
+      "png_bytes": 250769,
+      "video_memory_rgba8_kb": 5120,
+      "video_memory_bc1_kb": 640
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ],
+    "wall": [
+      0.275,
+      0.056,
+      0.034
+    ]
+  },
+  "model": "oxgate_housing_office",
+  "file": "mods/base/models/oxgate_housing_office.glb",
+  "blender": "5.3.0",
+  "notes": "Beepis's housing office, 1923: 22.4 x 14 m, two floors and a stepped corner of 8.7 m, a workshop of 4.4 m. A step-free double door 1.7 x 2.4 m under a porch, a yard door, a bay for a van 3.2 x 3.1 m. A rent counter, a stair whose last step meets the landing at 3.9 m, a ledger room, a workshop. One image, 1024 across, painted by the script; the brick is the role `wall`, for the game to tint. The rooms are a part of their own, `inside`.",
+  "size_m": [
+    22.51,
+    15.04,
+    8.665
+  ],
+  "triangles_outside": 484,
+  "triangles_inside": 746
+}

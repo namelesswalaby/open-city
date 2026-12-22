@@ -1,0 +1,35 @@
+{
+  "bytes": 224660,
+  "triangles_drawn": 416,
+  "surfaces_drawn": 2,
+  "triangles_solid": 820,
+  "vertices_drawn": 832,
+  "images": [
+    {
+      "size": [
+        1024,
+        512
+      ],
+      "png_bytes": 141330,
+      "video_memory_rgba8_kb": 2731,
+      "video_memory_bc1_kb": 341
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "kit_cape_cod_painted",
+  "file": "mods/base/models/kit_cape_cod_painted.glb",
+  "blender": "5.3.0",
+  "notes": "The painted Cape Cod. One role, `painted`, in its own colours: not for a block to tint. The rooms are a part of their own, `inside`. Same solid shape as kit_cape_cod, and 6 things left outside."
+}
