@@ -2,6 +2,7 @@
 
     python tools/make_painted_json.py [FOLDER]      a folder of what art/painted_windows.py wrote, one .json a script
                                                     (a model it has nothing for takes the list its painter wrote, art/data/<name>_lit.json)
+    python tools/make_painted_json.py --add         no folder: what art/painted_windows.py measured stays, and every list a painter wrote is put in
 
 Every painted model a block scene places must be there, or it fails: a building nobody listed would be dark all night. A model whose built picture is not the one its painter makes today is left out, and named: its lights would land on
 the bricks; so is one whose list was measured on a picture of another size. What the file already says of a model besides its windows (how far off its far version starts) is kept.
@@ -16,6 +17,9 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "mods", "base", "painted.json")
 SHARE, LAMP, POWER = 0.6, "#ffd08a", 1.4                    # how many windows are lit on a full night, by what, how bright
+DARK = ("vacant", "kit_shed_", "kit_garage_")               # nobody is in at night, so no windows is no fault: a shop to let, a shed, a garage
+ADD = "--add" in sys.argv
+FOLDER = [a for a in sys.argv[1:] if a != "--add"]
 
 def pictures(name):
     """The sizes of the pictures inside a model."""
@@ -35,14 +39,14 @@ def fits(name, size):
 
 
 data = json.load(open(OUT, encoding="utf-8"))
-for m in data["models"].values():                           # (nothing is kept from the last time: a list nobody made again is an old one)
+for m in [] if ADD else data["models"].values():                           # (nothing is kept from the last time: a list nobody made again is an old one)
     m.pop("lit", None)
 refused, other, n = [], [], 0
 for f in sorted(glob.glob(os.path.join(ROOT, "art", "data", "*_lit.json"))):
     for name, got in json.load(open(f, encoding="utf-8"))["models"].items():
-        if got["lit"]["windows"] and "vacant" not in name:
+        if got["lit"]["windows"] and "vacant" not in name and not (ADD and "step" in data["models"].get(name, {}).get("lit", {})):
             data["models"].setdefault(name, {})["lit"] = {**got["lit"], "share": SHARE, "lamp": LAMP, "power": POWER}
-for f in sorted(glob.glob(os.path.join(sys.argv[1], "*.json"))) if len(sys.argv) > 1 else []:
+for f in sorted(glob.glob(os.path.join(FOLDER[0], "*.json"))) if FOLDER else []:
     if ".json." in os.path.basename(f):                     # (what the painter wrote of its own while it ran)
         continue
     for name, got in json.load(open(f)).items():
@@ -61,7 +65,7 @@ for name, m in data["models"].items():
 data["models"] = {k: v for k, v in data["models"].items() if v}
 placed = set()
 for f in glob.glob(os.path.join(ROOT, "mods", "base", "blocks", "*.tscn")):
-    placed |= {g for g in re.findall(r"models/(\w+_painted\w*)\.glb", open(f, encoding="utf-8").read()) if "vacant" not in g}
+    placed |= {g for g in re.findall(r"models/(\w+_painted\w*)\.glb", open(f, encoding="utf-8").read()) if not any(d in g for d in DARK)}
 dark = sorted(g for g in placed if "lit" not in data["models"].get(g, {}))
 if refused or dark or not n:
     print("PAINTED WINDOWS: FAIL, nothing written: %d models found; pictures that are not the built ones: %s; placed in a block with no windows: %s" % (n, ", ".join(refused) or "none", ", ".join(dark) or "none"))

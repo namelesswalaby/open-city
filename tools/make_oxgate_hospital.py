@@ -22,6 +22,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import oxgate_painted                                       # noqa: E402  (the painted buildings: every scene goes through it)
 sys.dont_write_bytecode = True
 import plan_oxgate_crossroads as C                          # noqa: E402  (the drawing)
 
@@ -457,7 +458,7 @@ def write_square(sb, i, j, builds, paint, lines, cars):
                 'transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, %s, 0.3, %s)' % (round(x - mx, 2), round(z - mz, 2)),
                 'script = ExtResource("spawn")', 'thing = "%s"' % kind, 'use_color = true', 'color = %s' % colour, '']
     path = os.path.join(OUT, nm + ".tscn")
-    open(path, "w", encoding="utf-8", newline="\n").write("\n".join(out))
+    open(path, "w", encoding="utf-8", newline="\n").write(oxgate_painted.dress(nm, "\n".join(out)))
     return nm, len(here_b), k + len(here_l), len(here_c)
 
 
