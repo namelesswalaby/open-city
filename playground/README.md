@@ -45,3 +45,9 @@ Both runs started asleep and moved all 161 on both peers. This is one passing sa
 The two-peer proofs now check settled position and rotation, the fall on the guest after cutting, the seat between the rails at deck height, and rise on both peers. Fault switches are `--stock --offset`, `--stock --rotate`, `--ride --derail`, `--ride --below`, and `--ride --ground`. Each must fail. The burst compares against separate starting transforms and checks settled layouts first. Use `--burst --stale` to displace a guest crate or `--burst --frames` for per-frame CSVs in the ignored test directory.
 
 Use `--motion` for the two launches without timing. The `--frozen` and `--stale` controls must fail even when 161 pieces are present.
+
+### Counterweight throw
+
+Fly out to the clear south apron beyond the seats. Aim down at empty ground and press **1** for a crate, **Shift 1** for a tyre or **Alt 1** for a rider seat. The tool fetches a timber, tube, concrete counterweight and load from undisturbed piles. Watch them leave the piles. E boards the seat. L drops the weight. The catch opens on the upswing and lets the load keep its velocity. E exits, P packs your build. A missing ingredient has to be returned first.
+
+Use `--throw` for all three loads on both peers. Add `--fault` to leave the catch armed.

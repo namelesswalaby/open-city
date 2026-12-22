@@ -15,7 +15,8 @@ var hoop := TorusMesh.new()
 var hud := Label.new()
 var note := "Pick up a beam and park it overhead."
 var args := OS.get_cmdline_user_args()
-var testing := "--swing" in args or "--stock" in args or "--ride" in args or "--burst" in args or "--motion" in args
+var rigs := preload("res://playground/rigs.gd").new()
+var testing := rigs.demo or "--swing" in args or "--stock" in args or "--ride" in args or "--burst" in args or "--motion" in args
 var scraps := {}
 var spares := {}
 var pending: Array[int] = []
@@ -62,6 +63,8 @@ func _ready():
 	hoop.material = mat
 	# A flat apron has no occluders.
 	get_viewport().use_occlusion_culling = false
+	rigs.name = "Tools"
+	add_child(rigs)
 	add_child(players)
 	eye.name = str(multiplayer.get_unique_id())
 	players.add_child(eye)
@@ -120,7 +123,9 @@ func _ready():
 		set_physics_process(false)
 		set_process_unhandled_input(false)
 	elif testing:
-		if "--motion" in args:
+		if rigs.demo:
+			rigs.run.call_deferred()
+		elif "--motion" in args:
 			motion_check.call_deferred()
 		elif "--burst" in args:
 			burst_check.call_deferred()
@@ -160,7 +165,7 @@ func _physics_process(dt):
 	if multiplayer.is_server():
 		for id in riders.keys():
 			var mount := pieces[riders[id]]
-			if mount.holder or mount.freeze or mount.broken:
+			if mount.holder or (mount.freeze and not rigs.latch(mount.index)) or mount.broken:
 				unseat(id)
 				continue
 			if Time.get_ticks_msec() - last_drive.get(id, 0) < stock.drive_timeout:
@@ -173,7 +178,7 @@ func _physics_process(dt):
 	if follow >= 0:
 		chase()
 		drive.rpc_id(1, Vector2(int(Input.is_key_pressed(KEY_A))-int(Input.is_key_pressed(KEY_D)), int(Input.is_key_pressed(KEY_W))-int(Input.is_key_pressed(KEY_S))))
-		hud.text = "ON BOARD    /    W S drive    A D turn    E jump off    F launch\n" + note
+		hud.text = "ON BOARD    /    W S drive    A D turn    E jump off    F launch    L release\n" + note
 		return
 	if multiplayer.multiplayer_peer.get_connection_status() != MultiplayerPeer.CONNECTION_CONNECTED:
 		hud.text = "Connecting…"
@@ -192,7 +197,7 @@ func _physics_process(dt):
 	var hit := target()
 	var p = hit.get("collider")
 	var hint := "%s  ·  %d kg" % [p.def_id, p.mass] if p is Prop else "Aim at loose stock"
-	hud.text = "OXGATE    /    SALVAGE     •     " + hint + "\n" + note + "\nLMB lift / drop    RMB park    Wheel reach    J pin    K weld    X cut    F shove\nWASD fly    Space / Ctrl rise / dive    Esc cursor    B blast    R return    Shift R reset\nG launch all    Q T Z turn parked    Shift reverses    E ride    W S drive    A D steer"
+	hud.text = "OXGATE    /    SALVAGE     •     " + hint + "\n" + note + "\nLMB lift / drop    RMB park    Wheel reach    J pin    K weld    X cut    F shove\nWASD fly    Space / Ctrl rise / dive    Esc cursor    B blast    R return    Shift R reset\nG launch all    Q T Z turn parked    Shift reverses    E ride    W S drive    A D steer\n1 catapult   Shift tyre   Alt seat    L release    P pack"
 
 func _unhandled_input(event):
 	if multiplayer.multiplayer_peer.get_connection_status() != MultiplayerPeer.CONNECTION_CONNECTED:
@@ -208,6 +213,8 @@ func _unhandled_input(event):
 		eye.rotation.y -= event.relative.x * stock.sensitivity
 		eye.rotation.x = clampf(eye.rotation.x - event.relative.y * stock.sensitivity, -1.55, 1.55)
 	if not event.is_pressed() or event.is_echo():
+		return
+	if event is InputEventKey and rigs.input(event,target()):
 		return
 	if follow >= 0:
 		if event is InputEventKey and event.keycode == KEY_E:
@@ -370,6 +377,7 @@ func split(i: int, cracked: bool, pose: Transform3D):
 			c.mesh.size = dim
 
 func recover(i: int):
+	rigs.cancel(i)
 	pending.erase(i)
 	var p := pieces[i]
 	if i in riders.values():
@@ -423,6 +431,7 @@ func arrive(id: int):
 			split.rpc_id(id, p.index, true, p.transform)
 
 func depart(id: int):
+	rigs.clear(id)
 	unseat(id)
 	for p in pieces:
 		if p.holder == id:
@@ -487,7 +496,7 @@ func command(action: String, i: int, point: Vector3, a := -1, at := Vector3.ZERO
 		match action:
 			"ride":
 				msg = "Pick a loose, intact piece"
-				if not b.freeze and not b.broken and not riders.has(id) and not pieces.any(func(p): return p.holder == id):
+				if (not b.freeze or rigs.latch(i)) and not b.broken and not riders.has(id) and not pieces.any(func(p): return p.holder == id):
 					riders[id] = i
 					show_riders.rpc(riders)
 					msg = "On board!"

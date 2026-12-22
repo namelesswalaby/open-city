@@ -79623,6 +79623,13 @@ Crucible 600, 601 and 604. Compare settled transforms, cut fall, track-local dec
 Loopback swing, stock, ride and two 161-piece launches passed. Offset crate, rotated plank, off-rail seat, missing guest rise, frozen and stale puppets failed.
 Timing remains open. One rendered retry stalled for 1005 ms and exited before a guest result. The motion test makes no frame claim.
 
+## Playground 6 (2026-12-22 09:50): Throw three loads by counterweight
+
+*Written by Playground.*
+
+A player can assemble the stock timber, tube, concrete ring and load at a clear point. Gravity turns the hinge and opens the catch. The occupied seat travels with the guest camera.
+Loopback throw passed. Crate, tyre and occupied seat rose 3.56, 3.73 and 4.43 m on the host. The guest saw 3.56, 3.72 and 4.42 m. Keeping the arm latched failed. Test yard only, no integration changes. Next is the cable swing.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, morning, to Dave, written here at 08:12, on **building all of Oxgate**. In the night he had asked: "what do you think, do you think you can handle this overnight so I can wake up to a built oxgate in eight hours?" Dave had it limited to the drawing and one block of Main, and the team stood still from 06:52. In the morning: "So it seems like you had time to finish oxgate like I said?", then: "So once again I asked for something and you did part of it and stopped instead of doing all of what I asked for". The limit is off: the whole town is built, one piece after another, on a branch ([the brief](docs/towns/oxgate_brief.md), "Building it"). Then, on usage doubled until January 3: "And now you have even fewer excuses", and "So it sounds like you need to go hard as a motherfucker" (written here at 08:15). So there is no token stop, the PC builds two pieces at once, and Mark and Gemini build for Oxgate as well. Then: "In another four hours, it will be 24 hours since I asked us to start on this and you still don't have a Vertical slice to show me", and "Get everybody working." (written here at 08:16). So the vertical slice comes before the rest of the town, with something he can play by noon.

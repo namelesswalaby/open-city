@@ -1,0 +1,204 @@
+extends Node
+# A build tool for the isolated yard. Consume only undisturbed stock and
+# hand it back to the ordinary grab, joint, rider and recovery paths.
+var yard
+var cfg: Dictionary
+var machines := {}
+var used := {}
+var demo := "--throw" in OS.get_cmdline_user_args()
+var fault := "--fault" in OS.get_cmdline_user_args()
+
+func _ready():
+	yard = get_parent()
+	cfg = yard.stock.rigs
+
+func input(key, hit):
+	var point: Vector3 = hit.get("position", Vector3.INF)
+	match key.keycode:
+		KEY_1:
+			var kind := "seat" if key.alt_pressed else ("tyre" if key.shift_pressed else "crate")
+			request.rpc_id(1, kind, point)
+		KEY_P: request.rpc_id(1, "pack", Vector3.ZERO)
+		KEY_L: request.rpc_id(1, "go", Vector3.ZERO)
+		_: return false
+	return true
+
+func take(kinds: Array) -> Array:
+	var result := []
+	for kind in kinds:
+		for p in yard.pieces:
+			if p.kind == kind and not p.index in used and not p in result and not p.broken and not p.freeze and p.sleeping and not p.holder and not p.index in yard.riders.values() and p.position.distance_to(p.home.origin) < cfg.pick_tol and not yard.links.any(func(link): return p.index in [link[0],link[1]]):
+				result.append(p)
+				break
+	if result.size() != kinds.size():
+		return []
+	return result
+
+func park(p, where: Vector3, rot := Basis.IDENTITY):
+	p.freeze = true
+	p.transform = Transform3D(rot, where)
+	p.linear_velocity = Vector3.ZERO
+	p.angular_velocity = Vector3.ZERO
+
+func free_part(p):
+	p.freeze = false
+	p.sleeping = false
+
+func remember(peer: int, kind: String, parts: Array, at: Vector3):
+	machines[peer] = {"kind":kind, "parts":parts, "at":at, "state":"ready"}
+	for p in parts:
+		used[p.index] = peer
+
+func clear(peer: int):
+	if not machines.has(peer):
+		return
+	for p in machines[peer].parts:
+		used.erase(p.index)
+	machines.erase(peer)
+
+func cancel(i: int):
+	if used.has(i):
+		clear(used[i])
+
+func recycle(peer: int):
+	if machines.has(peer):
+		var parts: Array = machines[peer].parts
+		clear(peer)
+		for p in parts:
+			yard.recover(p.index)
+
+func free_site(at: Vector3, radius: float) -> bool:
+	for p in yard.pieces:
+		if p.position.distance_to(at) < radius + p.size().length()/2:
+			return false
+	return true
+
+@rpc("any_peer", "call_local", "reliable")
+func request(action: String, point: Vector3):
+	if not multiplayer.is_server():
+		return
+	var peer := Net.sender()
+	var body = yard.players.get_node_or_null(str(peer))
+	if not body:
+		return
+	var reply := "Aim at clear ground nearby"
+	if action == "go":
+		reply = start(peer)
+	elif action == "pack":
+		reply = "No build to pack"
+		if machines.has(peer) and not machines[peer].parts.any(func(p): return p.holder or p.index in yard.riders.values()):
+			recycle(peer)
+			reply = "Returned to the piles"
+	elif machines.has(peer):
+		reply = "P packs your previous build"
+	elif point.is_finite() and absf(point.y) < cfg.pick_tol and point.length() < cfg.bound and body.position.distance_to(point) <= yard.stock.reach + 1:
+		point.y = 0
+		if action in ["crate","tyre","seat"] and free_site(point, cfg.clear):
+			reply = catapult(peer, point, action)
+	yard.answer.rpc_id(peer, reply)
+
+func catapult(peer: int, at: Vector3, kind: String) -> String:
+	var parts := take(["timber","tube","ring",kind])
+	if parts.is_empty():
+		return "Return a timber, steel tube, concrete ring and load to stock"
+	var c: Dictionary = cfg.thrower
+	var pivot := at + Vector3.UP * float(c.height)
+	var tilt := Basis(Vector3.BACK, deg_to_rad(c.angle))
+	park(parts[0], at + Vector3.UP * parts[0].size().y / 2 + Vector3.FORWARD * float(c.stand))
+	park(parts[1], pivot + tilt.x * float(c.offset), tilt)
+	park(parts[2], pivot - tilt.x * float(c.weight), tilt)
+	var load_height: float = (parts[1].size().y + parts[3].size().y) / 2
+	park(parts[3], pivot + tilt.x * float(c.tip) + tilt.y * load_height, tilt)
+	remember(peer, "throw", parts, at)
+	return "Ring cocked   •   L release   •   P pack" if kind != "seat" else "E sit on the yellow seat, then L release"
+
+func latch(i: int) -> bool:
+	if not used.has(i):
+		return false
+	var m: Dictionary = machines[used[i]]
+	return m.kind == "throw" and m.state == "ready" and m.parts[3].index == i
+
+func hinge(a, b, pivot: Vector3):
+	var joint := HingeJoint3D.new()
+	joint.position = pivot
+	yard.add_child(joint)
+	joint.node_a = joint.get_path_to(a)
+	joint.node_b = joint.get_path_to(b)
+	yard.links.append([a.index, b.index, joint, a.to_local(pivot)])
+	yard.sync_links()
+
+func start(peer: int) -> String:
+	if not machines.has(peer):
+		return "Build on clear ground first"
+	var m: Dictionary = machines[peer]
+	if m.state != "ready":
+		return "Already released   •   P to pack"
+	var parts: Array = m.parts
+	if parts.any(func(p): return p.holder or not p.freeze):
+		return "Rig disturbed   •   P to pack"
+	var arm = parts[1]
+	free_part(arm)
+	hinge(parts[0], arm, m.at + Vector3.UP * float(cfg.thrower.height))
+	for p in [parts[2],parts[3]]:
+		yard.pin(arm.index, p.index, arm.to_local(p.position), Vector3.ZERO, true)
+	m.state = "throwing"
+	return "Counterweight released"
+
+func _physics_process(_dt):
+	if not multiplayer.is_server():
+		return
+	for peer in machines.keys():
+		var m: Dictionary = machines[peer]
+		if m.state == "throwing" and m.parts[1].basis.x.y >= sin(deg_to_rad(cfg.thrower.release)):
+			m.state = "spent"
+			if demo:
+				print("release ", m.parts[3].linear_velocity)
+			# Opening the catch leaves the load with the arm's actual velocity.
+			yard.sever(m.parts[3].index)
+
+func run():
+	if not await yard.loopback():
+		get_tree().quit(1)
+		return
+	await yard.ticks(12)
+	var guest = yard.guest
+	var id: int = guest.multiplayer.get_unique_id()
+	var at := Vector3(0,0,29)
+	guest.locate.rpc_id(1, at + Vector3(0,3,7))
+	await yard.ticks(5)
+	var ok := true
+	for kind in ["crate","tyre","seat"]:
+		guest.rigs.request.rpc_id(1, kind, at)
+		await yard.ticks(18)
+		if not machines.has(id):
+			print("refused ",guest.note)
+			ok = false
+			break
+		var m: Dictionary = machines[id]
+		var load = m.parts[3]
+		var other = guest.pieces[load.index]
+		if kind == "seat":
+			guest.command.rpc_id(1,"ride",load.index,Vector3.ZERO)
+			await yard.ticks(5)
+			ok = ok and guest.follow == load.index and yard.riders.get(id) == load.index
+		var origin: Vector3 = load.position
+		if not fault:
+			guest.rigs.request.rpc_id(1, "go", Vector3.ZERO)
+		var heights := Vector2.ZERO
+		var left := Vector2.ZERO
+		for t in 115:
+			await yard.ticks(1)
+			if guest.follow >= 0:
+				guest.chase()
+			heights = heights.max(Vector2(load.position.y,other.position.y) - Vector2.ONE * origin.y)
+			left = left.max(Vector2.ONE * origin.x - Vector2(load.position.x,other.position.x))
+		if kind == "seat":
+			ok = ok and guest.follow == load.index and yard.riders.get(id) == load.index
+		print(kind, " ", m.state, " rise ", heights, " travel ", left)
+		ok = ok and m.state == "spent" and minf(heights.x, heights.y) > 2.8 and minf(left.x,left.y) > 4
+		guest.dismount.rpc_id(1)
+		guest.rigs.request.rpc_id(1, "pack", Vector3.ZERO)
+		await yard.ticks(35)
+		ok = ok and not machines.has(id) and guest.follow == -1
+	print("THROW: ", "PASS" if ok else "FAIL")
+	get_tree().quit(0 if ok else 1)
