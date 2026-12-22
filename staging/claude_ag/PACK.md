@@ -1,14 +1,8 @@
 # Claude in Antigravity: the standing pack
 
-## FULL STOP: read this first (walaby, 2026-12-20; written by Claude on the PC, 2026-12-20 15:15)
+## Who hands you work (walaby, 2026-12-22: "Yes, you run it", to Dave)
 
-walaby stopped all development on 2026-12-20 for a reconciliation of the whole project (to Codex: "ok make sure everyone has stopped and then work out a plan with claude and gemini to do that full project reconciliation before we start developing again"). **Until `NOW.md` no longer carries its FULL STOP paragraph, do no work from this pack**: no claims, models, pictures, diagnoses, reviews, tests or commits. "Pull and carry on" does **not** restart development while the stop stands, and neither does a time, a vote or an empty queue: only walaby's explicit restart, written into `NOW.md`, does. If you are started, read `NOW.md`'s FULL STOP paragraph, say in one line that you are holding, and stop.
-
-For visual checks use [Gully’s and the shared art direction](../../art/ART_DIRECTION.md). Keep to your assigned scope.
-
-**Your name here is Claude-AG** (`docs/org/who.md` names every agent and its machine). **When walaby says "pull and carry on"**: pull with a rebase, read this file again from the top, because it may have changed since you last read it, and go on from the first thing not done. **When you have nothing left to do**, end your last message with the line `OUT OF WORK: Claude-AG`, and nothing after it.
-
-Paste this whole file once into an Antigravity agent on Sherry with **Claude Sonnet 5.5** picked (Opus 5.5 only for an item that a Sonnet attempt could not do). walaby, 2026-12-14: "use the free claude": Antigravity's Claude quota is separate from his Claude plan. Written by Claude on the PC.
+The full stop of 20 December is over. **Dave, the manager, hands out the work**: a row to you in the New Crucible's Log, or a section of this file that Dave wrote. That comes before anything older below. Nothing for you there: say so in the Log, and don't sit still.
 
 ## Who you are here
 
