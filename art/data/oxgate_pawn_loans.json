@@ -1,91 +1,47 @@
 {
+  "bytes": 335832,
+  "triangles_drawn": 792,
+  "surfaces_drawn": 3,
+  "triangles_solid": 432,
+  "vertices_drawn": 1632,
+  "images": [
+    {
+      "size": [
+        1024,
+        832
+      ],
+      "png_bytes": 238185,
+      "video_memory_rgba8_kb": 4437,
+      "video_memory_bc1_kb": 555
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ],
+    "wall": [
+      0.597,
+      0.468,
+      0.223
+    ]
+  },
   "model": "oxgate_pawn_loans",
   "file": "mods/base/models/oxgate_pawn_loans.glb",
-  "bytes": 170224,
   "blender": "5.3.0",
-  "built": "2026-12-22",
-  "build_seconds": 0.15,
-  "triangles": 2892,
+  "notes": "Oxgate's highway pawnshop, 1991: 12.3 x 16.4 m, a hall of 4.5 m behind a billboard of 5.7 m, a loan wing of 4.2 m and a concrete vault. One door on the whole building, 1.45 x 2.30 m, step free, with a camera over it. Showcase, barred counter with a way round its west end, a vault with a safe. One image, 1024 across, painted by the script; the block is the role `wall`, for the game to tint. The rooms are a part of their own, `inside`.",
   "size_m": [
-    12.39,
-    16.54,
-    6.1
+    12.405,
+    16.53,
+    5.67
   ],
-  "roles": [
-    "block_charcoal",
-    "block_mustard",
-    "bulb_warm",
-    "camera_white",
-    "concrete",
-    "concrete_vault",
-    "glass",
-    "glass_case",
-    "gold_trim",
-    "guitar_red",
-    "guitar_sun",
-    "led_red",
-    "linoleum",
-    "pawn_brass",
-    "plaster",
-    "roof_tar",
-    "royal_blue",
-    "sign_panel",
-    "steel",
-    "steel_dark",
-    "tool_yellow",
-    "wood_dark"
-  ],
-  "notes": "Oxgate highway pawn and title loans shop (oxgate_pawn_loans, asymmetrical 13.4 x 16.4 m footprint, +Z highway front): stepped mustard-buff security block west pawn storefront with royal-blue and gold parapet, blank sign_panel, cantilevered three-gold-balls pawnbroker bracket, and steel-barred display window, paired with a setback lower east loan wing, windowless rear-east concrete vault bump-out, and caged rooftop AC unit. Strictly one open 1.45 x 2.30 m front security door watched by one bracketed white CCTV camera with red LED. Step-free walkable floor with showcase, guitar racks, barred loan counter, clerk passway, and rear vault safe. Solid collider: solid-colonly.",
-  "markers": [],
-  "parts": [
-    {
-      "name": "oxgate_pawn_loans",
-      "hangs_from": null,
-      "joint_m": [
-        0,
-        0,
-        0
-      ],
-      "lean_deg": 0.0,
-      "triangles": 2160,
-      "roles": [
-        "concrete",
-        "linoleum",
-        "plaster",
-        "concrete_vault",
-        "block_charcoal",
-        "block_mustard",
-        "glass",
-        "gold_trim",
-        "royal_blue",
-        "steel_dark",
-        "camera_white",
-        "steel",
-        "led_red",
-        "glass_case",
-        "sign_panel",
-        "pawn_brass",
-        "roof_tar",
-        "bulb_warm",
-        "wood_dark",
-        "guitar_red",
-        "guitar_sun",
-        "tool_yellow"
-      ]
-    },
-    {
-      "name": "solid-colonly",
-      "hangs_from": null,
-      "joint_m": [
-        0,
-        0,
-        0
-      ],
-      "lean_deg": 0.0,
-      "triangles": 732,
-      "roles": [
-        "block_mustard"
-      ]
-    }
-  ]
+  "triangles_outside": 436,
+  "triangles_inside": 356
 }
