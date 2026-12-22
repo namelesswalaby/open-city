@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
 [ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
 [ext_resource type="PackedScene" path="res://mods/base/models/crash_barrier.glb" id="crash_barrier"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_fencerow_20.glb" id="kit_fencerow_20"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_fencerow_20_painted.glb" id="kit_fencerow_20_painted"]
 
 [sub_resource type="BoxShape3D" id="stop"]
 size = Vector3(0.3, 1.1, 6.4)
@@ -49,11 +49,11 @@ color = Color(0.553, 0.553, 0.533, 1)
 transform = Transform3D(0.0, 0, -1.0, 0, 1, 0, 1.0, 0, 0.0, -0.4, 0, -46.0)
 metadata/pad = false
 
-[node name="Fence968" parent="Buildings" instance=ExtResource("kit_fencerow_20")]
+[node name="Fence968" parent="Buildings" instance=ExtResource("kit_fencerow_20_painted")]
 transform = Transform3D(0.15437, 0, 0.98801, 0, 1, 0, -0.98801, 0, 0.15437, 14.2, 0, -31.7)
 metadata/pad = false
 
-[node name="Fence988" parent="Buildings" instance=ExtResource("kit_fencerow_20")]
+[node name="Fence988" parent="Buildings" instance=ExtResource("kit_fencerow_20_painted")]
 transform = Transform3D(0.15437, 0, 0.98801, 0, 1, 0, -0.98801, 0, 0.15437, 11.11, 0, -11.9)
 metadata/pad = false
 

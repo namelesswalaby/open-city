@@ -41,8 +41,8 @@ SPILL = 0.15                                                # m a painting may s
 # Painted, and not to be placed yet: take a line out when it is settled, and run this again.
 HOLD = {"kit_raised_bed": "the painted plants are not good enough"}
 TALLER = {"kit_mobile_home_painted_c"}                      # drawn more than SPILL m past the old one and still right: only its aerial is taller
-# No far version, and none wanted: flat paint on the ground, 60 triangles or fewer in 1 surface, so there is nothing cheaper to swap to.
-FLAT = {"kit_bay_rows_painted", "kit_bay_row_single_12_painted", "kit_bay_rows_6_painted"}
+# No far version, and none wanted: flat paint on the ground, a wire fence or a bin pen, 96 triangles or fewer in 1 surface, so there is nothing cheaper to swap to.
+FLAT = {"kit_dumpster_pen_painted", "kit_fencerow_20_painted", "kit_bay_rows_painted", "kit_bay_row_single_12_painted", "kit_bay_rows_6_painted"}
 KEEP_ROLES = {"door_leaf"}                                  # parts the game looks for by name (Gully's hides its cafe's door leaves and hangs its own)
 # One building that stays as it is though its kind has paintings.
 PLAIN = {("oxgate_strip_3e", "Buildings/OutFastFood"): "Gully's cafe has its own finish, laid on the old model's parts (mods/base/scripts/gullys_finish.gd)"}
