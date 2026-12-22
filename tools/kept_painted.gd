@@ -124,36 +124,60 @@ func _initialize() -> void:
 ## Each piece holds its own: the shop's painted surfaces lit with the shop's mask and lamp, the
 ## bank's none; each piece's meshes its own tint. Held to the data, not to the build.
 func _own(block: Node3D, label: String, mask: Texture2D, lit: Dictionary) -> void:
+	# item 822 run 2 (Codex 815): the shop's outside and its inside part are held apart, each to the
+	# data: every painted outside surface wears the windows' mask; an inside part wears the rooms'
+	# mask when painted.json lists rooms for the shop, and none when it lists none (Wide B: no rooms)
+	var NightGlass = load("res://core/blocks/night_glass.gd")
 	var lamp := Color.from_string(str(lit.get("lamp", "")), Color.BLACK)
+	var has_rooms := false
+	for g in lit.get("rooms", []):
+		if g is Array and not g.is_empty():
+			has_rooms = true
+	var rooms_mask = NightGlass.window_mask(SHOP, "rooms") if has_rooms else null
 	for i in MODELS.size():
 		var piece := block.get_child(i) as Node3D
-		var painted := 0
-		var with_mask := 0
+		var outside := 0
+		var out_mask := 0
+		var inside := 0
+		var in_mask := 0
 		var other := 0
 		var tinted := 0
 		var meshes: Array = piece.find_children("*", "MeshInstance3D", true, false)
 		for mi: MeshInstance3D in meshes:
 			if mi.get_instance_shader_parameter("wall_tint") == TINTS[i]:
 				tinted += 1
+			var is_in: bool = NightGlass._is_inside(mi, piece)
 			for s in mi.mesh.get_surface_count():
 				var m := mi.get_active_material(s) as ShaderMaterial
 				if m == null or m.get_shader_parameter("image") == null:
 					continue
-				painted += 1
 				var lm = m.get_shader_parameter("lit_mask")
-				if lm == null:
-					continue
-				if lm == mask and m.shader.code.contains("oc_window_light") and m.get_shader_parameter("lit_lamp") == lamp:
-					with_mask += 1
+				var own_light: bool = lm != null and m.shader.code.contains("oc_window_light") and m.get_shader_parameter("lit_lamp") == lamp
+				if is_in:
+					inside += 1
+					if rooms_mask != null and lm == rooms_mask and own_light:
+						in_mask += 1
+					elif lm != null:
+						other += 1
 				else:
-					other += 1
-		print("KEPT_PAINTED: %s, %s: %d painted surfaces, %d with the shop's mask, %d with another; %d of %d meshes its own tint" % [label, MODELS[i], painted, with_mask, other, tinted, meshes.size()])
-		if painted == 0:
+					outside += 1
+					if lm == mask and own_light:
+						out_mask += 1
+					elif lm != null:
+						other += 1
+		print("KEPT_PAINTED: %s, %s: outside %d painted surfaces, %d with the shop's window mask; inside %d, %d with its rooms' mask (rooms listed: %s); %d with another; %d of %d meshes its own tint" % [label, MODELS[i], outside, out_mask, inside, in_mask, has_rooms, other, tinted, meshes.size()])
+		if outside + inside == 0:
 			_fail("%s, %s: no painted surface (the check checks nothing)" % [label, MODELS[i]])
-		if MODELS[i] == SHOP and (with_mask != painted or other != 0):
-			_fail("%s: the shop's windows are not its own (%d of %d painted surfaces with its mask, %d with another)" % [label, with_mask, painted, other])
-		if MODELS[i] != SHOP and with_mask + other != 0:
-			_fail("%s: the bank wears windows it has none of (%d)" % [label, with_mask + other])
+		if MODELS[i] == SHOP:
+			if outside == 0 or out_mask != outside:
+				_fail("%s: the shop's windows are not its own (%d of %d outside surfaces with its mask)" % [label, out_mask, outside])
+			var want_in := inside if has_rooms else 0
+			if in_mask != want_in:
+				_fail("%s: the shop's inside part: %d of %d surfaces with the rooms' mask, the data wants %d" % [label, in_mask, inside, want_in])
+			if other != 0:
+				_fail("%s: %d of the shop's surfaces wear another mask or lamp" % [label, other])
+		if MODELS[i] != SHOP and out_mask + in_mask + other != 0:
+			_fail("%s: the bank wears windows it has none of (%d)" % [label, out_mask + in_mask + other])
 		if tinted != meshes.size():
 			_fail("%s, %s: %d of %d meshes wear its own tint" % [label, MODELS[i], tinted, meshes.size()])
 

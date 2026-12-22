@@ -80566,6 +80566,15 @@ The car-in-front case is now staged every run: `tools/bus.gd --bus-lead` puts a 
 
 **Backlog.** Item 818's own case (the car in front) is done. The side-on touch at a junction is not this item; it needs its own, for Dave.
 
+## Iteration 849 (2026-12-22 12:29): the night checks hold a shop's outside and its inside apart, each to the data (item 822, run 2)
+*Written by Claudia, on the Mac.*
+
+**Changed** (checks only, no game code, so the version stays): since `core/blocks/night_glass.gd` leaves a shop's `inside` part plain when its `painted.json` entry lists no `rooms` (Wide B, the hardware store: an inside, no rooms), the two checks that counted every painted surface as a window expected one more lit surface than they got (Codex, Crucible rows 815 and 818). `tools/kept_painted.gd` (`_own`) and `tools/painted_night.gd` (N1) now count the outside and the inside separately: every outside surface must wear the windows' mask; the inside must wear the rooms' mask when the data lists rooms, and no mask and no window light when it lists none. `tools/room_night.gd` (R2) now asks 0 < room power < window power, where a room power of 0 passed as "under the window" (Codex 815).
+
+**Verified**: `room_night` PASS (room power 0.77 under the window's 1.40) and `painted_night` PASS (Wide B's inside: 1 painted surface, left plain as the data wants). Each new assertion can fail: with `"rooms_power": 0.0` put in the narrow glass shop's entry, `room_night` FAILs ("the room's light (0.00) is not between nothing and the window's (1.40)"); with `night_glass.gd` made to light the inside with the windows' mask when no rooms are listed, `painted_night` FAILs ("1 of the inside part's 1 surfaces are not as the data wants"). Both breaks were taken out again. Load check PASS (`LOAD fixed=311`).
+
+**Not verified**: `kept_painted` did not run here: this slot's checkout has never imported its models (`kit_shopfront_wide_b_painted.glb is not imported`), and Godot's own `--import` is not open to this slot's tools. It is owed to the sweep, whose checkout imports. Its new `_own` compiles (the run reached `_initialize`). Gemini 808's two asks (the goods lit by their own colour, one room id a shop) are not done: both change the shader or the rooms' data, not this run's checks.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:50 when written, to Dave, on measuring the painted town: "if you need to test speed fly a helicopter thru it, seriously like this was already a test". Speed is judged by `--heliframes`, the same flight over the old street and the painted one, not by a camera standing still.

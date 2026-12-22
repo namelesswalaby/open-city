@@ -72,20 +72,46 @@ func _initialize() -> void:
 	if ma != mb:
 		_fail("the two copies do not share their materials")
 	var lit_mats := 0
-	for m in ma:
-		if m is ShaderMaterial and m.get_shader_parameter("image") != null:
-			var code: String = m.shader.code
-			if not code.contains("texture(lit_mask, uv)") or not code.contains("EMISSION = glow * glow_power + oc_window_light(UV, NODE_POSITION_WORLD);"):
-				_fail("a painted surface's shader does not read the window mask into its light")
-			elif m.get_shader_parameter("lit_mask") == null:
-				_fail("a painted surface has no window mask")
-			else:
-				lit_mats += 1
-			if not code.contains("float night = clamp(oc_night, 0.0, 1.0);"):
-				_fail("the windows' light does not follow oc_night (the game's night)")
-			if not code.contains("oc_snap"):
-				_fail("the lit material lost the corner snap")
-	print("PAINTED_NIGHT: %d painted surfaces a copy, all lit materials, shared by both copies: %s" % [lit_mats, ma == mb])
+	# item 822 run 2 (Codex 818): the outside and the inside part held apart, each to the data. The
+	# inside (the room behind the glass) reads the rooms' mask when painted.json lists rooms, and is
+	# left plain when it lists none (the hardware store has an inside and no rooms)
+	var has_rooms := false
+	for g in lit.get("rooms", []):
+		if g is Array and not g.is_empty():
+			has_rooms = true
+	var rooms_mask: Texture2D = NightGlass.window_mask(name, "rooms") if has_rooms else null
+	var outside: Array = []
+	var inside_n := 0
+	var inside_ok := 0
+	for mi: MeshInstance3D in copies[0].find_children("*", "MeshInstance3D", true, false):
+		var is_in: bool = NightGlass._is_inside(mi, copies[0])
+		for s in mi.mesh.get_surface_count():
+			var m := mi.get_surface_override_material(s)
+			if not (m is ShaderMaterial) or m.get_shader_parameter("image") == null:
+				continue
+			if not is_in:
+				outside.append(m)
+				continue
+			inside_n += 1
+			var lm = m.get_shader_parameter("lit_mask")
+			if (has_rooms and lm == rooms_mask and m.shader.code.contains("oc_window_light")) or (not has_rooms and lm == null and not m.shader.code.contains("oc_window_light")):
+				inside_ok += 1
+	print("PAINTED_NIGHT: inside part: %d painted surfaces, %d as the data wants (rooms listed: %s)" % [inside_n, inside_ok, has_rooms])
+	if inside_ok != inside_n:
+		_fail("%d of the inside part's %d surfaces are not as the data wants (rooms listed: %s)" % [inside_n - inside_ok, inside_n, has_rooms])
+	for m in outside:
+		var code: String = m.shader.code
+		if not code.contains("texture(lit_mask, uv)") or not code.contains("EMISSION = glow * glow_power + oc_window_light(UV, NODE_POSITION_WORLD);"):
+			_fail("a painted surface's shader does not read the window mask into its light")
+		elif m.get_shader_parameter("lit_mask") == null:
+			_fail("a painted surface has no window mask")
+		else:
+			lit_mats += 1
+		if not code.contains("float night = clamp(oc_night, 0.0, 1.0);"):
+			_fail("the windows' light does not follow oc_night (the game's night)")
+		if not code.contains("oc_snap"):
+			_fail("the lit material lost the corner snap")
+	print("PAINTED_NIGHT: %d painted outside surfaces a copy, all lit materials, shared by both copies: %s" % [lit_mats, ma == mb])
 	if lit_mats == 0:
 		_fail("no painted surface reads the window mask")
 	var mask: Texture2D = NightGlass.window_mask(name)

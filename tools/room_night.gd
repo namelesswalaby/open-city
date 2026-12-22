@@ -129,8 +129,10 @@ func _initialize() -> void:
 		_fail("no surface of the inside part lights its rooms")
 	if wall_n == 0:
 		_fail("no wall surface lights its windows")
-	if inside_n > 0 and wall_n > 0 and not (power_room < power_wall):
-		_fail("the room's light (%.2f) is not under the window's (%.2f): the signs must lead" % [power_room, power_wall])
+	# run 2 (Codex 815): the room must be lit at all, and under the window: 0 < room < wall (a room
+	# power of 0 passed "under the window" with 19 dots in its mask and no light)
+	if inside_n > 0 and wall_n > 0 and not (power_room > 0.0 and power_room < power_wall):
+		_fail("the room's light (%.2f) is not between nothing and the window's (%.2f): it must be lit, and the signs must lead" % [power_room, power_wall])
 	if _surfaces(copies[0][0]) != _surfaces(copies[1][0]):
 		_fail("the two copies do not share their materials")
 
