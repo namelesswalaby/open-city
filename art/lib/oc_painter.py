@@ -1,14 +1,52 @@
-"""A painter and a mesh builder for buildings that carry ONE small painted image (the look test,
-art/look_test.py). New for that test; the shared oc_build and oc_game are used and not changed.
+"""Painted buildings: one small image a building, simple shapes, shade baked into the corners.
 
-The painter (Sheet, Region) works in numpy, which Blender brings with it, so nothing is installed.
-Every mark is made here from numbers and a seed: no photo and no file is read. It paints at several
-times the final size and shrinks it, in the way an artist would paint big and scale down, then
-settles the sheet on 256 colours and writes a small palette PNG.
+walaby, 2026-12-22, on the painted shop beside today's: "those shops look closer, we can reference more detail in
+those images than we can a bunch of expensive triangles. 3d objects like that should be reserved for physics objects".
+This is the one library for it. Worked examples: art/kit_shopfront_wide_b_painted.py, art/oxgate_bank_tower_painted.py.
+Everything is painted from numbers and a seed (numpy comes with Blender): no photo, no download, nothing traced.
 
-The mesh builder (Skin) makes only the faces that can be seen, each pointing at a piece of the
-sheet, and bakes soft shade into the corners' colours with rays (dark under ledges, in corners and
-near the ground).
+HOW TO, in a model script:
+
+    import oc_build as oc
+    import oc_painter as op
+    oc.reset()
+    s = op.Sheet(512, 512, seed=7)                      # 512 a house or shop, up to 1024 a big building
+
+    # 1. Paint pieces. A piece is w x h pixels and stands for mw x mh METRES; you paint in metres, y up.
+    front = s.place(176, 176, 3.6, 3.6)                 # finds its own room and keeps 8 pixels clear round itself
+    op.brick(front)                                     # brick, stone, siding, shingles, tar, plaster
+    op.window(front, 0.8, 0.9, 2.8, 2.9, blinds=(0.3, 0.6))
+    op.weather(front)                                   # soot above, dirt below, runs
+    wall = s.place(512, 100, 12.8, 2.5, wrap=True)      # full width: repeats sideways for ever (whole bricks across)
+    op.brick(wall, "wall")                              # "wall": painted near neutral, for the game to tint
+    s.save(PNG)                                         # shrinks, settles on 256 colours, writes a small PNG
+
+    # 2. Build only the faces that can be seen (game axes: x east, y up, z south), each showing a piece.
+    k = op.Skin(s)
+    k.south(-1.8, 1.8, 0, 3.6, 5.0, front.uv())
+    k.tiled("west", -5, 5, 0, 7.0, -1.8, wall, slide=op.BRICK * 13, role="wall")
+    k.box(-2, 2, 3.6, 3.9, 5.0, 5.4, trim.uv(), "SDEW")     # what sticks out or is touched is a real shape
+
+    # 3. Bake shade, make, export with the image inside.
+    k.bake()                                            # rays: dark under ledges, in corners, near the ground
+    k.make(NAME, PNG, tints={"wall": "#a4694e"})
+    op.export_painted(NAME, ROOT, notes)                # .glb and art/data/<name>.json (triangles, surfaces, image)
+
+RULES OF THE LOOK. Shapes carry the outline and what sticks out: recesses, sills, awnings, cornices, steps. Flat things
+are paint. Light tones go warm, shade goes brown, never grey. Paint soft shade, never sunlight: the game's sun is real.
+One flaw and one sign of life a building (an air conditioner, a plant, a blind half down). Low contrast in brick and
+stone, or it turns to noise far off. Letters never on a piece that is turned over (flip): they read backwards.
+
+TINTED WALLS. The game recolours by ROLE, the material's name (core/look.gd, Look.convert(model, {"wall": colour})): it
+has no mask image, so walls to be tinted are a role of their own. Paint them with "wall" (near neutral), give their faces
+role="wall", and pass make() the colour they wear by default. Both roles share the one image, so it costs one more
+surface (2 in all) and no memory. Windows in a tinted wall must be faces of their own: Skin.holed() cuts the wall round them.
+SIGNS. A kit shop's band stays blank, since each shop's own name goes on it: op.fascia(r) with no text.
+FAR MODEL. Same script, fewer faces, and the same sheet at a quarter size: s.save(PNG_FAR, shrink=4) keeps every uv.
+
+NOT YET IN THE GAME. A block scene's models pass through Look.convert (core/block_scene.gd, pieces), which today keeps a
+material's plain colour only: the image and the corner shade are dropped, and a painted building comes out flat. core/look.gd
+needs a kind of its surface shader that multiplies albedo by the image and by COLOR. Until then this shows in Blender only.
 """
 import math
 import os
@@ -44,19 +82,47 @@ class Sheet:
         self.px = np.empty((height * ss, width * ss, 3), np.float32)
         self.px[:] = rgb(base)
         self.rng = np.random.default_rng(seed)
+        self.placed, self.shelf = [], [0, 0, 0]                 # pieces place() found room for; the row being filled
+
+    def place(self, w, h, mw, mh, wrap=False, gap=8):
+        """Room for a piece, row by row, `gap` pixels from the next (its edge is spread into the gap when saved, so
+        nothing bleeds in from next door far off). Place tall pieces first. wrap: give it the sheet's whole width."""
+        x, y, row = self.shelf
+        if x + w > self.w:
+            x, y, row = 0, y + row, 0
+        if y + h > self.h or w > self.w:
+            raise ValueError("Sheet: no room left for a piece of %d x %d" % (w, h))
+        self.shelf = [x + w + gap, y, max(row, h + gap)]
+        r = Region(self, x, y, w, h, mw, mh, wrap)
+        self.placed.append((r, gap))
+        return r
+
+    def _spread(self):
+        """Each placed piece's edge pixels run on into the gap round it."""
+        s = self.ss
+        for r, gap in self.placed:
+            x, y, w, h = r.rect
+            g = gap // 2
+            x0, x1, y0, y1 = max(0, x - g), min(self.w, x + w + g), max(0, y - g), min(self.h, y + h + g)
+            a, b, c, d = x * s, (x + w) * s, y * s, (y + h) * s
+            self.px[c:d, x0 * s:a] = self.px[c:d, a:a + 1]
+            self.px[c:d, b:x1 * s] = self.px[c:d, b - 1:b]
+            self.px[y0 * s:c, x0 * s:x1 * s] = self.px[c:c + 1, x0 * s:x1 * s]
+            self.px[d:y1 * s, x0 * s:x1 * s] = self.px[d - 1:d, x0 * s:x1 * s]
 
     def region(self, x, y, w, h, mw, mh, wrap=False):
-        """A piece of the sheet, x, y, w, h in final pixels, that stands for mw x mh metres."""
+        """A piece of the sheet put by hand at x, y, w, h in final pixels, that stands for mw x mh metres."""
         return Region(self, x, y, w, h, mw, mh, wrap)
 
-    def small(self):
-        s = self.ss
-        a = self.px.reshape(self.h, s, self.w, s, 3).mean(axis=(1, 3))
+    def small(self, shrink=1):
+        s = self.ss * shrink
+        a = self.px.reshape(self.h // shrink, s, self.w // shrink, s, 3).mean(axis=(1, 3))
         return np.clip(a, 0, 1)
 
-    def save(self, path, colours=256):
-        """Shrink, settle on a palette, write a PNG."""
-        a = (self.small() * 255.0).astype(np.float32)
+    def save(self, path, colours=256, shrink=1):
+        """Shrink, settle on a palette, write a PNG. shrink=4: the same sheet a quarter the size, for a far model."""
+        self._spread()
+        a = (self.small(shrink) * 255.0).astype(np.float32)
         flat = a.reshape(-1, 3)
         rng = np.random.default_rng(7)
         some = flat[rng.choice(len(flat), min(24000, len(flat)), replace=False)]
@@ -79,7 +145,7 @@ class Sheet:
                     pal[k] = some[m].mean(axis=0)
                 else:
                     pal[k] = some[rng.integers(len(some))]
-        idx = nearest(flat).astype(np.uint8).reshape(self.h, self.w)
+        idx = nearest(flat).astype(np.uint8).reshape(self.h // shrink, self.w // shrink)
         write_png(path, idx, np.clip(np.round(pal), 0, 255).astype(np.uint8))
 
 
@@ -315,6 +381,13 @@ GLYPHS_ = {
     "U": [[(0.08, 1), (0.08, 0.35)] + _arc(0.5, 0.35, 0.42, 0.35, 180, 360, 16) + [(0.92, 1)]],
     "V": [[(0, 1), (0.5, 0), (1, 1)]],
     "W": [[(0, 1), (0.25, 0), (0.5, 0.8), (0.75, 0), (1, 1)]],
+    "X": [[(0.02, 1), (0.98, 0)], [(0.98, 1), (0.02, 0)]],
+    "J": [[(0.75, 1), (0.75, 0.3)] + _arc(0.42, 0.28, 0.33, 0.28, 0, -170, 12)],
+    "Q": [_arc(0.5, 0.5, 0.5, 0.5, 0, 360, 30), [(0.55, 0.3), (1, -0.05)]],
+    "Z": [[(0.05, 0.86), (0.05, 1), (0.95, 1), (0.05, 0), (0.95, 0), (0.95, 0.14)]],
+    "0": [_arc(0.5, 0.5, 0.42, 0.5, 0, 360, 26)],
+    "7": [[(0.02, 0.86), (0.02, 1), (0.95, 1), (0.35, 0)]],
+    "'": [[(0.5, 1), (0.5, 0.75)]],
     "Y": [[(0, 1), (0.5, 0.45), (1, 1)], [(0.5, 0.45), (0.5, 0)]],
     "1": [[(0.5, 0), (0.5, 1), (0.25, 0.85)]],
     "2": [_arc(0.5, 0.72, 0.45, 0.28, 170, -30, 14) + [(0.05, 0), (1, 0)]],
@@ -329,7 +402,7 @@ GLYPHS_ = {
     ".": [[(0.5, 0), (0.5, 0.05)]],
 }
 GLYPH_W = {" ": 0.32, "I": 0.36, "M": 0.92, "W": 1.0, "O": 0.76, "C": 0.72, "D": 0.74, "G": 0.78, "H": 0.74, "N": 0.76,
-           "A": 0.78, "V": 0.74, "Y": 0.72, "K": 0.74, "R": 0.7, "U": 0.74, "1": 0.36, "-": 0.4, ".": 0.24, "&": 0.8}
+           "A": 0.78, "V": 0.74, "Y": 0.72, "K": 0.74, "R": 0.7, "U": 0.74, "1": 0.36, "-": 0.4, ".": 0.24, "'": 0.24, "&": 0.8}
 
 
 def _feet(*at):
@@ -345,24 +418,230 @@ SERIFS = {
     "N": _feet((0.08, 0, 0.17), (0.92, 1, 0.17)), "P": _feet((0.12, 0, 0.2), (0.05, 1, 0.1)),
     "R": _feet((0.12, 0, 0.18), (0.05, 1, 0.1)), "T": _feet((0.5, 0, 0.2)), "U": _feet((0.08, 1, 0.17), (0.92, 1, 0.17)),
     "V": _feet((0.05, 1, 0.15), (0.95, 1, 0.15)), "W": _feet((0.02, 1, 0.12), (0.98, 1, 0.12)),
+    "X": _feet((0.05, 0, 0.14), (0.95, 0, 0.14), (0.05, 1, 0.14), (0.95, 1, 0.14)),
     "Y": _feet((0.02, 1, 0.15), (0.98, 1, 0.15), (0.5, 0, 0.2)), "1": _feet((0.5, 0, 0.5)),
 }
 
 
+# ---------------------------------------------------------------- the palette and the paints
+BRICK = 12.8 / 40                       # a brick's length: slide rows by whole bricks
+SHOP_GREEN, OXBLOOD, MUSTARD, CREAM = "#35564a", "#8c3524", "#c9973f", "#efe2bd"
+BRASS, BRASS_LIT, BRASS_DARK = "#c4963f", "#f6d98a", "#6b4a1c"
+STAIN, SOOT, NIGHT, RUST = "#7a5a3c", "#5b4a40", "#17181e", "#8a4a26"
+GLASS_DARK, GLASS_SKY = "#1d2a30", "#5f8088"
+NEUTRAL = "#d8d3ca"                    # what a tinted wall is painted in: the tint does the rest
+
+
+def _wall(colour, default):
+    """The base colour and how far its odd bricks stray in hue: "wall" is neutral, for the game to tint."""
+    return (rgb(NEUTRAL), 0.35) if colour == "wall" else (rgb(colour or default), 1.0)
+
+
+def _odd(base, stray, *changes):
+    """Odd bricks: the base times a few (r, g, b) changes, closer to it when the wall is neutral."""
+    return [np.clip(base * (1 + (np.array(c, np.float32) - 1) * (0.45 + 0.55 * stray)), 0, 1) for c in changes]
+
+
+def brick(r, colour=None, course=0.10, length=BRICK, mortar=None, lively=0.42):
+    """Running brick. Give the piece a whole number of bricks across if it wraps. Kept low in contrast on purpose."""
+    base, stray = _wall(colour, "#a4694e")
+    r.blocks(base, length, course, 0.018, mortar if mortar is not None else mix(base, "#cbb79a" if stray == 1 else "#f2ede2", 0.45), vary=0.035,
+             tints=_odd(base, stray, (0.90, 0.86, 0.88), (1.07, 1.12, 1.13), (1.03, 1.06, 1.05), (0.80, 0.76, 0.80)), chance=lively, lip=0.1)
+    r.mottle(1.8, 1.1, 0.10, warm=stray == 1)
+    r.shade(r.noise(1.2, 2.2, 3) ** 2, STAIN if stray == 1 else "#8c857c", 0.28)
+
+
+def stone(r, colour=None, h=0.65, w=1.30, x0=0.0, y0=0.0, vary=0.018, chance=0.32):
+    """Cut stone or glazed terracotta in courses."""
+    base, stray = _wall(colour, "#f1e6ce")
+    r.blocks(base, w, h, 0.030, base * np.array([0.78, 0.72, 0.66], np.float32), vary=vary,
+             tints=_odd(base, stray, (0.965, 0.95, 0.93), (1.025, 1.035, 1.05), (0.955, 0.95, 0.95)), chance=chance, lip=0.035, x0=x0, y0=y0)
+    r.mottle(2.0, 1.4, 0.05)
+    r.mottle(0.25, 0.9, 0.03)
+
+
+def siding(r, colour=None, board=0.15, worn=0.3):
+    """Painted clapboard: each board's lit edge and the shadow under its lap, butt joints, paint gone in places."""
+    base, stray = _wall(colour, "#dfe0d2")
+    r.blocks(base, 3.2, board, 0.004, base * 0.6, vary=0.022, offset=0.37)
+    f = (r.Y / board) % 1.0
+    r.shade(np.broadcast_to((f < 0.20) * 1.0, (r.ny, r.nx)), SOOT if stray == 1 else "#77726b", 0.62)          # the lap above throws this
+    r.light(np.broadcast_to((f > 0.86) * 1.0, (r.ny, r.nx)), "#ffffff", 0.30)
+    r.mottle(1.4, 0.5, 0.06)
+    if worn:                                                                    # bare grey wood, along the boards
+        r.fill("#a3937c" if stray == 1 else "#aaa49a", (r.noise(0.45, 0.05, 2) > 0.80 - 0.10 * worn) * (f >= 0.20), 0.65)
+    r.shade(r.noise(0.9, 2.4, 3) ** 2, STAIN if stray == 1 else "#8c857c", 0.22)
+
+
+def shingles(r, colour=None, row=0.20, tab=0.30):
+    """Asphalt shingles, seen square on: rows, tabs, each its own grey, the lap's shadow, moss where it stays damp."""
+    base, stray = _wall(colour, "#6d6258")
+    r.blocks(base, tab, row, 0.016, base * 0.55, vary=0.06, tints=_odd(base, stray, (0.84, 0.84, 0.86), (1.12, 1.10, 1.06)), chance=0.4)
+    f = (r.Y / row) % 1.0
+    r.shade(np.broadcast_to((f < 0.16) * 1.0, (r.ny, r.nx)), NIGHT, 0.55)
+    r.light(np.broadcast_to(((f > 0.16) & (f < 0.28)) * 1.0, (r.ny, r.nx)), "#fff0d0", 0.10)
+    r.mottle(1.5, 1.8, 0.12)
+    if stray == 1:
+        r.fill("#66703f", (r.noise(0.5, 0.35, 3) > 0.68) * 1.0, 0.30)
+
+
+def tar(r, seams=2.0):
+    """A flat roof: tar and gravel, black seams, brushed patches, an old puddle gone pale."""
+    r.fill("#6b665c")
+    r.mottle(1.8, 1.8, 0.16)
+    r.mottle(0.22, 0.22, 0.07)
+    r.fill("#9e9584", r.oval(r.mw * 0.68, r.mh * 0.31, r.mw * 0.21, r.mh * 0.14, 0.5) * (0.4 + 0.6 * r.noise(0.7, 0.7)), 0.55)
+    for x in np.arange(0, r.mw + 0.01, r.mw / max(1, round(r.mw / seams))):
+        r.fill("#2d2a29", r.line(x, 0, x + 0.03, r.mh, 0.18, 0.05), 0.78)
+    for _ in range(int(r.mw * r.mh / 5)):
+        a, y = r.rng.uniform(0, r.mw * 0.8), r.rng.uniform(0.05, 0.95) * r.mh
+        r.fill("#302d2b", r.line(a, y, a + r.rng.uniform(0.6, 2.2), y + r.rng.uniform(-0.3, 0.3), r.rng.uniform(0.08, 0.24), 0.05), 0.55)
+
+
+def plaster(r, colour=None):
+    base, stray = _wall(colour, "#e6d9bb")
+    r.fill(base)
+    r.mottle(1.2, 0.9, 0.06, warm=stray == 1)
+    r.shade(r.noise(0.5, 1.4, 3) ** 2, STAIN if stray == 1 else "#8c857c", 0.18)
+
+
+def pane(r, x0, y0, x1, y1, blind=0.0, seed_x=0.0, warm=0.0):
+    """One sheet of old glass: a dark room, sky in the top, the roofs over the road thrown back, two slanting gleams.
+    blind: how far a roller blind is down (0 to 1). warm: lamplight inside. seed_x: moves the skyline."""
+    m = r.box(x0, y0, x1, y1)
+    h, w = y1 - y0, x1 - x0
+    t = np.clip((r.Y - y0) / h, 0, 1)
+    r.fill(GLASS_DARK, m)
+    r.fill(GLASS_SKY, m * ramp(t, 0.15, 1.05), 0.85)
+    sky = y0 + h * (0.40 + 0.10 * np.sign(np.sin((r.X + seed_x) * 3.1)) + 0.05 * np.sign(np.sin((r.X + seed_x) * 7.7)))
+    r.fill("#2a3334", m * (r.Y < sky), 0.75)
+    if warm:
+        r.fill("#c98d45", m * r.oval((x0 + x1) / 2, y0 + h * 0.35, w * 0.6, h * 0.35, 0.8), warm)
+    s = (r.X - x0) + (r.Y - y0) * 0.55
+    r.light(m * np.clip(1 - np.abs(s - w * 0.75) / (0.16 * w + 0.05), 0, 1) * ramp(t, 0.1, 0.8), "#cfe6e6", 0.42)
+    r.light(m * np.clip(1 - np.abs(s - w * 1.05) / (0.05 * w + 0.02), 0, 1) * ramp(t, 0.1, 0.8), "#cfe6e6", 0.35)
+    if blind > 0:
+        yb = y1 - h * blind
+        b = r.box(x0, yb, x1, y1)
+        r.fill("#d8c08a", b)
+        r.shade(b * (0.5 + 0.5 * np.sin(r.X * 34)) * 0.12, SOOT)
+        r.shade(b * ramp(t, 0.75, 1.0), SOOT, 0.55)
+        r.fill("#a88b56", r.box(x0, yb, x1, yb + 0.045))
+        r.shade(r.box(x0, yb - 0.09, x1, yb), "#101418", 0.6)
+    edge = np.minimum(np.minimum(r.X - x0, x1 - r.X), np.minimum(r.Y - y0, y1 - r.Y))
+    r.shade(m * (1 - ramp(edge, 0.0, 0.16)), "#3a3024", 0.55)
+
+
+def window(r, x0, y0, x1, y1, blinds=(0.3, 0.0), frame=SHOP_GREEN, trim="#f1e4c4", sash=True, glow=0.0, sill=True, runs=True, seed_x=0.0):
+    """A whole window: trim, frame, a light for each number in `blinds`, the reveal's shadow, the sill with its shadow
+    and the stains under it. x0..y1 is the opening. Leave about 0.45 m of wall under it for the runs."""
+    lit, dark = mix(frame, "#ffffff", 0.35), mix(frame, "#000000", 0.45)
+    if trim is not None:
+        r.fill(trim, r.box(x0 - 0.12, y0 - 0.02, x1 + 0.12, y1 + 0.18))
+        r.raised(x0 - 0.12, y0 - 0.02, x1 + 0.12, y1 + 0.18, 0.04)
+    r.fill(dark, r.box(x0, y0, x1, y1))
+    r.fill(frame, r.box(x0 + 0.03, y0, x1 - 0.03, y1 - 0.03))
+    n = len(blinds)
+    w = (x1 - x0 - 0.07 * (n + 1)) / n
+    for i, b in enumerate(blinds):
+        a = x0 + 0.07 + i * (w + 0.07)
+        pane(r, a, y0 + 0.08, a + w, y1 - 0.07, b, seed_x=seed_x + i * 1.7, warm=glow)
+        if sash:
+            meet = y0 + (y1 - y0) * 0.52
+            r.fill(frame, r.box(a, meet - 0.03, a + w, meet + 0.03))
+            r.fill(lit, r.box(a, meet + 0.008, a + w, meet + 0.03), 0.7)
+        r.fill(lit, r.box(a - 0.045, y0, a - 0.02, y1 - 0.03), 0.5)
+    m = r.box(x0, y0, x1, y1)
+    r.shade(m * (1 - ramp(y1 - r.Y, 0.03, 0.42)), NIGHT, 0.70)
+    r.shade(m * (1 - ramp(np.minimum(r.X - x0, x1 - r.X), 0.0, 0.13)), NIGHT, 0.5)
+    if sill:
+        r.fill(mix(trim if trim is not None else "#f1e4c4", "#ffffff", 0.2), r.box(x0 - 0.13, y0 - 0.15, x1 + 0.13, y0))
+        r.shade(r.box(x0 - 0.13, y0 - 0.15, x1 + 0.13, y0 - 0.11), STAIN, 0.6)
+        r.shade(r.box(x0 - 0.10, y0 - 0.37, x1 + 0.10, y0 - 0.15) * ramp(r.Y, y0 - 0.37, y0 - 0.15), SOOT, 0.6)
+    if runs:
+        for x in (x0 - 0.08, x1 + 0.07, x0 + (x1 - x0) * r.rng.uniform(0.2, 0.8)):
+            r.drip(x, y0 - 0.14, r.rng.uniform(0.4, 1.0), r.rng.uniform(0.05, 0.10), STAIN, 0.5)
+
+
+def cooler(r, x, y, w=0.45, h=0.27):
+    """An air conditioner sat on a sill, and the rust it has cried down the wall."""
+    r.fill("#cbc3b1", r.box(x, y, x + w, y + h))
+    for k in range(5):
+        r.fill("#6d675c", r.box(x + 0.03, y + h * (0.13 + 0.17 * k), x + w - 0.03, y + h * (0.20 + 0.17 * k)))
+    r.drip(x + w * 0.6, y - 0.24, 0.6, 0.12, RUST, 0.6)
+
+
+def door(r, x0, y0, x1, y1, colour="#7a3f2a", glass=True, number=""):
+    """A panelled door: glass above, panels below, a brass kick plate and pull."""
+    w, h = x1 - x0, y1 - y0
+    lit, dark = mix(colour, "#ffd9a8", 0.45), mix(colour, "#000000", 0.65)
+    r.fill(dark, r.box(x0 - 0.05, y0, x1 + 0.05, y1 + 0.05))
+    r.fill(colour, r.box(x0, y0, x1, y1))
+    mid = y0 + h * (0.42 if glass else 0.5)
+    for a, b in ((x0 + 0.10, x0 + w / 2 - 0.04), (x0 + w / 2 + 0.04, x1 - 0.10)):
+        r.raised(a, y0 + 0.20, b, mid - 0.06, 0.035, sunk=True, lit=lit, dark=dark)
+        if not glass:
+            r.raised(a, mid + 0.06, b, y1 - 0.12, 0.035, sunk=True, lit=lit, dark=dark)
+    if glass:
+        pane(r, x0 + 0.13, mid + 0.04, x1 - 0.13, y1 - 0.14)
+        r.raised(x0 + 0.10, mid + 0.01, x1 - 0.10, y1 - 0.11, 0.03, sunk=True, lit=lit, dark=dark)
+    if number:
+        r.letters(number, (x0 + x1) / 2, mid + (y1 - mid) * 0.55, 0.18, "#e8bf5e", thick=0.2, thin=0.13, serif=False)
+    r.fill(BRASS, r.box(x0 + 0.08, y0, x1 - 0.08, y0 + 0.13))
+    r.fill(BRASS_LIT, r.box(x1 - 0.09, mid - 0.02, x1 - 0.045, mid + 0.16))
+    r.shade(r.box(x0, y0, x1, y1) * ramp(r.Y, y1 - 0.35, y1), NIGHT, 0.5)
+
+
+def fascia(r, colour=OXBLOOD, line="#dfb565", text="", ink="#f5e4b4"):
+    """A sign band the size of the whole piece. No text: a blank board, faded and flaked, for the shop's own name."""
+    r.fill(colour)
+    r.mottle(1.6, 0.4, 0.12)
+    r.fill(mix(colour, "#e0b890", 0.5), (1 - ramp(r.X, 0.0, r.mw * 0.5)) * (0.55 + 0.5 * r.noise(0.9, 0.3)), 0.35)
+    e = r.mh * 0.06
+    r.fill(line, np.maximum(r.box(e, e, r.mw - e, r.mh - e) - r.box(2 * e, 2 * e, r.mw - 2 * e, r.mh - 2 * e), 0), 0.9)
+    if text:
+        size = min(r.mh * 0.55, (r.mw - 0.8) / (len(text) * 1.12))
+        r.letters(text, r.mw / 2, (r.mh - size) / 2, size, ink, thick=0.25, thin=0.12, gap=0.30, squeeze=1.1, wobble=0.008,
+                  shade=mix(colour, "#000000", 0.6), shade_off=(0.10, -0.09))
+    r.fill(mix(colour, "#e8d0b0", 0.45), (r.noise(0.10, 0.06, 2) > 0.82) * 1.0, 0.45)
+    for _ in range(int(r.mw * 1.4)):
+        r.drip(r.rng.uniform(0.1, r.mw - 0.1), r.mh, r.rng.uniform(0.3, 0.9) * r.mh, r.rng.uniform(0.03, 0.07), "#4a2a20", r.rng.uniform(0.2, 0.45))
+    r.shade(ramp(r.Y, r.mh * 0.78, r.mh), "#2a1410", 0.5)
+
+
+def weather(r, top=0.4, foot=0.4, runs=3, neutral=False):
+    """The last coat: soot under whatever is above, dirt splashed up from the ground, a few runs."""
+    stain, soot = ("#8c857c", "#6f6a64") if neutral else (STAIN, SOOT)
+    r.shade(ramp(r.Y, r.mh * 0.78, r.mh), soot, top)
+    r.shade((1 - ramp(r.Y, 0.0, min(1.1, r.mh * 0.4))) * (0.45 + 0.65 * r.noise(0.5, 0.35)), soot, foot)
+    for _ in range(runs):
+        r.drip(r.rng.uniform(0.05, 0.95) * r.mw, r.mh, r.rng.uniform(0.2, 0.6) * r.mh, r.rng.uniform(0.06, 0.13), stain, r.rng.uniform(0.2, 0.4))
+
+
+def flip(uv):
+    """The same piece turned over, left for right (never one with letters on it)."""
+    return (uv[2], uv[1], uv[0], uv[3])
+
+
 # ---------------------------------------------------------------- the model
 class Skin:
-    """The seen faces of a building, in the game's axes (x east, y up, z south), one material."""
+    """The seen faces of a building, in the game's axes (x east, y up, z south). Every face has a role: "painted", or
+    another such as "wall" that the game may tint. A role is a material, and all of them share the one image."""
 
     def __init__(self, sheet):
         self.sheet = sheet
-        self.quads = []         # (four corners from the bottom left as seen, four uv pixels, tint)
+        self.quads = []         # (four corners from the bottom left as seen, four uv pixels, tint, role)
 
-    def quad(self, pts, uv, tint=1.0):
+    def quad(self, pts, uv, tint=1.0, role="painted"):
         """pts: bottom left, bottom right, top right, top left as seen from outside. uv: from Region.uv."""
         u0, v0, u1, v1 = uv
-        self.quads.append(([tuple(float(c) for c in p) for p in pts], [(u0, v0), (u1, v0), (u1, v1), (u0, v1)], tint))
+        self.quads.append(([tuple(float(c) for c in p) for p in pts], [(u0, v0), (u1, v0), (u1, v1), (u0, v1)], tint, role))
 
-    def face(self, o, du, dv, uv, us=(), vs=(), tint=1.0):
+    def quad_uv(self, pts, corners, tint=1.0, role="painted"):
+        """Four corners, each with its own place on the sheet (pixels)."""
+        self.quads.append(([tuple(float(c) for c in p) for p in pts], list(corners), tint, role))
+
+    def face(self, o, du, dv, uv, us=(), vs=(), tint=1.0, role="painted"):
         """A flat rectangle from corner o along du and dv, cut at the fractions us, vs so the baked shade has corners."""
         cu, cv = [0.0] + sorted(us) + [1.0], [0.0] + sorted(vs) + [1.0]
         u0, v0, u1, v1 = uv
@@ -372,7 +651,7 @@ class Skin:
         for a0, a1 in zip(cu, cu[1:]):
             for b0, b1 in zip(cv, cv[1:]):
                 self.quad((p(a0, b0), p(a1, b0), p(a1, b1), p(a0, b1)),
-                          (u0 + (u1 - u0) * a0, v0 + (v1 - v0) * b0, u0 + (u1 - u0) * a1, v0 + (v1 - v0) * b1), tint)
+                          (u0 + (u1 - u0) * a0, v0 + (v1 - v0) * b0, u0 + (u1 - u0) * a1, v0 + (v1 - v0) * b1), tint, role)
 
     # the six ways a flat face can look, by the way it faces
     def south(self, x0, x1, y0, y1, z, uv, **k):
@@ -403,7 +682,7 @@ class Skin:
             f, a = at[s]
             f(*a, uvs.get(s, uv), **k)
 
-    def tiled(self, way, a0, a1, y0, y1, at, region, tint=1.0, slide=0.0, y_from=0.0, step=None):
+    def tiled(self, way, a0, a1, y0, y1, at, region, tint=1.0, slide=0.0, y_from=0.0, role="painted"):
         """A wall of a wrapped strip: long quads, cut only where the strip ends going up. `slide` moves each
         higher row along (whole bricks) so the eye finds no repeat."""
         y, row = y0, 0
@@ -411,10 +690,25 @@ class Skin:
         while y < y1 - 1e-6:
             hi = min(region.mh, lo + (y1 - y))
             f = getattr(self, way)
-            f(a0, a1, y, y + hi - lo, at, region.uv(slide * row, lo, slide * row + (a1 - a0), hi), tint=tint)
+            f(a0, a1, y, y + hi - lo, at, region.uv(slide * row, lo, slide * row + (a1 - a0), hi), tint=tint, role=role)
             y += hi - lo
             lo = 0.0
             row += 1
+
+    def holed(self, way, a0, a1, y0, y1, at, region, holes, role="wall", slide=0.0):
+        """A wall of a repeating strip cut round its holes [(middle, width, sill, head), ...]; put the windows' own
+        faces in them. The courses run through, whatever the cuts."""
+        from oc_game import wall_pieces
+        f = getattr(self, way)
+        turned = way in ("north", "east")
+        for p0, p1, q0, q1 in wall_pieces(a0, a1, y0, y1, holes):
+            y = q0
+            while y < q1 - 1e-6:
+                row = int((y - y0 + 1e-6) // region.mh)
+                top = min(q1, y0 + (row + 1) * region.mh)
+                u = (a1 - p1 if turned else p0 - a0) + slide * row
+                f(p0, p1, y, top, at, region.uv(u, y - y0 - row * region.mh, u + p1 - p0, top - y0 - row * region.mh), role=role)
+                y = top
 
     # --- baked shade
     def bake(self, reach=3.0, rays=96, strength=0.75, ground=(0.70, 2.6), inside=None, floor=0.30, tint_at=None):
@@ -423,7 +717,7 @@ class Skin:
         from mathutils import Vector
         from mathutils.bvhtree import BVHTree
         verts, tris = [], []
-        for pts, _, _ in self.quads:
+        for pts, _, _, _ in self.quads:
             i = len(verts)
             verts += pts
             tris += [(i, i + 1, i + 2), (i, i + 2, i + 3)]
@@ -436,7 +730,7 @@ class Skin:
         ball /= np.linalg.norm(ball, axis=1)[:, None]
         self.colours = []
         seen = {}
-        for pts, _, tint in self.quads:
+        for pts, _, tint, _ in self.quads:
             p = np.array(pts)
             n = np.cross(p[1] - p[0], p[3] - p[0])
             n /= np.linalg.norm(n) or 1
@@ -469,14 +763,17 @@ class Skin:
                 out.append(np.clip(c, 0, 1))
             self.colours.append(out)
 
-    def make(self, name, png):
-        """The Blender object: one material named after its use, one image."""
+    def make(self, name, png, tints=None):
+        """The Blender object: a material a role, all on one image. tints: {role: the colour it wears by default}."""
         import bpy
         mesh = bpy.data.meshes.new(name)
-        verts, faces, uvs, cols = [], [], [], []
+        verts, faces, uvs, cols, slots, roles = [], [], [], [], [], []
         W, H = self.sheet.w, self.sheet.h
-        for (pts, uv, _), cc in zip(self.quads, self.colours):
+        for (pts, uv, _, role), cc in zip(self.quads, self.colours):
             i = len(verts)
+            if role not in roles:
+                roles.append(role)
+            slots += [roles.index(role)] * 2
             verts += [(p[0], -p[2], p[1]) for p in pts]
             # cut the way the shade runs, so it does not crease
             lum = [float(c.sum()) for c in cc]
@@ -492,16 +789,20 @@ class Skin:
             layer.data[i].uv = u
             colour.data[i].color_srgb = (*[float(x) for x in c], 1.0)
         mesh.color_attributes.active_color = colour
+        mesh.polygons.foreach_set("material_index", slots)
         mesh.update()
         obj = bpy.data.objects.new(name, mesh)
         bpy.context.scene.collection.objects.link(obj)
-        obj.data.materials.append(painted_material("painted", png))
+        image = bpy.data.images.load(png)
+        for role in roles:
+            obj.data.materials.append(painted_material(role, image, (tints or {}).get(role)))
         return obj
 
 
-def painted_material(name, png):
+def painted_material(role, image, tint=None):
     import bpy
-    m = bpy.data.materials.new(name)
+    import oc_build as oc
+    m = bpy.data.materials.new(role)
     m.use_nodes = True
     m.use_backface_culling = True
     t = m.node_tree
@@ -509,8 +810,16 @@ def painted_material(name, png):
     b.inputs["Roughness"].default_value = 0.9
     b.inputs["Metallic"].default_value = 0.0
     i = t.nodes.new("ShaderNodeTexImage")
-    i.image = bpy.data.images.load(png)
-    t.links.new(i.outputs["Color"], b.inputs["Base Color"])
+    i.image = image
+    out = i.outputs["Color"]
+    if tint:                                              # becomes the material's own colour (albedo) in the game
+        x = t.nodes.new("ShaderNodeMix")
+        x.data_type, x.blend_type = "RGBA", "MULTIPLY"
+        x.inputs["Factor"].default_value = 1.0
+        x.inputs["B"].default_value = (*[oc._linear(float(v)) for v in rgb(tint)], 1.0)
+        t.links.new(out, x.inputs["A"])
+        out = x.outputs["Result"]
+    t.links.new(out, b.inputs["Base Color"])
     return m
 
 
@@ -582,6 +891,7 @@ def measure(path):
                 out["surfaces_drawn"] += 1
                 out["vertices_drawn"] += g["accessors"][p["attributes"]["POSITION"]]["count"]
                 out.setdefault("attributes", sorted(p["attributes"]))
+    out["roles"] = {m["name"]: [round(c, 3) for c in m.get("pbrMetallicRoughness", {}).get("baseColorFactor", [1, 1, 1])[:3]] for m in g.get("materials", [])}
     for im in g.get("images", []):
         v = g["bufferViews"][im["bufferView"]]
         png = body[v.get("byteOffset", 0):v.get("byteOffset", 0) + v["byteLength"]]
