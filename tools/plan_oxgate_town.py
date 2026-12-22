@@ -147,14 +147,25 @@ STATION = (-7262, 7540)
 SPUR = [(-7640, 8690), (-7450, 8300), (-7358, 7950), (-7300, 7700), STATION]
 PASSENGER = [STATION, (-7180, 7407), (-6600, 7050), (-6450, 6700), (-6000, 6300), (-5480, 5650), (-5080, 5180), (-4760, 4800)]
 FREIGHT = P.SECOND
+RAIL_BRIDGES = [("passenger", (-4381, 4484)), ("freight", (-8301, 7487))]      # each railway's own bridge over the ring
+if BREAK == "freight":                      # the freight line starts on the town's side: no bridge, no way west
+    FREIGHT = [(-8100, 7490)] + [q for q in P.SECOND if q[0] > -8000]
+GATE = (-6060.0, 9640 - 25 * 310 / 590)     # the fairgrounds' gate for people, in its fence
 # The students' path, a loop: the north side of Main from the second college to Gully's, down past the mall, the fairgrounds'
 # gate, and back up the east side; and the south side of Main.
 PATH = [
     ("North side of Main", [(-3150, 7780), (-3330, 7830), (-3620, 7800), (-3900, 7855), (-4250, 7840), (-4520, 7830), (-4830, 7845), (-5200, 7805), (-5560, 7850), (-5850, 7848), (-6050, 7848), (-6200, 7850), (-6300, 7850), (-6335, 7848), (-6348, 7825), (-6350, 7790)]),
     ("South side of Main", [(-3150, 7870), (-3290, 8010), (-3560, 8065), (-3860, 8050), (-4300, 8045), (-4640, 8090), (-5050, 8055), (-5420, 8100), (-5760, 8060), (-5950, 8050), (-6348, 8050)]),
-    ("Past Gully's and the mall", [(-6350, 7790), (-6350, 7850), (-6349, 7950), (-6348, 8050), (-6350, 8250), (-6350, 8450), (-6330, 8640), (-6290, 8900), (-6330, 9180), (-6240, 9430), (-6130, 9560), (-6060, 9620)]),
-    ("Up the east side", [(-6060, 9620), (-5800, 9500), (-5350, 9440), (-4900, 9505), (-4480, 9420), (-4060, 9450), (-3780, 9330), (-3560, 9080), (-3600, 8760), (-3500, 8480), (-3560, 8240), (-3400, 8060), (-3290, 8010), (-3150, 7870)]),
+    ("Past Gully's and the mall", [(-6350, 7790), (-6350, 7850), (-6349, 7950), (-6348, 8050), (-6350, 8250), (-6350, 8450), (-6330, 8640), (-6290, 8900), (-6330, 9180), (-6240, 9430), (-6130, 9560), GATE]),
+    ("Up the east side", [GATE, (-5800, 9500), (-5350, 9440), (-4900, 9505), (-4480, 9420), (-4060, 9450), (-3780, 9330), (-3560, 9080), (-3600, 8760), (-3500, 8480), (-3560, 8240), (-3430, 8100), (-3290, 8010)]),
+    ("Across the college's front", [(-3150, 7780), (-3128, 7800), (-3120, 7835), (-3132, 7858), (-3150, 7870)]),
 ]
+if BREAK == "short":                        # Codex's: the north side stops 62 m before the college
+    PATH[0] = (PATH[0][0], [(-3209, 7796)] + PATH[0][1][1:])
+if BREAK == "campus":                       # the two sides of Main end 90 m apart
+    PATH.pop()
+if BREAK == "fence":                        # the path stops 7 m short of the fairgrounds
+    PATH[2:4] = [(n, [(-6060, 9620) if q == GATE else q for q in l]) for n, l in PATH[2:4]]
 if BREAK == "path":                         # it runs through the hospital
     PATH[0] = (PATH[0][0], PATH[0][1][:-6] + [(-6050, 7848), (-6240, 7730), (-6345, 7850), (-6350, 7790)])
 if BREAK == "mirror":
@@ -234,6 +245,11 @@ def study():
     over = cuts(line, RIVER)
     apart = min((math.dist(p, b[1]), b[0]) for p in over for b in br) if over else (0, "none")
     ok("the passenger railway has a bridge of its own", len(over) == 1 and apart[0] >= 300 and not cuts(line, MAIN), "over the ring at " + ", ".join("(%.0f, %.0f)" % tuple(p) for p in over) + ", %.0f m from the nearest road's, %s" % apart)
+    rail = [("passenger", p) for p in over] + [("freight", p) for p in cuts(FREIGHT, RIVER)]
+    odd = [q for q in rail if not any(q[0] == n and math.dist(q[1], c) < 5 for n, c in RAIL_BRIDGES)] + [q for q in RAIL_BRIDGES if not any(q[0] == n and math.dist(q[1], c) < 5 for n, c in rail)]
+    fx, fz = RAIL_BRIDGES[1][1]
+    banks = [next((g.at(fx + k * d, fz + k * d * .133) for d in range(40, 300, 5) if g.at(fx + k * d, fz + k * d * .133) > 20), 0) for k in (-1, 1)]
+    ok("each railway crosses the ring on a listed bridge", not odd and min(banks) - W.DEPTH >= W.CLEAR_WEND and min(math.dist((fx, fz), b[1]) for b in br) > 300, "the freight's at (%d, %d), %.0f m from the nearest road's, %.0f m of room for a boat" % (fx, fz, min(math.dist((fx, fz), b[1]) for b in br), min(banks) - W.DEPTH) if not odd else "not on the list, or listed and not there: " + str(odd[:3]))
     G.LINES[1] = ("the ring", G.samples([list(p[:2]) for p in RING]), 150.0, 9.0)
     cut, long, level, _ = P.profile(g, line)
     ok("its track lies on the land at 1 in 100", cut <= 5, "%.1f km, cut or lifted %.2f m at most; level crossings at %s" % (long / 1000, cut, ", ".join("%s (%.0f, %.0f)" % (n, *p) for _, n, p in level)))
@@ -258,9 +274,24 @@ def study():
     side = [[next(p[1] for p in q if abs(p[0] - x) < 15) - 7950 for x in range(-5800, -3500, 100)] for _, q in PATHS[:2]]
     same = sum(abs(a + b) < 12 for a, b in zip(*side)) / len(side[0])
     ok("its two sides are not mirrored", same < 0.5, "within 12 m of a mirror image for %.0f%% of the way" % (100 * same))
-    loop = [PATHS[k][1] for k in range(4)]
-    joins = max(math.dist(loop[0][-1], loop[2][0]), math.dist(loop[1][-1], (-6348, 8050)), math.dist(loop[2][-1], loop[3][0]), math.dist(loop[3][-1], loop[1][0]))
-    ok("it joins up all the way round", joins < 5, "largest gap %.0f m" % joins)
+    far = lambda q, k: min(W.D.seg_dist(q, q, a, b) for a, b in zip(PATHS[k][1], PATHS[k][1][1:]))
+    ends = [(PATHS[k][0], q, min(far(q, m) for m in range(len(PATHS)) if m != k)) for k in range(len(PATHS)) for q in (PATHS[k][1][0], PATHS[k][1][-1])]
+    fence = lambda name: [(a, b) for n, _, q in PLACES if n == name for a, b in zip(q, q[1:] + q[:1])]
+    want = [("the fairgrounds' fence", fence("Fairgrounds")), ("the college", fence("Second college")), ("Gully's", [((-6350, 7790), (-6350, 7850))])]
+    touch = [[k for k in range(len(PATHS)) if min(W.D.seg_dist(c, d, a, b) for c, d in zip(PATHS[k][1], PATHS[k][1][1:]) for a, b in q) < 1] for _, q in want]
+    lost = [n for (n, _), t in zip(want, touch) if not t]
+    meets = {(k, m) for k in range(len(PATHS)) for m in range(len(PATHS)) if k != m and min(far(PATHS[k][1][0], m), far(PATHS[k][1][-1], m)) < 1}
+    for shut in [None] + list(range(len(PATHS))):       # with any one stretch shut, one walk still takes in all three
+        seen = {next(k for k in range(len(PATHS)) if k != shut)}
+        while True:
+            more = {b for a, b in meets | {(b, a) for a, b in meets} if a in seen and b != shut} - seen
+            if not more:
+                break
+            seen |= more
+        lost += ["%s, with %s shut" % (n, PATHS[shut][0] if shut is not None else "nothing") for (n, _), t in zip(want, touch) if not set(t) & seen]
+        lost += ["%s, on its own" % PATHS[k][0] for k in range(len(PATHS)) if k not in seen and k != shut and shut is None]
+    loose = max(ends, key=lambda e: e[2])
+    ok("it joins up all the way round, and at both ends", loose[2] < 1 and not lost, "%d stretches; the college, Gully's and the fairgrounds' gate are joined with any one shut" % len(PATHS) if not lost and loose[2] < 1 else "%s ends %.0f m from any other; %s" % (loose[0], loose[2], "; ".join(lost[:3])))
     names = [(w["name"], w["run"]) for w in G.MAP["ways"]]
     cross = [(n, m, p) for n, q in PATHS for m, r in names for p in cuts(q, r)]
     cross = sorted({(m, round(p[0]), round(p[1])) for _, m, p in cross})
@@ -335,6 +366,9 @@ def draw(g, line, br):
         d.polygon([Q(p) for p in b["poly"]], fill=use.get(b["use"], (176, 120, 84)))
     for run, wide in ((FREIGHT, 2), (SPUR, 2), (line, 4)):
         d.line([Q(p) for p in run], fill=TRACK, width=wide * S, joint="curve")
+    for _, p in RAIL_BRIDGES:
+        x, y = Q(p)
+        d.rectangle([x - 5 * S, y - 5 * S, x + 5 * S, y + 5 * S], fill=(255, 255, 255), outline=TRACK, width=2 * S)
     for _, q in PATHS:
         d.line([Q(p) for p in q], fill=(20, 110, 90), width=4 * S, joint="curve")
     x, y = Q(STATION)
@@ -361,7 +395,7 @@ def draw(g, line, br):
         d.ellipse([x - 5 * S, y - 5 * S, x + 5 * S, y + 5 * S], fill=(255, 255, 255), outline=(24, 24, 24), width=2 * S)
     d.rectangle([0, 0, MW * S, TOP * S], fill=(250, 248, 242))
     d.text((20 * S, 6 * S), "Oxgate, the whole town: the water and the layout", (38, 38, 36), font(32, True))
-    d.text((20 * S, 48 * S), "North is up. Red squares are already in the game. White dots are new road bridges. A drawing: nothing here is dug.", (98, 97, 90), font(18))
+    d.text((20 * S, 48 * S), "North is up. Red squares are already in the game. White dots are new road bridges, white squares the railways' and the station. A drawing: nothing here is dug.", (98, 97, 90), font(18))
     d.line([Q((-9750, 10260)), Q((-8750, 10260))], fill=(24, 24, 24), width=3 * S)
     say((-9250, 10170), "1 km", 15)
     im.resize((MW, H + TOP), Image.LANCZOS).save(os.path.join(ROOT, "art", "map", "oxgate_town.png"), optimize=True)

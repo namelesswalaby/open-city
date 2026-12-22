@@ -208,7 +208,7 @@ Twelve piles of what the lorries left, 161 loose pieces: steel tube, timber, con
 
 ![](../../art/map/oxgate_path.png)
 
-12.6 km: the college to Gully's along both sides of Main, down past the mall to the fairgrounds' gate, and back up the east side.
+12.5 km: the college to Gully's along both sides of Main, down past the mall to the fairgrounds' gate, and back up the east side.
 
 - **Kept from the cars**: at least 5 m of grass and trees between the path and any car, all the way.
 - **Lit**: a lamp every 27 m, 467 of them.
