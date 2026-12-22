@@ -27,6 +27,7 @@ func make(data_set: Dictionary, key: String, n: int, pose: Transform3D):
 	index = n
 	home = pose
 	setup(spec, {"asleep": true, "xform": home})
+	shell = preload("res://playground/skins.gd").dress(self)
 	name = "Part%d" % n
 	var mat := PhysicsMaterial.new()
 	mat.friction = spec.get("friction", config.friction)
@@ -44,29 +45,32 @@ func make(data_set: Dictionary, key: String, n: int, pose: Transform3D):
 			rim()
 		else:
 			track()
-		batch_meshes()
+		if not shell:
+			batch_meshes()
 	elif kind == "drum":
 		for c in get_children():
 			if c is Node3D:
 				c.rotation.x = PI / 2
-		for side in [-1, 1]:
-			var cap := CylinderMesh.new()
-			cap.top_radius = spec.radius + config.clearance
-			cap.bottom_radius = spec.radius + config.clearance
-			cap.height = config.rail
-			var m := MeshInstance3D.new()
-			m.mesh = cap
-			m.material_override = Look.mat(Color(config.rail_color))
-			m.rotation.x = PI / 2
-			m.position.z = side * (spec.height - config.rail + config.clearance) / 2
-			add_child(m)
-
-	shell = preload("res://playground/skins.gd").dress(self)
+		if not shell:
+			add_caps()
 	if shell:
 		for child in get_children():
 			if child is GeometryInstance3D:
 				child.free()
 		add_child(shell)
+
+func add_caps():
+	for side in [-1, 1]:
+		var cap := CylinderMesh.new()
+		cap.top_radius = spec.radius + config.clearance
+		cap.bottom_radius = spec.radius + config.clearance
+		cap.height = config.rail
+		var m := MeshInstance3D.new()
+		m.mesh = cap
+		m.material_override = Look.mat(Color(config.rail_color))
+		m.rotation.x = PI / 2
+		m.position.z = side * (spec.height - config.rail + config.clearance) / 2
+		add_child(m)
 
 func resize_box(dim: Vector3):
 	for c in get_children():
@@ -87,6 +91,8 @@ func cuboid(dim: Vector3, pose: Transform3D, color: Color):
 	col.shape = shape
 	col.transform = pose
 	add_child(col)
+	if shell:
+		return
 	if not groups.has(color):
 		groups[color] = []
 	groups[color].append(pose.scaled_local(dim))

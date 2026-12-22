@@ -9,7 +9,7 @@ static func collect(root: Node, pose: Transform3D, model: Dictionary):
 	if root is Node3D:
 		pose = pose * root.transform
 	if root is MeshInstance3D and root.mesh:
-		model.meshes.append([root.mesh,pose])
+		model.meshes.append([batch(root.mesh),pose])
 		var box: AABB = pose * root.mesh.get_aabb()
 		model.box = box if model.meshes.size() == 1 else model.box.merge(box)
 	for child in root.get_children():
@@ -45,3 +45,55 @@ static func dress(p) -> Node3D:
 		m.transform = Transform3D(Basis.from_scale(scale),offset - art.box.get_center()*scale) * layer[1]
 		shell.add_child(m)
 	return shell
+
+# All current park exports have flat, untextured two-sided surfaces.
+# Preserve normals and indices, moving the material constants to vertices.
+# Unfamiliar materials or topology keep their imported draw path.
+static var finish: ShaderMaterial
+
+static func batch(source: Mesh) -> Mesh:
+	var points := PackedVector3Array()
+	var normals := PackedVector3Array()
+	var colors := PackedColorArray()
+	var finish_uv := PackedVector2Array()
+	var indices := PackedInt32Array()
+	for i in source.get_surface_count():
+		var mat := source.surface_get_material(i) as StandardMaterial3D
+		if not mat or mat.albedo_texture or mat.emission_enabled or mat.normal_enabled or mat.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
+			return source
+		var a := source.surface_get_arrays(i)
+		if a[Mesh.ARRAY_INDEX] == null or a[Mesh.ARRAY_NORMAL] == null or a[Mesh.ARRAY_COLOR] != null or a[Mesh.ARRAY_TEX_UV] != null:
+			return source
+		var base := points.size()
+		points.append_array(a[Mesh.ARRAY_VERTEX])
+		normals.append_array(a[Mesh.ARRAY_NORMAL])
+		for idx in a[Mesh.ARRAY_INDEX]:
+			indices.append(base + idx)
+		for k in range(base,points.size()):
+			colors.append(mat.albedo_color)
+			finish_uv.append(Vector2(mat.metallic,mat.roughness))
+	if not finish:
+		finish = ShaderMaterial.new()
+		finish.shader = Shader.new()
+		finish.shader.code = """
+shader_type spatial;
+render_mode cull_disabled, diffuse_burley, specular_schlick_ggx;
+void vertex() {
+	COLOR.rgb = mix(COLOR.rgb / 12.92, pow((COLOR.rgb + 0.055) / 1.055, vec3(2.4)), step(vec3(0.04045), COLOR.rgb));
+}
+void fragment() {
+	ALBEDO = COLOR.rgb;
+	METALLIC = UV.x;
+	ROUGHNESS = UV.y;
+}"""
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = points
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	arrays[Mesh.ARRAY_COLOR] = colors
+	arrays[Mesh.ARRAY_TEX_UV] = finish_uv
+	arrays[Mesh.ARRAY_INDEX] = indices
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+	mesh.surface_set_material(0,finish)
+	return mesh

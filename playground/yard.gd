@@ -123,6 +123,11 @@ func _ready():
 		set_physics_process(false)
 		set_process_unhandled_input(false)
 	elif testing:
+		# A hidden window can stop drawing while physics keeps running.
+		# Release the test slot without manufacturing a timing verdict.
+		get_tree().create_timer(30.0).timeout.connect(func():
+			print("PLAYGROUND TIMEOUT: FAIL")
+			get_tree().quit(1))
 		if "--models" in args:
 			model_check.call_deferred()
 		elif rigs.demo:
@@ -967,7 +972,9 @@ func model_check():
 	var ok: bool = await loopback()
 	await ticks(12)
 	if "--fault" in args:
-		guest.first("ring").shell.hide()
+		guest.first("ring").shell.get_child(0).hide()
+	if "--hide-parent" in args:
+		guest.first("ring").hide()
 	for side in [self,guest]:
 		var count := 0
 		var kinds := {}
@@ -975,7 +982,7 @@ func model_check():
 			if not p.shell or not p.shell.visible or p.shell.name != p.kind or not p.shell.get_child_count():
 				continue
 			var mesh = p.shell.get_child(0)
-			if mesh.mesh.get_surface_count() > 0 and mesh.transform.is_finite():
+			if mesh.is_visible_in_tree() and mesh.mesh.get_surface_count() == 1 and mesh.transform.is_finite():
 				count += 1
 				kinds[p.kind] = true
 		print("visible ",count," models ",kinds.size())

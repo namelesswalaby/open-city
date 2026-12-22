@@ -29,7 +29,7 @@ G on the host launches the entire loose yard. Shift R restores it. For frame tim
 
 One process runs two ENet peers in separate worlds. Each pass renders one view, first host and then guest, with the same camera at the window resolution. Both passes include both peers' CPU work. Timings use wall time between consecutive frame draws, including stalls. They do not isolate the cost of a separate computer. Running headless cannot pass. The zero-budget fault is `--fault`.
 
-Measured with Godot 4.7.2 Forward+, one window, both peers on loopback.
+The original plain-shape measurements below predate the park models and stricter reset checks. For the current model run see the final table. Both used Godot 4.7.2 Forward+, one window and two loopback peers.
 
 ```
 godot --resolution 960x540 --disable-vsync --audio-driver Dummy playground/yard.tscn -- --skip-mod=base --skip-mod=example_car --burst
@@ -74,7 +74,7 @@ On clear ground, **4** lays three groups of timber. L pushes one beam at its top
 
 The twelve park GLBs are original bytes from oxgate/models at f7f587a63. They live with this test scene for a standalone checkout. The runtime loader shares meshes, keeps embedded materials, and fits the art to the tuned collision proxies using skins.json. This deliberately preserves the ride physics. It approximates the banked steel rail and scales split debris to half length.
 
-`--models` counts visible modeled parts on both peers. Add `--fault` to hide one guest ring. Add `--photos` in a window to show one of each.
+`--models` counts visible modeled parts on both peers. Add `--fault` to hide the guest ring mesh or `--hide-parent` to hide its parent. Add `--photos` in a window to show one of each.
 
 ![Twelve loose parts](stock.png)
 
@@ -85,3 +85,18 @@ Additional fault controls include `--sling --slide` (level guest seat), `--coast
 Head north past the piles. Give yourself a clear lane running north, look down and press **5**. A seat hangs on an axle inside a concrete ring. Ten upright timbers stand at the far end. Aim through the side opening and press E on the seat. L rolls the ring. Try steering with A and D or kicking the whole thing into the air with F. E bails out. P clears the lane.
 
 `--bowl` checks rotation, travel and pins on both views, then verifies recovery. `--fault` withholds the launch.
+
+![The seated ring hitting the timber rack](bowling.png)
+
+### Frame check with the park models
+
+The current 12 meshes share their fitted geometry across instances. Flat materials are packed into one surface per mesh with vertex colour, metallic and roughness values. The visibility check uses each mesh’s effective visibility, including its parents.
+
+Both passes started with 161 settled pieces and both peers saw all 161 move against separate starting poses. Each pass includes three seconds from launch at 960 × 540 with VSync off and no frame cap. [Raw samples in draw order](frames.csv) are the intervals in milliseconds, including the first frame. Counts and durations are independent for each view.
+
+| View | Frames | Mean ms | P95 ms | Worst ms | Over 16.7 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Host | 453 | 6.628 | 11.787 | 23.902 | 12 |
+| Guest | 464 | 6.467 | 11.550 | 22.493 | 7 |
+
+The strict frame budget failed. Each sample includes both live peers’ CPU work. Spikes persisted with frame caps of 120 and 144. A stalled drawing window can prevent a complete sample, so the test scene now fails on timeout as well.
