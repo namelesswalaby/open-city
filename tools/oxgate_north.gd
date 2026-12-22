@@ -18,8 +18,10 @@ const WALLS := {"ChurchHall": 16.4, "Grocer": 8.0, "Barber": 7.0, "Cobbler": 6.0
 ## A door in a corner, not in the front: the way in, place by place, in the shop's own metres (the grocer's is cut across his
 ## corner; a bar's faces the side, back in a porch).
 const NightGlass := preload("res://core/blocks/night_glass.gd")
-const CORNER_DOOR := {"Grocer": [[-9.9, 7.9], [-6.1, 4.1]], "Tavern": [[4.7, 7.0], [4.7, 3.85], [2.4, 3.85]],
+const CORNER_DOOR := {"Grocer": [[-9.9, 7.9], [-6.1, 4.1]], "Tavern": [[-7.6, 7.1], [-3.8, 3.3]],
 	"WarpBar": [[4.7, 7.0], [4.7, 3.85], [2.4, 3.85]], "ChurchHall": [[-6.2, 21.0], [-6.2, 17.4], [-6.2, 10.0]]}      # (from the pavement, through the porch, into the lobby)
+
+const SIDE_DOOR := {"Tavern": [[-8.6, 0.6], [-5.8, 0.6]]}      # the flat over the bar has its own, on Corner Street
 
 
 func _say(ok: bool, what: String) -> void:
@@ -102,7 +104,7 @@ func run() -> void:
 			spoilt = ""
 		var loops: Array = city._foot_loops(k, city.cells[k], 41.0)
 		if spoilt == "foot" and not loops.is_empty():
-			_block(Transform3D(Basis.IDENTITY, loops[0][0].lerp(loops[0][1], 0.4) + Vector3.UP), Vector3(0.5, 2, 0.5))
+			_block(Transform3D(Basis.IDENTITY, main.ground(loops[0][0].lerp(loops[0][1], 0.4)) + Vector3.UP), Vector3(0.5, 2, 0.5))
 			spoilt = ""
 		await get_tree().physics_frame
 		await get_tree().physics_frame
@@ -119,6 +121,9 @@ func run() -> void:
 				var got := _corner_in(n, CORNER_DOOR[str(n.name)])
 				if got < 1.0:
 					shut.append("%s (its corner door, %.0f%% of the way)" % [n.name, got * 100])
+				if SIDE_DOOR.has(str(n.name)):
+					got = _corner_in(n, SIDE_DOOR[str(n.name)])
+					_say(got == 1.0, "N1 %s: the flat's own door at the side of %s, %.0f%% of the way in" % [nm, n.name, got * 100])
 				continue
 			var front: float = WALLS.get(str(n.name), bounds.end.z)
 			var w := _way_in(n, half, front, 5.0)
@@ -166,17 +171,21 @@ func run() -> void:
 			nose.size = Vector3(1.9, 1.2, 1.9)
 			var a: Vector3 = main.ground(here + Vector3(w[1], 0, w[2]))
 			var b: Vector3 = main.ground(here + Vector3(w[3], 0, w[4]))
-			if _goes(nose, Basis.IDENTITY, a + Vector3.UP * 1.0, b + Vector3.UP * 1.0) < 1.0:
-				stuck.append(w[0])
+			var got := _goes(nose, Basis.IDENTITY, a + Vector3.UP * 1.0, b + Vector3.UP * 1.0)
+			if got < 1.0:
+				var p := (a + Vector3.UP).lerp(b + Vector3.UP, minf(1.0, got + 0.04))
+				stuck.append("%s at (%.1f, %.1f), by %s" % [w[0], p.x, p.z, _met(nose, p)])
 		_say(stuck.is_empty(), "N3 %s: a car gets out of its %d drives and car parks%s" % [nm, ways.size(), "" if stuck.is_empty() else "; stuck: " + ", ".join(stuck)])
 		var on: Array = []
+		var off := 0.0                                         # how far a path's own height is from the ground's: the sweep goes by the ground's
 		for loop: Array in loops:
 			for i in loop.size():
-				var a: Vector3 = loop[i]
-				var b: Vector3 = loop[(i + 1) % loop.size()]
+				var a: Vector3 = main.ground(loop[i])
+				var b: Vector3 = main.ground(loop[(i + 1) % loop.size()])
+				off = maxf(off, absf(a.y - loop[i].y))
 				if a.distance_to(b) > 1.0 and _goes(body, Basis.IDENTITY, a + Vector3.UP * 1.3, b + Vector3.UP * 1.3) < 1.0:
 					on.append("(%.0f, %.0f) to (%.0f, %.0f)" % [a.x, a.z, b.x, b.z])
-		_say(not loops.is_empty() and on.is_empty(), "N5 %s: people walk %d of its pavements%s" % [nm, loops.size(), "" if on.is_empty() else "; in the way from " + ", ".join(on)])
+		_say(not loops.is_empty() and on.is_empty(), "N5 %s: people walk %d of its pavements (their heights within %.2f m of the ground)%s" % [nm, loops.size(), off, "" if on.is_empty() else "; in the way from " + ", ".join(on)])
 	print("OXGATE_NORTH_WALK: %s (%d squares, %d failed)" % ["PASS" if failed == 0 else "FAIL", squares.size(), failed])
 	main.quit_quietly(0 if failed == 0 else 1)
 

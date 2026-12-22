@@ -87,7 +87,7 @@ FOLK = [("a widow", 3, [], ["kit_backyard_a", "kit_shed"]), ("a family", 4, ["ba
 # ---- the shops and their yards: (name, model, x, z, the way it faces in degrees: 0 south, 90 east, 180 north, tall) ------------------
 SHOPS = [("ChurchHall", "oxgate_mill_church_hall", -7480.2, 6609.0, 90, 9.6),
          ("Grocer", "oxgate_second_corner_grocer", -7128.0, 6429.2, 0, 13.5), ("Barber", "oxgate_second_corner_barber", -7168.8, 6431.5, 0, 10.8),
-         ("Cobbler", "oxgate_second_corner_cobbler", -7168.0, 6467.0, 90, 9.3), ("Tavern", "kit_corner_tavern", -7131.7, 6467.3, 180, 10.0),
+         ("Cobbler", "oxgate_second_corner_cobbler", -7168.0, 6467.0, 90, 9.3), ("Tavern", "oxgate_second_corner_bar", -7131.6, 6468.8, -90, 9.1),
          ("WarpBar", "kit_corner_tavern", -7867.3, 6768.3, 90, 10.0), ("HousingOffice", "oxgate_housing_office", -7427.5, 6869.0, 180, 8.7), ("BinsWarp", "kit_dumpster_pen", -7880.0, 6780.0, 180, 0),
          ("BinsGrocer", "kit_dumpster_pen", -7112.0, 6411.0, 90, 0), ("BinsTavern", "kit_dumpster_pen", -7117.0, 6483.0, 90, 0)]
 NO_WINDOWS = ("kit_shed", "kit_garage", "kit_bay_row", "kit_compost_bins", "kit_backyard", "kit_dumpster", "tree_")      # nothing here to light (kit_garage's one window has nobody behind it)
