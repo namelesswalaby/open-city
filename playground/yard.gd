@@ -16,7 +16,8 @@ var hud := Label.new()
 var note := "Pick up a beam and park it overhead."
 var args := OS.get_cmdline_user_args()
 var rigs := preload("res://playground/rigs.gd").new()
-var testing := "--models" in args or rigs.demo or "--swing" in args or "--stock" in args or "--ride" in args or "--burst" in args or "--motion" in args
+var steps := preload("res://playground/steps.gd").new()
+var testing := "--steps" in args or "--models" in args or rigs.demo or "--swing" in args or "--stock" in args or "--ride" in args or "--burst" in args or "--motion" in args
 var scraps := {}
 var spares := {}
 var pending: Array[int] = []
@@ -66,6 +67,7 @@ func _ready():
 	get_viewport().msaa_3d = Viewport.MSAA_2X
 	if not replica:
 		RenderingServer.directional_shadow_atlas_set_size(int(stock.shadow_size),true)
+	steps.setup(self)
 	rigs.name = "Tools"
 	add_child(rigs)
 	add_child(players)
@@ -134,7 +136,9 @@ func _ready():
 		get_tree().create_timer(30.0).timeout.connect(func():
 			print("PLAYGROUND TIMEOUT: FAIL")
 			get_tree().quit(1))
-		if "--models" in args:
+		if "--steps" in args:
+			steps.check.call_deferred()
+		elif "--models" in args:
 			model_check.call_deferred()
 		elif rigs.demo:
 			rigs.run.call_deferred()
@@ -201,6 +205,7 @@ func _physics_process(dt):
 			if mount.holder or (mount.freeze and not rigs.latch(mount.index)) or mount.broken:
 				unseat(id)
 				continue
+			steps.update(id,mount)
 			if Time.get_ticks_msec() - last_drive.get(id, 0) < stock.drive_timeout:
 				var input: Vector2 = driving.get(id, Vector2.ZERO)
 				if input != Vector2.ZERO:
@@ -211,7 +216,7 @@ func _physics_process(dt):
 	if follow >= 0:
 		chase()
 		drive.rpc_id(1, Vector2(int(Input.is_key_pressed(KEY_A))-int(Input.is_key_pressed(KEY_D)), int(Input.is_key_pressed(KEY_W))-int(Input.is_key_pressed(KEY_S))))
-		hud.text = "ON BOARD    /    W S drive    A D turn    E jump off    F launch    L release    C collapse\n" + note
+		hud.text = "ON BOARD   /   W S drive   A D turn   E exit   F launch   L release   C drop   Space hop\n" + note
 		return
 	if multiplayer.multiplayer_peer.get_connection_status() != MultiplayerPeer.CONNECTION_CONNECTED:
 		hud.text = "Connecting…"
@@ -252,6 +257,13 @@ func _unhandled_input(event):
 	if follow >= 0:
 		if event is InputEventKey and event.keycode == KEY_E:
 			dismount.rpc_id(1)
+		elif event is InputEventKey and event.keycode == KEY_SPACE:
+			hop.rpc_id(1)
+		elif event is InputEventKey and event.keycode == KEY_G:
+			if multiplayer.is_server():
+				burst()
+			else:
+				note = "Only the host can launch the whole yard"
 		elif event is InputEventKey and event.keycode == KEY_F:
 			launch.rpc_id(1)
 		elif event is InputEventKey:
@@ -785,12 +797,19 @@ func launch():
 		answer.rpc_id(id, "Launched!")
 
 @rpc("any_peer", "call_local", "reliable")
+func hop():
+	if multiplayer.is_server():
+		var id := Net.sender()
+		answer.rpc_id(id,steps.hop(id))
+
+@rpc("any_peer", "call_local", "reliable")
 func dismount():
 	if multiplayer.is_server():
 		unseat(Net.sender())
 
 func unseat(id: int):
 	if riders.erase(id):
+		steps.runs.erase(id)
 		driving.erase(id)
 		last_drive.erase(id)
 		show_riders.rpc(riders)

@@ -129,3 +129,15 @@ Look down at open ground with a clear run to either side. **7** hangs five 540 k
 `--cradle` verifies the order of arrival on both sides, all five note events, end travel with a guest aboard, exit and recovery. `--fault` clamps the middle ring. The tones are synthesized locally from the frequencies in stock.json.
 
 ![A guest on the far end of Five Bells](bells.png)
+
+### Sky Steps
+
+Board any loose seat with **E**. The host can now press **G** from the seat. Once the pile leaves the ground, press **Space** to jump to the nearest unoccupied flying part within 8 m. Each new foothold scores one hop. You kick off the old part and give the next one a lift. Orange rings mark both ends. Try switching rides just as The Whole Lot comes apart.
+
+The host chooses the target from the actual moving pieces. No repeats during a streak. Landing ends it and **E** exits at any time. The best score lasts for the yard session.
+
+`--steps` boards both peers, refuses grounded jumps, requires three different transfers each in the same launch and checks the rider markers, landing and reset. `--fault` leaves the guest camera following the original seat.
+
+![Three hops into the launch](steps.png)
+
+A [fresh uncapped launch with Sky Steps](frames-steps.csv) had two late frames per view. The worst was 17.671 ms on the host and 20.591 ms on the guest. The earlier two passes did not repeat reliably.
