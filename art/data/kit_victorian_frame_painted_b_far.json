@@ -1,7 +1,7 @@
 {
-  "bytes": 42820,
+  "bytes": 42076,
   "triangles_drawn": 188,
-  "surfaces_drawn": 2,
+  "surfaces_drawn": 1,
   "triangles_solid": 0,
   "vertices_drawn": 382,
   "images": [
@@ -10,7 +10,7 @@
         256,
         160
       ],
-      "png_bytes": 23720,
+      "png_bytes": 24055,
       "video_memory_rgba8_kb": 213,
       "video_memory_bc1_kb": 27
     }
@@ -22,11 +22,6 @@
     "TEXCOORD_0"
   ],
   "roles": {
-    "wall": [
-      0.687,
-      0.451,
-      0.133
-    ],
     "painted": [
       1,
       1,
@@ -36,5 +31,5 @@
   "model": "kit_victorian_frame_painted_b_far",
   "file": "mods/base/models/kit_victorian_frame_painted_b_far.glb",
   "blender": "5.3.0",
-  "notes": "The painted frame Victorian from far off: the same two roles, the same image a quarter the size. No solid shape."
+  "notes": "The painted frame Victorian from far off: one role, the same image a quarter the size with this painting's own wall colour in it. No solid shape."
 }
