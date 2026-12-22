@@ -11,11 +11,13 @@ extends Node
 ##      shore to shore, Water Street's walk and the west bank's top where they were (the town stays up)
 ##   G2 a person walks off the west bank's top down to the river and is swimming when they get there,
 ##      never falling through the ground on the way
-##   G3 a person who steps off the bridge falls to the river, lives (the fall rule on), and swims
+##   G3 a person stood on the bridge's south walk (a kerb over its road) runs at the rail, vaults it, falls to the
+##      river, lives (the fall rule on), and swims
 ##   G4 swimming at the park's shore they come out onto it on their feet, dry, with no key but forward
 ##   G5 from the park they walk up the bank to Water Street: out of the gorge without a road or a stair
 ##   G6 a guest: its own copy has the same ground at the same places and the water at 0; put in the river
 ##      it swims, and the host sees it swim
+##   G7 the bridge's south walk carries a person from Water Street's end to the west bank, level, without a gap
 ## Cars over the bridge are tools/bridges.gd's: `--bridges --bridges-only=row_5_1 --map=base:region`.
 ## Ends with GORGE: PASS or FAIL, and exits nonzero on FAIL.
 
@@ -24,7 +26,7 @@ const MAIN := 7950.0
 const SHORE := -8230.0
 const FOOT := -8150.0
 const TOP := -8063.0
-const WEST_TOP := -8408.0
+const WEST_TOP := -8443.0
 const PARK := 1.0
 const PROBES := [Vector2(-8190.0, 7930.0), Vector2(-8300.0, 7970.0), Vector2(-8100.0, 7990.0), Vector2(-8380.0, 7910.0), Vector2(-8236.0, 7950.0), Vector2(-8056.0, 7900.0)]
 
@@ -62,7 +64,7 @@ func run(m: Node) -> void:
 		for z in [7900.0, 7930.0, 7975.0, 8000.0]:
 			park.append(city.height(float(x), z))
 	var bed: Array = []
-	for x in range(-8345, -8242, 6):
+	for x in range(-8340, -8250, 6):
 		for z in [7900.0, 7950.0, 8000.0]:
 			bed.append(city.height(float(x), z))
 	var walk: float = city.height(TOP + 4.0, MAIN - 40.0)
@@ -88,23 +90,38 @@ func run(m: Node) -> void:
 		"G2 off the west bank's top, walking east: '%s' after %.1f s, %.0f m on, at %.1f m; the feet never more than %.2f m under the land" % [
 			me.stance, t, me.global_position.x - start.x, me.global_position.y, under])
 
-	# G3: step off the bridge.
+	# G3: off the bridge as a player gets off it: stood on the south walk, they run at the rail, jump (a vault), and fall.
 	Rules.set_value("base:fall_harm", true)
 	var deck: float = await _deck_top(-8300.0)
-	var off := Vector3(-8300.0, deck + 1.2, MAIN + 12.0)
 	var health0: float = main.combat.health_of(multiplayer.get_unique_id())
-	await _put(Vector3(-8300.0, 2.0, MAIN + 12.0), Vector3(1, 0, 0))      # (the square built first: the fall starts on a made river)
-	me.global_position = off
-	me.velocity = Vector3.ZERO
+	await _put(Vector3(-8300.0, deck + 0.6, MAIN + 9.0), Vector3(0, 0, 1))
+	await _wait(1.5)
+	var walk: float = me.global_position.y
+	var stood: bool = me.is_on_floor() and absf(me.global_position.z - (MAIN + 9.0)) < 0.5
+	Input.action_press("move_fwd")
+	var over := false
 	var fastest := 0.0
+	var tick := 0
 	t = 0.0
-	while t < 12.0 and not (me.stance == "swim" and t > 1.0 and absf(me.velocity.y) < 0.5):
+	while t < 30.0 and not (over and me.stance == "swim" and absf(me.velocity.y) < 0.5):
+		if not over and tick % 30 == 0:
+			Input.action_press("jump")
+		elif tick % 30 == 4:
+			Input.action_release("jump")
 		await get_tree().physics_frame
 		t += 1.0 / 60.0
+		tick += 1
 		fastest = maxf(fastest, -me.velocity.y)
+		if not over and me.global_position.y < walk - 3.0:
+			over = true
+			Input.action_release("move_fwd")
+			Input.action_release("jump")
+	Input.action_release("move_fwd")
+	Input.action_release("jump")
 	var health1: float = main.combat.health_of(multiplayer.get_unique_id())
-	_say(deck > 25.0 and me.stance == "swim" and health1 > 0.0 and not main.combat.is_downed(multiplayer.get_unique_id()),
-		"G3 off the bridge (its deck %.1f m over the river): falls at up to %.1f m/s, then '%s' after %.1f s; health %.0f to %.0f" % [deck - water, fastest, me.stance, t, health0, health1])
+	_say(deck - water > 25.0 and stood and walk - deck > 0.05 and walk - deck < 0.3 and over and me.stance == "swim" and health1 > 0.0 and not main.combat.is_downed(multiplayer.get_unique_id()),
+		"G3 off the bridge: stood on its south walk at %.2f m (the road %.2f, %.1f m over the river); over the rail %s, falls at up to %.1f m/s, then '%s' after %.1f s; health %.0f to %.0f" % [
+			walk, deck, deck - water, "by a vault" if over else "NOT", fastest, me.stance, t, health0, health1])
 	Rules.set_value("base:fall_harm", false)
 
 	# G4: out at the park's shore, forward only.
@@ -135,6 +152,26 @@ func run(m: Node) -> void:
 	_say(me.global_position.x >= TOP + 3.0 and me.global_position.y > 27.5 and from_y < PARK + 0.5,
 		"G5 from the park up the bank to Water Street, running: at x %.1f, %.1f m up, after %.1f s (%.0f m, a climb of %.1f m)" % [
 			me.global_position.x, me.global_position.y, t, TOP + 3.0 - SHORE - 6.0, me.global_position.y - from_y])
+
+	# G7: the bridge's south walk, end to end on foot: from Water Street's end to the west bank without leaving it.
+	await _put(Vector3(TOP + 6.0, walk + 0.6, MAIN + 9.0), Vector3(-1, 0, 0))
+	await _wait(1.5)
+	var w0: float = me.global_position.y
+	var lo := w0
+	var hi := w0
+	Input.action_press("move_fwd")
+	Input.action_press("sprint")
+	t = 0.0
+	while t < 150.0 and me.global_position.x > WEST_TOP + 4.0:
+		await get_tree().physics_frame
+		t += 1.0 / 60.0
+		lo = minf(lo, me.global_position.y)
+		hi = maxf(hi, me.global_position.y)
+	Input.action_release("sprint")
+	Input.action_release("move_fwd")
+	_say(me.global_position.x <= WEST_TOP + 4.0 and absf(w0 - walk) < 0.1 and hi - lo < 0.15 and absf(me.global_position.z - (MAIN + 9.0)) < 1.5,
+		"G7 along the bridge's south walk, running west: from x %.0f to %.1f in %.1f s, the feet from %.2f to %.2f m (the walk at the middle %.2f), %.1f m off its line at the end" % [
+			TOP + 6.0, me.global_position.x, t, lo, hi, walk, absf(me.global_position.z - (MAIN + 9.0))])
 
 	await _guest_part(water)
 	_end()
@@ -250,8 +287,8 @@ func _wait(seconds: float) -> void:
 
 func _end() -> void:
 	if multiplayer.is_server():
-		var short := said < 6
-		print("GORGE: %s" % ("PASS" if failed == 0 and not short else "FAIL (%d failed, %d of 6 verdicts)" % [failed, said]))
+		var short := said < 7
+		print("GORGE: %s" % ("PASS" if failed == 0 and not short else "FAIL (%d failed, %d of 7 verdicts)" % [failed, said]))
 		await _wait(0.3)
 		get_tree().quit(1 if failed > 0 or short else 0)
 		return

@@ -164,9 +164,19 @@ func look_name(piece: Dictionary) -> String:
 ## r m from (x, z) (an avenue that leaves the old centre wears the suburbs' look past its edge). Or
 ## {"name": ..., "within": [x, z, r]}: only the pieces whose middle lies r m from it or less (a country
 ## road that is a town's main street for a block: Oxgate's Main).
+## Or a list of those: the first that takes the piece is its look (Oxgate's Main is a main street
+## along its blocks and again over its bridge, and a country road between them).
 ## A look that is not installed is not taken (the piece is drawn as its district gives it).
 func own_look(piece: Dictionary) -> String:
 	var own = piece.get("look", "")
+	if own is Array:
+		for one in own:
+			var part := piece.duplicate()
+			part["look"] = one
+			var got := own_look(part)
+			if got != "":
+				return got
+		return ""
 	var name := ""
 	if own is String:
 		name = own

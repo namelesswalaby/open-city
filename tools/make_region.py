@@ -3405,6 +3405,7 @@ def build():
         for x in range(6, 12):
             for z in range(52, 58):
                 H[x, z] = 16.0
+    make_oxgate_river.lower(H)      # (Oxgate's gorge at Main: its corners go down here, after every road and bridge of the map's own rules is laid)
     rows = [[H[(i, j)] for i in range(i_lo, i_hi + 1)] for j in range(j_lo, j_hi + 1)]
     squares =[(gi0 + di, gj0 + dj) for dj, row in enumerate(g_rows) for di, ch in enumerate(row) if ch != "."]
     squares += [tuple(c["at"]) for c in HAND_CELLS]
