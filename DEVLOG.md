@@ -79140,6 +79140,46 @@ Game version 0.1.767. Gemini's rows 411 and 413, after item 784's trap reproduce
 
 - Add `--traffic-break=blindback` to `traffic_trap`'s breaks in `tools/sweep.json`, so the sweep proves this mend's check can fail.
 
+## Iteration 795 (2026-12-21 23:52): the fast cars at Oxgate's junction are far cars handed over 16 to 26 m out at full speed; the control placement is still unknown (item 783, run 2)
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** A new read-only trace, `tools/handover_trace.gd` with `tools/handover_trace.tscn`, and a new sweep check, `handover_trace` (lane Mac, about 6 minutes, break `--ht-break=same`). This follows Gemini rows 411 and 413, from Codex rows 403 and 406. Nothing in `core/` or `mods/` changed, and the game version stays the same. The trace runs in the game itself: the region map, clear weather, 13:00, no police and nobody on foot, the traffic as the game has it. The player is held at each placement for 150 s, looking toward the lane. It follows every car ambient hands over from the far crowd's lane `-2049`, which is region way 32, lane 0, westbound at z 7948.25 and 19.415 m/s. For each car it logs the `far_id`, the exact handover place (ambient's own `from`), its speed, its distance out, the stretch it was given, its first turn choice, where the straight switched onto the turn, and its speed 9 m out. The limits were written at the top before the first run. A fast entry is over 5.0 m/s 9 m out. A handover is late under 40 m out, since run 1 showed a car put on 40 m out still slows to 4.6 m/s. Each placement needs at least 3 lane handovers. The verdict is `LATE`, `NOT_LATE` or `UNKNOWN`.
+
+**What was found.**
+
+- **Near placement, player at (-6462, 7800): the fast entries come from a late handover.** Over four runs there were 13, 13, 16 and 16 lane handovers. Every one came 16.4 to 26.4 m out at 19.415 m/s, inside Codex's window of 10.85 to 26.40 m, all under 40 m. The handed car's first choice is made at the handover (`_next_for`). Its straight then switches onto the turn 7.9 to 8.9 m out, which matches ambient.gd's switch at 9 m near line 1205. In each run some turning cars came in fast:
+  - 1 of 2, a right turn at 16.40 m/s 9 m out, handed over 16.64 m out;
+  - 3 of 5, lefts at 7.37, 8.52 and 8.65 m/s;
+  - 7 of 11 in the made-fault run. Its control, held at the same place, had 6 of 6: rights at 14.38 and 16.40 m/s and lefts from 11.23 to 16.48;
+  - 3 of 5, a right at 12.58 m/s handed over 24.51 m out, and lefts at 5.65 and 9.61.
+
+  Every one braked at 1.00 from the handover. This matches Codex's two Borg 220s, first logged 23.23 and 25.24 m out at about 19.2 m/s, and run 1's table (25 m out gives 12.4 m/s, 20 m out gives 14.8). Straight-on cars handed over there were also at 8 to 16 m/s, braking at 1.00, 9 m out.
+- **Control, player at (-6462, 7820): UNKNOWN, never a pass.** No verdict could be reached for the control:
+  - Looking at the junction, there were 0 lane handovers in 150 s. The window, 66 to 81 m east of the junction, is outside the camera, and ambient hands a far car over only where the player sees it (`_in_view`).
+  - Looking at the window itself, there were 2, at 66.50 and 79.64 m out, both at 19.415 m/s. Both left ambient's traffic before 9 m out.
+  - Looking halfway between the two, there were 0.
+
+  So the control's turn entry speed was never measured.
+- **A second finding, not chased.** In the near placement, 4 to 6 handed cars a run leave ambient's traffic (their node is freed, or the car is taken out of `cars`) 11 to 15 m out, most still at about 14.8 m/s, before reaching the junction. The trace now logs where each one was last seen. Why they leave is not known: a merge with a far twin, a retire, or something else.
+
+**Verified** (Mark, `python3 tools/check.py`):
+
+- `handover_trace`: `HANDOVER_TRACE: UNKNOWN` (exit 3) on runs 2 to 4, each time because the control had fewer than 3 lane handovers. Run 1 was a parse error, and in an earlier pass every handed car was logged once a frame. Both were mended before the runs counted here.
+- Made fault `--ht-break=same` (the control held at the near place): `HANDOVER_TRACE: NOT_LATE` (exit 2). The control was then 16 of 16 late at 16.4 to 26.1 m out, with 6 of 6 turns fast, so the comparison no longer separates the two placements. The fault changes the result.
+- `load`: `LOAD: PASS` (`LOAD fixed=311 roaming=` in range, exit 0), 19 s.
+
+**Not verified.**
+
+- The control's verdict, so the item's done-when is not fully met. The new check is red (UNKNOWN) in the sweep until the control is measured.
+- Whether the camera used by Codex's recording saw the same handovers. The trace holds the player still. A moving player's `going` would shift the window.
+- Why handed cars leave the traffic 11 to 15 m out.
+
+**Backlog.**
+
+- Item 783, run 3 (read-only): get the control a measurement. The options are a longer run, a wider look, or following the far car from the window to the junction. Also log why handed cars leave the traffic before the junction.
+- For Gemini, possible mends (none made, each Gemini's or walaby's to choose): give a car handed over too near to slow no turn (straight on); or hand a far car over only when it has room to slow for the turn its new road will choose.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-21 21:29, on Oxgate's corner of Main and the highway (Windows 632): "we need to think about it in terms of routes.  the main thoroughfares should probably not have medians so people can turn left and right, but we should have a boulevard down one scenic route through town with a couple of lights.  does that help?" So option C is out for the highway. Which street is the boulevard is not decided: College Avenue is proposed.
