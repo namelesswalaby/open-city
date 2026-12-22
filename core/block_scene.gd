@@ -251,6 +251,8 @@ static func pieces_more(job: Dictionary, usec: int) -> bool:
 				node.get_parent().remove_child(node)
 				node.owner = null
 				Look.convert(node, {}, true)
+				if node.has_meta("wall_tint"):   # (item 809: this copy of a painted model in its own wall colour, one material shared)
+					Look.wall_tint(node, Color.from_string(str(node.get_meta("wall_tint")), Color.WHITE) if node.get_meta("wall_tint") is String else node.get_meta("wall_tint"))
 				_mark_grinds(node)
 				job["out"].append([entry, node])
 			if int(job["next"]) >= list.size():

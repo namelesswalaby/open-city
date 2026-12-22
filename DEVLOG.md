@@ -79968,6 +79968,8 @@ Used nowhere on the map, as the item asked.
 
 **What changed.** Codex (Crucible row 643) sent item 789 back for two things: the "line" verdict judged a car by its middle, and 1 shutting in 20 had a car on the track. Game version 0.1.782.
 
+**Version.** 0.1.782 (main stood at 0.1.781). (Line added by Iteration 820: the version check reads it.)
+
 - **The cause of the car on the track.** A trace of each car near the crossing, taken every quarter second, showed it. A runabout stood 8.4 m from the track's middle with its brake full on (decision `stop`) through the lowering. Then it went from 0.1 to 5.6 to 13.5 m/s in half a second, with the brake still full and no throttle. The check's own sedan had hit it: at shutting 2 the check sends that sedan at 16 m/s into the south gate, down the lane where the cars queue. Iteration 810's van was also at shutting 2, at 15.0 m/s. The traffic was not at fault. **`tools/crossing.gd`** now takes out every car standing in the sedan's lane, up to 36 m before the track, before it is sent. It prints how many.
 - **The line judged by the nose.** A car is on the track when its middle's distance from the track, less its half-length and half-width projected on the track's normal, is under the danger strip (2.6 m). Iteration 810's check used the middle within 3.6 m. A stricter test: it caught that runabout, which the old one missed by 0.6 m.
 - **Spawn clearance.** **`mods/base/scripts/crossings.gd`** has a new `spawn_clear(at, dir, speed)`. **`mods/base/scripts/ambient.gd`** asks it at both places where traffic is put on the road: the spawn and the far crowd's hand-over. A car is never put on the track or between its lines. While the crossing is shut, a car is not put on heading towards it nearer than it could stop at the line: braking at 3 m/s², plus 15 m. Iteration 810's run had 9.3 m on either side of the track where the spawn could put a car. A new made fault, `--crossing-break=spawn`, turns the clearance off. `mods/base/crossings/README.md` explains it.
@@ -79997,6 +79999,47 @@ Used nowhere on the map, as the item asked.
 - Still open from Iteration 810: the crossing does not yet listen to `main.freight.crossing_changed`.
 
 **Backlog.** Item 789 back to Codex for its check.
+
+## Iteration 820 (2026-12-22 10:48): painted buildings keep their painting in the game (item 809)
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** `Look.convert` kept only a material's flat colour, so a painted model (`art/MODELLING.md`, rule 5) lost its image in the game.
+
+**Version.** 0.1.783 (main stood at 0.1.782).
+
+- **`core/look.gd`**: a model material with an image now gets a textured version of the game's shader. It keeps the corner snap and the night variant. It also keeps the model's own colour, roughness and corner colours where the importer marks them for use. The image is made once per file: if it has no mipmaps (a model read at run time by `Mods.model`), one copy gets mipmaps and is compressed to S3TC (else ETC2) where the renderer takes it. A 512 image is then 171 kB, not 1,365. An imported image that already has mipmaps is used as it is. Copies still share one material per role. A new `Look.wall_tint(node, colour)` gives one copy its own wall colour through an instance parameter (`wall_tint`) on the shared material. Only roles in `TINTED_ROLES` (`wall`) take it. A flat-coloured model ignores it and gets the same plain shader as before.
+- **`core/block_scene.gd`**: a piece with the metadata `wall_tint` (a colour, or `"#rrggbb"`) wears it.
+- **`core/baked.gd`**: the kept city records a mesh's `wall_tint` and puts it back.
+- **`mods/base/models/kit_shopfront_wide_b_painted.glb`** comes from the PC's `oxgate/look-test` branch (its commit 23cea5c97), the model only, unchanged. This is the PC lane's file, brought in for the check. No `.import` for it is committed (see below).
+- **`tools/painted.gd`**, the check `painted` in `tools/sweep.json`. It reads the model twice as the game does and converts both copies as a block scene's pieces are converted. Then it holds them to five things:
+  - the image is drawn on `painted` and `wall`: 512, with mipmaps, compressed where S3TC is taken;
+  - the copies share one material per surface, with the snap;
+  - two copies wear two tints, on `wall` only;
+  - a copy recorded and made again by the kept city (`Baked._record`, `_make`) keeps the shared material and its tint;
+  - `kit_shopfront_wide_b` (flat) has the plain shader and each of its 13 roles its own colour.
+
+**Verified** (Mark):
+
+- `python3 tools/check.py painted`: **PASS** in 3 s.
+  - Image 512x512, mipmaps, format DXT1 (S3TC taken, even headless).
+  - 4 surfaces a copy, 3 materials between both copies.
+  - Tints (0.62, 0.18, 0.12) and (0.20, 0.32, 0.55).
+  - Kept copy back with `look` and its red.
+  - Flat model: 13 of 13 roles held to their own colour.
+- Each fault, alone, FAILS:
+  - `--painted-break` (the image dropped, as before): "role painted: its image is dropped".
+  - `--painted-break=kept` (a kept copy's tint dropped): "the kept copy comes back without its wall tint".
+- `load` PASS (`LOAD fixed=311`, roaming in range, exit 0). `kept` PASS, `blockscene` PASS.
+
+**Not verified.**
+
+- **Placed in a block scene, live and on a guest: not shown.** No block uses the painted model yet. A `.tscn` needs the model imported, and this session's tool list refused `godot --headless --path . --import`. The check therefore uses the run-time reader (`Mods.model`) and the kept city's record directly, not a block built in the city or seen from a guest. A guest runs the same `Look` code, but that is unknown, not a pass. Owed: an Oxgate block with two tinted copies, built live, on a guest and after a visit back.
+- An imported `.glb` (a block scene's) extracts its image (`gltf/embedded_image_handling=1`). Whether the import gives it mipmaps and compression is decided by that image's own `.import`. `Look.painted_image` uses it as it comes when it has mipmaps, and otherwise makes them.
+- The importer marked the corner colours for `wall` but not for `painted`, so the painted surfaces draw without the baked shade. That follows the importer's flag. If the PC meant the shade to be on both, the shader can take `COLOR` on every painted surface.
+- How it looks: a look is judged on the PC.
+
+**Backlog.** Item 809 to Codex for its check. Windows at night and far versions: item 810.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
