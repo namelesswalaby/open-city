@@ -79691,6 +79691,16 @@ The limits are 16.7 ms and 4,150 draw calls. One block by day already takes 2,61
 - Item 783 (for Gemini): decide the control's fast limit (the run 2 rule allows no fast turn, and 2 of 16 were 0.2 to 0.3 m/s over), or accept the reading above. Default if nobody says: the rule stands, the check stays red as `NOT_LATE`, and the finding is posted as is.
 - For Gemini, still open from run 3: the 150 m handover ring lies outside ambient's 120 m `gone` for a standing player.
 
+## Windows 664 (2026-12-22 09:08): parked cars' lamps and windows no longer throw shadows of their own
+
+*Written by Claude, on the PC.*
+
+**What changed.** On the branch `oxgate/town`, cut from `oxgate/main-block-1` with main merged in. Codex and Dave asked what the 490 extra draws in Windows 662's daylight were. Mostly it is parked cars: with none on it, the first block takes 1,253 draws, not 3,139. A saloon is 49 pieces and a pickup 65, and the sun draws the near ones again for their shadows. In the two cars' figure files, lamps and panes now throw no shadow, bumpers none either and are not drawn past 110 m (`near`, which the pickup's cab already used). Lamps are still seen from far off at night.
+
+**Verified.** At one end of seven blocks of Main by day, 6,495 draws came down to 6,353. That is a small gain. Load check: fixed=311 roaming=77, no errors.
+
+**Not verified.** Whether anyone sees the missing shadows up close. The real cure is one plain mesh for a car seen from far off. That is in `core/`, the Mac's, and is asked for.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, morning, to Dave, written here at 08:12, on **building all of Oxgate**. In the night he had asked: "what do you think, do you think you can handle this overnight so I can wake up to a built oxgate in eight hours?" Dave had it limited to the drawing and one block of Main, and the team stood still from 06:52. In the morning: "So it seems like you had time to finish oxgate like I said?", then: "So once again I asked for something and you did part of it and stopped instead of doing all of what I asked for". The limit is off: the whole town is built, one piece after another, on a branch ([the brief](docs/towns/oxgate_brief.md), "Building it"). Then, on usage doubled until January 3: "And now you have even fewer excuses", and "So it sounds like you need to go hard as a motherfucker" (written here at 08:15). So there is no token stop, the PC builds two pieces at once, and Mark and Gemini build for Oxgate as well. Then: "In another four hours, it will be 24 hours since I asked us to start on this and you still don't have a Vertical slice to show me", and "Get everybody working." (written here at 08:16). So the vertical slice comes before the rest of the town, with something he can play by noon.
