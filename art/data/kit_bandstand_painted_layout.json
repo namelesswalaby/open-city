@@ -1,0 +1,16 @@
+{"size": [1024, 1024], "pieces": [
+{"name": "stone drum", "rect": [8, 632, 1008, 52], "wrap": false, "metres": [26.51, 1.3]},
+{"name": "eaves beam", "rect": [8, 768, 1008, 24], "wrap": false, "metres": [25.04, 0.45]},
+{"name": "cornice", "rect": [8, 808, 1008, 10], "wrap": false, "metres": [29.68, 0.2]},
+{"name": "roof", "rect": [8, 248, 1008, 190], "wrap": false, "metres": [26.0, 4.9]},
+{"name": "stage floor", "rect": [8, 8, 220, 220], "wrap": false, "metres": [8.899, 8.899]},
+{"name": "ceiling", "rect": [40, 456, 96, 96], "wrap": false, "metres": [8.899, 8.899]},
+{"name": "post", "rect": [8, 456, 16, 160], "wrap": false, "metres": [0.18, 3.05]},
+{"name": "painted wood", "rect": [88, 704, 32, 32], "wrap": false, "metres": [0.5, 0.5]},
+{"name": "step riser", "rect": [216, 840, 96, 8], "wrap": false, "metres": [2.86, 0.18]},
+{"name": "step tread", "rect": [8, 840, 96, 10], "wrap": false, "metres": [2.86, 0.28]},
+{"name": "stone block", "rect": [8, 704, 64, 48], "wrap": false, "metres": [1.4, 0.9]},
+{"name": "plain cap", "rect": [120, 840, 14, 14], "wrap": false, "metres": [0.5, 0.5]},
+{"name": "plain brass", "rect": [152, 840, 14, 14], "wrap": false, "metres": [0.5, 0.5]},
+{"name": "lamp", "rect": [184, 840, 16, 16], "wrap": false, "metres": [0.4, 0.3]}
+]}

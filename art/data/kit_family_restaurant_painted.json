@@ -1,0 +1,35 @@
+{
+  "bytes": 392448,
+  "triangles_drawn": 650,
+  "surfaces_drawn": 2,
+  "triangles_solid": 1296,
+  "vertices_drawn": 1304,
+  "images": [
+    {
+      "size": [
+        1024,
+        1216
+      ],
+      "png_bytes": 263077,
+      "video_memory_rgba8_kb": 6485,
+      "video_memory_bc1_kb": 811
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "kit_family_restaurant_painted",
+  "file": "mods/base/models/kit_family_restaurant_painted.glb",
+  "blender": "5.3.0",
+  "notes": "The painted family restaurant. One role, `painted`, in its own colours: not for a block to tint. The rooms are a part of their own, `inside`. Same solid shape as kit_family_restaurant."
+}
