@@ -164,11 +164,13 @@ func _physics_process(_dt):
 	for peer in machines.keys():
 		var m: Dictionary = machines[peer]
 		if m.state == "throwing" and m.parts[1].basis.x.y >= sin(deg_to_rad(cfg.thrower.release)):
-			m.state = "spent"
+			if "--attached" in args:
+				continue
 			if demo:
 				print("release ", m.parts[3].linear_velocity)
 			# Opening the catch leaves the load with the arm's actual velocity.
-			yard.sever(m.parts[3].index)
+			if yard.sever(m.parts[3].index) == "Joints released":
+				m.state = "spent"
 
 func run():
 	if "--sling" in args:
@@ -199,6 +201,11 @@ func run():
 			await yard.ticks(5)
 			ok = ok and guest.follow == load.index and yard.riders.get(id) == load.index
 		var origin: Vector3 = load.position
+		var remote: Vector3 = other.position
+		var pivot := at + Vector3.UP * float(cfg.thrower.height)
+		var radius := Vector2(origin.distance_to(pivot), remote.distance_to(pivot))
+		var apart := Vector2.ZERO
+		var joined := false
 		if not fault:
 			guest.rigs.request.rpc_id(1, "go", Vector3.ZERO)
 		var heights := Vector2.ZERO
@@ -207,10 +214,17 @@ func run():
 			await yard.ticks(1)
 			if guest.follow >= 0:
 				guest.chase()
-			heights = heights.max(Vector2(load.position.y,other.position.y) - Vector2.ONE * origin.y)
-			left = left.max(Vector2.ONE * origin.x - Vector2(load.position.x,other.position.x))
+			if "--fixed" in args:
+				other.position = remote
+			joined = joined or (yard.links.size() == 3 and guest.markers.size() == 3)
+			if m.state == "spent" and yard.links.size() == 2 and guest.markers.size() == 2:
+				apart = apart.max(Vector2(load.position.distance_to(pivot),other.position.distance_to(pivot)) - radius)
+			heights = heights.max(Vector2(load.position.y-origin.y,other.position.y-remote.y))
+			left = left.max(Vector2(origin.x-load.position.x,remote.x-other.position.x))
 		if kind == "seat":
 			ok = ok and guest.follow == load.index and yard.riders.get(id) == load.index
+		ok = ok and joined and minf(apart.x, apart.y) > 0.5 and not yard.links.any(func(l): return load.index in [l[0],l[1]])
+		print("beyond arm ",apart)
 		print(kind, " ", m.state, " rise ", heights, " travel ", left)
 		ok = ok and m.state == "spent" and minf(heights.x, heights.y) > 2.8 and minf(left.x,left.y) > 4
 		guest.dismount.rpc_id(1)
