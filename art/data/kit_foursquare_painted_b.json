@@ -1,16 +1,16 @@
 {
-  "bytes": 288480,
-  "triangles_drawn": 664,
+  "bytes": 304368,
+  "triangles_drawn": 782,
   "surfaces_drawn": 2,
-  "triangles_solid": 1368,
-  "vertices_drawn": 1340,
+  "triangles_solid": 1428,
+  "vertices_drawn": 1576,
   "images": [
     {
       "size": [
         1024,
         640
       ],
-      "png_bytes": 153920,
+      "png_bytes": 156415,
       "video_memory_rgba8_kb": 3413,
       "video_memory_bc1_kb": 427
     }
@@ -31,5 +31,5 @@
   "model": "kit_foursquare_painted_b",
   "file": "mods/base/models/kit_foursquare_painted_b.glb",
   "blender": "5.3.0",
-  "notes": "The painted foursquare, a mender's. One role, `painted`, on one 1024 x 640 image, its walls in their own colour, so a block does not tint it; the rooms are a part of their own, `inside`. Same solid shape as kit_foursquare, and its two doors."
+  "notes": "The painted foursquare, a mender's. One role, `painted`, on one 1024 x 640 image, its walls in their own colour, so a block does not tint it; the rooms are a part of their own, `inside`. Same solid shape as kit_foursquare, its two doors, and the furniture downstairs."
 }
