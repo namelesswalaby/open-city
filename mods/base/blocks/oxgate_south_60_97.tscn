@@ -41,7 +41,9 @@ metadata/pad = false
 
 [node name="Grandstand" parent="Buildings" instance=ExtResource("oxgate_fair_grandstand")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -10, 0, 6)
-metadata/pad = false
+metadata/pad = "grandstand"
+metadata/height = 13.3
+metadata/walk_in = true
 metadata/_who = "the county; the racing club sells its own tickets"
 
 [node name="Vehicles" type="Node3D" parent="."]
