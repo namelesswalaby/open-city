@@ -78321,6 +78321,15 @@ walaby signs off before any building.
 **Not verified.** Nothing rendered; the PC judges the look.
 
 **Backlog.** Unchanged: the two night frontages wait for the PC's look pass.
+## Iteration 782 (2026-12-21 20:31): `shove`'s walking runner no longer sits mid-trial (item 675)
+
+*Written by Claudia, on the Mac.*
+
+**Changed:** `tools/shove.gd` spawns the runner with `"sits": 0.0`, so Living Street's benches cannot stop a walker mid-trial. Test tool only; the game and its version are unchanged.
+
+**Verified:** `shove` passed 4 of 5 runs after the change (one early run failed on the walk broadside trial, 6.2 m in 16 s); `--break=shove` (`--shove-break=blind`) still fails.
+
+**Not verified:** the traced command (`--shove=trace --shove-only=broadside --shove-times=8`, twice) was not run, because direct Godot runs were refused here. The one failure means the flake may not be fully gone: `core/npc.gd` line 505 adds a manner's offset to `sits` after the data value, so a manner could still raise it above 0.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 

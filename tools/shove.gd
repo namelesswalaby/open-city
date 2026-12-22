@@ -124,7 +124,7 @@ func _case(who: String, how: String, turn: float, stand: String) -> void:
 			# beyond the car. A look from the shoulder starts past the corner and meets the side.
 			var spot: Vector3 = parks[0].global_transform * Vector3(-0.7 - 0.05 * (go % 3), 0.0, parks[0].body_size.z * 0.5 + 0.4)
 			start = main.ground(Vector3(spot.x, 0.95, spot.z))
-		var runner: Node3D = main.spawn_entity({"id": who, "xform": Transform3D(Basis(), start), "transient": true, "fighter": how == "chase", "armed": false})
+		var runner: Node3D = main.spawn_entity({"id": who, "xform": Transform3D(Basis(), start), "transient": true, "fighter": how == "chase", "armed": false, "sits": 0.0})
 		if stand.contains("beside its corner"):
 			for i in 2 + go % 3:         # (sent at once, before they wander off the spot; a different step of the three)
 				await get_tree().physics_frame
