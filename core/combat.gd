@@ -1321,7 +1321,8 @@ func shoot(weapon_id: String, from: Vector3, aim: Vector3, by: int = 0, exclude:
 				target.apply_impulse((d + Vector3.UP * float(def.get("lift", 0.0))).normalized() * shove, hit.position - target.global_position)
 			damage(target, amount * float(how.get("damage", 1.0)) * keep * _falloff(wounds, gap), by, details)
 			if not burning and target is StaticBody3D and main.get("windows") != null:      # a building: the window there breaks (core/windows.gd)
-				main.windows.shot(hit.position)
+				if not main.windows.shot(hit.position) and main.get("bullet_marks") != null and not hit.normal.is_zero_approx():
+					main.bullet_marks.shot(hit.position, hit.normal)      # (a wall that was not a pane, the road, the ground: it keeps the mark)
 			if not through:
 				break
 			wound_stats["through"] += 1

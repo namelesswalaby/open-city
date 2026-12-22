@@ -313,6 +313,7 @@
     {"name": "comeback", "core": true, "args": ["--host", "--comeback"], "guest": ["--comeback"], "guest_pass": "^COMEBACK guest: started", "pass": "^COMEBACK: PASS", "secs": 180, "break": ["--comeback-blind"]},
     {"name": "waytraffic", "godot": ["--fixed-fps", "60"], "args": ["--host", "--waytraffic", "--skip-lap"], "pass": "^WAYTRAFFIC: PASS", "secs": 360},
     {"name": "mapaudit", "args": ["--host", "--mapaudit"], "pass": "^MAPAUDIT: PASS", "lane": "PC"},
+    {"name": "bulletmarks", "args": ["--host", "--bulletmarks"], "pass": "^BULLETMARKS: PASS", "fail": "SCRIPT ERROR|bullet_marks\\.gd", "secs": 150, "break": ["--rule=base:bullet_marks=0"]},
     {"name": "blood", "core": true, "args": ["--host", "--blood"], "guest": ["--blood"], "pass": "^BLOOD: PASS", "weight": 2, "break": ["--rule=base:blood=0"]},
     {"name": "bake_all", "off": "until item 84 lands: several copies reading and writing the one kept-city cache gave unreadable files (Iteration 226); then turn it on", "cmd": ["python3", "tools/bake.py", "--parts", "1", "--nice", "--godot={godot}", "--port={port}", "--secs", "900"], "pass": "^BAKEALL: PASS", "secs": 1000},
     {"name": "files", "cmd": ["python3", "tools/files.py", "--godot={godot}", "--jobs=3"], "pass": "^FILES: PASS", "secs": 480, "break": ["--fault=options", "--fault=index", "--fault=squares"]},

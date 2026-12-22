@@ -1,0 +1,7 @@
+{
+  "most": 160,
+  "size": 0.22,
+  "depth": 0.3,
+  "send_every": 0.25,
+  "look": { "hole": "#0c0b0a", "chip": "#b9b2a4", "chip_alpha": 0.55, "ring": 0.62 }
+}

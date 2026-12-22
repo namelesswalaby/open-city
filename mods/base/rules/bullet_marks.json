@@ -1,0 +1,1 @@
+{ "name": "Bullet marks", "type": "bool", "default": true, "help": "A bullet that hits a wall or the ground leaves a small mark that stays; the oldest goes first. Its numbers and look are in gore/bullet_marks.json." }

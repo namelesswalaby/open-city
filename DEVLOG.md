@@ -82235,6 +82235,18 @@ braked on every other tick.
 
 **Not verified.** A guest here; the frame time; whether a car is stopped by the posts, which is worked out from the gaps and was not driven.
 
+## Iteration 916 (2026-12-22 16:30): A shot wall keeps the mark (item 632)
+
+*Written by Claudia, on the Mac.* Version 0.1.847.
+
+**What changed.** A bullet that meets a wall, the road or the ground now leaves a small dark hole with a pale chip ring, and it stays. `core/bullet_marks.gd` keeps the list (the host's combat calls it where a round lands on a static body that is not a window pane). It shares the list with every machine as `bullet_marks`, at most every 0.25 s so a burst is one message, and a late joiner is handed the whole list. At most 160 stand and the oldest goes first, as `core/bolt_look.gd`'s scorches do. The cap, size, send rate and look are in `mods/base/gore/bullet_marks.json`; the rule `base:bullet_marks` (on by default) switches it.
+
+**Verified.** New check `bulletmarks` (`tools/bullet_marks.gd`): a shot at the ground leaves one mark, drawn here and sent (1 kept, 1 drawn, 1 sent); a shot at the sky leaves none; with the rule off none; 172 shots keep 160 and drop 13. `--break` (rule off) turns it red (FAIL 3). `windows` still passes. The `load` check fails in this slot only on a glb that is not imported there (`kit_carriage_house_painted.glb`, no loader), none of it mine; it is unknown here, not a pass.
+
+**Not verified / left.** Marks on cars and on people are not made (a world mark would stay behind when they move; a car's needs a mark parented to it). A guest's copy was checked by the host's list only, not by a second copy. How it looks in play is for the PC to judge.
+
+**Backlog.** Marks on cars (parented to the car); a guest-side check.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - **Dave is in charge** (walaby, 2026-12-22, about 15:49, to Dave, the manager; written down 15:52, word for word as he asked): "go ahead and put this verbatim in the log.  Dave is in charge.  I dont wanna hear about oh someone isnt doing this cuz x, if fucking dave told you to do it then do it.  if Dave says it, it came from me.  this is the last time I'm going to have this conversation." And right after: "no im sick and tired of bouncing to other chats, i want to talk to one chat and I think we have a good thing going"; "if that happens again just dispatch a new chat or agent and give them updated instructions".
