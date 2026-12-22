@@ -45,13 +45,14 @@ TALLER = {"kit_mobile_home_painted_c"}                      # drawn more than SP
 # roof, before the upstairs door: 1.2 m of roof is left (0.7 on _b), and upper floors are set aside for now (walaby, 2026-12-22, through Dave).
 GROUND_DOORS = {"kit_victorian_brick": 2.0}
 # No far version, and none wanted: flat paint on the ground, 60 triangles or fewer in 1 surface, so there is nothing cheaper to swap to.
-FLAT = {"kit_bay_rows_painted", "kit_bay_row_single_12_painted", "kit_bay_rows_6_painted"}
+FLAT = {"kit_iron_fence_5_painted", "kit_iron_gate_painted", "kit_bay_rows_painted", "kit_bay_row_single_12_painted", "kit_bay_rows_6_painted"}
 KEEP_ROLES = {"door_leaf"}                                  # parts the game looks for by name (Gully's hides its cafe's door leaves and hangs its own)
 # One building that stays as it is though its kind has paintings.
 PLAIN = {("oxgate_strip_3e", "Buildings/OutFastFood"): "Gully's cafe has its own finish, laid on the old model's parts (mods/base/scripts/gullys_finish.gd)"}
 CELL = 100.0                                                # m, a square of the map
 NEXT, ROW = 15.0, 6.0                                       # next door: this far along the row at most, and this far out of line
 REACH = re.compile(r"^metadata/next_door = ([\d.]+)", re.M)   # a block with wider lots says so itself, and two such blocks look that far along the row
+GIVEN = re.compile(r'^metadata/paintings = "given"', re.M)   # a block whose table names its paintings keeps them, and its neighbours are chosen round it
 ACROSS, LINE = 55.0, 5.0                                    # straight across: this far in front at most, and this far to the side
 BREAK = next((a.split("=")[1] for a in sys.argv[1:] if a.startswith("--break=")), "")
 
@@ -334,7 +335,7 @@ def buildings(text):
     return out
 
 
-_town, _at, _reach = {}, {}, {}
+_town, _at, _reach, _given = {}, {}, {}, {}
 
 
 def reach_of(text):
@@ -350,7 +351,7 @@ def town():
         for f in glob.glob(path_of("oxgate_*")):
             name = os.path.basename(f)[:-5]
             text = read(name)
-            _town[name], _reach[name] = buildings(text), reach_of(text)
+            _town[name], _reach[name], _given[name] = buildings(text), reach_of(text), bool(GIVEN.search(text))
     return _town
 
 
@@ -446,7 +447,7 @@ def choose(blocks, name):
         looks = [g for g in paintings(kit) if fits(kit, g)[0]]
         if looks and any(not mains(q[0]) for q in all_):
             near = neighbours([stands(q[0], q[3]) for q in all_], [q[0] for q in all_])
-            got = share_out(["%s|%s|%.2f %.2f" % (q[0], q[1], q[3][9], q[3][11]) for q in all_], near, looks, {i: q[2] for i, q in enumerate(all_) if mains(q[0])})
+            got = share_out(["%s|%s|%.2f %.2f" % (q[0], q[1], q[3][9], q[3][11]) for q in all_], near, looks, {i: q[2] for i, q in enumerate(all_) if mains(q[0]) or _given.get(q[0])})
             out.update({(q[0], q[1]): got[i] for i, q in enumerate(all_) if not mains(q[0])})
     return out
 
@@ -500,7 +501,7 @@ LEFT = {}                                                   # block -> why its p
 def dress(name, text):
     """A block's scene with the painted models in it. The scripts that write Oxgate's blocks call this before they save."""
     blocks = dict(town(), **{name: buildings(text)})
-    _reach[name] = reach_of(text)
+    _reach[name], _given[name] = reach_of(text), bool(GIVEN.search(text))
     picks = {p: g for (n, p), g in choose(blocks, name).items() if n == name}
     plain = {b[0]: kit_of(b[1]) for b in blocks[name]}
     before, after = cost(plain.values()), cost(picks.get(p, g) for p, g in plain.items())

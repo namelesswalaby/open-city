@@ -7,14 +7,19 @@ extends "res://tools/oxgate_main.gd"
 ##   W3 a car's width goes in at every carriage house;
 ##   W4 a pickup drives the length of each alley, its turns too, and in and out of each parking lot.
 ##   W5 every painted building's windows are ready to light at night, close by and in its far version (mods/base/painted.json).
+##   W7 a person walks every line a square lists ("walks"): in off the street to the far end of a big room.
+##   W8 a person walks in at each gate of the park, and nowhere through its fence between them.
 ##   W6 a pickup drives every line a square lists ("drives"): in at a garage door, a yard's gate, a fire house's bays.
-##     godot --headless --path . tools/oxgate_downtown.tscn -- --solo --map=base:region      (--piece=big, court or county for one of them)
+##     godot --headless --path . tools/oxgate_downtown.tscn -- --solo --map=base:region      (--piece=big, porch, court, hall, county, campus or arena for one of them)
 ## Ends with OXGATE_DOWNTOWN_WALK: PASS or FAIL. To see it fail: --break=shut (a pane across a front door, W1), --break=path (a
-## box on a front path, W2), --break=dark (one building's lit windows read as missing, W5), --break=post (a post in an alley, W4), --break=drive (a post at a drive's end, W6), --break=still (a drive with no length, W6), --break=gone (a house read as missing, W0).
+## box on a front path, W2), --break=dark (one building's lit windows read as missing, W5), --break=post (a post in an alley, W4), --break=drive (a post at a drive's end, W6), --break=still (a drive with no length, W6), --break=dock (a post in the mail trucks' drive, W6), --break=wall (a wall across a listed walk, W7), --break=gate (a gate chained shut, W8), --break=gone (a house read as missing, W0).
 
 const NightGlass := preload("res://core/blocks/night_glass.gd")
 
-const CIVIC := ["Church", "County", "Police", "Fire", "OldMain", "President", "Chapel", "Union", "Agronomy", "Rhetoric", "Prairie", "Dining"]      # one of each at most to a square, walked into as the churches are
+const CIVIC := ["Church", "County", "Police", "Fire", "OldMain", "President", "Chapel", "Union", "Agronomy", "Rhetoric", "Prairie", "Dining", "CityHall", "PostOffice", "Arena"]      # one of each at most to a square, walked into as the churches are
+
+## Painted, with nothing to light (tools/make_painted_json.py's DARK).
+const NO_WINDOWS := ["vacant", "bay_row", "alley_garage", "kit_iron_", "kit_shed_", "raised_bed", "compost_bins"]
 
 var piece := ""
 
@@ -26,20 +31,18 @@ func _say(ok: bool, what: String) -> void:
 
 
 ## A pickup's box along a line of places (metres from a square's middle), every 2 m, turned the way it goes: what it meets.
+## A line that goes nowhere (one place, or the same place twice) is a fault too: nothing was driven.
 func _drive(middle: Vector3, line: Array) -> Array:
 	var truck := BoxShape3D.new()
 	truck.size = Vector3(2.1, 1.4, 5.2)
 	var met: Array = []
-	var long := 0.0
-	for n in line.size() - 1:
-		long += Vector2(line[n][0], line[n][1]).distance_to(Vector2(line[n + 1][0], line[n + 1][1]))
-	if long < 4.0:
-		return ["nothing: the line is %.1f m long, and nobody drives it" % long]
+	var swept := 0.0
 	for n in line.size() - 1:
 		var a := Vector3(line[n][0], 0, line[n][1])
 		var b := Vector3(line[n + 1][0], 0, line[n + 1][1])
-		if a.distance_to(b) < 0.1:
+		if a.distance_to(b) < 0.01:
 			continue
+		swept += a.distance_to(b)
 		var basis := Basis.looking_at((b - a).normalized())
 		var parts := ceili(a.distance_to(b) / 2.0)
 		for i in parts:
@@ -48,6 +51,8 @@ func _drive(middle: Vector3, line: Array) -> Array:
 			var y := maxf(p.y, q.y) + 1.1
 			if _goes(truck, basis, Vector3(p.x, y, p.z), Vector3(q.x, y, q.z)) < 1.0:
 				met.append(_met(truck, Vector3(q.x, y, q.z)))
+	if swept < 4.0:
+		met.append("nothing: the line is %.1f m long, and nobody drives it" % swept)
 	return met
 
 
@@ -64,8 +69,9 @@ func run() -> void:
 	var city: Node = main.city
 	for c: Dictionary in JSON.parse_string(FileAccess.get_file_as_string("res://mods/base/maps/region.json"))["cells"]:
 		var nm := str(c.get("block", "")).trim_prefix("base:")
-		if (nm.begins_with("oxgate_big_") and piece in ["", "big"]) or (nm.begins_with("oxgate_court_") and piece in ["", "court"]) or (nm.begins_with("oxgate_county_") and piece in ["", "county"]) or (nm.begins_with("oxgate_campus_") and piece in ["", "campus"]):
-			squares[nm] = Vector2i(int(c["at"][0]), int(c["at"][1]))
+		for of: String in ["big", "porch", "court", "hall", "county", "campus", "arena"]:
+			if nm.begins_with("oxgate_%s_" % of) and piece in ["", of]:
+				squares[nm] = Vector2i(int(c["at"][0]), int(c["at"][1]))
 	_say(not squares.is_empty(), "W0 %d squares on the map" % squares.size())
 	var first := true
 	for nm: String in squares:
@@ -84,7 +90,9 @@ func run() -> void:
 		var scene: Node = (load("res://mods/base/blocks/%s.tscn" % nm) as PackedScene).instantiate()
 		var alley: Array = scene.get_meta("alley", [])
 		var holds: Array = scene.get_meta("holds", [])
+		var gates: Array = scene.get_meta("gates", [])
 		var drives: Array = scene.get_meta("drives", [])
+		var walks: Array = scene.get_meta("walks", [])
 		var ends: Array = scene.get_meta("ends", [])            # corners where the plan has a street stop, [x, z] of the junction
 		var lanes: Array = scene.find_children("Lot*", "Node3D", true, false).filter(func(n): return n.name.begins_with("LotIn") or n.name.begins_with("LotOut")).map(func(n): return (n as Node3D).position)
 		scene.free()
@@ -93,10 +101,13 @@ func run() -> void:
 		var homes: Array = of.call("Home")
 		var barns: Array = of.call("Carriage")
 		var churches: Array = of.call("Church")
+		var garages: Array = of.call("Garage")
 		var here := first and not (homes + shops).is_empty()      # a made fault goes in the first square with a shop or a home to spoil
 		if broke == "gone" and here:
 			(shops if homes.is_empty() else homes).pop_back()
 		var have := [shops.size(), homes.size(), barns.size(), churches.size()]
+		if not garages.is_empty():
+			have.append(garages.size())
 		var holes := 0
 		for x in range(-48, 49, 6):
 			for z in range(-48, 49, 6):
@@ -107,7 +118,7 @@ func run() -> void:
 		for corner: Vector2i in [k, k + Vector2i(1, 0), k + Vector2i(0, 1), k + Vector2i(1, 1)]:
 			if (city.roads.get(corner, []) as Array).size() == 1 and not ends.has([corner.x, corner.y]):      # (none at all: no street comes there, as by the rails)
 				stops.append(corner)
-		_say(have == holds and holes == 0 and stops.is_empty(), "W0 %s: %s shops, houses, carriage houses and churches stand (written with %s), %d holes in the ground, streets that stop: %s" % [nm, have, holds, holes, "none" if stops.is_empty() else str(stops)])
+		_say(have == holds and holes == 0 and stops.is_empty(), "W0 %s: %s shops, houses, carriage houses and churches or public buildings (and garages) stand (written with %s), %d holes in the ground, streets that stop: %s" % [nm, have, holds, holes, "none" if stops.is_empty() else str(stops)])
 		if broke == "shut" and here:
 			var h: Node3D = (homes + shops)[0]
 			_block(h.global_transform * Transform3D(Basis.IDENTITY, Vector3(0, 1.5, float(h.get_meta("front")) - 1.0)), Vector3(maxf(13.0, float(h.get_meta("wide", 0.0)) + 10.0), 4, 0.2))
@@ -124,7 +135,7 @@ func run() -> void:
 		for b: Node in (root as Node).find_children("*", "Node3D", true, false):
 			var model := b.scene_file_path.get_file().get_basename()
 			if not model.contains("_painted") or not NightGlass.painted(model).has("lit"):
-				if model.contains("_painted") and not model.contains("vacant") and not model.contains("bay_row") and not model.contains("alley_garage") and not model.contains("kit_shed") and b.name != "Far":
+				if model.contains("_painted") and b.name != "Far" and not NO_WINDOWS.any(func(w): return model.contains(w)):
 					dark.append("%s (%s, not listed)" % [b.name, model])
 				continue
 			if b.name == "Far":
@@ -199,12 +210,48 @@ func run() -> void:
 			var met := _drive(middle, alley)
 			_say(met.is_empty(), "W4 %s: a pickup goes the length of the alley%s" % [nm, "" if met.is_empty() else ": in it, %s" % "; ".join(met.slice(0, 3))])
 		for n in drives.size():
+			if broke == "dock" and n == 0 and nm.begins_with("oxgate_hall_"):
+				_block(Transform3D(Basis.IDENTITY, main.ground(middle + Vector3(drives[0][0][0], 0, -39)) + Vector3.UP), Vector3(0.3, 2, 0.3))
+				await get_tree().physics_frame
+				await get_tree().physics_frame
 			if broke == "drive" and n == 0:
 				_block(Transform3D(Basis.IDENTITY, main.ground(middle + Vector3(drives[0][-1][0], 0, drives[0][-1][1])) + Vector3.UP), Vector3(3, 2, 0.3))
 				await get_tree().physics_frame
 				await get_tree().physics_frame
 			var met := _drive(middle, [drives[n][0], drives[n][0]] if broke == "still" and n == 0 else drives[n])
 			_say(met.is_empty(), "W6 %s: a pickup drives from %s to %s%s" % [nm, drives[n][0], drives[n][-1], "" if met.is_empty() else ": in it, %s" % "; ".join(met.slice(0, 3))])
+		for n in walks.size():
+			var from: Vector3 = main.ground(middle + Vector3(walks[n][0][0], 0, walks[n][0][1]))
+			var to: Vector3 = main.ground(middle + Vector3(walks[n][-1][0], 0, walks[n][-1][1]))
+			if broke == "wall" and n == 0:
+				_block(Transform3D(Basis.looking_at(from.direction_to(to)), from.lerp(to, 0.8) + Vector3.UP), Vector3(6, 3, 0.2))
+				await get_tree().physics_frame
+				await get_tree().physics_frame
+			var met: Array = []
+			for i in walks[n].size() - 1:
+				var a: Vector3 = main.ground(middle + Vector3(walks[n][i][0], 0, walks[n][i][1])) + Vector3.UP * 1.2
+				var b: Vector3 = main.ground(middle + Vector3(walks[n][i + 1][0], 0, walks[n][i + 1][1])) + Vector3.UP * 1.2
+				var got := _goes(body, Basis.IDENTITY, a, b)
+				if got < 1.0:
+					met.append(_met(body, a.lerp(b, got + 0.2 / a.distance_to(b))))
+			if from.distance_to(to) < 4.0:
+				met.append("nothing: the line is %.1f m long, and nobody walks it" % from.distance_to(to))
+			_say(met.is_empty(), "W7 %s: a person walks from %s to %s, %.0f m%s" % [nm, walks[n][0], walks[n][-1], from.distance_to(to), "" if met.is_empty() else ": in the way, %s" % "; ".join(met.slice(0, 3))])
+		var held: Array = []
+		for i in gates.size():
+			var a: Vector3 = main.ground(middle + Vector3(gates[i][0], 0, gates[i][1])) + Vector3.UP * 1.2
+			var b: Vector3 = main.ground(middle + Vector3(gates[i][2], 0, gates[i][3])) + Vector3.UP * 1.2
+			if broke == "gate" and i == 0:
+				_block(Transform3D(Basis.IDENTITY, (a + b) * 0.5), Vector3(5, 2, 0.2))
+				await get_tree().physics_frame
+				await get_tree().physics_frame
+			if _goes(body, Basis.IDENTITY, a, b) < 1.0:
+				held.append("gate %d is shut: %s" % [i + 1, _met(body, b)])
+			var beside := (b - a).normalized().cross(Vector3.UP) * 5.0          # five metres along there is fence
+			if _goes(body, Basis.IDENTITY, a + beside, b + beside) >= 1.0:
+				held.append("the fence beside gate %d stops nobody" % (i + 1))
+		if not gates.is_empty():
+			_say(held.is_empty(), "W8 %s: %d gates walked in at, and the fence beside each holds%s" % [nm, gates.size(), "" if held.is_empty() else "; %s" % "; ".join(held)])
 		for at: Vector3 in lanes:
 			var met := _drive(middle, [[signf(at.x) * 45.0, at.z], [-signf(at.x) * 32.0, at.z]])
 			_say(met.is_empty(), "W4 %s: a pickup drives in at the lot's way %s%s" % [nm, "(%.0f, %.0f)" % [at.x, at.z], "" if met.is_empty() else ": in it, %s" % "; ".join(met.slice(0, 3))])

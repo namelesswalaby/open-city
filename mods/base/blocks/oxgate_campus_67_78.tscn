@@ -21,6 +21,7 @@ metadata/_about = "A square of Oxgate's downtown (docs/towns/oxgate.md). Written
 metadata/holds = [0, 8, 0, 1]
 metadata/alley = [[-45.0, -3.8], [45.0, -3.8]]
 metadata/drives = [[[-28.4, 47.0], [-28.4, 36.0]], [[-20.2, 47.0], [-20.2, 36.0]]]
+metadata/drives = [[[-28.4, 47.0], [-28.4, 36.0]], [[-20.2, 47.0], [-20.2, 36.0]]]
 
 [node name="Paint" type="Node3D" parent="."]
 

@@ -382,9 +382,12 @@ def dress(q, kind, k):
     return looks[(q["painted"] + sum(m[1] == g for m in q[kind][:k])) % len(looks)] if looks else g
 
 
+DOOR = {"wide": -.75, "wide_c": -1.94, "wide_d": 1.3, "wide_e": -3.45, "narrow_e": 1.62, "narrow_f": -2.18}      # off the front's middle, to the reader's right
+
+
 def door_x(s, out):
     """Where one of Main's shops has its door, along the street: a narrow front's is 1.65 m to its own left, the wide one's .75 (Codex, 573), a corner's 6.1 m to its street side."""
-    own = -1.65 if s["front"] == "N" else 6.1 * (-1 if s["model"].endswith("_k") else 1) if "corner" in s["model"] else -.75 if s["model"] == KIT + "wide" else 0.0
+    own = DOOR[s["model"][len(KIT):]] if s["model"][len(KIT):] in DOOR else -1.65 if s["front"] == "N" else 6.1 * (-1 if s["model"].endswith("_k") else 1) if "corner" in s["model"] else 0.0
     return (s["x0"] + s["x1"]) / 2 + own * -out
 
 
