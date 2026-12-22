@@ -1,0 +1,89 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+
+[node name="oxgate_highway_64_73" type="Node3D"]
+script = ExtResource("block")
+title = "The pawnshop on the highway, Oxgate"
+ground_color = Color(0.36, 0.42, 0.27, 1)
+more = {"roads": false, "pavement_ring": false, "land_ground": true, "paint_reach": 50, "scatter": []}
+metadata/_about = "Oxgate's highway (docs/towns/oxgate_town.md). Written by tools/make_oxgate_highway.py: do not edit by hand."
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="Lot" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.25, 0, 43)
+script = ExtResource("paint")
+size = Vector2(20.5, 14)
+color = Color(0.3, 0.3, 0.29, 1)
+
+[node name="RowRoad1" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.3, 0, 37.2)
+script = ExtResource("paint")
+size = Vector2(5.4, 0.12)
+color = Color(0.82, 0.82, 0.78, 1)
+
+[node name="RowRoad2" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.3, 0, 39.9)
+script = ExtResource("paint")
+size = Vector2(5.4, 0.12)
+color = Color(0.82, 0.82, 0.78, 1)
+
+[node name="RowRoad3" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.3, 0, 42.6)
+script = ExtResource("paint")
+size = Vector2(5.4, 0.12)
+color = Color(0.82, 0.82, 0.78, 1)
+
+[node name="RowRoad4" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.3, 0, 45.3)
+script = ExtResource("paint")
+size = Vector2(5.4, 0.12)
+color = Color(0.82, 0.82, 0.78, 1)
+
+[node name="RowRoad5" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.3, 0, 48)
+script = ExtResource("paint")
+size = Vector2(5.4, 0.12)
+color = Color(0.82, 0.82, 0.78, 1)
+
+[node name="RowWall1" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.7, 0, 38.4)
+script = ExtResource("paint")
+size = Vector2(5.4, 0.12)
+color = Color(0.82, 0.82, 0.78, 1)
+
+[node name="RowWall2" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.7, 0, 41.1)
+script = ExtResource("paint")
+size = Vector2(5.4, 0.12)
+color = Color(0.82, 0.82, 0.78, 1)
+
+[node name="RowWall3" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.7, 0, 43.8)
+script = ExtResource("paint")
+size = Vector2(5.4, 0.12)
+color = Color(0.82, 0.82, 0.78, 1)
+
+[node name="RowWall4" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.7, 0, 46.5)
+script = ExtResource("paint")
+size = Vector2(5.4, 0.12)
+color = Color(0.82, 0.82, 0.78, 1)
+
+[node name="RowWall5" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.7, 0, 49.2)
+script = ExtResource("paint")
+size = Vector2(5.4, 0.12)
+color = Color(0.82, 0.82, 0.78, 1)
+
+[node name="Vehicles" type="Node3D" parent="."]
+
+[node name="Car1" type="Node3D" parent="Vehicles"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -6.7, 0.3, 47.9)
+script = ExtResource("spawn")
+thing = "base:sedan"
+use_color = true
+color = Color(0.55, 0.57, 0.6, 1)

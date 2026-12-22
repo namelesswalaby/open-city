@@ -1,280 +1,385 @@
-"""Oxgate highway pawn and title loans shop (oxgate_pawn_loans).
+"""Oxgate: the highway pawnshop, painted (`oxgate_pawn_loans`).
 
-Asymmetrical small-town American single-storey security masonry pawnshop (~13.4 x 16.4 m, +Z front):
-  * Stepped mustard-buff split-face block west pawn storefront with tall royal-blue highway parapet,
-    blank sign_panel, cantilevered wrought-iron three-gold-balls pawnbroker bracket on the front-west
-    corner, and steel-barred display window showing pawned guitars and tools.
-  * Setback lower charcoal-and-buff east loan wing with barred high teller glass and a rear-east
-    windowless reinforced concrete vault room bump-out, plus a rooftop AC unit inside a welded steel
-    anti-theft cage.
-  * Exactly one exterior door and one camera: a single open 1.45 x 2.30 m steel-framed front doorway
-    watched by one bracket-mounted white security camera with lens hood and red status light.
-  * Step-free walkable interior with glass jewelry showcase, pegged guitar and tool racks, steel-grilled
-    loan counter, clerk passway, and heavy rear vault safe.
+    python3 art/build.py oxgate_pawn_loans
+
+The Other Hand, 1991: a pale block hall with a tall blue billboard front, a lower loan wing set back beside it, and a
+windowless concrete vault behind that. One door, one camera, three brass balls on the corner. Inside: a showcase, a
+barred counter with a way round its west end, and the vault with its safe.
+
+Walls, billboard, awning, brass balls, camera, counter and safe are shapes. Bars, glass, what is in the window, the
+wall of pledges, the caged roof machine and lettering are paint.
+
+Game axes (x east, y up, z south), front to the south, zero at the ground floor.
 """
+import math
 import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "lib"))
+sys.path.insert(0, HERE)
 sys.dont_write_bytecode = True
+import numpy as np
 import oc_build as oc
-from oc_game import Build, bl
+import oc_painter as op
+import oc_painter_civic as cv
+from oc_painter_civic import Civic, inner_window, old, outer_window
 
-COLOURS = {
-    "block_mustard": "#cbb682",
-    "block_charcoal": "#45494f",
-    "concrete_vault": "#8c8b84",
-    "royal_blue": "#22467a",
-    "gold_trim": "#d6a12c",
-    "pawn_brass": "#e0ad32",
-    "roof_tar": "#32363b",
-    "concrete": "#98948b",
-    "linoleum": "#b8b2a2",
-    "plaster": "#e6e1d5",
-    "steel": "#7b838b",
-    "steel_dark": "#23272c",
-    "camera_white": "#eaedf0",
-    "led_red": "#df2929",
-    "glass": "#263a47",
-    "glass_case": "#587b8c",
-    "wood_dark": "#573c26",
-    "guitar_red": "#b82d28",
-    "guitar_sun": "#d4882a",
-    "tool_yellow": "#dfb028",
-    "bulb_warm": "#fff0ba",
-    "sign_panel": "#f2eee2",
+NAME = "oxgate_pawn_loans"
+XW, XM, XE, XV = -6.1, 0.85, 5.3, 6.15                                    # west wall, the step, the loan wing's end, the vault's
+ZN, ZV, ZE, ZS, T = -7.6, -2.4, 6.2, 7.4, 0.3                             # rear, the vault's front, the wing's front, the hall's front
+ROOF, RIM, ROOF2, RIM2, VTOP = 4.35, 4.54, 4.05, 4.22, 3.78               # hall roof and its edge, wing roof and its edge, vault top
+C1, C2, C3 = 4.13, 3.74, 3.53
+
+PLAIN = {
+    "blue": "#25497c", "gold": "#d6a12c", "brass": "#e0ad32", "cream": "#d5cdb8", "steel": "#7b838b", "iron": "#262a2f", "white": "#e4e7e9", "plaster": "#e6e1d5", "lamp": "#fff0ba", "reveal": "#8d8672",
+    "frame": "#262a2f", "oak": "#5f432b", "kerb": "#8b877e",
 }
 
-FLOOR_Y = 0.04
-T = 0.30
+
+def guitar(r, x, y, h, c):
+    """A guitar hung by its neck, y its foot."""
+    r.fill("#3a2a1c", r.box(x - 0.025, y + 0.4 * h, x + 0.025, y + 0.95 * h) + r.box(x - 0.045, y + 0.88 * h, x + 0.045, y + h))
+    r.fill(c, r.oval(x, y + 0.16 * h, 0.19 * h, 0.16 * h) + r.oval(x, y + 0.38 * h, 0.14 * h, 0.12 * h))
+    r.fill("#1f1712", r.oval(x, y + 0.30 * h, 0.05 * h, 0.05 * h))
+    r.light(r.oval(x - 0.08 * h, y + 0.2 * h, 0.03 * h, 0.08 * h), "#ffffff", 0.35)
+    r.fill("#e4dcc6", r.box(x - 0.006, y + 0.14 * h, x + 0.006, y + 0.9 * h))
 
 
-def add_pawn_balls(b, wx, wy, wz, m):
-    """Classic cantilevered three-golden-balls pawnbroker bracket on stepped front corner."""
-    b.box((wx, wy, wz + 0.06), (0.14, 0.74, 0.14), m["steel_dark"], solid=True)
-    b.beam((wx, wy + 0.24, wz + 0.08), (wx + 0.34, wy + 0.24, wz + 0.78), 0.08, 0.08, m["steel_dark"])
-    b.beam((wx, wy - 0.22, wz + 0.08), (wx + 0.26, wy + 0.22, wz + 0.62), 0.07, 0.07, m["steel_dark"])
-    for ox, oy, oz in (
-        (0.34, -0.02, 0.78),
-        (0.14, -0.34, 0.64),
-        (0.54, -0.34, 0.64),
-    ):
-        b.beam((wx + 0.33, wy + 0.24, wz + 0.76), (wx + ox, wy + oy + 0.16, wz + oz), 0.04, 0.04, m["steel_dark"])
-        b.seen.lathe(
-            (wx + ox, -(wz + oz)),
-            [
-                (wy + oy - 0.19, 0.05),
-                (wy + oy - 0.12, 0.16),
-                (wy + oy, 0.20),
-                (wy + oy + 0.12, 0.16),
-                (wy + oy + 0.19, 0.05),
-            ],
-            10,
-            m["pawn_brass"],
-        )
+def tag(r, x, y):
+    r.fill("#f2e6c0", r.box(x, y, x + 0.07, y + 0.05))
+    r.fill("#a8382c", r.box(x + 0.012, y + 0.018, x + 0.055, y + 0.03))
+
+
+def pledge(r, i, x, y):
+    """One of the things people leave behind, about 0.45 m across, its middle at x, its foot at y."""
+    k = i % 8
+    if k == 0:
+        r.fill("#d9a62a", r.box(x - 0.18, y + 0.12, x + 0.1, y + 0.26) + r.box(x - 0.02, y, x + 0.08, y + 0.2))
+        r.fill("#33383c", r.box(x + 0.1, y + 0.17, x + 0.24, y + 0.20) + r.box(x - 0.06, y - 0.02, x + 0.1, y + 0.04))
+    elif k == 1:
+        r.fill("#2c3034", r.box(x - 0.24, y, x + 0.24, y + 0.32))
+        r.fill("#5f7f8c", r.box(x - 0.19, y + 0.05, x + 0.12, y + 0.27))
+    elif k == 2:
+        r.fill("#c9a24a", r.oval(x, y + 0.2, 0.2, 0.2))
+        r.fill("#f2ead6", r.oval(x, y + 0.2, 0.16, 0.16))
+        r.fill("#26221f", r.line(x, y + 0.2, x, y + 0.31, 0.018) + r.line(x, y + 0.2, x + 0.08, y + 0.16, 0.018))
+    elif k == 3:
+        r.fill("#b98a2c", r.poly([(x - 0.25, y + 0.12), (x + 0.12, y + 0.17), (x + 0.26, y + 0.30), (x + 0.26, y + 0.02), (x + 0.12, y + 0.13), (x - 0.25, y + 0.08)]))
+        r.fill("#8a641c", r.line(x - 0.1, y + 0.1, x - 0.1, y + 0.24, 0.02) + r.line(x, y + 0.1, x, y + 0.24, 0.02))
+    elif k == 4:
+        r.fill("#7a8a94", r.oval(x, y + 0.17, 0.17, 0.17))
+        r.fill("#2c3034", r.oval(x, y + 0.17, 0.10, 0.10) + r.box(x - 0.24, y, x + 0.24, y + 0.03))
+    elif k == 5:
+        r.fill("#8c3f30", r.box(x - 0.22, y, x + 0.22, y + 0.3))
+        r.fill("#e4dcc6", r.box(x - 0.17, y + 0.12, x + 0.17, y + 0.25))
+        r.fill("#33383c", r.oval(x - 0.08, y + 0.185, 0.04, 0.04) + r.oval(x + 0.08, y + 0.185, 0.04, 0.04))
+    elif k == 6:
+        r.fill("#e4dcc6", r.oval(x, y + 0.19, 0.16, 0.19))
+        r.fill("#3a2a1c", r.oval(x - 0.06, y + 0.21, 0.035, 0.045) + r.oval(x + 0.06, y + 0.21, 0.035, 0.045) + r.box(x - 0.07, y + 0.05, x + 0.07, y + 0.08))
+    else:
+        r.fill("#4a6a4a", r.box(x - 0.2, y + 0.04, x + 0.2, y + 0.24) + r.box(x - 0.09, y + 0.24, x + 0.09, y + 0.28))
+    tag(r, x + 0.1, y - 0.01)
+
+
+def goods(r, x0, y0, x1, y1):
+    """The window: guitars hung up, small things on two shelves, and a blind of price cards behind."""
+    r.fill("#5a4a34", r.box(x0, y0, x1, y1), 0.55)
+    for j, y in enumerate((y0 + 0.02, y0 + 0.5)):
+        r.fill("#c8a060", r.box(x0, y - 0.02, x1, y + 0.02))
+        for i, x in enumerate(np.arange(x0 + 0.3, x1 - 0.2, 0.52)):
+            pledge(r, i * 3 + j * 5 + 1, x, y + 0.03)
+    for i, x in enumerate(np.arange(x0 + 0.32, x1 - 0.1, 0.48)):
+        guitar(r, x, y0 + 0.92, 0.66, ("#b82d28", "#d4882a", "#3a5a7a", "#7a3a24")[i % 4])
+
+
+def desk(r, x0, y0, x1, y1):
+    """The loan window: a desk, a lamp, a chair with nobody in it, a great many filing drawers."""
+    for i in range(6):
+        for j in range(4):
+            a, y = x0 + 0.06 + 0.36 * i, y0 + 0.12 + 0.26 * j
+            r.fill("#6f7a70", r.box(a, y, a + 0.33, y + 0.23))
+            r.fill("#e9dfc0", r.box(a + 0.1, y + 0.12, a + 0.23, y + 0.17))
+    r.fill("#5f432b", r.box(x0, y0, x1, y0 + 0.22))
+    r.fill("#7a3a2c", r.box(x0 + 1.1, y0 + 0.1, x0 + 1.55, y0 + 0.75))
+    cv.lamp_in(r, x0 + 0.6, y1 - 0.35, y1)
+
+
+def bars(r, x0, y0, x1, y1, step=0.22, rail=(0.5,)):
+    for x in np.arange(x0 + step / 2, x1, step):
+        r.shade(r.box(x + 0.02, y0, x + 0.05, y1), op.NIGHT, 0.4)
+        r.fill("#262a2f", r.box(x - 0.018, y0, x + 0.018, y1))
+        r.light(r.box(x - 0.018, y0, x - 0.006, y1), "#ffffff", 0.3)
+    for v in rail:
+        y = y0 + (y1 - y0) * v
+        r.fill("#262a2f", r.box(x0, y - 0.025, x1, y + 0.025))
+
+
+def paint(b):
+    k = {}
+
+    def pale(r):
+        r.blocks("#dcd7ca", 0.4, 0.2, 0.012, np.array(op.rgb("#b5b0a2"), np.float32), vary=0.04, offset=0.5)
+        r.mottle(1.6, 1.0, 0.07)
+        cv.runs(r, 24, r.mh, (0.4, 2.0), "#7d776a", 0.35)
+
+    def base(r):
+        r.blocks("#4a4e54", 0.4, 0.2, 0.012, np.array(op.rgb("#35393e"), np.float32), vary=0.05, offset=0.5)
+        r.shade(r.box(0, 0, r.mw, 0.35) * op.ramp(-r.Y, -0.35, 0.0), op.STAIN, 0.6)
+    cv.strips(b, 28, {
+        "block": (4.6, 28, pale, "wall", "zero"), "base": (0.8, 30, base, "painted", "zero"), "vault": (3.8, 24, lambda r: cv.concrete(r, "#8c8b84", boarded=0.3), "painted", "zero"),
+        "lined": (4.2, 24, lambda r: cv.lined(r, "#4a617c", "#e2d9c2", 1.1, matchboard=False, rail="#262a2f", top=None, skirting="#262a2f")),
+        "floor": (2.4, 26, lambda r: (cv.tiles(r, "#b9b2a0", "#8f988f", 0.4), r.shade(r.noise(0.8, 0.9) ** 2, op.STAIN, 0.25))),
+        "concrete": (1.5, 26, lambda r: cv.ground(r, "#98948b", joint=1.5)), "roof": (2.0, 22, lambda r: cv.felt(r, "#4a4b4e"))})
+    b.paints["floor"].slide = 0.0
+
+    w = cv.shop_window(b, 3.5, 1.66, goods, "#262a2f", 2, px=48, trim="#25497c", sill=0.12, head=0.12, sides=0.09, name="pledge window", seed=0.3, warm="#a08048", dark="#4a3a26")
+    bars(w.region, 0.09, 0.12, 3.59, 1.78)
+    w2 = cv.shop_window(b, 2.2, 1.3, desk, "#262a2f", 2, px=44, trim="#25497c", sill=0.12, head=0.08, sides=0.08, name="loan window", seed=1.3, warm="#a99a6c", dark="#4a4a3c")
+    bars(w2.region, 0.08, 0.12, 2.28, 1.42)
+    inn = inner_window(b, 2.6, 1.5, 3, 1, frame="#262a2f", wall="#e2d9c2", px=26, meet=None, seed=1.0, land="#8d8878", name="window inside")
+    bars(inn.region, inn.margin[0], inn.margin[1], inn.margin[0] + 2.6, inn.margin[1] + 1.5)
+    k["w"], k["w2"], k["inn"] = w, w2, inn
+    r = b.piece(1.6, 0.6, 44, name="glass blocks")
+    r.fill("#8d8672")
+    for i in range(8):
+        for j in range(3):
+            a, y = 0.02 + 0.196 * i, 0.02 + 0.19 * j
+            r.fill("#6f8f98", r.box(a, y, a + 0.18, y + 0.17))
+            r.light(r.box(a + 0.02, y + 0.09, a + 0.09, y + 0.15), "#ffffff", 0.45)
+            r.shade(r.box(a, y, a + 0.18, y + 0.03), op.NIGHT, 0.4)
+    bars(r, 0, 0, 1.6, 0.6, 0.32, ())
+    k["slit"] = cv.Picture(r, 1.6, 0.6)
+
+    r = b.piece(5.8, 0.98, 54, name="billboard")
+    cv.signboard(r, "THE OTHER HAND", "#f2eee2", "#25497c", edge="#d6a12c", second="PAWN AND LOANS    WE HOLD ON TO THINGS", serif=True)
+    k["sign"] = r
+    r = b.piece(3.6, 0.48, 50, name="loans sign")
+    cv.signboard(r, "LOANS ON ANYTHING", "#f2eee2", "#a8382c", edge="#25497c", serif=False)
+    k["loans"] = r
+    r = b.piece(5.2, 1.9, 40, name="wall of pledges")
+    r.fill("#b08a58")
+    f = ((r.X % 0.08 < 0.02) & (r.Y % 0.08 < 0.02))
+    r.shade(f * 1.0, op.SOOT, 0.55)
+    for i, x in enumerate((0.3, 0.78, 1.26, 4.0, 4.45, 4.9)):
+        guitar(r, x, 0.85, 0.95, ("#b82d28", "#d4882a", "#e4dcc6", "#3a5a7a", "#7a3a24", "#c9a24a")[i])
+        tag(r, x + 0.03, 0.84)
+    for i in range(10):
+        pledge(r, i * 3 + 2, 0.32 + 0.5 * i, 0.12)
+    for i in range(4):
+        pledge(r, i * 5 + 3, 1.9 + 0.5 * i, 0.68)
+        pledge(r, i * 5 + 6, 1.9 + 0.5 * i, 1.25)
+    k["wall"] = r
+    r = b.piece(5.6, 2.1, 34, name="unclaimed shelves")
+    r.fill("#4a4e54")
+    for j in range(4):
+        y = 0.06 + 0.5 * j
+        r.fill("#7b838b", r.box(0, y - 0.04, 5.6, y))
+        for i in range(10):
+            if r.rng.random() < 0.88:
+                x = 0.32 + 0.55 * i
+                if r.rng.random() < 0.35:
+                    h = r.rng.uniform(0.2, 0.38)
+                    r.fill("#a98656", r.box(x - 0.24, y, x + 0.22, y + h))
+                    r.fill("#cdb084", r.box(x - 0.03, y, x + 0.02, y + h))
+                    tag(r, x + 0.08, y + 0.06)
+                else:
+                    pledge(r, int(r.rng.integers(8)), x, y + 0.01)
+    k["back"] = r
+    r = b.piece(3.6, 1.08, 40, name="showcase")
+    r.fill("#5f432b")
+    for i in range(4):
+        r.raised(0.05 + 0.88 * i, 0.08, 0.89 + 0.88 * i, 0.55, 0.025)
+    r.fill("#1f2a3a", r.box(0.04, 0.64, 3.56, 1.04))
+    for y in (0.66, 0.85):
+        r.fill("#c5ccd0", r.box(0.04, y, 3.56, y + 0.012))
+        for x in np.arange(0.12, 3.5, 0.13):
+            c = ("#e8c050", "#d9dee2", "#e8c050", "#c04a3a")[int(r.rng.integers(4))]
+            r.fill(c, r.oval(x, y + 0.075, 0.035, 0.045))
+            r.fill("#f2ead6" if r.rng.random() < 0.5 else "#1f2a3a", r.oval(x, y + 0.075, 0.02, 0.026))
+    r.light(r.poly([(0.6, 0.64), (0.9, 0.64), (1.2, 1.04), (0.9, 1.04)]) + r.poly([(2.4, 0.64), (2.5, 0.64), (2.8, 1.04), (2.7, 1.04)]), "#ffffff", 0.35)
+    k["case"] = r
+    r = b.piece(3.6, 0.86, 34, name="showcase top")
+    r.fill("#1f2a3a")
+    for i in range(9):
+        a = 0.08 + 0.39 * i
+        r.fill(("#7a2a34", "#25497c", "#3a3a3e")[i % 3], r.box(a, 0.1, a + 0.33, 0.76))
+        for j in range(3):
+            for q in range(3):
+                r.fill(("#e8c050", "#d9dee2")[(i + q) % 2], r.oval(a + 0.07 + 0.095 * q, 0.22 + 0.2 * j, 0.025, 0.035))
+    r.light(r.poly([(0.4, 0), (0.9, 0), (1.5, 0.86), (1.0, 0.86)]), "#ffffff", 0.25)
+    r.fill("#c5ccd0", r.box(0, 0, 3.6, 0.03) + r.box(0, 0.83, 3.6, 0.86))
+    k["case_top"] = r
+    r = b.piece(3.78, 1.04, 32, name="loan counter")
+    r.fill("#5f432b")
+    for i in range(4):
+        r.raised(0.05 + 0.93 * i, 0.12, 0.93 + 0.93 * i, 0.94, 0.03)
+    k["counter"] = r
+    r = b.piece(1.55, 2.16, 48, name="safe")
+    r.fill("#3a4a44")
+    r.raised(0.08, 0.1, 1.47, 2.06, 0.04)
+    r.fill("#d6a12c", r.box(0.16, 0.18, 1.39, 0.20) + r.box(0.16, 1.96, 1.39, 1.98) + r.box(0.16, 0.18, 0.18, 1.98) + r.box(1.37, 0.18, 1.39, 1.98))
+    r.letters("NOT YOURS", 0.775, 1.62, 0.15, "#d6a12c", thick=0.22, thin=0.14, gap=0.22, serif=True)
+    r.letters("YET", 0.775, 1.42, 0.12, "#d6a12c", thick=0.22, thin=0.14, gap=0.22, serif=True)
+    r.fill("#d9dee2", r.oval(0.55, 1.05, 0.14, 0.14))
+    r.fill("#26221f", r.oval(0.55, 1.05, 0.10, 0.10))
+    for i in range(5):
+        a = math.tau * i / 5
+        r.fill("#e0ad32", r.line(1.02, 1.05, 1.02 + 0.2 * math.cos(a), 1.05 + 0.2 * math.sin(a), 0.035))
+    r.fill("#e0ad32", r.oval(1.02, 1.05, 0.06, 0.06))
+    k["safe"] = r
+    r = b.piece(1.9, 1.14, 34, name="caged roof machine")
+    r.fill("#33373b")
+    r.fill("#8b9399", r.box(0.25, 0, 1.65, 0.86))
+    for y in np.arange(0.12, 0.76, 0.08):
+        r.fill("#4a5056", r.box(0.35, y, 1.55, y + 0.04))
+    bars(r, 0, 0, 1.9, 1.14, 0.19, (0.03, 0.5, 0.97))
+    k["cage"] = r
+    r = b.piece(0.52, 0.68, 44, name="meter")
+    r.fill("#7b838b")
+    r.fill("#dfe5e2", r.oval(0.26, 0.42, 0.15, 0.15))
+    r.fill("#a8382c", r.box(0.1, 0.08, 0.42, 0.18))
+    k["meter"] = r
+
+    b.doors = {}
+    r = b.piece(1.0, 2.3, 40, name="security door")
+    cv.panel_door(r, "#343a40", glass=False)
+    bars(r, 0.16, 1.2, 0.84, 2.1, 0.17, ())
+    b.doors["door"] = r
+    b.plains(PLAIN)
+    b.levels, b.casing_role, b.edge_role, b.string = [0.04], "iron", "steel", "steel"
+    return k
 
 
 def build():
     oc.reset()
-    shiny = ("glass", "glass_case", "pawn_brass", "gold_trim", "led_red", "bulb_warm")
-    m = {k: oc.mat(k, v, rough=0.26 if k in shiny else 0.88) for k, v in COLOURS.items()}
-    b = Build("oxgate_pawn_loans")
-    b.first = m["block_mustard"]
+    b = Civic(NAME, cv.Sheet(1024, 1408, seed=1991), [(XW + 0.1, XM, 0.0, C1 + 0.02, ZN + 0.1, ZS - 0.1), (0.5, XE - 0.1, 0.0, C2 + 0.02, ZV + 0.05, ZE - 0.1), (0.6, XV - 0.1, 0.0, C3 + 0.02, ZN + 0.1, ZV + 0.1)], px=38)
+    k = paint(b)
+    m = b.m
 
-    # Asymmetrical stepped shell:
-    # West pawn hall: x = -6.10 .. +0.85, z = -7.60 .. +7.40 (parapet steps up to 5.40 m on +Z)
-    # East setback loan wing: x = +0.85 .. +5.30, z = -2.40 .. +6.20 (wall height 4.15 m)
-    # Rear-east windowless reinforced concrete vault bump-out: x = +0.85 .. +6.15, z = -7.60 .. -2.40 (height 3.70 m)
-    xw, xm, xe, xv = -6.10, 0.85, 5.30, 6.15
-    zn, zv, ze_front, zs = -7.60, -2.40, 6.20, 7.40
-    h_main, h_east, h_vault = 4.25, 3.95, 3.65
+    # --- the ground ---
+    b.pad(XW, XM, ZN, ZS, "floor")
+    b.pad(XM, XE, ZV, ZE, "floor")
+    b.pad(XM, XV, ZN, ZV, "concrete")
+    b.pad(-1.45, 1.05, ZS, ZS + 1.33, "concrete", edge="kerb")
+    b.skirt(XW, XM, ZN, ZS, "kerb", down=0.44, out=0.0, sides="nsw")
+    b.rect("e", ZE, ZS, -0.44, 0.0, XM, "kerb", base=-0.44)
+    b.skirt(XM, XE, ZV, ZE, "kerb", down=0.44, out=0.0, sides="se")
+    b.skirt(XM, XV, ZN, ZV + 0.3, "kerb", down=0.44, out=0.0, sides="nse")
 
-    # --- 1. Tucked Ground Footing Skirt (y <= 0.00) & Step-Free Walkable Floor ---
-    b.box((-2.62, -0.22, -0.10), (6.88, 0.44, 14.92), m["concrete"], solid=True)
-    b.box((3.05, -0.22, 1.90), (4.38, 0.44, 8.52), m["concrete"], solid=True)
-    b.box((3.48, -0.22, -5.00), (5.22, 0.44, 5.14), m["concrete"], solid=True)
+    # --- the walls ---
+    slit = lambda u, w: (u, w, 2.2, 2.8, k["slit"], k["slit"])
+    door = (-0.2, 1.45, 0.0, 2.3)
+    old.wall(b, "x", ZS - T / 2, XW, XM, RIM, "block", [door, (-3.35, 3.5, 0.82, 2.48, k["w"], k["inn"])], line="lined", out=1, t=T, line_top=C1)
+    old.wall(b, "z", XW + T / 2, ZN, ZS, RIM, "block", [slit(1.6, 1.6)], line="lined", out=-1, t=T, line_top=C1)
+    old.wall(b, "x", ZN + T / 2, XW, XM, RIM, "block", line="lined", out=-1, t=T, line_top=C1)
+    old.wall(b, "z", XM - T / 2, ZE - T, ZS, RIM, "block", line="lined", out=1, t=T, line_top=C1)
+    b.rect("n", XM - T, XM, 0.04, C1, ZE - T, "lined")
+    old.wall(b, "x", ZE - T / 2, XM, XE, RIM2, "block", [(3.08, 2.2, 1.04, 2.34, k["w2"], k["inn"])], line="lined", out=1, t=T, line_top=C2)
+    old.wall(b, "z", XE - T / 2, ZV, ZE, RIM2, "block", [slit(2.2, 1.4)], line="lined", out=1, t=T, line_top=C2)
+    old.wall(b, "z", XV - T / 2, ZN, ZV + 0.3, VTOP, "vault", line="vault", out=1, t=T, line_top=C3)
+    old.wall(b, "x", ZN + T / 2, XM, XV, VTOP, "vault", line="vault", out=-1, t=T, line_top=C3)
+    b.rect("s", XE, XV, 0.0, VTOP, ZV + 0.3, "vault")
+    b.hit(((XE + XV) / 2, VTOP / 2, ZV + 0.15), (XV - XE, VTOP, T))
+    old.wall(b, "x", ZV, XM, XV - T, C2, "lined", [(1.95, 1.35, 0.0, 2.3)], line="vault", out=1, t=0.26)
+    b.casing("x", ZV, (1.95, 1.35, 0.0, 2.3), 1, "iron", t=0.26)
+    old.wall(b, "z", XM - 0.13, ZN + T, ZV + 0.13, C3, "vault", out=1, t=0.26)
+    b.rect("w", ZN + T, ZV + 0.13, 0.04, C1, XM - 0.26, "lined")
+    b.rect("s", XM - 0.26, XM, 0.04, C1, ZV + 0.13, "lined")
+    b.rect("e", ZV + 0.3, ZE, ROOF2, RIM, XM, "block")
+    b.rect("e", ZN, ZV + 0.3, VTOP, RIM, XM, "block")
+    b.rect("n", XM, XE, VTOP, RIM2, ZV, "block")
+    b.hit((XM - 0.14, 4.2, -0.7), (0.28, 0.7, 13.8))
+    for way, a, c, at in (("s", XW, -0.98, ZS + 0.04), ("s", 0.6, XM, ZS + 0.04), ("e", ZE, ZS, XM + 0.04), ("s", XM, XE, ZE + 0.04), ("w", ZN, ZS, XW - 0.04), ("e", ZV + 0.3, ZE, XE + 0.04)):
+        b.rect(way, a, c, 0.0, 0.8, at, "base")
+    old.door(b, "x", ZS - T / 2, 1, door, m, t=T, light=False)
+    b.rect("d", XW + T, XM, ZN + T, ZS - T, C1, "plaster")
+    b.rect("d", XM, XE - T, ZV + 0.13, ZE - T, C2, "plaster")
+    b.rect("w", ZV + 0.13, ZE - T, C2, C1, XM, "plaster")
+    b.rect("d", XM, XV - T, ZN + T, ZV - 0.13, C3, "vault")
 
-    # Interior linoleum floor (y = 0.00 .. 0.04) + front entrance threshold slab
-    b.box((-2.62, FLOOR_Y / 2.0, -0.10), (6.76, FLOOR_Y, 14.80), m["linoleum"], solid=True)
-    b.box((3.02, FLOOR_Y / 2.0, 1.90), (4.30, FLOOR_Y, 8.40), m["linoleum"], solid=True)
-    b.box((3.45, FLOOR_Y / 2.0, -5.00), (5.10, FLOOR_Y, 5.00), m["concrete"], solid=True)
-    b.box((-0.20, 0.02, zs + 0.68), (2.50, 0.04, 1.30), m["concrete"], solid=True)
+    # --- the roofs and their edges ---
+    b.rect("u", XW + T, XM - T, ZN + T, ZS - 0.32, ROOF, "roof")
+    b.rect("u", XM, XE - T, ZV + 0.3, ZE - T, ROOF2, "roof")
+    b.rect("u", XM, XV, ZN, ZV + 0.3, VTOP, "roof")
+    b.hit(((XW + XM) / 2, ROOF - 0.1, (ZN + ZS) / 2), (XM - XW, 0.2, ZS - ZN))
+    b.hit(((XM + XE) / 2, ROOF2 - 0.1, (ZV + ZE) / 2), (XE - XM, 0.2, ZE - ZV))
+    b.hit(((XM + XV) / 2, VTOP - 0.1, (ZN + ZV) / 2 + 0.15), (XV - XM, 0.2, ZV + 0.3 - ZN))
+    for way, a, c, y0, y1, at in (("e", ZN + T, ZS - 0.32, ROOF, RIM, XW + T), ("s", XW + T, XM - T, ROOF, RIM, ZN + T), ("w", ZN + T, ZS - 0.32, ROOF, RIM, XM - T), ("w", ZV + T, ZE - T, ROOF2, RIM2, XE - T), ("n", XM, XE - T, ROOF2, RIM2, ZE - T)):
+        b.rect(way, a, c, y0, y1, at, "cream")
+    b.rect("s", XM, XE - T, ROOF2, RIM2, ZV + 0.3, "cream")
+    for x0, x1, z0, z1, y in ((XW, XW + T, ZN, ZS - 0.32, RIM), (XW + T, XM, ZN, ZN + T, RIM), (XM - T, XM, ZN + T, ZS - 0.32, RIM), (XM, XE, ZE - T, ZE, RIM2), (XE - T, XE, ZV, ZE - T, RIM2), (XM, XE - T, ZV, ZV + 0.3, RIM2)):
+        b.rect("u", x0, x1, z0, z1, y, "cream")
+    b.block((-2.8, ROOF + 0.57, -3.6), (1.92, 1.14, 1.6), "iron", solid=True, pics={w: k["cage"] for w in "nsew"})
 
-    # Interior ceilings
-    b.box((-2.62, h_main - 0.12, -0.10), (6.50, 0.10, 14.40), m["plaster"], solid=True)
-    b.box((3.02, h_east - 0.12, 1.90), (4.10, 0.10, 8.10), m["plaster"], solid=True)
-    b.box((3.45, h_vault - 0.12, -5.00), (4.90, 0.10, 4.70), m["concrete_vault"], solid=True)
+    # --- the billboard, the loans board, the brass balls, the awning, the camera ---
+    mid = (XW + XM) / 2
+    b.block((mid, 4.92, ZS - 0.15), (6.98, 1.26, 0.38), "blue", solid=True, sides="nsewd")
+    b.block((mid, 5.61, ZS - 0.15), (7.14, 0.12, 0.5), "gold", solid=True, sides="nsewud")
+    b.show("s", mid - 2.9, mid + 2.9, 4.43, 5.41, ZS + 0.075, k["sign"])
+    b.block((3.08, 4.3, ZE - 0.13), (4.46, 0.62, 0.36), "blue", solid=True, sides="nsewd")
+    b.block((3.08, 4.66, ZE - 0.13), (4.58, 0.1, 0.46), "gold", solid=True, sides="nsewud")
+    b.show("s", 1.28, 4.88, 4.06, 4.54, ZE + 0.085, k["loans"])
+    bx, by = XM - 0.12, 3.72
+    b.block((bx, by, ZS + 0.05), (0.14, 0.74, 0.1), "iron", solid=True, sides="nsewud")
+    b.bar((bx, by + 0.24, ZS + 0.06), (bx + 0.34, by + 0.24, ZS + 0.8), 0.07, 0.07, "iron")
+    b.bar((bx, by - 0.26, ZS + 0.06), (bx + 0.28, by + 0.2, ZS + 0.64), 0.06, 0.06, "iron")
+    for x, y, z in ((0.34, 0.0, 0.8), (0.12, -0.33, 0.66), (0.56, -0.33, 0.66)):
+        b.turned(bx + x, ZS + z, [(by + y - 0.2, 0.0), (by + y - 0.1, 0.17), (by + y + 0.1, 0.17), (by + y + 0.2, 0.0)], "brass", n=7)
+    b.slope([(-1.18, 2.52, ZS + 0.98), (0.78, 2.52, ZS + 0.98), (0.78, 2.72, ZS), (-1.18, 2.72, ZS)], "blue", under="iron", edge="gold", thick=0.13, edges=(0, 1, 3))
+    b.bar((0.66, 3.02, ZS), (0.6, 2.96, ZS + 0.34), 0.07, 0.07, "iron")
+    b.bar((0.66, 3.06, ZS + 0.2), (0.44, 2.88, ZS + 0.6), 0.2, 0.18, "white")
+    b.bar((0.42, 2.865, ZS + 0.63), (0.43, 2.875, ZS + 0.61), 0.12, 0.12, "iron")
 
-    # --- 2. Exterior Security Masonry Walls (ONE DOOR ONLY on the entire building!) ---
-    # Dark charcoal wainscot band along front & sides
-    b.box((-3.58, 0.40, zs + 0.03), (5.04, 0.80, 0.06), m["block_charcoal"])
-    b.box((3.08, 0.40, ze_front + 0.03), (4.46, 0.80, 0.06), m["block_charcoal"])
-    b.box((xw - 0.03, 0.40, -0.10), (0.06, 0.80, 15.02), m["block_charcoal"])
+    # --- behind ---
+    b.block((-3.8, 1.6, ZN - 0.08), (0.52, 0.68, 0.16), "steel", pics={"n": k["meter"]}, sides="newud")
+    b.block((-3.8, 3.24, ZN - 0.05), (0.09, 2.6, 0.08), "iron", sides="newu")
+    b.block((-1.2, 3.45, ZN - 0.1), (0.38, 0.26, 0.2), "lamp", sides="newud")
+    b.block((XV + 0.03, 2.85, -5.0), (0.06, 0.42, 0.9), "iron", sides="nseud")
 
-    # West-front (+Z at zs = +7.40) wall: barred pawn display window (-3.35) + THE ONE DOOR (-0.20, 1.45 x 2.30)
-    b.wall("x", zs - T / 2.0, xw, xm, h_main, m["block_mustard"],
-           gaps=[
-               (-3.35, 3.50, 0.82, 2.48),
-               (-0.20, 1.45, 0.00, 2.30),
-           ],
-           thick=T, bottom=0.0)
+    # --- the shop ---
+    b.block((-3.35, 0.4, ZS - 0.66), (3.2, 0.72, 0.66), "oak", solid=True, sides="newu")
+    b.block((-4.25, 0.58, 2.2), (0.86, 1.08, 3.6), "oak", solid=True, pics={"e": k["case"], "w": k["case"]}, sides="nsew")
+    u = k["case_top"].uv(0, 0, 3.6, 0.86)
+    b.picture([(-4.68, 1.12, 4.0), (-4.68, 1.12, 0.4), (-3.82, 1.12, 0.4), (-3.82, 1.12, 4.0)][::-1], u[1:] + u[:1])
+    b.show("s", -5.7, -0.1, 0.1, 2.2, ZN + T + 0.04, k["back"])
+    for x in (-0.71, 3.07):
+        b.block((x, 0.56, -1.1), (3.78, 1.04, 0.76), "oak", solid=True, pics={"s": k["counter"], "n": k["counter"]}, sides="nsew" if x < 0 else "nse")
+    b.block((1.18, 1.11, -1.1), (7.68, 0.06, 0.86), "steel", sides="nsewud")
+    for i in range(9):
+        b.block((-2.5 + i * 0.92, 1.6, -1.1), (0.05, 0.92, 0.05), "iron", sides="nsew")
+    b.block((1.18, 1.58, -1.1), (7.44, 0.04, 0.04), "iron", sides="nsud")
+    b.block((1.18, 2.1, -1.1), (7.56, 0.1, 0.12), "blue", sides="nsewud")
+    b.hit((1.18, 1.62, -1.1), (7.56, 1.04, 0.1))
+    b.block((4.45, 1.12, -5.2), (1.7, 2.16, 1.55), "iron", solid=True, pics={"w": k["safe"]}, sides="nsewu")
+    for x, y, z in ((-1.8, C1, 3.6), (-1.8, C1, -3.8), (2.9, C2, 2.6), (2.4, C3, -5.0)):
+        b.block((x, y - 0.05, z), (2.1, 0.1, 0.26), "lamp", sides="nsewd")
+    b.show("e", -5.8, -0.6, 0.95, 2.85, XW + T + 0.04, k["wall"])
 
-    # Barred pawn display window (-3.35): glass + exterior vertical security bars + gold trim sill
-    b.box((-3.35, 1.65, zs - T / 2.0), (3.44, 1.62, 0.05), m["glass"], solid=True)
-    b.box((-3.35, 0.78, zs + 0.05), (3.68, 0.09, 0.14), m["gold_trim"])
-    b.box((-3.35, 2.52, zs + 0.04), (3.68, 0.09, 0.12), m["royal_blue"])
-    for k in range(8):
-        bx_bar = -4.89 + k * 0.44
-        b.box((bx_bar, 1.65, zs + 0.02), (0.05, 1.62, 0.05), m["steel_dark"])
-    b.box((-3.35, 1.65, zs + 0.02), (3.46, 0.05, 0.06), m["steel_dark"])
+    notes = ("Oxgate's highway pawnshop, 1991: 12.3 x 16.4 m, a hall of 4.5 m behind a billboard of 5.7 m, a loan wing of 4.2 m and a concrete "
+             "vault. One door on the whole building, 1.45 x 2.30 m, step free, with a camera over it. Showcase, barred counter with a way "
+             "round its west end, a vault with a safe. One image, 1024 across, painted by the script; the block is the role `wall`, for the "
+             "game to tint. The rooms are a part of their own, `inside`.")
 
-    # THE ONE DOOR (-0.20): heavy dark-steel security frame, steel security gate leaf swung open inside,
-    # short steel rain awning, and THE ONE CAMERA watching the threshold!
-    for jx in (-0.96, 0.56):
-        b.box((jx, 1.16, zs + 0.04), (0.10, 2.32, 0.14), m["steel_dark"])
-    b.box((-0.20, 2.37, zs + 0.04), (1.64, 0.12, 0.14), m["steel_dark"])
-    b.beam((-0.20, 2.66, zs + 0.02), (-0.20, 2.48, zs + 0.96), 1.96, 0.10, m["royal_blue"])
-    b.box((-0.20, 2.49, zs + 0.99), (2.02, 0.16, 0.07), m["gold_trim"])
-    # Open heavy steel door leaf swung 90 deg inward against the east jamb (leaves 1.34 m clear width)
-    b.box((0.46, 1.13, zs - T - 0.44), (0.07, 2.22, 0.84), m["steel_dark"], solid=True)
-
-    # THE ONE CAMERA: prominent white boxed CCTV camera on angled arm at (x = +0.68, y = 2.96, z = zs + 0.34)
-    cx_cam, cy_cam, cz_cam = 0.68, 2.98, zs + 0.32
-    b.box((cx_cam, cy_cam + 0.06, zs + 0.04), (0.18, 0.22, 0.08), m["steel_dark"])
-    b.beam((cx_cam, cy_cam + 0.06, zs + 0.06), (cx_cam - 0.08, cy_cam - 0.02, cz_cam), 0.07, 0.07, m["steel_dark"])
-    b.beam((cx_cam - 0.04, cy_cam + 0.04, cz_cam - 0.10), (cx_cam - 0.24, cy_cam - 0.12, cz_cam + 0.26),
-           0.22, 0.20, m["camera_white"])
-    b.beam((cx_cam - 0.03, cy_cam + 0.14, cz_cam - 0.12), (cx_cam - 0.26, cy_cam - 0.03, cz_cam + 0.30),
-           0.26, 0.05, m["steel"])
-    b.box((cx_cam - 0.25, cy_cam - 0.13, cz_cam + 0.28), (0.14, 0.14, 0.05), m["steel_dark"])
-    b.box((cx_cam - 0.19, cy_cam - 0.06, cz_cam + 0.29), (0.05, 0.05, 0.05), m["led_red"])
-
-    # Step-back cheek wall connecting zs (+7.40) back to ze_front (+6.20) at x = xm (+0.85)
-    b.wall("z", xm - T / 2.0, ze_front, zs, h_main, m["block_mustard"], thick=T, bottom=0.0)
-
-    # Setback East Loan Wing front wall (+Z at ze_front = +6.20): high barred loan window
-    b.wall("x", ze_front - T / 2.0, xm, xe, h_east, m["block_mustard"],
-           gaps=[(3.08, 2.20, 1.04, 2.34)], thick=T, bottom=0.0)
-    b.box((3.08, 1.69, ze_front - T / 2.0), (2.14, 1.26, 0.05), m["glass"], solid=True)
-    b.box((3.08, 1.00, ze_front + 0.04), (2.36, 0.08, 0.12), m["gold_trim"])
-    for k in range(6):
-        b.box((2.18 + k * 0.36, 1.69, ze_front + 0.02), (0.05, 1.26, 0.05), m["steel_dark"])
-
-    # East side walls: loan wing (x = xe = +5.30, z = -2.40..+6.20, blind except 1 high glass-block slit)
-    # and projecting concrete vault bump-out (x = xv = +6.15, z = -7.60..-2.40, solid windowless fortress!)
-    b.wall("z", xe - T / 2.0, zv, ze_front - T, h_east, m["block_mustard"],
-           gaps=[(2.20, 1.40, 2.15, 2.75)], thick=T, bottom=0.0)
-    b.box((xe - T / 2.0, 2.45, 2.20), (0.06, 0.56, 1.34), m["glass_case"], solid=True)
-    for k in range(4):
-        b.box((xe + 0.02, 2.45, 1.72 + k * 0.32), (0.05, 0.56, 0.05), m["steel_dark"])
-
-    # Vault bump-out walls (windowless thick grey concrete, 3.65 m high, steel vent grille)
-    b.wall("x", zv + T / 2.0, xe - T, xv, h_vault, m["concrete_vault"], thick=T, bottom=0.0)
-    b.wall("z", xv - T / 2.0, zn + T, zv, h_vault, m["concrete_vault"], thick=T, bottom=0.0)
-    b.wall("x", zn + T / 2.0, xm, xv, h_vault, m["concrete_vault"], thick=T, bottom=0.0)
-    b.box((xv + 0.03, 2.85, -5.00), (0.06, 0.42, 0.90), m["steel_dark"])
-
-    # Rear (-Z at zn = -7.60) & West (-X at xw = -6.10) blind security walls (NO rear door!)
-    b.wall("x", zn + T / 2.0, xw, xm, h_main, m["block_mustard"], thick=T, bottom=0.0)
-    b.wall("z", xw + T / 2.0, zn + T, zs - T, h_main, m["block_mustard"],
-           gaps=[(1.60, 1.60, 2.25, 2.85)], thick=T, bottom=0.0)
-    b.box((xw + T / 2.0, 2.55, 1.60), (0.06, 0.56, 1.54), m["glass_case"], solid=True)
-    for k in range(5):
-        b.box((xw - 0.02, 2.55, 1.00 + k * 0.30), (0.05, 0.56, 0.05), m["steel_dark"])
-
-    # Step-up wall segments closing height steps between vault (3.65), east wing (3.95), and main hall (4.25)
-    b.box((xm - 0.14, (h_east + h_main) / 2.0, 1.90), (0.28, h_main - h_east, 8.60), m["block_mustard"], solid=True)
-    b.box((xm - 0.14, (h_vault + h_main) / 2.0, -5.00), (0.28, h_main - h_vault, 5.20), m["block_mustard"], solid=True)
-    b.box((3.08, (h_vault + h_east) / 2.0, zv + 0.14), (4.46, h_east - h_vault, 0.28), m["block_mustard"], solid=True)
-
-    # --- 3. Stepped Highway False-Front Parapet, Blank Sign Panels & Three Golden Pawn Balls ---
-    # Tall royal-blue & gold stepped highway billboard parapet on west pawn wing (rises to 5.55 m!)
-    b.box((-2.62, 4.90, zs - 0.16), (6.96, 1.30, 0.32), m["royal_blue"], solid=True)
-    b.box((-2.62, 5.60, zs - 0.16), (7.12, 0.12, 0.42), m["gold_trim"], solid=True)
-    b.box((-2.62, 4.92, zs + 0.04), (5.80, 0.96, 0.08), m["gold_trim"])
-    b.box((-2.62, 4.92, zs + 0.10), (5.56, 0.78, 0.04), m["sign_panel"])
-
-    # Lower fascia signboard on setback east loan wing
-    b.box((3.08, 4.26, ze_front - 0.15), (4.46, 0.62, 0.30), m["block_charcoal"], solid=True)
-    b.box((3.08, 4.60, ze_front - 0.15), (4.58, 0.10, 0.38), m["gold_trim"], solid=True)
-    b.box((3.08, 4.26, ze_front + 0.04), (3.60, 0.46, 0.06), m["royal_blue"])
-    b.box((3.08, 4.26, ze_front + 0.09), (3.40, 0.34, 0.04), m["sign_panel"])
-
-    # Iconic three-golden-balls pawnbroker bracket on stepped central front corner
-    add_pawn_balls(b, xm - 0.12, 3.88, zs, m)
-
-    # Flat tar roofs, copings, caged rooftop AC unit, and rear electrical service mast
-    b.box((-2.62, h_main + 0.06, -0.22), (6.92, 0.12, 14.72), m["roof_tar"], solid=True)
-    b.box((3.08, h_east + 0.06, 1.82), (4.42, 0.12, 8.36), m["roof_tar"], solid=True)
-    b.box((3.50, h_vault + 0.08, -5.00), (5.34, 0.16, 5.24), m["concrete_vault"], solid=True)
-    for px_p, py_p, pz_p, sx_p, sz_p in (
-        (xw + 0.14, h_main + 0.20, -0.22, 0.30, 14.76),
-        (-2.62, h_main + 0.20, zn + 0.14, 6.96, 0.30),
-        (xe - 0.14, h_east + 0.18, 1.82, 0.30, 8.36),
-    ):
-        b.box((px_p, py_p, pz_p), (sx_p, 0.18, sz_p), m["concrete"], solid=True)
-
-    # Rooftop HVAC condenser inside anti-burglar steel bar cage (x = -2.80, z = -3.60)
-    ac_x, ac_y, ac_z = -2.80, h_main + 0.12, -3.60
-    b.box((ac_x, ac_y + 0.42, ac_z), (1.40, 0.84, 1.15), m["steel"], solid=True)
-    for dx_c in (-0.90, -0.30, 0.30, 0.90):
-        for sz_c in (-0.75, 0.75):
-            b.box((ac_x + dx_c, ac_y + 0.56, ac_z + sz_c), (0.06, 1.12, 0.06), m["steel_dark"])
-    b.box((ac_x, ac_y + 1.14, ac_z), (1.92, 0.06, 1.60), m["steel_dark"])
-
-    # Rear-west electrical meter box, steel conduit mast & security wall pack lamp
-    b.box((-3.80, 1.60, zn - 0.08), (0.52, 0.68, 0.16), m["steel"])
-    b.box((-3.80, 3.15, zn - 0.05), (0.09, 2.50, 0.08), m["steel_dark"])
-    b.box((-1.20, 3.45, zn - 0.10), (0.38, 0.26, 0.22), m["bulb_warm"])
-
-    # --- 4. Walkable Pawnshop & Loan Interior ---
-    # Window display riser (-3.35, z = +6.65) with hanging guitars & yellow power-tool case visible from front
-    b.box((-3.35, FLOOR_Y + 0.36, zs - 0.68), (3.20, 0.72, 0.62), m["wood_dark"], solid=True)
-    for gx, gmat in ((-4.35, m["guitar_red"]), (-3.45, m["guitar_sun"])):
-        b.box((gx, FLOOR_Y + 1.18, zs - 0.66), (0.42, 0.54, 0.10), gmat)
-        b.box((gx, FLOOR_Y + 1.68, zs - 0.66), (0.10, 0.56, 0.06), m["wood_dark"])
-    b.box((-2.35, FLOOR_Y + 0.94, zs - 0.66), (0.62, 0.38, 0.32), m["tool_yellow"])
-
-    # Glass jewelry & watch showcase along west side (x = -4.25, z = +2.20), leaving wide central floor
-    b.box((-4.25, FLOOR_Y + 0.32, 2.20), (0.86, 0.64, 3.60), m["wood_dark"], solid=True)
-    b.box((-4.25, FLOOR_Y + 0.84, 2.20), (0.84, 0.40, 3.56), m["glass_case"], solid=True)
-    # West wall pegboard with pawned guitars & tool shelves
-    b.box((xw + T + 0.04, FLOOR_Y + 1.65, 2.00), (0.06, 1.80, 5.20), m["plaster"])
-    for gz, gmat in ((0.40, m["guitar_red"]), (2.00, m["guitar_sun"]), (3.60, m["tool_yellow"])):
-        b.box((xw + T + 0.12, FLOOR_Y + 1.62, gz), (0.10, 0.54, 0.40), gmat)
-        b.box((xw + T + 0.12, FLOOR_Y + 2.12, gz), (0.06, 0.52, 0.10), m["wood_dark"])
-
-    # Armored Loans & Appraisal Teller Counter across z = -1.10 from x = -2.60 to +4.95
-    # Leaves wide 1.65 m clerk walk-around passway on the west (x = -4.50 .. -2.75) into the back!
-    b.box((1.18, FLOOR_Y + 0.52, -1.10), (7.56, 1.04, 0.76), m["wood_dark"], solid=True)
-    b.box((1.18, FLOOR_Y + 1.07, -1.10), (7.68, 0.06, 0.86), m["gold_trim"])
-    for k in range(11):
-        b.box((-2.30 + k * 0.68, FLOOR_Y + 1.56, -1.10), (0.06, 0.92, 0.06), m["steel_dark"])
-    b.box((1.18, FLOOR_Y + 2.04, -1.10), (7.56, 0.10, 0.12), m["royal_blue"])
-
-    # Rear-east vault partition wall with open doorway (x = +1.90, 1.35 x 2.30) and massive steel safe inside
-    b.wall("x", zv, xm, xe - T, h_vault - 0.12, m["concrete_vault"],
-           gaps=[(1.95, 1.35, 0.00, 2.30)], thick=0.26, bottom=FLOOR_Y)
-    b.box((4.45, FLOOR_Y + 1.08, -5.20), (1.70, 2.16, 1.55), m["block_charcoal"], solid=True)
-    b.seen.disc(bl((3.58, FLOOR_Y + 1.18, -5.20)), 0.24, 0.08, m["pawn_brass"], axis="x", sides=10)
-    b.box((3.56, FLOOR_Y + 1.18, -4.75), (0.08, 0.36, 0.08), m["steel"])
-
-    # Warm ceiling light fixtures
-    for lx, lz in ((-1.80, 3.60), (-1.80, -3.80), (2.90, 2.60)):
-        b.box((lx, 3.72, lz), (2.10, 0.08, 0.24), m["bulb_warm"])
-
-    notes = (
-        "Oxgate highway pawn and title loans shop (oxgate_pawn_loans, asymmetrical 13.4 x 16.4 m "
-        "footprint, +Z highway front): stepped mustard-buff security block west pawn storefront with "
-        "royal-blue and gold parapet, blank sign_panel, cantilevered three-gold-balls pawnbroker "
-        "bracket, and steel-barred display window, paired with a setback lower east loan wing, "
-        "windowless rear-east concrete vault bump-out, and caged rooftop AC unit. Strictly one "
-        "open 1.45 x 2.30 m front security door watched by one bracketed white CCTV camera with red "
-        "LED. Step-free walkable floor with showcase, guitar racks, barred loan counter, clerk "
-        "passway, and rear vault safe. Solid collider: solid-colonly."
-    )
-    return b.done(notes)
+    def far(f):
+        f.box(XW, XM, 0, RIM, ZN, ZS, "nswu", proud=0.15, deep=0.35)
+        f.poly([(XM, 0, ZE), (XM, 0, ZS), (XM, RIM, ZS), (XM, RIM, ZE)], (1, 0, 0), proud=0.15, deep=0.3)
+        f.poly([(XM, RIM2, ZV), (XM, RIM2, ZE), (XM, RIM, ZE), (XM, RIM, ZV)], (1, 0, 0), proud=0.15, deep=0.3)
+        f.poly([(XM, VTOP, ZN), (XM, VTOP, ZV), (XM, RIM, ZV), (XM, RIM, ZN)], (1, 0, 0), proud=0.15, deep=0.3)
+        f.box(XM, XE, 0, RIM2, ZV + 0.3, ZE, "se", proud=0.15, deep=0.3)
+        f.poly([(XM, RIM2, ZV + 0.3), (XE, RIM2, ZV + 0.3), (XE, RIM2, ZE), (XM, RIM2, ZE)], (0, 1, 0), proud=0.05, deep=0.4)
+        f.poly([(XM, VTOP, ZV + 0.3), (XE, VTOP, ZV + 0.3), (XE, RIM2, ZV + 0.3), (XM, RIM2, ZV + 0.3)], (0, 0, -1), proud=0.5, deep=0.3)
+        f.box(XM, XV, 0, VTOP, ZN, ZV + 0.3, "nseu", proud=0.12, deep=0.3)
+        f.box(mid - 3.55, mid + 3.55, 4.3, 5.67, ZS - 0.4, ZS + 0.1, "nsewud", proud=0.12, deep=0.12)
+        f.box(0.8, 5.35, 4.0, 4.71, ZE - 0.36, ZE + 0.1, "nseud", proud=0.12, deep=0.12)
+        f.box(-3.76, -1.84, ROOF, ROOF + 1.14, -4.4, -2.8, "nsewu", proud=0.12, deep=0.12)
+        a = [(-1.18, 2.4, ZS + 0.98), (0.78, 2.4, ZS + 0.98), (0.78, 2.72, ZS), (-1.18, 2.72, ZS)]
+        f.poly(a, (0, 1, 0.1), proud=0.25, deep=0.05)
+        f.poly(a, (0, -1, 0), proud=0.1, deep=0.25)
+        for w in (1, -1):
+            f.poly([(bx - 0.1, by - 0.55, ZS + 0.7), (bx + 0.8, by - 0.55, ZS + 0.7), (bx + 0.34, by + 0.3, ZS + 0.8)], (0, 0, w), proud=0.3, deep=0.3)
+    b.finish(notes, tints={"wall": "#cbb682"}, shots=(("front", 38, 13, 0.85), ("back", 145, 18, 0.85)), middle=(0.0, 2.7, 0.5), far=far,
+             eyes=((-0.5, 1.7, 17.0, 0), (9.5, 1.7, 13.5, 320), (-0.2, 1.7, 6.6, 325), (-3.4, 1.7, 0.0, 25), (-4.8, 1.7, -2.2, 90), (1.7, 1.7, -3.2, 140), (12.0, 1.7, -14.0, 220), (-1.0, 1.7, -2.0, 215)))
 
 
 if __name__ == "__main__":

@@ -1,89 +1,47 @@
 {
+  "bytes": 276040,
+  "triangles_drawn": 798,
+  "surfaces_drawn": 3,
+  "triangles_solid": 480,
+  "vertices_drawn": 1594,
+  "images": [
+    {
+      "size": [
+        1024,
+        768
+      ],
+      "png_bytes": 177281,
+      "video_memory_rgba8_kb": 4096,
+      "video_memory_bc1_kb": 512
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ],
+    "wall": [
+      0.831,
+      0.784,
+      0.665
+    ]
+  },
   "model": "oxgate_bait_stall",
   "file": "mods/base/models/oxgate_bait_stall.glb",
-  "bytes": 148180,
   "blender": "5.3.0",
-  "built": "2026-12-22",
-  "build_seconds": 0.16,
-  "triangles": 2500,
+  "notes": "Oxgate's bait shop and farm stall, 1954: 10.6 x 8.8 m, a clapboard hut with its ridge at 4.7 m, a porch, and an open pine shed beside it. Step free: a front door 1.35 x 2.25 m, a door through to the shed 1.30 x 2.20 m and a back door 1.20 x 2.20 m. One image, 1024 across, painted by the script; the clapboard is the role `wall`, for the game to tint. The hut's room is a part of its own, `inside`.",
   "size_m": [
     10.69,
-    9.466,
-    5.06
+    9.456,
+    4.7
   ],
-  "roles": [
-    "bobber_red",
-    "bulb_warm",
-    "clapboard_cream",
-    "concrete",
-    "egg_brown",
-    "egg_carton",
-    "egg_white",
-    "floor_plank",
-    "glass",
-    "honey_amber",
-    "ice_blue",
-    "ice_white",
-    "pine_raw",
-    "produce_red",
-    "roof_red",
-    "sign_panel",
-    "soil_dark",
-    "steel_dark",
-    "tin_galv",
-    "trim_green",
-    "wood_dark"
-  ],
-  "notes": "Oxgate south-highway farm stall and bait shop (oxgate_bait_stall, asymmetrical 10.6 x 8.8 m footprint, +Z highway front): whitewashed clapboard bait room with green trim, barn-red gable roof, blank sign_panel, covered front porch with white steel bagged-ice chest, and hanging red-and-white round fishing-bobber emblem, joined to a lower open-sided pine farm stall under a sloped galvanized tin roof with egg cartons, brown and white egg baskets, honey jars, produce crates, and a turn-taker's wooden stool, plus rear worm-bedding bin and rain barrel. Step-free walkable floor connecting open front, side, and rear doorways. Solid collider: solid-colonly.",
-  "markers": [],
-  "parts": [
-    {
-      "name": "oxgate_bait_stall",
-      "hangs_from": null,
-      "joint_m": [
-        0,
-        0,
-        0
-      ],
-      "lean_deg": 0.0,
-      "triangles": 1840,
-      "roles": [
-        "concrete",
-        "floor_plank",
-        "clapboard_cream",
-        "glass",
-        "trim_green",
-        "roof_red",
-        "sign_panel",
-        "tin_galv",
-        "ice_white",
-        "ice_blue",
-        "wood_dark",
-        "steel_dark",
-        "bobber_red",
-        "pine_raw",
-        "egg_carton",
-        "egg_brown",
-        "egg_white",
-        "honey_amber",
-        "produce_red",
-        "bulb_warm",
-        "soil_dark"
-      ]
-    },
-    {
-      "name": "solid-colonly",
-      "hangs_from": null,
-      "joint_m": [
-        0,
-        0,
-        0
-      ],
-      "lean_deg": 0.0,
-      "triangles": 660,
-      "roles": [
-        "clapboard_cream"
-      ]
-    }
-  ]
+  "triangles_outside": 600,
+  "triangles_inside": 198
 }
