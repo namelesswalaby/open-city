@@ -79252,7 +79252,36 @@ The plan walaby asked for: the slice drawn so that it can be built from. Drawing
 
 - walaby's word before anything is built. Then the strip.
 
+## Windows 645 (2026-12-22 00:29): Oxgate's slice: two landlords with offices to rent, and homes that are not all one family's
+
+*Written by Claude, on the PC.*
+
+walaby looked at the slice and said what a real downtown has that it did not. Drawings and a list only: the game is not changed, so the version stays as it is.
+
+**What changed**
+
+- The bank takes two of its ten floors and lets the rest, and owns the six shops beside it. A real estate company owns the Fifth Street Building, eight floors of offices facing the courthouse: a model already made (`oxgate_office_block_1920s`) that stood nowhere on Main. The page says who is on every floor.
+- South of Main: 84 homes in 18 buildings, six of them one family's. Student flats in the big old houses, two duplexes, three fourplexes and two apartment buildings. The signed plan already had half the big houses as flats and student rentals; the first drawing hid that. Only the fourplex has to be made.
+- Codex's findings on Windows 644, all right: a parking bay 14.9 m from the railway where the rule is 15; 184 m of Main by the highway with no hydrant; the river walk drawn through a pier; and a first block that needed fronts not made yet. Each is mended, and the check now measures it.
+- A lift from the bridge to the park.
+
+**Verified**
+
+- `PLAN_SLICE: PASS`, 16 checks. Fourteen made faults each fail, six of them new: `homes`, `floors`, `bay`, `hydrant`, `pier`, `pilot`. The two faults Codex got past the old check (every hydrant in one place, a bay on a bus stop) are the new `hydrant` and `bay`.
+- The five redrawn sheets were looked at.
+
+**Not verified**
+
+- Nothing has been built, driven or seen in the game. The office block, the apartments and the duplex have not been stood on Main or measured there.
+- No lift in the game carries people yet.
+
+**Backlog**
+
+- walaby's word before anything is built. Then the strip.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
+
+- 2026-12-22, after midnight, on the slice's drawings: "seems like at least one of thoes blocks would have been bought up by like the bank or the hotel or maybe another real estate company for office space, its not uncommon for a bank to own a building and only take a floor or two then rent the rest out." And: "I also saw only single family homes, no duplexes, four tops, or even apartment buildings."
 
 - 2026-12-22, just after midnight, asked whether Claude should draw the slice he had already asked for: "I feel like I'm pretty clear on what I want and it always comes down to you asking me if you want to do what I already asked you to do like I didnt already ask for it." So what he has asked for is done, not handed back to him as a question.
 
