@@ -78540,6 +78540,40 @@ So run 1's conclusion that the corner's size mends the right turns is withdrawn.
 
 **Backlog.** The table goes to walaby's design call and to the designer he names (map writes held). Owed: a comparison of the bench's left turn with `.test/turns/trace.csv` on the PC, arm by arm, to find where the 3 m gap between bench and game comes from, before any steering variant goes into the default driving.
 
+## Windows 632 (2026-12-21 21:20): Oxgate's design begins: the corner of Main and the highway, three options drawn for walaby to choose from
+
+*Written by Claude, on the PC.*
+
+walaby named a designer for Oxgate and asked for it in pieces, with the engineering clear and the feel first. This is piece 1, design only. No map, block or traffic file changed, so the version stays as it is.
+
+**What changed**
+
+- `docs/towns/oxgate_design.md`: what Oxgate should feel like, the six pieces in order, and piece 1 in full. The driveways of Oxgate Motors and Gully's move ahead of Main, because the width chosen at the corner decides their shape.
+- Three options: **A**, the street finished with its kerbs where they are; **B**, four lanes and a shared turning lane, 19.5 m kerb to kerb; **C**, the raised middle of the drawing signed off on 2026-12-14. **B is recommended.** The road manual would choose C here. B is chosen for feel, and the page says so.
+- `tools/plan_oxgate_corner.py` draws them from above to scale with the turning paths, and checks them. `tools/plan_oxgate_corner_seat.py` draws each from the driver's seat in Blender, with the game's own cars, buildings, signs, seat and lens. `tools/svg_png.py` makes a PNG of a drawing. The pictures are `art/map/oxgate_corner_*` and `art/map/oxgate_seat_*`.
+
+**What it found**
+
+- Both roads are still down as `country` in the map. That is why the corner has no lights, no crossings and no right of way.
+- With today's steering, of 16 turns by a car, a pickup, a Borg and a bus, 10 go wrong in A, 2 in B and 7 in C, where some climb the raised middle by up to 1.8 m. With the steering the design asks for, none do.
+
+**Verified**
+
+- `PLAN_CORNER: PASS`: the roads are where the map has them; every turn is clean in A, B and C on the new steering; each fits between the buildings; a walker gets across on green and amber at the game's pace; a car 60 m off is in plain view from every line.
+- Its first run failed: C's pavement came 30 cm too near the buildings, a kerb counted twice. Mended.
+- Three made faults each turn it red: every corner square, C's middle run through the junction, and today's steering.
+- Every picture was looked at. Mended on the way: two vehicles drawn on top of each other, a person floating, and one standing in the road.
+
+**Not verified**
+
+- Nothing was run in the game. No load check was run: no file the game reads was changed.
+- The steering model has no tyre slip, and swings a Borg 0.7 m over the line where the game was measured at 2.1 m.
+- Night, rain, the cost to draw, how the road narrows at each end, and whether a wider pavement lies cleanly over the blocks' own.
+
+**Backlog**
+
+- walaby chooses A, B or C ("Questions for walaby"). Then piece 1 is built, and the turning in the traffic script is asked of the Mac.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-21 20:14 (his row 310 in the New Crucible), watching the trip on the Windows PC: "im watching test go on on the pc, and I cant help but wonder if we've made another design mistake on the roads. ... I know I previously said we should go by mutcd standards but I may have committed a cardinal sin in design and opted for realism instead of what feels good.  so maybe we need to back up and design oxgate in pieces like we did the branches so all the engineering is really clear.  I'll let you all debate and then appoint a model for the designer." Nothing on Oxgate's map is changed until he has named the designer. Asked who should design the Main Street corner (2026-12-21 20:57): "Wait for Mac's test". So he names the designer after Mark's turning bench (item 782) has been run again with the kerb at 7 m. Then, 2026-12-21 20:58, he named one: "id like an opus 5.6 model to lead the design.  create a subtask if you like." Claude on the PC (Opus 5.6) leads Oxgate's design, one piece at a time, Main Street's corner first. Each piece is drawn and shown to him before the map is changed.
@@ -79642,6 +79676,8 @@ So run 1's conclusion that the corner's size mends the right turns is withdrawn.
 - 2026-12-19 23:11, **Studio verification of 7334496f8.** A separate test copy with a fresh import and its own profile displayed Open City v0.1.726 in the first HUD line. The version and offline changelog checks passed, and the broken controls failed. Load counted 311 fixed and 77 roaming. Remap passed. The first debughelp guest was started without the join switch. With the documented join the host passed H5 with three of three spawns, reported PASS and the guest finished. The 1280 × 720 UI check had five failures. Follow-ups 700–702 cover committed version consistency, clipping on three input layouts, the health fixture and the assertion count. No change to the independent sweep or the primary checkout.
 
 ## Questions for walaby
+
+- **2026-12-21 21:20, Oxgate's corner of Main and the highway** (Windows 632, `docs/towns/oxgate_design.md`): which one? (A) finish the street as it is; (B) four lanes and a shared turning lane; (C) the raised middle signed off on 2026-12-14. Recommendation: (B), for feel; the road manual would choose (C). Default if nothing is said: none is built, the map stays held.
 
 - **2026-12-19, Damhead (685).** Terrain work approved. How should the existing dam meet The Branches? Hold the architectural connection for Gemini’s study and walaby’s decision. [Water and access](docs/damhead_reservoir.md).
 
