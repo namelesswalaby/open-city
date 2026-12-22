@@ -4,23 +4,38 @@ Run with:  python art/build.py oxgate_main_signs            every block
            python art/build.py oxgate_main_signs -- 3 4     those blocks only
 Writes one model a side of the street that has shops, mods/base/models/oxgate_main_signs_<block><n or s>.glb, and its record.
 
-Each shop has a pale board over its door, in a frame of its own colour, with its name in the game's alphabet
-(art/lib/strokes.py). The boards are one surface, "face", so the block can light them all at night with one night glass.
-The end walls, on the side streets, have windows upstairs, and some have the shop's name painted on the brick for whoever
-comes along (END in the block's file, or drawn from the shop's number); a corner shop has a front of its own there.
+Every name is PAINTED (walaby, 2026-12-22: "what do we gain by doing this the expensive way?"): a sign is a simple panel
+with a picture of its name on it, from one image a side of the block, painted by art/lib/oc_painter_signs.py in letters of
+our own. Until then each letter was modelled as strokes and these models were 29% of Main Street.
+
+The panels are of five shapes: flat, with a curved, a stepped or a clipped top, with a cornice, and a deep plastic box. Some
+shops hang a small board over the walk as well. SIGNS says how each shop's is painted; the frame keeps its shop's colour.
+The end walls, on the side streets, have windows upstairs, and some have the shop's name in old paint on the brick (END in
+the block's file, or drawn from the shop's number); a corner shop has a front of its own there.
+
+TWO SURFACES. "painted" is all that has a picture. "face" is what is lit at night, plain and pale: the block's night glass
+(core/blocks/night_glass.gd, role "face") swaps that surface's material for its own, which has no picture, so nothing
+painted may be on it. It is the glass of the lamps over the old signs, the tubes on the black glass ones, the rim behind
+the new ones, the lit plastic round a box sign's name, and the blinds pulled down in the windows upstairs.
+
 What each says and where it hangs come from tools/make_oxgate_main.py, which reads the plan. Zero on the ground at the
-middle of the row's front wall, the boards looking to +Z. Measured the game's way (art/lib/oc_game.py).
+middle of the row's front wall, the boards looking to +Z. Measured the game's way: x east, y up, z south.
 """
+import math
 import os
 import random
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
 sys.path.insert(0, os.path.join(HERE, "lib"))
 sys.path.insert(0, os.path.join(HERE, "..", "tools"))
 sys.dont_write_bytecode = True
+import bpy
+import numpy as np
 import oc_build as oc
-from oc_game import Build, bl
+import oc_painter as op
+import oc_painter_signs as sg
 import strokes
 import make_oxgate_main as M
 
@@ -32,6 +47,206 @@ PANEL = {"narrow": (0.0, 3.66, 7.2), "narrow_b": (0.01, 3.8, 7.1), "narrow_c": (
 TALL = 0.86
 END = {no: e for block in M.BLOCKS.values() for no, e in block.get("END", {}).items()}
 FLOORS = {"narrow": (5.9,), "narrow_b": (6.4,), "narrow_c": (6.1,), "narrow_d": (), "vacant": (5.9,), "wide": (6.2, 9.6), "wide_b": (6.2, 9.6)}      # the middle of the windows upstairs
+BRICK = {"narrow": "#6d3428", "narrow_b": "#6b3226", "narrow_c": "#6b3226", "narrow_d": "#8a7558", "vacant": "#68342a", "wide": "#80583c", "wide_b": "#7c5848"}      # the kit's own side walls
+# name | style[:letters] | line of trade | picture | the word on a board hung over the walk (- for the picture alone) | the name before it, showing through
+SIGNS = """
+Phone Shop | box | Unlocked while you wait | phone
+Carpet Remnants | painted:poster || | | FURNITURE
+Tacos Reyes | hand:casual | Until the meat runs out | star | Tacos | DRY CLEANING
+Urgent Care | box | Walk in. Limp in. | cross
+Mail & Parcels | plain | Drones round the back
+Party Supply | box | | star
+Checks Cashed | box:gothic
+University Plaza Annex | plain
+Futons | painted:poster | Bed by day, regret by night
+Cell Repair | hand | Screens $40 | phone || KEYS MADE
+Buffet | box | All you can stand
+Bridal Alterations | script | In at the waist, out at the budget | bow
+Hearing Aids | plain | You heard | note
+Sub Shop | painted:casual
+Fabric & Yarn | script || button | -
+Tanning | box || star
+Mattress Outlet | box:gothic | Last day. Every day.
+Vape & Lottery | hand | Two ways to lose | | | LAUNDROMAT
+Reyes Tire & Brake Desk | painted:gothic | The desk. The tires are on Ninth. | wrench
+Gold Bought | painted:slab || scales | Gold
+Driving School | plain | Yes, people still | car
+Donut Robot | box | It never sleeps | robot
+Karaoke Rooms | deco || note | Sing
+Wigwam Bail & Cash | hand:casual || key || FROZEN CUSTARD
+Smoothies | script
+Okafor Physio & Sports | plain
+Vinyl Siding Samples | painted:gothic | See the house next door | house
+The Bowling Shirt | script | Other people's names, stitched | button | Shirts
+Tarot & Tax Help | gilt:slab | Both see it coming | star
+Patel Pharmacy | raised | Prescriptions. Est. 1948 | mortar | -
+Pet Fish | hand | They are fine | fish || SHOE REPAIR
+Brouwer Heating & Air | painted:poster | | drop
+Kowalski Appliance | raised:slab | We fix it or we haul it | wrench
+Lucky Noodle | box | Open late | cup
+Mendez Apartments | gilt:roman | Inquire within
+Tattoo | hand:slab || anchor | Ink
+Galloway Music Lessons | script | Bring your own neighbors | note
+Spectacle Repair | gilt || glasses | -
+Karate & Ballet | painted:casual | Same teacher | | | BANQUET HALL
+Pressed | plain
+Ibrahim Family Doctor | gilt | Third generation | cross
+Campus Credit Union | plain
+The Poster Shop | painted:poster || star || PRINTING
+Second Sun Vintage | script | Worn by professionals | hat | -
+Falafel Window | hand:casual | It is a window | | | TOBACCO
+Quiet Please | plain:light | A place to study
+Student Union Tickets | painted:gothic
+The Dean's List | gilt:slab | Ales & Cocktails | mug | Bar
+Ten Dollar Haircuts | hand | $14 | scissors || DRUGS
+Choi Phones & Drones | box | We find lost ones too | phone
+Varsity Jackets | painted:slab | Letters sewn on, earned or not | star
+Costumes & Wigs | deco || hat | -
+Burrito Science | box | Peer reviewed
+Dice & Cardboard | painted:casual || dice | Games
+Textbooks Bought Back | painted:slab | At a tenth of the price | book
+Old Main Copies | raised:slab | Since the mimeograph
+Pizza By The Acre | hand:casual || slice | Pizza | AUCTIONS
+Suds | box || drop
+Pearl Tea | plain:light || cup | Tea
+Bikes, Locks, Bolt Cutters | hand | Full circle
+College Avenue Books | gilt | New, used, underlined | book | Books
+Strickland Guitars | raised | Est. 1926 | guitar | -
+Rehearsal Rooms | plain | Loud ones at the back | note
+Skates & Boards | hand:casual | Helmets are free | | | HATTERS
+Ink | deco
+Ramen | plain
+Old Coats | painted:casual | Check the pockets
+The Crossing Tap | gilt:slab | Beers. Trains go by | mug | Tap
+Mill Street Doughnuts | script | From four in the morning | ring | -
+Caldwell Vacuums & Floor Bots | raised:slab | Bagged since 1938, bagless since 1996
+Hensley Pawn | painted:poster || guitar | Pawn
+Ferreira Upholstery | gilt | Horsehair to foam | chair
+The Red Signal | deco || mug | Bar
+Mill Street Grocery | painted:slab | Cold beer. Hot coffee. Other way round Mondays | | | HAY & FEED
+Kovacs Welding Supply | painted:gothic | | bolt
+Plasma Center | box | You make it, we take it | drop
+Payday Loans | box:gothic
+Crossing Coffee | script || cup | -
+County Records | gilt:roman | Births, deaths, driveways
+Gruber Headstones | raised | Est. 1889. No rush
+Flowers For Both | script | Weddings and the other thing | flower | -
+Bootmaker | raised:slab || boot | -
+Day Labor | hand:slab | Six o'clock sharp | | | UNION HALL
+Church Thrift | hand:casual | Donations round the back, not on the step | | | BICYCLES
+Refrigerators | painted:poster | Slightly dented, very cold
+The Beepis Shop | plain | Hats, mugs, belonging
+Halvorsen Plumbing | painted:slab | Day and night | drop
+Second Shift Diner | deco | Breakfast at any hour | cup | Eat
+Dented Box | hand | Fell off nothing | | | HARDWARE
+Office Chairs | painted:gothic || chair
+Resumes | box | Written by a person
+Goggles & Gloves | painted:poster || glasses
+Badge Photos | box || camera
+Brandt Uniform Laundry | raised:slab | Name patches while you wait | button
+Boots & Belts | painted:slab || boot | -
+Green Side Ice Cream | script || cone | -
+Sketch Artist | hand:casual | Likeness or your money back
+Law Books | gilt || book
+Bail Bonds | box:gothic | You ring, we spring | key
+Judged By A Machine? | box | You may have a claim | robot
+Notary & Passport Photos | painted:gothic | Nobody looks good | camera
+Courthouse Cafe | script | Jurors ten percent off | cup | -
+Pennington Used Books | gilt:roman || book | Books
+Cunningham Coins & Stamps | gilt:roman | Est. 1931
+Kovacs Eyeglasses | gilt || glasses | -
+Bramwell Hardware | raised:slab | Since 1911 | key | Keys
+Davenport Physical Therapy | plain:light
+McAllister Title & Tax | gilt:roman | Est. 1954
+Aldridge Watches | gilt || clock | -
+Hobby Trains | painted:slab | Please do touch | | -
+Okafor Pharmacy | raised | Prescriptions | mortar | -
+Brennan Electric | painted:poster | Est. 1922 | bolt
+Uniforms | painted:gothic | Whoever you are today
+Larson Crop Insurance | raised:slab | Hail. Wind. Drones.
+Shoe Shine | gilt:slab || shoe
+Courthouse Drugs | deco | Soda fountain | mortar | Sodas
+Permit Runners | plain | We stand in line
+Abernathy Blueprints | gilt:roman | Est. 1919 | house
+Zoning Consultant | plain:light | Maybe
+City Lunch | deco || cup | Lunch
+Safes Opened | raised:slab | Yours only | key
+Pinochle Club | painted:casual | Members | cards
+Dispute-A-Ticket | box | No win, no wheels | car
+Reasonable Doubt | gilt:slab | A bar | scales | Bar
+Court Dates | box | Not that kind | clock
+Process Servers | painted:gothic | It's for you
+Paralegals | plain
+Suits By The Hour | painted:slab | Look innocent | bow | Suits
+The Hung Jury | gilt:slab | Ales. Still out | mug | Ales
+Character Witnesses | plain:light | You seem nice
+Late Slice | hand:casual | Till three | slice | Slice | FUR STORAGE
+Strickland Records | painted:poster || disc | -
+The Understudy | deco | Stage door drinks | star | Bar
+Marquee Candy | deco || star
+Third Street Shoes | script || shoe | -
+The Vault | deco | It was a bank | key | Bar
+Two Chairs | gilt:slab | One barber | scissors
+Tamales | hand | Friday, Saturday | | | WATCH REPAIR
+Haddad Dental | plain || tooth
+Bridal & Prom | script || bow
+Open Mic | hand:casual | We cannot stop you | note || RADIO & TV
+Stage Door Grill | deco | Kitchen open after the show || Grill
+Piano Tuner | gilt || piano | -
+Second Street Lockers | painted:gothic || key
+Shutter & Lens | deco || camera
+Beepis Union Hall | raised:slab | Local 1 | star
+Typewriter Hospital | raised | Visiting hours nine to five
+Cherry Street Billiards | gilt:slab | Upstairs since 1908 | disc | Pool
+Pawlak Butcher | raised:slab | Est. 1924 || -
+Egg Store | hand | Eggs
+Wedding Cakes | script || flower
+Chess Repair | painted:slab | Kings, mostly
+Foam & Batting | painted:poster
+Buttons | script || button | -
+Third & Court | gilt:slab | Rooms and suppers
+Lindner Auto Parts | painted:poster | | wrench
+Beckman Hitch & Trailer | painted:gothic | | car
+Whitaker Insurance | raised | Est. 1946 | house
+Szymanski Keys & Locks | raised:slab || key | Keys
+Nguyen Nails | script || flower
+Second Street Pharmacy | deco | Prescriptions | mortar | -
+Dolan Taxi | painted:casual | A person drives it | car
+Market Laundry | painted:casual | | drop
+Tobacconist | gilt | Est. 1902 | | -
+Tanner Roofing | painted:poster || house
+Bicycles | painted:casual
+Mendez Hall | deco | Dances | note
+Larson Seed Loans | raised | Paid back at harvest | wheat
+Water Street Fish Fry | script | Fridays, and the rest | fish | Fish
+Galloway Boat Supply | raised:slab || anchor | -
+Bait & Ice | hand | Don't mix them up | fish || BARBER
+Varga Glass | gilt:roman | Cut while you wait
+Delgado Bakery | script | Bread at six | wheat | Bread
+Surplus | painted:poster | Army, navy, whatever | star
+Nieminen Cabinets | raised:roman | Est. 1937
+Landing Outfitters | painted:slab || anchor | -
+Haddad's Lunch Counter | script | Pie | cup | Eat
+Kessler Print & Sign | gilt:roman | We did this one | bird | Signs
+Riverside Rooms | gilt | By the night or the month | key | Rooms
+Nets & Trampolines | hand | Catch, or be caught | fish || COAL & ICE
+Rope & Chain | painted:slab | By the foot | anchor
+Marten Taxidermy | raised | Old friends kept | bird | -
+River Smokehouse | hand:slab | Out when it is out | fish | Smoke | ICE HOUSE
+Secondhand Canoes | painted:casual | Most float | anchor
+Supper At Five | deco | Not five fifteen | cup
+Quilts | script || house
+"""
+BY_NAME = {}
+for line in SIGNS.strip().splitlines():
+    _p = [c.strip() for c in line.split("|")] + [""] * 6
+    BY_NAME[_p[0]] = (_p[1].split(":")[0], (_p[1].split(":") + [None])[1], _p[2], _p[3], _p[4], _p[5])
+LET = ("SHOES", "DRY GOODS", "RADIOS", "LUNCHEONETTE", "FEED & GRAIN", "CAMERAS")          # who was in the shops now to let
+BOARDS = {"BEEPIS": ("box", "round", "navy"), "HEAD OFFICE": ("plain", "light", "navy"), "ALDRIDGE PROPERTIES": ("gilt", "roman", "green"), "CAMPAIGN OFFICE": ("hand", "casual", "red"), "OFFICES": ("gilt", "roman", "brown"),
+          "OXGATE FIRST NATIONAL": ("gilt", "roman", "brown"), "THE OXGATE": ("deco", "deco", "red"), "TAP": ("painted", "slab", "green")}       # the big buildings' own
+# A panel's top line, across its width: (share of the width, how far over the board).
+TOP = {"arch": [(k / 6, .22 * (1 - (k / 3 - 1) ** 2)) for k in range(7)], "ears": [(0, 0), (.035, .12), (.965, .12), (1, 0)], "step": [(.40, .12), (.60, .12)]}
+IRON, ZINC, CORD = "#2b2a2c", "#b9b6ac", "#e9dfc4"
 
 
 def end_wall(s):
@@ -57,68 +272,263 @@ def end_wall(s):
     return panes, words
 
 
-def side_paint(b, mat, text, centre, right, unit, stroke):
-    """strokes.paint for a wall that looks along X: its corners are squares on the wall. (The library's lie across a wall
-    that looks along Z, and here stood out of the brick as stubs.) `right` is the reader's right along z, 1 or -1."""
-    at = lambda u, v: (centre[0], centre[1] + (v - 3) * unit, centre[2] + right * (u * unit - strokes.wide(text, unit) / 2))
-    u0 = 0.0
-    for ch in text:
-        for x1, y1, x2, y2 in strokes.GLYPHS.get(ch, []):
-            b.beam(at(u0 + x1, y1), at(u0 + x2, y2), 0.03, stroke, mat)
-            for u, v in ((x1, y1), (x2, y2)):
-                b.box(at(u0 + u, v), (0.03, stroke * .98, stroke * .98), mat)
-        u0 += 4 + strokes.GAP
+class Page:
+    """The image of one side: asked for its pieces first, laid out all at once, as small as keeps them sharp."""
+
+    def __init__(self, seed):
+        self.want, self.seed = [], seed
+
+    def ask(self, mw, mh, per, paint, scale=1.0):
+        """A piece mw x mh metres at `per` pixels a metre, painted by paint(region). scale: painted as if it were so many times the size."""
+        self.want.append([mw, mh, per, paint, scale, None])
+        return self.want[-1]
+
+    def lay(self, k):
+        rows, y = [], 0
+        for q in sorted(self.want, key=lambda q: -q[1] * q[2]):
+            w, h = min(1016, max(8, round(q[0] * q[2] * k))), max(8, round(q[1] * q[2] * k))
+            for row in rows:
+                if row[1] >= h and row[2] + w <= 1024:
+                    break
+            else:
+                row = [y, h, 0]
+                rows.append(row)
+                y += h + 8
+            q[5] = (row[2], row[0], w, h)
+            row[2] += w + 8
+        return y
+
+    def paint(self):
+        k = 1.0
+        while self.lay(k) > 1024:
+            k *= .97
+        high = min(1024, -(-self.lay(k) // 64) * 64)
+        self.sheet = op.Sheet(1024, high, ss=3, seed=self.seed)
+        for q in self.want:
+            r = self.sheet.region(*q[5], q[0] * q[4], q[1] * q[4])
+            self.sheet.placed.append((r, 8))
+            q[3](r)
+            q.append(r)
+        self.k = k
+
+
+class Model:
+    """The faces. An image's place is known only once the page is laid, so each face keeps the piece it wants and the part of it."""
+
+    def __init__(self, page):
+        self.page, self.faces, self.dye = page, [], {}
+
+    def flat(self, colour):
+        if colour not in self.dye:
+            self.dye[colour] = self.page.ask(.08, .08, 100, lambda r, c=colour: r.fill(c))
+        return self.dye[colour]
+
+    def quad(self, pts, piece, part=((0, 0), (1, 0), (1, 1), (0, 1)), light=1.0):
+        """piece None: a lit one."""
+        self.faces.append((pts, piece, part, light))
+
+    def box(self, x0, x1, y0, y1, z0, z1, piece, sides="EWUDS", side=None):
+        c = lambda *p: [(x1 if a else x0, y1 if b else y0, z1 if d else z0) for a, b, d in p]
+        at = {"S": (c((0, 0, 1), (1, 0, 1), (1, 1, 1), (0, 1, 1)), 1.0), "N": (c((1, 0, 0), (0, 0, 0), (0, 1, 0), (1, 1, 0)), .8), "E": (c((1, 0, 1), (1, 0, 0), (1, 1, 0), (1, 1, 1)), .86),
+              "W": (c((0, 0, 0), (0, 0, 1), (0, 1, 1), (0, 1, 0)), .86), "U": (c((0, 1, 1), (1, 1, 1), (1, 1, 0), (0, 1, 0)), 1.0), "D": (c((0, 0, 0), (1, 0, 0), (1, 0, 1), (0, 0, 1)), .55)}
+        for s in sides:
+            self.quad(at[s][0], (side or {}).get(s, piece), light=at[s][1])
+
+    def lamp(self, x, y, z, iron):
+        """A lamp on a bent arm over a sign: its shade looks back at the board, its glass is lit at night."""
+        up, out = y + .25, z + .34
+        for (ya, za), (yb, zb) in (((y - .02, z - .06), (up, z + .10)), ((up, z + .10), (up - .02, out))):       # the arm, two flat sides seen from under and along
+            self.quad([(x - .018, ya, za), (x + .018, ya, za), (x + .018, yb, zb), (x - .018, yb, zb)], iron, light=.8)
+            self.quad([(x + .018, ya, za), (x - .018, ya, za), (x - .018, yb, zb), (x + .018, yb, zb)], iron, light=.6)
+        axis, across = np.array((0, -.80, -.60)), np.array((0, .60, -.80))
+        top = np.array((x, up, out + .02))
+        ring = lambda r, d: [tuple(top + axis * d + np.array((1, 0, 0)) * a * r + across * b * r) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+        a, b = ring(.04, 0), ring(.13, .15)
+        for i in range(4):
+            j = (i + 1) % 4
+            self.quad([b[j], b[i], a[i], a[j]], iron, light=(.95, .75, .7, .85)[i])
+        g = ring(.12, .145)
+        self.quad([g[0], g[3], g[2], g[1]], None)
+        c = top + axis * .15                                         # the bulb below the rim, seen from the road
+        self.quad([(c[0] - .05, c[1] - .075, c[2] + .06), (c[0] + .05, c[1] - .075, c[2] + .06), (c[0] + .05, c[1] + .02, c[2] + .06), (c[0] - .05, c[1] + .02, c[2] + .06)], None)
+
+    def build(self, name, notes):
+        sheet = self.page.sheet
+        png = os.path.join(ROOT, ".test", "signs", name + "_sheet.png")             # (it goes inside the .glb)
+        sheet.save(png)
+        k = op.Skin(sheet)
+        k.colours = []
+        for pts, piece, part, light in self.faces:
+            if piece is None:
+                k.quad_uv(pts, [(1, 1)] * 4, role="face")
+            else:
+                r = piece[6]
+                k.quad_uv(pts, [r.uv(u * r.mw, v * r.mh, u * r.mw, v * r.mh)[:2] for u, v in part])
+            k.colours.append([np.ones(3) * light] * 4)
+        k.make(name, png)
+        m = bpy.data.materials["face"]                               # lit, and plain: the night glass has no room for a picture
+        t = m.node_tree
+        b = t.nodes.get("Principled BSDF")
+        for l in list(b.inputs["Base Color"].links):
+            t.links.remove(l)
+        b.inputs["Base Color"].default_value = (*[oc._linear(float(v)) for v in op.rgb(FACE)], 1.0)
+        b.inputs["Roughness"].default_value = .5
+        return op.export_painted(name, ROOT, notes)
+
+
+def sign(m, x, foot, out, wide, style, face, text, sub, mark, tint, ghost, seed, corner=False, tall=TALL, loose=False):
+    """One panel, its middle at x, its back on the wall at `out`. tall: other than a shop's, the same panel made larger. Returns how far out its front is."""
+    page, big = m.page, tall / TALL
+    shape, lit, _ = sg.STYLES[style]
+    top = [(u, h * big) for u, h in TOP.get(shape, [])]
+    if big > 1.3 or loose:
+        top = []                                                     # (a big building's board has its own frame round it)
+    crest = max([h for _, h in top] or [0])
+    if shape == "step" and top:
+        top = [(0, 0), (.40, 0), (.40, crest), (.60, crest), (.60, 0), (1, 0)]
+    deep = (.27 if shape == "box" else .16) + (.04 if corner else 0)
+    z1, x0, x1, y0, y1 = out + deep, x - wide / 2, x + wide / 2, foot, foot + tall
+    edge = m.flat(ZINC if shape == "box" else tint)
+    piece = page.ask(wide, tall + crest, 104 / max(1, big ** .8), lambda r: sg.panel(r, style, text, tint, sub, mark, face, ghost, body=TALL, seed=seed, top=[(u, h / big) for u, h in top] if shape == "ears" and top else None), 1 / big)
+    high = tall + crest
+    line = top or [(0, 0), (1, 0)]
+    if shape == "box":                                               # the name, and the lit plastic round it
+        a, b = .085 * big / wide, .10 * big / tall
+        at = lambda u, v: (x0 + u * wide, y0 + v * tall, z1)
+        m.quad([at(a, b), at(1 - a, b), at(1 - a, 1 - b), at(a, 1 - b)], piece, ((a, b), (1 - a, b), (1 - a, 1 - b), (a, 1 - b)))
+        e, f = .03 * big / wide, .03 * big / tall
+        for q in (((e, f), (1 - e, f), (1 - a, b), (a, b)), ((1 - e, f), (1 - e, 1 - f), (1 - a, 1 - b), (1 - a, b)), ((1 - e, 1 - f), (e, 1 - f), (a, 1 - b), (1 - a, 1 - b)), ((e, 1 - f), (e, f), (a, b), (a, 1 - b))):
+            m.quad([at(*p) for p in q], None)
+        for q in (((0, 0), (1, 0), (1 - e, f), (e, f)), ((1, 0), (1, 1), (1 - e, 1 - f), (1 - e, f)), ((1, 1), (0, 1), (e, 1 - f), (1 - e, 1 - f)), ((0, 1), (0, 0), (e, f), (e, 1 - f))):       # its metal edge
+            m.quad([at(*p) for p in q], edge)
+        m.box(x0, x1, y0, y1, out, z1, edge, "EWUD")
+    else:
+        for (ua, ha), (ub, hb) in zip(line, line[1:]):
+            if ub > ua:
+                xa, xb = x0 + ua * wide, x0 + ub * wide
+                m.quad([(xa, y0, z1), (xb, y0, z1), (xb, y1 + hb, z1), (xa, y1 + ha, z1)], piece, ((ua, 0), (ub, 0), (ub, (tall + hb) / high), (ua, (tall + ha) / high)))
+                m.quad([(xa, y1 + ha, z1), (xb, y1 + hb, z1), (xb, y1 + hb, out), (xa, y1 + ha, out)], edge)
+            else:
+                xa, (lo, hi) = x0 + ua * wide, sorted((ha, hb))
+                za, zb = (out, z1) if hb > ha else (z1, out)
+                m.quad([(xa, y1 + lo, za), (xa, y1 + lo, zb), (xa, y1 + hi, zb), (xa, y1 + hi, za)], edge, light=.86)
+        m.box(x0, x1, y0, y1, out, z1, edge, "EWD")
+    if loose is False and out > 1:                                   # on the edge of a canopy: its back shows
+        m.box(x0, x1, y0, y1, out, z1, m.flat("#6a6258"), "N")
+    if shape == "cap" and big < 1.3:                                 # a run of cornice on top
+        m.box(x0 - .05, x1 + .05, y1 - .015, y1 + .085, out, z1 + .07, edge, "EWUDS")
+        m.box(x0 - .02, x1 + .02, y1 - .06, y1 - .015, z1, z1 + .035, m.flat("#c99a48"), "DS")
+    if lit in ("lamps", "lamp") and not loose:
+        n = 1 if lit == "lamp" and wide < 6 else 2 if wide < 7.6 else 3
+        iron = m.flat(IRON if seed % 3 else tint)
+        for k in range(n):
+            u = (k + .5) / n
+            m.lamp(x0 + u * wide, y1 + np.interp(u, [p[0] for p in line], [p[1] for p in line]) + (.085 if shape == "cap" else 0), z1 - .08, iron)
+    elif lit == "tubes":
+        for v in (.045, TALL - .075):
+            y = y0 + v * big
+            m.quad([(x0 + .06, y, z1 + .012), (x1 - .06, y, z1 + .012), (x1 - .06, y + .03 * big, z1 + .012), (x0 + .06, y + .03 * big, z1 + .012)], None)
+    if lit in ("halo", "lamps", "lamp"):                             # the rim of light round the board
+        o = .045 * max(1, big * .8)
+        z = z1 - .035
+        ys = min(h for _, h in line)
+        m.quad([(x0 - o, y0 - o, z), (x1 + o, y0 - o, z), (x1 + o, y1 + ys + o, z), (x0 - o, y1 + ys + o, z)], None)
+        for (ua, ha), (ub, hb) in zip(line, line[1:]):
+            if ub > ua and max(ha, hb) > ys:
+                m.quad([(x0 + ua * wide, y1 + ys, z), (x0 + ub * wide, y1 + ys, z), (x0 + ub * wide, y1 + hb + o, z), (x0 + ua * wide, y1 + ha + o, z)], None)
+    return z1
 
 
 def signs(name, row, turned, where="", boards=(), ends=None):
     """`turned`: the row looks north (or up its own street), so its west end is on the reader's right. `boards`: words for a
     big building's own blank boards, [(x, y, z, how wide, text)]. `ends`: which of the row's two ends has nothing against it."""
     oc.reset()
-    m = {"face": oc.mat("face", FACE, rough=0.5)}
-    m.update({k: oc.mat(k, c, rough=0.7) for k, c in TINTS.items()})
-    b = Build(name)
-    b.first = m["face"]
+    op_seed = sum(ord(c) * (i + 3) for i, c in enumerate(name))
+    page = Page(op_seed)
+    m = Model(page)
     for k, s in enumerate(row):
-        out, foot, width = PANEL[s["model"][len(M.KIT):]]
+        kit = s["model"][len(M.KIT):]
+        out, foot, width = PANEL[kit]
         x = (s["x0"] + s["x1"]) / 2 * (-1 if turned else 1)
-        tint = m[list(TINTS)[(k * 2 + turned) % len(TINTS)]]
-        y = foot + TALL / 2
-        text = s["name"].upper() or "TO LET"
-        wide = min(width, strokes.wide(text, 0.085) + 1.4)   # a short name has a short board
-        b.box((x, y, out + 0.05), (wide, TALL, 0.1), tint)
-        b.box((x, y, out + 0.11), (wide - 0.16, TALL - 0.16, 0.03), m["face"])
-        unit = strokes.fit(text, wide - 0.6, 0.085)
-        strokes.paint(b, tint, text, (x, y, out + 0.13), (1, 0), unit, max(0.045, unit * 0.9))
-    m.update({"glass": oc.mat("glass", "#23323b", rough=0.32), "sill": oc.mat("sill", "#cfc8b8", rough=0.9), "wall_paint": oc.mat("wall_paint", "#d8ceb4", rough=0.95)})
+        tint = TINTS[list(TINTS)[(k * 2 + turned) % len(TINTS)]]
+        text = s["name"] or "To Let"
+        wide = min(width, strokes.wide(text.upper(), 0.085) + 1.4)   # a short name has a short board
+        style, face, sub, mark, hung, ghost = BY_NAME[text] if s["name"] else ("tolet", None, "Ask upstairs", "", "", LET[s["no"] % len(LET)])
+        if not s["name"]:
+            wide = min(width, 5.6)                                   # the last tenant's board, with a notice on it
+        sign(m, x, foot, out, wide, style, face, text, sub, mark, tint, ghost, s["no"], "corner" in kit)
+        if hung and out < 1:                                         # the small board over the walk
+            hx = x + ((s["x1"] - s["x0"]) / 2 - .55) * (1 if s["no"] % 2 else -1)
+            w, h, y = .86, .80, 2.66
+            word = "" if hung == "-" else hung
+            p = page.ask(w, h, 104, lambda r, a=style, b=word, c=tint, d=mark or "star": sg.hanging(r, a, b, c, d))
+            m.box(hx - .03, hx + .03, y, y + h, .30, .30 + w, m.flat(tint), "EWUDS", {"E": p, "W": p})
+            m.box(hx - .02, hx + .02, y + h + .06, y + h + .11, 0, 1.24, m.flat(IRON), "EWUDS")
+            for z in (.42, 1.04):
+                m.quad([(hx, y + h, z + .012), (hx, y + h, z - .012), (hx, y + h + .06, z - .012), (hx, y + h + .06, z + .012)], m.flat(IRON))
+                m.quad([(hx, y + h, z - .012), (hx, y + h, z + .012), (hx, y + h + .06, z + .012), (hx, y + h + .06, z - .012)], m.flat(IRON))
     for x, y, z, w, text in boards:
-        unit = strokes.fit(text, w, 0.4)
-        strokes.paint(b, m["wall_paint"], text, (x, y, z), (1, 0), unit, max(0.05, unit))
+        style, face, tint = BOARDS[text]
+        high = strokes.fit(text, w, 0.4) * 6
+        tall = max(.62, high * (1.55 if high > .5 else 1.9))
+        sign(m, x, y - tall / 2, z - .02, w + tall * .5, style, face, text.title() if style in ("box", "plain") else text, "", "", TINTS[tint], "", len(text), tall=tall, loose=True)
+    panes_ = {}
+
+    def pane(kind):
+        """Four windows for a whole side: (the piece, how much of it the blind takes)."""
+        if kind not in panes_:
+            w, h = (1.6, .8) if kind == "low" else (1.1, 1.8)
+            blind = {"half": .45, "down": .86}.get(kind, 0)
+
+            def paint(r):
+                op.window(r, .13, .15, .13 + w, .15 + h, blinds=(blind,) if kind != "low" else (0, 0), frame=["#35564a", "#5a4634", "#4a5058"][op_seed % 3], trim="#cfc8b8", sash=kind != "low", runs=False, seed_x=len(kind))
+                r.shade(ramp_foot(r), "#5b4a40", .3)
+            panes_[kind] = (page.ask(w + .26, h + .33, 62, paint), blind, w, h)
+        return panes_[kind]
+    ramp_foot = lambda r: 1 - op.ramp(r.Y, 0, .2)
     for k, s in enumerate((row[0], row[-1])):
         if "corner" in s["model"] or not (ends or (True, True))[k]:
             continue
         panes, words = end_wall(s)
         e = (1 if s is row[-1] else -1) * (-1 if turned else 1)         # which way the wall looks, along x
         x = (s["x1"] if s is row[-1] else s["x0"]) * (-1 if turned else 1)
-        for back, y, w, h in panes:
-            b.box((x + e * 0.03, y, -back), (0.06, h + 0.24, w + 0.24), m["sill"])
-            b.box((x + e * 0.05, y, -back), (0.06, h, w), m["glass"])
-            b.box((x + e * 0.10, y - h / 2 - 0.12, -back), (0.2, 0.14, w + 0.4), m["sill"])
+
+        def on_wall(back, y, w, h, off, piece, part=((0, 0), (1, 0), (1, 1), (0, 1))):
+            a, b = -back + e * w / 2, -back - e * w / 2                 # the reader's left and right, along z
+            m.quad([(x + e * off, y - h / 2, a), (x + e * off, y - h / 2, b), (x + e * off, y + h / 2, b), (x + e * off, y + h / 2, a)], piece, part, .97)
+        for i, (back, y, w, h) in enumerate(panes):
+            kind = "low" if h < 1 else ("open", "half", "down", "open")[(s["no"] + i * 3 + int(back)) % 4]
+            piece, blind, pw, ph = pane(kind)
+            on_wall(back, y + .015, w * (pw + .26) / pw, h * (ph + .33) / ph, .04, piece)
+            if blind:                                                # the blind itself, lit from behind at night
+                g = (ph - .15) * blind * h / ph
+                on_wall(back, y + h / 2 - .07 * h / ph - g / 2, w - .20, g - .05, .05, None)
         if words:
             text, back, y, w = words
-            unit = strokes.fit(text, w, 0.6)
-            side_paint(b, m["wall_paint"], text, (x + e * 0.02, y, -back), -e, unit, unit * 1.1)
-    b.done("Oxgate, %s, %s: the names over its shops, west to east: %s." % (where or "Main Street", name.split("_")[-1] + (", the %s side" % ("south" if turned else "north") if not where else ""), ", ".join(s["name"] or "to let" for s in row)),
-           shots=(("front", 0, 5),), middle=bl((0, 4.0, 0)))
+            high = strokes.fit(text, w, 0.6) * 6
+            H = min(high / .60 + .1, 2 * (y - .35))
+            brick = BRICK[s["model"][len(M.KIT):]]
+            old = random.Random(s["no"] + 5)
+            sub = old.choice(("", "", "Park in rear", "Since your grandfather", "Around the corner")) if w > 5 else ""
+            was, letters = old.choice(("", "FEED & GRAIN", "HOTEL", "5 CENT CIGARS", "HARNESS")), old.choice(("slab", "gothic", "poster", "roman"))
+            p = page.ask(w + .9, H, 50, lambda r, a=(text, brick, letters, was, s["no"], sub): sg.wall_paint(r, *a))
+            on_wall(back, y, w + .9, H, .02, p)
+    page.paint()
+    m.build(name, "Oxgate, %s, %s: the names over its shops, west to east: %s. Painted: art/lib/oc_painter_signs.py." % (where or "Main Street", name.split("_")[-1] + (", the %s side" % ("south" if turned else "north") if not where else ""), ", ".join(s["name"] or "to let" for s in row)))
 
 
-ONLY = [int(a) for a in sys.argv[sys.argv.index("--") + 1:] if a.isdigit()] if "--" in sys.argv else []
-for n, block in sorted(M.BLOCKS.items()):
-    if ONLY and n not in ONLY:
-        continue
-    for side, row in M.shops(block["MID"]).items():
-        big = M.bigs(block["MID"], side)
-        walls = [b[6] for b in big] + [b[6] + 2 * M.BIG[k][2] for b in big for k in M.BIG if M.BIG[k][0] == b[1]]       # where a big building stands against the row
-        boards = [(b[2] + x, y, z - b[3] - b[7], w, text) for b in big for x, y, z, w, text in b[5]]
-        signs("oxgate_main_signs_%d%s" % (n, side), row, side == "s", "", boards, [all(abs(w - e) > 0.6 for w in walls) for e in (row[0]["x0"], row[-1]["x1"])])
-    for row in M.rear(block["MID"]):
-        signs("oxgate_main_signs_%d%s%s" % (n, row["side"], row["key"]), row["shops"], row["face"] in "ne", {"n": "Cherry Street", "s": "Court Street", "e": "Fourth Street, on the green", "w": "Fifth Street, on the green"}[row["face"]])
+def main():
+    only = [int(a) for a in sys.argv[sys.argv.index("--") + 1:] if a.isdigit()] if "--" in sys.argv else []
+    for n, block in sorted(M.BLOCKS.items()):
+        if only and n not in only:
+            continue
+        for side, row in M.shops(block["MID"]).items():
+            big = M.bigs(block["MID"], side)
+            walls = [b[6] for b in big] + [b[6] + 2 * M.BIG[k][2] for b in big for k in M.BIG if M.BIG[k][0] == b[1]]       # where a big building stands against the row
+            boards = [(b[2] + x, y, z - b[3] - b[7], w, text) for b in big for x, y, z, w, text in b[5]]
+            signs("oxgate_main_signs_%d%s" % (n, side), row, side == "s", "", boards, [all(abs(w - e) > 0.6 for w in walls) for e in (row[0]["x0"], row[-1]["x1"])])
+        for row in M.rear(block["MID"]):
+            signs("oxgate_main_signs_%d%s%s" % (n, row["side"], row["key"]), row["shops"], row["face"] in "ne", {"n": "Cherry Street", "s": "Court Street", "e": "Fourth Street, on the green", "w": "Fifth Street, on the green"}[row["face"]])
+
+
+main()
