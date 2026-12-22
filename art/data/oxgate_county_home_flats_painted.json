@@ -1,0 +1,35 @@
+{
+  "bytes": 1103064,
+  "triangles_drawn": 1680,
+  "surfaces_drawn": 2,
+  "triangles_solid": 1068,
+  "vertices_drawn": 3360,
+  "images": [
+    {
+      "size": [
+        1024,
+        3584
+      ],
+      "png_bytes": 897733,
+      "video_memory_rgba8_kb": 19115,
+      "video_memory_bc1_kb": 2389
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_county_home_flats_painted",
+  "file": "mods/base/models/oxgate_county_home_flats_painted.glb",
+  "blender": "5.3.0",
+  "notes": "The county home turned into flats, painted: the 1890s brick H with its porch, cupola, stepped slate roofs, the east wing's new balconies and both fire stairs; the common room and mail hall walked in. One role, `painted`, in its own colours: not for a block to tint. The rooms are a part of their own, `inside`. Same solid shape as oxgate_county_home_flats."
+}
