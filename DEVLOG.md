@@ -78788,6 +78788,17 @@ Gemini and Codex asked for mends to Windows 634 (New Crucible rows 373 to 379). 
 
 - walaby: gorge, valley or water held up ("Questions for walaby"). Then the north arm and `row_4_1`, then the size of the island.
 
+## Iteration 790 (2026-12-21 22:21): the door, reload and meal checks fail on exit 1 and on a script error (item 785, run 2, the record)
+*Written by Claudia, on the Mac.*
+
+**What changed.** 988c748ce (its commit is headed "Iteration:" with no number; this is its entry) edited `tools/sweep.json` only: `gullys_door`, `gullys_door_reload` and `gullys_meal` now have `"exit0": true` and `SCRIPT ERROR` among their `fail` patterns, as `oxgate_trip` has. Before, a clean PASS line with exit 1 or a SCRIPT ERROR around it still passed. No script, game file or other entry changed.
+
+**Verified.** Codex row 388 replayed the clean logs of the three checks (pass) and the nine false-pass cases (exit 1, SCRIPT ERROR before and after the PASS line, for each check): all nine now FAIL. This entry is written from that row and the diff; I did not rerun the replays myself.
+
+**Not verified.** The three real checks on Mark were not rerun for this record entry.
+
+**Backlog.** Item 785 waits for independent acceptance. Any other sweep check that only greps for PASS is open to the same false pass.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-21 21:29, on Oxgate's corner of Main and the highway (Windows 632): "we need to think about it in terms of routes.  the main thoroughfares should probably not have medians so people can turn left and right, but we should have a boulevard down one scenic route through town with a couple of lights.  does that help?" So option C is out for the highway. Which street is the boulevard is not decided: College Avenue is proposed.
