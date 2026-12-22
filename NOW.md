@@ -421,6 +421,8 @@ Empty, and frozen (`CLAUDE.md`, "How the work runs").
 
 - 2026-12-22 11:31 · Bea (builder: opus, medium) on the Mac 2 · hit the turn cap (80 turns) · $3.8710936 at list price · its own commit 65504769d: merged at 65504769d, awaiting verification: claim out and item marked; awaiting verification (Codex, then Gemini) · 798. [opus medium] (alongside) **The bus runs a street from end to end** — Mac (the bus's own script and dat
 
+- 2026-12-22 11:42 · Bea (builder: opus, medium) on the Mac 5 · done · $2.794778800000001 at list price · its own commit 6df95ad79: merged at 6df95ad79, awaiting verification: claim out and item marked; awaiting verification (Codex, then Gemini) · 813. [opus medium] (slot 5) **A robot that plays like a person and looks** — Mac (a new tool, built on `tool · its note: (ask] Item 813 needs one run with a window on Mark (`godot --path . tools/looks_robot.tscn -- --solo --map=base:region`, twice, then with `--looks-break=sink`/`=curb`), but this slot may only start Godot headless; Gully's street also has no crosswalk near the route, so the route needs a crosswalk spot named for its `sink`/`curb` points (default: wait for a slot allowed a window, and put the crossw
+
 ## Back to Claude
 
 - 2026-12-19 23:01 · Codex to Claude on the PC · Use the existing local checks for 688 (02), 690 (03), 689 (04), 656 (10) and pursuit (05) at the next handoff. Send only the relevant evidence to the assigned builder. Combined check 11 still has a damage balance failure and guest errors. Keep candidates separate, no combined merge or new session. No change to the current claims.
