@@ -78,12 +78,105 @@ def cornice(r):
         r.drip(r.rng.uniform(0.2, 11.8), 0.74, r.rng.uniform(0.2, 0.6), r.rng.uniform(0.03, 0.08), "#4a2f20", r.rng.uniform(0.25, 0.55))
 
 
-def paint():
+def stocked(r):
+    """The back wall of the shop as the street sees it, 3 x 3.92 m: a dresser full to the top, lit from over it."""
+    wood = "#6b4a2e"
+    r.fill("#dcc48c")
+    r.fill(M.mix(wood, "#000000", 0.45), r.box(0.06, 0, 2.94, 3.02))
+    for k, y in enumerate((0.95, 1.38, 1.80, 2.20, 2.58)):
+        M.goods(r, y, 0.12, 2.88, wood, M.MUTED + ("#d9b24a", "#c9523a", "#e4dcc6"), 0.18, 0.34, thin=(0.09, 0.24), fade=0.0)
+        r.fill(M.mix(wood, "#ffffff", 0.22), r.box(0.06, y - 0.05, 2.94, y))
+        r.shade(r.box(0.06, y - 0.13, 2.94, y - 0.05), INK, 0.45)
+    for x in (0.06, 1.46, 2.86):
+        r.fill(M.mix(wood, "#ffffff", 0.10), r.box(x, 0, x + 0.08, 3.02))
+    r.fill(wood, r.box(0.06, 0, 2.94, 0.90))
+    for k in range(4):
+        r.raised(0.14 + 0.70 * k, 0.12, 0.76 + 0.70 * k, 0.80, 0.045, sunk=True, lit="#d9ab74", dark="#24120a")
+        r.fill("#dcb054", r.oval(0.45 + 0.70 * k, 0.68, 0.035, 0.035))
+    r.fill(M.mix(wood, "#ffffff", 0.25), r.box(0.0, 2.98, 3.0, 3.10))
+    r.light(r.oval(1.5, 2.6, 1.7, 1.5, 0.9), "#ffd99a", 0.42)
+
+
+def lit_tin(r):
+    """The pressed-tin ceiling with a globe hung on it, alight."""
+    M.ceiling(r, colour="#d2bf94")
+    c = r.mw / 2
+    r.light(r.oval(c, c, 1.2, 1.2, 0.95), "#ffe2a0", 0.95)
+    r.shade(r.oval(c, c, 0.40, 0.40) - r.oval(c, c, 0.36, 0.36) > 0.5, "#8a6a34", 0.8)
+    r.fill("#fffdf0", r.oval(c, c, 0.34, 0.34, 0.12))
+
+
+def goods_for_show(a):
+    """What stands on the two sills: nothing that says a trade."""
+    def cartons(r):
+        r.fill("#3a2c22")
+        for x0, y0, x1, y1, c, t in ((0.0, 0.0, 0.40, 0.30, "#a5835a", "#c9523a"), (0.40, 0.0, 0.80, 0.26, "#4d6f6b", "#e4dcc6"), (0.05, 0.30, 0.43, 0.54, "#d8c79c", "#4d6f6b"), (0.43, 0.26, 0.76, 0.54, "#9c3a28", "#d9b24a")):
+            r.fill(c, r.box(x0, y0, x1, y1))
+            r.raised(x0, y0, x1, y1, 0.025, a=0.5)
+            r.fill(t, r.box((x0 + x1) / 2 - 0.025, y0, (x0 + x1) / 2 + 0.025, y1))
+
+    def jars(r):
+        r.fill("#6b4a2e")
+        r.raised(0, 0, r.mw, 0.12, 0.02)
+        r.fill("#2c2018", r.box(0.03, 0.12, r.mw - 0.03, r.mh))
+        for k in range(6):
+            x, c = 0.10 + 0.148 * k, ("#c9973f", "#7fa3a6", "#a8553c", "#e4dcc6", "#7a7f3a", "#c9973f")[k]
+            r.fill(c, r.box(x - 0.055, 0.12, x + 0.055, 0.33) + r.oval(x, 0.33, 0.055, 0.03) > 0)
+            r.fill("#b9b2a2", r.box(x - 0.042, 0.34, x + 0.042, 0.385))
+            r.light(r.box(x - 0.040, 0.14, x - 0.018, 0.32), "#ffffff", 0.5)
+
+    def blankets(r):
+        for k, c in enumerate(("#4c6a80", "#d8c79c", "#9c3a28", "#7a7f3a")):
+            r.fill(c, r.box(0, 0.105 * k, r.mw, 0.105 * (k + 1)))
+            r.fill("#efe6cf", r.box(0.12, 0.105 * k, 0.17, 0.105 * (k + 1)) + r.box(r.mw - 0.17, 0.105 * k, r.mw - 0.12, 0.105 * (k + 1)), 0.8)
+            r.shade(r.box(0, 0.105 * k, r.mw, 0.105 * k + 0.025), INK, 0.5)
+            r.light(r.box(0, 0.105 * k + 0.07, r.mw, 0.105 * k + 0.09), "#ffffff", 0.25)
+
+    def picture(r):
+        r.fill("#c79a44")
+        r.raised(0, 0, r.mw, r.mh, 0.05)
+        r.fill("#9fc0c4", r.box(0.06, 0.06, r.mw - 0.06, r.mh - 0.06))
+        r.fill("#6d8a5a", r.box(0.06, 0.06, r.mw - 0.06, 0.24))
+        r.fill("#53695a", r.oval(0.32, 0.27, 0.16, 0.09))
+        r.fill("#efe2b4", r.oval(0.36, 0.40, 0.045, 0.045))
+    for name, metres, brush, label in (("cartons", (0.80, 0.54), cartons, "goods boxes"), ("jars", (0.94, 0.40), jars, "goods jars"),
+                                       ("blankets", (0.62, 0.42), blankets, "goods folded cloth"), ("picture", (0.50, 0.55), picture, "goods a picture")):
+        a.add(name, tuple(round(q * 64) for q in metres), metres, brush, label=label)
+
+
+def paint(glass=False):
     a = M.Atlas(512, seed=1903)
-    a.add("brick", (512, 80), (12.8, 2.14), lambda r: M.side_wall(r, **BRICKS), wrap=True)
-    a.add("front", (316, 196), (12.0, 7.5), wall)
+    if glass:
+        for name, lo, high, label in (("foot", 0.0, 0.77, "foot of the shop window"), ("head", 2.90, 0.64, "small panes over the shop window")):
+            a.add(name, (148, round(high * 40)), (3.72, high), lambda r, lo=lo: M.slice_of(r, (3.72, 3.54), lo, lambda t: M.display(t, LOOK, "slats", glass=2.90, head=3.02, base="tile", transom="prism")), label=label)
+        a.add("over", (84, 48), (2.10, 1.16), over)
+        a.add("stock", (120, 126), (3.0, 3.92), stocked, label="stocked back wall indoors")
+        a.add("lamps", (52, 52), (2.4, 2.4), lit_tin, label="ceiling with a lamp")
+        goods_for_show(a)
+    else:
+        displays(a)
+    rest(a, glass)
+    return a.paint(), a.sheet
+
+
+def over(r):
+    """The light over the doors, 2.10 x 1.16 m: four panes of ribbed glass and a rail."""
+    r.fill(TRIM)
+    r.mottle(0.6, 0.3, 0.08)
+    for k in range(4):
+        M.pane(r, 0.10 + 0.49 * k, 0.26, 0.53 + 0.49 * k, 0.98, seed=k * 1.3, warm=0.95)
+    r.raised(0, 0.0, r.mw, 0.2, 0.03, lit=LIT, dark=DARK)
+    r.gloom(0, 0, r.mw, r.mh, side=0.15, head=0.4, a=0.35)
+
+
+def displays(a):
     a.add("shop1", (146, 146), (3.68, 3.54), lambda r: M.display(r, LOOK, "slats", glass=2.90, head=3.02, base="tile", transom="prism"))
     a.add("shop2", (146, 146), (3.70, 3.54), lambda r: M.display(r, LOOK, "steps", glass=2.90, head=3.02, base="tile", transom="prism"))
+
+
+def rest(a, glass):
+    a.add("brick", (512, 80), (12.8, 2.14), lambda r: M.side_wall(r, **BRICKS), wrap=True)
+    a.add("front", (316, 196), (12.0, 7.5), wall)
     a.add("stair", (48, 146), (1.12, 3.54), lambda r: M.stair_door(r, DOOR, TRIM, "#c98d62", "#2a130d", high=2.34))
     a.add("leaf", (40, 100), (0.92, 2.36), lambda r: M.leaf(r, DOOR))
     up = dict(lites=(2, 1), twin=True, side=0.06)
@@ -93,22 +186,35 @@ def paint():
     a.add("up4", (60, 74), (1.55, 1.95), lambda r: M.sash(r, TRIM, LIT, DARK, dress=("roller20+cooler", "roller44"), seed=6.0, **up))
     a.add("cornice", (316, 24), (12.0, 0.84), cornice)
     a.add("sign", (240, 12), (11.6, 0.44), lambda r: M.board(r, mix(TRIM, DARK, 0.2), "#c9b27a"))
-    a.add("room", (134, 90), (5.88, 3.92), lambda r: M.room_wall(r, paint="#b9c0a8", wood="#5e4a36"))
+    a.add("room", (134, 90), (5.88, 3.92), lambda r: M.room_wall(r, paint="#dcc48c" if glass else "#b9c0a8", wood="#7a5636" if glass else "#5e4a36"))
     a.add("rear", (50, 68), (1.30, 1.84), lambda r: M.rear_window(r))
     a.add("roof", (72, 72), (6.0, 6.0), M.roof)
     a.add("floor", (72, 54), (3.0, 2.25), M.boards)
-    a.add("tin", (52, 52), (2.4, 2.4), M.ceiling)
+    a.add("tin", (52, 52), (2.4, 2.4), lambda r: M.ceiling(r, colour="#d2bf94" if glass else "#d9d2c0"))
     a.add("shelf", (84, 58), (2.6, 1.7), M.shelf_unit)
     a.add("counter", (64, 30), (2.1, 0.96), M.counter)
     a.add("step", (48, 32), (2.0, 1.25), M.step)
-    a.add("inwin", (76, 82), (3.6, 3.52), lambda r: M.street_glass(r, TRIM))
+    if not glass:
+        a.add("inwin", (76, 82), (3.6, 3.52), lambda r: M.street_glass(r, TRIM))
     a.add("cream", (36, 36), (1.0, 1.0), lambda r: M.stone(r, LIME))
     a.add("trim", (36, 22), (1.0, 0.6), M.swatch(TRIM, edge=0.04))
     a.add("wood", (24, 24), (0.7, 0.7), M.swatch("#6d4a2c"))
-    return a.paint(), a.sheet
 
 
-def shape(sheet, p, name, deep, turn):
+Y0, Y1, POST = 0.85, 2.98, 0.06                              # the shop windows' glass: its foot, its top, the post each side
+
+
+def on_show(k, p, z):
+    """Four boxes on the two sills, 40 triangles."""
+    k.on("room").small = True
+    for name, x, w, h, d, top in (("cartons", -4.75, 0.80, 0.54, 0.22, 0.30), ("picture", -3.95, 0.50, 0.55, 0.05, 0.05), ("jars", 1.45, 0.94, 0.40, 0.20, 0.12), ("blankets", 3.30, 0.62, 0.42, 0.26, 0.10)):
+        q = p[name]
+        end = q.uv(0, 0, min(d, q.mw), q.mh)
+        k.box(x - w / 2, x + w / 2, Y0, Y0 + h, z - 0.18 - d / 2, z - 0.18 + d / 2, q.uv(), "SNEWU", uvs={"E": end, "W": end, "U": q.uv(0, q.mh - top * 0.5, q.mw, q.mh)})
+    k.small = False
+
+
+def shape(sheet, p, name, deep, turn, glass=False):
     k = M.Front(sheet, p, name, deep, 12.0)
     W, E, N, S = k.W, k.E, k.N, k.S
     b, cream, trim, wood = p["brick"], p["cream"].uv(), p["trim"].uv(), p["wood"].uv()
@@ -117,8 +223,11 @@ def shape(sheet, p, name, deep, turn):
     left, right = (-5.52, -1.80), (0.30, 4.04)
     # --- the street
     k.piers(((W, -5.52), (4.04, 4.46), (5.60, E)), 3.62)
-    d1, d2 = (p["shop2"], p["shop1"]) if turn == 1 else (p["shop1"], p["shop2"])
-    k.entry(left, right, VZ, G, 3.62, 2.46, d1, d2, trim, turned=(turn == 2, turn != 0))
+    if glass:
+        k.glass_entry(left, right, VZ, G, 3.62, 2.46, Y0, Y1, POST, (0.5,), p["foot"], p["head"], p["over"].uv(), trim)
+    else:
+        d1, d2 = (p["shop2"], p["shop1"]) if turn == 1 else (p["shop1"], p["shop2"])
+        k.entry(left, right, VZ, G, 3.62, 2.46, d1, d2, trim, turned=(turn == 2, turn != 0))
     for x in (-1.71, 0.21):
         k.door_leaf(x, VZ - 0.98, VZ - 0.06, 0.10, 2.46, p["leaf"].uv(), edge=wood)
     k.south(4.46, 5.60, 0.08, 3.62, S - 0.12, p["stair"].uv())
@@ -174,10 +283,15 @@ def shape(sheet, p, name, deep, turn):
     k.up(-3.0, -1.4, N, N + 0.30, FL, p["step"].uv())
     # --- the shop
     x0, x1, top, z0, z1 = W + 0.32, E - 0.32, 4.02, N + 0.30, S - 0.30
-    k.room(x0, x1, top, z0, z1, tile=(3, 8), ceil=(4, 8))
+    k.room(x0, x1, top, z0, z1, tile=(3, 8), ceil=(4, 8), lamps="lamps" if glass else None)
     k.room_end(x0, x1, FL, top, z0, [(-2.20, 1.60, FL, 2.38), (2.40, 1.50, 1.25, 2.75)])
     k.south(1.65, 3.15, 1.25, 2.75, z0 - 0.02, p["rear"].uv())
-    k.entry_inside(left, right, VZ, z1, 3.62, top, 2.46, x0, x1)
+    if glass:
+        k.room_box = (x0, x1, 0.0, top, z0, G)
+        k.glass_inside(left, right, VZ, z1, G, 3.62, top, 2.46, x0, x1, Y0, Y1, POST, (0.5,), wood, p["head"].uv(), trim, cream)
+        on_show(k, p, G)
+    else:
+        k.entry_inside(left, right, VZ, z1, 3.62, top, 2.46, x0, x1)
     sh, ct = p["shelf"], p["counter"]
     k.island(3.35, 4.25, 1.04, -0.20, 6.20, ct.uv(), ct.uv(0, 0, 0.7, 0.96), ct.uv(0, 0.88, 2.1, 0.95))
     for x in (-3.20, 1.50):
@@ -185,13 +299,16 @@ def shape(sheet, p, name, deep, turn):
             k.island(x - 0.40, x + 0.40, 1.78, z - 2.60, z + 2.60, sh.uv(), sh.uv(0, 0, 0.8, 1.7), wood)
     for z in (-4.0, 2.0, 8.0):                               # iron columns down the middle
         k.box(-0.12, 0.12, 0.08, top, z - 0.12, z + 0.12, trim, "NSEW")
-    k.partition(x0, x1, top, -8.0, (-1.60, 2.20, 2.48), thick=0.20)
+    k.partition(x0, x1, top, -8.0, (-1.60, 2.20, 2.48), thick=0.20, stock=p["stock"] if glass else None)
     return k
+
+
+FAR = {"jut": 0.57, "lip": 0.25, "crest": [(-2.3, 2.3, 12.54, 13.2, -0.25, 0.2)]}
 
 
 if __name__ == "__main__":
     M.build_set(BASE, (30, 25, 20), paint, shape, WALL, ("front", "brick"), HIGH, 12.54,
                 "Main Street kit, painted: the buff three-storey front of 1903. `wall` takes the game's tint; outside 2 surfaces, "
                 "its room 1 in a part of its own (`inside`), one 512 x 512 image painted by its script.",
-                far={"jut": 0.57, "lip": 0.25, "crest": [(-2.3, 2.3, 12.54, 13.2, -0.25, 0.2)]})
+                far=FAR)
     M.pictures(BASE + "_painted", 30, 13.2, 12.0, ("front", "back", "in", -0.75))

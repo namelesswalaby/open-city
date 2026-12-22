@@ -1,0 +1,53 @@
+{
+  "bytes": 338340,
+  "triangles_drawn": 1276,
+  "surfaces_drawn": 4,
+  "triangles_solid": 1248,
+  "vertices_drawn": 2552,
+  "images": [
+    {
+      "size": [
+        256,
+        128
+      ],
+      "png_bytes": 38730,
+      "video_memory_rgba8_kb": 171,
+      "video_memory_bc1_kb": 21
+    },
+    {
+      "size": [
+        512,
+        704
+      ],
+      "png_bytes": 116562,
+      "video_memory_rgba8_kb": 1877,
+      "video_memory_bc1_kb": 235
+    }
+  ],
+  "attributes": [
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "glass_clear": [
+      1,
+      1,
+      1
+    ],
+    "painted": [
+      1,
+      1,
+      1
+    ],
+    "wall": [
+      0.716,
+      0.43,
+      0.215
+    ]
+  },
+  "model": "kit_shopfront_wide_painted_glass",
+  "file": "mods/base/models/kit_shopfront_wide_painted_glass.glb",
+  "blender": "5.3.0",
+  "notes": "Main Street kit, painted: the buff three-storey front of 1903 with see-through shop windows. `glass` is one surface, `glass_clear`; `inside` must be shown whenever this model is. Same solid as kit_shopfront_wide."
+}
