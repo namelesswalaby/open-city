@@ -278,6 +278,8 @@ def front(t, p, far):
         return
     cv.reveals(t, "south", S, T, S_HOLES, p["jamb"])
     cv.reveals(t, "north", N, T, N_HOLES, p["jamb"])
+    for x, w, z0, z1 in ((-11.0, 2.6, S - T, S), (-11.0, 2.8, N, N + T)):         # the two thresholds
+        t.flat_up(x - w / 2, x + w / 2, z0, z1, FY + 0.04, p["lime"], whole=True)
     for x, w, y0, y1 in GLASS:
         t.box((x, 0.68, S + 0.08), (w + 0.3, 0.16, 0.24), p["lime"], sides="SEWUD")
         t.box((x, 4.42, S + 0.08), (w + 0.3, 0.18, 0.24), p["steel"], sides="SEWUD")
