@@ -1,4 +1,4 @@
-"""Oxgate's works, their west side, a signed piece at a time: the glass works' way out, and the dark mills.
+"""Oxgate's works, a signed piece at a time: the glass works' way out, two ends of the cereal works, and the dark mills.
 
 What stands where is the signed drawings': tools/plan_oxgate_flats.py (the glass works) and tools/plan_oxgate_works.py (the old
 mill wing). The lots are read from the drawings here, so the two cannot drift apart. One short table a piece, in PIECES below;
@@ -7,13 +7,18 @@ everything in a table is in the map's own metres. To add a piece: its table, and
   11  the glass works' way out: the warehouse of empties round its yard, the full-goods warehouse, the truck court with its gate on
       Viaduct Street, Second Street from Poplar to Viaduct, and First Street's stub to the fence, where people bring bottles back.
       The full-goods warehouse has the collar the bottles' conveyor will come in by, over Second Street at z 8590: LANDING stays bare.
+  15  the cereal works' packing side: the packaging hall in the wedge between Market Road and Mill Street, its dock strip off Market Road, and Mill
+      Street from Market Road down to Depot Street. Its bridge to the mills over Market Road comes with the mills, the steam pipe with the boilers.
+  16  the cereal works' grain side: the truck court with its gate on Water Street, the finished-goods warehouse, the concrete bins and their
+      headhouse. The receiving shed's lot is gravel until the siding comes (W.SPUR: nothing stands on it).
   22  the dark mills, south row, on the works' yard road: the works still stores cartons at the west end and keeps its repair shop at the
       east; the long middle is empty and stands open, and one mill is down to its floor slab.
   24  the dark mills, north row, on Oat Street: the oldest, at Water Street, has been made into apartments; the rest is dark. With it come Oat
       Street, the lane between the rows, and Mill Street from Oat Street down to Market Road.
 
     python tools/make_oxgate_works_west.py      writes the squares and their checks: OXGATE_WORKS_WEST: PASS or FAIL
-    --break=lot | twin | overlap | lane | door | landing | rail | cars | street | cell      made faults: each must FAIL, and nothing is written
+    --break=lot | twin | overlap | lane | door | landing | rail | cars | street | cell | market | gate | siding      made faults: each must
+                                                FAIL, and nothing is written (--piece=15: in that piece, not the first)
 
 tools/make_region.py puts the squares, their streets and their level ground on the map. A model with no painting yet is named once,
 in MODEL; tools/oxgate_painted.py puts its painting in when there is one and this is run again.
@@ -32,10 +37,13 @@ import plan_oxgate_works as W                               # noqa: E402
 
 OUT = os.path.join(HERE, "..", "mods", "base", "blocks")
 BREAK = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--break=")), "")
-BUILT = (11,)                                             # (22 and 24, the mills, have their tables here and are not built yet: add their numbers, and call ways() in tools/make_region.py)
+FAULT_IN = next((int(a.split("=", 1)[1]) for a in sys.argv[1:] if a.startswith("--piece=")), 11)
+BUILT = (11, 15)                                             # (22 and 24, the mills, have their tables here and are not built yet: add their numbers, and call ways() in tools/make_region.py)
 # A model: its file, how tall its far stand-in is, from its middle to its front, to its back door (None: none), half its width, how deep to walk in.
 MODEL = {"store": ("kit_warehouse_bay", 17.0, 20.0, 20.0, 9.0, 4.0), "goods": ("oxgate_glass_warehouse", 11.0, None, None, 79.0, 0),
          "mill": ("kit_mill_bay", 25.4, 20.0, 20.0, 9.0, 4.0), "lofts": ("oxgate_mill_flats", 17.0, 15.0, None, 34.0, 8.0),
+         "packing": ("oxgate_beepis_packaging", 9.8, None, None, 100.0, 0), "finished": ("oxgate_beepis_warehouse", 10.2, 69.6, None, 61.0, 4.0),
+         "bin": ("oxgate_silo", 24.0, None, None, 3.0, 0), "headhouse": ("kit_grain_elevator", 23.0, 9.4, None, 6.0, 1.5),
          "stone": ("oxgate_river_warehouse", 19.0, None, None, 19.0, 0), "shed": ("oxgate_shed_old", 3.0, None, None, 2.0, 0), "wreck": ("oxgate_shed_derelict", 3.0, None, None, 2.0, 0)}
 FENCE, TRUCK, CRATE, BAYS = "pharma_fence", "pharma_trailer", "crate", "kit_bay_row_single_12"
 CONCRETE, GRAVEL, WEEDS = "Color(0.6, 0.59, 0.55, 1)", "Color(0.52, 0.5, 0.44, 1)", "Color(0.4, 0.42, 0.3, 1)"
@@ -43,6 +51,8 @@ CARS_MOST = 6
 LANDING = (-7869.0, 8583.0, -7855.0, 8597.0)                # nothing stands here: the conveyor's end, a later piece's
 LEVEL = 29.4                                                # m: the glass works stand on one level, for buildings longer than a square
 LEVEL_CORNERS = [(i, j) for i in (-80, -79, -78) for j in (84, 85, 86, 87)]
+WORKS_LEVEL = 29.2                                          # m: the cereal works', between Water Street and Mill Street (28.3 to 29.6 before)
+WORKS_CORNERS = [(i, j) for i in range(-80, -73) for j in (73, 74, 75, 76)]
 # The railway that comes later: 8 m each side is grass and gravel, and no building within 20 m.
 RAIL = [[(-8230, 7500), (-7780, 7540), (-7270, 7540)], [(-7640, 8690), (-7450, 8300), (-7358, 7950), (-7300, 7700), (-7262, 7540)]]
 
@@ -86,6 +96,38 @@ PIECES = {
          "brush": [],
          "drives": [[(-7855, 8380), (-8010, 8382.5)], [(-7855, 8435.5), (-8045, 8435.5)], [(-7991, 8748), (-7991, 8700), (-7895, 8700)], [(-7950, 8255), (-7950, 8303), (-7911, 8303)]]},
 }
+BINS = [(-7976.0, 0), (-7969.2, 0), (-7972.6, 1)] + [(-7930.0 + 6.8 * k, 0) for k in (0, 1, 2, 3, 5)] + [(-7926.6 + 6.8 * k, 1) for k in (0, 1, 3)]      # (x, row): the old three, and the later eight
+DOCK = lambda k: 7260.25 + 9 * k                            # the warehouse's twelve dock doors, north to south
+PIECES[15] = {
+    "title": "The cereal works' packing hall, Oxgate", "key": "packing", "at": [(-75, 73), (-75, 74), (-75, 75), (-76, 74), (-76, 75), (-77, 75)], "cols": (-77, -76, -75), "rows": (73, 74, 75),
+    "ground": M.GRASS, "streets": [], "walks": {"e": -7450}, "lots": (W, ("packing",)),
+    "buildings": [("Packing", "packing", -7569.0, 7388.4, "s", "Beepis: the cereal comes in loose and goes out in cartons, three shifts a day")],
+    "paint": [("DockStrip", -7677, 7517.2, -7462, 7531.8, CONCRETE), ("DockWay", -7687, 7520, -7677, 7525, M.ASPHALT), ("DockWayWide", -7692, 7525, -7677, 7531.8, M.ASPHALT)],
+    "props": fence(-7684, 7531.92, -7462.6, 7531.92) + fence(-7462.4, 7519.5, -7462.4, 7531.5)
+    + [(TRUCK, -7482.0, 7519.2, "e")] + [(CRATE, x, z, "s") for x, z in ((-7600.4, 7518.4), (-7599.2, 7518.3), (-7599.7, 7519.5), (-7535.5, 7518.5), (-7534.2, 7518.7))],
+    "cars": [("van", -7592.0, 7520.4, "s", 2), ("van", -7544.0, 7520.4, "s", 3), ("pickup", -7511.0, 7520.6, "n", 5), ("pickup", -7641.0, 7519.0, "e", 1)],
+    "lamps": [(-7661.0, 7530.9), (-7607.0, 7530.9), (-7556.0, 7530.9), (-7498.0, 7530.9)],
+    "trees": [(-7463.3, 7261.0, 6)], "brush": [],
+    "drives": [[(-7695, 7528.4), (-7672, 7527)], [(-7672, 7527), (-7554, 7527)], [(-7554, 7527), (-7468, 7527)]] + [[(-7453.5, z), (-7453.5, z + 96)] for z in (7252, 7352, 7450)]}
+PIECES[16] = {
+    "title": "The cereal works' truck court and grain bins, Oxgate", "key": "cereal", "at": [(-80, 73), (-79, 73), (-80, 74), (-79, 74), (-80, 75)], "cols": (-80, -79), "rows": (73, 74, 75),
+    "ground": M.GRASS, "streets": [], "walks": {"w": -8050}, "lots": (W, ("warehouse", "silos")),
+    "buildings": [("Warehouse", "finished", -7922.5, 7320.25, "s", "Beepis: cereal by the pallet, and the dispatcher at the south-west corner")]
+    + [("Bin%d" % (k + 1), "bin", x, 7420.2 if south else 7413.0, "e" if south else "w", "oats and corn") for k, (x, south) in enumerate(BINS)]
+    + [("Headhouse", "headhouse", -7864.0, 7420.0, "e", "the weighman; farmers still bring a truckful to the dump shed")],
+    "paint": [("Court", -8039, 7250, -7984, 7391.5, M.ASPHALT), ("GateWay", -8046, 7298, -8039, 7310, M.ASPHALT), ("CrossRoad", -8037, 7391.5, -7850, 7398.1, M.ASPHALT),
+              ("EastLane", -7860.5, 7250, -7850, 7391.5, M.ASPHALT), ("Drivers", -8028.5, 7398.1, -7994.5, 7404.2, M.ASPHALT), ("BinsBed", -7985, 7400, -7880, 7440, GRAVEL),
+              ("HeadhouseApron", -7872, 7398.1, -7850, 7447, CONCRETE), ("ReceivingWay", -8036.5, 7398.1, -8030, 7482, GRAVEL), ("ReceivingLot", -8030, 7458, -8000, 7482, GRAVEL)],
+    "props": fence(-8037.6, 7252, -8037.6, 7297.5) + fence(-8037.6, 7310.5, -8037.6, 7391) + fence(-8037.6, 7391, -8037.6, 7484) + fence(-8037.4, 7484.2, -7957, 7484.2) + fence(-8037.2, 7251.8, -7988, 7251.8)
+    + [(TRUCK, -7993.4, DOCK(k), "w") for k in (1, 2, 5, 6, 10)] + [(TRUCK, -8035.4, 7362.0, "s"), (BAYS, -8011.5, 7401.2, "s")]
+    + [(CRATE, x, z, "s") for x, z in ((-7986.0, 7386.5), (-7985.9, 7385.2), (-7873.6, 7432.0))],
+    "cars": [("pickup", -8023.65, 7401.0, "s", 1), ("sedan", -8020.95, 7401.0, "n", 4), ("sedan", -8012.85, 7401.0, "s", 2), ("van", -8002.05, 7401.0, "s", 5),
+             ("pickup", -8035.2, 7268.0, "s", 0), ("sedan", -7859.1, 7336.0, "n", 3), ("pickup", -7859.1, 7349.5, "n", 2)],
+    "lamps": [(-8036.3, 7285.0), (-8036.3, 7326.0), (-7992.0, 7400.2), (-7878.0, 7399.6), (-7860.9, 7290.0), (-8003.0, 7482.8)],
+    "trees": [(-8004, 7428, 9), (-8019, 7441, 7), (-7994, 7451, 10), (-7966, 7449, 8), (-8008, 7412, 6.5)],
+    "brush": [(-7984, 7431, -7952, 7439, 5), (-7948, 7431, -7884, 7439, 7)],
+    "drives": [[(-8047, 7304), (-8016, 7304)], [(-8016, 7255), (-8016, 7346), (-8016, 7395)], [(-8016, 7395), (-7952, 7395)], [(-7952, 7395), (-7853, 7395)], [(-7854.4, 7394), (-7854.4, 7348), (-7854.4, 7254)],
+               [(-8033.2, 7395), (-8033.2, 7470), (-8006, 7470)]]}
 LONG = lambda z: [[(x, z), (x + 97, z)] for x in (-8045, -7948, -7851, -7754, -7657, -7560)]       # the length of the mills, a square at a time
 PIECES[22] = {
     "title": "The old mills, Oxgate", "key": "mills", "cols": (-80, -79, -78, -77, -76, -75), "rows": (72,), "ground": WEEDS, "streets": [], "walks": {}, "lots": (W, ("oldmill",)),
@@ -130,7 +172,7 @@ ON = [n for n in BUILT if n in PIECES]
 
 def squares():
     """Every square built: name -> (its place, its piece)."""
-    return {"oxgate_%s_%d_%d" % (PIECES[n]["key"], -i, j): ((i, j), n) for n in ON for j in PIECES[n]["rows"] for i in PIECES[n]["cols"]}
+    return {"oxgate_%s_%d_%d" % (PIECES[n]["key"], -i, j): ((i, j), n) for n in ON for i, j in PIECES[n].get("at") or [(i, j) for j in PIECES[n]["rows"] for i in PIECES[n]["cols"]]}
 
 
 def cells():
@@ -143,20 +185,30 @@ def roads():
     return [s for n in ON for s in PIECES[n]["streets"]]
 
 
+def levels():
+    """The corners the works stand on, and how high: buildings longer than a square."""
+    return {c: y for c, y in [(c, LEVEL) for c in LEVEL_CORNERS if 11 in ON] + [(c, WORKS_LEVEL) for c in WORKS_CORNERS if 15 in ON or 16 in ON]}
+
+
 def lower(H):
-    """The map's corners under the glass works, on one level (tools/make_region.py, once the roads are laid)."""
-    for c in LEVEL_CORNERS if 11 in ON else []:
-        H[c] = LEVEL
+    """The map's corners under the works, on one level each (tools/make_region.py, once the roads are laid)."""
+    for c, y in levels().items():
+        H[c] = y
     return H
 
 
 def ways(out_ways):
-    """Mill Street's end, from its last corner to Market Road (tools/make_region.py): the diagonal meets it between two of the map's corners."""
-    if 24 not in ON:
+    """Mill Street, and the place where it meets Market Road between two of the map's corners (tools/make_region.py). It is a way, not a street of the
+    grid, so that it can meet the diagonal there, and be cut down under the railway one day ("cut": core/ways.gd)."""
+    if not {15, 24} & set(ON):
         return
     run = next(w for w in out_ways if w["name"] == "farm_town_link")["run"]
     run.insert(next(k for k, p in enumerate(run) if p[1] > MARKET_AT[1]), list(MARKET_AT))
-    out_ways.append({"name": "mill_street_south", "kind": "country", "lanes": 2, "speed": 11, "rank": 1, "run": [[-7450.0, 7150.0], [-7450.0, 7190.0], list(MARKET_AT)]})
+    street = {"kind": "main_street", "lanes": 2, "speed": 11, "rank": 1}
+    if 24 in ON:
+        out_ways.append(dict(street, name="mill_street_north", run=[[-7450.0, 7050.0], [-7450.0, 7150.0], list(MARKET_AT)]))
+    if 15 in ON:                                            # (to the corner where city hall's squares carry it on, by a street of the grid)
+        out_ways.append(dict(street, name="mill_street", run=[list(MARKET_AT)] + [[-7450.0, z] for z in (7350.0, 7450.0, 7550.0, 7650.0)]))
 
 
 def box(g, x, z, f):
@@ -241,7 +293,7 @@ def write(nm):
         o += ['[node name="Buildings" type="Node3D" parent="."]', '']
     for name, kind, x, z, f, about in q["buildings"]:
         g, tall, front, back, half, deep = MODEL[kind]
-        o += ['[node name="%s" parent="Buildings" instance=ExtResource("%s")]' % (name, g), put(f, x, z), 'metadata/pad = %s' % ("false" if n == 11 else '"%s"' % name.rstrip("0123456789").lower()),
+        o += ['[node name="%s" parent="Buildings" instance=ExtResource("%s")]' % (name, g), put(f, x, z), 'metadata/pad = %s' % ("false" if n in (11, 15, 16) else '"%s"' % name.rstrip("0123456789").lower()),
               'metadata/height = %s' % tall, 'metadata/walk_in = %s' % str(front is not None).lower(), 'metadata/about = "%s"' % about]
         if front is not None:
             o += ['metadata/front = %s' % front, 'metadata/half = %s' % half, 'metadata/deep = %s' % deep] + (['metadata/back = %s' % back] if back else [])
@@ -292,22 +344,29 @@ def check():
     streets = region["roads"] if BREAK != "street" else []
     lost = [s for s in roads() if s not in streets]
     ok("their streets are on the map", not lost, "%d" % len(roads()) if not lost else "%s" % lost)
-    if 11 in ON:
+    if levels():
         (oi, oj), rows = region["heights"]["origin"], region["heights"]["rows"]
-        off = [c for c in LEVEL_CORNERS if abs(rows[c[1] - oj][c[0] - oi] - LEVEL) > .01]
-        ok("the glass works' ground is level", not off, "%d corners at %.1f m" % (len(LEVEL_CORNERS), LEVEL) if not off else "%s" % off)
+        off = [c for c, y in levels().items() if abs(rows[c[1] - oj][c[0] - oi] - y) > .01]
+        ok("the works' ground is level", not off, "%d corners" % len(levels()) if not off else "%s" % off)
     for n in ON:
         P = PIECES[n]
         print("piece %d: %s" % (n, P["title"]))
         B, props, cars, trees = list(P["buildings"]), list(P["props"]), list(P["cars"]), list(P["trees"])
-        if n == ON[0]:                                      # the made faults
+        if n == FAULT_IN:                                   # the made faults
             b0, d0 = B[0], P["drives"][0][1]
             if BREAK == "lot":
-                B = B[:-1]
+                lot = next(q["poly"] for q in P["lots"][0].layout()["buildings"] if q["label"] == P["lots"][1][-1])
+                B = [b for b in B if not (min(q[0] for q in lot) - 5 < b[2] < max(q[0] for q in lot) + 5 and min(q[1] for q in lot) - 20 < b[3] < max(q[1] for q in lot) + 20)]
             if BREAK == "rail":
                 B.append(("Made", "stone", -7460.0, 7560.0, "s", ""))
             if BREAK == "overlap":
                 props.append((CRATE, b0[2], b0[3], "s"))
+            if BREAK == "market":
+                cars.append(("van", W.market_x(7480) + 6, 7480.0, "s", 1))
+            if BREAK == "gate":
+                P = dict(P, paint=P["paint"] + [("Made", -7470, 7522, -7457, 7530, M.ASPHALT)])
+            if BREAK == "siding":
+                props.append((CRATE, -7990.0, 7470.0, "s"))
             if BREAK == "landing":
                 props.append((CRATE, -7862.0, 8590.0, "s"))
             if BREAK == "lane":
@@ -328,6 +387,8 @@ def check():
         into = [(a[0], b[0]) for k, a in enumerate(all_) for b in all_[k + 1:] if hit(a[1], b[1]) and not a[0] == b[0] == "the fence"]
         ok("nothing stands in anything else", not into, "%d things" % len(all_) if not into else "%s" % into[:4])
         x0, x1 = min(P["cols"]) * 100 - 39, max(P["cols"]) * 100 + 39.05
+        if "at" in P:                                       # (a piece that is not a whole rectangle of squares: free up to the squares it leaves to others)
+            x0, x1 = x0 - 11 * ("w" not in P["walks"]), x1 + 11 * ("e" not in P["walks"])
         z0, z1 = min(P["rows"]) * 100 - 39 - 11 * ("n" not in P["walks"]), max(P["rows"]) * 100 + 39 + 11 * ("s" not in P["walks"])
         out = [a for a, b in all_ if b[0] < x0 or b[2] > x1 or b[1] < z0 or b[3] > z1] if BREAK != "rail" else []
         ok("all of it back from the streets", not out, "%s" % (out[:4] or "yes"))
@@ -338,8 +399,8 @@ def check():
             if r["label"] in labels and z0 - 11 <= (lot[1] + lot[3]) / 2 <= z1 + 11:
                 roof = sum(max(0, min(b[2], lot[2]) - max(b[0], lot[0])) * max(0, min(b[3], lot[3]) - max(b[1], lot[1])) for _, b in houses)
                 share = roof / ((lot[2] - lot[0]) * (lot[3] - lot[1]))
-                ok("the drawn lot at %d, %d is built" % lot[:2], share >= .25, "%s, %d%% of it under roof" % (r["label"], round(share * 100)))
-        if W is T:                                          # no two rows of bays side by side made alike: how long, how tall, how far back
+                ok("the drawn lot at %d, %d is built" % lot[:2], share >= (.15 if r["label"] == "silos" else .25), "%s, %d%% of it under roof" % (r["label"], round(share * 100)))
+        if n in (22, 24):                                          # no two rows of bays side by side made alike: how long, how tall, how far back
             runs = {}
             for b in B:
                 if b[1] in ("mill", "store"):
@@ -358,6 +419,13 @@ def check():
         doors = [(b[0], b[2], b[3] + s * (d + 1.5) * (1 if b[4] == "s" else -1)) for b in B for s, d in ((1, MODEL[b[1]][2]), (-1, MODEL[b[1]][3])) if d]
         near = [(a, w) for a, x, z in doors for w, b in stood + parked + posts + rails if b[0] - 3 < x < b[2] + 3 and b[1] - 2.5 < z < b[3] + 2.5]
         ok("nothing stands before a door", not near, "%d doorways" % len(doors) if not near else "%s" % near[:4])
+        if n in (15, 16):
+            near = [a for a, b in all_ + kerb if a != "Packing" and from_line(b, [(W.market_x(z), z) for z in (7050, 7575)]) < W.D.W_MARKET / 2]
+            ok("clear of Market Road", not near, "yes" if not near else "%s" % near[:4])
+            gate = [q[0] for q in P["paint"] if q[3] > -7461 and q[4] > 7430 and q[2] < 7650]
+            ok("no way in off Mill Street by the railway", not gate, "yes" if not gate else "%s" % gate)
+            laid = [a for a, b in all_ if from_line(b, W.SPUR) < W.SPUR_HALF]
+            ok("the siding's bed is bare", not laid, "yes" if not laid else "%s" % laid[:4])
         if n == 11:
             under = [a for a, b in all_ + kerb if hit(b, LANDING) and a != "FullGoods"]
             ok("the conveyor's landing is bare", not under, "z 8590" if not under else "%s" % under)

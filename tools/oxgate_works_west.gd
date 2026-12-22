@@ -1,12 +1,12 @@
 extends "res://tools/oxgate_downtown.gd"
-## Check: Oxgate's glass works' way out and dark mills (tools/make_oxgate_works_west.py), in the real game on the squares the city builds:
+## Check: Oxgate's works, glass and cereal, and the dark mills (tools/make_oxgate_works_west.py), in the real game on the squares the city builds:
 ##   W0 every square stands, with what it was written with, on ground with no hole in it, and each street beside it goes on or turns;
 ##   W1 every building that is open is walked into, at its front and at its back door: a person's own capsule, over a floor
 ##      with no step higher than STEP;
 ##   W2 there is nothing in the way for 3 m before each of those doors;
 ##   W4 a pickup drives each way in, yard and lane from end to end;
 ##   W5 every painted building's windows are ready to light at night, close by and in its far version.
-##     godot --headless --path . tools/oxgate_works_west.tscn -- --solo --map=base:region      (--piece=glass or mills for one of them)
+##     godot --headless --path . tools/oxgate_works_west.tscn -- --solo --map=base:region      (--piece=glass, packing, cereal or mills for one of them)
 ## Ends with OXGATE_WORKS_WEST_WALK: PASS or FAIL. To see it fail: --break=shut (a pane across a door, W1), --break=path (a box
 ## before a door, W2), --break=post (a post in a way in, W4), --break=gone (a building read as missing, W0).
 
@@ -30,8 +30,9 @@ func run() -> void:
 	var city: Node = main.city
 	for c: Dictionary in JSON.parse_string(FileAccess.get_file_as_string("res://mods/base/maps/region.json"))["cells"]:
 		var nm := str(c.get("block", "")).trim_prefix("base:")
-		if (nm.begins_with("oxgate_glass_") and piece != "mills") or (nm.begins_with("oxgate_mills") and piece != "glass"):
-			squares[nm] = Vector2i(int(c["at"][0]), int(c["at"][1]))
+		for of: String in ["glass", "packing", "cereal", "mills"]:
+			if nm.begins_with("oxgate_%s_" % of) and piece in ["", of]:
+				squares[nm] = Vector2i(int(c["at"][0]), int(c["at"][1]))
 	_say(not squares.is_empty(), "W0 %d squares on the map" % squares.size())
 	me.set_physics_process(false)              # (held up over each square: he looks on, and does not fall)
 	var todo := {"gone": true, "shut": true, "path": true, "post": true}      # each made fault is made once
