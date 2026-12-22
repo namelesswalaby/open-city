@@ -1,0 +1,53 @@
+{
+  "bytes": 326224,
+  "triangles_drawn": 900,
+  "surfaces_drawn": 4,
+  "triangles_solid": 720,
+  "vertices_drawn": 1800,
+  "images": [
+    {
+      "size": [
+        256,
+        128
+      ],
+      "png_bytes": 38730,
+      "video_memory_rgba8_kb": 171,
+      "video_memory_bc1_kb": 21
+    },
+    {
+      "size": [
+        512,
+        960
+      ],
+      "png_bytes": 155552,
+      "video_memory_rgba8_kb": 2560,
+      "video_memory_bc1_kb": 320
+    }
+  ],
+  "attributes": [
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "glass_clear": [
+      1,
+      1,
+      1
+    ],
+    "painted": [
+      1,
+      1,
+      1
+    ],
+    "wall": [
+      0.434,
+      0.162,
+      0.102
+    ]
+  },
+  "model": "kit_shopfront_wide_b_painted_glass",
+  "file": "mods/base/models/kit_shopfront_wide_b_painted_glass.glb",
+  "blender": "5.3.0",
+  "notes": "kit_shopfront_wide_b_painted with see-through shop windows: `glass` is one surface, `glass_clear`, with an empty at each pane (pane_*); show `inside` whenever this model is shown. Window goods: UV home, UV2 food, third UV gifts. Same solid shape as today's model."
+}
