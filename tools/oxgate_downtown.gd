@@ -102,10 +102,10 @@ func run() -> void:
 		_say(have == holds and holes == 0 and stops.is_empty(), "W0 %s: %s shops, houses, carriage houses and churches stand (written with %s), %d holes in the ground, streets that stop: %s" % [nm, have, holds, holes, "none" if stops.is_empty() else str(stops)])
 		if broke == "shut" and here:
 			var h: Node3D = (homes + shops)[0]
-			_block(h.global_transform * Transform3D(Basis.IDENTITY, Vector3(0, 1.5, float(h.get_meta("front")) - 1.0)), Vector3(13, 4, 0.2))
+			_block(h.global_transform * Transform3D(Basis.IDENTITY, Vector3(0, 1.5, float(h.get_meta("front")) - 1.0)), Vector3(maxf(13.0, float(h.get_meta("wide", 0.0)) + 10.0), 4, 0.2))
 		if broke == "path" and here:
 			var h: Node3D = (homes + shops)[0]
-			_block(h.global_transform * Transform3D(Basis.IDENTITY, Vector3(0, 1.0, float(h.get_meta("front")) + 2.5)), Vector3(12, 2, 0.3))
+			_block(h.global_transform * Transform3D(Basis.IDENTITY, Vector3(0, 1.0, float(h.get_meta("front")) + 2.5)), Vector3(maxf(12.0, float(h.get_meta("wide", 0.0)) + 10.0), 2, 0.3))
 		if broke == "post" and here:
 			_block(Transform3D(Basis.IDENTITY, main.ground(middle + Vector3(12, 0, float(alley[1][1]) if alley.size() == 2 else 0.0)) + Vector3.UP), Vector3(0.3, 2, 0.3))
 		first = first and not here

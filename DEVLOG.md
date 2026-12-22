@@ -80725,6 +80725,26 @@ Until Main Street comes in here, painted buildings on this branch are white boxe
 
 Still to do when the branches have met: run `tools/make_painted_json.py` once, so that the 74 painted models only this branch has get their colour as well.
 
+## Windows 700 (2026-12-22 14:51): Oxgate's county building, police station and the streets behind them
+
+*Written by Claude, on the PC.*
+
+**What changed.** Piece 3 of downtown: six squares, Third Street to Mill and Court Street to Poplar (`tools/make_oxgate_county.py`, from the signed drawings `tools/plan_oxgate_slice.py` and `tools/plan_oxgate_downtown.py`).
+
+- **The county building** faces the courthouse green, with its lobby open. The jail is behind it, and its garage opens on the alley, where a car can drive in as far as the steel door that stays shut. The 92-space county lot is on Walnut.
+- **The police station** on Court Street at Fifth: an open front desk, visitors' parking, a walled yard with a garage, two patrol cars and a van, and a guard at the gate on Fifth. Behind it is the city impound, with its own gate on Walnut. An arrest in Oxgate now lets you out in front of this station.
+- **Court and Walnut:** 17 shops that live off the county ("Fines & Fees Financing", "Small Claims Antiques", "The Alibi Room"), the white church up its steps, the downtown fire house with an engine in it.
+- **Toward Poplar:** eighteen flats across from the county lot, eight houses and duplexes (16 more homes), and the city's lot beside the railroad.
+- Every building that has a painted model uses it: 106,686 triangles in 686 surfaces as first made, 50,374 in 330 painted.
+
+**A choice to confirm, and easy to undo.** The drawing says "the police station the game already has". This uses the one made for Oxgate since, `oxgate_police_station`, because it is painted and was made for this corner. One line changes it back.
+
+**Verified, on this PC.** The maker's own checks pass, and its six made faults fail. In the game, headless, a person walks into all 31 buildings but the police garage from the pavement and a pickup drives every alley, lot, garage bay and gate (`tools/oxgate_downtown.gd --piece=county`: PASS); made faults `shut`, `path`, `post`, `dark`, `drive` and `gone` each FAIL. `shut` and `path` passed at first, because the made wall was narrower than the flats' three front halls; it is now as wide as the building. The neighbouring squares, `big` and `court`, still PASS. `--gates=map` now also visits this police yard: the guard is there. `--gates=words`, `--wakeplaces` and `check_gates.py` PASS. The load check: fixed=311 roaming=75, exit 0. Picture: `pictures/oxgate_county.png`.
+
+**Left out, and why.** The 16 head-in spaces drawn on Court Street would stand in the traffic lane. Stripes for a crossing in the middle of the block do not show, since the street is drawn over them.
+
+**Not verified.** A guest was not walked round it; an arrest made in Oxgate was not played through, only the list it reads; the frame rate here was not measured. The notice on screen still calls downtown "the Crossroads", the name of the whole district out by the highway.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:19 when written, to Dave, asked whether all the walk-in shops on Main should get real glass, after seeing a painted window beside a real one: "Yes, all of them".
