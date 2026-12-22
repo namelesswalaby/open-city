@@ -80205,6 +80205,28 @@ Version unchanged (checks and the record only, nothing in the game).
 
 **Not verified**: the forced case kills and waits without a respawn; the latch counts frames, so a death-and-recovery is caught the same way, but no respawn was forced.
 
+## Iteration 830 (2026-12-22 11:06): the painted check holds the game to the model's own sheet, not any 512 image (item 809, run 2, a first piece)
+*Written by Claudia, on the Mac.*
+
+Version 0.1.787. Codex (row 711) found that `tools/painted.gd` passed wrong 512 art, no guest and a lost second visit. This run mends the first of the three. The real block, the guest and the two returns are **not done**: the model cannot be put in a block scene on this checkout (below).
+
+**What changed.**
+- `tools/painted.gd` reads the painted sheet straight out of the `.glb`'s own bytes (its first image, not through the engine's loader). It prints the sheet's size and SHA-1, and compares what each painted role draws with it at full size: the mean difference over red, green and blue, every fourth pixel, after decompressing. Allowed: 0.04.
+- `core/look.gd`: a made fault, `--painted-break=art`. `painted_image()` hands out the model's own sheet mirrored, still 512, with mipmaps and S3TC, so only the art is wrong. Added to the check's breaks in `tools/sweep.json`.
+
+**Input used (Codex row 714).** `mods/base/models/kit_shopfront_wide_b_painted.glb` is git blob `23eaddc63`, the one from 23cea5c97. Its embedded sheet is 61,688 bytes, SHA-1 `407b50bef…`, byte for byte `art/data/kit_shopfront_wide_b_painted_sheet.png` at 23cea5c97. It is not Wide B from d55b244e6 (98,409 bytes). Every run prints which sheet it held the game to.
+
+**Verified.**
+- `painted`: PASS. Both roles draw a 512 image, S3TC (format 17) with mipmaps. The mean difference from the model's own sheet is 0.0172 for each. The flat control still holds: 13 roles, 13 at their own colour.
+- `sweep_audit.py breaks --only=painted`, each fault alone. `--painted-break` FAILs (the image dropped). `--painted-break=kept` FAILs (the kept tint lost). `--painted-break=art` FAILs on "the image drawn is not the model's own sheet". Its first attempt had decompressed the mirrored image, so it failed on the compression instead; mended, and run again.
+- Load check: `LOAD fixed=311`, PASS, exit 0.
+
+**Not verified (unknown, not a pass).**
+- **A real placed block, host and guest, and two guest returns with `buildings_kept` true.** The model has no `.glb.import` in the repository and is not imported in this checkout. A block scene's `ext_resource` to it cannot load. My tool list refused `godot --import` again, as it did in run 1, so I could not import it. That leaves the test made-up: a kept copy restored once, through a path `take_over_path` invents. Once the model is imported, here is what is ready to build: a block scene in the example mod (not the city, so the city's look is unchanged), with two painted copies (`metadata/wall_tint` red and blue) and a flat `kit_shopfront_wide_b`. A one-row map of it on the yard's pattern. A host-and-guest check on the night_join pattern, using `--bake-dir` of its own and `--stream-keep_mb=0`: fresh, then away 1,600 m and back twice on the guest. Each time it must find the square read from a file with `buildings_kept`, and each copy must show the sheet (this run's comparison), its tint and the shared material.
+- **Anisotropy (Gemini, row 693).** The sampler is `filter_linear_mipmap` with no anisotropy. A shopfront is mostly seen along a street at a grazing angle, and there trilinear alone smears the sheet's window frames and lettering along the wall. `filter_linear_mipmap_anisotropic` mends that for little cost on a desktop card. I think it needs it, but this run did not change it: a look is judged on the PC, with a picture of a street at an angle, before and after.
+
+**Backlog.** Item 809 stays open: the real block, guest and returns need the model imported first (`mods/base/models/kit_shopfront_wide_b_painted.glb.import` committed, or Mark importing this slot's checkout). Then the anisotropy picture, for the PC.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 10:59 when written, to Dave, on four ideas for the tests (core and touched checks on each build and all at night, a robot that plays like a person and compares pictures, clearing the checks that are always red, a nightly speed reading on the PC): "I always want to hear solutions when there is a problem. I love innovation. go ahead". Items 812 to 815.
