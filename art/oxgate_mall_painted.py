@@ -467,7 +467,7 @@ def middle(t, p, far):
             t.box(((x0 + x1) / 2, H + y, 0), (x1 - x0, h, d), p["glass roof"], sides="SNU" if far else "SNU" + ("E" if x0 < 0 else "W"))
     for sz in (-1, 1):
         for y, h, w in (((1.0, 2.0, 9.6),) if far else ((0.65, 1.3, 12.0), (1.60, 0.8, 7.2))):
-            t.box((0, H + y, sz * 37.0), (w, h, 33.6), p["glass roof"], sides="EWU" if far else "SNEWU")
+            t.box((0, H + y, sz * 37.0), (w, h, 33.6), p["glass roof"], sides="EWU" if far else "EWU" + ("S" if sz > 0 else "N"))
     lantern = ((0.90, 1.8, 44, 40, "steel"), (2.55, 1.5, 36, 32, "glass roof"), (4.05, 1.5, 24, 20, "glass roof"), (5.55, 1.3, 12, 10, "glass roof"))
     for y, h, w, d, r in (((0.90, 1.8, 44, 40, "steel"), (3.9, 4.2, 26, 22, "glass roof")) if far else lantern):
         t.box((0, H + y, 0), (w, h, d), p[r])
@@ -540,7 +540,10 @@ def inside(t, p):
             end = x0 + 47.88
             t.face(front, a, end, F, 4.6, zb, p["shop wall"], Y0=0)
             mids = [x0 + sum(WIDTHS[:j]) + WIDTHS[j] / 2 for j in range(5)]
-            t.wall(into, za, a, end, F, 4.6, p["shop wall"], [(m, 3.2, F, F + 2.8) for m in mids], Y0=0)
+            edges = [a] + [v for m in mids for v in (m - 1.6, m + 1.6)] + [end]
+            for u0, u1 in zip(edges[::2], edges[1::2]):
+                t.face(into, u0, u1, F, F + 2.8, za, p["shop wall"], Y0=0)
+            t.face(into, a, end, F + 2.8, 4.6, za, p["shop wall"], Y0=0)
         t.face("east", lo, hi, F, 4.6, a, p["shop wall"], whole=True)
         t.face("west", lo, hi, F, 4.6, b, p["shop wall"], whole=True)
         if i == 0:                                            # one floor and one lid for a row of five
@@ -549,9 +552,9 @@ def inside(t, p):
         zm, zc = sgn * 17.0, sgn * 22.8
         t.box((cx, F + 0.53, zc), (3.46, 1.06, 0.9), p["counter"], per={"E": p["dark wood"], "W": p["dark wood"], "U": p["counter top"]})
         for x, side in ((x0 + 0.55, "E"), (x1 - 0.55, "W")):
-            t.box((x, F + 1.05, zm), (0.65, 2.1, 10.5), p["dark wood"], sides=("N" if sgn > 0 else "S") + side, per={side: p["shelves"]})
+            t.box((x, F + 1.05, zm), (0.65, 2.1, 10.5), p["dark wood"], sides="SN" + side, per={side: p["shelves"]})
         if w >= 10.0:
-            t.box((cx, F + 0.45, sgn * 15.8), (2.2, 0.9, 1.4), p["table%d" % i], per={"U": p["counter top"]}, sides=("N" if sgn > 0 else "S") + "EWU")
+            t.box((cx, F + 0.45, sgn * 15.8), (2.2, 0.9, 1.4), p["table%d" % i], per={"U": p["counter top"]})
     # ---- food stalls
     n = 0
     for sgn, z in ((1, 20.0), (-1, -20.0)):
@@ -585,7 +588,7 @@ def inside(t, p):
     t.box((0, F + 1.28, 0), (3.8, 0.86, 3.8), p["leaves"])
     for bx in (-56.0, -38.0, 38.0, 56.0):
         for sz in (-1, 1):
-            t.box((bx, F + 0.28, sz * 5.2), (3.2, 0.56, 0.7), p["oak"], sides="SNU" + ("E" if bx < 0 else "W"))
+            t.box((bx, F + 0.28, sz * 5.2), (3.2, 0.56, 0.7), p["oak"])
 
 
 def model(t, p, st, far):
