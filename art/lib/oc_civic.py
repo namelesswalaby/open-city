@@ -134,3 +134,39 @@ def strut(t, r, a, b, w=0.08):
         at = [(0, 0), (r.mw, 0), (r.mw, r.mh), (0, r.mh)]
         sh.shape(t, r, pts, at, light=0.95)
         sh.shape(t, r, [pts[1], pts[0], pts[3], pts[2]], at, light=0.8)
+
+
+def flag(r, x, y, w=1.0, pole=2.4):
+    """The Stars and Stripes hanging slack from a floor stand: stripes and a blue canton, no one star drawn large."""
+    r.fill("#c8a23f", r.box(x - 0.03, y, x + 0.03, y + pole) + r.oval(x, y + pole + 0.06, 0.08, 0.08) + r.oval(x, y + 0.04, 0.22, 0.07))
+    top, drop = y + pole - 0.05, pole * 0.62
+    cloth = r.poly([(x + 0.03, top), (x + w * 0.75, top - drop * 0.35), (x + w * 0.62, top - drop), (x + 0.03, top - drop * 0.9)])
+    r.fill("#e8e4d8", cloth)
+    for k in range(7):
+        a = x + 0.05 + k * w * 0.11
+        r.fill("#a82a30", r.line(a, top, a + w * 0.08, top - drop, w * 0.05) * cloth)
+    r.fill("#24386a", r.box(x, top - drop * 0.45, x + w * 0.36, top) * cloth)
+    for i in range(3):
+        for j in range(4):
+            r.fill("#e8e4d8", r.oval(x + 0.08 + i * w * 0.1, top - 0.1 - j * drop * 0.1, 0.018, 0.018) * cloth)
+    r.shade(r.line(x + w * 0.3, top, x + w * 0.22, top - drop, 0.08) * cloth, "#20182a", 0.35)
+
+
+def steps(t, tread, side, x, wide, y_top, z0, going, rise, n, way=1, open_sides=False):
+    """n steps going down from y_top at z0, to the south (way 1) or north (way -1)."""
+    a, b = x - wide / 2, x + wide / 2
+    for k in range(n):
+        y = y_top - k * rise
+        p0, p1 = sorted((z0 + way * k * going, z0 + way * (k + 1) * going))
+        t.flat_up(a, b, p0, p1, y, tread, whole=True)
+        t.face("south" if way > 0 else "north", a, b, y - rise, y, p1 if way > 0 else p0, side, whole=True, ground=False)
+        if open_sides:
+            t.face("west", p0, p1, 0, y, a, side, whole=True)
+            t.face("east", p0, p1, 0, y, b, side, whole=True)
+
+
+def column(t, shaft, stone, x, z, y0, y1, rad=0.56, sides=8):
+    """A round column on a square base under a square cap."""
+    t.box((x, y0 + 0.3, z), (rad * 2.55, 0.6, rad * 2.55), stone, sides="SEW" if t.far else "SNEWU")
+    sh.round_wall(t, shaft, x, z, rad, y0 + 0.6, y1 - 0.44, 4 if t.far else sides, turn=math.pi / 4 if t.far else 0.0)
+    t.box((x, y1 - 0.22, z), (rad * 2.65, 0.44, rad * 2.65), stone, sides="SEW" if t.far else "SNEWUD")
