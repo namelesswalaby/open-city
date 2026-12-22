@@ -14,6 +14,7 @@ box / beam / slab / lathe calls as an unpainted model, and puts pictures (window
 Walls are drawn as their two faces with the windows let in as pictures, never as boxes; faces buried in something else or
 lying on the ground are left out; what is long is cut only where its strip ends. The solid shape is made by the same calls.
 """
+import json
 import math
 import os
 import sys
@@ -184,9 +185,9 @@ def rock(r, colour="#a79c88", h=0.33, w=0.62):
 
 
 # ---------------------------------------------------------------- windows
-def lights(r, x0, y0, x1, y1, cols=2, rows=2, frame="#27443a", bar=0.045, blinds=(), seed=0.0, glow=0.0, meet=None, lead=0.0):
+def lights(r, x0, y0, x1, y1, cols=2, rows=2, frame="#27443a", bar=0.045, blinds=(), seed=0.0, glow=0.0, meet=None, lead=0.0, night=True):
     """A window's glass and bars, and nothing round it: `cols` big lights, each cut in `rows`. meet: a thicker bar at that
-    share of the height (the sashes' meeting rail)."""
+    share of the height (the sashes' meeting rail). night: it may light at night (False for a door that stands open)."""
     lit, dark = mix(frame, "#ffffff", 0.35), mix(frame, "#000000", 0.5)
     r.fill(dark, r.box(x0, y0, x1, y1))
     r.fill(frame, r.box(x0 + 0.02, y0 + 0.01, x1 - 0.02, y1 - 0.02))
@@ -194,7 +195,7 @@ def lights(r, x0, y0, x1, y1, cols=2, rows=2, frame="#27443a", bar=0.045, blinds
     w = (x1 - x0 - 2 * e - bar * (cols - 1)) / cols
     for i in range(cols):
         a = x0 + e + i * (w + bar)
-        op.pane(r, a, y0 + e, a + w, y1 - e, blinds[i % len(blinds)] if blinds else 0.0, seed_x=seed + i * 1.3, warm=glow)
+        op.pane(r, a, y0 + e, a + w, y1 - e, blinds[i % len(blinds)] if blinds else 0.0, seed_x=seed + i * 1.3, warm=glow, lights=night)
         r.fill(lit, r.box(a - 0.02, y0 + e, a, y1 - e), 0.5)
     for j in range(1, rows):
         y = y0 + e + (y1 - y0 - 2 * e) * j / rows
@@ -1097,6 +1098,7 @@ class Far:
         lo = np.array([(F @ R).min(), (F @ V).min()])
         span = np.maximum(np.array([(F @ R).max(), (F @ V).max()]) - lo, 1e-3)
         n = _normal(F)
+        self.seen_lit = np.zeros((H, W), np.int32)
         img, depth, dark = np.zeros((H, W, 3), np.float32), np.full((H, W), -1e9, np.float32), np.zeros((H, W), bool)
         sh, sw = small.shape[:2]
         flat = lambda gx, gy: (n @ F[0] - (gx / W * span[0] + lo[0]) * (n @ R) - ((H - gy) / H * span[1] + lo[1]) * (n @ V)) / (n @ L)
@@ -1132,6 +1134,7 @@ class Far:
                 v = (l0 * UV[t[0], 1] + l1 * UV[t[1], 1] + l2 * UV[t[2], 1])[on]
                 c = (l0[..., None] * C[t[0]] + l1[..., None] * C[t[1]] + l2[..., None] * C[t[2]])[on]
                 img[r0:r1, c0:c1][on] = small[np.clip(v.astype(int), 0, sh - 1), u.astype(int) % sw] * c * tint
+                self.seen_lit[r0:r1, c0:c1][on] = self.lit[np.clip(v.astype(int), 0, sh - 1), u.astype(int) % sw]
                 depth[r0:r1, c0:c1][on] = z[on]
         has = depth > -1e8
         hole = dark & ~has
@@ -1148,9 +1151,39 @@ class Far:
                     A[i][g], B[i][g] = A[i - 1][g], True
         return img.reshape(h, q, w, q, 3).mean(axis=(1, 3))
 
+    def _windows(self, rect):
+        """The lit windows on the patch just painted, as boxes in the far image."""
+        a, out = self.seen_lit[::2, ::2].copy(), []
+        for y0, x0 in zip(*np.nonzero(a)):
+            k = a[y0, x0]
+            if not k:
+                continue
+            todo, box = [(y0, x0)], [x0, y0, x0, y0]
+            a[y0, x0] = 0
+            while todo:
+                y, x = todo.pop()
+                box = [min(box[0], x), min(box[1], y), max(box[2], x), max(box[3], y)]
+                for j, i in ((y + 1, x), (y - 1, x), (y, x + 1), (y, x - 1)):
+                    if 0 <= j < a.shape[0] and 0 <= i < a.shape[1] and a[j, i] == k:
+                        a[j, i] = 0
+                        todo.append((j, i))
+            if box[2] > box[0] and box[3] > box[1]:
+                out.append([int(rect[0] + box[0]), int(rect[1] + box[1]), int(rect[0] + box[2] + 1), int(rect[1] + box[3] + 1)])
+        return out
+
+    def _near_lit(self, shape):
+        """The near sheet with each window that may light at night marked by its number."""
+        path = os.path.join(ROOT, "art", "data", self.b.name + "_lit.json")
+        marks = np.zeros(shape, np.int32)
+        if self.b.sheet.lamps and os.path.exists(path):
+            for i, (x0, y0, x1, y1) in enumerate(json.load(open(path, encoding="utf-8"))["models"][self.b.name]["lit"]["windows"]):
+                marks[y0:y1, x0:x1] = i + 1
+        return marks
+
     def write(self, name):
         import oc_build as oc
         small = self.b.sheet.small()
+        self.lit, windows = self._near_lit(small.shape[:2]), []
         self.near = [(p, np.array(p.pts), _normal(p.pts)) for p in self.b.polys]
         sizes = []
         for f in self.polys:
@@ -1168,6 +1201,7 @@ class Far:
         polys = []
         for (pts, deep, proud), r in zip(self.polys, patches):
             r.px[:] = self._patch(pts, r.w, r.h, small, deep, proud)
+            windows += self._windows(r.rect)
             R, V, _ = self._frame(pts)
             F = np.array(pts)
             a, b = F @ R, F @ V
@@ -1178,6 +1212,11 @@ class Far:
             polys.append(p)
         png = os.path.join(ROOT, "art", "data", name + "_sheet.png")
         sheet.save(png)
+        if windows:
+            with open(png.replace("_sheet.png", "_lit.json"), "w", encoding="utf-8") as f:
+                json.dump({"models": {name: {"lit": {"image": [sheet.w, sheet.h], "share": 0.6, "lamp": "#ffd08a", "power": 1.4, "windows": windows}}}}, f)
+                f.write("\n")
+            print("OC_BUILD   %d lit windows listed for %s" % (len(windows), name))
         oc.reset()
         self.b._object(name, polys, sheet, png, None)
         op.export_painted(name, ROOT, "The far copy of %s: plain shapes, each wearing what the near model shows in its place. No solid shape." % self.b.name)
@@ -1488,7 +1527,7 @@ def signboard(r, text, colour="#efe8d6", ink="#3a2a22", edge=None, second="", th
 
 def panel_door(r, colour="#5b3a22", glass=True, kick=op.BRASS, panels=2):
     """One door leaf the size of the piece."""
-    op.door(r, 0.0, 0.0, r.mw, r.mh, colour, glass=glass)
+    op.door(r, 0.0, 0.0, r.mw, r.mh, colour, glass=glass, lights=False)
     if kick != op.BRASS:
         r.fill(kick, r.box(0.06, 0, r.mw - 0.06, 0.16))
 
@@ -1639,6 +1678,48 @@ def shell(b, along, at, a, c, top, ceil, out, face, gaps=(), cap="trim", inside=
         b.rect(way, a, c, ceil + roof, top, at - out * t / 2, back or face, base=0.0)
 
 
+class Cut:
+    """A wall that stands at an angle: from p to q (x, z), left to right as it is looked at from out of doors."""
+
+    def __init__(self, b, p, q, t=0.3):
+        self.b, self.p, self.l, self.t = b, p, math.dist(p, q), t
+        self.u = ((q[0] - p[0]) / self.l, (q[1] - p[1]) / self.l)
+        self.n = (-self.u[1], self.u[0])
+
+    def at(self, s, y, d=0.0):
+        """s along it, y up, d out of it (less than 0: in)."""
+        return (self.p[0] + self.u[0] * s + self.n[0] * d, y, self.p[1] + self.u[1] * s + self.n[1] * d)
+
+    def quad(self, s0, s1, y0, y1, d=0.0, back=False):
+        q = [self.at(s0, y0, d), self.at(s1, y0, d), self.at(s1, y1, d), self.at(s0, y1, d)]
+        return [q[1], q[0], q[3], q[2]] if back else q
+
+    def face(self, s0, s1, y0, y1, name, d=0.0, back=False, **k):
+        self.b.poly(self.quad(s0, s1, y0, y1, d, back), name, look=(self.n[0] * (-1 if back else 1), 0, self.n[1] * (-1 if back else 1)), **k)
+
+    def show(self, s0, s1, y0, y1, uv, d=0.03, back=False):
+        self.b.picture(self.quad(s0, s1, y0, y1, d, back), uv)
+
+    def window(self, s, w, y0, y1, pair):
+        """A window in it, painted on both faces."""
+        for pic, d, back in ((pair[0], 0.03, False), (pair[1], -self.t - 0.03, True)):
+            if pic is not None:
+                kx, ky, m = w / pic.w, (y1 - y0) / pic.h, pic.margin
+                self.show(s - w / 2 - m[0] * kx, s + w / 2 + m[2] * kx, y0 - m[1] * ky, y1 + m[3] * ky, pic, d, back)
+
+    def hit(self, s0, s1, y0, y1):
+        self.b.slab([self.at(s, 0, d)[::2] for s, d in ((s0, 0), (s1, 0), (s1, -self.t), (s0, -self.t))], y0, y1, self.b.first, solid=True, seen=False)
+
+    def doorway(self, s0, s1, top, frame, reveal="reveal", wide=0.12):
+        """The way through: its sides, its head and a flat casing outside."""
+        b, t = self.b, self.t
+        for s, k in ((s0, 1), (s1, -1)):
+            b.poly([self.at(s, 0.04, 0), self.at(s, 0.04, -t), self.at(s, top, -t), self.at(s, top, 0)], reveal, look=(self.u[0] * k, 0, self.u[1] * k))
+        b.poly([self.at(s0, top, 0), self.at(s1, top, 0), self.at(s1, top, -t), self.at(s0, top, -t)], reveal, look=(0, -1, 0))
+        for a, c, y0, y1 in ((s0 - wide, s0, 0.0, top + wide), (s1, s1 + wide, 0.0, top + wide), (s0, s1, top, top + wide)):
+            self.face(a, c, y0, y1, frame, 0.02)
+
+
 def strips(b, wide, table):
     """Paints that go round for ever: {role: (height in metres, pixels a metre, painting function[, role, anchor])}. wide: how
     far the sheet's width goes at 30 pixels a metre is wide = sheet.w / px, so each strip's own px sets its width."""
@@ -1729,6 +1810,7 @@ def shelves(r, x0, y0, x1, y1, rows, goods, back="#5a4430", wood="#8a6440"):
 def show_window(r, x0, y0, x1, y1, inside, frame="#35564a", cols=2, transom=0.0, warm="#8a6238", dark="#43342a", floor="#5d4630", bar=0.06, gleam=0.34, blind=0.0, seed=0.0):
     """A shop's glass seen from the street: a warm room, dimmer to the back, and `inside(r, x0, y0, x1, y1)`'s goods in front
     of it, the sky thrown back at the top, two slanting gleams, frame and bars. transom: height of a row of small lights."""
+    op.glows(r, x0 + 0.05, y0 + 0.05, x1 - 0.05, y1 - 0.05)
     m = r.box(x0, y0, x1, y1)
     h = y1 - y0
     r.fill(dark, m)
@@ -1780,6 +1862,35 @@ def shop_window(b, w, h, inside, frame="#35564a", cols=2, sides=0.08, sill=0.12,
     r.light(r.box(0, sill - 0.025, r.mw, sill), "#ffffff", 0.35)
     r.shade(r.box(0, 0, r.mw, sill * 0.35), op.SOOT, 0.7)
     return Picture(r, w, h, (sides, sill, sides, head))
+
+
+def fruit_row(r, x0, x1, y0, h, seed=0):
+    """Greengrocer's boxes along a sill, tilted to the street: each heaped with one thing."""
+    tones = ("#b5402c", "#d98a2e", "#7f9f45", "#d8b93a", "#6b3a5a", "#5f8a3a", "#c9703a")
+    n = max(1, round((x1 - x0) / 0.62))
+    w = (x1 - x0) / n
+    for i in range(n):
+        a, c = x0 + w * i + 0.02, x0 + w * (i + 1) - 0.02
+        tone = tones[(i * 3 + seed) % len(tones)]
+        r.fill(mix(tone, "#1c1410", 0.55), r.box(a, y0, c, y0 + h))
+        for j in range(3):
+            for u in np.arange(a + 0.06 + 0.04 * (j % 2), c - 0.03, 0.095):
+                y = y0 + h * (0.42 + 0.24 * j)
+                r.fill(mix(tone, "#ffffff" if j == 2 else "#000000", 0.12), r.oval(u, y, 0.05, 0.05))
+                r.light(r.oval(u - 0.015, y + 0.02, 0.018, 0.018), "#ffffff", 0.4)
+        r.fill("#a8804e", r.box(a, y0, c, y0 + h * 0.34))
+        r.shade(r.box(a, y0, c, y0 + h * 0.05), op.NIGHT, 0.6)
+        r.fill("#efe8d6", r.box((a + c) / 2 - 0.08, y0 + h * 0.10, (a + c) / 2 + 0.08, y0 + h * 0.50))      # the price
+
+
+def striped(r, a="#a03a2c", b="#e6d8b8", every=0.6, fold=0.0):
+    """Awning canvas, faded: stripes down the slope."""
+    n = max(1, round(r.mw / every))
+    r.fill(b)
+    r.fill(a, ((r.X * n / r.mw) % 1.0) < 0.5)
+    r.mottle(0.7, 0.5, 0.10)
+    r.shade(r.noise(1.2, 0.8) ** 2, op.STAIN, 0.35)
+    r.shade(1 - ramp(r.Y, 0, 0.10), op.STAIN, 0.4)
 
 
 def crate(r, colour="#c9c0a4", rows=3, line=op.STAIN):
