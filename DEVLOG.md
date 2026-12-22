@@ -80667,6 +80667,26 @@ What casts the sun's shadows was counted too, 645 draws: buildings 427, cars 136
 **Not verified.** Frame time. Traffic through the corner. `--bridges` was not rerun. The bridge's rail still closes the stair's landing off.
 
 
+## Windows 700 (2026-12-22 14:40): the north end of Oxgate's river flats, up to the railroad
+
+*Written by a builder for Claude, on the Mac.*
+
+**What changed.** On the branch `oxgate/river-flats`, from `oxgate/town` with `oxgate/place-homes` merged in. The flats between Second Street and the first railroad, Viaduct Street to Lime Street, as detail drawing 3 has them. `tools/make_oxgate_flats.py` writes them from the drawing's own lots (`--ends`); one row in its table adds a square.
+
+- **Third Street** is a street now, from Kiln Street to Lime Street, and Kiln, Sand, Flint and Lime reach it.
+- **Kiln and Sand end at the railroad**, as drawn: short dead ends with a kerb, lamps and a barrier. They are painted on the ground, so no traffic is sent down them.
+- **63 houses and a corner tavern.** The sheds, garages, washing, cars and vegetable beds behind a house follow from who rents it. Three lots differ: two bungalows and a ranch house, each across a burned-out lot and the empty one beside it. Kiln Street's people keep gardens by the alley.
+- **Left free**: Viaduct Street's strip and its ramp's, and 9 m each side of the railroad's middle, as grass. The railroad's wire fence stands where yards and streets come to it.
+- Square (-77, 90) has no houses: it is the south half of Sand Street's dead end.
+
+**Verified.** 7 squares, 63 homes, 58 places for a car, 22 parked cars, 133 models: 43,742 triangles in 376 surfaces, against 273,252 in 1,459 with the unpainted models. `OXGATE_FLATS_ENDS: PASS`, and FAIL for each of its ten made faults. `OXGATE_PAINTED: PASS`: no two paintings alike next door or straight across, in 31 blocks. The load check, before one drive and two lamps were moved and again with the south end on the map: `LOAD fixed=311 roaming=77`, no errors, exit 0. In the game, `tools/oxgate_flats.tscn`: `OXGATE_FLATS_WALK: PASS`. A person walks from the pavement into every house and the tavern, a car gets out of every place, a pickup drives every alley to the street, and no car gets through a dead end. Six made faults, each FAIL. Two of them passed at first, because the check looked for people's paths 30 m under the street and moved the car aside of an open end but not clear of its stop; both are mended, and the mended check passes with the south end on the map. `WAYS: PASS`, `PLAN_FLATS: PASS`. No height on the map changed.
+
+**Not verified.** Nobody has seen it: no picture, no frame time, no draws counted in the game. Every run was headless, with traffic and walkers off. A guest. Night.
+
+**Found, not mended.** The game stands one of its own street lamps in the middle of every alley mouth, on these blocks and on the 24 built before. A car passes, with 3 m each side. It is `lamp_spots` in `core/square.gd`.
+
+**Backlog.** The south end, Lime Street to Soda Street. Paintings for the three back yards, the dumpster pen, the wire fence and the barrier: named in one place (`UNPAINTED`), and used as soon as they are there.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:19 when written, to Dave, asked whether all the walk-in shops on Main should get real glass, after seeing a painted window beside a real one: "Yes, all of them".
