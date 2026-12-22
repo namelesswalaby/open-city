@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_bait_stall.glb" id="oxgate_bait_stall"]
+
+[node name="oxgate_highway_64_94" type="Node3D"]
+script = ExtResource("block")
+title = "The bait shop on the highway, south of Oxgate"
+ground_color = Color(0.36, 0.42, 0.27, 1)
+more = {"roads": false, "pavement_ring": false, "land_ground": true, "paint_reach": 50, "scatter": []}
+metadata/_about = "Oxgate's highway (docs/towns/oxgate_town.md). Written by tools/make_oxgate_highway.py: do not edit by hand."
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="Front" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.5, 0, 43.5)
+script = ExtResource("paint")
+size = Vector2(3, 13)
+color = Color(0.45, 0.39, 0.31, 1)
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="BaitShop" parent="Buildings" instance=ExtResource("oxgate_bait_stall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -18.6, 0, 43.4)
+metadata/pad = "baitshop"
+metadata/height = 4.7
+metadata/walk_in = true
+metadata/far_color = "#b5ab90"
