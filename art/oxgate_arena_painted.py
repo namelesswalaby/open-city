@@ -310,9 +310,9 @@ def outside(t, p, far):
         t.box((x, PAV_TOP_Y / 2, 36.85), (4.8, PAV_TOP_Y, 1.9), p["stone"], sides="SEW")
         t.box((x, PAV_TOP_Y + 0.22, 36.9), (5.2, 0.44, 2.2), p["lime"], sides="SEWU")
     t.box((0, 4.75, 37.1), (44.4, 0.92, 1.8), p["canopy"], sides="SEW")
-    t.box((0, 4.75, 37.1), (44.4, 0.92, 1.8), p["soffit"], sides="D", per={"D": p["soffit"]})
     if far:
         return
+    t.box((0, 4.75, 37.1), (44.4, 0.92, 1.8), p["soffit"], sides="D", per={"D": p["soffit"]})
     t.flat_up(-22.2, 22.2, 36.2, 38.0, 5.21, p["bronze"], whole=True)
     for x in (-20, -12, -4, 4, 12, 20):
         t.box((x, 2.2, 36.9), (1.3, 4.4, 1.4), p["pier"], sides="SNEW")
