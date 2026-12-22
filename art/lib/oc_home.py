@@ -97,6 +97,7 @@ class Home(Build):
         gaps = [(o["mid"], o["w"], o["y0"], o["y1"]) for o in holes]
         key = ("front" if out > 0 else "back") if along == "x" else ("left" if out > 0 else "right")
         for s0, s1, role in (inside if isinstance(inside, list) else [(a, b, inside)]):
+            s0, s1 = max(s0, a), min(s1, b)
             near = [g for g in gaps if g[0] + g[1] / 2 > s0 and g[0] - g[1] / 2 < s1]
             for p0, p1, q0, q1 in wall_pieces(s0, s1, y0, y1, near):
                 self.put(along, (p0 + p1) / 2, (q0 + q1) / 2, at, p1 - p0, q1 - q0, thick, role, solid=True, faces={key: self.mat(skin)})
