@@ -78914,6 +78914,48 @@ Codex found a fault in Windows 636 (New Crucible row 387) and the design session
 
 - walaby: gorge or water held up, or the valley ("Questions for walaby"). Then the river's course off `row_4_1` and the size of the island, then one page with where everything stands.
 
+## Iteration 792 (2026-12-21 22:40): traffic's turn braking traced from 120 m out: a car on its approach slows in time; one put on near the junction at speed comes in at the recording's 12 m/s (item 783)
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** A new trace, `tools/turn_brake.gd` with `tools/turn_brake.tscn`, and a new sweep check, `turn_brake`, on Gemini's word (row 368). It is read-only: `mods/base/scripts/ambient.gd`, the driving and the map are untouched, and the game version stays the same. The trace runs in the game itself: the region map, clear weather, 13:00, no police and nobody on foot. It swaps one of ambient's own traffic cars for a Borg 220 and takes every other car out, so nothing ahead brakes it. The car starts 120 m out on each of the four arms of Oxgate's Main and the highway, (-6450, 7950). Each arm is driven fast (20 m/s, the road's speed) and slow (a driver at 0.4 of it, 8 m/s), and each speed turns right and then left: 16 runs. Its route is held to the turn. Every physics step it logs the distance to the junction's middle along the road, the speed, the plan's want (line 1407 worked out again from the car's own numbers), the want the car acted on (read back from its throttle or brake when neither is at 0 or 1), `in_brake`, `in_throttle`, the stretch and the line state. `--tb-csv=FILE` writes every step. The limits were written at the file's top before the first run: speed 9 m out at most the turn's speed (4.5 m/s) + 0.5. The reasons a FAIL can name are a plan that still wants more, a start later than braking at SLOWING needs, a brake softer than the plan, and a car that came onto the junction's stretch already over the plan.
+
+**What was found.** Review 112's reading is not what makes the fast entries:
+
+- **Every clean approach passes.** All 16 runs, fast and slow, every arm, both turns, are at 4.3 m/s 9 m out. Arriving at the 100 m stretch at 18.7 m/s, the fast car is under the plan from 90 m out, brakes from 77 m out at 0.10 to 0.28 and follows the plan within 1.0 m/s. It is 4.8 m/s at 18.5 m out.
+- **Why the plan's late start does not bite.** Reaching 4.5 m/s by SLOW_FROM at 2.2 m/s² would need braking from 108.3 m out, and the plan starts at 100 m. That 8 m is lost in the 22 m the plan keeps short of the middle (SLOW_FROM), which only has to reach 9 m out. The soft gain (0.6) lags the plan by about 1 m/s and no more.
+- **What does reproduce the recording.** The Borg's full brake gives about 10 m/s². A car put on the junction's own stretch at 20 m/s brakes in full from where it is put on. This diagnostic is not judged (main_from_e, right):
+
+  | put on | speed 9 m out |
+  |---|---|
+  | 60 m out | 4.3 m/s |
+  | 40 m out | 4.6 m/s |
+  | 30 m out | 9.3 m/s |
+  | 25 m out | 12.4 m/s |
+  | 20 m out | 14.8 m/s |
+
+  The recording's 11.7 and 12.7 m/s fit a car that came on at about 20 m/s some 23 to 27 m out, or that planned no turn until then.
+- **One candidate the code allows.** A far stand-in car (`core/far_crowd.gd`) runs along its way at constant speed and never slows for a junction. `ambient.gd` `_hand_over` makes it real at its own place and speed, and then `_pick_next` gives it its next road, which may be a turn. A hand-over 20 to 30 m before the junction would make exactly this. It is not shown that the recorded cars were handed over: the recording is not in the repository, and the trace does not log hand-overs.
+
+**Verified** (Mark, `python3 tools/check.py`):
+
+- `turn_brake`: `TURN_BRAKE: PASS`, 16 of 16, all 4.3 m/s 9 m out against 5.0 allowed, 294 s. Run 1 had the west arm only. In run 2 the east arm's car was dropped by ambient at 0.5 s because its ground was not loaded: UNKNOWN, never a pass. From run 3 the player is held over the junction and the trace waits for every arm's ground.
+- Made fault `--tb-break=hot` (each fast car put on 25 m out at full speed): `TURN_BRAKE: FAIL`, exit 2. The 8 fast runs reach 9 m out at 12.3 to 12.4 m/s, each with the reason "came onto the junction's own stretch 24.7 m out already 14.3 m/s over the plan's want". In that run the FAIL also named "late start" and "soft brake" with the brake at 1.00. Those are consequences, so from the next run they are named only when the car did not come on over the plan, and "soft" only below a mean brake of 0.9. The new wording is the one on the diagnostic lines above, the same code path. The hot fault was not run again after that wording change.
+- At 40 m the first fault did not bite: 4.6 m/s. That is why it stands at 25 m.
+- `load`: `LOAD fixed=311 roaming=` in range, exit 0.
+
+**Not verified.**
+
+- Whether the recorded Borg 220s were handed over, or put on, near the junction, or came by another way (a leader, the 2-step decisions past 60 m from every player, a route changed late). The trace does not log them.
+- Wet roads, a driver faster than 1.0, other vehicles than the Borg 220.
+- The centre-line crossing itself: this trace measures speed, not the path. Item 782's bench measures the path.
+- The done-when expected today's fast entries to FAIL. On a clean approach they pass. They fail only when the car is put on near the junction at speed.
+
+**Backlog.**
+
+- For Gemini: the slowing law needs no change for a car already on its approach. The next step proposed is read-only: log every hand-over and put-on within 40 m of a junction (place, speed, next road) during a recording at the corner, to show whether the fast turns came from there. Possible mends, each walaby's or Gemini's to choose and none made: a hand-over gives no turn when the car is too near to slow, or the far cars slow before a junction.
+- The `turn_brake` check is in the sweep (`lane` Mac, about 5 minutes, break `--tb-break=hot`).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-21 21:29, on Oxgate's corner of Main and the highway (Windows 632): "we need to think about it in terms of routes.  the main thoroughfares should probably not have medians so people can turn left and right, but we should have a boulevard down one scenic route through town with a couple of lights.  does that help?" So option C is out for the highway. Which street is the boulevard is not decided: College Avenue is proposed.
