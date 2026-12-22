@@ -1,10 +1,10 @@
 {
   "model": "oxgate_college_dorm_north_far",
   "file": "mods/base/models/oxgate_college_dorm_north_far.glb",
-  "bytes": 168928,
+  "bytes": 169312,
   "blender": "5.3.0",
   "triangles": 160,
-  "near_triangles": 7991,
+  "near_triangles": 7141,
   "near_surfaces": 4,
   "size_m": [
     50.1,
@@ -19,7 +19,7 @@
       512,
       512
     ],
-    "png_bytes": 155756,
+    "png_bytes": 156140,
     "dots_a_metre": 6.0
   },
   "notes": "The north hall of residence seen from far off: brick below, boards above, the way through, the red bay, the glass stair tower and the roofs. Drawn only, past 160 m, in place of oxgate_college_dorm_north, whose zero it shares; no solid, no inside. One image, painted from the near model; alpha 0.6 marks a window lit at night.",
