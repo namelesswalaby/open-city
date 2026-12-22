@@ -1,0 +1,57 @@
+{
+  "model": "oxgate_river_rail",
+  "file": "mods/base/models/oxgate_river_rail.glb",
+  "bytes": 29744,
+  "blender": "5.3.0",
+  "built": "2026-12-22",
+  "build_seconds": 0.14,
+  "triangles": 468,
+  "size_m": [
+    6.0,
+    0.36,
+    1.445
+  ],
+  "roles": [
+    "iron_dark",
+    "iron_green",
+    "limestone",
+    "limestone_dark",
+    "splice_steel"
+  ],
+  "notes": "Riverside walk guard rail (6.00 m repeating run along X, 1.08 m high above walk grade y = 0.00 m, +Z walk side, -Z river side). Coursed limestone seawall coping kerb sunk 0.35 m below grade with off-centre drainage scupper, four quarter-offset painted steel stanchions keeping a uniform 1.50 m post spacing end-to-end, three horizontal rails, stout vertical pickets, and off-centre bolted splice collar. Solid shape: solid-colonly.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_river_rail",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 456,
+      "roles": [
+        "limestone_dark",
+        "limestone",
+        "iron_dark",
+        "iron_green",
+        "splice_steel"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12,
+      "roles": [
+        "limestone"
+      ]
+    }
+  ]
+}

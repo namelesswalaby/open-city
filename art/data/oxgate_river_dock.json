@@ -1,0 +1,79 @@
+{
+  "model": "oxgate_river_dock",
+  "file": "mods/base/models/oxgate_river_dock.glb",
+  "bytes": 157576,
+  "blender": "5.3.0",
+  "built": "2026-12-22",
+  "build_seconds": 0.17,
+  "triangles": 2690,
+  "size_m": [
+    16.12,
+    11.56,
+    6.0
+  ],
+  "roles": [
+    "bumper_white",
+    "chest_green",
+    "concrete",
+    "deck_plank",
+    "deck_weathered",
+    "galv_steel",
+    "iron",
+    "lamp",
+    "limestone",
+    "limestone_dark",
+    "piling_steel",
+    "pontoon",
+    "ring_orange",
+    "sign_panel",
+    "timber_frame",
+    "tyre_black"
+  ],
+  "notes": "Riverside park floating boat dock (15.88 x 11.44 m footprint, shore abutment top at y = 0.00 m on +Z, nominal waterline y = -0.85 m, floating cedar deck at y = -0.46 m on 15 black HDPE pontoons). Hinged 6.40 m steel truss gangway (1.44 m clear width) leads to an asymmetric 15.40 m main outer float header with unequal west and east finger floats forming berths for two motorboats. Fitted with five driven steel pipe guide pilings (footings to y = -4.20 m, west corner solar beacon), cast-iron mooring cleats, white rubbing strakes, hung tyre fenders, east gear chest, and shore life-ring stand. Solid shape: solid-colonly.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_river_dock",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2458,
+      "roles": [
+        "limestone_dark",
+        "concrete",
+        "limestone",
+        "piling_steel",
+        "sign_panel",
+        "ring_orange",
+        "bumper_white",
+        "galv_steel",
+        "timber_frame",
+        "deck_plank",
+        "deck_weathered",
+        "pontoon",
+        "lamp",
+        "iron",
+        "tyre_black",
+        "chest_green"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 232,
+      "roles": [
+        "timber_frame"
+      ]
+    }
+  ]
+}

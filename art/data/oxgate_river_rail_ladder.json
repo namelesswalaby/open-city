@@ -1,0 +1,65 @@
+{
+  "model": "oxgate_river_rail_ladder",
+  "file": "mods/base/models/oxgate_river_rail_ladder.glb",
+  "bytes": 59224,
+  "blender": "5.3.0",
+  "built": "2026-12-22",
+  "build_seconds": 0.12,
+  "triangles": 976,
+  "size_m": [
+    6.0,
+    0.5,
+    3.82
+  ],
+  "roles": [
+    "bumper_white",
+    "galv_steel",
+    "iron_dark",
+    "iron_green",
+    "limestone",
+    "limestone_dark",
+    "ring_orange",
+    "rope_yellow",
+    "stone_wet"
+  ],
+  "notes": "Riverside walk rail bay with water rescue ladder (6.00 m along X, matching standard oxgate_river_rail end profiles). Off-centre 1.10 m clear walkthrough opening (x = -0.25 .. +0.85 m) with flush galvanized threshold plate, gooseneck grab loops to y = 1.26 m, and a 9-rung galvanized steel ladder descending the limestone seawall face to y = -2.45 m (1.60 m below nominal river level), plus a life-ring and throw-line canister on the west wing. Solid shape: solid-colonly.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_river_rail_ladder",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 928,
+      "roles": [
+        "limestone_dark",
+        "limestone",
+        "iron_dark",
+        "iron_green",
+        "stone_wet",
+        "galv_steel",
+        "ring_orange",
+        "bumper_white",
+        "rope_yellow"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 48,
+      "roles": [
+        "limestone"
+      ]
+    }
+  ]
+}

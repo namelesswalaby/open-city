@@ -199,6 +199,26 @@ Different from the drawing: behind the four big buildings the alley is 7.6 m fur
 
 Not in it yet: the crossing's gates and bell, the train, the courthouse's own bays, and what the big buildings hold inside. Also missing: each shop's own trim and door colours, hours, anyone serving, and the bus.
 
+**The gorge at Main, a first piece**, on the branch `oxgate/river` (Windows 670). 360 m of it, from z 7770 to 8130, closed at both ends until the rest is cut, with Main Street's bridge over it: 371 m of deck, 28.6 m over the water, on the game's own piers. `tools/make_oxgate_river.py` cuts it and `tools/oxgate_gorge.gd` walks it.
+
+![The first piece of the gorge from above](../../art/map/oxgate_river_1_above.png)
+![The bridge from the park's ground](../../art/map/oxgate_river_1_park.png)
+
+**The gorge at Main, its whole length** (Windows 671): 800 m of it, from z 7550 to 8350, the park's 760 m flat at 1.0 m along its east shore, still closed at both ends until the ring is cut. Three lines of the map's corners went down, so it shows from far off, and three uneven spurs stand out of the west bank. The bridge is level: its road is stored at 29.20 m, and it wears Main's own look, a kerb and a 3.7 m walk each side at 29.43 m, with the rail outside the walks. The stair and the lift are built to that: both rise 28.43 m from the park. Not there yet: the two roads down, the stair, the lift, the ramp and the dock, the bridge's own model (its piers are the game's plain ones), anything growing or built in the park.
+
+![The gorge from above](../../art/map/oxgate_river_2_above.png)
+![Along the bridge's south walk](../../art/map/oxgate_river_2_walk.png)
+![The bridge from the park](../../art/map/oxgate_river_2_park.png)
+![The bridge and the town from the west bank's point, evening](../../art/map/oxgate_river_2_west_point.png)
+
+**The bluff stair** (Windows 672): 173 steps in eight flights beside the bridge, from a landing by Water Street at the walk's height down to the park, a block scene on the bank's square (`mods/base/blocks/oxgate_gorge_stair.tscn`). Its landing is a plain slab until the bridge's own model brings the stone one.
+
+![The stair from the park](../../art/map/oxgate_river_3_stair_foot.png)
+![The stair and the bridge's east end from above](../../art/map/oxgate_river_3_stair_above.png)
+![From the stair's head](../../art/map/oxgate_river_3_stair_head.png)
+
+Different from the drawing: the park meets the water as a stone slope, not a quay wall with ladders. The game has no ladder, and a swimmer pulls out over 1.1 m at most; on the slope anyone wades out anywhere. The park is 1.0 m over the water, where the drawing had 1.2. Stand-ins: the bridge is the country road's plain deck and piers.
+
 ## What this changes from the drawings he signed
 
 - **Shop widths** are the models' own (7.5, 12 and 15 m), so rows can be built. The number of floors changes with them on some fronts.
@@ -218,7 +238,7 @@ Not in it yet: the crossing's gates and bell, the train, the courthouse's own ba
 ## Not checked
 
 - **Only the first block of Main is built**, on a branch (below). Everything else has not been driven or seen in the game: its numbers are from the drawing and the models.
-- Cutting the park needs finer ground than the map's 100 m squares. The game's earthworks do that elsewhere; it has not been tried here, 28 m deep.
+- Cutting the park needs finer ground than the map's 100 m squares. The game's earthworks do that, and it has now been tried here, 28 m deep (Windows 670): a player walks in, swims, gets out and climbs back to Water Street.
 - With only this piece dug, the river is a still pool, closed at both ends, until the rest of it is dug.
 - Whether the shutters and shopkeepers of today's shops work on these buildings without changes.
 - The lift. The game has one that carries people, at the South Ditch station, on a timetable. This one is 26 m, taller than that, and has not been tried.
