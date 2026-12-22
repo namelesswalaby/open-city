@@ -1,0 +1,50 @@
+{
+  "kit_shopfront_wide_b": {
+    "bytes": 135024,
+    "triangles_drawn": 1596,
+    "surfaces_drawn": 13,
+    "triangles_solid": 720,
+    "vertices_drawn": 3192,
+    "images": [],
+    "attributes": [
+      "NORMAL",
+      "POSITION"
+    ]
+  },
+  "kit_shopfront_wide_b_painted": {
+    "bytes": 171116,
+    "triangles_drawn": 812,
+    "surfaces_drawn": 1,
+    "triangles_solid": 720,
+    "vertices_drawn": 1624,
+    "images": [
+      {
+        "size": [
+          512,
+          512
+        ],
+        "png_bytes": 60195,
+        "video_memory_rgba8_kb": 1365,
+        "video_memory_bc1_kb": 171
+      }
+    ],
+    "attributes": [
+      "COLOR_0",
+      "NORMAL",
+      "POSITION",
+      "TEXCOORD_0"
+    ]
+  },
+  "oxgate_bank_tower": {
+    "bytes": 766308,
+    "triangles_drawn": 12382,
+    "surfaces_drawn": 18,
+    "triangles_solid": 1608,
+    "vertices_drawn": 24640,
+    "images": [],
+    "attributes": [
+      "NORMAL",
+      "POSITION"
+    ]
+  }
+}

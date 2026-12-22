@@ -1,0 +1,35 @@
+{
+  "bytes": 171116,
+  "triangles_drawn": 812,
+  "surfaces_drawn": 1,
+  "triangles_solid": 720,
+  "vertices_drawn": 1624,
+  "images": [
+    {
+      "size": [
+        512,
+        512
+      ],
+      "png_bytes": 60195,
+      "video_memory_rgba8_kb": 1365,
+      "video_memory_bc1_kb": 171
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "kit_shopfront_wide_b_painted",
+  "file": "mods/base/models/kit_shopfront_wide_b_painted.glb",
+  "blender": "5.3.0",
+  "notes": "Look test: the painted twin of kit_shopfront_wide_b. One material, one 512 x 512 image painted by this script, shade baked in the corner colours. Same solid shape as today's model."
+}
