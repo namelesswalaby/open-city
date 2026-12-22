@@ -80490,6 +80490,18 @@ Run 1 of item 807 wrote this code and its check, but hit its turn cap before the
 
 **Verified:** the sixteen names and their sweep.json entries were read; counts are from the staging file, not rerun. **Not verified:** whether any "new item" is already mended by a later build (the newest sweep in the file is 09:56). The old-item numbers marked "covered" were matched by the check's own name, not read in full.
 
+## Iteration 843 (2026-12-22 12:07): the room behind a glass shop's window is lit at night (item 822)
+
+*Written by Claudia, on the Mac.* Version 0.1.796.
+
+**What changed:** `core/blocks/night_glass.gd` reads the `rooms` list beside `windows` in a painted model's lit entry (`mods/base/painted.json`) on the part named `inside`: a second mask (`window_mask(model, "rooms")`, one number a room, the rects of a room sharing it), worn by the inside part's surfaces through the same lit shader as the windows (`oc_window_light`, same `oc_night` clock and hash, so a shut shop goes dark as its windows do). No real light, no new draw (surfaces before and after: 5 and 5), no new material kind. The signs lead: the room's power is 0.55 of the window's (0.77 against 1.40; `rooms_power` and `rooms_share` in the data override it). The kept city names it `lit:<model>#rooms` and takes it back. `--rooms-break` ignores the list. Data and models brought over from the painters' `oxgate/paint-main` (fc4c27ad6): `kit_shopfront_narrow_f_painted_glass` and its `_far` model, its lit entry in `painted.json`. New check `room_night` (`tools/room_night.gd`, in `tools/sweep.json`).
+
+**Verified:** `room_night` PASS: 19 of 19 room rects hold their room's number in the mask, the rest of the sheet dark; the inside surface reads the rooms' mask and the three wall surfaces the windows'; both copies share materials; none lit by day or at first dusk, and at full night 35 of 40 shop positions lit and 5 dark; the kept name round-trips. With `--break=room_night` it FAILs (the inside part lights nothing, the kept name is empty). Load check PASS.
+
+**Not verified:** no picture of the goods from the sidewalk at 21:00 (headless; the PC judges a look). No real placed block on main holds a glass shop yet (item 809's block is the first), so host, guest and second visit are covered by the kept-name round trip only, not by a block. `painted_night` and `kept_painted` could not run in this checkout: their models (`kit_shopfront_wide_b_painted`, the bank tower) are not imported here (Mark imports); not changed by this. The Flatiron's bar (`kit_flatiron_painted_glass`, on `oxgate/look-test`) is not on main, so its model and `rooms` entry wait for it. `rooms_share` 0.85 is my choice, not walaby's.
+
+**Backlog:** the Flatiron's rooms when its model lands; a picture on the PC.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:50 when written, to Dave, on measuring the painted town: "if you need to test speed fly a helicopter thru it, seriously like this was already a test". Speed is judged by `--heliframes`, the same flight over the old street and the painted one, not by a camera standing still.

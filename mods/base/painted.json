@@ -1,26 +1,253 @@
 {
-  "_doc": "Painted models (art/MODELLING.md, rule 5) at night and far off (item 810). Read by core/blocks/night_glass.gd and core/block_scene.gd; every mod's painted.json is read, a later mod's entry wins. far: where a model has a <name>_far beside it, past `at` metres the far one is drawn instead, crossfading over `margin` metres; a model's own far_at overrides it. lit: the windows painted in a model's image, each [left, top, right, bottom] in the image's pixels (image is its size); each lights at night or not by a hash of the window and where the building stands, so no two buildings light the same; share is how many of them are lit at full night, lamp the light behind them, power how bright.",
-  "far": {"at": 160, "margin": 12},
+  "_doc": "Painted models (art/MODELLING.md, rule 5) at night and far off (item 810). Read by core/blocks/night_glass.gd and core/block_scene.gd; every mod's painted.json is read, a later mod's entry wins. far: where a model has a <name>_far beside it, past `at` metres the far one is drawn instead, crossfading over `margin` metres; a model's own far_at overrides it. lit: the windows painted in a model's image, each [left, top, right, bottom] in the image's pixels (image is its size); each lights at night or not by a hash of the window and where the building stands, so no two buildings light the same; share is how many of them are lit at full night, lamp the light behind them, power how bright. rooms (item 822): on a shop with see-through windows, the rects of each room seen through them, [[l,t,r,b]...] a list a room, in the image's pixels; the part named inside wears them at night, one number a room, lit by the same clock and hash as the windows, at rooms_power (else 0.55 of power: the signs lead) and rooms_share (else 0.85).",
+  "far": {
+    "at": 160,
+    "margin": 12
+  },
   "models": {
     "kit_shopfront_wide_b_painted": {
       "far_at": 120,
       "lit": {
-        "image": [512, 512],
+        "image": [
+          512,
+          512
+        ],
         "share": 0.6,
         "lamp": "#ffd08a",
         "power": 1.4,
         "windows": [
-          [26, 44, 150, 140],
-          [200, 44, 326, 140],
-          [386, 10, 430, 52],
-          [442, 10, 474, 68],
-          [6, 200, 88, 312],
-          [92, 200, 172, 312],
-          [178, 218, 348, 318],
-          [456, 184, 504, 232]
+          [
+            26,
+            44,
+            150,
+            140
+          ],
+          [
+            200,
+            44,
+            326,
+            140
+          ],
+          [
+            386,
+            10,
+            430,
+            52
+          ],
+          [
+            442,
+            10,
+            474,
+            68
+          ],
+          [
+            6,
+            200,
+            88,
+            312
+          ],
+          [
+            92,
+            200,
+            172,
+            312
+          ],
+          [
+            178,
+            218,
+            348,
+            318
+          ],
+          [
+            456,
+            184,
+            504,
+            232
+          ]
         ]
       }
     },
-    "oxgate_bank_tower_painted": {"far_at": 200}
+    "oxgate_bank_tower_painted": {
+      "far_at": 200
+    },
+    "kit_shopfront_narrow_f_painted_glass": {
+      "lit": {
+        "image": [
+          512,
+          832
+        ],
+        "share": 0.6,
+        "lamp": "#ffd08a",
+        "power": 1.4,
+        "windows": [
+          [
+            66,
+            106,
+            237,
+            121
+          ],
+          [
+            412,
+            547,
+            474,
+            577
+          ],
+          [
+            326,
+            112,
+            358,
+            189
+          ],
+          [
+            13,
+            108,
+            41,
+            142
+          ],
+          [
+            362,
+            338,
+            416,
+            419
+          ],
+          [
+            362,
+            234,
+            492,
+            315
+          ],
+          [
+            172,
+            582,
+            210,
+            630
+          ],
+          [
+            306,
+            634,
+            322,
+            650
+          ]
+        ],
+        "rooms": [
+          [
+            [
+              360,
+              440,
+              492,
+              522
+            ],
+            [
+              80,
+              488,
+              132,
+              540
+            ],
+            [
+              288,
+              616,
+              340,
+              668
+            ],
+            [
+              384,
+              104,
+              492,
+              214
+            ],
+            [
+              336,
+              688,
+              374,
+              714
+            ],
+            [
+              480,
+              656,
+              504,
+              682
+            ],
+            [
+              272,
+              688,
+              317,
+              707
+            ],
+            [
+              104,
+              688,
+              134,
+              708
+            ],
+            [
+              232,
+              624,
+              270,
+              650
+            ],
+            [
+              472,
+              608,
+              496,
+              634
+            ],
+            [
+              152,
+              688,
+              197,
+              707
+            ],
+            [
+              224,
+              672,
+              254,
+              692
+            ],
+            [
+              232,
+              576,
+              270,
+              602
+            ],
+            [
+              360,
+              616,
+              384,
+              642
+            ],
+            [
+              104,
+              648,
+              149,
+              667
+            ],
+            [
+              448,
+              704,
+              478,
+              724
+            ],
+            [
+              80,
+              576,
+              152,
+              630
+            ],
+            [
+              8,
+              656,
+              86,
+              708
+            ],
+            [
+              400,
+              656,
+              464,
+              688
+            ]
+          ]
+        ]
+      }
+    }
   }
 }

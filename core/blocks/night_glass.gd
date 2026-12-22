@@ -188,6 +188,8 @@ vec3 oc_window_light(vec2 uv, vec3 at) {
 """
 
 static var _lit_break := "--nightlit-break" in OS.get_cmdline_user_args()   # (tools/painted_night.gd's fault: the windows ignore the night)
+const ROOMS_LEVEL := 0.55               # a lit room's light, against a lit window's (the signs lead)
+static var _rooms_break := "--rooms-break" in OS.get_cmdline_user_args()   # (item 822's fault: the rooms list is ignored)
 static var _shift_break := "--mask-shift-break" in OS.get_cmdline_user_args()   # (its fault: the mask's windows drawn 6 texels right and down, their numbers kept)
 static var _painted_data := {}          # model name -> its entry in the mods' painted.json files
 static var _painted_far := {}           # the "far" defaults
@@ -237,6 +239,7 @@ static func paint_windows(node: Node, model: String) -> int:
 	var mask := window_mask(model)
 	if mask == null:
 		return 0
+	var rooms_mask: Texture2D = window_mask(model, "rooms") if not _rooms_break else null
 	var meshes: Array = node.find_children("*", "MeshInstance3D", true, false)
 	if node is MeshInstance3D:
 		meshes.append(node)
@@ -248,15 +251,33 @@ static func paint_windows(node: Node, model: String) -> int:
 			var m := mi.get_surface_override_material(s)
 			if not (m is ShaderMaterial) or m.shader == null or m.get_shader_parameter("image") == null:
 				continue
+			if _is_inside(mi, node):
+				# item 822: the room behind the glass, its goods lit by the rooms list, under the sign
+				if rooms_mask != null:
+					mi.set_surface_override_material(s, _lit_material(m, model, lit, rooms_mask, "rooms"))
+					done += 1
+				continue
 			mi.set_surface_override_material(s, _lit_material(m, model, lit, mask))
 			done += 1
 	return done
 
 
-static func _lit_material(m: ShaderMaterial, model: String, lit: Dictionary, mask: Texture2D) -> ShaderMaterial:
+## Is this mesh the "inside" part of a painted shop (the room seen through its glass)?
+static func _is_inside(mi: Node, top: Node) -> bool:
+	var n: Node = mi
+	while n != null:
+		if str(n.name).to_lower().begins_with("inside"):
+			return true
+		if n == top:
+			break
+		n = n.get_parent()
+	return false
+
+
+static func _lit_material(m: ShaderMaterial, model: String, lit: Dictionary, mask: Texture2D, part := "") -> ShaderMaterial:
 	if m.shader.code.contains("oc_window_light"):
 		return m
-	var key := "%d|%s" % [m.get_instance_id(), model]
+	var key := "%d|%s|%s" % [m.get_instance_id(), model, part]
 	if _lit_mats.has(key):
 		return _lit_mats[key]
 	var code: String = m.shader.code
@@ -271,10 +292,15 @@ static func _lit_material(m: ShaderMaterial, model: String, lit: Dictionary, mas
 	out.shader = _lit_shaders[code]
 	out.set_shader_parameter("lit_mask", mask)
 	out.set_shader_parameter("lit_lamp", Color.from_string(str(lit.get("lamp", "#ffd28a")), Color(1.0, 0.82, 0.52)))
-	out.set_shader_parameter("lit_power", float(lit.get("power", 1.0)))
-	out.set_shader_parameter("lit_share", float(lit.get("share", 0.5)))
+	if part == "rooms":
+		# the room's goods glow under the sign: a share of the window light (rooms_power, else ROOMS_LEVEL of power)
+		out.set_shader_parameter("lit_power", float(lit.get("rooms_power", float(lit.get("power", 1.0)) * ROOMS_LEVEL)))
+		out.set_shader_parameter("lit_share", float(lit.get("rooms_share", 0.85)))
+	else:
+		out.set_shader_parameter("lit_power", float(lit.get("power", 1.0)))
+		out.set_shader_parameter("lit_share", float(lit.get("share", 0.5)))
 	_lit_mats[key] = out
-	_lit_of[out] = [m, model]
+	_lit_of[out] = [m, model + ("#" + part if part != "" else "")]
 	return out
 
 
@@ -298,37 +324,56 @@ static func kept_material(name: String, base: Material) -> Material:
 	if not name.begins_with("lit:") or not (base is ShaderMaterial):
 		return null
 	var model := name.substr(4)
+	var part := ""
+	if model.ends_with("#rooms"):
+		model = model.trim_suffix("#rooms")
+		part = "rooms"
 	var lit = painted(model).get("lit")
-	var mask := window_mask(model)
+	var mask := window_mask(model, part if part != "" else "windows")
 	if not (lit is Dictionary) or mask == null:
 		return null
-	return _lit_material(base, model, lit, mask)
+	return _lit_material(base, model, lit, mask, part)
 
 
 ## The mask of a model's painted windows: a quarter of the image's size, one channel (64 kB for
 ## a 512 image), 0 where there is no window and each window's number (1, 2, ...) in its place.
-static func window_mask(model: String) -> Texture2D:
-	if _masks.has(model):
-		return _masks[model]
+static func window_mask(model: String, list := "windows") -> Texture2D:
+	var mkey := model if list == "windows" else model + "#" + list
+	if _masks.has(mkey):
+		return _masks[mkey]
 	var lit = painted(model).get("lit", {})
 	var size: Array = lit.get("image", [512, 512])
 	var w := maxi(1, int(size[0]) / 4)
 	var h := maxi(1, int(size[1]) / 4)
 	var img := Image.create(w, h, false, Image.FORMAT_L8)
 	var n := 0
-	for r in lit.get("windows", []):
-		if n >= 255:
-			push_warning("night_glass: %s has more than 255 windows; the rest stay dark" % model)
+	var rects: Array = []
+	if list == "rooms":
+		# each inner list is one room: its rects share one number, so a room lights as a whole
+		var g_id := 0
+		for g in lit.get("rooms", []):
+			if (g as Array).is_empty():
+				continue
+			g_id += 1
+			for r in g:
+				rects.append([r, g_id])
+	else:
+		for r in lit.get("windows", []):
+			rects.append([r, rects.size() + 1])
+	for e in rects:
+		var r: Array = e[0]
+		if e[1] > 255:
+			push_warning("night_glass: %s has more than 255 %s; the rest stay dark" % [model, list])
 			break
-		n += 1
+		n = maxi(n, e[1])
 		var x0 := clampi(floori(float(r[0]) / 4.0), 0, w - 1)
 		var y0 := clampi(floori(float(r[1]) / 4.0), 0, h - 1)
 		var x1 := clampi(ceili(float(r[2]) / 4.0), x0 + 1, w)
 		var y1 := clampi(ceili(float(r[3]) / 4.0), y0 + 1, h)
 		var off := 6 if _shift_break else 0
-		img.fill_rect(Rect2i(x0 + off, y0 + off, x1 - x0, y1 - y0), Color8(n, n, n))
+		img.fill_rect(Rect2i(x0 + off, y0 + off, x1 - x0, y1 - y0), Color8(e[1], e[1], e[1]))
 	var tex: Texture2D = ImageTexture.create_from_image(img) if n > 0 else null
-	_masks[model] = tex
+	_masks[mkey] = tex
 	return tex
 
 
