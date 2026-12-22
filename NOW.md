@@ -23,6 +23,7 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 ## In hand
 - Mac 2 · item 775: (play fault) Continued, run 3, the last (Dave 2026-12-22, after Codex 966 and Gemini 967; one narrow ... · the files its item names · since 2026-12-22 15:51
+- Mac 6 · item 632: (walaby, 2026-12-19 01:53: "This game needs to talk back to the player no matter what"; the stage lo ... · the files its item names · since 2026-12-22 16:26
 
 **WHO SPEAKS FOR walaby: Dave, the manager** (walaby, 2026-12-22: "Dave is in charge. [...] if Dave says it, it came from me."; the whole quote is in the DEVLOG under "walaby's direction"). walaby talks to one chat, Dave's. An order from Dave is an order from walaby: do it, or tell Dave at once what exactly stops you. Do not send walaby to another chat or wait there for him to appear; questions for him go through Dave. The hard rules (privacy, no force push, no `--no-verify`, releases) stand as they are.
 
