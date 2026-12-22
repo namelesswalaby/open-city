@@ -1,0 +1,249 @@
+# Painted buildings, measured
+
+What old city games really spent, read from copies walaby owns, on 2026-12-22. It fills the "Not found" list in [painted_buildings.md](painted_buildings.md) and checks rule 5 and the budgets in [MODELLING.md](../../art/MODELLING.md).
+
+Files were read where they sit, in memory. Nothing was copied, converted or added to the project, no lock was broken, and only numbers were kept.
+
+**How to read it.** Plain numbers are measured from the files. **[P]** is published by others. **[W]** is watched in walaby's recordings. **[I]** is our inference. "a / b / c" means the low tenth, the middle and the high tenth. A *draw* is one surface sent to the graphics card.
+
+## The short answer
+
+- Rule 5 is right. A San Andreas building is **584 triangles**, and nearly everything above head height is paint.
+- They look rich through **many small shared images**, not one good image each: 8 on a building, about 33 pixels a metre, borrowed by its neighbors.
+- **Four of five have a far version**, about 86 triangles.
+- For Oxgate, swap at **about 90 m**, not 140 m. 140 m is the middle of a whole state with towers in it. Small-town buildings swapped at 80 to 100 m.
+- Far country is cheap when it is merged by **map square**. New Vegas draws each 234 m square of distant buildings as one mesh with one image.
+
+## Which edition each game is
+
+| Game | What it really is | Opened? |
+|---|---|---|
+| San Andreas | The original PC game, re-issued by its publisher (program built 2019). **Not** the mobile port; no mobile port was found on the PC. | Yes, in full |
+| San Andreas, Definitive Edition | The 2021 remake, in Unreal Engine 4 | Partly: 16 of the 35 buildings compared below |
+| GTA III | The original PC game | Yes, in full |
+| GTA IV | The Complete Edition | Models locked. The plain lists and tables were read; some lists are in locked files, so counts are low. |
+| GTA V Enhanced | The 2025 PC edition | Locked. Published studies and recordings only. |
+| GTA V Legacy | Not installed; the leftover files are locked | Older recordings only |
+| Red Dead Redemption 1 | PC release | Locked. Recordings only. |
+| Red Dead Redemption 2 | PC release | Locked. One published study and recordings. |
+| Fallout: New Vegas | Original PC game | Yes. Added for towns in open country. |
+| BeamNG.drive | Current PC release | Yes, two maps. Added for streets. |
+| Schedule I | Current PC release | Yes, sizes only. Added as a low-poly town. |
+| Easy Delivery Co. | Current PC release | Yes, sizes only. Added as a tiny low-poly town. |
+| Left 4 Dead 2 | Original PC game | Yes, 28 maps. Added for a rural mill town. |
+| Just Cause 2 | Original PC game | Partly: file sizes, not triangles. |
+| Batman: Arkham City | PC release | File names and sizes only. |
+
+## San Andreas: 35 buildings
+
+Triangles low down is the share in the lowest 5.5 m. Detail is pixels a metre up close. The last two columns are the far version, and the distance in metres at which the near one goes.
+
+**Downtown** (13)
+
+| Height x width, m | Triangles | Low down | Draws | Images | Image kB | Detail | Far triangles / images | Swap |
+|---|---|---|---|---|---|---|---|---|
+| 152 x 130 | 2,285 | 35% | 14 | 12 | 293 | 16 | 191 / 6 | 150 |
+| 79 x 103 | 1,253 | 12% | 11 | 11 | 346 | 33 | 50 / 3 | 130 |
+| 142 x 41 | 1,130 | 26% | 6 | 6 | 245 | 9 | 116 / 3 | 150 |
+| 100 x 65 | 1,007 | 32% | 8 | 7 | 186 | 20 | 112 / 3 | 150 |
+| 293 x 66 | 837 | 0% | 4 | 4 | 133 | 41 | 262 / 3 | 220 |
+| 95 x 62 | 779 | 0% | 10 | 10 | 226 | 39 | 141 / 3 | 150 |
+| 118 x 66 | 738 | 8% | 3 | 3 | 106 | 41 | 203 / 3 | 150 |
+| 219 x 64 | 693 | 4% | 8 | 7 | 210 | 31 | 171 / 4 | 150 |
+| 22 x 106 | 641 | 27% | 22 | 22 | 623 | 26 | 30 / 2 | 150 |
+| 261 x 62 | 617 | 50% | 7 | 6 | 197 | 23 | 193 / 3 | 180 |
+| 34 x 44 | 236 | 16% | 12 | 12 | 383 | 41 | 36 / 2 | 120 |
+| 30 x 34 | 212 | 31% | 12 | 12 | 328 | 23 | 29 / 4 | 120 |
+| 51 x 63 | 199 | 25% | 6 | 6 | 184 | 20 | 23 / 2 | 130 |
+
+**A neighborhood** (11)
+
+| Height x width, m | Triangles | Low down | Draws | Images | Image kB | Detail | Far triangles / images | Swap |
+|---|---|---|---|---|---|---|---|---|
+| 11 x 21 | 808 | 78% | 9 | 9 | 100 | 42 | 111 / 1 | 70 |
+| 7 x 61 | 716 | 89% | 20 | 20 | 217 | 64 | 130 / 4 | 60 |
+| 10 x 21 | 692 | 98% | 9 | 9 | 188 | 15 | 86 / 2 | 60 |
+| 9 x 49 | 588 | 48% | 8 | 8 | 172 | 17 | 28 / 1 | 90 |
+| 10 x 26 | 531 | 69% | 11 | 11 | 216 | 33 | 96 / 2 | 60 |
+| 8 x 17 | 524 | 80% | 12 | 12 | 329 | 65 | 90 / 1 | 80 |
+| 9 x 68 | 464 | 65% | 13 | 13 | 266 | 30 | 71 / 2 | 100 |
+| 6 x 14 | 422 | 96% | 10 | 10 | 289 | 50 | 64 / 1 | 80 |
+| 8 x 45 | 385 | 65% | 15 | 15 | 240 | 27 | 57 / 2 | 70 |
+| 5 x 13 | 225 | 100% | 6 | 6 | 71 | 63 | 34 / 1 | 80 |
+| 5 x 13 | 122 | 100% | 6 | 6 | 37 | 26 | 34 / 2 | 80 |
+
+**A small town** (11)
+
+| Height x width, m | Triangles | Low down | Draws | Images | Image kB | Detail | Far triangles / images | Swap |
+|---|---|---|---|---|---|---|---|---|
+| 9 x 54 | 1,595 | 74% | 23 | 23 | 502 | 32 | 198 / 3 | 100 |
+| 10 x 51 | 1,541 | 73% | 18 | 18 | 373 | 40 | 237 / 3 | 100 |
+| 12 x 51 | 1,248 | 91% | 18 | 18 | 477 | 33 | 183 / 2 | 100 |
+| 6 x 25 | 937 | 98% | 17 | 17 | 480 | 95 | 99 / 4 | 80 |
+| 7 x 38 | 904 | 93% | 14 | 14 | 386 | 47 | 80 / 3 | 80 |
+| 8 x 43 | 776 | 88% | 19 | 19 | 552 | 37 | 74 / 1 | 100 |
+| 7 x 30 | 740 | 93% | 15 | 15 | 339 | 70 | 86 / 3 | 80 |
+| 9 x 38 | 693 | 59% | 11 | 11 | 253 | 35 | 62 / 1 | 100 |
+| 7 x 30 | 427 | 72% | 5 | 5 | 74 | 27 | 36 / 1 | 100 |
+| 9 x 20 | 373 | 85% | 11 | 11 | 255 | 34 | 79 / 2 | 100 |
+| 9 x 14 | 285 | 65% | 11 | 11 | 323 | 76 | 30 / 1 | 80 |
+
+A one-story small-town building costs **as much as a downtown tower** (776 triangles against 738 in the middle), because you stand next to it.
+
+**All 1,834 outdoor buildings:** triangles 198 / 584 / 1,535. Draws 3 / 8 / 17. Images 3 / 8 / 16. Detail 14 / 33 / 79 pixels a metre. Swap 80 / 140 / 250 m.
+
+### Images
+
+- Up close, mostly 256 or 128 square; only 1% are 512. The middle image is 11 kB. Far ones are 64 or 32 square, about 2 kB.
+- A wall image repeats every 1 to 6 m on houses and shops, and every 6 to 20 m on towers.
+- One 120 m block of 12 small-town buildings uses images 192 times but holds only **31**, in 0.8 MB, with 9,858 triangles. A neighborhood block: 12 buildings, 69 images, 1.4 MB. A downtown block: 5 buildings, 23 images, 0.6 MB.
+
+### Modeled or painted
+
+- **Modeled:** the outline, the roof, porches, steps, shop recesses, and what you can touch.
+- **Painted:** bricks, trims, and nearly all upper windows. Above 5 m only 1 to 3% of wall area steps in or out. One downtown wall triangle up there covers about 39 square metres.
+- This comes from the shapes; the images were not looked at. [I]
+
+### Light, day and night
+
+- Each corner of the mesh holds two colors, one for day and one for night; the game blends them. 1,816 of 1,834 buildings have both. Almost none hold what a live light would need, so the light is all in the paint.
+- Night is about 60% darker on average. In one building the darkest tenth is about 0.05 and the brightest 0.62 by day (0 is black, 1 is full). That spread, dark under eaves and bright on fronts, is most of the richness. [I]
+- **Night windows** are separate thin meshes switched on by the clock, mostly 20:00 to 06:00. There are 147, about 148 triangles and one image each, seen to about 450 m. One mesh of 638 triangles, 387 m wide, lights a whole small town.
+
+### Far versions
+
+- 78% have one: 22 / 86 / 260 triangles, 1 / 3 / 6 images, about 2.5 pixels a metre. That is about 14% of the near triangles.
+- One for each building, never merged. They stay in view to 400 to 1,500 m.
+
+### Rooms
+
+- A shop-sized room is 862 triangles in the middle, 8 images. Furniture is separate, about 160 triangles a piece, and shown only within 30 m. One small-town diner: 200 triangles of room, 1,428 of furniture.
+
+### Roads, curbs and crosswalks
+
+- A road piece is 95 to 240 m long and about 130 to 210 triangles, with 2 to 5 images: 5 or 6 triangles for each 100 square metres.
+- Asphalt and lane lines are one 512 image repeating every 5 to 8 m. Sidewalks use one of 128 or 256, repeating every 4 to 6 m.
+- The curb is a real step, **0.17 m** in cities and 0.15 m in the town. **No curb ramps.**
+- **The crosswalk is part of the road.** One 512 x 256 image serves 285 road pieces in every city. The road mesh is cut to a strip about 5 m deep, and that strip wears the crosswalk image. Of 3,491 stripe triangles, 95% have no other surface over or under them, so nothing can flicker or clip.
+- Far roads are about 31 triangles, drop the curb, and take over at 120 to 150 m.
+
+### People and cars
+
+A plain table sets the most allowed for each kind of area, every two hours. Business: 3 people at night, 20 at peak; 9 to 18 cars. Homes: 8 to 18 people, 12 to 15 cars. Countryside: 2 to 5 people, 6 to 9 cars.
+
+## The same buildings in the 2021 remake
+
+- **9 of the 16 are unchanged**, triangle for triangle, with the same draws.
+- **7 got a heavier near model**, with the old one kept as the next step out. Five of those grew 4 to 9 times (738 to 3,752; 808 to 7,432). The other two went from 199 to 773 and from 464 to 580.
+- **Images were the real cost.** The old middle image is 11 kB. The common new ones are 172 kB, 696 kB and 1.4 MB unpacked, and most colors gained extra images for bumps and shine. The outdoor set is about 16,600 images, 9.5 GB unpacked.
+- The lesson: 584 triangles still served in 2021. They spent on images and light first.
+- The other 19 could not be read reliably and are left out.
+
+## GTA III, for scale
+
+508 buildings: 135 / 476 / 1,677 triangles, 9 images, mostly 64 and 128 square, 22 pixels a metre. One set of baked light, no night set. Far versions about 31 triangles, seen to 600 to 2,000 m. San Andreas added little shape in three years. It added detail in its images and a second set of light.
+
+## GTA IV: how blocks fold up
+
+- **Three steps.** The near piece shows to about 100 m (building-sized ones 50 / 100 / 210). The far piece shows to 550 or 700 m. Then one piece stands for many, to 3,000 m.
+- That last piece directly replaces **7** far ones in the middle case and 37 in the high tenth. It is about 230 m wide. 299 of them carry the skyline.
+- A piece folds into its parent only when all its children do, so there is never a gap or a double. [I, from the links]
+- Things under 3 m wide go at about 40 m. Cars lose fine detail at 20 m and drop to the plainest at 80 m; people at 15 m.
+- **People and cars** are capped by area and hour, with a separate cap for people standing at something (a stall, a bench) and for parked cars. Busiest areas: 65 walking, 30 to 50 at something, 20 to 25 cars. Industrial: 5 to 10 walking, 6 to 10 cars.
+- Its curbs, ramps and crosswalks are in locked files. Not measured.
+
+## GTA V: how it stays smooth
+
+- **[P]** One frame, 2015 study: 4,155 draws and 1,113 images. About 1,900 draws are the scene and 1,000 its shadows. A far district is one draw; far hills are one draw of 2,500 triangles. [Study](https://www.adriancourreges.com/blog/2015/11/02/gta-v-graphics-study/)
+- **[P]** Far lights are small glowing squares drawn all together. Swaps are hidden by a dotted cross-fade. Grass stops at a set distance.
+- **[W]** Curbs are about 0.15 m. Corner ramps are cut into the sidewalk, with a yellow bumpy pad. The sidewalk stays one sheet, with scored bands around the ramp. Stripes start at the ramp, with the stop line behind them. Painted lines are worn, and patches and cracks do much of the work.
+- **[W]** A street view holds only 5 to 10 people and 5 to 8 cars. Haze turns anything a few blocks off pale blue, which hides the simple shapes.
+- **One street in both editions was not compared.** No two recordings show the same spot, and Legacy is not installed.
+
+## Red Dead 1 and 2: small towns and open country
+
+Both are locked, so this is lighter evidence.
+
+- **[W]** The town is small and the land does the work: low buildings along a wide dirt street, then scrub, with hills behind.
+- **[W]** Bushes and grass are thick near the player and thin out fast. Farther off the ground is one flat color with a few tall plants standing up from it, and the hills are plain shapes in blue haze.
+- **[W]** Seen from the air at night, a town in the second game is almost only its lights. The buildings are black.
+- **[P]** The second game bakes its lamplight into one top-down image of the world. Most fixed lamps have baked shadows and make live ones only when the player is near. Four sun-shadow steps share one 1,024 x 4,096 image at medium settings. [Study](https://imgeself.github.io/posts/2020-06-19-graphics-study-rdr2)
+- That study says nothing about trees, far land, draws or town buildings.
+
+## New Vegas: the open-country numbers we could measure
+
+- **Full detail is only 292 m square**, a 5 x 5 patch of 58.5 m squares around the player. Everything past it is merged.
+- **Far buildings:** each 234 m square is **one mesh, one draw, one shared image**, 840 / 4,990 / 11,793 triangles. 295 squares cover the land; empty ones have none.
+- **Far land:** also one draw a square, about 3,700 triangles, at four sizes: 234, 468, 936 and 1,872 m across. The triangle count stays level while the square doubles, so cost barely grows with distance.
+- **Near is not cheap.** In an 80 m circle at 28 settlements: 389 things, 514 draws and 489,000 triangles in the middle case, before hiding what is out of view. The heaviest reaches 1.3 million. San Andreas is the better model up close, this one far away.
+- The same circle in open land: 231 things, 283 draws, 296,000 triangles. Rocks and plants are most of it. [I]
+
+## Streets in BeamNG
+
+- Lines and crosswalks are strips laid **over** the road by the engine. One map has 12,731 strips, 5,674 of them lines, and 175 crosswalks. So both ways work; only San Andreas's cannot clip.
+- Buildings are heavier: 108 / 2,668 / 5,860 triangles, 61 files on one map. One steps down 2,744, 1,408, 390, 126.
+- No curb ramp was found by name. Its sidewalks were not measured.
+
+## A low-poly town today: Schedule I
+
+- The middle mesh is 65 triangles. The second level of detail keeps about half, the third about a quarter.
+- The town holds about 62,800 drawable pieces and 10,500 groups with levels of detail. Many small pieces is its cost.
+- One house is 88,285 triangles and 23 draws up close. A cheap look does not guarantee cheap models, so our build script should refuse one over budget.
+
+## Easy Delivery Co.: one surface a building, shipped
+
+The closest match to our rule 5.
+
+- It has a set of 20 town buildings: 175 to 1,587 triangles, **508 in the middle**. **Every one is a single surface.**
+- Its shared images are mostly 64, 128 and 256 square.
+- A road piece is about 114 triangles. No mesh is named as a curb, sidewalk or crossing.
+- An outdoor area still holds 4,300 to 7,600 drawable pieces. The props are the cost, not the buildings.
+
+## Left 4 Dead 2: a rural mill town
+
+- The whole town map is about **48,000 triangles** of ground and buildings, with about 400 materials. Props come on top and were not counted in triangles.
+- About 1,720 props of 275 kinds. Half fade out, at 18 / 46 / 78 m.
+- Shade is baked into images laid over the walls, one sample every 1.2 to 1.5 m, in under 5 MB for the map. Coarse baked shade is enough outdoors.
+
+## Just Cause 2 and Batman: Arkham City
+
+- **Just Cause 2** ships up to four levels for a model. By file size the second is about half the first, the third a third, the fourth a fifth.
+- **Arkham City** cuts its streets into 648 files, 0.75 MB in the middle. **112 of them are only far versions**, so a district's far version loads without the district. Baked light takes 656 MB, against 1,367 MB for its main images.
+- Cop Bastard was opened too. It is closed arenas, not a city, so it is left out.
+
+## Against our rule 5 and budgets
+
+Compared with MODELLING.md at 702a76676. Its closed-building and far rows were already changed today from the first of these numbers: 300 became about 600, and far versions went from only the heaviest buildings to nearly every one.
+
+| Ours | Verdict | Why |
+|---|---|---|
+| Closed building about 600 | **Right** | Theirs 584. Let a corner or landmark in town reach 1,500: the three biggest small-town ones are 1,248 to 1,595. |
+| Tower 1,000 | **Right** | 13 downtown: 199 to 2,285, middle 738. |
+| 1 or 2 surfaces | **Right for us, stricter than theirs** | San Andreas used 8. Easy Delivery Co. ships town buildings in 1. To match San Andreas's detail in 1 or 2, one surface must reach many shared tiles. |
+| Shop with rooms 2,500 | **Right** | About 600 outside, 860 of room, 1,000 of furniture. [I, a sum] |
+| Rooms hidden past about 40 m | **Right; furniture sooner** | Theirs went at 30 m. |
+| Far version about 100, on nearly every building | **Right** | Theirs 86, on 78%. |
+| "San Andreas swapped at 140 m" | **Wrong for a town** | 140 is the middle of everything. Small town 80 to 100, homes 60 to 100, downtown 120 to 220. |
+| Merged block 2,500 | **Right, but give it a size** | New Vegas spent about 5,000 on a 234 m square, four of our blocks. Say 2,500 for a square of about 120 m. |
+| One 512 image for a building | **Wrong if it covers the walls** | Wrapped round 50 m of wall it gives 10 pixels a metre; theirs gave 33, and 27 to 95 in town. Keep it for the front, sign and windows. Tile the walls, as rule 5 now says. |
+| "Paint shade, never sunlight" | **Right** | They painted sunlight because they had no live sun. |
+
+## What to do, in order
+
+1. **Swap Oxgate's buildings at 90 m** and towers at 150 m. One number to change, one to measure.
+2. **A shared wall set for the town**, about 30 small tiles, that one surface can pick from face by face. This is the piece that makes 1 or 2 surfaces look like 8. Untested in our game.
+3. **Shade in the mesh corners**: dark under eaves, in recesses and at the ground.
+4. **Night windows on one thin mesh a block**, switched by the clock, seen farther than the buildings.
+5. **Merge far buildings by map square**, about 230 m, from the far versions only, starting past about 550 m.
+6. **Crosswalks in the ground surface**, never a layer above it.
+7. **People and cars from a table**, by kind of area and hour. Small town: about 10 to 20 people and 10 to 15 cars. [I]
+
+## Not checked
+
+- Nothing here was tried in our game. No frame was timed.
+- Draws in one frame of San Andreas, GTA III, GTA IV or New Vegas. The counts above are what is there, not what a camera sees.
+- One street in both GTA V editions. It needs Legacy installed, or the same corner recorded in both.
+- Curb ramp sizes in GTA IV and V, by number.
+- Far land and trees in both Red Deads.
+- Triangles in Just Cause 2 and Arkham City, and prop triangles in Left 4 Dead 2.
+- How Easy Delivery Co. lays out the image on its one-surface buildings.
