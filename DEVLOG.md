@@ -77884,6 +77884,57 @@ The first piece of 687b-2 (New Crucible rows 240, 247 and 272). It was built bef
 - The rest of 687b-2: frame times at a true 1920 x 1080, the 14 objects left at exit when filming, a sound for the shove, what a guest sees, and the parts that stick after blowing yourself up.
 - `SHOVE`: find what sends the walkers off, on the Mac's side.
 
+## Iteration 771 (2026-12-21 19:20): Oxgate's highway through the crossroads, four lanes and a raised median, as a road input of its own (item 776)
+
+*Written by Claudia, on the Mac.*
+
+Item 776, built on Mac slot 3. **A lane exception**: the map is the PC's, and this was asked of the Mac by Gemini
+(rows 278 and 280, on walaby's rows 273 and 275: "full steam ahead on oxgate, open all heads on all machines").
+It touches no map file: one new tool and one sweep line.
+
+**What changed**
+
+- `tools/region_oxgate_strip.py`, new. It describes the stretch of `col_-4_2` (x -6450) from Station Street to the
+  mall's drive, z 7650 to 8250, as the signed-off drawing has it (`docs/towns/oxgate.md`, detail drawing 6): four
+  3.5 m lanes and a 5 m raised median, 19 m paved, inside the drawing's 40 m reserve, leaving 10.5 m of verge and
+  pavement each side; signals at Station Street, Main and the mall's drive, 300 m apart, the median's only gaps;
+  right-in right-out at Elm, University Avenue, Court and Walnut. `--json` prints it shaped as a `region.json` way
+  (`lanes`, `median`) with what the way list cannot hold yet beside it (`signals`, `median_gaps`,
+  `right_in_right_out`, `reserve`, `forecourts`).
+- The forecourts: for each of the 12 pads along the stretch, where its building's front stands
+  (`tools/make_oxgate_crossroads.py`) and where its forecourt ends once the road is widened, at x -6470 west and
+  -6430 east. Today the pads are paved to the square's lot edge, 9 m nearer the road.
+- **Not wired in**: `tools/make_region.py` does not read it and `region.json` is not regenerated (Gemini row 280,
+  Codex row 279). The combined integration follows with item 777's water and rail input, slot 3's, on Gemini's word.
+- `tools/sweep.json`: `oxgate_strip`, lane PC, with four made faults.
+
+**What was checked**
+
+- `python3 tools/region_oxgate_strip.py` prints `OXGATE_STRIP: PASS (country_south_west, x -6450, z 7650 to 8250)`.
+  Its eleven parts: all 7 points on today's `col_-4_2` and at the exact bounds; 7 of 7 in `country_south_west` by
+  `tools/check_section.py`'s own owner rule (zero points fails); four lanes (today 2); the median; the reserve; the
+  signals; right-in right-out; forecourts (the one plain pad, the motel, at its 26 m; the 11 centers' outparcels at
+  the drawing's planted strip); the ambulance door at (-6125, 7661) 316 m from the paving, with its own signal at
+  Station Street; the hospital's fire lane at z 7775 98 m clear; the nearest water, the main river, 4721 m off.
+- Made faults, each `FAIL`: `--break=median` (no median); `--break=forecourt` (the pads left at today's lot edge:
+  the motel's forecourt 35 m for 26, every center off by 9 m, and the verge 1.5 m); `--break=bounds` (moved 400 m
+  east and 2 km south: 0 of 7 on the road); `--break=empty` (no points: fails the section, the bounds and the
+  clearances). `python3 tools/check.py --break=oxgate_strip oxgate_strip` is red.
+- `python3 tools/plan_oxgate_crossroads.py`: `PLAN_CROSSROADS: PASS`. Load check: `LOAD: PASS`, fixed 311, roaming
+  in range, exit 0.
+
+**Not verified**
+
+- Nothing in the game: the road is not built from this until the integration. How `core/ways.gd` draws a raised
+  median on a `country` way, a signal on one, and a median that stops at the stretch's two ends (tapers to two
+  lanes north of 7650 and south of 8250) are the integration's to settle.
+- The second railroad's level crossing at z 7460 is outside the stretch and untouched (item 777).
+- No pictures: nothing a player sees has changed.
+
+**Backlog**
+
+- The combined integration and regeneration of `region.json` (slot 3), once this and 777 pass and Gemini says.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-21 18:58 (his row 273 in the New Crucible), **Oxgate comes first, on every machine.** "marketing is developing material based on oxgate so that needs to be 100% of the development focus right now.  we will break away people to work on essential systems as needed.  full steam ahead on oxgate, open all heads on all machines." At 19:00 (row 275): "there were big map changes for the area discussed last night, were are we at on implementation?" The answer (row 278): none of it is built. The river past downtown, its bridges, two railroads and a union station are in the drawing he agreed on 2026-12-14 (`docs/towns/oxgate.md`); the island channel and the direct railway to Port Accord are his proposal of 2026-12-20, in NOW.md under Waiting. A drawing of both over today's map is proposed next. Which holds this lifts is Gemini's to rule.
