@@ -59,6 +59,18 @@ L.FONT.update({" ": "00000 " * 7, "b": "10000 10000 10110 11001 10001 10001 1111
                "a": "00000 00000 01110 00001 01111 10001 01111", "e": "00000 00000 01110 10001 11111 10000 01110"})
 
 
+# small houses: today's beside the paintings, then the swap to the far copy, all on the same street
+HOUSES = {      # name: (today's model, paintings, how far back it stands, the eye, what it looks at, field of view)
+    "duplex": ("mill_glebe_duplex", ("", "_b", "_c"), 8.0, (-4.5, 1.7, 7.0), (0.4, 2.7, -4.0), 62),
+}
+for n, (today, tails, back, eye, at, fov) in HOUSES.items():
+    P, near, wide = today + "_painted", (32.0, 1.7, 130.0), 9.0
+    SETS[n] = (P + "_look.png", back, [(today, "now", eye, at, fov)] + [(P + t, "painted" + t.replace("_", " "), eye, at, fov) for t in tails])
+    SETS[n + "_far"] = (P + "_far_look.png", back, [
+        (today, "now 140 m", near, (0, 3, -back), wide), (P, "painted near 140 m", near, (0, 3, -back), wide),
+        (P + "_far", "painted far 140 m", near, (0, 3, -back), wide), (P + "_far", "painted far 40 m", (-16.0, 1.7, 26.0), (0, 3, -back), 24)])
+
+
 def picture(out, back, views):
     L.W, L.H = 800, 450
     oc.reset()
