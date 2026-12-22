@@ -79,6 +79,7 @@ def window(along, at, out, mid, width, sill, head, hole=True, muntins=1, frame="
     yc, h = (sill + head) / 2, head - sill
     face = at + out * (T / 2)
     g = at if hole else face + out * 0.01
+    gs = 0.075 if hole else 0.03                     # the sash stands proud of the glass
 
     def put(u, y, d, su, sy, sd, mat):
         if along == "x":
@@ -86,7 +87,7 @@ def window(along, at, out, mid, width, sill, head, hole=True, muntins=1, frame="
         else:
             b.box((d, y, u), (sd, sy, su), mat)
 
-    put(mid, yc, g, width, h, 0.04, m["glass"])
+    put(mid, yc, g, width, h, 0.12 if hole else 0.04, m["glass"])                 # thicker than its solid, so the picture shows glass
     if hole:
         if along == "x":
             b.hit((mid, yc, at), (width, h, 0.10))
@@ -96,9 +97,9 @@ def window(along, at, out, mid, width, sill, head, hole=True, muntins=1, frame="
     put(mid, head + 0.07, face + out * 0.03, width + 0.26, 0.14, 0.07, m[frame])
     for s in (-1, 1):
         put(mid + s * (width / 2 + 0.05), yc, face + out * 0.025, 0.10, h, 0.05, m[frame])
-    put(mid, yc + h * 0.06, g + out * 0.03, width, 0.06, 0.04, m["sash"])          # meeting rail
+    put(mid, yc + h * 0.06, g + out * gs, width, 0.06, 0.04, m["sash"])          # meeting rail
     for k in range(1, muntins + 1):                                               # upper sash bars
-        put(mid - width / 2 + k * width / (muntins + 1), yc + h * 0.28, g + out * 0.03, 0.035, h * 0.44, 0.035, m["sash"])
+        put(mid - width / 2 + k * width / (muntins + 1), yc + h * 0.28, g + out * gs, 0.035, h * 0.44, 0.035, m["sash"])
 
 
 def door_frame(along, at, out, mid, width, bottom, head, mat):
@@ -219,11 +220,11 @@ b.box((bx, (FY + 0.55) / 2 - 0.3, BAY_Z), (BD, FY + 0.55 + 0.6, BW + 0.3), m["br
 b.box((bx - 0.02, FY + 0.58, BAY_Z), (BD + 0.08, 0.07, BW + 0.38), m["concrete"])
 for zz in (BAY_Z - BW / 2 - 0.06, BAY_Z + BW / 2 + 0.06):
     b.box((bx, (FY + 0.62 + GH) / 2, zz), (BD, GH - FY - 0.62, 0.12), m["trim"])
-b.box((W - BD + 0.03, (FY + 0.62 + GH) / 2, BAY_Z), (0.04, GH - FY - 0.62, BW), m["glass"])
+b.box((W - BD + 0.07, (FY + 0.62 + GH) / 2, BAY_Z), (0.12, GH - FY - 0.62, BW), m["glass"])
 for zz in (-0.55, 0.0, 0.55):
     b.box((W - BD + 0.02, (FY + 0.62 + GH) / 2, BAY_Z + zz), (0.06, GH - FY - 0.62, 0.07), m["sash"])
 b.box((W - BD + 0.04, GH - 0.45, BAY_Z), (0.06, 0.05, BW), m["sash"])
-b.hit((bx, (FY + GH) / 2, BAY_Z), (BD, GH - FY, BW))
+b.hit((W - BD + 0.07, (FY + 0.62 + GH) / 2, BAY_Z), (0.10, GH - FY - 0.62, BW))
 b.box((bx + 0.12, FY + 0.55, BAY_Z), (BD - 0.1, 0.06, BW), m["wood"])                   # window seat board
 b.slab([(W - BD - 0.18, BAY_Z - BW / 2 - 0.25), (W, BAY_Z - BW / 2 - 0.25), (W, BAY_Z + BW / 2 + 0.25), (W - BD - 0.18, BAY_Z + BW / 2 + 0.25)],
        GH + 0.12, GH + 0.7, m["roof"], bottom_y=[GH + 0.12, GH + 0.55, GH + 0.55, GH + 0.12], top_y=[GH + 0.2, GH + 0.63, GH + 0.63, GH + 0.2])
