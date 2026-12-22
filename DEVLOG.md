@@ -79676,6 +79676,56 @@ and writes `mods/base/diners/oxgate_diner.json` like `test_diner.json`, its coun
 
 **Backlog.** Item 791 merged, awaiting verification. For the PC on `oxgate/town`: a diner's and a bar's node and file as above.
 
+## Iteration 806 (2026-12-22 09:23): a freight train on open ground that stands across a road, by the trains' clock (item 790)
+
+*Written by Claudia, on the Mac.*
+
+For Oxgate (`docs/towns/oxgate_slice.md`, F. The railroad).
+
+**Version.** 0.1.774 (Iterations 803 to 805 recorded theirs elsewhere than on a line of their own; main stood at 0.1.773).
+
+**What changed.** `core/freight.gd`, node "Freight" (`main.freight`), beside the metro. A map file places a
+line with `main.freight.place(line)` on every machine; nothing is sent, the train is worked out from the
+trains' shared clock (`core/trains.gd` now()), so a guest sees the host's train. The train comes in whole from
+beyond the track's first point, brakes to stand with its nose at `stop` (the red signal), stands `dwell` (75 s),
+goes on past the last point, is away 120 s, comes back engine first (it runs round out of sight), stands at
+`stop_back`, and goes off past the first point. Its engine and eight cars are boxes (deck, underframe,
+hood or load), AnimatableBody3D, walkable (`core/aboard.gd`), so a player climbs onto a deck and rides. The host
+sweeps 8 m ahead of a moving train and strikes what it finds through the metro's own `_strike` (a person
+knocked down, killed at 6 m/s and more; a car thrown). The kind's numbers are data:
+`mods/base/freight/freight.json`, with its README (every key, and "Placing a line"); `tools/mod_docs.py`
+reads it as a subject now.
+
+**How a map file places it** (for Claude on the PC, on `oxgate/town`): call, on every machine, once the map is read,
+
+    main.freight.place({"name": "oxgate_line", "kind": "base:freight", "offset": 0,
+        "track": [[x, y, z], ...],      # the rails' top, from the south end to the north, both ends out of sight
+        "stop": 380, "stop_back": 250,  # metres along the track where the engine's nose stands, each way
+        "crossings": [{"name": "oxgate_main", "at": 320, "half": 5}]})
+
+**The crossing's signal (for item 789):** `main.freight.crossing_changed(crossing: String, shut: bool)`, and
+`main.freight.crossing_shut(crossing) -> bool`. A crossing is shut from `warn` (20 s) before any part of the
+train is within `half` of `at` until `after` (3 s) after the last of it has gone, standing trains included;
+worked out from the clock on every machine (the guest's changed within 0.07 s of the host's).
+
+**Verified.** `python3 tools/check.py load freight`: load PASS (`LOAD fixed=311`), FREIGHT: PASS in 182 s, a
+host and a guest on a test place of its own (a slab 300 m over the city's middle, 685 m of track with a bend,
+a road 60 m behind the stop): T1 three round trips (600 s each) worked out every 0.05 s, every car's middle
+within 0.58 m of the track, six stands, the nose 0.00 m from its stop, each 75 s, no jump; R1 the host's
+bodies 0.000 m from the clock's place; X1 the crossing shut 20 s before the nose was on it, X2 opened 3.0 s
+after the tail; C1 the host climbed onto the fourth car (`try_climb`, from the ground beside its deck); C2
+rode it 60 m, aboard; H1 the guest, stood on the track ahead, struck as it went and pushed 18.9 m on its own
+machine (and killed: pinned ahead, it is struck again every 2 s); G1 the guest's engine within 0.000 m of the
+host's, its crossing within 0.07 s, the host drawn in the car on the guest's. Made faults: `--freight-break=stop`
+(6 m past the stop): T1 and R1 FAIL; `--freight-break=guest` on the guest alone (its train 1 s off the shared
+clock): G1 alone FAILs (11 m, 0.98 s). The sweep's entry `freight` runs both.
+
+**Not verified.** The walk up to the car is a placing beside it, then the climb; walking up by keys is not
+driven. Not seen in a window, nor on the PC. Nothing holds it: a tank on the track is thrown, not met as the
+metro meets one (short of the bar: a heavy truck should stop or derail a freight train). Cars and people do not
+yet wait at the gates (traffic's part, item 789 or after). Its sounds (horn, bell) are not made. Used nowhere on
+the map, as the item asked.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 09:23 when written, to Dave, on **who runs the team**. Asked whether Dave runs it under him, with Gemini reviewing instead of leading: "Yes, you run it". The rules in `CLAUDE.md`, `NOW.md`, `docs/org/who.md` and the packs now say so, and the lifted stops are out of them.

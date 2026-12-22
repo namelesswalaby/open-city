@@ -42,6 +42,8 @@ BASE = "mods/base"
 # readers: the scripts that read the subject's files (globs from the project's root).
 # names: keys that are names a modder picks, not keys of the format.
 SUBJECTS = [
+	{"name": "freight", "readme": f"{BASE}/freight/README.md", "files": [f"{BASE}/freight/*.json"],
+	 "readers": ["core/freight.gd", "core/trains.gd"]},
 	{"name": "weather", "readme": f"{BASE}/weather/README.md", "files": [f"{BASE}/weather/*.json"],
 	 "readers": ["core/weather.gd", "core/weather_sound.gd", "core/lightning.gd", "core/bolt_look.gd",
 				 "core/haze.gd", "core/daylight.gd", "core/look.gd", "core/rain_*.gd", "core/*.gd"],

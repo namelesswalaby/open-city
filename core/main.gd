@@ -74,6 +74,7 @@ var haze: Haze                   # the haze thins and opens out with the eye's h
 var combat: Combat               # health, damage, weapons; see core/combat.gd
 var radio: Radio                 # car radios; see core/radio.gd
 var trains: Node                 # trains on the map's lines; see core/trains.gd
+var freight: Node                # freight trains a map file places on open ground; see core/freight.gd
 var barks: Node                  # lines people say unasked, over the head, on every machine in earshot (core/barks.gd; docs/people.md Job 7)
 var flybys: Node                 # planes overhead, flown by a pilot that sees ahead; see core/flybys.gd (item 300)
 var purse_loss: Node             # core/purse_loss.gd: a death drops the purse's share, an arrest gives it to the police (item 497)
@@ -202,6 +203,9 @@ func _ready() -> void:
 	trains = load("res://core/trains.gd").new()      # trains on the map's lines, by the clock (core/trains.gd; the metro's L5)
 	add_child(trains)
 	trains.setup(self)
+	freight = load("res://core/freight.gd").new()     # freight trains on open ground, by the trains' clock (core/freight.gd; item 790)
+	add_child(freight)
+	freight.setup(self)
 	barks = load("res://core/barks.gd").new()        # barks over the head (core/barks.gd; docs/people.md Job 7): the same node on every machine
 	barks.name = "Barks"
 	add_child(barks)
@@ -428,7 +432,7 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--mode="):
 			start_mode = arg.get_slice("=", 1)
-		elif arg == "--skatenet" or arg == "--comeback" or arg == "--districtlook" or arg == "--dress" or arg == "--bugreport" or arg == "--world" or arg == "--home" or arg == "--homelife" or arg == "--deathhang" or arg == "--watchdog" or arg == "--lagrec" or arg == "--lagrecaboard" or arg == "--homesmap" or arg.begins_with("--trylist") or arg == "--homedoor" or arg == "--shophours" or arg == "--wardrobe" or arg == "--fitting" or arg == "--bedchest" or arg == "--stairbed" or arg == "--berth" or arg == "--sluice" or arg == "--milldrive" or arg == "--quarrydrive" or arg == "--troll" or arg == "--houseboat" or arg == "--mod" or arg == "--words" or arg.begins_with("--drivehud") or arg.begins_with("--hudbars") or arg.begins_with("--weathers") or arg.begins_with("--hudfocus") or arg.begins_with("--weaponsfit") or arg.begins_with("--photo"):
+		elif arg == "--skatenet" or arg == "--comeback" or arg == "--districtlook" or arg == "--dress" or arg == "--bugreport" or arg == "--world" or arg == "--home" or arg == "--homelife" or arg == "--deathhang" or arg == "--watchdog" or arg == "--lagrec" or arg == "--lagrecaboard" or arg == "--homesmap" or arg.begins_with("--trylist") or arg == "--homedoor" or arg == "--shophours" or arg == "--wardrobe" or arg == "--fitting" or arg == "--bedchest" or arg == "--stairbed" or arg == "--berth" or arg == "--sluice" or arg == "--milldrive" or arg == "--quarrydrive" or arg == "--troll" or arg == "--houseboat" or arg == "--freight" or arg == "--mod" or arg == "--words" or arg.begins_with("--drivehud") or arg.begins_with("--hudbars") or arg.begins_with("--weathers") or arg.begins_with("--hudfocus") or arg.begins_with("--weaponsfit") or arg.begins_with("--photo"):
 			Net.no_capture = true      # (as for the tools in the line below)
 		elif arg.begins_with("--popin") or arg == "--talk" or arg == "--longdrive" or arg == "--tour" or arg == "--stepover" or arg.begins_with("--clothes") or arg == "--mapshots" or arg == "--closeten" or arg == "--squarejoins" or arg == "--roam":
 			Net.no_capture = true      # (as for the tools in the line below)
@@ -1958,6 +1962,11 @@ func _ready() -> void:
 			stairbed_tool.name = "StairBedCheck"     # (the same path on both machines: the guest reports to it)
 			add_child(stairbed_tool)
 			stairbed_tool.run(self)
+		elif arg == "--freight":         # check, both halves (host and guest): item 790, a freight train on open ground that stops across a road (tools/freight.gd; core/freight.gd)
+			var freight_tool: Node = load("res://tools/freight.gd").new()
+			freight_tool.name = "FreightCheck"       # (the same path on both machines: the guest reports to it)
+			add_child(freight_tool)
+			freight_tool.run(self)
 		elif arg == "--houseboat":       # check, both halves (host and guest): player homes H10, the houseboat that moves (tools/houseboat.gd; core/home_hull.gd)
 			var houseboat_tool: Node = load("res://tools/houseboat.gd").new()
 			houseboat_tool.name = "HouseboatCheck"   # (the same path on both machines: the guest reports to it)
