@@ -15,9 +15,11 @@ extends Node
 ## --farcar-break=keep (core/far_car.gd): the far mesh is kept whatever happens: FC2 to FC5 must FAIL.
 ## --farcar-break=nohurt: the host never hurts the car (FC5 must FAIL, on the host and the guest:
 ## a car at full health is no proof that hurt drops the far mesh).
-## FC7: cars of one model in one paint share one mesh, and no frame spends more than MELT_MOST melting one.
+## FC7: two cars of one model in one paint share one mesh, one with another finish has its own, and no frame spends
+##      more than MELT_MOST on far meshes (listing the parts, melting and making the mesh together).
 ## --farcar-break=blank: one car's far mesh is not shown (FC1 must FAIL).
 ## --farcar-break=alone: each car melts its own, all at once, as before Windows 695 (FC7 must FAIL).
+## --farcar-break=finish: the shared name leaves out how rough and how metal the parts are (FC7 must FAIL).
 ## --farcar-break=apart: each part ends by its own distance instead (FC1 must FAIL).
 ## --farcar-kind=pickup: only cars whose id holds that word.
 ## FC1 holds every standing sedan to it: all of them must take the far mesh, not half.
@@ -26,7 +28,7 @@ const FarCar := preload("res://core/far_car.gd")
 
 const HURT_AFTER := 25.0         # guest: seconds after it joins that the host hurts every standing car
 const SETTLE := 10.0             # FC1: seconds every standing sedan is given to take its far mesh
-const MELT_MOST := 3000          # microseconds: MELT_USEC and the one part that runs over it
+const MELT_MOST := 3000          # microseconds: MELT_USEC and the one step that runs over it
 static var NO_HURT := "--farcar-break=nohurt" in OS.get_cmdline_user_args()
 
 var main: Node
@@ -67,13 +69,10 @@ func run(m: Node) -> void:
 			print("FARCAR FC1: %s at %s did not take its far mesh (spoilt %s, lights %s)" % [v.name, v.global_position.round(), f.spoilt, v.lights_on])
 			continue
 		on += 1
+		if "--farcar-break=blank" in OS.get_cmdline_user_args() and v == cars[-1]:
+			f.far.visible = false
 		if f.parts.is_empty() or not f.far.is_visible_in_tree():      # (every car, not only the one tried below: Codex)
 			bad = "%s has %d parts, its far mesh shown: %s" % [v.name, f.parts.size(), f.far.is_visible_in_tree()]
-		if "--farcar-break=blank" in OS.get_cmdline_user_args() and v == cars[-1]:
-			bad = "" if f.far.visible else bad
-			f.far.visible = false
-			if not f.far.is_visible_in_tree():
-				bad = "%s its far mesh is not shown (made fault)" % v.name
 		var mesh: Mesh = f.far.mesh
 		if mesh.get_surface_count() != 1 or mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX].size() < 24 or f.far.visibility_range_begin != FarCar.FROM:
 			bad = "%s far mesh %d surfaces" % [v.name, mesh.get_surface_count()]
@@ -99,19 +98,26 @@ func run(m: Node) -> void:
 	if car == null:
 		_end("FC1 no car took its far mesh")
 		return
-	# FC7: the melting
-	var twin = FarCar.new(car)
-	var frames := 0
-	while twin.far == null and frames < 600:
-		twin._build()
-		frames += 1
-		await get_tree().process_frame
-	var one: bool = twin.far != null and twin.far.mesh == car.far_car.far.mesh
-	print("FARCAR FC7: a second car like it shares its mesh: %s, in %d frame(s); the most a frame spent melting: %.1f ms" % [one, frames, FarCar.worst / 1000.0])
-	if not one or frames > 1 or FarCar.worst > MELT_MOST:
-		failed.append("FC7 shared %s, %.1f ms in a frame" % [one, FarCar.worst / 1000.0])
-	if twin.far != null:
-		twin.far.free()
+	# FC7: the melting, on two different cars of one model
+	var other = null
+	for v in cars:
+		if v != car and v.def_id == car.def_id and other == null:
+			other = v
+	if other == null:
+		failed.append("FC7 no second %s to try" % car.def_id)
+	else:
+		var was: Array = _wear(other, car)      # (the second in the first's paint)
+		var a: Mesh = await _melted(car)
+		var b: Mesh = await _melted(other)
+		var changed := _one_finish(other)
+		var c: Mesh = await _melted(other)
+		for w: Array in was:
+			(w[0] as MeshInstance3D).set_surface_override_material(w[1], w[2])
+		var alike: bool = a != null and a == b
+		var apart: bool = changed and c != null and c != a
+		print("FARCAR FC7: %s and %s in one paint share one mesh: %s; with one part's finish changed, its own: %s; the most a frame spent on far meshes, all of it: %.1f ms, on one surface: %.1f ms" % [car.name, other.name, alike, apart, FarCar.worst / 1000.0, FarCar.worst_melt / 1000.0])
+		if not alike or not apart or FarCar.worst > MELT_MOST:
+			failed.append("FC7 shared %s, a changed finish its own %s, %.1f ms in a frame" % [alike, apart, FarCar.worst / 1000.0])
 	# FC2: lit
 	await _hold(car, "lights_on", true, 0.3)      # (held each frame: the host puts a parked car's lamps out itself)
 	_expect("FC2 lights on", car, false)
@@ -149,6 +155,50 @@ func run(m: Node) -> void:
 	await _wait(2.0)
 	_expect("FC5 still hurt later", car, false)
 	_end("")
+
+
+## The far mesh a car would be given now, made by the game's own steps, a frame at a time.
+func _melted(car: Node3D) -> Mesh:
+	var twin = FarCar.new(car)
+	for i in 600:
+		if twin._build():
+			break
+		await get_tree().process_frame
+	if twin.far == null:
+		return null
+	var mesh: Mesh = twin.far.mesh
+	twin.far.free()
+	return mesh
+
+
+## Puts `from`'s materials on `on`, part by part; returns what was there: [part, surface, material].
+func _wear(on: Node, from: Node) -> Array:
+	var was: Array = []
+	var theirs: Dictionary = from.figure.parts
+	for n in on.figure.parts:
+		var mi := on.figure.parts[n] as MeshInstance3D
+		var src := theirs.get(n) as MeshInstance3D
+		if mi == null or mi.mesh == null or src == null:
+			continue
+		for i in mi.mesh.get_surface_count():
+			was.append([mi, i, mi.get_surface_override_material(i)])
+			mi.set_surface_override_material(i, FarCar._material_of(src, i))
+	return was
+
+
+## Makes one seen part half a metal, its paint left alone. False: no part could be.
+func _one_finish(car: Node) -> bool:
+	for n in car.figure.parts.values():
+		var mi := n as MeshInstance3D
+		if mi == null or mi.mesh == null or not mi.is_visible_in_tree() or (mi.visibility_range_end > 0.0 and mi.visibility_range_end < FarCar.FROM):
+			continue
+		var m := FarCar._material_of(mi, 0)
+		if m is ShaderMaterial and m.get_shader_parameter("rough") != null:
+			var d := m.duplicate() as ShaderMaterial
+			d.set_shader_parameter("metal", 0.5 if FarCar._feel_of(m).y < 0.3 else 0.0)
+			mi.set_surface_override_material(0, d)
+			return true
+	return false
 
 
 func _host_for_guest() -> void:

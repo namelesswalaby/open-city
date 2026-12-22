@@ -80685,6 +80685,108 @@ What casts the sun's shadows was counted too, 645 draws: buildings 427, cars 136
 
 **The check changed.** Stricter.
 
+## Windows 697 (2026-12-22 14:34): distant parked cars share a mesh only with their own finish, and the whole job is timed
+
+*Written by Claude, on the PC.*
+
+**What changed.** Codex's asks on Windows 695 and 696 (the sheet's rows 895 and 897).
+
+- Parked cars that share one distant mesh now share it by everything the mesh carries. The shared name left out how much of a metal each part is and rounded how rough it is to a tenth, while the mesh kept both exactly, so two cars alike in paint and different in finish could have worn one finish. Both now come from one answer, to a twentieth.
+- The limit of 1 ms a frame covers the whole job: listing the parts, melting them and making the mesh. Before, only the melting was counted.
+- The check (`tools/far_car.gd`, FC7) uses two different cars of one model in one paint, then changes one part's finish on the second. The first pair must share a mesh and the changed car must have its own. Before, it wrapped the same car twice. The hidden-car fault now hides the car before the real test looks, and has no verdict of its own.
+
+**Verified, on this PC, headless.** `--farcar` PASS: 14 of 14 standing cars take their distant mesh; the most one frame spent on all of it 1.7 ms, against a limit of 3 (the 1 ms, and the one step that runs over it). Made faults, each FAIL for its own reason: `finish` (new: the name leaves the finish out; the changed car shared the first one's mesh), `blank` (FC1), `alone` (each car made its own at once: 6.5 ms). The load check: fixed=311 roaming=77, exit 0.
+
+On a guest joined to a headless host: PASS, 14 of 14, the most 1.4 ms in a frame, the hurt car back to its whole model.
+
+**Not verified.** Frame stalls while driving past many new kinds of car, on a screen. `keep`, `apart` and `nohurt` were not run again.
+
+## Windows 698 (2026-12-22 14:36): a painted building keeps its colour from far off, instead of turning white
+
+*Written by Claude, on the PC.*
+
+**What changed.** From about 200 m out a building is one plain box in its own colour. A painted building's own colour is white, because its picture lies on top of it, so every painted building stood out there as a pure white block. It showed in the pictures of the county building's streets: a cluster of white boxes up at Main Street among grey ones.
+
+- `tools/make_painted_json.py` now works out the average colour of every painted model's picture and lists it in `mods/base/painted.json` ("color"). It fails if a painting placed in a block has none.
+- `core/block_scene.gd` gives the far box that colour. No scene had to be written again, so it holds for Main Street, downtown, the rest of Oxgate and any mod with a `painted.json`. A `far_color` set on the building itself still wins.
+- `tools/oxgate_downtown.gd` has a new line for it, W7, and learned two more things for the next squares: it can climb a flight of steps to a door, and it drives a pickup along any line a square lists (into a garage, a yard, a fire house).
+
+**Verified, on this PC, headless.** The walk over the six county squares failed W7 on four squares before the change, naming buildings at `#ffffff`, and passes after it. The averages agree with a second way of working them out to within 2 parts in 255, all 186 models. The load check: fixed=311 roaming=77, exit 0.
+
+**Not verified.** A picture from far off, before and after, comes with the county building's entry. Paintings on models that are not placed by a block scene do not go through this. The game on a guest: the colour is worked out the same way on each machine and nothing is sent, but it was not run there.
+
+## Windows 699 (2026-12-22 14:38): 698's far colour is taken out again: Main Street's own mend is the one to keep
+
+*Written by Claude, on the PC.*
+
+Windows 698 mended a fault that the design of Main Street had already mended better on its own branch (`oxgate/blocks-trial`, 6573c7ac9): there a painted building's far box wears the average colour of its outside walls alone, and the highway pylons are covered too. Mine averaged the whole picture, roof and all. Two answers to one fault would clash when the branches meet, so 698's is taken out of `core/block_scene.gd`, `tools/make_painted_json.py` and `mods/base/painted.json`, and its check with it.
+
+Until Main Street comes in here, painted buildings on this branch are white boxes from far off again. `tools/oxgate_downtown.gd` keeps its other two new abilities, climbing to a door and driving a listed line.
+
+Still to do when the branches have met: run `tools/make_painted_json.py` once, so that the 74 painted models only this branch has get their colour as well.
+
+## Windows 700 (2026-12-22 14:51): Oxgate's county building, police station and the streets behind them
+
+*Written by Claude, on the PC.*
+
+**What changed.** Piece 3 of downtown: six squares, Third Street to Mill and Court Street to Poplar (`tools/make_oxgate_county.py`, from the signed drawings `tools/plan_oxgate_slice.py` and `tools/plan_oxgate_downtown.py`).
+
+- **The county building** faces the courthouse green, with its lobby open. The jail is behind it, and its garage opens on the alley, where a car can drive in as far as the steel door that stays shut. The 92-space county lot is on Walnut.
+- **The police station** on Court Street at Fifth: an open front desk, visitors' parking, a walled yard with a garage, two patrol cars and a van, and a guard at the gate on Fifth. Behind it is the city impound, with its own gate on Walnut. An arrest in Oxgate now lets you out in front of this station.
+- **Court and Walnut:** 17 shops that live off the county ("Fines & Fees Financing", "Small Claims Antiques", "The Alibi Room"), the white church up its steps, the downtown fire house with an engine in it.
+- **Toward Poplar:** eighteen flats across from the county lot, eight houses and duplexes (16 more homes), and the city's lot beside the railroad.
+- Every building that has a painted model uses it: 106,686 triangles in 686 surfaces as first made, 50,374 in 330 painted.
+
+**A choice to confirm, and easy to undo.** The drawing says "the police station the game already has". This uses the one made for Oxgate since, `oxgate_police_station`, because it is painted and was made for this corner. One line changes it back.
+
+**Verified, on this PC.** The maker's own checks pass, and its six made faults fail. In the game, headless, a person walks into all 31 buildings but the police garage from the pavement and a pickup drives every alley, lot, garage bay and gate (`tools/oxgate_downtown.gd --piece=county`: PASS); made faults `shut`, `path`, `post`, `dark`, `drive` and `gone` each FAIL. `shut` and `path` passed at first, because the made wall was narrower than the flats' three front halls; it is now as wide as the building. The neighbouring squares, `big` and `court`, still PASS. `--gates=map` now also visits this police yard: the guard is there. `--gates=words`, `--wakeplaces` and `check_gates.py` PASS. The load check: fixed=311 roaming=75, exit 0. Picture: `pictures/oxgate_county.png`.
+
+**Left out, and why.** The 16 head-in spaces drawn on Court Street would stand in the traffic lane. Stripes for a crossing in the middle of the block do not show, since the street is drawn over them.
+
+**Not verified.** A guest was not walked round it; an arrest made in Oxgate was not played through, only the list it reads; the frame rate here was not measured. The notice on screen still calls downtown "the Crossroads", the name of the whole district out by the highway.
+
+## Windows 701 (2026-12-22 14:54): a drive with no length no longer passes the walk check
+
+*Written by Claude, on the PC.*
+
+**What changed.** `tools/oxgate_downtown.gd` drives a pickup along every line a square lists: into a garage, a yard, a fire house. Codex pointed out (Crucible 924) that a line with one place in it, or the same place twice, was driven nowhere, met nothing and passed. A line, or an alley, less than 4 m long now fails and says that nobody drives it.
+
+**Verified.** The six county squares PASS with all ten of their drives driven. The new made fault `--break=still`, a drive with no length, FAILS in the three squares that have drives. Headless, on this PC. Nothing in the game itself changed.
+
+**Not verified.** The pieces `big` and `court` were not walked again: they list no drives, and their alleys are far longer than 4 m.
+
+## Windows 702 (2026-12-22 15:11): the pavement round the city's parking lot in Oxgate shows
+
+*Written by Claude, on the PC.*
+
+**What changed.** The square with the city's parking lot, Walnut Street south to Poplar beside the rails, had grass where its pavements and the lot's two ways in should be. They were written in the block all along; the ground stops drawing a square's paint 39 m from its middle unless the square says otherwise. Now it says so (`"paint_reach": 50`), as every square does that lays its own pavement.
+
+`tools/make_oxgate_county.py` has a check for it, "the ground draws all of its paint", and a made fault, `--break=reach`. I found this while photographing the university's squares, which had the same fault; Windows 700's pictures showed it here and I missed it.
+
+**Verified, on this PC.** The maker passes and `--break=reach` fails. The walk over the six county squares: PASS. Seen in the game from Walnut Street: the pavement runs along the lot.
+
+**Not verified.** Any other town's squares that lay their own pavement were not looked at for the same fault.
+
+## Windows 703 (2026-12-22 15:16): Old Main at the head of College Avenue, and the university's row that faces the town
+
+*Written by Claude, on the PC.*
+
+**What changed.** Piece 4 of the slice (`tools/make_oxgate_campus.py`, from the signed drawing `tools/plan_oxgate_university.py`): six squares, Sixth Street to Eleventh, Elm's old line to University Avenue.
+
+- **Old Main** stands on College Avenue's middle, so the avenue runs straight at its clock tower from two blocks south of Main.
+- Beside it the president's house, the chapel, the student union, two lecture halls, a dormitory and the dining hall, each with its name cut on its own blank stone. You can walk into all of them.
+- **No car crosses the campus.** The old streets stop at University Avenue and go on as walks. There are benches, bike racks, lamps and trees.
+- **Tenth to Eleventh:** the second fire house with its engine in the bay, and eight houses let to students.
+- **Sixth Street** runs up the campus's west side and stops at Elm's line; the next row north, the quad, takes it on.
+
+**The cost.** Old Main and the houses are painted. The other eight halls have no painted model yet and stand in plain brick red: 104,538 triangles in 281 surfaces as first made, 61,514 in 178 now. The halls are most of what is left.
+
+**Verified, on this PC.** The maker passes and its seven made faults fail. In the game, headless, a person walks into all nine halls and all eight houses, and a pickup drives the alley, both fire engine bays and the kitchen's bay (`tools/oxgate_downtown.gd --piece=campus`: PASS); made faults `shut`, `path`, `post`, `dark`, `drive` and `still` FAIL. The county's squares still PASS. `check_ways.py`: 54 checks, 0 failed. The load check: fixed=311 roaming=77, exit 0. Looked at in the game: `pictures/oxgate_university_row.png`.
+
+**A check that got looser.** A square can now say that a street stops at one of its corners because the plan stops it there (`metadata/ends`). Only Sixth Street's north end is listed.
+
+**Not verified.** Nothing keeps a car off the walks: the drawing asks for bollards and there is no bollard model. The walk was not run with a guest. The frame rate here was not measured. The Elm walk is half its width until the quad's row lays the other half.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:19 when written, to Dave, asked whether all the walk-in shops on Main should get real glass, after seeing a painted window beside a real one: "Yes, all of them".

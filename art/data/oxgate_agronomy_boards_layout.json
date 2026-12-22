@@ -1,0 +1,5 @@
+{"size": [1024, 128], "pieces": [
+{"name": "green paint", "rect": [8, 112, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "Agronomy Hall sign", "rect": [8, 8, 1008, 84], "wrap": false, "metres": [10.278, 0.86]},
+{"name": "iron paint", "rect": [32, 112, 8, 8], "wrap": false, "metres": [0.08, 0.08]}
+]}
