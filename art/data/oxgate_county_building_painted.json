@@ -1,0 +1,35 @@
+{
+  "bytes": 676392,
+  "triangles_drawn": 830,
+  "surfaces_drawn": 2,
+  "triangles_solid": 588,
+  "vertices_drawn": 1666,
+  "images": [
+    {
+      "size": [
+        1024,
+        2432
+      ],
+      "png_bytes": 569893,
+      "video_memory_rgba8_kb": 12971,
+      "video_memory_bc1_kb": 1621
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_county_building_painted",
+  "file": "mods/base/models/oxgate_county_building_painted.glb",
+  "blender": "5.3.0",
+  "notes": "Oxgate's county building and jail, painted: the 1970s precast office front with sun fins, smoked glass, blank signs and canopy, the walkable lobby with its counter and benches, the shut brick jail with slit windows, its fenced rooftop yard and hoop, and the open sally port with the steel door inside. One role, `painted`, in its own colours: not for a block to tint. The rooms are a part of their own, `inside`. Same solid shape as oxgate_county_building."
+}
