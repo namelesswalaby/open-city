@@ -1328,6 +1328,7 @@ func _drive(main: Node, delta: float) -> void:
 			c["through"] = false
 			c["over"] = false
 			c["box_wait"] = 0.0
+			c.erase("box_hold")
 			c["stopping"] = false
 			c["gave_way_stopping"] = false
 			c["amber_go"] = false
@@ -1500,12 +1501,15 @@ func _drive(main: Node, delta: float) -> void:
 				if shows == "green":
 					c["amber_go"] = false
 				# (A car that was already stopping and has slid a little past the line still stops.)
+				if shows != "green":
+					c.erase("box_hold")           # (item 775: the hold for a busy box lasts only while the light stays green)
 				if nose < (-1.5 if must and was_stopping else 0.0):      # the nose is over the line: what was showing?
+					c.erase("box_hold")
 					c["over"] = true
 					stats["lights_" + shows] += 1
 					if shows == "red":
 						stats["red_runs"] = stats.get("red_runs", []) + ["%s>%s at %.1f m/s, was stopping: %s" % [c["a"], c["b"], speed, c.get("stopping", false)]]
-				elif shows == "green" and not was_stopping and nose > speed * speed / (2.0 * 3.5) + 1.0 and _box_busy(city, c, v, dt):
+				elif shows == "green" and _box_hold_step(c, nose, speed, was_stopping, func() -> bool: return _box_busy(city, c, v, dt)):
 					stop_for = nose            # green, but a car let in on another phase is still moving through the middle: wait at the line
 					waiting = true
 				elif must:
@@ -2481,6 +2485,24 @@ func _car_of(node: Node) -> Dictionary:
 ## and cars of two phases moved within 10 m of the middle at once. One that has passed the middle and leaves by another
 ## arm than mine, BOX_LEAVE_CLEAR out and going away, is off my path. Before, any car moving in the box held a green
 ## car 4 s (one leaving by another arm too: W's front car stood under its green) and then it went whatever was there.
+var box_hold_old := OS.get_cmdline_user_args().has("--box-hold-break")      # item 775, run 3: the old test (skipped while already stopping), for tools/junction_traffic.gd's hold fixture to fail on
+## A car short of its line on green, a car of another phase still moving through the middle (busy: called only when
+## needed). Its own mark, c["box_hold"] (item 775, run 3): set when it starts braking for the busy box, if it still has
+## room to stop; kept while the box stays busy, so it brakes every tick to its line; cleared once the box clears, and
+## then it goes. (The old test was skipped whenever the car was already stopping, so it braked every other tick.)
+func _box_hold_step(c: Dictionary, nose: float, speed: float, was_stopping: bool, busy: Callable) -> bool:
+	if box_hold_old:
+		return not was_stopping and nose > speed * speed / (2.0 * 3.5) + 1.0 and busy.call()
+	var holding: bool = c.get("box_hold", false)
+	if not holding and (was_stopping or nose <= speed * speed / (2.0 * 3.5) + 1.0):
+		return false              # no room to stop for it (or already stopping for something else): carry on as before
+	if busy.call():
+		c["box_hold"] = true
+		return true
+	c.erase("box_hold")
+	return false
+
+
 func _box_busy(city: Node, c: Dictionary, v: Node3D, dt: float) -> bool:
 	if box_old:
 		return false

@@ -81711,6 +81711,46 @@ Run 2 of item 794 (Codex, Crucible row 855, on d5fcecd76): the unplaced `test_br
 
 **Backlog.** Unchanged. Owed for item 833: pixels and pictures of the painted car (street, day and night), a guest run, and a look at the driver's legs.
 
+## Iteration 914 (2026-12-22 15:57): a car on a green keeps braking while another phase is still in the box (item 775) — 0.1.841
+*Written by Claudia, on the Mac.*
+
+Item 775, run 3 (Dave, after Codex 966 and Gemini 967). Run 2's wait at the line on green flickered: the
+test `shows == "green" and not was_stopping and ... and _box_busy(...)` in `mods/base/scripts/ambient.gd`
+braked the car, which set `stopping`, and on the next tick that same flag skipped the test, so the car
+braked on every other tick.
+
+**What changed**
+- `mods/base/scripts/ambient.gd`: the green-and-busy test is now `_box_hold_step`, and the car has a mark of its own,
+  `c["box_hold"]`. The mark is set when the car starts braking for a busy box. The braking-room test applies only then,
+  when the hold starts. While the mark is set and the box is busy, the car brakes to its line on every tick. The mark is
+  cleared when the box clears (the car goes), when the light stops being green, when the car is over its line, or when it
+  moves on to its next road. `--box-hold-break` puts the old test back. Nothing else in the junction changed:
+  `_box_busy`, held-at-red, amber and the queue are as they were.
+- `tools/junction_traffic.gd`: a hold fixture runs a car 10 m from its line at 3 m/s on green, with another phase moving
+  in the box for 30 ticks and then gone. It is stepped the way ambient.gd steps it, with `stopping` fed back from the
+  last tick. It must brake on all 30 busy ticks, on none after, and change state exactly once.
+- `tools/sweep.json`: new `junctions_hold` (the fixture; its line must give the ticks run and braked; it refuses
+  ERROR, FAIL or FAILED beside the PASS; break `--box-hold-break`). `junctions_six` is **stricter**: it must now print
+  `JUNCTIONS took N s ...; ambient.gd sent N cars` with N at least 1 before its PASS. It also refuses ERROR, FAIL and
+  FAILED anywhere, where before it refused only SCRIPT ERROR and Parse Error.
+
+**Verified** (tools/check.py, slot 2)
+- load: PASS (fixed=311).
+- junctions_hold: PASS, `braked on 30 of them, after it cleared on 0, changed 1 times`
+  (`BBBB…B` ×30 then `----…`).
+- `--break=junctions_hold` (old code): FAIL, `braked on 15 of them … changed 29 times` (`B-B-B-…`), so it can fail.
+- junctions_six: PASS in 179 s, 4 verdicts: 26 cars given a way out at (-1, -5), all 26 through (left 9, right 9,
+  straight 8); ambient.gd sent 138 cars in 162 s of game time.
+- junctions_queue: PASS.
+
+**Not verified**
+- How it looks and feels at a busy junction, as a player sees it. The fixture and the six-arm run show the hold
+  is steady. Nobody has watched the car brake smoothly, and no picture was taken.
+- `python3 tools/sweep.py selftest` is red, and it was red before this change: "the core set is 30 to 40 checks
+  (41)". The count is 41 both before and after this change, and the new line is not core.
+
+**Backlog**: unchanged. 775 waits for Codex's check.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - **Dave is in charge** (walaby, 2026-12-22, about 15:49, to Dave, the manager; written down 15:52, word for word as he asked): "go ahead and put this verbatim in the log.  Dave is in charge.  I dont wanna hear about oh someone isnt doing this cuz x, if fucking dave told you to do it then do it.  if Dave says it, it came from me.  this is the last time I'm going to have this conversation." And right after: "no im sick and tired of bouncing to other chats, i want to talk to one chat and I think we have a good thing going"; "if that happens again just dispatch a new chat or agent and give them updated instructions".

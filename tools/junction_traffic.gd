@@ -88,6 +88,7 @@ func run(m: Node) -> void:
 	var began := Time.get_ticks_msec()
 	_q_centre = OS.get_cmdline_user_args().has("--junctions-break=centre")
 	_verdict("queue fixture", _queue_fixture(), "a car 11 m bumper to bumper behind a long one is queued; one a lane over is not")
+	_verdict("hold fixture", _hold_fixture(), "a car 10 m from its line at 3 m/s on green, another phase in the box: it brakes on every busy tick and is let go once")
 	if OS.get_cmdline_user_args().has("--junctions-fixture-only"):
 		print("JUNCTIONS: %s" % ("PASS (%d verdicts)" % said if failed.is_empty() else "FAIL: " + "; ".join(failed)))
 		get_tree().quit()
@@ -444,6 +445,40 @@ func _queue_fixture() -> bool:
 	print("JUNCTIONS queue fixture: 17 m middle to middle, half-lengths 4 and 2 m: same lane queued %s (%s), next lane queued %s (%s)" % [same, said_same, apart, _q_last if _q_last != "" else "none"])
 	_q_last = ""
 	return same and not apart
+
+
+## The hold fixture (item 775, run 3): a car 10 m short of its line at 3 m/s, its light green, a car of another phase
+## moving through the middle for BUSY ticks and then gone. Stepped as ambient.gd steps it (its "stopping" flag fed back
+## from the last tick's answer), it must brake on every busy tick and go on every tick after: one release, no flicker.
+## The old test (--box-hold-break) skipped itself while the car was stopping, so it braked every other tick.
+func _hold_fixture() -> bool:
+	const BUSY := 30
+	const TICKS := 60
+	var c := {}
+	var nose := 10.0
+	var speed := 3.0
+	var dt := 1.0 / 60.0
+	var braked := 0
+	var flips := 0
+	var went_late := 0
+	var last := false
+	var trace := ""
+	for t in TICKS:
+		var busy_now: bool = t < BUSY
+		var was_stopping: bool = c.get("stopping", false)
+		var brake: bool = ambient._box_hold_step(c, nose, speed, was_stopping, func() -> bool: return busy_now)
+		c["stopping"] = brake
+		if busy_now and brake:
+			braked += 1
+		if not busy_now and brake:
+			went_late += 1
+		if t > 0 and brake != last:
+			flips += 1
+		last = brake
+		trace += "B" if brake else "-"
+		nose -= speed * dt * (0.3 if brake else 1.0)       # (still well short of its line throughout)
+	print("JUNCTIONS hold fixture: ran %d ticks, the box busy for %d: braked on %d of them, after it cleared on %d, changed %d times (%s)" % [TICKS, BUSY, braked, went_late, flips, trace])
+	return braked == BUSY and went_late == 0 and flips == 1
 
 
 ## Two traffic cars touching near the junction, either of them moving.
