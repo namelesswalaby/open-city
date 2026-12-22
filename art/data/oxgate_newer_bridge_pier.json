@@ -1,0 +1,63 @@
+{
+  "model": "oxgate_newer_bridge_pier",
+  "file": "mods/base/models/oxgate_newer_bridge_pier.glb",
+  "bytes": 45780,
+  "blender": "5.3.0",
+  "built": "2026-12-22",
+  "build_seconds": 0.08,
+  "triangles": 716,
+  "size_m": [
+    2.86,
+    14.16,
+    14.005
+  ],
+  "roles": [
+    "bearing_black",
+    "concrete",
+    "concrete_dark",
+    "concrete_wet",
+    "nav_amber",
+    "nav_white",
+    "steel_dark",
+    "timber_fender"
+  ],
+  "notes": "Repeating plumb concrete river and approach pier bent for the 615.0 m newer river bridge (water datum at y = 0.00 m, bearing pads strictly at y = +9.00 m for 9.00 m towboat clearance, riverbed footing to y = -5.00 m). Twenty stand at the span joints, x -1360 to -810 on z 4750. Twin heavy concrete columns under the north roadway (z = -4.90 and +0.50 m) support an asymmetric hammerhead cap beam cantilevering south to z = +5.90 m under the 3.00 m walk-and-cycle girder. Waterline barge fender plinth features wet staining, armored upstream (-Z) cutwater prow, timber rubbing strakes, navigation marker panels, and south inspection rungs. Solid shape: solid-colonly.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_newer_bridge_pier",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 496,
+      "roles": [
+        "concrete_wet",
+        "concrete_dark",
+        "concrete",
+        "steel_dark",
+        "timber_fender",
+        "bearing_black",
+        "nav_white",
+        "nav_amber"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 220,
+      "roles": [
+        "concrete"
+      ]
+    }
+  ]
+}
