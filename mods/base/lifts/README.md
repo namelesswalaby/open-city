@@ -23,6 +23,7 @@ car waits (item 797). `tools/tall_lift.gd` is its check.
 | `on_call` | true/false | false | comes when called; false: the station's timetable (`dwell` at each end, round and round) |
 | `stays_open` | true/false | false | the door at the car's landing stays open while the car stands there (`dwell` is not used): it shuts only when the car is sent away |
 | `car_gate` | true/false | false | the car's open side is solid unless it stands at a landing with that door open: for a lift out in the open with no shaft round it |
+| `back_door` | true/false | false | item 808: the car opens at its back (+x) at the top landing onto a second door there, so a rider walks in at the bottom and out on the far side at the top; off, the back is solid and no second door stands |
 
 ## A worked example
 

@@ -164,7 +164,7 @@
     {"name": "hours_police", "args": ["--host", "--hours=police"], "pass": "^HOURS: PASS", "fail": "ERROR|Parse Error", "exit0": true, "secs": 240, "break": ["--hours-no-cruisers"]},
     {"name": "hours_keeper", "args": ["--host", "--hours=keeper"], "guest": ["--hours=keeper"], "pass": "^HOURS: PASS", "fail": "ERROR|Parse Error", "exit0": true, "secs": 180, "weight": 2, "break": ["--hours-keeper-always"]},
     {"name": "policeahead","args": ["--host", "--policeahead"], "pass": "^POLICE_AHEAD: PASS", "break": ["--policeahead-old"]},
-    {"name": "tall_lift", "args": ["--host", "--tall-lift"], "guest": ["--tall-lift"], "pass": "^TALL_LIFT: PASS", "fail": "ERROR|Parse Error|TALL_LIFT: FAIL", "exit0": true, "secs": 600, "weight": 2, "break": ["--tall-lift-break=blind"]},
+    {"name": "tall_lift", "args": ["--host", "--tall-lift"], "guest": ["--tall-lift"], "pass": "^TALL_LIFT: PASS", "fail": "ERROR|Parse Error|TALL_LIFT: FAIL", "exit0": true, "secs": 600, "weight": 2, "break": ["--tall-lift-break=blind", "--tall-lift-break=oneside"]},
     {"name": "lobby", "args": ["--host", "--lobby"], "guest": ["--lobby"], "pass": "^LOBBY: PASS", "fail": "ERROR|Parse Error|LOBBY: FAIL", "exit0": true, "secs": 240, "weight": 2, "break": ["--lobby-break=hours", "--lobby-break=fixed", "--lobby-break=deaf", "--lobby-break=frozen"]},
     {"name": "hours_drunk", "args": ["--host", "--hours=drunk"], "guest": ["--hours=drunk"], "pass": "^HOURS: PASS", "fail": "ERROR|Parse Error", "exit0": true, "secs": 300, "break": ["--hours-nomanner"]},
     {"name": "shove", "godot": ["--fixed-fps", "60"], "args": ["--host", "--shove"], "pass": "^SHOVE: PASS", "fail": "SHOVE FAIL|SHOVE: FAIL|SCRIPT ERROR|Parse Error", "break": ["--shove-break=blind"]},

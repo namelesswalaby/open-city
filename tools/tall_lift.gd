@@ -23,7 +23,7 @@ const LiftScript := preload("res://core/blocks/lift.gd")
 const Reactions := preload("res://core/reactions.gd")
 const KIND := "base:bridge_park"
 const TRIPS := 20
-const VERDICTS := 3
+const VERDICTS := 4
 
 var main: Node
 var fails := 0
@@ -75,8 +75,21 @@ func _slab(parent: Node3D, at: Vector3, size: Vector3) -> void:
 
 
 ## Both machines: the test place at `at`.
-func _build(at: Vector3) -> void:
+var _place_node: Node3D
+var _at := Vector3.ZERO
+
+
+## Both machines: the first place gives way to a second at the same spot whose shaft is walked through (item 808; the
+## trips and doors above ride a lift with no back door, as every lift is by default, so they are as they were).
+func _rebuild(at: Vector3, back: bool) -> void:
+	remove_child(_place_node)
+	_place_node.free()
+	_build(at, back)
+
+
+func _build(at: Vector3, back := false) -> void:
 	var place := Node3D.new()
+	_place_node = place
 	place.name = "Place"
 	add_child(place)
 	place.global_position = at
@@ -84,6 +97,7 @@ func _build(at: Vector3) -> void:
 	lift.set_script(LiftScript)
 	lift.name = "Lift"
 	lift.set("kind", KIND)
+	lift.set("back_door", back)
 	place.add_child(lift)
 	var dx: float = lift.get("door_x")
 	var travel: float = lift.get("travel")
@@ -92,6 +106,7 @@ func _build(at: Vector3) -> void:
 	var far := dx - 4.8
 	_slab(place, Vector3((far + edge) * 0.5, -0.15, 0), Vector3(edge - far, 0.3, 4.0))             # the park's paving at the foot
 	_slab(place, Vector3((far + edge) * 0.5, travel - 0.15, 0), Vector3(edge - far, 0.3, 4.0))      # the bridge's pavement at the top
+	_slab(place, Vector3(-(far + edge) * 0.5, travel - 0.15, 0), Vector3(edge - far, 0.3, 4.0))     # and the landing on the far side
 
 
 func _car() -> Node3D:
@@ -115,6 +130,10 @@ func _see() -> Dictionary:
 		var lv := int(d["level"])
 		out["leaf%d" % lv] = snappedf((d["leaf"] as Node3D).position.z, 0.01)
 		out["solid%d" % lv] = not (d["shape"] as CollisionShape3D).disabled
+	var bk: Dictionary = lift.get("back")
+	if not bk.is_empty():
+		out["back_solid"] = not (bk["shape"] as CollisionShape3D).disabled
+		out["back_leaf"] = snappedf((bk["leaf"] as Node3D).position.z, 0.01)
 	return out
 
 
@@ -194,6 +213,7 @@ func _host() -> void:
 		waited += 0.5
 	print("TALL_LIFT: a guest %s after %.1f s" % ["joined" if not multiplayer.get_peers().is_empty() else "did not join", waited])
 	var at: Vector3 = main.ground(me.global_position + Vector3(6, 1, 16)) + Vector3(0, 0.3, 0)
+	_at = at
 	_build(at)
 	if brk.has("blind"):
 		print("TALL_LIFT: the break: blind (the host never looks in the doorway)")
@@ -342,6 +362,43 @@ func _host() -> void:
 		said.append("no body to try")
 	_verdict("doors", ok, "; ".join(said))
 
+	# through: in at the bottom, up, and out on the far side; the far door shut and solid while the car is away
+	if brk.has("oneside"):
+		print("TALL_LIFT: the break: oneside (the shaft is made with no back door: the rider is shut in)")
+	_rebuild(_at, not brk.has("oneside"))
+	await _step("rebuild")
+	var tsaid: Array = []
+	if not _stands_at(_see(), 0):
+		lift.call("press", 0)
+		await _arrive(0, float(lift.call("trip_seconds")) * 2.0 + 15.0)
+	var bk0: Dictionary = lift.get("back")
+	var shut_away: bool = not bk0.is_empty() and not (bk0["shape"] as CollisionShape3D).disabled
+	tsaid.append("back door shut and solid with the car away: %s" % str(shut_away))
+	await _hold_still(me, lift.to_global(Vector3(0.0, 0.1, 0.0)), 10)
+	lift.call("press", 1)
+	var up := await _arrive(1, float(lift.call("trip_seconds")) + 6.0)
+	var bs := _see()
+	var back_open: bool = bs.get("back_solid", true) == false
+	var g_b := await _step("seeback")
+	var guest_back: bool = g_b.get("back_solid", true) == false
+	tsaid.append("at the top: car up %s, back door open %s, guest sees it open %s" % [str(up), str(back_open), str(guest_back)])
+	var want: float = float((lift.get("car_size") as Vector3).x) * 0.5 + 1.6
+	var ax: Vector3 = (lift.global_transform.basis * Vector3.RIGHT).normalized()
+	var tt := 0.0
+	var out_x: float = lift.to_local(me.global_position).x
+	while tt < 5.0 and out_x < want:
+		Input.action_press("move_fwd")
+		me.rotation.y = atan2(-ax.x, -ax.z)
+		me.stamina = 1.0
+		await get_tree().physics_frame
+		tt += get_physics_process_delta_time()
+		out_x = lift.to_local(me.global_position).x
+	Input.action_release("move_fwd")
+	var out_y: float = lift.to_local(me.global_position).y - travel
+	var walked_out: bool = out_x >= want and absf(out_y) < 0.8
+	tsaid.append("walked on out the back: reached x %.2f (wanted %.2f), %.2f m from the top landing's floor, in %.1f s" % [out_x, want, out_y, tt])
+	_verdict("through", shut_away and up and back_open and guest_back and walked_out, "; ".join(tsaid))
+
 	Net.share("talllift_step", {"step": "done", "n": _n + 1})
 	await _pause(0.5)
 	if fails == 0 and verdicts == VERDICTS:
@@ -369,7 +426,9 @@ func _guest() -> void:
 		var step := str(st["step"])
 		if step == "done":
 			break
-		if step.begins_with("press"):
+		if step == "rebuild":
+			_rebuild(at, true)
+		elif step.begins_with("press"):
 			lift.call("press", int(st.get("level", 0)))
 		else:
 			await _pause(0.3)

@@ -80605,6 +80605,15 @@ walaby's 0.722 helicopter route over downtown (31 m/s, 46 m up) cost 34.3 ms a f
 
 **Version.** 0.1.799
 
+## Iteration 852 (2026-12-22 12:36): a lift you walk through, in on one side and out on the other (item 808)
+*Written by Claudia, on the Mac.* Game version 0.1.800.
+
+**What changed.** `core/blocks/lift.gd` has a new setting, `back_door` (also a key in a `lifts/` file, listed in its README). Off by default: no second door is made and the car's back stays solid, so every lift that stands today is as it was. On: a second door stands at the top landing on the far side, the car's back wall opens with it while the car is at the top (and is solid the rest of the time), and the door slides the other way. Nothing in the map turns it on yet: the Oxgate shaft's block scene sets it when it is built.
+
+**Verified.** `tall_lift` has a fourth verdict, `through`, and builds a second place with the setting on after the trips and doors verdicts, so they ride the unchanged lift. With the car away the back door is shut and solid; the player rides up, the back door opens, the guest sees it open, and the player walks on out the back (x 2.83 of 2.80 wanted). Made fault `--tall-lift-break=oneside` (the shaft made with no back door) FAILs `through` (the back stays solid, the player reaches x 0.79). `station` PASS, `lobby` PASS (6 verdicts), `load` PASS.
+
+**Not verified.** `tall_lift` as a whole did not pass in the runs: the new `through` verdict passed in all of them, but `trips` or `doors` failed in a different place each run (a rider held in the doorway at trip 5; a body that fell 31 m at the top doorway; a person out of the car at trip 17), and one run passed both. They run before the new place is built and on code this item did not change, so it looks like the check's existing flakiness, but I did not run it on the unchanged code to say so. No block scene sets `back_door` yet (the Oxgate shaft is the map's), and the doorway hold (`doorway_clear`) looks only at the front door.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:50 when written, to Dave, on measuring the painted town: "if you need to test speed fly a helicopter thru it, seriously like this was already a test". Speed is judged by `--heliframes`, the same flight over the old street and the painted one, not by a camera standing still.

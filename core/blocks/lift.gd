@@ -53,6 +53,9 @@ extends Node3D
 @export var car_gate := false
 ## Item 797: the name of a file in a mod's lifts/ folder ("base:bridge_park") whose numbers this node takes.
 @export var kind := ""
+## Item 808: the car opens at its back (+x) too, at the top landing, onto a second door there (a lift you walk through: in
+## at the bottom, out on the far side at the top). Off: the back is solid and no second door stands, as for every lift before.
+@export var back_door := false
 @export var car_model: PackedScene
 @export var door_model: PackedScene
 
@@ -79,6 +82,9 @@ var held_by := ""
 var blind := false
 var _requeued := false
 var _gate: CollisionShape3D
+var _back: CollisionShape3D
+## Item 808: the top landing's back door {body, shape, leaf} (made only with `back_door`).
+var back: Dictionary = {}
 var _lit := [0.0, 0.0]         # each landing's button: lit until this (this machine's seconds)
 var _buttons: Array = []       # each landing's button mesh
 var _button_on: StandardMaterial3D
@@ -98,7 +104,7 @@ func _ready() -> void:
 	var h := car_size.y
 	var l := car_size.z
 	_box(car, Vector3(0, -0.06, 0), Vector3(w, 0.12, l))                        # the floor
-	_box(car, Vector3(w * 0.5 - 0.03, h * 0.5, 0), Vector3(0.06, h, l))         # the back (+x)
+	_back = _box(car, Vector3(w * 0.5 - 0.03, h * 0.5, 0), Vector3(0.06, h, l))   # the back (+x)
 	_box(car, Vector3(0, h * 0.5, -l * 0.5 + 0.03), Vector3(w, h, 0.06))        # the sides
 	_box(car, Vector3(0, h * 0.5, l * 0.5 - 0.03), Vector3(w, h, 0.06))
 	_box(car, Vector3(0, h - 0.04, 0), Vector3(w, 0.08, l))                     # the roof
@@ -113,6 +119,16 @@ func _ready() -> void:
 		var leaf: Node3D = door_model.instantiate() if door_model != null else Node3D.new()
 		body.add_child(leaf)
 		doors.append({"body": body, "shape": shape, "leaf": leaf, "level": level})
+	if back_door:
+		var bb := StaticBody3D.new()
+		bb.name = "BackDoor"
+		bb.position = Vector3(-door_x, travel, 0)
+		add_child(bb)
+		var bshape := _box(bb, Vector3(0, door_height * 0.5, 0), Vector3(0.1, door_height, door_width))
+		var bleaf: Node3D = door_model.instantiate() if door_model != null else Node3D.new()
+		bleaf.rotation.y = PI
+		bb.add_child(bleaf)
+		back = {"body": bb, "shape": bshape, "leaf": bleaf}
 	if on_call:
 		_make_buttons()
 		if not Engine.is_editor_hint():
@@ -335,7 +351,7 @@ func _read_kind() -> void:
 	for key: String in ["car_size", "button"]:
 		if d.get(key) is Array and (d[key] as Array).size() == 3:
 			set(key, Vector3(float(d[key][0]), float(d[key][1]), float(d[key][2])))
-	for key: String in ["on_call", "stays_open", "car_gate"]:
+	for key: String in ["on_call", "stays_open", "car_gate", "back_door"]:
 		if d.has(key):
 			set(key, bool(d[key]))
 
@@ -395,6 +411,11 @@ func _place(t: float) -> void:
 	if _gate != null:
 		var lv := 1 if car.position.y > travel * 0.5 else 0          # (open with the landing's door it stands at)
 		_gate.disabled = absf(car.position.y - travel * lv) < 0.02 and open_at(t, lv) > 0.5
+	if back_door and not back.is_empty():
+		var bo := open_at(t, 1)
+		(back["leaf"] as Node3D).position = Vector3(0, 0, -door_width * 1.05 * bo)
+		(back["shape"] as CollisionShape3D).disabled = bo > 0.5
+		_back.disabled = absf(car.position.y - travel) < 0.02 and bo > 0.5      # the car's back opens with that door
 	for d: Dictionary in doors:
 		var open := 1.0 if doors_stuck_open else open_at(t, int(d["level"]))
 		(d["leaf"] as Node3D).position = Vector3(0, 0, door_width * 1.05 * open)
