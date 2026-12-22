@@ -1,0 +1,88 @@
+{
+  "model": "oxgate_garden_centre",
+  "file": "mods/base/models/oxgate_garden_centre.glb",
+  "bytes": 236880,
+  "blender": "5.3.0",
+  "built": "2026-12-22",
+  "build_seconds": 0.15,
+  "triangles": 4138,
+  "size_m": [
+    35.98,
+    22.82,
+    9.07
+  ],
+  "roles": [
+    "alu_frame",
+    "block_base",
+    "bloom_gold",
+    "bloom_red",
+    "cedar",
+    "cedar_dark",
+    "concrete",
+    "foliage",
+    "glass_house",
+    "gravel",
+    "lamp",
+    "mulch_dark",
+    "pot_blue",
+    "sack_burlap",
+    "sack_green",
+    "siding_red",
+    "sign_panel",
+    "terracotta",
+    "tin_dark",
+    "tin_roof",
+    "trim_cream"
+  ],
+  "notes": "East-side garden centre and feed store (35.8 x 22.8 m within the 40 x 25 m plot; feed barn ridge 7.57 m, attached glass greenhouse ridge 4.70 m). Barn-red vertical-board feed store on the west with tin gable roof, cupola, covered front porch, 1.60 m front and rear doors, 2.40 m west pickup loading bay, counter, feed-sack pallets, and seed racks; connected internally to an east aluminum-and-glass greenhouse with 1.50 m front and rear doors and three plant benches. Behind (-Z) lies a fenced crushed-stone yard with a 3.40 m open gate, terracotta and glazed pots, sapling tables, bulk mulch bunkers, and rainwater cistern. Solid shape: solid-colonly.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_garden_centre",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2770,
+      "roles": [
+        "block_base",
+        "concrete",
+        "gravel",
+        "siding_red",
+        "glass_house",
+        "trim_cream",
+        "cedar_dark",
+        "sign_panel",
+        "tin_roof",
+        "cedar",
+        "sack_green",
+        "foliage",
+        "tin_dark",
+        "sack_burlap",
+        "bloom_gold",
+        "alu_frame",
+        "terracotta",
+        "bloom_red",
+        "mulch_dark",
+        "pot_blue"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1368,
+      "roles": [
+        "siding_red"
+      ]
+    }
+  ]
+}

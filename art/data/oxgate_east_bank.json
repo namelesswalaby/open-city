@@ -1,0 +1,91 @@
+{
+  "model": "oxgate_east_bank",
+  "file": "mods/base/models/oxgate_east_bank.glb",
+  "bytes": 351104,
+  "blender": "5.3.0",
+  "built": "2026-12-22",
+  "build_seconds": 0.11,
+  "triangles": 6244,
+  "size_m": [
+    25.42,
+    22.4,
+    12.15
+  ],
+  "roles": [
+    "asphalt",
+    "books_a",
+    "books_b",
+    "brick",
+    "brick_dark",
+    "bronze",
+    "concrete",
+    "dental_teal",
+    "floor_up",
+    "glass",
+    "hazard",
+    "iron",
+    "lamp",
+    "limestone",
+    "limestone_dark",
+    "marble",
+    "plaster",
+    "roof",
+    "sign_panel",
+    "terrazzo",
+    "vault_steel",
+    "walnut"
+  ],
+  "notes": "East-side branch bank with dentist and two lawyers upstairs (25.4 x 21.8 m within the 30 x 32 m plot; main limestone parapet 9.26 m, east office bay 8.71 m). Ground-floor bank has a step-free 1.80 x 2.50 m main doorway, terrazzo lobby, four-station teller counter, manager desk, open walk-in steel vault, west drive-up teller canopy, and 1.30 m rear staff door. Separate 1.35 m east street door leads up a walkable stair (34-degree solid ramp) to the dentist suite and two lawyers offices. Blank sign_panel plaques; solid shape: solid-colonly.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_east_bank",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 4156,
+      "roles": [
+        "limestone_dark",
+        "terrazzo",
+        "concrete",
+        "asphalt",
+        "limestone",
+        "glass",
+        "bronze",
+        "sign_panel",
+        "brick",
+        "walnut",
+        "vault_steel",
+        "lamp",
+        "hazard",
+        "iron",
+        "floor_up",
+        "roof",
+        "brick_dark",
+        "plaster",
+        "marble",
+        "dental_teal",
+        "books_a",
+        "books_b"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2088,
+      "roles": [
+        "brick"
+      ]
+    }
+  ]
+}

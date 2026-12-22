@@ -1,0 +1,78 @@
+{
+  "model": "oxgate_tern_church_hall",
+  "file": "mods/base/models/oxgate_tern_church_hall.glb",
+  "bytes": 144036,
+  "blender": "5.3.0",
+  "built": "2026-12-22",
+  "build_seconds": 0.09,
+  "triangles": 2484,
+  "size_m": [
+    17.96,
+    18.75,
+    8.43
+  ],
+  "roles": [
+    "cedar_siding",
+    "chair_metal",
+    "concrete",
+    "glass",
+    "glass_amber",
+    "glulam",
+    "lamp",
+    "maple_floor",
+    "plaster",
+    "roof",
+    "roof_trim",
+    "sign_panel",
+    "stainless",
+    "stone",
+    "stone_dark",
+    "table_top"
+  ],
+  "notes": "Tern Street 1960s stone-and-glulam parish fellowship hall behind the A-frame church (17.6 x 18.2 m within the 20 x 20 m plot; split-clerestory ridge 6.49 m). Asymmetric split-level shed roofs with amber clerestory glazing band, fieldstone wainscoting and northwest chimney, cedar vertical siding, and east covered glulam porch (+Z) with 1.60 x 2.38 m open double doors and parish notice board. Walkable maple-floored hall holds four banquet tables, west meeting dais with lectern, and northeast parish kitchen with serving hatch and 1.25 m rear yard door. Solid shape: solid-colonly.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_tern_church_hall",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1404,
+      "roles": [
+        "stone_dark",
+        "maple_floor",
+        "concrete",
+        "stone",
+        "cedar_siding",
+        "glass",
+        "glass_amber",
+        "glulam",
+        "sign_panel",
+        "roof",
+        "lamp",
+        "plaster",
+        "stainless",
+        "table_top",
+        "chair_metal"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1080,
+      "roles": [
+        "cedar_siding"
+      ]
+    }
+  ]
+}

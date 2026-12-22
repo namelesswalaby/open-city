@@ -1,0 +1,93 @@
+{
+  "model": "oxgate_east_clinic",
+  "file": "mods/base/models/oxgate_east_clinic.glb",
+  "bytes": 172260,
+  "blender": "5.3.0",
+  "built": "2026-12-22",
+  "build_seconds": 0.1,
+  "triangles": 2902,
+  "size_m": [
+    27.2,
+    20.63,
+    7.19
+  ],
+  "roles": [
+    "asphalt",
+    "brick",
+    "brick_base",
+    "bronze",
+    "chair_blue",
+    "concrete",
+    "counter_wood",
+    "cross_red",
+    "cross_white",
+    "exam_teal",
+    "fascia_blue",
+    "floor_clinic",
+    "glass",
+    "glass_frosted",
+    "hazard",
+    "lamp",
+    "oxygen_white",
+    "plaster",
+    "roof",
+    "shrub",
+    "sign_panel",
+    "steel",
+    "steel_dark"
+  ],
+  "notes": "Station Street East outpatient clinic (27.1 x 20.4 m within the 30 x 24 m plot; main parapet 5.09 m, projecting east exam wing 5.59 m). Step-free front patient canopy (+Z) with 1.70 x 2.42 m open doorway, donor plaque beside the door, planted shrub bed, and geometric medical cross relief. High-clearance 3.78 m west ambulance bay canopy (-X) with bollards and 2.10 x 2.45 m double trauma doors opening straight into a walkable stretcher corridor, waiting room, reception counter, three furnished exam rooms, rear staff exit, and fenced medical oxygen tank pad. Solid shape: solid-colonly.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_east_clinic",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1702,
+      "roles": [
+        "brick_base",
+        "floor_clinic",
+        "concrete",
+        "asphalt",
+        "brick",
+        "glass",
+        "steel_dark",
+        "fascia_blue",
+        "shrub",
+        "sign_panel",
+        "lamp",
+        "bronze",
+        "glass_frosted",
+        "cross_white",
+        "cross_red",
+        "hazard",
+        "oxygen_white",
+        "steel",
+        "roof",
+        "chair_blue",
+        "counter_wood",
+        "plaster",
+        "exam_teal"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1200,
+      "roles": [
+        "brick"
+      ]
+    }
+  ]
+}
