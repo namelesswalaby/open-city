@@ -119,7 +119,7 @@ def outside(k, p, st, far, hits):
     oh.gable_roof(k, p["roof"], p["trim"], "z", 0.0, -6.66, 8.51, 2.58, 3.07, 5.24, thick=0.14, under=p["soffit"], board=0.20)
     hm.chimney(k, p, -0.35, -2.10, 0.62, 4.7, 6.16, far, 0.09)
     # the porch, under the same roof
-    k.up(-E, E, S, FRONT, 0.56, p["deck"].uv(0, 0, 4.4, 1.85))
+    hm.deck(k, p["deck"], -E, E, S, FRONT, 0.56)
     k.south(-E, E, 0.0, 0.56, FRONT, p["lattice"].uv())
     k.west(S, FRONT, 0.0, 0.56, -E, p["lattice"].uv(0, 0, 1.85, 0.55))
     k.east(S, FRONT, 0.0, 0.56, E, p["lattice"].uv(2.5, 0, 4.35, 0.55))
