@@ -1052,6 +1052,57 @@ class Civic(Build):
             obj.data.materials.append(op.painted_material(role, image, (tints or {}).get(role)))
         return obj
 
+    def _unflicker(self, step=0.004, rounds=5):
+        """Where two seen faces lie in one place and look the same way, the smaller stands a few millimetres proud,
+        so the two no longer flicker. Only the painted faces move: the solid shape, its doors and floors are not touched."""
+        def cut(poly, a, b):
+            side = [(b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]) for p in poly]
+            out = []
+            for i, p in enumerate(poly):
+                j = (i + 1) % len(poly)
+                if side[i] >= 0:
+                    out.append(p)
+                if side[i] * side[j] < 0:
+                    t = side[i] / (side[i] - side[j])
+                    out.append(tuple(p[k] + t * (poly[j][k] - p[k]) for k in (0, 1)))
+            return out
+
+        def area(p):
+            return sum(p[i - 1][0] * p[i][1] - p[i][0] * p[i - 1][1] for i in range(len(p))) / 2
+
+        for _ in range(rounds):
+            planes = {}
+            for p in self.polys:
+                n = _normal(p.pts)
+                n = n / np.linalg.norm(n)
+                drop = int(np.argmax(np.abs(n)))
+                flat = [tuple(float(q[k]) for k in range(3) if k != drop) for q in p.pts]
+                flat = flat if area(flat) > 0 else flat[::-1]
+                tris = [[flat[0], flat[i], flat[i + 1]] for i in range(1, len(flat) - 1)]
+                planes.setdefault(tuple(np.round(n, 2) + 0.0), []).append((float(np.dot(n, p.pts[0])), abs(area(flat)), n, tris, p))
+            lift = {}
+            for group in planes.values():
+                group.sort(key=lambda g: g[0])
+                for i, a in enumerate(group):
+                    for b in group[i + 1:]:
+                        if b[0] - a[0] > 0.002:
+                            break
+                        over = 0.0
+                        for s in a[3]:
+                            for t in b[3]:
+                                c = s if area(s) > 0 else s[::-1]
+                                t = t if area(t) > 0 else t[::-1]
+                                for j in range(3):
+                                    c = cut(c, t[j - 1], t[j]) if c else c
+                                over += abs(area(c)) if len(c) > 2 else 0.0
+                        if over > 0.002:
+                            small = a if a[1] <= b[1] else b
+                            lift[id(small[4])] = (small[4], small[2])
+            if not lift:
+                return
+            for p, n in lift.values():
+                p.pts = [tuple(float(q[k] + step * n[k]) for k in range(3)) for q in p.pts]
+
     def finish(self, notes, tints=None, shots=(("front", 35, 14), ("back", 205, 18)), middle=None, zoom=1.0, far=None, far_size=(512, 256), inside="inside", tint_at=None, eyes=()):
         """Everything after the last shape: paint, shade, the .glb and its record, the two pictures, the far model."""
         import bpy
@@ -1063,6 +1114,8 @@ class Civic(Build):
         used = sum((r.w + (0 if r.wrap else 16)) * (r.h + 16) for r in self.sheet.pieces) / self.sheet.w
         self.sheet.save(png)
         self.bake(tint_at=tint_at)
+        if getattr(self, "unflicker", False):
+            self._unflicker()
         seen = [self._object(self.name, [p for p in self.polys if not p.inside], self.sheet, png, tints)]
         if any(p.inside for p in self.polys):
             seen.append(self._object(inside, [p for p in self.polys if p.inside], self.sheet, png, tints))

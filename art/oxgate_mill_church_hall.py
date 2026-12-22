@@ -461,6 +461,7 @@ def build():
         for s in (-1, 1):
             f.poly([(pmx, 4.05, S), (pmx, 4.05, pz + 0.3), (pmx + s * 2.6, 2.6, pz + 0.3), (pmx + s * 2.6, 2.6, S)], (s * 0.5, 1, 0), deep=0.5, proud=0.5)
         f.poly([(px0, 2.4, pz), (px1, 2.4, pz), (pmx + 0.3, 3.9, pz), (pmx - 0.3, 3.9, pz)], (0, 0, 1), deep=0.6, proud=0.5)
+    b.unflicker = True
     b.finish(notes, tints={"wall": "#ddcfa8"}, shots=(("front", 32, 15, 0.9), ("back", 146, 18, 0.9)), middle=(-1.5, 2.6, 0.0), far=far,
              eyes=((-6.2, 1.7, 20.5, 0), (9.5, 1.7, 14.0, 315), (-3.4, 1.7, 8.6, 0), (-4.0, 1.7, -8.4, 170), (7.6, 1.7, -4.6, 340), (-8.4, 1.7, 1.0, 60)))
 

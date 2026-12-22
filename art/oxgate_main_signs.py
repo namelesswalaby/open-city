@@ -83,7 +83,7 @@ def signs(name, row, turned, where="", boards=(), ends=None):
         x = (s["x0"] + s["x1"]) / 2 * (-1 if turned else 1)
         tint = m[list(TINTS)[(k * 2 + turned) % len(TINTS)]]
         y = foot + TALL / 2
-        text = s["name"].upper() or "TO LET"
+        text = s["name"].upper() or "FOR RENT"
         wide = min(width, strokes.wide(text, 0.085) + 1.4)   # a short name has a short board
         b.box((x, y, out + 0.05), (wide, TALL, 0.1), tint)
         b.box((x, y, out + 0.11), (wide - 0.16, TALL - 0.16, 0.03), m["face"])

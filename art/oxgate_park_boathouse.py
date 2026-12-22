@@ -92,19 +92,19 @@ def paint(b):
     k["in2"] = inner_window(b, 2.2, 1.35, 3, 1, frame="#efe6d0", wall="#f1e8d6", px=26, meet=None, seed=2.0, name="parlour window inside")
 
     r = b.piece(4.6, 0.8, 52, name="boathouse sign")
-    cv.signboard(r, "THE BOATHOUSE", "#f4f0e4", "#274f3b", edge="#274f3b", second="ROWING BOATS BY THE HOUR", serif=True)
+    cv.signboard(r, "THE BOATHOUSE", "#f4f0e4", "#274f3b", edge="#274f3b", second="ROWBOATS BY THE HOUR", serif=True)
     k["sign"] = r
     r = b.piece(4.6, 0.8, 46, name="pond sign")
     cv.signboard(r, "COME IN NUMBER NINE", "#f4f0e4", "#b9392c", edge="#274f3b", second="IT HAS BEEN SINCE TUESDAY", serif=True)
     k["nine"] = r
     r = b.piece(3.4, 0.36, 50, name="ices sign")
     r.fill("#f4f0e4")
-    r.letters("SUMMER ICES", 1.7, 0.08, 0.20, "#b9392c", thick=0.24, thin=0.18, gap=0.35, serif=False)
+    r.letters("SNOW CONES", 1.7, 0.08, 0.20, "#b9392c", thick=0.24, thin=0.18, gap=0.35, serif=False)
     k["ices"] = r
     r = b.piece(1.06, 0.96, 72, name="flavours")
     r.fill("#b9392c")
     r.fill("#f4f0e4", r.box(0.06, 0.06, 1.0, 0.9))
-    r.letters("FLAVOURS", 0.53, 0.77, 0.085, "#b9392c", thick=0.24, thin=0.18, gap=0.2, serif=False)
+    r.letters("FLAVORS", 0.53, 0.77, 0.085, "#b9392c", thick=0.24, thin=0.18, gap=0.2, serif=False)
     for i, (w, c) in enumerate((("PINK", "#d9708a"), ("WHITE", "#8a7a5a"), ("GREEN", "#4a9a78"), ("ALL THREE", "#274f3b"), ("BROWN IS OFF", "#7a4a2a"))):
         r.letters(w, 0.53, 0.63 - 0.12 * i, 0.07, c, thick=0.22, thin=0.17, gap=0.2, serif=False)
     k["menu"] = r

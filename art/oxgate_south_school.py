@@ -171,7 +171,7 @@ def paint(b):
         r = b.piece(2.94, 1.76, 28)
         cv.locker_fronts(r, c, 7)
         k[key] = r
-    for key, w in (("board", ("BE KIND", "FRACTIONS 3-4")), ("board2", ("THE HARBOUR", "TRIP FRIDAY"))):
+    for key, w in (("board", ("BE KIND", "FRACTIONS 3-4")), ("board2", ("THE HARBOR", "TRIP FRIDAY"))):
         r = b.piece(4.2, 1.5, 30)
         cv.blackboard(r, w, colour="#3a5a48", frame="#8b6239")
         k[key] = r
@@ -540,6 +540,7 @@ def build():
         f.box(CX1, 22.0, 0, 0.95, GS, 12.0, "s")
         f.poly([(22.0, 0, GS), (22.0, 0, 12.0), (22.0, 0.9, 12.0), (22.0, 3.8, 10.5), (22.0, 3.8, GS)], (1, 0, 0))
         f.poly([(14.0, 3.0, 13.2), (14.0, 2.6, 16.2), (25.0, 2.6, 16.2), (25.0, 3.0, 13.2)], (0, 1, 0), deep=0.4)
+    b.unflicker = True
     b.finish(notes, tints={"wall": "#86634d"}, shots=(("front", 326, 18, 0.88), ("back", 150, 22, 0.88)), middle=(0.0, 3.6, 0.0), far=far,
              eyes=((6.4, 1.7, 14.6, 0), (8.6, 1.7, 5.6, 320), (-24.0, 5.3, 2.5, 60), (-9.0, 1.7, 11.5, 290), (28.0, 1.7, 3.0, 310), (0.0, 5.3, 5.2, 350)))
 

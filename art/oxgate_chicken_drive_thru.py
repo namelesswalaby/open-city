@@ -158,7 +158,7 @@ def paint(b):
     r = b.piece(7.42, 0.34, 40, name="porch fascia")
     r.fill("#efe5cd")
     r.fill("#d99b2e", r.box(0.3, 0.05, 7.12, 0.29))
-    r.letters("SIT DOWN    TAKE AWAY    TAKE MORE AWAY", 3.71, 0.10, 0.14, "#5a2a1c", thick=0.22, thin=0.16, gap=0.3, serif=False)
+    r.letters("SIT DOWN    CARRY OUT    CARRY MORE OUT", 3.71, 0.10, 0.14, "#5a2a1c", thick=0.22, thin=0.16, gap=0.3, serif=False)
     k["fascia"] = r
     for key, w, t in (("pay", 2.2, "PAY HERE"), ("got", 2.96, "PICK UP HERE")):
         r = b.piece(w, 0.24, 44, name=t.lower() + " sign")

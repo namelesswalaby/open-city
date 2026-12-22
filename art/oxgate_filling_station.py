@@ -101,13 +101,13 @@ def paint(b):
     r = b.piece(8.9, 0.52, 40, name="lube bay sign")
     r.fill("#c9512a")
     r.fill("#ece5d2", r.box(0, 0.04, 8.9, 0.08) + r.box(0, 0.44, 8.9, 0.48))
-    r.letters("LUBE   TYRES   OPINIONS", 4.45, 0.13, 0.26, "#f6efdc", thick=0.24, thin=0.17, gap=0.25, serif=False)
+    r.letters("LUBE   TIRES   OPINIONS", 4.45, 0.13, 0.26, "#f6efdc", thick=0.24, thin=0.17, gap=0.25, serif=False)
     cv.runs(r, 8, 0.5, (0.1, 0.35), "#5a2414", 0.3)
     k["lube"] = r
     r = b.piece(6.9, 0.54, 44, name="office sign")
     r.fill("#1e5e68")
     r.fill("#ece5d2", r.box(0, 0.04, 6.9, 0.07) + r.box(0, 0.47, 6.9, 0.50))
-    r.letters("LAST GAS BUT ONE", 3.45, 0.13, 0.28, "#f6efdc", thick=0.26, thin=0.18, gap=0.22, serif=False)
+    r.letters("NEXT TO LAST GAS", 3.45, 0.13, 0.28, "#f6efdc", thick=0.26, thin=0.18, gap=0.22, serif=False)
     k["office"] = r
     r = b.piece(12.6, 0.5, 40, name="canopy edge")
     r.fill("#ece5d2")
@@ -147,16 +147,16 @@ def paint(b):
     r.fill("#c9512a")
     r.fill("#ece5d2", r.oval(0.96, 0.96, 0.8, 0.8))
     r.fill("#1e5e68", r.box(0.1, 0.72, 1.82, 1.2) * r.oval(0.96, 0.96, 0.8, 0.8))
-    r.letters("GAS", 0.96, 0.79, 0.34, "#f6efdc", thick=0.28, thin=0.2, gap=0.18, serif=False)
-    r.letters("LAST", 0.96, 1.32, 0.2, "#c9512a", thick=0.26, thin=0.18, gap=0.18, serif=False)
-    r.letters("BUT ONE", 0.96, 0.44, 0.15, "#c9512a", thick=0.26, thin=0.18, gap=0.18, serif=False)
+    r.letters("LAST", 0.96, 0.79, 0.30, "#f6efdc", thick=0.28, thin=0.2, gap=0.18, serif=False)
+    r.letters("NEXT TO", 0.96, 1.32, 0.17, "#c9512a", thick=0.26, thin=0.18, gap=0.18, serif=False)
+    r.letters("GAS", 0.96, 0.43, 0.18, "#c9512a", thick=0.26, thin=0.18, gap=0.18, serif=False)
     cv.runs(r, 5, 1.2, (0.2, 0.6), "#7a4a2c", 0.35)
     k["round"] = r
     r = b.piece(1.36, 0.58, 60, name="placard")
     r.fill("#1e5e68")
     r.fill("#f2ead2", r.box(0.05, 0.05, 1.31, 0.53))
     r.letters("THE LAST ONE", 0.68, 0.33, 0.12, "#26221f", thick=0.22, thin=0.16, gap=0.2, serif=False)
-    r.letters("SHUT", 0.68, 0.11, 0.16, "#a9322a", thick=0.26, thin=0.18, gap=0.2, serif=False)
+    r.letters("CLOSED", 0.68, 0.11, 0.16, "#a9322a", thick=0.26, thin=0.18, gap=0.2, serif=False)
     k["shut"] = r
 
     r = b.piece(1.36, 1.0, 50, name="tool chest")
@@ -236,7 +236,7 @@ def paint(b):
     r.fill("#1e5e68")
     r.fill("#16181a", r.box(0.08, 0.5, 0.48, 0.62))
     r.fill("#f2ead2", r.box(0.12, 0.2, 0.44, 0.36))
-    r.letters("BIN", 0.28, 0.235, 0.09, "#1e5e68", thick=0.24, thin=0.17, gap=0.18, serif=False)
+    r.letters("TRASH", 0.28, 0.24, 0.08, "#1e5e68", thick=0.24, thin=0.17, gap=0.18, serif=False)
     k["bin"] = r
     r = b.piece(1.3, 0.8, 30, name="roof vent")
     r.fill("#8d969b")

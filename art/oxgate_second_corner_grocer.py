@@ -92,7 +92,7 @@ def paint(b):
     op.weather(r, 0.0, 0.4, 0)
     k["front"] = r
     r = b.piece(4.4, 0.6, 40, name="side board")
-    cv.signboard(r, "OPEN TILL THE LAST TRAM", "#efe8d6", g, edge=g)
+    cv.signboard(r, "OPEN TILL THE LAST BUS", "#efe8d6", g, edge=g)
     k["side"] = r
     r = b.piece(6.0, 3.2, 30, name="old painted sign")                              # soap, sold by nobody for fifty years
     op.brick(r, "#8d6c47")
@@ -378,6 +378,7 @@ def build():
         f.box(X0 - 0.8, X0, F1, ROOF, -2.9, 0.1, "u", proud=0.4)
         f.poly([(-7.0, 3.24, za), (5.9, 3.24, za), (5.9, 2.4, zc), (-7.0, 2.4, zc)], (0, 1, 0.4), proud=0.4)
         f.box(-9.3, -8.3, ROOF + 0.3, 13.5, -7.6, -6.8, "nsew")
+    b.unflicker = True
     b.finish(notes, tints={"wall": "#b8975f"}, shots=(("front", 325, 13, 1.2), ("back", 145, 14, 1.2)), middle=(0.0, 5.2, 0.0), far=far,
              eyes=((-13.5, 1.7, 14.5, 42), (1.0, 1.7, 15.5, 350), (-7.6, 1.7, 4.8, 40), (-3.2, 1.7, 5.6, 0), (7.2, 1.7, 6.9, 15), (7.0, 5.9, 5.5, 270), (-6.0, 1.7, -15.0, 160), (-16.0, 1.7, 1.0, 75)))
 

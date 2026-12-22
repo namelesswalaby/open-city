@@ -145,7 +145,7 @@ def paint(b):
     r.fill("#7d5636")
     r.fill("#f2ead6", r.box(0.08, 0.08, 5.72, 0.78))
     r.letters("WHEELS AND KEELS", 2.9, 0.34, 0.34, "#266873", thick=0.26, thin=0.17, gap=0.18, serif=True)
-    r.letters("BOATS   CARAVANS   MOST OF THEM TWO WAY", 2.9, 0.15, 0.11, "#b5332a", thick=0.21, thin=0.16, gap=0.24, serif=False)
+    r.letters("BOATS   CAMPERS   MOST OF THEM TWO WAY", 2.9, 0.15, 0.11, "#b5332a", thick=0.21, thin=0.16, gap=0.24, serif=False)
     cv.runs(r, 7, 0.8, (0.15, 0.5), "#8a6a48", 0.3)
     k["sign"] = r
     r = b.piece(1.76, 0.72, 50, name="bay board")
