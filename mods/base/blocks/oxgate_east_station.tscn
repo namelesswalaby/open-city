@@ -1,0 +1,105 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_bay_rows_6_painted.glb" id="kit_bay_rows_6_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_filling_garage.glb" id="oxgate_filling_garage"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_filling_station.glb" id="oxgate_filling_station"]
+
+[node name="oxgate_east_station" type="Node3D"]
+script = ExtResource("block")
+title = "The filling station and garage where Main meets the mile road, Oxgate"
+ground_color = Color(0.36, 0.42, 0.27, 1)
+more = {"roads": false, "pavement_ring": false, "land_ground": true, "paint_reach": 50, "scatter": [{"kind": "tree", "models": ["models/tree_oak.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "count": 2, "area": [24, -34, 40, -14], "gap": 9.0, "seed": 7, "height": [6, 11], "clear": []}, {"kind": "tree", "models": ["models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "count": 8, "area": [4, 14, 44, 44], "gap": 7.0, "seed": 14, "height": [6, 11], "clear": []}]}
+metadata/_about = "A place on Oxgate's east side (docs/towns/oxgate_town.md). Written by tools/make_oxgate_east.py: do not edit by hand."
+metadata/ways = [[-43.0, -46.0, -35.5, -38.5], [-4.5, -46.0, 3.0, -38.5], [26.0, -2.6, 46.0, 4.0]]
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="Yard" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.0, 0, 21.5)
+script = ExtResource("paint")
+size = Vector2(44.0, 25.0)
+color = Color(0.62, 0.59, 0.53, 1)
+
+[node name="Forecourt" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.0, 0, -14.75)
+script = ExtResource("paint")
+size = Vector2(50.0, 47.5)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="WayWest" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -39.25, 0, -42.25)
+script = ExtResource("paint")
+size = Vector2(7.5, 7.5)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="WayEast" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, 0, -42.25)
+script = ExtResource("paint")
+size = Vector2(7.5, 7.5)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="Bays" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.0, 0, -8.5)
+script = ExtResource("paint")
+size = Vector2(20.0, 25.0)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="WayMile" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36.0, 0, 0.7)
+script = ExtResource("paint")
+size = Vector2(20.0, 6.6)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="ToCorner" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.0, 0, -38.75)
+script = ExtResource("paint")
+size = Vector2(8.0, 3.5)
+color = Color(0.55, 0.55, 0.53, 1)
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Station" parent="Buildings" instance=ExtResource("oxgate_filling_station")]
+transform = Transform3D(-1.0, 0, 0.0, 0, 1, 0, -0.0, 0, -1.0, -18.0, 0, -21.0)
+metadata/pad = "station"
+metadata/doors = [[-0.85, 1.4], [2.2, -8.2]]
+metadata/height = 7.1
+metadata/walk_in = true
+
+[node name="Garage" parent="Buildings" instance=ExtResource("oxgate_filling_garage")]
+transform = Transform3D(-0.99756, 0, 0.06976, 0, 1, 0, -0.06976, 0, -0.99756, -27.0, 0, 17.0)
+metadata/pad = "garage"
+metadata/doors = [[2.3, 6.4], [-4.4, -7.4]]
+metadata/height = 6.4
+metadata/walk_in = true
+
+[node name="Bays" type="Node3D" parent="."]
+
+[node name="Row1" parent="Bays" instance=ExtResource("kit_bay_rows_6_painted")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 15.0, 0, -8.4)
+metadata/pad = false
+
+[node name="Vehicles" type="Node3D" parent="."]
+
+[node name="Car1" type="Node3D" parent="Vehicles"]
+transform = Transform3D(-1.0, 0, 0.0, 0, 1, 0, -0.0, 0, -1.0, -35.4, 0.3, 18.0)
+script = ExtResource("spawn")
+thing = "base:pickup"
+use_color = true
+color = Color(0.78, 0.42, 0.1, 1)
+
+[node name="Car2" type="Node3D" parent="Vehicles"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 20.4, 0.3, -11.1)
+script = ExtResource("spawn")
+thing = "base:sedan"
+use_color = true
+color = Color(0.5, 0.5, 0.46, 1)
+
+[node name="Car3" type="Node3D" parent="Vehicles"]
+transform = Transform3D(0.5, 0, 0.86603, 0, 1, 0, -0.86603, 0, 0.5, -8.0, 0.3, 26.0)
+script = ExtResource("spawn")
+thing = "base:pickup"
+use_color = true
+color = Color(0.3, 0.2, 0.16, 1)

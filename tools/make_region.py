@@ -98,6 +98,7 @@ import make_oxgate_edge  # noqa: E402  (Oxgate's ragged edge, a side of town at 
 import make_oxgate_downtown  # noqa: E402  (Oxgate's downtown beside Main Street, a signed piece at a time: docs/towns/oxgate.md)
 import make_oxgate_county  # noqa: E402  (Oxgate's county building, police and the streets behind them: docs/towns/oxgate_slice.md)
 import make_oxgate_campus  # noqa: E402  (Oxgate's university, the row that faces the town: docs/towns/oxgate_slice.md)
+import make_oxgate_east  # noqa: E402  (Oxgate's east side, a place at a time: docs/towns/oxgate_town.md)
 import make_oxgate_river  # noqa: E402  (Oxgate's river at Main: the gorge and Main Street's bridge over it, docs/towns/oxgate_slice.md section 3)
 RING_1968 = "--ring=ellipse" not in sys.argv
 ELLIPSE_OUT = os.path.join(HERE, "..", ".test", "region_ellipse.json")
@@ -3435,6 +3436,7 @@ def build():
     squares += [tuple(c["at"]) for c in make_oxgate_downtown.cells()]
     squares += [tuple(c["at"]) for c in make_oxgate_county.cells()]
     squares += [tuple(c["at"]) for c in make_oxgate_campus.cells()]
+    squares += [tuple(c["at"]) for c in make_oxgate_east.cells()]
     main_runs = [[((i - 0.5) * CELL, (j - 0.5) * CELL) for i, j in r["run"]] for r in PLAT["main_roads"] + NORTH["main_roads"] + EAST["main_roads"] + SOUTH["main_roads"] + WEST["main_roads"] + NORTH_EAST["main_roads"]]
     line, line_notes, line_fill = ditch_line(land, natural, cut, out_ways, main_runs, squares, true_cut)
     pit, pit_ways = old_pit(land, out_ways)
@@ -3447,6 +3449,7 @@ def build():
     for w in out_ways:                      # (the mile road is Oxgate's Main Street where its blocks are built, and a country road past them)
         if w["name"] == "row_5_1" and make_oxgate_main.cells():
             w["look"] = make_oxgate_main.LOOK
+    make_oxgate_east.corner(out_ways)       # (Main and the mile road are town streets for 40 m each way where they meet)
     if river:
         make_oxgate_river.bridge(out_ways, land)    # (Main Street's bridge over the gorge: its places there become a deck)
     return {
@@ -3467,7 +3470,7 @@ def build():
                                      "leaves": ["#1e3c32", "#294835", "#31563e", "#395d44"]}]}],
         "region_rules": {"grid": int(grid), "base_height": PLAIN, "scatter": COUNTRY_RULES},
         "street_mix": {"fill": 0.5},
-        "traffic_lights": {"green": 12, "amber": 3, "gap": 1.5, "also": make_oxgate_main.signals(),
+        "traffic_lights": {"green": 12, "amber": 3, "gap": 1.5, "also": make_oxgate_main.signals() + make_oxgate_east.signals(),
                            # item 282: the wide roads and the motorway's feeders wear mast arms over their lanes
                            "masts": [{"kinds": ["avenue"], "min_width": 12, "model": "base:models/traffic_light_mast.glb"},
                                      {"kinds": ["avenue", "ramp"], "model": "base:models/traffic_light_mast_short.glb"}]},
@@ -3480,7 +3483,7 @@ def build():
         "canals": [{"name": CANAL["name"], "bed": CANAL["bed"], "run": [[(i - 0.5) * CELL, (j - 0.5) * CELL] for i, j in CANAL["corners"]]}],
         "ways": out_ways + [north_arrivals.approach()],
         "lines": [line, q_line] + mega_lines,
-        "cells": HAND_CELLS + (make_oxgate_river.cells() if river else []) + make_oxgate_downtown.cells() + make_oxgate_county.cells() + make_oxgate_campus.cells() + WALABYS_CELLS + town_cells() + make_pharma_works.cells() + make_mrmc.cells() + make_prison.cells() + make_oxgate_flats.cells() + make_oxgate_crossroads.cells() + make_oxgate_hospital.cells() + make_oxgate_edge.cells() + make_oxgate_main.cells() + ([OLD_PIT["block"]] if installed(OLD_PIT["block"]["block"]) else []) + home_cells,
+        "cells": HAND_CELLS + (make_oxgate_river.cells() if river else []) + make_oxgate_downtown.cells() + make_oxgate_county.cells() + make_oxgate_campus.cells() + WALABYS_CELLS + town_cells() + make_pharma_works.cells() + make_mrmc.cells() + make_prison.cells() + make_oxgate_flats.cells() + make_oxgate_crossroads.cells() + make_oxgate_hospital.cells() + make_oxgate_edge.cells() + make_oxgate_main.cells() + make_oxgate_east.cells() + ([OLD_PIT["block"]] if installed(OLD_PIT["block"]["block"]) else []) + home_cells,
         "homes": homes,
         "districts": districts_record(),
         "map_view": {"places": map_places(pit, hole) + [north_arrivals.PLACE], "picture_most": 4096},   # (20 km: 5 m to a dot, so a street shows on the corner map)
@@ -3828,7 +3831,7 @@ EDGE_DISTRICT = ("base:oxgate_edge", "x")
 
 def edge_squares():
     out = []
-    for tool in (make_oxgate_flats, make_oxgate_crossroads, make_oxgate_hospital, make_oxgate_edge, make_oxgate_main, make_oxgate_downtown, make_oxgate_county, make_oxgate_campus):
+    for tool in (make_oxgate_flats, make_oxgate_crossroads, make_oxgate_hospital, make_oxgate_edge, make_oxgate_main, make_oxgate_downtown, make_oxgate_county, make_oxgate_campus, make_oxgate_east):
         out += [tuple(c["at"]) for c in tool.cells()]
     return out
 
