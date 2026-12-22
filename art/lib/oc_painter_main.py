@@ -1472,7 +1472,10 @@ class Front(Skin):
             self.room_end(right[1], x1, FL, high, front, way="north")
         self.room_end(x0, x1, high, top, front, way="north")
         c = min(iw.mw, front - back)
-        self.west(back, front, FL, high, a - lap, iw.uv(0, 0, c, iw.mh))
+        if west and a - left[0] < 0.05:                      # (no window that side: its back is plaster)
+            self.west(back, front, FL, high, a - lap, self.plaster())
+        else:
+            self.west(back, front, FL, high, a - lap, iw.uv(0, 0, c, iw.mh))
         self.east(back, front, FL, high, b + lap, iw.uv(0, 0, c, iw.mh))
         over = any(w["o"][1] > 1.5 and abs(w["o"][2] - back) < 0.1 for w in self.windows)       # glass over the door as well
         if not over:
