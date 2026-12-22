@@ -42,11 +42,11 @@ def catch(today):
     """Today's boxes and other shapes, as its script draws them."""
     import oc_build as oc
     import oc_game
-    got = {"boxes": [], "beams": [], "lathes": [], "slabs": [], "gables": [], "colours": {}}
+    got = {"boxes": [], "beams": [], "lathes": [], "slabs": [], "prisms": [], "colours": {}}
 
     class Done(Exception):
         pass
-    was = (oc_game.Build.box, oc_game.Build.beam, oc_game.Build.slab, oc_game.Build.gable, oc.Part.lathe, oc.export)
+    was = (oc_game.Build.box, oc_game.Build.beam, oc_game.Build.slab, oc.Part.prism, oc.Part.lathe, oc.export)
 
     def box(self, c, s, material, solid=False, seen=True, faces=None):
         if seen:
@@ -62,8 +62,9 @@ def catch(today):
             n = len(outline)
             got["slabs"].append((outline, bottom_y or [y0] * n, top_y or [y1] * n, material.name))
 
-    def gable(self, c, s, rise, material, ridge="x", ends=None, solid=True):
-        got["gables"].append((c, s, rise, material.name, ridge, ends.name if ends else material.name))
+    def prism(self, bottom, top, material, *a, **k):
+        if self.name != "solid-colonly":
+            got["prisms"].append((bottom, top, material.name))
 
     def lathe(self, centre, profile, segments, material, *a, **k):
         if self.name != "solid-colonly":
@@ -71,14 +72,14 @@ def catch(today):
 
     def export(*a, **k):
         raise Done
-    oc_game.Build.box, oc_game.Build.beam, oc_game.Build.slab, oc_game.Build.gable, oc.Part.lathe, oc.export = box, beam, slab, gable, lathe, export
+    oc_game.Build.box, oc_game.Build.beam, oc_game.Build.slab, oc.Part.prism, oc.Part.lathe, oc.export = box, beam, slab, prism, lathe, export
     try:
         module = importlib.import_module(today)
         module.build()
     except Done:
         pass
     finally:
-        oc_game.Build.box, oc_game.Build.beam, oc_game.Build.slab, oc_game.Build.gable, oc.Part.lathe, oc.export = was
+        oc_game.Build.box, oc_game.Build.beam, oc_game.Build.slab, oc.Part.prism, oc.Part.lathe, oc.export = was
     got["colours"] = dict(module.COLOURS)
     return got
 
@@ -101,7 +102,7 @@ class Plan:
     def __init__(self, got, cfg):
         self.got, self.cfg = got, cfg
         keep, flat = set(cfg.get("model", ())), set(cfg.get("flat", ()))
-        boxes = got["boxes"]
+        boxes = got["boxes"] + [Box(c, s, role, False) for c, s, role in cfg.get("add", ())]
         thick = [b for b in boxes if (min(b.s) > 0.2 or b.solid or b.role in keep or ("glass" in b.role and sorted(b.s)[1] * sorted(b.s)[2] > 0.6))
                  and b.role not in flat]
         self.solid, self.details = list(thick), []              # details: (face, host plane, box)
@@ -183,6 +184,9 @@ class Spot:
 
 def surface(r, role, colour, cfg, inner, f):
     """One face's material, on its own part of the plane's picture."""
+    if role in cfg.get("skin", {}) and f not in ("U", "D"):
+        cfg["skin"][role](r, colour)
+        return
     kind = cfg.get("kinds", {}).get(role)
     if kind is None:
         kind = "brick" if "brick" in role else "block" if role == "block" else "glass" if "glass" in role else "plain"
@@ -208,7 +212,8 @@ def surface(r, role, colour, cfg, inner, f):
 
 
 def paint_planes(plan, sheet, cfg, scale):
-    colours = plan.got["colours"]
+    colours = dict(plan.got["colours"], **cfg.get("colours", {}))
+    plan.got["colours"] = colours
     pieces = {}
     for n, (key, ids) in enumerate(sorted(plan.planes.items())):
         f, at, inner = key
@@ -222,8 +227,15 @@ def paint_planes(plan, sheet, cfg, scale):
             ppm *= 0.5
         ppm = min(ppm, 1000.0 / mw, 700.0 / mh)
         r = sheet.place(max(8, int(mw * ppm)), max(8, int(mh * ppm)), mw, mh, name="%s at %d%s %d" % (f, round(at * 100), " inside" if inner else "", n))
-        r.fill("#23252a")
+        big = max(ids, key=lambda i: (plan.faces[i][5] - plan.faces[i][3]) * (plan.faces[i][6] - plan.faces[i][4]))
+        r.fill(colours[plan.faces[big][1].role])         # what shows between faces, where the far model runs them together
         spot = Spot(r, f, u0, v0, at, inner)
+        for g, gb, gat, a0, b0, a1, b1, _ in plan.faces:           # glass set just behind: it shows where the far wall runs over it
+            if g == f and "glass" in gb.role and 0.0 < (at - gat) * FACES[f][1] < 0.4 and f not in ("U", "D"):
+                x0, y0, x1, y1 = max(a0 - u0, 0), max(b0 - v0, 0), min(a1 - u0, mw), min(b1 - v0, mh)
+                if x1 - x0 > 0.3 and y1 - y0 > 0.3:
+                    q = r.cut(x0, y0, x1, y1, "behind")
+                    op.pane(q, 0.0, 0.0, q.mw, q.mh, seed_x=a0 * 2.7, warm=0.3)
         for i in ids:
             _, b, _, a0, b0, a1, b1, _ = plan.faces[i]
             if (a1 - a0) * ppm < 2 or (b1 - b0) * ppm < 2:
@@ -250,6 +262,9 @@ def paint_planes(plan, sheet, cfg, scale):
                     op.pane(q, 0.0, 0.0, q.mw, q.mh, seed_x=a0 * 2.7, warm=0.3)
                 continue
             col = colours[b.role]
+            if b.role in cfg.get("kinds", {}) and min(a1, mw) - max(a0, 0) > 0.3 and min(b1, mh) - max(b0, 0) > 0.3:
+                surface(r.cut(max(a0, 0), max(b0, 0), min(a1, mw), min(b1, mh), "laid"), b.role, col, cfg, inner, f)
+                continue
             r.fill(col, r.box(a0, b0, a1, b1))
             if b1 - b0 > 0.07 and f not in ("U", "D"):
                 r.light(r.box(a0, b1 - 0.035, a1, b1), "#fffdf0", 0.3)
@@ -267,7 +282,7 @@ def paint_planes(plan, sheet, cfg, scale):
                 fn(spot)
         pieces[key] = (r, u0, v0)
     used = {(b.role) for f, b, *_ in plan.faces} | {b[4] for b in plan.got["beams"]} | {x[2] for x in plan.got["lathes"]} \
-        | {x[3] for x in plan.got["slabs"]} | {x[3] for x in plan.got["gables"]} | {x[5] for x in plan.got["gables"]}
+        | {x[3] for x in plan.got["slabs"]} | {x[2] for x in plan.got["prisms"]}
     for role in sorted(used):
         r = pieces[role] = sheet.place(14, 14, 0.5, 0.5, name="plain " + role)
         r.fill(colours[role])
@@ -310,28 +325,53 @@ def shapes(k, plan, pieces):
         for j in range(n):
             a, b = order[j], order[(j + 1) % n]
             k.quad([low[a], low[b], top[b], top[a]], uv)
-    for c, s, rise, role, ridge, ends in plan.got["gables"]:
-        x, y, z = c
-        w, d = s[0] / 2, s[1] / 2
-        uv, ev = pieces[role].uv(), pieces[ends].uv()
-        if ridge == "x":
-            k.quad([(x - w, y, z + d), (x + w, y, z + d), (x + w, y + rise, z), (x - w, y + rise, z)], uv)
-            k.quad([(x + w, y, z - d), (x - w, y, z - d), (x - w, y + rise, z), (x + w, y + rise, z)], uv)
-            k.quad([(x + w, y, z + d), (x + w, y, z - d), (x + w, y + rise, z), (x + w, y + rise, z)], ev)
-            k.quad([(x - w, y, z - d), (x - w, y, z + d), (x - w, y + rise, z), (x - w, y + rise, z)], ev)
-        else:
-            k.quad([(x + w, y, z + d), (x + w, y, z - d), (x, y + rise, z - d), (x, y + rise, z + d)], uv)
-            k.quad([(x - w, y, z - d), (x - w, y, z + d), (x, y + rise, z + d), (x, y + rise, z - d)], uv)
-            k.quad([(x - w, y, z + d), (x + w, y, z + d), (x, y + rise, z + d), (x, y + rise, z + d)], ev)
-            k.quad([(x + w, y, z - d), (x - w, y, z - d), (x, y + rise, z - d), (x, y + rise, z - d)], ev)
+    for bottom, top, role in plan.got["prisms"]:
+        uv = pieces[role].uv()
+        rings = []
+        for x, y, z, w, d in (bottom, top):                              # blender's y is the game's -z
+            rings.append([(x - w / 2, z, -y + d / 2), (x + w / 2, z, -y + d / 2), (x + w / 2, z, -y - d / 2), (x - w / 2, z, -y - d / 2)])
+        lo, hi = rings
+        for i in range(4):
+            k.quad([lo[i], lo[(i + 1) % 4], hi[(i + 1) % 4], hi[i]], uv)
+        k.quad(hi, uv)
+
+
+def joined(faces):
+    """The far model's faces: outside ones, neighbours on one plane run together (a wall and its piers are one quad),
+    the biggest first."""
+    planes = {}
+    for f, b, at, u0, v0, u1, v1, inner in faces:
+        if not inner and f != "D":
+            planes.setdefault((f, round(at, 2)), []).append((u0, v0, u1, v1, b, at))
+
+    def area(r):
+        return (r[2] - r[0]) * (r[3] - r[1])
+    out = []
+    for (f, _), rects in planes.items():
+        rects.sort(key=area, reverse=True)
+        again = True
+        while again:
+            again = False
+            for i in range(len(rects)):
+                for j in range(i + 1, len(rects)):
+                    m, n = rects[i], rects[j]
+                    both = (min(m[0], n[0]), min(m[1], n[1]), max(m[2], n[2]), max(m[3], n[3]))
+                    if area(m) + area(n) >= 0.72 * area(both):
+                        rects[i] = both + m[4:]
+                        del rects[j]
+                        again = True
+                        break
+                if again:
+                    break
+        out += [(f, r[4], r[5], r[0], r[1], r[2], r[3], False) for r in rects if area(r) > 0.4]
+    return sorted(out, key=lambda q: -(q[5] - q[3]) * (q[6] - q[4]))
 
 
 def model(plan, cfg, sheet, pieces, far, hits):
     k = Skin(sheet)
     faces = list(enumerate(plan.faces))
     if far:
-        out = [(i, x) for i, x in faces if not x[7] and x[0] != "D" and (x[5] - x[3]) * (x[6] - x[4]) > 1.2]
-        faces = sorted(out, key=lambda q: -(q[1][5] - q[1][3]) * (q[1][6] - q[1][4]))[:cfg.get("far_faces", 40)]
+        faces = list(enumerate(joined(plan.faces)[:cfg.get("far_faces", 48)]))
     faces = sorted(faces, key=lambda q: q[1][7])                  # outside first
     keep = cfg.get("roles", {})
 
@@ -355,10 +395,7 @@ def model(plan, cfg, sheet, pieces, far, hits):
                 if x[7]:
                     quad(*x)
     else:
-        for c, s, rise, role, ridge, ends in plan.got["gables"]:
-            only = dict(plan.got, beams=[], lathes=[], slabs=[])
-            shapes(k, type("P", (), {"got": only}), pieces)
-            break
+        shapes(k, type("P", (), {"got": dict(plan.got, beams=[], lathes=[], slabs=[])}), pieces)   # roofs only
     rooms = cfg.get("rooms", ())
 
     def indoors(q):
@@ -376,7 +413,7 @@ def repaint(file, today, seed, notes, **cfg):
 
     def paint(st, png):
         height = cfg.get("sheet", 1024)
-        for scale in (1.0, 0.86, 0.74, 0.63, 0.54, 0.46):
+        for scale in (1.0, 0.86, 0.74, 0.63, 0.54, 0.46, 0.39, 0.33):
             s = Sheet(1024, height, ss=2, seed=st["seed"])
             try:
                 p = paint_planes(plan, s, cfg, scale)
@@ -391,6 +428,39 @@ def repaint(file, today, seed, notes, **cfg):
 
 
 # ------------------------------------------------------------------ what people leave about
+def hung(cloths):
+    """A rail of shirts seen side on."""
+    def skin(r, colour):
+        r.fill(colour)
+        for i, x in enumerate(np.arange(0.0, r.mw, 0.11)):
+            r.fill(cloths[(i * 7) % len(cloths)], r.box(x, 0.0 + 0.06 * (i % 3), x + 0.09, r.mh - 0.07))
+            r.shade(r.box(x + 0.09, 0, x + 0.11, r.mh), NIGHT, 0.6)
+        r.fill("#c8ced2", r.box(0, r.mh - 0.07, r.mw, r.mh - 0.02))
+    return skin
+
+
+def stocked(colours, shelf_high=0.45):
+    """Shelves of packets and bottles."""
+    def skin(r, colour):
+        r.fill(colour)
+        r.shade(r.box(0, 0, r.mw, r.mh), NIGHT, 0.25)
+        for j, y in enumerate(np.arange(0.1, r.mh - 0.2, shelf_high)):
+            r.fill("#e4dfd4", r.box(0, y - 0.05, r.mw, y))
+            for i, x in enumerate(np.arange(0.05, r.mw - 0.1, 0.19)):
+                r.fill(colours[(i * 3 + j) % len(colours)], r.box(x, y, x + 0.15, y + shelf_high * (0.45 + 0.15 * ((i + j) % 3))))
+    return skin
+
+
+def heads(colours):
+    """Blooms packed close."""
+    def skin(r, colour):
+        r.fill("#33582f")
+        for i, x in enumerate(np.arange(0.07, r.mw, 0.13)):
+            for j, y in enumerate(np.arange(0.07, r.mh, 0.12)):
+                r.fill(colours[(i + j * 2 + i // 3) % len(colours)], r.oval(x + 0.04 * (j % 2), y, 0.065, 0.065))
+    return skin
+
+
 def words(spot, a, y, text, size, ink, plate=None, wide=None):
     """Lettering centred on the house's own (x or z, height), on a board if plate is a colour."""
     r = spot.r
