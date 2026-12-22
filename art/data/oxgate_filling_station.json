@@ -1,0 +1,78 @@
+{
+  "model": "oxgate_filling_station",
+  "file": "mods/base/models/oxgate_filling_station.glb",
+  "bytes": 164580,
+  "blender": "5.3.0",
+  "built": "2026-12-22",
+  "build_seconds": 0.1,
+  "triangles": 2876,
+  "size_m": [
+    23.22,
+    14.36,
+    7.556
+  ],
+  "roles": [
+    "asphalt_pad",
+    "brick_tan",
+    "bulb_warm",
+    "chrome",
+    "concrete",
+    "enamel_cream",
+    "enamel_orange",
+    "glass",
+    "roof_tar",
+    "safety_yellow",
+    "sign_panel",
+    "steel_dark",
+    "tile_floor",
+    "tool_red",
+    "trim_teal",
+    "tyre_black"
+  ],
+  "notes": "Oxgate Main at the mile road owner-run filling station (oxgate_filling_station, asymmetrical 22.6 x 14.5 m footprint inside 25 x 16 m site, +Z Main Street front): taller west brick-and-enamel quick-lube bay with open 3.60 x 3.32 m drive-in doorway, floor lift rails, rolling tool chest, and tyre stack, joined to a lower projecting east plate-glass office with open front and rear walk-through doors, counter, vintage red soda cooler, and oil-can display rack, plus an offset front-east 4.44 m clear fuel canopy over two two-tone fuel pumps, tall round roadside pole sign with blank sign_panel faces, and red air-and-water hose stand. Solid collider: solid-colonly.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_filling_station",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1892,
+      "roles": [
+        "concrete",
+        "tile_floor",
+        "enamel_cream",
+        "trim_teal",
+        "steel_dark",
+        "brick_tan",
+        "glass",
+        "roof_tar",
+        "enamel_orange",
+        "sign_panel",
+        "chrome",
+        "safety_yellow",
+        "tyre_black",
+        "bulb_warm",
+        "tool_red"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 984,
+      "roles": [
+        "enamel_cream"
+      ]
+    }
+  ]
+}
