@@ -4,6 +4,7 @@ var yard
 var cfg: Dictionary
 var runs := {}
 var record := 0
+var transfers := {}
 
 func setup(place):
 	yard = place
@@ -45,6 +46,14 @@ func hop(id: int) -> String:
 	if not next:
 		return "No new foothold within %.1f m" % cfg.reach
 	# The request carries no position, target, score or player ID.
+	if "--steps" in yard.args:
+		# Snapshot before either impulse. Capture host positions at the
+		# actual handoff, independent of the receive tick on the guest.
+		transfers[id] = {"from_id":p.index,"to_id":next.index,
+			"source":p.position,"destination":next.position,
+			"takeoff":airborne(p),"catch":airborne(next)}
+		if "--far-hop" in yard.args:
+			transfers[id].destination += Vector3.RIGHT*80
 	yard.riders[id] = next.index
 	yard.driving.erase(id)
 	yard.last_drive.erase(id)
@@ -79,17 +88,33 @@ func check():
 	ok = ok and g.follow == first.index and yard.follow == second.index and runs.is_empty()
 	yard.burst()
 	await yard.ticks(19)
+	if "--frozen" in yard.args:
+		for part in g.pieces:
+			part.set_physics_process(false)
 	var paths := {1:[second.index],id:[first.index]}
 	for i in 3:
 		yard.hop.rpc_id(1)
 		g.hop.rpc_id(1)
-		await yard.ticks(10)
+		await yard.ticks(4)
+		var positions := Proof.snapshot(g)
+		var on_arrival: Dictionary = g.riders.duplicate()
+		await yard.ticks(6)
 		if "--fault" in yard.args:
 			g.follow = first.index
 		for peer in [1,id]:
 			var mount: int = yard.riders.get(peer,-1)
 			var side = yard if peer == 1 else g
 			ok = ok and mount >= 0 and mount not in paths[peer] and side.follow == mount and g.riders.get(peer,-1) == mount
+			if mount < 0 or not transfers.has(peer):
+				ok = false
+				continue
+			var sample: Dictionary = transfers[peer]
+			var span: float = sample.source.distance_to(sample.destination)
+			var travel: float = g.pieces[mount].position.distance_to(positions[mount].origin)
+			print("hop ",i," ",sample.source," -> ",sample.destination," span ",span," guest travel ",travel)
+			ok = ok and sample.from_id == paths[peer].back() and sample.to_id == mount
+			ok = ok and sample.takeoff and sample.catch and span < cfg.reach
+			ok = ok and on_arrival.get(peer,-1) == mount and travel > 0.05
 			paths[peer].append(mount)
 			ok = ok and runs.get(peer,{}).get("visited",[]) == paths[peer]
 			ok = ok and g.badges.has(peer) and g.badges[peer].get_parent() == g.pieces[mount]
@@ -102,6 +127,9 @@ func check():
 		yard.hud.text = yard.note
 		await RenderingServer.frame_post_draw
 		yard.get_viewport().get_texture().get_image().save_png("res://playground/steps.png")
+	if "--frozen" in yard.args:
+		for part in g.pieces:
+			part.set_physics_process(true)
 	await yard.ticks(190)
 	ok = ok and runs.is_empty()
 	g.dismount.rpc_id(1)

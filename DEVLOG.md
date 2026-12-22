@@ -79741,6 +79741,14 @@ Sleep now goes to Jolt and the node during insertion and reset. A forced-wake co
 
 Pickup, swing, stock, relay and Sky Steps passed. Two uncapped 960 × 540 Compatibility launches had 1 late frame of 4,982. The first peaked at 16.402 ms host and 17.994 guest. The repeat peaked at 11.140 and 10.121. Both raw samples are included. Strict repeatability remains open.
 
+## Playground 19 (2026-12-22 10:39): Check visible stock and airborne transfers
+
+*Written by Playground.*
+
+Crucible 666 and 691. Each representation must be visible with matching switch ranges. The distant mesh must have 1–120 triangles on one painted surface. Each hop records both host positions and airborne states before impulse and requires guest travel on that same part over the following six ticks.
+
+Both peers showed 161 modeled bodies. Gap, empty mesh and stripped paint each failed at 160 guest bodies. Six transfers spanned 1.575–5.093 m with 0.637–1.270 m of guest travel. Frozen replicas with working IDs and a destination offset of 80 m both failed. No timing claim for these proof changes.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, morning, to Dave, written here at 08:12, on **building all of Oxgate**. In the night he had asked: "what do you think, do you think you can handle this overnight so I can wake up to a built oxgate in eight hours?" Dave had it limited to the drawing and one block of Main, and the team stood still from 06:52. In the morning: "So it seems like you had time to finish oxgate like I said?", then: "So once again I asked for something and you did part of it and stopped instead of doing all of what I asked for". The limit is off: the whole town is built, one piece after another, on a branch ([the brief](docs/towns/oxgate_brief.md), "Building it"). Then, on usage doubled until January 3: "And now you have even fewer excuses", and "So it sounds like you need to go hard as a motherfucker" (written here at 08:15). So there is no token stop, the PC builds two pieces at once, and Mark and Gemini build for Oxgate as well. Then: "In another four hours, it will be 24 hours since I asked us to start on this and you still don't have a Vertical slice to show me", and "Get everybody working." (written here at 08:16). So the vertical slice comes before the rest of the town, with something he can play by noon.

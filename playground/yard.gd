@@ -1026,6 +1026,22 @@ func motion_check():
 	print("MOTION: ", "PASS" if ok else "FAIL")
 	get_tree().quit(0 if ok else 1)
 
+func valid_pair(p: Prop) -> bool:
+	var near := p.shell.get_child(0) as MeshInstance3D
+	var far := p.far_mesh
+	if not near or not far or not near.is_visible_in_tree() or not far.is_visible_in_tree():
+		return false
+	if not near.mesh or not far.mesh or near.mesh.get_surface_count() != 1 or far.mesh.get_surface_count() != 1:
+		return false
+	var faces := far.mesh.get_faces().size()
+	var paint := far.get_active_material(0) as StandardMaterial3D
+	return (faces >= 3 and faces <= 360 and faces%3 == 0
+		and paint != null and paint.albedo_texture != null
+		and near.transform.is_finite() and far.transform.is_finite()
+		and near.visibility_range_end > 0
+		and is_equal_approx(near.visibility_range_end,far.visibility_range_begin)
+		and is_equal_approx(near.visibility_range_end_margin,far.visibility_range_begin_margin))
+
 func model_check():
 	var ok: bool = await loopback()
 	await ticks(12)
@@ -1033,14 +1049,20 @@ func model_check():
 		guest.first("ring").shell.get_child(0).hide()
 	if "--hide-parent" in args:
 		guest.first("ring").hide()
+	var far: MeshInstance3D = guest.first("ring").far_mesh
+	if "--gap" in args:
+		far.visibility_range_begin = 80
+	if "--no-paint" in args:
+		far.material_override = StandardMaterial3D.new()
+	if "--empty" in args:
+		far.mesh = ArrayMesh.new()
 	for side in [self,guest]:
 		var count := 0
 		var kinds := {}
 		for p in side.pieces:
 			if not p.shell or not p.shell.visible or p.shell.name != p.kind or not p.shell.get_child_count():
 				continue
-			var mesh = p.shell.get_child(0)
-			if mesh.is_visible_in_tree() and p.far_mesh.is_visible_in_tree() and p.far_mesh.mesh.get_faces().size() <= 360 and mesh.mesh.get_surface_count() == 1 and mesh.transform.is_finite():
+			if valid_pair(p):
 				count += 1
 				kinds[p.kind] = true
 		print("visible ",count," models ",kinds.size())

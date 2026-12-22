@@ -154,3 +154,9 @@ The yard now defaults to a 1024 directional shadow map with multisampling off. T
 | [Run 2](frames-yard-2.csv) | GUEST | 1218 | 2.464 | 5.898 | 10.121 | 0 |
 
 One guest frame in the first run exceeded 16.7 ms. The repeat stayed inside the budget. The guest glides to the replicated pose in one transform write while unloaded. Carry, handback and simulated lag use the ordinary NetBody path. `--stock --wake` forces the bodies awake on insertion and requires 161 asleep before the first interaction.
+
+### Negative controls for the models and the jumps
+
+The model check requires matching switch distances and margins on the two representations. Each distant mesh must have one textured surface and 1–120 triangles. Try `--models` with `--gap`, `--no-paint` or `--empty` to break only the guest ring.
+
+The hop check records both host positions before each impulse, tests clearance and distance, then watches the actual replica travel for six ticks. Use `--steps --frozen` to keep the guest poses still while the rider IDs and badges change. `--steps --far-hop` displaces the recorded destination by 80 m. Both should fail.
