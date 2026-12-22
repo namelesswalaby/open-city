@@ -1,5 +1,11 @@
 # Open City art direction
 
+**The target in walaby's words (2026-12-22), on Main Street's painted shop fronts:** "now THAT looks like a
+fuckin properly remastered ps2 game". Hold new buildings, signs and props against this picture: simple shapes, a
+painted image with a history in it, no two alike.
+
+![Four painted shop fronts on Main, Oxgate](data/paint_main_row.png)
+
 Walaby chose **Gully’s on Elm Street, Windows 402** on 16 December 2026. Aim for a lived-in PS2-era city. From the road you should know what a place is and how to get in. Up close you should see how people use it. Keep both views convincing while the whole sandbox runs.
 
 | From the street | Through the door |

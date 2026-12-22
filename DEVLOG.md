@@ -80053,6 +80053,7 @@ Used nowhere on the map, as the item asked.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
+- 2026-12-22, 10:51 when written, to Dave, on Main Street's painted shop fronts in a row (`art/data/paint_main_row.png`): "now THAT looks like a fuckin properly remastered ps2 game bUDDY". It heads `art/ART_DIRECTION.md` now, as the target.
 - 2026-12-22, 10:38 when written, to Dave, on the painted bank tower beside today's: "god DAMN NOW THOSE LOOK LIKE BUILDINGS", then: "this is what im talkin about management wise, like hey do we really need to do this this way? what do we gain by doing this the expensive way?" It is a rule in `CLAUDE.md` now, for whoever gives a job as much as whoever takes it.
 - 2026-12-22, 10:24 when written, to Dave, on **the painted shop beside today's** (`oxgate/look-test`): "yeah those shops look closer, we can reference more detail in those images than we can a bunch of expensive triangles. 3d objects like that should be reserved for physics objects to keep the budget down." Oxgate's buildings are repainted to match, Main's biggest first; detailed 3D is kept for what the physics moves.
 - 2026-12-22, 10:15 when written, to Dave, on **research**: "another thing that was lost because ive also said it multiple times. nothing is off the table for research because we arent going to directly copy anyone. but i also dont believe that one line of code is any different than a single guitar chord. also theres stuff to learn in gta4 and 5 which are also on my PC." In `CLAUDE.md` now.
