@@ -1,0 +1,132 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_bay_rows_painted.glb" id="kit_bay_rows_painted"]
+
+[node name="oxgate_freight_79_76" type="Node3D"]
+script = ExtResource("block")
+title = "The freight row, Oxgate"
+ground_color = Color(0.36, 0.42, 0.27, 1)
+more = {"roads": false, "pavement_ring": false, "paint_reach": 50, "scatter": [{"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [11, 11.4], "kind": "tree", "count": 1, "area": [-32.1, 28.9, -31.9, 29.1], "gap": 0.5, "seed": 3140, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [8, 8.4], "kind": "tree", "count": 1, "area": [-21.1, 13.9, -20.9, 14.1], "gap": 0.5, "seed": 3141, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [10, 10.4], "kind": "tree", "count": 1, "area": [-8.1, 30.9, -7.9, 31.1], "gap": 0.5, "seed": 3142, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [7, 7.4], "kind": "tree", "count": 1, "area": [2.9, 21.9, 3.1, 22.1], "gap": 0.5, "seed": 3143, "clear": [], "anywhere": true}], "paths": {"pavement": [[-49, 0, 41], [49, 0, 41]]}}
+metadata/_about = "A square of Oxgate's freight row (docs/towns/oxgate.md). Written by tools/make_oxgate_freight_row.py: do not edit by hand."
+metadata/holds = 0
+metadata/drives = [[[-147, -46], [-48, -46]], [[-48, -46], [48, -46]], [[12, -46], [12, 46]], [[10, -37], [-35, -37]], [[10, -16], [-35, -16]], [[10, 1.800000000000182], [-35, 1.800000000000182]]]
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="PavementS" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0, 41.0)
+script = ExtResource("paint")
+size = Vector2(100, 4)
+color = Color(0.553, 0.553, 0.533, 1)
+
+[node name="LaneWest" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0, -46.0)
+script = ExtResource("paint")
+size = Vector2(100, 6.2)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="Parking" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.05, 0, -18.95)
+script = ExtResource("paint")
+size = Vector2(45.9, 47.9)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="WayOutWest" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.0, 0, 0.05)
+script = ExtResource("paint")
+size = Vector2(6.2, 85.9)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="FlatsBackWalk" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -43.5, 0, 2.2)
+script = ExtResource("paint")
+size = Vector2(13, 2.4)
+color = Color(0.553, 0.553, 0.533, 1)
+
+[node name="LotWalk" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40.25, 0, 21.2)
+script = ExtResource("paint")
+size = Vector2(2.5, 35.6)
+color = Color(0.553, 0.553, 0.533, 1)
+
+[node name="BreweryWalk" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43.0, 0, 37.5)
+script = ExtResource("paint")
+size = Vector2(5, 3)
+color = Color(0.553, 0.553, 0.533, 1)
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Prop1" parent="Buildings" instance=ExtResource("kit_bay_rows_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.0, 0, -25.0)
+metadata/pad = false
+
+[node name="Prop2" parent="Buildings" instance=ExtResource("kit_bay_rows_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.0, 0, -7.0)
+metadata/pad = false
+
+[node name="Lamps" type="Node3D" parent="."]
+
+[node name="Lamp1" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38.6, 0, -28.0)
+script = ExtResource("lamp")
+
+[node name="Lamp2" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.0, 0, 6.0)
+script = ExtResource("lamp")
+
+[node name="Lamp3" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -45.33, 0, 42.6)
+script = ExtResource("lamp")
+
+[node name="Lamp4" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0, 42.6)
+script = ExtResource("lamp")
+
+[node name="Vehicles" type="Node3D" parent="."]
+
+[node name="Car1" type="Node3D" parent="Vehicles"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -29.15, 0.3, -27.6)
+script = ExtResource("spawn")
+thing = "base:sedan"
+use_color = true
+color = Color(0.55, 0.57, 0.6, 1)
+
+[node name="Car2" type="Node3D" parent="Vehicles"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -21.05, 0.3, -22.4)
+script = ExtResource("spawn")
+thing = "base:pickup"
+use_color = true
+color = Color(0.75, 0.08, 0.1, 1)
+
+[node name="Car3" type="Node3D" parent="Vehicles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.55, 0.3, -27.6)
+script = ExtResource("spawn")
+thing = "base:sedan"
+use_color = true
+color = Color(0.62, 0.5, 0.3, 1)
+
+[node name="Car4" type="Node3D" parent="Vehicles"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -26.45, 0.3, -9.6)
+script = ExtResource("spawn")
+thing = "base:sedan"
+use_color = true
+color = Color(0.15, 0.2, 0.38, 1)
+
+[node name="Car5" type="Node3D" parent="Vehicles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.95, 0.3, -4.4)
+script = ExtResource("spawn")
+thing = "base:van"
+use_color = true
+color = Color(0.88, 0.86, 0.8, 1)
+
+[node name="Car6" type="Node3D" parent="Vehicles"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -4.85, 0.3, -4.4)
+script = ExtResource("spawn")
+thing = "base:sedan"
+use_color = true
+color = Color(0.2, 0.36, 0.22, 1)

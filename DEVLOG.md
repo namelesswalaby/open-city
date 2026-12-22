@@ -80725,6 +80725,28 @@ Until Main Street comes in here, painted buildings on this branch are white boxe
 
 Still to do when the branches have met: run `tools/make_painted_json.py` once, so that the 74 painted models only this branch has get their colour as well.
 
+## Windows 704 (2026-12-22 16:10): Oxgate's freight row stands, and its game check is still red
+
+*Written by a builder for Claude, on the Mac.*
+
+**What changed.** On the branch `oxgate/freight-row`, six squares by the signed drawing, not finished: work stopped for the night after the first game run.
+
+- The flats in the old cereal warehouse (24 homes) with 48 marked spaces on the empty half of their lot, the brewery and its garden, the farm co-op on its gravel yard, the freight house with a paved yard, trailers and crates. All four are painted, near and far, with their windows listed.
+- Two back lanes, two ways out to Depot Street, Depot's north sidewalk, and Water Street's sidewalk between the lane and Depot. No lane opens on Market Road or Mill Street.
+- Beyond the lot sheet: Depot Street itself from Water to Third, because the squares south of it are not on this branch; a paved link from the east lane into the freight yard, or that lane was a dead end; and the east lane starts 14 m further east, or it would have touched Market Road where that is to be moved.
+- `tools/make_oxgate_freight_row.py` holds the table and writes the squares by the works' maker. `tools/oxgate_freight_row.gd` is the check in the game. Both are on the sweep.
+- 6,880 triangles in 73 surfaces near by; 28,856 in 133 with the plain models.
+
+**Verified, headless.** `OXGATE_FREIGHT_ROW: PASS` offline, and 14 made faults each fail. In the game: every square and building stands, no hole in the ground; Depot's sidewalk walked from Water to Mill (582 m), and the doors of the flats, the brewery and the co-op, the brewery's garden and the freight house's ramp; a truck's box along every lane and aisle.
+
+**Red: `OXGATE_FREIGHT_ROW_GAME: FAIL`, six lines, none mended.**
+
+- The freight house's stairs, three walks: steps of 0.36 and 0.54 m, where 0.3 is allowed. The model's steps are 0.18 m high and 0.36 m deep, and the check looks every half metre, so it may be counting two or three steps as one. That is not proven.
+- The army truck in off Water Street: a wheel 0.40 m off the paving at the lane's corner (0.3 allowed). In and out of the freight yard: 0.60 m off at the corner of the yard's mouth. Along the east lane and out through the yard: 0.61 m off where the way out meets the lane. It got to the end of all three, met nothing and was not hurt. The corners need widening, or the truck a wider line.
+- The run also ended with 9 `ERROR` lines about things not let go of at exit; the sweep's row for this check would count those as a failure too. Whether the other Oxgate checks leave the same is not looked at.
+
+**Not verified.** The load check was not run on this branch. The faults made in the game (`post`, `lane`, `gone`) were not run, so the walk and the drive are not yet shown to fail when they should. No picture was taken. The buildings' name boards are blank. Market Road crosses Depot Street between two corners here until the squares south of it arrive. No guest was tried.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:19 when written, to Dave, asked whether all the walk-in shops on Main should get real glass, after seeing a painted window beside a real one: "Yes, all of them".

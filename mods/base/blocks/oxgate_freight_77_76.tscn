@@ -1,0 +1,70 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_coop_store_painted.glb" id="oxgate_coop_store_painted"]
+
+[node name="oxgate_freight_77_76" type="Node3D"]
+script = ExtResource("block")
+title = "The freight row, Oxgate"
+ground_color = Color(0.36, 0.42, 0.27, 1)
+more = {"roads": false, "pavement_ring": false, "paint_reach": 50, "scatter": [{"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [8.5, 8.9], "kind": "tree", "count": 1, "area": [27.9, -29.1, 28.1, -28.9], "gap": 0.5, "seed": 3220, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [10, 10.4], "kind": "tree", "count": 1, "area": [44.9, -23.1, 45.1, -22.9], "gap": 0.5, "seed": 3221, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [2.2, 5.5], "kind": "tree", "count": 5, "area": [-24, 29, -9, 37], "gap": 2.6, "seed": 3930, "clear": [], "anywhere": true}], "paths": {"pavement": [[-49, 0, 41], [49, 0, 41]]}}
+metadata/_about = "A square of Oxgate's freight row (docs/towns/oxgate.md). Written by tools/make_oxgate_freight_row.py: do not edit by hand."
+metadata/holds = 1
+metadata/drives = [[[18, -46], [48, -46]], [[36.5, 46], [36.5, 34.600000000000364]], [[36.5, 34.69999999999982], [7, 34.69999999999982]]]
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="PavementS" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0, 41.0)
+script = ExtResource("paint")
+size = Vector2(100, 4)
+color = Color(0.553, 0.553, 0.533, 1)
+
+[node name="LaneEast" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.0, 0, -46.0)
+script = ExtResource("paint")
+size = Vector2(34, 6.2)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="CoOpYard" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.5, 0, 12.5)
+script = ExtResource("paint")
+size = Vector2(55, 49)
+color = Color(0.52, 0.5, 0.44, 1)
+
+[node name="CoOpMouth" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36.5, 0, 40.0)
+script = ExtResource("paint")
+size = Vector2(8, 6)
+color = Color(0.52, 0.5, 0.44, 1)
+
+[node name="CoOpWalk" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.0, 0, 35.5)
+script = ExtResource("paint")
+size = Vector2(3.2, 7)
+color = Color(0.553, 0.553, 0.533, 1)
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="CoOp" parent="Buildings" instance=ExtResource("oxgate_coop_store_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.5, 0, 11.0)
+metadata/pad = "coop"
+metadata/height = 11.8
+metadata/walk_in = true
+metadata/about = "farmers for feed, fence wire and diesel; propane bottles changed at the side"
+metadata/front = 17.0
+metadata/half = 18.0
+metadata/deep = 4.0
+
+[node name="Lamps" type="Node3D" parent="."]
+
+[node name="Lamp1" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.17, 0, 42.6)
+script = ExtResource("lamp")
+
+[node name="Lamp2" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47.67, 0, 42.6)
+script = ExtResource("lamp")
