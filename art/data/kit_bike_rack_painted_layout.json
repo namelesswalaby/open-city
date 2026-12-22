@@ -1,5 +1,6 @@
 {"size": [1024, 256], "pieces": [
 {"name": "hoop", "rect": [8, 8, 24, 180], "wrap": false, "metres": [0.12, 0.9]},
 {"name": "hoop top", "rect": [48, 8, 20, 110], "wrap": false, "metres": [0.1, 0.55]},
+{"name": "hoop bar", "rect": [504, 8, 110, 15], "wrap": false, "metres": [0.55, 0.075]},
 {"name": "rail", "rect": [88, 8, 400, 9], "wrap": false, "metres": [4.0, 0.09]}
 ]}
