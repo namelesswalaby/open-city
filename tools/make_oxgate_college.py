@@ -60,6 +60,7 @@ HEIGHT = {"main_hall": 15.0, "classroom_wing": 8.0, "library": 9.0, "workshops":
 # from a door's place on the plan to its sill, by the model's own floor: metres, and which way (in the model)
 SILL = {"hall": (-9.5, 17, 0, -1, 2.6), "hall_back": (17.8, -14, 0, 1, 3.4), "wing": (1.4, 37, 0, -1, 3.0), "wing_north": (-2.8, -37, 0, 1, 2.5), "library": (-9.6, 18, 0, -1, 7.0),
         "canteen": (14.6, 18, 0, -1, 4.5), "works": (6.8, -21, 0, 1, 4.5), "west": (9, 10.4, -1, 0, 3.0), "west_common": (-0.6, 31, 0, -1, 1.5), "pass_n": (7.1, -9, 0, 1, 2.0), "pass_s": (7.1, 9, 0, -1, 2.0), "shops": (13.0, 15, 0, -1, 6.0)}
+STEPS = {"hall_back": [(17.8, -14), (21.9, -12.2), (21.9, -10.0), (18.0, -10.0)]}     # the main hall's back door is kept shut, by its model; its steps come down to the east
 HOUSE_OF = {"hall": "main_hall", "hall_back": "main_hall", "wing": "classroom_wing", "wing_north": "classroom_wing", "library": "library", "canteen": "library", "works": "workshops", "west": "dorm_west", "west_common": "dorm_west", "pass_n": "dorm_north", "pass_s": "dorm_north", "shops": "shops"}
 ROOM, FACE = 2.0, 6.0     # level ground kept round a building, and the metres it takes to ease back to the land
 CARS_IN = {0: 6, 1: 6, 2: 4, 3: 4, 4: 4, 5: 4}
@@ -296,7 +297,9 @@ def lots():
 
 
 def drives():
-    return [q for i, q in enumerate(P.DRIVES) if DRIVE_PIECE.get(i, 9) <= PIECE]
+    """The drives, and the last of Main Street East, which runs on past the turn into the students' car park (nobody drives there but to park, so it is
+    ground and not one of the map's roads)."""
+    return [q for i, q in enumerate(P.DRIVES) if DRIVE_PIECE.get(i, 9) <= PIECE] + ([[tuple(p) for p in NEAR["roads"][0][2] if p[0] >= -2880]] if PIECE >= 4 else [])
 
 
 def in_house(p, grow=0.0):
@@ -338,7 +341,7 @@ def laid():
     for d in doors():
         x, z, dx, dz, far = SILL[d]
         m = HOUSE_OF[d]
-        s.strip("sill", close([P.at(m, x - dx * .5, z - dz * .5), P.at(m, x + dx * far, z + dz * far)]), 2.4)
+        s.strip("sill", close([P.at(m, *p) for p in STEPS[d][:-1]] if d in STEPS else [P.at(m, x - dx * .5, z - dz * .5), P.at(m, x + dx * far, z + dz * far)]), 1.6 if d in STEPS else 2.4)
     for q in drives():
         s.strip("drive", close(off_roads(q)), 6.0)
     for n, w, q in walks():
@@ -594,16 +597,19 @@ def cells():
     return [{"at": list(k), "block": "base:" + name_of(k)} for k, need in SQUARE_PIECE.items() if need <= PIECE]
 
 
-TRUCK_WAY = []
+# a truck and trailer: off Workshop Road, in by one gate, past the trailers and the big doors, round, and out by the other
+TRUCK_WAY = P.smooth([(-2852, 7581.6), (-2834, 7581.6), (-2822, 7583), (-2814, 7588), (-2811, 7597), (-2810.5, 7606), (-2808, 7617), (-2799, 7625), (-2785, 7628), (-2740, 7629), (-2700, 7630), (-2680, 7629), (-2667, 7624), (-2659, 7615),
+                      (-2656.5, 7605), (-2656, 7597), (-2653, 7589), (-2645, 7585.7), (-2630, 7587)])
 
 
 def record():
     """What tools/oxgate_college.gd walks and drives in the game: every way as built, and the way in at every door to 3 m past its sill."""
     ins = {d: [P.at(HOUSE_OF[d], SILL[d][0] + SILL[d][2] * t, SILL[d][1] + SILL[d][3] * t) for t in (-.4, SILL[d][4] + (3.0 if not d.startswith("pass") else 10.0))] for d in doors()}
+    ins.update({d: [P.at(HOUSE_OF[d], *p) for p in q] for d, q in STEPS.items() if d in ins})
     line = lambda q: [[round(x, 2), round(z, 2)] for x, z in q]
     outside = lambda q: [p for p in close(q, 1.0) if not in_house(p, -.1)]
     return {"_about": "Written by tools/make_oxgate_college.py for tools/oxgate_college.gd: the college's ways as built, world metres.", "piece": PIECE, "squares": [list(k) for k, n in SQUARE_PIECE.items() if n <= PIECE], "houses": [m.title().replace("_", "") for m in houses()],
-            "walks": {n: line(outside(off_roads(q))) for n, _, q in walks()}, "cuts": [line(outside(off_roads(q))) for q in cuts()], "doors": {d: {"square": list(square_of(*P.B[HOUSE_OF[d]][:2])), "line": line(q)} for d, q in ins.items()}, "drives": [line(close(off_roads(q), 1.0)) for q in drives()], "truck": line(TRUCK_WAY)}
+            "walks": {n: line(outside(off_roads(q))) for n, _, q in walks()}, "cuts": [line(outside(off_roads(q))) for q in cuts()], "doors": {d: {"square": list(square_of(*P.B[HOUSE_OF[d]][:2])), "line": line(q)} for d, q in ins.items()}, "drives": [line(close(off_roads(q), 1.0)) for q in drives()], "truck": line(TRUCK_WAY) if PIECE >= 4 else []}
 
 
 def main():
