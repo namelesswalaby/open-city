@@ -11,9 +11,12 @@ grass where cars are parked; a lane for trucks and animals at the east end, whic
 the grandstand, four barns, three food stands. All of it north of SHORE.
 Piece three, Bottom Road's west end and the two lanes below it: Heron Lane, which leaves Bottom Road and comes back to it, and
 Withy Lane, which ends at its last house, on gravel wide enough to turn round. Houses further apart, turned to the lane.
+Piece four, the east streets: Seventh, Ninth and Tenth, Forge, Wheeler, the east of Saddler, Turner and Viaduct Streets, with
+pavements and lamps; the South School and its lot; the ground people rent behind. Tenth Street goes on to Bottom Road, which the
+drawing stopped short of. Forge and Saddler Streets end as drawn, each with a paved place to turn.
 
     python3 tools/make_oxgate_south.py              writes the squares' scenes, then the checks (OXGATE_SOUTH: PASS or FAIL)
-    python3 tools/make_oxgate_south.py --break=road | overlap | twin | door | cars | nocell | track | shore | lane | grass | dark | path | orphan      made faults, each must FAIL
+    python3 tools/make_oxgate_south.py --break=road | overlap | twin | door | cars | nocell | track | shore | lane | grass | dark | path | orphan | short | carry | air | pave | marker      made faults, each must FAIL
                                                     (nothing is written)
 """
 import json
@@ -39,7 +42,7 @@ SHORE = 9950.0              # nothing stands south of this z: the open water com
 STAND = {"stores": "oxgate_bottom_road_stores", "garage": "kit_garage", "shed": "kit_shed",
          "vegetables": "kit_backyard_a", "pool": "kit_backyard_b", "swing": "kit_backyard_c", "bays": "kit_bay_row_single_12_painted",
          "gate": "oxgate_fair_gate", "food": "kit_fair_stand", "barn": "oxgate_fair_barn", "poultry": "oxgate_fair_poultry_barn",
-         "horses": "oxgate_fair_horse_barn", "grandstand": "oxgate_fair_grandstand", "bales": "kit_hay_bales", "table": "oxgate_picnic_table"}
+         "horses": "oxgate_fair_horse_barn", "grandstand": "oxgate_fair_grandstand", "school": "oxgate_south_school", "bales": "kit_hay_bales", "table": "oxgate_picnic_table"}
 FLAT = {"vegetables", "pool", "swing", "bays", "bales", "table"}      # no level pad, no box in the far view
 # What the drawing calls a house, in the kit's models: (model, how often). A kind that is not here has no painted model yet, and
 # its lot stays open grass (the fourplex, the row of five and the apartments).
@@ -56,8 +59,15 @@ WHO = [("an old couple who never moved", 4, "garage", "vegetables", 1, "kept", T
        ("a widow who gave up the car", 2, "shed", None, 0, "long", True),
        ("a couple with work at the mall", 4, None, "pool", 1, "kept", False),
        ("a brother and sister who share it", 4, "shed", None, 2, "long", True)]
+# In the streets, where people rent and move on, a few more
+WHO_TOWN = WHO + [("three students who share it", 4, None, None, 2, "long", False),
+                  ("a night nurse who sleeps till two", 3, None, "vegetables", 1, "kept", True),
+                  ("a line worker and his mother", 5, "garage", "vegetables", 1, "kept", True),
+                  ("nobody since the spring", 1, "shed", None, 0, "long", False),
+                  ("a woman who fixes mowers", 2, "shed", None, 1, "gravel", False)]
 PASTURE = "Color(0.36, 0.42, 0.27, 1)"
 LAWN = {"kept": "Color(0.35, 0.46, 0.25, 1)", "worn": "Color(0.45, 0.45, 0.29, 1)", "long": "Color(0.4, 0.45, 0.25, 1)", "gravel": "Color(0.5, 0.47, 0.37, 1)"}
+PAVEMENT = "Color(0.553, 0.553, 0.533, 1)"
 GRAVEL, ASPHALT, PATH = "Color(0.62, 0.59, 0.53, 1)", "Color(0.24, 0.24, 0.25, 1)", "Color(0.64, 0.63, 0.59, 1)"
 SOIL = ["Color(0.3, 0.23, 0.16, 1)", "Color(0.34, 0.27, 0.18, 1)", "Color(0.31, 0.36, 0.19, 1)", "Color(0.37, 0.4, 0.2, 1)"]
 CARS = ["base:sedan", "base:pickup", "base:sedan", "base:switchback"]
@@ -69,8 +79,17 @@ MIXED = {"models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_p
 PIECES = {"bottom_east": {(i, j): "Bottom Road, Oxgate's south side" for i in range(-70, -64) for j in (95, 96) if (i, j) != (-65, 96)}}
 PIECES["bottom_east"][(-69, 95)] = "The Bottom Road stores, Oxgate's south side"
 PIECES["fair"] = {(i, j): "The county fairgrounds, Oxgate" for j in (96, 97, 98, 99) for i in range(-63, -56) if (i, j) != (-57, 99)}
-STREETS = {"row_6_1", "Heron Lane", "Withy Lane"}       # the streets whose lots are built, where one of the squares holds them
-FRONT = {"row_6_1": 10.0}   # m from a street's middle line to its lots (7.5 for the rest: tools/plan_oxgate_districts.py)
+# The town's streets, along the edges of the squares, each from corner to corner: corner (i, j) is at ((i - .5) * 100, (j - .5) * 100).
+EAST = {"Seventh Street": ((-67, 88), (-67, 93)), "Ninth Street": ((-69, 91), (-69, 96)), "Tenth Street": ((-66, 91), (-66, 96)),
+        "Viaduct Street": ((-67, 88), (-64, 88)), "Forge Street": ((-67, 89), (-65, 89)), "Saddler Street": ((-69, 91), (-65, 91)),
+        "Turner Street": ((-69, 93), (-67, 93)), "Wheeler Street": ((-69, 94), (-64, 94))}
+PIECES["east"] = {(i, j): None for j, a, b in ((87, -67, -65), (88, -68, -65), (89, -68, -66), (90, -69, -66), (91, -70, -66), (92, -70, -66), (93, -70, -65), (94, -70, -65)) for i in range(a, b + 1)}
+GRID = dict(EAST)
+KERB, PAVE = 7.0, 11.0      # m from a street's middle line to its kerb, and to its pavement's inner edge
+# where a street ends on no other: paved ground beside its end, to turn round on
+TURNS = [("Forge Street", (-6550.0, 8850.0), (-6566.0, 8830.0, -6552.0, 8843.5)), ("Saddler Street", (-6550.0, 9050.0), (-6563.0, 9030.0, -6550.5, 9043.5))]
+STREETS = ["Heron Lane", "Withy Lane", "row_6_1"] + list(GRID)       # the streets whose lots are built, where one of the squares holds them
+FRONT = {"row_6_1": 10.0, "Viaduct Street": 9.0}   # m from a street's middle line to its lots (7.5 for the rest: tools/plan_oxgate_districts.py)
 ROADS = [((-9650.0, 9550.0), (-3250.0, 9550.0)), ((-6450.0, 7950.0), (-6450.0, 10250.0))]        # middle lines, for the checks
 
 # ---- the fairgrounds' ways and ground --------------------------------------------------------------------------------
@@ -156,6 +175,42 @@ def front(model):
     return x0, z0, x1, z1, y1, (min(steps) + max(steps)) / 2 if steps and max(steps) - min(steps) < 4 else 0.0
 
 
+def corner(c):
+    return (c[0] - .5) * CELL, (c[1] - .5) * CELL
+
+
+def streets():
+    """The town's streets here: (name, end, end), in metres."""
+    return [(n, corner(a), corner(b)) for n, (a, b) in GRID.items()]
+
+
+def ground_of(half, but=""):
+    """The streets' own ground, `half` m each side of the middle line: [(name, its box)]."""
+    return [(n, rect(a[0] - (half if a[0] == b[0] else 0), a[1] - (half if a[1] == b[1] else 0), b[0] + (half if a[0] == b[0] else 0), b[1] + (half if a[1] == b[1] else 0)))
+            for n, a, b in streets() if n != but]
+
+
+def sides(k):
+    """The sides of a square a street of ours runs along: {"w": its name, ...}."""
+    x, z = k[0] * CELL, k[1] * CELL
+    return {s: n for s, (dx, dz) in {"w": (-50, 0), "e": (50, 0), "n": (0, -50), "s": (0, 50)}.items() for n, a, b in streets()
+            if a[0] <= x + dx <= b[0] and a[1] <= z + dz <= b[1]}
+
+
+def roads():
+    """The map's streets of the pieces that are here (tools/make_region.py)."""
+    return [[list(a), list(b)] for a, b in GRID.values()] if cells() else []
+
+
+def on_run(q):
+    """Is a lot on the stretch of its street that is built?"""
+    if q["street"] not in GRID:
+        return True
+    a, b = (corner(c) for c in GRID[q["street"]])
+    x, z = at_lot(q, q["wide"] / 2, 0)
+    return a[0] - 1 < x < b[0] + 1 if a[1] == b[1] else a[1] - 1 < z < b[1] + 1
+
+
 _front = {}
 
 
@@ -209,7 +264,7 @@ def square_of(q):
 
 
 def new_square():
-    return {"models": [], "paint": [], "cars": [], "trees": [], "lamps": [], "homes": 0, "bays": 0, "doors": [], "rows": [], "drives": []}
+    return {"models": [], "paint": [], "cars": [], "trees": [], "lamps": [], "homes": 0, "bays": 0, "doors": [], "rows": [], "drives": [], "mouths": []}
 
 
 def at_lot(q, u, v):
@@ -221,8 +276,36 @@ def at_lot(q, u, v):
 
 PIECES["heron"] = {(-71, 99): "The end of Withy Lane, Oxgate's south side", (-69, 98): "Heron Lane, Oxgate's south side"}      # (the second: a drive's last metre)
 PIECES["heron"].update({square_of(q): "%s, Oxgate's south side" % ("Bottom Road" if q["street"] == "row_6_1" else q["street"])
-                   for q in lots() if q["street"] in STREETS and q["kind"] in HOUSES and square_of(q) not in {k for p in PIECES.values() for k in p}})
-SQUARES = {k: t for p in PIECES.values() for k, t in p.items()}
+                   for q in lots() if q["street"] in STREETS[:3] and q["kind"] in HOUSES and square_of(q) not in {k for p in PIECES.values() for k in p}})
+SQUARES = {k: t or "%s, Oxgate's south side" % next(sides(k)[q] for q in "snew" if q in sides(k)) for p in PIECES.values() for k, t in p.items()}
+
+
+def mouths(S):
+    """Where each street, lane and way of ours comes out on a road, for tools/oxgate_south.gd: a car goes from 14 m short of it to the road's middle."""
+    ends = [(n, b, a) for n, a, b in streets()] + [(n, a, b) for n, a, b in streets()] + [(n, run[1], run[0]) for n, run in LANES.items()] + [("Heron Lane east", HERON[-2], HERON[-1]), ("the trucks' lane", LANE[1], LANE[0])]
+    out = []
+    for n, u, e in ends:
+        if any(to_line(e, a, b) < .1 for a, b in ROADS) or n == "Withy Lane":
+            L = math.dist(u, e)
+            at = (e[0] + (u[0] - e[0]) * 14 / L, e[1] + (u[1] - e[1]) * 14 / L)
+            k = next((j for j in ((math.floor((at[0] + d) / CELL + .5), math.floor((at[1] + d) / CELL + .5)) for d in (-1, 1)) if j in S), None)
+            out.append((k, (n + "'s end", "", at, at, e)))
+    return out
+
+
+_posts = []
+
+
+def posts():
+    """The marker posts the game stands along our lanes and Bottom Road: one at each place of the way, then every 50 m to the next, 4.2 m from its middle on both sides (mods/base/ways, "country")."""
+    if not _posts:
+        xs = sorted({float(x) for x in range(-7650, -5550, 100)} | {e[0] for run in LANES.values() for e in (run[0], run[-1]) if e[1] == 9550})
+        for run in list(LANES.values()) + [[(x, 9550.0) for x in xs]]:
+            for a, b in zip(run, run[1:]):
+                L = math.dist(a, b)
+                ux, uz = (b[0] - a[0]) / L, (b[1] - a[1]) / L
+                _posts.extend(rect(x - .3, z - .3, x + .3, z + .3) for d in range(0, math.ceil(L), 50) for m in (-4.2, 4.2) for x, z in [(a[0] + ux * d - uz * m, a[1] + uz * d + ux * m)])
+    return _posts
 
 
 def lay(S, k, name, r, colour):
@@ -236,9 +319,14 @@ def lay(S, k, name, r, colour):
 def build():
     """Everything, by square: models [(name, model, x, z, degrees, who)], paint [(name, corners, colour)], cars, trees, in the map's metres."""
     S, waits, last, taken = {k: new_square() for k in SQUARES}, [], {}, []        # taken: the ground every lot before this one uses
-    for q in sorted(lots(), key=lambda q: (q["street"], q["side"], q["x"], q["z"])):
-        if q["street"] not in STREETS:
-            continue
+    for k, s in S.items():                                  # the pavements first: all else is painted over them
+        pavements(k, s)
+    if (-68, 89) in S:                                      # (the school and its lot before the homes round them)
+        school(S)
+        taken += [quad(m[1], *m[2:5]) for k in ((-68, 89), (-68, 90)) for m in S[k]["models"]] + [r for n, r, _ in S[(-68, 90)]["paint"] if n.startswith("Lot")]
+    for q in sorted((q for q in lots() if q["street"] in STREETS and on_run(q)), key=lambda q: (STREETS.index(q["street"]), q["side"], q["x"], q["z"])):
+        grid = q["street"] in GRID
+        cross = [g for _, g in ground_of(PAVE + .3, q["street"])] + ([rect(a[0] - ROAD_CLEAR, a[1] - ROAD_CLEAR, b[0] + ROAD_CLEAR, b[1] + ROAD_CLEAR) for a, b in ROADS] + [rect(*t[2]) for t in TURNS] if grid else [])
         k = square_of(q)
         if k not in S:
             continue
@@ -248,7 +336,8 @@ def build():
         s, rnd = S[k], random.Random("%s %s %s" % (q["street"], q["x"], q["z"]))
         row = (q["street"], q["side"])
         # who, then the house: never the household or the house next door has
-        who = rnd.choices([w for w in WHO if w[0] != last.get(row, ("", ""))[1]], [w[1] for w in WHO if w[0] != last.get(row, ("", ""))[1]])[0]
+        all_who = [w for w in (WHO_TOWN if grid else WHO) if w[0] != last.get(row, ("", ""))[1]]
+        who = rnd.choices(all_who, [w[1] for w in all_who])[0]
         fits = [(m, n) for m, n in HOUSES[q["kind"]] if plan_of(m)[2] - plan_of(m)[0] + 4.6 <= q["wide"]] or HOUSES[q["kind"]][:1]
         pick = [(m, n) for m, n in fits if m != last.get(row, ("", ""))[0]] or fits
         model = rnd.choices([m for m, _ in pick], [n for _, n in pick])[0]
@@ -275,7 +364,10 @@ def build():
         # ...and clear of what its neighbours have: along the street, or on a lane back from it too, as little as will do
         stand = lambda mv, bk: quad(model, *at_lot(q, uc + mv + flip * -(x0 + x1) / 2, back + bk + z1), deg)
         way_in = lambda mv, bk: [at_lot(q, ud + mv + a, b) for a, b in ((-1.7, 0), (1.7, 0), (1.7, back + bk + 6), (-1.7, back + bk + 6))]
-        fine = lambda mv, bk: all(abs(p[c] - k[c] * CELL) < INSIDE - .3 for p in stand(mv, bk) for c in (0, 1)) and not any(meet(g, t) for g in (stand(mv, bk), way_in(mv, bk)) for t in taken) \
+        by = [t for t in taken if abs(t[0][0] - q["x"]) + abs(t[0][1] - q["z"]) < 130] + cross
+        out = lambda mv: [at_lot(q, ud + mv + a, b) for a, b in ((-1.5, -FRONT.get(q["street"], 7.5) - 1), (1.5, -FRONT.get(q["street"], 7.5) - 1), (1.5, 0), (-1.5, 0))]
+        marks = [] if grid or BREAK == "marker" else [p for p in posts() if abs(p[0][0] - q["x"]) + abs(p[0][1] - q["z"]) < 80]
+        fine = lambda mv, bk: not any(meet(out(mv), p, 0) for p in marks) and all(abs(p[c] - k[c] * CELL) < INSIDE - .3 for p in stand(mv, bk) for c in (0, 1)) and not any(meet(g, t) for g in (stand(mv, bk), way_in(mv, bk)) for t in by) \
             and (square_on or all(abs(p[c] - k[c] * CELL) < 50 for p in way_in(mv, bk)[2:] for c in (0, 1)))
         tries = [(move, 0)] + sorted(((a / 2, b) for a in range(-32, 33) for b in ((0,) if square_on else range(-6, 13, 2))), key=lambda t: abs(t[0]) + abs(t[1]))
         if not BREAK or BREAK not in ("road", "door"):
@@ -286,9 +378,9 @@ def build():
                 continue
             move, more = next(t for t in tries if fine(*t))
             back += more
-        taken += [stand(move, back - q["back"]) if BREAK != "road" else stand(move, 0), way_in(move, 0)]
+        taken += [stand(move, back - q["back"]) if BREAK != "road" else stand(move, 0), way_in(move, 0) if not grid else [at_lot(q, ud + move + a, b) for a, b in ((-2.1, 0), (2.1, 0), (2.1, back + 6), (-2.1, back + 6))]]
         uc, ud = uc + move, ud + move
-        near = 3.7 - FRONT.get(q["street"], 7.5)            # the road's edge, from the lot's front line, or where the lane really is before this drive
+        near = (PAVE if grid else 3.7) - FRONT.get(q["street"], 7.5)            # the road's edge, from the lot's front line, or where the lane really is before this drive
         if q["street"] in LANES:
             near = next((v / 4 for v in range(8, -80, -1) if any(meet([at_lot(q, ud + a, v / 4 + b) for a, b in ((-.1, 0), (.1, 0), (.1, .1), (-.1, .1))], g, 0) for g in strip(LANES[q["street"]], 3.6))), near)
         n = len(s["doors"]) + 1
@@ -302,10 +394,14 @@ def build():
         house_back = back + z1 - z0
         inset = [rnd.uniform(.3, 1.2) for _ in range(4)]
         clear = lambda m: not any(meet(quad(m[1], *m[2:5]), g, .2) for g in taken)
-        held = lambda m: (square_on or clear(m)) and all(abs(p[c] - k[c] * CELL) < INSIDE for p in quad(m[1], *m[2:5]) for c in (0, 1))
+        free = lambda m: clear(m) and not any(meet(quad(m[1], *m[2:5]), g) for g in [quad(o[1], *o[2:5]) for o in s["models"]] + [r for n, r, _ in s["paint"] if n.startswith("Drive")])
+        held = lambda m: (square_on and not grid or free(m)) and not any(meet(quad(m[1], *m[2:5]), g) for g in cross) and all(abs(p[c] - k[c] * CELL) < INSIDE for p in quad(m[1], *m[2:5]) for c in (0, 1))
         s["rows"].append((q["street"], q["side"], q["x"], q["z"], model, who[0]))
         if square_on:
-            paint("Lawn%d" % n, move + inset[0], -3.0, move + q["wide"] - inset[1], min(q["deep"], house_back + 14) - inset[2], LAWN[who[5]])
+            us = [move + inset[0] + (q["wide"] - inset[1] - inset[0]) * t / 60 for t in range(61)]
+            dot = lambda x, z: rect(x - .05, z - .05, x + .05, z + .05)
+            us = [u for u in us if not any(meet(dot(*at_lot(q, u, 14)), g, 0) for g in cross)]      # (not on the pavement of a street that crosses)
+            paint("Lawn%d" % n, us[0], near if grid else -3.0, us[-1], min(q["deep"], house_back + 14) - inset[2], LAWN[who[5]])
         end = house_back - rnd.uniform(1, 6)
         lane = q["kind"] == "duplex" and 3.6 or 2.8
         if who[2] == "garage":
@@ -324,13 +420,13 @@ def build():
                 for t in range(int((end - near - 3.4) / 2.4) + 1):
                     x, z = P(ud, near + 1.2 + 2.4 * t)
                     lay(S, k, "Drive%d_%d" % (n, t), rect(x - 1.6, z - 1.6, x + 1.6, z + 1.6), GRAVEL)
-            s["drives"].append(("Drive%d" % n, q["street"], P(ud, near + .3), P(ud, min(back + 2.0, end - .4)), P(ud, near - 3.6)))
+            s["drives"].append(("Drive%d" % n, q["street"], P(ud, near + .3), P(ud, min(back + 2.0, end - .4)), P(ud, near - (PAVE if grid else 3.6))))
         du = uc + flip * (step - (x0 + x1) / 2)
         if square_on:
-            paint("Walk%d" % n, du - .6, -5.2, du + .6, back + (3.0 if BREAK == "door" else 0.0), PATH)
-        s["doors"].append(("Home%d" % n, [P(du, back - .2), P(du, -5.2)]))
+            paint("Walk%d" % n, du - .6, near if grid else -5.2, du + .6, back + (3.0 if BREAK == "door" else 0.0), PATH)
+        s["doors"].append(("Home%d" % n, [P(du, back - .2), P(du, near - 2.0 if grid else -5.2)]))
         yard = who[3]
-        if yard and house_back + 7.5 <= q["deep"] + 3 and sum(1 for m in s["models"] if m[1] in (STAND["vegetables"], STAND["pool"], STAND["swing"])) < 1:
+        if yard and house_back + 7.5 <= q["deep"] + 3 and sum(1 for m in s["models"] if m[1] in (STAND["vegetables"], STAND["pool"], STAND["swing"])) < (2 if grid else 1):
             m = ("Yard%d" % n, STAND[yard], *P(uc, house_back + 4.6), face + 180, None)
             s["models"] += [m] if held(m) else []
         if who[2] == "shed":
@@ -338,29 +434,120 @@ def build():
             x, z = P(u, min(q["deep"], house_back + 14) - 3.0)
             x, z = (max(c * CELL - 45, min(c * CELL + 45, v)) for c, v in zip(k, (x, z)))
             m = ("Shed%d" % n, STAND["shed"], x, z, face + rnd.uniform(-9, 9), None)
-            if square_on or clear(m) and not any(meet(quad(m[1], *m[2:5]), quad(o[1], *o[2:5])) for o in s["models"]):
+            if not any(meet(quad(m[1], *m[2:5]), g) for g in cross) and (square_on and not grid or free(m)):
                 s["models"].append(m)
-        s["parked"] = s.get("parked", []) + [(who[4], q, ud, back, end, face, rnd.random(), rnd.random())]
+        s["parked"] = s.get("parked", []) + [(who[4], q, ud, back, end, face, rnd.random(), rnd.random(), near if grid else None)]
         if who[6]:                                          # one tree, where nothing else stands
             t = P(uc + rnd.uniform(-4, 4), house_back + rnd.uniform(10, 13))
             s["trees"].append((OAKS, 1, (t[0] - 1.5, t[1] - 1.5, t[0] + 1.5, t[1] + 1.5), 2.0, rnd.randrange(999), (6, 10)))
     for k, s in S.items():                                  # the cars, a few a square: whoever has most, first
         want = sorted(s.pop("parked", []), key=lambda c: (-c[0], c[6]))
-        room = (3 if k != (-69, 95) else 2) if BREAK != "cars" else 99
+        room = (2 if k == (-69, 95) else 4 if s["homes"] > 7 else 3) if BREAK != "cars" else 99
         for most in (1, 2) if BREAK != "cars" else (1, 2, 3):
-            for has, q, ud, back, end, face, r1, r2 in want:
-                v = back + 1.0 - 5.6 * (most - 1) + r1
-                if has >= most and room > 0 and (v < end or BREAK == "cars"):
+            for has, q, ud, back, end, face, r1, r2, kerb in want:
+                v = back + 1.0 - 5.6 * (most - 1) + r1 if kerb is None else max(back + 1.0 + r1, kerb + 2.8) + 5.4 * (most - 1)      # (in the streets the second one stands behind, not on the pavement)
+                if has >= most and room > 0 and (v < end - (0 if kerb is None else 2.4) or BREAK == "cars"):
                     s["cars"].append((*at_lot(q, ud, v), face + (180 if r2 < .6 else 0), int(r1 * 97), int(r2 * 89)))
                     room -= 1
     if (-69, 95) in S:
         stores(S[(-69, 95)])
     allotments(S)
+    if (-68, 91) in S:
+        plots(S)
+    for _, _, t in TURNS:
+        lay(S, (math.floor((t[0] + 1) / CELL + .5), math.floor((t[1] + 1) / CELL + .5)), "TurnHere", rect(*t), ASPHALT)
+    for k, m in mouths(S):
+        S[k]["mouths"].append(m)
+    solids = [quad(m[1], *m[2:5]) for t in S.values() for m in t["models"]] + [r for t in S.values() for n, r, _ in t["paint"] if n.startswith("Drive")]
+    for k, s in S.items():                                  # no tree grows in a shed, a neighbour's drive or a pavement
+        s["trees"] = [t for t in s["trees"] if not any(meet(rect(*t[2]), g, 0) for g in [g for g in solids if abs(g[0][0] - t[2][0]) + abs(g[0][1] - t[2][1]) < 90] + [g for _, g in ground_of(PAVE)])]
+        lamps(k, s)
     end = WITHY[-1]                                         # where Withy Lane ends: gravel to turn round on
     S[(math.floor(end[0] / CELL + .5), math.floor(end[1] / CELL + .5))]["paint"].append(("TurnRound", rect(end[0] - 14, end[1] - 9, end[0] + 7, end[1] + 11), GRAVEL))
     if (-61, 98) in S:
         fair(S)
     return S, waits
+
+
+def pavements(k, s):
+    """The pavements of a square: up to the kerb of a street that crosses, short of a country road, on to the next square where neither is."""
+    at, x, z = sides(k), k[0] * CELL, k[1] * CELL
+    o, i = 50 - KERB, 50 - PAVE
+    road = {"w": x - 50 == -6450, "e": x + 50 == -6450, "n": z - 50 == 9550, "s": z + 50 == 9550}
+    stop = {q: o if q in at else 44.5 if road[q] else 50.0 for q in "wens"}
+    for q in at:
+        r = {"w": (-o, -stop["n"], -i, stop["s"]), "e": (i, -stop["n"], o, stop["s"]), "n": (-stop["w"], -o, stop["e"], -i), "s": (-stop["w"], i, stop["e"], o)}[q]
+        s["paint"].append(("Pavement" + q.upper(), rect(r[0] + x, r[1] + z, r[2] + x, r[3] + z), PAVEMENT))
+
+
+def lamps(k, s):
+    """A lamp somewhere along each side a street runs along, its arm over the street, in nobody's drive."""
+    rnd = random.Random("lamps %d %d" % k)
+    drives = [r for n, r, _ in s["paint"] if n.startswith(("Drive", "TurnHere", "Lot"))]
+    for q in sorted(sides(k)):
+        for _ in range(60):
+            p = rnd.uniform(-38, 38)
+            x, z, deg = {"w": (-42.4, p, -90), "e": (42.4, p, 90), "n": (p, -42.4, 180), "s": (p, 42.4, 0)}[q]
+            x, z = x + k[0] * CELL, z + k[1] * CELL
+            if not any(meet(rect(x - 5, z - 1, x + 5, z + 1) if q in "we" else rect(x - 1, z - 5, x + 1, z + 5), d, 0) for d in drives):
+                s["lamps"].append((round(x, 1), round(z, 1), deg))
+                break
+
+
+def footpath(k):
+    """Where people walk: along the square's pavements, and back."""
+    at, m = sides(k), 50 - (KERB + PAVE) / 2
+    if not at:
+        return []
+    ends = {"w": [(-m, -m), (-m, m)], "s": [(-m, m), (m, m)], "e": [(m, m), (m, -m)], "n": [(m, -m), (-m, -m)]}
+    order = [q for q in "wsen" if q in at]
+    order = {"we": ["w"], "sn": ["s"], "wen": ["e", "n", "w"], "wsn": ["n", "w", "s"], "wn": ["n", "w"]}.get("".join(order), order)
+    foot = [p for q in order for p in ends[q]]
+    foot = [p for n, p in enumerate(foot) if n == 0 or p != foot[n - 1]]
+    return foot + foot[-2:0:-1]
+
+
+def school(S):
+    """The South School: its front to Saddler Street, 28 m east of where it was drawn, so that it stands in one square. The lot is
+    between it and the street, with room for 48 cars; the buses stop on the street. Behind it, the yard."""
+    s, t, x, z = S[(-68, 89)], S[(-68, 90)], -6816.0, 8918.0
+    s["models"].append(("School", STAND["school"], x, z, 0.0, "the city; open on Saturdays for the library"))
+    s["doors"] += [("School", [(x + 6.4, z + 18.4), (x + 6.4, 8948.0)])]
+    s["paint"] += [("Yard", rect(-6838.0, 8868.0, -6799.0, 8899.0), ASPHALT), ("Walk", rect(x + 5.0, z + 8.0, x + 7.8, 8950.0), PATH), ("WalkStair", rect(x - 10.6, z + 13.0, x - 9.0, z + 21.0), PATH),
+                   ("WalkGym", rect(x + 25.6, z + 6.0, x + 27.2, z + 21.0), PATH), ("WalkAlong", rect(x - 10.6, z + 19.6, -6761.0, z + 21.6), PATH)]
+    t["paint"] += [("Lot", rect(-6843.0, 8987.8, -6799.6, 9023.8), ASPHALT), ("LotDrive", rect(-6841.0, 9023.8, -6835.0, 9039.0), ASPHALT), ("Walk", rect(x + 5.0, 8950.0, x + 7.8, 8987.8), PATH),
+                   ("WalkTop", rect(x + 7.8, 8983.0, -6797.6, 8985.0), PATH), ("WalkOn", rect(-6799.6, 8985.0, -6797.6, 9039.0), PATH), ("Field", rect(-6846.0, 8953.0, -6816.0, 8982.0), LAWN["worn"])]
+    for n, (bz, deg) in enumerate(((8990.7, 0.0), (9002.9, 180.0), (9008.3, 0.0), (9020.9, 180.0))):
+        t["models"].append(("Bays%d" % (n + 1), STAND["bays"], -6816.6, bz, deg, None))
+    t["bays"] += 48
+    t["cars"] += [(-6806.0, 8990.9, 0.0, 0, 1), (-6827.6, 8990.7, 180.0, 1, 0), (-6811.4, 9003.0, 180.0, 0, 4)]
+    t["lamps"] += [(-6844.0, 9004.0, 90.0), (-6798.6, 8999.0, -90.0)]
+    t["drives"].append(("LotDrive", "Saddler Street", (-6838.0, 9038.6), (-6838.0, 9015.0), (-6838.0, 9050.0)))
+
+
+# Ground people rent by the strip, inside the blocks: (its box, the track to it from the street, where its shed stands)
+PLOTS = [((-6897.0, 9102.0, -6803.0, 9200.0), (-6868.0, 9150.0, -6865.2, 9239.0), (-6871.0, 9196.0, 4.0)),
+         ((-6894.0, 9403.0, -6704.0, 9448.0), (-6778.0, 9361.0, -6775.2, 9449.0), (-6771.5, 9407.0, 91.0))]
+
+
+def plots(S):
+    rnd = random.Random("plots")
+    at = lambda x, z: (math.floor(x / CELL + .5), math.floor(z / CELL + .5))
+    for box, track, shed in PLOTS:
+        for k in S:
+            x0, z0, x1, z1 = max(box[0], k[0] * CELL - 49), max(box[1], k[1] * CELL - 49), min(box[2], k[0] * CELL + 49), min(box[3], k[1] * CELL + 49)
+            n, x = 0, x0
+            while x < x1 - 7 and z1 - z0 > 12 and n < 6:
+                w, d, a = rnd.uniform(6, 13), rnd.uniform(14, 34), rnd.uniform(0, 7)
+                b = rect(x, z0 + a, min(x + w, x1), min(z1, z0 + a + d))
+                if rnd.random() < .8 and not meet(b, rect(track[0] - .6, track[1] - .6, track[2] + .6, track[3] + .6), 0) and not meet(b, rect(shed[0] - 3, shed[1] - 3.6, shed[0] + 3, shed[1] + 3.6), 0):
+                    n += 1
+                    S[k]["paint"].append(("Plot%d" % n, b, SOIL[rnd.randrange(4)]))
+                x += w + rnd.uniform(1.0, 5.0)
+        for z in range(int(track[1] // CELL * CELL) - 50, int(track[3]) + 50, 100):         # (the track, square by square)
+            if min(track[3], z + 100) - max(track[1], z) > .2:
+                S[at(track[0], z + 50)]["paint"].append(("PlotTrack", rect(track[0], max(track[1], z), track[2], min(track[3], z + 100)), GRAVEL))
+        S[at(*shed[:2])]["models"].append(("PlotShed", STAND["shed"], *shed, None))
 
 
 def stores(s):
@@ -392,7 +579,7 @@ def allotments(S):
         x, n = k[0] * CELL - 44.0, 0
         while x < k[0] * CELL + 38.0 and n < 8:
             w, d = rnd.uniform(6, 11), rnd.uniform(15, 25)
-            if rnd.random() < .82:
+            if rnd.random() < .82 and not any(meet(rect(x, 9453, x + w, 9453 + d), g, 0) for _, g in ground_of(PAVE)):
                 n += 1
                 S[k]["paint"].append(("Strip%d" % n, rect(x, 9453.0 + rnd.uniform(0, 3), x + w, 9453.0 + d), SOIL[rnd.randrange(4)]))
             x += w + rnd.uniform(.8, 2.6)
@@ -426,8 +613,8 @@ def fair(S):
         w = min(rnd.uniform(9, 17), FIELD[2] - x)
         paint("Mown%d" % n, x, FIELD[1] + (n * 5) % 7, x + w, FIELD[3] - (n * 11) % 9, MOWN[n % 2])
         x, n = x + w, n + 1
-    paint("FieldDrive", -6253.5, 9553.6, -6246.5, 9700.0, GRAVEL)
-    paint("FieldTrack", -6252.6, 9700.0, -6247.4, 9925.0, TROD)
+    paint("FieldDrive", -6249.0, 9553.6, -6242.0, 9700.0, GRAVEL)       # (beside the road's marker post at x -6250, not round it)
+    paint("FieldTrack", -6248.0, 9700.0, -6242.8, 9925.0, TROD)
     # people: from Bottom Road through the gate, past the food to the stand; and from the car field to the same place
     paint("GateWalk", -6067.0, 9554.6, -6059.0, 9660.0, GRAVEL)
     paint("Midway", -6122.0, 9651.0, -5956.0, 9668.0, TROD)
@@ -435,7 +622,7 @@ def fair(S):
     paint("StandWalk", -6066.0, 9668.0, -6057.0, 9696.0, TROD)
     paint("BarnWalk", -5956.0, 9657.0, -5790.0, 9661.5, TROD)
     paint("Rail", -6080.0, 9718.0, -5938.0, 9738.0, DUST)   # the ground between the stand and the oval, where people stand
-    home(-6250.0, 9560.0)["drives"].append(("FieldDrive", "row_6_1", (-6250.0, 9554.0), (-6250.0, 9640.0), (-6250.0, 9550.0)))
+    home(-6245.5, 9560.0)["drives"].append(("FieldDrive", "row_6_1", (-6245.5, 9554.0), (-6245.5, 9640.0), (-6245.5, 9550.0)))
     put("Gate", "gate", -6063.0, 9622.0, 180.0, "the county; a retired teacher keeps the ticket booth")
     for n, (x, z, deg) in enumerate(((-6106.5, 9644.4, 3.0), (-6095.0, 9645.2, -2.0), (-6082.4, 9643.6, 5.0))):
         put("Food%d" % (n + 1), "food", x, z, deg)
@@ -482,6 +669,13 @@ def fields(k, s):
     x0, z0 = k[0] * CELL - 50, k[1] * CELL - 50
     if k in PIECES["fair"]:
         return fair_trees(k)
+    at = sides(k)
+    if at:                                                  # inside the blocks: old trees where nothing else is, a few to a square
+        solid = [quad(m[1], *m[2:5]) for m in s["models"]] + [r for _, r, _ in s["paint"]] + [g for _, g in ground_of(PAVE)] + [rect(x0, 9540, x0 + 100, 9562), rect(-6462, z0, -6438, z0 + 100)]
+        spots = [rect(x0 + 3 + 16 * a, z0 + 3 + 14 * b, x0 + 16 + 16 * a, z0 + 14 + 14 * b) for a in range(6) for b in range(7)]
+        free = [t for t in spots if not any(meet(t, q, 0) for q in solid)]
+        rnd = random.Random("trees %d %d" % k)
+        return [(MIXED if rnd.random() < .6 else OAKS, rnd.randint(1, 3), (*t[0], *t[2]), 4.5, 600 + n, (6, 11)) for n, t in enumerate(rnd.sample(free, min(len(free), 5)))]
     if k in PIECES["heron"]:                                # hedgerow trees where no lane and no house is: one corner of the square
         solid = [quad(m[1], *m[2:5]) for m in s["models"]] + [r for _, r, _ in s["paint"]] + [w for run in (HERON, WITHY) for w in strip(run, 9.0)] + [rect(x0, 9538, x0 + 100, 9562)]
         spots = [(x0 + a, z0 + b, x0 + a + 26, z0 + b + 20) for a, b in ((4, 4), (70, 4), (4, 76), (70, 76), (37, 76), (37, 4))]
@@ -509,9 +703,9 @@ def write(k, s):
     o = ['[gd_scene format=3]', ''] + ['[ext_resource type="Script" path="res://core/blocks/%s.gd" id="%s"]' % (f, f) for f in ["block", "paint", "spawn"] + (["lamp"] if s["lamps"] else [])]
     o += ['[ext_resource type="PackedScene" path="res://mods/base/models/%s.glb" id="%s"]' % (g, g) for g in sorted({m[1] for m in s["models"]})]
     o += ['', '[node name="%s" type="Node3D"]' % nm, 'script = ExtResource("block")', 'title = "%s"' % SQUARES[k], 'ground_color = %s' % PASTURE,
-          'more = ' + json.dumps({"roads": False, "pavement_ring": False, "land_ground": True, "paint_reach": 50, "scatter": scatter}),
+          'more = ' + json.dumps({"roads": False, "pavement_ring": False, "land_ground": True, "paint_reach": 50, "scatter": scatter, **({"paths": {"pavement": [[p[0], 0, p[1]] for p in footpath(k)]}} if footpath(k) else {})}),
           'metadata/walks = ' + json.dumps([[n] + [round(v, 2) for p in w for v in (p[0] - cx, p[1] - cz)] for n, w in s["doors"]]),       # (for tools/oxgate_south.gd: each door and where one comes to it from; each drive and the middle of its street)
-          'metadata/ways_out = ' + json.dumps([[d[0]] + [round(v, 2) for p in d[3:5] for v in (p[0] - cx, p[1] - cz)] for d in s["drives"]]),
+          'metadata/ways_out = ' + json.dumps([[d[0]] + [round(v, 2) for p in d[3:5] for v in (p[0] - cx, p[1] - cz)] for d in s["drives"] + s["mouths"]]),
           'metadata/_about = "A square of Oxgate\'s south side (docs/towns/oxgate_town.md). Written by tools/make_oxgate_south.py: do not edit by hand."', '', '[node name="Paint" type="Node3D" parent="."]', '']
     for n, r, colour in s["paint"]:
         xs, zs = [max(-50, min(50, p[0] - cx)) for p in r], [max(-50, min(50, p[1] - cz)) for p in r]
@@ -555,6 +749,8 @@ def check():
     if BREAK == "overlap":
         m = S[(-69, 95)]["models"]
         m.append(("Stray", "kit_shed", m[0][2] + 1.0, m[0][3], 0.0, None))
+    if BREAK == "pave":
+        S[(-67, 92)]["models"].append(("Stray", "kit_shed", -6741.0, 9190.0, 0.0, None))
     laid = ways()
     if BREAK == "lane":
         laid[1]["run"][0][0] += 12.0
@@ -581,11 +777,14 @@ def check():
         # the drives, the lot and the ways to the doors are clear
         for pn, r, _ in s["paint"]:
             if pn.startswith(("Drive", "Walk", "Lot", "Loading", "Track")):
-                bad += ["%s %s stands on %s" % (nm, n, pn) for n, g, q in quads if g != STAND["bays"] and meet(q, r, 0.3)]
-        carq = [rect(c[0] - 1.0, c[1] - 2.4, c[0] + 1.0, c[1] + 2.4) for c in s["cars"]]
+                bad += ["%s %s stands on %s" % (nm, n, pn) for n, g, q in quads if g not in (STAND["bays"], STAND["school"]) and meet(q, r, 0.3)]
+        carq = [[(c[0] + a, c[1] + b) for a, b in (turned(*p, c[2]) for p in ((-1.0, -2.4), (1.0, -2.4), (1.0, 2.4), (-1.0, 2.4)))] for c in s["cars"]]
+        bad += ["%s car %d stands on the pavement of %s" % (nm, n + 1, w) for n, c in enumerate(carq) for w, g in ground_of(PAVE) if meet(c, g)]
+        bad += ["%s %s stands on the pavement of %s" % (nm, n, w) for n, g, q in quads for w, p in ground_of(PAVE) if meet(q, p)]
+        bad += ["%s has trees on the pavement of %s" % (nm, w) for t in s["trees"] + fields(k, s) for w, p in ground_of(PAVE - .5) if meet(rect(*t[2]), p)]
         bad += ["%s car %d stands in %s" % (nm, n + 1, m) for n, c in enumerate(carq) for m, g, q in quads if g != STAND["bays"] and meet(c, q)]
         bad += ["%s cars %d and %d touch" % (nm, a + 1, b + 1) for a in range(len(carq)) for b in range(a) if meet(carq[a], carq[b])]
-        bad += ["%s car %d blocks the way to %s" % (nm, n + 1, d) for n, c in enumerate(carq) for d, (p, q) in s["doors"] if meet(c, rect(p[0] - .5, p[1], q[0] + .5, q[1]))]
+        bad += ["%s car %d blocks the way to %s" % (nm, n + 1, d) for n, c in enumerate(carq) for d, w in s["doors"] if meet(c, strip(w, .5)[0])]
         if len(s["cars"]) > CARS_MOST or len(s["paint"]) > PAINT_MOST:
             bad.append("%s has %d cars and %d painted pieces" % (nm, len(s["cars"]), len(s["paint"])))
         for street, side, x, z, g, who in s["rows"]:
@@ -605,7 +804,9 @@ def check():
         print("  %s: %d homes, %d models (%d triangles in %d surfaces), %d painted pieces, %d cars" % (nm, s["homes"], len(names), t, f, len(s["paint"]), len(s["cars"])))
     on_ground = {k: [r for n, r, _ in s["paint"] if n.startswith(("Drive", "Lot", "Loading", "FieldDrive"))] for k, s in S.items()}      # every drive is there on the ground, from its house to its street
     for k, s in S.items():
-        for n, street, a, b, _ in s["drives"]:
+        for n, street, a, b, e in s["drives"]:
+            if any(meet(strip([b, e], 1.2)[0], p, 0) for p in posts()):
+                bad.append("%s %s comes out at a marker post of %s" % (name_of(k), n, street))
             steps = max(2, int(math.dist(a, b) / .8))
             for t in range(steps + 1):
                 p = (a[0] + (b[0] - a[0]) * t / steps, a[1] + (b[1] - a[1]) * t / steps)
@@ -613,8 +814,8 @@ def check():
                 if not any(max(r[0][0], j[0] * CELL - 50) - .1 <= p[0] <= min(r[2][0], j[0] * CELL + 50) + .1 and max(r[0][1], j[1] * CELL - 50) - .1 <= p[1] <= min(r[2][1], j[1] * CELL + 50) + .1 for j in here for r in on_ground.get(j, ())):
                     bad.append("%s %s is not there %.1f m from %s" % (name_of(k), n, math.dist(p, a), street))
                     break
-            line = LANES.get(street) or ROADS[0]
-            off = min(to_line(a, u, v) for u, v in zip(line, line[1:])) - ROAD_EDGE
+            line = LANES.get(street) or next(([u, v] for m, u, v in streets() if m == street), ROADS[0])
+            off = min(to_line(a, u, v) for u, v in zip(line, line[1:])) - (PAVE if street in GRID else ROAD_EDGE)
             if off > .8:
                 bad.append("%s %s stops %.1f m short of %s" % (name_of(k), n, off, street))
     bad += ["%s and %s overlap" % (a[0], b[0]) for i, a in enumerate(solid) for b in solid[i + 1:] if meet(a[1], b[1])]
@@ -642,6 +843,14 @@ def check():
         if "oxgate_fair_stand" not in [e["name"] for e in whole["earthworks"]]:
             bad.append("the grandstand's shelf is not on the map: run tools/make_region.py")
         print("  the fairgrounds' field: room for %d cars on grass" % ((FIELD[2] - FIELD[0]) * (FIELD[3] - FIELD[1]) / 36))
+    # the town's streets: on the map, and each end on another street, on a place of a road, or beside ground to turn round on
+    turns = TURNS if BREAK != "air" else TURNS[1:]
+    bad += ["%s is not on the map as it is here: run tools/make_region.py" % n for n, v in GRID.items() if list(map(list, v)) not in whole["roads"]]
+    places = {tuple(p[:2]) for w in whole["ways"] for p in w["run"]}
+    for n, a, b in streets():
+        for e in (a, b):
+            if e not in places and not any(m != n and to_line(e, c, d) < .1 for m, c, d in streets()) and not any(math.dist(e, t[1]) < .1 for t in turns):
+                bad.append("%s stops in the air at %.0f, %.0f" % (n, *e))
     on = sorted((tuple(c["at"]), c["block"]) for c in region if "oxgate_south_" in c["block"])
     if BREAK == "nocell":
         on = on[1:]

@@ -15,7 +15,7 @@ title = "Bottom Road, Oxgate's south side"
 ground_color = Color(0.36, 0.42, 0.27, 1)
 more = {"roads": false, "pavement_ring": false, "land_ground": true, "paint_reach": 50, "scatter": [{"models": ["models/tree_oak.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "kind": "tree", "count": 1, "area": [36.4, 32.1, 39.4, 35.1], "gap": 2.0, "seed": 158, "height": [6, 10], "clear": []}]}
 metadata/walks = [["Home1", 12.44, 44.45, -19.12, 52.81], ["Home2", -7.21, -32.22, -7.21, -45.2], ["Home3", 17.37, -33.45, 17.37, -45.2], ["Home4", 40.94, -33.74, 40.94, -45.2]]
-metadata/ways_out = [["Drive1", 9.38, 24.32, -26.63, 33.86], ["Drive2", 1.91, -30.02, 1.91, -49.9], ["Drive3", 29.33, -31.25, 29.33, -49.9], ["Drive4", 35.63, -31.54, 35.63, -49.9]]
+metadata/ways_out = [["Drive1", 9.38, 24.32, -26.63, 33.86], ["Drive2", 1.91, -30.02, 1.91, -49.9], ["Drive3", 29.33, -31.25, 29.33, -49.9], ["Drive4", 35.63, -31.54, 35.63, -49.9], ["Heron Lane's end", -29.48, -36.01, -30.0, -50.0]]
 metadata/_about = "A square of Oxgate's south side (docs/towns/oxgate_town.md). Written by tools/make_oxgate_south.py: do not edit by hand."
 
 [node name="Paint" type="Node3D" parent="."]
