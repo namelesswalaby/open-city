@@ -79920,6 +79920,16 @@ Used nowhere on the map, as the item asked.
 
 **Not verified.** No picture of a flight in play; the other checks the sweep runs were left to it.
 
+## Iteration 815 (2026-12-22 10:18): the seven original `twocopy` lines, matched one by one (item 802, run 2)
+
+*Written by Claudia, on the Mac.*
+
+**Changed.** Nothing in the game or the tools; this entry only names the lines. Iteration 813's wheel fix stands.
+
+**Verified.** One `twocopy` run on HEAD 5d935feab (log `.test/check/20261222-101542/twocopy.log`) against this session's earliest logs (`20261222-094752`, `20261222-095019`, before the fix landed). The seven lines the bare request had turned red are each `CHECK ok` on this revision: (1) bot drove the parked car, (2) bot's two pistol shots hit the host's player, (3) a guest sees steering, (4) a guest's handbrake, (5) a guest hears cars, (6) event fired: player_run_over, (7) a car at speed hurts and throws a player on foot. The last two were not named in Iteration 813 (it named five). `troll`, `berth`, `houseboat` pass (Iteration 813); the bare request put back makes `troll` FAIL.
+
+**Not verified / still red.** `twocopy` is RESULT: FAIL on 8 other lines, none of the seven: aircraft, car sounds, a driven car is heard, a player who is hurt is told so, someone is seen at the wheel, every gun is a model, a crash strips the nose, and "comes back at the start with full health". They were red in the first logs too, so they do not come from the bare request. The seven were matched from this session's logs, not from a run at 5ab0f20 itself, which was not re-run.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 10:15 when written, to Dave, on **research**: "another thing that was lost because ive also said it multiple times. nothing is off the table for research because we arent going to directly copy anyone. but i also dont believe that one line of code is any different than a single guitar chord. also theres stuff to learn in gta4 and 5 which are also on my PC." In `CLAUDE.md` now.
