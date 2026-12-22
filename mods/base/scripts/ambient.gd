@@ -174,6 +174,8 @@ const PUT_STEP_USEC := 8000       # item 653: what one physics step may spend pu
 var put_old := OS.get_cmdline_user_args().has("--walkers-put-old")     # (item 653's break: the whole batch in one step)
 var _owed := 0
 var _owed_ctx := {}
+var _put_frame := -1            # item 653, run 2: the physics step the walker puts below were spent in
+var _put_usec := 0              # and what putting walkers out has cost in that step so far, every put added up
 var _settling := 6              # the first few ticks fill the streets at once, near and far, before anyone has looked round
 var _sizes_of: Dictionary = {}  # junction -> (how far from its middle its lines are, how near its middle a car counts as in it)
 # A single-lane roundabout (a way named roundabout_*, closed and one-way; item 774, the spec
@@ -466,9 +468,12 @@ func _keep_population(main: Node) -> void:
 			if walkers.size() >= want_walkers:
 				break
 			var theirs: Array = loops.filter(func(l): return city.cell_of(l[0]) == pair[1])
+			var due_began := Time.get_ticks_usec()
+			var due_before := walkers.size()
 			for attempt in (8 if not theirs.is_empty() else 0):
 				if _put_walker(main, city, theirs.pick_random(), anchors, kinds, WALKER_NEAR, people, int(pair[0])):
 					break
+			_put_spent(Time.get_ticks_usec() - due_began, walkers.size() - due_before)
 	parts["walkers due (%d)" % walkers.size()] = Time.get_ticks_usec() - part_began
 	part_began = Time.get_ticks_usec()
 	# A few at a time, more when the streets are far short of the rule (after a fast drive,
@@ -487,10 +492,11 @@ func _keep_population(main: Node) -> void:
 	var doors_now: Array = out_of_doors_now() if batch > 0 else []
 	# Item 653: the slots are not all put in one step. A step puts slots until it has spent PUT_STEP_USEC, and
 	# the rest are owed to the next physics steps (_put_owed), whole parties at a time.
+	# Run 2 (Codex, Crucible row 840): not drained here. _physics_process drains once a step, after this, with
+	# what is left of the step's budget once the comebacks above are paid for (run 1 drained here and again there).
 	_owed = batch
 	_owed_ctx = {"city": city, "loops": loops, "anchors": anchors, "kinds": kinds, "people": people, "near": near_limit, "weights": weights, "doors": doors_now}
-	_put_owed(main)
-	parts["walkers put (%d)" % batch] = Time.get_ticks_usec() - part_began
+	parts["walkers owed (%d)" % batch] = Time.get_ticks_usec() - part_began
 	part_began = Time.get_ticks_usec()
 	# --- cars ---
 	# How fast the fastest player is going: at speed cars are put on and kept further out
@@ -731,6 +737,12 @@ func _keep_population(main: Node) -> void:
 	var whole := 0
 	for k in parts:
 		whole += int(parts[k])
+	if whole / 1000.0 > float(stats.get("keep_worst_ms", 0.0)):      # item 653, run 2: the worst keeping's parts, for the flight check
+		var top := parts.keys()
+		top.sort_custom(func(a, b): return parts[a] > parts[b])
+		stats["keep_worst_ms"] = whole / 1000.0
+		stats["keep_worst"] = ", ".join(top.slice(0, 4).map(func(k): return "%s %.1f ms" % [k, parts[k] / 1000.0])) + \
+			(" (the walking network built, %d ms)" % roundi(_net_ms_last) if _net_built_at == Engine.get_physics_frames() else "")
 	if whole >= SAY_SLOW_US and main.get("watchdog") != null:
 		var keys := parts.keys()
 		keys.sort_custom(func(a, b): return parts[a] > parts[b])
@@ -741,10 +753,15 @@ func _keep_population(main: Node) -> void:
 ## How many people the bus service has out (waiting at its stops, or riding): 0 with no service.
 ## Item 653: puts the owed walker slots, one after another, until this step has spent its time (a slot is a
 ## walker with its party, about 24 ms: the spawn calls are most of it). The rest wait for the next step.
+## Run 2: called once a step, from _physics_process only; the budget is what the step has left after the
+## comebacks _keep_population put in the same step (_put_usec), and every put is added to the step's total.
 func _put_owed(main: Node) -> void:
 	if _owed <= 0:
 		return
+	if _put_frame == Engine.get_physics_frames() and _put_usec >= PUT_STEP_USEC and not put_old:
+		return          # the step's budget is gone on comebacks: the owed wait for the next step
 	var began := Time.get_ticks_usec()
+	var spent_before := _put_usec if _put_frame == Engine.get_physics_frames() else 0
 	var c := _owed_ctx
 	var city = c["city"]
 	if not is_instance_valid(city) or main.players.get_child_count() == 0:
@@ -767,11 +784,23 @@ func _put_owed(main: Node) -> void:
 					break
 		if walkers.size() >= _want_walkers:
 			_owed = 0
-		if not put_old and Time.get_ticks_usec() - began > PUT_STEP_USEC:
+		if not put_old and spent_before + Time.get_ticks_usec() - began > PUT_STEP_USEC:
 			break
-	var spent := (Time.get_ticks_usec() - began) / 1000.0
-	stats["put_worst_ms"] = maxf(float(stats.get("put_worst_ms", 0.0)), spent)
-	stats["put_steps"] = int(stats.get("put_steps", 0)) + 1
+	_put_spent(Time.get_ticks_usec() - began, walkers.size() - before)
+
+
+## Item 653, run 2: what putting walkers out cost, added to this physics step's total. The worst is the worst step's
+## whole total, every put in it (run 1 kept only the larger of two calls in one step); "put_steps" the steps that put
+## anything, "put_added" the walkers (party mates too) that came of it.
+func _put_spent(usec: int, added: int) -> void:
+	var frame := Engine.get_physics_frames()
+	if frame != _put_frame:
+		_put_frame = frame
+		_put_usec = 0
+		stats["put_steps"] = int(stats.get("put_steps", 0)) + 1
+	_put_usec += usec
+	stats["put_added"] = int(stats.get("put_added", 0)) + maxi(0, added)
+	stats["put_worst_ms"] = maxf(float(stats.get("put_worst_ms", 0.0)), _put_usec / 1000.0)
 
 
 func _carried() -> int:
@@ -960,24 +989,50 @@ var _net_built_at := -1
 const SAY_SLOW_US := 100000         # a keeping at least this long (µs) tells the watchdog what it did (the lag report's "Doing")
 const NET_EVERY_MS := 4000        # the network is built again for the blocks loaded at most this often (a stale one serves between)
 const ROUTES_EACH := 4            # routes looked for at most each keeping (0.5 s)
+const NET_STEP_USEC := 4000       # item 653, run 2: a network built again is built this long a physics step, the old one serving meanwhile
+var net_at_once := OS.get_cmdline_user_args().has("--walknet-at-once")   # (item 653's break: built again in one step, as before)
+var _net_next = null              # the network being built again, over steps; swapped in when done
 
 
 func _walk_net(city: Node, loops: Array):
 	var sig := "%d %s %s" % [loops.size(), str(loops[0][0]), str(loops[-1][0])]
 	var now := Time.get_ticks_msec()
-	if _net == null or (sig != _net_sig and now - _net_at > NET_EVERY_MS):
+	if _net == null or (_net_next == null and sig != _net_sig and now - _net_at > NET_EVERY_MS):
 		_net_at = now
-		var began := Time.get_ticks_usec()
-		_net = WalkNet.new()
-		_net.build(city, loops)
-		_net_sig = sig
-		_net_loops = loops
-		var ms := (Time.get_ticks_usec() - began) / 1000.0
+		# The first is built at once (there is none to serve yet); one built again is spread over physics
+		# steps (item 653, run 2: 79 to 107 ms in one step over Oxgate and downtown), and the old one serves
+		# meanwhile, as it already did for the 4 s between builds.
+		if _net == null or net_at_once:
+			var began := Time.get_ticks_usec()
+			var net = WalkNet.new()
+			net.build(city, loops)
+			_net_done(net, sig, loops, (Time.get_ticks_usec() - began) / 1000.0, 1)
+		else:
+			_net_next = WalkNet.new()
+			_build_spread(_net_next, city, loops, sig)
+	return _net
+
+
+## Item 653, run 2: a network built again, a slice a physics step; swapped in when it is done.
+func _build_spread(net, city: Node, loops: Array, sig: String) -> void:
+	var began := Time.get_ticks_usec()
+	await net.build(city, loops, NET_STEP_USEC)
+	if _net_next == net:
+		_net_next = null
+		if net.done:
+			_net_done(net, sig, loops, (Time.get_ticks_usec() - began) / 1000.0, net.slices)
+
+
+func _net_done(net, sig: String, loops: Array, ms: float, slices: int) -> void:
+	_net = net
+	_net_sig = sig
+	_net_loops = loops
+	if slices == 1:          # (the keeping's slow note names a build that took one step; a spread one took many)
 		_net_ms_last = ms
 		_net_built_at = Engine.get_physics_frames()
-		stats["walk_net_ms"] = maxf(float(stats.get("walk_net_ms", 0.0)), ms)
-		stats["walk_net_builds"] = int(stats.get("walk_net_builds", 0)) + 1
-	return _net
+	stats["walk_net_ms"] = maxf(float(stats.get("walk_net_ms", 0.0)), ms)
+	stats["walk_net_builds"] = int(stats.get("walk_net_builds", 0)) + 1
+	stats["walk_net_slices"] = maxi(int(stats.get("walk_net_slices", 0)), slices)
 
 
 func _errands(main: Node, city: Node, anchors: Array, loops: Array) -> void:

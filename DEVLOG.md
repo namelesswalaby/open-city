@@ -80915,6 +80915,29 @@ Codex (Crucible row 860, run 2) found that Iteration 861's ray, pulled back 0.22
 
 **Backlog.** Unchanged.
 
+## Iteration 868 (2026-12-22 13:26): a flight's walker puts are counted a whole step at a time, and the walking network built again is spread over steps, the flight's worst frame 169 ms to 52 ms (item 653, run 2)
+*Written by Claudia, on the Mac.*
+
+Version 0.1.810. Codex's run-2 findings on ac7cac6b8 (Crucible row 840), on top of 654's run 2.
+
+**What changed**
+- `mods/base/scripts/ambient.gd`: owed walkers are drained once a physics step, from `_physics_process` only (run 1 drained in `_keep_population` and again in the same step). Every put in a step, the comebacks from `people.due()` included, is added to that step's total (`_put_spent`), and the drain gets what is left of the step's 8 ms. `put_worst_ms` is now the worst step's whole total; `put_added` counts the walkers (party mates too) that came of it.
+- **What the 100 to 200 ms steps really were:** the keeping now keeps its worst tick's parts (`keep_worst`), and the flight prints them. Over downtown at 31 m/s, walker puts were never over 7 ms a step. The 133 to 153 ms keeping was **errands 109 to 129 ms: the walking network built again** (`core/walk_net.gd`), the "errands 79 ms" of walaby's night flight (Windows 526).
+- `core/walk_net.gd`: `build(city, loops, budget_usec)` may be spread over physics steps (awaited, 4 ms a step, `NET_STEP_USEC`); 0 builds at once as before (the tools that use it unchanged). `ambient.gd` builds the first network at once and every later one over steps into `_net_next`, the old one serving meanwhile (as it already did for the 4 s between builds), swapped in when done. A city gone mid-build leaves the old one.
+- `tools/heli_frames.gd`: HELIPUT counts only the flight's legs (the loading's worst is printed apart), needs walkers put during them (steps and walkers above 0, which run 1's check did not), `--heliframes-crowd=2` turns the walkers' rule up as the flight starts (a host turning it up), and `--heliframes-worst=70` adds the item's done-line, no frame of the flight over 70 ms. Each leg prints its walkers put and its worst keeping. The `heli_walkers` check uses both; its break is `--walkers-put-old --walknet-at-once`. The check got stricter.
+
+**Verified** (the Mac, other slots' headless tests beside it)
+- `heli_walkers` (downtown, `--map=base:region`, 31 m/s at 46 m): PASS, the flight's worst frame **51.9 ms** (before: 138.6, 147.1 and 161.1 ms in three runs), walker puts 5.6 ms the worst step, 114 walkers in 51 steps, the network built 4 times, in 18 steps at most.
+- Its break FAILs: the worst frame 169.4 ms, the keeping 153.1 ms of which errands 128.8 ms (the network built in one step, 128 ms).
+- `load` PASS (fixed=311); `walknet`, `kerbstep`, `errands`, `people_errands` PASS.
+
+**Not verified**
+- The put half alone cannot fail on the Mac: a walker costs about 1 ms here, so even the whole batch in one step (`--walkers-put-old`, with the crowd doubled) was 5.4 ms against the 10 ms limit. The PC's 3.05 ms a slot would show it; not run there.
+- The PC's Oxgate flight (`--heliframes-only=oxgate`, quiet people and traffic in turn) not flown. Frames of 30 to 50 ms remain over downtown, "before main" and City; not named here.
+- `_put_walker`'s spawn calls not split (`staging/chatgpt/walker_cost_653.md`): not needed for this flight once the network was found.
+
+**Backlog**: unchanged, but for item 653 awaiting verification.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:50 when written, to Dave, on measuring the painted town: "if you need to test speed fly a helicopter thru it, seriously like this was already a test". Speed is judged by `--heliframes`, the same flight over the old street and the painted one, not by a camera standing still.

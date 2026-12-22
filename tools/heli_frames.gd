@@ -98,11 +98,14 @@ var _traffic_ms: Array = []        # each leg's traffic driving, ms a physics st
 var mean_limit := 0.0              # --heliframes-mean=22: also a HELIMEAN verdict on the flight's mean frame (item 654)
 var put_off_least := 0.0           # --heliframes-putoff=40: and the traffic's decisions put off, at least this % of its cars' steps
 var put_max := 0.0                 # --heliframes-putmax=12: and no step spends more than this many ms putting walkers out (item 653)
+var _put_flight := [0, 0, 0.0, 0.0]   # item 653, run 2: in the flight's legs only: steps that put walkers, walkers put, the worst step's whole put (ms); and the worst before the flight (loading)
 var _put_off := [0.0, 0.0]         # decisions put off, cars' steps, over the flight
 var _legs: Dictionary = {}          # item 654, run 2: leg -> [frames, mean ms, p99 ms, moving cars a step]
 var _beats := ""                    # item 654, run 2: the far beat's decisions in 60 steps, "" until probed
 const BEATS_WANT := {"straight": 15, "junction": 30, "near": 60}
 const MOVING_LEAST := 3.0           # the moving leg's traffic: at least this many cars at over 2 m/s, a step, on average
+var worst_max := 0.0               # --heliframes-worst=70: and HELIPUT needs no frame of the flight over this (item 653's done-line)
+var crowd_mult := 0.0              # --heliframes-crowd=2: the walkers' rule times this as the first leg begins, so the flight has a street to fill (item 653, run 2)
 var quiet: Array = []               # --heliframes-quiet=people,traffic,police: those rules set to 0 (to find whose a cost is)
 var _file: FileAccess
 var _prev_city: Dictionary = {}
@@ -142,6 +145,10 @@ func run(m: Node) -> void:
 			put_max = float(a.get_slice("=", 1))
 		elif a.begins_with("--heliframes-putoff="):
 			put_off_least = float(a.get_slice("=", 1))
+		elif a.begins_with("--heliframes-worst="):
+			worst_max = float(a.get_slice("=", 1))
+		elif a.begins_with("--heliframes-crowd="):
+			crowd_mult = float(a.get_slice("=", 1))
 		elif a.begins_with("--heliframes-quiet="):
 			quiet = a.get_slice("=", 1).split(",")
 	while not main.in_game or main.local_player() == null:
@@ -526,6 +533,15 @@ func _fly(place: String, name: String, v: float, height: float, secs: float) -> 
 	var gone := 0.0
 	var first := _rows.size()
 	var amb: Node = Hooks.get_node_or_null("base_ambient")
+	if crowd_mult > 0.0 and _legs.is_empty():      # item 653, run 2: a host turning the walkers up as the flight begins, as the
+		# PC's 5 and 6 a batch over Oxgate: without it the Mac's streets are one or two short a tick, and no batch to spread
+		var was := int(Rules.get_value("base:pedestrians", 0))
+		Rules.set_value("base:pedestrians", roundi(was * crowd_mult))
+		print("HELI crowd: base:pedestrians %d -> %d as the flight begins" % [was, roundi(was * crowd_mult)])
+	if amb != null:      # item 653, run 2: the worst put is the flight's own, not the loading's 12 at a time
+		_put_flight[3] = maxf(_put_flight[3], float(amb.stats.get("put_worst_ms", 0.0)))
+		amb.stats["put_worst_ms"] = 0.0
+		amb.stats["keep_worst_ms"] = 0.0
 	var st0: Dictionary = amb.stats.duplicate() if amb != null else {}
 	var cars_seen := 0
 	var steps := 0
@@ -567,6 +583,11 @@ func _fly(place: String, name: String, v: float, height: float, secs: float) -> 
 		var drive_ms: float = d.call("drive_ms") / maxf(1.0, d.call("drive_steps"))
 		_traffic_ms.append(drive_ms)
 		_put_off[0] += d.call("think_skipped")
+		_put_flight[0] += int(d.call("put_steps"))
+		_put_flight[1] += int(d.call("put_added"))
+		_put_flight[2] = maxf(_put_flight[2], float(st.get("put_worst_ms", 0.0)))
+		print("HELI walkers %s %s: %d put in %d steps, the worst step %.1f ms putting them out" % [place, name, int(d.call("put_added")), int(d.call("put_steps")), float(st.get("put_worst_ms", 0.0))])
+		print("HELI keeping %s %s: the worst half-second keeping %.1f ms: %s; the walking network built %d times, in %d steps at most" % [place, name, float(st.get("keep_worst_ms", 0.0)), str(st.get("keep_worst", "")), int(d.call("walk_net_builds")), int(st.get("walk_net_slices", 0))])
 		_put_off[1] += float(cars_seen)
 		print("HELI traffic %s %s: driving %.3f ms a step, keeping %.1f ms in all, %.1f cars, %d decisions put off (%.0f%% of the cars' steps)" % [place, name, drive_ms, d.call("keep_ms"), float(cars_seen) / steps, int(d.call("think_skipped")), 100.0 * d.call("think_skipped") / maxf(1.0, cars_seen)])
 
@@ -757,9 +778,16 @@ func _report() -> void:
 		var ok: bool = why.is_empty() and all.size() >= 60 and mean < mean_limit and share >= put_off_least
 		print("HELIMEAN: %s (the flight's mean frame %.1f ms over %d frames, the limit %.0f ms; the traffic put off %.0f%% of its decisions, at least %.0f%%%s)" % ["PASS" if ok else "FAIL", mean, all.size(), mean_limit, share, put_off_least, ("; " + ", ".join(why)) if not why.is_empty() else ""])
 	if put_max > 0.0:
+		# Item 653, run 2 (Codex): counted over the flight's legs only, every put of a step added up, and a flight
+		# that puts nobody out (no steps, no walkers) is not a pass.
 		var amb: Node = Hooks.get_node_or_null("base_ambient")
-		var worst := float(amb.stats.get("put_worst_ms", 0.0)) if amb != null else 999.0
-		print("HELIPUT: %s (the worst step putting walkers out %.1f ms over %d steps, the limit %.0f ms)" % ["PASS" if worst <= put_max and amb != null else "FAIL", worst, int(amb.stats.get("put_steps", 0)) if amb != null else 0, put_max])
+		var worst: float = _put_flight[2]
+		var put_ok: bool = amb != null and int(_put_flight[0]) > 0 and int(_put_flight[1]) > 0 and worst <= put_max
+		var frame_worst := 0.0
+		for x: float in all:
+			frame_worst = maxf(frame_worst, x)
+		var frame_ok: bool = worst_max <= 0.0 or (all.size() >= 60 and frame_worst <= worst_max)
+		print("HELIPUT: %s (the worst step putting walkers out %.1f ms in the flight, %d walkers put in %d steps, the limit %.0f ms; %.1f ms the worst before the flight; the flight's worst frame %.1f ms, the limit %s)%s" % ["PASS" if put_ok and frame_ok else "FAIL", worst, int(_put_flight[1]), int(_put_flight[0]), put_max, _put_flight[3], frame_worst, ("%.0f ms" % worst_max) if worst_max > 0.0 else "none", "" if amb != null else " (no ambient)"])
 	if not _lap_error.is_empty():
 		print("HELIFRAMES: FAIL (", _lap_error, ")")
 	elif all.size() < (600 if only == "" else 60):
