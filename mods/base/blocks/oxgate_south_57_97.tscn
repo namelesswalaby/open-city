@@ -9,6 +9,8 @@ script = ExtResource("block")
 title = "The county fairgrounds, Oxgate"
 ground_color = Color(0.36, 0.42, 0.27, 1)
 more = {"roads": false, "pavement_ring": false, "land_ground": true, "paint_reach": 50, "scatter": [{"models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "kind": "tree", "count": 6, "area": [12.0, -40.0, 48.0, 30.0], "gap": 6.0, "seed": 307, "height": [6, 11], "clear": []}]}
+metadata/walks = []
+metadata/ways_out = []
 metadata/_about = "A square of Oxgate's south side (docs/towns/oxgate_town.md). Written by tools/make_oxgate_south.py: do not edit by hand."
 
 [node name="Paint" type="Node3D" parent="."]
