@@ -1,86 +1,47 @@
 {
+  "bytes": 409736,
+  "triangles_drawn": 1178,
+  "surfaces_drawn": 4,
+  "triangles_solid": 652,
+  "vertices_drawn": 2354,
+  "images": [
+    {
+      "size": [
+        1024,
+        1088
+      ],
+      "png_bytes": 268037,
+      "video_memory_rgba8_kb": 5803,
+      "video_memory_bc1_kb": 725
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ],
+    "wall": [
+      0.205,
+      0.05,
+      0.034
+    ]
+  },
   "model": "oxgate_yard_office",
   "file": "mods/base/models/oxgate_yard_office.glb",
-  "bytes": 228324,
   "blender": "5.3.0",
-  "built": "2026-12-22",
-  "build_seconds": 0.1,
-  "triangles": 3948,
+  "notes": "Oxgate's yard office, 1908: 17.7 x 13.6 m, eaves of 7.2 m, a hipped roof of 9.2 m, a mast to 12.1 m. A step-free door 1.55 x 2.35 m under a canopy, a door to the tracks behind; a waybill office, a crew room through an arch, a stair to the yardmaster's floor and its lookout over the corner. One image, 1024 across, painted by the script; the brick is the role `wall`, for the game to tint. The rooms are a part of their own, `inside`.",
   "size_m": [
-    17.66,
+    17.68,
     13.66,
-    12.54
+    12.1
   ],
-  "roles": [
-    "block_grey",
-    "brick_soot",
-    "bulb_warm",
-    "concrete",
-    "copper_roof",
-    "depot_green",
-    "floor_wood",
-    "glass",
-    "glass_warm",
-    "limestone",
-    "locker_green",
-    "oak_dark",
-    "ochre_clapboard",
-    "plaster",
-    "sign_panel",
-    "slate_roof",
-    "steel",
-    "steel_dark",
-    "tin_roof",
-    "yellow"
-  ],
-  "notes": "Oxgate freight rail yard office and crew house (oxgate_yard_office, asymmetrical 17.6 x 13.8 m footprint, +Z gate front): weathered two-storey red-brick waybill and dispatch block with limestone trim, hipped slate roof, offset north-west chimney, VHF radio mast, and cantilevered second-floor ochre-and-green yardmaster observation corner bay, paired with a lower single-storey grey cinderblock and corrugated-tin east crew locker annex. Step-free walkable ground floor with open front and rear doors, waybill counter, crew locker room, and walkable 32-degree interior stair ramp to the upper yardmaster deck. Solid collider: solid-colonly.",
-  "markers": [],
-  "parts": [
-    {
-      "name": "oxgate_yard_office",
-      "hangs_from": null,
-      "joint_m": [
-        0,
-        0,
-        0
-      ],
-      "lean_deg": 0.0,
-      "triangles": 2508,
-      "roles": [
-        "concrete",
-        "limestone",
-        "floor_wood",
-        "plaster",
-        "brick_soot",
-        "glass",
-        "depot_green",
-        "copper_roof",
-        "steel_dark",
-        "sign_panel",
-        "tin_roof",
-        "ochre_clapboard",
-        "slate_roof",
-        "steel",
-        "block_grey",
-        "yellow",
-        "oak_dark",
-        "locker_green",
-        "bulb_warm"
-      ]
-    },
-    {
-      "name": "solid-colonly",
-      "hangs_from": null,
-      "joint_m": [
-        0,
-        0,
-        0
-      ],
-      "lean_deg": 0.0,
-      "triangles": 1440,
-      "roles": [
-        "brick_soot"
-      ]
-    }
-  ]
+  "triangles_outside": 496,
+  "triangles_inside": 682
 }

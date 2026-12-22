@@ -1,87 +1,47 @@
 {
+  "bytes": 426792,
+  "triangles_drawn": 1014,
+  "surfaces_drawn": 3,
+  "triangles_solid": 648,
+  "vertices_drawn": 2036,
+  "images": [
+    {
+      "size": [
+        1024,
+        1216
+      ],
+      "png_bytes": 300092,
+      "video_memory_rgba8_kb": 6485,
+      "video_memory_bc1_kb": 811
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ],
+    "wall": [
+      0.624,
+      0.672,
+      0.552
+    ]
+  },
   "model": "oxgate_park_boathouse",
   "file": "mods/base/models/oxgate_park_boathouse.glb",
-  "bytes": 190756,
   "blender": "5.3.0",
-  "built": "2026-12-22",
-  "build_seconds": 0.1,
-  "triangles": 3292,
+  "notes": "Oxgate's park boathouse, 1926 and 1958: 17.4 x 15.9 m, a boat hall with its ridge at 5.78 m and a flat ice cream wing. Double doors to the park, 1.70 x 2.35 m, a way 3.40 x 2.75 m to the dock, a way through to the wing and a door behind it, all on one floor with no gap between its pieces. One image, 1024 across, painted by the script; the boards of the hall are the role `wall`, for the game to tint. The rooms are a part of their own, `inside`.",
   "size_m": [
-    17.58,
-    16.12,
-    7.56
+    17.48,
+    15.86,
+    6.96
   ],
-  "roles": [
-    "awning_red",
-    "boat_blue",
-    "bulb_warm",
-    "concrete",
-    "cone_tan",
-    "dock_wood",
-    "glass",
-    "ice_mint",
-    "ice_pink",
-    "ice_vanilla",
-    "limestone",
-    "roof_green",
-    "siding_cream",
-    "siding_sage",
-    "sign_panel",
-    "stainless",
-    "steel_dark",
-    "trim_green",
-    "vest_orange",
-    "wood_dark"
-  ],
-  "notes": "Oxgate City Park pond boathouse with summer ice-cream wing (oxgate_park_boathouse, asymmetrical 17.6 x 15.9 m footprint inside 20 x 18 m site, +Z park front, -Z pond dock): sage board-and-batten skiff rental hall on limestone plinth with green gable roof, cupola, blank gable sign_panel plaques, life-vest and oar racks, open front double doors, wide pond boat-launch portal, and timber dock with mooring cleats and upturned blue rowboat, joined to a lower cream-and-red summer ice-cream wing with striped walk-up awning, serving counter, pastel dipping tubs, rooftop waffle-cone emblem, and rear service door with metal refuse cans. Step-free walkable floor throughout. Solid collider: solid-colonly.",
-  "markers": [],
-  "parts": [
-    {
-      "name": "oxgate_park_boathouse",
-      "hangs_from": null,
-      "joint_m": [
-        0,
-        0,
-        0
-      ],
-      "lean_deg": 0.0,
-      "triangles": 2128,
-      "roles": [
-        "limestone",
-        "concrete",
-        "wood_dark",
-        "dock_wood",
-        "steel_dark",
-        "siding_cream",
-        "siding_sage",
-        "glass",
-        "trim_green",
-        "roof_green",
-        "sign_panel",
-        "stainless",
-        "awning_red",
-        "cone_tan",
-        "ice_pink",
-        "ice_vanilla",
-        "vest_orange",
-        "ice_mint",
-        "bulb_warm",
-        "boat_blue"
-      ]
-    },
-    {
-      "name": "solid-colonly",
-      "hangs_from": null,
-      "joint_m": [
-        0,
-        0,
-        0
-      ],
-      "lean_deg": 0.0,
-      "triangles": 1164,
-      "roles": [
-        "siding_sage"
-      ]
-    }
-  ]
+  "triangles_outside": 758,
+  "triangles_inside": 256
 }

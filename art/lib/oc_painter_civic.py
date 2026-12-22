@@ -1993,6 +1993,20 @@ def rack_of(r, goods, rows=4, steel="#b4b9ba", dark="#2e2c2a"):
         r.fill(steel, r.box(x, 0.05, x + 0.045, r.mh))
 
 
+def stained(r, x0, y0, x1, y1, cols, rows, tones=("#e0a43a", "#d98a2e", "#e8c060", "#c9702c", "#efd58a"), odd="#5f8f8a", within=1.0, lead="#2a2420"):
+    """Coloured glass in lead: small panes of `tones`, and here and there an `odd` one. within: a mask to keep to."""
+    w, h = (x1 - x0) / cols, (y1 - y0) / rows
+    for i in range(cols):
+        for j in range(rows):
+            a, c = x0 + w * i, y0 + h * j
+            r.fill(odd if r.rng.random() < 0.08 else tones[int(r.rng.integers(len(tones)))], r.box(a, c, a + w, c + h) * within)
+            r.light(r.poly([(a, c), (a + w * 0.4, c), (a + w, c + h), (a + w * 0.6, c + h)]) * within, "#fff6d8", r.rng.uniform(0.0, 0.35))
+    for i in range(cols + 1):
+        r.fill(lead, r.box(x0 + w * i - 0.012, y0, x0 + w * i + 0.012, y1) * within)
+    for j in range(rows + 1):
+        r.fill(lead, r.box(x0, y0 + h * j - 0.012, x1, y0 + h * j + 0.012) * within)
+
+
 def drawers(r, colour="#8d9490", cols=5, rows=4, handle="#d5d8d4"):
     """Filing cabinets, side by side."""
     w, h = r.mw / cols, r.mh / rows
@@ -2036,7 +2050,8 @@ class old:
         return tuple(gap) + (out, in_)
 
     @staticmethod
-    def wall(b, along, at, a, c, top, mat, gaps=(), bottom=0.0, t=0.3, line=None, out=1, solid=True, seen=True, glazed=(), base=0.0, skip_out=()):
+    def wall(b, along, at, a, c, top, mat, gaps=(), bottom=0.0, t=0.3, line=None, out=1, solid=True, seen=True, glazed=(), base=0.0, skip_out=(), line_top=None):
+        """line_top: where the inner face stops, at the ceiling, when a parapet carries the outer one up past a flat roof."""
         gaps = [old.pics(b, tuple(g)) if g in glazed else tuple(g) for g in gaps]
         mat, line = _n(mat), _n(line)
         slope = isinstance(top, (list, tuple))
@@ -2069,7 +2084,7 @@ class old:
         if low > bottom:
             b.wall(along, at, a, c, bottom, low, out, mat, gaps=flat, t=t, solid=solid, base=base, skip_out=skip_out)
             if line:
-                for y0, y1, foot in bands(bottom, low):
+                for y0, y1, foot in bands(bottom, min(low, line_top or low)):
                     b.wall(along, at, a, c, y0, y1, out, None, line, gaps=flat, t=t, solid=False, reveal=None, line_base=foot)
         if slope:
             P = [q for q in top if a - 1e-6 <= q[0] <= c + 1e-6]
