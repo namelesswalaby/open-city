@@ -1,0 +1,22 @@
+{
+  "_about": "A freight train on open ground (item 790, for Oxgate): an engine and its cars, plain boxes until models from art/ take their place. A map file places a line of it on a track and names this file by \"kind\" (\"base:freight\"); mods/base/freight/README.md says how. Read by core/freight.gd. Metres, seconds, metres a second (squared).",
+  "title": "Freight train",
+  "engine": {"length": 18.0, "width": 3.0, "height": 4.3, "floor": 1.2, "hood": 2.2, "cab": 4.0, "color": "#2e4a66"},
+  "car": {"length": 15.0, "width": 2.9, "height": 3.9, "floor": 1.1, "hood": 2.5, "cab": 11.0, "color": "#7a3d2b"},
+  "cars": 8,
+  "gap": 1.2,
+  "speed": 11.0,
+  "accel": 0.3,
+  "brake": 0.5,
+  "dwell": 75.0,
+  "away": 120.0,
+  "warn": 20.0,
+  "after": 3.0,
+  "reach": 600.0,
+  "sweep": 8.0,
+  "kills_at": 6.0,
+  "kills_harm": 1000.0,
+  "knock_harm": 5.0,
+  "throw_cap": 25.0,
+  "crash_harm": 6.0
+}

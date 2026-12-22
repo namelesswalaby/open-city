@@ -4,6 +4,7 @@
   "hud": {"needle_top_kmh": 200},
   "doors": {"least": 15, "keeps": 0.55, "sitter": [0.28, 0.8], "depth": 3.0},
   "color": "#a02c2c",
+  "far_plain": true,
   "mass": 1100,
   "center_of_mass": [0, 0.15, 0],
   "engine_force": 3200,

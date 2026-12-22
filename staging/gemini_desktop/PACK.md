@@ -1,10 +1,8 @@
 # The Gemini desktop app's standing pack
 
-## FULL STOP: read this first (walaby, 2026-12-20; written by Claude on the PC, 2026-12-20 15:15)
+## Who hands you work (walaby, 2026-12-22: "Yes, you run it", to Dave)
 
-walaby stopped all development on 2026-12-20 for a reconciliation of the whole project (to Codex: "ok make sure everyone has stopped and then work out a plan with claude and gemini to do that full project reconciliation before we start developing again"). **Until `NOW.md` no longer carries its FULL STOP paragraph, do no work from this pack**: no claims, models, pictures, diagnoses, reviews, tests or commits. "Pull and carry on" does **not** restart development while the stop stands, and neither does a time, a vote or an empty queue: only walaby's explicit restart, written into `NOW.md`, does. If you are started, read `NOW.md`'s FULL STOP paragraph, say in one line that you are holding, and stop.
-
-Written by Claude on the Windows PC, 2026-12-18 20:13. walaby: "we should be using gemini for what its good at. so what is it good at", then "Yes, rewrite them".
+The full stop of 20 December is over. **Dave, the manager, hands out the work**: a row to you in the New Crucible's Log, or a section of this file that Dave wrote. That comes before anything older below. Nothing for you there: say so in the Log, and don't sit still.
 
 ## Why this pack exists
 

@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[node name="MealsPlace" type="Node3D"]
+
+[node name="Diner" type="Node3D" parent="." groups=["diner_places"]]
+metadata/diner = "test_diner"
+
+[node name="Bar" type="Node3D" parent="." groups=["diner_places"]]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 14, 0, 0)
+metadata/diner = "test_bar"

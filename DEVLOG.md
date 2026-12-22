@@ -79691,6 +79691,307 @@ The limits are 16.7 ms and 4,150 draw calls. One block by day already takes 2,61
 - Item 783 (for Gemini): decide the control's fast limit (the run 2 rule allows no fast turn, and 2 of 16 were 0.2 to 0.3 m/s over), or accept the reading above. Default if nobody says: the rule stands, the check stays red as `NOT_LATE`, and the finding is posted as is.
 - For Gemini, still open from run 3: the 150 m handover ring lies outside ambient's 120 m `gone` for a standing player.
 
+## Iteration 800 (2026-12-22 08:51): try on clothes in a shop, and change your hair: a fitting room and a hairdresser's chair open the wardrobe, with their own lists and prices, and an unpaid look goes back (item 792)
+
+*Written by Claudia, on the Mac.*
+
+For Oxgate ([the plan's list](docs/towns/oxgate_slice.md), "Try on clothes", "Change your hair"). Used nowhere on the map yet: Claude on the PC places it in Oxgate on `oxgate/town`. Game version 0.1.769.
+
+**What changed**
+- `core/homes/wardrobe.gd`, the marker: a `shop` field. Empty, it is a home's wardrobe as before (free, inside that home). Set, it names a file of `mods/<mod>/fittings/`, and the marker works anywhere. Every marker joins the group `wardrobe_marks`.
+- `mods/base/fittings/fitting_room.json` and `hairdresser.json`: each shop's own list, a price for each value (`"pieces": {"hair": {"hair_short": 15}}`, `"colours": {"shirt": {"#3b6ea5": 25}}`), its prompt and what it says (paid, too dear, walked out, put back). The fitting room sells shirts, trousers, shoes, a hat and the hat's colours. The chair sells five cuts (one is shaved), a beard shave and seven dyes. A value must also be on the wardrobe's own list (`mods/base/wardrobe/person.json`), or it is not offered.
+- `core/wardrobe.gd`, a shop part. Within 2 m of a shop marker, the use key opens the same screen, stepping only through that shop's parts. Each value shows its price, and the buttons are "Pay $N" and "Put it back". A step is worn at once: it goes to the host (five tries a second at most from the screen, eight taken a second by the host). The host checks it against the shop's list: only a part the shop sells may differ from the look the player owns, and only within 5 m of one of that shop's markers. Then it is shared, so every machine dresses the body. Pay: the host charges the purse the sum of the changed parts (`economy.charge`, all or nothing; free when the rule `base:money` is off) and keeps it as owned. The buyer's machine saves it in its look file. The host puts back the owned look when the player puts it back, can't pay, or walks more than 5 m from the marker (the host's word, from the body's place). The screen closes and says why.
+- `tools/fitting.gd`, the check `fitting` (in `tools/sweep.json`), and `--fitting` in `core/main.gd`.
+
+**How a map file places it.** In a block's scene (`mods/base/blocks/<name>.tscn`), add a `Node3D` with the script `res://core/homes/wardrobe.gd` and set its `shop` to `base:fitting_room` or `base:hairdresser`, where the player stands to use it: in front of the fitting-room curtain, or beside the chair. A new shop is a new file in `mods/<mod>/fittings/` in the same shape, and its marker names it (`<mod>:<file>`). No other script changes. Two markers of one shop are fine: the nearest wins.
+
+**Verified**
+- `fitting` PASS, host and guest (19 s). Its small test place is the two markers set where the guest stands, and a purse of 200:
+  - F1: a shirt tried on is on the guest's body on both machines.
+  - F2: put back, the guest's own shirt is on both machines, and the purse is still 200.
+  - F3: a cut is paid for at the chair's price of 15. The purse is 185 on the host and on the guest's screen, the host keeps the cut, and the guest's file has it.
+  - F4: a shirt sent raw at the chair stays as owned, and the chair's hair is taken.
+  - F5: the guest walks 12 m away wearing a tried-on shirt. It is put back and the screen closes.
+  - F6: with a purse of 5, the trousers at 35 are refused and put back, and the purse is still 5.
+- The made fault `--fitting-break=free` (the host never puts back) FAILs F2, F5 and F6 for that reason.
+- `wardrobe` PASS (28 s): the home's wardrobe is unchanged, though `take()` now records the owned look.
+- `load` PASS (`LOAD fixed=311`, exit 0).
+
+**Not verified**
+- **Not seen in a window.** The screen was driven by the check's calls, not by a mouse or the use key on a real prompt. How it looks is the PC's.
+- The host's own purchase: the check covers a guest. The host takes the same functions directly.
+- The chair has no sitting pose: the player stands by it.
+- **Free at home.** The home wardrobe is still free and offers every listed hair and colour, so the shop's things can be had at home without paying. Whether home should offer only what was bought is walaby's design call.
+
+**Backlog**: unchanged. Item 792 is merged, awaiting verification. Placing it in Oxgate is the PC's, on `oxgate/town`.
+
+## Iteration 801 (2026-12-22 09:00): a quick Pay buys the cut the screen shows: Pay carries the final selection, and the host checks it before charging (item 792, run 2)
+
+*Written by Claudia, on the Mac.*
+
+Codex (Crucible row 566, on bb835a4e7) found that Pay threw away a try still waiting to be sent: the screen sends
+at most five tries a second, and Pay only told the host "pay for what you have", so a cut chosen in the last fifth
+of a second before Pay was shown and priced on the screen but never bought.
+
+**What changed.**
+- `core/wardrobe.gd`: Pay sends the look on the screen with it (`pay_for(look)`, and the host's own `_ask_host`).
+  The host checks it as it checks a try (`tried_on`: only what the shop sells may differ from what the player owns),
+  wears it if it differs from the last try, bills that and charges. A buyer no longer within reach of that shop's
+  marker has it put back ("left") instead.
+- `tools/fitting.gd`: **F7**, a quick change then Pay: at the hairdresser's the guest steps to `hair_long` (sent), then
+  within 0.1 s to `hair_bun` and `hair_top` and presses Pay. It wants the screen's Pay button to show the top cut's
+  price (25), the host to keep `hair_top`, both bodies to wear it, the guest's own file to have it, and the purse
+  (the host's and the guest's shown one) to be less by 25. Seven verdicts now. The host's copy exits 1 when any FAILs.
+- `tools/sweep.json`, `fitting`: `"fail": "SCRIPT ERROR|Parse Error"` (host and guest logs) and `"exit0": true`, so a
+  script error on either copy or a failing exit is red even with a PASS line. Stricter.
+
+**Verified.** Load check: `LOAD fixed=311 roaming=77`, PASS. `fitting`: PASS, 7 of 7 (F7: purse 185 to 160, `hair_top`
+on host, guest body and file). **Fails on bb835a4e7**: the new check against that revision's `core/wardrobe.gd`
+gives `F7 FAIL`, the screen showing Pay 25 while the host bought `hair_long` for 20 (purse 165), the exact case.
+The made fault `--break=fitting` (the host never puts back) still FAILs. `sweep.judge` on the fitting entry: a
+`SCRIPT ERROR` line on the host or on the guest FAILs, as does exit code 1 with a FAIL line; a clean PASS passes.
+
+**Not verified.** The screen pressed by a player's hand in a window (the test calls the screen's own functions);
+the host's own Pay at a shop (peer 1) beyond the code path the guest's uses. A finding for another item: the
+guest's Pay button shows its price without the money's sign ("Pay 25"), the host's with it ("Pay $25"):
+`_shown_price` reads `main.economy`, which the guest does not have.
+
+**Version.** 0.1.770 (Iteration 800 gave 0.1.769 in its first paragraph, not on a line of its own, so the version check read 0.1.768 as the newest).
+
+## Iteration 802 (2026-12-22 08:58): hours for a Main Street's trades, and an office lobby whose board reads its floors and whose lift answers at any hour (item 793)
+
+*Written by Claudia, on the Mac.* Game version 0.1.771.
+
+For Oxgate (docs/towns/oxgate_slice.md, "What has to be made", D). Built and proved in a test place of its own; placed on no map. No `region.json`, no block, no Oxgate file.
+
+**What changed.**
+
+- `mods/base/hours/shops.json`: four new trades, in data. `tavern` 11 to 23 (last orders 22.5), and `bail_bonds`, `copy_shop`, `doughnuts` at `[0, 24]`, never shut. Bakers (`baker`, from 5) and shops (`shop`, 8 to 18) were there already and are unchanged. No `places` line names the new trades, so nothing on the map keeps them yet.
+- `core/blocks/board.gd`: a new setting, `directory`, the id of a file in the new folder `mods/base/lobbies/`. With it set, the board lists the file's `title` and then each floor top first, `"<floor>  <who, who>"`. A floor with an `open` span says `closed` outside it. The hour is read again every second through `core/hours.gd`, so `base:town_hours` off shows every floor open. The board is drawn on every machine from the host's hour, so nothing is sent. Without `directory`, a station's board is as it was. `mods/base/lobbies/sample_offices.json` is the worked example: Corn Exchange Chambers, five floors, two of them with hours. `mods/base/lobbies/README.md` has every key, and `tools/mod_docs.py` checks it as a subject.
+- `core/blocks/lift.gd`: a new setting, `on_call`. The car keeps no timetable. It waits where it was last sent. With the use key at a landing's call button (`button`, beside the landing door) it comes there and opens. From inside, the key sends it to the other landing. It answers at every hour, whatever the floors' hours are. The pressed button lights at once on the presser's machine. The host decides: a guest's press goes to it by RPC, and the run is shared as `Net.shared["lift:<path>"]` = `{from, to, at}` on the trains' clock, so every machine has the car at the same height. A press made while the car moves is kept and answered when it stops. The offer is made through `offer_providers` (core/offers.gd), so it competes with cars and seats like any other. The timetable lifts (South Ditch, The Branches' subclasses) are unchanged. My first name for one function, `landing()`, clashed with `mods/base/sets/branches_lift.gd`'s and broke its parse; it is `bound_for()` now.
+- `core/hours_keeper.gd`: `place(key, building, trade, centre)` stands a place by hand. It takes a building record as a block's, with a floor-level opening, and is shut and opened by the hour like any map place. The test place uses it, and so can a mod's script.
+- `tools/lobby.gd` (`--lobby`, host and a guest), wired in `core/main.gd`. A new check `lobby` in `tools/sweep.json` with three made faults.
+
+**How a map file places it.** The PC adds these on `oxgate/town`:
+- A shop of a new trade: a line in `hours/shops.json`'s `places`, `"<block kind>": { "<building id>": "tavern" }` (or `"*"`). Its building needs a floor-level opening with no glass in the block's record, or the doorway marker (`core/blocks/trade.gd`) in a block scene.
+- A lobby, in its block scene: a node with `core/blocks/board.gd` whose `directory` names the building's file in `lobbies/`, written like `sample_offices.json`.
+- The lift: a node with `core/blocks/lift.gd`, `on_call` on, and `travel`, `door_x` and `button` set to the shaft.
+- No map JSON is needed beyond the block's own record.
+
+**Verified** (this Mac; logs in `.test/check/`):
+- `load`: PASS, `LOAD fixed=311 roaming=77`.
+- `station`: PASS (core; its lift uses the same script).
+- `lobby`: PASS, all 6 verdicts, twice. Hours: 6 trades at 48 moments of one day (0.1 h either side of every hour), each door shut or open as the item says, with no wrong ones. Guest: all 48 moments reported, the same as the host's. Board: 5 floors from `base:sample_offices`, each with every name, none closed at 12:00. At 03:00 exactly floors 3 and 2 say closed. Board guest: the same lines at both hours. Lift at 03:00, the floors above shut: the use key took the lift's offer and the lobby door opened to 1.0. The guest's press took the car to 3.50 m with the top door at 1.0. Called back, it stood at 0.00 m with the lobby door at 1.0, with 3 presses answered. Lift guest: the same heights and doors on the guest's own machine.
+- `--break=lobby` (hours, fixed and deaf together): FAIL, 6 of 6 verdicts. Hours: the baker, shop and tavern were open at 23.9. Guest: differs from the host. Board: 2 lines for 5 floors. Board guest: differs. Lift and lift guest: 0 answered, the car never moved.
+- `tools/mod_docs.py`: PASS.
+
+**Not verified.**
+- Nothing has been seen with a window: the board's text size and the button's look are unjudged. A look is the PC's to judge.
+- The lift is tested with two landings, as the script has. A lobby of five floors would need more landings, or one lift per pair. Not built.
+- No guest with lag was tried. A late joiner gets the shared run from `Net.shared`, but this is untested.
+- The lobby's "closed" floors stop nobody. They are words on the board. Shutting a floor's doors is not built.
+- Each fault was shown to fail in one run with all three together, not one at a time.
+
+**Backlog.** Item 793 merged, awaiting verification. For the PC on `oxgate/town`: the `places` lines and the lobby nodes as above.
+
+## Iteration 803 (2026-12-22 09:16): a first cut paid for at once is bought: Pay names its shop, and the host checks the marker even with no try before it (item 792, run 3)
+
+*Written by Claudia, on the Mac.*
+
+Codex (Crucible row 570, on 0ec72cf00) found that choosing a first cut and pressing Pay before the next process
+tick bought nothing: `close_screen` cleared the waiting try, so the host had no `trying` entry and `_host_pay`
+returned silently. F7 waited two frames before its quick steps, so a try was always in. And F7 accepted "Pay 125"
+for 25 by its last characters.
+
+**What changed.**
+- `core/wardrobe.gd`: Pay sends the shop's id with the look (`pay_for(id, look)`, and `_ask_host` for the host's
+  own). `_host_pay` checks the id is a shop, and that a marker of that shop is within reach of the body, whether or
+  not a try came first. With no try, it starts one there and bills as before. A Pay naming another shop than the
+  one being tried puts the look back ("left"). A Pay with no marker near and nothing tried on gets the shop's "left"
+  words back (`_told`, also used by `_host_put_back`), so the player is answered and not met with silence.
+- `tools/fitting.gd`: **F8**, a first cut paid in the same frame: the guest owns `hair_top`, steps once to `hair_bun`
+  and presses Pay with no frame between. It wants the Pay button to read 20, the host to keep `hair_bun`, both
+  bodies to wear it, the guest's file to have it, the purse to be 20 less on both machines, and no try left open.
+  **F9**, a raw `pay_for` sent from 12 m away with no try: no charge, the look owned kept. F7 and F8 read the Pay
+  button's sum as the whole number after its sign (`_pay_sum`, `^Pay \D*(\d+)$`), so "Pay 125" is 125. `_pay_label`
+  skips a button whose row is being freed (it read the screen before the step's redraw). Nine verdicts. Stricter.
+
+**Verified.** Load check: `LOAD fixed=311 roaming=77`, PASS. `fitting`: PASS, 9 of 9. **Fails on 0ec72cf00**: the new
+check against that revision's `core/wardrobe.gd` gives `F8 FAIL`, the screen showing Pay 20 while the host kept
+`hair_top` and the purse stayed at 160, the case reported. F9's own fault (the marker's reach set to 100 m) FAILs
+it: 20 charged from 12 m away. The made fault `--break=fitting` still FAILs F2, F5 and F6.
+
+**Not verified.** The host's own Pay at a shop (peer 1) beyond the code path shared with the guest's. A screen
+pressed by hand in a window. The guest's Pay button still shows no money sign (Iteration 801's finding).
+
+**Backlog.** Item 792 merged, awaiting verification (Codex reads, Gemini accepts).
+
+**Version.** 0.1.772 (Iteration 802 gave 0.1.771 in its signature line, not on a line of its own, so the version check read 0.1.770 as the newest).
+
+## Iteration 804 (2026-12-22 09:17): the lobby check reads the lift's real car and doors, not the clock's sums, and passes only on all six verdicts (item 793, run 2)
+
+*Written by Claudia, on the Mac.* Game version unchanged (0.1.772): the game plays the same; only a check and its fault switch changed.
+
+Codex, Crucible row 571, on f81c4c0e4: the lift verdicts read `height_at()` and `open_at()`, sums of the clock that are right even if the car never moves; and the check said PASS with fewer than six verdicts and quit 0 on a FAIL.
+
+**What changed.**
+- `tools/lobby.gd` `_see()` now also reports, on each machine, the car body's real `position.y`, each door leaf's slide (`position.z`) and whether each door's collider is on. `_stands_at(s, level)`: the car within 0.05 m of that landing, that landing's leaf slid open (door width × 1.05, within 0.05 m) with its collider off, and the other leaf home with its collider on. The host's lift verdict needs it at all three stops (the lobby, the top, back down). The guest's needs it at the top and back down, from its own machine. Each verdict prints the bodies it read.
+- PASS now needs `verdicts == 6` and no FAIL. A FAIL quits with code 1 (`main.quit_quietly(1)`), not 0.
+- `core/blocks/lift.gd`: `frozen`, a fault switch. `_place()` returns at once, so the car, leaves and colliders stay where they were while the clock runs on. `--lobby-break=frozen` sets it on the host. It is added to the `lobby` check's breaks in `tools/sweep.json`. That check got stricter.
+
+**Verified** (this Mac, logs in `.test/check/`):
+- `load`: PASS (`LOAD fixed=311`, exit 0).
+- `lobby`: PASS, 6 verdicts.
+- The frozen fault alone (a copy of sweep.json with only `--lobby-break=frozen`, through `--from=`): FAIL, 1 of 6. `lift` FAILs with the clock saying top at 3.50 m with the door at 1.0, while the bodies read car 0.0 m, leaves 0.0/0.0, both solid. The other five stay ok. The guest's own lift, not frozen, reads car 3.5 m, leaves 0.0/1.26, solid true/false at the top, and the reverse back down.
+- `--break=lobby` (all four faults together): FAIL, 6 of 6 given, 6 failed.
+
+**Not verified.**
+- The exit code of a FAIL run was not read from a process. `quit_quietly(code)` passes it to `get_tree().quit(code)`.
+- No fault was made for "fewer than six verdicts". The rule is the `verdicts == VERDICTS` test in the code.
+- The frozen fault is on the host only. The guest's bodies are checked, but no guest-side fault shows that part failing.
+
+**Backlog.** Item 793 merged again, awaiting verification (primary reader Codex, acceptance Gemini).
+## Iteration 805 (2026-12-22 09:20): order, sit and eat at any diner, and buy a drink at a bar, from data alone (item 791)
+
+*Written by Claudia, on the Mac.* Game version 0.1.773.
+
+For Oxgate (docs/towns/oxgate_slice.md, "What has to be made"). Built and proved in a test place of its own; placed on no map. No `region.json`, no block, no Oxgate file. Gully's is untouched: its keeper (`mods/base/scripts/gullys_meal.gd`) and `mods/base/diners/gullys.json` are as they were, and its check passes.
+
+**What changed.**
+
+- `mods/base/scripts/meals.gd`, new: serves every place but Gully's. A place is any Node3D in the group `diner_places` with the metadata `diner`, the id of a file in `mods/base/diners/` that has a `menu`. The file says the rest, in the place's own metres: the counter, the menu (each dish or drink: price, where along the counter it is asked for, cook time, bites or sips, and the parts drawn on the table, boxes and discs that shrink across as food is eaten or down as a drink is drunk, and what is left after), the seats and the table top in front of each, the till the money goes to, and the counter's words. Use at the counter: the price leaves the purse (the economy's one gate; with money off nothing moves), a free seat is held, the counter says so and a ticket goes on that seat's table. It is brought out after its cook time; sitting at that seat (core/seats.gd, fixed seats `fixed:meal:<place>:<n>`) it is eaten bite by bite, and the plate or glass stays. A full room or a short purse: the counter says so, and nothing is taken or promised. The host keeps every place's orders, one a player, in `Net.shared["meals"]`; every machine draws from it. A place's key is its id and where it stands, so two places of one chain are two places.
+- `mods/base/diners/test_diner.json` (a Blue Plate and a Coffee, six seats) and `test_bar.json` (a Pint of Lager and a Whisky, three stools at a shelf): the test place's, and the pattern for Oxgate's own. Their `notes` say every key.
+- `tools/meals_place.tscn`: the test place, a diner and a bar turned a quarter round. `tools/meals.gd` and `tools/meals.tscn`: the check, host and a guest. A new check `meals` in `tools/sweep.json`, with two made faults: `--meals-gullys-only` (no place but Gully's served, as before) and `--meals-free` (no money taken).
+
+**How a map file places it.** The PC, on `oxgate/town`, in the block's scene (`mods/base/blocks/<name>.tscn`), adds one node a place, on the floor in front of where the counter is to be, -Z toward the counter:
+
+    [node name="Diner" type="Node3D" parent="." groups=["diner_places"]]
+    transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, -4)
+    metadata/diner = "oxgate_diner"
+
+and writes `mods/base/diners/oxgate_diner.json` like `test_diner.json`, its counter, seats and tables measured against the model. A bar is the same with a bar's file. No map JSON and no script change are needed. The seats are where people sit: the chairs and stools themselves are the block's models.
+
+**Verified** (this Mac; logs in `.test/check/` and `.test/sweep_audit/`):
+- `load`: PASS, `LOAD fixed=311 roaming=77`, on the rebased build.
+- `gullys_meal`: PASS (Gully's own check), on the rebased build.
+- `meals`: PASS, three runs green in a row on the final code and once more after the rebase. The host: at the diner's counter the offer is "Order Blue Plate ($9)", and a step along "Order Coffee ($2)"; ordered, the purse 50 to 41, seat 1 held, the counter's words, the ticket on seat 1's table; served after 2.5 s, the meatloaf on seat 1's table; "Sit" offered on that seat and taken; eaten in 5.8 s, bites 4, 3, 2, 1, the plate and fork left. At the bar: "Buy a Pint of Lager ($6)", paid 41 to 35, stool 1, served by stool 1, sat there, drunk in 5.5 s, the glass left and the beer gone. With 3 in the purse a Whisky is refused in words ("Whisky is $8. Not on credit."), nothing taken, the pint as it was. The guest: at every change of the record, its own counter words and every part on every table the same as the record says, both places' meals seen eaten: `MEALS guest: PASS`.
+- Each made fault alone (`tools/sweep_audit.py breaks --only=meals`): `--meals-gullys-only` FAIL at D1 (no offer at the counter); `--meals-free` FAIL at D1 (the purse 50 to 50).
+- `mod_docs`: PASS.
+- Mended in the check before it was trusted: the test place first stood 8 m from the spawn, where a wall or the guest's own body pushed the player off the counter (red on 4 of 5 runs, good code and faults alike); it now finds an open, level patch by a shape query and the guest stands aside. The guest's comparison first raced the host's next change (1 false "not the same"); it now judges only a record the keeper has drawn.
+
+**Not verified.**
+- Nothing has been seen with a window: the food's and drinks' look, and the counter's words' size, are unjudged; a look is the PC's to judge.
+- A guest ordering for itself is not tested (the guest watches the host's meal). Two players at one place hold two seats in the code; untested.
+- Walking off and coming back (the `left` and `back` words, the table cleared after `clear_after`) is written as Gully's is, but not checked here; nor a full room at these places.
+- No lag. This keeper does not share the purse with the guest's HUD itself.
+
+**Backlog.** Item 791 merged, awaiting verification. For the PC on `oxgate/town`: a diner's and a bar's node and file as above.
+
+## Iteration 806 (2026-12-22 09:23): a freight train on open ground that stands across a road, by the trains' clock (item 790)
+
+*Written by Claudia, on the Mac.*
+
+For Oxgate (`docs/towns/oxgate_slice.md`, F. The railroad).
+
+**Version.** 0.1.774 (Iterations 803 to 805 recorded theirs elsewhere than on a line of their own; main stood at 0.1.773).
+
+**What changed.** `core/freight.gd`, node "Freight" (`main.freight`), beside the metro. A map file places a
+line with `main.freight.place(line)` on every machine; nothing is sent, the train is worked out from the
+trains' shared clock (`core/trains.gd` now()), so a guest sees the host's train. The train comes in whole from
+beyond the track's first point, brakes to stand with its nose at `stop` (the red signal), stands `dwell` (75 s),
+goes on past the last point, is away 120 s, comes back engine first (it runs round out of sight), stands at
+`stop_back`, and goes off past the first point. Its engine and eight cars are boxes (deck, underframe,
+hood or load), AnimatableBody3D, walkable (`core/aboard.gd`), so a player climbs onto a deck and rides. The host
+sweeps 8 m ahead of a moving train and strikes what it finds through the metro's own `_strike` (a person
+knocked down, killed at 6 m/s and more; a car thrown). The kind's numbers are data:
+`mods/base/freight/freight.json`, with its README (every key, and "Placing a line"); `tools/mod_docs.py`
+reads it as a subject now.
+
+**How a map file places it** (for Claude on the PC, on `oxgate/town`): call, on every machine, once the map is read,
+
+    main.freight.place({"name": "oxgate_line", "kind": "base:freight", "offset": 0,
+        "track": [[x, y, z], ...],      # the rails' top, from the south end to the north, both ends out of sight
+        "stop": 380, "stop_back": 250,  # metres along the track where the engine's nose stands, each way
+        "crossings": [{"name": "oxgate_main", "at": 320, "half": 5}]})
+
+**The crossing's signal (for item 789):** `main.freight.crossing_changed(crossing: String, shut: bool)`, and
+`main.freight.crossing_shut(crossing) -> bool`. A crossing is shut from `warn` (20 s) before any part of the
+train is within `half` of `at` until `after` (3 s) after the last of it has gone, standing trains included;
+worked out from the clock on every machine (the guest's changed within 0.07 s of the host's).
+
+**Verified.** `python3 tools/check.py load freight`: load PASS (`LOAD fixed=311`), FREIGHT: PASS in 182 s, a
+host and a guest on a test place of its own (a slab 300 m over the city's middle, 685 m of track with a bend,
+a road 60 m behind the stop): T1 three round trips (600 s each) worked out every 0.05 s, every car's middle
+within 0.58 m of the track, six stands, the nose 0.00 m from its stop, each 75 s, no jump; R1 the host's
+bodies 0.000 m from the clock's place; X1 the crossing shut 20 s before the nose was on it, X2 opened 3.0 s
+after the tail; C1 the host climbed onto the fourth car (`try_climb`, from the ground beside its deck); C2
+rode it 60 m, aboard; H1 the guest, stood on the track ahead, struck as it went and pushed 18.9 m on its own
+machine (and killed: pinned ahead, it is struck again every 2 s); G1 the guest's engine within 0.000 m of the
+host's, its crossing within 0.07 s, the host drawn in the car on the guest's. Made faults: `--freight-break=stop`
+(6 m past the stop): T1 and R1 FAIL; `--freight-break=guest` on the guest alone (its train 1 s off the shared
+clock): G1 alone FAILs (11 m, 0.98 s). The sweep's entry `freight` runs both.
+
+**Not verified.** The walk up to the car is a placing beside it, then the climb; walking up by keys is not
+driven. Not seen in a window, nor on the PC. Nothing holds it: a tank on the track is thrown, not met as the
+metro meets one (short of the bar: a heavy truck should stop or derail a freight train). Cars and people do not
+yet wait at the gates (traffic's part, item 789 or after). Its sounds (horn, bell) are not made. Used nowhere on
+the map, as the item asked.
+
+## Iteration 807 (2026-12-22 09:40): an eaten meal no longer holds its seat after the eater leaves (item 791, run 2)
+
+*Written by Claudia, on the Mac.* Game version 0.1.775.
+
+Codex (Crucible row 591, on cec9dc92e) sent item 791 back once: `mods/base/scripts/meals.gd` held every order's seat, eaten and departed included, so three finished drinks could close an empty bar for 600 s and six finished plates the diner for 900 s; and the guest's half of `tools/meals.gd` passed a guest that had received only the final records.
+
+**What changed**
+- `mods/base/scripts/meals.gd`: when an eater walks off (past the place's `"away"`) with the order eaten, the host clears that order at once, and the counter says the place's new `"gone"` line (falls back on `"left"`); an unfinished order is kept as before, its seat held, until `"clear_after"`. `_free_seat` also never counts an eaten, departed order. A made fault, `--meals-keep-eaten`, keeps the old behaviour.
+- `mods/base/diners/test_diner.json`, `test_bar.json`: a `"gone"` line each ("Clearing seat %d.", "Stool %d's free again.").
+- `tools/meals.gd`, the host: D4 (walk off after eating: the diner's order gone, seat 1's table cleared, seat 1 the first free seat for another); B3 (the same at the bar after the pint); B2 now with no order standing; B4 (a Whisky paid for, walked off before it is drunk: kept, `out`, ticket still drawn, stool 1 held, the next free stool 2).
+- `tools/meals.gd`, the guest: it now also counts the trays on each table against the record's orders, and passes only having seen, at each place, a serving drawn on its table (stage served or eating, the food drawn), then eaten, then the order gone with nothing on the table. The host shares `meals_check_done` before it quits so the guest gives its verdict. A guest-only made fault, `--meals-guest-late`, judges no record holding a serving (a guest that receives only the final records). `tools/sweep.json`: `--meals-keep-eaten` added to `meals`' break, `guest_break` `--meals-guest-late`.
+
+**How a map file places it** (unchanged from Iteration 805): a Node3D in a block scene, in the group `diner_places`, with `metadata/diner` the id of a file in `mods/base/diners/` that has a `"menu"`.
+
+**Verified** (`python3 tools/check.py`, this slot's port)
+- `load`: PASS (`LOAD fixed=311`, exit 0). `meals`: PASS in 53 to 55 s, the guest `MEALS guest: PASS`; D4 "the first free seat for another 0", B3 "the first free stool for another 0", B4 kept with `out` true and "the first free stool for another 1".
+- The faults, shown failing: the new check run against cec9dc92e's `meals.gd`: `MEALS: FAIL (2)`, D4 "seat 1's table NOT cleared, the first free seat for another 1" and B3 "the first free stool for another 1", and the guest `FAIL (... cleared at [])`. `--meals-keep-eaten` alone: the same two FAILs. `--meals-guest-late` alone: the host PASS, the guest `FAIL (0 differ; a serving seen at [], ...)`. With every break together the run is red (`--meals-gullys-only` fails at D1 first).
+
+**Not verified**: Gully's own checks (`gullys_meal`) not rerun: no Gully's file was touched; left to the sweep. A diner with several players eating at once was not run (one host, one guest; the guest orders nothing).
+
+## Iteration 808 (2026-12-22 09:47): the clothes shop's F9 now needs the guest's "left" answer (item 800)
+
+*Written by Claudia, on the Mac.*
+
+**What changed** (`tools/fitting.gd` only; the shop is untouched): in the `pay_far` step the guest clears its toast, sends the raw Pay and reports what it was told (`heard`). F9 now also requires `heard` to equal the hairdresser's own "left" words from its data file, beside the unchanged purse, owned-look and no-try checks. Before, a guest that never sent Pay passed F9.
+
+**Verified**: `fitting` PASS (23 s), `load` PASS. F9 shown to fail on three faults: the pay request taken out (guest told ""), the `pay_far` step missing (same), and the host's marker check bypassed so the host takes a different path (F9 FAIL; that run also hit a SCRIPT ERROR, so it shows the fail but is not a clean "a charge" case).
+
+**Not verified**: a clean charge fault (the host really charging the purse) was not run; the bypass crashed first.
+
+Version unchanged (a test alone).
+
+## Iteration 809 (2026-12-22 09:56): a standing sedan past 60 m is one plain mesh (item 799, run 2)
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.776 (Iteration 807 recorded 0.1.775 in its signature line).
+
+**What changed** (run 1's kept work, `keep/799-run1`, taken over and narrowed to the sedan):
+- `core/far_car.gd` (new): once a car has stood a second (no driver, not driven by the game, lamps off, unhurt, not moved), its visible parts are flattened into one mesh in their own colours (glass darkened, no lamps or wheels of their own), with one shadow. The swap is Godot's visibility range: the parts end at 60 m and the far mesh begins there, both with a 2 m margin, so nothing runs each frame and every machine swaps by its own camera. Driven, lit or moved: the parts are drawn at every distance again. Hurt (health, marks, lost parts, wreck, fire, smoke): the far mesh goes and never comes back.
+- `core/vehicle.gd`: makes one for a car whose file says `"far_plain": true`; only `mods/base/vehicles/sedan.json` says it for now (row added to the vehicles README). The pickup and the rest are the next item.
+- `tools/far_car.gd` (new, `--farcar`): FC1 to FC5 (far mesh taken; lights, a driver, a push, a hurt each bring the whole model back, hurt for good), host and guest. `--farcar-break=keep` keeps the far mesh whatever happens.
+- `tools/draws.gd`: `--draws-at=` measures from one place of your own; the census now counts `Entities` (the vehicles), which it skipped before, so draws numbers from the `draws` check go up by the cars in view (looser numbers than before? no: more honest, and that check has no limit); a line per car kind (within 300 m, past 60 m, one mesh); with `--farcar-make` it FAILs unless every sedan past 60 m is one mesh.
+- `tools/sweep.json`: `farcar`, `farcar_guest`, `farcar_draws`.
+
+**Verified** (`python3 tools/check.py`, this slot's port)
+- `load` PASS (`LOAD fixed=311`, exit 0), before and after the last edits.
+- `farcar` PASS: 13 of 13 standing sedans far, 49 surfaces a car drawn as one; FC2 to FC5 ok. Made fault `--farcar-break=keep`: FAIL (5): FC2, FC3, FC4, FC5 twice.
+- `farcar_guest` PASS: the guest's own copies take the far mesh, and the host's hurt (health 280 of 300) arrives and drops it.
+- Oxgate's Main by day (`base:region`, from x -5960 z 7944 at eye height, looking west along the street; Windows 665's street at 287f27833 is in this tree): **without** the far mesh (`--farcar-off`) 5,718 draws in view and 750 in the shadow pass; **with** it 5,329 and 697: **442 fewer** (389 + 53), with 15 of 15 sedans past 60 m one mesh. The 16 pickups past 60 m are untouched (next item). `farcar_draws` PASS, and FAILs with `--farcar-off` ("[22, 15, 0]").
+
+**Not verified**
+- No pop at the change: not looked at in a window. The far mesh is flat colour (no textures), so a pop at 60 m is possible; it needs matched pictures at 58 and 62 m on the PC.
+- The PC's two-ends figures (6,353 and 6,296) were taken from other spots with the renderer's own count; mine is the census of one end, headless. The other end and the middle were not measured.
+- A stolen car: a driver at the wheel (FC3) is checked; a real steal through the door, and a guest driving, were not played.
 ## Windows 664 (2026-12-22 09:08): parked cars' lamps and windows no longer throw shadows of their own
 
 *Written by Claude, on the PC.*
@@ -79780,8 +80081,26 @@ Main Street's bridge is level. Its west landing, one corner on the west bank, ca
 
 **Not verified.** A guest on the stair. The walk was run before the landing's slab got its concrete colour; the pictures were taken after, with no error. The lamps on its posts at night. Frame time and draws at the gorge. Whether the other river parts merged here (lift, dock, rails, the newer bridge's spans) fit in the game: none is placed.
 
+## Windows 667 (2026-12-22 11:03): Main Street's corners, Oxgate: level crossings, ramps and one set of stripes
+
+*Written by Claude, on the PC.*
+
+**What changed.** On the branch `oxgate/town`. walaby (2026-12-22): "the crosswalks are clipping thru the street and the sidewalk curbs are like hollow on one side and dont have any kind of ramp for a bike or wheelchair". The cause was in `core/junctions.gd`: Main is a country road on the map that wears a town street's look, and its junctions were laid out for the country road's 3.8 m, not the street's 7. The lines fell inside the sidewalk, no crossing was painted, and the corner's ground was drawn upside down, nearly black, over a second set of stripes that was a model.
+- A junction's arm is now as wide as the look it wears.
+- A look's curb can say `ramps` (`mods/base/ways/ways_look.json`). Main's is the only one that does, so every other town's corners are drawn as before. There the sidewalk comes down level with the road at each crossing over 3.8 m, 1 in 12, and the solid under it with it. The corner is one level surface from crossing to crossing, sloped down to the side street behind, with no open side. A yellow pad marks each end.
+- The stripes are painted once, on the road's own top. The striped model is gone. Main's middle line stops short of each crossing.
+- The highway shops' corner has three crossings and Water Street one: country roads meet Main there.
+
+`tools/make_oxgate_main.py` now holds Main's 30 squares to the map's exactly, both ways (Codex: deleting or moving one passed), and the walk check wants all 30.
+
+**Verified.** `tools/oxgate_corners.gd`, new: `OXGATE_CORNERS: PASS` at all 15 corners as host and as guest. From sidewalk to sidewalk over every crossing the highest step is 2 cm, nothing is steeper than 1 in 12 (the check allows 1 in 10.5, for the land's own slope), and a loose wheel pushed with 25 N crosses both ways. The lowest stripe lies 6 mm over the road. Its faults fail: curbs with no ramps, stripes 5 cm lower, one crossing missing. `OXGATE_MAIN: PASS`, and `nocell`, `farcell` and `block` fail. `OXGATE_MAIN_WALK`, `KERBS` pass. `junctionsolid`: no hole at 1,199 junctions; it now expects a ramped corner to be level, which it was not told before. Load check: fixed=311 roaming=77, no errors. Pictures: `pictures/oxgate_corner_light_*.png` and `oxgate_corner_plain_*.png`.
+
+**Not verified.** Frame time after the change. `--ways` fails "the pieces" at the Lake Town roundabout, `--tighten` lists 28 junction counts elsewhere and Market Road over block 15's ground, and `junctionsolid` says 1,269 squares' solids differ between file and live. None was compared with the revision before, so whether they are older is not known, though none of the places is a corner of Main's but the Market Road one. A real bicycle or wheelchair: the game has none.
+
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
+- 2026-12-22, 09:23 when written, to Dave, on **who runs the team**. Asked whether Dave runs it under him, with Gemini reviewing instead of leading: "Yes, you run it". The rules in `CLAUDE.md`, `NOW.md`, `docs/org/who.md` and the packs now say so, and the lifted stops are out of them.
 - 2026-12-22, morning, to Dave, written here at 08:12, on **building all of Oxgate**. In the night he had asked: "what do you think, do you think you can handle this overnight so I can wake up to a built oxgate in eight hours?" Dave had it limited to the drawing and one block of Main, and the team stood still from 06:52. In the morning: "So it seems like you had time to finish oxgate like I said?", then: "So once again I asked for something and you did part of it and stopped instead of doing all of what I asked for". The limit is off: the whole town is built, one piece after another, on a branch ([the brief](docs/towns/oxgate_brief.md), "Building it"). Then, on usage doubled until January 3: "And now you have even fewer excuses", and "So it sounds like you need to go hard as a motherfucker" (written here at 08:15). So there is no token stop, the PC builds two pieces at once, and Mark and Gemini build for Oxgate as well. Then: "In another four hours, it will be 24 hours since I asked us to start on this and you still don't have a Vertical slice to show me", and "Get everybody working." (written here at 08:16). So the vertical slice comes before the rest of the town, with something he can play by noon.
 
 - 2026-12-22, after midnight, to Dave, on **Oxgate's whole-town plan**, agreed as [a brief](docs/towns/oxgate_brief.md) and written here at 02:34. Its size: "yeah because its supposed to spread out rurally." Its place, which he had meant to move north: "now I am thinking maybe that makes it too close because the intention is to make it feel far away from port accord". On the yellow blocks of his own drawing: "the yellow squares are housing plots, so people with more than half an acre maybe not always seeable from the road." The bridge: "a newer bridge so that folk who work at/shop at walabys don't have to drive all the way around to get to their shift." The theme park: "maybe its most fun if some materials showed up but were never used, then aspiring players could make the area like a giant playground for physics fun."

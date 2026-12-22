@@ -142,6 +142,7 @@ var keep_sweeps := false             # build() keeps each swept run's piece in `
 var sweeps_made: Array = []          # each {id, a, b (its ends, in the world: the profile's origin), drop_a, drop_b (how far each end is turned down), samples}
 var drop_way_ends := not _made("wayend")      # (item 80, second pass: a stretch's kerb comes down to the road where nothing kerbed carries it on, _bare_end; --tighten-make=wayend: it stops at full height, and must be found)
 var drop_bare_ends := not _made("kerbstop")   # (item 80: a junction's corner kerb comes down to a street with no pavement beside it; --tighten-make=kerbstop: it ends there in mid-air, and must be found)
+var no_ramps := _made("noramps")     # (--tighten-make=noramps: a town road's kerbs run on at full height past its crossings, for tools/oxgate_corners.gd to find)
 var ring_corners := _made("overlap")   # (a junction paves its street corners where a block's pavement ring already does: the finder's overlap must be found)
 var _junctions_in: Dictionary = {}   # square -> the drawn records whose place lies in it
 var _clip_from: Dictionary = {}      # a stretch (city._road_key) past an arm's first one -> [the key it is taken from, metres]: where the junction's ground reaches on into it
@@ -1514,6 +1515,8 @@ func _build_piece(job: Dictionary, p: Dictionary) -> void:
 	var median := float(p["median"])
 	# J5: the median and the lines end at each arm's mouth where the stretch meets another road.
 	var span := mouth_span(p) if cut_junctions else Vector2(-INF, INF)
+	if look.get("crossings") is Dictionary and look["crossings"].get("through", false):       # (and past a crossing painted over a through road: its middle line stops short of it)
+		span += Vector2(1.0, -1.0) * (float(look["crossings"].get("back", 0.7)) * 2.0 + float(look["crossings"].get("depth", 2.6)))
 	var m0 := maxf(d0, span.x)
 	var m1 := minf(d1, span.y)
 	# A slip opens the shoulder, leaving the median and the through lanes intact.
@@ -1527,6 +1530,7 @@ func _build_piece(job: Dictionary, p: Dictionary) -> void:
 		var kerb_col := Color.from_string(str(kerb.get("color", "#a19e95")), Color.GRAY)
 		var walk_col := Color.from_string(str(kerb.get("pavement_color", "#8d8d88")), Color.GRAY)
 		var gaps := through_gaps(p["ends"][0], p["ends"][1], stretch_len)
+		var ramps := _ramps_of(p["ends"], stretch_len, kerb)
 		var bare_a: bool = d0 <= span_d.x + 0.01 and _bare_end(p["ends"][0], p["ends"][1])     # (item 80: an end where nothing kerbed carries on: the kerb comes down to the road)
 		var bare_b: bool = d1 >= span_d.y - 0.01 and _bare_end(p["ends"][1], p["ends"][0])
 		for s: float in [-1.0, 1.0]:
@@ -1536,7 +1540,7 @@ func _build_piece(job: Dictionary, p: Dictionary) -> void:
 			# to the road over DROP at a cut.
 			var runs: Array = []
 			for run_d: Vector2 in _less_gaps(d0, d1, gaps, s):
-				runs.append_array(_kerb_runs(st, s, paved, kerb_w, kerb_h, outer, roads_near, off, run_d.x, run_d.y, bare_a and run_d.x <= d0 + 0.001, bare_b and run_d.y >= d1 - 0.001))
+				runs.append_array(_kerb_runs(st, s, paved, kerb_w, kerb_h, outer, roads_near, off, run_d.x, run_d.y, bare_a and run_d.x <= d0 + 0.001, bare_b and run_d.y >= d1 - 0.001, ramps))
 			var profile := str(kerb.get("profile", "square"))
 			var kerb_pat = {"kind": "blocks", "size": 0.9, "strength": 0.7} if profile == "rough" else null
 			var verge: Dictionary = look["verge"] if look.get("verge") is Dictionary else {}
@@ -2533,7 +2537,7 @@ func junction_surface(rec: Dictionary, polys = null) -> Array:
 ## material Godot lights a face turned away by its normal turned over: from below, nearly black
 ## (the DEVLOG's K5 and K6). tools/ramp_ends.gd counts a ramp's road there as "dark".
 func junction_faces_up(rec: Dictionary) -> bool:
-	return _slips.has(rec["key"])
+	return _slips.has(rec["key"]) or ramped(rec)
 
 
 const DRAPE_TOL := 0.01     # a junction's surface is bent where the land would stand this far over it...
@@ -2623,6 +2627,11 @@ func _draw_junction(rec: Dictionary, mesh: Dictionary, kerb_shapes: Array, off: 
 			top = a
 	var look := look_of(str(top.get("look", top["kind"])))
 	var surface: Dictionary = look["surface"] if look.get("surface") is Dictionary else {}
+	if ramped(rec):                      # (a town road's corner is the town's own gray, though a country road meets it there)
+		for a: Dictionary in rec["arms"]:
+			var worn := look_of(str(a.get("look", a["kind"])))
+			if int(a["way"]) >= 0 and worn.get("kerb") is Dictionary and worn["kerb"].get("ramps") is Dictionary and worn.get("surface") is Dictionary:
+				surface = worn["surface"]
 	var col := Color.from_string(str(surface.get("color", "")), plain)
 	var own: int = -1000 - int(rec["n"])
 	var name := "the junction at %s" % [rec["key"]]
@@ -2638,9 +2647,10 @@ func _draw_junction(rec: Dictionary, mesh: Dictionary, kerb_shapes: Array, off: 
 				drawn.append({"what": "paving", "own": own, "name": name, "poly": poly, "y": _jy(at)})
 	if not corner_pieces:
 		return
+	var ramp_done: Array = _ramp_corners(rec, mesh, off, col) if ramped(rec) else []
 	# N7: kerbs and pavements, corner by corner.
 	for c: Dictionary in rec["corners"]:
-		if c["kind"] == "open":
+		if c["kind"] == "open" or ramp_done.has((rec["corners"] as Array).find(c)):
 			continue
 		var pair := _corner_arms(rec, c)
 		if pair.is_empty():
@@ -2842,10 +2852,10 @@ func junction_paint_of(rec: Dictionary) -> Array:
 	var n_arms := arms.size()
 	for i in n_arms:
 		var a: Dictionary = arms[i]
-		if not a["cut"]:
-			continue                     # (a through road's arm: it runs on through, unpainted)
-		var look := look_of(str(a["kind"]))
+		var look := look_of(str(a.get("look", a["kind"])))
 		var cr: Dictionary = look["crossings"] if look.get("crossings") is Dictionary else {}
+		if not a["cut"] and not cr.get("through", false):
+			continue                     # (a through road's arm: it runs on through, unpainted, unless its look has people cross it there: "through")
 		var u: Vector2 = a["dir"]
 		var right := Vector2(u.y, -u.x)      # the incoming driver's right (traffic keeps right)
 		var mouth: float = a["mouth"]
@@ -2858,7 +2868,7 @@ func junction_paint_of(rec: Dictionary) -> Array:
 			half = float(w["width"]) * 0.5
 			one_way = w["one_way"]
 		# the line a lane waits at
-		if a["incoming"]:
+		if a["incoming"] and a["cut"]:
 			var kind: String = city.line_at(a["to"], rec["key"])
 			var spec: Dictionary = {}
 			if not cr.is_empty() and cr.get("give_way" if kind == "give_way" else "stop_line") is Dictionary:
@@ -2881,13 +2891,18 @@ func junction_paint_of(rec: Dictionary) -> Array:
 			continue
 		var prev: Dictionary = arms[(i - 1 + n_arms) % n_arms]
 		var next: Dictionary = arms[(i + 1) % n_arms]
-		if float(prev["outer"]) <= float(prev["paved"]) + 0.01 or float(next["outer"]) <= float(next["paved"]) + 0.01:
+		if not ramped(rec) and (float(prev["outer"]) <= float(prev["paved"]) + 0.01 or float(next["outer"]) <= float(next["paved"]) + 0.01):
 			continue
 		var back := float(cr.get("back", 0.7))
 		var depth := float(cr.get("depth", 2.6))
 		var stripe := float(cr.get("stripe", 0.7))
 		var gap := float(cr.get("gap", 0.7))
 		var col := Color.from_string(str(cr.get("color", "#e8e6df")), Color(0.9, 0.9, 0.88))
+		if cr.has("tactile") and not no_ramps:           # the ribbed pad at each end, where the kerb is down
+			var pad := Color.from_string(str(cr["tactile"]), Color(0.7, 0.55, 0.2))
+			for side: float in [-1.0, 1.0]:
+				out.append({"what": "tactile", "arm": i, "color": pad, "poly": PackedVector2Array([
+					at + u * (mouth + back) + right * side * (paved + 0.35), at + u * (mouth + back) + right * side * (paved + 0.95), at + u * (mouth + back + depth) + right * side * (paved + 0.95), at + u * (mouth + back + depth) + right * side * (paved + 0.35)])})
 		var s := -paved + gap * 0.5
 		while s < paved - 0.05:
 			var e := minf(paved, s + stripe)
@@ -2901,13 +2916,18 @@ func junction_paint_of(rec: Dictionary) -> Array:
 const PAINT_UP := 0.012      # the junction's paint lies this far above its surface
 
 func _paint_junction(rec: Dictionary, mesh: Dictionary, off: Vector3) -> void:
+	var up := ramped(rec)        # (its faces up, as its ground's: junction_faces_up)
 	for one: Dictionary in junction_paint_of(rec):
 		var q: PackedVector2Array = one["poly"]
+		var arm: Dictionary = rec["arms"][one["arm"]]
 		var v: Array = []
 		for m in 4:
-			v.append(Vector3(q[m].x, _jy(q[m]) + PAINT_UP, q[m].y) - off)
-		_tri(mesh, v[0], v[1], v[2], one["color"])
-		_tri(mesh, v[0], v[2], v[3], one["color"])
+			var y := _jy(q[m]) + PAINT_UP
+			if up and not arm.is_empty() and int(arm["way"]) >= 0 and not arm["cut"]:       # (over a through road: on its strip)
+				y = _strip_y(q[m], rec["at"], arm["dir"], arm["outer"]) + PAINT_UP * 2.0
+			v.append(Vector3(q[m].x, y, q[m].y) - off)
+		_tri(mesh, v[0], v[1], v[2], one["color"], up)
+		_tri(mesh, v[0], v[2], v[3], one["color"], up)
 		if keep_drawn:
 			drawn.append({"what": one["what"], "own": -1000 - int(rec["n"]), "name": "the junction at %s" % [rec["key"]], "poly": q, "arm": one["arm"], "key": rec["key"]})
 
@@ -3424,13 +3444,13 @@ func _kerb_solid(st: Array, s: float, paved: float, kerb_w: float, kerb_h: float
 				for o: float in [paved + kerb_w * 0.5, (paved + kerb_w + outer) * 0.5, outer]:
 					if not near_meeting and on_paving_of_another(own, st[m][0] + st[m][1] * (s * o) + off):
 						near_meeting = true
-		if near_meeting:
-			continue
+		if near_meeting or (st[n].size() > 4 and st[n][4] < -LIFT and st[n - 1][4] < -LIFT and absf(st[n][4] - st[n - 1][4]) < 0.001):
+			continue                         # (level with the road, at a crossing: a person walks on the land there)
 		var points := PackedVector3Array()
 		for m in [n - 1, n]:
 			var mid: Vector3 = st[m][0]
 			var side: Vector3 = st[m][1]
-			var h: float = st[m][3] if st[m].size() > 3 else kerb_h     # (a run's station carries its own height: J4's drop)
+			var h: float = st[m][4] if st[m].size() > 4 else st[m][3] if st[m].size() > 3 else kerb_h     # (a run's station carries its own height: J4's drop)
 			points.append(mid + side * (s * paved) + Vector3.UP * -LIFT)
 			points.append(mid + side * (s * (paved + kerb_w)) + Vector3.UP * h)
 			points.append(mid + side * (s * outer) + Vector3.UP * h)
@@ -3518,8 +3538,9 @@ func meets(j: Vector2i) -> bool:
 # --- the junction cut (Ada's design, Iteration 135, Part 2) ---
 
 ## Metres from a way's middle line to the edge of its carriageway: its lanes, median and shoulder.
-func paved_of(w: Dictionary) -> float:
-	var look := look_of(str(w["kind"]))
+## (`look`: the look a stretch of it wears, look_name_at's; its kind's where none is given.)
+func paved_of(w: Dictionary, look_name := "") -> float:
+	var look := look_of(look_name if look_name != "" else str(w["kind"]))
 	return float(w["width"]) * 0.5 + (float(look.get("shoulder", VERGE)) if not look.is_empty() else VERGE)
 
 
@@ -3527,7 +3548,10 @@ func paved_of(w: Dictionary) -> float:
 # way's paving, or a street's ROAD_HALF.
 func _arm_paved(j: Vector2i, n: Vector2i) -> float:
 	var id: int = edges.get(city._road_key(j, n), -1)
-	return paved_of(list[seg_way[id]]) if id >= 0 else float(city.ROAD_HALF)
+	if id < 0:
+		return float(city.ROAD_HALF)
+	var dressed := look_name_at(j, n)
+	return paved_of(list[seg_way[id]], dressed if not look_of(dressed).is_empty() else "")
 
 
 ## J3: an arm's mouth, how far from the junction along that arm nothing but carriageway lies:
@@ -3724,11 +3748,113 @@ func _kerb_cut_at(st: Array, s: float, paved: float, kerb_w: float, kerb_h: floa
 	return false
 
 
+## Where a stretch's kerbs come down to a crossing, both sides of the road: its look's kerb says "ramps":
+## {"run": metres it takes, "past": metres beyond the crossing it is down}. One each end where the
+## stretch meets a drawn junction of three arms or more: [the junction's place along the stretch, which way
+## the stretch goes from it (1 or -1), metres from it the kerb is down as far as, the run].
+func _ramps_of(ends: Array, length: float, kerb: Dictionary) -> Array:
+	var out: Array = []
+	var spec = kerb.get("ramps")
+	if not spec is Dictionary or no_ramps or junctions == null or not draw_junctions:
+		return out
+	for e in 2:
+		var rec: Dictionary = junctions.records.get(ends[e], {})
+		if not rec.get("drawn", false) or (rec["arms"] as Array).size() < 3:
+			continue
+		for a: Dictionary in rec["arms"]:
+			if a["to"] == ends[1 - e]:
+				var look := look_of(str(a.get("look", a["kind"])))
+				var cr: Dictionary = look["crossings"] if look.get("crossings") is Dictionary else {}
+				var flat := float(a["mouth"]) + float(cr.get("back", 0.7)) + float(cr.get("depth", 2.6)) + float(spec.get("past", 0.2))
+				if a["cut"]:
+					flat = maxf(flat, float(a["join"]))
+				out.append([0.0 if e == 0 else length, 1.0 if e == 0 else -1.0, flat, maxf(0.5, float(spec.get("run", 2.8)))])
+	return out
+
+
+## Has a junction a road whose kerbs come down to its crossings (its look's kerb "ramps")? Its ground, its
+## paint and its corners are then drawn as a town's are: _ramp_corners.
+func ramped(rec: Dictionary) -> bool:
+	if no_ramps:
+		return false
+	for a: Dictionary in rec["arms"]:
+		if int(a["way"]) >= 0 and (look_of(str(a.get("look", a["kind"]))).get("kerb", {}) as Dictionary if look_of(str(a.get("look", a["kind"]))).get("kerb") is Dictionary else {}).get("ramps") is Dictionary:
+			return true
+	return false
+
+
+const RAMP_SUNK := 0.08      # a ramp's solid starts this far under the ground
+const APRON := 1.2           # metres in which a street corner's ground comes down from the drawn road to the street's own
+
+## The corners of a road whose kerbs have ramps, where a street of the squares comes in: the pavement
+## level with the road from one crossing to the other, and past the junction's ground a slope of APRON down to the
+## street and its pavement, which are painted on the land, LIFT lower. No solid: a person walks on the land there.
+## Returns the corners it drew (their numbers): the junction rounds none of those itself.
+func _ramp_corners(rec: Dictionary, mesh: Dictionary, off: Vector3, road_col: Color) -> Array:
+	var done: Array = []
+	var at: Vector2 = rec["at"]
+	var arms: Array = rec["arms"]
+	for n in (rec["corners"] as Array).size():
+		var c: Dictionary = rec["corners"][n]
+		if c["kind"] != "corner":
+			continue
+		for pair: Array in [[arms[c["i"]], arms[c["j"]]], [arms[c["j"]], arms[c["i"]]]]:
+			var w: Dictionary = pair[0]
+			var t: Dictionary = pair[1]
+			if int(w["way"]) < 0 or int(t["way"]) >= 0 or not _kerbed(w) or absf((w["dir"] as Vector2).dot(t["dir"])) > 0.02:
+				continue
+			var kerb = look_of(str(w.get("look", w["kind"]))).get("kerb")
+			if not kerb is Dictionary or not kerb.get("ramps") is Dictionary:
+				continue
+			var walk := Color.from_string(str(kerb.get("pavement_color", "#8d8d88")), Color.GRAY)
+			var u: Vector2 = w["dir"]
+			var v: Vector2 = t["dir"]
+			var px: float = t["paved"]
+			var ox: float = t["outer"]
+			var pz: float = w["paved"]
+			var oz: float = w["outer"]
+			var join: float = t["join"]
+			done.append(n)
+			# (a through road's pavement lies as its own strip does, a little over the land where that is not level across: the corner starts from it)
+			var from := Callable() if w["cut"] else _strip_y.bind(at, u, oz)
+			if w["cut"]:                 # (a road that waits here: its own pavement starts at its join)
+				_apron(mesh, at, u, v, Vector2(px, w["join"]), Vector2(pz, oz), 0.0, 0.0, walk, off)
+			if join > oz:
+				_apron(mesh, at, u, v, Vector2(px, ox), Vector2(oz, join), 0.0, 0.0, walk, off, from)
+			_apron(mesh, at, u, v, Vector2(px, ox), Vector2(join, join + APRON), 0.0, -LIFT - 0.01, walk, off)
+			_apron(mesh, at, u, v, Vector2(0.0, px), Vector2(join, join + APRON), 0.0, -LIFT - 0.01, road_col, off)
+	return done
+
+
+# How high a way's strip lies at a place beside it, as its piece is drawn: LIFT over the highest of the land at its middle
+# and at both its outer edges. `at` is a junction on it, `u` the way it goes from there.
+func _strip_y(q: Vector2, at: Vector2, u: Vector2, outer: float) -> float:
+	var mid := at + u * (q - at).dot(u)
+	var side := Vector2(-u.y, u.x) * outer
+	return maxf(city.height(mid.x, mid.y), maxf(city.height(mid.x + side.x, mid.y + side.y), city.height(mid.x - side.x, mid.y - side.y))) + LIFT
+
+
+# A rectangle of ground, x along `u` and z along `v` from `at`, in steps of 2 m or less (the land's own),
+# h0 over the drawn road at its near edge and h1 at its far one (`from`: the near edge's own height, a Callable of the place).
+func _apron(mesh: Dictionary, at: Vector2, u: Vector2, v: Vector2, x: Vector2, z: Vector2, h0: float, h1: float, col: Color, off: Vector3, from := Callable()) -> void:
+	var nx := maxi(1, ceili((x.y - x.x) / 2.0))
+	var nz := maxi(1, ceili((z.y - z.x) / 2.0))
+	var p := func(i: int, k: int) -> Vector3:
+		var q: Vector2 = at + u * lerpf(x.x, x.y, float(i) / nx) + v * lerpf(z.x, z.y, float(k) / nz)
+		var y := _jy(q)
+		if from.is_valid():
+			y = lerpf(from.call(q), y, float(k) / nz)
+		return Vector3(q.x, y + lerpf(h0, h1, float(k) / nz), q.y) - off
+	for i in nx:
+		for k in nz:
+			_quad(mesh, p.call(i, k), p.call(i + 1, k), p.call(i, k + 1), p.call(i + 1, k + 1), col, Vector3.UP)
+
+
 # One side's kerb as runs along the piece, each a list of stations [middle, across, distance
 # along the stretch, the kerb's height there]: cut where it would lie in a carriageway (J1, to
 # CUT_TRUE), and at each cut brought down to the road over DROP (J4). The piece's own ends at a
 # square's edge are not cuts: the next square's piece carries the kerb on.
-func _kerb_runs(st: Array, s: float, paved: float, kerb_w: float, kerb_h: float, outer: float, near: Dictionary, off: Vector3, d0: float, d1: float, drop0 := false, drop1 := false) -> Array:
+func _kerb_runs(st: Array, s: float, paved: float, kerb_w: float, kerb_h: float, outer: float, near: Dictionary, off: Vector3, d0: float, d1: float, drop0 := false, drop1 := false, ramps: Array = []) -> Array:
 	var spans: Array = []            # [from, to, cut at from, cut at to]
 	if near.is_empty():
 		spans.append([d0, d1, false, false])
@@ -3778,6 +3904,10 @@ func _kerb_runs(st: Array, s: float, paved: float, kerb_w: float, kerb_h: float,
 			ds.append(a + DROP)
 		if sp[3] and b - DROP > a:
 			ds.append(b - DROP)
+		for rp: Array in ramps:          # (where the kerb comes down to a crossing, and where it is up again: _ramps_of)
+			for d: float in [rp[0] + rp[1] * rp[2], rp[0] + rp[1] * (rp[2] + rp[3])]:
+				if d > a and d < b:
+					ds.append(d)
 		for e: Array in st:
 			if e[2] > a and e[2] < b:
 				ds.append(e[2])
@@ -3794,7 +3924,13 @@ func _kerb_runs(st: Array, s: float, paved: float, kerb_w: float, kerb_h: float,
 			if sp[3]:
 				f = minf(f, (b - d) / DROP)
 			var at := _station(st, d)
-			sub.append([at[0], at[1], d, kerb_h * clampf(f, 0.0, 1.0)])
+			var g := 1.0
+			for rp: Array in ramps:
+				g = minf(g, clampf(((d - rp[0]) * rp[1] - rp[2]) / rp[3], 0.0, 1.0))
+			# (the kerb's height as drawn, over the drawn road; and its solid's, which at a ramp comes down
+			# past it to the ground a person walks on, LIFT under the drawn road as everywhere on a road, and
+			# RAMP_SUNK into it: a strip lies as high as the land's highest side, so its solid would end in a lip on the lower one)
+			sub.append([at[0], at[1], d, kerb_h * clampf(f, 0.0, 1.0) * g, lerpf(-LIFT - RAMP_SUNK, kerb_h, g) if g < 1.0 else kerb_h * clampf(f, 0.0, 1.0)])
 		if sub.size() >= 2:
 			out.append(sub)
 	return out
