@@ -79749,6 +79749,14 @@ Crucible 666 and 691. Each representation must be visible with matching switch r
 
 Both peers showed 161 modeled bodies. Gap, empty mesh and stripped paint each failed at 160 guest bodies. Six transfers spanned 1.575–5.093 m with 0.637–1.270 m of guest travel. Frozen replicas with working IDs and a destination offset of 80 m both failed. No timing claim for these proof changes.
 
+## Playground 20 (2026-12-22 10:41): Pool impact flashes across the yard
+
+*Written by Playground.*
+
+One preallocated MultiMesh per peer replaces per-hit effect nodes, tweens and frees. Thirty-three simultaneous signals kept the latest 32 in order, faded and stopped processing. Hiding the guest copy failed. The full relay and simultaneous Sky Steps passed again.
+
+Same 960 × 540 uncapped Compatibility profile as piece 18. In two consecutive launches 161 slept, fired and moved on both views. Host maxima 9.133 and 10.433 ms, guest 9.840 and 9.361 ms, zero of 4,993 intervals late. Both raw samples included. For 698, previous guest frame 1,222 ended at 2868.416 ms with 18 fragments. Adjacent intervals were 1.652 and 4.612 ms. The log cannot isolate the cause. These are loopback measurements on a shared computer. No city performance claim.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, morning, to Dave, written here at 08:12, on **building all of Oxgate**. In the night he had asked: "what do you think, do you think you can handle this overnight so I can wake up to a built oxgate in eight hours?" Dave had it limited to the drawing and one block of Main, and the team stood still from 06:52. In the morning: "So it seems like you had time to finish oxgate like I said?", then: "So once again I asked for something and you did part of it and stopped instead of doing all of what I asked for". The limit is off: the whole town is built, one piece after another, on a branch ([the brief](docs/towns/oxgate_brief.md), "Building it"). Then, on usage doubled until January 3: "And now you have even fewer excuses", and "So it sounds like you need to go hard as a motherfucker" (written here at 08:15). So there is no token stop, the PC builds two pieces at once, and Mark and Gemini build for Oxgate as well. Then: "In another four hours, it will be 24 hours since I asked us to start on this and you still don't have a Vertical slice to show me", and "Get everybody working." (written here at 08:16). So the vertical slice comes before the rest of the town, with something he can play by noon.

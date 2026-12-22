@@ -160,3 +160,18 @@ One guest frame in the first run exceeded 16.7 ms. The repeat stayed inside the 
 The model check requires matching switch distances and margins on the two representations. Each distant mesh must have one textured surface and 1–120 triangles. Try `--models` with `--gap`, `--no-paint` or `--empty` to break only the guest ring.
 
 The hop check records both host positions before each impulse, tests clearance and distance, then watches the actual replica travel for six ticks. Use `--steps --frozen` to keep the guest poses still while the rider IDs and badges change. `--steps --far-hop` displaces the recorded destination by 80 m. Both should fail.
+
+### Pooled impact flashes
+
+Blasts, broken parts, transfers and ride triggers share one reusable batch on each peer. The oldest flash gives way if more than 32 arrive together. Once the last ring fades the batch stops processing. Run `--pulses` in the Compatibility window to check both batches after 33 signals. Add `--fault` to hide the guest copy.
+
+Two further uncapped 960 × 540 launches used this batch, the 1024 shadow map and no multisampling. Counts include every interval starting at launch.
+
+| Raw intervals | View | Frames | Mean ms | P95 ms | Worst ms | Over 16.7 |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| [Run 1](frames-pulses-1.csv) | HOST | 1302 | 2.304 | 4.822 | 9.133 | 0 |
+| [Run 1](frames-pulses-1.csv) | GUEST | 1257 | 2.388 | 5.460 | 9.840 | 0 |
+| [Run 2](frames-pulses-2.csv) | HOST | 1215 | 2.471 | 5.366 | 10.433 | 0 |
+| [Run 2](frames-pulses-2.csv) | GUEST | 1219 | 2.461 | 5.197 | 9.361 | 0 |
+
+All 4,993 intervals were within 16.7 ms in this pair. The previous guest outlier was frame 1,222, from 2850.422 to 2868.416 ms after launch. It fell between 1.652 ms and 4.612 ms frames, with 18 fragments active. The sampled physics monitor read 3.23 ms. That monitor does not isolate the work on the specific late frame. These samples cannot identify its cause or guarantee future frame times under different loads.

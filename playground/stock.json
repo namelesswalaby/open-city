@@ -35,5 +35,5 @@
   "gap":0.38, "clearance":0.01, "rim_segments":12, "curve_segments":5,
   "rail":0.14, "rail_color":"#e5d5c1", "friction":0.63, "bounce":0.035,
   "blast_radius":8, "blast_impulse":1450, "max_speed":36, "max_spin":18,
-  "return_radius":56, "fall_limit":-4, "flash":"#ffad36", "flash_time":0.28
+  "return_radius":56, "fall_limit":-4, "flash":"#ffad36", "flash_count":32,"flash_time":0.28
 }

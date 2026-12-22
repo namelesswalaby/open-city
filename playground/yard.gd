@@ -11,13 +11,13 @@ var mark := -1
 var socket := Vector3.ZERO
 var held := -1
 var reach := 0.0
-var hoop := TorusMesh.new()
+var pulses := preload("res://playground/pulses.gd").new()
 var hud := Label.new()
 var note := "Pick up a beam and park it overhead."
 var args := OS.get_cmdline_user_args()
 var rigs := preload("res://playground/rigs.gd").new()
 var steps := preload("res://playground/steps.gd").new()
-var testing := "--steps" in args or "--models" in args or rigs.demo or "--swing" in args or "--stock" in args or "--ride" in args or "--burst" in args or "--motion" in args
+var testing := "--pulses" in args or "--steps" in args or "--models" in args or rigs.demo or "--swing" in args or "--stock" in args or "--ride" in args or "--burst" in args or "--motion" in args
 var scraps := {}
 var spares := {}
 var pending: Array[int] = []
@@ -56,12 +56,8 @@ func _ready():
 				if Net.join(arg.trim_prefix("--visit="), int(stock.port)) != OK:
 					lost()
 					return
-	hoop.rings = 20
-	hoop.ring_segments = 6
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.albedo_color = Color(stock.flash)
-	hoop.material = mat
+	pulses.setup(stock)
+	add_child(pulses)
 	# A flat apron has no occluders.
 	get_viewport().use_occlusion_culling = false
 	get_viewport().msaa_3d = int(stock.msaa) as Viewport.MSAA
@@ -139,7 +135,9 @@ func _ready():
 		get_tree().create_timer(30.0).timeout.connect(func():
 			print("PLAYGROUND TIMEOUT: FAIL")
 			get_tree().quit(1))
-		if "--steps" in args:
+		if "--pulses" in args:
+			pulses.check.call_deferred(self)
+		elif "--steps" in args:
 			steps.check.call_deferred()
 		elif "--models" in args:
 			model_check.call_deferred()
@@ -344,13 +342,7 @@ func blast(origin: Vector3):
 
 @rpc("authority", "call_local", "reliable")
 func flash(pos: Vector3, radius: float):
-	var m := MeshInstance3D.new()
-	m.mesh = hoop
-	add_child(m)
-	m.position = pos
-	var tween := m.create_tween()
-	tween.tween_property(m, "scale", Vector3.ONE * radius, stock.flash_time)
-	tween.tween_callback(m.queue_free)
+	pulses.emit(pos,radius)
 
 # Build spare halves outside the tree. No body, synchronizer or draw in
 # the world until impact. Reuse the same names and resources after reset.
