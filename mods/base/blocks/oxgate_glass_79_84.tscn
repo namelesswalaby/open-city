@@ -5,7 +5,7 @@
 [ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
 [ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
 [ext_resource type="PackedScene" path="res://mods/base/models/crate.glb" id="crate"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_warehouse_bay.glb" id="kit_warehouse_bay"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_warehouse_bay_painted.glb" id="kit_warehouse_bay_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/pharma_fence.glb" id="pharma_fence"]
 
 [node name="oxgate_glass_79_84" type="Node3D"]
@@ -51,7 +51,7 @@ color = Color(0.24, 0.24, 0.25, 1)
 
 [node name="Buildings" type="Node3D" parent="."]
 
-[node name="Empties5" parent="Buildings" instance=ExtResource("kit_warehouse_bay")]
+[node name="Empties5" parent="Buildings" instance=ExtResource("kit_warehouse_bay_painted")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -39.5, 0, 8.0)
 metadata/pad = false
 metadata/height = 17.0
@@ -62,7 +62,7 @@ metadata/half = 9.0
 metadata/deep = 4.0
 metadata/back = 20.0
 
-[node name="Empties6" parent="Buildings" instance=ExtResource("kit_warehouse_bay")]
+[node name="Empties6" parent="Buildings" instance=ExtResource("kit_warehouse_bay_painted")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -19.5, 0, 8.0)
 metadata/pad = false
 metadata/height = 17.0
@@ -73,7 +73,7 @@ metadata/half = 9.0
 metadata/deep = 4.0
 metadata/back = 20.0
 
-[node name="Empties7" parent="Buildings" instance=ExtResource("kit_warehouse_bay")]
+[node name="Empties7" parent="Buildings" instance=ExtResource("kit_warehouse_bay_painted")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0.5, 0, 8.0)
 metadata/pad = false
 metadata/height = 17.0
@@ -84,7 +84,7 @@ metadata/half = 9.0
 metadata/deep = 4.0
 metadata/back = 20.0
 
-[node name="Empties8" parent="Buildings" instance=ExtResource("kit_warehouse_bay")]
+[node name="Empties8" parent="Buildings" instance=ExtResource("kit_warehouse_bay_painted")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 20.5, 0, 8.0)
 metadata/pad = false
 metadata/height = 17.0
