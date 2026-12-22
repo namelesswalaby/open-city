@@ -1,63 +1,44 @@
 {
-  "model": "oxgate_main_signs_15s",
-  "file": "mods/base/models/oxgate_main_signs_15s.glb",
-  "bytes": 736284,
-  "blender": "5.3.1",
-  "built": "2026-12-22",
-  "build_seconds": 0.05,
-  "triangles": 13452,
-  "size_m": [
-    76.245,
-    15.844,
-    6.96
-  ],
-  "roles": [
-    "brown",
-    "face",
-    "glass",
-    "green",
-    "navy",
-    "plum",
-    "red",
-    "sill",
-    "wall_paint"
-  ],
-  "notes": "Oxgate, Main Street, 15s, the south side: the names over its shops, west to east: Water Street Fish Fry, Galloway Boat Supply, Bait & Ice, Varga Glass, Delgado Bakery, Surplus, Nieminen Cabinets.",
-  "markers": [],
-  "parts": [
+  "bytes": 262284,
+  "triangles_drawn": 596,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 1208,
+  "images": [
     {
-      "name": "oxgate_main_signs_15s",
-      "hangs_from": null,
-      "joint_m": [
-        0,
-        0,
-        0
+      "size": [
+        256,
+        208
       ],
-      "lean_deg": 0.0,
-      "triangles": 13452,
-      "roles": [
-        "navy",
-        "face",
-        "plum",
-        "red",
-        "green",
-        "brown",
-        "sill",
-        "glass",
-        "wall_paint"
-      ]
+      "png_bytes": 37651,
+      "video_memory_rgba8_kb": 277,
+      "video_memory_bc1_kb": 35
     },
     {
-      "name": "solid-colonly",
-      "hangs_from": null,
-      "joint_m": [
-        0,
-        0,
-        0
+      "size": [
+        1024,
+        832
       ],
-      "lean_deg": 0.0,
-      "triangles": 0,
-      "roles": []
+      "png_bytes": 170933,
+      "video_memory_rgba8_kb": 4437,
+      "video_memory_bc1_kb": 555
     }
-  ]
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_main_signs_15s",
+  "file": "mods/base/models/oxgate_main_signs_15s.glb",
+  "blender": "5.3.0",
+  "notes": "Oxgate, Main Street, 15s, the south side: the names over its shops, west to east: Water Street Fish Fry, Galloway Boat Supply, Bait & Ice, Varga Glass, Delgado Bakery, Surplus, Nieminen Cabinets. Painted: art/lib/oc_painter_signs.py."
 }
