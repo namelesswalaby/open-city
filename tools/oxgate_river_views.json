@@ -1,0 +1,6 @@
+[
+  {"name": "river01_above", "from": [-8120, 190, 8215], "at": [-8245, 0, 7950], "hour": 11.0, "settle": 10.0},
+  {"name": "river02_from_the_park", "from": [-8212, 1.7, 8012], "at": [-8300, 16, 7950], "hour": 11.0, "settle": 8.0},
+  {"name": "river03_from_the_bridge", "from": [-8200, 30.7, 7954.5], "abs_from": true, "at": [-8260, 0, 8060], "hour": 11.0, "settle": 8.0},
+  {"name": "river04_from_water_street", "from": [-8058, 1.7, 7990], "at": [-8300, 0, 7930], "hour": 11.0, "settle": 8.0}
+]

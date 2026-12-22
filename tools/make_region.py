@@ -95,6 +95,7 @@ import make_oxgate_crossroads  # noqa: E402  (Oxgate's highway strip, a pad at a
 import make_oxgate_hospital  # noqa: E402  (Oxgate's hospital superblock and the map's streets round it: detail drawing 6)
 import make_oxgate_main  # noqa: E402  (Oxgate's Main Street west of the highway, a block at a time: docs/towns/oxgate_slice.md)
 import make_oxgate_edge  # noqa: E402  (Oxgate's ragged edge, a side of town at a time: NOW.md item 553)
+import make_oxgate_river  # noqa: E402  (Oxgate's river at Main: the gorge and Main Street's bridge over it, docs/towns/oxgate_slice.md section 3)
 RING_1968 = "--ring=ellipse" not in sys.argv
 ELLIPSE_OUT = os.path.join(HERE, "..", ".test", "region_ellipse.json")
 PICTURE = os.path.join(HERE, "..", ".test", "region_ways.svg")
@@ -3427,6 +3428,7 @@ def build():
     for w in out_ways:                      # (the mile road is Oxgate's Main Street where its blocks are built, and a country road past them)
         if w["name"] == "row_5_1" and make_oxgate_main.cells():
             w["look"] = make_oxgate_main.LOOK
+    make_oxgate_river.bridge(out_ways, land)    # (Main Street's bridge over the gorge: its places there become a deck)
     return {
         "name": "Open City: the new map",
         "spawn": spawn,
@@ -3452,7 +3454,7 @@ def build():
         "legend": {ch: legend[ch] for ch in sorted({c for row in g_rows for c in row} - {"."})},
         "grid": {"origin": g_origin, "rows": g_rows, "turns": ["".join(r) for r in turns]},
         "roads": make_oxgate_hospital.roads(), "main_roads": PLAT["main_roads"] + NORTH["main_roads"] + EAST["main_roads"] + SOUTH["main_roads"] + WEST["main_roads"] + NORTH_EAST["main_roads"],
-        "earthworks": [pit, hole] + ([line_fill] if line_fill else []) + [DAM_WORKS, ROWING_BANK, BRANCHES_CUT, BRANCHES_LAKE_RAMP, north_arrivals.court()] + east_end_earth,
+        "earthworks": [pit, hole] + ([line_fill] if line_fill else []) + [DAM_WORKS, ROWING_BANK, BRANCHES_CUT, BRANCHES_LAKE_RAMP, north_arrivals.court()] + east_end_earth + make_oxgate_river.earthworks(),
         "waters": [reservoir, hole_water],
         "rivers": out_rivers,
         "canals": [{"name": CANAL["name"], "bed": CANAL["bed"], "run": [[(i - 0.5) * CELL, (j - 0.5) * CELL] for i, j in CANAL["corners"]]}],
