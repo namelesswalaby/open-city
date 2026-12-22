@@ -1,0 +1,10 @@
+{
+  "parts": {
+    "tube": {"mass": 95, "size": [4, 0.36, 0.36], "color": "#28858e"},
+    "timber": {"mass": 28, "size": [0.4, 3, 0.4], "color": "#e27b34", "spin_damping": 0.08}
+  },
+  "piles": [["tube", -1, 0, 1], ["timber", 2, 0, 1]],
+  "reach": 12, "walk": 7, "sensitivity": 0.003, "kick": 142, "port": 32671,
+  "eye": [0, 2.3, 7], "ground": [120, 1, 120],
+  "sky": "#a2c7df", "floor": "#63737e", "pin": "#ffd34b"
+}
