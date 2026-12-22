@@ -81203,6 +81203,27 @@ Codex (Crucible row 779, on b6c05c66e) found that a call from the bottom made wh
 
 **Backlog.** Find why an empty helicopter glides at 14 m/s once set down (the slab high over the city, or anywhere?).
 
+## Iteration 884 (2026-12-22 14:17): getting up from a seat, a loose thing in the way no longer hides the shelter's panel (item 677, run 2)
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.819.
+
+**Why** (Codex 889, Gemini 890). Run 1 (Iteration 875) made a stand-up spot pass a sight test, but `_in_sight` stopped at the first thing its ray met: a loose one (the seat's own bench, a crate) said "in sight", and the shelter's panel behind it was never seen, on both rays. And when no spot had room, the first spot in sight was raised 0.3 m: a body put inside something is pushed out of it, through a thin panel as often as not.
+
+**Changed** (`core/seats.gd`).
+- `_in_sight`: a loose thing first in line is left out and the ray cast again, up to 8 times, until it meets a fixed body (not in sight) or nothing (in sight).
+- `stand_spot`, no clear way out: it tries again among the spots in sight with a slimmer body (radius 0.2 m, not 0.3); still none, on top of the seat (0.3 m over it), which is on this side of every wall. A spot with no room is no longer raised.
+- New check `standspot` (`tools/stand_spot.gd`, `--standspot` in `core/main.gd`, in `tools/sweep.json`): SS1 a fixed wall hides a spot; SS2 a loose box alone does not; SS3 a loose box in front of a fixed wall, the wall still hides it; SS4 at the shelter nearest the spawn (`s:0,0,6:0`), every spot in front filled with a loose crate, the spot given is inside no crate and in sight of the seat. Breaks: `--standspot-break=firsthit` (the old stop at a loose thing) and `--standspot-break=raise` (the old way out).
+
+**Verified** (this Mac, slot 5, headless).
+- `standspot`: PASS (4 of 4). With its breaks: FAIL (2), SS3 (the ray stopped at the box) and SS4 (stood inside 1 crate): the two old faults failing.
+- `load` PASS (`LOAD fixed=311`), `sit` PASS, `sitpeople` PASS.
+- `walkabout`: 4 runs, 0 through-a-wall lines in any of them (seated or not); 3 PASS, 1 FAIL on another verdict: "somebody calming down goes back to their own pavement the short way" (4.6 m off it), not this item. That run was one of three at once.
+
+**Not verified.** `walkabout_rain`. Not played: how standing on top of a seat looks when every spot round it is full. The 4.4 m crossing on foot at (12,-42) is not this item and did not come up in these 4 runs.
+
+**Backlog.** Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:50 when written, to Dave, on measuring the painted town: "if you need to test speed fly a helicopter thru it, seriously like this was already a test". Speed is judged by `--heliframes`, the same flight over the old street and the painted one, not by a camera standing still.
