@@ -81167,6 +81167,8 @@ Codex (Crucible row 779, on b6c05c66e) found that a call from the bottom made wh
 ## Iteration 882 (2026-12-22 14:04): the F3 line forgets the old place at a teleport (item 661)
 *Written by Claudia, on the Mac.* Version 0.1.817.
 
+**Version.** 0.1.817. (Put in the form `tools/version_check.py` reads by Iteration 883: without it the push guard took 0.1.816 for the newest.)
+
 **Changed:** `play_info.note_teleport()` (called from `player.teleport()` after the jump) forgets the last sample, zeroes the speed, reads the place at once and redraws the line. A respawn's 940 m no longer reads as 3,500 m/s, and the place is no longer the old one for a second.
 **Verified:** `tools/playinfo.gd` teleports 940 m and holds speed under 100 m/s and the line's place within 2 m of the player; `playinfo` PASS (12 verdicts); `load` PASS. With `--playinfo-break=teleport` (new, in sweep.json) the check fails with 3493 m/s.
 **Not verified:** the guest's run (`playinfo_guest` not rerun; a guest's `teleport` returns early unless the host orders it, so it is untouched).
@@ -81182,6 +81184,24 @@ Codex (Crucible row 779, on b6c05c66e) found that a call from the bottom made wh
 **Not verified.** The two PC passes the item asks for. The Mac's occasional multi-ms flush is not mended: the cheap options are a flush every few lines or a writer thread, and either changes how much a crash loses; left to Claudia.
 
 **Backlog.** PC runs of `playinfo` twice; decide on the flush stall if the PC shows it too.
+
+## Iteration 883 (2026-12-22 14:16): a spawned helicopter keeps its whole rotor clear, and a refusal is tested through the real request (item 716)
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.818.
+
+**What changed.** Codex 873: `find_spot` kept an aircraft 2.7 m (half its longest side and a metre) from walls and the asker, but the helicopters' blades are 4.5 m long (`art/helicopter.py`) and the tail reaches 6.5 m back; and the check only asked `find_spot`, so a refusal made in silence, or a spawn made anyway after it, still passed. Now:
+- `mods/base/vehicles/helicopter.json` and `police_helicopter.json`: the rotor gives its own `"radius": 4.5` and `"hub"`. Data, not a number in a script.
+- `core/vehicle.gd`: a new `air_reach(def)` adds up everything an aircraft sweeps, in its own frame, from its file: body, cabin, every `solid` box (the tail boom) and the rotor's disc. `find_spot` tests that box, turned with the aircraft (it had been tested square to the world and returned turned), and refuses when the asker would stand inside it. Ground vehicles are unchanged.
+- `core/main.gd` `request_spawn`: a made fault `--spawn-break=anyway` (the asker is told, then it is made all the same), for the check.
+- `tools/spawn_spot.gd` (`spawn_spot`): it measures against the file's numbers: the rotor tips and the tail's end short of the wall face, and the asker outside the rotor. It then stands the host's player on the slab and drives `main.request_spawn` itself. A boxed-in helicopter and a Borg at the asker's feet are each refused with exactly one "No room" line, with nothing made and nothing near moved. A Borg in the open is made once with no line. A refusal after that also tells once, makes nothing and leaves the Borg where it stands.
+
+**Verified (Mac, slot 3).** `load` PASS (fixed=311). `spawn_spot` PASS: the helicopter at the wall is set 7.0 m back, its tips 2.4 m and its tail 0.5 m short of the face, the asker 10.6 m from the hub. `runabout_frames` PASS (it shares `find_spot`). Each fault turns it red: `--spawn-unclear` (the old behaviour) fails 7 verdicts; `--spawn-break=quiet` fails the three "told once"; `--spawn-break=anyway` fails the four "nothing made" verdicts and the "stays put" one.
+
+**Not verified.** A spawn from the menu in a windowed game, and what a guest sees (the line goes by `tell.rpc_id` to the asker, as item 619's does). The jet and airliner have no rotor; their wings count only if their files give them as `solid` boxes, which was not checked. **Found:** a helicopter set down on the test's slab, 800 m up, glides backwards on its skids at a steady 14 m/s with nobody in it. Placement does not cause this: the old code chose the same spot. The check uses a Borg for its spawn in the open because of it.
+
+**Backlog.** Find why an empty helicopter glides at 14 m/s once set down (the slab high over the city, or anywhere?).
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 

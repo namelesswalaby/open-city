@@ -2513,8 +2513,10 @@ func request_spawn(id: String, xform: Transform3D) -> void:
 			if spot == null:        # nowhere clear of the walls and of the asker: nothing is moved, they are told (item 716)
 				if not _spawn_quiet:
 					tell.rpc_id(Net.sender(), "No room for the %s there: it would land in the wall or on you. Aim at open ground, further off." % str(def.get("name", id)))
-				return
-			xform = spot
+				if not OS.get_cmdline_user_args().has("--spawn-break=anyway"):     # made fault (tools/spawn_spot.gd): told, then made all the same
+					return
+			else:
+				xform = spot
 	var node := _server_spawn({"id": id, "xform": xform}, Net.sender())
 	if node:
 		node.set_meta("spawned_by", Net.sender())     # a player's, not the town's: breaking it is nobody's loss (police.gd)

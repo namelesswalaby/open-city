@@ -1931,8 +1931,10 @@ static func clear_spot(space: PhysicsDirectSpaceState3D, def: Dictionary, xform:
 
 ## The same, but null when no spot is clear (item 716): the caller refuses with a toast and moves
 ## nothing. A ground vehicle's whole length stays clear of `toward` (the asker: a 5.9 m Borg 220 was
-## stepped back to 1 m from them, round them). An aircraft was never tried at all: it is kept clear of
-## walls by its rotor circle (half its longest side and a metre), and of the asker by the same.
+## stepped back to 1 m from them, round them). An aircraft was never tried at all: its whole sweep is
+## kept clear, of the walls and of the asker, as its own file gives it (air_reach): body, cabin, every
+## "solid" box (the tail boom) and the rotor's disc ("rotor": "radius", "hub"), 4.5 m of blade on the
+## helicopters (Codex 873: a 2.7 m guess passed a 9 m rotor).
 static func find_spot(space: PhysicsDirectSpaceState3D, def: Dictionary, xform: Transform3D, toward: Vector3, reach := 12.0, fault := false):
 	if fault or def.get("boat") is Dictionary:
 		return xform
@@ -1942,10 +1944,11 @@ static func find_spot(space: PhysicsDirectSpaceState3D, def: Dictionary, xform: 
 	var flies: bool = not def.get("flight", {}).is_empty()
 	var box := BoxShape3D.new()
 	var near := body.z * 0.5 + 0.8                   # the nearest the middle may be to the asker
+	var sweep := AABB()
 	if flies:
-		var r := maxf(body.x, body.z) * 0.5 + 1.0
-		near = r
-		box.size = Vector3(r * 2.0, body.y + cabin.y + 0.5, r * 2.0)
+		sweep = air_reach(def).grow(0.3)
+		near = 0.0                                   # (the asker is kept out of the sweep itself, below)
+		box.size = sweep.size
 	else:
 		box.size = Vector3(maxf(body.x, cabin.x) + 0.2, body.y + cabin.y, body.z + 0.2)
 	var q := PhysicsShapeQueryParameters3D.new()
@@ -1959,8 +1962,13 @@ static func find_spot(space: PhysicsDirectSpaceState3D, def: Dictionary, xform: 
 		var at: Vector3 = xform.origin + back * (step * 0.5)
 		if Vector2(at.x - toward.x, at.z - toward.z).length() < near - 0.01:
 			return null                                 # stepping nearer only gets worse
-		var base := xform.basis if not flies else Basis.IDENTITY
-		q.transform = Transform3D(base, at + base * Vector3(0, body_at + box.size.y * 0.5, 0))
+		if flies:
+			var mine: Vector3 = xform.basis.inverse() * (toward - at)     # the asker, in the aircraft's own frame
+			if absf(mine.x - sweep.get_center().x) < sweep.size.x * 0.5 + 0.8 and absf(mine.z - sweep.get_center().z) < sweep.size.z * 0.5 + 0.8:
+				return null                             # the blades would come down on them; nearer is worse
+			q.transform = Transform3D(xform.basis, at + xform.basis * sweep.get_center())
+		else:
+			q.transform = Transform3D(xform.basis, at + xform.basis * Vector3(0, body_at + box.size.y * 0.5, 0))
 		if not space.intersect_shape(q, 1).is_empty():
 			continue
 		if flies:
@@ -1993,6 +2001,29 @@ static func find_spot(space: PhysicsDirectSpaceState3D, def: Dictionary, xform: 
 				continue
 		return Transform3D(xform.basis, Vector3(at.x, minf(at.y, high + 0.6), at.z))
 	return null
+
+
+## Everything an aircraft sweeps, in its own frame, from its file (item 716): the body and cabin from
+## body_at up, every "solid" box, and the rotor's disc ("flight" "rotor" "radius" about its "hub").
+## The bottom is never below body_at, so the box clears the ground it is set over.
+static func air_reach(def: Dictionary) -> AABB:
+	var body := _v3(def.get("body"), Vector3(1.8, 0.7, 4.2))
+	var cabin := _v3(def.get("cabin"), Vector3(1.6, 0.6, 2.0))
+	var body_at := float(def.get("body_at", 0.25))
+	var r := AABB(Vector3(-body.x * 0.5, body_at, -body.z * 0.5), Vector3(body.x, body.y + cabin.y, body.z))
+	for sb in def.get("solid", []):
+		if sb is Dictionary:
+			var sz := _v3(sb.get("size"), Vector3.ZERO)
+			r = r.merge(AABB(_v3(sb.get("pos"), Vector3.ZERO) - sz * 0.5, sz))
+	var rotor = def.get("flight", {}).get("rotor")
+	if rotor is Dictionary and rotor.has("radius"):
+		var rad := float(rotor["radius"])
+		var hub := _v3(rotor.get("hub"), Vector3(0, body_at + body.y + cabin.y, 0))
+		r = r.merge(AABB(hub - Vector3(rad, 0.05, rad), Vector3(rad * 2.0, 0.1, rad * 2.0)))
+	var bottom := maxf(r.position.y, body_at)
+	r.size.y = r.end.y - bottom
+	r.position.y = bottom
+	return r
 
 
 ## The puffs themselves, not yet in the tree (tools/fx_look.gd checks them headless).

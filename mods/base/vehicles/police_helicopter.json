@@ -145,6 +145,9 @@
       0.9
     ],
     "rotor": {
+      "radius": 4.5,
+      "hub": [0, 2.5, -0.1],
+      "_radius": "the blades reach this far from the hub (art/helicopter.py: 4.5 m); a spawned one is set where its whole sweep is clear (core/vehicle.gd find_spot, item 716)",
       "climb": 0.6,
       "sink": 0.35,
       "damp": 1.2,
