@@ -1,59 +1,44 @@
 {
-  "model": "oxgate_main_signs_15n",
-  "file": "mods/base/models/oxgate_main_signs_15n.glb",
-  "bytes": 408820,
-  "blender": "5.3.1",
-  "built": "2026-12-22",
-  "build_seconds": 0.03,
-  "triangles": 7488,
-  "size_m": [
-    74.005,
-    17.37,
-    1.373
-  ],
-  "roles": [
-    "brown",
-    "face",
-    "glass",
-    "green",
-    "navy",
-    "plum",
-    "red",
-    "sill",
-    "wall_paint"
-  ],
-  "notes": "Oxgate, Main Street, 15n, the north side: the names over its shops, west to east: Landing Outfitters, Haddad's Lunch Counter, Kessler Print & Sign.",
-  "markers": [],
-  "parts": [
+  "bytes": 130860,
+  "triangles_drawn": 306,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 628,
+  "images": [
     {
-      "name": "oxgate_main_signs_15n",
-      "hangs_from": null,
-      "joint_m": [
-        0,
-        0,
-        0
+      "size": [
+        256,
+        128
       ],
-      "lean_deg": 0.0,
-      "triangles": 7488,
-      "roles": [
-        "red",
-        "face",
-        "green",
-        "brown",
-        "wall_paint"
-      ]
+      "png_bytes": 14827,
+      "video_memory_rgba8_kb": 171,
+      "video_memory_bc1_kb": 21
     },
     {
-      "name": "solid-colonly",
-      "hangs_from": null,
-      "joint_m": [
-        0,
-        0,
-        0
+      "size": [
+        1024,
+        512
       ],
-      "lean_deg": 0.0,
-      "triangles": 0,
-      "roles": []
+      "png_bytes": 87282,
+      "video_memory_rgba8_kb": 2731,
+      "video_memory_bc1_kb": 341
     }
-  ]
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_main_signs_15n",
+  "file": "mods/base/models/oxgate_main_signs_15n.glb",
+  "blender": "5.3.0",
+  "notes": "Oxgate, Main Street, 15n, the north side: the names over its shops, west to east: Landing Outfitters, Haddad's Lunch Counter, Kessler Print & Sign. Painted: art/lib/oc_painter_signs.py."
 }

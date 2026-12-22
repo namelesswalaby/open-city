@@ -1,63 +1,44 @@
 {
-  "model": "oxgate_main_signs_1n",
-  "file": "mods/base/models/oxgate_main_signs_1n.glb",
-  "bytes": 781948,
-  "blender": "5.3.1",
-  "built": "2026-12-22",
-  "build_seconds": 0.16,
-  "triangles": 14268,
-  "size_m": [
-    78.4,
-    25.525,
-    8.56
-  ],
-  "roles": [
-    "brown",
-    "face",
-    "glass",
-    "green",
-    "navy",
-    "plum",
-    "red",
-    "sill",
-    "wall_paint"
-  ],
-  "notes": "Oxgate, Main Street, 1n, the north side: the names over its shops, west to east: Phone Shop, Carpet Remnants, Tacos Reyes, Urgent Care, Mail & Parcels, Party Supply, Checks Cashed, University Plaza Annex.",
-  "markers": [],
-  "parts": [
+  "bytes": 186736,
+  "triangles_drawn": 342,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 688,
+  "images": [
     {
-      "name": "oxgate_main_signs_1n",
-      "hangs_from": null,
-      "joint_m": [
-        0,
-        0,
-        0
+      "size": [
+        256,
+        256
       ],
-      "lean_deg": 0.0,
-      "triangles": 14268,
-      "roles": [
-        "red",
-        "face",
-        "green",
-        "brown",
-        "navy",
-        "plum",
-        "sill",
-        "glass",
-        "wall_paint"
-      ]
+      "png_bytes": 22960,
+      "video_memory_rgba8_kb": 341,
+      "video_memory_bc1_kb": 43
     },
     {
-      "name": "solid-colonly",
-      "hangs_from": null,
-      "joint_m": [
-        0,
-        0,
-        0
+      "size": [
+        1024,
+        1024
       ],
-      "lean_deg": 0.0,
-      "triangles": 0,
-      "roles": []
+      "png_bytes": 132414,
+      "video_memory_rgba8_kb": 5461,
+      "video_memory_bc1_kb": 683
     }
-  ]
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_main_signs_1n",
+  "file": "mods/base/models/oxgate_main_signs_1n.glb",
+  "blender": "5.3.0",
+  "notes": "Oxgate, Main Street, 1n, the north side: the names over its shops, west to east: Phone Shop, Carpet Remnants, Tacos Reyes, Urgent Care, Mail & Parcels, Party Supply, Checks Cashed, University Plaza Annex. Painted: art/lib/oc_painter_signs.py."
 }

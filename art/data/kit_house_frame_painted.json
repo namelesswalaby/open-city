@@ -1,0 +1,35 @@
+{
+  "bytes": 487000,
+  "triangles_drawn": 1378,
+  "surfaces_drawn": 1,
+  "triangles_solid": 1224,
+  "vertices_drawn": 2756,
+  "images": [
+    {
+      "size": [
+        1024,
+        1024
+      ],
+      "png_bytes": 300185,
+      "video_memory_rgba8_kb": 5461,
+      "video_memory_bc1_kb": 683
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "kit_house_frame_painted",
+  "file": "mods/base/models/kit_house_frame_painted.glb",
+  "blender": "5.3.0",
+  "notes": "The painted house being built: a family is waiting for it. One role, `painted`, in its own colours: not for a block to tint. Same solid shape as kit_house_frame."
+}

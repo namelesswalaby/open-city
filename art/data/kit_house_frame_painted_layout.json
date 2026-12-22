@@ -1,0 +1,21 @@
+{"size": [1024, 1024], "pieces": [
+{"name": "stud", "rect": [744, 8, 14, 216], "wrap": false, "metres": [0.14, 2.7]},
+{"name": "stud2", "rect": [776, 8, 14, 216], "wrap": false, "metres": [0.14, 2.7]},
+{"name": "beam", "rect": [472, 472, 300, 14], "wrap": false, "metres": [5.0, 0.14]},
+{"name": "header", "rect": [640, 432, 200, 24], "wrap": false, "metres": [3.0, 0.24]},
+{"name": "written stud", "rect": [704, 8, 24, 216], "wrap": false, "metres": [0.14, 1.6]},
+{"name": "slab", "rect": [8, 8, 360, 560], "wrap": false, "metres": [9.0, 14.0]},
+{"name": "slab edge", "rect": [384, 504, 300, 16], "wrap": false, "metres": [9.0, 0.43]},
+{"name": "sheathing", "rect": [384, 240, 300, 164], "wrap": false, "metres": [4.9, 2.66]},
+{"name": "house wrap", "rect": [808, 8, 110, 130], "wrap": false, "metres": [2.2, 2.5]},
+{"name": "roof deck", "rect": [384, 8, 300, 210], "wrap": false, "metres": [8.7, 5.4]},
+{"name": "banner", "rect": [704, 312, 220, 44], "wrap": false, "metres": [2.7, 0.52]},
+{"name": "lumber sides", "rect": [704, 376, 230, 40], "wrap": false, "metres": [4.6, 0.72]},
+{"name": "lumber ends", "rect": [384, 424, 70, 40], "wrap": false, "metres": [1.35, 0.72]},
+{"name": "sheet stack", "rect": [472, 424, 150, 30], "wrap": false, "metres": [2.46, 0.44]},
+{"name": "tarp", "rect": [896, 160, 70, 70], "wrap": false, "metres": [1.28, 1.2]},
+{"name": "toilet side", "rect": [936, 8, 70, 132], "wrap": false, "metres": [1.16, 2.16]},
+{"name": "toilet door", "rect": [808, 160, 70, 132], "wrap": false, "metres": [1.16, 2.16]},
+{"name": "plain white", "rect": [984, 160, 14, 14], "wrap": false, "metres": [0.5, 0.5]},
+{"name": "plain black", "rect": [984, 192, 14, 14], "wrap": false, "metres": [0.5, 0.5]}
+]}
