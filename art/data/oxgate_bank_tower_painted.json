@@ -1,0 +1,35 @@
+{
+  "bytes": 467076,
+  "triangles_drawn": 1846,
+  "surfaces_drawn": 2,
+  "triangles_solid": 1608,
+  "vertices_drawn": 3692,
+  "images": [
+    {
+      "size": [
+        1024,
+        1024
+      ],
+      "png_bytes": 218282,
+      "video_memory_rgba8_kb": 5461,
+      "video_memory_bc1_kb": 683
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_bank_tower_painted",
+  "file": "mods/base/models/oxgate_bank_tower_painted.glb",
+  "blender": "5.3.0",
+  "notes": "Look test: the painted twin of oxgate_bank_tower. One material, one 1024 x 1024 image painted by this script, shade baked in the corner colours. Same solid shape as today's model. The banking hall is a part of its own, `hall`, to be hidden by distance."
+}
