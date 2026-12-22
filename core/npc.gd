@@ -102,6 +102,8 @@ var cut_left := 0.0           # the seconds it has left
 var legless := false          # cannot get up again (host only)
 var lying_friction := 0.9      # how well the body grips the ground when it is down ("lying_friction" in the data file)
 var roll_brake := 6.0          # how hard a body that is down resists rolling, in turns of speed lost a second (rad/s each second; "roll_brake")
+var topple := 1.5              # how fast somebody going loose on their feet starts to tip over (rad/s; "topple"): straight up, a body would balance
+static var _break := ""        # made faults for tools/shove_fall.gd: --npc-break=brake | lift | roll | balance | yaw | hurry
 var grab_standing := false    # empty hands pick this person up even on their feet, instead of punching them
 var fighter := false          # one of those who hit back (host only)
 var fights_with := ""
@@ -388,6 +390,9 @@ var sit_first := false        # waiting for a bus: the shelter's bench before st
 var sat_count := 0            # host: times they sat (for the checks)
 var stood_for := ""           # host: why they last got up (for the checks)
 var _half := 0.85             # half the body's height: its middle over its feet
+var _round := 0.3             # the radius of its round ends
+const RISE_SECS := 0.65       # how long the drawn body takes to get up (core/human_rig.gd, rising: 0.64 s)
+var _rise_left := 0.0         # host: seconds still getting up: they neither walk nor turn until they are
 var _why := ""                # host: what last alarmed them (the cause a sitter gets up for)
 var _sit_left := 0.0
 var _sit_look := 0.0
@@ -455,6 +460,12 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 	aboard_yaw = float(data.get("aboard_yaw", 0.0))
 	lying_friction = float(def.get("lying_friction", 0.9))
 	roll_brake = float(def.get("roll_brake", 6.0))
+	topple = float(def.get("topple", 1.5))
+	if _break == "":
+		_break = "none"
+		for a in OS.get_cmdline_user_args():
+			if a.begins_with("--npc-break="):
+				_break = a.get_slice("=", 1)
 	grab_standing = bool(def.get("grab_standing", false))
 	fights_with = str(def.get("fights_with", ""))
 	strike_every = float(def.get("strike_every", 0.9))
@@ -487,6 +498,7 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 			_picks = picks
 			_pick_t = _span(picks.get("every", [60, 60]), randf())
 	_half = float(def.get("height", 1.7)) * 0.5
+	_round = float(def.get("radius", 0.3))
 	var sc := Seats.people_conf()
 	sits = float(data["sits"]) if data.has("sits") else (float(def["sits"]) if def.has("sits") else _span(sc.get("sits", 0.0), (Figure.number_for(pick, "sits") % 1000) / 999.0))
 	if manner != "" and sc.get("manners") is Dictionary:
@@ -844,6 +856,8 @@ func _process(delta: float) -> void:
 		_limp_shown = limp
 		if _limp:
 			if limp:
+				if multiplayer.is_server():
+					tip_over()
 				_limp.start()
 			else:
 				_limp.stop()
@@ -1033,9 +1047,13 @@ func _physics_process(delta: float) -> void:
 		# roll, and spin damping only slows one: lying across a hillside a body rolled down it
 		# like a log at a steady walking pace for good. This is a steady brake on its spin, so
 		# on an ordinary slope it comes to rest; down a steep bank it still tumbles.
-		if limp and not freeze and holder == 0 and linear_velocity.length() < 1.5:
-			var spin := angular_velocity.length()
-			angular_velocity = Vector3.ZERO if spin <= roll_brake * delta else angular_velocity * (1.0 - roll_brake * delta / spin)
+		# Until they are down only the roll about their own length is braked: braking all of it held
+		# somebody at a lean, standing with their limbs loose instead of falling (item 687b-2).
+		if limp and not freeze and holder == 0 and linear_velocity.length() < 1.5 and _break != "roll":
+			var along := global_basis.y.normalized()
+			var roll := angular_velocity if absf(along.y) < 0.5 or _break == "brake" else along * angular_velocity.dot(along)
+			var spin := roll.length()
+			angular_velocity -= roll if spin <= roll_brake * delta else roll * (roll_brake * delta / spin)
 		if seat != "" and _sit_step(delta):
 			return
 	if party != "" and scared > 0.0 and multiplayer.is_server():
@@ -1073,9 +1091,10 @@ func _physics_process(delta: float) -> void:
 				knocked = 1.0      # nothing to stand on
 			elif linear_velocity.length() < 0.6:
 				_upright(true)
-				global_position.y += 0.4
-				rotation = Vector3(0, rotation.y, 0)
+				global_position.y = _standing_y()
+				rotation = Vector3(0, _rising_yaw(), 0)
 				angular_velocity = Vector3.ZERO
+				_rise_left = 0.0 if _break == "hurry" else RISE_SECS
 				_rejoin()                # (thrown off their pavement: back to it the short way)
 				if _bump_by != 0:
 					_answer_bump(_bump_by)
@@ -1083,6 +1102,12 @@ func _physics_process(delta: float) -> void:
 			else:
 				knocked = 0.5      # still tumbling, check again shortly
 		return
+	if _rise_left > 0.0:           # on their way up (core/human_rig.gd, rising): up first, then off about their business
+		_rise_left -= delta
+		if flat.length() <= run_pace() + 1.5:
+			linear_velocity = Vector3(0, linear_velocity.y, 0)
+			return
+		_rise_left = 0.0
 	# Going to a friend or kneeling by them, unless something has just thrown them faster than they can
 	# run: then on to the bump and run-down below, as anyone (item 472: a car went through a kneeling helper).
 	if _helping != null and flat.length() <= run_pace() + 1.5 and _help_step(delta, flat):
@@ -3524,6 +3549,44 @@ func _upright(on: bool) -> void:
 	if physics_material_override:
 		physics_material_override.friction = 0.0 if on else lying_friction
 	angular_damp = 0.0 if on else 2.5
+
+
+## Host: how high their middle is with their feet on the ground under it. (Getting up put them 0.4 m over where
+## they lay, whatever that was: from a lean, off the ground; item 687b-2.) Nothing under them: as it was.
+func _standing_y() -> float:
+	if _break == "lift":
+		return global_position.y + 0.4
+	var q := PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * 0.2, global_position + Vector3.DOWN * 1.6, collision_mask, [get_rid()])
+	var hit := get_world_3d().direct_space_state.intersect_ray(q)
+	if hit.is_empty():
+		return global_position.y + 0.4
+	return float(hit["position"].y) + _half + _round * (1.0 / maxf(hit["normal"].y, 0.5) - 1.0)      # (a round end on a slope touches beside its middle)
+
+
+## Host: which way they face once up: the shortest way up from how they lie. (rotation.y flips half round once
+## they are past flat on their face, and the drawn body turned about in one frame on its way up; item 687b-2.)
+func _rising_yaw() -> float:
+	var up := global_basis.y.normalized()
+	if _break == "yaw" or up.y < -0.95:
+		return rotation.y
+	return (Basis(Quaternion(up, Vector3.UP)) * global_basis.orthonormalized()).get_euler().y
+
+
+## Host: somebody going loose while still on their feet starts to tip the way they are moving, else the way they lean,
+## else back. Left straight up they balanced there until it was time to get up (item 687b-2).
+func tip_over() -> void:
+	if freeze or _break == "balance" or legless or aboard != "" or seat != "":
+		return
+	var up := global_basis.y.normalized()
+	if up.y < 0.64:                # (past 50 degrees they are falling as it is, or down)
+		return
+	var way := Vector3(linear_velocity.x, 0, linear_velocity.z)
+	if way.length() < 0.3:
+		way = Vector3(up.x, 0, up.z)
+	if way.length() < 0.05:
+		way = global_basis.z
+	var axis := Vector3.UP.cross(way.normalized())
+	angular_velocity += axis * maxf(topple - angular_velocity.dot(axis), 0.0)
 
 
 ## Item 687b-1, host: knocked off their feet by a shove, a hit, a shot or a blast: with the rule

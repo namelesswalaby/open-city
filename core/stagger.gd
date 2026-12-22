@@ -253,6 +253,7 @@ func _hand_over(e: Dictionary, evicted := false) -> void:
 		npc.set_physics_process(true)
 		npc.linear_velocity = hips.linear_velocity
 		npc.angular_velocity = hips.angular_velocity
+		npc.tip_over()                       # still on their feet: they fall from here
 		npc.staggering = false
 		if npc.tree_exiting.is_connected(e["left"]):
 			npc.tree_exiting.disconnect(e["left"])

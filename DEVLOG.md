@@ -77831,7 +77831,62 @@ Codex stood still 2 m and 3 m from the shut doors, then walked or ran straight a
 
 - 687b-2, a shoved person who really falls: built and tested, held back until this door is accepted.
 
+## Windows 630 (2026-12-21 19:14): Somebody knocked down falls to the ground, and gets up on their feet instead of jumping there
+
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.760
+
+The first piece of 687b-2 (New Crucible rows 240, 247 and 272). It was built before Windows 629 and held until the doors were accepted; everything below but the `SHOVE` counts was run again on main with 629 in it. Windows 625 showed a shoved person who never fell: they stood bent with loose limbs for two seconds, then jumped upright and off the ground in one frame.
+
+![One shove: standing, tipping, flat, up through the knees, standing](pictures/windows630/shove_fall_getup.jpg)
+
+**What was wrong**
+
+- The brake that stops a body rolling down a hill also stopped it tipping over. It held somebody up at a lean of 14 degrees.
+- Somebody let go standing straight up had nothing to tip them, so they balanced.
+- Getting up added 0.4 m to wherever their body was. From standing that is off the ground; from lying it is inside it.
+- Their heading was read from angles that flip half round once they are flat on their face, and they began to walk and turn before they were up. The drawn body spun about in one frame on the way.
+
+**What changed** (`core/npc.gd`, and one line in `core/stagger.gd`)
+
+- Until a body is down, the brake works only on its roll about its own length. Once it is down, it is as before.
+- Somebody let go on their feet starts to tip at 1.5 rad/s, the way they were moving, else the way they lean, else backwards (`topple`, a number a person's data file can change).
+- They get up at their own standing height over the ground under them, and face the way they were lying.
+- They finish getting up, 0.65 s, before they walk or turn. A push harder than they can run ends that at once.
+- **This holds with the active ragdoll off too**, so everybody who is shoved, hit or shot down now falls. That is wider than the rule.
+- New check, `tools/shove_fall.gd`, in the sweep: nine people on pads of their own. Three stand tipped on the flat, one is on their head, one tips down a 20 degree slope, one lies across an 8 degree slope, and three are shoved by the player, two with the active ragdoll and one without.
+
+**What was checked**
+
+- `SHOVE_FALL: PASS` with a window and without. On the old code, in its first draft, three of the nine never lay down and it failed 14 times.
+- All nine lie down within 1.28 s of going loose. As they get up, their body is from 0.07 m under to 0.03 m over its standing height; it was up to 0.36 m over.
+- With a window, the trunk moves at most 0.093 m in one frame of the get-up (it was 0.68 m), and a foot is on the ground throughout, or no higher than it lay.
+- Six deliberate faults each turn it red: the old brake, no brake, nothing to tip them, the old lift, the old heading, and walking off before they are up. The last two show only with a window.
+- Across the slope the body moves 0.93 m in 3 s, the same with the old brake and the new, and 1.92 m with none.
+- `STAGGER`, `SLOPES`, `LIMP`, `BUMPS`, `FIGHT`, `BODYHEALTH`, `CRASHJOLT`, `FRIENDHURT` and `CROWD` pass, and the four faults of `STAGGER` each turn it red. Load check: `LOAD fixed=311 roaming=77`, no errors, exit 0.
+- `FIGHT` failed once, with five copies running. It looks for the block pose two physics steps after the punch, and no frame had been drawn yet. It passed with two copies running.
+- `CROWD` passed but printed one script error of its own: `tools/crowd_fight.gd`, `_near`, was handed a person already gone from the world. It did not on an earlier run. The check's to mend, not the game's.
+
+**`SHOVE` is red, and was before this**
+
+- Its people walking past a parked car sometimes never arrive. In 30 walks past a car side on, 10 failed on the old code and 5 on this one, and none of the people went down in the new code's walks. The one followed walked 7.7 m off to one side at 2.7 m/s and stood there. That looks like something they chose to do on the street, which the check does not switch off; the cause is not proven.
+
+**Not verified**
+
+- A guest's machine: it follows the host's body and draws its own get-up. None was run.
+- They fall stiff, like a plank: the trunk is one solid shape, and only the head, arms and legs are loose.
+- A body lying across a slope still creeps at about 0.3 m/s, as it did.
+- Nobody but me has judged the look.
+
+**Backlog**
+
+- The rest of 687b-2: frame times at a true 1920 x 1080, the 14 objects left at exit when filming, a sound for the shove, what a guest sees, and the parts that stick after blowing yourself up.
+- `SHOVE`: find what sends the walkers off, on the Mac's side.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
+
+- 2026-12-21 18:58 (his row 273 in the New Crucible), **Oxgate comes first, on every machine.** "marketing is developing material based on oxgate so that needs to be 100% of the development focus right now.  we will break away people to work on essential systems as needed.  full steam ahead on oxgate, open all heads on all machines." At 19:00 (row 275): "there were big map changes for the area discussed last night, were are we at on implementation?" The answer (row 278): none of it is built. The river past downtown, its bridges, two railroads and a union station are in the drawing he agreed on 2026-12-14 (`docs/towns/oxgate.md`); the island channel and the direct railway to Port Accord are his proposal of 2026-12-20, in NOW.md under Waiting. A drawing of both over today's map is proposed next. Which holds this lifts is Gemini's to rule.
 
 - 2026-12-20 21:51 (written; Codex's post in the plan doc's Conversation 19 at 21:50 relays it), **Canon: the brain chip.** walaby confirmed that the player receives a brain chip on release from quarantine. The game never tells the player everything the chip does; players piece it together through ordinary play. It is tied to the player's money, social credit score and how quickly the police identify them, and it works the other way too: the player can identify other people through an information HUD that shows their current emotional state. Its full capabilities stay open to speculation, including whether it has anything to do with people outside the perimeter turning feral. A design decision only (not his words verbatim; Codex's summary); nothing is queued and the builders stay on HOLD.
 
