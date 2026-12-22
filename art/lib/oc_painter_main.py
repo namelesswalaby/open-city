@@ -1086,6 +1086,7 @@ class Front(Skin):
         self.brick_role = "wall"                             # "painted" where the sides were never painted like the front
         self.small, self.smalls = False, []                  # sills and hoods: their shade on the wall is painted, not baked
         self.room_box = None                                 # x0, x1, y0, y1, z0, z1 of the room
+        self.recess = None                                   # x0, x1 and back of the doorway's floor, which the room's floor leaves out
         self.glass, self.windows, self.hidden, self.panes = NOW_GLASS, [], [], []
         self.sill, self.show, self.swaps = 0.39, 5, {}       # with glass: how deep the shelf behind it is, how many things stand on them all
 
@@ -1343,6 +1344,7 @@ class Front(Skin):
         self.down(a, b, back, face, high, trim)
         if floor:
             self.up(a, b, back, self.S, FL, self.p[step].uv())
+            self.recess = (a, b, back)
 
     def entry_inside(self, left, right, back, front, high, top, head, x0, x1, name="inwin", lap=0.06, wood="wood", west=False):
         """The same windows from the room, and the plaster round them."""
@@ -1610,7 +1612,16 @@ class Front(Skin):
                     lit = at == self.down and "lamps" in self.p and (i + j) % 2 == 0       # a second piece of ceiling, with a light painted on it
                     u0, v0, u1, v1 = (self.p["lamps"] if lit else reg).uv()
                     uv = (u1 if (i + j) % 2 else u0, v0, u0 if (i + j) % 2 else u1, v1)
-                    at(x0 + (x1 - x0) * i / nx, x0 + (x1 - x0) * (i + 1) / nx, z0 + (z1 - z0) * j / nz, z0 + (z1 - z0) * (j + 1) / nz, y, uv)
+                    a, b, c0, d = x0 + (x1 - x0) * i / nx, x0 + (x1 - x0) * (i + 1) / nx, z0 + (z1 - z0) * j / nz, z0 + (z1 - z0) * (j + 1) / nz
+                    if at == self.up and self.recess:        # the doorway's own tiles lie there: no two floors in one plane
+                        ra, rb, back = self.recess
+                        if d > back + 0.02 and a < rb - 0.02 and b > ra + 0.02:
+                            for p, q, e, g in ((a, b, c0, max(c0, back)), (a, max(a, ra), max(c0, back), d), (min(b, rb), b, max(c0, back), d)):
+                                if q - p > 0.01 and g - e > 0.01:
+                                    fu, fv = (uv[2] - uv[0]) / (b - a), (uv[3] - uv[1]) / (d - c0)
+                                    at(p, q, e, g, y, (uv[0] + (p - a) * fu, uv[1] + (d - g) * fv, uv[0] + (q - a) * fu, uv[1] + (d - e) * fv))
+                            continue
+                    at(a, b, c0, d, y, uv)
 
     def behind(self, roof, high, para, door, low, up, floor2, leaf_x, room_top, left, right, back, shop_high, head, part, thick=0.30, cheek=3.0,
                tile=(3, 8), ceil=(3, 8), west=False, leaf="leaf"):
