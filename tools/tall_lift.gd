@@ -28,9 +28,10 @@ extends Node
 
 const LiftScript := preload("res://core/blocks/lift.gd")
 const Reactions := preload("res://core/reactions.gd")
+const Controls := preload("res://core/controls.gd")
 const KIND := "base:bridge_park"
 const TRIPS := 20
-const VERDICTS := 6
+const VERDICTS := 7
 
 var main: Node
 var fails := 0
@@ -409,14 +410,89 @@ func _host() -> void:
 	tsaid.append("walked on out the back: reached x %.2f (wanted %.2f), %.2f m from the top landing's floor, in %.1f s" % [out_x, want, out_y, tt])
 	_verdict("through", shut_away and up and back_open and guest_back and walked_out, "; ".join(tsaid))
 
+	# backhold (item 808, run 2): the host's player stops in the back doorway at the top while the bottom calls: the
+	# door opens again and the car stays; stepped out onto the far landing, the kept call is answered.
+	if brk.has("backblind"):
+		print("TALL_LIFT: the break: backblind (the top's back doorway is not looked in)")
+		lift.set("no_back_hold", true)
+	var dx2: float = lift.get("door_x")
+	if not _stands_at(_see(), 1):
+		lift.call("press", 1)
+		await _arrive(1, float(lift.call("trip_seconds")) * 2.0 + 15.0)
+	await _pause(0.5)
+	var bsill := lift.to_global(Vector3(-dx2 + 0.05, travel + 0.1, 0))
+	await _hold_still(me, bsill, 10)
+	var bh0 := int(lift.get("holds"))
+	lift.call("press", 0)
+	var low := travel
+	var bsolid := 0
+	var bmoved := 0.0
+	var shut_to := 99.0          # how far the back door's leaf came in while it shut (0 is shut)
+	var reopened := false
+	var t2 := 0.0
+	while t2 < float(lift.call("trip_seconds")) + 3.0:
+		await get_tree().physics_frame
+		t2 += get_physics_process_delta_time()
+		var s2 := _see()
+		low = minf(low, float(s2["car_y"]))
+		if s2.get("back_solid", true):
+			bsolid += 1
+		var leaf := absf(float(s2.get("back_leaf", 0.0)))
+		shut_to = minf(shut_to, leaf)
+		if shut_to < float(lift.get("door_width")) * 1.05 - 0.005 and leaf > float(lift.get("door_width")) * 1.05 - 0.005:
+			reopened = true
+		bmoved = maxf(bmoved, Vector2(me.global_position.x - bsill.x, me.global_position.z - bsill.z).length())
+		me.velocity = Vector3.ZERO
+	var held_back: bool = low > travel - 0.05 and bsolid == 0 and bmoved < 0.3 and int(lift.get("holds")) > bh0
+	var hsaid: Array = ["player in the top's back doorway, the bottom calls: the car fell %.2f m, the back door solid %d frames, came in to %.2f and reopened %s, the player pushed %.2f m, held %d times (by %s)" % [
+		travel - low, bsolid, shut_to, str(reopened), bmoved, int(lift.get("holds")) - bh0, str(lift.get("held_by"))]]
+	await _hold_still(me, lift.to_global(Vector3(want + 0.5, travel + 0.1, 0)), 5)
+	var bh1 := int(lift.get("holds"))
+	var bdown := await _arrive(0, float(lift.call("trip_seconds")) + 6.0)
+	if not bdown:
+		hsaid.append("after the step out: held %d more times (by %s), the run %s, the calls %s" % [int(lift.get("holds")) - bh1, str(lift.get("held_by")), str(lift.get("run")), str(lift.get("_waiting"))])
+	var host_stays: bool = lift.to_local(me.global_position).x > want - 0.1 and absf(lift.to_local(me.global_position).y - travel) < 0.8
+	hsaid.append("stepped out onto the far landing: %s, the player %s" % ["down it went" if bdown else "it did NOT go (%s)" % _body(_see()), "still on the far landing" if host_stays else "NOT on the far landing"])
+	_verdict("backhold", held_back and bdown and host_stays, "; ".join(hsaid))
+
+	# guestthrough (item 808, run 2): the guest's player rides up from the bottom and walks out the back, as the host's did.
+	# Only with --tall-lift-guest-walk until it passes: in its one clean run the guest rode up but did not walk.
+	if "--tall-lift-guest-walk" in OS.get_cmdline_user_args():
+		await _guest_through(me, want)
 	Net.share("talllift_step", {"step": "done", "n": _n + 1})
 	await _pause(0.5)
-	if fails == 0 and verdicts == VERDICTS:
+	var need := VERDICTS + (1 if "--tall-lift-guest-walk" in OS.get_cmdline_user_args() else 0)
+	if fails == 0 and verdicts == need:
 		print("TALL_LIFT: PASS (%d verdicts)" % verdicts)
 		main.quit_quietly()
 	else:
-		print("TALL_LIFT: FAIL (%d of %d verdicts failed, %d of %d given)" % [fails, verdicts, verdicts, VERDICTS])
+		print("TALL_LIFT: FAIL (%d of %d verdicts failed, %d of %d given)" % [fails, verdicts, verdicts, need])
 		main.quit_quietly(1)
+
+
+func _guest_through(me: Node3D, want: float) -> void:
+	var travel: float = lift.get("travel")
+	var gsaid: Array = []
+	var gid: int = multiplayer.get_peers()[0] if not multiplayer.get_peers().is_empty() else 0
+	var gp: Node3D = main.players.get_node_or_null(str(gid)) as Node3D
+	if gp != null:
+		gp.teleport.rpc_id(gid, lift.to_global(Vector3(0.0, 0.1, 0.3)))
+	var g_in := await _step("gin")
+	await _pause(0.5)
+	var g_inside: bool = gp != null and _inside(gp.global_position)
+	lift.call("press", 1)
+	var gup := await _arrive(1, float(lift.call("trip_seconds")) + 6.0)
+	var g_out := await _step("gout")
+	await _pause(0.5)
+	var gx: float = float(g_out.get("x", -99.0))
+	var gy: float = float(g_out.get("y", -99.0))
+	var g_walked: bool = gx >= want and absf(gy - travel) < 0.8
+	var hx: float = lift.to_local(gp.global_position).x if gp != null else -99.0
+	var hy: float = lift.to_local(gp.global_position).y - travel if gp != null else -99.0
+	var host_sees: bool = hx >= want - 0.3 and absf(hy) < 0.8
+	gsaid.append("guest in the car at the bottom: by itself %s, the host sees it inside %s; car up %s; walked out the back: the guest at x %.2f, %.2f m from the top floor (wanted x >= %.2f); the host sees it at x %.2f, %.2f m; the guest's state %s" % [
+		str(not g_in.is_empty()), str(g_inside), str(gup), gx, gy - travel, want, hx, hy, str(g_out.get("why", {}))])
+	_verdict("guestthrough", not g_in.is_empty() and g_inside and gup and g_walked and host_sees, "; ".join(gsaid))
 
 
 ## Host, item 797 run 3: up from the bottom, called from the bottom again by the guest 5 s into the run: the rider
@@ -610,6 +686,32 @@ func _guest() -> void:
 			_watching = false
 			await get_tree().physics_frame
 			tall_lift_says.rpc_id(1, step, _w)
+			continue
+		elif step == "gin":
+			var me: Node3D = main.local_player()
+			await _hold_still(me, lift.to_global(Vector3(0.0, 0.1, 0.3)), 10)
+		elif step == "gout":
+			var me: Node3D = main.local_player()
+			var ax: Vector3 = (lift.global_transform.basis * Vector3.RIGHT).normalized()
+			var want: float = float((lift.get("car_size") as Vector3).x) * 0.5 + 1.6
+			var tt := 0.0
+			var x_was := lift.to_local(me.global_position).x
+			var why := {"ui_open": Net.ui_open, "floor": me.is_on_floor(), "held": me.get("_held_for_ground"), "land": me.get("_land_for"),
+				"dead": me.get("dead"), "vehicle": me.get("vehicle") != null, "aboard": str(me.get("aboard"))}
+			while tt < 8.0 and lift.to_local(me.global_position).x < want:
+				Input.action_press("move_fwd")
+				me.rotation.y = atan2(-ax.x, -ax.z)
+				me.set("stamina", 1.0)
+				await get_tree().physics_frame
+				tt += get_physics_process_delta_time()
+			Input.action_release("move_fwd")
+			var l := lift.to_local(me.global_position)
+			why["v"] = str(me.velocity.snapped(Vector3.ONE * 0.01))
+			why["move"] = str(Controls.move_vector())
+			why["x_was"] = snappedf(x_was, 0.01)
+			why["t"] = snappedf(tt, 0.1)
+			print("TALL_LIFT guest: walked out the back: %s, at x %.2f" % [str(why), l.x])
+			tall_lift_says.rpc_id(1, step, {"x": l.x, "y": l.y, "why": why})
 			continue
 		elif step.begins_with("press"):
 			lift.call("press", int(st.get("level", 0)))

@@ -97,6 +97,8 @@ var third := false
 ## Host, item 836: the landings with a call not yet answered by a run.
 var _waiting: Dictionary = {}
 var _come_back := false        # a hold refused at the landing the car stands at: it comes back after
+## tools/tall_lift.gd --tall-lift-break=backblind: the top's back doorway is not looked in (item 808, the fault before).
+var no_back_hold := false
 var _gate: CollisionShape3D
 var _back: CollisionShape3D
 ## Item 808: the top landing's back door {body, shape, leaf} (made only with `back_door`).
@@ -390,12 +392,19 @@ func _mind_doorway(t: float) -> void:
 
 
 ## Is the doorway at a landing (from just outside its door to the car's edge, the door's width and height) empty of
-## every body that moves: a player, a person on foot, a body, a loose thing?
+## every body that moves: a player, a person on foot, a body, a loose thing? Item 808: at the top of a lift with
+## `back_door`, the doorway at the back (+x) as well, since that door shuts with the front one.
 func doorway_clear(level: int) -> bool:
 	if not is_inside_tree():
 		return true
-	var x0 := door_x - 0.25
-	var x1 := -car_size.x * 0.5 + 0.1
+	if not _strip_clear(door_x - 0.25, -car_size.x * 0.5 + 0.1, level):
+		return false
+	if back_door and level == 1 and not no_back_hold:
+		return _strip_clear(-door_x + 0.25, car_size.x * 0.5 - 0.1, level)
+	return true
+
+
+func _strip_clear(x0: float, x1: float, level: int) -> bool:
 	var bx := BoxShape3D.new()
 	bx.size = Vector3(absf(x1 - x0), door_height - 0.2, door_width + 0.1)
 	var q := PhysicsShapeQueryParameters3D.new()
@@ -404,6 +413,8 @@ func doorway_clear(level: int) -> bool:
 	var skip: Array[RID] = [car.get_rid()]
 	for d: Dictionary in doors:
 		skip.append((d["body"] as CollisionObject3D).get_rid())
+	if not back.is_empty():
+		skip.append((back["body"] as CollisionObject3D).get_rid())
 	q.exclude = skip
 	for hit: Dictionary in get_world_3d().direct_space_state.intersect_shape(q, 16):
 		var c = hit.get("collider")
