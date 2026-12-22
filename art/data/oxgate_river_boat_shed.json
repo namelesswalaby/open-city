@@ -1,16 +1,16 @@
 {
-  "bytes": 200848,
-  "triangles_drawn": 1343,
+  "bytes": 223656,
+  "triangles_drawn": 1408,
   "surfaces_drawn": 3,
   "triangles_solid": 692,
-  "vertices_drawn": 2703,
+  "vertices_drawn": 2832,
   "images": [
     {
       "size": [
         512,
         512
       ],
-      "png_bytes": 42968,
+      "png_bytes": 60226,
       "video_memory_rgba8_kb": 1365,
       "video_memory_bc1_kb": 171
     }
@@ -37,14 +37,14 @@
   "file": "mods/base/models/oxgate_river_boat_shed.glb",
   "blender": "5.3.0",
   "notes": "Oxgate river boat shed: 5.3 x 9.6 m bay open at both ends (3.3 x 2.9 m to the road, 3.0 x 2.7 m to the river) with a boat on its trailer in it, a 2.6 x 6.3 m workshop lean-to on the west with its own door, tin on three sides and boards on the others, a clear sheet in the roof. Slab level with the ground. Zero on the ground in the middle of the bay; the road to +z.",
-  "triangles_outside": 507,
-  "triangles_inside": 836,
+  "triangles_outside": 562,
+  "triangles_inside": 846,
   "surfaces_outside": 2,
   "tinted": "siding",
   "size_m": [
     9.3,
     11.8,
-    5.004
+    5.7
   ],
   "built": "2026-12-22"
 }
