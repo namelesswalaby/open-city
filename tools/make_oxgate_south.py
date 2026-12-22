@@ -14,6 +14,8 @@ Withy Lane, which ends at its last house, on gravel wide enough to turn round. H
 Piece four, the east streets: Seventh, Ninth and Tenth, Forge, Wheeler, the east of Saddler, Turner and Viaduct Streets, with
 pavements and lamps; the South School and its lot; the ground people rent behind. Tenth Street goes on to Bottom Road, which the
 drawing stopped short of. Forge and Saddler Streets end as drawn, each with a paved place to turn.
+Piece five, the west streets: Sixth, College, Brine, Hatter and Chandler, the west of Saddler, Turner and Viaduct Streets, and two
+that bend, Kiln End and Bottom Street, which come out on Bottom Road; the Viaduct Street shops, Viaduct Park, the south church.
 
     python3 tools/make_oxgate_south.py              writes the squares' scenes, then the checks (OXGATE_SOUTH: PASS or FAIL)
     python3 tools/make_oxgate_south.py --break=road | overlap | twin | door | cars | nocell | track | shore | lane | grass | dark | path | orphan | short | carry | air | pave | marker      made faults, each must FAIL
@@ -42,15 +44,16 @@ SHORE = 9950.0              # nothing stands south of this z: the open water com
 STAND = {"stores": "oxgate_bottom_road_stores", "garage": "kit_garage", "shed": "kit_shed",
          "vegetables": "kit_backyard_a", "pool": "kit_backyard_b", "swing": "kit_backyard_c", "bays": "kit_bay_row_single_12_painted",
          "gate": "oxgate_fair_gate", "food": "kit_fair_stand", "barn": "oxgate_fair_barn", "poultry": "oxgate_fair_poultry_barn",
-         "horses": "oxgate_fair_horse_barn", "grandstand": "oxgate_fair_grandstand", "school": "oxgate_south_school", "bales": "kit_hay_bales", "table": "oxgate_picnic_table"}
-FLAT = {"vegetables", "pool", "swing", "bays", "bales", "table"}      # no level pad, no box in the far view
+         "horses": "oxgate_fair_horse_barn", "grandstand": "oxgate_fair_grandstand", "school": "oxgate_south_school", "shops": "oxgate_viaduct_shops", "church": "oxgate_south_church", "swings": "oxgate_playground",
+         "backstop": "oxgate_ballfield_backstop_painted", "bleachers": "oxgate_ballfield_bleachers_painted", "bales": "kit_hay_bales", "table": "oxgate_picnic_table"}
+FLAT = {"vegetables", "pool", "swing", "bays", "bales", "table", "swings", "backstop", "bleachers"}      # no level pad, no box in the far view
 # What the drawing calls a house, in the kit's models: (model, how often). A kind that is not here has no painted model yet, and
-# its lot stays open grass (the fourplex, the row of five and the apartments).
+# its lot stays open grass (the row of five and the apartments).
 HOUSES = {"house": [("kit_bungalow", 4), ("kit_gable_cottage", 5), ("kit_shotgun_house", 3), ("kit_cape_cod", 3)],
           "big house": [("kit_foursquare", 4), ("kit_victorian_frame", 3)],
-          "duplex": [("mill_glebe_duplex", 1)],
+          "duplex": [("mill_glebe_duplex", 1)], "fourplex": [("oxgate_fourplex_painted", 1)],
           "country house": [("kit_ranch_house", 4), ("kit_farmhouse", 4), ("oxgate_country_gambrel_house", 2)]}
-HOMES = {"house": 1, "big house": 1, "duplex": 2, "country house": 1}
+HOMES = {"house": 1, "big house": 1, "duplex": 2, "fourplex": 4, "country house": 1}
 # Who lives there: (who, how often, garage or shed, yard, cars, lawn, tree)
 WHO = [("an old couple who never moved", 4, "garage", "vegetables", 1, "kept", True),
        ("a family with three children", 5, "shed", "swing", 2, "worn", True),
@@ -65,6 +68,8 @@ WHO_TOWN = WHO + [("three students who share it", 4, None, None, 2, "long", Fals
                   ("a line worker and his mother", 5, "garage", "vegetables", 1, "kept", True),
                   ("nobody since the spring", 1, "shed", None, 0, "long", False),
                   ("a woman who fixes mowers", 2, "shed", None, 1, "gravel", False)]
+WHO_FOUR = [("four tenants, and one mailbox that is always full", 4, None, None, 2, "worn", False), ("the owner on the ground floor and three tenants", 4, "garage", "vegetables", 2, "kept", True),
+            ("a cook, a nurse, a drummer and a flat to let", 3, "shed", None, 2, "long", True), ("three flats let and a leak in the fourth", 3, None, None, 1, "gravel", False)]
 PASTURE = "Color(0.36, 0.42, 0.27, 1)"
 LAWN = {"kept": "Color(0.35, 0.46, 0.25, 1)", "worn": "Color(0.45, 0.45, 0.29, 1)", "long": "Color(0.4, 0.45, 0.25, 1)", "gravel": "Color(0.5, 0.47, 0.37, 1)"}
 PAVEMENT = "Color(0.553, 0.553, 0.533, 1)"
@@ -84,11 +89,17 @@ EAST = {"Seventh Street": ((-67, 88), (-67, 93)), "Ninth Street": ((-69, 91), (-
         "Viaduct Street": ((-67, 88), (-64, 88)), "Forge Street": ((-67, 89), (-65, 89)), "Saddler Street": ((-69, 91), (-65, 91)),
         "Turner Street": ((-69, 93), (-67, 93)), "Wheeler Street": ((-69, 94), (-64, 94))}
 PIECES["east"] = {(i, j): None for j, a, b in ((87, -67, -65), (88, -68, -65), (89, -68, -66), (90, -69, -66), (91, -70, -66), (92, -70, -66), (93, -70, -65), (94, -70, -65)) for i in range(a, b + 1)}
-GRID = dict(EAST)
+# ...and the west ones; Saddler, Turner and Viaduct Streets run on. Hatter Street goes on to the corner at the park, 30 m past the drawing's end.
+WEST = {"Sixth Street": ((-72, 88), (-72, 93)), "College Avenue": ((-71, 88), (-71, 89)), "Brine Street": ((-73, 89), (-73, 94)), "Hatter Street": ((-74, 89), (-70, 89)),
+        "Chandler Street": ((-73, 92), (-69, 92)), "Saddler Street": ((-75, 91), (-65, 91)), "Turner Street": ((-75, 93), (-67, 93)), "Viaduct Street": ((-72, 88), (-64, 88))}
+PIECES["west"] = {(i, j): None for j, a, b in ((87, -72, -68), (88, -74, -69), (89, -74, -69), (90, -75, -70), (91, -75, -71), (92, -75, -71), (93, -75, -71)) for i in range(a, b + 1)}
+PIECES["west"].update({(-70, 89): "Viaduct Park, Oxgate", (-69, 89): "Viaduct Park, Oxgate", (-75, 89): "The end of Hatter Street, Oxgate's south side", (-73, 94): "Bottom Street, Oxgate's south side", (-72, 94): "Bottom Street, Oxgate's south side"})
+GRID = dict(EAST, **WEST)
 KERB, PAVE = 7.0, 11.0      # m from a street's middle line to its kerb, and to its pavement's inner edge
 # where a street ends on no other: paved ground beside its end, to turn round on
-TURNS = [("Forge Street", (-6550.0, 8850.0), (-6566.0, 8830.0, -6552.0, 8843.5)), ("Saddler Street", (-6550.0, 9050.0), (-6563.0, 9030.0, -6550.5, 9043.5))]
-STREETS = ["Heron Lane", "Withy Lane", "row_6_1"] + list(GRID)       # the streets whose lots are built, where one of the squares holds them
+TURNS = [("Forge Street", (-6550.0, 8850.0), (-6566.0, 8830.0, -6552.0, 8843.5)), ("Saddler Street", (-6550.0, 9050.0), (-6563.0, 9030.0, -6550.5, 9043.5)),
+         ("Hatter Street", (-7450.0, 8850.0), (-7466.0, 8850.0, -7449.5, 8863.0)), ("Hatter Street", (-7050.0, 8850.0), (-7065.0, 8856.5, -7050.0, 8870.0))]
+STREETS = ["Heron Lane", "Withy Lane", "row_6_1"] + list(GRID) + ["Kiln End", "Bottom Street"]       # the streets whose lots are built, where one of the squares holds them
 FRONT = {"row_6_1": 10.0, "Viaduct Street": 9.0}   # m from a street's middle line to its lots (7.5 for the rest: tools/plan_oxgate_districts.py)
 ROADS = [((-9650.0, 9550.0), (-3250.0, 9550.0)), ((-6450.0, 7950.0), (-6450.0, 10250.0))]        # middle lines, for the checks
 
@@ -127,21 +138,27 @@ HERON = [(-7430.0, 9550.0), (-7429.0, 9577.0), (-7428.9, 9604.0), (-7427.2, 9630
 WITHY = [(-6930.0, 9740.0), (-6932.6, 9766.4), (-6934.6, 9792.9), (-6939.7, 9819.0), (-6951.6, 9841.6), (-6968.2, 9860.6), (-6989.8, 9874.5), (-7015.3, 9881.9), (-7041.3, 9887.4), (-7067.5, 9891.6), (-7093.8, 9895.5),
          (-7120.0, 9900.0)]
 
-LANES = {"Heron Lane": HERON, "Withy Lane": WITHY}
+# (as drawn, but Kiln End goes through the corner where Turner Street comes in, 5 m east of its line)
+KILN = [(-7550.0, 9050.0), (-7550.6, 9083.4), (-7551.6, 9116.0), (-7552.6, 9150.0), (-7552.9, 9186.0), (-7551.6, 9219.0), (-7550.0, 9250.0), (-7552.6, 9279.0), (-7554.8, 9304.4), (-7554.6, 9331.9), (-7553.7, 9357.4), (-7550.0, 9400.0),
+        (-7541.6, 9438.3), (-7529.3, 9470.4), (-7515.0, 9496.9), (-7500.7, 9518.5), (-7480.0, 9550.0)]
+BOTTOM = [(-7350.0, 9350.0), (-7330.2, 9361.2), (-7301.2, 9376.9), (-7271.7, 9396.6), (-7257.1, 9411.7), (-7246.6, 9429.9), (-7235.3, 9473.9), (-7232.7, 9504.5), (-7230.0, 9550.0)]
+
+LANES = {"Heron Lane": HERON, "Withy Lane": WITHY, "Kiln End": KILN, "Bottom Street": BOTTOM}
 
 
 def ways(theirs=()):
-    """The map's ways for the south side (tools/make_region.py): the fairgrounds' oval and the lane to it, Heron Lane and Withy Lane.
-    `theirs` are the map's own so far: Bottom Road is given a place where Heron Lane leaves it."""
+    """The map's ways for the south side (tools/make_region.py): the fairgrounds' oval and the lane to it, and the four that bend.
+    `theirs` are the map's own so far: Bottom Road is given a place where each of them comes to it."""
     for w in theirs:
-        if w["name"] == "row_6_1" and list(HERON[0]) not in [list(p) for p in w["run"]]:
-            w["run"].insert(next(i for i, p in enumerate(w["run"]) if p[0] > HERON[0][0]), list(HERON[0]))
+        for e in (HERON[0], KILN[-1], BOTTOM[-1]):
+            if w["name"] == "row_6_1" and list(e) not in [list(p) for p in w["run"]]:
+                w["run"].insert(next(i for i, p in enumerate(w["run"]) if p[0] > e[0]), list(e))
     ring = oval()
     lane = LANE + [min(ring, key=lambda p: math.dist(p, LANE[-1]))]
     dirt = {"lanes": 2, "speed": 12, "rank": 1, "traffic": False}         # ("traffic": no everyday car is meant to take it; the game does not read it yet)
     return [dict({"name": "oxgate_fair_oval", "kind": "dirt_track", "run": [list(p) for p in ring], "closed": True}, **dirt),
             dict({"name": "oxgate_fair_lane", "kind": "dirt_track", "run": [list(p) for p in lane]}, **dict(dirt, speed=8))] + \
-        [{"name": n, "kind": "country", "run": [list(p) for p in run], "lanes": 2, "speed": 10, "rank": 1} for n, run in (("oxgate_heron_lane", HERON), ("oxgate_withy_lane", WITHY))]
+        [{"name": n, "kind": "country", "run": [list(p) for p in run], "lanes": 2, "speed": 10, "rank": 1} for n, run in (("oxgate_heron_lane", HERON), ("oxgate_withy_lane", WITHY), ("oxgate_kiln_end", KILN), ("oxgate_bottom_street", BOTTOM))]
 
 
 def earthworks():
@@ -277,12 +294,13 @@ def at_lot(q, u, v):
 PIECES["heron"] = {(-71, 99): "The end of Withy Lane, Oxgate's south side", (-69, 98): "Heron Lane, Oxgate's south side"}      # (the second: a drive's last metre)
 PIECES["heron"].update({square_of(q): "%s, Oxgate's south side" % ("Bottom Road" if q["street"] == "row_6_1" else q["street"])
                    for q in lots() if q["street"] in STREETS[:3] and q["kind"] in HOUSES and square_of(q) not in {k for p in PIECES.values() for k in p}})
+PIECES["west"].update({square_of(q): "%s, Oxgate's south side" % q["street"] for q in lots() if q["street"] in ("Kiln End", "Bottom Street") and square_of(q) not in {k for p in PIECES.values() for k in p}})
 SQUARES = {k: t or "%s, Oxgate's south side" % next(sides(k)[q] for q in "snew" if q in sides(k)) for p in PIECES.values() for k, t in p.items()}
 
 
 def mouths(S):
     """Where each street, lane and way of ours comes out on a road, for tools/oxgate_south.gd: a car goes from 14 m short of it to the road's middle."""
-    ends = [(n, b, a) for n, a, b in streets()] + [(n, a, b) for n, a, b in streets()] + [(n, run[1], run[0]) for n, run in LANES.items()] + [("Heron Lane east", HERON[-2], HERON[-1]), ("the trucks' lane", LANE[1], LANE[0])]
+    ends = [(n, b, a) for n, a, b in streets()] + [(n, a, b) for n, a, b in streets()] + [(n, run[1], run[0]) for n, run in LANES.items()] + [(n + " south", run[-2], run[-1]) for n, run in LANES.items()] + [("the trucks' lane", LANE[1], LANE[0])]
     out = []
     for n, u, e in ends:
         if any(to_line(e, a, b) < .1 for a, b in ROADS) or n == "Withy Lane":
@@ -323,10 +341,16 @@ def build():
         pavements(k, s)
     if (-68, 89) in S:                                      # (the school and its lot before the homes round them)
         school(S)
-        taken += [quad(m[1], *m[2:5]) for k in ((-68, 89), (-68, 90)) for m in S[k]["models"]] + [r for n, r, _ in S[(-68, 90)]["paint"] if n.startswith("Lot")]
+    if (-69, 88) in S:
+        shops(S)
+        church(S)
+        park(S)
+        taken.append(rect(*PARK))
+    taken += [quad(m[1], *m[2:5]) for s in S.values() for m in s["models"]] + [r for s in S.values() for n, r, _ in s["paint"] if n.startswith("Lot")]
     for q in sorted((q for q in lots() if q["street"] in STREETS and on_run(q)), key=lambda q: (STREETS.index(q["street"]), q["side"], q["x"], q["z"])):
         grid = q["street"] in GRID
         cross = [g for _, g in ground_of(PAVE + .3, q["street"])] + ([rect(a[0] - ROAD_CLEAR, a[1] - ROAD_CLEAR, b[0] + ROAD_CLEAR, b[1] + ROAD_CLEAR) for a, b in ROADS] + [rect(*t[2]) for t in TURNS] if grid else [])
+        cross += [w for n in ("Kiln End", "Bottom Street") if n != q["street"] for w in strip(LANES[n], 6.6)]
         k = square_of(q)
         if k not in S:
             continue
@@ -334,11 +358,12 @@ def build():
             waits.append(q)
             continue
         s, rnd = S[k], random.Random("%s %s %s" % (q["street"], q["x"], q["z"]))
-        row = (q["street"], q["side"])
+        row = (q["street"], q["side"]) + (("fourplex",) if q["kind"] == "fourplex" else ())      # (a fourplex has tenants of its own, and changes nobody next door)
+        slant = q["street"] == "Bottom Street"             # (it runs askew, and its drives are laid in square steps, which take more room)
         # who, then the house: never the household or the house next door has
-        all_who = [w for w in (WHO_TOWN if grid else WHO) if w[0] != last.get(row, ("", ""))[1]]
+        all_who = [w for w in (WHO_FOUR if q["kind"] == "fourplex" else WHO_TOWN if grid else WHO) if w[0] != last.get(row, ("", ""))[1]]
         who = rnd.choices(all_who, [w[1] for w in all_who])[0]
-        fits = [(m, n) for m, n in HOUSES[q["kind"]] if plan_of(m)[2] - plan_of(m)[0] + 4.6 <= q["wide"]] or HOUSES[q["kind"]][:1]
+        fits = [(m, n) for m, n in HOUSES[q["kind"]] if plan_of(m)[2] - plan_of(m)[0] + (6.4 if slant else 4.6) <= q["wide"]] or HOUSES[q["kind"]][:1]
         pick = [(m, n) for m, n in fits if m != last.get(row, ("", ""))[0]] or fits
         model = rnd.choices([m for m, _ in pick], [n for _, n in pick])[0]
         if BREAK == "twin":
@@ -363,7 +388,8 @@ def build():
                 move = (max(0, -INSIDE - min(ends)) - max(0, max(ends) - INSIDE)) * (1 if along[axis] > 0 else -1)
         # ...and clear of what its neighbours have: along the street, or on a lane back from it too, as little as will do
         stand = lambda mv, bk: quad(model, *at_lot(q, uc + mv + flip * -(x0 + x1) / 2, back + bk + z1), deg)
-        way_in = lambda mv, bk: [at_lot(q, ud + mv + a, b) for a, b in ((-1.7, 0), (1.7, 0), (1.7, back + bk + 6), (-1.7, back + bk + 6))]
+        w = 2.3 if slant else 1.7
+        way_in = lambda mv, bk: [at_lot(q, ud + mv + a, b) for a, b in ((-w, 0), (w, 0), (w, back + bk + 6), (-w, back + bk + 6))]
         by = [t for t in taken if abs(t[0][0] - q["x"]) + abs(t[0][1] - q["z"]) < 130] + cross
         out = lambda mv: [at_lot(q, ud + mv + a, b) for a, b in ((-1.5, -FRONT.get(q["street"], 7.5) - 1), (1.5, -FRONT.get(q["street"], 7.5) - 1), (1.5, 0), (-1.5, 0))]
         marks = [] if grid or BREAK == "marker" else [p for p in posts() if abs(p[0][0] - q["x"]) + abs(p[0][1] - q["z"]) < 80]
@@ -417,8 +443,8 @@ def build():
             if square_on:
                 lay(S, k, "Drive%d" % n, rect(*P(ud - lane / 2, near - .1), *P(ud + lane / 2, end)), GRAVEL if rnd.random() < .7 else ASPHALT)
             else:
-                for t in range(int((end - near - 3.4) / 2.4) + 1):
-                    x, z = P(ud, near + 1.2 + 2.4 * t)
+                for t in range(int((end - near - 3.4) / (2.9 if slant else 2.4)) + 1):
+                    x, z = P(ud, near + 1.2 + (2.9 if slant else 2.4) * t)
                     lay(S, k, "Drive%d_%d" % (n, t), rect(x - 1.6, z - 1.6, x + 1.6, z + 1.6), GRAVEL)
             s["drives"].append(("Drive%d" % n, q["street"], P(ud, near + .3), P(ud, min(back + 2.0, end - .4)), P(ud, near - (PAVE if grid else 3.6))))
         du = uc + flip * (step - (x0 + x1) / 2)
@@ -523,6 +549,64 @@ def school(S):
     t["cars"] += [(-6806.0, 8990.9, 0.0, 0, 1), (-6827.6, 8990.7, 180.0, 1, 0), (-6811.4, 9003.0, 180.0, 0, 4)]
     t["lamps"] += [(-6844.0, 9004.0, 90.0), (-6798.6, 8999.0, -90.0)]
     t["drives"].append(("LotDrive", "Saddler Street", (-6838.0, 9038.6), (-6838.0, 9015.0), (-6838.0, 9050.0)))
+
+
+def shops(S):
+    """The Viaduct Street shops: their doors on the street's pavement, a drive at the east end, the vans' yard and a lot behind, and a small lot beside it."""
+    k, x, z = (-69, 88), -6877.0, 8777.5
+    S[k]["models"].append(("Shops", STAND["shops"], x, z, 180.0, "the bakery owns its half; a landlord the rest, a pawnshop and a tax man"))
+    lay(S, k, "Forecourt", rect(-6902.0, 8761.0, -6852.0, 8765.2), PAVEMENT)
+    lay(S, k, "LotYard", rect(-6902.0, 8790.2, -6847.4, 8826.0), ASPHALT)
+    lay(S, (-68, 88), "LotDrive", rect(-6847.4, 8761.0, -6841.6, 8826.0), ASPHALT)
+    lay(S, (-68, 88), "LotSide", rect(-6841.6, 8766.0, -6806.6, 8784.0), ASPHALT)
+    for n, (bx, bz, deg) in enumerate(((-6874.0, 8811.0, 0.0), (-6874.0, 8823.0, 180.0), (-6823.6, 8768.9, 0.0))):
+        at = (-69, 88) if bx < -6850 else (-68, 88)
+        S[at]["models"].append(("LotBays%d" % (n + 1), STAND["bays"], bx, bz, deg, None))
+        S[at]["bays"] += 12
+    S[k]["cars"] += [(-6881.0, 8797.5, 92.0, 1, 2), (-6863.2, 8811.2, 0.0, 0, 4), (-6884.8, 8823.0, 180.0, 1, 1)]
+    S[(-68, 88)]["cars"] += [(-6828.9, 8769.0, 0.0, 0, 0)]
+    S[(-68, 88)]["lamps"].append((-6839.0, 8785.4, 0.0))
+    S[k]["doors"] += [(n, [(x - d, 8764.2), (x - d, 8759.6)]) for n, d in (("Bakery", -19.2), ("Pawnshop", 7.4), ("TaxMan", 15.0))]
+    S[(-68, 88)]["drives"].append(("LotDrive", "Viaduct Street", (-6844.5, 8761.4), (-6844.5, 8806.0), (-6844.5, 8750.0)))
+
+
+def church(S):
+    """The south church, its door to Chandler Street, its graves closed round it; the lot beside it, full on one morning in seven."""
+    k, x, z = (-70, 92), -7008.0, 9180.2
+    S[k]["models"].append(("Church", STAND["church"], x, z, 180.0, "the parish; eleven people on most Sundays"))
+    lay(S, k, "Walk", rect(x - CHURCH_GATE - 1.3, 9161.0, x - CHURCH_GATE + 1.3, 9164.6), PATH)
+    lay(S, (-71, 92), "Lot", rect(-7060.0, 9164.0, -7022.2, 9190.0), GRAVEL)
+    lay(S, k, "LotDrive", rect(-7027.0, 9161.0, -7022.2, 9164.2), GRAVEL)
+    for n, (bz, deg) in enumerate(((9166.9, 0.0), (9187.1, 180.0))):
+        S[k]["models"].append(("LotBays%d" % (n + 1), STAND["bays"], -7043.4, bz, deg, None))
+    S[k]["bays"] += 24
+    S[k]["cars"].append((-7031.2, 9167.0, 180.0, 0, 4))
+    S[k]["lamps"].append((-7021.4, 9176.0, -90.0))
+    S[k]["doors"].append(("Church", [(x - CHURCH_GATE, 9163.6), (x - CHURCH_GATE, 9159.6)]))
+    S[k]["drives"].append(("LotDrive", "Chandler Street", (-7024.6, 9161.4), (-7024.6, 9184.0), (-7024.6, 9150.0)))
+
+
+CHURCH_GATE = -6.5          # along its front, from the model's middle
+PARK = (-7046.0, 8892.0, -6902.0, 9030.0)
+DIRT, OUTFIELD, SAND = "Color(0.52, 0.4, 0.27, 1)", "Color(0.37, 0.49, 0.26, 1)", "Color(0.66, 0.6, 0.45, 1)"
+
+
+def park(S):
+    """Viaduct Park, the city's: a ballfield the school uses on weekdays, swings by the shops' end, a table each side of them, and the
+    path people take from Hatter Street to Saddler Street and the school."""
+    a, b = (-70, 89), (-69, 89)
+    hx, hz = -7033.0, 8902.0                                # home plate; the field plays south-east
+    lay(S, a, "Outfield", rect(hx, hz, hx + 72, hz + 78), OUTFIELD)
+    lay(S, a, "Infield", rect(hx - 3, hz - 3, hx + 28, hz + 28), DIRT)
+    lay(S, a, "InfieldGrass", rect(hx + 3, hz + 3, hx + 21, hz + 21), OUTFIELD)
+    for name, r in (("Path", (-7050.0, 8872.0, -6943.0, 8874.4)), ("PathDown", (-6945.4, 8874.4, -6943.0, 9039.0)), ("PathSwings", (-6943.0, 8908.0, -6932.0, 8910.0)), ("PathIn", (-7052.4, 8869.6, -7050.0, 8874.4))):
+        lay(S, (math.floor(r[0] / CELL + .5), math.floor(r[1] / CELL + .5)), name, rect(*r), PATH)
+    lay(S, b, "Swings", rect(-6932.0, 8901.0, -6917.0, 8913.0), SAND)
+    for k, name, what, x, z, deg, who in ((a, "Backstop", "backstop", hx - 3.4, hz - 3.4, 45.0, None), (a, "Bleachers", "bleachers", hx - 7.6, hz + 17.0, 90.0, None),
+                                          (b, "Playground", "swings", -6924.4, 8907.2, 4.0, "the city"), (b, "Table1", "table", -6927.0, 8918.5, 21.0, None), (b, "Table2", "table", -6937.4, 8898.0, 84.0, None)):
+        S[k]["models"].append((name, STAND[what], x, z, deg, who))
+    S[a]["lamps"].append((-7012.0, 8870.8, 0.0))
+    S[b]["lamps"] += [(-6946.8, 8896.0, 90.0)]
 
 
 # Ground people rent by the strip, inside the blocks: (its box, the track to it from the street, where its shed stands)
@@ -669,9 +753,9 @@ def fields(k, s):
     x0, z0 = k[0] * CELL - 50, k[1] * CELL - 50
     if k in PIECES["fair"]:
         return fair_trees(k)
-    at = sides(k)
+    at = sides(k) or k in PIECES["west"]
     if at:                                                  # inside the blocks: old trees where nothing else is, a few to a square
-        solid = [quad(m[1], *m[2:5]) for m in s["models"]] + [r for _, r, _ in s["paint"]] + [g for _, g in ground_of(PAVE)] + [rect(x0, 9540, x0 + 100, 9562), rect(-6462, z0, -6438, z0 + 100)]
+        solid = [quad(m[1], *m[2:5]) for m in s["models"]] + [r for _, r, _ in s["paint"]] + [g for _, g in ground_of(PAVE)] + [rect(x0, 9540, x0 + 100, 9562), rect(-6462, z0, -6438, z0 + 100)] + [w for run in LANES.values() for w in strip(run, 9.0)]
         spots = [rect(x0 + 3 + 16 * a, z0 + 3 + 14 * b, x0 + 16 + 16 * a, z0 + 14 + 14 * b) for a in range(6) for b in range(7)]
         free = [t for t in spots if not any(meet(t, q, 0) for q in solid)]
         rnd = random.Random("trees %d %d" % k)
@@ -735,8 +819,8 @@ def cells():
     return [{"at": list(k), "block": "base:" + name_of(k)} for k in SQUARES if os.path.exists(os.path.join(OUT, name_of(k) + ".tscn"))]
 
 
-# Painted, and dark at night by right: nobody is in a shed or a garage, and bays are paint on the ground.
-NO_WINDOWS = ("kit_shed_", "kit_garage_", "kit_bay_row")
+# Painted, and dark at night by right: nobody is in a shed or a garage, bays are paint on the ground, and a park's things have no windows.
+NO_WINDOWS = ("kit_shed_", "kit_garage_", "kit_bay_row", "oxgate_ballfield_", "oxgate_playground_", "oxgate_picnic_table_")
 
 
 def check():
@@ -777,7 +861,7 @@ def check():
         # the drives, the lot and the ways to the doors are clear
         for pn, r, _ in s["paint"]:
             if pn.startswith(("Drive", "Walk", "Lot", "Loading", "Track")):
-                bad += ["%s %s stands on %s" % (nm, n, pn) for n, g, q in quads if g not in (STAND["bays"], STAND["school"]) and meet(q, r, 0.3)]
+                bad += ["%s %s stands on %s" % (nm, n, pn) for n, g, q in quads if g not in (STAND["bays"], STAND["school"], STAND["church"]) and meet(q, r, 0.3)]
         carq = [[(c[0] + a, c[1] + b) for a, b in (turned(*p, c[2]) for p in ((-1.0, -2.4), (1.0, -2.4), (1.0, 2.4), (-1.0, 2.4)))] for c in s["cars"]]
         bad += ["%s car %d stands on the pavement of %s" % (nm, n + 1, w) for n, c in enumerate(carq) for w, g in ground_of(PAVE) if meet(c, g)]
         bad += ["%s %s stands on the pavement of %s" % (nm, n, w) for n, g, q in quads for w, p in ground_of(PAVE) if meet(q, p)]
@@ -822,7 +906,7 @@ def check():
     for key, r in rows.items():                             # nothing mirrored or evenly spaced along a row
         r.sort()
         r = [(x if abs(r[-1][0] - r[0][0]) > 1 else z, z, g, who) for x, z, g, who in r]
-        bad += ["twins next door at x %.0f in row %s: %s, %s" % (a[0], key[0], a[2], a[3]) for a, b in zip(r, r[1:]) if a[2] == b[2] and "duplex" not in a[2] or a[3] == b[3]]
+        bad += ["twins next door at x %.0f in row %s: %s, %s" % (a[0], key[0], a[2], a[3]) for a, b in zip(r, r[1:]) if a[2] == b[2] and "duplex" not in a[2] and "fourplex" not in a[2] or a[3] == b[3]]
         gaps = [round(b[0] - a[0], 1) for a, b in zip(r, r[1:])]
         if len(gaps) > 4 and max(gaps) - min(gaps) < 4:
             bad.append("row %s is evenly spaced: %s" % (key[0], gaps))
@@ -831,7 +915,7 @@ def check():
     if laid:                                                # the lane leaves a place of Bottom Road and ends on a place of the oval; both are on the map
         road = next(w for w in whole["ways"] if w["name"] == "row_6_1")["run"]
         for w in laid[2:]:                                  # each lane starts on a road, and ends on one or on its turning ground
-            others = [p[:2] for o in whole["ways"] if o["name"] != w["name"] for p in o["run"]]
+            others = [p[:2] for o in whole["ways"] if o["name"] != w["name"] for p in o["run"]] + [e for _, u, v in streets() for e in (u, v)]
             off = [min(math.dist(e, p) for p in others) for e in (w["run"][0], w["run"][-1])]
             if off[0] > 1.0 or off[1] > 1.0 and not any(n == "TurnRound" and r[0][0] < w["run"][-1][0] < r[2][0] and r[0][1] < w["run"][-1][1] < r[2][1] for t in S.values() for n, r, _ in t["paint"]):
                 bad.append("%s stops in the grass: %.1f m from a road at its start, %.1f m at its end" % (w["name"], *off))

@@ -11,7 +11,7 @@ title = "Heron Lane, Oxgate's south side"
 ground_color = Color(0.36, 0.42, 0.27, 1)
 more = {"roads": false, "pavement_ring": false, "land_ground": true, "paint_reach": 50, "scatter": []}
 metadata/walks = [["Home1", -8.91, 31.92, -38.92, 29.74]]
-metadata/ways_out = [["Drive1", -4.23, -2.06, -45.82, -5.09], ["Heron Lane east's end", -48.86, -36.05, -50.0, -50.0]]
+metadata/ways_out = [["Drive1", -4.23, -2.06, -45.82, -5.09], ["Heron Lane south's end", -48.86, -36.05, -50.0, -50.0]]
 metadata/_about = "A square of Oxgate's south side (docs/towns/oxgate_town.md). Written by tools/make_oxgate_south.py: do not edit by hand."
 
 [node name="Paint" type="Node3D" parent="."]
