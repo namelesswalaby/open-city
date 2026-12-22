@@ -1,93 +1,47 @@
 {
+  "bytes": 435520,
+  "triangles_drawn": 1490,
+  "surfaces_drawn": 3,
+  "triangles_solid": 948,
+  "vertices_drawn": 2964,
+  "images": [
+    {
+      "size": [
+        1024,
+        1088
+      ],
+      "png_bytes": 252399,
+      "video_memory_rgba8_kb": 5803,
+      "video_memory_bc1_kb": 725
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ],
+    "wall": [
+      0.791,
+      0.716,
+      0.552
+    ]
+  },
   "model": "oxgate_boat_caravan_sales",
   "file": "mods/base/models/oxgate_boat_caravan_sales.glb",
-  "bytes": 205540,
   "blender": "5.3.0",
-  "built": "2026-12-22",
-  "build_seconds": 0.16,
-  "triangles": 3564,
+  "notes": "Oxgate's boat and caravan lot, 1971: 15.8 x 16.8 m of gravel, a shop under a roof tipped up to 4.5 m with its sign to 5.3 m, an open rigging bay, a runabout and a skiff on trailers, and two lived-in caravans behind with an awning and a table. Step free: a front door 1.45 x 2.30 m and a back door 1.20 x 2.20 m. The caravans are shut. One image, 1024 across, painted by the script; the ribbed walls are the role `wall`, for the game to tint. The shop's room is a part of its own, `inside`.",
   "size_m": [
     15.82,
     16.8,
-    5.7
+    5.29
   ],
-  "roles": [
-    "alum_skiff",
-    "awning_stripe",
-    "bunting_gold",
-    "caravan_gold",
-    "caravan_mint",
-    "cedar_trim",
-    "concrete",
-    "floor_wood",
-    "glass",
-    "glass_warm",
-    "gravel",
-    "hull_white",
-    "navy_hull",
-    "outboard_red",
-    "plaster",
-    "propane_white",
-    "roof_tin",
-    "siding_cream",
-    "sign_panel",
-    "steel",
-    "steel_dark",
-    "teal_marine",
-    "tyre"
-  ],
-  "notes": "Oxgate highway boat and caravan sales lot (oxgate_boat_caravan_sales, asymmetrical 16.4 x 18.2 m compound, +Z highway front): cream-and-teal marine sales shop with forward-cantilevered shed roof, blank sign_panel, pennant bunting line, and lower open-front outboard rigging bay; two distinct boats on trailers on the east display gravel (fiberglass runabout and aluminum river skiff); and two lived-in family travel caravans behind on cinderblock jacks with propane tanks, patio awning, steps, warm windows, and picnic table. Step-free walkable office with open front and rear doors. Solid collider: solid-colonly.",
-  "markers": [],
-  "parts": [
-    {
-      "name": "oxgate_boat_caravan_sales",
-      "hangs_from": null,
-      "joint_m": [
-        0,
-        0,
-        0
-      ],
-      "lean_deg": 0.0,
-      "triangles": 2424,
-      "roles": [
-        "concrete",
-        "gravel",
-        "floor_wood",
-        "plaster",
-        "siding_cream",
-        "glass",
-        "teal_marine",
-        "cedar_trim",
-        "sign_panel",
-        "roof_tin",
-        "navy_hull",
-        "steel_dark",
-        "outboard_red",
-        "steel",
-        "bunting_gold",
-        "awning_stripe",
-        "tyre",
-        "hull_white",
-        "alum_skiff",
-        "caravan_gold",
-        "propane_white",
-        "glass_warm",
-        "caravan_mint"
-      ]
-    },
-    {
-      "name": "solid-colonly",
-      "hangs_from": null,
-      "joint_m": [
-        0,
-        0,
-        0
-      ],
-      "lean_deg": 0.0,
-      "triangles": 1140,
-      "roles": [
-        "cedar_trim"
-      ]
-    }
-  ]
+  "triangles_outside": 1330,
+  "triangles_inside": 160
 }
