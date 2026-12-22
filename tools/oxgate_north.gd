@@ -15,12 +15,15 @@ extends "res://tools/oxgate_main.gd"
 ## (from tools/make_oxgate_north.py --arms: every crossing, corner and end of the plan's streets, with the roads the map has)
 const ARMS := {Vector2i(-80, 66): 3, Vector2i(-80, 68): 3, Vector2i(-80, 70): 3, Vector2i(-78, 64): 3, Vector2i(-78, 65): 3, Vector2i(-78, 66): 4, Vector2i(-78, 68): 4, Vector2i(-78, 69): 3, Vector2i(-78, 70): 3, Vector2i(-77, 64): 3, Vector2i(-77, 65): 4, Vector2i(-77, 66): 3, Vector2i(-76, 66): 3, Vector2i(-76, 67): 3, Vector2i(-76, 68): 3, Vector2i(-76, 69): 4, Vector2i(-76, 70): 3, Vector2i(-75, 64): 3, Vector2i(-75, 65): 3, Vector2i(-74, 64): 3, Vector2i(-74, 65): 4, Vector2i(-74, 66): 3, Vector2i(-74, 67): 4, Vector2i(-74, 69): 4, Vector2i(-74, 70): 3, Vector2i(-74, 71): 1, Vector2i(-73, 64): 3, Vector2i(-73, 65): 4, Vector2i(-73, 67): 3, Vector2i(-73, 69): 3, Vector2i(-71, 64): 3, Vector2i(-71, 65): 4, Vector2i(-71, 69): 4, Vector2i(-69, 64): 3, Vector2i(-69, 65): 2}
 const WALLS := {"ChurchHall": 16.4, "Grocer": 8.0, "Barber": 7.0, "Cobbler": 6.0, "Tavern": 5.0, "WarpBar": 5.0, "HousingOffice": 7.0,
-	"OldMill": 15.0, "OldHospital": 18.0, "WeftFlats": 6.0, "BeamerFlats": 6.0, "SpindleFlats": 6.0}       # from a shop's middle to its front wall
+	"OldMill": 15.0, "MillSchool": 14.0, "OldHospital": 18.0, "WeftFlats": 6.0, "BeamerFlats": 6.0, "SpindleFlats": 6.0}       # from a shop's middle to its front wall
 ## A door in a corner, not in the front: the way in, place by place, in the shop's own metres (the grocer's is cut across his
 ## corner; a bar's faces the side, back in a porch).
 const NightGlass := preload("res://core/blocks/night_glass.gd")
+## The mill, the hospital and the school are here too: a tower stands before the wall, and the hospital's two halves meet at the
+## very middle of its door, where a ray falls between them and a body does not (its steps are 0.18 m).
 const CORNER_DOOR := {"Grocer": [[-9.9, 7.9], [-6.1, 4.1]], "Tavern": [[-7.6, 7.1], [-3.8, 3.3]],
-	"WarpBar": [[4.7, 7.0], [4.7, 3.85], [2.4, 3.85]], "ChurchHall": [[-6.2, 21.0], [-6.2, 17.4], [-6.2, 10.0]]}      # (from the pavement, through the porch, into the lobby)
+	"WarpBar": [[4.7, 7.0], [4.7, 3.85], [2.4, 3.85]], "OldMill": [[23.0, 17.0], [23.0, 9.5]], "OldHospital": [[0.3, 21.0], [0.3, 12.0]], "MillSchool": [[-7.0, 15.5], [-7.0, 8.0]],
+	"ChurchHall": [[-6.2, 21.0], [-6.2, 17.4], [-6.2, 10.0]]}      # (from the pavement, through the porch, into the lobby)
 
 const SIDE_DOOR := {"Tavern": [[-8.6, 0.6], [-5.8, 0.6]]}      # the flat over the bar has its own, on Corner Street
 

@@ -19,6 +19,10 @@ the Beepis housing office, and the homes along the west mile road as far as Coop
 Piece 4, over the mile road: Mill Street's north end and Plover Street round Mill Park (a ballfield, a shelter, a playground)
 and Mill School, whose buses turn in off Plover Street and whose yard is behind it.
 
+Piece 5, the rest of the straight streets over the mile road and east of Thrush Street: Finch, Reed, Wren and Wicket Streets, the
+ends of Heron, Carder, Thrush and Corner Streets, and the west mile road's homes as far as Finch Street. Six of them stop in the
+fields, as the plan has them.
+
 Lots for a row of five stay grass until that model is painted (WAIT).
 
 The farm road (farm_town_link in tools/make_region.py) crossed Station Street where the squares have no corner, so the
@@ -63,8 +67,12 @@ PIECES = {
                    + [(i, 69) for i in range(-81, -71)] + [(i, 70) for i in range(-80, -73)]},
     4: {"streets": {"Mill Street": [[-74, 61], [-74, 71]], "Plover Street": [[-74, 61], [-70, 61], [-70, 64]]},
         "squares": [(i, 60) for i in range(-74, -70)] + [(i, j) for j in (61, 62, 63) for i in range(-75, -69)]},
+    5: {"streets": {"Finch Street": [[-80, 62], [-74, 62]], "Reed Street": [[-79, 61], [-77, 61]], "Wren Street": [[-70, 61], [-65, 61]], "Wicket Street": [[-67, 61], [-67, 65]],
+                    "Heron Street": [[-75, 61], [-75, 65]], "Carder Street": [[-77, 59], [-77, 66]], "Thrush Street": [[-69, 59], [-69, 65]], "Corner Street": [[-78, 65], [-65, 65]]},
+        "squares": [(-81, j) for j in (61, 62, 63)] + [(i, j) for j in (61, 62, 63) for i in range(-80, -75)] + [(-79, 60), (-78, 60), (-77, 60), (-78, 59), (-77, 59)]
+                   + [(-70, 59), (-69, 59)] + [(i, 60) for i in range(-70, -65)] + [(i, j) for j in (61, 62, 63, 64, 65) for i in range(-69, -65)]},
 }
-DEAD_ENDS = [(-7450.0, 7050.0)]                             # where the plan stops a street on purpose
+DEAD_ENDS = [(-7450.0, 7050.0), (-7950.0, 6050.0), (-7750.0, 5850.0), (-7550.0, 6050.0), (-6950.0, 5850.0), (-6550.0, 6050.0), (-6550.0, 6450.0)]                             # where the plan stops a street on purpose
 BUILT = 3                                                   # the pieces that are in the game; --pieces=N to look at more or fewer
 ONLY = next((int(a.split("=", 1)[1]) for a in sys.argv[1:] if a.startswith("--pieces=")), BUILT)
 PIECES = {n: p for n, p in PIECES.items() if n <= ONLY}
