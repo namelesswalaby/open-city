@@ -4,20 +4,26 @@ walaby, 2026-12-21: "I said lets prepare oxgate as a vertical slice literally tw
 
 `python tools/plan_oxgate_slice.py --draw` draws it and checks it (`PLAN_SLICE: PASS`).
 
+![The whole stretch](../../art/map/oxgate_slice_map.png)
+
 ## 1. The highway strip
 
 ![The strip](../../art/map/oxgate_slice_strip.png)
 
-Five lanes with a flush turning lane, lights hung over the road, Oxgate Motors and Gully's lit after dark. The buildings and lots are in the game now. The corner's own drawing, with cars and a bus turning, is [here](../../art/map/oxgate_corner_b.png).
+Five lanes with a flush turning lane, lights hung over the road, Oxgate Motors and Gully's lit after dark. The buildings and lots are in the game now. The four lots at Main are entered from the side streets, so a turning car never stops the highway at its lights. The corner's own drawing, with cars and a bus turning, is [here](../../art/map/oxgate_corner_b.png).
 
 ## 2. Main Street
 
-**150 fronts.** Every one has a door you walk in by. 145 are open for business, 5 are to let, and 45 have something to do inside. [The full list](oxgate_slice_fronts.md) has each one's number, name, trade, hours and building.
+**150 fronts on Main, and 47 more on the streets behind it.** Every one has a door you walk in by. On Main 145 are open for business, 5 are to let, and 45 have something to do inside. [The full list](oxgate_slice_fronts.md) has each one's number, name, trade, hours and building.
 
 ![Sheet 1](../../art/map/oxgate_slice_main_1.png)
 ![Sheet 2](../../art/map/oxgate_slice_main_2.png)
 ![Sheet 3](../../art/map/oxgate_slice_main_3.png)
 ![Sheet 4](../../art/map/oxgate_slice_main_4.png)
+
+![The back streets](../../art/map/oxgate_slice_back.png)
+
+**The back streets.** Cherry and Court run a block either side of Main. The shops there are the ones the town needs and Main's rents push out: a butcher, a piano tuner, the Beepis union hall, a diner for the second shift, a free kitchen. Six face the courthouse green and live off it: suits by the hour, a sketch artist, character witnesses.
 
 **The street**: 14 m between kerbs, a lane each way, parking both sides, no raised middle. Lights at the highway, College Avenue, Mill, Fourth, Second and Water Street. 45 lamps, 116 trees in pits at the kerb, 16 hydrants, 8 bus stops. 218 parking bays, with at most 72 cars stood in them: about 900 parked cars once brought the crossroads to 11 frames a second.
 
@@ -27,23 +33,41 @@ Five lanes with a flush turning lane, lights hung over the road, Oxgate Motors a
 
 ![The parking lots from above](../../art/map/oxgate_slice_lots.png)
 
-Eight lots, 665 spaces, each on the back street behind the shops with its way in from the side street. None is on Main and none faces the green, as he signed downtown. No shop door is more than 202 m on foot from one.
+Ten lots, 1,077 spaces, each entered from a side street. None is on Main and none faces the green, as he signed downtown. No shop door is more than 202 m on foot from one, and every place that draws a crowd has its own.
 
 | Lot | Spaces | Accessible | Who parks there | |
 |---|---|---|---|---|
-| Second Street | 92 | 4 | public, paid; the theatre's crowd at night | signed |
-| Market | 92 | 4 | public, paid; wedding guests at Mendez Hall | signed |
+| Second Street | 92 | 4 | anyone; the theatre's crowd at night | signed |
+| Market | 92 | 4 | anyone; wedding guests at Mendez Hall | signed |
 | Fifth Street Building | 92 | 4 | its tenants by day, anyone after six | signed |
-| Mill Street | 84 | 4 | public; shift change | signed, 8 m shorter |
+| County | 92 | 4 | jurors, court staff, jail visitors; the church on Sundays | signed |
+| Arena | 320 | 8 | a game or a concert; empty otherwise | signed |
+| Mill Street | 84 | 4 | anyone; shift change at Beepis | signed, 8 m shorter |
 | Grocery | 29 | 2 | the grocery's customers | signed, 8 m shorter |
-| College Avenue | 92 | 4 | public, paid; tows at midnight | new |
-| Permit | 92 | 4 | students with a permit, and their visitors | new |
-| Strip | 92 | 4 | free; the shops at the highway end | new |
+| College Avenue | 92 | 4 | anyone; students, mostly | new |
+| Eighth Street | 92 | 4 | students, and their visitors | new |
+| Eleventh Street | 92 | 4 | the shops at the highway end | new |
 
-- **Apartments** have a row of 25 spaces each off the alley, 100 in all. The big old houses have their carriage houses.
+- **Apartments** have a row of 25 spaces each off the alley, 100 in all. The big old houses have their carriage houses; the duplexes and fourplexes have spaces off the alley.
 - **By the highway**, the strip's own lots are in the game now.
-- **Cars**: at most 119 stand in the eight lots, so they look used without filling up. More would slow the game.
-- Lamps and pay stations are already made. Accessible spaces follow the [2010 ADA Standards](https://archive.ada.gov/regs2010/2010ADAStandards/2010ADAStandards.pdf), table 208.2.
+- **Cars**: at most 151 stand in the ten lots, so they look used without filling up. More would slow the game.
+- The lamps are already made. Accessible spaces follow the [2010 ADA Standards](https://archive.ada.gov/regs2010/2010ADAStandards/2010ADAStandards.pdf), table 208.2.
+
+**The courthouse.** walaby, 2026-12-22: "you're still overlooking oh idk courthouse parking".
+
+![The courthouse and what faces it](../../art/map/oxgate_slice_court.png)
+
+- Sixteen head-in bays on the green's side of Court Street, two of them accessible and one the sheriff's. Thirty more at the kerbs of Fourth and Fifth. Then the county lot, 131 m from the steps.
+- You walk in by a door on any of its four sides, through to the rotunda under the clock tower, past the clerk's counters.
+- Across Court Street are the county building, whose lobby you can walk into, and the jail behind it, which is shut. Prisoners come and go by a garage door on the alley.
+- Next to that is the police station, the one the game already has, with its yard and patrol cars.
+- A hot dog cart stands by the steps from eleven to two, when the court lets out for lunch.
+
+**The railroad.** A freight train comes up from the south, stops at the signal tower's red light with its cars across Main, waits 75 seconds, and goes on. Later it comes back the same way, because the line north isn't laid until a later stretch. The crossing has gates, flashing lights and a bell. Cars and people wait, or a player doesn't. The track crosses one farm road south of town, and that crossing gets gates too.
+
+**The bus** runs Main from end to end and stops eight times. At the river it goes round by Water, Court and First. At the highway it goes round by University Avenue and Twelfth.
+
+**Beside Main.** Three big buildings stand just off it and are seen from it, so they are built with it: Old Main at the head of College Avenue, the arena with its plaza and lot, and the county building. All three are made, and you can walk into each. Past Cherry, University Avenue and Court Street it is open ground until later stretches.
 
 **Who owns what.** walaby, 2026-12-22: "its not uncommon for a bank to own a building and only take a floor or two then rent the rest out."
 
@@ -79,10 +103,10 @@ The apartment buildings' stair halls are open; the homes above are shut. Mendez 
 
 | | Places | In the game today |
 |---|---|---|
-| Order, sit, eat | 19 | at Gully's only; the script is made to serve any diner |
-| Try on clothes | 9 | at home, by the wardrobe; a fitting room uses the same thing |
+| Order, sit, eat | 26, and the hot dog cart | at Gully's only; the script is made to serve any diner |
+| Try on clothes | 10 | at home, by the wardrobe; a fitting room uses the same thing |
 | Change your hair | 2 | the same |
-| Drink at a bar | 10 | pubs have hours and people, but sell nothing; the drink is new |
+| Drink at a bar | 12 | pubs have hours and people, but sell nothing; the drink is new |
 | The bank | 1 | yes, in another building: an account, or a hold-up |
 | A film, an arcade cabinet, a guitar to play, the factory museum | 4 | new, one each |
 
@@ -92,32 +116,35 @@ The apartment buildings' stair halls are open; the homes above are shut. Mendez 
 |---|---|
 | 5 in the morning | Two bakers and the bait shop are lit. Men wait outside Day Labor |
 | 8 | Shutters go up. The Beepis shift ends and Mill Street Doughnuts fills. Students cross at College Avenue |
-| Noon | The courthouse empties onto the green and into the Courthouse Cafe |
+| Noon | The courthouse empties onto the green, into the Courthouse Cafe and the Hung Jury, and round the hot dog cart |
 | 3 | School is out: the arcade, the skate shop, the candy counter |
 | 6 | The shops shut. The first show at the Oxgate. Bands carry amps into the Rehearsal Rooms |
 | 10 at night | 42 places are open, at least one in every block |
 | 11 | The taverns shut. Bail Bonds, the copy shop and Donut Robot never shut |
 | When a train stops | Everyone waits. The Red Signal is half-price until it moves, and Crossing Coffee sells through a window |
-| In rain | People go in at the doors, and the bandstand and the bridge keep them dry |
+| In rain | People go in at the doors, and the bandshell and the bridge keep them dry |
 
 ## 3. The river at Main
 
 ![The river at Main](../../art/map/oxgate_slice_river.png)
 
-The town stays up at 29 m and the river is 28 m below it. The park is cut out of the gorge's side: 80 m of flat ground by the water, 760 m long. Two roads run down to it, one each way from Main, so you can drive down one and up the other. A stair of 158 steps comes straight down beside the bridge. A lift goes from the bridge's pavement to the same place, for anyone who can't take the stair. There is a boat ramp, a river walk that steps round one of the bridge's piers, a bandshell and a picnic shelter.
+The town stays up at 29 m and the river is 28 m below it. The park is cut out of the gorge's side: 80 m of flat ground by the water, 760 m long. Two roads run down to it, one each way from Main, so you can drive down one and up the other. A stair of 158 steps comes straight down beside the bridge. A lift goes from the bridge's pavement to the same place, for anyone who can't take the stair. There is a boat ramp, a river walk that steps round one of the bridge's piers, a bandshell and a picnic shelter. Two motorboats are tied to the dock, there to take. Lamps line the walk and the bridge, and 18 cars and 7 boat trailers can park on the landing. Water Street has a walk along the top with a rail, benches and the view.
+
+**Over the bridge** the road goes on to the farms, as it does now. Seven houses at the town's west edge stand today where Main's first two blocks go. They move across the river and stand along that road, with the town limit sign.
 
 ## What has to be made
 
 | | Made of | Who | Commits |
 |---|---|---|---|
-| **A. The strip** | the road from Elm to Court with the look of item 787; the corner and its lights; Motors' and Gully's fronts and driveways (788); traffic's turns (782, 783) | PC the first two, Macs the others | 4 |
-| **B. Models** | three wide shop fronts, two narrow, the two corners the other way round, and the fourplex | PC | 8 |
-| **C. Main Street** | 15 blocks, both sides at once, from the highway to the river, each with the parking behind it | PC | 15 |
-| **D. Inside** | hours for the new trades, meals anywhere, clothes and hair in a shop, a drink, the bank, the four new things, and the office lobbies' boards and elevators | Macs | 10 |
-| **E. The river** | the gorge, the bridge, the park and its bank, the two roads, the stair and the ramp, the lift, the planting and buildings, boats | PC, Macs the boats and the lift | 8 |
-| **F. The whole route** | driven and walked on a wet night, filmed, and put right | everyone | 1 |
+| **A. The strip** | the road from Elm to Court with the look of item 787; the corner and its lights; Motors' and Gully's fronts and driveways (788); the side-street driveways; traffic's turns (782, 783) | PC the first, Macs the turns | 5 |
+| **B. Models** | five shop fronts, the two corners the other way round, the fourplex; the track with its gates, lights and bell; the engine and freight cars; the hot dog cart | PC | 12 |
+| **C. Main Street** | 15 blocks, both sides at once, from the highway to the river, each with the shops, homes or parking behind it; then the county building with the police station, the arena, and Old Main | PC | 18 |
+| **D. Inside** | hours for the new trades, meals anywhere, clothes and hair in a shop, a drink, the bank, the four new things, the office lobbies' boards and elevators; the bus's route | Macs | 11 |
+| **E. The river** | the gorge, the bridge, the park and its bank, the two roads, the stair and the ramp, the lift, the planting and buildings, boats; the seven houses moved over | PC, Macs the boats and the lift | 9 |
+| **F. The railroad** | the track from the map's south edge, and its two crossings; the freight train and its stop; cars and people waiting at the gates | PC the track, Macs the rest | 3 |
+| **G. The whole route** | driven and walked on a wet night, filmed, and put right | everyone | 1 |
 
-**46 commits.** A comes first. Then the first block of C, on its own, by the highway: its 16 fronts can all be built from models we have now (Codex found this). Its frame time is measured on a wet night and its picture shown before a second is started. After that B, C, D and E can run at once, since none touches another's files.
+**59 commits.** A comes first. Then the first block of C, on its own, by the highway: its 16 fronts can all be built from models we have now (Codex found this). Its frame time is measured on a wet night and its picture shown before a second is started. After that B, C, D, E and F can run at once, since none touches another's files.
 
 Everything else on the street exists: the theatre, the ten-floor bank, Beepis's offices, the courthouse, the point building, the office block, the houses and apartments, the signal tower, the bandshell, the shelter and the boat ramp.
 
@@ -131,6 +158,8 @@ Everything else on the street exists: the theatre, the ten-floor bank, Beepis's 
 - **The shops west of the green** had three doors facing it at Main's end. One corner shop stands there now, with its door on the corner.
 - **One lot of the big old houses' third block** is a fourplex and one a duplex. The signed drawing has a big house on each.
 - **The north side facing the courthouse** has one office block where the signed drawing has small shops. Bramwell Feed & Seed and Flags & Trophies went to make room; the farm co-op's store off Market Road already sells feed.
+- **The back streets' shops** are counted and sized as the models allow: 47 where the drawing had about 45, three to a side facing the green.
+- **Seven houses built this month at the west edge** move over the river. The signed plan runs Main through where they stand.
 - **Three parking lots are new.** The one at College Avenue takes the place of six houses let to students; the other two are on land no drawing covered.
 - **Two signed lots by the railroad are 8 m shorter.** The railroad has moved since that drawing, and one lot ran onto it.
 - **Three blocks of homes** south of Main, between the big old houses and the highway, were on no drawing. So was the yard by the railroad with the signal tower.
@@ -142,9 +171,9 @@ Everything else on the street exists: the theatre, the ten-floor bank, Beepis's 
 - Cutting the park needs finer ground than the map's 100 m squares. The game's earthworks do that elsewhere; it has not been tried here, 28 m deep.
 - With only this piece dug, the river is a still pool, closed at both ends, until the rest of it is dug.
 - Whether the shutters and shopkeepers of today's shops work on these buildings without changes.
-- No lift in the game carries people yet. Until this one works, the only way down without steps is the road, which is steep for a wheelchair.
+- The lift. The game has one that carries people, at the South Ditch station, on a timetable. This one is 26 m, taller than that, and has not been tried.
 - The duplex was made for a newer town. Whether it looks right among old houses has to be seen.
-- What the parked cars in the lots cost to draw. Nor whether 665 spaces is the right number for this many shops: it was set by the walk, not by counting customers.
-- The backs of the blocks follow the signed drawings and have no names yet.
+- What the parked cars in the lots cost to draw. Nor whether 1,077 spaces is the right number for this many shops: it was set by the walk, not by counting customers.
+- Cars stopping for a train is new to the game's traffic. So is a train on open ground that players can walk onto: the metro runs on its own track.
 - The clearances for hydrants, bus stops and crossings are this plan's, not read from a code.
 - The names are proposals.

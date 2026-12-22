@@ -79305,7 +79305,41 @@ walaby: "really bud no parking lots". He was right: the signed downtown has them
 
 - walaby's word before anything is built. Then the strip.
 
+## Windows 647 (2026-12-22 00:52): Oxgate's slice, gone through place by place: the courthouse, the back streets, the railroad, and the houses in the way
+
+*Written by Claude, on the PC.*
+
+walaby, of the plan he had just been shown: "you're still overlooking oh idk courthouse parking", and "like can you actually finish a plan before you show it to me again". So the route was walked on paper against every drawing he signed, and what was missing was drawn. Drawings only: the game is not changed, so the version stays as it is.
+
+**What changed**
+
+- Three new sheets: the whole stretch from above (`art/map/oxgate_slice_map.png`), the courthouse and what faces it (`oxgate_slice_court.png`), and the back streets (`oxgate_slice_back.png`).
+- The courthouse has 16 head-in bays on Court Street, 30 at the kerbs beside the green, and the signed county lot behind the jail. The arena has its signed lot. Ten lots, 1,077 spaces.
+- The signed shops on Cherry and Court Streets, 47 of them, are sized to the models and have names, trades and hours.
+- The railroad crossing has the gates, lights and bell he signed, and there is now a train to stop at it. The signed drawings also had only Main crossing here; the sheet from above wrongly ran Cherry and Court over the track.
+- Seven houses from Windows 382 stand where Main's first two blocks go. They move over the river, along the road to the farms. Nobody had noticed until the whole stretch was on one sheet.
+- Built with Main because they are seen from it: the county building, the police station the game already has, the arena and Old Main.
+- Also drawn: a driveway into every lot on the strip, the bus's route, the dock and its boats, lamps on the walk and the bridge, a hot dog cart by the courthouse at lunch.
+- Put right: the page said no lift in the game carries people. The South Ditch station's does. And lots marked "paid" or "tows at midnight" are plain lots, since nothing in the game pays or tows.
+- 59 commits to build it, where the page said 46.
+
+**Verified**
+
+- `PLAN_SLICE: PASS`, 29 checks. Twenty-seven made faults each fail; nine are new: `court`, `back`, `seen`, `train`, `pads`, `street`, `standing`, `slant`, `landing`. The first `landing` fault passed, because it moved the trailers where nothing stood; it now makes them too long, and fails.
+- Every sheet was looked at.
+
+**Not verified**
+
+- Nothing has been built, driven or seen in the game. The cost of the parked cars, a train and 47 more shops has not been measured.
+- The names are proposals.
+
+**Backlog**
+
+- walaby's word before anything is built. Then the strip.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
+
+- 2026-12-22, after midnight, on the slice's drawings: "it seems like you're still overlooking oh idk courthouse parking", then "like can you actually finish a plan before you show it to me again". And, offered storm drains, dumpsters and power poles: "why the fuck would we need to do storm drains or dumpsters or power poles. are you even aware of the design rules". A plan is walked through and finished before he sees it, and it holds what someone on that street would use or notice.
 
 - 2026-12-22, after midnight, on the slice's drawings: "really bud no parking lots". And on the group talking about a meal at a sandwich shop while the town is still being designed: "we're stil in design planning for oxgate like did you even read what was going on before you talked". Design first; what a player does in one shop waits until there is a street.
 

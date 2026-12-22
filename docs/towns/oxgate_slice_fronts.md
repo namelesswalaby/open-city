@@ -1,4 +1,4 @@
-# Oxgate's slice: every front on Main Street
+# Oxgate's slice: every front on Main, and on the streets behind it
 
 Written by `python tools/plan_oxgate_slice.py --list`; change the table in that script, not this page. From the highway to the river, north side then south in each block. The plan it belongs to is [oxgate_slice.md](oxgate_slice.md). The names are proposals; the families' names come from the list Gemini wrote for the town (2026-12-18).
 
@@ -154,3 +154,57 @@ Written by `python tools/plan_oxgate_slice.py --list`; change the table in that 
 | 138 | Bait & Ice | worms in the fridge | 5 to 13 |  | narrow |
 | 126 | Galloway Boat Supply | props, plugs, fuel cans | 8 to 18 |  | wide |
 | 110 | Water Street Fish Fry | the catch, and what they say is the catch | 11 to 2 | order, sit, eat, as at Gully's | corner |
+
+## The back streets
+
+Written by `--list-back`. Cherry Street's south side, Court Street's north side, and the six that face the courthouse green on Fourth and Fifth.
+
+| No. | Name | What it sells | Open | Something to do | Front |
+|---|---|---|---|---|---|
+| Cherry 676 | Brandt Uniform Laundry | starch, name tags | 5 to 13 |  | wide_e (new) |
+| Cherry 664 | Badge Photos | every Beepis worker, every two years | 8 to 18 |  | wide_d (new) |
+| Cherry 656 | Goggles & Gloves | for the works | 8 to 18 |  | narrow_b |
+| Cherry 650 | Resumes | written, improved, invented | 8 to 18 |  | narrow |
+| Cherry 638 | Office Chairs | used by one careful department | 8 to 18 |  | wide_c (new) |
+| Cherry 626 | Dented Box | Beepis cereal nobody else would sell | 8 to 18 |  | wide_b |
+| Cherry 610 | Second Shift Diner | breakfast at any hour | all hours | order, sit, eat, as at Gully's | corner |
+| Cherry 476 | Dispute-A-Ticket | parking fines, argued by a robot | 8 to 18 |  | wide |
+| Cherry 464 | Pinochle Club | cards, opinions on the council | 8 to 18 |  | wide_e (new) |
+| Cherry 456 | Safes Opened | and sold | 8 to 18 |  | narrow_f (new) |
+| Cherry 444 | City Lunch | the mayor has a stool | 7 to 21 | order, sit, eat, as at Gully's | wide_d (new) |
+| Cherry 438 | Zoning Consultant | he wrote the rules | 8 to 18 |  | narrow_e (new) |
+| Cherry 426 | Abernathy Blueprints | plans copied while you wait | 8 to 18 |  | wide_c (new) |
+| Cherry 410 | Permit Runners | they stand in line at city hall for you | 9 to 17 |  | corner_b |
+| Cherry 372 | Cherry Street Billiards | six tables, one of them level | 11 to 2 | a drink at the bar | corner |
+| Cherry 364 | Typewriter Hospital | typewriters | 8 to 18 |  | narrow_d |
+| Cherry 352 | Beepis Union Hall | coffee, grievances | 8 to 18 |  | wide_b |
+| Cherry 344 | Shutter & Lens | cameras, film | 8 to 18 |  | narrow_c |
+| Cherry 332 | Second Street Lockers | storage by the month | all hours |  | wide |
+| Cherry 326 | Piano Tuner | by appointment, but the door is open | 8 to 18 |  | narrow_b |
+| Cherry 310 | Stage Door Grill | opens when the show lets out | 11 to 2 | order, sit, eat, as at Gully's | corner_b |
+| Cherry 126 | Nets & Trampolines | mended, both | 8 to 18 |  | narrow |
+| Cherry 110 | Riverside Rooms | rooms by the week | all hours |  | corner |
+| Court 675 | Boots & Belts | for the police, across the street | 8 to 18 |  | corner_b |
+| Court 451 | Paralegals | half the price | 8 to 18 |  | narrow_d |
+| Court 439 | Process Servers | they will find you | 8 to 18 |  | wide_c (new) |
+| Court 427 | Court Dates | a dating agency that gets the wrong calls | 8 to 18 |  | wide_b |
+| Court 411 | Reasonable Doubt | a law office; first hour free | 8 to 18 |  | corner |
+| Court 373 | Third & Court | a tavern for the late shift's morning | all hours | a drink at the bar | corner_b |
+| Court 365 | Buttons | one of anything | 8 to 18 |  | narrow_c |
+| Court 353 | Foam & Batting | cushions cut to fit | 8 to 18 |  | wide |
+| Court 345 | Chess Repair | lost pieces matched | 8 to 18 |  | narrow_b |
+| Court 333 | Wedding Cakes | and the ones nobody picked up | 8 to 18 |  | wide_e (new) |
+| Court 327 | Egg Store | eggs | 5 to 13 |  | narrow |
+| Court 311 | Pawlak Butcher | meat, soup bones | 8 to 18 |  | corner |
+| Court 177 | Quilts | made, mended, judged | 8 to 18 |  | wide_d (new) |
+| Court 165 | Supper At Five | a free kitchen; everyone sits down | 7 to 21 | order, sit, eat, as at Gully's | wide_c (new) |
+| Court 153 | Secondhand Canoes | patched | 8 to 18 |  | wide_b |
+| Court 139 | River Smokehouse | smoked fish, picnic tables | 7 to 21 | order, sit, eat, as at Gully's | corner_b |
+| Court 127 | Marten Taxidermy | fish, mostly | 8 to 18 |  | wide |
+| Court 111 | Rope & Chain | by the foot | 8 to 18 |  | corner |
+| Fifth 152 | Green Side Ice Cream | scoops on the square | 11 to 2 | order, sit, eat, as at Gully's | wide |
+| Fifth 164 | Sketch Artist | court drawings, portraits | 8 to 18 |  | wide_b |
+| Fifth 176 | Law Books | and erasers | 8 to 18 |  | wide_c (new) |
+| Fourth 153 | Suits By The Hour | for your hearing | 8 to 18 | try on clothes, as at home | wide |
+| Fourth 165 | The Hung Jury | sandwiches, twelve kinds | 7 to 21 | order, sit, eat, as at Gully's | wide_b |
+| Fourth 177 | Character Witnesses | references written to order | 8 to 18 |  | wide_c (new) |
