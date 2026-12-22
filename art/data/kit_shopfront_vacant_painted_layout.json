@@ -1,0 +1,20 @@
+{"size": [512, 576], "pieces": [
+{"name": "side and back walls brick", "rect": [0, 8, 512, 96], "wrap": true, "metres": [12.8, 2.4]},
+{"name": "front", "rect": [208, 120, 284, 168], "wrap": false, "metres": [7.5, 4.4]},
+{"name": "shop window left", "rect": [8, 120, 108, 168], "wrap": false, "metres": [2.07, 3.39]},
+{"name": "shop window right", "rect": [240, 304, 94, 168], "wrap": false, "metres": [1.79, 3.39]},
+{"name": "shut", "rect": [144, 304, 74, 118], "wrap": false, "metres": [1.44, 2.3]},
+{"name": "door to the stairs", "rect": [136, 120, 52, 168], "wrap": false, "metres": [1.05, 3.39]},
+{"name": "door", "rect": [80, 304, 44, 104], "wrap": false, "metres": [0.96, 2.26]},
+{"name": "ply", "rect": [424, 304, 52, 96], "wrap": false, "metres": [1.22, 2.26]},
+{"name": "up1", "rect": [352, 304, 52, 102], "wrap": false, "metres": [1.12, 2.2]},
+{"name": "up2", "rect": [8, 304, 52, 102], "wrap": false, "metres": [1.12, 2.2]},
+{"name": "cornice", "rect": [112, 488, 284, 28], "wrap": false, "metres": [7.5, 0.72]},
+{"name": "sign band", "rect": [64, 536, 240, 16], "wrap": false, "metres": [7.2, 0.46]},
+{"name": "back window", "rect": [424, 416, 52, 82], "wrap": false, "metres": [1.18, 2.2]},
+{"name": "roof", "rect": [8, 424, 84, 84], "wrap": false, "metres": [6.0, 6.0]},
+{"name": "step", "rect": [416, 520, 56, 36], "wrap": false, "metres": [2.0, 1.25]},
+{"name": "plain stone", "rect": [8, 528, 40, 40], "wrap": false, "metres": [1.0, 1.0]},
+{"name": "plain paint", "rect": [352, 424, 40, 24], "wrap": false, "metres": [1.0, 0.6]},
+{"name": "plain wood", "rect": [320, 536, 28, 28], "wrap": false, "metres": [0.7, 0.7]}
+]}

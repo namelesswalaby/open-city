@@ -2,7 +2,8 @@
 
 1892, dusty brown brick, grey-green paint nobody has touched for years. Brown paper in the windows, a card with nothing on
 it yet, the front door locked with the post still coming through it, a sheet of plywood where an upstairs window was.
-The door on the alley is open, and the room behind is bare: a pale oblong on the boards says where the counter stood.
+The door on the alley is shut too, so there is no room inside: nothing to see into, no see-through version, and its
+windows stay dark at night.
 Drops into the old model's place: same outside, doors, floor and solid.
 
 Run with:  python3 art/build.py kit_shopfront_vacant_painted
@@ -129,38 +130,6 @@ def ply(r):
     r.raised(0, 0, 1.22, 2.26, 0.03, a=0.5)
 
 
-def bare(r):
-    """The room's long wall, 5.88 m: paper gone, paler where shelves and frames hung."""
-    M.room_wall(r, paint="#b8ae98", wood="#6d6152", shelf=False, pictures=False)
-    for x0, y0, x1, y1 in ((0.25, 1.40, 2.85, 2.60), (3.25, 1.55, 3.87, 2.01), (4.95, 1.60, 5.47, 2.0)):
-        r.light(r.box(x0, y0, x1, y1), "#f4ecd8", 0.35)
-        r.shade(r.box(x0, y1 - 0.02, x1, y1 + 0.02), STAIN, 0.4)
-    for x in (0.5, 1.2, 1.9, 2.6):
-        for y in (1.55, 1.98, 2.42):
-            r.shade(r.oval(x, y, 0.02, 0.02), INK, 0.7)
-    q = r.noise(0.9, 0.9, 3)
-    r.shade((q > 0.62) * ramp(r.Y, 1.2, 3.2), "#8a6a48", 0.5)
-    r.shade((np.abs(q - 0.62) < 0.012) * ramp(r.Y, 1.2, 3.2), "#5a4028", 0.5)
-
-
-def dusty(r):
-    M.boards(r, "#7c6b56")
-    r.fill("#a39a88", r.noise(0.8, 0.8, 3) ** 1.3, 0.55)
-
-
-def letters(r):
-    """A drift of post, 1.0 x 0.7 m: envelopes on envelopes."""
-    r.fill("#cfc6ae")
-    for _ in range(26):
-        x, y, a = r.rng.uniform(0, 1.0), r.rng.uniform(0, 0.7), r.rng.uniform(-0.6, 0.6)
-        w, h = r.rng.uniform(0.09, 0.15), r.rng.uniform(0.05, 0.08)
-        c, s = np.cos(a), np.sin(a)
-        p = [(x + u * w * c - v * h * s, y + u * w * s + v * h * c) for u, v in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
-        r.shade(r.poly([(u + 0.012, v - 0.014) for u, v in p]), INK, 0.45)
-        r.fill(("#efe9d8", "#d6be8a", "#e4dcc8", "#c9d2cf", "#e8c9b4")[int(r.rng.integers(5))], r.poly(p))
-        r.fill("#9d3f30", r.oval(x + 0.6 * w * c - 0.45 * h * s, y + 0.6 * w * s + 0.45 * h * c, 0.013, 0.016))
-
-
 def paint():
     a = M.Atlas(512, seed=1892)
     a.add("brick", (512, 96), (12.8, 2.4), M.side_wall, wrap=True)
@@ -176,18 +145,16 @@ def paint():
                                                  r.fill("#0c1011", r.poly([(0.16, 1.40), (0.44, 1.32), (0.50, 1.72), (0.30, 1.98), (0.14, 1.80)]), 0.9)))
     a.add("cornice", (284, 28), (7.5, 0.72), cornice)
     a.add("sign", (240, 16), (7.2, 0.46), band)
-    a.add("room", (150, 96), (5.88, 3.76), bare)
     a.add("rear", (52, 82), (1.18, 2.2), lambda r: M.rear_window(r))
     a.add("roof", (84, 84), (6.0, 6.0), M.roof)
-    a.add("floor", (84, 64), (3.0, 2.25), dusty)
-    a.add("tin", (60, 60), (2.4, 2.4), lambda r: (M.ceiling(r), r.shade(r.noise(0.7, 0.7, 3) ** 3, "#8a6a48", 0.7)))
-    a.add("letters", (58, 42), (1.0, 0.7), letters)
     a.add("step", (56, 36), (2.0, 1.25), M.step)
-    a.add("inwin", (56, 92), (2.0, 3.4), lambda r: (M.street_glass(r, TRIM), r.fill("#b98f56", r.box(0.08, 0.72, 1.92, 2.62)), r.shade(r.box(0.62, 0.72, 0.66, 2.62) + r.box(1.30, 0.72, 1.34, 2.62), "#6d4c26", 0.6), r.light(r.oval(1.0, 1.8, 0.9, 0.9, 0.9), "#ffe2a0", 0.3)))
     a.add("cream", (40, 40), (1.0, 1.0), lambda r: M.stone(r, LIME, stains=0.6))
     a.add("trim", (40, 24), (1.0, 0.6), lambda r: (M.swatch(TRIM, edge=0.04)(r), r.chips(BARE, 1.0, much=0.70, size=0.10)))
     a.add("wood", (28, 28), (0.7, 0.7), M.swatch("#6d6152"))
-    return a.paint(), a.sheet
+    p = a.paint()
+    a.sheet.lamps = [q for q in a.sheet.lamps if not any(q is z for z in a.sheet.shop)]      # an empty shop lights nothing
+    a.sheet.shop = []
+    return p, a.sheet
 
 
 def shape(sheet, p, name, deep, turn):
@@ -227,28 +194,18 @@ def shape(sheet, p, name, deep, turn):
     for x in (-3.2, -1.6, 0.0, 1.6, 3.2):
         k.box(x - 0.09, x + 0.09, 8.09, 8.41, S + 0.06, S + 0.30, trim, "SDEW")
     k.thin = False
-    # --- the sides, the roof, the alley and its open door
+    # --- the sides, the roof, the alley and its shut door
     k.party(HIGH, PARA, cheek=3.0)
     k.top(ROOF, HIGH, PARA)
     k.alley(HIGH, (-1.65, 1.15, 2.28), up=[(x, 1.10, 4.95, 6.95, "rear") for x in (-1.65, 1.65)])
-    k.on("painted").door_leaf(-1.15, N + 0.29, N + 1.23, 0.10, 2.26, p["leaf"].uv(), edge=wood)
+    k.on("painted").north(-2.225, -1.075, 0.08, 2.28, N + 0.14, p["leaf"].uv())
     k.ground(rear=(-2.40, -0.90, 0.90))
-    k.up(-2.23, -1.07, N, N + 0.28, FL, p["step"].uv())
-    # --- the bare room
-    x0, x1, top, z0, z1 = W + 0.29, E - 0.29, 3.85, N + 0.28, S - 0.28
-    k.room(x0, x1, top, z0, z1)
-    k.room_end(x0, x1, FL, top, z0, [(-1.65, 1.15, FL, 2.28)])
-    k.entry_inside(left, right, VZ, z1, H, top, 2.38, x0, x1)
-    k.north(-1.27, 0.17, FL, 2.38, VZ - 0.06, p["leaf"].uv())
-    k.up(1.20, 2.40, -2.0, 4.0, FL + 0.004, p["floor"].uv(0.1, 0.1, 1.2, 0.6), tint=1.0)      # where the counter stood
-    le = p["letters"]
-    for i, (x, z, w, d, h) in enumerate(((-0.55, -0.55, 0.95, 0.65, 0.07), (-0.73, -0.46, 0.50, 0.38, 0.13), (-0.25, -0.90, 0.40, 0.30, 0.035), (-0.90, -0.98, 0.34, 0.26, 0.03))):
-        k.box(x - w / 2, x + w / 2, FL, FL + h, VZ + z - d / 2, VZ + z + d / 2, le.uv(0, 0, w, 0.08), "UNEW", uvs={"U": le.uv(0.04 * i, 0, 0.04 * i + w * 0.9, d)})
+    k.up(-2.23, -1.07, N, N + 0.14, FL, p["step"].uv())
     return k
 
 
 if __name__ == "__main__":
     M.build_set(BASE, (30, 20), paint, shape, WALL, ("front", "brick"), HIGH, PARA,
-                "Main Street kit, painted: the empty shop of 1892. `wall` takes the game's tint; outside 2 surfaces, its room 1 in a part of "
-                "its own (`inside`), one 512 x 512 image painted by its script.", far={"jut": 0.40, "lip": 0.4})
+                "Main Street kit, painted: the empty shop of 1892. `wall` takes the game's tint; outside 2 surfaces and no room, both "
+                "doors shut, one image painted by its script.", far={"jut": 0.40, "lip": 0.4}, block=(-2.225, -1.075, 0.0, 2.28, 0.28))
     M.pictures(BASE + "_painted", 30, 8.8, 7.5, ("front", "back"))
