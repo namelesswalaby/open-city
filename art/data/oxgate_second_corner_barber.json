@@ -1,88 +1,47 @@
 {
+  "bytes": 395896,
+  "triangles_drawn": 1390,
+  "surfaces_drawn": 4,
+  "triangles_solid": 660,
+  "vertices_drawn": 2778,
+  "images": [
+    {
+      "size": [
+        1024,
+        960
+      ],
+      "png_bytes": 235807,
+      "video_memory_rgba8_kb": 5120,
+      "video_memory_bc1_kb": 640
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ],
+    "wall": [
+      0.397,
+      0.497,
+      0.361
+    ]
+  },
   "model": "oxgate_second_corner_barber",
   "file": "mods/base/models/oxgate_second_corner_barber.glb",
-  "bytes": 306688,
   "blender": "5.3.0",
-  "built": "2026-12-22",
-  "build_seconds": 0.09,
-  "triangles": 5400,
+  "notes": "Oxgate north side, the second corner: the barber's, 1911. A two-storey clapboard frame building, 12 x 12 m, gable to the street, ridge 9.9 m. The corner of the ground floor is cut away and held on one turned post: the 1.3 m step-free door stands back in that porch, a striped pole by it. Two red chairs, the mirror wall, a waiting bench; a lean-to back room; the flat over it, up an outside stair to a covered landing and a 1.0 m door. One image, 1024 across, painted by the script; the boards are the role `wall`, for the game to tint. The rooms are a part of their own, `inside`.",
   "size_m": [
-    14.85,
-    17.3,
-    12.06
+    14.05,
+    17.15,
+    10.81
   ],
-  "roles": [
-    "chair",
-    "chrome",
-    "clapboard",
-    "clapboard_dark",
-    "concrete",
-    "door",
-    "floor",
-    "floor_dark",
-    "foundation",
-    "glass",
-    "iron",
-    "lamp",
-    "mirror",
-    "plaster",
-    "pole_blue",
-    "pole_red",
-    "pole_white",
-    "shingle",
-    "sign_panel",
-    "trim",
-    "wood"
-  ],
-  "notes": "Oxgate north side, the second corner: the barber's. Two-storey painted clapboard frame building, 12 x 12 m, gable to the street, ridge 9.9 m. The ground floor's +X/+Z corner is cut away under the upper floor and held on one turned post: the barber's 1.3 m step-free door stands back in that porch, a striped pole by it. Shop with two red chairs, the mirror wall, a waiting bench. A lean-to back room on the west half only, with its own yard door. The flat over is reached by an outside wooden stair up the east side (drawn as treads, solid as a 35-degree ramp) to a covered landing and a 1.0 m door. Blank sign board (sign_panel).",
-  "markers": [],
-  "parts": [
-    {
-      "name": "oxgate_second_corner_barber",
-      "hangs_from": null,
-      "joint_m": [
-        0,
-        0,
-        0
-      ],
-      "lean_deg": 0.0,
-      "triangles": 4080,
-      "roles": [
-        "floor",
-        "floor_dark",
-        "wood",
-        "concrete",
-        "foundation",
-        "clapboard",
-        "glass",
-        "trim",
-        "sign_panel",
-        "door",
-        "chrome",
-        "pole_red",
-        "pole_white",
-        "pole_blue",
-        "shingle",
-        "clapboard_dark",
-        "plaster",
-        "lamp",
-        "mirror",
-        "chair"
-      ]
-    },
-    {
-      "name": "solid-colonly",
-      "hangs_from": null,
-      "joint_m": [
-        0,
-        0,
-        0
-      ],
-      "lean_deg": 0.0,
-      "triangles": 1320,
-      "roles": [
-        "clapboard"
-      ]
-    }
-  ]
+  "triangles_outside": 764,
+  "triangles_inside": 626
 }

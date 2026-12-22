@@ -1,0 +1,35 @@
+{
+  "bytes": 57968,
+  "triangles_drawn": 73,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 157,
+  "images": [
+    {
+      "size": [
+        512,
+        256
+      ],
+      "png_bytes": 49695,
+      "video_memory_rgba8_kb": 683,
+      "video_memory_bc1_kb": 85
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_mill_school_far",
+  "file": "mods/base/models/oxgate_mill_school_far.glb",
+  "blender": "5.3.0",
+  "notes": "The far copy of oxgate_mill_school: plain shapes, each wearing what the near model shows in its place. No solid shape."
+}

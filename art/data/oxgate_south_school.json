@@ -1,0 +1,47 @@
+{
+  "bytes": 1102216,
+  "triangles_drawn": 6888,
+  "surfaces_drawn": 4,
+  "triangles_solid": 3184,
+  "vertices_drawn": 13798,
+  "images": [
+    {
+      "size": [
+        1024,
+        1280
+      ],
+      "png_bytes": 331671,
+      "video_memory_rgba8_kb": 6827,
+      "video_memory_bc1_kb": 853
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ],
+    "wall": [
+      0.238,
+      0.125,
+      0.074
+    ]
+  },
+  "model": "oxgate_south_school",
+  "file": "mods/base/models/oxgate_south_school.glb",
+  "blender": "5.3.0",
+  "notes": "Oxgate south side: South School, 1974, on a lot of about 63 x 36 m. Brown brick and concrete, a leaning concrete brow (8.2 to 8.9 m), slit windows and hooded ones, three north-facing light scoops (10 m) over the commons, a slant-topped stair tower (10.6 m) and a striped gym. Step-free 2.4 m doors under a slab canopy. Both floors walkable: a carpeted ramp (9 degrees) climbs two sides of the library to a gallery and the upper classrooms, and the tower's stair joins them at the other end; lunchroom, workshop, washrooms, office with a slanted glass front, gym with climbing holds. Bus shelter in front; pipes and a timber pyramid in the yard. One image, 1024 across, painted by the script; the brown brick is the role `wall`, for the game to tint. The rooms are a part of their own, `inside`.",
+  "size_m": [
+    63.65,
+    35.8,
+    10.6
+  ],
+  "triangles_outside": 2321,
+  "triangles_inside": 4567
+}
