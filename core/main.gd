@@ -428,7 +428,7 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--mode="):
 			start_mode = arg.get_slice("=", 1)
-		elif arg == "--skatenet" or arg == "--comeback" or arg == "--districtlook" or arg == "--dress" or arg == "--bugreport" or arg == "--world" or arg == "--home" or arg == "--homelife" or arg == "--deathhang" or arg == "--watchdog" or arg == "--lagrec" or arg == "--lagrecaboard" or arg == "--homesmap" or arg.begins_with("--trylist") or arg == "--homedoor" or arg == "--shophours" or arg == "--wardrobe" or arg == "--bedchest" or arg == "--stairbed" or arg == "--berth" or arg == "--sluice" or arg == "--milldrive" or arg == "--quarrydrive" or arg == "--troll" or arg == "--houseboat" or arg == "--mod" or arg == "--words" or arg.begins_with("--drivehud") or arg.begins_with("--hudbars") or arg.begins_with("--weathers") or arg.begins_with("--hudfocus") or arg.begins_with("--weaponsfit") or arg.begins_with("--photo"):
+		elif arg == "--skatenet" or arg == "--comeback" or arg == "--districtlook" or arg == "--dress" or arg == "--bugreport" or arg == "--world" or arg == "--home" or arg == "--homelife" or arg == "--deathhang" or arg == "--watchdog" or arg == "--lagrec" or arg == "--lagrecaboard" or arg == "--homesmap" or arg.begins_with("--trylist") or arg == "--homedoor" or arg == "--shophours" or arg == "--wardrobe" or arg == "--fitting" or arg == "--bedchest" or arg == "--stairbed" or arg == "--berth" or arg == "--sluice" or arg == "--milldrive" or arg == "--quarrydrive" or arg == "--troll" or arg == "--houseboat" or arg == "--mod" or arg == "--words" or arg.begins_with("--drivehud") or arg.begins_with("--hudbars") or arg.begins_with("--weathers") or arg.begins_with("--hudfocus") or arg.begins_with("--weaponsfit") or arg.begins_with("--photo"):
 			Net.no_capture = true      # (as for the tools in the line below)
 		elif arg.begins_with("--popin") or arg == "--talk" or arg == "--longdrive" or arg == "--tour" or arg == "--stepover" or arg.begins_with("--clothes") or arg == "--mapshots" or arg == "--closeten" or arg == "--squarejoins" or arg == "--roam":
 			Net.no_capture = true      # (as for the tools in the line below)
@@ -1968,6 +1968,11 @@ func _ready() -> void:
 			berth_tool.name = "BerthCheck"           # (the same path on both machines: the guest reports to it)
 			add_child(berth_tool)
 			berth_tool.run(self)
+		elif arg == "--fitting":         # check, both halves (host and guest): a shop's fitting room and a hairdresser's chair (tools/fitting.gd; core/wardrobe.gd; item 792)
+			var fitting_tool: Node = load("res://tools/fitting.gd").new()
+			fitting_tool.name = "FittingCheck"       # (the same path on both machines: the guest reports to it)
+			add_child(fitting_tool)
+			fitting_tool.run(self)
 		elif arg == "--wardrobe":        # check, both halves (host and guest): player homes H5, the wardrobe (tools/wardrobe.gd; core/wardrobe.gd)
 			var wardrobe_tool: Node = load("res://tools/wardrobe.gd").new()
 			wardrobe_tool.name = "WardrobeCheck"     # (the same path on both machines: the guest reports to it)

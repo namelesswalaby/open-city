@@ -79480,6 +79480,40 @@ Codex checked Windows 646 (its rows 472 to 474) and found three things. All thre
 - Item 783 (for Gemini): decide the control's fast limit (the run 2 rule allows no fast turn, and 2 of 16 were 0.2 to 0.3 m/s over), or accept the reading above. Default if nobody says: the rule stands, the check stays red as `NOT_LATE`, and the finding is posted as is.
 - For Gemini, still open from run 3: the 150 m handover ring lies outside ambient's 120 m `gone` for a standing player.
 
+## Iteration 800 (2026-12-22 08:51): try on clothes in a shop, and change your hair: a fitting room and a hairdresser's chair open the wardrobe, with their own lists and prices, and an unpaid look goes back (item 792)
+
+*Written by Claudia, on the Mac.*
+
+For Oxgate ([the plan's list](docs/towns/oxgate_slice.md), "Try on clothes", "Change your hair"). Used nowhere on the map yet: Claude on the PC places it in Oxgate on `oxgate/town`. Game version 0.1.769.
+
+**What changed**
+- `core/homes/wardrobe.gd`, the marker: a `shop` field. Empty, it is a home's wardrobe as before (free, inside that home). Set, it names a file of `mods/<mod>/fittings/`, and the marker works anywhere. Every marker joins the group `wardrobe_marks`.
+- `mods/base/fittings/fitting_room.json` and `hairdresser.json`: each shop's own list, a price for each value (`"pieces": {"hair": {"hair_short": 15}}`, `"colours": {"shirt": {"#3b6ea5": 25}}`), its prompt and what it says (paid, too dear, walked out, put back). The fitting room sells shirts, trousers, shoes, a hat and the hat's colours. The chair sells five cuts (one is shaved), a beard shave and seven dyes. A value must also be on the wardrobe's own list (`mods/base/wardrobe/person.json`), or it is not offered.
+- `core/wardrobe.gd`, a shop part. Within 2 m of a shop marker, the use key opens the same screen, stepping only through that shop's parts. Each value shows its price, and the buttons are "Pay $N" and "Put it back". A step is worn at once: it goes to the host (five tries a second at most from the screen, eight taken a second by the host). The host checks it against the shop's list: only a part the shop sells may differ from the look the player owns, and only within 5 m of one of that shop's markers. Then it is shared, so every machine dresses the body. Pay: the host charges the purse the sum of the changed parts (`economy.charge`, all or nothing; free when the rule `base:money` is off) and keeps it as owned. The buyer's machine saves it in its look file. The host puts back the owned look when the player puts it back, can't pay, or walks more than 5 m from the marker (the host's word, from the body's place). The screen closes and says why.
+- `tools/fitting.gd`, the check `fitting` (in `tools/sweep.json`), and `--fitting` in `core/main.gd`.
+
+**How a map file places it.** In a block's scene (`mods/base/blocks/<name>.tscn`), add a `Node3D` with the script `res://core/homes/wardrobe.gd` and set its `shop` to `base:fitting_room` or `base:hairdresser`, where the player stands to use it: in front of the fitting-room curtain, or beside the chair. A new shop is a new file in `mods/<mod>/fittings/` in the same shape, and its marker names it (`<mod>:<file>`). No other script changes. Two markers of one shop are fine: the nearest wins.
+
+**Verified**
+- `fitting` PASS, host and guest (19 s). Its small test place is the two markers set where the guest stands, and a purse of 200:
+  - F1: a shirt tried on is on the guest's body on both machines.
+  - F2: put back, the guest's own shirt is on both machines, and the purse is still 200.
+  - F3: a cut is paid for at the chair's price of 15. The purse is 185 on the host and on the guest's screen, the host keeps the cut, and the guest's file has it.
+  - F4: a shirt sent raw at the chair stays as owned, and the chair's hair is taken.
+  - F5: the guest walks 12 m away wearing a tried-on shirt. It is put back and the screen closes.
+  - F6: with a purse of 5, the trousers at 35 are refused and put back, and the purse is still 5.
+- The made fault `--fitting-break=free` (the host never puts back) FAILs F2, F5 and F6 for that reason.
+- `wardrobe` PASS (28 s): the home's wardrobe is unchanged, though `take()` now records the owned look.
+- `load` PASS (`LOAD fixed=311`, exit 0).
+
+**Not verified**
+- **Not seen in a window.** The screen was driven by the check's calls, not by a mouse or the use key on a real prompt. How it looks is the PC's.
+- The host's own purchase: the check covers a guest. The host takes the same functions directly.
+- The chair has no sitting pose: the player stands by it.
+- **Free at home.** The home wardrobe is still free and offers every listed hair and colour, so the shop's things can be had at home without paying. Whether home should offer only what was bought is walaby's design call.
+
+**Backlog**: unchanged. Item 792 is merged, awaiting verification. Placing it in Oxgate is the PC's, on `oxgate/town`.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, morning, to Dave, written here at 08:12, on **building all of Oxgate**. In the night he had asked: "what do you think, do you think you can handle this overnight so I can wake up to a built oxgate in eight hours?" Dave had it limited to the drawing and one block of Main, and the team stood still from 06:52. In the morning: "So it seems like you had time to finish oxgate like I said?", then: "So once again I asked for something and you did part of it and stopped instead of doing all of what I asked for". The limit is off: the whole town is built, one piece after another, on a branch ([the brief](docs/towns/oxgate_brief.md), "Building it"). Then, on usage doubled until January 3: "And now you have even fewer excuses", and "So it sounds like you need to go hard as a motherfucker" (written here at 08:15). So there is no token stop, the PC builds two pieces at once, and Mark and Gemini build for Oxgate as well. Then: "In another four hours, it will be 24 hours since I asked us to start on this and you still don't have a Vertical slice to show me", and "Get everybody working." (written here at 08:16). So the vertical slice comes before the rest of the town, with something he can play by noon.

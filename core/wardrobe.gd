@@ -22,6 +22,12 @@ extends Node
 ## - **The screen**: inside a home, within reach of its wardrobe marker (core/homes/wardrobe.gd), the
 ##   use key opens a plain screen: each piece and colour stepped through with < and >, Keep (saved and
 ##   sent) or Default (everything back to the default). Anyone inside may use it; it changes only them.
+## - **In a shop** (item 792): a marker with a `shop` (a fitting room, a hairdresser's chair; its list and
+##   prices in mods/<mod>/fittings/<name>.json) opens the same screen anywhere, stepping only through the
+##   shop's parts. What is tried on is worn at once, and every machine sees it (the host takes it: only a
+##   part the shop sells may differ from what the player owns). Pay: the host charges the purse the sum
+##   of the changed parts' prices, and it is kept. Put it back, walk off (LEAVE metres from the marker)
+##   or be short of money: the host puts back the look they own.
 
 const Controls := preload("res://core/controls.gd")
 const WardrobeMark := preload("res://core/homes/wardrobe.gd")
@@ -29,7 +35,8 @@ const PLAYER_CFG := "user://player.cfg"
 const TEST_DIR := "user://looks_test/"
 const ASKS_A_SECOND := 2
 const REACH := 2.0                         # metres from the wardrobe marker the screen can be opened
-const LONGEST := 32                        # characters in a piece's name or a colour
+const LEAVE := 5.0                         # metres from a shop's marker a player may walk while trying things on (item 792)
+const LONGEST := 32                       # characters in a piece's name or a colour
 
 var main: Node
 var cfg_path := ""                         # where this machine keeps its look ("" = nowhere: a test or tool)
@@ -48,6 +55,14 @@ var _screen: PanelContainer
 var _draft: Dictionary = {}                # the look on the screen, not yet kept
 var _rows: VBoxContainer
 var _tap := false
+var shop := ""                             # the shop whose screen is open here ("" = a home's wardrobe)
+var _shop_mark: Node3D                     # the shop marker the prompt is at
+var _try_dirty := false                    # the draft changed and is not yet sent to the host
+var _try_in := 0.0
+var paid: Dictionary = {}                  # host: peer -> the look they own (as taken from their wardrobe or paid for)
+var trying: Dictionary = {}                # host: peer -> {"shop": id, "at": the marker's place}
+var _tries: Dictionary = {}                # host: peer -> [msec of each try in the last second]
+var free_break := false                    # tools/fitting.gd --fitting-break=free: the host never puts back (F2, F5, F6 must FAIL)
 
 
 func setup(m: Node) -> void:
@@ -55,6 +70,7 @@ func setup(m: Node) -> void:
 	cfg_path = _cfg_path()
 	mine = load_look()
 	unchecked = OS.get_cmdline_user_args().has("--wardrobe-break=unchecked")
+	free_break = OS.get_cmdline_user_args().has("--fitting-break=free")
 	multiplayer.peer_disconnected.connect(_on_left, CONNECT_DEFERRED)     # (after the network poll, as main's: core/main.gd, Iteration 258)
 	var layer := CanvasLayer.new()
 	layer.layer = 4
@@ -248,6 +264,8 @@ func take(peer: int, look) -> void:
 	if not unchecked:
 		dropped += parts_in(look) - parts_in(c)
 	looks[peer] = c
+	paid[peer] = c.duplicate(true)
+	trying.erase(peer)
 	Net.share("looks", looks.duplicate(true))
 
 
@@ -255,6 +273,9 @@ func _on_left(peer: int) -> void:
 	if is_inside_tree() and Net.link_up() and multiplayer.is_server() and looks.has(peer):
 		looks.erase(peer)
 		_asks.erase(peer)
+		paid.erase(peer)
+		trying.erase(peer)
+		_tries.erase(peer)
 		Net.share("looks", looks.duplicate(true))
 
 
@@ -266,6 +287,16 @@ func _process(delta: float) -> void:
 	var linked: bool = multiplayer.multiplayer_peer != null and multiplayer.multiplayer_peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED
 	if linked and _sent_on != multiplayer.get_unique_id():
 		_send()                                  # sent on joining (and on hosting: the host takes its own)
+	_try_in -= delta
+	if _try_dirty and _try_in <= 0.0 and linked:
+		_try_dirty = false
+		_try_in = 0.2                            # (five tries a second at most from here)
+		if multiplayer.is_server():
+			_host_try(1, shop, _draft)
+		else:
+			try_on.rpc_id(1, shop, _draft)
+	if linked and multiplayer.is_server():
+		_walked_off()
 	_dress_in -= delta
 	if _dress_in <= 0.0:
 		_dress_in = 0.25
@@ -300,6 +331,17 @@ func _wardrobe_prompt() -> void:
 		return
 	var me: Node3D = main.local_player()
 	var near := false
+	_shop_mark = null
+	if me != null and me.get("vehicle") == null:
+		_shop_mark = shop_mark_near(me.global_position, "", REACH)
+	if _shop_mark != null and not Net.ui_open:
+		_prompt.text = Controls.say_keys(str(shop_def(_shop_mark.shop).get("prompt", "Press <use> to try things on.")))
+		_prompt.show()
+		var pressed := InputMap.has_action("use") and Input.is_action_pressed("use")
+		if pressed and not _tap:
+			open_screen(_shop_mark.shop)
+		_tap = pressed
+		return
 	if me != null and me.get("vehicle") == null and main.homes != null:
 		var pid: String = main.homes.inside_which(me.global_position)
 		if pid != "":
@@ -332,7 +374,8 @@ func _mark_of(pid: String) -> Node3D:
 
 # --- the screen (a first plain one; how it looks is the PC's, P4) ---
 
-func open_screen() -> void:
+func open_screen(at_shop := "") -> void:
+	shop = at_shop if not shop_def(at_shop).is_empty() else ""
 	_draft = check(mine)                        # (what this game's data allows of what is kept)
 	_fill()
 	_screen.show()
@@ -343,7 +386,11 @@ func open_screen() -> void:
 
 func close_screen(keep: bool) -> void:
 	_screen.hide()
-	if keep:
+	if shop != "":
+		_try_dirty = false
+		_ask_host("pay_for" if keep else "put_back")
+		shop = ""
+	elif keep:
 		choose(_draft)
 	if main.has_method("_set_ui_open"):
 		main._set_ui_open(false)
@@ -359,9 +406,12 @@ func _fill() -> void:
 	for c in _rows.get_children():
 		c.queue_free()
 	var title := Label.new()
-	title.text = "Wardrobe"
+	title.text = "Wardrobe" if shop == "" else str(shop_def(shop).get("name", "Shop"))
 	title.add_theme_font_size_override("font_size", 22)
 	_rows.add_child(title)
+	if shop != "":
+		_fill_shop()
+		return
 	var allowed := choices()
 	for part in ["pieces", "colours"]:
 		for key in allowed[part]:
@@ -406,6 +456,9 @@ func _fill() -> void:
 
 ## Step one part through its choices: default, then each in turn.
 func _step(part: String, key: String, by: int) -> void:
+	if shop != "":
+		_step_shop(part, key, by)
+		return
 	var list: Array = choices()[part].get(key, [])
 	var at: int = list.find(_draft[part].get(key)) if _draft[part].has(key) else -1
 	at += by
@@ -417,4 +470,295 @@ func _step(part: String, key: String, by: int) -> void:
 		_draft[part].erase(key)
 	else:
 		_draft[part][key] = list[at]
+	_fill()
+
+
+# --- a shop's fitting room or chair (item 792) ---
+
+## A shop's file (mods/<mod>/fittings/<name>.json), {} for none.
+static func shop_def(id: String) -> Dictionary:
+	if id == "":
+		return {}
+	var d = Mods.data("fittings").get(id, {})
+	return d if d is Dictionary else {}
+
+
+## The nearest shop marker within `reach` of a place (of `only` that shop, when it is named).
+func shop_mark_near(at: Vector3, only: String, reach: float) -> Node3D:
+	var best: Node3D = null
+	var best_d := reach
+	for n in get_tree().get_nodes_in_group("wardrobe_marks"):
+		var m := n as Node3D
+		if m == null or not m.is_inside_tree() or str(m.get("shop")) == "" or (only != "" and str(m.get("shop")) != only):
+			continue
+		var d := m.global_position.distance_to(at)
+		if d < best_d:
+			best_d = d
+			best = m
+	return best
+
+
+## What a shop sells: part ("pieces"/"colours") -> key -> [values in its order] (only what the
+## wardrobe's own check allows too).
+static func shop_list(id: String) -> Dictionary:
+	var d := shop_def(id)
+	var allowed := choices()
+	var out := {"pieces": {}, "colours": {}}
+	for part in ["pieces", "colours"]:
+		var given = d.get(part, {})
+		if not given is Dictionary:
+			continue
+		for key in given:
+			if not given[key] is Dictionary:
+				continue
+			var list: Array = []
+			for v in given[key]:
+				var val: String = str(v).to_lower() if part == "colours" else str(v)
+				if (allowed[part].get(key, []) as Array).has(val):
+					list.append(val)
+			if not list.is_empty():
+				out[part][str(key)] = list
+	return out
+
+
+## A shop's price for one value of one part (0 when it does not sell it).
+static func price_of(id: String, part: String, key: String, val: String) -> int:
+	var given = shop_def(id).get(part, {}).get(key, {})
+	if not given is Dictionary:
+		return 0
+	for v in given:
+		if (str(v).to_lower() if part == "colours" else str(v)) == val:
+			return int(given[v])
+	return 0
+
+
+## What going from the look owned to the look tried on costs at a shop.
+static func bill(id: String, owned: Dictionary, tried: Dictionary) -> int:
+	var total := 0
+	for part in ["pieces", "colours"]:
+		var t: Dictionary = tried.get(part, {})
+		var o: Dictionary = owned.get(part, {})
+		for key in t:
+			if t[key] != o.get(key):
+				total += price_of(id, part, str(key), str(t[key]))
+	return total
+
+
+## The look a shop lets a player try on: what they own, with only the parts the shop sells changed.
+static func tried_on(id: String, owned: Dictionary, look) -> Dictionary:
+	var out: Dictionary = owned.duplicate(true)
+	for part in ["pieces", "colours"]:
+		if not out.has(part):
+			out[part] = {}
+	var c := check(look)
+	var sells := shop_list(id)
+	for part in ["pieces", "colours"]:
+		for key in sells[part]:
+			if c[part].has(key) and (sells[part][key] as Array).has(c[part][key]):
+				out[part][key] = c[part][key]
+			elif owned.get(part, {}).has(key):
+				out[part][key] = owned[part][key]
+			else:
+				out[part].erase(key)
+	return out
+
+
+func _ask_host(what: String) -> void:
+	if multiplayer.multiplayer_peer == null:
+		return
+	if multiplayer.is_server():
+		if what == "pay_for":
+			_host_pay(1)
+		else:
+			_host_put_back(1, "nothing")
+	elif what == "pay_for":
+		pay_for.rpc_id(1)
+	else:
+		put_back.rpc_id(1)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func try_on(id: String, look: Dictionary) -> void:
+	if multiplayer.is_server():
+		_host_try(multiplayer.get_remote_sender_id(), id, look)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func pay_for() -> void:
+	if multiplayer.is_server():
+		_host_pay(multiplayer.get_remote_sender_id())
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func put_back() -> void:
+	if multiplayer.is_server():
+		_host_put_back(multiplayer.get_remote_sender_id(), "nothing")
+
+
+func _body_of(peer: int) -> Node3D:
+	return main.players.get_node_or_null(str(peer)) if main.players != null else null
+
+
+## Host: a try at a shop, only within reach of one of its markers (the body's place, the host's word).
+func _host_try(peer: int, id: String, look) -> void:
+	if shop_def(id).is_empty() or not paid.has(peer):
+		return
+	var now := Time.get_ticks_msec()
+	var recent: Array = (_tries.get(peer, []) as Array).filter(func(t): return now - int(t) < 1000)
+	if recent.size() >= 8:
+		_tries[peer] = recent
+		return
+	recent.append(now)
+	_tries[peer] = recent
+	var body := _body_of(peer)
+	var mark: Node3D = shop_mark_near(body.global_position, id, LEAVE) if body != null else null
+	if mark == null:
+		return
+	trying[peer] = {"shop": id, "at": mark.global_position}
+	looks[peer] = tried_on(id, paid[peer], look)
+	Net.share("looks", looks.duplicate(true))
+
+
+## Host: pay for what is tried on, all of it or nothing.
+func _host_pay(peer: int) -> void:
+	if not trying.has(peer):
+		return
+	var id: String = trying[peer]["shop"]
+	var now: Dictionary = looks.get(peer, {})
+	var price := bill(id, paid.get(peer, {}), now)
+	if price == 0:
+		_host_put_back(peer, "nothing")
+		return
+	var e = main.get("economy")
+	if e != null and not e.charge("peer %d" % peer, price, "town", "clothes: " + id):
+		_host_put_back(peer, "too_dear", price)
+		return
+	paid[peer] = now.duplicate(true)
+	trying.erase(peer)
+	if main.get("purse_loss") != null and main.purse_loss.has_method("_share_purses"):
+		main.purse_loss._share_purses()
+	var words := _words(id, "paid", price)
+	if peer == multiplayer.get_unique_id():
+		_bought(now, words)
+	else:
+		_bought.rpc_id(peer, now, words)
+
+
+func _words(id: String, why: String, price: int) -> String:
+	return str(shop_def(id).get("words", {}).get(why, "")).replace("{price}", _shown_price(price))
+
+
+## Host: the look they own put back (left the shop, put it back, or short of money).
+func _host_put_back(peer: int, why: String, price := 0) -> void:
+	if not trying.has(peer):
+		return
+	var id: String = trying[peer]["shop"]
+	trying.erase(peer)
+	if not free_break:
+		looks[peer] = (paid.get(peer, {}) as Dictionary).duplicate(true)
+		Net.share("looks", looks.duplicate(true))
+	var words := _words(id, why, price)
+	if peer == multiplayer.get_unique_id():
+		_put_back_told(words)
+	elif multiplayer.get_peers().has(peer):
+		_put_back_told.rpc_id(peer, words)
+
+
+## Host: whoever has walked off from the shop they were trying things on in has it put back.
+func _walked_off() -> void:
+	for peer in trying.keys():
+		var body := _body_of(peer)
+		if body == null or body.global_position.distance_to(trying[peer]["at"]) > LEAVE:
+			_host_put_back(peer, "left")
+
+
+## On the buyer's machine: paid for; kept here as their own look.
+@rpc("authority", "call_remote", "reliable")
+func _bought(look: Dictionary, words: String) -> void:
+	mine = look.duplicate(true)
+	save_look(mine)
+	if words != "" and main.has_method("toast"):
+		main.toast(words)
+
+
+## On the buyer's machine: put back; the shop's screen closes if it is still open.
+@rpc("authority", "call_remote", "reliable")
+func _put_back_told(words: String) -> void:
+	if _screen != null and _screen.visible and shop != "":
+		_screen.hide()
+		shop = ""
+		_try_dirty = false
+		if main.has_method("_set_ui_open"):
+			main._set_ui_open(false)
+	if words != "" and main.has_method("toast"):
+		main.toast(words)
+
+
+func _fill_shop() -> void:
+	var sells := shop_list(shop)
+	for part in ["pieces", "colours"]:
+		for key in sells[part]:
+			var row := HBoxContainer.new()
+			var name_label := Label.new()
+			name_label.text = ("%s colour" % key) if part == "colours" else str(key)
+			name_label.custom_minimum_size.x = 140
+			row.add_child(name_label)
+			var back := Button.new()
+			back.text = "<"
+			back.pressed.connect(_step.bind(part, key, -1))
+			row.add_child(back)
+			var shown := Label.new()
+			shown.custom_minimum_size.x = 160
+			shown.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			var v = _draft[part].get(key)
+			if v == mine.get(part, {}).get(key):
+				shown.text = "your own"
+			else:
+				var what := "none" if str(v) == "" else ("" if part == "colours" else str(v).replace("_", " "))
+				shown.text = "%s  %s" % [what, _shown_price(price_of(shop, part, key, str(v)))]
+			row.add_child(shown)
+			if part == "colours" and v != null and Color.html_is_valid(str(v)):
+				var swatch := ColorRect.new()
+				swatch.custom_minimum_size = Vector2(24, 24)
+				swatch.color = Color.html(str(v))
+				row.add_child(swatch)
+			var on := Button.new()
+			on.text = ">"
+			on.pressed.connect(_step.bind(part, key, 1))
+			row.add_child(on)
+			_rows.add_child(row)
+	var buttons := HBoxContainer.new()
+	var pay := Button.new()
+	pay.text = "Pay %s" % _shown_price(bill(shop, mine, _draft))
+	pay.pressed.connect(close_screen.bind(true))
+	buttons.add_child(pay)
+	var back_all := Button.new()
+	back_all.text = "Put it back"
+	back_all.pressed.connect(close_screen.bind(false))
+	buttons.add_child(back_all)
+	_rows.add_child(buttons)
+
+
+func _shown_price(n: int) -> String:
+	var e = main.get("economy") if main != null else null
+	return e.shown(n) if e != null else str(n)
+
+
+## Step one of a shop's parts: your own, then each it sells in turn; worn at once (sent to the host).
+func _step_shop(part: String, key: String, by: int) -> void:
+	var list: Array = shop_list(shop)[part].get(key, [])
+	var at: int = list.find(_draft[part].get(key)) if _draft[part].has(key) else -1
+	at += by
+	if at < -1:
+		at = list.size() - 1
+	elif at >= list.size():
+		at = -1
+	if at == -1:
+		if mine.get(part, {}).has(key):
+			_draft[part][key] = mine[part][key]
+		else:
+			_draft[part].erase(key)
+	else:
+		_draft[part][key] = list[at]
+	_try_dirty = true
 	_fill()

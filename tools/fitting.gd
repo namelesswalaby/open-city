@@ -1,0 +1,258 @@
+extends Node
+## Check: try on clothes in a shop, and change your hair (item 792; core/wardrobe.gd, its shop part;
+## core/homes/wardrobe.gd, the marker; mods/base/fittings/*.json, each shop's list and prices).
+## Both copies run it, the host and one guest:
+##     host:  -- --host --fitting
+##     guest: -- --join=127.0.0.1 --fitting --player-secret=fitting-guest --look-file=fitting-guest
+## A small test place of its own: the host sets a fitting room and a hairdresser's chair (markers with
+## a `shop`) where the guest stands, and gives the guest's purse a known sum. The guest owns OWN.
+##   F1  the guest tries a shirt on in the fitting room: the host has it, and its body on the host and
+##       on the guest's own machine wears it.
+##   F2  the guest puts it back unpaid: its own shirt again on both machines, nothing paid.
+##   F3  the guest has a cut in the chair and pays: the purse is less by the chair's price (data), the
+##       host keeps the hair, the guest's file has it and its own machine shows the purse.
+##   F4  a part the chair does not sell (a shirt), sent raw by the guest: the host leaves it as owned,
+##       and takes the hair it does sell.
+##   F5  the guest tries a shirt on and walks out of the shop: the host puts back its own.
+##   F6  the guest cannot pay (a purse of 5): refused, its own look put back, the purse as it was.
+## Break, on the host: `--fitting-break=free` (the host never puts a look back: F2, F5 and F6 must FAIL).
+
+const Look := preload("res://core/look.gd")
+const Mark := preload("res://core/homes/wardrobe.gd")
+const CHECKS := 6
+const OWN := {"pieces": {"hair": "hat", "beard": "beard"}, "colours": {"shirt": "#b3672d", "trousers": "#28452f"}}   # (none of it on the shops' lists: a step goes to the first)
+const START := 200
+
+var main: Node
+var wardrobe: Node
+var failed := 0
+var checks := 0
+
+
+func run(m: Node) -> void:
+	main = m
+	wardrobe = main.wardrobe
+	if not multiplayer.is_server():
+		await _guest()
+		return
+	while not main.in_game or main.local_player() == null:
+		await get_tree().physics_frame
+	Rules.set_value("base:police", 0)
+	Rules.set_value("base:traffic", 0)
+	Rules.set_value("base:pedestrians", 0)
+	Rules.set_value("base:money", 1)
+	var guest := await _guest_body(60.0)
+	if guest == null:
+		_check(false, "a guest joined")
+		_end()
+		return
+	var gid: int = guest.peer_id
+	await _until(func(): return wardrobe.looks.has(gid), 10.0)
+	await _wait(1.0)
+	# The test place: a fitting room and a chair where the guest stands (the map places them in a block's scene).
+	for s in [["base:fitting_room", Vector3(0.8, 0, 0)], ["base:hairdresser", Vector3(-0.8, 0, 0)]]:
+		var mk: Node3D = Node3D.new()
+		mk.set_script(Mark)
+		mk.set("shop", s[0])
+		main.add_child(mk)
+		mk.global_position = guest.global_position + s[1]
+	var e = main.economy
+	var key := "peer %d" % gid
+	e.purse(key)
+	e.move("town", "purse:" + key, START, "test")
+	e.move("purse:" + key, "town", e.balance("purse:" + key) - START, "test")
+	main.purse_loss._share_purses()
+	var cut: int = wardrobe.price_of("base:hairdresser", "pieces", "hair", "hair_short")
+
+	# F1: a shirt tried on.
+	var told = await _step("try_shirt")
+	await _until(func(): return _wears(guest)["shirt"] == "3b6ea5", 3.0)
+	var seen := _wears(guest)
+	_check(told is Dictionary and told.get("shirt") == "3b6ea5" and seen["shirt"] == "3b6ea5" and seen["hair"] == "hat", "F1 the guest tries a shirt on: the host sees %s, the guest its own %s" % [JSON.stringify(seen), JSON.stringify(told)])
+
+	# F2: put back unpaid.
+	told = await _step("put_back")
+	await _until(func(): return _wears(guest)["shirt"] == "b3672d", 3.0)
+	seen = _wears(guest)
+	_check(told is Dictionary and told.get("shirt") == "b3672d" and seen["shirt"] == "b3672d" and e.balance("purse:" + key) == START and wardrobe.looks.get(gid) == OWN, "F2 put back unpaid: the host sees %s, the guest %s, purse %d of %d" % [JSON.stringify(seen), JSON.stringify(told), e.balance("purse:" + key), START])
+
+	# F3: a cut, paid for.
+	told = await _step("cut_pay")
+	seen = _wears(guest)
+	var kept: Dictionary = OWN.duplicate(true)
+	kept["pieces"]["hair"] = "hair_short"
+	_check(cut > 0 and told is Dictionary and told.get("hair") == "hair_short" and told.get("file") == kept and int(told.get("purse", -1)) == START - cut and seen["hair"] == "hair_short" and e.balance("purse:" + key) == START - cut and wardrobe.paid.get(gid) == kept, "F3 a cut paid for (%d): the host sees %s, purse %d; the guest %s" % [cut, JSON.stringify(seen), e.balance("purse:" + key), JSON.stringify(told)])
+
+	# F4: a part the chair does not sell.
+	told = await _step("sneak")
+	var took: Dictionary = wardrobe.looks.get(gid, {})
+	_check(took.get("colours", {}).get("shirt") == "#b3672d" and took.get("pieces", {}).get("hair") == "hair_bun", "F4 a shirt sent raw at the hairdresser's is left as owned, the hair taken: %s" % JSON.stringify(took))
+	await _step("raw_back")
+
+	# F5: walks out wearing it.
+	var before: int = e.balance("purse:" + key)
+	told = await _step("walk_out")
+	await _until(func(): return _wears(guest)["shirt"] == "b3672d", 3.0)
+	seen = _wears(guest)
+	_check(told is Dictionary and told.get("tried") == "3b6ea5" and told.get("shirt") == "b3672d" and not bool(told.get("open", true)) and seen["shirt"] == "b3672d" and e.balance("purse:" + key) == before and not wardrobe.trying.has(gid), "F5 walked out of the shop wearing it: put back; the host sees %s, the guest %s" % [JSON.stringify(seen), JSON.stringify(told)])
+
+	# F6: cannot pay.
+	e.move("purse:" + key, "town", e.balance("purse:" + key) - 5, "test")
+	main.purse_loss._share_purses()
+	told = await _step("too_dear")
+	await _until(func(): return _wears(guest)["trousers"] == "28452f", 3.0)
+	seen = _wears(guest)
+	_check(told is Dictionary and told.get("tried") == "6b5d4d" and told.get("trousers") == "28452f" and seen["trousers"] == "28452f" and e.balance("purse:" + key) == 5 and wardrobe.paid.get(gid) == wardrobe.looks.get(gid), "F6 too dear: put back; the host sees %s, purse %d; the guest %s" % [JSON.stringify(seen), e.balance("purse:" + key), JSON.stringify(told)])
+
+	_n += 1
+	Net.share("fittingcheck", {"step": "done", "n": _n})
+	await _wait(0.5)
+	_end()
+
+
+func _wears(p: Node) -> Dictionary:
+	var out := {"hair": "?", "beard": "?", "shirt": "?", "trousers": "?"}
+	if p == null or p.get("figure") == null:
+		return out
+	var fig: Node3D = p.figure
+	out["hair"] = str(fig.look.get("hair", "?"))
+	out["beard"] = str(fig.look.get("beard", "?"))
+	for role in ["shirt", "trousers"]:
+		if fig.roles.has(role):
+			out[role] = Look.color_of(fig.roles[role]).to_html(false)
+	return out
+
+
+func _guest_body(limit: float) -> Node3D:
+	var t := 0.0
+	while t < limit:
+		for p in main.players.get_children():
+			if not p.is_local and not p.is_queued_for_deletion():
+				return p
+		await _wait(0.25)
+		t += 0.25
+	return null
+
+
+# --- talking to the guest ---
+
+var _from_guest: Dictionary = {}
+var _n := 0
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func guest_says(step: String, report: Dictionary) -> void:
+	if multiplayer.is_server():
+		_from_guest[step] = report
+
+
+func _step(step: String) -> Variant:
+	_n += 1
+	_from_guest.erase(step)
+	Net.share("fittingcheck", {"step": step, "n": _n})
+	await _until(func(): return _from_guest.has(step), 10.0)
+	return _from_guest.get(step)
+
+
+# --- the guest ---
+
+func _guest() -> void:
+	wardrobe.save_look(OWN.duplicate(true))
+	wardrobe.mine = wardrobe.load_look()
+	while not main.in_game or main.local_player() == null:
+		await get_tree().physics_frame
+	var me: Node3D = main.local_player()
+	var done := 0
+	while true:
+		if multiplayer.multiplayer_peer == null or multiplayer.multiplayer_peer.get_connection_status() != MultiplayerPeer.CONNECTION_CONNECTED:
+			break
+		var st: Dictionary = Net.shared.get("fittingcheck", {})
+		if st.is_empty() or int(st.get("n", 0)) <= done:
+			await get_tree().physics_frame
+			continue
+		done = int(st["n"])
+		var step := str(st["step"])
+		if step == "done":
+			break
+		var report := {}
+		match step:
+			"try_shirt":
+				wardrobe.open_screen("base:fitting_room")
+				wardrobe._step("colours", "shirt", 1)
+				await _until(func(): return _wears(me)["shirt"] == "3b6ea5", 3.0)
+				report = _wears(me)
+			"put_back":
+				wardrobe.close_screen(false)
+				await _until(func(): return _wears(me)["shirt"] == "b3672d", 3.0)
+				report = _wears(me)
+			"cut_pay":
+				wardrobe.open_screen("base:hairdresser")
+				wardrobe._step("pieces", "hair", 1)
+				await _until(func(): return _wears(me)["hair"] == "hair_short", 3.0)
+				wardrobe.close_screen(true)
+				await _until(func(): return wardrobe.mine.get("pieces", {}).get("hair") == "hair_short", 3.0)
+				await _wait(0.5)
+				report = _wears(me)
+				report["file"] = wardrobe.load_look()
+				report["purse"] = int((Net.shared.get("purses", {}).get(str(me.peer_id), [-1]) as Array)[0])
+			"sneak":
+				var raw: Dictionary = wardrobe.mine.duplicate(true)
+				raw["pieces"]["hair"] = "hair_bun"
+				raw["colours"]["shirt"] = "#2f2f35"
+				await _wait(0.3)
+				wardrobe.try_on.rpc_id(1, "base:hairdresser", raw)      # as a changed game would send it
+				await _wait(0.6)
+			"raw_back":
+				wardrobe.put_back.rpc_id(1)
+				await _until(func(): return _wears(me)["hair"] == "hair_short", 3.0)
+			"walk_out":
+				wardrobe.open_screen("base:fitting_room")
+				wardrobe._step("colours", "shirt", 1)
+				await _until(func(): return _wears(me)["shirt"] == "3b6ea5", 3.0)
+				report["tried"] = _wears(me)["shirt"]
+				var from := me.global_position
+				me.global_position = from + Vector3(12, 0, 0)
+				await _until(func(): return not wardrobe._screen.visible and _wears(me)["shirt"] == "b3672d", 4.0)
+				report["shirt"] = _wears(me)["shirt"]
+				report["open"] = wardrobe._screen.visible
+				me.global_position = from
+				await _wait(0.5)
+			"too_dear":
+				await _wait(0.3)
+				wardrobe.open_screen("base:fitting_room")
+				wardrobe._step("colours", "trousers", -1)       # (the last in its list, the dearest)
+				await _until(func(): return _wears(me)["trousers"] == "6b5d4d", 3.0)
+				report["tried"] = _wears(me)["trousers"]
+				wardrobe.close_screen(true)
+				await _until(func(): return _wears(me)["trousers"] == "28452f", 3.0)
+				report["trousers"] = _wears(me)["trousers"]
+		guest_says.rpc_id(1, step, report)
+	get_tree().quit()
+
+
+# --- both ---
+
+func _wait(seconds: float) -> void:
+	await get_tree().create_timer(seconds).timeout
+
+
+func _until(cond: Callable, limit: float) -> void:
+	var t := 0.0
+	while not cond.call() and t < limit:
+		await get_tree().physics_frame
+		t += 1.0 / Engine.physics_ticks_per_second
+
+
+func _check(ok: bool, what: String) -> void:
+	checks += 1
+	if not ok:
+		failed += 1
+	print("CHECK ", "ok" if ok else "FAIL", ": fitting, ", what)
+
+
+func _end() -> void:
+	if checks != CHECKS:
+		failed += 1
+		print("CHECK FAIL: fitting, %d verdicts, %d expected (a step did not run)" % [checks, CHECKS])
+	print("FITTING: ", "PASS" if failed == 0 else "FAIL (%d)" % failed)
+	get_tree().quit()
