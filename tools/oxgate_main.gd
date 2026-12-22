@@ -10,7 +10,8 @@ extends Node
 ## Ends with OXGATE_MAIN_WALK: PASS or FAIL. To see it fail: --break=shut (a pane across one shop's door, M1), --break=halls
 ## (one across an apartment building's front, M2), --break=post (a post in an alley, M3), --break=country (no town look, M4),
 ## --break=hole and --break=drop (the floor read as gone, or as 0.5 m lower, 1.2 to 2.8 m inside one shop and one apartment
-## building's door, M1 and M2: the building's own floor cannot be cut in a run, so these change what the sweep reads).
+## building's door, M1 and M2: the building's own floor cannot be cut in a run, so these change what the sweep reads),
+## --break=outer and --break=inner (20 cm of floor read as gone outside the south apartment building's door, or 2.75 m inside it, M2).
 
 const SQUARES := {"oxgate_main_1n": Vector2i(-66, 79), "oxgate_main_1s": Vector2i(-66, 80)}
 const HOMES := {"oxgate_main_1n": 5, "oxgate_main_1s": 1}
@@ -104,8 +105,10 @@ func _underfoot(node: Node3D, x: float, from: float, to: float, front: float) ->
 	for i in roundi((from - to) / 0.05) + 1:
 		var z := from - i * 0.05
 		var y := _floor(node.global_transform * Vector3(x, 0.0, z))
-		if node in faulty and z < front - 1.2 and z > front - 2.8:
+		if node in faulty and broke in ["hole", "drop"] and z < front - 1.2 and z > front - 2.8:
 			y = -INF if broke == "hole" else y - 0.5
+		if node in faulty and absf(z - front - (1.9 if broke == "outer" else -2.75)) < 0.1 and broke in ["outer", "inner"]:
+			y = -INF
 		if y == -INF:
 			gone += 0.05
 			continue
@@ -158,6 +161,8 @@ func run() -> void:
 			_block(Transform3D(Basis.IDENTITY, main.ground(alley + Vector3(20, 0, 0)) + Vector3.UP), Vector3(0.3, 2, 0.3))
 		if broke in ["hole", "drop"]:
 			faulty = [shops[2], homes[0]] if nm == "oxgate_main_1n" else []
+		if broke in ["outer", "inner"]:
+			faulty = [homes[0]] if nm == "oxgate_main_1s" else []
 		await get_tree().physics_frame
 		await get_tree().physics_frame
 		var shut: Array = []
@@ -177,8 +182,9 @@ func run() -> void:
 		var most := 0.0
 		for home: Node3D in homes:
 			var front: float = home.get_meta("front", 0.0)
-			var h := _way_in(home, 36.0 if home.name == "Flats" else 5.5, front, 2.5 if home.name == "Flats" else 4.5)
-			var v := _underfoot(home, h[0], front + 1.2, front - (2.5 if home.name == "Flats" else 4.5), front)
+			var deep := 3.0 if home.name == "Flats" else 4.5      # (a house's porch is before its door)
+			var h := _way_in(home, 36.0 if home.name == "Flats" else 5.5, front, deep)
+			var v := _underfoot(home, h[0], front + 2.5, front - deep, front)
 			most = maxf(most, v[0])
 			if h[1] < 0.8 or v[0] > STEP or v[1] > 0.0:
 				dark.append("%s (%.1f m wide, a step of %.2f m, %.2f m with no floor)" % [home.name, h[1], v[0], v[1]])

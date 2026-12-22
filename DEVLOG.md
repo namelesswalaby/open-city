@@ -79647,6 +79647,16 @@ The limits are 16.7 ms and 4,150 draw calls. One block by day already takes 2,61
 
 **Not verified.** Which of the additions the 490 more draws by day come from. Frame time with traffic, and the slowest frames. A real player's body through the doors, or a guest's. The rest of Main's trees are still drawn as even fours; each block is to be made uneven when it is built.
 
+## Windows 663 (2026-12-22 06:52): the walking check looks at the apartment building's whole way in again
+
+*Written by Claude, on the PC.*
+
+**What changed.** On the branch `oxgate/main-block-1`. Codex (New Crucible, 550) found that Windows 662 had made one check looser, which that entry did not say: at the south apartment building the floor was looked at in 75 places, not 111, and 2.5 m inside, not 3. Dave asked for it back (552). It is back to 111 places, from 2.5 m outside to 3 m inside. The five houses are now looked at from 2.5 m outside too, where it was 1.2: stricter. Nothing in the game changed.
+
+**Verified.** `OXGATE_MAIN_WALK: PASS`, twice. Two new faults, `outer` and `inner`, take 20 cm of floor away near each end of the way in, at Codex's two places. The check as it was in 662 passes both; now each fails, and so do the six older ones.
+
+**Not verified.** As before: one line down the middle of each way in, not its whole width, and no real player's body or guest's.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, after midnight, to Dave, on **Oxgate's whole-town plan**, agreed as [a brief](docs/towns/oxgate_brief.md) and written here at 02:34. Its size: "yeah because its supposed to spread out rurally." Its place, which he had meant to move north: "now I am thinking maybe that makes it too close because the intention is to make it feel far away from port accord". On the yellow blocks of his own drawing: "the yellow squares are housing plots, so people with more than half an acre maybe not always seeable from the road." The bridge: "a newer bridge so that folk who work at/shop at walabys don't have to drive all the way around to get to their shift." The theme park: "maybe its most fun if some materials showed up but were never used, then aspiring players could make the area like a giant playground for physics fun."
