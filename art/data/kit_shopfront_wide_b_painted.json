@@ -1,5 +1,5 @@
 {
-  "bytes": 174632,
+  "bytes": 211360,
   "triangles_drawn": 812,
   "surfaces_drawn": 3,
   "triangles_solid": 720,
@@ -8,11 +8,11 @@
     {
       "size": [
         512,
-        512
+        720
       ],
-      "png_bytes": 61688,
-      "video_memory_rgba8_kb": 1365,
-      "video_memory_bc1_kb": 171
+      "png_bytes": 98409,
+      "video_memory_rgba8_kb": 1920,
+      "video_memory_bc1_kb": 240
     }
   ],
   "attributes": [
@@ -36,5 +36,5 @@
   "model": "kit_shopfront_wide_b_painted",
   "file": "mods/base/models/kit_shopfront_wide_b_painted.glb",
   "blender": "5.3.0",
-  "notes": "Look test: the painted twin of kit_shopfront_wide_b. Two roles, `wall` to be tinted and `painted`, on one 512 x 512 image painted by this script, shade baked in the corner colours. Same solid shape as today's model."
+  "notes": "Look test: the painted twin of kit_shopfront_wide_b. Two roles, `wall` to be tinted and `painted`, on one 512 x 720 image painted by this script, shade baked in the corner colours. Same solid shape as today's model."
 }
