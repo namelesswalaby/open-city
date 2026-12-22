@@ -1,0 +1,19 @@
+{"size": [512, 704], "pieces": [
+{"name": "front", "rect": [8, 8, 210, 245], "wrap": false, "metres": [3.0, 3.5]},
+{"name": "back", "rect": [240, 8, 150, 175], "wrap": false, "metres": [3.0, 3.5]},
+{"name": "east side", "rect": [256, 496, 230, 150], "wrap": false, "metres": [3.8, 2.48]},
+{"name": "west side", "rect": [8, 272, 180, 117], "wrap": false, "metres": [3.8, 2.48]},
+{"name": "roof", "rect": [208, 360, 240, 120], "wrap": false, "metres": [4.32, 2.15]},
+{"name": "under the roof", "rect": [176, 584, 64, 64], "wrap": false, "metres": [2.15, 2.15]},
+{"name": "shelves inside", "rect": [240, 200, 128, 144], "wrap": false, "metres": [2.72, 3.03]},
+{"name": "front wall inside", "rect": [176, 496, 64, 72], "wrap": false, "metres": [2.72, 3.03]},
+{"name": "tool wall inside", "rect": [8, 408, 150, 92], "wrap": false, "metres": [3.52, 2.105]},
+{"name": "mower wall inside", "rect": [8, 520, 150, 92], "wrap": false, "metres": [3.52, 2.105]},
+{"name": "floor", "rect": [408, 8, 64, 86], "wrap": false, "metres": [2.72, 3.66]},
+{"name": "ramp", "rect": [8, 632, 56, 26], "wrap": false, "metres": [1.56, 0.66]},
+{"name": "flower box", "rect": [80, 664, 48, 16], "wrap": false, "metres": [0.88, 0.26]},
+{"name": "plain trim", "rect": [112, 632, 14, 14], "wrap": false, "metres": [0.5, 0.5]},
+{"name": "plain dark", "rect": [144, 664, 14, 14], "wrap": false, "metres": [0.5, 0.5]},
+{"name": "plain handle", "rect": [80, 632, 14, 14], "wrap": false, "metres": [0.5, 0.5]},
+{"name": "plain iron", "rect": [144, 632, 14, 14], "wrap": false, "metres": [0.5, 0.5]}
+]}
