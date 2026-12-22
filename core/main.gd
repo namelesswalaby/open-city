@@ -1016,6 +1016,9 @@ func _ready() -> void:
 			var chases_tool: Node = load("res://tools/chases.gd").new()
 			add_child(chases_tool)
 			chases_tool.run(self)
+		elif arg == "--regard":      # check: people look at the player, nerve sets for how long (tools/regard.gd; item 633), then quit
+			Net.no_capture = true
+			add_child(load("res://tools/regard.gd").new())
 		elif arg.begins_with("--alive=") and not arg.begins_with("--alive-break"):      # check: small things that make the city feel alive, one part a run: wanted, siren, searchlight, idlecam, mask, traffic (tools/alive.gd; item 298), then quit
 			Net.no_capture = true
 			var alive_tool: Node = load("res://tools/alive.gd").new()

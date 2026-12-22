@@ -80685,6 +80685,25 @@ walaby, 2026-12-19 02:14: "cops who get scared and run when they see their frien
 - `contributing`: 99 tools and 37 sweep checks listed in an appendix of `docs/testing_catalog.md` (looser: names only, no descriptions); two `python` became `python3`. PASS.
 - Not verified: anything outside these three checks. Code changed in tools and data only; version unchanged.
 
+## Iteration 856 (2026-12-22 12:52): people look at you: within a few metres the head turns to the player, held by nerve (item 633)
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.802
+
+walaby, 2026-12-19 01:53: "This game needs to talk back to the player no matter what".
+
+**What changed.**
+- `core/person_motion.gd`: a passer-by within `regard.range` (6 m) of the player's view, with the player in front of them (`regard.front` 0.5), turns the head toward the player (`head` 0.7 of the angle, limit 1 rad) and, a beat later, the shoulders (`shoulders` 0.3, on the square of the turn). The old random side glance fades out while they look. A nervous person (nerve 0) looks away after 0.9 s, a bold one (nerve 1) holds 3.6 s (`regard.hold`, scaled 0.9 to 1.1 by their own style); the nerve is read from the NPC. Not while running or on the phone; the answering-you look still wins.
+- `mods/base/figures/person.json`: the numbers, under `motion.regard`.
+- `tools/regard.gd`, `--regard`, `sweep.json` check `regard`.
+- Cost: no new queries. It rides on the existing `draw()` gate (only people within `near` 32 m, upright), uses the camera it already fetched, and does one `to_local` only inside 6 m.
+
+**Verified.** `regard` PASS (bold turns the head past 0.35 rad within 1 s; the shy one turns and lets go at least 0.8 s sooner; nothing when the player is behind or 20 m off); `regard --break=regard` (`--regard-break=off`) FAIL; `load` PASS.
+
+**Not verified.** How it looks (a look is judged on the Windows PC); a crowded-street frame cost measurement; guests (drawing only, nothing sent).
+
+**Backlog.** Tune the numbers by eye; shoulders for sitting people.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:50 when written, to Dave, on measuring the painted town: "if you need to test speed fly a helicopter thru it, seriously like this was already a test". Speed is judged by `--heliframes`, the same flight over the old street and the painted one, not by a camera standing still.

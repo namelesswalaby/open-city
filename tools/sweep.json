@@ -276,6 +276,7 @@
     {"name": "controlfeel_camera", "args": ["--host", "--controlfeel=camera"], "pass": "^CONTROLFEEL CAMERA: PASS", "fail": "SCRIPT ERROR", "secs": 150, "break": ["--controlfeel-break=curve", "--controlfeel-break=weight", "--controlfeel-break=cine"]},
     {"name": "controlfeel_exit", "args": ["--host", "--controlfeel=exit"], "pass": "^CONTROLFEEL EXIT: PASS", "fail": "SCRIPT ERROR", "secs": 200, "break": ["--controlfeel-break=exit"]},
     {"name": "controlfeel_water", "args": ["--host", "--controlfeel=water"], "pass": "^CONTROLFEEL WATER: PASS", "fail": "SCRIPT ERROR", "secs": 150, "break": ["--controlfeel-break=dive", "--controlfeel-break=plunge"]},
+    {"name": "regard", "args": ["--host", "--regard"], "pass": "^REGARD: PASS", "fail": "SCRIPT ERROR|REGARD: FAIL", "secs": 90, "break": ["--regard-break=off"]},
     {"name": "alive_wanted", "args": ["--host", "--alive=wanted"], "pass": "^ALIVE WANTED: PASS", "fail": "SCRIPT ERROR", "secs": 150, "break": ["--alive-break=wipe"]},
     {"name": "alive_siren", "args": ["--host", "--alive=siren"], "pass": "^ALIVE SIREN: PASS", "fail": "SCRIPT ERROR", "secs": 150, "break": ["--alive-break=tone"]},
     {"name": "alive_searchlight", "args": ["--host", "--alive=searchlight"], "pass": "^ALIVE SEARCHLIGHT: PASS", "fail": "SCRIPT ERROR", "secs": 150, "break": ["--alive-break=beam"]},
