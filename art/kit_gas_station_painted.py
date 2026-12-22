@@ -196,7 +196,7 @@ def outdoors(s, st, p):
             r.fill(st["main"], r.box(x - 0.5, FLOOR, x + 0.5, 2.20))
             r.fill(DARK, r.box(x + 0.25, 1.05, x + 0.36, 1.13))
             r.fill("#f3ecd6", r.box(x - 0.28, 1.50, x + 0.28, 1.78))
-            r.letters("WC", x, 1.57, 0.15, "#2b2825", thick=0.22, thin=0.15, serif=False)
+            r.letters("MEN", x, 1.57, 0.15, "#2b2825", thick=0.22, thin=0.15, serif=False)
         w.drips(((-4.5, 1.05, 0.5), (-2.0, 3.4, 1.2), (-6.8, 3.4, 0.9)))
 
     r = p["roof"] = s.place(200, 88, 13.84, 5.64, name="store roof")

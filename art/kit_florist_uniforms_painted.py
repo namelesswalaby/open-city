@@ -51,7 +51,7 @@ def back(sp):
     crates(sp, -4.8, 0.06, 2, "#4a735c")
     bins(sp, 10.2, 0.06, 2)
     words(sp, -7.50, 2.55, "FLOWERS ONLY", 0.2, "#f3ecd6", "#4a735c")
-    words(sp, 7.50, 2.55, "PARCELS", 0.2, "#f3ecd6", "#2c425c")
+    words(sp, 7.50, 2.55, "PACKAGES", 0.2, "#f3ecd6", "#2c425c")
 
 
 def partition_florist(sp):

@@ -39,7 +39,7 @@ def long_wall(sp):
     words(sp, 1.3, 2.65, "WASH 3", 0.2, "#f3ecd6", "#2d6e7e")
     panel(sp, 3.5, 1.45, 4.3, 2.35, "#b08a58")
     card(sp, 3.9, 2.05, "LOST SOCKS", size=0.08)
-    card(sp, 3.9, 1.65, "ROOM TO LET", "#e8d870", size=0.07)
+    card(sp, 3.9, 1.65, "ROOM FOR RENT", "#e8d870", size=0.07)
 
 
 def counter_top(sp):
