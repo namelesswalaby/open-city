@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+
+[node name="oxgate_college_e2" type="Node3D"]
+script = ExtResource("block")
+title = "The college, Oxgate"
+ground_color = Color(0.36, 0.42, 0.27, 1)
+more = {"roads": false, "pavement_ring": false, "land_ground": true, "paint_reach": 50, "scatter": [{"kind": "tree", "count": 1, "models": ["models/tree_oak.glb"], "leaves": ["#5a8a4c"], "height": [8.5, 8.9], "area": [-49.1, 44.9, -48.9, 45.1], "gap": 0.5, "seed": 70, "clear": [], "anywhere": true}], "street_things": [], "street_mix": false}
+metadata/_about = "A square of the second college's ground (art/map/oxgate_campus.png). Written by tools/make_oxgate_college.py from the drawing's script: do not edit by hand."
