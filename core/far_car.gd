@@ -28,7 +28,7 @@ extends RefCounted
 const Look := preload("res://core/look.gd")
 
 const FROM := 30.0            # metres from the camera: past this a standing car is one mesh
-const MELT_USEC := 1000        # microseconds a frame, for all the cars together, spent melting parts into one mesh
+const MELT_USEC := 1000        # microseconds a frame, for all the cars together, spent on far meshes: listing the parts, melting them, making the mesh
 const MARGIN := 2.0           # the hysteresis either side of FROM (both sides use the same)
 const STILL_FOR := 1.0        # seconds a car must not have moved before it is called standing
 const STILL_BY := 0.02        # metres it may move in that time and still be standing
@@ -51,7 +51,9 @@ static var break_alone := "--farcar-break=alone" in OS.get_cmdline_user_args()  
 static var _shapes := {}            # a model in its colours -> its one mesh
 static var _frame := -1             # the frame `_spent` counts
 static var _spent := 0
-static var worst := 0               # the most microseconds a frame spent melting (tools/far_car.gd)
+static var worst := 0               # the most microseconds a frame spent on far meshes, all of it (tools/far_car.gd)
+static var worst_melt := 0          # the longest one surface took to melt
+static var break_finish := "--farcar-break=finish" in OS.get_cmdline_user_args()    # (the shared name leaves out how rough and how metal each part is)
 static var break_keep := "--farcar-break=keep" in OS.get_cmdline_user_args()
 
 var car: Node3D
@@ -99,8 +101,7 @@ func step(delta: float, standing: bool, hurt: bool) -> void:
 
 func _on() -> void:
 	if far == null:
-		_build()
-		if _work != null:               # (not all melted yet: again next frame)
+		if not _build():               # (not all melted yet: again next frame)
 			return
 		if far == null:
 			spoilt = true
@@ -132,29 +133,42 @@ func _off() -> void:
 
 ## The car's own parts as one mesh, each corner painted its part's colour, in the car's own space.
 ## Parts that are hidden (lost) or end nearer than FROM (a cab's inside, the "near" of a figure) are
-## left out: they are not seen from there anyway. Leaves `_work` set while there is more to melt.
+## left out: they are not seen from there anyway. False while there is more to do.
 ## (The place for a model's own far shape, a "<name>_far.glb" beside it, is before the melting, once the
 ## game can tint it by its corners' mask: item 833.)
-func _build() -> void:
-	if _work == null:
-		_begin()
-		if _work == null:
-			return
+func _build() -> bool:
 	if _frame != Engine.get_process_frames():
 		_frame = Engine.get_process_frames()
 		_spent = 0
+	if _spent >= MELT_USEC and not break_alone:
+		return false
+	var t := Time.get_ticks_usec()
+	var before := _spent
+	var done := _build_on(t, before)
+	_spent = before + Time.get_ticks_usec() - t
+	worst = maxi(worst, _spent)
+	return done
+
+
+## As much of it as this frame has room for; `t` is when it began and `before` what other cars had spent. True: nothing more to do.
+func _build_on(t: int, before: int) -> bool:
+	if _work == null:
+		_begin()
+		if _work == null:
+			return true
 	var known: Mesh = null if break_alone else _shapes.get(_work["key"])
 	while known == null and not (_work["todo"] as Array).is_empty():
-		if _spent >= MELT_USEC and not break_alone:
-			return
-		var t := Time.get_ticks_usec()
+		var now := Time.get_ticks_usec()
+		if before + now - t >= MELT_USEC and not break_alone:
+			return false
 		_melt(_work["todo"].pop_back())
-		_spent += Time.get_ticks_usec() - t
-		worst = maxi(worst, _spent)
+		worst_melt = maxi(worst_melt, Time.get_ticks_usec() - now)
 	if known == null:
 		if _work["v"].is_empty():
 			_work = null
-			return
+			return true
+		if before + Time.get_ticks_usec() - t >= MELT_USEC and not break_alone:
+			return false
 		known = _mesh_of(_work)
 		_shapes[_work["key"]] = known
 	_work = null
@@ -165,6 +179,7 @@ func _build() -> void:
 	far.visibility_range_begin_margin = MARGIN
 	far.visible = false
 	car.add_child(far)
+	return true
 
 
 ## Which parts there are to melt, and the name their mesh is shared by: the model, and each part's paint.
@@ -187,7 +202,8 @@ func _begin() -> void:
 			continue
 		for i in mi.mesh.get_surface_count():
 			var m := _material_of(mi, i)
-			key += "%s%.1f" % [_paint_of(m).to_html(), _feel_of(m).x]      # (paint is glossier in the wet: core/car_lights.gd)
+			var f := _feel_of(m)      # (paint is glossier in the wet: core/car_lights.gd)
+			key += _paint_of(m).to_html() + ("" if break_finish else "%.2f/%.2f" % [f.x, f.y])
 			todo.append([mi, i])
 	_work = {"key": key, "todo": todo, "v": PackedVector3Array(), "n": PackedVector3Array(), "c": PackedColorArray(),
 		"f": PackedVector2Array(), "i": PackedInt32Array(), "back": car.global_transform.affine_inverse()}
@@ -204,10 +220,10 @@ static func _paint_of(m: Material) -> Color:
 	return (m as BaseMaterial3D).albedo_color if m is BaseMaterial3D else Color.GRAY
 
 
-## How rough and how much a metal.
+## How rough and how much a metal, to a twentieth: what the shared name says and what the corners carry are this one answer.
 static func _feel_of(m: Material) -> Vector2:
 	if m is ShaderMaterial and m.get_shader_parameter("rough") != null:
-		return Vector2(float(m.get_shader_parameter("rough")), float(m.get_shader_parameter("metal")) if m.get_shader_parameter("metal") != null else 0.0)
+		return Vector2(float(m.get_shader_parameter("rough")), float(m.get_shader_parameter("metal")) if m.get_shader_parameter("metal") != null else 0.0).snapped(Vector2(0.05, 0.05))
 	return Vector2(0.7, 0.0)
 
 

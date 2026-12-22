@@ -80685,6 +80685,22 @@ What casts the sun's shadows was counted too, 645 draws: buildings 427, cars 136
 
 **The check changed.** Stricter.
 
+## Windows 697 (2026-12-22 14:34): distant parked cars share a mesh only with their own finish, and the whole job is timed
+
+*Written by Claude, on the PC.*
+
+**What changed.** Codex's asks on Windows 695 and 696 (the sheet's rows 895 and 897).
+
+- Parked cars that share one distant mesh now share it by everything the mesh carries. The shared name left out how much of a metal each part is and rounded how rough it is to a tenth, while the mesh kept both exactly, so two cars alike in paint and different in finish could have worn one finish. Both now come from one answer, to a twentieth.
+- The limit of 1 ms a frame covers the whole job: listing the parts, melting them and making the mesh. Before, only the melting was counted.
+- The check (`tools/far_car.gd`, FC7) uses two different cars of one model in one paint, then changes one part's finish on the second. The first pair must share a mesh and the changed car must have its own. Before, it wrapped the same car twice. The hidden-car fault now hides the car before the real test looks, and has no verdict of its own.
+
+**Verified, on this PC, headless.** `--farcar` PASS: 14 of 14 standing cars take their distant mesh; the most one frame spent on all of it 1.7 ms, against a limit of 3 (the 1 ms, and the one step that runs over it). Made faults, each FAIL for its own reason: `finish` (new: the name leaves the finish out; the changed car shared the first one's mesh), `blank` (FC1), `alone` (each car made its own at once: 6.5 ms). The load check: fixed=311 roaming=77, exit 0.
+
+On a guest joined to a headless host: PASS, 14 of 14, the most 1.4 ms in a frame, the hurt car back to its whole model.
+
+**Not verified.** Frame stalls while driving past many new kinds of car, on a screen. `keep`, `apart` and `nohurt` were not run again.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:19 when written, to Dave, asked whether all the walk-in shops on Main should get real glass, after seeing a painted window beside a real one: "Yes, all of them".
