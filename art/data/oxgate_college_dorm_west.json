@@ -1,16 +1,16 @@
 {
-  "bytes": 1251520,
-  "triangles_drawn": 6644,
+  "bytes": 1373248,
+  "triangles_drawn": 6590,
   "surfaces_drawn": 4,
   "triangles_solid": 7932,
-  "vertices_drawn": 13384,
+  "vertices_drawn": 13276,
   "images": [
     {
       "size": [
         1024,
         1024
       ],
-      "png_bytes": 146469,
+      "png_bytes": 209200,
       "video_memory_rgba8_kb": 5461,
       "video_memory_bc1_kb": 683
     },
@@ -19,7 +19,7 @@
         1024,
         1024
       ],
-      "png_bytes": 93723,
+      "png_bytes": 157362,
       "video_memory_rgba8_kb": 5461,
       "video_memory_bc1_kb": 683
     }
@@ -63,11 +63,11 @@
   ],
   "nodes": {
     "oxgate_college_dorm_west": {
-      "triangles": 2528,
+      "triangles": 2548,
       "surfaces": 2
     },
     "oxgate_college_dorm_west_inside": {
-      "triangles": 4116,
+      "triangles": 4042,
       "surfaces": 2
     }
   }
