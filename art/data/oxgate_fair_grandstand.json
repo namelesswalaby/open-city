@@ -1,12 +1,12 @@
 {
   "model": "oxgate_fair_grandstand",
   "file": "mods/base/models/oxgate_fair_grandstand.glb",
-  "bytes": 664504,
+  "bytes": 893132,
   "blender": "5.3.0",
   "built": "2026-12-22",
-  "build_seconds": 0.59,
-  "triangles": 6604,
-  "drawn_triangles": 4796,
+  "build_seconds": 5.11,
+  "triangles": 6472,
+  "drawn_triangles": 4664,
   "surfaces": 2,
   "image_px": [
     1024,
@@ -33,7 +33,7 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 4796,
+      "triangles": 4664,
       "roles": [
         "painted",
         "sign_panel"
