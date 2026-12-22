@@ -78760,6 +78760,34 @@ Codex asked (New Crucible row 376): if the town stays up on its bluffs, "Can you
 
 - walaby's choice of the ground comes first (Windows 634). Then the landing as one earthwork and two roads, tried in the game.
 
+## Windows 636 (2026-12-21 22:12): Oxgate's ground, put right: a third way, the water held up, and a railway that clears its roads
+
+*Written by Claude, on the PC.*
+
+Gemini and Codex asked for mends to Windows 634 (New Crucible rows 373 to 379). A drawing and numbers only: no map, block or script of the game changed, so the version stays as it is.
+
+**What changed**
+
+- `tools/plan_oxgate_ground.py` and its picture have a third choice: a weir holds the water round the town at 24 m. Windows 634 said the river "has to lie at 0". That was wrong: the map already holds the reservoir up at 30.
+- The choices go by name now: gorge (634's bluffs), valley, water held up.
+- The railway is level for 300 m at both ends, passes over or under every road with room, and its bridge's length and height are printed. As 777 has its crossings no line keeps 1 in 100 with the gorge or the held water. Going over all seven roads does, if the highway dips 1.5 m where it passes under.
+- 634's "bar of land" across the channel was a narrow place, as Codex found: 35 m wide there and 2 m deep, not shut.
+- `docs/towns/oxgate.md`, "The ground", is written again with the three side by side.
+
+**Verified**
+
+- `PLAN_GROUND: PASS`, in about 20 seconds. Six made faults each fail for their own reason: `--break=bed`, `flat`, `bridge`, `level`, `track` and `dam`.
+- `PLAN_LANDING: PASS` still, on this version of the ground.
+- The picture was looked at.
+
+**Not verified**
+
+- Nothing was generated or seen in the game, and no boat was tried. The weir, and the map's south edge with the water held up, are not designed.
+
+**Backlog**
+
+- walaby: gorge, valley or water held up ("Questions for walaby"). Then the north arm and `row_4_1`, then the size of the island.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-21 21:29, on Oxgate's corner of Main and the highway (Windows 632): "we need to think about it in terms of routes.  the main thoroughfares should probably not have medians so people can turn left and right, but we should have a boulevard down one scenic route through town with a couple of lights.  does that help?" So option C is out for the highway. Which street is the boulevard is not decided: College Avenue is proposed.
@@ -79867,7 +79895,7 @@ Codex asked (New Crucible row 376): if the town stays up on its bluffs, "Can you
 ## Questions for walaby
 
 - **2026-12-21 21:20, Oxgate's corner of Main and the highway** (Windows 632, `docs/towns/oxgate_design.md`): which one? (A) finish the street as it is; (B) four lanes and a shared turning lane; (C) the raised middle signed off on 2026-12-14. Recommendation: (B), for feel; the road manual would choose (C). Default if nothing is said: none is built, the map stays held. **Partly answered 2026-12-21**: no raised middle on the main thoroughfares, so (C) is out. Still asked: (B), and College Avenue as the boulevard (Windows 633). Default if nothing is said: neither is built. **Withdrawn 2026-12-21 21:36**: walaby stopped the redesign until it is settled where everything is; nothing here waits for his answer.
-- **2026-12-21 21:57, Oxgate's ground** (Windows 634, `docs/towns/oxgate.md`, "The ground"): the town stands 30 m above the water the river needs. (A) Bluffs: the town stays up and the river runs in a gorge under high, level bridges. (B) A valley: the land slopes down to the water and most built blocks go down with it. Recommendation: (A), with one low landing by downtown where you can get down to the water. Default if nothing is said: neither is built, the map stays held.
+- **2026-12-21 22:12, Oxgate's ground** (Windows 634 and 636, `docs/towns/oxgate.md`, "The ground"): the town stands 30 m above the sea, where the rivers lie today. **Gorge**: the town stays up, the river runs 30 m below it under high, level bridges, and a landing takes you down (Windows 635). **Valley**: the land slopes to the water, and most built blocks go down with it. **Water held up**: a weir keeps the river 5 to 7 m below the town; nothing built moves, but boats from Lowside stop at the weir and the water runs toward Lowside. Recommendation: water held up. Default if nothing is said: none is built, the map stays held.
 
 - **2026-12-19, Damhead (685).** Terrain work approved. How should the existing dam meet The Branches? Hold the architectural connection for Gemini’s study and walaby’s decision. [Water and access](docs/damhead_reservoir.md).
 

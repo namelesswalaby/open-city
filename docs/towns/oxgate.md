@@ -379,35 +379,37 @@ walaby's proposal (2026-12-20 21:56): bring the Wend south-west from Lowside and
 
 walaby, 2026-12-21 21:39: "maybe the best place to start is with the terrain changes?" `python tools/plan_oxgate_ground.py --draw` lays item 777's Wend and second channel into the game's own height grid by the generator's rules.
 
-![Today, with bluffs, and with a valley](../../art/map/oxgate_ground.png)
+![Today, with a gorge, with a valley, and with the water held up](../../art/map/oxgate_ground.png)
 
-**The town stands about 30 m above the water, and the river has to lie at 0.** It comes down from Lowside, where it is at 0 already. Item 777 took the banks as 2 m above the water and did not read the heights. So the land must end in bluffs or slope down.
+**The town stands about 30 m above the sea, and every river on the map lies at 0 today.** Item 777 took the banks as 2 m above the water and did not read the heights. So there are three ways:
 
-| | A. Bluffs | B. Valley |
-|---|---|---|
-| The land beside the river | stands as it is, then drops about 30 m in one 100 m square | slopes down over 900 m, the generator's own rule for a river |
-| Built blocks lowered by over 1 m | none of 119 | 107 of 119, by up to 28 m; steepest, 6 m across a block |
-| Main at Water Street | 29 m, as today | 3 m |
-| Main at the highway | 32 m, as today | 32 m, as today |
-| Hospital's ambulance door | 32 m, as today | 21 m |
-| Main's bridge over the Wend | 370 m, level, 30 m up | 515 m, 11 m up, ramps at 1 in 20 |
-| Water Street's riverside | 70 m wide but climbs 29 m: a cliff, not a park | 36 m wide, climbs 3 m |
-| Viaduct Street and the highway's bridge | the bridge begins 115 m past the junction | the bridge begins at the junction itself |
-| The railway at 1 in 100 | within 4 m of the ground | 11 m of cutting or embankment |
+| | Gorge | Valley | Water held up |
+|---|---|---|---|
+| What happens | the land stands as it is and drops about 30 m to the river | the land slopes down over 900 m, the generator's own rule for a river | a weir holds the river round the town at 24 m, as the reservoir is held at 30 |
+| Built blocks lowered by over 1 m | none of 119 | 107 of 119, by up to 28 m | none of 119 |
+| Main at Water Street | 29 m, as today | 3 m | 29 m, as today |
+| Hospital's ambulance door | 32 m, as today | 21 m | 32 m, as today |
+| Main's bridge over the Wend | 370 m, level, 30 m above the water | 515 m, 11 m above it, ramps at 1 in 20 | 430 m, 11 m above it, a 4 m hump over the town |
+| Water Street's riverside, by z 7650, 7950, 8250 | 70 m wide, climbs 29 m: a cliff, not a park | 36 m wide, climbs 3 m | 46 to 48 m wide, climbs 5 m |
+| Getting down to the water | the landing of Windows 635 | anywhere | anywhere |
+| The channel where it is narrowest, 2 m deep or more | 35 m, by (-5705, 6450) | 75 m | 55 m |
+| Boats from Lowside | come up to the town | come up to the town | stop at the weir, by (-5244, 6211), unless it has a lock |
+| The railway at 1 in 100, clear of every road | within 15 m of the ground | within 24 m | within 15 m |
 
-In between, a slope over 400 m is the worst of both: the flats, the old village and downtown would stand on ground falling up to 14 m across one block.
+A slope over 400 m was tried too, and is the worst of them: blocks would fall up to 15 m from corner to corner.
 
-**True of both**
+**What holding the water up costs.** The town's water would then stand above Lowside's, so it runs from Oxgate down to Lowside, the other way from walaby's proposal, and the present river below Lowside has to stay open to carry it off (777 closes it). The weir is a 24 m drop.
+
+**True of all three**
 - **A road lies in the second channel.** `row_4_1` (z 6350) runs down its north arm for 850 to 920 m. One of them has to move.
 - **The hospital can be reached with any one of the ten road bridges shut**, from the north, east, south and west; the longest way round is 3.8 km more. But with Main shut at the first railroad, downtown reaches it only over bridges (4.5 km instead of 1.9), until Viaduct Street is built (3.5 km, no bridge).
-- **Item 777's railway is underground** nearly all the way from Union Station to Port Accord as drawn. It needs a new profile, not one lift.
+- **Viaduct Street** (z 8750) keeps its signed ramps, 1 in 20 over the first railroad, with the gorge or the held water: the ground there falls no more than 1 in 247, and it meets the highway on the level, 115 m (gorge) or 75 m (held water) before the highway's bridge begins. In the valley its ground falls at 1 in 27 and the highway's bridge begins at the junction.
+- **Item 777's railway needs a new profile.** As drawn it is underground nearly all the way. As 777 has its crossings, over `row_4_1` and level across `col_-3_2`, no line keeps 1 in 100 with the gorge or the held water (Codex, New Crucible row 374). What works: the railway goes over all seven roads, and the highway dips 1.5 m where it passes under, by (-6450, 7118). The dip comes from keeping the track level for 300 m at Union Station. In the valley no road moves.
 - The two parks with schools and the piece of the south strip that lie under the water (New Crucible row 362) are unchanged by this.
 
-**With bluffs only**: the 100 m grid cannot hold a 120 m channel by the highway (-6416, 6426), and leaves a bar of land across it. The north arm would have to move or widen there, which could be done together with the road.
+**Assumed**: a river's bed is every corner within 15 m of its true edge (for the channel that is the generator's own 75 m); roads climb to a bridge at 1 in 20; boats need item 777's 9 and 6 m, and a deck is 2 m deep; a train needs 7 m under a road's deck and a road 5 m under the railway's.
 
-**Assumed**: a river's bed is every corner within 15 m of its true edge (for the channel that is the generator's own 75 m); roads climb to a bridge at 1 in 20; boats need item 777's 9 and 6 m, and a deck is 2 m deep.
-
-**Not checked**: none of this was generated or seen in the game. A block that is levelled keeps its own flat ground, which softens B's slopes and makes steps at its edges. The old river below Lowside, which 777 closes, is not refilled here. Water held higher by a dam was not studied.
+**Not checked**: none of this was generated or seen in the game, and no boat was tried. A block that is levelled keeps its own flat ground, which softens the valley's slopes and makes steps at its edges. These are the grid's own 100 m banks; `core/earthworks.gd` can shape a bank or a terrace to 2 m, so the real edges can be better than drawn. How the held water ends at the weir and at the south edge of the map is not designed.
 
 ## Open, for walaby
 
