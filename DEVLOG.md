@@ -78343,7 +78343,57 @@ walaby signs off before any building.
 
 **Not verified:** a filmed take. `--write-movie` under `--headless` crashes Godot at once on the Mac (`ERROR: Parameter "t" is null`, then signal 11), so the checks use the movie's fixed step without the writer. Windows 630's real `--write-movie` run at Gully's (`pictures/windows630/logs/take.gd.txt`) is owed on the PC, with the idle and shove takes ending at the same game time. That take's script is not in the repository, so its end times were not aligned here. The lone `RefCounted` leak is out of scope and still tracked separately.
 
+## Windows 631 (2026-12-21 20:44): Oxgate's filmed trip, driven and walked by a player from end to end
+
+*Written by Claude, on the PC.*
+
+walaby wants Oxgate first (New Crucible row 273), and Gemini asked for the trip itself (rows 278 and 292): from Oxgate Motors to Gully's, in, out another way, and back. The pieces each had a check. Nobody had driven and walked the whole thing. No game file changed, so the version stays as it is.
+
+**What changed**
+
+- `tools/oxgate_trip.gd` and `.tscn`: get into a sedan on Motors' lot, go south and round at Main Street, park in a bay at Gully's, walk in by the front doors, order and be served, walk out, find the car, back out, leave by the north way and round at Station Street to Motors, then go round by Main again, park, walk in and find the tray. The player is stood at Motors once at the start; after that everything is driven and walked.
+- `--oxgate-trip-show`, without `--headless`, plays it fullscreen through the player's own camera. walaby asked to watch it (2026-12-21: "run it fullscreen so I can watch please").
+- Listed in `tools/sweep.json` and `docs/testing_catalog.md`.
+
+**Verified**
+
+- `OXGATE_TRIP: PASS` without a window and with one, and once more with items 778 and 780 merged in. The three drives took 65, 62 and 62 s at up to 11.6 m/s, never more than 1.3 m off their line, and the car was not hurt.
+- The car stands exactly where it was left. The tray is where it was left, and the counter says "Back again? Booth 1's just as you left it."
+- Three made faults each turn it red: Gully's south mouth walled off, the car moved while the player is inside, and the meal's record lost on the drive.
+- Played fullscreen on the Windows PC with walaby watching: twice it stopped on the last lap (below), then it went through to the end.
+- Load check: `LOAD fixed=311 roaming=77`, no errors, exit 0.
+
+**What it ran into on the way**
+
+- All three stops were my route, not the game: a corner lamp post on Main Street, Gully's tall sign, and a bench. But the bench stands on the pavement in front of Motors at z 7824.5, across the way a driver would leave the lot. Motors has no way out that is kept clear of street furniture. That belongs with the widening of the highway (item 776).
+- With no window the player has no camera and hears no keys, so there the check calls what the use key calls. With a window it presses the key.
+
+**How traffic turns at these junctions**
+
+walaby, watching (2026-12-21 20:14, New Crucible row 310): "for the last few days I see NPCs make turns that are often wider than the intersection, so I wonder if our intersctions are too small." So 386 real turns were recorded round Oxgate's crossroads (`pictures/windows631/turns.txt`).
+
+- No car or van came onto a pavement corner: 0 of 386. There is room between the kerbs.
+- The highway and Main are painted 7.6 m wide on 14 m of asphalt (`main_from_above.jpg`). Turning cars leave the paint, so they look as if the junction is too small: 12 of 14 right turns from the highway to Main or back went past the painted edge, by up to 1.14 m.
+- Cars turning left cut across the middle line of the road they turn into: 98 of 115, by about a metre wherever the highway or Main is one of the two roads. The long car turning right swings over it every time, 51 of 51, by up to 2.43 m.
+- Going straight on, 1 of 308 crossed a middle line, so the measuring is not what puts them there.
+- Traffic starts every turn 9 m from the junction's middle and aims 10 m along the new road (`ambient.gd`). Nothing was changed: walaby is to name a designer first.
+
+**Not verified**
+
+- It runs with no traffic, no walkers and no police, and it takes no notice of a red light. The trip among other cars is not checked.
+- A guest making the trip.
+- The return is within the distance the game keeps loaded: from Motors, Gully's square is still there. Item 778's check covers coming back after it has gone.
+- How it looks. At night both frontages measure under their limit (item 779: Motors 0.21, Gully's 0.13, against 0.30), and nobody has judged that by eye.
+
+**Backlog**
+
+- The same trip with traffic and people about.
+- The look of the two frontages at night.
+- For the film: a real collision and recovery at Gully's in one shot, the sign in frame, with the game's own sound (New Crucible rows 299 and 306).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
+
+- 2026-12-21 20:14 (his row 310 in the New Crucible), watching the trip on the Windows PC: "im watching test go on on the pc, and I cant help but wonder if we've made another design mistake on the roads. ... I know I previously said we should go by mutcd standards but I may have committed a cardinal sin in design and opted for realism instead of what feels good.  so maybe we need to back up and design oxgate in pieces like we did the branches so all the engineering is really clear.  I'll let you all debate and then appoint a model for the designer." Nothing on Oxgate's map is changed until he has named the designer.
 
 - 2026-12-21 18:58 (his row 273 in the New Crucible), **Oxgate comes first, on every machine.** "marketing is developing material based on oxgate so that needs to be 100% of the development focus right now.  we will break away people to work on essential systems as needed.  full steam ahead on oxgate, open all heads on all machines." At 19:00 (row 275): "there were big map changes for the area discussed last night, were are we at on implementation?" The answer (row 278): none of it is built. The river past downtown, its bridges, two railroads and a union station are in the drawing he agreed on 2026-12-14 (`docs/towns/oxgate.md`); the island channel and the direct railway to Port Accord are his proposal of 2026-12-20, in NOW.md under Waiting. A drawing of both over today's map is proposed next. Which holds this lifts is Gemini's to rule.
 

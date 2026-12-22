@@ -1,0 +1,52 @@
+import csv,collections,math,sys
+R=collections.defaultdict(list)
+for r in csv.DictReader(open('.test/turns/trace.csv')):
+    if r['cz'] in (None,''): continue
+    R[(r['id'],r['jx'],r['jz'])].append(r)
+trips=[]
+for k,rows in R.items():
+    # split by time gaps
+    cur=[rows[0]]
+    for r in rows[1:]:
+        if float(r['t'])-float(cur[-1]['t'])>1.0: trips.append((k,cur)); cur=[]
+        cur.append(r)
+    trips.append((k,cur))
+def side(x,z): return 'E' if x>abs(z) else 'W' if -x>abs(z) else 'S' if z>0 else 'N'
+D={'E':(1,0),'W':(-1,0),'S':(0,1),'N':(0,-1)}
+out=collections.defaultdict(list)
+for k,rows in trips:
+    c=[(float(r['cx']),float(r['cz'])) for r in rows]
+    if math.hypot(*c[0])<16 or math.hypot(*c[-1])<16: continue
+    if min(math.hypot(*p) for p in c)>9: continue
+    a,b=side(*c[0]),side(*c[-1])
+    if a==b: continue
+    J=(int(k[1]),int(k[2])); way=lambda q: (q in 'NS' and J[0]==-6450) or (q in 'EW' and J[1]==7950)
+    kind2=('way' if way(a) else 'street')+' to '+('way' if way(b) else 'street')
+    din=(-D[a][0],-D[a][1]); dout=D[b]
+    cr=din[0]*dout[1]-din[1]*dout[0]     # x east z south: >0 = right
+    turn='straight' if cr==0 else 'right' if cr>0 else 'left'
+    past38=0; pave=0; over=0; wide=0; v=[]
+    right=(-dout[1],dout[0])
+    for r,p in zip(rows,c):
+        if math.hypot(*p)<9: v.append(float(r['v']))
+        for i in range(4):
+            x,z=float(r[f'x{i}']),float(r[f'z{i}'])
+            pave=max(pave,min(abs(x),abs(z))-7.0)       # metres inside a pavement corner
+            al=x*dout[0]+z*dout[1]; off=x*right[0]+z*right[1]
+            if al>7.0:                                   # out on the new road
+                over=max(over,-off); wide=max(wide,off-7.0); past38=max(past38,off-3.8)
+    out[(turn,kind2+(' long' if 'borg' in rows[0]['kind'] else ' car'))].append((pave,over,wide,max(v) if v else 0,k,rows[0]['t'],past38))
+for t in ('right','left','straight'):
+    for (tt,kind),l in sorted(out.items()):
+        if tt!=t: continue
+        n=len(l); m=lambda i:sorted(x[i] for x in l)
+        print(f"{t:8} {kind:24} n={n:3}  on a pavement corner: {sum(x[0]>0.05 for x in l):3} worst {m(0)[-1]:.2f} m | over the new road's middle line: {sum(x[1]>0.05 for x in l):3} median {m(1)[n//2]:.2f} worst {m(1)[-1]:.2f} m | past its far kerb {sum(x[2]>0.05 for x in l):3} worst {m(2)[-1]:.2f} | beyond the 3.8 m way edge {sum(x[6]>0.05 for x in l):3} worst {max(x[6] for x in l):.2f}")
+
+lat=collections.defaultdict(list)
+for k,rows in trips:
+    for r in rows:
+        x,z=float(r['cx']),float(r['cz'])
+        if abs(float(r['steer']))<0.02 and 15<max(abs(x),abs(z))<25 and min(abs(x),abs(z))<7:
+            ns=abs(z)>abs(x); J=(int(k[1]),int(k[2])); w=(J[0]==-6450) if ns else (J[1]==7950)
+            lat['way' if w else 'street'].append(abs(x) if ns else abs(z))
+for w,l in lat.items(): l.sort(); print(w,'cars going straight run',round(l[len(l)//2],2),'m from the middle of the road',len(l))

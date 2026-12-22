@@ -1,0 +1,49 @@
+extends Node
+## Scratch: real traffic turning at Oxgate's junctions, its body's four corners written down. Writes .test/turns/trace.csv
+var main: Node
+func _ready(): call_deferred("run")
+func run():
+	main = get_parent()
+	while not main.in_game or main.local_player() == null: await get_tree().physics_frame
+	Net.ui_open = false
+	Rules.set_value("base:police", 0); Rules.set_value("base:traffic", 24)
+	var me: Node3D = main.local_player()
+	var p := Vector3(-6462, 0, 7800)
+	p.y = main.city.stand_on(p) + 1.5
+	me.teleport(p)
+	var amb: Node = null
+	for n in get_tree().root.find_children("*", "Node", true, false):
+		if n.get_script() != null and str(n.get_script().resource_path).ends_with("scripts/ambient.gd"): amb = n
+	var f := FileAccess.open("res://.test/turns/trace.csv", FileAccess.WRITE)
+	f.store_line("t,id,kind,jx,jz,ax,az,nx,nz,v,steer,x0,z0,x1,z1,x2,z2,x3,z3,cx,cz")
+	var boxes := {}
+	var t := 0.0
+	var n := 0
+	while t < 900.0:
+		await get_tree().physics_frame
+		t += get_physics_process_delta_time()
+		n += 1
+		if n % 4: continue
+		for c in amb.cars:
+			var v = c["node"]
+			if not is_instance_valid(v) or c["back"] > 0.0 or c.get("round") != null: continue
+			var at: Vector3 = v.global_position
+			var j := Vector2(roundf((at.x + 50.0) / 100.0) * 100.0 - 50.0, roundf((at.z + 50.0) / 100.0) * 100.0 - 50.0)
+			if Vector2(at.x, at.z).distance_to(j) > 26.0: continue
+			if not boxes.has(v.def_id):
+				var lo := Vector3.INF; var hi := -Vector3.INF
+				for cs in v.find_children("*", "CollisionShape3D", true, false):
+					if cs.get_parent() != v or cs.shape == null: continue
+					var a: AABB = cs.transform * cs.shape.get_debug_mesh().get_aabb()
+					lo = lo.min(a.position); hi = hi.max(a.end)
+				boxes[v.def_id] = [lo, hi]
+				print("TURNS box ", v.def_id, " ", lo, " ", hi, " wb ", v.get("wheel_base"), " steer ", v.max_steer)
+			var b: Array = boxes[v.def_id]
+			var row := "%.2f,%d,%s,%d,%d,%d,%d,%d,%d,%.2f,%.3f" % [t, v.get_instance_id() % 1000000, v.def_id, j.x, j.y, c["a"].x, c["a"].y, c["b"].x, c["b"].y, v.linear_velocity.length(), v.steering]
+			for k in [Vector3(b[0].x, 0, b[1].z), Vector3(b[1].x, 0, b[1].z), Vector3(b[1].x, 0, b[0].z), Vector3(b[0].x, 0, b[0].z), Vector3.ZERO]:
+				var w: Vector3 = v.to_global(k)
+				row += ",%.2f,%.2f" % [w.x - j.x, w.z - j.y]
+			f.store_line(row)
+	f.close()
+	print("TURNS done")
+	get_tree().quit(0)
