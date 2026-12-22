@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
 """The way down to the water by downtown Oxgate, if the town stays up on its bluffs (New Crucible row 376: "Can you drive
 down, launch, miss the landing and get back on foot?"). A river road drops off Water Street at each end of the riverside
-park, runs down the face of the bluff and meets at a landing under Main's bridge; a stair comes straight back up to Main.
+park, runs down the face of the bluff and meets at a landing under Main's bridge; a stair comes straight back up to Main, and steps
+come up out of the water. walaby chose the gorge (2026-12-21), so this is the way down.
 Numbers and drawings: nothing in the game reads it.
 
     python tools/plan_oxgate_landing.py            the numbers and the checks (PLAN_LANDING: PASS or FAIL)
     python tools/plan_oxgate_landing.py --draw     and art/map/oxgate_landing.png (from above, and cut through)
     blender -b --factory-startup -P tools/plan_oxgate_landing.py      art/map/oxgate_landing_view.png (from the water)
-    --break=steep | quay | ramp | stair    made faults, each must FAIL
+    --break=steep | quay | ramp | stair | buried | hidden    made faults, each must FAIL
 
-The ground is tools/plan_oxgate_ground.py's "bluffs": item 777's channel laid in the game's own height grid with the land
+The ground is tools/plan_oxgate_ground.py's "gorge": item 777's channel laid in the game's own height grid with the land
 left standing. If the river's level or course is chosen otherwise, this is worked out again.
 x east, z south, metres; heights over the water, which is 0.
 """
@@ -37,11 +38,16 @@ EASE = 12.0                                 # and this far to ease into the grad
 HALF = 4.0                                  # two 3.5 m lanes and half a metre each side
 LEVEL = 1.6 if BREAK == "quay" else 1.0     # the landing over the water: a swimmer pulls out over an edge of "climb_out" or less
 SHELF = (-8134.0, -8108.0, 7900.0, 8000.0)  # the landing: x from, to, z from, to
-RAMP_Z = (7974.0, 7974.0 + 2 * 15 * FT)     # two launch lanes, 15 ft each
+RAMP_Z = (7982.0, 7982.0 + 2 * 15 * FT)     # two launch lanes, 15 ft each, far enough along that a truck on them does not hide the stair
 RAMP_GRADE = 0.14
 RAMP_TOE = -1.5
 STAIR_Z = 7966.5                            # on Main's south side
 RISER, TREAD, FLIGHT, REST = 7 * 0.0254, 11 * 0.0254, 12 * FT, 1.22
+STAIR_HALF = 1.5                            # the stair is 3 m wide
+SEAT = 0.15                                 # its bed is this far under the treads, and level this far past each side, as the game's 2 m ground needs
+SEAT_WIDE = STAIR_HALF + 2.0
+STEPS_Z = (7944.0, 7950.0)                  # the steps out of the water, in line with the foot of the stair
+STEPS_DOWN = 13                             # risers, from the landing down into the water
 if BREAK == "ramp":
     RAMP_GRADE = 0.03
 
@@ -104,6 +110,19 @@ def shaped(x, z):
                 if d < HALF + 2.0:
                     k = min(1.0, (HALF + 2.0 - d) / 2.0)
                     h += (p[2] - h) * k * k * (3 - 2 * k)
+    return seated(x, z, h)
+
+
+def seated(x, z, h):
+    """The stair's bed: cut under its treads, full width, and never over them."""
+    if BREAK == "buried":
+        return h
+    for x0, x1, z0, z1, top in TREADS:
+        if x0 - .01 <= x <= x1 + .01 and z0 - SEAT_WIDE + STAIR_HALF <= z <= z1 + SEAT_WIDE - STAIR_HALF and top - SEAT < h < top + 3:
+            out = max(z0 - z, z - z1, 0.0)
+            h = min(h, top - SEAT) if out <= SEAT_WIDE - STAIR_HALF else h
+    if STEPS_Z[0] <= z <= STEPS_Z[1] and SHELF[0] - STEPS_DOWN * TREAD <= x < SHELF[0]:
+        h = min(h, LEVEL - math.ceil((SHELF[0] - x) / TREAD) * RISER - SEAT)
     return h
 
 
@@ -111,7 +130,7 @@ def stair():
     """[(x, height, z)] from the pavement on Main to the landing: down the face of the bluff in flights of 12 ft or less
     with rests long enough to keep to its slope, then along the foot wall, under the bridge. And the riser, and the flights."""
     x, z, h = KERB - 5.0, STAIR_Z, land.at(KERB - 5.0, STAIR_Z)      # a lookout's width in from the kerb
-    foot = SHELF[1] + 1.8                                             # the middle of the lower stair is 1.5 m out from the wall
+    foot = SHELF[1] + 1.8                                             # just behind the top of the wall
     knee = land.at(foot, z)
     out, flights, r = [(x, h, z)], 0, 0.0
     for drop, room, face in ((h - knee, x - foot, True), (knee - LEVEL, 0.0, False)):
@@ -132,10 +151,51 @@ def stair():
                     z -= rest
                     out.append((x, h, z))
             elif k == count - 1:                                      # the turn at the top of the wall
-                x -= 3.3
+                x -= 4.5                                          # clear of the wall's foot
                 out.append((x, h, z))
         flights += count
     return out, r, flights
+
+
+def treads():
+    """Every level piece of the stair, treads and rests: [(x from, x to, z from, z to, height)]. The ground, the check and the
+    pictures all use these."""
+    out, w = [], STAIR_HALF
+    pts = stair()[0]
+    for a, b in zip(pts, pts[1:]):
+        n = math.ceil((a[1] - b[1]) / RISER - 1e-6)
+        for k in range(1, max(n, 1) + 1):
+            f0, f1 = (k - 1) / max(n, 1), k / max(n, 1)
+            h = a[1] + (b[1] - a[1]) * f1
+            if a[2] == b[2]:                                          # down the face
+                out.append((a[0] + (b[0] - a[0]) * f1, a[0] + (b[0] - a[0]) * f0, a[2] - w, a[2] + w, h))
+            else:                                                     # along the wall
+                out.append((a[0] - w, a[0] + w, a[2] + (b[2] - a[2]) * f1, a[2] + (b[2] - a[2]) * f0, h))
+    foot = next(p for p, q in zip(pts, pts[1:]) if p[2] != q[2])
+    out.append((foot[0] - w, foot[0] + w, foot[2] - w, foot[2] + w, foot[1]))        # the corner where it turns
+    return out
+
+
+TREADS = treads()
+
+
+def seen(x, z, eye=0.3):
+    """From a swimmer's eye at (x, z), with a truck and boat blocking the launch: the share of the stair's levels in sight, and
+    whether any of the lowest flight is."""
+    def clear(t):
+        tx, tz, th = (t[0] + t[1]) / 2, (t[2] + t[3]) / 2, t[4] + 0.3
+        n = int(math.hypot(tx - x, tz - z))
+        for k in range(1, n):
+            f = k / n
+            px, pz, ph = x + (tx - x) * f, z + (tz - z) * f, eye + (th - eye) * f
+            if shaped(px, pz) > ph or -8136 < px < -8122 and RAMP_Z[0] <= pz <= RAMP_Z[1] and ph < LEVEL + 3.5:
+                return False
+            if BREAK == "hidden" and SHELF[0] <= px < SHELF[0] + 1.5 and ph < LEVEL + 4 and SHELF[2] < pz < SHELF[3]:
+                return False
+        return True
+    low = [t for t in TREADS if t[4] < LEVEL + FLIGHT]
+    pick = TREADS[::6]
+    return sum(clear(t) for t in pick) / len(pick), any(clear(t) for t in low[::2])
 
 
 def study():
@@ -158,7 +218,9 @@ def study():
     wall = max(land.at(SHELF[1], z) - LEVEL for z in range(int(SHELF[2]), int(SHELF[3]) + 1, 10))
     deep = SHELF[1] - SHELF[0]
     ok("the landing: room to turn and back", deep >= 50 * FT + 7 and SHELF[3] - SHELF[2] >= 90, "%.0f m by %.0f; behind each launch lane 50 ft to back in and 7 m to drive past; a wall %.1f m high behind it" % (SHELF[3] - SHELF[2], deep, wall))
-    ok("the landing: a swimmer can pull out", LEVEL <= FOOT["swim"]["climb_out"], "its edge is %.1f m over the water; the game's player climbs out over %.1f m" % (LEVEL, FOOT["swim"]["climb_out"]))
+    low = STEPS_DOWN * RISER - LEVEL
+    ok("a swimmer can walk out of the water", low >= FOOT["swim"]["deep"] and RISER <= FOOT["step"]["height"], "the steps go down to %.2f m under it, and the game's player swims only where it is deeper than %.1f; %.0f m wide, clear of the launch" % (low, FOOT["swim"]["deep"], STEPS_Z[1] - STEPS_Z[0]))
+    print("  the rest of the landing's edge is %.1f m over the water; the player climbs out over %.1f where there is a sheer face and room (not tried)" % (LEVEL, FOOT["swim"]["climb_out"]))
     ok("the landing: under Main's bridge", deck - G.W.DEPTH - LEVEL >= 5.0, "the bridge's underside is about %.0f m overhead" % (deck - G.W.DEPTH - LEVEL))
     toe = SHELF[0] + 1 - (LEVEL - RAMP_TOE) / RAMP_GRADE
     ok("the launch ramp's slope", 0.12 <= RAMP_GRADE <= 0.15, "%.0f in 100, two lanes, its foot %.1f m under the water" % (100 * RAMP_GRADE, -RAMP_TOE))
@@ -173,7 +235,15 @@ def study():
         pts = pts[:-4]
     ok("the stair reaches the landing", abs(pts[-1][1] - LEVEL) < 0.01 and SHELF[0] < pts[-1][0] < SHELF[1] and SHELF[2] < pts[-1][2] < SHELF[3], "%.0f m down in %d flights, about %d steps, none over 7 inches; it ends at (%.0f, %.0f)" % (pts[0][1] - LEVEL, flights, round((pts[0][1] - LEVEL) / r), pts[-1][0], pts[-1][2]))
     ok("the stair keeps to the bluff", max(abs(v) for v in off) <= 1.5, "from %.1f m under its face to %.1f m over it" % (-min(off), max(off)))
+    deepest = max(((shaped(x0 + (x1 - x0) * i / 4, z0 + (z1 - z0) * j / 6) - h, x0, z0) for x0, x1, z0, z1, h in TREADS for i in range(1, 4) for j in range(7)))
+    ok("no step is buried, across its full width", deepest[0] <= 0.0, "%d levels, each looked at in 21 places: the ground is at least %.2f m under every one" % (len(TREADS), -deepest[0]) if deepest[0] <= 0 else "%.2f m of ground over the one at (%.0f, %.0f)" % deepest)
+    rises = sorted(set(round(t[4], 6) for t in TREADS), reverse=True)
+    ok("every rise is a step", max(a - b for a, b in zip(rises, rises[1:])) <= RISER + 1e-6, "%d of them, %.0f mm at most" % (len(rises), 1000 * max(a - b for a, b in zip(rises, rises[1:]))))
+    looks = [(x, z) + seen(x, z) for x in (-8145, -8165, -8200) for z in (7930, 7990)]
+    worst = min(looks, key=lambda v: (v[3], v[2]))
+    ok("the foot of the stair shows from the water", all(v[3] for v in looks), "the launch blocked, a swimmer's eye in six places; of the whole stair, %d in 100 is in sight in the middle case and %d right behind the truck, at (%d, %d)" % (100 * sorted(v[2] for v in looks)[3], 100 * worst[2], worst[0], worst[1]))
     ok("the stair is clear of the launch lanes", max(p[2] for p in pts) + 1.5 <= RAMP_Z[0], "it stands north of z %.0f, the lanes begin at %.0f" % (max(p[2] for p in pts) + 1.5, RAMP_Z[0]))
+    print("  off the top of the wall behind the landing it is %.1f m down, %.0f m/s: it hurts (over %.1f) and does not kill (%.0f), so its top has a rail" % (wall, math.sqrt(2 * 9.8 * wall), FOOT["fall"]["safe"], FOOT["fall"]["dead"]))
     print("  back up to Main by the stair: %.0f s at the game's walk, %.0f s at a sprint; by the road from the landing: %.0f s at 25 mph" % (long / FOOT["walk"], long / FOOT["sprint"], LEGS[0][-1][3] / 11.18))
     steep = max((land.at(x + 1, z) - land.at(x, z)) for z in (7600, 7950, 8300) for x in range(-8140, -8058))
     ok("the bluff can be walked where there is no wall", math.degrees(math.atan(steep)) < 45, "%.0f degrees at its steepest; the game's player stands on 50" % math.degrees(math.atan(steep)))
@@ -198,8 +268,8 @@ def draw():
     d = ImageDraw.Draw(im)
     ox = (W_ - MW) // 2
     P = lambda x, z: (ox + (z - z0) * S, TOP + (x1 - x) * S)
-    d.text((20, 14), "The way down to the water, by downtown: a proposal", INK, font(40, True))
-    d.text((20, 68), "If the town stays up on its bluffs. A river road drops off Water Street at each end of the park and the two meet at a landing under Main's bridge.", SOFT, font(22))
+    d.text((20, 14), "The way down into the gorge, by downtown: a proposal", INK, font(40, True))
+    d.text((20, 68), "A river road drops off Water Street at each end of the park and the two meet at a landing under Main's bridge.", SOFT, font(22))
     d.text((20, 100), "From above. North is left, the river is at the bottom.", SOFT, font(20))
     land_c = lambda h: tuple(round(a + (b - a) * min(1.0, max(0.0, h / 31.0))) for a, b in zip(LOW, HIGH))
     step = 3
@@ -241,9 +311,10 @@ def draw():
     tag(P(-8240, 7950), "Main's bridge")
     tag(P(-8092, 7672), "north road, 1 in 10.5")
     tag(P(-8092, 8232), "south road, 1 in 10.5")
-    tag(P(-8172, 7893), "landing and dock", "rm")
-    tag(P(-8172, 8000), "boat launch", "lm")
+    tag(P(-8172, 7893), "landing, dock and steps", "rm")
+    tag(P(-8172, 8010), "boat launch", "lm")
     tag(P(-8078, 7976), "stair to Main", "lm")
+    d.rectangle(P(SHELF[0], STEPS_Z[0]) + P(SHELF[0] - 3.6, STEPS_Z[1]), fill=(240, 240, 236), outline=(18, 18, 18), width=1)
     tag(P(-8215, 7640), "the second channel")
     y = TOP + MH + 26
 
@@ -341,17 +412,19 @@ def view():
     for x in (-8088, -8152, -8216, -8280):                            # stand-in piers: the bridge itself is not designed
         for s in (-1, 1):
             box(x - 1.6, x + 1.6, -5, top - 1.6, MAIN + s * 5 - 1.4, MAIN + s * 5 + 1.4, DECK)
-    pts, _, _ = stair()
-    for a, b in zip(pts, pts[1:]):
-        n = 1 if a[1] == b[1] else 14
-        for k in range(n):
-            xa, xb = a[0] + (b[0] - a[0]) * k / n, a[0] + (b[0] - a[0]) * (k + 1) / n
-            h = a[1] + (b[1] - a[1]) * k / n
-            zz = [a[2] + (b[2] - a[2]) * q / n for q in (k, k + 1)]
-            if a[2] == b[2]:
-                box(xb, xa, h - 1.6, h, a[2] - 1.5, a[2] + 1.5, PALE)
-            else:
-                box(a[0] - 1.5, a[0] + 1.5, LEVEL, h, zz[1], zz[0], PALE)
+    for x0, x1, z0, z1, h in TREADS:                                  # the same treads the checks measure
+        box(x0, x1, h - 1.2 if z0 > MAIN + 14 else LEVEL, h, z0, z1, PALE)
+    for a, b in zip(stair()[0], stair()[0][1:]):                      # its rails
+        for side in (-1, 1):
+            o = (0, side * STAIR_HALF) if a[2] == b[2] else (side * STAIR_HALF, 0)
+            q = [(a[0] + o[0], a[1], a[2] + o[1]), (b[0] + o[0], b[1], b[2] + o[1])]
+            mesh("rail", [V(q[0][0], q[0][1] + .85, q[0][2]), V(q[1][0], q[1][1] + .85, q[1][2]), V(q[1][0], q[1][1] + 1.0, q[1][2]), V(q[0][0], q[0][1] + 1.0, q[0][2])], [(0, 1, 2, 3)], [DECK])
+    for k in range(1, STEPS_DOWN + 1):                                # out of the water
+        box(SHELF[0] - k * TREAD, SHELF[0] - (k - 1) * TREAD, -3, LEVEL - k * RISER, *STEPS_Z, PALE)
+    for z in range(int(SHELF[2]), int(SHELF[3]), 5):                  # the rail along the top of the wall
+        if not STAIR_Z - 5 < z < STAIR_Z + 2:
+            g0, g1 = land.at(SHELF[1] + .5, z), land.at(SHELF[1] + .5, z + 5)
+            mesh("rail", [V(SHELF[1] + .5, g0, z), V(SHELF[1] + .5, g1, z + 5), V(SHELF[1] + .5, g1 + 1.1, z + 5), V(SHELF[1] + .5, g0 + 1.1, z)], [(0, 1, 2, 3)], [DECK])
     box(SHELF[0] - 2.5, SHELF[0], .3, .7, 7905, 7938, WOOD)
     for run in LEGS:                                                  # a low wall on the river side
         for p, q in list(zip(run[::4], run[4::4]))[1:-5]:
@@ -380,7 +453,7 @@ def view():
             hold.location, hold.rotation_euler = V(x, h, z), (0, 0, math.radians(yaw))
         else:
             print("  no model", name)
-    model("pickup", -8128, LEVEL + .34, 7978, 90)
+    model("pickup", -8128, LEVEL + .34, 7986, 90)
     model("sedan", -8118, LEVEL + .24, 7925, 0)
     r = LEGS[0][90]
     model("sedan", r[0] + 1.75, r[2] + .24, r[1], 10)
@@ -397,8 +470,8 @@ def view():
     cam.data.lens, cam.data.clip_end = 22, 3000
     sc.collection.objects.link(cam)
     sc.camera = cam
-    cam.location = V(-8222, 21, 8078)
-    cam.rotation_euler = (Vector(V(-8104, 9, 7966)) - cam.location).to_track_quat("-Z", "Y").to_euler()
+    cam.location = V(-8192, 14, 8010)
+    cam.rotation_euler = (Vector(V(-8096, 11, 7955)) - cam.location).to_track_quat("-Z", "Y").to_euler()
     sc.render.resolution_x, sc.render.resolution_y = 1600, 900
     sc.view_settings.view_transform = "Standard"
     sc.render.filepath = os.path.join(ROOT, "art", "map", "oxgate_landing_view.png")

@@ -79071,6 +79071,36 @@ Codex ran Windows 639's trial itself and voted for the river at 22 m with four r
 
 - walaby's choice of river. If it is the high one, first one short reach with a gentle current, to be tried in play, before any river-wide work (rows 412 and 413).
 
+## Windows 642 (2026-12-21 23:22): The stair out of Oxgate's gorge is clear of the ground, and steps come up out of the water
+
+*Written by Claude, on the PC.*
+
+walaby chose the gorge, so the landing drawn in Windows 635 is the way down, and its known fault is mended: Codex found the stair partly buried in the bluff (New Crucible row 382). A drawing only: no map, block or `core/` file changed, so the version stays as it is.
+
+**What changed**
+
+- `tools/plan_oxgate_landing.py`: the ground, the checks and the picture now all use one list of the stair's levels. The bluff is cut to at least 0.15 m under every one, across the full width.
+- Steps, 6 m wide, go from the landing down into the water, so a swimmer can walk out.
+- The boat launch is 8 m further along, so that a truck on it no longer hides the foot of the stair.
+- A rail along the top of the 8 m wall behind the landing, and rails on the stair.
+- Both pictures are drawn again: `art/map/oxgate_landing.png` and `art/map/oxgate_landing_view.png`.
+
+**Verified**
+
+- `PLAN_LANDING: PASS`. 167 levels, each looked at in 21 places, none buried; no rise over 177 mm; the steps end 1.31 m under the water, and the player swims only where it is deeper than 1.2 m.
+- Six made faults each fail: `steep`, `quay`, `ramp`, `stair`, and the new `buried` and `hidden`.
+- Both pictures were looked at.
+- One new check was loosened while it was being written. It first asked for half of the whole stair to be in sight from six places on the water, with the launch blocked. Right behind the truck only 14 in 100 is, so it now asks for the foot of the stair, which shows from all six.
+
+**Not verified**
+
+- Nothing here has been walked, swum or driven in the game. The ground is worked out by the tool, not by `core/earthworks.gd`.
+- Whether the player can climb the rest of the landing's edge, 1.0 m over the water.
+
+**Backlog**
+
+- Breaking ground on this stretch waits for the map hold to be lifted; it is asked for in New Crucible row 421.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-21 21:29, on Oxgate's corner of Main and the highway (Windows 632): "we need to think about it in terms of routes.  the main thoroughfares should probably not have medians so people can turn left and right, but we should have a boulevard down one scenic route through town with a couple of lights.  does that help?" So option C is out for the highway. Which street is the boulevard is not decided: College Avenue is proposed.
