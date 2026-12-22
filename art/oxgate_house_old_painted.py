@@ -379,8 +379,8 @@ def model(s, p, st, far, hits):
     return k
 
 
-def today_solid(name):
-    """The solid shape of today's oxgate_house_old. art/oxgate.py builds its whole kit as it is run, so it is run as far
+def today_solid(name, house="oxgate_house_old"):
+    """The solid shape of one of today's Oxgate houses. art/oxgate.py builds its whole kit as it is run, so it is run as far
     as this one house and stopped. (oh.houses() wants a script per model.)"""
     import bpy
     import runpy
@@ -391,7 +391,7 @@ def today_solid(name):
     export, preview = oc.export, oc.preview
 
     def catch(made, parts, notes=""):
-        if made == "oxgate_house_old":
+        if made == house:
             kept["parts"] = parts
             raise Done
         return {"size_m": (1, 1, 1)}
