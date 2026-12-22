@@ -34,6 +34,16 @@ extends Node
 ##                         stopped cases give LATE and the trace prints HANDOVER_TRACE: FAIL (self-test)
 ##   --ht-only=near|control  one placement only, for looking (always UNKNOWN, exit 3)
 ##
+## Run 4 (Gemini rows 507 and 511, from Codex rows 505 and 508). A turn was counted at the route switch plus the 9 m
+## read, and ambient switches about 9 m before the junction, so a car lost or stopped right after the switch still
+## counted. Now a completed turn also needs ARM_MIN of progress observed along the outgoing arm, measured from the
+## junction's node along the arm's direction; the self-test adds both post-switch cases (lost 8.9 m after the switch,
+## stopped after it with no lateral exit), each must give UNKNOWN. The control moves to (-6525, 7950), 75 m west of the
+## junction on Main's open corridor, where its window (74.99 to 90.55 m east, Codex row 508) is in plain view.
+##
+##   --ht-break=no-arm     a made fault: the arm's progress not required (run 3's count), so the self-test's two
+##                         post-switch cases give LATE and the trace prints HANDOVER_TRACE: FAIL (self-test)
+##
 ## The limits, written before the first run (2026-12-21 23:17) and not moved after it:
 const JUDGE_AT := 9.0          # metres out where the entry speed is read (as tools/turn_brake.gd)
 const TURN_SPEED := 5.0        # m/s 9 m out: over it is a fast entry (ambient.gd CORNER 4.5 + turn_brake's 0.5 slack)
@@ -46,8 +56,10 @@ const LANE := "-2049 "         # far_id prefix: region way 32, lane 0, the way's
 # Run 3's limits, written before its first run (2026-12-22, item 783 run 3) and not moved after it:
 const MIN_TURNS := 1           # completed turns a placement at least, or UNKNOWN
 const CONTROL_SECS := 420.0    # the control's run: its handovers are few (run 2: 2 in 150 s)
-const PLACES := [["near", Vector2(-6462.0, 7800.0)], ["control", Vector2(-6462.0, 7820.0)]]
-const CODEX := {"near": [10.85, 26.40], "control": [65.79, 81.35]}
+# Run 4's limits, written before its first run (2026-12-22, item 783 run 4) and not moved after it:
+const ARM_MIN := 6.0           # metres of progress along the chosen outgoing arm before a turn counts
+const PLACES := [["near", Vector2(-6462.0, 7800.0)], ["control", Vector2(-6525.0, 7950.0)]]
+const CODEX := {"near": [10.85, 26.40], "control": [74.99, 90.55]}
 
 const ViewCone := preload("res://core/view_cone.gd")
 
@@ -134,7 +146,7 @@ func _tally(cars: Array) -> Dictionary:
 			out["late"] += 1
 		if rec["turn"] in ["right", "left"]:
 			out["chosen"] += 1
-		var counted: bool = rec["turn"] in ["right", "left"] if brk.has("old-count") else bool(rec.get("done", false))
+		var counted: bool = rec["turn"] in ["right", "left"] if brk.has("old-count") else _completed(rec)
 		if counted:
 			out["turns"] += 1
 			if not is_nan(float(rec["entry"])) and float(rec["entry"]) > TURN_SPEED:
@@ -155,6 +167,14 @@ func _verdict(n: Dictionary, c: Dictionary) -> Array:
 	return ["NOT_LATE", 2, "the late handover does not explain the fast entries here. %s" % why]
 
 
+## A completed turn: switched onto the junction's exit (a right or a left), its speed read 9 m out, and seen at least
+## ARM_MIN along the outgoing arm from the junction's node (under --ht-break=no-arm, run 3's count, without the arm).
+func _completed(rec: Dictionary) -> bool:
+	if not bool(rec.get("onto_exit", false)) or is_nan(float(rec.get("entry", NAN))):
+		return false
+	return brk.has("no-arm") or float(rec.get("arm", -INF)) >= ARM_MIN
+
+
 ## The verdict tried on made records before the game runs: Codex row 446's lost and stopped control cars must give
 ## UNKNOWN; a control with a completed slow turn LATE; one with a completed fast turn NOT_LATE.
 func _self_test() -> bool:
@@ -170,7 +190,15 @@ func _self_test() -> bool:
 		stopped.append(_made(70.0, false, NAN))    # chose a right, stood 30 m out until the follow ended
 		slow.append(_made(70.0, i == 0, 4.4 if i == 0 else NAN))
 		fast.append(_made(70.0, i == 0, 9.0 if i == 0 else NAN))
-	var cases := [["lost", lost, "UNKNOWN"], ["stopped", stopped, "UNKNOWN"], ["slow", slow, "LATE"], ["fast", fast, "NOT_LATE"]]
+	var lost_after := []
+	var stopped_after := []
+	for i in 3:
+		# (run 4: switched onto the exit about 9 m out and read there, then lost 8.9 m after the switch: still 0.1 m short
+		# of the junction's node, no progress on the arm; and stopped after the switch, never moving out along the arm)
+		lost_after.append(_made(70.0, false, 4.4, true, -0.1))
+		stopped_after.append(_made(70.0, false, 4.4, true, 0.0))
+	var cases := [["lost", lost, "UNKNOWN"], ["stopped", stopped, "UNKNOWN"], ["lost after the switch", lost_after, "UNKNOWN"],
+			["stopped after the switch", stopped_after, "UNKNOWN"], ["slow", slow, "LATE"], ["fast", fast, "NOT_LATE"]]
 	var ok := true
 	for k: Array in cases:
 		var v: Array = _verdict(_tally(near), _tally(k[1]))
@@ -180,8 +208,9 @@ func _self_test() -> bool:
 	return ok
 
 
-func _made(dist: float, done: bool, entry: float) -> Dictionary:
-	return {"dist": dist, "speed": 19.415, "turn": "right", "done": done, "entry": entry}
+func _made(dist: float, done: bool, entry: float, onto_exit := false, arm := -INF) -> Dictionary:
+	# (a completed made turn is on the exit, read 9 m out, and 12 m along the arm)
+	return {"dist": dist, "speed": 19.415, "turn": "right", "done": done, "entry": entry, "onto_exit": onto_exit or done, "arm": 12.0 if done else arm}
 
 
 ## One placement: the player held at `at` looking north at the junction; every lane handover followed.
@@ -273,12 +302,17 @@ func _place(where: String, at: Vector2) -> Dictionary:
 					if c["a"] == rec["b"]:
 						rec["turn"] = _turn_of(rec["a"], c["a"], c["b"])     # (what it took at the junction, if it changed)
 						rec["onto_exit"] = city.corner_flat(rec["b"]).distance_to(JUNCTION) < 15.0 and rec["turn"] in ["right", "left"]
+						rec["arm_o"] = city.corner_flat(c["a"])
+						rec["arm_d"] = (city.corner_flat(c["b"]) - city.corner_flat(c["a"])).normalized()
+						rec["arm"] = -INF
+				if rec.has("arm_o"):         # (run 4: progress along the chosen outgoing arm, from the junction's node)
+					rec["arm"] = maxf(float(rec["arm"]), (Vector2(p.x, p.z) - (rec["arm_o"] as Vector2)).dot(rec["arm_d"] as Vector2))
 				if is_nan(float(rec["entry"])) and d <= JUDGE_AT and float(rec["dist"]) > JUDGE_AT:
 					rec["entry"] = sp
 					rec["entry_brake"] = node.in_brake
 					rec["line"] = "%s, stopping %s, q_by %s" % [c.get("line", ""), c.get("stopping", false), c.get("q_by") != null]
-				if not bool(rec["done"]) and bool(rec.get("onto_exit", false)) and not is_nan(float(rec["entry"])):
-					rec["done"] = true                    # (a completed turn: switched onto the junction's exit, read 9 m out)
+				if not bool(rec["done"]) and _completed(rec):
+					rec["done"] = true                    # (a completed turn: on the junction's exit, read 9 m out, ARM_MIN along the arm)
 				if d < -30.0 or (absf(p.z - JUNCTION.y) > 30.0 and absf(p.x - JUNCTION.x) < 30.0):
 					rec["end"] = "past"
 			else:
@@ -337,7 +371,7 @@ func _report(where: String, rec: Dictionary, out: Dictionary) -> void:
 	var fast: bool = done and float(rec["entry"]) > TURN_SPEED
 	print("HANDOVER_TRACE %s car %s: far_id %s, handed over at (%.2f, %.2f) %.3f m/s %.2f m out; first choice %s, took %s; the straight switched %s; %s 9 m out%s; %s" % [
 			where, "FAST" if fast else ("turn" if done else ("unfinished" if rec["turn"] in ["right", "left"] else "straight")), rec["far_id"], rec["at"].x, rec["at"].z, rec["speed"], d, rec["next"], rec["turn"],
-			("at %.2f m out to %s" % [rec["switch"], rec["switched_to"]]) if not is_nan(float(rec["switch"])) else "not seen",
+			("at %.2f m out to %s, %.1f m along the arm" % [rec["switch"], rec["switched_to"], float(rec.get("arm", NAN))]) if not is_nan(float(rec["switch"])) else "not seen",
 			("%.2f m/s, brake %.2f" % [rec["entry"], rec["entry_brake"]]) if not is_nan(float(rec["entry"])) else "no speed",
 			(" (line %s)" % rec["line"]) if rec["line"] != "" else "", rec["end"]])
 
