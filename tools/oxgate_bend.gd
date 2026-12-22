@@ -71,7 +71,7 @@ func _run() -> void:
 		var car: Node3D = main.spawn_entity({"id": "base:sedan", "xform": Transform3D(Basis(Vector3.UP, atan2(along.x, along.z)), at), "transient": true})
 		await get_tree().create_timer(1.0).timeout
 		var stands: bool = absf(car.global_position.y - at.y) < 1.5 and car.linear_velocity.length() < 0.5
-		_say(stands, "%s: the car stands on the road before it starts (put at %.2f, the land %.2f, now %.2f, %.1f m/s)" % [name_, at.y, main.ground(at).y, car.global_position.y, car.linear_velocity.length()])
+		_say(stands, "%s: the car stands on the road before it starts (put at %.2f, the land %.2f, now %.2f, %.1f m/s)" % [name_, at.y, city.height(at.x, at.z), car.global_position.y, car.linear_velocity.length()])
 		if not stands:
 			car.queue_free()
 			continue
