@@ -137,6 +137,8 @@ def paint(s, st):
     for x in (6.0, 18.0):
         r.shade(r.box(x, 0, x + 0.1, 12.6), "#8a7a68", 0.55)
     sign(r, 12.0, 8.6, 14.0, 1.6)
+    r.fill("#3a332c", r.box(6.0, 0, 18.0, 5.2))                                  # the porch: cut away up close, seen far off
+    glazing(r, 9.6, F + 0.1, 14.4, 3.1, 1.2)
     r.fill("#a3563c", r.box(0, 11.82, 24, 12.6))
     foot(r)
     p["bronze"] = r = ot.block(s, "entrance doors", 12.0, 5.2, 32)
