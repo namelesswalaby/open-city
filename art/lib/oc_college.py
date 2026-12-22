@@ -38,7 +38,7 @@ UP = np.array([0.0, 1.0, 0.0])
 CELL = 0.1
 COURSE = 0.10
 # roofs and ground are seen from far enough off to be painted at half the pixels
-FINE = {"roof": 0.5, "paving": 0.6, "hedge": 0.7, "shingle": 0.8, "asphalt": 0.6, "shop_floor": 0.6, "hangar_roof": 0.6, "metal_roof": 0.6, "deck": 0.6, "ceiling": 0.6, "lino": 0.8, "carpet": 0.7, "plaster": 0.8}
+FINE = {"roof": 0.5, "paving": 0.6, "hedge": 0.7, "shingle": 0.8, "asphalt": 0.6, "shop_floor": 0.6, "hangar_roof": 0.6, "metal_roof": 0.6, "deck": 0.6, "ceiling": 0.6, "lino": 0.8, "carpet": 0.7, "carpet_up": 0.7, "plaster": 0.8}
 
 
 # ------------------------------------------------------------------------------------- paints: strips
@@ -278,6 +278,11 @@ def picture(mw, mh, f):
     return ("picture", mw, mh, f)
 
 
+def repeat(mw, mh, f):
+    """A picture laid side by side along a face longer than it is."""
+    return ("repeat", mw, mh, f)
+
+
 def leaf(c, glass=True):
     return picture(0.95, 2.1, lambda r: op.door(r, 0.0, 0.0, 0.95, 2.1, c, glass=glass))
 
@@ -374,7 +379,7 @@ def books(frame, shades=("#7c3a31", "#39546b", "#8b7a45", "#4c6b4d", "#c9b98e", 
             r.shade(r.box(0, (b + 1) * h - 0.12, r.mw, (b + 1) * h), op.NIGHT, 0.55)
         r.fill(frame, r.box(0, 0, 0.05, r.mh))
         r.fill(frame, r.box(r.mw - 0.05, 0, r.mw, r.mh))
-    return picture(1.8, 0.45 * boards, f)
+    return repeat(1.8, 0.45 * boards, f)
 
 
 def washers(n=1):
@@ -552,7 +557,7 @@ def bins(frame, shades=("#a8362c", "#4a6da0", "#d8b23a", "#66757f", "#8e9391", "
             r.fill(frame, r.box(0, y - 0.06, 3.0, y))
         for x in (0.0, 1.48, 2.95):
             r.fill(frame, r.box(x, 0, x + 0.05, 2.3))
-    return picture(3.0, 2.3, f)
+    return repeat(3.0, 2.3, f)
 
 
 def lathe(c):
@@ -649,6 +654,25 @@ def frame_ends(c):
             r.shade(r.box(x, 0, x + 0.02, 0.45), op.NIGHT, 0.5)
         r.fill("#6d3a34", r.box(1.6, 0.13, 2.1, 0.30), 0.5)
     return picture(4.0, 0.45, f)
+
+
+def gable_glass(w, y0, tops, frame, bars=6):
+    """The glass end of a hall, `w` wide from y0 up to the line `tops` [(across, height), ...]: mullions, a transom, sky,
+    the lamps inside, a pane replaced with a paler one."""
+    high = max(t[1] for t in tops) - y0
+
+    def f(r):
+        for i in range(bars):
+            for j in range(2):
+                op.pane(r, w * i / bars, high * j / 2, w * (i + 1) / bars, high * (j + 1) / 2, seed_x=i * 1.7 + j, warm=0.25 * ((i + j) % 3 == 0))
+        r.fill("#a9b8b4", r.box(w * 3 / bars, 0, w * 4 / bars, high / 2), 0.35)
+        for i in range(bars + 1):
+            r.fill(frame, r.box(w * i / bars - 0.08, 0, w * i / bars + 0.08, high))
+        r.fill(frame, r.box(0, high / 2 - 0.05, w, high / 2 + 0.05) + r.box(0, 0, w, 0.16))
+        for (a, p), (c, q) in zip(tops, tops[1:]):
+            r.fill(frame, r.line(a, p - y0 - 0.06, c, q - y0 - 0.06, 0.2))
+        r.shade(r.noise(1.5, 0.8, 3) ** 3, op.SOOT, 0.4)
+    return picture(w, high, f)
 
 
 def vent(c):
@@ -906,6 +930,8 @@ def paints(colours):
     strip("tile_floor", 3.0, lambda x: _tiles(x, op.mix(x, "#d9c8a8", 0.5), 0.4))
     strip("terrazzo", 1.6, _speckle)
     strip("carpet", 1.5, _carpet)
+    strip("carpet_up", 1.5, _carpet)
+    strip("quarry", 1.5, lambda x: _tiles(x, op.mix(x, "#7d4530", 0.4), 0.3))
     strip("ceiling", 1.2, _ceiling)
     strip("hangar_roof", 3.0, lambda x: _sheet(x, 0.25, 0.7))
     strip("metal_roof", 3.0, lambda x: _sheet(x, 0.5, 0.15))
@@ -934,7 +960,9 @@ class Painted(Hall):
         self.indoors, self.seed = indoors, seed
         self.sizes = {"painted": (sheet, sheet, px), "inside": (*inside, px_in)}
         self.planes, self.flats, self.stops, self.extra = [], [], [], []
-        self.window_kind, self.levels = window, []
+        self.window_kind, self.levels, self.soffits = window, [], ()
+        self.bare = first                                # a parapet's inner side, where there is no concrete
+        self.breaks, self.outside = {}, set()             # {(along, face at): (cuts along it, cuts up it)}, {(along, face at)} drawn with the outside
         self.rng = np.random.default_rng(seed)
         self.steps, self.posts, self.rows = True, None, None
 
@@ -952,6 +980,9 @@ class Painted(Hall):
             self._stop(along, at, p0, p1, q0, q1, thick)
         k = dict(self.look)
         outer, room = [], []
+        leaf_ = "door_out" if k["door"] == "door" else "door_out_" + k["door"]
+        if leaf_ not in self.paint:
+            self.paint[leaf_] = leaf(self.colours.get(k["door"], "#6a6a6a"))
         for o in ops:
             mid, w, sill, head, kind, bars, rails = o[:7]
             more = o[7] if len(o) > 7 else {}
@@ -961,7 +992,7 @@ class Painted(Hall):
                 outer += got
                 room += [(*g[:4], ("window_in", *g[4][1:])) for g in got if g[4][0] == "window"]
             elif kind in ("shut", "rolled"):
-                what = ("shutter", k["door"]) if kind == "rolled" else ("role", "door_out")
+                what = ("shutter", k["door"]) if kind == "rolled" else ("role", leaf_)
                 n = bars if kind == "shut" else 1
                 for i in range(n):
                     q = (r[0] + w / n * i, r[0] + w / n * (i + 1), r[2], r[3])
@@ -982,7 +1013,7 @@ class Painted(Hall):
                     lw = w / leaves
                     for s in ((-1, 1) if leaves == 2 else (-1,)):        # leaves standing open, inwards
                         depth = lw - 0.05
-                        side = {"left": "door_out", "right": "door_out"} if along == "x" else {"front": "door_out", "back": "door_out"}
+                        side = {"left": leaf_, "right": leaf_} if along == "x" else {"front": leaf_, "back": leaf_}
                         self.on(along, at, -out * (thick / 2 + depth / 2 - 0.05), mid + s * (w / 2 - 0.03), sill + (head - sill) / 2 - 0.02, 0.05, head - sill - 0.06, depth, "door", faces=side)
         self.planes.append((along, at + out * thick / 2, out, a, b, y0, y1, material, outer))
         self.planes.append((along, at - out * thick / 2, -out, a, b, y0, y1, inner or material, room))

@@ -8,7 +8,7 @@ with a dollar a week each: a green metal roof with its ridge well off the middle
 terrace on the south, high at the back, on laminated timber frames.
 
 Game axes (x east, y up, z south), front +Z, zero at the middle of the footprint on the
-ground. The walls, stairs and furniture are `Hall`'s, in the main hall's script.
+ground. The walls, stairs and furniture are `Painted`'s, in lib/oc_college.py: plain shapes, their detail in one painted image outside and one inside.
 
     python3 build.py oxgate_college_library      (run from the art folder)
 """
@@ -18,13 +18,15 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.dont_write_bytecode = True
-from oxgate_college_main_hall import COLOURS as MAIN, Hall, door, win
+sys.path.insert(0, os.path.join(HERE, "lib"))
+import oc_college as cl
+from oc_college import Painted
+from oxgate_college_main_hall import COLOURS as MAIN, door, win
 
 NAME = "oxgate_college_library"
 COLOURS = {k: MAIN[k] for k in ("buff_brick", "buff_dark", "bronze", "glass", "roof", "plaster", "ceiling", "iron", "lamp", "sign_panel", "wood", "hedge")}
 COLOURS.update({
     "concrete": ("#b3aea2", 0.95),
-    "concrete_wet": ("#8f8b81", 0.95),   # where fifty winters have run down it
     "carpet": ("#8a5a3c", 0.95),         # the library's, from the year it opened
     "carpet_up": ("#6b7355", 0.95),
     "door": ("#3d352c", 0.5),
@@ -85,7 +87,8 @@ def library_shell(b):
     for z in (-6.4, 3.4):
         b.box((X0 + 0.7, 1.2, z), (0.9, 5.6, 0.45), "concrete", solid=True)
 
-    # upper storey: concrete, tall slots for windows
+    # upper storey: concrete, tall slots for windows, fifty winters run down under each
+    b.look.update(sill="concrete")
     t = 0.4
     def slots(spec):
         return [win(x, w, Y1 + s, Y1 + h, bars=max(0, round(w / 1.4) - 1), rails=0) for x, w, s, h in spec]
@@ -97,25 +100,18 @@ def library_shell(b):
     hood(b, "x", US, 1, 3.2, 2.1, Y1 + 0.7, Y1 + 3.6, deep=0.55)
     b.face("z", X0 + t / 2, -1, UN + t, US - t, Y1 - 0.5, PAR, "concrete",
            [win(3.6, 8.4, Y1 + 0.5, Y1 + 3.5, bars=4, rails=1)] + slots([(-13.2, 0.9, 0.7, 3.6), (-10.8, 0.9, 0.7, 3.6), (-5.4, 0.9, 0.7, 3.6)]), thick=t)
-    b.box((X0 + 0.02, Y1 + 0.39, 3.6), (0.1, 0.2, 8.8), "concrete")
     b.box((X0 + 0.02, Y1 + 3.6, 3.6), (0.1, 0.2, 8.8), "concrete")
     north = slots([(-28.0, 0.9, 0.7, 3.6), (-24.9, 0.9, 0.7, 3.6), (-23.4, 0.9, 0.7, 3.6), (-20.3, 0.9, 0.7, 3.6), (-14.0, 4.2, 1.9, 3.5), (-8.8, 0.9, 0.7, 3.6), (-6.1, 0.9, 0.7, 3.6), (0.6, 4.2, 1.9, 3.5), (5.9, 0.9, 0.7, 3.6)])
     b.face("x", UN + t / 2, -1, X0, X1, Y1 - 0.5, PAR, "concrete", north, thick=t)
     b.face("z", X1 - t / 2, 1, UN + t, US - t, Y1 - 0.5, PAR, "concrete", [door(-8.4, 1.8, Y1, Y1 + 2.4, "void")], thick=t)
     b.face("z", X1 - 0.15, 1, GN + 0.3, GS - 0.3, Y0, Y1 - 0.5, "buff_brick", [door(3.2, 2.6, Y0, 2.7, "void")], thick=0.3)
-    # board marks: thin lines where the forms met, and the stains under two of the slots
-    for y in (Y1 + 0.2, RF + 0.1):
-        b.box(((TX1 + X1) / 2, y, US + 0.015), (X1 - TX1, 0.07, 0.05), "concrete_wet")
-        b.box(((X0 + TX0) / 2, y, US + 0.015), (TX0 - X0, 0.07, 0.05), "concrete_wet")
-        b.box(((X0 + X1) / 2, y, UN - 0.015), (X1 - X0, 0.07, 0.05), "concrete_wet")
-    for x, z, s in ((-26.6, US, 1), (-1.9, US, 1), (-20.3, UN, -1), (5.9, UN, -1)):
-        b.box((x, Y1 + 0.1, z + s * 0.01), (0.6, 1.1, 0.05), "concrete_wet")
     b.ring(X0, X1, UN, US, PAR, PAR + 0.1, 0.05, "bronze", thick=t)
     b.box((-9.6, Y1 - 0.02, US + 0.05), (6.4, 0.75, 0.12), "sign_panel")
 
     # the stair tower, brick, a slit up the front, higher than the rest
+    b.look.update(sill=None)
     t, top = 0.3, 12.0
-    b.face("x", TS - t / 2, 1, TX0, TX1, Y0, top, "buff_brick", [win(-20.9, 0.8, 1.0, 10.6, bars=0, rails=7)], thick=t, inner="buff_brick")
+    b.face("x", TS - t / 2, 1, TX0, TX1, Y0, top, "buff_brick", [win(-20.9, 0.8, 1.0, 10.6, bars=0, rails=7) + (dict(kind="stair"),)], thick=t, inner="buff_brick")
     b.face("z", TX0 + t / 2, -1, GS, TS - t, Y0, top, "buff_brick", thick=t, inner="buff_brick")
     b.face("z", TX1 - t / 2, 1, GS, TS - t, Y0, top, "buff_brick", thick=t, inner="buff_brick")
     b.face("x", GS - 0.15, -1, TX0, TX1, Y1, top, "buff_brick", [door(-19.7, 2.6, Y1, Y1 + 2.6, "void")], thick=0.3, inner="buff_brick")
@@ -125,7 +121,7 @@ def library_shell(b):
     # floors and roof; a well in the middle under a skylight
     well = (-8.4, -0.6, -4.6, 3.8)
     hole = b.dogleg("z", TX0 + 0.35, TX1 - 0.35, GS + 0.7, 1, Y0, Y1, "concrete", land=1.35)
-    b.floor(X0 + 0.4, X1 - 0.4, UN + 0.4, US - 0.4, Y1, "carpet_up", holes=[well, (TX0, TX1, GS + 0.7, US)], thick=0.5, under="concrete")
+    b.floor(X0 + 0.4, X1 - 0.4, UN + 0.4, US - 0.4, Y1, "carpet_up", holes=[well, (TX0, TX1, GS + 0.7, US)], thick=0.5, under="soffit")
     b.floor(X0 + 0.4, X1 - 0.4, UN + 0.4, US - 0.4, RF, "roof", holes=[(-7.6, -1.6, -3.6, 2.6), (TX0, TX1, GS - 0.3, US)], thick=0.45)
     for p, q in (((-8.4, -4.6), (-0.6, -4.6)), ((-0.6, -4.6), (-0.6, 3.8)), ((-0.6, 3.8), (-8.4, 3.8)), ((-8.4, 3.8), (-8.4, -4.6))):
         b.rail(p, q, Y1, material="bronze")
@@ -135,7 +131,7 @@ def library_shell(b):
     for x in (-7.6, -1.6):
         b.box((x, RF + 0.3, -0.5), (0.3, 0.7, 6.4), "concrete")
     b.hip(-7.9, -1.3, -3.9, 2.9, RF + 0.65, 1.9, 0.3, 1.6, "glass", dx=1.2)
-    b.box((-22.5, RF + 0.9, -9.0), (4.6, 1.8, 3.2), "concrete_wet", solid=True)
+    b.box((-22.5, RF + 0.9, -9.0), (4.6, 1.8, 3.2), "concrete", solid=True, faces={"front": "vent", "right": "vent"})
     b.box((2.4, RF + 0.55, 8.8), (1.8, 1.1, 1.8), "bronze", solid=True)
     b.box((-14.6, RF + 0.4, -11.4), (1.0, 0.8, 1.0), "bronze")
 
@@ -159,7 +155,7 @@ def library_inside(b):
     for x, z in ((-4.6, -1.6), (-6.4, 1.8)):                               # low seats under the skylight
         b.box((x, 0.25, z), (2.2, 0.44, 0.9), "seat", solid=True)
         b.box((x, 0.65, z + 0.38), (2.2, 0.5, 0.16), "seat")
-    b.box((-12.4, 0.7, 6.2), (0.6, 1.3, 3.0), "shelf", solid=True)         # the newspapers
+    b.box((-12.4, 0.7, 6.2), (0.6, 1.3, 3.0), "shelf", solid=True, faces={"left": "books", "right": "books"})         # the newspapers
     b.box((-12.4, 1.38, 6.2), (0.75, 0.08, 3.1), "table")
     b.wall("z", 0.4, GN + 0.3, -5.4, Y1 - 0.5, "plaster", gaps=[(-7.0, 1.2, Y0, 2.3)], bottom=Y0)
     b.wall("x", -5.4, 0.4, X1 - 0.3, Y1 - 0.5, "plaster", bottom=Y0)
@@ -205,10 +201,10 @@ def students_hall(b):
             part.plate(x, pts, thick, m, side=1)
     lo = SE - 0.02
     gable([(HN, lo), (HN, slope(HN) + 0.02), (-4.4, slope(-4.4) + 0.02), (-4.4, lo)], t, "buff_brick", HX)
-    gable([(-4.4, lo), (-4.4, slope(-4.4) + 0.02), (RIDGE[0], RIDGE[1]), (HS - 0.4, slope(HS - 0.4)), (HS - 0.4, lo)], 0.1, "glass", HX - 0.1)
-    for z in (-4.3, -1.2, 2.0, 5.2, 8.4):
-        b.box((HX - 0.1, (lo + slope(z)) / 2, z), (0.2, slope(z) - lo, 0.14), "white_sash")
-    b.box((HX - 0.1, lo + 0.06, 4.4), (0.24, 0.14, 17.8), "white_sash")
+    end = [(-4.4, lo), (-4.4, slope(-4.4) + 0.02), (RIDGE[0], RIDGE[1]), (HS - 0.4, slope(HS - 0.4)), (HS - 0.4, lo)]
+    b.solid.plate(HX - 0.1, [(-z, y) for z, y in end], 0.1, b.first, side=1)
+    b.quad([(HX - 0.06, y, z) for z, y in end], "gable_glass", (1, 0, 0))
+    b.quad([(HX - 0.14, y, z) for z, y in end], "gable_glass~", (-1, 0, 0))
     # the roof, two leaves of metal
     rz, ry = RIDGE
     e = 1.3
@@ -218,9 +214,6 @@ def students_hall(b):
     nd = (ry - NE) / (rz - HN)
     b.slab([(X1, HN - 0.7), (HX + 0.35, HN - 0.7), (HX + 0.35, rz), (X1, rz)], NE, ry, "metal_roof", solid=True,
            top_y=[NE + 0.25 - nd * 0.7, NE + 0.25 - nd * 0.7, ry + 0.25, ry + 0.25], bottom_y=[NE - nd * 0.7, NE - nd * 0.7, ry - 0.01, ry - 0.01])
-    for x in (10.0, 12.6, 15.2, 17.8, 20.4, 23.0, 25.6, 28.2):               # seams
-        b.beam((x, ry + 0.28, rz), (x, SE + 0.28 - sd * e, HS + e), 0.07, 0.1, "metal_roof")
-        b.beam((x, ry + 0.27, rz), (x, NE + 0.27 - nd * 0.7, HN - 0.7), 0.07, 0.1, "metal_roof")
     b.box(((X1 + HX) / 2 + 0.15, ry + 0.28, rz), (HX - X1 + 0.4, 0.12, 0.5), "metal_roof")
     # laminated timber frames
     for x in (11.6, 16.8, 22.0, 26.8):
@@ -231,7 +224,7 @@ def students_hall(b):
         b.box((x, Y1 / 2 - 0.1, rz - 0.5), (0.3, Y1 - 0.2, 0.3), "timber", solid=True)
 
     # the gallery at the back, reached from the library and by a stair of its own
-    b.floor(X1, HX - t, HN + t, rz - 0.3, Y1, "wood", thick=0.35)
+    b.floor(X1, HX - t, HN + t, rz - 0.3, Y1, "boards_floor", thick=0.35)
     end = b.flight("x", -3.6, -2.1, 24.4, -1, Y0, Y1, "timber", run=6.6)
     b.box((end - 0.75, Y1 - 0.12, -2.88), (1.5, 0.24, 1.64), "timber", solid=True)
     b.rail((X1 + 0.1, rz - 0.3), (end - 1.5, rz - 0.3), Y1)
@@ -246,12 +239,12 @@ def students_hall(b):
     b.wall("z", 11.3, HN + t, rz - 0.4, top, "plaster", bottom=Y0)
     for x in (8.9, 12.4):
         b.box((x, 1.0, -11.8), (0.06, 1.9, 2.0), "table", solid=True)
-    b.box((25.6, 0.55, -5.6), (6.6, 1.06, 0.9), "timber", solid=True)
+    b.box((25.6, 0.55, -5.6), (6.6, 1.06, 0.9), "timber", solid=True, faces={"front": "counter"})
     b.box((25.6, 1.12, -5.6), (6.8, 0.08, 1.1), "table")
     b.box((25.6, 3.0, -5.6), (6.8, 0.9, 0.3), "sign_panel")
-    b.box((27.2, 0.95, -11.9), (3.6, 1.8, 0.9), "iron", solid=True)
+    b.box((27.2, 0.95, -11.9), (3.6, 1.8, 0.9), "zinc", solid=True, faces={"front": "cupboards"})
     b.box((17.0, 0.95, -11.9), (2.6, 1.8, 0.9), "white_sash", solid=True)
-    b.box((15.6, 1.0, -5.0), (0.9, 1.9, 1.3), "seat", solid=True)              # drinks machine
+    b.box((15.6, 1.0, -5.0), (0.9, 1.9, 1.3), "seat", solid=True, faces={"right": "machine", "left": "machine"})              # drinks machine
     # tables: pushed together in threes and ones, as people left them
     for x, z in ((11.0, 1.0), (11.0, 5.6), (15.6, 1.9), (17.1, 1.9), (18.6, 1.9), (22.6, 4.4), (26.6, 1.0), (26.2, 8.6), (19.4, 8.0), (11.8, 10.0)):
         b.table(x, z, 1.4, 1.4, Y0, top="table")
@@ -278,8 +271,26 @@ def terrace(b):
     b.box((-26.0, 0.3, 13.6), (5.0, 0.7, 1.4), "concrete", solid=True, faces={"top": "hedge"})
 
 
+def op_wood(r, colour):
+    cl.wood(colour)[3](r)
+
+
 def build():
-    b = Hall(NAME, COLOURS, "buff_brick")
+    c = {k: v[0] for k, v in COLOURS.items()}
+    lo = SE - 0.02
+    tops = [(0.0, slope(HS - 0.4)), (HS - 0.4 - RIDGE[0], RIDGE[1]), (HS + 4.0, slope(-4.4))]
+    paint = {"books": cl.books(c["shelf"]), "gable_glass": cl.gable_glass(HS + 4.0, lo, tops, c["white_sash"]), "timber": cl.wood(c["timber"]), "shelf": cl.wood(c["shelf"]),
+             "table": cl.plain(c["table"], wear=0.05), "soffit": ("strip", 1.2, cl._concrete(c["concrete"]), "world"), "boards_floor": ("strip", 1.4, cl._planks(c["wood"]), "world"),
+             "vent": cl.vent("#7d7a72"), "machine": cl.machine("#3f6350"), "cupboards": cl.cupboards("#b9b4a4"), "zinc": cl.plain("#8f9492"),
+             "counter": ("repeat", 2.2, 1.06, lambda r: (op_wood(r, c["timber"]), [r.raised(0.08 + i * 0.7, 0.14, 0.72 + i * 0.7, 0.98, 0.03) for i in range(3)]))}
+    b = Painted(NAME, COLOURS, "buff_brick", seed=73, paint=paint, window="hall",
+                indoors=[(X0 + 2.3, X1, GN + 0.1, GS - 0.1, -0.1, Y1 - 0.45), (X0 + 0.1, X1, UN + 0.1, US - 0.1, Y1 - 0.3, RF + 0.05), (-7.9, -1.3, -3.9, 2.9, RF - 0.5, RF + 0.64),
+                         (TX0 + 0.1, TX1 - 0.1, GS - 0.1, TS - 0.1, -0.1, 11.85), (X1, HX - 0.1, HN + 0.1, HS - 0.1, -0.1, RIDGE[1] + 0.1)])
+    b.soffits = ("soffit",)
+    for x in (TX0, TX1):                              # the tower stands half in the rooms upstairs
+        b.breaks[("z", x)] = ((US - 0.4,), (Y1 - 0.5, RF))
+    b.breaks[("x", round(GS - 0.3, 2))] = ((), (RF,))
+    b.outside.add(("z", X1))                          # the wall the two buildings share shows over the lower roof
     for part in (library_shell, library_inside, students_hall, terrace):
         part(b)
     b.finish("Oxgate's second college, the library and student hall. 60 x 34 m, two storeys. The library, 1973: a concrete upper "

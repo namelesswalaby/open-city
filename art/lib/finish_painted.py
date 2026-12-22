@@ -282,7 +282,7 @@ def leaks(b, air, boxes, todo, kept, rays=60000):
             tris += [tuple(m + i for i in t) for t in tessellate_polygon([[Vector(q) for q in p]])]
         return BVHTree.FromPolygons(co, tris)
     # (what the scripts themselves leave out is not a loss)
-    whole = [(p, role) for p, role, foot, what in todo if role not in ("none", "lamp", "door") and not (normal(p)[1] < -0.9 and p[:, 1].max() < 1.2)]
+    whole = [(p, role) for p, role, foot, what in todo if role.rstrip("!") not in ("none", "lamp", "door") and not (normal(p)[1] < -0.9 and p[:, 1].max() < 1.2)]
     at = np.concatenate([np.full(len(p) - 2, i) for i, (p, _) in enumerate(whole)])
     a, c = tree([p for p, _ in whole]), tree([k[0] for k in kept])
     rng = np.random.default_rng(3)
@@ -339,9 +339,23 @@ def run(b, notes, middle, shots, zoom):
     walls = []                                                         # a room's wall stands on its own floor, not on the building's
     for along, at, s, u0, u1, y0, y1, role, rects in b.planes:
         mine = {f[4] for f in b.levels for g in ((f[:4] if along == "x" else (*f[2:4], *f[:2])),) if min(u1, g[1]) - max(u0, g[0]) > 0.5 and g[2] - 0.4 < at < g[3] + 0.4}
-        cuts = [y0] + [y for y in sorted(mine) if y0 + 0.05 < y < y1 - 1.0] + [y1] if role == "plaster" else [y0, y1]
+        cuts = [y0, y1]
+        if role == "plaster":
+            um = (u0 + u1) / 2
+            x, z = (um, at + s * 0.12) if along == "x" else (at + s * 0.12, um)
+            mine |= {r[5] for r in b.indoors if r[0] < x < r[1] and r[2] < z < r[3] and y1 - 1.6 < r[5] < y1 - 0.2}      # over the ceiling it is a parapet
+            cuts = [y0] + [y for y in sorted(mine) if y0 + 0.05 < y < y1 - (0.2 if y in {r[5] for r in b.indoors} else 1.0)] + [y1]
         walls += [(along, at, s, u0, u1, a, c - (0.02 if c < y1 else 0.0), role, [r for r in rects if r[2] < c - 0.01 and r[3] > a + 0.01]) for a, c in zip(cuts, cuts[1:])]
-    for along, at, s, u0, u1, y0, y1, role, rects in walls:
+    pieces = []                                                        # a wall that is out of doors here and in a room there
+    for w in walls:
+        along, at, s, u0, u1, y0, y1, role, rects = w
+        us, ys = b.breaks.get((along, round(at, 2)), ((), ()))
+        us, ys = [u0] + [x for x in us if u0 + 0.01 < x < u1 - 0.01] + [u1], [y0] + [x for x in ys if y0 + 0.01 < x < y1 - 0.01] + [y1]
+        pieces += [(along, at, s, a, c, d, e, role, [r for r in rects if r[0] < c - 0.01 and r[1] > a + 0.01 and r[2] < e - 0.01 and r[3] > d + 0.01])
+                   for a, c in zip(us, us[1:]) for d, e in zip(ys, ys[1:])]
+    for along, at, s, u0, u1, y0, y1, role, rects in pieces:
+        if (along, round(at, 2)) in b.outside:
+            role += "!"
         keep = []
         for r in rects:
             if r[4] is not None and r[4][0] in ("window_in", "role"):
@@ -362,9 +376,24 @@ def run(b, notes, middle, shots, zoom):
         q = [(x0, y, z1), (x1, y, z1), (x1, y, z0), (x0, y, z0)]
         todo.append((np.array(q if way > 0 else q[::-1], float), role, y, None))
 
+    whole, todo = todo, []                                             # a floor that is a ceiling indoors and a soffit out of doors
+    for p, role, foot, what in whole:
+        for r in [r for r in b.indoors if r[4] < p[:, 1].mean() - 0.12 < r[5]] if role in b.soffits and normal(p)[1] < -0.99 else []:
+            X, Z = np.array([1.0, 0, 0]), np.array([0, 0, 1.0])
+            lo, hi = p.min(axis=0) - 1, p.max(axis=0) + 1
+            mid_ = clip(p, X, r[0], r[1]) if r[0] < hi[0] - 1 and r[1] > lo[0] + 1 else None
+            room = clip(mid_, Z, r[2], r[3]) if mid_ is not None else None
+            if room is None or np.ptp(room[:, 0]) < 0.05 or np.ptp(room[:, 2]) < 0.05:
+                continue
+            for q in (clip(p, X, lo[0], r[0]), clip(p, X, r[1], hi[0]), clip(mid_, Z, lo[2], r[2]), clip(mid_, Z, r[3], hi[2])):
+                if q is not None and min(np.ptp(q[:, 0]), np.ptp(q[:, 2])) > 0.02:
+                    todo.append((q, role, foot, what))
+            p = room
+        todo.append((p, role, foot, what))
     kept, dropped, twins = [], 0, set()
     for p, role, foot, what in todo:
         n = normal(p)
+        shown, role = role.endswith("!"), role.rstrip("!")             # (kept with the outside, though a room sees it as well)
         if (n[1] < -0.9 and p[:, 1].max() < 1.2) or (abs(n[1]) < 0.2 and p[:, 1].max() < 0.05 and p[:, 1].min() > -0.4) or p[:, 1].max() < -0.05:   # (a plinth stays: the land may fall)
             dropped += 1
             continue
@@ -373,7 +402,7 @@ def run(b, notes, middle, shots, zoom):
             continue
         if role == "none" or (role == "door" and min(np.ptp(p, axis=0).max(), np.ptp(p[:, [0, 2]], axis=0).max()) < 0.07):
             continue                                                   # left out by the script; the edge of a door leaf
-        if role in ("door_in", "door_out") and what is None:
+        if role.startswith("door_") and what is None:
             p = p - n * 0.018                                          # its two faces close up instead
         same = (tuple(sorted(map(tuple, np.round(p + 1e-4, 2) + 0.0))), tuple(np.round(n, 1)))
         if same in twins:
@@ -408,7 +437,9 @@ def run(b, notes, middle, shots, zoom):
             p = np.array([o + u * w * x + v * h * y for x, y in ((i0, j0), (i1, j0), (i1, j1), (i0, j1))])
         q = mid + n * 0.12
         inside = any(r[0] < q[0] < r[1] and r[2] < q[2] < r[3] and r[4] < q[1] < r[5] for r in b.indoors)
-        kept.append((p, n, u, v, role, foot, what, "inside" if inside and role not in cl.OUTDOORS else "painted"))
+        if role == "plaster" and what is None and not inside:
+            role = "concrete" if "concrete" in b.paint else b.bare
+        kept.append((p, n, u, v, role, foot, what, "inside" if inside and not shown and role not in cl.OUTDOORS else "painted"))
 
     leaks(b, air, boxes, todo, kept)
 
@@ -455,7 +486,9 @@ def run(b, notes, middle, shots, zoom):
             asks.append([p, n, u, v, foot, sheet, mat, ("s", role, high, spec[3]), False])
         else:
             P.ask(sheet, role, spec[1], spec[2], spec[3])
-            asks.append([p, n, u, v, foot, sheet, mat, ("g" if spec[0] == "grain" else "p", role), flip])
+            if role.endswith("glass") and sheet == "painted":
+                mat = "glass"
+            asks.append([p, n, u, v, foot, sheet, mat, ({"grain": "g", "repeat": "r"}.get(spec[0], "p"), role), flip])
     seen = {}                                                           # windows of nearly one size share their pictures: the size most used is painted
     for a in asks:
         if a[7][0] == "w":
@@ -558,8 +591,8 @@ def run(b, notes, middle, shots, zoom):
                     s, t = (ox + s / w * fw) * r.mw, (oy + t / h * fh) * r.mh
                     return r.uv(s, t, s, t)[:2]
                 lay(p, uv)
-            elif isinstance(k[1], tuple) and k[1][1] == "long":
-                m = max(1, round(w / 3.0))
+            elif k[0] == "r" or (isinstance(k[1], tuple) and k[1][1] == "long"):   # the same picture side by side
+                m = max(1, round(w / r.mw))
                 for i in range(m):
                     e0, e1 = a0 + w * i / m, a0 + w * (i + 1) / m
                     q = clip(p, u, e0, e1)
