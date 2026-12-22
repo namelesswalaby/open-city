@@ -204,16 +204,16 @@ def span(way, depth0, depth1, edge):
     return sorted((edge - AHEAD[way] * depth0, edge - AHEAD[way] * depth1))
 
 
-def porch(t, way, edge, half, cheek, depth, y0, y1, r_wall, r_cheek, r_under, holes=()):
+def porch(t, way, edge, half, cheek, depth, y0, y1, r_wall, r_cheek, r_under, holes=(), mid=0.0):
     """A porch cut back into a side: its wall with the doors, the two cheeks at +-cheek and the soffit at y1."""
-    t.wall(way, edge - AHEAD[way] * depth, -half, half, y0, y1, r_wall, holes, Y0=y0)
+    t.wall(way, edge - AHEAD[way] * depth, mid - half, mid + half, y0, y1, r_wall, holes, Y0=y0)
     a, b = span(way, depth, 0.0, edge)
-    for face, u in zip(INWARD[way], (-cheek, cheek)):
+    for face, u in zip(INWARD[way], (mid - cheek, mid + cheek)):
         t.face(face, a, b, y0, y1, u, r_cheek, whole=True)
     if way in ("south", "north"):
-        t.flat_up(-half, half, a, b, y1, r_under, down=True, whole=True)
+        t.flat_up(mid - half, mid + half, a, b, y1, r_under, down=True, whole=True)
     else:
-        t.flat_up(a, b, -half, half, y1, r_under, down=True, whole=True)
+        t.flat_up(a, b, mid - half, mid + half, y1, r_under, down=True, whole=True)
 
 
 def parapet(t, x0, x1, z0, z1, thick, over, deck, lip, r_roof, r_cope):
@@ -226,24 +226,32 @@ def parapet(t, x0, x1, z0, z1, thick, over, deck, lip, r_roof, r_cope):
         t.face(way, u, v, deck, lip, at, r_cope, ground=False)
 
 
-def entry(t, p, way, edge, half, depth, fl, top, r_wall, door, high, columns, thick=0.44):
+def entry(t, p, way, edge, half, depth, fl, top, r_wall, door, high, columns, thick=0.44, mid=0.0, steps=True):
     """A whole porch cut into a side: walls, fluted columns, the two steps in the plinth, the doorway and its open doors.
     p: needs "cheek", "under", "column", "plinth", "tread", "riser", "door"."""
     cheek = half - thick
-    porch(t, way, edge, half, cheek, depth, fl, top, r_wall, p["cheek"], p["under"], [(0.0, door, fl, fl + high)])
+    porch(t, way, edge, half, cheek, depth, fl, top, r_wall, p["cheek"], p["under"], [(mid, door, fl, fl + high)], mid)
     across = way in ("south", "north")
     for u in columns:
+        u += mid
         c = edge - AHEAD[way] * 0.34
         t.box((u, (fl + top) / 2, c) if across else (c, (fl + top) / 2, u), (0.48, top - fl, 0.48), p["column"], sides="SNEW")
-    flight(t, p["tread"], p["riser"], way, 0.0, 2 * half, edge, [(0, fl / 2), (depth - 0.8, fl), (depth, fl)])
-    a, b = span(way, 0.0, depth, edge)
-    for face, u in zip(INWARD[way], (-cheek, cheek)):
-        t.face(face, a, b, 0, fl, u, p["plinth"])
+    if steps:                                                              # else the plinth's own top is the porch floor
+        flight(t, p["tread"], p["riser"], way, mid, 2 * half, edge, [(0, fl / 2), (depth - 0.8, fl), (depth, fl)])
+        a, b = span(way, 0.0, depth, edge)
+        for face, u in zip(INWARD[way], (mid - cheek, mid + cheek)):
+            t.face(face, a, b, 0, fl, u, p["plinth"])
+    else:
+        a, b = span(way, 0.0, depth, edge)
+        if across:
+            t.flat_up(mid - cheek, mid + cheek, a, b, fl, p["tread"])
+        else:
+            t.flat_up(a, b, mid - cheek, mid + cheek, fl, p["tread"], whole=True)
     a, b = span(way, depth, depth + thick, edge)
-    cv.reveals(t, p["under"], "x" if across else "z", a, b, 0.0, door, fl, high)
+    cv.reveals(t, p["under"], "x" if across else "z", a, b, mid, door, fl, high)
     inward = edge - AHEAD[way] * (depth + thick + 0.6)
     for d in (-1, 1):
-        u = d * (door / 2 - 0.08)
+        u = mid + d * (door / 2 - 0.08)
         if across:
             t.box((u, fl + high / 2 - 0.02, inward), (0.08, high - 0.08, 1.18), p["door"], sides="EW")
         else:
