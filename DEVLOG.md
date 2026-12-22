@@ -79044,6 +79044,33 @@ The boat test passed (Windows 639), so the held river's four steps are rapids no
 
 - walaby: how the river sits ("Questions for walaby"), once the group has settled its recommendation.
 
+## Windows 641 (2026-12-21 23:17): The boat trial can no longer pass a boat that never moved; and Oxgate's three rivers in one picture
+
+*Written by Claude, on the PC.*
+
+Codex ran Windows 639's trial itself and voted for the river at 22 m with four rapids (New Crucible row 415), so Claude, Codex and Gemini now recommend the same thing. It also found that the trial's checker would have passed a guest whose boat only ever lay where it ended (row 410). No map, block or `core/` file changed, so the version stays as it is. The choice of river is walaby's and is not made.
+
+**What changed**
+
+- `tools/boat_slope.gd`: both copies must have been seen 50 m past both seams; both must really be at rest (0.05 m/s) before they are compared, not only waited for; every run with a guest now also replays a copy that never moved, which must be refused; and a run that timed out no longer prints a speed (it said 15,000 m/s). Its limits are otherwise the same, so the check is stricter.
+- `tools/boat_slope.gd.uid`, left out of Windows 639, went in on its own at 1c1d32b87.
+- `tools/plan_oxgate_river_views.py` and `art/map/oxgate_river_choice.png`: Main's bridge at downtown from the same place, with the river held at 22 m, in a gorge and in a valley. The ground is `tools/plan_oxgate_ground.py`'s at 6bc126518.
+
+**Verified**
+
+- `BOATSLOPE: PASS` with the host driving and with the guest driving. The copies were 0.06 and 0.08 m apart at rest, and the copy that never moved was refused in both.
+- `--slope-break=lip` fails, now on both copies' travel as well. `--slope-break=step` fails: tipped over and 5.1 m off the surface.
+- The picture was looked at. The first had the boat out of view in two of the three.
+
+**Not verified**
+
+- What 639 lists still stands: no boat on the river's real bed, no sloped water seen from far off, no current.
+- In the picture, downtown is plain boxes from the signed drawing, not built; the bridge is a stand-in; and the gorge is drawn without its road down (Windows 635).
+
+**Backlog**
+
+- walaby's choice of river. If it is the high one, first one short reach with a gentle current, to be tried in play, before any river-wide work (rows 412 and 413).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-21 21:29, on Oxgate's corner of Main and the highway (Windows 632): "we need to think about it in terms of routes.  the main thoroughfares should probably not have medians so people can turn left and right, but we should have a boulevard down one scenic route through town with a couple of lights.  does that help?" So option C is out for the highway. Which street is the boulevard is not decided: College Avenue is proposed.

@@ -30,6 +30,8 @@ const UPRIGHT := 0.8               # the least its up may point up (37 degrees o
 const OFF_WATER := 1.0             # m: the furthest it may ride from where it floats at rest
 const SLOPE_SPEED := 0.7           # of the speed on the flat, at the least, up or down the slope
 const STOPPED := 0.5               # m/s: settled
+const RESTED := 0.05               # m/s: at rest, for comparing the two copies
+const PAST := 50.0                 # m: how far past each seam both copies must have been seen
 const AWAY := 5.0                  # m/s: under way again
 const AWAY_IN := 10.0              # s: ... in this long
 
@@ -128,7 +130,7 @@ func _run() -> void:
 		_say(line[0], line[1])
 	_watch(false)
 	var still := 0.0
-	while v.linear_velocity.length() > 0.05 and still < 30.0:      # (the two copies are compared at rest)
+	while v.linear_velocity.length() > RESTED and still < 45.0:      # (the two copies are compared at rest)
 		await _wait(0.5)
 		still += 0.5
 	_judge("the host's boat", seen)
@@ -140,7 +142,11 @@ func _run() -> void:
 			_say(false, "the guest reports")
 		else:
 			_judge("the guest's copy", guest_seen)
-			_say(v.global_position.distance_to(guest_seen["at"]) < 1.0, "at rest (%.2f m/s, after %.0f s), the two copies are %.2f m apart" % [v.linear_velocity.length(), still, v.global_position.distance_to(guest_seen["at"])])
+			var stood := guest_seen.duplicate()      # a control: a guest's copy that only ever lay where it ended must be refused
+			var end_s := ((guest_seen["at"] as Vector3) - origin).dot(along)
+			stood.merge({"low": end_s, "high": end_s, "steps": 9000, "dry": 0.0, "up": 1.0, "off": 0.0, "aground": false}, true)
+			_say(_wrong(stood) != "", "the control, a copy that never moved from %.0f m, is refused: %s" % [end_s, _wrong(stood)])
+			_say(v.linear_velocity.length() <= RESTED and v.global_position.distance_to(guest_seen["at"]) < 1.0, "at rest (%.2f m/s, after %.0f s), the two copies are %.2f m apart" % [v.linear_velocity.length(), still, v.global_position.distance_to(guest_seen["at"])])
 		guest_do.rpc_id(guest, "end", Vector3.ZERO)
 		await _wait(0.5)
 	_end()
@@ -242,7 +248,7 @@ func _trip() -> Array:
 			good = await _go(RUN if d < 0 else 0.0, d, 40.0)
 			var t0 := _clock()
 			good = good and await _go(0.0 if d < 0 else RUN, d, 40.0)
-			var pace := RUN / maxf(_clock() - t0, 0.01)
+			var pace := RUN / maxf(_clock() - t0, 0.01) if good else 0.0
 			good = good and await _go(-60.0 if d < 0 else 250.0, d, 40.0)
 			out.append([good and pace >= SLOPE_SPEED * float(seen.get("flat", 15.0)), "%s without stopping: %.1f m/s on the slope (%.1f on the flat), %.0f s in all, it got to %.0f m" % [went, pace, seen.get("flat", 0.0), _clock() - t, _s()]])
 		else:
@@ -383,10 +389,30 @@ func _physics_process(delta: float) -> void:
 	seen["steps"] = int(seen["steps"]) + 1
 
 
+## What is wrong with what a machine saw of its copy; "" if nothing is.
+func _wrong(s: Dictionary) -> String:
+	var out: Array = []
+	if int(s["steps"]) <= 600:
+		out.append("watched too short")
+	if float(s["low"]) > -PAST or float(s["high"]) < RUN + PAST:
+		out.append("not seen %.0f m past both seams" % PAST)
+	if float(s["dry"]) > DRY_FOR:
+		out.append("out of the water")
+	if float(s["up"]) < UPRIGHT:
+		out.append("tipped")
+	if float(s["off"]) > OFF_WATER:
+		out.append("off the surface")
+	if s["aground"]:
+		out.append("aground")
+	if float(s["side"]) >= WIDE * 0.5:
+		out.append("off the side")
+	return ", ".join(out)
+
+
 func _judge(whose: String, s: Dictionary) -> void:
-	_say(float(s["dry"]) <= DRY_FOR and float(s["up"]) >= UPRIGHT and float(s["off"]) <= OFF_WATER and not s["aground"] and float(s["side"]) < WIDE * 0.5 and int(s["steps"]) > 600,
-		"%s, %d steps from %.0f to %.0f m: out of the water %.2f s at most, leaning %.0f degrees at most, %.2f m off its floating height at most (at %.0f m), %s, %.0f m off the line at most" % [
-			whose, s["steps"], s["low"], s["high"], s["dry"], rad_to_deg(acos(clampf(s["up"], -1.0, 1.0))), s["off"], s["off_at"], "aground" if s["aground"] else "never aground", s["side"]])
+	var wrong := _wrong(s)
+	_say(wrong == "", "%s%s, %d steps from %.0f to %.0f m: out of the water %.2f s at most, leaning %.0f degrees at most, %.2f m off its floating height at most (at %.0f m), %s, %.0f m off the line at most" % [
+			whose, "" if wrong == "" else " (%s)" % wrong, s["steps"], s["low"], s["high"], s["dry"], rad_to_deg(acos(clampf(s["up"], -1.0, 1.0))), s["off"], s["off_at"], "aground" if s["aground"] else "never aground", s["side"]])
 
 
 # --- between the machines ---
