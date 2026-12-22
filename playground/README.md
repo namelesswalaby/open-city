@@ -1,9 +1,9 @@
 # Oxgate | The unopened park
 
-Open yard.tscn as a scene. To play in an unimported checkout with only the plain shapes, run from the project root.
+Open yard.tscn as a scene. To play with the modeled stock in a fresh checkout, run from the project root.
 
 ```
-godot playground/yard.tscn -- --skip-mod=base --skip-mod=example_car
+godot --rendering-method gl_compatibility playground/yard.tscn -- --skip-mod=base --skip-mod=example_car
 ```
 
 Add `--serve` to host or `--visit=ADDRESS` to join a trusted host on UDP 32671. The default is offline.
@@ -29,7 +29,7 @@ G on the host launches the entire loose yard. Shift R restores it. For frame tim
 
 One process runs two ENet peers in separate worlds. Each pass renders one view, first host and then guest, with the same camera at the window resolution. Both passes include both peers' CPU work. Timings use wall time between consecutive frame draws, including stalls. They do not isolate the cost of a separate computer. Running headless cannot pass. The zero-budget fault is `--fault`.
 
-The original plain-shape measurements below predate the park models and stricter reset checks. For the current model run see the final table. Both used Godot 4.7.2 Forward+, one window and two loopback peers.
+The original plain-shape measurements below predate the park models and stricter reset checks. For the current model run see the final table. The early test used Godot 4.7.2 Forward+, one window and two loopback peers.
 
 ```
 godot --resolution 960x540 --disable-vsync --audio-driver Dummy playground/yard.tscn -- --skip-mod=base --skip-mod=example_car --burst
@@ -90,15 +90,21 @@ Head north past the piles. Give yourself a clear lane running north, look down a
 
 ### Frame check with the park models
 
-The current 12 meshes share their fitted geometry across instances. Flat materials are packed into one surface per mesh with vertex colour, metallic and roughness values. The visibility check uses each mesh’s effective visibility, including its parents.
+At arm’s length the original park meshes use one surface per model. At 18 m, with a 2 m switching margin, a lighter silhouette uses the same bounds and a shared original 256 px paint atlas. Bands, seams, fasteners and stains are printed into the texture. The holes in the rings, gaps in the track and flanges on drums are geometry. The yard uses a 2048 shadow map, 2× MSAA and on-change groups of up to 12 NetBodies. All impacts, breakage and guest interpolation remain active.
 
-Both passes started with 161 settled pieces and both peers saw all 161 move against separate starting poses. Each pass includes three seconds from launch at 960 × 540 with VSync off and no frame cap. [Raw samples in draw order](frames.csv) are the intervals in milliseconds, including the first frame. Counts and durations are independent for each view.
+![Distant shapes from the same direction](distance.png)
 
-| View | Frames | Mean ms | P95 ms | Worst ms | Over 16.7 |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Host | 453 | 6.628 | 11.787 | 23.902 | 12 |
-| Guest | 464 | 6.467 | 11.550 | 22.493 | 7 |
+Use this Compatibility profile for the isolated yard. The project renderer is unchanged. Earlier Forward+ runs exceeded the budget, as did some Compatibility trials before these settings. The table reports two consecutive runs at 960 × 540 with VSync off and no frame cap. Each includes both live peers and every interval starting with the launch. This measures the yard on one shared computer, including the cost of running both simulations.
 
-The strict frame budget failed. Each sample includes both live peers’ CPU work. Spikes persisted with frame caps of 120 and 144. A stalled drawing window can prevent a complete sample, so the test scene now fails on timeout as well.
+```
+godot --rendering-method gl_compatibility --resolution 960x540 --disable-vsync --audio-driver Dummy playground/yard.tscn -- --skip-mod=base --skip-mod=example_car --burst --frames
+```
+
+| Raw intervals | View | Frames | Mean ms | P95 ms | Worst ms | Over 16.7 |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| [First](frames.csv) | HOST | 1116 | 2.689 | 5.846 | 11.475 | 0 |
+| [First](frames.csv) | GUEST | 1095 | 2.740 | 5.745 | 16.076 | 0 |
+| [Repeat](frames-repeat.csv) | HOST | 1112 | 2.698 | 5.765 | 11.799 | 0 |
+| [Repeat](frames-repeat.csv) | GUEST | 1067 | 2.812 | 5.999 | 9.855 | 0 |
 
 Bowling requires the same peak pin count on both views over 215 ticks, with a minimum of three. The `--bowl --missing-pin` fault keeps one guest timber upright.

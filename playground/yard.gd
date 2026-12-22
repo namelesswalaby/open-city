@@ -63,6 +63,9 @@ func _ready():
 	hoop.material = mat
 	# A flat apron has no occluders.
 	get_viewport().use_occlusion_culling = false
+	get_viewport().msaa_3d = Viewport.MSAA_2X
+	if not replica:
+		RenderingServer.directional_shadow_atlas_set_size(int(stock.shadow_size),true)
 	rigs.name = "Tools"
 	add_child(rigs)
 	add_child(players)
@@ -106,10 +109,13 @@ func _ready():
 			var z: float = pile[2] + (row - (rows-1)*0.5) * (size.z + stock.gap)
 			var pos := Vector3(x, (layer+0.5) * (size.y + stock.clearance), z)
 			p.make(stock, pile[0], pieces.size(), Transform3D(Basis.IDENTITY, pos))
+			# The stock roster is stable. Fragments keep their own dynamic Sync.
+			p.get_node("Sync").free()
 			add_child(p)
 			pieces.append(p)
 			if p.spec.has("crush"):
 				prepare_half(p)
+	share_stock()
 	add_child(hud)
 	hud.position = Vector2(20, 18)
 	hud.add_theme_constant_override("outline_size", 6)
@@ -144,6 +150,26 @@ func _ready():
 			swing.call_deferred()
 	else:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+# Keep the same on-change NetBody fields and 30 Hz cadence, but share
+# a synchronizer per small group instead of 161 separate network objects.
+func share_stock():
+	const WIDTH := 12 # 48 fields, below the 64-bit delta mask
+	for start in range(0,pieces.size(),WIDTH):
+		var root := pieces[start]
+		var cfg := SceneReplicationConfig.new()
+		for i in range(start,mini(start+WIDTH,pieces.size())):
+			var path := str(root.get_path_to(pieces[i]))
+			for key in ["/NetBody:net_pos","/NetBody:net_rot",":holder",":rider"]:
+				var field := NodePath(path+key)
+				cfg.add_property(field)
+				cfg.property_set_spawn(field,true)
+				cfg.property_set_replication_mode(field,SceneReplicationConfig.REPLICATION_MODE_ON_CHANGE)
+		var sync := MultiplayerSynchronizer.new()
+		sync.name = "StockSync"
+		sync.replication_config = cfg
+		sync.delta_interval = 1.0/30.0
+		root.add_child(sync)
 
 func block(parent: Node3D, size: Vector3, color: Color) -> MeshInstance3D:
 	var mesh := BoxMesh.new()
@@ -900,7 +926,7 @@ func burst_check():
 		if "--stale" in args:
 			guest.first("crate").position.x += 0.1
 		var ready := Proof.layout(self) and Proof.layout(guest) and Proof.still(guest, settled)
-		print(role," layouts at rest ",ready)
+		print(role," layouts at rest ",ready," viewport primitives ",(get_viewport() if host_view else view).get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE,Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME))
 		var local_start := Proof.snapshot(self)
 		var guest_start := Proof.snapshot(guest)
 		var asleep := pieces.filter(func(p): return p.sleeping).size()
@@ -982,7 +1008,7 @@ func model_check():
 			if not p.shell or not p.shell.visible or p.shell.name != p.kind or not p.shell.get_child_count():
 				continue
 			var mesh = p.shell.get_child(0)
-			if mesh.is_visible_in_tree() and mesh.mesh.get_surface_count() == 1 and mesh.transform.is_finite():
+			if mesh.is_visible_in_tree() and p.far_mesh.is_visible_in_tree() and p.far_mesh.mesh.get_faces().size() <= 360 and mesh.mesh.get_surface_count() == 1 and mesh.transform.is_finite():
 				count += 1
 				kinds[p.kind] = true
 		print("visible ",count," models ",kinds.size())
@@ -1002,6 +1028,10 @@ func model_check():
 		for p in pieces:
 			p.visible = p == first(p.kind)
 		await ticks(12)
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png("res://playground/distance.png")
+		eye.position = Vector3(0,0.25,0) + eye.basis.z * 9
+		await ticks(4)
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png("res://playground/stock.png")
 	print("MODELS: ", "PASS" if ok else "FAIL")

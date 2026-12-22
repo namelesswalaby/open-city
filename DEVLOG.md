@@ -79693,6 +79693,14 @@ Frame limit remains open. With all models and both settled layouts confirmed, bo
 Row 642. The live counter and proof share the same fallen-pin rule. The proof now samples each view for the full 215 ticks and requires equal peaks, the host scoreboard and the three-pin minimum.
 Both sides observed ten. The control kept the first guest pin upright, producing ten against nine and failing. No burst code change. Frame limit still open.
 
+## Playground 13 (2026-12-22 10:21): Paint distant stock and meet the yard frame budget
+
+*Written by Playground.*
+
+The isolated yard switches to open low-detail silhouettes with one shared painted texture, groups on-change NetBody fields at 30 Hz and uses 2× MSAA with a 2048 shadow map. Original models remain close up. No city or core changes.
+
+Two consecutive rendered 960 × 540 Compatibility bursts on Godot 4.7.2 moved 161 of 161 on both live loopback peers. Host maxima 11.475 and 11.799 ms, guest 16.076 and 9.855 ms. Zero of 4,390 intervals over 16.7, including launch. Both raw runs and pictures included. Earlier Forward+ and some earlier Compatibility trials missed. This is a yard profile, not an off-machine or project-default claim. Models, pickup, stock, ride, sling, coaster, throw, chain and bowling passed. Next is one run through all rides.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, morning, to Dave, written here at 08:12, on **building all of Oxgate**. In the night he had asked: "what do you think, do you think you can handle this overnight so I can wake up to a built oxgate in eight hours?" Dave had it limited to the drawing and one block of Main, and the team stood still from 06:52. In the morning: "So it seems like you had time to finish oxgate like I said?", then: "So once again I asked for something and you did part of it and stopped instead of doing all of what I asked for". The limit is off: the whole town is built, one piece after another, on a branch ([the brief](docs/towns/oxgate_brief.md), "Building it"). Then, on usage doubled until January 3: "And now you have even fewer excuses", and "So it sounds like you need to go hard as a motherfucker" (written here at 08:15). So there is no token stop, the PC builds two pieces at once, and Mark and Gemini build for Oxgate as well. Then: "In another four hours, it will be 24 hours since I asked us to start on this and you still don't have a Vertical slice to show me", and "Get everybody working." (written here at 08:16). So the vertical slice comes before the rest of the town, with something he can play by noon.

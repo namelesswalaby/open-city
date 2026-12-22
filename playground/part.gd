@@ -1,6 +1,7 @@
 extends "res://core/prop.gd"
 
 var shell: Node3D
+var far_mesh: MeshInstance3D
 var home: Transform3D
 var kind: String
 var spec: Dictionary
@@ -58,6 +59,15 @@ func make(data_set: Dictionary, key: String, n: int, pose: Transform3D):
 			if child is GeometryInstance3D:
 				child.free()
 		add_child(shell)
+		var near_mesh := shell.get_child(0) as MeshInstance3D
+		near_mesh.visibility_range_end = config.detail_range
+		near_mesh.visibility_range_end_margin = config.detail_margin
+		far_mesh = MeshInstance3D.new()
+		far_mesh.mesh = preload("res://playground/paint.gd").new().build(self)
+		far_mesh.custom_aabb = near_mesh.transform * near_mesh.mesh.get_aabb()
+		far_mesh.visibility_range_begin = config.detail_range
+		far_mesh.visibility_range_begin_margin = config.detail_margin
+		shell.add_child(far_mesh)
 
 func add_caps():
 	for side in [-1, 1]:
