@@ -23,6 +23,7 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 **Escalation** (walaby, 2026-12-20 00:18: "Yes"). A red that fails twice for a technical reason moves up a model (Sonnet to Opus, or Codex's Astra High), or after one failure that shows it crosses systems. A blocked import or a refused tool is not a failure: the blocker is fixed first.
 
 ## In hand
+- Mac 2 · item 783: Continued, run 2 (Gemini rows 411 and 413, from Codex rows 403 and 406; run 1 at 372bcb9aa got a sco ... · the files its item names · since 2026-12-21 23:15
 
 **OXGATE'S REDESIGN IS STOPPED (walaby, 2026-12-21 21:32, New Crucible row 358): "opus 5.6 seems confused on where to start with the redesign, going off of old maps instead of current plans.  bring it back to the crucible before the design plan moves forward so it can be decided exactly where things are first." No Oxgate drawing, page or map change goes on until walaby says so. Windows 632 and 633 are proposals only, and the holds on 776 and 777 stand. First the committee settles, with him, where every place is.**
 
