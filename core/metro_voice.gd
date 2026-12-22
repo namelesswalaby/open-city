@@ -61,6 +61,7 @@ var made := false
 var stats := {"arrive": 0, "doors": 0, "closing": 0, "toasts": 0}
 var _streams: Dictionary = {}
 var _idle_in := 7.0
+var hushed := false             # the game is quitting: nothing more is played (hush, item 781)
 
 
 func _ready() -> void:
@@ -223,7 +224,7 @@ func board_words(ride: String, station: String) -> String:
 
 
 func _process(delta: float) -> void:
-	if main == null or main.get("in_game") != true:
+	if main == null or main.get("in_game") != true or hushed:
 		return
 	_make()
 	var trains = main.trains
@@ -444,6 +445,25 @@ func _say(p: Node, line_name: String, key: String, delay: float, where: String) 
 	Hooks.emit("metro_spoken", {"line": line_name, "key": key, "found": found, "where": where})
 	if found:
 		_queue.append([Time.get_ticks_msec() / 1000.0 + delay, p, path])
+
+
+## The game is quitting (main.quit_quietly, item 781): nothing more is said or chimed. The spoken
+## queue runs on wall time, so a voice due after the quit began would otherwise start in the last
+## frames and be cut off by the program ending, its playback reported as a leak. Returns
+## {"queued": n, "playing": n}, what it stopped.
+func hush() -> Dictionary:
+	var out := {"queued": _queue.size(), "playing": 0}
+	_queue.clear()
+	hushed = true
+	for key: String in platforms:
+		var p = platforms[key].get("player")
+		if p is AudioStreamPlayer3D and is_instance_valid(p) and p.playing:
+			out["playing"] += 1
+			p.stop()
+	if _inside != null and is_instance_valid(_inside) and _inside.playing:
+		out["playing"] += 1
+		_inside.stop()
+	return out
 
 
 func _play_due() -> void:

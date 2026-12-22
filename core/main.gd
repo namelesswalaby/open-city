@@ -3902,12 +3902,44 @@ func leave_to_title(note: String = "") -> void:
 	get_tree().change_scene_to_packed(packed)
 
 
-func quit_quietly() -> void:
+func quit_quietly(code: int = 0) -> void:
+	# Item 781: every voice hushed before the program ends, not only the cars'. Under the movie
+	# writer (--write-movie) the wall clock runs slow against game time, so the metro's spoken queue
+	# (wall time) and its platform players across the map were still sounding at the quit, and their
+	# playbacks were reported leaked (Windows 630: 15 to 19 objects, 1 to 4 sounds). What was
+	# playing is said first, then the tree paused (nothing starts a sound again), every player
+	# stopped and the audio server given 0.5 s to let go (as before; the item asks at least 0.3). --quit-hush-break skips it all (the check's
+	# made fault: tools/sweep.json, town_day_movie_bare).
+	if "--quit-hush-break" in OS.get_cmdline_user_args():
+		get_tree().quit(code)
+		return
+	var hushed_cars := car_sound != null
 	if car_sound:
 		car_sound.hush()
+	var metro := {"queued": 0, "playing": 0}
+	if metro_voice != null and metro_voice.has_method("hush"):
+		metro = metro_voice.hush()
+	# (Stopped before the pause, and by the playback each holds: a player the pause has stilled
+	# says it is not playing, yet its playback stays with the audio server; a tool that paused the
+	# tree first, tools/town_day.gd's _hush, left the quarry's three so.)
+	var playing: Dictionary = {}
+	var n := 0
+	for cls in ["AudioStreamPlayer", "AudioStreamPlayer2D", "AudioStreamPlayer3D"]:
+		for p in get_tree().root.find_children("*", cls, true, false):
+			if p.playing or p.has_stream_playback():
+				n += 1
+				var what: String = p.stream.resource_path.get_file() if p.stream != null and p.stream.resource_path != "" else str(p.name)
+				playing[what] = int(playing.get(what, 0)) + 1
+				p.stop()
 	get_tree().paused = true
-	await get_tree().create_timer(0.5).timeout
-	get_tree().quit()
+	var names: Array = []
+	for k in playing:
+		names.append("%s x%d" % [k, playing[k]] if playing[k] > 1 else k)
+	names.sort()
+	print("QUIT hush: %d players held a playback (%s); the metro's %d queued and %d sounding; cars %s; draining 0.5 s" % [
+		n, ", ".join(names) if not names.is_empty() else "none", metro["queued"], metro["playing"], "hushed" if hushed_cars else "none"])
+	await get_tree().create_timer(0.5, true).timeout
+	get_tree().quit(code)
 
 
 ## Autotest: what a car the game is driving sounds like here: the engine after two seconds

@@ -255,7 +255,7 @@ func run(m: Node) -> void:
 
 	print("TOWNDAY: %s (%d verdicts, %d failed)" % ["PASS" if failed == 0 else "FAIL", said, failed])
 	await _hush()
-	get_tree().quit(0 if failed == 0 else 1)
+	main.quit_quietly(0 if failed == 0 else 1)      # (item 781: the game's own quit, which hushes the metro and every player too)
 
 
 ## The quarry's drives (core/blocks/quarry_drive.gd) are at work when the day ends at 20:00 or
