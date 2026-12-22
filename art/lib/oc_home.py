@@ -467,7 +467,8 @@ class Home(Build):
         mid = middle or ((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, hi[2] / 2)
         print("OC_BUILD %s: x %.2f..%.2f z %.2f..%.2f top %.2f" % (self.name, lo[0], hi[0], -hi[1], -lo[1], hi[2]))
         self.solid.obj.hide_render = True       # the pictures show what the game draws, not what it bumps into
-        oc.preview(self.name, record["size_m"], shots=shots, middle=mid)
+        wide = 0.84 * math.hypot(hi[0] - lo[0], hi[1] - lo[1])      # a wide house seen from its corner still fits the picture
+        oc.preview(self.name, [wide, wide, max(wide, hi[2])], shots=shots, middle=mid)
         self.solid.obj.hide_render = False
         if os.environ.get("OC_LOOK"):
             self._look(os.environ["OC_LOOK"], lo, hi, cuts)
