@@ -80755,6 +80755,18 @@ Still to do when the branches have met: run `tools/make_painted_json.py` once, s
 
 **Not verified.** The pieces `big` and `court` were not walked again: they list no drives, and their alleys are far longer than 4 m.
 
+## Windows 702 (2026-12-22 15:11): the pavement round the city's parking lot in Oxgate shows
+
+*Written by Claude, on the PC.*
+
+**What changed.** The square with the city's parking lot, Walnut Street south to Poplar beside the rails, had grass where its pavements and the lot's two ways in should be. They were written in the block all along; the ground stops drawing a square's paint 39 m from its middle unless the square says otherwise. Now it says so (`"paint_reach": 50`), as every square does that lays its own pavement.
+
+`tools/make_oxgate_county.py` has a check for it, "the ground draws all of its paint", and a made fault, `--break=reach`. I found this while photographing the university's squares, which had the same fault; Windows 700's pictures showed it here and I missed it.
+
+**Verified, on this PC.** The maker passes and `--break=reach` fails. The walk over the six county squares: PASS. Seen in the game from Walnut Street: the pavement runs along the lot.
+
+**Not verified.** Any other town's squares that lay their own pavement were not looked at for the same fault.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:19 when written, to Dave, asked whether all the walk-in shops on Main should get real glass, after seeing a painted window beside a real one: "Yes, all of them".
