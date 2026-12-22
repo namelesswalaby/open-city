@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_fair_poultry_barn.glb" id="oxgate_fair_poultry_barn"]
+
+[node name="oxgate_south_58_96" type="Node3D"]
+script = ExtResource("block")
+title = "The county fairgrounds, Oxgate"
+ground_color = Color(0.36, 0.42, 0.27, 1)
+more = {"roads": false, "pavement_ring": false, "land_ground": true, "paint_reach": 50, "scatter": []}
+metadata/_about = "A square of Oxgate's south side (docs/towns/oxgate_town.md). Written by tools/make_oxgate_south.py: do not edit by hand."
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Poultry" parent="Buildings" instance=ExtResource("oxgate_fair_poultry_barn")]
+transform = Transform3D(0.99966, 0, 0.02618, 0, 1, 0, -0.02618, 0, 0.99966, -22.8, 0, 37.4)
+metadata/pad = "poultry"
+metadata/height = 9.1
+metadata/walk_in = true
+metadata/_who = "the poultry club"
+
+[node name="Vehicles" type="Node3D" parent="."]

@@ -3422,7 +3422,7 @@ def build():
     main_runs = [[((i - 0.5) * CELL, (j - 0.5) * CELL) for i, j in r["run"]] for r in PLAT["main_roads"] + NORTH["main_roads"] + EAST["main_roads"] + SOUTH["main_roads"] + WEST["main_roads"] + NORTH_EAST["main_roads"]]
     line, line_notes, line_fill = ditch_line(land, natural, cut, out_ways, main_runs, squares, true_cut)
     pit, pit_ways = old_pit(land, out_ways)
-    out_ways += pit_ways
+    out_ways += pit_ways + make_oxgate_south.ways()
     mega_lines, mega_notes = megacorp_lines(land)
     q_line, q_notes = quarry_line(land, out_ways, line, {(c[0], c[1]): float(w["level"]) for w in ([{"level": RESERVOIR["level"], "cells": wet_cells}, hole_water]) for c in w["cells"]})
     out_ways.append(q_notes["road"])        # Stanehollow's station road (the PC's item 207)
@@ -3457,7 +3457,7 @@ def build():
         "legend": {ch: legend[ch] for ch in sorted({c for row in g_rows for c in row} - {"."})},
         "grid": {"origin": g_origin, "rows": g_rows, "turns": ["".join(r) for r in turns]},
         "roads": make_oxgate_hospital.roads(), "main_roads": PLAT["main_roads"] + NORTH["main_roads"] + EAST["main_roads"] + SOUTH["main_roads"] + WEST["main_roads"] + NORTH_EAST["main_roads"],
-        "earthworks": [pit, hole] + ([line_fill] if line_fill else []) + [DAM_WORKS, ROWING_BANK, BRANCHES_CUT, BRANCHES_LAKE_RAMP, north_arrivals.court()] + east_end_earth + make_oxgate_river.earthworks(),
+        "earthworks": [pit, hole] + ([line_fill] if line_fill else []) + [DAM_WORKS, ROWING_BANK, BRANCHES_CUT, BRANCHES_LAKE_RAMP, north_arrivals.court()] + east_end_earth + make_oxgate_river.earthworks() + make_oxgate_south.earthworks(),
         "waters": [reservoir, hole_water],
         "rivers": out_rivers,
         "canals": [{"name": CANAL["name"], "bed": CANAL["bed"], "run": [[(i - 0.5) * CELL, (j - 0.5) * CELL] for i, j in CANAL["corners"]]}],
