@@ -1,0 +1,35 @@
+{
+  "bytes": 845416,
+  "triangles_drawn": 2110,
+  "surfaces_drawn": 2,
+  "triangles_solid": 6648,
+  "vertices_drawn": 4230,
+  "images": [
+    {
+      "size": [
+        1024,
+        1088
+      ],
+      "png_bytes": 301369,
+      "video_memory_rgba8_kb": 5803,
+      "video_memory_bc1_kb": 725
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_courthouse_painted",
+  "file": "mods/base/models/oxgate_courthouse_painted.glb",
+  "blender": "5.3.0",
+  "notes": "The painted twin of oxgate_courthouse. One material, one 1024 x 1088 image painted by this script, shade baked in the corner colours. Same solid shape as today's model. The hall is a part of its own, `hall`, to be hidden by distance."
+}

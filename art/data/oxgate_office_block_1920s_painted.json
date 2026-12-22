@@ -1,0 +1,35 @@
+{
+  "bytes": 461912,
+  "triangles_drawn": 790,
+  "surfaces_drawn": 2,
+  "triangles_solid": 1056,
+  "vertices_drawn": 1580,
+  "images": [
+    {
+      "size": [
+        1024,
+        1280
+      ],
+      "png_bytes": 333715,
+      "video_memory_rgba8_kb": 6827,
+      "video_memory_bc1_kb": 853
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_office_block_1920s_painted",
+  "file": "mods/base/models/oxgate_office_block_1920s_painted.glb",
+  "blender": "5.3.0",
+  "notes": "The painted twin of oxgate_office_block_1920s. One material, one 1024 x 1280 image painted by this script, shade baked in the corner colours. Same solid shape as today's model. The lobby is a part of its own, `hall`, to be hidden by distance. The boards over the shops and the door are blank, for the signs."
+}
