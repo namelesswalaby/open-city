@@ -165,6 +165,7 @@ var _at_lights: Dictionary = {}  # cars (nodes) standing at a red light, or in t
 var _queues: Dictionary = {}    # junction -> the cars standing at its stop lines, first come first
 var _crossing: Dictionary = {}  # junction -> the car that has been let across and is still in it
 var _xings: Node = null         # the railroad crossings (mods/base/scripts/crossings.gd, item 789), found at the first drive
+var box_old := OS.get_cmdline_user_args().has("--lights-box-old")      # item 775's made fault: the old light hold (any car moving in the box holds a green car, 4 s then it goes anyway), for tools/junction_traffic.gd to fail on
 var stranded_wait := not OS.get_cmdline_user_args().has("--lights-no-stranded")      # a car let go by a green light waits for one the last phase left in the junction (--lights-no-stranded turns it off, for tools/junction_traffic.gd to fail on)
 var median_barriers := true     # no left turn across a median with a barrier (_choices; tools/way_traffic.gd turns it off to show its check fails)
 var _timer := 0.0
@@ -1325,6 +1326,7 @@ func _drive(main: Node, delta: float) -> void:
 			c["line"] = ""
 			c["through"] = false
 			c["over"] = false
+			c["box_wait"] = 0.0
 			c["stopping"] = false
 			c["gave_way_stopping"] = false
 			c["amber_go"] = false
@@ -1465,7 +1467,7 @@ func _drive(main: Node, delta: float) -> void:
 				waiting = true
 				if shows == "green":
 					c["pause"] -= dt           # a moment to notice, then away
-					if c["pause"] <= 0.0:
+					if c["pause"] <= 0.0 and not _box_busy(city, c, v, dt):
 						c["line"] = "go"
 						c["wait"] = 0.0
 						stats["red_wait"] += c["held"]
@@ -1502,6 +1504,9 @@ func _drive(main: Node, delta: float) -> void:
 					stats["lights_" + shows] += 1
 					if shows == "red":
 						stats["red_runs"] = stats.get("red_runs", []) + ["%s>%s at %.1f m/s, was stopping: %s" % [c["a"], c["b"], speed, c.get("stopping", false)]]
+				elif shows == "green" and not was_stopping and nose > speed * speed / (2.0 * 3.5) + 1.0 and _box_busy(city, c, v, dt):
+					stop_for = nose            # green, but a car let in on another phase is still moving through the middle: wait at the line
+					waiting = true
 				elif must:
 					stop_for = nose
 					if nose < 2.0 and speed < 0.5:
@@ -1846,7 +1851,10 @@ func _drive(main: Node, delta: float) -> void:
 					elif not turns_across and pace > 1.0 and _off(o["node"], junction) < bx + pace * GAP:
 						crossing = true
 			for other in all_cars:
-				if other != v and is_instance_valid(other) and not passing.has(other) and _off(other, junction) < bx and other.linear_velocity.length() > 0.5:
+				if other != v and is_instance_valid(other) and not passing.has(other) and _off(other, junction) < bx and other.linear_velocity.length() > 0.5 \
+						and (kind != "light" or box_old or other.get("autopilot") != true or not _off_my_path(_car_of(other), c, junction)):
+					# (Item 775: under lights, not for a traffic car from my own arm, the one ahead of me, nor one past the
+					# middle and leaving, away from my path. W's front car stood under its green for those.)
 					crossing = true
 			# Let go by a green light: not while a car the last phase let over its line is still in
 			# the junction, standing there to turn across its oncoming lane. Where an avenue crosses a
@@ -2432,6 +2440,74 @@ func _junction_free(j: Vector2i, me: Node3D, all_cars: Array, city: Node, sizes:
 		if going.length() > 3.0 and to.length() < bx + going.length() * GAP and going.dot(to) > 0.9 * going.length() * to.length():
 			return false
 	return true
+
+
+const BOX_LEAVE_CLEAR := 6.0     # metres from the middle a car leaving by another arm than mine must be before I go on my green (item 775)
+const BOX_WAIT_MOST := 12.0      # seconds a green car waits at its line for the box; past it, it goes (a car going round and round in the box)
+## Has traffic car o passed the middle of c's junction and gone on out, BOX_LEAVE_CLEAR out and going away? Then it is
+## off c's path (by c's own way out it is ahead of c, and c follows it). (Empty o, a car that is not traffic: no.)
+func _leaving_away(o: Dictionary, c: Dictionary, mid: Vector3) -> bool:
+	if o.is_empty() or o["a"] != c["b"] or not is_instance_valid(o["node"]):
+		return false
+	var node: Node3D = o["node"]
+	return _off(node, mid) > BOX_LEAVE_CLEAR and node.linear_velocity.dot((node.global_position - mid) * Vector3(1, 0, 1)) > 0.0
+
+
+## Is traffic car o no trouble to c coming into its junction: from c's own arm (ahead of it), or leaving, away?
+func _off_my_path(o: Dictionary, c: Dictionary, mid: Vector3) -> bool:
+	if o.is_empty():
+		return false
+	return (o["b"] == c["b"] and o["a"] == c["a"]) or _leaving_away(o, c, mid)
+
+
+## The traffic record of a car's body, or {} if it is not one of ambient's.
+func _car_of(node: Node) -> Dictionary:
+	for o in cars:
+		if is_same(o["node"], node):
+			return o
+	return {}
+
+
+## Item 775: may a car under a green light cross its line? Not while a traffic car let in on another phase is still
+## moving in the junction's box: at the six-arm corner (-1, -5) the box is 30 m across, more than the all red clears,
+## and cars of two phases moved within 10 m of the middle at once. One that has passed the middle and leaves by another
+## arm than mine, BOX_LEAVE_CLEAR out and going away, is off my path. Before, any car moving in the box held a green
+## car 4 s (one leaving by another arm too: W's front car stood under its green) and then it went whatever was there.
+func _box_busy(city: Node, c: Dictionary, v: Node3D, dt: float) -> bool:
+	if box_old:
+		return false
+	var j: Vector2i = c["b"]
+	if not city.signals.has(j):
+		return false
+	var mid: Vector3 = city.corner_pos(j)
+	var bx: float = _sizes(city, j, c["a"]).y
+	var mine: int = city.signal_phase(c["a"], j)
+	var busy := false
+	for o in cars:
+		var node = o["node"]
+		if is_same(o, c) or not is_instance_valid(node) or node.wrecked or node.linear_velocity.length() <= 0.5:
+			continue
+		var came = o["a"] if o["b"] == j else (o.get("came") if o["a"] == j else null)
+		if came == null or city.signal_phase(came, j) == mine:
+			continue
+		var off: float = _off(node, mid)
+		if off >= bx:
+			continue
+		if o["b"] == j and not o.get("over", false):
+			continue                      # (not over its line yet: its own light holds it)
+		if _leaving_away(o, c, mid):
+			continue                      # leaving by another arm, away from my path
+		busy = true
+		c["box_by"] = "%s from %s, %.1f m from the middle at %.1f m/s" % [node.get("def_id"), came, off, node.linear_velocity.length()]
+		break
+	if busy:                              # (kept until the car is let go: a stream of different cars does not start it afresh)
+		c["box_wait"] = float(c.get("box_wait", 0.0)) + dt
+	if busy and c["box_wait"] > BOX_WAIT_MOST:
+		stats["box_went_anyway"] = int(stats.get("box_went_anyway", 0)) + 1 if c["box_wait"] - dt <= BOX_WAIT_MOST else int(stats.get("box_went_anyway", 0))
+		return false
+	if busy and c["box_wait"] <= dt:
+		stats["box_waited"] = int(stats.get("box_waited", 0)) + 1
+	return busy
 
 
 const RING_LEAVE_CLEAR := 4.0    # metres past the line a car leaving a ring by an arm must be before one comes on from that arm

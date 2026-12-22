@@ -86,6 +86,12 @@ func run(m: Node) -> void:
 	Rules.set_value("base:time_of_day", 13.0)
 	Engine.max_fps = 60
 	var began := Time.get_ticks_msec()
+	_q_centre = OS.get_cmdline_user_args().has("--junctions-break=centre")
+	_verdict("queue fixture", _queue_fixture(), "a car 11 m bumper to bumper behind a long one is queued; one a lane over is not")
+	if OS.get_cmdline_user_args().has("--junctions-fixture-only"):
+		print("JUNCTIONS: %s" % ("PASS (%d verdicts)" % said if failed.is_empty() else "FAIL: " + "; ".join(failed)))
+		get_tree().quit()
+		return
 	var by_name: Dictionary = {}
 	for way: Dictionary in city.ways.list:
 		by_name[way["name"]] = way
@@ -349,7 +355,7 @@ func _physics_process(delta: float) -> void:
 		# (Time standing at its line, or in the queue behind the car at it, is waiting its turn, not
 		# being slow: a street's queue at a busy avenue waits up to GIVE_WAY_LIMIT a car.)
 		if f["why"] == "" and not f["through"] and clock - f["t0"] > FOLLOW_LIMIT + f["held"] + f["queued"]:
-			f["why"] = "not %d m along its way out %.0f s after it was given it, %.0f s of it held at its line and %.0f s queued behind (now %s, at %s; %s)" % [int(ONWARD), clock - f["t0"], f["held"], f["queued"], _doing(c["node"]), Vector2(c["node"].global_position.x, c["node"].global_position.z).round(), _in_its_way(c)]
+			f["why"] = "not %d m along its way out %.0f s after it was given it, %.0f s of it held at its line and %.0f s queued behind (last queue: %s; now %s, at %s; %s)" % [int(ONWARD), clock - f["t0"], f["held"], f["queued"], _q_last if _q_last != "" else "none", _doing(c["node"]), Vector2(c["node"].global_position.x, c["node"].global_position.z).round(), _in_its_way(c)]
 		if f["why"] != "":
 			seen["fails"].append(_who(f) + ": " + f["why"])
 
@@ -391,18 +397,53 @@ func _lamps_in_lanes(got: Dictionary) -> void:
 	print("JUNCTIONS at %s: %d lamps (a way's and the blocks') within %d m, %d in another road's lanes" % [j, looked, int(NEAR + 20.0), got.get("lamps_in", []).size()])
 
 
-## Is a traffic car standing behind another in its lane, within 15 m (a queue at a line)?
-func _queued_behind(c: Dictionary) -> bool:
-	var from: Vector2 = city.corner_flat(c["a"])
-	var dn: Vector2 = (city.corner_flat(c["b"]) - from).normalized()
+const QUEUE_GAP := 11.5          # metres of road between a car's nose and the tail of the car ahead in its lane within which it is queued
+var _q_centre := false            # --junctions-break=centre: the old test, 15 m middle to middle (item 775's made fault)
+var _q_last := ""                 # the last queue found: centre distance and bumper gap, logged apart (Codex row 215)
+
+## Is a traffic car standing behind another in its lane, its nose within QUEUE_GAP of that car's tail (a queue at a
+## line)? Item 775: measured middle to middle (15 m), a car standing 11 to 14 m back behind a long leader (17 m apart,
+## half-lengths 4 and 2: an 11 m bumper gap) was not queued, and its wait counted as being slow. ambient.gd keeps its
+## room to the car ahead bumper to bumper too. `among`, for the fixture: these cars on a line along x, not the traffic.
+func _queued_behind(c: Dictionary, among = null) -> bool:
+	var from: Vector2 = city.corner_flat(c["a"]) if among == null else Vector2.ZERO
+	var dn: Vector2 = (city.corner_flat(c["b"]) - from).normalized() if among == null else Vector2(1, 0)
 	var mine: float = (Vector2(c["node"].global_position.x, c["node"].global_position.z) - from).dot(dn)
-	for o: Dictionary in ambient.cars:
+	for o: Dictionary in (ambient.cars if among == null else among):
 		if is_same(o, c) or o["a"] != c["a"] or o["b"] != c["b"] or o["lane"] != c["lane"] or not is_instance_valid(o["node"]):
 			continue
 		var ahead: float = (Vector2(o["node"].global_position.x, o["node"].global_position.z) - from).dot(dn) - mine
-		if ahead > 0.0 and ahead < 15.0:
+		var gap: float = ahead - float(o.get("half", 2.0)) - float(c.get("half", 2.0))
+		if ahead > 0.0 and (ahead < 15.0 if _q_centre else gap < QUEUE_GAP):
+			_q_last = "centre %.1f m, bumper gap %.1f m" % [ahead, gap]
 			return true
 	return false
+
+
+## The queue test's fixture (Codex row 219, Gemini row 220): a stopped pair 17 m middle to middle, half-lengths 4 (ahead)
+## and 2 m, is queued (an 11 m bumper gap); the same pair a lane apart is not. False if the test gets either wrong.
+func _queue_fixture() -> bool:
+	var lead := Node3D.new()
+	var back := Node3D.new()
+	add_child(lead)
+	add_child(back)
+	lead.global_position = Vector3(17.0, 0.0, 0.0)
+	back.global_position = Vector3.ZERO
+	var a := Vector2i(0, 0)
+	var b := Vector2i(1, 0)
+	var cl := {"node": lead, "a": a, "b": b, "lane": 0, "half": 4.0}
+	var cb := {"node": back, "a": a, "b": b, "lane": 0, "half": 2.0}
+	_q_last = ""
+	var same: bool = _queued_behind(cb, [cl, cb])
+	var said_same := _q_last
+	cl["lane"] = 1
+	_q_last = ""
+	var apart: bool = _queued_behind(cb, [cl, cb])
+	lead.queue_free()
+	back.queue_free()
+	print("JUNCTIONS queue fixture: 17 m middle to middle, half-lengths 4 and 2 m: same lane queued %s (%s), next lane queued %s (%s)" % [same, said_same, apart, _q_last if _q_last != "" else "none"])
+	_q_last = ""
+	return same and not apart
 
 
 ## Two traffic cars touching near the junction, either of them moving.
@@ -437,7 +478,7 @@ func _in_its_way(c: Dictionary) -> String:
 	var more := "shows '%s', nose %.1f m to the line, over %s, stopping %s (%s), q_by %s room %.1f, on foot ahead %s, flank %s, wreck %s" % [
 		city.light_for(c["a"], b) if city.line_at(c["a"], b) == "light" else "-", nose, c.get("over", false), c.get("stopping", false), c.get("stop_from", ""),
 		c.get("q_by"), float(c.get("q_room", INF)), "none" if foot.is_empty() else "%s %.1f m (beside %s) at %s" % [foot[0].name, foot[1], foot[2], Vector2(foot[0].global_position.x, foot[0].global_position.z).round()],
-		c.has("flank_from"), c.get("wreck")]
+		c.has("flank_from"), c.get("wreck")] + ", box held %.1f s (by %s)" % [float(c.get("box_wait", 0.0)), c.get("box_by", "none")]
 	var q = c.get("q_by")
 	if q is Node3D and is_instance_valid(q):
 		var qd := ""

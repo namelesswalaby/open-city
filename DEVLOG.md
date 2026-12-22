@@ -81600,6 +81600,24 @@ Run 2 of item 794 (Codex, Crucible row 855, on d5fcecd76): the unplaced `test_br
 
 **Not verified.** The trip is rebuilt by hand, not through `leave_to_title()`: that frees the check's own node. Left for the next touch: a check run from outside the scene that really leaves twice.
 
+## Iteration 907 (2026-12-22 15:37): the six-arm junction: a green car waits at its line for the last phase to leave the box (item 775) — 0.1.837
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.837.
+
+**Why.** Item 774's run 7: at the six-arm corner (-1, -5) the check failed every time. A car on green stood short of its line with nothing ahead, because any car moving in the 30 m box held it. After 4 s it went anyway, so two phases moved at once. The check's queue test also measured 15 m middle to middle, so a car standing 11 to 14 m behind a long leader was not counted as queued.
+
+**Changed.**
+- `mods/base/scripts/ambient.gd`: new `_box_busy`. A car on green stops at its line, or stays held there, while a traffic car let in on another phase is still moving in the box. A car that has passed the middle and is 6 m out going away (`_leaving_away`) does not count. The car waits at most 12 s (`BOX_WAIT_MOST`); that time is not reset when a different car passes. The generic "anything moving in the box" wait, under lights, now ignores traffic from the car's own arm and cars leaving away (`_off_my_path`). `--lights-box-old` restores the old rules.
+- `tools/junction_traffic.gd`: `_queued_behind` measures the bumper gap (under 11.5 m), not 15 m centre to centre, and records centre distance and gap separately (`_q_last`, in a slow car's fail line). `_queue_fixture` sets up a stopped pair 17 m apart, half-lengths 4 and 2 m (an 11 m gap): queued in one lane, not queued in the next. `_in_its_way` reports the box hold and which car caused it. `--junctions-break=centre` restores the old test; `--junctions-fixture-only` runs just the fixture.
+- `tools/sweep.json`: `junctions_six` (the six-arm check at pick 0, break `--lights-box-old`) and `junctions_queue` (the fixture, break `--junctions-break=centre`). Neither is core.
+
+**Verified.** `load` PASS. `junctions_queue` PASS (fixture: 17.0 m centre, 11.0 m gap, queued; next lane not queued), and FAIL with its break. `traffic` PASS ×3, `waytraffic` PASS. `junctions_six`: before the change, FAIL (23/23 through, 3 phase clashes). With `--lights-box-old`, FAIL twice (19/23 through with 2 clashes; 24/26 with 4). Across the four versions tried: the first passed 3 of 4 (23/23 and 25/25 with 0 clashes; its fail had a left-turner touched by same-phase oncoming traffic). The last, committed, version passed 1 of 2 (the pass and a fail with 29/30 through and 1 clash).
+
+**Not verified / short of done.** The six-arm check does not pass every run, so this is a partial fix. In its fail, an E>W car moved within 10 m of the middle during N's amber, long after its own green. It had been standing in the box, so the box rule, which looks only at moving cars, did not hold N's cars for it. The stranded rule (9 s) is too short for that case. A car from SW turning left to N was still not through when the watch ended (147 s). Each failing run also had a line stand of 35 to 110 s. Only pick 0 was run. `ways_region` FAILed once, on "the pieces" (map geometry, not traffic), and was not looked into. The guest's view and play were not checked.
+
+**Backlog.** Item 775 continues: hold a green car for a car from another phase that is over its line and standing in the box, not only for a moving one (until the box is clear, with a cap). Then run `junctions_six` six times, and the other picks.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:50 when written, to Dave, on measuring the painted town: "if you need to test speed fly a helicopter thru it, seriously like this was already a test". Speed is judged by `--heliframes`, the same flight over the old street and the painted one, not by a camera standing still.
