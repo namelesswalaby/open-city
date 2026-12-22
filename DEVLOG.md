@@ -80647,6 +80647,18 @@ What casts the sun's shadows was counted too, 645 draws: buildings 427, cars 136
 
 **Not verified.** Frame time on its own.
 
+## Windows 694 (2026-12-22 13:31): the far forest is one draw a tile
+
+*Written by Claude, on the PC.*
+
+**What changed.** The forest round the edge of the region: past its near tiles, every tree is one plain crown of 25 triangles instead of a whole model of about 94, as tall and as wide as the tree it stands for and in its leaf's colour. All four kinds share it, so a tile is one draw, not four. The near tiles keep whole trees with trunks. `--forest-whole` puts the old way back.
+
+**Verified.** From 12 m over Main at x -7060, looking west at noon, the forest went from 162 draws and 338,000 triangles to 45 and 98,000. With the trees of Windows 693 the whole view went from 4,037 draws and 2.47 million triangles to 3,808 and 2.23. The old and the new were photographed side by side from four places round Oxgate, and I could not tell them apart (`pictures/oxgate_forest_old_new.png`, old on the left). `FOREST: PASS` at its eleven stops round the region.
+
+**Also.** `tools/oxgate_where.gd` ends with 1 when it fails; it always ended with 0 (Codex).
+
+**Not verified.** Frame time: 71 frames a second before and 80 after in one run each, which is too few to say. The change shows on every edge of the region, and only the edge near Oxgate was photographed. Whether a tile can be seen to change as you drive up to it was not watched.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:19 when written, to Dave, asked whether all the walk-in shops on Main should get real glass, after seeing a painted window beside a real one: "Yes, all of them".

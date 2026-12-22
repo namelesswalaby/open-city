@@ -132,4 +132,4 @@ func run() -> void:
 	for r: Array in rows:
 		print(r[1])
 	print("WHERE: %s" % ("PASS" if all["gpu"] > 0.0 and rows[0][0] > 0.0 else "FAIL (no window, or nothing was drawn)"))
-	main.quit_quietly(0)
+	main.quit_quietly(0 if all["gpu"] > 0.0 and rows[0][0] > 0.0 else 1)
