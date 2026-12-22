@@ -211,7 +211,7 @@ Not in it yet: the crossing's gates and bell, the train, the courthouse's own ba
 ![The bridge from the park](../../art/map/oxgate_river_2_park.png)
 ![The bridge and the town from the west bank's point, evening](../../art/map/oxgate_river_2_west_point.png)
 
-**The bluff stair** (Windows 672): 173 steps in eight flights beside the bridge, from a landing by Water Street at the walk's height down to the park, a block scene on the bank's square (`mods/base/blocks/oxgate_gorge_stair.tscn`). Its landing is a plain slab until the bridge's own model brings the stone one.
+**The bluff stair** (Windows 672): 173 steps in eight flights beside the bridge, from a landing by Water Street at the walk's height down to the park, a block scene on the bank's square (`mods/base/blocks/oxgate_gorge_stair.tscn`). Its landing is the bridge model's stone one (Windows 674).
 
 ![The stair from the park](../../art/map/oxgate_river_3_stair_foot.png)
 ![The stair and the bridge's east end from above](../../art/map/oxgate_river_3_stair_above.png)
@@ -222,6 +222,12 @@ Not in it yet: the crossing's gates and bell, the train, the courthouse's own ba
 ![The north road from above](../../art/map/oxgate_river_4_road_above.png)
 ![On the road, halfway down](../../art/map/oxgate_river_4_road_down.png)
 ![Its mouth on Water Street](../../art/map/oxgate_river_4_road_mouth.png)
+
+**The bridge's model** (Windows 674): `oxgate_gorge_bridge`, painted, stands in a block of its own on the square under the bridge's east half (`mods/base/blocks/oxgate_gorge_bridge.tscn`, written by the tool). It is the girders, eleven piers, abutments, stone parapets with a steel rail, lamps, the overlook and the stone landing at the stair's head. Over the gorge the road wears the look `main_street_bridge`, Main's without the road's own rail and piers, so the model's railing is what keeps a car on the deck. From the bridge's south walk a walker now steps over the landing to the stair without going round.
+
+![From the sidewalk, looking down to the river](../../art/map/oxgate_river_5_bridge_sidewalk.png)
+![The bridge from above](../../art/map/oxgate_river_5_bridge_above.png)
+![From the park](../../art/map/oxgate_river_5_bridge_park.png)
 
 Different from the drawing: the park meets the water as a stone slope, not a quay wall with ladders. The game has no ladder, and a swimmer pulls out over 1.1 m at most; on the slope anyone wades out anywhere. The park is 1.0 m over the water, where the drawing had 1.2. Stand-ins: the bridge is the country road's plain deck and piers.
 

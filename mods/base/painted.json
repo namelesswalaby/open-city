@@ -21,6 +21,7 @@
         ]
       }
     },
-    "oxgate_bank_tower_painted": {"far_at": 200}
+    "oxgate_bank_tower_painted": {"far_at": 200},
+    "oxgate_gorge_bridge": {"far_at": 420}
   }
 }

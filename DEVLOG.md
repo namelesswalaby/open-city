@@ -80617,6 +80617,28 @@ What casts the sun's shadows was counted too, 645 draws: buildings 427, cars 136
 
 **Not verified.** The host and guest run and the wall fault were run before the mouth was made level; after it, only the drive, the load check and the paper checks were run again. A player driving down, and anything longer than a car. Night and rain. Frame time. A guest's view of the road. `--bridges` was not rerun.
 
+## Windows 674 (2026-12-22 13:31): Main Street's bridge wears its painted model, and the stair opens off its walk
+
+*Written by Claude, on the PC (the second chat there, "River").*
+
+**What changed.** On `oxgate/river`. The bridge over the gorge is now the model `oxgate_gorge_bridge` (built on `oxgate/claude-bridge`, one painted surface and its lamps): girders, eleven piers, abutments, stone parapets with a steel rail, lamps, the overlook, and the stone landing at the stair's head. It stands in a block of its own, `mods/base/blocks/oxgate_gorge_bridge.tscn`, written by `tools/make_oxgate_river.py --write`, on the square under the bridge's east half: a square is built by its distance from the player, and from there the bridge's further end is 194 m off, where from the stair's square it was 294. Its far copy takes over 420 m from its middle, so never while anybody is on it. Over the gorge the road wears a new look, `main_street_bridge`: Main's kerbs and sidewalks with no piers and no rail of the road's own. The stair's block lost its stand-in slab; the model's landing is there instead, and the railing ends at it, so a walker steps from the bridge's south walk to the stair's head.
+
+**A file from the Mac's lane.** `core/ways.gd`, three lines: a look that says `"deck_rail": false` gets no rail from the road on its decks. Without it the road's parapet drew through the model's.
+
+**The cheap way and the dear way.** The cheap way was what stood there: the road's own piers and parapet, 4 m copies along 400 m, and a rail across the stair. The model is 3,688 triangles on two surfaces near and 358 on one far off, and adds what a player sees from the sidewalk and from the park: a bridge somebody built.
+
+**Verified.** `OXGATE_RIVER: PASS`, ten verdicts; the new one holds the look, the model's files, the block and both distances. Two new made faults fail (`bare`, `nolook`), eighteen in all. `WAYS: PASS`. Load check: exit 0, `LOAD fixed=311 roaming=77`, no error. A car into the railing (`--bridges --bridges-only=row_5_1`): `BRIDGES: PASS`, the drive over all 12 stretches and 6 of 6 crashes at 20 m/s; in the middle the car stops 2.2 m inside the rail's line. With the rails taken away, the model with them (`--bridges-no-rails`), the two crashes in the middle go over and it fails. Host and guest, `GORGE: PASS`, nine verdicts, no script error in either log. G8 now starts on the bridge's south walk, crosses the landing (the feet never more than 0.08 m under the walk), goes down the stair in 10.3 s, up in 14.6 s and back to the walk. With the model taken away (`--gorge-no-bridge`) G8 fails: no landing, the walker 0.51 m down on the grass.
+
+**A fault of mine, caught by the guest's log.** My first three lines in `core/ways.gd` read a key that most looks do not have, and raised a script error for every deck piece built: 114 to 254 in each log of the first batch, while `GORGE: PASS` and the drive over the bridge still printed. Mended, and every run above is from after the mend. My batch now counts script errors in each log; the sweep's entry already failed on one.
+
+**Checks changed.** The rail check (`tools/bridges.gd`) is looser in one place: a car that leaves a deck's end where the land beside it lies within 0.6 m of the deck's top has not gone over. This bridge's deck runs 13 m on from its east abutment to Water Street over the ground, and the model's rail rightly stops at the abutment, where the stair's landing is; both crashes there left the road for level ground, 0.01 m down. `--bridges-no-rails` now takes away a model marked as a deck's rail too. G8 is stricter: it must cross the landing both ways.
+
+**Falls short.** Beside the landing the ground is 0.2 to 0.5 m lower: Water Street has no sidewalk, so a walker from the south steps up from the grass. On a view distance under about 200 m the model is not built yet when a player stands at the bridge's west end, and the deck there has no rail until it is. The model's railing has an opening for the lift at x -8177, and no lift stands there yet: it opens on a 28 m drop.
+
+**Not verified.** Night, and the model's lamps lit. Rain. Frame time and draws with the model in place of the road's piers and rail. The far copy seen from town. The whole `--bridges` list, and the sweep. A guest on the bridge or the stair. The picture of the stair's head did not aim and is not in.
+
+**Also in this commit.** `art/map/oxgate_river_ends_plan.png`: a drawing for Dave of how the gorge's water gets two ends (south to the map's edge, a first leg north), not built.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:19 when written, to Dave, asked whether all the walk-in shops on Main should get real glass, after seeing a painted window beside a real one: "Yes, all of them".

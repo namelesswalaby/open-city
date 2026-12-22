@@ -152,6 +152,27 @@
     "lamps": []
   },
 
+  "main_street_bridge": {
+    "_about": "Main Street over Oxgate's gorge: main_street, with no piers and no rail of the road's own. The bridge's model (mods/base/models/oxgate_gorge_bridge.glb, stood by the block oxgate_gorge_stair) is its girders, piers and railings.",
+    "deck_rail": false,
+    "far_paint_floor": 0.4,
+    "lanes": 2,
+    "surface": { "color": "#3a3a3d", "rough": 0.95, "texture": null },
+    "shoulder": 3.5,
+    "kerb": { "height": 0.15, "width": 0.3, "color": "#9a9a95", "pavement": 3.7, "pavement_color": "#8d8d88",
+      "ramps": { "run": 4.4, "past": 0.2, "_note": "at a crossing the pavement comes down level with the road, at 1 in 14 (0.31 m in 4.4; the land may add its own slope, 1 in 12 at most in all), for a wheelchair, a bike or a cart" } },
+    "paint": [
+      { "at": "centre", "width": 0.2, "color": "#c9b037", "double": 0.2 }
+    ],
+    "crossings": { "where": "meetings", "from": "mouth", "style": "zebra", "depth": 2.6, "stripe": 0.7, "gap": 0.7, "back": 0.7,
+      "color": "#e7e7e7", "through": true, "tactile": "#b08d2e",
+      "stop_line": { "width": 0.45, "back": 4.3, "color": "#e7e7e7" },
+      "give_way": { "width": 0.45, "back": 4.3, "dash": [0.7, 0.6], "color": "#e7e7e7" } },
+    "corner_radius": 4.5,
+    "pieces": [],
+    "lamps": []
+  },
+
   "country": {
     "far_paint_floor": 0.42,
     "far_wear": {"color": "#3d3c37", "width": 0.7, "apart": 1.75},

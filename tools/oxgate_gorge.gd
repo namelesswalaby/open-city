@@ -6,6 +6,7 @@ extends Node
 ##                                                        without the map it has the sea there and G6 fails)
 ##     ... --gorge-alone        the host's checks only (G6 fails)
 ##     ... --gorge-no-stair     a made fault: the stair's model taken away before G8, which must FAIL
+##     ... --gorge-no-bridge    a made fault: the bridge's model taken away before G8, its landing with it (must FAIL)
 ##     ... --gorge-only=road    G9 alone (a quick look at the road down)
 ##     ... --gorge-road-wall    a made fault: a wall stood across the road down before G9, which must FAIL
 ##     ... --earth-break=flat   the earthworks left out (core/earthworks.gd break_flat): it must FAIL
@@ -196,9 +197,36 @@ func run(m: Node) -> void:
 		"G7 along the bridge's south walk, running west: from x %.0f to %.1f in %.1f s, the feet from %.2f to %.2f m (the walk at the middle %.2f), %.1f m off its line at the end" % [
 			TOP + 6.0, me.global_position.x, t, lo, hi, walk_y, absf(me.global_position.z - (MAIN + 9.0))])
 
-	# G8: the bluff stair: from its head by Water Street down to the park, and up again, with forward alone.
-	await _put(Vector3(-8058.5, walk_y + 0.6, MAIN + 16.5), Vector3(-1, 0, 0))
+	# G8: the bluff stair, from the bridge's own walk: east along the south walk to the railing's end, south over the
+	# stone landing (the bridge's model, Windows 674: no going round by Water Street), then west down the stair to the
+	# park, and back up to the walk the same way. Forward and a turn at each corner, nothing else.
+	var no_bridge := 0
+	if OS.get_cmdline_user_args().has("--gorge-no-bridge"):     # (a made fault: the bridge's model taken away, and its stone landing with it; G8 must FAIL)
+		for n in get_tree().root.find_children("*", "Node3D", true, false):
+			if n.has_meta("deck_rail") and not n.is_queued_for_deletion():
+				n.queue_free()
+				no_bridge += 1
+		await _wait(0.5)
+		print("GORGE: --gorge-no-bridge took %d model(s) away" % no_bridge)
+	await _put(Vector3(-8070.0, walk_y + 0.6, MAIN + 9.0), Vector3(1, 0, 0))
 	await _wait(1.5)
+	var on_walk: bool = me.is_on_floor() and absf(me.global_position.y - walk_y) < 0.1
+	Input.action_press("move_fwd")
+	t = 0.0
+	while t < 20.0 and me.global_position.x < -8062.0:
+		await get_tree().physics_frame
+		t += 1.0 / 60.0
+	me.rotation.y = atan2(0.0, -1.0)                # south, over the landing
+	t = 0.0
+	var land_lo := me.global_position.y
+	while t < 20.0 and me.global_position.z < MAIN + 16.5:
+		await get_tree().physics_frame
+		t += 1.0 / 60.0
+		land_lo = minf(land_lo, me.global_position.y)
+	Input.action_release("move_fwd")
+	var by_landing: bool = on_walk and me.global_position.z >= MAIN + 16.5 and walk_y - land_lo < 0.1 and absf(me.global_position.x + 8062.0) < 1.0
+	me.rotation.y = atan2(1.0, 0.0)                 # west, down the stair
+	await _wait(0.5)
 	var gone := 0
 	if OS.get_cmdline_user_args().has("--gorge-no-stair"):      # (a made fault: the stair's model taken away, the bank left; G8 must FAIL)
 		for n in get_tree().root.find_children("*", "Node3D", true, false):
@@ -223,15 +251,21 @@ func run(m: Node) -> void:
 	me.rotation.y = atan2(-1.0, 0.0)
 	Input.action_press("move_fwd")
 	t = 0.0
-	while t < 90.0 and me.global_position.x < -8060.0:
+	while t < 90.0 and me.global_position.x < -8062.0:
 		await get_tree().physics_frame
 		t += 1.0 / 60.0
 	Input.action_release("sprint")
+	var up_t := t
+	me.rotation.y = atan2(0.0, 1.0)                 # north, over the landing to the bridge's walk
+	t = 0.0
+	while t < 20.0 and me.global_position.z > MAIN + 9.0:
+		await get_tree().physics_frame
+		t += 1.0 / 60.0
 	Input.action_release("move_fwd")
 	await _wait(0.5)
-	_say(absf(head_y - walk_y) < 0.1 and foot_at.x <= FOOT + 2.0 and absf(foot_at.y - PARK) < 0.4 and absf(foot_at.z - (MAIN + 16.5)) < 1.5 and me.global_position.x >= -8060.0 and absf(me.global_position.y - walk_y) < 0.1 and above > 1.0,
-		"G8 the stair: from its landing at %.2f m down to the park in %.1f s (at x %.1f, %.2f m up, %.1f m off its line; on the way their feet up to %.2f m over the bank, on its steps), and up again in %.1f s to x %.1f at %.2f m%s" % [
-			head_y, down_t, foot_at.x, foot_at.y, absf(foot_at.z - (MAIN + 16.5)), above, t, me.global_position.x, me.global_position.y, "; --gorge-no-stair: %d models taken away" % gone if gone > 0 or OS.get_cmdline_user_args().has("--gorge-no-stair") else ""])
+	_say(by_landing and absf(head_y - walk_y) < 0.1 and foot_at.x <= FOOT + 2.0 and absf(foot_at.y - PARK) < 0.4 and absf(foot_at.z - (MAIN + 16.5)) < 1.5 and me.global_position.z <= MAIN + 9.0 and absf(me.global_position.y - walk_y) < 0.1 and above > 1.0,
+		"G8 the stair: from the bridge's south walk over the landing %s (their feet never more than %.2f m under the walk), from its head at %.2f m down to the park in %.1f s (at x %.1f, %.2f m up, %.1f m off its line; on the way their feet up to %.2f m over the bank, on its steps), up again in %.1f s and back on the walk at z %.1f, %.2f m%s" % [
+			"to the stair's head" if by_landing else "NOT to the stair's head (at %.1f, %.1f)" % [me.global_position.x, me.global_position.z], walk_y - land_lo, head_y, down_t, foot_at.x, foot_at.y, absf(foot_at.z - (MAIN + 16.5)), above, up_t, me.global_position.z, me.global_position.y, "; --gorge-no-stair: %d models taken away" % gone if gone > 0 or OS.get_cmdline_user_args().has("--gorge-no-stair") else ""])
 
 	await _road()
 	await _guest_part(water)

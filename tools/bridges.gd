@@ -38,6 +38,7 @@ const UNDER_LIMIT := 90.0        # seconds to watch the way underneath at most, 
 const UNDER_NEAR := 30.0         # metres from the crossing that count as under the deck
 const STUCK := 20.0              # seconds standing still near the crossing that count as stuck
 const CRASH_SPEED := 20.0        # m/s into the rail
+const BESIDE := 0.6                # a deck's end over the land: the land beside it within this of its top is no drop (Windows 674)
 const CRASH_ANGLE := 30.0        # degrees off the road's line
 const CRASH_RUN := 9.0           # metres the car runs before the rail
 const CRASH_WATCH := 3.0         # seconds watched after it is sent
@@ -331,6 +332,7 @@ func _crash(keys: Array, decks: Array, at_d: float, heading: float, side: float,
 	var out := -INF                  # how far past the rail's line it got, at most
 	var at_rail := -1.0              # its speed as its middle came within 3 m of the rail's line (its front corner about to touch)
 	var where_low := Vector3.ZERO
+	var drop := 0.0                  # past the rail's line: the most the land there lay under the deck's top
 	while clock - t0 < CRASH_WATCH:
 		await get_tree().physics_frame
 		if not is_instance_valid(node):
@@ -345,14 +347,20 @@ func _crash(keys: Array, decks: Array, at_d: float, heading: float, side: float,
 		if at_rail < 0.0 and past > -3.0:
 			at_rail = v.linear_velocity.length()
 		var top: float = city.ways.height_on(a, b, p.x, p.y)
+		if past > 0.0:
+			drop = maxf(drop, top - city.height(p.x, p.y))
 		if OS.get_cmdline_user_args().has("--bridges-crash-say"):
 			print("BRIDGES crash t %.2f at %s v %s past %.2f above %.2f freeze %s sleep %s" % [clock - t0, v.global_position, node.linear_velocity, past, v.global_position.y - top, node.freeze, node.sleeping])
 		if v.global_position.y - top < low:
 			low = v.global_position.y - top
 			where_low = v.global_position
 	var reached := at_rail >= 0.0
-	var ok := reached and low > -LOW and out < 0.0
-	var said_it := "%s, %.1f m/s at the rail, at most %.1f m past its line, at least %.2f m above the deck's top%s" % ["stayed on" if ok else ("NEVER REACHED THE RAIL" if not reached else "WENT OVER"), maxf(at_rail, 0.0), out, low, "" if ok else " (at %s)" % where_low.round()]
+	# Windows 674: a deck's end may lie over the land (Oxgate's bridge at Main runs 13 m on from its abutment to Water
+	# Street). A car that leaves the road there is on the ground beside it, as beside any road: no drop, so no rail is
+	# asked for. BESIDE is the most the land may lie under the deck's top for that.
+	var beside := reached and out >= 0.0 and low > -LOW and drop < BESIDE
+	var ok := reached and low > -LOW and (out < 0.0 or beside)
+	var said_it := "%s, %.1f m/s at the rail, at most %.1f m past its line, at least %.2f m above the deck's top%s" % [("left it for the land beside it, %.2f m down at most (no rail there, and no drop)" % drop) if beside else "stayed on" if ok else ("NEVER REACHED THE RAIL" if not reached else "WENT OVER"), maxf(at_rail, 0.0), out, low, "" if ok else " (at %s)" % where_low.round()]
 	node.queue_free()
 	return [ok, "%s (at %.0f m along the deck)" % [said_it, at_d], reached]
 
@@ -367,6 +375,11 @@ func _strip_rails() -> void:
 			d.get_parent().remove_child(d)
 			d.queue_free()
 			_stripped_rails += 1
+		for d: Node in cell["root"].find_children("*", "Node3D", true, false):      # (a bridge railed by a model, not by the road: Oxgate's at Main, Windows 674)
+			if d.has_meta("deck_rail") and not d.is_queued_for_deletion():
+				d.get_parent().remove_child(d)
+				d.queue_free()
+				_stripped_rails += 1
 
 
 ## The traffic on the way underneath, near the crossing: cars that pass at speed, and any standing still.
