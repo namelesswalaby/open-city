@@ -454,7 +454,8 @@ func _table() -> void:
 
 
 const SPI_PAIR := ["borg_220", "spi_car"]
-const SPI_LOOKS := ["id", "_about", "name", "color", "engine_outside", "lights", "map_mark", "no_ambient", "siren", "siren_second", "siren_reach", "siren_gain_db"]
+const TRIM_PAIR := ["ridgeback", "ridgeback_trail"]
+const SPI_LOOKS := ["id", "_about", "name", "color", "engine_outside", "lights", "map_mark", "no_ambient", "siren", "siren_second", "siren_reach", "siren_gain_db", "road_fx", "sound_pitch", "sounds"]
 
 
 ## True when the SPI car's definition equals the Borg's in everything but looks, sirens and lamps.
@@ -494,6 +495,8 @@ func _same_pairs() -> Array:
 				if not _spi_is_borg():
 					out.append("%s and %s (SPI's driving data differs from the Borg's)" % [a["car"], b["car"]])
 				continue
+			if TRIM_PAIR.has(a["car"]) and TRIM_PAIR.has(b["car"]):
+				continue  # the Trail is declared a trim of the Ridgeback: same drive, other paint, mass and wheels
 			if alike:
 				out.append("%s and %s" % [a["car"], b["car"]])
 	return out
