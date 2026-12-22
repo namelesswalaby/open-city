@@ -12,6 +12,7 @@ Files were read where they sit, in memory. Nothing was copied, converted or adde
 - They look rich through **many small shared images**, not one good image each: 8 on a building, about 33 pixels a metre, borrowed by its neighbors.
 - **Four of five have a far version**, about 86 triangles.
 - For Oxgate, swap at **about 90 m**, not 140 m. 140 m is the middle of a whole state with towers in it. Small-town buildings swapped at 80 to 100 m.
+- **A shop sign is paint on a flat board**, letters and all: about 9 triangles in San Andreas, 5 in GTA III. Ours were 29% of Main Street's triangles, by Dave's count.
 - Far country is cheap when it is merged by **map square**. New Vegas draws each 234 m square of distant buildings as one mesh with one image.
 
 ## Which edition each game is
@@ -102,7 +103,8 @@ A one-story small-town building costs **as much as a downtown tower** (776 trian
 
 - **Modeled:** the outline, the roof, porches, steps, shop recesses, and what you can touch.
 - **Painted:** bricks, trims, and nearly all upper windows. Above 5 m only 1 to 3% of wall area steps in or out. One downtown wall triangle up there covers about 39 square metres.
-- This comes from the shapes; the images were not looked at. [I]
+- Whole shop fronts are one painted image, with the door, the glass and the goods inside it.
+- The wall figures come from the shapes. Small views of the candidate sign and shop images were looked at to sort them, then deleted.
 
 ### Light, day and night
 
@@ -126,6 +128,42 @@ A one-story small-town building costs **as much as a downtown tower** (776 trian
 - The curb is a real step, **0.17 m** in cities and 0.15 m in the town. **No curb ramps.**
 - **The crosswalk is part of the road.** One 512 x 256 image serves 285 road pieces in every city. The road mesh is cut to a strip about 5 m deep, and that strip wears the crosswalk image. Of 3,491 stripe triangles, 95% have no other surface over or under them, so nothing can flicker or clip.
 - Far roads are about 31 triangles, drop the curb, and take over at 120 to 150 m.
+
+- **Corners are short straight pieces.** In the cities the curb turns with 2 or 3 of them, at a radius of about 5 to 6 m. In the town it takes 2 to 4, at 6 m in the middle and 3 to 19 m overall. GTA III used 2, at 5 m.
+
+### Shop signs and lettering
+
+Counted by eye from the images on two San Andreas areas and two GTA III areas.
+
+| | San Andreas town | San Andreas downtown | GTA III, area 1 | GTA III, area 2 |
+|---|---|---|---|---|
+| Different sign images | 17 | 11 | 45 | 48 |
+| Signs placed | 17 | 14 | 118 | 192 |
+| Triangles, all signs | 153 | 207 | 1,200 | 934 |
+| Share of the area's triangles | 0.1% | 0.3% | 1.0% | 0.7% |
+| Memory, all sign images | 321 kB | 176 kB | 382 kB | 565 kB |
+| Pixels a metre, middle | 35 | 17 | 23 | 31 |
+
+- **Every letter is painted.** No sign in these areas had letters made of shapes. Half the signs are 2 triangles. The rest are a box around the same image.
+- San Andreas signs are mostly **256 x 64**, a strip that fits a shop. GTA III's are 64 or 128 square.
+- **One image often holds two or more signs**, stacked. GTA III cuts a long name in half, stacks the halves in one square, and lays them side by side on the wall.
+- Town signs start 3 to 5 m up and are part of the building's own mesh, not separate objects.
+- **At night most signs are only less dark than the wall.** In the town, walls fall from 0.20 to 0.09 and signs from 0.44 to 0.27.
+- **A few signs really glow.** 19 sign models in the whole of San Andreas are switched on by the clock in the evening, at 0.56 to 1.0 brightness. These are the expensive ones, 32 to 1,212 triangles, and mostly large.
+- GTA III has one set of light and no night set. In area 1, 12 of 59 sign uses are on models switched by the clock.
+
+### How much of a street is one repeated image
+
+Everything within 5.5 m of the ground, road and walls together, by area.
+
+| | Images | The biggest one | The top three | Half the area is in |
+|---|---|---|---|---|
+| San Andreas downtown | 176 | 9% | 24% | 9 images |
+| San Andreas homes | 229 | 13% | 26% | 12 images |
+| San Andreas town | 257 | 10% | 28% | 11 images |
+| GTA III, three areas | 179 to 284 | 8 to 14% | 19 to 33% | 7 to 12 images |
+
+So no single image carries a street. **About ten do half the work**, and some 200 small ones make it look like a place.
 
 ### People and cars
 
@@ -226,17 +264,19 @@ Compared with MODELLING.md at 702a76676. Its closed-building and far rows were a
 | "San Andreas swapped at 140 m" | **Wrong for a town** | 140 is the middle of everything. Small town 80 to 100, homes 60 to 100, downtown 120 to 220. |
 | Merged block 2,500 | **Right, but give it a size** | New Vegas spent about 5,000 on a 234 m square, four of our blocks. Say 2,500 for a square of about 120 m. |
 | One 512 image for a building | **Wrong if it covers the walls** | Wrapped round 50 m of wall it gives 10 pixels a metre; theirs gave 33, and 27 to 95 in town. Keep it for the front, sign and windows. Tile the walls, as rule 5 now says. |
+| Shop signs | **Paint the letters** | Theirs cost 5 to 9 triangles each. One 2,048 sheet holds 128 signs of 256 x 64. |
 | "Paint shade, never sunlight" | **Right** | They painted sunlight because they had no live sun. |
 
 ## What to do, in order
 
-1. **Swap Oxgate's buildings at 90 m** and towers at 150 m. One number to change, one to measure.
-2. **A shared wall set for the town**, about 30 small tiles, that one surface can pick from face by face. This is the piece that makes 1 or 2 surfaces look like 8. Untested in our game.
-3. **Shade in the mesh corners**: dark under eaves, in recesses and at the ground.
-4. **Night windows on one thin mesh a block**, switched by the clock, seen farther than the buildings.
-5. **Merge far buildings by map square**, about 230 m, from the far versions only, starting past about 550 m.
-6. **Crosswalks in the ground surface**, never a layer above it.
-7. **People and cars from a table**, by kind of area and hour. Small town: about 10 to 20 people and 10 to 15 cars. [I]
+1. **Paint Main Street's sign letters** onto flat boards, on one shared sheet. It is the biggest saving found here, and the easiest.
+2. **Swap Oxgate's buildings at 90 m** and towers at 150 m. One number to change, one to measure.
+3. **A shared wall set for the town**, about 30 small tiles, that one surface can pick from face by face. This is the piece that makes 1 or 2 surfaces look like 8. Untested in our game.
+4. **Shade in the mesh corners**: dark under eaves, in recesses and at the ground.
+5. **Night windows on one thin mesh a block**, switched by the clock, seen farther than the buildings.
+6. **Merge far buildings by map square**, about 230 m, from the far versions only, starting past about 550 m.
+7. **Crosswalks in the ground surface**, never a layer above it.
+8. **People and cars from a table**, by kind of area and hour. Small town: about 10 to 20 people and 10 to 15 cars. [I]
 
 ## Not checked
 
@@ -245,5 +285,7 @@ Compared with MODELLING.md at 702a76676. Its closed-building and far rows were a
 - One street in both GTA V editions. It needs Legacy installed, or the same corner recorded in both.
 - Curb ramp sizes in GTA IV and V, by number.
 - Far land and trees in both Red Deads.
+- Our own 29% for signs. That is Dave's number, not measured here.
+- Signs in the 2021 remake.
 - Triangles in Just Cause 2 and Arkham City, and prop triangles in Left 4 Dead 2.
 - How Easy Delivery Co. lays out the image on its one-surface buildings.
