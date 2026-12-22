@@ -1,6 +1,6 @@
 # Oxgate, the whole town
 
-**A drawing, in progress. Nothing here is dug or built.** It follows [walaby's brief of 2026-12-22](oxgate_brief.md), and where it differs from [the older layout](oxgate_master_plan.md), this one wins. This page has the first two stages: the water and where everything goes, and the districts nobody had drawn. The home plots, the bridge, the path and the build order come next, on this page.
+**A drawing, finished and not yet checked by anyone else. Nothing here is dug or built.** It follows [walaby's brief of 2026-12-22](oxgate_brief.md), and where it differs from [the older layout](oxgate_master_plan.md), this one wins. It covers the water and where everything goes, the districts nobody had drawn, the homes at the edges, the newer bridge, the theme park, the students' path with the strip round it, and the order to build it in. Downtown, the works, the university and the strip's own lots stay as [the signed drawings](oxgate_master_plan.md) and [the slice](oxgate_slice.md) have them.
 
 ![The water and the layout](../../art/map/oxgate_town.png)
 
@@ -158,19 +158,113 @@ Main Street runs on 450 m to its front door. Workshops and deliveries are on the
 | The second college | The state | buses and visitors at the front on Main, deliveries by Workshop Road | 300 |
 | College shops | The college owns it; a copy shop, a pizza place and a bookshop rent it | bins behind, on the lot | 24 |
 
+## The home plots
+
+![](../../art/map/oxgate_plots.png)
+
+`python tools/plan_oxgate_edges.py --draw` draws and checks this and everything below (`PLAN_EDGES: PASS`).
+
+147 homes on 16 lanes that bend, north and north-west, inside and outside the ring. The smallest plot is 2,905 m2, about 0.7 of an acre; the usual one is twice that. Trees stand round every plot. From the lane, 73% of the houses are hidden along three quarters of their stretch or more; the others can be seen, on purpose.
+
+### One lane in full: Sawmill Lane
+
+![](../../art/map/oxgate_lane.png)
+
+Six homes, 45 rooms. You can walk into every room from the front door, and every room people sit or sleep in has a window.
+
+| | Who lives there | Outside | Cars | Model |
+|---|---|---|---|---|
+| 1. The old farmhouse | A widow and her grown son; she sells eggs | a barn, a hen run | 2 | the farmhouse we have, remade with rooms |
+| 2. The long low house | A crane driver, a nurse and three children | a pool, a trampoline | 3 | new |
+| 3. The cabin | A retired river pilot | a woodpile, a rowing boat | 1 | new |
+| 4. The mobile home and the big shed | Two brothers who fix engines | a shed bigger than the house, five cars | 4 and the wrecks | the mobile home we have, remade with rooms |
+| 5. The brick house | A teacher and her mother | roses, a greenhouse, beehives | 2 | new |
+| 6. The barn someone moved into | A sculptor and whoever is staying | steel birds, a kiln, a goat | 3 | new |
+
+They own their homes, but the brothers rent their ground from the widow.
+
+## The river homes
+
+![](../../art/map/oxgate_river_homes.png)
+
+147 homes on six lanes, over the river and still Oxgate. 25 are at the water with a jetty each. The rest use the landing: a slip, a bar, a store and a car park. The lowest house stands 2.6 m over the river. The gardens in front of them run down to it.
+
+## The newer bridge
+
+![](../../art/map/oxgate_newer_bridge.png)
+
+- **Higher**: the road is 11 m over the water, so a towboat has 9 m under it. Today's is 4.8 m.
+- **Gentle**: 1 in 25, 615 m from land to land, clear of the junctions either side.
+- **For the shift**: two lanes, shoulders, and a 3 m path behind a barrier for people who walk or cycle to work.
+- **Why it matters**: from Main and the highway to Walaby's is 11.0 km with it and 19.5 km without. From the second college it is 7.8 km, against 22.7.
+
+## The theme park nobody built
+
+![](../../art/map/oxgate_theme_park.png)
+
+Twelve piles of what the lorries left, 161 loose pieces: steel tube, timber, concrete rings, cable drums, lengths of track, crates, wrapped seats, tyres, planks. A hut, two containers, one slab, a fence with gaps, and a dirt track from the end of `col_-2_2`. No rides. (Proposed: the company that bought the land ran out of money, and nobody has come for the materials.) **Where it goes is walaby's.** It can move whole, since nothing else depends on it.
+
+## The students' path, and the strip round it
+
+![](../../art/map/oxgate_path.png)
+
+12.6 km: the college to Gully's along both sides of Main, down past the mall to the fairgrounds' gate, and back up the east side.
+
+- **Kept from the cars**: at least 5 m of grass and trees between the path and any car, all the way.
+- **Lit**: a lamp every 27 m, 467 of them.
+- **Crossings**: 20. Nine have their own lights, on Main, the mile roads and Bottom Road. Eleven are raised, on the small streets.
+- **Behind Gully's and by the mall**, Thirteenth Street stops being a street. It becomes a 6 m lane for the strip's deliveries and staff, with the path beside it. The lots keep their edges.
+- **By the hospital and by the mall**, University Avenue and Court Street keep their two lanes, and lose the parking and one pavement to the path. Ambulances come in from Station Street, which does not change.
+- **On the strip**, the businesses near the lights that have no driveway on the highway are reached by that lane.
+
+## The build order
+
+Proposed. Nothing starts until walaby says so, but for the one block of Main he has agreed to, on its own branch.
+
+| | What is built | Size | What you can do when it lands |
+|---|---|---|---|
+| **1** | One block of Main, west of the highway | 16 fronts, seven houses moved | walk it on a wet night. Its frame time decides how the rest is built |
+| **2** | The newer bridge | one road, 615 m, no digging | jump it, and take a boat under it |
+| **3** | The theme park, once its place is settled | 12 piles, a track, a fence | throw things about |
+| **4** | The strip redrawn round the path, and the path from the hospital to the mall | 0.9 km of the strip | walk from the mall to Gully's without crossing traffic, but at Main |
+| **5** | The rest of [the slice](oxgate_slice.md): Main to the river, and the park | the slice's own list, 59 commits with 1 in it | the whole of Main |
+| **6** | Sawmill Lane | 6 homes, 45 rooms | visit, or break in |
+| **7** | The water, from the open water upward: the south shore, the west side, the north, then the east. Each road's bridge goes in before the cut under it | 1,127 squares, 9 road bridges and one for the railway | go by boat, further each time |
+| **8** | The highway's shops, the truck stop and the elevator | 15 places | drive in from the north through a town |
+| **9** | The north side and the old village | 141 squares, 1,351 homes | |
+| **10** | The south side and the fairgrounds, after the south shore | 88 squares, 733 homes | race on the dirt track |
+| **11** | The east side, from the hospital outward, each part with its stretch of the path | 457 squares, 2,636 homes | |
+| **12** | The second college, and the last of the path | 11 squares, 43 homes | |
+| **13** | The railways and the station | 10.8 km of passenger line | ride to Port Accord |
+| **14** | The river homes, then the other home plots, a lane at a time | 157 and 272 squares, 288 homes | |
+
+9 and 11 are far too big for one go. Each is built a few streets at a time, and each piece is looked at in the game before the next.
+
+## The cost
+
+- **Time and tokens: not known.** Nothing this size has been built and metered here. The first block is timed and metered, and this table gets its numbers from that.
+- **Homes**: 5,057 with the plots and the river. About 700 squares of streets and homes, and 1,127 of water. Oxgate has 295 squares in the game today.
+- **Models to make for homes**: the fourplex, the row of five, and the six houses with rooms. The other kinds have a model already.
+- **Models to make for the rest**: the bridge, a jetty, the park's twelve kinds of piece, and a few of the shops. The others were matched by name to models we have; nobody has looked at each one in its place.
+- **Frame time**: not known for any of it. The game draws what is near, so what counts is the busiest spot. That is Main, which is why it is measured first.
+- **Loose pieces**: 161 at the park, all asleep until touched. What they cost when a player sets them all off, and what guests see of it, has to be measured before the piles are made.
+
 ## Open: for walaby, nobody else
 
 | | What is drawn meanwhile |
 |---|---|
 | Which street is the boulevard | nothing is marked as one |
 | Five lanes on the highway | the road is shown, not its lanes |
-| Where the theme park goes | the roadless gap west of the river, 393 m from the railway |
+| Where the theme park goes | the roadless gap west of the river, 605 m from the railway |
 | Where the first railway ends | Union Station, as above |
 
 ## Not checked
 
 - Nothing has been driven, walked or seen in the game. How many of these homes the game can draw at once has not been measured.
-- The students' path is a line that misses every building. Its grass, trees, lights and crossings, and the redrawn strip, are the next stages.
-- Behind Gully's and by the hospital the path runs along two streets that are there now. How those are shared or closed is part of redrawing the strip.
+- The path's crossings are placed on the drawing. How long people and cars wait at them has not been worked out.
+- Whether a delivery lorry can turn into the 6 m lane behind Gully's.
+- The strip's road on its branch was built before this and has no path. It has to be changed to match.
+- The bridge's legs, and how the game's boats steer between them.
+- Only Sawmill Lane has its rooms drawn. The other home plots and the river homes are plots, houses and drives.
 - The railway meets the east-west motorway at (-1345, 252). The check counts it as a level crossing; it has to go over or under, as item 777 drew it.
 - How boats cross from the ring to today's river, which is much narrower.

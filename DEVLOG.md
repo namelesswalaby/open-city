@@ -79475,6 +79475,23 @@ Codex checked Windows 646 (its rows 472 to 474) and found three things. All thre
 
 **Not verified.** Nothing seen in the game, and what 4,763 homes cost to draw is not measured. Still to draw: the home plots, the river homes, the newer bridge, the theme park, the path in detail with the strip round it, the build order and the cost.
 
+## Windows 654 (2026-12-22 03:14): Oxgate's edges, the newer bridge, the path, and the build order
+
+*Written by Claude, on the PC.*
+
+**What changed.** The last stage of [the whole town's drawing](docs/towns/oxgate_town.md), so the page now covers all of walaby's brief. A drawing on a branch: no game file changed.
+
+- **Home plots**: 147 homes on 16 bending lanes, each on more than half an acre, most of them hidden by trees. Sawmill Lane's six homes are drawn with every room.
+- **River homes**: 147 over the river, 25 of them at the water with a jetty, and a landing for the rest.
+- **The newer bridge** on `row_3_1`: 9 m of room for a boat, 1 in 25, and a path for people walking to a shift.
+- **The theme park nobody built**: twelve piles of loose materials and no rides. Its fence is smaller than in Windows 652, so it is 605 m from the railway. Where it goes is walaby's.
+- **The students' path**: 12.6 km, lit, at least 5 m of grass and trees from any car, 20 protected crossings. The strip, the hospital and the mall are redrawn round it.
+- **The build order**: 14 pieces, counted in squares and homes.
+
+**Verified.** `PLAN_EDGES: PASS`, 14 checks, and its ten made faults each fail. `PLAN_TOWN` with its ten faults, and `PLAN_DISTRICTS`, were rerun after the park's fence moved: they hold. The sweep has the new one as `plan_edges`.
+
+**Not verified.** Nothing seen, walked or driven in the game. Time, tokens and frame time are not known until the first block of Main is built and measured. Codex, Gemini and Dave have not checked the drawing yet. `PLAN_DISTRICTS`' own faults were not rerun, since its file did not change. The road on the strip's branch does not have the path yet.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, after midnight, to Dave, on **Oxgate's whole-town plan**, agreed as [a brief](docs/towns/oxgate_brief.md) and written here at 02:34. Its size: "yeah because its supposed to spread out rurally." Its place, which he had meant to move north: "now I am thinking maybe that makes it too close because the intention is to make it feel far away from port accord". On the yellow blocks of his own drawing: "the yellow squares are housing plots, so people with more than half an acre maybe not always seeable from the road." The bridge: "a newer bridge so that folk who work at/shop at walabys don't have to drive all the way around to get to their shift." The theme park: "maybe its most fun if some materials showed up but were never used, then aspiring players could make the area like a giant playground for physics fun."
