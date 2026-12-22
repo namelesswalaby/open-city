@@ -80535,6 +80535,11 @@ Run 1 of item 807 wrote this code and its check, but hit its turn cap before the
   the truck driving loop, the overflow on grass, the bus route): "yeah that sounds fine". So it is built as
   drawn, at the east end of Main, on a branch of its own. He can still move things before it goes into the
   game.
+- 2026-12-22, 12:26 when written, to Dave, on Oxgate being built apart from the game: "also building to test
+  versions just implies we have to adjust more to the main map when we bring the full build over right, why
+  not just modify the main map with changes so the update isnt so much at once". So Oxgate goes onto main a
+  finished piece at a time, in place of the earlier rule that nothing of it does until he says. The painted
+  branch was already 303 commits ahead, with four files changed on both sides.
 - 2026-12-22, 11:47 when written, to Dave, on painted houses at night: "maybe there is a cheap way to imply people live in there by making the windows in a way where not too often but randomly you might see a shadow of a figure go past or a light turn off or on, can we do that cheaply like it wouldnt be a lot". Item 821, one house first, measured.
 - 2026-12-22, 11:47 when written, on the same shadows: "does it have to be triangles, can it just be a gif or something". A strip of small pictures, no triangles; written into 821.
 - 2026-12-22, 11:19 when written, to Dave, asked whether all the walk-in shops on Main should get real glass, after seeing a painted window beside a real one: "Yes, all of them".
