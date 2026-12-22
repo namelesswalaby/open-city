@@ -821,17 +821,19 @@ class Front(Skin):
         self.p, self.name, self.deep = p, name, deep
         self.W, self.E, self.N, self.S = -wide / 2, wide / 2, -deep / 2.0, deep / 2.0
         self.role = "painted"
+        self.thin = False                                    # thin things (columns, ribs) that cast no shade
+        self.brick_role = "wall"                             # "painted" where the sides were never painted like the front
         self.small, self.smalls = False, []                  # sills and hoods: their shade on the wall is painted, not baked
         self.room_box = None                                 # x0, x1, y0, y1, z0, z1 of the room
 
     def quad(self, pts, uv, tint=1.0, role=None):
         super().quad(pts, uv, tint, role if role not in (None, "painted") else self.role)
-        self.smalls.append(self.small)
+        self.smalls.append(2 if self.thin else self.small)
 
     def shape4(self, pts, uvs, tint=1.0):
         """Any four corners, each with its own place in the image (sheet pixels)."""
         self.quad_uv(pts, [tuple(u) for u in uvs], tint, self.role)
-        self.smalls.append(self.small)
+        self.smalls.append(2 if self.thin else self.small)
 
     def on(self, role):
         """What the next faces are: "wall", "painted", or "room" (painted, and the first of them starts the inside)."""
@@ -925,7 +927,7 @@ class Front(Skin):
         """The two blank side walls, flush, their copings, and the front's returns above the roof line."""
         W, E, N, S = self.W, self.E, self.N, self.S
         b, cop = self.p[brick_name], self.p[coping].uv()
-        self.on("wall")
+        self.on(self.brick_role)
         self.tiled("west", N, S, -0.10, high, W, b, slide=slide, tint=0.94)
         self.tiled("east", N, S, -0.10, high, E, b, slide=slide, tint=0.94)
         k = S - cheek
@@ -939,14 +941,14 @@ class Front(Skin):
             self.up(x0, x0 + thick, N, k, high, cop)
             if para > high + 0.01:
                 self.up(x0, x0 + thick, k, S - 0.28, para, cop)
-                self.on("wall").north(x0, x0 + thick, high, para, k, b.uv(0, 0.1, thick, 0.1 + min(para - high, 2.2)))
+                self.on(self.brick_role).north(x0, x0 + thick, high, para, k, b.uv(0, 0.1, thick, 0.1 + min(para - high, 2.2)))
                 self.on("painted")
 
     def top(self, at, high, para, name="roof", brick_name="brick", thick=0.28, cells=(2, 5), coping="cream"):
         """The flat roof in pieces, each turned over from the last, and the walls round it from inside."""
         W, E, N, S = self.W, self.E, self.N, self.S
         b = self.p[brick_name]
-        self.on("wall")
+        self.on(self.brick_role)
         for f, x in ((self.east, W + thick), (self.west, E - thick)):
             f(N + thick, S - 0.28, at, high, x, b.uv(0, 0, 12.0, min(high - at, 2.3)), tint=0.85)
         self.south(W + thick, E - thick, at, high, N + thick, b.uv(0, 0, 7.0, min(high - at, 2.3)), tint=0.85)
@@ -969,7 +971,7 @@ class Front(Skin):
         dx, dw, dh = door
         cut = max([floor2] + [q[3] + 0.2 for q in low])
         gaps = [(dx, dw, 0.08, dh)] + [q[:4] for q in low]
-        self.on("wall")
+        self.on(self.brick_role)
         for x0, x1, y0, y1 in wall_pieces(W, E, 0.08, cut, gaps):
             y, lo = y0, (y0 - 0.08) % b.mh
             while y < y1 - 1e-6:
@@ -1043,7 +1045,7 @@ class Front(Skin):
     def piers(self, spans, y1, back=0.12, brick_name="brick", jamb=None):
         """Brick piers between the shop's windows, from the walk up."""
         b = self.p[brick_name]
-        self.on("wall")
+        self.on(self.brick_role)
         for a, c in spans:
             y, lo = 0.08, 0.0
             while y < y1 - 1e-6:
@@ -1117,7 +1119,7 @@ class Front(Skin):
         for all_of in (True, False):
             verts, tris = [], []
             for (pts, _, _, _), small in zip(self.quads, self.smalls):
-                if small and not all_of:
+                if small == 2 or (small and not all_of):
                     continue
                 i = len(verts)
                 verts += pts
