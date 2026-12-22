@@ -81447,6 +81447,26 @@ is still checked only in a window, as before.
 
 **Backlog.** Unchanged.
 
+## Iteration 898 (2026-12-22 15:13): `check_ways.py` reads every square of the map, the grid's and those of "cells" (item 838)
+*Written by Claudia, on the Mac.*
+
+**Changed.** `tools/check_ways.py` built its squares from the grid's letters alone, so the 295 squares of the map's `"cells"` (Oxgate's 119 and the other places outside the city) were never looked at by the street, corner, J7, B2 and spawn lines. Now the grid's letters are resolved once through the legend, the cells are laid on top as `core/city_shape.gd` does, and each square carries its block's id straight into `block_says`. A new line compares square by square, not only the count: `1050 squares read of 1050 the map has (755 in the grid, 295 in "cells")`. With the cells read, 7 lines went red; two were the check's own limit and are mended in the check (no square left out):
+- **J7 and "along"** (row_5_1, row_6_1, col_-4_2 through Oxgate's strip and flats squares, 0 degrees to "the street", 25 places "along"): a way whose neighbouring places stand within 1 m of neighbouring corners *is* that street in the game (`core/ways.gd` `_key_at` gives the place the corner's key, so the stretch has the street's key and is drawn once, `ways.has(a, b)`). The check now counts such a stretch as the street (`claimed`), not a second road beside it. `--break=claimed` puts the old counting back.
+
+The five left are the map's, for the PC's lane (no map file changed here):
+- **Branches** (40 squares round (61..65, −53..−48), by Damhead): its corners [65, −52] and on stand at −4 m, below the water (2 lines: "corners above the water" and B2), and none of its 36 street corners joins the ways' net, the nearest way (`damhead_service`) 200 to 350 m off ("every street corner can be reached by road"). A new map item: Branches stands out of the water and gets a road in.
+- **`ring` through `ferry_coldacre`** at (−22, −26): the ring's deck, 4.8 m up, runs through the ferry's square more than 8 m in from its sides. A map item: the ferry's square moves off the ring's line, or the block says the ring crosses it.
+- **`house_plot` at (3, −6)**: its corners [4, −6] and [4, −5] are 69 and 66 m from `north_south`'s middle line (the rule is 120). A map item: the plot moves, or makes no street.
+- **`farm_town_link` across Cherry Street at (−7967, 7850)**: not red today. No square of the map stands there yet: Cherry is in Oxgate's plan (`tools/plan_oxgate_downtown.py`), not in `region.json`. It is still known and stays so until Oxgate's Market Road mends it; once Oxgate's downtown squares are laid, the "meets a street only at a corner" line will show it.
+
+**Made fault.** `--break=oxgate-street` lays a 60 m way from inside Oxgate's square (−80, 88), `oxgate_flats_viaduct_0`, to inside (−79, 88), over their street halfway between its corners. `tools/sweep.json`'s `ways_file` now names `--break=cells`, `--break=claimed` and `--break=oxgate-street` as well.
+
+**Verified.** Cells read, with the fault: "a way meets a street only at a corner" FAIL, `oxgate_fault_street crosses the street [-79, 88]-[-79, 89] at (-7950, 8800)`. The same fault with `--break=cells` (the old reading): that line ok, along with J7, "along" and "inside"; only the new count line fails (755 of 1050). Without the fault: 55 lines, 5 failed (the five above); before this change, 54 lines and 0 failed. `--break=claimed`: J7 and "along" FAIL again. `python3 tools/check.py ways_file`: FAIL, the same 5 lines. Not a game script, so no load check run and the version is unchanged.
+
+**Not verified.** The five map faults in play; whether Branches is meant to sit lower than the water behind a wall the map does not hold (the check reads the corners' heights only). `ways_file` is red until those are mended or retired.
+
+**Backlog.** For Dave to queue, the PC's map lane: Branches out of the water with a road in; `ferry_coldacre` off the ring's line; the `house_plot` at (3, −6) away from `north_south`.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:50 when written, to Dave, on measuring the painted town: "if you need to test speed fly a helicopter thru it, seriously like this was already a test". Speed is judged by `--heliframes`, the same flight over the old street and the painted one, not by a camera standing still.
