@@ -81,6 +81,8 @@ var sky_roads := OS.get_cmdline_user_args().has("--farsky-break=overlap")
 # - inside a high player's ring far cars are kept whole, not faded by a real car near them.
 const ViewCone := preload("res://core/view_cone.gd")
 const APPEAR_FROM := 500.0       # metres: a far car may appear in sight past this (the edge of the crowd)
+const CLOSE_FADE := 40.0         # item 676: metres over which a car on a way fades out before a closed stretch, and in after one
+var closed_old := OS.get_cmdline_user_args().has("--closed-old")
 const KEEP_FROM := 90.0          # metres from every player: nearer, a far car in the ring goes even in sight
 const MERGE := 7.0               # metres: a far car the ring takes with a real one this near goes into it, even in sight
 const HAND_LOOK := 0.8          # seconds ahead the host looks for far cars about to cross into a ring (its looks are 0.5 s apart)
@@ -531,7 +533,7 @@ func _place_cars(eye: Vector3, t: float, anchors: Array, draw: bool, into: Array
 			if gone >= 15:
 				continue
 			if cars >= most:
-				break
+				continue                   # (item 676: as on the ways below)
 			if draw:
 				var long := 0.9 + 0.3 * _h(mine, number - 1, 14)
 				var high := 0.95 + 0.4 * _h(mine, number - 1, 15) * _h(mine, number - 1, 15)
@@ -572,10 +574,12 @@ func _place_cars(eye: Vector3, t: float, anchors: Array, draw: bool, into: Array
 				_drop(Vector2i(mine, who), "way fill %.2f" % _way_fill)
 				continue
 			var i := clampi(along.bsearch(at, false) - 1, 0, pts.size() - 2)
+			var shut := 0
 			if not city.traffic_closures.is_empty():
-				var keys: Array = city.ways.list[l[3]]["keys"]
-				var first := i if way > 0 else i + 1
-				if city.traffic_closed(keys[first], keys[first + way]):
+				shut = shut_fade(l[3], along, i, at, way)
+				if shut >= 15:
+					var keys: Array = city.ways.list[l[3]]["keys"]
+					var first := i if way > 0 else i + 1
 					_drop(Vector2i(mine, who), "closed %s>%s, %.0f m into it going %+d, of %d closed" % [keys[first], keys[first + way], (at - along[i]) if way > 0 else (along[i + 1] - at), way, city.traffic_closures.size()])
 					continue
 			var u := clampf((at - along[i]) / maxf(along[i + 1] - along[i], 0.001), 0.0, 1.0)
@@ -599,10 +603,11 @@ func _place_cars(eye: Vector3, t: float, anchors: Array, draw: bool, into: Array
 					_dropped_now[key] = true
 				if hand:
 					_hand_check(key, p, dir, speed, anchors, from2, _paint(_h(mine, who, 16), _h(mine, who, 17), _h(mine, who, 18)), ringed, not sky_keeps)
+			gone = maxi(gone, shut)        # (item 676: faded out before a closed stretch, and in again after one)
 			if gone >= 15:
 				continue
 			if cars >= most:
-				break
+				continue                   # (item 676: not `break`: the lane's later cars are still walked, and labelled `over`, not `not reached`)
 			if draw:
 				var long := 0.9 + 0.3 * _h(mine, who, 14)
 				var high := 0.95 + 0.4 * _h(mine, who, 15) * _h(mine, who, 15)
@@ -624,6 +629,48 @@ func _place_cars(eye: Vector3, t: float, anchors: Array, draw: bool, into: Array
 		_shown = shown_now
 		_shown_ready = true
 	return cars
+
+
+## Item 676 (the mend; walaby's report via Dave, Crucible row 878: cars vanish on an open motorway):
+## how far a car `at` metres along way `w`'s run (in its stretch `i`, going `way`) is faded by a
+## closed stretch, in fifteenths. 15: inside one (not drawn). Before one, in the way it goes, it fades
+## out over CLOSE_FADE metres; after one it fades back in over the same. 0: none near. A closure is
+## one way only (city.traffic_closed(a, b)), so the other lane of the same road is not touched.
+## --closed-old: as before, 15 inside and 0 everywhere else (tools/far_closed.gd must FAIL).
+func shut_fade(w: int, along: PackedFloat32Array, i: int, at: float, way: int) -> int:
+	var keys: Array = city.ways.list[w]["keys"]
+	if _closed_on(keys, i, way):
+		return 15
+	if closed_old:
+		return 0
+	var last := along.size() - 2
+	var near := INF
+	# Ahead, the way it drives:
+	var d := (along[i + 1] - at) if way > 0 else (at - along[i])
+	var s := i + way
+	while s >= 0 and s <= last and d < CLOSE_FADE:
+		if _closed_on(keys, s, way):
+			near = d
+			break
+		d += along[s + 1] - along[s]
+		s += way
+	# Behind, where it came from:
+	d = (at - along[i]) if way > 0 else (along[i + 1] - at)
+	s = i - way
+	while s >= 0 and s <= last and d < minf(CLOSE_FADE, near):
+		if _closed_on(keys, s, way):
+			near = d
+			break
+		d += along[s + 1] - along[s]
+		s -= way
+	if near >= CLOSE_FADE:
+		return 0
+	return 15 - clampi(int(floor(near / CLOSE_FADE * 15.0)), 0, 15)
+
+
+## Item 676: whether stretch `s` of a way (keys[s] to keys[s + 1]) is closed to a car going `way`.
+func _closed_on(keys: Array, s: int, way: int) -> bool:
+	return city.traffic_closed(keys[s], keys[s + 1]) if way > 0 else city.traffic_closed(keys[s + 1], keys[s])
 
 
 ## Item 676: why a far car drawn on the last placing is not drawn on this one (only for those).

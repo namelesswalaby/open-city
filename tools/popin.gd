@@ -140,6 +140,9 @@ func _run(name: String, speed: float, up: float, secs: float) -> void:
 				far.view = [me.view_at, me.view_dir, me.view_lens.x, me.view_lens.y]      # (as the game gives it its camera each frame)
 			var said: Dictionary = far.census(eye, main.radio.now(), [me.global_position])
 			census_last = "%d people, %d cars, %d lines" % [said["people"], said["cars"], said["lines"].size()]      # (item 676: a census cut short looks like cars gone)
+			var faded: Dictionary = {}        # item 676: far car -> fifteenths faded (a closed stretch ahead, a ring), as the shader draws it
+			for sl: Array in far.sky_lines:
+				faded[str(sl[0])] = int(sl[1])
 			for l: String in said["lines"]:
 				if not l.begins_with("c "):
 					continue
@@ -150,7 +153,7 @@ func _run(name: String, speed: float, up: float, secs: float) -> void:
 				var lens: Vector2 = me.get("view_lens") if me.get("view_lens") != null else Vector2.ZERO
 				var in_sight := ViewCone.sees(me.view_at, me.view_dir, lens.x, lens.y, p + Vector3.UP * 0.8, 0.0) if lens.x > 0.0 else absf(rad_to_deg(Vector2(facing.x, facing.z).angle_to(Vector2(to.x, to.z)))) <= VIEW_HALF
 				var fid := "%s %s" % [parts[1], parts[2]]
-				now_far[fid] = [Vector2(to.x, to.z).length(), in_sight, p, p - far_prev[fid][2] if far_prev.has(fid) else Vector3.ZERO]
+				now_far[fid] = [Vector2(to.x, to.z).length(), in_sight, p, p - far_prev[fid][2] if far_prev.has(fid) else Vector3.ZERO, int(faded.get(fid, 0))]
 			# Item 291: a far car whose id a real vehicle now carries was handed over, not lost; that
 			# vehicle should stand where the far car was (a swap at the same place, in one step).
 			var twins: Dictionary = {}
@@ -168,7 +171,7 @@ func _run(name: String, speed: float, up: float, secs: float) -> void:
 						far_merged += 1             # (item 291: let go into a real car standing in its place)
 					elif far_prev[id][1] and float(far_prev[id][0]) < far.CAR_FROM + 40.0:
 						var key := Vector2i(int(str(id).get_slice(" ", 0)), int(str(id).get_slice(" ", 1)))
-						far_gone.append([float(far_prev[id][0]), far.car_drawn(float(far_prev[id][0])), str(far.drops.get(key, "?")), id, ambient.cars.size() if ambient else -1, census_last, _clock])
+						far_gone.append([float(far_prev[id][0]), far.car_drawn(float(far_prev[id][0])) * (1.0 - float(far_prev[id][4]) / 15.0), str(far.drops.get(key, "?")), id, ambient.cars.size() if ambient else -1, census_last, _clock])
 			far_prev = now_far
 		if ambient and radii == "" and _clock > SETTLE:
 			radii = "at %.0f m/s the traffic is put on %.0f to %.0f m out (%.0f where seen), taken off past %.0f (past %.0f if seen)" % [ambient.anchor_speed,

@@ -81131,6 +81131,23 @@ Codex (Crucible row 779, on b6c05c66e) found that a call from the bottom made wh
 
 **Not verified.** The PC's #501 look at the screen in the pinned copy.
 
+## Iteration 881 (2026-12-22 14:03): far cars on the motorway fade out before a closed stretch and back in after it, instead of vanishing whole in sight (item 676, the mend)
+*Written by Claudia, on the Mac.*
+
+**What changed.** The mend for Iteration 869's diagnosis (Dave, Crucible row 878): the perimeter's west detour closes 46 motorway segments one way, and a far stand-in car driving west was drawn whole up to the closed stretch and vanished 1 to 3 m into it, in sight.
+- `core/far_crowd.gd`: `shut_fade()` gives each far car on a way how far a closed stretch fades it, in fifteenths: 15 inside one (dropped, labelled `closed` as before); before one, in the way it drives, it fades out over `CLOSE_FADE` (40 m); after one it fades back in over the same; 0 with none near. A closure is one way only, so the other lane of the same road is untouched. The fade rides in the shader's `gone`, as the ring's does.
+- The two `if cars >= most: break` (the streets' and the ways' loops) are `continue`: past the batch's room the rest of a lane is still walked, so its later cars are labelled `over` and not `not reached`.
+- `tools/popin.gd`: a far car's share drawn at its last look now counts its `gone` (from `sky_lines`), as the shader draws it.
+- New check `farclosed` (`tools/far_closed.gd`, `--farclosed`, in `tools/sweep.json`; break `--closed-old`: vanish inside only, as before). One motorway stretch with 200 m each side is closed one way (+1), the city's own closures set aside and put back. It tests the approach (50, 30, 10 m before), inside, the way out (10, 30, 50 m past), the other lane (-1) untouched, and two minutes of the far crowd's own census on that stretch; no +1 or no -1 cars there is a FAIL (empty lanes prove nothing).
+
+**Verified.** `load` PASS. `farclosed` PASS: approach [0, 4, 12] fifteenths, inside 15, way out [12, 4, 0], other lane [0, 0, 0]; live over 240 looks: 0 cars going +1 inside the closed stretch, 273 near it of which 270 faded, 97 going -1 through it. `--break=farclosed` FAILs on approach [0, 0, 0], way out [0, 0, 0] and live "0 of them faded". `popin` (`--seed=13`) PASS in 3 of 3 runs (one by `tools/check.py`, two by hand). The old fault, shown failing first: with `--closed-old`, 1 run of 2 FAILed, `car: ... 1 were drawn half or more` with the diagnosed reason `closed (515, 1048576)>(514, 1048576), 1 m into it going -1` (189 m, drawn 1.0); the other passed (the fault depends on what is in sight when).
+
+**Not verified.** A closure switched on while cars are already on it: in one passing run the perimeter's detour closed at 4.5 s with a far car 111 m into the stretch, and it went at once (share 0.1 there, so not judged; from another place it could be seen go whole). It would need a fade in time, not in metres. The streets' `_lanes` do not read closures at all (none are closed today). The far cars' end of a way's run (they go round it) is untouched. No picture (headless); the look is the PC's. Two teammates' headless copies ran beside these runs.
+
+**Version.** 0.1.816
+
+**Backlog.** Item 676 mended, for Codex to check. Left: a closure switched on in sight (above).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:50 when written, to Dave, on measuring the painted town: "if you need to test speed fly a helicopter thru it, seriously like this was already a test". Speed is judged by `--heliframes`, the same flight over the old street and the painted one, not by a camera standing still.

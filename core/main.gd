@@ -1247,6 +1247,10 @@ func _ready() -> void:
 			var far_sky_tool: Node = load("res://tools/far_sky.gd").new()
 			add_child(far_sky_tool)
 			far_sky_tool.run(self)
+		elif arg == "--farclosed":       # check: a far car on a way fades out before a closed stretch and in after it, the other lane untouched (tools/far_closed.gd; item 676), then quit
+			var far_closed_tool: Node = load("res://tools/far_closed.gd").new()
+			add_child(far_closed_tool)
+			far_closed_tool.run(self)
 		elif arg == "--farcar" or arg == "--farcar=host":          # check: a standing car past 60 m is one mesh, whole again when driven, hurt or lit (tools/far_car.gd; item 799), then quit
 			var far_car_tool: Node = load("res://tools/far_car.gd").new()
 			add_child(far_car_tool)
