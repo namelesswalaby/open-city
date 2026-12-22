@@ -10,7 +10,7 @@
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_gable_cottage_painted.glb" id="kit_gable_cottage_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_gable_cottage_painted_b.glb" id="kit_gable_cottage_painted_b"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_garage_painted.glb" id="kit_garage_painted"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_shotgun_house_painted.glb" id="kit_shotgun_house_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_shotgun_house_painted_c.glb" id="kit_shotgun_house_painted_c"]
 
 [node name="oxgate_south_66_89" type="Node3D"]
 script = ExtResource("block")
@@ -129,7 +129,7 @@ metadata/height = 10.1
 metadata/walk_in = true
 metadata/_who = "tenants who pay by the week"
 
-[node name="Home3" parent="Buildings" instance=ExtResource("kit_shotgun_house_painted")]
+[node name="Home3" parent="Buildings" instance=ExtResource("kit_shotgun_house_painted_c")]
 transform = Transform3D(-0.99995, 0, -0.01038, 0, 1, 0, 0.01038, 0, -0.99995, 9.31, 0, -25.68)
 metadata/pad = "home3"
 metadata/height = 6.25
