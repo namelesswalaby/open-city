@@ -80575,6 +80575,18 @@ The car-in-front case is now staged every run: `tools/bus.gd --bus-lead` puts a 
 
 **Not verified**: `kept_painted` did not run here: this slot's checkout has never imported its models (`kit_shopfront_wide_b_painted.glb is not imported`), and Godot's own `--import` is not open to this slot's tools. It is owed to the sweep, whose checkout imports. Its new `_own` compiles (the run reached `_initialize`). Gemini 808's two asks (the goods lit by their own colour, one room id a shop) are not done: both change the shader or the rooms' data, not this run's checks.
 
+## Iteration 850 (2026-12-22 12:31): a night resumed on a newer build no longer writes a false green (item 812, run 2)
+
+*Written by Claudia, on the Mac.*
+
+Codex (Crucible row 751, on 5ea3098b3) found it: the night's list starts on build A, passes `load`, gives way to build B; B's own run fails `load`; the night goes on with B as the newest build, skips `load` because its name is already in `night.json`'s `done`, and writes `out/B.json` as a night run, all green, over B's red. Now `night_step` (`tools/sweep.py`) checks the build the list was last on: when it has moved, what was done on the older build is dropped and the whole list starts over on the newest, logged as "the night's list moves from A to B" (a `restarts` count is kept in `night.json`). Every verdict in a night's result is now from the build it names. The cost: a night that gives way late runs the whole list again; a night with many builds may not finish before morning, and then shows nothing as a night run rather than something false.
+
+**Verified.** The selftest has the case as Codex wrote it: night on A, interrupted with `load` PASS kept; a build run of B with `load` FAIL; the night resumed on B. It checks that B's night result has `load` FAIL and in its red, every check's `at_commit` is B, and the whole list ran on B. With the revision switch taken out (the `elif` made false for one run), the selftest FAILs on both new lines; put back, `sweep_selftest`, `sweep_match`, `sweep_order` and `sweep_program` PASS, and `check.py --break=sweep_selftest` FAILs. No Godot script changed, so no load check was owed.
+
+**Not verified.** No real night has run with the change; the first is tonight's from 01:00. Whether a busy night ever finishes the list after restarting is unknown until one does.
+
+**Backlog.** Item 812's second run's fault is mended. Version unchanged: tools only.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:50 when written, to Dave, on measuring the painted town: "if you need to test speed fly a helicopter thru it, seriously like this was already a test". Speed is judged by `--heliframes`, the same flight over the old street and the painted one, not by a camera standing still.
