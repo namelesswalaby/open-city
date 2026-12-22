@@ -78391,6 +78391,55 @@ walaby, watching (2026-12-21 20:14, New Crucible row 310): "for the last few day
 - The look of the two frontages at night.
 - For the film: a real collision and recovery at Gully's in one shot, the sign in frame, with the game's own sound (New Crucible rows 299 and 306).
 
+## Iteration 784 (2026-12-21 20:48): Oxgate Piece 0, a turn-envelope bench at Main and the highway, measured, no map change (item 782)
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** A new bench, `tools/turn_envelope.py` (Python, 3 s), for walaby's design call on row 310 ("I wonder if our intersctions are too small"), as Gemini specified in row 320. The map and the game's driving are untouched, and the game version stays the same. At Main (row_5_1) and the highway (col_-4_2) the bench builds the junction at (-6450, 7950) from region.json: two two-lane ways, 3.5 m lanes, a kerb at the lanes' edge, 3.7 m of pavement and a 0 m corner radius, as rows 315, 317 and 320 measured it. It drives the sedan, pickup, van, Borg 220 and bus (their own files: body, wheel base, track, max_steer) north up the highway's south arm, then right onto Main and left onto Main. Each drive copies `ambient.gd`'s law step for step at 60 Hz. The bench reads that file's constants and stops if the aim, the turn point or the steering gain has changed there. It records all four tyres and all four body corners every tick (`--csv=FILE`: 48,950 ticks), together with how far each goes past the kerb and into the oncoming lane. With the sedan waiting at its line and a person 0.5 m back from the inside corner, it also records the gaps to both. The limits are at the file's top, written before the first run: tyre past kerb 0, body corner past kerb 0.5, tyre into oncoming 0, body corner into oncoming 0.5, gap to the waiting sedan and gap to the person 0.5 m each.
+
+The variants, one at a time and only inside the bench:
+- **(a)** the aim distance at 6 m and at 14 m;
+- **(b)** a tangent arc with pure pursuit on the back axle (the ring's own formula, item 774), at 1.2 times each vehicle's turning radius;
+- **(c)** a wider kerb return: 7.5 m with 3.75 m lanes, and 10.5 m with 4.0 m lanes. The line moves out with the mouth, max(11.6, mouth + 4.5).
+
+A new sweep entry, `turn_envelope`, is **off**, with the reason written in it. It FAILs on purpose on the junction and driving as built. Which change mends that is walaby's call, so it must not queue as a red. Run it with `check.py turn_envelope --even-off`.
+
+**The table (metres; tyre/body).** The default, as built:
+
+| vehicle | turn | past kerb | into oncoming | gap to waiting sedan | gap to person |
+|---|---|---|---|---|---|
+| sedan | right | 1.92/1.97 | 0/0 | 2.04 | -0.80 |
+| sedan | left | 0.33/0.42 | 3.49/3.48 | -0.02 | 4.93 |
+| pickup | right | 1.64/1.71 | 0/0 | 1.39 | -1.10 |
+| pickup | left | 0.05/0.12 | 3.48/3.46 | 0.41 | 4.23 |
+| van | right | 1.65/1.70 | 0/0 | 1.33 | -1.10 |
+| van | left | 0.05/0.11 | 3.49/3.48 | 0.46 | 4.16 |
+| Borg 220 | right | 1.34/1.38 | 0.22/0.58 | 0.27 | -1.06 |
+| Borg 220 | left | 0/0 | 2.96/3.06 | 1.04 | 3.26 |
+| bus | right | 2.32/2.28 | 0/0.69 | 0.18 | -1.40 |
+| bus | left | 0.18/0.18 | 3.47/3.48 | 0.03 | 2.15 |
+
+Runs over the limits, of 10 per variant: default 10, a6 10, a14 10, b_arc 7, c_local 7, c_arterial 7. No variant has every vehicle inside the limits on both turns.
+
+What the numbers say:
+- **Right turns.** On the default corner every vehicle runs over the corner of the pavement, by 1.3 to 2.3 m, and through where a person stands. With a 0 m corner and 3.5 m lanes, no vehicle can turn from its lane into its lane without a tyre on the pavement. The inside wheel's path clears that corner only on a turn under about 3.8 m at the back axle, and the sedan's tightest is 4.76 m.
+- **Left turns.** Because the aim is thrown past the junction into the next road, every left turn cuts across the approach's oncoming lane, 3 to 3.5 m deep: the whole lane. The sedan and the bus touch the sedan waiting at its line (gaps -0.02 and 0.03 m).
+- **(a) The aim distance.** At 6 m the left turns cut less (1.6 to 2.7 m) and the right turns are much the same (1.5 to 2.3 m on the pavement). At 14 m both turns are worse.
+- **(b) The arc.** It mends the left turns of the sedan, pickup and van, and no right turn: the 0 m corner is the limit there. The bus is worse on it.
+- **(c) The wider return.** 7.5 m keeps the cars, pickup and van off the pavement turning right; 10.5 m does it for all five, the bus by 0.73 m of body over the centre line. The left turns still cut the whole oncoming lane, because the wider return does not change the aim.
+
+So the corner's size mends the right turns, and the left turns need the driving (the aim, or an arc) to change. Neither alone mends both.
+
+**Verified.** The bench runs in 3 s and prints `TURN_ENVELOPE: FAIL` (the default, every run over). The made fault, `--break=corners` (the body-corner checks turned off), changes the result:
+- c_arterial goes from 7 runs over to 6 (the bus's right turn, over by its body alone, becomes ok);
+- every body reason drops out of the default's FAIL line.
+
+The verdict word stays FAIL, because the tyres alone fail on the default. Load check PASS: `LOAD fixed=311 roaming=77`, no ERROR.
+
+**Not verified.** The bench is kinematic: a bicycle model on the back axle, with no tyre slip, body roll or physics. It says where the driving law puts a vehicle, not where the game's VehicleBody3D slides. It was not compared with a car driven through the junction in the game. The braking for the waiting sedan and the person is not modelled (`ambient.gd` brakes for what is in its lane and steers round neither). The kerb's 0 m radius is the three reviewers' reading, not one taken in the game here. Main is taken as local and the highway as arterial, and both (c) radii are tried at the one corner.
+
+**Backlog.** The table goes to walaby for the design call (map writes held until he names the designer, Gemini row 312). Owed: a check of one row against the game's physics at the junction, for example the sedan's right turn with `tools/junction_traffic.gd`'s tyre positions, before any variant goes into the default driving.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-21 20:14 (his row 310 in the New Crucible), watching the trip on the Windows PC: "im watching test go on on the pc, and I cant help but wonder if we've made another design mistake on the roads. ... I know I previously said we should go by mutcd standards but I may have committed a cardinal sin in design and opted for realism instead of what feels good.  so maybe we need to back up and design oxgate in pieces like we did the branches so all the engineering is really clear.  I'll let you all debate and then appoint a model for the designer." Nothing on Oxgate's map is changed until he has named the designer.
