@@ -793,6 +793,25 @@ def coats(r, colours):
         r.light(m * (r.X < x - w * 0.25), "#ffffff", 0.12)
 
 
+def chart(r, colour):
+    """A river pilot's chart: the river winding between its banks, soundings, a compass."""
+    w, h = r.mw, r.mh
+    r.fill(colour)
+    r.mottle(0.3, 0.3, 0.08)
+    mid = h * (0.5 + 0.22 * np.sin(r.X / w * 7.0) + 0.06 * np.sin(r.X / w * 17.0))
+    d = np.abs(r.Y - mid)
+    r.fill("#4a5a50", d < h * 0.145)
+    r.fill("#9dbcc0", d < h * 0.13)
+    r.fill("#7fa4ac", d < h * 0.05)
+    r.fill("#8a3a2c", (np.abs(r.Y - mid - 0.01) < 0.006) * ((r.X / 0.05) % 1 < 0.6))
+    for x in np.arange(0.12, w, 0.2):
+        r.fill("#5a5040", r.box(x, 0, x + 0.004, h), 0.35)
+    for y in np.arange(0.1, h, 0.2):
+        r.fill("#5a5040", r.box(0, y, w, y + 0.004), 0.35)
+    r.fill("#8a3a2c", r.oval(w * 0.85, h * 0.8, 0.05, 0.05) - r.oval(w * 0.85, h * 0.8, 0.038, 0.038))
+    r.fill("#5a5040", r.full(1.0) - r.box(0.012, 0.012, w - 0.012, h - 0.012), 0.7)
+
+
 def framed(r, frame, colour):
     """A picture on a wall: a field and a hill in its colour, in a frame."""
     w, h = r.mw, r.mh
@@ -1009,7 +1028,7 @@ class Painting:
                 return self._tile(role, "ceiling", None, False)
             if order[1] < 0.2:
                 return self._strip(role, c)
-            return self._spec("%s~room" % role, mw=3.2, mh=2.6, px=30, mode="room", paint=lambda r: room(r, c, p or "paint", self.colours.get("trim", "#ece7da")))
+            return self._spec("%s~room" % role, mw=3.2, mh=2.6, px=30, mode="room", paint=lambda r: room(r, c, p or "paint", self.colours.get("trim_in", self.colours.get("trim", "#ece7da"))))
         if how in TILES:
             if order[1] < (0.3 if how == "deck" and inside else 0.075) and how not in ("shingles", "seams", "tin"):
                 return self._strip(role, c, how in ("deck", "boards", "planks", "floor"))
@@ -1672,6 +1691,15 @@ class Painting:
         keep = sorted(((np.array(p, float), np.array(t, float)) for p, t in self.far), key=lambda p: -area(p[0]))
         while sum(len(p) - 2 for p, _ in keep) > 100:
             keep.pop()
+        up = [(p, 0 if abs(t[0]) > 0.5 else 2) for p, t in keep if abs(t[1]) < 0.5]
+        for p, k in up:                                         # a wall that stops a wall's thickness short of the corner: up to it
+            j = 2 - k
+            for q, m in up:
+                if m != j or not q[:, k].min() - 0.05 < p[0][k] < q[:, k].max() + 0.05:
+                    continue
+                for end in (p[:, j].min(), p[:, j].max()):
+                    if 0.005 < abs(end - q[0][j]) < 0.3:
+                        p[np.abs(p[:, j] - end) < 1e-4, j] = q[0][j]
         rects = []
         for p, t in keep:
             n = sum(np.cross(p[i] - p[0], p[i + 1] - p[0]) for i in range(1, len(p) - 1))
@@ -2109,7 +2137,7 @@ class PaintedLane(Painting, LaneHome):
         self.window_on(along, face, out, mid, w, s, t, trim, o.get("sash"), skin, look=o.get("look"), shutters=o.get("sides", (-1, 1)) if o.get("shutters") else (),
                        low=low, hung=o.get("rail", True), **k)
         if inside:
-            tr, wide = self.colours["trim"], w > 1.35
+            tr, wide = self.colours.get("trim_in", self.colours["trim"]), w > 1.35
             pic = self.pic(1.9 if wide else 1.1, 1.3, lambda r: window_in(r, tr), "winin%d" % wide, density=40)
             self.decal(along, mid - w / 2 - 0.09, mid + w / 2 + 0.09, s - 0.08, t + 0.08, face - out * thick, -out, pic, 0.014)
 
