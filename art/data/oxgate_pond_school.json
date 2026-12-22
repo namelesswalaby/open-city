@@ -1,83 +1,47 @@
 {
+  "bytes": 498868,
+  "triangles_drawn": 2086,
+  "surfaces_drawn": 4,
+  "triangles_solid": 1140,
+  "vertices_drawn": 4176,
+  "images": [
+    {
+      "size": [
+        1024,
+        1088
+      ],
+      "png_bytes": 252663,
+      "video_memory_rgba8_kb": 5803,
+      "video_memory_bc1_kb": 725
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ],
+    "wall": [
+      0.604,
+      0.479,
+      0.296
+    ]
+  },
   "model": "oxgate_pond_school",
   "file": "mods/base/models/oxgate_pond_school.glb",
-  "bytes": 198160,
   "blender": "5.3.0",
-  "built": "2026-12-22",
-  "build_seconds": 1.58,
-  "triangles": 3426,
+  "notes": "Pond School, 1956: 48 x 22 m, the classrooms under a flat roof at 4.5 m, the hall at 7.6 m, a pylon of 8.8 m. A step-free double door 2.2 x 2.5 m under the buses' canopy; a lobby, an office, a corridor of lockers, four classrooms, a hall with a stage and doors of its own, a door to the yard. One image, 1024 across, painted by the script; the brick is the role `wall`, for the game to tint. The rooms are a part of their own, `inside`.",
   "size_m": [
     50.3,
-    25.86,
-    11.76
+    25.85,
+    10.25
   ],
-  "roles": [
-    "alu_silver",
-    "brick_base",
-    "brick_blonde",
-    "bus_yellow",
-    "chalk_green",
-    "concrete",
-    "desk_wood",
-    "glass",
-    "glass_block",
-    "lamp",
-    "locker_coral",
-    "maple_gym",
-    "plaster",
-    "roof",
-    "sign_panel",
-    "spandrel_teal",
-    "steel_dark",
-    "terrazzo"
-  ],
-  "notes": "Pond School: 1956 mid-century modernist single-storey elementary school (50.3 x 26.4 m within the 54 x 34 m Pond Lane plot; classroom flat roof 4.45 m, gymnasium flat roof 7.62 m, glass-block entry pylon 8.83 m, boiler stack 10.00 m). Blonde Roman brick, continuous aluminum ribbon windows over turquoise porcelain spandrels, cantilevered Pond Lane bus-loading canopy on V-struts over a 2.20 x 2.52 m open entrance, locker-lined corridor, open furnished classrooms, clear-span maple gymnasium with stage and backboards, and 1.80 m rear playground exit. Solid shape: solid-colonly.",
-  "markers": [],
-  "parts": [
-    {
-      "name": "oxgate_pond_school",
-      "hangs_from": null,
-      "joint_m": [
-        0,
-        0,
-        0
-      ],
-      "lean_deg": 0.0,
-      "triangles": 2082,
-      "roles": [
-        "brick_base",
-        "maple_gym",
-        "terrazzo",
-        "concrete",
-        "brick_blonde",
-        "spandrel_teal",
-        "glass",
-        "alu_silver",
-        "bus_yellow",
-        "steel_dark",
-        "lamp",
-        "glass_block",
-        "sign_panel",
-        "roof",
-        "plaster",
-        "locker_coral",
-        "desk_wood",
-        "chalk_green"
-      ]
-    },
-    {
-      "name": "solid-colonly",
-      "hangs_from": null,
-      "joint_m": [
-        0,
-        0,
-        0
-      ],
-      "lean_deg": 0.0,
-      "triangles": 1344,
-      "roles": [
-        "brick_blonde"
-      ]
-    }
-  ]
+  "triangles_outside": 504,
+  "triangles_inside": 1582
 }
