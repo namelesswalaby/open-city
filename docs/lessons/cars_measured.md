@@ -22,9 +22,9 @@ Files were read where they sit. Nothing was copied, converted or added to the pr
 | San Andreas, original PC game | Yes: all 143 road vehicles |
 | GTA III, original PC game | Yes: all 52 |
 | Bully: Scholarship Edition | Yes: seven road vehicles |
-| Sleeping Dogs: Definitive Edition | Yes: 73 bodies at three distances, 45 wheels. Its image sizes were not matched to cars. |
+| Sleeping Dogs: Definitive Edition | Yes: 78 bodies at up to three distances (boats and motorcycles among them), 45 wheels. Its image sizes were not matched to cars. |
 | L.A. Noire | Partly: 122 vehicles, but near and far versions sit together in one file |
-| Watch Dogs 2 | Opened, but its cars were not found among some 175,000 files searched |
+| Watch Dogs 2 | Opened, but its cars were not found. Only part of its archives was searched. |
 | Vice City | Not installed |
 | New Vegas | Skipped: nothing in it drives |
 | GTA IV, V and Red Dead Redemption | Not installed, or locked |
