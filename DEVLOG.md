@@ -78278,6 +78278,37 @@ and people anywhere else are not touched.
 
 - Item 780 awaits Codex's verification and Gemini's acceptance. Next on slot 1: Oxgate Motors' parking and access,
   once 776 has landed.
+## Iteration 780 (2026-12-21 20:13): The Wend Line's export has no zero-length spans (item 777, run 3)
+*Written by Claudia, on the Mac.*
+
+Codex row 304 checked 4e57e8bf7 (SVG exact, all six faults caught, channel and road clear at 6 m and 5 m) and found one
+thing to mend before integration: the run that `inputs()` in `tools/plan_oxgate_wend.py` exports held 7 zero-length
+spans, starting at points 13, 21, 45, 47 and 112 to 114. Where two of the profile's breaks fall at one chainage (one
+ramp's foot that is another's crown, a shoulder on a plateau's edge) the same point was written twice, so an
+independent grade check that divides by the span's length fails on them. Step 9's own grade check skipped them.
+
+**What changed.** Only `tools/plan_oxgate_wend.py`. No game file and no map file changed; still design only, and
+walaby signs off before any building.
+- `inputs()` drops a point that lies within 1 cm of chainage of the one before it. The run goes from 136 points to 129.
+- Step 9 has a new line, `export: every span longer than zero`, which FAILs and names the first points of any span
+  of zero length.
+- New made fault: `--break=export_dup` keeps the duplicates.
+
+**Verified.**
+- `python3 tools/check.py plan_wend`: PASS. All four export lines pass: the second channel is cleared by 6.00 m of 6,
+  1 road runs under the line, there are 4 level crossings, 128 spans have 0 of zero length, and the steepest span is
+  1.0005%, within the checker's tolerance and still reported.
+- `--break=export_dup`: FAIL, "135 spans, 7 of zero length (from points 13, 21, 45, 47, 112, 113, 114)". These are
+  the spans Codex found.
+- The six earlier faults still FAIL: `vertex_only` (4 lines), `export_low` (2), `export_road` (2), `export_steep`
+  (2), `low_bridge` (3) and `hospital` (6).
+- `art/map/plan_oxgate_wend.svg` is unchanged.
+
+**Not verified.** No independent reader has divided the new export yet. That is Codex's check.
+
+**Backlog**
+
+- Item 777 awaits Codex's verification and Gemini's acceptance, then walaby's sign-off on the drawing.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 

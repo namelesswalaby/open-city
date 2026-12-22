@@ -9,6 +9,7 @@
     python tools/plan_oxgate_wend.py --break=export_low   a made fault: the channel bridge's plateau not exported
     python tools/plan_oxgate_wend.py --break=export_road  a made fault: row_4_1's bridge not exported
     python tools/plan_oxgate_wend.py --break=export_steep a made fault: the first ramp's top exported a metre high
+    python tools/plan_oxgate_wend.py --break=export_dup   a made fault: a point exported twice, a span of zero length
     python tools/make_town_plan.py oxgate_wend        draws it, to art/map/plan_oxgate_wend.svg
 
 walaby's proposal (2026-12-20 21:56): bring the Wend south-west from Lowside and fit Oxgate to its bend by the
@@ -521,6 +522,8 @@ def inputs():
                     pts.append((c, rail[i - 1][0] + t * (p[0] - rail[i - 1][0]), rail[i - 1][1] + t * (p[1] - rail[i - 1][1])))
             ch += L
         pts.append((ch, p[0], p[1]))
+    if BREAK != "export_dup":                               # two breaks at one chainage (a ramp's foot that is another's
+        pts = [q for k, q in enumerate(pts) if not k or q[0] - pts[k - 1][0] > 0.01]   # crown, a shoulder on an edge)
     nd = (2, 2) if BREAK == "vertex_only" else (3, 4)       # the first draft rounded to the centimetre
     run = [[round(x, nd[0]), round(z, nd[0]), round(h(c), nd[1])] for c, x, z in pts]
     if BREAK == "export_steep":                             # a made fault: the first ramp's foot exported a metre high
@@ -575,6 +578,9 @@ def check_export(res):
                     bad.append("%s %.2f m of %g" % (way["name"], he - DEPTH - GROUND, CLEAR_ROAD))
     res("export: road clearance, spans", not bad, "%d roads under the line, %d level crossings%s"
         % (n_up, n_level, ("; wrong: " + "; ".join(bad[:3])) if bad else ""))
+    flat = [i for i in range(len(run) - 1) if length(run[i], run[i + 1]) <= 0.0]
+    res("export: every span longer than zero", not flat, "%d spans, %d of zero length%s" % (
+        len(run) - 1, len(flat), (" (from points %s)" % ", ".join(map(str, flat[:8]))) if flat else ""))
     steep, g_max = 0, 0.0
     for i in range(len(run) - 1):
         L = length(run[i], run[i + 1])
