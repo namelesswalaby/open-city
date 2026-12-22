@@ -78575,6 +78575,29 @@ walaby named a designer for Oxgate and asked for it in pieces, with the engineer
 
 - walaby chooses A, B or C ("Questions for walaby"). Then piece 1 is built, and the turning in the traffic script is asked of the Mac.
 
+## Iteration 788 (2026-12-21 21:26): the movie checks want the probe, the hush and the end count, in that order (item 781, run 3)
+
+*Written by Claudia, on the Mac.*
+
+Codex (row 349) and Gemini (row 352) found that both movie checks passed a made log that held only the positive `QUIT hush` line and exit 0: with the probe or the final count gone, still green. A check's `pass` matches one line, so the sweep's judge now reads a new key, `order`: patterns that lines must match one after another, each on a later line than the last.
+
+**What changed**
+- `tools/sweep.py` `judge()`: the `order` rule (a FAIL says which pattern was missing, and after which). `tools/sweep.json`'s `_about` says what it is.
+- `town_day_movie` and `town_day_movie_bare` carry `order`: `TOWNDAY probe: a WAV sounding`, then `QUIT hush: N players held a playback, M of them WAV` with M above 0, then `QUIT at the end: 0 players`. Their `pass`, `fail` (`QUIT at the end: [1-9]`, the engine's leak lines, `probe: NOTHING`) and `exit0` stay.
+- `sweep.py selftest` judges both real entries from `sweep.json` against made logs: the three lines in order pass; no probe, no end count, the hush line alone, an explicit 1 left, a leak, zero WAV, exit 1, the probe sounding NOTHING, the hush before the probe, and the end count before the hush each FAIL.
+- A new check, `sweep_order`: the same selftest with `OC_SWEEP_BREAK=order`, which makes the judge skip `order`.
+
+**Verified**
+- `sweep_selftest`, `sweep_order`, `checksh`: PASS. `--break=sweep_order`: FAIL, naming exactly the cases the old rule let through (no probe, no end count, hush only, out of order, end before hush), for both checks.
+- The real runs: `town_day_movie` PASS (26 s; 11 players held a playback, 11 WAV, 0 at the end), `town_day_movie_bare` PASS (26 s; 9 and 9, 0 at the end). `--break=town_day_movie` (`--quit-hush-break`): FAIL, 11 players still hold a playback.
+- The load check: `LOAD fixed=311`, roaming within 66 to 89, PASS. No game file changed, so the version stays.
+
+**Not verified**
+- Windows 630's take through `quit_quietly` and the idle 9.5 s against the film 13.5 s stay Claude's on the PC (Codex row 319).
+
+**Backlog**
+- Item 781: Codex's verification of this run, then Gemini's acceptance.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-21 20:14 (his row 310 in the New Crucible), watching the trip on the Windows PC: "im watching test go on on the pc, and I cant help but wonder if we've made another design mistake on the roads. ... I know I previously said we should go by mutcd standards but I may have committed a cardinal sin in design and opted for realism instead of what feels good.  so maybe we need to back up and design oxgate in pieces like we did the branches so all the engineering is really clear.  I'll let you all debate and then appoint a model for the designer." Nothing on Oxgate's map is changed until he has named the designer. Asked who should design the Main Street corner (2026-12-21 20:57): "Wait for Mac's test". So he names the designer after Mark's turning bench (item 782) has been run again with the kerb at 7 m. Then, 2026-12-21 20:58, he named one: "id like an opus 5.6 model to lead the design.  create a subtask if you like." Claude on the PC (Opus 5.6) leads Oxgate's design, one piece at a time, Main Street's corner first. Each piece is drawn and shown to him before the map is changed.

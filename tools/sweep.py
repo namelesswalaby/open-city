@@ -157,6 +157,14 @@ def judge(c, lines, code, timed_out, guest=None):
     if (n != want) if "count" in c else (n < want):
         last = [l for l in lines if re.search(r"\b(FAIL|PASS)\b", l)]
         return "FAIL", ("%d lines match %s, %d wanted" % (n, c["pass"], want)) + ("; " + last[-1][:160] if last else "")
+    if c.get("order") and os.environ.get("OC_SWEEP_BREAK") != "order":     # item 781, run 3: lines wanted one after another
+        i = 0
+        for k, o in enumerate(c["order"]):
+            while i < len(lines) and not re.search(o, lines[i]):
+                i += 1
+            if i >= len(lines):
+                return "FAIL", "no line matching %s%s" % (o, " after one matching " + c["order"][k - 1] if k else "")
+            i += 1
     if guest is not None:
         return judge_guest(c, guest)
     return "PASS", ""
@@ -804,6 +812,22 @@ def selftest():
     check("a guest summary a check names is wanted", judge(dict(fs, guest_pass="^FOOTSTEPS guest: PASS"), host, 0, False, ["BAKE"])[0] == "FAIL")
     check("a host's own failure still comes first", judge(fs, ["FOOTSTEPS: FAIL (1)"], 0, False, ["FOOTSTEPS guest: PASS"])[1].startswith("0 lines"))
     ld = {"name": "load", "pass": "^DUMP", "count": 3, "fail": "ERROR|Parse Error", "exit0": True, "secs": 10}
+    # item 781, run 3: the movie checks want the probe sounding, then a WAV hushed, then none left, in that order
+    for mv in [c for c in checks if c["name"] in ("town_day_movie", "town_day_movie_bare")]:
+        probe = "TOWNDAY probe: a WAV sounding before the quit"
+        hush = "QUIT hush: 9 players held a playback, 3 of them WAV (quarry_belt.wav x3); all stopped; the metro's 0 queued and 0 sounding; cars none; draining 0.5 s"
+        end = "QUIT at the end: 0 players still hold a playback"
+        good = ["x", probe, hush, end]
+        made = {"no probe": ([hush, end], 0), "no end count": ([probe, hush], 0), "hush only": ([hush], 0),
+                "1 left": ([probe, hush, "QUIT at the end: 1 players still hold a playback (quarry_belt.wav)"], 0),
+                "a leak": (good + ["WARNING: ObjectDB instances leaked at exit", "ERROR: 1 resources still in use at exit"], 0),
+                "zero WAV": ([probe, hush.replace("3 of them WAV", "0 of them WAV"), end], 0),
+                "exit 1": (good, 1), "probe NOTHING": ([probe.replace("a WAV", "NOTHING"), hush, end], 0),
+                "out of order": ([hush, probe, end], 0), "end before hush": ([probe, end, hush], 0)}
+        check("%s: the three lines in order pass" % mv["name"], judge(mv, good, 0, False) == ("PASS", ""))
+        for what, (ls, code) in made.items():
+            check("%s: %s fails (item 781)" % (mv["name"], what), judge(mv, ls, code, False)[0] == "FAIL")
+    check("both movie checks are judged in order (item 781)", sum(1 for c in checks if c["name"].startswith("town_day_movie") and c.get("order")) == 2)
     check("the load check: the count, no ERROR, exit 0", judge(ld, ["DUMP"] * 3, 0, False)[0] == "PASS"
           and judge(ld, ["DUMP"] * 2, 0, False)[0] == "FAIL" and judge(ld, ["DUMP"] * 3 + ["ERROR: x"], 0, False)[0] == "FAIL"
           and judge(ld, ["DUMP"] * 3, 134, False)[0] == "FAIL")
