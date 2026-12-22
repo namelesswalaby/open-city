@@ -146,6 +146,11 @@ func situations() -> Dictionary:
 
 
 func _process(delta: float) -> void:
+	if showing != "" and not fault_both and str(_def(showing).get("when", "")) == "near_car" and _offer_is_car():
+		showing = ""                    # the car's offer won: its get-in hint goes this frame, not at the tick nor by fading (item 718, run 2)
+		modulate.a = 0.0
+		hide()
+		_quiet_until = Time.get_ticks_msec() / 1000.0 - _started + GAP
 	modulate.a = move_toward(modulate.a, 1.0 if showing != "" else 0.0, delta * 4.0)
 	visible = modulate.a > 0.01
 	_tick -= delta
@@ -158,7 +163,9 @@ func _process(delta: float) -> void:
 		showing = ""
 		return
 	var holds := situations()
-	if holds.has("near_car") and _offer_is_car() and not fault_both:      # the use key's own prompt already says "Get in" (item 718)
+	var near_before := _near_car_held
+	_near_car_held = holds.has("near_car")
+	if holds.has("near_car") and (_offer_is_car() or not near_before) and not fault_both:      # the use key's own prompt already says "Get in" (item 718); and not on the tick the car came into reach, before the offer (every 0.1 s) has looked (run 2)
 		holds.erase("near_car")
 	for id in _spent.keys():           # a hint may come again once its situation has been left and come back to
 		if not holds.has(str(_def(id).get("when", "always"))):
@@ -190,6 +197,7 @@ func _process(delta: float) -> void:
 
 static var break_both := OS.get_cmdline_user_args().has("--hints-break=both")
 var fault_both := break_both          # tools/hints.gd --hints-break=both: the hint draws beside the offer (the old way)
+var _near_car_held := false           # near_car held at the last tick (item 718, run 2)
 
 
 ## True while the use key's prompt (core/offers.gd) is offering a car.

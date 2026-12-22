@@ -81337,6 +81337,28 @@ through `Mods.refuse`) stands.
 
 **Not verified.** The PC's two passes (owed, Windows). The Mac's second run came within 96 us of the limit, nearly all of it the flush: if the PC or a slow disk goes over, the flush is the cost to look at (a flush every few lines, or none, would change what a crash loses: walaby's or Dave's call, not made here).
 
+## Iteration 891 (2026-12-22 14:48): the get-in hint goes the frame the car's offer wins (item 718, run 2)
+*Written by Claudia, on the Mac.*
+
+**What changed.** `core/hints.gd`: run 1 only kept the hint from *choosing* get-in while the offer said "Get in". At the
+handoff the hint could still pick it on a tick before the offer had looked (the offer looks every 0.1 s, the hint every 0.2 s),
+and once up it stayed until the next tick and then faded for 0.25 s. Now, every frame and not only on the tick, a get-in hint
+(`when: near_car`) that is up while the offer is a car is cleared, made transparent and hidden at once. And `near_car` is
+not offered to the hints on the tick the car comes into reach, only from the tick after, by which time the offer has looked.
+`--hints-break=both` still gives the old way. `tools/hints.gd`: a new check brings the car into reach at 12 phases of the
+hint's tick and looks at all 90 drawn frames after each. It counts a frame when the hint panel is visible with "get in" and
+the offer's prompt says "Get in" too. The hints other than get-in are held back during the loop, and their counts are put back after.
+
+**Verified.** Before the fix, the new check failed on the run-1 code: 104 frames with both prompts, 55 in one handoff.
+After it: 0 frames, `HINTS: PASS`, and `LOAD` PASS (`fixed=311`). Run on its own (a scratch sweep file
+with only that switch), `--hints-break=both` turns both item-718 checks red (904 frames, 85 in one handoff) and nothing else.
+`check.py --break=hints` (fists and both together) is FAIL (4).
+
+**Not verified.** Only headless, so no picture of the handoff. The look in a window and on a pad is unchecked. Getting into the car
+is still checked only in a window, as before.
+
+**Version** 0.1.825.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:50 when written, to Dave, on measuring the painted town: "if you need to test speed fly a helicopter thru it, seriously like this was already a test". Speed is judged by `--heliframes`, the same flight over the old street and the painted one, not by a camera standing still.

@@ -81,6 +81,31 @@ func run(m: Node) -> void:
 	await _wait(0.5)
 	await _picture("2_by_a_car")
 
+	# --- (item 718, run 2) the handoff, frame by frame: the car comes into reach at 12 phases of the hint's
+	# 0.2 s tick, and every drawn frame after it is looked at, not one sample a second later ---
+	var twice := 0
+	var worst := 0
+	var seen_before: Dictionary = Options.hints_seen.duplicate()
+	for id in all:                       # only the get-in hint may come: the rest keep their counts for the checks below
+		Options.hints_seen[id] = 99
+	for phase in 12:
+		me.global_position = car.global_position + Vector3(-9, 0.5, 0)
+		await _wait(0.6)                 # out of reach: the offer and the hint's situation end
+		Options.hints_seen.erase("base:get_in")
+		hints._quiet_until = 0.0
+		for f in phase:
+			await get_tree().process_frame
+		me.global_position = car.global_position + Vector3(-2.2, 0.5, 0)
+		var run := 0
+		for f in 90:
+			await get_tree().process_frame
+			if hints.visible and hints.modulate.a > 0.01 and hints.text.to_lower().contains("get in") and main.offers.prompt_text().contains("Get in"):
+				twice += 1
+				run += 1
+		worst = maxi(worst, run)
+	_say(twice == 0, "(item 718) the car brought into reach at 12 phases, 90 frames each: frames with both get-in prompts drawn: %d (most in one handoff: %d)" % [twice, worst])
+	Options.hints_seen = seen_before
+
 	# --- a hint goes when its situation does ---
 	me.global_position += Vector3(-20, 0, 0)
 	await _wait(0.5)
