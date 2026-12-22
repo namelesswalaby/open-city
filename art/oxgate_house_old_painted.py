@@ -312,7 +312,6 @@ def pumpkin(k, p, x, z, rad, high, far, hits):
             k.quad([pt(q, y, f) for q in j], u)
     if not far:
         k.box(x - 0.035, x + 0.035, high, high + 0.11, z - 0.035, z + 0.035, p["leaf"].uv(), "NSEWU")
-    hits.append(((x, high / 2, z), (rad * 1.7, high, rad * 1.7)))
 
 
 def outside(k, p, st, far, hits):
@@ -353,22 +352,22 @@ def outside(k, p, st, far, hits):
 
     # what is out, and what hangs out
     if who == "quilts":
-        k.box(1.5, 3.3, 0.40, 0.48, 0.03, 0.45, p["wood"].uv(), "SU" if far else "NSEWUD")
+        k.box(1.5, 3.3, 0.40, 0.48, 0.02, 0.30, p["wood"].uv(), "SU" if far else "NSEWUD")
         if not far:
             for x in (1.58, 3.18):
-                k.box(x, x + 0.08, 0.0, 0.40, 0.08, 0.40, p["wood"].uv(), "NSEW")
+                k.box(x, x + 0.08, 0.0, 0.40, 0.04, 0.28, p["wood"].uv(), "NSEW")
         for x0, top in ((1.6, 0.98), (2.45, 0.78)):
-            k.box(x0, x0 + 0.72, 0.48, top, 0.08, 0.42, p["stack"].uv(0, 0, 1.0, top - 0.48), "SU" if far else "SEWU")
-        hits.append(((2.4, 0.49, 0.24), (1.8, 0.98, 0.44)))
+            k.box(x0, x0 + 0.72, 0.48, top, 0.03, 0.29, p["stack"].uv(0, 0, 1.0, top - 0.48), "SU" if far else "SEWU")
+        hits.append(((2.4, 0.49, 0.16), (1.8, 0.98, 0.28)))
     elif who == "bait":
-        k.box(1.55, 2.55, 0.0, 0.60, 0.04, 0.50, p["cooler"].uv(), "SU" if far else "SEWU", uvs={"U": p["trim"].uv()})
-        k.box(2.70, 3.20, 0.0, 0.72, 0.05, 0.50, p["wood"].uv(), "SU" if far else "SEWU", uvs={"U": dark})
-        hits.append(((2.05, 0.30, 0.27), (1.0, 0.60, 0.46)))
-        hits.append(((2.95, 0.36, 0.27), (0.50, 0.72, 0.45)))
+        k.box(1.55, 2.55, 0.0, 0.60, 0.02, 0.30, p["cooler"].uv(), "SU" if far else "SEWU", uvs={"U": p["trim"].uv()})
+        k.box(2.70, 3.20, 0.0, 0.72, 0.02, 0.30, p["wood"].uv(), "SU" if far else "SEWU", uvs={"U": dark})
+        hits.append(((2.05, 0.30, 0.16), (1.0, 0.60, 0.28)))
+        hits.append(((2.95, 0.36, 0.16), (0.50, 0.72, 0.28)))
     else:
-        pumpkin(k, p, 1.35, 0.55, 0.52, 0.70, far, hits)
-        pumpkin(k, p, 2.45, 0.40, 0.36, 0.50, far, hits)
-        pumpkin(k, p, -3.45, 0.38, 0.32, 0.44, far, hits)
+        pumpkin(k, p, 1.35, 0.35, 0.29, 0.52, far, hits)
+        pumpkin(k, p, 2.45, 0.34, 0.26, 0.40, far, hits)
+        pumpkin(k, p, -3.45, 0.34, 0.26, 0.38, far, hits)
         if not far:
             pumpkin(k, p, 3.20, 0.34, 0.24, 0.32, far, hits)
 
