@@ -1,0 +1,17 @@
+{"size": [1024, 1600], "pieces": [
+{"name": "deck", "rect": [0, 8, 1024, 410], "wrap": true, "metres": [10.0, 4.0]},
+{"name": "underside", "rect": [0, 800, 1024, 160], "wrap": true, "metres": [10.0, 4.0]},
+{"name": "girder", "rect": [0, 1064, 1024, 47], "wrap": true, "metres": [10.0, 0.46]},
+{"name": "chord", "rect": [0, 1128, 1024, 25], "wrap": true, "metres": [10.0, 0.24]},
+{"name": "truss post", "rect": [8, 1288, 16, 264], "wrap": false, "metres": [0.2, 3.3]},
+{"name": "handrail", "rect": [0, 1240, 1024, 8], "wrap": true, "metres": [6.0, 0.12]},
+{"name": "rail bar", "rect": [0, 1264, 1024, 8], "wrap": true, "metres": [6.0, 0.12]},
+{"name": "clearance stripes", "rect": [0, 1176, 1024, 13], "wrap": true, "metres": [4.0, 0.16]},
+{"name": "ramp", "rect": [0, 440, 1024, 341], "wrap": true, "metres": [6.0, 2.0]},
+{"name": "landing", "rect": [72, 1288, 112, 235], "wrap": false, "metres": [2.0, 4.2]},
+{"name": "stair", "rect": [200, 1288, 389, 123], "wrap": false, "metres": [6.95, 2.2]},
+{"name": "slab edge", "rect": [0, 1208, 1024, 10], "wrap": true, "metres": [6.0, 0.26]},
+{"name": "column", "rect": [40, 1288, 16, 264], "wrap": false, "metres": [0.4, 6.6]},
+{"name": "pedestal", "rect": [0, 976, 1024, 72], "wrap": true, "metres": [4.0, 1.2]},
+{"name": "lamp", "rect": [608, 1288, 48, 32], "wrap": false, "metres": [1.0, 0.7]}
+]}
