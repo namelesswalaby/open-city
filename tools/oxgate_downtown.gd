@@ -10,7 +10,7 @@ extends "res://tools/oxgate_main.gd"
 ##   W6 a pickup drives every line a square lists ("drives"): in at a garage door, a yard's gate, a fire house's bays.
 ##     godot --headless --path . tools/oxgate_downtown.tscn -- --solo --map=base:region      (--piece=big, court or county for one of them)
 ## Ends with OXGATE_DOWNTOWN_WALK: PASS or FAIL. To see it fail: --break=shut (a pane across a front door, W1), --break=path (a
-## box on a front path, W2), --break=dark (one building's lit windows read as missing, W5), --break=post (a post in an alley, W4), --break=drive (a post at a drive's end, W6), --break=gone (a house read as missing, W0).
+## box on a front path, W2), --break=dark (one building's lit windows read as missing, W5), --break=post (a post in an alley, W4), --break=drive (a post at a drive's end, W6), --break=still (a drive with no length, W6), --break=gone (a house read as missing, W0).
 
 const NightGlass := preload("res://core/blocks/night_glass.gd")
 
@@ -30,9 +30,16 @@ func _drive(middle: Vector3, line: Array) -> Array:
 	var truck := BoxShape3D.new()
 	truck.size = Vector3(2.1, 1.4, 5.2)
 	var met: Array = []
+	var long := 0.0
+	for n in line.size() - 1:
+		long += Vector2(line[n][0], line[n][1]).distance_to(Vector2(line[n + 1][0], line[n + 1][1]))
+	if long < 4.0:
+		return ["nothing: the line is %.1f m long, and nobody drives it" % long]
 	for n in line.size() - 1:
 		var a := Vector3(line[n][0], 0, line[n][1])
 		var b := Vector3(line[n + 1][0], 0, line[n + 1][1])
+		if a.distance_to(b) < 0.1:
+			continue
 		var basis := Basis.looking_at((b - a).normalized())
 		var parts := ceili(a.distance_to(b) / 2.0)
 		for i in parts:
@@ -195,7 +202,7 @@ func run() -> void:
 				_block(Transform3D(Basis.IDENTITY, main.ground(middle + Vector3(drives[0][-1][0], 0, drives[0][-1][1])) + Vector3.UP), Vector3(3, 2, 0.3))
 				await get_tree().physics_frame
 				await get_tree().physics_frame
-			var met := _drive(middle, drives[n])
+			var met := _drive(middle, [drives[n][0], drives[n][0]] if broke == "still" and n == 0 else drives[n])
 			_say(met.is_empty(), "W6 %s: a pickup drives from %s to %s%s" % [nm, drives[n][0], drives[n][-1], "" if met.is_empty() else ": in it, %s" % "; ".join(met.slice(0, 3))])
 		for at: Vector3 in lanes:
 			var met := _drive(middle, [[signf(at.x) * 45.0, at.z], [-signf(at.x) * 32.0, at.z]])

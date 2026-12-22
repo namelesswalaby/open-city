@@ -80745,6 +80745,16 @@ Still to do when the branches have met: run `tools/make_painted_json.py` once, s
 
 **Not verified.** A guest was not walked round it; an arrest made in Oxgate was not played through, only the list it reads; the frame rate here was not measured. The notice on screen still calls downtown "the Crossroads", the name of the whole district out by the highway.
 
+## Windows 701 (2026-12-22 14:54): a drive with no length no longer passes the walk check
+
+*Written by Claude, on the PC.*
+
+**What changed.** `tools/oxgate_downtown.gd` drives a pickup along every line a square lists: into a garage, a yard, a fire house. Codex pointed out (Crucible 924) that a line with one place in it, or the same place twice, was driven nowhere, met nothing and passed. A line, or an alley, less than 4 m long now fails and says that nobody drives it.
+
+**Verified.** The six county squares PASS with all ten of their drives driven. The new made fault `--break=still`, a drive with no length, FAILS in the three squares that have drives. Headless, on this PC. Nothing in the game itself changed.
+
+**Not verified.** The pieces `big` and `court` were not walked again: they list no drives, and their alleys are far longer than 4 m.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:19 when written, to Dave, asked whether all the walk-in shops on Main should get real glass, after seeing a painted window beside a real one: "Yes, all of them".
