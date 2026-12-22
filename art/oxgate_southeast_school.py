@@ -223,7 +223,7 @@ def build():
 
     # --- the library's bay ---
     b.slab(RING, -1.6, 0.0, m["block"], solid=True)
-    b.slab(RING_IN, 0.0, 0.045, m["carpet"], solid=True)
+    b.slab(RING_IN, 0.0, 0.065, m["carpet"], solid=True)
     cx, cz = 15.0, 9.46
     small = [(cx + (x - cx) * 0.25, cz + (z - cz) * 0.25) for x, z in RING_EAVE]
     cap = [(cx + (x - cx) * 0.30, cz + (z - cz) * 0.30) for x, z in RING_EAVE]
@@ -331,7 +331,7 @@ def build():
         for x in (5.5, 12.0, 18.5):
             b.block((x, y + (3.72 if y < 1 else 3.32), -0.55), (2.4, 0.08, 0.5), "lamp", sides="nsewd")
     # the library
-    b.floor(10.75, 19.25, 1.2, EZ1 - T, 0.045, "carpet", thick=0.02, solid=False)
+    b.floor(10.75, 19.25, 1.2, EZ1 - T, 0.065, "carpet", thick=0.02, solid=False)
     b.block((13.1, 0.52, 6.2), (2.4, 1.04, 0.76), "wood", solid=True, pics=dict.fromkeys("ns", k["front"]))
     b.block((13.6, 1.22, 6.2), (0.45, 0.36, 0.3), "slate")
     for x in (12.1, 17.9):

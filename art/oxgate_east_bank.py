@@ -319,7 +319,7 @@ def build():
 
     # --- the stair, the dentist and the two lawyers ---
     z_top = SZ - F1 * RUN
-    b.floor(X0 + T, X1 - T, Z0 + T, Z1 - T, F1, "boards", holes=[(SX0 - 0.06, X1 - T, z_top, SZ)], thick=0.24, under="plaster", edge="walnut")
+    b.floor(X0 + T, X1 - T + 0.02, Z0 + T, Z1 - T, F1, "boards", holes=[(SX0 - 0.06, X1 - T + 0.02, z_top, SZ)], thick=0.24, under="plaster", edge="walnut")
     old.stair(b, "z", SZ, z_top, SX0, SX1, 0.04, F1, "boards")
     old.rail(b, (SX0 - 0.1, F1, z_top), (SX0 - 0.1, F1, SZ), "iron")
     old.rail(b, (SX0 - 0.1, F1, SZ + 0.06), (X1 - T, F1, SZ + 0.06), "iron")

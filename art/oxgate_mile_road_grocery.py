@@ -270,7 +270,7 @@ def build():
     b.rect("s", -17.3, -7.1, 6.93, 7.05, Z1 + 0.83, "ochre")
     for s in (1, -1):
         b.slope([(-12.2 + s * 5.3, 8.27, Z1 + 0.93), (-12.2 + s * 5.3, 8.27, Z1 - 0.43), (-12.2, 9.4, Z1 - 0.43), (-12.2, 9.4, Z1 + 0.93)], "green", edge="ochre", under="dark", thick=0.12, edges=(0, 1, 3))
-    for z, look in ((Z1 + 0.8, 1), (Z1 - 0.3, -1)):
+    for z, look in ((Z1 + 0.83, 1), (Z1 - 0.33, -1)):
         b.poly([(-17.1, 8.2, z), (-7.3, 8.2, z), (-12.2, 9.3, z)], "green", look=(0, 0, look))
     for z in (Z1 + 0.7, Z1 + 2.1):                                               # trolleys, in from the rain
         b.rail((-22.7, 0.0, z), (-18.1, 0.0, z), "steel", h=0.94, every=1.6)

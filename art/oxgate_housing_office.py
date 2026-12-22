@@ -283,7 +283,7 @@ def build():
     b.show("w", -0.6, 2.2, 1.0, 2.3, XM - 0.04, k["tools"])
 
     # --- the ground floor: the counter, the bench, the cabinets ---
-    b.floor(XM + T, X1 - T, Z0 + T, Z1 - T, F2, "oak", holes=[(SX, X1 - T, SZ0, SZ1)], thick=F2 - C1, under="plaster", edge="dark")
+    b.floor(XM + T, X1 - T + 0.02, Z0 + T, Z1 - T, F2, "oak", holes=[(SX, X1 - T + 0.02, SZ0, SZ1)], thick=F2 - C1, under="plaster", edge="dark")
     b.block((-1.0, 0.54, -0.6), (4.8, 1.0, 0.76), "wood", solid=True, pics={"s": k["counter"].uv(0, 0, 4.8, 1.0), "n": k["counter"].uv(0, 0, 4.8, 1.0)}, sides="nsew")
     b.block((-1.0, 1.07, -0.6), (4.92, 0.06, 0.88), "dark", sides="nseu")
     b.block((-1.0, 1.46, -0.6), (4.8, 0.72, 0.08), "copper", solid=True, pics={"s": k["counter"].uv(0, 1.06, 4.8, 1.78), "n": k["counter"].uv(0, 1.06, 4.8, 1.78)}, sides="nsewu")
