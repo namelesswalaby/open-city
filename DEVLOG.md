@@ -79701,6 +79701,20 @@ The limits are 16.7 ms and 4,150 draw calls. One block by day already takes 2,61
 
 **Not verified.** Whether anyone sees the missing shadows up close. The real cure is one plain mesh for a car seen from far off. That is in `core/`, the Mac's, and is asked for.
 
+## Windows 665 (2026-12-22 09:08): Main Street, Oxgate, from Twelfth down to Sixth
+
+*Written by Claude, on the PC.*
+
+**What changed.** On the branch `oxgate/town`, for walaby's order in the New Crucible (557). Six more blocks of Main stand west of the first: 46 shops on the north side, two apartment buildings and 16 big houses and duplexes facing Main on the south, 48 smaller homes on Cherry and Court Streets behind, alleys, garages, yards, and the Eleventh, Eighth and College Avenue lots. Each block is one file, `tools/oxgate_blocks/b<n>.py`, and `tools/make_oxgate_main.py` builds whatever files it finds. The shop names, road paint and shallower shops are built for every block too. A corner shop can now be built the other way round.
+
+**Verified.** `OXGATE_MAIN: PASS` for 14 squares, and its seven faults fail. `OXGATE_MAIN_WALK: PASS`: every shop that is not to let and every building of homes on all seven blocks is walked into, and a pickup goes down all 14 alleys. All eight of its faults fail. `OXGATE`, `OXGATEFOLK`, `OXGATE_REACTIONS`, `DISTRICTLOOK` and the six plan checks pass. Load check: fixed=311 roaming=77, no errors. Frame rate at 1920x1080 on the Windows PC, uncapped: 73 to 84 a second by day and 90 to 98 on a wet night, at three places on the street.
+
+**The walking check changed.** It takes the widest way in that has no step over 30 cm, where it took the widest, because on block 4 the widest was a low window. That is looser about where the way in is, and no looser about what counts as one. A shop to let must now be locked: stricter. A new check in the builder refuses two painted rectangles of one name in a square; two in the first car park left something behind in memory each time the game quit.
+
+**Falls short.** By day the two ends of the street take 6,353 and 6,296 draws, over the plan's limit of 4,150, and the middle 5,105. Half is parked cars (Windows 664).
+
+**Not verified.** A guest's view, how even the frame times are, a real player's body through the doors, and traffic on the new blocks' crossings. `OXGATE_SIGHTLINES` still fails on the same two dark fronts at the highway, Motors and Gully's.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, morning, to Dave, written here at 08:12, on **building all of Oxgate**. In the night he had asked: "what do you think, do you think you can handle this overnight so I can wake up to a built oxgate in eight hours?" Dave had it limited to the drawing and one block of Main, and the team stood still from 06:52. In the morning: "So it seems like you had time to finish oxgate like I said?", then: "So once again I asked for something and you did part of it and stopped instead of doing all of what I asked for". The limit is off: the whole town is built, one piece after another, on a branch ([the brief](docs/towns/oxgate_brief.md), "Building it"). Then, on usage doubled until January 3: "And now you have even fewer excuses", and "So it sounds like you need to go hard as a motherfucker" (written here at 08:15). So there is no token stop, the PC builds two pieces at once, and Mark and Gemini build for Oxgate as well. Then: "In another four hours, it will be 24 hours since I asked us to start on this and you still don't have a Vertical slice to show me", and "Get everybody working." (written here at 08:16). So the vertical slice comes before the rest of the town, with something he can play by noon.

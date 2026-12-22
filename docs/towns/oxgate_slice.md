@@ -171,6 +171,18 @@ Sixteen shops you can walk into, two alleys, parking at the kerb and behind, cro
 
 Different from the drawing: each alley is 3.8 m nearer the shops, because the city stands a street lamp where its mouth was.
 
+**Main from Twelfth Street down to Sixth**, blocks 2 to 7, on the branch `oxgate/town` (Windows 665). Each block's trees, yards, cars and homes are a file of its own, `tools/oxgate_blocks/b<n>.py`; `tools/make_oxgate_main.py` builds whatever files are there.
+
+![Block 2 from above, looking west](../../art/map/oxgate_main_2_above.png)
+![The Eleventh Street lot behind the apartment building](../../art/map/oxgate_main_2_lot.png)
+![On foot in block 3](../../art/map/oxgate_main_3_foot.png)
+![Blocks 4 and 5 from above](../../art/map/oxgate_main_4_above.png)
+![Block 6 from above, the students' shops on the right](../../art/map/oxgate_main_6_above.png)
+![On foot in block 6](../../art/map/oxgate_main_6_foot.png)
+![Where the building stops for now, at Sixth](../../art/map/oxgate_main_7_end.png)
+
+Stand-ins: the fourplexes are the big Victorian and brick houses, and the shops use the fronts the kit has.
+
 Not in it yet: each shop's own trim and door colours, hours, anyone serving, and the bus.
 
 ## What this changes from the drawings he signed
