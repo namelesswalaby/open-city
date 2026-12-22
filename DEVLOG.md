@@ -80145,6 +80145,34 @@ Version unchanged (checks and the record only, nothing in the game).
 - No pop at 60 m (matched pictures at 58 and 62 m on the PC), and a real steal through the door, host and guest. Both are as Iteration 809 left them.
 
 **Backlog.** Item 799 back to Codex. The pickup's far mesh is the next item.
+## Iteration 827 (2026-12-22 10:58): painted windows light at night, and a far version takes over (item 810)
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** A painted model (rule 5) has no glass part, so nothing lit its windows at night; and a `<name>_far` beside a model was never used. **Version** 0.1.785 (main stood at 0.1.784).
+
+- **`mods/base/painted.json`** (new, data; every mod's is read, a later one wins): per model, `lit` (the windows painted in its image as pixel rectangles, `share`, `lamp`, `power`) and `far_at`; and `far` defaults (`at` 160 m, `margin` 12 m). The hardware store (`kit_shopfront_wide_b_painted`, Tillman Hardware in the PC's look test) has its 8 windows listed (two upstairs, two in the door, the two display panes, the paint-and-nails shelves, the side window), share 0.6, far at 120 m.
+- **`core/blocks/night_glass.gd`**: `paint_windows(node, model)`. From the rectangles it makes a mask once per model (a quarter of the image, one channel: 64 kB for 512, each window its own number). The painted material gets a version of its own shader that reads the mask and adds lamplight to `EMISSION`, in the same pass, one material shared by every copy: no extra draw. Which windows are lit is an integer hash of the window's number and where the building stands (`NODE_POSITION_WORLD`), so no two buildings light the same, every machine (host or guest) lights the same ones, and nothing is kept per copy. They come on one by one as `oc_night` rises (none below 0.06) and go out the same way by morning. `window_lit()` is the same sums in GDScript, for the check.
+- **`core/block_scene.gd`**: each piece from a model file has its windows lit and, with `attach_far`, its `<name>_far` (if there is one) put inside it. Godot's visibility ranges do the switch: the near meshes end where the far ones begin (`far_at`), both fading across the same margin. Every mesh of both gets the same box (`custom_aabb`), because Godot measures the distance to a box's middle: one distance for both, so no gap and no flicker.
+- **`mods/base/models/oxgate_bank_tower_painted.glb`, `_far.glb`**: from the PC's `oxgate/look-test` (23cea5c97), unchanged, the one painted model with a far version, brought in for the check (PC lane's files; same blobs as that branch). `far_at` 200 m.
+- **`tools/painted_night.gd`**, the check `painted_night` in `tools/sweep.json`.
+
+**Verified** (Mark):
+
+- `python3 tools/check.py painted_night`: **PASS** in 3 s. Two hardware stores 300 m apart: 3 painted surfaces each, all wearing the one lit material; mask 128x128 holding all 8 windows. Lit by day (0) none, at first dusk (0.05) none, half dark [1, 3, 5, 7] and [6], full night [1, 3, 5, 7, 8] and [6, 7, 8]. The bank tower: 3 near meshes end and 1 far begins at 200 m, fading over 12 m, all with the same middle; from 0 to 600 m in half metres, 0 distances with nothing drawn, 48 with both (the fade).
+- Each fault alone FAILs (run through `check.py --from` with one break each): `--nightlit-break` (the windows ignore the night): "windows lit by day", "does not follow oc_night"; `--far-break` (no far version): "the bank tower's far version is not put in".
+- In a window (Metal, the same script with a frame drawn at full night looking at the store): no `SHADER ERROR`, so the shader compiles. That run then did not quit by itself (stopped at its 60 s limit); the sweep's run is headless.
+- `load` PASS (`LOAD fixed=311`), `painted` PASS, `blockscene` PASS.
+
+**Not verified.**
+
+- **The hardware store's far version**: there is no `kit_shopfront_wide_b_painted_far.glb` yet (the painter's `far_model` makes one; PC lane). The far switch is shown on the bank tower instead; the store stays near at every distance, which the check states.
+- **Placed in the city, host and guest**: no block uses a painted model yet, so nothing was seen live or from a guest. Both run the same `pieces_more`, and the lit choice depends only on world position, but that is unknown, not a pass. Owed with the first Oxgate block that places one.
+- **A far model's windows**: the far version is dark at night until its own sheet's windows are listed in `painted.json` (under `<name>_far`); at dusk a lit building will darken at its far distance.
+- **The kept city** (`core/baked.gd`) may not keep the visibility ranges or the lit material of a recorded copy: not checked.
+- How it looks (where the rectangles fall on the glass, the lamp's colour): a look is judged on the PC.
+
+**Backlog.** Item 810 to Codex. For the PC: `kit_shopfront_wide_b_painted_far`, and the far sheets' windows in `painted.json`.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
