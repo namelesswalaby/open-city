@@ -56,10 +56,16 @@ func setup(m: Node) -> void:
 	bar.back = Color.from_string(str(conf["bar_back"]), bar.back)
 	bar.get_parent().hide()
 	if float(conf["muffle_hz"]) > 0.0:
-		var low := AudioEffectLowPassFilter.new()
-		low.cutoff_hz = float(conf["muffle_hz"])
-		AudioServer.add_bus_effect(0, low)
-		_muffle = AudioServer.get_bus_effect_count(0) - 1
+		for e in AudioServer.get_bus_effect_count(0):
+			if AudioServer.get_bus_effect(0, e).has_meta("water_muffle"):
+				_muffle = e              # an earlier WaterView's (the scene was reloaded): reuse it
+		if _muffle < 0:
+			var low := AudioEffectLowPassFilter.new()
+			low.set_meta("water_muffle", true)
+			low.cutoff_hz = float(conf["muffle_hz"])
+			AudioServer.add_bus_effect(0, low)
+			_muffle = AudioServer.get_bus_effect_count(0) - 1
+		AudioServer.set_bus_effect_enabled(0, _muffle, false)
 		AudioServer.set_bus_effect_enabled(0, _muffle, false)
 
 

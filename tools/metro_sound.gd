@@ -28,7 +28,7 @@ const MetroSound := preload("res://core/metro_sound.gd")
 const NAME := "tool_line"
 const BOX_X := -300.0           # inside the box (x -420 to 80)
 const BOX_Z := -60.0
-const VERDICTS := 6
+const VERDICTS := 8
 const WATCH := 60.0
 
 var main: Node
@@ -59,6 +59,7 @@ func run(m: Node) -> void:
 	await _in_and_out()
 	await _near_far()
 	_squeal(conf)
+	_reload()
 	_finish()
 
 
@@ -285,6 +286,35 @@ func _until(done: Callable, most: float) -> void:
 	while t < most and not done.call():
 		await get_tree().physics_frame
 		t += 1.0 / 60.0
+
+
+## Leaving to the title reloads the scene: a second MetroSound and WaterView must take the
+## first's Tunnel bus and Master low-pass, not add their own (item 683).
+func _reload() -> void:
+	var buses := func() -> int:
+		var n := 0
+		for i in AudioServer.bus_count:
+			if AudioServer.get_bus_name(i).begins_with("Tunnel"):
+				n += 1
+		return n
+	var tun := func() -> int:
+		var t := AudioServer.get_bus_index("Tunnel")
+		return AudioServer.get_bus_effect_count(t) if t != -1 else -1
+	var b0: int = buses.call()
+	var t0: int = tun.call()
+	var m0 := AudioServer.get_bus_effect_count(0)
+	for k in 2:
+		var ms2: Node = preload("res://core/metro_sound.gd").new()
+		ms2.main = main
+		ms2._make_bus()
+		ms2.free()
+		var wv: Node = preload("res://core/water_view.gd").new()
+		wv.setup(main)
+		wv.free()
+	_verdict("reload tunnel", buses.call() == b0 and tun.call() == t0 and t0 == 2,
+		"%d Tunnel buses (was %d), %d effects on it (was %d, want 2)" % [buses.call(), b0, tun.call(), t0])
+	_verdict("reload muffle", AudioServer.get_bus_effect_count(0) == m0,
+		"%d effects on the Master after two reloads (was %d)" % [AudioServer.get_bus_effect_count(0), m0])
 
 
 func _verdict(what: String, ok: bool, text: String) -> void:

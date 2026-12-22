@@ -92,6 +92,11 @@ func _make_bus() -> void:
 	for b: String in WORLD_BUSES:
 		if AudioServer.get_bus_index(b) == -1:
 			return                          # (core/options.gd has not made them yet)
+	if AudioServer.get_bus_index("Tunnel") != -1:
+		# Left by an earlier MetroSound (leaving to the title reloads the scene): take it as it is.
+		tunnel = AudioServer.get_bus_index("Tunnel")
+		_route(false)
+		return
 	var conf := reverb_conf()
 	AudioServer.add_bus()
 	var i := AudioServer.bus_count - 1

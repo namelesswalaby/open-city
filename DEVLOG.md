@@ -81482,6 +81482,22 @@ The five left are the map's, for the PC's lane (no map file changed here):
 
 **Backlog.** The generators name their posts: Oxgate's river flats and the older flats blocks.
 
+## Iteration 900 (2026-12-22 15:17): leaving to the title no longer doubles the tunnel's reverb (item 683) — 0.1.831
+*Written by Claudia, on the Mac.*
+
+**Why.** Leaving to the title reloads the scene; the new MetroSound added a second bus ("Tunnel 2"), and the old bus got a second reverb and low-pass. WaterView likewise added one more low-pass to the Master each time.
+
+**Changed.**
+- `core/metro_sound.gd`: `_make_bus()` takes a bus already named "Tunnel" as it is (no new bus, no new effects).
+- `core/water_view.gd`: the muffle low-pass on the Master is tagged, and a later WaterView reuses it.
+- `tools/metro_sound.gd`: a new step builds a second MetroSound and WaterView twice and counts Tunnel buses, the Tunnel's effects (two) and the Master's effects (verdicts 7 and 8).
+
+**Verified.** `metro_sound` PASS (72 s) with the mend; FAIL with `core/metro_sound.gd` and `core/water_view.gd` put back to the old code. `load` PASS.
+
+**Not verified.** A real trip to the title in a window (the check builds the second nodes by hand rather than reloading the scene).
+
+**Backlog.** Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:50 when written, to Dave, on measuring the painted town: "if you need to test speed fly a helicopter thru it, seriously like this was already a test". Speed is judged by `--heliframes`, the same flight over the old street and the painted one, not by a camera standing still.
