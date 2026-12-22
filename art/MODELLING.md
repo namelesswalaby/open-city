@@ -39,6 +39,11 @@ with no window. Nothing else is needed: no add-ons, no manual steps.
 5. **Geometry for what a player touches, a painted image for what they only see** (walaby,
    2026-12-22: "if these are buildings we cant enter, what do we gain by making them out of
    geometery"; this replaces "no textures (yet)").
+   - **Detailed 3D is kept for physics objects** (walaby, the same day: "we can reference more detail in those
+     images than we can a bunch of expensive triangles. 3d objects like that should be reserved for physics
+     objects to keep the budget down"): cars, props you can knock over, throw, break or pick up, and people.
+     The scenery round them is simple shapes with painted detail. The look to match is the painted hardware
+     store, `oxgate/look-test`.
    - **Geometry**: the outline, whatever sticks out (cornice, awning, porch, sign box), the
      doorway, whatever a body bumps into, climbs or hides behind, and rooms you can walk into.
    - **Painted**: everything flat. Bricks, siding, upper windows and their frames, sills, trim,
