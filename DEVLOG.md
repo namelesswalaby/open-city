@@ -80587,6 +80587,18 @@ Tools only, so the game's version stays as it is. walaby, 2026-12-22, on the fou
 
 **Backlog.** Item 812 is done in code. Still to watch: the first BUILD and NIGHT runs' real times. The manager's sweep line could name the kind of run (a small `tools/manage.py` change).
 
+## Windows 669 (2026-12-22 11:55): a parked car is one piece from 30 m, not 60, and the pickup too
+
+*Written by Claude, on the PC.*
+
+**What changed.** On the branch `oxgate/town`, with main merged in. `tools/oxgate_where.gd`, new, hides one kind of thing at a time from one camera and says what each costs. On Main at noon, set the buildings aside, and parked cars were the dearest: 764 of 4,448 draws. The one-piece far car (item 799) was only the sedan's and only past 60 m. Now the pickup has it, and both take it past 30 m, everywhere in the game. To stand being seen that near, the piece keeps each part's own shine: before, paint and glass went dark at the swap.
+
+**Verified.** From 12 m over Main at x -7060 looking west, noon, 1920x1080: 4,448 draws before, 4,269 with the pickup, 3,947 from 30 m. Cars are 255 of them. `FARCAR: PASS` as host and as guest: lit, driven, moved or hurt, a car is whole again at once. `--farcar-break=keep` fails. The same street photographed with and without it, and the cars looked at side by side: the glass is a little darker, the rest matches.
+
+What casts the sun's shadows was counted too, 645 draws: buildings 427, cars 136, signs 32, trees 26, lamps 16. Bins, benches and hydrants together cast one.
+
+**Not verified.** Frame time: other copies ran beside this one, and it swung from 42 to 64 a second for the same view. The swap watched while walking up to a car. Night.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:19 when written, to Dave, asked whether all the walk-in shops on Main should get real glass, after seeing a painted window beside a real one: "Yes, all of them".

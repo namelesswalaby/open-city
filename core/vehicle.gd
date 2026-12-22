@@ -421,7 +421,7 @@ var _bumped_by := 0
 var _age := 0
 const SETTLE_STEPS := 60           # a car just put down is not hurt by landing: 30 was too few once a late touch was measured from LOOK_BACK steps (a saloon set down from 0.6 m took 2.2, pool P67)
 var _beam: SpotLight3D
-var far_car: RefCounted = null     # core/far_car.gd: a standing car past 60 m is one plain mesh (item 799); null for what it is not made for
+var far_car: RefCounted = null     # core/far_car.gd: a standing car past 30 m is one plain mesh (item 799); null for what it is not made for
 var lights_look: Node3D = null     # core/car_lights.gd: brake lights, headlight cones, wet paint (Windows 124)
 var _lamp_mats: Array = []
 var _lights_shown := false
