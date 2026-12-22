@@ -9,6 +9,7 @@
 {"name": "stack of cans", "rect": [568, 264, 54, 124], "wrap": false, "metres": [1.1, 2.55]},
 {"name": "box fan", "rect": [640, 264, 54, 124], "wrap": false, "metres": [1.1, 2.55]},
 {"name": "poster", "rect": [712, 264, 54, 124], "wrap": false, "metres": [1.1, 2.55]},
+{"name": "flat arch over an upper window", "rect": [736, 472, 62, 13], "wrap": false, "metres": [1.24, 0.25]},
 {"name": "stone window hood", "rect": [88, 560, 62, 17], "wrap": false, "metres": [1.24, 0.34]},
 {"name": "cornice brackets", "rect": [704, 536, 172, 36], "wrap": false, "metres": [3.6, 0.74]},
 {"name": "gutter board", "rect": [704, 592, 172, 14], "wrap": false, "metres": [3.6, 0.3]},

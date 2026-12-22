@@ -9,6 +9,7 @@
 {"name": "upstairs curtains", "rect": [568, 264, 54, 124], "wrap": false, "metres": [1.1, 2.55]},
 {"name": "upstairs cooler", "rect": [640, 264, 54, 124], "wrap": false, "metres": [1.1, 2.55]},
 {"name": "upstairs toothbrushes", "rect": [712, 264, 54, 124], "wrap": false, "metres": [1.1, 2.55]},
+{"name": "flat arch over an upper window", "rect": [8, 560, 62, 13], "wrap": false, "metres": [1.24, 0.25]},
 {"name": "stone window hood", "rect": [704, 552, 62, 17], "wrap": false, "metres": [1.24, 0.34]},
 {"name": "cornice brackets", "rect": [592, 496, 172, 36], "wrap": false, "metres": [3.6, 0.74]},
 {"name": "gutter board", "rect": [8, 592, 172, 14], "wrap": false, "metres": [3.6, 0.3]},
