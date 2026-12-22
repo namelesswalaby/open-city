@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
 [ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
 [ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
-[ext_resource type="PackedScene" path="res://mods/base/models/damhead_hillside_duplex_painted.glb" id="damhead_hillside_duplex_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/damhead_hillside_duplex_painted_b.glb" id="damhead_hillside_duplex_painted_b"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_backyard_c.glb" id="kit_backyard_c"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_bay_row_single_12_painted.glb" id="kit_bay_row_single_12_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/mill_glebe_duplex_painted.glb" id="mill_glebe_duplex_painted"]
@@ -16,7 +16,7 @@ title = "Station Street, Oxgate"
 ground_color = Color(0.36, 0.42, 0.27, 1)
 more = {"roads": false, "pavement_ring": false, "paint_reach": 50, "lamps": [[42.4, 40.0, 90], [42.4, 18.9, 90], [-40.0, -42.4, 180], [17.5, -42.4, 180], [6.0, 13.0, 90]], "scatter": [{"models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [7.0, 11.0], "kind": "tree", "count": 7, "area": [-46, -46, 46, 46], "gap": 9.0, "seed": 7265, "clear": [[38.0, -44.0, 44.0, 51.0], [-51.0, -44.0, 44.0, -38.0], [19.0, -27.0, 31.0, -3.0], [3.0, -5.0, 40.0, 31.0], [38.0, 7.0, 44.0, 15.0], [35.9, -40.0, 40.0, -26.7], [22.4, -40.0, 37.9, -36.1], [33.1, 42.7, 40.0, 45.9], [-38.9, -40.0, -35.7, -33.3], [-47.6, -40.0, -44.4, -33.3], [-19.3, -40.0, -14.1, -27.1], [-25.9, -40.0, -22.7, -35.7], [-31.9, -40.0, -28.7, -35.7], [2.7, -6.0, 40.1, 4.4], [2.7, 21.4, 40.1, 31.8], [18.9, -41.6, 41.4, -25.2], [15.9, 32.5, 37.0, 53.0], [-50.5, -37.2, -32.7, -22.0], [-36.0, -39.6, -18.6, -24.1], [-25.8, -25.8, -12.6, -15.6]]}], "paths": {"pavement": [[41.0, 0, 41.0], [41.0, 0, -41.0], [-41.0, 0, -41.0], [41.0, 0, -41.0]]}}
 metadata/_about = "A square of Oxgate's north side (docs/towns/oxgate_town.md). Written by tools/make_oxgate_north.py: do not edit by hand."
-metadata/ways_out = [["Drive34", 37.8, 55.6, 48.8, 55.6], ["Drive213", -52.9, -37.8, -52.9, -48.8], ["Drive214", -16.7, -37.8, -16.7, -48.8], ["CobblerYard", 35.0, 11.0, 52.0, 11.0]]
+metadata/ways_out = [["Drive47", 37.8, 55.6, 48.8, 55.6], ["Drive225", -52.9, -37.8, -52.9, -48.8], ["Drive226", -16.7, -37.8, -16.7, -48.8], ["CobblerYard", 35.0, 11.0, 52.0, 11.0]]
 
 [node name="Paint" type="Node3D" parent="."]
 
@@ -62,37 +62,37 @@ script = ExtResource("paint")
 size = Vector2(13.52, 1.86)
 color = Color(0.72, 0.7, 0.66, 1)
 
-[node name="Walk34a" type="Node3D" parent="Paint"]
+[node name="Walk47a" type="Node3D" parent="Paint"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36.55, 0, 44.3)
 script = ExtResource("paint")
 size = Vector2(4.9, 1.2)
 color = Color(0.72, 0.7, 0.66, 1)
 
-[node name="Walk213a" type="Node3D" parent="Paint"]
+[node name="Walk225a" type="Node3D" parent="Paint"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.27, 0, -36.65)
 script = ExtResource("paint")
 size = Vector2(1.2, 4.7)
 color = Color(0.72, 0.7, 0.66, 1)
 
-[node name="Walk213b" type="Node3D" parent="Paint"]
+[node name="Walk225b" type="Node3D" parent="Paint"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -45.97, 0, -36.65)
 script = ExtResource("paint")
 size = Vector2(1.2, 4.7)
 color = Color(0.72, 0.7, 0.66, 1)
 
-[node name="Drive214" type="Node3D" parent="Paint"]
+[node name="Drive226" type="Node3D" parent="Paint"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.73, 0, -33.55)
 script = ExtResource("paint")
 size = Vector2(3.2, 10.9)
 color = Color(0.56, 0.54, 0.48, 1)
 
-[node name="Walk214a" type="Node3D" parent="Paint"]
+[node name="Walk226a" type="Node3D" parent="Paint"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.28, 0, -37.85)
 script = ExtResource("paint")
 size = Vector2(1.2, 2.3)
 color = Color(0.72, 0.7, 0.66, 1)
 
-[node name="Walk214b" type="Node3D" parent="Paint"]
+[node name="Walk226b" type="Node3D" parent="Paint"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.28, 0, -37.85)
 script = ExtResource("paint")
 size = Vector2(1.2, 2.3)
@@ -114,25 +114,25 @@ metadata/pad = "cobbler"
 metadata/height = 9.3
 metadata/walk_in = true
 
-[node name="Home34" parent="Buildings" instance=ExtResource("oxgate_fourplex_painted")]
+[node name="Home47" parent="Buildings" instance=ExtResource("oxgate_fourplex_painted")]
 transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, 26.32, 0, 42.6)
-metadata/pad = "home34"
+metadata/pad = "home47"
 metadata/height = 9.9
 metadata/walk_in = true
 
-[node name="Home213" parent="Buildings" instance=ExtResource("mill_glebe_duplex_painted")]
+[node name="Home225" parent="Buildings" instance=ExtResource("mill_glebe_duplex_painted")]
 transform = Transform3D(-1.0, 0, 0.0, 0, 1, 0, 0.0, 0, -1.0, -41.62, 0, -29.54)
-metadata/pad = "home213"
+metadata/pad = "home225"
 metadata/height = 6.9
 metadata/walk_in = true
 
-[node name="Home214" parent="Buildings" instance=ExtResource("damhead_hillside_duplex_painted")]
+[node name="Home226" parent="Buildings" instance=ExtResource("damhead_hillside_duplex_painted_b")]
 transform = Transform3D(-1.0, 0, 0.0, 0, 1, 0, 0.0, 0, -1.0, -27.28, 0, -31.65)
-metadata/pad = "home214"
+metadata/pad = "home226"
 metadata/height = 7.7
 metadata/walk_in = true
 
-[node name="Home214Yard1" parent="Buildings" instance=ExtResource("kit_backyard_c")]
+[node name="Home226Yard1" parent="Buildings" instance=ExtResource("kit_backyard_c")]
 transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, 0.0, 0, 1.0, -19.24, 0, -20.82)
 metadata/pad = false
 

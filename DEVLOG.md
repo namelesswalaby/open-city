@@ -80667,6 +80667,26 @@ What casts the sun's shadows was counted too, 645 draws: buildings 427, cars 136
 **Backlog.** Mill Park and Mill School; the streets over the mile road; Back Lane, Elder Lane and North School; the old village market's lot; rows of five and the school flats, once they are painted. Station Street past the farm road, once there is a station.
 
 
+## Windows 700 (2026-12-22 15:57): Oxgate's north side has its park and its first school
+
+*Written by a builder for Claude, on the Mac.*
+
+**What changed.** On the branch `oxgate/north-side`. The fourth piece, over the mile road.
+
+- **Mill Park**: a ballfield with its backstop, stands, dugouts and scoreboard, a playground on sand, a shelter, two picnic tables, and a car park off the mile road. Paths go from the cars to both stands and to the playground and on to the school's yard.
+- **Mill School**: buses turn in off Plover Street and stop at the front door, teachers and parents park past them, and the yard is behind.
+- **Mill Street's north end and Plover Street**, round the two, with their homes and those on the mile road's north side: 22 squares.
+- **The old school on Mill Street** is flats now, south of the mile road, on a lot that waited. Like the others it takes the lot next door too.
+
+**Verified.** All four pieces: 95 squares, 713 homes in 340 houses and 6 blocks of flats, 408 marked bays, 340 drives, 747 models, 291,688 triangles in 2,360 surfaces (233,608 in 1,937 before). `OXGATE_NORTH: PASS`, `WAYS: PASS`. One change before the last, the path to the stands: the load check gave `LOAD fixed=311 roaming=77`, no errors, exit 0, and `OXGATE_NORTH_WALK` over 95 squares, the pavements at street height, had one failure: nobody had anywhere to walk in the ballfield's square.
+
+**Found on the way.** Four squares inside the park had nowhere for anybody to walk, as no street passes them. They walk the park's paths now, and there is a new one from the car park to both stands.
+
+**Not verified.** The path to the stands, which should mend that failure, has not been in the game: the walk and the load check are owed on this build, and `OXGATE_NORTH_WALK` has not passed on it. No picture from the game, no frame time or draws. Every run was headless, with traffic and walkers off in the walk. Whether a bus uses the school's loop: no bus line goes there. A guest.
+
+**Backlog.** The straight streets over the mile road; Back Lane, Elder Lane and North School; the old village market's lot; rows of five, once they are painted.
+
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:19 when written, to Dave, asked whether all the walk-in shops on Main should get real glass, after seeing a painted window beside a real one: "Yes, all of them".

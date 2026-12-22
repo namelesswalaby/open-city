@@ -4,7 +4,7 @@
 [ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
 [ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_bay_row_single_12_painted.glb" id="kit_bay_row_single_12_painted"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_garage_painted_c.glb" id="kit_garage_painted_c"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_garage_painted_b.glb" id="kit_garage_painted_b"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_garden_flats_b_painted.glb" id="kit_garden_flats_b_painted"]
 
 [node name="oxgate_north_79_69" type="Node3D"]
@@ -65,11 +65,11 @@ script = ExtResource("paint")
 size = Vector2(3.6, 2.6)
 color = Color(0.72, 0.7, 0.66, 1)
 
-[node name="Drive158" type="Node3D" parent="Paint"]
+[node name="Drive171" type="Node3D" parent="Paint"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48.95, 0, 28.67)
 script = ExtResource("paint")
 size = Vector2(2.11, 20.66)
-color = Color(0.56, 0.54, 0.48, 1)
+color = Color(0.72, 0.7, 0.66, 1)
 
 [node name="Buildings" type="Node3D" parent="."]
 
@@ -87,9 +87,9 @@ metadata/pad = "beamerflats"
 metadata/height = 11.9
 metadata/walk_in = true
 
-[node name="Home158Yard1" parent="Buildings" instance=ExtResource("kit_garage_painted_c")]
+[node name="Home171Yard1" parent="Buildings" instance=ExtResource("kit_garage_painted_b")]
 transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, 0.0, 0, 1.0, -49.49, 0, 14.59)
-metadata/pad = "home158yard1"
+metadata/pad = "home171yard1"
 metadata/height = 3.4
 metadata/walk_in = true
 

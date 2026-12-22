@@ -14,7 +14,7 @@ title = "Station Street, Oxgate"
 ground_color = Color(0.36, 0.42, 0.27, 1)
 more = {"roads": false, "pavement_ring": false, "paint_reach": 50, "lamps": [[42.4, 40.0, 90], [42.4, -1.9, 90]], "scatter": [{"models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [7.0, 11.0], "kind": "tree", "count": 11, "area": [-46, -46, 46, 46], "gap": 9.0, "seed": 7266, "clear": [[38.0, -51.0, 44.0, 51.0], [24.5, -47.0, 40.0, -41.8], [21.1, -10.9, 40.0, -5.7], [31.9, 3.5, 40.0, 6.7], [31.9, -5.2, 40.0, -2.0], [16.0, 20.2, 40.0, 25.4], [33.3, 28.1, 40.0, 31.3], [20.6, -8.1, 35.8, 9.7], [12.3, -13.2, 24.6, -3.3], [12.3, 1.4, 22.0, 10.0], [15.5, 25.5, 37.2, 35.7], [7.2, 17.9, 19.5, 27.8]]}], "paths": {"pavement": [[41.0, 0, 41.0], [41.0, 0, -41.0]]}}
 metadata/_about = "A square of Oxgate's north side (docs/towns/oxgate_town.md). Written by tools/make_oxgate_north.py: do not edit by hand."
-metadata/ways_out = [["Drive35", 37.8, -8.3, 48.8, -8.3], ["Drive36", 37.8, 22.8, 48.8, 22.8]]
+metadata/ways_out = [["Drive48", 37.8, -8.3, 48.8, -8.3], ["Drive49", 37.8, 22.8, 48.8, 22.8]]
 
 [node name="Paint" type="Node3D" parent="."]
 
@@ -24,37 +24,37 @@ script = ExtResource("paint")
 size = Vector2(4.0, 100.0)
 color = Color(0.553, 0.553, 0.533, 1)
 
-[node name="Drive34" type="Node3D" parent="Paint"]
+[node name="Drive47" type="Node3D" parent="Paint"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.25, 0, -44.45)
 script = ExtResource("paint")
 size = Vector2(13.5, 3.2)
-color = Color(0.72, 0.7, 0.66, 1)
+color = Color(0.56, 0.54, 0.48, 1)
 
-[node name="Drive35" type="Node3D" parent="Paint"]
+[node name="Drive48" type="Node3D" parent="Paint"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.54, 0, -8.27)
 script = ExtResource("paint")
 size = Vector2(16.91, 3.2)
-color = Color(0.56, 0.54, 0.48, 1)
+color = Color(0.72, 0.7, 0.66, 1)
 
-[node name="Walk35a" type="Node3D" parent="Paint"]
+[node name="Walk48a" type="Node3D" parent="Paint"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.95, 0, 5.13)
 script = ExtResource("paint")
 size = Vector2(6.1, 1.2)
 color = Color(0.72, 0.7, 0.66, 1)
 
-[node name="Walk35b" type="Node3D" parent="Paint"]
+[node name="Walk48b" type="Node3D" parent="Paint"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.95, 0, -3.57)
 script = ExtResource("paint")
 size = Vector2(6.1, 1.2)
 color = Color(0.72, 0.7, 0.66, 1)
 
-[node name="Drive36" type="Node3D" parent="Paint"]
+[node name="Drive49" type="Node3D" parent="Paint"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.0, 0, 22.82)
 script = ExtResource("paint")
 size = Vector2(22.0, 3.2)
 color = Color(0.56, 0.54, 0.48, 1)
 
-[node name="Walk36a" type="Node3D" parent="Paint"]
+[node name="Walk49a" type="Node3D" parent="Paint"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36.65, 0, 29.67)
 script = ExtResource("paint")
 size = Vector2(4.7, 1.2)
@@ -62,33 +62,33 @@ color = Color(0.72, 0.7, 0.66, 1)
 
 [node name="Buildings" type="Node3D" parent="."]
 
-[node name="Home35" parent="Buildings" instance=ExtResource("mill_glebe_duplex_painted_c")]
+[node name="Home48" parent="Buildings" instance=ExtResource("mill_glebe_duplex_painted_c")]
 transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, 28.14, 0, 0.78)
-metadata/pad = "home35"
+metadata/pad = "home48"
 metadata/height = 6.9
 metadata/walk_in = true
 
-[node name="Home35Yard1" parent="Buildings" instance=ExtResource("kit_garage_painted_c")]
+[node name="Home48Yard1" parent="Buildings" instance=ExtResource("kit_garage_painted_c")]
 transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, 18.34, 0, -8.27)
-metadata/pad = "home35yard1"
+metadata/pad = "home48yard1"
 metadata/height = 3.4
 metadata/walk_in = true
 
-[node name="Home35Yard2" parent="Buildings" instance=ExtResource("kit_shed_painted")]
+[node name="Home48Yard2" parent="Buildings" instance=ExtResource("kit_shed_painted")]
 transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, 16.95, 0, 5.72)
-metadata/pad = "home35yard2"
+metadata/pad = "home48yard2"
 metadata/height = 3.4
 metadata/walk_in = true
 
-[node name="Home36" parent="Buildings" instance=ExtResource("kit_shotgun_house_painted_b")]
+[node name="Home49" parent="Buildings" instance=ExtResource("kit_shotgun_house_painted_b")]
 transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, 25.95, 0, 30.62)
-metadata/pad = "home36"
+metadata/pad = "home49"
 metadata/height = 6.2
 metadata/walk_in = true
 
-[node name="Home36Yard1" parent="Buildings" instance=ExtResource("kit_garage_painted_c")]
+[node name="Home49Yard1" parent="Buildings" instance=ExtResource("kit_garage_painted_c")]
 transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, 13.25, 0, 22.82)
-metadata/pad = "home36yard1"
+metadata/pad = "home49yard1"
 metadata/height = 3.4
 metadata/walk_in = true
 
