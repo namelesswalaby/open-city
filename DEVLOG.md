@@ -80227,6 +80227,42 @@ Version 0.1.787. Codex (row 711) found that `tools/painted.gd` passed wrong 512 
 
 **Backlog.** Item 809 stays open: the real block, guest and returns need the model imported first (`mods/base/models/kit_shopfront_wide_b_painted.glb.import` committed, or Mark importing this slot's checkout). Then the anisotropy picture, for the PC.
 
+## Iteration 831 (2026-12-22 11:12): the sweep runs the core set and what a build changed, and the whole list at night (item 812)
+*Written by Claudia, on the Mac.*
+
+Tools only, so the game's version stays as it is. walaby, 2026-12-22, on the four ideas for the tests: "I love innovation. go ahead". Before this, every build ran all 538 checks, about four hours, and a newer build waited behind the whole list.
+
+**What changed.**
+- `tools/sweep.py`: a new build gets a **BUILD run**. It runs the 40 core checks, plus the checks that guard the files changed since the last build swept. That last swept build is counted from, so builds the sweep skipped are still covered. What a check guards is worked out from what its tool names:
+  - a script check: its file;
+  - a Godot check: the `res://` files that `core/main.gd` loads in its switch's block;
+  - the files that tool names, and one step further through a `tools/` scene or script;
+  - the game script and data folder named like the check (`traffic`: `core/traffic.gd`, `mods/base/traffic/`).
+  
+  Names that are too broad are left out: `core/main.gd`, the whole base mod and `tools/sweep.json` (the core set covers those). A check whose own entry in `sweep.json` changed also runs.
+- `tools/sweep.json`: a short hand list, `"guards"` (glob to checks), for cases where the tools do not say enough: the signs' street file, models and Blender scripts go to `signs`; `core/title*.gd` goes to the title checks; `sweep.json` itself goes to the sweep's own selftests. There is also a new check, `sweep_match`: the selftest, broken with `OC_SWEEP_BREAK=match` (no file matches any check).
+- **The NIGHT run.** From 01:00, once a night, the whole list runs on the newest build (`night_step`). It gives way to any newer build. The checks still running are stopped, the build's run goes first, and then the night's list carries on with only the checks it has left (`.test/sweep/night.json` keeps them). It runs only when no build is waiting.
+- **Results say what kind of run they are.** `show` prints `BUILD run: the core set and N checks this build's change asks for (since X)`, or `NIGHT run: the whole list`, or `FULL run`. When a build run skips a check, that check keeps its last red, however old. It keeps its last green only if that run was in the last 24 hours, and the line says `carried from <commit>, run <time>`. Otherwise it is `NOT RUN`, which is never counted green or red (a new `not_run` list in the result). Carried verdicts do not count as runs for the rerun history or the order of the checks.
+- `sweep.py pick [<from> [<to>]]` lists the checks a change asks for, and why, without running them. `run --build` runs a commit as a build run.
+
+**Verified.**
+- `sweep_selftest`, `sweep_match`, `sweep_order`, `sweep_program`: PASS, 21 s each. New controls in the selftest:
+  - A signs-only build (`mods/base/street/sign.json`, or `mods/base/models/sign.glb`) runs the core set and `signs`, and fewer than half the list.
+  - A build that changes `core/figure.gd` runs the core set and the people's checks: `wardrobe`, `clothes`, `hours_people`, `weathers_people`, `brawl` and `sitpeople` among the 32 picked.
+  - A DEVLOG-only build runs the core set alone.
+  - In a build run with the checkout and runner stood in, a recent green is carried, a 30-hour-old green is NOT RUN, and a 30-hour-old red is carried red.
+  - The night's list does not start before 01:00. Stopped after 5 checks by a newer build, it writes no result and keeps the 5. It then finishes the other 533, with no repeats, as kind `night` with nothing NOT RUN, and it runs once a night.
+- `python3 tools/check.py sweep_match --break=sweep_match`: **FAIL**, on "a build that changes only signs runs the core set and the signs' check, not the whole list (40 of 538)" and the figure's line. The check can fail.
+- `sweepaudit_selftest`, `manage_selftest`, `manage_reds`, `checksh`: PASS. These read the sweep's results and list.
+- `sweep.py pick` over the last 11 builds picked 42 to 118 checks, against 538 for the whole list. Most builds picked 42 to 54. Iteration 820, which changed `core/block_scene.gd` (every block loads it), picked 118.
+
+**Not verified (unknown, not a pass).**
+- **The half hour itself.** This slot cannot read the main folder's saved sweep times. With each check's time limit as its length on 8 cores (an upper bound), the whole list comes to 595 min and the builds above 56 to 120 min. The whole list really takes about four hours, about 0.4 of its bound, which puts a build run at roughly 25 to 50 min. That is an estimate, not a measurement. The first real build runs will say.
+- No real sweep has been run with this change (the loop runs in the main folder). The loop restarts itself when `tools/sweep.py` changes on origin, so the next build pushed gets the first BUILD run.
+- `tools/manage.py` still prints "N of M passing" for a build run, with NOT RUN checks counted in M, and does not name the kind of run. It is outside this item's files.
+
+**Backlog.** Item 812 is done in code. Still to watch: the first BUILD and NIGHT runs' real times. The manager's sweep line could name the kind of run (a small `tools/manage.py` change).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:11 when written, to Dave, on windows: "before we get too far, how much does it cost to make the glass parts of the window transparent so we can actually see inside", then "yeah we can approach second floors on a case by case basis". One shop is being made as a sample, to be measured before the rest.
