@@ -30,7 +30,7 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 - PC · Claude · Oxgate, the whole town, on the branch `oxgate/town` · the map, blocks, models, `art/` and the `tools/make_*` and `tools/plan_oxgate_*` for Oxgate's squares ; Main Street first, east of x -8000 · since 2026-12-22 08:12
 - PC 2 · Claude (Fable), a second chat walaby opens · Oxgate's river at Main: the gorge, the bridge, the park, then the newer bridge and the ring river, on the branch `oxgate/river` in a checkout of its own · the ground, water and bridges west of x -8000 at Main, and their squares; not Main Street · since 2026-12-22 09:11
-- Sherry · three Antigravity builders (Gemini; the two Claude ones are out of quota until 14:03) · Oxgate's missing models, on `oxgate/models`, `oxgate/homes` and `oxgate/models-*` · `art/`, `mods/base/models/` on those branches only · since 2026-12-22 09:11
+- Sherry · two Gemini builders and five Claude ones of Dave's · Oxgate's missing models, on `oxgate/models`, `oxgate/homes`, `oxgate/models-*`, `oxgate/claude-*` and `oxgate/look-test` · `art/`, `mods/base/models/` on those branches only · since 2026-12-22 09:11
 - Sherry · ChatGPT, a new chat walaby opens (Playground) · the playground of loose steel, track and concrete for Oxgate's unbuilt theme park (walaby, 2026-12-22: "aspiring players could make the area like a giant playground for physics fun"; to ChatGPT for it: "Yes, playground") · a test place, scripts and data of its own on the branch `oxgate/playground`; no map, no city block · since 2026-12-22 09:13
 
 

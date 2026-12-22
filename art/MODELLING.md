@@ -36,8 +36,20 @@ with no window. Nothing else is needed: no add-ons, no manual steps.
 4. **Colour by role.** Materials are named for what they are ("skin", "shirt", "paint",
    "glass"), not for a colour. The game recolours roles per object, so one model is many
    people or many cars.
-5. **Flat shaded, no textures (yet), small polygons.** The old-console look snaps corners;
-   it needs corners to snap. One huge flat face does not wobble, it swings.
+5. **Geometry for what a player touches, a painted image for what they only see** (walaby,
+   2026-12-22: "if these are buildings we cant enter, what do we gain by making them out of
+   geometery"; this replaces "no textures (yet)").
+   - **Geometry**: the outline, whatever sticks out (cornice, awning, porch, sign box), the
+     doorway, whatever a body bumps into, climbs or hides behind, and rooms you can walk into.
+   - **Painted**: everything flat. Bricks, siding, upper windows and their frames, sills, trim,
+     stains, sun fading, grime at the ground, lettering, road paint.
+   - **A building or floor nobody can get into is a plain shape with painted walls.** That holds
+     for the upper floors of a building whose ground floor is the only one open.
+   - One image a building, small (512 across, 1024 for a big one), painted by our own script. No
+     photographs and nothing from another game. Each colour kept as its own material is a surface
+     of its own, and each surface is a draw, so one image takes the place of many.
+   - Keep a separate role only where the game recolours, lights or breaks that part (rule 4).
+   - Small polygons still matter where a big flat face would swing instead of snap.
 6. **A model of only boxes has no far level unless it is given one** (Windows 129). Godot's
    importer thins a mesh by merging corners whose normals are within 60 degrees, and a box's
    edges are 90, so it cannot thin one. Either set that mesh's `lods/normal_merge_angle` to 91 in
@@ -55,6 +67,9 @@ with no window. Nothing else is needed: no add-ons, no manual steps.
 | Car | 600-1000 | 1012 (sedan, second pass), 884 (pickup), 984 (van). Raised from 300-600: the car is what you look at most, and only a few dozen are ever in view. |
 | Street prop | 20-120 | 64 to 94 used (trees, lamp posts) |
 | Furniture | 50-230 | 60 (bunk) to 228 (stocked shop shelving); most about 100. A room holds a dozen, a big shop forty. |
+| Building nobody can enter | up to 300 | 1 or 2 surfaces, one painted image. First numbers (2026-12-22), to be set by the look test on `oxgate/look-test`. |
+| Building with rooms you walk into | up to 2,500 for a shop, 8,000 for a big one | Rooms counted. Outside painted; 4 surfaces or fewer. |
+| Any building, far away | up to 400 | Its `_far` model: 1 surface. Every building over 1,000 triangles has one. |
 | Light aircraft | 600-900 | 696 (plane), in eleven parts. A guess at a range from one model. |
 
 ## Helpers (`art/lib/oc_build.py`)
