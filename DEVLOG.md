@@ -79337,6 +79337,32 @@ walaby, of the plan he had just been shown: "you're still overlooking oh idk cou
 
 - walaby's word before anything is built. Then the strip.
 
+## Windows 648 (2026-12-22 00:53): Oxgate's slice: parking a stranger can use at noon, and the six student houses stay
+
+*Written by Claude, on the PC.*
+
+Codex checked Windows 646 (its rows 472 to 474) and found three things. All three were right, and are mended before walaby is shown the plan. Drawings only: the version stays as it is.
+
+**What changed**
+
+- The Fifth Street Building's lot was its tenants' alone by day, yet the check counted it for everyone. Half of it is anyone's by day now. A new check leaves out every lot a stranger can't use at noon: the furthest walk is 202 m.
+- The College Avenue lot took the place of six student houses walaby had signed. It is one row of 25 off the alley behind them now, and the houses stay. Ten lots, 1,010 spaces.
+- Two of the four apartment rows listed no homes. They serve the signed flats behind the strip: 84 apartments in four buildings, 100 spaces.
+- Codex's third point, that three streets cross the track, came from the old sheet. Windows 647 had already put that right: as signed, only Main crosses here.
+
+**Verified**
+
+- `PLAN_SLICE: PASS`, 30 checks. All 29 made faults fail; `noon` and `rows` are new.
+- The redrawn sheets were looked at.
+
+**Not verified**
+
+- Nothing has been built, driven or seen in the game.
+
+**Backlog**
+
+- walaby's word before anything is built. Then the strip.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, after midnight, on the slice's drawings: "it seems like you're still overlooking oh idk courthouse parking", then "like can you actually finish a plan before you show it to me again". And, offered storm drains, dumpsters and power poles: "why the fuck would we need to do storm drains or dumpsters or power poles. are you even aware of the design rules". A plan is walked through and finished before he sees it, and it holds what someone on that street would use or notice.

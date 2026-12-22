@@ -33,24 +33,24 @@ Five lanes with a flush turning lane, lights hung over the road, Oxgate Motors a
 
 ![The parking lots from above](../../art/map/oxgate_slice_lots.png)
 
-Ten lots, 1,077 spaces, each entered from a side street. None is on Main and none faces the green, as he signed downtown. No shop door is more than 202 m on foot from one, and every place that draws a crowd has its own.
+Ten lots, 1,010 spaces, each entered from a side street. None is on Main and none faces the green, as he signed downtown. No open door is more than 202 m on foot at noon from a space a stranger may take, not counting the grocery's own lot or the county's, and every place that draws a crowd has its own.
 
 | Lot | Spaces | Accessible | Who parks there | |
 |---|---|---|---|---|
 | Second Street | 92 | 4 | anyone; the theatre's crowd at night | signed |
 | Market | 92 | 4 | anyone; wedding guests at Mendez Hall | signed |
-| Fifth Street Building | 92 | 4 | its tenants by day, anyone after six | signed |
+| Fifth Street Building | 92 | 4 | half its tenants' by day, half anyone's; all anyone's after six | signed |
 | County | 92 | 4 | jurors, court staff, jail visitors; the church on Sundays | signed |
 | Arena | 320 | 8 | a game or a concert; empty otherwise | signed |
 | Mill Street | 84 | 4 | anyone; shift change at Beepis | signed, 8 m shorter |
 | Grocery | 29 | 2 | the grocery's customers | signed, 8 m shorter |
-| College Avenue | 92 | 4 | anyone; students, mostly | new |
-| Eighth Street | 92 | 4 | students, and their visitors | new |
+| College Avenue | 25 | 1 | anyone; students, mostly. One row off the alley, behind the student houses | new |
+| Eighth Street | 92 | 4 | anyone; students, and their visitors | new |
 | Eleventh Street | 92 | 4 | the shops at the highway end | new |
 
-- **Apartments** have a row of 25 spaces each off the alley, 100 in all. The big old houses have their carriage houses; the duplexes and fourplexes have spaces off the alley.
+- **Apartments** have a row of 25 spaces each off the alley: 100 in all, for 84 apartments in four buildings. Two face Main; the other two are the flats he signed behind the strip. The big old houses have their carriage houses; the duplexes and fourplexes have spaces off the alley.
 - **By the highway**, the strip's own lots are in the game now.
-- **Cars**: at most 151 stand in the ten lots, so they look used without filling up. More would slow the game.
+- **Cars**: at most 141 stand in the ten lots, so they look used without filling up. More would slow the game.
 - The lamps are already made. Accessible spaces follow the [2010 ADA Standards](https://archive.ada.gov/regs2010/2010ADAStandards/2010ADAStandards.pdf), table 208.2.
 
 **The courthouse.** walaby, 2026-12-22: "you're still overlooking oh idk courthouse parking".
@@ -160,7 +160,7 @@ Everything else on the street exists: the theatre, the ten-floor bank, Beepis's 
 - **The north side facing the courthouse** has one office block where the signed drawing has small shops. Bramwell Feed & Seed and Flags & Trophies went to make room; the farm co-op's store off Market Road already sells feed.
 - **The back streets' shops** are counted and sized as the models allow: 47 where the drawing had about 45, three to a side facing the green.
 - **Seven houses built this month at the west edge** move over the river. The signed plan runs Main through where they stand.
-- **Three parking lots are new.** The one at College Avenue takes the place of six houses let to students; the other two are on land no drawing covered.
+- **Three parking lots are new.** The one at College Avenue is a single row behind the six student houses he signed, which stay; the other two are on land no drawing covered.
 - **Two signed lots by the railroad are 8 m shorter.** The railroad has moved since that drawing, and one lot ran onto it.
 - **Three blocks of homes** south of Main, between the big old houses and the highway, were on no drawing. So was the yard by the railroad with the signal tower.
 - **The riverside park is low**, by the water. The signed one was level with Water Street.
@@ -173,7 +173,7 @@ Everything else on the street exists: the theatre, the ten-floor bank, Beepis's 
 - Whether the shutters and shopkeepers of today's shops work on these buildings without changes.
 - The lift. The game has one that carries people, at the South Ditch station, on a timetable. This one is 26 m, taller than that, and has not been tried.
 - The duplex was made for a newer town. Whether it looks right among old houses has to be seen.
-- What the parked cars in the lots cost to draw. Nor whether 1,077 spaces is the right number for this many shops: it was set by the walk, not by counting customers.
+- What the parked cars in the lots cost to draw. Nor whether 1,010 spaces is the right number for this many shops: it was set by the walk, not by counting customers.
 - Cars stopping for a train is new to the game's traffic. So is a train on open ground that players can walk onto: the metro runs on its own track.
 - The clearances for hydrants, bus stops and crossings are this plan's, not read from a code.
 - The names are proposals.
