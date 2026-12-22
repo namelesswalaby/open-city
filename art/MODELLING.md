@@ -45,8 +45,10 @@ with no window. Nothing else is needed: no add-ons, no manual steps.
      stains, sun fading, grime at the ground, lettering, road paint.
    - **A building or floor nobody can get into is a plain shape with painted walls.** That holds
      for the upper floors of a building whose ground floor is the only one open.
-   - One image a building, small (512 across, 1024 for a big one), painted by our own script. No
-     photographs and nothing from another game. Each colour kept as its own material is a surface
+   - The image is small (512 across, 1024 for a big one) and painted by our own script; a street of
+     shops can share one of 2048. Share walls, never signs or stains: a kit piece leaves its sign
+     blank for each shop's own. Paint shade and grime, never sunlight: our sun is real. No
+     photographs and no picture from another game. Each colour kept as its own material is a surface
      of its own, and each surface is a draw, so one image takes the place of many.
    - Keep a separate role only where the game recolours, lights or breaks that part (rule 4).
    - Small polygons still matter where a big flat face would swing instead of snap.
@@ -67,9 +69,9 @@ with no window. Nothing else is needed: no add-ons, no manual steps.
 | Car | 600-1000 | 1012 (sedan, second pass), 884 (pickup), 984 (van). Raised from 300-600: the car is what you look at most, and only a few dozen are ever in view. |
 | Street prop | 20-120 | 64 to 94 used (trees, lamp posts) |
 | Furniture | 50-230 | 60 (bunk) to 228 (stocked shop shelving); most about 100. A room holds a dozen, a big shop forty. |
-| Building nobody can enter | up to 300 | 1 or 2 surfaces, one painted image. First numbers (2026-12-22), to be set by the look test on `oxgate/look-test`. |
-| Building with rooms you walk into | up to 2,500 for a shop, 8,000 for a big one | Rooms counted. Outside painted; 4 surfaces or fewer. |
-| Any building, far away | up to 400 | Its `_far` model: 1 surface. Every building over 1,000 triangles has one. |
+| Building nobody can enter | up to 500, a tower 1,000 | 1 or 2 surfaces. Rows for buildings: second numbers, 2026-12-22, from [painted buildings](../docs/lessons/painted_buildings.md); the frame measurement still to come may move them. |
+| Building with rooms you walk into | up to 2,500 for a shop, 8,000 for a big one, rooms counted | Outside 2 surfaces; inside up to 4, as its own node, so the street can hide it past about 40 m. |
+| Any building, far away | 12 to 60; a whole block merged into one, 2,500 | 1 surface. Every building over 1,000 triangles or 2 surfaces has one, built by the same script. |
 | Light aircraft | 600-900 | 696 (plane), in eleven parts. A guess at a range from one model. |
 
 ## Helpers (`art/lib/oc_build.py`)
