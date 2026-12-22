@@ -577,6 +577,24 @@ def scene(r, what, x0, y0, x1, y1, wall="#4c3a2a", glow="#8a6238", shade="#2f4d4
         r.fill("#2f4a2c", r.box(px - 0.012, bed + 0.25, px + 0.012, bed + 1.25))
         r.fill("#e4dcc6", r.poly([(px - 0.15, bed + 0.28), (px + 0.15, bed + 0.28), (px + 0.10, bed), (px - 0.10, bed)]))
         r.fill("#8d7a5c", r.box(x0, y0, x1, bed))
+    elif what == "racks":                                    # 1950s: tube lights over a pale room, low steel racks end on
+        r.fill(mix(wall, "#cfd3bb", 0.45), m)
+        r.shade(m * ramp(t, 0.80, 1.0), "#1c1712", 0.35)
+        for k in range(3):                                   # the lights, one behind the other
+            y, a = y0 + h * (0.93 - 0.075 * k), w * (0.10 + 0.07 * k)
+            r.light(r.box(x0, y - 0.22, x1, y + 0.10, soft=0.2), "#eaf0d8", 0.22)
+            r.fill("#f6f4de", r.box(x0 + a, y - 0.018, x1 - a, y + 0.018))
+        if w > 1.6:                                          # a round clock
+            cx = x0 + w * 0.17
+            r.fill("#2d3334", r.oval(cx, y0 + h * 0.64, 0.17, 0.17))
+            r.fill("#efead8", r.oval(cx, y0 + h * 0.64, 0.145, 0.145))
+            r.fill("#2d3334", r.line(cx, y0 + h * 0.64, cx + 0.03, y0 + h * 0.64 + 0.09, 0.02) + r.line(cx, y0 + h * 0.64, cx - 0.09, y0 + h * 0.64 - 0.03, 0.014))
+        for row, (base, dim) in enumerate(((0.36, 0.45), (0.21, 0.20), (0.05, 0.0))):
+            y = y0 + h * base
+            r.fill(mix(shade, "#000000", dim), r.box(x0, y0, x1, y + 0.03))
+            goods(r, y + 0.03, x0 + 0.05, x1 - 0.05, wall, MUTED + ("#c9523a", "#d9b24a", "#5f938f"), 0.10, 0.26, thin=(0.10, 0.24), fade=dim * 0.8)
+            r.light(r.box(x0, y + 0.01, x1, y + 0.03), "#ffffff", 0.4)
+        r.shade(m * (1 - ramp(t, 0.0, 0.22)), "#1c1712", 0.35)
     elif what == "kraft":                                    # to let: brown paper, taped, a hand's width short at the top
         r.fill("#2a2623", m)
         y = y1 - 0.24
