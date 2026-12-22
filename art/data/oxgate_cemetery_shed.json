@@ -1,0 +1,79 @@
+{
+  "model": "oxgate_cemetery_shed",
+  "file": "mods/base/models/oxgate_cemetery_shed.glb",
+  "bytes": 104796,
+  "blender": "5.3.0",
+  "built": "2026-12-22",
+  "build_seconds": 0.08,
+  "triangles": 1724,
+  "size_m": [
+    10.55,
+    9.65,
+    5.31
+  ],
+  "roles": [
+    "brick_red",
+    "bulb_warm",
+    "concrete",
+    "glass",
+    "gravel_grey",
+    "limestone",
+    "mower_green",
+    "siding_olive",
+    "sign_panel",
+    "slate_roof",
+    "soil_dark",
+    "timber",
+    "tin_galv",
+    "trim_green",
+    "wheel_dark",
+    "wood_dark"
+  ],
+  "notes": "Oxgate municipal cemetery sexton's and groundskeeping tool shed (oxgate_cemetery_shed, asymmetrical 10.6 x 9.2 m footprint inside 12 x 12 m site, +Z cemetery loop front): olive clapboard tool house on a limestone base skirt under a dark-slate gable roof with off-center red-brick stovepipe chimney, swung-open double mower doors (+Z), blank grounds sign_panel, sexton's workbench, shovel rack, commercial walk-behind turf mower, and open rear walk-through door, joined to a lower open-sided east timber lean-to under a galvanized tin roof sheltering topsoil and gravel backfill bins, spare limestone curbstones, and a green wheelbarrow. Step-free walkable floor throughout. Solid collider: solid-colonly.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_cemetery_shed",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1124,
+      "roles": [
+        "limestone",
+        "concrete",
+        "timber",
+        "siding_olive",
+        "glass",
+        "trim_green",
+        "wheel_dark",
+        "sign_panel",
+        "slate_roof",
+        "brick_red",
+        "tin_galv",
+        "wood_dark",
+        "soil_dark",
+        "gravel_grey",
+        "mower_green",
+        "bulb_warm"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 600,
+      "roles": [
+        "siding_olive"
+      ]
+    }
+  ]
+}
