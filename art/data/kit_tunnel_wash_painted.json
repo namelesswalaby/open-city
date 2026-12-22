@@ -1,0 +1,35 @@
+{
+  "bytes": 368176,
+  "triangles_drawn": 640,
+  "surfaces_drawn": 2,
+  "triangles_solid": 648,
+  "vertices_drawn": 1280,
+  "images": [
+    {
+      "size": [
+        1024,
+        1024
+      ],
+      "png_bytes": 275117,
+      "video_memory_rgba8_kb": 5461,
+      "video_memory_bc1_kb": 683
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "kit_tunnel_wash_painted",
+  "file": "mods/base/models/kit_tunnel_wash_painted.glb",
+  "blender": "5.3.0",
+  "notes": "The painted tunnel car wash. The sign band is blank. One role, `painted`, in its own colours: not for a block to tint. The rooms are a part of their own, `inside`. Same solid shape as kit_tunnel_wash."
+}
