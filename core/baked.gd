@@ -58,7 +58,15 @@ const FORM := 8                    # (1: the ways' mesh as arrays, which drift; 
 const SHAPERS := ["res://core/ways.gd", "res://core/junctions.gd", "res://core/map_builder.gd", "res://core/building_detail.gd",
 	"res://core/block_scene.gd", "res://core/land.gd", "res://core/earthworks.gd", "res://core/look.gd", "res://core/street_piece.gd", "res://core/square.gd",
 	"res://core/city_shape.gd", "res://core/baked.gd", "res://core/batch.gd", "res://core/shopfront.gd"]   # (not core/city.gd since item 392: what it shaped is in city_shape.gd)
-const MAP_PLACES := ["grid", "roads", "main_roads", "waters", "rivers", "canals", "ways", "heights", "spawn", "extent"]
+## (Item 811: "legend" and "cells", which block stands where, are read by the squares' own parts too:
+## each stamps its own and its eight neighbours' blocks (inputs_of), and a block's reach past them
+## (a compound's fence, a district's dress) is written into its own cell's block, which is stamped.
+## Before, every block placed made every kept square of the city stale.)
+const MAP_PLACES := ["grid", "legend", "cells", "roads", "main_roads", "waters", "rivers", "canals", "ways", "heights", "spawn", "extent"]
+## The map's settings no shaping script reads (item 811): the big map's look and places
+## (core/map_view.gd), the way a new player faces (core/main.gd) and the PC's notes of its region's
+## rules (tools/make_region.py: "nothing reads it"). A shaping script that comes to read one takes it off here.
+const MAP_UNREAD := ["map_view", "spawn_yaw", "region_rules"]
 ## Switches known to leave every square as it is (anything else on the command line is part of the stamp).
 const ARGS_KEPT_OUT := ["--host", "--join", "--port=", "--name=", "--ui", "--dump=", "--bake", "--ahead", "--only=", "--secs=",
 	"--fps=", "--solo", "--lag=", "--bot", "--no-predict", "--title", "--autotest", "--stream-", "--car-volume=", "--radio-volume", "--map=",
@@ -111,6 +119,7 @@ const PAINTED_KINDS := [NightGlass]
 
 static var tag := ""                  # --bake-dir=<name>: a cache of its own (a cold run without emptying the usual one)
 static var fault_k3 := false          # --bake-fault=k3: inputs_of leaves out the neighbours (K3 must FAIL)
+static var fault_map := false         # --bake-fault=map: which block stands where counts in the world part again, as before item 811 (K3 must FAIL)
 static var fault_names := false       # --bake-fault=names: "buildings" gives back a copy of the material (K1 names must FAIL)
 static var fault_k7 := false          # --bake-fault=k7: a kept square's street things put back without the broken list (K7 must FAIL)
 static var fault_tint := "--painted-break=kept" in OS.get_cmdline_user_args()     # (tools/painted.gd: a kept copy's wall tint dropped, as before item 809)
@@ -151,7 +160,7 @@ static func world_part(city: Node) -> String:
 		parts.append([p, code_hash(p)])
 	var settings := {}
 	for key in city.map:
-		if not MAP_PLACES.has(key):
+		if fault_map or not (MAP_PLACES.has(key) or MAP_UNREAD.has(key)):
 			settings[key] = city.map[key]
 	parts.append(settings)
 	parts.append(Mods.data("ways"))

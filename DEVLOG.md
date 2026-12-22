@@ -80395,6 +80395,20 @@ Run 1 of item 807 wrote this code and its check, but hit its turn cap before the
 
 **Backlog.** Item 810 back to Codex. For the PC: `kit_shopfront_wide_b_painted_far`.
 
+## Iteration 839 (2026-12-22 11:53): placing one block no longer throws away the whole kept city (item 811)
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.794
+
+**Changed.** The kept city's world part (`core/baked.gd`, `world_part`) hashed every map setting that was not in `MAP_PLACES`, and the map's `cells` and `legend` (which block stands where) were not in it. So every block placed in the map made every kept square stale, and the title screen built them all again. Now `legend` and `cells` are in `MAP_PLACES`: each square's own part (`inputs_of`) already stamps the block, block id and turn of itself and its eight neighbours, and its land (level, pad, roughness) over the 5 x 5 around it. A block's effects past its neighbours end up in its own cell's block, which is stamped too: a compound's fence reads its neighbours' blocks and is written into its own block at load, and a district's dress is applied before the stamp. The block's `roads: false` changes `city.roads`, which is stamped at the square's corners. A new list, `MAP_UNREAD`, leaves out `map_view` (read only by `core/map_view.gd`), `spawn_yaw` (only `core/main.gd`, the way a new player faces) and `region_rules` (`tools/make_region.py` says "nothing reads it"; no script in `core/` does). No shaping script reads any of the three. New made fault `--bake-fault=map` puts the whole map back in the world part, the way it was before.
+
+**Verified.** `bakek3` gets case 2c: the map's `cells` gains a row and its `legend` a letter for one square, the square gets the new block, and the world part is worked out again. "a block placed in the map file: 9 stamps moved of the 9 it stands by (exactly those), 0 stale". BAKE PASS. Its breaks (in `tools/sweep.json`) each FAIL alone. `--bake-fault=map` gives "62 stamps moved of the 9 it stands by (NOT those)", which is the old fault: the 13 far squares moved too. `--bake-fault=k3` (neighbours left out of the square's own part) gives "1 stamps moved of the 9". The real path, run on the city map with a test config in the scratchpad (`--keptback` and then `--keptback-again` on one cache): session 1 kept the spawn's squares; then `mods/base/maps/city.json` got `"cells": [{"at": [0, 0], "block": "base:houses"}]` (at the spawn, where block_one stood; put back afterwards, not committed). Session 2: of 227 squares up, 202 were read and 25 were stale, rebuilt and kept anew. Before this change all 227 would have been stale. It was 25 and not 9 because houses changes the square's level and pad, and a square's land counts for the 5 x 5 around it. Session 3 read all 227 with 0 stale, index trusted. Session 2 also refused one square's buildings ("buildings: a node of a kind not kept (Marker3D)"), probably the houses block, which is new at the spawn (the log does not say which square). The limit is the kept city's, not this change's. `load` (LOAD fixed=311), `bakek3` and `keptback` PASS.
+
+**Not verified.** A guest: it works out stamps with the same code from the same map, but no two-copy run was made. The new block was not looked at in a picture: the stale squares were built live from the map that named houses, and session 3 read those rebuilt files, but nobody saw it. The region map end to end (K3 runs on the region; the two-session run used the city map). `kept`, `bakefiles` and the rest of the bake checks are left to the sweep.
+
+**Backlog.** Item 811 to Codex. A Marker3D in a block (probably houses) keeps that square's buildings from being kept. That is a finding for the kept city, not this item.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:50 when written, to Dave, on measuring the painted town: "if you need to test speed fly a helicopter thru it, seriously like this was already a test". Speed is judged by `--heliframes`, the same flight over the old street and the painted one, not by a camera standing still.
