@@ -1845,47 +1845,56 @@ func _drive(main: Node, delta: float) -> void:
 ## on its own beat (its instance id spreads the cars over the steps). Never while it backs up, dodges, goes round a
 ## wreck, flees or has a temper up; and while it moves, never while it comes to a line or a light, waits, crosses or
 ## nears a junction (think_junction m). Standing on its brakes, it may wait its turn on the beat. Past think_far2
-## (item 654) its beat is think_every2, and coming to a line or a junction it keeps think_every's.
+## (item 654) its beat is think_every2, and coming to a line or a junction it keeps think_every's (_think_every).
 ## The step it skips is owed to it (c["think_owed"]) and added to its next decision's time.
-func _thinks_later(main: Node, c: Dictionary, v: Node3D, delta: float) -> bool:
+func _thinks_later(main: Node, c: Dictionary, v: Node3D, delta: float, probe: Dictionary = {}) -> bool:
+	var every := _think_every(main, c, v, probe)
+	if every <= 1 or (int(probe.get("frame", Engine.get_physics_frames())) + v.get_instance_id()) % every == 0:
+		return false
+	c["think_owed"] = float(c.get("think_owed", 0.0)) + delta
+	stats["think_skipped"] = int(stats.get("think_skipped", 0)) + 1
+	return true
+
+
+## How many steps apart this car decides: 1 is every step. The exceptions are settled first and the beat is applied
+## once, in _thinks_later (item 654, run 2: an early "on think_every's beat, decide" let a far car decide every second
+## step on straight roads too, 30 decisions in 60 steps where think_every2 4 means 15). probe (the flight check's,
+## tools/heli_frames.gd): "near2" for the nearest player's squared distance, "moving" and "to_junction" for the car's.
+func _think_every(main: Node, c: Dictionary, v: Node3D, probe: Dictionary = {}) -> int:
 	var every := int(reach["think_every"])
 	if every <= 1 or float(reach["think_far"]) <= 0.0:
-		return false
-	var beat_now: bool = (Engine.get_physics_frames() + v.get_instance_id()) % every == 0
-	if beat_now:
-		return false
+		return 1
 	if float(c["back"]) > 0.0 or float(c["dodge"]) > 0.0 or c.get("round") != null or float(c.get("rage", 0.0)) > 0.0 or c.get("flee", false):
-		return false
+		return 1
 	var near2 := INF
-	for p in main.players.get_children():
-		near2 = minf(near2, (p as Node3D).global_position.distance_squared_to(v.global_position))
+	if probe.has("near2"):
+		near2 = float(probe["near2"])
+	else:
+		for p in main.players.get_children():
+			near2 = minf(near2, (p as Node3D).global_position.distance_squared_to(v.global_position))
 	if near2 < float(reach["think_far"]) * float(reach["think_far"]):
-		return false
+		return 1
 	# Item 654: past think_far2 from every player (a helicopter's or a fast car's traffic, most of it, at downtown's
 	# 31 m/s and 46 m up almost none was within think_far) a car decides every think_every2 steps as it drives,
-	# and coming to a line or a junction on think_every's beat, not every step: 4 and 2 steps are 67 and 33 ms
+	# and coming to a line or a junction every think_every steps, not every step: 4 and 2 steps are 67 and 33 ms
 	# of held controls, under a metre at a city street's speed, seen from 120 m.
 	var far2: float = float(reach["think_far2"])
 	var every2: int = int(reach["think_every2"])
 	var far_tier: bool = far2 > 0.0 and every2 > every and near2 >= far2 * far2
 	# Standing on its brakes (at a light, a line, in a queue, waiting for a gap): its controls are the same next step
-	# whatever it decides, but when it is to go; that waits a step at most (far, every2 - 1 steps), and its waiting is timed in full.
-	var standing: bool = v.linear_velocity.length() < 0.5 and float(v.in_brake) >= 1.0 and float(v.in_throttle) <= 0.0
-	var exact := false
-	if not standing:
-		if c["line"] != "" or c.get("stopping", false) or c.get("lining", false) or c["in"] != null or c.get("over", false) \
-				or float(c.get("wait", 0.0)) > 0.0 or _at_lights.has(v):
-			exact = true
-		else:
-			var to_junction: float = ((main.city.corner_pos(c["b"]) - v.global_position) * Vector3(1, 0, 1)).length()
+	# whatever it decides, but when it is to go; that waits a few steps at most, and its waiting is timed in full.
+	var moving: bool = bool(probe["moving"]) if probe.has("moving") else \
+			not (v.linear_velocity.length() < 0.5 and float(v.in_brake) >= 1.0 and float(v.in_throttle) <= 0.0)
+	if moving:
+		var exact: bool = c["line"] != "" or c.get("stopping", false) or c.get("lining", false) or c["in"] != null or c.get("over", false) \
+				or float(c.get("wait", 0.0)) > 0.0 or (_at_lights.has(v) and probe.is_empty())
+		if not exact:
+			var to_junction: float = float(probe["to_junction"]) if probe.has("to_junction") else \
+					((main.city.corner_pos(c["b"]) - v.global_position) * Vector3(1, 0, 1)).length()
 			exact = to_junction < float(reach["think_junction"])
-		if exact and not far_tier:
-			return false
-	if far_tier and not exact and (Engine.get_physics_frames() + v.get_instance_id()) % every2 == 0:
-		return false
-	c["think_owed"] = float(c.get("think_owed", 0.0)) + delta
-	stats["think_skipped"] = int(stats.get("think_skipped", 0)) + 1
-	return true
+		if exact:
+			return every if far_tier else 1
+	return every2 if far_tier else every
 
 
 ## Item 298: drivers with a temper. A traffic car a player's vehicle hits ("by" in vehicle_crashed,

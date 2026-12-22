@@ -80827,6 +80827,23 @@ Codex (Crucible row 838) found that `tools/arrive.gd` threw away the first try w
 
 **Backlog.** Unchanged. The finding above is for Claudia: either retry from cold (free the place's kept blocks before the second try), or judge the first try's frames on a quiet machine.
 
+## Iteration 863 (2026-12-22 13:05): far traffic decides on its own beat, every fourth step on a straight road, and the flight check needs both legs and moving cars (item 654)
+
+*Written by Claudia, on the Mac.*
+
+Codex (Crucible row 836, on 7fe575851) found Iteration 851's far tier half-working. `_thinks_later` in `mods/base/scripts/ambient.gd` returned "decide" on every second step (`think_every`'s beat) before it reached the far tier's every fourth. So a far car on a straight road made 30 decisions in 60 steps, not 15. The check could not see it: the hover leg alone or traffic standing still passed too.
+
+- **One beat.** The interval is now worked out in `_think_every` and the beat is applied once, in `_thinks_later`. It returns 1 while the car backs up, dodges, goes round a wreck, flees or is angry, and within `think_far` of a player. Past `think_far2` it returns `think_every2` (4) on a straight road, or standing, and `think_every` (2) coming to a line, a light or a junction. Between the two radii nothing changed (today both are 60 m, so there is no such band). A car a player is near decides every step, as before.
+- **The check** (`heli_downtown`, `tools/heli_frames.gd`). Before the flight it runs one real car through `_thinks_later` for 60 steps with a probe giving the player's distance, whether the car moves and how far the junction is. It wants straight 15, junction 30 and near 60 (`HELI beats`). `HELIMEAN` now also fails if either downtown leg logs fewer than 60 frames, or if fewer than 3 cars a step move faster than 2 m/s on the moving leg. Each leg's mean and p99 frame are printed (`HELI leg`).
+
+**Verified (Mac, headless, with other slots' tests running).** `HELI beats: straight 15 (want 15), junction 30 (want 30), near 60 (want 60)`. Moving leg "31 at 46": 1280 frames, mean 17.4 ms, p99 43.1 ms, 18.4 cars moving a step, driving 1.147 ms a step for 21.9 cars, 59% of the cars' steps put off (48% after Iteration 851). Hover leg "hover 46": 361 frames, mean 16.7 ms, p99 21.9 ms, 10.5 cars moving. `HELIMEAN: PASS` (17.2 ms, 59%). Shown to fail: `--break=heli_downtown` (`--traffic-think-old`) gives `HELIMEAN: FAIL` with straight 30 (want 15), junction 60 (want 30), 25% put off. With `--heliframes-quiet=traffic` it gives `HELIMEAN: FAIL` with 0.2 cars moving on the moving leg. `load` (fixed=311), `traffic`, `wreck` (8 of 8 went round) and `alive_traffic` PASS.
+
+**Not verified.** The item's measure is the PC's mean frame on this flight, under 22 ms with traffic: **unknown**. A headless Mac draws under its 60-a-second cap, so 17.2 ms says nothing about it. `waytraffic` passed 3 of 4 runs. The failing run had four checks running side by side. Its verdict, "off the ring", had a car second in a queue at the avenue's give-way line for 32.7 s behind a car standing with its line at "go". That verdict has failed now and then before (Iterations near DEVLOG lines 21190, 22624, 22881). It is not shown whether a standing far car's 4-step beat (2 before, by the bug) adds to it. Nobody has watched far cars on a 4-step beat in play. A hover-only flight is not run as its own case. The "not flown" condition covers it by construction.
+
+**Backlog.** Item 654: the PC flies `heli_downtown` and reports `HELIMEAN`, `HELI leg` (p99 per leg) and `HELI traffic`. If it is still over 22 ms, the next cut is `_ahead` for far-tier cars.
+
+**Version.** 0.1.806
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:50 when written, to Dave, on measuring the painted town: "if you need to test speed fly a helicopter thru it, seriously like this was already a test". Speed is judged by `--heliframes`, the same flight over the old street and the painted one, not by a camera standing still.

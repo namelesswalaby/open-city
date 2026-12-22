@@ -99,6 +99,10 @@ var mean_limit := 0.0              # --heliframes-mean=22: also a HELIMEAN verdi
 var put_off_least := 0.0           # --heliframes-putoff=40: and the traffic's decisions put off, at least this % of its cars' steps
 var put_max := 0.0                 # --heliframes-putmax=12: and no step spends more than this many ms putting walkers out (item 653)
 var _put_off := [0.0, 0.0]         # decisions put off, cars' steps, over the flight
+var _legs: Dictionary = {}          # item 654, run 2: leg -> [frames, mean ms, p99 ms, moving cars a step]
+var _beats := ""                    # item 654, run 2: the far beat's decisions in 60 steps, "" until probed
+const BEATS_WANT := {"straight": 15, "junction": 30, "near": 60}
+const MOVING_LEAST := 3.0           # the moving leg's traffic: at least this many cars at over 2 m/s, a step, on average
 var quiet: Array = []               # --heliframes-quiet=people,traffic,police: those rules set to 0 (to find whose a cost is)
 var _file: FileAccess
 var _prev_city: Dictionary = {}
@@ -525,6 +529,9 @@ func _fly(place: String, name: String, v: float, height: float, secs: float) -> 
 	var st0: Dictionary = amb.stats.duplicate() if amb != null else {}
 	var cars_seen := 0
 	var steps := 0
+	var moving := 0
+	if amb != null and mean_limit > 0.0 and _beats == "":
+		_beats = _probe_beats(amb)
 	while gone < secs:
 		await get_tree().physics_frame
 		var dt := get_physics_process_delta_time()
@@ -532,6 +539,9 @@ func _fly(place: String, name: String, v: float, height: float, secs: float) -> 
 		steps += 1
 		if amb != null:
 			cars_seen += amb.cars.size()
+			for c in amb.cars:
+				if is_instance_valid(c["node"]) and c["node"] is RigidBody3D and (c["node"] as RigidBody3D).linear_velocity.length() > 2.0:
+					moving += 1
 		at += heading * v * dt
 		at.y = city.height(at.x, at.z) + height
 		up = height
@@ -544,6 +554,13 @@ func _fly(place: String, name: String, v: float, height: float, secs: float) -> 
 	var mine := _rows.slice(first).filter(func(r): return r[1] == name and r[0] == place)
 	var ms: Array = mine.map(func(r): return r[3])
 	print("HELI %s %s: %s" % [place, name, _sum(ms)])
+	var ms_sorted: Array = ms.duplicate()
+	ms_sorted.sort()
+	var leg_total := 0.0
+	for x: float in ms:
+		leg_total += x
+	var p99: float = float(ms_sorted[mini(ms_sorted.size() - 1, int(ms_sorted.size() * 0.99))]) if not ms.is_empty() else 0.0
+	_legs[place + " " + name] = [ms.size(), leg_total / maxf(1.0, ms.size()), p99, float(moving) / maxi(1, steps)]
 	if amb != null and steps > 0:      # item 654: what the traffic's own driving cost, a physics step, on this leg
 		var st: Dictionary = amb.stats
 		var d := func(k: String) -> float: return float(st.get(k, 0)) - float(st0.get(k, 0))
@@ -722,8 +739,23 @@ func _report() -> void:
 		# (The frame's mean is item 654's measure, on the PC; a Mac draws headless under its 60 a second and hides the
 		# traffic's cost under it, so the share of the traffic's decisions put off is held too, the same on any machine.)
 		var share: float = 100.0 * _put_off[0] / maxf(1.0, _put_off[1])
-		var ok: bool = all.size() >= 60 and mean < mean_limit and share >= put_off_least
-		print("HELIMEAN: %s (the flight's mean frame %.1f ms over %d frames, the limit %.0f ms; the traffic put off %.0f%% of its decisions, at least %.0f%%)" % ["PASS" if ok else "FAIL", mean, all.size(), mean_limit, share, put_off_least])
+		# Item 654, run 2 (Codex): the hover alone, or traffic standing still, must not pass. Every leg of the place is
+		# flown with frames (60 at least), the moving leg's cars move, and the far beat makes 15, 30 and 60 decisions.
+		var why: Array = []
+		for l: Array in FLIGHT:
+			if only != "" and l[0] != only:
+				continue
+			var key: String = l[0] + " " + l[1]
+			var got: Array = _legs.get(key, [0, 0.0, 0.0, 0.0])
+			print("HELI leg %s: %d frames, mean %.1f ms, p99 %.1f ms, %.1f cars moving a step" % [key, got[0], got[1], got[2], got[3]])
+			if int(got[0]) < 60:
+				why.append("%s not flown (%d frames)" % [key, got[0]])
+			elif float(l[2]) > 0.0 and float(got[3]) < MOVING_LEAST:
+				why.append("%s: %.1f cars moving, fewer than %.0f" % [key, got[3], MOVING_LEAST])
+		if _beats != "ok":
+			why.append("the far beat: " + (_beats if _beats != "" else "not probed"))
+		var ok: bool = why.is_empty() and all.size() >= 60 and mean < mean_limit and share >= put_off_least
+		print("HELIMEAN: %s (the flight's mean frame %.1f ms over %d frames, the limit %.0f ms; the traffic put off %.0f%% of its decisions, at least %.0f%%%s)" % ["PASS" if ok else "FAIL", mean, all.size(), mean_limit, share, put_off_least, ("; " + ", ".join(why)) if not why.is_empty() else ""])
 	if put_max > 0.0:
 		var amb: Node = Hooks.get_node_or_null("base_ambient")
 		var worst := float(amb.stats.get("put_worst_ms", 0.0)) if amb != null else 999.0
@@ -736,3 +768,45 @@ func _report() -> void:
 		print("HELIFRAMES: FAIL (%d frames over %.0f ms in the flight, %d over %.0f ms; the SPIKE lines say what each held)" % [_over, LIMIT_MS, spikes, SPIKE_MS])
 	else:
 		print("HELIFRAMES: PASS (no frame over %.0f ms in %d frames of the flight; %d over %.0f ms)" % [LIMIT_MS, all.size(), spikes, SPIKE_MS])
+
+
+## Item 654, run 2: a real car's decisions in 60 steps on the far beat, through ambient.gd's own _thinks_later, with
+## the player's distance, its moving and its junction put in by a probe: far on a straight road 15 (think_every2 4),
+## far coming to a line 30 (think_every 2), near 60. "ok", or what differed.
+func _probe_beats(amb: Node) -> String:
+	var v: Node3D = null
+	var c0: Dictionary = {}
+	for c in amb.cars:
+		if is_instance_valid(c["node"]):
+			v = c["node"]
+			c0 = c
+			break
+	if v == null:
+		return "no car to probe"
+	var skipped0 = amb.stats.get("think_skipped", 0)
+	var plain: Dictionary = c0.duplicate()
+	plain.merge({"back": 0.0, "dodge": 0.0, "round": null, "rage": 0.0, "flee": false, "line": "", "stopping": false,
+			"lining": false, "in": null, "over": false, "wait": 0.0}, true)
+	var coming: Dictionary = plain.duplicate()
+	coming["stopping"] = true
+	var far := 100.0
+	var road := {"near2": far * far, "moving": true, "to_junction": 1000.0}
+	var cases := {
+		"straight": [plain, road],
+		"junction": [coming, road],
+		"near": [plain, {"near2": 10.0 * 10.0, "moving": true, "to_junction": 1000.0}],
+	}
+	var out: Array = []
+	var bad := false
+	for name: String in cases:
+		var n := 0
+		for f in 60:
+			var probe: Dictionary = cases[name][1].duplicate()
+			probe["frame"] = f
+			if not amb._thinks_later(main, cases[name][0].duplicate(), v, 0.0, probe):
+				n += 1
+		out.append("%s %d (want %d)" % [name, n, BEATS_WANT[name]])
+		bad = bad or n != int(BEATS_WANT[name])
+	amb.stats["think_skipped"] = skipped0
+	print("HELI beats: " + ", ".join(out))
+	return ", ".join(out) if bad else "ok"
