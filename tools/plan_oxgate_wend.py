@@ -4,6 +4,11 @@
     python tools/plan_oxgate_wend.py                  runs the checks (PLAN_WEND: PASS / FAIL)
     python tools/plan_oxgate_wend.py --break=low_bridge   a made fault: the railway's bridge 3 m too low
     python tools/plan_oxgate_wend.py --break=hospital     a made fault: the channel cut through the hospital
+    python tools/plan_oxgate_wend.py --break=vertex_only  a made fault: the first draft's export, turns only (all three
+                                                          export checks FAIL: 4.99 m of 6, row_4_1 2.49 m of 5, 1.0303%)
+    python tools/plan_oxgate_wend.py --break=export_low   a made fault: the channel bridge's plateau not exported
+    python tools/plan_oxgate_wend.py --break=export_road  a made fault: row_4_1's bridge not exported
+    python tools/plan_oxgate_wend.py --break=export_steep a made fault: the first ramp's top exported a metre high
     python tools/make_town_plan.py oxgate_wend        draws it, to art/map/plan_oxgate_wend.svg
 
 walaby's proposal (2026-12-20 21:56): bring the Wend south-west from Lowside and fit Oxgate to its bend by the
@@ -451,6 +456,8 @@ def check(svg_path=None):
         "%d crossed, %d in the build order%s" % (len(met), len(listed), "" if met == listed else ": crossed %s, listed %s" % (met, listed)))
     for k, (n, why) in enumerate(BUILD_ORDER, 1):
         print("    %d. %s: %s" % (k, n, why))
+    # 9. The exported line (inputs()) keeps the profile: read straight between its points, it passes 5 and 6 too.
+    check_export(res)
     if svg_path and os.path.exists(svg_path):
         import re
         nums = [int(n) for n in re.findall(r'font-weight="bold">(\d+)</text>', open(svg_path, encoding="utf-8").read())]
@@ -470,17 +477,112 @@ PLANNED = [[[-4350, 5000], [-6000, 6300], [-6450, 6700], [-6600, 7050], [-7250, 
             [-4850, 7294], [-3250, 7169], [-2400, 7100]]]
 
 
+def profile_breaks(total, br):
+    """Every chainage where the profile may change its slope, with the bridge it belongs to: each bridge's plateau
+    edges, each ramp's foot, and every place two ramps meet (a viaduct's crown). Between two neighbours the rail's
+    height is a straight line, so a run with a point at each of them is the profile itself."""
+    G, cand = GRADE_MAX, []
+    for b in br:
+        run = (b["deck"] - GROUND) / G
+        cand += [(b["ch"] - b["half"] - run, b, "foot"), (b["ch"] - b["half"], b, "edge"),
+                 (b["ch"] + b["half"], b, "edge"), (b["ch"] + b["half"] + run, b, "foot")]
+    for i in br:                                            # i's falling ramp meets j's rising one
+        for j in br:
+            if i is not j and i["ch"] < j["ch"]:
+                cand.append(((i["deck"] - j["deck"] + G * (i["ch"] + i["half"] + j["ch"] - j["half"])) / (2 * G), i, "crown"))
+            if i is not j and j["deck"] > i["deck"]:        # j's ramps reach i's plateau's height
+                d = (j["deck"] - i["deck"]) / G
+                cand += [(j["ch"] - j["half"] - d, i, "shoulder"), (j["ch"] + j["half"] + d, i, "shoulder")]
+    return sorted((c for c in cand if 0.0 < c[0] < total), key=lambda c: c[0])
+
+
 def inputs():
-    """The lines in region.json's own shapes, for the build once walaby signs off; not read by anything yet."""
+    """The lines in region.json's own shapes, for the build once walaby signs off; not read by anything yet. The
+    railway's run carries a point at every turn and at every break of its profile (item 777, run 2: the first draft
+    kept only the turns, and straight between two of them the line ran 0.66 m too low over the channel, 2.5 m too
+    low over row_4_1 and at 1.03% elsewhere), so read straight between its points it is the profile itself."""
     rail, _ = fillet(railway_points())
-    total, h = profile(rail, rail_bridges(rail))
-    ch, run = 0.0, []
+    br = rail_bridges(rail)
+    total, h = profile(rail, br)
+    breaks = profile_breaks(total, br)
+    if BREAK == "vertex_only":                              # a made fault: the first draft's export, its turns only
+        breaks = []
+    elif BREAK == "export_low":                             # a made fault: the channel bridge's plateau not exported
+        breaks = [c for c in breaks if not (c[1]["over"] == "the second channel" and c[2] == "edge")]
+    elif BREAK == "export_road":                            # a made fault: row_4_1's bridge not exported
+        breaks = [c for c in breaks if c[1]["over"] != "row_4_1"]
+    pts, ch = [], 0.0                                       # (chainage, x, z) at every turn and every break
     for i, p in enumerate(rail):
         if i:
-            ch += length(rail[i - 1], p)
-        run.append([round(p[0], 2), round(p[1], 2), round(h(ch), 2)])
+            L = length(rail[i - 1], p)
+            for c, _, _ in breaks:
+                if ch + 0.5 < c < ch + L - 0.5:             # a break within half a metre of a turn is the turn's own
+                    t = (c - ch) / L
+                    pts.append((c, rail[i - 1][0] + t * (p[0] - rail[i - 1][0]), rail[i - 1][1] + t * (p[1] - rail[i - 1][1])))
+            ch += L
+        pts.append((ch, p[0], p[1]))
+    nd = (2, 2) if BREAK == "vertex_only" else (3, 4)       # the first draft rounded to the centimetre
+    run = [[round(x, nd[0]), round(z, nd[0]), round(h(c), nd[1])] for c, x, z in pts]
+    if BREAK == "export_steep":                             # a made fault: the first ramp's foot exported a metre high
+        k = next(k for k in range(1, len(run)) if run[k][2] > GROUND + 1.0)
+        run[k][2] += 1.0
     return {"rivers": [{"name": "wend", "width": W_WEND, "run": WEND}, {"name": "wend_channel", "width": W_CHANNEL, "run": CHANNEL}],
             "lines": [{"name": "wend_line", "title": "The Wend Line", "kind": "rail", "run": run, "stations": []}]}
+
+
+def check_export(res):
+    """The exported run (inputs()) read as the build will read it, straight between its points: the boat's clearance
+    over the water across its whole width, a road's under the line where the profile is up and the ground where it
+    is down, and the ruling grade on every span. Each must hold as the profile's own checks (5 and 6) do."""
+    rail, _ = fillet(railway_points())
+    br = rail_bridges(rail)
+    total, h = profile(rail, br)
+    run = inputs()["lines"][0]["run"]
+    m = load_map()
+    samples = []                                            # every 5 m or less, straight between the run's points
+    for i in range(len(run) - 1):
+        a, b = run[i], run[i + 1]
+        n = max(1, int(math.ceil(length(a, b) / 5.0)))
+        for k in range(n + (1 if i == len(run) - 2 else 0)):
+            t = k / n
+            samples.append([a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1]), a[2] + t * (b[2] - a[2])])
+    worst = {}
+    for name, line, w, clear in waters():
+        for q in samples:
+            if line_dist(line, q[:2]) <= w / 2:
+                c = q[2] - DEPTH
+                if name not in worst or c < worst[name][0]:
+                    worst[name] = (c, clear, q)
+    low = ["%s %.2f m of %g at (%.2f, %.2f)" % (n, c, cl, q[0], q[1]) for n, (c, cl, q) in sorted(worst.items()) if c < cl - 1e-6]
+    res("export: boat clearance, spans", bool(worst) and not low, "the lowest over each: %s%s" % (
+        "; ".join("%s %.2f m of %g" % (n, c, cl) for n, (c, cl, q) in sorted(worst.items())), ("; too low: " + "; ".join(low)) if low else ""))
+    bad, n_up, n_level = [], 0, 0
+    for way in m["ways"]:
+        for ch, p in crossings(rail, way.get("run") or []):
+            if any(abs(ch - b["ch"]) < 1 and b.get("road_over") for b in br):
+                continue                                    # a motorway carried over the line
+            if height_at(way["run"], p) >= GROUND + CLEAR_ROAD + 1.0 and abs(h(ch) - GROUND) < 0.05:
+                continue                                    # under the road's own bridge
+            xs = crossings(run, way["run"])
+            he = height_at(run, min(xs, key=lambda x: length(x[1], p))[1]) if xs else height_at(run, p)
+            if abs(h(ch) - GROUND) < 0.05:
+                n_level += 1
+                if abs(he - GROUND) > 0.05:
+                    bad.append("%s, a level crossing, at %.2f m" % (way["name"], he))
+            else:
+                n_up += 1
+                if he - DEPTH - GROUND < CLEAR_ROAD - 1e-6:
+                    bad.append("%s %.2f m of %g" % (way["name"], he - DEPTH - GROUND, CLEAR_ROAD))
+    res("export: road clearance, spans", not bad, "%d roads under the line, %d level crossings%s"
+        % (n_up, n_level, ("; wrong: " + "; ".join(bad[:3])) if bad else ""))
+    steep, g_max = 0, 0.0
+    for i in range(len(run) - 1):
+        L = length(run[i], run[i + 1])
+        g = abs(run[i + 1][2] - run[i][2]) / L if L > 0 else 0.0
+        g_max = max(g_max, g)
+        steep += g > GRADE_MAX + 1e-5
+    res("export: grade, every span", not steep, "%d points, the steepest span %.4f%% (1%% allowed)%s"
+        % (len(run), g_max * 100, ("; %d spans over" % steep) if steep else ""))
 
 
 ITEMS = [

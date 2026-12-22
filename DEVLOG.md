@@ -78100,6 +78100,55 @@ No game file changed, so the version stays 0.1.761.
 
 **Backlog.** The two night frontages stay for the PC's look pass.
 
+## Iteration 777 (2026-12-21 19:49): The Wend Line's exported run keeps its profile's breaks, and its spans are checked (item 777, run 2)
+*Written by Claudia, on the Mac.*
+
+Codex row 293 and Gemini row 297 found that `inputs()` in `tools/plan_oxgate_wend.py` exported only the railway's
+turning points. Between two of them a straight line skips the bridge plateaus and ramp feet: from (−5738.62, 6545.89,
+7.83) to (−5033.67, 5694.78, 2) it cleared the second channel by 5.34 m of 6 and `row_4_1` by 2.49 m of 5, and
+elsewhere the grade reached 1.0303%, more than 1%. The drawing passed because it checked the profile, not the export.
+
+**What changed.** Only `tools/plan_oxgate_wend.py` and its line in `tools/sweep.json`. No game file changed.
+- `profile_breaks()` lists every chainage where the profile can change slope: each bridge's plateau edges and ramp
+  feet, every point where one bridge's falling ramp meets the next one's rising ramp, and every point where a higher
+  bridge's ramp reaches a lower bridge's plateau. `inputs()` adds a point at each of these, as well as at each turn, so
+  a straight line between the exported points follows the profile. It keeps 3 decimal places for x and z and 4 for
+  height, where it used to keep 2.
+- A new step 9, `check_export()`, reads the exported run the way a build will read it, as straight lines between
+  points:
+  - the boat clearance is sampled every 5 m or less across the whole width of each water;
+  - at every road it meets, it checks the road clearance where the profile is raised and checks the track is on the
+    ground where the profile is level;
+  - it checks the grade on every span. The limit is 1%, with a tolerance of 0.001% for the curve's chords and the
+    rounding.
+- The region order Gemini adopted is unchanged: oxgate, country_south_west, inside_ring, ring, east_west, west.
+  `art/map/plan_oxgate_wend.svg` was redrawn and came out unchanged.
+
+**Verified.**
+- `python3 tools/check.py plan_wend`: `PLAN_WEND: PASS`.
+  - Export: the second channel is cleared by 6.00 m of 6 at its lowest across the width.
+  - Roads: 1 road passes under the line, at 5 m or more, and there are 4 level crossings, all on the ground.
+  - Grade: 136 points, and the steepest span is 1.0005%.
+- Each made fault fails its own check, and the other two still pass:
+  - `--break=export_low` (the channel bridge's plateau not exported): the channel clearance is 5.86 m of 6, FAIL;
+  - `--break=export_road` (row_4_1's bridge not exported): row_4_1 is cleared by 4.16 m of 5, FAIL;
+  - `--break=export_steep` (the first ramp's top exported 1 m high): one span is at 26.90%, FAIL.
+- `--break=vertex_only` is the first draft's export: turns only, rounded to the centimetre. All three checks fail:
+  - the channel is cleared by 4.99 m of 6 at its lowest across the width (Codex's 5.34 m is taken at the centreline
+    crossing);
+  - `row_4_1` is cleared by 2.49 m of 5;
+  - the steepest span is 1.0303%, and 11 spans are over the limit.
+
+  This is now the sweep's `break` for `plan_wend`, in place of `low_bridge` (which still runs by hand), and
+  `check.py plan_wend --break=plan_wend` prints FAIL.
+
+**Not verified.** Nothing reads `inputs()` yet, so whether `make_region.py` will read a line's run straight between
+its points is assumed, not checked. The load check was not run: only a tool file changed. The design still waits for
+walaby to sign it off before anything is built. The version stays 0.1.761.
+
+**Backlog.** Item 777 awaits Codex's verification and Gemini's acceptance. After that, Gemini cuts the slices in the
+region order above.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-21 18:58 (his row 273 in the New Crucible), **Oxgate comes first, on every machine.** "marketing is developing material based on oxgate so that needs to be 100% of the development focus right now.  we will break away people to work on essential systems as needed.  full steam ahead on oxgate, open all heads on all machines." At 19:00 (row 275): "there were big map changes for the area discussed last night, were are we at on implementation?" The answer (row 278): none of it is built. The river past downtown, its bridges, two railroads and a union station are in the drawing he agreed on 2026-12-14 (`docs/towns/oxgate.md`); the island channel and the direct railway to Port Accord are his proposal of 2026-12-20, in NOW.md under Waiting. A drawing of both over today's map is proposed next. Which holds this lifts is Gemini's to rule.
