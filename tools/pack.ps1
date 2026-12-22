@@ -82,6 +82,10 @@ if ($Pinned) {
     (@{ repo = $Repo; branch = $Branch; commit = $sha } | ConvertTo-Json) | Set-Content (Join-Path $Out "install.json") -Encoding ascii
 }
 
+# 3b. (this build only) What this checkout's own import already worked out, so that step 4 has little left to do.
+robocopy (Join-Path $proj '.godot') (Join-Path $Out '.godot') /E /MT:8 /NFL /NDL /NJH /NJS /NP | Out-Null
+foreach ($d in 'mods', 'core', 'tools', 'preview') { if (Test-Path (Join-Path $Out $d)) { robocopy (Join-Path $proj $d) (Join-Path $Out $d) *.import *.uid /S /NFL /NDL /NJH /NJS /NP | Out-Null } }
+
 # 4. Godot looks at every model, picture and sound once.
 $r = Run @('--headless', '--path', "`"$Out`"", '--import') 600 (Join-Path $logs "import.log") $Out
 $cache = @(Get-ChildItem (Join-Path $Out ".godot") -Recurse -File -ErrorAction SilentlyContinue)

@@ -1,7 +1,7 @@
 {
 "name":"Open City: the new map",
-"spawn":[-200.0,1.0,-559.0],
-"spawn_yaw":180.0,
+"spawn":[-6578.0,1.0,7940.6],
+"spawn_yaw":90.0,
 "cell_size":100,
 "water_level":0,
 "seabed":-6,
