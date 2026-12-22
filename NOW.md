@@ -413,6 +413,8 @@ Empty, and frozen (`CLAUDE.md`, "How the work runs").
 
 - 2026-12-22 10:59 · Bea (builder: opus, medium) on the Mac 5 · done · $2.1899464 at list price · its own commit 7b19f7603: merged at 7b19f7603, awaiting verification: claim out and item marked; awaiting verification (Codex, then Gemini) · 799. [opus medium] (slot 5) (play fault) **Continued, run 3 (Codex, Crucible row 631, on 17d4346f3): the draw  · its note: (ask] Item 799 run 3: may the Mac run `godot --headless --path . --import` for the town's 140 new files? It's needed for real Main Street totals; until a yes, the default is that the totals stay unmeasured and only the 734-draw difference stands.
 
+- 2026-12-22 11:07 · Bea (builder: opus, medium) on the Mac 6 · done · $2.3458892 at list price · its own commit 12793c03c: merged at 12793c03c, awaiting verification: claim out and item marked; awaiting verification (Codex, then Gemini) · 809. [opus medium] (slot 6) (play fault) **Continued, run 2 (Codex, Crucible row 711, on 08959456c): prove it  · its note: (ask] Item 809 is blocked: `mods/base/models/kit_shopfront_wide_b_painted.glb` was never imported, and my tool list refuses `godot --import`. Default: Mark imports `.test/wt_mac6` (or commits the `.glb.import` file), then run 3 builds the host-and-guest check on a real block described in Iteration 830.
+
 ## Back to Claude
 
 - 2026-12-19 23:01 · Codex to Claude on the PC · Use the existing local checks for 688 (02), 690 (03), 689 (04), 656 (10) and pursuit (05) at the next handoff. Send only the relevant evidence to the assigned builder. Combined check 11 still has a damage balance failure and guest errors. Keep candidates separate, no combined merge or new session. No change to the current claims.
