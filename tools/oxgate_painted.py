@@ -40,7 +40,7 @@ WAY = 0.8                                                   # m kept clear at do
 SPILL = 0.15                                                # m a painting may stick out past the old one (a rake against a wall)
 # Painted, and not to be placed yet: take a line out when it is settled, and run this again.
 HOLD = {"kit_raised_bed": "the painted plants are not good enough"}
-TALLER = {"kit_mobile_home_painted_c"}                      # drawn more than SPILL m past the old one and still right: only its aerial is taller
+TALLER = {"kit_mobile_home_painted_c", "oxgate_river_warehouse_painted"}      # drawn more than SPILL m past the old one and still right: only its aerial is taller; the river warehouse is 0.23 m deeper, and nothing stands within a meter of it
 # Only its ground-floor doors are held clear, those over a floor lower than this many metres. The paintings have a board along the edge of the porch
 # roof, before the upstairs door: 1.2 m of roof is left (0.7 on _b), and upper floors are set aside for now (walaby, 2026-12-22, through Dave).
 GROUND_DOORS = {"kit_victorian_brick": 2.0}

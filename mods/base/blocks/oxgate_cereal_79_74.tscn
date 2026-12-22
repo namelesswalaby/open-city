@@ -1,0 +1,122 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
+[ext_resource type="PackedScene" path="res://mods/base/models/crate.glb" id="crate"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_grain_elevator.glb" id="kit_grain_elevator"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_silo_painted.glb" id="oxgate_silo_painted"]
+
+[node name="oxgate_cereal_79_74" type="Node3D"]
+script = ExtResource("block")
+title = "The cereal works' truck court and grain bins, Oxgate"
+ground_color = Color(0.36, 0.42, 0.27, 1)
+more = {"roads": false, "pavement_ring": false, "paint_reach": 50, "scatter": [{"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [2.2, 5.5], "kind": "tree", "count": 7, "area": [-48, 31, 16, 39], "gap": 2.6, "seed": 4090, "clear": [], "anywhere": true}]}
+metadata/_about = "A square of Oxgate's works (docs/towns/oxgate.md). Written by tools/make_oxgate_works_west.py: do not edit by hand."
+metadata/holds = 9
+metadata/drives = [[[-52, -5], [47, -5]]]
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="CrossRoad" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0, -5.2)
+script = ExtResource("paint")
+size = Vector2(100, 6.6)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="EastLane" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44.75, 0, -29.25)
+script = ExtResource("paint")
+size = Vector2(10.5, 41.5)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="BinsBed" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.0, 0, 20.0)
+script = ExtResource("paint")
+size = Vector2(70, 40)
+color = Color(0.52, 0.5, 0.44, 1)
+
+[node name="HeadhouseApron" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39.0, 0, 22.55)
+script = ExtResource("paint")
+size = Vector2(22, 48.9)
+color = Color(0.6, 0.59, 0.55, 1)
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Bin4" parent="Buildings" instance=ExtResource("oxgate_silo_painted")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -30.0, 0, 13.0)
+metadata/pad = false
+metadata/height = 24.0
+metadata/walk_in = false
+metadata/about = "oats and corn"
+
+[node name="Bin5" parent="Buildings" instance=ExtResource("oxgate_silo_painted")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -23.2, 0, 13.0)
+metadata/pad = false
+metadata/height = 24.0
+metadata/walk_in = false
+metadata/about = "oats and corn"
+
+[node name="Bin6" parent="Buildings" instance=ExtResource("oxgate_silo_painted")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -16.4, 0, 13.0)
+metadata/pad = false
+metadata/height = 24.0
+metadata/walk_in = false
+metadata/about = "oats and corn"
+
+[node name="Bin7" parent="Buildings" instance=ExtResource("oxgate_silo_painted")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -9.6, 0, 13.0)
+metadata/pad = false
+metadata/height = 24.0
+metadata/walk_in = false
+metadata/about = "oats and corn"
+
+[node name="Bin8" parent="Buildings" instance=ExtResource("oxgate_silo_painted")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 4.0, 0, 13.0)
+metadata/pad = false
+metadata/height = 24.0
+metadata/walk_in = false
+metadata/about = "oats and corn"
+
+[node name="Bin9" parent="Buildings" instance=ExtResource("oxgate_silo_painted")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -26.6, 0, 20.2)
+metadata/pad = false
+metadata/height = 24.0
+metadata/walk_in = false
+metadata/about = "oats and corn"
+
+[node name="Bin10" parent="Buildings" instance=ExtResource("oxgate_silo_painted")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -19.8, 0, 20.2)
+metadata/pad = false
+metadata/height = 24.0
+metadata/walk_in = false
+metadata/about = "oats and corn"
+
+[node name="Bin11" parent="Buildings" instance=ExtResource("oxgate_silo_painted")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -6.2, 0, 20.2)
+metadata/pad = false
+metadata/height = 24.0
+metadata/walk_in = false
+metadata/about = "oats and corn"
+
+[node name="Headhouse" parent="Buildings" instance=ExtResource("kit_grain_elevator")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 36.0, 0, 20.0)
+metadata/pad = false
+metadata/height = 23.0
+metadata/walk_in = true
+metadata/about = "the weighman; farmers still bring a truckful to the dump shed"
+metadata/front = 9.4
+metadata/half = 6.0
+metadata/deep = 1.5
+
+[node name="Prop1" parent="Buildings" instance=ExtResource("crate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.4, 0, 32.0)
+metadata/pad = false
+
+[node name="Lamps" type="Node3D" parent="."]
+
+[node name="Lamp1" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.0, 0, -0.4)
+script = ExtResource("lamp")

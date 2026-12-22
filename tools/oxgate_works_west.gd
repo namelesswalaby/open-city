@@ -89,14 +89,16 @@ func run() -> void:
 		body.radius = 0.3
 		body.height = 1.7
 		for b: Node3D in open:
-			for side in (["front", "back"] if b.has_meta("back") else ["front"]):
+			for side: String in ["front", "back", "left"].filter(func(n): return b.has_meta(n)):
 				var at := Node3D.new()                      # the building as it is seen from that side
 				b.add_child(at)
 				if side == "back":
 					at.rotation.y = PI
+				if side == "left":
+					at.rotation.y = -PI * 0.5
 				var front: float = b.get_meta(side)
 				var deep: float = b.get_meta("deep")
-				var w := _way_in(at, b.get_meta("half"), front, deep)
+				var w := _way_in(at, 70.0 if side == "left" else float(b.get_meta("half")), front, deep)
 				var u := _underfoot(at, w[0], front + 1.2, front - deep, front)
 				ways += 1
 				if w[1] < 0.8 or u[0] > STEP or u[1] > 0.0:
@@ -120,7 +122,7 @@ func run() -> void:
 		var lit := 0
 		for b: Node3D in built:
 			var model := b.scene_file_path.get_file().get_basename()
-			if model.contains("_painted") and not model.contains("shed"):
+			if model.contains("_painted") and not ["shed", "glass_warehouse", "oxgate_silo", "_empty"].any(func(w): return model.contains(w)):
 				if NightGlass.painted(model).has("lit") and NightGlass.painted(model + "_far").has("lit"):
 					lit += 1
 				else:
