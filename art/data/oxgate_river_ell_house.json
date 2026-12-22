@@ -1,118 +1,50 @@
 {
+  "bytes": 418244,
+  "triangles_drawn": 2088,
+  "surfaces_drawn": 3,
+  "triangles_solid": 1008,
+  "vertices_drawn": 4200,
+  "images": [
+    {
+      "size": [
+        1024,
+        1024
+      ],
+      "png_bytes": 179103,
+      "video_memory_rgba8_kb": 5461,
+      "video_memory_bc1_kb": 683
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ],
+    "wall": [
+      0.716,
+      0.701,
+      0.624
+    ]
+  },
   "model": "oxgate_river_ell_house",
   "file": "mods/base/models/oxgate_river_ell_house.glb",
-  "bytes": 526248,
   "blender": "5.3.0",
-  "built": "2026-12-22",
-  "build_seconds": 0.19,
-  "triangles": 9298,
+  "notes": "Oxgate river ell house: a farm ell for the lanes back from the river. A storey-and-a-half end, 4.6 x 7.8 m, gable to the road; a lower wing 6.0 x 4.4 m beside it; a porch in the corner shut in with odd windows; a lean-to behind. Floor top 0.6. Walk-in: porch, kitchen, parlour, bedroom, back entry, bathroom; stair shut in, upstairs closed. Road to +z; zero on the ground near the corner of the ell.",
+  "triangles_outside": 1424,
+  "triangles_inside": 664,
+  "surfaces_outside": 2,
+  "tinted": "siding",
   "size_m": [
     12.26,
-    12.37,
+    12.15,
     8.5
   ],
-  "roles": [
-    "bed",
-    "blanket",
-    "brick_dark",
-    "cabinet",
-    "concrete",
-    "counter",
-    "dark",
-    "deck",
-    "door",
-    "door_in",
-    "floor",
-    "footing",
-    "glass",
-    "lino",
-    "odd_a",
-    "odd_b",
-    "odd_c",
-    "plant",
-    "plaster",
-    "plaster_b",
-    "roof",
-    "roof_patch",
-    "rug",
-    "rust",
-    "sash",
-    "siding",
-    "siding_line",
-    "sofa",
-    "soffit",
-    "steel",
-    "stone",
-    "stone_b",
-    "timber",
-    "trim",
-    "white",
-    "wood"
-  ],
-  "notes": "Oxgate river ell house: a farm ell for the lanes back from the river. A storey-and-a-half end, 4.6 x 7.8 m, gable to the road; a lower wing 6.0 x 4.4 m beside it; a porch in the corner shut in with odd windows; a lean-to behind. Floor top 0.6. Walk-in: porch, kitchen, parlour, bedroom, back entry, bathroom; stair shut in, upstairs closed. Road to +z; zero on the ground near the corner of the ell.",
-  "markers": [],
-  "parts": [
-    {
-      "name": "oxgate_river_ell_house",
-      "hangs_from": null,
-      "joint_m": [
-        0,
-        0,
-        0
-      ],
-      "lean_deg": 0.0,
-      "triangles": 7402,
-      "roles": [
-        "stone",
-        "stone_b",
-        "concrete",
-        "floor",
-        "wood",
-        "lino",
-        "deck",
-        "siding_line",
-        "plaster",
-        "siding",
-        "glass",
-        "trim",
-        "sash",
-        "odd_b",
-        "plaster_b",
-        "door_in",
-        "roof",
-        "soffit",
-        "odd_c",
-        "roof_patch",
-        "brick_dark",
-        "rust",
-        "steel",
-        "odd_a",
-        "door",
-        "timber",
-        "dark",
-        "rug",
-        "sofa",
-        "blanket",
-        "bed",
-        "white",
-        "cabinet",
-        "counter",
-        "plant"
-      ]
-    },
-    {
-      "name": "solid-colonly",
-      "hangs_from": null,
-      "joint_m": [
-        0,
-        0,
-        0
-      ],
-      "lean_deg": 0.0,
-      "triangles": 1896,
-      "roles": [
-        "footing"
-      ]
-    }
-  ]
+  "built": "2026-12-22"
 }

@@ -795,9 +795,10 @@ class Painting:
 
     def painting(self, hows=None, tint=None, seed=1, size=512, far_size=256):
         self.hows = dict(HOW, **(hows or {}))
-        self.tint, self.seed, self.size, self.far_size = tint, seed, size, far_size
+        self.tints = (tint,) if isinstance(tint, str) else tuple(tint or ())    # several: the same colour, painted differently
+        self.tint, self.seed, self.size, self.far_size = self.tints[0] if self.tints else None, seed, size, far_size
         self.pics, self.temp, self.quads, self.far, self.doorways, self.floors, self.eyes = {}, {}, [], [], [], [], []
-        self.looks = np.random.default_rng(seed)
+        self.looks, self.roofing = np.random.default_rng(seed), False
 
     # -- roles and pictures --------------------------------------------------------------------------------------------------
     def mat(self, role):
@@ -869,7 +870,7 @@ class Painting:
         if how in TILES:
             if order[1] < (0.3 if how == "deck" and inside else 0.075) and how not in ("shingles", "seams", "tin"):
                 return self._strip(role, c, how in ("deck", "boards", "planks", "floor"))
-            return self._tile(role, how, p, role == self.tint)
+            return self._tile(role, how, p, role in self.tints)
         wood, across = how == "wood", 0 if tag.endswith("|-") else max(size[0], size[2])
         if wood and inside and abs(n[1]) < 0.3 and size[1] > 0.5 and 0.45 < across < 2.6:
             if size[1] > 1.4:
@@ -1495,7 +1496,7 @@ class Painting:
             keep.pop()
         rects = []
         for p, t in keep:
-            n = np.cross(p[1] - p[0], p[2] - p[0])
+            n = sum(np.cross(p[i] - p[0], p[i + 1] - p[0]) for i in range(1, len(p) - 1))
             n /= np.linalg.norm(n)
             if n @ t < 0:
                 p, n = p[::-1], -n
@@ -1651,7 +1652,7 @@ class PaintedHome(Painting, Home):
             pic, u = self.pic(0.38, h - s + 0.1, lambda r: shutter(r, c), "shutter", density=50), mid + e * (w / 2 + 0.33)
             self.decal(along, u - 0.19, u + 0.19, s - 0.08, h + 0.06, face, out, pic, 0.03)
         how, p = self._how(skin or "")
-        if skin and skin == self.tint and how in TILES and how not in ("rubble", "stone") and s - low > 0.4:
+        if skin in self.tints and how in TILES and how not in ("rubble", "stone") and s - low > 0.4:
             fn, step = TILES[how][0], (p or 0.15) if how == "siding" else TILES[how][4] or 0
             args, y1 = (p,) if p is not None else (), s - 0.06
             y0 = max(low + 0.02, y1 - 0.75)
@@ -1705,7 +1706,9 @@ class PaintedHome(Painting, Home):
                 self.decal(along, m - w / 2, m + w / 2, hd, hd + 0.1, at + k * thick / 2, k, "trim", 0.016)
 
     def gable_end(self, along, at, out, outline, skin="siding", inside=None, thick=0.2, solid=True, windows=(), marks=(), casing="trim", far=True, sash=None, **_):
-        face, back = at + out * thick / 2, inside or "plaster"
+        face, back, foot = at + out * thick / 2, inside or "plaster", outline[0][1]
+        outline = [(u, max(y, foot)) for u, y in outline]       # a corner under the foot would turn the wall over there
+        outline = [p for i, p in enumerate(outline) if math.dist(p, outline[i - 1]) > 0.004]
         self.sheet(along, at - thick / 2, at + thick / 2, outline, "plaster", solid=solid, ends=(skin if out < 0 else back, skin if out > 0 else back))
         if far:
             self.far.append(([(u, y, face) if along == "x" else (face, y, u) for u, y in outline], (0, 0, out) if along == "x" else (out, 0, 0)))
@@ -1714,9 +1717,24 @@ class PaintedHome(Painting, Home):
         for m in marks:
             self.decal(along, m[0], m[1], m[2], m[3], face, out, m[4], 0.015)
 
+    def sheet(self, along, d0, d1, outline, role, solid=False, seen=True, edges=None, ends=None):
+        """Home's. A porch's roof made this way counts in the outline seen from far away."""
+        Home.sheet(self, along, d0, d1, outline, role, solid, seen, edges, ends)
+        if not seen or self.roofing or not str(role).startswith("roof") or abs(d1 - d0) < 1.2:
+            return
+        for i, (p, q) in enumerate(zip(outline, outline[1:] + outline[:1])):
+            u, y = (p[0] + q[0]) / 2, (p[1] + q[1]) / 2 + 0.01
+            over = sum((a[0] > u) != (b[0] > u) and a[1] + (b[1] - a[1]) * (u - a[0]) / (b[0] - a[0]) > y for a, b in zip(outline, outline[1:] + outline[:1]))
+            if abs(q[0] - p[0]) > 0.6 and over % 2 == 0 and any(abs(c[1] - y) > 0.02 for c in outline):
+                pts = [(p, d0), (q, d0), (q, d1), (p, d1)]
+                if (edges or {}).get(i, role) == role:
+                    self.far.append(([(c[0], c[1], d) if along == "x" else (d, c[1], c[0]) for c, d in pts], (0, 1, 0)))
+
     def roof(self, ridge, a0, a1, tops, role="roof", thick=0.16, solid=True, under="soffit", edge="trim", ends=None, marks=(), far=True, **_):
         """As Home.roof. marks: patches on a slope, (which slope, u0, u1, v0, v1, role), u along the ridge and v up from the eave."""
+        self.roofing = True
         Home.roof(self, ridge, a0, a1, tops, role, thick, solid, under, edge, ends=ends)
+        self.roofing = False
         pt = (lambda a, u: (a, u[1], u[0])) if ridge == "x" else (lambda a, u: (u[0], u[1], a))
         for p, q in zip(tops, tops[1:]) if far else ():
             self.far.append(([pt(a0, p), pt(a1, p), pt(a1, q), pt(a0, q)], (0, 1, 0)))
