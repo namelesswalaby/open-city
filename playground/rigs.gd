@@ -7,7 +7,7 @@ var cfg: Dictionary
 var machines := {}
 var used := {}
 var args := OS.get_cmdline_user_args()
-var demo := "--throw" in args or "--sling" in args or "--coast" in args or "--chain" in args
+var demo := "--throw" in args or "--sling" in args or "--coast" in args or "--chain" in args or "--bowl" in args
 var fault := "--fault" in OS.get_cmdline_user_args()
 
 func _ready():
@@ -17,6 +17,7 @@ func _ready():
 func input(key, hit):
 	var point: Vector3 = hit.get("position", Vector3.INF)
 	match key.keycode:
+		KEY_5: request.rpc_id(1,"bowl",point)
 		KEY_4: request.rpc_id(1,"chain",point)
 		KEY_3: request.rpc_id(1, "left" if key.alt_pressed else ("right" if key.shift_pressed else "straight"),point)
 		KEY_C: request.rpc_id(1, "collapse",Vector3.ZERO)
@@ -106,6 +107,8 @@ func request(action: String, point: Vector3):
 		point.y = 0
 		if action in ["crate","tyre","seat"] and free_site(point, cfg.clear):
 			reply = catapult(peer, point, action)
+		elif action == "bowl" and free_site(point,cfg.clear):
+			reply = bowl(peer,point)
 		elif action == "chain" and free_site(point,cfg.clear):
 			reply = chain(peer,point)
 		elif action == "sling" and free_site(point,cfg.clear):
@@ -146,6 +149,8 @@ func start(peer: int) -> String:
 	if not machines.has(peer):
 		return "Build on clear ground first"
 	var m: Dictionary = machines[peer]
+	if m.kind == "bowl":
+		return roll(peer,m)
 	if m.kind == "chain":
 		if m.state != "ready":
 			return "Already pushed"
@@ -183,6 +188,8 @@ func _physics_process(_dt):
 		return
 	for peer in machines.keys():
 		var m: Dictionary = machines[peer]
+		if m.state == "rolling":
+			score(peer,m)
 		if m.state == "throwing" and m.parts[1].basis.x.y >= sin(deg_to_rad(cfg.thrower.release)):
 			if "--attached" in args:
 				continue
@@ -193,6 +200,9 @@ func _physics_process(_dt):
 				m.state = "spent"
 
 func run():
+	if "--bowl" in args:
+		await bowl_check()
+		return
 	if "--chain" in args:
 		await chain_check()
 		return
@@ -514,4 +524,122 @@ func chain_check():
 	await yard.ticks(48)
 	ok = ok and Proof.layout(yard) and Proof.layout(g)
 	print("CHAIN: ", "PASS" if ok else "FAIL")
+	get_tree().quit(0 if ok else 1)
+
+# Put the rider inside the bowling ball. The hinge runs along the axle.
+# Gravity keeps the seat below the axle while the concrete rotates.
+func bowl(peer: int, at: Vector3) -> String:
+	var c: Dictionary = cfg.bowl
+	var kinds := ["ring","seat"]
+	for i in 10:
+		kinds.append("timber")
+	var bits := take(kinds)
+	if bits.is_empty():
+		return "Need a concrete ring, seat and ten timbers"
+	var center := at + Vector3.FORWARD * float(c.lane)
+	if center.length() > cfg.bound or not free_site(center, cfg.clear) or not free_site(at.lerp(center,0.5),cfg.clear):
+		return "Need a clear lane to the north"
+	var wheel = bits[0]
+	var chair = bits[1]
+	var axle: Vector3 = at + Vector3.UP * (wheel.size().y/2 + yard.stock.clearance)
+	park(wheel,axle,Basis(Vector3.UP,PI/2))
+	park(chair,axle - Vector3.UP * float(c.drop))
+	free_part(wheel)
+	free_part(chair)
+	var bearing := HingeJoint3D.new()
+	bearing.transform = Transform3D(Basis(Vector3.UP,PI/2), axle)
+	yard.add_child(bearing)
+	bearing.node_a = bearing.get_path_to(wheel)
+	bearing.node_b = bearing.get_path_to(chair)
+	yard.links.append([wheel.index,chair.index,bearing,Vector3.BACK * wheel.size().z/2])
+	yard.sync_links()
+	var i := 2
+	var rack := []
+	for row in 4:
+		for col in row+1:
+			var skittle = bits[i]
+			var pos := center + Vector3((col-row*0.5)*c.width,skittle.size().y/2,-row*c.depth)
+			park(skittle,pos)
+			free_part(skittle)
+			rack.append(pos)
+			i += 1
+	remember(peer,"bowl",bits,at)
+	machines[peer].rack = rack
+	machines[peer].score = 0
+	return "Concrete bowling   •   E sit inside   •   L roll north"
+
+func roll(peer: int, m: Dictionary) -> String:
+	if yard.riders.get(peer,-1) != m.parts[1].index:
+		return "Board the seat through the ring first"
+	if m.state != "ready":
+		return "One shot   •   E leave   •   P rack up again"
+	var wheel = m.parts[0]
+	wheel.apply_central_impulse(Vector3.FORWARD * wheel.mass * float(cfg.bowl.speed))
+	wheel.apply_torque_impulse(Vector3.LEFT * float(cfg.bowl.torque))
+	m.state = "rolling"
+	return "Rolling!   •   0 / 10"
+
+func score(peer: int, m: Dictionary):
+	var n := 0
+	for i in m.rack.size():
+		var pin = m.parts[i+2]
+		if pin.position.distance_to(m.rack[i]) > cfg.bowl.displaced or absf(pin.basis.y.y) < cfg.bowl.tilt:
+			n += 1
+	if n > m.score:
+		m.score = n
+		yard.answer.rpc_id(peer,"STRIKE!   •   10 / 10" if n == 10 else "Concrete bowling   •   %d / 10" % n)
+
+func bowl_check():
+	var ok: bool = await yard.loopback()
+	await yard.ticks(10)
+	var g = yard.guest
+	var id: int = g.multiplayer.get_unique_id()
+	var at := Vector3(0,0,-25)
+	g.locate.rpc_id(1,at + Vector3(0,2,5))
+	await yard.ticks(5)
+	g.rigs.request.rpc_id(1,"bowl",at)
+	await yard.ticks(35)
+	if not machines.has(id):
+		print("BOWL: FAIL ",g.note)
+		get_tree().quit(1)
+		return
+	var m: Dictionary = machines[id]
+	var wheel = m.parts[0]
+	var chair = m.parts[1]
+	var remote = g.pieces[chair.index]
+	g.command.rpc_id(1,"ride",chair.index,Vector3.ZERO)
+	await yard.ticks(6)
+	ok = ok and g.follow == chair.index and yard.riders.get(id) == chair.index
+	for i in 10:
+		ok = ok and m.parts[i+2].position.distance_to(m.rack[i]) < 0.1
+	if not fault:
+		g.rigs.request.rpc_id(1,"go",Vector3.ZERO)
+	yard.eye.position = at + Vector3(6,3,-14)
+	yard.eye.look_at(at + Vector3(0,1,-9))
+	var spin := Vector2.ZERO
+	var error := 0.0
+	for t in 215:
+		if t % 30 == 0:
+			print(t, " wheel ",wheel.position," pin ",m.parts[2].position," seat ",chair.position)
+		if "--photos" in args and t in [57,88]:
+			yard.hud.text = "OXGATE    /    CONCRETE BOWLING      •      %d / 10" % m.score
+			await RenderingServer.frame_post_draw
+			yard.get_viewport().get_texture().get_image().save_png("res://.test/bowl%d.png" % t)
+		await yard.ticks(1)
+		g.chase()
+		spin = spin.max(Vector2(-wheel.basis.y.y, -g.pieces[wheel.index].basis.y.y))
+		error = maxf(error, absf(wheel.position.distance_to(chair.position)-cfg.bowl.drop))
+	var seen := 0
+	for i in 10:
+		var pin = g.pieces[m.parts[i+2].index]
+		if pin.position.distance_to(m.rack[i]) > cfg.bowl.displaced or absf(pin.basis.y.y) < cfg.bowl.tilt:
+			seen += 1
+	print("spin ",spin," score ",m.score," remote ",seen," drift ",error," distance ",at.z-chair.position.z," guest ",at.z-remote.position.z)
+	ok = ok and minf(spin.x,spin.y) > 0.85 and m.score >= 3 and seen >= 3 and error < 0.08 and g.follow == chair.index
+	ok = ok and at.z-maxf(chair.position.z,remote.position.z) > cfg.bowl.lane-1
+	g.dismount.rpc_id(1)
+	g.rigs.request.rpc_id(1,"pack",Vector3.ZERO)
+	await yard.ticks(55)
+	ok = ok and Proof.layout(yard) and Proof.layout(g)
+	print("BOWL: ", "PASS" if ok else "FAIL")
 	get_tree().quit(0 if ok else 1)

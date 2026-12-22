@@ -79,3 +79,9 @@ The twelve park GLBs are original bytes from oxgate/models at f7f587a63. They li
 ![Twelve loose parts](stock.png)
 
 Additional fault controls include `--sling --slide` (level guest seat), `--coast --straight` (substitute a straight for the requested right) and `--chain --together` (all leaders fall simultaneously).
+
+### Concrete bowling
+
+Head north past the piles. Give yourself a clear lane running north, look down and press **5**. A seat hangs on an axle inside a concrete ring. Ten upright timbers stand at the far end. Aim through the side opening and press E on the seat. L rolls the ring. Try steering with A and D or kicking the whole thing into the air with F. E bails out. P clears the lane.
+
+`--bowl` checks rotation, travel and pins on both views, then verifies recovery. `--fault` withholds the launch.
