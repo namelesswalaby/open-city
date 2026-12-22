@@ -1,0 +1,71 @@
+{
+  "model": "oxgate_country_quarry_house",
+  "file": "mods/base/models/oxgate_country_quarry_house.glb",
+  "bytes": 186056,
+  "blender": "5.3.0",
+  "built": "2026-12-22",
+  "build_seconds": 0.09,
+  "triangles": 3264,
+  "size_m": [
+    16.06,
+    11.875,
+    8.6
+  ],
+  "roles": [
+    "cloth",
+    "door",
+    "floor",
+    "glass",
+    "plant",
+    "plaster",
+    "roof",
+    "stone",
+    "stone_dark",
+    "stucco",
+    "trim",
+    "wood"
+  ],
+  "notes": "Oxgate country quarry house: a quarryman's stone cottage of 1931 for Quarry Turn, Ridge Lane and Bend Lane. 9.2 x 7.0 m under a steep roof, an entry gable that comes down long on one side, a very big chimney on the road front, a stone garage 3.6 x 5.4 m on the east (opening 2.7 x 2.3 m), a sun room 2.7 x 4.2 m on the west. Walls plain, windows flat panels. Floor top 0.45, the garage's 0.06. Walk-in: entry, sitting room, study, sun room, bedroom, bathroom, kitchen, garage; upstairs closed. Road to +z; zero on the ground in the middle of the house.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_country_quarry_house",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2188,
+      "roles": [
+        "stone",
+        "stone_dark",
+        "floor",
+        "plaster",
+        "trim",
+        "wood",
+        "door",
+        "roof",
+        "stucco",
+        "plant",
+        "cloth",
+        "glass"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1076,
+      "roles": [
+        "stone_dark"
+      ]
+    }
+  ]
+}
