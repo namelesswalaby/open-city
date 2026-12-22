@@ -175,7 +175,7 @@ def model(s, p, st, far, D):
     p["east"].flat(k, W, -S, S, BASE if far else FLOOR, eave)
     p["west"].flat(k, -W, -S, S, BASE if far else FLOOR, eave)
     half, tip, top = roof_shape(D)
-    end = S + D["over"] + (0.0 if W < 2 else 0.01)
+    end = S + (0.24 if W < 2 else 0.25)                                    # as far out as today's
     oh.gable_roof(k, {-1: p["roof-1"], 1: p["roof1"]}, p["trim"], "z", 0.0, -end, end, half, tip, top,
                   thick=D["thick"], under=p["under"], far=far, board=D["thick"] + 0.02)
     cw, ch, lift, more = D["cap"]
