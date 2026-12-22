@@ -1,7 +1,7 @@
 extends Node
 ## Check: the corners of Oxgate's Main Street, for someone on wheels (walaby, 2026-12-22: "the sidewalk curbs ... dont
 ## have any kind of ramp for a bike or wheelchair"). In the real game, at every corner of Main where a side street comes in:
-##   C0 it has a painted crossing over each of its four roads (three where the highway shops begin, one at Water Street:
+##   C0 it has a painted crossing over each of its four roads (three where the highway shops begin, two at Water Street, Main and its bridge:
 ##      Main meets country roads there);
 ##   C1 the way from the pavement down to each crossing, over it and up the other side has no step over STEP and nothing
 ##      steeper than 1 in 12 (the land's own slope apart): the floor under it, every 5 cm;
@@ -11,7 +11,7 @@ extends Node
 ##     godot --headless --path . tools/oxgate_corners.tscn -- --solo --map=base:region
 ## On a guest: the same with --join and --port of a host on that map. It ends with OXGATE_CORNERS: PASS or FAIL.
 ## To see it fail: --tighten-make=noramps (the curbs run on at full height: C1 and C2), --break=buried (the stripes read as 5 cm lower: C3),
-## --break=missing (one corner's crossings read as three: C0).
+## --break=undrawn (one crossing planned and not drawn), --break=missing (one corner's crossings read as three: C0).
 ## Not the highway: country roads with no pavement meet there.
 
 const STEP := 0.025
@@ -21,6 +21,7 @@ const FIXED := 1
 var main: Node
 var failed := 0
 var broke := ""
+var _drawn := {}         # (of the last corner: arm -> stripe -> faces drawn in it)
 var only := 0           # (--corner=-80: that one alone)
 
 
@@ -47,7 +48,9 @@ func _floor(q: Vector2) -> float:
 
 
 ## Along a line of places: [the highest step in 5 cm, the steepest metre, metres with no floor].
-func _along(line: Array) -> Array:
+## The heights are over the road's own middle line there, so a road's slope is no step (and a bridge is not measured from the
+## river bank under it).
+func _along(line: Array, rec: Dictionary, arm: Dictionary) -> Array:
 	var ys: Array = []
 	var gone := 0.0
 	for n in range(1, line.size()):
@@ -55,11 +58,13 @@ func _along(line: Array) -> Array:
 		var b: Vector2 = line[n]
 		var parts := maxi(1, roundi(a.distance_to(b) / 0.05))
 		for i in parts:
-			var y := _floor(a.lerp(b, float(i) / parts))
+			var q := a.lerp(b, float(i) / parts)
+			var y := _floor(q)
+			var mid: Vector2 = rec["at"] + arm["dir"] * (q - rec["at"]).dot(arm["dir"])
 			if y == -INF:
 				gone += 0.05
 			else:
-				ys.append(y)
+				ys.append(y + main.city.height(q.x, q.y) - main.city.ways.height_on(rec["key"], arm["to"], mid.x, mid.y))
 	var step := 0.0
 	var steep := 0.0
 	for i in range(1, ys.size()):
@@ -102,7 +107,9 @@ func _roll(pairs: Array) -> Array:
 			var from: Vector2 = pairs[n][0]
 			var to: Vector2 = pairs[n][1]
 			var at: Vector3 = wheels[n].global_position
-			far[n] = clampf((Vector2(at.x, at.z) - from).dot((to - from).normalized()) / from.distance_to(to), far[n], 1.0)
+			var gone := Vector2(at.x, at.z) - from
+			if absf(gone.cross(push)) < 1.3:         # (off the crossing sideways is not across)
+				far[n] = clampf(gone.dot(push) / from.distance_to(to), far[n], 1.0)
 		if far.min() >= 1.0:
 			break
 		if i % 180 == 179:                       # (none has got further in three seconds: they are stuck)
@@ -153,7 +160,7 @@ func run() -> void:
 		var bad: Array = []
 		var worst := [0.0, 0.0]
 		var pairs: Array = []
-		var want: int = {-65: 3, -80: 1}.get(i, 4)      # (a country road there: nobody is led over it)
+		var want: int = {-65: 3, -80: 2}.get(i, 4)      # (a country road there: nobody is led over it)
 		for n in (rec["arms"] as Array).size():
 			var a: Dictionary = rec["arms"][n]
 			if want < 4 and not painted.has(n):
@@ -163,7 +170,7 @@ func run() -> void:
 			var mid := at + u * (float(a["mouth"]) + 2.0)
 			var side := float(a["paved"]) + 2.0
 			var up := at + u * (float(a["mouth"]) + 9.0)
-			var s := _along([up - r * side, mid - r * side, mid + r * side, up + r * side])
+			var s := _along([up - r * side, mid - r * side, mid + r * side, up + r * side], rec, a)
 			worst = [maxf(worst[0], s[0]), maxf(worst[1], s[1])]
 			if s[0] > STEP or s[1] > STEEP or s[2] > 0.0:
 				bad.append("over the road to %s: a step of %.2f m, 1 in %.0f, %.2f m with no floor" % [a["to"], s[0], 1.0 / maxf(s[1], 0.001), s[2]])
@@ -174,6 +181,11 @@ func run() -> void:
 			if got[n] < 1.0:
 				bad.append("a wheel stopped %.0f%% of the way over the road to %s" % [got[n] * 100.0, pairs[n][2]])
 		low = _buried(rec)
+		var few := {}
+		for n in (rec["arms"] as Array).size():
+			if painted.has(n) and _drawn.get(n, {}).values().any(func(c): return c != 2):
+				few[n] = _drawn[n].values()
+		_say(few.is_empty() and _drawn.size() >= painted.size(), "C0 %d: every stripe of each crossing is drawn, once%s" % [at.x, "" if few.is_empty() else "; not %s (faces a stripe, by crossing)" % few])
 		_say(painted.size() == want, "C0 %d: %d crossings painted of %d%s" % [at.x, painted.size(), want, ", with lights" if rec["lights"] else ""])
 		_say(bad.is_empty(), "C1, C2 %d: the highest step %.3f m, the steepest 1 in %.0f, a wheel rolls over them all both ways%s" % [at.x, worst[0], 1.0 / maxf(worst[1], 0.001), "" if bad.is_empty() else "; not %s" % "; ".join(bad)])
 		_say(low >= 0.0, "C3 %d: the lowest stripe lies %.3f m over the road" % [at.x, low])
@@ -210,6 +222,14 @@ func _buried(rec: Dictionary) -> float:
 				elif c[t].r < 0.3:
 					for q in 3:
 						road.append(mi.global_transform * v[t + q])
+	_drawn = {}
+	for one: Dictionary in main.city.ways.junction_paint_of(rec):
+		if one["what"] == "crossing":
+			var of: Dictionary = _drawn.get_or_add(one["arm"], {})
+			if broke == "undrawn" and one["arm"] == 0:
+				of[of.size()] = 0
+			else:
+				of[of.size()] = Array(stripes).reduce(func(sum, m): return sum + int(Geometry2D.is_point_in_polygon(Vector2(m.x, m.z), one["poly"])), 0)
 	if stripes.is_empty():
 		print("OXGATE_CORNERS no stripes drawn there (%d road corners)" % road.size())
 		return -INF

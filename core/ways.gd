@@ -2327,12 +2327,22 @@ func junction_records():
 	return junctions
 
 
+# Does a deck that leaves a junction lie level with the land there, as far as the junction's ground goes (a town's bridge
+# that starts at its last corner: Main's at Water Street, Oxgate)?
+func _deck_meets(rec: Dictionary, a: Dictionary) -> bool:
+	for d: float in [0.0, float(a["join"])]:
+		var q: Vector2 = rec["at"] + a["dir"] * d
+		if absf(height_on(rec["key"], a["to"], q.x, q.y) - city.height(q.x, q.y)) > 0.05:
+			return false
+	return true
+
+
 func _drawable(rec: Dictionary) -> bool:
 	var a_way := false
 	for a: Dictionary in rec["arms"]:
 		if int(a["way"]) >= 0:
 			a_way = true
-			if is_deck(rec["key"], a["to"]):
+			if is_deck(rec["key"], a["to"]) and not (ramped(rec) and _deck_meets(rec, a)):
 				return false
 			if list[int(a["way"])]["closed"] and float(a["reach"]) < BEND_SHORT:
 				return false         # (a closed way of short stretches, the circle, bends inside its junctions' ground, and the record's arms run straight along their first stretch: left to the old drawing until they follow the bends, Iteration 173; the ring's stretches are long, and it is drawn)
@@ -3775,15 +3785,19 @@ func _ramps_of(ends: Array, length: float, kerb: Dictionary) -> Array:
 ## Has a junction a road whose kerbs come down to its crossings (its look's kerb "ramps")? Its ground, its
 ## paint and its corners are then drawn as a town's are: _ramp_corners.
 func ramped(rec: Dictionary) -> bool:
-	if no_ramps:
-		return false
 	for a: Dictionary in rec["arms"]:
-		if int(a["way"]) >= 0 and (look_of(str(a.get("look", a["kind"]))).get("kerb", {}) as Dictionary if look_of(str(a.get("look", a["kind"]))).get("kerb") is Dictionary else {}).get("ramps") is Dictionary:
+		if _has_ramps(a):
 			return true
 	return false
 
 
 const RAMP_SUNK := 0.08      # a ramp's solid starts this far under the ground
+# Is an arm's road one whose kerbs come down to its crossings?
+func _has_ramps(a: Dictionary) -> bool:
+	var kerb = look_of(str(a.get("look", a["kind"]))).get("kerb")
+	return not no_ramps and int(a["way"]) >= 0 and kerb is Dictionary and kerb.get("ramps") is Dictionary
+
+
 const APRON := 1.2           # metres in which a street corner's ground comes down from the drawn road to the street's own
 
 ## The corners of a road whose kerbs have ramps, where a street of the squares comes in: the pavement
@@ -3801,6 +3815,14 @@ func _ramp_corners(rec: Dictionary, mesh: Dictionary, off: Vector3, road_col: Co
 		for pair: Array in [[arms[c["i"]], arms[c["j"]]], [arms[c["j"]], arms[c["i"]]]]:
 			var w: Dictionary = pair[0]
 			var t: Dictionary = pair[1]
+			if w["cut"] and int(w["way"]) >= 0 and int(t["way"]) >= 0 and _has_ramps(w):       # (a country road comes in beside it: only its own sidewalk, from the crossing to where its strip starts)
+				var u2: Vector2 = w["dir"]
+				var v2 := Vector2(-u2.y, u2.x) * signf(Vector2(-u2.y, u2.x).dot(t["dir"]))
+				var x2 := Vector2(maxf(w["mouth"], city.ROAD_HALF), w["join"])
+				var gray := Color.from_string(str(look_of(str(w["look"]))["kerb"].get("pavement_color", "#8d8d88")), Color.GRAY)
+				_apron(mesh, at, u2, v2, x2, Vector2(w["paved"], w["outer"]), 0.0, 0.0, gray, off)
+				_apron(mesh, at, u2, v2, x2, Vector2(w["outer"], float(w["outer"]) + APRON), 0.0, -LIFT - 0.01, gray, off)
+				continue
 			if int(w["way"]) < 0 or int(t["way"]) >= 0 or not _kerbed(w) or absf((w["dir"] as Vector2).dot(t["dir"])) > 0.02:
 				continue
 			var kerb = look_of(str(w.get("look", w["kind"]))).get("kerb")

@@ -80096,6 +80096,16 @@ Main Street's bridge is level. Its west landing, one corner on the west bank, ca
 
 **Not verified.** A guest on the stair. The walk was run before the landing's slab got its concrete colour; the pictures were taken after, with no error. The lamps on its posts at night. Frame time and draws at the gorge. Whether the other river parts merged here (lift, dock, rails, the newer bridge's spans) fit in the game: none is placed.
 
+## Windows 668 (2026-12-22 11:25): Water Street's corner, where Main meets its bridge
+
+*Written by Claude, on the PC.*
+
+**What changed.** On the branch `oxgate/town`, with `oxgate/river` merged in (Windows 670 to 672). River saw a signal mast that seemed to stand in Main's road at Water Street. It did, and so did its opposite number. The game drew no corner at all where one of the roads is a deck: the roads' ends lay over each other and the masts were placed by the old rule, for a narrow road. `core/ways.gd` now draws such a corner when the deck starts level with the land, on a road whose curbs have ramps, which is this one corner. The masts stand on the sidewalks, the bridge has its own crossing, and Main's sidewalks run from the crossing on to the bridge. The ramps are longer everywhere on Main, 4.4 m, so the land's own slope no longer takes one past 1 in 12.
+
+**Verified.** `OXGATE_CORNERS: PASS` at 15 corners as host, and as guest before the check was made stricter. It now counts the stripes drawn and not only planned, and a wheel that leaves the crossing sideways has not crossed (Codex 744); `--break=undrawn` fails. Ramps are measured from the road, not from the river bank under it. `GORGE: PASS`, host and guest, 8 verdicts. Its bridge walk (G7) starts on the new ramp, so it now asks for the walk's height from 14 m on: looser over the ramp, as strict after it. `KERBS` passes. `junctionsolid`: no hole at 1,199 junctions. Load check: fixed=311 roaming=77, no errors. Pictures: `pictures/oxgate_water_street_*.png`.
+
+**Not verified.** Frame time. Traffic through the corner. `--bridges` was not rerun. The bridge's rail still closes the stair's landing off.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 09:23 when written, to Dave, on **who runs the team**. Asked whether Dave runs it under him, with Gemini reviewing instead of leading: "Yes, you run it". The rules in `CLAUDE.md`, `NOW.md`, `docs/org/who.md` and the packs now say so, and the lifted stops are out of them.
