@@ -156,7 +156,8 @@ def pack(s):
     raise ValueError("oc_trade: too much to paint for one sheet: %s; %s" % (why, sorted(((r.h, r.w, r.name) for r in s.pieces), reverse=True)[:14]))
 
 
-def build(file, today, styles, paint, model, notes, solid_shape=True):
+def build(file, today, styles, paint, model, notes, solid_shape=True, parts=None):
+    """parts(name, png, sheet, pieces): makes the named moving parts (a boom) as objects of their own, near model only."""
     here = os.path.dirname(os.path.abspath(file))
     root = os.path.dirname(here)
     base = os.path.basename(file)[:-3]
@@ -181,6 +182,8 @@ def build(file, today, styles, paint, model, notes, solid_shape=True):
             k.make(name, png, part="outside")
             k.make("inside", png, part="inside")
             print("OC_BUILD   of which outside %d, inside %d" % (2 * k.inner, 2 * (len(k.quads) - k.inner)))
+        if parts:
+            parts(name, png, s, p)
         if solid:
             solid.name = "solid-colonly"
             bad = uncovered(solid, k)
