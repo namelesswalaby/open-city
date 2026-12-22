@@ -81560,6 +81560,21 @@ Run 2 of item 794 (Codex, Crucible row 855, on d5fcecd76): the unplaced `test_br
 **Not verified.** A guest's hold-up through the use key (the hold-up is the host's own player; a guest's goes through the same `serve`). `bank` and `bank_live` were not rerun (nothing above section (e) of `core/bank.gd` changed but the removed line; the sweep reruns them). A map that places a `test` branch is refused with a warning, which no check covers.
 
 **Backlog.** Unchanged.
+## Iteration 904 (2026-12-22 15:28): the houseboat's owner wakes aboard, and its boat is in its berth (item 689) — 0.1.835
+
+*Written by Claudia, on the Mac.*
+
+**What changed.**
+- `core/home.gd`: a home that moves is added to `places` by `attach()`, after the host's own join. `attach()` now calls `_greet_owners(pid)` on the host: for each owner of that place already in the game it asks `come_back_at(peer, "join")` and moves them to the wake point (only if they still stand within 30 m of the map's spawn), then runs `home_berth._on_joined`, which stands the kept boat or car (skipping one already standing there, so no duplicate) and tells the "kept here" word.
+- `tools/world_keeps.gd`, `tools/world_keeps.py`: the switch `--keeps-boat` runs the same three-copy check with `wend_houseboat` claimed and a motorboat kept in its `mooring`; a new verdict K10 says the owner is inside the houseboat and exactly one such boat exists. `tools/sweep.json`: check `worldkeeps_boat` (core).
+
+**Version.** 0.1.835.
+
+**Verified.**
+- `load` PASS. `worldkeeps` PASS and `worldkeeps_boat` PASS (12 verdicts, guest 6 of 6).
+- With the `_greet_owners` call switched off, `worldkeeps_boat` FAILs: K6 (no boat in the mooring) and K10 (owner woke at the map's spawn, not inside the boat, 0 boats).
+
+**Not verified.** Nothing was seen in play. A non-host owner joining after the boat exists is the old `_on_joined` path, unchanged and not rerun here.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 

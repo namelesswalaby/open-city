@@ -33,6 +33,9 @@ def main() -> int:
     folder = "_keeps_%d" % port
     base = [godot, "--headless", "--path", ROOT, "--"]
     common = ["--map=base:region", "--port=%d" % port, "--world-folder=" + folder]
+    if "--keeps-boat" in extra:
+        extra.remove("--keeps-boat")
+        common.append("--keeps-boat")          # (every copy: item 689, the houseboat claimed, a boat kept in its mooring)
 
     def run(args, limit):
         try:
@@ -77,7 +80,7 @@ def main() -> int:
         print("WORLDKEEPS: FAIL (the host never said it was ready: no guest started)")
         return 1
     guest = subprocess.Popen(base + ["--join=127.0.0.1", "--worldkeeps", "--map=base:region", "--port=%d" % port,
-                                     "--player-secret=keeps-guest"],
+                                     "--player-secret=keeps-guest"] + [a for a in common if a == "--keeps-boat"],
                              cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     outs = {}
     try:

@@ -273,6 +273,33 @@ func attach(pid: String, hull: PhysicsBody3D) -> void:
 	hull.tree_exiting.connect(func():
 		if places.has(pid) and places[pid].get("hull") == hull:
 			places.erase(pid))
+	if moving.has(pid) and multiplayer.is_server() and main.world_save != null:
+		_greet_owners(pid)
+
+
+## Host: a moving place has just been added, after its owners joined (the host's own join comes before
+## the deferred attach): do for them what joining does. The wake, only for one still at the map's
+## spawn (not one who has walked off), then the berths and the "kept here" word.
+func _greet_owners(pid: String) -> void:
+	var key := owner_key(pid)
+	if key == "":
+		return
+	for peer in main.world_save.keys:
+		if main.world_save.keys[peer] != key:
+			continue
+		var p: Node = main.players.get_node_or_null(str(peer))
+		if p != null:
+			var s: Array = main.map.get("spawn", [0, 1, 6])
+			var near := Vector2(p.global_position.x, p.global_position.z).distance_to(Vector2(float(s[0]), float(s[2]))) < 30.0
+			if near:
+				var at: Vector3 = main.come_back_at(int(peer), "join")
+				if main.last_come_back.get("by", "") == "home":
+					if int(peer) == multiplayer.get_unique_id():
+						p.teleport(at)
+					else:
+						p.teleport.rpc_id(int(peer), at)
+		if main.home_berth != null:
+			main.home_berth._on_joined(int(peer), key)
 
 
 ## The doorway's solid (H4): a still body with door.gd's box, on while the door is locked, with the
