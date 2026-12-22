@@ -7,16 +7,19 @@ var cfg: Dictionary
 var machines := {}
 var used := {}
 var args := OS.get_cmdline_user_args()
-var demo := "--throw" in args or "--sling" in args or "--coast" in args or "--chain" in args or "--bowl" in args
+var relay := preload("res://playground/relay.gd").new()
+var demo := "--relay" in args or "--throw" in args or "--sling" in args or "--coast" in args or "--chain" in args or "--bowl" in args
 var fault := "--fault" in OS.get_cmdline_user_args()
 
 func _ready():
 	yard = get_parent()
 	cfg = yard.stock.rigs
+	relay.setup(self)
 
 func input(key, hit):
 	var point: Vector3 = hit.get("position", Vector3.INF)
 	match key.keycode:
+		KEY_6: request.rpc_id(1,"relay",Vector3.ZERO)
 		KEY_5: request.rpc_id(1,"bowl",point)
 		KEY_4: request.rpc_id(1,"chain",point)
 		KEY_3: request.rpc_id(1, "left" if key.alt_pressed else ("right" if key.shift_pressed else "straight"),point)
@@ -57,6 +60,9 @@ func remember(peer: int, kind: String, parts: Array, at: Vector3):
 		used[p.index] = peer
 
 func clear(peer: int):
+	if relay.owner and (peer == relay.owner or peer < 0):
+		relay.dismiss(true)
+		return
 	if not machines.has(peer):
 		return
 	for p in machines[peer].parts:
@@ -89,7 +95,11 @@ func request(action: String, point: Vector3):
 	if not body:
 		return
 	var reply := "Aim at clear ground nearby"
-	if action == "go":
+	if relay.owner:
+		reply = relay.control(peer,action)
+	elif action == "relay":
+		reply = relay.build(peer)
+	elif action == "go":
 		reply = start(peer)
 	elif action == "collapse":
 		reply = collapse(peer)
@@ -199,7 +209,12 @@ func _physics_process(_dt):
 			if yard.sever(m.parts[3].index) == "Joints released":
 				m.state = "spent"
 
+	relay.step()
+
 func run():
+	if "--relay" in args:
+		await relay.check()
+		return
 	if "--bowl" in args:
 		await bowl_check()
 		return
@@ -528,11 +543,11 @@ func chain_check():
 
 # Put the rider inside the bowling ball. The hinge runs along the axle.
 # Gravity keeps the seat below the axle while the concrete rotates.
-func bowl(peer: int, at: Vector3) -> String:
+func bowl(peer: int, at: Vector3, steel := false) -> String:
 	var c: Dictionary = cfg.bowl
 	var kinds := ["ring","seat"]
 	for i in 10:
-		kinds.append("timber")
+		kinds.append("short" if steel else "timber")
 	var bits := take(kinds)
 	if bits.is_empty():
 		return "Need a concrete ring, seat and ten timbers"
@@ -558,8 +573,9 @@ func bowl(peer: int, at: Vector3) -> String:
 	for row in 4:
 		for col in row+1:
 			var skittle = bits[i]
-			var pos := center + Vector3((col-row*0.5)*c.width,skittle.size().y/2,-row*c.depth)
-			park(skittle,pos)
+			var height: float = skittle.size().x if steel else skittle.size().y
+			var pos := center + Vector3((col-row*0.5)*c.width,height/2,-row*c.depth)
+			park(skittle,pos,Basis(Vector3.BACK,PI/2) if steel else Basis.IDENTITY)
 			free_part(skittle)
 			rack.append(pos)
 			i += 1
@@ -569,7 +585,7 @@ func bowl(peer: int, at: Vector3) -> String:
 	return "Concrete bowling   •   E sit inside   •   L roll north"
 
 func roll(peer: int, m: Dictionary) -> String:
-	if yard.riders.get(peer,-1) != m.parts[1].index:
+	if peer > 0 and yard.riders.get(peer,-1) != m.parts[1].index:
 		return "Board the seat through the ring first"
 	if m.state != "ready":
 		return "One shot   •   E leave   •   P rack up again"
@@ -583,7 +599,8 @@ func pins_down(side, m: Dictionary) -> int:
 	var n := 0
 	for i in m.rack.size():
 		var pin = side.pieces[m.parts[i+2].index]
-		if pin.position.distance_to(m.rack[i]) > cfg.bowl.displaced or absf(pin.basis.y.y) < cfg.bowl.tilt:
+		var axis: Vector3 = pin.basis.x if pin.kind == "short" else pin.basis.y
+		if pin.position.distance_to(m.rack[i]) > cfg.bowl.displaced or absf(axis.y) < cfg.bowl.tilt:
 			n += 1
 	return n
 
@@ -591,6 +608,8 @@ func score(peer: int, m: Dictionary):
 	var n := pins_down(yard, m)
 	if n > m.score:
 		m.score = n
+		if peer < 0:
+			return
 		yard.answer.rpc_id(peer,"STRIKE!   •   10 / 10" if n == 10 else "Concrete bowling   •   %d / 10" % n)
 
 func bowl_check():

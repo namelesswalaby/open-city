@@ -108,3 +108,16 @@ godot --rendering-method gl_compatibility --resolution 960x540 --disable-vsync -
 | [Repeat](frames-repeat.csv) | GUEST | 1067 | 2.812 | 5.999 | 9.855 | 0 |
 
 Bowling requires the same peak pin count on both views over 215 ticks, with a minimum of three. The `--bowl --missing-pin` fault keeps one guest timber upright.
+
+### The Whole Lot
+
+Press **6** on an untouched yard. The builder gets a view of the north apron. Anyone can fly down and use **E** to board the coaster, cable swing or bowling seat. The builder presses **L** once.
+
+A tyre clears the counterweight arm and trips the swing. Its arc starts the coaster. When the car reaches the bend, the first splice comes apart under it. The falling deck trips three groups of timbers. The last timber sends a concrete ring down a lane with ten steel pins. Knock down at least three and all twelve piles go up together, including the rides and anyone still aboard.
+
+The orange flashes mark host motion triggers. Each handoff requires real movement. You can interrupt it by cutting a cable or derailing the car. **E** exits, **P** packs the rides after everyone gets off and host **Shift R** restores all loose stock.
+
+`--relay` asks a guest to assemble and start the lot, ride through the collapse, witness all six motions on both peers, check that all 161 pieces move after the last impact, then check both restored layouts. `--fault` locks the swing. `--photos` captures the deck dropping and the final launch.
+
+![The deck drops and the timbers start](relay.png)
+![Twelve piles in flight](air.png)

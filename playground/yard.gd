@@ -230,7 +230,7 @@ func _physics_process(dt):
 	var hit := target()
 	var p = hit.get("collider")
 	var hint := "%s  ·  %d kg" % [p.def_id, p.mass] if p is Prop else "Aim at loose stock"
-	hud.text = "OXGATE    /    SALVAGE     •     " + hint + "\n" + note + "\nLMB lift / drop    RMB park    Wheel reach    J pin    K weld    X cut    F shove\nWASD fly    Space / Ctrl rise / dive    Esc cursor    B blast    R return    Shift R reset\nG launch all    Q T Z turn parked    Shift reverses    E ride    W S drive    A D steer\n5 bowl    4 chain    3 track    2 swing    1 catapult   Shift tyre   Alt seat    L release    P pack"
+	hud.text = "OXGATE    /    SALVAGE     •     " + hint + "\n" + note + "\nLMB lift / drop    RMB park    Wheel reach    J pin    K weld    X cut    F shove\nWASD fly    Space / Ctrl rise / dive    Esc cursor    B blast    R return    Shift R reset\nG launch all    Q T Z turn parked    Shift reverses    E ride    W S drive    A D steer\n6 whole yard   5 bowl    4 chain    3 track    2 swing    1 catapult   Shift tyre   Alt seat    L release    P pack"
 
 func _unhandled_input(event):
 	if multiplayer.multiplayer_peer.get_connection_status() != MultiplayerPeer.CONNECTION_CONNECTED:
@@ -439,6 +439,7 @@ func reset_all():
 	if Net.sender() != 1:
 		answer.rpc_id(Net.sender(), "Host resets the yard   •   R returns one piece")
 		return
+	rigs.relay.dismiss()
 	for link in links:
 		link[2].free()
 	links.clear()
@@ -468,6 +469,12 @@ func depart(id: int):
 	var body := players.get_node_or_null(str(id))
 	if body:
 		body.queue_free()
+
+@rpc("authority","call_local","reliable")
+func overview():
+	if follow < 0:
+		eye.position = vec(stock.relay.view)
+		eye.look_at(vec(stock.relay.focus))
 
 func lost():
 	Engine.set_meta("yard_offline", true)

@@ -79701,6 +79701,14 @@ The isolated yard switches to open low-detail silhouettes with one shared painte
 
 Two consecutive rendered 960 × 540 Compatibility bursts on Godot 4.7.2 moved 161 of 161 on both live loopback peers. Host maxima 11.475 and 11.799 ms, guest 16.076 and 9.855 ms. Zero of 4,390 intervals over 16.7, including launch. Both raw runs and pictures included. Earlier Forward+ and some earlier Compatibility trials missed. This is a yard profile, not an off-machine or project-default claim. Models, pickup, stock, ride, sling, coaster, throw, chain and bowling passed. Next is one run through all rides.
 
+## Playground 14 (2026-12-22 10:24): The Whole Lot links every ride
+
+*Written by Playground.*
+
+Key 6 builds five rides from settled yard stock. L releases the thrower. Host motion triggers pass the shot from tyre to swing, through a driven, collapsing coaster to the timbers, then concrete bowling. Strike three steel pins to launch all twelve piles with the rides. Anyone can sit in. E exits, P packs, host Shift R restores.
+
+A guest assembled, started and rode the coaster. Both sides saw all six stages, 161 pieces moved on each at the finish and both recovered. Locking the swing failed at stage two as intended. Regular bowling still scored ten on each. Two live pictures included. The motion triggers assist the handoffs. This is separate from the frame benchmark.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, morning, to Dave, written here at 08:12, on **building all of Oxgate**. In the night he had asked: "what do you think, do you think you can handle this overnight so I can wake up to a built oxgate in eight hours?" Dave had it limited to the drawing and one block of Main, and the team stood still from 06:52. In the morning: "So it seems like you had time to finish oxgate like I said?", then: "So once again I asked for something and you did part of it and stopped instead of doing all of what I asked for". The limit is off: the whole town is built, one piece after another, on a branch ([the brief](docs/towns/oxgate_brief.md), "Building it"). Then, on usage doubled until January 3: "And now you have even fewer excuses", and "So it sounds like you need to go hard as a motherfucker" (written here at 08:15). So there is no token stop, the PC builds two pieces at once, and Mark and Gemini build for Oxgate as well. Then: "In another four hours, it will be 24 hours since I asked us to start on this and you still don't have a Vertical slice to show me", and "Get everybody working." (written here at 08:16). So the vertical slice comes before the rest of the town, with something he can play by noon.
