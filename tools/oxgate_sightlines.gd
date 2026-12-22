@@ -283,26 +283,32 @@ func _stretch(ds: Array, oks: Array, whys: Array) -> Dictionary:
 	return {"stretch": stretch, "any": any, "far_any": far_any, "why": why}
 
 
-## The made obstruction, on a synthetic approach from 160 to 20 m, a point every 5 m.
+## The made obstructions, on a synthetic approach from 160 to 20 m (the exact 20 m end included), a point every 5 m.
 func _selftest() -> void:
 	var ds: Array = []
-	for d in range(160, 14, -5):
+	for d in range(160, 19, -5):
 		ds.append(float(d))
-	var oks: Array = []
 	var whys: Array = []
 	for d in ds:
-		oks.append(not (d == 65.0 or d == 20.0))
 		whys.append("wall")
-	var r := _stretch(ds, oks, whys)
-	print("OXGATE_SIGHTLINES selftest: obstruction at 65 and 20 m: last clear stretch %.0f m, first glimpse %.0f m" % [r["stretch"], r["far_any"]])
-	if not r["any"] or r["stretch"] != 15.0 or r["far_any"] != 160.0:
-		_fail("selftest: obstructed approach gave stretch %.0f / glimpse %.0f, wanted 15 / 160" % [r["stretch"], r["far_any"]])
-	var clear: Array = []
+	var at65: Array = []
+	var at20: Array = []
+	var both: Array = []
 	for d in ds:
-		clear.append(not (d == 65.0))
-	var r2 := _stretch(ds, clear, whys)
-	if r2["stretch"] != 60.0 or r2["far_any"] != 160.0:
-		_fail("selftest: obstruction at 65 m gave stretch %.0f / glimpse %.0f, wanted 60 / 160" % [r2["stretch"], r2["far_any"]])
+		at65.append(d != 65.0)
+		at20.append(d != 20.0)
+		both.append(d != 65.0 and d != 20.0)
+	var r := _stretch(ds, at65, whys)
+	print("OXGATE_SIGHTLINES selftest: obstruction at 65 m: last clear stretch %.0f m, first glimpse %.0f m" % [r["stretch"], r["far_any"]])
+	if r["stretch"] != 60.0 or r["far_any"] != 160.0:
+		_fail("selftest: obstruction at 65 m gave stretch %.0f / glimpse %.0f, wanted 60 / 160" % [r["stretch"], r["far_any"]])
+	var r2 := _stretch(ds, at20, whys)
+	print("OXGATE_SIGHTLINES selftest: obstruction at 20 m (the end): clear stretch any=%s, first glimpse %.0f m" % [r2["any"], r2["far_any"]])
+	if r2["any"] or r2["far_any"] != 160.0:
+		_fail("selftest: obstruction at the 20 m end gave any=%s / glimpse %.0f, wanted none / 160" % [r2["any"], r2["far_any"]])
+	var r3 := _stretch(ds, both, whys)
+	if r3["any"] or r3["far_any"] != 160.0:
+		_fail("selftest: obstructions at 65 and 20 m gave any=%s / glimpse %.0f, wanted none / 160" % [r3["any"], r3["far_any"]])
 
 
 func _luma(c: Color) -> float:
