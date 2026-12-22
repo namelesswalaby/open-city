@@ -80502,6 +80502,22 @@ Run 1 of item 807 wrote this code and its check, but hit its turn cap before the
 
 **Backlog:** the Flatiron's rooms when its model lands; a picture on the PC.
 
+## Iteration 844 (2026-12-22 12:11): a shop's clear glass stays see-through, so you can see into the shop (item 816)
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.797
+
+**The fault, shown first:** the painters' sample `kit_shopfront_wide_painted_glass` imports its glass as a mesh of its own, `glass`, one surface `glass_clear`: transparency 4 (alpha with a depth pre-pass, from glTF BLEND), factor 1.00, its see-through in its 256x128 image, alpha 31 to 82 of 255 in 52 levels. `Look._converted` read only the colour's alpha (1.0), so the game's material had no `ALPHA` line and the pane was drawn solid; the painted shader read the image's RGB only. On main as it stood, `tools/clear_glass.gd` prints "converted see-through false ... alpha drawn [255, 255]" and FAILs (the same as `--clearglass-break` now).
+
+**What changed:** `core/look.gd`: a model material imported as alpha blend (with or without the pre-pass) gets `"clear": true`, which puts it on the see-through shader; a painted see-through surface draws `ALPHA = albedo.a * texture(image, UV).a`, so the image's alpha times the factor is kept texel for texel. It is still the one material `shared_for` gives every copy, and it is drawn in the transparent pass, after the solid parts. `Look.convert` turns shadows off a mesh whose every surface is see-through, so the pane casts none and the wall, front and room behind it keep theirs (the sample's glass is its own mesh, so no other part loses its shadow). New `Look.is_clear(material)`. `--clearglass-break` draws it solid, as before. The model and its far copy brought over from the painters' `oxgate/painted` (fc4c27ad6), no change to them. New check `clear_glass` (`tools/clear_glass.gd`, in `tools/sweep.json`).
+
+**Verified:** `clear_glass` PASS: two copies through a block piece's steps (`Look.convert` shared, `NightGlass.paint_windows`, `BlockScene.attach_far`): the glass see-through with its alpha drawn 31 to 82 of 255, the same as imported; one material on both copies; 4 solid surfaces in the opaque pass, the glass alone in the transparent; shadows off the glass, on for the wall and the room; glass, room and wall all drawn at 3, 10 and 20 m and to the far swap at 160 m; the kept city's record and remake give back the same material, the glass without a shadow and the wall with one; the controls `kit_shopfront_wide_b_painted` (4 surfaces) and the flat `kit_shopfront_wide_b` (14) all solid with their shadows. `--break=clear_glass` FAILs (drawn solid, alpha 255, a shadow from the pane). `painted` PASS, `room_night` PASS, load check PASS. `painted_night` FAILs ("does not read the window mask into its light") the same way with this change taken out, on main as it stands, so not from this.
+
+**Not verified:** no host and guest run in a placed block: no block on main holds a glass shop (809 run 3's `painted_shops` block is held on `keep/809-run3`); a guest builds its blocks with the same `Look.convert`, so it should match, but that is not shown. No picture: headless draws nothing, so "see-through" here is the material and its pass, not shelves seen on screen; a look is the PC's to judge. The glass's lit-window step (`paint_windows`) gives it the lit shader when its model has a `lit` entry; the sample has none on main yet.
+
+**Backlog:** host and guest in 809's placed block once it lands, shelves seen at 3, 10, 20 m in pictures on the PC; `painted_night`'s red is its own job.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:50 when written, to Dave, on measuring the painted town: "if you need to test speed fly a helicopter thru it, seriously like this was already a test". Speed is judged by `--heliframes`, the same flight over the old street and the painted one, not by a camera standing still.

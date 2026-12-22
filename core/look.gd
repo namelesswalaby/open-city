@@ -12,7 +12,8 @@ extends RefCounted
 ## "glow_on" (default true when "glow" is given), "unshaded" (ignores light),
 ## "snap": false (never wobbles; for sheets with corners kilometres away, like the sea,
 ## where one snapped corner would tilt the whole thing).
-## A colour with alpha below 1 is see-through.
+## A colour with alpha below 1 is see-through, and so is one with "clear": true (item 816); with an
+## "image" too, the image's own alpha times the colour's is drawn.
 ##
 ## The old-console look ("retro" rules) has two halves:
 ##   1. Corners snap to a coarse grid, so edges wobble as things move. That
@@ -118,6 +119,7 @@ static var _shared: Dictionary = {}      # "<source material>|<role>|<colour>" -
 static var _images: Dictionary = {}      # a model's image (its instance id) -> the one painted_image() made of it (item 809)
 static var _painted_break := "--painted-break" in OS.get_cmdline_user_args()     # (tools/painted.gd's fault: the image dropped, as before item 809)
 static var _art_break := "--painted-break=art" in OS.get_cmdline_user_args()     # (tools/painted.gd's fault: a 512 image drawn that is not the model's own)
+static var _clear_break := "--clearglass-break" in OS.get_cmdline_user_args()     # (tools/clear_glass.gd's fault: a see-through model material drawn solid, as before item 816)
 
 
 ## A material in the given colour (a Color or a "#rrggbb" string).
@@ -126,7 +128,7 @@ static var _art_break := "--painted-break=art" in OS.get_cmdline_user_args()    
 ## scattered in it (water: item 365), where a painted colour lit by the night's blue fill glows. Left out, 1.
 static func mat(color, o: Dictionary = {}) -> ShaderMaterial:
 	var c: Color = color if color is Color else Color.from_string(str(color), Color.GRAY)
-	var key := ("u" if o.get("unshaded", false) else "s") + ("a" if c.a < 1.0 else "o") + ("s" if o.get("snap", true) else "n")
+	var key := ("u" if o.get("unshaded", false) else "s") + ("a" if c.a < 1.0 or o.get("clear", false) else "o") + ("s" if o.get("snap", true) else "n")
 	if o.has("night") and float(o["night"]) < 1.0 and not _night_break:
 		key += "d"
 	if o.get("image") is Texture2D:
@@ -226,7 +228,31 @@ static func convert(root: Node, colors: Dictionary = {}, share: bool = false) ->
 			if not by_role.has(role):
 				by_role[role] = shared_for(src, true, colors) if share else _converted(src, colors)
 			mi.set_surface_override_material(i, by_role[role])
+		if mi.mesh.get_surface_count() > 0 and _all_clear(mi):     # (item 816: a pane of glass casts no shadow; it is a mesh of its own, so the walls still do)
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return by_role
+
+
+## Item 816: does every surface of `mi` wear a see-through material (a model's glass)?
+static func _all_clear(mi: MeshInstance3D) -> bool:
+	for i in mi.mesh.get_surface_count():
+		if not is_clear(mi.get_active_material(i)):
+			return false
+	return true
+
+
+## Is `m` one of the game's see-through materials (drawn after the solid ones, in the transparent pass)?
+static func is_clear(m: Material) -> bool:
+	return m is ShaderMaterial and m.shader != null and m.shader.code.contains("ALPHA =")
+
+
+## Is a model's own material `src` see-through (glTF alpha blend: Godot imports it as alpha, or
+## alpha with a depth pre-pass)? Item 816: the shop's glass_clear, factor 1, its alpha in its image.
+static func _source_clear(src: Material) -> bool:
+	if _clear_break or not (src is BaseMaterial3D):
+		return false
+	var t: int = (src as BaseMaterial3D).transparency
+	return t == BaseMaterial3D.TRANSPARENCY_ALPHA or t == BaseMaterial3D.TRANSPARENCY_ALPHA_DEPTH_PRE_PASS
 
 
 ## The material convert() makes for a model's own material `src`.
@@ -242,6 +268,8 @@ static func _converted(src: Material, colors: Dictionary) -> Material:
 		if src.albedo_texture != null and not _painted_break:     # (item 809: a painted model keeps its image)
 			o = {"image": painted_image(src.albedo_texture), "vertex": src.vertex_color_use_as_albedo, "tint": role in TINTED_ROLES}
 	o["rough"] = rough
+	if _source_clear(src):
+		o["clear"] = true
 	return mat(c if c != null else Color.GRAY, o)
 
 
@@ -338,7 +366,8 @@ static func _shader(key: String) -> Shader:
 		if key[0] == "u":
 			code = code.replace("//@mode", "render_mode unshaded;")
 		if key[1] == "a":
-			code = code.replace("//@alpha", "ALPHA = albedo.a;")
+			# item 816: a painted see-through surface keeps its image's alpha (times the colour's)
+			code = code.replace("//@alpha", "ALPHA = albedo.a * texture(image, UV).a;" if key.ends_with("t") else "ALPHA = albedo.a;")
 		if key.length() > 3 and key[3] == "d":
 			code = code.replace("uniform float rough", "global uniform float oc_night;\nuniform float night_keep = 1.0;\nuniform float rough")
 			code = code.replace("//@night", "ALBEDO *= mix(1.0, night_keep, clamp(oc_night, 0.0, 1.0));")
