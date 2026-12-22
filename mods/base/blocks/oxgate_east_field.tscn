@@ -1,0 +1,106 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_ballfield_backstop.glb" id="oxgate_ballfield_backstop"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_ballfield_bleachers.glb" id="oxgate_ballfield_bleachers"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_ballfield_dugout.glb" id="oxgate_ballfield_dugout"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_ballfield_scoreboard.glb" id="oxgate_ballfield_scoreboard"]
+
+[node name="oxgate_east_field" type="Node3D"]
+script = ExtResource("block")
+title = "The south ballfield, Oxgate"
+ground_color = Color(0.36, 0.42, 0.27, 1)
+more = {"roads": false, "pavement_ring": false, "land_ground": true, "paint_reach": 50, "scatter": [{"kind": "tree", "models": ["models/tree_oak.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "count": 3, "area": [-47, 18, -40, 46], "gap": 10.0, "seed": 5, "height": [6, 11], "clear": []}]}
+metadata/_about = "A place on Oxgate's east side (docs/towns/oxgate_town.md). Written by tools/make_oxgate_east.py: do not edit by hand."
+metadata/ways = []
+metadata/open_ground = true
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="ToStand" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.0, 0, -40.9)
+script = ExtResource("paint")
+size = Vector2(40.0, 2.6)
+color = Color(0.55, 0.55, 0.53, 1)
+
+[node name="Infield" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.5, 0, -18.5)
+script = ExtResource("paint")
+size = Vector2(37.0, 37.0)
+color = Color(0.55, 0.4, 0.27, 1)
+
+[node name="InfieldGrass" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.6, 0, -19.6)
+script = ExtResource("paint")
+size = Vector2(22.0, 22.0)
+color = Color(0.36, 0.42, 0.27, 1)
+
+[node name="Mound" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.0, 0, -20.0)
+script = ExtResource("paint")
+size = Vector2(3.2, 3.2)
+color = Color(0.55, 0.4, 0.27, 1)
+
+[node name="ThirdLine" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0, -33.0)
+script = ExtResource("paint")
+size = Vector2(79.0, 0.12)
+color = Color(0.9, 0.89, 0.85, 1)
+
+[node name="FirstLine" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -33.0, 0, 6.5)
+script = ExtResource("paint")
+size = Vector2(0.12, 79.0)
+color = Color(0.9, 0.89, 0.85, 1)
+
+[node name="Home" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -33.05, 0, -33.05)
+script = ExtResource("paint")
+size = Vector2(0.5, 0.5)
+color = Color(0.9, 0.89, 0.85, 1)
+
+[node name="First" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32.95, 0, -5.55)
+script = ExtResource("paint")
+size = Vector2(0.5, 0.5)
+color = Color(0.9, 0.89, 0.85, 1)
+
+[node name="Second" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.55, 0, -5.55)
+script = ExtResource("paint")
+size = Vector2(0.5, 0.5)
+color = Color(0.9, 0.89, 0.85, 1)
+
+[node name="Third" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.55, 0, -32.95)
+script = ExtResource("paint")
+size = Vector2(0.5, 0.5)
+color = Color(0.9, 0.89, 0.85, 1)
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Backstop" parent="Buildings" instance=ExtResource("oxgate_ballfield_backstop")]
+transform = Transform3D(0.70711, 0, 0.70711, 0, 1, 0, -0.70711, 0, 0.70711, -39.4, 0, -39.4)
+metadata/pad = false
+
+[node name="DugoutThird" parent="Buildings" instance=ExtResource("oxgate_ballfield_dugout")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -14.0, 0, -40.6)
+metadata/pad = false
+
+[node name="DugoutFirst" parent="Buildings" instance=ExtResource("oxgate_ballfield_dugout")]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, -41.0, 0, -9.6)
+metadata/pad = false
+
+[node name="Stand" parent="Buildings" instance=ExtResource("oxgate_ballfield_bleachers")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 3.4, 0, -40.8)
+metadata/pad = false
+
+[node name="Scores" parent="Buildings" instance=ExtResource("oxgate_ballfield_scoreboard")]
+transform = Transform3D(-0.65606, 0, -0.75471, 0, 1, 0, 0.75471, 0, -0.65606, 39.0, 0, 31.0)
+metadata/pad = false
+
+[node name="Bays" type="Node3D" parent="."]
+
+[node name="Vehicles" type="Node3D" parent="."]

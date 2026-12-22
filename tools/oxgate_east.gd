@@ -4,11 +4,13 @@ extends Node
 ##   E2 every way in off a road is felt every 20 cm from the road's middle to the lot: no kerb, ditch or ledge;
 ##   E3 Main at the mile road has its lights on all four arms, and with traffic on nobody stands at a green with the
 ##      road clear ahead (LONG seconds), while cars get through from every arm.
+##   E5 South-east School's lane has a crossing on the mile road on both sides of it, its kerbs down at each, and a person's
+##      capsule goes from the school's walk over the road to the ballfield's walk with no step above LEDGE.
 ##   E4 every building's painted windows have their night mask (core/blocks/night_glass.gd): they light after dusk.
-##     godot --headless --path . tools/oxgate_east.tscn -- --solo --map=base:region [--part=doors | corner]
+##     godot --headless --path . tools/oxgate_east.tscn -- --solo --map=base:region [--part=doors | corner | crossing]
 ## Ends with OXGATE_EAST_WALK: PASS or FAIL. Made faults, each must FAIL: --break=shut (a pane across one door, E1),
 ## --break=ledge (the lots read 0.4 m higher, E2), --break=stuck (every light read as green, E3),
-## --break=dark (one building more expected to light, E4); several in one run: --break=shut,ledge,stuck,dark.
+## --break=dark (one building more expected to light, E4), --break=bare (the lane's junction read as unpainted, E5); several in one run: --break=shut,ledge,stuck,dark.
 
 const STEP := 0.3
 const LEDGE := 0.14         # the most a drive may rise in 20 cm (a kerb is 0.15)
@@ -22,6 +24,7 @@ var main: Node
 var failed := 0
 var broke := ""
 var part := ""
+var crossed := false         # the crossing's check ran to its end (a script error in it is a fault too)
 
 
 func _ready() -> void:
@@ -45,7 +48,8 @@ func _floor(p: Vector3) -> float:
 
 
 ## In at a door from a step outside it: "" or what is wrong.
-func _goes_in(node: Node3D, at: Vector2) -> String:
+## (`side`: the door is in a wall that faces along x, not z.)
+func _goes_in(node: Node3D, at: Vector2, side := false) -> String:
 	var body := CapsuleShape3D.new()
 	body.radius = 0.3
 	body.height = 1.4                        # (from a step's height up to 1.7 m)
@@ -54,7 +58,7 @@ func _goes_in(node: Node3D, at: Vector2) -> String:
 	q.collision_mask = 1
 	var last := -INF
 	for i in 41:
-		var p: Vector3 = node.global_transform * Vector3(at.x, 0.0, at.y - signf(at.y) * i * 0.05)
+		var p: Vector3 = node.global_transform * (Vector3(at.x - signf(at.x) * i * 0.05, 0.0, at.y) if side else Vector3(at.x, 0.0, at.y - signf(at.y) * i * 0.05))
 		p.y = last if last > -INF else node.global_position.y
 		var y := _floor(p)
 		if y == -INF:
@@ -80,12 +84,12 @@ func run() -> void:
 	var n := 0
 	for c: Dictionary in JSON.parse_string(FileAccess.get_file_as_string("res://mods/base/maps/region.json"))["cells"]:
 		var nm := str(c.get("block", "")).trim_prefix("base:")
-		if not nm.begins_with("oxgate_east_") or part == "corner":
+		if not nm.begins_with("oxgate_east_") or part in ["corner", "crossing"]:
 			continue
 		n += 1
 		var k := Vector2i(int(c["at"][0]), int(c["at"][1]))
 		var mid := Vector3(k.x * 100.0, 0, k.y * 100.0)
-		me.global_position = main.ground(Vector3(mid.x + 47.0, 0, 7950.0)) + Vector3.UP * 0.5
+		me.global_position = main.ground(Vector3(mid.x + 47.0, 0, 7950.0 if absf(mid.z - 7950.0) < 60.0 else mid.z + 47.0)) + Vector3.UP * 0.5
 		var t := 0.0
 		while t < 90.0 and not city.is_loaded(k):
 			await get_tree().create_timer(0.5).timeout
@@ -104,10 +108,16 @@ func run() -> void:
 					await get_tree().physics_frame
 					await get_tree().physics_frame
 				doors += 1
-				var why := _goes_in(b, Vector2(d[0], d[1]))
+				var why := _goes_in(b, Vector2(d[0], d[1]), d.size() > 2)
 				if why != "":
 					bad.append("%s's door at (%.1f, %.1f): %s" % [b.name, d[0], d[1], why])
-		_say(doors > 0 and bad.is_empty(), "E1 %s: %d doors walked in at%s" % [nm, doors, "" if bad.is_empty() else "; " + "; ".join(bad)])
+		var scene: Node = (load("res://mods/base/blocks/%s.tscn" % nm) as PackedScene).instantiate()
+		var ways: Array = scene.get_meta("ways", [])
+		var open: bool = scene.get_meta("open_ground", false)      # (a field, a green: no building, and maybe no way in for a car)
+		scene.free()
+		if open and doors == 0 and ways.is_empty():
+			continue
+		_say((doors > 0 or open) and bad.is_empty(), "E1 %s: %d doors walked in at%s" % [nm, doors, "" if bad.is_empty() else "; " + "; ".join(bad)])
 		var masks := {}                      # the painted buildings whose windows light: each model has its own mask
 		for mesh: MeshInstance3D in (root as Node).find_children("*", "MeshInstance3D", true, false):
 			for i in (mesh.mesh.get_surface_count() if mesh.mesh != null else 0):
@@ -115,10 +125,7 @@ func run() -> void:
 				if mat is ShaderMaterial and mat.get_shader_parameter("lit_mask") != null:
 					masks[mat.get_shader_parameter("lit_mask")] = true
 		var built: int = (root as Node).find_children("*", "Node3D", true, false).filter(func(x): return x.has_meta("doors")).size() + (1 if "dark" in broke else 0)
-		_say(built > 0 and masks.size() >= built * 2, "E4 %s: %d sets of windows that light at night, for %d buildings near and far" % [nm, masks.size(), built])
-		var scene: Node = (load("res://mods/base/blocks/%s.tscn" % nm) as PackedScene).instantiate()
-		var ways: Array = scene.get_meta("ways", [])
-		scene.free()
+		_say((built > 0 or open) and masks.size() >= built * 2, "E4 %s: %d sets of windows that light at night, for %d buildings near and far" % [nm, masks.size(), built])
 		var most := 0.0
 		var where := ""
 		for w: Array in ways:
@@ -137,8 +144,11 @@ func run() -> void:
 				last = y
 		_say(not ways.is_empty() and most <= LEDGE, "E2 %s: %d ways in off the road, the highest step %.2f m at %s" % [nm, ways.size(), most, where])
 	if part != "doors":
-		await _corner(me, city)
-	if part != "corner":
+		await _crossing(me, city)
+		_say(crossed, "E5 was judged")
+		if part != "crossing":
+			await _corner(me, city)
+	if part not in ["corner", "crossing"]:
 		var written: int = Array(DirAccess.get_files_at("res://mods/base/blocks")).filter(func(f): return f.begins_with("oxgate_east_") and f.ends_with(".tscn")).size()
 		_say(n >= 3 and n == written, "E0 %d of the %d places written are on the map" % [n, written])
 	print("OXGATE_EAST_WALK: %s" % ("PASS" if failed == 0 else "FAIL"))
@@ -153,6 +163,51 @@ func _block(at: Transform3D) -> void:
 	b.add_child(c)
 	main.add_child(b)
 	b.global_transform = at
+
+
+## From the school's walk over the mile road to the ballfield's, on the crossing north of the school's lane.
+func _crossing(me: Node3D, city: Node) -> void:
+	var at := Vector3(-4850, 0, 8900)
+	me.global_position = main.ground(at + Vector3(20, 0, 8)) + Vector3.UP * 0.5
+	var t := 0.0
+	while t < 90.0 and not (city.is_loaded(Vector2i(-48, 89)) and city.is_loaded(Vector2i(-49, 89))):
+		await get_tree().create_timer(0.5).timeout
+		t += 0.5
+	await get_tree().create_timer(2.0).timeout
+	var stripes := {}
+	var mid := Vector2.ZERO
+	for rec: Dictionary in city.ways.junction_records().records.values():
+		if (rec["at"] as Vector2).distance_to(Vector2(at.x, at.z)) > 1.0:
+			continue
+		for one: Dictionary in city.ways.junction_paint_of(rec):
+			if one["what"] == "crossing" and not "bare" in broke:
+				var q: Vector2 = (one["poly"][0] + one["poly"][2]) * 0.5
+				var side := "north" if q.y < at.z else "south"
+				stripes[side] = int(stripes.get(side, 0)) + 1
+				if side == "north":
+					mid.y = q.y
+	_say(stripes.size() == 2 and stripes.values().min() >= 4, "E5 the school's lane: painted crossings on the mile road %s" % stripes)
+	var last := -INF
+	var most := 0.0
+	var blocked := ""
+	var body := CapsuleShape3D.new()
+	body.radius = 0.3
+	body.height = 1.4
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = body
+	query.collision_mask = 1
+	for i in 241:
+		var p: Vector3 = main.ground(Vector3(at.x + 12.0 - i * 0.1, 0, mid.y))
+		var y := _floor(p)
+		if last > -INF:
+			most = maxf(most, absf(y - last))
+		last = y
+		query.transform = Transform3D(Basis.IDENTITY, Vector3(p.x, y + 0.31 + 0.7, p.z))
+		var hits: Array = main.get_world_3d().direct_space_state.intersect_shape(query, 1)
+		if not hits.is_empty() and hits[0]["collider"] != me and blocked == "":
+			blocked = "; %s in the way at x %.1f" % [(hits[0]["collider"] as Node).get_path(), p.x - at.x]
+	_say(most <= LEDGE and blocked == "", "E5 over the mile road on foot at z %.1f, 24 m: the highest step %.2f m%s" % [mid.y, most, blocked])
+	crossed = true
 
 
 func _corner(me: Node3D, city: Node) -> void:
