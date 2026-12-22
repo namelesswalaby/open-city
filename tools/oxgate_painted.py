@@ -318,7 +318,7 @@ def buildings(text):
     return out
 
 
-_town, _at = {}, {}
+_town, _at, _shared = {}, {}, {}
 
 
 def town():
@@ -415,9 +415,14 @@ def choose(blocks, name):
     for kit, all_ in kinds.items():
         looks = [g for g in paintings(kit) if fits(kit, g)[0]]
         if looks and any(not mains(q[0]) for q in all_):
+            same = (kit, tuple(looks), tuple((q[0], q[1], q[2] if mains(q[0]) else "", tuple(q[3])) for q in all_))
+            if same in _shared:                             # (asked once a block, and the answer is the town's)
+                out.update(_shared[same])
+                continue
             near = neighbours([stands(q[0], q[3]) for q in all_])
             got = share_out(["%s|%s|%.2f %.2f" % (q[0], q[1], q[3][9], q[3][11]) for q in all_], near, looks, {i: q[2] for i, q in enumerate(all_) if mains(q[0])})
-            out.update({(q[0], q[1]): got[i] for i, q in enumerate(all_) if not mains(q[0])})
+            _shared[same] = {(q[0], q[1]): got[i] for i, q in enumerate(all_) if not mains(q[0])}
+            out.update(_shared[same])
     return out
 
 

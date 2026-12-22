@@ -12,15 +12,14 @@ extends "res://tools/oxgate_main.gd"
 ## --break=foot (a post on the first pavement, N5), --break=dark (the game forgets every window, N6).
 ##   N6 every painted building with windows lights them at night, near and far.
 
-const ARMS := {Vector2i(-71, 64): 3, Vector2i(-73, 64): 3, Vector2i(-69, 64): 3, Vector2i(-73, 65): 2, Vector2i(-71, 65): 4, Vector2i(-69, 65): 2, Vector2i(-71, 69): 3}      # piece 1
-const ARMS_2 := {Vector2i(-73, 65): 4, Vector2i(-74, 65): 4, Vector2i(-75, 65): 3, Vector2i(-77, 65): 4, Vector2i(-78, 65): 3, Vector2i(-78, 66): 2, Vector2i(-77, 66): 3,
-	Vector2i(-76, 66): 3, Vector2i(-74, 66): 3, Vector2i(-76, 67): 2, Vector2i(-74, 67): 3, Vector2i(-73, 67): 2, Vector2i(-78, 64): 3, Vector2i(-77, 64): 3, Vector2i(-75, 64): 3, Vector2i(-74, 64): 3}
-const WALLS := {"ChurchHall": 16.4, "Grocer": 8.0, "Barber": 7.0, "Cobbler": 6.0, "Tavern": 5.0}       # from a shop's middle to its front wall
+## (from tools/make_oxgate_north.py --arms: every crossing, corner and end of the plan's streets, with the roads the map has)
+const ARMS := {Vector2i(-80, 66): 3, Vector2i(-80, 68): 3, Vector2i(-80, 70): 3, Vector2i(-78, 64): 3, Vector2i(-78, 65): 3, Vector2i(-78, 66): 4, Vector2i(-78, 68): 4, Vector2i(-78, 69): 3, Vector2i(-78, 70): 3, Vector2i(-77, 64): 3, Vector2i(-77, 65): 4, Vector2i(-77, 66): 3, Vector2i(-76, 66): 3, Vector2i(-76, 67): 3, Vector2i(-76, 68): 3, Vector2i(-76, 69): 4, Vector2i(-76, 70): 3, Vector2i(-75, 64): 3, Vector2i(-75, 65): 3, Vector2i(-74, 64): 3, Vector2i(-74, 65): 4, Vector2i(-74, 66): 3, Vector2i(-74, 67): 4, Vector2i(-74, 69): 4, Vector2i(-74, 70): 3, Vector2i(-74, 71): 1, Vector2i(-73, 64): 3, Vector2i(-73, 65): 4, Vector2i(-73, 67): 3, Vector2i(-73, 69): 3, Vector2i(-71, 64): 3, Vector2i(-71, 65): 4, Vector2i(-71, 69): 4, Vector2i(-69, 64): 3, Vector2i(-69, 65): 2}
+const WALLS := {"ChurchHall": 16.4, "Grocer": 8.0, "Barber": 7.0, "Cobbler": 6.0, "Tavern": 5.0, "WarpBar": 5.0, "HousingOffice": 7.0}       # from a shop's middle to its front wall
 ## A door in a corner, not in the front: the way in, place by place, in the shop's own metres (the grocer's is cut across his
 ## corner; a bar's faces the side, back in a porch).
 const NightGlass := preload("res://core/blocks/night_glass.gd")
 const CORNER_DOOR := {"Grocer": [[-9.9, 7.9], [-6.1, 4.1]], "Tavern": [[4.7, 7.0], [4.7, 3.85], [2.4, 3.85]],
-	"ChurchHall": [[-6.2, 21.0], [-6.2, 17.4], [-6.2, 10.0]]}      # (from the pavement, through the porch, into the lobby)
+	"WarpBar": [[4.7, 7.0], [4.7, 3.85], [2.4, 3.85]], "ChurchHall": [[-6.2, 21.0], [-6.2, 17.4], [-6.2, 10.0]]}      # (from the pavement, through the porch, into the lobby)
 
 
 func _say(ok: bool, what: String) -> void:
@@ -63,9 +62,7 @@ func run() -> void:
 			only = Array(a.get_slice("=", 1).split(","))
 	var me: Node3D = main.local_player()
 	var city: Node = main.city
-	var drawn := ARMS.duplicate()
-	if ResourceLoader.exists("res://mods/base/blocks/oxgate_north_78_65.tscn"):
-		drawn.merge(ARMS_2, true)
+	var drawn: Dictionary = ARMS
 	for j: Vector2i in drawn:
 		var got: int = city.arms(j).size()
 		_say(got == drawn[j] + (1 if broke == "arm" else 0), "N4 %d roads meet at (%d, %d), %d drawn" % [got, (j.x - 0.5) * 100, (j.y - 0.5) * 100, drawn[j]])
