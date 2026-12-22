@@ -15,12 +15,12 @@ import os
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "lib"))
-from oc_painted import Painted, door, win
+from oc_painter_homes import PaintedHome, door, win
 
-h = Painted("oxgate_country_gambrel_house", {
+h = PaintedHome("oxgate_country_gambrel_house", {
     "siding": "#c3c9ba", "gable": "#5f7566", "roof": "#6d4f45", "trim": "#efeadb", "door": "#a83f36", "plaster": "#dcd3bd", "wood": "#6e4d33",
-    "floor": "#96683f", "lino": "#a9b3a4", "stone": "#8f8a7f", "brick": "#8a4d3c", "sofa": "#5a6b7c", "deck": "#7d8583",
-}, {"siding": ("laps", 0.17), "gable": ("shingle", (0.2, 0.24)), "roof": "shingle", "floor": "boards", "lino": "tiles", "brick": "brick", "stone": "stone", "deck": ("boards", 0.12)}, seed=1912)
+    "floor": "#96683f", "lino": "#a9b3a4", "rug": "#8a4a3c", "blanket": "#a8804a", "stone": "#8f8a7f", "brick": "#8a4d3c", "sofa": "#5a6b7c", "deck": "#7d8583",
+}, {"siding": ("siding", 0.17), "gable": "scales", "plaster": ("room", "paper"), "stone": "stone"}, seed=1912, size=1024, far_tint=False)
 FY = h.floor_y = 0.6
 CL = FY + 2.7
 EV = CL + 0.1
@@ -46,9 +46,9 @@ h.b(W + T, E - T, CL, CL + 0.12, N + T, S - T, "plaster")
 h.roof("z", N - 0.35, S + 0.45, [(-4.4, EV - 0.1), (-2.75, EV + 2.15), (0, EV + 3.2), (2.75, EV + 2.15), (4.4, EV - 0.1)])
 end = [(W, EV), (E, EV), (E, ST), (2.68, EV + 2.05), (0, EV + 3.08), (-2.68, EV + 2.05), (W, ST)]
 U = (EV + 0.55, EV + 1.8)
-h.gable_end("x", S - T / 2, 1, end, "gable", thick=T, marks=[(W, E, EV - 1, EV + 0.14, "trim")],
+h.gable_end("x", S - T / 2, 1, end, "gable", thick=T, marks=[(W, E, EV - 0.08, EV + 0.14, "trim")],
             windows=[win(-1.35, 0.85, *U), win(1.1, 1.7, *U, lights=2), win(0.15, 0.5, EV + 2.25, EV + 2.75, hung=False)])
-h.gable_end("x", N + T / 2, -1, end, "gable", thick=T, marks=[(W, E, EV - 1, EV + 0.14, "trim")], windows=[win(-1.0, 0.9, *U), win(1.9, 0.6, EV + 0.95, EV + 1.8, hung=False)])
+h.gable_end("x", N + T / 2, -1, end, "gable", thick=T, marks=[(W, E, EV - 0.08, EV + 0.14, "trim")], windows=[win(-1.0, 0.9, *U), win(1.9, 0.6, EV + 0.95, EV + 1.8, hung=False)])
 
 # ---- the dormer, the chimney ----------------------------------------------------------------------------------------------------------
 D0, D1, DX = -3.3, 0.7, 3.5
@@ -62,8 +62,9 @@ h.chimney(-1.5, -2.9, 0.75, 0.6, EV + 2.3, EV + 4.1, "brick")
 B0, B1, BZ = 0.7, 2.8, S + 0.65
 bk = dict(skin="siding", thick=0.14, grime=0, shade=0.2, ends=0.1)
 h.wall("x", BZ - 0.07, 1, B0, B1, FY + 0.35, FY + 2.45, [win(1.75, 1.6, FY + 0.8, FY + 2.2, lights=3, hung=False)], **bk)
-h.wall("z", B0 + 0.07, -1, S, BZ - 0.14, FY + 0.35, FY + 2.45, **bk)
-h.wall("z", B1 - 0.07, 1, S, BZ - 0.14, FY + 0.35, FY + 2.45, **bk)
+bk["thick"] = 0.1                                               # flush with the opening it stands over
+h.wall("z", B0 + 0.05, -1, S, BZ - 0.14, FY + 0.35, FY + 2.45, **bk)
+h.wall("z", B1 - 0.05, 1, S, BZ - 0.14, FY + 0.35, FY + 2.45, **bk)
 h.b(B0 + 0.02, B1 - 0.02, FY + 0.33, FY + 0.5, S - T, BZ - 0.02, "trim")
 h.roof("x", B0 - 0.15, B1 + 0.15, [(S - 0.02, FY + 2.78), (BZ + 0.2, FY + 2.48)], thick=0.12)
 for x in (0.95, 2.55):                                          # the brackets it stands on
@@ -123,6 +124,9 @@ h.fridge(0.0, N + T + 0.38, "S")
 h.table(1.0, -2.3, 1.3, 0.85, "NSW")
 h.shelves(2.6, KN + 0.36, "S", 1.6, 1.0)
 h.b(3.0, 3.6, FY, FY + 0.95, -6.4, -5.75, "white")
+
+h.rug(-2.2, 0.2, 1.6, 3.6)
+h.eyes = [(-9.0, 1.7, 14.0, -0.5, 3.0, 2.0), (10.0, 1.7, -13.0, 0.5, 2.8, -2.0), (3.4, 2.2, 1.2, -2.6, 1.3, 4.2), (3.2, 2.2, 0.0, 0.4, 1.3, -4.6), (-1.0, 2.2, -1.8, -3.0, 1.1, -4.6), (-0.9, 2.2, 0.3, -3.2, 1.1, -1.0), (1.2, 2.1, 3.9, 2.9, 1.8, 5.4)]
 
 h.done(
     "Oxgate country gambrel house: a cannery foreman's house of 1912 for Cannery Lane and Island Lane. 8.0 x 10.0 m under a gambrel roof with its end to the road, a "
