@@ -1,18 +1,18 @@
 {
-  "bytes": 173944,
-  "triangles_drawn": 382,
-  "surfaces_drawn": 2,
-  "triangles_solid": 588,
-  "vertices_drawn": 764,
+  "bytes": 201788,
+  "triangles_drawn": 584,
+  "surfaces_drawn": 3,
+  "triangles_solid": 576,
+  "vertices_drawn": 1168,
   "images": [
     {
       "size": [
         512,
-        576
+        704
       ],
-      "png_bytes": 106090,
-      "video_memory_rgba8_kb": 1536,
-      "video_memory_bc1_kb": 192
+      "png_bytes": 116242,
+      "video_memory_rgba8_kb": 1877,
+      "video_memory_bc1_kb": 235
     }
   ],
   "attributes": [
@@ -22,19 +22,19 @@
     "TEXCOORD_0"
   ],
   "roles": {
-    "wall": [
-      0.453,
-      0.283,
-      0.221
-    ],
     "painted": [
       1,
       1,
       1
+    ],
+    "wall": [
+      0.453,
+      0.283,
+      0.221
     ]
   },
   "model": "kit_shopfront_vacant_20_painted",
   "file": "mods/base/models/kit_shopfront_vacant_20_painted.glb",
   "blender": "5.3.0",
-  "notes": "Main Street kit, painted: the empty shop of 1892. `wall` takes the game's tint; outside 2 surfaces and no room, both doors shut, one image painted by its script. 20 m deep. Same solid as kit_shopfront_vacant, its back door shut."
+  "notes": "Main Street kit, painted: the empty shop of 1892. `wall` takes the game's tint; outside 2 surfaces, its room 1 in a part of its own (`inside`), one image painted by its script. 20 m deep. Same solid as kit_shopfront_vacant."
 }
