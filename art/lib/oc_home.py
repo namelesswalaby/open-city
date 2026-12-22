@@ -511,7 +511,7 @@ class Home(Build):
                 if n[0] is not None:
                     return False
             return True
-        x0, x1, y0, y1 = lo[0] - 1.2, hi[0] + 1.2, lo[1] - 1.2, hi[1] + 1.2
+        x0, x1, y0, y1 = lo[0] - 1.2, hi[0] + 1.2, min(lo[1], -start[1]) - 1.2, max(hi[1], -start[1]) + 1.2
         key = lambda x, y: (round((x - x0) / STEP), round((y - y0) / STEP))
         s = key(start[0], -start[1])
         seen, todo, tops = {(s, 0)}, [(s, 0.0)], {}
