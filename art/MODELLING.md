@@ -44,6 +44,10 @@ with no window. Nothing else is needed: no add-ons, no manual steps.
      objects to keep the budget down"): cars, props you can knock over, throw, break or pick up, and people.
      The scenery round them is simple shapes with painted detail. The look to match is the painted hardware
      store, `oxgate/look-test`.
+   - **A person can repaint it** (walaby, the same day: "its much easier for a human artist to come along and
+     update the flat panels if we want hand work done"). Every painted model keeps its image as a plain PNG with
+     the front whole and the right way up, and its layout does not move between builds. A picture painted by hand
+     wins over the script's and no script ever writes over it (`art/hand/`, being built in `oc_painter.py`).
    - **Geometry**: the outline, whatever sticks out (cornice, awning, porch, sign box), the
      doorway, whatever a body bumps into, climbs or hides behind, and rooms you can walk into.
    - **Painted**: everything flat. Bricks, siding, upper windows and their frames, sills, trim,
