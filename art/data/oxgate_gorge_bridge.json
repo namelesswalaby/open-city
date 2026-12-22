@@ -1,0 +1,79 @@
+{
+  "model": "oxgate_gorge_bridge",
+  "file": "mods/base/models/oxgate_gorge_bridge.glb",
+  "bytes": 627920,
+  "blender": "5.3.0",
+  "built": "2026-12-22",
+  "build_seconds": 0.11,
+  "triangles": 11360,
+  "size_m": [
+    381.0,
+    24.9,
+    37.055
+  ],
+  "roles": [
+    "asphalt",
+    "asphalt_patch",
+    "concrete",
+    "concrete_dark",
+    "gauge_red",
+    "gauge_white",
+    "lamp",
+    "lamp_post",
+    "limestone",
+    "limestone_dark",
+    "paving",
+    "plaque_brass",
+    "rail_iron",
+    "steel",
+    "steel_dark",
+    "stripe_yellow"
+  ],
+  "notes": "Main Street downtown gorge bridge (381.0 m long along X, roadway top y = 28.00 m above water datum y = 0.00 m, 26.00 m over the y = 2.00 m riverside park landing). Asymmetric 21.90 m deck: 14.00 m two-lane carriageway, 3.20 m north sidewalk with cantilevered scenic overlook bay at x = -54.0 m, and 3.80 m south promenade with a 3.00 m clear gorge-stair opening at x = +186.0 m and a cantilevered lift balcony with a 2.20 m clear walkthrough portal at x = +92.0 m. Four painted steel plate girders (haunched across the 40.0 m main river channel), rain-tight soffit, 11 site-fitted twin-column piers with upstream cutwaters and octagonal river-walk fender, non-mirrored limestone abutments, and staggered municipal lamps. Solid shape: solid-colonly.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_gorge_bridge",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 9580,
+      "roles": [
+        "asphalt",
+        "concrete",
+        "stripe_yellow",
+        "asphalt_patch",
+        "steel_dark",
+        "paving",
+        "limestone",
+        "rail_iron",
+        "concrete_dark",
+        "plaque_brass",
+        "lamp",
+        "steel",
+        "limestone_dark",
+        "gauge_white",
+        "gauge_red",
+        "lamp_post"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1780,
+      "roles": [
+        "concrete"
+      ]
+    }
+  ]
+}
