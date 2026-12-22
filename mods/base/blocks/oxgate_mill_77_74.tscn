@@ -1,0 +1,106 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_mill_bay_painted.glb" id="kit_mill_bay_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_beepis_ovens_painted.glb" id="oxgate_beepis_ovens_painted"]
+
+[node name="oxgate_mill_77_74" type="Node3D"]
+script = ExtResource("block")
+title = "The cereal mills, Oxgate"
+ground_color = Color(0.36, 0.42, 0.27, 1)
+more = {"roads": false, "pavement_ring": false, "paint_reach": 50, "scatter": []}
+metadata/_about = "A square of Oxgate's works (docs/towns/oxgate.md). Written by tools/make_oxgate_works_west.py: do not edit by hand."
+metadata/holds = 6
+metadata/drives = [[[-52, -5], [49, -5]], [[-52, 43.2], [49, 43.2]]]
+metadata/paths = [[[49, -6.8], [-49, -6.8]]]
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="CrossRoad" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0, -5.2)
+script = ExtResource("paint")
+size = Vector2(100, 6.6)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="OvensLane" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0, 43.0)
+script = ExtResource("paint")
+size = Vector2(100, 7.2)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="TurningPad" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.0, 0, 48.3)
+script = ExtResource("paint")
+size = Vector2(10, 3.4)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="MillSouth5" parent="Buildings" instance=ExtResource("kit_mill_bay_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40.0, 0, -30.0)
+metadata/pad = false
+metadata/height = 25.4
+metadata/walk_in = true
+metadata/about = "Beepis: the rolls, and the chutes over to the ovens"
+metadata/front = 20.0
+metadata/half = 9.0
+metadata/deep = 4.0
+
+[node name="MillSouth6" parent="Buildings" instance=ExtResource("kit_mill_bay_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.0, 0, -30.0)
+metadata/pad = false
+metadata/height = 25.4
+metadata/walk_in = true
+metadata/about = "Beepis: the rolls, and the chutes over to the ovens"
+metadata/front = 20.0
+metadata/half = 9.0
+metadata/deep = 4.0
+
+[node name="MillSouth7" parent="Buildings" instance=ExtResource("kit_mill_bay_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0, -30.0)
+metadata/pad = false
+metadata/height = 25.4
+metadata/walk_in = true
+metadata/about = "Beepis: the rolls, and the chutes over to the ovens"
+metadata/front = 20.0
+metadata/half = 9.0
+metadata/deep = 4.0
+metadata/back = 20.0
+
+[node name="MillSouth8" parent="Buildings" instance=ExtResource("kit_mill_bay_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.0, 0, -30.0)
+metadata/pad = false
+metadata/height = 25.4
+metadata/walk_in = true
+metadata/about = "Beepis: the rolls, and the chutes over to the ovens"
+metadata/front = 20.0
+metadata/half = 9.0
+metadata/deep = 4.0
+metadata/back = 20.0
+
+[node name="MillSouth9" parent="Buildings" instance=ExtResource("kit_mill_bay_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40.0, 0, -30.0)
+metadata/pad = false
+metadata/height = 25.4
+metadata/walk_in = true
+metadata/about = "Beepis: the rolls, and the chutes over to the ovens"
+metadata/front = 20.0
+metadata/half = 9.0
+metadata/deep = 4.0
+metadata/back = 20.0
+
+[node name="Ovens" parent="Buildings" instance=ExtResource("oxgate_beepis_ovens_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.3, 0, 18.9)
+metadata/pad = false
+metadata/height = 11.5
+metadata/walk_in = false
+metadata/about = "Beepis: cooked, flaked and toasted; the whole north side smells of it at six in the morning"
+
+[node name="Lamps" type="Node3D" parent="."]
+
+[node name="Lamp1" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38.0, 0, 47.4)
+script = ExtResource("lamp")

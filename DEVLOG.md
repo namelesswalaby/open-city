@@ -80725,6 +80725,33 @@ Until Main Street comes in here, painted buildings on this branch are white boxe
 
 Still to do when the branches have met: run `tools/make_painted_json.py` once, so that the 74 painted models only this branch has get their colour as well.
 
+## Windows 701 (2026-12-22 16:10): Oxgate's cereal mills stand, 28 bays round two courts, with the ovens' hall and the works' yard road
+*Written by Claude, on the Mac, for the branch oxgate/works-north. The game's version moves when it lands on main.*
+
+Piece 19 of the works' signed drawing (docs/towns/oxgate.md, detail drawing 2).
+
+**What changed.**
+- `tools/make_oxgate_works_west.py`: the table of piece 19. Two ranges of mill bays and a wing between them, wall to wall; a court each side of the wing with bays, trailers and a lunch patch; the ovens' hall with a lane to its loading doors and a turning pad at the lane's end; the cross road, and its gap in the fence at Market Road.
+- The yard road from Water Street to Market Road, with the pavement along the mills' north doors, in the six squares piece 22 has later. Until then those squares are weeds and trees.
+- Two mill bays, the ovens' east end, the way out and part of the pad stand in squares of piece 15. The grain bins' headhouse (piece 16) has its painting.
+- Bays M6, M7, M22 and M23 have no court door to use: the wing stands against it. The lot sheet named others; the doorway is 2.5 m off each bay's middle.
+- Five squares that Market Road runs through are on `carry_ways` in `tools/map_sections.json`. Both of the works' checks are in `tools/sweep.json` for the first time.
+- The checks grew: the pieces held against each other, the ways people walk, Market Road's marker posts, a truck's wheels on the paving (offline); a person walked along those ways and an army truck driven by its pedals (in the game).
+
+**Counts.** 11 new squares, 29 buildings (28 bays and the ovens), 24 marked spaces, 8 parked vehicles, no homes. Piece 19's own squares: 8,662 triangles in 127 surfaces (251,948 in 450 with the plain models). Piece 15 goes from 2,812 in 63 to 3,448 in 75, piece 16 from 10,396 in 137 to 6,556 in 128.
+
+**Verified.**
+- `OXGATE_WORKS_WEST: PASS (32 squares)`. Made faults lot, overlap, lane, door, walk, mouth, route, across, cars, landing, rail, street and cell each FAIL.
+- Load check: `LOAD fixed=311 roaming=77`, no error line, exit 0.
+- In the game, one run of `tools/oxgate_works_west.tscn`, exit 0, 0 failures in 115 lines, `OXGATE_WORKS_WEST_WALK: PASS`: every open door of the works walked in at, 16 ways walked from the pavement at Market Road past every mill door and round both courts, the army truck driven 834 m in from Market Road by the yard road, the cross road and the ovens' lane (a wheel at most 0.07 m off the paving), and 495 m from the pad out at Market Road (0.00 m).
+
+**Not verified.**
+- The two new made faults in the game, `--break=walk` and `--break=corner`, were not run: work stopped for the night. Until each is seen to fail, the walk and the drive are not proven able to.
+- No picture was taken, so the look is unjudged, by day or at night. Frame time was not measured. No guest was tried.
+- The truck was not driven backwards into the turning pad: the pad was only swept with a pickup's box, and the way out starts from it.
+
+**Backlog.** Piece 20 (the Mill Street side, with the works gate) is not started. The conveyor bridge over Market Road and the steam pipe over Mill Street wait for their models.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:19 when written, to Dave, asked whether all the walk-in shops on Main should get real glass, after seeing a painted window beside a real one: "Yes, all of them".

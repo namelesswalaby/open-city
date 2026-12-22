@@ -13,7 +13,7 @@ ground_color = Color(0.36, 0.42, 0.27, 1)
 more = {"roads": false, "pavement_ring": false, "paint_reach": 50, "scatter": []}
 metadata/_about = "A square of Oxgate's works (docs/towns/oxgate.md). Written by tools/make_oxgate_works_west.py: do not edit by hand."
 metadata/holds = 0
-metadata/drives = [[[5, 28.399999999999636], [28, 27]]]
+metadata/drives = [[[5, 28.4], [28, 27]], [[41, -56], [41, -41.5]]]
 
 [node name="Paint" type="Node3D" parent="."]
 
@@ -33,6 +33,12 @@ color = Color(0.24, 0.24, 0.25, 1)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.5, 0, 28.4)
 script = ExtResource("paint")
 size = Vector2(15, 6.8)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="TurningPad" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.0, 0, -45.0)
+script = ExtResource("paint")
+size = Vector2(10, 10)
 color = Color(0.24, 0.24, 0.25, 1)
 
 [node name="Buildings" type="Node3D" parent="."]

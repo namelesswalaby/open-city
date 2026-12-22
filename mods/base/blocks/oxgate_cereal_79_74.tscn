@@ -5,7 +5,7 @@
 [ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
 [ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
 [ext_resource type="PackedScene" path="res://mods/base/models/crate.glb" id="crate"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_grain_elevator.glb" id="kit_grain_elevator"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_grain_elevator_painted.glb" id="kit_grain_elevator_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/oxgate_silo_painted.glb" id="oxgate_silo_painted"]
 
 [node name="oxgate_cereal_79_74" type="Node3D"]
@@ -101,7 +101,7 @@ metadata/height = 24.0
 metadata/walk_in = false
 metadata/about = "oats and corn"
 
-[node name="Headhouse" parent="Buildings" instance=ExtResource("kit_grain_elevator")]
+[node name="Headhouse" parent="Buildings" instance=ExtResource("kit_grain_elevator_painted")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 36.0, 0, 20.0)
 metadata/pad = false
 metadata/height = 23.0

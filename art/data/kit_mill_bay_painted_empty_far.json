@@ -1,0 +1,35 @@
+{
+  "bytes": 78364,
+  "triangles_drawn": 34,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 72,
+  "images": [
+    {
+      "size": [
+        192,
+        656
+      ],
+      "png_bytes": 73762,
+      "video_memory_rgba8_kb": 656,
+      "video_memory_bc1_kb": 82
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "kit_mill_bay_painted_empty_far",
+  "file": "mods/base/models/kit_mill_bay_painted_empty_far.glb",
+  "blender": "5.3.0",
+  "notes": "From far off: the same picture a quarter the size, one surface. No solid shape."
+}

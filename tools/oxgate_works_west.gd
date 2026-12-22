@@ -5,16 +5,164 @@ extends "res://tools/oxgate_downtown.gd"
 ##      with no step higher than STEP;
 ##   W2 there is nothing in the way for 3 m before each of those doors;
 ##   W4 a pickup drives each way in, yard and lane from end to end;
+##   W6 a person walks the ways the squares list, from the sidewalk past every front door and round both courts of the mills;
+##   W7 the game's longest truck (base:army_truck), somebody at its wheel, is driven by the pedals along each of ROUTES in
+##      tools/make_oxgate_works_west.py: its wheels on the paving, meeting nothing solid, unhurt;
 ##   W5 every painted building's windows are ready to light at night, close by and in its far version.
-##     godot --headless --path . tools/oxgate_works_west.tscn -- --solo --map=base:region      (--piece=glass, packing, cereal or mills for one of them)
+##     godot --headless --path . tools/oxgate_works_west.tscn -- --solo --map=base:region      (--piece=glass, packing, cereal, mill or mills for one of them; --piece=trucks: only W7)
 ## Ends with OXGATE_WORKS_WEST_WALK: PASS or FAIL. To see it fail: --break=shut (a pane across a door, W1), --break=path (a box
-## before a door, W2), --break=post (a post in a way in, W4), --break=gone (a building read as missing, W0).
+## before a door, W2), --break=post (a post in a way in, W4), --break=gone (a building read as missing, W0),
+## --break=walk (a post on the sidewalk, W6), --break=corner (a block in the truck's way out of its second corner, W7).
+
+const ROUTES := "res://tools/oxgate_works_west_routes.json"
+const TRUCK := "army_truck"
 
 
 func _say(ok: bool, what: String) -> void:
 	print("OXGATE_WORKS_WEST_WALK %s: %s" % ["ok" if ok else "FAIL", what])
 	if not ok:
 		failed += 1
+
+
+## A person goes along a line of places (metres from a square's middle), every metre: what they meet, or where the floor steps.
+func _stroll(middle: Vector3, line: Array) -> Array:
+	var body := CapsuleShape3D.new()
+	body.radius = 0.3
+	body.height = 1.7
+	var met: Array = []
+	var last := -INF
+	for n in line.size() - 1:
+		var a := Vector3(line[n][0], 0, line[n][1])
+		var b := Vector3(line[n + 1][0], 0, line[n + 1][1])
+		var parts := maxi(1, ceili(a.distance_to(b)))
+		for i in parts + 1:
+			var p: Vector3 = main.ground(middle + a.lerp(b, float(i) / parts))
+			var y := _floor(p + Vector3.UP * 0.5)
+			if y == -INF:
+				met.append("no floor at (%.1f, %.1f)" % [p.x, p.z])
+			elif last > -INF and absf(y - last) > STEP:
+				met.append("a step of %.2f m at (%.1f, %.1f)" % [absf(y - last), p.x, p.z])
+			last = y
+			if i < parts:
+				var q: Vector3 = main.ground(middle + a.lerp(b, float(i + 1) / parts))
+				var high := maxf(p.y, q.y) + 1.2
+				if _goes(body, Basis.IDENTITY, Vector3(p.x, high, p.z), Vector3(q.x, high, q.z)) < 1.0:
+					met.append(_met(body, Vector3(q.x, high, q.z)))
+	return met
+
+
+## The point of a line a distance ahead of one of its points, run on straight past the end.
+func _ahead(line: PackedVector2Array, i: int, far: float) -> Vector2:
+	var left := far
+	while i + 1 < line.size():
+		var d := line[i].distance_to(line[i + 1])
+		if d >= left:
+			return line[i].move_toward(line[i + 1], left)
+		left -= d
+		i += 1
+	return line[-1] + (line[-1] - line[-6]).normalized() * left
+
+
+## The truck driven the whole length of a route by the pedals and wheel a player has. The squares are waited for as it comes to them.
+func _route(nm: String, points: Array, paving: Array, block: bool) -> void:
+	var line := PackedVector2Array()
+	for p: Array in points:
+		line.append(Vector2(p[0], p[1]))
+	var me: Node3D = main.local_player()
+	var city: Node = main.city
+	var head := (_ahead(line, 0, 4.0) - line[0]).normalized()
+	var at: Vector3 = main.ground(Vector3(line[0].x, 0, line[0].y)) + Vector3.UP * 0.9
+	var side := Vector3(head.y, 0, -head.x) * 2.6
+	me.global_position = at + side
+	city.refresh(true)
+	var t := 0.0
+	while t < 60.0 and not city.ground_ready(at):
+		await get_tree().create_timer(0.5).timeout
+		me.global_position = at + side
+		t += 0.5
+	await get_tree().create_timer(3.0).timeout
+	me.set_physics_process(true)
+	var car: Node3D = main.spawn_entity({"id": "base:" + TRUCK, "xform": Transform3D(Basis(Vector3.UP, atan2(head.x, head.y)), at), "transient": true})
+	await get_tree().create_timer(1.5).timeout
+	me.global_position = car.global_position + side
+	me.pending_vehicle = car
+	car.rpc_id(1, "request_enter")
+	await get_tree().create_timer(0.5).timeout
+	if me.vehicle != car:
+		_say(false, "W7 %s: nobody in the seat of the truck" % nm)
+		car.queue_free()
+		return
+	if block:
+		var q := line[line.size() / 2]
+		_block(Transform3D(Basis.IDENTITY, main.ground(Vector3(q.x, 0, q.y)) + Vector3.UP), Vector3(6, 2, 6))
+	var def: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://mods/base/vehicles/%s.json" % TRUCK))
+	var half := Vector2(float(def["track"]), float(def["wheel_base"])) * 0.5
+	var box := BoxShape3D.new()
+	box.size = Vector3(def["body"][0], 2.2, def["body"][2])
+	var health: float = car.health
+	var near := 0
+	var off := 0.0
+	var off_at := Vector2.ZERO
+	var met := ""
+	var still := 0
+	var arrived := false
+	for frame in 60 * 240:
+		var here := Vector2(car.global_position.x, car.global_position.z)
+		for i in range(near, mini(near + 12, line.size())):
+			if line[i].distance_to(here) < line[near].distance_to(here):
+				near = i
+		if near >= line.size() - 2:
+			arrived = true
+			break
+		var aim := _ahead(line, near, 5.0)
+		var local := car.to_local(Vector3(aim.x, car.global_position.y, aim.y))
+		var bend := absf(angle_difference((line[mini(near + 4, line.size() - 1)] - line[near]).angle(), (_ahead(line, mini(near + 24, line.size() - 1), 2.0) - line[mini(near + 24, line.size() - 1)]).angle()))
+		var want := 2.6 if bend > 0.12 else 7.0            # (m/s: slow into a corner, as a driver goes)
+		var speed: float = car.linear_velocity.length()
+		me.auto_drive = Vector3(clampf((want - speed) * 0.8, 0.0, 1.0), clampf(atan2(local.x, local.z) * 1.65, -1.0, 1.0), clampf((speed - want - 0.4) * 0.75, 0.0, 1.0))
+		await get_tree().physics_frame
+		still = still + 1 if car.linear_velocity.length() < 0.3 and frame > 180 else 0
+		if still > 240:
+			break
+		for sx: float in [-1.0, 1.0]:
+			for sz: float in [-1.0, 1.0]:
+				var w3: Vector3 = car.global_transform * Vector3(sx * half.x, 0, sz * half.y)
+				var w := Vector2(w3.x, w3.z)
+				var out := INF
+				for r: Array in paving:
+					if r.size() == 4:
+						out = minf(out, w.distance_to(w.clamp(Vector2(r[0], r[1]), Vector2(r[2], r[3]))))
+					else:                        # (a stretch of a public road: its two ends and half its width)
+						out = minf(out, maxf(0.0, w.distance_to(Geometry2D.get_closest_point_to_segment(w, Vector2(r[0], r[1]), Vector2(r[2], r[3]))) - float(r[4])))
+				if out > off:
+					off = out
+					off_at = w
+		if met == "":
+			var q := PhysicsShapeQueryParameters3D.new()
+			q.shape = box
+			q.collision_mask = FIXED
+			q.exclude = [car.get_rid()]
+			var c: Vector3 = car.global_position
+			q.transform = Transform3D(Basis(Vector3.UP, car.global_rotation.y), Vector3(c.x, (main.ground(Vector3(c.x, 0, c.z)) as Vector3).y + 0.55 + box.size.y * 0.5, c.z))
+			for hit: Dictionary in main.get_world_3d().direct_space_state.intersect_shape(q, 1):
+				met = "%s at (%.1f, %.1f)" % [(hit["collider"] as Node).get_path(), c.x, c.z]
+	me.auto_drive = Vector3(0, 0, 1)
+	var bad: Array = []
+	if not arrived:
+		bad.append("stopped at (%.1f, %.1f)" % [car.global_position.x, car.global_position.z])
+	if met != "":
+		bad.append("met " + met)
+	if off > 0.3:
+		bad.append("a wheel %.2f m off the paving at (%.1f, %.1f)" % [off, off_at.x, off_at.y])
+	if car.health < health:
+		bad.append("health %.0f of %.0f" % [car.health, health])
+	_say(bad.is_empty(), "W7 %s: the truck from (%.0f, %.0f) to (%.0f, %.0f), %d m, a wheel at most %.2f m off the paving%s" % [nm, line[0].x, line[0].y, line[-1].x, line[-1].y, line.size() / 2, off, "" if bad.is_empty() else ": " + "; ".join(bad)])
+	car.rpc_id(1, "request_exit")
+	await get_tree().create_timer(1.0).timeout
+	me.auto_drive = null
+	car.queue_free()
+	await get_tree().create_timer(0.5).timeout
+	me.set_physics_process(false)
 
 
 func run() -> void:
@@ -30,12 +178,12 @@ func run() -> void:
 	var city: Node = main.city
 	for c: Dictionary in JSON.parse_string(FileAccess.get_file_as_string("res://mods/base/maps/region.json"))["cells"]:
 		var nm := str(c.get("block", "")).trim_prefix("base:")
-		for of: String in ["glass", "packing", "cereal", "mills"]:
+		for of: String in ["glass", "packing", "cereal", "mill", "mills"]:
 			if nm.begins_with("oxgate_%s_" % of) and piece in ["", of]:
 				squares[nm] = Vector2i(int(c["at"][0]), int(c["at"][1]))
-	_say(not squares.is_empty(), "W0 %d squares on the map" % squares.size())
+	_say(not squares.is_empty() or piece == "trucks", "W0 %d squares on the map" % squares.size())
 	me.set_physics_process(false)              # (held up over each square: he looks on, and does not fall)
-	var todo := {"gone": true, "shut": true, "path": true, "post": true}      # each made fault is made once
+	var todo := {"gone": true, "shut": true, "path": true, "post": true, "walk": true}      # each made fault is made once
 	for nm: String in squares:
 		var k: Vector2i = squares[nm]
 		var middle := Vector3(k.x * 100.0, 0, k.y * 100.0)
@@ -53,6 +201,7 @@ func run() -> void:
 		var scene: Node = (load("res://mods/base/blocks/%s.tscn" % nm) as PackedScene).instantiate()
 		var drives: Array = scene.get_meta("drives", [])
 		var holds: int = scene.get_meta("holds", 0)
+		var strolls: Array = scene.get_meta("paths", [])
 		scene.free()
 		var built: Array = (root as Node).find_children("*", "Node3D", true, false).filter(func(n): return n.has_meta("about"))
 		if broke == "gone" and not built.is_empty() and todo.erase("gone"):
@@ -78,6 +227,9 @@ func run() -> void:
 		if broke == "post" and not drives.is_empty() and todo.erase("post"):
 			var a: Array = drives[0]
 			_block(Transform3D(Basis.IDENTITY, main.ground(middle + Vector3((a[0][0] + a[1][0]) * 0.5, 0, (a[0][1] + a[1][1]) * 0.5)) + Vector3.UP), Vector3(0.3, 2, 0.3))
+		if broke == "walk" and not strolls.is_empty() and todo.erase("walk"):
+			var a: Array = strolls[0]
+			_block(Transform3D(Basis.IDENTITY, main.ground(middle + Vector3((a[0][0] + a[1][0]) * 0.5, 0, (a[0][1] + a[1][1]) * 0.5)) + Vector3.UP), Vector3(0.2, 2, 0.2))
 		await get_tree().physics_frame
 		await get_tree().physics_frame
 		var shut: Array = []
@@ -118,6 +270,9 @@ func run() -> void:
 		for line: Array in drives:
 			var met := _drive(middle, line)
 			_say(met.is_empty(), "W4 %s: a pickup goes from %s to %s%s" % [nm, line[0], line[-1], "" if met.is_empty() else ": in it, %s" % "; ".join(met.slice(0, 3))])
+		for line: Array in strolls:
+			var met := _stroll(middle, line)
+			_say(met.is_empty(), "W6 %s: a person walks from %s to %s%s" % [nm, line[0], line[-1], "" if met.is_empty() else ": in the way, %s" % "; ".join(met.slice(0, 3))])
 		var dark: Array = []
 		var lit := 0
 		for b: Node3D in built:
@@ -129,6 +284,10 @@ func run() -> void:
 					dark.append("%s (%s)" % [b.name, model])
 		if lit + dark.size() > 0:
 			_say(dark.is_empty(), "W5 %s: %d painted buildings with windows to light, near and far%s" % [nm, lit, "" if dark.is_empty() else "; dark: %s" % ", ".join(dark)])
+	if piece in ["", "mill", "mills", "trucks"]:
+		var drawn: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(ROUTES))
+		for nm: String in drawn["routes"]:
+			await _route(nm, drawn["routes"][nm], drawn["paving"], broke == "corner" and nm == drawn["routes"].keys()[0])
 	print("OXGATE_WORKS_WEST_WALK: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
 	var quiet := 0
 	var waited := 0

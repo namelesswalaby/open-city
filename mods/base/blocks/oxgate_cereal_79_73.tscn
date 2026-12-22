@@ -13,7 +13,7 @@ ground_color = Color(0.36, 0.42, 0.27, 1)
 more = {"roads": false, "pavement_ring": false, "paint_reach": 50, "scatter": []}
 metadata/_about = "A square of Oxgate's works (docs/towns/oxgate.md). Written by tools/make_oxgate_works_west.py: do not edit by hand."
 metadata/holds = 1
-metadata/drives = [[[45.600000000000364, 94], [45.600000000000364, 48], [45.600000000000364, -46]]]
+metadata/drives = [[[45.6, 94], [45.6, 48], [45.6, -46]]]
 
 [node name="Paint" type="Node3D" parent="."]
 

@@ -1,0 +1,207 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
+[ext_resource type="PackedScene" path="res://mods/base/models/crate.glb" id="crate"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_bay_row_single_12_painted.glb" id="kit_bay_row_single_12_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_mill_bay_painted.glb" id="kit_mill_bay_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/pharma_trailer.glb" id="pharma_trailer"]
+
+[node name="oxgate_mill_77_73" type="Node3D"]
+script = ExtResource("block")
+title = "The cereal mills, Oxgate"
+ground_color = Color(0.36, 0.42, 0.27, 1)
+more = {"roads": false, "pavement_ring": false, "paint_reach": 50, "scatter": [], "paths": {"pavement": [[4, 0, -7.8], [49, 0, -7.8]]}}
+metadata/_about = "A square of Oxgate's works (docs/towns/oxgate.md). Written by tools/make_oxgate_works_west.py: do not edit by hand."
+metadata/holds = 8
+metadata/drives = [[[96, 19], [10, 19]]]
+metadata/paths = [[[-52, -7], [-43, -7], [-43, 46.5]], [[48, -7], [3, -7], [3, 46.5]], [[51, 46.5], [3, 46.5]]]
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="WestCourt" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -47.25, 0, 20.0)
+script = ExtResource("paint")
+size = Vector2(5.5, 51)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="WestCourtNorth" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -45.2, 0, -7.55)
+script = ExtResource("paint")
+size = Vector2(9.6, 4.1)
+color = Color(0.6, 0.59, 0.55, 1)
+
+[node name="WestCourtSouth" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -45.2, 0, 47.55)
+script = ExtResource("paint")
+size = Vector2(9.6, 4.1)
+color = Color(0.6, 0.59, 0.55, 1)
+
+[node name="WestCourtWing" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -42.45, 0, 20.0)
+script = ExtResource("paint")
+size = Vector2(4.1, 51)
+color = Color(0.6, 0.59, 0.55, 1)
+
+[node name="EastCourt" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.25, 0, 20.0)
+script = ExtResource("paint")
+size = Vector2(45.5, 51)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="EastCourtNorth" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.2, 0, -7.55)
+script = ExtResource("paint")
+size = Vector2(49.6, 4.1)
+color = Color(0.6, 0.59, 0.55, 1)
+
+[node name="EastCourtSouth" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.2, 0, 47.55)
+script = ExtResource("paint")
+size = Vector2(49.6, 4.1)
+color = Color(0.6, 0.59, 0.55, 1)
+
+[node name="EastCourtWing" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.45, 0, 20.0)
+script = ExtResource("paint")
+size = Vector2(4.1, 51)
+color = Color(0.6, 0.59, 0.55, 1)
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="MillNorth5" parent="Buildings" instance=ExtResource("kit_mill_bay_painted")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -40.0, 0, -30.0)
+metadata/pad = false
+metadata/height = 25.4
+metadata/walk_in = true
+metadata/about = "Beepis: oats and corn, milled three shifts a day"
+metadata/front = 20.0
+metadata/half = 9.0
+metadata/deep = 4.0
+metadata/back = 20.0
+
+[node name="MillNorth6" parent="Buildings" instance=ExtResource("kit_mill_bay_painted")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -20.0, 0, -30.0)
+metadata/pad = false
+metadata/height = 25.4
+metadata/walk_in = true
+metadata/about = "Beepis: oats and corn, milled three shifts a day"
+metadata/front = 20.0
+metadata/half = 9.0
+metadata/deep = 4.0
+
+[node name="MillNorth7" parent="Buildings" instance=ExtResource("kit_mill_bay_painted")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0.0, 0, -30.0)
+metadata/pad = false
+metadata/height = 25.4
+metadata/walk_in = true
+metadata/about = "Beepis: oats and corn, milled three shifts a day"
+metadata/front = 20.0
+metadata/half = 9.0
+metadata/deep = 4.0
+
+[node name="MillNorth8" parent="Buildings" instance=ExtResource("kit_mill_bay_painted")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 20.0, 0, -30.0)
+metadata/pad = false
+metadata/height = 25.4
+metadata/walk_in = true
+metadata/about = "Beepis: oats and corn, milled three shifts a day"
+metadata/front = 20.0
+metadata/half = 9.0
+metadata/deep = 4.0
+metadata/back = 20.0
+
+[node name="MillNorth9" parent="Buildings" instance=ExtResource("kit_mill_bay_painted")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 40.0, 0, -30.0)
+metadata/pad = false
+metadata/height = 25.4
+metadata/walk_in = true
+metadata/about = "Beepis: oats and corn, milled three shifts a day"
+metadata/front = 20.0
+metadata/half = 9.0
+metadata/deep = 4.0
+metadata/back = 20.0
+
+[node name="MillWing1" parent="Buildings" instance=ExtResource("kit_mill_bay_painted")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -20.0, 0, 0.0)
+metadata/pad = false
+metadata/height = 25.4
+metadata/walk_in = true
+metadata/about = "Beepis: the sifters, and the time clock both ranges use"
+metadata/front = 20.0
+metadata/half = 9.0
+metadata/deep = 4.0
+metadata/back = 20.0
+
+[node name="MillWing2" parent="Buildings" instance=ExtResource("kit_mill_bay_painted")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -20.0, 0, 20.0)
+metadata/pad = false
+metadata/height = 25.4
+metadata/walk_in = true
+metadata/about = "Beepis: the sifters, and the time clock both ranges use"
+metadata/front = 20.0
+metadata/half = 9.0
+metadata/deep = 4.0
+metadata/back = 20.0
+
+[node name="MillWing3" parent="Buildings" instance=ExtResource("kit_mill_bay_painted")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -20.0, 0, 40.0)
+metadata/pad = false
+metadata/height = 25.4
+metadata/walk_in = true
+metadata/about = "Beepis: the sifters, and the time clock both ranges use"
+metadata/front = 20.0
+metadata/half = 9.0
+metadata/deep = 4.0
+metadata/back = 20.0
+
+[node name="Prop1" parent="Buildings" instance=ExtResource("kit_bay_row_single_12_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43.0, 0, 39.6)
+metadata/pad = false
+
+[node name="Prop2" parent="Buildings" instance=ExtResource("pharma_trailer")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 37.0, 0, 1.4)
+metadata/pad = false
+
+[node name="Prop3" parent="Buildings" instance=ExtResource("crate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.4, 0, 6.2)
+metadata/pad = false
+
+[node name="Prop4" parent="Buildings" instance=ExtResource("crate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, 7.4)
+metadata/pad = false
+
+[node name="Lamps" type="Node3D" parent="."]
+
+[node name="Lamp1" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -46.0, 0, 31.0)
+script = ExtResource("lamp")
+
+[node name="Lamp2" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0, 32.0)
+script = ExtResource("lamp")
+
+[node name="Vehicles" type="Node3D" parent="."]
+
+[node name="Car1" type="Node3D" parent="Vehicles"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 30.85, 0.3, 39.4)
+script = ExtResource("spawn")
+thing = "base:sedan"
+use_color = true
+color = Color(0.2, 0.36, 0.22, 1)
+
+[node name="Car2" type="Node3D" parent="Vehicles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38.95, 0.3, 39.4)
+script = ExtResource("spawn")
+thing = "base:pickup"
+use_color = true
+color = Color(0.75, 0.08, 0.1, 1)
+
+[node name="Car3" type="Node3D" parent="Vehicles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44.35, 0.3, 39.4)
+script = ExtResource("spawn")
+thing = "base:sedan"
+use_color = true
+color = Color(0.88, 0.86, 0.8, 1)
