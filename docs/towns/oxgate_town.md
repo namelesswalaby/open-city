@@ -209,9 +209,9 @@ Twelve piles of what the lorries left, 161 loose pieces: steel tube, timber, con
 
 ![](../../art/map/oxgate_path.png)
 
-12.5 km: the college to Gully's along both sides of Main, down past the mall to the fairgrounds' gate, and back up the east side. A short stretch across the college's front joins the ends, so with any one stretch shut you can still walk between all three.
+12.6 km: the college to Gully's along both sides of Main, down past the mall to the fairgrounds' gate, and back up the east side. A short stretch across the college's front joins the ends, so with any one stretch shut you can still walk between all three.
 
-- **Kept from the cars**: at least 5 m between the path and any road, driveway or parked car, but where it crosses one.
+- **Kept from the cars**: at least 5 m between the path and any road, driveway or parked car, but where it crosses one. Three signed car parks, two by the hospital and one behind Main's south side, keep their edges and leave 2.5 m of grass along the path. No bay in the game today is on it.
 - **Lit**: a lamp every 27 m, 464 of them.
 - **Crossings**: it meets a road 27 times, and every one is protected. Ten have their own lights, on Main, the mile roads, Bottom Road and the mall's drive. Seventeen are raised, on the smaller streets.
 - **Behind Gully's and by the mall**, Thirteenth Street stops being a street. It becomes a 6 m lane for the strip's deliveries and staff, with the path beside it. The lots keep their edges.

@@ -79529,6 +79529,22 @@ Codex checked Windows 646 (its rows 472 to 474) and found three things. All thre
 
 **Not verified.** Nothing seen in the game. The ways into the signed car parks by the hospital and Main were read from their generator, not measured: none opens on the path. Codex has not checked this mend.
 
+## Windows 657 (2026-12-22 03:53): the signed car parks leave room for the students' path
+
+*Written by Claude, on the PC.*
+
+**What changed.** Codex found that the 5 m check never looked at the 31 signed car parks by the crossroads, and that three of them came within 5 m of the path (New Crucible, 530). A drawing on a branch: no game file changed.
+
+- **Three car parks**, two by the hospital and one behind Main's south side, keep their edges and leave 2.5 m of grass along the path.
+- **The path's corner by the hospital** cut across the edge of the visitors' car park. It goes round it.
+- **The check** now measures all 31 car parks, the asphalt the game has on them today and each of its 1,662 bays. A parked car is no longer excused for being near a crossing. It is stricter.
+
+**Verified.** `PLAN_EDGES: PASS`, 15 checks, and 14 made faults each fail. Two are new: cars let up to the signed edge, and one bay put on the grass. No bay in the game today is lost. Each of the 27 crossings was taken away again, and each was missed. `PLAN_TOWN` and `PLAN_DISTRICTS` pass, with their 14 and nine faults failing.
+
+**Put right.** The commit before this one (59addae73) holds this entry's drawing and tools, and went out with no heading in its message, as 716ed576a did.
+
+**Not verified.** Nothing seen in the game. Codex has not checked this mend.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, after midnight, to Dave, on **Oxgate's whole-town plan**, agreed as [a brief](docs/towns/oxgate_brief.md) and written here at 02:34. Its size: "yeah because its supposed to spread out rurally." Its place, which he had meant to move north: "now I am thinking maybe that makes it too close because the intention is to make it feel far away from port accord". On the yellow blocks of his own drawing: "the yellow squares are housing plots, so people with more than half an acre maybe not always seeable from the road." The bridge: "a newer bridge so that folk who work at/shop at walabys don't have to drive all the way around to get to their shift." The theme park: "maybe its most fun if some materials showed up but were never used, then aspiring players could make the area like a giant playground for physics fun."
