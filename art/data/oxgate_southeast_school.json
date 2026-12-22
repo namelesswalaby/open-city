@@ -1,0 +1,81 @@
+{
+  "model": "oxgate_southeast_school",
+  "file": "mods/base/models/oxgate_southeast_school.glb",
+  "bytes": 516060,
+  "blender": "5.3.0",
+  "built": "2026-12-22",
+  "build_seconds": 0.11,
+  "triangles": 9402,
+  "size_m": [
+    49.3,
+    28.88,
+    12.29
+  ],
+  "roles": [
+    "books_mix",
+    "brick_dark",
+    "brick_terra",
+    "carpet_blue",
+    "cmu_cream",
+    "concrete",
+    "floor_up",
+    "frame_slate",
+    "glass",
+    "lamp",
+    "locker_blue",
+    "oak_wood",
+    "plaster",
+    "roof_slate",
+    "sign_panel",
+    "terrazzo",
+    "whiteboard"
+  ],
+  "notes": "South-east School: 1990s postmodern pitched-roof elementary school (49.3 x 28.9 m within the 55 x 40 m South-east School plot adjoining the shared ballfield car park; two-storey east academic wing ridge 10.69 m, west gabled commons ridge 8.43 m, front clock portico 6.69 m, octagonal library cupola 7.42 m). Warm terracotta brick with cream split-face masonry banding, pitched slate-blue standing-seam metal roofs, step-free 2.20 m front, 2.00 m west car-park, and 1.85 m north playground entrances, walkable 1.70 m atrium staircase to upstairs classrooms, engaged octagonal glazed library rotunda, royal-blue lockers, and cafetorium commons. Solid shape: solid-colonly.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_southeast_school",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 6210,
+      "roles": [
+        "brick_dark",
+        "terrazzo",
+        "concrete",
+        "brick_terra",
+        "glass",
+        "cmu_cream",
+        "frame_slate",
+        "roof_slate",
+        "plaster",
+        "sign_panel",
+        "lamp",
+        "carpet_blue",
+        "floor_up",
+        "oak_wood",
+        "locker_blue",
+        "books_mix",
+        "whiteboard"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 3192,
+      "roles": [
+        "brick_terra"
+      ]
+    }
+  ]
+}
