@@ -1,0 +1,35 @@
+{
+  "bytes": 551080,
+  "triangles_drawn": 482,
+  "surfaces_drawn": 2,
+  "triangles_solid": 324,
+  "vertices_drawn": 972,
+  "images": [
+    {
+      "size": [
+        1024,
+        4032
+      ],
+      "png_bytes": 488794,
+      "video_memory_rgba8_kb": 21504,
+      "video_memory_bc1_kb": 2688
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_glass_furnace_hall_painted",
+  "file": "mods/base/models/oxgate_glass_furnace_hall_painted.glb",
+  "blender": "5.3.0",
+  "notes": "Oxgate Glass & Bottling Works' furnace hall, painted: brick below ribbed steel, lit furnace openings on all four sides and in the roof monitor, six stacks, four open south doors onto the walkable floor with furnaces and lehrs. One role, `painted`, in its own colours: not for a block to tint. The rooms are a part of their own, `inside`. Same solid shape as oxgate_glass_furnace_hall."
+}
