@@ -81627,6 +81627,22 @@ Run 2 of item 794 (Codex, Crucible row 855, on d5fcecd76): the unplaced `test_br
 
 **Not verified.** The picture of ten people with their cards (needs a window and the PC's look). Mods with their own `women`/`men` lists are untested.
 
+## Iteration 909 (2026-12-22 15:42): `check_ways.py`'s square guard compares square by square, ramps share the real corners, and a deck is not the street (item 838, run 2)
+*Written by Claudia, on the Mac.*
+
+**Why.** Codex 952: run 1's guard (Iteration 898) compared the reading of the squares with itself, so swapping (-70, 66) with (62, -53), or an id with no block, passed (3 of 5 probes caught). The corners a ramp may end on (`street_corner_set`) were still built from the grid alone and missed 120 street corners of the cells, the first (-80, 88), at (-8050, 8750). And `_corner_at`, which says a way's stretch *is* the street, took any place over a corner as the corner whatever its height, where `core/ways.gd` `_key_at` holds it to `HEIGHT_JOIN`, 0.05 m.
+
+**Changed.** Only `tools/check_ways.py` and its `tools/sweep.json` line; no map file, no game script.
+- The guard reads the map again from its file, as `core/city_shape.gd` does (a grid letter through the legend, then each of `cells` by its `at`), and compares the read squares with it one by one; every id must be a block in `mods/base/blocks/` (the game leaves such a square out with a warning). New faults, in memory: `--break=id-swap` (the two squares above), `id-lose`, `id-blank`, `id-extra`, `id-unknown` (the map names `base:no_such_block`).
+- The squares are read before the ramp lines, and `street_corner_set` is now the streets' own corners (1,029; the grid's reading had 910 and missed 120 of them).
+- `_corner_at` honours the height: a place with its own height is the corner only within 0.05 m of the corner's (the seabed, -6 m, where the map gives none). A new line tests it on a real corner ((-80, 88), 29.10 m: +0.00, +0.04, -0.04 m the corner; +0.06 and +5 m not); `--break=claimed-height` takes the height off and it FAILs.
+
+**Verified.** Plain run: 56 lines, the same 5 failed as after Iteration 898 (Branches' corners under the water, B2 and its 36 unreachable corners; the ring through `ferry_coldacre`; the `house_plot` at (3, -6)), the guard `1050 squares read of 1050 ..., each the map's own block`. Each of the five id faults FAILs the guard, naming the square (e.g. `[-70, 66]: read base:branches_w1, the map has base:oxgate_paddock`); `claimed-height` FAILs its line. `--break=oxgate-street` still FAILs "a way meets a street only at a corner"; with `--break=cells` that line passes and the guard FAILs (755 of 1050). `python3 tools/check.py ways_file`: FAIL, the 5 map lines; `--break=ways_file` (all twelve faults at once): FAIL. The ramp lines stay ok with the larger corner set. Not a game script, so no load check and the version is unchanged.
+
+**Not verified.** No way on today's map has a deck within 1 m over a corner, so the height rule changes no line's result yet; it is shown only by its own probe. Cherry's crossing at (-7967, 7850) is on the town branch at 4931d5339, not main, so it cannot show here: it stays known until Oxgate's Market Road (kept) mends it.
+
+**Backlog.** Unchanged: the three map items of Iteration 898 for the PC's lane.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:50 when written, to Dave, on measuring the painted town: "if you need to test speed fly a helicopter thru it, seriously like this was already a test". Speed is judged by `--heliframes`, the same flight over the old street and the painted one, not by a camera standing still.
