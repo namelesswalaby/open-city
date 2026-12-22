@@ -68,6 +68,12 @@ var overlay_most_usec := 0       # the longest one refresh took
 var log_most_usec := 0           # the longest one line (gathering and writing) took
 var log_most_line := 0           # which line that was (1 the first, which opens the file), and of it
 var log_most_write_usec := 0     # the writing alone (item 408)
+var log_open_usec := 0           # item 674: the first file open and its header line (once a run)
+var log_rotate_usec := 0         # item 674: the longest rotation (close, rename, reopen)
+var log_steady_most_usec := 0    # item 674: the longest line that opened and rotated nothing
+var log_steady_line := 0
+var log_steady_write_usec := 0   # the writing of that line
+var _event_usec := 0             # set by _write when it opened or rotated this line
 var frames := 0
 
 var _file: FileAccess
@@ -201,6 +207,11 @@ func _process(delta: float) -> void:
 			var tw := Time.get_ticks_usec()
 			_write(0)
 			var line_usec := Time.get_ticks_usec() - t0
+			if _event_usec == 0 and line_usec > log_steady_most_usec:
+				log_steady_most_usec = line_usec
+				log_steady_line = lines_written
+				log_steady_write_usec = Time.get_ticks_usec() - tw
+			_event_usec = 0
 			if line_usec > log_most_usec:
 				log_most_usec = line_usec
 				log_most_line = lines_written
@@ -326,10 +337,16 @@ func _clean(s: String) -> String:
 func _write(mark_n: int) -> void:
 	var day := Time.get_date_string_from_system()
 	if _file == null or day != _file_day:
+		var to := Time.get_ticks_usec()
 		_open(day)
+		_event_usec = 1
+		if log_open_usec == 0:
+			log_open_usec = Time.get_ticks_usec() - to
 	if _file == null:
 		return
 	if _file.get_length() > rotate_bytes:
+		var tr := Time.get_ticks_usec()
+		_event_usec = 1
 		_file.close()
 		_file = null
 		var dir := DirAccess.open(log_dir)
@@ -339,6 +356,7 @@ func _write(mark_n: int) -> void:
 				dir.remove(old.get_file())
 			dir.rename(log_path.get_file(), old.get_file())
 		_open(day, true)
+		log_rotate_usec = maxi(log_rotate_usec, Time.get_ticks_usec() - tr)
 		if _file == null:
 			return
 	_file.store_line(line(mark_n))

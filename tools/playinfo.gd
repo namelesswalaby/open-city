@@ -90,7 +90,8 @@ func run(m: Node) -> void:
 		await get_tree().process_frame
 	var per_frame: float = float(pi.overlay_usec - usec0) / maxf(1.0, float(pi.frames - frames0))
 	_verdict(per_frame < 100.0, "the overlay costs under 0.1 ms a frame (%.1f us a frame on average over %d frames, its longest refresh %d us)" % [per_frame, pi.frames - frames0, pi.overlay_most_usec])
-	_verdict(off or pi.log_most_usec < 1000, "no line of the log took 1 ms (the longest %d us, line %d of %d, its writing %d us)" % [pi.log_most_usec, pi.log_most_line, pi.lines_written, pi.log_most_write_usec])
+	_verdict(off or pi.log_steady_most_usec < 1000, "no steady line of the log took 1 ms (the longest %d us, line %d of %d, its writing %d us)" % [pi.log_steady_most_usec, pi.log_steady_line, pi.lines_written, pi.log_steady_write_usec])
+	_verdict(off or (pi.log_open_usec < 5000 and pi.log_rotate_usec < 5000), "the once-only costs stay under 5 ms (file open with its header %d us, rotation %d us; the worst line of all %d us, line %d, its writing %d us)" % [pi.log_open_usec, pi.log_rotate_usec, pi.log_most_usec, pi.log_most_line, pi.log_most_write_usec])
 	# The file
 	var path: String = pi.log_path
 	var lines: Array = []

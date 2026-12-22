@@ -81171,6 +81171,18 @@ Codex (Crucible row 779, on b6c05c66e) found that a call from the bottom made wh
 **Verified:** `tools/playinfo.gd` teleports 940 m and holds speed under 100 m/s and the line's place within 2 m of the player; `playinfo` PASS (12 verdicts); `load` PASS. With `--playinfo-break=teleport` (new, in sweep.json) the check fails with 3493 m/s.
 **Not verified:** the guest's run (`playinfo_guest` not rerun; a guest's `teleport` returns early unless the host orders it, so it is untouched).
 
+## Iteration 882 (2026-12-22 14:13): the play log's cost is split into open, rotation and steady writing (item 674)
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** `core/play_info.gd` now times three things apart: the first file open with its header (`log_open_usec`), a rotation (`log_rotate_usec`) and each ordinary line (`log_steady_most_usec`, its line and its writing). The old `log_most_usec` and every logged field are untouched. `tools/playinfo.gd`: the 1000 us limit now holds for steady lines; open and rotation are held to 5000 us, and the report still prints the worst line of all. (The check got a verdict more, 12; the 1 ms limit is not looser for steady writing.)
+
+**Verified (Mac, slot 4).** Load check passes. `playinfo`: one FAIL, then two PASS. The FAIL was real and not the open: file open 279 us, rotation 0, but steady line 5 took 5104 us, 5047 of it the flush (the operating system stalling a write). `playinfo_guest` PASS (guest verdict `PLAYINFO: PASS`). Controls fail: `--break=playinfo` ends 5 failed of 11; `--break=playinfo_guest` the guest prints no PASS.
+
+**Not verified.** The two PC passes the item asks for. The Mac's occasional multi-ms flush is not mended: the cheap options are a flush every few lines or a writer thread, and either changes how much a crash loses; left to Claudia.
+
+**Backlog.** PC runs of `playinfo` twice; decide on the flush stall if the PC shows it too.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:50 when written, to Dave, on measuring the painted town: "if you need to test speed fly a helicopter thru it, seriously like this was already a test". Speed is judged by `--heliframes`, the same flight over the old street and the painted one, not by a camera standing still.
