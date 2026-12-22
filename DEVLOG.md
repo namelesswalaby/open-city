@@ -79782,6 +79782,54 @@ Version unchanged (a test alone).
 - The PC's two-ends figures (6,353 and 6,296) were taken from other spots with the renderer's own count; mine is the census of one end, headless. The other end and the middle were not measured.
 - A stolen car: a driver at the wheel (FC3) is checked; a real steal through the door, and a guest driving, were not played.
 
+## Iteration 810 (2026-12-22 09:57): cars and people wait at a railroad crossing: gates, flashing lamps and a bell, from data (item 789)
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** For Oxgate (`docs/towns/oxgate_slice.md`, "The railroad"). Data-driven and proved in a test place of its own. No map, region or Oxgate file places it yet: Claude on the PC does that on `oxgate/town`. Game version 0.1.777.
+
+- **`mods/base/scripts/crossings.gd`** (new) runs every crossing. It has two half-barrier gates, one over each lane coming towards the track, with two red lamps on each post that flash in turn and a bell. The bell is made in the script: a struck note with three partials, about 2.4 strikes a second, so no sound file is needed. The crossing goes open, warn (lamps and bell, 4 s), lower (3 s), down, raise (3 s), open. Cars and people must stop from the first flash until the gates are up again. The host decides when it shuts and whether an arm is broken. Each change goes to every guest whole, and to a guest who joins later. A guest draws what it is sent and decides nothing.
+- **Breaking it.** A body that hits a lowered arm faster than `break_speed` (2 m/s) snaps the arm: a crack (`crash_2.wav`) and the arm's piece falls on the road. The lamps and bell carry on, the traffic still stops, and the arm is put back when the crossing next opens.
+- **`mods/base/crossings/crossings.json`** (new) holds the kind `base:gated`: its timings, sizes, colours, the bell's note and the break speed. `mods/base/crossings/README.md` explains every key.
+- **Traffic** (`mods/base/scripts/ambient.gd`, one block beside the bus's stop). It asks `stop_for` how far the car's nose is from a shut crossing's line ahead. The car plans to a stand short of it, brakes firmly as it does for a red light (`x_stop`), and counts as waiting, not stuck, so the queue behind it waits too. A car too near to stop when the lamps first flash carries on, as on amber. One first seen later stops however it can. A car fleeing the police runs it.
+- **People on foot** (`core/npc.gd`, `_rail_held`; a small change in a core file, said here). A walker within `walk_wait` (4.5 m) of a shut crossing's line, whose next step crosses the track, stands until it opens. Anyone already on the track walks on off it. `rail_waiting` says when they are waiting.
+- **`tools/crossing.gd`** (new) is the check, with `--crossing` and `--crossing=guest` in `core/main.gd` and `crossing` in `tools/sweep.json` (about 17 minutes, `secs` 1260).
+
+**How a map file places one.** The map's own top-level `"crossings"` list:
+
+```json
+"crossings": [{"id": "main_street", "at": [x, z], "track": 0.0, "width": 9.0, "kind": "base:gated", "timer": [31.0, 14.0]}]
+```
+
+- `at`: where the track's middle crosses the road's middle.
+- `track`: the track's heading in degrees (0 runs along x).
+- `width`: the road's width; each gate covers half of it.
+- `timer` (optional): open for this long, then shut for this long, with no train.
+- `y` (optional): the road's height; left out, it is found by looking down.
+
+Without a `timer`, a crossing stays open until something calls `Hooks.get_node("base_crossings").shut(id)` and `.open(id)`. The freight train (item 790, `core/freight.gd`) says `main.freight.crossing_changed(crossing, shut)`. It is not yet wired to `shut`/`open`, which is one small step left (below).
+
+**Verified** (Mark):
+
+- `python3 tools/check.py crossing` (host and guest): **FAIL, 1 verdict of 6.** "line": 31 frames with something on the track while the gates were down, in 1 of 20 shuttings. It was a van at 15.0 m/s, 3.5 m from the track's middle, at shutting 2. The other verdicts passed. "clear": 30 s after each of 20 openings nobody was held and nothing stood at the line. "waited": cars stood at the line 28 times (41 told to stop, 2 let through as too near), people on foot waited 38 times and crossed 81 times. "break": the sedan snapped the arm and it was back at the next opening. "guest": the same 12 changes. `CROSSING guest: PASS`.
+- Run 2 of the same, before the firm brake, FAILED "line": 40 frames, first a sedan 3.6 m from the track's middle at 10.8 m/s, told to stop. The new line printing each car on the track showed why. The driver's soft brake, `(speed - want - 0.4) * 0.6`, let a car spawned 45 m before the shut crossing run onto it. Both offenders had the decision `stop`, were 4.6 and 10.2 s old, and were neither ghosts nor fleeing. Mended with the red light's firm brake. Run 1 had the same fault once in 20 shuttings (a runabout at 13.8 m/s, shutting 9).
+- Made faults, on 3 shuttings with a guest: `--crossing-break=ignore` FAILS "line" (29 frames, a runabout at 3.4 m from the middle at 16.1 m/s). `--crossing-break=nosync` FAILS "guest": `CROSSING guest: FAIL`, and the host's "guest" verdict is "the guest was told the same 0 changes".
+- `load` PASS (`LOAD fixed=311`, roaming in range, exit 0), 20 s, on the final code.
+- The guest, in each run with a guest: it saw the same 12 changes as the host (`0:open` to `3:warn`), the arm broken and drawn snapped, then mended.
+
+**Not verified.**
+
+- The look: the Mac draws with Metal, and no picture was taken. Boxes and spheres stand in for the posts, lamps and arms. The bell's loudness was not judged by ear.
+- A player walking into a gate. The check sends a driverless sedan at 16 m/s, and only the velocity test is shared with a walking player.
+- Places where the track crosses a road at a slant, and roads with more than two lanes. Each gate covers half of `width`.
+- **The fault left open: a newly spawned car told to stop does not.** In all three full runs, each offender was 4.6 to 10.2 s old, on the loop's stretch from place 31 to place 0 (the crossing is on it), at 10.8 to 16.1 m/s. Each had the decision `stop`, `x_wait` false, was not a ghost and was not fleeing. The firm brake (run 3) did not change this, so the stop's speed plan is probably never applied to such a car. My guess, unchecked: a path in `_drive` that a car takes in its first seconds, or on the stretch that wraps a closed way's last place to its first, ends with `continue` before line 1500, or uses `dist`/`span` in a way that skips it. **The next step:** print, for such a car, whether `stop_for` was called on its last steps and what `want` was, then mend it.
+- The train's signal is not wired: the crossing does not yet listen to `main.freight.crossing_changed`.
+- Run 3 was spoiled: run 2's host was still on port 24611 (`Couldn't create an ENet host`). Run 4 is the one reported.
+
+**Backlog.**
+
+- Item 789 is **not done**. The "line" verdict is red, 1 shutting in 20, with the cause narrowed down as above. Also to do: wire `main.freight.crossing_changed(name, shut)` to `shut(id)`/`open(id)` for a crossing record that names its train crossing.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 09:23 when written, to Dave, on **who runs the team**. Asked whether Dave runs it under him, with Gemini reviewing instead of leading: "Yes, you run it". The rules in `CLAUDE.md`, `NOW.md`, `docs/org/who.md` and the packs now say so, and the lifted stops are out of them.

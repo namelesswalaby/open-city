@@ -1299,6 +1299,11 @@ func _physics_process(delta: float) -> void:
 		_retrace = []                # (the trail blocked too: a car parked on it) straight for their way
 		_stuck = 0.0
 	walked += flat.length() * delta
+	if _rail_held(goal):
+		linear_velocity = Vector3(0, linear_velocity.y, 0)      # a railroad crossing shut ahead: wait behind its line (item 789)
+		_stuck = 0.0
+		return
+	rail_waiting = false
 	if to.length() < 0.7 or _stuck > 6.0:
 		if path.size() == 1 and _back_to == null and to.length() < 0.7:
 			linear_velocity = Vector3(0, linear_velocity.y, 0)      # at their post (a shop keeper's one point): stand there, not drift about it (kerbstep_plot, item 550)
@@ -1542,6 +1547,24 @@ var kerb_waited := 0.0           # seconds waited at this kerb (tools/walkabout.
 var kerb_for := ""               # what they wait for: the vehicle, how far, how fast (tools/walkabout.gd)
 var _kerb_busy := false
 var kerb_waits := 0               # crossings waited at (tools/errands.gd)
+var rail_waiting := false        # standing behind a shut railroad crossing's line (item 789; tools/crossing.gd)
+static var _xings: Node = null
+
+
+## A railroad crossing (mods/base/scripts/crossings.gd, item 789) shut between here and `goal`: wait.
+func _rail_held(goal: Vector3) -> bool:
+	if _xings == null or not is_instance_valid(_xings):
+		_xings = Hooks.get_node_or_null("base_crossings")
+		if _xings == null:
+			return false
+	if not _xings.any() or not _xings.walker_held(global_position, goal):
+		return false
+	if not rail_waiting:
+		_xings.note_walker(self)
+	rail_waiting = true
+	return true
+
+
 ## Standing at a kerb now, held by the traffic (tools/walkabout.gd: not stuck, and the wait timed).
 func at_kerb() -> bool:
 	return _kerb_busy and Time.get_ticks_msec() - _kerb_seen < 500
