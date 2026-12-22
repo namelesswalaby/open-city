@@ -56,6 +56,8 @@ def lancet(r, x, y0, y1, wide, light=0.0, hood=True):
     r.fill(ST["lime"], pane(0.24 if hood else 0.16))
     m = pane(0.0)
     r.fill("#222a38", m)
+    if not light:                                           # (the ones painted light are the same windows from inside)
+        op.glows(r, x - wide / 2, y0, x + wide / 2, spring)
     q = wide / 3
     for i in range(3):
         for j in range(int((y1 - y0) / 0.42) + 1):

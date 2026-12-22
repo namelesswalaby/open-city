@@ -41,6 +41,9 @@ SPILL = 0.15                                                # m a painting may s
 # Painted, and not to be placed yet: take a line out when it is settled, and run this again.
 HOLD = {"kit_raised_bed": "the painted plants are not good enough"}
 TALLER = {"kit_mobile_home_painted_c"}                      # drawn more than SPILL m past the old one and still right: only its aerial is taller
+# Only its ground-floor doors are held clear, those over a floor lower than this many metres. The paintings have a board along the edge of the porch
+# roof, before the upstairs door: 1.2 m of roof is left (0.7 on _b), and upper floors are set aside for now (walaby, 2026-12-22, through Dave).
+GROUND_DOORS = {"kit_victorian_brick": 2.0}
 # No far version, and none wanted: flat paint on the ground, 60 triangles or fewer in 1 surface, so there is nothing cheaper to swap to.
 FLAT = {"kit_bay_rows_painted", "kit_bay_row_single_12_painted", "kit_bay_rows_6_painted"}
 KEEP_ROLES = {"door_leaf"}                                  # parts the game looks for by name (Gully's hides its cafe's door leaves and hangs its own)
@@ -199,14 +202,15 @@ def reach(blocked, start, lo, hi):
     return seen
 
 
-def in_the_way(old, added):
-    """What the added solid pieces shut: a list of plain words, empty when all is clear. Also says how many doorways it looked at."""
+def in_the_way(old, added, below=1e9):
+    """What the added solid pieces shut: a list of plain words, empty when all is clear. Also says how many doorways it looked at.
+    below: only the doors over a floor lower than this (GROUND_DOORS)."""
     (ox, _, oz), (ax, _, az) = around(p for t in old for p in t)
     lo, hi = (ox - 1.5, oz - 1.5), (ax + 1.5, az + 1.5)
     pieces, bad, looked = lumps(added), [], 0
     floors = sorted({t[0][1] for t in old if len({p[1] for p in t}) == 1 and doorways(old, t[0][1])}) if pieces else []
     floors = [f for i, f in enumerate(floors) if i + 1 == len(floors) or floors[i + 1] - f > 0.6]      # (a floor, not the boards or slab just under it)
-    for floor in floors:
+    for floor in [f for f in floors if f < below]:
         doors = doorways(old, floor)
         near = [b for b in pieces if b[1][1] > floor - 0.6 and b[0][1] < floor + 1.75]
         looked += len(doors)
@@ -269,7 +273,7 @@ def fits(kit, painted):
             if out:
                 why.append("%d added solid pieces lie outside the old outline" % len(out))
             else:
-                shut, doors = in_the_way(a["solid"], added)
+                shut, doors = in_the_way(a["solid"], added, GROUND_DOORS.get(kit, 1e9))
                 why += sorted(set(shut))
                 note.append("%d solid pieces added, %d doorways looked at" % (len(lumps(added)), doors))
                 if not doors:

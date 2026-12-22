@@ -538,4 +538,5 @@ def main():
             signs("oxgate_main_signs_%d%s%s" % (n, row["side"], row["key"]), row["shops"], row["face"] in "ne", {"n": "Cherry Street", "s": "Court Street", "e": "Fourth Street, on the green", "w": "Fifth Street, on the green"}[row["face"]])
 
 
-main()
+if __name__ == "__main__":                                  # (art/oxgate_downtown_signs.py uses signs() too)
+    main()
