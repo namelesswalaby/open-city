@@ -1,0 +1,112 @@
+{
+  "model": "oxgate_river_camp",
+  "file": "mods/base/models/oxgate_river_camp.glb",
+  "bytes": 575428,
+  "blender": "5.3.0",
+  "built": "2026-12-22",
+  "build_seconds": 0.21,
+  "triangles": 10210,
+  "size_m": [
+    10.507,
+    16.281,
+    7.95
+  ],
+  "roles": [
+    "bed",
+    "blanket",
+    "boat",
+    "brick_dark",
+    "cabinet",
+    "concrete",
+    "counter",
+    "dark",
+    "deck",
+    "door",
+    "door_in",
+    "floor",
+    "footing",
+    "glass",
+    "lino",
+    "mark",
+    "patch",
+    "plaster",
+    "plaster_b",
+    "post",
+    "roof",
+    "rug",
+    "rust",
+    "sash",
+    "screen",
+    "siding",
+    "siding_line",
+    "sofa",
+    "steel",
+    "timber",
+    "trim",
+    "white",
+    "wood"
+  ],
+  "notes": "Oxgate river camp: a fishing camp on posts for the narrow lots at the water, 7.4 x 11.1 m under one off-centre rusted metal roof that runs down over the landing. Floor top 2.6: a car, a boat and a freezer under it, high water marked on a post. Outside stair to the kitchen door on the east; a second down from the screened river porch. Walk-in: kitchen and sitting room, bedroom, bathroom, bunk room, porch. Road to +z, river to -z; zero on the ground in the middle.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_river_camp",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 8402,
+      "roles": [
+        "post",
+        "concrete",
+        "deck",
+        "timber",
+        "mark",
+        "floor",
+        "wood",
+        "lino",
+        "plaster",
+        "siding",
+        "siding_line",
+        "glass",
+        "trim",
+        "sash",
+        "door",
+        "patch",
+        "door_in",
+        "plaster_b",
+        "roof",
+        "dark",
+        "steel",
+        "screen",
+        "boat",
+        "white",
+        "rust",
+        "cabinet",
+        "counter",
+        "sofa",
+        "blanket",
+        "brick_dark",
+        "rug",
+        "bed"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1808,
+      "roles": [
+        "footing"
+      ]
+    }
+  ]
+}
