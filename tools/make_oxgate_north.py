@@ -51,7 +51,7 @@ PIECES = {
                     "Carder Street": [[-77, 64], [-77, 66]], "Beamer Street": [[-78, 64], [-78, 66]], "Loom Street": [[-76, 66], [-76, 67]], "Canal Street": [[-78, 66], [-74, 66]], "Bobbin Street": [[-76, 67], [-73, 67]]},
         "squares": [(i, j) for j in (64, 65) for i in range(-79, -73)] + [(i, 66) for i in range(-78, -72)] + [(i, 67) for i in (-76, -75, -74)]},
 }
-BUILT = 1                                                   # the pieces that are in the game; --pieces=N to look at more or fewer
+BUILT = 2                                                   # the pieces that are in the game; --pieces=N to look at more or fewer
 ONLY = next((int(a.split("=", 1)[1]) for a in sys.argv[1:] if a.startswith("--pieces=")), BUILT)
 PIECES = {n: p for n, p in PIECES.items() if n <= ONLY}
 if BREAK == "air":

@@ -38,7 +38,7 @@
   "blender": "5.3.0",
   "notes": "Oxgate north side: the Mill Street church hall and its yard, a lot of about 30 x 38 m. A parish hall of 1926: brown brick to the sills, stucco and dark timber over, one green shingle roof (8.5 m) whose west slope runs on over a low aisle and whose front gable is clipped. Step-free 1.8 m doors in a timber porch on Mill Street, left of the big window. Walkable inside: lobby, hall open to its trusses, stage (0.9 m, up a flight), washroom, chair store, kitchen with a hatch and its own yard door. The co-op's vegetable boxes, beds and hand cart; the bell of an older church on a frame. One image, 1024 across, painted by the script; the stucco is the role `wall`, for the game to tint. The rooms are a part of their own, `inside`.",
   "size_m": [
-    26.73,
+    26.734,
     36.6,
     9.65
   ],
