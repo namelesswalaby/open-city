@@ -1,0 +1,35 @@
+{
+  "bytes": 412680,
+  "triangles_drawn": 1202,
+  "surfaces_drawn": 1,
+  "triangles_solid": 672,
+  "vertices_drawn": 2416,
+  "images": [
+    {
+      "size": [
+        1024,
+        896
+      ],
+      "png_bytes": 270273,
+      "video_memory_rgba8_kb": 4779,
+      "video_memory_bc1_kb": 597
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_canal_drydock_painted",
+  "file": "mods/base/models/oxgate_canal_drydock_painted.glb",
+  "blender": "5.3.0",
+  "notes": "The 1849 canal dry dock, painted: stepped limestone walls with a water line and moss, keel blocks, gate stubs, capstan, the green truss trail bridge, the timber shelter and the marker. One role, `painted`, in its own colours: not for a block to tint. Same solid shape as oxgate_canal_drydock."
+}
