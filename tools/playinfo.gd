@@ -4,6 +4,7 @@ extends Node
 ##     -- --join=127.0.0.1 --port=24611 --playinfo         (the same on a guest: its own place)
 ##     -- --host --playinfo-break=off                      (the log left off: must FAIL)
 ##     -- --host --playinfo-break=teleport              (a teleport not noted: must FAIL)
+##     -- --host --playinfo-break=nodraw                (noted, but the line not read and drawn again: must FAIL)
 ##     -- --host --playinfo-keep                           (a copy of the log left as .test/playinfo_last.txt)
 ##     -- --host --playinfo-break=pos                      (the line's place 1.5 m off: must FAIL)
 ## F3 is pressed (as an input event, the key the controls file binds), the player is put at
@@ -72,16 +73,50 @@ func run(m: Node) -> void:
 		print("PLAYINFO line at (%.1f, %.1f, %.1f): %s" % [here.x, here.z, here.y, pi.label.text])
 	_verdict(seen == SPOTS.size() and worst <= 1.0, "the line's place is the player's within 1 m at %d of %d places (worst %.2f m)" % [seen, SPOTS.size(), worst])
 	_verdict(named > 0, "the line names the district or the block at %d of %d places (open country names neither; the last: %s / %s)" % [named, seen, pi.district, pi.place])
-	# Item 661: a teleport is not a speed, and the place is read at once
-	if "--playinfo-break=teleport" in OS.get_cmdline_user_args():
+	# Item 661: a teleport is not a speed, and the place is read and drawn at once. Read straight
+	# after the jump, before any wait (Codex 902: a sample 0.25 s later reads zero anyway, and a
+	# later one passes with no hook at all), and held against the target, not the player.
+	var args := OS.get_cmdline_user_args()
+	if "--playinfo-break=teleport" in args:
 		pi.skip_teleport_note = true
-	var far := Vector3(start.x + 940.0, start.y, start.z)
-	if main.city != null:
-		far.y = main.city.surface(far.x, far.z) + 0.05
-	me.teleport(far)
-	await _wait(0.4)
-	var tp_gap: float = Vector2(pi.pos.x - me.global_position.x, pi.pos.z - me.global_position.z).length()
-	_verdict(pi.speed < 100.0 and tp_gap < 2.0, "after a 940 m teleport the line shows no speed and the new place (speed %.0f m/s, place off by %.1f m)" % [pi.speed, tp_gap])
+	elif "--playinfo-break=nodraw" in args:
+		pi.teleport_nodraw = true
+	if not multiplayer.is_server():
+		# player.teleport() refuses a guest's own call (only the host may move a player), so a guest
+		# cannot jump itself here: left unverified, said out loud, not passed.
+		print("PLAYINFO teleport: NOT VERIFIED on a guest (only the host may order the jump)")
+	else:
+		var far := Vector3(start.x + 940.0, start.y, start.z)
+		if main.city != null:
+			far.y = main.city.surface(far.x, far.z) + 0.05
+		var before_text := str(pi.label.text)
+		# The jump's 940 m as a speed, if the last sample is not forgotten: the overlay samples
+		# every quarter second, so the next one would read some 3,700 m/s.
+		me.teleport(far)
+		var moved: float = Vector2(me.global_position.x - far.x, me.global_position.z - far.z).length()
+		var at_gap: float = Vector2(pi.pos.x - far.x, pi.pos.z - far.z).length()
+		var drawn := _read_label(str(pi.label.text))
+		var drawn_gap: float = Vector2(drawn.x - far.x, drawn.z - far.z).length() if drawn != Vector3.INF else INF
+		var want := _where_at(far)
+		var text := str(pi.label.text)
+		print("PLAYINFO teleport: before '%s'; after '%s'; the place there '%s'" % [before_text, text, want])
+		_verdict(moved < 2.0, "the host's teleport moved the player to the target (%.1f m off)" % moved)
+		_verdict(pi.speed == 0.0 and text.contains("| 0 m/s "), "at once after a 940 m teleport the speed is zero, kept and drawn (kept %.0f m/s)" % pi.speed)
+		_verdict(at_gap < 2.0 and drawn_gap < 2.0, "at once after the teleport the kept and the drawn place are the target (kept %.1f m off, drawn %.1f m off)" % [at_gap, drawn_gap])
+		_verdict(text.contains("| " + want + " |"), "at once after the teleport the line names the new place ('%s')" % want)
+		# And it stays settled: every refresh over the next 1.2 s (the slow read's whole second and
+		# more) shows a standing speed, not the jump.
+		var most := 0.0
+		var r1: int = pi.refreshes
+		var t_end := Time.get_ticks_msec() + 1200
+		while Time.get_ticks_msec() < t_end:
+			await get_tree().process_frame
+			if pi.refreshes != r1:
+				r1 = pi.refreshes
+				most = maxf(most, pi.speed)
+		_verdict(r1 > 0 and most < 5.0, "for 1.2 s after the teleport no refresh shows the jump as a speed (the most %.1f m/s)" % most)
+		pi.skip_teleport_note = false
+		pi.teleport_nodraw = false
 	# F8, as the key, half way through the minute
 	while Time.get_ticks_msec() - began < LOG_SECONDS * 500.0:
 		await get_tree().process_frame
@@ -166,6 +201,26 @@ func run(m: Node) -> void:
 
 
 ## x, z and h off the line ("... | x 312 z -604 h 12 | ..."), or INF.
+## The words the line gives for a place, worked out here from the map (as play_info.gd does).
+func _where_at(p: Vector3) -> String:
+	var dn := ""
+	var bn := ""
+	var city = main.get("city")
+	if city != null:
+		var d = city.get("districts")
+		if d != null:
+			var id: String = d.at(p)
+			if id != "":
+				dn = str((d.defs.get(id, {}) as Dictionary).get("name", id.trim_prefix("base:").replace("_", " ").capitalize()))
+		var k: Vector2i = city.cell_of(p)
+		var cells = city.get("cells")
+		if cells is Dictionary and cells.has(k):
+			var c: Dictionary = cells[k]
+			bn = str((c.get("block", {}) as Dictionary).get("name", str(c.get("block_id", "")).trim_prefix("base:")))
+	var w := " · ".join([dn, bn].filter(func(x: String) -> bool: return x != ""))
+	return w if w != "" else "open country"
+
+
 func _read_label(t: String) -> Vector3:
 	var parts := t.split(" | ")
 	for p: String in parts:

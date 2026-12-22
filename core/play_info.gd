@@ -87,6 +87,7 @@ var _log_left := 1.0
 var _last_pos := Vector3.INF
 var _last_pos_t := 0
 var skip_teleport_note := false   # tools/playinfo.gd --playinfo-break=teleport: a made fault, the jump not noted
+var teleport_nodraw := false      # tools/playinfo.gd --playinfo-break=nodraw: a made fault, the last place forgotten but not read again
 var _gpu_on := false
 
 
@@ -235,6 +236,8 @@ func note_teleport() -> void:
 		return
 	_last_pos = Vector3.INF
 	speed = 0.0
+	if teleport_nodraw:
+		return
 	_sample(true)
 	if shown:
 		_draw()

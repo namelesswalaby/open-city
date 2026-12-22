@@ -81283,6 +81283,23 @@ through `Mods.refuse`) stands.
 - The title desktop's Mod Folder window still lists only the loaded mods, not the refused; the refusal shows on the
   in-game status line (the first one named, the rest counted). The PC's #501 check in the pinned copy is not run here.
 
+## Iteration 887 (2026-12-22 14:33): the F3 respawn check reads the line at once after the jump (item 661, run 2)
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.822.
+
+**Why** (Codex 902). Run 1's check (Iteration 882) waited 0.4 s after the teleport before it looked, and by then the next quarter-second samples had already settled: with the hook skipped it still passed. It also let 99 m/s through, never read the drawn label (only the kept position), and on a guest the jump is refused (`player.teleport()` takes only the host's order), so a guest that never moved passed too.
+
+**Changed.**
+- `tools/playinfo.gd`: right after `me.teleport(far)`, before any wait, it checks that the player is at the target, that the kept speed is exactly 0 and the line draws `| 0 m/s `, that the kept and the *drawn* place (read off the label) are both within 2 m of the target, and that the line names the place there (worked out on its own from the districts and the cell's block, `_where_at`). Then, over the next 1.2 s, it checks that no refresh shows more than 5 m/s (was 100). On a guest it prints `PLAYINFO teleport: NOT VERIFIED on a guest` and gives no verdict.
+- `core/play_info.gd`: a new made fault `teleport_nodraw` (`--playinfo-break=nodraw`): the last place is forgotten but not read or drawn again (the stale label Gemini's review 88 warned of). Added to `playinfo`'s breaks in `tools/sweep.json`.
+
+**Verified (Mac, slot 3).** `load` PASS (fixed=311). `playinfo` PASS (17 verdicts): before the jump the line read `x 15 z 75 | Police Station`, at once after it `x 940 z 5 | Terrace | 0 m/s`. `playinfo_guest` PASS, its guest printing the NOT VERIFIED line. Faults: `--playinfo-break=teleport` fails three teleport verdicts (kept and drawn place 926 m off, still "Police Station", 3,755 m/s on the next refresh); `--playinfo-break=nodraw` alone fails two (927 m off, the place name stale).
+
+**Not verified.** A guest's respawn: no host-ordered jump of a guest in the check (the guest's half is left unverified, as said). Not played in a window.
+
+**Backlog.** A host-ordered guest jump in `playinfo_guest` (the host calls `teleport.rpc_id` on the guest's player), if the guest's half is wanted.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:50 when written, to Dave, on measuring the painted town: "if you need to test speed fly a helicopter thru it, seriously like this was already a test". Speed is judged by `--heliframes`, the same flight over the old street and the painted one, not by a camera standing still.
