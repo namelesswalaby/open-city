@@ -1,0 +1,53 @@
+{
+  "model": "oxgate_country_quonset",
+  "file": "mods/base/models/oxgate_country_quonset.glb",
+  "bytes": 487756,
+  "blender": "5.3.0",
+  "built": "2026-12-22",
+  "build_seconds": 0.19,
+  "triangles": 2534,
+  "size_m": [
+    9.75,
+    14.475,
+    5.6
+  ],
+  "roles": [
+    "glass",
+    "painted"
+  ],
+  "notes": "Oxgate country quonset: a surplus steel hut of 1946 made into a home, for Meadow Lane and Track Lane. A half barrel 7.5 m across and 12.0 m long, 4.5 m high, with a clapboard front and a porch 3.8 x 1.9 m, and a sewing room 1.9 x 2.6 m on the east. Floor top 0.3. Walk-in: porch, front room, kitchen, bedroom, bathroom, sewing room, workshop (its own door, 2.4 x 2.3 m, at the back). The outside is painted in one image. Road to +z; zero on the ground in the middle of the hut.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_country_quonset",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1414,
+      "roles": [
+        "painted",
+        "glass"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1120,
+      "roles": [
+        "painted"
+      ]
+    }
+  ],
+  "image_px": 1024,
+  "surfaces": 2
+}
