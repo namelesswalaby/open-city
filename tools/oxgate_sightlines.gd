@@ -7,7 +7,8 @@ extends Node
 ## the camera is held to look along the road: a sign counts only inside HALF_VIEW degrees of the heading.
 ## For every strip pylon sign (the wayfinding of the strip; Gully's is one of them) it ray-casts from each point to the
 ## sign's top and its middle, against every body in the world but the sign's own, and reports:
-##   first sight  the farthest distance from which the sign is in view and stays in view to the end of the leg,
+##   last clear stretch  the farthest distance from which the sign is in view and stays in view to the end of the leg
+##                (the first glimpse is the farthest point at which it is seen at all; both are reported),
 ##   blocked by   the body that stops the ray where it is not in view (its block and node),
 ##   facing       the sign's flat face against the view (an edge-on sign cannot be read),
 ##   light        at the two frontages (Motors, Gully's): ambient + sun or moon on the face + the street lamps' pools,
@@ -15,11 +16,11 @@ extends Node
 ##                not how it looks (a look is judged on the PC), and takes no shadow into account.
 ## The limits are written here before the first run and are not tuned to it.
 ## Ends OXGATE_SIGHTLINES: PASS or FAIL, and a list of what fails. --oxgate-sight-turn turns Gully's sign a quarter turn
-## (edge-on to the road): its first sight on leg B falls from 139 m to 76 m and a new line joins the list.
+## (edge-on to the road): its last clear stretch on leg B falls from 139 m to 76 m and a new line joins the list.
 
 const LIMITS := {
-	"gully_first_sight_min": 100.0,       # m, Gully's sign must be in view from at least this far on the way in (leg B)
-	"way_first_sight_min": 60.0,          # m, any other sign ahead, but never more than the way from the leg's start to it
+	"gully_clear_stretch_min": 100.0,       # m, Gully's sign must be in view from at least this far on the way in (leg B)
+	"way_clear_stretch_min": 60.0,          # m, any other sign ahead, but never more than the way from the leg's start to it
 	"face_cos_min": 0.26,                 # the sign's face to the view: at most about 75 degrees off square
 	"day_frontage_min": 0.45,             # frontage light at 13:00 (ambient luma 0..1 plus the sun on the face)
 	"night_frontage_min": 0.30,           # frontage light at 23:00 (ambient plus the moon plus street lamps)
@@ -249,18 +250,18 @@ func _leg(title: String, a: Vector3, b: Vector3, space: PhysicsDirectSpaceState3
 			if title.begins_with("C"):
 				# stopped at a signal: in view or not, nothing more
 				continue
-			var need := minf(float(LIMITS["way_first_sight_min"]), from_start)
+			var need := minf(float(LIMITS["way_clear_stretch_min"]), from_start)
 			if not any or first < need - 1.0:
 				if ahead > 40.0:
-					_fail("leg %s: %s first sight %s, needs %.0f m (%s)" % [title.substr(0, 1), who, ("%.0f m" % first) if any else "never", need, why_lost])
+					_fail("leg %s: %s last clear stretch %s, needs %.0f m (%s)" % [title.substr(0, 1), who, ("%.0f m" % first) if any else "never", need, why_lost])
 		elif sg["gully"]:
-			var need2 := float(LIMITS["gully_first_sight_min"])
+			var need2 := float(LIMITS["gully_clear_stretch_min"])
 			if not any or first < need2:
-				_fail("leg %s: Gully's sign first sight %s, needs %.0f m (%s)" % [title.substr(0, 1), ("%.0f m" % first) if any else "never", need2, why_lost])
+				_fail("leg %s: Gully's sign last clear stretch %s, needs %.0f m (%s)" % [title.substr(0, 1), ("%.0f m" % first) if any else "never", need2, why_lost])
 		elif ahead > 40.0:
-			var need3 := minf(float(LIMITS["way_first_sight_min"]), from_start)
+			var need3 := minf(float(LIMITS["way_clear_stretch_min"]), from_start)
 			if not any or first < need3 - 1.0:
-				_fail("leg %s: %s first sight %s, needs %.0f m (%s)" % [title.substr(0, 1), who, ("%.0f m" % first) if any else "never", need3, why_lost])
+				_fail("leg %s: %s last clear stretch %s, needs %.0f m (%s)" % [title.substr(0, 1), who, ("%.0f m" % first) if any else "never", need3, why_lost])
 
 
 ## ds: distance to the sign at each point, start first; oks: in view there. The last clear stretch is the unbroken run of
