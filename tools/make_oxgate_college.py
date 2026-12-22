@@ -24,7 +24,7 @@ OUT = os.path.join(ROOT, "mods", "base", "blocks")
 NEAR = json.load(open(os.path.join(ROOT, "art", "map", "oxgate_campus_near.json"), encoding="utf-8"))
 REGION = os.path.join(ROOT, "mods", "base", "maps", "region.json")
 PIECE = int(os.environ.get("OC_PIECE", 5))                 # how many of the five pieces stand
-BREAK = next((a[8:] for a in sys.argv if a.startswith("--break=")), "")     # --break=road, air, mouth, dark: a made fault, to see the check fail (nothing is written)
+BREAK = next((a[8:] for a in sys.argv if a.startswith("--break=")), "")     # --break=road, air, mouth, dark, zebra: a made fault, to see the check fail (nothing is written)
 CELL, STEP = 100.0, 2.0   # a square of the map; the ground's own grid
 GRASS = "Color(0.36, 0.42, 0.27, 1)"                                     # Oxgate's lawns (tools/make_oxgate_main.py)
 ASPHALT = "Color(0.24, 0.24, 0.25, 1)"
@@ -380,10 +380,19 @@ def laid():
             for i in range(6):
                 a = -3254.4 + i * 1.65
                 s.at.setdefault(square_of(-3249, z), {}).setdefault("stripe", []).extend(p for t in fan(P.rect(a, z - w / 2, a + .8, z + w / 2)[::-1]) for p in up(t))
+    if PIECE >= 5:
+        x, w, z0, z1 = MAIN_CROSSING
+        for i in range(int((z1 - z0 - .8) / 1.65 + .5) + 1):
+            z = z0 + i * 1.65
+            s.at.setdefault(MAIN_SQUARE, {}).setdefault("stripe", []).extend(p for t in fan(P.rect(x - w / 2, z, x + w / 2, z + .8)) for p in up(t))
     return s.at
 
 
 CROSSINGS = [(3, -3250, 7703, 3.0), (5, -3250, 7818, 4.0), (5, -3250, 7942, 3.0)]
+# over Main Street East where the students' path meets it: its middle, its width, curb to curb. Square (-32, 79) lays all of it,
+# 7.3 m of it past that square's side: the laid ground carries its last heights on out there (mods/base/ways/laid_ground.gd).
+MAIN_CROSSING = (-3210.0, 4.0, 7943.3, 7957.3)
+MAIN_SQUARE = (-32, 79)
 
 
 def up(t):
@@ -660,6 +669,16 @@ def main():
     lights = json.load(open(os.path.join(ROOT, "mods", "base", "painted.json"), encoding="utf-8"))["models"]     # (tools/make_painted_json.py --add puts them there)
     bad += ["%s has no windows in mods/base/painted.json: dark at night" % g for m in houses() for g in ("oxgate_college_" + m, "oxgate_college_%s_far" % m)
             if BREAK == "dark" or not lights.get(g, {}).get("lit", {}).get("windows")]
+    if PIECE >= 5:                                           # Main's crossing: striped curb to curb, nothing standing on it, the path comes to it
+        x, w, z0, z1 = MAIN_CROSSING
+        on = lambda p, grow=0.0: x - w / 2 - grow <= p[0] <= x + w / 2 + grow and z0 - grow <= p[1] <= z1 + grow
+        paint = [p for p in ([] if BREAK == "zebra" else laid().get(MAIN_SQUARE, {}).get("stripe", [])) if on(p, .01)]
+        if not paint or min(p[1] for p in paint) > z0 + .1 or max(p[1] for p in paint) < z1 - .1:
+            bad.append("Main's crossing is not striped from curb to curb")
+        bad += ["%s stands on Main's crossing" % n for n, p in [("a lamp", l) for l in lamps()] + [(t[0], t[1:3]) for t in things()] + [("a tree", t) for t in trees()] if on(p, .5)]
+        end = [e for n, _, q in walks() if n == "the students' path" for e in (off_roads(q)[0], off_roads(q)[-1])]
+        if not any(math.dist(e, (x, z0)) < 6.0 for e in end):
+            bad.append("the students' path does not come to Main's crossing: its ends %s" % [(round(e[0], 1), round(e[1], 1)) for e in end])
     print("  squares %d, buildings %d, homes 0, parking %d bays" % (len(made), len(houses()), sum(P.bays(l) for _, l in lots())))
     print("  cars parked: %d; piece %d of 5" % (len(cars()), PIECE))
     print("OXGATE_COLLEGE_BLOCKS: %s" % ("PASS" if not bad else "FAIL (%s)" % "; ".join(bad)))
