@@ -54,6 +54,9 @@ var presses := 0
 var answered := 0
 ## tools/lobby.gd --lobby-break=deaf: the host takes no press (the lift shut with the floors; the check must FAIL).
 var deaf := false
+## tools/lobby.gd --lobby-break=frozen: the clock still runs the timetable, but the car, its door leaves and their
+## colliders are never moved (the check reads the real bodies, not the clock's sums, so it must FAIL).
+var frozen := false
 var _queued := -1
 var _lit := [0.0, 0.0]         # each landing's button: lit until this (this machine's seconds)
 var _buttons: Array = []       # each landing's button mesh
@@ -283,7 +286,7 @@ func _light_buttons() -> void:
 
 
 func _place(t: float) -> void:
-	if car == null:
+	if car == null or frozen:
 		return
 	car.position = Vector3(0, height_at(t), 0)
 	for d: Dictionary in doors:

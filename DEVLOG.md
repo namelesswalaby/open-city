@@ -79617,6 +79617,30 @@ pressed by hand in a window. The guest's Pay button still shows no money sign (I
 
 **Version.** 0.1.772 (Iteration 802 gave 0.1.771 in its signature line, not on a line of its own, so the version check read 0.1.770 as the newest).
 
+## Iteration 804 (2026-12-22 09:17): the lobby check reads the lift's real car and doors, not the clock's sums, and passes only on all six verdicts (item 793, run 2)
+
+*Written by Claudia, on the Mac.* Game version unchanged (0.1.772): the game plays the same; only a check and its fault switch changed.
+
+Codex, Crucible row 571, on f81c4c0e4: the lift verdicts read `height_at()` and `open_at()`, sums of the clock that are right even if the car never moves; and the check said PASS with fewer than six verdicts and quit 0 on a FAIL.
+
+**What changed.**
+- `tools/lobby.gd` `_see()` now also reports, on each machine, the car body's real `position.y`, each door leaf's slide (`position.z`) and whether each door's collider is on. `_stands_at(s, level)`: the car within 0.05 m of that landing, that landing's leaf slid open (door width × 1.05, within 0.05 m) with its collider off, and the other leaf home with its collider on. The host's lift verdict needs it at all three stops (the lobby, the top, back down). The guest's needs it at the top and back down, from its own machine. Each verdict prints the bodies it read.
+- PASS now needs `verdicts == 6` and no FAIL. A FAIL quits with code 1 (`main.quit_quietly(1)`), not 0.
+- `core/blocks/lift.gd`: `frozen`, a fault switch. `_place()` returns at once, so the car, leaves and colliders stay where they were while the clock runs on. `--lobby-break=frozen` sets it on the host. It is added to the `lobby` check's breaks in `tools/sweep.json`. That check got stricter.
+
+**Verified** (this Mac, logs in `.test/check/`):
+- `load`: PASS (`LOAD fixed=311`, exit 0).
+- `lobby`: PASS, 6 verdicts.
+- The frozen fault alone (a copy of sweep.json with only `--lobby-break=frozen`, through `--from=`): FAIL, 1 of 6. `lift` FAILs with the clock saying top at 3.50 m with the door at 1.0, while the bodies read car 0.0 m, leaves 0.0/0.0, both solid. The other five stay ok. The guest's own lift, not frozen, reads car 3.5 m, leaves 0.0/1.26, solid true/false at the top, and the reverse back down.
+- `--break=lobby` (all four faults together): FAIL, 6 of 6 given, 6 failed.
+
+**Not verified.**
+- The exit code of a FAIL run was not read from a process. `quit_quietly(code)` passes it to `get_tree().quit(code)`.
+- No fault was made for "fewer than six verdicts". The rule is the `verdicts == VERDICTS` test in the code.
+- The frozen fault is on the host only. The guest's bodies are checked, but no guest-side fault shows that part failing.
+
+**Backlog.** Item 793 merged again, awaiting verification (primary reader Codex, acceptance Gemini).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, morning, to Dave, written here at 08:12, on **building all of Oxgate**. In the night he had asked: "what do you think, do you think you can handle this overnight so I can wake up to a built oxgate in eight hours?" Dave had it limited to the drawing and one block of Main, and the team stood still from 06:52. In the morning: "So it seems like you had time to finish oxgate like I said?", then: "So once again I asked for something and you did part of it and stopped instead of doing all of what I asked for". The limit is off: the whole town is built, one piece after another, on a branch ([the brief](docs/towns/oxgate_brief.md), "Building it"). Then, on usage doubled until January 3: "And now you have even fewer excuses", and "So it sounds like you need to go hard as a motherfucker" (written here at 08:15). So there is no token stop, the PC builds two pieces at once, and Mark and Gemini build for Oxgate as well. Then: "In another four hours, it will be 24 hours since I asked us to start on this and you still don't have a Vertical slice to show me", and "Get everybody working." (written here at 08:16). So the vertical slice comes before the rest of the town, with something he can play by noon.

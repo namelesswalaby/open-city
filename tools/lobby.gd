@@ -17,15 +17,19 @@ extends Node
 ##   lift      at 03:00, the floors above shut: the host's player at the lobby's call button presses the use
 ##             key and the offer taken is the lift's; its lobby door opens. The guest presses for the top: the
 ##             car goes up and the top door opens, on the host and on the guest's machine; the host calls it
-##             back to the lobby and both see it there with that door open
+##             back to the lobby and both see it there with that door open. At each stop (the lobby, the top, back)
+##             the bodies are read, not only the clock's sums: the car's real height, that landing's leaf slid
+##             open with its collider off, the other leaf home with its collider on (the guest's at top and back)
+## PASS needs all six verdicts and no FAIL; a FAIL quits with code 1.
 ## Breaks (on the host): --lobby-break=hours (the trades' spans dropped: every door always open; hours and guest
 ## fail), --lobby-break=fixed (the board shows its own words; board fails), --lobby-break=deaf (the lift takes no
-## press; lift fails).
+## press; lift fails), --lobby-break=frozen (the lift's bodies never moved while its clock runs; lift fails).
 
 const LiftScript := preload("res://core/blocks/lift.gd")
 const BoardScript := preload("res://core/blocks/board.gd")
 const Hours := preload("res://core/hours.gd")
 const DIRECTORY := "base:sample_offices"
+const VERDICTS := 6                # hours, guest, board, board guest, lift, lift guest: a PASS needs every one
 ## The item's words, written here and not read from the file: trade -> [from, until] ([0, 24] never shuts).
 const WANT := {"baker": [5, 13], "shop": [8, 18], "tavern": [11, 23], "bail_bonds": [0, 24], "copy_shop": [0, 24], "doughnuts": [0, 24]}
 
@@ -102,8 +106,32 @@ func _see() -> Dictionary:
 		var d: Dictionary = keeper.doors.get(keys[trade], {})
 		shut[trade] = "gone" if d.is_empty() else ("shut" if bool((d["box"] as Dictionary)["shut"]) else "open")
 	var t: float = lift.now()
-	return {"shut": shut, "board": board.get("lines"), "height": snappedf(lift.height_at(t), 0.01),
+	var out := {"shut": shut, "board": board.get("lines"), "height": snappedf(lift.height_at(t), 0.01),
 		"open0": lift.open_at(t, 0), "open1": lift.open_at(t, 1), "hour": float(Rules.get_value("base:time_of_day", 0.0))}
+	# Item 793 run 2 (Codex, Crucible row 571): the bodies themselves, not the clock's sums: the car's real height,
+	# each door leaf's slide and whether its collider stands.
+	out["car_y"] = snappedf((lift.get("car") as Node3D).position.y, 0.01)
+	for d: Dictionary in lift.get("doors"):
+		var lv := int(d["level"])
+		out["leaf%d" % lv] = snappedf((d["leaf"] as Node3D).position.z, 0.01)
+		out["solid%d" % lv] = not (d["shape"] as CollisionShape3D).disabled
+	return out
+
+
+## Is the car really standing at `level` with that landing's door slid open and passable, and the other door
+## shut and solid? Read from what this machine's bodies are, `s` from _see().
+func _stands_at(s: Dictionary, level: int) -> bool:
+	var travel: float = lift.get("travel")
+	var slide: float = float(lift.get("door_width")) * 1.05
+	var other := 1 - level
+	return absf(float(s.get("car_y", -99.0)) - travel * level) < 0.05 \
+		and absf(float(s.get("leaf%d" % level, 0.0)) - slide) < 0.05 and s.get("solid%d" % level, true) == false \
+		and absf(float(s.get("leaf%d" % other, 99.0))) < 0.05 and s.get("solid%d" % other, false) == true
+
+
+func _body(s: Dictionary) -> String:
+	return "car %s m, leaves %s/%s, solid %s/%s" % [str(s.get("car_y", "none")), str(s.get("leaf0", "none")), str(s.get("leaf1", "none")),
+		str(s.get("solid0", "none")), str(s.get("solid1", "none"))]
 
 
 @rpc("any_peer", "call_remote", "reliable")
@@ -153,6 +181,9 @@ func _host() -> void:
 	if brk.has("deaf"):
 		print("LOBBY: the break: deaf (the lift takes no press)")
 		lift.set("deaf", true)
+	if brk.has("frozen"):
+		print("LOBBY: the break: frozen (the car and its doors never moved; the clock's sums still right)")
+		lift.set("frozen", true)
 	Net.share("lobbycheck_place", [at.x, at.y, at.z])
 	me.teleport(at + Vector3(14, 0.2, -6))
 	await _step("built", 12.0)
@@ -214,33 +245,35 @@ func _host() -> void:
 	var o: Dictionary = main.offers.press(me, "use")
 	await _pause(LiftScript.LEAD + 1.5)
 	var s0 := _see()
-	var lobby_ok: bool = str(o.get("verb", "")) == "lift" and float(s0["open0"]) >= 1.0 and int(lift.get("answered")) == 1
+	var lobby_ok: bool = str(o.get("verb", "")) == "lift" and float(s0["open0"]) >= 1.0 and int(lift.get("answered")) == 1 and _stands_at(s0, 0)
 	var g_up := await _step("press_up", 3.0)
 	await _pause(LiftScript.LEAD + float(lift.call("move_seconds")) + 1.5)
 	var s1 := _see()
 	var g1 := await _step("see_up", 3.0)
-	var up_ok: bool = absf(float(s1["height"]) - travel) < 0.05 and float(s1["open1"]) >= 1.0 and int(lift.get("answered")) == 2
-	var g_up_ok: bool = not g_up.is_empty() and absf(float(g1.get("height", -1.0)) - travel) < 0.05 and float(g1.get("open1", 0.0)) >= 1.0
+	var up_ok: bool = absf(float(s1["height"]) - travel) < 0.05 and float(s1["open1"]) >= 1.0 and int(lift.get("answered")) == 2 and _stands_at(s1, 1)
+	var g_up_ok: bool = not g_up.is_empty() and absf(float(g1.get("height", -1.0)) - travel) < 0.05 and float(g1.get("open1", 0.0)) >= 1.0 and _stands_at(g1, 1)
 	await _pause(float(lift.get("dwell")))
 	lift.call("press", 0)
 	await _pause(LiftScript.LEAD + float(lift.call("move_seconds")) + 1.5)
 	var s2 := _see()
 	var g2 := await _step("see_down", 3.0)
-	var down_ok: bool = absf(float(s2["height"])) < 0.05 and float(s2["open0"]) >= 1.0
-	var g_down_ok: bool = absf(float(g2.get("height", -1.0))) < 0.05 and float(g2.get("open0", 0.0)) >= 1.0
-	_verdict("lift", lobby_ok and up_ok and down_ok, "03:00, floors %s; the use key took '%s', lobby door %.1f; the guest's press: top at %.2f m, door %.1f; called back: %.2f m, door %.1f; %d answered" % [
-		"shut" if str(night[3] if night.size() > 3 else "").ends_with("closed") else "open?", str(o.get("verb", "nothing")), float(s0["open0"]),
-		float(s1["height"]), float(s1["open1"]), float(s2["height"]), float(s2["open0"]), int(lift.get("answered"))])
-	_verdict("lift guest", g_up_ok and g_down_ok, "the guest's own machine: top at %s m door %s; back at %s m door %s" % [
-		str(g1.get("height", "none")), str(g1.get("open1", "none")), str(g2.get("height", "none")), str(g2.get("open0", "none"))])
+	var down_ok: bool = absf(float(s2["height"])) < 0.05 and float(s2["open0"]) >= 1.0 and _stands_at(s2, 0)
+	var g_down_ok: bool = absf(float(g2.get("height", -1.0))) < 0.05 and float(g2.get("open0", 0.0)) >= 1.0 and _stands_at(g2, 0)
+	_verdict("lift", lobby_ok and up_ok and down_ok, "03:00, floors %s; the use key took '%s', lobby door %.1f (%s); the guest's press: top at %.2f m, door %.1f (%s); called back: %.2f m, door %.1f (%s); %d answered" % [
+		"shut" if str(night[3] if night.size() > 3 else "").ends_with("closed") else "open?", str(o.get("verb", "nothing")), float(s0["open0"]), _body(s0),
+		float(s1["height"]), float(s1["open1"]), _body(s1), float(s2["height"]), float(s2["open0"]), _body(s2), int(lift.get("answered"))])
+	_verdict("lift guest", g_up_ok and g_down_ok, "the guest's own machine: top at %s m door %s (%s); back at %s m door %s (%s)" % [
+		str(g1.get("height", "none")), str(g1.get("open1", "none")), _body(g1), str(g2.get("height", "none")), str(g2.get("open0", "none")), _body(g2)])
 
 	Net.share("lobbycheck_step", {"step": "done", "n": _n + 1, "hour": 3.0})
 	await _pause(0.5)
-	if fails == 0:
+	# Item 793 run 2: PASS only with all six verdicts given and none failed; a FAIL leaves with a code that is not 0.
+	if fails == 0 and verdicts == VERDICTS:
 		print("LOBBY: PASS (%d verdicts)" % verdicts)
+		main.quit_quietly()
 	else:
-		print("LOBBY: FAIL (%d of %d verdicts)" % [fails, verdicts])
-	main.quit_quietly()
+		print("LOBBY: FAIL (%d of %d verdicts failed, %d of %d given)" % [fails, verdicts, verdicts, VERDICTS])
+		main.quit_quietly(1)
 
 
 func _guest() -> void:
