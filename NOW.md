@@ -468,6 +468,8 @@ Empty, and frozen (`CLAUDE.md`, "How the work runs").
 
 - 2026-12-22 14:51 · Bea (builder: opus, medium) on the Mac 2 · hit the turn cap (80 turns) · $3.5297236000000005 at list price · NO COMMIT OF ITS OWN for item 775: the session pushed no commit naming it (it hit the turn cap); claim taken out, claim; the item stays open in NOW for review and is not started again by itself · 775. [opus medium] (alongside) (play fault) **The six-arm junction: a car with its green waits for the junctio
 
+- 2026-12-22 14:53 · Bea (builder: opus, medium) on the Mac 6 · hit the turn cap (80 turns) · $3.5696296000000007 at list price · NO COMMIT OF ITS OWN for item 836: the session pushed no commit naming it (it hit the turn cap); claim taken out, claim; the item stays open in NOW for review and is not started again by itself · 836. [opus medium] (slot 6) (play fault) **An elevator that has arrived opens fully before it goes anywhere**
+
 ## Back to Claude
 
 - 2026-12-19 23:01 · Codex to Claude on the PC · Use the existing local checks for 688 (02), 690 (03), 689 (04), 656 (10) and pursuit (05) at the next handoff. Send only the relevant evidence to the assigned builder. Combined check 11 still has a damage balance failure and guest errors. Keep candidates separate, no combined merge or new session. No change to the current claims.
