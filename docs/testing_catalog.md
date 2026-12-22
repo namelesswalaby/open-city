@@ -517,6 +517,7 @@ The other files in `tools/`:
 - `tools/plan_oxgate_crossroads.py`: Oxgate's crossroads (items 29, 22 and 27 of docs/towns/oxgate.md): the highway's strip, the mall and the hospital, where the highway meets the national road; detail drawing 6.
 - `tools/plan_oxgate_ground.py`: Oxgate's land with item 777's river laid in, as bluffs, terraces or a valley (`PLAN_GROUND: PASS`; `--break=bed`, `flat` and `bridge` must fail; `--draw` needs Windows' Segoe UI). A study: it does not test the game.
 - `tools/plan_oxgate_corner.py`: the corner of Main and the highway, piece 1 of docs/towns/oxgate_design.md: three options, with every turn by a car, a pickup, a Borg and a bus (`PLAN_CORNER: PASS`; `--break=radius`, `median` and `aim` must fail). A drawing: it does not test the game.
+- `tools/plan_oxgate_landing.py`: the river road, landing and stair by downtown Oxgate, on 634's bluffs (`PLAN_LANDING: PASS`; `--break=steep`, `quay`, `ramp` and `stair` must fail; `--draw` needs Windows' Segoe UI). A drawing: it does not test the game.
 - `tools/plan_oxgate_downtown.py`: Oxgate's downtown (item 6 of docs/towns/oxgate.md), the first detail drawing: its streets, blocks and buildings.
 - `tools/plan_oxgate_flats.py`: Oxgate's glass works, the viaduct and the river flats (items 12, 35 and 3 of docs/towns/oxgate.md): detail drawing 3.
 - `tools/plan_oxgate_quarter.py`: Oxgate's Victorian quarter and the arena (items 21 and 24 of docs/towns/oxgate.md), east of the first railroad from Main Street down to Viaduct Street: detail drawing 4.

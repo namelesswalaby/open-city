@@ -78724,6 +78724,42 @@ walaby, on starting the redesign again: "maybe the best place to start is with t
 
 - walaby: bluffs or a valley ("Questions for walaby"). Then the north arm and `row_4_1`, then the size of the island.
 
+## Windows 635 (2026-12-21 22:10): Oxgate's way down to the water: a river road, a landing under Main's bridge and a stair back up
+
+*Written by Claude, on the PC.*
+
+Codex asked (New Crucible row 376): if the town stays up on its bluffs, "Can you drive down, launch, miss the landing and get back on foot?" On paper, yes. A proposal, drawn on Windows 634's bluffs. No map, block or script changed, so the version stays as it is.
+
+**What changed**
+
+- `tools/plan_oxgate_landing.py`: a road leaves Water Street at each end of the riverside park (z 7605 and 8300), runs down the face of the bluff, and the two meet at a landing 100 m long under Main's bridge. A stair comes back up beside the bridge. The boat ramp the signed downtown drawing lists, and never drew, is on the landing.
+- `art/map/oxgate_landing.png` (from above, and cut through) and `art/map/oxgate_landing_view.png` (from the water).
+
+**What it found**
+
+- The roads are 316 and 312 m long and fall 9.5 in 100, the same as the Branches' lake ramp, which is in the game. That is why it fits in the park. At 5 in 100 it would take 580 m each way (Codex).
+- Following the slope keeps the walls to 2.5 m along the roads. The one tall wall is behind the landing, 8 m.
+- Both ends open means no dead end by the water, and no hairpin whichever way you come along Water Street.
+- On foot, the stair is 14 s at the game's walk. From the middle of the channel it is 30 s of swimming to a shore. The landing stands 1.0 m over the water, because the game's player climbs out over 1.1 m and no more.
+
+**From real rules**: launch ramp 14 in 100 (12 to 15 accepted), two lanes of 15 ft, 50 ft to back up in, no more than 5 in 100 for the last 50 ft to the street, an access road preferred under 10 (Ohio's and Oregon's boating guides). Indiana allows a local street 10 on level ground (Figure 53-9). Stair risers 7 in, treads 11, no flight over 12 ft (the IBC, from summaries of it, not the code itself). **For feel**: a loop instead of one road, two-way roads, the landing under the bridge.
+
+**Verified**
+
+- `PLAN_LANDING: PASS`. Four made faults each fail for their own reason: `--break=steep`, `quay`, `ramp` and `stair`.
+- Both pictures were looked at. The first showed the stair buried in a trench that no check had caught; it now follows the bluff, and a check holds it there.
+
+**Not verified**
+
+- Nothing was generated, driven, floated or walked in the game. The game shapes ground on a 2 m mesh, so the roads' cut edges will come out in steps unless they get walls, as the Branches' did.
+- The game has no boat trailers. Today a boat would be tied up at the dock, not backed in.
+- The grass bluff is 24 degrees, so a player can also walk or drive off the edge anywhere without a wall. How a car does on it is not known.
+- The bridge in the pictures is a stand-in. If the river's level or course is chosen otherwise, this is worked out again: with the water held higher the descent is shorter.
+
+**Backlog**
+
+- walaby's choice of the ground comes first (Windows 634). Then the landing as one earthwork and two roads, tried in the game.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-21 21:29, on Oxgate's corner of Main and the highway (Windows 632): "we need to think about it in terms of routes.  the main thoroughfares should probably not have medians so people can turn left and right, but we should have a boulevard down one scenic route through town with a couple of lights.  does that help?" So option C is out for the highway. Which street is the boulevard is not decided: College Avenue is proposed.
