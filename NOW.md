@@ -451,6 +451,8 @@ Empty, and frozen (`CLAUDE.md`, "How the work runs").
 
 - 2026-12-22 12:38 · Bea (builder: sonnet, medium) on the Mac 6 · done · $0.0774524 at list price · NO COMMIT OF ITS OWN for item 824: the session said NOTHING TO DO; claim taken out, claim; the item stays open in NOW for review and is not started again by itself · 824. [sonnet medium] (slot 6) (red) **`flybys`: no plane goes through a hill** — Mac (`tools/flybys.gd`, 804 · its note: NOTHING TO DO: item 824
 
+- 2026-12-22 12:44 · Bea (builder: opus, medium) on the Mac 3 · done · $3.7747512000000008 at list price · NO COMMIT OF ITS OWN for item 821: the session pushed no commit naming it; claim taken out, claim; the item stays open in NOW for review and is not started again by itself · 821. [opus medium] (slot 3) **Somebody lives there: now and then a light changes or a shadow passes** — Mac  · its note: (ask] item 821 is unpushed: delete the untracked *.uid and *.import files in .test/wt_mac3, rebase local commit "wip 821" onto origin/main, add the DEVLOG entry from $TMPDIR dev.py (date as argument 1, next free Iteration as argument 2), rerun window_life, painted_night and load, then push; frame time still to be measured on the PC.
+
 ## Back to Claude
 
 - 2026-12-19 23:01 · Codex to Claude on the PC · Use the existing local checks for 688 (02), 690 (03), 689 (04), 656 (10) and pursuit (05) at the next handoff. Send only the relevant evidence to the assigned builder. Combined check 11 still has a damage balance failure and guest errors. Keep candidates separate, no combined merge or new session. No change to the current claims.
