@@ -1,11 +1,11 @@
 {
   "model": "oxgate_river_aframe",
   "file": "mods/base/models/oxgate_river_aframe.glb",
-  "bytes": 449428,
+  "bytes": 451000,
   "blender": "5.3.0",
   "built": "2026-12-22",
   "build_seconds": 0.13,
-  "triangles": 7904,
+  "triangles": 7928,
   "size_m": [
     14.4,
     16.585,
@@ -59,7 +59,7 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 6616,
+      "triangles": 6628,
       "roles": [
         "concrete",
         "floor",
@@ -105,7 +105,7 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 1288,
+      "triangles": 1300,
       "roles": [
         "footing"
       ]

@@ -97,6 +97,7 @@ h.b(wx(FY, RT) - 0.3, ex(FY, RT) + 0.3, FOOT - 0.3, FY, N - 0.02, N + 0.05, "tri
 # ---- the box pushed through the steep side ----------------------------------------------------------------------------------------------
 BW, BE, BN, BS = -8.7, -4.3, -1.55, 3.55
 h.b(BW, BE, -0.6, FY, BN, BS, "concrete")
+h.b(BE - 0.05, WF + 0.4, -0.6, FY - 0.002, Z0 - 0.1, Z1 + 0.1, "concrete")      # and under the way through
 h.floor(BW + 0.15, BE, 0.5, BS - 0.15, FY, "floor", boards="x")
 h.floor(BW + 0.15, BE, BN + 0.15, 0.5, FY, "lino")
 h.floor(BE, WF + 1.4, Z0, Z1, FY + 0.002, "floor", boards="x")
