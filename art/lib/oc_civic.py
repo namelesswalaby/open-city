@@ -193,3 +193,31 @@ def books(r, shelf=0.48):
             x += w
         r.fill("#8a6038", r.box(0, y - 0.07, r.mw, y))
         y += shelf
+
+
+def see_through(panes, alpha=0.22, tint=(0.34, 0.5, 0.55)):
+    """Real glass you see through, for openings cut in a south or north wall: one node `glass`, one surface `glass_clear`,
+    and an empty `pane_N` at each pane (its scale the pane's width and height), so one can be found and broken.
+    panes: [(x0, x1, y0, y1, z)] in the game's metres. What stops a person there is the solid shape's to say."""
+    import bpy
+    verts, faces = [], []
+    for i, (x0, x1, y0, y1, z) in enumerate(panes):
+        verts += [(x0, -z, y0), (x1, -z, y0), (x1, -z, y1), (x0, -z, y1)]
+        faces.append((4 * i, 4 * i + 1, 4 * i + 2, 4 * i + 3))
+        e = bpy.data.objects.new("pane_%d" % i, None)
+        bpy.context.scene.collection.objects.link(e)
+        e.location, e.scale = ((x0 + x1) / 2, -z, (y0 + y1) / 2), (x1 - x0, 1.0, y1 - y0)
+    mesh = bpy.data.meshes.new("glass")
+    mesh.from_pydata(verts, [], faces)
+    obj = bpy.data.objects.new("glass", mesh)
+    bpy.context.scene.collection.objects.link(obj)
+    m = bpy.data.materials.new("glass_clear")
+    m.use_nodes = True
+    m.use_backface_culling = False                           # seen from the hall too
+    b = m.node_tree.nodes.get("Principled BSDF")
+    b.inputs["Base Color"].default_value = (*tint, 1.0)
+    b.inputs["Alpha"].default_value = alpha
+    b.inputs["Roughness"].default_value, b.inputs["Metallic"].default_value = 0.25, 0.0
+    m.surface_render_method = "BLENDED"
+    mesh.materials.append(m)
+    return obj

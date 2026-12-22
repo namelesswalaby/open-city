@@ -1,8 +1,8 @@
 """Oxgate's newspaper office and press hall, painted: the brick, the office windows and the web presses are pictures.
 
 Run with:  python3 art/build.py oxgate_newspaper_painted
-Today's shape and solid (art/oxgate_newspaper.py). The viewing window is left open between its mullions so the presses
-still show from the street. The night run is on: ink on the floor, bundles by the counter, a blank masthead.
+Today's shape and solid (art/oxgate_newspaper.py). The viewing window is see-through glass between its mullions, so the
+presses still show from the street. The night run is on: ink on the floor, bundles by the counter, a blank masthead.
 """
 import os
 import sys
@@ -29,7 +29,7 @@ def paint(s, st):
         for k, x in enumerate((-14.0, -8.4, -2.8, 2.8, 8.4, 14.0)):
             cv.window(r, x - W, wy - 0.97, 2.6, 1.95, 3, 0.65, lit=(k + int(wy)) % 3 > 0)
     cv.window(r, -14.8 - W, 0.85, 2.8, 2.55, 3, 0.7)
-    ot.glazing(r, 4.0 - W - 7.0, 0.75, 4.0 - W + 7.0, 3.95, 4)                  # cut out up close: the far copy's
+    ot.glazing(r, 4.0 - W - 7.0, 0.75, 4.0 - W + 7.0, 3.95, 4)                  # up close this is cut out for real glass
     u = -11.0 - W
     r.fill(cv.LIME, r.box(u - 1.45, 0, u + 1.45, 3.0))
     ot.glazing(r, u - 1.1, FY + 2.6, u + 1.1, 2.92, 3)
@@ -181,6 +181,8 @@ def outside(t, p, far):
     for x in (-3.0, 0.5, 4.0, 7.5, 11.0):                                          # the viewing window's mullions
         cv.post(t, x, S - T / 2, 0.75, 3.95, 0.12, p["steel"])
     t.box((4.0, 2.9, S - T / 2), (14.0, 0.1, 0.1), p["steel"], sides="SNUD")
+    xs = (-3.0, 0.5, 4.0, 7.5, 11.0)
+    cv.see_through([(a, b, 0.75, 3.95, S - T / 2 - 0.02) for a, b in zip(xs, xs[1:])])
     for c, size in (((0.0, 3.95, N - 0.8), (5.2, 0.22, 1.6)), ((W - 0.8, 3.95, -24.0), (1.6, 0.22, 4.8))):
         t.box(c, size, p["steel"], sides="SNEWUD")
     t.face("west", -25.9, -22.1, 0.08, 3.68, W - 0.19, p["roller"], whole=True)
@@ -221,4 +223,4 @@ def model(t, p, st, far):
 
 ot.build(__file__, "oxgate_newspaper", {"": {"seed": 523}}, paint, model,
          "Oxgate's newspaper office and press hall, painted: three floors of brick offices with a blank masthead, the "
-         "viewing window open between its mullions, van doors, and the walkable lobby and hall with four presses and rolls.")
+         "viewing window of see-through glass (`glass_clear`), van doors, and the walkable lobby and hall with four presses and rolls.")
