@@ -1,0 +1,35 @@
+{
+  "bytes": 45620,
+  "triangles_drawn": 84,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 170,
+  "images": [
+    {
+      "size": [
+        512,
+        256
+      ],
+      "png_bytes": 36757,
+      "video_memory_rgba8_kb": 683,
+      "video_memory_bc1_kb": 85
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_bait_stall_far",
+  "file": "mods/base/models/oxgate_bait_stall_far.glb",
+  "blender": "5.3.0",
+  "notes": "The far copy of oxgate_bait_stall: plain shapes, each wearing what the near model shows in its place. No solid shape."
+}
