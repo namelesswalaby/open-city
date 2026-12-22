@@ -13,7 +13,7 @@
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_carriage_house_painted_b.glb" id="kit_carriage_house_painted_b"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_gable_cottage_painted.glb" id="kit_gable_cottage_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_gable_cottage_painted_b.glb" id="kit_gable_cottage_painted_b"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_ranch_house.glb" id="kit_ranch_house"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_ranch_house_painted.glb" id="kit_ranch_house_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_shed_painted_b.glb" id="kit_shed_painted_b"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_victorian_brick_painted.glb" id="kit_victorian_brick_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_victorian_brick_painted_b.glb" id="kit_victorian_brick_painted_b"]
@@ -118,21 +118,12 @@ color = Color(0.553, 0.553, 0.533, 1)
 
 [node name="Buildings" type="Node3D" parent="."]
 
-[node name="Home1" parent="Buildings" instance=ExtResource("kit_ranch_house")]
+[node name="Home1" parent="Buildings" instance=ExtResource("kit_ranch_house_painted")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28.0, 0, 31.6)
 metadata/pad = "flats"
 metadata/height = 5.9
 metadata/walk_in = true
 metadata/front = 5.9
-
-[node name="Lit" type="Node3D" parent="Buildings/Home1"]
-script = ExtResource("night_glass")
-target = NodePath("..")
-role = "glass"
-share = 0.4
-glass = Color(0.14, 0.2, 0.24, 1)
-power = 1.0
-by_world = true
 
 [node name="Home2" parent="Buildings" instance=ExtResource("damhead_hillside_duplex")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.6, 0, 31.0)

@@ -43,7 +43,7 @@ def fits(name, size):
 data = json.load(open(OUT, encoding="utf-8"))
 for m in data["models"].values():                           # (nothing is kept from the last time: a list nobody made again is an old one)
     m.pop("lit", None)
-refused, other, n = [], [], 0
+refused, other, old, n = [], [], [], 0
 for f in sorted(glob.glob(os.path.join(ROOT, "art", "data", "*_lit.json"))):
     for name, got in json.load(open(f, encoding="utf-8"))["models"].items():
         if got["lit"]["windows"] and "vacant" not in name:
@@ -56,6 +56,9 @@ for f in sorted(glob.glob(os.path.join(sys.argv[1] if len(sys.argv) > 1 else os.
     for name, got in json.load(open(f)).items():
         if not got["same"]:
             other.append(name)                               # (its painter's own list, if there is one, was written with the picture)
+            continue
+        if not fits(name, got["image"]) and "lit" in data["models"].get(name, {}):
+            old.append(name)                                 # (painted again since: its painter's own list, until this one is made again)
             continue
         if not got["windows"] or "vacant" in name:           # (a shop to let is dark)
             continue
@@ -82,3 +85,5 @@ print("PAINTED WINDOWS: PASS, %d models, and all %d placed in blocks" % (n, len(
 other = [g for g in other if g in placed]
 if other:
     print("  placed, and lit by their painters' own lists because the picture made today is not the built one: %s" % ", ".join(other))
+if old:
+    print("  painted again since art/painted_windows.py was run, so lit by their painters' own lists (near and far may light different windows): %s" % ", ".join(old))

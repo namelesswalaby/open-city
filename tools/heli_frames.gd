@@ -169,7 +169,7 @@ func run(m: Node) -> void:
 	print("HELI marks after %d of main's children; the root's other children: %s" % [_marks.size(), ", ".join(others)])
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://.test/heliframes"))
 	_file = FileAccess.open("res://.test/heliframes/%s.csv" % out, FileAccess.WRITE)
-	var extra := ",distance_m,x,z,shot" if only == "ring" else ",x,z" if only == "oxgate" else ""
+	var extra := ",distance_m,x,z,shot" if only == "ring" else ",x,z,triangles" if only == "oxgate" else ""
 	_file.store_line("t,place,leg,speed,height,total,physics_scripts,physics_engine,scripts,tidying,drawing,draw_setup,draw_cpu,draw_gpu,shaders,objects,calls,to_build,%s,middle_puts,far_ms,nodes,city_ms,weather_ms,bake_pieces,bake_ms,subtrees,events" % ",".join(CITY_KEYS) + extra)
 	print("HELI: window %s, driver %s, adapter %s, MSAA %d, shadow distance %.0f m, camera clip %.0f m" % [
 		str(get_viewport().get_visible_rect().size), RenderingServer.get_current_rendering_driver_name(), RenderingServer.get_video_adapter_name(),
@@ -661,7 +661,7 @@ func _process(_delta: float) -> void:
 		var shot: String = cine.shot.get("kind", "none") if _lap_camera and cine != null else "chase"
 		extra = ",%.1f,%.1f,%.1f,%s" % [_lap_m, at.x, at.z, shot]
 	elif only == "oxgate":
-		extra = ",%.1f,%.1f" % [at.x, at.z]
+		extra = ",%.1f,%.1f,%d" % [at.x, at.z, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)]
 	var t := (Time.get_ticks_usec() - _t0) / 1000000.0 if _t0 != 0 else 0.0
 	if _t0 == 0:
 		_t0 = Time.get_ticks_usec()

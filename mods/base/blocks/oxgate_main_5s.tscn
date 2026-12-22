@@ -10,7 +10,7 @@
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_backyard_a.glb" id="kit_backyard_a"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_backyard_c.glb" id="kit_backyard_c"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_backyard_wide_a.glb" id="kit_backyard_wide_a"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_bungalow.glb" id="kit_bungalow"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_bungalow_painted_c.glb" id="kit_bungalow_painted_c"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_cape_cod_painted_c.glb" id="kit_cape_cod_painted_c"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_carriage_house_painted.glb" id="kit_carriage_house_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_carriage_house_painted_b.glb" id="kit_carriage_house_painted_b"]
@@ -133,21 +133,12 @@ metadata/height = 10.1
 metadata/walk_in = true
 metadata/front = 8.5
 
-[node name="Home3" parent="Buildings" instance=ExtResource("kit_bungalow")]
+[node name="Home3" parent="Buildings" instance=ExtResource("kit_bungalow_painted_c")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 0, 30.6)
 metadata/pad = "flats"
 metadata/height = 7.7
 metadata/walk_in = true
 metadata/front = 7.0
-
-[node name="Lit" type="Node3D" parent="Buildings/Home3"]
-script = ExtResource("night_glass")
-target = NodePath("..")
-role = "glass"
-share = 0.4
-glass = Color(0.14, 0.2, 0.24, 1)
-power = 1.0
-by_world = true
 
 [node name="Home4" parent="Buildings" instance=ExtResource("damhead_hillside_duplex")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.6, 0, 31.6)

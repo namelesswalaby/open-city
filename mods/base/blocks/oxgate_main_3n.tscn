@@ -9,10 +9,10 @@
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_backyard_a.glb" id="kit_backyard_a"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_backyard_c.glb" id="kit_backyard_c"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_backyard_wide_b.glb" id="kit_backyard_wide_b"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_bungalow.glb" id="kit_bungalow"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_bungalow_painted.glb" id="kit_bungalow_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_cape_cod_painted.glb" id="kit_cape_cod_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_raised_bed.glb" id="kit_raised_bed"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_ranch_house.glb" id="kit_ranch_house"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_ranch_house_painted.glb" id="kit_ranch_house_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_shed_painted.glb" id="kit_shed_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_shopfront_narrow_20_painted.glb" id="kit_shopfront_narrow_20_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_shopfront_narrow_b_20_painted.glb" id="kit_shopfront_narrow_b_20_painted"]
@@ -214,21 +214,12 @@ metadata/height = 6.2
 metadata/walk_in = true
 metadata/front = 9.1
 
-[node name="Home4" parent="Buildings" instance=ExtResource("kit_ranch_house")]
+[node name="Home4" parent="Buildings" instance=ExtResource("kit_ranch_house_painted")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -2.4, 0, -31.2)
 metadata/pad = "flats"
 metadata/height = 5.9
 metadata/walk_in = true
 metadata/front = 5.9
-
-[node name="Lit" type="Node3D" parent="Buildings/Home4"]
-script = ExtResource("night_glass")
-target = NodePath("..")
-role = "glass"
-share = 0.4
-glass = Color(0.14, 0.2, 0.24, 1)
-power = 1.0
-by_world = true
 
 [node name="Home5" parent="Buildings" instance=ExtResource("kit_cape_cod_painted")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 16.0, 0, -31.8)
@@ -237,21 +228,12 @@ metadata/height = 8.1
 metadata/walk_in = true
 metadata/front = 5.6
 
-[node name="Home6" parent="Buildings" instance=ExtResource("kit_bungalow")]
+[node name="Home6" parent="Buildings" instance=ExtResource("kit_bungalow_painted")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 31.4, 0, -29.0)
 metadata/pad = "flats"
 metadata/height = 7.7
 metadata/walk_in = true
 metadata/front = 7.0
-
-[node name="Lit" type="Node3D" parent="Buildings/Home6"]
-script = ExtResource("night_glass")
-target = NodePath("..")
-role = "glass"
-share = 0.4
-glass = Color(0.14, 0.2, 0.24, 1)
-power = 1.0
-by_world = true
 
 [node name="Yard1_alley_garage_1" parent="Buildings" instance=ExtResource("kit_alley_garage_1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -33.6, 0, -3.4)

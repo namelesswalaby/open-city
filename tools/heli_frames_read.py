@@ -55,15 +55,21 @@ def summary(rows, label):
 
 
 def beside(logs):
-    """The same flight flown several times: one line a leg and log."""
-    shown = ["total", "scripts", "draw_cpu", "draw_gpu", "calls"]
-    print(f"{'leg':16} {'log':16} {'fps':>6} " + " ".join(f"{k:>8}" for k in shown) + "  worst")
-    for leg in dict.fromkeys(r["leg"] for _, rows in logs for r in rows):
+    """The same flight flown several times: one line a leg and log. A log without every leg the others have, or with no
+    times from the graphics card, is no comparison: it says so and ends as a failure."""
+    shown = ["total", "scripts", "draw_cpu", "draw_gpu", "calls"] + (["triangles"] if all("triangles" in rows[0] for _, rows in logs if rows) else [])
+    legs = [leg for leg in dict.fromkeys(r["leg"] for _, rows in logs for r in rows) if not leg.startswith("climb")]
+    short = [f"{name} has no '{leg}'" for name, rows in logs for leg in legs if sum(r["leg"] == leg and float(r["draw_gpu"]) > 0 for r in rows) < 30]
+    if short or not legs:
+        raise SystemExit("not to be compared: " + ("; ".join(short) or "no frames at all"))
+    print(f"{'leg':12} {'log':18} {'frames':>6} {'fps':>6} " + " ".join(f"{k:>10}" for k in shown) + f" {'p99 ms':>7} {'worst':>6} {'most calls':>10}")
+    for leg in legs:
         for name, rows in logs:
             rs = [r for r in rows if r["leg"] == leg]
-            if rs:
-                m = [sum(float(r[k]) for r in rs) / len(rs) for k in shown]
-                print(f"{leg:16} {name:16} {1000 / m[0]:6.1f} " + " ".join(f"{v:8.2f}" for v in m) + f" {max(float(r['total']) for r in rs):6.1f}")
+            m = [sum(float(r[k]) for r in rs) / len(rs) for k in shown]
+            t = sorted(float(r["total"]) for r in rs)
+            print(f"{leg:12} {name:18} {len(rs):6d} {1000 / m[0]:6.1f} " + " ".join(f"{v:10.2f}" if v < 1000 else f"{v:10.0f}" for v in m)
+                  + f" {t[int(len(t) * 0.99)]:7.1f} {t[-1]:6.1f} {max(int(r['calls']) for r in rs):10d}")
 
 
 span = [a for a in sys.argv[1:] if a.startswith("--x=")]
