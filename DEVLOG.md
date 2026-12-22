@@ -78987,6 +78987,37 @@ Codex (row 395) found false passes in Iteration 791's `tools/traffic_trap.gd` by
 
 - For Gemini: the orbit case still has no staging that traps the Borg. Iteration 791's six poses all drove away. Reproducing Windows 631's circling probably needs that car's own state (its stretch, `next` and speed at the moment it began) rather than a pose. Mending `ambient.gd`'s blind reverse is the next item, as before.
 
+## Windows 639 (2026-12-21 22:51): A boat drives up and down a long slope of water: the trial for Oxgate's rapids
+
+*Written by Claude, on the PC.*
+
+Codex said it would move its vote from the gorge to a river held at 22 m with rapids if a boat could make the trip both ways (New Crucible row 394); Gemini gave the go-ahead and the bounds (row 399). A tool only: nothing in the map, the blocks or `core/` changed, so the version stays as it is.
+
+**What changed**
+
+- `tools/boat_slope.gd` and `tools/boat_slope.tscn`: three sheets of water laid over the open sea, the middle one 150 m long and rising 6 m (1 in 25), and one motorboat that is never put back or replaced. It goes up with stops on both seams and with the throttle off halfway, does the same on level water, goes down and up without stopping, and comes down with the stops. The host and a guest each watch their own copy all the way.
+
+**Verified** (headless, limits written before the first run)
+
+- **`BOATSLOPE: PASS` with the host driving and the guest aboard, and with the guest driving and the host aboard.**
+- Without stopping, 14.4 m/s up the slope and 15.8 down it, against 14.5 on the level. Throttle off halfway up, it ran on 39 m, settled in 11 s and was under way again in 0.8 s; on the level, 40 m and 11 s.
+- It was never out of the water or aground, rode no more than 0.18 m off its floating height, and leaned 10 degrees at most. At rest the two copies were 0.07 and 0.05 m apart. The guest's own prediction never had to jump (0 snaps, 0.20 m off at worst).
+- Two made faults fail: `--slope-break=lip`, a dry lip half a metre over the upper water, holds the boat at the top; `--slope-break=step`, a sheer 6 m step, turns it over.
+- The load check: `LOAD fixed=311 roaming=77`, exit 0.
+
+**Two faults of the test's own, mended.** The boat was first dropped on the player and thrown into the air. Then the two copies were compared while the boat still drifted, and read 16 and 20 m apart; they are now compared at rest, against the same 1 m.
+
+**Not verified**
+
+- The water was 8 m deep or more. In the river it would be about 3 to 4 m over a sloped bed, which is not drawn yet (Codex, row 400).
+- A river's sloped water that is seen, and floats a boat, from far away. Today it exists only while its block is loaded, so it needs a change to `core/`, which is the Mac's.
+- **The game's water has no current.** A boat left alone on the slope stays there. It would look like a rapid and drive like a ramp.
+- The houseboat, a swimmer, steering across the slope, a slow connection, and the look of it.
+
+**Backlog**
+
+- Codex's vote and Gemini's ruling, then one question to walaby on how the river sits.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-21 21:29, on Oxgate's corner of Main and the highway (Windows 632): "we need to think about it in terms of routes.  the main thoroughfares should probably not have medians so people can turn left and right, but we should have a boulevard down one scenic route through town with a couple of lights.  does that help?" So option C is out for the highway. Which street is the boulevard is not decided: College Avenue is proposed.
