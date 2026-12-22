@@ -1,5 +1,6 @@
 extends Node3D
 
+const Proof = preload("res://playground/proof.gd")
 const Prop = preload("res://playground/part.gd")
 var stock: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://playground/stock.json"))
 var players := Node3D.new()
@@ -14,7 +15,7 @@ var hoop := TorusMesh.new()
 var hud := Label.new()
 var note := "Pick up a beam and park it overhead."
 var args := OS.get_cmdline_user_args()
-var testing := "--swing" in args or "--stock" in args or "--ride" in args or "--burst" in args
+var testing := "--swing" in args or "--stock" in args or "--ride" in args or "--burst" in args or "--motion" in args
 var scraps := {}
 var spares := {}
 var pending: Array[int] = []
@@ -119,7 +120,9 @@ func _ready():
 		set_physics_process(false)
 		set_process_unhandled_input(false)
 	elif testing:
-		if "--burst" in args:
+		if "--motion" in args:
+			motion_check.call_deferred()
+		elif "--burst" in args:
 			burst_check.call_deferred()
 		elif "--ride" in args:
 			ride_check.call_deferred()
@@ -655,8 +658,10 @@ func swing():
 			await RenderingServer.frame_post_draw
 			var view: Viewport = get_viewport() if t == 25 else guest.get_viewport()
 			view.get_texture().get_image().save_png("res://playground/swing%d.png" % t)
+	var guest_height: float = guest.pieces[1].position.y
 	cut(1)
 	await ticks(75)
+	ok = ok and guest.pieces[1].position.y < minf(2, guest_height - 0.6)
 	print("guest ", seen, " markers after cut ", guest.markers.size())
 	ok = ok and seen.x < -0.6 and seen.y > 0.6 and guest.markers.is_empty()
 	ok = ok and hi > 0.6 and lo < -0.6 and drift < 0.1 and pieces[1].position.y < 2.0
@@ -704,13 +709,16 @@ func stock_check():
 	await ticks(18)
 	ok = ok and first("crate").position.distance_to(first("crate").home.origin) > 0.5
 	reset_all()
-	await ticks(20)
-	for p in pieces:
-		if p.position.distance_to(p.home.origin) >= 0.02:
-			print("offset ", p.kind, p.index, " ", p.home.origin, " ", p.position)
-	var restored := pieces.filter(func(p): return p.sleeping and p.position.distance_to(p.home.origin) < 0.02).size()
-	print("restored ", restored, " asleep ", pieces.filter(func(p): return p.sleeping).size(), " first ", pieces[0].position, " expected ", pieces[0].home.origin)
-	ok = ok and restored == 161 and guest.scraps.is_empty() and scraps.is_empty()
+	await ticks(45)
+	var before := Proof.snapshot(guest)
+	await ticks(4)
+	if "--offset" in args:
+		guest.first("crate").position.x += 0.1
+	if "--rotate" in args:
+		plank.rotate_y(PI / 2)
+	var ready := Proof.layout(self) and Proof.layout(guest) and Proof.still(guest, before)
+	print("both layouts at rest ", ready)
+	ok = ok and ready
 	print("STOCK: ", "PASS" if ok else "FAIL")
 	get_tree().quit(0 if ok else 1)
 
@@ -796,17 +804,32 @@ func ride_check():
 	await ticks(8)
 	ok = ok and riders.size() == 1 and guest.follow == seat.index
 	var start := seat.position
-	for t in 60:
+	var aboard := false
+	var remote = guest.pieces[seat.index]
+	var bend = guest.pieces[b.index]
+	for t in 85:
 		if "--fault" not in args:
-			guest.drive.rpc_id(1, Vector2.UP * -1)
+			guest.drive.rpc_id(1, Vector2.DOWN)
 		await ticks(1)
 		if guest.follow >= 0:
 			guest.chase()
-	print("ride ", start, " -> ", seat.position, " guest ", guest.pieces[seat.index].position)
-	ok = ok and seat.position.z < seam.origin.z and seat.position.y > a.position.y and guest.pieces[seat.index].position.z < seam.origin.z
+		if Proof.on_curve(b, seat) and Proof.on_curve(bend, remote):
+			aboard = true
+			break
+	if "--derail" in args:
+		remote.position.x += 3.8
+	if "--below" in args:
+		remote.position.y -= 1
+	ok = ok and aboard and Proof.on_curve(b, seat) and Proof.on_curve(bend, remote)
+	print("bend ", aboard, " ", start, " -> ", seat.position, " guest ", remote.position)
+	var y := seat.position.y
+	var gy: float = remote.position.y
 	guest.launch.rpc_id(1)
-	await ticks(9)
-	ok = ok and seat.linear_velocity.y > 1
+	await ticks(14)
+	if "--ground" in args:
+		remote.position.y = gy
+	print("rise ", seat.position.y-y, " guest ", remote.position.y-gy)
+	ok = ok and seat.position.y-y > 0.4 and remote.position.y-gy > 0.4
 	guest.dismount.rpc_id(1)
 	await ticks(6)
 	cut(a.index)
@@ -857,7 +880,14 @@ func burst_check():
 		guest.hud.text = hud.text
 		# Compile the transient effect material before measuring play.
 		flash.rpc(Vector3.ZERO, stock.blast_radius)
-		await ticks(55)
+		await ticks(50)
+		var settled := Proof.snapshot(guest)
+		await ticks(5)
+		if "--stale" in args:
+			guest.first("crate").position.x += 0.1
+		var ready := Proof.layout(self) and Proof.layout(guest) and Proof.still(guest, settled)
+		var local_start := Proof.snapshot(self)
+		var guest_start := Proof.snapshot(guest)
 		var asleep := pieces.filter(func(p): return p.sleeping).size()
 		var frames: Array[float] = []
 		var probed := false
@@ -876,19 +906,48 @@ func burst_check():
 			prev = now
 			if not probed and now - start >= 400000:
 				probed = true
-				for p in pieces:
-					moving += int(p.position.distance_to(p.home.origin) > 0.05)
-					seen += int(guest.pieces[p.index].position.distance_to(p.home.origin) > 0.05)
+				moving = Proof.moved(self, local_start)
+				seen = Proof.moved(guest, guest_start)
+		if "--frames" in args:
+			DirAccess.make_dir_recursive_absolute("res://.test")
+			var raw := FileAccess.open("res://.test/" + role + ".csv", FileAccess.WRITE)
+			for ms in frames:
+				raw.store_line(str(ms))
 		frames.sort()
 		var mean: float = frames.reduce(func(a, b): return a+b) / frames.size()
 		var limit: float = 0 if "--fault" in args else stock.frame_limit
 		var over := frames.filter(func(f): return f > limit).size()
 		print(role, " ", get_window().size, " asleep ", asleep, " fired ", count, " moved ", moving, " guest ", seen,
 			" frames ", frames.size(), " mean %.3f p95 %.3f max %.3f over %d" % [mean, frames[int(0.95*frames.size())], frames.back(), over])
-		passed = passed and asleep == 161 and count == 161 and moving == 161 and seen == 161 and over == 0
+		passed = passed and ready and asleep == 161 and count == 161 and moving == 161 and seen == 161 and over == 0
 		if "--photos" in args:
 			DirAccess.make_dir_recursive_absolute("res://.test")
 			get_viewport().get_texture().get_image().save_png("res://.test/" + role + ".png")
 		reset_all()
 	print("BURST: ", "PASS" if passed else "FAIL")
 	get_tree().quit(0 if passed else 1)
+
+# Functional proof only. Timing is always a separate rendered run.
+func motion_check():
+	var ok: bool = await loopback()
+	for cycle in 2:
+		await ticks(50)
+		var old := Proof.snapshot(guest)
+		await ticks(5)
+		if "--stale" in args:
+			guest.first("crate").position.x += 0.1
+		ok = ok and Proof.layout(self) and Proof.layout(guest) and Proof.still(guest, old)
+		var a := Proof.snapshot(self)
+		var b := Proof.snapshot(guest)
+		var fired: int = burst()
+		await ticks(24)
+		if "--frozen" in args:
+			for p in guest.pieces:
+				p.transform = b[p.index]
+		var local := Proof.moved(self, a)
+		var remote := Proof.moved(guest, b)
+		print("launch ", cycle, " fired ", fired, " host ", local, " guest ", remote)
+		ok = ok and fired == 161 and local == 161 and remote == 161
+		reset_all()
+	print("MOTION: ", "PASS" if ok else "FAIL")
+	get_tree().quit(0 if ok else 1)

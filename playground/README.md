@@ -41,3 +41,7 @@ godot --resolution 960x540 --disable-vsync --audio-driver Dummy playground/yard.
 | Guest | 489 | 6.147 | 10.952 | 12.761 | 0 |
 
 Both runs started asleep and moved all 161 on both peers. This is one passing sample after optimization. Earlier builds had intermittent overruns. The measurement excludes city streaming, finished models and off-machine networking.
+
+The two-peer proofs now check settled position and rotation, the fall on the guest after cutting, the seat between the rails at deck height, and rise on both peers. Fault switches are `--stock --offset`, `--stock --rotate`, `--ride --derail`, `--ride --below`, and `--ride --ground`. Each must fail. The burst compares against separate starting transforms and checks settled layouts first. Use `--burst --stale` to displace a guest crate or `--burst --frames` for per-frame CSVs in the ignored test directory.
+
+Use `--motion` for the two launches without timing. The `--frozen` and `--stale` controls must fail even when 161 pieces are present.
