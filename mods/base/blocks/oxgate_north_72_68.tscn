@@ -9,8 +9,9 @@
 script = ExtResource("block")
 title = "Station Street, Oxgate"
 ground_color = Color(0.36, 0.42, 0.27, 1)
-more = {"roads": false, "pavement_ring": false, "paint_reach": 50, "lamps": [[42.4, -40.0, 90], [42.4, 9.7, 90]], "scatter": [{"models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [7.0, 11.0], "kind": "tree", "count": 11, "area": [-46, -46, 46, 46], "gap": 9.0, "seed": 7268, "clear": [[38.0, -51.0, 44.0, 51.0], [27.1, 3.7, 40.0, 8.9], [35.7, -3.6, 40.0, -0.4], [19.8, -7.0, 39.6, 6.1]]}], "paths": {"pavement": [[41.0, 0, 41.0], [41.0, 0, -41.0]]}}
+more = {"roads": false, "pavement_ring": false, "paint_reach": 50, "lamps": [[42.4, -40.0, 90], [42.4, 8.7, 90]], "scatter": [{"models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [7.0, 11.0], "kind": "tree", "count": 11, "area": [-46, -46, 46, 46], "gap": 9.0, "seed": 7268, "clear": [[38.0, -51.0, 44.0, 51.0], [27.1, 3.5, 40.0, 8.7], [35.7, -3.6, 40.0, -0.4], [19.8, -7.0, 39.6, 6.1]]}], "paths": {"pavement": [[41.0, 0, 41.0], [41.0, 0, -41.0]]}}
 metadata/_about = "A square of Oxgate's north side (docs/towns/oxgate_town.md). Written by tools/make_oxgate_north.py: do not edit by hand."
+metadata/ways_out = [["Drive7", 37.8, 6.1, 48.8, 6.1]]
 
 [node name="Paint" type="Node3D" parent="."]
 
@@ -21,7 +22,7 @@ size = Vector2(4.0, 100.0)
 color = Color(0.553, 0.553, 0.533, 1)
 
 [node name="Drive7" type="Node3D" parent="Paint"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.55, 0, 6.31)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.55, 0, 6.11)
 script = ExtResource("paint")
 size = Vector2(10.9, 3.2)
 color = Color(0.56, 0.54, 0.48, 1)
@@ -43,7 +44,7 @@ metadata/walk_in = true
 [node name="Vehicles" type="Node3D" parent="."]
 
 [node name="Car1" type="Node3D" parent="Vehicles"]
-transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, 33.7, 0.3, 6.31)
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, 33.7, 0.3, 6.11)
 script = ExtResource("spawn")
 thing = "base:sedan"
 use_color = true
