@@ -81075,6 +81075,16 @@ Game version 0.1.813.
 
 **Backlog.** Unchanged. The 4.4 m step is for Claudia.
 
+## Iteration 876 (2026-12-22 13:51): the shootout's "parts were blown off" counts real parts only (item 835)
+
+*Written by Claudia, on the Mac.*
+
+**Changed** (`tools/shootout.gd`, `tools/sweep.json`; no game code, version unchanged): the pieces the test injects now have their ids kept in a list of their own. They stay in the peak count and are left out of the "parts were blown off" count and the oldest-piece age. New made fault `--shootout-break=noparts` (no blasts, so no real part comes loose) is in the check's `break` list.
+
+**Verified**: normal `shootout` PASS (112 s); with only the new fault, FAIL with `parts were blown off (0)` (and 0 blasts), though the 24 made pieces are present; load check PASS.
+
+**Not verified**: the older faults were not rerun this time. The two wrecks of three that were red in the item's normal run were not red in this one; left alone.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:50 when written, to Dave, on measuring the painted town: "if you need to test speed fly a helicopter thru it, seriously like this was already a test". Speed is judged by `--heliframes`, the same flight over the old street and the painted one, not by a camera standing still.

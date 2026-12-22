@@ -25,7 +25,8 @@ extends Node
 ##    hook names): only the clean-up kept each frame holds them to parts_most.
 ## Made faults: --police-break=dead (B must FAIL), --lagrec-break=top (C must FAIL), --police-break=parts (A),
 ##   --police-break=frametrim (A: the cap kept only each half second; the injected 5 over must show),
-## --police-break=wrecks (W), --police-break=pileup (S).
+## --police-break=wrecks (W), --police-break=pileup (S),
+##   --shootout-break=noparts (A: no blast, so no real part; only the made ones are there: must FAIL).
 ## Ends with SHOOTOUT: PASS or FAIL (n).
 
 const StepSystems := preload("res://tools/step_systems.gd")
@@ -39,6 +40,8 @@ var _sampling := false                 # (item 673: Part A's every-frame count o
 var _peak := 0
 var _inject := 0                       # (pieces over parts_most still to put down, once just after a tick)
 var _injected := 0
+var _injected_ids := {}                # (the made pieces' ids: counted in the peak, never as blown off)
+var _no_parts := false                 # (--shootout-break=noparts: no blast, so no real part comes loose)
 
 
 ## Item 673: run after the police's _process (a higher priority goes later), so the count is what the
@@ -59,6 +62,7 @@ func _process(_delta: float) -> void:
 			piece.freeze = true
 			piece.add_to_group("debris")
 			add_child(piece)
+			_injected_ids[piece.get_instance_id()] = true
 			piece.global_position = me.global_position + Vector3(i * 0.3, -40.0, 0)
 		_injected = n
 		_inject = 0
@@ -70,6 +74,8 @@ func run(m: Node) -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--shootout-steps="):
 			steps_ceiling = float(a.get_slice("=", 1))
+		if a == "--shootout-break=noparts":
+			_no_parts = true
 	Rules.set_value("base:time_of_day", 13.0)
 	Rules.set_value("base:respawn_on_click", 1)      # (lying dead until a click, as walaby did)
 	while not main.in_game or main.local_player() == null:
@@ -147,13 +153,15 @@ func _part_a() -> void:
 		_keep_alive()
 		if s == 2:
 			_inject = 5
-		if s >= 6 and s % 2 == 0 and _blast():
+		if s >= 6 and s % 2 == 0 and not _no_parts and _blast():
 			blasts += 1
 		for t in 4:
 			await _wait(0.25)
 			var now := Time.get_ticks_msec() / 1000.0
 			var pieces := get_tree().get_nodes_in_group("debris")
 			for piece in pieces:
+				if _injected_ids.has(piece.get_instance_id()):
+					continue
 				var first := float(part_seen.get_or_add(piece.get_instance_id(), now))
 				part_oldest = maxf(part_oldest, now - first)
 		if s == 4:
