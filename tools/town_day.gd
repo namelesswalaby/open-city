@@ -255,20 +255,36 @@ func run(m: Node) -> void:
 
 	print("TOWNDAY: %s (%d verdicts, %d failed)" % ["PASS" if failed == 0 else "FAIL", said, failed])
 	await _hush()
+	# Item 781 (run 2, Codex row 319): with --townday-probe the take quits with a WAV playing for
+	# certain (through the pause too), whichever sounds the day left, so the quit's hush always has
+	# a live playback to stop: the checks (tools/sweep.json, town_day_movie and _bare) require one.
+	if OS.get_cmdline_user_args().has("--townday-probe"):
+		var probe := AudioStreamPlayer3D.new()     # positional, as the quarry's and the metro's are
+		probe.name = "TowndayProbe"
+		probe.process_mode = Node.PROCESS_MODE_ALWAYS     # sounds through town_day's pause
+		probe.stream = load("res://mods/base/sounds/quarry_belt.wav")     # loops (its .import)
+		probe.volume_db = -20.0
+		probe.bus = &"Ambience"     # the bus the quarry's, the mill's and the metro's sounds are on
+		main.add_child(probe)
+		var cam := get_viewport().get_camera_3d()
+		if cam != null:
+			probe.global_position = cam.global_position
+		probe.play()
+		await get_tree().create_timer(0.2, true).timeout
+		print("TOWNDAY probe: %s sounding before the quit" % ("a WAV" if probe.playing and probe.has_stream_playback() else "NOTHING"))
 	main.quit_quietly(0 if failed == 0 else 1)      # (item 781: the game's own quit, which hushes the metro and every player too)
 
 
 ## The quarry's drives (core/blocks/quarry_drive.gd) are at work when the day ends at 20:00 or
 ## so, and a game quit in the frame their crusher, belt and winch play leaves those playbacks
 ## with the audio server: "ERROR: 3 resources still in use at exit" (item 393). So: the tree
-## paused (no drive starts them again), every player stopped, and a moment for the server to let go.
-## `--townday-break=loud` skips it, to show the check sees the line.
+## paused (no drive starts them again), a moment, then main.quit_quietly stops every player and
+## gives the server time to let go (item 781). `--townday-break=loud` skips the pause.
 func _hush() -> void:
 	if OS.get_cmdline_user_args().has("--townday-break=loud"):
 		return
 	get_tree().paused = true
-	for p in get_tree().root.find_children("*", "AudioStreamPlayer3D", true, false):
-		(p as AudioStreamPlayer3D).stop()
-	for p in get_tree().root.find_children("*", "AudioStreamPlayer", true, false):
-		(p as AudioStreamPlayer).stop()
+	# (Item 781, run 2: the players are no longer stopped here. The pause holds them, playbacks and
+	# all, and main.quit_quietly stops every one: so its cleanup is what the check tests, with the
+	# pause and without it, and its made fault, --quit-hush-break, leaves the quarry's to leak.)
 	await get_tree().create_timer(0.3, true).timeout

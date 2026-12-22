@@ -3908,38 +3908,63 @@ func quit_quietly(code: int = 0) -> void:
 	# (wall time) and its platform players across the map were still sounding at the quit, and their
 	# playbacks were reported leaked (Windows 630: 15 to 19 objects, 1 to 4 sounds). What was
 	# playing is said first, then the tree paused (nothing starts a sound again), every player
-	# stopped and the audio server given 0.5 s to let go (as before; the item asks at least 0.3). --quit-hush-break skips it all (the check's
-	# made fault: tools/sweep.json, town_day_movie_bare).
-	if "--quit-hush-break" in OS.get_cmdline_user_args():
-		get_tree().quit(code)
-		return
+	# stopped and the audio server given 0.5 s to let go (as before; the item asks at least 0.3).
+	# --quit-hush-break is the check's made fault (tools/sweep.json, town_day_movie and _bare): what
+	# was playing is counted and said as before, but no player is stopped, the metro is not hushed,
+	# the tree is not paused and there is no drain, so the sounds playing at the quit (the take's probe at least) are left
+	# to the program's end and their WAV playbacks leak (run 2, Codex row 319: the first fault
+	# skipped everything before anything was counted, so it could not show a sound was there).
+	var broken := "--quit-hush-break" in OS.get_cmdline_user_args()
 	var hushed_cars := car_sound != null
 	if car_sound:
 		car_sound.hush()
 	var metro := {"queued": 0, "playing": 0}
-	if metro_voice != null and metro_voice.has_method("hush"):
+	if metro_voice != null and metro_voice.has_method("hush") and not broken:
 		metro = metro_voice.hush()
 	# (Stopped before the pause, and by the playback each holds: a player the pause has stilled
 	# says it is not playing, yet its playback stays with the audio server; a tool that paused the
 	# tree first, tools/town_day.gd's _hush, left the quarry's three so.)
 	var playing: Dictionary = {}
 	var n := 0
-	for cls in ["AudioStreamPlayer", "AudioStreamPlayer2D", "AudioStreamPlayer3D"]:
-		for p in get_tree().root.find_children("*", cls, true, false):
-			if p.playing or p.has_stream_playback():
-				n += 1
-				var what: String = p.stream.resource_path.get_file() if p.stream != null and p.stream.resource_path != "" else str(p.name)
-				playing[what] = int(playing.get(what, 0)) + 1
-				p.stop()
-	get_tree().paused = true
+	var wavs := 0
+	for p in _sounding_players():
+		n += 1
+		if p.stream is AudioStreamWAV:
+			wavs += 1
+		var what: String = p.stream.resource_path.get_file() if p.stream != null and p.stream.resource_path != "" else str(p.name)
+		playing[what] = int(playing.get(what, 0)) + 1
+		if not broken:
+			p.stop()
+	if not broken:
+		get_tree().paused = true
 	var names: Array = []
 	for k in playing:
 		names.append("%s x%d" % [k, playing[k]] if playing[k] > 1 else k)
 	names.sort()
-	print("QUIT hush: %d players held a playback (%s); the metro's %d queued and %d sounding; cars %s; draining 0.5 s" % [
-		n, ", ".join(names) if not names.is_empty() else "none", metro["queued"], metro["playing"], "hushed" if hushed_cars else "none"])
-	await get_tree().create_timer(0.5, true).timeout
+	print("QUIT hush: %d players held a playback, %d of them WAV (%s); %s; the metro's %d queued and %d sounding; cars %s; %s" % [
+		n, wavs, ", ".join(names) if not names.is_empty() else "none", "NOT stopped (--quit-hush-break)" if broken else "all stopped",
+		metro["queued"], metro["playing"], "hushed" if hushed_cars else "none", "no drain" if broken else "draining 0.5 s"])
+	if not broken:
+		await get_tree().create_timer(0.5, true).timeout
+	# What still holds a playback as the program ends: 0 unless something started a sound again, or
+	# the made fault left them. The check fails on a count above 0 as well as on the engine's own
+	# leak report, which is a race with the audio thread (10 of 16 runs with the fault showed it).
+	var left := _sounding_players()
+	var still: Array = []
+	for p in left:
+		still.append(p.stream.resource_path.get_file() if p.stream != null and p.stream.resource_path != "" else str(p.name))
+	print("QUIT at the end: %d players still hold a playback%s" % [left.size(), (" (" + ", ".join(still) + ")") if not still.is_empty() else ""])
 	get_tree().quit(code)
+
+
+## Every audio player in the tree that holds a playback, playing or stilled by a pause (quit_quietly).
+func _sounding_players() -> Array:
+	var out: Array = []
+	for cls in ["AudioStreamPlayer", "AudioStreamPlayer2D", "AudioStreamPlayer3D"]:
+		for p in get_tree().root.find_children("*", cls, true, false):
+			if p.playing or p.has_stream_playback():
+				out.append(p)
+	return out
 
 
 ## Autotest: what a car the game is driving sounds like here: the engine after two seconds

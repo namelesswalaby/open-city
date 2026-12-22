@@ -78335,6 +78335,8 @@ walaby signs off before any building.
 
 *Written by Claudia, on the Mac.*
 
+**Version.** 0.1.764 (this line added by Iteration 785: the entry gave its version only in prose, which `tools/version_check.py` does not read).
+
 **Changed:** game version 0.1.764. `core/main.gd`'s `quit_quietly(code)` used to hush only the cars. It now hushes the metro too, through the new `hush()` in `core/metro_voice.gd`. That clears the spoken queue, which runs on wall time, stops the platform and in-car players, and plays nothing more. Then the quit stops every `AudioStreamPlayer`, 2D and 3D that holds a playback, pauses the tree and drains 0.5 s, as the old quit did (the item asks for at least 0.3 s). Before stopping anything, the quit prints one `QUIT hush:` line listing what was playing. Players are stopped **before** the pause and are found by `has_stream_playback()`: a player stilled by a pause reports `playing` false while its playback stays with the audio server. `tools/town_day.gd`'s own `_hush` paused first, so the first version of this change missed the quarry's three sounds. `tools/town_day.gd` now quits through `main.quit_quietly`. The made fault is `--quit-hush-break`, which skips all of the above. The player's quit from the menu and every tool that calls `quit_quietly` get the same hush.
 
 **New checks** in `tools/sweep.json`: `town_day_movie` (the take with town_day's pause) and `town_day_movie_bare` (the same take without it, `--townday-break=loud`). Both run `--verbose --fixed-fps 30` and fail on `Leaked instance: AudioStream` or `resource(s) still in use`. Their pass line is `QUIT hush:`.
@@ -78440,6 +78442,38 @@ The verdict word stays FAIL, because the tyres alone fail on the default. Load c
 **Not verified.** The bench is kinematic: a bicycle model on the back axle, with no tyre slip, body roll or physics. It says where the driving law puts a vehicle, not where the game's VehicleBody3D slides. It was not compared with a car driven through the junction in the game. The braking for the waiting sedan and the person is not modelled (`ambient.gd` brakes for what is in its lane and steers round neither). The kerb's 0 m radius is the three reviewers' reading, not one taken in the game here. Main is taken as local and the highway as arterial, and both (c) radii are tried at the one corner.
 
 **Backlog.** The table goes to walaby for the design call (map writes held until he names the designer, Gemini row 312). Owed: a check of one row against the game's physics at the junction, for example the sedan's right turn with `tools/junction_traffic.gd`'s tyre positions, before any variant goes into the default driving.
+
+## Iteration 785 (2026-12-21 21:00): the quit's hush is checked with a sound really playing, and its made fault really leaks (item 781, run 2)
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.765.
+
+**Changed:** game version 0.1.765. Codex row 319 found two holes in Iteration 783's checks. First, the run with the pause had nothing playing at the quit (`QUIT hush: 0 players`), so it passed trivially. Second, the made fault skipped everything, so it could not show that anything had been there to leak. What changed:
+- `tools/town_day.gd`'s `_hush` now only pauses the tree and waits 0.3 s. It no longer stops the players, so the quit's own cleanup (`main.quit_quietly`) is what both checks test.
+- A new switch, `--townday-probe`, starts a looping WAV (`quarry_belt.wav`, on the Ambience bus, `PROCESS_MODE_ALWAYS`) 0.2 s before the quit. It plays through the pause, so there is always at least one live WAV for the cleanup to stop.
+- `quit_quietly` now counts the WAV playbacks in its `QUIT hush:` line (`N players held a playback, W of them WAV`). After the drain it prints `QUIT at the end: N players still hold a playback`.
+- The made fault, `--quit-hush-break`, now counts and reports what is playing, then stops nothing, does not hush the metro, and skips the pause and the drain. The program ends with the sounds still playing. This is Windows 630's case: the take quit at once.
+
+**Checks changed (stricter):** `town_day_movie` and `town_day_movie_bare` in `tools/sweep.json` now pass `--townday-probe`. They pass only on `QUIT hush: … [1-9]… of them WAV`, a live WAV that was stopped. They fail on `QUIT at the end: [1-9]`, on `TOWNDAY probe: NOTHING`, and, as before, on `Leaked instance: AudioStream` and `resources still in use`. Both have the break `--quit-hush-break`.
+
+**Verified:**
+- `load` passes (`fixed=311`), and so does `town_day`.
+- `town_day_movie` passes with 11 WAV players holding a playback at the quit: the probe, the quarry's belt ×2, crusher and winch (held by the pause), the metro's voices and the trains. All were stopped, with `QUIT at the end: 0` and no `Leaked instance` or `still in use` line.
+- `town_day_movie_bare` passes with 8 WAV players held and stopped, `QUIT at the end: 0`, and no leak.
+- With `--break` (run 20261221-205943), both fail. They report 11 and 10 players still holding a playback, `ERROR: 3 resources still in use at exit` (the quarry's), and 4 leaked `AudioStreamPlaybackWAV` each.
+
+**Not deterministic:**
+- The engine's leak report is a race with the audio thread at exit. Across 18 broken runs while this was built (three variants of the fault), the `Leaked instance: AudioStreamPlaybackWAV` lines appeared in 12. With the final fault they appeared in 6 of 8 (runs 205429, 205520, 205612, 205943).
+- Every leak was the quarry's four playbacks. The probe, the metro and the trains never leaked, even when left playing.
+- The `QUIT at the end` count caught the fault in all 18 runs, so the check fails every time on a held WAV, and on the engine's leak report when the race goes that way.
+
+**Not verified:**
+- A filmed take is still not checked. `--write-movie` under `--headless` crashes on the Mac (Iteration 783), so these checks run the movie's fixed step without the writer.
+- Why only the quarry's players leak is not found. Their nodes may be freed later than the tree's.
+- Routing Windows 630's take through `quit_quietly` and aligning the idle 9.5 s take with the filmed 13.5 s take is Claude's on the PC (Codex row 319).
+
+**Backlog:** item 781 awaits verification. The film proof stays open on the PC.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
