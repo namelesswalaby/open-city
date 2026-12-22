@@ -1016,7 +1016,7 @@ TILES = {                                      # kind: (paint, metres across, me
     "brick": (lambda r, c: op.brick(r, c), 3.2, 2.0, 0.32, 0.2, 44), "block": (block, 3.2, 2.0, 0.4, 0.4, 34),
     "rubble": (rubble, 3.4, 1.7, 0, 0, 42), "stucco": (stucco, 3.2, 2.4, 0, 0, 32), "stone": (lambda r, c: op.stone(r, c, 0.3, 0.6), 3.0, 1.8, 0.6, 0.6, 36),
     "shingles": (shingles, 3.0, 2.4, 0.3, 0.4, 36), "seams": (seams, None, 3.0, None, 0, 30), "tin": (tin, 3.0, 2.4, 0.15, 0, 34),
-    "deck": (deck, 2.4, 1.68, 0, 0.14, 36), "floor": (floor, 2.6, 1.92, 0, 0.12, 34), "lino": (lino, 1.6, 1.6, 0.8, 0.8, 30),
+    "zinc": (lambda r, c: tin(r, c, 0.15, 0.12), 3.0, 2.4, 0.15, 0, 34), "deck": (deck, 2.4, 1.68, 0, 0.14, 36), "floor": (floor, 2.6, 1.92, 0, 0.12, 34), "lino": (lino, 1.6, 1.6, 0.8, 0.8, 30),
     "carpet": (carpet, 1.6, 1.6, 0, 0, 20), "concrete": (concrete, 2.4, 1.8, 0, 0, 28), "ceiling": (ceiling, 3.2, 3.2, 0, 0, 12),
     "ivy": (ivy, 1.4, 1.4, 0, 0, 44), "glazed": (glazed, 3.0, 3.0, 0, 0, 30), "lattice": (lattice, 2.04, 1.02, 0.17, 0, 42), "slats": (slats, 3.06, 2.0, 0.17, 0, 40),
 }
@@ -1026,6 +1026,7 @@ HOW = {                                        # what a role gets unasked
     "plaster": "room", "plaster_b": "room", "soffit": "ceiling", "plant": "plant", "wood": "wood", "timber": "wood", "door": "wood", "door_in": "wood",
     "cabinet": "wood", "counter": "wood", "sofa": "cloth", "blanket": "cloth", "cloth": "cloth", "rug": "cloth", "bed": "cloth",
 }
+METAL = ("shingles", "seams", "tin", "zinc")
 LONG = 2.4                                     # what a strip stands for, along
 AXIS = {"S": (0, 0, 1), "N": (0, 0, -1), "E": (1, 0, 0), "W": (-1, 0, 0)}
 SIDE = {"S": "front", "N": "back", "E": "left", "W": "right"}
@@ -1111,7 +1112,7 @@ class Painting:
                 return self._strip(role, c)
             return self._spec("%s~room" % role, mw=3.2, mh=2.6, px=30, mode="room", paint=lambda r: room(r, c, p or "paint", self.colours.get("trim_in", self.colours.get("trim", "#ece7da"))))
         if how in TILES:
-            if order[1] < (0.3 if how == "deck" and inside else 0.075) and how not in ("shingles", "seams", "tin"):
+            if order[1] < (0.3 if how == "deck" and inside else 0.075) and how not in METAL:
                 return self._strip(role, c, how in ("deck", "boards", "planks", "floor"))
             return self._tile(role, how, p, role in self.tints)
         wood, across = how == "wood", 0 if tag.endswith("|-") or role not in ("wood", "cabinet", "counter", "bench") else max(size[0], size[2])
@@ -2193,7 +2194,6 @@ sink_ = sink
 # ================================================================ the houses built with oc_home_lane
 LANE = {"wood_b": "wood", "wood": "wood", "deck_new": "deck", "sofa_b": "cloth", "quilt": "cloth", "quilt_b": "cloth", "quilt_c": "cloth", "curtain": "cloth", "rug_b": "cloth",
         "floor_b": "floor", "tile": "lino", "tin": "tin", "crate": "wood", "door_f": "wood", "door_b": "wood", "log": "wood", "beam": "wood", "slab": "concrete", "leaf": "plant", "leaf_b": "plant"}
-METAL = ("shingles", "seams", "tin")
 
 
 class _Roles:

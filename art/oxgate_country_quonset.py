@@ -16,18 +16,18 @@ import os
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "lib"))
-from oc_painted import Painted, door, win
+from oc_painter_homes import PaintedHome, door, leaf, win
 
-h = Painted("oxgate_country_quonset", {
+h = PaintedHome("oxgate_country_quonset", {
     "tin": "#a3a9a4", "siding": "#d9cfa8", "roof": "#5f6f63", "trim": "#f0ebdc", "door": "#3f6f78", "plaster": "#d8cfb4", "wood": "#775639",
-    "floor": "#8d6a45", "lino": "#b7a184", "stone": "#96928a", "rust": "#8a5a3c", "sofa": "#8c5a3f", "deck": "#8b8172", "patch": "#c2c6c0",
-}, {"tin": ("tin", 0.16), "siding": ("laps", 0.15), "roof": ("seams", 0.45), "floor": "boards", "lino": "tiles", "deck": ("boards", 0.13)}, seed=1946)
+    "floor": "#8d6a45", "lino": "#b7a184", "stone": "#96928a", "rust": "#8a5a3c", "sofa": "#8c5a3f", "deck": "#8b8172", "patch": "#c2c6c0", "rug": "#3f6f78", "blanket": "#a86a48", "cabinet": "#d8d2bc",
+}, {"tin": "zinc", "patch": "tin", "siding": ("siding", 0.15), "roof": ("seams", 0.45), "stone": "concrete", "plaster": ("room", "paint")}, seed=1946, size=1024, far_tint=False)
 FY = h.floor_y = 0.3
 R, CY = 3.75, 0.75                                              # the curve: its radius, and the height of its centre
 N, S = -6.8, 5.2
 T = 0.16
 TOP = CY + R
-h.b(-R - 0.1, R + 0.1, -0.6, FY, N, S, "stone", far=True)
+h.b(-R - 0.1, R + 0.1, -0.6, FY, N, S, "stone")
 h.floor(-R + 0.1, R - 0.1, -0.2, S - T, FY, way="z")
 h.floor(-R + 0.1, -0.5, -3.0, -0.2, FY, "lino")
 h.floor(-0.5, R - 0.1, -3.0, -0.2, FY, way="z")
@@ -47,14 +47,13 @@ def flat(i, z0, z1):
     L = math.dist(arc[i], arc[i + 1])
     v = ((x1 - x0) / L, (y1 - y0) / L, 0)
     m, n = (x0 + x1) / 2, (y0 + y1) / 2
-    marks = []
-    for u0, u1, v0, v1, role, k in RUST.get(i, ()):
-        o = x0 * v[0] + y0 * v[1]
-        marks.append((u0 + N, u1 + N, o + v0, o + v1, h.colours[role], k))
-    pic = h.picture((x0, y0, z0), (0, 0, 1), v, z1 - z0, L, "tin", marks=marks, scale=0.7)
-    h.quad([(x0, y0, z0), (x0, y0, z1), (x1, y1, z1), (x1, y1, z0)], pic, (m, n - CY, 0), True)
-    h.quad([(a0, b0, z0), (a0, b0, z1), (a1, b1, z1), (a1, b1, z0)], "plaster", (-m, CY - n, 0))
-    h.sheet("x", z0, z1, [(x0, y0), (x1, y1), (a1, b1), (a0, b0)], "tin", solid=True, seen=False)
+    k = 0.012 / math.hypot(m, n - CY)
+    for u0, u1, v0, v1, role, _ in RUST.get(i, ()):              # a sheet gone to rust, or a new one
+        u0, u1, v0, v1 = max(u0 + N, z0), min(u1 + N, z1), max(v0, 0), min(v1, L)
+        if u1 - u0 > 0.1:
+            p, q = [(x0 + v[0] * t + m * k, y0 + v[1] * t + (n - CY) * k) for t in (v0, v1)]
+            h.quad([(*p, u0), (*p, u1), (*q, u1), (*q, u0)], role, (m, n - CY, 0))
+    h.sheet("x", z0, z1, [(x0, y0), (x1, y1), (a1, b1), (a0, b0)], "tin", solid=True, edges={2: "plaster"})
 
 
 for i in range(K):
@@ -66,10 +65,17 @@ for i in range(K):
 for s in (-1, 1):                                               # the short straight side under the curve
     x = s * R
     for z0, z1 in ([(N, D[0]), (D[1], S)] if s > 0 else [(N, S)]):
-        h.quad([(x, FY, z0), (x, FY, z1), (x, CY, z1), (x, CY, z0)], h.picture((x, FY, z0), (0, 0, 1), (0, 1, 0), z1 - z0, CY - FY, "tin", grime=0.4, scale=0.7), (s, 0, 0), True)
-        x2 = s * (R - 0.12)
-        h.quad([(x2, FY, z0), (x2, FY, z1), (x2, CY, z1), (x2, CY, z0)], "plaster", (-s, 0, 0))
-        h.b(s * (R - 0.12), x, FY, CY, z0, z1, "tin", seen=False)
+        h.b(s * (R - 0.12), x, FY, CY, z0, z1, "tin", faces={"right" if s > 0 else "left": "plaster"})
+
+
+# From far away: three flats a side are enough.
+P = [(R * math.cos(math.pi * i / 6), CY + R * math.sin(math.pi * i / 6)) for i in range(7)]
+for (a, b), (c, d) in zip(P, P[1:]):
+    h.far.append(([(a, b, N), (a, b, S), (c, d, S), (c, d, N)], (a + c, b + d - 2 * CY, 0)))
+for s in (-1, 1):
+    h.far.append(([(s * R, 0, N), (s * R, 0, S), (s * R, CY, S), (s * R, CY, N)], (s, 0, 0)))
+for z, o in ((N, -1), (S, 1)):
+    h.far.append(([(-R, 0, z), (R, 0, z)] + [(a, b, z) for a, b in P], (0, 0, o)))
 
 
 # ---- the ends ----------------------------------------------------------------------------------------------------------------------------------
@@ -90,17 +96,20 @@ def end(z, out, skin, wins, d0, d1, head, r):
     right = [(d1, FY), (r, FY)] + [p for p in P if p[0] > d1] + [(d1, at(d1))]
     over = [(d0, head), (d1, head), (d1, at(d1))] + [p for p in P if d0 < p[0] < d1] + [(d0, at(d0))]
     for o, a, b in ((left, -r, d0), (right, d1, r), (over, d0, d1)):
-        h.gable_end("x", z, out, o, skin, thick=T, windows=[w for w in wins if a <= w["mid"] < b], shade=0)
+        h.gable_end("x", z, out, o, skin, thick=T, windows=[w for w in wins if a <= w["mid"] < b], far=False)
 
 
 G = (FY + 0.85, FY + 2.05)
 end(S - T / 2, 1, "siding", [win(-2.05, 1.1, *G), win(1.95, 0.9, FY + 0.95, FY + 2.05), win(-0.1, 0.8, FY + 2.8, FY + 3.4, lights=2, hung=False)], -0.8, 0.3, FY + 2.2, R + 0.05)
 end(N + T / 2, -1, "tin", [win(2.4, 0.9, FY + 1.0, FY + 1.8, lights=2, hung=False), win(0.2, 0.8, FY + 2.9, FY + 3.4, lights=2, hung=False)], -2.0, 0.4, FY + 2.3, R - 0.02)
+h.doorways += [(-0.8, 0.3, FY, FY + 2.2, S - T, S), (-2.0, 0.4, FY, FY + 2.3, N, N + T)]
 for x0, x1, y0, y1, z, o in ((-0.93, -0.8, FY, FY + 2.33, S, 1), (0.3, 0.43, FY, FY + 2.33, S, 1), (-0.8, 0.3, FY + 2.2, FY + 2.33, S, 1),
                              (-2.12, -2.0, FY, FY + 2.42, N, -1), (0.4, 0.52, FY, FY + 2.42, N, -1), (-2.0, 0.4, FY + 2.3, FY + 2.42, N, -1)):
     h.line("x", x0, x1, y0, y1, z, o, "trim", 0.03, True)
-h.b(0.25, 0.3, FY + 0.02, FY + 2.17, S - T - 1.05, S - T, "door", solid=False)
-h.b(0.6, 2.95, FY + 0.05, FY + 2.35, N - 0.1, N - 0.04, "door", solid=False)          # the workshop's door, slid along its rail
+front = h.pic(1.05, 2.15, lambda r: leaf(r, h.colours["door"], "glass"), "front door", density=50)
+slide = h.pic(2.35, 2.3, lambda r: leaf(r, h.colours["door"], "barn"), "workshop door", density=44)
+h.b(0.25, 0.3, FY + 0.02, FY + 2.17, S - T - 1.05, S - T, "door", solid=False, faces={"left": front, "right": front})
+h.b(0.6, 2.95, FY + 0.05, FY + 2.35, N - 0.1, N - 0.04, "door", solid=False, faces={"back": slide})          # the workshop's door, slid along its rail
 h.b(-2.1, 3.0, FY + 2.42, FY + 2.5, N - 0.12, N - 0.02, "stone", solid=False)
 for x, w in ((-2.05, 1.2), (1.95, 1.0)):                        # window boxes
     h.b(x - w / 2, x + w / 2, FY + 0.52, FY + 0.74, S, S + 0.24, "door", solid=False)
@@ -179,6 +188,9 @@ h.bed(2.35, -1.15, "W", 1.4)
 h.b(-3.1, -2.4, FY, FY + 0.95, -6.2, -3.6, "wood")              # the bench in the workshop
 h.b(2.3, 3.1, FY, FY + 1.7, -6.4, -5.4, "door")
 h.b(-0.6, 0.0, FY, FY + 0.55, -4.6, -3.9, "stone")
+
+h.rug(-1.9, 1.3, 0.9, 2.9)
+h.eyes = [(8.0, 1.7, 15.0, 0.0, 2.0, 2.0), (-9.0, 1.7, -14.0, 0.0, 2.0, -2.0), (-1.6, 1.9, 4.7, 1.6, 1.2, 0.0), (-0.9, 1.9, -0.5, -2.8, 1.1, -2.6), (0.3, 1.9, -0.5, 3.0, 1.0, -2.4), (3.0, 1.9, 2.6, 5.4, 1.2, 2.6), (-1.0, 1.9, -6.2, -2.4, 1.1, -3.6), (1.5, 1.9, -3.2, 3.0, 0.8, -4.8)]
 
 h.done(
     "Oxgate country quonset: a surplus steel hut of 1946 made into a home, for Meadow Lane and Track Lane. A half barrel 7.5 m across and 12.0 m long, 4.5 m high, with "
