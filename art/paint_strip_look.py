@@ -23,6 +23,10 @@ VIEWS = {
     "oxgate_mall": [((150, 70, 170), (0, 0, 0), 45), ((14, 3.0, 82), (-4, 4.0, 50), 62), ((-60, 1.7, 2.0), (-20, 3.0, -4.0), 75),
                     ((13, 1.7, -4.0), (-12, 2.5, 18.0), 80), ((-44, 1.7, 9.5), (-40, 1.3, 25.0), 75), ((-72, 1.7, -2.0), (-105, 2.0, 16.0), 80),
                     ((-150, 1.7, 6.0), (-118, 3.0, -2.0), 55), ((300, 90, 380), (0, 0, 0), 30)],
+    "kit_branch_bank": [((17, 6, 30), (0, 2.6, 0), 40), ((-22, 2.0, 8), (-6, 2.2, -1), 50), ((-7.0, 1.7, 6.3), (2.0, 1.4, -5.0), 80),
+                        ((3.0, 1.7, -0.8), (8.0, 1.0, 3.5), 80), ((70, 18, 110), (0, 2, 0), 16)],
+    "kit_drugstore": [((24, 7, 42), (0, 2.6, 0), 42), ((-6, 1.8, 20), (1, 1.8, 9), 50), ((0.0, 1.7, 8.4), (0.0, 1.0, -8.0), 85),
+                      ((5.0, 1.7, -3.0), (13.0, 0.8, 4.0), 80), ((90, 25, 140), (0, 2, 0), 18)],
 }
 
 
@@ -43,8 +47,9 @@ def one(name):
     was = L.load(name, (0, 0))
     now = L.load(name + "_painted", (0, 0))
     far = L.load(name + "_painted_far", (0, 0))
+    other = L.load(name + "_painted_b", (0, 0)) if os.path.exists(os.path.join(ROOT, "mods", "base", "models", name + "_painted_b.glb")) else []
     seen = set()
-    for o in now + far:
+    for o in now + far + other:
         for slot in o.material_slots:
             if slot.material and slot.material.name not in seen:
                 seen.add(slot.material.name)
@@ -52,7 +57,7 @@ def one(name):
     shot = os.path.join(ROOT, ".test", "strip", "shot.png")
 
     def pic(objs, eye, look, fov, w=800, h=480):
-        for o in was + now + far:
+        for o in was + now + far + other:
             o.hide_render = o not in objs or "colonly" in o.name
         L.W, L.H = s.render.resolution_x, s.render.resolution_y = w, h
         L.camera(eye, look, fov)
@@ -63,6 +68,8 @@ def one(name):
     views = VIEWS[name]
     rows = [np.concatenate([pic(was, *v), pic(now, *v)], 1) for v in views[:-1]]
     rows.append(np.concatenate([pic(now, *views[-1]), pic(far, *views[-1])], 1))
+    if other:                                                               # the two paintings side by side
+        rows.append(np.concatenate([pic(now, *views[0]), pic(other, *views[0])], 1))
     write_png(os.path.join(ROOT, ".test", "strip", name + ".png"), (np.clip(np.concatenate(rows, 0), 0, 1) * 255 + .5).astype(np.uint8))
     os.remove(shot)
     print("OC_BUILD paint_strip_look: %s" % name)
