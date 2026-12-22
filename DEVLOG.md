@@ -80096,8 +80096,6 @@ Main Street's bridge is level. Its west landing, one corner on the west bank, ca
 
 **Not verified.** A guest on the stair. The walk was run before the landing's slab got its concrete colour; the pictures were taken after, with no error. The lamps on its posts at night. Frame time and draws at the gorge. Whether the other river parts merged here (lift, dock, rails, the newer bridge's spans) fit in the game: none is placed.
 
-## Windows 667 (2026-12-22 11:03): Main Street's corners, Oxgate: level crossings, ramps and one set of stripes
-
 ## Windows 668 (2026-12-22 11:25): Water Street's corner, where Main meets its bridge
 
 
