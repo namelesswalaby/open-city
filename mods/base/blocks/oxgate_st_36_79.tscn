@@ -13,29 +13,29 @@ title = "Main Street East, Oxgate"
 ground_color = Color(0.36, 0.42, 0.27, 1)
 more = {"roads":false,"pavement_ring":false,"land_ground":true,"paint_reach":50,"scatter":[{"kind":"tree","models":["models/tree_oak.glb"],"leaves":["#5a8a4c","#66944f","#4f7e45"],"count":8,"area":[-48,-48,48,48],"gap":11.0,"seed":3679,"height":[6,11],"clear":[[-31.7,12.4,-26.9,47.6],[-43.4,13.2,-29.4,31.7],[-33.7,4.4,-24.8,15.7],[-42.4,6.4,-30.2,15.8],[-50.0,43.5,50.0,50]]}]}
 metadata/_about = "Written by tools/make_oxgate_streets.py from tools/oxgate_streets/: do not edit by hand."
-metadata/ways_out = [["Drive26",-29.3,45.6,-29.3,50.0]]
+metadata/ways_out = [["Drive386",-29.3,45.6,-29.3,50.0]]
 
 [node name="Paint" type="Node3D" parent="."]
 
-[node name="Lawn25_0" type="Node3D" parent="Paint"]
+[node name="Lawn385_0" type="Node3D" parent="Paint"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -47.15, 0, 24.04)
 script = ExtResource("paint")
 size = Vector2(5.7, 39.12)
 color = Color(0.4, 0.45, 0.25, 1)
 
-[node name="Lawn26_1" type="Node3D" parent="Paint"]
+[node name="Lawn386_1" type="Node3D" parent="Paint"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35.15, 0, 24.9)
 script = ExtResource("paint")
 size = Vector2(16.3, 37.41)
 color = Color(0.35, 0.46, 0.25, 1)
 
-[node name="Drive26_2" type="Node3D" parent="Paint"]
+[node name="Drive386_2" type="Node3D" parent="Paint"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.25, 0, 30)
 script = ExtResource("paint")
 size = Vector2(2.8, 33.21)
 color = Color(0.24, 0.24, 0.25, 1)
 
-[node name="Walk26a_3" type="Node3D" parent="Paint"]
+[node name="Walk386a_3" type="Node3D" parent="Paint"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34.67, 0, 37.94)
 script = ExtResource("paint")
 size = Vector2(1.2, 16.52)
@@ -43,19 +43,19 @@ color = Color(0.66, 0.65, 0.61, 1)
 
 [node name="Buildings" type="Node3D" parent="."]
 
-[node name="Home26" parent="Buildings" instance=ExtResource("kit_bungalow_painted")]
+[node name="Home386" parent="Buildings" instance=ExtResource("kit_bungalow_painted")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36.37, 0, 22.66)
-metadata/pad = "home26"
+metadata/pad = "home386"
 metadata/height = 7.68
 metadata/walk_in = true
 metadata/doors = [[1.7, 7.82]]
 metadata/_who = "old couple"
 
-[node name="Home26Yard1" parent="Buildings" instance=ExtResource("kit_garage_painted_c")]
+[node name="Home386Yard1" parent="Buildings" instance=ExtResource("kit_garage_painted_c")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.25, 0, 9.94)
-metadata/pad = "home26yard1"
+metadata/pad = "home386yard1"
 
-[node name="Home26Yard2" parent="Buildings" instance=ExtResource("kit_backyard_a_painted")]
+[node name="Home386Yard2" parent="Buildings" instance=ExtResource("kit_backyard_a_painted")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -36.37, 0, 11.02)
 metadata/pad = false
 

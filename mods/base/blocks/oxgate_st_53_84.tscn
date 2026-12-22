@@ -16,7 +16,7 @@ metadata/ways_out = []
 
 [node name="Paint" type="Node3D" parent="."]
 
-[node name="Drive280_0" type="Node3D" parent="Paint"]
+[node name="Drive640_0" type="Node3D" parent="Paint"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -49, 0, 4.67)
 script = ExtResource("paint")
 size = Vector2(2.01, 3)
@@ -24,14 +24,14 @@ color = Color(0.56, 0.54, 0.48, 1)
 
 [node name="Buildings" type="Node3D" parent="."]
 
-[node name="Home280Yard1" parent="Buildings" instance=ExtResource("kit_garage_painted")]
+[node name="Home640Yard1" parent="Buildings" instance=ExtResource("kit_garage_painted")]
 transform = Transform3D(-0.02478, 0, -0.99969, 0, 1, 0, 0.99969, 0, -0.02478, -44.73, 0, 4.79)
-metadata/pad = "home280yard1"
+metadata/pad = "home640yard1"
 
-[node name="Home280Yard2" parent="Buildings" instance=ExtResource("kit_shed_painted_b")]
+[node name="Home640Yard2" parent="Buildings" instance=ExtResource("kit_shed_painted_b")]
 transform = Transform3D(-0.11458, 0, -0.99341, 0, 1, 0, 0.99341, 0, -0.11458, -37.98, 0, 6.96)
-metadata/pad = "home280yard2"
+metadata/pad = "home640yard2"
 
-[node name="Home281Yard1" parent="Buildings" instance=ExtResource("kit_shed_painted_b")]
+[node name="Home641Yard1" parent="Buildings" instance=ExtResource("kit_shed_painted_b")]
 transform = Transform3D(-0.02768, 0, -0.99962, 0, 1, 0, 0.99962, 0, -0.02768, -43.95, 0, -4.17)
-metadata/pad = "home281yard1"
+metadata/pad = "home641yard1"

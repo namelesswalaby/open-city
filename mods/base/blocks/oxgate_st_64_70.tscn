@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+
+[node name="oxgate_st_64_70" type="Node3D"]
+script = ExtResource("block")
+title = "Sorrel Street, Oxgate"
+ground_color = Color(0.36, 0.42, 0.27, 1)
+more = {"roads":false,"pavement_ring":false,"land_ground":true,"paint_reach":50,"scatter":[{"kind":"tree","models":["models/tree_poplar.glb"],"leaves":["#5a8a4c","#66944f","#4f7e45"],"count":3,"area":[-48,-48,48,48],"gap":13.0,"seed":6470,"height":[6,11],"clear":[[47.9,-43.7,51,-26.7],[-50,-50.0,-43.5,50.0],[-50.0,-50,50,-39.0]]}],"lamps":[[-36.1,-42.4,180],[8.9,-42.4,180]],"paths":{"pavement":[[41.0,0,-41.0],[-41.0,0,-41.0]]}}
+metadata/_about = "Written by tools/make_oxgate_streets.py from tools/oxgate_streets/: do not edit by hand."
+metadata/ways_out = []
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="Lawn211_0" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47.85, 0, -27.59)
+script = ExtResource("paint")
+size = Vector2(4.3, 22.21)
+color = Color(0.45, 0.45, 0.29, 1)
+
+[node name="SidewalkN_1" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.75, 0, -41)
+script = ExtResource("paint")
+size = Vector2(94.5, 4)
+color = Color(0.553, 0.553, 0.533, 1)
+
+[node name="Drive211_2" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49.43, 0, -35.2)
+script = ExtResource("paint")
+size = Vector2(1.14, 15)
+color = Color(0.56, 0.54, 0.48, 1)
+
+[node name="Buildings" type="Node3D" parent="."]
