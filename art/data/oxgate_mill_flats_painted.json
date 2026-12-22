@@ -1,0 +1,35 @@
+{
+  "bytes": 1017832,
+  "triangles_drawn": 954,
+  "surfaces_drawn": 2,
+  "triangles_solid": 5344,
+  "vertices_drawn": 1908,
+  "images": [
+    {
+      "size": [
+        1024,
+        4032
+      ],
+      "png_bytes": 644320,
+      "video_memory_rgba8_kb": 21504,
+      "video_memory_bc1_kb": 2688
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_mill_flats_painted",
+  "file": "mods/base/models/oxgate_mill_flats_painted.glb",
+  "blender": "5.3.0",
+  "notes": "Oxgate's textile mill turned lofts, painted: four storeys of steel sash between brick pilasters, the roof monitor, the stair tower over the grade-level entry, the old loading dock and its canopy, balconies, the octagonal smokestack, and the walkable ground-floor hall and lobby. One role, `painted`, in its own colours: not for a block to tint. The rooms are a part of their own, `inside`. Same solid shape as oxgate_mill_flats."
+}
