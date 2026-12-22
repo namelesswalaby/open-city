@@ -4,8 +4,8 @@
 [ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
 [ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
 [ext_resource type="Script" path="res://core/blocks/night_glass.gd" id="night_glass"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_bay_rows.glb" id="kit_bay_rows"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_bay_rows_6.glb" id="kit_bay_rows_6"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_bay_rows_painted.glb" id="kit_bay_rows_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_gas_station.glb" id="kit_gas_station"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_muffler_shop.glb" id="kit_muffler_shop"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_roadside_pharmacy.glb" id="kit_roadside_pharmacy"]
@@ -142,7 +142,7 @@ power = 2.2
 
 [node name="Bays" type="Node3D" parent="."]
 
-[node name="Row1" parent="Bays" instance=ExtResource("kit_bay_rows")]
+[node name="Row1" parent="Bays" instance=ExtResource("kit_bay_rows_painted")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 2.1, 0, 10.8)
 metadata/pad = false
 

@@ -13,7 +13,7 @@ A painted model takes a building's place, turn and all it says of itself. It is 
   - nothing of the old solid shape is gone, and what the painter added (furniture) lies within the old outline;
   - what was added leaves every doorway, the way through the rooms and the path to the front door WAY m clear;
   - it is drawn no bigger than the old one, give or take SPILL m;
-and a block takes its paintings only if they lower both its triangles and its surfaces.
+and a block takes its paintings only if neither its triangles nor its surfaces go up, and one of them comes down.
 Its own colours stay (no tint), and night lights that looked for a part it does not have are left out: mods/base/painted.json
 lights its windows (tools/make_painted_json.py --add). Its far version is the game's to put in (core/block_scene.gd, attach_far).
 
@@ -37,6 +37,9 @@ MODELS = os.path.join(ROOT, "mods", "base", "models")
 REGION = os.path.join(ROOT, "mods", "base", "maps", "region.json")
 WAY = 0.8                                                   # m kept clear at doors, through rooms and to the front door
 SPILL = 0.15                                                # m a painting may stick out past the old one (a rake against a wall)
+# Painted, and not to be placed yet: take a line out when it is settled, and run this again.
+HOLD = {"oxgate_house_old": "its door and room are being checked", "kit_raised_bed": "the painted plants are not good enough",
+        "pylon": "the highway's pylons go dark at night until item 819 is on main"}
 CELL = 100.0                                                # m, a square of the map
 NEXT, ROW = 15.0, 6.0                                       # next door: this far along the row at most, and this far out of line
 ACROSS, LINE = 55.0, 5.0                                    # straight across: this far in front at most, and this far to the side
@@ -250,8 +253,9 @@ def fits(kit, painted):
     if painted not in _fits:
         a, b = model(kit), model(painted)
         why, note = [], []
+        why += ["held: " + v for k, v in HOLD.items() if k in kit]
         gone, added = a["solid"] - b["solid"], b["solid"] - a["solid"]
-        if gone or not a["solid"]:
+        if gone or added and not a["solid"]:
             why.append("%d triangles of the old solid shape are gone" % len(gone) if gone else "the old one has no solid shape")
         elif added:
             lo, hi = around(p for t in a["solid"] for p in t)
@@ -400,13 +404,14 @@ def share_out(keys, near, looks, fixed):
     return got
 
 
-def choose(blocks):
-    """{(block, node path): the painting}, for the whole town at once."""
+def choose(blocks, name):
+    """{(block, node path): the painting}, worked out for the whole town at once, of every kind of building that stands in one block."""
     kinds, out = collections.defaultdict(list), {}
-    for name in sorted(blocks):
-        for path, g, t, _ in blocks[name]:
-            if not (mains(name) and g == kit_of(g)):        # (Main's buildings that are not painted match nobody)
-                kinds[kit_of(g)].append((name, path, g, t))
+    here = {kit_of(b[1]) for b in blocks[name]}
+    for n in sorted(blocks):
+        for path, g, t, _ in blocks[n]:
+            if kit_of(g) in here and not (mains(n) and g == kit_of(g)):        # (Main's buildings that are not painted match nobody)
+                kinds[kit_of(g)].append((n, path, g, t))
     for kit, all_ in kinds.items():
         looks = [g for g in paintings(kit) if fits(kit, g)[0]]
         if looks and any(not mains(q[0]) for q in all_):
@@ -419,6 +424,10 @@ def choose(blocks):
 def cost(models_):
     models_ = list(models_)
     return sum(model(g)["tris"] for g in models_), sum(model(g)["surfaces"] for g in models_)
+
+
+def cheaper(a, b):
+    return b[0] <= a[0] and b[1] <= a[1] and a != b
 
 
 def swap(text, new):
@@ -461,10 +470,10 @@ LEFT = {}                                                   # block -> why its p
 def dress(name, text):
     """A block's scene with the painted models in it. The scripts that write Oxgate's blocks call this before they save."""
     blocks = dict(town(), **{name: buildings(text)})
-    picks = {p: g for (n, p), g in choose(blocks).items() if n == name}
+    picks = {p: g for (n, p), g in choose(blocks, name).items() if n == name}
     plain = {b[0]: kit_of(b[1]) for b in blocks[name]}
     before, after = cost(plain.values()), cost(picks.get(p, g) for p, g in plain.items())
-    if picks and not (after[0] < before[0] and after[1] < before[1]):
+    if picks and not cheaper(before, after):
         LEFT[name] = "its triangles would go from %d to %d and its surfaces from %d to %d" % (before[0], after[0], before[1], after[1])
         picks = {}
     return swap(text, dict(plain, **picks))
@@ -551,7 +560,7 @@ def check(old, new):
 
 
 def report(names, new):
-    swapped, before, after, blocks, up = collections.Counter(), [0, 0], [0, 0], 0, []
+    swapped, before, after, blocks, up, same = collections.Counter(), [0, 0], [0, 0], 0, [], 0
     for n in names:
         b = buildings(new[n])
         a, c = cost(kit_of(q[1]) for q in b), cost(q[1] for q in b)
@@ -559,12 +568,15 @@ def report(names, new):
         mine = [q[1] for q in b if q[1] != kit_of(q[1])]
         swapped.update(mine)
         blocks += bool(mine)
-        if mine and not (c[0] < a[0] and c[1] < a[1]):
+        if mine and not cheaper(a, c):
             up.append(n)
+        same += bool(mine) and c[1] == a[1]
     print("%d of %d blocks wear paintings; %d buildings: %s" % (blocks, len(names), sum(swapped.values()), ", ".join("%s %d" % q for q in sorted(swapped.items()))))
     print("drawn near by, every model in these blocks: %d triangles in %d surfaces, and %d in %d before" % (*after, *before))
     for n, why in sorted(LEFT.items()):
         print("  LEFT PLAIN %s: %s" % (n, why))
+    if same:
+        print("  %d of them have fewer triangles in as many surfaces as before" % same)
     if up:
         print("  DEARER THAN BEFORE: %s" % ", ".join(up))
 

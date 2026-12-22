@@ -4,10 +4,10 @@
 [ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
 [ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
 [ext_resource type="Script" path="res://core/blocks/night_glass.gd" id="night_glass"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_bay_rows.glb" id="kit_bay_rows"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_bay_rows_6.glb" id="kit_bay_rows_6"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_bay_rows_painted.glb" id="kit_bay_rows_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_muffler_shop.glb" id="kit_muffler_shop"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_roadside_diner.glb" id="kit_roadside_diner"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_roadside_diner_painted.glb" id="kit_roadside_diner_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_strip_mall_unit_b_painted.glb" id="kit_strip_mall_unit_b_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_strip_mall_unit_c_painted.glb" id="kit_strip_mall_unit_c_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_strip_mall_unit_d_painted.glb" id="kit_strip_mall_unit_d_painted"]
@@ -111,7 +111,7 @@ metadata/pad = "outmufflershop"
 metadata/height = 6.3
 metadata/walk_in = true
 
-[node name="OutDiner" parent="Buildings" instance=ExtResource("kit_roadside_diner")]
+[node name="OutDiner" parent="Buildings" instance=ExtResource("kit_roadside_diner_painted")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -14.8, 0, 14.0)
 metadata/pad = "outdiner"
 metadata/height = 5.2
@@ -133,7 +133,7 @@ power = 1.6
 
 [node name="Bays" type="Node3D" parent="."]
 
-[node name="Row1" parent="Bays" instance=ExtResource("kit_bay_rows")]
+[node name="Row1" parent="Bays" instance=ExtResource("kit_bay_rows_painted")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 6.1, 0, -10.8)
 metadata/pad = false
 
