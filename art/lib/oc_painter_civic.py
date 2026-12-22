@@ -85,6 +85,17 @@ def ground(r, colour="#5a5a58", crack=True, joint=0.0):
         r.shade(r.box(0, 0, r.mw, 0.05), "#3a342e", 0.5)
 
 
+def felt(r, colour="#5d5c59", lap=1.0):
+    """A flat roof: grey felt gone pale, faint laps, patches of tar, where the puddles dry."""
+    r.fill(colour)
+    r.mottle(0.06, 0.06, 0.14)
+    r.mottle(2.6, 1.5, 0.15)
+    r.shade((r.Y / lap) % 1.0 < 0.03 / lap, op.NIGHT, 0.35)
+    r.light(((r.Y / lap) % 1.0 > 0.04) & ((r.Y / lap) % 1.0 < 0.10), "#ffffff", 0.08)
+    r.fill("#3a3937", ramp(r.noise(1.1, 0.5, 3), 0.70, 0.76), 0.55)
+    r.fill("#8d8a80", ramp(r.noise(1.9, 0.9, 3), 0.62, 0.9), 0.35)
+
+
 def slate(r, colour="#596070", row=0.24, tab=0.32, moss=0.22):
     """Slates: small, each its own blue, grey or plum; a few slipped and pale."""
     c = rgb(colour)
@@ -1603,6 +1614,151 @@ def inner_window(b, w, h, cols=2, rows=3, frame="#e8e0cc", wall="#e4dcc6", arch=
         r.fill(wall, (r.Y > cy) * (d > k + 0.05))
         r.fill(frame, (r.Y > cy) * (d > k - 0.03) * (d <= k + 0.05))
     return Picture(r, w, h, (sides, sill, sides, sides))
+
+
+# ---------------------------------------------------------------- shops: a whole front as one picture, and what is in its windows
+def front_on(b, way, at, a, c, y0, region, tops=None, gaps=()):
+    """A wall's whole outdoor face worn by one picture, painted in metres from the wall's left end as it is looked at, and its foot.
+    a, c: the wall's ends. tops: [(from, to, height)] for a stepped head. gaps: ways through (middle, width, sill, head)."""
+    from oxgate_shapes import pieces_of
+    for p, q, top in tops or [(a, c, y0 + region.mh)]:
+        for x0, x1, b0, b1 in pieces_of(p, q, y0, top, [(u, w, s, h) for u, w, s, h in (g[:4] for g in gaps)]):
+            l, r = (x0 - a, x1 - a) if way in "sw" else (c - x1, c - x0)
+            b.show(way, x0, x1, b0, b1, at, region.uv(l, b0 - y0, r, b1 - y0))
+
+
+def loaf_row(r, x0, x1, y, n, h, tones=("#b9762f", "#8c5424", "#cf9548"), chance=0.12):
+    w = (x1 - x0) / n
+    for i in range(n):
+        if r.rng.random() < chance:
+            continue
+        x, c = x0 + w * (i + 0.5), tones[int(r.rng.integers(len(tones)))]
+        k = r.rng.uniform(0.85, 1.05)
+        r.fill(mix(c, "#000000", 0.35), r.oval(x, y + h * 0.42, w * 0.47, h * 0.52 * k) * (r.Y > y))
+        r.fill(c, r.oval(x, y + h * 0.50, w * 0.42, h * 0.44 * k) * (r.Y > y))
+        r.light(r.oval(x - w * 0.08, y + h * 0.66, w * 0.24, h * 0.16), "#ffe6b0", 0.45)
+
+
+def tin_row(r, x0, x1, y, n, h, tones=("#c8a03a", "#3e6c97", "#b0463a", "#6d9a4c", "#e9e2cf", "#7a4f7a"), chance=0.08):
+    w = (x1 - x0) / n
+    c = tones[0]
+    for i in range(n):
+        if r.rng.random() < 0.4 or i == 0:
+            c, k, tag = tones[int(r.rng.integers(len(tones)))], r.rng.uniform(0.6, 1.0), r.rng.random() < 0.7
+        if r.rng.random() < chance:
+            continue
+        a, d = x0 + w * i + w * 0.06, x0 + w * (i + 1) - w * 0.06
+        r.fill(c, r.box(a, y, d, y + h * k))
+        if tag:
+            r.fill("#efe6d0", r.box(a, y + h * k * 0.3, d, y + h * k * 0.62), 0.85)
+        r.light(r.box(a + w * 0.12, y, a + w * 0.3, y + h * k), "#ffffff", 0.3)
+        r.shade(r.box(d - w * 0.16, y, d, y + h * k), op.NIGHT, 0.45)
+
+
+def shelves(r, x0, y0, x1, y1, rows, goods, back="#5a4430", wood="#8a6440"):
+    """Shelves with something on each: goods(r, x0, x1, y, room above it, row)."""
+    r.fill(back, r.box(x0, y0, x1, y1))
+    h = (y1 - y0) / rows
+    for k in range(rows):
+        y = y0 + h * k
+        r.shade(r.box(x0, y + h * 0.72, x1, y + h), op.NIGHT, 0.6)
+        r.fill(wood, r.box(x0, y, x1, y + 0.05))
+        r.light(r.box(x0, y + 0.035, x1, y + 0.05), "#ffe6b0", 0.4)
+        goods(r, x0 + 0.05, x1 - 0.05, y + 0.05, h * 0.74, k)
+    for x in (x0, x1 - 0.05):
+        r.fill(wood, r.box(x, y0, x + 0.05, y1))
+
+
+def show_window(r, x0, y0, x1, y1, inside, frame="#35564a", cols=2, transom=0.0, warm="#8a6238", dark="#43342a", floor="#5d4630", bar=0.06, gleam=0.34, blind=0.0, seed=0.0):
+    """A shop's glass seen from the street: a warm room, dimmer to the back, and `inside(r, x0, y0, x1, y1)`'s goods in front
+    of it, the sky thrown back at the top, two slanting gleams, frame and bars. transom: height of a row of small lights."""
+    m = r.box(x0, y0, x1, y1)
+    h = y1 - y0
+    r.fill(dark, m)
+    r.fill(warm, m * r.oval((x0 + x1) / 2, y0 + h * 0.62, (x1 - x0) * 0.60, h * 0.52, 0.9), 0.75)
+    r.fill(floor, r.box(x0, y0, x1, y0 + h * 0.20), 0.8)
+    inside(r, x0, y0, x1, y1)
+    r.shade(m * ramp(r.Y, y1 - h * 0.35, y1), "#1c1712", 0.55)
+    r.fill("#8fb0b8", m * ramp(r.Y, y0 + h * 0.45, y1 + h * 0.2), 0.42)
+    s = (r.X - x0) + (r.Y - y0) * 0.55
+    w = x1 - x0
+    for f, k in ((0.18, 0.10), (0.27, 0.035), (0.70, 0.13)):
+        f = (f + seed * 0.37) % 0.9
+        r.light(m * (ramp(s, w * f, w * f + 0.05) - ramp(s, w * f + w * k, w * f + w * k + 0.05)), "#e8f2f0", gleam)
+    if blind:
+        r.fill("#d9c08e", r.box(x0, y1 - h * blind, x1, y1))
+        r.shade(r.box(x0, y1 - h * blind, x1, y1 - h * blind + 0.04), op.STAIN, 0.8)
+    r.shade(m * (1 - ramp(y1 - r.Y, 0.0, 0.28)), op.NIGHT, 0.6)
+    r.shade(m * (1 - ramp(np.minimum(r.X - x0, x1 - r.X), 0.0, 0.10)), op.NIGHT, 0.4)
+    lit = mix(frame, "#ffffff", 0.35)
+    xs = [x0 + (x1 - x0) * i / cols for i in range(cols + 1)]
+    for i, x in enumerate(xs):
+        x = min(max(x, x0 + bar / 2), x1 - bar / 2)
+        r.fill(frame, r.box(x - bar / 2, y0, x + bar / 2, y1))
+        r.fill(lit, r.box(x - bar / 2, y0, x - bar / 2 + 0.018, y1), 0.7)
+    rows = [y0 + bar / 2, y1 - bar / 2] + ([y1 - transom] if transom else [])
+    for y in rows:
+        r.fill(frame, r.box(x0, y - bar / 2, x1, y + bar / 2))
+        r.fill(lit, r.box(x0, y + bar / 2 - 0.018, x1, y + bar / 2), 0.7)
+    if transom:
+        for x in np.arange(x0 + 0.42, x1 - 0.1, 0.42):
+            r.fill(frame, r.box(x - 0.015, y1 - transom, x + 0.015, y1))
+
+
+def lamp_in(r, x, y, top, c="#ffe2a0", shade_="#6d8a7c", w=0.2):
+    """A lamp hanging in a painted room, lit."""
+    r.fill("#2a241e", r.line(x, y, x, top, 0.02))
+    r.light(r.oval(x, y - 0.25, 0.8, 0.6, 0.95), c, 0.35)
+    r.fill(shade_, r.poly([(x - w, y - 0.02), (x + w, y - 0.02), (x + w * 0.35, y + 0.18), (x - w * 0.35, y + 0.18)]))
+    r.fill(c, r.oval(x, y - 0.03, w * 0.6, 0.05))
+
+
+def shop_window(b, w, h, inside, frame="#35564a", cols=2, sides=0.08, sill=0.12, head=0.08, trim=None, px=None, name="", **k):
+    """`show_window` as a picture with its frame, to lay in a wall that repeats."""
+    r = b.piece(w + 2 * sides, h + sill + head, px, name=name)
+    r.fill(trim or frame)
+    r.mottle(0.6, 0.5, 0.07)
+    show_window(r, sides, sill, sides + w, sill + h, inside, frame, cols, **k)
+    r.fill(mix(trim or frame, "#ffffff", 0.2), r.box(0, sill * 0.35, r.mw, sill))
+    r.light(r.box(0, sill - 0.025, r.mw, sill), "#ffffff", 0.35)
+    r.shade(r.box(0, 0, r.mw, sill * 0.35), op.SOOT, 0.7)
+    return Picture(r, w, h, (sides, sill, sides, head))
+
+
+def crate(r, colour="#c9c0a4", rows=3, line=op.STAIN):
+    """Sacks or trays, stacked: the side of a pile."""
+    r.fill(colour)
+    h = r.mh / rows
+    for k in range(rows):
+        r.shade(r.box(0, k * h, r.mw, k * h + 0.05), line, 0.8)
+        r.light(r.box(0, k * h + h - 0.05, r.mw, k * h + h), "#ffffff", 0.25)
+        r.shade(r.box(r.rng.uniform(0, r.mw * 0.5), k * h, r.mw, k * h + h), line, 0.10)
+    r.mottle(0.3, 0.2, 0.08)
+
+
+def rack_of(r, goods, rows=4, steel="#b4b9ba", dark="#2e2c2a"):
+    """An open rack on wheels: posts, trays, and goods(r, x0, x1, y, h, k) on each."""
+    r.fill(dark)
+    h = (r.mh - 0.15) / rows
+    for k in range(rows):
+        y = 0.15 + h * k
+        r.fill(steel, r.box(0, y, r.mw, y + 0.035))
+        goods(r, 0.05, r.mw - 0.05, y + 0.035, h * 0.6, k)
+    for x in (0, r.mw - 0.045):
+        r.fill(steel, r.box(x, 0.05, x + 0.045, r.mh))
+
+
+def drawers(r, colour="#8d9490", cols=5, rows=4, handle="#d5d8d4"):
+    """Filing cabinets, side by side."""
+    w, h = r.mw / cols, r.mh / rows
+    r.fill(colour)
+    for i in range(cols):
+        r.fill(mix(colour, ("#3b4f63", "#ffffff", "#000000")[i % 3], 0.12), r.box(i * w, 0, i * w + w, r.mh))
+        for k in range(rows):
+            r.raised(i * w + 0.02, k * h + 0.02, i * w + w - 0.02, k * h + h - 0.02, 0.02)
+            r.fill(handle, r.box(i * w + w * 0.35, k * h + h * 0.62, i * w + w * 0.65, k * h + h * 0.70))
+            r.fill("#efe8d6", r.box(i * w + w * 0.38, k * h + h * 0.40, i * w + w * 0.62, k * h + h * 0.55))
+    r.mottle(0.5, 0.4, 0.06)
 
 
 # ---------------------------------------------------------------- the older scripts' calls, painted
