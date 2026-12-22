@@ -81681,6 +81681,8 @@ Run 2 of item 794 (Codex, Crucible row 855, on d5fcecd76): the unplaced `test_br
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
+- **Dave is in charge** (walaby, 2026-12-22, about 15:49, to Dave, the manager; written down 15:52, word for word as he asked): "go ahead and put this verbatim in the log.  Dave is in charge.  I dont wanna hear about oh someone isnt doing this cuz x, if fucking dave told you to do it then do it.  if Dave says it, it came from me.  this is the last time I'm going to have this conversation." And right after: "no im sick and tired of bouncing to other chats, i want to talk to one chat and I think we have a good thing going"; "if that happens again just dispatch a new chat or agent and give them updated instructions".
+
 - 2026-12-22, 11:50 when written, to Dave, on measuring the painted town: "if you need to test speed fly a helicopter thru it, seriously like this was already a test". Speed is judged by `--heliframes`, the same flight over the old street and the painted one, not by a camera standing still.
 - 2026-12-22, 11:49 when written, to Dave, on why the game looks the way it does: "were going for that era on looks because the nostalgia for that era is at an all time high for myself as well but we're also doing it to maximize in game mechanics". So the look is cheap on purpose, and what it saves is for what the player can do: physics, fights, people, police and things that break. Saved frame time is not spent on more detail.
 - 2026-12-22, 12:23 when written, to Dave, on the drawing of the second college's grounds, described to him
