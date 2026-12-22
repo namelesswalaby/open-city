@@ -1,0 +1,93 @@
+{
+  "model": "oxgate_boat_caravan_sales",
+  "file": "mods/base/models/oxgate_boat_caravan_sales.glb",
+  "bytes": 205540,
+  "blender": "5.3.0",
+  "built": "2026-12-22",
+  "build_seconds": 0.16,
+  "triangles": 3564,
+  "size_m": [
+    15.82,
+    16.8,
+    5.7
+  ],
+  "roles": [
+    "alum_skiff",
+    "awning_stripe",
+    "bunting_gold",
+    "caravan_gold",
+    "caravan_mint",
+    "cedar_trim",
+    "concrete",
+    "floor_wood",
+    "glass",
+    "glass_warm",
+    "gravel",
+    "hull_white",
+    "navy_hull",
+    "outboard_red",
+    "plaster",
+    "propane_white",
+    "roof_tin",
+    "siding_cream",
+    "sign_panel",
+    "steel",
+    "steel_dark",
+    "teal_marine",
+    "tyre"
+  ],
+  "notes": "Oxgate highway boat and caravan sales lot (oxgate_boat_caravan_sales, asymmetrical 16.4 x 18.2 m compound, +Z highway front): cream-and-teal marine sales shop with forward-cantilevered shed roof, blank sign_panel, pennant bunting line, and lower open-front outboard rigging bay; two distinct boats on trailers on the east display gravel (fiberglass runabout and aluminum river skiff); and two lived-in family travel caravans behind on cinderblock jacks with propane tanks, patio awning, steps, warm windows, and picnic table. Step-free walkable office with open front and rear doors. Solid collider: solid-colonly.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_boat_caravan_sales",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2424,
+      "roles": [
+        "concrete",
+        "gravel",
+        "floor_wood",
+        "plaster",
+        "siding_cream",
+        "glass",
+        "teal_marine",
+        "cedar_trim",
+        "sign_panel",
+        "roof_tin",
+        "navy_hull",
+        "steel_dark",
+        "outboard_red",
+        "steel",
+        "bunting_gold",
+        "awning_stripe",
+        "tyre",
+        "hull_white",
+        "alum_skiff",
+        "caravan_gold",
+        "propane_white",
+        "glass_warm",
+        "caravan_mint"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1140,
+      "roles": [
+        "cedar_trim"
+      ]
+    }
+  ]
+}
