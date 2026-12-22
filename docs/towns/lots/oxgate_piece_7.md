@@ -151,7 +151,7 @@ Squares -79,78 and -78,77 need `carry_ways = true`, as Main's -80,79 has.
 
 ## Not checked
 
-Nothing was run in the game: not the traffic at the three corners, not the lights, not `check_junctions`. Try the three corners on their own first.
+Nothing was run in the game: not the traffic at the three corners, not the lights, not `tools/junction_traffic.gd` or `junction_solid.gd`. Try the three corners on their own first.
 
 ## The hole in `tools/check_ways.py`
 
