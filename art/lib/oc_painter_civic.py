@@ -2050,7 +2050,8 @@ class old:
         return tuple(gap) + (out, in_)
 
     @staticmethod
-    def wall(b, along, at, a, c, top, mat, gaps=(), bottom=0.0, t=0.3, line=None, out=1, solid=True, seen=True, glazed=(), base=0.0, skip_out=()):
+    def wall(b, along, at, a, c, top, mat, gaps=(), bottom=0.0, t=0.3, line=None, out=1, solid=True, seen=True, glazed=(), base=0.0, skip_out=(), line_top=None):
+        """line_top: where the inner face stops, at the ceiling, when a parapet carries the outer one up past a flat roof."""
         gaps = [old.pics(b, tuple(g)) if g in glazed else tuple(g) for g in gaps]
         mat, line = _n(mat), _n(line)
         slope = isinstance(top, (list, tuple))
@@ -2083,7 +2084,7 @@ class old:
         if low > bottom:
             b.wall(along, at, a, c, bottom, low, out, mat, gaps=flat, t=t, solid=solid, base=base, skip_out=skip_out)
             if line:
-                for y0, y1, foot in bands(bottom, low):
+                for y0, y1, foot in bands(bottom, min(low, line_top or low)):
                     b.wall(along, at, a, c, y0, y1, out, None, line, gaps=flat, t=t, solid=False, reveal=None, line_base=foot)
         if slope:
             P = [q for q in top if a - 1e-6 <= q[0] <= c + 1e-6]
