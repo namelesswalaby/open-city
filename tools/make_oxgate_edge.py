@@ -34,12 +34,16 @@ The south side (walaby: "Yes, south side"), south of Maple Street and the strip'
 The west side (walaby: "Yes, west side"), west of Twelfth Street, north to south:
   w1 (-66, 76), w2 (-66, 77)  three single-wides on gravel lanes off the street, scrub behind them
   (-66, 78) is left grass (the drawing's kick-field and its worn diagonal path: paint cannot draw a diagonal)
-  w3 (-66, 79)  three houses on deep lawns facing the road west
-  w4 (-67, 79)  a square farther out along that road: a house in frame
-  w5 (-66, 80), w6 (-66, 81)  six houses along Twelfth Street, no two set back alike, sheds behind, a hedgerow at the back
+  (-66, 79) and (-66, 80) are Main Street's first block's; what stood there went over the river (w3 to w5, below)
+  w6 (-66, 81)  three houses along Twelfth Street, no two set back alike, sheds behind, a hedgerow at the back
   w7 (-66, 82)  a wet pocket gone to brush and trees
   w8 (-66, 83)  a farmhouse on a wide lawn at the corner
   (-66, 84) is left field
+
+Over the river, on the road west, moved there to make room for Main Street (docs/towns/oxgate_slice.md, C):
+  w3 (-86, 79)  three houses on deep lawns facing the road
+  w4 (-87, 79)  a square farther out: a house in frame
+  w5 (-86, 80)  three houses down a gravel lane off the road, a hedgerow at the back, and the town limit sign
 
 A block here has no streets and no pavement ring of its own: Rail Street and the highway are its neighbours'. Its
 ground is its field's own colour ("land_ground": true, core/square.gd), so the square does not show; the colour
@@ -88,7 +92,7 @@ CLUTTER = {"limit_sign", "farm_stand", "ditch", "field_gate", "mailboxes", "yard
 # A model's +Z turned to face: 0 south, 90 east, 180 north, -90 west (the town-limit signs face the traffic coming in).
 # The lines the town's sides are judged along: every square of each, built or not.
 SIDES = {"n": [(i, 75) for i in range(-66, -60)], "e": [(-59, j) for j in range(76, 85)], "s": [(i, 85) for i in range(-65, -59)],
-         "w": [(-66, j) for j in range(76, 85)]}
+         "w": [(-66, j) for j in range(76, 85) if j not in (79, 80)]}      # (Main Street's first block stands on those two)
 PINES = {"models": ["models/tree_pine.glb"], "leaves": ["#2f5a3a", "#35633f", "#2a5236"]}
 
 
@@ -255,19 +259,19 @@ EDGE.update({
            "models": [("Home", "trailer", 8.0, -8.0, 14.0)],
            "paint": [("Lane", 25.0, 6.0, 50.0, 4.0, GRAVEL)],
            "trees": [trees(MIXED, 12, (-46, -44, -18, 30), 4.5, 62, (3, 6))]},
-    "w3": {"at": (-66, 79), "title": "Three houses on the road west, Oxgate's west edge", "ground": PASTURE, "street": "e", "way": "s", "way_clear": ROAD_CLEAR,
+    "w3": {"at": (-86, 79), "title": "Three houses on the road west, across the river from Oxgate", "ground": PASTURE, "way": "s", "way_clear": ROAD_CLEAR,
            "models": [("BungalowWest", "bungalow", -30.0, 16.0, -4.0), ("Cottage", "cottage", 0.0, 12.0, 2.0), ("BungalowEast", "bungalow", 30.0, 18.0, 3.0),
                       ("Shed", "shed", -18.0, -12.0, 5.0)],
            "paint": [("DriveWest", -22.0, 36.0, 3.0, 22.0, GRAVEL), ("DriveMiddle", 7.0, 36.0, 3.0, 22.0, GRAVEL), ("DriveEast", 38.0, 36.0, 3.0, 22.0, GRAVEL)],
            "trees": [trees(OAKS, 4, (-44, -44, 40, -24), 12.0, 63, (9, 12))]},
-    "w4": {"at": (-67, 79), "title": "A house in frame on the road west, Oxgate's west edge", "ground": PASTURE, "way": "s", "way_clear": ROAD_CLEAR,
+    "w4": {"at": (-87, 79), "title": "A house in frame on the road west, across the river from Oxgate", "ground": PASTURE, "way": "s", "way_clear": ROAD_CLEAR,
            "models": [("Frame", "frame", 22.0, 18.0, -5.0)],
            "paint": [("Drive", 32.0, 36.0, 3.5, 22.0, GRAVEL)],
            "trees": [trees(MIXED, 3, (-40, -30, 0, 30), 12.0, 64, (7, 10))]},
-    "w5": {"at": (-66, 80), "title": "Twelfth Street's last houses, north, Oxgate's west edge", "ground": PASTURE, "street": "e", "way": "n", "way_clear": ROAD_CLEAR,
+    "w5": {"at": (-86, 80), "title": "Three houses off the road west, across the river from Oxgate", "ground": PASTURE, "street": "e", "way": "n", "way_clear": ROAD_CLEAR,
            "models": W5[0] + [("Shed", "shed", -6.0, 14.0, -8.0),
                               ("TownLimit", "limit_sign", -34.0, -38.0, -90.0)],     # the road west's way in, facing it
-           "paint": W5[1], "trees": [HEDGEROW(65)]},
+           "paint": W5[1] + [("Lane", 48.3, -7.5, 3.4, 79.0, GRAVEL)], "trees": [HEDGEROW(65)]},      # (the drives met Twelfth Street where they stood before)
     "w6": {"at": (-66, 81), "title": "Twelfth Street's last houses, south, Oxgate's west edge", "ground": PASTURE, "street": "e",
            "models": W6[0] + [("Shed", "shed", -10.0, -22.0, 6.0), ("ShedSouth", "shed", -4.0, 36.0, -4.0)], "paint": W6[1], "trees": [HEDGEROW(66)]},
     "w7": {"at": (-66, 82), "title": "A wet pocket gone to brush, Oxgate's west edge", "ground": PASTURE, "street": "e", "models": [], "paint": [],

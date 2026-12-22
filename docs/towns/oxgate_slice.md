@@ -130,7 +130,7 @@ The apartment buildings' stair halls are open; the homes above are shut. Mendez 
 
 The town stays up at 29 m and the river is 28 m below it. The park is cut out of the gorge's side: 80 m of flat ground by the water, 760 m long. Two roads run down to it, one each way from Main, so you can drive down one and up the other. A stair of 158 steps comes straight down beside the bridge. A lift goes from the bridge's pavement to the same place, for anyone who can't take the stair. There is a boat ramp, a river walk that steps round one of the bridge's piers, a bandshell and a picnic shelter. Two motorboats are tied to the dock, there to take. Lamps line the walk and the bridge, and 18 cars and 7 boat trailers can park on the landing. Water Street has a walk along the top with a rail, benches and the view.
 
-**Over the bridge** the road goes on to the farms, as it does now. Seven houses at the town's west edge stand today where Main's first two blocks go. They move across the river and stand along that road, with the town limit sign, before the first block of Main is built.
+**Over the bridge** the road goes on to the farms, as it does now. Seven houses stand along it, with the town limit sign. They stood where Main's first two blocks go, and were moved over to make room.
 
 ## What has to be made
 

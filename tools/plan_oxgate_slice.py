@@ -6,7 +6,7 @@ and the park. A plan: nothing in the game reads it.
     python tools/plan_oxgate_slice.py            the numbers and the checks (PLAN_SLICE: PASS or FAIL)
     python tools/plan_oxgate_slice.py --draw     and art/map/oxgate_slice_strip.png, _main_1..4.png, _map.png, _lots.png, _back.png, _court.png and _river.png
     python tools/plan_oxgate_slice.py --list     every front as a table, for docs/towns/oxgate_slice_fronts.md
-    --break=fit | twin | door | dark | idle | steep | stair | name | homes | floors | bay | hydrant | pier | pilot | lots | rail | track | access | court | back | street | train | pads | seen | standing | slant | landing | noon | rows | stacked | taken      made faults, each must FAIL
+    --break=fit | twin | door | dark | idle | steep | stair | name | homes | floors | bay | hydrant | pier | pilot | lots | rail | track | access | court | back | street | train | pads | seen | standing | slant | landing | noon | rows | stacked | taken | squat | twice      made faults, each must FAIL
 
 The fronts' widths are the kit's own models, so a row is built by standing them side by side. x east, z south, metres.
 """
@@ -114,12 +114,49 @@ if BREAK == "seen":
 # blocks go; they move over the river, along the road west, which becomes the town's ragged edge. Nothing else built is in the way.
 NOW = {"oxgate_edge_w3": "two bungalows and a cottage", "oxgate_edge_w4": "the house in frame", "oxgate_edge_w5": "a ranch house, a bungalow, a cottage, the town limit sign"}
 WEST_BANK = [(-8600, 7900, "oxgate_edge_w3"), (-8700, 7900, "oxgate_edge_w4"), (-8600, 8000, "oxgate_edge_w5")]
-if BREAK == "standing":
-    NOW.pop("oxgate_edge_w4")
-if BREAK == "stacked":                                      # all three put on one square (Codex, row 482: this passed)
-    WEST_BANK = [(-8600, 7900, q[2]) for q in WEST_BANK]
-if BREAK == "taken":                                        # one put on the hospital's square, which is built on
-    WEST_BANK[1] = (-6100, 7700, WEST_BANK[1][2])
+MAIN_BLOCKS = {"oxgate_main_1n": (-66, 79), "oxgate_main_1s": (-66, 80)}      # Main's own squares, as each is built (tools/make_oxgate_main.py)
+
+
+def west_bank(cells):
+    """Where the map has the seven houses: (moved whole or not at all, what it found). `cells` is [(square, block)].
+    Before the move each group stands once in Main's way and its new square is empty; after it, each stands once on
+    its own new square, alone, and nothing is left in Main's way but Main's own blocks."""
+    at = {}
+    for k, b in cells:
+        at.setdefault(k, []).append(b)
+    goal = {(x // 100, z // 100): b for x, z, b in WEST_BANK}
+    way = [(k, b) for k, bs in at.items() if -80 <= k[0] <= -66 and k[1] in (79, 80) for b in bs if MAIN_BLOCKS.get(b) != k]
+    there = {k: at.get(k, []) for k in goal}
+    count = {b: sum(bs.count(b) for bs in at.values()) for b in NOW}
+    if len(goal) != len(NOW) or sorted(goal.values()) != sorted(NOW):
+        return False, "two groups are given one square"
+    if any(n != 1 for n in count.values()):
+        return False, "not on the map once each: %s" % {b: n for b, n in count.items() if n != 1}
+    if sorted(b for _, b in way) == sorted(NOW) and not any(there.values()):
+        return True, "%d squares of houses still to move, each to an empty square of its own" % len(NOW)
+    if way:
+        return False, "still in Main's way: %s" % sorted(way)
+    wrong = {k: bs for k, bs in there.items() if bs != [goal[k]]}
+    return not wrong, "seven houses on three squares over the river, none left in Main's way" if not wrong else "wrong on %s" % wrong
+
+
+def built_cells():
+    """[(square, block)] of the map: its cells and its grid, with a made fault put in if one is asked for."""
+    g = MAP["grid"]
+    out = [(tuple(c["at"]), str(c.get("block", "")).split(":")[-1]) for c in MAP["cells"]]
+    out += [((g["origin"][0] + i, g["origin"][1] + j), g_ch) for j, row_ in enumerate(g["rows"]) for i, g_ch in enumerate(row_) if g_ch != "."]
+    put = lambda b, k: [(k if q[1] == b else q[0], q[1]) for q in out]
+    if BREAK == "standing":                                 # one group left where it was
+        out = put("oxgate_edge_w4", (-67, 79))
+    if BREAK == "stacked":                                  # two groups on one square
+        out = put("oxgate_edge_w5", (-86, 79))
+    if BREAK == "taken":                                    # something else on a new square as well
+        out.append(((-87, 79), "oxgate_clinic_a1"))
+    if BREAK == "squat":                                    # something else in Main's way
+        out.append(((-67, 80), "oxgate_clinic_a1"))
+    if BREAK == "twice":                                    # one group on the map twice
+        out.append(((-88, 79), "oxgate_edge_w3"))
+    return out
 # The freight train: an engine and ten cars. It comes up from the south, stops at the signal tower's red light with its cars across Main,
 # waits for the line ahead to clear, and goes on to the station. (length, how long it stands, the front's place on the line by z)
 TRAIN = (18.0 + 10 * 15.0, 75, 7872.0 if BREAK != "train" else 8020.0)
@@ -617,14 +654,9 @@ def main():
     ok("a way in to every lot on the strip", not ways_in, "%d driveways on the side streets, and four on the highway" % len(SIDE_WAYS) if not ways_in else "none into %s" % ways_in)
     missing = [q[0] for q in SEEN if not (tris(q[1])[0] or os.path.isfile(os.path.join(ROOT, "mods", "base", q[1])))]
     ok("what is seen from Main is a model we have", not missing, ", ".join(q[0] for q in SEEN) if not missing else "no model: " + ", ".join(missing))
-    under = [c["block"][5:] for c in MAP["cells"] if -8050 < c["at"][0] * 100 < -6550 and c["at"][1] in (79, 80) and "block" in c]
-    spots = [(x // 100, z // 100) for x, z, _ in WEST_BANK]
-    stacked = len(set(spots)) < len(spots)
-    g_ = MAP["grid"]
-    listed = {tuple(c["at"]) for c in MAP["cells"]} | {(g_["origin"][0] + i, g_["origin"][1] + j) for j, row_ in enumerate(g_["rows"]) for i, ch in enumerate(row_) if ch != "."}
-    full = [q for q in spots if q in listed]
-    ok("everything built there today has somewhere to go", sorted(under) == sorted(NOW) and sorted(q[2] for q in WEST_BANK) == sorted(under) and not stacked and not full and all(abs(land.at(x, z) - land.at(-8550, MAIN)) < 1.5 for x, z, _ in WEST_BANK),
-       "two on one square" if stacked else "already built on: %s" % full if full else "%d squares of houses move to the west bank, each to an empty square of its own" % len(under) if sorted(under) == sorted(NOW) else "nothing said of %s" % (set(under) - set(NOW)))
+    moved, said = west_bank(built_cells())
+    level = all(abs(land.at(x, z) - land.at(-8550, MAIN)) < 1.5 for x, z, _ in WEST_BANK)
+    ok("the houses in Main's way have gone over the river", moved and level, said if level or not moved else "a new square is off the road's level")
     crowd = busy(park)
     slow = max(crowd, key=lambda q: q[2])
     slant = slanted()

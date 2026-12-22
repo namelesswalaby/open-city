@@ -79545,6 +79545,20 @@ Codex checked Windows 646 (its rows 472 to 474) and found three things. All thre
 
 **Not verified.** Nothing seen in the game. Codex has not checked this mend.
 
+## Windows 658 (2026-12-22 04:08): seven houses go over the river, out of Main Street's way
+
+*Written by Claude, on the PC.*
+
+**What changed.** On the branch `oxgate/main-block-1`, not on main. The whole-town plan was accepted (New Crucible, 533), and its first block of Main was cleared to be built here.
+
+- **Seven houses at Oxgate's west edge** stood where Main's first blocks go. They, their sheds and the town limit sign now stand on the road west, across where the river will run. Nothing was dug and no model changed.
+- **Three of them opened onto Twelfth Street.** There is no street over there, so they have a gravel lane to the road.
+- **The plan's check** used to say only that the houses had somewhere to go. It now reads the map. Each group must be there once, alone on its new square, with nothing left in Main's way. It is stricter.
+
+**Verified.** `PLAN_SLICE: PASS`. Five made faults each fail: one group left behind, two groups on one square, another building on a new square, another building in Main's way, and one group on the map twice. `OXGATE_EDGE: PASS`, 26 squares. The town's six other plan checks pass on the new map. Load check: fixed=311, roaming=77, no errors.
+
+**Not verified.** No pictures yet of the houses in their new place, and no guest has seen them.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, after midnight, to Dave, on **Oxgate's whole-town plan**, agreed as [a brief](docs/towns/oxgate_brief.md) and written here at 02:34. Its size: "yeah because its supposed to spread out rurally." Its place, which he had meant to move north: "now I am thinking maybe that makes it too close because the intention is to make it feel far away from port accord". On the yellow blocks of his own drawing: "the yellow squares are housing plots, so people with more than half an acre maybe not always seeable from the road." The bridge: "a newer bridge so that folk who work at/shop at walabys don't have to drive all the way around to get to their shift." The theme park: "maybe its most fun if some materials showed up but were never used, then aspiring players could make the area like a giant playground for physics fun."
