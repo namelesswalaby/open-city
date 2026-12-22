@@ -79052,13 +79052,13 @@ Codex ran Windows 639's trial itself and voted for the river at 22 m with four r
 
 **What changed**
 
-- `tools/boat_slope.gd`: both copies must have been seen 50 m past both seams; both must really be at rest (0.05 m/s) before they are compared, not only waited for; every run with a guest now also replays a copy that never moved, which must be refused; and a run that timed out no longer prints a speed (it said 15,000 m/s). Its limits are otherwise the same, so the check is stricter.
+- `tools/boat_slope.gd`: both copies must have been seen 50 m past both seams; the host's copy must really be at rest (0.05 m/s) before the two are compared, not only waited for (this first said both; the guest sends its place and not its speed, so the guest's copy is not held to it: Codex, New Crucible row 423); every run with a guest now also replays a copy that never moved, which must be refused; and a run that timed out no longer prints a speed (it said 15,000 m/s). Its limits are otherwise the same, so the check is stricter.
 - `tools/boat_slope.gd.uid`, left out of Windows 639, went in on its own at 1c1d32b87.
 - `tools/plan_oxgate_river_views.py` and `art/map/oxgate_river_choice.png`: Main's bridge at downtown from the same place, with the river held at 22 m, in a gorge and in a valley. The ground is `tools/plan_oxgate_ground.py`'s at 6bc126518.
 
 **Verified**
 
-- `BOATSLOPE: PASS` with the host driving and with the guest driving. The copies were 0.06 and 0.08 m apart at rest, and the copy that never moved was refused in both.
+- `BOATSLOPE: PASS` with the host driving and with the guest driving. The copies were 0.06 and 0.08 m apart with the host's at rest, and the copy that never moved was refused in both.
 - `--slope-break=lip` fails, now on both copies' travel as well. `--slope-break=step` fails: tipped over and 5.1 m off the surface.
 - The picture was looked at. The first had the boat out of view in two of the three.
 
