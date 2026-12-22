@@ -1,0 +1,17 @@
+{
+  "about": "Noticing the player (item 780; core/notice.gd, run by mods/base/scripts/people.gd on the host; tools/oxgate_reactions.gd checks it). Only where a person stands on or beside one of the 'places' (block ids beginning with one of 'blocks', or within 'around' squares of one): for now Oxgate's crossroads strip and Gully's, nowhere else. A player's car with its horn sounding within 'honk_within' m: they turn and look at it for 'look_secs' s ('honked_at'). A player's car passing within 'drive_within' m at 'drive_speed' m/s or more: they step aside from its line for 'aside_secs' s ('driven_at'). A player on foot coming within 'walk_within' m: they turn and look at them ('walked_up'). Each is a thought of the same name in moods.json (its value, and the hours it is kept, with the player it was about), and a bark of the same name in mods/base/talk/barks.json. The same person reacts to the same thing from the same player again only after 'again_after' s. Somebody put out again with one of those thoughts still kept about a player, who sees that player within 'again_within' m, looks at them and says so ('noticed_again', its 'do' the thought): once a life, a player.",
+  "notice": {
+    "blocks": ["base:oxgate_strip_"],
+    "around": 1,
+    "every": 0.2,
+    "see_within": 30,
+    "honk_within": 18,
+    "drive_within": 6,
+    "drive_speed": 4,
+    "walk_within": 3,
+    "look_secs": 3,
+    "aside_secs": 1.2,
+    "again_after": 20,
+    "again_within": 14
+  }
+}

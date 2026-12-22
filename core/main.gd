@@ -518,6 +518,10 @@ func _ready() -> void:
 			var oxgate_folk: Node = load("res://tools/oxgate_folk.gd").new()
 			add_child(oxgate_folk)
 			oxgate_folk.run(self)
+		elif arg == "--oxgatereactions":  # check: Oxgate's crossroads people notice a horn, a car close by and the player walking up, and remember (tools/oxgate_reactions.gd; item 780), then quit
+			var oxgate_reactions: Node = load("res://tools/oxgate_reactions.gd").new()
+			add_child(oxgate_reactions)
+			oxgate_reactions.run(self)
 		elif arg == "--townday":         # development tool: Stanehollow's day lived by its people, homes, work, the quarry, the evening, the streets (tools/town_day.gd; pool P35), then quit
 			var town_day: Node = load("res://tools/town_day.gd").new()
 			add_child(town_day)

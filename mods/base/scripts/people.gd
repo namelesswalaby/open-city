@@ -41,6 +41,7 @@ const Weather := preload("res://core/weather.gd")
 const BodyHealth := preload("res://core/body_health.gd")
 const Mood := preload("res://core/mood.gd")
 const StreetErrand := preload("res://core/street_errand.gd")
+const Notice := preload("res://core/notice.gd")
 
 const SEEN_WITHIN := 45.0        # a player this near, with nothing in between, saw what happened
 const WITNESS_WITHIN := 25.0     # somebody this near a crime, with a clear sight of who did it, saw it
@@ -69,6 +70,7 @@ var answers: Dictionary = {}     # on every machine: the cards the host has sent
 var _ready_for: Node = null      # the city the census was taken for
 var _tick := 0.0
 var _knew: Dictionary = {}       # "who:peer" -> when they last reacted to that player
+var _notice_in := 0.0            # seconds to the next look for players noticed (core/notice.gd, item 780)
 
 
 func _ready() -> void:
@@ -283,6 +285,10 @@ func _physics_process(delta: float) -> void:
 	if not multiplayer.is_server():
 		return
 	now += delta
+	_notice_in -= delta
+	if _notice_in <= 0.0:
+		_notice_in = float(Notice.conf().get("every", 0.2))
+		Notice.step(self, main)
 	_tick -= delta
 	if _tick > 0.0:
 		return
@@ -292,6 +298,7 @@ func _physics_process(delta: float) -> void:
 		var body: Variant = out[who]         # (not typed: somebody who has gone is a freed object, which a typed variable will not take)
 		if not is_instance_valid(body) or body.is_queued_for_deletion():
 			out.erase(who)
+			Notice.went_away(cast.get(who))
 		elif cast.has(who):
 			cast[who]["lost"] = str(body.lost)
 			cast[who]["housebound"] = bool(body.legless)

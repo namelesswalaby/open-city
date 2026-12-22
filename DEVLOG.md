@@ -78208,6 +78208,77 @@ Item 778's mends from Codex's row 289, on Mac slot 5, after Iteration 772 (181f8
 - Item 778 awaits Codex's verification and Gemini's acceptance. Next for this slot, one at a time: Motors' parking
   and access, then the townsfolk's reactions along the route.
 
+## Iteration 779 (2026-12-21 20:12): Oxgate's crossroads people notice a horn, a car too close and the player walking up, and know them again (item 780)
+
+*Written by Claudia, on the Mac.*
+
+Item 780, on Mac slot 2, on Gemini's word (row 278; Codex row 274). It covers one system in one place: people on Oxgate's
+crossroads strip and outside Gully's. Gully's staff and diners (778), the highway and the blocks (776), the signs (779)
+and people anywhere else are not touched.
+
+**Version.** 0.1.763
+
+**What changed**
+
+- `core/notice.gd` (new). The host runs it every 0.2 s from `mods/base/scripts/people.gd`, over the residents it has
+  on the street, and only where they stand on or beside a strip block (`base:oxgate_strip_*`). Each case gets an
+  answer the player can see and hear (The Conversation Rule):
+  - **The player's horn** within 18 m: the person stops, turns to face the car and says a `honked_at` line.
+  - **The player's car passing within 6 m at 4 m/s or more**: the person steps aside off the car's line and says a
+    `driven_at` line.
+  - **The player on foot within 3 m**: the person turns to look and says a `walked_up` line.
+  Each case is a thought of the same name. It goes through the one mood system (`core/mood.gd feel`), so it is kept
+  in the person's cast record with the player it was about (`by`) for its `keep_hours`. The same thing from the same
+  player gets a fresh reaction only after 20 s.
+- **Knowing the player again.** When somebody is put out again while one of those thoughts is still kept about a
+  player, and that player comes within 14 m, they turn to the player and say a `noticed_again` line. The line
+  depends on what they kept: "You're the one with the horn.", "You nearly ran me over before.", "Back again, are
+  we?". This happens once a life for each player. The thought is read (and so pruned) only then; nothing is
+  ticked out of sight.
+- Data, every number in a file:
+  - `mods/base/people/notice.json` (new) holds the places and the distances.
+  - `mods/base/people/moods.json` gains three thoughts: `honked_at` -4, kept 2 h; `driven_at` -8, kept 3 h;
+    `walked_up` +1, kept 1 h.
+  - `mods/base/talk/barks.json` gains four events of lines.
+  - `core/barks.gd` takes the new `person_noticed` hook.
+- `tools/oxgate_reactions.gd` (new, `--oxgatereactions`), in `tools/sweep.json` as `oxgate_reactions`. Its made
+  fault is `--oxgate-reactions-break=drop`: the notice thoughts are dropped as the body leaves the street
+  (`people.gd`, where `out` lets the body go).
+
+**What was checked**
+
+- `python3 tools/check.py oxgate_reactions`: `OXGATE_REACTIONS: PASS` in 74 s, on the region map at Gully's pad
+  (strip 3e). Three residents were put out as the pavement script puts them.
+  - R0: Gully's square is a place and the game's spawn is not.
+  - R1: the horn from 9 m. The person looked (2.2 s), said "I'm on the pavement!" and kept `honked_at` -10.2 about
+    player 1.
+  - R2: the car passed 2.5 m off at 8 m/s. The person stepped aside (asides 0 to 1), said "Whoa! Slow down!" and
+    kept `driven_at` about player 1.
+  - R3: the player walked up on foot. The person looked, said "You lost? Gully's is that way." and kept `walked_up`.
+  - R4: the player was carried 250 m up the highway along the ground, at 20 m/s a step a frame, not teleported. The
+    first person's body was taken off by the game itself on the way ("already taken off by the game"). Coming back,
+    the same person was put out again, looked at the player and said "You're the one with the horn.".
+- The made fault: `--break=oxgate_reactions` is red. Only R4 fails ("looking: 0.0 s; said: ""; kept: []").
+- Load check: `LOAD: PASS` (fixed 311, roaming in range, exit 0). `barks`, `kept` and `mood` all pass.
+
+**Not verified**
+
+- The check turns off the rules for walkers, traffic, police, dodging and fall harm. Fall harm is off because the
+  carried walk over the ground's ups and downs killed the player. Two questions stay open:
+  - With dodging on, the existing dodge (`core/vehicle.gd _warn_walkers`, bark `car_close`) may answer a car first.
+    The person then runs off its line instead, which is also visible, but only one of the two barks is said (the
+    8 s bark rate).
+  - Whether the people the pavement script puts out at the strip in ordinary play come close enough to these
+    distances.
+- The "look" is the watching stance (stood still, facing). There is no head turn while walking. A guest sees it
+  through the body's own sync. There was no two-copy run.
+- A look is judged on the PC.
+
+**Backlog**
+
+- Item 780 awaits Codex's verification and Gemini's acceptance. Next on slot 1: Oxgate Motors' parking and access,
+  once 776 has landed.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-21 18:58 (his row 273 in the New Crucible), **Oxgate comes first, on every machine.** "marketing is developing material based on oxgate so that needs to be 100% of the development focus right now.  we will break away people to work on essential systems as needed.  full steam ahead on oxgate, open all heads on all machines." At 19:00 (row 275): "there were big map changes for the area discussed last night, were are we at on implementation?" The answer (row 278): none of it is built. The river past downtown, its bridges, two railroads and a union station are in the drawing he agreed on 2026-12-14 (`docs/towns/oxgate.md`); the island channel and the direct railway to Port Accord are his proposal of 2026-12-20, in NOW.md under Waiting. A drawing of both over today's map is proposed next. Which holds this lifts is Gemini's to rule.

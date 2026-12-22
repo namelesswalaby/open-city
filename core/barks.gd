@@ -10,6 +10,7 @@ extends Node
 ##     npc_watching    person_fights, when the fight they stopped to watch is a person's (`by` 0)
 ##     npc_break       break, a bad day begun (moods.json; `do` is the break: sulk, cry, smash...) (item 609)
 ##     person_knew     knew_you, somebody with a grudge knows the player again (`do`: fight or run) (item 617)
+##     person_noticed  honked_at, driven_at, walked_up, and noticed_again (`do`: the thought kept) (core/notice.gd, item 780)
 ## and once a second it looks for two residents who know each other (core/people.gd knows) within
 ## "greet_within" of each other, near a player: one greets the other by name ("greeting").
 ## gun_seen's lines wait in the data: nobody is told gun_seen yet (docs/people.md section 4).
@@ -62,6 +63,7 @@ func setup(m: Node) -> void:
 	Hooks.on("npc_watching", func(i): if int(i.get("by", 0)) == 0: offer(i.get("entity"), "person_fights"))
 	Hooks.on("npc_break", func(i): if not break_nobreak: offer(i.get("entity"), "break", str(i.get("do", ""))))
 	Hooks.on("person_knew", func(i): if not break_noknew: offer(i.get("entity"), "knew_you", str(i.get("do", ""))))
+	Hooks.on("person_noticed", func(i): offer(i.get("entity"), str(i.get("event", "")), str(i.get("do", ""))))
 
 
 func _read() -> void:

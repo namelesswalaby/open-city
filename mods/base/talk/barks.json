@@ -93,6 +93,29 @@
       {"text": "See you at home, {other}.", "knows": "household"},
       {"text": "Hiya, {other}. Lovely weather.", "weather": ["drizzle", "rain", "storm"]},
       {"text": "Back to the grind, {other}?", "knows": "workmate", "hours": [6, 10]}
+    ],
+    "honked_at": [
+      {"text": "Yeah, I heard you."},
+      {"text": "I'm on the pavement!", "temper_from": 0.45},
+      {"text": "What? What did I do?", "nerve_below": 0.45}
+    ],
+    "driven_at": [
+      {"text": "Whoa! Slow down!"},
+      {"text": "This is a footpath, mate!", "temper_from": 0.45},
+      {"text": "Nearly had my toes.", "nerve_below": 0.5}
+    ],
+    "walked_up": [
+      {"text": "Can I help you?"},
+      {"text": "You lost? Gully's is that way."},
+      {"text": "Bit close, aren't you?", "temper_from": 0.5}
+    ],
+    "noticed_again": [
+      {"text": "You're the one with the horn.", "do": "honked_at"},
+      {"text": "Oh, it's you. The horn.", "do": "honked_at"},
+      {"text": "You nearly ran me over before.", "do": "driven_at"},
+      {"text": "Keep that car off the path this time.", "do": "driven_at", "temper_from": 0.4},
+      {"text": "You again? Still lost?", "do": "walked_up"},
+      {"text": "Back again, are we?", "do": "walked_up"}
     ]
   }
 }

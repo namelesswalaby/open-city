@@ -319,6 +319,7 @@
     {"name": "megacorp_jobs_region", "args": ["--host", "--megacorpjobs", "--map=base:region"], "pass": "^MEGACORPJOBS: PASS", "fail": "MEGACORPJOBS: FAIL|ERROR|Parse Error", "exit0": true, "secs": 240, "weight": 1, "break": ["--megacorpjobs-break=nojobs"]},
     {"name": "town_day", "args": ["--host", "--townday", "--map=base:region"], "pass": "^TOWNDAY: PASS", "fail": "ERROR|Parse Error", "exit0": true, "secs": 180, "weight": 1, "break": ["--townday-break=homeless"]},
     {"name": "oxgate_folk", "args": ["--host", "--oxgatefolk", "--map=base:region"], "pass": "^OXGATEFOLK: PASS", "fail": "OXGATEFOLK: FAIL|ERROR|Parse Error", "exit0": true, "secs": 180, "weight": 1, "break": ["--oxgatefolk-break=plain"]},
+    {"name": "oxgate_reactions", "args": ["--host", "--oxgatereactions", "--map=base:region"], "pass": "^OXGATE_REACTIONS: PASS", "fail": "OXGATE_REACTIONS: FAIL|SCRIPT ERROR|ERROR|Parse Error", "exit0": true, "secs": 240, "weight": 1, "break": ["--oxgate-reactions-break=drop"]},
     {"name": "quarry_gate", "args": ["--host", "--quarrygate"], "pass": "^QUARRY: PASS", "secs": 90, "weight": 1, "break": ["--quarry-nofence"]},
     {"name": "quarry_crusher", "args": ["--host", "--quarrycrusher"], "pass": "^QUARRY: PASS", "secs": 90, "weight": 1, "break": ["--quarry-fat"]},
     {"name": "quarry_yard", "args": ["--host", "--quarryyard"], "pass": "^QUARRY: PASS", "secs": 90, "weight": 1, "break": ["--quarry-fat"]},
