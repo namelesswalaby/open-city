@@ -49,7 +49,7 @@ func _floor(p: Vector3) -> float:
 
 ## In at a door from a step outside it: "" or what is wrong.
 ## (`side`: the door is in a wall that faces along x, not z.)
-func _goes_in(node: Node3D, at: Vector2, side := false) -> String:
+func _goes_in(node: Node3D, at: Vector2, side := false, steps := 41) -> String:
 	var body := CapsuleShape3D.new()
 	body.radius = 0.3
 	body.height = 1.4                        # (from a step's height up to 1.7 m)
@@ -57,7 +57,7 @@ func _goes_in(node: Node3D, at: Vector2, side := false) -> String:
 	q.shape = body
 	q.collision_mask = 1
 	var last := -INF
-	for i in 41:
+	for i in steps:
 		var p: Vector3 = node.global_transform * (Vector3(at.x - signf(at.x) * i * 0.05, 0.0, at.y) if side else Vector3(at.x, 0.0, at.y - signf(at.y) * i * 0.05))
 		p.y = last if last > -INF else node.global_position.y
 		var y := _floor(p)

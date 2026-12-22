@@ -1,0 +1,14 @@
+{"size": [1024, 448], "pieces": [
+{"name": "pool wall", "rect": [8, 312, 1000, 87], "wrap": false, "metres": [14.7, 1.28]},
+{"name": "pool rim", "rect": [928, 8, 64, 64], "wrap": false, "metres": [1.0, 1.0]},
+{"name": "water", "rect": [8, 8, 288, 288], "wrap": false, "metres": [4.36, 4.36]},
+{"name": "float", "rect": [624, 8, 51, 108], "wrap": false, "metres": [0.8, 1.7]},
+{"name": "deck boards", "rect": [312, 8, 194, 151], "wrap": false, "metres": [2.7, 2.1]},
+{"name": "deck skirt", "rect": [312, 176, 243, 42], "wrap": false, "metres": [2.7, 0.47]},
+{"name": "chair back", "rect": [848, 88, 62, 58], "wrap": false, "metres": [0.56, 0.52]},
+{"name": "chair", "rect": [768, 8, 64, 64], "wrap": false, "metres": [1.0, 1.0]},
+{"name": "parcel box", "rect": [528, 8, 77, 91], "wrap": false, "metres": [0.64, 0.76]},
+{"name": "ladder", "rect": [848, 8, 64, 64], "wrap": false, "metres": [1.0, 1.0]},
+{"name": "pump", "rect": [696, 8, 55, 68], "wrap": false, "metres": [0.55, 0.68]},
+{"name": "towel", "rect": [768, 88, 60, 90], "wrap": false, "metres": [0.6, 0.9]}
+]}

@@ -1,0 +1,23 @@
+{"size": [512, 512], "pieces": [
+{"name": "rear block wall", "rect": [8, 216, 256, 76], "wrap": false, "metres": [8.0, 2.38]},
+{"name": "dugout inner back wall", "rect": [8, 312, 240, 76], "wrap": false, "metres": [7.56, 2.4]},
+{"name": "side block wall", "rect": [72, 8, 92, 92], "wrap": false, "metres": [2.8, 2.86]},
+{"name": "green gear closet wall", "rect": [216, 112, 84, 82], "wrap": false, "metres": [2.5, 2.46]},
+{"name": "corrugated green roof", "rect": [216, 8, 200, 84], "wrap": false, "metres": [8.26, 3.3]},
+{"name": "roof underside", "rect": [280, 296, 80, 64], "wrap": false, "metres": [3.2, 2.6]},
+{"name": "dugout concrete floor", "rect": [280, 216, 200, 58], "wrap": false, "metres": [10.1, 2.86]},
+{"name": "yellow foul-ball pad", "rect": [168, 416, 144, 16], "wrap": false, "metres": [4.72, 0.24]},
+{"name": "blank team sign", "rect": [8, 408, 144, 20], "wrap": false, "metres": [3.4, 0.3]},
+{"name": "cedar team bench", "rect": [264, 376, 160, 18], "wrap": false, "metres": [6.24, 0.38]},
+{"name": "orange water cooler", "rect": [376, 296, 28, 36], "wrap": false, "metres": [0.44, 0.58]},
+{"name": "lime chalk bag", "rect": [440, 296, 36, 20], "wrap": false, "metres": [0.58, 0.24]},
+{"name": "gear closet door", "rect": [8, 8, 44, 100], "wrap": false, "metres": [0.82, 2.02]},
+{"name": "galvanized pipe", "rect": [184, 8, 14, 96], "wrap": false, "metres": [0.26, 2.84]},
+{"name": "chain-link wire", "rect": [328, 416, 48, 8], "wrap": false, "metres": [1.1, 0.08]},
+{"name": "plain concrete", "rect": [440, 336, 14, 14], "wrap": false, "metres": [0.5, 0.5]},
+{"name": "plain wood dark", "rect": [472, 336, 14, 14], "wrap": false, "metres": [0.5, 0.5]},
+{"name": "plain helmet blue", "rect": [440, 368, 14, 14], "wrap": false, "metres": [0.5, 0.5]},
+{"name": "plain lid white", "rect": [472, 368, 14, 14], "wrap": false, "metres": [0.5, 0.5]},
+{"name": "plain trim green", "rect": [440, 400, 14, 14], "wrap": false, "metres": [0.5, 0.5]},
+{"name": "plain cedar", "rect": [472, 400, 14, 14], "wrap": false, "metres": [0.5, 0.5]}
+]}

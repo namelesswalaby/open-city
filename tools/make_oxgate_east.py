@@ -49,8 +49,8 @@ BAYS = {"kit_bay_rows_painted": (24, 32.4, 10.8), "kit_bay_rows_6_painted": (12,
 SCHOOL = (-4850.0, 8900.0)  # where the school's lane meets the mile road, which is a town street from the place before it to the place after: SCHOOL_ARM each way
 SCHOOL_ARM = 50.0
 LANE_MID, LANE_END = -18.0, 31.0       # the lane in the school's square: a place of its own just before the buses stop (marker_posts), and its end, where the car park goes on
-# what stands in the open and has no painted model yet, named here once: a painted one goes in by its name
-BACKSTOP, DUGOUT, STAND, SCORES, SWINGS, SHELTER = "oxgate_ballfield_backstop", "oxgate_ballfield_dugout", "oxgate_ballfield_bleachers", "oxgate_ballfield_scoreboard", "oxgate_playground_painted", "kit_park_shelter_painted"
+# what stands in the open, named here once
+BACKSTOP, DUGOUT, STAND, SCORES, SWINGS, SHELTER = "oxgate_ballfield_backstop_painted", "oxgate_ballfield_dugout_painted", "oxgate_ballfield_bleachers_painted", "oxgate_ballfield_scoreboard_painted", "oxgate_playground_painted", "kit_park_shelter_painted"
 DIRT, CHALK, COURT = "Color(0.55, 0.4, 0.27, 1)", "Color(0.9, 0.89, 0.85, 1)", "Color(0.31, 0.32, 0.33, 1)"
 D, H, S = "kit_bay_rows_painted", "kit_bay_rows_6_painted", "kit_bay_row_single_12_painted"
 SEDAN, PICKUP = "base:sedan", "base:pickup"
@@ -86,11 +86,11 @@ PLACES = {
     "shops": {"at": (-57, 79), "title": "The Post Street shops, Oxgate", "need": 28,
         "models": [("Shops", "oxgate_post_street_shops", -11.0, 14.0, 0)],
         "doors": {"Shops": [(0.0, 9.0), (3.3, 9.0), (-13.2, 9.0), (-4.4, 9.0), (12.0, 9.0), (0.1, -8.6), (-6.5, -8.6), (-16.5, -8.6)]},
-        "drive": [("Lot", -42.0, -33.0, 25.0, -5.5), ("Way", 18.0, -5.5, 25.0, ROAD)],
-        "walk": [("Front", -35.0, 23.6, 18.0, 27.0), ("ToMain", -20.0, 27.0, -17.0, 43.0), ("Behind", -35.0, -5.5, 18.0, 3.6)],
+        "drive": [("Lot", -38.5, -33.0, 25.0, -5.5), ("Way", 18.0, -5.5, 25.0, ROAD)],
+        "walk": [("Front", -35.0, 23.6, 18.0, 27.0), ("ToMain", -20.0, 27.0, -17.0, 43.0), ("Behind", -35.0, -5.5, 18.0, 3.6), ("PostStreet", -43.0, -50.0, -39.0, 44.5)],
         "bays": [(D, -20.0, -20.0), (H, 6.0, -20.0)],
         "cars": [(PICKUP, -29.5, -17.3, 180, "0.62, 0.6, 0.55"), (SEDAN, -10.6, -22.7, 0, "0.2, 0.32, 0.36"), (SEDAN, 3.3, -17.3, 0, "0.5, 0.14, 0.1")],
-        "trees": [(OAK, 4, (30, -30, 46, 38), 11.0), (POPLAR, 2, (-46, 8, -38, 36), 9.0)]},
+        "trees": [(OAK, 4, (30, -30, 46, 38), 11.0), (POPLAR, 2, (-30, -46, 14, -36), 9.0)]},
     "wash": {"at": (-54, 79), "title": "The laundromat and the bar beside it, Main Street East, Oxgate", "need": 34,
         "models": [("Laundromat", "kit_laundromat_front_painted", -37.0, 16.0, 0), ("Bar", "oxgate_main_bar", -27.2, 17.0, 0)],
         "doors": {"Laundromat": [(-1.65, 6.2)], "Bar": [(-3.7, 5.8), (-1.25, -7.6)]},
@@ -106,7 +106,7 @@ PLACES = {
         "walk": [("Path", -13.6, -43.0, -10.4, -28.4), ("Across", -10.4, -32.0, 18.8, -29.0), ("HallFront", 15.8, -29.0, 18.8, -11.6), ("Down", 6.0, -29.0, 9.0, 13.0), ("HallBack", 9.0, 4.6, 20.0, 7.4)],
         "bays": [(D, -23.0, 24.9), (H, 10.0, 24.9), (S, -23.0, 40.3)],
         "cars": [(SEDAN, -13.6, 22.2, 180, "0.3, 0.3, 0.33"), (PICKUP, 7.3, 22.2, 0, "0.56, 0.5, 0.4")],
-        "trees": [(OAK, 7, (-46, -36, -22, 8), 9.0), (OAK, 2, (22, -40, 32, -22), 8.0)]},
+        "trees": [(OAK, 7, (-41, -36, -22, 8), 8.0), (OAK, 2, (22, -40, 32, -22), 8.0)]},
     "garden": {"at": (-41, 80), "title": "The garden centre and feed store, Oxgate", "need": 40,
         "models": [("Store", "oxgate_garden_centre", -14.0, -13.0, 180)], "doors": {"Store": [(-8.0, 11.4), (9.7, 10.8), (2.2, -11.2)]},
         "drive": [("Lot", 5.5, -36.0, 47.0, 7.0), ("Way", 6.0, -ROAD, 12.5, -36.0)],
