@@ -34,7 +34,8 @@ extends Node
 ##      (--jshape-break-through: nothing is through: FAIL)
 ##   8. on the real map: every junction of three arms or more has a record, with no fault in
 ##      2 to 5; and N11's count, the pairs whose grounds come within 4 m, printed
-## Ends with JSHAPE: PASS or JSHAPE: FAIL (n).
+## Ends with JSHAPE: PASS or JSHAPE: FAIL (n), and exits 0 only on a PASS: all eight verdicts said, none a FAIL
+## (--jshape-break-verdict: the seventh is worked out and not said, as a check cut short would leave it: FAIL, exit 1).
 
 const Ways := preload("res://core/ways.gd")
 const Junctions := preload("res://core/junctions.gd")
@@ -71,8 +72,9 @@ func run(m: Node) -> void:
 	print("JSHAPE host digest %s; guest %s (after %.1f s)" % [mine, guest_digest if guest_digest != "" else "none", waited])
 	_say(guest_digest != "" and guest_digest == mine, "6. the same on every machine: %d records hashed, host %s, guest %s" % [real.records.size(), mine.left(12), guest_digest.left(12) if guest_digest != "" else "(no guest reported)"])
 	print("JSHAPE took %.1f s" % ((Time.get_ticks_msec() - began) / 1000.0))
-	print("JSHAPE: PASS (%d verdicts)" % said if failed == 0 and said == VERDICTS else "JSHAPE: FAIL (%d of %d verdicts)" % [failed + (VERDICTS - said), VERDICTS])
-	get_tree().quit(0 if failed == 0 else 1)
+	var passed := failed == 0 and said == VERDICTS
+	print("JSHAPE: PASS (%d verdicts)" % said if passed else "JSHAPE: FAIL (%d of %d verdicts)" % [failed + (VERDICTS - said), VERDICTS])
+	get_tree().quit(0 if passed else 1)
 
 
 func _junctions(city) -> RefCounted:
@@ -88,6 +90,8 @@ func _junctions(city) -> RefCounted:
 
 
 func _say(ok: bool, what: String) -> void:
+	if args.has("--jshape-break-verdict") and what.begins_with("7."):
+		return
 	said += 1
 	if not ok:
 		failed += 1
@@ -546,6 +550,7 @@ class Stub extends Node:
 	var _ranks: Dictionary = {}
 	var signals: Dictionary = {}
 	var ways: RefCounted
+	var districts = null             # (city.districts: none here, so a way wears its kind's own look: core/ways.gd look_name_at)
 	const ROAD_HALF := 7.0           # (city.ROAD_HALF)
 	const LOT := 39.0                # (city.LOT)
 

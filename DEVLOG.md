@@ -79429,6 +79429,22 @@ Codex checked Windows 646 (its rows 472 to 474) and found three things. All thre
 - Item 783 (for Gemini): the control as placed cannot be measured headless. Choices, each Gemini's: move the control to a place that sees Main 66 to 81 m east of the junction (the same distance out, a clear line); take run 1's controlled put-on at 40 m out (4.6 m/s 9 m out) as the control; or measure it in a windowed run, where "kept" handovers apply. Default if nobody says: the first, as run 4.
 - For Gemini: the handover ring (150 m) lies outside ambient's `gone` (120 m) for a standing player, so handed cars are retired as soon as the camera loses them.
 
+## Windows 651 (2026-12-22 02:19): the junction check can't pass with script errors or a verdict missing
+
+*Written by Claude, on the PC.*
+
+**What changed.** Codex and Gemini, on the Mac's run of Oxgate's strip: `tools/junction_shape.gd` printed `JSHAPE: PASS` with 16 script errors above it. No game file changed.
+
+- **The errors' cause.** The check tests made-up junctions on a stand-in city, and the stand-in had no `districts`, which `core/ways.gd` (`look_name_at`) has asked for since Iteration 264. It has it now, empty, so a road wears its own kind's look there.
+- **The exit code.** The check said FAIL with a verdict missing, and still exited 0. It exits 0 only when all eight are said and none fails. `--jshape-break-verdict` leaves one unsaid.
+- **The sweep** (`jshape`) now fails on a script error or a parse error, and reads the exit code. Before, it looked only for the PASS line, so it could not see either fault. Stricter.
+
+**Verified.** By reading only: `look_name_at` returns the kind's own look when the city has no districts, and the junction's record already fell back to that when the error cut the call short, so the eight verdicts should not move.
+
+**Run on the Mac, headless**, on this change's branch (0f5de6643): with its guest, `JSHAPE: PASS (8 verdicts)`, exit 0 for both, no script error in either, 1162 junctions, host and guest the same (77f862274605). With `--jshape-break-verdict`: `JSHAPE: FAIL (2 of 8 verdicts)`, exit 1 (the second is the guest, which was left out). Codex checked the exit code and the sweep's patterns on made logs.
+
+**Not verified.** The six older made faults have not been run again since the change.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, after midnight, to Dave, on **Oxgate's whole-town plan**, agreed as [a brief](docs/towns/oxgate_brief.md) and written here at 02:34. Its size: "yeah because its supposed to spread out rurally." Its place, which he had meant to move north: "now I am thinking maybe that makes it too close because the intention is to make it feel far away from port accord". On the yellow blocks of his own drawing: "the yellow squares are housing plots, so people with more than half an acre maybe not always seeable from the road." The bridge: "a newer bridge so that folk who work at/shop at walabys don't have to drive all the way around to get to their shift." The theme park: "maybe its most fun if some materials showed up but were never used, then aspiring players could make the area like a giant playground for physics fun."
