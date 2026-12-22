@@ -1,0 +1,35 @@
+{
+  "bytes": 504392,
+  "triangles_drawn": 918,
+  "surfaces_drawn": 3,
+  "triangles_solid": 1468,
+  "vertices_drawn": 1872,
+  "images": [
+    {
+      "size": [
+        1024,
+        1536
+      ],
+      "png_bytes": 340018,
+      "video_memory_rgba8_kb": 8192,
+      "video_memory_bc1_kb": 1024
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_dump_painted",
+  "file": "mods/base/models/oxgate_dump_painted.glb",
+  "blender": "5.3.0",
+  "notes": "Painted Oxgate Municipal Transfer & Brush Yard (`oxgate_dump_painted`), in the family of `oxgate_scrapyard_painted`: 108 x 68 m yard sheet, swung-open movable iron pipe gate (`gate` + `gate-colonly`), flush platform truck scale, walkable green corrugated-tin gate shack (`inside`), drivable earth ramp and 1.50 m tipping deck over four hollow roll-off bins, three covered concrete transfer hoppers, U-shaped earth berm around the brush pit, and elevated emergency sand hopper. Same solid shape as oxgate_dump."
+}
