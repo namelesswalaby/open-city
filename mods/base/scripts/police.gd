@@ -610,9 +610,16 @@ func _routed(info: Dictionary) -> void:
 	var peer := int(info.get("by", 0))
 	if bool(info.get("calls", false)) and peer > 0 and _now() - float(_backup_at.get(peer, -INF)) >= float(response.get("backup_every", 15.0)):
 		_backup_at[peer] = _now()
-		var level := raise_rungs(peer, 1, 0, "")
-		stats["backup_calls"] = int(stats.get("backup_calls", 0)) + 1
-		Hooks.emit("officer_called_backup", {"entity": o, "by": peer, "level": level})
+		_call_backup.call_deferred(o, peer)
+
+
+## The routed officer's radio call, once the blow that routed them is on the player's sheet (item 656,
+## run 2: called at once, the rung was laid under the crime's own heat, which then rose past it, and
+## the call added nothing the player could see).
+func _call_backup(o: Node3D, peer: int) -> void:
+	var level := raise_rungs(peer, 1, 0, "")
+	stats["backup_calls"] = int(stats.get("backup_calls", 0)) + 1
+	Hooks.emit("officer_called_backup", {"entity": o if is_instance_valid(o) else null, "by": peer, "level": level})
 
 
 ## A player the police no longer want: their heat, an officer's hold on them and whether

@@ -54,7 +54,14 @@ func run(m: Node) -> void:
 			odd += 1
 	_say(mates > 50 and mates < 160 and odd == 0, "personal ties among officers: %d of 600 know officer 1 (one watch in six), both ways alike (%d differ)" % [mates, odd])
 
+	# 0b. the control: the same crime with nobody seeing it (the made fault on for this part only), so
+	# what the crime alone does to wanted is known and the backup call's rung can be told from it
+	var crime_rise := await _crime_only(peer)
+	_say(crime_rise >= 0, "the control: the crime alone moves wanted %d rung(s), nobody routs" % crime_rise)
+
 	# 1. in a fight at their car, the player blows one of them apart
+	me.global_position = _on(Vector3(0, 0, 8), 1.0)
+	await _wait(0.2)
 	var car: Node3D = main.spawn_entity({"id": "base:police_car", "xform": Transform3D(Basis(), _on(Vector3(0, 0, -10), 0.8)), "transient": true})
 	await _wait(0.3)
 	if car is RigidBody3D:
@@ -67,9 +74,11 @@ func run(m: Node) -> void:
 	var ties := [a.tie_with(b), a.tie_with(v), v.tie_with(b)]
 	_say(not ties.has(""), "two officers always know each other: %s (before item 656: People.knows gave \"\" to every officer)" % [ties])
 	_say(a.tie_with(p) == "", "a passer-by is not one of theirs (%s)" % a.tie_with(p))
+	_say(c.tie_with(v) == "" and v.tie_with(c) == "", "an android is nobody's partner and has none (%s, %s)" % [c.tie_with(v), v.tie_with(c)])
 	var unit := {"node": car, "target": peer, "row": {}, "crew_in": 0, "crew": [v, a, b, c], "stuck": 0.0, "reverse": 0.0, "idle": 0.0,
 		"path": PackedVector3Array(), "fire": 1.0, "born": Time.get_ticks_msec() / 1000.0, "met": false, "roadblock": true}
 	if cops != null:
+		cops.raise_rungs(peer, 1, 0, "")      # (wanted already, as the control was: a unit after nobody wanted is calmed by the police's round)
 		cops.units.append(unit)
 	for o in [v, a, b, c]:
 		o.set_meta("police_unit", true)
@@ -92,7 +101,10 @@ func run(m: Node) -> void:
 	var haven_ok: bool = a._haven != null and Vector2((a._haven as Vector3).x - cover.x, (a._haven as Vector3).z - cover.z).length() < 0.6
 	_say(cops != null and haven_ok and int(cops.stats.get("to_cover", 0)) >= 1, "the routed one makes for cover behind the car (%s)" % [str(a._haven)])
 	var level1: int = cops.level_of(peer) if cops != null else 0
-	_say(called.size() == 1 and level1 > level0, "and calls for backup: one call, wanted %d -> %d" % [level0, level1])
+	var caller: Node3D = called[0].get("entity") if called.size() == 1 else null
+	var target: int = int(called[0].get("by", 0)) if called.size() == 1 else 0
+	_say(called.size() == 1 and caller == a and target == peer and level1 - level0 == crime_rise + 1,
+		"and the routed one calls for backup about the player: %d call(s), from the shaky one %s, about player %d (want %d), wanted %d -> %d, the crime alone %d plus one rung" % [called.size(), caller == a, target, peer, level0, level1, crime_rise])
 	a.go_after(peer, 5.0)
 	_say(a.angry <= 0.0, "an order to go after the player does not send the routed one back in (anger %.1f)" % a.angry)
 	await _wait(1.6)
@@ -136,8 +148,68 @@ func run(m: Node) -> void:
 	for o in [w, s]:
 		o.calm()
 	await _clear([v3, w, s])
+
+	# 4. two departments: a county deputy beside a city officer who is blown apart (run 2, Codex row
+	# 846: before, only the same force counted, and 18 of the 25 pairs of roles got no check at all)
+	me.global_position = _on(Vector3(0, 0, 68), 1.0)
+	var v4: Node3D = await _someone("base:officer", Vector3(0, 0, 60), {"pick": 65631, "nerve": 0.9})
+	var d4: Node3D = await _someone("base:county_deputy", Vector3(-3, 0, 58), {"pick": 65632, "nerve": 0.35})
+	_say(d4.tie_with(v4) == "force" and v4.tie_with(d4) == "force", "a deputy and a city officer share the badge (%s, %s)" % [d4.tie_with(v4), v4.tie_with(d4)])
+	d4.hold_fire = true
+	d4.go_after(peer, 30.0)
+	await _wait(0.3)
+	var at4: Vector3 = v4.global_position + Vector3.UP * 1.0
+	v4.hurt(60.0, peer, {"at": at4, "pulp": at4})
+	await _wait(0.1)
+	_say(d4.maimed_answer == "rout" and d4.angry <= 0.0 and d4.routed(), "the shaky deputy, in the fight, routs at the city officer maimed (%s, anger %.1f)" % [_a(d4), d4.angry])
+	d4.calm()
+	await _clear([v4, d4])
 	print("COPSPANIC: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
 	main.quit_quietly()
+
+
+## The control for the backup call (run 2, Codex row 846): the same car, the same crew of a victim and a
+## shaky officer in the fight, the same blow, but nobody sees a partner maimed (Reactions.break_maimed on
+## for this part only). Returns how many rungs the crime alone raised wanted, -1 when the control did
+## not hold (somebody routed or called); the player's heat is then wiped for the real part.
+func _crime_only(peer: int) -> int:
+	if cops == null:
+		return -1
+	me.global_position = _on(Vector3(0, 0, -52), 1.0)
+	var car: Node3D = main.spawn_entity({"id": "base:police_car", "xform": Transform3D(Basis(), _on(Vector3(0, 0, -70), 0.8)), "transient": true})
+	await _wait(0.3)
+	if car is RigidBody3D:
+		car.freeze = true
+	var v: Node3D = await _someone("base:officer", Vector3(0, 0, -60), {"pick": 65601, "nerve": 0.9})
+	var a: Node3D = await _someone("base:officer", Vector3(-3, 0, -62), {"pick": 65602, "nerve": 0.3})
+	var unit := {"node": car, "target": peer, "row": {}, "crew_in": 0, "crew": [v, a], "stuck": 0.0, "reverse": 0.0, "idle": 0.0,
+		"path": PackedVector3Array(), "fire": 1.0, "born": Time.get_ticks_msec() / 1000.0, "met": false, "roadblock": true}
+	cops.raise_rungs(peer, 1, 0, "")
+	cops.units.append(unit)
+	for o in [v, a]:
+		o.set_meta("police_unit", true)
+		o.hold_fire = true
+		o.go_after(peer, 30.0)
+	var calls := [0]
+	var count := func(_i): calls[0] += 1
+	Hooks.on("officer_called_backup", count)
+	var was := Reactions.break_maimed
+	Reactions.break_maimed = true
+	var before: int = cops.level_of(peer)
+	await _wait(0.4)
+	var at: Vector3 = v.global_position + Vector3.UP * 1.0
+	v.hurt(60.0, peer, {"at": at, "pulp": at})
+	await _wait(0.1)
+	var rise: int = cops.level_of(peer) - before
+	Reactions.break_maimed = was
+	var held: bool = a.maimed_answer == "" and calls[0] == 0
+	cops.units.erase(unit)
+	if is_instance_valid(a):
+		a.calm()
+	await _clear([v, a, car])
+	cops._forget(peer)
+	await _wait(0.2)
+	return rise if held else -1
 
 
 ## An officer's number tied to `of` personally (`mate`) or not, and no resident's tie either.

@@ -2481,14 +2481,18 @@ func friend_hurt(victim: Node3D, knows: String, by: int, by_who: int, doer: Node
 
 
 ## How this one is tied to `other`, the strongest first: "party" (out together), a resident's tie
-## (People.knows: "household", "neighbour", "workmate"), then one of the same force: "workmate" if
-## they know each other personally (People.force_knows), else "force" (the badge alone). "" for none.
+## (People.knows: "household", "neighbour", "workmate"), then two human officers: "workmate" if of
+## one force and they know each other personally (People.force_knows: the department's watches),
+## else "force" (the badge alone, whatever the department: item 656 run 2, a deputy beside a wounded
+## city officer is one of his). Androids carry no force and are nobody's. "" for none.
 func tie_with(other: Node3D) -> String:
 	if party != "" and other.party == party:
 		return "party"
 	var k := People.knows(person, other.person)
-	if k != "" or force == "" or other.force != force:
+	if k != "" or force == "" or other.force == "":
 		return k
+	if other.force != force:
+		return "force"
 	var own := People.force_knows(person, other.person, force, force_watches)
 	return own if own != "" else "force"
 
@@ -2499,7 +2503,7 @@ func routed() -> bool:
 
 
 ## A partner maimed in front of them (item 656; reactions.json "partner_maimed"; host): this one lost a
-## part or was laid open. Each human of the same force within "within" metres, in a clear line, on their
+## part or was laid open. Each human officer of any force within "within" metres, in a clear line, on their
 ## feet, takes a nerve check whatever their anger: they are not spared it by being in a fight, as
 ## friend_hurt's are. Androids never. Once each for each one maimed. Made fault --maimed-break=blind.
 func _tell_partner_maimed(by: int, by_who: int, doer: Node3D) -> void:
@@ -2510,7 +2514,7 @@ func _tell_partner_maimed(by: int, by_who: int, doer: Node3D) -> void:
 	for other in get_tree().get_nodes_in_group("npcs"):
 		if other == self or other == doer or other.dead or other.downed or other.legless or other.knocked > 0.0 or other.holder != 0 or other.aboard != "":
 			continue
-		if not other.robot.is_empty() or other.force != force or other._friend_said.has(key):
+		if not other.robot.is_empty() or other.force == "" or other._friend_said.has(key):     # (any department: the badge)
 			continue
 		var ev := Reactions.event("partner_maimed", other._kind_reactions)
 		if ev.is_empty() or other.global_position.distance_to(global_position) > float(ev.get("within", 25.0)):

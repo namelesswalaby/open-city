@@ -81058,7 +81058,7 @@ Codex (Crucible row 779, on b6c05c66e) found that a call from the bottom made wh
 ## Iteration 875 (2026-12-22 13:44): somebody getting up from a seat no longer steps through the shelter's panel (item 677)
 *Written by Claudia, on the Mac.*
 
-Game version 0.1.813.
+**Version.** 0.1.813.
 
 **Diagnosis first.** `tools/walkabout.gd` now prints a `WALK through a wall:` line: who, from where to where, through which body, and at the look before, whether they were sitting, on which seat, why they last stood and their last seat. Seven runs before the mend: 4 such lines, all the same. Each walker was **sitting** at the look before, stood up for `stranger` or `time` (not an alarm, so the check's alarm excuse did not cover it), and the next look found them past a static panel (`s:1,0,2`, `s:1,0,12`, `s:1,1,8`, `s:0,0,6`, shelter seats). `stand_spot` (`core/seats.gd`) tested room, not sight. Its first free spot behind the seat was the far side of the shelter's back panel. Gemini's diagnosis holds for this part.
 
@@ -81084,6 +81084,25 @@ Game version 0.1.813.
 **Verified**: normal `shootout` PASS (112 s); with only the new fault, FAIL with `parts were blown off (0)` (and 0 blasts), though the 24 made pieces are present; load check PASS.
 
 **Not verified**: the older faults were not rerun this time. The two wrecks of three that were red in the item's normal run were not red in this one; left alone.
+
+## Iteration 877 (2026-12-22 13:54): officers of every department see each other maimed, and the backup call adds its rung (item 656, run 2)
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.814. (Iteration 875's line, "Game version 0.1.813.", is put in the form `tools/version_check.py` reads; the push guard took 0.1.812 for the newest without it.)
+
+**The faults (Codex, Crucible row 846).** Only the same force counted: a county deputy beside a city officer blown apart got no nerve check and no tie (18 of the 25 ordered pairs of the five human roles left out). And `cops_panic` passed the backup call on "wanted went up", which the crime alone does. Shown failing first with the new check, before the mend: `a deputy and a city officer share the badge ("", "")`, `the shaky deputy ... routs (nothing, anger 29.6)`, and the backup call: one call, but wanted 0 -> 2 with the crime alone 0 -> 2. The call's rung was laid (`raise_rungs`) before the blow's own heat was booked, which then rose past it: the call added nothing the player could see.
+
+**Changed.**
+- `core/npc.gd` `tie_with`: two human officers of different forces are "force" (the shared badge); "workmate" (a personal tie) is still drawn only inside one department's watches (`People.force_knows`). Androids carry no force and stay nobody's. `_tell_partner_maimed` tells any human officer, not only the same force.
+- `mods/base/scripts/police.gd` `_routed`: the radio call is deferred (`_call_backup`) to after the blow is on the player's sheet, so it is one rung over the crime's.
+- `tools/cops_panic.gd`: a crime-only control (the same car, crew and blow, the made fault on for that part only, heat wiped after) measures what the crime alone does; the backup assertion now wants one call, from the routed officer, about this player, and wanted risen by the control's rise plus one. New: a county deputy and a city officer share the badge, and the shaky deputy routs; an android is nobody's partner either way. The player is wanted one rung before each fight (a unit after nobody wanted is calmed by the police's round, which had made the android's anger read 0).
+
+**Verified** (this Mac, slot 3, headless): `cops_panic` PASS (control: the crime 1 rung; with the call 1 -> 3). `--break=cops_panic` FAIL (8). The old `police.gd` with the new check: FAIL on the call alone (wanted 1 -> 2, the crime's 1 and no more). `load` PASS (fixed=311), `friend_hurt`, `body_found`, `police`, `wanted`: PASS.
+
+**Not verified.** Guests (`friend_hurt_guest`, `body_found_guest`) not rerun. Not played: a mixed scene in the street, and whether one rung more per routed officer feels right with several departments on scene (`backup_every` still limits it to one call each 15 s per player).
+
+**Backlog.** Unchanged.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
