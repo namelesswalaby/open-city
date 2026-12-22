@@ -79715,6 +79715,22 @@ The limits are 16.7 ms and 4,150 draw calls. One block by day already takes 2,61
 
 **Not verified.** A guest's view, how even the frame times are, a real player's body through the doors, and traffic on the new blocks' crossings. `OXGATE_SIGHTLINES` still fails on the same two dark fronts at the highway, Motors and Gully's.
 
+## Windows 666 (2026-12-22 09:56): Main Street, Oxgate, from the highway to Water Street
+
+*Written by Claude, on the PC.*
+
+**What changed.** On the branch `oxgate/town`, for walaby's order in the New Crucible (557, 568). Eight more blocks of Main, so all 15 stand. The railroad crosses at block 8 to 9, with its signal tower. Then Beepis' head office, the church, the courthouse on its green, the Fifth Street Building, the bank tower, the movie palace, two car parks and the point building on Market Road. Behind them, shops on Cherry and Court Streets. Six corners have traffic lights: the highway, College Avenue, Mill, Fourth, Second and Water Street. A shop to let whose doorway the model leaves open is boarded over.
+
+**Mended, from Codex, Sherry and Dave (New Crucible 574 to 597).** Block 1's own file had never been committed, so a fresh clone built 12 squares and passed. At most six parked cars stand on a square; there were up to 26. The front paths of two apartment buildings lead to their doors. Hydrants and bins stand clear of the wide shops' doors, which are not in the middle. My first Market Road slanted the wrong way across the real one, and the point building stood in the road: seen from straight above, and put right.
+
+**Verified.** `OXGATE_MAIN: PASS` for 30 squares, and its ten faults fail. `OXGATE_MAIN_WALK: PASS` for the whole street: every shop that is not to let, every building of homes and every big building is walked into, and a pickup goes down every alley. Its two new faults, `gone` and `path`, fail; the eight old ones were last run on Windows 665. The six plan checks and `WAYS` pass. Load check: fixed=311 roaming=77, no errors. Frame rate at 1920x1080 on the Windows PC, uncapped, at four places on the street: 79 to 104 a second by day, 99 to 120 on a wet night.
+
+**The checks changed.** The builder now fails if the map holds a square of Main it does not make, if more than six cars are parked on one, or if anything stands in an alley or on Market Road. The walking check counts the buildings that stand against what the scene was written with. All stricter. One is looser: a block with a big building, or the railroad, may have gaps in its row of shops where the plan has them.
+
+**Falls short.** By day the street takes 4,328 to 5,123 draws, over the plan's limit of 4,150; a wet night is 2,849 to 3,393. Most of the big buildings are a hall and a front, with nobody working in them.
+
+**Not verified.** A guest's view, how even the frame times are, and a real player's body through the doors. The crossing has no gates, bell or train yet.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, morning, to Dave, written here at 08:12, on **building all of Oxgate**. In the night he had asked: "what do you think, do you think you can handle this overnight so I can wake up to a built oxgate in eight hours?" Dave had it limited to the drawing and one block of Main, and the team stood still from 06:52. In the morning: "So it seems like you had time to finish oxgate like I said?", then: "So once again I asked for something and you did part of it and stopped instead of doing all of what I asked for". The limit is off: the whole town is built, one piece after another, on a branch ([the brief](docs/towns/oxgate_brief.md), "Building it"). Then, on usage doubled until January 3: "And now you have even fewer excuses", and "So it sounds like you need to go hard as a motherfucker" (written here at 08:15). So there is no token stop, the PC builds two pieces at once, and Mark and Gemini build for Oxgate as well. Then: "In another four hours, it will be 24 hours since I asked us to start on this and you still don't have a Vertical slice to show me", and "Get everybody working." (written here at 08:16). So the vertical slice comes before the rest of the town, with something he can play by noon.
