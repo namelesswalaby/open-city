@@ -11,7 +11,9 @@ painted, and `Skin.finish` puts all of it into ONE image and one surface:
 
 A painter is a function of a `Pen`, which works in the wall's own metres: (u, y), u along
 the wall in the game's x or z and y up. Everything is made here from seeded numpy noise: no
-photographs, no files read. The image is packed inside the .glb. `far` is a second, plain
+photographs, no files read. As in the look test (look_paint.py, whose palette writer is used here) it is
+painted large and shrunk, settled on 256 colours, and soft shade is baked into the corners with rays.
+The image is packed inside the .glb. `far` is a second, plain
 Build painted from the same image at a quarter of the size: `<name>_far.glb`, one surface.
 """
 import json
@@ -25,6 +27,9 @@ import bpy
 import numpy as np
 
 import oc_build as oc
+import look_paint
+
+BIG = 3          # painted this many times larger, then shrunk
 
 
 def rgb(c):
@@ -262,20 +267,20 @@ class Skin:
             seed = zlib.crc32(("%s %d" % (self.name, n)).encode())
             if i["kind"] == "strip":
                 i["long"] = w / (i["px"] * self.k)
-                p = Pen(0.0, i["long"], 0.0, i["high"], w, h, seed)
+                p = Pen(0.0, i["long"], 0.0, i["high"], w * BIG, h * BIG, seed)
                 i["paint"](p)
-                img[y - 1:y + h + 1] = np.pad(np.clip(p.a, 0, 1), ((1, 1), (0, 0), (0, 0)), mode="edge")
+                img[y - 1:y + h + 1] = np.pad(shrink(p.a), ((1, 1), (0, 0), (0, 0)), mode="edge")
                 continue
             if i["kind"] == "swatch":
-                p = Pen(0.0, 1.0, 0.0, 1.0, w, h, seed)
+                p = Pen(0.0, 1.0, 0.0, 1.0, w * BIG, h * BIG, seed)
                 p.fill(i["colour"], 0.07, 0.3)
                 p.shade(1 - p.Y, 0.86)
                 if i["paint"]:
                     i["paint"](p)
             else:
-                p = Pen(*i["us"], *i["ys"], w, h, seed)
+                p = Pen(*i["us"], *i["ys"], w * BIG, h * BIG, seed)
                 i["paint"](p)
-            img[y - 2:y + h + 2, x - 2:x + w + 2] = np.pad(np.clip(p.a, 0, 1), ((2, 2), (2, 2), (0, 0)), mode="edge")
+            img[y - 2:y + h + 2, x - 2:x + w + 2] = np.pad(shrink(p.a), ((2, 2), (2, 2), (0, 0)), mode="edge")
         self.img = img
         print("OC_PAINT %s: %d x %d, %.0f%% used, scale %.2f" % (self.name, W, H, 100 * self.used, self.k))
 
@@ -286,12 +291,14 @@ class Skin:
             a = a.reshape(a.shape[0] // by, by, a.shape[1] // by, by, 3).mean((1, 3))
         h, w = a.shape[:2]
         name = self.name + ("_paint" if by == 1 else "_paint_far")
-        im = bpy.data.images.new(name, w, h, alpha=False)
-        im.pixels.foreach_set(np.concatenate([a[::-1], np.ones((h, w, 1))], 2).astype(np.float32).ravel())
-        im.update()
-        im.pack()
+        sheet = look_paint.Sheet(w, h, ss=1)
+        sheet.px = a.astype(np.float32)
+        path = os.path.join(oc.ROOT, ".test", "paint", name + ".png")
+        sheet.save(path)
+        im = bpy.data.images.load(path)
         m = bpy.data.materials.new("painted")
         m.use_nodes = True
+        m.use_backface_culling = True
         bsdf = m.node_tree.nodes.get("Principled BSDF")
         t = m.node_tree.nodes.new("ShaderNodeTexImage")
         t.image = im
@@ -306,6 +313,8 @@ class Skin:
         bm = part.bm
         bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
         bm.normal_update()
+        under = [f for f in bm.faces if f.normal.z < -0.95 and max(v.co.z for v in f.verts) < 0.06]      # lying on the ground
+        bmesh.ops.delete(bm, geom=under, context="FACES")
         uv = bm.loops.layers.uv.new("UVMap")
         names = [m.name for m in part.slots]
         kept = [m for m in part.slots if m.name in self.keep]
@@ -369,6 +378,7 @@ class Skin:
                 l[uv].uv = ((x + s * w) / W, 1 - (y + (1 - t) * h) / H)
         if missing:
             print("OC_PAINT no paint for", sorted(missing))
+        bake(bm)
         part.mesh.materials.clear()
         part.slots = [self.material(by)] + kept
         for m in part.slots:
@@ -388,13 +398,54 @@ class Skin:
             export(far.name, [far.seen], "The far level of %s: its outline, painted from the same image at a quarter of the size. One surface." % b.name, 4)
 
 
+def shrink(a):
+    h, w = a.shape[0] // BIG, a.shape[1] // BIG
+    return np.clip(a.reshape(h, BIG, w, BIG, 3).mean((1, 3)), 0, 1)
+
+
+def bake(bm, reach=2.6, rays=56, strength=0.62, floor=0.42):
+    """Soft shade in each face's corners: how much open air a corner sees (look_paint's way)."""
+    from mathutils import Vector
+    from mathutils.bvhtree import BVHTree
+    verts = [v.co.copy() for v in bm.verts]
+    bm.verts.index_update()
+    polys = [[v.index for v in f.verts] for f in bm.faces]
+    g = len(verts)
+    verts += [Vector((x, y, -0.02)) for x, y in ((-200, -200), (200, -200), (200, 200), (-200, 200))]
+    tree = BVHTree.FromPolygons(verts, polys + [[g, g + 1, g + 2, g + 3]])
+    ball = np.random.default_rng(3).normal(size=(rays, 3))
+    ball /= np.linalg.norm(ball, axis=1)[:, None]
+    layer = bm.loops.layers.float_color.new("shade")
+    seen = {}
+    for f in bm.faces:
+        n, mid = f.normal, f.calc_center_median()
+        dirs = ball + np.array(n) * 1.001
+        dirs /= np.linalg.norm(dirs, axis=1)[:, None]
+        for l in f.loops:
+            q = l.vert.co
+            to = mid - q
+            key = tuple(round(c, 2) for c in (*q, *n)) + tuple(c > 0 for c in to)
+            if key not in seen:
+                at = q + to.normalized() * min(0.35, to.length * 0.4) + n * 0.02
+                hit = 0.0
+                for d in dirs:
+                    h = tree.ray_cast(at, Vector(d), reach)
+                    if h[0] is not None:
+                        hit += 1 - (h[3] / reach) ** 1.5
+                a = max(1 - strength * hit / rays, floor)
+                seen[key] = [oc._linear(c) for c in (a ** 0.90, a, a ** 1.06)] + [1.0]          # warm, not grey
+            l[layer] = seen[key]
+
+
 def export(name, parts, notes, by):
     """oc.export, with the image and where each face is on it."""
     for p in parts:
         p.finish()
+        if "shade" in p.mesh.color_attributes:
+            p.mesh.color_attributes.active_color = p.mesh.color_attributes["shade"]
     out = os.path.join(oc.ROOT, "mods", "base", "models", name + ".glb")
     bpy.ops.export_scene.gltf(filepath=out, export_format="GLB", export_yup=True, export_apply=True, export_materials="EXPORT",
-                              export_normals=True, export_texcoords=True, export_image_format="JPEG", export_image_quality=88,
+                              export_normals=True, export_texcoords=True, export_vertex_color="ACTIVE", export_image_format="AUTO",
                               export_animations=False, export_cameras=False, export_lights=False)
     at = [v.co for p in parts for v in p.mesh.vertices]
     size = [round(max(c[i] for c in at) - min(c[i] for c in at), 3) for i in range(3)]
