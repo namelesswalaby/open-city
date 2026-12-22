@@ -5,13 +5,13 @@
 [ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
 [ext_resource type="Script" path="res://core/blocks/night_glass.gd" id="night_glass"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_alley_garage_2.glb" id="kit_alley_garage_2"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_flatiron.glb" id="kit_flatiron"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_shed.glb" id="kit_shed"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_shopfront_corner.glb" id="kit_shopfront_corner"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_shopfront_corner_b.glb" id="kit_shopfront_corner_b"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_shopfront_corner_b_k.glb" id="kit_shopfront_corner_b_k"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_shopfront_narrow_b.glb" id="kit_shopfront_narrow_b"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_shopfront_wide_25.glb" id="kit_shopfront_wide_25"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_flatiron_painted_glass.glb" id="kit_flatiron_painted_glass"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_shed_painted.glb" id="kit_shed_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_shopfront_corner_b_k_painted.glb" id="kit_shopfront_corner_b_k_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_shopfront_corner_b_painted.glb" id="kit_shopfront_corner_b_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_shopfront_corner_painted.glb" id="kit_shopfront_corner_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_shopfront_narrow_b_painted.glb" id="kit_shopfront_narrow_b_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_shopfront_wide_25_painted.glb" id="kit_shopfront_wide_25_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/oxgate_main_market.glb" id="oxgate_main_market"]
 [ext_resource type="PackedScene" path="res://mods/base/models/oxgate_main_marks_15.glb" id="oxgate_main_marks_15"]
 [ext_resource type="PackedScene" path="res://mods/base/models/oxgate_main_signs_15n.glb" id="oxgate_main_signs_15n"]
@@ -56,7 +56,7 @@ color = Color(0.553, 0.553, 0.533, 1)
 
 [node name="Buildings" type="Node3D" parent="."]
 
-[node name="Shop147" parent="Buildings" instance=ExtResource("kit_shopfront_corner_b_k")]
+[node name="Shop147" parent="Buildings" instance=ExtResource("kit_shopfront_corner_b_k_painted")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0, 24.0)
 metadata/pad = "shops"
 metadata/height = 17.4
@@ -64,25 +64,7 @@ metadata/walk_in = true
 metadata/front = 15.0
 metadata/about = "Landing Outfitters"
 
-[node name="Lit" type="Node3D" parent="Buildings/Shop147"]
-script = ExtResource("night_glass")
-target = NodePath("..")
-role = "glass"
-share = 0.5
-glass = Color(0.14, 0.2, 0.24, 1)
-power = 1.0
-by_world = true
-
-[node name="Room" type="Node3D" parent="Buildings/Shop147"]
-script = ExtResource("night_glass")
-target = NodePath("..")
-role = "plaster"
-share = 1.0
-glass = Color(0.92, 0.9, 0.855, 1)
-power = 0.32
-by_world = true
-
-[node name="Shop161" parent="Buildings" instance=ExtResource("kit_shopfront_wide_25")]
+[node name="Shop161" parent="Buildings" instance=ExtResource("kit_shopfront_wide_25_painted")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.0, 0, 26.5)
 metadata/pad = "shops"
 metadata/height = 13.2
@@ -90,25 +72,7 @@ metadata/walk_in = true
 metadata/front = 12.5
 metadata/about = "Haddad's Lunch Counter"
 
-[node name="Lit" type="Node3D" parent="Buildings/Shop161"]
-script = ExtResource("night_glass")
-target = NodePath("..")
-role = "glass"
-share = 0.5
-glass = Color(0.14, 0.2, 0.24, 1)
-power = 1.0
-by_world = true
-
-[node name="Room" type="Node3D" parent="Buildings/Shop161"]
-script = ExtResource("night_glass")
-target = NodePath("..")
-role = "plaster"
-share = 1.0
-glass = Color(0.92, 0.9, 0.855, 1)
-power = 0.32
-by_world = true
-
-[node name="Shop173" parent="Buildings" instance=ExtResource("kit_shopfront_corner_b")]
+[node name="Shop173" parent="Buildings" instance=ExtResource("kit_shopfront_corner_b_painted")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.5, 0, 24.0)
 metadata/pad = "shops"
 metadata/height = 17.4
@@ -116,25 +80,7 @@ metadata/walk_in = true
 metadata/front = 15.0
 metadata/about = "Kessler Print & Sign"
 
-[node name="Lit" type="Node3D" parent="Buildings/Shop173"]
-script = ExtResource("night_glass")
-target = NodePath("..")
-role = "glass"
-share = 0.5
-glass = Color(0.14, 0.2, 0.24, 1)
-power = 1.0
-by_world = true
-
-[node name="Room" type="Node3D" parent="Buildings/Shop173"]
-script = ExtResource("night_glass")
-target = NodePath("..")
-role = "plaster"
-share = 1.0
-glass = Color(0.92, 0.9, 0.855, 1)
-power = 0.32
-by_world = true
-
-[node name="Shop110" parent="Buildings" instance=ExtResource("kit_shopfront_corner")]
+[node name="Shop110" parent="Buildings" instance=ExtResource("kit_shopfront_corner_painted")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -31.5, 0, -24.0)
 metadata/pad = "shops"
 metadata/height = 17.3
@@ -142,25 +88,7 @@ metadata/walk_in = true
 metadata/front = 15.0
 metadata/about = "Riverside Rooms"
 
-[node name="Lit" type="Node3D" parent="Buildings/Shop110"]
-script = ExtResource("night_glass")
-target = NodePath("..")
-role = "glass"
-share = 0.5
-glass = Color(0.14, 0.2, 0.24, 1)
-power = 1.0
-by_world = true
-
-[node name="Room" type="Node3D" parent="Buildings/Shop110"]
-script = ExtResource("night_glass")
-target = NodePath("..")
-role = "plaster"
-share = 1.0
-glass = Color(0.92, 0.9, 0.855, 1)
-power = 0.32
-by_world = true
-
-[node name="Shop126" parent="Buildings" instance=ExtResource("kit_shopfront_narrow_b")]
+[node name="Shop126" parent="Buildings" instance=ExtResource("kit_shopfront_narrow_b_painted")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -20.25, 0, -24.0)
 metadata/pad = "shops"
 metadata/height = 11.0
@@ -168,69 +96,15 @@ metadata/walk_in = true
 metadata/front = 15.0
 metadata/about = "Nets & Trampolines"
 
-[node name="Lit" type="Node3D" parent="Buildings/Shop126"]
-script = ExtResource("night_glass")
-target = NodePath("..")
-role = "glass"
-share = 0.5
-glass = Color(0.14, 0.2, 0.24, 1)
-power = 1.0
-by_world = true
-
-[node name="Room" type="Node3D" parent="Buildings/Shop126"]
-script = ExtResource("night_glass")
-target = NodePath("..")
-role = "plaster"
-share = 1.0
-glass = Color(0.92, 0.9, 0.855, 1)
-power = 0.32
-by_world = true
-
 [node name="Signs" parent="Buildings" instance=ExtResource("oxgate_main_signs_15n")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0, 39.0)
 metadata/pad = false
-
-[node name="Lit" type="Node3D" parent="Buildings/Signs"]
-script = ExtResource("night_glass")
-target = NodePath("..")
-role = "face"
-share = 1.0
-glass = Color(0.93, 0.9, 0.82, 1)
-power = 0.8
-by_world = true
-
-[node name="Windows" type="Node3D" parent="Buildings/Signs"]
-script = ExtResource("night_glass")
-target = NodePath("..")
-role = "glass"
-share = 0.5
-glass = Color(0.14, 0.2, 0.24, 1)
-power = 1.0
-by_world = true
 
 [node name="Signs2" parent="Buildings" instance=ExtResource("oxgate_main_signs_15nb")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0.0, 0, -39.0)
 metadata/pad = false
 
-[node name="Lit" type="Node3D" parent="Buildings/Signs2"]
-script = ExtResource("night_glass")
-target = NodePath("..")
-role = "face"
-share = 1.0
-glass = Color(0.93, 0.9, 0.82, 1)
-power = 0.8
-by_world = true
-
-[node name="Windows" type="Node3D" parent="Buildings/Signs2"]
-script = ExtResource("night_glass")
-target = NodePath("..")
-role = "glass"
-share = 0.5
-glass = Color(0.14, 0.2, 0.24, 1)
-power = 1.0
-by_world = true
-
-[node name="Big1" parent="Buildings" instance=ExtResource("kit_flatiron")]
+[node name="Big1" parent="Buildings" instance=ExtResource("kit_flatiron_painted_glass")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.0, 0, 6.8)
 metadata/pad = "shops"
 metadata/height = 14.2
@@ -238,15 +112,6 @@ metadata/walk_in = true
 metadata/front = 15.0
 metadata/wide = 26.1
 metadata/about = "The Flatiron Tap"
-
-[node name="Lit" type="Node3D" parent="Buildings/Big1"]
-script = ExtResource("night_glass")
-target = NodePath("..")
-role = "glass"
-share = 0.45
-glass = Color(0.14, 0.2, 0.24, 1)
-power = 1.0
-by_world = true
 
 [node name="MarketRoad" parent="Buildings" instance=ExtResource("oxgate_main_market")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0, -0.0)
@@ -256,7 +121,7 @@ metadata/pad = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.0, 0, -3.6)
 metadata/pad = false
 
-[node name="Yard2_shed" parent="Buildings" instance=ExtResource("kit_shed")]
+[node name="Yard2_shed" parent="Buildings" instance=ExtResource("kit_shed_painted")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.0, 0, 11.4)
 metadata/pad = false
 

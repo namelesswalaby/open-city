@@ -1,0 +1,378 @@
+extends Node
+## Check (item 797): the tall outdoor lift that comes when called (core/blocks/lift.gd, kind base:bridge_park, 26 m,
+## out in the air: its car's open side shut while it is away), proved in a small test place of this tool's own beside the spawn (no map file names it),
+## host and one guest:
+##     host:  -- --host --tall-lift --port=N          (ends TALL_LIFT: PASS or FAIL)
+##     guest: -- --join=127.0.0.1 --tall-lift --port=N
+## The place: the lift, a slab at its foot and a deck at its top landing (a bridge's pavement, 26 m up).
+##   trips   20 trips in a row, called from both ends: the top landing's button, the bottom's, the use key inside
+##           (offers, as a player presses it) and the guest's press, in turn. Riding all 20: the host's player, a
+##           person on foot and a body. After each the car's real height is the called landing's, that door slid open
+##           with its collider off, the other shut and solid; all three riders inside the car, nobody hurt, the
+##           player never put back on the ground (`lifted`), the person not dead.
+##   guest   at each of the 20 stops the guest's own machine has the same car height and doors; its presses answered.
+##   doors   the host's player stands in the doorway at the bottom when the top calls: the car does not leave, the
+##           door never turns solid on them; stepped in, the kept call is answered and the car goes up. Then the body
+##           lies in the top doorway when the bottom calls: the same for 4 s; moved into the car (as a player would
+##           drag it), the kept call is answered and down it comes with it inside.
+## PASS needs all three verdicts and no FAIL; a FAIL quits with code 1.
+## Made fault: --tall-lift-break=blind (the host never looks in the doorway: the door shuts and the car leaves with
+## the player in it; doors fails).
+
+const LiftScript := preload("res://core/blocks/lift.gd")
+const Reactions := preload("res://core/reactions.gd")
+const KIND := "base:bridge_park"
+const TRIPS := 20
+const VERDICTS := 3
+
+var main: Node
+var fails := 0
+var verdicts := 0
+var brk: Array = []
+var lift: Node3D
+var _n := 0
+var _said: Dictionary = {}
+
+
+func run(m: Node) -> void:
+	main = m
+	for arg: String in OS.get_cmdline_user_args():
+		if arg.begins_with("--tall-lift-break="):
+			brk.append(arg.get_slice("=", 1))
+	while not main.in_game or main.local_player() == null:
+		await get_tree().physics_frame
+	if multiplayer.is_server():
+		await _host()
+	else:
+		await _guest()
+
+
+func _verdict(name: String, ok: bool, said: String) -> void:
+	verdicts += 1
+	if not ok:
+		fails += 1
+	print("TALL_LIFT %s: %s (%s)" % [name, "ok" if ok else "FAIL", said])
+
+
+func _pause(s: float) -> void:
+	await get_tree().create_timer(s).timeout
+
+
+func _slab(parent: Node3D, at: Vector3, size: Vector3) -> void:
+	var b := StaticBody3D.new()
+	b.position = at
+	parent.add_child(b)
+	var cs := CollisionShape3D.new()
+	var bx := BoxShape3D.new()
+	bx.size = size
+	cs.shape = bx
+	b.add_child(cs)
+	var m := MeshInstance3D.new()
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	m.mesh = mesh
+	b.add_child(m)
+
+
+## Both machines: the test place at `at`.
+func _build(at: Vector3) -> void:
+	var place := Node3D.new()
+	place.name = "Place"
+	add_child(place)
+	place.global_position = at
+	lift = Node3D.new()
+	lift.set_script(LiftScript)
+	lift.name = "Lift"
+	lift.set("kind", KIND)
+	place.add_child(lift)
+	var dx: float = lift.get("door_x")
+	var travel: float = lift.get("travel")
+	# (each landing reaches the car's open side, as a map's pavement must: no gap at the sill to drop a body through)
+	var edge: float = -float((lift.get("car_size") as Vector3).x) * 0.5 - 0.01
+	var far := dx - 4.8
+	_slab(place, Vector3((far + edge) * 0.5, -0.15, 0), Vector3(edge - far, 0.3, 4.0))             # the park's paving at the foot
+	_slab(place, Vector3((far + edge) * 0.5, travel - 0.15, 0), Vector3(edge - far, 0.3, 4.0))      # the bridge's pavement at the top
+
+
+func _car() -> Node3D:
+	return lift.get("car")
+
+
+## Where a point is in the car (its floor's middle the zero).
+func _in_car(p: Vector3) -> Vector3:
+	return lift.to_local(p) - _car().position
+
+
+func _inside(p: Vector3) -> bool:
+	var l := _in_car(p)
+	var size: Vector3 = lift.get("car_size")
+	return absf(l.x) < size.x * 0.5 and absf(l.z) < size.z * 0.5 and l.y > -0.4 and l.y < size.y
+
+
+func _see() -> Dictionary:
+	var out := {"car_y": snappedf(_car().position.y, 0.01), "answered": int(lift.get("answered"))}
+	for d: Dictionary in lift.get("doors"):
+		var lv := int(d["level"])
+		out["leaf%d" % lv] = snappedf((d["leaf"] as Node3D).position.z, 0.01)
+		out["solid%d" % lv] = not (d["shape"] as CollisionShape3D).disabled
+	return out
+
+
+func _stands_at(s: Dictionary, level: int) -> bool:
+	var travel: float = lift.get("travel")
+	var slide: float = float(lift.get("door_width")) * 1.05
+	var other := 1 - level
+	return absf(float(s.get("car_y", -99.0)) - travel * level) < 0.05 \
+		and absf(float(s.get("leaf%d" % level, 0.0)) - slide) < 0.05 and s.get("solid%d" % level, true) == false \
+		and absf(float(s.get("leaf%d" % other, 99.0))) < 0.05 and s.get("solid%d" % other, false) == true
+
+
+func _body(s: Dictionary) -> String:
+	return "car %s m, leaves %s/%s, solid %s/%s" % [str(s.get("car_y", "none")), str(s.get("leaf0", "none")), str(s.get("leaf1", "none")),
+		str(s.get("solid0", "none")), str(s.get("solid1", "none"))]
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func tall_lift_says(step: String, report: Dictionary) -> void:
+	if multiplayer.is_server():
+		_said[step] = report
+
+
+func _step(step: String, extra: Dictionary = {}) -> Dictionary:
+	_n += 1
+	_said.erase(step)
+	var st := {"step": step, "n": _n}
+	st.merge(extra)
+	Net.share("talllift_step", st)
+	var t := 0.0
+	while not _said.has(step) and t < 15.0:
+		await _pause(0.05)
+		t += 0.05
+	return _said.get(step, {})
+
+
+## Host: wait until the car stands at `level` with that door fully open (up to `limit` s); true if it did.
+func _arrive(level: int, limit: float) -> bool:
+	var t := 0.0
+	while t < limit:
+		if _stands_at(_see(), level):
+			return true
+		await get_tree().physics_frame
+		t += get_physics_process_delta_time()
+	return false
+
+
+func _hold_still(me: Node3D, at: Vector3, frames: int) -> void:
+	for i in frames:
+		me.global_position = at
+		me.velocity = Vector3.ZERO
+		await get_tree().physics_frame
+
+
+func _put(body: RigidBody3D, at: Vector3) -> void:
+	for i in 3:
+		body.global_position = at
+		body.linear_velocity = Vector3.ZERO
+		body.angular_velocity = Vector3.ZERO
+		await get_tree().physics_frame
+
+
+func _host() -> void:
+	var me: Node3D = main.local_player()
+	Rules.set_value("base:respawn_on_click", false)
+	Rules.set_value("base:pedestrians", 0)
+	Rules.set_value("base:traffic", 0)
+	Rules.set_value("base:police", 0)
+	Rules.set_value("base:day_length", 0.0)
+	Rules.set_value("base:time_of_day", 12.0)
+	# (the person riding beside the body would find it and make for the doorway, and the lift rightly waits for a
+	# living person there: this check is of the lift, so nobody finds the body; core/reactions.gd's own break)
+	Reactions.break_body = true
+	var waited := 0.0
+	while multiplayer.get_peers().is_empty() and waited < 60.0:
+		await _pause(0.5)
+		waited += 0.5
+	print("TALL_LIFT: a guest %s after %.1f s" % ["joined" if not multiplayer.get_peers().is_empty() else "did not join", waited])
+	var at: Vector3 = main.ground(me.global_position + Vector3(6, 1, 16)) + Vector3(0, 0.3, 0)
+	_build(at)
+	if brk.has("blind"):
+		print("TALL_LIFT: the break: blind (the host never looks in the doorway)")
+		lift.set("blind", true)
+	Net.share("talllift_place", [at.x, at.y, at.z])
+	await _pause(0.5)
+	await _step("built")
+	var travel: float = lift.get("travel")
+	var dx: float = lift.get("door_x")
+	var from_file: bool = absf(travel - 26.0) < 0.01 and bool(lift.get("on_call")) and bool(lift.get("car_gate"))
+	print("TALL_LIFT: %s, %.1f m, %.1f m/s, from its file %s" % [KIND, travel, float(lift.get("speed")), str(from_file)])
+
+	# the riders: the host's player, a person on foot and a body, in the car at the bottom
+	lift.call("press", 0)
+	var ok_start := await _arrive(0, 10.0)
+	await _hold_still(me, lift.to_global(Vector3(0.5, 0.1, -0.6)), 20)
+	var walker: Node = main.spawn_entity({"id": "base:pedestrian", "xform": Transform3D(Basis.IDENTITY, lift.to_global(Vector3(0.4, 1.0, 0.6))), "path": [], "pick": 7971})
+	var dead: Node = main.spawn_entity({"id": "base:pedestrian", "xform": Transform3D(Basis.IDENTITY, lift.to_global(Vector3(-0.3, 1.0, 0.1))), "path": [], "pick": 7972})
+	if walker != null:
+		walker.set("arrived", true)            # (riding: stands where they are, as at the end of an errand)
+	await _pause(0.5)
+	if dead != null:
+		dead.set("corpse_time", 3600.0)     # (a body the check needs all the way: not cleared mid-ride)
+		dead.call("hurt", 100000.0, 0, {})
+		dead.set("_keep_until", Time.get_ticks_msec() / 1000.0 + 3600.0)     # (kept, as with people round it: not cleared mid-ride)
+	await _pause(1.0)
+	if walker != null:
+		await _put(walker, lift.to_global(Vector3(0.5, 1.0, 0.7)))
+	if dead != null:
+		await _put(dead, lift.to_global(Vector3(0.75, 0.4, 0.3)))
+	var riders := {"player": me, "person": walker, "body": dead}
+	var hp0: float = float(main.combat.health_of(1))
+	var lifted0: int = me.get("lifted")
+	var w_hp0: float = float(walker.get("health")) if walker != null else 0.0
+	print("TALL_LIFT: riders in at the bottom (%s): person %s, body %s (dead %s)" % [str(ok_start), walker != null, dead != null, str(dead.get("dead")) if dead != null else "none"])
+
+	# 20 trips
+	var cur := 0
+	var bad: Array = []
+	var differ: Array = []
+	var guest_presses := 0
+	var guest_seen := 0
+	var ways := {"top": 0, "bottom": 0, "inside": 0, "guest": 0}
+	for i in TRIPS:
+		var to := 1 - cur
+		var how: String = ["call", "call", "inside", "guest"][i % 4]
+		var answered0 := int(lift.get("answered"))
+		if how == "call":
+			lift.call("press", to)                  # the button at the far landing
+			ways["top" if to == 1 else "bottom"] += 1
+		elif how == "inside":
+			var o: Dictionary = main.offers.press(me, "use")
+			if str(o.get("verb", "")) != "lift":
+				bad.append("trip %d: the use key inside took '%s'" % [i + 1, str(o.get("verb", "nothing"))])
+			ways["inside"] += 1
+		else:
+			var g := await _step("press%d" % i, {"level": to})
+			if not g.is_empty():
+				guest_presses += 1
+			ways["guest"] += 1
+		var arrived := await _arrive(to, float(lift.call("trip_seconds")) + 15.0)
+		var s := _see()
+		var g_s := await _step("see%d" % i)
+		if not g_s.is_empty():
+			guest_seen += 1
+		if not _stands_at(g_s, to):
+			differ.append("trip %d: %s" % [i + 1, _body(g_s)])
+		var out: Array = []
+		for who: String in riders:
+			var n = riders[who]
+			if n == null or not is_instance_valid(n) or not _inside(n.global_position):
+				out.append("%s %s" % [who, "gone" if n == null or not is_instance_valid(n) else str(_in_car(n.global_position).snapped(Vector3.ONE * 0.01))])
+		var hurt: Array = []
+		if float(main.combat.health_of(1)) < hp0 or int(me.get("lifted")) != lifted0:
+			hurt.append("player hp %.0f lifted %d" % [float(main.combat.health_of(1)), int(me.get("lifted")) - lifted0])
+		if walker != null and is_instance_valid(walker) and (bool(walker.get("dead")) or float(walker.get("health")) < w_hp0):
+			hurt.append("person hp %.0f dead %s" % [float(walker.get("health")), str(walker.get("dead"))])
+		if not arrived or not out.is_empty() or not hurt.is_empty() or int(lift.get("answered")) != answered0 + 1:
+			bad.append("trip %d (%s to %d): %s%s%s answered %d" % [i + 1, how, to, "" if arrived else "not there (%s); " % _body(s),
+				"" if out.is_empty() else "out of the car: %s; " % ", ".join(out), "" if hurt.is_empty() else "hurt: %s; " % ", ".join(hurt), int(lift.get("answered")) - answered0]
+				+ (", held by %s" % str(lift.get("held_by")) if str(lift.get("held_by")) != "" else ""))
+		cur = to
+		if not arrived:
+			break
+		await _pause(1.0)
+	_verdict("trips", bad.is_empty() and ok_start and walker != null and dead != null and from_file,
+		"%d trips (%s), riders: player, person, body; %s" % [TRIPS, str(ways), "all arrived, all inside, nobody hurt" if bad.is_empty() else "; ".join(bad.slice(0, 5))])
+	_verdict("guest", guest_seen == TRIPS and guest_presses == TRIPS / 4 and differ.is_empty(),
+		"%d of %d stops reported, %d of %d presses; different from the host: %s" % [guest_seen, TRIPS, guest_presses, TRIPS / 4, "none" if differ.is_empty() else "; ".join(differ.slice(0, 4))])
+
+	# doors: the player in the bottom doorway, the body in the top one
+	var said: Array = []
+	var ok := true
+	if not _stands_at(_see(), 0):
+		lift.call("press", 0)
+		await _arrive(0, float(lift.call("trip_seconds")) * 2.0 + 15.0)
+	await _pause(0.5)
+	var sill := lift.to_global(Vector3(dx + 0.05, 0.1, 0))
+	await _hold_still(me, sill, 10)
+	var holds0 := int(lift.get("holds"))
+	lift.call("press", 1)
+	var top_y := 0.0
+	var solid := 0
+	var moved := 0.0
+	var t := 0.0
+	while t < float(lift.call("trip_seconds")) + 3.0:
+		await get_tree().physics_frame
+		t += get_physics_process_delta_time()
+		var s := _see()
+		top_y = maxf(top_y, float(s["car_y"]))
+		if bool(s["solid0"]):
+			solid += 1
+		moved = maxf(moved, Vector2(me.global_position.x - sill.x, me.global_position.z - sill.z).length())
+		me.velocity = Vector3.ZERO
+	var held_p: bool = top_y < 0.05 and solid == 0 and moved < 0.3 and int(lift.get("holds")) > holds0
+	said.append("player in the bottom doorway, the top calls: the car rose %.2f m, the door solid %d frames, the player pushed %.2f m, held %d times (by %s)" % [top_y, solid, moved, int(lift.get("holds")) - holds0, str(lift.get("held_by"))])
+	await _hold_still(me, lift.to_global(Vector3(0.5, 0.1, -0.6)), 5)
+	var went := await _arrive(1, float(lift.call("trip_seconds")) + 6.0)
+	var with_p := _inside(me.global_position)
+	said.append("stepped in: %s, the player %s" % ["up it went" if went else "it did NOT go (%s)" % _body(_see()), "inside" if with_p else "NOT inside"])
+	ok = ok and held_p and went and with_p
+	if dead != null and is_instance_valid(dead) and went:
+		await _put(dead, lift.to_global(Vector3(dx + 0.05, travel + 0.3, 0)))
+		await _pause(0.3)
+		var holds1 := int(lift.get("holds"))
+		lift.call("press", 0)
+		var low_y := travel
+		solid = 0
+		t = 0.0
+		while t < 4.0:
+			await get_tree().physics_frame
+			t += get_physics_process_delta_time()
+			var s := _see()
+			low_y = minf(low_y, float(s["car_y"]))
+			if bool(s["solid1"]):
+				solid += 1
+		var held_b: bool = low_y > travel - 0.05 and solid == 0 and int(lift.get("holds")) > holds1
+		said.append("the body in the top doorway, the bottom calls: the car fell %.2f m, the door solid %d frames, held %d times (by %s); the body at %s in the car" % [travel - low_y, solid, int(lift.get("holds")) - holds1, str(lift.get("held_by")), str(_in_car(dead.global_position).snapped(Vector3.ONE * 0.01))])
+		await _put(dead, lift.to_global(Vector3(0.6, travel + 0.4, 0.3)))
+		var down := await _arrive(0, float(lift.call("trip_seconds")) + 15.0)
+		var with_b: bool = is_instance_valid(dead) and _inside(dead.global_position)
+		said.append("moved into the car, the kept call is answered: %s, the body %s" % ["down it came" if down else "it did NOT come (%s)" % _body(_see()), "inside" if with_b else "NOT inside"])
+		ok = ok and held_b and down and with_b
+	else:
+		ok = false
+		said.append("no body to try")
+	_verdict("doors", ok, "; ".join(said))
+
+	Net.share("talllift_step", {"step": "done", "n": _n + 1})
+	await _pause(0.5)
+	if fails == 0 and verdicts == VERDICTS:
+		print("TALL_LIFT: PASS (%d verdicts)" % verdicts)
+		main.quit_quietly()
+	else:
+		print("TALL_LIFT: FAIL (%d of %d verdicts failed, %d of %d given)" % [fails, verdicts, verdicts, VERDICTS])
+		main.quit_quietly(1)
+
+
+func _guest() -> void:
+	while not Net.shared.has("talllift_place"):
+		await get_tree().physics_frame
+	var p: Array = Net.shared["talllift_place"]
+	var at := Vector3(float(p[0]), float(p[1]), float(p[2]))
+	_build(at)
+	main.local_player().teleport(at + Vector3(-8, 0.2, -8))
+	var done := 0
+	while multiplayer.multiplayer_peer != null and multiplayer.multiplayer_peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED:
+		var st: Dictionary = Net.shared.get("talllift_step", {})
+		if st.is_empty() or int(st.get("n", 0)) <= done:
+			await get_tree().physics_frame
+			continue
+		done = int(st["n"])
+		var step := str(st["step"])
+		if step == "done":
+			break
+		if step.begins_with("press"):
+			lift.call("press", int(st.get("level", 0)))
+		else:
+			await _pause(0.3)
+		tall_lift_says.rpc_id(1, step, _see())
+	print("TALL_LIFT guest: done")
+	get_tree().quit(0)

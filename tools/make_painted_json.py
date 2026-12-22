@@ -15,7 +15,13 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "mods", "base", "painted.json")
+ROOM = 255                                                  # (art/painted_windows.py)
 SHARE, LAMP, POWER = 0.6, "#ffd08a", 1.4                    # how many windows are lit on a full night, by what, how bright
+
+def step(name):
+    """How much coarser than the picture the game's list of windows is: a far picture's windows are a few pixels wide."""
+    return 1 if name.endswith("_far") else 2
+
 
 def pictures(name):
     """The sizes of the pictures inside a model."""
@@ -41,7 +47,9 @@ refused, other, n = [], [], 0
 for f in sorted(glob.glob(os.path.join(ROOT, "art", "data", "*_lit.json"))):
     for name, got in json.load(open(f, encoding="utf-8"))["models"].items():
         if got["lit"]["windows"] and "vacant" not in name:
-            data["models"].setdefault(name, {})["lit"] = {**got["lit"], "share": SHARE, "lamp": LAMP, "power": POWER}
+            lit = got["lit"]                                 # (a shop's own walls, "rooms", go last under the number that is always lit)
+            data["models"].setdefault(name, {})["lit"] = {"image": lit["image"], "step": step(name), "share": SHARE, "lamp": LAMP, "power": POWER,
+                                                          "windows": lit["windows"] + [list(q[:4]) + [ROOM] for q in lit.get("rooms", [])]}
 for f in sorted(glob.glob(os.path.join(sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "art", "data", "windows"), "*.json"))):
     if ".json." in os.path.basename(f):                     # (what the painter wrote of its own while it ran)
         continue
@@ -51,7 +59,7 @@ for f in sorted(glob.glob(os.path.join(sys.argv[1] if len(sys.argv) > 1 else os.
             continue
         if not got["windows"] or "vacant" in name:           # (a shop to let is dark)
             continue
-        data["models"].setdefault(name, {})["lit"] = {"image": got["image"], "step": 1 if name.endswith("_far") else 2, "share": SHARE, "lamp": LAMP, "power": POWER,
+        data["models"].setdefault(name, {})["lit"] = {"image": got["image"], "step": step(name), "share": SHARE, "lamp": LAMP, "power": POWER,
                                                       "windows": got["windows"]}
 for name, m in data["models"].items():
     if "lit" in m:
@@ -61,7 +69,7 @@ for name, m in data["models"].items():
 data["models"] = {k: v for k, v in data["models"].items() if v}
 placed = set()
 for f in glob.glob(os.path.join(ROOT, "mods", "base", "blocks", "*.tscn")):
-    placed |= {g for g in re.findall(r"models/(\w+_painted\w*)\.glb", open(f, encoding="utf-8").read()) if "vacant" not in g}
+    placed |= {g for g in re.findall(r"models/(\w+_painted\w*)\.glb", open(f, encoding="utf-8").read()) if not re.search("vacant|shed", g)}   # (to let, or nobody in)
 dark = sorted(g for g in placed if "lit" not in data["models"].get(g, {}))
 if refused or dark or not n:
     print("PAINTED WINDOWS: FAIL, nothing written: %d models found; pictures that are not the built ones: %s; placed in a block with no windows: %s" % (n, ", ".join(refused) or "none", ", ".join(dark) or "none"))

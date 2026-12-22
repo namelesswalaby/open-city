@@ -148,6 +148,8 @@ func _ready() -> void:
 		elif (arg == "--sluice" or arg == "--milldrive" or arg == "--quarrydrive") and not Array(OS.get_cmdline_user_args()).any(func(a): return a.begins_with("--map=")):
 			map_id = MAP_ID                    # the sluice check runs at the mill, on the game's own map (tools/sluice.gd)
 			map = Mods.maps.get(map_id, {})
+		elif arg == "--bus-street" or arg == "--bus-street=guest":     # the bus street check: the ways tool's land, a test street with a block at each end, a crossing and a placed bus line (tools/bus_street.gd; item 798)
+			map = load("res://tools/bus_street.gd").made_map(map)
 		elif arg == "--crossing" or arg == "--crossing=guest":     # the railroad crossing check: the ways tool's land, a ring of road and a crossing on it (tools/crossing.gd; item 789)
 			map = load("res://tools/crossing.gd").made_map(map)
 		elif arg == "--rampjoin":              # the ramp join check: the ways tool's land and a motorway with ramps joined at its lane's edge (tools/ramp_join.gd; item 707)
@@ -1252,6 +1254,11 @@ func _ready() -> void:
 			var road_walk_tool: Node = load("res://tools/road_walk.gd").new()
 			add_child(road_walk_tool)
 			road_walk_tool.run(self)
+		elif arg == "--bridgewalk" or arg == "--bridgewalk=guest":   # check, both halves (host and a guest): people walk over the west bridge, joined to the pavements at both ends (tools/bridge_walk.gd; item 807), then quit
+			var bridge_walk_tool: Node = load("res://tools/bridge_walk.gd").new()
+			bridge_walk_tool.name = "BridgeWalkTool"
+			add_child(bridge_walk_tool)
+			bridge_walk_tool.run(self)
 		elif arg == "--pavewalk":        # check: Stanehollow's people walk on its pavements, not the road's shoulder, on region.json (tools/pave_walk.gd; item 249), then quit
 			var pave_walk_tool: Node = load("res://tools/pave_walk.gd").new()
 			add_child(pave_walk_tool)
@@ -1745,6 +1752,10 @@ func _ready() -> void:
 			var adder: Node = load("res://tools/ads.gd").new()
 			add_child(adder)
 			adder.run(self, arg.get_slice("=", 1) if arg.contains("=") else "")
+		elif arg == "--bus-street" or arg == "--bus-street=guest":    # check, both halves: a placed bus line runs a street from end to end, waits at a shut crossing, the same on a guest (tools/bus_street.gd; item 798)
+			var street: Node = load("res://tools/bus_street.gd").new()
+			add_child(street)
+			street.run(self, arg.get_slice("=", 1) if arg.contains("=") else "")
 		elif arg == "--crossing" or arg == "--crossing=guest":    # check, both halves: cars and people wait at a railroad crossing, the same on a guest (tools/crossing.gd; item 789)
 			var crosser: Node = load("res://tools/crossing.gd").new()
 			add_child(crosser)
@@ -2011,6 +2022,11 @@ func _ready() -> void:
 			shop_tool.name = "ShopHoursCheck"    # (the same path on both machines: the guest reports to it)
 			add_child(shop_tool)
 			shop_tool.run(self)
+		elif arg == "--tall-lift":       # check, both halves (host and guest): item 797, the tall outdoor lift that comes when called (tools/tall_lift.gd)
+			var tall_lift_tool: Node = load("res://tools/tall_lift.gd").new()
+			tall_lift_tool.name = "TallLiftCheck"     # (the same path on both machines: the lift's shared run and the guest's reports)
+			add_child(tall_lift_tool)
+			tall_lift_tool.run(self)
 		elif arg == "--lobby":           # check, both halves (host and guest): item 793, a Main Street's trades' hours and an office lobby's board and lift (tools/lobby.gd)
 			var lobby_tool: Node = load("res://tools/lobby.gd").new()
 			lobby_tool.name = "LobbyCheck"       # (the same path on both machines: the guest reports to it, and the lift's press goes to the host's)

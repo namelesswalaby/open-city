@@ -779,7 +779,8 @@ func _put_walker(main: Node, city: Node, loop: Array, anchors: Array, kinds: Arr
 	route = route.map(func(p): return p + lane)
 	var k := randi() % route.size()
 	var next := (k + 1) % route.size()
-	var at: Vector3 = city.ground(Vector3(1, 0, 1) * route[k].lerp(route[next], randf())) + Vector3.UP * 0.95
+	var on: Vector3 = route[k].lerp(route[next], randf())
+	var at: Vector3 = city.walk_ground(Vector3(on.x, 0, on.z), on.y) + Vector3.UP * 0.95     # (on a bridge's deck where its footway is: item 807)
 	var d_walker := _nearest(at, anchors)
 	if d_walker > WALKER_FAR or d_walker < near_limit or not city.is_loaded(city.cell_of(at)):
 		return false

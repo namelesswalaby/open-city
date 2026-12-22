@@ -20,6 +20,14 @@ extends Node3D
 ## run it starts is shared (Net.shared "lift:<the node's path>": {from, to, at}, `at` on the trains' clock), so
 ## every machine has the car at the same height with nothing else sent. A press while the car moves is kept and
 ## answered when it stops.
+##
+## Item 797, a tall outdoor lift (a bridge's pavement down to a park, 26 m; tools/tall_lift.gd): `kind` names a file
+## in a mod's lifts/ folder (mods/base/lifts/README.md) whose numbers replace the node's. On call, a car sent away
+## first shuts the door it stands at (the run's `c`, the moment it is shut) and sets off after; while that door
+## shuts the host looks in the doorway, and if anyone or anything is in it (a player, a person, a body) the door opens
+## again and the car stays, the press kept until the doorway is clear (`holds` counts it). `stays_open`: the door at
+## the car's landing stays open while the car stands there, so it never shuts on anyone of itself. `car_gate`: the
+## car's open side is solid unless it stands at an open landing, for a car out in the air with no shaft round it.
 
 ## How far the top landing is above the bottom one, metres.
 @export var travel := 6.4
@@ -39,6 +47,12 @@ extends Node3D
 @export var on_call := false
 ## Where a landing's call button is from the middle of that landing's door at its foot (x across, y up, z along), metres.
 @export var button := Vector3(-0.3, 1.1, 0.95)
+## Item 797: the door at the car's landing stays open while it stands there (no dwell); on call only.
+@export var stays_open := false
+## Item 797: the car's open side is solid while it is not standing at an open landing.
+@export var car_gate := false
+## Item 797: the name of a file in a mod's lifts/ folder ("base:bridge_park") whose numbers this node takes.
+@export var kind := ""
 @export var car_model: PackedScene
 @export var door_model: PackedScene
 
@@ -58,6 +72,13 @@ var deaf := false
 ## colliders are never moved (the check reads the real bodies, not the clock's sums, so it must FAIL).
 var frozen := false
 var _queued := -1
+## Item 797: doors opened again for someone in the doorway (host), what was there last, and the made fault
+## --tall-lift-break=blind (the host never looks in the doorway: tools/tall_lift.gd must FAIL).
+var holds := 0
+var held_by := ""
+var blind := false
+var _requeued := false
+var _gate: CollisionShape3D
 var _lit := [0.0, 0.0]         # each landing's button: lit until this (this machine's seconds)
 var _buttons: Array = []       # each landing's button mesh
 var _button_on: StandardMaterial3D
@@ -66,6 +87,8 @@ const LEAD := 0.3              # a run starts this long after the press, so a gu
 
 
 func _ready() -> void:
+	if kind != "" and not Engine.is_editor_hint():
+		_read_kind()
 	car = AnimatableBody3D.new()
 	car.name = "Car"
 	add_child(car)
@@ -79,6 +102,8 @@ func _ready() -> void:
 	_box(car, Vector3(0, h * 0.5, -l * 0.5 + 0.03), Vector3(w, h, 0.06))        # the sides
 	_box(car, Vector3(0, h * 0.5, l * 0.5 - 0.03), Vector3(w, h, 0.06))
 	_box(car, Vector3(0, h - 0.04, 0), Vector3(w, 0.08, l))                     # the roof
+	if car_gate:
+		_gate = _box(car, Vector3(-w * 0.5 + 0.03, h * 0.5, 0), Vector3(0.06, h, l))   # the open side, while away
 	for level in 2:
 		var body := StaticBody3D.new()
 		body.name = "Door%d" % level
@@ -149,11 +174,15 @@ func height_at(t: float) -> float:
 ## How open the door at a landing (0 bottom, 1 top) is at clock time t: 0 shut to 1 open.
 func open_at(t: float, level: int) -> float:
 	if on_call:
+		if run.has("c") and int(run["from"]) == level and int(run["to"]) != level and t < float(run["c"]):
+			return clampf((float(run["c"]) - t) / maxf(door_seconds, 0.01), 0.0, 1.0)     # shutting before it goes
 		if int(run["to"]) != level:
 			return 0.0
 		var q := t - float(run["at"]) - _run_seconds()
-		if q < 0.0 or q > dwell:
+		if q < 0.0 or (q > dwell and not stays_open):
 			return 0.0
+		if stays_open:
+			return clampf(q / maxf(door_seconds, 0.01), 0.0, 1.0)
 		return clampf(minf(q, dwell - q) / maxf(door_seconds, 0.01), 0.0, 1.0)
 	var p := fposmod(t, cycle()) - (0.0 if level == 0 else dwell + move_seconds())
 	if p < 0.0 or p > dwell:
@@ -177,10 +206,13 @@ func _physics_process(_delta: float) -> void:
 		var got = Net.shared.get(_key())
 		if got is Dictionary:
 			run = got
+		if multiplayer.is_server() and not blind:
+			_mind_doorway(now())
 		if _queued >= 0 and multiplayer.is_server() and not moving(now()):
 			var level := _queued
 			_queued = -1
-			_take(level)
+			_take(level, _requeued)
+			_requeued = false
 		_light_buttons()
 	_place(now())
 
@@ -198,7 +230,7 @@ func _run_seconds() -> float:
 
 ## Is the car on its way at clock time t?
 func moving(t: float) -> bool:
-	return t >= float(run["at"]) - LEAD and t < float(run["at"]) + _run_seconds()
+	return t >= float(run.get("p", float(run["at"]) - LEAD)) and t < float(run["at"]) + _run_seconds()
 
 
 ## The landing the car stands at, or is bound for.
@@ -224,7 +256,7 @@ func _ask(level: int) -> void:
 
 
 ## Host: a press taken. At its landing already: the door opens again; else the car goes there. While it moves: kept.
-func _take(level: int) -> void:
+func _take(level: int, kept := false) -> void:
 	if deaf:
 		return
 	level = clampi(level, 0, 1)
@@ -232,9 +264,80 @@ func _take(level: int) -> void:
 	if moving(t):
 		_queued = level
 		return
-	answered += 1
-	run = {"from": int(run["to"]), "to": level, "at": t + LEAD}
+	if not kept:
+		answered += 1                            # (a press kept for a doorway is counted once)
+	var here := int(run["to"])
+	var o := open_at(t, here)
+	if level == here and o > 0.0:
+		run = {"from": here, "to": here, "at": t - o * door_seconds}         # open already: it opens on from there
+	elif level != here and o > 0.0:
+		var c := t + LEAD + o * door_seconds                                 # item 797: the door shuts first
+		run = {"from": here, "to": level, "at": c + 0.3, "c": c, "p": t}
+	else:
+		run = {"from": here, "to": level, "at": t + LEAD}
 	Net.share(_key(), run)
+
+
+## The longest a press can take, from the press to the door at the other landing fully open, seconds.
+func trip_seconds() -> float:
+	return LEAD + door_seconds + 0.3 + move_seconds() + door_seconds
+
+
+## Host, item 797: a door shutting before its car goes, with anyone or anything in its doorway, opens again; the car
+## stays, and the press is kept until the doorway is clear.
+func _mind_doorway(t: float) -> void:
+	if not run.has("c") or t >= float(run["c"]):
+		return
+	var level := int(run["from"])
+	if doorway_clear(level):
+		return
+	holds += 1
+	_queued = int(run["to"])
+	_requeued = true
+	var o := open_at(t, level)
+	run = {"from": level, "to": level, "at": t - o * door_seconds}
+	Net.share(_key(), run)
+
+
+## Is the doorway at a landing (from just outside its door to the car's edge, the door's width and height) empty of
+## every body that moves: a player, a person on foot, a body, a loose thing?
+func doorway_clear(level: int) -> bool:
+	if not is_inside_tree():
+		return true
+	var x0 := door_x - 0.25
+	var x1 := -car_size.x * 0.5 + 0.1
+	var bx := BoxShape3D.new()
+	bx.size = Vector3(absf(x1 - x0), door_height - 0.2, door_width + 0.1)
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = bx
+	q.transform = global_transform * Transform3D(Basis.IDENTITY, Vector3((x0 + x1) * 0.5, travel * level + 0.15 + bx.size.y * 0.5, 0))
+	var skip: Array[RID] = [car.get_rid()]
+	for d: Dictionary in doors:
+		skip.append((d["body"] as CollisionObject3D).get_rid())
+	q.exclude = skip
+	for hit: Dictionary in get_world_3d().direct_space_state.intersect_shape(q, 16):
+		var c = hit.get("collider")
+		if c is CharacterBody3D or c is RigidBody3D or c is PhysicalBone3D:
+			held_by = str((c as Node).name)
+			return false
+	return true
+
+
+## Item 797: the numbers from the lifts/ file `kind` names (mods/base/lifts/README.md says each).
+func _read_kind() -> void:
+	var d: Dictionary = Mods.data("lifts").get(kind, {})
+	if d.is_empty():
+		push_warning("lift: no lifts/ file %s" % kind)
+		return
+	for key: String in ["travel", "speed", "dwell", "door_seconds", "door_x", "door_width", "door_height"]:
+		if d.has(key):
+			set(key, float(d[key]))
+	for key: String in ["car_size", "button"]:
+		if d.get(key) is Array and (d[key] as Array).size() == 3:
+			set(key, Vector3(float(d[key][0]), float(d[key][1]), float(d[key][2])))
+	for key: String in ["on_call", "stays_open", "car_gate"]:
+		if d.has(key):
+			set(key, bool(d[key]))
 
 
 ## Every machine: what the use key offers here: a landing's call button within reach, or the other landing from inside.
@@ -289,6 +392,9 @@ func _place(t: float) -> void:
 	if car == null or frozen:
 		return
 	car.position = Vector3(0, height_at(t), 0)
+	if _gate != null:
+		var lv := 1 if car.position.y > travel * 0.5 else 0          # (open with the landing's door it stands at)
+		_gate.disabled = absf(car.position.y - travel * lv) < 0.02 and open_at(t, lv) > 0.5
 	for d: Dictionary in doors:
 		var open := 1.0 if doors_stuck_open else open_at(t, int(d["level"]))
 		(d["leaf"] as Node3D).position = Vector3(0, 0, door_width * 1.05 * open)

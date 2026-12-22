@@ -282,12 +282,10 @@ static func attach_far(node: Node3D, model_path: String) -> Node3D:
 	if _far_break or node.has_node("Far"):
 		return null
 	var far_path := model_path.get_basename() + "_far." + model_path.get_extension()
-	var far: Node3D = null
-	if ResourceLoader.exists(far_path, "PackedScene"):
-		var packed := load(far_path) as PackedScene
-		far = packed.instantiate() as Node3D if packed else null
-	elif FileAccess.file_exists(far_path):
-		far = Mods.model(far_path)
+	var near: Array = node.find_children("*", "MeshInstance3D", true, false)
+	if node is MeshInstance3D:
+		near.append(node)
+	var far := far_copy(far_path)
 	if far == null:
 		return null
 	var name := model_path.get_file().get_basename()
@@ -295,12 +293,6 @@ static func attach_far(node: Node3D, model_path: String) -> Node3D:
 	var defaults := NightGlass.far_defaults()
 	var at := float(data.get("far_at", defaults.get("at", 160.0)))
 	var margin := float(data.get("far_margin", defaults.get("margin", 12.0)))
-	Look.convert(far, {}, true)
-	NightGlass.paint_windows(far, far_path.get_file().get_basename())
-	var near: Array = node.find_children("*", "MeshInstance3D", true, false)
-	if node is MeshInstance3D:
-		near.append(node)
-	far.name = "Far"
 	node.add_child(far)
 	var far_meshes: Array = far.find_children("*", "MeshInstance3D", true, false)
 	if far is MeshInstance3D:
@@ -322,6 +314,25 @@ static func attach_far(node: Node3D, model_path: String) -> Node3D:
 	for mi: MeshInstance3D in far_meshes:
 		mi.visibility_range_begin = at
 		mi.visibility_range_begin_margin = margin
+	return far
+
+
+## A copy of a far model wearing the game's look and its lit windows, named "Far" and holding the
+## metadata "far_path" (the kept city makes it again from that file: core/baked.gd, item 817);
+## null when there is no such file. Its distances and box are attach_far's to set.
+static func far_copy(far_path: String) -> Node3D:
+	var far: Node3D = null
+	if ResourceLoader.exists(far_path, "PackedScene"):
+		var packed := load(far_path) as PackedScene
+		far = packed.instantiate() as Node3D if packed else null
+	elif FileAccess.file_exists(far_path):
+		far = Mods.model(far_path)
+	if far == null:
+		return null
+	Look.convert(far, {}, true)
+	NightGlass.paint_windows(far, far_path.get_file().get_basename())
+	far.name = "Far"
+	far.set_meta("far_path", far_path)
 	return far
 
 

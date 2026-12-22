@@ -191,6 +191,7 @@ vec3 oc_window_light(vec2 uv, vec3 at) {
 """
 
 static var _lit_break := "--nightlit-break" in OS.get_cmdline_user_args()   # (tools/painted_night.gd's fault: the windows ignore the night)
+static var _shift_break := "--mask-shift-break" in OS.get_cmdline_user_args()   # (its fault: the mask's windows drawn 6 texels right and down, their numbers kept)
 static var _painted_data := {}          # model name -> its entry in the mods' painted.json files
 static var _painted_far := {}           # the "far" defaults
 static var _painted_read := false
@@ -276,7 +277,35 @@ static func _lit_material(m: ShaderMaterial, model: String, lit: Dictionary, mas
 	out.set_shader_parameter("lit_power", float(lit.get("power", 1.0)))
 	out.set_shader_parameter("lit_share", float(lit.get("share", 0.5)))
 	_lit_mats[key] = out
+	_lit_of[out] = [m, model]
 	return out
+
+
+# --- the kept city's names (item 817) ----------------------------------------------------------
+## The kept city (core/baked.gd) keeps a surface's material by name. A lit painted surface wears
+## the lit version of Look's shared material `base`, made here: its name is "lit:<model>", and
+## kept_material gives the very same one back. "" for a material this file did not make from
+## `base`. (Each painted kind answers here in turn, core/baked.gd PAINTED_KINDS: item 819's signs
+## are the next.)
+static var _lit_of := {}                # a lit material -> [the material it was made from, model]
+
+
+static func kept_name(o: Material, base: Material) -> String:
+	var e = _lit_of.get(o)
+	if e is Array and e[0] == base:
+		return "lit:" + str(e[1])
+	return ""
+
+
+static func kept_material(name: String, base: Material) -> Material:
+	if not name.begins_with("lit:") or not (base is ShaderMaterial):
+		return null
+	var model := name.substr(4)
+	var lit = painted(model).get("lit")
+	var mask := window_mask(model)
+	if not (lit is Dictionary) or mask == null:
+		return null
+	return _lit_material(base, model, lit, mask)
 
 
 ## The mask of a model's painted windows: a quarter of the image's size, one channel (64 kB for
@@ -301,7 +330,8 @@ static func window_mask(model: String) -> Texture2D:
 		var x1 := clampi(roundi(float(r[2]) / float(step)), x0 + 1, w)
 		var y1 := clampi(roundi(float(r[3]) / float(step)), y0 + 1, h)
 		var id := clampi(int(r[4]), 1, 255) if r.size() > 4 else n       # (a fifth number: panes of one window share it, and light together)
-		img.fill_rect(Rect2i(x0, y0, x1 - x0, y1 - y0), Color8(id, id, id))
+		var off := 6 if _shift_break else 0
+		img.fill_rect(Rect2i(x0 + off, y0 + off, x1 - x0, y1 - y0), Color8(id, id, id))
 	var tex: Texture2D = ImageTexture.create_from_image(img) if n > 0 else null
 	_masks[model] = tex
 	return tex

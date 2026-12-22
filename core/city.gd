@@ -387,6 +387,16 @@ func ground(v: Vector3) -> Vector3:
 	return Vector3(v.x, v.y + height(v.x, v.z), v.z)
 
 
+## The same, onto what a walker stands on (item 807): a bridge's deck over the place, where the walker's footway
+## lies nearer the deck's height (`near`) than the land's, else the land. (A street under an overpass keeps its
+## walkers down on the street.)
+func walk_ground(v: Vector3, near: float) -> Vector3:
+	var deck: float = ways.deck_under(v.x, v.z) if ways != null else NAN
+	var land := height(v.x, v.z)
+	var y := deck if not is_nan(deck) and absf(deck - near) < absf(land - near) else land
+	return Vector3(v.x, v.y + y, v.z)
+
+
 ## M1 (the metro): is this point inside a line's box? {} if not, else {line, floor, roof}.
 ## city.height() and surface() go on meaning the land's top; only what puts a thing where a
 ## body is asks this, or stand_on.
@@ -1072,6 +1082,12 @@ func pavement_loops() -> Array:
 		if not cell.has("foot_loops"):
 			cell["foot_loops"] = _foot_loops(k, cell, r)
 		out.append_array(cell["foot_loops"])
+	for bw: Array in bridge_walks():         # (item 807: a bridge's footway, while a square at either end of it is alive)
+		for end: Vector2i in [bw[0], bw[2]]:
+			var c = _have(end)
+			if c != null and c["root"] != null and c["live"]:
+				out.append(bw[1])
+				break
 	return out
 
 
@@ -1258,13 +1274,159 @@ func _foot_loops(k: Vector2i, cell: Dictionary, r: float) -> Array:
 			if kept.is_empty():
 				kept = _footways(k, o)
 		out = kept
-	if ways == null or _foot_bands(k).is_empty():
-		return out
-	return out.filter(func(loop: Array) -> bool:
-		for i in loop.size():
-			if no_foot_between(loop[i], loop[(i + 1) % loop.size()]):
-				return false
-		return true)
+	if ways != null and not _foot_bands(k).is_empty():
+		out = out.filter(func(loop: Array) -> bool:
+			for i in loop.size():
+				if no_foot_between(loop[i], loop[(i + 1) % loop.size()]):
+					return false
+			return true)
+	return out
+
+
+## Item 807: a bridge is walked ("Nobody in the game walks over a bridge": _footways leaves every deck out). A
+## way named in mods/*/people/footways.json "bridges", with a deck and a look that draws a kerb and a pavement,
+## gets a footway down each pavement from one end of the way to the other (its approaches on the land as well as
+## its deck), at the height of what is walked there: the deck's top and its kerb on a deck, the land elsewhere.
+## Each side is one loop walked there and back (its places, then the same places home), handed out while the square
+## at either end of the way on that side (a block's, where the pavements are) is alive. Each end is drawn back off any street
+## it meets, to that street's pavement line, so the walkers' network (core/walk_net.gd) joins it to the pavements
+## at both ends. --bridgewalk-break=joint draws the ends back BRIDGE_JOINT_BREAK m more: the joint is broken, and
+## tools/bridge_walk.gd must FAIL. Each entry: [the square at its first end, loop, the square at its last end].
+var bridge_joint := not OS.get_cmdline_user_args().has("--bridgewalk-break=joint")
+const BRIDGE_JOINT_BREAK := 60.0
+const BRIDGE_WALK_STEP := 5.0     # a place of the footway this often along the land, which is not flat
+var _bridge_walks = null
+
+func bridge_walks() -> Array:
+	if _bridge_walks != null:
+		return _bridge_walks
+	_bridge_walks = []
+	if ways == null:
+		return _bridge_walks
+	var names: Array = []
+	for file in Mods.data("people").values():
+		if file is Dictionary and file.get("bridges") is Array:
+			names.append_array(file["bridges"])
+	for w: Dictionary in ways.list:
+		var keys: Array = w["keys"]
+		if not names.has(str(w["name"])) or keys.size() < 2:
+			continue
+		var decked := false
+		for n in keys.size() - 1:
+			decked = decked or ways.is_deck(keys[n], keys[n + 1])
+		var look: Dictionary = ways.look_of(ways.look_name_at(keys[0], keys[1]))
+		if look.is_empty():
+			look = ways.look_of(str(w["kind"]))
+		var kerb = look.get("kerb")
+		if not decked or not (kerb is Dictionary and float(kerb.get("pavement", 0.0)) > 0.0):
+			push_warning("bridge walk %s: no deck, or its look draws no pavement: not walked" % w["name"])
+			continue
+		# (across the pavement as core/ways.gd draws it: kerb, then the verge, then the flags; the footway down
+		# the flags' middle, kept far enough in that a walker's own line, 0.9 m either way, stays on them)
+		var inner: float = float(w["width"]) * 0.5 + float(look.get("shoulder", 0.0)) + float(kerb.get("width", 0.3))
+		var outer: float = inner + float(kerb["pavement"])
+		var verge := 0.0
+		if look.get("verge") is Dictionary:
+			verge = clampf(float(look["verge"].get("width", 0.0)), 0.0, maxf(0.0, outer - inner - 0.5))
+		var lie := clampf((inner + verge + outer) * 0.5, inner + 1.0, outer - 1.1)
+		var rise := float(kerb.get("height", 0.15))
+		for s: float in [-1.0, 1.0]:
+			var line: Array = []
+			for n in keys.size() - 1:
+				var a: Vector2i = keys[n]
+				var b: Vector2i = keys[n + 1]
+				var fa := corner_flat(a)
+				var fb := corner_flat(b)
+				if fa.distance_to(fb) < 0.5:
+					continue
+				var side := (fb - fa).normalized().orthogonal() * s * lie
+				var deck: bool = ways.is_deck(a, b)
+				var cuts := 1 if deck else maxi(1, ceili(fa.distance_to(fb) / BRIDGE_WALK_STEP))
+				for i in range(0 if line.is_empty() else 1, cuts + 1):
+					var q := fa.lerp(fb, float(i) / cuts) + side
+					var y: float = ways.height_on(a, b, q.x, q.y) + ways.deck_lift + rise if deck else height(q.x, q.y)
+					line.append(Vector3(q.x, y, q.y))
+			line = _trim_walk(line, _walk_end_pull(keys[0], keys[1]), false)
+			line = _trim_walk(line, _walk_end_pull(keys[keys.size() - 1], keys[keys.size() - 2]), true)
+			for piece: Array in _walk_pieces(line):
+				var loop: Array = piece.duplicate()
+				for i in range(piece.size() - 2, 0, -1):
+					loop.append(piece[i])          # (home the same way: a loop's last side runs back to its first place)
+				_bridge_walks.append([cell_of(piece[0]), loop, cell_of(piece[piece.size() - 1])])
+	return _bridge_walks
+
+
+## A bridge's footway cut where it runs through another road's lanes (a side road meeting it along the way: a
+## walker's lane guard turns them back at the kerb, core/npc.gd _lane_look): the pieces either
+## side, each drawn back BRIDGE_WALK_KERB m off those lanes, so the walkers' network joins them as a crossing, where
+## they look for traffic first, as from one block's pavement to the next. Pieces under BRIDGE_WALK_STEP are dropped.
+const BRIDGE_WALK_KERB := 2.0
+func _walk_pieces(line: Array) -> Array:
+	var dense: Array = []                  # [place, in another road's lanes]
+	for i in line.size() - 1:
+		var a: Vector3 = line[i]
+		var b: Vector3 = line[i + 1]
+		var n := maxi(1, ceili(a.distance_to(b) / 0.5))
+		for j in range(0 if i == 0 else 1, n + 1):
+			var p := a.lerp(b, float(j) / n)
+			dense.append([p, j == 0 or j == n, in_lanes(p)])
+	var pieces: Array = []
+	var run: Array = []
+	for d: Array in dense + [[Vector3.ZERO, true, true]]:
+		if not d[2]:
+			run.append(d)
+			continue
+		if run.size() >= 2:
+			var pts: Array = []
+			for k in run.size():
+				if run[k][1] or k == 0 or k == run.size() - 1 or k % 10 == 0:
+					pts.append(run[k][0])   # (the line's own places, and one every 5 m between)
+			if run.size() < dense.size():
+				if run[0] != dense[0]:
+					pts = _trim_walk(pts, BRIDGE_WALK_KERB, false)
+				if d != [Vector3.ZERO, true, true]:
+					pts = _trim_walk(pts, BRIDGE_WALK_KERB, true)
+			var long := 0.0
+			for k in pts.size() - 1:
+				long += (pts[k] as Vector3).distance_to(pts[k + 1])
+			if pts.size() >= 2 and long >= BRIDGE_WALK_STEP:
+				pieces.append(pts)
+		run = []
+	return pieces
+
+
+## How far a bridge's footway stops short of its way's end at junction j (n: the way's next place): to the
+## pavement line of the widest other road there, ROAD_HALF + 2 m from its middle as a block's ring lies; 0 at a
+## bare end.
+func _walk_end_pull(j: Vector2i, n: Vector2i) -> float:
+	var most := 0.0
+	for m: Vector2i in arms(j):
+		if m == n:
+			continue
+		var w = way_of(j, m)
+		most = maxf(most, (float(w["width"]) * 0.5 if w != null else ROAD_HALF) + 2.0)
+	if not bridge_joint:
+		most += BRIDGE_JOINT_BREAK
+	return most
+
+
+## The polyline less `d` metres off its start (or its end).
+static func _trim_walk(line: Array, d: float, from_end: bool) -> Array:
+	var pts: Array = line.duplicate()
+	if from_end:
+		pts.reverse()
+	while d > 0.0 and pts.size() >= 2:
+		var seg_len: float = Vector2(pts[1].x - pts[0].x, pts[1].z - pts[0].z).length()
+		if seg_len > d:
+			pts[0] = (pts[0] as Vector3).lerp(pts[1], d / seg_len)
+			break
+		d -= seg_len
+		pts.remove_at(0)
+	if pts.size() < 2:
+		return []
+	if from_end:
+		pts.reverse()
+	return pts
 
 
 # --- loading and unloading ---

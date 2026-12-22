@@ -80484,7 +80484,7 @@ Version unchanged (checks and the record only, nothing in the game).
 - **`mods/base/painted.json`** (new, data; every mod's is read, a later one wins): per model, `lit` (the windows painted in its image as pixel rectangles, `share`, `lamp`, `power`) and `far_at`; and `far` defaults (`at` 160 m, `margin` 12 m). The hardware store (`kit_shopfront_wide_b_painted`, Tillman Hardware in the PC's look test) has its 8 windows listed (two upstairs, two in the door, the two display panes, the paint-and-nails shelves, the side window), share 0.6, far at 120 m.
 - **`core/blocks/night_glass.gd`**: `paint_windows(node, model)`. From the rectangles it makes a mask once per model (a quarter of the image, one channel: 64 kB for 512, each window its own number). The painted material gets a version of its own shader that reads the mask and adds lamplight to `EMISSION`, in the same pass, one material shared by every copy: no extra draw. Which windows are lit is an integer hash of the window's number and where the building stands (`NODE_POSITION_WORLD`), so no two buildings light the same, every machine (host or guest) lights the same ones, and nothing is kept per copy. They come on one by one as `oc_night` rises (none below 0.06) and go out the same way by morning. `window_lit()` is the same sums in GDScript, for the check.
 - **`core/block_scene.gd`**: each piece from a model file has its windows lit and, with `attach_far`, its `<name>_far` (if there is one) put inside it. Godot's visibility ranges do the switch: the near meshes end where the far ones begin (`far_at`), both fading across the same margin. Every mesh of both gets the same box (`custom_aabb`), because Godot measures the distance to a box's middle: one distance for both, so no gap and no flicker.
-- **`mods/base/models/oxgate_bank_tower_painted.glb`, `_far.glb`**: from the PC's `oxgate/look-test` (23cea5c97), unchanged, the one painted model with a far version, brought in for the check (PC lane's files; same blobs as that branch). `far_at` 200 m.
+- **`mods/base/models/oxgate_bank_tower_painted.glb`, `_far.glb`**: from the PC's `oxgate/look-test` at d55b244e6, unchanged, byte for byte (near 599,200 bytes, far 75,008; corrected by Iteration 838: this line first said 23cea5c97, whose near is 467,076 bytes and far 75,532), the one painted model with a far version, brought in for the check (PC lane's files; same blobs as that branch). `far_at` 200 m.
 - **`tools/painted_night.gd`**, the check `painted_night` in `tools/sweep.json`.
 
 **Verified** (Mark):
@@ -80537,9 +80537,273 @@ Version unchanged (checks and the record only, nothing in the game).
 
 **Not verified.** Frame time. Traffic through the corner. `--bridges` was not rerun. The bridge's rail still closes the stair's landing off.
 
+## Iteration 830 (2026-12-22 11:06): the painted check holds the game to the model's own sheet, not any 512 image (item 809, run 2, a first piece)
+*Written by Claudia, on the Mac.*
+
+Version 0.1.787. Codex (row 711) found that `tools/painted.gd` passed wrong 512 art, no guest and a lost second visit. This run mends the first of the three. The real block, the guest and the two returns are **not done**: the model cannot be put in a block scene on this checkout (below).
+
+**What changed.**
+- `tools/painted.gd` reads the painted sheet straight out of the `.glb`'s own bytes (its first image, not through the engine's loader). It prints the sheet's size and SHA-1, and compares what each painted role draws with it at full size: the mean difference over red, green and blue, every fourth pixel, after decompressing. Allowed: 0.04.
+- `core/look.gd`: a made fault, `--painted-break=art`. `painted_image()` hands out the model's own sheet mirrored, still 512, with mipmaps and S3TC, so only the art is wrong. Added to the check's breaks in `tools/sweep.json`.
+
+**Input used (Codex row 714).** `mods/base/models/kit_shopfront_wide_b_painted.glb` is git blob `23eaddc63`, the one from 23cea5c97. Its embedded sheet is 61,688 bytes, SHA-1 `407b50bef…`, byte for byte `art/data/kit_shopfront_wide_b_painted_sheet.png` at 23cea5c97. It is not Wide B from d55b244e6 (98,409 bytes). Every run prints which sheet it held the game to.
+
+**Verified.**
+- `painted`: PASS. Both roles draw a 512 image, S3TC (format 17) with mipmaps. The mean difference from the model's own sheet is 0.0172 for each. The flat control still holds: 13 roles, 13 at their own colour.
+- `sweep_audit.py breaks --only=painted`, each fault alone. `--painted-break` FAILs (the image dropped). `--painted-break=kept` FAILs (the kept tint lost). `--painted-break=art` FAILs on "the image drawn is not the model's own sheet". Its first attempt had decompressed the mirrored image, so it failed on the compression instead; mended, and run again.
+- Load check: `LOAD fixed=311`, PASS, exit 0.
+
+**Not verified (unknown, not a pass).**
+- **A real placed block, host and guest, and two guest returns with `buildings_kept` true.** The model has no `.glb.import` in the repository and is not imported in this checkout. A block scene's `ext_resource` to it cannot load. My tool list refused `godot --import` again, as it did in run 1, so I could not import it. That leaves the test made-up: a kept copy restored once, through a path `take_over_path` invents. Once the model is imported, here is what is ready to build: a block scene in the example mod (not the city, so the city's look is unchanged), with two painted copies (`metadata/wall_tint` red and blue) and a flat `kit_shopfront_wide_b`. A one-row map of it on the yard's pattern. A host-and-guest check on the night_join pattern, using `--bake-dir` of its own and `--stream-keep_mb=0`: fresh, then away 1,600 m and back twice on the guest. Each time it must find the square read from a file with `buildings_kept`, and each copy must show the sheet (this run's comparison), its tint and the shared material.
+- **Anisotropy (Gemini, row 693).** The sampler is `filter_linear_mipmap` with no anisotropy. A shopfront is mostly seen along a street at a grazing angle, and there trilinear alone smears the sheet's window frames and lettering along the wall. `filter_linear_mipmap_anisotropic` mends that for little cost on a desktop card. I think it needs it, but this run did not change it: a look is judged on the PC, with a picture of a street at an angle, before and after.
+
+**Backlog.** Item 809 stays open: the real block, guest and returns need the model imported first (`mods/base/models/kit_shopfront_wide_b_painted.glb.import` committed, or Mark importing this slot's checkout). Then the anisotropy picture, for the PC.
+
+## Iteration 831 (2026-12-22 11:12): the sweep runs the core set and what a build changed, and the whole list at night (item 812)
+*Written by Claudia, on the Mac.*
+
+Tools only, so the game's version stays as it is. walaby, 2026-12-22, on the four ideas for the tests: "I love innovation. go ahead". Before this, every build ran all 538 checks, about four hours, and a newer build waited behind the whole list.
+
+**What changed.**
+- `tools/sweep.py`: a new build gets a **BUILD run**. It runs the 40 core checks, plus the checks that guard the files changed since the last build swept. That last swept build is counted from, so builds the sweep skipped are still covered. What a check guards is worked out from what its tool names:
+  - a script check: its file;
+  - a Godot check: the `res://` files that `core/main.gd` loads in its switch's block;
+  - the files that tool names, and one step further through a `tools/` scene or script;
+  - the game script and data folder named like the check (`traffic`: `core/traffic.gd`, `mods/base/traffic/`).
+  
+  Names that are too broad are left out: `core/main.gd`, the whole base mod and `tools/sweep.json` (the core set covers those). A check whose own entry in `sweep.json` changed also runs.
+- `tools/sweep.json`: a short hand list, `"guards"` (glob to checks), for cases where the tools do not say enough: the signs' street file, models and Blender scripts go to `signs`; `core/title*.gd` goes to the title checks; `sweep.json` itself goes to the sweep's own selftests. There is also a new check, `sweep_match`: the selftest, broken with `OC_SWEEP_BREAK=match` (no file matches any check).
+- **The NIGHT run.** From 01:00, once a night, the whole list runs on the newest build (`night_step`). It gives way to any newer build. The checks still running are stopped, the build's run goes first, and then the night's list carries on with only the checks it has left (`.test/sweep/night.json` keeps them). It runs only when no build is waiting.
+- **Results say what kind of run they are.** `show` prints `BUILD run: the core set and N checks this build's change asks for (since X)`, or `NIGHT run: the whole list`, or `FULL run`. When a build run skips a check, that check keeps its last red, however old. It keeps its last green only if that run was in the last 24 hours, and the line says `carried from <commit>, run <time>`. Otherwise it is `NOT RUN`, which is never counted green or red (a new `not_run` list in the result). Carried verdicts do not count as runs for the rerun history or the order of the checks.
+- `sweep.py pick [<from> [<to>]]` lists the checks a change asks for, and why, without running them. `run --build` runs a commit as a build run.
+
+**Verified.**
+- `sweep_selftest`, `sweep_match`, `sweep_order`, `sweep_program`: PASS, 21 s each. New controls in the selftest:
+  - A signs-only build (`mods/base/street/sign.json`, or `mods/base/models/sign.glb`) runs the core set and `signs`, and fewer than half the list.
+  - A build that changes `core/figure.gd` runs the core set and the people's checks: `wardrobe`, `clothes`, `hours_people`, `weathers_people`, `brawl` and `sitpeople` among the 32 picked.
+  - A DEVLOG-only build runs the core set alone.
+  - In a build run with the checkout and runner stood in, a recent green is carried, a 30-hour-old green is NOT RUN, and a 30-hour-old red is carried red.
+  - The night's list does not start before 01:00. Stopped after 5 checks by a newer build, it writes no result and keeps the 5. It then finishes the other 533, with no repeats, as kind `night` with nothing NOT RUN, and it runs once a night.
+- `python3 tools/check.py sweep_match --break=sweep_match`: **FAIL**, on "a build that changes only signs runs the core set and the signs' check, not the whole list (40 of 538)" and the figure's line. The check can fail.
+- `sweepaudit_selftest`, `manage_selftest`, `manage_reds`, `checksh`: PASS. These read the sweep's results and list.
+- `sweep.py pick` over the last 11 builds picked 42 to 118 checks, against 538 for the whole list. Most builds picked 42 to 54. Iteration 820, which changed `core/block_scene.gd` (every block loads it), picked 118.
+
+**Not verified (unknown, not a pass).**
+- **The half hour itself.** This slot cannot read the main folder's saved sweep times. With each check's time limit as its length on 8 cores (an upper bound), the whole list comes to 595 min and the builds above 56 to 120 min. The whole list really takes about four hours, about 0.4 of its bound, which puts a build run at roughly 25 to 50 min. That is an estimate, not a measurement. The first real build runs will say.
+- No real sweep has been run with this change (the loop runs in the main folder). The loop restarts itself when `tools/sweep.py` changes on origin, so the next build pushed gets the first BUILD run.
+- `tools/manage.py` still prints "N of M passing" for a build run, with NOT RUN checks counted in M, and does not name the kind of run. It is outside this item's files.
+
+**Backlog.** Item 812 is done in code. Still to watch: the first BUILD and NIGHT runs' real times. The manager's sweep line could name the kind of run (a small `tools/manage.py` change).
+## Iteration 832 (2026-12-22 11:12): a bus runs one street from end to end, round a block at each end, eight stops from a map, waiting for the train (item 798)
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** For Oxgate's slice (`docs/towns/oxgate_slice.md`, "What you can do"). It is data-driven and proved in a test place of its own. No map, region or Oxgate file places it yet: Claude on the PC does that on `oxgate/town`. It builds on the bus service there is (item 175). The bus is the same `base:bus`, driven by the traffic script, so it keeps its lane, gives way and stops at a shut railroad crossing (item 789) as any car does. The Town line and every route there was stay as they were.
+
+**Version.** 0.1.788 (main stood at 0.1.787, which Iteration 830 wrote inline, where `tools/version_check.py` does not read it).
+
+- **`mods/base/scripts/buses.gd`**: a line can now be *placed*. A file in `buses/` with `"placed": true` runs only on a map that lists it under `"bus_lines"`, with its stops given as places at the kerb, in the order they are served (`lines_of`, `_placed_route`). Each place becomes the stop of the street beside it, driven with the stop on its right. Between two stops the bus takes the fewest streets, as before. So a map that puts the stops along a street and round a block at each end gets a bus that goes up the street, round the block, back down and round the other block. Any line, placed or not, may now also have **`hours`** (on the game's clock; no bus is sent out outside them) and **`headway`** (seconds between buses: it keeps a round's time over the headway, at least one and at most `most`; a round's time is its length at `cruise` m/s plus `dwell` at each stop). A line with no headway still takes the rule `base:buses`. The script's header says all of this.
+- **`mods/base/buses/street_line.json`** (new): the placed line `base:street_line`. Hours 05:30 to 23:30, headway 600 s, `cruise` 8 m/s, dwell 4 s, 1 to 2 waiting at a stop, driverless, in brick red.
+- **`tools/bus_street.gd`** (new) is the check, with `--bus-street` and `--bus-street=guest` in `core/main.gd` and `bus_street` in `tools/sweep.json` (`secs` 1500, about 19 minutes). Its test place is the ways tool's land with the town and ways taken out. In their place is a street 400 m long, from junction [-2, 0] to [2, 0], with a block of side streets at each end, a railroad crossing at x = 20 with no timer (the check is the train and shuts it as the bus first comes up), and the line placed by the map's own `bus_lines` with eight stops. A round is 1,200 m and takes about 5 min 20 s.
+- **`tools/busdoor.gd`**: B4 now expects on the big map the lines this map runs (`lines_of`), not every file in `buses/`. A placed line is on no map yet, so it must not be looked for there. This makes the check no looser for the routes it saw before.
+
+**How a map file places it.** The map's own top-level `"bus_lines"` list, beside its `"crossings"`:
+
+```json
+"bus_lines": [
+  {"id": "high_street", "line": "base:street_line",
+   "stops": [[-200, -43], [-100, -43], [100, -43], [143, 0], [100, 43], [-100, -57], [-200, 43], [-243, 0]]}
+]
+```
+
+- `id`: the route's name on this map. `line`: a file in `buses/` marked `"placed": true`.
+- `stops`: places [x, z] in metres at the kerb, about 7 m from the street's middle on the side the bus drives (traffic keeps right), and 26 m or more from the junction behind it and 20 m from the one ahead. They are served in this order, and two stops may not share one street between two junctions in one direction.
+- Any key of the line (`hours`, `headway`, `dwell`, `color`, `name`, ...) may be given here too, and wins for this map.
+- A stop needs no shelter: people are put waiting at the place. A shelter, if wanted, is placed as any prop. A crossing on its way is the map's `"crossings"` (item 789), and the bus waits at it as all traffic does.
+
+**Verified.**
+- Load check: `LOAD fixed=311 roaming=77`, PASS (21 s).
+- `bus_street`, one round first (a temporary entry, since taken out): 8 stops in turn, each 5.8 m from its kerb place (the lane's middle to the kerb), held 8.6 s at the shut crossing and on again when it opened. 12 got on and 12 got off, 13 were put waiting, 0 missed. Round 317 s.
+- `bus_street` with the guest, run 1: the guest's half PASSED ("eight stops on its map, the doors open at all eight, the bus held at the crossing"). The host's log stopped at 13 stops served, 522 s, all in turn: my own background command's 10-minute limit stopped the run, not the check.
+- `bus_street` with the guest, run 2: **PASS** in 1,017 s (`tools/check.py`). Three rounds: 25 stops served in 975 s, each of the eight 3 times, every one in turn, each 5.8 m from its place, 0 missed. It was held 8.6 s at the shut crossing once and went on when it opened. 30 got on and 32 got off, with 32 put waiting. The guest: "BUS_STREET guest: PASS eight stops on its map, the doors open at all eight, the bus held at the crossing" (it saw the bus stand 13 m from the track).
+- Made faults, each FAILs at once: `--bus-break=order` (the map's stops served nearest first) FAILs "route" in 13 s; `--bus-break=hours` (hours not kept) FAILs "hours: no bus sent out at 03:00" in 26 s.
+- `bus` PASS (3 stops, 3 got on and 5 got off, the guest saw the doors open 3 times) and `busdoor` PASS: the routes there were are unchanged.
+
+**Not verified.** Two buses on one line (the test's headway gives one). A placed line's route on the big map (the test place has none drawn). The look of the stop, since a look is judged on the PC. How it behaves among other traffic (the test runs with traffic at 0, so that only the bus's own work is judged; the crossing check covers cars and the crossing).
+
+**Backlog.** Unchanged. Placing the line in Oxgate is the PC's, on `oxgate/town`.
+
+## Iteration 833 (2026-12-22 11:31): people walk over a bridge, the west bridge, one way first (item 807)
+*Written by Claudia, on the Mac.* Version 0.1.789.
+
+Run 1 of item 807 wrote this code and its check, but hit its turn cap before the check had ever passed, and nothing was pushed. It had picked the south bridge, where both of its walkers stood still on the south approach for 400 s. This run found why: the two slip roads to the east-west road meet that bridge at its south end, and the footway ran straight through their lanes, where a walker's lane guard (`core/npc.gd` `_lane_look`) turns them aside. Nobody may cross a slip road on foot (`city.NO_FOOT_KINDS`), so that bridge cannot be walked end to end as the map stands.
+
+**What changed.**
+- `core/city.gd` `bridge_walks`: a way named in `mods/*/people/footways.json` "bridges", with a deck and a look that draws a pavement, gets a footway down each pavement, at the deck's top and kerb on the deck and on the land off it. Each footway's ends are drawn back to the pavement line of the street it meets, so the walkers' network joins it to the block pavements. It is handed out with the pavements (`pavement_loops`) while a square at either end is alive. New: `_walk_pieces` cuts a footway where another road's lanes cross it, 2 m back from each side, so the network joins the pieces as a crossing (where a walker looks for traffic). On the west bridge nothing crosses, so each side is one piece.
+- `core/ways.gd` `deck_under`: the deck's top over a place, or none. `city.walk_ground` stands a walker on the deck, not the river bed, where their footway is at the deck's height (`mods/base/scripts/ambient.gd` `_put_walker`).
+- `mods/base/people/footways.json`: `"bridges": ["west_bridge"]`, z -450 from x -750 to -1350, over the river west of the city. It is an avenue (avenue_suburb) with no slip road at either end, already on the map.
+- `tools/bridge_walk.gd`, the check `bridgewalk` (host and guest, in `tools/sweep.json`; break `--bridgewalk-break=joint`, which draws the footway ends 60 m back off the pavements).
+
+**Verified.**
+- Load check: `LOAD fixed=311 roaming=75`, PASS (20 s).
+- `bridgewalk` with the guest: **PASS** in 239 s. The run counted 2 footways, both handed out, with 396 places over the deck, at most 0.11 m off its top. All 4 ends joined to the block pavements by an 18.2 m route (40 at most). One person was sent as an errand from the east end to the west end on a route the network found: 155 places, 619 m, over the deck. They got to the far pavement in 392 s, with 0.0% of that time in a road's lanes and at most 0.13 m under the deck's top. The guest saw people on the footway at the deck's height (5 s needed) and none under it or in the water (0.0 s).
+- With the joint broken (`--break=bridgewalk`), it FAILs in 28 s: "joint, walked".
+- On the south bridge, the same code FAILed "walked": no route, because the gap at the slip road was refused by `no_foot_between`. The check now names the bridge it walks.
+
+**Not verified.** The other direction (west to east) has no check of its own yet. The guest's look counts any person on the footways, not one sent each way. No check here covers the item's "broken-joint fault" in play (a player pushing a walker off the deck, or a car on the pavement). Oxgate's bridge at Main (`docs/towns/oxgate_traps.md` 7) is not on the map yet; it needs only its name added under "bridges" once it is. Other walker checks (`walkabout`, `errands`, `kerb_step`) were not rerun here; the sweep reruns them. The look on the PC was not checked.
+
+**Backlog.** Item 807 run 2, its second push: the walk back the other way, west to east, in the same check; and the item's broken-joint fault. The south and east bridges stay unwalked: slip roads meet them, and nobody crosses a slip road on foot.
+
+## Iteration 834 (2026-12-22 11:33): on a pad, down no longer skips 'Every key as shipped' (item 805)
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.790
+
+**Changed.** The Keys tab's rows are now chained with explicit focus neighbours, down and back up: each key row to the next, the last row to "Every key as shipped", then As shipped and Back, then Copy log (`core/options.gd` `_chain_keys_end`, `core/remap.gd` `row_buttons`). The nearest-below guess had gone from a row straight to As shipped, and on to the report buttons.
+
+**Verified.** `padplay` PASS (31 verdicts, 0 failed), `load` PASS. padplay now also checks down from the button to As shipped and the report row, and up twice back to it and once more to the last key. `--padplay-break=nochain` clears the chain; the plain `--break=padplay` run FAILs, but it also applies `nopad`, so the chain break alone was not run. Before the fix the same run stopped on Copy log (-1 presses).
+
+**Not verified.** The chain break on its own; a pad in hand; the title-screen options, where Report a bug is hidden (the chain goes to Copy log, which is always shown).
+
+## Iteration 835 (2026-12-22 11:40): the kept city keeps painted buildings, their lit windows and their far versions (item 817)
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.791
+
+**Changed.** Gemini's review 173 (Crucible row 732), read in the code by Dave, was right on both counts. (1) `NightGlass.paint_windows` puts a lit copy of Look's shared material on a painted surface; the kept city (`core/baked.gd`, `_record`) knew only the shared one, so it refused the whole block ("a surface's material nobody can name") and the block was built anew at every visit. Now `core/blocks/night_glass.gd` names its lit materials (`kept_name`: "lit:<model>", only when made from that very surface's look) and gives the very same one back (`kept_material`). `baked.gd` asks each kind in `PAINTED_KINDS` in turn, so item 819's signs add one line there and two functions of their own. (2) Nothing kept a mesh's draw distances or box, so a kept block's near and far versions would both have been drawn at every distance. Now each mesh's visibility range, margins, fade mode and `custom_aabb` are kept when set, and the far version (`core/block_scene.gd` attach_far, its making split out as `far_copy`, which marks it with its file) is kept as one record, made again from its file, with each of its meshes' distances, box and wall tint. The K1 signature now holds the distances and box too (stricter). A side effect: the lamps' `seen_to` distances (`core/city.gd`) were dropped by the kept city the same way and are now kept.
+
+**Verified.** New check `kept_painted` (`tools/kept_painted.gd`, in `tools/sweep.json`): the painted shopfront (lit windows) and the painted bank tower (far version, given the shopfront's windows in the check, since no model has both yet), each placed as a block scene's piece is, read by the kept city, through bytes, put back, then read and put back again: 11 records each visit; 6 surfaces, 5 lit, 1 far version as built and on both visits; tints the same; at 187 m 2 of 2 near and 0 of 1 far drawn, at 213 m 0 of 2 near and 1 of 1 far, on both visits; one box for all; signatures built/first and first/second the same. PASS. Each half left out FAILs alone: `--keptpaint-break=lit` "the kept city refuses the block: a surface's material nobody can name"; `--keptpaint-break=far` "the far version has no distance to begin at", the ranges and the signature differ. `load`, `painted`, `painted_night`, `kept`, `keptback`, `bakefiles`, `bakek7`, `sweep_selftest` PASS.
+
+**Not verified.** No real block in the map places a painted model yet (Main's are coming), so the check builds its block from the two models the way `pieces_more` does, not from a block file streamed in play; a guest in play (it keeps its squares with the same code, but no two-copy run was made); the look at night on the PC; the K1 check over the whole map (`bake_all` is off).
+
+## Iteration 836 (2026-12-22 11:41): the looks robot, Gully's route, played headless; pictures owed a window (item 813)
+
+*Written by Claudia, on the Mac.*
+
+**Changed.** The first piece of item 813, a robot that plays a place as a person does and looks at it. `tools/looks_robot.gd` (scene `tools/looks_robot.tscn`), built on `tools/tour.gd`'s idea of a route carried through, but by the player's own keys: walk key, use key, pedals and wheel. Its walking and driving are `tools/oxgate_trip.gd`'s, which have reached Gully's since Windows 631. The route is a data file, `tools/looks_routes/gullys.json`: noon, the clock stood still, clear weather held, nobody else about. From Gully's bay it walks the front, goes in at the doors to the counter and out again, gets into a sedan stood at the bay, backs out, drives north and round the corner west, and gets out. It has eight shots, each from a fixed camera spot in the data, with the player hidden. In a window each shot is saved to `.test/looks/gullys/last/` and compared with `good/`, the last run that flagged nothing. A shot is FLAGGED when the share of pixels changed by more than 24 is over twice that shot's usual noise (`noise.json`, widened by each clean run) and over 0.15%. Each flagged pair is saved in `flagged/` as good, this run and the change in red, side by side. A run that flags nothing becomes the good one. `--looks-good` keeps a run on purpose. It flags but never fails a build: its exit code says only whether the robot got round. Oxgate's Main is a second data file, made on its branch. Faults made for the test: `--looks-break=door` (a wall in Gully's doors), `=sink` (the city's pieces within 4 m of the route's `sink` point lowered 5 cm) and `=curb` (those within 1.5 m of its `curb` point hidden). Two new checks are in `tools/sweep.json`: `looks_route` (headless, the route only) and `looks_compare` (the comparison on made pictures).
+
+**Verified.** `looks_route`: `LOOKS: ROUTE DONE, 8 shots, 0 flagged`, every one of the 16 steps done (walk, doors, counter, out, in the car, reversed out, round the corner, out), 70 s. Its break `--looks-break=door` FAILs: `ROUTE STOPPED at step 4: on foot, stopped at (-6428.6, 7788.3)`. `looks_compare`: a run's own noise is shared 0.0005 and not flagged; a 60 by 3 px strip like a sunk crosswalk's edge (0.0036) and a 50 by 2 px gone curb face (0.0022) are both flagged. With its break (a bar of 5%) both go unflagged and it FAILs. `load` PASS (311 fixed).
+
+**Not verified, and why.** No picture was taken. This slot's tools may start Godot only headless (through `tools/check.py`), and a headless copy draws nothing, so the item's own "done when" is **unknown**: a crosswalk sunk 5 cm and a missing curb face flagged in real pictures, and two runs of the same build flagging nothing. That needs one windowed run on Mark. Gully's street has no crosswalk drawn near the route: the junctions by it that `core/ways.gd` draws carry only waiting lines, and those east of it are not drawn by it. So the route has no `sink` or `curb` point yet. The "cross at the crosswalk" leg is not in it, and the sink and curb faults are written but never run against a real crosswalk. The two shots inside the car's run may carry the car's few centimetres of difference from run to run. The first clean runs widen each shot's noise to take that in. That is unmeasured.
+
+## Iteration 837 (2026-12-22 11:42): a 26 m outdoor lift comes when called from either end and carries a player, a person and a body (item 797, run 2)
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.792
+
+**What run 1 lacked.** It pushed nothing in 65 minutes: `core/main.gd` loaded `tools/tall_lift.gd` but that check was never run green, and the lift grew a shaft of its own and a door that pushed bodies into the car before anything was proved. Run 2 kept run 1's check and data file, dropped the shaft and the pushing, and built the smallest lift that works.
+
+**Changed.** `core/blocks/lift.gd`, the lift South Ditch and the office lobby (item 793) already use, gained four things, each off unless a lift asks for it. (1) `kind` names a file in a mod's new `lifts/` folder (`mods/base/lifts/README.md`, every key) whose numbers replace the node's; `base:bridge_park` is 26 m at 2 m/s, on call. (2) On call, a car sent away from a landing whose door stands open first shuts that door (the run's `c`) and sets off 0.3 s after; before, the door went solid the moment the press came. (3) While that door shuts, the host looks in the doorway (from just outside the door to the car's edge). A player, a person, a body or a loose thing there opens it again, and the press is kept until the doorway is clear (`holds` counts it). A guest sees the same through the shared run. (4) `stays_open`: the door at the car's landing stays open while the car stands there, so it never shuts on anyone of itself. `car_gate`: the car's open side is solid unless it stands at an open landing, for a car out in the air with no shaft round it. `tools/lobby.gd` waits `trip_seconds()` after a press that shuts a door first. New check `tall_lift` (`tools/tall_lift.gd`, in `tools/sweep.json`, host and guest), made fault `--tall-lift-break=blind`.
+
+**How a map file places it.** As a block scene's piece, never in `city.json` or a `region.json`: in the block's `.tscn`, a `Node3D` with the script `core/blocks/lift.gd` and `kind` = `base:bridge_park`, stood at the park's level at the shaft's foot, turned so its -x faces the way people walk up to it. The bridge's pavement must reach the car's open side at 26 m and the park's at 0 (the check found a 0.43 m gap at the sill drops a body through). The block scene is named in the map like any other (`core/block_scene.gd`). Claude on the PC places it on `oxgate/town`; nothing on the map uses it yet.
+
+**Verified.** `tall_lift` PASS, 420 s: 20 trips in a row, 5 called at the top button, 5 at the bottom one, 5 by the use key inside (as a player presses it), 5 by the guest. Riding all 20 were the host's player, a person on foot and a body. After each trip the car was at the called landing with that door open and the other shut and solid, all three riders were inside, the player lost no health and was never put back on the ground, and the person stayed alive and unhurt. On the guest's own machine all 20 stops were the same, and its 5 presses were answered. Doors: with the player in the bottom doorway and the top calling, the car rose 0.00 m and the door was solid 0 frames; once the player stepped in, the kept call took it up. With the body in the top doorway and the bottom calling, the car fell 0.00 m and the door stayed open (held by `pedestrian2`); moved into the car, the body came down in it. Made fault `--tall-lift-break=blind` FAILs: the car rises 26.00 m, the door is solid 1086 frames, and the player is pushed 0.57 m and left behind. `station` (South Ditch's own) PASS, `lobby` PASS (6 verdicts; one earlier run failed because my first change to its second wait read the guest's door while it was shutting, and that wait is back as it was), `load` PASS (`LOAD fixed=311 roaming=77`).
+
+**Not verified, and why.** It has not been seen in a window. Its look is plain boxes (the car, two door leaves, the buttons) until the art has a model. A body lying across the doorway holds the lift until someone moves it: it is never pushed in, which is the Conversation rule's door bumping open, but a body left there keeps the lift from leaving. A person on foot who walks off at a landing is their own business; the check's person stands still. The 20 trips ran on one machine pair once.
+
+## Iteration 838 (2026-12-22 11:45): the painted-night check survives the store's far model, and checks where the windows are (item 810, run 2)
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** Codex (Crucible row 736, on 72dc5aa93) found three things in Iteration 827. **Version** 0.1.793 (main stood at 0.1.792).
+
+- **`tools/painted_night.gd`**: F2's negative case (a model with no `_far` is left alone) used the hardware store itself, so it would FAIL the day the PC lands `kit_shopfront_wide_b_painted_far.glb`. Its fixture is now a copy of the store's file in a folder of its own under `user://`, with nothing beside it. F1 is now a function. It runs on the bank tower, and on the store too once the store's far file is there. Until then the check says the far file is owed.
+- **The mask**: counting 8 window numbers let a shifted mask pass. Now each window's centre must hold its own number, and every wall texel outside the windows must be 0. Each window is grown by one texel to allow for the quarter-size rounding. New made fault `--mask-shift-break` in `core/blocks/night_glass.gd` draws every window 6 texels off and keeps the numbers. It is added to `painted_night`'s breaks in `tools/sweep.json`.
+- **DEVLOG 827 corrected in place**: both bank models match d55b244e6 byte for byte (near 599,200 bytes, far 75,008; blobs ce9e5912 and 709fe35d), not 23cea5c97 (467,076 and 75,532).
+
+**Verified** (Mark):
+
+- `python3 tools/check.py painted_night load`: both **PASS** (`LOAD fixed=311`). Mask: 8 of 8 centres hold their own number; 11,497 wall texels dark, 0 lit. Tower 0 to 600 m: 0 gaps, 48 with both. F2 holds on the lone fixture.
+- `--mask-shift-break` alone: **FAIL** (3). The centres of windows 3 and 4 hold 0, and 1,205 wall texels are lit. Under the old count it would have passed: "8 windows in it". `check.py --break=painted_night` (all three faults at once): FAIL (11).
+- A stand-in for the store's far: the tower's far file was copied beside the store as `kit_shopfront_wide_b_painted_far.glb`, then removed after the run. **PASS**: F1 ran on the store (3 near meshes and 1 far, far at 120 m) and F2 still held. Under the old F2 this setup FAILs with "the hardware store got a far version".
+
+**Not verified.**
+
+- **The store's own far model, driven across 120 m on host and guest**: `kit_shopfront_wide_b_painted_far.glb` has not landed (PC lane). That is owed when it lands. The check above covers the ranges, not a drive.
+- Whether a guest sees the same mask: the mask is built from `painted.json` on each machine, so it should match, but no guest run checked it.
+
+**Backlog.** Item 810 back to Codex. For the PC: `kit_shopfront_wide_b_painted_far`.
+
+## Iteration 839 (2026-12-22 11:53): placing one block no longer throws away the whole kept city (item 811)
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.794
+
+**Changed.** The kept city's world part (`core/baked.gd`, `world_part`) hashed every map setting that was not in `MAP_PLACES`, and the map's `cells` and `legend` (which block stands where) were not in it. So every block placed in the map made every kept square stale, and the title screen built them all again. Now `legend` and `cells` are in `MAP_PLACES`: each square's own part (`inputs_of`) already stamps the block, block id and turn of itself and its eight neighbours, and its land (level, pad, roughness) over the 5 x 5 around it. A block's effects past its neighbours end up in its own cell's block, which is stamped too: a compound's fence reads its neighbours' blocks and is written into its own block at load, and a district's dress is applied before the stamp. The block's `roads: false` changes `city.roads`, which is stamped at the square's corners. A new list, `MAP_UNREAD`, leaves out `map_view` (read only by `core/map_view.gd`), `spawn_yaw` (only `core/main.gd`, the way a new player faces) and `region_rules` (`tools/make_region.py` says "nothing reads it"; no script in `core/` does). No shaping script reads any of the three. New made fault `--bake-fault=map` puts the whole map back in the world part, the way it was before.
+
+**Verified.** `bakek3` gets case 2c: the map's `cells` gains a row and its `legend` a letter for one square, the square gets the new block, and the world part is worked out again. "a block placed in the map file: 9 stamps moved of the 9 it stands by (exactly those), 0 stale". BAKE PASS. Its breaks (in `tools/sweep.json`) each FAIL alone. `--bake-fault=map` gives "62 stamps moved of the 9 it stands by (NOT those)", which is the old fault: the 13 far squares moved too. `--bake-fault=k3` (neighbours left out of the square's own part) gives "1 stamps moved of the 9". The real path, run on the city map with a test config in the scratchpad (`--keptback` and then `--keptback-again` on one cache): session 1 kept the spawn's squares; then `mods/base/maps/city.json` got `"cells": [{"at": [0, 0], "block": "base:houses"}]` (at the spawn, where block_one stood; put back afterwards, not committed). Session 2: of 227 squares up, 202 were read and 25 were stale, rebuilt and kept anew. Before this change all 227 would have been stale. It was 25 and not 9 because houses changes the square's level and pad, and a square's land counts for the 5 x 5 around it. Session 3 read all 227 with 0 stale, index trusted. Session 2 also refused one square's buildings ("buildings: a node of a kind not kept (Marker3D)"), probably the houses block, which is new at the spawn (the log does not say which square). The limit is the kept city's, not this change's. `load` (LOAD fixed=311), `bakek3` and `keptback` PASS.
+
+**Not verified.** A guest: it works out stamps with the same code from the same map, but no two-copy run was made. The new block was not looked at in a picture: the stale squares were built live from the map that named houses, and session 3 read those rebuilt files, but nobody saw it. The region map end to end (K3 runs on the region; the two-session run used the city map). `kept`, `bakefiles` and the rest of the bake checks are left to the sweep.
+
+**Backlog.** Item 811 to Codex. A Marker3D in a block (probably houses) keeps that square's buildings from being kept. That is a finding for the kept city, not this item.
+
+## Iteration 840 (2026-12-22 12:00): a lost far version no longer leaves a kept block undrawn, and the painted check holds each piece to its own windows and tint (item 817, run 2)
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.795 (main stood at 0.1.794).
+
+**What Codex found** (Crucible row 776, on af48e7aff), and what changed:
+
+- **A dark shop passed.** `tools/kept_painted.gd` lent the bank the shop's windows, counted lit surfaces over the whole block and compared each return only with the build. Now nothing is lent: the bank has no windows (and the check FAILs if `painted.json` ever gives it some, since it is the dark piece). On the build and on both returns, each piece is held to the data by itself. Every painted surface of the shop must wear the shop's own mask (`NightGlass.window_mask`) and lamp, and every one of the bank must wear none. Each piece's meshes must wear that piece's own tint, and the two pieces now have two different tints, so a swap would show.
+- **A failed far reload left nothing drawn.** In `core/baked.gd`, `_make_far` gave back an empty node when the far file could not be made again, and the near kept its cutoff. Now it gives back a marked stand-in. Once the records are all back (`_put_nodes`, and `put_more` when it finishes), `_near_alone` clears that piece's near distances, fade and box, as a piece built live without a far file has them, and takes the stand-in away. New made fault: `--keptpaint-break=lost`.
+- The check's new step 7 puts the first return back with each far record's file renamed to one that does not exist. Both pieces' near meshes must then be drawn at 180 m, 220 m and 2,000 m, with no stand-in left. New fault in the check itself: `--keptpaint-break=dark` builds the shop without its windows (Codex's dark shop).
+
+**Verified** (Mark):
+
+- `kept_painted`: PASS.
+  - Shop, on the build and both returns: 3 painted surfaces, 3 with its own mask, 0 with another; 2 of 2 meshes with its tint.
+  - Bank: 3 painted surfaces, 0 with a mask; 3 of 3 meshes with its tint.
+  - Bank at 187 m: 2 of 2 near and 0 of 1 far drawn. At 213 m: 0 of 2 near and 1 of 1 far. The same on both returns.
+  - Signatures: the same.
+  - Lost far: 2 of 2 drawn at 180, 220 and 2,000 m, for each piece.
+- `sweep_audit.py breaks --only=kept_painted`: each of the four faults alone FAILs.
+  - `lit`: the block is refused ("a surface's material nobody can name").
+  - `far`: the ranges are lost.
+  - `lost`: "lost far, oxgate_bank_tower_painted at 220 m: 0 of 2 meshes drawn", Codex's 0 of 2.
+  - `dark`: "built: the shop's windows are not its own (0 of 3 …)". Run 1 passed this.
+- `load` (LOAD fixed=311, exit 0), `kept`, `painted`, `blockscene`: PASS.
+
+**Not verified (unknown, not a pass).**
+
+- **Codex's "809's real block, host and guest, two genuine returns": not done.** No block scene in the repository places a painted model yet. Item 809's planned example-mod block was never built (`grep` finds no `.tscn` naming either model). So the check still builds its block from the two models the way `block_scene.gd` `pieces_more` does. Its two returns go through the records and bytes, not through a square's file on disk and the streamer, and not on a guest. Owed: a block scene with both painted models, kept by a streamed host and a guest (two-copy run), left and come back to twice, held to the same `_own` and one-at-a-time facts.
+- The windows lit at night in a picture: a look is judged on the PC.
+
+**Backlog.** Item 817 back to Codex for this piece. What is left of it: the real block, host and guest (above).
+
+## Iteration 841 (2026-12-22 12:00): the looks robot no longer passes an empty route, a drive that ends off its line, or a fault with nothing to hit (item 813, run 2)
+
+*Written by Claudia, on the Mac.*
+
+**What run 1 lacked** (Codex, Crucible row 780, on 6df95ad79). `tools/looks_robot.gd` and the sweep took `LOOKS: ROUTE DONE` with no steps and no shots. A drive was done once the car passed its last place's line, even 10 m to the side of it. A `sink` or `curb` fault with no point in the route aimed at (0, 0), hit nothing and was never told. The self-test used 320x180 pictures, where a 180-pixel fault is a big share; at 1280x720 the bar is 1,383 pixels, and the same faults slip through.
+
+**Changed.** Only the tool and its sweep row; the game is untouched, so the version stays 0.1.793.
+
+- A route must have steps, at least one walk or drive, and at least one shot. A step the robot cannot do stops it. The done line now says `16 of 16 steps, 8 shots`, and `looks_route` passes only on that line for Gully's, so it keeps its 16 steps.
+- A drive must end within 1.5 m to the side of its last place and within 3 m of it. Each drive prints how far off it ended.
+- A made fault must have its point in the route and hit at least one piece, or the run stops. With pictures, a `sink` or `curb` run must flag a shot or it prints `LOOKS: FAULT MISSED` and exits 1. Headless it prints `LOOKS: FAULT UNSEEN` and exits 1. A run with a made fault is never kept as the good one.
+- A shot may carry a fixed `crop` [x, y, w, h], in 1280x720 pixels, and is compared there only. The self-test is now 1280x720. A 320x180 crop is laid over its faults.
+- New made faults: `--looks-break=empty` (the route's steps left out) and `--looks-break=wide` (each drive judged against an end 3 m to the side). `looks_route`'s break is now `wide`.
+
+**Verified** (Mark, headless). `load` PASS (`LOAD fixed=311`). `looks_route` PASS, `LOOKS: ROUTE DONE, 16 of 16 steps, 8 shots, 0 flagged`, 67 s. The reversing drive ended 1.22 m off, 1.21 m to the side; the forward drive ended 0.68 m off, 0.01 m to the side. `looks_compare` PASS. Cropped: noise 0.0005, not flagged; a sunk crosswalk 0.0038 and a missing curb face 0.0024, both flagged against a bar of 0.0015. Whole picture: the same faults read 0.0007 and 0.0006, not flagged, which is why the crop is needed. Each break, run alone, FAILs. `wide` stops at step 11: 1.8 m to the side. `empty`: `an empty route: 0 steps, 0 that move, 0 shots`. `sink` and `curb`: `the route has no "sink"/"curb" point`. `door` stops at step 4, as before. `--looks-selftest-break` was not rerun (its bar of 5% is above every share above).
+
+**Not verified, and what is in the way.** The real crossing. A probe of the region map found no crosswalk near Gully's route. The junctions next to it at x -6350 and -6550 have zebra stripes in their records, but `core/ways.gd` does not draw them (`drawn` false). Headless, no mesh at all stood within 22 m of (-6350, 7750). The nearest crossing that `core/ways.gd` draws is 1,125 m away, at (-6850, 6750). Its stripes are in the ways' one shared mesh, so the `sink` fault, which moves whole small meshes, could not lower them anyway. So the route still has no `sink`, `curb` or `crop`. The "a positive hit" guard for a point that hits nothing (`found nothing within`) was not run. As before, no picture has been taken: the item's own "done when" (a sunk crosswalk and a missing curb face flagged in real pictures; two clean runs flag nothing) is **unknown**.
+
+**Backlog.** Item 813 to Codex. Still needed: a crossing that is drawn where the robot can walk it, either one at Gully's (PC: the map) or the route moved to (-6850, 6750). After that, a `sink` fault that lowers the crossing's own stripes rather than whole meshes, then one windowed run on Mark.
+
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
+- 2026-12-22, 11:50 when written, to Dave, on measuring the painted town: "if you need to test speed fly a helicopter thru it, seriously like this was already a test". Speed is judged by `--heliframes`, the same flight over the old street and the painted one, not by a camera standing still.
+- 2026-12-22, 11:49 when written, to Dave, on why the game looks the way it does: "were going for that era on looks because the nostalgia for that era is at an all time high for myself as well but we're also doing it to maximize in game mechanics". So the look is cheap on purpose, and what it saves is for what the player can do: physics, fights, people, police and things that break. Saved frame time is not spent on more detail.
+- 2026-12-22, 11:47 when written, to Dave, on painted houses at night: "maybe there is a cheap way to imply people live in there by making the windows in a way where not too often but randomly you might see a shadow of a figure go past or a light turn off or on, can we do that cheaply like it wouldnt be a lot". Item 821, one house first, measured.
+- 2026-12-22, 11:47 when written, on the same shadows: "does it have to be triangles, can it just be a gif or something". A strip of small pictures, no triangles; written into 821.
+- 2026-12-22, 11:19 when written, to Dave, asked whether all the walk-in shops on Main should get real glass, after seeing a painted window beside a real one: "Yes, all of them".
+- 2026-12-22, 11:11 when written, to Dave, on windows: "before we get too far, how much does it cost to make the glass parts of the window transparent so we can actually see inside", then "yeah we can approach second floors on a case by case basis". One shop is being made as a sample, to be measured before the rest.
 - 2026-12-22, 10:59 when written, to Dave, on four ideas for the tests (core and touched checks on each build and all at night, a robot that plays like a person and compares pictures, clearing the checks that are always red, a nightly speed reading on the PC): "I always want to hear solutions when there is a problem. I love innovation. go ahead". Items 812 to 815.
 - 2026-12-22, 10:52 when written, to Dave, on painted buildings: "and its much easier for a human artist to come along and update the flat panels if we want hand work done". A hand painting is to win over the script's image and never be overwritten (`art/MODELLING.md`, rule 5).
 - 2026-12-22, 10:51 when written, to Dave, on Main Street's painted shop fronts in a row (`art/data/paint_main_row.png`): "now THAT looks like a fuckin properly remastered ps2 game bUDDY". It heads `art/ART_DIRECTION.md` now, as the target.

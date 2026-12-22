@@ -94,6 +94,8 @@ func run(m: Node) -> void:
 			fault = true
 		elif a == "--bake-fault=k3":
 			Baked.fault_k3 = true
+		elif a == "--bake-fault=map":
+			Baked.fault_map = true
 		elif a == "--bake-fault=names":
 			Baked.fault_names = true
 		elif a == "--bake-fault=pieces":
@@ -911,6 +913,47 @@ func _k3() -> void:
 			block_exact = false
 	lines.append("a block and its neighbours: %d stamps moved of the %d it stands by (%s), %d streets changed, %d stale" % [r[1].size(), want_block.size(), "exactly those" if block_exact else "NOT those", r[2].size(), r[0].size()])
 	stale_all += r[0].size()
+	# 2c. A block placed in the map file (item 811): the map's "cells" gains a row for that square and
+	# its "legend" a letter, as a map edit that puts one new block there does; the square is given the
+	# new block. Its stamp and its eight neighbours' move, no other: before item 811 the map's
+	# "cells" and "legend" were in the world part, and every square of the city went stale.
+	var had_cells: bool = city.map.has("cells")
+	var old_cells = city.map.get("cells")
+	var had_legend: bool = city.map.has("legend")
+	var old_legend = city.map.get("legend")
+	before = _stamps_and_streets(squares)
+	var placed: Array = (old_cells as Array).duplicate() if old_cells is Array else []
+	placed.append({"at": [bk.x, bk.y], "block": "base:k3_placed"})
+	city.map["cells"] = placed
+	var legend: Dictionary = (old_legend as Dictionary).duplicate() if old_legend is Dictionary else {}
+	legend["Z9"] = "base:k3_placed"
+	city.map["legend"] = legend
+	var old_id = cell["block_id"]
+	var pb: Dictionary = old_block.duplicate()
+	pb["k3_placed"] = 1
+	cell["block"] = pb
+	cell["block_id"] = "base:k3_placed"
+	Baked.forget()
+	after = _stamps_and_streets(squares)
+	cell["block"] = old_block
+	cell["block_id"] = old_id
+	if had_cells:
+		city.map["cells"] = old_cells
+	else:
+		city.map.erase("cells")
+	if had_legend:
+		city.map["legend"] = old_legend
+	else:
+		city.map.erase("legend")
+	Baked.forget()
+	r = _judge(before, after)
+	var placed_exact: bool = r[1].size() == want_block.size()
+	for k in r[1]:
+		if not want_block.has(k):
+			placed_exact = false
+	lines.append("a block placed in the map file: %d stamps moved of the %d it stands by (%s), %d stale" % [r[1].size(), want_block.size(), "exactly those" if placed_exact else "NOT those", r[0].size()])
+	stale_all += r[0].size()
+	block_exact = block_exact and placed_exact
 	# 2b. A neighbour's land: for each square of the patch with a street, the square next to it that
 	# one of its ways runs on into is raised 2 m, and only the first square is judged (its street
 	# meets the neighbour's land where the way crosses between them, so its stamp must move).
