@@ -25,6 +25,7 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 ## In hand
 - Mac 2 · item 783: Traffic's turn braking, traced from 120 m out: read-only — Mac (`tools/`, a trace of its own; no cha ... · the files its item names · since 2026-12-21 22:11
 - Mac 3 · item 784: Traffic's blind reverse and full-lock orbit, reproduced: a check first, no fix — Mac (`tools/`, a ch ... · the files its item names · since 2026-12-21 22:12
+- Mac 6 · item 785: Continued, run 2 (the record only): 988c748ce changed `tools/sweep.json` and Codex checked it (row 3 ... · the files its item names · since 2026-12-21 22:20
 
 **OXGATE'S REDESIGN IS STOPPED (walaby, 2026-12-21 21:32, New Crucible row 358): "opus 5.6 seems confused on where to start with the redesign, going off of old maps instead of current plans.  bring it back to the crucible before the design plan moves forward so it can be decided exactly where things are first." No Oxgate drawing, page or map change goes on until walaby says so. Windows 632 and 633 are proposals only, and the holds on 776 and 777 stand. First the committee settles, with him, where every place is.**
 
