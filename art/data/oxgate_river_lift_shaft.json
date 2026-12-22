@@ -1,0 +1,69 @@
+{
+  "model": "oxgate_river_lift_shaft",
+  "file": "mods/base/models/oxgate_river_lift_shaft.glb",
+  "bytes": 130600,
+  "blender": "5.3.0",
+  "built": "2026-12-22",
+  "build_seconds": 0.07,
+  "triangles": 2256,
+  "size_m": [
+    4.66,
+    5.97,
+    32.32
+  ],
+  "roles": [
+    "button",
+    "concrete",
+    "copper",
+    "floor",
+    "glass",
+    "lamp",
+    "limestone",
+    "limestone_dark",
+    "stainless",
+    "steel",
+    "steel_dark"
+  ],
+  "notes": "Tall riverside gorge lift shaft (26.00 m vertical travel between the y = 0.00 m park landing and y = 26.00 m bridge walk; total height 30.82 m plus 1.50 m foundation pit). Clear 2.60 x 2.70 m hoistway with open 1.40 x 2.30 m walkthrough portals on the south park landing face (y = 0.00 m, under a copper porch canopy) and north bridge-walk face (y = 26.00 m, with a 1.60 m cantilevered connecting gangway). Asymmetric west limestone control room annex, conduit riser, east guide-rail and counterweight spine, panoramic west and south gorge-view glazing, and copper-roofed machine penthouse. Solid shape: solid-colonly.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_river_lift_shaft",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1656,
+      "roles": [
+        "limestone_dark",
+        "floor",
+        "limestone",
+        "glass",
+        "steel_dark",
+        "copper",
+        "lamp",
+        "stainless",
+        "button",
+        "steel",
+        "concrete"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 600,
+      "roles": [
+        "limestone"
+      ]
+    }
+  ]
+}
