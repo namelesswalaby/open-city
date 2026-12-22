@@ -12,7 +12,7 @@ Files were read where they sit, in memory. Nothing was copied, converted or adde
 - They look rich through **many small shared images**, not one good image each: 8 on a building, about 33 pixels a metre, borrowed by its neighbors.
 - **Four of five have a far version**, about 86 triangles.
 - For Oxgate, swap at **about 90 m**, not 140 m. 140 m is the middle of a whole state with towers in it. Small-town buildings swapped at 80 to 100 m.
-- **A shop sign is paint on a flat board**, letters and all: about 9 triangles in San Andreas, 5 in GTA III. Ours were 29% of Main Street's triangles, by Dave's count.
+- **A shop sign is paint on a flat board**, letters and all: 9 to 15 triangles each in San Andreas, 5 to 10 in GTA III. Ours were 29% of Main Street's triangles, by Dave's count.
 - Far country is cheap when it is merged by **map square**. New Vegas draws each 234 m square of distant buildings as one mesh with one image.
 
 ## Which edition each game is
@@ -144,7 +144,8 @@ Counted by eye from the images on two San Andreas areas and two GTA III areas.
 | Memory, all sign images | 321 kB | 176 kB | 382 kB | 565 kB |
 | Pixels a metre, middle | 35 | 17 | 23 | 31 |
 
-- **Every letter is painted.** No sign in these areas had letters made of shapes. Half the signs are 2 triangles. The rest are a box around the same image.
+- **The letters are painted.** In San Andreas half the signs are just 2 triangles; the rest are mostly boxes or shaped boards wearing the image.
+- The search went by image, so it would miss any sign whose letters are built as shapes.
 - San Andreas signs are mostly **256 x 64**, a strip that fits a shop. GTA III's are 64 or 128 square.
 - **One image often holds two or more signs**, stacked. GTA III cuts a long name in half, stacks the halves in one square, and lays them side by side on the wall.
 - Town signs start 3 to 5 m up and are part of the building's own mesh, not separate objects.
@@ -264,12 +265,12 @@ Compared with MODELLING.md at 702a76676. Its closed-building and far rows were a
 | "San Andreas swapped at 140 m" | **Wrong for a town** | 140 is the middle of everything. Small town 80 to 100, homes 60 to 100, downtown 120 to 220. |
 | Merged block 2,500 | **Right, but give it a size** | New Vegas spent about 5,000 on a 234 m square, four of our blocks. Say 2,500 for a square of about 120 m. |
 | One 512 image for a building | **Wrong if it covers the walls** | Wrapped round 50 m of wall it gives 10 pixels a metre; theirs gave 33, and 27 to 95 in town. Keep it for the front, sign and windows. Tile the walls, as rule 5 now says. |
-| Shop signs | **Paint the letters** | Theirs cost 5 to 9 triangles each. One 2,048 sheet holds 128 signs of 256 x 64. |
+| Shop signs | **Paint the letters** | Theirs cost 5 to 15 triangles each. One 2,048 sheet holds 256 signs of 256 x 64. |
 | "Paint shade, never sunlight" | **Right** | They painted sunlight because they had no live sun. |
 
 ## What to do, in order
 
-1. **Paint Main Street's sign letters** onto flat boards, on one shared sheet. It is the biggest saving found here, and the easiest.
+1. **Paint Main Street's sign letters** onto flat boards, on one shared sheet. Signs are 29% of the street's triangles by Dave's count, and theirs were 1% or less.
 2. **Swap Oxgate's buildings at 90 m** and towers at 150 m. One number to change, one to measure.
 3. **A shared wall set for the town**, about 30 small tiles, that one surface can pick from face by face. This is the piece that makes 1 or 2 surfaces look like 8. Untested in our game.
 4. **Shade in the mesh corners**: dark under eaves, in recesses and at the ground.
