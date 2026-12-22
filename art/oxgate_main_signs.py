@@ -47,11 +47,12 @@ FACE = "#ede6d1"
 TINTS = {"red": "#8c1d18", "navy": "#1d2a44", "green": "#22523a", "plum": "#4f2447", "brown": "#5a3a1e"}
 # Each front's own blank panel: how far it stands from the wall line, its foot, its width.
 PANEL = {"narrow": (0.0, 3.66, 7.2), "narrow_b": (0.01, 3.8, 7.1), "narrow_c": (1.49, 3.5, 7.2), "narrow_d": (0.08, 3.72, 6.8), "wide": (0.01, 3.82, 11.4), "wide_b": (0.08, 3.85, 11.4), "vacant": (0.0, 3.66, 7.2),
+         "wide_c": (0.09, 3.82, 9.7, -0.58), "wide_d": (0.11, 3.84, 9.7, 0.6), "wide_e": (0.1, 3.8, 9.6, -0.68), "narrow_e": (0.1, 3.62, 5.5, 0.56), "narrow_f": (0.12, 3.4, 5.6, -0.25),      # (these five stand off the middle: by how much)
          "corner": (0.09, 3.72, 14.0), "corner_b": (0.09, 3.72, 14.0), "corner_k": (0.09, 3.72, 14.0), "corner_b_k": (0.09, 3.72, 14.0)}
 TALL = 0.86
 END = {no: e for block in M.BLOCKS.values() for no, e in block.get("END", {}).items()}
-FLOORS = {"narrow": (5.9,), "narrow_b": (6.4,), "narrow_c": (6.1,), "narrow_d": (), "vacant": (5.9,), "wide": (6.2, 9.6), "wide_b": (6.2, 9.6)}      # the middle of the windows upstairs
-BRICK = {"narrow": "#6d3428", "narrow_b": "#6b3226", "narrow_c": "#6b3226", "narrow_d": "#8a7558", "vacant": "#68342a", "wide": "#80583c", "wide_b": "#7c5848"}      # the kit's own side walls
+FLOORS = {"narrow": (5.9,), "narrow_b": (6.4,), "narrow_c": (6.1,), "narrow_d": (), "vacant": (5.9,), "wide": (6.2, 9.6), "wide_b": (6.2, 9.6), "wide_c": (6.1,), "wide_d": (6.2,), "wide_e": (6.1, 9.6), "narrow_e": (5.8, 9.4), "narrow_f": (5.7,)}      # the middle of the windows upstairs
+BRICK = {"narrow": "#6d3428", "narrow_b": "#6b3226", "narrow_c": "#6b3226", "narrow_d": "#8a7558", "vacant": "#68342a", "wide": "#80583c", "wide_b": "#7c5848", "wide_c": "#7c4230", "wide_d": "#6d3634", "wide_e": "#ba925e", "narrow_e": "#b6b2a3", "narrow_f": "#8f714a"}      # the kit's own side walls
 # name | style[:letters] | line of trade | picture | the word on a board hung over the walk (- for the picture alone) | the name before it, showing through
 SIGNS = """
 Phone Shop | box | Unlocked while you wait | phone
@@ -458,7 +459,7 @@ def signs(name, row, turned, where="", boards=(), ends=None):
     m = Model(page)
     for k, s in enumerate(row):
         kit = s["model"][len(M.KIT):]
-        out, foot, width = PANEL[kit]
+        out, foot, width, *over = PANEL[kit]
         x = (s["x0"] + s["x1"]) / 2 * (-1 if turned else 1)
         tint = TINTS[list(TINTS)[(k * 2 + turned) % len(TINTS)]]
         text = s["name"] or "To Let"
@@ -466,7 +467,7 @@ def signs(name, row, turned, where="", boards=(), ends=None):
         style, face, sub, mark, hung, ghost = BY_NAME[text] if s["name"] else ("tolet", None, "Ask upstairs", "", "", LET[s["no"] % len(LET)])
         if not s["name"]:
             wide = min(width, 5.6)                                   # the last tenant's board, with a notice on it
-        sign(m, x, foot, out, wide, style, face, text, sub, mark, tint, ghost, s["no"], "corner" in kit)
+        sign(m, x + sum(over), foot, out, wide, style, face, text, sub, mark, tint, ghost, s["no"], "corner" in kit)
         if hung and out < 1:                                         # the small board over the walk
             hx = x + ((s["x1"] - s["x0"]) / 2 - .55) * (1 if s["no"] % 2 else -1)
             w, h, y = .86, .80, 2.66

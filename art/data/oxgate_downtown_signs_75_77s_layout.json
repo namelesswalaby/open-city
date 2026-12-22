@@ -1,0 +1,20 @@
+{"size": [1024, 960], "pieces": [
+{"name": "red paint", "rect": [648, 600, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "Envelopes sign", "rect": [8, 712, 570, 89], "wrap": false, "metres": [5.48, 0.86]},
+{"name": "iron paint", "rect": [672, 600, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "lamp glass, lit", "rect": [696, 600, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "lamp glass, out", "rect": [720, 600, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "green paint", "rect": [744, 600, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "Stamps & Coins sign", "rect": [8, 8, 813, 112], "wrap": false, "metres": [7.818, 1.08]},
+{"name": "brown paint", "rect": [768, 600, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "For Rent sign", "rect": [8, 824, 521, 89], "wrap": false, "metres": [5.013, 0.86]},
+{"name": "navy paint", "rect": [792, 600, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "Boxes, Twine & Tape sign", "rect": [8, 488, 998, 89], "wrap": false, "metres": [9.6, 0.86]},
+{"name": "plum paint", "rect": [816, 600, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "Lost Parcels Found sign", "rect": [8, 376, 1008, 89], "wrap": false, "metres": [9.688, 0.86]},
+{"name": "zinc paint", "rect": [840, 600, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "Fax & Copy sign", "rect": [8, 600, 619, 89], "wrap": false, "metres": [5.947, 0.86]},
+{"name": "Return to Sender sign", "rect": [8, 136, 910, 102], "wrap": false, "metres": [8.753, 0.98]},
+{"name": "neon tube, green", "rect": [864, 600, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "Envelopes painted on the brick", "rect": [8, 256, 520, 104], "wrap": false, "metres": [10.4, 2.079]}
+]}

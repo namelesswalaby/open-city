@@ -1,0 +1,44 @@
+{
+  "bytes": 180248,
+  "triangles_drawn": 344,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 696,
+  "images": [
+    {
+      "size": [
+        256,
+        176
+      ],
+      "png_bytes": 27168,
+      "video_memory_rgba8_kb": 235,
+      "video_memory_bc1_kb": 29
+    },
+    {
+      "size": [
+        1024,
+        704
+      ],
+      "png_bytes": 121355,
+      "video_memory_rgba8_kb": 3755,
+      "video_memory_bc1_kb": 469
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_downtown_signs_76_78n",
+  "file": "mods/base/models/oxgate_downtown_signs_76_78n.glb",
+  "blender": "5.3.0",
+  "notes": "Oxgate, Elm Street, Fourth to Fifth, 78n: the names over its shops, west to east: Elm Street Lunch Counter, Blueprints Copied, Complaints Typed, Flags & Bunting, Ribbon Cuttings, Fifth Street Savings. Painted: art/lib/oc_painter_signs.py."
+}

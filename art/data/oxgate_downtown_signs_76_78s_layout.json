@@ -1,0 +1,21 @@
+{"size": [1024, 896], "pieces": [
+{"name": "red paint", "rect": [984, 584, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "High Shine sign", "rect": [112, 8, 582, 89], "wrap": false, "metres": [5.6, 0.86]},
+{"name": "iron paint", "rect": [1008, 608, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "lamp glass, lit", "rect": [1008, 632, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "green paint", "rect": [984, 656, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "Wigs & Hairpieces sign", "rect": [8, 344, 959, 102], "wrap": false, "metres": [9.22, 0.98]},
+{"name": "brown paint", "rect": [1008, 584, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "For Rent sign", "rect": [112, 120, 521, 89], "wrap": false, "metres": [5.013, 0.86]},
+{"name": "zinc paint", "rect": [984, 632, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "Passport Pictures sign", "rect": [8, 560, 959, 89], "wrap": false, "metres": [9.22, 0.86]},
+{"name": "plum paint", "rect": [984, 608, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "Tall & Stout sign", "rect": [8, 232, 716, 89], "wrap": false, "metres": [6.883, 0.86]},
+{"name": "lamp glass, out", "rect": [984, 560, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "Umbrella Hospital sign", "rect": [8, 672, 959, 89], "wrap": false, "metres": [9.22, 0.86]},
+{"name": "Cherry Street Chop House sign", "rect": [8, 464, 1008, 79], "wrap": false, "metres": [12.493, 0.98]},
+{"name": "neon tube, green", "rect": [1008, 560, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "side window", "rect": [712, 8, 84, 132], "wrap": false, "metres": [1.36, 2.13]},
+{"name": "side window, blind down", "rect": [8, 8, 84, 132], "wrap": false, "metres": [1.36, 2.13]},
+{"name": "High shine painted on the brick", "rect": [8, 784, 570, 103], "wrap": false, "metres": [11.4, 2.063]}
+]}
