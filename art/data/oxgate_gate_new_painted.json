@@ -1,0 +1,35 @@
+{
+  "bytes": 47344,
+  "triangles_drawn": 44,
+  "surfaces_drawn": 1,
+  "triangles_solid": 48,
+  "vertices_drawn": 88,
+  "images": [
+    {
+      "size": [
+        1024,
+        384
+      ],
+      "png_bytes": 38772,
+      "video_memory_rgba8_kb": 2048,
+      "video_memory_bc1_kb": 256
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_gate_new_painted",
+  "file": "mods/base/models/oxgate_gate_new_painted.glb",
+  "blender": "5.3.0",
+  "notes": "Oxgate's yard gate, painted, brick piers 4.6 m apart, new: fresh paint, two leaves standing open. One role, `painted`, in its own colours: not for a block to tint. Same solid shape as oxgate_gate_new."
+}

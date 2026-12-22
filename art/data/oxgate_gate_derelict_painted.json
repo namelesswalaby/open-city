@@ -1,0 +1,35 @@
+{
+  "bytes": 53932,
+  "triangles_drawn": 74,
+  "surfaces_drawn": 1,
+  "triangles_solid": 48,
+  "vertices_drawn": 148,
+  "images": [
+    {
+      "size": [
+        1024,
+        384
+      ],
+      "png_bytes": 42671,
+      "video_memory_rgba8_kb": 2048,
+      "video_memory_bc1_kb": 256
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_gate_derelict_painted",
+  "file": "mods/base/models/oxgate_gate_derelict_painted.glb",
+  "blender": "5.3.0",
+  "notes": "Oxgate's yard gate, painted, brick piers 4.6 m apart, derelict: one leaf askew, one down in the yard, weeds. One role, `painted`, in its own colours: not for a block to tint. Same solid shape as oxgate_gate_derelict."
+}

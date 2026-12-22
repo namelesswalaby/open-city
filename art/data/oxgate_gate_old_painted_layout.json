@@ -1,0 +1,6 @@
+{"size": [1024, 384], "pieces": [
+{"name": "pier", "rect": [8, 8, 78, 338], "wrap": false, "metres": [0.6, 2.6]},
+{"name": "cap", "rect": [352, 8, 64, 64], "wrap": false, "metres": [0.72, 0.2]},
+{"name": "leaf", "rect": [104, 8, 225, 180], "wrap": false, "metres": [2.25, 1.8]},
+{"name": "weeds", "rect": [432, 8, 96, 48], "wrap": false, "metres": [1.0, 0.5]}
+]}
