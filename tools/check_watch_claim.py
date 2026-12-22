@@ -52,7 +52,7 @@ printf '%s\n' "$P" > "$OC_TEST_OUT/prompt.$$"
 case "$P" in *"A job that fails"*) echo '{"type":"result","is_error":true,"result":"broke"}'; exit 1 ;; esac
 git fetch -q origin && git show origin/main:NOW.md | grep -q '^- Mac 2 · item 7:' && echo yes > "$OC_TEST_OUT/claimed_before"
 git checkout -q --detach origin/main
-echo work > work.txt && git add work.txt && git commit -qm "Iteration 1 (test): the work" && git push -q origin HEAD:main
+echo work > work.txt && git add work.txt && git commit -qm "Iteration 1 (test): the work (item 7)" && git push -q origin HEAD:main
 printf '%s\n' '{"type":"result","is_error":false,"result":"did the job\nnote for Claudia: all good","num_turns":3,"total_cost_usd":0.01,"usage":{}}'
 """
 
@@ -135,12 +135,13 @@ def stale_cases(tmp, watch, env, out, check):
     log = git(root, "log", "--format=%s", "origin/main").stdout
     final = git(root, "show", "origin/main:NOW.md").stdout
     check("(d) a fetch that meets a held ref lock is tried again, not left for the next cycle",
-          "fetch failed, will try again" not in s and "NOW: Mac 2 finished item 7" in log)
-    check("(a) a claim whose work is on origin is finished: item and claim out",
-          "NOW: Mac 2 finished item 7 (the watcher takes out its claim and item)" in log
-          and "- Mac 2 · item 7" not in final and q7 not in final.split("## Back to Claudia")[0])
+          "fetch failed, will try again" not in s and "NOW: Mac 2 merged item 7 at" in log)
+    # item 735: the watcher marks the item merged, awaiting verification, in place: the claim comes out, the item stays
+    check("(a) a claim whose work is on origin is marked merged: the claim out, the item left on the queue marked",
+          "NOW: Mac 2 merged item 7 at" in log and "awaiting verification (the watcher: claim out and item marked)" in log
+          and "- Mac 2 · item 7" not in final and "A job for the second slot" in final.split("## Back to Claudia")[0])
     check("(a) ... with a line for Claudia in .test/reports.log, and no session started",
-          "item 7 was finished but its claim was still in hand" in reports(root) and len(os.listdir(out)) == n0)
+          "claim was still in hand and its own commit is on origin" in reports(root) and len(os.listdir(out)) == n0)
 
     # (b) the session finds nothing to do and says the fixed phrase on its last line; it commits nothing
     os.makedirs(os.path.join(tmp, "b"))
@@ -152,9 +153,9 @@ def stale_cases(tmp, watch, env, out, check):
     log = git(root, "log", "--format=%s", "origin/main").stdout
     final = git(root, "show", "origin/main:NOW.md").stdout
     check("(b) the prompt gives the fixed phrase 'NOTHING TO DO: item 7'", "'NOTHING TO DO: item 7'" in prompt)
-    check("(b) a session that says 'NOTHING TO DO: item 7' has its item and claim taken out",
-          "NOW: Mac 2 finished item 7" in log and "- Mac 2 · item 7" not in final
-          and q7 not in final.split("## Back to Claudia")[0] and "nothing to do, said the session" in reports(root))
+    check("(b) a session that says 'NOTHING TO DO: item 7' has its claim taken out, the item left open for review",
+          "- Mac 2 · item 7" not in final and q7 in final.split("## Back to Claudia")[0]
+          and "NO COMMIT OF ITS OWN" in final and "the session said NOTHING TO DO" in final)
 
     # (c) a watcher-made claim with no session of this watcher on it (292's way, after a restart): released
     root = seed_claim(tmp, "c", watch, 8)
@@ -168,7 +169,7 @@ def stale_cases(tmp, watch, env, out, check):
     check("(c) a claim no session of this watcher is on is released, its line left on the queue",
           "item 8 failed; its claim out" in log and "- Mac 2 · item 8" not in final
           and "8. [bea] (alongside) **A job that fails**" in final)
-    check("(c) ... with a line for Claudia in .test/reports.log", "item 8 was claimed in hand with no session of this watcher on it" in reports(root))
+    check("(c) ... with a line for Claudia in .test/reports.log", "item 8 was claimed in hand with no session of this watcher on it" in final)
 
     # (c2) the same on the first slot with mail waiting (2026-12-10: the builder's session died, two [ask] lines were
     # "waiting for the end of the job in hand", and that return came before the look at the claim, so the dead claim
@@ -328,12 +329,12 @@ def main(argv):
         final = git(root, "show", "origin/main:NOW.md").stdout
         check("the watcher's own commit claims the item: 'NOW: Mac 2 takes item 7'", "NOW: Mac 2 takes item 7" in log)
         check("the claim is on origin before the session starts", os.path.exists(os.path.join(out, "claimed_before")))
-        fin = [s for s in log if s.startswith("NOW: Mac 2 finished item 7")]
-        check("after the session's push, one watcher commit takes the item and the claim out (%s)" % (fin[:1] or "none"),
-              len(fin) == 1 and "claim and item" in fin[0]
-              and log.index(fin[0]) > log.index("Iteration 1 (test): the work") if fin and "Iteration 1 (test): the work" in log else False)
-        check("... and neither is left in NOW.md", "A job for the second slot" not in final.split("## Back to Claudia")[0]
-              and "- Mac 2 · item 7" not in final)
+        fin = [s for s in log if s.startswith("NOW: Mac 2 merged item 7")]
+        check("after the session's push, one watcher commit marks the item merged and takes the claim out (%s)" % (fin[:1] or "none"),
+              len(fin) == 1 and "awaiting verification" in fin[0]
+              and log.index(fin[0]) > log.index("Iteration 1 (test): the work (item 7)") if fin and "Iteration 1 (test): the work (item 7)" in log else False)
+        check("... the claim is out of NOW.md and the item stays on the queue, marked merged",
+              "A job for the second slot" in final.split("## Back to Claudia")[0] and "- Mac 2 · item 7" not in final)
         check("the other lines are untouched", "6. [bea] **The first slot's job**" in final and "- Mac · item 5, something else" in final
               and "8. [bea] (alongside) **A job that fails**" in final)
         # 2c. reports_local: the report is a line in the main folder's .test/reports.log, not a commit

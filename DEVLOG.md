@@ -80860,6 +80860,24 @@ Codex (Crucible row 836, on 7fe575851) found Iteration 851's far tier half-worki
 
 **Backlog.** Unchanged.
 
+## Iteration 865 (2026-12-22 13:12): the watcher's own checks tell the truth again: `watchclaim`, `watchturns`, `watchvera` (item 832)
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** Tests and one tool only; the game is untouched.
+- `tools/watch_role.py` (the real fault): a note could be lost to an encoding error. `watch.sh` cuts a note at a byte count (`${done:0:90}`) in the C locale, which can end in the middle of a curly quote or an accented letter; Python then met a lone surrogate in `argv` (`UnicodeEncodeError` on the write) or a bad byte on stdin (`UnicodeDecodeError`) and the report was gone. `main` now takes `argv` back to bytes and reads it as UTF-8 with replacement, writes stdout and stderr as UTF-8, and `digest` and `arg_or_stdin` read stdin as UTF-8 with replacement. Case that failed first (`watchrole_selftest`): a note with a curly quote and an accented letter, whole and cut mid-character, by argument and by stdin. The old code fails it (`cut, argument; rc 1`), the new passes.
+- `check_watch_claim.py`, `check_watch_turns.py`: the stand-in session's commit now names its item ("... (item 7)"), as a real session's does; the watcher's match (item 735) was not loosened.
+- The watcher now marks a landed item merged, awaiting verification, in place ("NOW: Mac 2 merged item 7 at ...") instead of taking the item out ("finished"), and a session with no commit of its own has its claim taken out and the item left open, with a "NO COMMIT OF ITS OWN" note committed into NOW.md (not the local log). The watcher is right; the checks said the old things. They now say the new ones: the claim out and the item left on the queue, marked; the note in NOW.md. `watchturns` expected a capped session with nothing pushed to keep its claim: it now expects the claim out (by the unclaim commit), the item open and no second session. These are changed to match, neither stricter nor looser in what they guard: each still fails on its `--break`.
+- `check_watch_vera.py`: the "no work pushed" note is read from NOW.md, where the watcher now commits it, and must not be in the local log.
+
+**Verified.** `python3 tools/check.py watchclaim watchturns watchvera watchrole_selftest`: all four PASS, together and each on its own; `--break` on each of the three turns it red.
+
+**Not verified.** No Godot run (no game file changed); no running watcher touched. Mark's guess of a `UnicodeEncodeError` with a whole curly quote was wrong on this Mac (a whole one passes on the old code); the cut one is what reproduces.
+
+**Backlog.** Unchanged. Item 832 is done once Codex has checked it.
+
+**Version.** 0.1.807 (unchanged by this entry)
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:50 when written, to Dave, on measuring the painted town: "if you need to test speed fly a helicopter thru it, seriously like this was already a test". Speed is judged by `--heliframes`, the same flight over the old street and the painted one, not by a camera standing still.

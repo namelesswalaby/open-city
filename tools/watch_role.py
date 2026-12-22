@@ -15,7 +15,7 @@
                                          session's text, then one line `STATUS: ok|capped|login|error`;
                                          appends a line to .test/usage.csv (cost, tokens, turns)
 Ends with WATCHROLE: PASS|FAIL when run as `watch_role.py selftest`."""
-import csv, json, os, re, sys, time
+import csv, json, os, re, subprocess, sys, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -188,10 +188,17 @@ def drop(item, path="NOW.md"):
 def arg_or_stdin(a):
     """`-` reads the text from stdin as UTF-8: Windows PowerShell 5.1 strips the double quotes inside an
     argument it hands to a native program, and queue lines and reports carry quotes."""
-    return sys.stdin.buffer.read().decode("utf-8-sig").strip("\r\n") if a == "-" else a
+    return sys.stdin.buffer.read().decode("utf-8-sig", "replace").strip("\r\n") if a == "-" else a
 
 
 def main(argv):
+    # Under a C or POSIX locale (a LaunchAgent has one) Python decodes argv with surrogateescape and writes
+    # stdout as ASCII: a curly quote or an accented letter in a note then raised UnicodeEncodeError and the
+    # note was lost. Take argv back to bytes and read it as UTF-8, and write UTF-8 whatever the locale.
+    argv = [os.fsencode(a).decode("utf-8", "replace") for a in argv]
+    for s in (sys.stdout, sys.stderr):
+        if hasattr(s, "reconfigure"):
+            s.reconfigure(encoding="utf-8", errors="replace")
     cmd = argv[1] if len(argv) > 1 else ""
     if cmd == "resolve":
         print("\t".join(str(x) for x in resolve(argv[2] if len(argv) > 2 else "")))
@@ -202,7 +209,8 @@ def main(argv):
     elif cmd == "turns":
         print(turns(argv[2]))
     elif cmd == "digest":
-        text, status = digest(argv[2], argv[3], argv[4], argv[5], argv[6] if len(argv) > 6 else "", sys.stdin.read())
+        text, status = digest(argv[2], argv[3], argv[4], argv[5], argv[6] if len(argv) > 6 else "",
+                              sys.stdin.buffer.read().decode("utf-8", "replace"))
         print(text[:4000])
         print("STATUS: " + status)
     elif cmd == "drop":
@@ -266,6 +274,20 @@ def main(argv):
               and open(rl).read() == "- one, logs in a local folder\n- two\n")
         check("... and is not kept there without it (the watcher then posts it into NOW.md)",
               not report("- three", rl, {}) and not report("- three", rl, {"reports_local": "no"}) and "three" not in open(rl).read())
+        # 2026-12-22: bash cuts a note at a byte count (${x:0:90}) in the C locale, in the middle of a curly quote or an
+        # accented letter; python then met a lone surrogate in argv (UnicodeEncodeError) or a bad byte on stdin and
+        # the note was lost. Whole and cut, by argument and by stdin, the note must be kept.
+        ul = os.path.join(d, "utf.log")
+        whole = "- it’s a café, ‘quoted’"
+        cut = whole.encode("utf-8")[:-2]    # ends inside the closing curly quote
+        cfg_on = os.path.join(d, "utf_roles")
+        for how, a, inp in (("whole, argument", whole.encode("utf-8"), None), ("cut, argument", cut, None),
+                            ("whole, stdin", b"-", whole.encode("utf-8")), ("cut, stdin", b"-", cut)):
+            rr = subprocess.run([sys.executable, os.path.abspath(__file__), "report", a, ul], input=inp, capture_output=True)
+            check("a note with a curly quote and an accent is kept, not lost to an encoding error (%s; rc %d)" % (how, rr.returncode),
+                  rr.returncode == 0 and b"Error" not in rr.stderr)
+        got = open(ul, encoding="utf-8").read() if os.path.exists(ul) else ""
+        check("... and the whole note is kept as written", got.count(whole + "\n") == 2 and got.count("\n") == 4)
         check("the verifier has no Edit", "Edit" not in tools("verifier") and "Write" not in tools("verifier"))
         pc, mac = tools("verifier", windows=True), tools("verifier", windows=False)
         check("Vera on the PC can see whether Godot is running", "Bash(python tools/godot_running.py:*)" in pc and "Bash(tasklist:*)" in pc and "Bash(python:*)" in pc)
