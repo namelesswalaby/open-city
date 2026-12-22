@@ -1,0 +1,40 @@
+{
+  "bytes": 393800,
+  "triangles_drawn": 1678,
+  "surfaces_drawn": 3,
+  "triangles_solid": 648,
+  "vertices_drawn": 3386,
+  "images": [
+    {
+      "size": [
+        1024,
+        1024
+      ],
+      "png_bytes": 209114,
+      "video_memory_rgba8_kb": 5461,
+      "video_memory_bc1_kb": 683
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ],
+    "wall": [
+      0.579,
+      0.399,
+      0.271
+    ]
+  },
+  "model": "kit_shopfront_corner_b_k_painted",
+  "file": "mods/base/models/kit_shopfront_corner_b_k_painted.glb",
+  "blender": "5.3.0",
+  "notes": "Main Street kit, painted: the old bank of 1905, its side street on its left, with a painting of its own. `wall`, its cut stone, takes the game's tint; outside 2 surfaces, its hall 1 in a part of its own (`inside`), one 1024 x 1024 image painted by its script. 30 m deep. Same solid as kit_shopfront_corner_b."
+}
