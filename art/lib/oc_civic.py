@@ -170,3 +170,32 @@ def column(t, shaft, stone, x, z, y0, y1, rad=0.56, sides=8):
     t.box((x, y0 + 0.3, z), (rad * 2.55, 0.6, rad * 2.55), stone, sides="SEW" if t.far else "SNEWU")
     sh.round_wall(t, shaft, x, z, rad, y0 + 0.6, y1 - 0.44, 4 if t.far else sides, turn=math.pi / 4 if t.far else 0.0)
     t.box((x, y1 - 0.22, z), (rad * 2.65, 0.44, rad * 2.65), stone, sides="SEW" if t.far else "SNEWUD")
+
+
+def reveals(t, r, along, a0, a1, mid, wide, y0, high, floor=True):
+    """The two sides, head and sill of a doorway through a wall from a0 to a1; along "x": the wall runs east-west."""
+    x0, x1, y1 = mid - wide / 2, mid + wide / 2, y0 + high
+    if along == "x":
+        t.face("east", a0, a1, y0, y1, x0, r, whole=True)
+        t.face("west", a0, a1, y0, y1, x1, r, whole=True)
+        t.flat_up(x0, x1, a0, a1, y1, r, down=True, whole=True)
+        if floor:
+            t.flat_up(x0, x1, a0, a1, y0, r, whole=True)
+    else:
+        t.face("south", a0, a1, y0, y1, x0, r, whole=True)
+        t.face("north", a0, a1, y0, y1, x1, r, whole=True)
+        t.flat_up(a0, a1, x0, x1, y1, r, down=True, whole=True)
+        if floor:
+            t.flat_up(a0, a1, x0, x1, y0, r, whole=True)
+
+
+def ribbon(r, x0, y0, x1, y1, stone="#cfc6b0", metal="#b8bdc0", lit=True, seed=0.0, blind=0.0):
+    """A mid-century strip window: three lights in an aluminium frame between a stone lintel and sill."""
+    r.fill(stone, r.box(x0 - 0.1, y0 - 0.12, x1 + 0.1, y1 + 0.12))
+    r.shade(r.box(x0 - 0.1, y0 - 0.26, x1 + 0.1, y0 - 0.12), "#3a2c20", 0.45)
+    r.fill(metal, r.box(x0, y0, x1, y1))
+    w = (x1 - x0) / 3
+    for i in range(3):
+        op.pane(r, x0 + i * w + 0.05, y0 + 0.05, x0 + (i + 1) * w - 0.05, y1 - 0.05, seed_x=seed + i, lights=lit,
+                blind=blind if i != 1 else blind * 0.5)
+    r.fill(metal, r.box(x0, y0 + (y1 - y0) * 0.32, x1, y0 + (y1 - y0) * 0.32 + 0.045))
