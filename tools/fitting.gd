@@ -14,12 +14,16 @@ extends Node
 ##   F4  a part the chair does not sell (a shirt), sent raw by the guest: the host leaves it as owned,
 ##       and takes the hair it does sell.
 ##   F5  the guest tries a shirt on and walks out of the shop: the host puts back its own.
+##   F7  the guest changes its cut quickly and pays at once (item 792, run 2): one cut sent, two more
+##       steps and Pay within a fifth of a second. The host charges for the cut the screen showed, the
+##       guest's file and both machines' bodies have it, and the purse is less by its price.
 ##   F6  the guest cannot pay (a purse of 5): refused, its own look put back, the purse as it was.
+## The host's copy exits 1 when a verdict FAILs (and the sweep fails a SCRIPT ERROR on either copy).
 ## Break, on the host: `--fitting-break=free` (the host never puts a look back: F2, F5 and F6 must FAIL).
 
 const Look := preload("res://core/look.gd")
 const Mark := preload("res://core/homes/wardrobe.gd")
-const CHECKS := 6
+const CHECKS := 7
 const OWN := {"pieces": {"hair": "hat", "beard": "beard"}, "colours": {"shirt": "#b3672d", "trousers": "#28452f"}}   # (none of it on the shops' lists: a step goes to the first)
 const START := 200
 
@@ -95,6 +99,17 @@ func run(m: Node) -> void:
 	await _until(func(): return _wears(guest)["shirt"] == "b3672d", 3.0)
 	seen = _wears(guest)
 	_check(told is Dictionary and told.get("tried") == "3b6ea5" and told.get("shirt") == "b3672d" and not bool(told.get("open", true)) and seen["shirt"] == "b3672d" and e.balance("purse:" + key) == before and not wardrobe.trying.has(gid), "F5 walked out of the shop wearing it: put back; the host sees %s, the guest %s" % [JSON.stringify(seen), JSON.stringify(told)])
+
+	# F7: a quick change of cut, then Pay at once: the last cut is the one bought.
+	before = e.balance("purse:" + key)
+	var top: int = wardrobe.price_of("base:hairdresser", "pieces", "hair", "hair_top")
+	var long_: int = wardrobe.price_of("base:hairdresser", "pieces", "hair", "hair_long")
+	told = await _step("quick_pay")
+	await _until(func(): return _wears(guest)["hair"] == "hair_top", 3.0)
+	seen = _wears(guest)
+	var topped: Dictionary = kept.duplicate(true)
+	topped["pieces"]["hair"] = "hair_top"
+	_check(top != long_ and told is Dictionary and str(told.get("shown", "")).begins_with("Pay ") and str(told.get("shown", "")).ends_with(str(top)) and told.get("hair") == "hair_top" and told.get("file") == topped and int(told.get("purse", -1)) == before - top and seen["hair"] == "hair_top" and e.balance("purse:" + key) == before - top and wardrobe.paid.get(gid) == topped, "F7 a quick change then Pay: the screen showed %s; the host sees %s, purse %d of %d (the cut %d, the one before it %d); the guest %s" % [str(told.get("shown", "?")) if told is Dictionary else "?", JSON.stringify(seen), e.balance("purse:" + key), before, top, long_, JSON.stringify(told)])
 
 	# F6: cannot pay.
 	e.move("purse:" + key, "town", e.balance("purse:" + key) - 5, "test")
@@ -217,6 +232,24 @@ func _guest() -> void:
 				report["open"] = wardrobe._screen.visible
 				me.global_position = from
 				await _wait(0.5)
+			"quick_pay":
+				wardrobe.open_screen("base:hairdresser")
+				wardrobe._step("pieces", "hair", 1)            # (hair_long: sent on the next frame)
+				await get_tree().process_frame
+				await get_tree().process_frame
+				await _wait(0.05)
+				wardrobe._step("pieces", "hair", 1)            # (hair_bun, then hair_top: still waiting to be sent)
+				wardrobe._step("pieces", "hair", 1)
+				await _wait(0.05)
+				report["shown"] = _pay_label()
+				wardrobe.close_screen(true)
+				await _until(func(): return wardrobe.mine.get("pieces", {}).get("hair") != "hair_short", 3.0)
+				await _until(func(): return _wears(me)["hair"] == str(wardrobe.mine.get("pieces", {}).get("hair")), 3.0)
+				await _wait(0.5)
+				var w := _wears(me)
+				report["hair"] = w["hair"]
+				report["file"] = wardrobe.load_look()
+				report["purse"] = int((Net.shared.get("purses", {}).get(str(me.peer_id), [-1]) as Array)[0])
 			"too_dear":
 				await _wait(0.3)
 				wardrobe.open_screen("base:fitting_room")
@@ -228,6 +261,14 @@ func _guest() -> void:
 				report["trousers"] = _wears(me)["trousers"]
 		guest_says.rpc_id(1, step, report)
 	get_tree().quit()
+
+
+## The Pay button's words on the open screen ("" when there is none).
+func _pay_label() -> String:
+	for b in wardrobe._rows.find_children("*", "Button", true, false):
+		if not b.is_queued_for_deletion() and str(b.text).begins_with("Pay"):
+			return str(b.text)
+	return ""
 
 
 # --- both ---
@@ -255,4 +296,4 @@ func _end() -> void:
 		failed += 1
 		print("CHECK FAIL: fitting, %d verdicts, %d expected (a step did not run)" % [checks, CHECKS])
 	print("FITTING: ", "PASS" if failed == 0 else "FAIL (%d)" % failed)
-	get_tree().quit()
+	get_tree().quit(0 if failed == 0 else 1)

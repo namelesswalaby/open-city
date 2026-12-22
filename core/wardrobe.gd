@@ -388,7 +388,7 @@ func close_screen(keep: bool) -> void:
 	_screen.hide()
 	if shop != "":
 		_try_dirty = false
-		_ask_host("pay_for" if keep else "put_back")
+		_ask_host("pay_for" if keep else "put_back", _draft)      # (Pay sends what the screen shows: a try still waiting is not lost, item 792 run 2)
 		shop = ""
 	elif keep:
 		choose(_draft)
@@ -563,16 +563,16 @@ static func tried_on(id: String, owned: Dictionary, look) -> Dictionary:
 	return out
 
 
-func _ask_host(what: String) -> void:
+func _ask_host(what: String, look: Dictionary = {}) -> void:
 	if multiplayer.multiplayer_peer == null:
 		return
 	if multiplayer.is_server():
 		if what == "pay_for":
-			_host_pay(1)
+			_host_pay(1, look)
 		else:
 			_host_put_back(1, "nothing")
 	elif what == "pay_for":
-		pay_for.rpc_id(1)
+		pay_for.rpc_id(1, look)
 	else:
 		put_back.rpc_id(1)
 
@@ -584,9 +584,9 @@ func try_on(id: String, look: Dictionary) -> void:
 
 
 @rpc("any_peer", "call_remote", "reliable")
-func pay_for() -> void:
+func pay_for(look: Dictionary) -> void:
 	if multiplayer.is_server():
-		_host_pay(multiplayer.get_remote_sender_id())
+		_host_pay(multiplayer.get_remote_sender_id(), look)
 
 
 @rpc("any_peer", "call_remote", "reliable")
@@ -619,12 +619,20 @@ func _host_try(peer: int, id: String, look) -> void:
 	Net.share("looks", looks.duplicate(true))
 
 
-## Host: pay for what is tried on, all of it or nothing.
-func _host_pay(peer: int) -> void:
+## Host: pay for the look the buyer's screen shows when they press Pay (sent with it: a try still
+## waiting to be sent is not lost, item 792 run 2), checked here as a try is, all of it or nothing.
+func _host_pay(peer: int, look: Dictionary) -> void:
 	if not trying.has(peer):
 		return
 	var id: String = trying[peer]["shop"]
-	var now: Dictionary = looks.get(peer, {})
+	var body := _body_of(peer)
+	if body == null or shop_mark_near(body.global_position, id, LEAVE) == null:
+		_host_put_back(peer, "left")
+		return
+	var now: Dictionary = tried_on(id, paid.get(peer, {}), look)     # (only what the shop sells may differ from what they own)
+	if now != looks.get(peer, {}):
+		looks[peer] = now.duplicate(true)
+		Net.share("looks", looks.duplicate(true))
 	var price := bill(id, paid.get(peer, {}), now)
 	if price == 0:
 		_host_put_back(peer, "nothing")

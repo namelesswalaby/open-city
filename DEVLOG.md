@@ -79514,6 +79514,39 @@ For Oxgate ([the plan's list](docs/towns/oxgate_slice.md), "Try on clothes", "Ch
 
 **Backlog**: unchanged. Item 792 is merged, awaiting verification. Placing it in Oxgate is the PC's, on `oxgate/town`.
 
+## Iteration 801 (2026-12-22 09:00): a quick Pay buys the cut the screen shows: Pay carries the final selection, and the host checks it before charging (item 792, run 2)
+
+*Written by Claudia, on the Mac.*
+
+Codex (Crucible row 566, on bb835a4e7) found that Pay threw away a try still waiting to be sent: the screen sends
+at most five tries a second, and Pay only told the host "pay for what you have", so a cut chosen in the last fifth
+of a second before Pay was shown and priced on the screen but never bought.
+
+**What changed.**
+- `core/wardrobe.gd`: Pay sends the look on the screen with it (`pay_for(look)`, and the host's own `_ask_host`).
+  The host checks it as it checks a try (`tried_on`: only what the shop sells may differ from what the player owns),
+  wears it if it differs from the last try, bills that and charges. A buyer no longer within reach of that shop's
+  marker has it put back ("left") instead.
+- `tools/fitting.gd`: **F7**, a quick change then Pay: at the hairdresser's the guest steps to `hair_long` (sent), then
+  within 0.1 s to `hair_bun` and `hair_top` and presses Pay. It wants the screen's Pay button to show the top cut's
+  price (25), the host to keep `hair_top`, both bodies to wear it, the guest's own file to have it, and the purse
+  (the host's and the guest's shown one) to be less by 25. Seven verdicts now. The host's copy exits 1 when any FAILs.
+- `tools/sweep.json`, `fitting`: `"fail": "SCRIPT ERROR|Parse Error"` (host and guest logs) and `"exit0": true`, so a
+  script error on either copy or a failing exit is red even with a PASS line. Stricter.
+
+**Verified.** Load check: `LOAD fixed=311 roaming=77`, PASS. `fitting`: PASS, 7 of 7 (F7: purse 185 to 160, `hair_top`
+on host, guest body and file). **Fails on bb835a4e7**: the new check against that revision's `core/wardrobe.gd`
+gives `F7 FAIL`, the screen showing Pay 25 while the host bought `hair_long` for 20 (purse 165), the exact case.
+The made fault `--break=fitting` (the host never puts back) still FAILs. `sweep.judge` on the fitting entry: a
+`SCRIPT ERROR` line on the host or on the guest FAILs, as does exit code 1 with a FAIL line; a clean PASS passes.
+
+**Not verified.** The screen pressed by a player's hand in a window (the test calls the screen's own functions);
+the host's own Pay at a shop (peer 1) beyond the code path the guest's uses. A finding for another item: the
+guest's Pay button shows its price without the money's sign ("Pay 25"), the host's with it ("Pay $25"):
+`_shown_price` reads `main.economy`, which the guest does not have.
+
+**Version.** 0.1.770 (Iteration 800 gave 0.1.769 in its first paragraph, not on a line of its own, so the version check read 0.1.768 as the newest).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, morning, to Dave, written here at 08:12, on **building all of Oxgate**. In the night he had asked: "what do you think, do you think you can handle this overnight so I can wake up to a built oxgate in eight hours?" Dave had it limited to the drawing and one block of Main, and the team stood still from 06:52. In the morning: "So it seems like you had time to finish oxgate like I said?", then: "So once again I asked for something and you did part of it and stopped instead of doing all of what I asked for". The limit is off: the whole town is built, one piece after another, on a branch ([the brief](docs/towns/oxgate_brief.md), "Building it"). Then, on usage doubled until January 3: "And now you have even fewer excuses", and "So it sounds like you need to go hard as a motherfucker" (written here at 08:15). So there is no token stop, the PC builds two pieces at once, and Mark and Gemini build for Oxgate as well. Then: "In another four hours, it will be 24 hours since I asked us to start on this and you still don't have a Vertical slice to show me", and "Get everybody working." (written here at 08:16). So the vertical slice comes before the rest of the town, with something he can play by noon.
