@@ -707,32 +707,34 @@ back = [(.19, -.80, .93), (.57, -.80, .93), (.53, -.76, 1.025), (.23, -.76, 1.02
 body.slab(near, back, facia, "fittings", skip="0n")
 body.face(near, (0, 1, 0), [spot(DIALS, u, v) for u, v in ((.35, 0), (0, 0), (0, .13), (.35, .13))], "fittings")
 
-# --- seats: the seat point is (0.38, -0.12, 0.95), as art/driver.py wants it
+# --- seats. The seat point is (0.38, -0.12, 0.95), as art/driver.py wants it, but the person the game shows
+# there (core/human_rig.gd, cabin) hangs 0.315 under it: hips from 0.557, shoulders about 1.17, crown 1.46.
+# The seats are made round that person, not round the seat point.
 for s in (1, -1):
     x = s * .38
-    up = lambda p: spot(SEATB, p[0] - x + .24, (p[1] + .46) if p[2] < .925 else (p[2] - .90) * 1.2)
-    lo = [(x + a, b, .36) for a, b in ((-.19, -.34), (.19, -.34), (.19, .10), (-.19, .10))]
-    body.slab(lo, [(a, b, .76) for a, b, c in lo], facia, "fittings", skip="nf")
-    lo = [(x + a, b, .74) for a, b in ((-.225, -.41), (.225, -.41), (.225, .12), (-.225, .12))]
-    hi = [(x - .235, -.43, .905), (x + .235, -.43, .905), (x + .235, .10, .910), (x - .235, .10, .910)]
-    body.slab(lo, hi, fabric, "fittings", skip="f")
+    up = lambda p: spot(SEATB, p[0] - x + .24, (p[1] + .46) if p[2] < .60 else (p[2] - .90) * 1.2)
+    lo = [(x + a, b, .36) for a, b in ((-.21, -.40), (.21, -.40), (.21, .11), (-.21, .11))]
+    hi = [(x - .23, -.43, .575), (x + .23, -.43, .575), (x + .23, .09, .555), (x - .23, .09, .555)]
+    body.slab(lo, hi, fabric, "fittings", skip="nf")
     body.face(hi, (0, 0, 1), [up(p) for p in hi], "fittings")
-    lo = [(x - .24, .05, .90), (x + .24, .05, .90), (x + .24, .17, .60), (x - .24, .17, .60)]
-    hi = [(x - .19, .125, 1.33), (x + .19, .125, 1.33), (x + .19, .215, 1.32), (x - .19, .215, 1.32)]
+    lo = [(x - .24, .003, .55), (x + .24, .003, .55), (x + .24, .12, .48), (x - .24, .12, .48)]
+    hi = [(x - .19, .025, 1.12), (x + .19, .025, 1.12), (x + .19, .105, 1.11), (x - .19, .105, 1.11)]
     body.slab(lo, hi, fabric, "fittings", skip="n0")
     f = [lo[0], lo[1], hi[1], hi[0]]
-    body.face(f, (0, -1, 0), [spot(SEATB, p[0] - x + .24, .6 * (p[2] - .90) / .43) for p in f], "fittings")
-    lo = [(x - .12, .125, 1.345), (x + .12, .125, 1.345), (x + .12, .20, 1.345), (x - .12, .20, 1.345)]
-    body.slab(lo, [(x + (p[0] - x) * .85, p[1] + .01, 1.45) for p in lo], fabric, "fittings")
-lo = [(-.74, .40, .36), (.74, .40, .36), (.74, .40, .80), (-.74, .40, .80)]
+    body.face(f, (0, -1, 0), [spot(SEATB, p[0] - x + .24, .6 * (p[2] - .55) / .57) for p in f], "fittings")
+    lo = [(x + a, b, 1.11) for a, b in ((-.02, .04), (.02, .04), (.02, .07), (-.02, .07))]           # the headrest's post
+    body.slab(lo, [(a, b, 1.17) for a, b, c in lo], facia, "fittings", skip="nf")
+    lo = [(x - .11, .015, 1.165), (x + .11, .015, 1.165), (x + .11, .09, 1.165), (x - .11, .09, 1.165)]
+    body.slab(lo, [(x + (p[0] - x) * .88, p[1] + .008, 1.275) for p in lo], fabric, "fittings")
+lo = [(-.74, .40, .36), (.74, .40, .36), (.74, .40, .58), (-.74, .40, .58)]
 body.face(lo, (0, -1, 0), [fabric(p) for p in lo], "fittings")
-q = [(-.74, .40, .80), (.74, .40, .80), (.74, .76, .76), (-.74, .76, .76)]
+q = [(-.74, .40, .58), (.74, .40, .58), (.74, .76, .54), (-.74, .76, .54)]
 body.face(q, (0, 0, 1), [spot(BENCH, p[0] + .72, (p[1] - .4) * 1.5) for p in q], "fittings")
-q = [(-.74, .76, .76), (.74, .76, .76), (.70, .86, 1.16), (-.70, .86, 1.16)]
-body.face(q, (0, -1, 0), [spot(BENCH, p[0] + .72, (p[2] - .76) * 1.5) for p in q], "fittings")
-q = [(-.70, .86, 1.16), (.70, .86, 1.16), (.70, .95, 1.14), (-.70, .95, 1.14)]
+q = [(-.74, .76, .54), (.74, .76, .54), (.70, .86, 1.00), (-.70, .86, 1.00)]
+body.face(q, (0, -1, 0), [spot(BENCH, p[0] + .72, (p[2] - .54) / .46 * .6) for p in q], "fittings")
+q = [(-.70, .86, 1.00), (.70, .86, 1.00), (.70, .95, .985), (-.70, .95, .985)]
 body.face(q, (0, 0, 1), [fabric(p) for p in q], "fittings")
-q = [(-.70, .95, 1.14), (.70, .95, 1.14), (.70, .97, .945), (-.70, .97, .945)]
+q = [(-.70, .95, .985), (.70, .95, .985), (.70, .97, .945), (-.70, .97, .945)]
 body.face(q, (0, 1, 0), [fabric(p) for p in q], "fittings")
 
 # --- roof: rounded to its rails

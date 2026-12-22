@@ -1,9 +1,9 @@
 {
-  "bytes": 235844,
-  "triangles_drawn": 2338,
+  "bytes": 235500,
+  "triangles_drawn": 2334,
   "surfaces_drawn": 24,
   "triangles_solid": 0,
-  "vertices_drawn": 2705,
+  "vertices_drawn": 2697,
   "images": [
     {
       "size": [
@@ -76,7 +76,7 @@
         0,
         0.25
       ],
-      "triangles": 992,
+      "triangles": 988,
       "roles": [
         "paint",
         "fittings"
