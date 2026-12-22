@@ -1,0 +1,116 @@
+{
+  "model": "oxgate_crossing_gate",
+  "file": "mods/base/models/oxgate_crossing_gate.glb",
+  "bytes": 89368,
+  "blender": "5.3.0",
+  "built": "2026-12-22",
+  "build_seconds": 0.09,
+  "triangles": 1530,
+  "size_m": [
+    9.17,
+    1.3,
+    5.76
+  ],
+  "roles": [
+    "bell",
+    "case",
+    "concrete",
+    "dark",
+    "lamp_a",
+    "lamp_b",
+    "lamp_tip",
+    "metal",
+    "red",
+    "white"
+  ],
+  "notes": "Oxgate crossing signal: mast 4.9 m with a crossbuck, a bell on top, two pairs of flashers facing both ways and a 7.6 m gate arm from a pivot 1.05 m up beside the mast, reaching to Blender -X. Zero at the mast's foot; front to Blender -Y (the game's +Z). Parts: post, solid-colonly (mast, footing, machine, case), arm (origin at the pivot, modelled down; +85 degrees about its own Y raises it). Markers: bell, lamp_a, lamp_b. Lamp roles lamp_a/lamp_b flash in turn; lamp_tip is steady.",
+  "markers": [
+    {
+      "name": "bell",
+      "hangs_from": "post",
+      "at_m": [
+        0,
+        0,
+        5.1
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "lamp_a",
+      "hangs_from": "post",
+      "at_m": [
+        -0.68,
+        -0.19,
+        2.6
+      ],
+      "turn_deg": 0.0
+    },
+    {
+      "name": "lamp_b",
+      "hangs_from": "post",
+      "at_m": [
+        0.68,
+        -0.19,
+        2.6
+      ],
+      "turn_deg": 0.0
+    }
+  ],
+  "parts": [
+    {
+      "name": "post",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1128,
+      "roles": [
+        "concrete",
+        "metal",
+        "white",
+        "dark",
+        "bell",
+        "lamp_a",
+        "lamp_b",
+        "case"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": "post",
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 48,
+      "roles": [
+        "metal"
+      ]
+    },
+    {
+      "name": "arm",
+      "hangs_from": "post",
+      "joint_m": [
+        -0.42,
+        0.0,
+        1.05
+      ],
+      "lean_deg": 0.0,
+      "triangles": 354,
+      "roles": [
+        "red",
+        "white",
+        "metal",
+        "dark",
+        "lamp_a",
+        "lamp_b",
+        "lamp_tip"
+      ]
+    }
+  ]
+}
