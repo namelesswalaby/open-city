@@ -80956,6 +80956,14 @@ So the true cause: the perimeter (`mods/base/scripts/perimeter.gd:105`, item 481
 
 **Backlog.** Item 676's mend is the next item: a far car must not be drawn on, or drive into, a closure in sight.
 
+## Iteration 868 (2026-12-22 13:28): "Get in" is drawn once beside a car: the hint stands down while the offer is up (item 718)
+*Written by Claudia, on the Mac.*
+
+**Changed.** `core/hints.gd`: while the use key's offer (`core/offers.gd`) is a car, the `near_car` situation does not hold for the hint line, so "[E]  get in" is not drawn beside "[E] Get in". Away from the offer the hint still comes. Made fault `--hints-break=both` draws both again.
+**Verified.** `tools/hints.gd` now asserts, beside a spawned car with the offer up, that the get-in hint is not showing: `hints` PASS; with `--break=hints` it FAILs on that line. `load` PASS. No picture was taken (headless).
+**Not verified.** A look at the live screen on the PC.
+**Backlog.** Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:50 when written, to Dave, on measuring the painted town: "if you need to test speed fly a helicopter thru it, seriously like this was already a test". Speed is judged by `--heliframes`, the same flight over the old street and the painted one, not by a camera standing still.

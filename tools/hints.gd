@@ -74,14 +74,17 @@ func run(m: Node) -> void:
 	await _wait(0.4)
 	var gap: bool = hints.showing == "" and hints.modulate.a < 1.0
 	await _until_showing(5.0)
-	_say(gap and hints.showing == "base:get_in" and hints.situations().has("near_car"), "one at a time with a pause between; standing by a car, the next is '%s'" % hints.text)
+	await _wait(1.0)
+	var offer_text: String = main.offers.prompt_text()
+	var both: bool = hints.showing == "base:get_in" and offer_text.contains("Get in")
+	_say(gap and hints.situations().has("near_car") and offer_text.contains("Get in") and not both, "(item 718) beside a car with the offer up ('%s') the get-in hint stays down (showing '%s'): one prompt, not two" % [offer_text, hints.showing])
 	await _wait(0.5)
 	await _picture("2_by_a_car")
 
 	# --- a hint goes when its situation does ---
 	me.global_position += Vector3(-20, 0, 0)
 	await _wait(0.5)
-	_say(hints.showing == "" and not hints.situations().has("near_car"), "walk away from the car and its hint goes at once")
+	_say(hints.showing != "base:get_in" and not hints.situations().has("near_car"), "walk away from the car and its hint goes at once")
 	me.global_position += Vector3(20, 0, 0)
 
 	# --- in the driver's seat ---

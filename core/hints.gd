@@ -158,6 +158,8 @@ func _process(delta: float) -> void:
 		showing = ""
 		return
 	var holds := situations()
+	if holds.has("near_car") and _offer_is_car() and not fault_both:      # the use key's own prompt already says "Get in" (item 718)
+		holds.erase("near_car")
 	for id in _spent.keys():           # a hint may come again once its situation has been left and come back to
 		if not holds.has(str(_def(id).get("when", "always"))):
 			_spent.erase(id)
@@ -184,6 +186,16 @@ func _process(delta: float) -> void:
 			shown_log.append(pair[0])
 			Options.hint_shown(pair[0])
 			return
+
+
+static var break_both := OS.get_cmdline_user_args().has("--hints-break=both")
+var fault_both := break_both          # tools/hints.gd --hints-break=both: the hint draws beside the offer (the old way)
+
+
+## True while the use key's prompt (core/offers.gd) is offering a car.
+func _offer_is_car() -> bool:
+	var o = main.get("offers")
+	return o != null and not (o.winner as Dictionary).is_empty() and str(o.winner.get("verb", "")) == "car"
 
 
 ## The "keep" line: up while its situation holds and its own hint is not, whatever the options say.
