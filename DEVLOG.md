@@ -80463,6 +80463,33 @@ Run 1 of item 807 wrote this code and its check, but hit its turn cap before the
 
 **Backlog.** Item 813 to Codex. Still needed: a crossing that is drawn where the robot can walk it, either one at Gully's (PC: the map) or the route moved to (-6850, 6750). After that, a `sink` fault that lowers the crossing's own stripes rather than whole meshes, then one windowed run on Mark.
 
+## Iteration 842 (2026-12-22 12:02): the sixteen checks red for 20 sweeps or more each have a line (item 814)
+
+*Written by Claudia, on the Mac.*
+
+**What changed:** DEVLOG only; no check was mended and no game file touched. Source: `staging/mark/red_20_sweeps.md` (counted from 86 whole sweeps). NOW.md was not edited by this session: each "new item" below is for Dave to queue (asked on the last line of the report).
+
+| Check | Red | Verdict |
+|---|---|---|
+| `ahead` | 59 | Covered by item 537 (it is that check, one slow loading step); 553, 775, 812 only name it. |
+| `twocopy` | 35 | Covered by item 802 (wheel requests), which is in its second run. |
+| `crowd_cap` | 86 | Covered by item 677 (`walkabout`, who walks through a wall): same tool, `WALKABOUT: FAIL (1)`. |
+| `flybys` | 38 | Item 804 was closed, yet the check still prints 10 planes touching land. A player sees a plane in a hill: new item, reopened under its own number. |
+| `lines` | 86 | Never passed. Holes, mouths and cost in the roads' lines are what a player drives over: new item (map, one section at a time). |
+| `lanes` | 86 | 236 things stand in lanes (the biggest in Oxgate's estate street). A player drives into them: new item (map, one section). 647, 659, 733 only name it. |
+| `landsolid` | 86 | 66 places, 912 m2, not solid: a player falls through. New item (map, one section; the first is Oxgate's flats). |
+| `helland` | 86 | 32 faults, roofs at The Branches with no solid to land on. New item (map, The Branches). |
+| `arrive` | 86 | `ARRIVE: FAIL (5)`: where a player appears after a trip or respawn. New item; 648 and 656 only name it. |
+| `junctionsolid` | 75 | The junctions' saved solids differ from those built live. New item (map). |
+| `squarejoins` | 28 | 56 seams between squares. New item (map). |
+| `places` | 27 | 3 places fail. New item; the eleven items that name it do not mend it. |
+| `check_earth` | 26 | 61 verdicts, 12 earthworks. New item (map). |
+| `cartable` | 24 | One car, C2, fails the table. New item (small, one car). |
+| `sound_files` | 59 | Missing, orphan, credit or maker fault in the sounds; credits matter for a redistributable game. New item (small). |
+| `contributing` | 21 | 90 failures: the check and CONTRIBUTING.md disagree. New item: mend the file or retire the rules the check no longer should hold, one DEVLOG line either way. |
+
+**Verified:** the sixteen names and their sweep.json entries were read; counts are from the staging file, not rerun. **Not verified:** whether any "new item" is already mended by a later build (the newest sweep in the file is 09:56). The old-item numbers marked "covered" were matched by the check's own name, not read in full.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:50 when written, to Dave, on measuring the painted town: "if you need to test speed fly a helicopter thru it, seriously like this was already a test". Speed is judged by `--heliframes`, the same flight over the old street and the painted one, not by a camera standing still.
