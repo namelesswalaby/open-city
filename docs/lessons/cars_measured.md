@@ -102,7 +102,7 @@ Where the triangles go, per car, over 18 San Andreas sedans: **bodywork 34%, fra
 
 ## 4. Color, dirt, rust, shine, and variety
 
-- **Paint is a marked color.** San Andreas marks the bodywork with two special colors, and the game swaps in the real ones. The white parts of the picture take the paint, and its dark lines stay dark. Our painted walls already work this way (`TINTED_ROLES` in `core/look.gd`).
+- **Paint is a marked color.** San Andreas marks the bodywork with two special colors, and the game swaps in the real ones. The white parts of the picture take the paint, and its dark lines stay dark. Our painted walls tint a whole surface (`TINTED_ROLES` in `core/look.gd`), so a car with paint, roof and trim on one surface needs a small mask added first.
 - **Colors are chosen, not random.** 127 colors in the whole game and up to **8 pairs per model**. Ours picks any hue, then ages it by district. Real streets are mostly white, gray, black and silver [I].
 - **Dirt is one shared picture** over the lower body, the same one for 121 of 143 vehicles. Ours has no dirt.
 - **Rust** had its own small picture in GTA III, on nine vehicles.
