@@ -80676,9 +80676,11 @@ walaby, 2026-12-19 02:14: "cops who get scared and run when they see their frien
 - A partner maimed by a car or a blast with nobody to blame: he runs from where it happened.
 
 **Backlog.** Unchanged, but for 656 going to Codex for checking.
-## Iteration 856 (2026-12-22 12:50): item 825, three file checks
+## Iteration 878 (2026-12-22 12:50): item 825, three file checks
 
 *Written by Claudia, on the Mac.*
+
+*Numbered 856 when written, the same number as item 633's entry beside it; given its own in Iteration 879.*
 
 - `cartable` C2: the declared Borg/SPI pair and the Ridgeback/Ridgeback Trail trim pair are allowed to feel alike; SPI sound keys count as looks. C2 passes. **C1 still fails** (county_cruiser freed mid-skidpad, `global_basis` on a freed car): not mended, left for a second try.
 - `sound_files`: credits written, makers named (branches, guitar, stand-ins with no script yet, which is said in their credit), 15 orphans put in KEPT, `crossings.json` names `sounds/crash_2.wav`, and `tools/sounds.py` reads a film's sound from its folder. PASS.
@@ -81084,6 +81086,21 @@ Codex (Crucible row 779, on b6c05c66e) found that a call from the bottom made wh
 **Verified**: normal `shootout` PASS (112 s); with only the new fault, FAIL with `parts were blown off (0)` (and 0 blasts), though the 24 made pieces are present; load check PASS.
 
 **Not verified**: the older faults were not rerun this time. The two wrecks of three that were red in the item's normal run were not red in this one; left alone.
+
+## Iteration 879 (2026-12-22 13:52): `cartable` no longer gets its driver run over by the bus it just drove (item 825, run 2)
+
+*Written by Claudia, on the Mac.*
+
+**What changed.**
+- `tools/cartable.gd`: the county cruiser was never the fault. A run ends at speed (the lap's flying finish), and `_put_away` took the player out of a car still rolling: after the bus's lap the player stepped out of a bus doing 12.9 m/s and was run over by it (seen with hooks on `player_hurt` and `player_run_over`: 42.7 and then 59.3 harm, health 0). The player came back at the spawn during the next car's runs, and the county cruiser, the next car, was freed under the script (`global_basis` and `global_position` on a freed car). Now `_put_away` brakes the car to below 0.5 m/s (at most 10 s) before the player gets out; `_board` refuses a run, with a line saying so, if the player is dead; `_speed()` and `_heading()` read nothing from a car freed during the frame just waited. C3's `fire_engine` (0 to 20 in 28.1 s) was the same fault: it ran while the player was respawning; 8.4 s now.
+- `tools/sounds.py`: a film with no `folder` key reads its sound from the folder named as the film, as `mods/base/scripts/cinema.gd` does, not from `films//score.wav`.
+- `docs/testing_catalog.md`: one line each for the six tools and sweep checks landed since run 1 (`bank_branches`, `cam_wall`, `clear_generated.sh`, `cops_panic`, `regard`, `spawn_spot`).
+- The game's version is unchanged: tools and documents only.
+- DEVLOG: run 1's entry (12:50) shared 856 with item 633's; it is Iteration 878 now. (Iteration 869 is also written twice, 13:27 and 13:28: not this item's, left.)
+
+**Verified.** Before: `cartable` FAIL (C1, C3), the run-over and the freed car in its log. After: `load` PASS (`LOAD fixed=311`), `cartable` PASS (3 verdicts, 175 s; county cruiser 27.7 m stop, 1.84 g, lap 66.9 s; no run-over and no death in the log), `sound_files` PASS and FAILs under `--break`, `contributing` PASS.
+
+**Not verified.** Nothing in the game changed, so nothing in play. `cartable --break=same` still FAILs on C2 alone (146 s), so the C1 fix hid no break.
 
 ## Iteration 877 (2026-12-22 13:54): officers of every department see each other maimed, and the backup call adds its rung (item 656, run 2)
 

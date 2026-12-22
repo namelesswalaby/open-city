@@ -199,8 +199,12 @@ def references(broken):
                         own = "mods/base/" + m
                     add(own, where)
                 elif "/films/" in "/" + where:
-                    # a film's sound sits in its own folder (the "folder" key), beside its pictures
-                    add(os.path.dirname(where) + "/" + (re.search(r'"folder"\s*:\s*"([^"]+)"', text) or [None, ""])[1] + "/" + m, where)
+                    # a film's sound sits in its own folder (the "folder" key), beside its pictures; with no
+                    # key the folder is the film's own name, as mods/base/scripts/cinema.gd reads it
+                    # (a missing key once made "films//score.wav")
+                    fold = re.search(r'"folder"\s*:\s*"([^"]+)"', text)
+                    fold = fold.group(1) if fold else os.path.splitext(f)[0]
+                    add(os.path.dirname(where) + "/" + fold + "/" + m, where)
                 else:
                     add(os.path.dirname(where) + "/" + m, where)
     # every script under core/, its folders too (core/blocks/mill_drive.gd names the mill's own
