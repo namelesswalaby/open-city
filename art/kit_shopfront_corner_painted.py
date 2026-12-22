@@ -8,8 +8,9 @@ then rooms, then more rooms. Each of the two has a painting of its own, so the o
   corner_k  lighter brick, blue-black iron; the wall bulged and was tied back with a row of iron stars.
 
 Run with:  python3 art/build.py kit_shopfront_corner_painted
-Writes kit_shopfront_corner_painted and kit_shopfront_corner_k_painted, a _far of each, their records, an image each
-(1024) and two pictures each. Brushes and shared shape: art/lib/oc_painter_main.py.
+Writes kit_shopfront_corner_painted and kit_shopfront_corner_k_painted, each also with see-through shop windows
+(..._painted_glass), a _far of each, their records, an image each (1024 wide) and pictures. Brushes and shared shape:
+art/lib/oc_painter_main.py.
 """
 import os
 import sys
@@ -127,7 +128,7 @@ def painter(k):
     def paint():
         t, l, d = look.trim, look.lit, look.dark
         a = M.Atlas(1024, seed=1908 if k else 1907)
-        a.add("brick", (512, 96), (12.8, 2.6), lambda r: M.side_wall(r, **BRICKS), wrap=True)
+        a.add("brick", (1024, 96), (25.6, 2.6), lambda r: M.side_wall(r, **BRICKS), wrap=True)
         a.add("front", (435, 322), (15.0, 11.1), lambda r: wall(r, [x + 7.5 for x in XS], 15.0, False, look))
         a.add("side", (870, 322), (30.0, 11.1), lambda r: wall(r, [15.0 - z for z in ZS], 30.0, True, look))
         kinds = ("slats", "cafe", "drape", "steps") if k else ("shelves", "drape", "slats", "modern")
@@ -142,18 +143,17 @@ def painter(k):
         a.add("new", (50, 68), (1.45, 2.0), newer)
         a.add("cornice", (240, 28), (7.5, 0.82), lambda r: cornice(r, look))
         a.add("sign", (220, 16), (7.25, 0.42), lambda r: M.board(r, mix(t, d, 0.35), look.gold))
-        a.add("room", (150, 96), (5.88, 4.02), lambda r: M.room_wall(r, paint="#c2b48f" if k else "#b7bda6", wood="#5a3f2b"))
+        M.indoors(a, 4.02, "#c2b48f" if k else "#b7bda6", "#5a3f2b", first="home" if k else "gifts")
         a.add("rear", (52, 72), (1.25, 1.84), lambda r: M.rear_window(r))
         a.add("roof", (84, 84), (6.0, 6.0), M.roof)
         a.add("floor", (84, 64), (3.0, 2.25), lambda r: M.boards(r, "#80592f"))
-        a.add("tin", (60, 60), (2.4, 2.4), M.ceiling)
         a.add("shelf", (92, 58), (2.6, 1.6), M.shelf_unit)
         a.add("counter", (72, 34), (2.1, 0.96), M.counter)
         a.add("step", (56, 36), (2.0, 1.25), M.step)
         a.add("mosaic", (96, 96), (2.8, 2.8), M.mosaic)
         a.add("inwin", (90, 92), (3.6, 3.6), lambda r: M.street_glass(r, t))
         a.add("cream", (48, 48), (1.0, 1.0), lambda r: M.stone(r, LIME))
-        a.add("course", (150, 12), (5.0, 0.26), lambda r: M.stone(r, LIME, block=1.25))
+        a.add("course", (225, 12), (7.5, 0.26), lambda r: M.stone(r, LIME, block=1.25))
         a.add("lintel", (56, 12), (1.69, 0.26), lambda r: M.lintel(r, LIME))
         a.add("column", (22, 146), (0.38, 3.6), lambda r: M.column(r, t, l, d, look.gold))
         a.add("trim", (40, 24), (1.0, 0.6), M.swatch(t, edge=0.04))
@@ -226,15 +226,15 @@ def shape(sheet, p, name, deep, turn):
     k.wrap(H, 3.95, 0.07, p["trim"], n=(1, 2), top=False)
     k.wrap(3.95, 4.34, 0.05, p["sign"], n=(2, 4), top=False, under=False)
     course = p["course"]
-    k.wrap(4.33, 4.59, 0.13, course, n=(3, 6))
-    k.wrap(11.34, 11.54, 0.10, course, n=(3, 6))
+    k.wrap(4.33, 4.59, 0.13, course, n=(2, 4))
+    k.wrap(11.34, 11.54, 0.10, course, n=(2, 4))
     k.small = True
     for y0, _ in FLOORS:                                     # sills in one long course each
-        k.wrap(y0 - 0.13, y0, 0.10, course, n=(3, 6))
+        k.wrap(y0 - 0.13, y0, 0.10, course, n=(2, 4))
     k.small = False
     # --- three floors of windows
-    k.on("wall").facade(p["front"], W, E, 4.50, 15.55, S, [(x, 1.45, y0, y1) for y0, y1 in FLOORS for x in XS], oy=FRONT0, cut_y=(7.9, 11.44, 14.3))
-    k.side_facade(p["side"], N, S, 4.50, 15.55, E, [(z, 1.45, y0, y1) for y0, y1 in FLOORS for z in ZS], oz=S, oy=FRONT0, cut_y=(7.9, 11.44, 14.3))
+    k.on("wall").facade(p["front"], W, E, 4.50, 15.55, S, [(x, 1.45, y0, y1) for y0, y1 in FLOORS for x in XS], oy=FRONT0, cut_y=(11.44,))
+    k.side_facade(p["side"], N, S, 4.50, 15.55, E, [(z, 1.45, y0, y1) for y0, y1 in FLOORS for z in ZS], oz=S, oy=FRONT0, cut_y=(11.44,))
     ups = [p["up%d" % (i + 1)].uv() for i in range(6)]
     for f, (y0, y1) in enumerate(FLOORS):
         for way, mids, at in (("S", XS, S), ("E", ZS, E)):
@@ -244,7 +244,12 @@ def shape(sheet, p, name, deep, turn):
                 uv = flip(uv) if n % 2 else uv
                 if way == "E" and (f, i) == FIRE and not kk:
                     uv = p["new"].uv()
-                k.bay(way, uv, c, 1.45, y0, y1, at, reveal=side, head=p["lintel"].uv())
+                k.bay(way, uv, c, 1.45, y0, y1, at, reveal=side)
+                k.on("painted")                              # the stone over it: one face, not the brick's colour
+                if way == "S":
+                    k.south(c - 0.845, c + 0.845, y1, y1 + 0.26, at + 0.03, p["lintel"].uv())
+                else:
+                    k.east(c - 0.845, c + 0.845, y1, y1 + 0.26, at + 0.03, p["lintel"].uv())
     # --- the cornice, its brackets, the stepped crest over the corner
     c = p["cornice"]
     k.on("painted")
@@ -253,16 +258,14 @@ def shape(sheet, p, name, deep, turn):
     k.up(W, E + 0.62, S - 0.28, S + 0.62, PARA, p["roof"].uv(0, 0, 6, 0.9))
     k.up(E - 0.28, E + 0.62, N, S - 0.28, PARA, p["roof"].uv(0, 0, 0.9, 6))
     k.thin = True
-    for i in range(9):
-        x = W + 0.12 + 1.845 * i
+    for i in range(5):
+        x = W + 0.12 + 3.69 * i
         k.south(x - 0.09, x + 0.09, 15.53, 15.88, S + 0.46, tin)
-        k.west(S + 0.14, S + 0.46, 15.53, 15.88, x - 0.09, tin, tint=0.75)
         k.east(S + 0.14, S + 0.46, 15.53, 15.88, x + 0.09, tin, tint=0.85)
-    for i in range(16):
-        z = S - 0.25 - 1.967 * i
+    for i in range(9):
+        z = S - 0.25 - 3.68 * i
         k.east(z - 0.09, z + 0.09, 15.53, 15.88, E + 0.46, tin)
         k.south(E + 0.14, E + 0.46, 15.53, 15.88, z + 0.09, tin, tint=0.85)
-        k.north(E + 0.14, E + 0.46, 15.53, 15.88, z - 0.09, tin, tint=0.75)
     k.thin = False
     k.on("wall")
     k.box(3.70, E + 0.05, PARA, 17.14, S - 0.37, S + 0.05, b.uv(1, 0.2, 4.85, 1.04), "SNWE", uvs={"W": side, "E": b.uv(5, 0.2, 5.42, 1.04)})
@@ -272,7 +275,7 @@ def shape(sheet, p, name, deep, turn):
     k.box(E - 0.42, E + 0.14, 17.10, 17.26, S - 3.88, S - 0.42, p["course"].uv(0, 0, 4, 0.26), "NEWUD", uvs={"N": cream, "U": cream, "D": cream})
     # --- the blank side, the roof, the alley
     k.party(HIGH, PARA, cheek=3.6, sides="W")
-    k.top(ROOF, HIGH, PARA, cells=(3, 5), east=PARA)
+    k.top(ROOF, HIGH, PARA, cells=(2, 3), east=PARA)
     k.on("wall").north(E - 0.28, E, HIGH, PARA, N, side)
     k.alley(HIGH, (-2.40, 1.60, 2.38), low=[(2.40, 1.50, 1.25, 2.75, "rear")], floor2=4.4,
             up=[(x, 1.25, y, y + 1.80, "rear") for y in (5.15, 8.65, 12.15) for x in (-4.20, 0.0, 4.20)])
@@ -284,7 +287,7 @@ def shape(sheet, p, name, deep, turn):
     k.up(-3.20, -1.60, N, N + 0.34, FL, u.uv())
     # --- the shop
     x0, x1, top, z0, z1 = W + 0.35, E - 0.35, 4.11, N + 0.34, S - 0.34
-    k.room(x0, x1, top, z0, z1, tile=(4, 8), ceil=(4, 8), sides="W")
+    k.room(x0, x1, top, z0, z1, tile=(3, 6), ceil=(3, 6), sides="W")
     k.room_end(x0, x1, FL, top, z0, [(-2.40, 1.60, FL, 2.38), (2.40, 1.50, 1.25, 2.75)])
     k.south(1.65, 3.15, 1.25, 2.75, z0 - 0.02, p["rear"].uv())
     iw = p["inwin"]
@@ -300,6 +303,11 @@ def shape(sheet, p, name, deep, turn):
     for i, (a, c) in enumerate(((7.50, VZ - 0.12), (3.00, 7.50), (-1.50, 3.00), (-4.12, -1.50))):
         k.west(a, c, FL, H, x1, flip(iw.uv()) if i % 2 else iw.uv())
     k.room_end(-4.12, VZ - 0.12, H, top, x1, way="west")
+    if k.glass:                                              # the piers between the windows, from indoors
+        for a, c in ((x0, -7.0), (-3.38, -2.92), (0.62, 1.08), (4.30, VX - 0.10)):
+            k.room_end(a, c, FL, H, z1, way="north")
+        for a, c in ((11.78, VZ - 0.12), (7.24, 7.76), (2.74, 3.26), (-1.78, -1.22), (-4.12, -4.0)):
+            k.room_end(a, c, FL, H, x1, way="west")
     rm = p["room"]
     k.west(-8.0, -4.12, FL, top, x1, rm.uv(0, 0, 3.88, rm.mh), vs=(0.25,))
     k.west(z0, -8.0, FL, top, x1, flip(rm.uv()), vs=(0.25,))
@@ -308,9 +316,10 @@ def shape(sheet, p, name, deep, turn):
     for x in (-1.00, 3.20):
         for z in (4.50, -1.80):
             k.island(x - 0.425, x + 0.425, 1.72, z - 2.40, z + 2.40, sh.uv(), sh.uv(0, 0, 0.8, 1.6), wood)
+    k.show = 3
     k.thin = True
     for x in (-2.50, 2.50):
-        for z in (-4.50, 1.50, 7.50):
+        for z in (-1.50, 5.50):
             k.box(x - 0.12, x + 0.12, 0.08, top, z - 0.12, z + 0.12, co.uv(), "NSEW")
     k.thin = False
     k.partition(x0, x1, top, -8.0, (-2.20, 2.40, 2.52), thick=0.22)
@@ -322,7 +331,7 @@ if __name__ == "__main__":
         look = Look(kk)
         n = M.build_set(BASE, (30,), painter(kk), shape, look.wall, ("front", "side", "brick"), HIGH, PARA,
                         "Main Street kit, painted: the four-storey corner of 1907%s. `wall` takes the game's tint; outside 2 surfaces, its room 1 in a "
-                        "part of its own (`inside`), one 1024 x 1024 image painted by its script." % (", its side street on its left, with a painting of its own" if kk else ""),
+                        "part of its own (`inside`), one 1024-wide image painted by its script." % (", its side street on its left, with a painting of its own" if kk else ""),
                         tail="_k" if kk else "", mirror=kk,
                         far={"jut": 0.62, "lip": 0.2, "faces": 2, "size": (512, 256), "crest": [(3.7, 7.55, PARA, 17.26, -0.37, 0.1), (7.13, 7.55, PARA, 17.26, -3.8, -0.37)]})
         M.pictures(n, 30, 17.2, 15.0, ("front", "back", "in", -6.1 if kk else 6.1), side=-1 if kk else 1)
