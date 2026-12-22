@@ -79962,6 +79962,42 @@ Used nowhere on the map, as the item asked.
 
 **Not verified:** the reversed order was not made as a fault of its own; it is caught by the same comparison (each shot's texture must be that shot's file). `--break=cinema` with all faults together was not rerun after the list was put back.
 
+## Iteration 819 (2026-12-22 10:44): the car on the crossing was shoved there by the check's own sedan; the line is now judged by a car's nose, and no car is put on near a shut crossing (item 789, run 2)
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** Codex (Crucible row 643) sent item 789 back for two things: the "line" verdict judged a car by its middle, and 1 shutting in 20 had a car on the track. Game version 0.1.782.
+
+- **The cause of the car on the track.** A trace of each car near the crossing, taken every quarter second, showed it. A runabout stood 8.4 m from the track's middle with its brake full on (decision `stop`) through the lowering. Then it went from 0.1 to 5.6 to 13.5 m/s in half a second, with the brake still full and no throttle. The check's own sedan had hit it: at shutting 2 the check sends that sedan at 16 m/s into the south gate, down the lane where the cars queue. Iteration 810's van was also at shutting 2, at 15.0 m/s. The traffic was not at fault. **`tools/crossing.gd`** now takes out every car standing in the sedan's lane, up to 36 m before the track, before it is sent. It prints how many.
+- **The line judged by the nose.** A car is on the track when its middle's distance from the track, less its half-length and half-width projected on the track's normal, is under the danger strip (2.6 m). Iteration 810's check used the middle within 3.6 m. A stricter test: it caught that runabout, which the old one missed by 0.6 m.
+- **Spawn clearance.** **`mods/base/scripts/crossings.gd`** has a new `spawn_clear(at, dir, speed)`. **`mods/base/scripts/ambient.gd`** asks it at both places where traffic is put on the road: the spawn and the far crowd's hand-over. A car is never put on the track or between its lines. While the crossing is shut, a car is not put on heading towards it nearer than it could stop at the line: braking at 3 m/s², plus 15 m. Iteration 810's run had 9.3 m on either side of the track where the spawn could put a car. A new made fault, `--crossing-break=spawn`, turns the clearance off. `mods/base/crossings/README.md` explains it.
+- **Two new verdicts in the check.** "van": at the first shutting, with the gates already down, four vans are put on the ring at 15 m/s, 40 and 55 m from the track on each side, as the traffic's own cars. "spawn": with the gates down, `spawn_clear` must refuse 4 places (on the track; 10 m off at 6 m/s; 30 m off at 15 m/s, from either side) and allow 2 (100 m off; 15 m off going away).
+
+**How a map file places a crossing** is unchanged from Iteration 810: one record in the map's top-level `"crossings"` list (`id`, `at`, `track`, `width`, `kind`, optional `timer` and `y`), set out in `mods/base/crossings/README.md`.
+
+**Verified** (Mark):
+
+- Before the mend, `--crossing-shuts=2 --crossing-solo` with the nose test FAILED "line" twice: 59 frames, first a van 4.9 m from the middle at 10.9 m/s, at shutting 2; then 47 frames, the traced runabout above, at shutting 2. In both runs the four vans stopped, their nearest nose 6.6 m from the track's middle.
+- After it: `python3 tools/check.py crossing`, host and guest, 20 shuttings: **PASS** in 1001 s.
+  - "line": 0 frames over 20 shuttings.
+  - "clear": nobody held 30 s after each of the 20 openings.
+  - "van": 0 frames, nearest nose 6.6 m.
+  - "spawn": 6 of 6 right. The traffic skipped 43 places for the crossing.
+  - "waited": cars stood at the line 24 times (36 told to stop, 6 let through as too near). People on foot waited 40 times and crossed 82 times.
+  - "break": the arm snapped and was back. The guest was told the same 12 changes, and `CROSSING guest: PASS`.
+- `--crossing-break=spawn` FAILS "spawn": all 6 places let on, 4 of them marked WRONG.
+- `load` PASS (`LOAD fixed=311`, roaming in range, exit 0).
+
+**Not verified.**
+
+- The sedan's lane held no car in either run after the mend ("0 cars taken out of its way"), so the clearing is untested in practice. The PASS of 20 shuttings rests on the traffic stopping, as the trace showed it did.
+- A player's car ramming the queue can still shove a car onto the track. That is physics, and it is allowed.
+- `--crossing-break=ignore` and `nosync` were not rerun; this change did not touch what they turn off.
+- The quarter-second trace stays in the check, printed only for a car that reaches the track. `x_to` in a traffic car's record (`ambient.gd`) feeds it.
+- Still open from Iteration 810: the crossing does not yet listen to `main.freight.crossing_changed`.
+
+**Backlog.** Item 789 back to Codex for its check.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 10:38 when written, to Dave, on the painted bank tower beside today's: "god DAMN NOW THOSE LOOK LIKE BUILDINGS", then: "this is what im talkin about management wise, like hey do we really need to do this this way? what do we gain by doing this the expensive way?" It is a rule in `CLAUDE.md` now, for whoever gives a job as much as whoever takes it.

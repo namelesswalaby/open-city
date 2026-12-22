@@ -8,8 +8,9 @@ lowered gate at speed snaps its arm off (a crack, the arm on the road); the lamp
 the traffic still stops, and the arm is put back the next time the crossing opens.
 
 `mods/base/scripts/crossings.gd` runs it: the host decides when it shuts and whether an arm is broken,
-and every guest is sent the same. Traffic (`mods/base/scripts/ambient.gd`) asks it where to stop;
-people on foot (`core/npc.gd`) ask it whether to wait.
+and every guest is sent the same. Traffic (`mods/base/scripts/ambient.gd`) asks it where to stop,
+and where a new car may be put on the road (`spawn_clear`: never on the track or between its lines,
+and, while it is shut, never so near before a line that the car could not stop there); people on foot (`core/npc.gd`) ask it whether to wait.
 
 ## Placing one on a map
 

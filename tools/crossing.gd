@@ -9,7 +9,12 @@ extends Node
 ## Ambient traffic drives round the ring; two people walk to and fro over the track beside the road.
 ## It asks:
 ##   placed   the map's crossing is built, on the road (its height found by looking down);
-##   line     over SHUTS shuttings in a row, no car is on the track while its gates are down;
+##   line     over SHUTS shuttings in a row, no car's nose is on the track while its gates are down
+##            (its half-length and half-width projected on the track's normal, as stop_for measures);
+##   van      at the first shutting, the gates down, four vans put 40 and 55 m from the track on both
+##            sides at 15 m/s, as the traffic's own: none reaches the track;
+##   spawn    with the gates down, crossings.gd's spawn_clear refuses a new car on the track or too
+##            near to stop, and lets one on far off or going away;
 ##   clear    30 s after each opening, no car is held for the crossing and none stands at its line,
 ##            and nobody on foot is held;
 ##   waited   cars stood at the line (at least 5 times all told) and people on foot waited (once);
@@ -18,7 +23,10 @@ extends Node
 ##   guest    a guest is told the same: the same shuttings, the arm broken and mended (its own line,
 ##            "CROSSING guest: PASS").
 ## Ends "CROSSING: PASS" or "CROSSING: FAIL". --crossing-break=ignore (traffic and people are never
-## told to stop) must FAIL "line"; --crossing-break=nosync (no guest is told) must FAIL "guest".
+## told to stop) must FAIL "line"; --crossing-break=nosync (no guest is told) must FAIL "guest";
+## --crossing-break=spawn (spawn_clear lets a car on anywhere) must FAIL "spawn". The sedan of "break"
+## is sent only down a lane cleared of traffic: sent into a car standing at the line, it shoved that
+## car onto the track (run 2 of item 789).
 
 const WaysTool := preload("res://tools/ways.gd")
 
@@ -57,6 +65,47 @@ func _check(ok: bool, label: String) -> void:
 	print("CROSSING ", "ok " if ok else "FAIL ", label)
 	if not ok:
 		failures += 1
+
+
+## How far a vehicle reaches from its middle along `n` (the track's normal): its half-length and
+## half-width projected, as crossings.gd's stop_for measures a nose (Codex, Crucible row 643).
+static func reach_along(v: Node3D, n: Vector3) -> float:
+	var size = v.get("body_size")
+	var hl: float = size.z * 0.5 if size is Vector3 else 2.2
+	var hw: float = size.x * 0.5 if size is Vector3 else 0.9
+	var f: Vector3 = (v.global_basis.z * Vector3(1, 0, 1)).normalized()
+	var side: Vector3 = (v.global_basis.x * Vector3(1, 0, 1)).normalized()
+	return hl * absf(f.dot(n)) + hw * absf(side.dot(n))
+
+
+## The van case (item 789, run 2): with the gates already down, a van is put on the ring coming at
+## the track at 15 m/s, `back` metres along the ring from it, on the side `side` (+1 south, -1 north),
+## as the traffic's own (a car of its list, on its stretch and lane).
+func _van(side: float, back: float) -> Node:
+	var amb: Node = Hooks.get_node("base_ambient")
+	var ang: float = PI - side * back / R          # (on the ring about MID, the angle below PI is +z of the crossing: south)
+	var p := Vector3(MID.x + R * cos(ang), 0.0, MID.y + R * sin(ang))
+	var toward := Vector3(MID.x + R * cos(ang + side * 0.05), 0.0, MID.y + R * sin(ang + side * 0.05)) - p
+	var road: Array = amb._road_at(city, p, toward.normalized())
+	if road.is_empty():
+		print("CROSSING van: no road at %s" % p.round())
+		return null
+	var a: Vector2i = road[0]
+	var b: Vector2i = road[1]
+	var flat: Vector3 = (city.corner_pos(b) - city.corner_pos(a)) * Vector3(1, 0, 1)
+	var spot: Vector3 = p + amb._right(flat.normalized()) * amb._lane_off(city, a, b, int(road[2]))
+	var at := Vector3(spot.x, city.road_height(a, b, spot.x, spot.z) + 0.08, spot.z)
+	var node: Node = main.spawn_entity({"id": "base:van" if Mods.defs.has("base:van") else "base:sedan", "xform": Transform3D(Basis.looking_at(-flat.normalized(), Vector3.UP), at), "color": "#d0d0c0", "transient": true})
+	if node == null:
+		return null
+	node.autopilot = true
+	node.linear_velocity = flat.normalized() * 15.0
+	var car := {"node": node, "a": a, "b": b, "next": amb._pick_next(city, a, b), "from": at, "born": Time.get_ticks_msec(), "wait": 0.0, "still": 0.0, "idle": 0.0, "back": 0.0, "dodge": 0.0, "side": 1.0, "lane": int(road[2])}
+	car["next"] = amb._next_for(city, car)
+	car.merge(amb._new_driver(node))
+	amb.cars.insert(0, car)
+	print("CROSSING van: put %.0f m from the track on the %s side, on %s>%s lane %d, at %s" % [back, "south" if side > 0.0 else "north", a, b, int(road[2]), at.round()])
+	return node
 
 
 func _wait(secs: float) -> void:
@@ -130,6 +179,13 @@ func run(m: Node, mode: String = "") -> void:
 	var break_ok := false
 	var mend_ok := false
 	var break_shut := mini(2, shuts_wanted)
+	var van_shut := 1
+	var vans: Array = []
+	var van_on := 0
+	var van_near := INF
+	var trail: Dictionary = {}
+	var spawn_said: Array = []
+	var spawn_bad := 0
 	var changes: Array = []
 	var crossed := {}
 	var told_of := {}
@@ -141,6 +197,17 @@ func run(m: Node, mode: String = "") -> void:
 		me.global_position = Vector3(AT.x + 40.0, city.height(AT.x + 40.0, AT.y + 20.0) + 1.5, AT.y + 20.0)
 		var st: String = xs.state_of(ID)
 		var nshut: int = int(xs.shuts.get(ID, 0))
+		if int(clock / 0.25) != int((clock - dt) / 0.25):        # (each car near the crossing, every quarter second: printed if it reaches the track)
+			for c: Dictionary in Hooks.get_node("base_ambient").cars:
+				var cv = c["node"]
+				if is_instance_valid(cv):
+					var crel: Vector3 = (cv.global_position - at) * Vector3(1, 0, 1)
+					if crel.length() < 80.0:
+						var tl: Array = trail.get(cv, [])
+						tl.append("%.2f %s s%.1f al%.1f v%.1f to%.1f br%.2f th%.2f %s>%s" % [clock, st, crel.dot(n), crel.dot(tr), cv.linear_velocity.length(), float(c.get("x_to", -1.0)), float(cv.in_brake), float(cv.in_throttle), c["a"], c["b"]])
+						if tl.size() > 40:
+							tl.pop_front()
+						trail[cv] = tl
 		if st != last_state:
 			changes.append("%d:%s" % [nshut, st])
 			if st == "open" and last_state != "":
@@ -151,15 +218,36 @@ func run(m: Node, mode: String = "") -> void:
 			last_state = st
 		# line: nothing on the track with the gates down.
 		if st == "down":
+			if nshut == van_shut and spawn_said.is_empty():
+				# spawn: where the traffic may put a new car, the gates down (south is +n, coming north is -n).
+				for q in [[0.0, -1.0, 6.0, false, "on the track"], [10.0, -1.0, 6.0, false, "10 m south, coming at it at 6 m/s"],
+						[30.0, -1.0, 15.0, false, "30 m south, coming at it at 15 m/s"], [-30.0, 1.0, 15.0, false, "30 m north, coming at it at 15 m/s"],
+						[100.0, -1.0, 6.0, true, "100 m south, coming at it at 6 m/s"], [15.0, 1.0, 6.0, true, "15 m south, going away"]]:
+					var ok_now: bool = xs.spawn_clear(at + n * float(q[0]), n * float(q[1]), float(q[2]))
+					spawn_said.append("%s: %s%s" % [q[4], "let on" if ok_now else "refused", "" if ok_now == q[3] else " (WRONG)"])
+					if ok_now != q[3]:
+						spawn_bad += 1
+			if nshut == van_shut and vans.is_empty():
+				for side in [1.0, -1.0]:
+					for back in [40.0, 55.0]:
+						var vn: Node = _van(side, back)
+						if vn != null:
+							vans.append(vn)
 			for v in get_tree().get_nodes_in_group("vehicles"):
 				if v == breaker or not (v is Node3D):
 					continue
 				var rel: Vector3 = (v.global_position - at) * Vector3(1, 0, 1)
-				if absf(rel.dot(tr)) < WIDTH * 0.5 and absf(rel.dot(n)) < zone + 1.0:
+				if v in vans and absf(rel.dot(tr)) < WIDTH * 0.5 + 2.0:
+					van_near = minf(van_near, absf(rel.dot(n)) - reach_along(v, n))
+				if absf(rel.dot(tr)) < WIDTH * 0.5 and absf(rel.dot(n)) - reach_along(v, n) < zone:      # (its nose, not its middle: Codex row 643)
 					on_line += 1
+					if v in vans:
+						van_on += 1
 					var tag := "%s:%d" % [v.name, nshut]
 					if not told_of.has(tag):
 						told_of[tag] = true
+						for row in trail.get(v, []):
+							print("CROSSING   trail ", row)
 						var rec_c: Dictionary = {}
 						for c: Dictionary in Hooks.get_node("base_ambient").cars:
 							if c["node"] == v:
@@ -211,6 +299,17 @@ func run(m: Node, mode: String = "") -> void:
 			var right: Vector3 = d.cross(Vector3.UP)
 			var from: Vector3 = at + n * 30.0 + right * (WIDTH * 0.25)
 			from.y = city.height(from.x, from.z) + 0.8
+			# Its lane cleared first: sent into a car standing at the line it shoved that car onto the track at
+			# 13.5 m/s (item 789, run 2: the "line" verdict's one shutting in 20 was this, at shutting 2).
+			var lane_along: float = (right * (WIDTH * 0.25)).dot(tr)
+			var cleared := 0
+			for v in get_tree().get_nodes_in_group("vehicles"):
+				if v is Node3D and v.get("autopilot") == true:
+					var rel: Vector3 = (v.global_position - at) * Vector3(1, 0, 1)
+					if absf(rel.dot(tr) - lane_along) < 3.0 and rel.dot(n) > 0.0 and rel.dot(n) < 36.0:
+						v.queue_free()
+						cleared += 1
+			print("CROSSING the sedan's lane: %d cars taken out of its way" % cleared)
 			breaker = main.spawn_entity({"id": "base:sedan", "xform": Transform3D(Basis.looking_at(-d, Vector3.UP), from), "color": "#3050c0", "transient": true})
 			if breaker != null:
 				breaker.linear_velocity = d * 16.0
@@ -230,6 +329,8 @@ func run(m: Node, mode: String = "") -> void:
 	_check(opened >= shuts_wanted, "line: %d shuttings watched of %d" % [opened, shuts_wanted])
 	_check(on_line == 0, "line: nothing on the track with its gates down, over %d shuttings: %d frames%s" % [opened, on_line, (" (first: " + on_worst + ")") if on_worst != "" else ""])
 	_check(clear_bad.is_empty(), "clear: 30 s after each of %d openings nobody held and nothing standing at the line%s" % [opened, (": " + str(clear_bad)) if not clear_bad.is_empty() else ""])
+	_check(vans.size() == 4 and van_on == 0, "van: %d vans put 40 and 55 m from the track at 15 m/s with the gates already down; %d frames with one's nose on the track; the nearest nose %.1f m from the track's middle (the danger strip %.1f)" % [vans.size(), van_on, van_near, zone])
+	_check(spawn_said.size() == 6 and spawn_bad == 0, "spawn: with the gates down, a new car is put on only where it can stop (%s); the traffic skipped %d places for a crossing" % [spawn_said, int(Hooks.get_node("base_ambient").stats.get("crossing_skipped", 0))])
 	var walk_crossed := 0
 	for w in crossed:
 		walk_crossed += int(crossed[w])

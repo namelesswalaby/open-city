@@ -14,7 +14,8 @@ extends Node
 ##
 ## For tools: list (id -> record), closed(id), state_of(id), broken_of(id), shuts (id -> times shut),
 ## stats. Made faults: --crossing-break=ignore (traffic is never told to stop: tools/crossing.gd's
-## "line" verdict must FAIL), --crossing-break=nosync (the guests are never told: its guest must FAIL).
+## "line" verdict must FAIL), --crossing-break=nosync (the guests are never told: its guest must FAIL),
+## --crossing-break=spawn (spawn_clear lets a car on anywhere: its "spawn" verdict must FAIL).
 
 const OPEN := "open"
 const WARN := "warn"
@@ -286,6 +287,33 @@ func stop_for(v: Node3D, half: float, speed: float, c: Dictionary) -> float:
 		if choice.ends_with("|stop"):
 			best = minf(best, d)
 	return best
+
+
+## Whether a car may be put on the road at `at`, heading `dir` at `speed` (ambient.gd's two places that
+## put traffic on: the spawn and the far crowd's hand-over). Never on the danger strip or between a
+## line and its track; and, while the crossing is shut, never so near before its line that it could
+## not stop there braking as for a red light (item 789, run 2).
+func spawn_clear(at: Vector3, dir: Vector3, speed: float, half: float = 2.2) -> bool:
+	if brk == "spawn":
+		return true
+	var f: Vector3 = dir * Vector3(1, 0, 1)
+	if f.length() < 0.01:
+		return true
+	f = f.normalized()
+	for id in list:
+		var rec: Dictionary = list[id]
+		var rel: Vector3 = (at - rec["at"]) * Vector3(1, 0, 1)
+		if rel.length() > 120.0 or absf(rel.dot(rec["t"])) > float(rec["width"]) * 0.5 + 6.0:
+			continue
+		var k := kind_of(rec)
+		var line: float = float(k.get("zone_half", 2.6)) + float(k.get("stop_back", 3.0))
+		var s: float = rel.dot(rec["n"])
+		if absf(s) - half < line + 1.0:
+			return false                 # (on the track, or between its lines: open or shut)
+		var fn: float = f.dot(rec["n"])
+		if closed(id) and fn * s < 0.0 and absf(s) - half - line < speed * speed / (2.0 * 3.0) + 15.0:
+			return false                 # (coming at it, shut, too near to stop at the line)
+	return true
 
 
 ## Somebody on foot began to wait: counted once a person a shutting (stats "walk_held").

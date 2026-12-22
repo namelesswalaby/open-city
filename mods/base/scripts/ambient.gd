@@ -646,6 +646,9 @@ func _keep_population(main: Node) -> void:
 			var d := _nearest(at, anchors)
 			if d < _r("near") or d > far_ok or not city.ground_ready(at) or not _space_is_clear(at, 22.0) or _cleared(at):
 				continue
+			if _xings != null and _xings.any() and not _xings.spawn_clear(at, flat, CAR_STARTS_AT):      # (a railroad crossing: never on it, nor too near to stop for it shut, item 789)
+				stats["crossing_skipped"] = int(stats.get("crossing_skipped", 0)) + 1
+				continue
 			var watched := _in_view(main, at, ViewCone.CAR_MARGIN, ViewCone.SPARE_ADD)      # (item 291: well clear of the screen's edge, as the camera turns)
 			if watched < _r("seen_near") or (not view_old and watched < INF):      # (item 291: only where nobody sees it)
 				stats["cars_not_shown"] = int(stats.get("cars_not_shown", 0)) + 1      # (a place in plain view: try another)
@@ -1499,6 +1502,7 @@ func _drive(main: Node, delta: float) -> void:
 		c.erase("x_stop")
 		if _xings != null and _xings.any() and not c.get("flee", false):
 			var to_x: float = _xings.stop_for(v, c["half"], speed, c)
+			c["x_to"] = to_x                # (tools/crossing.gd's trace of a car that reached the track)
 			if to_x < INF:
 				c["x_stop"] = true          # (braked to the plan as at a red light, below: the soft brake let a car 16 m/s onto the track)
 				want = minf(want, sqrt(2.0 * SLOWING * maxf(0.0, to_x - 1.0 - 0.08 * speed)))
@@ -3058,6 +3062,9 @@ func _hand_over(main: Node, city: Node, anchors: Array, most: int, car_kinds: Ar
 		var b: Vector2i = road[1]
 		var at := Vector3(p.x, city.road_height(a, b, p.x, p.z) + 0.08, p.z)
 		if _cleared(at):
+			continue
+		if _xings != null and _xings.any() and not _xings.spawn_clear(at, dir, float(h[3])):      # (item 789: as the spawn)
+			stats["crossing_skipped"] = int(stats.get("crossing_skipped", 0)) + 1
 			continue
 		var paint: Color = h[4]
 		var spec := {"id": _pick_kind(car_kinds, _district_file(city, at)), "xform": Transform3D(Basis.looking_at(-dir.normalized(), Vector3.UP), at), "transient": true,
