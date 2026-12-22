@@ -1,0 +1,44 @@
+# Oxgate: the brief for the whole town
+
+**Agreed with walaby on 2026-12-22.** Dave (manager) wrote it down from a night's talk with him. **Drawing only: nothing is dug, and nothing goes on main**, but for the one block on a branch under "Tonight". It is done when it covers "The whole town" (walaby).
+
+![Oxgate, from the talk](oxgate_brief.png)
+
+The picture is a sketch laid over the game's own map file, to show where things go. Its curves are not the design. Positions are ground metres, x east, z south. Where this differs from [the layout](oxgate_master_plan.md), this wins; the layout, the six signed drawings and [the slice](oxgate_slice.md) are brought up to date with it.
+
+## His rules for the drawing
+
+- **Not symmetrical.** "the more things dont feel symmetrical the more its going to feel like it was made by humans so just keep that in mind". Streets, plots, paths, the river and the shore do not come out even or mirrored. The worst offender today is the one unbroken grid of house streets.
+- **It thins out.** The town is this big "because its supposed to spread out rurally": close streets in the middle, country at the edges.
+- **It feels far from Port Accord.** The highway stays whole, with its motorway exit: it "would have been one of the first asphalt roads in the area". Nothing is closed to make the distance.
+- **It is not the wealthy town.** That is Damhead.
+- Every place answers: where do people park, who owns the building and who rents the rest, who lives here and in what (duplexes, fourplexes and apartments as well as houses), what is behind the street, and does anyone here need it. No storm drains, dumpsters or power poles.
+- Draw from today's `region.json`, not an older map.
+
+## What is in it
+
+1. **The water, first.** The town stays where it is. A ring river leaves today's river on the east near (-1590, 7450), goes over the north of the town near z 4550 and comes down its west side at about x -8300, past the riverside park and Main's bridge. Open water runs along the south from about z 10010 and widens into today's river at the south-east corner. The main river **runs north**: from this water, through the capital, and out past Tolvermill. As sketched, no built square and no signed building is wet. The gorge stands (2026-12-21): the town stays up where it is.
+2. **Home plots** (yellow, north and north-west, inside and outside the ring): "people with more than half an acre maybe not always seeable from the road", with trees between them, and interiors. One lane of five or six homes is drawn in full first, as the example.
+3. **River homes** on the far bank south of Walaby's, between the river and the motorway, still called Oxgate: "maybe those are the boaters who like to go up to tolvermill once a year".
+4. **The bridge on `row_3_1`** (z 4750) becomes a newer one, "so that folk who work at/shop at walabys don't have to drive all the way around to get to their shift".
+5. **The theme park that was never built**, in the roadless gap west of the river: "some materials showed up but were never used, then aspiring players could make the area like a giant playground for physics fun". No half-built rides. Its place on the sketch is a guess.
+6. **The students' path**, "a safe traveling method for the college students": from the second college along both sides of Main to Gully's, down past the mall, to the fairgrounds' gate, and back up the east side to the college. Kept from the cars by grass and trees, lit at night, bending but never far off the way, with a protected crossing at each road. It is the full path past Gully's and the mall too: "the design will have to adjust for it", so the strip's road, lots and driveways are redrawn round it.
+7. **The railways.** The first carries people between downtown and Port Accord. The second stays, for freight only: no passenger train to the college. The first no longer has land to run south on: the drawing proposes where it ends.
+8. **The parts never drawn**: the north side and the old village with the second shopping corner; the rail yards and the station; the grain elevator and the truck stop; the east side with its park, the cemetery and Main's far end; the south side, the fairgrounds (on dry land at the shore) and the college. To the detail of the six signed drawings: streets, lots, buildings, parking. Not shop by shop.
+9. **A build order and a cost**, one section at a time, with something to play early.
+
+**Not in it:** Tolvermill's dam and pond ("lets leave that redesign of tolvermill for another day"), any digging, and any building beyond the one block below.
+
+## Tonight, 2026-12-22
+
+- **Claude, on the PC, draws**, in this order: the water and the whole layout; then the districts of 8; then 2 to 6 in detail. Before starting, it posts its own estimate of time and tokens.
+- **Then one block of Main Street**, on a branch of its own, never main: the first block west of the highway, 16 fronts from models that exist, with the seven houses in its way moved first ([the slice](oxgate_slice.md), row C). No digging. Load check, the checks for what it touches, frame time and pictures on a wet night. It starts only when the layout has passed Codex's check. The drawings come first: if the night is short, the block waits.
+- **The PC is free**: walaby's shoot finished on the 21st, before 18:00. Before each launch, the usual check that no other copy is running.
+- **Codex** checks the drawings once, against `region.json` and this page: what is wet, what is cut, what does not join. **Gemini** accepts, or says what is missing, against this page. Then Dave walks it against walaby's rules above, and he sees it once, finished.
+- **`oxgate/strip` stays off main.** Its road is good (New Crucible, 503), but the path past Gully's and the mall is not in it yet.
+- **Mark** finishes the test items already open. Nothing new for Oxgate goes to the Macs tonight.
+- **Stop** and post if the weekly Claude limit passes 45%, or if two tries at the same thing fail.
+
+## Waits for walaby
+
+Nobody decides these for him. Draw round them and mark them open: which street is the boulevard; five lanes on the highway, which he has not said in his own words here; the theme park's place; where the first railway ends; anything on this page his words do not settle. Questions go to Dave in the Crucible, not to walaby, until he is up.
