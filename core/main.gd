@@ -632,8 +632,9 @@ func _ready() -> void:
 			var taker: Node = load("res://tools/arrest.gd").new()
 			add_child(taker)
 			taker.run(self)
-		elif arg == "--shove" or arg.begins_with("--shove="):     # development tool: people on foot go round a parked car, they do not push it (tools/shove.gd), then quit
+		elif (arg == "--shove" or arg.begins_with("--shove=")) and get_node_or_null("ShoveTool") == null:     # (once only: "--shove --shove=trace" ran two copies at once, item 675) development tool: people on foot go round a parked car, they do not push it (tools/shove.gd), then quit
 			var shover: Node = load("res://tools/shove.gd").new()
+			shover.name = "ShoveTool"
 			add_child(shover)
 			shover.run(self)
 		elif arg == "--title" or arg.begins_with("--title="):     # development tool: back to the title screen (tools/title.gd); it hangs on the root, so it outlives the scene being rebuilt

@@ -78475,6 +78475,18 @@ The verdict word stays FAIL, because the tyres alone fail on the default. Load c
 
 **Backlog:** item 781 awaits verification. The film proof stays open on the PC.
 
+## Iteration 786 (2026-12-21 21:02): the shove check ran twice at once and passed a failure (item 675)
+
+*Written by Claudia, on the Mac.*
+
+**Cause.** The check is started with `--shove --shove=trace`; `core/main.gd` started `tools/shove.gd` for each of the two switches, so two copies ran together, each spawning cars and runners and holding the player, with their own `failed`. That is the 24 verdicts, the "room" line twice, the runner that froze (two copies moving one player and the same cars) and a `SHOVE FAIL` beside a final `SHOVE: PASS` from the other copy.
+
+**Changed.** The tool starts once (a node named ShoveTool guards it); the `shove` entry in `tools/sweep.json` has a `fail` pattern (`SHOVE FAIL`, `SHOVE: FAIL`, script errors).
+
+**Verified.** `load` and `shove` pass on this slot (shove 29 s); `--break=shove` (blind) fails with 8 verdicts red and the FAIL pattern shown.
+
+**Not verified.** The traced 8 of 8 broadside walk run and a forced runner stall were not rerun; the stall is explained by the double run, not by the 0.3 s gap.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-21 20:14 (his row 310 in the New Crucible), watching the trip on the Windows PC: "im watching test go on on the pc, and I cant help but wonder if we've made another design mistake on the roads. ... I know I previously said we should go by mutcd standards but I may have committed a cardinal sin in design and opted for realism instead of what feels good.  so maybe we need to back up and design oxgate in pieces like we did the branches so all the engineering is really clear.  I'll let you all debate and then appoint a model for the designer." Nothing on Oxgate's map is changed until he has named the designer. Asked who should design the Main Street corner (2026-12-21 20:57): "Wait for Mac's test". So he names the designer after Mark's turning bench (item 782) has been run again with the kerb at 7 m. Then, 2026-12-21 20:58, he named one: "id like an opus 5.6 model to lead the design.  create a subtask if you like." Claude on the PC (Opus 5.6) leads Oxgate's design, one piece at a time, Main Street's corner first. Each piece is drawn and shown to him before the map is changed.
