@@ -1,0 +1,257 @@
+extends Node
+## Check: the second college's ground (tools/make_oxgate_college.py, from art/map/plan_oxgate_campus.py), in the real game on the
+## squares the city builds. Every way comes from tools/oxgate_college_ways.json, which the generator writes:
+##   C1 each square and each building stands;
+##   C2 every walk and worn short cut: a person's own capsule goes the length of it, half a metre at a time, with nothing in the
+##      way, a floor under every step, and no step up or down over STEP;
+##   C3 every door: the same, from outside it to 3 m inside (the north hall's passage, through it);
+##   C4 every drive: a pickup's box goes the length of it and meets nothing that stays put;
+##   C5 the truck's way, once the yard stands: an articulated truck's outline goes in by one gate, round the yard and out by the other;
+##   C6 what is laid on the land lies on it: no corner of it under the ground or more than HIGH over it.
+##     godot --headless --path . tools/oxgate_college.tscn -- --solo --map=base:region
+## Ends with OXGATE_COLLEGE: PASS or FAIL. To see it fail: --break=wall (a wall across the first walk, C2), --break=shut (a pane across
+## the first door, C3), --break=post (a post in the first drive, C4), --break=sunk (the laid ground read 0.2 m lower, C6),
+## --break=gate (a car's length of wall in the truck's way, C5).
+
+const STEP := 0.3
+const HIGH := 0.14
+const FIXED := 1
+
+var main: Node
+var failed := 0
+var broke := ""
+var plan: Dictionary = {}
+var faults: Dictionary = {}         # what it is -> [words]
+var metres: Dictionary = {}
+var highest := 0.0
+var lowest_laid := INF
+var highest_laid := -INF
+
+
+func _ready() -> void:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--break="):
+			broke = a.get_slice("=", 1)
+	call_deferred("run")
+
+
+func _say(ok: bool, what: String) -> void:
+	print("OXGATE_COLLEGE %s: %s" % ["ok" if ok else "FAIL", what])
+	if not ok:
+		failed += 1
+
+
+func _space() -> PhysicsDirectSpaceState3D:
+	return main.get_world_3d().direct_space_state
+
+
+func _goes(shape: Shape3D, a: Vector3, b: Vector3, turn := Basis.IDENTITY) -> String:
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = shape
+	q.collision_mask = FIXED
+	q.exclude = [main.local_player().get_rid()]
+	for t: float in [0.0, 1.0]:
+		q.transform = Transform3D(turn, a.lerp(b, t))
+		for hit: Dictionary in _space().intersect_shape(q, 1):
+			var n: Node = hit["collider"]
+			return "%s/%s at (%.1f, %.1f)" % [n.get_parent().name, n.name, q.transform.origin.x, q.transform.origin.z]
+	q.transform = Transform3D(turn, a)
+	q.motion = b - a
+	var part: float = _space().cast_motion(q)[0]
+	return "" if part >= 1.0 else "something at (%.1f, %.1f)" % [lerpf(a.x, b.x, part), lerpf(a.z, b.z, part)]
+
+
+## The floor under a place: the first solid thing down from a metre and a half over `near`.
+func _floor(x: float, z: float, near: float) -> float:
+	var q := PhysicsRayQueryParameters3D.create(Vector3(x, near + 1.5, z), Vector3(x, near - 2.5, z), FIXED)
+	q.exclude = [main.local_player().get_rid()]
+	var hit: Dictionary = _space().intersect_ray(q)
+	return hit["position"].y if hit.has("position") else -INF
+
+
+func _wall(at: Vector3, size: Vector3) -> void:
+	var b := StaticBody3D.new()
+	b.collision_layer = FIXED
+	var c := CollisionShape3D.new()
+	c.shape = BoxShape3D.new()
+	c.shape.size = size
+	b.add_child(c)
+	main.add_child(b)
+	b.global_position = at
+
+
+func _fault(kind: String, words: String) -> void:
+	if not faults.has(kind):
+		faults[kind] = []
+	if faults[kind].size() < 12:
+		faults[kind].append(words)
+
+
+func _places(line: Array, step: float) -> Array:
+	var out: Array = []
+	for i in line.size() - 1:
+		var a := Vector2(line[i][0], line[i][1])
+		var b := Vector2(line[i + 1][0], line[i + 1][1])
+		var n := maxi(1, ceili(a.distance_to(b) / step))
+		for j in n:
+			out.append(a.lerp(b, float(j) / n))
+	out.append(Vector2(line[-1][0], line[-1][1]))
+	return out
+
+
+## Follows one line on foot, only where it lies in square k.
+func _walk(kind: String, nm: String, line: Array, k: Vector2i) -> void:
+	var body := CapsuleShape3D.new()
+	body.radius = 0.3
+	body.height = 1.7
+	var last := Vector3.INF
+	for p: Vector2 in _places(line, 0.25):
+		if Vector2i(roundi(p.x / 100.0), roundi(p.y / 100.0)) != k and kind != "C3":
+			last = Vector3.INF
+			continue
+		var y := _floor(p.x, p.y, last.y if last != Vector3.INF else main.ground(Vector3(p.x, 0, p.y)).y)
+		if y == -INF:
+			_fault(kind, "%s: no floor at (%.1f, %.1f)" % [nm, p.x, p.y])
+			last = Vector3.INF
+			continue
+		var here := Vector3(p.x, y, p.y)
+		if last != Vector3.INF:
+			metres[kind] = float(metres.get(kind, 0.0)) + Vector2(here.x - last.x, here.z - last.z).length()
+			highest = maxf(highest, absf(here.y - last.y))
+			if absf(here.y - last.y) > STEP:
+				_fault(kind, "%s: a step of %.2f m at (%.1f, %.1f)" % [nm, here.y - last.y, p.x, p.y])
+			var up := maxf(here.y, last.y) + 1.15 + 0.05
+			var met := _goes(body, Vector3(last.x, up, last.z), Vector3(here.x, up, here.z))
+			if met != "":
+				_fault(kind, "%s: %s" % [nm, met])
+		last = here
+
+
+func _drive(line: Array, k: Vector2i, n: int) -> void:
+	var box := BoxShape3D.new()
+	box.size = Vector3(2.1, 1.3, 5.2)
+	var pts := _places(line, 1.0)
+	for i in pts.size() - 1:
+		var a: Vector2 = pts[i]
+		var b: Vector2 = pts[i + 1]
+		if Vector2i(roundi(a.x / 100.0), roundi(a.y / 100.0)) != k:
+			continue
+		var turn := Basis(Vector3.UP, atan2(b.x - a.x, b.y - a.y))
+		var y := maxf(main.ground(Vector3(a.x, 0, a.y)).y, main.ground(Vector3(b.x, 0, b.y)).y) + 1.05
+		metres["C4"] = float(metres.get("C4", 0.0)) + a.distance_to(b)
+		var met := _goes(box, Vector3(a.x, y, a.y), Vector3(b.x, y, b.y), turn)
+		if met != "":
+			_fault("C4", "drive %d: %s" % [n, met])
+
+
+## A cab 2.6 x 6 m drawing a trailer 2.6 x 13 m, its pin over the cab's back wheels: the cab's nose keeps to the line, the trailer
+## follows on its wheels (no slip), and both outlines are looked at every half metre. [[cab, its turn, trailer, its turn], ...]
+func _truck(line: Array) -> Array:
+	var out: Array = []
+	var pts := _places(line, 0.25)
+	var pin: Vector2 = pts[0]
+	var dir: Vector2 = (pts[8] as Vector2 - pts[0] as Vector2).normalized()
+	pin -= dir * 4.0
+	var tail := pin - dir * 10.0
+	for p: Vector2 in pts:
+		pin = p + (pin - p).normalized() * 4.0             # (the cab's wheels are 4 m apart)
+		tail = pin + (tail - pin).normalized() * 10.0      # (the trailer's are 10 m behind the pin)
+		var c := (p - pin).normalized()
+		var t := (pin - tail).normalized()
+		out.append([pin + c * 1.9, atan2(c.x, c.y), pin - t * 5.4, atan2(t.x, t.y)])
+	return out
+
+
+func run() -> void:
+	main = get_parent()
+	while not main.in_game or main.local_player() == null:
+		await get_tree().physics_frame
+	for r in ["base:police", "base:pedestrians", "base:traffic"]:
+		Rules.set_value(r, 0)
+	plan = JSON.parse_string(FileAccess.get_file_as_string("res://tools/oxgate_college_ways.json"))
+	var me: Node3D = main.local_player()
+	var city: Node = main.city
+	var standing: Array = []
+	var built := 0
+	var broken := false
+	var rolled: Array = _truck(plan["truck"]) if plan["truck"].size() > 1 else []
+	for at: Array in plan["squares"]:
+		var k := Vector2i(int(at[0]), int(at[1]))
+		me.global_position = main.ground(Vector3(k.x * 100.0, 0, k.y * 100.0)) + Vector3.UP * 30.0
+		me.set_physics_process(false)
+		var t := 0.0
+		var round_it: Array = []
+		for dx in range(-1, 2):
+			for dz in range(-1, 2):
+				round_it.append(k + Vector2i(dx, dz))
+		while t < 120.0 and not round_it.all(func(n): return city.is_loaded(n)):
+			await get_tree().create_timer(0.25).timeout
+			t += 0.25
+		await get_tree().create_timer(0.5).timeout
+		var root: Node3D = city.cells.get(k, {}).get("root")
+		if root == null:
+			_say(false, "C1 square %s was not built" % k)
+			continue
+		built += 1
+		for h: String in plan["houses"]:
+			if root.find_child(h, true, false) != null:
+				standing.append(h)
+		if not broken and broke in ["wall", "shut", "post", "gate"]:
+			var line: Array = {"wall": plan["walks"].values()[0], "shut": plan["doors"].values()[0]["line"], "post": plan["drives"][0], "gate": plan["truck"]}[broke]
+			@warning_ignore("integer_division")
+			var m: Array = line[line.size() / 2]
+			_wall(main.ground(Vector3(m[0], 0, m[1])) + Vector3.UP * (1.5 if broke != "shut" else 2.0), Vector3(6, 3, 0.2) if broke != "post" else Vector3(0.3, 2, 0.3))
+			broken = true
+		await get_tree().physics_frame
+		await get_tree().physics_frame
+		for nm: String in plan["walks"]:
+			_walk("C2", nm, plan["walks"][nm], k)
+		for i in plan["cuts"].size():
+			_walk("C2", "short cut %d" % (i + 1), plan["cuts"][i], k)
+		for d: String in plan["doors"]:
+			if Vector2i(plan["doors"][d]["square"][0], plan["doors"][d]["square"][1]) == k:
+				_walk("C3", d, plan["doors"][d]["line"], k)
+		for i in plan["drives"].size():
+			_drive(plan["drives"][i], k, i + 1)
+		for i in range(0, rolled.size(), 2):
+			var r: Array = rolled[i]
+			for part: Array in [[r[0], r[1], Vector3(2.6, 2.6, 6.0)], [r[2], r[3], Vector3(2.6, 3.0, 13.4)]]:
+				var c: Vector2 = part[0]
+				if Vector2i(roundi(c.x / 100.0), roundi(c.y / 100.0)) != k:
+					continue
+				var box := BoxShape3D.new()
+				box.size = part[2]
+				var p: Vector3 = main.ground(Vector3(c.x, 0, c.y)) + Vector3.UP * (0.55 + part[2].y * 0.5)
+				metres["C5"] = float(metres.get("C5", 0.0)) + 0.25
+				var met := _goes(box, p, p, Basis(Vector3.UP, part[1]))
+				if met != "":
+					_fault("C5", met)
+		var laid := root.find_child("Laid", true, false)
+		var shown: MeshInstance3D = laid.find_child("Laid", true, false) if laid != null else null
+		if laid != null and shown == null:
+			_fault("C6", "nothing laid on %s" % k)
+		elif shown != null:
+			for v: Vector3 in shown.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+				var w := shown.global_transform * v
+				var over: float = w.y - main.ground(Vector3(w.x, 0, w.z)).y - (0.2 if broke == "sunk" else 0.0)
+				lowest_laid = minf(lowest_laid, over)
+				highest_laid = maxf(highest_laid, over)
+				if over < 0.005 or over > HIGH:
+					_fault("C6", "%.2f m over the land at (%.1f, %.1f)" % [over, w.x, w.z])
+	_say(built == plan["squares"].size() and standing.size() == plan["houses"].size(), "C1 %d of %d squares and %d of %d buildings stand" % [built, plan["squares"].size(), standing.size(), plan["houses"].size()])
+	var words := {"C2": "the walks", "C3": "the %d doors" % plan["doors"].size(), "C4": "the drives", "C5": "the truck's way", "C6": "what is laid, %.3f to %.3f m over the land" % [lowest_laid, highest_laid]}
+	for kind: String in words:
+		if kind == "C5" and rolled.is_empty():
+			print("OXGATE_COLLEGE note: C5 the yard does not stand yet")
+			continue
+		var bad: Array = faults.get(kind, [])
+		_say(bad.is_empty() and (kind == "C6" or float(metres.get(kind, 0.0)) > 1.0), "%s %s%s%s" % [kind, words[kind], "" if kind == "C6" else ", %.0f m" % metres.get(kind, 0.0), "" if bad.is_empty() else ": %s" % "; ".join(bad)])
+	print("OXGATE_COLLEGE note: the highest step on foot %.2f m" % highest)
+	print("OXGATE_COLLEGE: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
+	var quiet := 0
+	var waited := 0
+	while quiet < 10 and waited < 3600:
+		await get_tree().process_frame
+		waited += 1
+		quiet = quiet + 1 if city._to_build.size() + city._to_wake.size() + city._heights_jobs.size() + city._to_free.size() == 0 else 0
+	main.quit_quietly(0 if failed == 0 else 1)
