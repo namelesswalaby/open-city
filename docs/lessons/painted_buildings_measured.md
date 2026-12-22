@@ -4,6 +4,8 @@ What old city games really spent, read from copies walaby owns, on 2026-12-22. I
 
 Files were read where they sit, in memory. Nothing was copied, converted or added to the project, no lock was broken, and only numbers were kept.
 
+**Preliminary.** The study is still running. Sleeping Dogs, L.A. Noire, Watch Dogs 2 and GTA V Legacy are to come, so sections will be added and a number may change. Our own budgets are compared as they stood at 702a76676; Dave has changed some since.
+
 **How to read it.** Plain numbers are measured from the files. **[P]** is published by others. **[W]** is watched in walaby's recordings. **[I]** is our inference. "a / b / c" means the low tenth, the middle and the high tenth. A *draw* is one surface sent to the graphics card.
 
 ## The short answer
