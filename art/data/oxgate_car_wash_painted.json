@@ -1,0 +1,35 @@
+{
+  "bytes": 334552,
+  "triangles_drawn": 470,
+  "surfaces_drawn": 1,
+  "triangles_solid": 228,
+  "vertices_drawn": 940,
+  "images": [
+    {
+      "size": [
+        1024,
+        1024
+      ],
+      "png_bytes": 279655,
+      "video_memory_rgba8_kb": 5461,
+      "video_memory_bc1_kb": 683
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_car_wash_painted",
+  "file": "mods/base/models/oxgate_car_wash_painted.glb",
+  "blender": "5.3.0",
+  "notes": "The 1968 strip's coin car wash, painted: four drive-through bays of glazed block with trench drains and booms, boiler room with vending alcove, aqua canopy and highway sign with blank boards, the vacuum island. One role, `painted`, in its own colours: not for a block to tint. Same solid shape as oxgate_car_wash."
+}
