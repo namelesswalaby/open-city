@@ -18,3 +18,9 @@ For a repeatable demonstration append `--swing`. A guest lifts both pieces, requ
 The playable yard uses the twelve pile counts from the town drawing, compressed around a flat test apron. Dimensions and masses are provisional. The two-piece demonstration remains separate. B blasts a pile. R returns a piece, or takes you home when aimed at open ground. Shift R restores the yard for everyone from the host. Drop a ring on a plank and look for two independently moving halves.
 
 Use `--stock` to check initial sleep, a rolling drum, a tyre rebound, a ring crushing a plank, guest fragments, a blast and restoration. Add `--fault` to suspend the ring before impact.
+
+Park a piece, then rotate it in 15° steps with Q, T or Z. Shift reverses the turn. Mark two surfaces as for the swing, finishing with K to weld. For two track sections, click near their ends and the second section aligns with the first. Extend from the free end. A pinned plank makes a throwing arm. Shove or blast it under a loose load.
+
+Drop a seat between the rails. E boards the piece in your sights. W and S apply force down its long axis, A and D steer, F kicks it up and forward. E exits to the saved view, even upside down. Try the same on a drum. The gold block marks a rider.
+
+`--ride` joins a straight to a curve and puts the guest at the controls. The check requires crossing the seam on both views, a launch, exit and cut. Add `--fault` to withhold drive.

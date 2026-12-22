@@ -13,8 +13,14 @@ var reach := 0.0
 var hud := Label.new()
 var note := "Pick up a beam and park it overhead."
 var args := OS.get_cmdline_user_args()
-var testing := "--swing" in args or "--stock" in args
+var testing := "--swing" in args or "--stock" in args or "--ride" in args
 var scraps := {}
+var riders := {} # peer -> part
+var badges := {}
+var driving := {}
+var last_drive := {}
+var follow := -1
+var saved_eye := Transform3D.IDENTITY
 
 func vec(a: Array) -> Vector3:
 	return Vector3(a[0], a[1], a[2])
@@ -97,7 +103,9 @@ func _ready():
 		set_physics_process(false)
 		set_process_unhandled_input(false)
 	elif testing:
-		if "--stock" in args:
+		if "--ride" in args:
+			ride_check.call_deferred()
+		elif "--stock" in args:
 			stock_check.call_deferred()
 		else:
 			swing.call_deferred()
@@ -128,35 +136,69 @@ func _physics_process(dt):
 		for p in pieces:
 			if not p.holder:
 				p.sleeping = true
+	if multiplayer.is_server():
+		for id in riders.keys():
+			var mount := pieces[riders[id]]
+			if mount.holder or mount.freeze or mount.broken:
+				unseat(id)
+				continue
+			if Time.get_ticks_msec() - last_drive.get(id, 0) < stock.drive_timeout:
+				var input: Vector2 = driving.get(id, Vector2.ZERO)
+				if input != Vector2.ZERO:
+					mount.apply_central_force(-mount.basis.z * input.y * float(stock.motor))
+					mount.apply_torque(Vector3.UP * input.x * float(stock.steer))
 	if testing:
 		return
-	if not multiplayer.is_server() and multiplayer.multiplayer_peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED:
+	if follow >= 0:
+		chase()
+		drive.rpc_id(1, Vector2(int(Input.is_key_pressed(KEY_A))-int(Input.is_key_pressed(KEY_D)), int(Input.is_key_pressed(KEY_W))-int(Input.is_key_pressed(KEY_S))))
+		hud.text = "ON BOARD    /    W S drive    A D turn    E jump off    F launch\n" + note
+		return
+	if multiplayer.multiplayer_peer.get_connection_status() != MultiplayerPeer.CONNECTION_CONNECTED:
+		hud.text = "Connecting…"
+		return
+	if not multiplayer.is_server():
 		locate.rpc_id(1, eye.position)
 	var dir := Vector3(int(Input.is_key_pressed(KEY_D))-int(Input.is_key_pressed(KEY_A)),
 		int(Input.is_key_pressed(KEY_SPACE))-int(Input.is_key_pressed(KEY_CTRL)),
 		int(Input.is_key_pressed(KEY_S))-int(Input.is_key_pressed(KEY_W)))
 	eye.position += eye.basis * dir.normalized() * dt * float(stock.walk)
+	if held >= 0 and pieces[held].holder != multiplayer.get_unique_id() and not pieces[held].carried_here:
+		held = -1
+		note = "Grip lost • try again"
 	if held >= 0:
 		pieces[held].carry(eye.position - eye.basis.z * reach)
 	var hit := target()
 	var p = hit.get("collider")
 	var hint := "%s  ·  %d kg" % [p.def_id, p.mass] if p is Prop else "Aim at loose stock"
-	hud.text = "OXGATE    /    SALVAGE     •     " + hint + "\n" + note + "\nLMB lift / drop    RMB park    Wheel reach    J pin two points    X cut    F shove\nWASD fly    Space / Ctrl rise / dive    Esc cursor    B blast    R return    Shift R reset"
+	hud.text = "OXGATE    /    SALVAGE     •     " + hint + "\n" + note + "\nLMB lift / drop    RMB park    Wheel reach    J pin    K weld    X cut    F shove\nWASD fly    Space / Ctrl rise / dive    Esc cursor    B blast    R return    Shift R reset\nQ T Z turn a parked piece    Shift reverses    E ride    W S drive    A D steer"
 
 func _unhandled_input(event):
+	if multiplayer.multiplayer_peer.get_connection_status() != MultiplayerPeer.CONNECTION_CONNECTED:
+		note = "Connecting…"
+		return
 	if event.is_action_pressed("ui_cancel"):
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		return
+	if Input.mouse_mode == Input.MOUSE_MODE_VISIBLE and event is InputEventMouseButton and event.is_pressed():
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		return
+	if follow < 0 and event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		eye.rotation.y -= event.relative.x * stock.sensitivity
 		eye.rotation.x = clampf(eye.rotation.x - event.relative.y * stock.sensitivity, -1.55, 1.55)
 	if not event.is_pressed() or event.is_echo():
 		return
+	if follow >= 0:
+		if event is InputEventKey and event.keycode == KEY_E:
+			dismount.rpc_id(1)
+		elif event is InputEventKey and event.keycode == KEY_F:
+			launch.rpc_id(1)
+		elif event is InputEventKey:
+			note = "E to dismount before building"
+		return
 	var hit := target()
 	var i := pieces.find(hit.get("collider"))
 	if event is InputEventMouseButton:
-		if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
-			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-			return
 		match event.button_index:
 			MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT:
 				if held >= 0:
@@ -168,6 +210,11 @@ func _unhandled_input(event):
 				note = "Reach %.1f m" % reach if held >= 0 else "Lift a piece first"
 	if event is InputEventKey:
 		match event.keycode:
+			KEY_E: command.rpc_id(1, "ride", i, Vector3.ZERO)
+			KEY_K: select_pin(i, hit.get("position", Vector3.ZERO), "weld")
+			KEY_Q, KEY_T, KEY_Z:
+				var axis := Vector3.UP if event.keycode == KEY_Q else (Vector3.RIGHT if event.keycode == KEY_T else Vector3.BACK)
+				command.rpc_id(1, "rotate", i, -axis if event.shift_pressed else axis)
 			KEY_B: command.rpc_id(1, "blast", i, Vector3.ZERO)
 			KEY_R:
 				if held >= 0:
@@ -187,6 +234,9 @@ func _unhandled_input(event):
 func lift(i: int):
 	if i < 0:
 		note = "Nothing within reach"
+		return
+	if riders.values().has(i) or pieces[i].holder != 0:
+		note = "Already in use"
 		return
 	pieces[i].pick_up()
 	held = i
@@ -228,7 +278,10 @@ func fracture(i: int):
 	if not p.queued or p.broken:
 		return
 	sever(i)
+	if i in riders.values():
+		unseat(riders.find_key(i))
 	p.drop()
+	released.rpc(i)
 	split.rpc(i, true, p.transform)
 	flash.rpc(p.position, p.size().x / 2)
 	p.queued = false
@@ -273,6 +326,8 @@ func split(i: int, cracked: bool, pose: Transform3D):
 
 func recover(i: int):
 	var p := pieces[i]
+	if i in riders.values():
+		unseat(riders.find_key(i))
 	if not links.is_empty():
 		sever(i)
 	if p.broken:
@@ -316,11 +371,13 @@ func arrive(id: int):
 	players.add_child(body)
 	body.position = vec(stock.eye)
 	sync_links(id)
+	show_riders.rpc_id(id, riders)
 	for p in pieces:
 		if p.broken:
 			split.rpc_id(id, p.index, true, p.transform)
 
 func depart(id: int):
+	unseat(id)
 	for p in pieces:
 		if p.holder == id:
 			p.drop()
@@ -340,7 +397,7 @@ func locate(pos: Vector3):
 		if body:
 			body.position = pos
 
-func select_pin(i: int, point: Vector3):
+func select_pin(i: int, point: Vector3, mode := "pin"):
 	if i < 0 or mark == i:
 		mark = -1
 		note = "Pin cancelled"
@@ -351,7 +408,7 @@ func select_pin(i: int, point: Vector3):
 	else:
 		if held >= 0:
 			release(false)
-		command.rpc_id(1, "pin", i, pieces[i].to_local(point), mark, socket)
+		command.rpc_id(1, mode, i, pieces[i].to_local(point), mark, socket)
 		mark = -1
 
 func cut(i: int):
@@ -371,7 +428,7 @@ func allowed(id: int, i: int, point: Vector3) -> bool:
 	var p := pieces[i]
 	var half := vec(stock.parts[p.def_id.get_slice(":", 1)].size) / 2
 	var over := point.abs() - half
-	return p.holder == 0 and over[over.max_axis_index()] < 0.1 and body.position.distance_to(p.to_global(point)) <= stock.reach * 1.5
+	return p.holder == 0 and i not in riders.values() and over[over.max_axis_index()] < 0.1 and body.position.distance_to(p.to_global(point)) <= stock.reach * 1.5
 
 @rpc("any_peer", "call_local", "reliable")
 func command(action: String, i: int, point: Vector3, a := -1, at := Vector3.ZERO):
@@ -379,13 +436,24 @@ func command(action: String, i: int, point: Vector3, a := -1, at := Vector3.ZERO
 		return
 	var id := Net.sender()
 	var msg := "Aim at an available piece"
-	if point.is_finite() and allowed(id, i, point if action == "pin" else Vector3.ZERO):
+	if point.is_finite() and allowed(id, i, point if action in ["pin","weld"] else Vector3.ZERO):
 		var b := pieces[i]
 		match action:
-			"pin":
+			"ride":
+				msg = "Pick a loose, intact piece"
+				if not b.freeze and not b.broken and not riders.has(id) and not pieces.any(func(p): return p.holder == id):
+					riders[id] = i
+					show_riders.rpc(riders)
+					msg = "On board!"
+			"rotate":
+				msg = "Park a loose piece first"
+				if b.freeze and point.is_normalized() and not links.any(func(link): return i in [link[0],link[1]]):
+					b.rotate(point, deg_to_rad(stock.turn_step))
+					msg = "Turned %d degrees" % stock.turn_step
+			"pin", "weld":
 				msg = "Choose two free points"
 				if a != i and allowed(id, a, at):
-					msg = pin(a, i, at, point)
+					msg = pin(a, i, at, point, action == "weld")
 			"blast":
 				blast(b.position)
 				msg = "Blast!"
@@ -401,25 +469,44 @@ func command(action: String, i: int, point: Vector3, a := -1, at := Vector3.ZERO
 					msg = "Shove!"
 	answer.rpc_id(id, msg)
 
-func pin(a: int, i: int, at: Vector3, end: Vector3) -> String:
+func pin(a: int, i: int, at: Vector3, end: Vector3, rigid := false) -> String:
 	for link in links:
 		if i == link[0] or i == link[1]:
 			return "Pin the loose end second"
 	var b := pieces[i]
-	var pivot := pieces[a].to_global(at)
+	var base := pieces[a]
+	if rigid and base.spec.has("turn") and b.spec.has("turn"):
+		# Snap the nearest two ends, matching tangents even around a bend.
+		var src := base.station(0.5 if at.z >= 0 else -0.5)
+		var dst := b.station(0.5 if end.z >= 0 else -0.5)
+		var flip := Basis(Vector3.UP, PI) if (at.z >= 0) == (end.z >= 0) else Basis.IDENTITY
+		b.basis = (base.basis * src.basis * flip * dst.basis.inverse()).orthonormalized()
+		at = src.origin
+		end = dst.origin
+	var pivot := base.to_global(at)
 	b.freeze = false
 	b.sleeping = false
 	b.position += pivot - b.to_global(end)
 	b.linear_velocity = Vector3.ZERO
 	b.angular_velocity = Vector3.ZERO
-	var joint := PinJoint3D.new()
+	var joint: Joint3D
+	if rigid:
+		var weld := Generic6DOFJoint3D.new()
+		for axis in ["x","y","z"]:
+			for mode in ["linear_limit_", "angular_limit_"]:
+				weld.set(mode + axis + "/enabled", true)
+				weld.set(mode + axis + "/lower_angle" if mode == "angular_limit_" else mode + axis + "/lower_distance", 0.0)
+				weld.set(mode + axis + "/upper_angle" if mode == "angular_limit_" else mode + axis + "/upper_distance", 0.0)
+		joint = weld
+	else:
+		joint = PinJoint3D.new()
 	joint.position = pivot
 	add_child(joint)
 	joint.node_a = joint.get_path_to(pieces[a])
 	joint.node_b = joint.get_path_to(b)
 	links.append([a, i, joint, at])
 	sync_links()
-	return "Pinned   •   shove to swing"
+	return "Welded" if rigid else "Pinned   •   shove to swing"
 
 func sever(i: int) -> String:
 	var msg := "No joints here"
@@ -582,4 +669,105 @@ func stock_check():
 	print("restored ", restored, " asleep ", pieces.filter(func(p): return p.sleeping).size(), " first ", pieces[0].position, " expected ", pieces[0].home.origin)
 	ok = ok and restored == 161 and guest.scraps.is_empty() and scraps.is_empty()
 	print("STOCK: ", "PASS" if ok else "FAIL")
+	get_tree().quit(0 if ok else 1)
+
+@rpc("any_peer", "call_local", "unreliable_ordered")
+func drive(input: Vector2):
+	var id := Net.sender()
+	if multiplayer.is_server() and riders.has(id) and input.is_finite() and input.abs().x <= 1 and input.abs().y <= 1:
+		driving[id] = input
+		last_drive[id] = Time.get_ticks_msec()
+
+@rpc("any_peer", "call_local", "reliable")
+func launch():
+	var id := Net.sender()
+	if multiplayer.is_server() and riders.has(id):
+		var p := pieces[riders[id]]
+		p.apply_central_impulse((Vector3.UP - p.basis.z) * float(stock.kick))
+		answer.rpc_id(id, "Launched!")
+
+@rpc("any_peer", "call_local", "reliable")
+func dismount():
+	if multiplayer.is_server():
+		unseat(Net.sender())
+
+func unseat(id: int):
+	if riders.erase(id):
+		driving.erase(id)
+		last_drive.erase(id)
+		show_riders.rpc(riders)
+
+@rpc("authority", "call_local", "reliable")
+func show_riders(state: Dictionary):
+	for badge in badges.values():
+		badge.free()
+	badges.clear()
+	riders = state.duplicate()
+	for id in riders:
+		var p := pieces[riders[id]]
+		var badge := block(p, vec(stock.badge), Color(stock.pin))
+		badge.position.y = (p.size().y + badge.mesh.size.y) / 2
+		badges[id] = badge
+	var next := int(riders.get(multiplayer.get_unique_id(), -1))
+	if next >= 0 and follow < 0:
+		saved_eye = eye.transform
+		mark = -1
+	if next < 0 and follow >= 0:
+		eye.transform = saved_eye
+		note = "Back on foot"
+	follow = next
+
+func chase():
+	var p := pieces[follow]
+	var tail := p.basis.z.slide(Vector3.UP)
+	if tail.length_squared() < 0.01:
+		tail = Vector3.BACK
+	eye.position = p.position + tail.normalized() * float(stock.chase) + Vector3.UP * float(stock.rise)
+	eye.look_at(p.position + Vector3.UP * p.size().y)
+
+func ride_check():
+	if not await loopback():
+		get_tree().quit(1)
+		return
+	await ticks(10)
+	var a := first("straight")
+	var b := first("curve")
+	var seat := first("seat")
+	for p in [a, b, seat]:
+		p.freeze = true
+		p.position = Vector3(0, 1, 20 + p.index % 3)
+	eye.position = Vector3(0, 4, 25)
+	guest.locate.rpc_id(1, eye.position)
+	await ticks(5)
+	command("weld", b.index, Vector3.BACK * 2.5, a.index, Vector3.FORWARD * 2.5)
+	await ticks(20)
+	var seam := a.transform * a.station(-0.5)
+	var end := b.transform * b.station(0.5)
+	var ok: bool = links.size() == 1 and guest.markers.size() == 1 and seam.origin.distance_to(end.origin) < 0.03 and seam.basis.z.dot(end.basis.z) > 0.999
+	print("seam ", seam.origin.distance_to(end.origin), " tangent ", seam.basis.z.dot(end.basis.z))
+	seat.position = a.position + Vector3(0, 0.33, 1.5)
+	seat.freeze = false
+	seat.sleeping = false
+	await ticks(10)
+	guest.command.rpc_id(1, "ride", seat.index, Vector3.ZERO)
+	await ticks(8)
+	ok = ok and riders.size() == 1 and guest.follow == seat.index
+	var start := seat.position
+	for t in 60:
+		if "--fault" not in args:
+			guest.drive.rpc_id(1, Vector2.UP * -1)
+		await ticks(1)
+		if guest.follow >= 0:
+			guest.chase()
+	print("ride ", start, " -> ", seat.position, " guest ", guest.pieces[seat.index].position)
+	ok = ok and seat.position.z < seam.origin.z and seat.position.y > a.position.y and guest.pieces[seat.index].position.z < seam.origin.z
+	guest.launch.rpc_id(1)
+	await ticks(9)
+	ok = ok and seat.linear_velocity.y > 1
+	guest.dismount.rpc_id(1)
+	await ticks(6)
+	cut(a.index)
+	await ticks(6)
+	ok = ok and riders.is_empty() and guest.follow == -1 and links.is_empty() and guest.markers.is_empty()
+	print("RIDE: ", "PASS" if ok else "FAIL")
 	get_tree().quit(0 if ok else 1)

@@ -23,6 +23,7 @@
   "reach":12, "walk":7, "sensitivity":0.003, "kick":142, "port":32671,
   "eye":[0,2.3,7], "ground":[120,1,120],
   "sky":"#a2c7df", "floor":"#63737e", "pin":"#ffd34b",
+  "drive_timeout":250, "motor":240, "steer":21, "turn_step":15, "chase":5, "rise":2.5, "badge":[0.4,0.64,0.32],
   "gap":0.38, "clearance":0.01, "rim_segments":16, "curve_segments":6,
   "rail":0.14, "rail_color":"#e5d5c1", "friction":0.63, "bounce":0.035,
   "blast_radius":8, "blast_impulse":1450, "max_speed":36, "max_spin":18,
