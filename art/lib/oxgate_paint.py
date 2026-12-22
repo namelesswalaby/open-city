@@ -202,6 +202,7 @@ class Skin:
     def __init__(self, name, size=1024, height=None, keep=("sign_panel",), rough=0.88):
         self.name, self.size, self.height, self.keep, self.rough = name, size, height or size, keep, rough
         self.items = []
+        self.thin = {}          # role: the role that paints its narrow faces (a post cut from a boarded wall's role)
 
     def elev(self, along, at, out, us, ys, roles, paint, px=36, slack=0.12):
         """A whole upright wall (or, along "y", a floor: us its x, ys its -z). `at` is where the
@@ -334,6 +335,8 @@ class Skin:
                     spot = [((min(max(u, a), c) - a) / (c - a), (min(max(v, lo), hi) - lo) / (hi - lo)) for u, v in got]
                     break
             if spot is None:
+                if role in self.thin and min(e.calc_length() for e in f.edges) < 0.35:
+                    role = self.thin[role]
                 i = plain.get(role)
                 if i is None:
                     missing.add(role)
