@@ -8,8 +8,8 @@ painted way, in three paintings, each with somebody else living in it.
 Same outside, porch, doors, floor and rooms, and the same solid shape as today's model, which is not changed; what
 stands on the porch roof is solid too. Shapes carry the outline and what sticks out or is touched: stone hoods, cornice,
 belvedere, chimneys, porch, steps. Brick, sashes, sills, quoins, brackets and slates are painted into one 1024 x 640
-image a painting. Two roles outside: `wall`, near neutral, which a block can tint, and `painted`. The rooms are a part of
-their own (`inside`), and each has a far copy, <name>_far, in one surface with its own colours in it.
+image a painting. Each keeps its own wall colour, near and far, and takes no tint from a block. The rooms are a part of
+their own (`inside`), and each has a far copy, <name>_far. Both have one surface outside.
 
 Run with:  python3 art/build.py kit_victorian_brick_painted
 """
@@ -185,6 +185,19 @@ def hood(r, st):
     r.light(r.box(0, 0.30, r.mw, 0.34), "#fffdf0", 0.4)
 
 
+def lintel(r, st):
+    """The flat arch over an upper window, 1.24 x 0.25: wedges leaning out from a keystone. Pale, because it lives in the
+    cornice's shade."""
+    c = mix(mix(st["stone"], "#ffe9c4", 0.45), "#ffffff", 0.45)
+    r.fill(c)
+    r.mottle(0.3, 0.2, 0.05)
+    for x in (-0.46, -0.31, -0.17, 0.17, 0.31, 0.46):
+        r.shade(r.line(0.62 + x * 0.90, 0, 0.62 + x * 1.06, 0.25, 0.014), "#6b5238", 0.6)
+    r.fill(mix(c, "#ffffff", 0.5), r.poly([(0.55, 0), (0.69, 0), (0.72, 0.25), (0.52, 0.25)]))
+    r.shade(r.line(0.69, 0, 0.72, 0.25, 0.018) + r.line(0.55, 0, 0.52, 0.25, 0.012), "#6b5238", 0.6)
+    r.shade(r.box(0, 0, r.mw, 0.025), "#6b5238", 0.5)
+
+
 def cornice(r, st):
     """The cove under the eaves, 3.6 x 0.74 up its slope: a frieze board with panels, then brackets in pairs."""
     trim, accent = st["trim"], st["accent"]
@@ -268,10 +281,10 @@ def footing(r, st, what):
 
 
 def porch_wall(r, st, left):
-    """The brick beside the door, 0.96 x 2.6, with what stands against it. Its brick is the wall's own, tint and all, so
-    colours are laid on with the tint taken out of them."""
+    """The brick beside the door, 0.96 x 2.6, with what stands against it. Its brick is the wall's own."""
     op.brick(r, "wall")
-    k = lambda c: mh.untint(c, st["wall"])
+    r.wash(st["wall"])
+    k = lambda c: c
     if st["who"] == "dentist":
         if left:                                                                # an umbrella stand
             r.shade(r.box(0.30, 0, 0.72, 0.6), NIGHT, 0.3)
@@ -581,6 +594,7 @@ def paint(st, png):
     op.brick(p["brick"], "wall")
     if st["who"] == "students":                                                 # painted once, and coming off
         p["brick"].fill("#f2ecdc", ramp(p["brick"].noise(1.4, 0.5, 3), 0.60, 0.66), 0.55)
+    p["brick"].wash(st["wall"])
     p["roof"] = s.place(1024, 96, 38.4, 4.0, wrap=True, name="roof")
     op.shingles(p["roof"], st["roof"], row=0.25, tab=0.40)
     who = {"dentist": ("surgery window", "surgery window", "waiting room window", "window with somebody looking out", "upstairs lamp", "upstairs curtains", "upstairs cooler", "upstairs toothbrushes"),
@@ -588,6 +602,7 @@ def paint(st, png):
            "widow": ("geraniums", "cat", "violets", "fern and lamp", "lamp kept lit", "lace", "geraniums upstairs", "shut curtains")}[st["who"]]
     for n in range(8):
         put("w%d" % n, 54, 124, 1.10, 2.55, who[n], tall, st, n)
+    put("lintel", 62, 13, 1.24, 0.25, "flat arch over an upper window", lintel, st)
     put("hood", 62, 17, 1.24, 0.34, "stone window hood", hood, st)
     put("cornice", 172, 36, 3.6, 0.74, "cornice brackets", cornice, st)
     put("edge", 172, 14, 3.6, 0.30, "gutter board", crown_edge, st)
@@ -602,8 +617,8 @@ def paint(st, png):
     size = {"dentist": (150, 32, 2.6, 0.56, "signboard on the porch"), "students": (92, 42, 1.9, 0.86, "sofa on the porch roof"), "widow": (172, 26, 3.6, 0.50, "flower box on the porch roof")}[st["who"]]
     put("topper", *size, topper, st)
     put("over", 84, 44, 1.72, 0.88, "light over the door", way_in, st)
-    put("leaf", 32, 122, 0.62, 2.42, "front door leaf", lambda r: op.door(r, 0, 0, r.mw, r.mh, st["door"]))
-    put("back", 48, 108, 1.0, 2.20, "back door", lambda r: op.door(r, 0, 0, r.mw, r.mh, mh.hexed(mix(st["door"], "#8a7a6a", 0.35))))
+    put("leaf", 32, 122, 0.62, 2.42, "front door leaf", lambda r: op.door(r, 0, 0, r.mw, r.mh, st["door"], lights=False))
+    put("back", 48, 108, 1.0, 2.20, "back door", lambda r: op.door(r, 0, 0, r.mw, r.mh, mh.hexed(mix(st["door"], "#8a7a6a", 0.35)), lights=False))
     put("post", 12, 140, 0.18, 3.31, "porch post", post, st)
     put("lookout", 144, 70, 3.10, 1.50, "belvedere side", lookout, st)
     put("chimney", 40, 100, 1.0, 2.6, "chimney", lambda r: (op.brick(r, mh.hexed(mix(st["wall"], "#5a2a20", 0.35))), r.shade(ramp(r.Y, 1.7, 2.6), NIGHT, 0.55)))
@@ -680,7 +695,7 @@ def shell(k, p, st):
             k.plate("south" if z > 0 else "north", *a, y, y + 3.28, z, ql.uv(), proud=0.025)
             b = (z, z + 0.34) if z < 0 else (z - 0.34, z)
             k.plate("east" if x > 0 else "west", *b, y, y + 3.28, x, ql.uv(), proud=0.025)
-    hd = p["hood"]
+    hd, k.upper, k.lower = p["hood"], [], 0
     for way, mid, y0, y1, wall, n in windows():
         k.plate(way, mid - 0.55, mid + 0.55, y0 - 0.15, y1, wall, p["w%d" % n].uv())
         s = 1 if way in ("south", "west") else -1                                              # the stone hood: front, underside and three tops
@@ -688,11 +703,18 @@ def shell(k, p, st):
         lo, hi, w, t, o = y1 + 0.01, y1 + 0.31, 0.62, 0.33, 0.15
         u0, v0, u1, v1 = hd.uv()
         um = (u0 + u1) / 2
+        if y0 > 5:                                                                             # no room under the cornice: a flat arch, lit like the hoods below
+            k.thin.add(len(k.quads))
+            k.upper.append(len(k.quads))
+            a0, b0, a1, b1 = p["lintel"].uv()
+            k.quad_uv([A(-0.56, y1, 0.03), A(0.56, y1, 0.03), A(0.62, y1 + 0.25, 0.03), A(-0.62, y1 + 0.25, 0.03)],
+                      [(a0 + (a1 - a0) * 0.05, b0), (a1 - (a1 - a0) * 0.05, b0), (a1, b1), (a0, b1)])
+            continue
+        if way == "south":
+            k.lower = len(k.quads)
         k.quad_uv([A(-w, lo, o), A(w, lo, o), A(t, hi, o), A(-t, hi, o)], [(u0, v0), (u1, v0), (um + (u1 - um) * t / w, v1), (um - (um - u0) * t / w, v1)])
         under, top = hd.uv(0, 0.0, 1.24, 0.05), hd.uv(0.05, 0.26, 0.4, 0.33)
         k.quad([A(-w, lo, 0), A(w, lo, 0), A(w, lo, o), A(-w, lo, o)], under)
-        if y0 > 5:                                                                             # up under the cornice nobody sees its top
-            continue
         k.quad([A(-w, lo, o), A(-t, hi, o), A(-t, hi, 0), A(-w, lo, 0)], top)
         k.quad([A(t, hi, o), A(w, lo, o), A(w, lo, 0), A(t, hi, 0)], top)
         k.quad([A(-t, hi, o), A(t, hi, o), A(t, hi, 0), A(-t, hi, 0)], top)
@@ -797,8 +819,8 @@ def porch(k, p, st):
     k.quad([(2.0, 4.51, CZ), (2.0, 4.51, BS), (2.0, 4.61, BS), (2.0, 4.51, CZ)][:2] + [(2.0, 4.61, BS), (2.0, 4.515, CZ)], tr)
     k.quad([(-2.0, 4.51, BS), (-2.0, 4.51, CZ), (-2.0, 4.515, CZ), (-2.0, 4.61, BS)], tr)
     # who lives here
-    k.plate("south", -1.96, -1.00, FLOOR, FLOOR + 2.6, BS, p["wall0"].uv(), proud=0.012, role="wall")
-    k.plate("south", 0.92, 1.88, FLOOR, FLOOR + 2.6, BS, p["wall1"].uv(), proud=0.012, role="wall")
+    k.plate("south", -1.96, -1.00, FLOOR, FLOOR + 2.6, BS, p["wall0"].uv(), proud=0.012)
+    k.plate("south", 0.92, 1.88, FLOOR, FLOOR + 2.6, BS, p["wall1"].uv(), proud=0.012)
     x = {"dentist": 1.12, "students": 1.12, "widow": -1.76}[st["who"]]
     k.plate("south", x, x + 0.56, 2.28, 2.70, BS, p["notice"].uv(), proud=0.03)
     tp = p["topper"]
@@ -987,15 +1009,17 @@ def build(only=None):
         top(k, p)
         porch(k, p, st)
         inside(k, p)
-        k.bake(strength=0.62, inside=indoors, tint_at=weather, inset=0.7)
-        k.make(name, png, tints={"wall": st["wall"]}, part="outside")
+        mh.one_role(k).bake(strength=0.62, inside=indoors, tint_at=weather, inset=0.7)
+        for n in k.upper:
+            k.colours[n] = k.colours[k.lower]
+        k.make(name, png, part="outside")
         k.make("inside", png, part="inside")
         solid.name = "solid-colonly"
         print("OC_BUILD   of which outside %d, inside %d" % (2 * k.inner, 2 * (len(k.quads) - k.inner)))
         op.export_painted(name, root, "The painted brick Victorian, " + {"dentist": "a dentist's", "students": "let to students", "widow": "a widow's"}[st["who"]] +
-                          ". Roles `wall` (near neutral, for a block to tint) and `painted` on one 1024 x 640 image; the rooms are a part of their own, `inside`. "
+                          ". One role, `painted`, on one 1024 x 640 image, its walls in their own colour, so a block does not tint it; the rooms are a part of their own, `inside`. "
                           "Same solid shape as kit_victorian_brick, and what stands on the porch roof.")
-        mh.far_copy(k, name + "_far", png.replace("_sheet", "_far_sheet"), {"wall": st["wall"]}, far_shapes(st))
+        mh.far_copy(k, name + "_far", png.replace("_sheet", "_far_sheet"), far_shapes(st))
         op.export_painted(name + "_far", root, "The painted brick Victorian from far off: one surface, its own colours in the picture. No solid shape.")
         oc.reset()
 

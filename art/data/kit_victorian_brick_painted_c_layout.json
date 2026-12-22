@@ -9,6 +9,7 @@
 {"name": "lace", "rect": [640, 264, 54, 124], "wrap": false, "metres": [1.1, 2.55]},
 {"name": "geraniums upstairs", "rect": [712, 264, 54, 124], "wrap": false, "metres": [1.1, 2.55]},
 {"name": "shut curtains", "rect": [784, 264, 54, 124], "wrap": false, "metres": [1.1, 2.55]},
+{"name": "flat arch over an upper window", "rect": [728, 608, 62, 13], "wrap": false, "metres": [1.24, 0.25]},
 {"name": "stone window hood", "rect": [456, 584, 62, 17], "wrap": false, "metres": [1.24, 0.34]},
 {"name": "cornice brackets", "rect": [264, 544, 172, 36], "wrap": false, "metres": [3.6, 0.74]},
 {"name": "gutter board", "rect": [200, 600, 172, 14], "wrap": false, "metres": [3.6, 0.3]},
