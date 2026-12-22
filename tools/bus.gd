@@ -37,6 +37,7 @@ var _boarded_seen := 0
 var _last_on: Array = [-INF, "nobody"]    # [clock, name]: who got on last, and when (item 260: the knock beside the door came the step after a boarding)
 var bus: Node3D
 var _hold_over: Node3D
+var _hold_at := Vector3.INF      # (held here every step until the bus is out: the player must not fall while the world loads)
 var touches: Array = []
 var knocks: Array = []           # people knocked down within 12 m of the bus with no other car by them (item 256)
 var aloft: Array = []            # people on foot within 12 m of the bus held up in the air (item 257: --bus-break=air put them 9 m up and nobody fell)
@@ -93,6 +94,7 @@ func run(m: Node) -> void:
 	print("BUS route %s: %d stops at %s" % [r["id"], stops.size(), stops.map(func(s): return "leg %d, %.0f m along (%.0f, %.0f)" % [s["leg"], s["along"], s["at"].x, s["at"].z])])
 	# The player over the start, the world built there, then the bus.
 	var a0: Vector3 = city.corner_pos(path[leg])
+	_hold_at = a0
 	_hold(a0)
 	city.refresh()
 	await get_tree().create_timer(4.0).timeout
@@ -542,6 +544,8 @@ func _physics_process(delta: float) -> void:
 	clock += delta
 	if _hold_over != null and is_instance_valid(_hold_over):
 		_hold(_hold_over.global_position - _hold_over.global_basis.z * 12.0)
+	elif _hold_at != Vector3.INF:
+		_hold(_hold_at)
 
 
 func _touched(other: Node) -> void:

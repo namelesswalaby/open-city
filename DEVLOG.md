@@ -80100,6 +80100,15 @@ Used nowhere on the map, as the item asked.
 **Not verified.** Mo was not run: it is off, and starting it is not this change. A held report's later push was not watched.
 
 **Backlog.** Unchanged.
+## Iteration 825 (2026-12-22 10:58): the bus checks hold their own player every step; aboardleave judges sideways speed
+
+*Written by Claudia, on the Mac.*
+
+**Changed** (`tools/bus.gd`, `tools/aboard_leave.gd`, item 803): `bus.gd` holds the player over the route start every physics step until the bus is sent (it was put 30 m up once and fell while the world loaded, waking at the hospital). `aboard_leave.gd` reads the player's sideways speed (`_still`), not the recorder's whole speed, so a one-metre drop is not "still riding".
+
+**Verified**: `buscrowd` PASS, `aboardleave` PASS. `busside` now gets past the old fault (the player stays, the run reaches 146 s with people aboard) but FAILs on something else: the bus touched traffic (`runabout3`) 5.5 s after it was sent, at 6.0 m/s. That is traffic against the bus, not the player; left open. `--aboardleave-break` not rerun by me.
+
+**Not verified**: `--aboardleave-break` FAIL; the rest of the sweep (test-only change; version unchanged).
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
