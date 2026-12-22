@@ -180,8 +180,7 @@ def differ(a, b, size, rects):
     if a.shape != b.shape:
         return 1.0
     d = np.abs(a - b).reshape(-1, 4).max(axis=1)
-    w = size[0] * d.size // (size[0] * size[1])
-    if w * size[1] != d.size:                               # saved smaller than the sheet its windows are measured on
+    if d.size != size[0] * size[1]:                               # saved smaller than the sheet its windows are measured on
         f = int(round((size[0] * size[1] / d.size) ** 0.5))
         size, rects = [v // f for v in size], [[v // f for v in q[:4]] for q in rects]
     d = d.reshape(size[1], size[0])[::-1]

@@ -4,12 +4,14 @@ where the frame time went: per leg the mean and worst frame, the mean of each pa
 things in view and draw calls; then every frame over 25 ms with what the city did in it, and how
 many of those frames had each cause.
 
-    python3 tools/heli_frames_read.py .test/heliframes/run1.csv [.test/heliframes/run2.csv]
+    python3 tools/heli_frames_read.py [--x=-7750,-7650] .test/heliframes/run1.csv [.test/heliframes/run2.csv]
+--x reads only the frames flown between two places east to west (a log that has x in it). Several logs of one flight
+are followed by their legs side by side, each the mean of its frames.
 """
 import csv
 import sys
 
-PARTS = ["physics_scripts", "physics_engine", "scripts", "tidying", "drawing", "draw_cpu", "city_ms", "weather_ms", "bake_ms"]
+PARTS = ["physics_scripts", "physics_engine", "scripts", "tidying", "drawing", "draw_cpu", "draw_gpu", "city_ms", "weather_ms", "bake_ms"]
 CITY = ["loads", "unloads", "freed", "wakes", "sleeps", "pieces", "read", "kept", "jobs", "restored", "stale", "middle_puts"]
 
 
@@ -52,5 +54,27 @@ def summary(rows, label):
         print(f"  {n:3d}  {k}")
 
 
-for path in sys.argv[1:]:
-    summary(read(path), path.split("/")[-1])
+def beside(logs):
+    """The same flight flown several times: one line a leg and log."""
+    shown = ["total", "scripts", "draw_cpu", "draw_gpu", "calls"]
+    print(f"{'leg':16} {'log':16} {'fps':>6} " + " ".join(f"{k:>8}" for k in shown) + "  worst")
+    for leg in dict.fromkeys(r["leg"] for _, rows in logs for r in rows):
+        for name, rows in logs:
+            rs = [r for r in rows if r["leg"] == leg]
+            if rs:
+                m = [sum(float(r[k]) for r in rs) / len(rs) for k in shown]
+                print(f"{leg:16} {name:16} {1000 / m[0]:6.1f} " + " ".join(f"{v:8.2f}" for v in m) + f" {max(float(r['total']) for r in rs):6.1f}")
+
+
+span = [a for a in sys.argv[1:] if a.startswith("--x=")]
+logs = []
+for path in [a for a in sys.argv[1:] if not a.startswith("--")]:
+    rows = read(path)
+    if span:
+        lo, hi = sorted(float(v) for v in span[0][4:].split(","))
+        rows = [r for r in rows if lo <= float(r["x"]) <= hi]
+    logs.append((path.split("/")[-1].removesuffix(".csv"), rows))
+if len(logs) == 1:
+    summary(logs[0][1], logs[0][0])
+else:
+    beside(logs)
