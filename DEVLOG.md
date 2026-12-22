@@ -80148,6 +80148,7 @@ Version unchanged (checks and the record only, nothing in the game).
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
+- 2026-12-22, 10:59 when written, to Dave, on four ideas for the tests (core and touched checks on each build and all at night, a robot that plays like a person and compares pictures, clearing the checks that are always red, a nightly speed reading on the PC): "I always want to hear solutions when there is a problem. I love innovation. go ahead". Items 812 to 815.
 - 2026-12-22, 10:52 when written, to Dave, on painted buildings: "and its much easier for a human artist to come along and update the flat panels if we want hand work done". A hand painting is to win over the script's image and never be overwritten (`art/MODELLING.md`, rule 5).
 - 2026-12-22, 10:51 when written, to Dave, on Main Street's painted shop fronts in a row (`art/data/paint_main_row.png`): "now THAT looks like a fuckin properly remastered ps2 game bUDDY". It heads `art/ART_DIRECTION.md` now, as the target.
 - 2026-12-22, 10:38 when written, to Dave, on the painted bank tower beside today's: "god DAMN NOW THOSE LOOK LIKE BUILDINGS", then: "this is what im talkin about management wise, like hey do we really need to do this this way? what do we gain by doing this the expensive way?" It is a rule in `CLAUDE.md` now, for whoever gives a job as much as whoever takes it.

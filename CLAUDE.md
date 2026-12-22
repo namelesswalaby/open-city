@@ -287,8 +287,9 @@ The commands are in `docs/testing_catalog.md` ("Checking a change"). What to hol
   - test what a guest sees, not only the host;
   - do not let "not verified" lists grow quietly: rerun what a change could have touched.
   - **the sweep reruns the rest** (`tools/sweep.sh`, Iteration 176; walaby, 2026-12-06 15:10: "get the hardware doing
-    the majority of the work"): every headless check runs by script on each build pushed, and a check
-    that goes red is put on the list by Claudia. So a session runs the load check and the checks for what it changed, shows
+    the majority of the work"): by script, on each build pushed, the core checks and those that guard what
+    the build changed; once a night, all of them (walaby, 2026-12-22: "go ahead"; item 812 makes it so, until
+    then every check runs on each build). A check that goes red is put on the list by Claudia. So a session runs the load check and the checks for what it changed, shows
     its new check can fail, and leaves the whole list to the sweep; it does not spend its time rerunning
     every tool. (The `[vera]` check of each landed build is frozen: "How the work runs".)
 - Report faithfully. A DEVLOG entry lists what changed, what was verified (with numbers),
