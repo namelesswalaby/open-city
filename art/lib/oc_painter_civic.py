@@ -1627,6 +1627,63 @@ def front_on(b, way, at, a, c, y0, region, tops=None, gaps=()):
             b.show(way, x0, x1, b0, b1, at, region.uv(l, b0 - y0, r, b1 - y0))
 
 
+def shell(b, along, at, a, c, top, ceil, out, face, gaps=(), cap="trim", inside=True, solid=True, base=0.0, t=0.3, line="lined", roof=0.2, back=None):
+    """A flat-roofed shop's wall to its parapet: paint outside, the room's lining to the ceiling, the parapet's back over the
+    roof (`roof`: how thick the roof is over the ceiling). face None: the front is worn by `front_on`."""
+    gaps = [tuple(g) if len(g) > 4 or g[2] < 0.1 else old.pics(b, tuple(g)) for g in gaps]
+    b.wall(along, at, a, c, 0.0, top, out, face, None, gaps=gaps, solid=solid, cap=cap, base=base, t=t)
+    if inside:
+        b.wall(along, at, a, c, 0.0, ceil, out, None, line, gaps=gaps, solid=False, reveal=None, line_base=0.04, t=t)
+    if top > ceil + roof + 0.02:
+        way = {("x", 1): "n", ("x", -1): "s", ("z", 1): "w", ("z", -1): "e"}[(along, out)]
+        b.rect(way, a, c, ceil + roof, top, at - out * t / 2, back or face, base=0.0)
+
+
+def strips(b, wide, table):
+    """Paints that go round for ever: {role: (height in metres, pixels a metre, painting function[, role, anchor])}. wide: how
+    far the sheet's width goes at 30 pixels a metre is wide = sheet.w / px, so each strip's own px sets its width."""
+    for name, (mh, px, how, *more) in table.items():
+        r = b.piece(wide, mh, px, wrap=True)
+        how(r)
+        b.paint(name, r, "strip", role=more[0] if more else "painted", anchor=more[1] if len(more) > 1 else "foot")
+
+
+def runs(r, n, top, long=(0.4, 1.6), colour=op.SOOT, alpha=0.3):
+    """Rain's marks below a line."""
+    for _ in range(n):
+        r.drip(r.rng.uniform(0, r.mw), top, r.rng.uniform(*long), r.rng.uniform(0.05, 0.14), colour, alpha * r.rng.uniform(0.7, 1.4))
+
+
+def float_ring(b, c, r, way, pic, rim, deep=0.18, sides=8):
+    """An inflated ring: a short fat drum, the hole painted on both its faces."""
+    k = {"s": 2, "n": 2, "e": 0, "w": 0, "u": 1, "d": 1}[way]
+    for w, d in ((way, deep / 2), ({"s": "n", "e": "w", "u": "d"}[way], -deep / 2)):
+        if w == "d":
+            continue
+        q = list(c)
+        q[k] += d
+        b.disc(w, q, r, None, sides, uv=pic)
+    P = []
+    for i in range(sides):
+        a = math.tau * (i + 0.5) / sides
+        u, v = r * math.cos(a), r * math.sin(a)
+        P.append((u, v))
+    for (u0, v0), (u1, v1) in zip(P, P[1:] + P[:1]):
+        place = lambda u, v, d: {0: (c[0] + d, c[1] + v, c[2] + u), 1: (c[0] + u, c[1] + d, c[2] + v), 2: (c[0] + u, c[1] + v, c[2] + d)}[k]
+        mid = place((u0 + u1) / 2, (v0 + v1) / 2, 0)
+        b.poly([place(u0, v0, -deep / 2), place(u1, v1, -deep / 2), place(u1, v1, deep / 2), place(u0, v0, deep / 2)], rim, look=[p - q for p, q in zip(mid, c)])
+
+
+def ring_face(r, colour, stripe="#efe8d6"):
+    d = np.sqrt((r.X - r.mw / 2) ** 2 + (r.Y - r.mh / 2) ** 2) / (r.mw / 2)
+    r.fill(colour)
+    a = np.arctan2(r.Y - r.mh / 2, r.X - r.mw / 2)
+    r.fill(stripe, ((a / math.pi * 3) % 1.0 < 0.22) * 1.0)
+    r.shade(np.abs(d - 0.72) * 2.4, op.NIGHT, 0.5)
+    r.light(np.clip(1 - np.abs(d - 0.70) * 8, 0, 1) * (r.Y > r.mh / 2), "#ffffff", 0.5)
+    r.fill("#26241f", (d < 0.45) * 1.0)
+
+
 def loaf_row(r, x0, x1, y, n, h, tones=("#b9762f", "#8c5424", "#cf9548"), chance=0.12):
     w = (x1 - x0) / n
     for i in range(n):
