@@ -1,119 +1,47 @@
 {
+  "bytes": 1163548,
+  "triangles_drawn": 7576,
+  "surfaces_drawn": 4,
+  "triangles_solid": 3548,
+  "vertices_drawn": 15438,
+  "images": [
+    {
+      "size": [
+        1024,
+        1216
+      ],
+      "png_bytes": 303503,
+      "video_memory_rgba8_kb": 6485,
+      "video_memory_bc1_kb": 811
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ],
+    "wall": [
+      0.323,
+      0.105,
+      0.072
+    ]
+  },
   "model": "oxgate_mill_school",
   "file": "mods/base/models/oxgate_mill_school.glb",
-  "bytes": 1620096,
   "blender": "5.3.0",
-  "built": "2026-12-22",
-  "build_seconds": 0.16,
-  "triangles": 30496,
+  "notes": "Oxgate north side: Mill School, 1894, on a lot of about 61 x 34 m, painted. Two storeys of plum brick on a stone base under a steep slate roof (15.2 m), a bell tower left of the middle (24.4 m) with the step-free arched front door in its foot, a turret bay on the west, and the lighter-brick hall of 1924 on the east: gym and lunchroom, with three cereal hoppers the works fills. Both floors are walkable: a two-flight stair (35 degrees or less), classrooms, art room, office, library, washrooms, a passage to the yard. One image, 1024 across, painted by the script; the old school's brick is the role `wall`, for the game to tint. The rooms are a part of their own, `inside`, to be hidden by distance.",
   "size_m": [
     61.0,
     33.92,
-    27.35
+    25.75
   ],
-  "roles": [
-    "asphalt",
-    "bin",
-    "brick",
-    "brick_b",
-    "cereal",
-    "cereal_b",
-    "cereal_c",
-    "chair",
-    "clock",
-    "copper",
-    "dado",
-    "desk",
-    "door",
-    "flag",
-    "floor",
-    "frame",
-    "gilt",
-    "glass",
-    "gym_floor",
-    "hall_floor",
-    "hoop",
-    "iron",
-    "lamp",
-    "paint_line",
-    "paving",
-    "plaster",
-    "sign_panel",
-    "slate",
-    "slate_board",
-    "stained",
-    "stall",
-    "steel",
-    "stone",
-    "tile",
-    "trim",
-    "wood"
-  ],
-  "notes": "Oxgate north side: Mill School, 1894, on a lot of about 61 x 34 m. Two storeys of plum brick on a stone base under a steep slate roof (15.2 m), a bell tower left of the middle (24.4 m) with the step-free arched front door in its foot, a turret bay on the west, and the lighter-brick hall of 1924 on the east: gym and lunchroom, with three cereal hoppers the works fills. Both floors are walkable: a two-flight stair (35 degrees or less), classrooms, art room, office, library, washrooms, a passage to the yard. Bus canopy in front, bicycle shed, yard with a hoop and climbing frame behind. Blank sign boards (sign_panel).",
-  "markers": [],
-  "parts": [
-    {
-      "name": "oxgate_mill_school",
-      "hangs_from": null,
-      "joint_m": [
-        0,
-        0,
-        0
-      ],
-      "lean_deg": 0.0,
-      "triangles": 26064,
-      "roles": [
-        "floor",
-        "hall_floor",
-        "gym_floor",
-        "stone",
-        "paving",
-        "asphalt",
-        "dado",
-        "brick",
-        "plaster",
-        "trim",
-        "glass",
-        "frame",
-        "stained",
-        "door",
-        "slate",
-        "iron",
-        "copper",
-        "brick_b",
-        "wood",
-        "clock",
-        "gilt",
-        "sign_panel",
-        "lamp",
-        "slate_board",
-        "chair",
-        "desk",
-        "steel",
-        "cereal_b",
-        "cereal",
-        "stall",
-        "tile",
-        "flag",
-        "cereal_c",
-        "paint_line",
-        "hoop",
-        "bin"
-      ]
-    },
-    {
-      "name": "solid-colonly",
-      "hangs_from": null,
-      "joint_m": [
-        0,
-        0,
-        0
-      ],
-      "lean_deg": 0.0,
-      "triangles": 4432,
-      "roles": [
-        "brick"
-      ]
-    }
-  ]
+  "triangles_outside": 2948,
+  "triangles_inside": 4628
 }
