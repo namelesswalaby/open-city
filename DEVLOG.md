@@ -80965,6 +80965,24 @@ So the true cause: the perimeter (`mods/base/scripts/perimeter.gd:105`, item 481
 **Not verified.** A look at the live screen on the PC.
 **Backlog.** Unchanged.
 
+## Iteration 870 (2026-12-22 13:32): the 45 mph dodge check counts only cars that came past at speed (item 655, run 2)
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.810 (unchanged: only a check changed, not the game).
+
+Codex 849 sent Iteration 857 back: `tools/dodge.gd`'s 45 mph trials started everyone's `last_run_down` at zero and counted zero as a getaway, so a car that never moved, or was put away, passed as a dodge.
+
+**What changed.** `tools/dodge.gd` only (check `dodge`, in the sweep; stricter, 17 lines to 18).
+- Each of the ten trials now records how fast its car's nose went over the walker's first line, worked out from where the car was frame to frame (not the velocity the tool tells it), and the least room between the walker and the car's flank while it went by them.
+- A trial counts only at 15 m/s or more. A new line wants all 10 cars to have come past at speed. "Hit" wants 3 of 3 facing away hit at speed. "Got away" wants the car past at speed, no hit, and the walker 0.4 m clear of its flank: 4 of 6 facing it, and 1 of 1 with the horn.
+- Two faults of the tool's own: `--dodge-break=still` (the cars never move) and `--dodge-break=see360` (everyone sees all round, the fault 857 mended, kept as its own fault). The sweep's break (`--rule=base:dodging=0`) is unchanged.
+
+**Verified.** `load` PASS (fixed=311). `dodge` PASS, 18 of 18. All 10 cars came past at 19.4 to 19.8 m/s. Facing away, 3 of 3 hit at 20 m/s. Facing it, 6 of 6 got clear, 2.85 to 2.99 m off the flank. With the horn, 1 of 1 got clear, 2.91 m. `--dodge-break=still` FAILs 4 lines: 0 of 10 came, and no trial counts either way. `--dodge-break=see360` FAILs 1 line: facing away, 0 of 3 hit (all got 2.96 m clear). Both run through `tools/check.py --from` with a throwaway list.
+
+**Not verified.** As Iteration 857: the skid and siren cues are untested, and nobody has played it in a street. The sweep runs only the `dodging=0` break, not the two new faults.
+
+**Backlog.** walaby to play it, as Iteration 857.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:50 when written, to Dave, on measuring the painted town: "if you need to test speed fly a helicopter thru it, seriously like this was already a test". Speed is judged by `--heliframes`, the same flight over the old street and the painted one, not by a camera standing still.
