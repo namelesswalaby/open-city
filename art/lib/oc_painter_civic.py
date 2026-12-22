@@ -1993,6 +1993,20 @@ def rack_of(r, goods, rows=4, steel="#b4b9ba", dark="#2e2c2a"):
         r.fill(steel, r.box(x, 0.05, x + 0.045, r.mh))
 
 
+def stained(r, x0, y0, x1, y1, cols, rows, tones=("#e0a43a", "#d98a2e", "#e8c060", "#c9702c", "#efd58a"), odd="#5f8f8a", within=1.0, lead="#2a2420"):
+    """Coloured glass in lead: small panes of `tones`, and here and there an `odd` one. within: a mask to keep to."""
+    w, h = (x1 - x0) / cols, (y1 - y0) / rows
+    for i in range(cols):
+        for j in range(rows):
+            a, c = x0 + w * i, y0 + h * j
+            r.fill(odd if r.rng.random() < 0.08 else tones[int(r.rng.integers(len(tones)))], r.box(a, c, a + w, c + h) * within)
+            r.light(r.poly([(a, c), (a + w * 0.4, c), (a + w, c + h), (a + w * 0.6, c + h)]) * within, "#fff6d8", r.rng.uniform(0.0, 0.35))
+    for i in range(cols + 1):
+        r.fill(lead, r.box(x0 + w * i - 0.012, y0, x0 + w * i + 0.012, y1) * within)
+    for j in range(rows + 1):
+        r.fill(lead, r.box(x0, y0 + h * j - 0.012, x1, y0 + h * j + 0.012) * within)
+
+
 def drawers(r, colour="#8d9490", cols=5, rows=4, handle="#d5d8d4"):
     """Filing cabinets, side by side."""
     w, h = r.mw / cols, r.mh / rows

@@ -1,283 +1,327 @@
-"""Oxgate municipal cemetery limestone and brick memorial chapel and columbarium wing (oxgate_cemetery_chapel).
+"""Oxgate: the cemetery's chapel, painted (`oxgate_cemetery_chapel`).
 
-Asymmetrical small-town American one-storey cemetery memorial chapel (~15.6 x 19.8 m, +Z loop-road front):
-  * Main coursed Indiana-limestone and russet-brick chapel nave under a steep dark-slate gable roof,
-    with an off-center front-west timber-and-stone mourners' porch canopy sheltering open double oak
-    doors (+Z) and a blank memorial sign_panel notice board.
-  * Asymmetrical front-east square limestone corner bell turret rising to a verdigris-copper spire
-    and open louvered belfry housing a bronze funeral bell.
-  * Lower east (+X) columbarium and flower-prep wing with brass niche wall plaques, interior passway,
-    and an open rear garden door (-Z) beside an outdoor stone flower-watering basin.
-  * Step-free walkable stone-flagged nave with oak memorial pews, apse lectern and floral urns, and
-    amber stained-glass windows (fits strictly inside 20 x 24 m cemetery chapel site).
+    python3 art/build.py oxgate_cemetery_chapel
+
+A small chapel of 1894 in rock-faced limestone with russet brick round its windows: a nave of 9.8 x 16.2 m under a
+steep slate roof, a bell turret on one corner with a copper cap and a bell to toll, a timber porch to wait under,
+and a low wing for flowers and ashes with a door of its own to the graves. The nave is open to its boards.
+
+Roofs, turret, bell, buttresses, porch and pews are shapes. Stone, brick rings, leaded glass, the rose, the niches'
+bronze doors and the notice are paint.
+
+Game axes (x east, y up, z south), front to the south, zero at the ground floor.
 """
+import math
 import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "lib"))
+sys.path.insert(0, HERE)
 sys.dont_write_bytecode = True
+import numpy as np
 import oc_build as oc
-from oc_game import Build, bl
+import oc_painter as op
+import oc_painter_civic as cv
+from oc_painter_civic import Civic, inner_window, old, outer_window
 
-COLOURS = {
-    "limestone": "#cdc4b0",
-    "stone_trim": "#afa692",
-    "brick_russet": "#8c3d2e",
-    "slate_roof": "#32373f",
-    "copper_patina": "#4e8071",
-    "oak_dark": "#5c3f27",
-    "oak_pew": "#7a5333",
-    "bronze": "#b88c3a",
-    "glass_amber": "#c79244",
-    "floor_flag": "#989389",
-    "plaster": "#ebe6da",
-    "iron_dark": "#262a30",
-    "wreath_green": "#336142",
-    "bulb_warm": "#fff0bd",
-    "sign_panel": "#f3efe2",
+NAME = "oxgate_cemetery_chapel"
+X0, X1, XE, Z0, Z1 = -5.6, 4.2, 7.5, -8.6, 7.6                  # the nave, the wing's east side
+EZ0, EZ1 = -6.2, 1.8                                            # the wing
+TX0, TX1, TZ0, TZ1, TY = 1.85, 4.65, 5.05, 7.85, 6.36           # the turret's shaft
+T, RX, PITCH, TOP = 0.30, -0.7, 0.582, 7.65
+
+
+def roof(x):
+    return TOP - PITCH * abs(x - RX)
+
+
+def lean(x):
+    return 4.04 - 0.19 * (x - 4.16)
+
+
+PLAIN = {
+    "stone_": "#b5ac98", "russet": "#8c3d2e", "oak": "#6b4a2e", "pew": "#8a5f3a", "bronze": "#b88c3a", "iron": "#2a2e34", "green": "#3d6b45", "lamp": "#fff0bd", "plaster": "#e9e2d2", "reveal": "#a89f8b", "frame": "#a89f8b",
 }
+RING = "#97503c"
 
-FLOOR_Y = 0.04
-T = 0.30
+
+def lancet(b, w, h, px, seed, name):
+    """A round-headed window: a ring of russet brick, leaded amber glass, a stone sill; from the street and from the nave."""
+    out = []
+    for inside in (False, True):
+        s, sill = 0.17, 0.14
+        r = b.piece(w + 2 * s, h + sill + s, px, name=name + (" inside" if inside else ""))
+        x0, y0, x1, y1 = s, sill, s + w, sill + h
+        r.fill("#e9e2d2" if inside else RING)
+        if not inside:
+            for y in np.arange(y0, y1 - w / 2, 0.10):
+                r.shade(r.box(0, y, r.mw, y + 0.014), "#d9cdb8", 0.6)
+        cx, cy, k = (x0 + x1) / 2, y1 - w / 2, w / 2
+        d, up = np.hypot(r.X - cx, r.Y - cy), (r.Y > cy) * 1.0
+        if not inside:
+            f = (np.arctan2(r.Y - cy, r.X - cx) / math.pi * 11) % 1.0
+            r.shade(up * ((f < 0.09) | (f > 0.93)), "#d9cdb8", 0.6)
+        glass = np.clip(up * (d < k) + (1 - up) * r.box(x0, y0, x1, y1), 0, 1)
+        cv.lights(r, x0, y0, x1, cy, 1, 1, "#4a3a2a", 0.03, (0.0,), seed, 0.7)
+        cv.stained(r, x0, y0, x1, y1, max(3, int(round(w / 0.2))), max(6, int(round(h / 0.24))), within=glass)
+        wide = np.clip(up * (d < k * 0.62) + (1 - up) * r.box(cx - k * 0.62, y0, cx + k * 0.62, y1), 0, 1)      # a border, and a flower in the middle
+        r.fill("#6f3a2c", glass * (1 - wide) * (((r.Y / 0.24) % 2.0) < 1.0), 0.45)
+        for q in range(6):
+            a = q * math.pi / 3
+            r.fill("#efe0b0", r.oval(cx + math.cos(a) * 0.10, y0 + h * 0.52 + math.sin(a) * 0.10, 0.06, 0.06))
+        r.fill("#8c3d2e", r.oval(cx, y0 + h * 0.52, 0.05, 0.05))
+        r.fill("#3a3026", np.clip((up * (np.abs(d - k) < 0.02)) + (1 - up) * (r.box(x0 - 0.02, y0, x0 + 0.02, cy) + r.box(x1 - 0.02, y0, x1 + 0.02, cy)), 0, 1))
+        r.fill("#c9c0ac", r.box(0, 0.04, r.mw, sill))
+        r.shade(r.box(0, 0, r.mw, 0.04), op.SOOT, 0.7)
+        if inside:
+            r.light(glass, "#fff0c0", 0.18)
+        else:
+            r.shade(glass * op.ramp(r.Y, y1 - 0.5, y1), op.NIGHT, 0.3)
+        out.append(cv.Picture(r, w, h, (s, sill, s, s)))
+    return tuple(out)
+
+
+def paint(b):
+    k = {}
+    cv.strips(b, 24, {
+        "stone": (3.3, 32, lambda r: (cv.rock(r, op.NEUTRAL, 0.33, 0.62), cv.runs(r, 14, r.mh, (0.4, 1.8), "#8c857c", 0.35)), "wall", "zero"),
+        "base": (0.8, 30, lambda r: cv.rock(r, "#9f9682", 0.4, 0.8), "painted", "zero"),
+        "lined": (4.62, 26, lambda r: cv.lined(r, "#7a5533", "#e9e2d2", 1.3, matchboard=True, rail="#5c3f27", top=None, skirting="#3f2b1b")),
+        "flags": (1.6, 30, lambda r: cv.ground(r, "#9c968a", joint=0.8), "painted", "zero"), "paving": (1.5, 26, lambda r: cv.ground(r, "#8f897d", joint=1.2)),
+        "slates": (3.0, 30, lambda r: cv.slate(r, "#464c56", 0.2, 0.32, moss=0.35)), "boards": (2.0, 24, lambda r: cv.boards(r, "#8a6544", 0.16)),
+        "copper": (2.4, 26, lambda r: cv.seamed(r, "#5c9080", every=0.38))})
+    b.windows = {}
+    big = lancet(b, 1.05, 2.2, 44, 1.0, "nave window")
+    small = lancet(b, 0.8, 2.0, 40, 3.0, "narrow window")
+    for q in ((1.05, 2.2), (1.1, 2.5), (1.05, 2.05)):
+        b.windows[q] = big
+    for q in ((0.95, 2.0), (0.8, 2.0), (0.95, 2.05)):
+        b.windows[q] = small
+    k["slit"] = small[0].region if hasattr(small[0], "region") else small[0]
+    low = lancet(b, 1.1, 1.3, 40, 5.0, "wing window")
+    for q in ((1.1, 1.3), (1.15, 1.3)):
+        b.windows[q] = low
+    r = b.piece(1.4, 1.4, 56, name="rose")
+    d, a = np.hypot(r.X - 0.7, r.Y - 0.7), np.arctan2(r.Y - 0.7, r.X - 0.7)
+    r.fill("#b5ac98")
+    f = (a / math.pi * 12) % 1.0
+    r.shade((d > 0.52) * ((f < 0.05) | (f > 0.96)), op.STAIN, 0.7)
+    r.fill("#2a2420", (d < 0.53) * 1.0)
+    for i in range(8):
+        q = i * math.pi / 4
+        r.fill(("#e0a43a", "#c9702c")[i % 2], r.oval(0.7 + math.cos(q) * 0.33, 0.7 + math.sin(q) * 0.33, 0.125, 0.125))
+        r.fill("#8c3d2e", r.oval(0.7 + math.cos(q + 0.39) * 0.45, 0.7 + math.sin(q + 0.39) * 0.45, 0.045, 0.045))
+    r.fill("#efd58a", r.oval(0.7, 0.7, 0.15, 0.15))
+    r.fill("#5f8f8a", r.oval(0.7, 0.7, 0.07, 0.07))
+    k["rose"] = r
+    r = b.piece(1.36, 0.92, 64, name="notice")
+    r.fill("#5c3f27")
+    r.fill("#f3efe2", r.box(0.08, 0.08, 1.28, 0.84))
+    for i, (t, h, c) in enumerate((("TODAY", 0.09, "#5c3f27"), ("NOBODY", 0.16, "#26221f"), ("BELL AT NOON REGARDLESS", 0.06, "#5c3f27"))):
+        r.letters(t, 0.68, (0.68, 0.42, 0.22)[i], h, c, thick=0.2, thin=0.12, gap=0.24, serif=True)
+    k["notice"] = r
+    r = b.piece(2.4, 0.46, 34, name="pew")
+    r.fill("#2a1c12")
+    r.fill("#8a5f3a", r.box(0, 0.36, 2.4, 0.46) + r.box(0, 0, 0.12, 0.46) + r.box(2.28, 0, 2.4, 0.46))
+    k["pew"] = r
+    r = b.piece(2.4, 1.0, 34, name="pew back")
+    r.fill("#8a5f3a")
+    r.mottle(1.2, 0.15, 0.1)
+    for i in range(4):
+        r.raised(0.06 + 0.575 * i, 0.1, 0.60 + 0.575 * i, 0.82, 0.03)
+    r.fill("#6b4a2e", r.box(0, 0.88, 2.4, 1.0))
+    r.light(r.box(0, 0.97, 2.4, 1.0), "#ffffff", 0.3)
+    k["back"] = r
+    r = b.piece(2.6, 1.95, 40, name="niches")                                     # bronze doors, a name on each, a flower on some
+    r.fill("#c9c0ac")
+    for i in range(6):
+        for j in range(5):
+            x, y = 0.05 + 0.42 * i, 0.05 + 0.375 * j
+            r.fill(op.mix("#b88c3a", "#7a5a2c", float(r.rng.random()) * 0.6), r.box(x, y, x + 0.4, y + 0.35))
+            r.raised(x, y, x + 0.4, y + 0.35, 0.02)
+            for h, w in ((0.21, 0.13), (0.15, 0.09)):
+                r.fill("#f0dfae", r.box(x + 0.2 - w, y + h, x + 0.2 + w, y + h + 0.025))
+            if r.rng.random() < 0.22:
+                r.fill("#3d6b45", r.line(x + 0.33, y + 0.02, x + 0.31, y + 0.16, 0.012))
+                r.fill(("#c0432e", "#f3efe2", "#d9a0b0")[int(r.rng.integers(3))], r.oval(x + 0.31, y + 0.17, 0.035, 0.035))
+    k["niches"] = r
+    r = b.piece(0.96, 1.16, 40, name="lectern")
+    r.fill("#6b4a2e")
+    r.raised(0.08, 0.1, 0.88, 1.0, 0.04)
+    r.fill("#b88c3a", r.box(0.44, 0.35, 0.52, 0.85) + r.box(0.32, 0.62, 0.64, 0.69))
+    k["lectern"] = r
+
+    b.doors = {}
+    for key, c, n in (("door", "#6b4a2e", "chapel door"), ("garden", "#3d5a45", "garden door")):
+        r = b.piece(1.0, 2.4, 38, name=n)
+        cv.boards(r, c, 0.166, upright=True)
+        for y in (0.45, 1.85):
+            r.fill("#1f2226", r.box(0, y, 0.8, y + 0.07) + r.oval(0.8, y + 0.035, 0.07, 0.07))
+        r.fill("#1f2226", r.oval(0.88, 1.1, 0.045, 0.045))
+        b.doors[key] = r
+    b.plains(PLAIN)
+    b.levels, b.casing_role, b.edge_role, b.string = [0.04], "russet", "stone_", "oak"
+    return k
 
 
 def build():
     oc.reset()
-    shiny = ("glass_amber", "bronze", "copper_patina", "bulb_warm")
-    m = {k: oc.mat(k, v, rough=0.28 if k in shiny else 0.86) for k, v in COLOURS.items()}
-    b = Build("oxgate_cemetery_chapel")
-    b.first = m["limestone"]
+    b = Civic(NAME, cv.Sheet(1024, 1280, seed=1894), [cv.gabled(X0 + 0.1, X1 - 0.1, Z0 + 0.1, Z1 - 0.1, roof(X0 + 0.1), TOP, "z", RX, 0.1), (X1 - 0.15, XE - 0.1, 0.0, 3.17, EZ0 + 0.1, EZ1 - 0.1)], px=38)
+    k = paint(b)
+    m = b.m
+    fz, bz, wx, ex = Z1 - T / 2, Z0 + T / 2, X0 + T / 2, X1 - T / 2
 
-    # Footprint strictly inside 20 x 24 m:
-    # Main nave:          x = -5.60 .. +4.20 (9.80 m), z = -8.60 .. +7.60 (16.20 m), eaves 4.60 m
-    # Front-west porch:   x = -7.30 .. -0.30 (7.00 m), z = +7.60 .. +9.90 (2.30 m)
-    # Front-east turret:  x = +1.85 .. +4.65 (2.80 m), z = +5.05 .. +7.85 (2.80 m), belfry + spire to 9.85 m
-    # East flower/niche wing: x = +4.20 .. +7.50 (3.30 m), z = -6.20 .. +1.80 (8.00 m), eaves 3.30 m
-    xn0, xn1, xe1 = -5.60, 4.20, 7.50
-    zn0, zn1 = -8.60, 7.60
-    ze0, ze1 = -6.20, 1.80
-    h_nave = 4.60
-    h_wing = 3.30
+    # --- the ground ---
+    b.pad(X0, X1, Z0, Z1, "flags")
+    b.pad(X1, XE, EZ0, EZ1, "flags")
+    b.skirt(X0, X1, Z0, Z1, "base", out=0.03)
+    b.skirt(X1, XE, EZ0, EZ1, "base", sides="nse", out=0.03)
+    b.pad(-7.3, -0.28, Z1, 9.92, "paving", edge="base")
+    b.pad(4.45, 7.25, EZ0 - 1.3, EZ0, "paving", edge="paving")
 
-    # --- 1. Sunken Stone Plinth Footings (y <= 0.00) & Step-Free Walkable Flagstone Floors ---
-    b.box((-0.70, -0.24, -0.50), (9.84, 0.48, 16.24), m["stone_trim"], solid=True)
-    b.box((-3.80, -0.22, 8.75), (7.04, 0.44, 2.32), m["stone_trim"], solid=True)
-    b.box((5.85, -0.24, -2.20), (3.34, 0.48, 8.04), m["stone_trim"], solid=True)
-    b.box((3.25, -0.24, 6.45), (2.84, 0.48, 2.84), m["stone_trim"], solid=True)
+    # --- the nave ---
+    up = lambda x: roof(x) - 0.1
+    main = (-2.1, 1.8, 0.0, 2.55)
+    g = [(-4.35, 0.95, 1.15, 3.15)]
+    old.wall(b, "x", fz, X0, TX0, [(X0, up(X0)), (RX, up(RX)), (TX0, up(TX0))], "stone", [main] + g, line="lined", out=1, glazed=g, t=T)
+    g = [(-2.15, 0.8, 1.45, 3.45), (-0.7, 1.1, 1.35, 3.85), (0.75, 0.8, 1.45, 3.45)]
+    old.wall(b, "x", bz, X0, X1, [(X0, up(X0)), (RX, up(RX)), (X1, up(X1))], "stone", g, line="lined", out=-1, glazed=g, t=T)
+    g = [(z, 1.05, 1.15, 3.35) for z in (-5.6, -2.2, 1.2, 4.5)]
+    old.wall(b, "z", wx, Z0, Z1, up(X0), "stone", g, line="lined", out=-1, glazed=g, t=T)
+    g = [(-7.1, 0.95, 1.25, 3.3)]
+    old.wall(b, "z", ex, Z0, EZ0, up(X1), "stone", g, line="lined", out=1, glazed=g, t=T)
+    way = (-2.1, 1.35, 0.0, 2.3)
+    old.wall(b, "z", ex, EZ0, EZ1, 3.15, "lined", [way], line="lined", out=1, t=T, base=0.04)
+    old.wall(b, "z", ex, EZ0, EZ1, up(X1), "stone", [], bottom=3.15, line="lined", out=1, t=T)
+    g = [(3.35, 1.05, 1.25, 3.3)]
+    old.wall(b, "z", ex, EZ1, TZ0, up(X1), "stone", g, line="lined", out=1, glazed=g, t=T)
+    for z in (-7.3, -3.9, -0.5, 2.9, 6.2):
+        b.hit((X0 - 0.16, 1.8, z), (0.34, 3.6, 0.44))
+        b.block((X0 - 0.17, 1.6, z), (0.34, 3.2, 0.44), "stone", sides="nsw")
+        b.poly([(X0 - 0.34, 3.2, z + 0.22), (X0 - 0.34, 3.2, z - 0.22), (X0, 3.75, z - 0.22), (X0, 3.75, z + 0.22)], "stone_", look=(-1, 1, 0))
+        for s in (-1, 1):
+            b.poly([(X0 - 0.34, 3.2, z + s * 0.22), (X0, 3.2, z + s * 0.22), (X0, 3.75, z + s * 0.22)], "stone_", look=(0, 0, s))
+    for x in (-4.4, 2.95):
+        b.block((x, 1.75, Z0 - 0.18), (0.48, 3.5, 0.36), "stone", solid=True, sides="new")
+        b.rect("u", x - 0.24, x + 0.24, Z0 - 0.36, Z0, 3.5, "stone_")
+    b.disc("s", (-0.95, 5.65, Z1 + 0.04), 0.7, None, 12, uv=k["rose"])
 
-    b.box((-0.70, FLOOR_Y / 2.0, -0.50), (9.76, FLOOR_Y, 16.16), m["floor_flag"], solid=True)
-    b.box((-3.80, FLOOR_Y / 2.0, 8.75), (6.98, FLOOR_Y, 2.28), m["floor_flag"], solid=True)
-    b.box((5.85, FLOOR_Y / 2.0, -2.20), (3.26, FLOOR_Y, 7.96), m["floor_flag"], solid=True)
-    b.box((5.85, 0.02, ze0 - 0.65), (2.80, 0.04, 1.28), m["floor_flag"], solid=True)
+    # --- the slates: the west side whole, the east side cut round the turret ---
+    za, zb = 7.93, -8.93
+    xw, xe = -5.94, 4.54
+    s = dict(under="boards", edge="oak", thick=0.2)
+    b.slope([(xw, roof(xw), zb), (xw, roof(xw), za), (RX, TOP, za), (RX, TOP, zb)], "slates", edges=(0, 1, 3), **s)
+    b.slope([(RX, TOP, zb), (RX, TOP, za), (TX0, roof(TX0), za), (TX0, roof(TX0), zb)], "slates", edges=(1, 3), **s)
+    b.slope([(TX0, roof(TX0), zb), (TX0, roof(TX0), TZ0), (xe, roof(xe), TZ0), (xe, roof(xe), zb)], "slates", edges=(2, 3), **s)
 
-    # Interior ceilings
-    b.box((-0.70, h_nave - 0.12, -0.50), (9.16, 0.10, 15.56), m["oak_dark"], solid=True)
-    b.box((5.85, h_wing - 0.10, -2.20), (2.74, 0.10, 7.42), m["plaster"], solid=True)
+    # --- the turret ---
+    tx, tz = (TX0 + TX1) / 2, (TZ0 + TZ1) / 2
+    b.hit((tx, TY / 2, tz), (TX1 - TX0, TY, TZ1 - TZ0))
+    b.rect("s", TX0, TX1, 0.0, TY, TZ1, "stone")
+    b.rect("e", TZ0, TZ1, 0.0, TY, TX1, "stone")
+    b.rect("n", X1, TX1, 0.0, roof(xe), TZ0, "stone")
+    b.poly([(TX0, roof(TX0) - 0.2, TZ0), (xe, roof(xe) - 0.2, TZ0), (TX1, roof(xe) - 0.2, TZ0), (TX1, TY, TZ0), (TX0, TY, TZ0)], "stone", look=(0, 0, -1))
+    b.rect("w", Z1, TZ1, 0.0, TY, TX0, "stone")
+    b.rect("w", TZ0, Z1, roof(TX0) - 0.2, TY, TX0, "stone")
+    b.rect("w", TZ0, Z1 - T, 0.04, 4.6, TX0, "lined", base=0.04)
+    b.rect("w", TZ0, Z1 - T, 4.6, roof(TX0) - 0.2, TX0, "plaster")
+    b.rect("n", TX0, X1 - T, 0.04, 4.6, TZ0, "lined", base=0.04)
+    b.poly([(TX0, 4.6, TZ0), (X1 - T, 4.6, TZ0), (X1 - T, roof(X1 - T) - 0.2, TZ0), (TX0, roof(TX0) - 0.2, TZ0)], "plaster", look=(0, 0, -1))
+    b.rect("s", TX0, TX1, 4.46, 4.64, TZ1 + 0.03, "russet")
+    b.rect("e", TZ0, TZ1, 4.46, 4.64, TX1 + 0.03, "russet")
+    b.show("s", tx - 0.4, tx + 0.4, 1.5, 3.6, TZ1 + 0.03, k["slit"])
+    b.show("e", tz - 0.4, tz + 0.4, 1.5, 3.6, TX1 + 0.03, k["slit"])
+    b.block((tx, 6.45, tz), (2.96, 0.18, 2.96), "stone_", solid=True, sides="nsewud")
+    for dx in (-1.12, 1.12):
+        for dz in (-1.12, 1.12):
+            b.post(tx + dx, tz + dz, 6.54, 7.95, 0.46, "stone")
+    b.block((tx, 7.85, tz), (2.0, 0.14, 0.16), "oak", sides="nsd")
+    b.turned(tx, tz, [(6.95, 0.42), (7.1, 0.32), (7.5, 0.24), (7.7, 0.08)], ("bronze", "bronze", "bronze"), n=8)
+    c = [(tx - 1.55, 7.93, tz + 1.55), (tx + 1.55, 7.93, tz + 1.55), (tx + 1.55, 7.93, tz - 1.55), (tx - 1.55, 7.93, tz - 1.55)]
+    tip = (tx, 9.75, tz)
+    for i, look in enumerate(((0, 0.5, 1), (1, 0.5, 0), (0, 0.5, -1), (-1, 0.5, 0))):
+        b.poly([c[i], c[(i + 1) % 4], tip], "copper", look=look)
+    b.rect("d", tx - 1.55, tx + 1.55, tz - 1.55, tz + 1.55, 7.93, "oak")
+    b.loft(c, [(tx + s_ * 0.08, 9.6, tz + q * 0.08) for s_, q in ((-1, 1), (1, 1), (1, -1), (-1, -1))], solid=True, seen=False)
+    b.block((tx, 9.9, tz), (0.07, 0.5, 0.07), "bronze", sides="nsewu")
 
-    # --- 2. Main Limestone & Brick-Trimmed Chapel Nave Walls ---
-    # Front (+Z at zn1 = +7.60): off-center double entrance at x = -2.10 (1.80 x 2.55 m) + west lancet window
-    b.wall("x", zn1 - T / 2.0, xn0, 1.85, h_nave, m["limestone"],
-           gaps=[
-               (-4.35, 0.95, 1.15, 3.15),
-               (-2.10, 1.80, 0.00, 2.55),
-           ],
-           thick=T, bottom=FLOOR_Y)
-    b.box((-4.35, 2.15, zn1 - T / 2.0), (0.89, 1.96, 0.06), m["glass_amber"], solid=True)
-    b.box((-4.35, 1.10, zn1 + 0.04), (1.12, 0.10, 0.14), m["stone_trim"])
-    # Open oak entrance doors swung inward + russet-brick & stone portal surround
-    for jx in (-3.06, -1.14):
-        b.box((jx, 1.30, zn1 + 0.04), (0.14, 2.60, 0.14), m["brick_russet"])
-    b.box((-2.10, 2.64, zn1 + 0.04), (2.10, 0.16, 0.16), m["stone_trim"])
-    for side in (-1, 1):
-        b.box((-2.10 + side * 0.83, 1.24, zn1 - T - 0.44), (0.07, 2.42, 0.84), m["oak_dark"], solid=True)
+    # --- the porch ---
+    old.door(b, "x", fz, 1, main, m, leaves=2, t=T)
+    for x in (-7.02, -4.05, -0.58):
+        b.block((x, 0.42, 9.64), (0.52, 0.76, 0.52), "stone_", solid=True, sides="nsewu")
+        b.post(x, 9.64, 0.8, 2.86, 0.22, "oak")
+        b.bar((x, 2.2, 9.6), (x, 2.95, 8.95), 0.12, 0.12, "oak")
+    b.block((-3.8, 2.94, 9.64), (6.92, 0.18, 0.24), "oak", solid=True, sides="nsewd")
+    b.slope([(-7.46, 3.68, Z1 - 0.02), (-7.46, 3.1, 10.08), (-0.16, 3.1, 10.08), (-0.16, 3.68, Z1 - 0.02)], "slates", under="boards", edge="oak", thick=0.14, edges=(0, 1, 2))
+    b.block((-5.75, 1.56, 9.64), (1.36, 0.92, 0.1), "oak", solid=True, pics={"s": k["notice"]}, sides="nsewud")
+    for x in (-6.25, -5.25):
+        b.bar((x, 0.0, 9.64), (x, 1.1, 9.64), 0.08, 0.08, "oak")
 
-    # Rear (-Z at zn0 = -8.60) sanctuary wall with tall stained-glass altar triptych windows + stepped buttresses
-    b.wall("x", zn0 + T / 2.0, xn0, xn1, h_nave, m["limestone"],
-           gaps=[
-               (-2.15, 0.80, 1.45, 3.45),
-               (-0.70, 1.10, 1.35, 3.85),
-               (0.75, 0.80, 1.45, 3.45),
-           ],
-           thick=T, bottom=FLOOR_Y)
-    for wx, wy, wh, ww in ((-2.15, 2.45, 1.96, 0.74), (-0.70, 2.60, 2.46, 1.04), (0.75, 2.45, 1.96, 0.74)):
-        b.box((wx, wy, zn0 + T / 2.0), (ww, wh, 0.06), m["glass_amber"], solid=True)
-        b.box((wx, wy - wh * 0.5 - 0.06, zn0 - 0.04), (ww + 0.20, 0.10, 0.14), m["stone_trim"])
-    for bx_rear in (-4.40, 2.95):
-        b.box((bx_rear, 1.85, zn0 - 0.18), (0.48, 3.70, 0.36), m["stone_trim"], solid=True)
+    # --- the wing ---
+    a = lambda x: lean(x) - 0.08
+    g = [(5.85, 1.1, 1.05, 2.35)]
+    old.wall(b, "x", EZ1 - T / 2, X1, XE, [(X1, a(X1)), (XE, a(XE))], "stone", g, line="lined", out=1, glazed=g, t=T)
+    back = (5.85, 1.25, 0.0, 2.22)
+    old.wall(b, "x", EZ0 + T / 2, X1, XE, [(X1, a(X1)), (XE, a(XE))], "stone", [back], line="lined", out=-1, t=T)
+    g = [(z, 1.15, 1.05, 2.35) for z in (-3.6, -0.4)]
+    old.wall(b, "z", XE - T / 2, EZ0, EZ1, a(XE), "stone", g, line="lined", out=1, glazed=g, t=T)
+    old.door(b, "x", EZ0 + T / 2, -1, back, m, leaf="garden", t=T)
+    b.slope([(X1 - 0.02, lean(X1), EZ1 + 0.22), (XE + 0.24, lean(XE + 0.24), EZ1 + 0.22), (XE + 0.24, lean(XE + 0.24), EZ0 - 0.22), (X1 - 0.02, lean(X1), EZ0 - 0.22)], "slates", under="oak", edge="oak", thick=0.14, edges=(0, 1, 2))
+    b.rect("d", X1, XE - T, EZ0 + T, EZ1 - T, 3.12, "plaster")
+    b.show("e", -5.6, -3.0, 0.75, 2.7, X1 + 0.04, k["niches"])
+    b.show("e", -1.2, 1.4, 0.75, 2.7, X1 + 0.04, k["niches"])
+    b.block((4.85, 0.44, EZ0 - 0.56), (0.76, 0.82, 0.62), "stone_", solid=True, sides="nsewu")
+    b.rect("u", 4.57, 5.13, EZ0 - 0.77, EZ0 - 0.35, 0.87, "iron")
+    b.block((4.85, 1.0, EZ0 - 0.2), (0.1, 0.4, 0.1), "bronze", sides="new")
 
-    # West (-X at xn0 = -5.60) nave wall: four tall stained-glass windows separated by stone buttress piers
-    b.wall("z", xn0 + T / 2.0, zn0 + T, zn1 - T, h_nave, m["limestone"],
-           gaps=[
-               (-5.60, 1.05, 1.15, 3.35),
-               (-2.20, 1.05, 1.15, 3.35),
-               (1.20, 1.05, 1.15, 3.35),
-               (4.50, 1.05, 1.15, 3.35),
-           ],
-           thick=T, bottom=FLOOR_Y)
-    for wz in (-5.60, -2.20, 1.20, 4.50):
-        b.box((xn0 + T / 2.0, 2.25, wz), (0.06, 2.16, 0.99), m["glass_amber"], solid=True)
-        b.box((xn0 - 0.04, 1.10, wz), (0.14, 0.10, 1.22), m["stone_trim"])
-        b.box((xn0 - 0.03, 3.41, wz), (0.12, 0.12, 1.20), m["brick_russet"])
-    for bz_w in (-7.30, -3.90, -0.50, 2.90, 6.20):
-        b.box((xn0 - 0.16, 1.80, bz_w), (0.34, 3.60, 0.44), m["stone_trim"], solid=True)
+    # --- the nave's furniture ---
+    def pew(x, w, z):
+        u = w / 2.4
+        b.block((x, 0.27, z), (w, 0.46, 0.44), "pew", solid=True, pics={"n": k["pew"].uv(2.4 - w, 0, 2.4, 0.46)}, sides="newu")
+        b.block((x, 0.56, z + 0.24), (w, 1.04, 0.07), "oak", solid=True, pics={"s": k["back"].uv(0, 0, w, 1.0), "n": k["back"].uv(0, 0, w, 1.0)}, sides="nsewu")
+    for z in (-3.6, -1.5, 0.6, 2.7):
+        pew(-4.15, 1.75, z)
+    for z in (-4.3, 0.6, 2.7):
+        pew(0.85, 2.4, z)
+    b.block((-0.7, 0.09, -6.95), (6.4, 0.1, 2.4), "stone_", solid=True, sides="sewu")
+    b.block((-0.7, 0.72, -6.6), (0.96, 1.16, 0.6), "oak", solid=True, pics={"s": k["lectern"]}, sides="nsewu")
+    for x in (-2.45, 1.05):
+        b.block((x, 0.6, -7.25), (0.38, 0.92, 0.38), "stone_", solid=True, sides="nsewu")
+        b.turned(x, -7.25, [(1.06, 0.14), (1.22, 0.30), (1.42, 0.10)], ("green", "green"), n=7)
+    for z in (-4.8, -0.8, 3.2):
+        b.turned(-1.6, z, [(3.3, 0.08), (3.45, 0.2), (3.62, 0.08)], ("lamp", "lamp"), n=6)
+        b.block((-1.6, (3.6 + roof(-1.6) - 0.2) / 2, z), (0.03, roof(-1.6) - 3.8, 0.03), "bronze", sides="nsew")
 
-    # East (+X at xn1 = +4.20) nave wall: open interior passway (z = -2.10, 1.35 x 2.30 m) into columbarium wing
-    # plus high clerestory windows and exposed south-east tower junction
-    b.wall("z", xn1 - T / 2.0, zn0 + T, 5.05, h_nave, m["limestone"],
-           gaps=[
-               (-7.10, 0.95, 1.25, 3.30),
-               (-2.10, 1.35, 0.00, 2.30),
-               (3.35, 1.05, 1.25, 3.30),
-           ],
-           thick=T, bottom=FLOOR_Y)
-    for wz, ww in ((-7.10, 0.95), (3.35, 1.05)):
-        b.box((xn1 - T / 2.0, 2.275, wz), (0.06, 2.01, ww - 0.06), m["glass_amber"], solid=True)
+    notes = ("Oxgate's cemetery chapel, 1894: 15.2 x 19 m, a ridge of 7.7 m, a bell turret to 10.1 m. A step-free double door 1.8 x "
+             "2.55 m under a timber porch, a nave of seven pews, a wing of niches with a door to the graves. One image, 1024 across, "
+             "painted by the script; the limestone is the role `wall`, for the game to tint. The rooms are a part of their own, "
+             "`inside`.")
 
-    # Steep dark-slate nave gable roof (ridge along Z, eaves 4.60 -> peak 7.65; gable faces sit at z = -8.93 and +7.93)
-    b.gable((-0.70, h_nave, -0.50), (10.48, 16.86), 3.05, m["slate_roof"], ridge="z", ends=m["limestone"])
-    # Carved stone & amber rose window proud on the front gable face (+7.93)
-    b.seen.disc(bl((-0.95, 5.82, 7.95)), 0.58, 0.10, m["stone_trim"], axis="y", sides=12)
-    b.seen.disc(bl((-0.95, 5.82, 7.99)), 0.42, 0.06, m["glass_amber"], axis="y", sides=12)
-
-    # --- 3. Asymmetrical Front-East Limestone Corner Bell Turret (x = +1.85..+4.65, z = +5.05..+7.85) ---
-    tx, tz = 3.25, 6.45
-    b.box((tx, 3.22, tz), (2.80, 6.36, 2.80), m["limestone"], solid=True)
-    b.box((tx, 4.55, tz), (2.92, 0.18, 2.92), m["brick_russet"])
-    b.box((tx, 6.44, tz), (2.96, 0.18, 2.96), m["stone_trim"], solid=True)
-    # Narrow amber lancet slit windows on front & east faces of turret shaft
-    b.box((tx, 2.65, 7.86), (0.48, 1.75, 0.05), m["glass_amber"])
-    b.box((4.66, 2.65, tz), (0.05, 1.75, 0.48), m["glass_amber"])
-    # Open four-cornered limestone belfry stage (y = 6.53 .. 7.95 m) housing hanging bronze tolling bell!
-    for dx_p in (-1.12, 1.12):
-        for dz_p in (-1.12, 1.12):
-            b.box((tx + dx_p, 7.24, tz + dz_p), (0.46, 1.42, 0.46), m["limestone"], solid=True)
-    # Hanging bronze bell inside open belfry
-    b.box((tx, 7.82, tz), (1.80, 0.14, 0.16), m["oak_dark"])
-    b.seen.lathe(
-        (tx, -tz),
-        [
-            (6.95, 0.36),
-            (7.12, 0.28),
-            (7.42, 0.22),
-            (7.62, 0.12),
-        ],
-        10,
-        m["bronze"],
-    )
-    # Oxidized-copper pyramidal belfry spire rising to y = 9.78 m + bronze finial
-    b.seen.prism((tx, -tz, 7.95, 3.04, 3.04), (tx, -tz, 9.56, 0.16, 0.16), m["copper_patina"])
-    b.solid.prism((tx, -tz, 7.95, 3.04, 3.04), (tx, -tz, 9.56, 0.16, 0.16), b.first)
-    b.box((tx, 9.76, tz), (0.08, 0.44, 0.08), m["bronze"])
-
-    # --- 4. Off-Center Front-West Timber & Stone Mourners' Canopy Porch (x = -7.30..-0.30, z = +7.60..+9.90) ---
-    for px_c in (-7.02, -4.05, -0.58):
-        b.box((px_c, 0.42, 9.64), (0.52, 0.76, 0.52), m["limestone"], solid=True)
-        b.box((px_c, 1.84, 9.64), (0.22, 2.08, 0.22), m["oak_dark"], solid=True)
-        b.beam((px_c, 2.30, 9.64), (px_c, 2.82, 9.10), 0.12, 0.12, m["oak_dark"])
-    b.box((-3.80, 2.94, 9.64), (6.92, 0.18, 0.24), m["oak_dark"], solid=True)
-    b.slab(
-        [(-7.46, zn1 - 0.05), (-0.16, zn1 - 0.05), (-0.16, 10.08), (-7.46, 10.08)],
-        2.96,
-        3.68,
-        m["slate_roof"],
-        solid=True,
-        top_y=[3.68, 3.68, 3.10, 3.10],
-        bottom_y=[3.54, 3.54, 2.96, 2.96],
-    )
-    # Blank memorial schedule & cemetery map sign_panel under west porch
-    b.box((-5.75, 1.56, 9.64), (1.36, 0.92, 0.10), m["oak_dark"], solid=True)
-    b.box((-5.75, 1.56, 9.70), (1.18, 0.74, 0.03), m["sign_panel"])
-
-    # --- 5. Lower East (+X) Columbarium & Flower-Prep Wing (x = +4.20..+7.50, z = -6.20..+1.80) ---
-    b.wall("x", ze1 - T / 2.0, xn1, xe1, h_wing, m["limestone"],
-           gaps=[(5.85, 1.10, 1.05, 2.35)], thick=T, bottom=FLOOR_Y)
-    b.box((5.85, 1.70, ze1 - T / 2.0), (1.04, 1.26, 0.06), m["glass_amber"], solid=True)
-
-    b.wall("z", xe1 - T / 2.0, ze0 + T, ze1 - T, h_wing, m["limestone"],
-           gaps=[(-3.60, 1.15, 1.05, 2.35), (-0.40, 1.15, 1.05, 2.35)], thick=T, bottom=FLOOR_Y)
-    for wz_e in (-3.60, -0.40):
-        b.box((xe1 - T / 2.0, 1.70, wz_e), (0.06, 1.26, 1.09), m["glass_amber"], solid=True)
-
-    # Rear (-Z at ze0 = -6.20): open 1.25 x 2.22 m garden door at x = +5.85!
-    b.wall("x", ze0 + T / 2.0, xn1, xe1, h_wing, m["limestone"],
-           gaps=[(5.85, 1.25, 0.00, 2.22)], thick=T, bottom=FLOOR_Y)
-    b.box((5.85, 2.28, ze0 - 0.04), (1.46, 0.12, 0.12), m["stone_trim"])
-    b.box((6.86, 1.10, ze0 - 0.08), (0.76, 2.14, 0.06), m["oak_dark"], solid=True)
-
-    # Close sloped triangular cheek walls above h_wing (3.30) up to sloped lean-to roof on front (ze1) and rear (ze0)
-    for z_ck in (ze1 - T / 2.0, ze0 + T / 2.0):
-        b.slab(
-            [(xn1, z_ck - T / 2.0), (xe1, z_ck - T / 2.0), (xe1, z_ck + T / 2.0), (xn1, z_ck + T / 2.0)],
-            3.25,
-            3.96,
-            m["limestone"],
-            solid=True,
-            top_y=[3.96, 3.29, 3.29, 3.96],
-            bottom_y=[3.28, 3.25, 3.25, 3.28],
-        )
-
-    # Sloped dark-slate lean-to roof over east wing (3.92 against nave down to 3.24 at east eave)
-    b.slab(
-        [(xn1 - 0.04, ze0 - 0.22), (xe1 + 0.24, ze0 - 0.22), (xe1 + 0.24, ze1 + 0.22), (xn1 - 0.04, ze1 + 0.22)],
-        3.22,
-        4.04,
-        m["slate_roof"],
-        solid=True,
-        top_y=[4.04, 3.36, 3.36, 4.04],
-        bottom_y=[3.90, 3.22, 3.22, 3.90],
-    )
-
-    # Columbarium bronze niche grid along interior east wall & outdoor stone flower-watering basin at rear
-    for nz_col in (-4.40, -2.20, 0.00):
-        for ny_col in (1.15, 1.65, 2.15):
-            b.box((xe1 - T - 0.03, ny_col, nz_col), (0.04, 0.36, 1.10), m["bronze"])
-    # Outdoor carved limestone flower-watering basin & spigot beside rear garden door (x = +4.85, z = -6.85)
-    b.box((4.85, 0.44, ze0 - 0.56), (0.76, 0.82, 0.62), m["stone_trim"], solid=True)
-    b.box((4.85, 0.96, ze0 - 0.30), (0.14, 0.32, 0.14), m["bronze"])
-
-    # --- 6. Walkable Chapel Nave Interior (wide 2.10 m aisle along x = -2.10!) ---
-    # West oak pew bank (4 pews at x = -4.15, width 1.75 m) & East oak pew bank (3 pews at x = +0.75, width 2.40 m,
-    # leaving z = -3.10 .. -1.00 completely clear for the east columbarium doorway!)
-    for pz_w in (-3.60, -1.50, 0.60, 2.70):
-        b.box((-4.15, FLOOR_Y + 0.44, pz_w), (1.75, 0.06, 0.44), m["oak_pew"], solid=True)
-        b.box((-4.15, FLOOR_Y + 0.72, pz_w + 0.19), (1.75, 0.54, 0.06), m["oak_dark"], solid=True)
-        for lx_p in (-4.92, -3.38):
-            b.box((lx_p, FLOOR_Y + 0.24, pz_w), (0.08, 0.44, 0.42), m["oak_dark"], solid=True)
-
-    for pz_e in (-4.30, 0.60, 2.70):
-        b.box((0.85, FLOOR_Y + 0.44, pz_e), (2.40, 0.06, 0.44), m["oak_pew"], solid=True)
-        b.box((0.85, FLOOR_Y + 0.72, pz_e + 0.19), (2.40, 0.54, 0.06), m["oak_dark"], solid=True)
-        for lx_p in (-0.25, 1.95):
-            b.box((lx_p, FLOOR_Y + 0.24, pz_e), (0.08, 0.44, 0.42), m["oak_dark"], solid=True)
-
-    # Low 0.10 m walkable apse sanctuary step, oak memorial lectern & twin bronze wreath pedestals (-Z end)
-    b.box((-0.70, FLOOR_Y + 0.05, -6.95), (6.40, 0.10, 2.40), m["stone_trim"], solid=True)
-    b.box((-0.70, FLOOR_Y + 0.68, -6.60), (0.96, 1.16, 0.64), m["oak_dark"], solid=True)
-    for ux_ped in (-2.45, 1.05):
-        b.box((ux_ped, FLOOR_Y + 0.56, -7.25), (0.38, 0.92, 0.38), m["stone_trim"], solid=True)
-        b.seen.disc(bl((ux_ped, FLOOR_Y + 1.14, -7.25)), 0.28, 0.24, m["wreath_green"], axis="z", sides=10)
-
-    # Hanging warm brass globe lamps down nave
-    for lz_lamp in (-4.80, -0.80, 3.20):
-        b.box((-1.60, h_nave - 0.52, lz_lamp), (0.05, 0.76, 0.05), m["bronze"])
-        b.seen.disc(bl((-1.60, h_nave - 0.96, lz_lamp)), 0.20, 0.24, m["bulb_warm"], axis="z", sides=10)
-
-    notes = (
-        "Oxgate municipal cemetery memorial chapel (oxgate_cemetery_chapel, asymmetrical 15.3 x 19.7 m "
-        "footprint inside 20 x 24 m site, +Z cemetery road front): one-storey coursed Indiana-limestone "
-        "and russet-brick chapel under a steep dark-slate gable roof, featuring an off-center front-west "
-        "timber-and-stone mourners' canopy porch with blank sign_panel notice board, an asymmetrical "
-        "front-east limestone corner bell turret with open belfry, hanging bronze bell, and verdigris "
-        "copper spire, and a lower east columbarium and flower-prep wing with open rear garden door and "
-        "stone watering basin. Step-free walkable flagstone nave with oak pews and sanctuary lectern. "
-        "Solid collider: solid-colonly."
-    )
-    record = oc.export("oxgate_cemetery_chapel", [b.seen, b.solid], notes=notes)
-    b.solid.obj.hide_render = True
-    b.solid.obj.hide_viewport = True
-    oc.preview("oxgate_cemetery_chapel", record["size_m"])
-    return record
+    def far(f):
+        for z, s_ in ((Z1, 1), (Z0, -1)):
+            f.poly([(X0, 0, z), (X1, 0, z), (X1, roof(X1), z), (RX, TOP, z), (X0, roof(X0), z)], (0, 0, s_), proud=0.4)
+        f.poly([(X0, 0, Z0), (X0, 0, Z1), (X0, roof(X0), Z1), (X0, roof(X0), Z0)], (-1, 0, 0), proud=0.5)
+        f.poly([(X1, 0, Z0), (X1, 0, TZ0), (X1, roof(X1), TZ0), (X1, roof(X1), Z0)], (1, 0, 0), proud=0.4)
+        f.ridge(xw, xe, zb, za - 0.1, roof(xw), TOP, along="z", ends="")
+        f.box(TX0, TX1, 0, 6.54, TZ0, TZ1, "nsewu", proud=0.2, deep=0.2)
+        for w, p in (("s", tz + 1.35), ("n", tz - 1.35)):
+            for x in (tx - 1.12, tx + 1.12):
+                f.poly([(x - 0.23, 6.54, p), (x + 0.23, 6.54, p), (x + 0.23, 7.93, p), (x - 0.23, 7.93, p)], (0, 0, 1 if w == "s" else -1), proud=0.2, deep=0.1)
+        for w, p in (("e", tx + 1.35), ("w", tx - 1.35)):
+            for z in (tz - 1.12, tz + 1.12):
+                f.poly([(p, 6.54, z - 0.23), (p, 6.54, z + 0.23), (p, 7.93, z + 0.23), (p, 7.93, z - 0.23)], (1 if w == "e" else -1, 0, 0), proud=0.2, deep=0.1)
+        for i, look in enumerate(((0, 0.5, 1), (1, 0.5, 0), (0, 0.5, -1), (-1, 0.5, 0))):
+            f.poly([c[i], c[(i + 1) % 4], tip], look, proud=0.3, deep=0.2)
+        f.poly([(-7.46, 3.68, Z1), (-7.46, 3.1, 10.08), (-0.16, 3.1, 10.08), (-0.16, 3.68, Z1)], (0, 1, 0), proud=0.3, deep=0.1)
+        for x in (-7.02, -4.05, -0.58):
+            f.poly([(x - 0.18, 0, 9.76), (x + 0.18, 0, 9.76), (x + 0.12, 3.0, 9.76), (x - 0.12, 3.0, 9.76)], (0, 0, 1), proud=0.3, deep=0.2)
+        f.box(X1, XE, 0, a(XE), EZ0, EZ1, "nse", proud=0.3)
+        for z, s_ in ((EZ1, 1), (EZ0, -1)):
+            f.poly([(X1, a(XE), z), (XE, a(XE), z), (X1, a(X1), z)], (0, 0, s_), proud=0.3)
+        f.poly([(X1, lean(X1), EZ1 + 0.2), (XE + 0.24, lean(XE + 0.24), EZ1 + 0.2), (XE + 0.24, lean(XE + 0.24), EZ0 - 0.2), (X1, lean(X1), EZ0 - 0.2)], (0, 1, 0), proud=0.3, deep=0.1)
+    b.finish(notes, tints={"wall": "#cdc4b0"}, shots=(("front", 38, 12, 0.8), ("back", 225, 17, 0.8)), middle=(0.0, 4.2, 0.0), far=far,
+             eyes=((-1.5, 1.7, 19.0, 0), (-2.1, 1.7, 12.5, 0), (-2.1, 1.7, 6.6, 350), (-0.7, 1.9, -7.8, 170), (5.2, 1.7, 1.0, 190), (5.9, 1.7, -5.4, 215), (-12.0, 1.7, 0.0, 90), (6.0, 1.7, -12.0, 180)))
 
 
 if __name__ == "__main__":
