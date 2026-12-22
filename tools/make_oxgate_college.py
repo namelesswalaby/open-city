@@ -23,7 +23,7 @@ import plan_oxgate_campus as P  # noqa: E402
 OUT = os.path.join(ROOT, "mods", "base", "blocks")
 NEAR = json.load(open(os.path.join(ROOT, "art", "map", "oxgate_campus_near.json"), encoding="utf-8"))
 REGION = os.path.join(ROOT, "mods", "base", "maps", "region.json")
-PIECE = int(os.environ.get("OC_PIECE", 4))                 # how many of the five pieces stand
+PIECE = int(os.environ.get("OC_PIECE", 5))                 # how many of the five pieces stand
 BREAK = next((a[8:] for a in sys.argv if a.startswith("--break=")), "")     # --break=road, air, mouth, dark: a made fault, to see the check fail (nothing is written)
 CELL, STEP = 100.0, 2.0   # a square of the map; the ground's own grid
 GRASS = "Color(0.36, 0.42, 0.27, 1)"                                     # Oxgate's lawns (tools/make_oxgate_main.py)
@@ -43,7 +43,7 @@ SQUARE_PIECE = {(-31, 79): 1, (-30, 79): 1, (-29, 79): 1,
                 (-30, 76): 2, (-30, 77): 2, (-29, 77): 2, (-31, 78): 2, (-30, 78): 2, (-29, 78): 2,
                 (-32, 77): 3, (-31, 76): 3, (-31, 77): 3,
                 (-29, 76): 4, (-28, 76): 4, (-27, 76): 4, (-26, 76): 4, (-28, 77): 4, (-27, 77): 4, (-26, 77): 4, (-28, 78): 4, (-27, 78): 4, (-26, 78): 4, (-28, 79): 4, (-27, 79): 4, (-26, 79): 4,
-                (-33, 78): 5, (-33, 79): 5, (-32, 78): 5, (-32, 79): 5}
+                (-33, 79): 5, (-32, 78): 5, (-32, 79): 5}
 # numbers the drawing keeps inside its own draw(): the shops' lot, the yard's apron and loop, the fire pit, bicycles, crossings, woods
 SHOPS_LOT = ("Shops", -3333, 7876, -3279)
 ALL_LOTS = P.LOTS + [SHOPS_LOT]
