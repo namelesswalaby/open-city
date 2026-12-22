@@ -22,7 +22,6 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 **Escalation** (walaby, 2026-12-20 00:18: "Yes"). A red that fails twice for a technical reason moves up a model (Sonnet to Opus, or Codex's Astra High), or after one failure that shows it crosses systems. A blocked import or a refused tool is not a failure: the blocker is fixed first.
 
 ## In hand
-- Mac 3 · item 821: Somebody lives there: now and then a light changes or a shadow passes — Mac (`core/blocks/night_glas ... · the files its item names · since 2026-12-22 12:28
 - Mac 4 · item 656: (play fault: walaby, 2026-12-19 02:14: "cops who get scared and run when they see their friend get h ... · the files its item names · since 2026-12-22 12:33
 - Mac 5 · item 794: The bank works in any building — Mac (the bank's own script and data). For Oxgate's slice ([the plan ... · the files its item names · since 2026-12-22 12:39
 - Mac 2 · item 655: (play fault: walaby, 2026-12-19 02:14, of people on foot and cars: "theyre almost impossible to hit ... · the files its item names · since 2026-12-22 12:40
