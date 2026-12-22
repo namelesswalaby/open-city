@@ -4,7 +4,7 @@
 [ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
 [ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
 [ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
-[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_beepis_packaging.glb" id="oxgate_beepis_packaging"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_beepis_packaging_painted.glb" id="oxgate_beepis_packaging_painted"]
 
 [node name="oxgate_packing_76_74" type="Node3D"]
 script = ExtResource("block")
@@ -19,7 +19,7 @@ metadata/drives = []
 
 [node name="Buildings" type="Node3D" parent="."]
 
-[node name="Packing" parent="Buildings" instance=ExtResource("oxgate_beepis_packaging")]
+[node name="Packing" parent="Buildings" instance=ExtResource("oxgate_beepis_packaging_painted")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31.0, 0, -11.6)
 metadata/pad = false
 metadata/height = 9.8

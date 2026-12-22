@@ -1,0 +1,16 @@
+{"size": [1024, 1600], "pieces": [
+{"name": "mill street window wall", "rect": [0, 8, 1024, 536], "wrap": true, "metres": [16.0, 9.92]},
+{"name": "south lorry dock wall", "rect": [0, 560, 1024, 536], "wrap": true, "metres": [16.0, 9.92]},
+{"name": "sawtooth north glazing", "rect": [0, 1112, 1024, 184], "wrap": true, "metres": [16.0, 3.4]},
+{"name": "sawtooth sloped roof", "rect": [208, 1360, 160, 183], "wrap": false, "metres": [16.0, 18.3]},
+{"name": "sawtooth end cheek", "rect": [672, 1360, 216, 41], "wrap": false, "metres": [18.0, 3.4]},
+{"name": "conveyor collar portal", "rect": [544, 1360, 106, 120], "wrap": false, "metres": [3.8, 4.3]},
+{"name": "blank sign panel", "rect": [544, 1496, 468, 36], "wrap": false, "metres": [26.0, 2.0]},
+{"name": "blunted north nose", "rect": [384, 1360, 137, 179], "wrap": false, "metres": [7.6, 9.92]},
+{"name": "dock concrete apron", "rect": [0, 1312, 1024, 26], "wrap": true, "metres": [16.0, 1.1]},
+{"name": "flat tar roof", "rect": [8, 1360, 180, 180], "wrap": false, "metres": [36.0, 36.0]},
+{"name": "limestone coping", "rect": [544, 1552, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "collar steel", "rect": [608, 1552, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "dark steel", "rect": [672, 1552, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "plain concrete", "rect": [736, 1552, 48, 32], "wrap": false, "metres": [1.0, 0.7]}
+]}
