@@ -80637,6 +80637,16 @@ What casts the sun's shadows was counted too, 645 draws: buildings 427, cars 136
 
 **Not verified.** C4 reads what each square asks for, not the painted pixels. The crossing streets were not looked at on a wet night, and a guest was not run.
 
+## Windows 693 (2026-12-22 13:31): a block's trees of one kind are one draw
+
+*Written by Claude, on the PC.*
+
+**What changed.** Each street tree on Oxgate's Main is an entry of its own in its block's file, so each was a draw of its own. Now a square gathers all its trees of one model into one batch (`core/square.gd`, `_scatter`). The trees keep their places, heights, colours and trunks. A square with one entry a wood is drawn as it was. `--trees-apart` puts the old way back.
+
+**Verified.** On 24 squares of Main, 162 trees took 162 draws and now take 24. The new check, `TREE_DRAWS`, passes on a host, on a guest and from the kept files: no model twice on a square, every tree the file asks for drawn, a trunk for each. Its faults fail: `--trees-apart` and `--break=lost`. From 12 m over Main at x -7060, looking west at noon, trees went from 233 draws to 126, their shadows in both. Load check: fixed=311 roaming=77.
+
+**Not verified.** Frame time on its own.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:19 when written, to Dave, asked whether all the walk-in shops on Main should get real glass, after seeing a painted window beside a real one: "Yes, all of them".
