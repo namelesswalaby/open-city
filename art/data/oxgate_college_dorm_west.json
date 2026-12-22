@@ -1,101 +1,74 @@
 {
+  "bytes": 1369440,
+  "triangles_drawn": 7924,
+  "surfaces_drawn": 4,
+  "triangles_solid": 7932,
+  "vertices_drawn": 15932,
+  "images": [
+    {
+      "size": [
+        1024,
+        1024
+      ],
+      "png_bytes": 157254,
+      "video_memory_rgba8_kb": 5461,
+      "video_memory_bc1_kb": 683
+    },
+    {
+      "size": [
+        1024,
+        1024
+      ],
+      "png_bytes": 91256,
+      "video_memory_rgba8_kb": 5461,
+      "video_memory_bc1_kb": 683
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ],
+    "glass": [
+      1,
+      1,
+      1
+    ],
+    "inside": [
+      1,
+      1,
+      1
+    ],
+    "lamp": [
+      1,
+      1,
+      1
+    ]
+  },
   "model": "oxgate_college_dorm_west",
   "file": "mods/base/models/oxgate_college_dorm_west.glb",
-  "bytes": 1798428,
   "blender": "5.3.0",
-  "built": "2026-12-22",
-  "build_seconds": 0.19,
-  "triangles": 32824,
+  "notes": "Oxgate's second college, the hall of residence by the gate, west. 16 x 60 m, four storeys, 1966: buff brick between concrete floor bands, a window with a coloured panel under it for every room, shifted from floor to floor; parapet 12.9 m, stair bay 14.8 m. Ways in: a 1.9 m door on +X beside the stair, a 1.9 m door in the glass common room at the south end (+Z), and the north doors to a steel fire stair outside. About a hundred rooms with 1.0 m doors, a few shut on each floor; a laundry, washrooms, two kitchens. Stairs drawn as steps, solid as ramps. Blank sign boards (sign_panel).",
   "size_m": [
     16.15,
     60.0,
     17.6
   ],
-  "roles": [
-    "aluminium",
-    "baize",
-    "blanket_a",
-    "blanket_b",
-    "blanket_c",
-    "buff_brick",
-    "buff_dark",
-    "ceiling",
-    "concrete",
-    "door",
-    "flag",
-    "glass",
-    "hedge",
-    "iron",
-    "lamp",
-    "lino",
-    "mattress",
-    "panel_a",
-    "panel_b",
-    "panel_c",
-    "paving",
-    "plaster",
-    "roof",
-    "seat",
-    "sign_panel",
-    "white_goods",
-    "wood"
-  ],
-  "notes": "Oxgate's second college, the hall of residence by the gate, west. 16 x 60 m, four storeys, 1966: buff brick between concrete floor bands, a window with a coloured panel under it for every room, shifted from floor to floor; parapet 12.9 m, stair bay 14.8 m. Ways in: a 1.9 m door on +X beside the stair, a 1.9 m door in the glass common room at the south end (+Z), and the north doors to a steel fire stair outside. About a hundred rooms with 1.0 m doors, a few shut on each floor; a laundry, washrooms, two kitchens. Stairs drawn as steps, solid as ramps. Blank sign boards (sign_panel).",
-  "markers": [],
-  "parts": [
-    {
-      "name": "oxgate_college_dorm_west",
-      "hangs_from": null,
-      "joint_m": [
-        0,
-        0,
-        0
-      ],
-      "lean_deg": 0.0,
-      "triangles": 24892,
-      "roles": [
-        "concrete",
-        "lino",
-        "panel_b",
-        "panel_c",
-        "panel_a",
-        "buff_brick",
-        "plaster",
-        "glass",
-        "aluminium",
-        "door",
-        "white_goods",
-        "flag",
-        "buff_dark",
-        "iron",
-        "sign_panel",
-        "ceiling",
-        "paving",
-        "roof",
-        "wood",
-        "mattress",
-        "blanket_c",
-        "blanket_b",
-        "blanket_a",
-        "lamp",
-        "baize",
-        "seat",
-        "hedge"
-      ]
+  "nodes": {
+    "oxgate_college_dorm_west": {
+      "triangles": 2890,
+      "surfaces": 2
     },
-    {
-      "name": "solid-colonly",
-      "hangs_from": null,
-      "joint_m": [
-        0,
-        0,
-        0
-      ],
-      "lean_deg": 0.0,
-      "triangles": 7932,
-      "roles": [
-        "buff_brick"
-      ]
+    "oxgate_college_dorm_west_inside": {
+      "triangles": 5034,
+      "surfaces": 2
     }
-  ]
+  }
 }

@@ -8,7 +8,8 @@ east, beside the stair; a steel fire stair climbs the north end outside.
 
 Game axes (x east, y up, z south), zero at the middle of the footprint on the ground. The glass
 common room is the front (+Z); the door people use is on +X. The walls, stairs and furniture are
-`Hall`'s, in the main hall's script.
+`Hall`'s, in the main hall's script, painted
+by art/lib/oc_college.py: one image outside, one inside, and nothing made behind a locked door.
 
     python3 build.py oxgate_college_dorm_west      (run from the art folder)
 """
@@ -18,7 +19,10 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.dont_write_bytecode = True
-from oxgate_college_main_hall import COLOURS as MAIN, Hall, door, win
+sys.path.insert(0, os.path.join(HERE, "lib"))
+import oc_college as cl
+from oc_college import Painted
+from oxgate_college_main_hall import COLOURS as MAIN, door, win
 
 NAME = "oxgate_college_dorm_west"
 COLOURS = {k: MAIN[k] for k in ("buff_brick", "buff_dark", "concrete", "glass", "roof", "plaster", "ceiling", "lino", "iron", "lamp", "sign_panel", "wood", "hedge")}
@@ -74,13 +78,11 @@ def outside(b):
             if (k, i) == (0, 0):                              # the laundry: a louvre and a high window
                 west.append(win(m, 2.2, y + 1.8, y + 2.6, bars=1, rails=0))
                 continue
-            west.append(win(m, w, y + 1.0, y + 2.62, bars=1, rails=0))
-            b.box((WX - 0.02, y + 0.62, m), (0.1, 0.72, w), PANELS[(i * 2 + k * 3) % 7])
+            west.append(win(m, w, y + 1.0, y + 2.62, bars=1, rails=0) + (dict(panel=(PANELS[(i * 2 + k * 3) % 7], 0.74), runs=0.1, kind="room"),))
         for i, (a, c) in enumerate(list(zip(EAST, EAST[1:])) + (list(zip(EAST_UP, EAST_UP[1:])) if k else [])):
             m = (a + c) / 2 + (0.5 if (i + k) % 2 else -0.45)
             w = 1.9 if (i + k) % 4 else 2.4
-            east.append(win(m, w, y + 1.0, y + 2.62, bars=1, rails=0))
-            b.box((EX + 0.02, y + 0.62, m), (0.1, 0.72, w), PANELS[(i * 3 + k * 2 + 1) % 7])
+            east.append(win(m, w, y + 1.0, y + 2.62, bars=1, rails=0) + (dict(panel=(PANELS[(i * 3 + k * 2 + 1) % 7], 0.74), runs=0.1, kind="room"),))
     b.face("z", WX + T / 2, -1, N, CR, F[0], PAR, "buff_brick", [o for o in west if o[0] < CR], thick=T)
     b.face("z", WX + T / 2, -1, CR, S, F[1] - 0.3, PAR, "buff_brick", [o for o in west if o[0] > CR], thick=T)
     e = EX - T / 2
@@ -135,8 +137,11 @@ def fire_stair(b):
     """Steel, outside the north end: a landing a floor, two flights between."""
     x0, z0, z1 = -0.05, -29.8, N - 0.12
     for y, up in zip(F, F[1:]):
-        b.dogleg("x", z0, z1, x0, 1, y, up, "iron", land=1.2, well=0.3, up_first="lo")
         half = (up - y) / 2 * 1.5
+        b.dogleg("x", z0, z1, x0, 1, y, up, "iron", land=1.2, well=0.3, up_first="lo", steps=False)
+        wide = (z1 - z0 - 0.3) / 2
+        b.fire_flight(x0, x0 + half, z0, z0 + wide, y, (y + up) / 2, "iron")
+        b.fire_flight(x0 + half, x0, z1 - wide, z1, (y + up) / 2, up, "iron")
         for z in (z0 + 0.03, z1 - 0.03):
             if z < -29:
                 b.rail((x0, z), (x0 + half, z), y, y1=(y + up) / 2, gap=1.6)
@@ -184,12 +189,13 @@ def inside(b):
             gaps = []
             for i, (a, c) in enumerate(rs):
                 d = a + 0.85 if (i + k) % 2 else min(c, end) - 0.85
-                gaps.append((d, 1.0, y, y + 2.15))
-                if locked(k, i, s > 0):
-                    b.box((x, y + 1.07, d), (0.06, 2.13, 0.98), "door", solid=True)
+                shut = locked(k, i, s > 0)
+                gaps.append((d, 1.0, y, y + 2.15) + (("shut",) if shut else ()))
+                if shut:
+                    b.box((x, y + 1.07, d), (0.06, 2.13, 0.98), "door", solid=True, seen=False)
                     continue
                 if i % 3 != 1:
-                    b.box((x - s * 0.5, y + 1.05, d + (0.47 if (i + k) % 2 else -0.47)), (0.95, 2.08, 0.05), "door")
+                    b.box((x - s * 0.5, y + 1.05, d + (0.47 if (i + k) % 2 else -0.47)), (0.95, 2.08, 0.05), "door", faces={"front": "door_in", "back": "door_in"})
                 furnish(b, x, a, c, y, s, i, k, d)
             if x == C1:
                 gaps.append((6.3, 2.6, y, y + 2.45))
@@ -198,22 +204,22 @@ def inside(b):
             b.wall("z", x, N + T, end, top, "plaster", gaps=gaps, bottom=y, thick=0.12)
         b.lights([(-0.75, z) for z in ((-22.0, -11.0, 0.0, 10.0) if k == 0 else (-22.0, -10.0, 2.0, 13.0, 24.0))], top, 0.25, 1.2)
     # the lobby: letter boxes, a board, the desk where you sign visitors in
-    b.box((3.4, 1.2, 8.12), (3.0, 1.0, 0.3), "aluminium")
+    b.box((3.4, 1.2, 8.12), (3.0, 1.0, 0.3), "aluminium", faces={"front": "pigeonholes", "back": "pigeonholes"})
     b.box((2.4, 0.6, 13.6), (2.6, 1.1, 0.6), "wood", solid=True)
-    b.box((C1 + 0.1, 1.6, 13.7), (0.05, 0.9, 0.9), "sign_panel")
+    b.box((C1 + 0.1, 1.6, 13.7), (0.05, 0.9, 0.9), "notices")
     # the common room
     b.table(-4.4, 18.0, 1.5, 2.8, F[0], top="baize", leg="wood", high=0.85)
     for x, z in ((2.0, 24.6), (4.0, 22.4)):
         b.box((x, 0.27, z), (2.1, 0.46, 0.9) if x < 3 else (0.9, 0.46, 2.1), "seat", solid=True)
         b.box((x, 0.68, z + 0.38) if x < 3 else (x + 0.38, 0.68, z), (2.1, 0.5, 0.16) if x < 3 else (0.16, 0.5, 2.1), "seat")
     b.table(2.0, 22.4, 1.3, 0.8, F[0], high=0.42)
-    b.box((-0.9, 1.2, 20.4), (0.3, 0.8, 1.4), "iron")                        # the television, on its post
+    b.box((-0.9, 1.2, 20.4), (0.3, 0.8, 1.4), "iron", faces={"left": "screen"})                        # the television, on its post
     b.box((-0.9, 0.42, 20.4), (0.4, 0.8, 0.9), "wood", solid=True)
     for x, z in ((-4.8, 23.6), (-3.2, 26.2)):
         b.table(x, z, 1.1, 1.1, F[0])
         b.chair(x - 0.85, z, F[0], "+x", "seat")
         b.chair(x + 0.85, z, F[0], "-x", "seat")
-    b.box((4.4, 0.97, 15.0), (1.1, 1.86, 0.8), "panel_b", solid=True)         # the drinks machine
+    b.box((4.4, 0.97, 15.0), (1.1, 1.86, 0.8), "panel_b", solid=True, faces={"front": "machine", "back": "machine"})         # the drinks machine
     b.lights([(-3.6, 18.0), (2.4, 24.0), (-3.6, 25.0)], F[1] - 0.24, 0.5, 1.6)
 
 
@@ -223,7 +229,7 @@ def furnish(b, x, a, c, y, s, i, k, d):
     out = WX + T if west else EX - T            # the window wall
     if west and k == 0 and i == 0:              # the laundry
         for z in (a + 0.9, a + 1.75, a + 2.6):
-            b.box((out + 0.4, y + 0.46, z), (0.7, 0.9, 0.75), "white_goods", solid=True)
+            b.box((out + 0.4, y + 0.46, z), (0.7, 0.9, 0.75), "white_goods", solid=True, faces={"left": "washer"})
         b.table(C0 - 1.2, a + 0.9, 1.6, 0.7, y, top="white_goods")
         return
     if west and i == 6:                         # the washroom, one a floor
@@ -232,21 +238,22 @@ def furnish(b, x, a, c, y, s, i, k, d):
         b.box((C0 - 1.8, y + 0.8, a + 0.32), (2.4, 0.16, 0.44), "white_goods")
         return
     if not west and i == 3 and k in (1, 3):     # a kitchen on two of the floors
-        b.box((out - 0.4, y + 0.46, (a + c) / 2), (0.64, 0.9, c - a - 0.4), "wood", solid=True)
+        b.box((out - 0.4, y + 0.46, (a + c) / 2), (0.64, 0.9, c - a - 0.4), "wood", solid=True, faces={"right": "cupboards", "top": "worktop"})
         b.box((out - 1.8, y + 0.92, c - 0.45), (0.8, 1.8, 0.7), "white_goods", solid=True)
         b.table(C1 + 2.4, a + 1.5, 1.2, 0.8, y)
         return
     bx = out + s * 1.35
     zs = ((a + 0.65, i + k),) if (i * 3 + k) % 4 == 0 else ((a + 0.65, i + k), (c - 0.65, i + 2 * k + 1))
     for z, n in zs:
-        b.box((bx, y + 0.27, z), (1.95, 0.52, 0.92), "wood", solid=True, faces={"top": "mattress"})
-        b.box((bx + s * 0.25, y + 0.5, z), (1.36, 0.16, 0.96), BLANKETS[n % 5])
+        q = BLANKETS[n % 5][-1]                              # the pillow end is at the window
+        b.box((bx, y + 0.27, z), (1.95, 0.52, 0.92), "wood", solid=True, seen=False)
+        b.box((bx, y + 0.29, z), (1.95, 0.56, 0.92), "wood", faces={"top": "bed_" + q + ("" if west else "~"), "front": "side_" + q + ("" if west else "~"), "back": "side_" + q + ("~" if west else ""), ("right" if west else "left"): "none"})
     if len(zs) == 1:
         b.table(out + s * 0.4, c - 1.0, 0.65, 1.4, y)
         b.chair(out + s * 1.1, c - 1.0, y, "-x" if west else "+x")
     else:
         zd = c - 0.3 if d < (a + c) / 2 else a + 0.3    # the wardrobe, on the side away from the door
-        b.box((x - s * 0.8, y + 0.95, zd), (1.1, 1.9, 0.46), "wood", solid=True)
+        b.box((x - s * 0.8, y + 0.95, zd), (1.1, 1.9, 0.46), "wood", solid=True, faces={"front": "wardrobe", "back": "wardrobe"})
 
 
 def roof_and_grounds(b):
@@ -265,7 +272,13 @@ def roof_and_grounds(b):
 
 
 def build():
-    b = Hall(NAME, COLOURS, "buff_brick")
+    paint = {"treads": cl.treads(), "pigeonholes": cl.pigeonholes(), "screen": cl.screen(), "washer": cl.washers(), "cupboards": cl.cupboards("#b98f5a"), "worktop": cl.worktop(), "wardrobe": cl.wardrobe("#a87f4d"),
+             "machine": cl.machine("#5d8791"), "notices": cl.notices(), "door_in": cl.flush_door("#5c6f4a"), "door_out": cl.leaf("#5c6f4a")}
+    for k in "abc":
+        paint["bed_" + k], paint["side_" + k] = cl.bed(COLOURS["blanket_" + k][0]), cl.bedside(COLOURS["blanket_" + k][0])
+    b = Painted(NAME, COLOURS, "buff_brick", seed=66, paint=paint, window="hall",
+                indoors=[(WX + 0.1, EX - 0.1, N + 0.1, CR, -0.1, RF), (WX + 0.1, EX - 0.1, CR, S - 0.1, F[1] - 0.2, RF),
+                         (WX + 1.3, EX - 1.1, CR - 0.1, S - 1.7, -0.1, F[1] - 0.2), (C1 + 0.1, 7.5, ST0 + 0.1, ST1 - 0.1, -0.1, 14.5)])
     for part in (outside, fire_stair, inside, roof_and_grounds):
         part(b)
     b.finish("Oxgate's second college, the hall of residence by the gate, west. 16 x 60 m, four storeys, 1966: buff brick between "

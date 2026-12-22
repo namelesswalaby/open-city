@@ -18,6 +18,8 @@ Night: the windows that are lit are painted with an alpha of LAMP (0.6), all els
 knows it adds the lamp's light there after dark ((1 - alpha) / 0.4); one that does not sees no change,
 since nothing here is see-through. Which are lit is this script's own throw, about LIT of them.
 
+A near model that is painted itself (art/lib/oc_painter.py) is read the same way: its image times the shade in its corners.
+
 What the game needs before it can draw these as painted: core/look.gd (_converted) makes a material
 of a model's one colour and leaves its image out.
 """
@@ -64,9 +66,13 @@ def read_near(name):
         n, w = a["count"], _WIDE[a["type"]]
         at = v.get("byteOffset", 0) + a.get("byteOffset", 0)
         flat = struct.unpack_from("<%d%s" % (n * w, _COMP[a["componentType"]]), blob, at)
+        if a.get("normalized"):
+            flat = [v / {"B": 255.0, "H": 65535.0}[_COMP[a["componentType"]]] for v in flat]
         return flat if w == 1 else [flat[k:k + w] for k in range(0, n * w, w)]
 
-    colours, tris, surfaces = {}, {}, 0
+    images = [_shrunk(blob[v.get("byteOffset", 0):v.get("byteOffset", 0) + v["byteLength"]]) for v in
+              (doc["bufferViews"][i["bufferView"]] for i in doc.get("images", []))]
+    colours, tris, skins, surfaces = {}, {}, {}, 0
     for node in doc["nodes"]:
         if "mesh" not in node or "colonly" in node["name"]:
             continue
@@ -78,7 +84,44 @@ def read_near(name):
             index = get(prim["indices"])
             p = [tuple(c[i] + t[i] for i in range(3)) for c in get(prim["attributes"]["POSITION"])]
             tris.setdefault(m["name"], []).extend((p[index[k]], p[index[k + 1]], p[index[k + 2]]) for k in range(0, len(index), 3))
-    return colours, tris, surfaces
+            image = m.get("pbrMetallicRoughness", {}).get("baseColorTexture")
+            uv = get(prim["attributes"]["TEXCOORD_0"]) if image else None
+            shade = get(prim["attributes"]["COLOR_0"]) if "COLOR_0" in prim["attributes"] else [(1.0, 1.0, 1.0)] * len(p)
+            picture = images[doc["textures"][image["index"]]["source"]] if image else None
+            skins.setdefault(m["name"], []).extend((picture, [uv[index[k + i]] for i in range(3)], [shade[index[k + i]][:3] for i in range(3)]) if image else None
+                                                   for k in range(0, len(index), 3))
+    return colours, tris, skins, surfaces
+
+
+def _shrunk(png, by=2):
+    """An image out of a .glb as rows from the top, linear, each `by` x `by` dots made one."""
+    path = os.path.join(tempfile.mkdtemp(), "near.png")
+    with open(path, "wb") as f:
+        f.write(png)
+    i = bpy.data.images.load(path)
+    i.colorspace_settings.name = "Non-Color"
+    w, h = i.size
+    a = np.array(i.pixels[:], np.float32).reshape(h, w, 4)[::-1, :, :3]
+    bpy.data.images.remove(i)
+    os.remove(path)
+    a = a[:h - h % by, :w - w % by].reshape(h // by, by, w // by, by, 3).mean(axis=(1, 3))
+    return np.where(a <= 0.04045, a / 12.92, ((a + 0.055) / 1.055) ** 2.4)
+
+
+def _painted(skin, t, at):
+    """The colour of a painted triangle at a place on it."""
+    picture, uv, shade = skin
+    a, b, c = (np.array(p) for p in t)
+    v0, v1, v2 = b - a, c - a, np.array(at) - a
+    d00, d01, d11, d20, d21 = v0 @ v0, v0 @ v1, v1 @ v1, v2 @ v0, v2 @ v1
+    d = d00 * d11 - d01 * d01 or 1.0
+    v = (d11 * d20 - d01 * d21) / d
+    w = (d00 * d21 - d01 * d20) / d
+    k = (1 - v - w, v, w)
+    x, y = (sum(k[i] * uv[i][j] for i in range(3)) for j in (0, 1))
+    h, wide = picture.shape[:2]
+    p = picture[min(h - 1, max(0, int(y * h))), int(x * wide) % wide]
+    return srgb([max(0.0, float(p[j] * sum(k[i] * shade[i][j] for i in range(3)))) for j in range(3)])
 
 
 def pieces(tris):
@@ -129,7 +172,7 @@ class Far:
     def __init__(self, name, seed=1):
         oc.reset()
         self.name, self.seed = name, seed
-        self.colours, self.tris, self.near_surfaces = read_near(name)
+        self.colours, self.tris, self.skins, self.near_surfaces = read_near(name)
         self.near_tris = sum(len(t) for t in self.tris.values())
         self.masses, self.faces = [], []
 
@@ -290,7 +333,7 @@ class Far:
             if at:
                 break
             scale *= 0.97
-        roles, verts, corners, tri_role, glow = [], [], [], [], []
+        verts, corners, tri_role, glow, skins, near = [], [], [], [], [], []
         throw = random.Random("%s %d" % (self.name, self.seed))
         for role, ts in self.tris.items():
             if role == "glass":
@@ -301,10 +344,15 @@ class Far:
                 verts += [Vector(p) for p in t]
                 corners.append((m, m + 1, m + 2))
                 tri_role.append(role)
+                skins.append(self.skins[role][k])
+                near.append(t)
                 glow.append(LAMP if role == "glass" and lit[number[k]] else 1.0)
         tree = BVHTree.FromPolygons(verts, corners)
         colour = {r: (GLASS if r == "glass" else srgb(c)) for r, c in self.colours.items()}
         paint = [colour[r] + (g,) for r, g in zip(tri_role, glow)]
+
+        def look(k, at):
+            return paint[k] if skins[k] is None else _painted(skins[k], near[k], at) + (glow[k],)
         image = np.zeros((side, side, 4), np.float32)
         done = np.zeros((side, side), bool)
         missed = total = 0
@@ -319,27 +367,29 @@ class Far:
             for j in range(nv * RAYS):
                 row = base + dv * (j + 0.5) + du * 0.5
                 for i in range(nu * RAYS):
-                    k = tree.ray_cast(row + du * i, into, reach)[2]
+                    where, _, k, _ = tree.ray_cast(row + du * i, into, reach)
                     if k is None and abs(n.y) < 0.5:      # an opening (a door standing open): the inside, in its own shade
-                        k = tree.ray_cast(row + du * i + into * reach, into, INSIDE)[2]
+                        where, _, k, _ = tree.ray_cast(row + du * i + into * reach, into, INSIDE)
                         if k is not None:
-                            got[j // RAYS, i // RAYS] += [c * SHADE for c in paint[k][:3]] + [1.0]
+                            got[j // RAYS, i // RAYS] += [c * SHADE for c in look(k, where)[:3]] + [1.0]
                             hits[j // RAYS, i // RAYS] += 1
                     elif k is not None:
-                        got[j // RAYS, i // RAYS] += paint[k]
+                        got[j // RAYS, i // RAYS] += look(k, where)
                         hits[j // RAYS, i // RAYS] += 1
             ok = hits > 0
             total += ok.size
             missed += ok.size - int(ok.sum())
             got[ok] /= hits[ok][:, None]
-            got[~ok] = colour[role] + (1.0,)
+            got[~ok] = colour.get(role, (0.0, 0.0, 0.0)) + (1.0,) if role in colour or not ok.any() else np.append(got[ok][:, :3].mean(axis=0), 1.0)
             full = np.pad(got, ((1, 1), (1, 1), (0, 0)), mode="edge")      # an edge of its own, so its neighbour does not bleed in
             image[py:py + ph, px:px + pw] = full
             done[py:py + ph, px:px + pw] = True
             uvs.append([((px + 1 + (a - u0) / max(w, 1e-6) * nu) / side, (py + 1 + (b - v0) / max(h, 1e-6) * nv) / side) for a, b in q])
         image[~done] = np.append(image[done][:, :3].mean(axis=0), 1.0)     # (what is left over: the mean, for the small copies of the image)
         print("OC_FAR %s: image %d, %.1f dots a metre, %.0f%% of it used, %.1f%% met nothing" % (self.name, side, scale, 100 * done.mean(), 100.0 * missed / total))
-        return (np.clip(image, 0, 1) * 255 + 0.5).astype(np.uint8)[::-1], uvs, scale
+        image = np.clip(image, 0, 1) * 255
+        image[..., :3] = np.round(image[..., :3] / 6) * 6                  # (steps too small to see, a file a third the size)
+        return np.clip(image + 0.5, 0, 255).astype(np.uint8)[::-1], uvs, scale
 
     def done(self, notes, side=512, most=6.0):
         """Paint and write mods/base/models/<name>_far.glb, its record and its two pictures. side: the image's
