@@ -1,76 +1,30 @@
 {
   "model": "oxgate_gorge_bridge",
   "file": "mods/base/models/oxgate_gorge_bridge.glb",
-  "bytes": 627920,
+  "bytes": 554428,
   "blender": "5.3.0",
-  "built": "2026-12-22",
-  "build_seconds": 0.11,
-  "triangles": 11360,
+  "triangles": 3688,
+  "solid_triangles": 1548,
+  "surfaces": 2,
+  "image": "painted, 512 x 512",
   "size_m": [
-    381.0,
-    24.9,
-    37.055
+    383.0,
+    31.04,
+    39.32
   ],
-  "roles": [
-    "asphalt",
-    "asphalt_patch",
-    "concrete",
-    "concrete_dark",
-    "gauge_red",
-    "gauge_white",
-    "lamp",
-    "lamp_post",
-    "limestone",
-    "limestone_dark",
-    "paving",
-    "plaque_brass",
-    "rail_iron",
-    "steel",
-    "steel_dark",
-    "stripe_yellow"
-  ],
-  "notes": "Main Street downtown gorge bridge (381.0 m long along X, roadway top y = 28.00 m above water datum y = 0.00 m, 26.00 m over the y = 2.00 m riverside park landing). Asymmetric 21.90 m deck: 14.00 m two-lane carriageway, 3.20 m north sidewalk with cantilevered scenic overlook bay at x = -54.0 m, and 3.80 m south promenade with a 3.00 m clear gorge-stair opening at x = +186.0 m and a cantilevered lift balcony with a 2.20 m clear walkthrough portal at x = +92.0 m. Four painted steel plate girders (haunched across the 40.0 m main river channel), rain-tight soffit, 11 site-fitted twin-column piers with upstream cutwaters and octagonal river-walk fender, non-mirrored limestone abutments, and staggered municipal lamps. Solid shape: solid-colonly.",
-  "markers": [],
+  "notes": "Main Street's bridge over the gorge, 381 m from land to land, less what the road system draws (the road at 29.28, the walks at 29.43 out to 11.0 m each side, their slab). Stands at x -8253.5, y 0 (the water), z 7950. Girders, eleven piers, abutments, stone edge, railings with twelve lamps, an overlook on the north. The south railing opens 2.50 m round x -8177 for the lift's gangway; a landing at 29.43 takes the walk's end round to the stair's open end at x -8062 and on to x -8061. One painted image and one lamp surface. Far version: oxgate_gorge_bridge_far.",
   "parts": [
     {
       "name": "oxgate_gorge_bridge",
-      "hangs_from": null,
-      "joint_m": [
-        0,
-        0,
-        0
-      ],
-      "lean_deg": 0.0,
-      "triangles": 9580,
+      "triangles": 3688,
       "roles": [
-        "asphalt",
-        "concrete",
-        "stripe_yellow",
-        "asphalt_patch",
-        "steel_dark",
-        "paving",
-        "limestone",
-        "rail_iron",
-        "concrete_dark",
-        "plaque_brass",
-        "lamp",
-        "steel",
-        "limestone_dark",
-        "gauge_white",
-        "gauge_red",
-        "lamp_post"
+        "painted",
+        "lamp"
       ]
     },
     {
       "name": "solid-colonly",
-      "hangs_from": null,
-      "joint_m": [
-        0,
-        0,
-        0
-      ],
-      "lean_deg": 0.0,
-      "triangles": 1780,
+      "triangles": 1548,
       "roles": [
         "concrete"
       ]

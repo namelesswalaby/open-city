@@ -1,335 +1,613 @@
-"""Oxgate downtown river viaduct: Main Street's 381.0 m high-level bridge over the 28.0 m gorge.
+"""Main Street's bridge over Oxgate's gorge: everything the road does not draw, and its far version.
 
-Measured in game axes (+X east toward Water Street, +Y up, +Z south):
-  * Span: 381.0 m long (x = -190.50 .. +190.50 m), roadway surface at y = 28.00 m above water
-    datum (y = 0.00 m), clearing the flat riverside park landing (y = 2.00 m) by 26.00 m.
-  * Asymmetric small-town cross-section (21.90 m wide, z = -10.65 .. +11.25 m):
-      - 14.00 m two-lane asphalt carriageway (z = -7.00 .. +7.00 m) with double centre stripe,
-        expansion joints, and an off-centre resurfacing patch on the east river span.
-      - 3.20 m north sidewalk (z = -10.20 .. -7.00 m, y = 28.16 m) with a cantilevered mid-river
-        scenic overlook bay and stone bench over pier -54.0 m.
-      - 3.80 m south promenade sidewalk (z = +7.00 .. +10.80 m, y = 28.16 m) with a 3.00 m clear
-        entry opening to the top of the 158-step bluff stair near the east abutment
-        (x = +184.50 .. +187.50 m) and a cantilevered lift boarding balcony above the landing
-        (x = +89.50 .. +94.50 m) with a 2.20 m clear walkthrough portal on its south face.
-  * Superstructure & 11 site-fitted twin-column piers:
-      - Four painted steel longitudinal plate girders with floor crossbeams, deeper haunched arch
-        ribs across the 40.0 m main shipping channel (x = -94.0 .. -54.0 m), and full concrete
-        soffit keeping the landing below dry in rain.
-      - 4 river piers with coursed limestone plinths, pointed upstream (-Z) cutwaters, and a
-        painted flood-stage gauge on pier -54.0 m; 3 park piers including an octagonal limestone
-        step-around plinth at the river-walk pier (x = +19.5 m); 2 east bluff piers, 2 west bluff
-        piers, and distinct east and west limestone-faced abutments.
-      - Staggered municipal steel lamp standards along north and south parapets.
+The game's road system draws the deck of `row_5_1` itself (core/ways.gd, the main_street look): the road
+14 m wide at 29.28, the walks at 29.43 out to 11.0 m each side, the kerbs, the paint and a slab 0.6 m thick,
+all solid. This model is the rest: girders, piers, abutments, stone edge, railings, lamps, the overlook,
+and the landing at the head of the stair. Nothing here lies in the road or on the walks but the railings,
+on the walks' outer 0.36 m.
+
+Game axes (+X east toward Water Street, +Y up, +Z south). Zero is the water's level under the bridge's
+middle: it stands at x -8253.5, y 0, z 7950, and its heights are the town's.
+  * Land to land, x -8444 to -8063 (here -190.5 .. +190.5).
+  * South railing, two openings:
+      - the lift's, 2.50 m wide round x -8177 (here +76.5): it takes the gangway of
+        oxgate_river_lift_shaft, whose edge is the walk's edge, z 7961, with nothing between them;
+      - the stair's, at the bridge's own east end. A stone landing at 29.43 runs from the walk's edge
+        round to the open end of oxgate_gorge_stair at x -8062 and on to x -8061, where Water Street's
+        walk starts.
+  * North railing: an overlook with a bench over the main channel's east pier.
+  * Eleven piers: four in the water with cutwaters, one the river walk steps round, one with the park's
+    notice board. The girders are deeper over the 40 m main channel.
+
+What is flat is painted into one 512 x 512 image made below from numbers and a seed (art/MODELLING.md,
+rule 5): one surface, and a second, "lamp", for the lights. oxgate_gorge_bridge_far is one surface.
 """
+import json
+import math
 import os
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "lib"))
+import bpy
+import numpy as np
 import oc_build as oc
-from oc_game import Build, bl
+from oc_game import bl
 
-COLOURS = {
-    "asphalt": "#47484a",
-    "asphalt_patch": "#3a3b3d",
-    "stripe_yellow": "#d1a73b",
-    "paving": "#aba79e",
-    "concrete": "#98948b",
-    "concrete_dark": "#76726a",
-    "limestone": "#c6bda8",
-    "limestone_dark": "#9d9482",
-    "steel": "#3d4d47",
-    "steel_dark": "#293531",
-    "rail_iron": "#2b3033",
-    "lamp_post": "#2f3a36",
-    "lamp": "#f3e4b2",
-    "gauge_white": "#e5e2d9",
-    "gauge_red": "#a33b32",
-    "plaque_brass": "#9a7b3e",
-}
-
-LX = 381.00
+WALK = 29.43
 W_END, E_END = -190.50, 190.50
-DECK_Y = 28.00
-WALK_Y = 28.16
-SOFFIT_Y = 27.72
-GIRD_BOT = 25.88
+EDGE = 11.0             # the walks' outer edge
+RAIL_IN = 10.64         # the railings' inner face
+SLAB = 28.68            # the underside of the road's own slab
+GIRD_TOP = 28.70        # (the girders' tops go 2 cm into it)
+GIRD_BOT = 26.86
+CHANNEL_BOT = 25.33     # and at the main channel's two piers
+GIRDERS = (-8.60, -2.90, 2.90, 8.60)
+COPE = WALK + 0.86
+RAIL_TOP = WALK + 1.12
+LIFT_X = 76.50          # x -8177
+LIFT_HALF = 1.25
+BAY = (-56.20, -51.80)  # the overlook
+PARK = 1.00
+STAIR_N, STAIR_S, STAIR_X = 14.54, 18.46, 191.50    # the stair's top apron: its north and south faces, its open end
+LAND_X = 192.50         # Water Street's walk
+
+# ---- the painted image: strips that repeat along their length ------------------------------------------------------
+SIZE, SS = 512, 3
+# name: (height in pixels, metres that height stands for, metres the 512 stand for)
+STRIPS = {
+    "parapet": (44, 0.86, 12.70), "cope": (14, 0.42, 12.70), "fascia": (30, 0.80, 12.70),
+    "web": (50, 1.84, 25.40), "steel": (16, 0.60, 12.70), "iron": (8, 0.10, 6.40),
+    "column": (58, 2.40, 25.60), "concrete": (32, 1.40, 12.70), "stone": (50, 2.20, 25.60),
+    "wet": (50, 2.20, 25.60), "paving": (44, 2.00, 12.70), "timber": (10, 0.40, 6.40), "signs": (34, 1.0, 512.0),
+}
+SIGNS = {"gauge": (0, 128), "board": (136, 48), "plaque": (192, 64)}      # on the signs' strip: first pixel, how many
+PAD = 2
+AT = {}
+_y = PAD
+for _n, _s in STRIPS.items():
+    AT[_n] = _y
+    _y += _s[0] + 2 * PAD
+assert _y <= SIZE, _y
 
 
-def _parapet_run(b, m, x0, x1, z_mid, thick=0.45):
-    """Panelled concrete bridge parapet with limestone coping and dark iron top handrail."""
-    if x1 - x0 < 0.08:
-        return
-    cx, ln = (x0 + x1) / 2.0, x1 - x0
-    # Solid lower concrete kerb & panelled wall (y = 28.16 .. 29.02 m)
-    b.box((cx, 28.57, z_mid), (ln, 0.82, thick), m["concrete"], solid=True)
-    b.box((cx, 29.02, z_mid), (ln, 0.08, thick + 0.06), m["limestone"], solid=True)
-    # Iron handrail bar above coping (y = 29.26 m) with stanchions every ~3.2 m
-    b.box((cx, 29.26, z_mid), (ln, 0.06, 0.08), m["rail_iron"], solid=True)
-    n_posts = max(2, int(ln / 3.2) + 1)
-    for i in range(n_posts):
-        px = x0 + 0.12 + (ln - 0.24) * i / max(1, n_posts - 1)
-        b.box((px, 29.15, z_mid), (0.08, 0.22, 0.09), m["rail_iron"])
-    # Recessed dark relief panels on outer and inner faces every ~6 m
-    n_pan = max(1, int(ln / 6.2))
-    step = ln / n_pan
-    for i in range(n_pan):
-        px = x0 + (i + 0.5) * step
-        if step > 1.4:
-            b.box((px, 28.60, z_mid), (step - 0.85, 0.44, thick + 0.03), m["concrete_dark"])
+def rgb(h):
+    h = h.lstrip("#")
+    return np.array([int(h[i:i + 2], 16) / 255.0 for i in (0, 2, 4)])
 
 
-def _lamp_standard(b, m, x, z_base, inward_sign):
-    """WPA tapered steel bridge lamp post with overhanging warm lantern globe."""
-    # Stone and concrete pilaster block integrated into parapet
-    b.box((x, 28.64, z_base), (0.68, 1.00, 0.62), m["limestone"], solid=True)
-    # Tapered steel column (y = 29.14 .. 32.55 m)
-    b.box((x, 29.55, z_base), (0.22, 0.82, 0.22), m["lamp_post"])
-    b.box((x, 31.25, z_base), (0.14, 2.60, 0.14), m["lamp_post"])
-    # Bracket arm reaching inward toward carriageway edge
-    arm_z = z_base + inward_sign * 0.65
-    b.box((x, 32.50, (z_base + arm_z) / 2.0), (0.11, 0.11, 1.42), m["lamp_post"])
-    b.beam((x, 31.95, z_base + inward_sign * 0.06), (x, 32.46, z_base + inward_sign * 0.85), 0.08, 0.08, m["lamp_post"])
-    # Hooded lantern head & warm glowing lens
-    pend_z = z_base + inward_sign * 1.25
-    b.box((x, 32.36, pend_z), (0.42, 0.14, 0.42), m["lamp_post"])
-    b.box((x, 32.16, pend_z), (0.30, 0.28, 0.30), m["lamp"])
+def paint_sheet(path, size):
+    rng = np.random.default_rng(29)
+    sheet = np.zeros((SIZE, SIZE, 3))
+    sheet[:] = rgb("#7c7870")
+    W = SIZE * SS
+
+    def cloud(H, waves, up=2.0):
+        """Soft blotches, -1 to 1, that meet themselves at the strip's two ends."""
+        x, y = np.arange(W) / W, np.arange(H)[:, None] / W
+        out = np.zeros((H, W))
+        for _ in range(18):
+            k = rng.integers(1, waves + 1)
+            out += np.sin(math.tau * (k * x + rng.uniform(-1, 1) * waves * up * y) + rng.uniform(0, math.tau)) / 6.0
+        return np.clip(out, -1, 1)
+
+    for name, (hpx, high, long_) in STRIPS.items():
+        H = hpx * SS
+        X = (np.arange(W) + 0.5) / W * long_            # metres along
+        Y = (H - np.arange(H) - 0.5)[:, None] / H * high     # metres up
+        XX, YY = np.broadcast_to(X, (H, W)), np.broadcast_to(Y, (H, W))
+        base = {"parapet": "#98948b", "cope": "#c6bda8", "fascia": "#bdb4a0", "web": "#3f5049", "steel": "#2f3c37",
+                "iron": "#2b3033", "column": "#96928a", "concrete": "#8f8b83", "stone": "#b9b09c", "wet": "#77725f",
+                "paving": "#908e88", "timber": "#7d5939", "signs": "#e0ddd2"}[name]
+        px = np.zeros((H, W, 3))
+        px[:] = rgb(base)
+
+        def put(mask, colour, a=1.0):
+            m = np.clip(np.broadcast_to(mask, (H, W)) * a, 0, 1)[..., None]
+            px[:] = px * (1 - m) + rgb(colour) * m
+
+        def streaks(n, colour, a, reach, wide, top=None):
+            """Runs of dirt or rust down from the top."""
+            for _ in range(n):
+                cx, w, r = rng.uniform(0, long_), wide * rng.uniform(0.5, 1.6), reach * rng.uniform(0.4, 1.0)
+                d = np.abs((XX - cx + long_ / 2) % long_ - long_ / 2)
+                t = (top or high) - YY
+                put((d < w * (1 - 0.6 * np.clip(t / r, 0, 1))) * np.clip(1 - t / r, 0, 1) * (t >= 0), colour, a * rng.uniform(0.5, 1))
+
+        def courses(course, block, joint, dark, tints):
+            row = np.floor(YY / course).astype(int)
+            n = int(round(long_ / block))
+            col = np.floor(XX / long_ * n + 0.5 * (row % 2)).astype(int) % n
+            shade = rng.uniform(-1, 1, (int(high / course) + 2, n))[row, col]
+            put(shade > 0.35, tints[0], 0.45)
+            put(shade < -0.45, tints[1], 0.45)
+            fx = (XX / long_ * n + 0.5 * (row % 2)) % 1.0 * long_ / n
+            put((YY % course < joint) | (fx < joint), dark, 0.75)
+            put((YY % course > course - joint * 0.8), "#ffffff", 0.14)
+
+        soft = cloud(H, 9)
+        put(np.clip(soft, 0, 1), "#55503f", 0.20 if name not in ("iron", "steel", "web") else 0.10)
+        put(np.clip(-soft, 0, 1), "#e6dcc4", 0.14 if name not in ("iron", "steel", "web") else 0.07)
+        if name == "parapet":
+            u = XX % (12.70 / 4)                        # four sunk panels
+            inside = (u > 0.34) & (u < 2.84) & (YY > 0.20) & (YY < 0.68)
+            put(inside, "#7f7b72", 0.55)
+            put((u > 0.34) & (u < 2.84) & (YY > 0.63) & (YY < 0.68), "#3f3b34", 0.55)
+            put((u > 0.34) & (u < 0.39) & (YY > 0.20) & (YY < 0.68), "#4a463e", 0.40)
+            put((u > 0.34) & (u < 2.84) & (YY > 0.17) & (YY < 0.20), "#ded6c3", 0.45)
+            put((u < 0.03), "#5a564d", 0.7)
+            streaks(26, "#4d483d", 0.40, 0.7, 0.05)
+            put(np.clip(1 - YY / 0.16, 0, 1), "#4c4a3a", 0.50)
+        elif name == "cope":
+            put(XX % (12.70 / 8) < 0.03, "#6d6656", 0.8)
+        elif name == "fascia":
+            put(XX % (12.70 / 4) < 0.03, "#6d6656", 0.8)
+            put((YY > 0.60) & (YY < 0.64), "#6d6656", 0.55)
+            put(YY > 0.75, "#e8dfca", 0.35)
+            put(np.clip(1 - YY / 0.15, 0, 1), "#4f4a3e", 0.6)
+            streaks(30, "#4d483d", 0.45, 0.8, 0.06, 0.60)
+        elif name == "web":
+            u = XX % (25.40 / 12)
+            put(u < 0.10, "#293531", 0.9)
+            put((u > 0.10) & (u < 0.14), "#6d7f77", 0.35)
+            for lo, hi in ((0.0, 0.17), (1.67, 1.84)):
+                put((YY > lo) & (YY < hi), "#293531", 0.85)
+            put((YY > 0.17) & (YY < 0.20), "#6d7f77", 0.30)
+            for v in (0.26, 1.58):                      # rivets
+                put(((XX % 0.2117) - 0.106) ** 2 + (YY - v) ** 2 < 0.030 ** 2, "#66786f", 0.6)
+            streaks(22, "#7a4a2c", 0.50, 1.3, 0.05, 1.66)
+            put(np.clip(1 - np.abs(YY - 0.20) / 0.10, 0, 1) * (cloud(H, 14) > 0.25), "#7a4a2c", 0.45)
+        elif name == "steel":
+            put(np.clip(cloud(H, 16) - 0.4, 0, 1), "#7a4a2c", 0.7)
+        elif name == "column":                          # its length is the pier's height, foot first
+            put(XX % 2.56 < 0.045, "#6a665d", 0.65)
+            for v in (0.62, 1.78):
+                put((np.abs(YY - v) < 0.03) & (np.abs(XX % 2.56 - 1.28) < 0.03), "#57534a", 0.8)
+            put(np.clip((XX - 21.0) / 4.6, 0, 1) * np.clip(cloud(H, 3, 40) + 0.35, 0, 1), "#4d483d", 0.45)
+            put(np.clip(1 - XX / 2.4, 0, 1) * np.clip(cloud(H, 12) + 0.7, 0, 1), "#4d4a35", 0.55)
+        elif name == "concrete":
+            put(XX % (12.70 / 5) < 0.03, "#6a665d", 0.6)
+            streaks(24, "#4d483d", 0.40, 1.2, 0.07)
+        elif name in ("stone", "wet"):
+            courses(0.55, 1.0667, 0.035, "#5f594b" if name == "stone" else "#3d3b2e", ("#d3cab5", "#8f8773") if name == "stone" else ("#8b8670", "#57543f"))
+            if name == "stone":
+                streaks(16, "#5a5546", 0.25, 2.0, 0.10)
+            else:                                       # the water's mark, and weed under it
+                put(np.clip(1.15 - YY / 1.4, 0, 1), "#3a4028", 0.75)
+                put(np.abs(YY - 1.45 - 0.05 * np.sin(XX * math.tau / 25.6 * 3)) < 0.05, "#d0c8b0", 0.35)
+        elif name == "paving":
+            put((XX % 1.27 < 0.025) | (YY % 1.0 < 0.025), "#67655f", 0.7)
+        elif name == "timber":
+            put(YY % 0.10 < 0.018, "#3c2917", 0.9)
+        elif name == "signs":
+            pix = XX                                    # (here a metre is a pixel, and up is 0 to 1)
+            g = pix < 128                               # the flood gauge: 3.6 m tall, lying on its side
+            for k in range(6):
+                put(g & (np.abs(pix - 12 - k * 21) < 3), "#a33b32", 1.0)
+            for k in range(24):
+                put(g & (np.abs(pix - 2 - k * 5.3) < 0.7) & (YY > 0.6), "#3b3a36", 0.9)
+            n = (pix >= 134) & (pix < 188)              # the park's notice board: papers, no words
+            put(n, "#6b4d33")
+            for a, b_, c, d, col in ((139, 155, 0.45, 0.92, "#ece8da"), (158, 169, 0.55, 0.90, "#d9c36a"), (172, 182, 0.40, 0.85, "#b8cbd0"),
+                                     (141, 152, 0.08, 0.36, "#e2d3c0"), (157, 180, 0.10, 0.32, "#f0ede2")):
+                put((pix > a) & (pix < b_) & (YY > c) & (YY < d), col)
+                put((pix > a + 2) & (pix < b_ - 2) & (YY > c + 0.05) & (YY < d - 0.08) & ((YY * 34) % 3 < 1), "#77736a", 0.6)
+            q = (pix >= 190) & (pix < 260)              # the overlook's brass plate: the river's bend, cut in it
+            put(q, "#9a7b3e")
+            put(q & (np.abs(YY - 0.5 - 0.22 * np.sin((pix - 192) / 10.0)) < 0.07), "#5a4722", 0.9)
+        px += rng.normal(0, 0.018, (H, W))[..., None]
+        small = np.clip(px, 0, 1).reshape(hpx, SS, SIZE, SS, 3).mean(axis=(1, 3))
+        y = AT[name]
+        sheet[y:y + hpx] = small
+        sheet[y - PAD:y] = small[:1]
+        sheet[y + hpx:y + hpx + PAD] = small[-1:]
+    if size != SIZE:
+        k = SIZE // size
+        sheet = sheet.reshape(size, k, size, k, 3).mean(axis=(1, 3))
+    sheet = np.round(sheet * 63) / 63                   # few enough colours that the file stays small
+    img = bpy.data.images.new("painted", size, size, alpha=False)
+    rgba = np.ones((size, size, 4), np.float32)
+    rgba[..., :3] = sheet[::-1]
+    img.pixels.foreach_set(rgba.ravel())
+    img.filepath_raw = path
+    img.file_format = "PNG"
+    img.save()
+    bpy.data.images.remove(img)
+    return bpy.data.images.load(path)
 
 
-def _pier_bent(b, m, x, y_foot, kind, cap_y=GIRD_BOT):
-    """Twin-column concrete gorge pier bent with crosshead, tie strut, and water/park base."""
-    # Pier cap crosshead beam under girders (y = cap_y - 1.05 .. cap_y)
-    b.box((x, cap_y - 0.52, 0.25), (2.40, 1.05, 19.60), m["concrete"], solid=True)
-    b.box((x, cap_y - 1.12, 0.25), (2.05, 0.22, 18.20), m["concrete_dark"])
+# ---- the mesh: only faces that can be seen, each on a piece of the image -------------------------------------------
+class Shape:
+    def __init__(self, solid=None):
+        self.v, self.f, self.uv, self.m = [], [], [], []
+        self.solid = solid
 
-    col_top = cap_y - 1.05
-    col_zs = (-6.10, 6.50)
+    def face(self, pts, uv, lamp=False):
+        n = len(self.v)
+        self.v += [bl(p) for p in pts]
+        self.f.append(tuple(range(n, n + len(pts))))
+        self.uv += uv
+        self.m.append(1 if lamp else 0)
 
+    @staticmethod
+    def spot(strip, u, v):
+        hpx = STRIPS[strip][0]
+        return (u, 1.0 - (AT[strip] + hpx * (1.0 - min(max(v, 0.0), 1.0))) / SIZE)
+
+    def quad(self, p, strip, along, up, turned=False):
+        """p: four corners, anticlockwise from outside, from the lower left. along, up: the metres each side of the
+        quad stands for on the strip, (from, to). turned: the strip runs up the quad and not along it."""
+        high, long_ = STRIPS[strip][1:]
+        if turned:
+            c = [(up[0], along[0]), (up[0], along[1]), (up[1], along[1]), (up[1], along[0])]
+        else:
+            c = [(along[0], up[0]), (along[1], up[0]), (along[1], up[1]), (along[0], up[1])]
+        self.face(p, [self.spot(strip, a / long_, b / high) for a, b in c])
+
+    def box(self, x, y, z, strip, sides="NSEWUD", top=None, turned=False, solid=False, fit=True, under=None):
+        """x, y, z: (from, to). fit: the strip's whole height is stretched over each face; else its metres are kept
+        and the face is cut into courses. turned: the strip's length runs up the box from its foot."""
+        (x0, x1), (y0, y1), (z0, z1) = x, y, z
+        for s in sides:
+            if s in "UD":
+                st = (top or strip) if s == "U" else (under or strip)
+                h = STRIPS[st][1]
+                if s == "U":
+                    p = [(x0, y1, z1), (x1, y1, z1), (x1, y1, z0), (x0, y1, z0)]
+                else:
+                    p = [(x0, y0, z0), (x1, y0, z0), (x1, y0, z1), (x0, y0, z1)]
+                if x1 - x0 >= z1 - z0:
+                    self.quad(p, st, (x0, x1), (0, h))
+                else:
+                    self.quad(p[1:] + p[:1], st, (z0, z1), (0, h))
+                continue
+            a0, a1 = (x0, x1) if s in "NS" else (z0, z1)
+            corner = {"S": lambda a, b: (a, b, z1), "N": lambda a, b: (a0 + a1 - a, b, z0),
+                      "E": lambda a, b: (x1, b, a0 + a1 - a), "W": lambda a, b: (x0, b, a)}[s]
+            h = STRIPS[strip][1]
+            if turned:
+                self.quad([corner(a0, y0), corner(a1, y0), corner(a1, y1), corner(a0, y1)], strip, (0, h), (0, y1 - y0), True)
+                continue
+            cuts = [y0, y1]
+            if not fit:
+                k = math.floor(y0 / h + 1e-6) + 1
+                while k * h < y1 - 1e-6:
+                    cuts.insert(-1, k * h)
+                    k += 1
+            for lo, hi in zip(cuts, cuts[1:]):
+                base = math.floor(lo / h + 1e-6) * h
+                self.quad([corner(a0, lo), corner(a1, lo), corner(a1, hi), corner(a0, hi)], strip, (a0, a1),
+                          (0, h) if fit else (lo - base, hi - base))
+        if solid:
+            self.hit(x, y, z)
+
+    def hit(self, x, y, z):
+        if self.solid is not None:
+            self.solid.box(bl([(q[0] + q[1]) / 2 for q in (x, y, z)]), (x[1] - x[0], z[1] - z[0], y[1] - y[0]), SOLID[0])
+
+    def prow(self, x, y, z_base, z_tip, half, strip):
+        """A pointed or blunt nose on a pier in the water, from z_base out to z_tip; half: its half width there."""
+        way = 1 if z_tip > z_base else -1
+        a, b = (x - 1.50, z_base), (x + 1.50, z_base)
+        tip = [(x - half, z_tip), (x + half, z_tip)] if half else [(x, z_tip)]
+        ring = [a] + tip + [b]
+        for p, q in zip(ring, ring[1:]):
+            if way < 0:
+                p, q = q, p
+            L, h = math.dist(p, q), STRIPS[strip][1]
+            self.quad([(p[0], y[0], p[1]), (q[0], y[0], q[1]), (q[0], y[1], q[1]), (p[0], y[1], p[1])], strip, (0, L), (0, min(h, y[1] - y[0])))
+
+        ring = ring if way > 0 else ring[::-1]
+        self.face([(p[0], y[1], p[1]) for p in ring], [self.spot("cope", (p[0] - x) / 12.7, 0.5) for p in ring])
+
+    def sign(self, p, which):
+        a, n = SIGNS[which]
+        self.face(p, [self.spot("signs", u / SIZE, v) for u, v in ((a, 0), (a + n, 0), (a + n, 1), (a, 1))])
+
+    def make(self, name, materials):
+        mesh = bpy.data.meshes.new(name)
+        mesh.from_pydata(self.v, [], self.f)
+        for m in materials:
+            mesh.materials.append(m)
+        mesh.polygons.foreach_set("material_index", self.m)
+        layer = mesh.uv_layers.new(name="UVMap")
+        layer.data.foreach_set("uv", [c for q in self.uv for c in q])
+        mesh.update()
+        obj = bpy.data.objects.new(name, mesh)
+        bpy.context.scene.collection.objects.link(obj)
+        return obj
+
+
+SOLID = [None]
+
+
+def railing(s, x0, x1, side, posts=True):
+    """The stone parapet and the iron rail over it, on the walk's outer edge. side: -1 north, 1 south."""
+    z = (RAIL_IN, EDGE) if side > 0 else (-EDGE, -RAIL_IN)
+    s.box((x0, x1), (WALK, COPE - 0.09), z, "parapet", "NS")
+    s.box((x0, x1), (COPE - 0.09, COPE), (z[0] - 0.03, z[1] + 0.03), "cope", "NSUD")
+    m = (z[0] + z[1]) / 2
+    s.box((x0, x1), (RAIL_TOP - 0.06, RAIL_TOP), (m - 0.04, m + 0.04), "iron", "NSUD")
+    if posts:
+        n = max(1, round((x1 - x0) / 6.35))
+        for i in range(n):
+            px = x0 + (i + 0.5) * (x1 - x0) / n
+            s.box((px - 0.04, px + 0.04), (COPE, RAIL_TOP - 0.06), (m - 0.04, m + 0.04), "iron", "NSEW")
+    s.hit((x0, x1), (WALK - 0.05, RAIL_TOP), z)
+
+
+def pylon(s, x0, x1, side, lamp=False, out=0.0):
+    z = (RAIL_IN - 0.06, EDGE + out) if side > 0 else (-EDGE - out, -RAIL_IN + 0.06)
+    s.box((x0, x1), (WALK, WALK + 1.24), z, "stone", "NSEWU", top="cope", fit=False, solid=True)
+    if lamp:
+        cx, cz = (x0 + x1) / 2, (z[0] + z[1]) / 2
+        s.box((cx - 0.13, cx + 0.13), (WALK + 1.46, WALK + 1.52), (cz - 0.13, cz + 0.13), "iron", "NSEWU")
+        light(s, cx, WALK + 1.24, cz, 0.11, 0.22)
+
+
+def light(s, x, y, z, r, h):
+    for a, b in (((x - r, z + r), (x + r, z + r)), ((x + r, z + r), (x + r, z - r)), ((x + r, z - r), (x - r, z - r)), ((x - r, z - r), (x - r, z + r))):
+        s.face([(a[0], y, a[1]), (b[0], y, b[1]), (b[0], y + h, b[1]), (a[0], y + h, a[1])], [(0, 0)] * 4, True)
+    s.face([(x - r, y, z - r), (x + r, y, z - r), (x + r, y, z + r), (x - r, y, z + r)], [(0, 0)] * 4, True)
+
+
+def lamp_post(s, x, side):
+    pylon(s, x - 0.32, x + 0.32, side)
+    z = side * (RAIL_IN + EDGE) / 2
+    s.box((x - 0.10, x + 0.10), (WALK + 1.24, WALK + 1.75), (z - 0.10, z + 0.10), "iron", "NSEWU")
+    s.box((x - 0.06, x + 0.06), (WALK + 1.75, WALK + 4.35), (z - 0.06, z + 0.06), "iron", "NSEW", solid=True)
+    a, b = sorted((z + side * 0.06, z - side * 1.35))
+    s.box((x - 0.05, x + 0.05), (WALK + 4.28, WALK + 4.39), (a, b), "iron", "EWUD")
+    c = z - side * 1.25
+    s.box((x - 0.21, x + 0.21), (WALK + 4.14, WALK + 4.28), (c - 0.21, c + 0.21), "iron", "NSEWUD")
+    light(s, x, WALK + 3.87, c, 0.15, 0.27)
+
+
+PIERS = [   # x, foot, kind, the top of its cap
+    (-171.00, 3.50, "bank", GIRD_BOT), (-151.50, -1.50, "bank", GIRD_BOT), (-131.00, -5.50, "river", GIRD_BOT),
+    (-94.00, -5.50, "river", CHANNEL_BOT), (-54.00, -5.50, "river", CHANNEL_BOT), (-16.00, -5.50, "river", GIRD_BOT),
+    (19.50, -5.50, "walk", GIRD_BOT), (58.00, -1.50, "board", GIRD_BOT), (96.50, -1.50, "park", GIRD_BOT),
+    (128.50, 2.50, "bank", GIRD_BOT), (160.00, 10.50, "bank", GIRD_BOT)]
+
+
+def pier(s, x, foot, kind, top):
+    s.box((x - 1.20, x + 1.20), (top - 1.25, top), (-9.60, 9.60), "concrete", "NSEWUD", solid=True)
+    low = foot
     if kind == "river":
-        # Full-width coursed limestone water plinth (y = -4.50 .. +3.30 m) with upstream (-Z) cutwater nose!
-        plinth_top = 3.30
-        b.box((x, (y_foot + plinth_top) / 2.0, 0.20), (3.10, plinth_top - y_foot, 16.80), m["limestone_dark"], solid=True)
-        b.box((x, plinth_top + 0.14, 0.20), (3.30, 0.28, 17.10), m["limestone"], solid=True)
-        # Pointed upstream (-Z north) ice-breaker cutwater wedge
-        cut_outline = [
-            (x - 1.55, -8.20),
-            (x, -10.85),
-            (x + 1.55, -8.20),
-        ]
-        b.slab(cut_outline, y_foot, plinth_top + 0.10, m["limestone_dark"], solid=True)
-        # Chamfered downstream (+Z south) tail buttress
-        tail_outline = [
-            (x + 1.55, 8.60),
-            (x + 0.85, 9.95),
-            (x - 0.85, 9.95),
-            (x - 1.55, 8.60),
-        ]
-        b.slab(tail_outline, y_foot, plinth_top + 0.10, m["limestone_dark"], solid=True)
-        col_bot = plinth_top + 0.28
-    else:
-        col_bot = y_foot
+        low = 3.60
+        s.box((x - 1.50, x + 1.50), (foot, 1.60), (-8.30, 8.30), "wet", "EW", fit=True)
+        s.box((x - 1.50, x + 1.50), (1.60, 3.30), (-8.30, 8.30), "stone", "EW", fit=True)
+        for z0, z1, half in ((-8.30, -10.90, 0.0), (8.30, 9.90, 0.80)):
+            s.prow(x, (foot, 1.60), z0, z1, half, "wet")
+            s.prow(x, (1.60, 3.36), z0, z1, half, "stone")
+        s.box((x - 1.62, x + 1.62), (3.30, 3.60), (-8.45, 8.45), "cope", "NSEWUD")
+        s.hit((x - 1.5, x + 1.5), (foot, 3.60), (-8.45, 8.45))
+        s.hit((x - 0.8, x + 0.8), (foot, 3.36), (-10.1, 9.9))
+    for z in (-6.30, 6.30):
+        s.box((x - 1.05, x + 1.05), (low, top - 1.25), (z - 1.15, z + 1.15), "column", "NSEW", turned=True, solid=True)
+    if top - 1.25 - low > 13.0:
+        s.box((x - 0.70, x + 0.70), (14.20, 15.35), (-5.15, 5.15), "concrete", "EWUD", solid=True)
+    if kind == "walk":              # the river walk steps round it: a kerb to sit on
+        ring = [(x - 2.3, 9.9), (x + 2.3, 9.9), (x + 3.1, 8.8), (x + 3.1, -8.8), (x + 2.3, -9.9), (x - 2.3, -9.9), (x - 3.1, -8.8), (x - 3.1, 8.8)]
+        up = PARK + 0.62
+        for p, q in zip(ring, ring[1:] + ring[:1]):
+            s.quad([(p[0], foot, p[1]), (q[0], foot, q[1]), (q[0], PARK - 0.6, q[1]), (p[0], PARK - 0.6, p[1])], "wet", (0, math.dist(p, q)), (0, 2.2))
+            s.quad([(p[0], PARK - 0.6, p[1]), (q[0], PARK - 0.6, q[1]), (q[0], up, q[1]), (p[0], up, p[1])], "stone", (0, math.dist(p, q)), (0, up - PARK + 0.6))
+        s.face([(p[0], up, p[1]) for p in ring], [s.spot("cope", p[1] / 12.7, 0.5) for p in ring])
+        s.hit((x - 3.1, x + 3.1), (foot, up), (-8.8, 8.8))
+        s.hit((x - 2.3, x + 2.3), (foot, up), (-9.9, 9.9))
+    if kind == "board":             # the park's notice board and the light over it
+        s.box((x + 1.05, x + 1.18), (PARK + 1.0, PARK + 2.3), (5.50, 7.10), "steel", "NSEUD", solid=True)
+        s.sign([(x + 1.19, PARK + 1.1, 7.0), (x + 1.19, PARK + 1.1, 5.6), (x + 1.19, PARK + 2.2, 5.6), (x + 1.19, PARK + 2.2, 7.0)], "board")
+        s.box((x + 1.05, x + 1.45), (PARK + 2.95, PARK + 3.05), (6.10, 6.50), "steel", "NSEUD")
+        light(s, x + 1.25, PARK + 2.75, 6.30, 0.13, 0.20)
 
-    col_h = col_top - col_bot
-    for cz in col_zs:
-        # Tapered concrete shaft in two lifts for subtle architectural batter
-        mid_y = col_bot + col_h * 0.48
-        b.box((x, (col_bot + mid_y) / 2.0, cz), (2.35, mid_y - col_bot, 2.55), m["concrete_dark"], solid=True)
-        b.box((x, (mid_y + col_top) / 2.0, cz), (2.05, col_top - mid_y, 2.25), m["concrete"], solid=True)
 
-    # Intermediate horizontal tie strut on tall piers
-    if col_h > 13.0:
-        tie_y = 13.80
-        if tie_y > col_bot + 3.0:
-            b.box((x, tie_y, 0.20), (1.45, 1.15, 11.20), m["concrete"], solid=True)
+def haunches(s, girders, solid=False):
+    """The girders' deeper bellies over the main channel, x -94 to -54."""
+    line = [(-100.0, GIRD_BOT), (-94.0, CHANNEL_BOT), (-86.0, 26.08), (-78.0, 26.62), (-70.0, 26.62), (-62.0, 26.08), (-54.0, CHANNEL_BOT), (-48.0, GIRD_BOT)]
+    for z in girders:
+        a, b = z - 0.20, z + 0.20
+        for (x0, y0), (x1, y1) in zip(line, line[1:]):
+            t = GIRD_BOT
+            s.quad([(x0, y0, b), (x1, y1, b), (x1, t, b), (x0, t, b)], "steel", (x0, x1), (0.1, 0.5))
+            s.quad([(x1, y1, a), (x0, y0, a), (x0, t, a), (x1, t, a)], "steel", (x1, x0), (0.1, 0.5))
+            s.quad([(x0, y0, a), (x1, y1, a), (x1, y1, b), (x0, y0, b)], "steel", (x0, x1), (0.1, 0.5))
+        if solid:
+            s.hit((-97.0, -83.0), (25.9, GIRD_BOT), (a, b))
+            s.hit((-65.0, -51.0), (25.9, GIRD_BOT), (a, b))
 
-    # Site-specific human details on distinct piers (no two alike!)
-    if kind == "river_walk":
-        # Octagonal limestone fender kerb bench around the river-walk pier up to park grade
-        oct_pts = [
-            (x - 2.30, -8.30), (x + 2.30, -8.30),
-            (x + 3.10, -7.20), (x + 3.10, 8.80),
-            (x + 2.30, 9.90), (x - 2.30, 9.90),
-            (x - 3.10, 8.80), (x - 3.10, -7.20),
-        ]
-        b.slab(oct_pts, y_foot, 2.58, m["limestone"], solid=True)
-        b.slab(oct_pts, 2.58, 2.74, m["limestone_dark"], solid=True)
-    elif kind == "park_mid":
-        # Park bulletin board and sheltered under-bridge lantern mounted on south column at landing level
-        b.box((x + 1.22, 3.65, 6.50), (0.14, 1.25, 1.50), m["steel_dark"], solid=True)
-        b.box((x + 1.30, 3.65, 6.50), (0.04, 1.00, 1.26), m["gauge_white"])
-        b.box((x + 1.26, 4.95, 6.50), (0.28, 0.22, 0.36), m["lamp"])
+
+def near(s):
+    # Girders, the beams between them and the brackets under the walks
+    for z in GIRDERS:
+        s.box((W_END + 6.0, E_END - 6.0), (GIRD_BOT, GIRD_TOP), (z - 0.20, z + 0.20), "web", "NSD", under="steel", solid=True)
+    haunches(s, GIRDERS, True)
+    bays = 29
+    for i in range(1, bays):
+        x = W_END + 6.0 + i * (E_END - W_END - 12.0) / bays
+        s.box((x - 0.12, x + 0.12), (GIRD_BOT + 0.35, GIRD_BOT + 1.45), (GIRDERS[0], GIRDERS[-1]), "steel", "EWD")
+        for sg in (-1, 1):
+            a, b, c = (x, GIRD_BOT + 0.40, sg * 8.80), (x, SLAB, sg * 10.85), (x, SLAB, sg * 8.80)
+            e = 0.10
+            for dx, ring in ((e, (a, b, c)), (-e, (a, c, b))):
+                ring = ring if (sg < 0) == (dx > 0) else ring[::-1]
+                ring = ring if dx > 0 else ring
+                s.face([(x + dx, p[1], p[2]) for p in ring], [s.spot("steel", p[2] / 12.7, 0.3 + 0.2 * (p[1] - 27)) for p in ring])
+            lo = [(x - e, a[1], a[2]), (x + e, a[1], a[2]), (x + e, b[1], b[2]), (x - e, b[1], b[2])]
+            s.quad(lo if sg > 0 else lo[::-1], "steel", (0, 0.2), (0.1, 0.5))
+
+    # The stone edge that covers the slab's sides, left out at the lift's gangway and the overlook
+    for sg, runs in ((-1, ((W_END, BAY[0]), (BAY[1], E_END))), (1, ((W_END, LIFT_X - 1.60), (LIFT_X + 1.60, E_END)))):
+        for x0, x1 in runs:
+            z = (EDGE, EDGE + 0.12) if sg > 0 else (-EDGE - 0.12, -EDGE)
+            s.box((x0, x1), (28.58, 29.36), z, "fascia", "NEWUD" if sg < 0 else "SEWUD", top="cope", under="concrete")
+
+    # Railings: end stones, the lift's opening, the overlook
+    e = 0.60
+    for sg in (-1, 1):
+        for x0 in (W_END, E_END - e):
+            pylon(s, x0, x0 + e, sg)
+    lamps_n, lamps_s = (-168.0, -106.0, -44.0, 18.0, 80.0, 142.0), (-137.0, -75.0, -13.0, 49.0, 115.0, 173.0)
+    for sg, lamps, stops in ((-1, lamps_n, [BAY]), (1, lamps_s, [(LIFT_X - LIFT_HALF - 0.5, LIFT_X + LIFT_HALF + 0.5)])):
+        cuts = [(W_END, W_END + e)] + sorted([(x - 0.32, x + 0.32) for x in lamps] + stops) + [(E_END - e, E_END)]
+        for a, b in zip(cuts, cuts[1:]):
+            railing(s, a[1], b[0], sg)
+        for x in lamps:
+            lamp_post(s, x, sg)
+    pylon(s, LIFT_X - LIFT_HALF - 0.5, LIFT_X - LIFT_HALF, 1, True)
+    pylon(s, LIFT_X + LIFT_HALF, LIFT_X + LIFT_HALF + 0.5, 1, True)
+
+    # The overlook over the main channel's east pier
+    x0, x1 = BAY
+    zo = -12.55
+    s.box((x0, x1), (WALK - 0.40, WALK), (zo, -EDGE), "fascia", "NEWUD", top="paving", under="concrete", solid=True)
+    for x in (x0 + 0.5, (x0 + x1) / 2, x1 - 0.5):
+        s.quad([(x + 0.15, 27.30, -8.80), (x - 0.15, 27.30, -8.80), (x - 0.15, 29.03, -12.30), (x + 0.15, 29.03, -12.30)], "steel", (0, 0.3), (0, 0.5))
+        for dx in (-0.15, 0.15):
+            r = [(x + dx, 27.30, -8.80), (x + dx, 29.03, -12.30), (x + dx, 29.03, -8.80)]
+            s.face(r if dx < 0 else r[::-1], [s.spot("steel", p[2] / 12.7, 0.5) for p in r])
+    s.box((x0, x1), (WALK, COPE), (zo, zo + 0.34), "parapet", "NS")
+    s.box((x0 - 0.03, x1 + 0.03), (COPE, COPE + 0.09), (zo - 0.03, zo + 0.37), "cope", "NSEWUD")
+    s.hit((x0, x1), (WALK, COPE + 0.09), (zo, zo + 0.34))
+    for a, b in ((x0, x0 + 0.40), (x1 - 0.40, x1)):
+        s.box((a, b), (WALK, COPE), (zo + 0.34, -RAIL_IN + 0.04), "parapet", "EWS")
+        s.box((a, b), (COPE, COPE + 0.09), (zo + 0.37, -RAIL_IN + 0.07), "cope", "EWSU")
+        s.hit((a, b), (WALK, COPE + 0.09), (zo + 0.34, -RAIL_IN))
+    mx = (x0 + x1) / 2
+    s.box((mx - 0.95, mx + 0.95), (WALK, WALK + 0.45), (zo + 0.42, zo + 0.90), "stone", "NSEWU", top="cope", fit=False, solid=True)
+    s.sign([(mx - 0.45, COPE + 0.095, zo + 0.32), (mx + 0.45, COPE + 0.095, zo + 0.32), (mx + 0.45, COPE + 0.095, zo + 0.04), (mx - 0.45, COPE + 0.095, zo + 0.04)], "plaque")
+
+    # Abutments: a plain one on the farm side, a stepped one in the town
+    s.box((W_END, W_END + 6.0), (15.40, SLAB - 0.02), (-10.90, 10.90), "stone", "NSED", fit=False, solid=True)
+    for sg in (-1, 1):
+        z = sorted((sg * 10.90, sg * 11.70))
+        s.box((W_END, W_END + 3.6), (17.60, 28.50), z, "stone", "NSEUD", top="cope", fit=False, solid=True)
+    s.box((W_END + 0.4, W_END + 1.5), (28.50, 29.75), (11.20, 11.68), "steel", "NSEWU", solid=True)
+    s.box((E_END - 6.0, E_END), (17.60, SLAB - 0.02), (-10.90, 10.90), "stone", "NSWD", fit=False, solid=True)
+    for a, top in ((3.4, 28.50), (5.0, 26.40)):
+        z = (-12.30, -10.90) if a < 4 else (-12.00, -10.90)
+        s.box((E_END - a, E_END), (17.60, top), z, "stone", "NWUD", top="cope", fit=False, solid=True)
+    # The landing at the stair's head, level with the walk, and the wall along its open side
+    s.box((E_END, LAND_X), (26.40, WALK), (EDGE, STAIR_N), "stone", "SEUD", top="paving", fit=False, solid=True)
+    s.box((STAIR_X, LAND_X), (26.40, WALK), (STAIR_N, STAIR_S), "stone", "SEUWD", top="paving", fit=False, solid=True)
+    s.box((E_END - 0.34, E_END), (26.40, WALK), (EDGE, STAIR_N), "stone", "NSWD", fit=False, solid=True)
+    s.box((E_END - 0.34, E_END), (WALK, COPE), (EDGE, STAIR_N), "parapet", "NSEW")
+    s.box((E_END - 0.37, E_END + 0.03), (COPE, COPE + 0.09), (EDGE + 0.03, STAIR_N), "cope", "NSEWUD")
+    s.hit((E_END - 0.34, E_END), (WALK, COPE + 0.09), (EDGE, STAIR_N))
+
+    for p in PIERS:
+        pier(s, *p)
+    # The flood gauge on the main channel's east pier
+    g = -54.0 + 1.06
+    s.sign([(g, 4.0, 6.10), (g, 7.6, 6.10), (g, 7.6, 6.60), (g, 4.0, 6.60)][::-1], "gauge")
+
+
+def far(s):
+    for sg in (-1, 1):
+        z = (EDGE - 0.36, EDGE + 0.10) if sg > 0 else (-EDGE - 0.10, -EDGE + 0.36)
+        out = "S" if sg > 0 else "N"
+        s.box((W_END, E_END), (SLAB - 0.10, WALK), z, "fascia", out)
+        s.box((W_END, E_END), (WALK, WALK + 1.0), z, "parapet", "NSU", top="cope")
+        g = sg * 8.60
+        s.box((W_END + 6.0, E_END - 6.0), (GIRD_BOT, GIRD_TOP), (g - 0.20, g + 0.20), "web", out)
+        line = [(-100.0, GIRD_BOT), (-94.0, CHANNEL_BOT), (-78.0, 26.62), (-70.0, 26.62), (-54.0, CHANNEL_BOT), (-48.0, GIRD_BOT)]
+        for (x0, y0), (x1, y1) in zip(line, line[1:]):
+            p = [(x0, y0, g), (x1, y1, g), (x1, GIRD_BOT, g), (x0, GIRD_BOT, g)]
+            if y0 == GIRD_BOT:
+                p, uv = [p[0], p[1], p[2]], 3
+            elif y1 == GIRD_BOT:
+                p, uv = [p[0], p[1], p[3]], 3
+            s.face(p if sg > 0 else p[::-1], [s.spot("steel", q[0] / 12.7, 0.5) for q in p])
+    s.box((W_END, W_END + 6.0), (17.60, SLAB), (-11.0, 11.0), "stone", "NSE")
+    s.box((E_END - 6.0, E_END), (17.60, SLAB), (-11.0, 11.0), "stone", "NSW")
+    s.box((BAY[0], BAY[1]), (WALK - 0.4, COPE), (-12.55, -EDGE), "parapet", "NEW")
+    for x, foot, kind, top in PIERS:
+        s.box((x - 1.20, x + 1.20), (top - 1.25, top), (-9.60, 9.60), "concrete", "NSEW")
+        low = 3.3 if kind == "river" else foot
+        for z in (-6.30, 6.30):
+            s.box((x - 1.05, x + 1.05), (low, top - 1.25), (z - 1.15, z + 1.15), "column", "NSEW", turned=True)
+        if kind == "river":
+            s.box((x - 1.50, x + 1.50), (-1.0, 3.5), (-9.60, 9.10), "stone", "NSEWU", top="cope")
+
+
+def export(obj, solid, name, notes):
+    out = os.path.join(oc.ROOT, "mods", "base", "models", name + ".glb")
+    bpy.ops.export_scene.gltf(filepath=out, export_format="GLB", export_yup=True, export_apply=True, export_materials="EXPORT",
+                              export_normals=True, export_texcoords=True, export_image_format="AUTO", export_animations=False,
+                              export_cameras=False, export_lights=False)
+    pieces = [obj] + ([solid.obj] if solid else [])
+    pts = [v.co for o in pieces for v in o.data.vertices]
+    parts = [{"name": o.name, "triangles": sum(len(p.vertices) - 2 for p in o.data.polygons), "roles": [m.name for m in o.data.materials]} for o in pieces]
+    record = {"model": name, "file": "mods/base/models/%s.glb" % name, "bytes": os.path.getsize(out), "blender": bpy.app.version_string,
+              "triangles": parts[0]["triangles"], "solid_triangles": parts[1]["triangles"] if solid else 0, "surfaces": len(parts[0]["roles"]),
+              "image": "painted, %d x %d" % tuple(bpy.data.images[0].size), "size_m": [round(max(p[i] for p in pts) - min(p[i] for p in pts), 3) for i in range(3)],
+              "notes": notes, "parts": parts}
+    with open(os.path.join(oc.ROOT, "art", "data", name + ".json"), "w", encoding="utf-8") as f:
+        json.dump(record, f, indent=2)
+    print("OC_BUILD %s: %d triangles, %d surfaces, solid %d, %d bytes" % (name, record["triangles"], record["surfaces"], record["solid_triangles"], record["bytes"]))
+
+
+def pictures(name, solid):
+    import mathutils
+    if solid:
+        solid.obj.hide_render = True
+    sc = bpy.context.scene
+    sc.render.engine = "BLENDER_WORKBENCH"
+    sc.display.shading.light = "STUDIO"
+    sc.display.shading.color_type = "TEXTURE"
+    sc.render.resolution_x, sc.render.resolution_y = 960, 540
+    sc.world = bpy.data.worlds.new("World")
+    sc.world.color = (0.35, 0.37, 0.4)
+    data = bpy.data.cameras.new("cam")
+    data.lens, data.clip_end = 38, 2000
+    cam = bpy.data.objects.new("cam", data)
+    sc.collection.objects.link(cam)
+    sc.camera = cam
+    for label, at, to in (("front", (228.0, 48.0, 100.0), (40.0, 14.0, 0.0)), ("back", (-150.0, 9.0, -105.0), (-30.0, 18.0, 0.0))):
+        cam.location = bl(at)
+        cam.rotation_euler = (mathutils.Vector(bl(to)) - cam.location).to_track_quat("-Z", "Y").to_euler()
+        sc.render.filepath = os.path.join(oc.ROOT, "art", "data", "%s_%s.png" % (name, label))
+        bpy.ops.render.render(write_still=True)
+
+
+def painted_material(path, size):
+    m = bpy.data.materials.new("painted")
+    m.use_nodes = True
+    tree = m.node_tree
+    bsdf = tree.nodes.get("Principled BSDF")
+    bsdf.inputs["Roughness"].default_value = 0.88
+    bsdf.inputs["Metallic"].default_value = 0.0
+    tex = tree.nodes.new("ShaderNodeTexImage")
+    tex.image = paint_sheet(path, size)
+    tree.links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
+    tree.nodes.active = tex
+    return m
 
 
 def build():
+    tmp = os.path.join(bpy.app.tempdir, "oxgate_gorge_bridge_painted.png")
     oc.reset()
-    m = {}
-    for role, col in COLOURS.items():
-        rough = 0.28 if role == "lamp" else (0.48 if "steel" in role or "iron" in role or "brass" in role else 0.88)
-        m[role] = oc.mat(role, col, rough=rough)
+    SOLID[0] = oc.mat("concrete", "#98948b")
+    solid = oc.Part("solid-colonly")
+    s = Shape(solid)
+    near(s)
+    solid.finish()
+    obj = s.make("oxgate_gorge_bridge", [painted_material(tmp, 512), oc.mat("lamp", "#f3e4b2", rough=0.28)])
+    export(obj, solid, "oxgate_gorge_bridge",
+           "Main Street's bridge over the gorge, 381 m from land to land, less what the road system draws (the road at 29.28, the walks at "
+           "29.43 out to 11.0 m each side, their slab). Stands at x -8253.5, y 0 (the water), z 7950. Girders, eleven piers, abutments, stone "
+           "edge, railings with twelve lamps, an overlook on the north. The south railing opens 2.50 m round x -8177 for the lift's gangway; "
+           "a landing at 29.43 takes the walk's end round to the stair's open end at x -8062 and on to x -8061. One painted image and one "
+           "lamp surface. Far version: oxgate_gorge_bridge_far.")
+    pictures("oxgate_gorge_bridge", solid)
 
-    b = Build("oxgate_gorge_bridge")
-    b.first = m["concrete"]
-
-    # --- 1. Main 381.0 m Roadway Slab & Full Under-Bridge Rain Soffit (x = -184.5 .. +184.5 m) ---
-    SPAN_L = 369.00  # between inner abutment faces (-184.50 .. +184.50 m); abutments add 6.0 m each = 381.0 m!
-    b.box((0.0, 27.86, 0.0), (SPAN_L, 0.28, 14.20), m["asphalt"], solid=True)
-    # Full-width concrete deck slab under road & sidewalks (y = 27.64 .. 27.86 m) keeping landing dry
-    b.box((0.0, 27.74, 0.30), (SPAN_L, 0.22, 21.30), m["concrete"], solid=True)
-
-    # Double yellow centre roadway line & off-centre weathered asphalt repair patch on east river span
-    for sz in (-0.14, 0.14):
-        b.box((0.0, 28.012, sz), (LX - 1.0, 0.02, 0.11), m["stripe_yellow"])
-    b.box((32.50, 28.008, -3.10), (19.50, 0.018, 3.10), m["asphalt_patch"])
-    b.box((-71.00, 28.008, 3.35), (13.00, 0.018, 2.85), m["asphalt_patch"])
-
-    # Transverse steel deck expansion joints every ~61.5 m
-    for jx in (-123.0, -61.5, 0.0, 61.5, 123.0):
-        b.box((jx, 28.014, 0.0), (0.18, 0.02, 14.00), m["steel_dark"])
-
-    # --- 2. North (-Z) and South (+Z) Raised Sidewalks (y = 28.16 m) ---
-    # North sidewalk: z = -10.65 .. -7.00 m (clear walk 3.20 m)
-    b.box((0.0, 28.00, -8.825), (LX, 0.32, 3.65), m["paving"], solid=True)
-    b.box((0.0, 28.02, -7.08), (LX, 0.34, 0.20), m["limestone"], solid=True)  # north granite kerb
-    # South promenade sidewalk: z = +7.00 .. +11.25 m (clear walk 3.80 m)
-    b.box((0.0, 28.00, 9.125), (LX, 0.32, 4.25), m["paving"], solid=True)
-    b.box((0.0, 28.02, 7.08), (LX, 0.34, 0.20), m["limestone"], solid=True)   # south granite kerb
-
-    # --- 3. Parapets, Scenic Overlook Bay (North), Lift Balcony & Stair Portal (South) ---
-    # North parapet (z = -10.425 m), interrupted at x = -56.0 .. -52.0 m for cantilevered river overlook!
-    _parapet_run(b, m, W_END, -56.00, -10.425)
-    _parapet_run(b, m, -52.00, E_END, -10.425)
-
-    # North mid-river cantilevered scenic overlook bay over Pier -54.0 m (z = -11.75 .. -10.20 m)
-    b.box((-54.00, 28.00, -11.00), (4.40, 0.32, 1.55), m["paving"], solid=True)
-    for bx in (-55.60, -54.00, -52.40):
-        b.beam((bx, 27.20, -9.80), (bx, 27.84, -11.65), 0.24, 0.32, m["steel_dark"])
-    _parapet_run(b, m, -56.20, -51.80, -11.55, thick=0.40)
-    b.box((-56.00, 28.60, -10.95), (0.40, 0.96, 1.25), m["limestone"], solid=True)
-    b.box((-52.00, 28.60, -10.95), (0.40, 0.96, 1.25), m["limestone"], solid=True)
-    # Stone overlook bench & brass river orientation plaque inside bay
-    b.box((-54.00, 28.38, -11.02), (1.90, 0.44, 0.48), m["limestone"], solid=True)
-    b.box((-54.00, 29.07, -11.55), (0.85, 0.05, 0.28), m["plaque_brass"])
-
-    # South parapet (z = +11.025 m), with TWO clear walkable portals:
-    #   Portal A: Tall lift boarding balcony at x = +89.50 .. +94.50 m
-    #   Portal B: Top of 158-step gorge stair at x = +184.50 .. +187.50 m
-    _parapet_run(b, m, W_END, 89.50, 11.025)
-    _parapet_run(b, m, 94.50, 184.50, 11.025)
-    _parapet_run(b, m, 187.50, E_END, 11.025)
-
-    # Portal A: Cantilevered lift threshold balcony (x = +89.50 .. +94.50 m, z = +10.80 .. +12.35 m)
-    # Walkable floor at y = 28.16 m with clear 2.20 m south doorway (x = +90.90 .. +93.10 m)!
-    b.box((92.00, 28.00, 11.58), (5.20, 0.32, 1.60), m["paving"], solid=True)
-    for bx in (89.80, 92.00, 94.20):
-        b.beam((bx, 27.10, 10.20), (bx, 27.84, 12.25), 0.26, 0.34, m["steel_dark"])
-    # Side guard walls of balcony + flanking south cheek walls leaving 2.20 m clear central lift doorway!
-    b.box((89.62, 28.62, 11.58), (0.44, 0.96, 1.56), m["limestone"], solid=True)
-    b.box((94.38, 28.62, 11.58), (0.44, 0.96, 1.56), m["limestone"], solid=True)
-    _parapet_run(b, m, 89.50, 90.90, 12.16, thick=0.38)
-    _parapet_run(b, m, 93.10, 94.50, 12.16, thick=0.38)
-    # Limestone threshold bollards with warm guide lamps framing the 2.20 m lift doorway
-    for px in (90.72, 93.28):
-        b.box((px, 28.74, 12.16), (0.42, 1.18, 0.44), m["limestone"], solid=True)
-        b.box((px, 29.42, 12.16), (0.24, 0.22, 0.24), m["lamp"])
-
-    # Portal B: Limestone entry pylons framing the 3.00 m clear stair head opening (x = +184.50 .. +187.50 m)
-    for px in (184.22, 187.78):
-        b.box((px, 28.82, 11.05), (0.56, 1.34, 0.58), m["limestone"], solid=True)
-        b.box((px, 29.58, 11.05), (0.28, 0.26, 0.28), m["lamp"])
-
-    # --- 4. Longitudinal Steel Plate Girders, Floor Beams & Haunched Shipping-Channel Arch ---
-    for gz in (-8.30, -2.75, 2.75, 8.80):
-        b.box((0.0, (GIRD_BOT + SOFFIT_Y) / 2.0, gz), (SPAN_L, SOFFIT_Y - GIRD_BOT, 0.36), m["steel"])
-        b.box((0.0, GIRD_BOT + 0.10, gz), (SPAN_L, 0.20, 0.64), m["steel_dark"])
-
-    # Transverse floor crossbeams & sidewalk cantilever brackets every 6.15 m (60 bays = 369 m)
-    N_BAYS = 60
-    for i in range(N_BAYS + 1):
-        bx = -184.50 + i * (SPAN_L / N_BAYS)
-        b.box((bx, 26.85, 0.25), (0.24, 1.50, 17.40), m["steel_dark"])
-        if i % 2 == 0:
-            b.beam((bx, 26.35, -8.30), (bx, 27.64, -10.45), 0.20, 0.24, m["steel_dark"])
-            b.beam((bx, 26.35, 8.80), (bx, 27.64, 11.05), 0.20, 0.24, m["steel_dark"])
-
-    # Deeper haunched steel arch-girder ribs spanning the 40.0 m main river shipping channel (-94 .. -54 m)
-    haunch_segs = [
-        (-94.0, -86.0, 24.35, 25.15),
-        (-86.0, -78.0, 25.15, 25.68),
-        (-78.0, -70.0, 25.68, 25.68),
-        (-70.0, -62.0, 25.68, 25.15),
-        (-62.0, -54.0, 25.15, 24.35),
-    ]
-    for x0, x1, y0, y1 in haunch_segs:
-        for gz in (-8.30, -2.75, 2.75, 8.80):
-            b.beam((x0, y0, gz), (x1, y1, gz), 0.44, 0.56, m["steel_dark"])
-            # Vertical web stiffeners down to haunch chord
-            xm, ym = (x0 + x1) / 2.0, (y0 + y1) / 2.0
-            b.box((xm, (ym + GIRD_BOT) / 2.0, gz), (x1 - x0 - 0.15, max(0.24, GIRD_BOT - ym), 0.30), m["steel"])
-
-    # --- 5. East and West Limestone-Faced Abutments (distinct, non-mirrored!) ---
-    # West country-side abutment (x = -190.50 .. -184.50 m, bluff footing to y = +7.50 m)
-    b.box((-187.50, (7.50 + 27.86) / 2.0, 0.30), (6.00, 20.36, 21.90), m["limestone_dark"], solid=True)
-    b.box((-187.50, 27.93, 0.0), (6.00, 0.16, 14.00), m["asphalt"], solid=True)
-    # Flared west retaining wing walls & south-west electrical feeder cabinet (asymmetric detail)
-    b.box((-188.80, 20.00, -11.45), (3.40, 16.50, 1.10), m["limestone"], solid=True)
-    b.box((-188.80, 20.00, 12.05), (3.40, 16.50, 1.10), m["limestone"], solid=True)
-    b.box((-189.20, 28.75, 11.95), (1.10, 1.25, 0.72), m["steel_dark"], solid=True)
-
-    # East downtown Water Street abutment (x = +184.50 .. +190.50 m, bluff footing to y = +12.50 m)
-    b.box((187.50, (12.50 + 27.86) / 2.0, 0.30), (6.00, 15.36, 21.90), m["limestone"], solid=True)
-    b.box((187.50, 27.93, 0.0), (6.00, 0.16, 14.00), m["asphalt"], solid=True)
-    # Stepped civic downtown limestone pilasters & north retaining bastion
-    b.box((188.50, 21.50, -11.60), (4.00, 15.50, 1.40), m["limestone_dark"], solid=True)
-    b.box((189.40, 22.00, 11.95), (2.20, 13.50, 1.20), m["limestone_dark"], solid=True)
-
-    # --- 6. Eleven Site-Fitted Twin-Column Pier Bents Across the 381 m Gorge ---
-    piers = [
-        (-171.00, 3.50, "bank", GIRD_BOT),
-        (-151.50, -1.50, "bank", GIRD_BOT),
-        (-131.00, -4.50, "river", GIRD_BOT),
-        (-94.00, -4.50, "river", 24.35),        # west main shipping channel haunch pier
-        (-54.00, -4.50, "river", 24.35),        # east main shipping channel haunch pier (40 m span)
-        (-16.00, -4.50, "river", GIRD_BOT),
-        (19.50, -2.50, "river_walk", GIRD_BOT), # river-walk pier with step-around limestone fender
-        (58.00, -2.50, "park_mid", GIRD_BOT),   # landing plaza pier with park board & under-bridge lamp
-        (96.50, -2.50, "park", GIRD_BOT),       # inner landing pier beside lift & stair foot
-        (128.50, 2.50, "bank", GIRD_BOT),
-        (160.00, 10.50, "bank", GIRD_BOT),
-    ]
-    for px, y_foot, kind, cap_y in piers:
-        _pier_bent(b, m, px, y_foot, kind, cap_y=cap_y)
-
-    # Painted flood-stage river gauge board on east face of main channel pier (-54.0 m)
-    b.box((-52.38, 5.20, 6.50), (0.08, 3.60, 0.42), m["gauge_white"])
-    for k in range(6):
-        b.box((-52.33, 3.70 + k * 0.60, 6.50), (0.04, 0.16, 0.36), m["gauge_red"])
-
-    # --- 7. Staggered Bridge Lamp Standards (non-mirrored offsets on North vs South) ---
-    for lx in (-168.0, -106.0, -44.0, 18.0, 80.0, 142.0):
-        _lamp_standard(b, m, lx, -10.42, 1.0)
-    for lx in (-137.0, -75.0, -13.0, 49.0, 115.0, 173.0):
-        _lamp_standard(b, m, lx, 11.02, -1.0)
-
-    notes = (
-        "Main Street downtown gorge bridge (381.0 m long along X, roadway top y = 28.00 m above "
-        "water datum y = 0.00 m, 26.00 m over the y = 2.00 m riverside park landing). Asymmetric "
-        "21.90 m deck: 14.00 m two-lane carriageway, 3.20 m north sidewalk with cantilevered "
-        "scenic overlook bay at x = -54.0 m, and 3.80 m south promenade with a 3.00 m clear "
-        "gorge-stair opening at x = +186.0 m and a cantilevered lift balcony with a 2.20 m clear "
-        "walkthrough portal at x = +92.0 m. Four painted steel plate girders (haunched across the "
-        "40.0 m main river channel), rain-tight soffit, 11 site-fitted twin-column piers with "
-        "upstream cutwaters and octagonal river-walk fender, non-mirrored limestone abutments, "
-        "and staggered municipal lamps. Solid shape: solid-colonly."
-    )
-    record = oc.export("oxgate_gorge_bridge", [b.seen, b.solid], notes=notes)
-    b.solid.obj.hide_render = True
-    b.solid.obj.hide_viewport = True
-    oc.preview(
-        "oxgate_gorge_bridge",
-        (305.0, 34.0, 37.0),
-        shots=(("front", 54, 15), ("back", 234, 15)),
-        middle=bl((0.0, 15.0, 0.0)),
-    )
+    oc.reset()
+    s = Shape()
+    far(s)
+    obj = s.make("oxgate_gorge_bridge_far", [painted_material(tmp.replace(".png", "_far.png"), 256)])
+    export(obj, None, "oxgate_gorge_bridge_far",
+           "The far version of oxgate_gorge_bridge: the same place and zero, one surface, no solid. No lamps, rails, beams or landing.")
+    pictures("oxgate_gorge_bridge_far", None)
 
 
 if __name__ == "__main__":
