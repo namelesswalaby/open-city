@@ -16,8 +16,9 @@ road, and nothing solid stands nearer its middle than CLEAR, the wide road's own
 some paint and touches nothing else.
 
 Not here, and why:
-  Self-storage and the farm machinery dealer      each stands already at the town's north edge (oxgate_edge_n3 and _n2)
-  The bowling alley and the grain elevator        their models are being made at the drawn size; built last
+  Self-storage and the farm machinery dealer      each stands already at the town's north edge (oxgate_edge_n3 and _n2); their plots,
+                                                  (-6655..-6520, 5400..5460) and (-6424..-6360, 6975..7060), are left as country
+  The lumber yard and the truck stop              still to come
 """
 import json
 import math
@@ -36,7 +37,7 @@ CELL, HWY = 100.0, -6450.0
 CLEAR = 20.0                # nothing solid nearer the highway's middle than this (the drawing's highway is 40 m wide)
 ROAD = 3.0                  # a way in is painted to here, under the edge of today's road (3.5 m a lane)
 INSIDE = 49.0               # a building stands this near its square's middle, whole
-PAINT_MOST, CARS_MOST = 40, 6                               # a square (core/blocks/paint.gd; Windows 370)
+PAINT_MOST, CARS_MOST, STOCK_MOST = 40, 6, 12               # a square, and one with a dealer's stock on it (core/blocks/paint.gd; Windows 370)
 STALL, STALL_W = 5.4, 2.7
 PASTURE = "Color(0.36, 0.42, 0.27, 1)"
 COLOURS = {"asphalt": "Color(0.24, 0.24, 0.25, 1)", "worn": "Color(0.3, 0.3, 0.29, 1)", "gravel": "Color(0.62, 0.59, 0.53, 1)",
@@ -55,7 +56,7 @@ def trees(kind, count, area, gap, seed, height):
 
 
 # A place: the piece it lands with; "buildings" (label, model, x, z, the way it faces, its colour from far off); "paint" (label,
-# colour, x0, z0, x1, z1), in the order it is laid; "bays" (label, x0, z0, x1, z1): a row of parking, its bays across its short side;
+# colour, x0, z0, x1, z1), in the order it is laid; "bays" (label, x0, z0, x1, z1): a row of parking, its bays across its short side (over 8 m deep: two back to back); "plain_bays": one with no lines, on gravel;
 # "cars" (thing, x, z, the way it faces, colour); "lamps" (x, z, degrees); "things" (thing, x, y, z); "stands" (label, model, x, z, facing):
 # models too small to be buildings; "words" (label, the building, model x, y, z of the words' middle, metres to a pixel, colour, text);
 # "trees"; "gates": where its ways in meet the highway (z, on the place's own side); "around": the points a drive goes through, in order.
@@ -93,12 +94,93 @@ PLACES = {
         "bays": [("RowRoad", -6479.4, 6961, -6474, 6988), ("RowNorth", -6500.2, 6955.2, -6489.4, 6960.6)],
         "cars": [("base:pickup", -6476.7, 6978.5, "e", GREEN), ("base:sedan", -6498.8, 6957.9, "n", BLUE), ("base:sedan", -6476.7, 6965, "w", TAN)],
         "lamps": [(-6500.8, 6998.6, 45)],
-        "words": [("TyreWords", "TyreShop", 0, 5.14, 9.14, 0.0085, "Color(0.72, 0.1, 0.08, 1)", "PUGH TIRE & EXHAUST   no relation")],
+        "words": [("TyreWords", "TyreShop", 0, 5.14, 9.14, 0.008, "Color(0.72, 0.1, 0.08, 1)", "PUGH TIRE & EXHAUST   no relation")],
         "things": [("base:tire", -6527.4 + dx, .11 + .22 * k, 6974.0 + dz) for dx, dz, n in ((0, 0, 3), (.75, .3, 2), (.2, 1.1, 4), (-.7, .9, 1)) for k in range(n)],
         "gates": [6993.2],
         "trees": [trees(MIXED, 4, (-6547, 6954, -6536, 6990), 6.0, 104, (6, 9))]},
+    "Motel": {
+        # (the model has its desk in the block's own north end, so the drawing's hut out in front is not wanted)
+        "piece": 3, "side": "e", "title": "The motor court on the highway, Oxgate",
+        "buildings": [("Motel", "kit_motor_court_painted", -6367.5, 6881.4, "w", "#a99a80")],
+        "paint": [("Lot", "worn", -6402.5, 6851.5, -6375.4, 6911), ("Drive", "asphalt", HWY + ROAD, 6897.2, -6402.5, 6904.8)],
+        "bays": [("RowRooms", -6381.4, 6856.4, -6376, 6902.3), ("RowRoad", -6402.2, 6858, -6396.8, 6876.9)],
+        "cars": [("base:sedan", -6378.7, 6871.3, "e", CREAM), ("base:pickup", -6378.7, 6892.9, "w", BLUE), ("base:sedan", -6399.5, 6864.8, "e", BLACK)],
+        "lamps": [(-6401, 6908.6, 135), (-6401.4, 6854, 45)], "gates": [6901],
+        "trees": [trees(OAKS, 2, (-6426, 6858, -6408, 6884), 8.0, 105, (8, 11)), trees(MIXED, 4, (-6357, 6862, -6352, 6940), 9.0, 106, (7, 10))]},
+    "Used cars": {
+        "piece": 3, "side": "w", "title": "Lyle Pugh's used cars on the highway, Oxgate",
+        "buildings": [("Office", "kit_used_car_office", -6494.5, 6638.2, "e", "#3b4a5e")],
+        "paint": [("Lot", "worn", -6505, 6570, -6474, 6624), ("BackRow", "gravel", -6530, 6570, -6505, 6624), ("Front", "asphalt", -6489.2, 6624, -6474, 6645),
+                  ("Drive", "asphalt", -6474, 6608.4, HWY - ROAD, 6616), ("BehindHut", "dirt", -6518, 6624, -6501.4, 6647)],
+        "bays": [("RowRoad", -6479.6, 6572.4, -6474.2, 6604.8), ("RowMiddle", -6496, 6574, -6490.6, 6611.8)],
+        "plain_bays": [("RowFence", -6529.6, 6573, -6524.2, 6610.8)], "stock": True,
+        "cars": [("base:sedan", -6476.9, 6573.8, "e", RED), ("base:pickup", -6476.9, 6579.2, "e", CREAM), ("base:sedan", -6476.9, 6587.3, "e", GREEN), ("base:sedan", -6476.9, 6592.7, "e", TAN),
+                 ("base:pickup", -6493.3, 6583.5, "w", RED), ("base:sedan", -6493.3, 6599.6, "e", GREY), ("base:sedan", -6512, 6633.5, "n", TAN), ("base:pickup", -6508.4, 6640, "s", GREY)],
+        "lamps": [(-6472.6, 6606.6, 270), (-6506, 6571.4, 45)], "gates": [6612.2],
+        "words": [("PughWords", "Office", 0, 3.87, 5.08, 0.0052, "Color(0.72, 0.1, 0.08, 1)", "LYLE PUGH MOTORS   my face, my word")],
+        "trees": [trees(MIXED, 4, (-6547, 6556, -6535, 6640), 9.0, 107, (7, 11))]},
+    "Boat and caravan sales": {
+        "piece": 4, "side": "e", "title": "Boats and caravans on the highway, south of Oxgate",
+        "buildings": [("BoatShop", "oxgate_boat_caravan_sales", -6411.5, 8821, "w", "#b8ad8e")],
+        "paint": [("Lot", "gravel", -6424, 8834, -6380.4, 8890), ("Drive", "gravel", HWY + ROAD, 8861.6, -6424, 8869.4), ("Yard", "gravel", -6404, 8813, -6391, 8834), ("Front", "dirt", -6424, 8812.6, -6418.6, 8834)],
+        "plain_bays": [("RowRoad", -6423.8, 8836, -6418.4, 8860.3), ("RowSouth", -6417, 8884.4, -6387.3, 8889.8), ("RowField", -6386, 8842, -6380.6, 8869)],
+        "cars": [("base:pickup", -6421.1, 8848.2, "w", BLUE), ("base:sedan", -6383.3, 8851.5, "e", GREY)],
+        "lamps": [(-6403, 8834.8, 180)], "gates": [8865.5],
+        "trees": [trees(MIXED, 5, (-6378, 8800, -6353, 8848), 7.0, 108, (7, 11))]},
+    "Roadside bar": {
+        "piece": 4, "side": "w", "title": "The Jake Brake, the highway south of Oxgate",
+        "buildings": [("Bar", "oxgate_roadside_bar", -6510, 9138.5, "e", "#7e8877")],
+        "paint": [("Lot", "gravel", -6496.4, 9120, -6470, 9180), ("Back", "gravel", -6541, 9149.4, -6496.4, 9180), ("Drive", "gravel", -6470, 9166, HWY - ROAD, 9174), ("Trodden", "dirt", -6503, 9133.6, -6496.4, 9143)],
+        "plain_bays": [("RowRoad", -6475.6, 9121, -6470.2, 9164.2), ("RowBar", -6496.2, 9148.6, -6490.8, 9159.4), ("RowBack", -6540.6, 9174.4, -6497.4, 9179.8)],
+        "cars": [("base:pickup", -6472.9, 9141.3, "e", GREEN), ("base:pickup", -6472.9, 9155, "w", BLACK), ("base:sedan", -6493.5, 9152.7, "w", TAN), ("base:pickup", -6520.4, 9177.1, "n", GREY)],
+        "lamps": [(-6489.4, 9146.4, 90)], "gates": [9170],
+        "trees": [trees(OAKS, 3, (-6547, 9112, -6524, 9143), 9.0, 109, (8, 12))]},
+    "Farm stall and bait shop": {
+        "piece": 4, "side": "e", "title": "The bait shop on the highway, south of Oxgate",
+        "buildings": [("BaitShop", "oxgate_bait_stall", -6418.6, 9443.4, "w", "#b5ab90")],
+        "paint": [("Lot", "gravel", -6424, 9450.6, -6403.8, 9500), ("Drive", "gravel", HWY + ROAD, 9471, -6424, 9478.4), ("Front", "dirt", -6426, 9437, -6423, 9455)],
+        "plain_bays": [("RowField", -6409.4, 9457, -6404, 9494.8)],
+        "cars": [("base:pickup", -6406.7, 9466.4, "e", TAN), ("base:sedan", -6406.7, 9485.4, "w", BLUE)], "gates": [9474.7],
+        "trees": [trees(MIXED, 4, (-6401, 9440, -6362, 9496), 9.0, 110, (6, 10))]},
+    "Bowling alley": {
+        "piece": 2, "side": "e", "title": "The bowling alley on the highway, Oxgate",
+        "buildings": [("Alley", "oxgate_bowling_alley_painted", -6375.3, 7220.2, "s", "#a08f78")],
+        # the front lot is painted; the back of it is gravel nobody ever painted, for league nights
+        "paint": [("Side", "worn", -6424.4, 7190, -6404, 7246), ("Lot", "worn", -6424.4, 7246, -6351, 7272), ("League", "gravel", -6424.4, 7272, -6351, 7300),
+                  ("DriveNorth", "asphalt", HWY + ROAD, 7247.4, -6424.4, 7254.4), ("DriveSouth", "gravel", HWY + ROAD, 7281.8, -6424.4, 7289),
+                  ("Step", "walk", -6373, 7240.6, -6350.4, 7246), ("BackWalk", "walk", -6402.6, 7196.4, -6364.8, 7199.4), ("BackDoor", "walk", -6368.8, 7199.4, -6366.4, 7201.2)],
+        "bays": [("RowSide", -6423.6, 7191.5, -6418.2, 7245.5), ("RowFront", -6397, 7253.4, -6356.5, 7264.2)],
+        "plain_bays": [("RowLeague", -6393, 7271.6, -6366, 7282.4)],
+        "cars": [("base:sedan", -6420.9, 7230.7, "w", RED), ("base:pickup", -6420.9, 7203.7, "e", GREY), ("base:sedan", -6390.2, 7256.1, "s", CREAM), ("base:sedan", -6374, 7261.5, "n", BLUE), ("base:pickup", -6371.3, 7256.1, "n", TAN)],
+        "lamps": [(-6402.6, 7259, 90), (-6352.4, 7269, 270), (-6402.8, 7194.6, 0)], "gates": [7250.9, 7285.4],
+        "words": [("AlleyWords", "Alley", -13, 8.3, 16.38, 0.0125, "Color(0.72, 0.1, 0.08, 1)", "OLD BOYS BOWL")]},
+    "Grain elevator": {
+        # trucks: in by the south gate, the booth and the scale at the shed's mouth, tip under the roof, out behind and off by the north gate;
+        # the staff come off the mile road by a drive of their own and walk in at the east end
+        "piece": 5, "side": "e", "title": "The Beepis grain elevator on the highway, north of Oxgate",
+        "buildings": [("Elevator", "oxgate_grain_elevator_painted", -6298, 6168.8, "s", "#c2baa6")],
+        "paint": [("TruckIn", "asphalt", HWY + ROAD, 6231.4, -6340, 6238.6), ("Yard", "gravel", -6340, 6196, -6252, 6238.6), ("Mouth", "asphalt", -6268.6, 6179.6, -6256.8, 6196), ("Under", "asphalt", -6268.2, 6160.2, -6259.8, 6179.6),
+                  ("Tail", "asphalt", -6268.6, 6137.4, -6259.6, 6160.2), ("Turn", "gravel", -6284, 6107, -6252, 6137.4), ("Behind", "gravel", -6396, 6107, -6284, 6115),
+                  ("Bend", "gravel", -6396, 6115, -6384, 6136.4), ("TruckOut", "gravel", HWY + ROAD, 6128.4, -6396, 6136.4),
+                  ("StaffLot", "worn", -6235, 6245, -6170, 6265), ("StaffWay", "asphalt", -6170, 6257.4, -6159.6, 6265), ("StaffDrive", "asphalt", -6165.6, 6265, -6159.6, 6346.8),
+                  ("Walk", "walk", -6251.6, 6159, -6246, 6161.6), ("WalkSouth", "walk", -6248.4, 6161.6, -6246, 6249), ("WalkLot", "walk", -6246, 6246.6, -6235, 6249)],
+        "bays": [("RowNorth", -6233, 6245.2, -6195.2, 6250.6), ("RowSouth", -6216, 6259.4, -6178.2, 6264.8)],
+        "cars": [("base:pickup", -6226.2, 6247.9, "n", BLUE), ("base:sedan", -6201.9, 6247.9, "s", GREY), ("base:pickup", -6198.4, 6262.1, "s", RED)],
+        "lamps": [(-6346, 6229, 0), (-6250, 6200, 270), (-6236.4, 6256, 90)], "gates": [6235, 6132.4],
+        "road_z": 6350.0, "back_gate": (-6162.6, 6343),
+        "truck_half": 1.75, "truck": [(-6444, 6235), (-6330, 6226), (-6264, 6215), (-6264, 6168), (-6264, 6130), (-6340, 6111), (-6390, 6126), (-6444, 6132.4)],
+        "words": [("BeepisWords", "Elevator", -24, 27.4, 0.46, 0.0095, "Color(0.13, 0.25, 0.2, 1)", "BEEPIS\\nWE BUY GRAIN")],
+        "trees": [trees(MIXED, 6, (-6347, 6052, -6256, 6100), 12.0, 112, (8, 12))]},
+    "Fruit stand": {
+        "piece": 5, "side": "e", "title": "The fruit stand on the highway, north of Oxgate", "open": True,
+        "buildings": [("FruitStand", "kit_farm_stand", -6425.8, 6014, "w", "#8a6f4d")],
+        # a lay-by: in at one end, out at the other
+        "paint": [("LayBy", "gravel", -6430, 6020.4, -6414, 6060), ("In", "gravel", HWY + ROAD, 6022, -6430, 6028.6), ("Out", "gravel", HWY + ROAD, 6051.8, -6430, 6058), ("Trodden", "dirt", -6430, 6009.6, -6421.4, 6020.4)],
+        "plain_bays": [("Row", -6419.6, 6027.6, -6414.2, 6049.2)], "cars": [("base:pickup", -6416.9, 6034.4, "e", GREEN)],
+        "stands": [("Table", "oxgate_picnic_table", -6418, 6014.6, "s")], "gates": [6025.3, 6054.9],
+        "trees": [trees(OAKS, 1, (-6412, 6006, -6404, 6020), 6.0, 111, (9, 11))]},
 }
-BUILT = 1                                                   # the pieces that stand
+BUILT = int(next((a.split("=")[1] for a in sys.argv[1:] if a.startswith("--built=")), 2))  #                                                  # the pieces that stand
 
 
 def block_name(sq):
@@ -131,7 +213,9 @@ def bay_lines(row):
     along = x1 - x0 > z1 - z0
     n = int(round((x1 - x0 if along else z1 - z0) / STALL_W))
     lines = [(x0 + k * STALL_W - .06, z0, x0 + k * STALL_W + .06, z1) if along else (x0, z0 + k * STALL_W - .06, x1, z0 + k * STALL_W + .06) for k in range(n + 1)]
-    spots = [(x0 + (k + .5) * STALL_W, (z0 + z1) / 2) if along else ((x0 + x1) / 2, z0 + (k + .5) * STALL_W) for k in range(n)]
+    a, b = (z0, z1) if along else (x0, x1)
+    deep = [(a + b) / 2] if b - a < 8 else [a + STALL / 2, b - STALL / 2]
+    spots = [(x0 + (k + .5) * STALL_W, d) if along else (d, z0 + (k + .5) * STALL_W) for k in range(n) for d in deep]
     return lines, spots
 
 
@@ -296,10 +380,10 @@ def check_place(name, p):
             if a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]:
                 bad.append("trees may grow in %s" % n)
     # room for the cars the drawing asks
-    spots = [s for row in p.get("bays", []) for s in bay_lines(row)[1]]
+    spots = [s for row in p.get("bays", []) + p.get("plain_bays", []) for s in bay_lines(row)[1]]
     want = site[6] + (100 if BREAK == "bays" else 0)
-    if len(spots) + p.get("more_room", 0) < want:
-        bad.append("%d spaces, and the drawing asks for %d" % (len(spots) + p.get("more_room", 0), want))
+    if len(spots) < want:
+        bad.append("%d spaces, and the drawing asks for %d" % (len(spots), want))
     # a car: from the highway in, to every bay, along every lane, and out again
     xs = [v for q in p["paint"] for v in (q[2], q[4])]
     zs = [v for q in p["paint"] for v in (q[3], q[5])]
@@ -313,12 +397,14 @@ def check_place(name, p):
     hard = [s for _, m, x, z, f in solid for s in world_solid(m, x, z, f, .3, 1.6)] + [s for _, s in lamps + fences + crates]
     free = held(n) - near(hard, CAR, area)
     gates = [(round((HWY + side * (ROAD + 1.5)) / GRID), round(z / GRID)) for z in p["gates"]]
-    been = flood(free, gates[:1])
+    if p.get("back_gate"):                                  # (a way in from another road; the trucks' way and the staff's need not join)
+        gates.append(tuple(round(v / GRID) for v in p["back_gate"]))
+    been = flood(free, gates if p.get("back_gate") else gates[:1])
     for z, g in zip(p["gates"], gates):
         if g not in been:
             bad.append("the way in at z %.0f does not join" % z)
     parked = near([s for _, s in cars], CAR, area)
-    lane = flood(free - parked, gates[:1])
+    lane = flood(free - parked, gates[-1:] if p.get("back_gate") else gates[:1])
     lost = sum((round(x / GRID), round(z / GRID)) not in flood_to(lane, free, (x, z)) for x, z in spots)
     if lost:
         bad.append("%d of %d spaces cannot be driven to" % (lost, len(spots)))
@@ -351,7 +437,7 @@ def check_place(name, p):
                 bad.append("the door of %s at (%.1f, %.1f) is shut" % (label, *mid))
         if len(now) < .97 * (len(alone) - len(near(others, .3, room) & alone)):
             bad.append("a part of %s can no longer be walked to" % label)
-    if not doors:
+    if not doors and not p.get("open"):                    # ("open": a stand, all counter and no room)
         bad.append("no door anyone can walk to")
     return bad, len(spots), doors
 
@@ -381,8 +467,9 @@ def check():
         bad += ["%s: %s lies over the square's edge" % (block_name(sq), n) for n in over if BREAK != "square"]
         if len(s["paint"]) > PAINT_MOST:
             bad.append("%s: %d painted, and a square can have %d" % (block_name(sq), len(s["paint"]), PAINT_MOST))
-        if len(s["cars"]) > CARS_MOST:
-            bad.append("%s: %d parked cars, and %d is the most" % (block_name(sq), len(s["cars"]), CARS_MOST))
+        most = STOCK_MOST if any(PLACES[n].get("stock") for n in s["places"]) else CARS_MOST
+        if len(s["cars"]) > most:
+            bad.append("%s: %d parked cars, and %d is the most" % (block_name(sq), len(s["cars"]), most))
         if not BREAK:
             write(sq, s)
         print("  %-24s %d buildings, %d painted, %d cars, %d lamps: %s" % (block_name(sq), len(s["buildings"]), len(s["paint"]), len(s["cars"]), len(s["lamps"]), ", ".join(s["places"])))
