@@ -15,6 +15,7 @@ the front, made from this one, so the two cannot disagree.
 Paint shade and dirt, never sunlight: the game's sun is real. No words: the names go on separately.
 Measured the game's way: x east, y up, z south (the street), zero on the ground in the middle of the lot.
 """
+import copy
 import importlib
 import json
 import math
@@ -338,6 +339,48 @@ def stone(r, colour="#d9d0bc", block=0.0, seam=0.0, joint="#a89a82", stains=0.35
     r.mottle(0.08, 0.25, 0.04)
     if stains:
         r.shade(r.noise(0.18, 0.9, 2) ** 2, STAIN, stains)
+
+
+def column(r, trim, lit, dark, gold):
+    """A cast-iron column, one face of it: a panelled foot, flutes, a gilt capital."""
+    w, h = r.mw, r.mh
+    r.fill(trim)
+    n = max(3, int(w / 0.063) - 1)
+    for k in range(n):
+        x = (k + 0.9) * w / (n + 0.8)
+        r.shade(r.box(x - 0.012, h * 0.21, x + 0.012, h * 0.85), dark, 0.75)
+        r.light(r.box(x + 0.014, h * 0.21, x + 0.028, h * 0.85), lit, 0.55)
+    r.raised(0.04, 0.08, w - 0.04, h * 0.17, 0.03, sunk=True, lit=lit, dark=dark, a=0.6)
+    for y in (h * 0.185, h * 0.207, h * 0.85, h * 0.93):
+        r.fill(mix(trim, lit, 0.45), r.box(0, y, w, y + 0.05))
+        r.shade(r.box(0, y - 0.03, w, y), dark, 0.6)
+    r.fill(gold, r.box(0, h * 0.87, w, h * 0.925))
+    for k in range(int(w / 0.06)):
+        r.shade(r.oval(0.03 + 0.06 * k, h * 0.888, 0.014, 0.07), "#5d3a16", 0.8)
+    r.chips("#8f8a7c", r.Y < 0.9, much=0.68, size=0.07)
+    r.splash(0.35)
+
+
+def lintel(r, colour="#d9d0bc"):
+    """A flat stone over a window, its keystone cut in the middle."""
+    w, h = r.mw, r.mh
+    stone(r, colour)
+    for a, b in ((-0.13, -0.10), (0.13, 0.10)):
+        r.shade(r.line(w / 2 + a, h, w / 2 + b, 0, 0.025), "#6d5f4c", 0.7)
+    r.light(r.poly([(w / 2 - 0.12, h), (w / 2 + 0.12, h), (w / 2 + 0.09, 0), (w / 2 - 0.09, 0)]), "#ffffff", 0.25)
+    r.light(r.box(0, h - 0.04, w, h), "#ffffff", 0.35)
+    r.shade(r.box(0, 0, w, 0.035), "#5a4c3c", 0.5)
+
+
+def mosaic(r, field="#cfc6b0", line="#5a3a32", dark="#33403e"):
+    """The little tiles in a doorway: a field, a border with a key turned in it. No name."""
+    w, h = r.mw, r.mh
+    r.blocks(field, 0.055, 0.055, 0.012, "#8d8571", vary=0.05, offset=0.5, tints=("#c2b79e", "#dcd4c0"), chance=0.4)
+    e = r.edge(0, 0, w, h)
+    r.fill(line, (e > 0.12) * (e < 0.20))
+    r.fill(dark, (e > 0.26) * (e < 0.36) * ((np.floor(r.X / 0.12) + np.floor(r.Y / 0.12)) % 2 > 0))
+    r.fill(line, (e > 0.42) * (e < 0.46))
+    r.shade(r.noise(0.9, 0.7, 3) ** 2, STAIN, 0.4)
 
 
 def swatch(colour, seam=None, rough=0.10, edge=None):
@@ -958,35 +1001,95 @@ class Front(Skin):
                 x = cx + s * (rad + thick / 2)
                 self.box(x - thick / 2, x + thick / 2, spring - drop, spring, z, z + out, uv, "SEWD")
 
+    # --- a corner's second front, along x = E and seen from the side street: its picture starts at the main street
+    def side_facade(self, reg, z0, z1, y0, y1, x, holes=(), oz=None, oy=None, cut_y=(), tint=1.0):
+        oz, oy = z1 if oz is None else oz, y0 if oy is None else oy
+        for a, b, c, d in wall_pieces(z0, z1, y0, y1, holes):
+            cuts = [c] + [q for q in cut_y if c + 0.05 < q < d - 0.05] + [d]
+            for lo, hi in zip(cuts, cuts[1:]):
+                self.east(a, b, lo, hi, x, reg.uv(oz - b, lo - oy, oz - a, hi - oy), tint=tint)
+
+    def bay(self, way, uv, c, wide, y0, y1, at, back=0.13, reveal=None, head=None, head_high=0.26, over=0.12):
+        """An upstairs window the cheap way, on the main street ("S") or the side street ("E"): the glass set back, its
+        sides and head, and one flat stone over it. Its sill is a course that runs along the whole wall."""
+        a, b = c - wide / 2, c + wide / 2
+        was = self.role
+        self.role, self.small = "painted", True
+        if way == "S":
+            self.south(a, b, y0, y1, at - back, uv)
+        else:
+            self.east(a, b, y0, y1, at - back, uv)
+        if head:
+            f, o = (self.south, at + 0.05) if way == "S" else (self.east, at + 0.05)
+            f(a - over, b + over, y1, y1 + head_high, o, head)
+            if way == "S":
+                self.down(a - over, b + over, at, o, y1, head, tint=0.6)
+            else:
+                self.down(at, o, a - over, b + over, y1, head, tint=0.6)
+        self.role = "wall"
+        if way == "S":
+            self.east(at - back, at, y0, y1, a, reveal, tint=0.72)
+            self.west(at - back, at, y0, y1, b, reveal, tint=0.72)
+            self.down(a, b, at - back, at, y1, reveal, tint=0.55)
+        else:
+            self.south(at - back, at, y0, y1, a, reveal, tint=0.72)
+            self.north(at - back, at, y0, y1, b, reveal, tint=0.72)
+            self.down(at - back, at, a, b, y1, reveal, tint=0.55)
+        self.role, self.small = was, False
+
+    def wrap(self, y0, y1, out, reg, lo=0.0, hi=None, n=(1, 1), top=True, under=True, ends=True):
+        """A band round the corner: along the main street and the side street, standing `out`. n: how many times its
+        picture goes along each."""
+        W, E, N, S = self.W, self.E, self.N, self.S
+        hi = reg.mh if hi is None else hi
+        uv = reg.uv(0, lo, reg.mw, hi)
+        end = reg.uv(0, lo, max(0.1, min(out, reg.mw)), hi)
+        for q in range(n[0]):
+            x0, x1 = W + (E - W) * q / n[0], W + (E - W) * (q + 1) / n[0]
+            self.south(x0, x1 + (out if q == n[0] - 1 else 0), y0, y1, S + out, flip(uv) if q % 2 else uv)
+        for q in range(n[1]):
+            z0, z1 = S - (S - N) * (q + 1) / n[1], S - (S - N) * q / n[1]
+            self.east(z0, z1 + (out if q == 0 else 0), y0, y1, E + out, uv if q % 2 else flip(uv))
+        if ends:
+            self.west(S, S + out, y0, y1, W, end)
+            self.north(E, E + out, y0, y1, N, end)
+        for f, y, t, want in ((self.up, y1, 1.0, top), (self.down, y0, 0.7, under)):
+            if want:
+                edge = reg.uv(0, hi - 0.6 * (hi - lo), reg.mw, hi) if f == self.up else uv
+                f(W, E + out, S, S + out, y, edge, tint=t)
+                f(E, E + out, N, S, y, edge, tint=t)
+
     # --- what every shop on the row has
-    def party(self, high, para, cheek=3.0, brick_name="brick", coping="cream", thick=0.28, slide=0.32 * 13, front="S"):
+    def party(self, high, para, cheek=3.0, brick_name="brick", coping="cream", thick=0.28, slide=0.32 * 13, front="S", sides="WE"):
         """The two blank side walls, flush, their copings, and the front's returns above the roof line."""
         W, E, N, S = self.W, self.E, self.N, self.S
         b, cop = self.p[brick_name], self.p[coping].uv()
         self.on(self.brick_role)
-        self.tiled("west", N, S, -0.10, high, W, b, slide=slide, tint=0.94)
-        self.tiled("east", N, S, -0.10, high, E, b, slide=slide, tint=0.94)
+        for way, x, q in (("west", W, "W"), ("east", E, "E")):
+            if q in sides:
+                self.tiled(way, N, S, -0.10, high, x, b, slide=slide, tint=0.94)
         k = S - cheek
         if para > high + 0.01:
-            for f, x in ((self.west, W), (self.east, E)):
+            for f, x in ((self.west, W), (self.east, E))[:len(sides)]:
                 f(k, S, high, para, x, b.uv(0, 0.1, cheek, 0.1 + min(para - high, 2.2)), tint=0.94)
-            for f, x in ((self.east, W + thick), (self.west, E - thick)):
+            for f, x in ((self.east, W + thick), (self.west, E - thick))[:len(sides)]:
                 f(k, S - 0.28, high, para, x, b.uv(0, 0.1, cheek, 0.1 + min(para - high, 2.2)), tint=0.85)
         self.on("painted")
-        for x0 in (W, E - thick):
+        for x0 in (W, E - thick)[:len(sides)]:
             self.up(x0, x0 + thick, N, k, high, cop)
             if para > high + 0.01:
                 self.up(x0, x0 + thick, k, S - 0.28, para, cop)
                 self.on(self.brick_role).north(x0, x0 + thick, high, para, k, b.uv(0, 0.1, thick, 0.1 + min(para - high, 2.2)))
                 self.on("painted")
 
-    def top(self, at, high, para, name="roof", brick_name="brick", thick=0.28, cells=(2, 5), coping="cream"):
+    def top(self, at, high, para, name="roof", brick_name="brick", thick=0.28, cells=(2, 5), coping="cream", east=None):
         """The flat roof in pieces, each turned over from the last, and the walls round it from inside."""
         W, E, N, S = self.W, self.E, self.N, self.S
         b = self.p[brick_name]
         self.on(self.brick_role)
         for f, x in ((self.east, W + thick), (self.west, E - thick)):
-            f(N + thick, S - 0.28, at, high, x, b.uv(0, 0, 12.0, min(high - at, 2.3)), tint=0.85)
+            hi = east if east and x > 0 else high
+            f(N + thick, S - 0.28, at, hi, x, b.uv(0, 0, 12.0, min(hi - at, 2.3)), tint=0.85)
         self.south(W + thick, E - thick, at, high, N + thick, b.uv(0, 0, 7.0, min(high - at, 2.3)), tint=0.85)
         self.north(W + thick, E - thick, at, para, S - 0.28, b.uv(0, 0, E - W, min(para - at, 2.3)), tint=0.85)
         self.on("painted")
@@ -1110,7 +1213,7 @@ class Front(Skin):
         self.north(x - thick / 2, x + thick / 2, y0, y1, z0, edge or uv)
         self.south(x - thick / 2, x + thick / 2, y0, y1, z1, edge or uv)
 
-    def room(self, x0, x1, top, z0, z1, wall="room", floor="floor", tin="tin", bay=5.88, tile=(2, 6), back_gaps=(), ceil=(2, 8)):
+    def room(self, x0, x1, top, z0, z1, wall="room", floor="floor", tin="tin", bay=5.88, tile=(2, 6), ceil=(2, 8), sides="WE"):
         """The room behind the shop: its long walls, floor and ceiling."""
         self.on("room")
         self.room_box = (x0, x1, 0.0, top, z0, z1)
@@ -1118,8 +1221,10 @@ class Front(Skin):
         n = max(1, int(round((z1 - z0) / bay)))
         for j in range(n):
             a, b = z0 + (z1 - z0) * j / n, z0 + (z1 - z0) * (j + 1) / n
-            self.east(a, b, FL, top, x0, w.uv(), vs=(0.25,))
-            self.west(a, b, FL, top, x1, flip(w.uv()), vs=(0.25,))
+            if "W" in sides:
+                self.east(a, b, FL, top, x0, w.uv(), vs=(0.25,))
+            if "E" in sides:
+                self.west(a, b, FL, top, x1, flip(w.uv()), vs=(0.25,))
         for reg, (nx, nz), at, y in ((f, tile, self.up, FL), (c, ceil, self.down, top)):
             u0, v0, u1, v1 = reg.uv()
             for i in range(nx):
@@ -1288,7 +1393,13 @@ def clean():
     bpy.ops.wm.read_factory_settings(use_empty=True)
 
 
-def far_shop(k, name, high, para, wall, notes, faces=1, crest=None, jut=0.35, lip=0.5, size=(256, 128), roof_name="roof", tops=None):
+def turn_over(k):
+    """The same building with its side street on the other side: every face changes over, picture and shade and all."""
+    k.quads = [([(-p[0], p[1], p[2]) for p in (pts[1], pts[0], pts[3], pts[2])], [uv[1], uv[0], uv[3], uv[2]], tint, role) for pts, uv, tint, role in k.quads]
+    k.colours = [[c[1], c[0], c[3], c[2]] for c in k.colours]
+
+
+def far_shop(k, name, high, para, wall, notes, faces=1, crest=None, jut=0.35, lip=0.5, size=(256, 128), roof_name="roof", tops=None, mirror=False):
     """The same building from the end of the street: pictures of its own front, back and side on a plain box, the wall
     that stands up in front and the cornice as boxes of their own (a middle-of-the-lot tier, as the painter's far_model
     has, would lift the whole roof). faces: 2 for a corner, whose side street has a picture of its own."""
@@ -1353,6 +1464,8 @@ def far_shop(k, name, high, para, wall, notes, faces=1, crest=None, jut=0.35, li
     if tops:
         tops(m, k, trim_)
     m.colours = [[np.ones(3)] * 4 for _ in m.quads]          # the shade is in the pictures already
+    if mirror:
+        turn_over(m)
     clean()
     m.make(name, png)
     return op.export_painted(name, ROOT, notes)
@@ -1390,13 +1503,18 @@ def look(names, eye, target, fov, path, size=(800, 900), places=None, words=()):
     bpy.ops.render.render(write_still=True)
 
 
-def pictures(name, deep, high, wide, which=("front", "back")):
-    """art/data/<name>_front.png from across the road, _back.png from the alley's corner."""
+def pictures(name, deep, high, wide, which=("front", "back"), side=0):
+    """art/data/<name>_front.png from across the road, _back.png from the alley's corner. side: which way a corner's side
+    street is (1 east, -1 west), to stand where both fronts show."""
     d = os.path.join(ART, "data")
+    s = side or -1
     if "front" in which:
-        look([name], (-wide * 0.95, 1.7, 17.5), (-0.3, high * 0.44, 0.0), 39 if high < 11 else 50, os.path.join(d, name + "_front.png"), places=[(0.0, -deep / 2)])
+        if side:
+            look([name], (s * wide * 1.55, 1.7, 17.5), (s * 0.6, high * 0.43, -4.0), 54, os.path.join(d, name + "_front.png"), places=[(0.0, -deep / 2)])
+        else:
+            look([name], (-wide * 0.95, 1.7, 17.5), (-0.3, high * 0.44, 0.0), 39 if high < 11 else 50, os.path.join(d, name + "_front.png"), places=[(0.0, -deep / 2)])
     if "back" in which:
-        look([name], (wide * 1.5, high * 1.3, -deep - 17.0), (0.0, high * 0.40, -deep * 0.72), 50, os.path.join(d, name + "_back.png"), places=[(0.0, -deep / 2)])
+        look([name], (-s * wide * 1.5, high * 1.3, -deep - 17.0), (0.0, high * 0.40, -deep * 0.72), 50, os.path.join(d, name + "_back.png"), places=[(0.0, -deep / 2)])
     if "in" in which:                                        # to look at while working; not kept
         look([name], (which[-1], 1.7, 3.6), (which[-1], 1.9, -4.0), 68, os.path.join(ROOT, ".test", name + "_in.png"), places=[(0.0, -deep / 2)])
 
@@ -1420,10 +1538,13 @@ def build_set(base, depths, paint, shape, wall, wall_names, high, para, notes, s
             solid.data.flip_normals()
         k = shape(sheet, p, name, deep, turn)
         k.bake(strength=strength)
+        seen = copy.copy(k)                                  # (the far version is made the first way round, then turned too)
+        if mirror:
+            turn_over(k)
         k.make(name, png, tints={"wall": factor}, part="outside")
         k.make("inside", png, part="inside")
         solid.name = "solid-colonly"
         rec = op.export_painted(name, ROOT, notes + (" %d m deep." % deep) + " Same solid as %s." % base)
         print("OC_BUILD   outside %d, inside %d; %s" % (2 * k.inner, 2 * (len(k.quads) - k.inner), rec["roles"]))
-        far_shop(k, name + "_far", high, para, factor, "Far version of %s." % name, **(far or {}))
+        far_shop(seen, name + "_far", high, para, factor, "Far version of %s." % name, mirror=mirror, **(far or {}))
     return name0
