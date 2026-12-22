@@ -23,6 +23,7 @@ var told: Array = []                 # what this machine's player was told, newe
 var _sent: Dictionary = {}
 var _tick := 0.0
 var _file: Dictionary = {}
+var allow_test := false              # a branch marked "test" in branches.json is placed only by a check (tools/bank_branches.gd)
 
 
 func setup(m: Node) -> void:
@@ -58,6 +59,9 @@ func place(n: Node3D) -> bool:
 	if c.is_empty() and id != "bank":
 		push_warning("bank_branch: no branch '%s' in economy/branches.json" % id)
 		return false
+	if bool(c.get("test", false)) and not allow_test:
+		push_warning("bank_branch: '%s' is a test fixture, placed only by tools/bank_branches.gd" % id)
+		return false
 	placed[id] = n
 	_mark(n, "Counter", c.get("counter", {}).get("at", [0, 0, -2]), 0.0)
 	_mark(n, "Vault", c.get("vault_at", {}).get("at", [0, 0, -6]), 0.0)
@@ -77,6 +81,17 @@ func _mark(n: Node3D, what: String, at: Array, yaw: float) -> void:
 		n.add_child(m)
 	m.position = Vector3(float(at[0]), float(at[1]), float(at[2]))
 	m.rotation_degrees.y = yaw
+
+
+## The branches standing in the world now: only these are ticked, funded and shared (an unplaced
+## branch costs the town nothing).
+func live() -> Array:
+	var out: Array = []
+	var every: bool = main.bank != null and main.bank.breaks.has("fund")
+	for id: String in (main.bank.branches() if every else placed):
+		if main.bank.is_branch(id) and (every or (is_instance_valid(placed[id]) and placed[id].is_inside_tree())):
+			out.append(id)
+	return out
 
 
 ## The branch whose counter `body` stands at ("" for none).
@@ -146,8 +161,16 @@ func serve(peer: int, id: String, what: String) -> int:
 	var n := 0
 	match what:
 		"hold_up":
+			if str(body.get("weapon")) == "" and not b.breaks.has("unarmed"):
+				_tell(peer, _words("unarmed", {"title": title}))
+				return -1
+			if not open:
+				_tell(peer, _words("shut", {"title": title, "opens": int(b.branch_cfg(id).get("hours", [9, 16])[0])}))
+				return -1
 			n = b.hold_up_at(id, key, float(use.get("hold_secs", 3.0)))
-			Hooks.emit("bank_alarm", {"branch": id, "peer": peer, "at": (placed[id] as Node3D).global_position})
+			var alarm: Node3D = placed[id].get_node_or_null("Alarm")
+			var at: Vector3 = (placed[id] as Node3D).global_position if alarm == null or b.breaks.has("alarm") else alarm.global_position
+			Hooks.emit("bank_alarm", {"branch": id, "peer": peer, "at": at})
 			_tell(peer, _words("hold_up" if n > 0 else "drawer_dry", {"title": title, "amount": e.shown(n)}))
 		"deposit", "withdraw":
 			if not open:
@@ -172,14 +195,14 @@ func _physics_process(delta: float) -> void:
 	if not main.economy.on():
 		return
 	var hour := float(Rules.get_value("base:time_of_day", 13.0))
-	for id: String in main.bank.branches():
+	for id: String in live():
 		main.bank.branch_tick(id, hour)
 	_share()
 
 
 func _share() -> void:
 	var out := {}
-	for id: String in main.bank.branches():
+	for id: String in live():
 		out[id] = [main.economy.balance(main.bank.drawer_of(id)), main.bank.vault_open_at(id), main.bank.alarms_at(id).size()]
 	if out != _sent:
 		_sent = out

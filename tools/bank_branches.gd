@@ -10,15 +10,21 @@ extends Node
 ##   B1 the guest walks to the second branch's counter and presses use: its whole purse is paid in;
 ##   B2 it walks to the first branch's counter and presses use: the first pays out of that account;
 ##   B3 asked at the second branch's counter while standing at the first's, the host refuses;
-##   B4 the host's own player holds up the second branch: its purse up by what left that branch's
-##      drawer, the second branch's alarm rung once, Open City Bank's drawer, vault and alarms untouched.
+##   B-1 before any building places it, the second branch's vault and drawer hold nothing: an unplaced
+##      branch costs the town nothing (item 794, run 2);
+##   B4 the host's own player, bare-handed, is refused (nothing moves, no alarm); after hours, armed, refused
+##      too; then armed, in hours, holds up the second branch (turned a quarter round): its purse up by
+##      what left that branch's drawer, the second branch's alarm rung once, each alarm hook naming the
+##      second branch at its Alarm, worked out here from the building's transform and branches.json's
+##      alarm_at, and Open City Bank's drawer, vault and alarms untouched.
 ## Guest:
 ##   G1 it was told in one line each time (paid in, paid out, refused at the wrong counter);
 ##   G2 its shared purse and account are the host's numbers;
 ##   G3 its shared state of the second branch (drawer, vault, alarms) is the host's;
 ##   G4 it stood the same counters in the same places as the host.
 ## Made faults: --branch-break=own (each branch keeps its own accounts: B2 must FAIL), =drawer (a hold-up
-## anywhere robs Open City Bank's drawer: B4 must FAIL).
+## anywhere robs Open City Bank's drawer: B4 must FAIL), =unarmed (bare hands may hold up: B4), =alarm (the
+## alarm sent at the building's origin: B4), =fund (every branch in the file funded, placed or not: B-1).
 ## Ends with BRANCHES: PASS or FAIL (host), BRANCHES guest: PASS or FAIL.
 
 const O := Vector3(0, 600, 0)
@@ -43,10 +49,16 @@ func run(m: Node) -> void:
 		Rules.set_value("base:time_of_day", 11.0)
 	while not main.in_game or main.local_player() == null:
 		await get_tree().physics_frame
-	_stand_place()
+	var unplaced := ""
 	if multiplayer.is_server():
 		for k: String in brk:
 			main.bank.breaks[k] = true
+		await _wait(1.5)            # (the branches tick twice a second: an unplaced one must not be funded)
+		unplaced = "vault %d, drawer %d" % [main.economy.balance("vault:test_branch"), main.economy.balance("drawer:test_branch")]
+	main.bank_branches.allow_test = true
+	_stand_place()
+	if multiplayer.is_server():
+		_say(unplaced == "vault 0, drawer 0", "B-1 the second branch, before a building placed it: %s (want 0 and 0)" % unplaced)
 		await _host()
 	else:
 		await _guest()
@@ -77,6 +89,7 @@ func _stand_place() -> void:
 		b.name = "Branch_" + IDS[i]
 		b.set_meta("bank_branch", IDS[i])         # how a map's block or scene places one
 		b.position = Vector3(-10.0 + 20.0 * i, 0, 4)
+		b.rotation_degrees.y = 90.0 * i            # the second turned, so a wrong frame shows
 		place.add_child(b)
 
 
@@ -165,14 +178,28 @@ func _host() -> void:
 
 	# --- B4: the host holds up the second branch ---
 	me.global_position = _stand("test_branch")
+	me.weapon = ""
 	await _wait(1.0)
 	var mine0: int = e.purse("peer 1")
 	var drawer0: int = e.balance("drawer:test_branch")
 	var al0: int = b.alarms_at("test_branch").size()
+	var bare: int = main.bank_branches.serve(1, "test_branch", "hold_up")
+	me.weapon = "base:pistol"
+	Rules.set_value("base:time_of_day", 20.0)
+	var late: int = main.bank_branches.serve(1, "test_branch", "hold_up")
+	Rules.set_value("base:time_of_day", 11.0)
+	_say(bare == -1 and late == -1 and e.purse("peer 1") == mine0 and e.balance("drawer:test_branch") == drawer0 and rang.is_empty() and b.alarms_at("test_branch").size() == al0,
+		"B4a bare hands refused (%d), after hours refused (%d): purse +%d, drawer %d from %d, alarm hooks %d" % [bare, late, e.purse("peer 1") - mine0, e.balance("drawer:test_branch"), drawer0, rang.size()])
 	var n1: int = main.bank_branches.serve(1, "test_branch", "hold_up")
 	var n2: int = main.bank_branches.serve(1, "test_branch", "hold_up")
 	var took := n1 + n2
 	var home1 := [e.balance("drawer:bank"), e.balance("vault:bank"), b.alarms.size()]
+	var aa: Array = b.branch_cfg("test_branch").get("alarm_at", [])
+	var where: Vector3 = (main.bank_branches.placed["test_branch"] as Node3D).global_transform * Vector3(aa[0], aa[1], aa[2])
+	var right := rang.size() == 2
+	for info: Dictionary in rang:
+		right = right and str(info.get("branch")) == "test_branch" and int(info.get("peer")) == 1 and (info.get("at", Vector3.INF) as Vector3).distance_to(where) < 0.01
+	_say(right, "B4b each alarm hook named the second branch at its alarm %s: %s" % [str(where), str(rang)])
 	_say(took > 0 and e.purse("peer 1") == mine0 + took and e.balance("drawer:test_branch") == drawer0 - took and b.alarms_at("test_branch").size() == al0 + 1 and rang.size() == 2 and home1 == home0,
 		"B4 held up: purse +%d, the branch's drawer %d from %d, its alarms %d from %d, alarm hooks %d, Open City Bank's drawer, vault, alarms %s (were %s)" % [
 			e.purse("peer 1") - mine0, e.balance("drawer:test_branch"), drawer0, b.alarms_at("test_branch").size(), al0, rang.size(), str(home1), str(home0)])

@@ -41,7 +41,8 @@ func _init(economy) -> void:
 	for v: Dictionary in cfg().get("vans", []):
 		vans[str(v.get("id", ""))] = {"doors": float(v.get("doors", {}).get("health", 300)), "open": false, "round_day": -1}
 	e.move(e.TOWN, "vault:bank", int(cfg().get("vault", {}).get("starts", 0)), "vault: what it held")
-	begin_branches()                  # the other branches' vaults, as Open City Bank's (item 794)
+	# (item 794) another branch's vault is filled from the town only when a building places it
+	# (core/bank_branches.gd), never for a branch the map does not use.
 
 
 func cfg() -> Dictionary:
@@ -314,7 +315,9 @@ func sign_on(key: String, name: String, at_place: String, van: String) -> String
 ##     b.hold_up_at(id, key, secs)        a gun on that branch's teller: its own drawer, its own alarm
 ##     b.vault_try_at(id, how, hour, amount) / b.vault_take_at(id, key, n)
 ## Tests only: breaks "own" keeps an account at each branch (so another branch cannot pay it out);
-## "drawer" robs Open City Bank's drawer whichever branch is held up.
+## "drawer" robs Open City Bank's drawer whichever branch is held up; core/bank_branches.gd reads
+## "unarmed" (a hold-up with empty hands), "alarm" (the alarm sent at the building's origin) and "fund"
+## (every branch in the file ticked and funded, placed or not).
 
 const HOME := "bank"
 
@@ -369,13 +372,6 @@ func _state(id: String) -> Dictionary:
 		branch[id] = {"frac": 0.0, "opened_day": -1, "vault": {"open": false, "drilled": 0.0, "blown": false}, "alarms": []}
 		e.move(e.TOWN, vault_of(id), int(branch_cfg(id).get("vault", {}).get("starts", 0)), "vault: what it held")
 	return branch[id]
-
-
-## Every branch but Open City Bank's own begun (its vault filled from the town, once).
-func begin_branches() -> void:
-	for id: String in branches():
-		if id != HOME:
-			_state(id)
 
 
 func branch_open(id: String, hour: float) -> bool:

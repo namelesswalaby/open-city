@@ -81540,6 +81540,27 @@ The five left are the map's, for the PC's lane (no map file changed here):
 - Nothing was seen in play.
 - The `mixed` minimum of 4 stays on each machine was lowered from my first 6, because the guest counts one stay fewer: its first stay starts before it watches.
 
+## Iteration 903 (2026-12-22 15:24): the test branch costs normal play nothing, and a hold-up needs a gun and open doors (item 794)
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.834
+
+Run 2 of item 794 (Codex, Crucible row 855, on d5fcecd76): the unplaced `test_branch` took 6,000 from the town at start and 400 more at opening, in normal play; `serve` checked neither a weapon nor the hours for a hold-up and sent the building's origin as the alarm's place; and the check passed a wrong branch or a wrong alarm place.
+
+**What changed.**
+- `core/bank.gd`: `_init` no longer begins every branch in the file (`begin_branches` is gone). A branch's vault is filled from the town the first time it is used, and nothing reaches it unless a building stands it in the world.
+- `core/bank_branches.gd`: new `live()`, the placed branches standing in the tree; only these are ticked (the daily float) and shared. A branch marked `"test": true` is not placed unless `allow_test` is set, which only `tools/bank_branches.gd` sets. A hold-up at `serve` on the host now needs a weapon in the asker's hand (else the teller's line `words.unarmed`, nothing moved, no alarm) and the branch open (else `words.shut`). The `bank_alarm` hook sends the branch's `Alarm` marker's world position, `alarm_at` through the building's transform.
+- `mods/base/economy/branches.json`: `test_branch` gets `"test": true`; new `words.unarmed`. `mods/base/economy/README.md` lists both keys.
+- `tools/bank_branches.gd`: B-1, the test branch's vault and drawer before the place stands it (must be 0 and 0); the second branch is now turned a quarter round; B4a, bare hands refused, after hours refused, nothing moved and no hook; B4b, every alarm hook names `test_branch`, peer 1, at `alarm_at` worked out from the building's transform. New made faults in `tools/sweep.json` (`bankbranch`): `unarmed`, `alarm`, `fund`. The check got stricter.
+
+**How a map file places a branch** (unchanged from Iteration 859): any Node3D in a block scene, or added by a map's code, with metadata `bank_branch` set to the id of a branch in `economy/branches.json` other than a `test` one. Its counter, vault, staff and alarm are stood under it where the data says.
+
+**Verified.** `load` PASS (`LOAD fixed=311`, 21 s); `bankbranch` PASS (28 s), host and guest: B-1 vault 0 and drawer 0; B4a -1 and -1, purse +0, hooks 0; B4b both hooks `test_branch` at (6.2, 602.4, 5.5); B4 purse +90, the branch's drawer 310 from 400, Open City Bank's [600, 20000, 0] untouched; G1 to G4 ok. Each made fault alone FAILs: `own` (B1, B2), `drawer` (B4), `unarmed` (B4a: bare hands took 45), `alarm` (B4b: hook at the origin (10, 600, 4)), `fund` (B-1: vault 6000, drawer 400, the fault Codex found).
+
+**Not verified.** A guest's hold-up through the use key (the hold-up is the host's own player; a guest's goes through the same `serve`). `bank` and `bank_live` were not rerun (nothing above section (e) of `core/bank.gd` changed but the removed line; the sweep reruns them). A map that places a `test` branch is refused with a warning, which no check covers.
+
+**Backlog.** Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:50 when written, to Dave, on measuring the painted town: "if you need to test speed fly a helicopter thru it, seriously like this was already a test". Speed is judged by `--heliframes`, the same flight over the old street and the painted one, not by a camera standing still.

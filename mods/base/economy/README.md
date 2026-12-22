@@ -100,6 +100,7 @@ bank.json's, only its places are read here.
 | `words.hold_up` | text | "" (nothing said) | the teller hands over the drawer: `{amount}` |
 | `words.drawer_dry` | text | "" (nothing said) | held up with the drawer empty |
 | `words.far` | text | "" (nothing said) | asked from away from that counter |
+| `words.unarmed` | text | "" (nothing said) | a hold-up asked with empty hands (the host refuses it) |
 | `branches` | record | {} | branch id -> the branch; its `title`, `hours`, `drawer`, `vault` and `alarm` as bank.json's, its own money in `drawer:<id>` and `vault:<id>` |
 | `counter` | record | {} | the counter: `at` [x, y, z] and `reach` (metres, 2.2) |
 | `vault_at` | record | {} | the vault's door: `at` and `reach` |
@@ -107,6 +108,7 @@ bank.json's, only its places are read here.
 | `staff.job` | text | "staff" | what they do there |
 | `staff.yaw` | degrees | 0 | which way they face |
 | `alarm_at` | [x, y, z] | [0, 2.5, -3] | where its alarm bell hangs |
+| `test` | true/false | false | a check's fixture: no map can place it. No branch is paid for (vault, drawer) until a building places it |
 
 ## Every key: work.json
 
