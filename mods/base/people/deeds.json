@@ -32,5 +32,38 @@
   "dead": "Dead.",
   "cast_most": 300,
   "deeds_kept": 12,
-  "card_lines": 5
+  "card_lines": 5,
+  "mind": {
+    "about": "The person card's three lines of character (item 657; mods/base/scripts/people.gd card_for; tools/card.gd checks them). 'mood': how they are, then the thought weighing most, joined by ' · '. Their mood against their own break line (core/mood.gd line()) picks a word from 'bands', the first whose 'from' it is at or above; a bad thought running with a 'feel' of its own gives that word instead, unless they are in the best band. 'breaking' while a bad day is on, 'after' while its steam-let-off thought runs. 'thoughts': what each thought of mods/base/people/moods.json says. 'traits': each trait of mods/base/people/traits.json in words (one not here is its name, capitalised). 'company': who they are with, by People.knows() between them and the one beside them ('' or not listed: 'other'); 'helping' the same for one they kneel by, 'partner' for an officer by an officer, 'body' for one already dead. A mod changes any word by giving this block again.",
+    "bands": [
+      { "from": 0.35, "says": "In good spirits" },
+      { "from": -0.2, "says": "Getting on with the day" },
+      { "from": -0.6, "says": "Out of sorts" },
+      { "from": -1.0, "says": "Fed up" },
+      { "from": -99, "says": "At the end of their rope" }
+    ],
+    "breaking": "Losing it",
+    "after": "Broke down",
+    "thoughts": {
+      "heard_shot": { "says": "heard gunfire", "feel": "On edge" },
+      "saw_fight": { "says": "saw a fight", "feel": "Rattled" },
+      "saw_harm": { "says": "saw someone hurt", "feel": "Shaken" },
+      "knocked_down": { "says": "was knocked down", "feel": "Sore" },
+      "shoved": { "says": "got shoved", "feel": "Irritated" },
+      "hurt": { "says": "got hurt", "feel": "In pain" },
+      "friend_hurt": { "says": "saw a friend hurt", "feel": "Upset" },
+      "rain": { "says": "soaked in the rain", "feel": "Fed up" },
+      "small_hours": { "says": "up too late", "feel": "Tired" },
+      "honked_at": { "says": "got honked at", "feel": "Irritated" },
+      "driven_at": { "says": "nearly run down", "feel": "On edge" },
+      "walked_up": { "says": "somebody stopped by" }
+    },
+    "traits": {
+      "skittish": "Skittish", "brave": "Brave", "mild": "Mild", "hothead": "Hothead",
+      "nosy": "Nosy", "keeps_to_self": "Keeps to themselves", "loyal": "Loyal",
+      "opportunist": "Opportunist", "gossip": "Gossip", "discreet": "Discreet"
+    },
+    "company": { "household": "With their household", "neighbour": "Out with a neighbour", "workmate": "Out with a workmate", "other": "Out with friends" },
+    "helping": { "household": "Helping one of their household", "partner": "Helping a downed partner", "body": "Kneeling by a body", "other": "Helping a friend up" }
+  }
 }

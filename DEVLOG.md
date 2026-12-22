@@ -81498,6 +81498,24 @@ The five left are the map's, for the PC's lane (no map file changed here):
 
 **Backlog.** Unchanged.
 
+## Iteration 901 (2026-12-22 15:22): the person card says how they feel and who they are (item 657) — 0.1.832
+*Written by Claudia, on the Mac.*
+
+**Why.** walaby, 2026-12-19 02:15, chose "Person card mood" first ("the idea was to make npcs like in rimworld"). The card gave a name, a job and what you saw, and nothing of their character.
+
+**Changed.**
+- `mods/base/scripts/people.gd` `card_for()` (the host's, so a guest is sent the same card) adds three lines in words, each "" when there is nothing to say: `mood`, how they are and the thought weighing most ("On edge · heard gunfire"; "Losing it" during a break, "Broke down" while its after-thought runs); `traits`, from `People.traits()` ("Discreet · Opportunist"); `company`, the one they kneel by ("Helping a downed partner", "Kneeling by a body") or the party member beside them, by `People.knows()` ("With their household", "Out with a workmate"). Empty parts are left out, so no dangling " · ". A dead person or a robot gets no mood. `--card-break=mind` turns all three off.
+- The words are data: a new `mind` block in `mods/base/people/deeds.json` with the mood bands (measured against the person's own break line, `core/mood.gd` `line()`), what each thought of `moods.json` says and the feeling it gives, the traits in words and the company words.
+- `core/person_card.gd` shows the three lines under what they are doing, and gives the distance in feet and the speed in mph (item 601).
+- `tools/card.gd` has two new verdicts (9 in all): a shot heard by the person shows "· heard gunfire" on the card, in words with no digit; every walker with traits has them in words, the same count, no raw key. The guest's verdict now also asks that the guest's mood, traits and company match the host's for the same person. The stats verdict now looks for "mph" and " ft".
+- `tools/sweep.json`: the card check is in the sweep for the first time (`card`, host and guest, break `--card-break=mind`).
+
+**Verified.** `card` PASS (26 s, host and guest): the guest's lines `["On edge · heard gunfire", "Discreet · Opportunist", ""]` match the host's, and 56 walkers with traits all read in words. With `--break=card` it FAILS on 3 verdicts (mood, traits, guest). `load`, `goes_home`, `medical` PASS. `together` FAILED (87 of 2709 looks too far from the leader; out of the lanes 70); it runs no card code, so this change did not cause it. Reported, not mended.
+
+**Not verified.** The company line in play: the check's person was walking alone, so no party or helper line was shown on a card. A break's "Losing it" and "Broke down" were not shown in a run. Not looked at in a window.
+
+**Backlog.** Item 643 keeps the posture half (body language). The `together` red is for whoever has it.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:50 when written, to Dave, on measuring the painted town: "if you need to test speed fly a helicopter thru it, seriously like this was already a test". Speed is judged by `--heliframes`, the same flight over the old street and the painted one, not by a camera standing still.
