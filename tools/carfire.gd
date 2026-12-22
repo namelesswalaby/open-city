@@ -24,6 +24,8 @@ var dir := ""
 var shot: Camera3D
 var only := ""
 var break_pick := OS.get_cmdline_user_args().has("--carfire-break=pick")     # made fault: the old pick (item 672)
+var break_guard := OS.get_cmdline_user_args().has("--carfire-break=guard")   # made fault: the driverless guard reversed (item 672)
+var put_out: Array = []          # every driver_put_out heard: {vehicle, driver, by}
 
 
 func run(m: Node) -> void:
@@ -35,6 +37,7 @@ func run(m: Node) -> void:
 	for rule in ["base:pedestrians", "base:traffic", "base:police", "base:bleeding"]:
 		Rules.set_value(rule, 0)
 	Rules.set_value("base:time_of_day", 13.0)
+	Hooks.on("driver_put_out", func(info): put_out.append(info))
 	await _wait(1.5)
 	while not main.in_game or main.local_player() == null:
 		await get_tree().physics_frame
@@ -81,10 +84,19 @@ func run(m: Node) -> void:
 		var lit_at: Vector3 = taxi.global_position
 		taxi.hurt(taxi.health + 1.0, 0, {})
 		await _wait(0.5)
+		# The exact entrant: the driver the hook named for this very vehicle, not whoever is new nearby.
 		var driver: Node3D = null
+		var mine: Array = put_out.filter(func(i): return i.vehicle == taxi)
+		if mine.size() == 1:
+			driver = mine[0].driver
+		var near_new: Array = []
 		for n in get_tree().get_nodes_in_group("npcs"):
 			if not people_before.has(n) and n.global_position.distance_to(taxi.global_position) < 8.0:
-				driver = n
+				near_new.append(n)
+		var last_new = near_new.back() if not near_new.is_empty() else null
+		var first_new = near_new.front() if not near_new.is_empty() else null
+		_say(driver != null and driver == last_new and driver == first_new,
+			"the person put out of the picked car is the one hook driver_put_out named for it, whichever way round the new people near it are read (%d hooks for it, %d new near)" % [mine.size(), near_new.size()])
 		var bailed: bool = int(Hooks.counts.get("driver_put_out", 0)) == out_before + 1 and driver != null and not taxi.autopilot and taxi.fire == 1 and taxi.driver_seen()["who"] == -1
 		var trail: Array = []
 		var took := 0.5
@@ -374,17 +386,26 @@ func _bus_entry_part() -> void:
 		return
 	bus.autopilot = true
 	await _wait(0.5)
-	var out_n := int(Hooks.counts.get("driver_put_out", 0))
+	var out_n := put_out.size()
 	var folk_n: int = get_tree().get_nodes_in_group("npcs").size()
-	var tries := 0
-	while bus.driver_id == 0 and tries < 5:          # (the entry is a request; a try or two may be turned away while the bus settles)
-		bus.request_enter()
-		await _wait(0.4)
-		tries += 1
-	var out_now := int(Hooks.counts.get("driver_put_out", 0))
+	var stale_n: int = me.get("_stale_hold")
+	var was_driverless: bool = bus.driverless
+	var before: int = bus.driver_id
+	if break_guard:          # made fault: the driverless guard is gone, so a bus with nobody at the wheel has someone put out of it
+		bus.driverless = false
+	me.pending_vehicle = bus
+	bus.request_enter()
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	var at_once: int = bus.driver_id
+	await _wait(0.4)
+	var later: int = bus.driver_id
+	var stale_d: int = int(me.get("_stale_hold")) - stale_n
 	var folk_now: int = get_tree().get_nodes_in_group("npcs").size()
-	_say(bus.driverless and out_now == out_n and folk_now == folk_n and bus.driver_id != 0,
-		"hijacking the driverless town-line bus through request_enter puts nobody out (put out %d, people %d to %d, driver now %d)" % [out_now - out_n, folk_n, folk_now, bus.driver_id])
+	var for_bus: Array = put_out.slice(out_n).filter(func(i): return i.vehicle == bus)
+	print("CARFIRE bus driver_id: before %d, at once %d, +0.4 s %d, stale holds let go %d" % [before, at_once, later, stale_d])
+	_say(was_driverless and before == 0 and for_bus.is_empty() and folk_now == folk_n and at_once == me.peer_id and later == me.peer_id and stale_d == 0,
+		"hijacking the driverless town-line bus through request_enter puts nobody out (put out %d, people %d to %d) and the entrant, and nobody else, holds the wheel (driver_id %d, %d, %d; seat let go %d times)" % [for_bus.size(), folk_n, folk_now, before, at_once, later, stale_d])
 	bus.driver_id = 0
 	bus.queue_free()
 	await _wait(0.3)

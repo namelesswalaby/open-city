@@ -81044,6 +81044,17 @@ Codex (Crucible row 779, on b6c05c66e) found that a call from the bottom made wh
 
 **Backlog.** Unchanged.
 
+## Iteration 874 (2026-12-22 13:44): carfire names the exact entrant and traces the bus's seat (item 672, run 3)
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.812
+
+**What changed** (`tools/carfire.gd` only; `core/` untouched): the street part now listens to `driver_put_out` and takes the person the hook named for that very vehicle, and checks the last and the first new person within 8 m are that same one (the order reversed as a control). The bus part hijacks through `request_enter` and traces the bus's `driver_id` before (0), at once after (2 physics frames) and at +0.4 s, with the player's `_stale_hold` counted over the window (it can let a granted seat go every 0.5 s); it requires nobody put out, no new person, and the entrant alone holding the wheel at every step. New made fault `--carfire-break=guard` (the `driverless` guard reversed on the bus); `carfire_street`'s `break` in `tools/sweep.json` now uses it, and `--carfire-break=pick` stays in the script.
+
+**Verified**: load PASS; `carfire_street` 10 of 10 PASS in one run of ten (Mac slot 4). Made fault `pick`: FAIL. Made fault `guard`: FAIL cleanly (put out 1, people 3 to 4, driver_id 0, 1, 1). Bus trace on a normal run: 0, 1, 1, stale holds 0. Logs kept separately in `.test/check/`.
+
+**Not verified**: the full `carfire` (stage parts), a guest's view of the bus entry.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:50 when written, to Dave, on measuring the painted town: "if you need to test speed fly a helicopter thru it, seriously like this was already a test". Speed is judged by `--heliframes`, the same flight over the old street and the painted one, not by a camera standing still.
