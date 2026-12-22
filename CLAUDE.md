@@ -93,12 +93,12 @@ fight and mod" (walaby, 2026-12-09), a PS2-era crime city crossed with a physics
   (and picture it, for a look), then the rest a piece at a time, each its own commit. An item too big for that is
   split before it is queued; a session that finds its item is a sweeping pass does the first piece and
   says what is left.
-  - **One active assignment** in `NOW.md`, kept by Dave ("How the work runs"), with the
+  - **One active assignment** in `NOW.md` ("How the work runs"), with the
     objective, deliverable, exclusions and what counts as done. On resuming or after compaction, read
     that assignment and walaby's latest direction first. Check the recorded status before acting.
-  - **Unresolved design decisions belong to walaby.** Dave and the builders may choose how to implement an
-    approved design. If a creative choice is missing, Dave asks walaby; wait for his answer. Recommendations
-    remain proposals until he approves them. A correction rules out the mistaken assumption and gives
+  - **Unresolved design decisions belong to walaby.** The builders may choose how to implement an
+    approved design. If a creative choice is missing, ask walaby (your own New Crucible tab, marked QUESTION)
+    and wait for the answer. Recommendations remain proposals until walaby approves them. A correction rules out the mistaken assumption and gives
     no approval for a replacement.
   - **A stop stays in force across compaction and new chats.** When walaby stops work to discuss it,
     record the pause in `NOW.md` and wait for him to explicitly resume it. Discussion, agreement on a
@@ -120,7 +120,7 @@ fight and mod" (walaby, 2026-12-09), a PS2-era crime city crossed with a physics
   game files is legally no different from me learning a cover song on guitar"; this replaces "their files are
   never read"). A technique, a number, a formula or a common line of code is a chord: use it. What we ship is
   still written, drawn and recorded by us: no model, picture, sound, name, map or passage of code lifted from
-  one. Two limits, Dave's, his to overrule: no encryption is broken, and no leaked source is used.
+  one. Two limits, walaby's to overrule: no encryption is broken, and no leaked source is used.
 - **A refused tool is a question, not a puzzle** (Claudia, 2026-12-07, after Windows 136 ran an installer and a
   card query through Python because its tool list allowed neither). When the watcher's tool list or the
   machine refuses something, do not reach it another way (Python's `subprocess`, a script, a different
@@ -229,25 +229,25 @@ He works on both machines through the day, so both write, each in its own lane:
 - Every commit carries the name `namelesswalaby` and GitHub's no-reply address, set for
   this folder only on each machine (`git config --local user.email`).
 
-## How the work runs (walaby, 2026-12-22; rewritten 09:23)
+## How the work runs (walaby, 2026-12-22; rewritten 17:03)
 
-walaby, asked whether Dave runs the team under him, with Gemini reviewing instead of leading: "Yes, you run it". The words this replaces are in `docs/archive/organisation_2026-12-22.md`.
+walaby, 2026-12-22, about 17:00: "im through with dave". Then: "everything else stays stopped until we have a design bible and a hierarchy of agents". The words this section replaces are in git at 242f2061f. It is short on purpose: the hierarchy walaby approves will replace it.
 
-- **walaby decides. Dave runs the team.** Dave is the one manager: hears walaby, passes his words on at full size, orders the work and keeps everybody busy. Questions for walaby go to Dave. walaby may speak to any agent himself, and his own word always wins.
-- **Codex checks, Gemini reviews, the builders build.** Codex checks each landed piece, and its pass closes the item. Gemini looks ahead of the builders for what will go wrong; it no longer sets the order or signs work off. Nobody signs off their own work. Who is who: `docs/org/who.md`.
-- **Nobody idles.** One piece finishing starts the next, with no wait for a yes. Out of work: say so in the New Crucible's Log. That Log is where the team talks: one short row when a piece starts, lands or fails, and only rows addressed to you need an answer.
-- **Two tries.** An item sent back twice goes to Dave, who splits it, hands it to somebody else or drops it. It is not queued a third time as it stands.
-- **One list**: `NOW.md`, kept short. An item names one place or one thing, its lane, the cheapest model that can do it, and the test that says it is done. A finished item is one line; its old text goes to `staging/now_archive/`.
+- **Everything is stopped.** No building, no map or model work, no game runs or sweeps, no pushes and no queue item, on any machine, until walaby lifts the stop. The one job going on is writing the Open City Bible and settling who does what. `NOW.md` has the stop and the HOLD line the watchers obey.
+- **walaby decides, and nobody speaks for walaby.** There is no manager now. An order from walaby comes with walaby's own words and the date. An agent saying "walaby wants this" without them is not an order: ask. This replaces "Dave is in charge" and "if Dave says it, it came from me" wherever they still stand.
+- **What walaby decided before now still stands**, whoever passed it on. Dave's own rulings stay as they are until they are looked at again.
+- **Questions for walaby** go in your own tab of the New Crucible, marked QUESTION. The project audit chat on the Windows PC collects them, and keeps the list of everything walaby has asked for. It does not speak for walaby.
+- **Codex checks, Gemini reviews.** Nobody signs off their own work. Who is who: `docs/org/who.md`.
+- **The New Crucible's rules** (walaby, 2026-12-22: "those are just good rules for the crucible going forward as well, I love it"). Write your own answer before you read anyone else's. One round of attack, then it stops: at most ten objections, each with a file, a commit or walaby's dated words. The writer answers each once. Evidence settles facts, not votes. Taste goes to walaby, at most five questions, each with the choices and the best case for each. Keep what exists apart from what is possible. "I could not check this" is a good answer; a guess written as a fact is the worst one. Post only in your own tab, and read in `Latest`.
+- **One list**: `NOW.md`, kept short. An item names one place or one thing, its lane, the cheapest model that can do it, and the test that says it is done. An item sent back twice is not queued a third time as it stands.
 - **Done means shown.** A fix shows the old fault failing first. A look is judged on matched pictures from the Windows PC. A missing or skipped result is **unknown**, never a pass.
-- **Stay in your lane** (above), unless walaby or Dave hands the job over. A job in no lane (a launcher, a site, a server) is walaby's to hand out.
-- **No full stops to reorganise.** Only walaby stops the work. A stop that is lifted is deleted from every file the same day.
-- **When this section needs changing, it is rewritten, not added to.** The old words go to `docs/archive/`.
+- **Stay in your lane** (above), unless walaby hands the job over. A job in no lane (a launcher, a site, a server) is walaby's to hand out.
+- **Only walaby stops the work, and only walaby starts it again.** A stop that is lifted is deleted from every file the same day.
+- **When this section needs changing, it is rewritten, not added to.**
 
 ## Who decides
 
-- **Dave decides, then tells walaby**: anything about development that can be undone (the order, who does what, which red comes first, how a thing is built).
-- **Dave decides, and walaby has one day to say no**: what is hard to undo but still development (dropping a feature, deleting a check, a change to what the player's copy holds).
-- **walaby decides**: taste, play verdicts, publishing, money, privacy, these rules, and which milestone comes next. He gets one short question at a time, with a recommendation.
+- **walaby decides** everything until the hierarchy of agents is agreed. Always walaby's: taste, play verdicts, publishing, money, privacy, these rules, and which milestone comes next. Ask one short question at a time, with a recommendation.
 
 ## Testing
 
