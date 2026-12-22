@@ -81467,6 +81467,21 @@ The five left are the map's, for the PC's lane (no map file changed here):
 
 **Backlog.** For Dave to queue, the PC's map lane: Branches out of the water with a road in; `ferry_coldacre` off the ring's line; the `house_plot` at (3, −6) away from `north_south`.
 
+## Iteration 899 (2026-12-22 15:17): a block can name the street-lamp posts it leaves out, `lamps_out` (item 839)
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.831
+
+**What changed.** `core/square.gd` `lamp_spots` reads `lamps_out` (compass names `n e s w ne se sw nw`, in the block's own frame) and skips those posts, turned with the cell's `turn` (a quarter turn takes north to east). Everything that stands lamps (near posts and their collision, the far heads in `far_view.gd`, `tools/tighten.gd`) goes through `lamp_spots`, so they agree. An unknown name warns once per block and token. `core/block_scene.gd` `read()` carries the scene root's `lamps_out` metadata (one line, Dave's leave). Documented in `CONTRIBUTING.md` beside the lamps. No map or block file changed; blocks without the word are unchanged.
+
+**Check.** New `lampsout` (`tools/lampsout.gd`, `--host --lampsout`, in `tools/sweep.json`): on one plain and one turned cell, 8 posts first, then names n+s, e+w and se+an unknown name; the named positions must be gone, every other post kept at its exact position, and the unknown name reported once.
+
+**Verified.** `lampsout` PASS (11 s); its `--lampsout-break` FAILs; with the new `if out.has(p)` line taken out it FAILs (6 wrong). `load` PASS, unchanged (`LOAD fixed=311`).
+
+**Not verified.** A scene block with the metadata read in play (the scene path is one line, not exercised); the far lights by eye; no block names posts yet (the generators do that afterwards).
+
+**Backlog.** The generators name their posts: Oxgate's river flats and the older flats blocks.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:50 when written, to Dave, on measuring the painted town: "if you need to test speed fly a helicopter thru it, seriously like this was already a test". Speed is judged by `--heliframes`, the same flight over the old street and the painted one, not by a camera standing still.

@@ -138,6 +138,7 @@ static func read(path: String) -> Dictionary:
 			block[list] = []
 	if not block.has("paths"):
 		block["paths"] = {}
+	if top.has_meta("lamps_out"): block["lamps_out"] = top.get_meta("lamps_out")      # item 839
 	_gather(top, top, Transform3D.IDENTITY, block)
 	top.free()
 	return block

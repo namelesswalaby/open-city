@@ -1935,6 +1935,33 @@ func _street_lamps(k: Vector2i, root: Node3D) -> void:
 	_stand_lamps(body, lot, model_path(str(map.get("lot_lamp_model", "base:models/lamp_lot.glb")), dir), "Lot")
 
 
+const LAMP_POSTS := {"n": Vector2(0, -1), "e": Vector2(1, 0), "s": Vector2(0, 1), "w": Vector2(-1, 0), "ne": Vector2(1, -1), "se": Vector2(1, 1), "sw": Vector2(-1, 1), "nw": Vector2(-1, -1)}
+var _lamps_out_told: Dictionary = {}      # "block|token" already reported
+
+## The ring posts a block leaves out ("lamps_out": ["n", "e", "se"], compass names in the block's own
+## frame), as the world-frame directions they stand in once the cell's "turn" is applied (each quarter
+## turn takes north to east). An unknown name is reported once per block.
+func _lamps_out(k: Vector2i, block: Dictionary) -> Array:
+	var named: Array = block.get("lamps_out", [])
+	if named.is_empty():
+		return []
+	var out: Array = []
+	var turns := posmod(int(cell_at(k).get("turn", 0)), 4)
+	for token in named:
+		var v: Variant = LAMP_POSTS.get(str(token).to_lower())
+		if v == null:
+			var key := "%s|%s" % [block.get("name", "?"), token]
+			if not _lamps_out_told.has(key):
+				_lamps_out_told[key] = true
+				push_warning("lamps_out of block %s: unknown post '%s' (use n e s w ne se sw nw)" % [block.get("name", "?"), token])
+			continue
+		var d: Vector2 = v
+		for i in turns:
+			d = Vector2(-d.y, d.x)
+		out.append(d)
+	return out
+
+
 ## Where a block's lamps stand, from the square's origin: [street ring, lot], each a list of
 ## Transform3D turned about the vertical only (the arm along +Z). None within a way's
 ## `outer + KEEP_OFF_WAY` (J6, on_way_strip). Worked out from the map alone (tools/tighten.gd
@@ -1946,7 +1973,10 @@ func lamp_spots(k: Vector2i) -> Array:
 	var lot: Array = []
 	if block.get("pavement_ring", true):
 		var r := cell_size * 0.5 - ROAD_HALF - 0.4
+		var out := _lamps_out(k, block)
 		for p in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1), Vector2(0, -1), Vector2(1, 0), Vector2(0, 1), Vector2(-1, 0)]:
+			if out.has(p):
+				continue                         # the block's "lamps_out" (item 839)
 			if kept_off_way(k, p.x * r, p.y * r):
 				continue                         # J6
 			if keep_off_ways and ways != null and ways.thing_on_paving(Vector3(o.x + p.x * r, height(o.x + p.x * r, o.z + p.y * r), o.z + p.y * r)):

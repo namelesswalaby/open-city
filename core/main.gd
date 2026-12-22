@@ -1148,6 +1148,10 @@ func _ready() -> void:
 			var tighten_tool: Node = load("res://tools/tighten.gd").new()
 			add_child(tighten_tool)
 			tighten_tool.run(self)
+		elif arg == "--lampsout":        # check: a block lamps_out leaves out named ring posts, turned with the cell (tools/lampsout.gd; item 839), then quit
+			var lampsout_tool: Node = load("res://tools/lampsout.gd").new()
+			add_child(lampsout_tool)
+			lampsout_tool.run(self)
 		elif arg == "--tour":            # check: P75, a soak, the long drive by road to Stanehollow, the quarry, the mill village and home: every square loaded and freed, memory flat, the worst frame (tools/tour.gd), then quit
 			var tour_tool: Node = load("res://tools/tour.gd").new()
 			add_child(tour_tool)
