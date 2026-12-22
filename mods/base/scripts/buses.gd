@@ -13,6 +13,15 @@ extends Node
 ##       "off_after": [1, 3],   how many stops a person rides
 ##       "driverless": true,    nobody at the wheel: Megacorp runs it, an empty cab (item 321; the vehicle's "driverless" says the same for any car the game drives)
 ##       "color": "#2f6d9e" }
+## A line a map places (item 798) says "placed": true and gives no "from", "within" or "stops" count: it
+## runs only on a map that lists it under "bus_lines", with its stops as places [x, z] at the kerb, in
+## the order they are served (lines_of, _placed_route; mods/base/buses/street_line.json, tools/bus_street.gd):
+##     "bus_lines": [ {"id": "high_street", "line": "base:street_line", "stops": [[-200, -43], [-100, -43], ...]} ]
+## Any line may also have:
+##       "hours": [5.5, 23.5],  the game's hours it runs (to before from: past midnight); no bus is sent out outside them
+##       "headway": 600,        seconds between buses at a stop: it keeps out (a round's time) / headway buses, at least
+##       "cruise": 8.0,         one, at most "most"; a round's time is its length at "cruise" m/s and "dwell" at each stop.
+##       "most": 4              Without a headway, the rule base:buses says how many.
 ## The stops are found from the map (city.street_things, the same on every machine): a shelter
 ## stands on the kerb of a street, and the bus stops in the lane beside it, the street driven the
 ## way that has the shelter on its right (traffic keeps right). Shelters too near a junction for a
@@ -57,6 +66,8 @@ const OUT_LIFT := 0.15           # put a hand's breadth over the surface (a kerb
 var _break_air := OS.get_cmdline_user_args().has("--bus-break=air")     # made fault: people waiting put 9 m up, and again round a bus standing at their stop, as before item 256 (tools/bus.gd must FAIL)
 var _break_reboard := OS.get_cmdline_user_args().has("--bus-break=reboard")   # made fault: those just put off may be called straight back on, as before item 438
 var _break_slowmap := OS.get_cmdline_user_args().has("--busdoor-break=slowmap")   # made fault: an empty map_routes() answer not kept, as before item 462 (tools/busdoor.gd's B6 must FAIL)
+var _break_order := OS.get_cmdline_user_args().has("--bus-break=order")   # made fault: a map's stops served nearest first, not in its order (item 798: tools/bus_street.gd must FAIL)
+var _break_hours := OS.get_cmdline_user_args().has("--bus-break=hours")   # made fault: a route's hours not kept (item 798: tools/bus_street.gd must FAIL)
 var _break_twice :=OS.get_cmdline_user_args().has("--bus-break=twice")   # made fault: those called to a door left among the traffic's walkers too, as before item 260 (tools/weathers_people.gd's P2b must FAIL)
 var routes: Array = []        # [{id, def, path: [Vector2i], stops: [{leg, along, at, waiting: []}], vehicle}]
 var buses: Array = []         # the traffic script's entries for the buses awake (ambient.cars), with this script's keys
@@ -94,7 +105,7 @@ func _physics_process(delta: float) -> void:
 func build(city: Node, ambient: Node) -> void:
 	routes.clear()
 	_map_cache = null             # the map's routes worked out again, from the host's running ones
-	var all: Dictionary = Mods.data("buses")
+	var all: Dictionary = lines_of(city)
 	for id in all:
 		var r: Dictionary = all[id]
 		var made := _route(city, ambient, str(id), r)
@@ -107,10 +118,60 @@ func build(city: Node, ambient: Node) -> void:
 		print("BUSES route %s (%s): %d stops, a loop of %d streets, %.0f m" % [id, r.get("name", id), made["stops"].size(), made["path"].size(), float(made["length"])])
 
 
+## The routes this map runs, id -> its definition: every file in buses/, but for those marked
+## "placed": true, which run only where a map lists them under "bus_lines" (item 798), with their stops
+## given there, in the order they are served:
+##     "bus_lines": [ {"id": "high_street", "line": "base:street_line", "stops": [[x, z], ...]} ]
+## The entry's own keys (any of the line's: "hours", "headway", "dwell", "color", ...) win over the line's.
+func lines_of(city: Node) -> Dictionary:
+	var out := {}
+	var all: Dictionary = Mods.data("buses")
+	for id in all:
+		if not bool((all[id] as Dictionary).get("placed", false)):
+			out[id] = all[id]
+	var m: Dictionary = {}
+	if city != null and city.get("map") is Dictionary:
+		m = city.get("map")
+	for e in m.get("bus_lines", []):
+		if not e is Dictionary or not all.has(str(e.get("line", ""))):
+			print("BUSES a map's line has no line of that name in buses/: %s" % str(e))
+			continue
+		var r: Dictionary = (all[str(e["line"])] as Dictionary).duplicate(true)
+		r.merge(e, true)
+		out[str(e.get("id", e["line"]))] = r
+	return out
+
+
+## Whether a route runs at this hour: its "hours" [from, to] on the game's clock (to before from: past
+## midnight); every hour when it has none.
+static func in_hours(def: Dictionary, hour: float) -> bool:
+	var h = def.get("hours")
+	if not h is Array or (h as Array).size() < 2:
+		return true
+	var a := float(h[0])
+	var b := float(h[1])
+	return (hour >= a and hour < b) if a <= b else (hour >= a or hour < b)
+
+
+## How many buses a route keeps out: the time a round takes (its length at its "cruise" m/s and its
+## dwell at each stop) over its "headway" (seconds between buses at a stop), at least one, at most its
+## "most"; with no headway, the rule base:buses. None outside its hours, nor with the rule at 0.
+func wanted(r: Dictionary, rule: int, hour: float) -> int:
+	var def: Dictionary = r["def"]
+	if rule <= 0 or (not in_hours(def, hour) and not _break_hours):
+		return 0
+	if not def.has("headway"):
+		return rule
+	var round_secs: float = float(r["length"]) / float(def.get("cruise", 8.0)) + (r["stops"] as Array).size() * float(def.get("dwell", 5.0))
+	return clampi(ceili(round_secs / maxf(float(def["headway"]), 1.0)), 1, int(def.get("most", 6)))
+
+
 func _route(city: Node, ambient: Node, id: String, r: Dictionary) -> Dictionary:
 	var vid := str(r.get("vehicle", "base:bus"))
 	if not Mods.defs.has(vid):
 		return {}
+	if r.get("stops") is Array:
+		return _placed_route(city, ambient, id, r, vid)
 	var kind := str(r.get("stop_kind", "base:bus_shelter"))
 	var f: Array = r.get("from", [0, 0])
 	var centre := Vector3(float(f[0]), 0, float(f[1]))
@@ -167,6 +228,45 @@ func _route(city: Node, ambient: Node, id: String, r: Dictionary) -> Dictionary:
 		var way: Array = legs[i]          # from a_i (way[0]) to b_next (way[-1])
 		stops.append({"leg": path.size(), "along": float(order[i]["along"]), "at": order[i]["at"], "waiting": [], "name": "%s %d" % [r.get("name", id), i + 1]})
 		path.append_array(way.slice(0, way.size() - 2))      # (the next stop's a and b begin the next part)
+	var length := 0.0
+	for i in path.size():
+		length += city.corner_flat(path[i]).distance_to(city.corner_flat(path[(i + 1) % path.size()]))
+	return {"id": id, "def": r, "vehicle": vid, "path": path, "stops": stops, "length": length}
+
+
+## A route whose stops a map gives, as places [x, z] at the kerb (item 798): each the stop of the
+## street beside it driven with it on the right, served in the order given; between two, the fewest
+## streets, as for the others. {} if a place has no street beside it or two cannot be driven between.
+func _placed_route(city: Node, ambient: Node, id: String, r: Dictionary, vid: String) -> Dictionary:
+	var order: Array = []
+	for p in r["stops"]:
+		var at := Vector3(float(p[0]), 0.0, float(p[1]))
+		at.y = city.height(at.x, at.z)
+		var leg := _kerb_leg(city, ambient, at)
+		if leg.is_empty():
+			print("BUSES route %s: no street beside the stop at %s" % [id, str(p)])
+			return {}
+		order.append(leg)
+	if _break_order:
+		var first = order.pop_front()
+		order.sort_custom(func(x, y): return first["at"].distance_to(x["at"]) < first["at"].distance_to(y["at"]))
+		order.push_front(first)
+	if order.size() < 2:
+		return {}
+	var legs: Array = []
+	for i in order.size():
+		var j := (i + 1) % order.size()
+		var way := _streets(city, order[i]["a"], order[i]["b"], order[j]["a"], order[j]["b"])
+		if way.is_empty():
+			print("BUSES route %s: no way from stop %d to stop %d" % [id, i + 1, j + 1])
+			return {}
+		legs.append(way)
+	var path: Array = []
+	var stops: Array = []
+	for i in order.size():
+		var way: Array = legs[i]
+		stops.append({"leg": path.size(), "along": float(order[i]["along"]), "at": order[i]["at"], "waiting": [], "name": "%s %d" % [r.get("name", id), i + 1]})
+		path.append_array(way.slice(0, way.size() - 2))
 	var length := 0.0
 	for i in path.size():
 		length += city.corner_flat(path[i]).distance_to(city.corner_flat(path[(i + 1) % path.size()]))
@@ -241,7 +341,7 @@ func map_routes(city: Node) -> Array:
 		return _map_cache
 	var made: Array = routes
 	if made.is_empty() and city != null:
-		var all: Dictionary = Mods.data("buses")
+		var all: Dictionary = lines_of(city)
 		for id in all:
 			var r := _route(city, null, str(id), all[id])
 			if not r.is_empty():
@@ -297,7 +397,8 @@ func _keep(main: Node, ambient: Node) -> void:
 	for p in main.players.get_children():
 		anchors.append(p.global_position)
 	buses = buses.filter(func(c): return is_instance_valid(c["node"]))
-	var want := int(Rules.get_value("base:buses", 1))
+	var rule := int(Rules.get_value("base:buses", 1))
+	var hour := float(Rules.get_value("base:time_of_day", 13.0))
 	# The pedestrians rule turned down below the people this service has out: gone at once, as the
 	# traffic script's walkers are (those waiting first, then those riding).
 	var over: int = people_out() - int(Rules.get_value("base:pedestrians", 0))
@@ -328,17 +429,17 @@ func _keep(main: Node, ambient: Node) -> void:
 			continue                       # (taken by a player, or wrecked: no longer the service's to take away)
 		var d: float = ambient._nearest(v.global_position, anchors)
 		var count_here: int = buses.filter(func(o): return is_same(o["route"], c["route"]) and ambient.cars.has(o)).size()
-		var wanted_off: bool = d > ambient._r("bus_gone") and (ambient._in_view(main, v.global_position) == INF or d > float(ambient.reach["gone_seen"])) or (count_here > want and not c.get("kept", false))
+		var wanted_off: bool = d > ambient._r("bus_gone") and (ambient._in_view(main, v.global_position) == INF or d > float(ambient.reach["gone_seen"])) or (count_here > wanted(c["route"], rule, hour) and not c.get("kept", false))
 		# Item 291: never while a player can see it (it drives on until nobody does); no ground under it, at once.
 		if wanted_off and not ambient.view_old and ambient._in_view(main, v.global_position) < INF:
 			wanted_off = false
 		if wanted_off or not city.is_loaded(city.cell_of(v.global_position)):
 			_take_away(ambient, c)
-	if anchors.is_empty() or want <= 0:
+	if anchors.is_empty():
 		return
 	for r in routes:
 		var awake: int = buses.filter(func(o): return is_same(o["route"], r) and ambient.cars.has(o)).size()
-		if awake < want:
+		if awake < wanted(r, rule, hour):
 			_send_out(main, ambient, r, anchors)
 
 

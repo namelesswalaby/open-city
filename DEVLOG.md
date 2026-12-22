@@ -80262,6 +80262,44 @@ Tools only, so the game's version stays as it is. walaby, 2026-12-22, on the fou
 - `tools/manage.py` still prints "N of M passing" for a build run, with NOT RUN checks counted in M, and does not name the kind of run. It is outside this item's files.
 
 **Backlog.** Item 812 is done in code. Still to watch: the first BUILD and NIGHT runs' real times. The manager's sweep line could name the kind of run (a small `tools/manage.py` change).
+## Iteration 832 (2026-12-22 11:12): a bus runs one street from end to end, round a block at each end, eight stops from a map, waiting for the train (item 798)
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** For Oxgate's slice (`docs/towns/oxgate_slice.md`, "What you can do"). It is data-driven and proved in a test place of its own. No map, region or Oxgate file places it yet: Claude on the PC does that on `oxgate/town`. It builds on the bus service there is (item 175). The bus is the same `base:bus`, driven by the traffic script, so it keeps its lane, gives way and stops at a shut railroad crossing (item 789) as any car does. The Town line and every route there was stay as they were.
+
+**Version.** 0.1.788 (main stood at 0.1.787, which Iteration 830 wrote inline, where `tools/version_check.py` does not read it).
+
+- **`mods/base/scripts/buses.gd`**: a line can now be *placed*. A file in `buses/` with `"placed": true` runs only on a map that lists it under `"bus_lines"`, with its stops given as places at the kerb, in the order they are served (`lines_of`, `_placed_route`). Each place becomes the stop of the street beside it, driven with the stop on its right. Between two stops the bus takes the fewest streets, as before. So a map that puts the stops along a street and round a block at each end gets a bus that goes up the street, round the block, back down and round the other block. Any line, placed or not, may now also have **`hours`** (on the game's clock; no bus is sent out outside them) and **`headway`** (seconds between buses: it keeps a round's time over the headway, at least one and at most `most`; a round's time is its length at `cruise` m/s plus `dwell` at each stop). A line with no headway still takes the rule `base:buses`. The script's header says all of this.
+- **`mods/base/buses/street_line.json`** (new): the placed line `base:street_line`. Hours 05:30 to 23:30, headway 600 s, `cruise` 8 m/s, dwell 4 s, 1 to 2 waiting at a stop, driverless, in brick red.
+- **`tools/bus_street.gd`** (new) is the check, with `--bus-street` and `--bus-street=guest` in `core/main.gd` and `bus_street` in `tools/sweep.json` (`secs` 1500, about 19 minutes). Its test place is the ways tool's land with the town and ways taken out. In their place is a street 400 m long, from junction [-2, 0] to [2, 0], with a block of side streets at each end, a railroad crossing at x = 20 with no timer (the check is the train and shuts it as the bus first comes up), and the line placed by the map's own `bus_lines` with eight stops. A round is 1,200 m and takes about 5 min 20 s.
+- **`tools/busdoor.gd`**: B4 now expects on the big map the lines this map runs (`lines_of`), not every file in `buses/`. A placed line is on no map yet, so it must not be looked for there. This makes the check no looser for the routes it saw before.
+
+**How a map file places it.** The map's own top-level `"bus_lines"` list, beside its `"crossings"`:
+
+```json
+"bus_lines": [
+  {"id": "high_street", "line": "base:street_line",
+   "stops": [[-200, -43], [-100, -43], [100, -43], [143, 0], [100, 43], [-100, -57], [-200, 43], [-243, 0]]}
+]
+```
+
+- `id`: the route's name on this map. `line`: a file in `buses/` marked `"placed": true`.
+- `stops`: places [x, z] in metres at the kerb, about 7 m from the street's middle on the side the bus drives (traffic keeps right), and 26 m or more from the junction behind it and 20 m from the one ahead. They are served in this order, and two stops may not share one street between two junctions in one direction.
+- Any key of the line (`hours`, `headway`, `dwell`, `color`, `name`, ...) may be given here too, and wins for this map.
+- A stop needs no shelter: people are put waiting at the place. A shelter, if wanted, is placed as any prop. A crossing on its way is the map's `"crossings"` (item 789), and the bus waits at it as all traffic does.
+
+**Verified.**
+- Load check: `LOAD fixed=311 roaming=77`, PASS (21 s).
+- `bus_street`, one round first (a temporary entry, since taken out): 8 stops in turn, each 5.8 m from its kerb place (the lane's middle to the kerb), held 8.6 s at the shut crossing and on again when it opened. 12 got on and 12 got off, 13 were put waiting, 0 missed. Round 317 s.
+- `bus_street` with the guest, run 1: the guest's half PASSED ("eight stops on its map, the doors open at all eight, the bus held at the crossing"). The host's log stopped at 13 stops served, 522 s, all in turn: my own background command's 10-minute limit stopped the run, not the check.
+- `bus_street` with the guest, run 2: **PASS** in 1,017 s (`tools/check.py`). Three rounds: 25 stops served in 975 s, each of the eight 3 times, every one in turn, each 5.8 m from its place, 0 missed. It was held 8.6 s at the shut crossing once and went on when it opened. 30 got on and 32 got off, with 32 put waiting. The guest: "BUS_STREET guest: PASS eight stops on its map, the doors open at all eight, the bus held at the crossing" (it saw the bus stand 13 m from the track).
+- Made faults, each FAILs at once: `--bus-break=order` (the map's stops served nearest first) FAILs "route" in 13 s; `--bus-break=hours` (hours not kept) FAILs "hours: no bus sent out at 03:00" in 26 s.
+- `bus` PASS (3 stops, 3 got on and 5 got off, the guest saw the doors open 3 times) and `busdoor` PASS: the routes there were are unchanged.
+
+**Not verified.** Two buses on one line (the test's headway gives one). A placed line's route on the big map (the test place has none drawn). The look of the stop, since a look is judged on the PC. How it behaves among other traffic (the test runs with traffic at 0, so that only the bus's own work is judged; the crossing check covers cars and the crossing).
+
+**Backlog.** Unchanged. Placing the line in Oxgate is the PC's, on `oxgate/town`.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
