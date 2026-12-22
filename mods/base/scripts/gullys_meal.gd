@@ -17,7 +17,8 @@ extends Node
 ## "fixed:gullys:<booth>,<side>,<half>", while the square is shown.
 ##
 ## For the check (tools/gullys_meal.gd): meal() is the record, holder what is drawn, seat_places the
-## booths. --gullys-meal-forget is its made fault: the record is cleared when the square goes.
+## booths. --gullys-meal-forget is its made fault: the record is cleared when the square goes;
+## --gullys-meal-overbook another: a full room still promises booth 1.
 
 const SHARED := "gullys_meal"
 const EVERY := 0.25
@@ -29,6 +30,7 @@ var cell := Vector2i(1 << 30, 0)
 var cafe_xf := Transform3D()       # where Gully's stands (it never moves); known once it has been shown
 var known := false
 var forget := false                # the check's made fault
+var overbook := false              # its second: a full room still promises booth 1 (as before run 2)
 var _drawn := ""
 var _look := 0.0
 var _cook := 0.0                   # host: seconds until the basket is out
@@ -39,6 +41,7 @@ var _voice: Label3D
 func _ready() -> void:
 	conf = Mods.data_by_id("diners").get("gullys", {})
 	forget = "--gullys-meal-forget" in OS.get_cmdline_user_args()
+	overbook = "--gullys-meal-overbook" in OS.get_cmdline_user_args()
 	if conf.is_empty():
 		return
 	add_to_group("offer_providers")
@@ -46,8 +49,8 @@ func _ready() -> void:
 	Hooks.on("cell_unloaded", _on_unloaded)
 
 
-## The meal's record ({} for none): by (the orderer's peer id), booth, stage ("ordered", "served",
-## "eating", "eaten"), bites (left), seat (where they sat, "" before), out (they have walked off), line
+## The meal's record ({} for none): by (the orderer's peer id), booth (-1: the room was full), stage
+## ("ordered", "served", "eating", "eaten", or "full": asked when every booth had someone in it), bites (left), seat (where they sat, "" before), out (they have walked off), line
 ## (what the counter said last), left_at (host: msec they walked off).
 static func meal() -> Dictionary:
 	return Net.shared.get(SHARED, {})
@@ -152,12 +155,19 @@ func request() -> void:
 	if not m.is_empty() and str(m["stage"]) in ["ordered", "served", "eating"] and not bool(m.get("out", false)):
 		_say(m, str(lines["busy"]) % (int(m["booth"]) + 1))      # the counter answers a second order too
 		return
-	m = {"by": id, "booth": _free_booth(), "stage": "ordered", "bites": int(conf["bites"]), "seat": "", "out": false, "left_at": 0}
+	var booth := _free_booth()
+	if booth < 0:
+		# Every booth has someone in it: the counter says so, and no booth is promised. A meal left
+		# on a table stays as it is; only the counter's word changes.
+		m = m.duplicate() if not m.is_empty() else {"by": id, "booth": -1, "stage": "full"}
+		_say(m, str(lines["full"]))
+		return
+	m = {"by": id, "booth": booth, "stage": "ordered", "bites": int(conf["bites"]), "seat": "", "out": false, "left_at": 0}
 	_cook = float(conf["cook"])
 	_say(m, str(lines["ordered"]) % (int(m["booth"]) + 1))
 
 
-## The booth nearest the counter that nobody sits at.
+## The booth nearest the counter that nobody sits at, or -1 when every booth has someone in it.
 func _free_booth() -> int:
 	var taken: Dictionary = Net.shared.get("seats", {})
 	for i in (conf["booths"] as Array).size():
@@ -167,7 +177,7 @@ func _free_booth() -> int:
 				busy = true
 		if not busy:
 			return i
-	return 0
+	return 0 if overbook else -1
 
 
 func _say(m: Dictionary, line: String) -> void:
@@ -190,7 +200,7 @@ func _process(delta: float) -> void:
 
 func _host(step: float) -> void:
 	var m := meal()
-	if m.is_empty() or not known:
+	if m.is_empty() or not known or int(m.get("booth", -1)) < 0:
 		return
 	var lines: Dictionary = conf["lines"]
 	var booth := int(m["booth"]) + 1
@@ -258,7 +268,7 @@ func _draw() -> void:
 			holder.remove_child(n)          # (out of the way first: the new ones keep their names)
 			n.queue_free()
 	_voice.text = str(m.get("line", ""))
-	if m.is_empty():
+	if m.is_empty() or int(m.get("booth", -1)) < 0:
 		return
 	var t: Array = conf["booths"][int(m["booth"])]
 	var top := Vector3(float(t[0]), float(conf["table_y"]), float(t[1]))

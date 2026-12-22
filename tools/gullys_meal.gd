@@ -3,13 +3,17 @@ extends Node
 ## The player's route, headless, through the real offers and seats:
 ##   M1 at the counter the one offer is "order"; pressing use takes it: a booth is held and the counter says so;
 ##   M2 the basket is served: the tray is drawn on the held booth's table;
-##   M3 the player sits at that booth (core/seats.gd gives the seat) and eats it, bite by bite, to the paper;
+##   M3 at that booth's bench the player's own Use offer is "Sit" on it, and pressing Use sits them (core/seats.gd
+##      gives the seat); they eat it, bite by bite, to the paper;
 ##   M4 up again: the napkin is left where they sat, the tray stays;
-##   M5 walked off until Gully's square is gone: the record is kept, and the counter's line says they left;
-##   M6 back: everything drawn (tray, paper, napkin, card) is where it was, and the counter says they are back.
+##   M5 carried off along the ground (no jump) only until Gully's square is gone, within the stream distance:
+##      the record is kept, and the counter's line says they left;
+##   M6 back the same way: everything drawn (tray, paper, napkin, card) is where it was, and the counter says they are back;
+##   M7 every one of the 24 places taken: asked, the counter says the room is full and holds no booth; one booth
+##      freed, asked again, that booth is held.
 ##     godot --headless --path . tools/gullys_meal.tscn -- --solo --map=base:region
 ## Ends with GULLYS_MEAL: PASS or FAIL. To see it fail: --gullys-meal-forget clears the record as the
-## square goes (M5 and M6 fail).
+## square goes (M5 and M6 fail); --gullys-meal-overbook promises booth 1 in a full room (M7 fails).
 
 const GULLYS := Vector2i(-64, 78)
 
@@ -136,11 +140,18 @@ func run() -> void:
 	_say(str(_meal().get("stage", "")) == "served" and on, "M2 served after %.1f s, the tray on booth %d's table: %s (%d things drawn)" % [t, booth + 1, on, d.size()])
 
 	# --- M3: sit at the held booth and eat.
-	var seat := "fixed:gullys:%d,1,1" % maxi(booth, 0)
 	var side := -signf(float(table[0]))
+	var seat := "fixed:gullys:%d,1,%d" % [maxi(booth, 0), int(side)]     # (the bench's aisle half, the one stood by)
 	await _stand(c, Vector3(float(table[0]) + side * 0.8, 0, float(table[1]) + 0.56), Vector3(float(table[0]), 0, float(table[1]) + 0.56))
-	var sat: bool = me.sit(seat)
+	# The player's own Use at the bench: the offer that wins is "Sit" on that booth's place, and the
+	# press sits them there (no direct me.sit).
+	var at_bench: Dictionary = main.offers.look(me)
+	_say(str(at_bench.get("verb", "")) == "seat" and str(at_bench.get("thing", "")) == seat,
+		"M3 at booth %d's bench the Use offer is '%s' on '%s' (%d offers: %s)" % [booth + 1, at_bench.get("label", ""), at_bench.get("thing", ""),
+		main.offers.offers.size(), main.offers.offers.map(func(o): return "%s:%s" % [o["verb"], o.get("thing")])])
+	main.offers.press(me, "use")
 	await _wait(1.0)
+	var sat: bool = str(me.get("seat")) == seat
 	var holder_of: int = int((Net.shared.get("seats", {}) as Dictionary).get(seat, 0)) if (Net.shared.get("seats", {}) as Dictionary).get(seat) is int else 0
 	_say(sat and str(me.get("seat")) == seat and holder_of == int(me.get("peer_id")), "M3 sat at booth %d (%s): seat table says %s" % [booth + 1, seat, (Net.shared.get("seats", {}) as Dictionary).get(seat)])
 	var most := float(conf["bites"]) * float(conf["bite_every"]) + 4.0
@@ -162,24 +173,47 @@ func run() -> void:
 	_say(before.has("Napkin") and before.has("Tray/Board") and before.has("Tray/Card"), "M4 left on the table and the seat: %s" % str(before.keys()))
 	var eaten_line := _voice()
 
-	# --- M5: walk off until the square goes.
-	me.teleport(Vector3(0, main.city.stand_on(Vector3.ZERO) + 2.0, 0))
+	# --- M5: leave along the ground, no jump, only until Gully's square goes (the stream's own distance),
+	# then turn back. The body is carried at a run's-to-a-car's pace, a step each physics frame, so the
+	# streamer sees a real mover leaving (core/city.gd unloads behind it), not a teleport.
+	var home := me.global_position
+	var away_dir := Vector3(-home.x, 0, -home.z).normalized()      # (toward the map's middle: always map)
 	t = 0.0
-	while (_cafe() != null or is_instance_valid(keeper.holder)) and t < 40.0:
-		await _wait(0.25)
-		t += 0.25
-	await _wait(1.0)
+	var went := 0.0
+	while (_cafe() != null or is_instance_valid(keeper.holder)) and went < 1500.0:
+		await get_tree().physics_frame
+		var dt := get_physics_process_delta_time()
+		went += WALK * dt
+		t += dt
+		_carry(home + away_dir * went)
+	var turn := went
+	for i in 30:                 # (a moment out there: the square is not built again at once on the way back)
+		await get_tree().physics_frame
 	m = _meal()
 	var gone := _cafe() == null and not is_instance_valid(keeper.holder)
-	_say(gone, "M5 Gully's square is gone after %.1f s, nothing of the meal drawn" % t)
+	var stream_far: float = float(main.city.shell_within) + 50.0 + 100.0 * 0.71 + 30.0    # (the disc, its keep margin, half a square's diagonal, a step's slack)
+	_say(gone, "M5 Gully's square is gone after %.0f m (%.1f s) of leaving, nothing of the meal drawn" % [turn, t])
+	_say(gone and turn <= stream_far, "M5 the turn is within the stream distance: %.0f m <= %.0f m" % [turn, stream_far])
 	_say(str(m.get("stage", "")) == "eaten" and bool(m.get("out", false)) and str(m.get("seat", "")) == seat and int(m.get("booth", -1)) == booth,
 		"M5 the record is kept while away: %s" % m)
 	_say(str(m.get("line", "")) == str(conf["lines"]["left"]) % (booth + 1), "M5 the counter's word while away: '%s'" % m.get("line", ""))
 
-	# --- M6: back.
-	c = await _go()
+	# --- M6: back the same way, to where they stood, and the square comes back as they near it.
+	t = 0.0
+	while turn > 0.0:
+		await get_tree().physics_frame
+		var dt := get_physics_process_delta_time()
+		turn = maxf(0.0, turn - WALK * dt)
+		t += dt
+		_carry(home + away_dir * turn)
+	var waited := 0.0
+	c = _cafe()
+	while (c == null or not is_instance_valid(keeper.holder)) and waited < 60.0:
+		await _wait(0.25)
+		waited += 0.25
+		c = _cafe()
+	_say(c != null, "M6 back after %.1f s on the way, Gully's built again %.1f s after arriving" % [t, waited])
 	if c == null:
-		_say(false, "M6 Gully's did not load again")
 		_done()
 		return
 	await _stand(c, Vector3(0, 0, 5.0), Vector3(0, 0, 0))
@@ -190,7 +224,53 @@ func run() -> void:
 	m = _meal()
 	_say(str(m.get("stage", "")) == "eaten" and not bool(m.get("out", true)), "M6 the meal is as it was, and they are back: %s" % m)
 	_say(_voice() == str(conf["lines"]["back"]) % (booth + 1) and _voice() != eaten_line, "M6 the counter: '%s'" % _voice())
+
+	# --- M7: a full room. Every one of the 24 places has someone in it (the host's seat table, as people
+	# sitting would fill it): asked at the counter, it says so and promises no booth, and the meal left on
+	# the table stays. One booth freed: asked again, that booth is the one held.
+	await _stand(c, Vector3(float(counter[0]), 0, float(counter[2]) + 0.3), Vector3(float(counter[0]), 0, -2.0))
+	var real: Dictionary = main.seats.taken.duplicate()
+	var places: Array = keeper.seat_places.keys()
+	for s in places:
+		main.seats.taken[s] = "gullys_check_%d" % places.find(s)
+	main.seats._publish()
+	var filled := 0
+	for s in (Net.shared.get("seats", {}) as Dictionary):
+		if str(s).begins_with("fixed:gullys:"):
+			filled += 1
+	var full_before := _drawn()
+	main.offers.press(me, "use")
+	m = _meal()
+	await _wait(0.5)
+	_say(filled == 24 and str(_meal().get("line", "")) == str(conf["lines"]["full"]) and _voice() == str(conf["lines"]["full"]),
+		"M7 %d of 24 places taken: the counter says '%s'" % [filled, _voice()])
+	_say(str(m.get("stage", "")) == "eaten" and int(m.get("booth", -2)) == booth and _drawn() == full_before,
+		"M7 no booth promised, the meal left as it was: %s" % m)
+	var freed := 3
+	for s in places:     # (again: the host's seat look clears sitters it cannot find, every LOOK_EVERY)
+		if not str(s).begins_with("fixed:gullys:%d," % freed):
+			main.seats.taken[s] = "gullys_check_%d" % places.find(s)
+		else:
+			main.seats.taken.erase(s)
+	main.seats._publish()
+	main.offers.press(me, "use")
+	m = _meal()
+	await _wait(0.5)        # (the counter's words are drawn on its next look)
+	_say(str(m.get("stage", "")) == "ordered" and int(m.get("booth", -1)) == freed and _voice() == str(conf["lines"]["ordered"]) % (freed + 1),
+		"M7 booth %d freed, asked again: %s, the counter '%s'" % [freed + 1, m, m.get("line", "")])
+	main.seats.taken = real
+	main.seats._publish()
 	_done()
+
+
+const WALK := 20.0     # metres a second, leaving and coming back
+
+
+## The body at `at` on the ground, still.
+func _carry(at: Vector3) -> void:
+	at.y = main.city.stand_on(at) + 0.1
+	me.global_position = at
+	me.velocity = Vector3.ZERO
 
 
 func _done() -> void:

@@ -78149,6 +78149,65 @@ walaby to sign it off before anything is built. The version stays 0.1.761.
 **Backlog.** Item 777 awaits Codex's verification and Gemini's acceptance. After that, Gemini cuts the slices in the
 region order above.
 
+## Iteration 778 (2026-12-21 19:54): Gully's full room answers, the bench is sat by Use, and the leave is a real one (item 778, run 2)
+
+*Written by Claudia, on the Mac.*
+
+Item 778's mends from Codex's row 289, on Mac slot 5, after Iteration 772 (181f892fa). Gully's only.
+
+**Version.** 0.1.762 (Iteration 772's 0.1.761 sat mid-line, where the version check does not read it)
+
+**What changed**
+
+- `mods/base/scripts/gullys_meal.gd`: with someone in every booth, `_free_booth` returned booth 1 and the counter
+  promised a booth that was taken. It returns -1 now, and the order gets a full-room answer instead (The
+  Conversation Rule): the counter says "Sorry, hon, every booth's taken. Grab one when it frees up and ask again.",
+  no booth is held, and a meal already left on a table stays as it was (only the counter's line changes). With
+  no meal on record, the record is `{"stage": "full", "booth": -1}`, which nothing draws or cooks. Ask again once a
+  booth frees up and that booth is held. The line is `lines.full` in `mods/base/diners/gullys.json`.
+- `tools/gullys_meal.gd`:
+  - M3 no longer calls `me.sit`. At the held booth's bench the check reads the player's own offers, and the
+    winner must be "Sit" on that booth's aisle place. Pressing Use then seats the player.
+  - M5 no longer teleports to the origin. The body is carried along the ground at 20 m/s, a step each physics
+    frame, so the streamer sees a mover. It stops as soon as Gully's square is gone, and the check asserts the
+    turn is within the stream distance (the built disc, its keep margin, half a square's diagonal and a step's
+    slack). M6 comes back the same way.
+  - M7 is new: all 24 places are filled in the host's seat table, then one booth is freed.
+  - A second made fault, `--gullys-meal-overbook` (a full room still promises booth 1), is added to the sweep's
+    `break` list for `gullys_meal`.
+
+**What was checked**
+
+- `python3 tools/check.py gullys_meal`: `GULLYS_MEAL: PASS` in 132 s.
+  - M3: at booth 1's bench there was one offer, `seat:fixed:gullys:0,1,1`, and it won. Use sat the player there
+    (the host's seat table holds peer 1). The basket was eaten in 9.2 s with every bite seen.
+  - M5: the square was gone after 882 m (44.1 s) of leaving. The limit is 951 m. The record was kept (eaten,
+    out, the same seat and booth), with the counter's away line.
+  - M6: after 44.1 s back, the square was already built on arrival. All six drawn things were at the same
+    centimetre and scale, and the counter gave its "back" line.
+  - M7: with 24 of 24 places taken, the counter gave the full line and the eaten meal was unchanged. With booth 4
+    freed, the next order held booth 4 and the counter said so.
+- The made faults:
+  - `--break=gullys_meal` passes both switches together and is red (8 fails).
+  - `--gullys-meal-overbook` alone, run by hand, fails only M7's three lines, which shows M7 guards the full room.
+  - `--gullys-meal-forget` was shown red in Iteration 772. Its M5 and M6 lines are among the 8.
+- Load check: `LOAD: PASS` (fixed 311, roaming in range, exit 0).
+
+**Not verified**
+
+- The full room is filled in the host's seat table, not by people who walked in and sat. Whether people fill
+  Gully's booths in play is still not watched.
+- The leave is a carried body along a straight line toward the map's middle, through walls, not a walk out
+  through the doors (they are Windows 628/629's) and down a street.
+- The tray may float or sink a little at the table (a look, for the PC). Payment and a person at the counter are
+  not built and were out of scope for this run.
+- No guest has ordered or seen the full-room line.
+
+**Backlog**
+
+- Item 778 awaits Codex's verification and Gemini's acceptance. Next for this slot, one at a time: Motors' parking
+  and access, then the townsfolk's reactions along the route.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-21 18:58 (his row 273 in the New Crucible), **Oxgate comes first, on every machine.** "marketing is developing material based on oxgate so that needs to be 100% of the development focus right now.  we will break away people to work on essential systems as needed.  full steam ahead on oxgate, open all heads on all machines." At 19:00 (row 275): "there were big map changes for the area discussed last night, were are we at on implementation?" The answer (row 278): none of it is built. The river past downtown, its bridges, two railroads and a union station are in the drawing he agreed on 2026-12-14 (`docs/towns/oxgate.md`); the island channel and the direct railway to Port Accord are his proposal of 2026-12-20, in NOW.md under Waiting. A drawing of both over today's map is proposed next. Which holds this lifts is Gemini's to rule.

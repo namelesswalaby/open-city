@@ -22,6 +22,7 @@
     "eating": "Good, right? Gull sauce is the secret.",
     "eaten": "All done? Leave the tray, we've got it.",
     "busy": "Hold on, booth %d's basket is still coming.",
+    "full": "Sorry, hon, every booth's taken. Grab one when it frees up and ask again.",
     "left": "Booth %d walked off. Tray's staying till close.",
     "back": "Back again? Booth %d's just as you left it."
   }
