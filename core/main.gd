@@ -818,6 +818,11 @@ func _ready() -> void:
 			oxgate_cost_tool.name = "OxgateCost"
 			add_child(oxgate_cost_tool)
 			oxgate_cost_tool.run(self)
+		elif arg == "--oxgatesight":      # check: item 779, Oxgate's filmed trip: sightlines to the strip's signs and the light on two frontages (tools/oxgate_sightlines.gd), then quit
+			var oxgate_sight_tool: Node = load("res://tools/oxgate_sightlines.gd").new()
+			oxgate_sight_tool.name = "OxgateSight"
+			add_child(oxgate_sight_tool)
+			oxgate_sight_tool.run(self)
 		elif arg == "--farlights":      # check: item 241, the far city's windows and street lamps lit at night (tools/far_lights.gd; --far-pictures in a window adds pictures and frame times), then quit
 			var far_lights_tool: Node = load("res://tools/far_lights.gd").new()
 			far_lights_tool.name = "FarLightsCheck"

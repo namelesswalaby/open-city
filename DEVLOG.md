@@ -77988,6 +77988,23 @@ Gully's only. **Version.** 0.1.761
 
 - This slot's next items, one at a time: Motors' parking and access, then the townsfolk's reactions along the route.
 
+## Iteration 773 (2026-12-21 19:29): Oxgate's filmed trip, measured: what the camera can see of the strip's signs, and the light on two frontages (item 779)
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** A new headless check, `tools/oxgate_sightlines.gd` (`--oxgatesight`, sweep name `oxgate_sightlines`, no picture). On the region map it drives the trip at eye height 1.2 m in the lane, a point every 5 m, with a view of 60 degrees each side of the heading: leg A from Oxgate Motors (strip pad 3w) south to the Main signal (z 7950), leg B from the Main signal north to Gully's (pad 3e), and leg C, a driver stopped at the Station Street signal (z 7650). For each of the strip's 18 pylon signs it ray-casts to the sign's top and middle against every body but its own, and reports the first-sight distance (the farthest point from which it is in view and stays so until 20 m short of it), what blocks it, and whether its flat face is square enough to read. At 13:00 and 23:00 it sums the game's own lights on the face of Motors' and Gully's frontages (ambient, sun or moon on the face, the lit street lamps' pools). Limits are at the top of the file, written before the first run and not tuned to it. Lamp posts are not counted as blockers (a thin pole a driver sees round). It prints `OXGATE_SIGHTLINES: PASS` or `FAIL` and the list of what fails. Nothing on the map is moved.
+
+**First report (the check is red, on purpose: these are findings).**
+- Signs: no failure. Gully's sign is first in view at 139 m on leg B (limit 100 m), then lost behind the Street node of pad -64,79 at 30 m; from Motors' forecourt it is first in view at 63 m on leg A. Every other sign passes its limit.
+- **Night, Motors' frontage: 0.21, limit 0.30. Night, Gully's frontage: 0.13, limit 0.30.** Ambient 0.13 plus the moon (0.08 on Motors' face, none on Gully's). Street lamps add 0.00 to both: 59 of 382 lamps are lit with the player there, and none has a pool reaching either frontage (range 15 m). Gully's sign has 2 lit panes at night, so the sign is lit and the frontage under it is dark.
+- Day (0.56 against 0.45): passes.
+
+**Verified.** Load check PASS (`LOAD fixed=311`). The made fault `--oxgate-sight-turn` (Gully's sign turned a quarter, edge-on to the road) takes its leg B first sight from 139 m to 76 m and adds a line to the list ("edge-on (0.24)"); without it, the list is the two night lines only. Run by `python3 tools/check.py oxgate_sightlines [--break=oxgate_sightlines]`.
+
+**Not verified / limits.** The light is a sum of the game's lights, not a rendered picture, with no shadow, and the lit panes' glow is not counted as light on the face; a look is judged on the PC. A wall-across-the-road fault was written, then taken out unproven. Leg C reports only. The check stays red until the PC's look pass lights the two frontages (a lamp whose pool reaches them, or the signs' glow counted) or the limits are changed on Gemini's word; it is not in the core set.
+
+**Backlog.** Item 779's failures for the PC's look pass: the two night frontages above.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-21 18:58 (his row 273 in the New Crucible), **Oxgate comes first, on every machine.** "marketing is developing material based on oxgate so that needs to be 100% of the development focus right now.  we will break away people to work on essential systems as needed.  full steam ahead on oxgate, open all heads on all machines." At 19:00 (row 275): "there were big map changes for the area discussed last night, were are we at on implementation?" The answer (row 278): none of it is built. The river past downtown, its bridges, two railroads and a union station are in the drawing he agreed on 2026-12-14 (`docs/towns/oxgate.md`); the island channel and the direct railway to Port Accord are his proposal of 2026-12-20, in NOW.md under Waiting. A drawing of both over today's map is proposed next. Which holds this lifts is Gemini's to rule.
