@@ -1,0 +1,59 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_fair_barn.glb" id="oxgate_fair_barn"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_fair_horse_barn.glb" id="oxgate_fair_horse_barn"]
+
+[node name="oxgate_south_58_97" type="Node3D"]
+script = ExtResource("block")
+title = "The county fairgrounds, Oxgate"
+ground_color = Color(0.36, 0.42, 0.27, 1)
+more = {"roads": false, "pavement_ring": false, "land_ground": true, "paint_reach": 50, "scatter": []}
+metadata/_about = "A square of Oxgate's south side (docs/towns/oxgate_town.md). Written by tools/make_oxgate_south.py: do not edit by hand."
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="BarnWalk" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 0, -40.75)
+script = ExtResource("paint")
+size = Vector2(60, 4.5)
+color = Color(0.54, 0.49, 0.37, 1)
+
+[node name="BarnYard" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, -18.5)
+script = ExtResource("paint")
+size = Vector2(28, 61)
+color = Color(0.54, 0.49, 0.37, 1)
+
+[node name="LaneYard" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46.5, 0, -22.5)
+script = ExtResource("paint")
+size = Vector2(7, 45)
+color = Color(0.54, 0.49, 0.37, 1)
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Cattle" parent="Buildings" instance=ExtResource("oxgate_fair_barn")]
+transform = Transform3D(0.99863, 0, -0.05234, 0, 1, 0, 0.05234, 0, 0.99863, -29, 0, -19)
+metadata/pad = "cattle"
+metadata/height = 10.88
+metadata/walk_in = true
+metadata/_who = "four farms that share it"
+
+[node name="Horses" parent="Buildings" instance=ExtResource("oxgate_fair_horse_barn")]
+transform = Transform3D(0.99939, 0, 0.0349, 0, 1, 0, -0.0349, 0, 0.99939, 29, 0, -16)
+metadata/pad = "horses"
+metadata/height = 7.46
+metadata/walk_in = true
+metadata/_who = "two girls from Heron Lane, before school"
+
+[node name="Lamps" type="Node3D" parent="."]
+
+[node name="Lamp1" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 11, 0, 13.5)
+script = ExtResource("lamp")
+
+[node name="Vehicles" type="Node3D" parent="."]

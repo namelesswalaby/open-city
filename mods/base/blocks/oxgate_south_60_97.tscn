@@ -1,0 +1,47 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_fair_grandstand.glb" id="oxgate_fair_grandstand"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_picnic_table.glb" id="oxgate_picnic_table"]
+
+[node name="oxgate_south_60_97" type="Node3D"]
+script = ExtResource("block")
+title = "The county fairgrounds, Oxgate"
+ground_color = Color(0.36, 0.42, 0.27, 1)
+more = {"roads": false, "pavement_ring": false, "land_ground": true, "paint_reach": 50, "scatter": []}
+metadata/_about = "A square of Oxgate's south side (docs/towns/oxgate_town.md). Written by tools/make_oxgate_south.py: do not edit by hand."
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="Midway" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, -40.5)
+script = ExtResource("paint")
+size = Vector2(94, 17)
+color = Color(0.54, 0.49, 0.37, 1)
+
+[node name="BarnWalk" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47, 0, -40.75)
+script = ExtResource("paint")
+size = Vector2(6, 4.5)
+color = Color(0.54, 0.49, 0.37, 1)
+
+[node name="Rail" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 28)
+script = ExtResource("paint")
+size = Vector2(100, 20)
+color = Color(0.47, 0.45, 0.32, 1)
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Table4" parent="Buildings" instance=ExtResource("oxgate_picnic_table")]
+transform = Transform3D(0.97815, 0, 0.20791, 0, 1, 0, -0.20791, 0, 0.97815, -41, 0, -45)
+metadata/pad = false
+
+[node name="Grandstand" parent="Buildings" instance=ExtResource("oxgate_fair_grandstand")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -10, 0, 6)
+metadata/pad = false
+metadata/_who = "the county; the racing club sells its own tickets"
+
+[node name="Vehicles" type="Node3D" parent="."]

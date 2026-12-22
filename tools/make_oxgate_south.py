@@ -6,9 +6,12 @@ the house, the shed or garage, what is in the yard, the car, and whether anyone 
 
 Piece one, Bottom Road east (x -7050 to the highway): the stores the family built and live over, their lot and the loading
 door at its side; the homes on both sides of the road; the allotments behind. It all stands on the country road that is there.
+Piece two, the fairgrounds: the county's, off Bottom Road. A gate for people, where the students' path will end; a drive to the
+grass where cars are parked; a lane for trucks and animals at the east end, which goes on to the dirt oval a racing club rents;
+the grandstand, four barns, three food stands. All of it north of SHORE.
 
     python3 tools/make_oxgate_south.py              writes the squares' scenes, then the checks (OXGATE_SOUTH: PASS or FAIL)
-    python3 tools/make_oxgate_south.py --break=road | overlap | twin | door | cars | nocell      made faults, each must FAIL
+    python3 tools/make_oxgate_south.py --break=road | overlap | twin | door | cars | nocell | track | shore | lane      made faults, each must FAIL
                                                     (nothing is written)
 """
 import json
@@ -31,8 +34,10 @@ SHORE = 9950.0              # nothing stands south of this z: the open water com
 
 # Each place's model, in one table: to put a painted one in where a plain one stands, change its name here.
 STAND = {"stores": "oxgate_bottom_road_stores", "garage": "kit_garage", "shed": "kit_shed",
-         "vegetables": "kit_backyard_a", "pool": "kit_backyard_b", "swing": "kit_backyard_c", "bays": "kit_bay_row_single_12_painted"}
-FLAT = {"vegetables", "pool", "swing", "bays"}      # no level pad, no box in the far view
+         "vegetables": "kit_backyard_a", "pool": "kit_backyard_b", "swing": "kit_backyard_c", "bays": "kit_bay_row_single_12_painted",
+         "gate": "oxgate_fair_gate", "food": "kit_fair_stand", "barn": "oxgate_fair_barn", "poultry": "oxgate_fair_poultry_barn",
+         "horses": "oxgate_fair_horse_barn", "grandstand": "oxgate_fair_grandstand", "bales": "kit_hay_bales", "table": "oxgate_picnic_table"}
+FLAT = {"vegetables", "pool", "swing", "bays", "bales", "table", "grandstand"}      # no level pad, no box in the far view
 # What the drawing calls a house, in the kit's models: (model, how often). A kind that is not here has no painted model yet, and
 # its lot stays open grass (the fourplex, the row of five and the apartments).
 HOUSES = {"house": [("kit_bungalow", 4), ("kit_gable_cottage", 5), ("kit_shotgun_house", 3), ("kit_cape_cod", 3)],
@@ -59,9 +64,65 @@ MIXED = {"models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_p
 # The squares of each piece: (i, j) -> its title. Built in this order; a square not named here has nothing of ours.
 PIECES = {"bottom_east": {(i, j): "Bottom Road, Oxgate's south side" for i in range(-70, -64) for j in (95, 96) if (i, j) != (-65, 96)}}
 PIECES["bottom_east"][(-69, 95)] = "The Bottom Road stores, Oxgate's south side"
+PIECES["fair"] = {(i, j): "The county fairgrounds, Oxgate" for j in (96, 97, 98, 99) for i in range(-63, -56) if (i, j) != (-57, 99)}
 SQUARES = {k: t for p in PIECES.values() for k, t in p.items()}
 STREETS = {"row_6_1"}       # the streets whose lots are built, where one of the squares above holds them
 ROADS = [((-9650.0, 9550.0), (-3250.0, 9550.0)), ((-6450.0, 7950.0), (-6450.0, 10250.0))]        # middle lines, for the checks
+
+# ---- the fairgrounds' ways and ground --------------------------------------------------------------------------------
+DIRT_CLEAR = 6.5            # m from a dirt way's middle line that nothing solid stands on
+OVAL_AT, OVAL = (-6010.0, 9830.0), (128.0, 78.0)
+STAND_AT, STAND_Y = (-6010.0, 9706.0), 25.1         # the grandstand's middle, and the shelf it stands on: it is longer than a square
+# The trucks' lane: off a place of Bottom Road, between the barns, to the oval's east end.
+LANE = [(-5650.0, 9550.0), (-5664.0, 9584.0), (-5690.0, 9628.0), (-5712.0, 9672.0), (-5722.0, 9692.0), (-5737.0, 9708.0), (-5757.0, 9719.5), (-5780.0, 9727.5),
+        (-5808.0, 9740.0), (-5838.0, 9757.0)]
+
+
+def oval():
+    """The dirt oval's places, some 21 m apart, clockwise from its east end."""
+    dense = []
+    for n in range(36001):
+        a = math.radians(n / 100)
+        c, s = math.cos(a), math.sin(a)
+        dense.append((OVAL_AT[0] + OVAL[0] * math.copysign(abs(c) ** .7, c), OVAL_AT[1] + OVAL[1] * math.copysign(abs(s) ** .9, s)))
+    far = [0.0]
+    for a, b in zip(dense, dense[1:]):
+        far.append(far[-1] + math.dist(a, b))
+    count, out = round(far[-1] / 21.5), []
+    for n in range(count):
+        k = next(i for i, d in enumerate(far) if d >= far[-1] * n / count)
+        out.append((round(dense[k][0], 1), round(dense[k][1], 1)))
+    return out
+
+
+def ways():
+    """The map's ways for the fairgrounds (tools/make_region.py): the oval, and the lane to it."""
+    if (-61, 98) not in SQUARES:
+        return []
+    ring = oval()
+    lane = LANE + [min(ring, key=lambda p: math.dist(p, LANE[-1]))]
+    dirt = {"lanes": 2, "speed": 12, "rank": 1}
+    return [dict({"name": "oxgate_fair_oval", "kind": "dirt_track", "run": [list(p) for p in ring], "closed": True}, **dirt),
+            dict({"name": "oxgate_fair_lane", "kind": "dirt_track", "run": [list(p) for p in lane]}, **dict(dirt, speed=8))]
+
+
+def earthworks():
+    """The shelf under the grandstand."""
+    if (-61, 98) not in SQUARES:
+        return []
+    (x, z), y = STAND_AT, STAND_Y
+    return [{"name": "oxgate_fair_stand", "kind": "works", "ways": ["oxgate_fair_oval", "oxgate_fair_lane"], "face": 5.0, "bare": True,
+             "levels": [{"how": "set", "y": y, "line": [[x - 68, z - 16], [x + 68, z - 16], [x + 68, z + 16], [x - 68, z + 16]]}]}]
+
+
+def strip(run, half):
+    """A way's own ground: a box round each of its stretches."""
+    out = []
+    for a, b in zip(run, run[1:]):
+        L = math.dist(a, b) or 1.0
+        nx, nz = -(b[1] - a[1]) / L * half, (b[0] - a[0]) / L * half
+        out.append([(a[0] + nx, a[1] + nz), (b[0] + nx, b[1] + nz), (b[0] - nx, b[1] - nz), (a[0] - nx, a[1] - nz)])
+    return out
 
 
 def front(model):
@@ -214,6 +275,8 @@ def build():
     if (-69, 95) in S:
         stores(S[(-69, 95)])
     allotments(S)
+    if (-61, 98) in S:
+        fair(S)
     return S, waits
 
 
@@ -256,9 +319,82 @@ def allotments(S):
         S[k]["models"].append(("StripShed", STAND["shed"], k[0] * CELL + (-22.0 if k[0] == -68 else 17.0), 9482.0, 172.0 if k[0] == -68 else 187.0, None))
 
 
+DUST, MOWN, TROD = "Color(0.47, 0.45, 0.32, 1)", ("Color(0.42, 0.48, 0.29, 1)", "Color(0.38, 0.44, 0.26, 1)"), "Color(0.54, 0.49, 0.37, 1)"
+FIELD = (-6330.0, 9660.0, -6170.0, 9930.0)          # where the cars go on fair days: 43,200 square metres, 36 to a car with its share of the way
+
+
+def fair(S):
+    """The fairgrounds, on a day with no fair: the club's cars by the oval, somebody seeing to the horses, and a great deal of grass."""
+    home = lambda x, z: S[(math.floor(x / CELL + .5), math.floor(z / CELL + .5))]
+
+    def put(name, model, x, z, deg, who=None):
+        home(x, z)["models"].append((name, STAND[model], x, z, deg, who))
+
+    def paint(name, x0, z0, x1, z1, colour):                # one piece of paint, cut where it crosses from square to square
+        for k in S:
+            a = max(x0, k[0] * CELL - 50), max(z0, k[1] * CELL - 50), min(x1, k[0] * CELL + 50), min(z1, k[1] * CELL + 50)
+            if a[2] - a[0] > .2 and a[3] - a[1] > .2:
+                S[k]["paint"].append((name, rect(*a), colour))
+
+    # the car field, mown in bands of no one width, with its drive off Bottom Road down the middle
+    rnd, x, n = random.Random("fair"), FIELD[0], 0
+    while x < FIELD[2] - 1:
+        w = min(rnd.uniform(9, 17), FIELD[2] - x)
+        paint("Mown%d" % n, x, FIELD[1] + (n * 5) % 7, x + w, FIELD[3] - (n * 11) % 9, MOWN[n % 2])
+        x, n = x + w, n + 1
+    paint("FieldDrive", -6253.5, 9553.6, -6246.5, 9700.0, GRAVEL)
+    paint("FieldTrack", -6252.6, 9700.0, -6247.4, 9925.0, TROD)
+    # people: from Bottom Road through the gate, past the food to the stand; and from the car field to the same place
+    paint("GateWalk", -6067.0, 9554.6, -6059.0, 9660.0, GRAVEL)
+    paint("Midway", -6122.0, 9651.0, -5956.0, 9668.0, TROD)
+    paint("FieldWalk", -6247.0, 9656.0, -6122.0, 9660.5, TROD)
+    paint("StandWalk", -6066.0, 9668.0, -6057.0, 9696.0, TROD)
+    paint("BarnWalk", -5956.0, 9657.0, -5790.0, 9661.5, TROD)
+    paint("Rail", -6080.0, 9718.0, -5938.0, 9738.0, DUST)   # the ground between the stand and the oval, where people stand
+    put("Gate", "gate", -6063.0, 9622.0, 180.0, "the county; a retired teacher keeps the ticket booth")
+    for n, (x, z, deg) in enumerate(((-6106.5, 9644.4, 3.0), (-6095.0, 9645.2, -2.0), (-6082.4, 9643.6, 5.0))):
+        put("Food%d" % (n + 1), "food", x, z, deg)
+    for n, (x, z, deg) in enumerate(((-6103.0, 9655.5, 8.0), (-6097.2, 9658.0, -20.0), (-6086.0, 9656.2, 74.0), (-6041.0, 9655.0, 12.0))):
+        put("Table%d" % (n + 1), "table", x, z, deg)
+    put("Grandstand", "grandstand", *STAND_AT, 0.0, "the county; the racing club sells its own tickets")
+    # the barns, each with a yard its animals and trucks use, on the lane
+    put("Poultry", "poultry", -5822.8, 9637.4, 1.5, "the poultry club")
+    put("Cattle", "barn", -5829.0, 9681.0, -3.0, "four farms that share it")
+    put("Horses", "horses", -5771.0, 9684.0, 2.0, "two girls from Heron Lane, before school")
+    put("Sheep", "barn", -5703.5, 9762.0, 184.0, "empty until August")
+    paint("BarnYard", -5812.0, 9651.0, -5784.0, 9712.0, TROD)
+    paint("LaneYard", -5757.0, 9655.0, -5719.0, 9700.0, TROD)
+    paint("SheepYard", -5724.0, 9738.0, -5686.0, 9752.5, TROD)
+    paint("Paddock", -5866.0, 9764.0, -5812.0, 9806.0, GRAVEL)
+    for n, (x, z, deg) in enumerate(((-6156.8, 9778.0, 62.0), (-6156.4, 9880.0, 118.0), (-6121.0, 9916.0, 150.0), (-5872.0, 9898.0, 40.0), (-5903.0, 9921.0, 12.0))):
+        put("Bales%d" % (n + 1), "bales", x, z, deg)        # on the outside of the bends
+    for x, z, deg, c, col in ((-5856.0, 9778.0, 24.0, 3, 0), (-5846.0, 9782.0, 8.0, 0, 4), (-5829.0, 9773.0, -31.0, 1, 3),      # the club
+                              (-5744.0, 9668.0, 170.0, 1, 1), (-6239.0, 9668.0, 95.0, 0, 2), (-6262.0, 9686.0, 268.0, 1, 5)):
+        home(x, z)["cars"].append((x, z, deg, c, col))
+    for x, z, deg in ((-6071.5, 9612.0, 0.0), (-6072.0, 9668.5, 0.0), (-5789.0, 9713.5, 0.0), (-5870.5, 9762.0, 90.0)):
+        home(x, z)["lamps"].append((x, z, deg))
+    S[(-61, 96)]["doors"].append(("Gate", [(-6063.0, 9628.0), (-6063.0, 9640.0)]))
+    if BREAK == "track":
+        put("Stray", "food", -5890.0, 9840.0, 0.0)
+    if BREAK == "shore":
+        S[(-60, 99)]["models"].append(("Stray", STAND["barn"], -6000.0, 9960.0, 0.0, None))
+
+
+def fair_trees(k):
+    """Old trees at the fairgrounds' edges, few along the shore side: the water will be seen from here."""
+    out = {(-63, 97): [(OAKS, 6, (-6349, 9655, -6336, 9748), 9.0, 301, (9, 13))], (-63, 98): [(MIXED, 5, (-6349, 9752, -6336, 9848), 8.0, 302, (7, 12))], (-63, 99): [(MIXED, 3, (-6349, 9852, -6336, 9925), 8.0, 303, (7, 12))],
+           (-62, 96): [(OAKS, 5, (-6236, 9564, -6160, 9590), 12.0, 304, (8, 12))], (-60, 96): [(OAKS, 4, (-6040, 9566, -5956, 9632), 14.0, 305, (9, 13))],
+           (-59, 96): [(MIXED, 9, (-5944, 9566, -5862, 9640), 7.0, 306, (6, 11))], (-57, 97): [(MIXED, 6, (-5688, 9660, -5652, 9730), 6.0, 307, (6, 11))],
+           (-57, 98): [(MIXED, 7, (-5680, 9756, -5652, 9845), 6.0, 308, (6, 10))], (-61, 97): [(OAKS, 3, (-6146, 9676, -6086, 9696), 9.0, 309, (9, 12))],
+           (-58, 99): [(OAKS, 3, (-5836, 9862, -5770, 9930), 14.0, 310, (8, 12))], (-60, 98): [(OAKS, 2, (-6046, 9812, -5966, 9846), 20.0, 311, (8, 11))]}
+    return out.get(k, [])
+
+
 def fields(k):
     """What is behind the lots: a fencerow's trees along the far side, thicker on the low ground."""
     x0, z0 = k[0] * CELL - 50, k[1] * CELL - 50
+    if k in PIECES["fair"]:
+        return fair_trees(k)
     if k[1] == 96:
         return [(MIXED, 7 + (k[0] * 7) % 6, (x0 + 3 + (k[0] * 13) % 21, z0 + 84, x0 + 97, z0 + 97), 4.5, 100 - k[0], (5, 10))]
     return [(MIXED, 5 + (k[0] * 5) % 4, (x0 + 3, z0 + 3, x0 + 60 + (k[0] * 11) % 36, z0 + 14), 5.0, 200 - k[0], (5, 9))] if k not in ((-68, 95), (-67, 95)) else []
@@ -318,14 +454,20 @@ def check():
     if BREAK == "overlap":
         m = S[(-69, 95)]["models"]
         m.append(("Stray", "kit_shed", m[0][2] + 1.0, m[0][3], 0.0, None))
+    laid = ways()
+    if BREAK == "lane":
+        laid[1]["run"][0][0] += 12.0
+    dirt = [w for y in laid for w in strip([tuple(p) for p in y["run"]] + ([tuple(y["run"][0])] if y.get("closed") else []), DIRT_CLEAR)]
     rows = {}
     for k, s in S.items():
         nm, x0, z0 = name_of(k), k[0] * CELL, k[1] * CELL
         quads = [(m[0], m[1], quad(m[1], *m[2:5])) for m in s["models"]]
         solid += [(nm + " " + n, q) for n, g, q in quads if g != STAND["bays"]]
         for n, g, q in quads:
-            if any(abs(p[0] - x0) > INSIDE or abs(p[1] - z0) > INSIDE for p in q) and g != STAND["bays"]:
+            if any(abs(p[0] - x0) > INSIDE or abs(p[1] - z0) > INSIDE for p in q) and g not in (STAND["bays"], STAND["grandstand"]):      # (the stand has a shelf of its own)
                 bad.append("%s %s is not in its square" % (nm, n))
+            if any(meet(q, w) for w in dirt):
+                bad.append("%s %s stands on the oval or its lane" % (nm, n))
             if any(meet(q, rect(min(a[0], b[0]) - ROAD_CLEAR, min(a[1], b[1]) - ROAD_CLEAR, max(a[0], b[0]) + ROAD_CLEAR, max(a[1], b[1]) + ROAD_CLEAR)) for a, b in ROADS):
                 bad.append("%s %s stands on a road" % (nm, n))
             if any(p[1] > SHORE for p in q):
@@ -359,7 +501,18 @@ def check():
         gaps = [round(b[0] - a[0], 1) for a, b in zip(r, r[1:])]
         if len(gaps) > 4 and max(gaps) - min(gaps) < 4:
             bad.append("row %s is evenly spaced: %s" % (key[0], gaps))
-    region = json.load(open(os.path.join(HERE, "..", "mods", "base", "maps", "region.json"), encoding="utf-8"))["cells"]
+    whole = json.load(open(os.path.join(HERE, "..", "mods", "base", "maps", "region.json"), encoding="utf-8"))
+    region = whole["cells"]
+    if laid:                                                # the lane leaves a place of Bottom Road and ends on a place of the oval; both are on the map
+        road = next(w for w in whole["ways"] if w["name"] == "row_6_1")["run"]
+        ends = [min(math.dist(laid[1]["run"][0], p[:2]) for p in road), min(math.dist(laid[1]["run"][-1], p) for p in laid[0]["run"])]
+        if max(ends) > 1.0:
+            bad.append("the trucks' lane stops %.1f m from Bottom Road and %.1f m from the oval" % tuple(ends))
+        there = {w["name"]: w["run"] for w in whole["ways"]}
+        bad += ["%s is not on the map as it is here: run tools/make_region.py" % w["name"] for w in laid if there.get(w["name"]) != w["run"]]
+        if "oxgate_fair_stand" not in [e["name"] for e in whole["earthworks"]]:
+            bad.append("the grandstand's shelf is not on the map: run tools/make_region.py")
+        print("  the fairgrounds' field: room for %d cars on grass" % ((FIELD[2] - FIELD[0]) * (FIELD[3] - FIELD[1]) / 36))
     on = sorted((tuple(c["at"]), c["block"]) for c in region if "oxgate_south_" in c["block"])
     if BREAK == "nocell":
         on = on[1:]
