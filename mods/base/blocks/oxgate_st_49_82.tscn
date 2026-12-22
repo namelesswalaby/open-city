@@ -14,71 +14,71 @@ title = "Rye Street, Oxgate"
 ground_color = Color(0.36, 0.42, 0.27, 1)
 more = {"roads":false,"pavement_ring":false,"land_ground":true,"paint_reach":50,"scatter":[{"kind":"tree","models":["models/tree_oak.glb","models/tree_oak.glb","models/tree_poplar.glb"],"leaves":["#5a8a4c","#66944f","#4f7e45"],"count":6,"area":[-48,-48,48,48],"gap":11.0,"seed":4982,"height":[6,11],"clear":[[-19.0,48.0,-14.0,51],[-18.9,45.1,-13.9,50.1],[-18.7,42.2,-13.7,47.2],[-18.5,39.3,-13.5,44.3],[-18.4,36.4,-13.4,41.4],[-18.2,33.5,-13.2,38.5],[-18.0,30.5,-13.0,35.5],[17.2,47.1,22.2,51],[17.4,44.2,22.4,49.2],[17.5,41.3,22.5,46.3],[17.7,38.4,22.7,43.4],[-30.6,30.0,-15.5,49.3],[-20.0,21.8,-10.4,33.6],[-28.9,20.5,-21.2,29.3],[19.8,30.8,32.9,50.2],[25.0,21.3,33.2,30.5],[43.5,-50.0,50,50.0]]}]}
 metadata/_about = "Written by tools/make_oxgate_streets.py from tools/oxgate_streets/: do not edit by hand."
-metadata/ways_out = [["Drive277",-17.2,62.3,-17.5,66.7],["Drive278",18.9,64.3,18.7,68.7]]
+metadata/ways_out = [["Drive637",-17.2,62.3,-17.5,66.7],["Drive638",18.9,64.3,18.7,68.7]]
 
 [node name="Paint" type="Node3D" parent="."]
 
-[node name="Drive277_0" type="Node3D" parent="Paint"]
+[node name="Drive637_0" type="Node3D" parent="Paint"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.54, 0, 49.49)
 script = ExtResource("paint")
 size = Vector2(3, 1.02)
 color = Color(0.56, 0.54, 0.48, 1)
 
-[node name="Drive277_1" type="Node3D" parent="Paint"]
+[node name="Drive637_1" type="Node3D" parent="Paint"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.37, 0, 47.57)
 script = ExtResource("paint")
 size = Vector2(3, 3)
 color = Color(0.56, 0.54, 0.48, 1)
 
-[node name="Drive277_2" type="Node3D" parent="Paint"]
+[node name="Drive637_2" type="Node3D" parent="Paint"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.2, 0, 44.67)
 script = ExtResource("paint")
 size = Vector2(3, 3)
 color = Color(0.56, 0.54, 0.48, 1)
 
-[node name="Drive277_3" type="Node3D" parent="Paint"]
+[node name="Drive637_3" type="Node3D" parent="Paint"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.03, 0, 41.76)
 script = ExtResource("paint")
 size = Vector2(3, 3)
 color = Color(0.56, 0.54, 0.48, 1)
 
-[node name="Drive277_4" type="Node3D" parent="Paint"]
+[node name="Drive637_4" type="Node3D" parent="Paint"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.85, 0, 38.86)
 script = ExtResource("paint")
 size = Vector2(3, 3)
 color = Color(0.56, 0.54, 0.48, 1)
 
-[node name="Drive277_5" type="Node3D" parent="Paint"]
+[node name="Drive637_5" type="Node3D" parent="Paint"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.68, 0, 35.95)
 script = ExtResource("paint")
 size = Vector2(3, 3)
 color = Color(0.56, 0.54, 0.48, 1)
 
-[node name="Drive277_6" type="Node3D" parent="Paint"]
+[node name="Drive637_6" type="Node3D" parent="Paint"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.51, 0, 33.05)
 script = ExtResource("paint")
 size = Vector2(3, 3)
 color = Color(0.56, 0.54, 0.48, 1)
 
-[node name="Drive278_7" type="Node3D" parent="Paint"]
+[node name="Drive638_7" type="Node3D" parent="Paint"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.73, 0, 49.05)
 script = ExtResource("paint")
 size = Vector2(3, 1.9)
 color = Color(0.56, 0.54, 0.48, 1)
 
-[node name="Drive278_8" type="Node3D" parent="Paint"]
+[node name="Drive638_8" type="Node3D" parent="Paint"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.89, 0, 46.69)
 script = ExtResource("paint")
 size = Vector2(3, 3)
 color = Color(0.56, 0.54, 0.48, 1)
 
-[node name="Drive278_9" type="Node3D" parent="Paint"]
+[node name="Drive638_9" type="Node3D" parent="Paint"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.04, 0, 43.79)
 script = ExtResource("paint")
 size = Vector2(3, 3)
 color = Color(0.56, 0.54, 0.48, 1)
 
-[node name="Drive278_10" type="Node3D" parent="Paint"]
+[node name="Drive638_10" type="Node3D" parent="Paint"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.2, 0, 40.88)
 script = ExtResource("paint")
 size = Vector2(3, 3)
@@ -86,33 +86,33 @@ color = Color(0.56, 0.54, 0.48, 1)
 
 [node name="Buildings" type="Node3D" parent="."]
 
-[node name="Home277" parent="Buildings" instance=ExtResource("kit_bungalow_painted_b")]
+[node name="Home637" parent="Buildings" instance=ExtResource("kit_bungalow_painted_b")]
 transform = Transform3D(0.99827, 0, -0.05878, 0, 1, 0, 0.05878, 0, 0.99827, -23.05, 0, 39.88)
-metadata/pad = "home277"
+metadata/pad = "home637"
 metadata/height = 7.68
 metadata/walk_in = true
 metadata/doors = [[1.7, 7.82]]
 metadata/_who = "mechanic"
 
-[node name="Home277Yard1" parent="Buildings" instance=ExtResource("kit_garage_painted_c")]
+[node name="Home637Yard1" parent="Buildings" instance=ExtResource("kit_garage_painted_c")]
 transform = Transform3D(0.99827, 0, -0.05878, 0, 1, 0, 0.05878, 0, 0.99827, -15.19, 0, 27.6)
-metadata/pad = "home277yard1"
+metadata/pad = "home637yard1"
 
-[node name="Home277Yard2" parent="Buildings" instance=ExtResource("kit_shed_painted_b")]
+[node name="Home637Yard2" parent="Buildings" instance=ExtResource("kit_shed_painted_b")]
 transform = Transform3D(0.9998, 0, -0.01989, 0, 1, 0, 0.01989, 0, 0.9998, -25.02, 0, 24.71)
-metadata/pad = "home277yard2"
+metadata/pad = "home637yard2"
 
-[node name="Home278" parent="Buildings" instance=ExtResource("kit_gable_cottage_painted_c")]
+[node name="Home638" parent="Buildings" instance=ExtResource("kit_gable_cottage_painted_c")]
 transform = Transform3D(0.99854, 0, -0.05408, 0, 1, 0, 0.05408, 0, 0.99854, 26.41, 0, 40.18)
-metadata/pad = "home278"
+metadata/pad = "home638"
 metadata/height = 8.12
 metadata/walk_in = true
 metadata/doors = [[1.6, 8.54]]
 metadata/_who = "nobody since spring"
 
-[node name="Home278Yard1" parent="Buildings" instance=ExtResource("kit_shed_painted_b")]
+[node name="Home638Yard1" parent="Buildings" instance=ExtResource("kit_shed_painted_b")]
 transform = Transform3D(0.99757, 0, 0.06971, 0, 1, 0, -0.06971, 0, 0.99757, 29.06, 0, 25.73)
-metadata/pad = "home278yard1"
+metadata/pad = "home638yard1"
 
 [node name="Vehicles" type="Node3D" parent="."]
 
