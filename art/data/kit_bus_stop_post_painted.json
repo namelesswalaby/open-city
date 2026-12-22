@@ -1,0 +1,35 @@
+{
+  "bytes": 26092,
+  "triangles_drawn": 60,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 120,
+  "images": [
+    {
+      "size": [
+        256,
+        384
+      ],
+      "png_bytes": 19358,
+      "video_memory_rgba8_kb": 512,
+      "video_memory_bc1_kb": 64
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "kit_bus_stop_post_painted",
+  "file": "mods/base/models/kit_bus_stop_post_painted.glb",
+  "blender": "5.3.0",
+  "notes": "The painted side-street bus stop: post, sign, bench and bin. No solid shape, as kit_bus_stop_post."
+}
