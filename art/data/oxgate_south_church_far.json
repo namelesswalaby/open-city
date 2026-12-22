@@ -1,12 +1,12 @@
 {
   "model": "oxgate_south_church_far",
   "file": "mods/base/models/oxgate_south_church_far.glb",
-  "bytes": 36400,
+  "bytes": 58748,
   "blender": "5.3.0",
   "built": "2026-12-22",
-  "build_seconds": 0.91,
-  "triangles": 194,
-  "drawn_triangles": 194,
+  "build_seconds": 6.71,
+  "triangles": 177,
+  "drawn_triangles": 177,
   "surfaces": 1,
   "image_px": [
     256,
@@ -32,7 +32,7 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 194,
+      "triangles": 177,
       "roles": [
         "painted.001"
       ]

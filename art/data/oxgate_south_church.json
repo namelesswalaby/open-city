@@ -1,12 +1,12 @@
 {
   "model": "oxgate_south_church",
   "file": "mods/base/models/oxgate_south_church.glb",
-  "bytes": 565628,
+  "bytes": 691792,
   "blender": "5.3.0",
   "built": "2026-12-22",
-  "build_seconds": 0.71,
-  "triangles": 4114,
-  "drawn_triangles": 2562,
+  "build_seconds": 6.05,
+  "triangles": 3834,
+  "drawn_triangles": 2282,
   "surfaces": 2,
   "image_px": [
     1024,
@@ -33,7 +33,7 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 2562,
+      "triangles": 2282,
       "roles": [
         "painted",
         "sign_panel"
