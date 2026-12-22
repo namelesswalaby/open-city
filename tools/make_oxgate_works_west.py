@@ -38,13 +38,15 @@ import plan_oxgate_works as W                               # noqa: E402
 OUT = os.path.join(HERE, "..", "mods", "base", "blocks")
 BREAK = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--break=")), "")
 FAULT_IN = next((int(a.split("=", 1)[1]) for a in sys.argv[1:] if a.startswith("--piece=")), 11)
-BUILT = (11, 15)                                             # (22 and 24, the mills, have their tables here and are not built yet: add their numbers, and call ways() in tools/make_region.py)
+BUILT = (11, 15, 16)                                             # (22 and 24, the mills, have their tables here and are not built yet: add their numbers, and call ways() in tools/make_region.py)
 # A model: its file, how tall its far stand-in is, from its middle to its front, to its back door (None: none), half its width, how deep to walk in.
 MODEL = {"store": ("kit_warehouse_bay", 17.0, 20.0, 20.0, 9.0, 4.0), "goods": ("oxgate_glass_warehouse", 11.0, None, None, 79.0, 0),
          "mill": ("kit_mill_bay", 25.4, 20.0, 20.0, 9.0, 4.0), "lofts": ("oxgate_mill_flats", 17.0, 15.0, None, 34.0, 8.0),
          "packing": ("oxgate_beepis_packaging", 9.8, None, None, 100.0, 0), "finished": ("oxgate_beepis_warehouse", 10.2, 69.6, None, 61.0, 4.0),
          "bin": ("oxgate_silo", 24.0, None, None, 3.0, 0), "headhouse": ("kit_grain_elevator", 23.0, 9.4, None, 6.0, 1.5),
+         "dark_store": ("kit_warehouse_bay_painted_empty", 17.0, 20.0, 20.0, 9.0, 4.0), "dark_mill": ("kit_mill_bay_painted_empty", 25.4, 20.0, 20.0, 9.0, 4.0),      # (long empty: a painting of its own, so nothing swaps it)
          "stone": ("oxgate_river_warehouse", 19.0, None, None, 19.0, 0), "shed": ("oxgate_shed_old", 3.0, None, None, 2.0, 0), "wreck": ("oxgate_shed_derelict", 3.0, None, None, 2.0, 0)}
+LEFT = {"finished": 60.8}                                   # a door on its left side too: that far from its middle (the drivers' way into the dispatch office)
 FENCE, TRUCK, CRATE, BAYS = "pharma_fence", "pharma_trailer", "crate", "kit_bay_row_single_12"
 CONCRETE, GRAVEL, WEEDS = "Color(0.6, 0.59, 0.55, 1)", "Color(0.52, 0.5, 0.44, 1)", "Color(0.4, 0.42, 0.3, 1)"
 CARS_MOST = 6
@@ -133,11 +135,11 @@ PIECES[22] = {
     "title": "The old mills, Oxgate", "key": "mills", "cols": (-80, -79, -78, -77, -76, -75), "rows": (72,), "ground": WEEDS, "streets": [], "walks": {}, "lots": (W, ("oldmill",)),
     "buildings": row("Cartons", "store", -8032.0, 3, 7206.0, "s", "the works' cartons, a season ahead")
     + [("Patterns", "stone", -7956.0, 7209.0, "e", "the works' old patterns and dies, locked")]
-    + row("Bagging", "store", -7930.0, 3, 7181.0, "s", "nobody since the layoffs")
+    + row("Bagging", "dark_store", -7930.0, 3, 7181.0, "s", "nobody since the layoffs")
     + [("Seed", "stone", -7829.5, 7214.0, "s", "a mover's storehouse, let by the floor")]
-    + row("Rolling", "mill", -7800.0, 2, 7205.0, "s", "nobody since the layoffs; the hoppers were too big to sell") + row("Drying", "store", -7738.0, 3, 7190.0, "n", "nobody since the layoffs")
+    + row("Rolling", "dark_mill", -7800.0, 2, 7205.0, "s", "nobody since the layoffs; the hoppers were too big to sell") + row("Drying", "dark_store", -7738.0, 3, 7190.0, "n", "nobody since the layoffs")
     + [("DryingShed", "wreck", -7672.0, 7222.0, "w", "a watchman's, once")]
-    + row("Sacks", "store", -7646.0, 2, 7200.0, "n", "nobody since the layoffs") + row("Repairs", "store", -7546.0, 3, 7198.0, "s", "the works' own millwrights and electricians")
+    + row("Sacks", "dark_store", -7646.0, 2, 7200.0, "n", "nobody since the layoffs") + row("Repairs", "store", -7546.0, 3, 7198.0, "s", "the works' own millwrights and electricians")
     + [("RepairsShed", "shed", -7474.0, 7186.0, "w", "the millwrights' oxygen and gas")],
     "paint": [("YardRoad", -8045.5, 7236.9, -7462, 7243.1, M.ASPHALT), ("CartonsApron", -8034, 7227, -7970, 7236.9, CONCRETE), ("SeedApron", -7850, 7228, -7809, 7236.9, CONCRETE),
               ("BaggingYard", -7931, 7203, -7869, 7236.9, GRAVEL), ("RollingYard", -7803, 7226, -7757, 7236.9, GRAVEL), ("DryingWay", -7756, 7168, -7748, 7236.9, GRAVEL), ("DryingYard", -7748, 7152, -7676, 7168, GRAVEL),
@@ -150,13 +152,13 @@ PIECES[22] = {
     "foot": {(-80, 72): [(-36, 35.2), (28, 35.2)], (-75, 72): [(-45, 35.2), (26, 35.2)]},      # (the only two squares anybody works in)
     "drives": LONG(7240)}
 PIECES[24] = {
-    "title": "Oat Street, Oxgate", "key": "mills", "cols": (-80, -79, -78, -77, -76, -75), "rows": (71,), "ground": WEEDS, "streets": [[[-80, 71], [-74, 71]], [[-74, 71], [-74, 72]]], "walks": {"n": 7050, "e": -7450},
+    "title": "Oat Street, Oxgate", "key": "mills", "cols": (-80, -79, -78, -77, -76, -75), "rows": (71,), "ground": WEEDS, "streets": [[[-80, 71], [-74, 71]]], "walks": {"n": 7050, "e": -7450},
     "homes": 24, "lots": (W, ("oldmill",)),
     "buildings": [("Lofts", "lofts", -7998.0, 7083.2, "n", "24 apartments: millwrights' widows on the ground floor, two nurses, a sign painter, a teacher")]
-    + row("Malting", "mill", -7938.0, 3, 7096.0, "n", "nobody since the layoffs") + [("MaltingShed", "wreck", -7867.0, 7084.0, "e", "pigeons")]
-    + row("Oats", "mill", -7850.0, 4, 7081.8, "n", "nobody since the layoffs: the longest of them, right at the pavement") + [("Counting", "stone", -7752.0, 7087.0, "w", "a church's rummage, let for a dollar a year")]
-    + row("Milling", "store", -7732.0, 3, 7092.0, "n", "nobody on the upper floors; a band practises on the first") + row("Coopers", "store", -7646.0, 2, 7086.0, "n", "nobody since the layoffs")
-    + row("Corn", "mill", -7580.0, 3, 7083.5, "n", "nobody since the layoffs"),
+    + row("Malting", "dark_mill", -7938.0, 3, 7096.0, "n", "nobody since the layoffs") + [("MaltingShed", "wreck", -7867.0, 7084.0, "e", "pigeons")]
+    + row("Oats", "dark_mill", -7850.0, 4, 7081.8, "n", "nobody since the layoffs: the longest of them, right at the pavement") + [("Counting", "stone", -7752.0, 7087.0, "w", "a church's rummage, let for a dollar a year")]
+    + row("Milling", "store", -7732.0, 1, 7092.0, "n", "a band practices on the first floor") + row("MillingEast", "dark_store", -7712.0, 2, 7092.0, "n", "nobody since the layoffs") + row("Coopers", "dark_store", -7646.0, 2, 7086.0, "n", "nobody since the layoffs")
+    + row("Corn", "dark_mill", -7580.0, 3, 7083.5, "n", "nobody since the layoffs"),
     "paint": [("Lane", -8045.5, 7141.9, -7457, 7148.1, M.ASPHALT), ("LoftsWalk", -8024, 7061, -8018, 7069, M.WALK), ("LoftsLot", -8017, 7102, -7973, 7121, M.ASPHALT), ("LoftsWay", -7980, 7121, -7973, 7141.9, M.ASPHALT),
               ("MaltingFront", -7939, 7061, -7877, 7075, GRAVEL), ("OatsBack", -7851, 7103, -7769, 7141.9, GRAVEL), ("MillingFront", -7733, 7061, -7671, 7071, CONCRETE), ("MillingBack", -7733, 7114, -7671, 7141.9, GRAVEL),
               ("CoopersFront", -7647, 7061, -7605, 7064, CONCRETE), ("CoopersBack", -7647, 7108, -7605, 7141.9, GRAVEL), ("CornBack", -7581, 7105, -7519, 7141.9, GRAVEL), ("CornerLot", -7508, 7072, -7461, 7112, GRAVEL), ("CornerWay", -7461, 7084, -7457, 7092, GRAVEL)],
@@ -296,7 +298,7 @@ def write(nm):
         o += ['[node name="%s" parent="Buildings" instance=ExtResource("%s")]' % (name, g), put(f, x, z), 'metadata/pad = %s' % ("false" if n in (11, 15, 16) else '"%s"' % name.rstrip("0123456789").lower()),
               'metadata/height = %s' % tall, 'metadata/walk_in = %s' % str(front is not None).lower(), 'metadata/about = "%s"' % about]
         if front is not None:
-            o += ['metadata/front = %s' % front, 'metadata/half = %s' % half, 'metadata/deep = %s' % deep] + (['metadata/back = %s' % back] if back else [])
+            o += ['metadata/front = %s' % front, 'metadata/half = %s' % half, 'metadata/deep = %s' % deep] + (['metadata/back = %s' % back] if back else []) + (['metadata/left = %s' % LEFT[kind]] if kind in LEFT else [])
         o += ['']
     for k, (g, x, z, f) in enumerate(q["props"]):
         o += ['[node name="Prop%d" parent="Buildings" instance=ExtResource("%s")]' % (k + 1, g), put(f, x, z), 'metadata/pad = false', '']
@@ -355,7 +357,7 @@ def check():
         if n == FAULT_IN:                                   # the made faults
             b0, d0 = B[0], P["drives"][0][1]
             if BREAK == "lot":
-                lot = next(q["poly"] for q in P["lots"][0].layout()["buildings"] if q["label"] == P["lots"][1][-1])
+                lot = next(q["poly"] for q in P["lots"][0].layout()["buildings"] if q["label"] == P["lots"][1][-1] and round(sum(z for _, z in q["poly"]) / len(q["poly"]) / 100) in P["rows"])
                 B = [b for b in B if not (min(q[0] for q in lot) - 5 < b[2] < max(q[0] for q in lot) + 5 and min(q[1] for q in lot) - 20 < b[3] < max(q[1] for q in lot) + 20)]
             if BREAK == "rail":
                 B.append(("Made", "stone", -7460.0, 7560.0, "s", ""))
@@ -403,9 +405,9 @@ def check():
         if n in (22, 24):                                          # no two rows of bays side by side made alike: how long, how tall, how far back
             runs = {}
             for b in B:
-                if b[1] in ("mill", "store"):
+                if b[1].split("_")[-1] in ("mill", "store"):
                     runs.setdefault(b[0].rstrip("0123456789"), []).append(b)
-            made = [(len(v), v[0][1], round(v[0][3])) for v in runs.values()]
+            made = [(len(v), v[0][1].split("_")[-1], round(v[0][3])) for v in runs.values()]
             made[1:2] = made[:1] if BREAK == "twin" else made[1:2]
             alike = [k for k in range(len(made) - 1) if made[k] == made[k + 1]]
             ok("no mill is its neighbour over again", not alike and len({m[1] for m in made}) > 1, "%d rows of bays, each its own" % len(made) if not alike else "rows %s" % alike)
@@ -446,7 +448,7 @@ def check():
                 n, len(cost), len(P["buildings"]), P.get("homes", 0), 12 * sum(p[0] == BAYS for p in P["props"]), len(P["cars"]),
                 sum(c[0][0] for c in cost), sum(c[0][1] for c in cost), sum(c[1][0] for c in cost), sum(c[1][1] for c in cost)))
     if not bad:                                             # as the scenes are on disk: every painting's windows light at night, near and far
-        placed = {b[1] for nm in squares() for b in oxgate_painted.buildings(oxgate_painted.read(nm)) if "_painted" in b[1] and not any(d in b[1] for d in ("shed", "bay_row", "glass_warehouse"))}
+        placed = {b[1] for nm in squares() for b in oxgate_painted.buildings(oxgate_painted.read(nm)) if "_painted" in b[1] and not any(d in b[1] for d in ("shed", "bay_row", "glass_warehouse", "oxgate_silo", "_empty"))}
         listed = json.load(open(os.path.join(HERE, "..", "mods", "base", "painted.json"), encoding="utf-8"))["models"]
         dark = sorted(g for p in placed for g in (p, p + "_far") if not listed.get(g, {}).get("lit", {}).get("windows"))
         ok("every painting's windows are listed", not dark, "%d paintings, near and far" % len(placed) if not dark else "%s: run tools/make_painted_json.py --add" % dark)
