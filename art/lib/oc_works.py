@@ -118,3 +118,35 @@ def belt_mouth(r):
         r.fill("#3f7a5c", r.box(x, 0.85, x + 0.2, 1.4))
         r.fill("#3f7a5c", r.box(x + 0.06, 1.4, x + 0.14, 1.62))
         r.light(r.box(x + 0.03, 0.9, x + 0.07, 1.35), "#d0f0dc", 0.6)
+
+
+def works_brick(r, colour, y0=0.0, y1=None, base=1.2):
+    """A works wall's brickwork over its concrete base, up to y1."""
+    y1 = r.mh if y1 is None else y1
+    brickband(r, base, y1, colour)
+    concrete(r, 0.0, base)
+
+
+def stone_cope(r, y0, y1):
+    r.fill("#d2cbbd", r.box(0, y0, r.mw, y1))
+    r.shade(r.box(0, y0 - 0.25, r.mw, y0), "#2e1c14", 0.5)
+    r.light(r.box(0, y1 - 0.1, r.mw, y1), alpha=0.5)
+
+
+def factory_window(r, x0, y0, x1, y1, cols, rows, lit=True, day=False):
+    """A wide steel-sash window on a stone sill, a few of its lights tipped open or patched."""
+    r.shade(r.box(x0 - 0.2, y0 - 0.55, x1 + 0.2, y0 - 0.2), "#2e1c14", 0.45)
+    r.fill("#cfc7b4", r.box(x0 - 0.15, y0 - 0.2, x1 + 0.15, y0))
+    r.fill(STEEL_DARK, r.box(x0 - 0.08, y0, x1 + 0.08, y1 + 0.08))
+    cw, ch = (x1 - x0) / cols, (y1 - y0) / rows
+    op.pane(r, x0, y0, x1, y1, seed_x=x0, lights=lit and not day)
+    if day:
+        r.light(r.box(x0, y0, x1, y1), "#dceaf2", 0.55)
+    for _ in range(2):
+        a, b = x0 + cw * int(r.rng.integers(cols)), y0 + ch * int(r.rng.integers(rows))
+        r.fill(("#8f978f", "#0f1418")[int(r.rng.integers(2))], r.box(a, b, a + cw, b + ch), 0.8)
+    for i in range(cols + 1):
+        r.fill("#424b52", r.box(x0 + i * cw - 0.05, y0, x0 + i * cw + 0.05, y1))
+    for j in range(rows + 1):
+        r.fill("#424b52", r.box(x0, y0 + j * ch - 0.05, x1, y0 + j * ch + 0.05))
+    r.shade(r.box(x0, y1 - 0.25, x1, y1), "#0c1014", 0.45)
