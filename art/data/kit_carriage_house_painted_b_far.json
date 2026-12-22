@@ -1,0 +1,35 @@
+{
+  "bytes": 32000,
+  "triangles_drawn": 44,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 88,
+  "images": [
+    {
+      "size": [
+        256,
+        176
+      ],
+      "png_bytes": 26610,
+      "video_memory_rgba8_kb": 235,
+      "video_memory_bc1_kb": 29
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "kit_carriage_house_painted_b_far",
+  "file": "mods/base/models/kit_carriage_house_painted_b_far.glb",
+  "blender": "5.3.0",
+  "notes": "From far off: the same picture a quarter the size, one surface. No solid shape."
+}
