@@ -37,7 +37,7 @@ def pictures(name):
 
 def fits(name, size):
     """The list's picture is the model's, whole or saved some whole number of times smaller."""
-    return any(size[0] % w == 0 and size[0] // w == size[1] / h for w, h in pictures(name))
+    return any(size[0] > 0 and size[0] % w == 0 and size[0] // w == size[1] / h for w, h in pictures(name))
 
 
 data = json.load(open(OUT, encoding="utf-8"))
@@ -49,7 +49,7 @@ for f in sorted(glob.glob(os.path.join(ROOT, "art", "data", "*_lit.json"))):
         if got["lit"]["windows"] and "vacant" not in name:
             lit = got["lit"]                                 # (a shop's own walls, "rooms", go last under the number that is always lit)
             data["models"].setdefault(name, {})["lit"] = {"image": lit["image"], "step": step(name), "share": SHARE, "lamp": LAMP, "power": POWER,
-                                                          "windows": lit["windows"] + [list(q[:4]) + [ROOM] for q in lit.get("rooms", [])]}
+                                                          "windows": lit["windows"] + [list(q[:4]) + [ROOM] for room in lit.get("rooms", []) for q in room]}
 for f in sorted(glob.glob(os.path.join(sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "art", "data", "windows"), "*.json"))):
     if ".json." in os.path.basename(f):                     # (what the painter wrote of its own while it ran)
         continue
@@ -67,7 +67,11 @@ for f in sorted(glob.glob(os.path.join(sys.argv[1] if len(sys.argv) > 1 else os.
 for name, m in data["models"].items():
     if "lit" in m:
         n += 1
-        if not fits(name, m["lit"]["image"]):
+        w, h = m["lit"]["image"]
+        wrong = [q for q in m["lit"]["windows"] if len(q) not in (4, 5) or not all(isinstance(v, int) for v in q) or not (0 <= q[0] < q[2] <= w and 0 <= q[1] < q[3] <= h)]
+        if wrong:
+            refused.append("%s (no place in a %dx%d picture: %s)" % (name, w, h, wrong[0]))
+        elif not fits(name, m["lit"]["image"]):
             refused.append("%s (measured on %dx%d, wears %s)" % (name, *m["lit"]["image"], " and ".join("%dx%d" % p for p in pictures(name)) or "nothing"))
 data["models"] = {k: v for k, v in data["models"].items() if v}
 placed = set()

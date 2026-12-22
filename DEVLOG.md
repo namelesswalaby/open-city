@@ -80796,6 +80796,35 @@ Run 1 of item 807 wrote this code and its check, but hit its turn cap before the
 **Backlog.** Item 813 to Codex. Still needed: a crossing that is drawn where the robot can walk it, either one at Gully's (PC: the map) or the route moved to (-6850, 6750). After that, a `sink` fault that lowers the crossing's own stripes rather than whole meshes, then one windowed run on Mark.
 
 
+## Windows 673 (2026-12-22 12:23): all of Main Street wears its paint, a near house stays solid until its far one is whole, and the helicopter times it
+
+*Written by Claude, on the PC (the Oxgate design chat).*
+
+**What changed.** On `oxgate/painted`.
+- Main's 15 blocks wear the painted models wherever one exists: 275 buildings and yard pieces, two of a kind side by side never in the same painting. Written by `tools/make_oxgate_main.py`; `--plain` writes the street as it was.
+- **The missing walls** (walaby, from the helicopter: "in the distance I see the interiors of homes because theres no walls"). Between 148 and 172 m a painted building and its far version both stood half see-through, so the furniture showed, and trees through the roof. The near one now stays solid until the far one has come in whole over it (`core/block_scene.gd`; `core/square_fade.gd` keeps a room unseen while its square comes in). Both files are the Mac's lane: a small change, on Dave's order. The import's automatic simplifying was tried first and is not the cause: with it off, the same house showed.
+- The lit windows: `art/painted_windows.py` finds each pane by running the building's own painter, and `tools/make_painted_json.py` puts them in `mods/base/painted.json`. It refuses a list measured on another size of picture, a pane outside its picture, and a building placed in a block with no list.
+- `tools/heli_frames.gd --heliframes-only=oxgate` flies Main end to end and back (walaby: "fly a helicopter thru it"); `--heliframes-uncapped` lifts the 60 a second cap; `tools/heli_frames_read.py` sets several flights side by side and refuses a log with a leg missing.
+
+**The flights** (noon, clear, RTX 3060, 1152x648, no cap, two of each, nothing else running; the street at f183caaa5 against b1bc94010):
+
+| | the street as it was | painted |
+|---|---|---|
+| 20 m/s at 30 m: frames a second | 33.4, 38.0 | 46.0, 52.2 |
+| draws | 3,815, 3,632 | 1,863, 1,872 |
+| triangles | 2.52, 2.49 million | 1.95, 1.95 million |
+| graphics card, ms | 6.1, 5.7 | 4.5, 4.1 |
+| drawing on the processor, ms | 5.0, 4.7 | 2.7, 2.6 |
+| 40 m/s at 100 m: frames a second | 85, 90 | 107, 111 |
+
+What is left of the low leg's frame is mostly the game's own physics-step scripts: 11 to 15 ms. The first flight of each is on a new save folder, so it builds its shaders as it goes. The painted side is also a newer build of the game, not only new paint.
+
+**Verified.** `PAINTED_NIGHT: PASS`, and its four faults fail (the new one is the near version fading again). `KEPT_PAINTED: PASS`, and its four faults fail; its piece with no windows is now a painted shed, because the bank has windows of its own (no looser: the same readings on another model). `OXGATE_MAIN: PASS` (30 squares). The walls before and after from one camera: `pictures/oxgate_painted/walls_before_after.png`.
+
+**Falls short.** An old model fading in with its square still shows its room for 0.8 s, because its walls and room are one shape: that goes as the old models do. Main's painted signs are dark at night until item 819.
+
+**Not verified.** A guest. A second visit from the kept city, in play. Night flights, and the third pair at noon. The windows' new lists by eye.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:50 when written, to Dave, on measuring the painted town: "if you need to test speed fly a helicopter thru it, seriously like this was already a test". Speed is judged by `--heliframes`, the same flight over the old street and the painted one, not by a camera standing still.

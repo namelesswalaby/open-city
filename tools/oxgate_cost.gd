@@ -6,7 +6,7 @@ extends Node
 ##     OXGATE: <fps>, frame <ms>, GPU <ms>, CPU draw <ms>, objects <n>, draw calls <n>, merged <n> -> <m>
 ## and the triangles drawn. --oxgate-eye=H stands that camera H metres above the ground in place of 12 (1.7: someone on the sidewalk).
 ## --oxgate-views=FILE.json reads several cameras in one run, the whole list twice over (--oxgate-once: once): [{"name", "from": [x, up, z], "at": [x, up, z],
-## "hour", "weather"}, ..], heights over the ground; it prints one VIEW line for each and saves its picture in .test/<--out=, or cost>/.
+## "hour", "weather", "fov", "lod"}, ..], heights over the ground; it prints one VIEW line for each and saves its picture in .test/<--out=, or cost>/.
 ## Ends OXGATECOST: PASS when it read frames and a GPU time, and with --oxgate-max-draws=N the calls
 ## are at most N (the check that a merge holds). --oxgate-merge=on puts core/block_merge.gd on (off by default: the "before").
 ## --oxgate-at=X,Z stands the player somewhere else in the town (the mall's car park, the flats, the strip: Windows 401), and
@@ -130,6 +130,8 @@ func _views(file: String, p: Node3D) -> void:
 	Engine.max_fps = 0
 	Rules.set_value("base:day_length", 0.0)
 	Rules.set_value(Weather.RULE, true)
+	var own_lod: float = get_viewport().mesh_lod_threshold
+	var own_fov: float = cam.fov
 	var bad := 0
 	var turns := 1 if "--oxgate-once" in OS.get_cmdline_user_args() else 2
 	for turn in turns:
@@ -139,6 +141,8 @@ func _views(file: String, p: Node3D) -> void:
 			var from := Vector3(v["from"][0], 0.0, v["from"][2])
 			var at := Vector3(v["at"][0], 0.0, v["at"][2])
 			cam.look_at_from_position(main.ground(from) + Vector3.UP * float(v["from"][1]), main.ground(at) + Vector3.UP * float(v["at"][1]), Vector3.UP)
+			get_viewport().mesh_lod_threshold = float(v.get("lod", own_lod))      # (0: every model whole, none of the import's own far simplifying)
+			cam.fov = float(v.get("fov", own_fov))
 			var began := Time.get_ticks_msec()
 			while Time.get_ticks_msec() - began < 3000 or (main.city._to_build.size() > 0 and Time.get_ticks_msec() - began < 30000):
 				await get_tree().process_frame

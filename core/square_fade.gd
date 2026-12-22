@@ -11,17 +11,21 @@ extends Node
 ## each one's own transparency is kept and given back. While it fades a piece is drawn in the
 ## transparent pass: the cost is that, for STREAM.square_fade seconds, on the squares fading.
 
+## A painted building's room stays unseen until the square is whole, or it would show through its own half-there walls
+## (core/block_scene.gd ROOMS).
+
+const BlockScene := preload("res://core/block_scene.gd")
 var secs := 0.8
 var done: Callable
 var _t := 0.0
-var _pieces: Array = []      # [GeometryInstance3D, its own transparency]
+var _pieces: Array = []      # [GeometryInstance3D, its own transparency, is it a room]
 
 
 func _ready() -> void:
 	var body := get_parent()
 	if body != null:
 		for g: GeometryInstance3D in body.find_children("*", "GeometryInstance3D", true, false):
-			_pieces.append([g, g.transparency])
+			_pieces.append([g, g.transparency, str(g.name) in BlockScene.ROOMS and not BlockScene._room_break])
 	_apply(1.0)
 
 
@@ -40,4 +44,4 @@ func _apply(fade: float) -> void:
 	for p: Array in _pieces:
 		var g = p[0]
 		if is_instance_valid(g):
-			(g as GeometryInstance3D).transparency = lerpf(float(p[1]), 1.0, fade)
+			(g as GeometryInstance3D).transparency = lerpf(float(p[1]), 1.0, ceilf(fade) if p[2] else fade)

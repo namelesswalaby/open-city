@@ -17,11 +17,11 @@ extends SceneTree
 ##      only the near; every mesh of both the same box (core/block_scene.gd attach_far);
 ##   6. the second visit's signature (core/baked.gd signature) is the first's and the build's.
 ## The models: kit_shopfront_wide_b_painted (lit windows, mods/base/painted.json) and
-## oxgate_bank_tower_painted (a far version, no windows). Run 2 (Codex, Crucible row 776): nothing
+## kit_shed_painted (a far version, no windows). Run 2 (Codex, Crucible row 776): nothing
 ## is lent between them and nothing is held only to the build. On the build and on both visits,
 ## each piece by itself: every painted surface of the shop wears the shop's own window mask
-## (NightGlass.window_mask of that model) and lamp, every one of the bank none; every mesh of the
-## shop the shop's tint and of the bank the bank's (two tints, so a swap shows).
+## (NightGlass.window_mask of that model) and lamp, every one of the shed none; every mesh of the
+## shop the shop's tint and of the shed the shed's (two tints, so a swap shows).
 ##   7. a far version whose file cannot be read on the way back (the record's file renamed) leaves
 ##      the near drawn at every distance (before run 2: 0 of 2 near and 0 of 1 far past the switch).
 ## --keptpaint-break=lit names no lit material (as before 817) and must FAIL; --keptpaint-break=far
@@ -31,7 +31,7 @@ extends SceneTree
 ## The host and a guest build and keep their squares with this same code; no network is involved.
 ## Ends with KEPT_PAINTED: PASS or FAIL.
 
-const MODELS := ["kit_shopfront_wide_b_painted", "oxgate_bank_tower_painted"]
+const MODELS := ["kit_shopfront_wide_b_painted", "kit_shed_painted"]
 const TINTS := [Color(0.62, 0.18, 0.12), Color(0.20, 0.32, 0.55)]
 const SHOP := "kit_shopfront_wide_b_painted"
 
@@ -59,7 +59,7 @@ func _initialize() -> void:
 		_fail("the shopfront has no window mask")
 		return _end()
 	if NightGlass.painted(MODELS[1]).get("lit") != null:
-		_fail("the bank has windows of its own now: this check's dark piece is no longer dark")
+		_fail("the shed has windows of its own now: this check's dark piece is no longer dark")
 	far_at = float(NightGlass.painted(MODELS[1]).get("far_at", 160.0))
 
 	var city := Node.new()
@@ -122,7 +122,7 @@ func _initialize() -> void:
 
 
 ## Each piece holds its own: the shop's painted surfaces lit with the shop's mask and lamp, the
-## bank's none; each piece's meshes its own tint. Held to the data, not to the build.
+## shed's none; each piece's meshes its own tint. Held to the data, not to the build.
 func _own(block: Node3D, label: String, mask: Texture2D, lit: Dictionary) -> void:
 	var lamp := Color.from_string(str(lit.get("lamp", "")), Color.BLACK)
 	for i in MODELS.size():
@@ -153,7 +153,7 @@ func _own(block: Node3D, label: String, mask: Texture2D, lit: Dictionary) -> voi
 		if MODELS[i] == SHOP and (with_mask != painted or other != 0):
 			_fail("%s: the shop's windows are not its own (%d of %d painted surfaces with its mask, %d with another)" % [label, with_mask, painted, other])
 		if MODELS[i] != SHOP and with_mask + other != 0:
-			_fail("%s: the bank wears windows it has none of (%d)" % [label, with_mask + other])
+			_fail("%s: the shed wears windows it has none of (%d)" % [label, with_mask + other])
 		if tinted != meshes.size():
 			_fail("%s, %s: %d of %d meshes wear its own tint" % [label, MODELS[i], tinted, meshes.size()])
 
