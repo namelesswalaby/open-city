@@ -498,6 +498,42 @@ def scene(r, what, x0, y0, x1, y1, wall="#4c3a2a", glow="#8a6238", shade="#2f4d4
         q = r.box(x0, y1 - 0.20, x1, y1)
         r.fill("#7d3b34", q * (r.Y > y1 - 0.14 - 0.05 * np.abs(np.sin(r.X * 9))))
         r.shade(q * (0.5 + 0.5 * np.sin(r.X * 40)), INK, 0.35)
+    elif what == "modern":                                   # 1962: a pale back wall lit from above, a low bench, a rubber plant
+        r.fill(mix(wall, "#d8c9a4", 0.35), m)
+        q = m * ((r.X - x0) % 0.42 < 0.018)
+        r.shade(q, "#2a1c12", 0.5)
+        r.shade(m * ramp(t, 0.72, 1.0), "#1c1712", 0.7)
+        r.shade(m * (1 - ramp(t, 0.0, 0.25)), "#1c1712", 0.45)
+        n = max(1, int(round(w / 1.05)))
+        for k in range(n):                                   # cone lamps on long cords, each its own height
+            lx = x0 + w * (k + 0.5) / n + 0.08 * (-1) ** k
+            ly = y0 + h * (0.72 + 0.07 * (k % 2))
+            r.fill("#1f2623", r.box(lx - 0.01, ly, lx + 0.01, y1))
+            col = (cloth, "#d9a441", shade)[k % 3]
+            r.fill(col, r.poly([(lx - 0.17, ly - 0.10), (lx + 0.17, ly - 0.10), (lx + 0.03, ly + 0.20), (lx - 0.03, ly + 0.20)]))
+            r.fill("#ffeab4", r.box(lx - 0.16, ly - 0.13, lx + 0.16, ly - 0.10))
+            r.light(m * r.poly([(lx - 0.15, ly - 0.12), (lx + 0.15, ly - 0.12), (lx + 0.6, y0), (lx - 0.6, y0)]), "#ffd98f", 0.28)
+        a, b = x0 + w * 0.30, x1 - w * 0.10
+        r.fill("#7a4f2e", r.box(a, bed + 0.30, b, bed + 0.36))                 # a long low bench on hairpin legs
+        for q in (a + 0.10, b - 0.10):
+            r.fill("#17181a", r.line(q, bed + 0.30, q - 0.06, bed, 0.022) + r.line(q, bed + 0.30, q + 0.06, bed, 0.022))
+        x, k = a + 0.12, 0
+        while x < b - 0.2:
+            c0 = (cloth, "#4f7f86", "#d9a441", "#e4dcc6")[k % 4]
+            if k % 3 == 1:
+                r.fill(c0, r.oval(x + 0.08, bed + 0.47, 0.09, 0.11))
+                r.fill(c0, r.box(x + 0.05, bed + 0.55, x + 0.11, bed + 0.72))
+            else:
+                r.fill(c0, r.box(x, bed + 0.36, x + 0.20, bed + 0.36 + (0.16, 0.0, 0.30)[k % 3]))
+            r.light(r.box(x + 0.01, bed + 0.37, x + 0.04, bed + 0.50), "#ffffff", 0.3)
+            x, k = x + r.rng.uniform(0.32, 0.48), k + 1
+        px = x0 + w * 0.15                                                      # the plant
+        for k in range(9):
+            y, d = bed + 0.36 + 0.10 * k, (-1) ** k
+            r.fill(("#3f6a3c", "#587f42", "#2f5230")[k % 3], r.oval(px + d * 0.12, y + 0.03, 0.11, 0.05))
+        r.fill("#2f4a2c", r.box(px - 0.012, bed + 0.25, px + 0.012, bed + 1.25))
+        r.fill("#e4dcc6", r.poly([(px - 0.15, bed + 0.28), (px + 0.15, bed + 0.28), (px + 0.10, bed), (px - 0.10, bed)]))
+        r.fill("#8d7a5c", r.box(x0, y0, x1, bed))
     elif what == "kraft":                                    # to let: brown paper, taped, a hand's width short at the top
         r.fill("#2a2623", m)
         y = y1 - 0.24
@@ -1061,6 +1097,7 @@ class Front(Skin):
         """The slab's edge on the street, and the alley's stoop: (x0, x1, how far out)."""
         u = self.p[step]
         self.on("painted").south(self.W, self.E, -0.45, 0.08, self.S, u.uv(0, 0, u.mw, 0.3))
+        self.up(self.W, self.E, self.S - 0.20, self.S, 0.08, u.uv(0, 0, u.mw, 0.2))       # the ledge under the glass
         if rear:
             self.box(rear[0], rear[1], 0.0, 0.08, self.N - rear[2], self.N, u.uv(), "NUEW")
 
