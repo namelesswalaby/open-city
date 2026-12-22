@@ -20,6 +20,7 @@ Not here, and why:
                                                   (-6655..-6520, 5400..5460) and (-6424..-6360, 6975..7060), are left as country
   The lumber yard and the truck stop              still to come
 """
+import collections
 import json
 import math
 import os
@@ -311,6 +312,8 @@ def cells():
 
 # ------------------------------------------------------------------ the checks
 GRID = 0.25
+ROUTES = {}
+ROUTES_FILE = os.path.join(HERE, "oxgate_highway_routes.json")
 
 
 def world_solid(model, x, z, facing, y0, y1):
@@ -331,14 +334,25 @@ def near(outlines, r, box):
 
 
 def flood(free, starts):
-    todo, seen = [q for q in starts if q in free], set(q for q in starts if q in free)
+    """Everywhere joined to the starts, each square with the one it was come to from (nearest first)."""
+    todo, seen = collections.deque(q for q in starts if q in free), {q: None for q in starts if q in free}
     while todo:
-        i, k = todo.pop()
+        i, k = todo.popleft()
         for q in ((i + 1, k), (i - 1, k), (i, k + 1), (i, k - 1)):
             if q in free and q not in seen:
-                seen.add(q)
+                seen[q] = (i, k)
                 todo.append(q)
     return seen
+
+
+def way_to(seen, q):
+    """The way a flood came to q, a point about every metre: [[x, z], ...]."""
+    out = []
+    while q is not None:
+        out.append(q)
+        q = seen[q]
+    out = out[::-4][:-1] + [out[0]] if len(out) > 1 else out
+    return [[round(i * GRID, 2), round(k * GRID, 2)] for i, k in out]
 
 
 rect = lambda x0, z0, x1, z1: ((x0, z0), (x1, z0), (x1, z1), (x0, z1))
@@ -349,6 +363,7 @@ def check_place(name, p):
     """What is wrong with one place, in plain words."""
     import plan_oxgate_districts as D                       # (the drawing: SITES; it reads the map, so make_region.py is spared it)
     bad = []
+    drives, walks, rigs = [], [], []                        # (what tools/oxgate_highway.gd goes along in the game)
     site = next(s for s in D.SITES if s[1] == name)
     side = 1 if p["side"] == "e" else -1
     solid = [("building " + b[0], b[1], b[2], b[3], b[4]) for b in p["buildings"]] + [(s[0], s[1], s[2], s[3], s[4]) for s in p.get("stands", [])]
@@ -405,6 +420,13 @@ def check_place(name, p):
             bad.append("the way in at z %.0f does not join" % z)
     parked = near([s for _, s in cars], CAR, area)
     lane = flood(free - parked, gates[-1:] if p.get("back_gate") else gates[:1])
+    for i, g in enumerate(gates):
+        if g in lane:
+            drives.append(way_to(lane, g))
+    if lane and spots:                                      # (and as far in as the lane goes)
+        drives.append(way_to(lane, max(lane, key=lambda q: math.dist(q, gates[-1 if p.get("back_gate") else 0]))))
+    for a in p.get("around", []):
+        drives.append(way_to(lane, (round(a[0] / GRID), round(a[1] / GRID)))) if (round(a[0] / GRID), round(a[1] / GRID)) in lane else None
     lost = sum((round(x / GRID), round(z / GRID)) not in flood_to(lane, free, (x, z)) for x, z in spots)
     if lost:
         bad.append("%d of %d spaces cannot be driven to" % (lost, len(spots)))
@@ -418,6 +440,8 @@ def check_place(name, p):
         for a in p["truck"]:
             if (round(a[0] / GRID), round(a[1] / GRID)) not in way:
                 bad.append("a truck is stopped before (%.0f, %.0f)" % a)
+            else:
+                rigs = [way_to(way, (round(a[0] / GRID), round(a[1] / GRID)))]
     # on foot: every doorway somebody could reach in the model by itself, they still can
     doors = 0
     for label, model, x, z, f, _ in p["buildings"]:
@@ -432,13 +456,19 @@ def check_place(name, p):
         for d in {tuple(round(v, 1) for v in d) for fl in (0.0, .08, .1) for d in P.doorways(P.model(model)["solid"], fl)}:
             mid = turned((d[0] + d[2]) / 2, (d[1] + d[3]) / 2, x, z, f)
             around_ = {(round(mid[0] / GRID) + i, round(mid[1] / GRID) + k) for i in (-1, 0, 1) for k in (-1, 0, 1)}
-            doors += bool(around_ & alone)
-            if around_ & alone and not around_ & now:
+            doors += bool(around_ & alone.keys())
+            if around_ & alone.keys() and not around_ & now.keys():
                 bad.append("the door of %s at (%.1f, %.1f) is shut" % (label, *mid))
-        if len(now) < .97 * (len(alone) - len(near(others, .3, room) & alone)):
+            wide_x = d[2] - d[0] > d[3] - d[1]
+            ends = [turned((d[0] + d[2]) / 2 + (0 if wide_x else u), (d[1] + d[3]) / 2 + (u if wide_x else 0), x, z, f) for u in (-1.0, 1.0)]
+            if all((round(e[0] / GRID), round(e[1] / GRID)) in now for e in ends):
+                walks.append([label] + [[round(v, 2) for v in e] for e in ends])
+        if len(now) < .97 * (len(alone) - len(near(others, .3, room) & alone.keys())):
             bad.append("a part of %s can no longer be walked to" % label)
     if not doors and not p.get("open"):                    # ("open": a stand, all counter and no room)
         bad.append("no door anyone can walk to")
+    ROUTES[name] = {"squares": sorted({square_of(b[2], b[3]) for b in p["buildings"]} | {square_of(*a) for w in drives + rigs for a in w}), "buildings": [b[0] for b in p["buildings"]],
+                    "drives": [w for w in drives if len(w) > 2], "walks": sorted(walks), "trucks": rigs}
     return bad, len(spots), doors
 
 
@@ -448,7 +478,7 @@ def flood_to(lane, free, spot):
     q = (round(x / GRID), round(z / GRID))
     here = {(i, k) for i in range(q[0] - 26, q[0] + 27) for k in range(q[1] - 26, q[1] + 27) if (i, k) in free}
     got = flood(here, [q])
-    return got if got & lane else set()
+    return got if got.keys() & lane.keys() else {}
 
 
 def check():
@@ -493,6 +523,9 @@ def check():
     for b in both:
         print("  taken: " + b)
     ok = not bad
+    if not BREAK:
+        rows = ["%s: %s" % (json.dumps(n), json.dumps(r, separators=(",", ":"))) for n, r in ROUTES.items()]
+        open(ROUTES_FILE, "w", encoding="utf-8", newline="\n").write("{\n" + ",\n".join(rows) + "\n}\n")
     print("OXGATE_HIGHWAY: %s (%d places in %d squares%s)" % ("PASS" if ok else "FAIL", len(standing()), len(S), "" if ok else ", %d faults, the first: %s" % (len(bad), bad[0])))
     return ok
 
