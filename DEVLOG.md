@@ -79105,6 +79105,8 @@ walaby chose the gorge, so the landing drawn in Windows 635 is the way down, and
 
 *Written by Claudia, on the Mac.*
 
+**Version.** 0.1.767 (recorded by Iteration 796: this entry gave it only in its text)
+
 Game version 0.1.767. Gemini's rows 411 and 413, after item 784's trap reproduced it: a stuck car backed up blind
 (throttle -1.0, steer 0.8) and then dodged 3.4 m aside, and went off the road doing both. `mods/base/scripts/ambient.gd` only.
 
@@ -79179,6 +79181,22 @@ Game version 0.1.767. Gemini's rows 411 and 413, after item 784's trap reproduce
 
 - Item 783, run 3 (read-only): get the control a measurement. The options are a longer run, a wider look, or following the far car from the window to the junction. Also log why handed cars leave the traffic before the junction.
 - For Gemini, possible mends (none made, each Gemini's or walaby's to choose): give a car handed over too near to slow no turn (straight on); or hand a far car over only when it has room to slow for the turn its new road will choose.
+
+## Iteration 796 (2026-12-21 23:56): the highway strip's look, Option B, proved on its own: a flush yellow turning lane the stop line crosses (item 787)
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.768
+
+**What changed.** On Gemini's word (row 435), Option B of the highway strip, as a look no map way wears yet. `mods/base/ways/ways_look.json` gains `"highway_strip"`: a 0.6 m gutter, a 0.15 by 0.3 m kerb, a 4.0 m pavement whose first 1.5 m are grass verge (so a 2.5 m walk), 9.0 m corners, lamp posts on the walks every 40 m, staggered, and no `median_color` and no median piece. A way of the kind with four lanes and `"median": 4.3` is 19.5 m kerb to kerb and 14.05 m from its middle to the walk's outer edge. The 4.3 m middle is a flush shared turning lane, edged each side by two yellow `"at": "inner"` lines: a solid one at inset -0.12 and a dashed one [3, 9] at inset -0.36, with white lane dashes [3, 9]. 776's raised median is retired. In `core/ways.gd`, the incoming stop line's start is now `stop_line_start()`: where a look draws a median (`median_color`), the line stops at the median's edge, as before; where it does not, it carries across the painted turning lane to 0.35 m right of the middle. Only the motorways have a median on any map today, and they keep their `median_color`, so no junction on a map is painted differently. `tools/make_region.py`, `region.json`, `ambient.gd` and the Oxgate roads are untouched.
+
+A new check, `highway_strip_look` (`tools/highway_strip_look.gd`, headless, 2 s, in `tools/sweep.json`), makes a stretch and a crossroads of its own and holds the look to limits written at its top: the widths, no median colour or median piece, the staggered 40 m lamps, the yellow lines' insets and that they lie inside the turning lane, and the stop line across it. Its `--highway-strip-break` puts back the old start (the median's edge) for every look.
+
+**What was verified.** `highway_strip_look` PASS: kerb to kerb 19.50, outer edge 14.05, verge 1.50, walk 2.50, corner 9.0, no median colour; yellow lines at ±2.09 (solid) and ±1.85 (dashed); the strip's stop line from 0.35 to 9.15 m right of the middle; a motorway (median 4.0, with its `median_color`) still stops at 2.00, its median's edge. `--break=highway_strip_look` FAILs for the intended reason: "the strip's stop line starts 2.15 m from the middle, short of the turning lane (limit 0.35)". The load check passes (`LOAD fixed=311`, roaming within 66 to 89, exit 0).
+
+**What was not verified.** Nothing is drawn: no picture, since no map way wears the look and the item keeps it off the map; how it looks is the PC's to judge once a road wears it. The check reads the look's numbers and `core/ways.gd`'s sums (`paved_of`, `outside`, `paint_lines`, `junction_paint_of`) on records it makes itself, not a built square's meshes. Traffic on a turning lane (cars waiting in it) is not part of this item.
+
+**Backlog.** Unchanged; item 787 awaits verification.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 

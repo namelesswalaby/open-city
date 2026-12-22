@@ -541,6 +541,33 @@
         "turn": 0, "lights": [[0.0, 5.72, 1.6]] }
     ]
   },
+  "highway_strip": {
+    "_about": "Item 787 (Gemini's row 435, Option B): the highway strip, 19.5 m kerb to kerb: four lanes of 3.5 m and a flush 4.3 m shared turning lane in the middle (the way's 'median': 4.3, painted, not raised: no median_color, no median barrier), 0.6 m gutters, a 0.15 by 0.3 m kerb, a 1.5 m grass verge and a 2.5 m walk (the outer edge 14.05 m from the middle), 9.0 m corners, lamps on the walks 40 m apart, staggered. The turning lane's edges are two yellow lines each side, a solid one 0.12 m inside its edge and a broken one 0.36 m inside; an incoming stop line carries across it to 0.35 m right of the middle (core/ways.gd stop_line_start). Proved on its own by tools/highway_strip_look.gd; no map way wears it yet.",
+    "far_paint_floor": 0.42,
+    "far_wear": {"color": "#2c2d30", "width": 0.75, "apart": 1.8},
+    "surface": { "color": "#3a3a3d", "rough": 0.95, "texture": null },
+    "shoulder": 0.6,
+    "kerb": { "height": 0.15, "width": 0.3, "color": "#a19e95", "pavement": 4.0, "pavement_color": "#8d8d88" },
+    "verge": {"width": 1.5, "color": "#66793f"},
+    "paint": [
+      { "at": "inner", "inset": -0.12, "width": 0.12, "color": "#c9b037", "_note": "the turning lane's solid edge" },
+      { "at": "inner", "inset": -0.36, "width": 0.12, "color": "#c9b037", "dash": [3.0, 9.0], "_note": "the turning lane's broken line, inside the solid one" },
+      { "at": "lanes", "width": 0.12, "color": "#e8e6df", "dash": [3.0, 9.0] }
+    ],
+    "crossings": { "where": "meetings", "from": "mouth", "style": "zebra", "depth": 2.6, "stripe": 0.7, "gap": 0.7, "back": 0.7,
+      "color": "#e8e6df",
+      "stop_line": { "width": 0.45, "back": 4.3, "color": "#e8e6df" },
+      "give_way": { "width": 0.45, "back": 4.3, "dash": [0.7, 0.6], "color": "#e8e6df" } },
+    "corner_radius": 9.0,
+    "piers": { "every": 30.0, "size": [1.4, 1.4], "across": [-0.6, 0.6], "cap": 0.8, "color": "#8f8c84", "min_height": 2.5, "clear": 1.0, "sink": 1.5, "shift": 0.4 },
+    "pieces": [
+      { "id": "base:parapet", "every": 4.0, "joined": true, "where": "edge", "on": "deck", "back": -0.4, "sides": "both" }
+    ],
+    "lamps": [
+      { "model": "base:models/lamp_post.glb", "every": 40.0, "where": "pavement", "on": "both", "back": 0.4, "sides": "both",
+        "stagger": true, "turn": 0, "lights": [[0.0, 5.72, 1.6]] }
+    ]
+  },
   "roundabout": {"_about": "Item 647 (walaby, 2026-12-19: roundabouts at the ramp tops): a single-lane roundabout's ring, a way named roundabout_* that asks for this look. The country road's surface and edge lines, without its centre dashes (one lane, one way) and without marker posts, which a tight ring's curve puts in a car's path (tools/east_end.gd found self-drive stopping for one).", "far_paint_floor": 0.42, "far_wear": {"color": "#3d3c37", "width": 0.7, "apart": 1.75}, "surface": {"color": "#4a4943", "rough": 1.0, "texture": null}, "shoulder": 0.3, "ragged": 0.25, "kerb": null, "paint": [{"at": "outer", "inset": 0.05, "width": 0.1, "color": "#d6d2c2", "wear": 0.12, "_note": "faint country verge edge lines so rural roads and bends read cleanly"}], "crossings": null, "corner_radius": 6.0, "pieces": [], "lamps": []},
   "ramp_roundabout": {"far_wear": {"color": "#2a2b2d", "width": 0.8, "apart": 1.8}, "far_edge": {"color": "#8f908b", "width": 0.45, "far_floor": 0.25}, "far_shoulder": {"color": "#444547"}, "far_paint_floor": 0.45, "surface": {"color": "#38393b", "rough": 0.95, "texture": null}, "shoulder": 1.5, "kerb": null, "paint": [{"at": "outer", "inset": 0.2, "width": 0.2, "color": "#e8e6df"}, {"at": "lanes", "width": 0.15, "color": "#e8e6df", "dash": [3.0, 9.0]}], "crossings": null, "corner_radius": 0, "piers": {"every": 28.0, "size": [1.5, 1.5], "across": [0.0], "cap": 0.7, "color": "#8f8c84", "min_height": 2.5, "clear": 1.0, "sink": 1.5, "shift": 0.4}, "pieces": [{"id": "base:crash_barrier", "every": 4.0, "joined": true, "where": "edge", "on": "land", "back": 0.4, "sides": "both", "clear_at_rings": 12.0}, {"id": "base:parapet", "every": 4.0, "joined": true, "where": "edge", "on": "deck", "back": -0.4, "sides": "both"}], "lamps": [{"model": "base:models/lamp_post.glb", "every": 35.0, "where": "edge", "on": "both", "back": 0.6, "sides": "right", "turn": 0, "lights": [[0.0, 5.72, 1.6]]}], "_about": "Item 647: a ramp that meets a roundabout at its top: the ramp's look, its rails stopping 12 m short of the ring (core/ways.gd clear_at_rings), where a ring this small draws no junction ground to keep them off its lane."}
 }

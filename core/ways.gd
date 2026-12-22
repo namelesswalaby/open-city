@@ -2813,6 +2813,19 @@ func in_drawn_ground(at: Vector3) -> bool:
 	return false
 
 
+## Where an incoming stop or give-way line starts, in metres right of the road's middle line:
+## across a one-way road from kerb to kerb; on a two-way road from the median's edge where the
+## look draws a median (its "median_color"), or else from 0.35 m right of the middle, across a
+## painted turning lane (item 787: the highway strip's flush 4.3 m centre lane, Option B).
+## (--highway-strip-break: the old rule, stopping at the median's edge whatever the look.)
+static func stop_line_start(median: float, one_way: bool, half: float, look: Dictionary) -> float:
+	if one_way:
+		return -half
+	if look.has("median_color") or OS.get_cmdline_user_args().has("--highway-strip-break"):
+		return maxf(0.35, median * 0.5)
+	return 0.35
+
+
 ## N8: what a drawn junction paints, from its record alone (so tools read it without building):
 ## for each arm that is not part of a through road, the line its lane waits at (4.3 to 4.75 m
 ## outside the mouth, across the lanes that come in, solid or broken as city.line_at() says)
@@ -2854,7 +2867,7 @@ func junction_paint_of(rec: Dictionary) -> Array:
 				var wide := float(spec.get("width", 0.45))
 				var from := mouth + float(spec.get("back", 4.3))
 				var col := Color.from_string(str(spec.get("color", cr.get("color", "#e8e6df"))), Color(0.9, 0.9, 0.88))
-				var s0 := -half if one_way else maxf(0.35, median * 0.5)
+				var s0 := stop_line_start(median, one_way, half, look)
 				var s1 := half
 				var dash: Array = spec.get("dash", [0.715, 0.585]) if kind == "give_way" else []
 				var s := s0
