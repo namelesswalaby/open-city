@@ -80322,6 +80322,18 @@ Run 1 of item 807 wrote this code and its check, but hit its turn cap before the
 
 **Backlog.** Item 807 run 2, its second push: the walk back the other way, west to east, in the same check; and the item's broken-joint fault. The south and east bridges stay unwalked: slip roads meet them, and nobody crosses a slip road on foot.
 
+## Iteration 834 (2026-12-22 11:33): on a pad, down no longer skips 'Every key as shipped' (item 805)
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.790
+
+**Changed.** The Keys tab's rows are now chained with explicit focus neighbours, down and back up: each key row to the next, the last row to "Every key as shipped", then As shipped and Back, then Copy log (`core/options.gd` `_chain_keys_end`, `core/remap.gd` `row_buttons`). The nearest-below guess had gone from a row straight to As shipped, and on to the report buttons.
+
+**Verified.** `padplay` PASS (31 verdicts, 0 failed), `load` PASS. padplay now also checks down from the button to As shipped and the report row, and up twice back to it and once more to the last key. `--padplay-break=nochain` clears the chain; the plain `--break=padplay` run FAILs, but it also applies `nopad`, so the chain break alone was not run. Before the fix the same run stopped on Copy log (-1 presses).
+
+**Not verified.** The chain break on its own; a pad in hand; the title-screen options, where Report a bug is hidden (the chain goes to Copy log, which is always shown).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:19 when written, to Dave, asked whether all the walk-in shops on Main should get real glass, after seeing a painted window beside a real one: "Yes, all of them".

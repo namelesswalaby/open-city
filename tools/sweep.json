@@ -511,7 +511,7 @@
     {"name": "jshape", "args": ["--host", "--jshape", "--map=base:region"], "guest": ["--jshape", "--map=base:region"], "pass": "^JSHAPE: PASS", "fail": "SCRIPT ERROR|Parse Error", "exit0": true, "weight": 2, "break": ["--jshape-break-verdict", "--jshape-break-radius", "--jshape-break-mouth", "--jshape-break-arc", "--jshape-break-slot", "--jshape-break-through", "--jshape-break-outline"]},
     {"name": "padfeel", "args": ["--host", "--padfeel"], "pass": "^PADFEEL: PASS"},
     {"name": "steerfeel", "args": ["--host", "--steerfeel"], "pass": "^STEERFEEL: PASS", "break": ["--steerfeel-break"]},
-    {"name": "padplay", "args": ["--host", "--padplay"], "pass": "^PADPLAY: PASS", "fail": "SCRIPT ERROR", "break": ["--padplay-break=nopad"], "secs": 300},
+    {"name": "padplay", "args": ["--host", "--padplay"], "pass": "^PADPLAY: PASS", "fail": "SCRIPT ERROR", "break": ["--padplay-break=nopad", "--padplay-break=nochain"], "secs": 300},
     {"name": "ahead","args": ["--host", "--ahead", "--map=base:region"], "pass": "^AHEAD: PASS", "weight": 2, "secs": 1800, "alone": true},
     {"name": "farcar", "args": ["--host", "--farcar"], "pass": "^FARCAR: PASS", "fail": "SCRIPT ERROR|Parse Error", "secs": 150, "break": ["--farcar-break=keep"]},
     {"name": "farcar_draws", "args": ["--host", "--draws", "--farcar-make","--map=base:region", "--draws-at=-6560,7950,-1,0,1.7,0"], "pass": "^DRAWS: PASS", "fail": "SCRIPT ERROR|Parse Error", "secs": 300, "weight": 2, "break": ["--farcar-off"]},

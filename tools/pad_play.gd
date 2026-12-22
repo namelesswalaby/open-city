@@ -160,12 +160,29 @@ func _rebind(label: String) -> void:
 	var a_gone := not _has_button("jump", JOY_BUTTON_A)
 	_say(on_keys and reached and now_x and a_gone, "%s: the d-pad reaches the Keys tab (%s) and jump's pad button (%d presses, focus %s); A then X binds jump to X (%s, A gone %s)" % [label, on_keys, downs, _name(_focus()), now_x, a_gone])
 	var all: Control = keys.find_child("AllShipped", true, false)
+	if "--padplay-break=nochain" in OS.get_cmdline_user_args():
+		for b: Control in [all, panel.find_child("AsShipped", true, false), panel.find_child("Resume", true, false), panel.find_child("CopyLog", true, false)] + keys.row_buttons().reduce(func(a, r): return a + r, []):
+			for side in ["top", "bottom"]:
+				b.set("focus_neighbor_" + side, NodePath())
 	var to_all := await _dpad_until(JOY_BUTTON_DPAD_DOWN, func(c): return c == all, 200)
 	await _button(JOY_BUTTON_A)
 	await _wait(0.3)
 	_say(to_all >= 0 and _has_button("jump", JOY_BUTTON_A) and not _has_button("jump", JOY_BUTTON_X), "%s: the d-pad reaches 'Every key as shipped' (%d presses) and A puts jump back on A (%s)" % [label, to_all, _has_button("jump", JOY_BUTTON_A)])
 	if to_all < 0:
 		findings.append("'Every key as shipped' could not be reached with the d-pad (stopped on %s)" % _name(_focus()))
+	await _button(JOY_BUTTON_DPAD_DOWN)
+	var at_reset: bool = _focus() != null and _focus().name == "AsShipped"
+	await _button(JOY_BUTTON_DPAD_DOWN)
+	var at_copy: bool = _focus() != null and _focus().name == "CopyLog"
+	await _button(JOY_BUTTON_DPAD_UP)
+	await _button(JOY_BUTTON_DPAD_UP)
+	var back_up := _focus() == all
+	await _button(JOY_BUTTON_DPAD_UP)
+	var last_row: Array = keys.row_buttons().back()
+	var at_last: bool = not last_row.is_empty() and _focus() == last_row[0]
+	_say(at_reset and at_copy and back_up and at_last, "%s: down from 'Every key as shipped' goes As shipped (%s), then the report row (%s); up twice is back on it (%s) and once more the last key (%s)" % [label, at_reset, at_copy, back_up, at_last])
+	if not (at_reset and at_copy and back_up and at_last):
+		findings.append("the Keys tab's end does not chain with the d-pad")
 	Controls.reset()
 	await _button(JOY_BUTTON_B)
 	await _wait(0.3)
