@@ -986,6 +986,29 @@ def ivy(r, colour):
         r.light(m * (r.Y > y), "#f0f4c0", 0.14)
 
 
+def slats(r, colour, wide=0.17):
+    """A corn crib: boards with a gap between each, the dark behind, and the corn in it."""
+    colour = op._wall(colour, "#9b8f7e")[0]
+    r.fill("#17130f")
+    corn = r.noise(0.07, 0.05, 2)
+    r.fill("#a8842f", r.full(corn > 0.52) * (r.Y < r.mh * 0.8), 0.75)
+    r.fill("#d8b24a", r.full(corn > 0.68) * (r.Y < r.mh * 0.8), 0.7)
+    n = int(round(r.mw / wide))
+    wide = r.mw / n
+    for i in range(n):
+        x, c = i * wide, mix(colour, ("#4a4036", "#c8bca4", "#7a6a56")[r.rng.integers(3)], 0.30 * r.rng.random())
+        r.shade(r.box(x + wide * 0.72, 0, x + wide * 0.86, r.mh), NIGHT, 0.7)
+        r.fill(c, r.box(x, 0, x + wide * 0.74, r.mh))
+        r.light(r.box(x, 0, x + 0.012, r.mh), "#fff2d8", 0.25)
+        for _ in range(3):
+            g = x + r.rng.uniform(0.02, wide * 0.7)
+            r.shade(r.line(g, 0, g + r.rng.uniform(-0.01, 0.01), r.mh, 0.006), SOOT, 0.35)
+    for y in (r.mh * 0.25, r.mh * 0.75):                        # nail heads along each rail
+        for i in range(n):
+            r.shade(r.oval((i + 0.37) * wide, y, 0.013, 0.013), "#2a1a12", 0.8)
+    r.mottle(0.5, 0.9, 0.10)
+
+
 TILES = {                                      # kind: (paint, metres across, metres up, step across, step up, pixels a metre)
     "siding": (op.siding, 3.2, 2.4, 0, None, 40), "battens": (battens, None, 2.4, None, 0, 38), "boards": (boards, 3.2, 2.4, 0.2, 0, 38),
     "planks": (lambda r, c, s=0.2: boards(r, c, s, across=True), 3.2, 2.4, 0, 0.2, 38), "shakes": (shakes, 3.2, 2.04, 0.32, 0.34, 40),
@@ -995,7 +1018,7 @@ TILES = {                                      # kind: (paint, metres across, me
     "shingles": (shingles, 3.0, 2.4, 0.3, 0.4, 36), "seams": (seams, None, 3.0, None, 0, 30), "tin": (tin, 3.0, 2.4, 0.15, 0, 34),
     "deck": (deck, 2.4, 1.68, 0, 0.14, 36), "floor": (floor, 2.6, 1.92, 0, 0.12, 34), "lino": (lino, 1.6, 1.6, 0.8, 0.8, 30),
     "carpet": (carpet, 1.6, 1.6, 0, 0, 20), "concrete": (concrete, 2.4, 1.8, 0, 0, 28), "ceiling": (ceiling, 3.2, 3.2, 0, 0, 12),
-    "ivy": (ivy, 1.4, 1.4, 0, 0, 44), "glazed": (glazed, 3.0, 3.0, 0, 0, 30), "lattice": (lattice, 2.04, 1.02, 0.17, 0, 42),
+    "ivy": (ivy, 1.4, 1.4, 0, 0, 44), "glazed": (glazed, 3.0, 3.0, 0, 0, 30), "lattice": (lattice, 2.04, 1.02, 0.17, 0, 42), "slats": (slats, 3.06, 2.0, 0.17, 0, 40),
 }
 HOW = {                                        # what a role gets unasked
     "siding": "siding", "wall": "siding", "roof": "shingles", "brick": "brick", "brick_dark": "brick", "stone": "rubble", "stone_b": "rubble", "footing": "rubble",
@@ -1408,6 +1431,8 @@ class Painting:
                     q, uv = q[keep], uv[keep]
                     if len(q) > 2:
                         s2 = state(q, n) if len(pieces) > 1 else st
+                        if not s2 and tag[-2:] in ("|x", "|z"):
+                            s2 = st                             # a floor somebody laid: mostly under the furniture, but not all
                         if not s2 and n[1] > 0.9 and np.sort(q.max(axis=0) - q.min(axis=0))[1] < 0.15:
                             s2 = st                             # a sliver of floor along a wall
                         if s2:
@@ -2121,13 +2146,13 @@ class PaintedHome(Painting, Home):
 
         def front(w, h):
             return self.pic(min(max(1, round(w / 0.5)) * 0.5, 2.0), h, lambda r: cupboards(r, c), "cup|%s" % role, density=42)
-        p(0, 0, 0.0, 0.92, length, 0.62, "counter", front=front(length, 0.92), top=self.pic(1.6, 0.62, lambda r: plain(r, t, "wood"), "worktop", density=28))
+        p(0, 0, 0.0, 0.92, length, 0.62, role + "|-", front=front(length, 0.92), top=self.pic(1.6, 0.62, lambda r: plain(r, t, "wood"), "worktop", density=28))
         if sink is not None:
             p(sink, 0.02, 0.915, 0.935, 0.62, 0.42, "steel", False, top=self.pic(0.62, 0.42, sink_, "sink", density=50))
         if stove is not None:
             p(stove, 0.03, 0.0, 0.95, 0.68, 0.64, "white", False, front=self.pic(0.68, 0.95, cooker, "cooker", density=50), top=self.pic(0.68, 0.64, hob, "hob", density=42))
         for u, w in upper:
-            p(u, -0.13, 1.45, 2.1, w, 0.34, "counter", False, front=front(w, 0.65))
+            p(u, -0.13, 1.45, 2.1, w, 0.34, role + "|-", False, front=front(w, 0.65))
 
     def fridge(self, x, z, face, role="white", y=None):
         c = self.colours[role]

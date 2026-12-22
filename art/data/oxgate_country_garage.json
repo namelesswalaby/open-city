@@ -1,53 +1,50 @@
 {
+  "bytes": 153744,
+  "triangles_drawn": 718,
+  "surfaces_drawn": 3,
+  "triangles_solid": 300,
+  "vertices_drawn": 1456,
+  "images": [
+    {
+      "size": [
+        512,
+        512
+      ],
+      "png_bytes": 70735,
+      "video_memory_rgba8_kb": 1365,
+      "video_memory_bc1_kb": 171
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ],
+    "wall": [
+      0.584,
+      0.546,
+      0.445
+    ]
+  },
   "model": "oxgate_country_garage",
   "file": "mods/base/models/oxgate_country_garage.glb",
-  "bytes": 239260,
   "blender": "5.3.0",
-  "built": "2026-12-22",
-  "build_seconds": 0.14,
-  "triangles": 1134,
+  "notes": "Oxgate country garage: two bays and a workshop, 1956, 8.4 x 6.8 m, 4.9 m high, for any of the big lots. The west bay is open (2.8 x 2.35 m), the east one's door is painted shut; a side door 1.05 m wide on the west; a wood store 1.7 m deep on the east. Floor 0.06. Blocks, doors and roof are painted in one image. Road to +z; zero on the ground in the middle.",
+  "triangles_outside": 360,
+  "triangles_inside": 358,
+  "surfaces_outside": 2,
+  "tinted": "block",
   "size_m": [
     10.55,
     7.9,
-    5.35
+    5.15
   ],
-  "roles": [
-    "glass",
-    "painted"
-  ],
-  "notes": "Oxgate country garage: two bays and a workshop, 1956, 8.4 x 6.8 m, 4.9 m high, for any of the big lots. The west bay is open (2.8 x 2.35 m), the east one's door is painted shut; a side door 1.05 m wide on the west; a wood store 1.7 m deep on the east. Floor 0.06. Blocks, doors and roof are painted in one image. Road to +z; zero on the ground in the middle.",
-  "markers": [],
-  "parts": [
-    {
-      "name": "oxgate_country_garage",
-      "hangs_from": null,
-      "joint_m": [
-        0,
-        0,
-        0
-      ],
-      "lean_deg": 0.0,
-      "triangles": 690,
-      "roles": [
-        "painted",
-        "glass"
-      ]
-    },
-    {
-      "name": "solid-colonly",
-      "hangs_from": null,
-      "joint_m": [
-        0,
-        0,
-        0
-      ],
-      "lean_deg": 0.0,
-      "triangles": 444,
-      "roles": [
-        "painted"
-      ]
-    }
-  ],
-  "image_px": 512,
-  "surfaces": 2
+  "built": "2026-12-22"
 }
