@@ -28,6 +28,12 @@ var craft: Node3D
 var failed := 0
 var _dt := 1.0 / 60.0
 var _name := ""
+var _died := 0                  # frames the player was dead at any point in the run (latched every physics frame)
+
+
+func _physics_process(_delta: float) -> void:
+	if me != null and is_instance_valid(me) and me.dead:
+		_died += 1
 
 
 func run(m: Node, which: String) -> void:
@@ -96,6 +102,10 @@ func _board(yaw: float = -PI * 0.5) -> bool:
 func _put_away() -> void:
 	me.auto_drive = null
 	me.auto_aim = null
+	# --force-death proves the latch: kill the player and wait, so the check must FAIL for the death.
+	if OS.get_cmdline_user_args().has("--force-death"):
+		main.combat.damage(me, 99999.0)
+		await _wait(1.0)
 	# Take the craft away without asking for the exit (the exit let the player fall from the air),
 	# and stand the player on the ground in the same step.
 	var gone: Node3D = craft
@@ -110,7 +120,7 @@ func _put_away() -> void:
 	me.position = main.ground(Vector3(RUNWAY_EAST - 20.0, 1.0, RUNWAY_Z + 16.0))
 	me.velocity = Vector3.ZERO
 	await _wait(1.0)
-	_check("the player is alive after it", not me.dead)
+	_check("the player is alive after it, and was never dead at any moment of the run (%d frames dead)" % _died, not me.dead and _died == 0)
 
 
 func _aircraft() -> void:

@@ -80195,6 +80195,15 @@ Version unchanged (checks and the record only, nothing in the game).
 **Not verified.** Sound is played by the headless dummy driver: `playing` is true and the stream is the right one, but nobody listened to it. `backwards` is a host fault, so the guest, which plays what it is told, still passes under it.
 
 **Backlog.** Item 795 back to Codex.
+## Iteration 829 (2026-12-22 11:01): the vehicles check latches any player death (item 801)
+
+*Written by Claudia, on the Mac.*
+
+**Changed** (`tools/vehicles.gd`, `tools/sweep.json`; tests only, the game and its version are untouched): the check read `me.dead` only after the cleanup, so a death followed by a respawn before the sample passed. A `_physics_process` now counts every frame the player is dead for the whole run, and "the player is alive after it" fails if that count is not zero. `--force-death` (the check's `break`) kills the player in `_put_away`.
+
+**Verified**: `vehicles` passes twice (45 s each, no death), `load` passes. With `--break=vehicles` it FAILs for the death on all six vehicles ("443 ... 4384 frames dead").
+
+**Not verified**: the forced case kills and waits without a respawn; the latch counts frames, so a death-and-recovery is caught the same way, but no respawn was forced.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
