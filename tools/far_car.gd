@@ -16,6 +16,7 @@ extends Node
 ## --farcar-break=nohurt: the host never hurts the car (FC5 must FAIL, on the host and the guest:
 ## a car at full health is no proof that hurt drops the far mesh).
 ## FC7: cars of one model in one paint share one mesh, and no frame spends more than MELT_MOST melting one.
+## --farcar-break=blank: one car's far mesh is not shown (FC1 must FAIL).
 ## --farcar-break=alone: each car melts its own, all at once, as before Windows 695 (FC7 must FAIL).
 ## --farcar-break=apart: each part ends by its own distance instead (FC1 must FAIL).
 ## --farcar-kind=pickup: only cars whose id holds that word.
@@ -66,6 +67,13 @@ func run(m: Node) -> void:
 			print("FARCAR FC1: %s at %s did not take its far mesh (spoilt %s, lights %s)" % [v.name, v.global_position.round(), f.spoilt, v.lights_on])
 			continue
 		on += 1
+		if f.parts.is_empty() or not f.far.is_visible_in_tree():      # (every car, not only the one tried below: Codex)
+			bad = "%s has %d parts, its far mesh shown: %s" % [v.name, f.parts.size(), f.far.is_visible_in_tree()]
+		if "--farcar-break=blank" in OS.get_cmdline_user_args() and v == cars[-1]:
+			bad = "" if f.far.visible else bad
+			f.far.visible = false
+			if not f.far.is_visible_in_tree():
+				bad = "%s its far mesh is not shown (made fault)" % v.name
 		var mesh: Mesh = f.far.mesh
 		if mesh.get_surface_count() != 1 or mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX].size() < 24 or f.far.visibility_range_begin != FarCar.FROM:
 			bad = "%s far mesh %d surfaces" % [v.name, mesh.get_surface_count()]

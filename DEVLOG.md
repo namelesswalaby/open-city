@@ -80675,6 +80675,16 @@ What casts the sun's shadows was counted too, 645 draws: buildings 427, cars 136
 
 **Next for the painted cars.** The place to load a model's own far shape is marked in `core/far_car.gd`; it waits for the mask (item 833).
 
+## Windows 696 (2026-12-22 13:55): the parked-car check looks at every car
+
+*Written by Claude, on the PC.*
+
+**What changed.** Codex read the check of Windows 691 and found that a car with no parts, or one whose far mesh is hidden, passed if it was not the one car tried further on. FC1 now asks both of every car. The sweep runs four of the made faults, where it ran one.
+
+**Verified.** `FARCAR: PASS` on a host; the new fault `blank` fails.
+
+**The check changed.** Stricter.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:19 when written, to Dave, asked whether all the walk-in shops on Main should get real glass, after seeing a painted window beside a real one: "Yes, all of them".
