@@ -1,6 +1,6 @@
 extends SceneTree
 ## Development tool, headless (item 809): a painted model keeps its painting in the game.
-##     godot --headless --path . -s tools/painted.gd [-- --painted-break | --painted-break=kept]
+##     godot --headless --path . -s tools/painted.gd [-- --painted-break | --painted-break=kept | --painted-break=art]
 ## Reads kit_shopfront_wide_b_painted.glb (art/MODELLING.md, rule 5: a plain shape with a painted
 ## image) as the game reads a model (Mods.model), gives two copies the game's look the way a block
 ## scene's pieces get it (core/block_scene.gd: Look.convert, shared), and holds them to:
@@ -13,13 +13,17 @@ extends SceneTree
 ##      keeps its wall tint;
 ##   5. a flat-coloured model (kit_shopfront_wide_b) looks as it did: the plain shader, its own colour.
 ## --painted-break drops the image (as before item 809) and must FAIL; --painted-break=kept drops
-## a kept copy's tint and must FAIL.
+## a kept copy's tint and must FAIL; --painted-break=art draws a 512 image that is not the model's
+## own (its sheet mirrored) and must FAIL: what is drawn is compared with the sheet read from the
+## .glb's own bytes, whose size and SHA-1 every run prints (the pinned input, Codex row 714).
 ## Ends with PAINTED: PASS or FAIL.
 
 const MODEL := "models/kit_shopfront_wide_b_painted.glb"
 const FLAT := "models/kit_shopfront_wide_b.glb"
 const RED := Color(0.62, 0.18, 0.12)
 const BLUE := Color(0.20, 0.32, 0.55)
+const PINNED_SHEET := "407b50befca45cdbe765b78983e802a3284f9155"   # (art/data/kit_shopfront_wide_b_painted_sheet.png at 23cea5c97, 61,688 bytes: the input Codex pinned, row 714)
+const ART_SLACK := 0.04       # (S3TC's error on this sheet is well under it; a mirrored sheet is far over)
 
 var fails: Array = []
 
@@ -45,6 +49,7 @@ func _initialize() -> void:
 	print("PAINTED: roles %s" % [roles.keys()])
 
 	# 1. the image is drawn
+	var sheet := _sheet_of(dir.path_join(MODEL))
 	var painted = roles.get("painted")
 	var wall = roles.get("wall")
 	for pair in [["painted", painted], ["wall", wall]]:
@@ -68,6 +73,15 @@ func _initialize() -> void:
 			_fail("role %s: the renderer takes S3TC but the image is not compressed" % pair[0])
 		if not m.shader.code.contains("oc_snap"):
 			_fail("role %s: lost the corner snap" % pair[0])
+		# the very art: what is drawn is the sheet inside the model's own file, pixel for pixel
+		# (within block compression's error), not just any 512 image (Codex, row 711)
+		if sheet == null:
+			_fail("the model's file holds no sheet to compare with")
+		elif im != null:
+			var off := _differ(im, sheet)
+			print("PAINTED: %s drawn against the model's own sheet: mean difference %.4f (%.2f allowed)" % [pair[0], off, ART_SLACK])
+			if off > ART_SLACK:
+				_fail("role %s: the image drawn is not the model's own sheet (mean difference %.3f)" % [pair[0], off])
 
 	# 2. one material among the copies
 	var ma := _surfaces(a)
@@ -146,6 +160,53 @@ func _initialize() -> void:
 		if _tint_of(flat) != null:
 			_fail("a flat model took a wall tint")
 	_end()
+
+
+## The painted sheet inside a .glb (its first image), read from the file's own bytes, not through
+## the engine's loader; prints its size and SHA-1 so a run says which art it held the game to.
+func _sheet_of(path: String) -> Image:
+	var data := FileAccess.get_file_as_bytes(path)
+	if data.size() < 28 or data.decode_u32(0) != 0x46546C67:
+		return null
+	var jlen := data.decode_u32(12)
+	var j = JSON.parse_string(data.slice(20, 20 + jlen).get_string_from_utf8())
+	if not (j is Dictionary) or j.get("images", []).is_empty():
+		return null
+	var bv: Dictionary = j["bufferViews"][int(j["images"][0]["bufferView"])]
+	var at := 20 + jlen + 8 + int(bv.get("byteOffset", 0))
+	var png := data.slice(at, at + int(bv["byteLength"]))
+	var h := HashingContext.new()
+	h.start(HashingContext.HASH_SHA1)
+	h.update(png)
+	var sha := h.finish().hex_encode()
+	print("PAINTED: the model's sheet: %d bytes, sha1 %s%s" % [png.size(), sha, " (the 61,688-byte sheet of 23cea5c97)" if sha == PINNED_SHEET else " (not 23cea5c97's sheet)"])
+	var img := Image.new()
+	if img.load_png_from_buffer(png) != OK:
+		return null
+	return img
+
+
+## Mean difference (0 to 1, over red, green and blue) between two images at full size, every
+## fourth pixel each way; 1.0 when their sizes differ.
+func _differ(a: Image, b: Image) -> float:
+	var x := a.duplicate() as Image
+	var y := b.duplicate() as Image
+	for im in [x, y]:
+		if im.is_compressed():
+			im.decompress()
+		if im.has_mipmaps():
+			im.clear_mipmaps()
+	if x.get_size() != y.get_size():
+		return 1.0
+	var sum := 0.0
+	var n := 0
+	for py in range(0, x.get_height(), 4):
+		for px in range(0, x.get_width(), 4):
+			var p := x.get_pixel(px, py)
+			var q := y.get_pixel(px, py)
+			sum += (absf(p.r - q.r) + absf(p.g - q.g) + absf(p.b - q.b)) / 3.0
+			n += 1
+	return sum / maxi(n, 1)
 
 
 func _surfaces(n: Node) -> Array:

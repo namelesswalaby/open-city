@@ -117,6 +117,7 @@ static var _night_break := "--waternight-break" in OS.get_cmdline_user_args()   
 static var _shared: Dictionary = {}      # "<source material>|<role>|<colour>" -> the one material every sharing model uses
 static var _images: Dictionary = {}      # a model's image (its instance id) -> the one painted_image() made of it (item 809)
 static var _painted_break := "--painted-break" in OS.get_cmdline_user_args()     # (tools/painted.gd's fault: the image dropped, as before item 809)
+static var _art_break := "--painted-break=art" in OS.get_cmdline_user_args()     # (tools/painted.gd's fault: a 512 image drawn that is not the model's own)
 
 
 ## A material in the given colour (a Color or a "#rrggbb" string).
@@ -269,6 +270,16 @@ static func painted_image(tex: Texture2D) -> Texture2D:
 			if packed.compress(squeeze, Image.COMPRESS_SOURCE_SRGB) == OK:
 				img = packed
 		out = ImageTexture.create_from_image(img)
+	if _art_break and out.get_image() != null:    # (tools/painted.gd's fault: wrong art of the same size, the model's own sheet mirrored)
+		var wrong := out.get_image().duplicate() as Image
+		if wrong.is_compressed():
+			wrong.decompress()
+		wrong.clear_mipmaps()
+		wrong.flip_x()
+		wrong.generate_mipmaps()
+		if RenderingServer.has_os_feature("s3tc"):
+			wrong.compress(Image.COMPRESS_S3TC, Image.COMPRESS_SOURCE_SRGB)
+		out = ImageTexture.create_from_image(wrong)
 	_images[id] = out
 	return out
 

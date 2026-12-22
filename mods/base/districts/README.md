@@ -33,6 +33,9 @@ like any other.
   pavement). A building with its own `"facade"` or `"keep": true`, a scene's pieces, and a block
   with `"dress": false` keep their own. `python3 tools/dress.py` checks it.
 
+- From Windows 692 `"crossing_pads"`: a colour. Where a crossing of the squares' own streets meets the pavement in
+  this district, the kerb stone stops and a ribbed pad of that colour is painted (core/square.gd, GROUND_SHADER).
+
 - From Iteration 563 (item 399) `"crowd"`: `{"walkers": w, "cars": c}`, how many walk and drive where the
   players are, times the Pedestrians and Traffic rules (1 each where the map names no district, or the
   file says nothing; with several players, the mean of theirs). Walkers may go over the rule in a busy

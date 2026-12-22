@@ -8,10 +8,13 @@ extends Node
 ##   C2 a loose wheel, 0.3 m in radius, pushed at a walk with 25 N, goes from the middle of one pavement over the road to the
 ##      middle of the other;
 ##   C3 the stripes lie on top of the road: none is under it.
+##   C4 the streets that cross Main are the squares' own: every square of the town's edge district asks for the painted pad at its
+##      crossings, and no square anywhere else does (nothing about the other towns' look may change).
 ##     godot --headless --path . tools/oxgate_corners.tscn -- --solo --map=base:region
 ## On a guest: the same with --join and --port of a host on that map. It ends with OXGATE_CORNERS: PASS or FAIL.
 ## To see it fail: --tighten-make=noramps (the curbs run on at full height: C1 and C2), --break=buried (the stripes read as 5 cm lower: C3),
-## --break=undrawn (one crossing planned and not drawn), --break=missing (one corner's crossings read as three: C0).
+## --break=undrawn (one crossing planned and not drawn), --break=missing (one corner's crossings read as three: C0),
+## --break=bare (a square's pad read as unset), --break=spread (another town's read as set: C4).
 ## Not the highway: country roads with no pavement meet there.
 
 const STEP := 0.025
@@ -97,6 +100,7 @@ func _roll(pairs: Array) -> Array:
 	far.resize(pairs.size())
 	far.fill(0.0)
 	var before: Array = []
+	var off := {}
 	for i in 60 * 24:
 		await get_tree().physics_frame
 		for n in pairs.size():
@@ -108,7 +112,9 @@ func _roll(pairs: Array) -> Array:
 			var to: Vector2 = pairs[n][1]
 			var at: Vector3 = wheels[n].global_position
 			var gone := Vector2(at.x, at.z) - from
-			if absf(gone.cross(push)) < 1.3:         # (off the crossing sideways is not across)
+			if absf(gone.cross(push)) >= 1.3 and far[n] < 1.0:
+				off[n] = true                        # (off the crossing sideways is not across, and coming back on does not mend it: Codex)
+			if not off.has(n):
 				far[n] = clampf(gone.dot(push) / from.distance_to(to), far[n], 1.0)
 		if far.min() >= 1.0:
 			break
@@ -189,6 +195,18 @@ func run() -> void:
 		_say(painted.size() == want, "C0 %d: %d crossings painted of %d%s" % [at.x, painted.size(), want, ", with lights" if rec["lights"] else ""])
 		_say(bad.is_empty(), "C1, C2 %d: the highest step %.3f m, the steepest 1 in %.0f, a wheel rolls over them all both ways%s" % [at.x, worst[0], 1.0 / maxf(worst[1], 0.001), "" if bad.is_empty() else "; not %s" % "; ".join(bad)])
 		_say(low >= 0.0, "C3 %d: the lowest stripe lies %.3f m over the road" % [at.x, low])
+	var town := 0
+	var wrong: Array = []
+	for k: Vector2i in city.cells:
+		var ours: bool = city.districts.of_square(k).ends_with(":oxgate_edge")
+		var pad: Color = city._ground_look(k, city.cell_at(k)["block"])["pads"]
+		var has := pad.a > 0.5
+		if (broke == "bare" and k == Vector2i(-70, 79)) or (broke == "spread" and k == Vector2i(0, 0)):
+			has = not has
+		town += 1 if ours else 0
+		if has != ours:
+			wrong.append(k)
+	_say(town > 30 and wrong.is_empty(), "C4: %d squares of the town's edge have pads and %d others have none%s" % [town, city.cells.size() - town, "" if wrong.is_empty() else "; wrong at %s" % str(wrong.slice(0, 6))])
 	_say(corners == (15 if only == 0 else 1), "%d corners looked at" % corners)
 	print("OXGATE_CORNERS: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
 	main.quit_quietly(0 if failed == 0 else 1)
