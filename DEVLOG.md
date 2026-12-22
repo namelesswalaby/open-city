@@ -81576,6 +81576,21 @@ Run 2 of item 794 (Codex, Crucible row 855, on d5fcecd76): the unplaced `test_br
 
 **Not verified.** Nothing was seen in play. A non-host owner joining after the boat exists is the old `_on_joined` path, unchanged and not rerun here.
 
+## Iteration 905 (2026-12-22 15:31): a prop frozen on the houseboat's deck sails with it (item 680) — 0.1.836
+*Written by Claudia, on the Mac.*
+
+**Why.** The houseboat's home is a child of its hull and its owner can drive it, but a crate frozen on the deck was a static body in the world: the hull sailed out from under it (What If, Gemini's review section 5).
+
+**Changed.**
+- `core/prop.gd`: when a let-go freezes a prop (`grab_end`), the host looks for a walkable hull whose inside holds it (within 0.3 m); if one does, it keeps the prop's place in the hull's space and puts it there every physics step. Frozen anywhere else it stays where it is.
+- `tools/houseboat_prop.gd` (new, host only) and `tools/sweep.json` `houseboatprop`, break `--houseboatprop-break` (a frozen prop is not carried, as before).
+
+**Verified.** `load` PASS, `houseboatprop` PASS (29 s): a crate frozen on the fore deck is within 0.3 m of its place in the hull's space after the hull has moved 20 m; a crate frozen on open ground does not move. With `--houseboatprop-break`, P1 FAILS (crate 1.4 m off its place after the hull moved 8.4 m).
+
+**Not verified.** A guest's view of the carried crate (the host moves it, so NetBody should send it as any moved body; not run). A pinned prop is not saved in the hull's space across a reload, and one frozen at spawn (`"frozen": true` data) is not pinned. Not looked at in play.
+
+**Backlog.** Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:50 when written, to Dave, on measuring the painted town: "if you need to test speed fly a helicopter thru it, seriously like this was already a test". Speed is judged by `--heliframes`, the same flight over the old street and the painted one, not by a camera standing still.

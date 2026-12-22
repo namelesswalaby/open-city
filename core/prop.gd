@@ -14,6 +14,7 @@ extends RigidBody3D
 const NetBody := preload("res://core/net_body.gd")
 const Look := preload("res://core/look.gd")
 const Skate := preload("res://core/skate.gd")
+const AboardFn := preload("res://core/aboard.gd")
 
 var def_id := ""
 var holder := 0                    # peer id of whoever is carrying this, 0 = nobody (the host decides; shared with everyone)
@@ -40,6 +41,9 @@ var rider := 0                     # peer id of whoever is riding this board, 0 
 var deck_top := 0.09               # a board: how far its deck stands above the ground (its file's deck.top)
 var ride_half := 0.07              # a board: how far its middle is above the ground it stands on
 var _ridden_shown := false
+var _carrier: Node3D                # host: the hull this frozen prop sits in (item 680)
+var _carrier_local := Transform3D.IDENTITY
+static var break_pin := false       # tests: a frozen prop is not carried (tools/houseboat_prop.gd --houseboatprop-break must FAIL)
 var board_stats := {"asked": 0, "refused": 0, "freed": 0}     # for the tests
 # A board's look and sound, worked out on every machine from how it moves and its rider's
 # stance (Iteration 147, part 7): nothing of it crosses the network.
@@ -230,6 +234,8 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 func _physics_process(delta: float) -> void:
 	if not ride.is_empty():
 		_board_step()
+	if _carrier != null and multiplayer.is_server() and not break_pin:
+		_carry_pinned()
 	# Breakable things shatter when anything nearby is moving fast enough, checked
 	# every frame so an object that was already resting beside them still counts.
 	if _break_area != null and multiplayer.is_server() and _break_area.has_overlapping_bodies():
@@ -415,6 +421,25 @@ func grab_end(freeze_it: bool) -> void:
 	if freeze_it:
 		freeze_mode = RigidBody3D.FREEZE_MODE_STATIC
 		freeze = true
+		_pin_to_hull()
+
+
+## Host: a prop frozen inside a walkable hull (the houseboat's deck) is kept in the hull's space,
+## so it sails with it (item 680). Frozen anywhere else it stays where it is.
+func _pin_to_hull() -> void:
+	_carrier = null
+	for b in get_tree().get_nodes_in_group("walkable"):
+		if is_instance_valid(b) and b != self and AboardFn.reach(b, global_position) < 0.3:
+			_carrier = b
+			_carrier_local = b.global_transform.affine_inverse() * global_transform
+			return
+
+
+func _carry_pinned() -> void:
+	if not is_instance_valid(_carrier) or not freeze or holder != 0 or rider != 0:
+		_carrier = null
+		return
+	global_transform = _carrier.global_transform * _carrier_local
 
 
 func drop() -> void:
