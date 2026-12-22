@@ -1,0 +1,4 @@
+{"size": [1024, 128], "pieces": [
+{"name": "Oxgate Police 0", "rect": [8, 8, 539, 68], "wrap": false, "metres": [4.9, 0.62]},
+{"name": "board's edge", "rect": [568, 8, 48, 32], "wrap": false, "metres": [1.0, 0.7]}
+]}

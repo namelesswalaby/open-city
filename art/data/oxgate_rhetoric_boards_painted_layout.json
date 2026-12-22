@@ -1,0 +1,4 @@
+{"size": [1024, 192], "pieces": [
+{"name": "Rhetoric Hall 0", "rect": [8, 8, 990, 83], "wrap": false, "metres": [9.8, 0.82]},
+{"name": "board's edge", "rect": [8, 112, 48, 32], "wrap": false, "metres": [1.0, 0.7]}
+]}

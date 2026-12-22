@@ -1,0 +1,4 @@
+{"size": [1024, 128], "pieces": [
+{"name": "University Chapel 0", "rect": [8, 8, 726, 77], "wrap": false, "metres": [6.6, 0.7]},
+{"name": "board's edge", "rect": [752, 8, 48, 32], "wrap": false, "metres": [1.0, 0.7]}
+]}
