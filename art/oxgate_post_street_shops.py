@@ -362,7 +362,8 @@ def build():
     for i in range(5):
         z = -3.8 + 1.85 * i
         b.block((-21.9, 0.56, z), (0.92, 1.04, 0.86), "white", solid=True, pics={"e": k["washer"]})
-    b.block((-17.2, 1.09, -6.7), (5.8, 2.1, 0.96), "white", solid=True, pics={"s": k["dryers"]})
+    for x, a in ((-19.8, 0.0), (-13.2, 2.9)):                                     # two banks, the back door between them
+        b.block((x, 1.09, -6.7), (2.9, 2.1, 0.96), "white", solid=True, pics={"s": k["dryers"].uv(a, 0, a + 2.9, 2.1)})
     b.block((-17.2, 0.46, 0.6), (1.2, 0.88, 3.8), "blue", solid=True)
     b.block((-17.0, 1.02, 1.4), (0.6, 0.24, 0.8), "yellow")                       # somebody's basket
     b.block((-6.5, 0.56, -1.2), (6.4, 1.04, 0.8), "steel", solid=True, sides="ewu")

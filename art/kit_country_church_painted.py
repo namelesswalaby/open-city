@@ -53,6 +53,8 @@ def lancet(r, x, y0, y1, wide, light=0.0):
     r.fill("#f4d870", m * r.oval(x, spring - 0.25, 0.20, 0.20))
     r.fill("#f8f0d8", m * (r.box(x - 0.035, spring - 0.42, x + 0.035, spring - 0.08) + r.box(x - 0.13, spring - 0.24, x + 0.13, spring - 0.18)))
     r.fill("#fbfaf5", r.box(x - wide / 2 - 0.2, y0 - 0.20, x + wide / 2 + 0.2, y0 - 0.06))
+    if not light:                                                              # seen from the street: lit from inside at night
+        op.glows(r, x - wide / 2 + 0.02, y0, x + wide / 2 - 0.02, spring + 0.05)
 
 
 def clad(w, top):
@@ -89,6 +91,7 @@ def gable(w, rear):
             a = i * math.pi / 4
             r.fill(GLASS[i % 5], r.oval(x + math.cos(a) * 0.36, EAVE + 1.65 + math.sin(a) * 0.36, 0.17, 0.17))
         r.fill("#f4d870", r.oval(x, EAVE + 1.65, 0.16, 0.16))
+        op.glows(r, x - 0.40, EAVE + 1.25, x + 0.40, EAVE + 2.05)                  # the rose window
         op.door(r, w.x(-3.3) - 0.52, FL, w.x(-3.3) + 0.52, FL + 2.15, ST["pew"], lights=False)
     else:
         r.fill("#1d1a18", w.box(-1.10, 1.10, FL, FL + 2.70))

@@ -52,7 +52,7 @@ color = Color(0.55, 0.55, 0.53, 1)
 [node name="Shops" parent="Buildings" instance=ExtResource("oxgate_post_street_shops")]
 transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -11.0, 0, 14.0)
 metadata/pad = "shops"
-metadata/doors = [[0.0, 9.0], [3.3, 9.0], [-13.2, 9.0], [-4.4, 9.0], [12.0, 9.0], [0.1, -8.6], [-6.5, -8.6]]
+metadata/doors = [[0.0, 9.0], [3.3, 9.0], [-13.2, 9.0], [-4.4, 9.0], [12.0, 9.0], [0.1, -8.6], [-6.5, -8.6], [-16.5, -8.6]]
 metadata/height = 9.2
 metadata/walk_in = true
 

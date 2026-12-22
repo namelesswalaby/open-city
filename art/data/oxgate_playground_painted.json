@@ -1,0 +1,35 @@
+{
+  "bytes": 165828,
+  "triangles_drawn": 676,
+  "surfaces_drawn": 1,
+  "triangles_solid": 864,
+  "vertices_drawn": 1360,
+  "images": [
+    {
+      "size": [
+        512,
+        512
+      ],
+      "png_bytes": 58454,
+      "video_memory_rgba8_kb": 1365,
+      "video_memory_bc1_kb": 171
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_playground_painted",
+  "file": "mods/base/models/oxgate_playground_painted.glb",
+  "blender": "5.3.0",
+  "notes": "The painted neighborhood park playground: woodchip pit with worn swing hollows, steel tripod swings with blank sponsor plaque, timber climbing fort, stainless slide, spring rider and balance beam. One role, `painted`, in its own colors. Same solid shape as oxgate_playground."
+}
