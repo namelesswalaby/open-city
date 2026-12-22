@@ -1,0 +1,17 @@
+{"size": [512, 512], "pieces": [
+{"name": "wheel", "rect": [116, 4, 168, 168], "wrap": false, "metres": [0.68, 0.68]},
+{"name": "tread", "rect": [4, 324, 168, 24], "wrap": false, "metres": [0.6, 0.22]},
+{"name": "headlamp", "rect": [4, 276, 136, 40], "wrap": false, "metres": [0.42, 0.12]},
+{"name": "tail lamp", "rect": [356, 212, 136, 56], "wrap": false, "metres": [0.42, 0.17]},
+{"name": "seat", "rect": [420, 4, 72, 88], "wrap": false, "metres": [0.48, 0.6]},
+{"name": "back seat", "rect": [292, 132, 168, 72], "wrap": false, "metres": [1.44, 0.6]},
+{"name": "dashboard", "rect": [116, 212, 232, 56], "wrap": false, "metres": [1.5, 0.34]},
+{"name": "dials", "rect": [148, 276, 104, 40], "wrap": false, "metres": [0.35, 0.13]},
+{"name": "engine bay", "rect": [292, 4, 120, 120], "wrap": false, "metres": [1.16, 1.16]},
+{"name": "underside", "rect": [4, 4, 104, 232], "wrap": false, "metres": [1.7, 4.1]},
+{"name": "carpet", "rect": [260, 276, 40, 40], "wrap": false, "metres": [0.4, 0.4]},
+{"name": "roof lining", "rect": [308, 276, 40, 40], "wrap": false, "metres": [0.4, 0.4]},
+{"name": "wheel housing", "rect": [356, 276, 40, 40], "wrap": false, "metres": [0.4, 0.4]},
+{"name": "dark plastic", "rect": [404, 276, 40, 40], "wrap": false, "metres": [0.4, 0.4]},
+{"name": "seat cloth", "rect": [452, 276, 40, 40], "wrap": false, "metres": [0.4, 0.4]}
+]}

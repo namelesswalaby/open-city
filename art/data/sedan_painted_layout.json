@@ -1,0 +1,15 @@
+{"size": [256, 256], "pieces": [
+{"name": "side, front half", "rect": [4, 4, 216, 72], "wrap": false, "metres": [2.25, 0.75]},
+{"name": "side, back half", "rect": [4, 84, 184, 72], "wrap": false, "metres": [1.95, 0.75]},
+{"name": "inside of a door", "rect": [196, 84, 56, 72], "wrap": false, "metres": [1.1, 0.7]},
+{"name": "front, one half", "rect": [4, 164, 88, 40], "wrap": false, "metres": [0.92, 0.55]},
+{"name": "back, one half", "rect": [4, 212, 88, 40], "wrap": false, "metres": [0.92, 0.68]},
+{"name": "bonnet, one half", "rect": [100, 164, 56, 88], "wrap": false, "metres": [0.8, 1.16]},
+{"name": "roof, one half", "rect": [164, 164, 40, 40], "wrap": false, "metres": [0.72, 1.28]},
+{"name": "boot lid, one half", "rect": [212, 164, 40, 40], "wrap": false, "metres": [0.8, 0.84]},
+{"name": "far side windows", "rect": [164, 212, 48, 40], "wrap": false, "metres": [2.1, 0.56]},
+{"name": "far wheel", "rect": [220, 212, 32, 40], "wrap": false, "metres": [0.68, 0.68]},
+{"name": "number plate", "rect": [228, 4, 24, 16], "wrap": false, "metres": [0.3, 0.15]},
+{"name": "mirror glass", "rect": [228, 28, 24, 16], "wrap": false, "metres": [0.1, 0.08]},
+{"name": "black trim", "rect": [228, 52, 24, 16], "wrap": false, "metres": [0.2, 0.2]}
+]}
