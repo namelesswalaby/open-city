@@ -80174,6 +80174,28 @@ Version unchanged (checks and the record only, nothing in the game).
 
 **Backlog.** Item 810 to Codex. For the PC: `kit_shopfront_wide_b_painted_far`, and the far sheets' windows in `painted.json`.
 
+## Iteration 828 (2026-12-22 11:01): a silent guitar and a still screen now fail the arcade check (item 795, run 2)
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** Codex (Crucible row 718, on 2aa07e3f4) found two holes in the arcade check: the guitar counted a note before looking up its sound, so a missing file or the wrong note still passed; and the guest counted ten polls of one game-over frame as ten matching screens.
+
+**Version.** 0.1.786 (main stood at 0.1.785, which Iteration 827 wrote inline, where `tools/version_check.py` does not read it).
+
+- **`mods/base/scripts/guitar.gd`**: `_note` records `[note, the stream's instance id]` in `played` only once the player is really playing; `played_ok(k, n)` compares that, in order, with the streams of notes 0 to n-1 from their own files (`Mods.sound` keeps one stream a file, so the id is the file's). New made faults: `--guitar-break=mute` (a guest's: told every note, the calls intact, but no sound file found), `--guitar-break=backwards` (each key plays the note from the other end).
+- **`mods/base/scripts/arcade.gd`**: made fault `--arcade-break=still` (a guest's: the screen stands still while a game runs, and draws only its game over).
+- **`tools/arcade.gd`**: G2 needs `played_ok` on the host, and the guest needs it too. The guest counts only distinct gameplay ticks drawn as the record says, each later than the last for that game's seed (a tick going back is a fault), needs ten of them, and counts a game over only after that game was seen running to tick 5 or more.
+- **`tools/sweep.json`**: `arcade` gains `--guitar-break=backwards` (host) and `--arcade-break=still`, `--guitar-break=mute` (guest).
+
+**Verified** (Mark):
+
+- `python3 tools/check.py arcade load`: both **PASS** (arcade 39 s; `LOAD fixed=311`). The guest: 31 gameplay ticks drawn as the record says, 0 not, game over seen after its game; both machines played notes 0 to 4 in order from their own streams.
+- Each new fault run alone as a host and guest pair: `backwards` host **FAIL** (played notes 7, 6, 5, 4, 3); `mute` guest **FAIL** with 5 notes heard and none played; `still` guest **FAIL** with 0 gameplay ticks and no game over seen. Under the old check, `mute` and `still` would have passed: their notes were heard and their game-over frame matched.
+
+**Not verified.** Sound is played by the headless dummy driver: `playing` is true and the stream is the right one, but nobody listened to it. `backwards` is a host fault, so the guest, which plays what it is told, still passes under it.
+
+**Backlog.** Item 795 back to Codex.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 10:59 when written, to Dave, on four ideas for the tests (core and touched checks on each build and all at night, a robot that plays like a person and compares pictures, clearing the checks that are always red, a nightly speed reading on the PC): "I always want to hear solutions when there is a problem. I love innovation. go ahead". Items 812 to 815.

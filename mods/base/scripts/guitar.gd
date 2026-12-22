@@ -22,7 +22,8 @@ extends Node
 ##     Net.shared["guitar"] = {place key: {"holder": peer (0 on its hook), "notes", "last", "line", "listeners": [names]}}
 ##
 ## Made faults (tools/arcade.gd): --guitar-break=deaf (a guest's) hears no note it is told; --guitar-break=stuck never
-## puts it back; --guitar-break=nobody: nobody stops to listen.
+## puts it back; --guitar-break=nobody: nobody stops to listen; --guitar-break=mute (a guest's) is told every note
+## but finds no sound file to play; --guitar-break=backwards plays each key's note from the other end.
 
 const SHARED := "guitar"
 const GROUP := "guitar_places"
@@ -33,6 +34,7 @@ var places: Dictionary = {}       # place key -> {"node", "conf", "xf", "holder"
 var broke := {}
 var held := ""                    # this machine's player holds the guitar of this place key
 var heard_count: Dictionary = {}  # place key -> notes this machine has heard (for checks)
+var played: Dictionary = {}       # place key -> [[note, the stream's instance id]] for each note really playing here (checks)
 var _look := 0.0
 
 
@@ -218,9 +220,31 @@ func heard(k: String, i: int, by: int) -> void:
 func _note(k: String, i: int) -> void:
 	var conf: Dictionary = places[k]["conf"]
 	var s: AudioStreamPlayer3D = places[k]["sound"]
-	s.stream = Mods.sound(Mods.dir_of("base").path_join(str(conf["notes"][i]["sound"])))
+	if broke.has("backwards"):
+		i = (conf["notes"] as Array).size() - 1 - i       # (made fault: the keys play the wrong notes)
+	var file := str(conf["notes"][i]["sound"])
+	if broke.has("mute") and not multiplayer.is_server():
+		file += ".missing"                                 # (made fault: a guest finds no sound to play)
+	s.stream = Mods.sound(Mods.dir_of("base").path_join(file))
 	if s.stream != null:
 		s.play()
+		if s.playing:
+			if not played.has(k):
+				played[k] = []
+			played[k].append([i, s.stream.get_instance_id()])
+
+
+## For checks: did this machine really play notes 0 .. n-1 of place k, in order, each from its own file?
+func played_ok(k: String, n: int) -> bool:
+	if not places.has(k):
+		return false
+	var want: Array = []
+	for i in n:
+		var st: AudioStream = Mods.sound(Mods.dir_of("base").path_join(str(places[k]["conf"]["notes"][i]["sound"])))
+		if st == null:
+			return false
+		want.append([i, st.get_instance_id()])
+	return played.get(k, []) == want
 
 
 ## The host: people near enough stop to listen, the same ones for the same guitar.

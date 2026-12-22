@@ -31,7 +31,8 @@ extends Node
 ##                            "over": tick or -1, "score", "best": [[name, score]], "line", "games"}}
 ##
 ## Made faults (tools/arcade.gd): --arcade-break=free takes no coin; --arcade-break=stuck never lets the player
-## walk away; --arcade-break=guest (a guest's) never redraws the screen after the first picture.
+## walk away; --arcade-break=guest (a guest's) never redraws the screen after the first picture; --arcade-break=still
+## (a guest's) holds the screen still while a game runs and draws only its game over.
 
 const SHARED := "arcade"
 const GROUP := "arcade_places"
@@ -532,6 +533,8 @@ func _draw(k: String) -> void:
 	var key := JSON.stringify([s, rec.get("line", ""), rec.get("best", []), rec.get("player", 0)])
 	if key == str(pl["drawn"]):
 		return
+	if broke.has("still") and not multiplayer.is_server() and int(rec.get("player", 0)) != 0 and not bool(s["over"]):
+		return                         # (made fault: the guest's screen stands still until the game is over)
 	var first := str(pl["drawn"]) == "-"
 	pl["drawn"] = key
 	(pl["voice"] as Label3D).text = str(rec.get("line", ""))

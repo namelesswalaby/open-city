@@ -17,7 +17,10 @@ extends Node
 ##     godot --headless --path . tools/arcade.tscn -- --host --arcade-check  (and: tools/arcade.tscn -- --join=127.0.0.1 --arcade-check)
 ## Ends with ARCADE: PASS or FAIL (ARCADE guest: for the guest). Made faults: --arcade-break=free (A2 fails),
 ## --arcade-break=stuck (A4 fails), --guitar-break=stuck (G3 fails), --guitar-break=nobody (G2 fails),
-## --arcade-break=guest and --guitar-break=deaf on the guest (the guest fails).
+## --arcade-break=guest, --arcade-break=still, --guitar-break=deaf and --guitar-break=mute on the guest (the guest
+## fails), --guitar-break=backwards (G2 fails). The guest counts only distinct, advancing gameplay ticks drawn as the
+## record says, and a game over only after its game was seen running; each machine compares the streams it really
+## started playing with the five notes' own files, in order.
 
 const PLACE := preload("res://tools/arcade_place.tscn")
 const SHARED_AT := "arcade_check_at"
@@ -283,8 +286,9 @@ func host() -> void:
 		await _wait(0.25)
 	await _wait(0.5)
 	var listening := people.filter(func(p): return is_instance_valid(p) and float(p.get("watching")) > 0.0).size()
-	_say(int(_grec(gk).get("notes", 0)) == 5 and int(gtr.heard_count.get(gk, 0)) == 5,
-		"G2 keys 1 to 5: %d notes on the record, %d heard here, the last %d" % [int(_grec(gk).get("notes", 0)), int(gtr.heard_count.get(gk, 0)), int(_grec(gk).get("last", -1))])
+	_say(int(_grec(gk).get("notes", 0)) == 5 and int(gtr.heard_count.get(gk, 0)) == 5 and gtr.played_ok(gk, 5),
+		"G2 keys 1 to 5: %d notes on the record, %d heard here, the last %d; really played here: %s (the five notes in order: %s)" % [
+			int(_grec(gk).get("notes", 0)), int(gtr.heard_count.get(gk, 0)), int(_grec(gk).get("last", -1)), gtr.played.get(gk, []), gtr.played_ok(gk, 5)])
 	_say(listening >= 1 and listening < people.size() + 1 and (_grec(gk).get("listeners", []) as Array).size() == listening,
 		"G2 %d of %d people stopped to listen: '%s' (each: %s)" % [listening, people.size(), _grec(gk).get("line", ""),
 			people.map(func(p): return "gone" if not is_instance_valid(p) else "%.1f m watch %.1f scared %.1f angry %.1f" % [
@@ -333,7 +337,8 @@ func guest() -> void:
 	aside.y = main.city.stand_on(aside) + 0.2
 	me.teleport(aside)
 	var bad := 0
-	var same := 0
+	var same := 0                   # distinct gameplay ticks seen drawn as the record says, each later than the last
+	var ticks := {}                 # seed -> the last gameplay tick seen drawn right
 	var over_seen := false
 	var best_seen := false
 	var held_seen := false
@@ -354,9 +359,17 @@ func guest() -> void:
 			if arc.shown_sig(k) != arc.sig_of(k, s):
 				bad += 1
 				print("ARCADE guest FAIL: the screen at tick %d is not the record's picture" % int(s["tick"]))
-			elif int(s["tick"]) > 0:
-				same += 1
-			over_seen = over_seen or bool(s["over"])
+				continue
+			var sd := int(s["seed"])
+			if not bool(s["over"]):
+				if int(s["tick"]) > int(ticks.get(sd, -1)):
+					ticks[sd] = int(s["tick"])
+					same += 1
+				elif int(s["tick"]) < int(ticks.get(sd, -1)):
+					bad += 1
+					print("ARCADE guest FAIL: the screen went back from tick %d to %d" % [int(ticks[sd]), int(s["tick"])])
+			elif int(ticks.get(sd, -1)) >= 5:
+				over_seen = true          # a game over counts only after the game was seen running to it
 			var best: Array = rec.get("best", [])
 			if not best.is_empty():
 				best_seen = best_seen or str(pl["best"].text).contains("%s  %d" % [str(best[0][0]), int(best[0][1])])
@@ -373,7 +386,8 @@ func guest() -> void:
 	await _wait(1.0)
 	var notes := int(_grec(gk).get("notes", -1))
 	var heard := int(gtr.heard_count.get(gk, 0))
-	var ok := bad == 0 and same >= 10 and over_seen and best_seen and held_seen and notes == 5 and heard == notes
-	print("ARCADE guest: %s (screens the same as the record %d times, %d not; game over seen %s, high score seen %s; the guitar held seen %s, notes %d heard %d)" % [
-		"PASS" if ok else "FAIL", same, bad, over_seen, best_seen, held_seen, notes, heard])
+	var sounded: bool = gtr.played_ok(gk, 5)
+	var ok := bad == 0 and same >= 10 and over_seen and best_seen and held_seen and notes == 5 and heard == notes and sounded
+	print("ARCADE guest: %s (gameplay ticks drawn as the record says %d, %d not; game over seen after its game %s, high score seen %s; the guitar held seen %s, notes %d heard %d, really played %s: %s)" % [
+		"PASS" if ok else "FAIL", same, bad, over_seen, best_seen, held_seen, notes, heard, sounded, gtr.played.get(gk, [])])
 	get_tree().quit(0 if ok else 1)
