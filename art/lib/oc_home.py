@@ -103,11 +103,15 @@ class Home(Build):
             if n.x * want[0] - n.y * want[2] < 0:
                 f.normal_flip()
             f.material_index = part._slot(mat)
+        self._dress(bm, part)
         bmesh.ops.triangulate(bm, faces=bm.faces[:])
         bm.to_mesh(part.mesh)
         bm.free()
         part.mesh.update()
         return part
+
+    def _dress(self, bm, part):
+        """Nothing here: oc_painted.py lays the painted image on at this point."""
 
     def stick(self, a, b, w, h, role, solid=False):
         self.beam(a, b, w, h, self.mat(role), solid=solid)
