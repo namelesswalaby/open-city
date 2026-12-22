@@ -20,6 +20,7 @@ Files were read where they sit, in memory. Nothing was copied, converted or adde
 | Game | What it really is | Opened? |
 |---|---|---|
 | San Andreas | The original PC game, re-issued by its publisher (program built 2019). **Not** the mobile port; no mobile port was found on the PC. | Yes, in full |
+| Bully: Scholarship Edition | The PC version, installed new on 2026-12-22 | Yes: the town, its images, people, cars and light settings |
 | San Andreas, Definitive Edition | The 2021 remake, in Unreal Engine 4 | Partly: 16 of the 35 buildings compared below |
 | GTA III | The original PC game | Yes, in full |
 | GTA IV | The Complete Edition | Models locked. The plain lists and tables were read; some lists are in locked files, so counts are low. |
@@ -206,6 +207,37 @@ Published sources: [GamingBolt](https://gamingbolt.com/grand-theft-auto-san-andr
 
 508 buildings: 135 / 476 / 1,677 triangles, 9 images, mostly 64 and 128 square, 22 pixels a metre. One set of baked light, no night set. Far versions about 31 triangles, seen to 600 to 2,000 m. San Andreas added little shape in three years. It added detail in its images and a second set of light.
 
+## Bully: a small town, up close
+
+The nearest thing here to Oxgate: one school, a shopping street, a rich quarter, a works quarter and a junkyard, all walked rather than driven. Its units are meters (its people stand 1.87 m tall), so the numbers compare directly.
+
+**Its models are pieces of a block, not single buildings.** So these are not "triangles a building".
+
+| Quarter | Pieces over 4 m tall | Triangles, middle piece | Images on it | Pixels a meter | Seen from |
+|---|---|---|---|---|---|
+| Shopping street | 81 | 738 | 11 | 103 | 100 m |
+| Rich quarter | 87 | 935 | 9 | 81 | 110 m |
+| School | 84 | 656 | 4 or 5 | 103 | 90 m |
+| Works | 107 | 595 | 5 | 92 | 90 m |
+
+**What it teaches:**
+
+- **Detail is its own layer.** Many blocks are a plain base piece plus separate detail pieces. 60 of the 160 detail pieces checked sit inside a base, and for 54 of those the base is seen farther: 150 m against 80 m in the middle. The block loses its trim first, and its shape last.
+- **Only 8 far pieces for the whole town**, seen from 250 to 400 m. Each covers 190 to 370 m of town or cliff.
+- **Paint is about three times finer than San Andreas**, near 100 pixels a meter against 33. The images are still small: 256x256 is the commonest, and the middle one is 22 kB. They repeat every 2 to 3 m.
+- **Nearly every color image has a bump image**, and about half have a shine image.
+- **Wear is loose patches laid on top.** Cracks, repairs, tire tracks, drains and litter come from about ten small images, and cost **about 1.4%** of the triangles in these quarters. Cracks and repairs alone cover about 8,600 square meters.
+- **Signs are 0.1% of the triangles**: 508 triangles across 35 images. This counts images named as signs, so letters built as shapes would be missed.
+- **Shade is painted into every piece.** Darkest tenth 0.21, middle 0.50, brightest 0.97.
+- **Night is extra pieces on a clock.** Glow and light pieces appear at dusk, about 5 or 6 in the evening, and go at 7 in the morning.
+- **Haze starts at the lens.** Every weather stops at 400 m, and its haze is set to begin 80 to 280 m behind the camera, so even near things carry a little.
+- **Winter is a second set of images on the same models.** All 46 ground images change, but only 28 of 61 on the shops and 20 of 63 in the rich quarter. Walls mostly stay. Spring changes one or two.
+- **Curbs rise 14 cm** in the middle, on a 256x128 image drawn very fine.
+- **Very few people.** The town's table asks for 7 at once by day, 4 in the evening and 2 after curfew. It feels busier because each has something to do. [I]
+- People are about 1,600 triangles, and cars 1,900 to 3,500.
+
+**For Oxgate:** build a plain block and a separate detail piece that drops out at about 80 m, then lay the wear on top as loose patches. That is cheaper than fine geometry, and it is what our painters' wear row above is asking for.
+
 ## GTA IV: how blocks fold up
 
 - **Three steps.** The near piece shows to about 100 m (building-sized ones 50 / 100 / 210). The far piece shows to 550 or 700 m. Then one piece stands for many, to 3,000 m.
@@ -302,11 +334,13 @@ Compared with MODELLING.md at 702a76676. Its closed-building and far rows were a
 6. **Merge far buildings by map square**, about 230 m, from the far versions only, starting past about 550 m.
 7. **Crosswalks in the ground surface**, never a layer above it.
 8. **People and cars from a table**, by kind of area and hour. Small town: about 10 to 20 people and 10 to 15 cars. [I]
+9. **Wear as loose patches**: about ten small see-through images (cracks, repairs, tire tracks, drains, litter), laid over roads and walls. Bully spends about 1.4% of its triangles on it. Untested in our game.
 
 ## Not checked
 
 - Nothing here was tried in our game. No frame was timed.
 - Draws in one frame of San Andreas, GTA III, GTA IV or New Vegas. The counts above are what is there, not what a camera sees.
+- Bully's scripts, which may add people beyond its table, and its traffic, which its table sets to zero.
 - One street in both GTA V editions. It needs Legacy installed, or the same corner recorded in both.
 - Curb ramp sizes in GTA IV and V, by number.
 - Far land and trees in both Red Deads.
