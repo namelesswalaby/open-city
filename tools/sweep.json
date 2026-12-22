@@ -39,7 +39,7 @@
     {"name": "plan_wend", "cmd": ["python3", "tools/plan_oxgate_wend.py"], "pass": "^PLAN_WEND: PASS", "secs": 60, "break": ["--break=low_bridge"]},
     {"name": "check_wake", "cmd": ["python3", "tools/check_wake.py"], "pass": "^CHECK_WAKE: PASS", "secs": 30, "break": ["--break"]},
     {"name": "borg", "cmd": ["python3", "tools/check_borg.py"], "pass": "^BORG: PASS", "secs": 30, "lane": "PC", "break": ["--break"]},
-    {"name": "oxgate_strip", "cmd": ["python3", "tools/region_oxgate_strip.py"], "pass": "^OXGATE_STRIP: PASS \\(country_south_west", "fail": "OXGATE_STRIP: FAIL|Traceback", "secs": 60, "lane": "PC", "break": ["--break=median", "--break=forecourt", "--break=bounds", "--break=empty"]},
+    {"name": "oxgate_strip", "cmd": ["python3", "tools/region_oxgate_strip.py"], "pass": "^OXGATE_STRIP: PASS \\(country_south_west", "fail": "OXGATE_STRIP: FAIL|Traceback", "secs": 60, "lane": "PC", "break": ["--break=median", "--break=forecourt", "--break=bounds", "--break=empty", "--break=river", "--break=river_near"]},
     {"name": "city_name","cmd":["python3", "tools/check_city_name.py"], "pass": "^CITY_NAME: PASS", "secs": 30, "break": ["--break"]},
     {"name": "lag_report_py", "cmd": ["python3", "tools/lag_report.py", "--self-test"], "pass": "^LAG_REPORT: PASS", "secs": 30, "break_env": {"OC_LAG_REPORT_BREAK": "1"}},
     {"name": "play_pass", "cmd": ["python3", "tools/play_pass.py", "--self-test"], "pass": "^PLAY_PASS: PASS", "secs": 60, "lane": "PC", "break": ["--break"]},

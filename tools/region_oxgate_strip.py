@@ -4,7 +4,7 @@ detail drawing 6; tools/plan_oxgate_crossroads.py).
 
     python3 tools/region_oxgate_strip.py                  checks the stretch (OXGATE_STRIP: PASS / FAIL)
     python3 tools/region_oxgate_strip.py --json           prints the stretch as region.json would hold it
-    python3 tools/region_oxgate_strip.py --break=median|forecourt|bounds|empty   a made fault, which must FAIL
+    python3 tools/region_oxgate_strip.py --break=median|forecourt|bounds|empty|river|river_near   a made fault, which must FAIL
 
 Today col_-4_2 (x -6450) is two lanes from end to end. The signed-off drawing makes it four 3.5 m lanes with a
 5 m raised median from Station Street (z 7650) to the mall's drive (z 8250), signals at Station Street, Main
@@ -114,12 +114,32 @@ def seg_dist(p, a, b):
     return math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dz)
 
 
+def seg_cross(a, b, c, d):
+    """Whether segments ab and cd meet (touching counts)."""
+    def side(p, q, r):
+        v = (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])
+        return 0 if abs(v) < 1e-9 else (1 if v > 0 else -1)
+    s1, s2, s3, s4 = side(a, b, c), side(a, b, d), side(c, d, a), side(c, d, b)
+    if s1 * s2 < 0 and s3 * s4 < 0:
+        return True
+    return (s1 == 0 and seg_dist(c, a, b) < 1e-9) or (s2 == 0 and seg_dist(d, a, b) < 1e-9) \
+        or (s3 == 0 and seg_dist(a, c, d) < 1e-9) or (s4 == 0 and seg_dist(b, c, d) < 1e-9)
+
+
 def seg_seg(a, b, c, d):
+    """The least distance between segments ab and cd: 0 where they cross (Codex row 287: the endpoints alone
+    missed a river running straight across the road)."""
+    if seg_cross(a, b, c, d):
+        return 0.0
     return min(seg_dist(a, c, d), seg_dist(b, c, d), seg_dist(c, a, b), seg_dist(d, a, b))
 
 
 def check(brk=None):
     m = json.load(open(MAP, encoding="utf-8"))
+    if brk in ("river", "river_near"):                      # a made 60 m river across the road (Codex row 287),
+        zr = 7800.0 if brk == "river" else 7750.0           # and the same one at z 7750, which must also FAIL
+        m.setdefault("rivers", []).append({"name": "made_river_" + brk, "width": 60.0,
+                                           "run": [[-6550.0, zr], [-6350.0, zr]]})
     cfg = json.load(open(S.SECTIONS, encoding="utf-8"))
     secs = S.Sections(cfg, m)
     st = strip(brk)
@@ -184,11 +204,11 @@ def check(brk=None):
         for r in m.get(kind, []):
             half = float(r.get("width", 10.0)) / 2
             d = min((seg_seg(p, q, c, e) for p, q in zip(run, run[1:]) for c, e in zip(r["run"], r["run"][1:])), default=-1.0)
-            near.append((r.get("name", kind), round(d - half - paved, 1)))
+            near.append((r.get("name", kind), d - half - paved))
     for wa in m.get("waters", []):
         d = min((seg_seg(p, q, [(c[0] - 0.5) * 100, (c[1] - 0.5) * 100], [(c[0] + 0.5) * 100, (c[1] + 0.5) * 100])
                  for p, q in zip(run, run[1:]) for c in wa["cells"]), default=-1.0)
-        near.append((wa.get("name", "water"), round(d - paved, 1)))
+        near.append((wa.get("name", "water"), d - paved))
     closest = min(near, key=lambda t: t[1]) if near else ("none", -1.0)
     res("clear of the river", run and near and closest[1] >= CLEAR, "nearest water %s, %.0f m from the paving" % closest)
     print("OXGATE_STRIP: %s (%s, x %d, z %d to %d)" % ("PASS" if ok else "FAIL", SECTION, X, Z0, Z1))

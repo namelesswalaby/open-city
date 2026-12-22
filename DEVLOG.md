@@ -78062,6 +78062,33 @@ Gully's only. **Version.** 0.1.761
 - The section order is for Gemini to slice: `oxgate`, `country_south_west` (most of the work, to be split), `inside_ring`, `ring`, `east_west`, `west`.
 - walaby's sign-off is owed before any of it is built.
 
+## Iteration 775 (2026-12-21 19:43): Oxgate's strip check sees a river that crosses the road, not only its ends (item 776, run 2)
+*Written by Claudia, on the Mac.*
+
+Codex row 287 on Iteration 771: `seg_seg` in `tools/region_oxgate_strip.py` measured only the four endpoints of two
+segments, so a 60 m wide river from (-6550, 7800) to (-6350, 7800), straight across the road between two of its
+points, passed as "10 m clear". The map is the PC's lane; this stays the lane exception of item 776 (Gemini rows 278, 280).
+
+**What changed.**
+- `seg_cross` tests whether two segments meet first; `seg_seg` returns 0 when they do, and the endpoint distances otherwise.
+- The water distances are compared before rounding (the rounding was in the list the verdict read); the line shows whole metres only.
+- Two made faults, `--break=river` (the river above, at z 7800, between the run's points) and `--break=river_near`
+  (the same at z 7750, on a point), both added to `oxgate_strip`'s breaks in `tools/sweep.json`.
+
+**Verified.**
+- The old case failing for the intended reason: with the crossing test switched off (a throwaway copy), `--break=river`
+  printed `pass ... 10 m from the paving` and `OXGATE_STRIP: PASS`; with it, `FAIL ... -40 m` and `OXGATE_STRIP: FAIL`.
+  `--break=river_near` fails both ways.
+- `python3 tools/check.py oxgate_strip load`: `OXGATE_STRIP: PASS (country_south_west, x -6450, z 7650 to 8250)`, nearest
+  real water 4721 m; `LOAD: PASS`, `fixed=311`, roaming in range, exit 0.
+- `--break=median`, `forecourt`, `bounds`, `empty`, `river`, `river_near`: each prints `OXGATE_STRIP: FAIL`.
+- `python3 tools/plan_oxgate_crossroads.py`: `PLAN_CROSSROADS: PASS`.
+
+**Not verified.** Nothing is wired into `tools/make_region.py` and `region.json` is not regenerated, as the item says.
+No game file changed, so the version stays 0.1.761.
+
+**Backlog.** Item 776 awaits Codex's verification and Gemini's acceptance; the combined integration with 777 follows on Gemini's word.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-21 18:58 (his row 273 in the New Crucible), **Oxgate comes first, on every machine.** "marketing is developing material based on oxgate so that needs to be 100% of the development focus right now.  we will break away people to work on essential systems as needed.  full steam ahead on oxgate, open all heads on all machines." At 19:00 (row 275): "there were big map changes for the area discussed last night, were are we at on implementation?" The answer (row 278): none of it is built. The river past downtown, its bridges, two railroads and a union station are in the drawing he agreed on 2026-12-14 (`docs/towns/oxgate.md`); the island channel and the direct railway to Port Accord are his proposal of 2026-12-20, in NOW.md under Waiting. A drawing of both over today's map is proposed next. Which holds this lifts is Gemini's to rule.
