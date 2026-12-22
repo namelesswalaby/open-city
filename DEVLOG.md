@@ -79224,7 +79224,7 @@ walaby asked for Oxgate as a vertical slice and, twelve hours later, still had n
 
 **Backlog**
 
-- walaby's yes or no to the page. Then piece 1.
+- Corrected after walaby asked whether this was a complete plan: it is a layout and a build order, not one he should sign yet. The page lists what is missing, the slice's detail first.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
@@ -80336,7 +80336,7 @@ walaby asked for Oxgate as a vertical slice and, twelve hours later, still had n
 ## Questions for walaby
 
 - **2026-12-21 21:20, Oxgate's corner of Main and the highway** (Windows 632, `docs/towns/oxgate_design.md`): which one? (A) finish the street as it is; (B) four lanes and a shared turning lane; (C) the raised middle signed off on 2026-12-14. Recommendation: (B), for feel; the road manual would choose (C). Default if nothing is said: none is built, the map stays held. **Partly answered 2026-12-21**: no raised middle on the main thoroughfares, so (C) is out. Still asked: (B), and College Avenue as the boulevard (Windows 633). Default if nothing is said: neither is built. **Withdrawn 2026-12-21 21:36**: walaby stopped the redesign until it is settled where everything is; nothing here waits for his answer.
-- **2026-12-22 00:00, Oxgate's development plan** (Windows 643, `docs/towns/oxgate_master_plan.md`): is this the town to build? One yes covers the page: the river round the outside of the town and 100 m further west for the park, two parks and two schools moved, one railway to Port Accord, College Avenue as the boulevard, and the build order with the strip, Main Street and the river at Main first. Recommended: yes. If he says nothing, nothing is dug.
+- **2026-12-22, Oxgate's layout and build order** (Windows 643, `docs/towns/oxgate_master_plan.md`): not ready for his yes. It is a layout, not a complete development plan; the page lists what is missing. Asked of him: whether Claude draws the slice (the strip, Main Street, the river at Main) in full detail next. If he says nothing, nothing is dug.
 
 - **2026-12-19, Damhead (685).** Terrain work approved. How should the existing dam meet The Branches? Hold the architectural connection for Gemini’s study and walaby’s decision. [Water and access](docs/damhead_reservoir.md).
 

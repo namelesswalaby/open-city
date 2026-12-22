@@ -1,6 +1,8 @@
-# Oxgate: the development plan
+# Oxgate: the layout and build order
 
-**Waiting for walaby's yes. Nothing on this page is dug or built until he says so.** One yes covers the whole page; then every machine works down the build order with no more rounds.
+**Not a complete development plan, and not ready to sign off** (walaby asked, 2026-12-22, whether it was one; it is not). It settles where things go and which piece comes first. Nothing on it is dug or built until he says so.
+
+**Still missing before anyone could build from it**: the slice street by street (doors, heights, what each shop is, which you can enter, lamps, trees, parking); the river at Main in cross-section, with heights; who is there and what they do; what has to be made, by whom, and what it costs to draw; the size of each piece; and every district listed at the end as never drawn.
 
 ![The whole town, with the gorge](../../art/map/oxgate_master_plan.png)
 
