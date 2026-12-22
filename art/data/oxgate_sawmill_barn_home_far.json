@@ -1,0 +1,35 @@
+{
+  "bytes": 66796,
+  "triangles_drawn": 26,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 48,
+  "images": [
+    {
+      "size": [
+        256,
+        256
+      ],
+      "png_bytes": 63086,
+      "video_memory_rgba8_kb": 341,
+      "video_memory_bc1_kb": 43
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "wall": [
+      0.254,
+      0.06,
+      0.037
+    ]
+  },
+  "model": "oxgate_sawmill_barn_home_far",
+  "file": "mods/base/models/oxgate_sawmill_barn_home_far.glb",
+  "blender": "5.3.0",
+  "notes": "What oxgate_sawmill_barn_home is far away: its outline, one surface, a 256 px image taken off the house itself. No solid shape."
+}

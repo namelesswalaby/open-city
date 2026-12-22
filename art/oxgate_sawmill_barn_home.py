@@ -22,15 +22,16 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "lib"))
 sys.dont_write_bytecode = True
-from oc_home_lane import Home, door, win
+from oc_painter_homes import PaintedLane as Home, lane_door as door, lane_win as win, leaf
 
 COLOURS = {
-    "wall": "#8a4536", "wall_b": "#8c7e70", "batten": "#743729", "batten_b": "#776a5e", "trim": "#e7e0ce", "trim_in": "#c9b48e", "stone": "#8e897e", "slab": "#a09d95", "roof": "#6e6f6c", "tin": "#a2a8a6",
+    "wall": "#8a4536", "wall_b": "#8c7e70", "trim": "#e7e0ce", "trim_in": "#c9b48e", "stone": "#8e897e", "slab": "#a09d95", "roof": "#6e6f6c", "tin": "#a2a8a6",
     "roof_rib": "#5e5f5d", "rust": "#96532f", "door_f": "#a7553f", "door_b": "#e0b23c", "door_in": "#6f8a8a", "glass": "#26323a", "plaster": "#e9e4d6", "board": "#a98b62", "board_b": "#97794f", "beam": "#5d4631",
     "floor": "#94714a", "lino": "#8b9a94", "tile": "#c9d6d2", "wood": "#65482f", "wood_b": "#a88257", "cabinet": "#c7703f", "white": "#ecece6", "steel": "#8f979b", "dark": "#26272a", "sofa": "#c0913a",
     "sofa_b": "#58707a", "quilt": "#a4483c", "quilt_b": "#e3d9bd", "rug": "#3f5a5c", "rug_b": "#a3603c", "curtain": "#d8cdb0", "shade": "#f3e3ba", "orange": "#d0662a", "blue": "#3f6f94", "clay": "#b5765a", "plant": "#4f6b45",
 }
-h = Home("oxgate_sawmill_barn_home", COLOURS)
+h = Home("oxgate_sawmill_barn_home", COLOURS, {"wall": ("battens", 0.5), "wall_b": ("battens", 0.5), "roof": "tin", "tin": ("seams", 0.5), "roof_rib": "tin", "stone": "rubble", "slab": "concrete", "plaster": ("room", "paint"),
+         "board": ("room", "board"), "board_b": "planks", "door_f": ("boards", 0.24), "door_in": "wood", "clay": "", "blue": ""}, tint=("wall",), seed=1911, size=1024)
 W, E, N, S = -5.0, 5.0, -7.5, 7.5
 FY, C1, UP = 0.20, 3.25, 3.50
 IW, HX, BZ = -1.5, 1.0, -4.5                                # the rooms behind the workshop; the kitchen's east wall; the washroom's front
@@ -64,25 +65,19 @@ east_up = [win(4.4, 1.5, UP + 0.25, UP + 0.9, bars=2, rail=False), win(-3.6, 0.8
 h.shell("x", S, 1, W, E, FY, UP, "wall", "board", front); h.shell("x", N, -1, W, E, FY, UP, "wall_b", [(W, HX, "plaster"), (HX, E, "plaster")], back)
 for face, out, a, b, up, wh in ((W, -1, west, west_up, 4.6, "wall"), (E, 1, east, east_up, 4.9, "wall_b")):
     h.shell("z", face, out, N + 0.22, S - 0.22, FY, UP, wh, [(N, IW, "plaster"), (IW, S, "board")], a); h.shell("z", face, out, N + 0.22, S - 0.22, UP, up, wh, [(N, IW, "plaster"), (IW, S, "board")], b)
-    h.uprights("z", face, out, N, S, FY, lambda u, up=up: up - 0.03, a + b, "batten" if wh == "wall" else "batten_b", step=0.5)
 h.peak("x", S, 1, W, E, 0, 0, 0.6, 8.7, UP, "wall", "board", gf, prof=PROF); h.peak("x", N, -1, W, E, 0, 0, 0.6, 8.7, UP, "wall_b", "plaster", gb, prof=PROF)
-h.uprights("x", S, 1, W, E, FY, lambda u: top(u) - 0.05, front + gf, "batten", step=0.5); h.uprights("x", N, -1, W, E, FY, lambda u: top(u) - 0.05, back + gb, "batten_b", step=0.5)
 for x, sx in ((W, -1), (E, 1)):
     for z, sz in ((N, -1), (S, 1)):
         h.corner(x, z, sx, sz, FY, 4.6 if sx < 0 else 4.9, "trim", 0.16)
 for x, y, w_, hgt in ((4.2, 3.7, 0.9, 1.6), (2.05, 1.6, 0.45, 2.4)):       # boards put in later and not painted
-    h.box((x, y, S + 0.012), (w_, hgt, 0.02), h.m["wall_b"])
+    h.decal("x", x - w_ / 2, x + w_ / 2, y - hgt / 2, y + hgt / 2, S, 1, "wall_b", 0.01)
 h.box((0, UP - 0.12, S + 0.03), (E - W, 0.2, 0.06), h.m["trim"])
 # the big door, slid west along its rail, one corner patched in tin
 h.box((-1.0, 3.12, S + 0.14), (5.6, 0.1, 0.1), h.m["dark"])
 h.deck(-4.25, S + 0.1, -1.42, S + 0.18, FY + 0.05, 3.05, "door_f")
-for a, b_ in (((-4.2, FY + 0.15), (-1.47, 1.55)), ((-1.47, FY + 0.15), (-4.2, 1.55))):
-    h.beam((a[0], a[1], S + 0.2), (b_[0], b_[1], S + 0.2), 0.04, 0.16, h.m["trim"])
-for y in (FY + 0.13, 1.62, 2.97):
-    h.box((-2.835, y, S + 0.2), (2.83, 0.16, 0.05), h.m["trim"])
-for x in (-4.17, -1.5):
-    h.box((x, (FY + 3.05) / 2 + 0.02, S + 0.2), (0.16, 2.8, 0.05), h.m["trim"])
-h.box((-1.9, 2.4, S + 0.235), (0.75, 0.9, 0.02), h.m["tin"])
+slide = h.pic(2.83, 2.8, lambda r: leaf(r, h.colours["door_f"], "barn"), "slide", density=46)      # its boards and braces, a corner patched in tin
+h.decal("x", -4.25, -1.42, FY + 0.05, 3.05, S + 0.18, 1, slide, 0.006)
+h.decal("x", -2.27, -1.53, 1.95, 2.85, S + 0.18, 1, "tin", 0.02)
 h.slab([(-1.6, S), (1.6, S), (1.6, S + 1.6), (-1.6, S + 1.6)], 0, 0, h.m["slab"], solid=True, bottom_y=[-0.4] * 4, top_y=[FY, FY, 0.0, 0.0])
 h.deck(W - 1.1, -5.3, W, -3.7, -0.4, FY - 0.03, "stone"); h.plane((W - 1.3, 2.6), (W, 3.05), -5.5, -3.5, "z", 0.06, "tin", True, "wood")
 for z in (-5.3, -3.7):
@@ -101,11 +96,11 @@ for (a, ya), (b_, yb) in zip(PROF, PROF[1:]):              # boards under the ti
     d2 = 0.2 if b_ == E else 0.0
     sl = (yb - ya) / (b_ - a)
     h.plane((a + d, ya + sl * d - 0.02), (b_ - d2, yb - sl * d2 - 0.02), N + 0.2, S - 0.2, "z", 0.018, "board_b", False)
-for k in range(17):
-    z = R0 + 0.3 + k * 0.98
-    old = "rust" if k in (1, 2, 6, 7, 12) else "roof_rib"
-    h.beam((W - 0.11, 4.6 - w1 * 0.11 + 0.16, z), (PROF[1][0], PROF[1][1] + 0.16, z), 0.05, 0.04, h.m[old]); h.beam((PROF[1][0], PROF[1][1] + 0.16, z), (0.6, 8.86, z), 0.05, 0.04, h.m[old])
-    h.beam((E + o - 0.02, 4.9 - e1 * o + 0.16, z), (0.6, 8.86, z), 0.05, 0.04, h.m["steel"])
+for z, w_, a, b_ in ((-6.2, 1.1, 0.1, 0.9), (-1.6, 1.7, 0.25, 1.0), (3.9, 1.0, 0.0, 0.7)):      # sheets on the old side gone to rust
+    p, q = PROF[1], PROF[2]
+    x0, x1 = p[0] + (q[0] - p[0]) * a, p[0] + (q[0] - p[0]) * b_
+    y = lambda x: p[1] + (q[1] - p[1]) * (x - p[0]) / (q[0] - p[0]) + 0.155
+    h.quad([(x0, y(x0), z), (x1, y(x1), z), (x1, y(x1), z + w_), (x0, y(x0), z + w_)], "rust", (0, 1, 0))
 for z in (1.6, 4.4):
     for m, wd, th in (("trim", 1.3, 0.05), ("glass", 1.1, 0.08)):
         x0, x1 = 2.0 if m == "trim" else 2.1, 3.7 if m == "trim" else 3.6
@@ -179,9 +174,7 @@ def tall(along, at, a, b, doors, near, far):
         for z0, z1, m in ((at - 0.06, at, near), (at, at + 0.06, far)):
             h.slab([(u0, z0), (u1, z0), (u1, z1), (u0, z1)], 0, 0, h.m[m], solid=True, bottom_y=[y0] * 4, top_y=[top(u0) - 0.03, top(u1) - 0.03, top(u1) - 0.03, top(u0) - 0.03])
     for d in doors:
-        for s in (-1, 1):
-            h.put("x", d[0] + s * (d[1] / 2 + 0.03), UP + 1.06, at, 0.07, 2.12, 0.17, "trim_in")
-        h.put("x", d[0], UP + 2.15, at, d[1] + 0.13, 0.08, 0.17, "trim_in")
+        h._frame("x", d[0], d[1], UP, UP + 2.12, ((at + 0.06, 1), (at - 0.06, -1)), "trim_in")
         if len(d) > 2:
             h.leaf("x", d[0] + d[3] * (d[1] / 2 - 0.02), at + d[4] * 0.06, d[4], -d[3], d[1] - 0.05, UP, 2.09, d[2])
 
@@ -206,6 +199,8 @@ h.lamp(-3.4, -7.0); h.room("bedroom 1", -1.4, -3.6)
 # bathroom: the bath under the long slope
 h.bath(E - 0.65, -5.9, "w", 1.6); h.toilet(1.06, -6.6, "e"); h.basin(2.0, N + 0.22, "s"); h.rug(2.4, -6.4, 3.4, -5.4, "blue"); h.box((1.25, UP + 0.3, BZ - 0.4), (0.3, 0.6, 0.3), h.m["clay"]); h.room("bathroom", 2.6, -5.8)
 
+h.start = (2.0, 14.0)
+h.eyes = [(-3.0, 1.7, 17.0, 0.5, 3.6, 5.0), (12, 1.7, -13, 0, 3.6, -2), (4.0, 1.8, 6.6, -3.4, 1.2, -0.6), (-3.8, 1.8, -1.9, -1.0, 1.2, -7.0), (-3.6, 5.2, 6.8, 2.0, 4.6, 0.0), (0.4, 5.2, -2.2, -3.0, 4.4, -7.0), (1.4, 5.2, -5.0, 4.4, 4.3, -6.8), (2.4, 1.9, 0.6, 4.4, 2.4, -2.0)]
 h.done("Sawmill Lane 6, the barn someone moved into: 10 x 15 m of rooms on two floors (13 x 18.2 m with the overhangs, the ramp, the "
        "side step and the steel bird), red and grey boards, a bent slope on the west and a long straight one on the east, a sliding front "
        "door open on the workshop, a wide window over it for the gallery. Every room walkable: workshop, kitchen, stairs' hall, washroom; "
