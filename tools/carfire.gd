@@ -53,6 +53,12 @@ func run(m: Node) -> void:
 		print("CARFIRE (hose only): %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
 		get_tree().quit()
 		return
+	if only == "flame":
+		await _make_stage()
+		await _flame_part()
+		print("CARFIRE (flame only): %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
+		get_tree().quit()
+		return
 	if only == "roof":
 		await _make_stage()
 		await _roof_part()
@@ -259,6 +265,37 @@ func run(m: Node) -> void:
 
 ## Item 606: a car left on its roof catches fire after its "roof" seconds (rules/vehicle_fire.json
 ## roof_secs, a file's burn.roof); one on its wheels beside it does not. Made fault --roof-break: FAIL.
+## Item 641: the flamethrower held on a car for its "ignite" seconds sets it alight (wrecked, fire 1);
+## one short pulse does not, and the flame's sound is one held voice, not a layer a pulse. --flame-break: FAIL.
+func _flame_part() -> void:
+	const ID := "example_weapon:rivet_gun"
+	var def: Dictionary = combat.weapons.get(ID, {})
+	var secs := float(def.get("ignite", 0.0))
+	var held: Node3D = await _car(Vector3(-40, 0, 30))
+	var brief: Node3D = await _car(Vector3(40, 0, 30))
+	var rate := float(def.get("rate", 8.0))
+	for pair in [[brief, 0.3], [held, secs + 0.8]]:
+		var car: Node3D = pair[0]
+		var at: Vector3 = car.global_position + Vector3(0, 0.7, 0)
+		var from: Vector3 = at + Vector3(0, 0, 5)
+		var t := 0.0
+		while t < float(pair[1]) and car.fire == 0:
+			combat.shoot(ID, from, at, 0, [])
+			await _wait(1.0 / rate)
+			t += 1.0 / rate
+	_say(secs > 0.0 and held.fire == 1 and held.wrecked and brief.fire == 0 and not brief.wrecked,
+		"a flame held on a sedan for up to %.1f s (ignite %.1f s) sets it alight (fire %d, wrecked %s); a 0.3 s burst does not (fire %d)" % [secs + 0.8, secs, held.fire, held.wrecked, brief.fire])
+	var voices := 0
+	for n in combat._fx.get_children():
+		if n is AudioStreamPlayer3D:
+			voices += 1
+	_say(voices <= 1, "the flame sounds as one voice, not one a pulse (%d players now)" % voices)
+	for c in [held, brief]:
+		if is_instance_valid(c):
+			c.queue_free()
+	await _wait(0.4)
+
+
 func _roof_part() -> void:
 	var secs := float(Mods.rules.get("base:vehicle_fire", {}).get("roof_secs", 5.0))
 	var flipped: Node3D = await _car(Vector3(-40, 0, -30))

@@ -184,6 +184,7 @@
     {"name": "painted_car", "args": ["--host", "--paintedcar"], "pass": "^PAINTEDCAR: PASS", "fail": "PAINTEDCAR: FAIL|SCRIPT ERROR|SHADER ERROR|Parse Error", "secs": 150, "break": ["--paintmask-break"]},
     {"name": "cardamage", "args": ["--host", "--cardamage"], "pass": "^CARDAMAGE: PASS", "break": ["--rule=base:vehicle_damage=0"]},
     {"name": "carfire", "args": ["--host", "--carfire"], "pass": "^CARFIRE: PASS", "break": ["--rule=base:vehicle_fire=0"]},
+    {"name": "carfire_flame", "args": ["--host", "--carfire=flame"], "pass": "^CARFIRE \\(flame only\\): PASS", "secs": 90, "break": ["--flame-break"]},
     {"name": "carfire_street", "args": ["--host", "--carfire=street"], "pass": "^CARFIRE \\(street only\\): PASS", "secs": 90, "break": ["--carfire-break=pick"]},
     {"name": "crash", "core": true, "args": ["--host", "--crash"], "pass": "^CRASH: PASS", "break": ["--rule=base:vehicle_damage=0", "--rule=base:damage=0"]},
     {"name": "kerbknocks", "args": ["--host", "--kerbknocks"], "pass": "^KERBKNOCKS: PASS", "fail": "ERROR|Parse Error", "secs": 600, "break": ["--crash-any-contact", "--kerbknocks-break=worn"]},

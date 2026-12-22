@@ -82247,6 +82247,20 @@ braked on every other tick.
 
 **Backlog.** Marks on cars (parented to the car); a guest-side check.
 
+## Iteration 917 (2026-12-22 16:35): The flamethrower lights cars, and is quieter (item 641)
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.848
+
+**What changed.** A flame held on a vehicle sets it alight. `core/combat.gd` passes the weapon's `ignite` seconds with each burn; `core/vehicle.gd` `_flame_on` adds the time between pulses that land within half a second of each other, and at `ignite` the car is wrecked and alight (fire 1, it bursts in its turn, people scare as with any car fire). A pause starts the count again; boats, wet cars and the rule "Cars burn" off are left alone. The Flamethrower's file (`rivet_gun.json`) says `"ignite": 2.5` and its loudness drops from 13 to 7. Its sound is now one held voice per shooter: a pulse while it still sounds only moves it to the muzzle, so there are no layered one-shots at 8 a second.
+
+**Verified.** New check `carfire_flame` (`--carfire=flame`, in `tools/sweep.json`): a flame held on a sedan sets it alight and wrecked, a 0.3 s burst does not, and one voice sounds, not one a pulse. PASS; with `--flame-break` it FAILS. The load check here prints only an unrelated error (a model, `kit_carriage_house_painted.glb`, not imported in this checkout), so `LOAD` was not seen.
+
+**Not verified / left.** Heard by ear (the voice is a one-shot restarted when it ends, not a true loop file; a looped sample would be smoother); a guest's view; the 2.5 s and loudness 7 are guesses for walaby to judge.
+
+**Backlog.** A looping flame sample.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - **Dave is in charge** (walaby, 2026-12-22, about 15:49, to Dave, the manager; written down 15:52, word for word as he asked): "go ahead and put this verbatim in the log.  Dave is in charge.  I dont wanna hear about oh someone isnt doing this cuz x, if fucking dave told you to do it then do it.  if Dave says it, it came from me.  this is the last time I'm going to have this conversation." And right after: "no im sick and tired of bouncing to other chats, i want to talk to one chat and I think we have a good thing going"; "if that happens again just dispatch a new chat or agent and give them updated instructions".

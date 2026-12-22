@@ -186,6 +186,7 @@ var _hit_at: Dictionary = {}       # peer id -> when a car last hit them
 var _next_shot: Dictionary = {}    # peer id -> earliest time of their next shot
 var _felt_due: Dictionary = {}     # peer id -> what to tell them they felt this tick: {amount, from (summed, by weight), weight, quiet}
 var _fx: Node3D
+var _flame_voice: Dictionary = {}     # shooter -> the one flamethrower sound playing (item 641)
 # Keep a bounded set of lights in one scenario. Destroying a transient light
 # alongside disappearing geometry can trip the renderer's unpair path.
 const MAX_FLASHES := 12
@@ -1312,6 +1313,7 @@ func shoot(weapon_id: String, from: Vector3, aim: Vector3, by: int = 0, exclude:
 					left -= depth
 			if burning:
 				details["burn"] = true
+				details["ignite"] = float(def.get("ignite", 0.0))
 			if target is RigidBody3D and not target.freeze and not burning:
 				var shove := push * float(how.get("push", 1.0)) * keep
 				if def.has("throw"):                 # no faster than this, whatever it weighs
@@ -1534,8 +1536,16 @@ func _show_shot(weapon_id: String, from: Vector3, ends: PackedVector3Array, by: 
 			_puff(end, float(def.get("puff", 0.10 if gun else 0.16)))
 	var stream: AudioStream = Mods.sound(file_of(def, "sound"))
 	if stream:
+		# One held voice per shooter (item 641): a flame's pulse every eighth of a second does not start a
+		# new layered one-shot; the one sounding follows the muzzle and the next starts when it ends.
+		var held = _flame_voice.get(by) if burning else null
+		if held != null and is_instance_valid(held) and held.playing:
+			held.position = start
+			return
 		var player := AudioStreamPlayer3D.new()
 		player.stream = stream
+		if burning:
+			_flame_voice[by] = player
 		player.position = start
 		player.unit_size = float(def.get("loudness", 14.0))
 		player.max_distance = 250.0

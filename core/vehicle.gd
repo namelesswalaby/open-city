@@ -1437,6 +1437,8 @@ func driver_seen() -> Dictionary:
 ## panels and glass soak up some of it, and a part that takes enough comes off.
 ## Out of health, it is a wreck: the engine is dead for good. Wrecks still lose parts.
 func hurt(amount: float, by: int, info: Dictionary) -> void:
+	if info.get("burn", false) and float(info.get("ignite", 0.0)) > 0.0:
+		_flame_on(float(info["ignite"]), by)
 	if not armour.is_empty():
 		amount *= float(armour.get("blast" if info.get("blast", false) else ("crash" if info.get("crash", false) else "shot"), 1.0))
 		if amount <= 0.0:
@@ -1463,6 +1465,32 @@ func hurt(amount: float, by: int, info: Dictionary) -> void:
 			_warn()
 		wrecked = true
 		Hooks.emit("vehicle_wrecked", {"vehicle": self, "by": by})
+
+
+## Host only (item 641): a flame held on a vehicle sets it alight. Each pulse that lands within half a
+## second of the last adds the time between them; "ignite" seconds of that (the weapon's file) and the
+## vehicle is alight as a wreck is. A pause longer than that starts the count again. Made fault --flame-break.
+static var flame_break := OS.get_cmdline_user_args().has("--flame-break")
+var _flame_for := 0.0
+var _flame_last := 0
+func _flame_on(secs: float, by: int) -> void:
+	if fire != 0 or not burns or flame_break or not boat.is_empty() or _wet > 0.3 or not bool(Rules.get_value("base:vehicle_fire", true)):
+		return
+	var now := Time.get_ticks_msec()
+	var gap := float(now - _flame_last) / 1000.0
+	_flame_for = _flame_for + gap if _flame_last > 0 and gap <= 0.5 else 0.0
+	_flame_last = now
+	if _flame_for < secs:
+		return
+	_flame_for = 0.0
+	fire = 1
+	_burn_left = float(burn.get("time", 6.0))
+	_fire_by = by
+	if not wrecked:
+		wrecked = true
+		Hooks.emit("vehicle_wrecked", {"vehicle": self, "by": by})
+	_warn()
+	Hooks.emit("vehicle_flamed", {"vehicle": self, "by": by})
 
 
 ## Host only: it is alight. People who run from danger run ("scare"); everyone else who is
