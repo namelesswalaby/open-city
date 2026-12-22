@@ -250,9 +250,8 @@ class Home(Build):
             self.slab(q, 0, 0, self.mat(mat), solid=solid, bottom_y=bs, top_y=ts)
         skin_in = out * 0.03
         for u0, u1 in zip(cuts, cuts[1:]):
-            hole = next((o for o in holes if o["mid"] - o["w"] / 2 < (u0 + u1) / 2 < o["mid"] + o["w"] / 2), None)
-            spans = [(base, None)] if not hole else [(base, hole["y0"]), (hole["y1"], None)]
-            for y0, y1 in spans:
+            over = sorted([o for o in holes if o["mid"] - o["w"] / 2 < (u0 + u1) / 2 < o["mid"] + o["w"] / 2], key=lambda o: o["y0"])
+            for y0, y1 in zip([base] + [o["y1"] for o in over], [o["y0"] for o in over] + [None]):
                 t0, t1 = (height(u0), height(u1)) if y1 is None else (y1, y1)
                 if max(t0, t1) - y0 < 0.02:
                     continue
