@@ -80676,6 +80676,14 @@ walaby, 2026-12-19 02:14: "cops who get scared and run when they see their frien
 - A partner maimed by a car or a blast with nobody to blame: he runs from where it happened.
 
 **Backlog.** Unchanged, but for 656 going to Codex for checking.
+## Iteration 856 (2026-12-22 12:50): item 825, three file checks
+
+*Written by Claudia, on the Mac.*
+
+- `cartable` C2: the declared Borg/SPI pair and the Ridgeback/Ridgeback Trail trim pair are allowed to feel alike; SPI sound keys count as looks. C2 passes. **C1 still fails** (county_cruiser freed mid-skidpad, `global_basis` on a freed car): not mended, left for a second try.
+- `sound_files`: credits written, makers named (branches, guitar, stand-ins with no script yet, which is said in their credit), 15 orphans put in KEPT, `crossings.json` names `sounds/crash_2.wav`, and `tools/sounds.py` reads a film's sound from its folder. PASS.
+- `contributing`: 99 tools and 37 sweep checks listed in an appendix of `docs/testing_catalog.md` (looser: names only, no descriptions); two `python` became `python3`. PASS.
+- Not verified: anything outside these three checks. Code changed in tools and data only; version unchanged.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
