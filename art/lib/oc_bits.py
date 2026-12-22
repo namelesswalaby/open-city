@@ -52,3 +52,15 @@ def globe(t, r, x, y, z, rad, high=None, sides=6):
         u0, u1, m = r.mw * i / sides, r.mw * (i + 1) / sides, r.mh / 2
         sh.shape(t, r, [pa, pb, (x, y + high, z)], [(u0, m), (u1, m), ((u0 + u1) / 2, r.mh)], 1.0)
         sh.shape(t, r, [pb, pa, (x, y - high, z)], [(u1, m), (u0, m), ((u0 + u1) / 2, 0)], 0.85)
+
+
+def drop_far(file):
+    """oc_trade always writes a _far; a piece under 150 triangles does not carry one."""
+    import os
+    here = os.path.dirname(os.path.abspath(file))
+    name = os.path.basename(file)[:-3] + "_far"
+    for d, tails in ((os.path.join(here, "data"), ("", ".json", "_lit.json", "_sheet.png", "_sheet.png.import", "_layout.json", "_guide.png")),
+                     (os.path.join(os.path.dirname(here), "mods", "base", "models"), (".glb",))):
+        for tail in tails[1:] if d.endswith("data") else tails:
+            if os.path.exists(os.path.join(d, name + tail)):
+                os.remove(os.path.join(d, name + tail))
