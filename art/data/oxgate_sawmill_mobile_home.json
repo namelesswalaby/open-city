@@ -4,7 +4,7 @@
   "bytes": 499728,
   "blender": "5.3.0",
   "built": "2026-12-22",
-  "build_seconds": 0.22,
+  "build_seconds": 0.2,
   "triangles": 8918,
   "size_m": [
     8.96,
@@ -53,7 +53,7 @@
     "wood",
     "wood_b"
   ],
-  "notes": "Sawmill Lane 4, the mobile home: 5 x 16.5 m of rooms, its narrow end and hitch to the lane (8.4 x 19 m with the deck, its steps and the engine hoist), cream ribbed metal with a turquoise band and one bare patch, tyres on the roof, a home-made deck joining both doors on the east side. Every room walkable: lounge, kitchen, passage, bathroom, two bedrooms. Floor 0.60. Zero in the middle of the walls on the ground, the lane to +z. The big shed is a model of its own.",
+  "notes": "Sawmill Lane 4, the mobile home: 5 x 16.5 m of rooms, its narrow end and hitch to the lane (8.4 x 19 m with the deck, its steps and the engine hoist), cream ribbed metal with a turquoise band and one bare patch, tyres on the roof, a home-made deck joining both doors on the east side. Every room walkable: lounge, kitchen, passage, bathroom, two bedrooms. Floor 0.60. Zero in the middle of the walls on the ground, the lane to +z. The big shed beside it is not part of this model.",
   "markers": [],
   "parts": [
     {

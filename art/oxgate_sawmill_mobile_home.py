@@ -162,5 +162,5 @@ h.box((-0.6, FY + 0.12, -5.1), (0.4, 0.2, 0.28), h.m["red"]); h.room("bedroom 1"
 h.done("Sawmill Lane 4, the mobile home: 5 x 16.5 m of rooms, its narrow end and hitch to the lane (8.4 x 19 m with the deck, its steps "
        "and the engine hoist), cream ribbed metal with a turquoise band and one bare patch, tyres on the roof, a home-made deck joining both "
        "doors on the east side. Every room walkable: lounge, kitchen, passage, bathroom, two bedrooms. Floor 0.60. Zero in the middle of "
-       "the walls on the ground, the lane to +z. The big shed is a model of its own.",
+       "the walls on the ground, the lane to +z. The big shed beside it is not part of this model.",
        shots=(("front", 42, 16), ("back", 222, 16)))
