@@ -253,7 +253,7 @@ def furnish(b, x, a, c, y, s, i, k, d):
         b.chair(out + s * 1.1, c - 1.0, y, "-x" if west else "+x")
     else:
         zd = c - 0.3 if d < (a + c) / 2 else a + 0.3    # the wardrobe, on the side away from the door
-        b.box((x - s * 0.8, y + 0.95, zd), (1.1, 1.9, 0.46), "wood", solid=True, faces={"front": "wardrobe", "back": "wardrobe"})
+        b.box((x - s * 0.8, y + 0.95, zd), (1.1, 1.9, 0.46), "wood", solid=True, faces={"front": "wardrobe", "back": "wardrobe", "top": "none"})
 
 
 def roof_and_grounds(b):

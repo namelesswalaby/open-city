@@ -388,6 +388,16 @@ def screen():
     return picture(1.0, 1.0, f)
 
 
+def vent(c):
+    """A louvred vent in its frame."""
+    def f(r):
+        r.fill(c)
+        r.fill("#1f2426", r.box(0.1, 0.1, 1.2, 1.0))
+        for i in range(7):
+            r.fill(op.mix(c, "#000000", 0.35), r.box(0.1, 0.13 + i * 0.125, 1.2, 0.2 + i * 0.125))
+    return picture(1.3, 1.1, f)
+
+
 def machine(c, word="COLD"):
     """A drinks machine's lit front."""
     def f(r):
@@ -431,7 +441,7 @@ CURTAINS = ("#a4553f", "#5a7487", "#c8a552", "#7d8a5a", "#d9d2bf", "#6f4d63")
 
 def paint_window(r, bars, rails, frame, v, kind):
     """One opening, edge to edge, frame and all. v: which of its painted lives this one is. kind: "room" (a lived-in
-    room), "hall" (a public one: blinds), "shop"."""
+    room), "hall" (a public one: blinds), "shop", "stair" (bare glass)."""
     w, h = r.mw, r.mh
     lit, dark = op.mix(frame, "#ffffff", 0.4), op.mix(frame, "#000000", 0.5)
     r.fill(dark)
@@ -445,7 +455,7 @@ def paint_window(r, bars, rails, frame, v, kind):
         ys = [0.06 + (h - 0.12) * i / ny for i in range(ny + 1)]
     n = v % 7
     full = r.box(0.06, 0.06, w - 0.06, h - 0.06)
-    blind = (0.0, 0.32, 0.0, 0.62, 0.0, 0.18, 0.0)[n] if kind != "shop" else 0.0
+    blind = (0.0, 0.32, 0.0, 0.62, 0.0, 0.18, 0.0)[n] if kind not in ("shop", "stair") else 0.0
     for i in range(nx):
         a = 0.06 + i * (pw + 0.06)
         op.pane(r, a, 0.06, a + pw, h - 0.06, min(0.9, blind + (0.12 if (i + v) % 3 == 0 and blind else 0.0)), seed_x=v * 2.3 + i * 1.7,
@@ -566,6 +576,7 @@ def paints(colours):
     strip("roof", 3.0, lambda x: lambda r: op.tar(r))
     strip("shingle", 2.4, lambda x: lambda r: op.shingles(r, x))
     strip("hedge", 1.0, _hedge)
+    strip("leaves", 1.0, _hedge)
     strip("paving", 1.8, _flagstones)
     strip("lino", 1.5, lambda x: _tiles(x, op.mix(x, "#5f6355", 0.35)))
     strip("tile_floor", 3.0, lambda x: _tiles(x, op.mix(x, "#d9c8a8", 0.5), 0.4))
@@ -595,7 +606,7 @@ class Painted(Hall):
         self.planes, self.flats, self.stops, self.extra = [], [], [], []
         self.window_kind = window
         self.rng = np.random.default_rng(seed)
-        self.steps = True
+        self.steps, self.posts = True, None
 
     def _m(self, r):
         """Any name is a role: paint is found by it when the building is finished."""
@@ -618,7 +629,7 @@ class Painted(Hall):
             if kind == "win":
                 got = self._window(r, bars, rails, k, material, more)
                 outer += got
-                room += [(*g[:4], ("window_in", *g[4][1:4])) for g in got if g[4][0] == "window"]
+                room += [(*g[:4], ("window_in", *g[4][1:])) for g in got if g[4][0] == "window"]
             elif kind in ("shut", "rolled"):
                 what = ("shutter", k["door"]) if kind == "rolled" else ("role", "door_out")
                 n = bars if kind == "shut" else 1
@@ -706,13 +717,18 @@ class Painted(Hall):
             else:
                 rects.append((*r, None))
                 self._reveals(along, at, r, bottom, thick, material)
+        heads = [r[3] for r in rects if r[3] < top - 0.02]                     # one line over all the doors: a long strip above it
+        if heads:
+            h = max(set(heads), key=heads.count)
+            rects = [q for r in rects for q in (((*r[:3], h, r[4]), (r[0], r[1], h, r[3], r[4])) if r[4] is None and r[2] < h - 0.05 and r[3] > h + 0.05 else (r,))]
         for s in (1, -1):
             self.planes.append((along, at + s * thick / 2, s, a, b, bottom, top, material, rects))
         self._caps(along, at, a, b, bottom, top, thick, material)
 
     # --- cheaper furniture, the same solids ----------------------------------------------------
     def table(self, x, z, sx, sz, y, top="wood", leg="iron", high=0.74):
-        self.box((x, y + high - 0.03, z), (sx, 0.06, sz), top)
+        a, b = ("left", "right") if sx >= sz else ("front", "back")            # (its short edges are not drawn)
+        self.box((x, y + high - 0.03, z), (sx, 0.06, sz), top, faces={a: "none", b: "none"})
         for s in (-1, 1):                                                       # each end's legs are one thin panel
             h0, h1 = y, y + high - 0.06
             for t in (-1, 1):
@@ -723,6 +739,18 @@ class Painted(Hall):
                     u, w = z + s * (sz / 2 - 0.12) + t * 0.02, sx * 0.4
                     self.quad([(x - w, h0, u), (x + w, h0, u), (x + w, h1, u), (x - w, h1, u)], leg, (0, 0, t), y)
         self.hit((x, y + high / 2, z), (sx, high, sz))
+
+    def chair(self, x, z, y, facing, seat="wood"):
+        s = 1 if facing[0] == "+" else -1
+        ahead = {"+x": "right", "-x": "left", "+z": "front", "-z": "back"}[facing]      # (the side under the desk is not drawn)
+        self.box((x, y + 0.23, z), (0.42, 0.46, 0.42), seat, faces={ahead: "none"})
+        for t in (1, -1):                                                        # its back is a thin panel
+            if facing[1] == "x":
+                u = x - s * 0.19 + t * 0.015
+                self.quad([(u, y + 0.46, z - 0.21), (u, y + 0.46, z + 0.21), (u, y + 0.87, z + 0.21), (u, y + 0.87, z - 0.21)], seat, (t, 0, 0), y)
+            else:
+                u = z - s * 0.19 + t * 0.015
+                self.quad([(x - 0.21, y + 0.46, u), (x + 0.21, y + 0.46, u), (x + 0.21, y + 0.87, u), (x - 0.21, y + 0.87, u)], seat, (0, 0, t), y)
 
     def shelf(self, x, z, sx, sz, high, y, frame, goods=(), boards=3, front="books"):
         self.box((x, y + high / 2, z), (sx, high, sz), frame, solid=True,
@@ -746,8 +774,12 @@ class Painted(Hall):
             self.quad([a + off[p], b + off[p], b + off[q], a + off[q]], material, off[p] + off[q])
 
     def box(self, c, s, material, solid=False, seen=True, faces=None):
+        if self.posts is not None and s[0] == 0.05 and s[1] == 0.95 and s[2] == 0.05:      # a stair's posts: every other one
+            self.posts += 1
+            if self.posts % 2 == 0:
+                return
         thin = sorted(range(3), key=lambda i: s[i])
-        if seen and not faces and s[thin[1]] <= 0.085 and s[thin[2]] > 0.3:
+        if seen and not faces and s[thin[1]] <= 0.17 and s[thin[2]] > 0.3:
             i = thin[2]
             a, b = list(c), list(c)
             a[i], b[i] = c[i] - s[i] / 2, c[i] + s[i] / 2
@@ -777,7 +809,7 @@ class Painted(Hall):
         if not self.steps:
             return end
         at = (lambda u, y, c: (u, y, c)) if axis == "x" else (lambda u, y, c: (c, y, u))
-        n = max(2, round((y1 - y0) / riser))
+        n = max(2, round((y1 - y0) / max(riser, 0.235)))
         rise = (y1 - y0) / n
         for i in range(n):                                                     # treads and risers between two closed strings
             u0, u1 = start + sign * run * i / n, start + sign * run * (i + 1) / n
@@ -785,13 +817,15 @@ class Painted(Hall):
             self.quad([at(u0, y - rise, lo), at(u0, y - rise, hi), at(u0, y, hi), at(u0, y, lo)], material, at(-sign, 0, 0))
             self.quad([at(u0, y, lo), at(u0, y, hi), at(u1, y, hi), at(u1, y, lo)], material, UP)
         for c, s in ((lo, -1), (hi, 1)):
-            self.quad([at(start, y0 - 0.2, c), at(end, y1 - 0.2, c), at(end, y1 + 0.02, c), at(start, y0 + rise, c)], material, at(0, 0, s))
+            self.quad([at(start, y0 - 0.2, c), at(end, y1 - 0.2, c), at(end, y1, c), at(end - sign * run / n, y1, c), at(start, y0 + rise, c)], material, at(0, 0, s))
         self.quad([at(start, y0 - 0.2, lo), at(start, y0 - 0.2, hi), at(end, y1 - 0.2, hi), at(end, y1 - 0.2, lo)], "ceiling", -UP)
         return end
 
     def dogleg(self, *a, steps=True, **k):
         self.steps = steps
+        self.posts = 0
         out = super().dogleg(*a, **k)
+        self.posts = None
         self.steps = True
         return out
 

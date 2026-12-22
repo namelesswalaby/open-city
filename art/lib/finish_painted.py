@@ -8,6 +8,7 @@ import bmesh
 import bpy
 import numpy as np
 from mathutils import Vector
+from mathutils.bvhtree import BVHTree
 from mathutils.geometry import tessellate_polygon
 
 import oc_build as oc
@@ -242,6 +243,54 @@ def clip(p, axis, lo, hi):
     return p
 
 
+def leaks(b, air, boxes, todo, kept, rays=60000):
+    """Looks about from places a body can be: is there a face that was thrown away and is missed? Prints OC_LEAK for each kind."""
+    def tree(polys):
+        co, tris = [], []
+        for p in polys:
+            m = len(co)
+            co += [Vector(q) for q in p]
+            tris += [tuple(m + i for i in t) for t in tessellate_polygon([[Vector(q) for q in p]])]
+        return BVHTree.FromPolygons(co, tris)
+    # (what the scripts themselves leave out is not a loss)
+    whole = [(p, role) for p, role, foot, what in todo if role not in ("none", "lamp", "door") and not (normal(p)[1] < -0.9 and p[:, 1].max() < 1.2)]
+    at = np.concatenate([np.full(len(p) - 2, i) for i, (p, _) in enumerate(whole)])
+    a, c = tree([p for p, _ in whole]), tree([k[0] for k in kept])
+    rng = np.random.default_rng(3)
+    cells = np.argwhere(air.air)
+    mid = air.lo + (cells + 0.5) * C
+    low = np.zeros(len(mid), bool)
+    for r in b.indoors:
+        low |= (mid[:, 0] > r[0]) & (mid[:, 0] < r[1]) & (mid[:, 2] > r[2]) & (mid[:, 2] < r[3]) & (mid[:, 1] > r[4] + 0.2) & (mid[:, 1] < r[5])
+    out = (~low) & (mid[:, 1] > 0.3) & (mid[:, 1] < 3.0)
+    lost = {}
+    for group, n in ((mid[low], rays), (mid[out], rays // 3)):
+        if not len(group):
+            continue
+        q = group[rng.integers(0, len(group), n)] + rng.uniform(-0.03, 0.03, (n, 3))
+        d = rng.normal(size=(n, 3))
+        d /= np.linalg.norm(d, axis=1)[:, None]
+        for o, e in zip(q, d):
+            hit, no, i, far = a.ray_cast(Vector(o), Vector(e))
+            if hit is None or far < 0.05 or no.dot(Vector(e)) > -0.05:
+                continue
+            near = c.ray_cast(Vector(o), Vector(e), far + 0.06)[0]
+            if near is None:
+                role = whole[int(at[i])][1]
+                lost.setdefault(role, []).append(([round(float(x), 2) for x in hit], [round(float(x), 1) for x in o]))
+    for role, l in sorted(lost.items(), key=lambda t: -len(t[1])):
+        print("OC_LEAK", role, len(l), *l[:3])
+
+
+def bare(boxes, o, u, v, n, w, h):
+    """Is there a place on this narrow face with nothing hard against it?"""
+    x, y = (np.arange(0.015, d, 0.03) if d < 0.45 else np.linspace(0.05, d - 0.05, max(3, int(d / 0.2))) for d in (w, h))
+    q = (o + n * 0.02)[None, None] + u * x[:, None, None] + v * y[None, :, None]
+    q = q.reshape(-1, 1, 3)
+    held = np.all((q > boxes[None, :, (0, 2, 4)]) & (q < boxes[None, :, (1, 3, 5)]), axis=2).any(axis=1)
+    return not held.all()
+
+
 def run(b, notes, middle, shots, zoom):
     faces, solids = gather(b)
     ends = np.concatenate([f[0] for f in faces] + [np.array([[s[0], s[2], s[4]], [s[1], s[3], s[5]]]) for s in b.stops])
@@ -254,6 +303,7 @@ def run(b, notes, middle, shots, zoom):
         else:
             air.shape(s)
     air.flood()
+    boxes = np.array([s[:6] for s in b.stops] + [s[:6] for s in solids if isinstance(s, tuple)], float)
 
     # the walls, cut round the openings that show
     todo = [(p, role, foot, None) for p, role, foot in faces + b.extra]
@@ -296,6 +346,10 @@ def run(b, notes, middle, shots, zoom):
         if w < 0.004 or h < 0.004:
             continue
         m = air.seen(o, u * w, v * h, n)
+        if not m.any() and what is None and min(w, h) < 0.45 and max(w, h) > 0.5:   # a sliver beside a corner: the grid is too coarse for it
+            e, g = (0.12, 0.0) if w < h else (0.0, 0.12)
+            if air.seen(o - u * e - v * g, u * (w + 2 * e), v * (h + 2 * g), n).any() and bare(boxes, o, u, v, n, w, h):
+                m = np.ones((1, 1), bool)
         if not m.any():
             dropped += 1
             continue
@@ -304,11 +358,14 @@ def run(b, notes, middle, shots, zoom):
         flat = len(p) == 4 and w * h - abs(np.dot(sum(np.cross(p[k] - p[0], p[k + 1] - p[0]) for k in (1, 2)), n)) / 2 < 1e-4
         if flat and what is None:                                      # only as much of it as shows
             i0, i1, j0, j1 = i.min() / m.shape[0], (i.max() + 1) / m.shape[0], j.min() / m.shape[1], (j.max() + 1) / m.shape[1]
+            i0, i1, j0, j1 = i0 - 0.12 / w, i1 + 0.12 / w, j0 - 0.12 / h, j1 + 0.12 / h      # (the grid's own coarseness)
             i0, i1, j0, j1 = 0 if i0 * w < 0.3 else i0, 1 if (1 - i1) * w < 0.3 else i1, 0 if j0 * h < 0.3 else j0, 1 if (1 - j1) * h < 0.3 else j1
             p = np.array([o + u * w * x + v * h * y for x, y in ((i0, j0), (i1, j0), (i1, j1), (i0, j1))])
         q = mid + n * 0.12
         inside = any(r[0] < q[0] < r[1] and r[2] < q[2] < r[3] and r[4] < q[1] < r[5] for r in b.indoors)
         kept.append((p, n, u, v, role, foot, what, "inside" if inside and role not in cl.OUTDOORS else "painted"))
+
+    leaks(b, air, boxes, todo, kept)
 
     # what is asked of the sheets
     P = Paints(b)
@@ -321,9 +378,8 @@ def run(b, notes, middle, shots, zoom):
             w, h = np.ptp(p @ u), np.ptp(p @ v)
             sort = what[0]
             if sort in ("window", "window_in"):
-                key = (sort, round(w / 0.3), round(h / 0.3)) + tuple(what[1:4])
-                turn[key] = turn.get(key, -1) + 1
-                asks.append([p, n, u, v, foot, sheet, "glass" if sort == "window" and sheet == "painted" else mat, ("w", key, turn[key], w, h, what), False])
+                key = (sort, round(w / 0.3), round(h / 0.3)) + tuple(what[1:5])
+                asks.append([p, n, u, v, foot, sheet, "glass" if sort == "window" and sheet == "painted" else mat, ("w", key, 0, w, h, what), False])
                 continue
             wall = b.paint[what[1]][2] if what[1] in b.paint else (lambda r: r.fill(b.colours["buff_brick"]))
             col = lambda x: b.colours.get(x, x) if x else None
@@ -354,12 +410,29 @@ def run(b, notes, middle, shots, zoom):
         else:
             P.ask(sheet, role, spec[1], spec[2], spec[3])
             asks.append([p, n, u, v, foot, sheet, mat, ("g" if spec[0] == "grain" else "p", role), flip])
-    for a in asks:                                                      # windows: as many painted lives as there are to share them
+    seen = {}                                                           # windows of nearly one size share their pictures: the size most used is painted
+    for a in asks:
+        if a[7][0] == "w":
+            seen.setdefault((a[5], a[7][1]), [0, a[7][3], a[7][4]])[0] += 1
+    chief = {}
+    for (sheet, key), (n, w, h) in sorted(seen.items(), key=lambda t: (-t[1][0], str(t[0]))):
+        for other, (w2, h2) in [(c, seen[(sheet, c)][1:]) for (s2, _), c in list(chief.items()) if s2 == sheet]:
+            if other[0] == key[0] and other[3:] == key[3:] and max(w / w2, w2 / w) < 1.32 and max(h / h2, h2 / h) < 1.2:
+                chief[(sheet, key)] = other
+                break
+        else:
+            chief[(sheet, key)] = key
+    for a in asks:
+        if a[7][0] == "w":
+            key = chief[(a[5], a[7][1])]
+            turn[(a[5], key)] = turn.get((a[5], key), -1) + 1
+            a[7] = ("w", key, turn[(a[5], key)], *seen[(a[5], key)][1:], a[7][5])
+    for a in asks:                                                      # as many painted lives as there are to share them
         k = a[7]
         if k[0] == "w":
             _, key, i, w, h, what = k
-            many = turn[key] + 1
-            lives = 2 if key[0] == "window_in" else min(6, 1 + many // 4) if many > 3 else many
+            many = turn[(a[5], key)] + 1
+            lives = (2 if many > 5 else 1) if key[0] == "window_in" else min(4, 1 + many // 4) if many > 3 else 1
             v = (i * 5 + i // max(1, lives)) % lives
             f = cl.paint_window if key[0] == "window" else cl.paint_window_in
             c = b.colours.get(what[3], what[3])
