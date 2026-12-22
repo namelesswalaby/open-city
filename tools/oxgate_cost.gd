@@ -5,7 +5,7 @@ extends Node
 ## Godot's draw calls, objects, GPU and CPU render time and the frame time. Prints
 ##     OXGATE: <fps>, frame <ms>, GPU <ms>, CPU draw <ms>, objects <n>, draw calls <n>, merged <n> -> <m>
 ## and the triangles drawn. --oxgate-eye=H stands that camera H metres above the ground in place of 12 (1.7: someone on the sidewalk).
-## --oxgate-views=FILE.json reads several cameras in one run, the whole list twice over: [{"name", "from": [x, up, z], "at": [x, up, z],
+## --oxgate-views=FILE.json reads several cameras in one run, the whole list twice over (--oxgate-once: once): [{"name", "from": [x, up, z], "at": [x, up, z],
 ## "hour", "weather"}, ..], heights over the ground; it prints one VIEW line for each and saves its picture in .test/<--out=, or cost>/.
 ## Ends OXGATECOST: PASS when it read frames and a GPU time, and with --oxgate-max-draws=N the calls
 ## are at most N (the check that a merge holds). --oxgate-merge=on puts core/block_merge.gd on (off by default: the "before").
@@ -131,7 +131,8 @@ func _views(file: String, p: Node3D) -> void:
 	Rules.set_value("base:day_length", 0.0)
 	Rules.set_value(Weather.RULE, true)
 	var bad := 0
-	for turn in 2:
+	var turns := 1 if "--oxgate-once" in OS.get_cmdline_user_args() else 2
+	for turn in turns:
 		for v: Dictionary in list:
 			Rules.set_value("base:time_of_day", float(v.get("hour", 12.0)))
 			Rules.set_value(Weather.HOLD, Weather.hold_number(str(v.get("weather", "clear"))))
@@ -166,5 +167,5 @@ func _views(file: String, p: Node3D) -> void:
 			if turn == 0:
 				await RenderingServer.frame_post_draw
 				get_viewport().get_texture().get_image().save_png("%s/%s.png" % [folder, v["name"]])
-	print("OXGATECOST: " + ("PASS (%d views, twice)" % list.size() if bad == 0 else "FAIL (%d views gave no frames or no graphics time)" % bad))
+	print("OXGATECOST: " + ("PASS (%d views, %d times)" % [list.size(), turns] if bad == 0 else "FAIL (%d views gave no frames or no graphics time)" % bad))
 	get_tree().quit(0 if bad == 0 else 1)

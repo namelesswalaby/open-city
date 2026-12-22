@@ -15,6 +15,7 @@ import os
 import runpy
 import struct
 import sys
+import unittest.mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 MODELS = os.path.join(os.path.dirname(HERE), "mods", "base", "models")
@@ -116,16 +117,20 @@ def boxes(on):
     return res
 
 
-def picture_in(name):
+def pictures_in(name):
+    """The pictures inside the built model (one with see-through glass has a second, for the panes)."""
     f = os.path.join(MODELS, name + ".glb")
     if not os.path.isfile(f):
-        return None
+        return []
     b = open(f, "rb").read()
     n = struct.unpack("<I", b[12:16])[0]
     j = json.loads(b[20:20 + n])
-    v = j["bufferViews"][j["images"][0]["bufferView"]]
-    o = 28 + n + v.get("byteOffset", 0)
-    return b[o:o + v["byteLength"]]
+    res = []
+    for i in j.get("images", []):
+        v = j["bufferViews"][i["bufferView"]]
+        o = 28 + n + v.get("byteOffset", 0)
+        res.append(b[o:o + v["byteLength"]])
+    return res
 
 
 own_place = getattr(op.Sheet, "place", None)
@@ -235,7 +240,12 @@ def exported(name, *a, **k):
 
 op.export_painted = exported
 worn = {}                                                   # a model's name -> the picture it wears
-op.Skin.make = lambda self, name, png, *a, **k: worn.update({name: png})      # no shapes wanted, only the pictures
+def make(self, name, png, *a, **k):                         # no shapes wanted, only the pictures
+    worn[name] = png
+    return unittest.mock.MagicMock()                        # (whatever a script does to the shape after)
+
+
+op.Skin.make = make
 if M and hasattr(M, "Atlas"):
     own_paint = M.Atlas.paint
 
@@ -256,8 +266,8 @@ for name, path in made:
         rects += [[q[0], q[1], q[0] + q[2], q[1] + q[3], ROOM] for q in (rect_of(r) for r in own_pieces if r.sheet is sheet)]
         rects += [[x, y, x + w, y + h, ROOM] for s, (x, y, w, h) in rooms if s is sheet]
         found[name] = {"image": [sheet.w, sheet.h], "windows": rects}      # (a sheet saved smaller: the same places)
-    built, at = picture_in(name), found[name]
-    off = 1.0 if built is None else 0.0 if open(here, "rb").read() == built else differ(open(here, "rb").read(), built, at["image"], at["windows"])
+    mine, at = open(here, "rb").read(), found[name]
+    off = min([1.0] + [0.0 if mine == built else differ(mine, built, at["image"], at["windows"]) for built in pictures_in(name)])
     same = off < 0.05
     found[name]["same"] = same
     bad += not same
