@@ -408,6 +408,38 @@ def casement(r, frame, lit, dark, cols=4, rows=4, dress=("roller30",), seed=0.0,
     r.gloom(0, 0, w, h, side=0.10, head=0.34, a=0.6)
 
 
+def bay_window(r, side, trim, lit, dark, sill=0.50, head=0.24, dress=("curtain", "roller40", "curtain"), panes=(1, 2, 1), warm=0.0, seed=0.0, panel=True, lights=1):
+    """A window that hangs out over the walk, its three sides unrolled (for Front.oriel): side is how wide each slanting side
+    is; panels to the sill, a sash in each side (lights: how many in the front one), a band over them."""
+    w, h = r.mw, r.mh
+    r.fill(trim)
+    r.mottle(0.5, 0.4, 0.09)
+    cuts = [0.0, side] + [side + (w - 2 * side) * (k + 1) / lights for k in range(lights)] + [w]
+    for i, (a, b) in enumerate(zip(cuts, cuts[1:])):
+        x0, x1, y0, y1 = a + 0.10, b - 0.10, sill + 0.06, h - head - 0.05
+        ym = y0 + (y1 - y0) * 0.52
+        if panel:
+            r.raised(a + 0.08, 0.09, b - 0.08, sill - 0.08, 0.035, sunk=True, lit=lit, dark=dark, a=0.6)
+        for lo, hi in ((y0, ym - 0.03), (ym + 0.03, y1)):
+            pane(r, x0, lo, x1, hi, seed=seed + 1.7 * i + lo, warm=warm)
+        for d in dress[i % len(dress)].split("+"):
+            if d:
+                dressing(r, d, x0, y0, x1, ym - 0.03 if d in ("plant", "cooler", "cat", "boxes", "lamp") else y1)
+        r.fill(trim, r.box(x0, ym - 0.03, x1, ym + 0.03))
+        r.fill(lit, r.box(x0, ym + 0.01, x1, ym + 0.03), 0.7)
+        for k in range(1, panes[i % len(panes)]):
+            x = x0 + (x1 - x0) * k / panes[i % len(panes)]
+            r.fill(trim, r.box(x - 0.018, ym, x + 0.018, y1))
+        r.fill(lit, r.box(x0 - 0.03, y0 - 0.035, x1 + 0.03, y0), 0.6)
+        r.gloom(x0, y0, x1, y1, side=0.08, head=0.30, a=0.55)
+        r.fill(lit, r.box(a + 0.012, 0, a + 0.040, h), 0.45)
+        r.shade(r.box(b - 0.03, 0, b, h), dark, 0.55)
+    r.fill(lit, r.box(0, sill - 0.02, w, sill + 0.02), 0.6)
+    r.shade(r.box(0, sill - 0.07, w, sill - 0.02), dark, 0.55)
+    r.fill(lit, r.box(0, h - 0.05, w, h - 0.02), 0.6)
+    r.shade(r.box(0, h - head, w, h - head + 0.03), dark, 0.6)
+
+
 def stone(r, colour="#d9d0bc", block=0.0, seam=0.0, joint="#a89a82", stains=0.35):
     """Limestone dressings: a plain piece, cut into blocks if asked."""
     r.fill(colour)
