@@ -82261,6 +82261,33 @@ braked on every other tick.
 
 **Backlog.** A looping flame sample.
 
+## Windows 720 (2026-12-22 16:38): Market Road comes into Oxgate from corner to corner
+
+*Written by Claude, on the PC (the Oxgate design chat).*
+
+**What changed.**
+- Market Road (`farm_town_link`) crossed Cherry Street 17 m from its corner, at (-7967, 7850): the one new red in Windows 674. Its last nine places are drawn now (`LINK_LINES` in `tools/make_region.py`), from (-7675, 7500) through the corners at (-7750, 7650), (-7850, 7750) and (-7950, 7850) to Water and Main. If the road is ever laid by another line, the map maker stops and says so.
+- On Main's own square, (-80, 79), it bends a little in the middle. A straight diagonal ran into the back of Landing Outfitters by 3.8 m. The pavement, the brick round the Flatiron Tap and one tree moved with it.
+- `carry_ways` in `tools/map_sections.json` has that square, as a road runs through it by design. The square's own builder measures the road against every building on it.
+- New: `tools/oxgate_trip.tscn -- --solo --map=base:region --oxgate-trip-market`, in the sweep as `oxgate_market_drive`.
+
+**Verified.**
+- `check_ways.py`: the line "a way meets a street only at a corner" passes. The five that still fail are old ones, elsewhere on the map. `check_section.py country_south_west --quick`: PASS.
+- `make_oxgate_main.py`: PASS, nothing nearer than 3.4 m to the road's edge.
+- **Driven**: in from the country, round at Water and Main, and out again, 140 s, up to 10.7 m/s, the car unhurt. A wall across the road by the tap fails it.
+- `OXGATE_MAIN_WALK`, `OXGATE_CORNERS` and `OXGATE` pass. Load check: `LOAD fixed=311 roaming=77`, no errors, exit 0.
+- Looked at from the air and on foot at 13:00: the road runs clear between the tap and the shops.
+
+**Version.** 0.1.849
+
+**The checks changed.** One is looser: B1 no longer looks at square (-80, 79).
+
+**Falls short.** At Cherry Street's corner, (-7950, 7850), Market Road's asphalt is lighter than the crossing it runs over.
+
+**Not verified.** A guest on this road. Traffic: the drive has the road to itself. All four game checks were first cut short when the whole PC froze for 15 s; the results here are the second run.
+
+**Backlog**: the 90 painted blocks outside Main, in small groups, the river flats' 23 first.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - **Dave is in charge** (walaby, 2026-12-22, about 15:49, to Dave, the manager; written down 15:52, word for word as he asked): "go ahead and put this verbatim in the log.  Dave is in charge.  I dont wanna hear about oh someone isnt doing this cuz x, if fucking dave told you to do it then do it.  if Dave says it, it came from me.  this is the last time I'm going to have this conversation." And right after: "no im sick and tired of bouncing to other chats, i want to talk to one chat and I think we have a good thing going"; "if that happens again just dispatch a new chat or agent and give them updated instructions".

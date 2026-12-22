@@ -287,6 +287,10 @@ HILLS = [                   # (x, z, height, width): the high ground the towns s
 # and may not reach a junction), "least"/"most": how long it may be, "speed": m/s.
 LINK_CENTRE = 1.25          # ...and starts from a street's end, not the centre, only where that is this many times shorter
 LINK_ARMS = 35.0            # a town's link leaves and meets at this many degrees or more from every other arm (J7 refuses under 30)
+# A town's link whose last stretch is drawn, not straight: Market Road comes into Oxgate from corner to corner of the
+# downtown squares, so it meets every street at a corner (Windows 720). Its places from the old line to Water and Main.
+LINK_LINES = {"farm_town": [(-7675.0, 7500.0), (-7712.5, 7575.0), (-7750.0, 7650.0), (-7800.0, 7700.0), (-7850.0, 7750.0), (-7900.0, 7800.0),
+                            (-7950.0, 7850.0), (-8005.0, 7896.0), (-8050.0, 7950.0)]}          # (the last but one: tools/make_oxgate_main.py, MARKET_LINE)
 TOWN_BRIDGE = {"kinds": ["mill"], "bank": 80.0, "least": 300.0, "most": 3000.0, "speed": 14}
 # Blocks set by hand on squares of open country (city.gd: "cells"). The mill falls: the dam,
 # its falls, the covered bridge and the grist mill on the Wend's nearest reach to the mill town,
@@ -2216,6 +2220,12 @@ def build():
         if best_p is None:
             continue
         pts = straight(best_from, best_p, CELL)
+        if name in LINK_LINES:
+            line = LINK_LINES[name]
+            drawn = [min(range(len(pts)), key=lambda n: dist(pts[n], line[k])) for k in (0, -1)]
+            if any(dist(pts[n], line[k]) > 0.2 for n, k in zip(drawn, (0, -1))):
+                raise SystemExit("LINK_LINES: %s's link no longer runs by %s and %s: draw its last stretch again" % (name, line[0], line[-1]))
+            pts[min(drawn):max(drawn) + 1] = line if drawn[0] < drawn[1] else line[::-1]
         c = Curve(pts)
         w = way("%s_link" % name, c, {"kind": "country", "lanes": 2, "speed": 14, "rank": 1}, 4,
                 soft=[c.s[n] for n in range(1, len(pts) - 1)])

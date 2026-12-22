@@ -130,7 +130,19 @@ def rear(mid):
 
 
 STANDS_BACK = 17.2                                          # the point building's front from Main's shop line: clear of Market Road and of the shops on Cherry Street
-MARKET = lambda z: (50.0 - z) * .8333 - 50.0                # Market Road's middle on its square: the map's own way from Water Street's corner (tools/make_region.py, farm_town_link)
+# Market Road's middle on its square, corner to corner: from Water and Main to Fourth and Cherry, bent a little in the middle to pass
+# between the point building and the outfitters' back wall (tools/make_region.py, LINK_LINES).
+MARKET_LINE = ((-50.0, 50.0), (-5.0, -4.0), (50.0, -50.0))
+MARKET = lambda z: next(ax + (z - az) / (bz - az) * (bx - ax) for (ax, az), (bx, bz) in zip(MARKET_LINE, MARKET_LINE[1:]) if z >= bz or bz == -50.0)
+
+
+def off_market(x, z):
+    """How far a place on Market Road's square is from the road's middle."""
+    far = []
+    for (ax, az), (bx, bz) in zip(MARKET_LINE, MARKET_LINE[1:]):
+        t = min(1.0, max(0.0, ((x - ax) * (bx - ax) + (z - az) * (bz - az)) / ((bx - ax) ** 2 + (bz - az) ** 2)))
+        far.append(((x - ax - t * (bx - ax)) ** 2 + (z - az - t * (bz - az)) ** 2) ** .5)
+    return min(far)
 
 
 def bigs(mid, side):
@@ -525,7 +537,7 @@ def check():
             ok("the alley is open end to end", len(lanes) == 1 and not shut and not post, "a street lamp in its mouth" if post else "6 m wide, %d cars parked off it" % len(q["cars"]) if not shut else "in it: %s" % (shut[0][:2],))
         ok("no more than %d parked cars" % CARS_MOST, len([c for c in q["cars"]]) <= CARS_MOST + (BREAK == "alley"), "%d" % len(q["cars"]))
         if nm.endswith("_15n"):
-            on = lambda x, z: abs(x - MARKET(z * out)) * .768 - 5.5
+            on = lambda x, z: off_market(x, z * out) - 5.5
             clear = min([on(x, z) for b in boxes if not b[0].startswith("Big") for x in (b[1], b[3]) for z in (b[2], b[4])] + [on(b[2] + x, b[3] * out + z) for b in q["bigs"] for x, z in ((12.5, 15.2), (-12.5, -15.2))] + [on(x, z * out) for x, z, _ in q["back_trees"]])
             ok("Market Road runs clear", clear >= 1.0 and lanes[0][1] >= MARKET(4.0), "nothing nearer than %.1f m to its edge" % clear)
         need = needs(q)

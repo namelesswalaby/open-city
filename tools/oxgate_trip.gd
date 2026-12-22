@@ -13,6 +13,8 @@ extends Node
 ## Ends OXGATE_TRIP: PASS or FAIL. To see it fail: --oxgate-trip-break=wall (Gully's south mouth walled: T2),
 ## tow (the car taken away while they are inside: T4), tray (the meal's record lost on the drive: T6).
 ## --oxgate-trip-main: only out of Motors, then the whole of Main Street to Water Street and back (2026-12-22).
+## --oxgate-trip-market: the car is put on Market Road out in the country, and driven in by it to Water and Main, round, and
+## out again (Windows 720). --oxgate-trip-break=wall stands across it by the point building.
 ## --oxgate-trip-show, without --headless: fullscreen, through the player's own camera, to watch.
 ## No traffic, walkers or police, so it is the same every run; it does not say how the trip goes among them, and it
 ## looks at no red light.
@@ -37,6 +39,9 @@ const BY_STATION := [[-6402.8, 7795, 4], [-6402.8, 7772, 5], [-6405, 7767, 4], [
 # --oxgate-trip-main: from the highway's corner west down the whole of Main Street to Water Street, round there, and back.
 const MAIN := [[-6453.5, 7815, 9], [-6452, 7840, 9], [-6452, 7932, 9], [-6452, 7942.5, 3.5], [-6453.4, 7946.4, 3], [-6457.5, 7948, 3.5], [-6464, 7948, 5], [-6500, 7948, 10], [-8020, 7948, 14], [-8036, 7947.6, 5],
 	[-8046, 7945.2, 3.5], [-8052, 7946, 3.5], [-8055, 7950, 3.5], [-8052, 7954.4, 3.5], [-8046, 7955.4, 3.5], [-8036, 7952.6, 4], [-8020, 7952, 8], [-6500, 7952, 14], [-6480, 7952, 4]]
+# --oxgate-trip-market: Market Road's own places (farm_town_link), from the country to Water and Main; 2 m to the right of its middle both ways.
+const MARKET := [[-7612.5, 7425.0], [-7675.0, 7500.0], [-7712.5, 7575.0], [-7750.0, 7650.0], [-7850.0, 7750.0], [-7950.0, 7850.0], [-8005.0, 7896.0], [-8041.0, 7939.2]]
+const MARKET_ROUND := [[-8050, 7946.5, 3.5], [-8053.5, 7951.5, 3.5], [-8052, 7956, 3.5], [-8047, 7956.5, 3.5], [-8043.5, 7952.5, 3.5], [-8040.5, 7944.5, 3.5]]
 const OUT_AGAIN := [[-6469, 7804, 4], [-6466.8, 7810, 4], [-6460.5, 7814, 4], [-6455.8, 7818, 4], [-6453.5, 7826, 5]]      # (north of the bench at z 7824.5)
 # On foot, in Gully's square's own metres from its middle.
 const TO_DOOR := [[-2.6, -2.6], [-21.5, -2.6], [-24.5, -0.6], [-31.5, -0.6], [-31.5, -12.0], [-26.5, -12.0]]
@@ -342,9 +347,14 @@ func _trip() -> void:
 		var w := Vector3(-6430, 0, 7835)
 		if "--oxgate-trip-main" in OS.get_cmdline_user_args():
 			w = Vector3(-6560, 0, 7950)      # (across Main, a block in from the highway)
+		if "--oxgate-trip-market" in OS.get_cmdline_user_args():
+			w = Vector3(-8000, 0, 7900)
 		w.y = main.city.stand_on(w)
 		wall.global_position = w
 
+	if "--oxgate-trip-market" in OS.get_cmdline_user_args():
+		await _market()
+		return
 	if "--oxgate-trip-main" in OS.get_cmdline_user_args():
 		var went := await _drive(OUT + MAIN)
 		_say(went == "", "the whole of Main Street, from the highway to Water Street and back: %s" % ("driven" if went == "" else went))
@@ -416,6 +426,42 @@ func _trip() -> void:
 	tray = _tray()
 	_say(tray != null and tray.global_position.distance_to(tray_at) < 0.02, "T6 the tray is where it was left: %s" % ("%.3f m" % tray.global_position.distance_to(tray_at) if tray != null else "there is none"))
 	_say(_voice() == str(keeper.conf["lines"]["back"]) % (int(_meal().get("booth", -1)) + 1), "T6 the counter: '%s'" % _voice())
+
+
+## Market Road: 2 m to the right of its middle, in to Water and Main, round there, and out again.
+func _market() -> void:
+	var road := MARKET.map(func(p): return Vector2(p[0], p[1]))
+	var side := func(k: int, to_town: bool) -> Vector2:
+		var a: Vector2 = road[maxi(k - 1, 0)]
+		var b: Vector2 = road[mini(k + 1, road.size() - 1)]
+		var dir := (b - a).normalized() * (1.0 if to_town else -1.0)
+		return road[k] + Vector2(-dir.y, dir.x) * 2.0
+	var line := []
+	for k in range(1, road.size()):
+		var p: Vector2 = side.call(k, true)
+		line.append([p.x, p.y, 5 if k == road.size() - 1 else 11])
+	line += MARKET_ROUND
+	for k in range(road.size() - 1, 0, -1):
+		var p: Vector2 = side.call(k, false)
+		line.append([p.x, p.y, 5 if k == road.size() - 1 else 11])
+	var from: Vector2 = side.call(0, true)
+	var to := Vector2(line[0][0], line[0][1]) - from
+	var there := Vector3(from.x, 0, from.y)
+	there.y = main.city.stand_on(there) + 0.8
+	car.global_transform = Transform3D(Basis(Vector3.UP, atan2(to.x, to.y)), there)
+	car.linear_velocity = Vector3.ZERO
+	car.angular_velocity = Vector3.ZERO
+	var t := 0.0
+	while t < 60.0 and not main.city.is_loaded(Vector2i(-80, 79)):      # (held still until the town's end of it is there)
+		car.global_transform = Transform3D(Basis(Vector3.UP, atan2(to.x, to.y)), there)
+		car.linear_velocity = Vector3.ZERO
+		await get_tree().physics_frame
+		t += get_physics_process_delta_time()
+	await _wait(1.5)
+	if not _say(_flat(car.global_position).distance_to(from) < 3.0 and me.vehicle == car, "the car stands on Market Road in the country, %.1f m from its place" % _flat(car.global_position).distance_to(from)):
+		return
+	var went := await _drive(line)
+	_say(went == "", "Market Road in to Water and Main, round, and out again: %s" % ("driven" if went == "" else went))
 
 
 func _done() -> void:
