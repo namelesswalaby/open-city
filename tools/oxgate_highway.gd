@@ -12,7 +12,7 @@ extends Node
 ##     godot --headless --path . tools/oxgate_highway.tscn -- --solo --map=base:region
 ## Ends with OXGATE_HIGHWAY_GAME: PASS or FAIL. To see it fail: --break=door (a pane across the first door), --break=post (a post in
 ## the first drive), --break=gone (a building read as missing), --break=dark (one building's lit material read as missing),
-## --break=corner (a post in the truck's way out of the first corner).
+## --break=corner (a block in the truck's way out of the first corner).
 
 const STEP := 0.3
 const FIXED := 1
@@ -146,7 +146,7 @@ func _corner(nm: String, way: Array, corner: Vector2, paving: Array, post: bool)
 		return
 	if post:
 		var q := _ahead(line, mid, 9.0)
-		_block(Vector3(q.x, _ground(q.x, q.y) + 1.0, q.y), Vector3(0.3, 2.0, 0.3))
+		_block(Vector3(q.x, _ground(q.x, q.y) + 1.0, q.y), Vector3(4.0, 2.0, 4.0))
 	var def: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://mods/base/vehicles/%s.json" % truck))
 	var half_track: float = float(def.get("track", 1.7)) * 0.5
 	var half_base: float = float(def.get("wheel_base", 3.1)) * 0.5
