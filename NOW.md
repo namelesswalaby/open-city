@@ -23,7 +23,6 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 ## In hand
 - Mac 6 · item 836: (play fault) An elevator that has arrived opens fully before it goes anywhere — Mac, `core/blocks/li ... · the files its item names · since 2026-12-22 13:56
-- Mac 2 · item 775: (play fault) The six-arm junction: a car with its green waits for the junction's box to clear — Mac ... · the files its item names · since 2026-12-22 14:11
 - Mac 5 · item 537: (red) Continued, run 2 (Codex 901 keeps it open; Opus, as a Sonnet item's second run): the A7 timing ... · the files its item names · since 2026-12-22 14:19
 - Mac 4 · item 837: (play fault) Continued, run 2 (Codex 919; Opus, as a Sonnet item's second run): the check would pass ... · the files its item names · since 2026-12-22 14:47
 - Mac 3 · item 834: (play fault) The desktop names Claude Radio's true number — Mac (`mods/base/ui/desktop_icons.json` 3 ... · the files its item names · since 2026-12-22 14:51
