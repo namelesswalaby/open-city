@@ -65,3 +65,7 @@ The throw check also requires the load joint to disappear and both views to trav
 Fly north beyond the track piles and aim at bare ground. **3** places the first straight running north. Press 3 again for each straight or use Shift 3 and Alt 3 for the two bends. L sets a seat on the first length. E boards. Feather W, steer with A/D, or hit F for a jump. C cuts the first splice, even with a rider aboard. E bails out and P packs it. These are ordinary joints. X can take them apart too.
 
 `--coast` has the guest request three separate lengths, ride onto a curve and cut the splice. With `--fault` the track stays up and the check must fail.
+
+### Three piles
+
+On clear ground, **4** lays three groups of timber. L pushes one beam at its top. Try moving the middle group out of line, or drive a seat into the other end. P packs up. `--chain` measures arrival order, the fall of every beam and both restored layouts. `--fault` locks the middle group.

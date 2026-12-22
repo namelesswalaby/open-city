@@ -7,7 +7,7 @@ var cfg: Dictionary
 var machines := {}
 var used := {}
 var args := OS.get_cmdline_user_args()
-var demo := "--throw" in args or "--sling" in args or "--coast" in args
+var demo := "--throw" in args or "--sling" in args or "--coast" in args or "--chain" in args
 var fault := "--fault" in OS.get_cmdline_user_args()
 
 func _ready():
@@ -17,6 +17,7 @@ func _ready():
 func input(key, hit):
 	var point: Vector3 = hit.get("position", Vector3.INF)
 	match key.keycode:
+		KEY_4: request.rpc_id(1,"chain",point)
 		KEY_3: request.rpc_id(1, "left" if key.alt_pressed else ("right" if key.shift_pressed else "straight"),point)
 		KEY_C: request.rpc_id(1, "collapse",Vector3.ZERO)
 		KEY_2: request.rpc_id(1, "sling", point)
@@ -105,6 +106,8 @@ func request(action: String, point: Vector3):
 		point.y = 0
 		if action in ["crate","tyre","seat"] and free_site(point, cfg.clear):
 			reply = catapult(peer, point, action)
+		elif action == "chain" and free_site(point,cfg.clear):
+			reply = chain(peer,point)
 		elif action == "sling" and free_site(point,cfg.clear):
 			reply = sling(peer, point)
 	yard.answer.rpc_id(peer, reply)
@@ -143,6 +146,13 @@ func start(peer: int) -> String:
 	if not machines.has(peer):
 		return "Build on clear ground first"
 	var m: Dictionary = machines[peer]
+	if m.kind == "chain":
+		if m.state != "ready":
+			return "Already pushed"
+		var beam = m.parts[0]
+		beam.apply_impulse(Vector3.RIGHT * float(cfg.chain.hit), Vector3.UP * beam.size().y / 2)
+		m.state = "spent"
+		return "Watch the far end!"
 	if m.kind == "rail":
 		return stage_car(peer,m)
 	if m.kind == "sling":
@@ -183,6 +193,9 @@ func _physics_process(_dt):
 				m.state = "spent"
 
 func run():
+	if "--chain" in args:
+		await chain_check()
+		return
 	if "--coast" in args:
 		await coast_check()
 		return
@@ -419,4 +432,64 @@ func coast_check():
 	await yard.ticks(8)
 	ok = ok and g.follow == -1 and not yard.riders.has(id)
 	print("COASTER: ", "PASS" if ok else "FAIL")
+	get_tree().quit(0 if ok else 1)
+
+func chain(peer: int, at: Vector3) -> String:
+	var c: Dictionary = cfg.chain
+	var kinds := []
+	for i in int(c.groups)*int(c.per_group):
+		kinds.append("timber")
+	var parts := take(kinds)
+	if parts.is_empty():
+		return "Return the loose timber first"
+	for i in parts.size():
+		var group := i / int(c.per_group)
+		var step := i % int(c.per_group)
+		var x: float = (group - (c.groups - 1)/2) * c.spacing + (step - 1) * c.gap
+		var p = parts[i]
+		park(p, at + Vector3(x,p.size().y/2,0))
+		free_part(p)
+		p.sleeping = true
+	remember(peer,"chain",parts,at)
+	return "L pushes the first beam   •   or drive into either end"
+
+func chain_check():
+	var ok: bool = await yard.loopback()
+	await yard.ticks(10)
+	var g = yard.guest
+	var id: int = g.multiplayer.get_unique_id()
+	var at := Vector3(0,0,29)
+	g.locate.rpc_id(1,at + Vector3(0,3,7))
+	await yard.ticks(6)
+	g.rigs.request.rpc_id(1,"chain",at)
+	await yard.ticks(45)
+	if not machines.has(id):
+		print("CHAIN: FAIL ",g.note)
+		get_tree().quit(1)
+		return
+	var parts: Array = machines[id].parts
+	if fault:
+		for i in [3,4,5]:
+			parts[i].freeze = true
+	g.rigs.request.rpc_id(1,"go",Vector3.ZERO)
+	var arrivals := [[],[]]
+	for t in 270:
+		await yard.ticks(1)
+		for k in 2:
+			var times: Array = arrivals[k]
+			if times.size() == cfg.chain.groups:
+				continue
+			var i: int = parts[times.size()*int(cfg.chain.per_group)].index
+			var beam = yard.pieces[i] if k == 0 else g.pieces[i]
+			if beam.basis.y.x > 0.35:
+				times.append(t)
+	for times in arrivals:
+		ok = ok and times.size() == 3 and times[0] < times[1] and times[1] < times[2]
+	for p in parts:
+		ok = ok and p.basis.y.y < 0.85 and g.pieces[p.index].basis.y.y < 0.85
+	print("arrivals ", arrivals, " last up ",parts.back().basis.y.y)
+	g.rigs.request.rpc_id(1,"pack",Vector3.ZERO)
+	await yard.ticks(48)
+	ok = ok and Proof.layout(yard) and Proof.layout(g)
+	print("CHAIN: ", "PASS" if ok else "FAIL")
 	get_tree().quit(0 if ok else 1)
