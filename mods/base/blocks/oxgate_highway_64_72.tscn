@@ -183,7 +183,7 @@ metadata/far_color = "#a08f78"
 [node name="AlleyWords" type="Label3D" parent="Buildings"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.7, 8.3, 36.58)
 metadata/pad = false
-pixel_size = 0.0125
+pixel_size = 0.0078
 shaded = true
 double_sided = false
 modulate = Color(0.72, 0.1, 0.08, 1)

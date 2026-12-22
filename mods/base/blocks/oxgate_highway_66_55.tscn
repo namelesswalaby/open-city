@@ -96,9 +96,9 @@ metadata/walk_in = true
 metadata/far_color = "#a98a5c"
 
 [node name="LumberWords" type="Label3D" parent="Buildings"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60, 3.69, 19.36)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60, 3.69, 19.5)
 metadata/pad = false
-pixel_size = 0.0052
+pixel_size = 0.0044
 shaded = true
 double_sided = false
 modulate = Color(0.13, 0.25, 0.2, 1)

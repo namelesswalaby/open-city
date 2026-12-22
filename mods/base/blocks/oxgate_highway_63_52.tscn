@@ -41,20 +41,31 @@ metadata/walk_in = true
 metadata/far_color = "#b0a48e"
 
 [node name="PylonWords" type="Label3D" parent="Buildings"]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -34.37, 12.6, 85)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -34.37, 13.06, 85)
 metadata/pad = false
-pixel_size = 0.0085
+pixel_size = 0.0066
 shaded = true
 double_sided = false
 modulate = Color(0.72, 0.1, 0.08, 1)
 outline_size = 0
 font_size = 96
-text = "OSTRANDER'S\nFUEL  SHOWERS"
+text = "OSTRANDER'S"
 
-[node name="StoreWords" type="Label3D" parent="Buildings"]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -20.15, 5.03, 46)
+[node name="PylonSmall" type="Label3D" parent="Buildings"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -34.37, 12.3, 85)
 metadata/pad = false
-pixel_size = 0.0068
+pixel_size = 0.0044
+shaded = true
+double_sided = false
+modulate = Color(0.1, 0.27, 0.28, 1)
+outline_size = 0
+font_size = 96
+text = "SHOWERS"
+
+[node name="CanopyWords" type="Label3D" parent="Buildings"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -34.08, 5.03, 46)
+metadata/pad = false
+pixel_size = 0.0046
 shaded = true
 double_sided = false
 modulate = Color(0.72, 0.1, 0.08, 1)

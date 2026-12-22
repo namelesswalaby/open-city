@@ -154,7 +154,7 @@ PLACES = {
         "plain_bays": [("RowLeague", -6393, 7271.6, -6366, 7282.4)],
         "cars": [("base:sedan", -6420.9, 7230.7, "w", RED), ("base:pickup", -6420.9, 7203.7, "e", GREY), ("base:sedan", -6390.2, 7256.1, "s", CREAM), ("base:sedan", -6374, 7261.5, "n", BLUE), ("base:pickup", -6371.3, 7256.1, "n", TAN)],
         "lamps": [(-6402.6, 7259, 90), (-6352.4, 7269, 270), (-6402.8, 7194.6, 0)], "gates": [7254.7, 7285.4],
-        "words": [("AlleyWords", "Alley", -13, 8.3, 16.38, 0.0125, "Color(0.72, 0.1, 0.08, 1)", "OLD BOYS BOWL")]},
+        "words": [("AlleyWords", "Alley", -13, 8.3, 16.38, 0.0078, "Color(0.72, 0.1, 0.08, 1)", "OLD BOYS BOWL")]},
     "Grain elevator": {
         # trucks: in by the south gate, the booth and the scale at the shed's mouth, tip under the roof, out behind and off by the north gate;
         # the staff come off the mile road by a drive of their own and walk in at the east end
@@ -170,7 +170,7 @@ PLACES = {
         "lamps": [(-6346, 6229, 0), (-6250, 6200, 270), (-6236.4, 6256, 90)], "gates": [6235, 6132.4],
         "road_z": 6350.0, "back_gate": (-6162.6, 6343),
         "truck_half": 1.75, "truck": [(-6444, 6235), (-6330, 6226), (-6264, 6215), (-6264, 6168), (-6264, 6130), (-6340, 6111), (-6390, 6126), (-6444, 6132.4)],
-        "words": [("BeepisWords", "Elevator", -24, 27.4, 0.46, 0.0095, "Color(0.13, 0.25, 0.2, 1)", "BEEPIS\\nWE BUY GRAIN")],
+        "words": [("BeepisWords", "Elevator", -24, 27.4, 0.46, 0.0062, "Color(0.13, 0.25, 0.2, 1)", "BEEPIS\\nWE BUY GRAIN")],
         "trees": [trees(MIXED, 6, (-6347, 6052, -6256, 6100), 12.0, 112, (8, 12))]},
     "Fruit stand": {
         "piece": 5, "side": "e", "title": "The fruit stand on the highway, north of Oxgate", "open": True,
@@ -194,7 +194,7 @@ PLACES = {
         "cars": [("base:pickup", -6552.55, 5528.3, "n", TAN), ("base:pickup", -6530.95, 5528.3, "s", GREEN), ("base:van", -6541.05, 5540.7, "s", CREAM)],
         "lamps": [(-6521.6, 5560, 90), (-6561.6, 5558.6, 0)], "gates": [5480, 5592],
         "truck_half": 1.75, "truck": [(-6456, 5480), (-6567, 5482), (-6567, 5512), (-6612, 5512), (-6612, 5570), (-6606, 5592), (-6456, 5592)],
-        "words": [("LumberWords", "LumberYard", 57, 3.69, -2.64, 0.0052, "Color(0.13, 0.25, 0.2, 1)", "TRUSS & DAUGHTERS   lumber and coal")],
+        "words": [("LumberWords", "LumberYard", 57, 3.69, -2.5, 0.0044, "Color(0.13, 0.25, 0.2, 1)", "TRUSS & DAUGHTERS   lumber and coal")],
         "trees": [trees(MIXED, 5, (-6720, 5572, -6655, 5606), 11.0, 121, (8, 12))]},
     "Truck stop": {
         # trucks: in by the north gate, off the drive onto the apron, under the tall canopy to the bays behind the shop, back out past its
@@ -213,8 +213,9 @@ PLACES = {
         "lamps": [(-6388, 5311, 180), (-6310, 5333, 0), (-6165, 5190, 0), (-6165, 5290, 0), (-6165, 5384, 0)], "gates": [5157, 5406, 5305],
         "truck_half": 1.75, "truck": [(-6444, 5157), (-6345, 5170), (-6345, 5202), (-6303, 5202), (-6276, 5202), (-6276, 5223.4), (-6303, 5223.4), (-6200, 5157), (-6172, 5280), (-6140, 5270), (-6200, 5406), (-6444, 5406)],
         "around": [(-6344, 5270), (-6328.5, 5237)],
-        "words": [("PylonWords", "TruckStop", 48, 12.6, 34.37, 0.0085, "Color(0.72, 0.1, 0.08, 1)", "OSTRANDER'S\\nFUEL  SHOWERS"),
-                  ("StoreWords", "TruckStop", 9, 5.03, 20.15, 0.0068, "Color(0.72, 0.1, 0.08, 1)", "OSTRANDER'S   Loretta cooks here")],
+        "words": [("PylonWords", "TruckStop", 48, 13.06, 34.37, 0.0066, "Color(0.72, 0.1, 0.08, 1)", "OSTRANDER'S"),
+                  ("PylonSmall", "TruckStop", 48, 12.3, 34.37, 0.0044, "Color(0.1, 0.27, 0.28, 1)", "SHOWERS"),
+                  ("CanopyWords", "TruckStop", 9, 5.03, 34.08, 0.0046, "Color(0.72, 0.1, 0.08, 1)", "OSTRANDER'S   Loretta cooks here")],
         "trees": [trees(OAKS, 3, (-6246, 5180, -6192, 5385), 30.0, 131, (9, 12))]},
 }
 BUILT = int(next((a.split("=")[1] for a in sys.argv[1:] if a.startswith("--built=")), 7))  #                                                  # the pieces that stand
