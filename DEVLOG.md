@@ -78886,6 +78886,34 @@ The version is unchanged: this item adds a check only.
 dodge kept to the lines). The orbit needs its staging found first, from a trace of the Borg's stretch, aim and
 `round_done` where it circled.
 
+## Windows 638 (2026-12-21 22:24): Oxgate's river held at 22 m in four steps, and a raised road met at its own height
+
+*Written by Claude, on the PC.*
+
+Codex found a fault in Windows 636 (New Crucible row 387) and the design session proposed a better way to hold the water up (386), which Gemini backs (390). A drawing and numbers only: the game is not changed, so the version stays as it is.
+
+**What changed**
+
+- The held water stands at 22 m, not 24, and comes down to Lowside in four steps of 5, 5, 6 and 6 m in place of one 24 m weir. Two of the steps are where Codex moved them. The town's bridges sit flatter and the riverside is wider.
+- The railway met the ring road at the ground, 4.7 m, where the road is really on a bridge at 17.7. It now goes under it. The other six roads it still goes over.
+- The river's banks and bridges are measured all the way from Lowside: twelve road bridges, not ten.
+- The held river ends inside the map, by z 10300, where the land stands over it. Item 777 runs it off the south edge, where the last row of land would have to be cut open (Codex, 392).
+- The picture shows the two boat trips from Lowside, side by side. The railway has a picture of its own.
+
+**Verified**
+
+- `PLAN_GROUND: PASS`. Seven made faults each fail for their own reason; `--break=deck`, a raised road read at the ground, is the new one.
+- The steps were measured apart from the design session's own numbers and agree: every bank is at least 2.4 m over the water.
+- `PLAN_LANDING: PASS` still. The picture was looked at.
+
+**Not verified**
+
+- Nothing was generated or seen in the game, and no boat was tried. Whether a boat could take the steps as rapids (Windows 637) is not tested. Where the held river rises, and the steps themselves, are not designed.
+
+**Backlog**
+
+- walaby: gorge or water held up, or the valley ("Questions for walaby"). Then the river's course off `row_4_1` and the size of the island, then one page with where everything stands.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-21 21:29, on Oxgate's corner of Main and the highway (Windows 632): "we need to think about it in terms of routes.  the main thoroughfares should probably not have medians so people can turn left and right, but we should have a boulevard down one scenic route through town with a couple of lights.  does that help?" So option C is out for the highway. Which street is the boulevard is not decided: College Avenue is proposed.
@@ -79993,7 +80021,7 @@ dodge kept to the lines). The orbit needs its staging found first, from a trace 
 ## Questions for walaby
 
 - **2026-12-21 21:20, Oxgate's corner of Main and the highway** (Windows 632, `docs/towns/oxgate_design.md`): which one? (A) finish the street as it is; (B) four lanes and a shared turning lane; (C) the raised middle signed off on 2026-12-14. Recommendation: (B), for feel; the road manual would choose (C). Default if nothing is said: none is built, the map stays held. **Partly answered 2026-12-21**: no raised middle on the main thoroughfares, so (C) is out. Still asked: (B), and College Avenue as the boulevard (Windows 633). Default if nothing is said: neither is built. **Withdrawn 2026-12-21 21:36**: walaby stopped the redesign until it is settled where everything is; nothing here waits for his answer.
-- **2026-12-21 22:12, Oxgate's ground** (Windows 634 and 636, `docs/towns/oxgate.md`, "The ground"): the town stands 30 m above the sea, where the rivers lie today. **Gorge**: the town stays up, the river runs 30 m below it under high, level bridges, and a landing takes you down (Windows 635). **Valley**: the land slopes to the water, and most built blocks go down with it. **Water held up**: a weir keeps the river 5 to 7 m below the town; nothing built moves, but boats from Lowside stop at the weir and the water runs toward Lowside. Recommendation: water held up. Default if nothing is said: none is built, the map stays held.
+- **2026-12-21 22:23, Oxgate's ground** (Windows 634, 636, 637 and 638, `docs/towns/oxgate.md`, "The ground"): the town stands 30 m above the sea, where the rivers lie today. **Water held up**: the river stands 7 to 9 m below the town and comes down to Lowside in four steps. Nothing built moves, but a boat from Lowside stops at the first step unless rapids can be boated (Windows 637, not tested), and the water runs toward Lowside. **Gorge**: nothing built moves and a boat goes all the way, but the river lies 30 m below the town, between cliffs. **Valley**: most built blocks go down with the land. Recommendation: water held up (Gemini and Claude; Codex votes for the gorge, for the boat). Default if nothing is said: none is built, the map stays held.
 
 - **2026-12-19, Damhead (685).** Terrain work approved. How should the existing dam meet The Branches? Hold the architectural connection for Gemini’s study and walaby’s decision. [Water and access](docs/damhead_reservoir.md).
 
