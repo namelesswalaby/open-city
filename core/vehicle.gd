@@ -1085,9 +1085,8 @@ func _process(_delta: float) -> void:
 		far_car.step(_delta, driver_id == 0 and not autopilot and not lights_on and riders.count(0) == riders.size(), health < full_health or marks != "" or lost != "" or wrecked or fire != 0 or smoke != 0)
 	if wrecked and fire != 1 and not _wreck_shown:      # (while it burns it still has its paint)
 		_wreck_shown = true
-		for m in _body_mats:              # burnt out
-			Look.tint(m, Look.color_of(m).lerp(Color(0.05, 0.05, 0.05), 0.85))
-			m.set_shader_parameter("rough", 1.0)
+		for m in _body_mats:              # burnt out (a painted car's roof and bare trim too: Look.burn, item 833)
+			Look.burn(m)
 		if is_instance_valid(_smoke_node):
 			_smoke_node.queue_free()
 		_add_smoke()

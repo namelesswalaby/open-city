@@ -84,6 +84,18 @@ uniform float night_light_power = 1.4;
 const NIGHT_LIGHT := """
 	EMISSION += texture(night_light, UV).rgb * max(ALBEDO, vec3(0.18)) * night_light_power * clamp(oc_night, 0.0, 1.0);"""
 
+## Item 833: a painted car (models/sedan_painted.glb) draws body, roof and bare trim in one surface,
+## its role "paint". The corner colour's alpha says which colour a face takes: 1 the car's body colour
+## (albedo), 0.5 its roof colour ("roof"), 0 none ("bare", white until a wreck burns it); its RGB stays
+## the shade baked in Blender. Only a painted "paint" surface gets it (Look._converted).
+const PAINT_MASK_UNIFORMS := """uniform vec4 roof : source_color = vec4(1.0);
+uniform vec4 bare : source_color = vec4(1.0);
+"""
+const PAINT_MASK_ALBEDO := """vec3 coat = COLOR.a > 0.75 ? albedo.rgb : (COLOR.a > 0.25 ? roof.rgb : bare.rgb);
+	ALBEDO = coat * texture(image, UV).rgb * COLOR.rgb;"""
+## The role of a painted car's surface that carries the mask.
+const MASKED_ROLE := "paint"
+
 ## The roles of a painted model that take a copy's wall tint.
 const TINTED_ROLES := ["wall"]
 
@@ -130,6 +142,7 @@ static var _images: Dictionary = {}      # a model's image (its instance id) -> 
 static var _painted_break := "--painted-break" in OS.get_cmdline_user_args()     # (tools/painted.gd's fault: the image dropped, as before item 809)
 static var _art_break := "--painted-break=art" in OS.get_cmdline_user_args()     # (tools/painted.gd's fault: a 512 image drawn that is not the model's own)
 static var _nolight_break := "--signnight-break" in OS.get_cmdline_user_args()     # (tools/sign_night.gd's fault: the night picture dropped, as before item 819)
+static var _mask_break := "--paintmask-break" in OS.get_cmdline_user_args()     # (tools/painted_car.gd's fault: the mask ignored, body colour everywhere, as before item 833)
 static var _clear_break := "--clearglass-break" in OS.get_cmdline_user_args()     # (tools/clear_glass.gd's fault: a see-through model material drawn solid, as before item 816)
 
 
@@ -143,6 +156,8 @@ static func mat(color, o: Dictionary = {}) -> ShaderMaterial:
 	if o.has("night") and float(o["night"]) < 1.0 and not _night_break:
 		key += "d"
 	if o.get("image") is Texture2D:
+		if o.get("mask", false):
+			key += "m"
 		key += "lt" if o.get("night_light") is Texture2D else "t"
 	var m := ShaderMaterial.new()
 	m.shader = _shader(key)
@@ -152,6 +167,10 @@ static func mat(color, o: Dictionary = {}) -> ShaderMaterial:
 		m.set_shader_parameter("image", o["image"])
 		m.set_shader_parameter("use_vertex", 1.0 if o.get("vertex", false) else 0.0)
 		m.set_shader_parameter("take_tint", 1.0 if o.get("tint", false) else 0.0)
+		if key.contains("m"):     # (no letter before it is an "m": u/s, a/o, s/n, d)
+			var r = o.get("roof", c)
+			m.set_shader_parameter("roof", r if r is Color else Color.from_string(str(r), c))
+			m.set_shader_parameter("bare", Color.WHITE)
 		if key.ends_with("lt"):
 			m.set_shader_parameter("night_light", o["night_light"])
 	m.set_shader_parameter("albedo", c)
@@ -191,6 +210,17 @@ static func fading_smoke(bits: CPUParticles3D, colour: Color) -> StandardMateria
 
 static func tint(m: ShaderMaterial, color: Color) -> void:
 	m.set_shader_parameter("albedo", color)
+
+
+## A burnt wreck (item 833): every colour a material draws goes most of the way to soot: its own,
+## and a painted car's roof and bare trim too (a police car's white must not stay white).
+static func burn(m: ShaderMaterial, k: float = 0.85) -> void:
+	var soot := Color(0.05, 0.05, 0.05)
+	for p in ["albedo", "roof", "bare"]:
+		var c = m.get_shader_parameter(p)
+		if c is Color:
+			m.set_shader_parameter(p, (c as Color).lerp(soot, k))
+	m.set_shader_parameter("rough", 1.0)
 
 
 static func color_of(m: ShaderMaterial) -> Color:
@@ -280,6 +310,9 @@ static func _converted(src: Material, colors: Dictionary) -> Material:
 			c = src.albedo_color
 		if src.albedo_texture != null and not _painted_break:     # (item 809: a painted model keeps its image)
 			o = {"image": painted_image(src.albedo_texture), "vertex": src.vertex_color_use_as_albedo, "tint": role in TINTED_ROLES}
+			if role == MASKED_ROLE and not _mask_break:     # (item 833: a painted car's body, roof and bare trim in one surface)
+				o["mask"] = true
+				o["roof"] = colors.get("roof", c)
 			if src.emission_enabled and src.emission_texture != null and not _nolight_break:     # (item 819: the light on a sign at night)
 				o["night_light"] = painted_image(src.emission_texture)
 	o["rough"] = rough
@@ -388,7 +421,11 @@ static func _shader(key: String) -> Shader:
 			code = code.replace("//@night", "ALBEDO *= mix(1.0, night_keep, clamp(oc_night, 0.0, 1.0));")
 		if key.ends_with("t"):         # (item 809: a painted model's image, its corner shade and a wall tint each copy may have)
 			code = code.replace("uniform float rough", PAINTED_UNIFORMS + "uniform float rough")
-			code = code.replace("ALBEDO = albedo.rgb;", PAINTED_ALBEDO)
+			if key.contains("m"):     # (item 833)
+				code = code.replace("uniform float rough", PAINT_MASK_UNIFORMS + "uniform float rough")
+				code = code.replace("ALBEDO = albedo.rgb;", PAINT_MASK_ALBEDO)
+			else:
+				code = code.replace("ALBEDO = albedo.rgb;", PAINTED_ALBEDO)
 		if key.ends_with("lt"):        # (item 819: a painted model's light at night)
 			var add := NIGHT_LIGHT_UNIFORMS
 			if not code.contains("global uniform float oc_night"):

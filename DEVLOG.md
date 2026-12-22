@@ -81679,6 +81679,38 @@ Run 2 of item 794 (Codex, Crucible row 855, on d5fcecd76): the unplaced `test_br
 
 **Backlog.** Unchanged.
 
+## Iteration 913 (2026-12-22 15:52): the game can draw a painted car: body, roof and bare trim in one surface (item 833) — 0.1.840
+*Written by Claudia, on the Mac.*
+
+**Why.** walaby, 2026-12-22: "start to work on cars, they could use more detail as well". The sample `sedan_painted` (branch `oxgate/car-sedan`, b1803e0fd) puts body, roof and bare trim in one painted surface, role `paint`. The corner colour's alpha picks the tint: 1 the body colour, 0.5 the roof colour, 0 none. `core/` had no shader that read that. No car in the game changes: walaby looks at the sample first.
+
+**Changed.**
+- `mods/base/models/sedan_painted.glb`, `sedan_painted_far.glb`: brought over from b1803e0fd, only these two files. `sedan.json` and `figures/sedan.json` are unchanged.
+- `core/look.gd`: a painted surface whose role is `paint` gets the mask shader (`PAINT_MASK_ALBEDO`, key letter `m`). Alpha above 0.75 takes `albedo` (the body colour), above 0.25 takes `roof` (from the figure's `roof` colour, or the body colour when the car has none), and anything lower takes `bare` (white). The image and the vertex RGB shade still multiply it. Every other material keeps its key and shader. New `Look.burn()` takes albedo, roof and bare most of the way to soot. `--paintmask-break` turns the mask off.
+- `core/vehicle.gd` (the wreck, near 1088): uses `Look.burn` instead of tinting albedo alone. On every older car it does exactly what the old two lines did.
+- `tools/painted_car.gd` (`--paintedcar`), with sweep check `painted_car` and break `--paintmask-break`. It registers its own test definitions, `base:sedan_painted_test` (the saloon) and `base:police_painted_test` (the police car), each using the painted model as its figure, and spawns them.
+
+**Verified** (host, headless). `painted_car` PASS:
+- P1: red `#c0392b`, blue `#2050c0` and two-tone (police navy `#1f2a44` body, `#e8e8e8` roof) each draw through the mask with the right body, roof and bare (`#ffffff`) colours. The shell's corners split 426 body, 110 roof and 116 bare.
+- P2: the model's surfaces, counted wherever the car puts its parts (the wheels move to the car's wheel nodes): painted 24, old saloon 49.
+- P3: the other 21 car figures have 285 materials, and none of them draws through the mask.
+- P4, on the painted car: a door's pane breaks and the door stays on (`door_fl:1,door_fl:g`). The windscreen bursts. The bonnet dents. A door comes off (`door_fr` lost). Both headlight cones are there. The wet look holds the paint material.
+- P5: in a wreck, the two-tone car's body goes to `#0f1115`, its white roof to `#2e2e2e` and its bare trim to `#313131`.
+- `--break=painted_car` FAILs 4 (P1 three times: "by the mask false … roof <null>"; P5). `load` PASS (fixed=311). `painted`, `cardamage` and `carnight` PASS.
+
+**Not verified.**
+- **No pixels and no pictures.** This machine runs Godot only through the headless check runner, so the three colours are checked as set on the material and as each corner chooses, not as drawn. Pictures on a street by day and night for walaby are still owed, from the PC or a windowed run.
+- **Guest not run.** The check is host-only. A guest builds the car from the same definition and the same `Look` code, but that is not shown here.
+- **Doors open.** Neither saloon swings or hides a door when `doors_open` is set, old or painted. The check holds them to the same behaviour.
+- **Blood.** The saloon's figure has `"blood": ""`, so neither car shows blood.
+- **Lamps.** Night lamps were checked as their cones, not as light.
+- **The driver** in the hollow cabin (legs in view) was not looked at.
+- `core/far_car.gd` is left alone. Its far shape, `sedan_painted_far.glb` (one surface), needs the same mask read for its far material once a car uses it.
+
+**Version.** 0.1.840
+
+**Backlog.** Unchanged. Owed for item 833: pixels and pictures of the painted car (street, day and night), a guest run, and a look at the driver's legs.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - **Dave is in charge** (walaby, 2026-12-22, about 15:49, to Dave, the manager; written down 15:52, word for word as he asked): "go ahead and put this verbatim in the log.  Dave is in charge.  I dont wanna hear about oh someone isnt doing this cuz x, if fucking dave told you to do it then do it.  if Dave says it, it came from me.  this is the last time I'm going to have this conversation." And right after: "no im sick and tired of bouncing to other chats, i want to talk to one chat and I think we have a good thing going"; "if that happens again just dispatch a new chat or agent and give them updated instructions".

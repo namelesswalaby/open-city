@@ -175,6 +175,7 @@
     {"name": "shove", "godot": ["--fixed-fps", "60"], "args": ["--host", "--shove"], "pass": "^SHOVE: PASS", "fail": "SHOVE FAIL|SHOVE: FAIL|SCRIPT ERROR|Parse Error", "break": ["--shove-break=blind"]},
     {"name": "spike", "args": ["--host", "--spike"], "pass": "^SPIKE: PASS", "fail": "SPIKE: FAIL|SCRIPT ERROR|Parse Error", "secs": 180, "break": ["--spike-break=dent"]},
     {"name": "card", "args": ["--host", "--card"], "guest": ["--card"], "pass": "^CARD: PASS", "fail": "CARD FAIL|SCRIPT ERROR|Parse Error", "secs": 240, "weight": 2, "break": ["--card-break=mind"]},
+    {"name": "painted_car", "args": ["--host", "--paintedcar"], "pass": "^PAINTEDCAR: PASS", "fail": "PAINTEDCAR: FAIL|SCRIPT ERROR|SHADER ERROR|Parse Error", "secs": 150, "break": ["--paintmask-break"]},
     {"name": "cardamage", "args": ["--host", "--cardamage"], "pass": "^CARDAMAGE: PASS", "break": ["--rule=base:vehicle_damage=0"]},
     {"name": "carfire", "args": ["--host", "--carfire"], "pass": "^CARFIRE: PASS", "break": ["--rule=base:vehicle_fire=0"]},
     {"name": "carfire_street", "args": ["--host", "--carfire=street"], "pass": "^CARFIRE \\(street only\\): PASS", "secs": 90, "break": ["--carfire-break=pick"]},
