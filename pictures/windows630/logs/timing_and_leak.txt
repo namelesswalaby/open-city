@@ -1,0 +1,67 @@
+Six runs at 1920 x 1080 (drawn image), rain, 22:00, Gully's square, no vsync. on = base:active_ragdoll on, off = off.
+== on1 exit 0
+W630 drawn image (1920, 1080), 3D scale 1.00, msaa 2, vsync 0, rev 630
+W630 FRAME ms (live: 2 s before to 5 s after, 765 frames) p50 10.13 p99 22.22 worst 35.15 mean 9.15; over 16.7 ms: 15; over 33.3 ms: 2
+W630 GPU ms p50 2.45 p99 3.83 max 5.09; DRAWS p50 1117 max 1233
+W630 people 7, vehicles 64
+== off1 exit 0
+W630 drawn image (1920, 1080), 3D scale 1.00, msaa 2, vsync 0, rev 630
+W630 FRAME ms (live: 2 s before to 5 s after, 742 frames) p50 10.53 p99 21.64 worst 37.97 mean 9.43; over 16.7 ms: 17; over 33.3 ms: 1
+W630 GPU ms p50 2.55 p99 3.94 max 4.54; DRAWS p50 1116 max 1171
+W630 people 7, vehicles 64
+== on2 exit 0
+W630 drawn image (1920, 1080), 3D scale 1.00, msaa 2, vsync 0, rev 630
+W630 FRAME ms (live: 2 s before to 5 s after, 710 frames) p50 10.83 p99 19.26 worst 39.22 mean 9.85; over 16.7 ms: 20; over 33.3 ms: 4
+W630 GPU ms p50 2.68 p99 4.21 max 4.86; DRAWS p50 1149 max 1257
+W630 people 7, vehicles 64
+== off2 exit 0
+W630 drawn image (1920, 1080), 3D scale 1.00, msaa 2, vsync 0, rev 630
+W630 FRAME ms (live: 2 s before to 5 s after, 601 frames) p50 12.48 p99 25.89 worst 44.15 mean 11.64; over 16.7 ms: 32; over 33.3 ms: 4
+W630 GPU ms p50 3.13 p99 4.85 max 5.46; DRAWS p50 1255 max 1257
+W630 people 7, vehicles 64
+== on3 exit 0
+W630 drawn image (1920, 1080), 3D scale 1.00, msaa 2, vsync 0, rev 630
+W630 FRAME ms (live: 2 s before to 5 s after, 729 frames) p50 10.41 p99 22.52 worst 58.94 mean 9.59; over 16.7 ms: 15; over 33.3 ms: 3
+W630 GPU ms p50 2.61 p99 4.12 max 4.82; DRAWS p50 1146 max 1147
+W630 people 7, vehicles 64
+== off3 exit 0
+W630 drawn image (1920, 1080), 3D scale 1.00, msaa 2, vsync 0, rev 630
+W630 FRAME ms (live: 2 s before to 5 s after, 698 frames) p50 10.93 p99 23.08 worst 43.72 mean 10.02; over 16.7 ms: 20; over 33.3 ms: 3
+W630 GPU ms p50 2.74 p99 4.26 max 4.47; DRAWS p50 1167 max 1171
+W630 people 7, vehicles 64
+
+Exit leak, --verbose, one run each. live = no movie writer; movie = --write-movie at 30 fps; shove/idle = with or without a shove; off = rule off, with a shove.
+== live_shove
+      1 Leaked instance: RefCounted:N - Reference count: 0
+      1 WARNING: 1 ObjectDB instance was leaked at exit (run with `--verbose` for details).
+== live_idle
+      1 Leaked instance: RefCounted:N - Reference count: 0
+      1 WARNING: 1 ObjectDB instance was leaked at exit (run with `--verbose` for details).
+== movie_shove
+      1 ERROR: 1 resources still in use at exit.
+      8 Leaked instance: AudioStreamPlaybackWAV:N - Reference count: 1
+      5 Leaked instance: AudioStreamWAV:N - Reference count: 1
+      1 Leaked instance: AudioStreamWAV:N - Reference count: 3
+      1 Leaked instance: RefCounted:N - Reference count: 0
+      1 Resource still in use: res://mods/base/sounds/metro_closing_under.wav (AudioStreamWAV)
+      1 WARNING: 15 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+== movie_idle
+      1 ERROR: 3 resources still in use at exit.
+      9 Leaked instance: AudioStreamPlaybackWAV:N - Reference count: 1
+      7 Leaked instance: AudioStreamWAV:N - Reference count: 1
+      1 Leaked instance: AudioStreamWAV:N - Reference count: 2
+      1 Resource still in use: res://mods/base/sounds/announce/ditch_line/arriving_yards_back.wav (AudioStreamWAV)
+      1 Resource still in use: res://mods/base/sounds/announce/ditch_line/stand_clear.wav (AudioStreamWAV)
+      1 Resource still in use: res://mods/base/sounds/metro_doors_under.wav (AudioStreamWAV)
+      1 WARNING: 17 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+== movie_off
+      1 ERROR: 4 resources still in use at exit.
+     10 Leaked instance: AudioStreamPlaybackWAV:N - Reference count: 1
+      7 Leaked instance: AudioStreamWAV:N - Reference count: 1
+      1 Leaked instance: AudioStreamWAV:N - Reference count: 3
+      1 Leaked instance: RefCounted:N - Reference count: 0
+      1 Resource still in use: res://mods/base/sounds/announce/ditch_line/arriving_stanehollow_back.wav (AudioStreamWAV)
+      1 Resource still in use: res://mods/base/sounds/announce/ditch_line/stand_clear.wav (AudioStreamWAV)
+      1 Resource still in use: res://mods/base/sounds/metro_arrive_open.wav (AudioStreamWAV)
+      1 Resource still in use: res://mods/base/sounds/metro_doors_open.wav (AudioStreamWAV)
+      1 WARNING: 19 ObjectDB instances were leaked at exit (run with `--verbose` for details).

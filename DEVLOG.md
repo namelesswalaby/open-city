@@ -77879,9 +77879,16 @@ The first piece of 687b-2 (New Crucible rows 240, 247 and 272). It was built bef
 - A body lying across a slope still creeps at about 0.3 m/s, as it did.
 - Nobody but me has judged the look.
 
+**Measured after landing (19:30)**
+
+- One person shoved at Gully's at night in rain, drawn at a true 1920 x 1080, three runs with the ragdoll rule on and three with it off. Middle frame 10.1 to 10.8 ms on, 10.5 to 12.5 ms off; 99 in 100 frames under 19.3 to 22.5 ms on, 21.6 to 25.9 ms off. The rule costs nothing that can be told from the spread between runs.
+- 2 to 5 frames in 100 take longer than 16.7 ms, and the worst were 35 to 59 ms. They come with the rule off as well, and not at the shove itself. What causes them is not found.
+- Left at exit: nothing in the six timed runs, 1 object in a normal run with `--verbose`, and 15 to 19 objects with 1 to 4 sounds when filming, with the rule off as well and with nobody shoved. They are sounds still playing, mostly the metro's. It is not the ragdoll. Codex's 179 objects and 112 resources did not come up in these runs and are not explained.
+- Not measured: several people knocked down at once, and the old code beside the new. `pictures/windows630/logs/timing_and_leak.txt` has the numbers.
+
 **Backlog**
 
-- The rest of 687b-2: frame times at a true 1920 x 1080, the 14 objects left at exit when filming, a sound for the shove, what a guest sees, and the parts that stick after blowing yourself up.
+- The rest of 687b-2: frame times with several people down at once, a sound for the shove, what a guest sees, and the parts that stick after blowing yourself up.
 - `SHOVE`: find what sends the walkers off, on the Mac's side.
 
 ## Iteration 771 (2026-12-21 19:20): Oxgate's highway through the crossroads, four lanes and a raised median, as a road input of its own (item 776)
