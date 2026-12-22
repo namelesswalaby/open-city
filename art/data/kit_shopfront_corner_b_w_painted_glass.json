@@ -1,0 +1,53 @@
+{
+  "bytes": 714684,
+  "triangles_drawn": 1908,
+  "surfaces_drawn": 4,
+  "triangles_solid": 728,
+  "vertices_drawn": 3822,
+  "images": [
+    {
+      "size": [
+        256,
+        128
+      ],
+      "png_bytes": 38730,
+      "video_memory_rgba8_kb": 171,
+      "video_memory_bc1_kb": 21
+    },
+    {
+      "size": [
+        1024,
+        1216
+      ],
+      "png_bytes": 451654,
+      "video_memory_rgba8_kb": 6485,
+      "video_memory_bc1_kb": 811
+    }
+  ],
+  "attributes": [
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "glass_clear": [
+      1,
+      1,
+      1
+    ],
+    "painted": [
+      1,
+      1,
+      1
+    ],
+    "wall": [
+      0.68,
+      0.216,
+      0.143
+    ]
+  },
+  "model": "kit_shopfront_corner_b_w_painted_glass",
+  "file": "mods/base/models/kit_shopfront_corner_b_w_painted_glass.glb",
+  "blender": "5.3.0",
+  "notes": "Main Street kit, painted: the corner of 1924 with its eight-sided tower, its side street on its left. `wall`, its brick, takes the game's tint; outside 2 surfaces, its hall 1 in a part of its own (`inside`), one 1024-wide image painted by its script. 30 m deep. Same solid as kit_shopfront_corner_b_w. Its shop windows are see-through: `glass` is one surface, `glass_clear`, with an empty at each pane (pane_*); show `inside` whenever this model is shown. Window goods: UV home, UV2 food, third UV gifts."
+}
