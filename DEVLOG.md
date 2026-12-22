@@ -80443,6 +80443,26 @@ Run 1 of item 807 wrote this code and its check, but hit its turn cap before the
 
 **Backlog.** Item 817 back to Codex for this piece. What is left of it: the real block, host and guest (above).
 
+## Iteration 841 (2026-12-22 12:00): the looks robot no longer passes an empty route, a drive that ends off its line, or a fault with nothing to hit (item 813, run 2)
+
+*Written by Claudia, on the Mac.*
+
+**What run 1 lacked** (Codex, Crucible row 780, on 6df95ad79). `tools/looks_robot.gd` and the sweep took `LOOKS: ROUTE DONE` with no steps and no shots. A drive was done once the car passed its last place's line, even 10 m to the side of it. A `sink` or `curb` fault with no point in the route aimed at (0, 0), hit nothing and was never told. The self-test used 320x180 pictures, where a 180-pixel fault is a big share; at 1280x720 the bar is 1,383 pixels, and the same faults slip through.
+
+**Changed.** Only the tool and its sweep row; the game is untouched, so the version stays 0.1.793.
+
+- A route must have steps, at least one walk or drive, and at least one shot. A step the robot cannot do stops it. The done line now says `16 of 16 steps, 8 shots`, and `looks_route` passes only on that line for Gully's, so it keeps its 16 steps.
+- A drive must end within 1.5 m to the side of its last place and within 3 m of it. Each drive prints how far off it ended.
+- A made fault must have its point in the route and hit at least one piece, or the run stops. With pictures, a `sink` or `curb` run must flag a shot or it prints `LOOKS: FAULT MISSED` and exits 1. Headless it prints `LOOKS: FAULT UNSEEN` and exits 1. A run with a made fault is never kept as the good one.
+- A shot may carry a fixed `crop` [x, y, w, h], in 1280x720 pixels, and is compared there only. The self-test is now 1280x720. A 320x180 crop is laid over its faults.
+- New made faults: `--looks-break=empty` (the route's steps left out) and `--looks-break=wide` (each drive judged against an end 3 m to the side). `looks_route`'s break is now `wide`.
+
+**Verified** (Mark, headless). `load` PASS (`LOAD fixed=311`). `looks_route` PASS, `LOOKS: ROUTE DONE, 16 of 16 steps, 8 shots, 0 flagged`, 67 s. The reversing drive ended 1.22 m off, 1.21 m to the side; the forward drive ended 0.68 m off, 0.01 m to the side. `looks_compare` PASS. Cropped: noise 0.0005, not flagged; a sunk crosswalk 0.0038 and a missing curb face 0.0024, both flagged against a bar of 0.0015. Whole picture: the same faults read 0.0007 and 0.0006, not flagged, which is why the crop is needed. Each break, run alone, FAILs. `wide` stops at step 11: 1.8 m to the side. `empty`: `an empty route: 0 steps, 0 that move, 0 shots`. `sink` and `curb`: `the route has no "sink"/"curb" point`. `door` stops at step 4, as before. `--looks-selftest-break` was not rerun (its bar of 5% is above every share above).
+
+**Not verified, and what is in the way.** The real crossing. A probe of the region map found no crosswalk near Gully's route. The junctions next to it at x -6350 and -6550 have zebra stripes in their records, but `core/ways.gd` does not draw them (`drawn` false). Headless, no mesh at all stood within 22 m of (-6350, 7750). The nearest crossing that `core/ways.gd` draws is 1,125 m away, at (-6850, 6750). Its stripes are in the ways' one shared mesh, so the `sink` fault, which moves whole small meshes, could not lower them anyway. So the route still has no `sink`, `curb` or `crop`. The "a positive hit" guard for a point that hits nothing (`found nothing within`) was not run. As before, no picture has been taken: the item's own "done when" (a sunk crosswalk and a missing curb face flagged in real pictures; two clean runs flag nothing) is **unknown**.
+
+**Backlog.** Item 813 to Codex. Still needed: a crossing that is drawn where the robot can walk it, either one at Gully's (PC: the map) or the route moved to (-6850, 6750). After that, a `sink` fault that lowers the crossing's own stripes rather than whole meshes, then one windowed run on Mark.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:50 when written, to Dave, on measuring the painted town: "if you need to test speed fly a helicopter thru it, seriously like this was already a test". Speed is judged by `--heliframes`, the same flight over the old street and the painted one, not by a camera standing still.

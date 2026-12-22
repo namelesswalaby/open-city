@@ -28,7 +28,11 @@ extends Node
 ##   LOOKS: ROUTE DONE, <n> shots, <k> flagged[: names]     or     LOOKS: ROUTE STOPPED at step <i>: why   (exit 1)
 ## Made faults: --looks-break=door (a wall across Gully's doors: the route must stop); --looks-break=sink (every
 ## piece of the city within 4 m of the route's "sink" point [x, z] put 5 cm down) and --looks-break=curb (the
-## pieces within 1.5 m of its "curb" point hidden): with pictures, the shots that see them must be FLAGGED.
+## pieces within 1.5 m of its "curb" point hidden): with pictures, a shot must be FLAGGED (else LOOKS: FAULT MISSED,
+## exit 1); headless, LOOKS: FAULT UNSEEN, exit 1; a route with no such point, or nothing there, stops.
+## A shot may carry "crop": [x, y, w, h], pixels of 1280x720: it is compared there only (a crossing's crop).
+## --looks-break=empty (the route's steps left out: an empty route must stop, not be DONE) and --looks-break=wide
+## (each drive judged against an end 3 m to the side of its own: the drive must stop).
 ## --looks-selftest: the comparison alone, on made pictures, no game (LOOKS_SELFTEST: PASS or FAIL);
 ## --looks-selftest-break makes it blind to small changes, and it must FAIL.
 
@@ -38,6 +42,8 @@ const NOISE_TIMES := 2.0       # ... nor for less than this times its own usual 
 const NOISE_MOST := 0.02       # the usual noise never widens past this: a shot that noisy is a finding itself
 const SIZE := Vector2i(1280, 720)
 const STUCK_S := 5.0
+const SIDE_MOST := 1.5         # a drive is not done if it ends further than this to the side of its last place (Codex, row 780: 10 m passed)
+const END_MOST := 3.0          # ... nor further than this from it at all
 const AHEAD := 4.5
 
 var main: Node
@@ -51,6 +57,7 @@ var pictures := false
 var cam: Camera3D
 var root_dir := ""
 var shots_taken: Array = []
+var shot_steps: Dictionary = {}       # shot name -> its step (for its crop)
 
 
 func _ready() -> void:
@@ -87,6 +94,16 @@ func run() -> void:
 	if not read is Dictionary:
 		return _stopped(-1, "no route tools/looks_routes/%s.json" % route_name)
 	route = read
+	var steps: Array = route.get("steps", []) if route.get("steps") is Array and fault != "empty" else []
+	var moves := 0
+	var n_shots := 0
+	for s in steps:
+		if not s is Dictionary or not (s.has("walk") or s.has("get_in") or s.has("get_out") or s.has("drive") or s.has("shot")):
+			return _stopped(-1, "a step the robot cannot do: %s" % str(s))
+		moves += 1 if (s.has("walk") or s.has("drive")) else 0
+		n_shots += 1 if s.has("shot") else 0
+	if moves == 0 or n_shots == 0:              # (Codex, row 780: an empty route said ROUTE DONE)
+		return _stopped(-1, "an empty route: %d steps, %d that move, %d shots" % [steps.size(), moves, n_shots])
 	root_dir = ProjectSettings.globalize_path("res://.test/looks/" + route_name)
 	for d in ["last", "good", "flagged"]:
 		DirAccess.make_dir_recursive_absolute(root_dir.path_join(d))
@@ -119,12 +136,14 @@ func run() -> void:
 		var put := Vector3(p.x, main.city.stand_on(Vector3(p.x, 0, p.y)) + 0.6, p.y)
 		car = main.spawn_entity({"id": str(c["id"]), "xform": Transform3D(Basis(Vector3.UP, deg_to_rad(float(c.get("yaw", 0.0)))), put), "transient": true}) as Node3D
 		await _wait(1.5)
-	_faults()
+	var bad := _faults()
+	if bad != "":
+		return _stopped(-1, bad)
 	if pictures:
 		cam = Camera3D.new()
 		cam.far = 1500.0
 		main.add_child(cam)
-	var steps: Array = route["steps"]
+	var done := 0
 	for i in steps.size():
 		var s: Dictionary = steps[i]
 		var why := ""
@@ -141,7 +160,8 @@ func run() -> void:
 		print("LOOKS step %d %s: %s" % [i + 1, str(s.keys()[0]), "done" if why == "" else why])
 		if why != "":
 			return _stopped(i + 1, why)
-	_judge()
+		done += 1
+	_judge(done, steps.size())
 
 
 func _stopped(step: int, why: String) -> void:
@@ -151,8 +171,11 @@ func _stopped(step: int, why: String) -> void:
 	get_tree().quit(1)
 
 
-## The made faults, for showing that the robot sees what it was made to see.
-func _faults() -> void:
+## The made faults, for showing that the robot sees what it was made to see. "" or why the fault cannot be made
+## (a route with no point for it, or nothing there to break: each must hit something, Codex row 780).
+func _faults() -> String:
+	if fault != "" and not fault in ["door", "sink", "curb", "empty", "wide"]:
+		return "no made fault called %s" % fault
 	if fault == "door":
 		var wall := StaticBody3D.new()
 		var cs := CollisionShape3D.new()
@@ -165,7 +188,9 @@ func _faults() -> void:
 		w.y = main.city.stand_on(w) + 1.5
 		wall.global_position = w
 	elif fault == "sink" or fault == "curb":
-		var p := _v2(route.get(fault, [0, 0]))
+		if not (route.get(fault) is Array and (route[fault] as Array).size() == 2):
+			return "the route has no \"%s\" point for the made fault" % fault
+		var p := _v2(route[fault])
 		var r := 4.0 if fault == "sink" else 1.5
 		var n := 0
 		for m in main.city.find_children("*", "MeshInstance3D", true, false):
@@ -178,6 +203,9 @@ func _faults() -> void:
 				else:
 					mi.visible = false
 		print("LOOKS made fault %s at (%.1f, %.1f): %d pieces" % [fault, p.x, p.y, n])
+		if n == 0:
+			return "the made fault %s found nothing within %.1f m of (%.1f, %.1f)" % [fault, r, p.x, p.y]
+	return ""
 
 
 ## Walks to each place by the walk key, facing it. "" or where they were stopped.
@@ -264,6 +292,11 @@ func _drive(line: Array, back: bool) -> String:
 		var dir := (way[seg + 1] - way[seg]).normalized()
 		var along := clampf((at - way[seg]).dot(dir), 0.0, way[seg].distance_to(way[seg + 1]))
 		if seg == way.size() - 2 and (at.distance_to(way[-1]) < 0.7 or (at - way[seg + 1]).dot(dir) >= -0.2):
+			var end := way[-1] + (Vector2(-dir.y, dir.x) * 3.0 if fault == "wide" else Vector2.ZERO)
+			var side := absf(dir.cross(at - end))
+			print("LOOKS drive ended %.2f m from its last place, %.2f m to the side" % [at.distance_to(end), side])
+			if side > SIDE_MOST or at.distance_to(end) > END_MOST:
+				why = "the drive ended %.1f m off its last place (%.1f, %.1f), %.1f m to the side" % [at.distance_to(end), end.x, end.y, side]
 			break
 		var left := AHEAD if not back else 3.0
 		var s := seg
@@ -310,6 +343,7 @@ func _drive(line: Array, back: bool) -> String:
 func _shot(s: Dictionary) -> void:
 	var name := str(s["shot"])
 	shots_taken.append(name)
+	shot_steps[name] = s
 	if not pictures:
 		print("LOOKS shot %s: no picture (headless)" % name)
 		return
@@ -334,7 +368,7 @@ func _shot(s: Dictionary) -> void:
 
 
 ## This run beside the last good one, shot by shot.
-func _judge() -> void:
+func _judge(done: int, total: int) -> void:
 	me.auto_drive = null
 	var flagged: Array = []
 	if pictures:
@@ -350,7 +384,7 @@ func _judge() -> void:
 			if not FileAccess.file_exists(good):
 				print("LOOKS shot %s new: nothing to lay it beside" % name)
 				continue
-			var r := compare(Image.load_from_file(good), Image.load_from_file(mine))
+			var r := compare(Image.load_from_file(good), Image.load_from_file(mine), DELTA, crop_of(shot_steps.get(name, {})))
 			var usual := float(noise.get(name, 0.0))
 			var bar := maxf(FLOOR, usual * NOISE_TIMES)
 			var flag: bool = r["share"] > bar
@@ -360,7 +394,9 @@ func _judge() -> void:
 				flagged.append(name)
 				var stamp := Time.get_datetime_string_from_system().replace(":", "").replace("-", "").replace("T", "-")
 				(r["pair"] as Image).save_png(root_dir.path_join("flagged").path_join("%s_%s.png" % [stamp, name]))
-		if flagged.is_empty() or keep_good:
+		if fault != "":
+			pass                                 # (a run with a made fault is never kept as the good one)
+		elif flagged.is_empty() or keep_good:
 			for name: String in shots_taken:
 				DirAccess.copy_absolute(root_dir.path_join("last").path_join(name + ".png"), root_dir.path_join("good").path_join(name + ".png"))
 				noise[name] = minf(NOISE_MOST, maxf(float(noise.get(name, 0.0)), float(shares.get(name, 0.0))))
@@ -368,16 +404,39 @@ func _judge() -> void:
 			fw.store_string(JSON.stringify(noise, "\t"))
 			fw.close()
 			print("LOOKS this run is now the good one%s" % (" (--looks-good)" if keep_good and not flagged.is_empty() else ""))
-	print("LOOKS: ROUTE DONE, %d shots, %d flagged%s" % [shots_taken.size(), flagged.size(), (": " + ", ".join(flagged)) if not flagged.is_empty() else ""])
+	print("LOOKS: ROUTE DONE, %d of %d steps, %d shots, %d flagged%s" % [done, total, shots_taken.size(), flagged.size(), (": " + ", ".join(flagged)) if not flagged.is_empty() else ""])
+	var missed := ""
+	if fault in ["sink", "curb"]:            # a made fault the pictures must see: the run fails unless a shot is FLAGGED
+		if not pictures:
+			missed = "LOOKS: FAULT UNSEEN, %s: headless, no pictures to see it in" % fault
+		elif flagged.is_empty():
+			missed = "LOOKS: FAULT MISSED, %s: no shot flagged" % fault
+	if missed != "":
+		print(missed)
 	await _wait(0.3)
-	get_tree().quit(0)
+	get_tree().quit(0 if missed == "" else 1)
+
+
+## A shot's fixed crop [x, y, w, h] in pixels of SIZE, or none (the whole picture). A crop is laid over the one
+## place a shot is for (a crossing), so a fault there is a share of the crop, not lost in the frame: at 1280x720
+## the bar of FLOOR is 1,383 pixels of the whole picture (Codex, row 780).
+static func crop_of(s: Dictionary) -> Rect2i:
+	if s.get("crop") is Array and (s["crop"] as Array).size() == 4:
+		var c: Array = s["crop"]
+		return Rect2i(int(c[0]), int(c[1]), int(c[2]), int(c[3])).intersection(Rect2i(Vector2i.ZERO, SIZE))
+	return Rect2i()
 
 
 ## {share, pair}: the share of pixels changed by more than DELTA, and the good one, this one and the changes in red,
 ## side by side (half size).
-static func compare(a: Image, b: Image, delta: int = DELTA) -> Dictionary:
+static func compare(a: Image, b: Image, delta: int = DELTA, crop := Rect2i()) -> Dictionary:
 	if a == null or b == null or a.is_empty() or b.is_empty():
 		return {"share": 1.0, "pair": Image.create(8, 8, false, Image.FORMAT_RGBA8)}
+	if crop.has_area():
+		if a.get_size() != b.get_size():
+			b.resize(a.get_width(), a.get_height(), Image.INTERPOLATE_BILINEAR)
+		a = a.get_region(crop.intersection(Rect2i(Vector2i.ZERO, a.get_size())))
+		b = b.get_region(crop.intersection(Rect2i(Vector2i.ZERO, b.get_size())))
 	a.convert(Image.FORMAT_RGBA8)
 	b.convert(Image.FORMAT_RGBA8)
 	if a.get_size() != b.get_size():
@@ -412,12 +471,13 @@ func selftest() -> void:
 	var blind := OS.get_cmdline_user_args().has("--looks-selftest-break")
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 813
-	var w := 320
-	var h := 180
+	var w := SIZE.x                         # the real picture's size (Codex, row 780: at 320x180 small faults passed
+	var h := SIZE.y                         # that a 1280x720 picture loses in its 1,383-pixel bar)
 	var base := Image.create(w, h, false, Image.FORMAT_RGBA8)
 	for y in h:
 		for x in w:
 			base.set_pixel(x, y, Color(0.3 + 0.4 * x / w, 0.5, 0.2 + 0.5 * y / h))
+	var crop := Rect2i(480, 440, 320, 180)  # the crossing's fixed crop: the faults lie in it
 	var noisy := base.duplicate() as Image
 	for k in int(w * h * 0.0005):          # a few pixels far off: edges a frame draws differently
 		noisy.set_pixel(rng.randi_range(0, w - 1), rng.randi_range(0, h - 1), Color(1, 1, 1))
@@ -426,13 +486,14 @@ func selftest() -> void:
 			var c := noisy.get_pixel(x, y)
 			noisy.set_pixel(x, y, Color(clampf(c.r + rng.randf_range(-0.04, 0.04), 0, 1), c.g, c.b))
 	var sunk := noisy.duplicate() as Image
-	sunk.fill_rect(Rect2i(120, 120, 60, 3), Color(0.35, 0.35, 0.36))       # a crosswalk's 60 px edge, 3 px dark
+	sunk.fill_rect(Rect2i(600, 520, 60, 3), Color(0.35, 0.35, 0.36))       # a crosswalk's 60 px edge, 3 px dark
 	var hollow := noisy.duplicate() as Image
-	hollow.fill_rect(Rect2i(40, 140, 50, 2), Color(0.05, 0.05, 0.05))       # a curb's face, 50 px by 2, gone dark
+	hollow.fill_rect(Rect2i(520, 540, 50, 2), Color(0.05, 0.05, 0.05))      # a curb's face, 50 px by 2, gone dark
 	var bar := FLOOR if not blind else 0.05
 	var fails := 0
-	for c in [["the same build's noise", noisy, false], ["a crosswalk sunk", sunk, true], ["a curb face missing", hollow, true]]:
-		var r := compare(base.duplicate(), (c[1] as Image).duplicate())
+	for c in [["the same build's noise, cropped", noisy, false, crop], ["a crosswalk sunk, cropped", sunk, true, crop], ["a curb face missing, cropped", hollow, true, crop],
+			["a crosswalk sunk, the whole picture (lost in it: why a crop)", sunk, false, Rect2i()], ["a curb face missing, the whole picture", hollow, false, Rect2i()]]:
+		var r := compare(base.duplicate(), (c[1] as Image).duplicate(), DELTA, c[3])
 		var flag: bool = r["share"] > bar
 		var ok: bool = flag == c[2]
 		if not ok:
