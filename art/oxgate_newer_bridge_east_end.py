@@ -1,8 +1,10 @@
 """Oxgate newer 615 m river bridge: 7.50 m east highway-side land abutment (unmirrored).
 
 Measured in game axes (-X west toward the bridge spans, +X east onto land, +Y up, +Z south):
-  * Completes the 615.0 m crossing (7.50 m west abutment + twenty 30.00 m spans + 7.50 m east
-    abutment = 615.0 m). Zero (0, 0, 0) sits on the roadway crown at the piece's middle.
+  * Completes the 615.0 m crossing (7.50 m west abutment + eighteen 30.00 m and three 20.00 m spans +
+    7.50 m east abutment = 615.0 m; art/oxgate_newer_bridge_span.py lists them). Zero (0, 0, 0) sits
+    on the roadway crown at the piece's middle.
+  * Stands from x -790 to -782.5 on z 4750, level, its road at 4.20 m: the land's own height there.
   * Preserves the exact 14.50 m asymmetric cross-section without mirroring:
       - North parapet (-7.25 .. -6.75 m), 10.00 m two-lane carriageway and shoulders (-6.75 ..
         +3.25 m), 0.50 m concrete separator barrier (+3.25 .. +3.75 m) with east amber hazard
@@ -59,7 +61,13 @@ def build():
         b.box((-3.20, -2.075, bz), (0.86, 0.15, 1.15), m["concrete"], solid=True)
         b.box((-3.20, -1.98, bz), (0.64, 0.05, 0.84), m["rail_dark"])
     # Backwall behind girder ends (x = -2.65 .. -2.35 m)
-    b.box((-2.50, -1.195, 0.0), (0.30, 1.91, 14.50), m["concrete"], solid=True)
+    b.box((-2.50, -1.195, 0.0), (0.30, 1.91, 14.46), m["concrete"], solid=True)
+
+    # The first span's girders carry on over the bearings: their ends, drawn here (the span is only as long as its deck)
+    for gz in (-5.10, -0.20, 4.90):
+        b.box((-3.17, -1.12, gz), (1.04, 1.76, 0.22), m["steel_slate"], solid=True)
+        b.box((-3.17, -1.93, gz), (1.04, 0.14, 0.58), m["rail_dark"])
+        b.box((-3.17, -0.30, gz), (1.04, 0.12, 0.52), m["rail_dark"])
 
     # --- 2. Unmirrored 14.50 m Deck Surfaces (North Roadway, South Green Walk-and-Cycle Path) ---
     b.box((0.0, -0.13, 0.0), (LX, 0.22, 14.50), m["concrete"], solid=True)
@@ -128,6 +136,7 @@ def build():
     notes = (
         "East highway-side land abutment of the 615.0 m newer river bridge (7.50 m along X, "
         "14.50 m deck width, roadway top at y = 0.00 m, footing to y = -6.50 m, unmirrored). "
+        "Stands level at x -790 to -782.5, its road at 4.20 m. "
         "Keeps the 10.00 m roadway and shoulders on the north (-Z), 0.50 m separator barrier with "
         "east amber hazard nose, and 3.00 m green walk-and-cycle path continuously on the south "
         "(+Z). West girder bearing shelf at y = -2.00 m with elastomeric pads, stepped rural wing "
