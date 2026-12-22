@@ -244,14 +244,14 @@ class Home(Build):
                         self.line(along, u - 0.025, u + 0.025, t0, t1, face, out, line, 0.024, True)
                 u += battens
 
-    def roof(self, ridge, a0, a1, tops, role="roof", thick=0.16, solid=True, under="soffit", edge="trim", seams=0.0, seam_role=None):
+    def roof(self, ridge, a0, a1, tops, role="roof", thick=0.16, solid=True, under="soffit", edge="trim", seams=0.0, seam_role=None, ends=None):
         """A roof as a section swept along its ridge ("x" or "z") from a0 to a1: tops [(u, y), ...] is its upper line across the
         ridge, one eave to the other, so two points are a shed, three a gable or a saltbox, five a gambrel."""
         n = len(tops)
         low = [(u, y - thick) for u, y in reversed(tops)]
         edges = {i: under for i in range(n, 2 * n)}
         edges[n - 1] = edges[2 * n - 1] = edge
-        self.sheet("z" if ridge == "x" else "x", a0, a1, list(tops) + low, role, solid=solid, edges=edges, ends=(edge, edge))
+        self.sheet("z" if ridge == "x" else "x", a0, a1, list(tops) + low, role, solid=solid, edges=edges, ends=ends or (edge, edge))
         if seams:                               # a metal roof's standing seams
             k = max(1, int(round((a1 - a0) / seams)))
             for i in range(k + 1):
