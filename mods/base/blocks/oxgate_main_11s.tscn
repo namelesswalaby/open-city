@@ -1,0 +1,129 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="Script" path="res://core/blocks/night_glass.gd" id="night_glass"]
+[ext_resource type="PackedScene" path="res://mods/base/models/bench.glb" id="bench"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_courthouse.glb" id="oxgate_courthouse"]
+
+[node name="oxgate_main_11s" type="Node3D"]
+script = ExtResource("block")
+title = "Main Street, Oxgate, Fourth to Fifth"
+ground_color = Color(0.36, 0.42, 0.27, 1)
+more = {"scatter": [{"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [4.2, 4.6000000000000005], "kind": "tree", "count": 1, "area": [5.9, -42.5, 6.1, -42.3], "gap": 0.5, "seed": 1110, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [4.2, 4.6000000000000005], "kind": "tree", "count": 1, "area": [15.9, -42.5, 16.1, -42.3], "gap": 0.5, "seed": 1111, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [12, 12.4], "kind": "tree", "count": 1, "area": [-20.1, -32.1, -19.9, -31.9], "gap": 0.5, "seed": 1112, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [10, 10.4], "kind": "tree", "count": 1, "area": [-34.1, -30.1, -33.9, -29.9], "gap": 0.5, "seed": 1113, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [11, 11.4], "kind": "tree", "count": 1, "area": [13.9, -33.1, 14.1, -32.9], "gap": 0.5, "seed": 1114, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [13, 13.4], "kind": "tree", "count": 1, "area": [31.9, -31.1, 32.1, -30.9], "gap": 0.5, "seed": 1115, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [11, 11.4], "kind": "tree", "count": 1, "area": [-35.1, 11.9, -34.9, 12.1], "gap": 0.5, "seed": 1116, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [9, 9.4], "kind": "tree", "count": 1, "area": [34.9, -14.1, 35.1, -13.9], "gap": 0.5, "seed": 1117, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [13, 13.4], "kind": "tree", "count": 1, "area": [-26.1, 30.9, -25.9, 31.1], "gap": 0.5, "seed": 1118, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [10, 10.4], "kind": "tree", "count": 1, "area": [-9.1, 33.9, -8.9, 34.1], "gap": 0.5, "seed": 1119, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [12, 12.4], "kind": "tree", "count": 1, "area": [23.9, 31.9, 24.1, 32.1], "gap": 0.5, "seed": 1120, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [10, 10.4], "kind": "tree", "count": 1, "area": [35.9, 25.9, 36.1, 26.1], "gap": 0.5, "seed": 1121, "clear": [], "anywhere": true}], "street_things": [["base:hydrant", -34.0, -42.4, 180]], "street_mix": false}
+metadata/_about = "Half of a block of Oxgate's Main Street (docs/towns/oxgate_slice.md). Written by tools/make_oxgate_main.py from the plan: do not edit by hand."
+
+metadata/alley = []
+
+metadata/holds = [0, 1]
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="Steps" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0, -29.0)
+script = ExtResource("paint")
+size = Vector2(6.0, 20.0)
+color = Color(0.553, 0.553, 0.533, 1)
+
+[node name="StepsS" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0, 28.0)
+script = ExtResource("paint")
+size = Vector2(6.0, 22.0)
+color = Color(0.553, 0.553, 0.533, 1)
+
+[node name="StepsW" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32.0, 0, -1.0)
+script = ExtResource("paint")
+size = Vector2(14.0, 4.0)
+color = Color(0.553, 0.553, 0.533, 1)
+
+[node name="StepsE" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.0, 0, -1.0)
+script = ExtResource("paint")
+size = Vector2(14.0, 4.0)
+color = Color(0.553, 0.553, 0.533, 1)
+
+[node name="RoundN" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0, -23.0)
+script = ExtResource("paint")
+size = Vector2(62.0, 2.0)
+color = Color(0.553, 0.553, 0.533, 1)
+
+[node name="RoundS" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0, 21.0)
+script = ExtResource("paint")
+size = Vector2(62.0, 2.0)
+color = Color(0.553, 0.553, 0.533, 1)
+
+[node name="RoundW" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.0, 0, -1.0)
+script = ExtResource("paint")
+size = Vector2(2.0, 42.0)
+color = Color(0.553, 0.553, 0.533, 1)
+
+[node name="RoundE" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.0, 0, -1.0)
+script = ExtResource("paint")
+size = Vector2(2.0, 42.0)
+color = Color(0.553, 0.553, 0.533, 1)
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Courthouse" parent="Buildings" instance=ExtResource("oxgate_courthouse")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0.0, 0, -1.0)
+metadata/pad = "shops"
+metadata/height = 39.8
+metadata/walk_in = true
+metadata/front = 18.0
+metadata/deep = 9.0
+metadata/wide = 50.1
+
+[node name="Bench1" parent="Buildings" instance=ExtResource("bench")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -9, 0, -29)
+metadata/pad = false
+
+[node name="Bench2" parent="Buildings" instance=ExtResource("bench")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 9, 0, -26)
+metadata/pad = false
+
+[node name="Bench3" parent="Buildings" instance=ExtResource("bench")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -32, 0, -14)
+metadata/pad = false
+
+[node name="Bench4" parent="Buildings" instance=ExtResource("bench")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33, 0, 8)
+metadata/pad = false
+
+[node name="Bench5" parent="Buildings" instance=ExtResource("bench")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -14, 0, 30)
+metadata/pad = false
+
+[node name="Bench6" parent="Buildings" instance=ExtResource("bench")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, 28)
+metadata/pad = false
+
+[node name="Bays" type="Node3D" parent="."]
+
+[node name="Vehicles" type="Node3D" parent="."]
+
+[node name="Car1" type="Node3D" parent="Vehicles"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 1.25, 0.3, -44.3)
+script = ExtResource("spawn")
+thing = "base:pickup"
+use_color = true
+color = Color(0.15, 0.2, 0.38, 1)
+
+[node name="Car2" type="Node3D" parent="Vehicles"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 8.28, 0.3, -44.3)
+script = ExtResource("spawn")
+thing = "base:sedan"
+use_color = true
+color = Color(0.62, 0.5, 0.3, 1)
+
+[node name="Car3" type="Node3D" parent="Vehicles"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 28.26, 0.3, -44.3)
+script = ExtResource("spawn")
+thing = "base:sedan"
+use_color = true
+color = Color(0.88, 0.86, 0.8, 1)

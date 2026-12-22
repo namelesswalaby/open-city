@@ -1,0 +1,63 @@
+{
+  "model": "oxgate_main_signs_9s",
+  "file": "mods/base/models/oxgate_main_signs_9s.glb",
+  "bytes": 604144,
+  "blender": "5.3.1",
+  "built": "2026-12-22",
+  "build_seconds": 0.05,
+  "triangles": 11028,
+  "size_m": [
+    47.277,
+    24.585,
+    5.022
+  ],
+  "roles": [
+    "brown",
+    "face",
+    "glass",
+    "green",
+    "navy",
+    "plum",
+    "red",
+    "sill",
+    "wall_paint"
+  ],
+  "notes": "Oxgate, Main Street, 9s, the south side: the names over its shops, west to east: Mill Street Grocery, Kovacs Welding Supply, Plasma Center, Payday Loans, Crossing Coffee.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_main_signs_9s",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 11028,
+      "roles": [
+        "navy",
+        "face",
+        "plum",
+        "red",
+        "green",
+        "brown",
+        "sill",
+        "glass",
+        "wall_paint"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 0,
+      "roles": []
+    }
+  ]
+}

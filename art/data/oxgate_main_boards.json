@@ -1,0 +1,53 @@
+{
+  "model": "oxgate_main_boards",
+  "file": "mods/base/models/oxgate_main_boards.glb",
+  "bytes": 8744,
+  "blender": "5.3.1",
+  "built": "2026-12-22",
+  "build_seconds": 0.01,
+  "triangles": 108,
+  "size_m": [
+    3.7,
+    0.085,
+    2.84
+  ],
+  "roles": [
+    "paper",
+    "ply",
+    "ply_dark"
+  ],
+  "notes": "Plywood over the doorway of a shop to let on Oxgate's Main Street, 3.7 m wide. A solid sheet. Zero on the pavement at the shop's front wall, looking to +Z.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_main_boards",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 72,
+      "roles": [
+        "ply",
+        "ply_dark",
+        "paper"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 36,
+      "roles": [
+        "ply"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "model": "oxgate_main_signs_10nb",
+  "file": "mods/base/models/oxgate_main_signs_10nb.glb",
+  "bytes": 785068,
+  "blender": "5.3.1",
+  "built": "2026-12-22",
+  "build_seconds": 0.06,
+  "triangles": 14352,
+  "size_m": [
+    75.544,
+    27.785,
+    8.23
+  ],
+  "roles": [
+    "brown",
+    "face",
+    "glass",
+    "green",
+    "navy",
+    "plum",
+    "red",
+    "sill",
+    "wall_paint"
+  ],
+  "notes": "Oxgate, Cherry Street, 10nb: the names over its shops, west to east: Second Shift Diner, Dented Box, Office Chairs, Resumes, Goggles & Gloves, Badge Photos, Brandt Uniform Laundry.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_main_signs_10nb",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 14352,
+      "roles": [
+        "navy",
+        "face",
+        "plum",
+        "red",
+        "green",
+        "brown",
+        "sill",
+        "glass",
+        "wall_paint"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 0,
+      "roles": []
+    }
+  ]
+}

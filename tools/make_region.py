@@ -3448,7 +3448,7 @@ def build():
                                      "leaves": ["#1e3c32", "#294835", "#31563e", "#395d44"]}]}],
         "region_rules": {"grid": int(grid), "base_height": PLAIN, "scatter": COUNTRY_RULES},
         "street_mix": {"fill": 0.5},
-        "traffic_lights": {"green": 12, "amber": 3, "gap": 1.5,
+        "traffic_lights": {"green": 12, "amber": 3, "gap": 1.5, "also": make_oxgate_main.signals(),
                            # item 282: the wide roads and the motorway's feeders wear mast arms over their lanes
                            "masts": [{"kinds": ["avenue"], "min_width": 12, "model": "base:models/traffic_light_mast.glb"},
                                      {"kinds": ["avenue", "ramp"], "model": "base:models/traffic_light_mast_short.glb"}]},
