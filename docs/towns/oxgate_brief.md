@@ -1,6 +1,8 @@
 # Oxgate: the brief for the whole town
 
-**Agreed with walaby on 2026-12-22.** Dave (manager) wrote it down from a night's talk with him. **Drawing only: nothing is dug, and nothing goes on main**, but for the one block on a branch under "Tonight". It is done when it covers "The whole town" (walaby).
+**Agreed with walaby on 2026-12-22.** Dave (manager) wrote it down from a night's talk with him. It is done when it covers "The whole town" (walaby).
+
+**Build all of it** (updated 2026-12-22 08:12). The drawing is done and checked, and one block of Main is built. Dave had limited the night to that one block; walaby had asked for "a built oxgate", and the limit is off. "Building it" below replaces "Tonight".
 
 ![Oxgate, from the talk](oxgate_brief.png)
 
@@ -29,7 +31,22 @@ The picture is a sketch laid over the game's own map file, to show where things 
 
 **Not in it:** Tolvermill's dam and pond ("lets leave that redesign of tolvermill for another day"), any digging, and any building beyond the one block below.
 
-## Tonight, 2026-12-22
+## Building it (2026-12-22 08:12)
+
+The whole town, piece after piece, from [the plan](oxgate_town.md) (it lands with the town's branch). **One piece finishing starts the next.** Nobody waits for a yes between pieces, and nobody holds because the list looks finished: it is finished when the town is.
+
+- **THE VERTICAL SLICE COMES FIRST, ahead of the order below** (walaby asked for it on 2026-12-21 at 12:02; written here at 08:16). From Gully's, up the highway to the corner, and down Main toward the river, block after block from the highway: streets, shops you walk into, homes, parking, lights at night. Something he can play by **12:00 today**: whatever is joined up by then, from Gully's as far down Main as it goes, as a Windows build he can start, with pictures. Then carry on to the river and the park. The newer bridge and everything after it wait for that.
+- **Where**: one branch, `oxgate/town`, from `oxgate/main-block-1`. Never main until walaby says. One place a commit, each pushed when its checks pass.
+- **Order**: (1) what the 490 extra draws on Main's first block are, mended before a second block; (2) the newer bridge; (3) the strip redrawn round the students' path, and the path from the hospital to the mall; (4) the rest of Main to the river, and the park; (5) Sawmill Lane; (6) the water, from the south shore on, each road's bridge before the cut under it; (7) the highway's shops, the truck stop and the elevator; (8) the north side and the old village; (9) the south side and the fairgrounds; (10) the east side, outward from the hospital; (11) the second college and the last of the path; (12) the freight railway's part; (13) the river homes, then the other home plots.
+- **Two at once, all the time**, on two pieces that do not meet, in two checkouts on the PC. Claude picks them.
+- **Everyone builds.** Claude on the PC: the ground, streets, water and blocks, two at once. Mark: the systems in items 789 to 793 of `NOW.md` (crossings, the freight train, meals and drinks, clothes and hair, hours and lobbies), on main but placed nowhere. Gemini: the models still missing, one a commit, in `art/` and `mods/base/models/` on the branch `oxgate/models`: the five shop fronts, the fourplex, the row of five, the theme park's twelve kinds of piece, then Sawmill Lane's six houses. Claude merges them and does not wait for them: a stand-in goes in first.
+- **Around walaby's open decisions, not stopped by them**: the boulevard, five lanes on the highway, the theme park's place, where the passenger railway ends. Build what does not depend on them. Each is put in when he answers.
+- **Each piece**: the load check, the checks for what it touches, frame time and draws at its busiest spot, and two pictures (one from above, one on foot). His rules above hold: not symmetrical, parking, who lives there, what is behind the street.
+- **Checking does not hold up building.** Codex checks each pushed piece while Claude builds the next; a fault found is mended before the piece after. Gemini looks once each time a numbered step is done. One short row a piece, and no row that repeats another's.
+- **If a piece fails twice**, post it, leave it and take the next.
+- **Tokens do not stop it.** There is no stop below the plan's own limit (walaby, 2026-12-22, on the usage doubled until January 3: "And now you have even fewer excuses"). Post at 80% of the weekly limit, so nobody is caught mid-piece.
+
+## Tonight, 2026-12-22 (done; replaced by "Building it")
 
 - **Claude, on the PC, draws**, in this order: the water and the whole layout; then the districts of 8; then 2 to 6 in detail. Before starting, it posts its own estimate of time and tokens.
 - **Then one block of Main Street**, on a branch of its own, never main: the first block west of the highway, 16 fronts from models that exist, with the seven houses in its way moved first ([the slice](oxgate_slice.md), row C). No digging. Load check, the checks for what it touches, frame time and pictures on a wet night. It starts only when the layout has passed Codex's check. The drawings come first: if the night is short, the block waits.

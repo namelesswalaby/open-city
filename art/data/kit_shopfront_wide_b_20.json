@@ -1,0 +1,73 @@
+{
+  "model": "kit_shopfront_wide_b_20",
+  "file": "mods/base/models/kit_shopfront_wide_b_20.glb",
+  "bytes": 135016,
+  "blender": "5.3.1",
+  "built": "2026-12-22",
+  "build_seconds": 0.02,
+  "triangles": 2316,
+  "size_m": [
+    12.0,
+    21.52,
+    14.5
+  ],
+  "roles": [
+    "brick_party",
+    "concrete",
+    "counter",
+    "door",
+    "floor",
+    "glass",
+    "plaster",
+    "roof",
+    "sign_panel",
+    "terracotta",
+    "terracotta_shade",
+    "transom",
+    "trim"
+  ],
+  "notes": "As kit_shopfront_wide_b, 20 m deep in place of 30.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_shopfront_wide_b_20",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1596,
+      "roles": [
+        "concrete",
+        "floor",
+        "brick_party",
+        "terracotta_shade",
+        "plaster",
+        "terracotta",
+        "trim",
+        "glass",
+        "transom",
+        "door",
+        "sign_panel",
+        "roof",
+        "counter"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 720,
+      "roles": [
+        "terracotta"
+      ]
+    }
+  ]
+}

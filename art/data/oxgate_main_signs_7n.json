@@ -1,0 +1,63 @@
+{
+  "model": "oxgate_main_signs_7n",
+  "file": "mods/base/models/oxgate_main_signs_7n.glb",
+  "bytes": 808084,
+  "blender": "5.3.1",
+  "built": "2026-12-22",
+  "build_seconds": 0.06,
+  "triangles": 14784,
+  "size_m": [
+    76.011,
+    19.485,
+    8.141
+  ],
+  "roles": [
+    "brown",
+    "face",
+    "glass",
+    "green",
+    "navy",
+    "plum",
+    "red",
+    "sill",
+    "wall_paint"
+  ],
+  "notes": "Oxgate, Main Street, 7n, the north side: the names over its shops, west to east: Textbooks Bought Back, Old Main Copies, Pizza By The Acre, Suds, Pearl Tea, Bikes, Locks, Bolt Cutters, College Avenue Books.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_main_signs_7n",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 14784,
+      "roles": [
+        "red",
+        "face",
+        "green",
+        "brown",
+        "navy",
+        "plum",
+        "sill",
+        "glass",
+        "wall_paint"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 0,
+      "roles": []
+    }
+  ]
+}
