@@ -1,0 +1,53 @@
+{
+  "model": "oxgate_college_firepit",
+  "file": "mods/base/models/oxgate_college_firepit.glb",
+  "bytes": 16820,
+  "blender": "5.3.0",
+  "built": "2026-12-22",
+  "build_seconds": 0.07,
+  "triangles": 264,
+  "size_m": [
+    3.924,
+    3.97,
+    0.698
+  ],
+  "roles": [
+    "ash",
+    "char",
+    "stone"
+  ],
+  "notes": "The fire pit on the hall green: nine stones in a ring, ash, three charred logs.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_college_firepit",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 156,
+      "roles": [
+        "stone",
+        "ash",
+        "char"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 108,
+      "roles": [
+        "stone"
+      ]
+    }
+  ]
+}
