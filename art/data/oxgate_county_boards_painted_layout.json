@@ -1,0 +1,5 @@
+{"size": [1024, 192], "pieces": [
+{"name": "Oxgate County 0", "rect": [8, 8, 990, 79], "wrap": false, "metres": [17.0, 1.35]},
+{"name": "County Building 1", "rect": [8, 104, 814, 68], "wrap": false, "metres": [7.4, 0.62]},
+{"name": "board's edge", "rect": [840, 104, 48, 32], "wrap": false, "metres": [1.0, 0.7]}
+]}

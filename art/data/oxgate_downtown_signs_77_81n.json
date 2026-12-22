@@ -1,0 +1,44 @@
+{
+  "bytes": 195012,
+  "triangles_drawn": 472,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 960,
+  "images": [
+    {
+      "size": [
+        256,
+        208
+      ],
+      "png_bytes": 34417,
+      "video_memory_rgba8_kb": 277,
+      "video_memory_bc1_kb": 35
+    },
+    {
+      "size": [
+        1024,
+        832
+      ],
+      "png_bytes": 117534,
+      "video_memory_rgba8_kb": 4437,
+      "video_memory_bc1_kb": 555
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_downtown_signs_77_81n",
+  "file": "mods/base/models/oxgate_downtown_signs_77_81n.glb",
+  "blender": "5.3.1",
+  "notes": "Oxgate, Court Street, Third to Fourth, 81n: the names over its shops, west to east: Shoelaces, Fines & Fees Financing, Dog Licenses, Small Claims Antiques, Visitor Lockers, Commissary Baskets, The Alibi Room. Painted: art/lib/oc_painter_signs.py."
+}

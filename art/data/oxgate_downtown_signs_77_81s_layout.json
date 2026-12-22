@@ -1,0 +1,14 @@
+{"size": [1024, 512], "pieces": [
+{"name": "zinc paint", "rect": [56, 480, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "Smoke Detectors sign", "rect": [112, 8, 738, 89], "wrap": false, "metres": [7.1, 0.86]},
+{"name": "iron paint", "rect": [80, 480, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "green paint", "rect": [8, 480, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "Choir Robes & Gowns sign", "rect": [8, 360, 1008, 97], "wrap": false, "metres": [10.155, 0.98]},
+{"name": "brown paint", "rect": [32, 480, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "Chili Parlor sign", "rect": [8, 248, 707, 89], "wrap": false, "metres": [6.8, 0.86]},
+{"name": "lamp glass, lit", "rect": [104, 480, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "side window", "rect": [8, 8, 84, 132], "wrap": false, "metres": [1.36, 2.13]},
+{"name": "side window, blind half down", "rect": [872, 8, 84, 132], "wrap": false, "metres": [1.36, 2.13]},
+{"name": "Smoke painted on the brick", "rect": [112, 120, 305, 105], "wrap": false, "metres": [6.1, 2.1]},
+{"name": "Chili parlor painted on the brick", "rect": [440, 160, 465, 70], "wrap": false, "metres": [9.3, 1.402]}
+]}

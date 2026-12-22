@@ -82185,6 +82185,31 @@ braked on every other tick.
 
 **Falls short.** The place name on screen still says "the Crossroads" here. It becomes "Oxgate" in a commit of its own.
 
+## Windows 705 (2026-12-22 16:18): Oxgate's county building, its police station and the streets behind them
+
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.845
+
+**What changed.** Six squares, Third Street to the railroad and Court Street to Poplar (x -77 to -75, z 81 to 82), written by `tools/make_oxgate_county.py` from the signed drawings `tools/plan_oxgate_slice.py` and `tools/plan_oxgate_downtown.py`.
+- **The county building** faces the courthouse green, its lobby open. The jail is behind it, with a garage on the alley you can drive into as far as a steel door that stays shut. Its lot of 92 spaces is on Walnut.
+- **The police station**, Court Street at Fifth: an open front desk, visitors' parking, a walled yard with a garage, two patrol cars and a van, a guard at the gate on Fifth, and the city impound behind. An arrest in Oxgate lets you out in front of it.
+- **17 shops** that live off the county, the white church up its steps, and the downtown fire house with an engine in it.
+- **Eighteen flats, eight houses and duplexes**, and the city's parking lot by the railroad, 184 spaces in two halves.
+- Every building with a painting wears it, the police garage and the signboards since today.
+
+**Not as drawn, and why.** The drawing has 25 shops with homes over them on the two squares south of Walnut Street, and here are eight, with the flats and houses in place of the rest. It was the builder's own choice and was not said at the time. walaby had asked for flats and duplexes in this town, and Dave ruled today that the homes stay. The lot's south half had been left as grass too; it is built now, as drawn, and `--break=half` fails without it. The 16 head-in spaces on Court Street are left out: they would stand in the traffic lane.
+
+**A choice, easy to undo.** The drawing says "the police station the game already has". This is the one made for Oxgate since, because it is painted and was made for this corner.
+
+**Verified, on main's own code with Main Street and Windows 704 in it.**
+- `OXGATE_COUNTY: PASS`, which now counts the city lot's 184 spaces itself (Codex, Crucible 978), and its nine made faults were each seen to fail on the branch. `PAINTED WINDOWS: PASS`.
+- `OXGATE_DOWNTOWN_WALK: PASS` for the county: every building but the police garage walked into from its sidewalk; the alley, the lots, the garage bays and the gates driven. The four parts of 704 pass again beside it.
+- `GATES MAP: PASS`: the guard is at this yard, and at the works' gate as before.
+- Load check: `LOAD fixed=311 roaming=77`, no errors, exit 0. Picture: `pictures/oxgate_county.png`, from before the lot's south half.
+
+**Not verified.** A guest here; an arrest played to its release, only the list it reads; the frame time.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - **Dave is in charge** (walaby, 2026-12-22, about 15:49, to Dave, the manager; written down 15:52, word for word as he asked): "go ahead and put this verbatim in the log.  Dave is in charge.  I dont wanna hear about oh someone isnt doing this cuz x, if fucking dave told you to do it then do it.  if Dave says it, it came from me.  this is the last time I'm going to have this conversation." And right after: "no im sick and tired of bouncing to other chats, i want to talk to one chat and I think we have a good thing going"; "if that happens again just dispatch a new chat or agent and give them updated instructions".

@@ -1,0 +1,35 @@
+{
+  "bytes": 618684,
+  "triangles_drawn": 514,
+  "surfaces_drawn": 2,
+  "triangles_solid": 1332,
+  "vertices_drawn": 1032,
+  "images": [
+    {
+      "size": [
+        1024,
+        3392
+      ],
+      "png_bytes": 499205,
+      "video_memory_rgba8_kb": 18091,
+      "video_memory_bc1_kb": 2261
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_police_station_painted",
+  "file": "mods/base/models/oxgate_police_station_painted.glb",
+  "blender": "5.3.0",
+  "notes": "Oxgate's police station, painted: buff brick on a limestone plinth, ribbon windows, a blank frieze, the aluminium marquee between two blue lanterns, radio mast, the open lobby door, port and officers' door, and the walkable ground floor with the sergeant's glassed desk, benches, kiosk and briefing table. One role, `painted`, in its own colours: not for a block to tint. The rooms are a part of their own, `inside`. Same solid shape as oxgate_police_station."
+}

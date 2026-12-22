@@ -38,6 +38,12 @@
       "title": "Officer {last}",
       "why": "The yard's for police vehicles. Nobody else drives past the barrier.",
       "changes": "Anything you want from us, the front desk is round the front, open all hours. Come in through the yard and it'll be in the back of one of those cars."
+    },
+    "oxgate_police_yard": {
+      "name": "Oxgate police, the yard", "block": "base:oxgate_county_75_81", "at": "Outside/YardGate", "guard": "base:officer",
+      "title": "Officer {last}",
+      "why": "Police vehicles only. If you're here for your car, that's the impound: round on Walnut, behind the chain fence.",
+      "changes": "The desk is on Court Street and it never shuts. As for the impound, cash. And if a car turns out to have gone missing in the night, well, that's a report, and reports are done at the desk."
     }
   }
 }

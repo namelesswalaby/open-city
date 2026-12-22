@@ -1,0 +1,35 @@
+{
+  "bytes": 601420,
+  "triangles_drawn": 352,
+  "surfaces_drawn": 2,
+  "triangles_solid": 1224,
+  "vertices_drawn": 712,
+  "images": [
+    {
+      "size": [
+        1024,
+        3136
+      ],
+      "png_bytes": 501541,
+      "video_memory_rgba8_kb": 16725,
+      "video_memory_bc1_kb": 2091
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_firehouse_painted",
+  "file": "mods/base/models/oxgate_firehouse_painted.glb",
+  "blender": "5.3.0",
+  "notes": "Oxgate's 1924 firehouse, painted: red brick and limestone, the stepped parapet with its blank fascia, the hose tower, two open bays and the watch door, hydrant and alarm box, and the walkable ground floor with turnout lockers, the brass pole, the air-pack bench and the watch desk under the rail-crossing board. One role, `painted`, in its own colours: not for a block to tint. The rooms are a part of their own, `inside`. Same solid shape as oxgate_firehouse."
+}
