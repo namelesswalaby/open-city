@@ -16,6 +16,8 @@ extends Node
 ## smoothed), the built disc was centred 175 m past the new place and 80-odd squares were
 ## queued at once (walaby's play of 0.593: a 934 ms freeze). --arrive-break=teleport puts
 ## that back (city.fault_teleport_lead) and must FAIL. --arrive-break=stall stalls each own arrival 90 ms (the `arrive` check's break).
+## --arrive-break=firstfall (item 823) stalls and slides the player 5 m on the first try only, so a
+## clean retry follows: it must FAIL, as the slide is judged before the retry.
 
 const KINDS := ["towers", "offices", "shops", "houses", "terrace", "estate", "works", "hangars", "woods", "farm"]
 const LONG_FRAME_MS := 45.0     # no frame may be longer than this while the blocks arrive (60 until iteration 119; the frames are 20 to 33 ms here since)
@@ -25,6 +27,7 @@ var main: Node
 var me: Node3D
 var city: Node
 var failed := 0
+var first_try := false   # item 823: --arrive-break=firstfall stalls and moves the player on the first try only
 
 
 func run(m: Node) -> void:
@@ -59,33 +62,49 @@ func run(m: Node) -> void:
 		match way:
 			"own":
 				me.teleport(to)
+				first_try = true
 				r = await _watch(to, true)
+				first_try = false
+				if OS.get_cmdline_user_args().has("--arrive-break=firstfall"):
+					me.global_position += Vector3(5.0, 0.0, 0.0)   # the broken spot: a slide on the first try only, which the clean second try used to hide
+				r["moved"] = me.global_position.distance_to(to)
+				# Item 823: a fall, a move or a slow arrival is the game, not the machine: judged on the
+				# first try, before any retry can hide it. Only a slow frame earns a second try.
+				_judge_own(r, place, "")
+				var first: Dictionary = r
 				if float(r["longest"]) >= LONG_FRAME_MS:
 					# One slow frame can be the machine (other tests run beside this one: 2026-12-22). A fault in the game repeats: go home, settle, try the same place again, and judge that.
 					print("ARRIVE a slow frame (%.0f ms) at %s; trying the same place once more to tell the machine from the game" % [r["longest"], place[0]])
 					me.teleport(home)
 					await _watch(home, false)
-					await _settle()
+					_say(await _settle() >= 0.0, "the city settled at home before the second try at %s" % place[0])
 					me.teleport(to)
 					r = await _watch(to, true)
-				_say(float(r["longest"]) < LONG_FRAME_MS, "put down at %s %s, the blocks built a piece at a time: longest frame %.0f ms, %d frames over %d ms; ground to stand on after %.2f s, all %d blocks near built after %.2f s and alive after %.2f s" % [place[0], place[1], r["longest"], r["long"], int(LONG_FRAME_MS), r["solid"], r["cells"], r["built"], r["alive"]])
-				_say(float(r["sank"]) > -0.3 and me.global_position.distance_to(to) < 3.0, "and the player waited for the ground and did not fall through where it was going to be: lowest %.2f m against the ground (put down a metre above it), %.2f m from where they were put at the end" % [float(r["sank"]), me.global_position.distance_to(to)])
-				_say(float(r["alive"]) < READY_WITHIN, "and it was all there within %d seconds" % int(READY_WITHIN))
-				slowest_ready = maxf(slowest_ready, float(r["alive"]))
+					r["moved"] = me.global_position.distance_to(to)
+					_judge_own(r, place, " (second try)")
+					_spike(first, r, place)
+				_say(float(r["longest"]) < LONG_FRAME_MS, "put down at %s %s, the blocks built a piece at a time: longest frame %.0f ms%s, %d frames over %d ms; ground to stand on after %.2f s, all %d blocks near built after %.2f s and alive after %.2f s" % [place[0], place[1], r["longest"], _first_note(first, r), r["long"], int(LONG_FRAME_MS), r["solid"], r["cells"], r["built"], r["alive"]])
+				slowest_ready = maxf(slowest_ready, maxf(float(first["alive"]), float(r["alive"])))
 			"other":
 				city.extra_anchors = [to]
 				var stood: Vector3 = me.global_position
 				r = await _watch(to, false)
+				r["moved"] = me.global_position.distance_to(stood)
+				_judge_other(r, "")
+				var first: Dictionary = r
 				if float(r["longest"]) >= LONG_FRAME_MS:
 					print("ARRIVE a slow frame (%.0f ms) at %s; trying the same place once more to tell the machine from the game" % [r["longest"], place[0]])
 					city.extra_anchors = []
 					await _watch(home, false)
-					await _settle()
+					_say(await _settle() >= 0.0, "the city settled at home before the second try at %s" % place[0])
+					stood = me.global_position
 					city.extra_anchors = [to]
 					r = await _watch(to, false)
-				_say(float(r["longest"]) < LONG_FRAME_MS, "somebody else arrives at %s %s while this player stays put: longest frame %.0f ms, %d frames over %d ms; all %d blocks near built after %.2f s and alive after %.2f s" % [place[0], place[1], r["longest"], r["long"], int(LONG_FRAME_MS), r["cells"], r["built"], r["alive"]])
-				_say(float(r["alive"]) < READY_WITHIN and me.global_position.distance_to(stood) < 1.0, "and it was all there within %d seconds, this player not moved" % int(READY_WITHIN))
-				slowest_ready = maxf(slowest_ready, float(r["alive"]))
+					r["moved"] = me.global_position.distance_to(stood)
+					_judge_other(r, " (second try)")
+					_spike(first, r, place)
+				_say(float(r["longest"]) < LONG_FRAME_MS, "somebody else arrives at %s %s while this player stays put: longest frame %.0f ms%s, %d frames over %d ms; all %d blocks near built after %.2f s and alive after %.2f s" % [place[0], place[1], r["longest"], _first_note(first, r), r["long"], int(LONG_FRAME_MS), r["cells"], r["built"], r["alive"]])
+				slowest_ready = maxf(slowest_ready, maxf(float(first["alive"]), float(r["alive"])))
 				city.extra_anchors = []
 			"old":
 				me.global_position = to
@@ -114,6 +133,7 @@ func run(m: Node) -> void:
 	slow.sort_custom(func(a, b): return float(pieces[a][2]) > float(pieces[b][2]))
 	print("ARRIVE the slowest pieces of block work: %s" % ", ".join(slow.slice(0, 6).map(func(n): return "%s %.0f ms (%s)" % [n, float(pieces[n][2]), pieces[n][3]])))
 	print("ARRIVE the slowest arrival was all there after %.2f s; the city hurried %d times" % [slowest_ready, int(city.stats.get("hurries", 0))])
+	print("ARRIVE first-only spikes (a slow frame that did not repeat on the second try; the machine or the game, not judged): %d%s" % [first_only_spikes.size(), (": " + "; ".join(first_only_spikes)) if first_only_spikes.size() > 0 else ""])
 	print("ARRIVE: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
 	get_tree().quit()
 
@@ -234,7 +254,7 @@ func _watch(at: Vector3, own: bool) -> Dictionary:
 	for k: Vector2i in city.cells:
 		if city._distance_to_cell(k, [at]) <= city.LIVE_WITHIN:
 			near.append(k)
-	var r := {"longest": 0.0, "long": 0, "solid": -1.0, "built": -1.0, "alive": -1.0, "sank": 0.0, "cells": near.size()}
+	var r := {"longest": 0.0, "long": 0, "solid": -1.0, "built": -1.0, "alive": -1.0, "sank": 0.0, "cells": near.size(), "settled": false}
 	var began := Time.get_ticks_usec()
 	var last := began
 	var after := 0.0
@@ -245,7 +265,7 @@ func _watch(at: Vector3, own: bool) -> Dictionary:
 	while true:
 		marks.clear()
 		await get_tree().process_frame
-		if own and OS.get_cmdline_user_args().has("--arrive-break=stall") and Time.get_ticks_usec() - began > 100000 and Time.get_ticks_usec() - began < 300000:
+		if own and (OS.get_cmdline_user_args().has("--arrive-break=stall") or (first_try and OS.get_cmdline_user_args().has("--arrive-break=firstfall"))) and Time.get_ticks_usec() - began > 100000 and Time.get_ticks_usec() - began < 300000:
 			OS.delay_msec(90)   # the broken spot: a stall that repeats, so the retry cannot excuse it
 		var now := Time.get_ticks_usec()
 		var ms := (now - last) / 1000.0
@@ -277,6 +297,7 @@ func _watch(at: Vector3, own: bool) -> Dictionary:
 		if float(r["alive"]) >= 0.0:
 			after += ms / 1000.0
 			if after > 0.5:
+				r["settled"] = true
 				break
 		if t > READY_WITHIN + 4.0:
 			if float(r["built"]) < 0.0:
@@ -302,6 +323,32 @@ func _settle() -> float:
 		elif Time.get_ticks_msec() - quiet_since > 1000:
 			return (Time.get_ticks_msec() - began) / 1000.0
 	return -1.0
+
+
+## Item 823: what a retry may not excuse, judged on every try. A player put down must not sink
+## or slide (a 2 m fall, a 5 m move), and the place must be built and alive, settled, within
+## READY_WITHIN (a 12.1 s wait is a fault however clean the next try is).
+func _judge_own(r: Dictionary, place: Array, which: String) -> void:
+	_say(float(r["sank"]) > -0.3 and float(r["moved"]) < 3.0, "the player at %s waited for the ground and did not fall through where it was going to be%s: lowest %.2f m against the ground (put down a metre above it), %.2f m from where they were put at the end" % [place[0], which, float(r["sank"]), float(r["moved"])])
+	_say(bool(r["settled"]) and float(r["alive"]) < READY_WITHIN, "and it was all there and settled within %d seconds%s: alive after %.2f s, settled %s" % [int(READY_WITHIN), which, float(r["alive"]), r["settled"]])
+
+
+func _judge_other(r: Dictionary, which: String) -> void:
+	_say(bool(r["settled"]) and float(r["alive"]) < READY_WITHIN and float(r["moved"]) < 1.0, "and it was all there and settled within %d seconds%s, this player not moved: alive after %.2f s, settled %s, moved %.2f m" % [int(READY_WITHIN), which, float(r["alive"]), r["settled"], float(r["moved"])])
+
+
+## A slow frame on the first try only is noted apart (it may be the machine), never dropped.
+var first_only_spikes: Array = []
+
+
+func _spike(first: Dictionary, again: Dictionary, place: Array) -> void:
+	if float(first["longest"]) >= LONG_FRAME_MS and float(again["longest"]) < LONG_FRAME_MS:
+		first_only_spikes.append("%s %.0f ms then %.0f ms" % [place[0], first["longest"], again["longest"]])
+		print("ARRIVE first-only spike at %s: %.0f ms on the first try, %.0f ms on the second (counted apart, see the end)" % [place[0], first["longest"], again["longest"]])
+
+
+func _first_note(first: Dictionary, r: Dictionary) -> String:
+	return "" if is_same(first, r) else " (the first try %.0f ms, %d over)" % [first["longest"], first["long"]]
 
 
 func _say(ok: bool, what: String) -> void:

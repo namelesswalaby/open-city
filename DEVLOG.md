@@ -80804,6 +80804,29 @@ Game version 0.1.805.
 
 **Backlog.** Unchanged.
 
+## Iteration 862 (2026-12-22 13:03): `arrive` judges a fall, a slide and a slow arrival before any retry (item 823)
+*Written by Claudia, on the Mac.*
+
+Codex (Crucible row 838) found that `tools/arrive.gd` threw away the first try whenever it retried a place after a slow frame. A 2 m fall, a 5 m slide or a 12 s wait on the first try was lost if the second try came out clean.
+
+**What changed** (only `tools/arrive.gd`; the game is unchanged, so the version stays at 0.1.804):
+- Every try is judged on what a retry may not excuse, the first try before any retry: no sinking under the ground, under 3 m from where the player was put (somebody else's arrival: this player moved under 1 m), all blocks alive within 8 s, and **settled**. Settled is a new flag from `_watch`: the place stayed alive for half a second. A try that runs out of time is not settled.
+- Only a slow frame earns a retry. The settle at home before the retry is judged too: before, its result was ignored.
+- The frame line keeps both timings ("longest frame 36 ms (the first try 109 ms, 2 over)"). The slowest arrival takes the worse of the two tries.
+- A slow frame on the first try that does not come back on the retry is printed as a "first-only spike". The end of the run lists them all, counted apart and not judged.
+- New made fault, `--arrive-break=firstfall`: on the first try only, it stalls 90 ms and slides the player 5 m. That is exactly what the old retry hid.
+
+**Verified.**
+- `python3 tools/check.py load arrive`: both PASS (LOAD fixed=311; ARRIVE: PASS, 66 s).
+- `--break=arrive` (the sweep's `stall`): FAIL (4).
+- With the sweep's break set to `firstfall` for one run, then put back: FAIL (4). All four places read "5.10 m from where they were put", and every retry was clean. On the old code this run would have passed.
+
+**Found, not mended.** All six of the player's own and somebody else's first arrivals had a first-only spike in both clean runs: 57 to 188 ms, then 19 to 41 ms on the retry. The retry finds the place's blocks already kept in memory (item 381: 1197 kept, 0 freed). That makes it a warm retry, so it cannot tell the machine from the game. A cold first arrival may well be a hitch a player feels. Four other slots were testing on this Mac at the same time, so this run cannot say which. The block work logged in those frames is small ("buildings 4, trees 1", "solid 4"), and the process time in a few of them was 375 to 445 ms.
+
+**Not verified.** `respawnnear`, which shares the file but not the changed code, was not run. Nobody has judged the first-only spikes on a quiet machine.
+
+**Backlog.** Unchanged. The finding above is for Claudia: either retry from cold (free the place's kept blocks before the second try), or judge the first try's frames on a quiet machine.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:50 when written, to Dave, on measuring the painted town: "if you need to test speed fly a helicopter thru it, seriously like this was already a test". Speed is judged by `--heliframes`, the same flight over the old street and the painted one, not by a camera standing still.
