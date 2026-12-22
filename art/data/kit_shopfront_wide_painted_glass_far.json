@@ -1,5 +1,5 @@
 {
-  "bytes": 36188,
+  "bytes": 35936,
   "triangles_drawn": 38,
   "surfaces_drawn": 1,
   "triangles_solid": 0,
@@ -10,7 +10,7 @@
         384,
         128
       ],
-      "png_bytes": 31369,
+      "png_bytes": 31120,
       "video_memory_rgba8_kb": 256,
       "video_memory_bc1_kb": 32
     }
@@ -31,5 +31,5 @@
   "model": "kit_shopfront_wide_painted_glass_far",
   "file": "mods/base/models/kit_shopfront_wide_painted_glass_far.glb",
   "blender": "5.3.0",
-  "notes": "Far version of kit_shopfront_wide_painted_glass, its windows painted."
+  "notes": "Far version of kit_shopfront_wide_painted_glass."
 }
