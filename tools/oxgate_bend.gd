@@ -37,7 +37,8 @@ func _run() -> void:
 		if w.name == "farm_town_link":
 			way = w
 	var p: Array = []
-	for k in (way["keys"] as Array).slice(0, LAST + 1):
+	var keys: Array = (way["keys"] as Array).slice(0, LAST + 1)
+	for k in keys:
 		p.append(city.corner_pos(k))
 	var lane: float = city.ways.lane_offset(way, 0)
 	if broke == "wall":
@@ -52,20 +53,28 @@ func _run() -> void:
 		var line: Array = p.duplicate()
 		if back:
 			line.reverse()
+		var ka: Vector2i = keys[LAST] if back else keys[0]
+		var kb: Vector2i = keys[LAST - 1] if back else keys[1]
 		var name_ := "%s from (%.0f, %.0f) to (%.0f, %.0f)" % ["back" if back else "out", line[0].x, line[0].z, line[LAST].x, line[LAST].z]
 		var along: Vector3 = ((line[1] - line[0]) * Vector3(1, 0, 1)).normalized()
 		var side := along.cross(Vector3.UP)
 		var at: Vector3 = line[0].lerp(line[1], 0.35) + side * lane
-		me.global_position = at + side * 2.3 + Vector3.UP
+		at.y = city.road_height(ka, kb, at.x, at.z) + 0.9
+		me.global_position = at + side * 2.3
 		city.refresh(true)
 		for frame in 3600:
 			if city.ground_ready(at):
 				break
 			await get_tree().physics_frame
 		await get_tree().create_timer(3.0).timeout
-		at = main.ground(at) + Vector3.UP * 0.9
+		me.global_position = at + side * 2.3
 		var car: Node3D = main.spawn_entity({"id": "base:sedan", "xform": Transform3D(Basis(Vector3.UP, atan2(along.x, along.z)), at), "transient": true})
 		await get_tree().create_timer(1.0).timeout
+		var stands: bool = absf(car.global_position.y - at.y) < 1.5 and car.linear_velocity.length() < 0.5
+		_say(stands, "%s: the car stands on the road before it starts (put at %.2f, the land %.2f, now %.2f, %.1f m/s)" % [name_, at.y, main.ground(at).y, car.global_position.y, car.linear_velocity.length()])
+		if not stands:
+			car.queue_free()
+			continue
 		me.global_position = car.global_position + side * 2.3
 		me.pending_vehicle = car
 		car.rpc_id(1, "request_enter")

@@ -19,7 +19,8 @@ const WALLS := {"ChurchHall": 16.4, "Grocer": 8.0, "Barber": 7.0, "Cobbler": 6.0
 ## A door in a corner, not in the front: the way in, place by place, in the shop's own metres (the grocer's is cut across his
 ## corner; a bar's faces the side, back in a porch).
 const NightGlass := preload("res://core/blocks/night_glass.gd")
-const CORNER_DOOR := {"Grocer": [[-9.9, 7.9], [-6.1, 4.1]], "Tavern": [[4.7, 7.0], [4.7, 3.85], [2.4, 3.85]]}
+const CORNER_DOOR := {"Grocer": [[-9.9, 7.9], [-6.1, 4.1]], "Tavern": [[4.7, 7.0], [4.7, 3.85], [2.4, 3.85]],
+	"ChurchHall": [[-6.2, 21.0], [-6.2, 17.4], [-6.2, 10.0]]}      # (from the pavement, through the porch, into the lobby)
 
 
 func _say(ok: bool, what: String) -> void:
