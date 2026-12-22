@@ -80397,6 +80397,7 @@ Run 1 of item 807 wrote this code and its check, but hit its turn cap before the
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
+- 2026-12-22, 11:50 when written, to Dave, on measuring the painted town: "if you need to test speed fly a helicopter thru it, seriously like this was already a test". Speed is judged by `--heliframes`, the same flight over the old street and the painted one, not by a camera standing still.
 - 2026-12-22, 11:49 when written, to Dave, on why the game looks the way it does: "were going for that era on looks because the nostalgia for that era is at an all time high for myself as well but we're also doing it to maximize in game mechanics". So the look is cheap on purpose, and what it saves is for what the player can do: physics, fights, people, police and things that break. Saved frame time is not spent on more detail.
 - 2026-12-22, 11:47 when written, to Dave, on painted houses at night: "maybe there is a cheap way to imply people live in there by making the windows in a way where not too often but randomly you might see a shadow of a figure go past or a light turn off or on, can we do that cheaply like it wouldnt be a lot". Item 821, one house first, measured.
 - 2026-12-22, 11:47 when written, on the same shadows: "does it have to be triangles, can it just be a gif or something". A strip of small pictures, no triangles; written into 821.
