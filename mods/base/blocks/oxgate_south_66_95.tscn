@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_foursquare_painted.glb" id="kit_foursquare_painted"]
+
+[node name="oxgate_south_66_95" type="Node3D"]
+script = ExtResource("block")
+title = "Bottom Road, Oxgate's south side"
+ground_color = Color(0.36, 0.42, 0.27, 1)
+more = {"roads": false, "pavement_ring": false, "land_ground": true, "paint_reach": 50, "scatter": [{"models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "kind": "tree", "count": 7, "area": [-47.0, -47.0, 40.0, -36.0], "gap": 5.0, "seed": 266, "height": [5, 9], "clear": []}]}
+metadata/_about = "A square of Oxgate's south side (docs/towns/oxgate_town.md). Written by tools/make_oxgate_south.py: do not edit by hand."
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="Lawn1" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.69, 0, 22.98)
+script = ExtResource("paint")
+size = Vector2(23.06, 40.04)
+color = Color(0.45, 0.45, 0.29, 1)
+
+[node name="Drive1" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.52, 0, 33.71)
+script = ExtResource("paint")
+size = Vector2(2.8, 25.39)
+color = Color(0.62, 0.59, 0.53, 1)
+
+[node name="Walk1" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.75, 0, 38.65)
+script = ExtResource("paint")
+size = Vector2(1.2, 13.1)
+color = Color(0.64, 0.63, 0.59, 1)
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Home1" parent="Buildings" instance=ExtResource("kit_foursquare_painted")]
+transform = Transform3D(0.99971, 0, 0.0239, 0, 1, 0, -0.0239, 0, 0.99971, -4.7, 0, 23.58)
+metadata/pad = "home1"
+metadata/height = 10.1
+metadata/walk_in = true
+metadata/_who = "tenants who pay by the week"
+
+[node name="Vehicles" type="Node3D" parent="."]
+
+[node name="Car1" type="Node3D" parent="Vehicles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 7.52, 0.3, 30.32)
+script = ExtResource("spawn")
+thing = "base:switchback"
+use_color = true
+color = Color(0.5, 0.42, 0.28, 1)
