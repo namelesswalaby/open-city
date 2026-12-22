@@ -5,7 +5,7 @@ each part of the town comes to, for the build order. A drawing: nothing in the g
 
     python tools/plan_oxgate_edges.py            the checks (PLAN_EDGES: PASS or FAIL)
     python tools/plan_oxgate_edges.py --draw     and art/map/oxgate_{plots,lane,river_homes,newer_bridge,theme_park,path}.png
-    --break=small | bare | sealed | dark | low | steep | flood | pile | squeeze | open | unguarded | bell     made faults, each must FAIL
+    --break=small | bare | sealed | dark | low | steep | flood | pile | squeeze | open | unguarded | bell | lots | stall     made faults, each must FAIL
 """
 import math
 import os
@@ -282,6 +282,38 @@ if BREAK == "bell":                         # Codex's: Bell Street run on to the
     D.ROADS = [(d, n, k, q[:-1] + [(-5650, 7850)] if n == "Bell Street" else q) for d, n, k, q in D.ROADS]
 
 
+# The signed car parks along the path keep their edges, but no car stands on this much of them: (label, side, metres).
+CLEAR = 6.75                                # from the path's middle: half of it, and 5 m
+KEPT = [("visitors", "s", 2.5), ("staff", "s", 2.5), ("dragpark", "s", 2.5)]
+if BREAK == "lots":                         # Codex's: cars up to the signed edge
+    KEPT = []
+
+
+def signed_parking():
+    """Every signed car park at the crossroads: (label, its edges, the ground cars may use)."""
+    out = []
+    for d, b in W.detail_buildings():
+        if d == "crossroads" and b["use"] == "parking":
+            x0, z0, x1, z1 = min(p[0] for p in b["poly"]), min(p[1] for p in b["poly"]), max(p[0] for p in b["poly"]), max(p[1] for p in b["poly"])
+            keep = next((m for n, _, m in KEPT if n == b["label"] and (n != "dragpark" or z1 > 8000)), 0.0)
+            out.append((b["label"], (x0, z0, x1, z1), (x0, z0, x1, z1 - keep)))
+    return out
+
+
+def built_parking():
+    """What the game has on them today, from its own generator: (the asphalt of each lot, every bay)."""
+    import make_oxgate_hospital as H
+    asphalt, bays = [], []
+    for sb in H.SUPER:
+        asphalt += [r for n, r, _ in H.plan(sb)[1] if "Lot" in n]
+        for x0, z, segs, _, side, _ in H.rows_of(sb):
+            deep = H.STALL / 2 if side else H.STALL
+            bays += [(x0 + (i + k) * H.STALL_W, z - deep, x0 + (i + k + 1) * H.STALL_W, z + deep) for i, c in segs for k in range(c)]
+    if BREAK == "stall":                    # one bay put on the strip kept clear by the hospital
+        bays.append((-6120.0, 7833.4, -6117.3, 7838.8))
+    return asphalt, bays
+
+
 def meetings():
     """Where the path meets a road, from the lines themselves."""
     out = []
@@ -305,6 +337,9 @@ def room():
     things = roads() + [("a drive, " + n, q, w) for n, w, q in drives]
     ring = lambda q: q + q[:1]
     things += [("parking, " + s[1], ring(D.rect(*p)), 0.0) for s in D.SITES for p in s[5]] + [("cars at a home on " + h["street"], ring(h["cars"]), 0.0) for h in homes]
+    asphalt, bays = built_parking()
+    things += [("the signed car park, " + n, ring(D.rect(*q)), 0.0) for n, _, q in signed_parking()]
+    things += [("asphalt in the game today", ring(D.rect(*q)), 0.0) for q in asphalt] + [("a bay in the game today", ring(D.rect(*q)), 0.0) for q in bays]
     least = (99.0, "nothing", 0, 0)
     for n, q, h in things:
         for a, b in zip(q, q[1:]):
@@ -319,7 +354,7 @@ def room():
                     near = grid.get((int(p[0] // C), int(p[1] // C)))
                     if near:
                         r = min(W.D.seg_dist(p, p, *s) for s in near) - 1.75
-                        if r < least[0] and not any(math.dist(p, m[1:3]) < 20 for m in PROTECTED):
+                        if r < least[0] and not (h and any(math.dist(p, m[1:3]) < 20 for m in PROTECTED)):      # (a parked car has no business at a crossing)
                             least = (r, n, round(p[0]), round(p[1]))
     return least
 
@@ -388,6 +423,10 @@ def study():
     near = room()
     cross = {p[:3]: p[3] for p in PROTECTED}
     ok("it is lit all the way", LAMP <= 30, "%.1f km, %d lamps, one every %.0f m" % (length / 1000, length / LAMP, LAMP))
+    lots, (_, bays) = signed_parking(), built_parking()
+    out = [b for b in bays for n, e, q in lots if e[0] < (b[0] + b[2]) / 2 < e[2] and e[1] < (b[1] + b[3]) / 2 < e[3] and not (q[1] - .1 <= b[1] and b[3] <= q[3] + .1)]
+    held = [n for n, e, q in lots if e != q]
+    ok("the signed car parks keep their edges and their bays", not out and len(lots) == 31, "%d car parks; %d give up a 2.5 m strip to the path, and none of the %d bays in the game today is on it" % (len(lots), len(held), len(bays)) if not out else "%d bays on the strip, the first at (%d, %d)" % (len(out), out[0][0], out[0][1]))
     lights = [k for k, v in cross.items() if "lights" in v]
     ok("every road it meets has a protected crossing", met and not bare and not idle, "it meets a road %d times: %d with their own lights, %d raised" % (len(met), len(lights), len(cross) - len(lights)) if not bare and not idle else "; ".join(["bare: " + b for b in bare] + ["no road there: " + b for b in idle])[:300])
     ok("5 m between it and any car, but at a crossing", near[0] >= 5, "least %.1f m, by %s (%d, %d)" % near)
@@ -636,6 +675,9 @@ def draw(all_plots, lines, g, docks, things, cross, foot):
     for dd, b in W.detail_buildings():
         if dd == "crossroads" and b["use"] == "parking":
             d.polygon([Q(p) for p in b["poly"]], fill=(196, 192, 186))
+    for _, e, q in signed_parking():
+        if e != q:
+            d.rectangle([*Q((e[0], q[3])), *Q((e[2], e[3]))], fill=COL["grass"])
     for dd, b in W.detail_buildings():
         if dd == "crossroads" and b["use"] != "parking":
             d.polygon([Q(p) for p in b["poly"]], fill=use.get(b["use"], (196, 192, 186)))
