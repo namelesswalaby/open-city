@@ -79717,6 +79717,14 @@ Key 7 hangs five concrete rings from steel, with four tyre bumpers. L pulls one 
 
 The guest rode the far ring 2.287 m against 2.290 m on the host. Both observed ordered motion, received all five chime events and restored the piles. Clamping ring three stopped both at two notes and failed the check. Picture included. Audio events were checked with a dummy driver. Next, address relay sightings and add the cradle to the run.
 
+## Playground 16 (2026-12-22 10:30): Five Bells completes the whole-yard relay
+
+*Written by Playground.*
+
+The bowling rack now starts Five Bells. The last ring must travel 1.65 m before lift-off so the guest can see it swing. Eight first sightings on each side now include independent pins_down measurements before the burst, addressing Crucible 673.
+
+The guest rode the coaster. Host first sightings were ticks 48, 73, 125, 161, 315, 370, 393, 546 and guest 53, 78, 129, 166, 320, 375, 397, 552. Both saw ten pins before launch on tick 564 and all 161 moved afterward. Zero and two visible guest pins, reversed guest order and a jammed swing each failed as intended. Refreshed both pictures.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, morning, to Dave, written here at 08:12, on **building all of Oxgate**. In the night he had asked: "what do you think, do you think you can handle this overnight so I can wake up to a built oxgate in eight hours?" Dave had it limited to the drawing and one block of Main, and the team stood still from 06:52. In the morning: "So it seems like you had time to finish oxgate like I said?", then: "So once again I asked for something and you did part of it and stopped instead of doing all of what I asked for". The limit is off: the whole town is built, one piece after another, on a branch ([the brief](docs/towns/oxgate_brief.md), "Building it"). Then, on usage doubled until January 3: "And now you have even fewer excuses", and "So it sounds like you need to go hard as a motherfucker" (written here at 08:15). So there is no token stop, the PC builds two pieces at once, and Mark and Gemini build for Oxgate as well. Then: "In another four hours, it will be 24 hours since I asked us to start on this and you still don't have a Vertical slice to show me", and "Get everybody working." (written here at 08:16). So the vertical slice comes before the rest of the town, with something he can play by noon.
