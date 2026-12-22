@@ -1,0 +1,81 @@
+{
+  "model": "oxgate_housing_office",
+  "file": "mods/base/models/oxgate_housing_office.glb",
+  "bytes": 263340,
+  "blender": "5.3.0",
+  "built": "2026-12-22",
+  "build_seconds": 0.14,
+  "triangles": 4668,
+  "size_m": [
+    22.53,
+    15.121,
+    9.02
+  ],
+  "roles": [
+    "beepis_gold",
+    "block_paint",
+    "brass",
+    "brick_company",
+    "bulb_warm",
+    "cabinet_green",
+    "concrete",
+    "glass",
+    "limestone",
+    "oak_wood",
+    "plaster",
+    "roof_tar",
+    "sign_panel",
+    "steel_dark",
+    "steel_galv",
+    "terrazzo",
+    "wood_dark"
+  ],
+  "notes": "Oxgate Beepis neighbourhood two-storey housing office and repair-van workshop (oxgate_housing_office, asymmetrical 22.8 x 14.7 m footprint inside 28 x 18 m site, +Z Mill Street front): two-storey company red-brick and Indiana-limestone rent office with stepped front-east company header, projecting limestone entry porch, open front double doors, brass night-rent drop slot, blank sign_panel plaques, walkable terrazzo rent-counter lobby, walkable east staircase to second-floor ledger gallery, and open rear dispatch door, joined to a set-back one-storey west plumbing and carpentry repair wing with a wide open 3.20 x 3.10 m rear van-loading bay, steel hood, and pipe racks. Solid collider: solid-colonly.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_housing_office",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2832,
+      "roles": [
+        "limestone",
+        "concrete",
+        "terrazzo",
+        "oak_wood",
+        "plaster",
+        "brick_company",
+        "glass",
+        "brass",
+        "roof_tar",
+        "sign_panel",
+        "beepis_gold",
+        "steel_galv",
+        "cabinet_green",
+        "block_paint",
+        "steel_dark",
+        "wood_dark",
+        "bulb_warm"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1836,
+      "roles": [
+        "brick_company"
+      ]
+    }
+  ]
+}
