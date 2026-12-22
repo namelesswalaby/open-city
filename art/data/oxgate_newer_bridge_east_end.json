@@ -1,0 +1,71 @@
+{
+  "model": "oxgate_newer_bridge_east_end",
+  "file": "mods/base/models/oxgate_newer_bridge_east_end.glb",
+  "bytes": 54620,
+  "blender": "5.3.0",
+  "built": "2026-12-22",
+  "build_seconds": 0.08,
+  "triangles": 840,
+  "size_m": [
+    7.5,
+    20.4,
+    8.745
+  ],
+  "roles": [
+    "asphalt",
+    "concrete",
+    "concrete_dark",
+    "path_green",
+    "rail_dark",
+    "reflector",
+    "riprap_stone",
+    "shoulder",
+    "sign_panel",
+    "steel_slate",
+    "stripe_white",
+    "stripe_yellow"
+  ],
+  "notes": "East highway-side land abutment of the 615.0 m newer river bridge (7.50 m along X, 14.50 m deck width, roadway top at y = 0.00 m, footing to y = -6.50 m, unmirrored). Keeps the 10.00 m roadway and shoulders on the north (-Z), 0.50 m separator barrier with east amber hazard nose, and 3.00 m green walk-and-cycle path continuously on the south (+Z). West girder bearing shelf at y = -2.00 m with elastomeric pads, stepped rural wing walls, sloped quarry-stone riprap revetment, south storm-water drainage flume, and northeast bridge marker post. Solid shape: solid-colonly.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_newer_bridge_east_end",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 564,
+      "roles": [
+        "concrete_dark",
+        "concrete",
+        "rail_dark",
+        "shoulder",
+        "asphalt",
+        "path_green",
+        "stripe_yellow",
+        "stripe_white",
+        "steel_slate",
+        "reflector",
+        "riprap_stone",
+        "sign_panel"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 276,
+      "roles": [
+        "concrete"
+      ]
+    }
+  ]
+}
