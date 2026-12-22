@@ -6,7 +6,7 @@
 
 [node name="oxgate_highway_64_89" type="Node3D"]
 script = ExtResource("block")
-title = "Boats and caravans on the highway, south of Oxgate"
+title = "Boats and campers on the highway, south of Oxgate"
 ground_color = Color(0.36, 0.42, 0.27, 1)
 more = {"roads": false, "pavement_ring": false, "land_ground": true, "paint_reach": 50, "scatter": []}
 metadata/_about = "Oxgate's highway (docs/towns/oxgate_town.md). Written by tools/make_oxgate_highway.py: do not edit by hand."

@@ -8,7 +8,7 @@
 
 [node name="oxgate_highway_64_88" type="Node3D"]
 script = ExtResource("block")
-title = "Boats and caravans on the highway, south of Oxgate"
+title = "Boats and campers on the highway, south of Oxgate"
 ground_color = Color(0.36, 0.42, 0.27, 1)
 more = {"roads": false, "pavement_ring": false, "land_ground": true, "paint_reach": 50, "scatter": [{"models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "kind": "tree", "count": 5, "area": [22.0, 0.0, 47.0, 48.0], "gap": 7.0, "seed": 108, "height": [7, 11], "clear": []}]}
 metadata/_about = "Oxgate's highway (docs/towns/oxgate_town.md). Written by tools/make_oxgate_highway.py: do not edit by hand."

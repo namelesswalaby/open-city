@@ -22,7 +22,7 @@ size = Vector2(27.1, 59.5)
 color = Color(0.3, 0.3, 0.29, 1)
 
 [node name="Drive" type="Node3D" parent="Paint"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.75, 0, 1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.75, 0, 5)
 script = ExtResource("paint")
 size = Vector2(44.5, 7.6)
 color = Color(0.24, 0.24, 0.25, 1)

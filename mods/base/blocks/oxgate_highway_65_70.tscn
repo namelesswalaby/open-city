@@ -29,9 +29,9 @@ size = Vector2(5.6, 19.2)
 color = Color(0.24, 0.24, 0.25, 1)
 
 [node name="LaneSouth" type="Node3D" parent="Paint"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.8, 0, 48.85)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.3, 0, 48.85)
 script = ExtResource("paint")
-size = Vector2(54.4, 2.3)
+size = Vector2(39.4, 2.3)
 color = Color(0.24, 0.24, 0.25, 1)
 
 [node name="Walk" type="Node3D" parent="Paint"]

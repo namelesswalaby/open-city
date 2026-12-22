@@ -76,7 +76,7 @@ PLACES = {
         "buildings": [("Chicken", "oxgate_chicken_drive_thru", -6493, 7041, "e", "#8c8474")],
         # one lane round the building: in by the north, behind, past the order board and the two windows on its south side, and out
         "paint": [("LaneNorth", "asphalt", -6513, 7026.4, HWY - ROAD, 7030.8), ("LaneBack", "asphalt", -6513, 7030.8, -6507.4, 7066),
-                  ("LaneSouth", "asphalt", -6507.4, 7047.7, HWY - ROAD, 7052.0),
+                  ("LaneSouth", "asphalt", -6507.4, 7047.7, -6468, 7052.0), ("LaneMouth", "asphalt", -6474, 7051.2, HWY - ROAD, 7055.8),
                   ("Lot", "worn", -6530, 7066, -6474, 7085.4), ("Overflow", "gravel", -6530, 7085.4, -6491, 7096),
                   ("Drive", "asphalt", -6474, 7071.6, HWY - ROAD, 7078.8),
                   ("Walk", "walk", -6478.4, 7036.6, -6476.4, 7066), ("Porch", "walk", -6483.4, 7036.6, -6478.4, 7041.2)],
@@ -84,8 +84,8 @@ PLACES = {
         "cars": [("base:sedan", -6493.9, 7068.7, "n", RED), ("base:sedan", -6483.1, 7068.7, "s", CREAM), ("base:pickup", -6488.5, 7068.7, "n", BLUE),
                  ("base:sedan", -6508.5, 7081.7, "s", GREEN)],
         "lamps": [(-6476, 7083.5, 90), (-6515, 7062, 0)], "stands": [("Table", "oxgate_picnic_table", -6494.5, 7058.4, "s")],
-        "gates": [7028.6, 7049.9, 7075.2],
-        "around": [(HWY - ROAD - 1, 7028.6), (-6510.2, 7028.6), (-6510.2, 7049.9), (HWY - ROAD - 1, 7049.9)],
+        "gates": [7028.6, 7053.5, 7075.2],
+        "around": [(HWY - ROAD - 1, 7028.6), (-6510.2, 7028.6), (-6510.2, 7049.9), (HWY - ROAD - 1, 7053.5)],
         "trees": [trees(MIXED, 5, (-6547, 7056, -6533, 7096), 6.0, 102, (8, 12)), trees(OAKS, 2, (-6547, 7028, -6519, 7046), 8.0, 103, (8, 11))]},
     "Tyres and exhausts": {
         "piece": 1, "side": "w", "title": "The tyre shop on the highway, Oxgate",
@@ -103,10 +103,10 @@ PLACES = {
         # (the model has its desk in the block's own north end, so the drawing's hut out in front is not wanted)
         "piece": 3, "side": "e", "title": "The motor court on the highway, Oxgate",
         "buildings": [("Motel", "kit_motor_court_painted", -6367.5, 6881.4, "w", "#a99a80")],
-        "paint": [("Lot", "worn", -6402.5, 6851.5, -6375.4, 6911), ("Drive", "asphalt", HWY + ROAD, 6897.2, -6402.5, 6904.8)],
+        "paint": [("Lot", "worn", -6402.5, 6851.5, -6375.4, 6911), ("Drive", "asphalt", HWY + ROAD, 6901.2, -6402.5, 6908.8)],
         "bays": [("RowRooms", -6381.4, 6856.4, -6376, 6902.3), ("RowRoad", -6402.2, 6858, -6396.8, 6876.9)],
         "cars": [("base:sedan", -6378.7, 6871.3, "e", CREAM), ("base:pickup", -6378.7, 6892.9, "w", BLUE), ("base:sedan", -6399.5, 6864.8, "e", BLACK)],
-        "lamps": [(-6401, 6908.6, 135), (-6401.4, 6854, 45)], "gates": [6901],
+        "lamps": [(-6401, 6908.6, 135), (-6401.4, 6854, 45)], "gates": [6905],
         "trees": [trees(OAKS, 2, (-6426, 6858, -6408, 6884), 8.0, 105, (8, 11)), trees(MIXED, 4, (-6357, 6862, -6352, 6940), 9.0, 106, (7, 10))]},
     "Used cars": {
         "piece": 3, "side": "w", "title": "Lyle Pugh's used cars on the highway, Oxgate",
@@ -121,7 +121,7 @@ PLACES = {
         "words": [("PughWords", "Office", 0, 3.87, 5.08, 0.0052, "Color(0.72, 0.1, 0.08, 1)", "LYLE PUGH MOTORS   my face, my word")],
         "trees": [trees(MIXED, 4, (-6547, 6556, -6535, 6640), 9.0, 107, (7, 11))]},
     "Boat and caravan sales": {
-        "piece": 4, "side": "e", "title": "Boats and caravans on the highway, south of Oxgate",
+        "piece": 4, "side": "e", "title": "Boats and campers on the highway, south of Oxgate",
         "buildings": [("BoatShop", "oxgate_boat_caravan_sales", -6411.5, 8821, "w", "#b8ad8e")],
         "paint": [("Lot", "gravel", -6424, 8834, -6380.4, 8890), ("Drive", "gravel", HWY + ROAD, 8861.6, -6424, 8869.4), ("Yard", "gravel", -6404, 8813, -6391, 8834), ("Front", "dirt", -6424, 8812.6, -6418.6, 8834)],
         "plain_bays": [("RowRoad", -6423.8, 8836, -6418.4, 8860.3), ("RowSouth", -6417, 8884.4, -6387.3, 8889.8), ("RowField", -6386, 8842, -6380.6, 8869)],
@@ -148,12 +148,12 @@ PLACES = {
         "buildings": [("Alley", "oxgate_bowling_alley_painted", -6375.3, 7220.2, "s", "#a08f78")],
         # the front lot is painted; the back of it is gravel nobody ever painted, for league nights
         "paint": [("Side", "worn", -6424.4, 7190, -6404, 7246), ("Lot", "worn", -6424.4, 7246, -6351, 7272), ("League", "gravel", -6424.4, 7272, -6351, 7300),
-                  ("DriveNorth", "asphalt", HWY + ROAD, 7247.4, -6424.4, 7254.4), ("DriveSouth", "gravel", HWY + ROAD, 7281.8, -6424.4, 7289),
+                  ("DriveNorth", "asphalt", HWY + ROAD, 7251.2, -6424.4, 7258.2), ("DriveSouth", "gravel", HWY + ROAD, 7281.8, -6424.4, 7289),
                   ("Step", "walk", -6373, 7240.6, -6350.4, 7246), ("BackWalk", "walk", -6402.6, 7196.4, -6364.8, 7199.4), ("BackDoor", "walk", -6368.8, 7199.4, -6366.4, 7201.2)],
         "bays": [("RowSide", -6423.6, 7191.5, -6418.2, 7245.5), ("RowFront", -6397, 7253.4, -6356.5, 7264.2)],
         "plain_bays": [("RowLeague", -6393, 7271.6, -6366, 7282.4)],
         "cars": [("base:sedan", -6420.9, 7230.7, "w", RED), ("base:pickup", -6420.9, 7203.7, "e", GREY), ("base:sedan", -6390.2, 7256.1, "s", CREAM), ("base:sedan", -6374, 7261.5, "n", BLUE), ("base:pickup", -6371.3, 7256.1, "n", TAN)],
-        "lamps": [(-6402.6, 7259, 90), (-6352.4, 7269, 270), (-6402.8, 7194.6, 0)], "gates": [7250.9, 7285.4],
+        "lamps": [(-6402.6, 7259, 90), (-6352.4, 7269, 270), (-6402.8, 7194.6, 0)], "gates": [7254.7, 7285.4],
         "words": [("AlleyWords", "Alley", -13, 8.3, 16.38, 0.0125, "Color(0.72, 0.1, 0.08, 1)", "OLD BOYS BOWL")]},
     "Grain elevator": {
         # trucks: in by the south gate, the booth and the scale at the shed's mouth, tip under the roof, out behind and off by the north gate;
@@ -203,15 +203,15 @@ PLACES = {
         "level": {"name": "oxgate_truck_stop", "y": 22.7, "face": 10.0, "line": (-6349.5, 5168, -6251, 5306)},
         "buildings": [("TruckStop", "oxgate_truck_stop_painted", -6300, 5237, "w", "#b0a48e")],
         "yard": [(-6339, 5178, -6261, 5296)],
-        "paint": [("NorthDrive", "asphalt", HWY + ROAD, 5152, -6167, 5162), ("Apron", "asphalt", -6350, 5162, -6338.6, 5229), ("EastDrive", "asphalt", -6177, 5162, -6167, 5400),
-                  ("SouthDrive", "asphalt", HWY + ROAD, 5400, -6167, 5410), ("NorthCorner", "asphalt", -6187, 5162, -6177, 5170), ("SouthCorner", "asphalt", -6187, 5392, -6177, 5400),
+        "paint": [("NorthDrive", "asphalt", HWY + ROAD, 5152, -6167, 5162), ("Apron", "asphalt", -6350, 5162, -6338.6, 5229), ("EastDrive", "asphalt", -6177, 5162, -6167, 5401),
+                  ("SouthDrive", "asphalt", HWY + ROAD, 5401, -6167, 5411), ("NorthCorner", "asphalt", -6187, 5162, -6177, 5170), ("SouthCorner", "asphalt", -6187, 5393, -6177, 5401),
                   ("LorryPark", "gravel", -6167, 5152, -6102, 5418),
                   ("CarIn", "asphalt", HWY + ROAD, 5301.5, -6385, 5308.5), ("Lot", "worn", -6385, 5300, -6310, 5331), ("Front", "asphalt", -6350, 5237, -6338.6, 5300), ("Walk", "walk", -6323, 5296.4, -6320.6, 5300)],
         "bays": [("RowMid", -6368, 5308.6, -6314, 5319.4), ("RowSouth", -6368, 5325.4, -6314, 5330.8)],
         "stands": [("Lorry1", "mrmc_lorry", -6124, 5204, "e"), ("Lorry2", "quarry_lorry", -6126, 5221, "e"), ("Trailer", "pharma_trailer", -6122, 5317, "e"), ("Lorry3", "mrmc_lorry", -6125, 5333.4, "w")],
         "cars": [("base:sedan", -6350.45, 5311.3, "n", GREY), ("base:van", -6336.95, 5316.7, "n", CREAM), ("base:pickup", -6361.25, 5328.1, "s", BLUE), ("base:sedan", -6323.45, 5311.3, "s", RED), ("base:van", -6331.55, 5328.1, "n", GREEN)],
-        "lamps": [(-6388, 5311, 180), (-6310, 5333, 0), (-6165, 5190, 0), (-6165, 5290, 0), (-6165, 5384, 0)], "gates": [5157, 5405, 5305],
-        "truck_half": 1.75, "truck": [(-6444, 5157), (-6345, 5170), (-6345, 5202), (-6303, 5202), (-6276, 5202), (-6276, 5223.4), (-6303, 5223.4), (-6200, 5157), (-6172, 5280), (-6140, 5270), (-6200, 5405), (-6444, 5405)],
+        "lamps": [(-6388, 5311, 180), (-6310, 5333, 0), (-6165, 5190, 0), (-6165, 5290, 0), (-6165, 5384, 0)], "gates": [5157, 5406, 5305],
+        "truck_half": 1.75, "truck": [(-6444, 5157), (-6345, 5170), (-6345, 5202), (-6303, 5202), (-6276, 5202), (-6276, 5223.4), (-6303, 5223.4), (-6200, 5157), (-6172, 5280), (-6140, 5270), (-6200, 5406), (-6444, 5406)],
         "around": [(-6344, 5270), (-6328.5, 5237)],
         "words": [("PylonWords", "TruckStop", 48, 12.6, 34.37, 0.0085, "Color(0.72, 0.1, 0.08, 1)", "OSTRANDER'S\\nFUEL  SHOWERS"),
                   ("StoreWords", "TruckStop", 9, 5.03, 20.15, 0.0068, "Color(0.72, 0.1, 0.08, 1)", "OSTRANDER'S   Loretta cooks here")],
@@ -450,6 +450,9 @@ def check_place(name, p):
         for n, b in everything + [(q[0], q[2:]) for q in p["paint"]]:
             if a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]:
                 bad.append("trees may grow in %s" % n)
+    for label, _, x0, z0, x1, z1 in p["paint"]:              # the highway's own marker posts, one every 50 m each side (mods/base/ways/ways_look.json)
+        if min(abs(x0 - HWY), abs(x1 - HWY)) < 8 and math.floor((z1 + .5) / 50) * 50 > z0 - .5:
+            bad.append("a marker post of the highway's stands in %s" % label)
     # room for the cars the drawing asks
     spots = [s for row in p.get("bays", []) + p.get("plain_bays", []) for s in bay_lines(row)[1]]
     want = site[6] + (100 if BREAK == "bays" else 0)

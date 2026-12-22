@@ -96,7 +96,7 @@ def paint(b):
     r.fill("#2f5a44")
     r.fill("#26302c", r.box(0.04, 0.04, 1.88, 0.46))
     r.letters("EGGS  HONEY  PLUMS", 0.96, 0.28, 0.11, "#e9e4d0", thick=0.18, thin=0.13, gap=0.2, serif=False)
-    r.letters("MONEY IN THE TIN", 0.96, 0.10, 0.11, "#e8c050", thick=0.18, thin=0.13, gap=0.2, serif=False)
+    r.letters("MONEY IN THE JAR", 0.96, 0.10, 0.11, "#e8c050", thick=0.18, thin=0.13, gap=0.2, serif=False)
     k["prices"] = r
     r = b.piece(1.56, 0.96, 50, name="ice chest")
     r.fill("#e9ecec")
