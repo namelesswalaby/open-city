@@ -147,6 +147,7 @@ func _host() -> void:
 	Net.share("hb_phase", "wheel")
 	await _wait(1.5)
 	var guest_refused: bool = int(hull.driver_id) == 0
+	me.set("pending_vehicle", hull)      # as E does (item 802)
 	hull.rpc_id(1, "request_enter")
 	await _wait(0.3)
 	var host_took: bool = int(hull.driver_id) == 1
@@ -385,6 +386,7 @@ func _guest() -> void:
 	_report.rpc_id(1, {"phase": "report", "stood": stood, "stood_said": "hull %s, walkable %s, place %s" % [hull != null, hull != null and hull.is_in_group("walkable"), homes.places.has(PID)]})
 	await _phase("wheel")
 	if hull != null:
+		me.set("pending_vehicle", hull)      # as E does (item 802)
 		hull.rpc_id(1, "request_enter")
 	await _phase("board")
 	_place(me, GUEST_AT, 0.0)

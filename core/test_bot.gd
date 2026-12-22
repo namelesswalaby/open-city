@@ -140,6 +140,7 @@ func run(m: Node) -> void:
 		me_body.global_position = main.ground(Vector3(side.x, 1.0, side.z))
 		await _wait(0.4)                   # (long enough for the host to have our body there)
 		print("BOT walked up to the parked car: %.1f m from its middle" % me_body.global_position.distance_to(car.global_position))
+		me_body.set("pending_vehicle", car)
 		car.rpc_id(1, "request_enter")
 		var waited := 0.0
 		while car.driver_id != me and waited < 2.0:
@@ -162,10 +163,10 @@ func run(m: Node) -> void:
 				not_mine = v
 		if not_mine:
 			radio.request_tune.rpc_id(1, main.get_path_to(not_mine), other)
-		await _each_frame(2.0, func(): car.drive(1.0, 0.0, 0.0))
+		await _each_frame(2.0, func(): _wheel(1.0, 0.0, 0.0, 0.0))
 		var sounds: Node = main.car_sound
 		var going: Dictionary = sounds.voice_of(car)
-		await _each_frame(1.5, func(): car.drive(0.0, 0.0, 1.0))
+		await _each_frame(1.5, func(): _wheel(0.0, 0.0, 1.0, 0.0))
 		var stopped: Dictionary = sounds.voice_of(car)
 		var ps: Dictionary = car.predict_stats
 		print("BOT its own car: simulated here %s, %s" % [car.predicting, ps])
@@ -189,11 +190,11 @@ func run(m: Node) -> void:
 		await get_tree().process_frame
 		await get_tree().process_frame
 		var horn_at_once: bool = horn_own_word and car.horn_heard() and sounds.voice_of(car).get("horn", false)
-		await _each_frame(0.7, func(): car.drive(0.0, 1.0, 1.0))
+		await _each_frame(0.7, func(): _wheel(0.0, 1.0, 1.0, 0.0))
 		var horn_told: bool = car.horn
 		car.honk(false)
 		var own: Dictionary = car.wheel_seen()
-		await _each_frame(0.5, func(): car.drive(0.0, 1.0, 1.0))
+		await _each_frame(0.5, func(): _wheel(0.0, 1.0, 1.0, 0.0))
 		var horn_off: bool = not car.horn and not car.horn_heard() and not sounds.voice_of(car).get("horn", true)
 		var told: int = car.steer_seen
 		var theirs: Node = null
@@ -221,10 +222,10 @@ func run(m: Node) -> void:
 		print("CHECK ", "ok" if sound_fine else "FAIL", ": a guest hears cars: its own engine at ", int(going.get("rpm", 0.0)), " rpm with its foot down and ", int(stopped.get("rpm", 0.0)),
 			" stopped (idle ", int(idle), "); its horn here at once (", horn_at_once, "), then from the host (", horn_told, "), and off (", horn_off, "); its car's crash, sent by the host (", crash,
 			"); and the engine of a car the host is driving (", their_voice.get("engine", "not heard"), ", ", int(their_voice.get("rpm", 0.0)), " rpm, worked out from how it moves here)")
-		await _each_frame(0.6, func(): car.drive(0.0, 0.0, 1.0))
+		await _each_frame(0.6, func(): _wheel(0.0, 0.0, 1.0, 0.0))
 		# The handbrake: the guest's own simulation of its car lets the back tyres go at once,
 		# and the control goes to the host (tools/handbrake.gd tests what it does to the car).
-		await _each_frame(0.5, func(): car.drive(0.0, 0.0, 0.0, 0.0, 1.0))
+		await _each_frame(0.5, func(): _wheel(0.0, 0.0, 0.0, 1.0))
 		var back: VehicleWheel3D = car._rear[0] if not car._rear.is_empty() else null
 		var hand_fine: bool = car.has_handbrake() and car.predicting and car.hand_seen == 1.0 and car._want_hand == 1.0 \
 			and back != null and back.wheel_friction_slip < float(back.get_meta("grip", 0.0)) * 0.99
@@ -555,6 +556,13 @@ func _crouch_and_fall(body: Node) -> void:
 
 func _wait(seconds: float) -> void:
 	await get_tree().create_timer(seconds).timeout
+
+
+## Drive as the player does (its own code, which holds the seat since item 802, sends the controls).
+func _wheel(throttle: float, steer: float, brake: float, hand: float) -> void:
+	var body: Node = main.local_player()
+	body.auto_drive = Vector3(throttle, steer, brake)
+	body.auto_hand = hand
 
 
 func _each_frame(seconds: float, fn: Callable) -> void:

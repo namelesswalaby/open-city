@@ -79901,6 +79901,15 @@ or steps are met); in a real auditorium with a rake the seat heights in the file
 yet a scene (only standing in the way is); short of the bar: a fight in a full house should empty it screaming.
 Used nowhere on the map, as the item asked.
 
+## Iteration 813 (2026-12-22 10:05): test players take the wheel the way E does (item 802)
+*Written by Claudia, on the Mac.*
+
+**Changed.** Item 724's rule puts out a player holding a seat nobody asked for, so test players that sent the bare `request_enter` were put out. Each now sets `pending_vehicle` first, as `core/player.gd` `_get_in` does: `tools/troll.gd` (the guest's board step), `tools/home_berth.gd` (K3), `tools/houseboat.gd` (both wheel requests) and `core/test_bot.gd` (the parked car). The bot's car is now held by the player's own code, which sends the controls every frame, so the bot drives through `auto_drive` and `auto_hand` (new `_wheel`) rather than `car.drive`. The seat rule is unchanged. The host's own `car.request_enter()` in `main.gd` was left bare. Giving it a pending car sent the host's body off in the car and broke more lines.
+
+**Verified.** `troll`, `berth`, `houseboat` and `load` pass. Troll's board step waits 1.2 s after the near car's enter, and it clears the pending car first. With the near car's pending line taken out, `troll` FAILs; with it back, it passes (it passed with the line out before the wait was lengthened, so the old check could not catch a bare request). In `twocopy` the bot's steering, handbrake, drove-the-car, pistol-hit and run-over lines went from red to green.
+
+**Not verified.** `twocopy` is still RESULT: FAIL on 8 lines. The ones I looked at come from other causes: DRIVERS wrong (the bus shows -1, a broken `example_car:kestrel` file). The aircraft, car sound and hurt lines were not traced. Those lines are for another item.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 09:23 when written, to Dave, on **who runs the team**. Asked whether Dave runs it under him, with Gemini reviewing instead of leading: "Yes, you run it". The rules in `CLAUDE.md`, `NOW.md`, `docs/org/who.md` and the packs now say so, and the lifted stops are out of them.
