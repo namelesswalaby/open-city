@@ -4,7 +4,7 @@ What old city games really spent, read from copies walaby owns, on 2026-12-22. I
 
 Files were read where they sit, in memory. Nothing was copied, converted or added to the project, no lock was broken, and only numbers were kept.
 
-**Preliminary.** The study is still running. Watch Dogs 2 and GTA V Legacy are to come, so sections will be added and a number may change. Our own budgets are compared as they stood at 702a76676; Dave has changed some since.
+**Preliminary.** The study is still running. GTA V Legacy is to come, so sections will be added and a number may change. Our own budgets are compared as they stood at 702a76676; Dave has changed some since.
 
 **How to read it.** Plain numbers are measured from the files. **[P]** is published by others. **[W]** is watched in walaby's recordings. **[I]** is our inference. "a / b / c" means the low tenth, the middle and the high tenth. A *draw* is one surface sent to the graphics card.
 
@@ -25,6 +25,7 @@ Files were read where they sit, in memory. Nothing was copied, converted or adde
 | Bully: Scholarship Edition | The PC version, installed new on 2026-12-22 | Yes: the town, its images, people, cars and light settings |
 | Sleeping Dogs: Definitive Edition | The PC re-release, installed new on 2026-12-22 | Yes: the city's models, placements, materials and image sizes. Compressed, not locked. |
 | L.A. Noire | The PC version, installed new on 2026-12-22 | Mostly: models, cars and the distant city. Compressed, not locked. Image sizes on near buildings were not found. |
+| Watch Dogs 2 | The PC version, installed new on 2026-12-22 | Mostly: 9,186 models with their swap distances, and the baked light. Compressed, not locked. How often each piece is placed was not solved. |
 | San Andreas, Definitive Edition | The 2021 remake, in Unreal Engine 4 | Partly: 16 of the 35 buildings compared below |
 | GTA III | The original PC game | Yes, in full |
 | GTA IV | The Complete Edition | Models locked. The plain lists and tables were read; some lists are in locked files, so counts are low. |
@@ -304,6 +305,29 @@ These counts are everything in a file, which may include parts never drawn toget
 
 **For Oxgate:** three games now agree on the distance. New Vegas folds far buildings into 234 m squares, Sleeping Dogs into about 180 m, and L.A. Noire into 125 m, and each square gets one image or close to it.
 
+## Watch Dogs 2: a modern city still built from 4 m tiles
+
+A 2016 city, and its ordinary buildings are still a kit. We read 9,186 of its models. Each one also says at what distance it swaps to a simpler version and when it disappears, which is the best evidence we have on distance.
+
+**The wall kit.** 1,332 tiles in 47 building styles. A style has about 30 tiles: a ground floor, a main floor, a middle, a top and a roof edge. The commonest tile is 4 m wide and 4 m tall.
+
+| | Triangles (low / middle / high tenth) | Used until (low / middle / high tenth) |
+|---|---|---|
+| Wall tile, close | 6 / **61** / 288 | 15 / **15** / 35 m |
+| Wall tile, second version | 6 / 34 / 91 | 25 / 40 / 150 m |
+| Wall tile, third version | 4 / 18 / 50 | 150 m, then gone |
+
+- **One or two draws a tile**, and one style's tiles make a whole street of buildings. One 47-style city is closer to our plan than it sounds: Oxgate needs perhaps four styles.
+- **Beyond the tiles, merged buildings.** 49 large meshes each hold the buildings of an area about 380 m across, in the middle 8,515 triangles, or 3,725 in the simpler version, with 3 draws. They look like what takes over at 150 m, but only 375 of the 647 map squares with wall tiles also hold one, so that is likely and not proven. [I]
+- **Signs** are 178 triangles in the middle, swap at 20 m and are gone at 150 m.
+- **Murals and painted grime are flat**: 2 triangles each. Big murals stay to 1,000 m, small grime goes at about 100 m.
+- **A car** is about 30,000 triangles close up and swaps at 20, 30, 45 and 90 m before going at 300 m.
+- **Light is baked in squares too.** Each 128 m square has its own file of stored light, about 1.1 MB, 3.3 GB for the map. That is how shade under an awning looks right without a live light. We could store far less: one value a corner in the model does the same job for a fixed sun.
+
+These distances are the ones written in the files. The game's quality settings may stretch them.
+
+**For Oxgate:** detail can fall away much sooner than we do it. Their walls lose half their triangles at 15 to 35 m, but the simple wall stays until 150 m. So two steps beat one: drop the small modeled parts early, and swap the whole building late.
+
 ## GTA IV: how blocks fold up
 
 - **Three steps.** The near piece shows to about 100 m (building-sized ones 50 / 100 / 210). The far piece shows to 550 or 700 m. Then one piece stands for many, to 3,000 m.
@@ -393,7 +417,7 @@ Compared with MODELLING.md at 702a76676. Its closed-building and far rows were a
 ## What to do, in order
 
 1. **Paint Main Street's sign letters** onto flat boards, on one shared sheet. Signs are 29% of the street's triangles by Dave's count, and theirs were 1% or less.
-2. **Try swapping Oxgate's buildings at 90 m** and towers at 150 m. Start with one shop: drive past it both ways, at noon and on a wet night, and see whether the open door and lit window still read (Codex's test, 2026-12-22).
+2. **Try swapping Oxgate's buildings at 90 m** and towers at 150 m. Start with one shop: drive past it both ways, at noon and on a wet night, and see whether the open door and lit window still read (Codex's test, 2026-12-22). Watch Dogs 2 keeps simple walls to 150 m and drops wall detail at 15 to 35 m, so if 90 m shows, try hiding only the small parts early instead.
 3. **A shared wall set for the town**, about 30 small tiles, that one surface can pick from face by face. This is the piece that makes 1 or 2 surfaces look like 8. Untested in our game.
 4. **Shade in the mesh corners**: dark under eaves, in recesses and at the ground.
 5. **Night windows on one thin mesh a block**, switched by the clock, seen farther than the buildings.
@@ -407,6 +431,7 @@ Compared with MODELLING.md at 702a76676. Its closed-building and far rows were a
 
 - Nothing here was tried in our game. No frame was timed.
 - Draws in one frame of San Andreas, GTA III, GTA IV or New Vegas. The counts above are what is there, not what a camera sees.
+- Watch Dogs 2's placement counts, its image sizes by use, and what takes over from its wall tiles at 150 m.
 - L.A. Noire's near-building images, its signs, and the exact triangles in its distant tiles.
 - Sleeping Dogs' people, cars, crosswalk images and swap distances. Nearly all its building surfaces also name one shared noise image that we didn't find, so it may be blank.
 - Bully's scripts, which may add people beyond its table, and its traffic, which its table sets to zero.
