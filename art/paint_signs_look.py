@@ -5,7 +5,9 @@
 
 Writes art/data/paint_signs_1.png (day) and paint_signs_2.png (night) for block 3, any other side's into .test/signs/.
 The old signs come out of the repository's history. The street, the light and the haze are art/look_test.py's. Night here
-is a stand-in: a dim blue fill and every "face" given the light the block's night glass gives it.
+is a stand-in, dusk (oc_night .5) above and full night below: a dim blue fill, today's "face" lit as the block's night glass
+does it, and the painted signs as art/data/paint_signs_night.patch has the game do it: sheet x light picture x oc_night.
+OC_WAS=<commit> puts that commit's painted signs in a middle column.
 """
 import os
 import subprocess
@@ -24,6 +26,7 @@ from oc_painter import write_png
 
 BEFORE = "7ffd57737"                                # the last commit with the modelled letters
 WORK = os.path.join(ROOT, ".test", "signs")
+POWER = 1.4                                         # light_power in the patch
 SIDE = os.environ.get("OC_SIGNS", "3n")
 
 
@@ -33,6 +36,24 @@ def shot(w, h, eye, look, fov):
     s.render.resolution_x, s.render.resolution_y = w, h
     L.camera(eye, look, fov)
     return L.render(os.path.join(WORK, "shot.png"))
+
+
+def light_of(m):
+    """The model's glow is only light: multiplied by its own sheet, as the game will, and out by day."""
+    t = m.node_tree
+    b = next(n for n in t.nodes if n.type == "BSDF_PRINCIPLED")
+    if not b.inputs["Emission Color"].links:
+        return None
+    light = b.inputs["Emission Color"].links[0].from_socket
+    x = t.nodes.new("ShaderNodeMix")
+    x.data_type, x.blend_type = "RGBA", "MULTIPLY"
+    x.inputs["Factor"].default_value = 1.0
+    t.links.new(light, x.inputs["A"])
+    sheet = next(n for n in t.nodes if n.type == "TEX_IMAGE" and n.outputs["Color"] != light and n is not light.node)
+    t.links.new(sheet.outputs["Color"], x.inputs["B"])
+    t.links.new(x.outputs["Result"], b.inputs["Emission Color"])
+    b.inputs["Emission Strength"].default_value = 0.0
+    return b
 
 
 def main():
@@ -66,12 +87,13 @@ def main():
     was = L.load(name, (0, 0))
     L.MODELS = models
     now = L.load(name, (0, 0))
-    seen = set()
+    seen, glow = set(), []
     for o in now:
         for m in [m.material for m in o.material_slots]:
             if m.name.startswith("painted") and m.name not in seen:
                 L.shade_in(m)
                 seen.add(m.name)
+                glow.append((m, light_of(m)))
     near = [int(a) for a in os.environ.get("OC_AT", "1311,1339,1357").split(",")]
     c = at[near[2]]
 
@@ -97,25 +119,61 @@ def main():
     pic = np.concatenate(rows, 0)
     day = os.path.join(HERE, "data", "paint_signs_1.png") if SIDE == "3n" else os.path.join(WORK, SIDE + "_day.png")
     write_png(day, (np.clip(pic, 0, 1) * 255 + .5).astype(np.uint8))
-    # night
+    # dusk and night
+    sets = [was, now]
+    if os.environ.get("OC_WAS"):
+        with open(os.path.join(old, name + ".glb"), "wb") as f:
+            f.write(subprocess.run(["git", "-C", ROOT, "show", "%s:mods/base/models/%s.glb" % (os.environ["OC_WAS"], name)], stdout=subprocess.PIPE, check=True).stdout)
+        models, L.MODELS = L.MODELS, old
+        sets.insert(1, L.load(name, (0, 0)))
+        L.MODELS = models
+        for o in sets[1]:
+            for m in o.material_slots:
+                if m.material.name.startswith("painted"):
+                    L.shade_in(m.material)
     t = s.world.node_tree
     for b in [b for b in t.nodes if b.type == "BACKGROUND"]:
         for l in list(b.inputs["Color"].links):
             t.links.remove(l)
-        b.inputs["Color"].default_value = (.030, .040, .075, 1)
-    bpy.data.objects["sun"].data.energy = .10
-    for m in bpy.data.materials:
-        if not m.node_tree:
-            continue
-        for b in [b for b in m.node_tree.nodes if b.type == "BSDF_PRINCIPLED" and m.name.split(".")[0] == "face"]:
-            b.inputs["Emission Color"].default_value = (*L.lin((1.0, .82, .52)), 1)
-            b.inputs["Emission Strength"].default_value = .8
-        for b in [b for b in m.node_tree.nodes if b.type == "EMISSION"]:       # the haze goes dark too
-            b.inputs["Color"].default_value = (.02, .025, .045, 1)
-    p = pair(900, 480, (c - 4, 1.7, 16), (c - 7, 4.3, 0), 48)
-    p[0][:, -2:] = p[1][:, :2] = .04
+    haze = [b for m in bpy.data.materials if m.node_tree for b in m.node_tree.nodes if b.type == "EMISSION"]
+    sun = bpy.data.objects["sun"].data
+
+    def hour(night, sky, far, light):
+        for b in [b for b in t.nodes if b.type == "BACKGROUND"]:
+            b.inputs["Color"].default_value = (*sky, 1)
+        for b in haze:                                               # (the haze goes dark too)
+            b.inputs["Color"].default_value = (*far, 1)
+        sun.energy = light
+        for m in bpy.data.materials:
+            if m.node_tree and m.name.split(".")[0] == "face":
+                b = next(b for b in m.node_tree.nodes if b.type == "BSDF_PRINCIPLED")
+                b.inputs["Emission Color"].default_value = (*L.lin((1.0, .82, .52)), 1)
+                b.inputs["Emission Strength"].default_value = .8 * night
+        for m, _ in glow:
+            next(b for b in m.node_tree.nodes if b.type == "BSDF_PRINCIPLED").inputs["Emission Strength"].default_value = POWER * night
+
+    def row_of(*a):
+        out = []
+        for objs in sets:
+            for q in sets:
+                for o in q:
+                    o.hide_render = q is not objs
+            out.append(shot(*a))
+            out[-1][:, -2:] = .04
+        return np.concatenate(out, 1)
+    pics = []
+    for h in ((.5, (.115, .125, .20), (.10, .11, .17), .35), (1.0, (.030, .040, .075), (.02, .025, .045), .10)):
+        hour(*h)
+        pics.append(row_of(760, 400, (c - 4, 1.7, 16), (c - 7, 4.3, 0), 48))
+        pics.append(row_of(760, 260, (c - 78, 1.7, 17), (c, 5.0, 0), 16))
+    full = sum(p.shape[1] for p in [pics[0]])
+    close = [shot(full // 3, 300, (at[k] - 1.6, 1.7, 4.9), (at[k], 4.1, 0), 44 if k != near[0] else 40) for k in near]      # (now's, close up, at night)
+    close = np.concatenate(close, 1)
+    pics.append(np.pad(close, ((0, 0), (0, full - close.shape[1]), (0, 0))))
+    for r in pics[1:]:
+        r[:3] = .04
     night = os.path.join(HERE, "data", "paint_signs_2.png") if SIDE == "3n" else os.path.join(WORK, SIDE + "_night.png")
-    write_png(night, (np.clip(np.concatenate(p, 1), 0, 1) * 255 + .5).astype(np.uint8))
+    write_png(night, (np.clip(np.concatenate(pics, 0), 0, 1) * 255 + .5).astype(np.uint8))
     print("OC_BUILD paint_signs_look: %s" % SIDE)
 
 

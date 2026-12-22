@@ -16,10 +16,11 @@ the block's file, or drawn from the shop's number); a corner shop has a front of
 BY HAND. Each sign is one whole piece of its side's sheet, upright and named ("Patel Pharmacy sign"): art/hand/README.md
 says how to repaint one. art/data/<name>_layout.json keeps each where it is from build to build.
 
-TWO SURFACES. "painted" is all that has a picture. "face" is what is lit at night, plain and pale: the block's night glass
-(core/blocks/night_glass.gd, role "face") swaps that surface's material for its own, which has no picture, so nothing
-painted may be on it. It is the glass of the lamps over the old signs, the tubes on the black glass ones, the rim behind
-the new ones, the lit plastic round a box sign's name, and the blinds pulled down in the windows upstairs.
+AT NIGHT. One surface, "painted", with two pictures: the sheet, and a small one of the light on it at full night (night_sheet
+in oc_painter_signs.py), which goes into the .glb as its emissive image. Two kinds of sign: a box lit from inside, its
+letters dark or coloured on it; and a board under gooseneck lamps, a warm pool below each. Black glass has real neon. To let,
+and now and then a shop shut for the night, is dark. The game shows sheet x light x oc_night: art/data/paint_signs_night.patch
+is what core/look.gd needs for it. No surface is called "face" any more, so the block's night glass for it finds nothing.
 
 What each says and where it hangs come from tools/make_oxgate_main.py, which reads the plan. Zero on the ground at the
 middle of the row's front wall, the boards looking to +Z. Measured the game's way: x east, y up, z south.
@@ -282,16 +283,17 @@ class Page:
     def __init__(self, seed):
         self.want, self.seed = [], seed
 
-    def ask(self, name, mw, mh, per, paint, scale=1.0):
+    def ask(self, name, mw, mh, per, paint, scale=1.0, night=None):
         """A piece mw x mh metres at `per` pixels a metre, painted by paint(region). name: what an artist reads on the guide
-        (art/hand/README.md). scale: painted as if it were so many times the size."""
-        self.want.append([mw, mh, min(per, (self.WIDE - 2 * op.GUTTER) / mw), paint, scale, name])
+        (art/hand/README.md). scale: painted as if it were so many times the size. night: the light on it, a function
+        of (X, Y) in metres; none, dark."""
+        self.want.append([mw, mh, min(per, (self.WIDE - 2 * op.GUTTER) / mw), paint, scale, name, night])
         return self.want[-1]
 
     def place(self, sheet, k):
         """Every piece on the sheet, whole, upright and unsquashed."""
         out = []
-        for mw, mh, per, _, scale, name in self.want:
+        for mw, mh, per, _, scale, name, _ in self.want:
             per = min(per * k, per)
             out.append(sheet.place(max(8, round(mw * per)), max(8, round(mh * per)), mw * scale, mh * scale, name=name))
         return out
@@ -315,7 +317,7 @@ class Page:
         self.sheet = op.Sheet(self.WIDE, high, ss=3, seed=self.seed)
         for q, r in zip(self.want, self.place(self.sheet, k)):
             q[3](r)
-            q.append(r)
+            q.append(r)                                              # (q[7])
         self.k = k
 
 
@@ -325,13 +327,18 @@ class Model:
     def __init__(self, page):
         self.page, self.faces, self.dye = page, [], {}
 
+    def bulb(self, colour, light, name):
+        """A lit thing with no picture: its colour by day, its light at night."""
+        if name not in self.dye:
+            self.dye[name] = self.page.ask(name, .08, .08, 100, lambda r, c=colour: r.fill(c), night=lambda X, Y, c=light: np.ones((Y.size, X.size, 1)) * op.rgb(c))
+        return self.dye[name]
+
     def flat(self, colour):
         if colour not in self.dye:
             self.dye[colour] = self.page.ask("%s paint" % dict({v: k for k, v in TINTS.items()}, **{IRON: "iron", ZINC: "zinc", "#c99a48": "gold", "#6a6258": "back board"}).get(colour, colour), .08, .08, 100, lambda r, c=colour: r.fill(c))
         return self.dye[colour]
 
     def quad(self, pts, piece, part=((0, 0), (1, 0), (1, 1), (0, 1)), light=1.0):
-        """piece None: a lit one."""
         self.faces.append((pts, piece, part, light))
 
     def box(self, x0, x1, y0, y1, z0, z1, piece, sides="EWUDS", side=None):
@@ -341,8 +348,9 @@ class Model:
         for s in sides:
             self.quad(at[s][0], (side or {}).get(s, piece), light=at[s][1])
 
-    def lamp(self, x, y, z, iron):
-        """A lamp on a bent arm over a sign: its shade looks back at the board, its glass is lit at night."""
+    def lamp(self, x, y, z, iron, on):
+        """A lamp on a bent arm over a sign: its shade looks back at the board, its glass is lit at night if it is on."""
+        glass = self.bulb(FACE, "#fff0d0", "lamp glass, lit") if on else self.bulb("#8f8a7c", "#000000", "lamp glass, out")
         up, out = y + .25, z + .34
         for (ya, za), (yb, zb) in (((y - .02, z - .06), (up, z + .10)), ((up, z + .10), (up - .02, out))):       # the arm, two flat sides seen from under and along
             self.quad([(x - .018, ya, za), (x + .018, ya, za), (x + .018, yb, zb), (x - .018, yb, zb)], iron, light=.8)
@@ -355,9 +363,9 @@ class Model:
             j = (i + 1) % 4
             self.quad([b[j], b[i], a[i], a[j]], iron, light=(.95, .75, .7, .85)[i])
         g = ring(.12, .145)
-        self.quad([g[0], g[3], g[2], g[1]], None)
+        self.quad([g[0], g[3], g[2], g[1]], glass)
         c = top + axis * .15                                         # the bulb below the rim, seen from the road
-        self.quad([(c[0] - .05, c[1] - .075, c[2] + .06), (c[0] + .05, c[1] - .075, c[2] + .06), (c[0] + .05, c[1] + .02, c[2] + .06), (c[0] - .05, c[1] + .02, c[2] + .06)], None)
+        self.quad([(c[0] - .05, c[1] - .075, c[2] + .06), (c[0] + .05, c[1] - .075, c[2] + .06), (c[0] + .05, c[1] + .02, c[2] + .06), (c[0] - .05, c[1] + .02, c[2] + .06)], glass)
 
     def build(self, name, notes):
         sheet = self.page.sheet
@@ -366,27 +374,21 @@ class Model:
         k = op.Skin(sheet)
         k.colours = []
         for pts, piece, part, light in self.faces:
-            if piece is None:
-                k.quad_uv(pts, [(1, 1)] * 4, role="face")
-            else:
-                r = piece[6]
-                k.quad_uv(pts, [r.uv(u * r.mw, v * r.mh, u * r.mw, v * r.mh)[:2] for u, v in part])
+            r = piece[7]
+            k.quad_uv(pts, [r.uv(u * r.mw, v * r.mh, u * r.mw, v * r.mh)[:2] for u, v in part])
             k.colours.append([np.ones(3) * light] * 4)
         k.make(name, png)
-        m = bpy.data.materials["face"]                               # lit, and plain: the night glass has no room for a picture
-        t = m.node_tree
-        b = t.nodes.get("Principled BSDF")
-        for l in list(b.inputs["Base Color"].links):
-            t.links.remove(l)
-        b.inputs["Base Color"].default_value = (*[oc._linear(float(v)) for v in op.rgb(FACE)], 1.0)
-        b.inputs["Roughness"].default_value = .5
+        light = os.path.join(ROOT, ".test", "signs", name + "_light.png")     # (it goes inside the .glb)
+        os.makedirs(os.path.dirname(light), exist_ok=True)
+        sg.night_sheet(sheet, {q[7]: q[6] for q in self.page.want}, light)
+        sg.light_up(bpy.data.materials["painted"], light)
         return op.export_painted(name, ROOT, notes)
 
 
 def sign(m, x, foot, out, wide, style, face, text, sub, mark, tint, ghost, seed, corner=False, tall=TALL, loose=False):
     """One panel, its middle at x, its back on the wall at `out`. tall: other than a shop's, the same panel made larger. Returns how far out its front is."""
     page, big = m.page, tall / TALL
-    shape, lit, _ = sg.STYLES[style]
+    shape, lit = sg.STYLES[style][0], sg.lighting(style, seed)
     top = [(u, h * big) for u, h in TOP.get(shape, [])]
     if big > 1.3 or loose:
         top = []                                                     # (a big building's board has its own frame round it)
@@ -396,17 +398,28 @@ def sign(m, x, foot, out, wide, style, face, text, sub, mark, tint, ghost, seed,
     deep = (.27 if shape == "box" else .16) + (.04 if corner else 0)
     z1, x0, x1, y0, y1 = out + deep, x - wide / 2, x + wide / 2, foot, foot + tall
     edge = m.flat(ZINC if shape == "box" else tint)
-    piece = page.ask(text + " sign", wide, tall + crest, 104 / max(1, big ** .8), lambda r: sg.panel(r, style, text, tint, sub, mark, face, ghost, body=TALL, seed=seed, top=[(u, h / big) for u, h in top] if shape == "ears" and top else None), 1 / big)
-    high = tall + crest
     line = top or [(0, 0), (1, 0)]
-    if shape == "box":                                               # the name, and the lit plastic round it
-        a, b = .085 * big / wide, .10 * big / tall
-        at = lambda u, v: (x0 + u * wide, y0 + v * tall, z1)
-        m.quad([at(a, b), at(1 - a, b), at(1 - a, 1 - b), at(a, 1 - b)], piece, ((a, b), (1 - a, b), (1 - a, 1 - b), (a, 1 - b)))
+    n = 0 if loose or lit not in ("lamps", "lamp") else 1 if lit == "lamp" and wide < 5 else 2 if wide < 6.4 else 3
+    over = [((k + .5) / n, 0 if n > 1 and seed % 7 == 4 and k == seed % n else 1) for k in range(n)]        # each lamp: where, and whether its bulb is good
+    hue = sg.NEON[next(k for k, c in TINTS.items() if c == tint)]
+
+    def night(X, Y):
+        w, h = wide / big, TALL
+        if lit == "box":
+            return sg.through(X, Y, w, h, seed)
+        if lit == "neon":
+            return sg.neon(X, Y, w, h, hue, (.06, TALL - .06))
+        if n:
+            return sg.pool(X, Y, [(u * w, on) for u, on in over], h, max(.8, w / n * .40))
+        return (np.clip(.45 + .45 * Y / h, 0, .9) * np.ones_like(X))[..., None] * op.rgb(sg.WARM)       # a big building's own: lit along its top
+    piece = page.ask(text + " sign", wide, tall + crest, 104 / max(1, big ** .8), lambda r: sg.panel(r, style, text, tint, sub, mark, face, ghost, body=TALL, seed=seed, top=[(u, h / big) for u, h in top] if shape == "ears" and top else None), 1 / big, None if lit == "dark" else night)
+    high = tall + crest
+    if shape == "box":                                               # its plastic face, and the metal round it
         e, f = .03 * big / wide, .03 * big / tall
-        for q in (((e, f), (1 - e, f), (1 - a, b), (a, b)), ((1 - e, f), (1 - e, 1 - f), (1 - a, 1 - b), (1 - a, b)), ((1 - e, 1 - f), (e, 1 - f), (a, 1 - b), (1 - a, 1 - b)), ((e, 1 - f), (e, f), (a, b), (a, 1 - b))):
-            m.quad([at(*p) for p in q], None)
-        for q in (((0, 0), (1, 0), (1 - e, f), (e, f)), ((1, 0), (1, 1), (1 - e, 1 - f), (1 - e, f)), ((1, 1), (0, 1), (e, 1 - f), (1 - e, 1 - f)), ((0, 1), (0, 0), (e, f), (e, 1 - f))):       # its metal edge
+        at = lambda u, v: (x0 + u * wide, y0 + v * tall, z1)
+        q = ((e, f), (1 - e, f), (1 - e, 1 - f), (e, 1 - f))
+        m.quad([at(*p) for p in q], piece, q)
+        for q in (((0, 0), (1, 0), (1 - e, f), (e, f)), ((1, 0), (1, 1), (1 - e, 1 - f), (1 - e, f)), ((1, 1), (0, 1), (e, 1 - f), (1 - e, 1 - f)), ((0, 1), (0, 0), (e, f), (e, 1 - f))):
             m.quad([at(*p) for p in q], edge)
         m.box(x0, x1, y0, y1, out, z1, edge, "EWUD")
     else:
@@ -425,24 +438,14 @@ def sign(m, x, foot, out, wide, style, face, text, sub, mark, tint, ghost, seed,
     if shape == "cap" and big < 1.3:                                 # a run of cornice on top
         m.box(x0 - .05, x1 + .05, y1 - .015, y1 + .085, out, z1 + .07, edge, "EWUDS")
         m.box(x0 - .02, x1 + .02, y1 - .06, y1 - .015, z1, z1 + .035, m.flat("#c99a48"), "DS")
-    if lit in ("lamps", "lamp") and not loose:
-        n = 1 if lit == "lamp" and wide < 6 else 2 if wide < 7.6 else 3
-        iron = m.flat(IRON if seed % 3 else tint)
-        for k in range(n):
-            u = (k + .5) / n
-            m.lamp(x0 + u * wide, y1 + np.interp(u, [p[0] for p in line], [p[1] for p in line]) + (.085 if shape == "cap" else 0), z1 - .08, iron)
-    elif lit == "tubes":
+    iron = m.flat(IRON if seed % 3 else tint)
+    for u, on in over:
+        m.lamp(x0 + u * wide, y1 + np.interp(u, [p[0] for p in line], [p[1] for p in line]) + (.085 if shape == "cap" else 0), z1 - .08, iron, on)
+    if shape == "step":                                              # two neon tubes, off if the place is shut
+        tube = m.bulb(op.mix(hue, "#f4efe4", .72), op.mix(hue, "#ffffff", .12), "neon tube") if lit == "neon" else m.flat("#d8d2c4")
         for v in (.045, TALL - .075):
             y = y0 + v * big
-            m.quad([(x0 + .06, y, z1 + .012), (x1 - .06, y, z1 + .012), (x1 - .06, y + .03 * big, z1 + .012), (x0 + .06, y + .03 * big, z1 + .012)], None)
-    if lit in ("halo", "lamps", "lamp"):                             # the rim of light round the board
-        o = .045 * max(1, big * .8)
-        z = z1 - .035
-        ys = min(h for _, h in line)
-        m.quad([(x0 - o, y0 - o, z), (x1 + o, y0 - o, z), (x1 + o, y1 + ys + o, z), (x0 - o, y1 + ys + o, z)], None)
-        for (ua, ha), (ub, hb) in zip(line, line[1:]):
-            if ub > ua and max(ha, hb) > ys:
-                m.quad([(x0 + ua * wide, y1 + ys, z), (x0 + ub * wide, y1 + ys, z), (x0 + ub * wide, y1 + hb + o, z), (x0 + ua * wide, y1 + ha + o, z)], None)
+            m.quad([(x0 + .06, y, z1 + .012), (x1 - .06, y, z1 + .012), (x1 - .06, y + .03 * big, z1 + .012), (x0 + .06, y + .03 * big, z1 + .012)], tube)
     return z1
 
 
@@ -452,6 +455,7 @@ def signs(name, row, turned, where="", boards=(), ends=None):
     oc.reset()
     op_seed = sum(ord(c) * (i + 3) for i, c in enumerate(name))
     page = Page(op_seed)
+    hung_light = lambda lit: None if lit == "dark" else (lambda X, Y: sg.through(X, Y, .86, .80)) if lit == "box" else (lambda X, Y: ((.20 + .45 * Y / .8) * np.ones_like(X))[..., None] * op.rgb(sg.WARM))      # (a board on an iron catches what the shop's lamps spill)
     m = Model(page)
     for k, s in enumerate(row):
         kit = s["model"][len(M.KIT):]
@@ -468,7 +472,7 @@ def signs(name, row, turned, where="", boards=(), ends=None):
             hx = x + ((s["x1"] - s["x0"]) / 2 - .55) * (1 if s["no"] % 2 else -1)
             w, h, y = .86, .80, 2.66
             word = "" if hung == "-" else hung
-            p = page.ask(text + " hanging board", w, h, 104, lambda r, a=style, b=word, c=tint, d=mark or "star": sg.hanging(r, a, b, c, d))
+            p = page.ask(text + " hanging board", w, h, 104, lambda r, a=style, b=word, c=tint, d=mark or "star": sg.hanging(r, a, b, c, d), night=hung_light(sg.lighting(style, s["no"])))
             m.box(hx - .03, hx + .03, y, y + h, .30, .30 + w, m.flat(tint), "EWUDS", {"E": p, "W": p})
             m.box(hx - .02, hx + .02, y + h + .06, y + h + .11, 0, 1.24, m.flat(IRON), "EWUDS")
             for z in (.42, 1.04):
@@ -482,7 +486,7 @@ def signs(name, row, turned, where="", boards=(), ends=None):
     panes_ = {}
 
     def pane(kind):
-        """Four windows for a whole side: (the piece, how much of it the blind takes)."""
+        """Four windows for a whole side; somebody is in behind the blinds that are down."""
         if kind not in panes_:
             w, h = (1.6, .8) if kind == "low" else (1.1, 1.8)
             blind = {"half": .45, "down": .86}.get(kind, 0)
@@ -490,7 +494,7 @@ def signs(name, row, turned, where="", boards=(), ends=None):
             def paint(r):
                 op.window(r, .13, .15, .13 + w, .15 + h, blinds=(blind,) if kind != "low" else (0, 0), frame=["#35564a", "#5a4634", "#4a5058"][op_seed % 3], trim="#cfc8b8", sash=kind != "low", runs=False, seed_x=len(kind))
                 r.shade(ramp_foot(r), "#5b4a40", .3)
-            panes_[kind] = (page.ask({"open": "side window", "half": "side window, blind half down", "down": "side window, blind down", "low": "side window, low"}[kind], w + .26, h + .33, 62, paint), blind, w, h)
+            panes_[kind] = (page.ask({"open": "side window", "half": "side window, blind half down", "down": "side window, blind down", "low": "side window, low"}[kind], w + .26, h + .33, 62, paint, night=(lambda X, Y: ((X > .16) * (X < .10 + w) * (Y < .10 + h) * (Y > .18) * np.where(Y > .15 + h * (1 - blind), .85, .5))[..., None] * op.rgb("#ffd08a")) if blind else None), w, h)
         return panes_[kind]
     ramp_foot = lambda r: 1 - op.ramp(r.Y, 0, .2)
     for k, s in enumerate((row[0], row[-1])):
@@ -505,11 +509,8 @@ def signs(name, row, turned, where="", boards=(), ends=None):
             m.quad([(x + e * off, y - h / 2, a), (x + e * off, y - h / 2, b), (x + e * off, y + h / 2, b), (x + e * off, y + h / 2, a)], piece, part, .97)
         for i, (back, y, w, h) in enumerate(panes):
             kind = "low" if h < 1 else ("open", "half", "down", "open")[(s["no"] + i * 3 + int(back)) % 4]
-            piece, blind, pw, ph = pane(kind)
+            piece, pw, ph = pane(kind)
             on_wall(back, y + .015, w * (pw + .26) / pw, h * (ph + .33) / ph, .04, piece)
-            if blind:                                                # the blind itself, lit from behind at night
-                g = (ph - .15) * blind * h / ph
-                on_wall(back, y + h / 2 - .07 * h / ph - g / 2, w - .20, g - .05, .05, None)
         if words:
             text, back, y, w = words
             high = strokes.fit(text, w, 0.6) * 6

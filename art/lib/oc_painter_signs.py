@@ -639,9 +639,9 @@ def rule(r, y, x0, x1, t, colour, alpha=1.0, gem=False):
         r.fill(colour, r.poly([(c - .05, y), (c, y + .035), (c + .05, y), (c, y - .035)]), alpha)
 
 
-STYLES = {          # the shape of the panel, how it is lit at night, how worn
-    "gilt": ("arch", "lamps", .5), "raised": ("cap", "lamps", .55), "painted": ("flat", "lamps", .6), "script": ("ears", "halo", .4), "deco": ("step", "tubes", .3),
-    "box": ("box", "box", .1), "plain": ("flat", "halo", .08), "hand": ("flat", "lamp", .9), "tolet": ("flat", "halo", 1.0)}
+STYLES = {          # the shape of the panel, how it is lit at night (lighting() has the last word), how worn
+    "gilt": ("arch", "lamps", .5), "raised": ("cap", "lamps", .55), "painted": ("flat", "lamps", .6), "script": ("ears", "lamps", .4), "deco": ("step", "neon", .3),
+    "box": ("box", "box", .1), "plain": ("flat", "box", .08), "hand": ("flat", "lamp", .9), "tolet": ("flat", "dark", 1.0)}
 INKS = {"red": "#a3241c", "navy": "#22386a", "green": "#1f6146", "plum": "#6b2a60", "brown": "#74421c"}
 
 
@@ -798,7 +798,7 @@ def panel(r, style, text, tint, sub="", mark="", face=None, ghost="", body=None,
         wear(r, ground, age * .6)
         r.fill(tint, r.box(0, 0, W, r.mh) - r.box(.028, .028, W - .028, r.mh - .028))
     elif style == "box":
-        ground = "#ede6d1"                                           # the night glass's own colour, so the lit edge meets it
+        ground = "#ede6d1"                                           # (pale plastic)
         kind = pick.integers(3)
         col = mix(tint, "#ffffff", .02)
         r.fill(ground)
@@ -939,3 +939,80 @@ def wall_paint(r, text, brick_colour, face="slab", ghost="", seed=0, sub=""):
     r.mottle(1.4, .9, .10)
     for _ in range(int(W)):
         r.drip(r.rng.uniform(0, W), H * r.rng.uniform(.6, 1), r.rng.uniform(.3, .8) * H, .06, "#6a5040", .25)
+
+
+# ---------------------------------------------------------------- at night
+# What lights a sign is painted too: a second, small picture (a quarter of the sheet's size) of the LIGHT on each piece at
+# full night, black where there is none. The game multiplies the sheet by it and by the hour, so a dark letter stays dark on
+# a lit box, gold shines under a lamp, a repainted sheet needs nothing new, and there is no real light and no second surface.
+WARM, TUBE = "#ffc97e", "#fff0cf"                    # a bulb in a lamp's shade; the tubes inside a plastic box
+NEON = {"red": "#ff4a3a", "navy": "#4fa0ff", "green": "#49f0a0", "plum": "#f060d8", "brown": "#ffa53c"}
+
+
+def lighting(style, seed):
+    """How a sign is lit: "box" (from inside), "lamps", "lamp", "neon", or "dark": to let, or shut for the night, now and then."""
+    lit = STYLES[style][1]
+    if seed > 100 and seed % 17 == 3:
+        return "dark"
+    if style == "plain" and np.random.default_rng(seed).integers(3) == 0:
+        return "lamps"                                               # (its stained boards: no light comes through wood)
+    return lit
+
+
+def _tinted(light, colour):
+    return light[..., None] * rgb(colour) if light.ndim == 2 else light
+
+
+def pool(X, Y, lamps, top, spread=1.15):
+    """Lamps over a board: a warm pool under each, brightest close below it. lamps: [(x, how bright)]; top: the board's top."""
+    out = np.full(np.broadcast(X, Y).shape, .10 if any(b for _, b in lamps) else 0.0, np.float32)
+    for x, b in lamps:
+        down = np.maximum(top - Y, 0)
+        d2 = ((X - x) / (spread * (.55 + .75 * down))) ** 2 + (down / .95) ** 2          # it widens as it falls
+        out += b * (.86 / (1 + d2) ** 1.5 + .15 * np.exp(-((X - x) / (spread * 2)) ** 2))
+    return _tinted(np.clip(out, 0, 1), WARM)
+
+
+def through(X, Y, W, H, seed=0):
+    """A box lit from inside: even and soft, a little brighter along its tubes, dimmer at the edge; one length going, now and then."""
+    edge = ramp(np.minimum(np.minimum(X, W - X), np.minimum(Y, H - Y)), -.06, .16)
+    out = (.80 + .12 * np.exp(-((Y - H * .5) / (H * .26)) ** 2)) * (.72 + .28 * edge)
+    if seed % 7 == 2 and W > 3:                                      # a tired tube
+        k = int(W / 1.8)
+        a = seed % k * W / k
+        out = out * (1 - .45 * ramp(X, a - .1, a + .1) * (1 - ramp(X, a + W / k - .1, a + W / k + .1)))
+    return _tinted(out, TUBE)
+
+
+def neon(X, Y, W, H, colour, tubes):
+    """Black glass between two neon tubes: their colour on the board beside them, and enough of it paler for the name."""
+    near = sum(np.exp(-np.abs(Y - y) / .10) for y in tubes)
+    return _tinted(np.clip(near, 0, 1) * .75 * ramp(np.minimum(X, W - X), -.05, .15), colour) + _tinted(np.exp(-((Y - H * .5) / (H * .42)) ** 4) * np.ones_like(X) * .72, mix(colour, "#fff2d8", .78))
+
+
+def night_sheet(sheet, nights, path, shrink=4):
+    """The light on every piece, laid out as the sheet is. nights: {piece: a function of (X, Y) in the piece's metres, or None}."""
+    out = np.zeros((sheet.h, sheet.w, 3), np.float32)
+    g = op.GUTTER
+    for r in sheet.pieces:
+        f = nights.get(r)
+        if f is None:
+            continue
+        X = ((np.arange(r.w) + .5) / r.w * r.mw).astype(np.float32)[None, :]
+        Y = ((r.h - np.arange(r.h) - .5) / r.h * r.mh).astype(np.float32)[:, None]
+        a = np.broadcast_to(np.asarray(f(X, Y), np.float32), (r.h, r.w, 3))
+        x, y, w, h = r.rect
+        out[y - g:y + h + g, x - g:x + w + g] = np.pad(a, ((g, g), (g, g), (0, 0)), mode="edge")
+    out = out.reshape(sheet.h // shrink, shrink, sheet.w // shrink, shrink, 3).mean(axis=(1, 3))
+    op.write_png(path, np.round(np.clip(out, 0, 1) * 255).astype(np.uint8))
+
+
+def light_up(material, path):
+    """The light picture into the model, as the material's glow (glTF: emissiveTexture)."""
+    import bpy
+    t = material.node_tree
+    i = t.nodes.new("ShaderNodeTexImage")
+    i.image = bpy.data.images.load(path, check_existing=True)
+    b = t.nodes.get("Principled BSDF")
+    t.links.new(i.outputs["Color"], b.inputs["Emission Color"])
+    b.inputs["Emission Strength"].default_value = 1.0
