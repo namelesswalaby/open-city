@@ -1,0 +1,35 @@
+{
+  "bytes": 55664,
+  "triangles_drawn": 58,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 130,
+  "images": [
+    {
+      "size": [
+        512,
+        256
+      ],
+      "png_bytes": 48558,
+      "video_memory_rgba8_kb": 683,
+      "video_memory_bc1_kb": 85
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_park_boathouse_far",
+  "file": "mods/base/models/oxgate_park_boathouse_far.glb",
+  "blender": "5.3.0",
+  "notes": "The far copy of oxgate_park_boathouse: plain shapes, each wearing what the near model shows in its place. No solid shape."
+}
