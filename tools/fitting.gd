@@ -17,13 +17,18 @@ extends Node
 ##   F7  the guest changes its cut quickly and pays at once (item 792, run 2): one cut sent, two more
 ##       steps and Pay within a fifth of a second. The host charges for the cut the screen showed, the
 ##       guest's file and both machines' bodies have it, and the purse is less by its price.
+##   F8  the guest chooses a first cut and pays in the same frame (item 792, run 3): no try was ever
+##       sent, so Pay carries the shop with the look; the host checks both against a marker near the
+##       body, charges the cut's price, and the guest's file and purse have it.
+##   F9  a Pay sent raw from 12 m away, with no try before it: the host finds no marker of that shop
+##       near the body, charges nothing and keeps the look owned.
 ##   F6  the guest cannot pay (a purse of 5): refused, its own look put back, the purse as it was.
 ## The host's copy exits 1 when a verdict FAILs (and the sweep fails a SCRIPT ERROR on either copy).
 ## Break, on the host: `--fitting-break=free` (the host never puts a look back: F2, F5 and F6 must FAIL).
 
 const Look := preload("res://core/look.gd")
 const Mark := preload("res://core/homes/wardrobe.gd")
-const CHECKS := 7
+const CHECKS := 9
 const OWN := {"pieces": {"hair": "hat", "beard": "beard"}, "colours": {"shirt": "#b3672d", "trousers": "#28452f"}}   # (none of it on the shops' lists: a step goes to the first)
 const START := 200
 
@@ -109,7 +114,22 @@ func run(m: Node) -> void:
 	seen = _wears(guest)
 	var topped: Dictionary = kept.duplicate(true)
 	topped["pieces"]["hair"] = "hair_top"
-	_check(top != long_ and told is Dictionary and str(told.get("shown", "")).begins_with("Pay ") and str(told.get("shown", "")).ends_with(str(top)) and told.get("hair") == "hair_top" and told.get("file") == topped and int(told.get("purse", -1)) == before - top and seen["hair"] == "hair_top" and e.balance("purse:" + key) == before - top and wardrobe.paid.get(gid) == topped, "F7 a quick change then Pay: the screen showed %s; the host sees %s, purse %d of %d (the cut %d, the one before it %d); the guest %s" % [str(told.get("shown", "?")) if told is Dictionary else "?", JSON.stringify(seen), e.balance("purse:" + key), before, top, long_, JSON.stringify(told)])
+	_check(top != long_ and told is Dictionary and _pay_sum(str(told.get("shown", ""))) == top and told.get("hair") == "hair_top" and told.get("file") == topped and int(told.get("purse", -1)) == before - top and seen["hair"] == "hair_top" and e.balance("purse:" + key) == before - top and wardrobe.paid.get(gid) == topped, "F7 a quick change then Pay: the screen showed %s; the host sees %s, purse %d of %d (the cut %d, the one before it %d); the guest %s" % [str(told.get("shown", "?")) if told is Dictionary else "?", JSON.stringify(seen), e.balance("purse:" + key), before, top, long_, JSON.stringify(told)])
+
+	# F8: a first cut chosen and paid for at once, before any try reaches the host.
+	before = e.balance("purse:" + key)
+	var bun: int = wardrobe.price_of("base:hairdresser", "pieces", "hair", "hair_bun")
+	told = await _step("pay_first")
+	await _until(func(): return _wears(guest)["hair"] == "hair_bun", 3.0)
+	seen = _wears(guest)
+	var bunned: Dictionary = topped.duplicate(true)
+	bunned["pieces"]["hair"] = "hair_bun"
+	_check(bun > 0 and bun != top and told is Dictionary and _pay_sum(str(told.get("shown", ""))) == bun and told.get("hair") == "hair_bun" and told.get("file") == bunned and int(told.get("purse", -1)) == before - bun and seen["hair"] == "hair_bun" and e.balance("purse:" + key) == before - bun and wardrobe.paid.get(gid) == bunned and not wardrobe.trying.has(gid), "F8 a first cut paid for in the same frame: the screen showed %s; the host sees %s, purse %d of %d (the cut %d); the guest %s" % [str(told.get("shown", "?")) if told is Dictionary else "?", JSON.stringify(seen), e.balance("purse:" + key), before, bun, JSON.stringify(told)])
+
+	# F9: a raw Pay far from the shop, no try before it.
+	before = e.balance("purse:" + key)
+	told = await _step("pay_far")
+	_check(e.balance("purse:" + key) == before and wardrobe.paid.get(gid) == bunned and wardrobe.looks.get(gid) == bunned and not wardrobe.trying.has(gid), "F9 a raw Pay from 12 m away: purse %d of %d, the host keeps %s" % [e.balance("purse:" + key), before, JSON.stringify(wardrobe.paid.get(gid))])
 
 	# F6: cannot pay.
 	e.move("purse:" + key, "town", e.balance("purse:" + key) - 5, "test")
@@ -250,6 +270,28 @@ func _guest() -> void:
 				report["hair"] = w["hair"]
 				report["file"] = wardrobe.load_look()
 				report["purse"] = int((Net.shared.get("purses", {}).get(str(me.peer_id), [-1]) as Array)[0])
+			"pay_first":
+				await _wait(0.3)
+				wardrobe.open_screen("base:hairdresser")
+				wardrobe._step("pieces", "hair", -1)           # (hair_top owned: one back is hair_bun)
+				report["shown"] = _pay_label()
+				wardrobe.close_screen(true)                    # (the same frame: no try has been sent)
+				await _until(func(): return wardrobe.mine.get("pieces", {}).get("hair") == "hair_bun", 3.0)
+				await _until(func(): return _wears(me)["hair"] == "hair_bun", 3.0)
+				await _wait(0.5)
+				report["hair"] = _wears(me)["hair"]
+				report["file"] = wardrobe.load_look()
+				report["purse"] = int((Net.shared.get("purses", {}).get(str(me.peer_id), [-1]) as Array)[0])
+			"pay_far":
+				var from := me.global_position
+				me.global_position = from + Vector3(12, 0, 0)
+				await _wait(0.5)
+				var raw: Dictionary = wardrobe.mine.duplicate(true)
+				raw["pieces"]["hair"] = "hair_long"
+				wardrobe.pay_for.rpc_id(1, "base:hairdresser", raw)      # (as a changed game would send it)
+				await _wait(0.6)
+				me.global_position = from
+				await _wait(0.5)
 			"too_dear":
 				await _wait(0.3)
 				wardrobe.open_screen("base:fitting_room")
@@ -263,12 +305,25 @@ func _guest() -> void:
 	get_tree().quit()
 
 
-## The Pay button's words on the open screen ("" when there is none).
+## The Pay button's words on the open screen ("" when there is none; a row being freed is not on it).
 func _pay_label() -> String:
+	var out := ""
 	for b in wardrobe._rows.find_children("*", "Button", true, false):
-		if not b.is_queued_for_deletion() and str(b.text).begins_with("Pay"):
-			return str(b.text)
-	return ""
+		var gone := false
+		var n: Node = b
+		while n != null and n != wardrobe._rows:
+			gone = gone or n.is_queued_for_deletion()
+			n = n.get_parent()
+		if not gone and str(b.text).begins_with("Pay"):
+			out = str(b.text)
+	return out
+
+
+## The sum on a Pay button, the whole number after its sign ("Pay $125" is 125, never 25); -1 for none.
+static func _pay_sum(label: String) -> int:
+	var r := RegEx.create_from_string("^Pay \\D*(\\d+)$")
+	var m := r.search(label)
+	return int(m.get_string(1)) if m != null else -1
 
 
 # --- both ---

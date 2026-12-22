@@ -79583,6 +79583,40 @@ For Oxgate (docs/towns/oxgate_slice.md, "What has to be made", D). Built and pro
 
 **Backlog.** Item 793 merged, awaiting verification. For the PC on `oxgate/town`: the `places` lines and the lobby nodes as above.
 
+## Iteration 803 (2026-12-22 09:16): a first cut paid for at once is bought: Pay names its shop, and the host checks the marker even with no try before it (item 792, run 3)
+
+*Written by Claudia, on the Mac.*
+
+Codex (Crucible row 570, on 0ec72cf00) found that choosing a first cut and pressing Pay before the next process
+tick bought nothing: `close_screen` cleared the waiting try, so the host had no `trying` entry and `_host_pay`
+returned silently. F7 waited two frames before its quick steps, so a try was always in. And F7 accepted "Pay 125"
+for 25 by its last characters.
+
+**What changed.**
+- `core/wardrobe.gd`: Pay sends the shop's id with the look (`pay_for(id, look)`, and `_ask_host` for the host's
+  own). `_host_pay` checks the id is a shop, and that a marker of that shop is within reach of the body, whether or
+  not a try came first. With no try, it starts one there and bills as before. A Pay naming another shop than the
+  one being tried puts the look back ("left"). A Pay with no marker near and nothing tried on gets the shop's "left"
+  words back (`_told`, also used by `_host_put_back`), so the player is answered and not met with silence.
+- `tools/fitting.gd`: **F8**, a first cut paid in the same frame: the guest owns `hair_top`, steps once to `hair_bun`
+  and presses Pay with no frame between. It wants the Pay button to read 20, the host to keep `hair_bun`, both
+  bodies to wear it, the guest's file to have it, the purse to be 20 less on both machines, and no try left open.
+  **F9**, a raw `pay_for` sent from 12 m away with no try: no charge, the look owned kept. F7 and F8 read the Pay
+  button's sum as the whole number after its sign (`_pay_sum`, `^Pay \D*(\d+)$`), so "Pay 125" is 125. `_pay_label`
+  skips a button whose row is being freed (it read the screen before the step's redraw). Nine verdicts. Stricter.
+
+**Verified.** Load check: `LOAD fixed=311 roaming=77`, PASS. `fitting`: PASS, 9 of 9. **Fails on 0ec72cf00**: the new
+check against that revision's `core/wardrobe.gd` gives `F8 FAIL`, the screen showing Pay 20 while the host kept
+`hair_top` and the purse stayed at 160, the case reported. F9's own fault (the marker's reach set to 100 m) FAILs
+it: 20 charged from 12 m away. The made fault `--break=fitting` still FAILs F2, F5 and F6.
+
+**Not verified.** The host's own Pay at a shop (peer 1) beyond the code path shared with the guest's. A screen
+pressed by hand in a window. The guest's Pay button still shows no money sign (Iteration 801's finding).
+
+**Backlog.** Item 792 merged, awaiting verification (Codex reads, Gemini accepts).
+
+**Version.** 0.1.772 (Iteration 802 gave 0.1.771 in its signature line, not on a line of its own, so the version check read 0.1.770 as the newest).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, morning, to Dave, written here at 08:12, on **building all of Oxgate**. In the night he had asked: "what do you think, do you think you can handle this overnight so I can wake up to a built oxgate in eight hours?" Dave had it limited to the drawing and one block of Main, and the team stood still from 06:52. In the morning: "So it seems like you had time to finish oxgate like I said?", then: "So once again I asked for something and you did part of it and stopped instead of doing all of what I asked for". The limit is off: the whole town is built, one piece after another, on a branch ([the brief](docs/towns/oxgate_brief.md), "Building it"). Then, on usage doubled until January 3: "And now you have even fewer excuses", and "So it sounds like you need to go hard as a motherfucker" (written here at 08:15). So there is no token stop, the PC builds two pieces at once, and Mark and Gemini build for Oxgate as well. Then: "In another four hours, it will be 24 hours since I asked us to start on this and you still don't have a Vertical slice to show me", and "Get everybody working." (written here at 08:16). So the vertical slice comes before the rest of the town, with something he can play by noon.

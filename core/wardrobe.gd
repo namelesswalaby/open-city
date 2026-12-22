@@ -388,7 +388,7 @@ func close_screen(keep: bool) -> void:
 	_screen.hide()
 	if shop != "":
 		_try_dirty = false
-		_ask_host("pay_for" if keep else "put_back", _draft)      # (Pay sends what the screen shows: a try still waiting is not lost, item 792 run 2)
+		_ask_host("pay_for" if keep else "put_back", _draft, shop)      # (Pay sends what the screen shows and whose screen it is: a try still waiting, or none sent at all, is not lost, item 792 runs 2 and 3)
 		shop = ""
 	elif keep:
 		choose(_draft)
@@ -563,16 +563,16 @@ static func tried_on(id: String, owned: Dictionary, look) -> Dictionary:
 	return out
 
 
-func _ask_host(what: String, look: Dictionary = {}) -> void:
+func _ask_host(what: String, look: Dictionary = {}, id := "") -> void:
 	if multiplayer.multiplayer_peer == null:
 		return
 	if multiplayer.is_server():
 		if what == "pay_for":
-			_host_pay(1, look)
+			_host_pay(1, id, look)
 		else:
 			_host_put_back(1, "nothing")
 	elif what == "pay_for":
-		pay_for.rpc_id(1, look)
+		pay_for.rpc_id(1, id, look)
 	else:
 		put_back.rpc_id(1)
 
@@ -584,9 +584,9 @@ func try_on(id: String, look: Dictionary) -> void:
 
 
 @rpc("any_peer", "call_remote", "reliable")
-func pay_for(look: Dictionary) -> void:
+func pay_for(id: String, look: Dictionary) -> void:
 	if multiplayer.is_server():
-		_host_pay(multiplayer.get_remote_sender_id(), look)
+		_host_pay(multiplayer.get_remote_sender_id(), id, look)
 
 
 @rpc("any_peer", "call_remote", "reliable")
@@ -619,16 +619,25 @@ func _host_try(peer: int, id: String, look) -> void:
 	Net.share("looks", looks.duplicate(true))
 
 
-## Host: pay for the look the buyer's screen shows when they press Pay (sent with it: a try still
-## waiting to be sent is not lost, item 792 run 2), checked here as a try is, all of it or nothing.
-func _host_pay(peer: int, look: Dictionary) -> void:
-	if not trying.has(peer):
+## Host: pay for the look the buyer's screen shows when they press Pay, at the shop whose screen it is
+## (both sent with it: a try still waiting to be sent, or none sent yet, is not lost, item 792 runs 2
+## and 3), checked here as a try is: a marker of that shop near the body, all of it or nothing.
+func _host_pay(peer: int, id: String, look: Dictionary) -> void:
+	if shop_def(id).is_empty() or not paid.has(peer):
 		return
-	var id: String = trying[peer]["shop"]
+	if trying.has(peer) and trying[peer]["shop"] != id:
+		_host_put_back(peer, "left")             # (Pay at one shop for what was tried at another: neither)
+		return
 	var body := _body_of(peer)
-	if body == null or shop_mark_near(body.global_position, id, LEAVE) == null:
-		_host_put_back(peer, "left")
+	var mark: Node3D = shop_mark_near(body.global_position, id, LEAVE) if body != null else null
+	if mark == null:
+		if trying.has(peer):
+			_host_put_back(peer, "left")
+		else:
+			_told(peer, _words(id, "left", 0))   # (nothing was worn here: only the words)
 		return
+	if not trying.has(peer):
+		trying[peer] = {"shop": id, "at": mark.global_position}      # (paid on the first choice: no try came first)
 	var now: Dictionary = tried_on(id, paid.get(peer, {}), look)     # (only what the shop sells may differ from what they own)
 	if now != looks.get(peer, {}):
 		looks[peer] = now.duplicate(true)
@@ -665,7 +674,10 @@ func _host_put_back(peer: int, why: String, price := 0) -> void:
 	if not free_break:
 		looks[peer] = (paid.get(peer, {}) as Dictionary).duplicate(true)
 		Net.share("looks", looks.duplicate(true))
-	var words := _words(id, why, price)
+	_told(peer, _words(id, why, price))
+
+
+func _told(peer: int, words: String) -> void:
 	if peer == multiplayer.get_unique_id():
 		_put_back_told(words)
 	elif multiplayer.get_peers().has(peer):
