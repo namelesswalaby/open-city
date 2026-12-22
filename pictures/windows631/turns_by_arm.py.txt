@@ -1,0 +1,75 @@
+import csv,collections,math,sys
+R=collections.defaultdict(list)
+for r in csv.DictReader(open('.test/turns/trace.csv')):
+    if r['cz'] in (None,''): continue
+    R[(r['id'],r['jx'],r['jz'])].append(r)
+trips=[]
+for k,rows in R.items():
+    # split by time gaps
+    cur=[rows[0]]
+    for r in rows[1:]:
+        if float(r['t'])-float(cur[-1]['t'])>1.0: trips.append((k,cur)); cur=[]
+        cur.append(r)
+    trips.append((k,cur))
+def inside(q):
+    # how far the whole outline is inside a pavement corner: the most of min(|x|,|z|)-7 along its four sides, corner by corner
+    best=-99
+    for sx in (1,-1):
+        for sz in (1,-1):
+            for i in range(4):
+                (x1,z1),(x2,z2)=[(sx*a,sz*b) for a,b in (q[i],q[(i+1)%4])]
+                ts=[0.0,1.0]; d=(x2-x1)-(z2-z1)
+                if abs(d)>1e-9:
+                    t=(z1-x1)/d
+                    if 0<t<1: ts.append(t)
+                for t in ts: best=max(best,min(x1+t*(x2-x1),z1+t*(z2-z1))-7.0)
+    return best
+assert abs(inside([(6,9),(9,6),(5,2),(2,5)])-0.5)<1e-6      # Sherry's case: both ends clear, the middle of the side 0.5 m on the pavement
+left_out=collections.Counter(); wide_ones=[]
+def side(x,z): return 'E' if x>abs(z) else 'W' if -x>abs(z) else 'S' if z>0 else 'N'
+D={'E':(1,0),'W':(-1,0),'S':(0,1),'N':(0,-1)}
+out=collections.defaultdict(list); res=collections.defaultdict(list)
+for k,rows in trips:
+    c=[(float(r['cx']),float(r['cz'])) for r in rows]
+    pv=max(inside([(float(r[f'x{i}']),float(r[f'z{i}'])) for i in range(4)]) for r in rows)
+    if math.hypot(*c[0])<16 or math.hypot(*c[-1])<16:
+        left_out['began or ended inside 16 m (the recording, a spawn or a park)']+=1; wide_ones.append(('part',pv,rows[0]['kind'],k,rows[0]['t'])); continue
+    if min(math.hypot(*p) for p in c)>9:
+        left_out['never within 9 m of the middle: '+('same arm' if side(*c[0])==side(*c[-1]) else 'a turn')]+=1; wide_ones.append(('far',pv,rows[0]['kind'],k,rows[0]['t'])); continue
+    a,b=side(*c[0]),side(*c[-1])
+    if a==b: left_out['went back the way it came']+=1; wide_ones.append(('back',pv,rows[0]['kind'],k,rows[0]['t'])); continue
+    J=(int(k[1]),int(k[2])); way=lambda q: (q in 'NS' and J[0]==-6450) or (q in 'EW' and J[1]==7950)
+    kind2=('way' if way(a) else 'street')+' to '+('way' if way(b) else 'street')
+    din=(-D[a][0],-D[a][1]); dout=D[b]
+    cr=din[0]*dout[1]-din[1]*dout[0]     # x east z south: >0 = right
+    turn='straight' if cr==0 else 'right' if cr>0 else 'left'
+    past38=0; pave=0; over=0; wide=0; v=[]
+    right=(-dout[1],dout[0])
+    pave=max(0,pv)
+    for r,p in zip(rows,c):
+        if math.hypot(*p)<9: v.append(float(r['v']))
+        for i in range(4):
+            x,z=float(r[f'x{i}']),float(r[f'z{i}'])
+            al=x*dout[0]+z*dout[1]; off=x*right[0]+z*right[1]
+            if al>7.0:                                   # out on the new road
+                over=max(over,-off); wide=max(wide,off-7.0); past38=max(past38,off-3.8)
+    lin=(-din[1],din[0]); o1=o2=o2b=0
+    for r in rows:
+        for i in range(4):
+            x,z=float(r[f'x{i}']),float(r[f'z{i}'])
+            al=x*din[0]+z*din[1]; off=x*lin[0]+z*lin[1]
+            if al<-3.5 and abs(off)<7: o1=max(o1,-off)
+            al=x*dout[0]+z*dout[1]; off=x*right[0]+z*right[1]
+            if al>3.5 and abs(off)<7: o2=max(o2,-off)
+            if al>7.0 and abs(off)<7: o2b=max(o2b,-off)
+    res[(turn,kind2,'long' if 'borg' in rows[0]['kind'] else 'car')].append((o1,o2,o2b))
+    out[(turn,kind2+(' long' if 'borg' in rows[0]['kind'] else ' car'))].append((pave,over,wide,max(v) if v else 0,k,rows[0]['t'],past38))
+
+print("body corners over the middle line, metres: median / worst (how many over 0.05). leaving = the road being left, entering = the road turned into")
+for key,l in sorted(res.items()):
+    if key[0]=='straight': continue
+    f=lambda i:(lambda v:f"{v[len(v)//2]:.2f} / {v[-1]:.2f} ({sum(x>0.05 for x in v)})")(sorted(x[i] for x in l))
+    print(f"{key[0]:6}{key[1]:18}{key[2]:5} n={len(l):3} | leaving, from 3.5 m out {f(0):20} | entering, from 3.5 m out {f(1):20} | entering, from 7 m out (631's rule) {f(2)}")
+for i,n in ((0,'leaving'),(1,'entering')):
+    for w in ('car','long'):
+        v=sorted(x[i] for k,l in res.items() if k[0]=='left' and k[2]==w for x in l); print('all left turns',w,n,len(v),'median %.2f worst %.2f over %d'%(v[len(v)//2],v[-1],sum(x>0.05 for x in v)))

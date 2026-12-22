@@ -1,0 +1,22 @@
+Windows 631's recording (900 s of traffic) read again with the turning bench's own rule (tools/turn_envelope.py, oncoming): how far a body corner is over the middle line, from 3.5 m out from the junction's middle, on the road left and on the road entered. Made by turns_by_arm.py.txt.
+body corners over the middle line, metres: median / worst (how many over 0.05). leaving = the road being left, entering = the road turned into
+left  street to street  car   n= 39 | leaving, from 3.5 m out 0.97 / 1.57 (39)     | entering, from 3.5 m out 1.72 / 2.20 (39)     | entering, from 7 m out (631's rule) 0.09 / 0.54 (24)
+left  street to street  long  n= 12 | leaving, from 3.5 m out 0.00 / 0.00 (0)      | entering, from 3.5 m out 0.43 / 0.58 (12)     | entering, from 7 m out (631's rule) 0.00 / 0.00 (0)
+left  street to way     car   n= 39 | leaving, from 3.5 m out 1.81 / 4.74 (38)     | entering, from 3.5 m out 2.52 / 4.02 (39)     | entering, from 7 m out (631's rule) 1.21 / 2.64 (38)
+left  street to way     long  n=  9 | leaving, from 3.5 m out 0.06 / 0.18 (7)      | entering, from 3.5 m out 1.19 / 1.23 (9)      | entering, from 7 m out (631's rule) 0.00 / 0.00 (0)
+left  way to street     car   n= 34 | leaving, from 3.5 m out 3.17 / 3.71 (34)     | entering, from 3.5 m out 3.22 / 3.60 (34)     | entering, from 7 m out (631's rule) 1.07 / 1.48 (33)
+left  way to street     long  n= 10 | leaving, from 3.5 m out 2.09 / 2.14 (10)     | entering, from 3.5 m out 2.18 / 2.23 (10)     | entering, from 7 m out (631's rule) 0.00 / 0.00 (0)
+left  way to way        car   n=  3 | leaving, from 3.5 m out 3.54 / 4.09 (3)      | entering, from 3.5 m out 3.54 / 4.02 (3)      | entering, from 7 m out (631's rule) 1.45 / 2.04 (3)
+left  way to way        long  n=  5 | leaving, from 3.5 m out 2.05 / 2.45 (5)      | entering, from 3.5 m out 2.46 / 2.67 (5)      | entering, from 7 m out (631's rule) 0.58 / 1.33 (5)
+right street to street  car   n=102 | leaving, from 3.5 m out 0.00 / 0.00 (0)      | entering, from 3.5 m out 0.00 / 0.00 (0)      | entering, from 7 m out (631's rule) 0.00 / 0.00 (0)
+right street to street  long  n= 27 | leaving, from 3.5 m out 0.00 / 0.00 (0)      | entering, from 3.5 m out 0.36 / 0.57 (27)     | entering, from 7 m out (631's rule) 0.36 / 0.57 (27)
+right street to way     car   n= 29 | leaving, from 3.5 m out 0.00 / 0.00 (0)      | entering, from 3.5 m out 0.00 / 0.00 (0)      | entering, from 7 m out (631's rule) 0.00 / 0.00 (0)
+right street to way     long  n=  8 | leaving, from 3.5 m out 0.00 / 0.00 (0)      | entering, from 3.5 m out 0.68 / 0.76 (8)      | entering, from 7 m out (631's rule) 0.68 / 0.76 (8)
+right way to street     car   n= 39 | leaving, from 3.5 m out 0.00 / 0.73 (1)      | entering, from 3.5 m out 0.00 / 1.45 (1)      | entering, from 7 m out (631's rule) 0.00 / 1.45 (1)
+right way to street     long  n= 13 | leaving, from 3.5 m out 0.00 / 0.80 (1)      | entering, from 3.5 m out 0.78 / 2.43 (13)     | entering, from 7 m out (631's rule) 0.78 / 2.43 (13)
+right way to way        car   n= 14 | leaving, from 3.5 m out 0.00 / 0.00 (0)      | entering, from 3.5 m out 0.00 / 0.56 (1)      | entering, from 7 m out (631's rule) 0.00 / 0.56 (1)
+right way to way        long  n=  3 | leaving, from 3.5 m out 0.00 / 0.00 (0)      | entering, from 3.5 m out 2.12 / 2.15 (3)      | entering, from 7 m out (631's rule) 2.12 / 2.15 (3)
+all left turns car leaving 115 median 1.80 worst 4.74 over 114
+all left turns long leaving 36 median 0.11 worst 2.45 over 22
+all left turns car entering 115 median 2.50 worst 4.02 over 115
+all left turns long entering 36 median 1.22 worst 2.67 over 36
