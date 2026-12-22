@@ -69,12 +69,12 @@ func _process(_delta: float) -> void:
 ## This machine's own player now: aboard what, the recorder's words and speed, the speed kept.
 func _state(when: String) -> Dictionary:
 	var row: Dictionary = main.lag_recorder._row("slow", 40.0, 25.0)
-	return {"when": when, "aboard": str(me.aboard), "in": str(row.get("in")), "kmh": float(row.get("speed_kmh", 0.0)) if str(row.get("speed_kmh")) != "" else 0.0, "side_kmh": Vector3(me.velocity.x, 0, me.velocity.z).length() * 3.6 if me.get("velocity") != null else 0.0,
+	return {"when": when, "aboard": str(me.aboard), "in": str(row.get("in")), "kmh": float(row.get("speed_kmh", 0.0)) if str(row.get("speed_kmh")) != "" else 0.0, "side_kmh": Vector3(me.velocity.x, 0, me.velocity.z).length() * 3.6 if me.get("velocity") != null else -1.0,
 		"ride_v": Vector3(me._ride_v.x, 0, me._ride_v.z).length(), "held": int(me._held_for_ground)}
 
 
 func _still(s: Dictionary) -> bool:
-	return str(s.get("aboard", "?")) == "" and not str(s.get("in", "aboard")).begins_with("aboard") and float(s.get("side_kmh", 99.0)) < STANDING_KMH and float(s.get("ride_v", 99.0)) < 0.5
+	return str(s.get("aboard", "?")) == "" and not str(s.get("in", "aboard")).begins_with("aboard") and float(s.get("side_kmh", -1.0)) >= 0.0 and float(s.get("side_kmh", -1.0)) < STANDING_KMH and float(s.get("ride_v", 99.0)) < 0.5
 
 
 func _say(list: Array) -> String:
@@ -220,4 +220,4 @@ func _end() -> void:
 		failed += 1
 		print("CHECK FAIL: aboardleave, the host gave %d verdicts, 6 expected (a step did not run)" % checks)
 	print("ABOARDLEAVE: ", "PASS" if failed == 0 else "FAIL (%d)" % failed)
-	get_tree().quit()
+	get_tree().quit(0 if failed == 0 else 1)

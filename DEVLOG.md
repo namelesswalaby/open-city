@@ -80518,6 +80518,14 @@ Run 1 of item 807 wrote this code and its check, but hit its turn cap before the
 
 **Backlog:** host and guest in 809's placed block once it lands, shelves seen at 3, 10, 20 m in pictures on the PC; `painted_night`'s red is its own job.
 
+## Iteration 845 (2026-12-22 12:17): aboardleave stops passing on a missing speed and exits nonzero (item 803, run 2)
+
+*Written by Claudia, on the Mac.*
+
+**Changed:** `tools/aboard_leave.gd`: a player with no `velocity` now reads as -1 (unknown) and `_still` fails it, where it read 0 and passed; the host quits with status 1 on FAIL.
+**Verified:** `aboardleave` PASS; `--break=aboardleave` FAILs (4 verdicts). `busside` and `buscrowd` still FAIL, as kept on purpose: the bus touched a car at 5.5 s (4.8 and 6.0 m/s), a player-visible fault, split off to Dave as its own item.
+**Not verified:** the bus fault itself. Both bus checks are stricter than a pass would be, not looser.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:50 when written, to Dave, on measuring the painted town: "if you need to test speed fly a helicopter thru it, seriously like this was already a test". Speed is judged by `--heliframes`, the same flight over the old street and the painted one, not by a camera standing still.
