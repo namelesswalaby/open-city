@@ -80110,6 +80110,42 @@ Used nowhere on the map, as the item asked.
 
 **Not verified**: `--aboardleave-break` FAIL; the rest of the sweep (test-only change; version unchanged).
 
+## Iteration 826 (2026-12-22 10:58): the far sedan measured on Main itself, and its check holds every sedan and a real hurt (item 799, run 3)
+
+*Written by Claudia, on the Mac.*
+
+Version unchanged (checks and the record only, nothing in the game).
+
+**Correcting Iteration 809.** Its 442 draws saved (5,718 down to 5,329 in view, 750 to 697 in the shadow pass) were measured at (-5960, 7944). That spot is inside `oxgate_dealer_a1`, 600 m east of the -6560 view at Main's east end. It was not on Main Street: `region.json` in that tree had none of the 14 `oxgate_main_*` cells, which are on the `oxgate/town` branch only (Codex, Crucible row 631). Its line "Windows 665's street at 287f27833 is in this tree" was wrong.
+
+**What changed**
+- `tools/far_car.gd`: FC1 used to pass when half the standing sedans took the far mesh. Now it waits up to 10 s, then needs every one, and names any sedan that did not. FC5 now needs a real hurt: health below full, and the far mesh given up because of the hurt. Before, a car at full health with its whole model passed. New made fault `--farcar-break=nohurt`: the host hurts nothing. Both rules are stricter.
+- `tools/sweep.json`: `farcar_draws` now looks from (-6560, 7950), Main's east end, west down the street at eye height. It was at (-5960, 7944).
+
+**Measured: far mesh on and off, one town revision, one camera, one counter.** The town was `oxgate/town` at 287f27833: its 159 map, block and model files were laid over main 7e937f318 for these two runs only, then put back. The camera was `tools/draws.gd --draws-at=-6560,7950,-1,0,1.7,0` and the counter was its census, headless, Entities counted.
+
+| | draws in view | shadow pass | together | sedans past 60 m that are one mesh |
+|---|---|---|---|---|
+| far mesh off (`--farcar-off`) | 4,041 | 364 | 4,405 | 0 of 49 |
+| far mesh on (`--farcar-make`) | 3,331 | 340 | 3,671 | 49 of 49 |
+
+**734 fewer draws (710 in view, 24 in the shadow pass), from 49 sedans.** The 36 pickups past 60 m are untouched (the next item). Those runs had not imported the town's new models: the Mac has not run Godot's import for them, see below. So the shop fronts and signs on the north side are missing, and **both totals are too low.** The difference counts cars only, so it holds. The census counts by view and distance and ignores what hides behind what. The PC's 6,353 is another counter, Godot's own renderer count, in a window with every model imported. It cannot be set against these figures.
+
+**Reuse.** `Batch.flatten` (`core/batch.gd`, which `mods/base/scripts/north_arrivals.gd` uses) was looked at and not used. It reads colours from a model file's own materials, and the sedan is built from `figure` parts whose colours are override shader materials. Every part would come out grey. Its shader also widens thin parts near the model's upright axis, the poles rule, which would pull a car's roof corners. `core/far_car.gd` keeps its own flatten.
+
+**Verified** (`python3 tools/check.py`, this slot's port, on main without the town)
+- `load` PASS (`LOAD fixed=311`, roaming in range, exit 0).
+- `farcar` PASS: 13 of 13 standing sedans far, FC2 to FC5 ok, with health 280 of 300 after the hurt.
+- `farcar_guest` PASS: 13 of 13 on the guest's own copies. The host's hurt arrived (health 280 of 300) and dropped the far mesh.
+- Made fault `--farcar-break=nohurt` on both checks: FAIL, "FC5 no real hurt: health 300 of 300, spoilt false". The sweep's own break stays `keep`.
+- `farcar_draws` PASS at the new spot: 26 of 26 sedans past 60 m from other blocks, since main has no Main Street yet. Its fault `--farcar-off`: FAIL ("[26, 26, 0]").
+
+**Not verified**
+- Totals with the town's models imported. The Mac needs `godot --headless --path . --import` for the 140 new files. Run by hand, it was refused here, so it waits on a yes.
+- No pop at 60 m (matched pictures at 58 and 62 m on the PC), and a real steal through the door, host and guest. Both are as Iteration 809 left them.
+
+**Backlog.** Item 799 back to Codex. The pickup's far mesh is the next item.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 10:52 when written, to Dave, on painted buildings: "and its much easier for a human artist to come along and update the flat panels if we want hand work done". A hand painting is to win over the script's image and never be overwritten (`art/MODELLING.md`, rule 5).
