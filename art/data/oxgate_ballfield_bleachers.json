@@ -1,0 +1,65 @@
+{
+  "model": "oxgate_ballfield_bleachers",
+  "file": "mods/base/models/oxgate_ballfield_bleachers.glb",
+  "bytes": 121852,
+  "blender": "5.3.0",
+  "built": "2026-12-22",
+  "build_seconds": 0.17,
+  "triangles": 2136,
+  "size_m": [
+    9.5,
+    3.74,
+    3.29
+  ],
+  "roles": [
+    "alum_foot",
+    "alum_seat",
+    "concrete",
+    "cushion_blue",
+    "rail_green",
+    "sign_panel",
+    "steel_dark",
+    "steel_galv",
+    "stripe_yellow"
+  ],
+  "notes": "Oxgate municipal ballfield five-tier small bleachers (oxgate_ballfield_bleachers, asymmetrical 9.5 x 3.8 m footprint, +Z diamond front): anodized aluminum seat planks and footboards on galvanized angle-iron A-frame stringers over a concrete pad, off-center west stair aisle with yellow tread nosings and painted green climbing handrail, front-east cutout accessible companion bay, rear and side safety guardrail cage with vertical pickets, off-center blank booster sign_panel banner, blue stadium cushion on Row 3, and east green trash barrel. Solid collider: solid-colonly.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_ballfield_bleachers",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1404,
+      "roles": [
+        "concrete",
+        "stripe_yellow",
+        "steel_galv",
+        "alum_seat",
+        "steel_dark",
+        "alum_foot",
+        "rail_green",
+        "cushion_blue",
+        "sign_panel"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 732,
+      "roles": [
+        "steel_galv"
+      ]
+    }
+  ]
+}
