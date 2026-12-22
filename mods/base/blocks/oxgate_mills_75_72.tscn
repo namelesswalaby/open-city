@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
+
+[node name="oxgate_mills_75_72" type="Node3D"]
+script = ExtResource("block")
+title = "The works' yard road, Oxgate"
+ground_color = Color(0.4, 0.42, 0.3, 1)
+more = {"roads": false, "pavement_ring": false, "paint_reach": 50, "scatter": [{"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [6.5, 6.9], "kind": "tree", "count": 1, "area": [-49.6, -10.1, -49.4, -9.9], "gap": 0.5, "seed": 4340, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [10, 10.4], "kind": "tree", "count": 1, "area": [26.9, -37.1, 27.1, -36.9], "gap": 0.5, "seed": 4341, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [2.2, 5.5], "kind": "tree", "count": 10, "area": [-40, -47, 12, -28], "gap": 2.6, "seed": 4210, "clear": [], "anywhere": true}], "paths": {"pavement": [[-49, 0, 46.1], [-24, 0, 46.1]]}}
+metadata/_about = "A square of Oxgate's works (docs/towns/oxgate.md). Written by tools/make_oxgate_works_west.py: do not edit by hand."
+metadata/holds = 0
+metadata/drives = [[[-60, 40], [37, 40]]]
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="YardRoad" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.0, 0, 40.0)
+script = ExtResource("paint")
+size = Vector2(88, 6.2)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="MillWalkEast" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.0, 0, 46.1)
+script = ExtResource("paint")
+size = Vector2(80, 3)
+color = Color(0.553, 0.553, 0.533, 1)

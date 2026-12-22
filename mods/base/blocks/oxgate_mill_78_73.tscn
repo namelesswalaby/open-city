@@ -1,0 +1,150 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
+[ext_resource type="PackedScene" path="res://mods/base/models/crate.glb" id="crate"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_bay_row_single_12_painted.glb" id="kit_bay_row_single_12_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_mill_bay_painted.glb" id="kit_mill_bay_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/pharma_trailer.glb" id="pharma_trailer"]
+
+[node name="oxgate_mill_78_73" type="Node3D"]
+script = ExtResource("block")
+title = "The cereal mills, Oxgate"
+ground_color = Color(0.36, 0.42, 0.27, 1)
+more = {"roads": false, "pavement_ring": false, "paint_reach": 50, "scatter": [{"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [7, 7.4], "kind": "tree", "count": 1, "area": [-41.1, -36.1, -40.9, -35.9], "gap": 0.5, "seed": 3940, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [9, 9.4], "kind": "tree", "count": 1, "area": [-43.1, -19.1, -42.9, -18.9], "gap": 0.5, "seed": 3941, "clear": [], "anywhere": true}], "paths": {"pavement": [[-28, 0, -7.8], [49, 0, -7.8]]}}
+metadata/_about = "A square of Oxgate's works (docs/towns/oxgate.md). Written by tools/make_oxgate_works_west.py: do not edit by hand."
+metadata/holds = 4
+metadata/drives = [[[-54, 19], [48, 19]]]
+metadata/paths = [[[-55, -7], [48, -7]], [[-55, 46.5], [48, 46.5]]]
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="WestCourt" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0, 20.0)
+script = ExtResource("paint")
+size = Vector2(100, 51)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="WestCourtNorth" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.0, 0, -7.55)
+script = ExtResource("paint")
+size = Vector2(80, 4.1)
+color = Color(0.6, 0.59, 0.55, 1)
+
+[node name="WestCourtSouth" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.0, 0, 47.55)
+script = ExtResource("paint")
+size = Vector2(80, 4.1)
+color = Color(0.6, 0.59, 0.55, 1)
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="MillNorth1" parent="Buildings" instance=ExtResource("kit_mill_bay_painted")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -20.0, 0, -30.0)
+metadata/pad = false
+metadata/height = 25.4
+metadata/walk_in = true
+metadata/about = "Beepis: oats and corn, milled three shifts a day"
+metadata/front = 20.0
+metadata/half = 9.0
+metadata/deep = 4.0
+metadata/back = 20.0
+
+[node name="MillNorth2" parent="Buildings" instance=ExtResource("kit_mill_bay_painted")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0.0, 0, -30.0)
+metadata/pad = false
+metadata/height = 25.4
+metadata/walk_in = true
+metadata/about = "Beepis: oats and corn, milled three shifts a day"
+metadata/front = 20.0
+metadata/half = 9.0
+metadata/deep = 4.0
+metadata/back = 20.0
+
+[node name="MillNorth3" parent="Buildings" instance=ExtResource("kit_mill_bay_painted")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 20.0, 0, -30.0)
+metadata/pad = false
+metadata/height = 25.4
+metadata/walk_in = true
+metadata/about = "Beepis: oats and corn, milled three shifts a day"
+metadata/front = 20.0
+metadata/half = 9.0
+metadata/deep = 4.0
+metadata/back = 20.0
+
+[node name="MillNorth4" parent="Buildings" instance=ExtResource("kit_mill_bay_painted")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 40.0, 0, -30.0)
+metadata/pad = false
+metadata/height = 25.4
+metadata/walk_in = true
+metadata/about = "Beepis: oats and corn, milled three shifts a day"
+metadata/front = 20.0
+metadata/half = 9.0
+metadata/deep = 4.0
+metadata/back = 20.0
+
+[node name="Prop1" parent="Buildings" instance=ExtResource("kit_bay_row_single_12_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.0, 0, 0.2)
+metadata/pad = false
+
+[node name="Prop2" parent="Buildings" instance=ExtResource("pharma_trailer")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 12.6, 0, 36.8)
+metadata/pad = false
+
+[node name="Prop3" parent="Buildings" instance=ExtResource("pharma_trailer")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -26.0, 0, 37.6)
+metadata/pad = false
+
+[node name="Prop4" parent="Buildings" instance=ExtResource("crate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47.8, 0, 41.8)
+metadata/pad = false
+
+[node name="Prop5" parent="Buildings" instance=ExtResource("crate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49.0, 0, 41.9)
+metadata/pad = false
+
+[node name="Prop6" parent="Buildings" instance=ExtResource("crate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.3, 0, 40.6)
+metadata/pad = false
+
+[node name="Lamps" type="Node3D" parent="."]
+
+[node name="Lamp1" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32.0, 0, -12.0)
+script = ExtResource("lamp")
+
+[node name="Lamp2" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.0, 0, -4.0)
+script = ExtResource("lamp")
+
+[node name="Vehicles" type="Node3D" parent="."]
+
+[node name="Car1" type="Node3D" parent="Vehicles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.15, 0.3, 0.0)
+script = ExtResource("spawn")
+thing = "base:pickup"
+use_color = true
+color = Color(0.62, 0.5, 0.3, 1)
+
+[node name="Car2" type="Node3D" parent="Vehicles"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0.95, 0.3, 0.0)
+script = ExtResource("spawn")
+thing = "base:sedan"
+use_color = true
+color = Color(0.55, 0.57, 0.6, 1)
+
+[node name="Car3" type="Node3D" parent="Vehicles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.75, 0.3, 0.0)
+script = ExtResource("spawn")
+thing = "base:sedan"
+use_color = true
+color = Color(0.15, 0.2, 0.38, 1)
+
+[node name="Car4" type="Node3D" parent="Vehicles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.15, 0.3, 0.0)
+script = ExtResource("spawn")
+thing = "base:van"
+use_color = true
+color = Color(0.88, 0.86, 0.8, 1)
