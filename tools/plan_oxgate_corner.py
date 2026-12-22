@@ -667,8 +667,9 @@ def check(k, brk=""):
         print("  %-42s %s  %s" % (name, "pass" if good else "FAIL", why))
     m = json.load(open(os.path.join(ROOT, "mods", "base", "maps", "region.json"), encoding="utf-8"))
     w = {q["name"]: q for q in m["ways"]}
-    res("the two roads are where they were", all([AT[0], AT[1]] in [p[:2] for p in w[n]["run"]] and w[n]["lanes"] == 2 and w[n]["kind"] == "country" for n in ("col_-4_2", "row_5_1")),
-        "both pass (%g, %g), two lanes, kind country" % AT)
+    res("the two roads are where they were", all([AT[0], AT[1]] in [p[:2] for p in w[n]["run"]] and (w[n]["lanes"], w[n]["kind"]) == want
+                                                    for n, want in (("oxgate_strip", (4, "highway_strip")), ("row_5_1", (2, "country")))),
+        "both pass (%g, %g): the strip as built, four lanes; Main still two" % AT)
     got = {key: {how: turns(o, how, k) for how in ("aim", "arc")} for key, o in OPTIONS.items()}
     if brk == "aim":
         for key in got:

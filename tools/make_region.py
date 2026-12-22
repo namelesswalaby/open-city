@@ -412,6 +412,26 @@ BAY_LONG = 6.0
 BAY_CLEAR = 4.0
 
 
+# Oxgate's highway from Elm Street to Court Street (docs/towns/oxgate_slice.md, piece A): four lanes and a flush
+# turning lane, the road of item 787 ("highway_strip" in mods/base/ways/ways_look.json), with signals where Main crosses.
+# The country road carries on at each end, from the crossroads there, so the width changes at a corner and not in mid-block.
+HIGHWAY_STRIP = {"of": "col_-4_2", "name": "oxgate_strip", "south": "col_-4_2_south", "from": 7750.0, "to": 8050.0,
+                 "props": {"kind": "highway_strip", "lanes": 4, "median": 4.3, "speed": 20, "rank": 1}}
+HIGHWAY_SIGNALS = [[-64, 80]]               # Main Street's corner, (-6450, 7950): core/city_shape.gd, "also"
+
+
+def highway_strip(out_ways):
+    """Cut the strip out of the country road it lies on: the road to Elm, the strip, the road from Court."""
+    spec = HIGHWAY_STRIP
+    at = next(n for n, w in enumerate(out_ways) if w["name"] == spec["of"])
+    old = out_ways[at]
+    a, b = (next(n for n, p in enumerate(old["run"]) if abs(p[1] - z) < 0.05) for z in (spec["from"], spec["to"]))
+    assert 0 < a < b < len(old["run"]) - 1 and not old.get("cut"), "the strip is not inside its road"
+    out_ways[at:at + 1] = [dict(old, run=old["run"][:a + 1]),
+                           dict({"name": spec["name"], "run": [list(p) for p in old["run"][a:b + 1]]}, **spec["props"]),
+                           dict(old, name=spec["south"], run=[list(p) for p in old["run"][b:]])]
+
+
 def circle_bays(out_ways, mid):
     circle = [w for w in out_ways if w["name"] == "circle"][0]
     run = [tuple(p[:2]) for p in circle["run"]]
@@ -3422,6 +3442,7 @@ def build():
     out_ways.append(q_notes["road"])        # Stanehollow's station road (the PC's item 207)
     homes, home_cells = homes_record(out_rivers, out_ways, [PLAT["houseboat_from"][0], 1.0, PLAT["houseboat_from"][1]])
     circle_bays(out_ways, circle_mid)
+    highway_strip(out_ways)
     return {
         "name": "Open City: the new map",
         "spawn": spawn,
@@ -3440,9 +3461,9 @@ def build():
                                      "leaves": ["#1e3c32", "#294835", "#31563e", "#395d44"]}]}],
         "region_rules": {"grid": int(grid), "base_height": PLAIN, "scatter": COUNTRY_RULES},
         "street_mix": {"fill": 0.5},
-        "traffic_lights": {"green": 12, "amber": 3, "gap": 1.5,
+        "traffic_lights": {"green": 12, "amber": 3, "gap": 1.5, "also": HIGHWAY_SIGNALS,
                            # item 282: the wide roads and the motorway's feeders wear mast arms over their lanes
-                           "masts": [{"kinds": ["avenue"], "min_width": 12, "model": "base:models/traffic_light_mast.glb"},
+                           "masts": [{"kinds": ["avenue", "highway_strip"], "min_width": 12, "model": "base:models/traffic_light_mast.glb"},
                                      {"kinds": ["avenue", "ramp"], "model": "base:models/traffic_light_mast_short.glb"}]},
         "legend": {ch: legend[ch] for ch in sorted({c for row in g_rows for c in row} - {"."})},
         "grid": {"origin": g_origin, "rows": g_rows, "turns": ["".join(r) for r in turns]},
@@ -3895,7 +3916,7 @@ def picture(m):
     e = m["extent"]
     x0, z0, x1, z1 = (e[0] - 0.5) * 100, (e[1] - 0.5) * 100, (e[2] + 0.5) * 100, (e[3] + 0.5) * 100
     k = 0.1
-    look = {"motorway": ("#b5482a", 4), "ramp": ("#d9892b", 1.5), "avenue": ("#2c2c2a", 2.5), "country": ("#6e6a5e", 1.5), "main_street": ("#3a3a3d", 1.5), DIRT_TRACK: ("#8a6a44", 1.5)}
+    look = {"motorway": ("#b5482a", 4), "ramp": ("#d9892b", 1.5), "avenue": ("#2c2c2a", 2.5), "country": ("#6e6a5e", 1.5), "main_street": ("#3a3a3d", 1.5), "highway_strip": ("#3a3a3d", 2.5), DIRT_TRACK: ("#8a6a44", 1.5)}
     out = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" width="%d" height="%d">' % ((x1 - x0) * k, (z1 - z0) * k, (x1 - x0) * k, (z1 - z0) * k),
            '<rect width="100%" height="100%" fill="#dfe3cf"/>']
     first = m["heights"]["origin"]

@@ -34,7 +34,7 @@ const HANDED := [60.0, 40.0, 30.0, 25.0, 20.0]     # diagnostic, never judged: a
 const RUN_SECS := 45.0        # a run that has not passed the junction by then says nothing: UNKNOWN
 const JUNCTION := Vector2(-6450.0, 7950.0)
 const MAIN := "row_5_1"
-const HIGHWAY := "col_-4_2"
+const HIGHWAY := "oxgate_strip"      # (the four-lane strip, Elm to Court: tools/make_region.py HIGHWAY_STRIP; it was col_-4_2, two lanes)
 const KIND := "base:borg_220"
 
 var main: Node
