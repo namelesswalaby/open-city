@@ -13,7 +13,7 @@ square|lot|use|x|z|turn|lot size|model|painted|fits|door side|door on
 
 - **Both halls stand at turn 0.** The furnace hall's four doors then face the forming hall, and the forming hall's bridge points north at the furnace hall and its truck doors open on the works lane. Any other turn sends the bridge at the bottling hall or the street.
 - **Put the forming hall at z 8481.35, not at its lot's middle, 8481.5.** At 8481.5 the bridge stops at z 8424.1 and the furnace hall's wall is at z 8424.0, so there is a 10 cm gap to see through. At 8481.35 the bridge goes 5 cm into the wall. The hall still ends inside its lot, at z 8527.0.
-- The bridge is 5 m wide, at x -7747.5 to -7742.5. Its floor is 8.4 m up, so a truck passes under it. It meets the wall between two window openings and below the furnace hall's sign.
+- The bridge is 5 m wide, at x -7747.5 to -7742.5. Its floor is 8.4 m up, so a truck passes under it. It lands on the furnace hall's middle glowing opening, which is 7.2 m wide, so about 1 m of the glow shows on each side of it. The hall's sign is above it, clear.
 - The clear yard between the halls is z 8424.6 to 8440.35, 15.7 m wide.
 
 ## Where each door comes out
