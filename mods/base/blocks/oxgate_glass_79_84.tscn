@@ -12,7 +12,7 @@
 script = ExtResource("block")
 title = "The glass works, Oxgate"
 ground_color = Color(0.36, 0.42, 0.27, 1)
-more = {"roads": false, "paint_reach": 50, "street_mix": false, "scatter": []}
+more = {"roads": false, "pavement_ring": false, "paint_reach": 50, "scatter": [], "paths": {"pavement": [[41, 0, -49], [41, 0, 49]]}}
 metadata/_about = "A square of Oxgate's works (docs/towns/oxgate.md). Written by tools/make_oxgate_works_west.py: do not edit by hand."
 metadata/holds = 4
 metadata/drives = []
@@ -115,6 +115,14 @@ metadata/pad = false
 
 [node name="Lamp1" type="Node3D" parent="Lamps"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48.0, 0, -30.5)
+script = ExtResource("lamp")
+
+[node name="Lamp2" type="Node3D" parent="Lamps"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 42.6, 0, -45.8)
+script = ExtResource("lamp")
+
+[node name="Lamp3" type="Node3D" parent="Lamps"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 42.6, 0, 2.8)
 script = ExtResource("lamp")
 
 [node name="Vehicles" type="Node3D" parent="."]

@@ -33,6 +33,7 @@ func run() -> void:
 		if (nm.begins_with("oxgate_glass_") and piece != "mills") or (nm.begins_with("oxgate_mills") and piece != "glass"):
 			squares[nm] = Vector2i(int(c["at"][0]), int(c["at"][1]))
 	_say(not squares.is_empty(), "W0 %d squares on the map" % squares.size())
+	me.set_physics_process(false)              # (held up over each square: he looks on, and does not fall)
 	var todo := {"gone": true, "shut": true, "path": true, "post": true}      # each made fault is made once
 	for nm: String in squares:
 		var k: Vector2i = squares[nm]

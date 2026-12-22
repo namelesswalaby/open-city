@@ -1,7 +1,6 @@
-"""Oxgate's works, their west side, a signed piece at a time: the glass works' way out, and the dark mills.
+"""Oxgate's glass works, a signed piece at a time.
 
-What stands where is the signed drawings': tools/plan_oxgate_flats.py (the glass works) and tools/plan_oxgate_works.py (the old
-mill wing). The lots are read from the drawings here, so the two cannot drift apart. One short table a piece, in PIECES below;
+What stands where is the signed drawings': tools/plan_oxgate_flats.py. The lots are read from the drawings here, so the two cannot drift apart. One short table a piece, in PIECES below;
 everything in a table is in the map's own metres. To add a piece: its table, and its number in BUILT.
 
   11  the glass works' way out: the warehouse of empties round its yard, the full-goods warehouse, the truck court with its gate on
@@ -24,15 +23,12 @@ sys.path.insert(0, HERE)
 import make_oxgate_main as M                                # noqa: E402  (its colours, how a thing is put in a scene)
 import oxgate_painted                                       # noqa: E402  (the painted buildings: every scene goes through it)
 import plan_oxgate_flats as F                               # noqa: E402
-import plan_oxgate_works as W                               # noqa: E402
 
 OUT = os.path.join(HERE, "..", "mods", "base", "blocks")
 BREAK = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--break=")), "")
 BUILT = (11,)
 # A model: its file, how tall its far stand-in is, from its middle to its front, to its back door (None: none), half its width, how deep to walk in.
-MODEL = {"store": ("kit_warehouse_bay", 17.0, 20.0, 20.0, 9.0, 4.0), "goods": ("oxgate_glass_warehouse", 11.0, None, None, 79.0, 0),
-         "mill": ("kit_mill_bay", 25.4, 20.0, 20.0, 9.0, 4.0), "lofts": ("oxgate_mill_flats", 17.0, 15.0, None, 34.0, 8.0),
-         "stone": ("oxgate_river_warehouse", 19.0, None, None, 19.0, 0), "shed": ("oxgate_shed_old", 3.0, None, None, 2.0, 0), "wreck": ("oxgate_shed_derelict", 3.0, None, None, 2.0, 0)}
+MODEL = {"store": ("kit_warehouse_bay", 17.0, 20.0, 20.0, 9.0, 4.0), "goods": ("oxgate_glass_warehouse", 11.0, None, None, 79.0, 0)}
 FENCE, TRUCK, CRATE, BAYS = "pharma_fence", "pharma_trailer", "crate", "kit_bay_row_single_12"
 CONCRETE, GRAVEL, WEEDS = "Color(0.6, 0.59, 0.55, 1)", "Color(0.52, 0.5, 0.44, 1)", "Color(0.4, 0.42, 0.3, 1)"
 CARS_MOST = 6
@@ -122,6 +118,33 @@ def paint_of(P):
     return [("Pavement" + s.upper(), *band[s], M.WALK) for s in P["walks"]] + list(P["paint"])
 
 
+def street_lamps(P):
+    """The lamps along its pavements, about every 50 m, each looking at its street and clear of every way in: [(x, z, faces)]. The game's own ring
+    of lamps and walkers would run through buildings longer than a square, so these squares have no ring ("pavement_ring")."""
+    out = []
+    for name, x0, z0, x1, z1, _ in paint_of(P)[:len(P["walks"])]:
+        f, along = name[-1].lower(), x1 - x0 > z1 - z0
+        n = round((x1 - x0 if along else z1 - z0) / 50)
+        for k in range(n + 1):
+            for d in (0, 4, -4, 8, -8, 12, -12, 16, -16):
+                a = min(max((x0 if along else z0) + k * ((x1 - x0) if along else (z1 - z0)) / n + d, (x0 if along else z0) + .5), (x1 if along else z1) - .5)
+                x, z = (a, {"n": z0, "s": z1}[f] + (.4 if f == "n" else -.4)) if along else ({"w": x0, "e": x1}[f] + (.4 if f == "w" else -.4), a)
+                b = (x - 2.2, z - 2.2, x + 2.2, z + 2.2)
+                if not any(min(b[2], q[3]) > max(b[0], q[1]) and min(b[3], q[4]) > max(b[1], q[2]) for q in P["paint"] + [("", *LANDING)]) and not any(math.hypot(x - q[0], z - q[1]) < 14 for q in out):
+                    out.append((x, z, f))
+                    break
+    return out
+
+
+def walk(P, i, j):
+    """The way people walk in a square, along its pavements, out and back: the points in its own metres, or none."""
+    i0, i1, j0, j1 = min(P["cols"]), max(P["cols"]), min(P["rows"]), max(P["rows"])
+    on = {f for f, here in (("n", j == j0), ("s", j == j1), ("w", i == i0), ("e", i == i1)) if here and f in P["walks"]}
+    line = {"": [], "n": [(-49, -41), (49, -41)], "s": [(-49, 41), (49, 41)], "w": [(-41, -49), (-41, 49)], "e": [(41, -49), (41, 49)], "nw": [(-41, 49), (-41, -41), (49, -41)],
+            "en": [(-49, -41), (41, -41), (41, 49)], "sw": [(-41, -49), (-41, 41), (49, 41)], "es": [(-49, 41), (41, 41), (41, -49)]}["".join(sorted(on))] or P.get("foot", {}).get((i, j), [])
+    return [[x, 0, z] for x, z in line + line[-2:0:-1]]
+
+
 def square(nm):
     """What lies in one square, in its own metres. A thing is the square's that holds its middle."""
     (i, j), n = squares()[nm]
@@ -135,7 +158,7 @@ def square(nm):
     q["buildings"] = [(b[0], b[1], b[2] - mx, b[3] - mz, b[4], b[5]) for b in P["buildings"] if mine(b[2], b[3])]
     q["props"] = [(g, x - mx, z - mz, f) for g, x, z, f in P["props"] if mine(x, z)]
     q["cars"] = [(w, x - mx, z - mz, f, c) for w, x, z, f, c in P["cars"] if mine(x, z)]
-    q["lamps"] = [(x - mx, z - mz) for x, z in P["lamps"] if mine(x, z)]
+    q["lamps"] = [(x - mx, z - mz, "s") for x, z in P["lamps"] if mine(x, z)] + [(x - mx, z - mz, f) for x, z, f in street_lamps(P) if mine(x, z)]
     q["trees"] = [(x - mx, z - mz, h) for x, z, h in P["trees"] if mine(x, z)]
     q["brush"] = [(a - mx, b - mz, c - mx, d - mz, k) for a, b, c, d, k in P["brush"] if mine((a + c) / 2, (b + d) / 2)]
     q["drives"] = [[[x - mx, z - mz] for x, z in line] for line in P["drives"] if mine(*line[1])]
@@ -153,7 +176,7 @@ def write(nm):
     o = ['[gd_scene format=3]', ''] + ['[ext_resource type="Script" path="res://core/blocks/%s.gd" id="%s"]' % (s, s) for s in ("block", "paint", "spawn", "lamp")]
     o += ['[ext_resource type="PackedScene" path="res://mods/base/models/%s.glb" id="%s"]' % (g, g) for g in glbs]
     o += ['', '[node name="%s" type="Node3D"]' % nm, 'script = ExtResource("block")', 'title = "%s"' % P["title"], 'ground_color = %s' % P["ground"],
-          'more = ' + json.dumps({"roads": False, "paint_reach": 50, "street_mix": False, "scatter": grow}),
+          'more = ' + json.dumps(dict({"roads": False, "pavement_ring": False, "paint_reach": 50, "scatter": grow}, **({"paths": {"pavement": walk(P, *at)}} if walk(P, *at) else {}))),
           'metadata/_about = "A square of Oxgate\'s works (docs/towns/oxgate.md). Written by tools/make_oxgate_works_west.py: do not edit by hand."',
           'metadata/holds = %d' % len(q["buildings"]), 'metadata/drives = %s' % json.dumps(q["drives"]), '', '[node name="Paint" type="Node3D" parent="."]', '']
     for name, a, b, c, d, colour in q["paint"]:
@@ -171,8 +194,8 @@ def write(nm):
         o += ['[node name="Prop%d" parent="Buildings" instance=ExtResource("%s")]' % (k + 1, g), put(f, x, z), 'metadata/pad = false', '']
     if q["lamps"]:
         o += ['[node name="Lamps" type="Node3D" parent="."]', '']
-    for k, (x, z) in enumerate(q["lamps"]):
-        o += ['[node name="Lamp%d" type="Node3D" parent="Lamps"]' % (k + 1), put("s", x, z), 'script = ExtResource("lamp")', '']
+    for k, (x, z, f) in enumerate(q["lamps"]):
+        o += ['[node name="Lamp%d" type="Node3D" parent="Lamps"]' % (k + 1), put(f, x, z), 'script = ExtResource("lamp")', '']
     if q["cars"]:
         o += ['[node name="Vehicles" type="Node3D" parent="."]', '']
     for k, (w, x, z, f, c) in enumerate(q["cars"]):
@@ -226,7 +249,7 @@ def check():
             if BREAK == "lot":
                 B = B[:-1]
             if BREAK == "rail":
-                B.append(("Made", "stone", -7460.0, 7560.0, "s", ""))
+                B.append(("Made", "store", -7460.0, 7560.0, "s", ""))
             if BREAK == "overlap":
                 props.append((CRATE, b0[2], b0[3], "s"))
             if BREAK == "landing":
@@ -243,6 +266,7 @@ def check():
         parked = [("a " + w, (x - (1.05 if f in "ns" else 2.6), z - (2.6 if f in "ns" else 1.05), x + (1.05 if f in "ns" else 2.6), z + (2.6 if f in "ns" else 1.05))) for w, x, z, f, _ in cars]
         stood = [("a " + g, box(g, x, z, f)) for g, x, z, f in props if g not in (BAYS, FENCE)]
         posts = [("a tree", (x - .3, z - .3, x + .3, z + .3)) for x, z, _ in trees] + [("a lamp", (x - .2, z - .2, x + .2, z + .2)) for x, z in P["lamps"]]
+        kerb = [("a street lamp", (x - .2, z - .2, x + .2, z + .2)) for x, z, _ in street_lamps(P)]
         rails = [("the fence", box(g, x, z, f)) for g, x, z, f in props if g == FENCE]
         all_ = houses + parked + stood + posts + rails
         into = [(a[0], b[0]) for k, a in enumerate(all_) for b in all_[k + 1:] if hit(a[1], b[1]) and not a[0] == b[0] == "the fence"]
@@ -264,13 +288,13 @@ def check():
             for (ax, az), (bx, bz) in zip(line, line[1:]):
                 for k in range(101):
                     x, z = ax + (bx - ax) * k / 100, az + (bz - az) * k / 100
-                    met |= {a for a, b in all_ if hit(b, (x - 1.2, z - 1.2, x + 1.2, z + 1.2))}
+                    met |= {a for a, b in all_ + kerb if hit(b, (x - 1.2, z - 1.2, x + 1.2, z + 1.2))}
         ok("the ways for trucks and cars are clear", not met, "%d of them" % len(P["drives"]) if not met else "%s" % sorted(met)[:4])
         doors = [(b[0], b[2], b[3] + s * (d + 1.5) * (1 if b[4] == "s" else -1)) for b in B for s, d in ((1, MODEL[b[1]][2]), (-1, MODEL[b[1]][3])) if d]
         near = [(a, w) for a, x, z in doors for w, b in stood + parked + posts + rails if b[0] - 3 < x < b[2] + 3 and b[1] - 2.5 < z < b[3] + 2.5]
         ok("nothing stands before a door", not near, "%d doorways" % len(doors) if not near else "%s" % near[:4])
         if n == 11:
-            under = [a for a, b in all_ if hit(b, LANDING) and a != "FullGoods"]
+            under = [a for a, b in all_ + kerb if hit(b, LANDING) and a != "FullGoods"]
             ok("the conveyor's landing is bare", not under, "z 8590" if not under else "%s" % under)
         close = [(a, round(from_line(b, line), 1)) for k, (a, b) in enumerate(all_) for line in RAIL if from_line(b, line) < (20 if k < len(houses) else 8)]
         ok("clear of the railway to come", not close, "yes" if not close else "%s" % close[:4])
@@ -289,7 +313,7 @@ def check():
                 n, len(cost), len(P["buildings"]), P.get("homes", 0), 12 * sum(p[0] == BAYS for p in P["props"]), len(P["cars"]),
                 sum(c[0][0] for c in cost), sum(c[0][1] for c in cost), sum(c[1][0] for c in cost), sum(c[1][1] for c in cost)))
     if not bad:                                             # as the scenes are on disk: every painting's windows light at night, near and far
-        placed = {b[1] for nm in squares() for b in oxgate_painted.buildings(oxgate_painted.read(nm)) if "_painted" in b[1] and not any(d in b[1] for d in ("shed", "bay_row"))}
+        placed = {b[1] for nm in squares() for b in oxgate_painted.buildings(oxgate_painted.read(nm)) if "_painted" in b[1] and not any(d in b[1] for d in ("shed", "bay_row", "glass_warehouse"))}
         listed = json.load(open(os.path.join(HERE, "..", "mods", "base", "painted.json"), encoding="utf-8"))["models"]
         dark = sorted(g for p in placed for g in (p, p + "_far") if not listed.get(g, {}).get("lit", {}).get("windows"))
         ok("every painting's windows are listed", not dark, "%d paintings, near and far" % len(placed) if not dark else "%s: run tools/make_painted_json.py --add" % dark)
