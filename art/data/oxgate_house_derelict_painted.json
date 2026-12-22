@@ -1,0 +1,35 @@
+{
+  "bytes": 349904,
+  "triangles_drawn": 320,
+  "surfaces_drawn": 2,
+  "triangles_solid": 724,
+  "vertices_drawn": 732,
+  "images": [
+    {
+      "size": [
+        1024,
+        768
+      ],
+      "png_bytes": 276417,
+      "video_memory_rgba8_kb": 4096,
+      "video_memory_bc1_kb": 512
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_house_derelict_painted",
+  "file": "mods/base/models/oxgate_house_derelict_painted.glb",
+  "blender": "5.3.0",
+  "notes": "The painted derelict Oxgate house on the Street: they went to the sea. One role, `painted`, in its own colours; the room and the floor above are a part of their own, `inside`. Same solid shape as oxgate_house_derelict."
+}
