@@ -24,7 +24,6 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 ## In hand
 - Mac 6 · item 797: A tall outdoor elevator that comes when called — Mac (`core/blocks/lift.gd`; start after 793 lands, ... · the files its item names · since 2026-12-22 09:27
 - Mac 5 · item 807: (play fault) People walk over a bridge — Mac (`core/city.gd` near 1155, which leaves every deck out ... · the files its item names · since 2026-12-22 10:01
-- Mac 4 · item 804: (red) (play fault) Small planes fly into the hill north of The Branches — Mac (the traffic planes' s ... · the files its item names · since 2026-12-22 10:05
 - Mac 2 · item 789: Continued, run 2 (Codex, Crucible row 643, on ff44fa68d): a closed gate misses cars' noses, and 1 of ... · the files its item names · since 2026-12-22 10:11
 - Mac 3 · item 790: Continued, run 2 (Codex, Crucible row 598, on 3eef43f65): the guest can see the crossing's signal th ... · the files its item names · since 2026-12-22 10:12
 
@@ -121,7 +120,7 @@ The 00:23 report in `d66e189d` ended the attempt at 533 after 80 turns, without 
 
 803. [sonnet medium] (slot 6) (red) **The bus and train checks stop dropping their own player** — Mac (`tools/bus.gd`, `tools/aboard_leave.gd`). `busside` and `buscrowd`: the player is put 30 m up once, falls while the world loads, and wakes at the hospital, past the bus's 175 m: hold him in place every step. `aboardleave` reads a one-metre drop as still riding: judge sideways speed only. From the audit of 2026-12-22. **Done when** all three pass and `--aboardleave-break` still FAILs.
 
-804. [sonnet medium] (slot 4) (red) (play fault) **Small planes fly into the hill north of The Branches** — Mac (the traffic planes' start, beside `core/pilot.gd`). `flybys`: 10 of 500 flights enter the land near (6700 to 6990, -6900 to -7140), where the reservoir's bank climbs faster than a small plane can. Refuse a start whose line meets land it cannot climb over; do not change how every plane turns. From the audit of 2026-12-22. **Done when** `flybys` reads 0 hits, its other verdicts hold, and the old start FAILs.
+804. [sonnet medium] (slot 4) (red) (play fault) **Merged, awaiting verification: 4cdb43a7a; primary reader Codex, acceptance Gemini.** **Small planes fly into the hill north of The Branches** — Mac (the traffic planes' start, beside `core/pilot.gd`). `flybys`: 10 of 500 flights enter the land near (6700 to 6990, -6900 to -7140), where the reservoir's bank climbs faster than a small plane can. Refuse a start whose line meets land it cannot climb over; do not change how every plane turns. From the audit of 2026-12-22. **Done when** `flybys` reads 0 hits, its other verdicts hold, and the old start FAILs.
 
 805. [sonnet low] (slot 6) (red) (play fault) **On a pad, down skips 'Every key as shipped'** — Mac (`core/options.gd` 785 to 823, `core/remap.gd` 67 to 77). In the Keys tab the d-pad goes past the button and lands on 'Copy harm report'. Chain the rows in order, down and back up: last key, AllShipped, Reset and Resume, the report row. From the audit of 2026-12-22. **Done when** `padplay` passes and reaches the button both ways; with the chain taken out it FAILs.
 
