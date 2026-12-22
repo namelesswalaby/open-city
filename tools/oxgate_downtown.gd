@@ -12,7 +12,7 @@ extends "res://tools/oxgate_main.gd"
 ##   W6 a pickup drives every line a square lists ("drives"): in at a garage door, a yard's gate, a fire house's bays.
 ##     godot --headless --path . tools/oxgate_downtown.tscn -- --solo --map=base:region      (--piece=big, porch, court, hall, county, campus or arena for one of them)
 ## Ends with OXGATE_DOWNTOWN_WALK: PASS or FAIL. To see it fail: --break=shut (a pane across a front door, W1), --break=path (a
-## box on a front path, W2), --break=dark (one building's lit windows read as missing, W5), --break=post (a post in an alley, W4), --break=drive (a post at a drive's end, W6), --break=still (a drive with no length, W6), --break=dock (a post in the mail trucks' drive, W6), --break=wall (a wall across a listed walk, W7), --break=gate (a gate chained shut, W8), --break=gone (a house read as missing, W0).
+## box on a front path, W2), --break=dark (one building's lit windows read as missing, W5), --break=post (a post in an alley, W4), --break=drive (a post at a drive's end, W6), --break=still (a drive with no length, W6), --break=dock (a post in the mail trucks' drive, W6), --break=turn (a post on the outside of its bend, W6), --break=wall (a wall across a listed walk, W7), --break=gate (a gate chained shut, W8), --break=gone (a house read as missing, W0).
 
 const NightGlass := preload("res://core/blocks/night_glass.gd")
 
@@ -212,6 +212,10 @@ func run() -> void:
 		for n in drives.size():
 			if broke == "dock" and n == 0 and nm.begins_with("oxgate_hall_"):
 				_block(Transform3D(Basis.IDENTITY, main.ground(middle + Vector3(drives[0][0][0], 0, -39)) + Vector3.UP), Vector3(0.3, 2, 0.3))
+				await get_tree().physics_frame
+				await get_tree().physics_frame
+			if broke == "turn" and n == 0 and nm.begins_with("oxgate_hall_"):      # (clear of both straights: only a truck in the bend meets it)
+				_block(Transform3D(Basis.IDENTITY, main.ground(middle + Vector3(5.06, 0, -36)) + Vector3.UP), Vector3(0.12, 2, 0.12))
 				await get_tree().physics_frame
 				await get_tree().physics_frame
 			if broke == "drive" and n == 0:

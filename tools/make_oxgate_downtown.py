@@ -6,7 +6,7 @@ apart. What a drawing leaves open is one short table a piece below: which house,
 is in the shops. No two rows are alike, on purpose (walaby, 2026-12-22, on symmetry).
 
     python tools/make_oxgate_downtown.py        writes the squares and their checks: OXGATE_DOWNTOWN: PASS or FAIL
-    --break=lot | overlap | alley | cars | twin | row | door | cell | dark | next | gap       made faults: each must FAIL, and nothing is written
+    --break=lot | overlap | alley | cars | twin | row | door | cell | dark | next | gap | mail       made faults: each must FAIL, and nothing is written
 
 tools/make_region.py puts new squares on the map: run it first, then this (a painting is chosen by what its neighbours wear). The names
 over the shops are art/oxgate_downtown_signs.py's, from the ROWS here. To add a piece: its squares in SQUARES, its table, and
@@ -426,7 +426,10 @@ def lawn_square(at):
     else:                                                   # the mail trucks come in from Elm to the docks at its back
         lay("DriveMail", 0.8, -KERB, 6.8, -35.8, M.ASPHALT)           # (a street lamp stands at the middle of the side)
         lay("DriveDock", -15.5, -36.2, 15.5, -29.9, M.ASPHALT)
-        q["drives"] = [[[3.8, -46.0], [3.8, -36.0]], [[-7.5, -33.8], [7.5, -33.8]]]
+        turn = [[round(3.8 - 4.0 * (1 - math.cos(math.radians(a))), 2), round(-37.8 + 4.0 * math.sin(math.radians(a)), 2)] for a in range(0, 91, 15)]
+        q["drives"] = [[[3.8, -46.0], *turn, [-7.5, -33.8]], [[-7.5, -33.8], [7.5, -33.8]]]      # in from Elm, round the bend and along the dock, in one go (Codex, Crucible 960); then the dock's whole length
+        if BREAK == "mail":
+            q["drives"] = [[[3.8, -46.0], [3.8, -36.0]], [[-7.5, -33.8], [7.5, -33.8]]]
         lay("PathMill", 18.5, 29.6, LOT, 32.0)
         q["cars"] = [(-11.9, -32.8, "s", "base:van"), (12.1, -32.8, "s", "base:van")]
         q["things"] = [["base:bench", -12.0, 34.0, 180], ["base:bench", 21.6, 33.4, 180], ["base:bin", 6.0, 33.6, 0]]
@@ -646,6 +649,12 @@ def check():
                     want[("n" if z < at[1] * 100 else "s") if b["use"] == "shops" else b["use"]] += 1
             have = {"n": len(shops(at, "n")) if at in SIDE else 0, "s": len(shops(at, "s")) if at in SIDE else 0, "civic": int(at in LAWNS), "parking": 2 * (at in LOTS)}
             ok("as many of each thing as the drawing has", have == want, "%s" % have if have == want else "%s, and the drawing %s" % (have, want))
+            if any(b[0] == "PostOffice" for b in q["buildings"]):
+                dock = next(p for p in q["paint"] if p[0] == "DriveDock")
+                line = (q["drives"] or [[[0, 0]]])[0]
+                bent = max((abs((math.degrees(math.atan2(c[1] - b[1], c[0] - b[0]) - math.atan2(b[1] - a[1], b[0] - a[0])) + 180) % 360 - 180) for a, b, c in zip(line, line[1:], line[2:])), default=0)
+                there = abs(line[0][1]) > KERB and dock[1] < line[-1][0] < dock[3] and dock[2] < line[-1][1] < dock[4] and len(q["drives"]) == 2
+                ok("the mail trucks' way in is one drive", there and abs(line[-1][0] - line[0][0]) > 8 and bent < 20, "%d places, street to dock, no bend of more than %.0f degrees at once" % (len(line), bent))
         if at in SIDE:
             for side in "ns":
                 r = shops(at, side)
