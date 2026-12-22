@@ -1,0 +1,166 @@
+extends "res://tools/oxgate_main.gd"
+## Check: Oxgate's north side (tools/make_oxgate_north.py), in the real game on the squares the city builds:
+##   N1 every home and shop is walked into through its front: a person's own capsule, to 3 m inside, floor under it all the way
+##      and no step over STEP. A house whose model has no way in (SHUT) is walked up to only;
+##   N2 from the street's pavement to that door a person walks straight up with nothing in the way;
+##   N3 out of every drive and car park a car's nose gets to the middle of the street;
+##   N4 the streets meet the roads they were drawn to meet, by the city's own record of each corner (ARMS);
+##   N5 people have somewhere to walk in every square a street passes, and nothing solid stands on it.
+##     godot --headless --path . tools/oxgate_north.tscn -- --solo --map=base:region
+## --squares=72_64,71_64 for those only. Ends with OXGATE_NORTH_WALK: PASS or FAIL. To see it fail: --break=shut (a pane across
+## the first house, N1 and N2), --break=post (a post in the first drive, N3), --break=arm (one road too many asked for, N4),
+## --break=foot (a post on the first pavement, N5).
+
+const ARMS := {Vector2i(-71, 64): 3, Vector2i(-73, 64): 3, Vector2i(-69, 64): 3, Vector2i(-73, 65): 2, Vector2i(-71, 65): 4, Vector2i(-69, 65): 2, Vector2i(-71, 69): 3}
+const WALLS := {"Grocer": 8.0, "Barber": 7.0, "Cobbler": 6.0, "Tavern": 5.0}       # from a shop's middle to its front wall
+const CORNER_DOOR := ["Grocer", "Tavern"]                                         # a door cut across the corner, not in the front
+
+
+func _say(ok: bool, what: String) -> void:
+	print("OXGATE_NORTH_WALK %s: %s" % ["ok" if ok else "FAIL", what])
+	if not ok:
+		failed += 1
+
+
+## A corner door, gone in at 45 degrees from the pavement: how far it gets, 0 to 1. `side` is which end of the front it is at.
+func _corner_in(node: Node3D, at: Vector3, side: float) -> float:
+	var body := CapsuleShape3D.new()
+	body.radius = 0.3
+	body.height = 1.7
+	var best := 0.0
+	for off in [-0.6, -0.3, 0.0, 0.3, 0.6]:
+		var out: Vector3 = at + Vector3(side * 1.6 + off, 0, 1.6 - side * off)
+		var inside: Vector3 = at + Vector3(-side * 2.2 + off, 0, -2.2 - side * off)
+		var a := node.global_transform * out
+		var b := node.global_transform * inside
+		var y := maxf(_floor(a), _floor(b)) + 1.15
+		best = maxf(best, _goes(body, Basis.IDENTITY, Vector3(a.x, y, a.z), Vector3(b.x, y, b.z)))
+	return best
+
+
+func run() -> void:
+	main = get_parent()
+	while not main.in_game or main.local_player() == null:
+		await get_tree().physics_frame
+	for r in ["base:police", "base:pedestrians", "base:traffic"]:
+		Rules.set_value(r, 0)
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--squares="):
+			only = Array(a.get_slice("=", 1).split(","))
+	var me: Node3D = main.local_player()
+	var city: Node = main.city
+	for j: Vector2i in ARMS:
+		var got: int = city.arms(j).size()
+		_say(got == ARMS[j] + (1 if broke == "arm" else 0), "N4 %d roads meet at (%d, %d), %d drawn" % [got, (j.x - 0.5) * 100, (j.y - 0.5) * 100, ARMS[j]])
+	for c: Dictionary in JSON.parse_string(FileAccess.get_file_as_string("res://mods/base/maps/region.json"))["cells"]:
+		var nm := str(c.get("block", "")).trim_prefix("base:")
+		if nm.begins_with("oxgate_north_") and (only.is_empty() or nm.trim_prefix("oxgate_north_") in only):
+			squares[nm] = Vector2i(int(c["at"][0]), int(c["at"][1]))
+	_say(squares.size() > 0, "N0 %d of the north side's squares are on the map" % squares.size())
+	var spoilt := broke
+	for nm: String in squares:
+		var k: Vector2i = squares[nm]
+		me.global_position = main.ground(Vector3(k.x * 100.0, 0, k.y * 100.0)) + Vector3.UP * 0.5
+		var t := 0.0
+		while t < 90.0 and not city.is_loaded(k):
+			await get_tree().create_timer(0.5).timeout
+			t += 0.5
+		await get_tree().create_timer(1.0).timeout
+		me.global_position += Vector3.UP * 60.0                  # out of the way of the sweeps
+		var root = city.cells.get(k, {}).get("root")
+		if root == null:
+			_say(false, "%s was not built" % nm)
+			continue
+		var scene: Node = (load("res://mods/base/blocks/%s.tscn" % nm) as PackedScene).instantiate()
+		var ways: Array = scene.find_children("Drive*", "Node3D", true, false) + scene.find_children("*WayIn", "Node3D", true, false)
+		ways = ways.map(func(n): return [str(n.name), (n as Node3D).position, n.size])
+		scene.free()
+		var fronts: Array = (root as Node).find_children("*", "Node3D", true, false).filter(func(n):
+			return WALLS.has(str(n.name)) or (str(n.name).begins_with("Home") and not str(n.name).contains("Yard") and str(n.name).trim_prefix("Home").is_valid_int()))
+		var here := Vector3(k.x * 100.0, 0, k.y * 100.0)
+		if spoilt == "shut" and not fronts.is_empty():
+			var n: Node3D = fronts[0]
+			_block(n.global_transform * Transform3D(Basis.IDENTITY, Vector3(0, 1.5, 9.4)), Vector3(16, 3, 0.2))
+			spoilt = ""
+		if spoilt == "post" and not ways.is_empty():
+			var w: Array = ways[0]
+			for x in [-1.0, 0.0, 1.0]:
+				_block(Transform3D(Basis.IDENTITY, main.ground(here + w[1] + Vector3(x, 0, x)) + Vector3.UP), Vector3(0.6, 2, 0.6))
+			spoilt = ""
+		var loops: Array = city._foot_loops(k, city.cells[k], 41.0)
+		if spoilt == "foot" and not loops.is_empty():
+			_block(Transform3D(Basis.IDENTITY, loops[0][0].lerp(loops[0][1], 0.4) + Vector3.UP), Vector3(0.5, 2, 0.5))
+			spoilt = ""
+		await get_tree().physics_frame
+		await get_tree().physics_frame
+		var body := CapsuleShape3D.new()
+		body.radius = 0.3
+		body.height = 1.7
+		var shut: Array = []
+		var barred: Array = []
+		var narrowest := INF
+		for n: Node3D in fronts:
+			var bounds: AABB = _bounds(n)
+			var half: float = maxf(absf(bounds.position.x), bounds.end.x)
+			if str(n.name) in CORNER_DOOR:
+				var side := -1.0 if str(n.name) == "Grocer" else 1.0
+				var at := Vector3(-8.3, 0, 6.3) if str(n.name) == "Grocer" else Vector3(5.0, 0, 4.0)
+				var got := _corner_in(n, at, side)
+				if got < 1.0:
+					shut.append("%s (its corner door, %.0f%% of the way)" % [n.name, got * 100])
+				continue
+			var front: float = WALLS.get(str(n.name), bounds.end.z)
+			var w := _way_in(n, half, front, 5.0)
+			var u := _underfoot(n, w[0], front + 1.2, front - 5.0, front)
+			if w[1] < 0.7 or u[0] > STEP or u[1] > 0.0:
+				shut.append("%s, %s (%.1f m wide, a step of %.2f m, %.2f m with no floor)" % [n.name, str(n.scene_file_path).get_file(), w[1], u[0], u[1]])
+				continue
+			narrowest = minf(narrowest, w[1])
+			var a := n.global_transform * Vector3(w[0], 0, front + 1.0)
+			var out := (n.global_transform.basis * Vector3(0, 0, 1)).normalized()
+			var far := 0.0                                        # to the middle of the pavement, 41 m from the square's
+			far = 41.0 - absf((a - here).dot(out))
+			if far > 0.5:
+				var b := a + out * far
+				var ya := _floor(a) + 1.25
+				var yb := _floor(b) + 1.25
+				if _goes(body, Basis.IDENTITY, Vector3(a.x, ya, a.z), Vector3(b.x, yb, b.z)) < 1.0:
+					barred.append(str(n.name))
+		_say(shut.is_empty(), "N1 %s: %d of %d buildings walked into, the narrowest way in %.1f m%s" % [nm, fronts.size() - shut.size(), fronts.size(), narrowest, "" if shut.is_empty() else "; shut: " + ", ".join(shut)])
+		_say(barred.is_empty(), "N2 %s: a straight walk from the pavement to each door%s" % [nm, "" if barred.is_empty() else "; barred: " + ", ".join(barred)])
+		var stuck: Array = []
+		for w: Array in ways:
+			var nose := BoxShape3D.new()
+			nose.size = Vector3(1.9, 1.2, 1.9)
+			# towards the nearest edge of the square its far end is by
+			var p: Vector3 = w[1]
+			var along := Vector3(signf(p.x), 0, 0) if absf(p.x) + w[2].x * 0.5 > absf(p.z) + w[2].y * 0.5 else Vector3(0, 0, signf(p.z))
+			var reach: float = (w[2].x if along.x != 0 else w[2].y) * 0.5
+			var a: Vector3 = here + p + along * maxf(reach - 1.6, 0.0)
+			var b: Vector3 = a + along * (49.0 - absf(a.x - here.x if along.x != 0 else a.z - here.z))
+			a = main.ground(a)
+			b = main.ground(b)
+			if _goes(nose, Basis.IDENTITY, a + Vector3.UP * 1.0, b + Vector3.UP * 1.0) < 1.0 or (broke == "post" and w == ways[0] and _goes(nose, Basis.IDENTITY, main.ground(here + p) + Vector3.UP, a + Vector3.UP) < 1.0):
+				stuck.append(w[0])
+		_say(stuck.is_empty(), "N3 %s: a car gets out of its %d drives and car parks%s" % [nm, ways.size(), "" if stuck.is_empty() else "; stuck: " + ", ".join(stuck)])
+		var on: Array = []
+		for loop: Array in loops:
+			for i in loop.size():
+				var a: Vector3 = loop[i]
+				var b: Vector3 = loop[(i + 1) % loop.size()]
+				if a.distance_to(b) > 1.0 and _goes(body, Basis.IDENTITY, a + Vector3.UP * 1.3, b + Vector3.UP * 1.3) < 1.0:
+					on.append("(%.0f, %.0f) to (%.0f, %.0f)" % [a.x, a.z, b.x, b.z])
+		_say(not loops.is_empty() and on.is_empty(), "N5 %s: people walk %d of its pavements%s" % [nm, loops.size(), "" if on.is_empty() else "; in the way from " + ", ".join(on)])
+	print("OXGATE_NORTH_WALK: %s (%d squares, %d failed)" % ["PASS" if failed == 0 else "FAIL", squares.size(), failed])
+	main.quit_quietly(0 if failed == 0 else 1)
+
+
+## A building's own bounds, in its own metres.
+func _bounds(n: Node3D) -> AABB:
+	var out := AABB()
+	var first := true
+	for m: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
+		var b: AABB = (n.global_transform.affine_inverse() * m.global_transform) * m.get_aabb()
+		out = b if first else out.merge(b)
+		first = false
+	return out
