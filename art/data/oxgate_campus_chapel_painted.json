@@ -1,0 +1,35 @@
+{
+  "bytes": 881332,
+  "triangles_drawn": 1312,
+  "surfaces_drawn": 2,
+  "triangles_solid": 1692,
+  "vertices_drawn": 2632,
+  "images": [
+    {
+      "size": [
+        1024,
+        3968
+      ],
+      "png_bytes": 673592,
+      "video_memory_rgba8_kb": 21163,
+      "video_memory_bc1_kb": 2645
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_campus_chapel_painted",
+  "file": "mods/base/models/oxgate_campus_chapel_painted.glb",
+  "blender": "5.3.0",
+  "notes": "Oxgate University's chapel, painted: brick and limestone with stepped buttresses, leaded stained lancets, the bell tower with its stepped copper spire, the blank tablet over the portal, and the walkable sanctuary with pews, runner, chancel, altar, pulpit and organ pipes. One role, `painted`, in its own colours: not for a block to tint. The rooms are a part of their own, `inside`. Same solid shape as oxgate_campus_chapel."
+}

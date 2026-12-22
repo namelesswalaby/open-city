@@ -1,0 +1,58 @@
+--- a/core/look.gd
++++ b/core/look.gd
+@@ -73,6 +73,15 @@
+ const PAINTED_ALBEDO := """vec3 base = mix(albedo.rgb, wall_tint.rgb, take_tint * step(0.5, wall_tint.a));
+ 	ALBEDO = base * texture(image, UV).rgb * mix(vec3(1.0), COLOR.rgb, use_vertex);"""
+ 
++## A painted model may carry a second, small picture: the light on it at full night (its glTF
++## emissive image, art/lib/oc_painter_signs.py). It multiplies the model's own image and follows
++## oc_night, so a dark letter stays dark on a lit sign. Same surface, no real light.
++const NIGHT_LIGHT_UNIFORMS := """uniform sampler2D night_light : source_color, filter_linear_mipmap, repeat_enable;
++uniform float night_light_power = 1.4;
++"""
++const NIGHT_LIGHT := """
++	EMISSION += texture(image, UV).rgb * texture(night_light, UV).rgb * night_light_power * clamp(oc_night, 0.0, 1.0);"""
++
+ ## The roles of a painted model that take a copy's wall tint.
+ const TINTED_ROLES := ["wall"]
+ 
+@@ -130,7 +139,7 @@
+ 	if o.has("night") and float(o["night"]) < 1.0 and not _night_break:
+ 		key += "d"
+ 	if o.get("image") is Texture2D:
+-		key += "t"
++		key += "lt" if o.get("night_light") is Texture2D else "t"
+ 	var m := ShaderMaterial.new()
+ 	m.shader = _shader(key)
+ 	if key.contains("d"):
+@@ -139,6 +148,8 @@
+ 		m.set_shader_parameter("image", o["image"])
+ 		m.set_shader_parameter("use_vertex", 1.0 if o.get("vertex", false) else 0.0)
+ 		m.set_shader_parameter("take_tint", 1.0 if o.get("tint", false) else 0.0)
++		if key.ends_with("lt"):
++			m.set_shader_parameter("night_light", o["night_light"])
+ 	m.set_shader_parameter("albedo", c)
+ 	m.set_shader_parameter("rough", float(o.get("rough", 1.0)))
+ 	m.set_shader_parameter("metal", float(o.get("metal", 0.0)))
+@@ -241,6 +252,8 @@
+ 			c = src.albedo_color
+ 		if src.albedo_texture != null and not _painted_break:     # (item 809: a painted model keeps its image)
+ 			o = {"image": painted_image(src.albedo_texture), "vertex": src.vertex_color_use_as_albedo, "tint": role in TINTED_ROLES}
++			if src.emission_enabled and src.emission_texture != null:
++				o["night_light"] = painted_image(src.emission_texture)
+ 	o["rough"] = rough
+ 	return mat(c if c != null else Color.GRAY, o)
+ 
+@@ -345,6 +358,12 @@
+ 		if key.ends_with("t"):         # (item 809: a painted model's image, its corner shade and a wall tint each copy may have)
+ 			code = code.replace("uniform float rough", PAINTED_UNIFORMS + "uniform float rough")
+ 			code = code.replace("ALBEDO = albedo.rgb;", PAINTED_ALBEDO)
++		if key.ends_with("lt"):        # (a painted model's light at night)
++			var add := NIGHT_LIGHT_UNIFORMS
++			if not code.contains("global uniform float oc_night"):
++				add = "global uniform float oc_night;\n" + add
++			code = code.replace("uniform float rough", add + "uniform float rough")
++			code = code.replace("EMISSION = glow * glow_power;", "EMISSION = glow * glow_power;" + NIGHT_LIGHT)
+ 		var s := Shader.new()
+ 		s.code = with_snap(code) if key[2] == "s" else code
+ 		_shaders[key] = s
