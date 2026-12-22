@@ -5,6 +5,6 @@
 # or anyone's own clone. It never refuses a rebase.
 top=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0
 case "$top" in
-  */.test/wt_*/.test/wt_*) [ -f "$top/tools/clear_generated.sh" ] && ( cd "$top" && sh tools/clear_generated.sh ) ;;
+  */.test/wt_*/.test/wt_*) [ -f "$top/tools/clear_generated.sh" ] && ( cd "$top" && bash tools/clear_generated.sh ) ;;
 esac
 exit 0

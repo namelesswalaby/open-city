@@ -290,7 +290,7 @@ clear_incoming() {
 slot_wt() {
   WT="$ROOTDIR/.test/wt_$MACHINE$SLOT"
   # Dave, 2026-12-22: Godot's untracked .uid/.import at a path origin/main tracks go; any other such file stays and is named
-  if [ -d "$WT" ]; then ( cd "$WT" && fetch_main && { [ -f "$ROOTDIR/tools/clear_generated.sh" ] && sh "$ROOTDIR/tools/clear_generated.sh"; true; } && clear_incoming && git checkout -q --detach origin/main ) >>"$LOG" 2>&1
+  if [ -d "$WT" ]; then ( cd "$WT" && fetch_main && { [ -f "$ROOTDIR/tools/clear_generated.sh" ] && bash "$ROOTDIR/tools/clear_generated.sh"; true; } && clear_incoming && git checkout -q --detach origin/main ) >>"$LOG" 2>&1
   else git worktree add -q --detach "$WT" origin/main >>"$LOG" 2>&1; fi
 }
 

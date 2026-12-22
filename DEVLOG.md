@@ -80768,6 +80768,25 @@ For Oxgate's slice (`docs/towns/oxgate_slice.md`: "The bank | 1 | yes, in anothe
 
 **Backlog.** For Oxgate: Claude on the PC adds an `oxgate` branch to `branches.json` and a `bank_branch` node in the bank's block on `oxgate/town`. A teller and a guard stood at the `Staff` places by the people system. The `bank_alarm` hook wired to the police's wanted level (for this bank and Open City Bank's).
 
+## Iteration 860 (2026-12-22 12:58): the generated-file cleaner reads names whole (Codex 850 on Iteration 858)
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.804 (unchanged: only the watcher's tools changed, not the game).
+
+**Changed.** Codex 850 sent Iteration 858 back once, for two faults.
+- `tools/clear_generated.sh` turned git's NUL-separated list into lines, so an untracked name holding a newline was read as two names, and the second could be a tracked file. It now reads the list NUL by NUL, under bash; the hook and `tools/watch.sh` call it with bash.
+- The self-test now stops if its setup fails (no slot clone, or no origin/main). It makes its own branch `main` explicitly.
+
+**Verified.**
+- `cleargen` passes, with a new case: an untracked name `odd` + newline + `k.gd.uid`, where `k.gd.uid` is tracked. The old reading, restored for one run, FAILs it: "removed a tracked file: k.gd.uid". `--break` FAILs.
+- The hook, in a throwaway checkout nested like a slot's: it removed the untracked glass `.import` that main tracks. It left and named two untracked non-Godot files at paths main tracks, so that rebase was refused, as the rule says.
+- `bash -n` passes on `tools/watch.sh` and `tools/clear_generated.sh`.
+
+**Not verified.** No slot has run a session with the hook yet. The watcher's checks are red as on main (Iteration 858).
+
+**Backlog.** As Iteration 858.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:50 when written, to Dave, on measuring the painted town: "if you need to test speed fly a helicopter thru it, seriously like this was already a test". Speed is judged by `--heliframes`, the same flight over the old street and the painted one, not by a camera standing still.
