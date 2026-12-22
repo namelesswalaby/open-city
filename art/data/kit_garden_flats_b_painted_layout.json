@@ -1,0 +1,22 @@
+{"size": [1024, 1024], "pieces": [
+{"name": "front A", "rect": [8, 8, 640, 286], "wrap": false, "metres": [24, 10.74]},
+{"name": "front B", "rect": [8, 312, 640, 286], "wrap": false, "metres": [24, 10.74]},
+{"name": "back", "rect": [8, 616, 560, 251], "wrap": false, "metres": [24, 10.74]},
+{"name": "end wall", "rect": [664, 8, 270, 259], "wrap": false, "metres": [11.2, 10.74]},
+{"name": "stair hall hallleft", "rect": [664, 288, 340, 88], "wrap": false, "metres": [10.52, 2.72]},
+{"name": "stair hall hallright", "rect": [664, 392, 340, 88], "wrap": false, "metres": [10.52, 2.72]},
+{"name": "roof", "rect": [816, 560, 200, 40], "wrap": false, "metres": [71.0, 10.6]},
+{"name": "parapet from the roof", "rect": [584, 648, 200, 14], "wrap": false, "metres": [24.0, 0.75]},
+{"name": "coping", "rect": [744, 616, 240, 10], "wrap": false, "metres": [24.0, 0.45]},
+{"name": "balcony slab edge", "rect": [800, 648, 96, 16], "wrap": false, "metres": [4.2, 0.6]},
+{"name": "stoop", "rect": [664, 592, 64, 20], "wrap": false, "metres": [2.2, 0.6]},
+{"name": "stair bulkhead", "rect": [816, 496, 100, 48], "wrap": false, "metres": [4.2, 2.0]},
+{"name": "stair door", "rect": [760, 496, 36, 74], "wrap": false, "metres": [1.08, 2.24]},
+{"name": "hall floor", "rect": [664, 496, 76, 76], "wrap": false, "metres": [2.8, 2.8]},
+{"name": "stair tread", "rect": [912, 648, 38, 12], "wrap": false, "metres": [1.1, 0.26]},
+{"name": "plain trim", "rect": [1000, 616, 14, 14], "wrap": false, "metres": [0.5, 0.5]},
+{"name": "plain concrete", "rect": [968, 648, 14, 14], "wrap": false, "metres": [0.5, 0.5]},
+{"name": "plain ceiling", "rect": [1000, 648, 14, 14], "wrap": false, "metres": [0.5, 0.5]},
+{"name": "plain sign", "rect": [584, 680, 14, 14], "wrap": false, "metres": [0.5, 0.5]},
+{"name": "plain riser", "rect": [616, 680, 14, 14], "wrap": false, "metres": [0.5, 0.5]}
+]}
