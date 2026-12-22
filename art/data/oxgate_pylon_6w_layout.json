@@ -1,0 +1,9 @@
+{"size": [512, 576], "pieces": [
+{"name": "cabinet face", "rect": [8, 280, 496, 132], "wrap": false, "metres": [6.0, 1.6]},
+{"name": "panel oxgate furniture", "rect": [48, 8, 448, 68], "wrap": false, "metres": [5.4, 0.8]},
+{"name": "post", "rect": [8, 8, 24, 256], "wrap": false, "metres": [0.3, 5.8]},
+{"name": "plinth", "rect": [8, 504, 384, 40], "wrap": false, "metres": [5.8, 0.6]},
+{"name": "plinth top", "rect": [8, 432, 384, 56], "wrap": false, "metres": [5.8, 0.9]},
+{"name": "cabinet side", "rect": [408, 432, 64, 32], "wrap": false, "metres": [1.0, 0.5]},
+{"name": "drip cap and flanges", "rect": [408, 480, 64, 16], "wrap": false, "metres": [1.0, 0.12]}
+]}

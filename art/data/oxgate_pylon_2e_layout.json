@@ -1,0 +1,10 @@
+{"size": [512, 576], "pieces": [
+{"name": "cabinet face", "rect": [8, 8, 496, 132], "wrap": false, "metres": [6.0, 1.6]},
+{"name": "panel bell pharmacy", "rect": [48, 320, 448, 68], "wrap": false, "metres": [5.4, 0.8]},
+{"name": "banner", "rect": [48, 232, 448, 68], "wrap": false, "metres": [5.4, 0.8]},
+{"name": "post", "rect": [8, 160, 24, 256], "wrap": false, "metres": [0.3, 5.8]},
+{"name": "plinth", "rect": [48, 408, 384, 40], "wrap": false, "metres": [5.8, 0.6]},
+{"name": "plinth top", "rect": [48, 160, 384, 56], "wrap": false, "metres": [5.8, 0.9]},
+{"name": "cabinet side", "rect": [8, 464, 64, 32], "wrap": false, "metres": [1.0, 0.5]},
+{"name": "drip cap and flanges", "rect": [88, 464, 64, 16], "wrap": false, "metres": [1.0, 0.12]}
+]}
