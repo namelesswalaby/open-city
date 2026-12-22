@@ -109,7 +109,7 @@ San Andreas sets a limit by district and hour, never more than 20 people and 18 
 - **The third blow is the reward**: about 2.5 times the first with fists in San Andreas. Every blow lands 0.2 to 0.5 seconds after it starts, and the next can follow after 0.5 to 0.9 [I, at 30 frames a second].
 - **Hurt legs.** One bad leg leaves 85% of a person's speed in New Vegas and two leave 75%. Ours can take 65% away, which is far harsher.
 - **Hesitation is what makes gunmen fair.** In Door Kickers a suspect takes 0.4 to 1 second to aim, and longer the farther away you are. Trained police take 0.2 to 1.1.
-- **Bullets fade.** Left 4 Dead 2's pistols and shotguns lose a quarter to a third of their harm every 13 m or so, and rifles only 3%. None of our weapon files has a fade: a pistol does its full 25 at 80 m.
+- **Bullets fade.** Left 4 Dead 2's pistols and shotguns lose a quarter to a third of their harm every 13 m or so, and rifles only 3%. Our shotgun already fades, from full at 6 m to 40% at 30 m. Our pistol and machine pistol do not: a pistol does its full 25 at 80 m.
 
 ## What to do, in order
 
