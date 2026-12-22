@@ -279,7 +279,6 @@ The kinds were sorted by name, so the edges are rough. The rest is rock, street 
 - **Signs are 8 triangles** in the middle, and 197 images cover 690 of them. Only 111 of the 690 glow by themselves.
 - **Grime is almost free**: 10,798 loose patches for 0.2% of the triangles, about 6 triangles each. One grime image is on 109 building pieces. Bully does the same thing with its wear.
 - **Shared images.** 1,026 color images cover the kit, mostly 512x512 and 171 kB each. One concrete is on 166 pieces, one set of trims on 138, one window glass on 136.
-- **Break-up.** 94% of building surfaces carry a second, shared noise image over the first, so a tile that repeats doesn't look as if it does.
 - **Over half the kit can light up**: 569 of 1,018 pieces have a glow image for windows. There are also 30,511 real lights, very uneven: 3 in the middle neighborhood and 170 at the high tenth.
 - **Each neighborhood folds into one distant model**: 2,382 triangles in the middle, 1 or 2 draws, and one image of its own, 1,024 or 2,048 by 256, at about 11 pixels a meter. That is 136,000 triangles down to 2,400.
 
@@ -375,7 +374,7 @@ Compared with MODELLING.md at 702a76676. Its closed-building and far rows were a
 
 1. **Paint Main Street's sign letters** onto flat boards, on one shared sheet. Signs are 29% of the street's triangles by Dave's count, and theirs were 1% or less.
 2. **Swap Oxgate's buildings at 90 m** and towers at 150 m. One number to change, one to measure.
-3. **A shared wall set for the town**, about 30 small tiles, that one surface can pick from face by face. This is the piece that makes 1 or 2 surfaces look like 8. A shared noise image over it hides the repeat, as Sleeping Dogs does. Untested in our game.
+3. **A shared wall set for the town**, about 30 small tiles, that one surface can pick from face by face. This is the piece that makes 1 or 2 surfaces look like 8. Untested in our game.
 4. **Shade in the mesh corners**: dark under eaves, in recesses and at the ground.
 5. **Night windows on one thin mesh a block**, switched by the clock, seen farther than the buildings.
 6. **Merge far buildings by map square**, about 230 m, from the far versions only, starting past about 550 m.
@@ -388,7 +387,7 @@ Compared with MODELLING.md at 702a76676. Its closed-building and far rows were a
 
 - Nothing here was tried in our game. No frame was timed.
 - Draws in one frame of San Andreas, GTA III, GTA IV or New Vegas. The counts above are what is there, not what a camera sees.
-- Sleeping Dogs' people, cars, crosswalk images and swap distances.
+- Sleeping Dogs' people, cars, crosswalk images and swap distances. Nearly all its building surfaces also name one shared noise image that we didn't find, so it may be blank.
 - Bully's scripts, which may add people beyond its table, and its traffic, which its table sets to zero.
 - One street in both GTA V editions. It needs Legacy installed, or the same corner recorded in both.
 - Curb ramp sizes in GTA IV and V, by number.
