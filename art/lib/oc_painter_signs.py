@@ -6,7 +6,7 @@ name painted on it, and the letters have weight and shape. Every letter here is 
 font file is read, nothing is traced. oc_painter.py has the sheet, the brushes and the model (Sheet, Region, Skin).
 
     import oc_painter as op, oc_painter_signs as sg
-    r = sheet.place(700, 90, 7.3, 0.94)                          # a piece, in metres
+    r = sheet.place(700, 90, 7.3, 0.94, name="Patel Pharmacy sign")      # a piece, in metres
     sg.write(r, "Patel Pharmacy", "roman", 3.6, 0.3, 0.45)       # -> the letters as a mask, to fill, shade, gild
     sg.panel(r, "gilt", "Patel Pharmacy", tint="#22523a", sub="Prescriptions", emblem="mortar")      # a whole sign
 
@@ -678,10 +678,13 @@ def panel(r, style, text, tint, sub="", mark="", face=None, ghost="", body=None,
     room = W - 2 * left if (both or not mark) else W - left - pad - .10
     cx = W / 2 if (both or not mark) else left + room / 2
 
-    def trade(face, colour, h=.105, y=None, track=.12):
+    def trade(face, colour, h=.105, y=None, track=.12, clear=None):
         if sub:
             h = min(h, room * .92 / (width(sub, face) + track * len(sub)))
-            r.fill(colour, write(r, sub, face, cx, (pad + .045 if y is None else y), h, track=track))
+            m = write(r, sub, face, cx, (pad + .045 if y is None else y), h, track=track)
+            if clear is not None:                                    # a tail of the name's hangs here: cleared round these
+                r.fill(clear, fat(r, m, .022))
+            r.fill(colour, m)
     if style in ("gilt", "raised"):
         dark = mix(tint, "#0c0a0a", .62 if style == "gilt" else .30)
         ground = dark if style == "gilt" else mix("#e9dcbc", tint, .06)
@@ -707,7 +710,7 @@ def panel(r, style, text, tint, sub="", mark="", face=None, ghost="", body=None,
             for y in (.150, H - .150):
                 r.fill(gold, r.oval(x, y, .03, .03))
         fc = face or "roman"
-        m, h = name(fc, .52 if not sub else .40, room - .06, cx, mid)
+        m, h = name(fc, .52 if not sub else .385, room - .06, cx, mid + (.02 if sub else 0))
         if style == "gilt":
             gild(r, m, h * .030)
             pictures(gold, dark)
@@ -758,7 +761,7 @@ def panel(r, style, text, tint, sub="", mark="", face=None, ghost="", body=None,
             _lay(r, _strip(q, .018 * np.sin(np.linspace(.12, math.pi - .05, len(q))) + .004), [], sw)
             r.fill(letters, sw)
         r.fill(letters, m)
-        trade("gothic", letters, .095, pad - .03, .30)
+        trade("gothic", letters, .095, pad - .03, .30, clear=ground)
         pictures(letters, ground)
         wear(r, ground, age)
         over = np.interp(r.X[0] / W, [p[0] for p in top], [H + p[1] for p in top])[None, :] if top else r.mh

@@ -60,6 +60,8 @@ def main():
         x = (q["x0"] + q["x1"]) / 2 * (-1 if turned else 1)
         L.load(M.model_of(q), (x, -q["deep"] / 2))
         at[q["no"]] = x
+    for b in (M.bigs(mid, SIDE[-1]) if SIDE[-1] in "ns" else []):
+        L.load(b[1], (b[2], -(b[3] + b[7])))
     models, L.MODELS = L.MODELS, old
     was = L.load(name, (0, 0))
     L.MODELS = models

@@ -13,6 +13,9 @@ shops hang a small board over the walk as well. SIGNS says how each shop's is pa
 The end walls, on the side streets, have windows upstairs, and some have the shop's name in old paint on the brick (END in
 the block's file, or drawn from the shop's number); a corner shop has a front of its own there.
 
+BY HAND. Each sign is one whole piece of its side's sheet, upright and named ("Patel Pharmacy sign"): art/hand/README.md
+says how to repaint one. art/data/<name>_layout.json keeps each where it is from build to build.
+
 TWO SURFACES. "painted" is all that has a picture. "face" is what is lit at night, plain and pale: the block's night glass
 (core/blocks/night_glass.gd, role "face") swaps that surface's material for its own, which has no picture, so nothing
 painted may be on it. It is the glass of the lamps over the old signs, the tubes on the black glass ones, the rim behind
@@ -273,40 +276,44 @@ def end_wall(s):
 
 
 class Page:
-    """The image of one side: asked for its pieces first, laid out all at once, as small as keeps them sharp."""
+    """The image of one side: asked for its pieces first, then sized all at once, as small as keeps them sharp."""
+    WIDE, MOST = 1024, 1024
 
     def __init__(self, seed):
         self.want, self.seed = [], seed
 
-    def ask(self, mw, mh, per, paint, scale=1.0):
-        """A piece mw x mh metres at `per` pixels a metre, painted by paint(region). scale: painted as if it were so many times the size."""
-        self.want.append([mw, mh, per, paint, scale, None])
+    def ask(self, name, mw, mh, per, paint, scale=1.0):
+        """A piece mw x mh metres at `per` pixels a metre, painted by paint(region). name: what an artist reads on the guide
+        (art/hand/README.md). scale: painted as if it were so many times the size."""
+        self.want.append([mw, mh, min(per, (self.WIDE - 2 * op.GUTTER) / mw), paint, scale, name])
         return self.want[-1]
 
-    def lay(self, k):
-        rows, y = [], 0
-        for q in sorted(self.want, key=lambda q: -q[1] * q[2]):
-            w, h = min(1016, max(8, round(q[0] * q[2] * k))), max(8, round(q[1] * q[2] * k))
-            for row in rows:
-                if row[1] >= h and row[2] + w <= 1024:
-                    break
-            else:
-                row = [y, h, 0]
-                rows.append(row)
-                y += h + 8
-            q[5] = (row[2], row[0], w, h)
-            row[2] += w + 8
-        return y
+    def place(self, sheet, k):
+        """Every piece on the sheet, whole, upright and unsquashed."""
+        out = []
+        for mw, mh, per, _, scale, name in self.want:
+            per = min(per * k, per)
+            out.append(sheet.place(max(8, round(mw * per)), max(8, round(mh * per)), mw * scale, mh * scale, name=name))
+        return out
+
+    def fits(self, k, high):
+        if sum((q[0] * q[2] * k + 16) * (q[1] * q[2] * k + 16) for q in self.want) > self.WIDE * high:
+            return False
+        try:
+            s = op.Sheet(self.WIDE, high, ss=1)
+            self.place(s, k)
+            s.pack()
+            return True
+        except ValueError:
+            return False
 
     def paint(self):
         k = 1.0
-        while self.lay(k) > 1024:
-            k *= .97
-        high = min(1024, -(-self.lay(k) // 64) * 64)
-        self.sheet = op.Sheet(1024, high, ss=3, seed=self.seed)
-        for q in self.want:
-            r = self.sheet.region(*q[5], q[0] * q[4], q[1] * q[4])
-            self.sheet.placed.append((r, 8))
+        while not self.fits(k, self.MOST):
+            k *= .96
+        high = next(h for h in range(128, self.MOST + 1, 64) if self.fits(k, h))
+        self.sheet = op.Sheet(self.WIDE, high, ss=3, seed=self.seed)
+        for q, r in zip(self.want, self.place(self.sheet, k)):
             q[3](r)
             q.append(r)
         self.k = k
@@ -320,7 +327,7 @@ class Model:
 
     def flat(self, colour):
         if colour not in self.dye:
-            self.dye[colour] = self.page.ask(.08, .08, 100, lambda r, c=colour: r.fill(c))
+            self.dye[colour] = self.page.ask("%s paint" % dict({v: k for k, v in TINTS.items()}, **{IRON: "iron", ZINC: "zinc", "#c99a48": "gold", "#6a6258": "back board"}).get(colour, colour), .08, .08, 100, lambda r, c=colour: r.fill(c))
         return self.dye[colour]
 
     def quad(self, pts, piece, part=((0, 0), (1, 0), (1, 1), (0, 1)), light=1.0):
@@ -354,7 +361,7 @@ class Model:
 
     def build(self, name, notes):
         sheet = self.page.sheet
-        png = os.path.join(ROOT, ".test", "signs", name + "_sheet.png")             # (it goes inside the .glb)
+        png = os.path.join(ROOT, "art", "data", name + "_sheet.png")
         sheet.save(png)
         k = op.Skin(sheet)
         k.colours = []
@@ -389,7 +396,7 @@ def sign(m, x, foot, out, wide, style, face, text, sub, mark, tint, ghost, seed,
     deep = (.27 if shape == "box" else .16) + (.04 if corner else 0)
     z1, x0, x1, y0, y1 = out + deep, x - wide / 2, x + wide / 2, foot, foot + tall
     edge = m.flat(ZINC if shape == "box" else tint)
-    piece = page.ask(wide, tall + crest, 104 / max(1, big ** .8), lambda r: sg.panel(r, style, text, tint, sub, mark, face, ghost, body=TALL, seed=seed, top=[(u, h / big) for u, h in top] if shape == "ears" and top else None), 1 / big)
+    piece = page.ask(text + " sign", wide, tall + crest, 104 / max(1, big ** .8), lambda r: sg.panel(r, style, text, tint, sub, mark, face, ghost, body=TALL, seed=seed, top=[(u, h / big) for u, h in top] if shape == "ears" and top else None), 1 / big)
     high = tall + crest
     line = top or [(0, 0), (1, 0)]
     if shape == "box":                                               # the name, and the lit plastic round it
@@ -461,7 +468,7 @@ def signs(name, row, turned, where="", boards=(), ends=None):
             hx = x + ((s["x1"] - s["x0"]) / 2 - .55) * (1 if s["no"] % 2 else -1)
             w, h, y = .86, .80, 2.66
             word = "" if hung == "-" else hung
-            p = page.ask(w, h, 104, lambda r, a=style, b=word, c=tint, d=mark or "star": sg.hanging(r, a, b, c, d))
+            p = page.ask(text + " hanging board", w, h, 104, lambda r, a=style, b=word, c=tint, d=mark or "star": sg.hanging(r, a, b, c, d))
             m.box(hx - .03, hx + .03, y, y + h, .30, .30 + w, m.flat(tint), "EWUDS", {"E": p, "W": p})
             m.box(hx - .02, hx + .02, y + h + .06, y + h + .11, 0, 1.24, m.flat(IRON), "EWUDS")
             for z in (.42, 1.04):
@@ -483,7 +490,7 @@ def signs(name, row, turned, where="", boards=(), ends=None):
             def paint(r):
                 op.window(r, .13, .15, .13 + w, .15 + h, blinds=(blind,) if kind != "low" else (0, 0), frame=["#35564a", "#5a4634", "#4a5058"][op_seed % 3], trim="#cfc8b8", sash=kind != "low", runs=False, seed_x=len(kind))
                 r.shade(ramp_foot(r), "#5b4a40", .3)
-            panes_[kind] = (page.ask(w + .26, h + .33, 62, paint), blind, w, h)
+            panes_[kind] = (page.ask({"open": "side window", "half": "side window, blind half down", "down": "side window, blind down", "low": "side window, low"}[kind], w + .26, h + .33, 62, paint), blind, w, h)
         return panes_[kind]
     ramp_foot = lambda r: 1 - op.ramp(r.Y, 0, .2)
     for k, s in enumerate((row[0], row[-1])):
@@ -509,9 +516,9 @@ def signs(name, row, turned, where="", boards=(), ends=None):
             H = min(high / .60 + .1, 2 * (y - .35))
             brick = BRICK[s["model"][len(M.KIT):]]
             old = random.Random(s["no"] + 5)
-            sub = old.choice(("", "", "Park in rear", "Since your grandfather", "Around the corner")) if w > 5 else ""
+            sub = old.choice(("", "", "", "Park in rear", "Since your grandfather", "Around the corner", "Cash or trade", "Ring for service", "No loafing")) if w > 5 else ""
             was, letters = old.choice(("", "FEED & GRAIN", "HOTEL", "5 CENT CIGARS", "HARNESS")), old.choice(("slab", "gothic", "poster", "roman"))
-            p = page.ask(w + .9, H, 50, lambda r, a=(text, brick, letters, was, s["no"], sub): sg.wall_paint(r, *a))
+            p = page.ask(text.capitalize() + " painted on the brick", w + .9, H, 50, lambda r, a=(text, brick, letters, was, s["no"], sub): sg.wall_paint(r, *a))
             on_wall(back, y, w + .9, H, .02, p)
     page.paint()
     m.build(name, "Oxgate, %s, %s: the names over its shops, west to east: %s. Painted: art/lib/oc_painter_signs.py." % (where or "Main Street", name.split("_")[-1] + (", the %s side" % ("south" if turned else "north") if not where else ""), ", ".join(s["name"] or "to let" for s in row)))
