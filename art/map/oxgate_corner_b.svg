@@ -359,5 +359,5 @@
 <rect x="28" y="1235" width="30" height="22" rx="4" fill="#56c4ff"/><text x="68" y="1253" font-size="23" fill="#fff">a car turning left</text>
 <rect x="314" y="1235" width="30" height="22" rx="4" fill="#ffb23e"/><text x="354" y="1253" font-size="23" fill="#fff">a bus turning right</text>
 <rect x="612" y="1235" width="30" height="22" rx="4" fill="#ff5fb0"/><text x="652" y="1253" font-size="23" fill="#fff">you turning right, flat out: 39 mph</text>
-<text x="28" y="1291" font-size="18" fill="#8f929a">To scale: 1 m is 15 dots. Traffic is drawn turning on the smooth arc this design asks for.</text>
+<text x="28" y="1291" font-size="18" fill="#8f929a">To scale: 1 m is 15 dots. Traffic is drawn turning on the smooth arc this design asks for. The bus's path is worked out, not yet checked in the game.</text>
 </svg>

@@ -256,6 +256,21 @@ def turns(o, how, k, names=VEHICLES):
     return out
 
 
+def over_from(q, d):
+    """The worst a turn's body is past the middle line, counted from d metres out from the junction's middle on both roads.
+    The checks count from where the corner's curve ends, where others wait: further out the rounder and wider the junction.
+    This is the same distance for every option, so it is the one to compare them by."""
+    m, t, out = q["m"], q["turn"], 0.0
+    fa, fb = (m.free, 0.0) if m.strip_on == "a" else (0.0, m.free)
+    for p in q["poses"]:
+        for x, y in outline(p[0], p[1], p[2], q["v"]):
+            if y < -d:
+                out = max(out, -x - fa)
+            if t * x > d:
+                out = max(out, t * y - fb)
+    return out
+
+
 # ---- what a player can do there ----
 def player_right(o, hwy=True):
     """The widest line a player's sedan can take right without leaving its own side: in from the inside lane, past the
@@ -619,7 +634,7 @@ def draw(key, k):
         o_.append('<rect x="%d" y="%d" width="30" height="22" rx="4" fill="%s"/><text x="%d" y="%d" font-size="23" fill="#fff">%s</text>' % (x, y - 18, col, x + 40, y, words))
         x += 78 + int(len(words) * 11.6)
     o_.append('<text x="28" y="%d" font-size="18" fill="#8f929a">%s 1 m is %d dots. %s</text>' % (
-        TOP + H + 78, "To scale:", S, "Traffic steers here as it does in the game today." if key == "today" else "Traffic is drawn turning on the smooth arc this design asks for."))
+        TOP + H + 78, "To scale:", S, ("Traffic steers here as it does in the game today." if key == "today" else "Traffic is drawn turning on the smooth arc this design asks for.") + " The bus's path is worked out, not yet checked in the game."))
     o_.append("</svg>")
     path = os.path.join(ROOT, "art", "map", "oxgate_corner_%s.svg" % key)
     open(path, "w", encoding="utf-8", newline="\n").write("\n".join(o_) + "\n")
@@ -671,6 +686,10 @@ def check(k, brk=""):
         aim = [q for q in got[key]["aim"].values() if q["w"]["kerb"] > 0.02 or q["w"]["strip"] > 0.02 or q["w"]["left"] + q["w"]["entered"] > 0.25]
         cars = [q for (label, n), q in got[key]["aim"].items() if n in ("sedan", "pickup") and q in aim]
         print("      (steered as today: %d of 16 go wrong, %d of the 8 by a car or pickup; onto the median by up to %.1f m)" % (len(aim), len(cars), max(q["w"]["strip"] for q in got[key]["aim"].values())))
+    for key in OPTIONS:                                      # one rule for all, today's steering
+        q = [(n, over_from(t, 7.0) > 0.25 or t["w"]["strip"] > 0.02 or t["w"]["kerb"] > 0.02) for (label, n), t in got[key]["aim"].items()]
+        print("      %-5s steered as today, all counted from 7 m out: %d of 16 go wrong, %d of the 8 by a car or pickup" % (
+            key, sum(b for n, b in q), sum(b for n, b in q if n in ("sedan", "pickup"))))
     built = lots()
     for key in ("a", "b", "c"):
         o = OPTIONS[key]

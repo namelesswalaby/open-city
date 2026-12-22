@@ -31,6 +31,7 @@ Main Street meets the highway at x -6450, z 7950.
 
 - **Today's corner is not a case of too much realism.** No standard was followed here. On the corner itself the real rule and the better feel agree: Indiana's road manual gives a car a 30 ft (9.1 m) curve. They part over the middle of the road, and there this design goes with feel (see "Where B breaks the book").
 - **The kerb is not why traffic cuts the corner. The steering is.** The Mac's bench found the same (item 782, Iteration 787): a rounder corner alone changes no car's path. Any option needs the steering put right to look good.
+- **Speed is part of it too.** In the recording, the long car's two widest swings (2.12 and 2.15 m over the line) were the only two that came in fast, at 11.7 and 12.7 m/s; slow ones swing much less. No corner shape here claims to mend that. Why traffic comes in fast is not traced yet.
 - **The corner lamp posts stand where a player swings wide.**
 
 ### The options, from the driver's seat
@@ -60,16 +61,17 @@ On Main, about to turn right onto the highway:
 | Turn right round in one go (13.2 m needed) | just | just | **anywhere** | at the junction only |
 | Overtake without using the other side | no | no | **yes** | yes |
 | Swing across to a business opposite | yes | yes | **yes** | no, the middle is in the way |
-| Traffic turns that go wrong if the steering is left as it is, of 16 | | 10 | **2** | 7, some onto the raised middle |
+| Traffic turns that go wrong if the steering is left as it is, of 16 | 12 | 12 | **8** | 12, some onto the raised middle |
+| ...and of those, the ones that reach where others wait | 12 | 10 | **2** | 7 |
 | Time to walk across the highway | 9 s | 9 s | **12 s** | 7 s to the middle, then again |
 
-The 16 are a car, a pickup, a Borg and a bus making each of four turns. "Wrong" is a tyre on a kerb, or more than 25 cm over the middle line once out of the junction; cutting across inside it is not counted. With the steering this design asks for, all 16 are clean in A, B and C.
+The 16 are a car, a pickup, a Borg and a bus making each of four turns. "Wrong" is a tyre on a kerb, or more than 25 cm over the middle line, counted from 7 m out for every option. The second row counts from where the corner's curve ends: that is further out in B and C, so part of their better score there is only a bigger crossing. With the steering this design asks for, none of the 16 reaches where others wait in A, B or C. Left turns still sweep over the middle inside the crossing, as they do on any road. **All of this is worked out, not driven: the long vehicles' turns must be checked in the running game before they count.**
 
 ### What I recommend: B
 
 - **It is the best to drive.** There is a lane to overtake in, open road in the middle to swing through, and nothing solid between you and the place across the street.
 - **It looks like what it is.** A wide road, a turning lane, lights on long arms and tall signs is an American highway strip.
-- **It forgives.** Traffic behaves almost as well in it with today's steering, so the road and the steering can be done one after the other.
+- **It forgives the most.** With today's steering half its turns still go wrong, but few reach the cars that wait. So the road can come first, and it will look sloppy until the steering follows.
 - **It fits.** Its pavement ends 14.05 m from the middle; the nearest building or sign is 20.3 m out.
 
 **What B costs.** It is not what the road manual would build here; C is. It departs from the drawing walaby signed off on 2026-12-14 (C). It is longer to walk across, with nowhere to stop half way. A wide road also makes the same speed feel slower, so the lamps, signs and trees close to the kerb matter. And it is the most work in the traffic code, if cars are to use the turning lane.
@@ -85,7 +87,7 @@ The 16 are a car, a pickup, a Borg and a bus making each of four turns. "Wrong" 
 | Map | the two roads' kind, and the lights | the same, and the highway's width | the same, and the highway's width |
 | Corner | 4.5 m, already in that look | 9 m | 9 m |
 | Blocks touched | none expected | the 4 at the corner | the 4 at the corner, and trees moved |
-| Traffic steering | needed | wanted, not needed first | needed first, or cars climb the middle |
+| Traffic steering | needed | needed, but can follow the road | needed first, or cars climb the middle |
 | Other code | none expected | lights on the far side; cars using the turning lane | lights on the far side, on a longer arm; cars crossing at the gaps |
 
 The whole strip is 18 blocks, done later a pair at a time. The steering is one job in the traffic script, for every junction in the game. It is the Mac's, and it is needed for the best look whichever is chosen. The block counts are read from the drawings, not tried in the game.
@@ -142,7 +144,7 @@ The whole strip is 18 blocks, done later a pair at a time. The steering is one j
 - What it looks like at night or in the rain.
 - Whether the wider road's pavement lies cleanly over the pavement each block already has.
 - How the road narrows from five lanes to two at each end until the next piece is built. Not designed.
-- The model has no tyre slip, and swings long vehicles less than the game does (0.7 m over the line for a Borg, where the game was measured at 2.1).
+- The model has no tyre slip, and swings long vehicles less than the game does (0.7 m over the line for a Borg, where the game was measured at 2.1, in 3 turns).
 - The manual for painted lines (part 3 of the traffic-sign manual) was not read.
 - What it costs to draw.
 - The steering is worked out on paper. The Mac's bench tried a plain arc and the bus did worse on it than today; here long vehicles come out wide toward the kerb first. That has not been tried in the game.

@@ -78556,6 +78556,7 @@ walaby named a designer for Oxgate and asked for it in pieces, with the engineer
 
 - Both roads are still down as `country` in the map. That is why the corner has no lights, no crossings and no right of way.
 - With today's steering, of 16 turns by a car, a pickup, a Borg and a bus, 10 go wrong in A, 2 in B and 7 in C, where some climb the raised middle by up to 1.8 m. With the steering the design asks for, none do.
+- **Corrected 2026-12-21 21:23**: those counts begin where each corner's curve ends, which is further out in B and C, so they flattered them. Counted from 7 m out for every option it is 12 today, 12 in A, 8 in B and 12 in C. B is still the best of them and still recommended, by less. "None" with the new steering means none reaches where others wait; left turns still sweep over the middle inside the crossing. The tool prints both counts now. The drawings say the bus's path is not yet checked in the game, and the page says that part of the long car's swing is speed (Codex).
 
 **Verified**
 
