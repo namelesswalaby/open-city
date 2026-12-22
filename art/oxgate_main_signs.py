@@ -399,7 +399,7 @@ def sign(m, x, foot, out, wide, style, face, text, sub, mark, tint, ghost, seed,
     z1, x0, x1, y0, y1 = out + deep, x - wide / 2, x + wide / 2, foot, foot + tall
     edge = m.flat(ZINC if shape == "box" else tint)
     line = top or [(0, 0), (1, 0)]
-    n = 0 if loose or lit not in ("lamps", "lamp") else 1 if lit == "lamp" and wide < 5 else 2 if wide < 6.4 else 3
+    n = 0 if lit not in ("lamps", "lamp") else 1 if wide < (5 if lit == "lamp" else 3.2) else 2 if wide < 6.4 else 4 if loose and wide > 10 else 3
     over = [((k + .5) / n, 0 if n > 1 and seed % 7 == 4 and k == seed % n else 1) for k in range(n)]        # each lamp: where, and whether its bulb is good
     dye = next(k for k, c in TINTS.items() if c == tint)
     hue = sg.NEON[dye]
@@ -410,9 +410,7 @@ def sign(m, x, foot, out, wide, style, face, text, sub, mark, tint, ghost, seed,
             return sg.through(X, Y, w, h, seed)
         if lit == "neon":
             return sg.neon(X, Y, w, h, hue, (.06, TALL - .06))
-        if n:
-            return sg.pool(X, Y, [(u * w, on) for u, on in over], h, max(.8, w / n * .40))
-        return (np.clip(.45 + .45 * Y / h, 0, .9) * np.ones_like(X))[..., None] * op.rgb(sg.WARM)       # a big building's own: lit along its top
+        return sg.pool(X, Y, [(u * w, on) for u, on in over], h, max(.8, w / n * .40))
     piece = page.ask(text + " sign", wide, tall + crest, 104 / max(1, big ** .8), lambda r: sg.panel(r, style, text, tint, sub, mark, face, ghost, body=TALL, seed=seed, top=[(u, h / big) for u, h in top] if shape == "ears" and top else None), 1 / big, None if lit == "dark" else night)
     high = tall + crest
     if shape == "box":                                               # its plastic face, and the metal round it
@@ -483,7 +481,7 @@ def signs(name, row, turned, where="", boards=(), ends=None):
         style, face, tint = BOARDS[text]
         high = strokes.fit(text, w, 0.4) * 6
         tall = max(.62, high * (1.55 if high > .5 else 1.9))
-        sign(m, x, y - tall / 2, z - .02, w + tall * .5, style, face, text.title() if style in ("box", "plain") else text, "", "", TINTS[tint], "", len(text), tall=tall, loose=True)
+        sign(m, x, y - tall / 2, z - .02, max(w + tall * .5, 5.44 if w == 5 else 0), style, face, text.title() if style in ("box", "plain") else text, "", "", TINTS[tint], "", len(text), tall=tall, loose=True)      # (5.44: over the whole of the office block's own board)
     panes_ = {}
 
     def pane(kind):
@@ -493,7 +491,7 @@ def signs(name, row, turned, where="", boards=(), ends=None):
             blind = {"half": .45, "down": .86}.get(kind, 0)
 
             def paint(r):
-                op.window(r, .13, .15, .13 + w, .15 + h, blinds=(blind,) if kind != "low" else (0, 0), frame=["#35564a", "#5a4634", "#4a5058"][op_seed % 3], trim="#cfc8b8", sash=kind != "low", runs=False, seed_x=len(kind))
+                op.window(r, .13, .15, .13 + w, .15 + h, blinds=(blind,) if kind != "low" else (0, 0), frame=["#35564a", "#5a4634", "#4a5058"][op_seed % 3], trim="#cfc8b8", sash=kind != "low", runs=False, seed_x=len(kind), lights=False)
                 r.shade(ramp_foot(r), "#5b4a40", .3)
             panes_[kind] = (page.ask({"open": "side window", "half": "side window, blind half down", "down": "side window, blind down", "low": "side window, low"}[kind], w + .26, h + .33, 62, paint, night=(lambda X, Y: ((X > .16) * (X < .10 + w) * (Y < .10 + h) * (Y > .18) * np.where(Y > .15 + h * (1 - blind), .85, .5))[..., None] * op.rgb("#ffd08a")) if blind else None), w, h)
         return panes_[kind]

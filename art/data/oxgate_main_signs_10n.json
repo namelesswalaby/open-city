@@ -1,16 +1,16 @@
 {
-  "bytes": 96492,
-  "triangles_drawn": 194,
+  "bytes": 105900,
+  "triangles_drawn": 254,
   "surfaces_drawn": 1,
   "triangles_solid": 0,
-  "vertices_drawn": 398,
+  "vertices_drawn": 518,
   "images": [
     {
       "size": [
         256,
         160
       ],
-      "png_bytes": 14996,
+      "png_bytes": 19267,
       "video_memory_rgba8_kb": 213,
       "video_memory_bc1_kb": 27
     },
@@ -19,7 +19,7 @@
         1024,
         640
       ],
-      "png_bytes": 62624,
+      "png_bytes": 62600,
       "video_memory_rgba8_kb": 3413,
       "video_memory_bc1_kb": 427
     }
