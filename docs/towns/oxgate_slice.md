@@ -33,7 +33,7 @@ Five lanes with a flush turning lane, lights hung over the road, Oxgate Motors a
 
 ![The parking lots from above](../../art/map/oxgate_slice_lots.png)
 
-Ten lots, 1,010 spaces, each entered from a side street. None is on Main and none faces the green, as he signed downtown. No open door is more than 202 m on foot at noon from a space a stranger may take, not counting the grocery's own lot or the county's, and every place that draws a crowd has its own.
+Ten lots, 1,010 spaces, each entered from a side street. None is on Main and none faces the green, as he signed downtown. No open door on Main is more than 202 m on foot at noon from a space a stranger may take, not counting the grocery's own lot or the county's. When a train is across Main it is 236 m, without crossing the rails. Every place that draws a crowd has its own.
 
 | Lot | Spaces | Accessible | Who parks there | |
 |---|---|---|---|---|
@@ -41,12 +41,12 @@ Ten lots, 1,010 spaces, each entered from a side street. None is on Main and non
 | Market | 92 | 4 | anyone; wedding guests at Mendez Hall | signed |
 | Fifth Street Building | 92 | 4 | half its tenants' by day, half anyone's; all anyone's after six | signed |
 | County | 92 | 4 | jurors, court staff, jail visitors; the church on Sundays | signed |
-| Arena | 320 | 8 | a game or a concert; empty otherwise | signed |
+| Arena | 320 | 8 | anyone; a game or a concert, empty otherwise | signed |
 | Mill Street | 84 | 4 | anyone; shift change at Beepis | signed, 8 m shorter |
 | Grocery | 29 | 2 | the grocery's customers | signed, 8 m shorter |
 | College Avenue | 25 | 1 | anyone; students, mostly. One row off the alley, behind the student houses | new |
 | Eighth Street | 92 | 4 | anyone; students, and their visitors | new |
-| Eleventh Street | 92 | 4 | the shops at the highway end | new |
+| Eleventh Street | 92 | 4 | anyone; the shops at the highway end | new |
 
 - **Apartments** have a row of 25 spaces each off the alley: 100 in all, for 84 apartments in four buildings. Two face Main; the other two are the flats he signed behind the strip. The big old houses have their carriage houses; the duplexes and fourplexes have spaces off the alley.
 - **By the highway**, the strip's own lots are in the game now.
@@ -130,7 +130,7 @@ The apartment buildings' stair halls are open; the homes above are shut. Mendez 
 
 The town stays up at 29 m and the river is 28 m below it. The park is cut out of the gorge's side: 80 m of flat ground by the water, 760 m long. Two roads run down to it, one each way from Main, so you can drive down one and up the other. A stair of 158 steps comes straight down beside the bridge. A lift goes from the bridge's pavement to the same place, for anyone who can't take the stair. There is a boat ramp, a river walk that steps round one of the bridge's piers, a bandshell and a picnic shelter. Two motorboats are tied to the dock, there to take. Lamps line the walk and the bridge, and 18 cars and 7 boat trailers can park on the landing. Water Street has a walk along the top with a rail, benches and the view.
 
-**Over the bridge** the road goes on to the farms, as it does now. Seven houses at the town's west edge stand today where Main's first two blocks go. They move across the river and stand along that road, with the town limit sign.
+**Over the bridge** the road goes on to the farms, as it does now. Seven houses at the town's west edge stand today where Main's first two blocks go. They move across the river and stand along that road, with the town limit sign, before the first block of Main is built.
 
 ## What has to be made
 
@@ -138,13 +138,13 @@ The town stays up at 29 m and the river is 28 m below it. The park is cut out of
 |---|---|---|---|
 | **A. The strip** | the road from Elm to Court with the look of item 787; the corner and its lights; Motors' and Gully's fronts and driveways (788); the side-street driveways; traffic's turns (782, 783) | PC the first, Macs the turns | 5 |
 | **B. Models** | five shop fronts, the two corners the other way round, the fourplex; the track with its gates, lights and bell; the engine and freight cars; the hot dog cart | PC | 12 |
-| **C. Main Street** | 15 blocks, both sides at once, from the highway to the river, each with the shops, homes or parking behind it; then the county building with the police station, the arena, and Old Main | PC | 18 |
+| **C. Main Street** | first, the seven houses in the way are moved to the west road, on the ground as it is now; then 15 blocks, both sides at once, from the highway to the river, each with the shops, homes or parking behind it; then the county building with the police station, the arena, and Old Main | PC | 19 |
 | **D. Inside** | hours for the new trades, meals anywhere, clothes and hair in a shop, a drink, the bank, the four new things, the office lobbies' boards and elevators; the bus's route | Macs | 11 |
-| **E. The river** | the gorge, the bridge, the park and its bank, the two roads, the stair and the ramp, the lift, the planting and buildings, boats; the seven houses moved over | PC, Macs the boats and the lift | 9 |
+| **E. The river** | the gorge, the bridge, the park and its bank, the two roads, the stair and the ramp, the lift, the planting and buildings, boats | PC, Macs the boats and the lift | 8 |
 | **F. The railroad** | the track from the map's south edge, and its two crossings; the freight train and its stop; cars and people waiting at the gates | PC the track, Macs the rest | 3 |
 | **G. The whole route** | driven and walked on a wet night, filmed, and put right | everyone | 1 |
 
-**59 commits.** A comes first. Then the first block of C, on its own, by the highway: its 16 fronts can all be built from models we have now (Codex found this). Its frame time is measured on a wet night and its picture shown before a second is started. After that B, C, D, E and F can run at once, since none touches another's files.
+**59 commits.** A comes first. Then the seven houses move. Then the first block of C, on its own, by the highway: its 16 fronts can all be built from models we have now (Codex found this). Its frame time is measured on a wet night and its picture shown before a second is started. After that B, C, D, E and F can run at once, since none touches another's files.
 
 Everything else on the street exists: the theatre, the ten-floor bank, Beepis's offices, the courthouse, the point building, the office block, the houses and apartments, the signal tower, the bandshell, the shelter and the boat ramp.
 

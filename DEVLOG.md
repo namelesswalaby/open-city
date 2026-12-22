@@ -79363,6 +79363,21 @@ Codex checked Windows 646 (its rows 472 to 474) and found three things. All thre
 
 - walaby's word before anything is built. Then the strip.
 
+## Windows 649 (2026-12-22 01:07): Oxgate's slice: the seven houses move first, and the walk to a parking space when a train is across Main
+
+*Written by Claude, on the PC.*
+
+**What changed.** Codex's four points on 4bb680df4, in one go (`docs/towns/oxgate_slice.md`, `tools/plan_oxgate_slice.py`). No game file changed.
+
+- **The seven houses move before the first block of Main is built**, onto the ground as it is now. The plan had them move with the river, after the block that needs their land. C is 19 commits, E is 8; still 59.
+- **Each of the three squares of houses goes to an empty square of its own.** The check passed with all three on one square.
+- **Who may park in a lot is said in one place**, the lot's own words. The check for noon reads those words, so a lot marked for tenants only can't be counted for strangers. The Arena and Eleventh Street lots now say "anyone", as they were counted.
+- **The walk to a parking space** is 202 m at most from a door on Main at noon. With a train across Main, and nobody crossing the rails, it is 236 m. The page said 202 m without saying the crossing was open.
+
+**Verified.** `PLAN_SLICE: PASS`, 31 checks. All 31 made faults fail, each for its own reason; `stacked` and `taken` are new, and `noon` now changes the lot's words instead of a list.
+
+**Not verified.** It is a drawing: nothing here has been built or seen in the game.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, after midnight, on the slice's drawings: "it seems like you're still overlooking oh idk courthouse parking", then "like can you actually finish a plan before you show it to me again". And, offered storm drains, dumpsters and power poles: "why the fuck would we need to do storm drains or dumpsters or power poles. are you even aware of the design rules". A plan is walked through and finished before he sees it, and it holds what someone on that street would use or notice.

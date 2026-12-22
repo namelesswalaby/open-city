@@ -6,7 +6,7 @@ and the park. A plan: nothing in the game reads it.
     python tools/plan_oxgate_slice.py            the numbers and the checks (PLAN_SLICE: PASS or FAIL)
     python tools/plan_oxgate_slice.py --draw     and art/map/oxgate_slice_strip.png, _main_1..4.png, _map.png, _lots.png, _back.png, _court.png and _river.png
     python tools/plan_oxgate_slice.py --list     every front as a table, for docs/towns/oxgate_slice_fronts.md
-    --break=fit | twin | door | dark | idle | steep | stair | name | homes | floors | bay | hydrant | pier | pilot | lots | rail | track | access | court | back | street | train | pads | seen | standing | slant | landing | noon | rows      made faults, each must FAIL
+    --break=fit | twin | door | dark | idle | steep | stair | name | homes | floors | bay | hydrant | pier | pilot | lots | rail | track | access | court | back | street | train | pads | seen | standing | slant | landing | noon | rows | stacked | taken      made faults, each must FAIL
 
 The fronts' widths are the kit's own models, so a row is built by standing them side by side. x east, z south, metres.
 """
@@ -116,6 +116,10 @@ NOW = {"oxgate_edge_w3": "two bungalows and a cottage", "oxgate_edge_w4": "the h
 WEST_BANK = [(-8600, 7900, "oxgate_edge_w3"), (-8700, 7900, "oxgate_edge_w4"), (-8600, 8000, "oxgate_edge_w5")]
 if BREAK == "standing":
     NOW.pop("oxgate_edge_w4")
+if BREAK == "stacked":                                      # all three put on one square (Codex, row 482: this passed)
+    WEST_BANK = [(-8600, 7900, q[2]) for q in WEST_BANK]
+if BREAK == "taken":                                        # one put on the hospital's square, which is built on
+    WEST_BANK[1] = (-6100, 7700, WEST_BANK[1][2])
 # The freight train: an engine and ten cars. It comes up from the south, stops at the signal tower's red light with its cars across Main,
 # waits for the line ahead to clear, and goes on to the station. (length, how long it stands, the front's place on the line by z)
 TRAIN = (18.0 + 10 * 15.0, 75, 7872.0 if BREAK != "train" else 8020.0)
@@ -276,16 +280,17 @@ def to_line(x, z, line):
 STALL, STALL_W, AISLE = 5.4, 2.7, 6.5
 LOTS = [(-7900, "n", -7939, -7861, "Second Street lot", "signed", "anyone; the theatre's crowd at night"),
         (-7900, "s", -7939, -7861, "Market lot", "signed", "anyone; wedding guests at Mendez Hall"),
-        (-7600, "n", -7639, -7561, "Fifth Street Building lot", "signed", "half its tenants' by day, half anyone's; all anyone's after six"),
+        (-7600, "n", -7639, -7561, "Fifth Street Building lot", "signed", ("tenants only" if BREAK == "noon" else "half its tenants' by day, half anyone's; all anyone's after six")),
         (-7400, "n", -7439, -7359, "Mill Street lot", "signed", "anyone; shift change"),
         (-7400, "s", -7439, -7394, "Grocery lot", "signed", "the grocery's customers"),
         (-7100, "r", -7136, -7064, "College Avenue lot", "new", "anyone; students, mostly"),
         (-6900, "s", -6939, -6861, "Eighth Street lot", "new", "anyone; students, and their visitors"),
-        (-6700, "s", -6739, -6661, "Eleventh Street lot", "new", "the shops at the highway end")]
-LOTS.append((-7300, "a", -7385, -7261, "Arena lot", "signed", "a game or a concert; empty otherwise"))         # "a": two such lots end to end, south of the arena
+        (-6700, "s", -6739, -6661, "Eleventh Street lot", "new", "anyone; the shops at the highway end")]
+LOTS.append((-7300, "a", -7385, -7261, "Arena lot", "signed", "anyone; a game or a concert, empty otherwise"))         # "a": two such lots end to end, south of the arena
 LOTS.append((-7600, "w", -7639, -7561, "County lot", "signed", "jurors, court staff and jail visitors; the church on Sundays"))     # "w": the back half on Walnut, behind the county building and jail
 # Lots a stranger can't use at noon: a check that counted them would send people to a space they may not have (Codex, row 472).
-CLOSED = ["Grocery lot", "County lot"] + (["Fifth Street Building lot"] if BREAK == "noon" else [])
+# Who may park is said once, in the lot's own words above: a lot whose words do not say "anyone" is not a stranger's (Codex, row 482).
+CLOSED = [q[4] for q in LOTS if "anyone" not in q[6]]
 if BREAK == "court":
     LOTS.pop()
 if BREAK == "lots":
@@ -321,10 +326,13 @@ def lots():
     return out
 
 
-def noon(rows, park):
-    """The longest walk at noon from an open front to a space a stranger may take: (metres, name)."""
+def noon(rows, park, train_across=False):
+    """The longest walk at noon from an open front on Main to a space a stranger may take: (metres, name). With a train
+    across Main, only to lots on the front's own side of the rails."""
     free = [q for q in park if q["name"] not in CLOSED]
-    return max((walk(f, free), f["name"]) for f in rows if f["kind"] not in "FS" and f["trade"] and f["name"])
+    rail = rail_x(MAIN)
+    return max((walk(f, [q for q in free if not train_across or (q["mid"] < rail) == (door(f) < rail)]), f["name"])
+               for f in rows if f["kind"] not in "FS" and f["trade"] and f["name"])
 
 
 def rows_off_alley():
@@ -610,8 +618,13 @@ def main():
     missing = [q[0] for q in SEEN if not (tris(q[1])[0] or os.path.isfile(os.path.join(ROOT, "mods", "base", q[1])))]
     ok("what is seen from Main is a model we have", not missing, ", ".join(q[0] for q in SEEN) if not missing else "no model: " + ", ".join(missing))
     under = [c["block"][5:] for c in MAP["cells"] if -8050 < c["at"][0] * 100 < -6550 and c["at"][1] in (79, 80) and "block" in c]
-    ok("everything built there today has somewhere to go", sorted(under) == sorted(NOW) and {q[2] for q in WEST_BANK} >= set(under) and all(abs(land.at(x, z) - land.at(-8550, MAIN)) < 1.5 for x, z, _ in WEST_BANK),
-       "%d squares of houses move to the west bank" % len(under) if sorted(under) == sorted(NOW) else "nothing said of %s" % (set(under) - set(NOW)))
+    spots = [(x // 100, z // 100) for x, z, _ in WEST_BANK]
+    stacked = len(set(spots)) < len(spots)
+    g_ = MAP["grid"]
+    listed = {tuple(c["at"]) for c in MAP["cells"]} | {(g_["origin"][0] + i, g_["origin"][1] + j) for j, row_ in enumerate(g_["rows"]) for i, ch in enumerate(row_) if ch != "."}
+    full = [q for q in spots if q in listed]
+    ok("everything built there today has somewhere to go", sorted(under) == sorted(NOW) and sorted(q[2] for q in WEST_BANK) == sorted(under) and not stacked and not full and all(abs(land.at(x, z) - land.at(-8550, MAIN)) < 1.5 for x, z, _ in WEST_BANK),
+       "two on one square" if stacked else "already built on: %s" % full if full else "%d squares of houses move to the west bank, each to an empty square of its own" % len(under) if sorted(under) == sorted(NOW) else "nothing said of %s" % (set(under) - set(NOW)))
     crowd = busy(park)
     slow = max(crowd, key=lambda q: q[2])
     slant = slanted()
@@ -629,7 +642,9 @@ def main():
     bare = [q for q in flats if q not in [(r_["mid"], r_["side"]) for r_ in off if r_["homes"]]]
     ok("a space for every apartment", not bare and all(q["n"] >= q["homes"] for q in off), "%d homes in %d apartment buildings, %d spaces in their rows" % (sum(q["homes"] for q in off), len(off), sum(q["n"] for q in off)) if not bare else "no row for %s" % bare)
     far = noon(rows, park)
-    ok("at noon, a space a stranger may take within 250 m", far[0] <= 210, "furthest %.0f m, %s; the grocery's and the county's own lots not counted" % far)
+    ok("at noon, a space a stranger may take within 250 m", far[0] <= 210, "furthest %.0f m, %s; not counted: %s" % (far + (", ".join(CLOSED),)))
+    shut = noon(rows, park, True)
+    ok("and with a train across Main, within 250 m", shut[0] <= 250, "furthest %.0f m, %s, on its own side of the rails" % shut)
     ok("the road down is no steeper than the Branches'", GRADE <= 0.096, "%.1f in 100, %.0f m long each way, for a climb of %.1f m" % (GRADE * 100, r["road"], r["climb"]))
     ok("both roads down fit beside the park", 30 + r["road"] < min(MAIN - P.PARK[1], P.PARK[3] - MAIN), "they reach Water Street at z %.0f and %.0f" % (MAIN - 30 - r["road"], MAIN + 30 + r["road"]))
     ok("the stair has a landing every 12 ft", r["climb"] / r["flights"] <= FLIGHT + .01 and r["rest"] >= 1.22, "%d steps in %d flights, landings %.1f m" % (r["steps"], r["flights"], r["rest"]))
