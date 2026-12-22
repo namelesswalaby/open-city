@@ -9,7 +9,7 @@ extends Node
 ## What it does. In the game itself (core/main.tscn, the region map, clear weather, 13:00, no police and nobody on
 ## foot), one Borg 220 is put in ambient's traffic on Main (row_5_1) 120 m west of the junction at (-6450, 7950),
 ## heading east in its lane, and the same from 120 m east heading west (the recording's arm), at its cruising
-## speed, and its route is held to the highway (col_-4_2): a right turn, then a left. Every other car is taken out of the traffic, so nothing ahead brakes it. The same approach is driven
+## speed, and its route is held to the highway (oxgate_strip): a right turn, then a left. Every other car is taken out of the traffic, so nothing ahead brakes it. The same approach is driven
 ## fast (the road's 20 m/s) and slow (a driver at 0.4 of it, 8 m/s). Every physics step from 120 m out it logs the
 ## distance to the junction's middle along the road, the speed, the plan's want (ambient.gd line 1407 worked out
 ## again from the car's own numbers), the want the car acted on (read back from its throttle or brake, where neither
@@ -35,6 +35,7 @@ const RUN_SECS := 45.0        # a run that has not passed the junction by then s
 const JUNCTION := Vector2(-6450.0, 7950.0)
 const MAIN := "row_5_1"
 const HIGHWAY := "oxgate_strip"      # (the four-lane strip, Elm to Court: tools/make_region.py HIGHWAY_STRIP; it was col_-4_2, two lanes)
+const HIGHWAY_SOUTH := "col_-4_2_south"     # ...and the road it runs on into at Court Street, 100 m south of Main: the south arm's first 20 m are on it
 const KIND := "base:borg_220"
 
 var main: Node
@@ -89,10 +90,10 @@ func _run() -> void:
 	ambient = Hooks.get_node("base_ambient")
 	var ways := {}
 	for w: Dictionary in city.ways.list:
-		if w["name"] in [MAIN, HIGHWAY]:
+		if w["name"] in [MAIN, HIGHWAY, HIGHWAY_SOUTH]:
 			ways[w["name"]] = w
-	if ways.size() != 2:
-		print("TURN_BRAKE: FAIL (the map has not both %s and %s)" % [MAIN, HIGHWAY])
+	if ways.size() != 3:
+		print("TURN_BRAKE: FAIL (the map has not all of %s, %s and %s)" % [MAIN, HIGHWAY, HIGHWAY_SOUTH])
 		_quit(2)
 		return
 	var mi := _key_near(ways[MAIN], JUNCTION)
@@ -102,7 +103,13 @@ func _run() -> void:
 		_quit(2)
 		return
 	var mk: Array = ways[MAIN]["keys"]
-	var hk: Array = ways[HIGHWAY]["keys"]
+	var hk: Array = ways[HIGHWAY]["keys"].duplicate()
+	var sk: Array = ways[HIGHWAY_SOUTH]["keys"]
+	if sk.size() < 2 or sk[0] != hk[hk.size() - 1]:
+		print("TURN_BRAKE: FAIL (%s does not run on into %s)" % [HIGHWAY, HIGHWAY_SOUTH])
+		_quit(2)
+		return
+	hk.append_array(sk.slice(1))
 	var j: Vector2i = mk[mi]
 	# All four arms, Main's and the highway's (the item: "vehicles approaching Main and the highway"): which keys a car
 	# is on 120 m out, and which arm of the other road is its right and its left.

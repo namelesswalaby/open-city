@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Oxgate's highway from Elm Street to Court Street, as the map holds it (docs/towns/oxgate_slice.md, piece A).
 
-    python tools/check_oxgate_strip_road.py [--break=gap|narrow|raised|dark|low|sign|name|shift|double|slab|pad|forecourt|built|river|river_near|pond]
+    python tools/check_oxgate_strip_road.py [--break=gap|narrow|raised|dark|low|sign|name|shift|double|slab|pad|forecourt|built|river|river_near|pond|cafe|twice|swap]
 
 Reads mods/base/maps/region.json, mods/base/ways/ways_look.json and the pads' block scenes; changes nothing. The road
 must be the one item 787 proved (tools/highway_strip_look.gd), through the middle of all four crossings, joined to the
@@ -18,17 +18,16 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import make_oxgate_crossroads as M                          # noqa: E402  (what is drawn on each pad, and where)
 import region_oxgate_strip as R                             # noqa: E402  (the drawing's forecourts, and segment distances)
 
 ROOT = os.path.normpath(os.path.join(HERE, ".."))
 X, ELM, UNIVERSITY, MAIN, COURT = -6450.0, 7750.0, 7850.0, 7950.0, 8050.0
-PADS = {"oxgate_strip_%d%s" % (n, side) for n in (3, 4, 5) for side in "we"}      # the six that front Elm to Court
+PADS = {M.block_name(row, side): (tuple(M.square(row, side)), row, side) for row in (7750, 7850, 7950) for side in ("west", "east")}   # the six that front Elm to Court, and their squares
 RESERVE = 20.0                      # the drawing's reserve each side of the middle: the pads were set out from it
 LEAST_FORECOURT, OFF_WATER = 3.0, 10.0                      # item 776's
 LANES, LANE, TURN = 4, 3.5, 4.3
 OUTER = 14.05                       # the middle line to the walk's back (item 787)
-SIGN_HALF = 3.0                     # a pylon's half width, measured generously (tools/oxgate_pylons: under 6 m wide)
-FRONT_CLEAR = 4.0                   # an outparcel's front at least this far behind its own origin's half depth and the walk
 CELL = 100.0
 
 
@@ -43,6 +42,20 @@ def nodes(name):
     for m in re.finditer(r'\[node name="([^"]+)" parent="Buildings"[^\]]*\]\s*\ntransform = Transform3D\(([^)]*)\)', text):
         v = [float(q) for q in m[2].split(",")]
         out.append((m[1], v[9], v[11]))
+    return out
+
+
+def drawn(row, side):
+    """What the drawing puts on a pad: name -> (how far its origin stands from the strip's middle, and its front)."""
+    mid = M.square(row, side)[0] * CELL
+    m, c = (1 if side == "west" else -1), M.center(row, side)
+    if c is None:
+        (name, _, x, _, _), front, _ = M.plan(row, side)
+        out = {name.title().replace(" ", ""): (abs(mid + x - X), abs(mid + front - X))}
+    else:
+        out = {b[0]: (abs(mid + b[2] - X), min(abs(mid + q - X) for q in b[6])) for b in c[0]}
+    x = M.pylon_at(row, side)[0]
+    out["Sign"] = (abs(mid + x - X), abs(mid + x + m * M.PYLON_W / 2 - X))
     return out
 
 
@@ -63,6 +76,9 @@ def along(a, b):
 def main():
     brk = ([a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--break=")] or [None])[0]
     m, looks = load("mods", "base", "maps", "region.json"), load("mods", "base", "ways", "ways_look.json")
+    if brk == "twice":                                      # a second way of the strip's name (Codex, row 491)
+        m["ways"].insert(0, dict(next(w for w in m["ways"] if w["name"] == "oxgate_strip"), run=[[0.0, 0.0], [100.0, 0.0]]))
+    named = [w["name"] for w in m["ways"]]
     ways = {w["name"]: w for w in m["ways"]}
     lights = m["traffic_lights"]
     fails = []
@@ -72,6 +88,8 @@ def main():
         if not ok:
             fails.append(what)
 
+    twice = sorted({n for n in named if named.count(n) > 1})
+    check("every way has a name of its own", not twice, ", ".join(twice) or "%d ways" % len(named))
     strip, north, south = ways.get("oxgate_strip"), ways.get("col_-4_2"), ways.get("col_-4_2_south")
     if brk == "name":
         strip = None
@@ -126,35 +144,45 @@ def main():
     check("on mast arms over the lanes", bool(mast) and "mast" in mast[0]["model"])
 
     # The strip's own pads: which blocks stand on it is read from the map.
-    seen, near, there, nearest = 0, [], set(), {}
+    if brk == "swap":                                       # Motors' pad and University Plaza's changed over (row 491)
+        for c in m["cells"]:
+            c["block"] = {"base:oxgate_strip_3w": "base:oxgate_strip_4w", "base:oxgate_strip_4w": "base:oxgate_strip_3w"}.get(c["block"], c["block"])
+    seen, near, there, ahead = 0, [], {}, []
     for c in m["cells"]:
         i, j = c["at"]
         if abs(abs(i * CELL - X) - CELL / 2) > 1 or not ELM < j * CELL < COURT:
             continue
         block = c["block"].split(":")[1]
-        there.add(block)
+        there.setdefault(block, []).append((i, j))
+        plan = drawn(*PADS[block][1:]) if block in PADS else {}
         for name, x, z in nodes(block):
             seen += 1
-            if brk == "built" and name == "OutBank":        # one bank put 14 m nearer the road than it is drawn
-                x += 14.0 if i * CELL < X else -14.0
             if brk == "sign" and name == "Sign":
                 x *= 1.35
+            if brk == "built" and name == "OutBank":        # a bank put 14 m nearer the road than it is drawn
+                x += 14.0 if i * CELL < X else -14.0
+            if brk == "cafe" and block.endswith("3e") and name.startswith("OutFastFood"):     # Gully's 10 m nearer (row 491)
+                x -= 10.0
             off = abs(i * CELL + x - X)
-            if not name.startswith("Sign"):
-                nearest[block] = min(nearest.get(block, 1e9), off)
-            if off - SIGN_HALF < OUTER + (0 if name.startswith("Sign") else FRONT_CLEAR):
-                near.append("%s %s, %.1f m from the middle" % (c["block"], name, off))
+            of = max((n for n in plan if name.startswith(n)), key=len, default=None)
+            if of is None:
+                ahead.append("%s %s is on no drawing" % (block, name))
+                continue
+            front = off - (plan[of][0] - plan[of][1])       # as built: its origin, less the drawn way from origin to front
+            if front < OUTER:
+                near.append("%s %s, its front %.1f m from the middle" % (block, name, front))
+            if front < plan[of][1] - 0.05:
+                ahead.append("%s %s, its front %.1f m from the middle, drawn at %.1f" % (block, name, front, plan[of][1]))
     check("no building or sign of its pads on the verge or the walk", seen > 0 and not near, "; ".join(near) or "%d things looked at" % seen)
-    check("all six pads front it", there == PADS, "missing %s" % sorted(PADS - there) if PADS - there else "%d" % len(there))
+    wrong = ["%s at %s, not %s" % (n, there.get(n, "no square"), PADS[n][0]) for n in PADS if there.get(n) != [PADS[n][0]]] + sorted(set(there) - set(PADS))
+    check("all six pads front it, each on its own square", not wrong, "; ".join(wrong) or "%d" % len(there))
     edge = 11.0 if brk == "forecourt" else RESERVE          # (measured from the lots' edge, not the reserve: 9 m deeper)
     fore = [f for f in R.forecourts(X - edge, X + edge) if f["block"] in PADS]
     off_line = ["%s %.1f m, drawn %.1f" % (f["block"], f["forecourt"], f["want"]) for f in fore
                 if abs(f["forecourt"] - f["want"]) > 0.05 or f["forecourt"] < LEAST_FORECOURT]
     check("their forecourts are the drawing's, 3 m or more behind the reserve", len(fore) == len(PADS) and not off_line and outer <= RESERVE,
           "; ".join(off_line) or "least %.1f m; the walk's back is %.2f m inside the reserve" % (min(f["forecourt"] for f in fore), RESERVE - outer))
-    ahead = ["%s, %.1f m from the middle, its front drawn at %.1f" % (f["block"], nearest.get(f["block"], 0), abs(f["front"] - X)) for f in fore
-             if nearest.get(f["block"], 0) < abs(f["front"] - X)]
-    check("no building as built stands ahead of its drawn front", not ahead, "; ".join(ahead))
+    check("no building or sign as built stands ahead of its drawn front", not ahead, "; ".join(ahead))
     paved, wet = half + look.get("shoulder", 0), []
     legs = list(zip([p[:2] for p in run], [p[:2] for p in run[1:]]))
     for r_ in m["rivers"] + m["canals"]:
