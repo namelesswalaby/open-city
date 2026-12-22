@@ -1,53 +1,50 @@
 {
-  "model": "oxgate_country_split_level",
-  "file": "mods/base/models/oxgate_country_split_level.glb",
-  "bytes": 832480,
-  "blender": "5.3.0",
-  "built": "2026-12-22",
-  "build_seconds": 0.31,
-  "triangles": 5488,
-  "size_m": [
-    14.385,
-    15.834,
-    7.28
-  ],
-  "roles": [
-    "glass",
-    "painted"
-  ],
-  "notes": "Oxgate country split-level: 1972, for Levee Lane and Alder Lane. West half 6.2 x 8.9 m on two floors, garage (opening 4.4 x 2.2 m) and den below, three bedrooms and a bathroom above, hanging out 0.5 m at the front; east half 7.0 x 7.4 m on one floor between them, sitting room and kitchen; a deck behind. Floors at 0.08, 1.2 and 2.75, all walkable by two real flights. The outside is painted in one image. Road to +z; zero on the ground under the wall between the halves.",
-  "markers": [],
-  "parts": [
+  "bytes": 583396,
+  "triangles_drawn": 3058,
+  "surfaces_drawn": 3,
+  "triangles_solid": 1504,
+  "vertices_drawn": 6154,
+  "images": [
     {
-      "name": "oxgate_country_split_level",
-      "hangs_from": null,
-      "joint_m": [
-        0,
-        0,
-        0
+      "size": [
+        1024,
+        1024
       ],
-      "lean_deg": 0.0,
-      "triangles": 3408,
-      "roles": [
-        "painted",
-        "glass"
-      ]
-    },
-    {
-      "name": "solid-colonly",
-      "hangs_from": null,
-      "joint_m": [
-        0,
-        0,
-        0
-      ],
-      "lean_deg": 0.0,
-      "triangles": 2080,
-      "roles": [
-        "painted"
-      ]
+      "png_bytes": 233371,
+      "video_memory_rgba8_kb": 5461,
+      "video_memory_bc1_kb": 683
     }
   ],
-  "image_px": 1024,
-  "surfaces": 2
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ],
+    "wall": [
+      0.275,
+      0.283,
+      0.117
+    ]
+  },
+  "model": "oxgate_country_split_level",
+  "file": "mods/base/models/oxgate_country_split_level.glb",
+  "blender": "5.3.0",
+  "notes": "Oxgate country split-level: 1972, for Levee Lane and Alder Lane. West half 6.2 x 8.9 m on two floors, garage (opening 4.4 x 2.2 m) and den below, three bedrooms and a bathroom above, hanging out 0.5 m at the front; east half 7.0 x 7.4 m on one floor between them, sitting room and kitchen; a deck behind. Floors at 0.08, 1.2 and 2.75, all walkable by two real flights. The outside is painted in one image. Road to +z; zero on the ground under the wall between the halves.",
+  "triangles_outside": 1806,
+  "triangles_inside": 1252,
+  "surfaces_outside": 2,
+  "tinted": "siding",
+  "size_m": [
+    14.385,
+    15.564,
+    7.28
+  ],
+  "built": "2026-12-22"
 }

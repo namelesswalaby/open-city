@@ -16,12 +16,12 @@ import os
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "lib"))
-from oc_painted import Painted, door, win
+from oc_painter_homes import PaintedHome, door, win
 
-h = Painted("oxgate_country_split_level", {
+h = PaintedHome("oxgate_country_split_level", {
     "siding": "#8f9160", "brick": "#a87f60", "roof": "#574d46", "trim": "#e8e2cf", "door": "#c4602c", "plaster": "#ddd2b2", "wood": "#7a5636",
-    "floor": "#b59a5f", "carpet": "#8a5a2c", "lino": "#b9b093", "stone": "#a09b90",
-}, {"siding": ("battens", 0.3), "brick": "brick", "roof": "shingle", "floor": "boards", "lino": "tiles"}, seed=1972)
+    "floor": "#b59a5f", "carpet": "#8a5a2c", "lino": "#b9b093", "stone": "#a09b90", "sofa": "#7a6a3c", "rug": "#a8602c", "blanket": "#7c8a4a", "cabinet": "#7a4e2a",
+}, {"siding": ("battens", 0.3), "stone": "concrete", "plaster": ("room", "panel")}, tint="siding", seed=1972, size=1024, far_tint=False)
 LO, FY, UP = 0.08, 1.2, 2.75                                    # the three floors
 W, X, E = -6.6, -0.4, 6.6                                       # the west wall, the wall between the halves, the east wall
 N, S, SU = -5.0, 3.9, 4.4                                       # the west half; upstairs hangs out to SU
@@ -39,6 +39,7 @@ h.b(-2.9, X, UP - 0.25, UP, A2, SU - 0.01, "plaster")
 h.b(-2.9, X, UP - 0.25, UP, N + 0.01, A0, "plaster")
 h.floor(W + T, -2.9, N + T, SU - T, UP, way="z")
 h.floor(-2.9, X, A2, SU - T, UP, way="z")
+h.floor(-2.9, X, N + T, A0 - 0.12, UP, way="z")
 h.floor(X, E - T, -0.35, ES - T, FY)
 h.floor(X, 1.6, EN + T, -0.35, FY)
 h.floor(1.6, E - T, EN + T, -0.35, FY, "lino")
@@ -64,8 +65,8 @@ PX, PY = -3.1, CU + 1.35                                        # its ridge runs
 kl, kr = (PY - CU) / (PX - W), (PY - CU) / (X - PX)
 h.roof("z", N - 0.4, SU + 0.55, [(W - 0.55, CU - 0.55 * kl + 0.08), (PX, PY + 0.08), (X + 0.5, CU - 0.5 * kr + 0.08)], marks=[(0, -2.0, -1.4, 1.2, 1.8, "stone")])
 for z, o in ((SU - T / 2, 1), (N + T / 2, -1)):                 # a louvre painted in each gable
-    h.gable_end("x", z, o, [(W, CU), (X, CU), (PX, PY - 0.09)], "siding", thick=T,
-                marks=[(PX - 0.45, PX + 0.45, CU + 0.35, CU + 0.9, "trim")] + [(PX - 0.38, PX + 0.38, CU + 0.42 + i * 0.12, CU + 0.47 + i * 0.12, "dark", 0.7) for i in range(4)])
+    h.gable_end("x", z, o, [(W, CU), (X, CU), (PX, PY - 0.09)], "siding", thick=T)
+    h.vent("x", PX - 0.45, PX + 0.45, CU + 0.35, CU + 0.9, z + o * T / 2, o)
 h.b(W + T, X - T, CU, CU + 0.12, N + T, SU - T, "plaster")
 
 # ---- the east half --------------------------------------------------------------------------------------------------------------------------------
@@ -128,7 +129,7 @@ h.inner("x", A2 - 0.03, -2.9, X - T, **u)
 h.sofa(2.7, 0.35, "S", 2.0)
 h.sofa(1.75, 2.3, "E", 0.9)
 h.b(E - T - 0.12, E - T, FY, CM, 0.35, 2.15, "stone")
-h.line("z", 0.8, 1.7, FY + 0.35, FY + 1.05, E - T - 0.12, -1, "dark")
+h.hearth_on("z", 0.7, 1.8, FY + 0.33, FY + 1.15, E - T - 0.12, -1)
 h.b(E - T - 0.55, E - T - 0.12, FY, FY + 0.33, 0.35, 2.15, "stone")
 h.b(5.0, 5.9, FY, FY + 0.75, 2.45, 2.95, "wood")
 h.counter(E - T - 0.33, -2.35, "W", 3.2, sink=0.35, stove=-0.6, upper=((-1.2, 0.8),))
@@ -156,6 +157,9 @@ h.line("x", -4.02, -3.58, C + 0.14, C + 0.46, SU + 0.09, 1, "door")
 for a, c in (((-4.03, 0.12), (-4.03, 0.5)), ((-3.57, 0.12), (-3.57, 0.5)), ((-4.05, 0.5), (-3.55, 0.5))):
     h.stick((a[0], C + 0.12, SU + a[1]), (c[0], C + 0.12, SU + c[1]), 0.05, 0.05, "door")
 h.sheet("x", S, S + 0.7, [(-6.0, -0.3), (-1.5, -0.3), (-1.5, LO - 0.02), (-6.0, LO - 0.02)], "stone", solid=True)
+
+h.rug(1.8, 3.8, 0.9, 2.4)
+h.eyes = [(9.0, 1.7, 14.0, -0.5, 2.6, 1.0), (-11.0, 1.7, -12.0, 0.0, 2.6, -1.0), (0.4, 2.8, 2.6, 5.6, 1.8, 0.2), (2.0, 2.8, -0.7, 5.8, 1.7, -3.2), (-1.0, 1.7, -2.2, -5.6, 0.8, -4.4), (-4.2, 1.7, 3.0, -3.4, 1.0, -1.6), (-4.5, 4.3, -1.8, -5.6, 3.4, -4.6), (-0.7, 2.8, -2.4, -4.0, 3.2, -2.4)]
 
 h.done(
     "Oxgate country split-level: 1972, for Levee Lane and Alder Lane. West half 6.2 x 8.9 m on two floors, garage (opening 4.4 x 2.2 m) and den below, three bedrooms "
