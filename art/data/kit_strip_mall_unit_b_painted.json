@@ -1,0 +1,35 @@
+{
+  "bytes": 131192,
+  "triangles_drawn": 192,
+  "surfaces_drawn": 2,
+  "triangles_solid": 336,
+  "vertices_drawn": 384,
+  "images": [
+    {
+      "size": [
+        512,
+        832
+      ],
+      "png_bytes": 93391,
+      "video_memory_rgba8_kb": 2219,
+      "video_memory_bc1_kb": 277
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "kit_strip_mall_unit_b_painted",
+  "file": "mods/base/models/kit_strip_mall_unit_b_painted.glb",
+  "blender": "5.3.0",
+  "notes": "A strip mall's shop, painted, one of four that stand side by side in any order: 6.00 m wide with nothing past it. One surface outside, its room 1 in a part of its own (`inside`), one image painted by its script. The sign band is blank. 11 m deep. Same solid as kit_strip_mall_unit."
+}

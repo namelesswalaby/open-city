@@ -91,7 +91,7 @@ def lit_of(p, sheet, glass):
     """What lights at night in the image: the windows, then the round lamp on the shop's ceiling; and the room's pieces."""
     windows, rooms = list(sheet.lit_glass if glass else sheet.lit), []
     if "lamps" in p:
-        x0, y0, x1, y1 = p["lamps"].uv(0.86, 0.86, 1.54, 1.54)
+        x0, y0, x1, y1 = p["lamps"].uv(*getattr(p["lamps"], "lamp", (0.86, 0.86, 1.54, 1.54)))
         windows.append([int(x0), int(y1), math.ceil(x1), math.ceil(y0)])
         for q in p.values():
             q.uv()
@@ -2253,11 +2253,11 @@ def plug(solid, x0, x1, y0, y1, z0, z1):
 NOW_GLASS = False                                            # what the next Front is
 
 
-def build_set(base, depths, paint, shape, wall, wall_names, high, para, notes, strength=0.58, far=None, tail="", mirror=False, west=False, block=None, own=None, plugs=()):
+def build_set(base, depths, paint, shape, wall, wall_names, high, para, notes, strength=0.58, far=None, tail="", mirror=False, west=False, block=None, own=None, plugs=(), usual=30):
     """Everything one front is: for each depth the shop and its far version, painted and see-through (KINDS).
     west: the old model has its side street on the west already: the shape is made the first way round and turned over, the
     solid is left as it is. block: (x0, x1, y0, y1, thick), a doorway in the back wall that is shut, in the solid too.
-    own: the image's name, where one depth has a painting of its own. plugs: boxes added to the solid (plug())."""
+    own: the image's name, where one depth has a painting of its own. usual: the depth that is not in the name. plugs: boxes added to the solid (plug())."""
     global NOW_GLASS
     name0 = own or base + tail + "_painted"
     png = os.path.join(ART, "data", name0 + "_sheet.png")
@@ -2273,7 +2273,7 @@ def build_set(base, depths, paint, shape, wall, wall_names, high, para, notes, s
             clean()
             old = importlib.import_module(base)
             old.WZ, old.N, old.S = float(deep), -deep / 2.0, deep / 2.0
-            name = "%s%s%s_painted%s" % (base, tail, "" if deep == 30 else "_%d" % deep, "_glass" if glass else "")
+            name = "%s%s%s_painted%s" % (base, tail, "" if deep == usual else "_%d" % deep, "_glass" if glass else "")
             solid = borrow_solid(old, name)
             if mirror and not west:
                 import mathutils
