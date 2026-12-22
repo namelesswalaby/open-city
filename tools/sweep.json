@@ -12,7 +12,7 @@
     {"name": "titlerefused", "args": ["--host", "--world-folder=title727", "--title=refused"], "pass": "^TITLE: PASS", "exit0": true, "secs": 120, "break": ["--title-break=refused"]},
     {"name": "titlekept", "args": ["--host", "--world-folder=title688", "--title=kept"], "pass": "^TITLE: PASS", "exit0": true, "secs": 120, "break": ["--title-break=kept"]},
     {"name": "orbit", "args": ["--title=orbit", "--map=base:region"], "pass": "^TITLE: PASS", "exit0": true, "secs": 120, "break": ["--title-break=orbit"]},
-    {"name": "desktop", "args": ["--title=desktop"], "pass": "^TITLE: PASS", "exit0": true, "secs": 120, "break": ["--title-break"]},
+    {"name": "desktop", "args": ["--title=desktop"], "pass": "^TITLE: PASS", "exit0": true, "secs": 120, "break": ["--title-break=dial"]},
     {"name": "twocopy", "cmd": ["pwsh", "-NoProfile", "-File", "tools/test.ps1", "-Godot", "{godot}", "-Port", "{port}"], "pass": "^RESULT: PASS", "secs": 420, "weight": 2, "alone": true},
 
     {"name": "flight", "godot": ["--fixed-fps", "60"], "args": ["--host", "--flight"], "pass": "^FLIGHT: PASS", "break": ["--rule=base:vehicle_power=0.2", "--keep-perimeter"]},

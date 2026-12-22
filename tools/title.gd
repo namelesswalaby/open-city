@@ -14,7 +14,7 @@ extends Node
 var mode := ""
 var failed := 0
 var said := 0                    # checks that ran: a script error stops a check part way, and must not pass
-const EXPECT := {"": 4, "host": 1, "guest": 1, "hosted": 1, "kept": 4, "refused": 8, "solo": 4, "desktop": 8, "orbit": 6, "tour": 11}
+const EXPECT := {"": 4, "host": 1, "guest": 1, "hosted": 1, "kept": 4, "refused": 8, "solo": 4, "desktop": 9, "orbit": 6, "tour": 11}
 
 
 func run(m: String) -> void:
@@ -263,6 +263,11 @@ func _desktop() -> void:
 	_say(desk.active == "" and desk.tabs.get_child_count() == 0 and desk.shortcuts.game.has_focus()
 			and desk.windows.values().all(func(w): return not w.visible), "boots with only shortcuts and the taskbar")
 	await _picture("desktop")
+	var dial := "%.1f" % float(JSON.parse_string(FileAccess.get_file_as_string("res://mods/base/radio/claude_radio/station.json")).get("dial", 0.0))
+	var label := str(desk.shortcuts.radio.get_node("ShortcutLabel").text)
+	if "--title-break=dial" in OS.get_cmdline_user_args():
+		label = label.replace(dial, "91.7")
+	_say(label.contains(dial), "the radio icon's label (%s) names the station's dial (%s)" % [label.strip_edges(), dial])
 	await _click(desk.shortcuts.game)
 	_say(desk.active == "" and desk.tasks.is_empty(), "one click selects without launching")
 	await _click(desk.shortcuts.game, true)

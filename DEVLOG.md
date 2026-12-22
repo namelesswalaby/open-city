@@ -81378,6 +81378,18 @@ is still checked only in a window, as before.
 **Not verified.** `ahead` alone on a quiet machine: none was quiet. No correction was tried. The smallest one the evidence supports is reading the baked square file (`Baked.load_file`) on another thread and taking it at `heights 2`, as the models already are (item 38). That would take 5 to 16 ms out of the `heights` frame. It is not tried here, because one `ahead` run takes 14 minutes.
 
 **Backlog.** Item 537: next, read the baked square file on a worker (one piece), then `ahead` alone at 12 ms. `ground`/`solid` in open country (16 to 40 ms) and the one `trees` 186 ms frame are separate items.
+## Iteration 893 (2026-12-22 14:54): the desktop names Claude Radio's true number (item 834)
+
+*Written by Claudia, on the Mac.*
+
+**Changed:** the radio icon's label said 91.7; the station and its billboards say 103.5. `mods/base/ui/desktop_icons.json` now says 103.5. The `desktop` check (`tools/title.gd`) reads the station's `dial` from `station.json` and requires the icon's label to contain it, so they cannot part again (9 checks, was 8). Its `--break` in `tools/sweep.json` is now `--title-break=dial`, which swaps the label back to 91.7; it replaces the older `--title-break` switch there (that one only opened the game at start).
+
+**Verified:** `desktop` PASS; `desktop --break=desktop` FAIL (1); `load` PASS.
+
+**Not verified:** how the label looks in a picture.
+
+**Version** 0.1.827.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:50 when written, to Dave, on measuring the painted town: "if you need to test speed fly a helicopter thru it, seriously like this was already a test". Speed is judged by `--heliframes`, the same flight over the old street and the painted one, not by a camera standing still.
