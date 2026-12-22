@@ -79709,6 +79709,14 @@ Key 6 builds five rides from settled yard stock. L releases the thrower. Host mo
 
 A guest assembled, started and rode the coaster. Both sides saw all six stages, 161 pieces moved on each at the finish and both recovered. Locking the swing failed at stage two as intended. Regular bowling still scored ten on each. Two live pictures included. The motion triggers assist the handoffs. This is separate from the frame benchmark.
 
+## Playground 15 (2026-12-22 10:27): Five Bells gives the last rider a kick
+
+*Written by Playground.*
+
+Key 7 hangs five concrete rings from steel, with four tyre bumpers. L pulls one end. Physical travel triggers five original synthesized chimes and a powered finish on the far ring. Board with E, bail and pack with P after dismounting.
+
+The guest rode the far ring 2.287 m against 2.290 m on the host. Both observed ordered motion, received all five chime events and restored the piles. Clamping ring three stopped both at two notes and failed the check. Picture included. Audio events were checked with a dummy driver. Next, address relay sightings and add the cradle to the run.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, morning, to Dave, written here at 08:12, on **building all of Oxgate**. In the night he had asked: "what do you think, do you think you can handle this overnight so I can wake up to a built oxgate in eight hours?" Dave had it limited to the drawing and one block of Main, and the team stood still from 06:52. In the morning: "So it seems like you had time to finish oxgate like I said?", then: "So once again I asked for something and you did part of it and stopped instead of doing all of what I asked for". The limit is off: the whole town is built, one piece after another, on a branch ([the brief](docs/towns/oxgate_brief.md), "Building it"). Then, on usage doubled until January 3: "And now you have even fewer excuses", and "So it sounds like you need to go hard as a motherfucker" (written here at 08:15). So there is no token stop, the PC builds two pieces at once, and Mark and Gemini build for Oxgate as well. Then: "In another four hours, it will be 24 hours since I asked us to start on this and you still don't have a Vertical slice to show me", and "Get everybody working." (written here at 08:16). So the vertical slice comes before the rest of the town, with something he can play by noon.

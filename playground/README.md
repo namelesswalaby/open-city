@@ -121,3 +121,11 @@ The orange flashes mark host motion triggers. Each handoff requires real movemen
 
 ![The deck drops and the timbers start](relay.png)
 ![Twelve piles in flight](air.png)
+
+### Five Bells
+
+Look down at open ground with a clear run to either side. **7** hangs five 540 kg concrete rings, with a loose tyre welded to the rim between each pair. Board the far right ring with **E**. **L** pulls the left ring out and lets gravity bring it back. Each moving ring plays the next note. Only when the last ring moves does a powered kick swing its rider out. **L** reverses the direction. **X** cuts hangers, **E** bails out, **P** packs the rig.
+
+`--cradle` verifies the order of arrival on both sides, all five note events, end travel with a guest aboard, exit and recovery. `--fault` clamps the middle ring. The tones are synthesized locally from the frequencies in stock.json.
+
+![A guest on the far end of Five Bells](bells.png)

@@ -8,17 +8,20 @@ var machines := {}
 var used := {}
 var args := OS.get_cmdline_user_args()
 var relay := preload("res://playground/relay.gd").new()
-var demo := "--relay" in args or "--throw" in args or "--sling" in args or "--coast" in args or "--chain" in args or "--bowl" in args
+var cradle := preload("res://playground/cradle.gd").new()
+var demo := "--cradle" in args or "--relay" in args or "--throw" in args or "--sling" in args or "--coast" in args or "--chain" in args or "--bowl" in args
 var fault := "--fault" in OS.get_cmdline_user_args()
 
 func _ready():
 	yard = get_parent()
 	cfg = yard.stock.rigs
 	relay.setup(self)
+	cradle.setup(self)
 
 func input(key, hit):
 	var point: Vector3 = hit.get("position", Vector3.INF)
 	match key.keycode:
+		KEY_7: request.rpc_id(1,"cradle",point)
 		KEY_6: request.rpc_id(1,"relay",Vector3.ZERO)
 		KEY_5: request.rpc_id(1,"bowl",point)
 		KEY_4: request.rpc_id(1,"chain",point)
@@ -117,6 +120,8 @@ func request(action: String, point: Vector3):
 		point.y = 0
 		if action in ["crate","tyre","seat"] and free_site(point, cfg.clear):
 			reply = catapult(peer, point, action)
+		elif action == "cradle":
+			reply = cradle.build(peer,point)
 		elif action == "bowl" and free_site(point,cfg.clear):
 			reply = bowl(peer,point)
 		elif action == "chain" and free_site(point,cfg.clear):
@@ -146,19 +151,24 @@ func latch(i: int) -> bool:
 	var m: Dictionary = machines[used[i]]
 	return m.kind == "throw" and m.state == "ready" and m.parts[3].index == i
 
-func hinge(a, b, pivot: Vector3):
+func hinge(a, b, pivot: Vector3, cable := false):
 	var joint := HingeJoint3D.new()
 	joint.position = pivot
 	yard.add_child(joint)
 	joint.node_a = joint.get_path_to(a)
 	joint.node_b = joint.get_path_to(b)
-	yard.links.append([a.index, b.index, joint, a.to_local(pivot)])
+	var link := [a.index,b.index,joint,a.to_local(pivot)]
+	if cable:
+		link.append("sling")
+	yard.links.append(link)
 	yard.sync_links()
 
 func start(peer: int) -> String:
 	if not machines.has(peer):
 		return "Build on clear ground first"
 	var m: Dictionary = machines[peer]
+	if m.kind == "cradle":
+		return cradle.kick(m)
 	if m.kind == "bowl":
 		return roll(peer,m)
 	if m.kind == "chain":
@@ -198,6 +208,8 @@ func _physics_process(_dt):
 		return
 	for peer in machines.keys():
 		var m: Dictionary = machines[peer]
+		if m.kind == "cradle":
+			cradle.listen(m)
 		if m.state == "rolling":
 			score(peer,m)
 		if m.state == "throwing" and m.parts[1].basis.x.y >= sin(deg_to_rad(cfg.thrower.release)):
@@ -211,7 +223,14 @@ func _physics_process(_dt):
 
 	relay.step()
 
+@rpc("authority","call_local","reliable")
+func chime(index: int, pitch: int):
+	cradle.strike(index,pitch)
+
 func run():
+	if "--cradle" in args:
+		await cradle.check()
+		return
 	if "--relay" in args:
 		await relay.check()
 		return
@@ -318,6 +337,8 @@ func cables(seat):
 		line.mesh = cable
 		line.material_override = preload("res://core/look.gd").mat(Color(cfg.sling.color))
 		line.position = Vector3(side * seat.size().x/2,cable.height/2,0)
+		if seat.kind == "ring":
+			line.position = Vector3(0,cable.height/2,side*seat.size().z/2)
 		seat.add_child(line)
 		yard.markers.append(line)
 
