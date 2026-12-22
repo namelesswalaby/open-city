@@ -96,14 +96,14 @@ def pool(t, p, sides, inner):
     sh.round_wall(t, wall, PX, PZ, RAD, -0.06, 1.22, sides)
     water = p["water"]
     if not inner:
-        sh.cap(t, water, PX, PZ, RAD, 1.2, sides)
+        yd.disc(t, water, PX, PZ, RAD, 1.2, sides)
         return
     for i in range(sides):
         a, b = i * step, (i + 1) * step
         pt = lambda rad, c, y: (PX + rad * math.sin(c), y, PZ + rad * math.cos(c))
         yd.quad(t, p["rim"], [pt(RAD, a, 1.22), pt(RAD, b, 1.22), pt(IN, b, 1.22), pt(IN, a, 1.22)])
         yd.quad(t, p["rim"], [pt(IN, b, 1.06), pt(IN, a, 1.06), pt(IN, a, 1.22), pt(IN, b, 1.22)])   # its inner lip
-    sh.cap(t, water, PX, PZ, IN, 1.06, sides)
+    yd.disc(t, water, PX, PZ, IN, 1.06, sides)
 
 
 def model(t, p, st, far):

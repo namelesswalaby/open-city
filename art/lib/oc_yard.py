@@ -53,6 +53,14 @@ def ring(t, r, cx, cz, rad, y0, y1, sides, turn=0.0):
         quad(t, r, [(pa[0], y0, pa[1]), (pb[0], y0, pb[1]), (pb[0], y1, pb[1]), (pa[0], y1, pa[1])], both=True)
 
 
+def disc(t, r, cx, cz, rad, y, sides, turn=0.0):
+    """A flat round top seen from above, as few faces as can be (sides even: sides - 2 triangles), the piece laid over it."""
+    pts = [(cx + rad * math.sin(turn + math.tau * i / sides), y, cz + rad * math.cos(turn + math.tau * i / sides)) for i in range(sides)]
+    for i in range(1, sides - 1, 2):
+        c = [pts[0], pts[i], pts[i + 1], pts[min(i + 2, sides - 1)]]
+        quad(t, r, c, [(r.mw * (0.5 + (q[0] - cx) / rad / 2), r.mh * (0.5 - (q[2] - cz) / rad / 2)) for q in c])
+
+
 # ---- the pictures ----
 
 def plain(s, name, colour, grime=0.18, metres=(1.0, 1.0), px=64):

@@ -131,7 +131,7 @@ def model(t, p, st, far):
     t.box((-1.32, 0.05, 1.47), (0.2, 0.09, 0.12), p["steel"], sides="SNEWU")
     t.box((3.55, 0.44, 2.1), (1.05, 0.92, 1.05), p["slats"], sides="SNEWU", per={"U": p["heap"]})
     sh.round_wall(t, p["barrel"], barrel[0], barrel[1], 0.34, -0.04, 0.96, 8)
-    sh.cap(t, p["lid"], barrel[0], barrel[1], 0.34, 0.96, 8, peak=0.1)
+    yd.disc(t, p["lid"], barrel[0], barrel[1], 0.34, 0.96, 8)
     t.box((1.0, 0.16, 0.55), (0.5, 0.32, 0.36), p["basket"], sides="SNEWU")
 
 
