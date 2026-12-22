@@ -1,0 +1,50 @@
+{
+  "bytes": 126452,
+  "triangles_drawn": 474,
+  "surfaces_drawn": 2,
+  "triangles_solid": 132,
+  "vertices_drawn": 968,
+  "images": [
+    {
+      "size": [
+        512,
+        512
+      ],
+      "png_bytes": 74432,
+      "video_memory_rgba8_kb": 1365,
+      "video_memory_bc1_kb": 171
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "wall": [
+      0.479,
+      0.402,
+      0.296
+    ],
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_country_crib_barn",
+  "file": "mods/base/models/oxgate_country_crib_barn.glb",
+  "blender": "5.3.0",
+  "notes": "Oxgate country crib barn: two corn cribs of about 1885 with a way through between them (2.9 x 2.9 m, open at both ends), a shut loft over all with a hay hood, and an open lean-to 2.8 m deep on the east. 9.3 x 8.8 m without the lean-to, 6.6 m high. The cribs and loft are plain shapes with painted walls. Road to +z; zero on the ground in the middle of the barn.",
+  "triangles_outside": 474,
+  "triangles_inside": 0,
+  "surfaces_outside": 2,
+  "tinted": "slats",
+  "size_m": [
+    12.867,
+    10.55,
+    6.93
+  ],
+  "built": "2026-12-22"
+}

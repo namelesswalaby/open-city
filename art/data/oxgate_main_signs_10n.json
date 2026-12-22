@@ -1,61 +1,44 @@
 {
-  "model": "oxgate_main_signs_10n",
-  "file": "mods/base/models/oxgate_main_signs_10n.glb",
-  "bytes": 403392,
-  "blender": "5.3.1",
-  "built": "2026-12-22",
-  "build_seconds": 0.03,
-  "triangles": 7344,
-  "size_m": [
-    62.152,
-    25.475,
-    19.797
-  ],
-  "roles": [
-    "brown",
-    "face",
-    "glass",
-    "green",
-    "navy",
-    "plum",
-    "red",
-    "sill",
-    "wall_paint"
-  ],
-  "notes": "Oxgate, Main Street, 10n, the north side: the names over its shops, west to east: The Beepis Shop, Halvorsen Plumbing, to let.",
-  "markers": [],
-  "parts": [
+  "bytes": 105900,
+  "triangles_drawn": 254,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 518,
+  "images": [
     {
-      "name": "oxgate_main_signs_10n",
-      "hangs_from": null,
-      "joint_m": [
-        0,
-        0,
-        0
+      "size": [
+        256,
+        160
       ],
-      "lean_deg": 0.0,
-      "triangles": 7344,
-      "roles": [
-        "red",
-        "face",
-        "green",
-        "brown",
-        "wall_paint",
-        "sill",
-        "glass"
-      ]
+      "png_bytes": 19267,
+      "video_memory_rgba8_kb": 213,
+      "video_memory_bc1_kb": 27
     },
     {
-      "name": "solid-colonly",
-      "hangs_from": null,
-      "joint_m": [
-        0,
-        0,
-        0
+      "size": [
+        1024,
+        640
       ],
-      "lean_deg": 0.0,
-      "triangles": 0,
-      "roles": []
+      "png_bytes": 62600,
+      "video_memory_rgba8_kb": 3413,
+      "video_memory_bc1_kb": 427
     }
-  ]
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_main_signs_10n",
+  "file": "mods/base/models/oxgate_main_signs_10n.glb",
+  "blender": "5.3.0",
+  "notes": "Oxgate, Main Street, 10n, the north side: the names over its shops, west to east: The Beepis Shop, Halvorsen Plumbing, to let. Painted: art/lib/oc_painter_signs.py."
 }

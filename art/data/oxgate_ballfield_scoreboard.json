@@ -1,0 +1,71 @@
+{
+  "model": "oxgate_ballfield_scoreboard",
+  "file": "mods/base/models/oxgate_ballfield_scoreboard.glb",
+  "bytes": 105224,
+  "blender": "5.3.0",
+  "built": "2026-12-22",
+  "build_seconds": 0.16,
+  "triangles": 1832,
+  "size_m": [
+    6.02,
+    1.74,
+    5.825
+  ],
+  "roles": [
+    "board_green",
+    "clock_face",
+    "concrete",
+    "lamp_amber",
+    "lamp_green",
+    "lamp_red",
+    "sign_panel",
+    "steel_dark",
+    "steel_galv",
+    "trim_cream",
+    "trim_gold",
+    "window_dark"
+  ],
+  "notes": "Oxgate municipal ballfield post-mounted outfield scoreboard (oxgate_ballfield_scoreboard, asymmetrical 6.0 x 1.5 m footprint, 5.52 m tall, +Z diamond front): elevated forest-green enameled steel scoreboard with gold trim, nine-inning plus R-H-E digit windows with warm amber lamps, team sign_panel strips, and BALL/STRIKE/OUT indicator lenses, crowned by an off-center west blank sponsor sign_panel, a taller upper-east round booster clock, a side PA horn speaker, and a rear west steel maintenance ladder and electrical disconnect box. Solid collider: solid-colonly.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_ballfield_scoreboard",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1652,
+      "roles": [
+        "concrete",
+        "steel_dark",
+        "steel_galv",
+        "board_green",
+        "trim_gold",
+        "trim_cream",
+        "sign_panel",
+        "window_dark",
+        "lamp_amber",
+        "lamp_green",
+        "lamp_red",
+        "clock_face"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 180,
+      "roles": [
+        "board_green"
+      ]
+    }
+  ]
+}

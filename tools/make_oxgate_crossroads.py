@@ -19,6 +19,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import oxgate_painted                                       # noqa: E402  (the painted buildings: every scene goes through it)
 import plan_oxgate_crossroads as C                          # noqa: E402  (the drawing: STRIP, HWY_X, W_HWY)
 
 OUT = os.path.join(HERE, "..", "mods", "base", "blocks")
@@ -395,7 +396,7 @@ def write_center(row, side):
                 'transform = ' + (FACE_E if cx > center(row, side)[1][0] else FACE_W).replace(", 0, %s)", ", 0.3, %s)") % (round(cx, 2), round(cz, 2)),
                 'script = ExtResource("spawn")', 'thing = "%s"' % kind, 'use_color = true', 'color = %s' % colour, '']
     path = os.path.join(OUT, nm + ".tscn")
-    open(path, "w", encoding="utf-8", newline="\n").write("\n".join(out))
+    open(path, "w", encoding="utf-8", newline="\n").write(oxgate_painted.dress(nm, "\n".join(out)))
     print("OXGATE_STRIP: wrote %s (%s: %s)" % (os.path.relpath(path, os.path.join(HERE, "..")), spec["title"],
           ", ".join("%s%s" % (b[0], " x%d" % b[5] if b[5] > 1 else "") for b in builds)))
 
@@ -512,7 +513,7 @@ def write(row, side):
                 'transform = ' + (FACE_E if (i + row // 100) % 2 else FACE_W).replace(", 0, %s)", ", 0.3, %s)") % (round(cx, 2), round(cz, 2)),
                 'script = ExtResource("spawn")', 'thing = "%s"' % kind, 'use_color = true', 'color = %s' % colour, '']
     path = os.path.join(OUT, nm + ".tscn")
-    open(path, "w", encoding="utf-8", newline="\n").write("\n".join(out))
+    open(path, "w", encoding="utf-8", newline="\n").write(oxgate_painted.dress(nm, "\n".join(out)))
     print("OXGATE_STRIP: wrote %s (the %s)" % (os.path.relpath(path, os.path.join(HERE, "..")), name))
 
 

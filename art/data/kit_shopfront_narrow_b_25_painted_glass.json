@@ -1,0 +1,53 @@
+{
+  "bytes": 282928,
+  "triangles_drawn": 1048,
+  "surfaces_drawn": 4,
+  "triangles_solid": 624,
+  "vertices_drawn": 2096,
+  "images": [
+    {
+      "size": [
+        256,
+        128
+      ],
+      "png_bytes": 38730,
+      "video_memory_rgba8_kb": 171,
+      "video_memory_bc1_kb": 21
+    },
+    {
+      "size": [
+        512,
+        768
+      ],
+      "png_bytes": 106924,
+      "video_memory_rgba8_kb": 2048,
+      "video_memory_bc1_kb": 256
+    }
+  ],
+  "attributes": [
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "glass_clear": [
+      1,
+      1,
+      1
+    ],
+    "painted": [
+      1,
+      1,
+      1
+    ],
+    "wall": [
+      0.903,
+      0.86,
+      0.636
+    ]
+  },
+  "model": "kit_shopfront_narrow_b_25_painted_glass",
+  "file": "mods/base/models/kit_shopfront_narrow_b_25_painted_glass.glb",
+  "blender": "5.3.0",
+  "notes": "Main Street kit, painted: the Italianate of 1884. `wall`, the paint on its front, takes the game's tint; outside 2 surfaces, its room 1 in a part of its own (`inside`), one image painted by its script. 25 m deep. Same solid as kit_shopfront_narrow_b. Its shop windows are see-through: `glass` is one surface, `glass_clear`, with an empty at each pane (pane_*); show `inside` whenever this model is shown. Window goods: UV food, UV2 gifts, third UV home."
+}

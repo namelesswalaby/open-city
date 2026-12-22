@@ -1,0 +1,57 @@
+{
+  "model": "oxgate_fair_grandstand",
+  "file": "mods/base/models/oxgate_fair_grandstand.glb",
+  "bytes": 893132,
+  "blender": "5.3.0",
+  "built": "2026-12-22",
+  "build_seconds": 5.11,
+  "triangles": 6472,
+  "drawn_triangles": 4664,
+  "surfaces": 2,
+  "image_px": [
+    1024,
+    1024
+  ],
+  "size_m": [
+    120.0,
+    15.8,
+    13.35
+  ],
+  "roles": [
+    "painted",
+    "sign_panel"
+  ],
+  "notes": "Oxgate fairgrounds: the grandstand on the dirt track, 120 x 16 m, 1926 and later. People come in on the +Z side; the track is on -Z. From the west: open grey planks (6 and 9 tiers), a 4 m passage, the roofed timber stand (55 m, 12 tiers, roof 10.4 m) with counters under it, a judges' box over the second passage (its floor level with the walk along the top, its door 1.1 m), a lower stand of 8 tiers, and a level platform with a 1:13 ramp. Aisles walkable (25 degrees), the space under the roofed stand too. One painted image, two surfaces. Blank sign boards (sign_panel).",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_fair_grandstand",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 4664,
+      "roles": [
+        "painted",
+        "sign_panel"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1808,
+      "roles": [
+        "plank"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "bytes": 789996,
+  "triangles_drawn": 4708,
+  "surfaces_drawn": 3,
+  "triangles_solid": 2028,
+  "vertices_drawn": 9406,
+  "images": [
+    {
+      "size": [
+        1024,
+        1024
+      ],
+      "png_bytes": 271739,
+      "video_memory_rgba8_kb": 5461,
+      "video_memory_bc1_kb": 683
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ],
+    "wall": [
+      0.831,
+      0.807,
+      0.723
+    ]
+  },
+  "model": "oxgate_sawmill_farmhouse",
+  "file": "mods/base/models/oxgate_sawmill_farmhouse.glb",
+  "blender": "5.3.0",
+  "notes": "Sawmill Lane 1, the old farmhouse: 12 x 10 m of rooms on two floors (14.1 x 14.5 m with the porch and stoops), white boards, a gable in the front over the living room, a porch from the front door round the west side with the egg table on it, a back stoop with the firewood. Every room walkable: hall and stairs, kitchen, parlour, living room, wash house; landing, three bedrooms, bathroom, box room. Floors 0.60 and 3.60. Zero in the middle of the walls on the ground, front to +z.",
+  "triangles_outside": 2267,
+  "triangles_inside": 2441,
+  "surfaces_outside": 2,
+  "tinted": "wall",
+  "size_m": [
+    14.527,
+    15.6,
+    10.95
+  ],
+  "built": "2026-12-22"
+}

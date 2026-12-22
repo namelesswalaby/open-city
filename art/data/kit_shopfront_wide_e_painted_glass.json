@@ -1,0 +1,53 @@
+{
+  "bytes": 397700,
+  "triangles_drawn": 1232,
+  "surfaces_drawn": 4,
+  "triangles_solid": 1404,
+  "vertices_drawn": 2480,
+  "images": [
+    {
+      "size": [
+        256,
+        128
+      ],
+      "png_bytes": 38730,
+      "video_memory_rgba8_kb": 171,
+      "video_memory_bc1_kb": 21
+    },
+    {
+      "size": [
+        512,
+        1024
+      ],
+      "png_bytes": 158288,
+      "video_memory_rgba8_kb": 2731,
+      "video_memory_bc1_kb": 341
+    }
+  ],
+  "attributes": [
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "glass_clear": [
+      1,
+      1,
+      1
+    ],
+    "painted": [
+      1,
+      1,
+      1
+    ],
+    "wall": [
+      0.928,
+      0.635,
+      0.299
+    ]
+  },
+  "model": "kit_shopfront_wide_e_painted_glass",
+  "file": "mods/base/models/kit_shopfront_wide_e_painted_glass.glb",
+  "blender": "5.3.0",
+  "notes": "Main Street kit, painted: the lodge hall of 1908 with its copper window. `wall` takes the game's tint; outside 2 surfaces, its room 1 in a part of its own (`inside`), one image painted by its script. 30 m deep. Same solid as kit_shopfront_wide_e. Its shop windows are see-through: `glass` is one surface, `glass_clear`, with an empty at each pane (pane_*); show `inside` whenever this model is shown. Window goods: UV gifts, UV2 home, third UV food."
+}

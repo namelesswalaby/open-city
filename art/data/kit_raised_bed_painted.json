@@ -1,0 +1,40 @@
+{
+  "bytes": 59860,
+  "triangles_drawn": 121,
+  "surfaces_drawn": 2,
+  "triangles_solid": 0,
+  "vertices_drawn": 291,
+  "images": [
+    {
+      "size": [
+        256,
+        512
+      ],
+      "png_bytes": 44708,
+      "video_memory_rgba8_kb": 683,
+      "video_memory_bc1_kb": 85
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "frost_cloth": [
+      1,
+      1,
+      1
+    ],
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "kit_raised_bed_painted",
+  "file": "mods/base/models/kit_raised_bed_painted.glb",
+  "blender": "5.3.0",
+  "notes": "The painted raised bed, two parts: the bed and `Cloth` (frost cloth, alpha 0.74). No solid shape, as kit_raised_bed."
+}

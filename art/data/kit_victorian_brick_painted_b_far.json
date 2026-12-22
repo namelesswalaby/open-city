@@ -1,0 +1,35 @@
+{
+  "bytes": 66148,
+  "triangles_drawn": 96,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 192,
+  "images": [
+    {
+      "size": [
+        512,
+        256
+      ],
+      "png_bytes": 56297,
+      "video_memory_rgba8_kb": 683,
+      "video_memory_bc1_kb": 85
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "kit_victorian_brick_painted_b_far",
+  "file": "mods/base/models/kit_victorian_brick_painted_b_far.glb",
+  "blender": "5.3.0",
+  "notes": "The painted brick Victorian from far off: one surface, its own colours in the picture. No solid shape."
+}

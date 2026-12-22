@@ -1,62 +1,44 @@
 {
-  "model": "oxgate_main_signs_15sb",
-  "file": "mods/base/models/oxgate_main_signs_15sb.glb",
-  "bytes": 558808,
-  "blender": "5.3.1",
-  "built": "2026-12-22",
-  "build_seconds": 0.04,
-  "triangles": 10188,
-  "size_m": [
-    74.141,
-    21.785,
-    6.9
-  ],
-  "roles": [
-    "brown",
-    "face",
-    "glass",
-    "green",
-    "navy",
-    "plum",
-    "red",
-    "sill",
-    "wall_paint"
-  ],
-  "notes": "Oxgate, Court Street, 15sb: the names over its shops, west to east: Rope & Chain, Marten Taxidermy, River Smokehouse, Secondhand Canoes, Supper At Five, Quilts.",
-  "markers": [],
-  "parts": [
+  "bytes": 180956,
+  "triangles_drawn": 380,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 760,
+  "images": [
     {
-      "name": "oxgate_main_signs_15sb",
-      "hangs_from": null,
-      "joint_m": [
-        0,
-        0,
-        0
+      "size": [
+        256,
+        176
       ],
-      "lean_deg": 0.0,
-      "triangles": 10188,
-      "roles": [
-        "red",
-        "face",
-        "green",
-        "brown",
-        "navy",
-        "plum",
-        "sill",
-        "glass"
-      ]
+      "png_bytes": 26092,
+      "video_memory_rgba8_kb": 235,
+      "video_memory_bc1_kb": 29
     },
     {
-      "name": "solid-colonly",
-      "hangs_from": null,
-      "joint_m": [
-        0,
-        0,
-        0
+      "size": [
+        1024,
+        704
       ],
-      "lean_deg": 0.0,
-      "triangles": 0,
-      "roles": []
+      "png_bytes": 120386,
+      "video_memory_rgba8_kb": 3755,
+      "video_memory_bc1_kb": 469
     }
-  ]
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_main_signs_15sb",
+  "file": "mods/base/models/oxgate_main_signs_15sb.glb",
+  "blender": "5.3.0",
+  "notes": "Oxgate, Court Street, 15sb: the names over its shops, west to east: Rope & Chain, Marten Taxidermy, River Smokehouse, Secondhand Canoes, Supper At Five, Quilts. Painted: art/lib/oc_painter_signs.py."
 }
