@@ -59,8 +59,9 @@ def shape(t, r, pts, at, light=None):
     t.k.colours.append(cols)
 
 
-def round_wall(t, r, cx, cz, rad, y0, y1, sides, turn=0.0, u0=0.0, skip=()):
-    """A wrapped strip (or a block the whole way round) on `sides` faces; its height y1 - y0 is shown on 0..r.mh."""
+def round_wall(t, r, cx, cz, rad, y0, y1, sides, turn=0.0, u0=0.0, skip=(), top=None):
+    """top: the radius at y1, where it tapers (4 sides, turn pi/4, is a square chimney or a pyramid).
+    A wrapped strip (or a block the whole way round) on `sides` faces; its height y1 - y0 is shown on 0..r.mh."""
     step = 2 * math.pi / sides
     for i in range(sides):
         if i in skip:
@@ -69,7 +70,9 @@ def round_wall(t, r, cx, cz, rad, y0, y1, sides, turn=0.0, u0=0.0, skip=()):
         pa, pb = (cx + rad * math.sin(a), cz + rad * math.cos(a)), (cx + rad * math.sin(b), cz + rad * math.cos(b))
         ua, ub = u0 + r.mw * i / sides, u0 + r.mw * (i + 1) / sides
         light = 0.94 + 0.06 * math.cos((a + b) / 2 - 0.4)
-        shape(t, r, [(pa[0], y0, pa[1]), (pb[0], y0, pb[1]), (pb[0], y1, pb[1]), (pa[0], y1, pa[1])],
+        k = rad if top is None else top
+        qa, qb = (cx + k * math.sin(a), cz + k * math.cos(a)), (cx + k * math.sin(b), cz + k * math.cos(b))
+        shape(t, r, [(pa[0], y0, pa[1]), (pb[0], y0, pb[1]), (qb[0], y1, qb[1]), (qa[0], y1, qa[1])],
               [(ua, 0), (ub, 0), (ub, r.mh), (ua, r.mh)], light)
 
 
