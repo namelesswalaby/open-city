@@ -77,6 +77,13 @@ SETS["flats"] = (G + "_painted_look.png", 11.0, [
 SETS["flats_far"] = (G + "_painted_far_look.png", 11.0, [
     (G + t, l, e, (0, 5, -11), f) for t, l, e, f in (("", "now 140 m", (-60.0, 1.7, 118.0), 30), ("_painted", "painted near 140 m", (-60.0, 1.7, 118.0), 30),
                                                      ("_painted_far", "painted far 140 m", (-60.0, 1.7, 118.0), 30), ("_painted_far", "painted far 60 m", (-40.0, 1.7, 40.0), 62))])
+I = "kit_flatiron"
+SETS["flatiron"] = (I + "_painted_look.png", 20.0, [
+    (I, "now", (-24.0, 1.7, 8.0), (-9.0, 5.0, -10), 72), (I + "_painted", "painted", (-24.0, 1.7, 8.0), (-9.0, 5.0, -10), 72),
+    (I + "_painted_glass", "painted", (5.0, 1.7, -16.0), (-6.0, 2.2, -22), 78), (I + "_painted_glass", "painted", (-7.5, 1.75, -14.0), (-12.4, 1.5, -22), 84)])
+SETS["flatiron_far"] = (I + "_painted_far_look.png", 20.0, [
+    (I + t, l, e, (-2, 6, -18), f) for t, l, e, f in (("", "now 140 m", (-70.0, 1.7, 104.0), 24), ("_painted", "painted near 140 m", (-70.0, 1.7, 104.0), 24),
+                                                      ("_painted_far", "painted far 140 m", (-70.0, 1.7, 104.0), 24), ("_painted_far", "painted far 60 m", (-46.0, 1.7, 22.0), 44))])
 
 
 def picture(out, back, views):

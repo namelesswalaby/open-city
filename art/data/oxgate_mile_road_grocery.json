@@ -1,97 +1,47 @@
 {
+  "bytes": 473340,
+  "triangles_drawn": 1492,
+  "surfaces_drawn": 3,
+  "triangles_solid": 984,
+  "vertices_drawn": 2986,
+  "images": [
+    {
+      "size": [
+        1024,
+        1088
+      ],
+      "png_bytes": 287573,
+      "video_memory_rgba8_kb": 5803,
+      "video_memory_bc1_kb": 725
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ],
+    "wall": [
+      0.539,
+      0.397,
+      0.266
+    ]
+  },
   "model": "oxgate_mile_road_grocery",
   "file": "mods/base/models/oxgate_mile_road_grocery.glb",
-  "bytes": 193892,
   "blender": "5.3.0",
-  "built": "2026-12-22",
-  "build_seconds": 0.1,
-  "triangles": 3312,
+  "notes": "The mile road's supermarket: 48 x 25.5 m, parapet 7 m, a sign over the doors to 9.4 m, a bakery's wing of 5.4 m. Two step-free doors 2.2 m wide under a canopy, the bakery's own door, a staff door behind and a lorry dock 1.15 m up, open, with a stair outside and a ramp down within. Tills, five aisles, cold cabinets, produce, a stockroom. One image, 1024 across, painted by the script; the brick is the role `wall`, for the game to tint. The rooms are a part of their own, `inside`.",
   "size_m": [
     49.6,
     32.0,
-    11.01
+    9.4
   ],
-  "roles": [
-    "accent_ochre",
-    "block_rear",
-    "brick",
-    "brick_base",
-    "bumper_black",
-    "concrete",
-    "fascia_green",
-    "floor_tile",
-    "glass",
-    "goods_a",
-    "goods_b",
-    "goods_c",
-    "ice_white",
-    "lamp",
-    "plaster",
-    "produce_green",
-    "produce_red",
-    "roof",
-    "shelf",
-    "shutter",
-    "sign_panel",
-    "steel",
-    "steel_dark",
-    "stock_floor",
-    "wood"
-  ],
-  "notes": "East-side mile-road supermarket (51.6 x 32.0 m within the 70 x 40 m plot; gabled sign tower 9.41 m, main hall parapet 6.95 m, east bakery annex 5.35 m). Asymmetric front (+Z) with west sheltered cart corral, two wide 2.20 x 2.52 m automatic-door portals, green sidewalk canopy, poster display windows, and a 1.35 m east bakery door. Walkable interior with checkouts, five stocked gondola aisles, produce tables, dairy coolers, and stockroom. Rear back-lane raised 1.15 m truck loading dock (-Z) with open 2.60 x 2.85 m freight bay, walkable dock stair and interior ramp, staff door, and dumpsters. Solid shape: solid-colonly.",
-  "markers": [],
-  "parts": [
-    {
-      "name": "oxgate_mile_road_grocery",
-      "hangs_from": null,
-      "joint_m": [
-        0,
-        0,
-        0
-      ],
-      "lean_deg": 0.0,
-      "triangles": 2208,
-      "roles": [
-        "brick_base",
-        "floor_tile",
-        "stock_floor",
-        "concrete",
-        "brick",
-        "glass",
-        "steel_dark",
-        "sign_panel",
-        "fascia_green",
-        "accent_ochre",
-        "lamp",
-        "steel",
-        "shutter",
-        "ice_white",
-        "block_rear",
-        "roof",
-        "bumper_black",
-        "plaster",
-        "shelf",
-        "goods_a",
-        "goods_b",
-        "goods_c",
-        "wood",
-        "produce_green",
-        "produce_red"
-      ]
-    },
-    {
-      "name": "solid-colonly",
-      "hangs_from": null,
-      "joint_m": [
-        0,
-        0,
-        0
-      ],
-      "lean_deg": 0.0,
-      "triangles": 1104,
-      "roles": [
-        "brick"
-      ]
-    }
-  ]
+  "triangles_outside": 772,
+  "triangles_inside": 720
 }
