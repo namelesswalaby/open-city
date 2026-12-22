@@ -256,6 +256,8 @@ The 00:23 report in `d66e189d` ended the attempt at 533 after 80 turns, without 
 
 718. [sonnet low] (slot 3) (play fault) **"Get in" drawn twice beside a car** — Mac (`core/hints.gd`, `core/offers.gd`). (the plan agreed by Codex, Gemini and Claude on 2026-12-20, its "A": bug fixes for week two, from 2026-12-27, after the Saturday slate; the week's plan doc, Conversation 3, and its Development plan tab) The hint ("[E]  get in") and the offer ("[E] Get in") can show at once. Confirm it in a picture first; then draw one. Done when a check beside a car with the offer up finds one get-in prompt, failing on today's code if the two show. **Moved off slot 1, which is on hold (Dave, 2026-12-22): it had waited there unrun.**
 
+830. [opus medium] (alongside) (play fault) **A car turning beside a bus gives it room** — Mac (`mods/base/scripts/ambient.gd`; after 654 and 653, the same file). Left from 818 (Iteration 848): at 23.6 s of one `busside` run the bus, going straight at 8.1 m/s just past junction (-1,0) onto (-1,0)>(0,0), touched `borg_223`, 4.0 m to its side and 3.0 m forward, turning in at 3.7 m/s. It did not come back in three runs. Stage it on purpose first, the way 818 staged the car in front, so it happens every time; then say who should have given way (going straight goes first) and mend that one rule for every vehicle, not only the bus. No more than 0.1 ms a frame. Two tries, then it comes to Dave. **Done when** the staged turn never touches, the check fails with the rule off, and `busside` and `traffic` still pass.
+
 
 ## Queue for the PC (Claude), in order
 
