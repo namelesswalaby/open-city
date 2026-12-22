@@ -49,6 +49,9 @@ FAR = (0.8, 6.8)                                            # the alley past the
 # Main's big buildings: the plan's letter -> (model, from its middle to its front wall, its middle from the front's west end, the words on its blank boards: (x, y, z out from its middle, how wide, text)).
 BIG = {"H": ("oxgate_beepis_head_office", 17.9, 21.0, [(0, 22.55, 17.38, 9.6, "BEEPIS"), (0, 4.3, 17.6, 7.6, "HEAD OFFICE")]), "O": ("oxgate_office_block_1920s", 18.0, 15.0, [(-9.5, 4.55, 18.11, 5.0, "ALDRIDGE PROPERTIES"), (9.5, 4.55, 18.11, 5.0, "CAMPAIGN OFFICE"), (0, 3.48, 20.17, 3.2, "OFFICES")]),
        "B": ("oxgate_bank_tower", 17.5, 12.0, [(0, 7.36, 17.65, 11.0, "OXGATE FIRST NATIONAL")]), "T": ("oxgate_movie_palace", 17.5, 16.0, [(0, 4.5, 21.18, 12.0, "THE OXGATE")]), "F": ("kit_flatiron", 15.0, 13.0, [(-10.7, 3.96, 15.08, 2.8, "TAP")])}
+# The blocks whose buildings are painted ones (walaby, 2026-12-22, of the painted hardware store: "yeah those shops look closer"): one
+# block at a time, each looked at and measured against the old. --plain writes them all as they were, to measure against.
+PAINTED = {12} if "--plain" not in sys.argv else set()
 ALLEY = (-6.8, -0.8) if BREAK != "lamp" else (-3.0, 3.0)     # 6 m wide, on Main's side of the street lamps: the city stands one at the middle of every side
 
 ASPHALT, WALK, LINE = "Color(0.24, 0.24, 0.25, 1)", "Color(0.553, 0.553, 0.533, 1)", "Color(0.86, 0.86, 0.83, 1)"
@@ -235,7 +238,7 @@ def square(nm):
     for s_ in q["shops"]:
         s_["at"] = ((s_["x0"] + s_["x1"]) / 2, -(LOT - s_["deep"] / 2) * out, front)
     q["signs"] = [(nm.replace("oxgate_main_", "oxgate_main_signs_") if fault != "nosign" else "oxgate_main_signs_none", front, 0.0, -LOT * out)] if q["shops"] else []
-    q["bigs"] = [(n, g, x, -(LOT - f - back) * out, f, name) for n, g, x, f, name, _, _, back in bigs(mid, side)]
+    q["bigs"] = [(n, painted(g) if OF[mid] in PAINTED else g, x, -(LOT - f - back) * out, f, name) for n, g, x, f, name, _, _, back in bigs(mid, side)]
     q["rear"] = []
     for row in rear(mid):
         if row["side"] != side:
@@ -250,6 +253,8 @@ def square(nm):
         q["signs"].append(("oxgate_main_signs_%d%s%s" % (OF[mid], side, row["key"]), row["face"], cx, cz))
         if row["key"] == "b":
             lay("YardsB", row["shops"][0]["x0"], row["shops"][-1]["x1"], alley[1], LOT - DEEP, WALK)
+    for s_ in q["shops"] + q["rear"]:
+        s_["painted"] = OF[mid] in PAINTED
     q["homes"] = [(h[0], h[1], h[2], h[3] * out) + HOME[h[1]] + ("out",) for h in own.get("homes", [])]
     bay = own.get("bays_z")
     if bay is not None:                                     # the homes' cars, off the alley or in a lot of their own
@@ -353,8 +358,14 @@ put = lambda f, x, z, y=0: "transform = " + FACES[f] % (round(x, 2), y, round(z,
 
 
 def model_of(s):
-    """A shop's model: the kit's, or the shorter one."""
-    return s["model"] if s["deep"] == DEEP else "%s_%d" % (s["model"], s["deep"])                  # (a corner the other way round is "_k")
+    """A shop's model: the kit's, or the shorter one; in a painted block the painted one, where there is one."""
+    g = s["model"] if s["deep"] == DEEP else "%s_%d" % (s["model"], s["deep"])                  # (a corner the other way round is "_k")
+    return painted(g) if s.get("painted") else g
+
+
+def painted(g):
+    """The painted model of the same building (art/kit_shopfront_*_painted.py), or the one we have until it is made."""
+    return g + "_painted" if os.path.isfile(os.path.join(MODEL_DIR, g + "_painted.glb")) else g
 
 
 def door_x(s, out):
@@ -405,6 +416,8 @@ def write(nm, q):
             o += ['[node name="Boards%d" parent="Buildings" instance=ExtResource("oxgate_main_boards")]' % s["no"], put(*((lambda f, x, z: (f, x + {"n": .75, "s": -.75}.get(f, 0.0), z + s["deep"] / 2 * {"s": 1, "n": -1}.get(f, 0)))(s["at"][2], s["at"][0], s["at"][1]))), 'metadata/pad = false', '']
         if shut:                                                                            # to let: nobody in, so dark
             continue
+        if model_of(s).endswith("_painted"):                                                # its windows are in its image: mods/base/painted.json lights them
+            continue
         o += lit(n, "glass", 0.5, "Color(0.14, 0.2, 0.24, 1)", 1.0)
         o += lit(n, "plaster", 1.0, "Color(0.92, 0.9, 0.855, 1)", 0.32, "Room")             # the shop's own walls and ceiling: a lit room behind the open door
     for k, (g, f, x, z) in enumerate(q["signs"]):
@@ -413,8 +426,8 @@ def write(nm, q):
         o += lit(n, "face", 1.0, "Color(0.93, 0.9, 0.82, 1)", 0.8)
         o += lit(n, "glass", 0.5, "Color(0.14, 0.2, 0.24, 1)", 1.0, "Windows")                  # the end walls' own
     for n, g, x, z, f, name in q["bigs"]:
-        o += ['[node name="%s" parent="Buildings" instance=ExtResource("%s")]' % (n, g), put(front, x, z), 'metadata/pad = "shops"', 'metadata/height = %s' % BIG_TALL[g], 'metadata/walk_in = true', 'metadata/front = %s' % f, 'metadata/wide = %s' % round(size(g)[0], 1), 'metadata/about = "%s"' % name, '']
-        o += lit(n, "glass", 0.45, "Color(0.14, 0.2, 0.24, 1)", 1.0)
+        o += ['[node name="%s" parent="Buildings" instance=ExtResource("%s")]' % (n, g), put(front, x, z), 'metadata/pad = "shops"', 'metadata/height = %s' % BIG_TALL[g.removesuffix("_painted")], 'metadata/walk_in = true', 'metadata/front = %s' % f, 'metadata/wide = %s' % round(size(g)[0], 1), 'metadata/about = "%s"' % name, '']
+        o += [] if g.endswith("_painted") else lit(n, "glass", 0.45, "Color(0.14, 0.2, 0.24, 1)", 1.0)
     for n, g, x, z, f in q["props"]:
         o += ['[node name="%s" parent="Buildings" instance=ExtResource("%s")]' % (n, g), put(f, x, z)] + (['metadata/pad = "shops"', 'metadata/height = %s' % PROP[g][0], 'metadata/walk_in = true', 'metadata/front = %s' % PROP[g][1], 'metadata/deep = %s' % PROP[g][2], 'metadata/wide = %s' % round(size(g)[0], 1)] if g in PROP else ['metadata/pad = false']) + ['']
     for n, g, x, z, f, h, way in q["homes"]:
