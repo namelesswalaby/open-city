@@ -29,6 +29,7 @@
   "engine_outside": {"pitch": 0.86, "gain_db": 3.0},
   "sounds": "base:car", "sound_pitch": 0.92, "horn_pitch": 0.94,
   "figure": "base:pickup",
+  "far_plain": true,
   "crash_from": 3.5,
   "crash_damage": 14,
   "land_from": 5.5,

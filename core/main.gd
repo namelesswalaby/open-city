@@ -1232,7 +1232,7 @@ func _ready() -> void:
 			var far_sky_tool: Node = load("res://tools/far_sky.gd").new()
 			add_child(far_sky_tool)
 			far_sky_tool.run(self)
-		elif arg == "--farcar" or arg == "--farcar=host":          # check: a standing car past 60 m is one mesh, whole again when driven, hurt or lit (tools/far_car.gd; item 799), then quit
+		elif arg == "--farcar" or arg == "--farcar=host":          # check: a standing car past 30 m is one mesh, whole again when driven, hurt or lit (tools/far_car.gd; item 799), then quit
 			var far_car_tool: Node = load("res://tools/far_car.gd").new()
 			add_child(far_car_tool)
 			far_car_tool.run(self)
