@@ -217,7 +217,7 @@ Not in it yet: the crossing's gates and bell, the train, the courthouse's own ba
 ![The stair and the bridge's east end from above](../../art/map/oxgate_river_3_stair_above.png)
 ![From the stair's head](../../art/map/oxgate_river_3_stair_head.png)
 
-**The north road down** (Windows 673): 359 m from Water Street, 348 m north of Main, down the bank to the park at 9 in 100, on a bench 18 m wide cut into the slope, with a wall on its uphill side where the cut is deep. It leaves Water Street at 45 degrees, all but level as far as the brow, straightens over two bends and ends level under the bridge's north edge. It is one way, down: the south road will be the way up. Written by `tools/make_oxgate_river.py` (`ROAD_TOP`, `ROAD_BENDS`, `ROAD_FOOT`, `ROAD_END`).
+**The park's road** (Windows 673, the way down; Windows 676, the loop): one road, 762 m, one lane and one way. It leaves Water Street 348 m north of Main at 45 degrees, all but level as far as the brow, straightens over two bends and runs down the bank at 9 in 100 on a bench 18 m wide cut into the slope, with a wall on its uphill side where the cut is deep. On the park it is level along the bank's foot and passes under the bridge between the pier and the stair's foot, 2.9 m from the one and 3.2 m from the other, which is why it is one lane. South of the bridge it climbs the bank the same way and comes back to Water Street 378 m south of Main. A car goes down one leg and up the other and meets nobody. Written by `tools/make_oxgate_river.py` (`ROAD_TOP`, `ROAD_BENDS`, `ROAD_FOOT`, `ROAD_PARK`, `ROAD_UP_FOOT`, `ROAD_UP_BENDS`, `ROAD_OUT`).
 
 ![The north road from above](../../art/map/oxgate_river_4_road_above.png)
 ![On the road, halfway down](../../art/map/oxgate_river_4_road_down.png)

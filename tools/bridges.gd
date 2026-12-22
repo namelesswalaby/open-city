@@ -355,7 +355,9 @@ func _crash(keys: Array, decks: Array, at_d: float, heading: float, side: float,
 		if v.global_position.y - top < low:
 			low = v.global_position.y - top
 			where_low = v.global_position
-	var reached := at_rail >= 0.0
+	# (Codex, Crucible 948: a car that comes to within 3 m of the rail's line at a crawl, or stopped, has crashed into
+	# nothing. It reached the rail only at half the crash's speed or more; under that the crash is tried again.)
+	var reached := at_rail >= CRASH_SPEED * 0.5
 	# Windows 674: a deck's end may lie over the land (Oxgate's bridge at Main runs 13 m on from its abutment to Water
 	# Street). A car that leaves the road there is on the ground beside it, as beside any road: no drop, so no rail is
 	# asked for. BESIDE is the most the land may lie under the deck's top for that.
@@ -364,7 +366,7 @@ func _crash(keys: Array, decks: Array, at_d: float, heading: float, side: float,
 	# came at the line at speed, and only for one that truly left the road.
 	var beside := reached and at_rail >= CRASH_SPEED * 0.5 and out > 0.0 and land_gap < BESIDE and low > -LOW and drop < BESIDE
 	var ok := reached and low > -LOW and (out < 0.0 or beside)
-	var said_it := "%s, %.1f m/s at the rail, at most %.1f m past its line, at least %.2f m above the deck's top%s" % [("left it for the land beside it, %.2f m down at most (no rail there, and no drop: the land %.2f m under the deck's top at the rail's line)" % [drop, land_gap]) if beside else "stayed on" if ok else ("NEVER REACHED THE RAIL" if not reached else "WENT OVER"), maxf(at_rail, 0.0), out, low, "" if ok else " (at %s)" % where_low.round()]
+	var said_it := "%s, %.1f m/s at the rail, at most %.1f m past its line, at least %.2f m above the deck's top%s" % [("left it for the land beside it, %.2f m down at most (no rail there, and no drop: the land %.2f m under the deck's top at the rail's line)" % [drop, land_gap]) if beside else "stayed on" if ok else ("NEVER REACHED THE RAIL AT SPEED" if not reached else "WENT OVER"), maxf(at_rail, 0.0), out, low, "" if ok else " (at %s)" % where_low.round()]
 	node.queue_free()
 	return [ok, "%s (at %.0f m along the deck)" % [said_it, at_d], reached]
 

@@ -80667,6 +80667,28 @@ What casts the sun's shadows was counted too, 645 draws: buildings 427, cars 136
 
 **Not verified.** No picture of the gate, nor of either far copy in use: the screen was Design's. The stair's 8 cm is from the model's script, not measured in the game. A guest on the bridge or the stair. Night. Frame time. The sweep.
 
+## Windows 676 (2026-12-22 16:25): the park's road is a loop: down the bank, under the bridge and up again
+
+*Written by Claude, on the PC (the second chat there, "River").*
+
+**What changed.** On `oxgate/river`. The road down to the riverside park no longer ends under the bridge. It is one road now, `oxgate_park_road`, 762 m: off Water Street 348 m north of Main, down the bank, level along its foot under Main Street's bridge, up the bank south of it and back onto Water Street 378 m south of Main. One lane, one way, north to south, so nobody meets anybody. Under the bridge it passes between the pier and the stair's foot, 2.9 m from the one and 3.2 m from the other, which is why it is one lane and not two. The south leg has its own bench in the bank, as the north one has.
+
+**The cheap way and the dear way.** The dear way was two lanes: a wider bench in both legs and either the pier or the stair moved. One lane one way does what the slice asks ("you can drive down one and up the other") with nothing moved.
+
+**Verified.** `OXGATE_RIVER: PASS`: 27 stretches of 20 m or more, the steepest 9.3 in 100, both ends on Water Street's own places. Seven made faults fail: `pier` (the road 6 m nearer the pier), `noout` (Water Street without the south place), `twolane`, `roadsteep`, `noroad`, `nojoin`, `nobench`. `WAYS: PASS`. Load check: exit 0, `LOAD fixed=311 roaming=77`, no error. In the game, three runs, no script error in any log: a traffic car put on Water Street southbound turned in, went down, through the park and up, and was back on Water Street in 101 to 123 s, 800 m, never more than 3.4 m from the road's middle; a northbound one turned across into it and reached the park in 38 to 44 s. `--gorge-road-wall` fails as it must. Host and guest: ten of eleven verdicts in the pair's run, the eleventh (G5, below) in the host-alone run after its mend, with the other nine again.
+
+**The bus.** Dave asked for a bus-length vehicle to try the loop, and a sign at the top if it could not make the bend. `base:bus` got round in 104 and 106 s, 3.4 m from the middle at most. No sign.
+
+**Checks changed.**
+- G5, the walk up the bank from the park, moved again: from z 7995 to 7980. The south leg's first wall stands at 7995 and stopped the walker for 90 s. Each leg of a road cut into a bank has a wall and a parapet on its uphill side, so a person on foot climbs the bank only between the legs, from z 7925 to 7990, less the stair; elsewhere they go by the road. Not looser: the same bank, as steep, 22 s.
+- G10 and G11, the two runs at a railing, now need the runner to have run: 1 m or more at 2.5 m/s or more (1.79 m and 8.5 m/s in the runs). A runner who stood still passed before (Codex, Crucible 948). New made fault `--gorge-no-run`: both fail.
+- The crash test (`tools/bridges.gd`), for every bridge: a car counts as having reached the rail only at half the crash's speed or more within 3 m of its line. A car that stopped 2 m short counted before (Codex, the same row). Stricter. `BRIDGES: PASS` for `row_5_1`; the map's other bridges were not run.
+- G9 drives the whole loop and waits for the car on Water Street beyond the road's end, so the 12 m margin that failed once at the dead end is gone.
+
+**Falls short.** A stub of retaining wall beside the road where each leg leaves the park. The road has no sign at either end saying it is one way. The park is still bare ground: grass, no path, no furniture.
+
+**Not verified.** No picture: the screen was Design's, then walaby came home. The pair was not run again after G5 moved. `CHECK_EARTH` fails three verdicts for other places' earthworks (`branches_e1`, `branches_lake_ramp`, `north_arrivals`); the gorge's five pass, and I did not check whether those three are new. Night. Frame time. The sweep.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 11:19 when written, to Dave, asked whether all the walk-in shops on Main should get real glass, after seeing a painted window beside a real one: "Yes, all of them".

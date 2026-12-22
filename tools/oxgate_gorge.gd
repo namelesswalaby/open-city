@@ -9,8 +9,10 @@ extends Node
 ##     ... --gorge-no-bridge    a made fault: the bridge's model taken away before G8, its landing with it (must FAIL)
 ##     ... --gorge-no-gate      a made fault: the gate at the lift's opening taken away before G10 (must FAIL)
 ##     ... --gorge-no-west      a made fault: the west end's solid railings taken away before G11 (must FAIL)
+##     ... --gorge-no-run       a made fault: the runner at the two railings stands still; G10 and G11 must FAIL
 ##     ... --far-break          core's own made fault, no far copies: G8 must FAIL (the stair's is gone)
-##     ... --gorge-only=road    G9 alone (a quick look at the road down)
+##     ... --gorge-only=road    G9 alone (a quick look at the park's road)
+##     ... --gorge-no-bus       G9 without the bus round the loop
 ##     ... --gorge-road-wall    a made fault: a wall stood across the road down before G9, which must FAIL
 ##     ... --earth-break=flat   the earthworks left out (core/earthworks.gd break_flat): it must FAIL
 ## A cut is not proved by its numbers: a player has to be able to live with it. So, at Main:
@@ -26,8 +28,9 @@ extends Node
 ##      it swims, and the host sees it swim
 ##   G7 the bridge's south walk carries a person from Water Street's end to the west bank, level, without a gap
 ##   G8 the bluff stair carries a person from its landing by Water Street down to the park and up again
-##   G9 a car of the traffic's, put on Water Street going south, turns onto the north road down and drives it to the
-##      park, on the road all the way (the road is one way, down: the way up is the south road)
+##   G9 a car of the traffic's, put on Water Street going south, turns onto the park's road, drives down it, under the
+##      bridge, up the bank again and out onto Water Street, on the road all the way; a northbound one turns across
+##      into it and reaches the park (the road is one lane, one way). A bus is sent round too, as a note, not a gate
 ##   G10 the opening kept for the lift in the bridge's south railing is gated: a person running at it stays on the walk
 ##   G11 on the shortest view, at the bridge's west end before the model is built, the railing's line still stops a person
 ## Cars over the bridge are tools/bridges.gd's: `--bridges --bridges-only=row_5_1 --map=base:region`.
@@ -51,7 +54,9 @@ var s: Dictionary = {}
 var guest_seen: Dictionary = {}
 var _hold := Vector3.INF         # where the player is held, in the air, while a car is followed
 var only := ""
-const ROAD := "oxgate_park_road_north"
+const ROAD := "oxgate_park_road"
+const RAN_M := 1.0             # a runner at a railing has run this far towards it at the least...
+const RAN_SPEED := 2.5         # ...and this fast, m/s, or the railing has not been tried
 
 
 func run(m: Node) -> void:
@@ -161,10 +166,12 @@ func run(m: Node) -> void:
 		"G4 swimming at the park's shore with forward held: in the water '%s'; after %.1f s '%s' at x %.1f (the shore %.0f), %.2f m up, %.2f m of water on them" % [
 			in_stance, t, me.stance, me.global_position.x, SHORE, me.global_position.y, maxf(me.water_depth(), 0.0)])
 
-	# G5: up the bank to Water Street, south of the bridge and the stair. (North of the bridge the road down now lies
-	# across the bank, with a wall on its uphill side: a walker straight up from the park stops at it, at x -8133, and
-	# goes by the road. Windows 673 moved this climb from z 7920 to 7995, the same bank, as steep.)
-	await _put(Vector3(SHORE + 8.0, PARK + 0.6, MAIN + 45.0), Vector3(1, 0, 0))
+	# G5: up the bank to Water Street, between the stair and the road's south leg. (Each leg of the park's road lies
+	# across the bank with a wall on its uphill side: a walker straight up from the park stops at it and goes by the
+	# road. Windows 673 moved this climb from z 7920 to 7995 for the north leg; Windows 676 to 7980 for the south one,
+	# whose first wall stands at 7995. The bank is open to a walker from z 7925 to 7990, less the stair: the same
+	# bank, as steep.)
+	await _put(Vector3(SHORE + 8.0, PARK + 0.6, MAIN + 30.0), Vector3(1, 0, 0))
 	await _wait(1.0)
 	var from_y: float = me.global_position.y
 	Input.action_press("move_fwd")
@@ -176,7 +183,7 @@ func run(m: Node) -> void:
 	Input.action_release("sprint")
 	Input.action_release("move_fwd")
 	_say(me.global_position.x >= TOP + 3.0 and me.global_position.y > 27.5 and from_y < PARK + 0.5,
-		"G5 from the park up the bank to Water Street, running, south of the stair: at x %.1f, %.1f m up, after %.1f s (%.0f m, a climb of %.1f m)" % [
+		"G5 from the park up the bank to Water Street, running, between the stair and the road's south leg: at x %.1f, %.1f m up, after %.1f s (%.0f m, a climb of %.1f m)" % [
 			me.global_position.x, me.global_position.y, t, TOP + 3.0 - SHORE - 8.0, me.global_position.y - from_y])
 
 	# G7: the bridge's south walk, end to end on foot: from Water Street's end to the west bank without leaving it.
@@ -215,8 +222,9 @@ func run(m: Node) -> void:
 	await _wait(1.0)
 	var gate: Array = await _run_south(walk_y, 4.0)
 	var bridge_far: float = _far_from("oxgate_gorge_bridge.glb")
-	_say(gate[0] < MAIN + 10.9 and gate[1] > walk_y - 0.2 and bridge_far >= 400.0, "G10 the bridge's model (its far copy from %s) and the lift's opening in its railing: a person running at it from the walk %s (no further than z %.2f, the railing's line %.2f; their feet at %.2f m at the lowest, the walk %.2f)%s" % [
-		("%.0f m" % bridge_far) if bridge_far >= 0.0 else "NOWHERE, it has none", "is stopped" if gate[0] < MAIN + 10.9 and gate[1] > walk_y - 0.2 else "goes THROUGH", gate[0], MAIN + 10.82, gate[1], walk_y, "; --gorge-no-gate: %d taken away" % no_gate if OS.get_cmdline_user_args().has("--gorge-no-gate") else ""])
+	var gate_ran: bool = gate[2] >= RAN_M and gate[3] >= RAN_SPEED
+	_say(gate_ran and gate[0] < MAIN + 10.9 and gate[1] > walk_y - 0.2 and bridge_far >= 400.0, "G10 the bridge's model (its far copy from %s) and the lift's opening in its railing: a person running at it from the walk %s (%.2f m run, %.1f m/s at their fastest; no further than z %.2f, the railing's line %.2f; their feet at %.2f m at the lowest, the walk %.2f)%s" % [
+		("%.0f m" % bridge_far) if bridge_far >= 0.0 else "NOWHERE, it has none", "NEVER RAN at it" if not gate_ran else "is stopped" if gate[0] < MAIN + 10.9 and gate[1] > walk_y - 0.2 else "goes THROUGH", gate[2], gate[3], gate[0], MAIN + 10.82, gate[1], walk_y, "; --gorge-no-gate: %d taken away" % no_gate if OS.get_cmdline_user_args().has("--gorge-no-gate") else ""])
 
 	# G11: the bridge's west end on the shortest view the game allows. The model, whose railing keeps people and cars on
 	# the deck, is built with a square 194 m from that end: a player coming from the west has the deck under them 34 m
@@ -244,9 +252,10 @@ func run(m: Node) -> void:
 	Rules.set_value("base:view_distance", view_was)
 	await _put(Vector3(-8070.0, walk_y + 0.6, MAIN + 9.0), Vector3(1, 0, 0))      # (back by the stair, and the models built again, before G8)
 	await _built(30.0)
-	_say(not model_there and west_run[0] < MAIN + 10.9 and west_run[1] > walk_y - 0.2, "G11 the bridge's west end with the view at 160 m: the model's square %s; a person running at the south railing's line at x -8438 %s (no further than z %.2f, their feet at %.2f m at the lowest)%s" % [
-		"is not built there, as it should not be" if not model_there else "IS built (the test did not get its short view)", "is stopped by the west end's own railings" if west_run[0] < MAIN + 10.9 and west_run[1] > walk_y - 0.2 else "goes OVER the edge",
-		west_run[0], west_run[1], "; --gorge-no-west: %d taken away" % no_west if OS.get_cmdline_user_args().has("--gorge-no-west") else ""])
+	var west_ran: bool = west_run[2] >= RAN_M and west_run[3] >= RAN_SPEED
+	_say(west_ran and not model_there and west_run[0] < MAIN + 10.9 and west_run[1] > walk_y - 0.2, "G11 the bridge's west end with the view at 160 m: the model's square %s; a person running at the south railing's line at x -8438 %s (%.2f m run, %.1f m/s at their fastest; no further than z %.2f, their feet at %.2f m at the lowest)%s" % [
+		"is not built there, as it should not be" if not model_there else "IS built (the test did not get its short view)", "NEVER RAN at it" if not west_ran else "is stopped by the west end's own railings" if west_run[0] < MAIN + 10.9 and west_run[1] > walk_y - 0.2 else "goes OVER the edge",
+		west_run[2], west_run[3], west_run[0], west_run[1], "; --gorge-no-west: %d taken away" % no_west if OS.get_cmdline_user_args().has("--gorge-no-west") else ""])
 
 	# G8: the bluff stair, from the bridge's own walk: east along the south walk to the railing's end, south over the
 	# stone landing (the bridge's model, Windows 674: no going round by Water Street), then west down the stair to the
@@ -338,10 +347,14 @@ func _road() -> void:
 		_say(false, "G9 the road down: no way called %s on the map" % ROAD)
 		return
 	var keys: Array = road["keys"]
-	var at_street: int = street["keys"].find(keys[0])
-	if at_street < 1 or at_street + 1 >= street["keys"].size():
-		_say(false, "G9 the road down: its first place is no place of Water Street's")
+	var at_top: int = street["keys"].find(keys[0])
+	var at_out: int = street["keys"].find(keys[-1])
+	if at_top < 1 or at_top + 1 >= street["keys"].size() or at_out < 1 or at_out + 1 >= street["keys"].size():
+		_say(false, "G9 the park's road: its two ends are not both places of Water Street's")
 		return
+	var foot := 0                 # its first place on the park
+	while foot < keys.size() - 1 and city.corner_pos(keys[foot]).y > PARK + 0.05:
+		foot += 1
 	var walled := 0
 	if OS.get_cmdline_user_args().has("--gorge-road-wall"):      # (a made fault: the road shut by a wall half way down)
 		var mid: Vector3 = (city.corner_pos(keys[6]) + city.corner_pos(keys[7])) * 0.5
@@ -354,19 +367,27 @@ func _road() -> void:
 		add_child(body)
 		body.global_position = mid + Vector3.UP * 2.0
 		walled = 1
-	var down: Dictionary = await _drive(ambient, [street["keys"][at_street - 1]] + keys, 120.0)
-	var north: Dictionary = await _drive(ambient, [street["keys"][at_street + 1]] + keys, 120.0)     # (a northbound car, turning left across the road into it)
+	# Round the loop: off Water Street's southbound side, down, under the bridge, up, and on south along Water Street.
+	var round_it: Array = [street["keys"][at_top - 1]] + keys + [street["keys"][at_out + 1]]
+	var down: Dictionary = await _drive(ambient, round_it, 300.0, "base:sedan")
+	var north: Dictionary = await _drive(ambient, [street["keys"][at_top + 1]] + keys.slice(0, foot + 2), 120.0, "base:sedan")     # (a northbound car, turning left across the road into it, as far as the park)
+	var bus: Dictionary = {"there": true, "secs": 0.0, "off": 0.0, "end": "not tried"}
+	if not OS.get_cmdline_user_args().has("--gorge-no-bus"):
+		bus = await _drive(ambient, round_it, 400.0, "base:bus")
 	_hold = Vector3.INF
 	var ok: bool = down["there"] and down["off"] < 5.0 and down["low"] > -1.0 and down["high"] < 2.5 and bool(road["one_way"]) and north["there"] and north["off"] < 8.0 and north["low"] > -1.0 and north["high"] < 2.5
-	_say(ok, "G9 the road down: a southbound car on Water Street %s in %.0f s (%.0f m driven, at most %.1f m off the road's middle, %.2f to %.2f m over the ground, %.1f m/s at its fastest; %s); a northbound one, turning across, %s in %.0f s (at most %.1f m off, %.2f to %.2f m over the ground; %s); the road is %s%s" % [
-		"reached the park" if down["there"] else "did NOT reach the park", down["secs"], down["driven"], down["off"], down["low"], down["high"], down["top"], down["end"],
+	_say(ok, "G9 the park's road: a southbound car on Water Street %s in %.0f s (%.0f m driven, at most %.1f m off the road's middle, %.2f to %.2f m over the ground, %.1f m/s at its fastest; %s); a northbound one, turning across, %s in %.0f s (at most %.1f m off, %.2f to %.2f m over the ground; %s); the road is %s%s" % [
+		"went down, through the park and up to Water Street again" if down["there"] else "did NOT get round", down["secs"], down["driven"], down["off"], down["low"], down["high"], down["top"], down["end"],
 		"reached the park" if north["there"] else "did NOT reach the park", north["secs"], north["off"], north["low"], north["high"], north["end"],
-		"one way, down" if bool(road["one_way"]) else "NOT one way", "; --gorge-road-wall: a wall across it" if walled > 0 else ""])
+		"one way" if bool(road["one_way"]) else "NOT one way", "; --gorge-road-wall: a wall across it" if walled > 0 else ""])
+	if bus["end"] != "not tried":
+		# The bus is a finding, not a gate on the road: one that cannot get round is what a sign at the top is for.
+		print("GORGE note: a bus round the park's road %s in %.0f s (at most %.1f m off the road's middle; %s)" % ["got round" if bus["there"] else "did NOT get round", bus["secs"], bus["off"], bus["end"]])
 
 
 ## A traffic car put on the first stretch of `route` (junction keys) and given the next stretch at every junction, as
 ## tools/bridges.gd does; followed until it is on the last stretch and within 12 m of its end, or `limit` seconds.
-func _drive(ambient: Node, route: Array, limit: float) -> Dictionary:
+func _drive(ambient: Node, route: Array, limit: float, what: String) -> Dictionary:
 	Rules.set_value("base:traffic", 0)
 	await _wait(1.0)
 	var from: Vector2i = route[0]
@@ -384,7 +405,7 @@ func _drive(ambient: Node, route: Array, limit: float) -> Dictionary:
 	await _wait(0.5)
 	var got := {"there": false, "secs": 0.0, "driven": 0.0, "off": 0.0, "low": INF, "high": -INF, "top": 0.0, "end": ""}
 	var at := Vector3(spot.x, city.road_height(from, into, spot.x, spot.z) + 0.08, spot.z)
-	var node: Node = main.spawn_entity({"id": "base:sedan" if Mods.defs.has("base:sedan") else ambient._ids("vehicle")[0], "xform": Transform3D(Basis.looking_at(-flat.normalized(), Vector3.UP), at), "color": "#c04030", "transient": true})
+	var node: Node = main.spawn_entity({"id": what if Mods.defs.has(what) else ambient._ids("vehicle")[0], "xform": Transform3D(Basis.looking_at(-flat.normalized(), Vector3.UP), at), "color": "#c04030", "transient": true})
 	if node == null:
 		got["end"] = "no car could be put down at %s" % at.round()
 		return got
@@ -549,19 +570,25 @@ func _built(limit: float) -> void:
 ## The player runs south (+z) for `secs`: [the furthest south they got, the lowest their feet were].
 func _run_south(_walk_y: float, secs: float) -> Array:
 	me.rotation.y = atan2(0.0, -1.0)
-	Input.action_press("move_fwd")
-	Input.action_press("sprint")
+	if not OS.get_cmdline_user_args().has("--gorge-no-run"):     # (a made fault: the runner stands still; G10 and G11 must FAIL)
+		Input.action_press("move_fwd")
+		Input.action_press("sprint")
 	var far := -INF
 	var low := INF
 	var t := 0.0
+	var from: float = me.global_position.z
+	var last: float = from
+	var top := 0.0                 # their fastest southward, m/s: a runner who never ran has tested no railing (Codex, Crucible 948)
 	while t < secs:
 		await get_tree().physics_frame
 		t += 1.0 / 60.0
 		far = maxf(far, me.global_position.z)
 		low = minf(low, me.global_position.y)
+		top = maxf(top, (me.global_position.z - last) * 60.0)
+		last = me.global_position.z
 	Input.action_release("move_fwd")
 	Input.action_release("sprint")
-	return [far, low]
+	return [far, low, far - from, top]
 
 
 func _put(at: Vector3, facing: Vector3) -> void:
