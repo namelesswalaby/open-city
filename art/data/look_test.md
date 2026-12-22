@@ -9,10 +9,10 @@ Read from the built `.glb` files. "Drawn" leaves out the solid shape, which is t
 | Model | Triangles drawn | Surfaces | Image | File | Image in video memory |
 |---|---|---|---|---|---|
 | Shop, now | 1,596 | 13 | none | 135 KB | none |
-| Shop, painted | 812 (outside 616, inside 196) | 3 (outside 2, inside 1) | 512 x 512, 62 KB | 175 KB | 171 KB compressed, 1,365 KB not |
+| Shop, painted | 812 (outside 616, inside 196) | 3 (outside 2, inside 1) | 512 x 720, 98 KB | 211 KB | 240 KB compressed, 1,920 KB not |
 | Tower, now | 12,382 | 18 | none | 766 KB | none |
-| Tower, painted | 1,846 (outside 976, banking hall 870) | 2 (outside 1, hall 1) | 1024 x 1024, 218 KB | 467 KB | 683 KB compressed, 5,461 KB not |
-| Tower, painted, far | 58 | 1 | 512 x 256, 69 KB | 76 KB | 85 KB compressed, 683 KB not |
+| Tower, painted | 1,846 (outside 976, banking hall 870) | 2 (outside 1, hall 1) | 1024 x 1280, 350 KB | 599 KB | 853 KB compressed, 6,827 KB not |
+| Tower, painted, far | 58 | 1 | 512 x 256, 68 KB | 75 KB | 85 KB compressed, 683 KB not |
 
 Files are in thousands of bytes. Video memory is worked out from the image's size (BC1 or RGBA8, with mipmaps), not measured.
 

@@ -3,7 +3,7 @@
 Same outside size, same open doors, same walkable shop and exactly the same solid shape as today's
 model, which is not changed. What differs is how it is drawn: simple shapes carry what sticks out
 (piers, sills, belt course, cornice, crest, door recess) and everything flat is painted into one
-512 x 512 image made below from numbers and a seed. The outside is two draws, the brick (role "wall", for the game to
+512 x 720 image made below from numbers and a seed. The outside is two draws, the brick (role "wall", for the game to
 tint) and the rest; the inside is a part of its own, one draw. The sign band is blank, for each shop's own name.
 
 Run with:  python3 art/build.py kit_shopfront_wide_b_painted
@@ -43,7 +43,7 @@ def stone(r, seam=0.46, block=0.92, x0=0.0):
 def bay(sheet, x, y, w, h, mw, mh, top_floor):
     """One upper bay, pier middle to pier middle and floor to floor. Laid three times across, the middle one
     turned over, so the blinds never line up."""
-    r = sheet.region(x, y, w, h, mw, mh)
+    r = sheet.place(w, h, mw, mh)
     c = mw / 2
     stone(r, x0=c - 0.46)
     x0, x1, y0, y1 = c - 1.325, c + 1.325, 0.70, 2.85
@@ -121,7 +121,7 @@ def paint_can(r, x, y, w, h, colour):
 
 def display(sheet):
     """The shop window, stall riser to transom: the best-loved picture on the front, so it gets the most paint."""
-    r = sheet.region(0, 176, 176, 168, 3.64, 3.54)          # metres above the shop floor (0.08)
+    r = sheet.place(176, 168, 3.64, 3.54)          # metres above the shop floor (0.08)
     c = r.mw / 2
     r.fill(GREEN)
     r.mottle(0.6, 0.5, 0.08)
@@ -211,7 +211,7 @@ def display(sheet):
 
 def pier(sheet):
     """A fluted pier with its cap and foot, 0.64 wide and 7.70 high."""
-    r = sheet.region(352, 0, 28, 176, 0.64, 7.70)
+    r = sheet.place(28, 176, 0.64, 7.70)
     r.fill("#f5ead0")
     r.mottle(0.6, 1.2, 0.05)
     for k in range(3):
@@ -234,7 +234,7 @@ def pier(sheet):
 
 
 def stair_door(sheet):
-    r = sheet.region(380, 0, 56, 168, 1.12, 3.54)
+    r = sheet.place(56, 168, 1.12, 3.54)
     r.fill(STONE)
     r.fill("#4b2a20", r.box(0.0, 0, 1.12, 2.40))
     r.mottle(0.1, 1.2, 0.10)
@@ -258,7 +258,7 @@ def stair_door(sheet):
 
 
 def shop_door(sheet):
-    r = sheet.region(436, 0, 44, 112, 0.92, 2.36)
+    r = sheet.place(44, 112, 0.92, 2.36)
     r.fill("#7a3f2a")
     r.mottle(0.08, 1.0, 0.12)
     pane(r, 0.15, 0.86, 0.77, 2.20, 0.0, warm=0.3)
@@ -277,7 +277,7 @@ def swatches(sheet):
     out = {}
     for name, x, y, w, h, colour in (("wood", 480, 0, 32, 56, "#6d4a2c"), ("cream", 480, 56, 32, 56, "#f2e7cb"), ("green", 436, 112, 76, 24, GREEN),
                                      ("lead", 436, 136, 76, 18, "#6e675c")):
-        r = sheet.region(x, y, w, h, w / 48, h / 48)
+        r = sheet.place(w, h, w / 48, h / 48)
         r.fill(colour)
         r.mottle(0.25, 0.25, 0.10)
         if name == "cream":
@@ -295,7 +295,7 @@ def swatches(sheet):
 
 def shelves(sheet):
     """The shop's side wall: beadboard below, stocked shelves above. 5.88 m long, repeated."""
-    r = sheet.region(176, 176, 176, 168, 5.88, 4.08)
+    r = sheet.place(176, 168, 5.88, 4.08)
     r.fill("#cdb98c")
     r.mottle(0.8, 0.6, 0.06)
     r.fill("#54392a", r.box(0, 0.55, 5.88, 3.05))
@@ -332,7 +332,7 @@ def shelves(sheet):
 
 
 def back_window(sheet):
-    r = sheet.region(448, 176, 64, 88, 1.30, 1.80)
+    r = sheet.place(64, 88, 1.30, 1.80)
     r.fill("#c9b591")
     r.fill("#5a5a50", r.box(0.10, 0.16, 1.20, 1.66))
     for a, b in ((0.16, 0.62), (0.68, 1.14)):
@@ -346,7 +346,7 @@ def back_window(sheet):
 
 def roof(sheet):
     """Tar and gravel, 6 x 6 m, turned over at each join: black seams, brushed streaks, old puddles gone pale."""
-    r = sheet.region(352, 176, 96, 96, 6.0, 6.0)
+    r = sheet.place(96, 96, 6.0, 6.0)
     r.fill("#6a655c")
     r.mottle(1.6, 1.6, 0.16)
     r.mottle(0.2, 0.2, 0.08)
@@ -360,7 +360,7 @@ def roof(sheet):
 
 
 def floor(sheet):
-    r = sheet.region(352, 272, 96, 72, 3.0, 2.25)
+    r = sheet.place(96, 72, 3.0, 2.25)
     r.fill("#8a6238")
     for k in range(18):
         y = k * 0.125
@@ -374,7 +374,7 @@ def floor(sheet):
 
 
 def counter(sheet):
-    r = sheet.region(448, 264, 64, 40, 2.1, 1.0)
+    r = sheet.place(64, 40, 2.1, 1.0)
     r.fill("#6b4327")
     r.mottle(0.1, 0.6, 0.10)
     for k in range(3):
@@ -385,7 +385,7 @@ def counter(sheet):
 
 
 def step(sheet):
-    r = sheet.region(448, 304, 64, 40, 2.0, 1.25)
+    r = sheet.place(64, 40, 2.0, 1.25)
     r.fill("#a89c86")
     r.mottle(0.5, 0.4, 0.12)
     r.mottle(0.06, 0.06, 0.05)
@@ -394,7 +394,7 @@ def step(sheet):
 
 
 def date_stone(sheet):
-    r = sheet.region(436, 154, 76, 22, 1.90, 0.52)
+    r = sheet.place(76, 22, 1.90, 0.52)
     r.fill("#eadbb8")
     r.mottle(0.4, 0.3, 0.05)
     r.raised(0.02, 0.02, 1.88, 0.50, 0.04)
@@ -407,14 +407,14 @@ def date_stone(sheet):
 
 def sign(sheet):
     """The sign band, 11.56 m, left blank: each shop's own name is put on it by the block."""
-    r = sheet.region(0, 344, 512, 40, 11.56, 0.46)
+    r = sheet.place(496, 40, 11.56, 0.46)
     fascia(r)
     return r
 
 
 def cornice(sheet):
     """Mould, dentils and their shadow, repeated along the wall: 5.5 m, ten dentils."""
-    r = sheet.region(0, 384, 512, 28, 5.5, 0.62, wrap=True)
+    r = sheet.place(512, 28, 5.5, 0.62, wrap=True)
     r.fill("#efe2c0")
     r.mottle(0.7, 0.3, 0.05)
     r.shade(r.box(0, 0.0, 5.5, 0.24), "#4a382c", 0.62)
@@ -436,13 +436,13 @@ def cornice(sheet):
 
 def party_brick(sheet):
     """Painted near neutral: the game gives the role "wall" its colour, so two of these need not match."""
-    r = sheet.region(0, 412, 512, 100, 12.8, 2.5, wrap=True)
+    r = sheet.place(512, 100, 12.8, 2.5, wrap=True)
     brick(r, "wall")
     return r
 
 
 def paint():
-    s = Sheet(512, 512, ss=4, seed=1911)
+    s = Sheet(512, 720, ss=4, seed=1911)
     p = {"bay2": bay(s, 0, 0, 176, 176, 3.65, 3.70, False), "bay3": bay(s, 176, 0, 176, 176, 3.65, 3.70, True)}
     p.update(display=display(s), pier=pier(s), stair=stair_door(s), door=shop_door(s), shelves=shelves(s), rear=back_window(s),
              roof=roof(s), floor=floor(s), counter=counter(s), step=step(s), sign=sign(s), cornice=cornice(s), brick=party_brick(s), date=date_stone(s))
@@ -626,7 +626,7 @@ def build():
     k.make("inside", PNG, part="inside")
     print("OC_BUILD   of which outside %d, inside %d" % (2 * k.inner, 2 * (len(k.quads) - k.inner)))
     solid.name = "solid-colonly"
-    export_painted(NAME, os.path.dirname(HERE), "Look test: the painted twin of kit_shopfront_wide_b. Two roles, `wall` to be tinted and `painted`, on one 512 x 512 image "
+    export_painted(NAME, os.path.dirname(HERE), "Look test: the painted twin of kit_shopfront_wide_b. Two roles, `wall` to be tinted and `painted`, on one 512 x 720 image "
                    "painted by this script, shade baked in the corner colours. Same solid shape as today's model.")
 
 
