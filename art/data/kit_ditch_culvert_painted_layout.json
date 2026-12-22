@@ -1,0 +1,11 @@
+{"size": [1024, 256], "pieces": [
+{"name": "upper bank", "rect": [304, 96, 520, 40], "wrap": false, "metres": [9.4, 0.72]},
+{"name": "damp bank", "rect": [208, 152, 520, 40], "wrap": false, "metres": [9.4, 0.72]},
+{"name": "silt", "rect": [208, 208, 520, 38], "wrap": false, "metres": [9.4, 0.68]},
+{"name": "earth face", "rect": [304, 8, 310, 68], "wrap": false, "metres": [3.1, 0.68]},
+{"name": "gravel drive", "rect": [8, 8, 182, 221], "wrap": false, "metres": [2.6, 3.16]},
+{"name": "corrugated pipe", "rect": [792, 8, 180, 44], "wrap": false, "metres": [1.8, 0.44]},
+{"name": "pipe mouth", "rect": [208, 8, 78, 78], "wrap": false, "metres": [0.6, 0.6]},
+{"name": "reed", "rect": [632, 8, 64, 64], "wrap": false, "metres": [0.04, 1.0]},
+{"name": "cattail head", "rect": [712, 8, 64, 64], "wrap": false, "metres": [0.06, 0.22]}
+]}
