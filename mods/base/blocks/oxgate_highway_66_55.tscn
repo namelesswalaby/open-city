@@ -1,0 +1,116 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_lumber_yard_painted.glb" id="oxgate_lumber_yard_painted"]
+
+[node name="oxgate_highway_66_55" type="Node3D"]
+script = ExtResource("block")
+title = "Truss and Daughters, lumber and coal, on the highway north of Oxgate"
+ground_color = Color(0.36, 0.42, 0.27, 1)
+more = {"roads": false, "pavement_ring": false, "land_ground": true, "paint_reach": 50, "scatter": []}
+metadata/_about = "Oxgate's highway (docs/towns/oxgate_town.md). Written by tools/make_oxgate_highway.py: do not edit by hand."
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="TruckIn" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39, 0, -20)
+script = ExtResource("paint")
+size = Vector2(22, 7)
+color = Color(0.62, 0.59, 0.53, 1)
+
+[node name="Between" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33, 0, 3.75)
+script = ExtResource("paint")
+size = Vector2(8, 40.5)
+color = Color(0.62, 0.59, 0.53, 1)
+
+[node name="Lot" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43.5, 0, 37)
+script = ExtResource("paint")
+size = Vector2(13, 26)
+color = Color(0.3, 0.3, 0.29, 1)
+
+[node name="RowShop1" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38, 0, 28.3)
+script = ExtResource("paint")
+size = Vector2(0.12, 5.4)
+color = Color(0.82, 0.82, 0.78, 1)
+
+[node name="RowShop2" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40.7, 0, 28.3)
+script = ExtResource("paint")
+size = Vector2(0.12, 5.4)
+color = Color(0.82, 0.82, 0.78, 1)
+
+[node name="RowShop3" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43.4, 0, 28.3)
+script = ExtResource("paint")
+size = Vector2(0.12, 5.4)
+color = Color(0.82, 0.82, 0.78, 1)
+
+[node name="RowShop4" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46.1, 0, 28.3)
+script = ExtResource("paint")
+size = Vector2(0.12, 5.4)
+color = Color(0.82, 0.82, 0.78, 1)
+
+[node name="RowShop5" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.8, 0, 28.3)
+script = ExtResource("paint")
+size = Vector2(0.12, 5.4)
+color = Color(0.82, 0.82, 0.78, 1)
+
+[node name="RowMid1" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.4, 0, 43.4)
+script = ExtResource("paint")
+size = Vector2(0.12, 10.8)
+color = Color(0.82, 0.82, 0.78, 1)
+
+[node name="RowMid2" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44.1, 0, 43.4)
+script = ExtResource("paint")
+size = Vector2(0.12, 10.8)
+color = Color(0.82, 0.82, 0.78, 1)
+
+[node name="RowMid3" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46.8, 0, 43.4)
+script = ExtResource("paint")
+size = Vector2(0.12, 10.8)
+color = Color(0.82, 0.82, 0.78, 1)
+
+[node name="RowMid4" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49.5, 0, 43.4)
+script = ExtResource("paint")
+size = Vector2(0.12, 10.8)
+color = Color(0.82, 0.82, 0.78, 1)
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="LumberYard" parent="Buildings" instance=ExtResource("oxgate_lumber_yard_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 22)
+metadata/pad = false
+metadata/height = 6.3
+metadata/walk_in = true
+metadata/far_color = "#a98a5c"
+
+[node name="LumberWords" type="Label3D" parent="Buildings"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60, 3.69, 19.36)
+metadata/pad = false
+pixel_size = 0.0052
+shaded = true
+double_sided = false
+modulate = Color(0.13, 0.25, 0.2, 1)
+outline_size = 0
+font_size = 96
+text = "TRUSS & DAUGHTERS   lumber and coal"
+
+[node name="Vehicles" type="Node3D" parent="."]
+
+[node name="Car1" type="Node3D" parent="Vehicles"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 47.45, 0.3, 28.3)
+script = ExtResource("spawn")
+thing = "base:pickup"
+use_color = true
+color = Color(0.62, 0.5, 0.3, 1)

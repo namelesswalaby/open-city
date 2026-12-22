@@ -180,8 +180,44 @@ PLACES = {
         "plain_bays": [("Row", -6419.6, 6027.6, -6414.2, 6049.2)], "cars": [("base:pickup", -6416.9, 6034.4, "e", GREEN)],
         "stands": [("Table", "oxgate_picnic_table", -6418, 6014.6, "s")], "gates": [6025.3, 6054.9],
         "trees": [trees(OAKS, 1, (-6412, 6006, -6404, 6020), 6.0, 111, (9, 11))]},
+    "Lumber yard": {
+        # trucks: in by the north gate, down between the two sheds into the yard, load, and off by the south one; the shop's own customers
+        # park in front of its door and come and go by the south gate
+        "piece": 6, "side": "w", "title": "Truss and Daughters, lumber and coal, on the highway north of Oxgate", "wide": True,
+        "level": {"name": "oxgate_lumber_yard", "y": 24.65, "face": 8.0, "line": (-6676, 5476, -6518, 5568)},
+        "buildings": [("LumberYard", "oxgate_lumber_yard_painted", -6597, 5522, "s", "#a98a5c")],
+        "yard": [(-6667, 5494.6, -6569.4, 5559.4)],
+        "paint": [("TruckIn", "gravel", -6572, 5476.5, HWY - ROAD, 5483.5), ("Between", "gravel", -6571, 5483.5, -6563, 5524), ("Edge", "dirt", -6671, 5486, -6666.5, 5558),
+                  ("Lot", "worn", -6563, 5524, -6521, 5556.4), ("LotWay", "gravel", -6547, 5556.4, -6540, 5588.4),
+                  ("OutLeg", "gravel", -6616, 5559, -6608, 5588.4), ("TruckOut", "gravel", -6616, 5588.4, HWY - ROAD, 5595.6)],
+        "bays": [("RowShop", -6562, 5525.6, -6524.2, 5531), ("RowMid", -6558.6, 5538, -6523.5, 5548.8)],
+        "cars": [("base:pickup", -6552.55, 5528.3, "n", TAN), ("base:pickup", -6530.95, 5528.3, "s", GREEN), ("base:van", -6541.05, 5540.7, "s", CREAM)],
+        "lamps": [(-6521.6, 5560, 90), (-6561.6, 5558.6, 0)], "gates": [5480, 5592],
+        "truck_half": 1.75, "truck": [(-6456, 5480), (-6567, 5482), (-6567, 5512), (-6612, 5512), (-6612, 5570), (-6606, 5592), (-6456, 5592)],
+        "words": [("LumberWords", "LumberYard", 57, 3.69, -2.64, 0.0052, "Color(0.13, 0.25, 0.2, 1)", "TRUSS & DAUGHTERS   lumber and coal")],
+        "trees": [trees(MIXED, 5, (-6720, 5572, -6655, 5606), 11.0, 121, (8, 12))]},
+    "Truck stop": {
+        # trucks: in by the north gate, off the drive onto the apron, under the tall canopy to the bays behind the shop, back out past its
+        # north side, and round the east end to the lorry park and the south gate; cars have a gate, a lot and pumps of their own
+        "piece": 7, "side": "e", "title": "Ostrander's truck stop on the highway, north of Oxgate", "wide": True,
+        "level": {"name": "oxgate_truck_stop", "y": 22.7, "face": 10.0, "line": (-6349.5, 5168, -6251, 5306)},
+        "buildings": [("TruckStop", "oxgate_truck_stop_painted", -6300, 5237, "w", "#b0a48e")],
+        "yard": [(-6339, 5178, -6261, 5296)],
+        "paint": [("NorthDrive", "asphalt", HWY + ROAD, 5152, -6167, 5162), ("Apron", "asphalt", -6350, 5162, -6338.6, 5229), ("EastDrive", "asphalt", -6177, 5162, -6167, 5400),
+                  ("SouthDrive", "asphalt", HWY + ROAD, 5400, -6167, 5410), ("NorthCorner", "asphalt", -6187, 5162, -6177, 5170), ("SouthCorner", "asphalt", -6187, 5392, -6177, 5400),
+                  ("LorryPark", "gravel", -6167, 5152, -6102, 5418),
+                  ("CarIn", "asphalt", HWY + ROAD, 5301.5, -6385, 5308.5), ("Lot", "worn", -6385, 5300, -6310, 5331), ("Front", "asphalt", -6350, 5237, -6338.6, 5300), ("Walk", "walk", -6323, 5296.4, -6320.6, 5300)],
+        "bays": [("RowMid", -6368, 5308.6, -6314, 5319.4), ("RowSouth", -6368, 5325.4, -6314, 5330.8)],
+        "stands": [("Lorry1", "mrmc_lorry", -6124, 5204, "e"), ("Lorry2", "quarry_lorry", -6126, 5221, "e"), ("Trailer", "pharma_trailer", -6122, 5317, "e"), ("Lorry3", "mrmc_lorry", -6125, 5333.4, "w")],
+        "cars": [("base:sedan", -6350.45, 5311.3, "n", GREY), ("base:van", -6336.95, 5316.7, "n", CREAM), ("base:pickup", -6361.25, 5328.1, "s", BLUE), ("base:sedan", -6323.45, 5311.3, "s", RED), ("base:van", -6331.55, 5328.1, "n", GREEN)],
+        "lamps": [(-6388, 5311, 180), (-6310, 5333, 0), (-6165, 5190, 0), (-6165, 5290, 0), (-6165, 5384, 0)], "gates": [5157, 5405, 5305],
+        "truck_half": 1.75, "truck": [(-6444, 5157), (-6345, 5170), (-6345, 5202), (-6303, 5202), (-6276, 5202), (-6276, 5223.4), (-6303, 5223.4), (-6200, 5157), (-6172, 5280), (-6140, 5270), (-6200, 5405), (-6444, 5405)],
+        "around": [(-6344, 5270), (-6328.5, 5237)],
+        "words": [("PylonWords", "TruckStop", 48, 12.6, 34.37, 0.0085, "Color(0.72, 0.1, 0.08, 1)", "OSTRANDER'S\\nFUEL  SHOWERS"),
+                  ("StoreWords", "TruckStop", 9, 5.03, 20.15, 0.0068, "Color(0.72, 0.1, 0.08, 1)", "OSTRANDER'S   Loretta cooks here")],
+        "trees": [trees(OAKS, 3, (-6246, 5180, -6192, 5385), 30.0, 131, (9, 12))]},
 }
-BUILT = int(next((a.split("=")[1] for a in sys.argv[1:] if a.startswith("--built=")), 5))  #                                                  # the pieces that stand
+BUILT = int(next((a.split("=")[1] for a in sys.argv[1:] if a.startswith("--built=")), 6))  #                                                  # the pieces that stand
 
 
 def block_name(sq):
@@ -284,7 +320,7 @@ def write(sq, S):
     out += folder("Buildings", S["buildings"] + S["stands"] + S["words"])
     for label, model, x, z, f, far in S["buildings"]:
         out += ['[node name="%s" parent="Buildings" instance=ExtResource("%s")]' % (label, model), 'transform = %s%s)' % (basis(f), where(x, z)),
-                'metadata/pad = "%s"' % label.lower(), 'metadata/height = %.1f' % P.model(model)["box"][1][1], 'metadata/walk_in = true', 'metadata/far_color = "%s"' % far, '']
+                'metadata/pad = %s' % ('"%s"' % label.lower() if not any(PLACES[n].get("wide") and b in PLACES[n]["buildings"] for n in S["places"] for b in [(label, model, x, z, f, far)]) else "false"), 'metadata/height = %.1f' % P.model(model)["box"][1][1], 'metadata/walk_in = true', 'metadata/far_color = "%s"' % far, '']
     for label, model, x, z, f in S["stands"]:
         out += ['[node name="%s" parent="Buildings" instance=ExtResource("%s")]' % (label, model), 'transform = %s%s)' % (basis(f), where(x, z)), 'metadata/pad = false', '']
     for label, _, mx, my, mz, size, colour, text, b in S["words"]:
@@ -303,6 +339,18 @@ def write(sq, S):
         c, s = round(math.cos(math.radians(deg)), 5), round(math.sin(math.radians(deg)), 5)
         out += ['[node name="Lamp%d" type="Node3D" parent="Lamps"]' % (k + 1), 'transform = Transform3D(%s, 0, %s, 0, 1, 0, %s, 0, %s, %s)' % (c, s, -s, c, where(x, z)), 'script = ExtResource("lamp")', '']
     open(os.path.join(OUT, nm + ".tscn"), "w", encoding="utf-8", newline="\n").write("\n".join(out))
+
+
+def earthworks():
+    """A place wider than its square stands on one level (a building's own level patch stops short of a square's edge)."""
+    out = []
+    for p in standing().values():
+        v = p.get("level")
+        if v:
+            x0, z0, x1, z1 = v["line"]
+            out.append({"name": v["name"], "kind": "works", "ways": ["col_-4_2"], "face": v["face"], "bare": True, "color": "",
+                        "levels": [{"how": "set", "y": v["y"], "line": [[x0, z0], [x1, z0], [x1, z1], [x0, z1]]}], "ramps": []})
+    return out
 
 
 def cells():
@@ -386,8 +434,15 @@ def check_place(name, p):
         if reach < CLEAR or (b[0] - HWY) * side < 0:
             bad.append("%s stands %.1f m from the highway's middle" % (n, reach))
     everything = boxes + loose
+    yards = {}                                              # (a model with a yard of its own: by what stands in it, not by its box)
+    for b in p["buildings"] if p.get("wide") else []:
+        yards["building " + b[0]] = near(world_solid(b[1], b[2], b[3], b[4], .3, 1.75), .1, drawn(*b[1:5]))
     for i, (n, a) in enumerate(everything):
         for m, b in everything[i + 1:]:
+            if n in yards:
+                if any(b[0] <= q[0] * GRID <= b[2] and b[1] <= q[1] * GRID <= b[3] for q in yards[n]):
+                    bad.append("%s stands in %s" % (m, n))
+                continue
             if n != "a thing" and a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]:
                 bad.append("%s and %s in one place" % (n, m))
     for t in p.get("trees", []):
@@ -405,7 +460,7 @@ def check_place(name, p):
     zs = [v for q in p["paint"] for v in (q[3], q[5])]
     area = (min(xs) - 2, min(zs) - 2, max(xs) + 2, max(zs) + 2)
     ground = set()
-    for _, colour, x0, z0, x1, z1 in p["paint"]:
+    for _, colour, x0, z0, x1, z1 in p["paint"] + [("", "asphalt", *y) for y in p.get("yard", [])]:
         if colour in DRIVEN + ("walk",):                    # (a car may cross a painted walk)
             ground |= {(i, k) for i in range(math.ceil(x0 / GRID), math.floor(x1 / GRID) + 1) for k in range(math.ceil(z0 / GRID), math.floor(z1 / GRID) + 1)}
     n = round(CAR / GRID)
@@ -495,7 +550,8 @@ def check():
     for sq, s in sorted(S.items()):
         b = [(q[0], drawn(*q[1:5])) for q in s["buildings"] + s["stands"]]
         over = [n for n, r in b if min(r[0] - sq[0] * CELL, r[1] - sq[1] * CELL) < -INSIDE - .01 or max(r[2] - sq[0] * CELL, r[3] - sq[1] * CELL) > INSIDE + .01]
-        bad += ["%s: %s lies over the square's edge" % (block_name(sq), n) for n in over if BREAK != "square"]
+        wide = {q[0] for n in s["places"] if PLACES[n].get("wide") for q in PLACES[n]["buildings"]}      # (it stands on a level of its own)
+        bad += ["%s: %s lies over the square's edge" % (block_name(sq), n) for n in over if BREAK != "square" and n not in wide]
         if len(s["paint"]) > PAINT_MOST:
             bad.append("%s: %d painted, and a square can have %d" % (block_name(sq), len(s["paint"]), PAINT_MOST))
         most = STOCK_MOST if any(PLACES[n].get("stock") for n in s["places"]) else CARS_MOST
