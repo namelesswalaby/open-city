@@ -3442,6 +3442,7 @@ def build():
     mega_lines, mega_notes = megacorp_lines(land)
     q_line, q_notes = quarry_line(land, out_ways, line, {(c[0], c[1]): float(w["level"]) for w in ([{"level": RESERVOIR["level"], "cells": wet_cells}, hole_water]) for c in w["cells"]})
     out_ways.append(q_notes["road"])        # Stanehollow's station road (the PC's item 207)
+    make_oxgate_works_west.ways(out_ways)   # (Mill Street, and where it meets Market Road)
     homes, home_cells = homes_record(out_rivers, out_ways, [PLAT["houseboat_from"][0], 1.0, PLAT["houseboat_from"][1]])
     circle_bays(out_ways, circle_mid)
     for w in out_ways:                      # (the mile road is Oxgate's Main Street where its blocks are built, and a country road past them)
