@@ -106,3 +106,20 @@ def beam(t, r, a, b, w, h, ends=False):
     if ends:
         for at, order in ((b, (0, 1, 2, 3)), (a, (3, 2, 1, 0))):
             shape(t, r, [tuple(at + ring[i]) for i in order], [(0, 0), (min(r.mw, w), 0), (min(r.mw, w), min(r.mh, h)), (0, min(r.mh, h))])
+
+
+def frustum(t, r, x, z, w0, d0, y0, w1, d1, y1, dx=0.0, dz=0.0, top=True, under=None):
+    """A heap, a mound, a hopper: a w0 x d0 foot at y0 and a w1 x d1 top at y1 (its middle shifted by dx, dz), every
+    side wearing the whole of r. top: close it (True: with r; a piece: with that)."""
+    lo = [(x - w0 / 2, y0, z + d0 / 2), (x + w0 / 2, y0, z + d0 / 2), (x + w0 / 2, y0, z - d0 / 2), (x - w0 / 2, y0, z - d0 / 2)]
+    hi = [(x + dx - w1 / 2, y1, z + dz + d1 / 2), (x + dx + w1 / 2, y1, z + dz + d1 / 2),
+          (x + dx + w1 / 2, y1, z + dz - d1 / 2), (x + dx - w1 / 2, y1, z + dz - d1 / 2)]
+    whole = [(0, 0), (r.mw, 0), (r.mw, r.mh), (0, r.mh)]
+    for i in range(4):
+        j = (i + 1) % 4
+        shape(t, r, [lo[i], lo[j], hi[j], hi[i]], whole)
+    if top:
+        p = r if top is True else top
+        shape(t, p, hi, [(0, 0), (p.mw, 0), (p.mw, p.mh), (0, p.mh)])
+    if under:
+        shape(t, under, [lo[3], lo[2], lo[1], lo[0]], [(0, 0), (under.mw, 0), (under.mw, under.mh), (0, under.mh)])
