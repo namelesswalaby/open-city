@@ -280,7 +280,7 @@ def plain(k, p, way, a0, a1, y0, y1, at):
     f = getattr(k, way)
     y = y0
     while y < y1 - 1e-6:
-        top = min(y1, y + 1.2)
+        top = min(y1, y + 1.0)
         f(a0, a1, y, top, at, p["belfry"].uv(0, 0.06, min(5.04, a1 - a0), 0.06 + top - y))
         y = top
 
