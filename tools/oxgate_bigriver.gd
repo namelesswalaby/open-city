@@ -1,0 +1,498 @@
+extends Node
+## Check: Oxgate's big river in the game (tools/make_oxgate_bigriver.py writes it; cards R01 to R03). The python check reads the
+## map; this one plays it. The host only, with the real map:
+##     -- --host --bigriver --map=base:region --port=24601
+##     ... --bigriver-only=ground       the land only (no boat, swimmer or walker)
+##     ... --bigriver-break=reef        a made fault: a bar of ground 0.5 m over the water across the channel at the join with the
+##                                      gorge, z 7550 (a fill earthwork added to the map before the city is built): B1 must FAIL
+##     ... --bigriver-break=seamreef    the same bar 160 m before the river's last built place: B1 must FAIL
+##     ... --bigriver-break=ridge       the land beside the river's west bank stands 25 m higher (a fill added): B3 must FAIL
+## Checks:
+##   B1 no reef, no dry pocket: along the river's middle from the gorge below Main to 120 m short of the end, and across the water
+##      at five places, the game's ground is under the water by 2.5 m (the middle) or 0.5 m (across); the lattice every 40 m over the
+##      line and 300 m beyond it has no wet place outside the line (a pit the earthwork did not mean)
+##   B2 nothing wet that was dry: no corner or place of an Oxgate square, and no place of a road or railway within the box, is under
+##      the water
+##   B3 the banks in the game: every 10 m round the line, across the face metre by metre, none steeper than 27.5 degrees
+##   B4 a motorboat from the gorge below Main's bridge, under it, up the river to 120 m short of its end and back, never aground
+##   B5 a swimmer climbs out on both banks at places along the river, with no key but forward
+##   B6 a person walks up the steepest bank, from the bed's edge to the top
+## Ends with OXGATE_BIGRIVER_GAME: PASS or FAIL, and exits nonzero on FAIL.
+
+const Movement := preload("res://core/movement.gd")
+const NAME := "oxgate_bigriver"
+const BOAT := "base:motorboat"
+## The river's middle, the way up from the gorge (the final plan's own places, tools/make_oxgate_bigriver.py ARM, reversed): the boat's route.
+const MIDDLE := [Vector2(-8300, 7750), Vector2(-8300, 7700), Vector2(-8300, 7650), Vector2(-8300, 7600), Vector2(-8301.1, 7551.1), Vector2(-8302.2, 7501.1), Vector2(-8303.7, 7451.1), Vector2(-8305.9, 7401.2),
+	Vector2(-8309.8, 7351.4), Vector2(-8315.9, 7301.7), Vector2(-8324.7, 7252.5), Vector2(-8336.1, 7203.8), Vector2(-8349.7, 7155.7),
+	Vector2(-8365.6, 7108.3), Vector2(-8383.7, 7061.7), Vector2(-8404.2, 7016.1), Vector2(-8426.8, 6971.5), Vector2(-8450.7, 6927.6),
+	Vector2(-8475.8, 6884.4), Vector2(-8502.3, 6842.0), Vector2(-8529.0, 6799.7), Vector2(-8555.4, 6757.3), Vector2(-8582.1, 6715.0),
+	Vector2(-8607.7, 6672.0)]
+const GORGE_START := Vector2(-8335.0, 8120.0)       # in the gorge's water, south of Main's bridge (z 7950)
+const NORTH_END := 120.0                            # the river's last built place less this is as far as the boat goes
+const SWIM_AT := [2, 5, 8, 11, 14, 17]              # places of MIDDLE the swimmers start from, both banks
+
+var main: Node
+var me: Node3D
+var city: Node
+var failed := 0
+var said := 0
+var line := PackedVector2Array()
+var face := 96.0
+var bed := -4.0
+var _spawned: Array = []
+var steep_at := Vector2.ZERO
+var steep_dir := Vector2.ZERO
+
+
+## --bigriver-break=...: a bar of ground (or a ridge) added to the map before the city is built (core/main.gd _ready).
+static func made_map(m: Dictionary) -> Dictionary:
+	var out := m.duplicate(true)
+	var args := OS.get_cmdline_user_args()
+	if "--bigriver-break=ridge" in args:
+		out["earthworks"].append({"name": "bigriver_break_ridge", "face": 30.0, "levels": [{"how": "fill", "y": 60.0,
+			"line": [[-8700.0, 6700.0], [-8450.0, 6700.0], [-8450.0, 7300.0], [-8700.0, 7300.0]]}]})
+		print("BIGRIVER --bigriver-break=ridge: the land west of the river at x -8700 to -8450, z 6700 to 7300 filled to 60 m")
+		return out
+	var bar: Array = [[-8420.0, 7530.0], [-8180.0, 7530.0], [-8180.0, 7570.0], [-8420.0, 7570.0]]
+	if "--bigriver-break=seamreef" in args:
+		bar = [[-8445.1, 6724.7], [-8423.9, 6758.7], [-8610.9, 6875.3], [-8632.1, 6841.3]]
+	out["earthworks"].append({"name": "bigriver_break_reef", "face": 4.0, "levels": [{"how": "fill", "y": 0.5, "line": bar}]})
+	print("BIGRIVER --bigriver-break: a bar of ground 0.5 m over the water across the channel at %s" % [bar[0]])
+	return out
+
+
+func run(m: Node) -> void:
+	main = m
+	name = "OxgateBigriverTool"
+	while not main.in_game or main.local_player() == null:
+		await get_tree().physics_frame
+	me = main.local_player()
+	city = main.city
+	for rule in ["base:pedestrians", "base:traffic", "base:police"]:
+		Rules.set_value(rule, 0)
+	Rules.set_value("base:fall_harm", false)
+	Hooks.on("entity_spawned", func(info): _spawned.append(info["entity"]))
+	var args := OS.get_cmdline_user_args()
+	var rec: Dictionary = {}
+	for e in city.map.get("earthworks", []):
+		if str(e.get("name", "")) == NAME:
+			rec = e
+	if rec.is_empty():
+		_say(false, "B0 the map has the earthwork %s (map %s)" % [NAME, main.map_id])
+		_end()
+		return
+	face = float(rec["face"])
+	bed = float(rec["levels"][0]["y"])
+	for p in rec["levels"][0]["line"]:
+		line.append(Vector2(float(p[0]), float(p[1])))
+	print("BIGRIVER the earthwork: face %.0f m, bed %.1f, %d places in its line; the water at the join %.2f" % [face, bed, line.size(), city.water_at(-8300.0, 7500.0)])
+	await _put(Vector3(-8300.0, 2.0, 7700.0), Vector3(0, 0, -1))
+	_ground()
+	_dry()
+	_banks()
+	if "--bigriver-only=ground" in args:
+		_end()
+		return
+	await _boat()
+	await _swimmers()
+	await _walk_up()
+	_end()
+
+
+func _h(x: float, z: float) -> float:
+	return float(main.ground(Vector3(x, 0.0, z)).y)
+
+
+func _wet(x: float, z: float) -> bool:
+	return _h(x, z) < float(city.water_at(x, z))
+
+
+## How far inside the line a place is (negative outside). Geometry2D.is_point_in_polygon is wrong at the odd place on a lattice, so the
+## side is the majority of three tries a fraction of a metre apart (as tools/oxgate_water.gd).
+func _depth(p: Vector2) -> float:
+	var best := INF
+	var n := line.size()
+	for i in n:
+		best = minf(best, p.distance_squared_to(Geometry2D.get_closest_point_to_segment(p, line[i], line[(i + 1) % n])))
+	var votes := 0
+	for jit in [Vector2.ZERO, Vector2(0.37, 0.11), Vector2(-0.21, 0.29)]:
+		votes += 1 if Geometry2D.is_point_in_polygon(p + jit, line) else 0
+	return sqrt(best) if votes >= 2 else -sqrt(best)
+
+
+func _tangent(k: int) -> Vector2:
+	var a: Vector2 = MIDDLE[maxi(0, k - 1)]
+	var b: Vector2 = MIDDLE[mini(MIDDLE.size() - 1, k + 1)]
+	return (b - a).normalized()
+
+
+# ---- B1: no reef, no dry pocket ------------------------------------------------------------------------------------------
+func _ground() -> void:
+	var worst := -INF
+	var worst_at := Vector2.ZERO
+	var n := 0
+	var bad: Array = []
+	var gz := 8100.0
+	while gz > 7700.0:              # the gorge's own water, below Main's bridge up to the join
+		var h := _h(-8300.0, gz)
+		n += 1
+		if h > -2.5:
+			bad.append("(-8300, %.0f) %.2f m" % [gz, h])
+		worst = maxf(worst, h)
+		gz -= 20.0
+	for k in MIDDLE.size() - 1:
+		var a: Vector2 = MIDDLE[k]
+		var b: Vector2 = MIDDLE[k + 1]
+		var last := k == MIDDLE.size() - 2
+		var s := 0.0
+		while s < a.distance_to(b) - 0.1:
+			var p := a.lerp(b, s / a.distance_to(b))
+			s += 10.0
+			if last and s > a.distance_to(b) - NORTH_END:
+				continue
+			var h := _h(p.x, p.y)
+			n += 1
+			if h > -2.5:
+				bad.append("(%.0f, %.0f) %.2f m" % [p.x, p.y, h])
+			if h > worst:
+				worst = h
+				worst_at = p
+	var across := -INF
+	var across_at := Vector2.ZERO
+	for k in MIDDLE.size() - 4:
+		var t := _tangent(k)
+		var nrm := Vector2(-t.y, t.x)
+		for f in [-45.0, -25.0, 0.0, 25.0, 45.0]:
+			var p: Vector2 = MIDDLE[k] + nrm * f
+			var h := _h(p.x, p.y)
+			n += 1
+			if h > across:
+				across = h
+				across_at = p
+	# The lattice over the line and 300 m beyond: nothing wet outside the line, none dry inside it past the face.
+	var lo := Vector2(INF, INF)
+	var hi := Vector2(-INF, -INF)
+	for p in line:
+		lo = Vector2(minf(lo.x, p.x), minf(lo.y, p.y))
+		hi = Vector2(maxf(hi.x, p.x), maxf(hi.y, p.y))
+	var pits: Array = []
+	var up_in: Array = []
+	var looked := 0
+	var z := lo.y - 300.0
+	while z <= hi.y + 300.0:
+		var x := lo.x - 300.0
+		while x <= hi.x + 300.0:
+			var d := _depth(Vector2(x, z))
+			var h := _h(x, z)
+			looked += 1
+			if d < -2.0 and h < 0.0 and z < 7550.0:
+				pits.append("(%.0f, %.0f) %.1f m, %.0f m outside" % [x, z, h, -d])
+			if d >= face + 1.0 and h > bed + 0.05:
+				up_in.append("(%.0f, %.0f) %.2f m" % [x, z, h])
+			x += 40.0
+		z += 40.0
+	_say(bad.is_empty() and across < -0.5 and pits.is_empty() and up_in.is_empty() and n > 100,
+		"B1 %d places of the middle (the gorge from z 8100 and the river's), the highest %.2f m at (%.0f, %.0f) (under -2.5 wanted); across the water at five places every 100 m, the highest %.2f m at (%.0f, %.0f) (under -0.5 wanted); %d lattice places over the line and 300 m round it: %d wet outside it%s, %d dry inside it past the face%s%s" % [
+			n, worst, worst_at.x, worst_at.y, across, across_at.x, across_at.y, looked, pits.size(), (" (the first " + pits[0] + ")") if not pits.is_empty() else "", up_in.size(), (" (the first " + up_in[0] + ")") if not up_in.is_empty() else "",
+			("; up in the middle: " + ", ".join(bad.slice(0, 4))) if not bad.is_empty() else ""])
+
+
+# ---- B2: nothing wet that was dry ---------------------------------------------------------------------------------------------
+func _dry() -> void:
+	var town: Array = []
+	for c in city.map.get("cells", []):
+		if "oxgate" in str(c.get("block", "")) and not "oxgate_gorge" in str(c.get("block", "")):
+			town.append(Vector2i(int(c["at"][0]), int(c["at"][1])))
+	var cs: float = city.cell_size
+	var looked := 0
+	var wet: Array = []
+	var closest := INF
+	for k: Vector2i in town:
+		for v in 5:
+			for u in 5:
+				var x := (k.x - 0.5 + u * 0.25) * cs
+				var z := (k.y - 0.5 + v * 0.25) * cs
+				looked += 1
+				closest = minf(closest, -_depth(Vector2(x, z)))
+				if _wet(x, z):
+					wet.append("an Oxgate square [%d, %d] at (%.0f, %.0f), %.2f m" % [k.x, k.y, x, z, _h(x, z)])
+	var ways := 0
+	var way_close := INF
+	var way_close_name := ""
+	for w in city.map.get("ways", []) + city.map.get("lines", []):
+		var r: Array = w.get("run", [])
+		for n in r.size():
+			var a := Vector2(float(r[n][0]), float(r[n][1]))
+			var b := a if n + 1 >= r.size() else Vector2(float(r[n + 1][0]), float(r[n + 1][1]))
+			if not (a.x > -9300.0 and a.x < -7700.0 and a.y > 6200.0 and a.y < 7750.0):
+				continue
+			var steps := maxi(1, int(a.distance_to(b) / 5.0))
+			for s in steps:
+				var p := a.lerp(b, float(s) / steps)
+				ways += 1
+				var d := _depth(p)
+				if -d < way_close:
+					way_close = -d
+					way_close_name = str(w.get("name", "?"))
+				if _wet(p.x, p.y) or d > -60.0:
+					wet.append("%s at (%.0f, %.0f), %.2f m, %.0f m from the line" % [w.get("name", "?"), p.x, p.y, _h(p.x, p.y), -d])
+	_say(wet.is_empty() and town.size() >= 150 and ways > 50,
+		"B2 %d places of %d Oxgate squares (the nearest %.0f m from the line) and %d places of ways near the river, every 5 m (the nearest, %s, %.0f m from the line): %s" % [
+			looked, town.size(), closest, ways, way_close_name, way_close, "none wet, none within 60 m" if wet.is_empty() else "wet: " + "; ".join(wet.slice(0, 5))])
+
+
+# ---- B3: the banks ------------------------------------------------------------------------------------------------------------
+func _banks() -> void:
+	var limit := tan(deg_to_rad(27.5))
+	var steep := 0.0
+	var over := 0
+	var n := 0
+	for k in line.size():
+		var a: Vector2 = line[k]
+		var b: Vector2 = line[(k + 1) % line.size()]
+		var L := a.distance_to(b)
+		if L < 0.5:
+			continue
+		var nrm := Vector2(-(b.y - a.y), b.x - a.x) / L
+		if _depth(a.lerp(b, 0.5) + nrm * 3.0) < 0.0:
+			nrm = -nrm
+		var s := 0.0
+		while s < L:
+			var p := a.lerp(b, s / L)
+			s += 10.0
+			if p.y > 7560.0:      # (the join's own few metres, the gorge's park and spur, are the gorge's)
+				continue
+			n += 1
+			var last := _h(p.x - nrm.x * 2.0, p.y - nrm.y * 2.0)
+			var worst := 0.0
+			for d in range(-1, int(face) + 4):
+				var q := p + nrm * d
+				var h := _h(q.x, q.y)
+				worst = maxf(worst, absf(h - last))
+				last = h
+			if worst > limit:
+				over += 1
+			if worst > steep:
+				steep = worst
+				steep_at = p
+				steep_dir = nrm
+	var prof: Array = []
+	for d in range(-1, int(face) + 4, 4):
+		var q := steep_at + steep_dir * d
+		prof.append("%.1f" % _h(q.x, q.y))
+	print("BIGRIVER B3 the steepest bank at (%.0f, %.0f), the ground every 4 m inward: %s" % [steep_at.x, steep_at.y, " ".join(prof)])
+	_say(steep <= limit and steep > 0.05,
+		"B3 the banks in the game: %d places round the line every 10 m, across the face metre by metre: the steepest falls %.2f m in a metre (%.1f degrees) at (%.0f, %.0f), %d steeper than 27.5 degrees (the builder's arithmetic: 26.8)" % [
+			n, steep, rad_to_deg(atan(steep)), steep_at.x, steep_at.y, over])
+
+
+# ---- B4: the boat ------------------------------------------------------------------------------------------------------------
+func _boat() -> void:
+	var at := GORGE_START
+	var out := Vector2(0, -1)
+	await _put(Vector3(at.x - 6.0, 1.0, at.y), Vector3(out.x, 0, out.y))
+	_spawned.clear()
+	var v: Node3D = main.spawn_entity({"id": BOAT, "xform": Transform3D(Basis.looking_at(-Vector3(out.x, 0, out.y), Vector3.UP), Vector3(at.x, float(city.water_at(at.x, at.y)) + 0.3, at.y)), "transient": true})
+	await _wait(2.0)
+	if v == null:
+		_say(false, "B4 a motorboat is put in the gorge")
+		return
+	await _board(v)
+	if me.vehicle != v:
+		_say(false, "B4 the host gets in the boat (in %s)" % [me.vehicle])
+		return
+	print("BIGRIVER B4 the boat at (%.0f, %.0f), %.2f m of water under its middle" % [v.global_position.x, v.global_position.z, float(city.water_at(at.x, at.y)) - _h(at.x, at.y)])
+	var legs: Array = [Vector2(-8335.0, 7950.0)]
+	var end: Vector2 = MIDDLE[MIDDLE.size() - 1]
+	var before: Vector2 = MIDDLE[MIDDLE.size() - 2]
+	var stop := end + (before - end).normalized() * NORTH_END
+	for k in MIDDLE.size() - 1:
+		legs.append(MIDDLE[k])
+	legs.append(stop)
+	var back: Array = legs.duplicate()
+	back.reverse()
+	back.append(Vector2(-8335.0, 8100.0))
+	var res_out: Dictionary = await _drive(v, legs, "up")
+	var res_back: Dictionary = await _drive(v, back.slice(1), "down")
+	me.auto_drive = Vector3(0, 0, 0)
+	var ok: bool = res_out["reached"] and res_back["reached"] and res_out["aground"] == 0 and res_back["aground"] == 0 and v.global_basis.y.dot(Vector3.UP) > 0.8
+	_say(ok, "B4 the motorboat from the gorge at z %.0f, under Main's bridge, up the river to 120 m short of its end at (%.0f, %.0f): %s in %.0f s, aground in %d steps, the least under its keel %.2f m at (%.0f, %.0f); and back down to z 8100: %s in %.0f s, aground in %d steps, the least under its keel %.2f m at (%.0f, %.0f); health %.0f" % [
+		GORGE_START.y, stop.x, stop.y, "there" if res_out["reached"] else "short (stuck at (%.0f, %.0f))" % [res_out["at"].x, res_out["at"].y], res_out["time"], res_out["aground"], res_out["least"], res_out["least_at"].x, res_out["least_at"].y,
+		"there" if res_back["reached"] else "short (stuck at (%.0f, %.0f))" % [res_back["at"].x, res_back["at"].y], res_back["time"], res_back["aground"], res_back["least"], res_back["least_at"].x, res_back["least_at"].y, v.health])
+	me._use()
+	await _wait(1.0)
+	v.queue_free()
+
+
+func _board(v: Node3D) -> void:
+	for side in [-2.6, 2.6, -3.5, 3.5]:
+		me.velocity = Vector3.ZERO
+		me.global_position = v.to_global(Vector3(side, 0.5, 0.0))
+		await _wait(0.5)
+		me._use()
+		await _wait(0.8)
+		if me.vehicle == v:
+			return
+
+
+func _drive(v: Node3D, places: Array, what: String) -> Dictionary:
+	var b: Dictionary = v.boat
+	var t := 0.0
+	var aground := 0
+	var least := INF
+	var least_at := Vector2.ZERO
+	var next := 0
+	var last_log := -10.0
+	var last_pos := Vector2(v.global_position.x, v.global_position.z)
+	var still := 0.0
+	while next < places.size() and t < 600.0:
+		var pos := Vector2(v.global_position.x, v.global_position.z)
+		var target: Vector2 = places[next]
+		if pos.distance_to(target) < 30.0:
+			next += 1
+			continue
+		var fwd := Vector2(v.global_basis.z.x, v.global_basis.z.z).normalized()
+		var side := Vector2(v.global_basis.x.x, v.global_basis.x.z).normalized()
+		var want := (target - pos).normalized()
+		var err := atan2(want.dot(side), want.dot(fwd))
+		var thr := 1.0 if absf(err) < 0.7 else 0.45
+		me.auto_drive = Vector3(thr, clampf(err * 2.0, -1.0, 1.0), 0.0)
+		await get_tree().physics_frame
+		t += 1.0 / 60.0
+		var under := INF
+		for p_local: Vector3 in b["hull"]:
+			var p: Vector3 = v.global_transform * p_local
+			under = minf(under, p.y - _h(p.x, p.z))
+		if under < least:
+			least = under
+			least_at = pos
+		if float(v.afloat_stats.get("aground", 0.0)) > 0.0:
+			aground += 1
+			print("BIGRIVER B4 %s AGROUND at (%.0f, %.0f) after %.1f s: %.2f m under the keel" % [what, pos.x, pos.y, t, under])
+		if t - last_log >= 2.0:
+			last_log = t
+			print("BIGRIVER B4 %s t %.0f (%.0f, %.0f) %.1f m/s, %.2f m under the keel, the water %.2f m deep, heading for (%.0f, %.0f)" % [what, t, pos.x, pos.y, v.linear_velocity.length(), under, float(city.water_at(pos.x, pos.y)) - _h(pos.x, pos.y), target.x, target.y])
+			still = still + 2.0 if pos.distance_to(last_pos) < 3.0 else 0.0
+			last_pos = pos
+			if still >= 20.0:
+				break
+	if next >= places.size():      # (the last place reached: brake, the boat comes to rest well short of the end's slope)
+		me.auto_drive = Vector3(-1.0, 0.0, 0.0)
+		await _wait(4.0)
+		me.auto_drive = Vector3(0, 0, 0)
+	return {"reached": next >= places.size(), "time": t, "aground": aground, "least": least, "least_at": least_at, "at": Vector2(v.global_position.x, v.global_position.z)}
+
+
+# ---- B5: swimmers out ---------------------------------------------------------------------------------------------------------
+func _swimmers() -> void:
+	var s: Dictionary = Movement.conf()["swim"]
+	var outs: Array = []
+	var good := 0
+	var tried := 0
+	for k: int in SWIM_AT:
+		for sgn: float in [1.0, -1.0]:
+			var t := _tangent(k)
+			var nrm := Vector2(-t.y, t.x) * sgn
+			var start := Vector2.INF
+			for d in range(20, 120, 2):          # the water's edge on this side, then 20 m back in
+				var q: Vector2 = MIDDLE[k] + nrm * d
+				if float(city.water_at(q.x, q.y)) - _h(q.x, q.y) < 0.3:
+					start = MIDDLE[k] + nrm * (d - 20.0)
+					break
+			if start == Vector2.INF:
+				outs.append("(%.0f, %.0f) side %d: no shore within 120 m" % [MIDDLE[k].x, MIDDLE[k].y, int(sgn)])
+				continue
+			tried += 1
+			var water: float = float(city.water_at(start.x, start.y))
+			await _put(Vector3(start.x, water - float(s["float"]), start.y), Vector3(nrm.x, 0, nrm.y))
+			await _wait(1.0)
+			var swam: bool = me.stance == "swim"
+			Input.action_press("move_fwd")
+			var tt := 0.0
+			while tt < 120.0:
+				await get_tree().physics_frame
+				tt += 1.0 / 60.0
+				var here := Vector2(me.global_position.x, me.global_position.z)
+				if me.stance == "" and me.is_on_floor() and _h(here.x, here.y) > water + 1.0:
+					break
+			Input.action_release("move_fwd")
+			var here := Vector2(me.global_position.x, me.global_position.z)
+			var out_ok: bool = swam and me.stance == "" and me.is_on_floor() and _h(here.x, here.y) > water + 1.0
+			good += int(out_ok)
+			outs.append("(%.0f, %.0f) %s: %s, %s after %.0f s, %.1f m over the water" % [MIDDLE[k].x, MIDDLE[k].y, "east" if sgn > 0 else "west", "swam" if swam else "NOT swimming ('%s')" % me.stance, "out on its feet" if out_ok else "STILL IN ('%s')" % me.stance, tt, _h(here.x, here.y) - water])
+			print("BIGRIVER B5 %s" % outs[-1])
+	_say(good == tried and tried >= 8, "B5 swimmers out at %d of %d bank places tried: %s" % [good, tried, "; ".join(outs)])
+
+
+# ---- B6: up the steepest bank ---------------------------------------------------------------------------------------------------
+func _walk_up() -> void:
+	var p := steep_at
+	var nrm := steep_dir
+	var foot := p
+	var low := INF
+	for d in range(0, int(face) + 1):
+		var q := p + nrm * d
+		var h := _h(q.x, q.y)
+		if h < low - 0.01:
+			low = h
+			foot = q
+	var top := p - nrm * 6.0
+	var top_h := _h(top.x, top.y)
+	await _put(Vector3(foot.x, low + 0.2, foot.y), Vector3(-nrm.x, 0, -nrm.y))
+	await _wait(1.0)
+	Input.action_press("move_fwd")
+	var t := 0.0
+	while t < 90.0:
+		await get_tree().physics_frame
+		t += 1.0 / 60.0
+		var here := Vector2(me.global_position.x, me.global_position.z)
+		if here.distance_to(foot) >= foot.distance_to(top) - 1.0:
+			break
+	Input.action_release("move_fwd")
+	var here := Vector2(me.global_position.x, me.global_position.z)
+	var ok := here.distance_to(foot) >= foot.distance_to(top) - 1.5 and me.global_position.y > top_h - 1.0
+	_say(ok, "B6 up the steepest bank at (%.0f, %.0f): from its foot (%.0f, %.0f) at %.1f m toward the top %.0f m off at %.1f m: %s after %.0f s, at (%.0f, %.0f), %.1f m" % [
+		p.x, p.y, foot.x, foot.y, low, foot.distance_to(top), top_h, "at the top" if ok else "SHORT", t, here.x, here.y, me.global_position.y])
+
+
+func _put(at: Vector3, facing: Vector3) -> void:
+	for key in ["move_fwd", "sprint", "jump", "crouch"]:
+		Input.action_release(key)
+	if me.vehicle != null:
+		me._use()
+		await _wait(0.5)
+	me.rotation.y = atan2(-facing.x, -facing.z)
+	me.global_position = at
+	me.velocity = Vector3.ZERO
+	city.refresh()
+	var waited := 0.0
+	while not city.ground_ready(at) and waited < 30.0:
+		me.global_position = at
+		me.velocity = Vector3.ZERO
+		await get_tree().physics_frame
+		waited += 1.0 / 60.0
+	me.global_position = at
+	me.velocity = Vector3.ZERO
+	await get_tree().physics_frame
+
+
+func _say(ok: bool, what: String) -> void:
+	print("BIGRIVER %s: %s" % ["ok" if ok else "FAIL", what])
+	said += 1
+	if not ok:
+		failed += 1
+
+
+func _wait(seconds: float) -> void:
+	var t := 0.0
+	while t < seconds:
+		await get_tree().physics_frame
+		t += get_physics_process_delta_time()
+
+
+func _end() -> void:
+	var want := 3 if "--bigriver-only=ground" in OS.get_cmdline_user_args() else 6
+	print("OXGATE_BIGRIVER_GAME: %s" % ("PASS" if failed == 0 and said >= want else "FAIL (%d failed, %d of %d verdicts)" % [failed, said, want]))
+	await _wait(0.3)
+	get_tree().quit(1 if failed > 0 or said < want else 0)

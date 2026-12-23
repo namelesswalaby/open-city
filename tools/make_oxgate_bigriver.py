@@ -1,0 +1,552 @@
+#!/usr/bin/env python3
+"""Oxgate's big river, W1 to W3 (cards R01 to R03): the west arm from the park's north end on past its first bend (W1), on to the
+place where it splits (W2), and the river before the split, out past the map's west edge (W3). The line is the final plan's own
+(docs/cards/data/oxgate_ring.json); it runs the way the water flows, and this tool digs it the other way, up from the gorge.
+
+    python3 tools/make_oxgate_bigriver.py                 checks the map as stored (OXGATE_BIGRIVER: PASS / FAIL)
+    python3 tools/make_oxgate_bigriver.py --break=NAME    a made fault, which must FAIL:
+      made in a copy of the map, the tool left right (what a stale or damaged region.json looks like):
+        reef (a bar of ground 0.5 m over the water across the channel at the join with the gorge, z 7550), seamreef (the same
+        across the river at the end of the last piece but one, where the next piece opens it), wet (a corner of an Oxgate square
+        lowered to the bed), nocut (the earthwork gone), noroll (the roll's earthwork gone), ridge (the land beside the river
+        stands 25 m higher: a bank too steep to walk)
+      made in the tool (the map is built from it, not read):
+        dry (the bed raised over the water), steep (a 30 m face: a bank nobody walks out over), ruled (the banks straight lines
+        between the plan's places), mirror (one bank the other's twin), noedge (no wander at all)
+
+tools/make_region.py reads it: lower() changes nothing (see below) and earthworks() goes into the map's "earthworks". The water is
+in no list of rivers or waters: the sea lies at 0 everywhere (core/city.gd), so ground below 0 is water.
+
+How it is made (the lake's method, tools/make_oxgate_water.py, and the gorge's, tools/make_oxgate_river.py):
+  1. One closed line, `oxgate_bigriver`: the two banks' tops and the end, one bare earthwork whose one level cuts to the bed (BED) over
+     FACE metres inside the line. Each bank strays on its own and the outside of a bend takes the larger share of the width. The
+     land is 18 to 29 m over the water, and a bank of 27.5 degrees at most needs a face of 2.88 times (land + 4) m: FACE is 112 m (96 would do for a land of 29 m, but the gorge's closing slope
+     at z 7440 to 7560 tilts the land towards the water and adds to the cut's own fall), and gentler where the land is lower. The line is put behind the water's edge by as much as the land there
+     needs, so that the water's edge lands on the plan's, whatever the land's height: the bank's top stands 46 to 77 m behind it.
+  2. `oxgate_bigriver_roll`: the same line, bare, a face of ROLL_FACE (24 m), moves no ground (its level is a cut far above any
+     land) and takes the land's roll out by 24 m inside the line, so the bank is the cut's alone (the lake's lesson: with the roll
+     in, the game's bank stood at 31 degrees against the arithmetic's 26.7).
+  3. The water joins the gorge at its north end: the line starts at z 7750, 150 m inside the gorge's water, with the banks' tops 10 m behind
+     the water's edge, where the gorge's park and spur already stand, and they come back to the full distance over 170 m (z 7580), so
+     the park's north end (z 7560) and the west spur stand. The line's start is straight across the water, inside the gorge's own.
+  4. The built piece ends in a rounded slope, a half ellipse of ground round the last place; the next piece opens it.
+No corner is lowered: the river is 150 m wide and the corners stand 100 m apart, so none can go to the bed without moving a bank.
+The far view does not show this water (E).
+
+The check reads the map as stored, and first holds it to what this tool writes (the earthworks, to 5 cm). Only a fault made in
+the tool itself is built from the tool.
+"""
+import json
+import math
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.normpath(os.path.join(HERE, ".."))
+MAP = os.path.join(ROOT, "mods", "base", "maps", "region.json")
+sys.path.insert(0, HERE)
+sys.dont_write_bytecode = True
+import check_earth as E  # noqa: E402  (the land between corners, as the game makes it, and a line's inside)
+
+IN_THE_MAP = True       # Oxgate's big river, put in the map by tools/make_region.py.
+BREAK = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--break=")), "") if __name__ == "__main__" else ""
+TOOL_FAULTS = ("dry", "steep", "ruled", "mirror", "noedge")
+MAP_FAULTS = ("reef", "seamreef", "wet", "nocut", "noroll", "ridge")
+
+NAME = "oxgate_bigriver"
+CELL = 100.0
+BUILT = 1                                       # the pieces dug: 1 is W1, 2 adds W2, 3 adds W3
+BED = 0.5 if BREAK == "dry" else -4.0           # the water's bed (the map's rivers: RIVER_BED)
+FACE = 30.0 if BREAK == "steep" else 112.0       # the land comes down to the bed over this, inside the line
+ROLL_FACE = 24.0                                # the roll comes out over this many metres inside the line
+FLAT_Y = 200.0                                  # a cut so high that it moves no ground
+STEEPEST = math.tan(math.radians(27.5))         # no bank steeper (a person climbs 50)
+STEP = 20.0                                     # the line's places are this far apart along the river
+BACK_JOIN = 10.0                                # at the gorge a bank's top is this far behind the water's edge...
+JOIN_LEN = (170.0, 170.0)                       # a bank's top comes back from BACK_JOIN to its full distance over 170 m, so the park's north end (z 7560) and the west spur stand and the full cut starts at z 7580
+LEAST_BACK = 24.0                               # ...and nowhere less than this once the join is behind (the land beside is no lower than 18 m)
+END_DEEP = 72.0                                 # the end's half ellipse reaches this far past the last place
+JOIN_Z = 7750.0                                 # the line starts here, (-8300, 7750), 150 m inside the gorge's water: the park's north end is at z 7560
+SEAM_Z = 7550.0                                 # the gorge's closing slope started here (its bed corners are the first row at z 7550)
+# The plan's own places along the river, the way the water flows: [x, z, how wide]. W1 is from the end back to (-8608, 6672),
+# W2 on to the split at (-8772, 5579), W3 on to the map's west edge (docs/cards/data/oxgate_ring.json).
+FLOWS = [(-10048.9, 5503.9, 151.8), (-10000.9, 5518.0, 153.5), (-9953.1, 5532.6, 156.4), (-9905.2, 5546.8, 159.9), (-9856.7, 5559.1, 163.0),
+         (-9807.7, 5569.0, 165.8), (-9758.3, 5577.0, 168.4), (-9708.6, 5582.3, 169.9), (-9658.7, 5584.1, 169.7), (-9608.7, 5582.9, 168.1),
+         (-9558.9, 5579.0, 165.9), (-9509.3, 5572.8, 163.3), (-9460.1, 5563.8, 159.9), (-9411.2, 5553.3, 156.6)]     # (completed by W3's own list below)
+ARM = [(-8772.1, 5578.9, 160.0), (-8737.3, 5614.8, 159.7), (-8707.6, 5654.9, 159.0), (-8682.8, 5698.3, 158.2), (-8664.1, 5744.6, 157.1),
+       (-8651.6, 5793.0, 155.7), (-8643.9, 5842.4, 154.4), (-8640.7, 5892.3, 153.2), (-8642.6, 5942.2, 151.9), (-8647.6, 5992.0, 151.1),
+       (-8653.8, 6041.6, 151.2), (-8662.7, 6090.8, 152.3), (-8672.4, 6139.8, 154.2), (-8680.7, 6189.1, 156.6), (-8688.2, 6238.5, 160.1),
+       (-8694.3, 6288.2, 164.0), (-8697.0, 6338.1, 167.0), (-8695.5, 6388.0, 168.9), (-8690.7, 6437.8, 170.1), (-8682.0, 6487.0, 170.1),
+       (-8668.6, 6535.1, 168.5), (-8650.9, 6581.9, 165.5), (-8630.4, 6627.5, 162.1), (-8607.7, 6672.0, 159.2), (-8582.1, 6715.0, 156.2),
+       (-8555.4, 6757.3, 153.7), (-8529.0, 6799.7, 152.9), (-8502.3, 6842.0, 153.6), (-8475.8, 6884.4, 155.3), (-8450.7, 6927.6, 157.6),
+       (-8426.8, 6971.5, 161.1), (-8404.2, 7016.1, 165.1), (-8383.7, 7061.7, 168.0), (-8365.6, 7108.3, 169.6), (-8349.7, 7155.7, 170.3),
+       (-8336.1, 7203.8, 169.3), (-8324.7, 7252.5, 165.7), (-8315.9, 7301.7, 159.7), (-8309.8, 7351.4, 154.4), (-8305.9, 7401.2, 151.3),
+       (-8303.7, 7451.1, 149.1), (-8302.2, 7501.1, 147.3), (-8301.1, 7551.1, 145.6), (-8300.0, 7600.0, 144.0),
+       (-8300.0, 7650.0, 144.0), (-8300.0, 7700.0, 144.0), (-8300.0, 7750.0, 144.0)]      # (the last three are the gorge's own water, the plan's "west arm, the park": the line starts inside it)
+# The end of each piece (the place of the plan its last station is): where its slope closes the water until the next piece opens it.
+PIECE_ENDS = [(-8607.7, 6672.0), (-8772.1, 5578.9), (-10048.9, 5503.9)]
+PIECES = ("W1", "W2", "W3")
+
+
+# ---- the line -----------------------------------------------------------------------------------------------------------
+def smooth(line, step):
+    """The plan's curve through its places (Catmull-Rom, tools/plan_oxgate_town.py smooth), carrying the width along."""
+    out = []
+    q = [line[0]] + list(line) + [line[-1]]
+    for a, b, c, d in zip(q, q[1:], q[2:], q[3:]):
+        n = max(1, int(math.dist(b[:2], c[:2]) / step))
+        for k in range(n):
+            t = k / n
+            out.append(tuple(.5 * (2 * b[i] + (c[i] - a[i]) * t + (2 * a[i] - 5 * b[i] + 4 * c[i] - d[i]) * t * t + (3 * b[i] - a[i] - 3 * c[i] + d[i]) * t ** 3) for i in range(len(b))))
+    return out + [tuple(line[-1])]
+
+
+def upstream():
+    """The plan's places in the order this tool digs them: from the gorge's north end, up the west arm, to the split."""
+    return ARM[::-1] + RIVER_BEFORE_SPLIT[::-1]
+
+
+# W3's places (the river before the split) are given with it; until W3 is dug they are not used.
+RIVER_BEFORE_SPLIT = []
+
+
+def centre(upto):
+    """The river's middle, upstream, 10 m between places: [x, z, width], from the gorge to the end of the piece `upto` (0-based)."""
+    pts = smooth(upstream(), 10.0)
+    far = [0.0]
+    for a, b in zip(pts, pts[1:]):
+        far.append(far[-1] + math.dist(a[:2], b[:2]))
+    end = PIECE_ENDS[upto]
+    last = min(range(len(pts)), key=lambda k: math.dist(pts[k][:2], end))
+    p, k = [], 0
+    for n in range(int(far[last] / 10.0) + 1):
+        while far[k + 1] < n * 10.0:
+            k += 1
+        t = (n * 10.0 - far[k]) / (far[k + 1] - far[k])
+        p.append([pts[k][i] + (pts[k + 1][i] - pts[k][i]) * t for i in range(3)])
+    return p
+
+
+def stations(upto=None):
+    """The water's two edges, every STEP metres of the middle: dicts with the middle c, the way on `t`, the right-hand normal `n`
+    (east when heading north), the right and left edges `r` and `l` and the arc length `s`. Each bank strays on its own, and the
+    outside of a bend takes the larger share of the width."""
+    p = centre(BUILT - 1 if upto is None else upto)
+    bend = [0.0] * len(p)
+    for n in range(10, len(p) - 10):
+        a, b, c = p[n - 10], p[n], p[n + 10]
+        bend[n] = 2 * ((b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0])) / (math.dist(a[:2], b[:2]) * math.dist(b[:2], c[:2]) * math.dist(a[:2], c[:2]))
+    out = []
+    for n in range(0, len(p), 2):
+        lo, hi = max(0, n - 1), min(len(p) - 1, n + 1)
+        L = math.dist(p[lo][:2], p[hi][:2])
+        tx, tz = (p[hi][0] - p[lo][0]) / L, (p[hi][1] - p[lo][1]) / L
+        nx, nz = -tz, tx                                  # the right-hand side of the way upstream: east, heading north
+        s = n * 10.0
+        w = p[n][2]
+        near = bend[max(0, n - 7):min(len(p), n + 8)]
+        turn = sum(near) / len(near)                      # (over 0: the line turns to its left, so the right bank is the outside)
+        share = max(-1.0, min(1.0, turn / 0.0026)) * 0.06
+        ends = min(1.0, s / 90.0)
+        wr = ends * (4.5 * math.sin(s / 91 + 1.1) + 2.4 * math.sin(s / 41 + 0.3))
+        wl = ends * (5.0 * math.sin(s / 117 + 3.9) + 2.6 * math.sin(s / 31 + 5.1))
+        if BREAK == "noedge":
+            share = wr = wl = 0.0
+        if BREAK == "ruled":
+            share = wr = wl = 0.0
+        if BREAK == "mirror":
+            wl, share = wr, 0.0
+        r, l = w * (0.5 + share) + wr, w * (0.5 - share) + wl
+        out.append({"c": (p[n][0], p[n][1]), "t": (tx, tz), "n": (nx, nz), "w": w, "s": s,
+                    "r": (p[n][0] + nx * r, p[n][1] + nz * r), "l": (p[n][0] - nx * l, p[n][1] - nz * l)})
+    return out
+
+
+class Line:
+    """A closed line, asked many times how far inside it a place is: exact within `reach` metres, `reach` beyond."""
+    def __init__(self, line, reach):
+        self.line, self.reach, self.near = [tuple(p) for p in line], reach, {}
+        for a, b in zip(self.line, self.line[1:] + self.line[:1]):
+            for i in range(int(math.floor((min(a[0], b[0]) - reach) / 50.0)), int(math.floor((max(a[0], b[0]) + reach) / 50.0)) + 1):
+                for j in range(int(math.floor((min(a[1], b[1]) - reach) / 50.0)), int(math.floor((max(a[1], b[1]) + reach) / 50.0)) + 1):
+                    self.near.setdefault((i, j), []).append((a, b))
+        self.whole = {}
+        self.box = (min(q[0] for q in self.line), max(q[0] for q in self.line), min(q[1] for q in self.line), max(q[1] for q in self.line))
+
+    def inside(self, p):
+        return E.inside(p, self.line)
+
+    def depth(self, p):
+        if not (self.box[0] - self.reach < p[0] < self.box[1] + self.reach and self.box[2] - self.reach < p[1] < self.box[3] + self.reach):
+            return -self.reach
+        k = (int(math.floor(p[0] / 50.0)), int(math.floor(p[1] / 50.0)))
+        near = self.near.get(k)
+        if near is None:                        # (no edge within reach of this 50 m square: all of it is in, or out)
+            if k not in self.whole:
+                self.whole[k] = self.reach if E.inside((k[0] * 50.0 + 25.0, k[1] * 50.0 + 25.0), self.line) else -self.reach
+            return self.whole[k]
+        d = min([E.seg_dist(p, a, b) for a, b in near] + [self.reach])
+        return d if E.inside(p, self.line) else -d
+
+
+class Ground(E.Land):
+    """The map's land between corners, from a dictionary of corner heights (the last row and column stand on past the edge)."""
+    def __init__(self, H):
+        self.cell, self.H = CELL, H
+        self.i_lo, self.i_hi = min(k[0] for k in H), max(k[0] for k in H)
+        self.j_lo, self.j_hi = min(k[1] for k in H), max(k[1] for k in H)
+
+    def corner(self, i, j):
+        return self.H[(max(self.i_lo, min(self.i_hi, i)), max(self.j_lo, min(self.j_hi, j)))]
+
+
+class Works:
+    """The land with earthworks on it, as the game shapes it (core/earthworks.gd rules 1 and 2; no roll, no ramps): every level of
+    every earthwork in `works` that comes within `near` metres of the box `where`, in the map's order."""
+    def __init__(self, ground, works, where=None):
+        self.ground, self.steps = ground, []
+        for e in works:
+            face = float(e["face"])
+            for lv in e["levels"]:
+                xs, zs = [q[0] for q in lv["line"]], [q[1] for q in lv["line"]]
+                if where and (max(xs) + face < where[0] or min(xs) - face > where[1] or max(zs) + face < where[2] or min(zs) - face > where[3]):
+                    continue
+                self.steps.append((face, lv.get("how", "cut"), float(lv["y"]), Line(lv["line"], face)))
+
+    def at(self, p):
+        h = self.ground.at(p)
+        for face, how, y, line in self.steps:
+            t = E.smoothstep(0.0, face, line.depth(p))
+            if t > 0.0:
+                h += ((min(h, y) if how == "cut" else max(h, y) if how == "fill" else y) - h) * t
+        return h
+
+
+def inverse_step(v):
+    """u with smoothstep(0, 1, u) = v."""
+    lo, hi = 0.0, 1.0
+    for _ in range(40):
+        mid = (lo + hi) / 2
+        if E.smoothstep(0.0, 1.0, mid) < v:
+            lo = mid
+        else:
+            hi = mid
+    return (lo + hi) / 2
+
+
+def river_line(land):
+    """The river's closed line: the banks' tops, with the end's half ellipse between them. The tops are put so that the water's
+    edge lands on the plan's, whatever the land's height there (`land(p)`: the map's land, no earthworks). Right bank north to
+    south... no: both banks upstream from the join, the right bank first, then the end, then the left bank coming back."""
+    st = stations()
+    off = [[BACK_JOIN] * len(st), [BACK_JOIN] * len(st)]
+    edge = lambda n, side: st[n]["r"] if side == 0 else st[n]["l"]
+    sign = (1.0, -1.0)
+    want = []
+    for side in (0, 1):
+        want.append([])
+        for n in range(len(st)):
+            h = land(edge(n, side))
+            want[side].append(FACE * inverse_step(max(0.0, h) / (max(0.0, h) - BED)) if h > 0.05 else 6.0)
+    for side in (0, 1):
+        off[side] = [max(LEAST_BACK, min(FACE - 8.0, w)) for w in want[side]]
+
+    def blend(side):  # noqa
+        """The offsets as used: from BACK_JOIN at the join to the iterated ones over one face."""
+        return [BACK_JOIN + (o - BACK_JOIN) * (min(1.0, s["s"] / JOIN_LEN[side]) if JOIN_LEN[side] > 0 else 1.0) for o, s in zip(off[side], st)]
+
+    def line():
+        use = [blend(0), blend(1)]
+        right = [(st[n]["r"][0] + st[n]["n"][0] * use[0][n], st[n]["r"][1] + st[n]["n"][1] * use[0][n]) for n in range(len(st))]
+        left = [(st[n]["l"][0] - st[n]["n"][0] * use[1][n], st[n]["l"][1] - st[n]["n"][1] * use[1][n]) for n in range(len(st))]
+        a, b = right[-1], left[-1]
+        m, h = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), math.dist(a, b) / 2
+        ax, az = (a[0] - b[0]) / (2 * h), (a[1] - b[1]) / (2 * h)
+        fx, fz = st[-1]["t"]
+        # (the way upstream, made square to the line from one top to the other)
+        fx, fz = fx - (fx * ax + fz * az) * ax, fz - (fx * ax + fz * az) * az
+        fl = math.hypot(fx, fz)
+        fx, fz = fx / fl, fz / fl
+        end = [(m[0] + ax * h * math.cos(math.pi * k / 10) + fx * (END_DEEP + 0.0) * math.sin(math.pi * k / 10),
+                m[1] + az * h * math.cos(math.pi * k / 10) + fz * (END_DEEP + 0.0) * math.sin(math.pi * k / 10)) for k in range(1, 10)]
+        return right + end + left[::-1]
+    for _ in range(16):
+        cut = Line(line(), FACE)
+        for side in (0, 1):
+            new = []
+            for n in range(len(st)):
+                h = land(edge(n, side))
+                o = off[side][n]
+                if st[n]["s"] >= JOIN_LEN[side] and h > 0.05:
+                    d = max(5.0, min(FACE - 5.0, cut.depth(edge(n, side))))
+                    u = d / FACE
+                    y = h + (min(h, BED) - h) * u * u * (3 - 2 * u)
+                    o += max(-12.0, min(12.0, y / ((h - BED) * 6 * u * (1 - u) / FACE)))
+                    o = max(LEAST_BACK, min(FACE - 8.0, o))
+                new.append(o)
+            off[side] = [(new[max(0, n - 1)] + 8 * new[n] + new[min(len(new) - 1, n + 1)]) / 10 for n in range(len(new))]
+    return [[round(p[0], 1), round(p[1], 1)] for p in line()]
+
+
+# ---- what goes in the map -----------------------------------------------------------------------------------------------
+def ground_of(H):
+    return Ground(H)
+
+
+def lower(H, rivers=None):
+    """No corner goes down: 150 m of water between corners 100 m apart cannot have a corner at the bed without moving a bank (E)."""
+    return H
+
+
+def earthworks(H, rivers=None):
+    """The map's record: the river's bare cut, and the same line's second bare earthwork that takes the land's roll out."""
+    land = ground_of(H).at
+    line = river_line(land)
+    return [{"name": NAME, "kind": "works", "ways": [], "face": FACE, "bare": True, "levels": [{"how": "cut", "y": BED, "line": line}], "ramps": []},
+            {"name": NAME + "_roll", "kind": "works", "ways": [], "face": ROLL_FACE, "bare": True, "levels": [{"how": "cut", "y": FLAT_Y, "line": line}], "ramps": []}]
+
+
+# ---- the check ----------------------------------------------------------------------------------------------------------
+def same(a, b, tol=0.05):
+    if isinstance(a, bool) or isinstance(b, bool) or isinstance(a, str) or isinstance(b, str):
+        return a == b
+    if isinstance(a, (int, float)) and isinstance(b, (int, float)):
+        return abs(a - b) <= tol
+    if isinstance(a, dict) and isinstance(b, dict):
+        return a.keys() == b.keys() and all(same(a[k], b[k], tol) for k in a)
+    if isinstance(a, list) and isinstance(b, list):
+        return len(a) == len(b) and all(same(x, y, tol) for x, y in zip(a, b))
+    return a == b
+
+
+def turns(pts, step=40.0):
+    even = E.along(pts, 1.0)
+    pick = even[::int(step)]
+    out = []
+    for a, b, c in zip(pick, pick[1:], pick[2:]):
+        t = math.atan2(c[1] - b[1], c[0] - b[0]) - math.atan2(b[1] - a[1], b[0] - a[0])
+        out.append((t + math.pi) % (2 * math.pi) - math.pi)
+    return out
+
+
+def ruled(pts, tol=1.0):
+    """The longest stretch of places in a row that lie on one straight line (to `tol` metres): its length."""
+    worst = 0.0
+    for i in range(len(pts) - 1):
+        j = i + 1
+        while j < len(pts) and all(E.seg_dist(pts[k], pts[i], pts[j]) <= tol for k in range(i + 1, j)):
+            worst = max(worst, math.dist(pts[i], pts[j]))
+            j += 1
+    return worst
+
+
+def alike(a, b):
+    n = min(len(a), len(b))
+    a, b = a[:n], b[:n]
+    ma, mb = sum(a) / n, sum(b) / n
+    va, vb = sum((x - ma) ** 2 for x in a), sum((y - mb) ** 2 for y in b)
+    return sum((x - ma) * (y - mb) for x, y in zip(a, b)) / math.sqrt(va * vb) if va > 0 and vb > 0 else 1.0
+
+
+def check():
+    if BREAK and BREAK not in TOOL_FAULTS + MAP_FAULTS:
+        print("no such fault: %s" % BREAK)
+        return 2
+    m = json.load(open(MAP, encoding="utf-8"))
+    h = m["heights"]
+    i0, j0 = h["origin"]
+    stored = {(i0 + a, j0 + b): y for b, row in enumerate(h["rows"]) for a, y in enumerate(row)}
+    told = earthworks(dict(stored))
+    works = list(m.get("earthworks", []))
+    mine = next((k for k, e in enumerate(works) if e["name"] == NAME), None)
+    got, got_roll = (works[mine], next((e for e in works if e["name"] == NAME + "_roll"), None)) if mine is not None else (None, None)
+    got_h = dict(stored)
+    town = sorted(tuple(c["at"]) for c in m["cells"] if "oxgate" in c["block"] and "oxgate_gorge" not in c["block"])
+    if BREAK in TOOL_FAULTS:
+        print("  (a fault made in the tool: the map is built from it, not read)")
+        got, got_roll = told
+        works = [e for e in works if e["name"] not in (NAME, NAME + "_roll")] + [got, got_roll]
+        mine = len(works) - 2
+    elif BREAK == "nocut":
+        got = None
+    elif BREAK == "noroll":
+        got_roll = None
+    bad = []
+
+    def ok(name, good, note):
+        print("  %-52s %s  %s" % (name, "pass" if good else "FAIL", note))
+        if not good:
+            bad.append(name)
+    ok("the map holds what this tool writes", got is not None and got_roll is not None and same(told[0], got) and same(told[1], got_roll),
+       "the earthwork's %d places and the roll's, to 5 cm" % len(told[0]["levels"][0]["line"]) if got is not None and got_roll is not None and same(told[0], got) and same(told[1], got_roll)
+       else "the earthwork %s; the roll's %s" % ("not in the map" if got is None else ("as written" if same(told[0], got) else "not what the tool writes"),
+                                                  "not in the map" if got_roll is None else ("as written" if same(told[1], got_roll) else "not what the tool writes")))
+    if got is None:
+        print("OXGATE_BIGRIVER: FAIL (%s; no earthwork to check the rest by)" % ", ".join(bad))
+        return 1
+    # the land the cut was made on, and what the map's earthworks make of it (every one in the map's order, mine and the faults after)
+    line_pts = got["levels"][0]["line"]
+    line = Line(line_pts, FACE)
+    xs, zs = [p[0] for p in line_pts], [p[1] for p in line_pts]
+    where = (min(xs) - 300, max(xs) + 300, min(zs) - 300, max(zs) + 300)
+    extra = []
+    st = stations()
+    if BREAK in ("reef", "seamreef"):
+        # a bar across the channel, the whole width of the water, 40 m of its length, 0.5 m over the water
+        if BREAK == "reef":
+            at = st[0]["c"][0], SEAM_Z
+            half = 110.0
+            bar = [[at[0] - half, SEAM_Z - 20.0], [at[0] + half, SEAM_Z - 20.0], [at[0] + half, SEAM_Z + 20.0], [at[0] - half, SEAM_Z + 20.0]]
+        else:
+            s = st[-1]
+            nx, nz = s["n"]
+            tx, tz = s["t"]
+            c = (s["c"][0] - tx * 160.0, s["c"][1] - tz * 160.0)
+            hw = 110.0
+            bar = [[c[0] - nx * hw - tx * 20, c[1] - nz * hw - tz * 20], [c[0] + nx * hw - tx * 20, c[1] + nz * hw - tz * 20],
+                   [c[0] + nx * hw + tx * 20, c[1] + nz * hw + tz * 20], [c[0] - nx * hw + tx * 20, c[1] - nz * hw + tz * 20]]
+        extra.append({"name": "bigriver_break", "face": 4.0, "levels": [{"how": "fill", "y": 0.5, "line": bar}]})
+    if BREAK == "wet":
+        got_h[max(town)] = BED
+    if BREAK == "ridge":
+        for k in stored:
+            p = ((k[0] - 0.5) * CELL, (k[1] - 0.5) * CELL)
+            if not line.inside(p) and abs(line.depth(p)) <= 260.0 and p[1] < 7500.0:
+                got_h[k] += 25.0
+    ground = Ground(got_h)
+    after = [e for k, e in enumerate(works) if k != mine and e["name"] != NAME + "_roll" and (k < mine or BREAK in TOOL_FAULTS)]
+    # (the earthworks before mine, then mine, then any fault bar; the earthworks after mine in the map are the lake's, far off)
+    before = [e for k, e in enumerate(works) if k < mine]
+    chain = before + [got] + extra
+    made = Works(ground, chain, where).at
+    bank = Works(ground, before, where).at          # (the land before the river's cut: the gorge's own, the natural land elsewhere)
+
+    # 1. the line is the plan's: the places of the plan's river this piece digs, and its bounds
+    try:
+        import plan_oxgate_town as T
+        arm = {(round(p[0], 1), round(p[1], 1)) for p in ARM}
+        own = [(round(p[0], 1), round(p[1], 1)) for p in T.RING if p[0] < -8000.0 and PIECE_ENDS[BUILT - 1][1] - 1.0 <= p[1] <= JOIN_Z]
+        said = "%d places of the plan's RING between z %.0f and %.0f, all of them the final plan's own" % (len(own), PIECE_ENDS[BUILT - 1][1], JOIN_Z)
+        in_plan = len(own) >= 6 and all(q in arm for q in own) and PIECE_ENDS[BUILT - 1] in own
+    except Exception as err:                                                      # (the plan is a drawing's tool: say so, and fail)
+        said, in_plan = "tools/plan_oxgate_town.py would not load: %s" % err, False
+    ok("the line is the plan's, the bounds the piece's", in_plan and min(zs) <= PIECE_ENDS[BUILT - 1][1] and max(zs) <= JOIN_Z + 200.0,
+       "%s; the line runs x %.0f to %.0f, z %.0f to %.0f" % (said, min(xs), max(xs), min(zs), max(zs)))
+    # 2. the town stays dry: no corner of an Oxgate square is lowered, wet, or has ground this cut moves
+    guard = {}
+    for (i, j) in town:
+        for a in (0, 1):
+            for b in (0, 1):
+                guard[(i + a, j + b)] = "an Oxgate square"
+    wet = sorted(k for k in guard if got_h[k] <= 0.0 or abs(made(((k[0] - 0.5) * CELL, (k[1] - 0.5) * CELL)) - bank(((k[0] - 0.5) * CELL, (k[1] - 0.5) * CELL))) > 0.02 or got_h[k] != stored[k])
+    nearest = min(-line.depth(((k[0] - 0.5) * CELL, (k[1] - 0.5) * CELL)) for k in guard) if guard else 0.0
+    ok("the town stays dry", not wet and len(town) >= 185,
+       "%d Oxgate squares, %d corners, the lowest %.1f m, the nearest %.0f m from the line" % (len(town), len(guard), min(got_h[k] for k in guard), nearest) if not wet
+       else "%d corners wet or moved, the first [%d, %d] at %.1f m" % (len(wet), wet[0][0], wet[0][1], got_h[wet[0]]))
+    # 3. no road or railway is in the water or on its face: none within the face of the line but the gorge's own park road, and the
+    #    ground under each within 300 m is as it was
+    wrong, near_way = [], (1e9, "")
+    for w in m["ways"] + m.get("lines", []):
+        for p in w.get("run", []):
+            if not (min(xs) - 400 < p[0] < max(xs) + 400 and min(zs) - 400 < p[1] < JOIN_Z + 60.0):
+                continue
+            q = (p[0], p[1])
+            d = -line.depth(q)
+            if -d < near_way[0]:
+                near_way = (d, w.get("name", "?"))
+            if d < 60.0 or abs(made(q) - bank(q)) > 0.02 or made(q) <= 0.0:
+                wrong.append("%s at (%.0f, %.0f), %.1f m, %.0f m from the line" % (w.get("name", "?"), q[0], q[1], made(q), d))
+    ok("no road or railway is in the water or on its face", not wrong,
+       "the nearest, %s, is %.0f m from the line; no road's land moves" % (near_way[1], near_way[0]) if not wrong else "; ".join(wrong[:4]))
+    # 4. no reef: every 10 m along the river's middle, from the gorge (z 8000) to the end, the ground is under the water by 3 m or more
+    #    (the bed's 4 m, and the gorge's own join); across the water between its edges every 20 m of the river, nothing stands up
+    mid = [s["c"] for s in st]
+    gorge = [(-8300.0, z) for z in range(8000, int(JOIN_Z), 20)]
+    high, n_mid = [], 0
+    for q in gorge + mid[:-4]:
+        n_mid += 1
+        y = made(q)
+        if y > -2.5:
+            high.append((q, y))
+    across, n_across, topmost = [], 0, -9e9
+    for s in st[:-4]:
+        for f in (-0.3, -0.15, 0.0, 0.15, 0.3):
+            q = (s["c"][0] + s["n"][0] * f * s["w"], s["c"][1] + s["n"][1] * f * s["w"])
+            n_across += 1
+            y = made(q)
+            topmost = max(topmost, y)
+            if y > -0.5:
+                across.append((q, y))
+    seam = [made((-8300.0 + dx, z)) for z in range(7400, 7700, 10) for dx in range(-50, 51, 25)]
+    ok("no reef in the channel", not high and not across and max(seam) < -0.5 and n_mid >= 30,
+       "%d places along the middle (the gorge's z 8000 to 7600 and the river's), the highest %.2f m; %d across the water, the highest %.2f m; the join z 7400 to 7700, the highest %.2f m" % (
+           n_mid, max(made(q) for q in gorge + mid[:-4]), n_across, topmost, max(seam)) if not high and not across and max(seam) < -0.5
+       else "%d places of the middle up (the first (%.0f, %.0f) at %.1f m); %d across the water (the first (%.0f, %.0f) at %.1f m); the join's highest %.1f m" % (
+           len(high), high[0][0][0] if high else 0, high[0][0][1] if high else 0, high[0][1] if high else 0.0,
+           len(across), across[0][0][0] if across else 0, across[0][0][1] if across else 0, across[0][1] if across else 0.0, max(seam)))
+    # 5. the water is as wide as the plan's: at every station the water between the banks (the ground at or under 0) is within 25 m of the plan's width
+    narrow, widest, thinnest = [], 0.0, 1e9
+    for s in st[6:-4]:
+        lo, hi = None, None
+        for d in range(-int(s["w"]) - 40, int(s["w"]) + 41, 2):
+            q = (s["c"][0] + s["n"][0] * d, s["c"][1] + s["n"][1] * d)
+            if made(q) <= 0.0:
+                lo = d if lo is None else lo
+                hi = d
+        wide = (hi - lo) if lo is not None else 0.0
+        widest, thinnest = max(widest, wide - s["w"]), min(thinnest, wide - s["w"])
+        slack = 36.0 if 7440.0 <= s["c"][1] <= 7560.0 else 25.0       # (the gorge's closing slope, z 7440 to 7560, falls 28 m in 100 m: 30 m of edge is 9 m of height there)
+        if wide - s["w"] < -slack or (wide - s["w"] > slack and s["c"][1] <= 7500.0):      # (where the gorge's own water is, z 7500 and south, it may be wider: its park's shore)
+            narrow.append((s["c"], wide, s["w"]))
+    ok("the water is as wide as the plan's", not narrow,
+       "%d places along it, the water from %.0f m narrower to %.0f m wider than the plan's, never 25 m off (36 m on the gorge's closing slope)" % (len(st) - 6, -thinnest, widest) if not narrow
+       else "%d places off, the first (%.0f, %.0f): %.0f m for the plan's %.0f" % (len(narrow), narrow[0][0][0], narrow[0][0][1], narrow[0][1], narrow[0][2]))
+    # 6. a bank a person walks out over: across the face from the water's edge to the top, metre by metre, every 20 m of the river on
+    #    both banks, and round the end
+    steep, where_s = 0.0, None
+    n_prof = 0
+    for k in range(len(line_pts)):                  # (as the game's check does: every 10 m round the line, across the face metre by metre; the join's own few metres, z 7560 and south, are the gorge's)
+        a, b = line_pts[k], line_pts[(k + 1) % len(line_pts)]
+        L = math.dist(a, b)
+        if L < 0.5:
+            continue
+        nx, nz = -(b[1] - a[1]) / L, (b[0] - a[0]) / L
+        if line.depth(((a[0] + b[0]) / 2 + nx * 3.0, (a[1] + b[1]) / 2 + nz * 3.0)) < 0.0:
+            nx, nz = -nx, -nz
+        d = 0.0
+        while d < L:
+            q = (a[0] + (b[0] - a[0]) * d / L, a[1] + (b[1] - a[1]) * d / L)
+            d += 10.0
+            if q[1] > 7560.0:
+                continue
+            n_prof += 1
+            hs = [made((q[0] + nx * t, q[1] + nz * t)) for t in range(-1, int(FACE) + 4)]
+            sl = max(abs(u - v) for u, v in zip(hs, hs[1:]))
+            if sl > steep:
+                steep, where_s = sl, q
+    cap_steep, cap_at = steep, where_s
+    ok("no bank steeper than a swimmer walks out over", steep <= STEEPEST and steep > 0.05,
+       "%d sections across the face, every 10 m round the line (the end too): the steepest falls %.2f m in a metre (%.1f degrees) at (%.0f, %.0f)" % (
+           n_prof, steep, math.degrees(math.atan(steep)), where_s[0], where_s[1]))
+    # 7. the end is a slope, not a wall: the ground one face past the water's last place is a metre over it at most per metre
+    end = st[-1]
+    ends = [made((end["c"][0] + end["t"][0] * d, end["c"][1] + end["t"][1] * d)) for d in range(-120, int(END_DEEP + FACE) + 4, 4)]
+    dry_at = next((d for d, y in zip(range(-120, int(END_DEEP + FACE) + 4, 4), ends) if y > 0.0), None)
+    ok("the end is a rounded slope the water stops short of", dry_at is not None and dry_at <= END_DEEP and ends[-1] > 10.0,
+       "up the middle the ground is dry from %s m past the last place and %.1f m at its top" % (dry_at, ends[-1]) if dry_at is not None else "the middle never comes up")
+    # 8. the banks are not ruled and not a mirror (walaby: "the more things dont feel symmetrical the more its going to feel like it was made by humans")
+    right = [(s["r"][0], s["r"][1]) for s in st]
+    left = [(s["l"][0], s["l"][1]) for s in st]
+    straight = max(ruled(right), ruled(left))
+    r_off = [math.dist(s["r"], s["c"]) - s["w"] / 2 for s in st[6:]]
+    l_off = [math.dist(s["l"], s["c"]) - s["w"] / 2 for s in st[6:]]
+    twin = alike(r_off, l_off)
+    ok("the banks are not ruled and not twins", straight <= 300.0 and twin < 0.8 and max(r_off) - min(r_off) > 4.0,
+       "the longest straight stretch of a bank is %.0f m (300 at most); how the two banks stray from the plan's width is %.2f alike (1 is a twin, under 0.8 wanted); the right bank strays %.0f m, the left %.0f m" % (
+           straight, twin, max(r_off) - min(r_off), max(l_off) - min(l_off)))
+    print("OXGATE_BIGRIVER: %s" % ("FAIL (%s)" % ", ".join(bad) if bad else "PASS"))
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(check())
