@@ -84602,6 +84602,41 @@ Gemini returned Iteration 963 (`core/earthworks.gd`, `_inside`: two polygon test
 
 **Backlog.** The pieces on card T01's list are all on main. The north side, the south side (with row 87), the glass works and the river flats wait on their water.
 
+## Windows 747 (2026-12-23 17:23): Oxgate's edge: its ranch houses, the drive-in and the implement dealer light their windows at night (version 0.1.897)
+*Written by Claude, on the PC.*
+
+Load check for this landing: on main at fb3eedeea with this piece, on the I: drive: import 0 errors in 10 s, `LOAD fixed=311 roaming=77`, exit 0, in 46 s; main moved on after it (lake piece 4), which touches none of these six blocks.
+
+**Version.** 0.1.899
+
+**What a player sees.** On Oxgate's ragged edge, six of the plain buildings now have some panes lit from inside at night, as the painted houses beside them do: the five ranch houses (edge e3 has two; s2, w5 and w6 one each), the drive-in (e5) and the implement dealer (n2). Before this they were black every night. Sheds, the garage and the two house frames still under construction stay dark, as designed: nobody is in them at night (`tools/make_painted_json.py`, DARK).
+
+**What was wrong.** It is the gap Windows 745 closed in the hospital maker. `tools/make_oxgate_edge.py` gave no `NightGlass` (`core/blocks/night_glass.gd`) to its models that have no painting but do have glass, so those had no lit window at all. It dates from the edge's first build, not the paint (Windows 732).
+
+**What changed.** `make_oxgate_edge.py` writes a `NightGlass` (role glass, the helper's default share of 0.45) inside every building whose model has a "glass" part, unless the model is clutter or of a kind in `make_painted_json.py`'s DARK, which it reads from there. `oxgate_painted.dress` drops it on a painted model. A new verdict in the check, per square, names every building that has glass, is not of a DARK kind, and has no lit window, neither a painted list nor a `NightGlass` on a part it has. Six blocks change (e3, e5, n2, s2, w5, w6), only by these lines; the other 20 come out byte-identical.
+
+**Verified.**
+- Python, on today's main:
+  - With the `NightGlass` lines taken out, the verdict names 7 buildings in those 6 squares, and the run ends `OXGATE_EDGE: FAIL`, exit 1. The blocks it writes then are main's, byte for byte.
+  - With them in: `OXGATE_EDGE: PASS (26 squares)`.
+- In the game, headless, on main at 0442956b5 with the new walk of the painted older blocks (`tools/oxgate_painted_walk.gd`, P4, not yet committed): these 7 buildings lit 0 windows before. With the 6 blocks in:
+  - the implement dealer 2;
+  - e3's two ranches 9;
+  - the drive-in 1;
+  - s2's ranch 2;
+  - w5's ranch 3;
+  - w6's ranch lit, counted in its square's 24.
+
+**Not verified.**
+- A picture at night.
+- The share, 0.45: the helper's default, not chosen for a ranch house or a drive-in.
+- A guest.
+- The load check on this tree.
+- A second reader.
+- The walk's P4 count reads a painted piece's window list by the model's file, and squares read back from the bake carry none. It printed 0 for painted pieces in baked squares, which is a fault in the tool, not in the game. The seven counted here are plain models, which the bake does not keep, so their counts stand.
+
+**Backlog.** The town walk of card T01 goes on.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
