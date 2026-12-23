@@ -206,7 +206,7 @@ def build():
     b.box((0.0, SHAFT_TOP_Y, 0.0), (WX + 0.44, 0.48, WZ + 0.44), m["limestone_light"], solid=True)
     for sx in (-1, 1):
         for sz in (-1, 1):
-            b.box((sx * (WX / 2 - 0.55), SHAFT_TOP_Y + 0.72, sz * (WZ / 2 - 0.55)), (1.20, 1.00, 1.20), m["limestone_light"])
+            b.box((sx * (WX / 2 - 0.55), SHAFT_TOP_Y + 0.72, sz * (WZ / 2 - 0.55)), (1.20, 1.00, 1.20), m["limestone_light"], solid=True)
 
     # --- Floor 9 Setback (y = 31.00 .. 35.20 m, 22.0 x 31.8 m) ---
     F9_W, F9_D = 22.00, 31.80
@@ -225,7 +225,7 @@ def build():
     # Bronze decorative railing parapet on Floor 9 terrace
     for sx in (-1, 1):
         for sz in (-1, 1):
-            b.box((sx * (F9_W / 2 - 0.50), F9_TOP_Y + 0.65, sz * (F9_D / 2 - 0.50)), (1.10, 0.90, 1.10), m["limestone_light"])
+            b.box((sx * (F9_W / 2 - 0.50), F9_TOP_Y + 0.65, sz * (F9_D / 2 - 0.50)), (1.10, 0.90, 1.10), m["limestone_light"], solid=True)
 
     # --- Floor 10 Executive Setback (y = 35.20 .. 39.80 m, 18.6 x 25.8 m) ---
     F10_W, F10_D = 18.60, 25.80
@@ -247,19 +247,20 @@ def build():
 
     # --- Rooftop Mechanical Penthouse, Illuminated Art Deco Lantern & Spire (y = 39.8 .. 48.2 m) ---
     b.box((0.0, 41.60, 0.0), (11.60, 3.60, 14.40), m["limestone"], solid=True)
-    b.box((0.0, 43.52, 0.0), (12.20, 0.34, 15.00), m["limestone_light"])
+    b.box((0.0, 43.52, 0.0), (12.20, 0.34, 15.00), m["limestone_light"], solid=True)
     # Stepped corner fins on penthouse
     for sx in (-5.50, 5.50):
         for sz in (-6.90, 6.90):
-            b.box((sx, 41.80, sz), (1.05, 4.00, 1.05), m["limestone_light"])
+            b.box((sx, 41.80, sz), (1.05, 4.00, 1.05), m["limestone_light"], solid=True)
     # Art Deco amber-glass beacon lantern (y = 43.69 .. 45.75 m)
-    b.box((0.0, 44.72, 0.0), (5.60, 2.06, 5.60), m["lantern"])
+    b.box((0.0, 44.72, 0.0), (5.60, 2.06, 5.60), m["lantern"], solid=True)
     for sx in (-2.75, 2.75):
         for sz in (-2.75, 2.75):
-            b.box((sx, 44.75, sz), (0.58, 2.15, 0.58), m["limestone_light"])
-    b.box((0.0, 45.92, 0.0), (6.30, 0.36, 6.30), m["limestone_light"])
+            b.box((sx, 44.75, sz), (0.58, 2.15, 0.58), m["limestone_light"], solid=True)
+    b.box((0.0, 45.92, 0.0), (6.30, 0.36, 6.30), m["limestone_light"], solid=True)
     # Stepped brass crown pyramid & mast spire
     b.seen.prism((0.0, 0.0, 46.10, 4.40, 4.40), (0.0, 0.0, 47.00, 1.40, 1.40), m["brass"])
+    b.solid.prism((0.0, 0.0, 46.10, 4.40, 4.40), (0.0, 0.0, 47.00, 1.40, 1.40), b.first)
     b.seen.lathe((0.0, 0.0), [(47.00, 0.24), (47.35, 0.14), (48.20, 0.0)], 8, m["bronze"])
 
     # --- Walkable Double-Height Banking Hall Interior (y = 0.08 .. 7.60 m) ---
