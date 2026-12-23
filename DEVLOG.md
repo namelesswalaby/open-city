@@ -84742,6 +84742,25 @@ Host / guest in each cell; "-" where the guest did not measure. Shake is the cha
 
 **Backlog.** The guest's arrest in a car (a play fault); the pursuit red.
 
+## Windows 748 (2026-12-23 17:48): pictures of Oxgate's gorge as it stands on main, with the frame time at each
+
+*Written by Claude, on the PC.*
+
+**Pictures only.** Nothing in the game changed; the version is not advanced. Taken on the Windows PC in a 1920x1080 window (Direct3D 12, RTX 3060), a player-style copy of main at 56ce2715 (version 0.1.898), noon, clear, the frame rate uncapped, the HUD hidden. One run.
+
+| picture | median ms | p95 ms | worst ms |
+| --- | --- | --- | --- |
+| [from Main Street's bridge, looking down the river](docs/pictures/windows748/gorge_bridge_down_river.png) | 11.9 | 17.3 | 25.4 |
+| [from the park at the foot of the stair](docs/pictures/windows748/gorge_park_by_stair.png) | 16.2 | 25.5 | 40.7 |
+| [from a boat's height under the bridge](docs/pictures/windows748/gorge_boat_under_bridge.png) | 16.2 | 24.9 | 37.1 |
+| [from the open water south of the gorge](docs/pictures/windows748/gorge_south_end_from_lake.png) | 10.7 | 15.9 | 24.4 |
+
+Each frame time is over 10 s from a still camera after 30 s of settling.
+
+**Seen in them, not mended and not looked into.** Level bands of different shades lie across the open water (the fourth picture). Some of the bridge's far pier legs seem to end above the ground (the second and third pictures). No closed south end is left to record: with the open water's fourth piece in, the river already runs out into it.
+
+**Not verified.** The gorge's own game check was not run again (Emmett's order). Rain, night, a guest.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
