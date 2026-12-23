@@ -407,6 +407,7 @@ The game's checks, each started by a switch (`godot --headless --path . -- --hos
 - `--ruleshelp` (`ruleshelp`; `tools/rules_help.gd`): The rules menu's help box keeps its size.
 - `--runabout-frames` (`runabout_frames`; `tools/runabout_frames.gd`): What the runabout costs a frame against the sedan, and that it stays upright (item 229).
 - `--arrest` (`arrest`; `tools/arrest.gd`): who the police can take hold of, and that no officer on foot touches the car of the one they are after at 1.0 m/s or more (item 584; `--arrest-break=grab` must FAIL). With `--arrest-guest` and a guest beside it (`arrestguest`; the guest's switch is `--arrest`), the same with the guest at the wheel.
+- `--pursuit --pursuit-seven` (`tools/pursuit.gd`; part of `pursuit`): wanted at seven, a player who flies off at 50 m/s for a minute is followed by the police helicopter, one already flying off too (item 599; `--air-break=off` must FAIL; under three minutes). With `--pursuit-guest` and a guest beside it (`pursuitguest`; the guest's switch is `--pursuit`), it is the guest who flies off.
 - `--rungseven` (`rungseven`; `tools/rungseven.gd`): Rung seven, the Stewardship, has no arrest and never cools (item 484).
 - `--shootout` (`shootout`; `tools/shootout.gd`): A police shootout downtown, staged headless, and what it leaves round one player (item 483).
 - `--shopfronts` (`shopfronts`, `shopfronts_region`; `tools/shopfronts.gd`): Item 284, a shop's sign follows who runs it, Megacorp's house style or a family's own.

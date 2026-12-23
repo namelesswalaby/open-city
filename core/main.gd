@@ -603,6 +603,7 @@ func _ready() -> void:
 			wanted_tool.run(self)
 		elif arg == "--pursuit":     # development tool: a pursuit at each level, losing them, sight and roadblocks (tools/pursuit.gd; P26; with --pursuit-old its break), then quit
 			var pursuit_tool: Node = load("res://tools/pursuit.gd").new()
+			pursuit_tool.name = "PursuitTool"       # (the same on a guest: the two halves talk)
 			add_child(pursuit_tool)
 			pursuit_tool.run(self)
 		elif arg == "--policeahead" or arg == "--policeahead-old":     # development tool: no unit turns up in front of a fast player (tools/police_ahead.gd), then quit

@@ -84378,6 +84378,54 @@ The second piece of 687b-2, after Windows 630's plain fall. It was built on anot
 
 **Backlog.** Step 1 of Q63 (one `lanes` run).
 
+## Iteration 988 (2026-12-23 17:13): at seven stars, flying away no longer ends the chase
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.894
+
+**What was wrong** (old item 599, the air half; a player, 2026-12-17, flew off in a helicopter at level seven with nothing
+following). The police helicopter came at four to six only, and at 40 m/s it was slower than the player's 50. Shown on the old
+data: a player flying off at seven for 60 s had none sent.
+
+**What changed**
+- `mods/base/police/response.json`, "air": it comes at seven too, and "speed" may be a list by level: 40 as before at
+  four to six, 55 at seven. No gun aboard, its sight, its search and being shot down are as at six (E).
+- At seven only (E, beyond the card): one sent for a player already going faster than 20 m/s ("from_side_over") comes in from
+  their side, and is told where they are until it first has them in sight, for 40 s at most. Without this, one sent for
+  somebody already flying off flew to where they had been and never found them (430 m off at its nearest). And while the
+  player flies, more than 15 m over the ground, it is told where they are whenever it has lost them: it lost a guest who set
+  off under it, went to search the place they had left, and nothing followed them any more. On the ground, or down among
+  cover, it can be lost at seven as at six.
+- `mods/base/scripts/police.gd`, `_car_of`: the host now finds a guest's vehicle from the vehicles' own driver and
+  riders. A guest's own "vehicle" is set on the guest's machine only, so the helicopter took a guest in a vehicle for a
+  stranger once it had blinked, and lost them for good. This holds at four to six as well.
+
+**Checked**
+- `PURSUIT: PASS` with two new verdicts, the player at 50 m/s for 60 s and 3.0 km, nobody on the ground. With the
+  helicopter there first: in the last 50 s nearest 104 m, farthest 120 m, within 180 m for 50.0 s (45 wanted). Sent when they
+  were already away: first in sight after 6.8 s, nearest 104 m, farthest 154 m, 50.0 s. Its sight is broken once in each flight.
+- `pursuitguest`, new, a guest flying off: nearest 104 m, farthest 112 m, 50.0 s; on the guest's own screen the most it
+  jumped between two frames beyond its speed was 1.20 m. Four runs with the final rules, four passes.
+- Shown to fail: today's data (none sent); `--air-break=off`, alone and with a guest; `--arrest-break=owncar` with a guest.
+- `LOCKDOWN: PASS` and `RUNGSEVEN: PASS`, host and guest, `WANTED: PASS`. Load check: `LOAD fixed=311 roaming=77`, no error, exit 0.
+- **The ship overhead**: both keep their height over the player (the ship 185 m, the helicopter 90 m), so climbing does not
+  bring them together: nearest 97 m, to the ship's middle, with the player going straight up. The ship has no solid.
+- `pursuit` was red once on the way (426 s): "it sits behind a player who is running" and "the helicopter alone keeps the player
+  seen for 3 s", both at four stars. It is the now-and-then red that Iteration 749 wrote down, with the same 43 m, the player's
+  run ending against cover. This change does not touch that path (level four, on foot); the next whole run passed. Still open.
+  (The rule for a flying player came after that run; the level-seven part, host and guest, was run again with it.)
+
+**Checks changed.** `pursuit` is stricter (two verdicts, one more fault); its time limit goes from 360 to 600 s, the new flights
+taking under three minutes. `pursuitguest` is new. None is looser. The new flights put the city's perimeter rule off: at the
+city's edge it turns any aircraft back.
+
+**Not verified.** On screen, by day and at night with the beam; the ship's hull against the helicopter by eye; Windows; a real
+or slow network; hiding from it at seven; diving among towers at 55 m/s.
+
+**Backlog.** Pictures from the Windows PC: from the player's helicopter by day and at night, and both craft with the ship.
+Next: a guest is arrested in a car.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
