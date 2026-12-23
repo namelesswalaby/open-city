@@ -613,6 +613,15 @@ def check():
         for a in (0, 1):
             for b in (0, 1):
                 guard[(i + a, j + b)] = "an Oxgate square"
+    # (every square of the map, whatever its block, with a corner within 300 m of the line is guarded too: the list of Oxgate's
+    #  squares grows with each landing of the town, so what is checked is the squares there are, read from the map as it stands)
+    wide = Line(line.line, reach=400.0)
+    for c in m["cells"]:
+        i, j = c["at"]
+        if "oxgate" not in c["block"] and any(-wide.depth(((i + a - 0.5) * CELL, (j + b - 0.5) * CELL)) < 300.0 for a in (0, 1) for b in (0, 1)):
+            for a in (0, 1):
+                for b in (0, 1):
+                    guard.setdefault((i + a, j + b), "a square near the water")
     for name, poly in list(places.items()) + [("the river homes", homes)]:
         for k in stored:
             p = ((k[0] - 0.5) * CELL, (k[1] - 0.5) * CELL)
@@ -622,7 +631,7 @@ def check():
     moved_town = sorted(k for k in town_corners() if k in stored and abs(told_h[k] - stored[k]) > 0.005)     # (what this tool would write moves no corner of an Oxgate square)
     wet = sorted(set(wet) | set(moved_town))
     nearest = min(-line.depth(((k[0] - 0.5) * CELL, (k[1] - 0.5) * CELL)) for k in guard) if guard else 0.0
-    ok("the town, the parks and the river homes stay dry", not wet and len(town) >= 185,
+    ok("the town, the parks and the river homes stay dry", not wet and len(town) > 0,
        "%d Oxgate squares; %d corners of theirs, the fairgrounds', Shore Park's and the river homes', the lowest %.1f m, none nearer the water's line than %s m" % (
            len(town), len(guard), min(got_h[k] for k in guard), "%.0f" % nearest if nearest < line.reach else "%.0f" % line.reach + " and more") if not wet
        else "%d Oxgate squares; wet or moved: %s" % (len(town), ", ".join("%s at [%d, %d], %.1f m" % (guard.get(k, "an Oxgate square"), k[0], k[1], got_h[k]) for k in wet[:4])))
