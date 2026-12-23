@@ -42,16 +42,17 @@ const BOAT := "base:motorboat"
 const CAR := "base:sedan"
 const SEAM := -3400.0           # where piece 2 joins piece 1
 const SEAM2 := -4900.0          # where piece 3 joins piece 2
-const WEST := -6700.0           # piece 3's west end, closed by a slope
+const SEAM3 := -6700.0          # where piece 4 joins piece 3
+const WEST := -8700.0           # piece 4's west end, closed by a slope
 const EDGE_Z := 10450.0
 const ROAD_END := Vector2(-3250.0, 9550.0)
 ## The builder's route (its claim), from the ramp's wet end out to the main river's middle and north out of the piece.
 const ROUTE := [Vector2(-3060, 9880), Vector2(-2100, 9900), Vector2(-1893, 9812), Vector2(-1767, 9107), Vector2(-1604, 8165), Vector2(-1506, 7576), Vector2(-1411, 6987)]
 ## Shore places to climb out at: on the open shore west to east, and the draw's east side.
-const SHORE_AT := [Vector2(-6610, 10070), Vector2(-6400, 10088), Vector2(-6000, 10102), Vector2(-5500, 10043), Vector2(-5000, 10092), Vector2(-3600, 9935), Vector2(-4100, 10000), Vector2(-4600, 10045), Vector2(-4880, 10090), Vector2(-3320, 9860), Vector2(-3060, 9745), Vector2(-2943, 9644), Vector2(-2757, 9171), Vector2(-2377, 9652), Vector2(-2054, 8075), Vector2(-1699, 7720)]
-## Pieces 2 and 3: from the ramp's wet end west along the open water to within 55 m of x -6700 (south of the shore's places
-## (-3400, 9890), (-3820, 9980), (-4300, 10010), (-4900, 10095), (-5600, 10040), (-6150, 10110), (-6700, 10060)), and back.
-const ROUTE_W := [Vector2(-3060, 9880), Vector2(-3300, 10040), Vector2(-3800, 10200), Vector2(-4300, 10250), Vector2(-4900, 10270), Vector2(-5500, 10260), Vector2(-6000, 10270), Vector2(-6400, 10270), Vector2(-6690, 10270)]
+const SHORE_AT := [Vector2(-8610, 10064), Vector2(-8305, 10052), Vector2(-7950, 10062), Vector2(-7496, 10084), Vector2(-6994, 10072), Vector2(-6610, 10070), Vector2(-6400, 10088), Vector2(-6000, 10102), Vector2(-5500, 10043), Vector2(-5000, 10092), Vector2(-3600, 9935), Vector2(-4100, 10000), Vector2(-4600, 10045), Vector2(-4880, 10090), Vector2(-3320, 9860), Vector2(-3060, 9745), Vector2(-2943, 9644), Vector2(-2757, 9171), Vector2(-2377, 9652), Vector2(-2054, 8075), Vector2(-1699, 7720)]
+## Pieces 2 to 4: from the ramp's wet end west along the open water to within 55 m of x -8700 (south of the shore's places
+## (-3400, 9890), (-3820, 9980), (-4300, 10010), (-4900, 10095), (-5600, 10040), (-6150, 10110), (-6700, 10060), (-7300, 10090), (-7950, 10055), (-8700, 10060)), and back.
+const ROUTE_W := [Vector2(-3060, 9880), Vector2(-3300, 10040), Vector2(-3800, 10200), Vector2(-4300, 10250), Vector2(-4900, 10270), Vector2(-5500, 10260), Vector2(-6000, 10270), Vector2(-6400, 10270), Vector2(-6700, 10270), Vector2(-7300, 10270), Vector2(-7900, 10270), Vector2(-8400, 10270), Vector2(-8690, 10270)]
 const STEEPEST := Vector2(-3230, 9734)
 
 var main: Node
@@ -68,11 +69,17 @@ var _spawned: Array = []
 var dump: Array = []
 var shore := PackedVector2Array()
 var steep3_at := Vector2(-4957.0, 10095.0)      # (set by W9: piece 3's steepest bank, which W7 walks up as well)
+var steep4_at := Vector2(-7486.0, 10086.0)      # (set by W9: piece 4's)
 
 
 ## --oxwater-break=reef: a bar of land across the channel, before the city is built (core/main.gd _ready).
 static func made_map(m: Dictionary) -> Dictionary:
 	var out := m.duplicate(true)
+	if "--oxwater-seam3" in OS.get_cmdline_user_args():     # (the same bar across the seam at x -6700, where piece 4 joins piece 3)
+		out["earthworks"].append({"name": "oxwater_break_seam3", "face": 4.0, "levels": [{"how": "fill", "y": 0.5,
+			"line": [[-6715.0, 10200.0], [-6685.0, 10200.0], [-6685.0, 10600.0], [-6715.0, 10600.0]]}]})
+		print("OXWATER --oxwater-break=reef --oxwater-seam3: a bar of land 0.5 m over the water at x -6715 to -6685, z 10200 to 10600")
+		return out
 	if "--oxwater-seam2" in OS.get_cmdline_user_args():     # (the same bar across the seam at x -4900, where piece 3 joins piece 2)
 		out["earthworks"].append({"name": "oxwater_break_seam2", "face": 4.0, "levels": [{"how": "fill", "y": 0.5,
 			"line": [[-4915.0, 10200.0], [-4885.0, 10200.0], [-4885.0, 10600.0], [-4915.0, 10600.0]]}]})
@@ -152,6 +159,7 @@ func run(m: Node) -> void:
 		await _swimmers()
 		await _walk_up(STEEPEST)
 		await _walk_up(steep3_at)
+		await _walk_up(steep4_at)
 		await _car()
 	_end()
 
@@ -292,6 +300,14 @@ func _ground() -> void:
 			join2_n += 1
 			join2_hi = maxf(join2_hi, _h(SEAM2 + dx, z3))
 		z3 += 10.0
+	var join3_hi := -INF
+	var join3_n := 0
+	z3 = 10300.0
+	while z3 <= EDGE_Z:
+		for dx in range(-120, 121, 20):
+			join3_n += 1
+			join3_hi = maxf(join3_hi, _h(SEAM3 + dx, z3))
+		z3 += 10.0
 	var west_lo := INF
 	var west_foot := -INF
 	z3 = 10250.0
@@ -300,9 +316,9 @@ func _ground() -> void:
 		west_foot = maxf(west_foot, _h(WEST + face + 2.0, z3))
 		z3 += 10.0
 	var first: String = "" if high.is_empty() else ", the first at (%.0f, %.0f) %.2f m" % [high[0].x, high[0].z, high[0].y]
-	_say(high.is_empty() and n > 2500 and shallow >= 2.0 and seam < -1.0 and wall < -0.5 and join_hi < bed + 0.05 and join2_hi < bed + 0.05 and west_lo > 0.0 and west_foot < bed + 0.05,
-		"W1 across the join of the pieces (x -3400 +- 120, z 10100 to 10450, %d places) the ground is %.2f to %.2f m (the highest at (%.0f, %.0f)); across the join of pieces 2 and 3 (x -4900 +- 120, z 10300 to 10450, %d places) the highest ground is %.2f m; the west end x -6700: the land %.1f m at its edge, %.2f m 68 m in; past the face, %d places every 10 m, %d over the bed (the highest %.2f m)%s; along the main river's middle the water is %.2f m deep at its shallowest, at (%.0f, %.0f); across the seam the highest ground is %.2f m at (%.0f, %.0f); across the south edge (z 10200 to 10700) the highest is %.2f m at (%.0f, %.0f), its biggest step %.2f m in 5 m" % [
-			join_n, join_lo, join_hi, join_at.x, join_at.y, join2_n, join2_hi, west_lo, west_foot, n, high.size(), top, first, shallow, shallow_at.x, shallow_at.y, seam, seam_at.x, seam_at.y, wall, wall_at.x, wall_at.y, biggest_step])
+	_say(high.is_empty() and n > 2500 and shallow >= 2.0 and seam < -1.0 and wall < -0.5 and join_hi < bed + 0.05 and join2_hi < bed + 0.05 and join3_hi < bed + 0.05 and west_lo > 0.0 and west_foot < bed + 0.05,
+		"W1 across the join of the pieces (x -3400 +- 120, z 10100 to 10450, %d places) the ground is %.2f to %.2f m (the highest at (%.0f, %.0f)); across the join of pieces 2 and 3 (x -4900 +- 120, z 10300 to 10450, %d places) the highest ground is %.2f m; across the join of pieces 3 and 4 (x -6700 +- 120, z 10300 to 10450, %d places) the highest ground is %.2f m; the west end x -8700: the land %.1f m at its edge, %.2f m 68 m in; past the face, %d places every 10 m, %d over the bed (the highest %.2f m)%s; along the main river's middle the water is %.2f m deep at its shallowest, at (%.0f, %.0f); across the seam the highest ground is %.2f m at (%.0f, %.0f); across the south edge (z 10200 to 10700) the highest is %.2f m at (%.0f, %.0f), its biggest step %.2f m in 5 m" % [
+			join_n, join_lo, join_hi, join_at.x, join_at.y, join2_n, join2_hi, join3_n, join3_hi, west_lo, west_foot, n, high.size(), top, first, shallow, shallow_at.x, shallow_at.y, seam, seam_at.x, seam_at.y, wall, wall_at.x, wall_at.y, biggest_step])
 
 
 # ---- W2: nothing wet that was dry --------------------------------------------------------------------------------------
@@ -551,6 +567,8 @@ func _banks() -> void:
 	var over := 0
 	var over_draw := 0
 	var over3 := 0
+	var over4 := 0
+	var steep4 := 0.0
 	var steep3 := 0.0
 	var land_steep := 0.0
 	var n := 0
@@ -579,13 +597,18 @@ func _banks() -> void:
 					wet = h < 0.5
 				last = h
 				dump.append([q.x, q.y, h, "face"])
-			if p.x < SEAM2 and worst > steep3:
+			if p.x < SEAM2 and p.x >= SEAM3 and worst > steep3:
 				steep3 = worst
 				steep3_at = p
+			if p.x < SEAM3 and worst > steep4:
+				steep4 = worst
+				steep4_at = p
 			if worst > limit:
 				over += 1
-				if p.x < SEAM2:
+				if p.x < SEAM2 and p.x >= SEAM3:
 					over3 += 1
+				if p.x < SEAM3:
+					over4 += 1
 				if p.x < -3100.0 and p.y < 9800.0:
 					over_draw += 1
 			var own := 0.0          # the land's own, outside the line: 30 m to 2 m out
@@ -602,8 +625,9 @@ func _banks() -> void:
 			if wet and worst > steep_wet:
 				steep_wet = worst
 				steep_wet_at = p
-	print("OXWATER W9 piece 3 (west of x -4900): the steepest %.1f degrees at (%.0f, %.0f), %d places over 27.5 degrees" % [rad_to_deg(atan(steep3)), steep3_at.x, steep3_at.y, over3])
-	_say(steep <= limit and over3 == 0,
+	print("OXWATER W9 piece 4 (west of x -6700): the steepest %.1f degrees at (%.0f, %.0f), %d places over 27.5 degrees" % [rad_to_deg(atan(steep4)), steep4_at.x, steep4_at.y, over4])
+	print("OXWATER W9 piece 3 (x -6700 to -4900): the steepest %.1f degrees at (%.0f, %.0f), %d places over 27.5 degrees" % [rad_to_deg(atan(steep3)), steep3_at.x, steep3_at.y, over3])
+	_say(steep <= limit and over3 == 0 and over4 == 0,
 		"W9 the banks in the game: %d places of the shore every 10 m, across the face metre by metre: the steepest falls %.2f m in a metre (%.1f degrees) at (%.0f, %.0f), %d steeper than 27.5 degrees (the builder's limit; its own arithmetic says 26.7 at (-3230, 9734)), %d of them on the draw's sides; the steepest by the water %.1f degrees at (%.0f, %.0f); the land's own outside the line, 2 to 30 m out, %.1f degrees at its steepest" % [
 			n, steep, rad_to_deg(atan(steep)), steep_at.x, steep_at.y, over, over_draw, rad_to_deg(atan(steep_wet)), steep_wet_at.x, steep_wet_at.y, rad_to_deg(atan(land_steep))])
 
@@ -630,7 +654,7 @@ func _boat() -> void:
 	var back: Array = ROUTE.duplicate()
 	back.reverse()
 	back.append(end + out * 25.0)
-	# Pieces 2 and 3 first (the east run ends beached on the ramp's shallows): west along the open water to within 55 m of x -6700, and back to 60 m off the ramp's end.
+	# Pieces 2 to 4 first (the east run ends beached on the ramp's shallows): west along the open water to within 55 m of x -8700, and back to 60 m off the ramp's end.
 	var west_legs: Array = ROUTE_W.duplicate()
 	var west_back: Array = ROUTE_W.duplicate()
 	west_back.reverse()
@@ -643,7 +667,7 @@ func _boat() -> void:
 	me.auto_drive = Vector3(0, 0, 0)
 	var ok_w: bool = res_w["reached"] and res_wb["reached"] and res_w["aground"] == 0 and res_wb["aground"] == 0 and res_w["min_x"] <= WEST + 55.0
 	var ok: bool = not west_only and res_out["reached"] and res_back["reached"] and res_out["aground"] == 0 and res_back["aground"] == 0 and v.global_basis.y.dot(Vector3.UP) > 0.8
-	_say(ok_w, "W5 pieces 2 and 3: the motorboat from the ramp's end west past x -4900 to within 55 m of x -6700 (as near as x %.0f): %s in %.0f s, aground in %d steps, the least under its keel %.2f m at (%.0f, %.0f); and back to 60 m off the ramp's end: %s in %.0f s, aground in %d steps, the least under its keel %.2f m at (%.0f, %.0f); health %.0f" % [
+	_say(ok_w, "W5 pieces 2 to 4: the motorboat from the ramp's end west past x -4900 and x -6700 to within 55 m of x -8700 (as near as x %.0f): %s in %.0f s, aground in %d steps, the least under its keel %.2f m at (%.0f, %.0f); and back to 60 m off the ramp's end: %s in %.0f s, aground in %d steps, the least under its keel %.2f m at (%.0f, %.0f); health %.0f" % [
 		res_w["min_x"], "there" if res_w["reached"] else "short (stuck at (%.0f, %.0f))" % [res_w["at"].x, res_w["at"].y], res_w["time"], res_w["aground"], res_w["least"], res_w["least_at"].x, res_w["least_at"].y,
 		"there" if res_wb["reached"] else "short (stuck at (%.0f, %.0f))" % [res_wb["at"].x, res_wb["at"].y], res_wb["time"], res_wb["aground"], res_wb["least"], res_wb["least_at"].x, res_wb["least_at"].y, v.health])
 	if west_only:
@@ -819,7 +843,7 @@ func _walk_up(at: Vector2) -> void:
 	var here := Vector2(me.global_position.x, me.global_position.z)
 	var ok := here.distance_to(foot) >= foot.distance_to(top) - 1.5 and me.global_position.y > top_h - 1.0
 	_say(ok, "W7 up the steepest bank (piece %s) at (%.0f, %.0f): from its foot (%.0f, %.0f) at %.1f m (%s) toward the top %.0f m off at %.1f m: %s after %.0f s, at (%.0f, %.0f), %.1f m" % [
-		"3" if at.x < SEAM2 else "1", p.x, p.y, foot.x, foot.y, low, "under the water" if low < float(city.water_at(foot.x, foot.y)) else "dry: this bank is the draw's, not the water's", foot.distance_to(top), top_h,
+		"4" if at.x < SEAM3 else ("3" if at.x < SEAM2 else "1"), p.x, p.y, foot.x, foot.y, low, "under the water" if low < float(city.water_at(foot.x, foot.y)) else "dry: this bank is the draw's, not the water's", foot.distance_to(top), top_h,
 		"at the top" if ok else "SHORT", t, here.x, here.y, me.global_position.y])
 
 

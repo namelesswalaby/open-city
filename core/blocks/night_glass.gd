@@ -260,6 +260,7 @@ static func paint_windows(node: Node, model: String) -> int:
 					mi.set_surface_override_material(s, _lit_material(m, model, lit, rooms_mask, "rooms"))
 					done += 1
 				continue
+			if mi.mesh.surface_get_material(s) != null and mi.mesh.surface_get_material(s).resource_name == "inside": continue   # (rooms painted on a picture of their own)
 			mi.set_surface_override_material(s, _lit_material(m, model, lit, mask))
 			done += 1
 	return done

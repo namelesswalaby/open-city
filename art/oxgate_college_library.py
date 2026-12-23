@@ -267,7 +267,7 @@ def terrace(b):
             b.box((x, 0.24, z), (1.6, 0.46, 0.32), "timber", solid=True)
     b.bench(-4.2, 13.2, 2.4)
     b.box((10.4, 0.35, 15.9), (3.6, 0.8, 1.2), "buff_brick", solid=True, faces={"top": "hedge"})
-    b.bike_rack(-12.0, 16.2, 6)
+    b.bike_rack(-14.0, 16.2, 6)                                                    # (clear of the doors, whose opening starts at -11)
     b.box((-26.0, 0.3, 13.6), (5.0, 0.7, 1.4), "concrete", solid=True, faces={"top": "hedge"})
 
 

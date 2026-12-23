@@ -1,0 +1,65 @@
+{
+  "model": "kit_bridge_road_300",
+  "file": "mods/base/models/kit_bridge_road_300.glb",
+  "bytes": 227580,
+  "blender": "5.3.0",
+  "built": "2026-12-23",
+  "build_seconds": 0.22,
+  "triangles": 4052,
+  "size_m": [
+    300.0,
+    12.4,
+    39.31
+  ],
+  "roles": [
+    "concrete",
+    "concrete_dark",
+    "concrete_wet",
+    "lamp",
+    "lamp_metal",
+    "rail_dark",
+    "sign_panel",
+    "steel_dark",
+    "steel_slate"
+  ],
+  "notes": "300 m state steel deck-truss road bridge (45, 70, 70, 70 and 45 m) over Oxgate's big river, less the country road's 7.60 m deck and 0.60 m slab (ROAD_HALF = 3.80 m). Continuous 210 m deck truss (10 m panels, 8.0 m deep) on two +/-35 m water piers (cutwaters) and two +/-105 m bank piers (feet -32.8 m), two 45 m steel girder approaches with +/-127.5 m concrete bents, +/-150 m abutments, 0.84/1.14 m parapets on 0.50 m edge beams, four alternating pier lamps (face 6.36 m), two midspan river lamps, and two blank 0.6 x 0.4 m date plaques.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_bridge_road_300",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 3484,
+      "roles": [
+        "concrete_dark",
+        "concrete",
+        "rail_dark",
+        "sign_panel",
+        "lamp_metal",
+        "lamp",
+        "steel_slate",
+        "steel_dark",
+        "concrete_wet"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 568,
+      "roles": [
+        "concrete"
+      ]
+    }
+  ]
+}

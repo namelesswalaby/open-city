@@ -10,7 +10,6 @@
 (68.9, 1685.4) | square (1, 17) | country_south_west | Ground of open country | way ring_to_north_south_3 | 15 points, 1.4 m into the lane
 (2067.8, -1983.7) | square (21, -20) | inside_ring | Ground of open country | way lake_road | 14 points, 1.5 m into the lane
 (9550.0, -344.8) | square (96, -3) | country_north_east | WayDecks of open country | way col_6_2_bridge | 9 points, 3.1 m into the lane
-(-5933.2, 8144.0) | square (-59, 81) | country_south_west | HomeF/solid of base:oxgate_edge_e6 | street (-59, 82)-(-58, 82) | 9 points, 1.9 m into the lane
 (-2768.4, 295.7) | square (-28, 3) | country_south_west | Ground of open country | way ring_to_east_west_1 | 9 points, 1.4 m into the lane
 (-1946.2, -3096.7) | square (-19, -31) | inside_ring | Ground of open country | way ring_to_old_highway_1 | 8 points, 1.4 m into the lane
 (533.0, -3657.5) | square (5, -37) | country_north_east | Ground of open country | way ring_to_north_south_1 | 7 points, 1.4 m into the lane

@@ -1,0 +1,10 @@
+{
+  "name": "Chain-link fence",
+  "_about": "A 10 m run of the fence round the college's workshops' yard (art/oxgate_college_fence.py; tools/make_oxgate_college.py stands it).",
+  "model": "models/oxgate_college_fence.glb",
+  "share": 0,
+  "seen_to": 400,
+  "tilts": 5.0,
+  "see_through": { "mesh": "#8e949866" },
+  "solid": [ {"size": [10.0, 2.2, 0.12], "pos": [0, 1.1, 0]} ]
+}

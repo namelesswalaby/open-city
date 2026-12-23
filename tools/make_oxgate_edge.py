@@ -193,14 +193,14 @@ EDGE.update({
            # The model is one piece, so its box is the whole turned field: far away it stands in as a low slab of
            # gravel, not a block as tall as its screen; and no tree is planted inside that box.
            "far": {"DriveIn": (1.0, "#8f8a7a")}, "trees": []},
-    "e6": {"at": (-59, 81), "title": "The trailer court's north end, Oxgate's east edge", "ground": PASTURE, "street": "w",
+    "e6": {"at": (-59, 81), "title": "The trailer court's north end, Oxgate's east edge", "ground": PASTURE, "street": "ws",
            "models": [("HomeA", "trailer", 33.5, -22.0, 10.0), ("HomeB", "trailer", 33.5, 8.0, -8.0), ("HomeC", "trailer", 33.0, 34.0, 18.0),
-                      ("HomeD", "trailer", -3.0, 0.0, -14.0), ("HomeE", "trailer", -3.0, 30.0, 6.0), ("HomeF", "trailer", -35.0, 34.0, 102.0),
+                      ("HomeD", "trailer", -3.0, 0.0, -14.0), ("HomeE", "trailer", -3.0, 30.0, 6.0), ("HomeF", "trailer", -35.0, 31.0, 102.0),
                       ("HomeG", "trailer", 0.0, -34.0, -5.0)],
            "paint": [("LoopWest", COURT_WEST, 13.5, 6.0, 73.0, GRAVEL), ("LoopEast", COURT_EAST, 13.5, 6.0, 73.0, GRAVEL),
                      ("LoopNorth", -3.0, -20.0, 48.0, 6.0, GRAVEL), ("Way", -36.5, 10.0, 19.0, 6.0, GRAVEL)],
            "trees": [trees(POPLARS, 7, (-42, -48, 46, -42), 5.0, 28, (9, 13)), trees(POPLARS, 4, (-42, -38, -30, 2), 5.0, 29, (9, 13))]},
-    "e7": {"at": (-59, 82), "title": "The trailer court's south end, Oxgate's east edge", "ground": PASTURE, "street": "w",
+    "e7": {"at": (-59, 82), "title": "The trailer court's south end, Oxgate's east edge", "ground": PASTURE, "street": "wn",
            "models": [("HomeH", "trailer", 33.5, -30.0, -12.0), ("HomeI", "trailer", 33.5, 0.0, 14.0), ("HomeJ", "trailer", -3.0, -22.0, 9.0),
                       ("HomeK", "trailer", -35.0, -10.0, 81.0)],
            "paint": [("LoopWest", COURT_WEST, -13.5, 6.0, 73.0, GRAVEL), ("LoopEast", COURT_EAST, -13.5, 6.0, 73.0, GRAVEL),
