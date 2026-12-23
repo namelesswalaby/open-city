@@ -13,7 +13,7 @@ extends Node
 ## But none is let fall on a rail, a person or a car, nor set down on a car's roof, nor dropped on a
 ## post that stands under its middle with no ground round it.
 ## Nor set nose down on a barrier that reads with the ground as one slope. A deck of frozen props is
-## ground. And a sedan and a Borg asked for on a 15-degree hill are made and upright 2 s after.
+## ground. The hull of a boat people can walk on is ground for a bike, not for a car. And a sedan and a Borg asked for on a 15-degree hill are made and upright 2 s after.
 ## Ends with SPAWNSPOT: PASS or FAIL.
 ## Faults, each must FAIL: --spawn-unclear (a spot is always returned, the old behaviour),
 ## --spawn-break=quiet (refused in silence), --spawn-break=anyway (told, then made all the same),
@@ -212,6 +212,32 @@ func run(m: Node) -> void:
 	await get_tree().physics_frame
 	b = Vehicle.find_spot(space, {}, Transform3D(Basis(), deck_at + Vector3(0, 2.5, 0)), deck_at + Vector3(0, 0, 3.0), 12.0, fault)
 	_ok(b is Transform3D and (b as Transform3D).origin.y > deck_at.y + 1.5 and (b as Transform3D).origin.y < deck_at.y + 2.6, "a car asked for on a deck of frozen planks is set on it (%s)" % str(b))
+
+	# The hull of a boat people can walk on is ground for a bike, and for a bike alone; a boat nobody walks on
+	# and a bus, which is walked in, are ground for nothing (Emmett, 2026-12-23).
+	var with_boat := GDScript.new()
+	with_boat.source_code = "extends VehicleBody3D\nvar boat := {}\n"
+	with_boat.reload()
+	var bike: Dictionary = Mods.defs["base:motorcycle"]
+	for one: Array in [["a walkable boat", true, true, bike, true], ["a walkable boat", true, true, sedan, false], ["a boat nobody walks on", true, false, bike, false], ["a bus", false, true, bike, false]]:
+		asked += 1
+		var spot := o + Vector3(-300.0 - 40.0 * asked, 0, 0)
+		var hull: VehicleBody3D = with_boat.new()
+		hull.boat = {"draft": 0.5} if one[1] else {}
+		if one[2]:
+			hull.add_to_group("walkable")
+		var shape := CollisionShape3D.new()
+		shape.shape = BoxShape3D.new()
+		shape.shape.size = Vector3(12, 1, 12)
+		hull.add_child(shape)
+		hull.freeze = true
+		hull.position = spot + Vector3(0, -0.5, 0)
+		add_child(hull)
+		await get_tree().physics_frame
+		await get_tree().physics_frame
+		for high in [1.0, 3.0]:                   # (set down on it; let fall on it)
+			b = Vehicle.find_spot(space, one[3], Transform3D(Basis(), spot + Vector3(0, high, 0)), spot + Vector3(0, 0, 3.4), 12.0, fault)
+			_ok((b is Transform3D) == one[4], "%s, %.0f m over the hull of %s: %s (%s)" % ["a motorcycle" if one[3] == bike else "a sedan", high, one[0], "given" if one[4] else "refused", str(b)])
 
 	# A barrier 0.8 m high and 0.3 m thick under both front corners, the ground rising 6 degrees to the
 	# asker: top and slope read as one plane. With no room to step back, refused; with room, put clear of it.
