@@ -5,7 +5,8 @@ some rules going forward to protect me please").
   privacy.py check <rev-range>   scan the commits in the range: their author and committer mail, their
                                  messages and the lines they add. Prints one PRIVACY line a finding (what
                                  kind, the commit, the file; never the text found) and exits 1 if any.
-  privacy.py hook                what tools/hooks/pre-push runs: reads git's pre-push lines on stdin
+  privacy.py hook                what tools/hooks/pre-push runs: reads git's pre-push lines on stdin. What git
+                                 cannot read is refused, never passed
   privacy.py selftest            ends PRIVACY: PASS or FAIL
 
 What is private: walaby's name, mail address, user names and machine names (the words, kept out of the
@@ -30,6 +31,21 @@ PATTERN_FILES = {"tools/privacy.py", "tools/manage.py", "tools/watch_role.py"}
 
 def git(*args, inp=None):
     r = subprocess.run(["git"] + list(args), capture_output=True, input=inp, text=True, encoding="utf-8", errors="replace")
+    return r.stdout
+
+
+class Unread(Exception):
+    """git could not read what a push adds, so it was not checked: the push is refused, never passed."""
+
+
+def read(*args):
+    """git's answer about the commits being checked. Any error is Unread: an empty answer would read as "nothing to find"."""
+    try:
+        r = subprocess.run(["git"] + list(args), capture_output=True, text=True, encoding="utf-8", errors="replace")
+    except OSError:
+        raise Unread("git would not start")
+    if r.returncode:
+        raise Unread("git %s ended with %d" % (args[0], r.returncode))      # (git's own words are left out: they can hold a folder)
     return r.stdout
 
 
@@ -75,37 +91,50 @@ def scan_diff(diff, words):
 
 
 def check(rng, words=None):
-    words = private_words() if words is None else words
+    try:
+        words = private_words() if words is None else words
+    except OSError:                      # (the word list's place is git's to say)
+        raise Unread("git would not start")
     found = []
-    for h in git("rev-list", *rng.split()).split():
-        meta = git("show", "-s", "--format=%ae%n%ce%n%an%n%cn", h).splitlines()
+    for h in read("rev-list", *rng.split()).split():
+        meta = read("show", "-s", "--format=%ae%n%ce%n%an%n%cn", h).splitlines()
         for mail, who in zip(meta[:2], ("author", "committer")):
             if not mail.endswith(NOREPLY):
                 found.append((h[:7], "(commit)", "the %s's mail is not GitHub's no-reply address" % who))
         for name in meta[2:4]:
             found += [(h[:7], "(commit)", w + " in the author's name") for _, w in findings_in_text(name, "", words, folders=False)]
-        found += [(h[:7], "(message)", w) for _, w in findings_in_text(git("show", "-s", "--format=%B", h), "", words)]
-        found += [(h[:7], f, w) for f, w in scan_diff(git("show", "--format=", "-U0", "--no-color", "--no-ext-diff", h), words)]
+        found += [(h[:7], "(message)", w) for _, w in findings_in_text(read("show", "-s", "--format=%B", h), "", words)]
+        found += [(h[:7], f, w) for f, w in scan_diff(read("show", "--format=", "-U0", "--no-color", "--no-ext-diff", h), words)]
     return sorted(set(found))
 
 
 def hook(stdin):
-    found = []
+    found, unread = [], []
     for line in stdin.splitlines():
         parts = line.split()
-        if len(parts) != 4 or set(parts[1]) == {"0"}:
+        if not parts:
+            continue
+        if len(parts) != 4:
+            unread.append("a line of git's was not understood")
+            continue
+        if set(parts[1]) == {"0"}:
             continue   # a deletion pushes no content
         local, remote = parts[1], parts[3]
         rng = (local + " --not --remotes=origin") if set(remote) == {"0"} else (remote + ".." + local)
-        found += check(rng)
+        try:
+            found += check(rng)
+        except Unread as e:
+            unread.append(str(e))
+    for why in unread:
+        print("PRIVACY: refused: git could not read the commits this push adds (%s), so they were not checked. Run git fetch, then push again. "
+              "Never --no-verify." % why, file=sys.stderr)
     for h, f, what in found:
         print("PRIVACY: refused: commit %s, %s: %s" % (h, f, what), file=sys.stderr)
     if found:
         print("PRIVACY: the push is refused (tools/privacy.py). Take the private thing out of the unpushed commit "
               "(edit, then git commit --amend, or a new commit and a rebase of your own unpushed work) and push again. "
               "Never --no-verify: only walaby may override this, by hand.", file=sys.stderr)
-        return 1
-    return 0
+    return 1 if found or unread else 0
 
 
 def selftest():
@@ -155,6 +184,44 @@ def selftest():
         head = git("rev-parse", "HEAD").strip()
         ok("the hook refuses the push", hook("refs/heads/main %s refs/heads/main %s\n" % (head, base)) == 1)
         ok("the hook passes a clean push", hook("refs/heads/main %s refs/heads/main %s\n" % (base, z)) == 0)
+        # What git cannot read is refused, never passed (2026-12-23). Real pushes to a bare copy beside this repository,
+        # forced, because git turns a push onto an unfetched commit back by itself and only a forced one is left to the guard.
+        bare = os.path.join(d, "bare.git")
+        run("clone", "-q", "--bare", ".", bare)
+        run("--git-dir", bare, "update-ref", "refs/heads/main", base)
+        far = run("--git-dir", bare, "commit-tree", base + "^{tree}", "-p", base, "-m", "someone else's commit").stdout.strip()
+        run("--git-dir", bare, "update-ref", "refs/heads/moved", far)
+        os.makedirs(os.path.join(".git", "hooks"), exist_ok=True)
+        with open(os.path.join(".git", "hooks", "pre-push"), "w", newline="\n") as f:
+            f.write('#!/bin/sh\nexec "%s" "%s" hook\n' % (sys.executable.replace("\\", "/"), os.path.abspath(__file__).replace("\\", "/")))
+        os.chmod(os.path.join(".git", "hooks", "pre-push"), 0o755)
+        at = lambda ref: run("--git-dir", bare, "rev-parse", "-q", "--verify", "refs/heads/" + ref).stdout.strip()
+        r = run("push", "--force", bare, "HEAD:refs/heads/moved")
+        ok("a push onto a commit this clone has not fetched is refused", r.returncode != 0 and at("moved") == far)
+        ok("in one plain line that says to fetch", len([x for x in r.stderr.splitlines() if x.startswith("PRIVACY: refused: git could not read") and "git fetch" in x]) == 1 and "Traceback" not in r.stderr)
+        ok("which names no private word", "zebedee" not in r.stderr.lower())
+        r = run("push", bare, "HEAD:refs/heads/new-dirty")
+        ok("a new branch with a private word is refused for the word", r.returncode != 0 and at("new-dirty") == "" and "a private word" in r.stderr)
+        ok("a clean new branch goes through", run("push", bare, base + ":refs/heads/new-clean").returncode == 0 and at("new-clean") == base)
+        ok("a branch's deletion goes through", run("push", bare, ":refs/heads/new-clean").returncode == 0 and at("new-clean") == "")
+        two = run("rev-parse", base + "~0", "HEAD~2").stdout.split()[1]
+        ok("a clean push onto a known commit goes through", run("push", bare, two + ":refs/heads/main").returncode == 0 and at("main") == two)
+        ok("a wrong hash is refused", hook("refs/heads/main %s refs/heads/main %s\n" % ("1" * 40, base)) == 1)
+        ok("a line that is not git's is refused", hook("HEAD@{1 day ago} %s refs/heads/main %s\n" % (base, z)) == 1)
+        blob = run("rev-parse", two + ":a.md").stdout.strip()
+        away = os.path.join(".git", "objects", blob[:2], blob[2:])
+        os.rename(away, away + ".gone")
+        ok("a clean commit whose lines git cannot show is refused", hook("refs/heads/main %s refs/heads/main %s\n" % (two, base)) == 1)
+        os.rename(away + ".gone", away)
+        path = os.environ.get("PATH", "")
+        try:
+            os.environ["PATH"] = d
+            try:
+                ok("a git that will not start is refused", hook("refs/heads/main %s refs/heads/main %s\n" % (base, z)) == 1)
+            except OSError:
+                ok("a git that will not start is refused in a plain line", False)
+        finally:
+            os.environ["PATH"] = path
     finally:
         os.chdir(old)
     if os.environ.get("OC_PRIVACY_BREAK"):
@@ -170,7 +237,11 @@ def main(argv):
     if cmd == "hook":
         return hook(sys.stdin.read())
     if cmd == "check" and len(argv) > 2:
-        found = check(" ".join(argv[2:]))
+        try:
+            found = check(" ".join(argv[2:]))
+        except Unread as e:
+            print("PRIVACY: not checked: git could not read the commits asked for (%s)" % e)
+            return 1
         for h, f, what in found:
             print("PRIVACY: commit %s, %s: %s" % (h, f, what))
         print("PRIVACY: %s" % ("clean" if not found else "%d findings" % len(found)))

@@ -27,8 +27,11 @@ extends Node
 ##   K13 yaw     (card Q5) in a hover, each of the Left and Right arrow keys and the pad's LB and RB held 3 s:
 ##               it turns that way at least 60 degrees, banks under 5 and drifts under 3 m
 ##   K14 yaw     the same in forward flight (Left key, then RB): the nose turns at least 15 degrees
+##   K16 both    in a hover, A and the Left key held together 3 s turn it no further than the Left key alone (a
+##               tenth more at most): the two were added up, twice the turning speed (Gemini, 2026-12-23)
 ##   K15 dial    in the helicopter LB and RB leave the station alone; the full stop and comma keys change it
 ##     ... --helikeys-break=yaw                  the yaw is not passed on: K13 and K14 must FAIL
+##     ... --helikeys-break=double               the two turns added up with no limit: K16 must FAIL
 ## With a guest (both copies with --helikeys-guest instead of --helikeys):
 ##     -- --host --helikeys-guest --port=N       and  -- --join=127.0.0.1 --helikeys-guest --port=N
 ## the host puts a helicopter out, the guest flies it up by its own keys and holds the Left key, then RB, 3 s each:
@@ -357,6 +360,8 @@ func _yaw_held(input: Array, forward: bool, left: bool) -> Dictionary:
 	while t < 3.0:
 		if input[0] == "key":
 			_key(input[1], true, t > 0.0)
+			if input.size() > 2:
+				_key(input[2], true, t > 0.0)
 		if forward:
 			_key(KEY_W, true, true)
 		await get_tree().physics_frame
@@ -376,6 +381,8 @@ func _yaw_held(input: Array, forward: bool, left: bool) -> Dictionary:
 		_button(input[1], false)
 	else:
 		_key(input[1], false)
+		if input.size() > 2:
+			_key(input[2], false)
 	if forward:
 		_key(KEY_W, false)
 	return out
@@ -387,13 +394,20 @@ const YAWS := [["the Left key", ["key", KEY_LEFT], true], ["the Right key", ["ke
 
 func _yaw() -> void:
 	await _wait(5.0)
+	var alone := 0.0
 	for y in YAWS:
 		await _wait(5.0)           # (to a hover)
 		var o: Dictionary = await _yaw_held(y[1], false, y[2])
 		var turned: float = o["turned"] * (1.0 if y[2] else -1.0)
+		if y == YAWS[0]:
+			alone = turned
 		_check("K13 %s held 3 s in a hover: it turned %.0f degrees %s (at least 60), banked %.1f (under 5), drifted %.1f m (under 3)" % [
 				y[0], rad_to_deg(turned), "left" if y[2] else "right", rad_to_deg(o["bank"]), o["drift"]],
 			turned > deg_to_rad(60.0) and o["bank"] < deg_to_rad(5.0) and o["drift"] < 3.0)
+	await _wait(5.0)
+	var both: Dictionary = await _yaw_held(["key", KEY_LEFT, KEY_A], false, true)
+	_check("K16 A and the Left key held 3 s together in a hover: it turned %.0f degrees left, the Left key alone %.0f (a tenth more at most)" % [
+			rad_to_deg(both["turned"]), rad_to_deg(alone)], both["turned"] > deg_to_rad(60.0) and both["turned"] <= alone * 1.1)
 	for y in [YAWS[0], YAWS[3]]:
 		await _wait(9.0)           # (to a hover: the turn before left it flying backward)
 		await _hold([KEY_W], 6.0)

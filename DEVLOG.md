@@ -84060,6 +84060,396 @@ At 150 ms the fault did not show on today's code either (two runs of eight), so 
 
 **Backlog.** The mall's windows dark at night (the next mend on `pc/town-walk-fixes`), then the town walk of card T01 goes on.
 
+## Windows 744 (2026-12-23 16:46): the ground study judges the gorge that was built, and no longer the held-up river that was not
+
+*Written by Claude, on the PC.*
+
+**What changed.** `tools/plan_oxgate_ground.py` lays Oxgate's river into the land four ways and judged all four. One, "held", kept the river at 22 m by rapids. It was not chosen and not built, and the gorge that was built cuts the bank it counted on, so `PLAN_GROUND` went red when the gorge landed (Windows 741). "held" is now laid in only for `--draw` and is not judged. A tool and its lines in `tools/sweep.json` and `docs/testing_catalog.md`; nothing in the game changes, so the version stays.
+- **Looser**: "held" and its verdicts are gone from the check, and so are the two made faults that only it could catch, `level` and `stepbed`. The gorge, terraces and valley are judged as before.
+
+**Verified.**
+- Before: `PLAN_GROUND: FAIL held: the land holds the water in`. After: `PLAN_GROUND: PASS`, 22 verdicts.
+- The six made faults left still FAIL. `bed`, `bridge`, `track`, `dam` and `deck` fail on the gorge's own lines; `flat` fails on the line that reads the game's grid.
+- `PLAN_SLICE`, which uses this tool, passes. `PLAN_MASTER` fails on "nothing already built is lowered", as on main before this.
+
+**Not verified.** The pictures `--draw` makes were not drawn again; the study behind them runs with "held" in it and passes.
+
+**Backlog**: `PLAN_MASTER`'s red; Bottom Road's bridge (card Q23); Main's bridge lamps (card Q21); the gorge's guest half, on a Mac.
+
+## Iteration 972 (2026-12-23 16:52): a limb that comes off is the limb the person had, and the person keeps their own look (card Q6)
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.890
+
+**What a player sees.** An arm, a leg or a head that comes off is that person's own: the same skin, sleeve, tattoo, hair and shoe, at the same size, with a raw end where it was joined. The person left behind, standing or lying, stays as they were drawn, with a raw end at the shoulder, elbow, hip, knee or neck. Until now the first lost limb turned the whole standing person, or player, back into the old block body, and what fell was a block part, on some people in other colours. (The play report of 2026-12-17: "severed limbs appear as v1 body type block parts".)
+
+**What changed.**
+- `core/human_rig.gd`: `cut()` takes the lost bones off the drawn skin in every pose, leaves a raw end on the stump, and gives back the piece: that part of the same skin with the person's own material, in the pose it was cut in. `draw()` goes back to the old model only when the trunk is opened, broken or gone, as before. The skin is kept when the head is lost too (E); the card named arms and legs.
+- `core/human_geometry.gd`: `limb_meshes()` cuts a design's nine parts from its skin once, the first time anybody of that design loses one, and keeps them.
+- `core/figure.gd`: `sever()` uses both. A figure with no such skin (an android, a mod's own person) comes apart as it did. `--draw-bodies` builds the drawn skin with no window, for checks.
+
+**Verified** (headless, on the Mac).
+- New check `limbmatch` (`tools/limb_match.gd`), host and guest: four street people, a resident, an officer, an android and both players lose nine parts each, standing and lying; a person with no new skin, on the host. On the code as it was: `LIMBMATCH: FAIL (288)`. Now: `LIMBMATCH: PASS`, 345 verdicts. The made fault (`--limbmatch-break=blocks`): FAIL (288) on both copies, FAIL (144) on the host alone.
+- A guest who joins when limbs are already off (`--limbmatch-late`): PASS, the same skin and raw ends on both; with the made fault, FAIL (4). This half is started by hand: the sweep cannot hold a guest back.
+- Six limbs off at once: 0.4 to 0.6 ms to cut before. Now 2.1 to 3.8 ms for the first body of a design and 0.7 to 0.9 ms for the next. Longest frame 10.9 ms before, 9.0 to 15.6 ms after in most runs and 29 ms in one, with other games running on the machine.
+- `wounds`, `limp`, `goreswitch`, `goreplaces`, `clothes`, `oldparts`: PASS, without the drawn skin and with it (`--draw-bodies`). `robots` and `gorebar` (ten minutes of it): PASS without it. No old check was changed.
+- Load check: `LOAD fixed=311 roaming=77`, no error, exit 0.
+
+**Not verified.** Windows, a window, and how it looks in play: the pieces were only looked at as triangles written out by the check. Bullet holes and gashes are still placed by the old model's boxes.
+
+**Backlog.** Cut a design's nine parts when that design is first drawn, not at the first lost limb (up to 3.8 ms in one frame). The part a shot takes off against the part it was seen to hit: measured next. Pictures from the Windows PC at 1920x1080: one person whole, then with an arm and a leg off, standing and lying.
+
+## Iteration 973 (2026-12-23 17:00): People fall down walls, stairs and off benches, get up where there is room, and a guest sees them lying flat
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.891
+
+The second piece of 687b-2, after Windows 630's plain fall. It was built on another branch and left unfinished; its notes did not say what was left, so its checks were run and what was red was mended.
+
+**What a player sees**
+
+- Somebody knocked against a wall or into a corner slides down it. They stood there at a lean with their limbs hanging, and a dead one stood there for good.
+- Somebody hit by a car while sitting on a bench is thrown and hurt by it. The car used to throw them and leave them unhurt.
+- People get up where there is room: beside a shelf, a step or a bench, not inside it, and not over the edge of a roof. With no room they stay down and try again, for 6 s at most.
+- **A guest sees people lying down.** On every guest's screen anybody down, the dead too, leaned at about 30 degrees with their limbs hanging while the host saw them flat.
+- With the active ragdoll on (rule `base:active_ragdoll`, still off as shipped), a leg shot off mid-stagger brings them down at once, and a guest sees the stagger.
+
+**What changed**
+
+- `core/npc.gd`: the slide down a wall (`_slide_down`), the hit on a sitter (`_seat_struck`), and the place they stand up in (`_standing_spot`, `_room_at`, `_ground_at`). `staggering` is shared.
+- `core/stagger.gd`: a lost leg ends the stagger.
+- `core/net_body.gd`: a guest's copy of a person was still locked upright, as they are when they walk, and the physics turned it back each step. The lock is off on a guest, which only puts the body where the host says.
+- Mended here, not on the branch: the guest's lean above; standing up inside a bench (a loose thing of 20 kg or more now counts as in the way); standing up over an edge.
+- New: `tools/fall_cases.gd` (three entries in the sweep: `fall_cases`, `fall_guest`, `fall_guest_off`) and `tools/fall_cost.gd` (a report).
+
+**Limits**
+
+- No limit of a check already on main was changed. One in the new check was, before it landed. The branch let a guest show somebody loose and upright for 0.35 s at most. With the ragdoll on the host itself does that for up to 0.8 s after a stagger, so the limit is now the host's own time plus 0.15 s: tighter with the ragdoll off, looser with it on. New beside it: the guest's body may lean at most 12 degrees outside what the host's went through in the last 0.4 s.
+
+**Verified**
+
+- `FALL_CASES: PASS`, 398 verdicts: 18 kinds of fall with the ragdoll off and again with it on, then eleven made-fault runs, each turning its own verdict red. The people code on main before this fails it 9 times with the ragdoll off and 7 with it on.
+- Host and guest: `fall_guest` and `fall_guest_off` pass; the guest's body is never outside the host's lean. Told nothing of the stagger, or with the old lock back, they fail (with the lock, 60 degrees outside it).
+- `shove_fall`, `stagger`, `limp`, `fight`, `bumps`, `carfire`, `crash_jolt`, `sit`, `sitpeople`, `body_health`, `body_health_guest`, `bumps_guest`, `friend_hurt_guest`, `body_found_guest`, `stillguest`, `guestsees`, `crowd_fight` pass. The four faults of `shove_fall` and the four of `stagger` each still turn them red. The `balance` one had stopped doing so, because the new slide also brings down somebody only balancing; that fault now switches the slide off as well.
+- What it costs (no window, main thread, middle frame, 30 people knocked down at once, ragdoll off): falling 5.7 to 5.8 ms, main 5.7; lying 5.6 to 5.7, main 5.5; the frames they are let go in 9.5 to 11.5, main 10.2. With it on 6.1 to 6.2 falling, main 6.2. No difference that can be told from the spread.
+- Run again on main as it stood at about 16:20 (only the load check was run on what has landed since): `fall_cases`, `fall_guest`, `fall_guest_off`, `shove_fall` and `stagger` pass.
+- `check_contributing` is red on main for nine names that are not this entry's (Oxgate's water and highway, `mod_scripts`, `script_docs`).
+- Load check: `LOAD fixed=311 roaming=77`, no errors, exit 0.
+- `slopes` is red, and not from this: two parked cars slid in a bungalow block. The sweep saw the same block fail and then pass on two earlier builds. Its two lines about people pass.
+
+**Not verified**
+
+- A window: nobody has looked at any of this. A frame drawn on a graphics card was not timed.
+- Windows. A slow or lossy network. A guest was shown shoves on the flat only, not walls, stairs or seats.
+
+**Backlog**
+
+- The rest of 687b-2: a sound for the shove, and the parts that stick after blowing yourself up.
+- After a stagger some hang loose and nearly upright for up to 0.8 s before they tip (ragdoll on only).
+- `slopes`: the two parked cars in `base:bungalows`.
+## Iteration 974 (2026-12-23 17:02): the script page's check passes on Windows too: forward-slash paths and no perl (mend of Iteration 969)
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** Codex and Gemini found two faults in `tools/script_docs.py` (Iteration 969). It wrote "Raised in" paths with backslashes on Windows, so the committed page was refused there (reproduced there). It also shelled out to perl for the parse run's time limit, and Windows has no perl. Paths are now turned to forward slashes before sorting and rendering, the page is written with `\n` line ends, and the parse run uses `subprocess.run(timeout=300)`. No game file changed.
+
+**Verified.**
+- Fault first: a made fault, `SCRIPT_DOCS_BACKSLASH=1` (the raising files reported as Windows writes them), printed `SCRIPT_DOCS: FAIL` (S3) on the old code. The same run after the mend: `SCRIPT_DOCS: PASS`. This stands in for Windows, which was not run here; the Windows half is still owed.
+- `python3 tools/script_docs.py --parse=godot`: `SCRIPT_DOCS: PASS`. `--break=event`, `--break=ghost` and `--break=stale` still print FAIL.
+- No `.gd` file changed, so no load check was run.
+
+**Not verified.** Windows itself. The timeout path (a parse run over 300 s) was not triggered.
+
+**Backlog.** `tools/mod_scripts.py` mend (next).
+
+## Windows 746 (2026-12-23 17:02): `make_oxgate_hospital.py` writes nothing when a layout check fails, not only when a building moves
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.890 (tools only, not advanced)
+
+**What changed.** Gemini's audit of Windows 743 found the gap: the hospital's maker still wrote its staged scenes when a layout check failed (`ok` false) and no building had moved. Now it writes nothing unless every check passed, and prints why. A new made fault, `--break=layout`, fails a layout check on purpose.
+
+**Verified.** The real run: OXGATE_HOSPITAL PASS, no block changed. The old maker with the layout check failed on purpose rewrote `oxgate_mall_b2` and the rest and printed FAIL; the new one prints `OXGATE_HOSPITAL: FAIL, nothing written: a layout check above failed` and rewrites nothing (file times unchanged). `--break=moved` still fails and writes nothing.
+
+**Not verified.** A second reader. No game change, so no load check is owed.
+
+**Backlog.** The same gate is wanted in `make_oxgate.py` if its layout checks can fail without a move; the mall, emergency department and showroom lights (Windows 745) and the edges' lights follow.
+
+## Iteration 975 (2026-12-23 17:05): `ways_look` is green: a roundabout's ring turns its corners as the country road it is
+
+*Written by Claudia, on the Mac.* A check alone, so the version stays as it is.
+
+**What a player sees.** Nothing new. The check that reads what every kind of road wears was red on one number, the ring's `corner_radius` of 6.0 m (item 647), and a check that is always red says nothing when a second fault comes.
+
+**Why it was red.** The rule gives a road that no district dresses 4.5 m, a town street's corner. The ring is no town street: it is a single-lane country road closed on itself, with the country road's surface and edge lines and no curb. The country road's corner is 6.0 m. A corner takes the smaller radius of its two arms (`core/junctions.gd`, `_corner`), so a ring at 4.5 m would pull in the country road's own corner wherever the two meet. The number was right; the rule had never been told about rings.
+
+**What changed.** `tools/check_ways_look.py`: a ring with no curb takes the country road's radius, read from the country road's own rule. **Looser by one value and stricter by one:** for the look `roundabout`, 6.0 m now passes, and 4.5 m, which passed before, now fails. No other look's rule moved. It is narrower than the first draft, which went by the name alone: a ring given a town street's curb falls back to the town streets' rule.
+
+**Verified.** Before: `WAYS_LOOK: FAIL (30 kinds, 1 faults)`. After: `PASS (30 kinds, 0 faults)`. At the ring, 3.0, 4.5, 9.0, −6.0 and no number at all each fail; 0 passes, as it does for every look until its section's corners are turned on. Run again on the map with the gorge in it: `PASS (31 kinds, 0 faults)`. Two new made faults, each run alone, fail: `--break=ring` (a town street's 4.5 m) and `--break=kerbring` (a curbed ring at 6.0 m). The old two, `look` and `gate`, still fail, each now with its own faults only.
+
+**Not verified.** No picture and no play: on today's map the number draws nothing yet. The rounded corners are turned on in the start section only, and the game does not draw a ring this small from its junction's record (`core/ways.gd`, `_drawable`). So this says the number is the right one for the day it is drawn, not that a ring's corners look right. A ring's size, spacing and sharpest bend are held by `tools/check_ways.py`, which was not touched. Windows, a window and a guest: not run.
+
+**Backlog.** Unchanged.
+
+## Iteration 976 (2026-12-23 17:05): `ways_region` is green: a roundabout's ring may bend as sharply as the map's own rule lets it, and every bend on the map is now measured
+
+*Written by Claudia, on the Mac.* A check alone, so the version stays as it is.
+
+**What a player sees.** Nothing new. The roads were right and the check was not.
+
+**Why it was red.** "The pieces" holds a road's bends to about 23 degrees at one place, by the length of the line drawn across the road there (a sharper bend needs a longer one; 0.02 over 1 is the most it allowed). A roundabout 40 m across is made of 15 or 16 straights, so it turns 22 to 25.5 degrees at each. The ring at the lake town read 0.0253. The rule the map is made by (`tools/check_ways.py`, item 647) has allowed a ring 30 degrees since the first one was built; this check was never told.
+
+**What changed** (`tools/ways.gd`, "the pieces"):
+
+- **Looser, for roundabouts only.** A way that is closed, one-way and named `roundabout_*`, the same three things `check_ways.py` asks, may bend 30 degrees at a place (0.0353). There are four. Every other road keeps the old limit, the ring road and the Circle too: the first draft let every closed road through, and they do not need it.
+- **Stricter, for every road.** The old limit only guessed at what matters from the bend's sharpness. Now it is measured at every bend: the road keeps its full width through it, and its two straights end on one line, so there is no gap or notch.
+
+**Verified.** On the region map before: `WAYS: FAIL: the pieces`, the other ten verdicts ok. After: `WAYS: PASS (11 verdicts)`; the rings at most 0.0253, every other road at most 0.0142 (the Circle); the width at most 0.0003 of a half-width off; 5,319 bends, their two ends 0.0000 apart. Three faults, each run alone, fail "the pieces": `--ways-break-mitre` (bends cut square: ends 0.44 apart), `--ways-break-ring` (rings of half as many straights: 0.1081), and a real one, one place taken out of the lake fields' ring in the map file, then put back: 0.0467 over, a bend of 34 degrees. Run again on the map with the gorge in it: `PASS (11 verdicts)`, 5,383 bends, the same worst figures, and the two switches still fail it. The two switches are in the sweep's list.
+
+**Not verified.** How the rings look, or how traffic takes them. The town map's own `ways` check runs other code and was not run. Windows, a window and a guest: not run.
+
+**Backlog.** Unchanged.
+
+## Iteration 977 (2026-12-23 17:05): the privacy guard refuses a push it cannot read; it used to let it through
+
+*Written by Claudia, on the Mac.* A tool alone, so the version stays as it is.
+
+**What a player sees.** Nothing. This guards what is published.
+
+**The fault.** `tools/privacy.py` asks git which commits a push adds. When git could not answer, the guard took the empty answer for "nothing to find" and passed. That happened when main held a commit the pushing clone had not fetched, with a wrong hash, and when git could not show a commit's lines. The guard that runs last (`tools/prepush_checks.py`) stopped the first two by falling over, so only luck stood there. No push is known to have got past this way.
+
+**What changed.** Every git error while it reads the commits is now a refusal: an unfetched commit, a wrong hash, a damaged commit, a git that will not start, a line from git it does not understand. One plain line says to fetch and push again. It gives the git command that failed and its number, never git's own words, which can hold a folder. Nothing it looked for before is looked for less.
+
+**Verified.** In a made-up repository with a made-up private word, pushing to a bare copy on the same disk. The old guard: a forced push onto an unfetched commit went through, word and all; five more of the new cases failed too. The mended one: `PRIVACY: PASS`, all of them refused, the word not named. As before: a new branch goes through when clean and is refused for the word when not; a branch's deletion and a clean push go through. The last 400 commits on main get the same answers from the old guard and the new.
+
+**Not verified.** Windows. A private word list that is missing or cannot be opened is still passed over without a word, as before.
+
+**Backlog.** Whether a clone with no private word list should be refused.
+
+## Iteration 978 (2026-12-23 17:05): the guard on made-up times refuses a push it cannot read, as the privacy guard now does
+
+*Written by Claudia, on the Mac.* A tool alone, so the version stays as it is.
+
+**What a player sees.** Nothing.
+
+**The fault.** The same as the privacy guard's, one entry up: `tools/heading_time.py` took a git error for "no commits" and passed.
+
+**What changed.** Any git error while it reads the commits is a refusal, in one plain line that says to fetch and push again. Two answers that look like errors are not: a repository's first commit has none before it, and a time that was not in the files before is simply not found.
+
+**Verified.** Its self-test now pushes for real, from a made repository to a bare copy. The old guard failed six of the new cases; the mended one: `HEADING_TIME: PASS`. A new branch, a deletion, a first commit and a clean push go through as before, and a heading later than its commit is still refused. The last 400 commits on main get the same answers from the old guard and the new.
+
+**Not verified.** Windows.
+
+**Backlog.** Nothing new.
+
+## Iteration 979 (2026-12-23 17:05): the push guard says "run git fetch" in one line when main has moved, not a Python traceback
+
+*Written by Claudia, on the Mac.* A tool alone, so the version stays as it is.
+
+**What a player sees.** Nothing. This is for whoever pushes.
+
+**The fault.** When main held a commit the pushing clone had not fetched, `tools/prepush_checks.py` ended in a Python traceback. The push was refused, but nothing said why or what to do.
+
+**What changed.**
+
+- `tools/prepush_checks.py`: it first asks whether this clone has the commit the branch is at. If not, one line names the branch and the commit, says to run `git fetch`, rebase and push again, and the push is refused. No check in it was changed or skipped.
+- `tools/prepush_test.py`: a new case U, a push onto a commit the clone has never had. The branch must stay as it was, one plain line must say to fetch, and the tool, asked by itself, must refuse in its own plain line. The test had also stopped working in this checkout: it built on the clone's own `main` branch, three days old here. It now builds on the commit the folder is on.
+
+**Verified.** Case U with the old tool: `PREPUSH_RANGE: FAIL`, the traceback. With the mend: `PASS`, all seven cases, the two guards before it mended as well. With the line printed but the push let through, made on purpose: `FAIL (1)`.
+
+**Not verified.** Windows: the test needs a POSIX `sh`, which Git brings there.
+
+**Backlog.** Nothing new.
+
+## Iteration 980 (2026-12-23 17:07): mod_scripts no longer passes a mod that never loaded, and CONTRIBUTING names the two script tools (mend of Iteration 970)
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** Codex and Gemini found that `tools/mod_scripts.py` printed PASS for a load of the base game alone (the loader skips a mod whose `mod.json` is an empty object, without a word, `core/mod_loader.gd:85`) and for a log with a parse error and no refusal. It now fails when the loader did not say it loaded exactly the base game and this mod, when `mod.json` is not a non-empty object, and when the engine wrote a parse or load error about this mod's `scripts/`. The timeout is `subprocess.run(timeout=)`, not perl. The header no longer promises the Windows room gate (E: one headless copy with its own time limit). No game file changed, so no version step. `CONTRIBUTING.md` names `tools/script_docs.py` and `tools/mod_scripts.py` and their sweep checks.
+
+**Verified.**
+- Faults first, on the old code: a mod with `mod.json` `{}` printed `MOD_SCRIPTS: PASS`. After: it prints the reason and FAIL.
+- `--selftest` now reads five made logs and gets FAIL (a refusal), PASS (clean), FAIL (a crash exit), FAIL (base game alone, 1 loaded) and FAIL (a parse error naming this mod's script, no refusal).
+- `mods/example`: PASS. A script with a missing bracket and a script that extends Resource: FAIL with their reasons.
+- `tools/check_contributing.py`: before, `CONTRIBUTING: FAIL (9)`; after, `FAIL (5)`. The four of B04's were R1 and R2 for `mod_scripts` and `script_docs`. The five left are the river arm's (`make_oxgate_arm.py`, `make_oxgate_water.py`, `oxgate_highway_routes.json`, the checks `oxgate_water` and `oxgate_water_game`).
+
+**Not verified.** Windows. The timeout path. A real log of a base-only load (the empty-object case stops before the game starts; the "1 loaded" case is a made log).
+
+**Backlog.** Comments for the 19 calls with none.
+
+## Iteration 981 (2026-12-23 17:09): A helicopter turns no faster with both kinds of turning key held
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.892
+
+**What was asked.** Gemini's audit of Iteration 958, 2026-12-23: in a helicopter, A or D and the new Left or Right key are added up, so held together they turn it at twice the speed its file allows.
+
+**What was wrong.** Just that. In a hover, A and the Left key together turned the nose 278 degrees in 3 s; the Left key alone turned it 139.
+
+**What changed.** The two together turn it no harder than either alone (`core/vehicle.gd`). Each on its own is unchanged. And a mod's vehicle whose file says `"bike": null` no longer raises a script error when it is asked for (a slip in Iteration 962).
+
+**Verified.**
+- `helikeys` has a new line, K16. On the old code it fails (278 against 139); now it passes (139 against 139), and K13 and K14 give the numbers they gave before. The made fault `--helikeys-break=double` fails.
+- `helikeys_guest`, host and guest, passes.
+- `spawn_spot` asks for a vehicle with `"bike": null`: a script error on the old code, none now.
+- The load check: `LOAD fixed=311 roaming=77`, exit 0, no errors.
+
+**The checks changed.** `helikeys` and `spawn_spot` are stricter.
+
+**Not verified.** On a screen, with a real pad, and on Windows. The guest's check holds one key at a time, not both.
+
+## Iteration 982 (2026-12-23 17:10): who is who brought to today: Emmett, one lead a machine, the watchers off
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** `docs/org/who.md` is rewritten to today: Emmett is the manager chat on the Windows PC and walaby's one point of contact; one lead a machine (Emmett on the PC, Mark's lead chat on Mark, "Spare on Sherry" on Sherry), each owning every agent on its machine and reporting each round; Codex on the PC and on Sherry; Gemini on the PC; Sherry's eight Antigravity terminals (two read-only, six model builders, one Gemini builder on the bridge kit); the Dave chats and the Wren chat give no orders; the watchers are off. Notes only.
+
+**Verified.** `python3 tools/queue_lint.py`: `QUEUE_LINT: PASS`. No machine's own name, user name or folder is in the page (only the project names Paul, Sherry and Mark). No game file changed.
+
+**Not verified.** The page is written from NOW.md, CLAUDE.md and the manager's message, not from a look at each chat. The line about "other Claude chats" reporting to their lead is the reading of NOW.md's "In hand".
+
+**Backlog.** The next tidy items: the duplicate Q28 card, README line 19, the card for the street things.
+
+## Iteration 983 (2026-12-23 17:10): the big river's one job has one card: Q28 is folded into R01
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** `docs/cards/` held one job under two cards: Q28 (the big river north of the park, first piece) and R01, which says in its own text it is "the same job as Q28". NOW.md points at R01. Q28 is deleted; R01 keeps the job, and the two cards that named Q28 (Q37's start line, Q59's "Then") now name R01. Notes only.
+
+**Verified.** `python3 tools/queue_lint.py`: `QUEUE_LINT: PASS` before and after (the same two WARN lines, "nothing a builder may take for slot(s) 1 to 6", before and after). No other file in the repository names Q28.
+
+**Not verified.** Nothing else read Q28 by name; the DEVLOG's older mentions are history and are left.
+
+**Backlog.** README line 19; the card for the street things.
+
+## Iteration 984 (2026-12-23 17:11): the smaller arm's generator can end a road at the water and stand a block there (two empty calls)
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** `tools/make_region.py` calls two more functions of `tools/make_oxgate_arm.py`, both empty today: `cut_roads(out_ways)`, after every road is laid, for the roads the arm's water cuts, and `cells()`, in the map's list of blocks, for what closes such a road at the bank. They land by themselves, before the first piece, so that the lake's and the big river's digger meets them once. No player sees anything; no version step.
+
+`docs/testing_catalog.md` now names the five things the guide's check asked for: the arm's and the water's generators, the water's two sweep checks, and `tools/oxgate_highway_routes.json` (Iteration 954).
+
+**Verified.** `python3 tools/make_region.py` writes the same map with the hooks as without them, the arm's `IN_THE_MAP` off or on. (Run on a Mac over the PC's newest map, one place of one road comes out as `-0.0` where the PC wrote `0.0`: the same number, hooks or no hooks, so main's file is left as it is.) `python3 tools/check_contributing.py`: 9 lines before, 4 now. The four left are `tools/mod_scripts.py` and `tools/script_docs.py` and their two sweep checks, from today's script-mod work: its own hand should name them. The gorge landed on main while this waited: the arm's line and the gorge's cuts are 1.9 km apart at the nearest, and the river's and the lake's own checks pass on the merged map. Load check: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0.
+
+**Not verified.** Nothing uses them yet: S1 (card R04) crosses no road.
+
+**Backlog.** Cards R04 to R11, the arm's S1 to S8, from the lake upstream.
+
+## Iteration 985 (2026-12-23 17:11): the earthworks check takes 40 seconds instead of 11 minutes, with the same verdicts
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** `tools/check_earth.py`, E5 only (no water stands over a cut). For every level of every earthwork it walked each 2 m of the level's whole box to ask whether one of the map's lakes lies there. Oxgate's open water is an earthwork kilometres long with no such lake near it, and nearly all the time went on that. A level whose box holds no lake's square is now passed over: no lake can be over it. No player sees anything; no version step.
+
+**Verified.** On main's map of 15:42, 15 earthworks: all 77 lines the same before and after (76 verdicts, three of them reds that were there: E2 on `north_arrivals` and `branches_e1`, E3 on `branches_lake_ramp`), 640 s of processor time before, 39 s after. With the gorge's ten new earthworks in the map it is 74 s on a busy machine, which is over the 60 the sweep allows: the rest of its time has not been looked into. It can still fail: a lake laid over `east_end_north`, an earthwork that has none, fails E5 on it, and the check's own `--break=shallow` and `--break=sump` still fail E5. Load check: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0.
+
+**Not verified.** The time on another machine. Windows, a window and a guest: nothing in the game changed.
+
+**Backlog.** The earthworks reds on main are not mended here.
+
+## Iteration 986 (2026-12-23 17:11): Oxgate's smaller arm of water opens off the lake: its first 161 m are dug (S1, card R04)
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.893
+
+**What a player sees.** On the lake's north shore, at (-2100, 8150), the bank opens into a new inlet some 45 m wide. A boat turns in off the lake and goes up it to its far end by (-2085, 7990), where a grass bank closes it for now. The banks slope like the lake's, so you can swim ashore and walk up anywhere.
+
+**What changed.** `tools/make_oxgate_arm.py` digs the arm from the ring's own line (`docs/cards/data/oxgate_ring.json`), a piece at a time from the lake up. This is the first of S1's three landings; the walled stretch and the first bend follow. No road is cut and no block stands near it. It checks the map as stored; `tools/oxgate_arm.gd` (`-- --host --oxarm --map=base:region`) plays it.
+
+**Verified.** `OXGATE_ARM: PASS`: the water's edges within 2.8 m of the ring's, 2.56 m of water at the shallowest from the lake's bed to the end, no bank over 20.4 degrees (27.5 allowed), 450 m of land to today's river above the mouth, 426 Oxgate squares unmoved, the nearest 1.2 km off. Its nine made faults all fail. In the game, `OXGATE_ARM_GAME: PASS` in 94 s, on the map with the gorge in it: a motorboat up to 55 m from the end and back, never aground; swimmers out at 4 places of 4; a walk up the steepest bank; the corner map paints it. Its two made faults fail there: a bar of land across the mouth (A1, A5: the boat goes aground on it, and A9), and banks cut over 20 m (A9: 53 degrees). Shared checks, before and after: `check_ways.py` 1 failing line and 1, the same (corners by a motorway, far from here); `check_earth.py` the same 3 reds and the arm's ten new lines all pass; `check_section.py oxgate --quick` and `plan_oxgate_town.py` pass both times. Load check: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0.
+
+**Not verified.** Windows, a window and a guest. How it looks: pictures wanted from a boat on the lake at (-1990, 8290) looking north-west into the mouth, and from the bank at (-2160, 8060). From far off the arm does not show: the far country is drawn from the squares' corners, and none is lowered, because that would move dry land (E).
+
+**Backlog.** S1's walls, S1's first bend, then S2 to S8 (cards R05 to R11).
+## Iteration 987 (2026-12-23 17:12): a card for the things that stand in a street elsewhere on the map (Q63)
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** A new card, `docs/cards/Q63_things-in-lanes-elsewhere.md`, for the places elsewhere on the map where something stands in a street. The check that finds them is `lanes` (`--host --lanes --map=base:region`, `tools/lanes.gd`; Windows 722 mended Oxgate's four corners and left "the 28 other things"). The card's plan: write the list once, mend one place first and picture it, then a section at a time by `tools/map_sections.json`; done when `LANES: PASS` over the region, shown failing with `--lanes-fault`. Cheapest model: Sonnet. Not added to NOW.md: its form says Emmett hands out cards, not that every card is listed there.
+
+**Verified.** `python3 tools/queue_lint.py`: `QUEUE_LINT: PASS`. `tools/check_contributing.py` unchanged at 5.
+
+**Not verified.** The 29 places are **not listed**: the list is not in the repository, and finding it takes one game copy (`--lanes --lanes-all`, up to 900 s), which this job was told not to start. The card's step 1 writes the list to `docs/cards/data/lanes_places.txt`. The count (28 in Windows 722, 29 in the manager's note) is not settled.
+
+**Backlog.** Step 1 of Q63 (one `lanes` run).
+
+## Iteration 988 (2026-12-23 17:13): at seven stars, flying away no longer ends the chase
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.894
+
+**What was wrong** (old item 599, the air half; a player, 2026-12-17, flew off in a helicopter at level seven with nothing
+following). The police helicopter came at four to six only, and at 40 m/s it was slower than the player's 50. Shown on the old
+data: a player flying off at seven for 60 s had none sent.
+
+**What changed**
+- `mods/base/police/response.json`, "air": it comes at seven too, and "speed" may be a list by level: 40 as before at
+  four to six, 55 at seven. No gun aboard, its sight, its search and being shot down are as at six (E).
+- At seven only (E, beyond the card): one sent for a player already going faster than 20 m/s ("from_side_over") comes in from
+  their side, and is told where they are until it first has them in sight, for 40 s at most. Without this, one sent for
+  somebody already flying off flew to where they had been and never found them (430 m off at its nearest). And while the
+  player flies, more than 15 m over the ground, it is told where they are whenever it has lost them: it lost a guest who set
+  off under it, went to search the place they had left, and nothing followed them any more. On the ground, or down among
+  cover, it can be lost at seven as at six.
+- `mods/base/scripts/police.gd`, `_car_of`: the host now finds a guest's vehicle from the vehicles' own driver and
+  riders. A guest's own "vehicle" is set on the guest's machine only, so the helicopter took a guest in a vehicle for a
+  stranger once it had blinked, and lost them for good. This holds at four to six as well.
+
+**Checked**
+- `PURSUIT: PASS` with two new verdicts, the player at 50 m/s for 60 s and 3.0 km, nobody on the ground. With the
+  helicopter there first: in the last 50 s nearest 104 m, farthest 120 m, within 180 m for 50.0 s (45 wanted). Sent when they
+  were already away: first in sight after 6.8 s, nearest 104 m, farthest 154 m, 50.0 s. Its sight is broken once in each flight.
+- `pursuitguest`, new, a guest flying off: nearest 104 m, farthest 112 m, 50.0 s; on the guest's own screen the most it
+  jumped between two frames beyond its speed was 1.20 m. Four runs with the final rules, four passes.
+- Shown to fail: today's data (none sent); `--air-break=off`, alone and with a guest; `--arrest-break=owncar` with a guest.
+- `LOCKDOWN: PASS` and `RUNGSEVEN: PASS`, host and guest, `WANTED: PASS`. Load check: `LOAD fixed=311 roaming=77`, no error, exit 0.
+- **The ship overhead**: both keep their height over the player (the ship 185 m, the helicopter 90 m), so climbing does not
+  bring them together: nearest 97 m, to the ship's middle, with the player going straight up. The ship has no solid.
+- `pursuit` was red once on the way (426 s): "it sits behind a player who is running" and "the helicopter alone keeps the player
+  seen for 3 s", both at four stars. It is the now-and-then red that Iteration 749 wrote down, with the same 43 m, the player's
+  run ending against cover. This change does not touch that path (level four, on foot); the next whole run passed. Still open.
+  (The rule for a flying player came after that run; the level-seven part, host and guest, was run again with it.)
+
+**Checks changed.** `pursuit` is stricter (two verdicts, one more fault); its time limit goes from 360 to 600 s, the new flights
+taking under three minutes. `pursuitguest` is new. None is looser. The new flights put the city's perimeter rule off: at the
+city's edge it turns any aircraft back.
+
+**Not verified.** On screen, by day and at night with the beam; the ship's hull against the helicopter by eye; Windows; a real
+or slow network; hiding from it at seven; diving among towers at 55 m/s.
+
+**Backlog.** Pictures from the Windows PC: from the player's helicopter by day and at night, and both craft with the ship.
+Next: a guest is arrested in a car.
+
+## Iteration 989 (2026-12-23 17:15): the roof edge of Oxgate's hospital wing is solid, and so is the board on sawhorses in the lumber yard (card Q20)
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.895
+
+**What a player sees.** If you land on the edge of the hospital wing's roof, you stand on the stone lip that is drawn there. Before, the lip had nothing solid in it: you sank 24 cm to the top of the wall, or fell past it at the outer few centimetres. In the lumber yard on the highway you can stand on the board that lies on two sawhorses, and you no longer walk through it, through the barrel of offcuts, or through the two sample stacks in the office.
+
+**What changed.**
+- `art/oxgate_hospital_wing.py`: the four copings at the top of the walls are solid. The painted wing copies the plain wing's solid part, so it was built again with its script unchanged. What is drawn is the same in both, and the far version is the same file.
+- `art/oxgate_lumber_yard_painted.py`: the painted yard drew those things and borrowed its solid shape from the plain yard, which has none of them. `art/lib/oc_trade.py` can now be given boxes for what a painting adds (`more`); without it, it builds what it built before.
+
+**Verified.**
+- Shown failing first: `landsolid` on main at Iteration 939 named the wing's roof, 35 points in a line, 140 m2 as it counts them.
+- `landsolid`, whole map, on main at Iteration 967 with the roof edge mended (1364 squares, the east side and the highway's places among them): 22 places. In Oxgate's town none is left. One was new, the lumber yard's board at (-6555, 5515), and is mended here.
+- `landsolid` again with both mended, on main with the gorge in it (1369 squares): 29 places, neither of these two among them. 8 are new and came with the gorge's bridge (`oxgate_gorge_bridge`); they are reported, not mended here. The other 21 are in The Branches, as before.
+- The three models' scripts gave today's files byte for byte before the change. `tools/oxgate_painted.py` finds that both painted models still fit the plain ones.
+- Load check on the merged result: `LOAD fixed=311 roaming=77`, no errors, exit 0.
+- The makers that place the painted pools (`make_oxgate_downtown.py`, `make_oxgate_quad.py`, `make_oxgate_east.py`) were run again after Iteration 967: all PASS, no file changes, and all 42 blocks keep the painted pool.
+
+**Not verified.** Windows, a window, and a guest. The check asks with rays; nobody has stood a player on the roof's lip or the board.
+
+**Backlog.** The gorge bridge's 8 places. Card Q20: `lanes` once more on this map.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

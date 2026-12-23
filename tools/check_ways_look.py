@@ -1,7 +1,7 @@
 """Checks mods/base/ways/ways_look.json, what a way of each kind wears, against the files it
 names and the maps that use it. No Godot needed.
 
-    python tools/check_ways_look.py [look file] [--break=look | --break=gate]
+    python tools/check_ways_look.py [look file] [--break=look | gate | ring | kerbring]
 
 Fails when:
   - a kind of way used by an installed map ("ways" in mods/*/maps/*.json) has no look;
@@ -22,7 +22,8 @@ Fails when:
     wear it, or is not that value where a section whose corners are on wears it; region.json's
     junctions.corners are not tools/map_sections.json's boxes in order, on for every section done
     for the item and at most one more; once every section is done, a look short of its value or a
-    map that still carries the gate. --break=look and --break=gate show it failing;
+    map that still carries the gate. --break=look and --break=gate show it failing, and at a
+    roundabout --break=ring and --break=kerbring;
   - the squares' streets as ways (DEVLOG, Iteration 159, S3): the "street" and "main_street"
     looks are missing, or do not draw what the ground shader in core/city.gd paints now (its
     widths, colours, centre line, crossings and waiting lines, read from the script itself).
@@ -364,15 +365,20 @@ REGION = os.path.join(ROOT, "mods", "base", "maps", "region.json")
 SECTIONS = os.path.join(ROOT, "tools", "map_sections.json")
 
 
-def radius_rule(name, named):
+def radius_rule(name, named, look=None):
     """CR2 (DEVLOG, Windows 207, Part 1): a look's corner_radius by the age of what wears it. named: look ->
-    the years of the districts that name it."""
+    the years of the districts that name it. look: the look itself (a roundabout's rule asks for its kerb)."""
     if name in ("motorway", "ramp"):
         return 0.0
     if name == "highway_strip":  # Option B, signed for Oxgate's strip (Gemini row 435, item 787): a 19.5 m
         return 9.0               # four-lane road with a turning lane turns wide; CR2's age rule does not reach it
     if name in ("avenue", "avenue_suburb", "boulevard", "country"):
         return 6.0
+    # Item 647's ring is a country road closed on itself, so it turns as one. A corner takes the smaller radius of its
+    # two arms (core/junctions.gd, _corner), so a ring at 4.5 m would pull in the country road's own 6 m where they meet.
+    # Only while it has no kerb: a kerbed ring is a town street, and CR2's age rule holds for it again.
+    if name == "roundabout" and look is not None and not look.get("kerb"):
+        return radius_rule("country", named)
     if name == "dirt_track":
         return 3.0
     base = name[5:] if name.startswith("main_") else name
@@ -398,7 +404,11 @@ def check_corners(kinds, breaks=()):
         for kind, look in (d.get("ways") or {}).items():
             named.setdefault(look, []).append(int(d.get("year", 9999)))
             district_looks.setdefault(did, set()).add(look)
-    rule = {n: radius_rule(n, named) for n in kinds}
+    if "ring" in breaks:         # --break=ring: the roundabout's ring wears a town street's corner, not the country road's
+        kinds = dict(kinds, roundabout=dict(kinds["roundabout"], corner_radius=4.5))
+    if "kerbring" in breaks:     # --break=kerbring: the ring has a town street's kerb and keeps the country road's corner
+        kinds = dict(kinds, roundabout=dict(kinds["roundabout"], kerb=kinds["street"]["kerb"]))
+    rule = {n: radius_rule(n, named, kinds[n]) for n in kinds}
     if "look" in breaks:         # --break=look: one look wears a radius CR2 does not give it
         kinds = dict(kinds, street=dict(kinds["street"], corner_radius=5.0))
     for n, look in sorted(kinds.items()):

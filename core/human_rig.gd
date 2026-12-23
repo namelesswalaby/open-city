@@ -4,8 +4,10 @@ extends Skeleton3D
 ## transforms change here. No additional network state or changes to seat ownership.
 const Geometry := preload("res://core/human_geometry.gd")
 const Kinds := preload("res://core/kinds.gd")
+const Look := preload("res://core/look.gd")
 const PHASES := 48
 const SIDES := ["_l", "_r"]
+const BONE_COUNT := 19
 var surface := MeshInstance3D.new()
 var design: Dictionary
 var style := 0
@@ -35,6 +37,21 @@ var was_down := false
 var last_down := Transform3D.IDENTITY
 var rise_from: Array[Transform3D] = []
 var rise_time := 0.0
+## Which part of the figure each bone belongs to, and goes with.
+const PART_OF := {"hips": "hips", "waist": "torso", "chest": "torso", "collar_l": "torso", "collar_r": "torso",
+	"neck": "head", "head": "head",
+	"upper_l": "upper_arm_l", "fore_l": "forearm_l", "hand_l": "forearm_l", "upper_r": "upper_arm_r", "fore_r": "forearm_r", "hand_r": "forearm_r",
+	"thigh_l": "thigh_l", "shin_l": "shin_l", "shoe_l": "shin_l", "thigh_r": "thigh_r", "shin_r": "shin_r", "shoe_r": "shin_r"}
+## The bone at each part's own joint, and the bone its stump is left on.
+const JOINT_OF := {"head": "neck", "upper_arm_l": "upper_l", "upper_arm_r": "upper_r", "forearm_l": "fore_l", "forearm_r": "fore_r",
+	"thigh_l": "thigh_l", "thigh_r": "thigh_r", "shin_l": "shin_l", "shin_r": "shin_r"}
+const STUMP_ON := {"head": "chest", "upper_arm_l": "collar_l", "upper_arm_r": "collar_r", "forearm_l": "upper_l", "forearm_r": "upper_r",
+	"thigh_l": "hips", "thigh_r": "hips", "shin_l": "thigh_l", "shin_r": "thigh_r"}
+const NOTHING := Basis(Vector3(0.0001, 0, 0), Vector3(0, 0.0001, 0), Vector3(0, 0, 0.0001))    # (a bone drawn at this size is not seen)
+var gone := {}                    # bones cut off -> true: drawn as nothing from then on
+var stumps := {}                  # part -> the node on the stump it left (the raw end)
+var blood := "#8a0a0a"
+static var blocks_again := false  # made fault (tools/limb_match.gd, --limbmatch-break=blocks): what was drawn before 2026-12-23
 var limp_rest := {}
 var limp_boxes := {}
 const LIMP_BONES := {
@@ -79,6 +96,7 @@ func install(f, config: Dictionary, street: bool, fixed: Dictionary) -> bool:
 	var jock: Dictionary = config.get("jock", {})
 	if Geometry.athlete(build) > 0.0 and f.number_for(f.pick, "strong jock") % 1000 < int(float(jock.get("strong_share", 0.0)) * 1000.0):
 		power = float(jock.get("strong", 1.0))
+	blood = str(f.def.get("blood", "#8a0a0a"))
 	design = Geometry.load_design(path, style, f.look, false, fit, build, form, curves, power)
 	if design.is_empty():
 		surface.free()
@@ -189,7 +207,7 @@ func show_original(show_body: bool) -> void:
 
 func apply_pose(values: Array) -> void:
 	for i in values.size():
-		set_bone_pose(i, values[i])
+		set_bone_pose(i, values[i] if not gone.has(i) else Transform3D(NOTHING, values[i].origin))
 
 # The existing nine local bodies still solve contacts. Fit their joints to
 # this skin, with hands and shoes included in the lower limb collision boxes.
@@ -216,12 +234,128 @@ func fit_limp(f) -> void:
 		shoe.position.y -= 0.41 * leg
 		limp_boxes["shin" + side] = bounds["shin" + side].merge(shoe)
 
-# A loose piece leaves the skeleton and needs its own visible meshes again.
-func detach(part: Node3D) -> void:
+## The bones of these parts still on the body.
+func _bones_of(names: Array) -> Array:
+	var out: Array = []
+	for i in BONE_COUNT:
+		if not gone.has(i) and names.has(PART_OF[Geometry.BONES[i]]):
+			out.append(i)
+	return out
+
+## Where a part's joint is drawn now, in the world.
+func joint_of(part_name: String) -> Transform3D:
+	return global_transform * get_bone_pose(Geometry.BONES.find(JOINT_OF[part_name]))
+
+## A part is cut off: `names` are it and what hangs from it. Its bones are drawn as nothing from now
+## on, and the raw end is left on the stump. With `keep`, returns what came off: that much of the same
+## skin (human_geometry.gd, limb_meshes), in the same clothes, in the pose it was cut in (else null).
+## The old model's own mesh, `part`, stays hidden in the piece (a hole, a gun in the hand hang from it).
+func cut(part_name: String, names: Array, part: Node3D, keep: bool) -> Skeleton3D:
 	for node in original.keys():
 		if is_instance_valid(node) and (node == part or part.is_ancestor_of(node)):
-			_set_layers(node, original[node])
+			_set_layers(node, original[node] if blocks_again else 0)
 			original.erase(node)
+	var bones := _bones_of(names)
+	var out: Skeleton3D = null
+	if blocks_again:
+		for i in bones:
+			gone[i] = true
+		return null
+	if keep and not bones.is_empty():
+		out = Skeleton3D.new()
+		out.name = "Limb"
+		var at: Vector3 = get_bone_pose(bones[0]).origin
+		var box := AABB(at, Vector3.ZERO)
+		for i in BONE_COUNT:
+			out.add_bone(Geometry.BONES[i])
+			var xf := get_bone_pose(i)
+			if bones.has(i):
+				box = box.merge(xf * (design.bounds[Geometry.BONES[i]] as AABB))
+			else:
+				xf = Transform3D(NOTHING, at)
+			out.set_bone_pose(i, xf)
+		out.set_meta("box", box)
+		var meshes: Dictionary = Geometry.limb_meshes(design)
+		for key in names:
+			if meshes.has(key) and bones.has(Geometry.BONES.find(JOINT_OF.get(key, ""))):
+				var skin := MeshInstance3D.new()
+				skin.name = "Skin_" + key
+				skin.mesh = meshes[key]
+				skin.material_override = surface.material_override
+				skin.skin = surface.skin
+				skin.skeleton = NodePath("..")
+				skin.custom_aabb = box.grow(0.03)
+				out.add_child(skin)
+	for key in stumps.keys():             # (an arm cut at the shoulder takes the raw end at its elbow with it)
+		if names.has(PART_OF[STUMP_ON[key]]):
+			if out != null:
+				stumps[key].reparent(out, false)
+			else:
+				stumps[key].queue_free()
+			stumps.erase(key)
+	for i in bones:
+		gone[i] = true
+		set_bone_pose(i, Transform3D(NOTHING, get_bone_pose(i).origin))
+	last_phase = -1
+	if STUMP_ON.has(part_name) and not gone.has(Geometry.BONES.find(STUMP_ON[part_name])):
+		stumps[part_name] = _raw_end(self, part_name, STUMP_ON[part_name], stump_end(part_name))
+	if out != null and STUMP_ON.has(part_name):
+		_raw_end(out, part_name + "_end", JOINT_OF[part_name], _piece_end(part_name))
+	return out
+
+const RAW := 0.72                 # how much of a limb's width its raw end is (the skin closes in at a joint)
+const RAW_DEEP := 0.03
+static var _raw_mesh: CylinderMesh
+
+## The raw end on what is left: [its middle, its size], in the space of the bone it is on.
+func stump_end(part_name: String) -> Array:
+	var on: AABB = design.bounds[STUMP_ON[part_name]]
+	var off: AABB = design.bounds[JOINT_OF[part_name]]
+	var across := Vector3(minf(on.size.x, off.size.x), 0, minf(on.size.z, off.size.z)) * RAW
+	if part_name.begins_with("upper_arm"):           # (the end of the shoulder, facing out)
+		var out := on.end.x if part_name.ends_with("_l") else on.position.x
+		return [Vector3(out, on.get_center().y, on.get_center().z), Vector3(RAW_DEEP, on.size.y * RAW, on.size.z * RAW)]
+	if part_name == "head":                          # (the hole the neck stood in)
+		return [Vector3(0, on.end.y - 0.01, off.get_center().z), Vector3(off.size.x * RAW, RAW_DEEP, off.size.z * RAW)]
+	if part_name.begins_with("thigh"):
+		var s := 1.0 if part_name.ends_with("_l") else -1.0
+		return [Vector3(0.09 * s * design.hips, on.position.y, 0), Vector3(across.x, RAW_DEEP, across.z)]
+	return [Vector3(0, on.position.y, 0), Vector3(across.x, RAW_DEEP, across.z)]
+
+## The raw end on what came off, in the space of its joint's bone.
+func _piece_end(part_name: String) -> Array:
+	var box: AABB = design.bounds[JOINT_OF[part_name]]
+	var y := box.position.y if part_name == "head" else box.end.y
+	return [Vector3(box.get_center().x, y, box.get_center().z), Vector3(box.size.x * RAW, RAW_DEEP, box.size.z * RAW)]
+
+func _raw_end(on: Skeleton3D, part_name: String, bone: String, end: Array) -> BoneAttachment3D:
+	var hold := BoneAttachment3D.new()
+	hold.name = "Stump_" + part_name       # (two of one name would be renamed by the engine, and not be found)
+	on.add_child(hold)
+	hold.bone_name = bone
+	if blood == "":
+		return hold
+	if _raw_mesh == null:
+		_raw_mesh = CylinderMesh.new()
+		_raw_mesh.top_radius = 0.5
+		_raw_mesh.bottom_radius = 0.5
+		_raw_mesh.height = 1.0
+		_raw_mesh.radial_segments = 8
+		_raw_mesh.rings = 0
+	var mi := MeshInstance3D.new()
+	mi.name = "Raw"
+	mi.mesh = _raw_mesh
+	mi.material_override = Look.mat(blood)
+	var size: Vector3 = end[1]
+	if _on_its_side(size):                           # lying on its side: the disc's own up is along X
+		mi.transform = Transform3D(Basis(Vector3(0, size.y, 0), Vector3(-size.x, 0, 0), Vector3(0, 0, size.z)), end[0])
+	else:
+		mi.transform = Transform3D(Basis.from_scale(size), end[0])
+	hold.add_child(mi)
+	return hold
+
+static func _on_its_side(size: Vector3) -> bool:
+	return size.x < size.y
 
 # Carry the last visible stride into the solver, including a cached far pose.
 func begin_fall() -> void:
@@ -263,10 +397,6 @@ func ragdoll(f) -> void:
 		put("thigh" + side, socket, thigh)
 		put("shin" + side, knee, shin)
 		put("shoe" + side, knee + shin * Vector3.DOWN * 0.41 * leg, shin)
-	if not f.lost.is_empty():
-		for key in f.lost:
-			for bone in LIMP_BONES.get(key, []):
-				put(bone, root, Basis.from_scale(Vector3.ONE * 0.0001))
 
 # The network body rights itself in a single step. Keep the last pose in
 # world space while the feet tuck in and the weight comes up over the knees.
@@ -319,11 +449,11 @@ func draw(f, delta: float) -> void:
 		position = Vector3.ZERO
 		rotation = Vector3.ZERO
 		lifting = false
-	# A missing trunk cannot support a skin. Keep the old attachment path
-	# for damaged action poses that depend on individual part geometry.
+	# A missing trunk cannot support a skin, and a trunk laid open is still shown on the old one.
+	# Who has lost a limb or the head keeps the skin, on their feet too.
 	var pieces: bool = f.pulped or not f.parts.has("hips") or not f.parts.has("torso")
 	if not f.limp:
-		pieces = pieces or not f.lost.is_empty() or not f.opened.is_empty() or not f.broken.is_empty()
+		pieces = pieces or not f.opened.is_empty() or not f.broken.is_empty() or (blocks_again and not f.lost.is_empty())
 	show_original(pieces)
 	if pieces or not f.lost.is_empty() or f.pose == "sit":
 		was_down = false
@@ -406,7 +536,8 @@ func draw(f, delta: float) -> void:
 			walk(distance / (2.0 * step_length), moving, gap < 900.0)
 		if f.motion != null and f.motion.applied:
 			# Keep the established attention, conversation and phone motions.
-			frames[4].basis = frames[4].basis * f.parts.head.basis
+			if f.parts.has("head"):
+				frames[4].basis = frames[4].basis * f.parts.head.basis
 			if f.motion.checking > 0.001:
 				copy_arms(f, true)
 			elif f.pose == "talk" or Time.get_ticks_msec() - f.motion.reply_at < 3600:
@@ -597,6 +728,10 @@ func copy_arms(f, phone_only := false) -> void:
 		if phone_only and i == 0:
 			continue
 		var side: String = SIDES[i]
+		if not f.parts.has("forearm" + side):          # (off at the elbow: the rest of the arm turns as the part does)
+			if f.parts.has("upper_arm" + side):
+				put("upper" + side, pos("upper" + side), part_transform(f, "upper_arm" + side).basis.orthonormalized())
+			continue
 		var fore := part_transform(f, "forearm" + side)
 		var end: Vector3 = fore * f.hand()
 		var shoulder := pos("upper" + side)
@@ -610,13 +745,17 @@ func copy_action(f) -> void:
 	# attachments and custom shared poses. Add the spine, palms and shoes.
 	var hip := part_transform(f, "hips")
 	var torso := part_transform(f, "torso")
-	var head := part_transform(f, "head")
+	var head := part_transform(f, "head" if f.parts.has("head") else "torso")
 	var root := hip * Vector3(0, -0.07, 0)
 	spine(root, hip.basis.orthonormalized(), torso.basis.orthonormalized(), torso.basis.orthonormalized(), head.basis.orthonormalized(), 0)
 	copy_arms(f)
 	for side in SIDES:
+		if not f.parts.has("thigh" + side):
+			continue
 		var thigh := part_transform(f, "thigh" + side)
-		var shin := part_transform(f, "shin" + side)
 		put("thigh" + side, thigh.origin, thigh.basis.orthonormalized().scaled_local(Vector3(1, 1.0 / leg, 1)))
+		if not f.parts.has("shin" + side):
+			continue
+		var shin := part_transform(f, "shin" + side)
 		put("shin" + side, shin.origin, shin.basis.orthonormalized().scaled_local(Vector3(1, 1.0 / leg, 1)))
 		put("shoe" + side, shin * Vector3(0, -0.40, 0), shin.basis.orthonormalized())

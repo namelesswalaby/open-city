@@ -46,7 +46,7 @@ def gd_files(*dirs):
 		for base, _dirs, files in os.walk(os.path.join(ROOT, d)):
 			for f in files:
 				if f.endswith(".gd"):
-					out.append(os.path.relpath(os.path.join(base, f), ROOT))
+					out.append(os.path.relpath(os.path.join(base, f), ROOT).replace(os.sep, "/"))
 	return sorted(out)
 
 
@@ -126,7 +126,8 @@ def raised():
 			for rx in (EMIT, EMIT_DATA):
 				m = rx.search(line)
 				if m:
-					out.setdefault(m.group(1), []).append((f, n, line.strip()))
+					shown = f.replace("/", "\\") if os.environ.get("SCRIPT_DOCS_BACKSLASH") else f   # made fault: paths as Windows writes them
+					out.setdefault(m.group(1), []).append((shown.replace("\\", "/"), n, line.strip()))
 	return out
 
 
@@ -302,11 +303,10 @@ def parse_examples(godot, page):
 	with open(scratch, "w", encoding="utf-8") as f:
 		f.write("\n".join(body))
 	try:
-		r = subprocess.run(["perl", "-e", "alarm 300; exec @ARGV", "--", godot, "--headless", "--path", ROOT,
-							"--check-only", "--script", "res://.test/script_docs_examples.gd"],
-						   capture_output=True, text=True)
-	finally:
-		pass
+		r = subprocess.run([godot, "--headless", "--path", ROOT, "--check-only", "--script", "res://.test/script_docs_examples.gd"],
+						   capture_output=True, text=True, timeout=300)
+	except subprocess.TimeoutExpired:
+		return 1, ["the Godot parse run took more than 300 s"]
 	bad = [l for l in (r.stdout + r.stderr).split("\n") if "ERROR" in l or "Parse Error" in l or "SCRIPT ERROR" in l]
 	return r.returncode, bad
 
@@ -346,7 +346,7 @@ def main():
 		print(f"calls: {len(rows)}; base scripts: {len(gd_files('mods/base/scripts'))}")
 		return 0
 	if "--write" in args:
-		with open(os.path.join(ROOT, PAGE), "w", encoding="utf-8") as f:
+		with open(os.path.join(ROOT, PAGE), "w", encoding="utf-8", newline="\n") as f:
 			f.write(page)
 		print(f"wrote {PAGE}: {len(events)} events")
 		return 0

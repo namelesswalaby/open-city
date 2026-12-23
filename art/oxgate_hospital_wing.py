@@ -140,11 +140,11 @@ def build():
         _ribbon_z(b, m, -13.5, -3.5, xf, sgn, 1.05, 3.55)
         _ribbon_z(b, m, 3.5, 13.5, xf, sgn, 1.05, 3.55)
 
-    # Parapet Coping, Closed Upper 3 Storeys Slab & Roof Deck
-    b.box((0.0, PARAPET_Y + 0.12, S - 0.19), (WX + 0.22, 0.24, 0.50), m["precast_dark"])
-    b.box((0.0, PARAPET_Y + 0.12, N + 0.19), (WX + 0.22, 0.24, 0.50), m["precast_dark"])
+    # Parapet Coping (solid since 2026-12-23: its lip, 6 to 11 cm past the wall, had nothing under it), Closed Upper 3 Storeys Slab & Roof Deck
+    b.box((0.0, PARAPET_Y + 0.12, S - 0.19), (WX + 0.22, 0.24, 0.50), m["precast_dark"], solid=True)
+    b.box((0.0, PARAPET_Y + 0.12, N + 0.19), (WX + 0.22, 0.24, 0.50), m["precast_dark"], solid=True)
     for xf in (W + 0.19, E - 0.19):
-        b.box((xf, PARAPET_Y + 0.12, 0.0), (0.50, 0.24, WZ - 0.78), m["precast_dark"])
+        b.box((xf, PARAPET_Y + 0.12, 0.0), (0.50, 0.24, WZ - 0.78), m["precast_dark"], solid=True)
     b.box((0.0, F2_Y, 0.0), (WX - 4.00, 0.34, WZ - 4.00), m["plaster"], solid=True)
     b.box((0.0, PARAPET_Y - 0.55, 0.0), (WX - 2 * T, 0.32, WZ - 2 * T), m["roof"], solid=True)
 

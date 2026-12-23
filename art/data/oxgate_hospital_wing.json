@@ -1,11 +1,11 @@
 {
   "model": "oxgate_hospital_wing",
   "file": "mods/base/models/oxgate_hospital_wing.glb",
-  "bytes": 239596,
+  "bytes": 242248,
   "blender": "5.3.0",
-  "built": "2026-12-15",
-  "build_seconds": 0.16,
-  "triangles": 4248,
+  "built": "2026-12-23",
+  "build_seconds": 0.14,
+  "triangles": 4296,
   "size_m": [
     70.22,
     33.22,
@@ -69,7 +69,7 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 588,
+      "triangles": 636,
       "roles": [
         "precast"
       ]

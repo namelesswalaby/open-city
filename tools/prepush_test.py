@@ -8,6 +8,8 @@ pool.py and version_check.py:
   A. two commits, the first giving item 714 to a second job in NOW.md, the second taking it out again: refused;
   B. a commit with no NOW.md: refused;
   P. a commit with no staging/PLAYTEST.md, which its NOW.md names: refused;
+  U. a clean commit pushed to a branch that holds a commit this clone has not fetched: refused, with one plain line that
+     says to fetch and no Python traceback;
   C. one clean commit: pushed;           D. five clean commits: pushed;
   E. one clean commit to a branch new to the remote (its old sha all zeros): pushed, one commit checked, not the
      history before step 2d (Gemini, 2026-12-21 08:41).
@@ -51,6 +53,8 @@ def main(argv):
     try:
         remote, w = os.path.join(d, "remote.git"), os.path.join(d, "work")
         git(d, "clone", "-q", "--bare", "--shared", ROOT, remote)
+        # its main is the commit this folder is on: a clone's own "main" branch can be weeks behind (a worktree's never moves)
+        git(remote, "update-ref", "refs/heads/main", git(ROOT, "rev-parse", "HEAD").stdout.strip())
         git(d, "clone", "-q", "--shared", "--no-checkout", remote, w)
         git(w, "sparse-checkout", "set", "tools", "launcher", "staging")
         git(w, "checkout", "-q", "-B", "work", "origin/main")
@@ -99,6 +103,27 @@ def main(argv):
             bad.append("P: a commit with no staging/PLAYTEST.md, which its NOW.md names, was pushed")
         elif "has no staging/PLAYTEST.md" not in err:
             bad.append("P: refused, but not naming the missing staging/PLAYTEST.md: %s" % err.strip()[-300:])
+        git(w, "checkout", "-q", "-B", "work", base)
+
+        # U: the branch pushed to holds a commit this clone has never had (a bare copy of its own, whose objects the work clone cannot see)
+        other = os.path.join(d, "other.git")
+        git(d, "clone", "-q", "--bare", "--shared", ROOT, other)
+        who = ["-c", "user.name=namelesswalaby", "-c", "user.email=" + (email or "test@example.invalid")]
+        far = git(other, *who, "commit-tree", base + "^{tree}", "-p", base, "-m", "test U: someone else's commit").stdout.strip()
+        git(other, "update-ref", "refs/heads/test-u", far)
+        commit_file(w, "prepush_note.txt", "U\n", "test U: a clean commit")
+        r = git(w, "push", other, "HEAD:refs/heads/test-u", check=False)
+        if r.returncode == 0 or git(other, "rev-parse", "refs/heads/test-u").stdout.strip() != far:
+            bad.append("U: a push over a commit this clone has not fetched went through")
+        if "Traceback" in r.stderr:
+            bad.append("U: refused, but with a Python traceback: %s" % r.stderr.strip()[-200:])
+        if len([x for x in r.stderr.splitlines() if "refused" in x and "git fetch" in x]) != 1:
+            bad.append("U: refused, but with no plain line that says to fetch: %s" % r.stderr.strip()[-200:])
+        # (git turns that push back by itself, and another guard may speak first, so the tool's own answer is asked for too)
+        line = "HEAD %s refs/heads/test-u %s\n" % (git(w, "rev-parse", "HEAD").stdout.strip(), far)
+        r = subprocess.run([sys.executable, os.path.join(w, "tools", "prepush_checks.py"), "hook"], input=line, capture_output=True, text=True)
+        if r.returncode != 1 or "Traceback" in r.stderr or not (r.stderr.startswith("PREPUSH_CHECKS: FAIL") and "git fetch" in r.stderr):
+            bad.append("U: tools/prepush_checks.py does not refuse in a plain line what it could not compare: %s" % r.stderr.strip()[-200:])
         git(w, "checkout", "-q", "-B", "work", base)
 
         # C and D: clean pushes, one commit then five

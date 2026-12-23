@@ -20,6 +20,12 @@ extends Node
 ##     out in car B beyond "near", not found; under a tree's crown, not seen; at night, 10 m
 ##     outside the beam's rim, not seen; the beam is the camera. (--air-break=sight, its sight
 ##     as before item 697, must FAIL these.)
+##   - item 599: wanted at seven, the player flies off at their helicopter's top speed for 60 s with
+##     nobody on the ground: a police helicopter is sent, and is within 180 m for at least 45 of the last
+##     50 s; the same with none beside them when the flight begins. (--air-break=off must FAIL.)
+##     Then, straight up: how near it comes to the ship overhead, printed only.
+##     --pursuit-seven: this part alone. With --pursuit-guest too, and a guest beside it
+##     (-- --join=127.0.0.1 --pursuit), it is the guest who flies off, and says what its own screen showed.
 ## Ends with PURSUIT: PASS or FAIL.
 
 const Daylight := preload("res://core/daylight.gd")
@@ -39,6 +45,9 @@ var _line: Array = []
 
 func run(m: Node) -> void:
 	main = m
+	if not multiplayer.is_server():
+		await _guest_half()
+		return
 	cops = Hooks.get_node("base_police")
 	for rule in ["base:pedestrians", "base:traffic"]:
 		Rules.set_value(rule, 0)
@@ -53,6 +62,14 @@ func run(m: Node) -> void:
 		cops.response.erase("chase")
 		cops.response["arrest_speed"] = 3.5
 		print("PURSUIT the old response: no lose_seconds, no sight, no roadblock, no chase speeds, arrest below 3.5 m/s")
+	if OS.get_cmdline_user_args().has("--pursuit-seven"):
+		await _wait(2.0)
+		if OS.get_cmdline_user_args().has("--pursuit-guest"):
+			await _guest_flies()
+		else:
+			await _seven(me.global_position)
+		_done()
+		return
 	Hooks.on("npc_fired", func(info):
 		if info.get("entity") != null and info["entity"].has_meta("police_unit"):
 			shots += 1)
@@ -138,6 +155,13 @@ func run(m: Node) -> void:
 	# --- item 697: the helicopter's own sight, and how it is escaped ---
 	await _air_sight(home)
 
+	# --- item 599: at seven, flying away does not end the chase ---
+	await _seven(home)
+
+	_done()
+
+
+func _done() -> void:
 	_clear()
 	cops.heat.clear()
 	print("PURSUIT: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
@@ -764,3 +788,231 @@ func _wait(seconds: float) -> void:
 
 func _now() -> float:
 	return Time.get_ticks_msec() / 1000.0
+
+
+# ---------------------------------------------------------------- level seven, in the air (item 599)
+
+const NEAR := 180.0               # m: near enough to be following (the helicopter's own "range")
+const FLIGHT := 60.0
+var _guest_saw: Dictionary = {}
+
+## The host's player flies off at seven: with the helicopter beside them, then with none sent yet.
+func _seven(home: Vector3) -> void:
+	var a := await _fly_off(me, home, true)
+	_say(a["sent"] and a["near_secs"] >= 45.0, "at seven, flying off at %.0f m/s for %.0f s, a police helicopter follows (%s)" % [a["speed"], FLIGHT, _tale(a)])
+	var b := await _fly_off(me, home, false)
+	_say(b["sent"] and b["near_secs"] >= 45.0, "at seven, one sent for a player already flying off catches up (%s)" % _tale(b))
+
+
+func _land(at: Vector3) -> Vector3:
+	return main.ground(Vector3(at.x, 0.0, at.z))
+
+
+func _tale(a: Dictionary) -> String:
+	return "sent %s, there after %.1f s; in the last 50 s nearest %.0f m, farthest %.0f m, within %.0f m for %.1f s; seen in %.0f%% of looks (its sight broken once: %s); %.0f m flown; straight up after it, nearest to the ship overhead %.0f m, when %.0f m over the ground" \
+		% [a["sent"], a["there"], a["least"], a["most"], NEAR, a["near_secs"], 100.0 * a["seen"], a["blinked"], a["flown"], a["ship"], a["ship_high"]]
+
+
+## `who` in a helicopter 60 m over `home`, wanted at seven, nobody on the ground. `beside`: they hover till
+## the police's has them in sight (15 s at most); else none is sent before they are away. Then level at
+## the top speed for FLIGHT seconds, then straight up at 20 m/s for 8.
+func _fly_off(who: Node3D, home: Vector3, beside: bool) -> Dictionary:
+	var id := int(who.peer_id)
+	_clear()
+	cops.heat.clear()
+	for a in cops.air.values():
+		if is_instance_valid(a["node"]):
+			a["node"].queue_free()
+	cops.air.clear()
+	cops._air_next.clear()
+	if main.debug_menu != null:
+		main.debug_menu.god[id] = true
+	var squad: Dictionary = cops.row_of(7).get("squad", {})
+	var after_was = squad.get("after", 12.0)
+	var edge_was = Rules.get_value("base:perimeter", true)
+	Rules.set_value("base:perimeter", false)         # (the city's edge turns an aircraft back 700 m out: here they get away)
+	squad["after"] = 100000.0                        # (no android on the ground tells it where they are: the helicopter alone)
+	var at: Vector3 = _land(home) + Vector3.UP * 60.0
+	var v: Node3D = main.spawn_entity({"id": "base:helicopter", "xform": Transform3D(Basis(), at), "transient": true})
+	v.freeze = true
+	if who == me:
+		me.velocity = Vector3.ZERO
+		me.global_position = at + Vector3(2.5, 0, 0)
+		me.pending_vehicle = v
+		v.request_enter()
+	else:
+		who.teleport.rpc_id(id, at + Vector3(2.5, 0, 0))
+		await _wait(0.5)
+		_board.rpc_id(id, str(v.name))
+	await _wait(1.0)
+	v.freeze = false
+	var top := float((Mods.defs.get("base:helicopter", {}).get("flight", {}) as Dictionary).get("top_speed", 50.0))
+	var out := {"sent": false, "there": -1.0, "least": INF, "most": 0.0, "near_secs": 0.0, "seen": 0.0, "speed": top, "flown": 0.0, "ship": INF, "ship_high": 0.0, "aboard": bool(who.in_car), "blinked": false}
+	var seven := float(cops.response["level_at"][6]) + 1.0
+	var way := Vector3(0, 0, 1)
+	var t := -15.0 if beside else -1.0
+	var looks := 0
+	var seen_n := 0
+	var from := at
+	var blinked := false
+	if not beside:
+		cops._air_next[id] = cops._now() + 2.0       # (they are 50 m on their way when it is sent)
+	while t < FLIGHT + 8.0:
+		var step := get_physics_process_delta_time()
+		cops.heat[id] = seven
+		cops._last_crime[id] = cops._now()
+		main.combat.heal(id)
+		var go := Vector3.ZERO if t < 0.0 else way * top if t < FLIGHT else Vector3.UP * 20.0
+		if t >= 0.0 and t < FLIGHT:                      # (level, but over whatever hill comes)
+			go.y = clampf((_land(v.global_position + way * 60.0).y + 60.0 - v.global_position.y) * 0.8, -15.0, 25.0)
+		v.global_basis = Basis()
+		v.linear_velocity = go
+		v.angular_velocity = Vector3.ZERO
+		await get_tree().physics_frame
+		t += step
+		if OS.get_cmdline_user_args().has("--pursuit-trace") and Engine.get_physics_frames() % 180 == 0:
+			var h = cops.air.get(id)
+			print("PURSUIT trace %.1f s: %s going %s, asked %s; the police's %s" % [t, v.global_position.snappedf(1.0), v.linear_velocity.snappedf(1.0), go.snappedf(1.0),
+				"none" if h == null else "%.0f m off, sees %s, leaving %s, lost at %.0f" % [h["node"].global_position.distance_to(v.global_position), h["sees"], h["leaving"], h["lost_at"]]])
+		var a = cops.air.get(id)
+		var heli = a["node"] if a != null and is_instance_valid(a["node"]) else null
+		if heli != null and not a["leaving"]:
+			out["sent"] = true
+			if out["there"] < 0.0 and cops._air_sees(id):
+				out["there"] = t + (15.0 if beside else 1.0)
+				if t < 0.0:
+					t = 0.0
+		if t < 0.0:
+			from = v.global_position
+			continue
+		if t >= 9.0 and not blinked and heli != null and a["sees"]:
+			# (It loses them for a moment, as in a turn or behind a tower, and last had them 120 m back: it must know the
+			# aircraft again. For a guest that asks the host which one they are in: --arrest-break=owncar must FAIL.)
+			blinked = true
+			a["sees"] = false
+			a["lost_at"] = cops._now()
+			a["last_at"] = v.global_position - way * 120.0
+		var far: float = heli.global_position.distance_to(v.global_position) if heli != null else INF
+		if t < FLIGHT:
+			out["flown"] = from.distance_to(v.global_position)
+			looks += 1
+			seen_n += 1 if cops._air_sees(id) else 0
+			if t > FLIGHT - 50.0:
+				out["least"] = minf(out["least"], far)
+				out["most"] = maxf(out["most"], far)
+				out["near_secs"] += step if far <= NEAR else 0.0
+		if heli != null and is_instance_valid(cops.carrier):
+			var off: float = cops.carrier.global_position.distance_to(heli.global_position)
+			if off < out["ship"]:
+				out["ship"] = off
+				out["ship_high"] = heli.global_position.y - _land(heli.global_position).y
+	out["blinked"] = blinked
+	out["seen"] = float(seen_n) / maxf(1.0, looks)
+	squad["after"] = after_was
+	Rules.set_value("base:perimeter", edge_was)
+	cops._forget(id)
+	if main.debug_menu != null:
+		main.debug_menu.god.erase(id)
+	if who == me:
+		me._use()
+		await _wait(0.5)
+		me.global_position = _land(home) + Vector3.UP
+		me.velocity = Vector3.ZERO
+	else:
+		who.teleport.rpc_id(id, _land(home) + Vector3.UP)      # (out of it, and down)
+		await _wait(1.5)
+	await _wait(0.5)
+	if is_instance_valid(v):
+		v.queue_free()
+	return out
+
+
+## A guest flies off at seven: the host judges as before, and the guest says how near the police's was on
+## its own screen and how evenly it moved there.
+func _guest_flies() -> void:
+	var waited := 0.0
+	while multiplayer.get_peers().is_empty() and waited < 120.0:
+		await _wait(0.5)
+		waited += 0.5
+	_say(not multiplayer.get_peers().is_empty(), "a guest joined")
+	if multiplayer.get_peers().is_empty():
+		return
+	var id: int = multiplayer.get_peers()[0]
+	while main.players.get_node_or_null(str(id)) == null:
+		await _wait(0.5)
+	await _wait(4.0)
+	var them: Node3D = main.players.get_node(str(id))
+	var a := await _fly_off(them, me.global_position, true)
+	_tell.rpc_id(id)
+	for i in 50:
+		if not _guest_saw.is_empty():
+			break
+		await _wait(0.1)
+	var g := _guest_saw
+	_say(a["aboard"] and a["sent"] and a["near_secs"] >= 45.0, "a guest flies off at seven and is followed (%s)" % _tale(a))
+	_say(float(g.get("near_secs", 0.0)) >= 45.0 and float(g.get("jump", INF)) < 5.0,
+		"on the guest's own screen it was within %.0f m for %.1f s, nearest %.0f m, farthest %.0f m; the most it jumped between two frames beyond its own speed %.2f m (want under 5), %d frames" % [NEAR, float(g.get("near_secs", -1.0)), float(g.get("least", -1.0)), float(g.get("most", -1.0)), float(g.get("jump", -1.0)), int(g.get("frames", 0))])
+	_end.rpc_id(id)
+	await _wait(0.5)
+
+
+# --- the guest's half
+
+var _mine: Dictionary = {}
+
+func _guest_half() -> void:
+	print("PURSUIT guest: in")
+	while not main.in_game or main.local_player() == null:
+		await get_tree().physics_frame
+	me = main.local_player()
+	var began := _now()
+	var was := {}
+	while _now() - began < 400.0:
+		await get_tree().process_frame
+		var step := get_process_delta_time()
+		if not me.in_car or me.vehicle == null or not is_instance_valid(me.vehicle):
+			continue
+		var heli: Node3D = null
+		for v in get_tree().get_nodes_in_group("vehicles"):
+			if str(v.def_id) == "base:police_helicopter":
+				heli = v
+		if heli == null:
+			was = {}
+			continue
+		var far := heli.global_position.distance_to(me.vehicle.global_position)
+		_mine["near_secs"] = float(_mine.get("near_secs", 0.0)) + (step if far <= NEAR else 0.0)
+		_mine["least"] = minf(float(_mine.get("least", INF)), far)
+		_mine["most"] = maxf(float(_mine.get("most", 0.0)), far)
+		_mine["frames"] = int(_mine.get("frames", 0)) + 1
+		if not was.is_empty() and was["id"] == heli.get_instance_id():
+			var went: float = heli.global_position.distance_to(was["at"])
+			_mine["jump"] = maxf(float(_mine.get("jump", 0.0)), went - 60.0 * step)
+		was = {"id": heli.get_instance_id(), "at": heli.global_position}
+	get_tree().quit(1)
+
+
+@rpc("authority", "reliable")
+func _board(car_name: String) -> void:
+	for i in 50:
+		var car: Node = main.entities.get_node_or_null(car_name)
+		if car != null:
+			me.pending_vehicle = car
+			car.rpc_id(1, "request_enter")
+			return
+		await _wait(0.1)
+
+
+@rpc("authority", "reliable")
+func _tell() -> void:
+	_told.rpc_id(1, _mine)
+
+
+@rpc("any_peer", "reliable")
+func _told(what: Dictionary) -> void:
+	_guest_saw = what
+
+
+@rpc("authority", "reliable")
+func _end() -> void:
+	print("PURSUIT guest: done")
+	get_tree().quit(0)

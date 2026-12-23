@@ -20,7 +20,7 @@
                  "cue": { "sound": "sounds/lockon.wav", "secs": 1.2, "colour": "#ff2a2a", "light": 3.0, "light_range": 3.0, "loudness": 18 } } }
   ],
   "arrest_reach": 2.2, "arrest_time": 1.5, "arrest_speed": 5.5,
-  "air": { "from_level": 4, "to_level": 6, "vehicle": "base:police_helicopter", "arrive_from": 300, "height": 90, "behind": 50, "speed": 40, "again_after": 60, "gone_after": 8,
+  "air": { "from_level": 4, "to_level": 7, "vehicle": "base:police_helicopter", "arrive_from": 300, "height": 90, "behind": 50, "speed": [40, 40, 40, 40, 40, 40, 55], "from_side_over": 20, "again_after": 60, "gone_after": 8,
     "range": 180, "cone_day_half": 15, "cone_night_half": 11, "turn": 12, "search": 40, "near": 40, "foot_near": 90, "sweep": 3, "sweep_most": 60, "crown": 0.26 },
   "chase": { "speed": [16, 20, 26, 29, 31, 33, 33], "corner_angle": 0.4, "corner": 9, "close": 12, "pace_from": 3, "pace_over": 1.5 },
   "arrest_from_vehicle": { "stopped_below": 1.0, "door_reach": 1.4, "armour_below": 0.5, "heavier_than": 40, "call_level": 3 },
