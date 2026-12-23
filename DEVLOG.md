@@ -84560,6 +84560,18 @@ Gemini returned Iteration 963 (`core/earthworks.gd`, `_inside`: two polygon test
 
 **Decision.** Kept as it is. If a place is ever found where the vote is wrong, the exact test is to be used for the tiles of that line only. No game change, version not advanced.
 
+## Iteration 994 (2026-12-23 17:24): card Q63 says what was found: 21 of the 29 are one rule, held until Oxgate is done
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** Notes only. Card Q63 says what the first try found: 21 of the 29 things in lanes are one rule (how ground of open country meets a way, `shaped` in `core/ways.gd` and `_cell_height` in `core/square.gd`), to be proven by `lanes` going from 29 to 8 or fewer, with a version step; the card is held until Oxgate is done (Emmett, E).
+
+**Verified.** The numbers come from the 29-place list (Iteration 988) and a `--lanes-at=408,-1061 --lanes-shapes` run (1 thing, 0.3 s). `python3 tools/queue_lint.py` passes.
+
+**Not verified.** That one rule would clear all 21: not tried (a game change, held).
+
+**Backlog.** Oxgate's `oxgate_edge_e6` place; the Windows sweep of the tools.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

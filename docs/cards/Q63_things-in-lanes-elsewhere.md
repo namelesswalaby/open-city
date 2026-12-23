@@ -1,7 +1,7 @@
 # Q63: the 29 places elsewhere on the map where something stands in a street
 
 **Who:** not yet given. **Model:** Sonnet (one place at a time; Opus only if a place turns out to be a block's own design). **Checked after by:** Codex; reviewed by Gemini.
-**Starts when:** a machine has room. The first step starts one game copy and nothing else does.
+**Starts when:** Oxgate is done (Emmett, E). It is held until then.
 **Lands on:** main, one place at a time, as soon as that place's own check and the load check pass.
 
 **Touches:** whatever the place's own maker writes: `tools/make_*.py` for a block or the map, `core/square.gd` for a rule of the squares' pieces, a block scene for a scene block. One place changes one thing. Never `mods/base/maps/*.json` by hand.
@@ -12,6 +12,8 @@
 - Windows 722 (DEVLOG, 2026-12-23 01:00) mended four dry-wall corners in Oxgate's river flats and said what was left: "the 28 other things `lanes` finds, field gates first". The manager's count is 29 places elsewhere.
 - The list is `docs/cards/data/lanes_places.txt`, from one run of `--lanes --lanes-all` on 2026-12-23 (415 s): `LANES: FAIL (29 things in lanes over 9248 squares ... and 147 at a lane's edge, 2 low over)`. The count is 29. 22 of the 29 are the ground of open country 1.4 to 3.1 m into a lane of a way (most are the ways that join the ring: `ring_to_east_west_2`, 28 points, is the biggest); 6 are a street's piece or a deck of open country; one is a block's solid (`base:oxgate_edge_e6`, street (-59, 82)-(-58, 82), which Oxgate's own work owns). The 147 at a lane's edge and the 2 low over are not failures.
 - The map is mended one section at a time: `tools/map_sections.json` (CLAUDE.md, "The map is changed one section at a time"), checked by `python3 tools/check_section.py <name>`.
+
+**What step 1 and a first try found** (2026-12-23). 21 of the 29 are one cause, not 21: the ground of open country stands at least 0.25 m over a way's road inside its lane (1.4 to 3.1 m in), at the ways that join the ring and a few service roads. The smallest, `north_south_to_plat_1` at (408, -1061) (1 point, `--lanes-at=408,-1061 --lanes-shapes`, 0.3 s), shows the ground's triangle over the ramp's top of 8.10. The ramp's record in `region.json` (made by `tools/make_region.py`, about line 2549) holds nothing that moves the ground; how ground meets a way is `shaped` in `core/ways.gd` and `_cell_height` in `core/square.gd`. So the mend is one rule in those two files, a game change with a version step, proven by `lanes` going from 29 to 8 or fewer (the other 8: 7 street pieces or a deck of open country, and Oxgate's `oxgate_edge_e6`, which Oxgate's work owns). It is not a place-by-place job: after the rule, mend what is left a place at a time.
 
 **Do**
 1. Done: the list of the 29 is in `docs/cards/data/lanes_places.txt` (place, square, section, what stands there, road, size). Take places out of it as they land.
