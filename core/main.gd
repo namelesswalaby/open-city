@@ -182,6 +182,8 @@ func _ready() -> void:
 		map = load("res://tools/tighten.gd").made_map(map)    # the tightening tool's made faults (tools/tighten.gd)
 	if Array(OS.get_cmdline_user_args()).has("--oxwater-break=reef"):
 		map = load("res://tools/oxgate_water.gd").made_map(map)   # tools/oxgate_water.gd's made fault: a bar of land across the channel
+	if Array(OS.get_cmdline_user_args()).any(func(a): return a.begins_with("--oxarm-break=")):
+		map = load("res://tools/oxgate_arm.gd").made_map(map)     # tools/oxgate_arm.gd's made faults: a bar of land across the mouth, a bank too steep
 	if Array(OS.get_cmdline_user_args()).has("--land"):
 		map = load("res://tools/land.gd").made_map(map)       # the land tool lends region.json's "country" its rules until they are there (tools/land.gd)
 
@@ -462,7 +464,7 @@ func _ready() -> void:
 			Net.no_capture = true      # (as for the tools in the line below)
 		elif arg in ["--west-cut", "--west-cut-check", "--north-check"]:
 			Net.no_capture = true
-		elif arg == "--oxwater" or arg == "--oxwaterguest" or arg == "--townguest":
+		elif arg == "--oxwater" or arg == "--oxwaterguest" or arg == "--townguest" or arg == "--oxarm" or arg == "--gorgeguest":
 			Net.no_capture = true
 		elif arg == "--shots" or arg == "--gorge" or arg == "--blockscene" or arg == "--playtest" or arg == "--clip" or arg == "--people" or arg.begins_with("--folk") or arg == "--weapons" or arg == "--drivers" or arg == "--stage" or arg == "--watch" or arg == "--lagtest" or arg == "--takecar" or arg == "--parkedtheft" or arg == "--onfoot" or arg == "--skate" or arg == "--arrive" or arg == "--uplands" or arg.begins_with("--navcheck") or arg == "--swim" or arg == "--harm" or arg == "--footing" or arg == "--fight" or arg == "--hands" or arg == "--carsound" or arg == "--brakes" or arg == "--handbrake" or arg.begins_with("--stopping") or arg == "--roll" or arg == "--padfeel" or arg == "--camwall" or arg == "--steerfeel" or arg == "--flight" or arg.begins_with("--airbar") or arg.begins_with("--preview") or (arg.begins_with("--radio") and not arg.begins_with("--radio-volume")) or arg == "--gore" or arg == "--cars" or arg == "--street" or arg == "--crowd" or arg == "--census" or arg == "--megacorpjobs" or arg == "--shopfronts" or arg == "--traffic" or arg == "--wreck" or arg.begins_with("--districts") or arg == "--slopes" or arg == "--limp" or arg == "--notes" or arg == "--hints" or arg == "--firsthints" or arg == "--options" or arg == "--ruleshelp" or arg == "--remap" or arg == "--cardamage" or arg == "--paintedcar" or arg == "--spike" or arg == "--windows" or arg == "--bulletmarks" or arg == "--fences" or arg == "--monument" or arg.begins_with("--carfire") or arg == "--crash" or arg == "--heavy" or arg == "--dodge" or arg == "--shells" or arg == "--passengers" or arg == "--temper" or arg == "--crowdfight" or arg == "--bumps" or arg.begins_with("--bumps=") or arg == "--brawl" or arg == "--brawl=guest" or arg == "--friendhurt" or arg == "--friendhurt=guest" or arg == "--copspanic" or arg == "--barks" or arg == "--barks=guest" or arg == "--traits" or arg == "--traits=guest" or arg == "--together" or arg == "--together=guest" or arg == "--aimed" or arg.begins_with("--aimed=") or arg == "--mood" or arg.begins_with("--mood=") or arg.begins_with("--robots") or arg.begins_with("--bodyhealth") or arg == "--hurtcost" or arg.begins_with("--mapaudit") or arg == "--police" or arg.begins_with("--pursuit") or arg == "--wanted" or arg.begins_with("--policeahead") or arg == "--arrest" or arg == "--wakeplaces" or arg == "--seatport" or arg == "--edgetalk" or arg == "--harmladder" or arg == "--court" or arg == "--rungseven" or arg == "--purseloss" or arg == "--lockdown" or arg == "--busclear" or arg == "--perimeter" or arg.begins_with("--shove") or arg.begins_with("--travel") or arg == "--pad" or arg == "--padplay" or arg == "--spawnmenu" or arg == "--ui" or arg.begins_with("--title") or arg.begins_with("--standing") or arg == "--still" or arg.begins_with("--minimap"):
 			Net.no_capture = true      # automated runs leave the real mouse alone
@@ -601,6 +603,7 @@ func _ready() -> void:
 			wanted_tool.run(self)
 		elif arg == "--pursuit":     # development tool: a pursuit at each level, losing them, sight and roadblocks (tools/pursuit.gd; P26; with --pursuit-old its break), then quit
 			var pursuit_tool: Node = load("res://tools/pursuit.gd").new()
+			pursuit_tool.name = "PursuitTool"       # (the same on a guest: the two halves talk)
 			add_child(pursuit_tool)
 			pursuit_tool.run(self)
 		elif arg == "--policeahead" or arg == "--policeahead-old":     # development tool: no unit turns up in front of a fast player (tools/police_ahead.gd), then quit
@@ -1918,6 +1921,10 @@ func _ready() -> void:
 			var waterbar_tool: Node = load("res://tools/water_bar.gd").new()
 			add_child(waterbar_tool)
 			waterbar_tool.run(self)
+		elif arg == "--gorgeguest":      # check, both halves (host and a guest): Oxgate's gorge at Main and Main Street's bridge on a guest's screen (tools/gorge_guest.gd; with --map=base:region), then quit
+			var gorge_g_tool: Node = load("res://tools/gorge_guest.gd").new()
+			add_child(gorge_g_tool)
+			gorge_g_tool.run(self)
 		elif arg == "--townguest":       # check, both halves (host and a guest): Oxgate's painted town squares on a guest's screen (tools/town_guest.gd; Windows 727 and 731's owed half; with --map=base:region), then quit
 			var town_g_tool: Node = load("res://tools/town_guest.gd").new()
 			add_child(town_g_tool)
@@ -1930,6 +1937,10 @@ func _ready() -> void:
 			var oxwater_tool: Node = load("res://tools/oxgate_water.gd").new()
 			add_child(oxwater_tool)
 			oxwater_tool.run(self)
+		elif arg == "--oxarm":           # check: Oxgate's smaller arm of water as far as it is dug, played: no reef, the banks, a boat up it and back, swimmers out (tools/oxgate_arm.gd; with --map=base:region), then quit
+			var oxarm_tool: Node = load("res://tools/oxgate_arm.gd").new()
+			add_child(oxarm_tool)
+			oxarm_tool.run(self)
 		elif arg == "--boat":            # development tool, both halves: the motorboat floats, goes, stays off the bank, stops on a shoal, and a guest's is where the host says (tools/boat.gd)
 			var boat_tool: Node = load("res://tools/boat.gd").new()
 			add_child(boat_tool)

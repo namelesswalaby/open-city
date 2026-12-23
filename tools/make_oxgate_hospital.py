@@ -628,16 +628,20 @@ def check():
               % (S["title"], len(rects), len(counts), outside or "none", over or "none", on_paint or "none", len(cars)))
         for nm, nb, np_, nc in counts:
             print("    %s: %d buildings, %d painted rectangles of 40%s, %d cars" % (nm, nb, np_, " (TOO MANY)" if np_ > 40 else "", nc))
+        if BREAK == "layout":                    # made fault: a layout check fails while nothing has moved
+            print("  %s: layout check failed on purpose (broken on purpose: layout)" % S["title"])
+            good = False
         ok = ok and good
     bad = moved()
-    if bad:
-        print("OXGATE_HOSPITAL: FAIL, nothing written: " + "; ".join(bad) + (" (broken on purpose: %s)" % BREAK if BREAK else ""))
+    if bad or not ok:                            # write nothing unless every check passed (Gemini's audit of Windows 743)
+        why = "; ".join(bad) if bad else "a layout check above failed"
+        print("OXGATE_HOSPITAL: FAIL, nothing written: " + why + (" (broken on purpose: %s)" % BREAK if BREAK else ""))
         return False
     for name, _, dressed in STAGED:
         open(os.path.join(OUT, name + ".tscn"), "w", encoding="utf-8", newline="\n").write(dressed)
     print("  every building where it was written, in %d scenes" % len(STAGED))
-    print("OXGATE_HOSPITAL: %s" % ("PASS" if ok else "FAIL"))
-    return ok
+    print("OXGATE_HOSPITAL: PASS")
+    return True
 
 
 if __name__ == "__main__":

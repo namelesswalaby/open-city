@@ -12,7 +12,7 @@
 - Water 144 to 170 m wide. Bed at -4 m, water at 0. Tightest bend: never under 1.96 widths; the west arm's is 2.3 widths, in R02.
 - Natural banks: 27.5 degrees at the steepest. The land is 26 to 28 m over the water, so the bank's top stands 67 to 73 m behind the water's edge. The face from bed to top is 2.88 times (land + 4) m, so the lake's 66 m face is right only where the land is about 19 m.
 - Nearest built square to the water: (-86, 79), 282 m. Nearest square still to land when the plan was drawn: (-81, 69), the north side, 175 m, and its bank top 104 m. No square is wet and none has to move.
-- This is the same job as Q28. Give out one of the two, not both. The gorge's closing slope starts at z 7550.
+- Q28, which was a second card for this same job, is gone: this is the one. The gorge's closing slope starts at z 7550.
 - Crossing 3: the freight railway, rail, planned, not in the map, at (-8303, 7487). 151 m over water, 299 m bank to bank, the land 28.2 m up.
 
 **Do**

@@ -1,0 +1,61 @@
+{
+  "model": "kit_bridge_road_180",
+  "file": "mods/base/models/kit_bridge_road_180.glb",
+  "bytes": 252556,
+  "blender": "5.3.0",
+  "built": "2026-12-23",
+  "build_seconds": 0.16,
+  "triangles": 4544,
+  "size_m": [
+    180.0,
+    12.26,
+    33.13
+  ],
+  "roles": [
+    "concrete",
+    "concrete_dark",
+    "iron",
+    "lamp",
+    "sign_panel",
+    "stone",
+    "stone_wet"
+  ],
+  "notes": "180 m 1920s three-span open-spandrel concrete arch bridge (55, 70 and 55 m, 12 m arch rise) for ordinary country roads over Oxgate's smaller river arm, less the road's own 7.60 m deck and 0.60 m slab. Two piers at x = +/-35 m (feet -28.7 m, double-ended cutwaters), plain abutments and wing walls at +/-90 m, 0.36 m parapets (cope 0.86 m, top 1.12 m), four pier lamps, two crown river lamps, and two blank 0.6 x 0.4 m date plaques.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_bridge_road_180",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 3472,
+      "roles": [
+        "concrete_dark",
+        "concrete",
+        "stone_wet",
+        "stone",
+        "sign_panel",
+        "iron",
+        "lamp"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1072,
+      "roles": [
+        "concrete"
+      ]
+    }
+  ]
+}
