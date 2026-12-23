@@ -82904,6 +82904,37 @@ Nothing a player sees changes. This follows the entry before it, on Emmett's fur
 
 **Not verified.** The storage clash above is open. Nothing in the game changed, so no import, load check, walk or picture in the game is owed. A second reader.
 
+## Windows WNUM (2026-12-23 14:49): Oxgate's town assembly: the planned freight line's corner at the highway moves 11 m north, and the plan reads the self-storage as built at oxgate_edge_n3 (Emmett's ruling (E))
+*Written by Claude, on the PC.*
+
+**Preparation only: `oxgate/town-assembly` does not go to main until it is landed piece by piece.**
+
+Nothing a player sees changes. The second railroad (draft 6, item 15) exists only on the plan. On Emmett's ruling (E), the planned line moved, not the built storage, and the plan's 14 m corridor stays as it is. The built self-storage (`oxgate_edge_n3`) stood 5.2 m from the line's middle, and its yard 3.7 m.
+
+**What changed.**
+- **The planned freight line: its corner where it crosses the highway moves from (-6450, 7460) to (-6450, 7449), 11 m north.** The line on either side swings with it, back to the unchanged corners at (-6700, 7500) and (-4850, 7294).
+  - The storage's yard is now 14.8 m from the line's middle, and its building 15.9 m. 10 m would have left the yard at 13.8.
+  - It is changed in every copy: `tools/make_town_plan.py` (item 15's line and Oxgate's crossing tick), `plan_oxgate_crossroads.py` (`RAIL2`), `plan_oxgate_university.py` (`RAIL2`) and `plan_oxgate_wend.py` (`PLANNED`). `plan_oxgate_master` and `plan_oxgate_town` read it from `make_town_plan.py`.
+  - Level crossings shift: the highway's from 7460 to 7449, Orange Street's from 7418 to 7410, Bell Street's from 7377 to 7372, Mallow Street's from 7315 to 7313. The mile road's stays at 7294.
+- **Self-storage, read as built at `oxgate_edge_n3` (-64, 75)** (`BUILT_AS`). The second drawn copy by the lumber yard and its drive are taken out.
+  - The site is the model's bounds, (-6430, 7463) to (-6352, 7531).
+  - Its car park is (-6400, 7533) to (-6360, 7550), on the square south of the yard: by its gate and the built drive out to Rail Street, room for the 10 cars it needs. The built block has pasture there, not a car park, so this is the plan's room for visitors, not something built.
+- `art/map/oxgate_district_*.png` redrawn with `--draw`: east, highway, north and strip changed.
+
+**Verified** (every plan check that reads the line, before and after, at d36a24e46).
+- **PLAN_DISTRICTS PASS**: 1925 lots of homes, 50 places, 61 drives, 13 level crossings, the longest stretch without one still 1600 m.
+- **Made clashes still fail:**
+  - `--break=built` FAIL ("A shed on the college on built base:oxgate_college_b2").
+  - `--break=overlap` FAIL ("A shed on the bar on Warp Street corner bar").
+  - The line's corner put back at 7460: FAIL, "Self-storage on freight railway".
+  - The storage's car park pushed on to `oxgate_edge_n4`: FAIL, "Self-storage on built base:oxgate_edge_n4".
+- **Passing as before:** PLAN_TOWN, PLAN_EDGES (line for line), PLAN_GROUND, PLAN_SLICE and PLAN_FLATS.
+- **PLAN_CROSSROADS:** its one red is as before ("no block standing there today", 1). Its crossing line reads z 7449, as draft 6 marks it, and the room to queue clear of the tracks grows from 90 m to 101 m.
+- **Red before and unchanged, line for line:** PLAN_UNIVERSITY (19 blocks inside its drawing), PLAN_DOWNTOWN (the mile roads, 41 blocks), PLAN_WEND (53 squares under the Wend), PLAN_MASTER (73 of 454 lowered), PLAN_QUARTER (23 blocks), PLAN_WORKS (Water Street, Market Road). The move turns none of them red and mends none.
+- **Sections:** `check_section oxgate --quick` PASS and `country_south_west --quick` PASS, 4 owed each, as at 7f61b0360.
+
+**Not verified.** The other drawings that show the line were not redrawn and still draw the corner at 7460: `art/map/plan_oxgate.svg`, `plan_oxgate_crossroads.svg`, `plan_oxgate_university.svg`, `plan_oxgate_wend.svg`, `oxgate_master_plan.png` and `oxgate_ground*.png`. `make_town_plan.py` also redraws every block built since, from `region.json`, so redrawing it is a larger change than this one. Nothing in the game changed, so no import, load check, walk or picture in the game is owed. A second reader.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

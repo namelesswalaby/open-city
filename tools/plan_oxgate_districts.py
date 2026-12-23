@@ -95,7 +95,7 @@ SITES = [
     ("yards", "Station car park", "The passenger railway", "a covered walk to the platform; the taxis and the bus turn here", [], [(-7120, 7440, -7060, 7500)], 90),
     ("highway", "Grain elevator", "Beepis", "trucks: booth, scale, unload under cover and out by their own gate; staff walk in from the east", [(SILO, 8, (-6340, 6150, -6250, 6185)), (WORKS, 3, (-6240, 6150, -6205, 6185)), (OFFICE, 1, (-6215, 6275, -6190, 6295)), (WORKS, 1, (-6372, 6215, -6364, 6223)), (WORKS, 1, (-6300, 6215, -6276, 6223))], [(-6235, 6245, -6170, 6268)], 28),
     ("highway", "Truck stop", "A family from out of state; the diner is rented to the cook", "trucks round the back, cars at the front, never the same gate", [(SHOP, 1, (-6330, 5230, -6290, 5262)), (BAR, 1, (-6286, 5230, -6262, 5262)), (WORKS, 1, (-6365, 5180, -6335, 5210)), (WORKS, 1, (-6240, 5335, -6190, 5357))], [(-6385, 5280, -6250, 5330), (-6164, 5140, -6100, 5420)], 60),
-    ("highway", "Self-storage", "A dentist in Damhead", "one gate with a keypad", [(WORKS, 1, (-6620, 5390, -6520, 5402)), (WORKS, 1, (-6620, 5414, -6520, 5426)), (WORKS, 1, (-6600, 5438, -6520, 5450)), (OFFICE, 1, (-6650, 5390, -6634, 5402))], [(-6655, 5410, -6630, 5440)], 10),
+    ("highway", "Self-storage", "A dentist in Damhead", "one gate with a keypad", [(WORKS, 1, (-6430, 7463, -6352, 7531))], [(-6400, 7533, -6360, 7550)], 10),
     ("highway", "Lumber yard", "The third generation of one family", "trucks load in the yard behind the shop", [(SHOP, 1, (-6560, 5500, -6520, 5525)), (WORKS, 1, (-6700, 5490, -6620, 5512)), (WORKS, 1, (-6700, 5535, -6640, 5560))], [(-6605, 5530, -6520, 5570)], 40),
     ("east", "Main at the mile road: filling station and garage", "The man who runs it", "the tow truck lives behind", [(SHOP, 1, (-4930, 7970, -4905, 7986)), (WORKS, 1, (-4945, 8000, -4915, 8018))], [(-4900, 7970, -4870, 8015)], 14),
     ("east", "Main at the mile road: grocery", "A company in Port Accord owns the land; the grocery rents it", "trucks unload on the back lane", [(SHOP, 1, (-4960, 7868, -4890, 7908))], [(-4960, 7912, -4872, 7936)], 38),
@@ -138,7 +138,7 @@ SITES = [
 DRIVES = [
     ("Grain elevator", 3.5, [(-6440, 6235), (-6350, 6232), (-6334, 6206), (-6290, 6206), (-6260, 6206), (-6160, 6200), (-6158, 6120), (-6350, 6112), (-6385, 6130), (-6440, 6132)]), ("Grain elevator", 2.5, [(-6165, 6342), (-6163, 6262), (-6170, 6258)]),
     ("Truck stop", 5.0, [(-6440, 5155), (-6200, 5160), (-6172, 5200), (-6172, 5380), (-6200, 5405), (-6440, 5410)]), ("Truck stop", 3.5, [(-6440, 5305), (-6386, 5305)]),
-    ("Lumber and storage yards", 3.5, [(-6460, 5480), (-6610, 5480), (-6612, 5595), (-6460, 5592)]), ("Lumber and storage yards", 3.0, [(-6612, 5480), (-6628, 5470), (-6628, 5442)]),
+    ("Lumber and storage yards", 3.5, [(-6460, 5480), (-6610, 5480), (-6612, 5595), (-6460, 5592)]),
     ("Pond School", 2.6, [(-4188, 7580), (-4270, 7578)]), ("Elevator Park", 2.6, [(-5640, 6178), (-5555, 6178)]), ("Orchard Park", 2.6, [(-4130, 6630), (-4128, 6725)]), ("Viaduct Street shops", 2.4, [(-6844.5, 8756), (-6844.5, 8810)]),
     ("Rail yards", 3.5, [(-6460, 7285), (-6590, 7285), (-6590, 7300)]), ("Rail yards", 3.5, [(-6590, 7362), (-6600, 7395), (-6860, 7395)]),
     ("Fairgrounds", 3.5, [(-6250, 9558), (-6250, 9660)]), ("Fairgrounds", 3.5, [(-5700, 9558), (-5712, 9640), (-5718, 9725)]), ("Cemetery", 2.5, [(-4340, 8297), (-4225, 8297)]), ("Cemetery", 2.0, [(-4170, 8297), (-4060, 8330), (-3900, 8300), (-3860, 8220), (-3960, 8130), (-4120, 8150), (-4170, 8280)]),
@@ -174,10 +174,13 @@ BUILT_AS = {"The second college": ("base:oxgate_college_",), "College shops": ("
             "Tyres and exhausts": ("base:oxgate_highway_65_70",),
             "Used cars": ("base:oxgate_highway_65_66",),
             # the north edge's implement dealer (tools/make_oxgate_edge.py, n2): the model's bounds, its car park on the gravel east of it
-            "Farm machinery dealer": ("base:oxgate_edge_n2",)}
+            "Farm machinery dealer": ("base:oxgate_edge_n2",),
+            # and its self-storage (n3): the model's bounds, its car park by the gate and the drive out to Rail Street; the planned
+            # freight line's corner at the highway was moved 11 m north to keep 14 m from it (tools/make_town_plan.py, item 15)
+            "Self-storage": ("base:oxgate_edge_n3",)}
 # Six sites drawn where squares have since been built were moved, each by the least that clears every built square, road, drawn place,
 # drive and home, keeping its size, its road and what is behind it (Emmett's ruling (E), 2026-12-23; was, west and north corners):
-# Self-storage 10 m north (-6655, 5400); Garden centre's yard 40 m west and 25 m south, behind its shop (-4060, 7970); Farm machinery
+# Self-storage on to the square it is built on, oxgate_edge_n3 (-6655, 5400); Garden centre's yard 40 m west and 25 m south, behind its shop (-4060, 7970); Farm machinery
 # dealer on to the square it is built on, oxgate_edge_n2 (-6424, 6975; Emmett's ruling (E): no second copies); Mile road car dealer 634 m north up the mile road, with a drive in from it (-4800, 7968);
 # Main Street laundromat and bar 30 m east, on to its own oxgate_east_wash (-5480, 7894); Station Street East clinic 10 m east and 16 m south (-5560, 7660).
 if BREAK == "built":                        # a site of the north side put down on a square the college built: not its own, so it must FAIL

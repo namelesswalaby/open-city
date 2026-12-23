@@ -158,7 +158,7 @@ TOWNS = {
                       [-7358, 7950], [-7450, 8300], [-7650, 8800], [-7900, 10400]], "label_at": [-5500, 5870]},
             {"n": 15, "kind": "rail", "what": "The second railroad, east to west over its own river bridge, between the works and downtown; "
                                              "the two lines cross on the flat at the station",
-             "line": [[-10000, 7250], [-8500, 7450], [-8230, 7500], [-7780, 7540], [-7270, 7540], [-6700, 7500], [-6450, 7460],
+             "line": [[-10000, 7250], [-8500, 7450], [-8230, 7500], [-7780, 7540], [-7270, 7540], [-6700, 7500], [-6450, 7449],
                       [-4850, 7294], [-3250, 7169], [-2400, 7100]], "label_at": [-9300, 7340]},
             {"n": 16, "kind": "rail", "what": "The union station where the two lines cross, and the rail yards",
              "circles": [[-7270, 7540, 30]], "rect": [-7050, 7150, -6550, 7480]},
@@ -248,7 +248,7 @@ TOWNS = {
                                              "a bulldozer, a man in a hut who weighs the loads",
              "rect": [-8700, 9250, -8520, 9420]},
         ],
-        "marks": [[-7358, 7950], [-7767.2, 9550], [-7311.6, 7750], [-7708.3, 7540], [-6450, 6700], [-6056, 6350], [-6450, 7460], [-4850, 7294], [-3250, 7169], [-8050, 7516], [-4850, 5394]],
+        "marks": [[-7358, 7950], [-7767.2, 9550], [-7311.6, 7750], [-7708.3, 7540], [-6450, 6700], [-6056, 6350], [-6450, 7449], [-4850, 7294], [-3250, 7169], [-8050, 7516], [-4850, 5394]],
     },
     "damhead_centre": {
         "title": "Damhead centre, draft 4 (not signed off): three downtowns on the trail, drawn round the 8:30 walk",

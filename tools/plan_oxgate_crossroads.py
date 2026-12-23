@@ -22,7 +22,7 @@ import plan_oxgate_downtown as D                            # noqa: E402
 ROOT = D.ROOT
 BOX = [-6665, 7440, -5925, 8465]
 HWY_X, W_HWY = -6450, 40
-RAIL2 = [[-6700, 7500], [-6450, 7460], [-4850, 7294]]       # the second railroad (draft 6, item 15)
+RAIL2 = [[-6700, 7500], [-6450, 7449], [-4850, 7294]]       # the second railroad (draft 6, item 15); its corner at the highway 11 m north of 7460, clear of the built self-storage (Emmett's ruling (E), 2026-12-23)
 W_LANE, W_DRIVE = 6.2, 7.3
 SIGNALS = [7650, 7950, 8250]                                # on the highway: Station Street, Main, the mall's drive
 CORNER_CLEAR = 60                                           # no driveway on the highway nearer a signal than this
