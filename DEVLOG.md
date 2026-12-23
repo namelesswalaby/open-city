@@ -85421,6 +85421,29 @@ is built and waits for its last check.
 
 **Backlog.** The canopy's two posts are walked through, as before. The other roofs of this list follow, one landing each.
 
+## Iteration 1017 (2026-12-23 18:54): Oxgate's alley garages are solid along their pitched roofs, not under a flat lid
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.916
+
+**What a player sees.** Standing on an alley garage, your feet are on the tiles, on both slopes and at the ridge. Before, an invisible flat lid held you up to 1.05 m over the tiles at the eaves (1.49 m on the wider garage), and the edges of the roof held nothing.
+
+**What changed.**
+- `art/kit_alley_garage_1.py`, `art/kit_alley_garage_2.py`: the solid was one box. It is now the walls with their gables, and two slopes (`hit_gable` in `art/lib/oc_game.py`). 40 solid triangles, before 12, in all six models. Drawn: the same (302 and 314 plain, 72 painted). The far versions are the same files, 34 triangles.
+- `kit_alley_garage_2` was not on the list. It had the same fault and got the same mend (E).
+
+**Verified.**
+- The four slopes, the ridge and the eaves: `check_roof_solids.py` has none of 112 places off on garage 1 and none of 196 on garage 2. Main's models: 88% and 87% off, FAIL.
+- The ground beside the shut overhead door: the solid ends 4 cm in front of the drawn wall at the front and at the back, at every place asked from 0.3 to 1.7 m up, and nothing solid stands further out. The door is shut and stays shut.
+- `helland`, whole map: before any of these roofs were mended it had 60 failing lines, 33 blocks with a roof off its solid. With all the models of this list in, before this one landed: 28, and one block, the office's canopy, which was mended after that run. The blocks with an alley garage have no roof off its solid. The check lands on flat roofs only, so it could not see this fault before either.
+- `landsolid`, whole map: 31 places over 1414 squares, none in a block this stands in: 21 in The Branches, 8 on the gorge bridge, the college's main hall, the glass works' batch house. Before this list: 29 (Iteration 989). The two new ones are on buildings nobody touched here.
+- Load check on the merged result, run by the script that lands this: it pushes only at `LOAD fixed=311` with 66 to 89 roaming, no error, exit 0.
+
+**Not verified.** A picture is owed by the PC. Windows, a window, a guest, and a hand on the stick.
+
+**Backlog.** The ridge's cap is 8 cm higher than the solid along the middle of garage 2 as drawn in the plain model.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
