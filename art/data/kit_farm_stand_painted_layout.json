@@ -1,0 +1,15 @@
+{"size": [1024, 384], "pieces": [
+{"name": "counter front", "rect": [368, 8, 384, 127], "wrap": false, "metres": [2.56, 0.85]},
+{"name": "counter end", "rect": [768, 8, 129, 127], "wrap": false, "metres": [0.86, 0.85]},
+{"name": "counter top", "rect": [368, 152, 326, 117], "wrap": false, "metres": [2.72, 0.98]},
+{"name": "posts", "rect": [944, 264, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "tin roof", "rect": [8, 8, 343, 185], "wrap": false, "metres": [3.12, 1.68]},
+{"name": "price board", "rect": [120, 288, 342, 63], "wrap": false, "metres": [2.28, 0.42]},
+{"name": "crate side", "rect": [800, 264, 128, 48], "wrap": false, "metres": [0.64, 0.24]},
+{"name": "corn", "rect": [712, 152, 122, 95], "wrap": false, "metres": [0.64, 0.5]},
+{"name": "squash", "rect": [856, 152, 122, 95], "wrap": false, "metres": [0.64, 0.5]},
+{"name": "pumpkin", "rect": [480, 288, 48, 32], "wrap": false, "metres": [0.3, 0.3]},
+{"name": "green squash", "rect": [544, 288, 48, 32], "wrap": false, "metres": [0.3, 0.3]},
+{"name": "cash box", "rect": [8, 216, 90, 66], "wrap": false, "metres": [0.3, 0.22]},
+{"name": "solar panel", "rect": [712, 264, 66, 57], "wrap": false, "metres": [0.22, 0.19]}
+]}

@@ -153,12 +153,26 @@ if BREAK == "gate":                         # the way in to the fairgrounds' fie
     DRIVES = [q for q in DRIVES if q[0] != "Truck stop"]
 # Sites the game has built since they were drawn: (site, the name its built squares start with). The second college and its shops are
 # the oxgate_college_* squares (Windows WNUM, the second college, all 28 squares; Emmett's ruling, 2026-12-23). The east side's eight
-# sites are its oxgate_east_* squares (tools/make_oxgate_east.py), by the same rule.
+# sites are its oxgate_east_* squares (tools/make_oxgate_east.py), and the highway's thirteen its oxgate_highway_* squares, by the same rule.
 BUILT_AS = {"The second college": ("base:oxgate_college_",), "College shops": ("base:oxgate_college_",),
             "Main at the mile road: filling station and garage": ("base:oxgate_east_station",), "Main at the mile road: grocery": ("base:oxgate_east_grocery",),
             "Bank of the east side": ("base:oxgate_east_bank",), "Garden centre and feed store": ("base:oxgate_east_garden",),
             "Main Street laundromat and bar": ("base:oxgate_east_wash",), "Post Street shops": ("base:oxgate_east_shops",), "Tern Street church": ("base:oxgate_east_church",),
-            "South ballfield and South-east School": ("base:oxgate_east_school", "base:oxgate_east_field")}
+            "South ballfield and South-east School": ("base:oxgate_east_school", "base:oxgate_east_field"),
+            # the highway's thirteen places, each on the squares tools/make_oxgate_highway.py builds it on
+            "Boat and caravan sales": ("base:oxgate_highway_64_88", "base:oxgate_highway_64_89"),
+            "Bowling alley": ("base:oxgate_highway_64_72", "base:oxgate_highway_64_73"),
+            "Drive-through chicken": ("base:oxgate_highway_65_70", "base:oxgate_highway_65_71"),
+            "Farm stall and bait shop": ("base:oxgate_highway_64_94", "base:oxgate_highway_64_95"),
+            "Fruit stand": ("base:oxgate_highway_64_60", "base:oxgate_highway_64_61"),
+            "Grain elevator": ("base:oxgate_highway_62_62", "base:oxgate_highway_62_63", "base:oxgate_highway_63_61", "base:oxgate_highway_63_62", "base:oxgate_highway_64_61", "base:oxgate_highway_64_62"),
+            "Lumber yard": ("base:oxgate_highway_65_55", "base:oxgate_highway_65_56", "base:oxgate_highway_66_55", "base:oxgate_highway_66_56", "base:oxgate_highway_67_55", "base:oxgate_highway_67_56"),
+            "Motel": ("base:oxgate_highway_64_69",),
+            "Pawn and loans": ("base:oxgate_highway_64_73", "base:oxgate_highway_64_74"),
+            "Roadside bar": ("base:oxgate_highway_65_91", "base:oxgate_highway_65_92"),
+            "Truck stop": ("base:oxgate_highway_61_52", "base:oxgate_highway_61_53", "base:oxgate_highway_61_54", "base:oxgate_highway_62_52", "base:oxgate_highway_62_53", "base:oxgate_highway_62_54", "base:oxgate_highway_63_52", "base:oxgate_highway_63_53", "base:oxgate_highway_63_54", "base:oxgate_highway_64_52", "base:oxgate_highway_64_53", "base:oxgate_highway_64_54"),
+            "Tyres and exhausts": ("base:oxgate_highway_65_70",),
+            "Used cars": ("base:oxgate_highway_65_66",)}
 if BREAK == "built":                        # a site of the north side put down on a square the college built: not its own, so it must FAIL
     SITES.append(("north", "A shed on the college", "nobody", "", [(WORKS, 1, (-3200, 7690, -3185, 7705))], [], 1))
 if BREAK == "overlap":
@@ -284,6 +298,7 @@ def layout():
     sites = Taken()
     for d, n, _, _, bs, ps, _ in SITES:
         own = BUILT_AS.get(n, ())               # a site already built stands on its own built squares, and on nothing else
+        own = (own,) if isinstance(own, str) else own
         for q in [rect(*b[2]) for b in bs] + [rect(*p) for p in ps]:
             h = sites.hit(q) or next((w for k in t.keys(q) for s, w in t.at.get(k, ()) if not w.startswith("place") and not any(w.startswith("built " + o) for o in own) and meet(q, s)), None)
             if h and not (n == "Fairgrounds" and h == "row_6_1"):
