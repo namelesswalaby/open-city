@@ -84016,6 +84016,27 @@ At 150 ms the fault did not show on today's code either (two runs of eight), so 
 
 **Backlog.** Comments for the 19 calls with none; the machine of the 14 "NOT KNOWN" events.
 
+## Iteration 971 (2026-12-23 18:46): a guest in Oxgate's strip, mall, hospital, medical offices and clinic sees the host's painted town, walks in at a painted door and drives a lot in step: the guest half Windows 727 and 731 owed passes
+*Written by Claudia, on the Mac.*
+
+**What a player now has.** Nothing new to play: this is the check that a second player gets what Windows 727 (the strip) and Windows 731 (the mall, the hospital, the medical offices and the clinic) gave the host. A guest standing in any of those 45 squares sees the same painted models and, at dusk, the same windows lit; walks in through a painted door; and drives a car through a lot with the host's copy beside it.
+
+**What changed.** `tools/oxpaint_guest.gd` (`--oxpaintguest`, both halves; hooked in `core/main.gd`), a row in `docs/testing_catalog.md`, and a sweep entry `oxpaintguest` (not core). No game code changed, so the version stays.
+- P1: in each of the map's 45 strip, mall, hospital, medical and clinic squares, host and guest stood in it, every painted piece the host's city built is on the guest's: the same model, place (5 cm), turn, painted surfaces, images and wall tint; and every square the two Windows entries painted has some.
+- P2: the host stands the clock at dusk (19.50, night 0.65, while the lit share is still climbing); the guest's hour and night are the host's; every lit building wears the same lit surfaces, mask, lamp and share near and far; and the windows lit at that hour (`NightGlass.window_lit`, the shader's own sum) are the same windows.
+- D: the host finds a doorway in a walk-in building (a person's capsule from 2.5 m outside to 3 m inside, a floor all the way, through a face that is wall elsewhere), one on the strip and one in the other group; the guest is stood outside and walks in with the forward key; the host has its body inside.
+- C: the host finds a straight aisle in a lot (within 25 m of the square's middle, 40 m or more, nothing solid, no step over 0.3 m); the guest asks for a sedan there with `request_spawn`, gets in and drives it; it sends where its car is every quarter second and the host's copy is compared with each, and again when stopped.
+
+**Verified** (Mark, two headless copies, the region map, fresh bake folders):
+- `OXPAINTGUEST: PASS`, 19 verdicts. P1: 45 squares, 311 painted pieces, the same on both. P2: 160 lit buildings, the same surfaces; at 19.50 h 727 of 1,245 windows lit, the same on both. D: `oxgate_strip_1w/Anchor` (the drugstore) and `oxgate_medical_a1/Offices1`, the guest 2.2 and 2.3 m inside after 1.0 s, the host's copy of it 0.00 m off, on the floor. C: `oxgate_strip_1e` and `oxgate_mall_b1`, 70 m each in about 10 s at up to 8.1 m/s; 37 places each, the host's copy 0.15 and 0.40 m off at most, 0.00 m in height; stopped 0.02 and 0.04 m apart, the host's copy 0.05 m from the ground.
+- 165 walk-in buildings in these squares were looked at for a doorway; every one has one.
+- Made faults, all on the guest at once (`--oxpaintguest-break=dark,bare,door,lift`): `FAIL (10 failed, 19 verdicts)`. `bare` fails P1 ("oxgate_strip_1w/Anchor ... is not on the guest's"); `dark` fails P2 ("Bays1 ... host 2 lit surfaces near, 1 far; guest 0 and 1"); `door` fails all four D lines (-1.2 m past the doorway after 15 s); `lift` fails all four C comparison lines (3.00 m).
+- Load check: `LOAD fixed=311 roaming=77`, no ERROR, exit 0. `python3 tools/sweep.py selftest`: `SWEEP: PASS`.
+
+**Not verified.** A guest coming back to squares it has kept (the second visit, read from its bake folder): every square here was built fresh. Night past dusk and day (only 19.50 h was read). A guest's car meeting a parked car or a kerb (the aisle is chosen clear). Two doors and two lots of 165 and 45, not all. The look: no pictures, and the Mac's renderer is not the PC's. Frame time. A second reader.
+
+**Backlog.** The gorge's guest half (G6).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
