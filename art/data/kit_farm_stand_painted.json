@@ -1,0 +1,35 @@
+{
+  "bytes": 99076,
+  "triangles_drawn": 180,
+  "surfaces_drawn": 1,
+  "triangles_solid": 12,
+  "vertices_drawn": 360,
+  "images": [
+    {
+      "size": [
+        1024,
+        384
+      ],
+      "png_bytes": 80750,
+      "video_memory_rgba8_kb": 2048,
+      "video_memory_bc1_kb": 256
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "kit_farm_stand_painted",
+  "file": "mods/base/models/kit_farm_stand_painted.glb",
+  "blender": "5.3.0",
+  "notes": "The roadside farm stand, painted: plank counter, tin roof on four posts, crates of corn and squash, a blank price board and the honor box with its card reader and solar panel. One role, `painted`, in its own colours: not for a block to tint. Same solid shape as kit_farm_stand."
+}

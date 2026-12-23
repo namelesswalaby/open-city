@@ -82422,6 +82422,56 @@ In the checks, and whether each is stricter or looser:
 
 **Backlog.** One red left in `check_ways.py`, left alone here because it cannot be fixed small: the `house_plot` at (3, -6), the family house by the start (item 316). Its square is the one cell east of the Plat's edge road. It lays streets on every side, so its east corners [4, -6] and [4, -5] stand 69 and 66 m from `north_south`'s middle line. The rule is 120 m (Windows 15, part 6: the city stops before a motorway). `plat_to_north_south_1` runs between them, about 50 m off. The house uses only its south street, by the gate and drive, but that street ends on [4, -5] all the same. Mending it means moving walaby's house or making the rule allow it, and either is a decision for walaby with pictures, not a check's edit. `check_section.py start --quick` places this line in the start section (R1).
 
+## Windows WNUM (2026-12-23 10:18): Oxgate's highway places, brought up to today's main and ready on a branch, not landed
+
+*Written by Claude, on the PC.*
+
+**Ready, not landed.** This is on the branch `ready/oxgate-highway-places`, cut from origin/main at bae2bc02a. Nothing went to main. walaby's order holds: the ground and the water first, then the city, then the roads. This piece lands after the water, after walaby has seen its pictures, and after the highway's ring bridge (col_-4_2 at (-6450, 4315)) is built on the water's side.
+
+**What came in.** The 14 commits of `oxgate/highway-places` (c620ff6b6 to 5e353b774, pieces 1 to 7 and their fixes) come in as one port. There are 13 places in 38 squares beside the highway, outside the strip: the pawnshop, the chicken drive-through, the tyre shop, the bowling alley, the motor court, Lyle Pugh's used cars, the boat and caravan lot, the roadside bar, the farm stall and bait shop, the grain elevator, the fruit stand, the lumber yard and the truck stop. The port brings:
+- `tools/make_oxgate_highway.py`, which writes the 38 `oxgate_highway_*` block scenes;
+- `tools/oxgate_highway.gd` and `.tscn`, and `tools/oxgate_highway_routes.json`;
+- the 13 painted models with their far versions, their Blender scripts and `art/data`.
+
+Main lacked some of what those scripts and blocks use, so these came from the town trunk:
+- `art/lib/oc_painter_civic.py` and `art/lib/oxgate_shapes.py`;
+- `art/kit_roadside_diner_painted.py`: the tyre shop takes its `card` from it;
+- `art/oxgate_picnic_table.py`, its model and its `art/data`: the chicken place's table.
+
+`art/kit_used_car_office_painted.py` imports `art/kit_repaint.py`, which was in no commit on the highway branch. It came from Iteration 919's branch. It is the same file as on `oxgate/town`.
+
+**How it was merged.** No textual conflicts: the branch's 203 files that main does not have were taken whole. Five shared files were ported:
+- `tools/make_region.py`: main has since reordered the map's cells and made the river's earthworks conditional. Main's code was kept, and the highway's import, squares, earthworks and cells were added beside the edge's;
+- `tools/sweep.json` and `docs/testing_catalog.md`: two lines each;
+- `mods/base/maps/region.json` was remade by `make_region.py`. Against main it adds exactly 38 cells and 2 earthworks (the truck stop's and the lumber yard's levels), and nothing else changes;
+- `mods/base/painted.json` was remade by `tools/make_painted_json.py` (PAINTED WINDOWS: PASS, 298 models, all 105 placed in blocks). It adds the 26 highway entries, with the same windows as on the branch. It also adds the colour and step that main's newer tool writes. No other model's entry changed.
+
+No game script or core file changed. The version stays; the build is numbered at landing.
+
+**Verified** (Python only; no copy of Godot or Blender was started). Baseline first, on origin/main:
+- `make_oxgate_highway.py`: OXGATE_HIGHWAY: PASS (13 places in 38 squares). Every place is "right". With `--count`: 19 models, 16,405 triangles, 75 surfaces. The written scenes and routes are byte for byte the branch's.
+- Its made faults all FAIL and write nothing: `shut` (46 faults), `road` (13), `door` (18), `square` (1, (-64, 75) has `oxgate_edge_n3`), `bays` (13), `lights` (1).
+- `check_ways.py`: WAYS: FAIL, the same single red as on main: the house plot's corners [4, -6] and [4, -5] (Windows 726's backlog). Squares read went from 1,116 to 1,154, with none inside a way.
+- `check_earth.py`: CHECK_EARTH: FAIL on the same 3 reds as main (`branches_e1`, `branches_lake_ramp`, `north_arrivals`). There are 71 verdicts in 14 earthworks, against main's 61 in 12. The 10 new ones all pass: the truck stop's level at 22.7 m steps at most 0.7 m to open land, the lumber yard's at 24.65 m at most 0.4 m, and both are dry.
+- `plan_oxgate_town.py`: PLAN_TOWN: PASS, as on main. 399 squares are checked for wet or lowered, against main's 361.
+- `check_section.py country_south_west --quick` (all 38 squares are in that section, none in `oxgate`): PASS with 4 owed, as on main. B1 has 206 listed squares (main 168), 0 under a way.
+- `check_squares.py` (from `oxgate/square-check`, run and not committed): `--new` PASS, 38 new squares, none wet, close or cutting a road. Over the whole map it finds the same 3 wet squares as main.
+- **Water.** Against the planned water of `origin/oxgate/water` and of main (the same lines), no square is wet. The nearest is (-64, 95), 529 m off. Next are (-64, 94) at 628 m and the truck stop's (-64, 52) at 653 m.
+
+**Not verified: the game checks and pictures still owed.**
+- `godot --headless --import` for the new models.
+- The load check. The map gains 38 squares, with their lamps and parked cars. `LOAD fixed=311` may move, and the gate's number would then need its own entry.
+- `tools/oxgate_highway.tscn -- --solo --map=base:region`, with its made faults `door`, `post`, `gone`, `dark` and `corner`. It drives a car's width up every drive, walks through every door, and drives a truck round and an army truck round the three tightest corners.
+- Pictures for walaby, of each place by day and at night, before it lands (order 5).
+- That the Blender scripts still build against main's `art/lib`: `oc_shape` and `oc_trade` are main's and were not on the highway branch.
+
+**What it waits on.**
+- The water, and the ring bridge on col_-4_2.
+- `oxgate/east-side` claims (-64, 69) and (-64, 72), where this piece puts the motor court and the bowling alley. Whichever lands second, its check names the clash ("taken"). Which one keeps the squares is for walaby.
+- `art/lib/oc_painter_civic.py` here equals `oxgate/east-side`'s but not `oxgate/town`'s. A later landing of the town's version must keep the five civic models building.
+
+**Saved.** The arena's and the lumber yard's boards were untracked in the town builder's worktree: the source, the models and `art/data`, with 15 Main Street mark pictures. They are copied with checksums to `.test/saved/oxgate-main1-boards/`, and are committed on the local branch `saved/oxgate-main1-boards`, which is not pushed.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

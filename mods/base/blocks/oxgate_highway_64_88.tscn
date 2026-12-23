@@ -1,0 +1,58 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_boat_caravan_sales.glb" id="oxgate_boat_caravan_sales"]
+
+[node name="oxgate_highway_64_88" type="Node3D"]
+script = ExtResource("block")
+title = "Boats and campers on the highway, south of Oxgate"
+ground_color = Color(0.36, 0.42, 0.27, 1)
+more = {"roads": false, "pavement_ring": false, "land_ground": true, "paint_reach": 50, "scatter": [{"models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "kind": "tree", "count": 5, "area": [22.0, 0.0, 47.0, 48.0], "gap": 7.0, "seed": 108, "height": [7, 11], "clear": []}]}
+metadata/_about = "Oxgate's highway (docs/towns/oxgate_town.md). Written by tools/make_oxgate_highway.py: do not edit by hand."
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="Lot" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 0, 42)
+script = ExtResource("paint")
+size = Vector2(43.6, 16)
+color = Color(0.62, 0.59, 0.53, 1)
+
+[node name="Yard" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0, 23.5)
+script = ExtResource("paint")
+size = Vector2(13, 21)
+color = Color(0.62, 0.59, 0.53, 1)
+
+[node name="Front" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.3, 0, 23.3)
+script = ExtResource("paint")
+size = Vector2(5.4, 21.4)
+color = Color(0.45, 0.39, 0.31, 1)
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="BoatShop" parent="Buildings" instance=ExtResource("oxgate_boat_caravan_sales")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -11.5, 0, 21)
+metadata/pad = "boatshop"
+metadata/height = 5.3
+metadata/walk_in = true
+metadata/far_color = "#b8ad8e"
+
+[node name="Vehicles" type="Node3D" parent="."]
+
+[node name="Car1" type="Node3D" parent="Vehicles"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -21.1, 0.3, 48.2)
+script = ExtResource("spawn")
+thing = "base:pickup"
+use_color = true
+color = Color(0.15, 0.2, 0.38, 1)
+
+[node name="Lamps" type="Node3D" parent="."]
+
+[node name="Lamp1" type="Node3D" parent="Lamps"]
+transform = Transform3D(-1.0, 0, 0.0, 0, 1, 0, -0.0, 0, -1.0, -3, 0, 34.8)
+script = ExtResource("lamp")

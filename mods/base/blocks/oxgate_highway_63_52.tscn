@@ -1,0 +1,74 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_truck_stop_painted.glb" id="oxgate_truck_stop_painted"]
+
+[node name="oxgate_highway_63_52" type="Node3D"]
+script = ExtResource("block")
+title = "Ostrander's truck stop on the highway, north of Oxgate"
+ground_color = Color(0.36, 0.42, 0.27, 1)
+more = {"roads": false, "pavement_ring": false, "land_ground": true, "paint_reach": 50, "scatter": []}
+metadata/_about = "Oxgate's highway (docs/towns/oxgate_town.md). Written by tools/make_oxgate_highway.py: do not edit by hand."
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="NorthDrive" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -43)
+script = ExtResource("paint")
+size = Vector2(100, 10)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="Apron" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -44.3, 0, -4.5)
+script = ExtResource("paint")
+size = Vector2(11.4, 67)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="Front" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -44.3, 0, 43.5)
+script = ExtResource("paint")
+size = Vector2(11.4, 13)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="TruckStop" parent="Buildings" instance=ExtResource("oxgate_truck_stop_painted")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0, 0, 37)
+metadata/pad = false
+metadata/height = 14.3
+metadata/walk_in = true
+metadata/far_color = "#b0a48e"
+
+[node name="PylonWords" type="Label3D" parent="Buildings"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -34.37, 13.06, 85)
+metadata/pad = false
+pixel_size = 0.0066
+shaded = true
+double_sided = false
+modulate = Color(0.72, 0.1, 0.08, 1)
+outline_size = 0
+font_size = 96
+text = "OSTRANDER'S"
+
+[node name="PylonSmall" type="Label3D" parent="Buildings"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -34.37, 12.3, 85)
+metadata/pad = false
+pixel_size = 0.0044
+shaded = true
+double_sided = false
+modulate = Color(0.1, 0.27, 0.28, 1)
+outline_size = 0
+font_size = 96
+text = "SHOWERS"
+
+[node name="CanopyWords" type="Label3D" parent="Buildings"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -34.08, 5.03, 46)
+metadata/pad = false
+pixel_size = 0.0046
+shaded = true
+double_sided = false
+modulate = Color(0.72, 0.1, 0.08, 1)
+outline_size = 0
+font_size = 96
+text = "OSTRANDER'S   Loretta cooks here"
