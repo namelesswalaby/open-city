@@ -82763,6 +82763,35 @@ Measured, for the record (headless, no frame time): drivers 276 (17 vehicle file
 
 **Backlog.** None new.
 
+## Iteration 932 (2026-12-23 13:33): The middle distance checks its tiles a little at a time
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.863
+
+**What a player sees.** Nothing new today: the middle level's tiles (a kept square's own paving and shapes, drawn out to 2 km) are only made by a tool so far. Where there are tiles, the first start after an update no longer stops for them. Working out whether a tile was still good took 39 to 42 ms of one frame. Now it takes 4 to 6 ms at most. The far view stands in for a tile until its answer is there: about 0.8 s for the nine tiles round a player, against 0.2 s before.
+
+**What changed.**
+- `core/middle.gd`: a tile's sixteen squares are stamped a few a frame (2 ms a frame, one square at least), and the model files they need are hashed on the other thread, as the loader's and the idle bake's are. Most of the old frame was not the files at all (7 ms) but listing what the stamps hang on.
+- `core/city.gd`, `stamps_free`: one rule for who may ask that thread for files. **A square for a player comes first**: while one waits for its files, or the loader is behind on them, the middle level and the idle bake ask for nothing. **This mends a hole in Iteration 927**: the idle bake could ask just as the thread caught up, and the next square a player needed would then have read its files on the main thread.
+- `tools/ahead.gd`: ST10 in `--ahead-stamp`, and `ahead_middle` in the sweep. The check's fresh start now works out junctions before their paint, as a real start mostly does (below). `ahead_stamp` has 17 verdicts.
+
+**Verified.**
+- Load check: `LOAD fixed=311 roaming=77`, no errors, exit 0.
+- ST10: all 8 good tiles come in and one with another stamp is refused; no file hashed on the main thread, 72 on the other; the same with the other thread's answers lost. It fails on the code before this (72 files on the main thread), with `--stamp-fault=main` (38.7 ms in one frame), and with the "player first" rule taken out.
+- `ahead_stamp`: `AHEAD: PASS (17 verdicts)`. PASS: `keptback`, `kept`, `baketitle`, `stepcost` (the idle bake's slowest piece 5.7 ms).
+- `--middle` on a small cache (26 kept squares, 4 tiles): the same verdicts on this code and the code before it. MAKE, MASK and JET pass; HEIGHT and PAINT had no square 350 to 2,000 m off to look at, so they are **unknown**, not passed.
+- A reader who did not write it found nine points. Six are mended: the hole above, the time limit counted a step and not a frame, and four in the check. Three are below or were in how I ran a tool.
+
+**Not verified.** Windows, a window, a guest, a slow disk, driving fast with tiles on disk and no stamp known. The hole from Iteration 927 is mended from reading: the new rule has a check for the middle level, none for the idle bake.
+
+**Falls short.** A tile made while one of its squares had no kept file is refused for the rest of the run if that file is written before the tile is checked. That was so before; the wait is now longer.
+
+**Backlog**, after this:
+- **An older fault, found here: a good kept square can be thrown away once.** Drawing a junction writes its paint into the record that a square's stamp is made from (`core/ways.gd`, read by `_rec_part` in `core/baked.gd`). A square built before it was stamped, as at a first start or after a teleport, can get another stamp than the next start works out, and is built again. Leaving the paint out of the stamp mends it, but any change to that file makes every player's kept city stale once. So: with the next change that does so anyway.
+- Windows: load check, `ahead_stamp` and `ahead_middle`, owed by the PC.
+- The idle bake held for ever by one long piece: next.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

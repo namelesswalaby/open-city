@@ -2515,6 +2515,16 @@ func _stamp_ask(k: Vector2i, b: Dictionary) -> bool:
 	return true
 
 
+## May the idle bake (core/bake_ahead.gd) or the middle level (core/middle.gd) ask for files of their own to
+## be hashed? Not while a square for a player waits for its files, nor while the loader is behind for them:
+## it hashes for itself until the thread has caught up. Caught up, that is let go here and not left to the
+## next square: it would find the thread at work on what we asked for, and hash its files on the main thread.
+func stamps_free() -> bool:
+	if _stamp_behind and Baked.hash_idle():
+		_stamp_behind = false
+	return _stamp_out.is_empty() and not _stamp_behind
+
+
 ## Is square k waiting for its stamp's files, or not begun while STREAM.heights_jobs squares wait for
 ## theirs? A square built at once (_load), or missing right beside a player (_work_one), does not wait:
 ## it hashes what is missing itself; so does one that has waited STREAM.stamp_wait_secs, and after it every square until the other thread has caught

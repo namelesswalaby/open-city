@@ -34,6 +34,7 @@ const TILE := 4
 const GROUND_EVERY := 4
 const SKIRT := 4.0
 const MAX_LOADS := 4               # tiles out on worker threads at once
+const CHECK_USEC := 2000           # ...and this long a frame on working out the stamps they must carry (a square's at least)
 const PUTS_A_FRAME := 2            # tiles read put in the tree in one frame, at most
 const LIFT := 0.0                  # the paving lies at its own heights (K8: within 0.2 m)
 const Baked := preload("res://core/baked.gd")
@@ -114,12 +115,57 @@ static func centre(city: Node, t: Vector2i) -> Vector2:
 ## that square must have and the time its file was written (a square baked again, or a file that
 ## was stale and is now this machine's, makes the tile stale).
 static func tile_stamp(city: Node, t: Vector2i) -> String:
-	var parts: Array = [FORM, fault if fault != "mask" else ""]   # (a made fault's tiles are stale to a plain run)
+	var parts := _stamp_head()
 	for k: Vector2i in squares_of(t):
-		var path := Baked.path_of(city, k)
-		if FileAccess.file_exists(path):
-			parts.append([k, Baked.expected(city, k), FileAccess.get_modified_time(path)])
+		_stamp_add(city, k, parts)
 	return Baked._sha(parts)
+
+
+static func _stamp_head() -> Array:
+	return [FORM, fault if fault != "mask" else ""]   # (a made fault's tiles are stale to a plain run)
+
+
+static func _stamp_add(city: Node, k: Vector2i, parts: Array) -> void:
+	var path := Baked.path_of(city, k)
+	if FileAccess.file_exists(path):
+		parts.append([k, Baked.expected(city, k), FileAccess.get_modified_time(path)])
+
+
+## In the game: is it known yet whether tile t's file is fresh (st["checked"])? Its stamp is made of its
+## squares' stamps, and on the first start after an update none is known: all sixteen at once, their model
+## files read and hashed on the main thread, was one long frame. So a few squares a frame (CHECK_USEC),
+## and the files hashed on the other thread (Baked.stamp_ask, as for the loader's squares and the idle
+## bake's); until then the far level stays. The loader's squares come first (city.stamps_free).
+static func _known(city: Node, st: Dictionary, t: Vector2i, stamp: String) -> bool:
+	if st["checked"].has(t):
+		return true
+	var began := Time.get_ticks_usec()
+	if Baked.fault_hash == "main":           # (the made fault: all at once, as before)
+		st["checked"][t] = stamp == tile_stamp(city, t)
+	elif city.stamps_free():
+		if not st["checking"].has(t):
+			st["checking"][t] = {"left": squares_of(t), "parts": _stamp_head(), "files": [], "asked": 0}
+		var c: Dictionary = st["checking"][t]
+		while not c["left"].is_empty() and int(st["check_usec"]) + Time.get_ticks_usec() - began < CHECK_USEC and Baked.hash_ready(c["files"]):
+			var k: Vector2i = c["left"][0]
+			if FileAccess.file_exists(Baked.path_of(city, k)):
+				if int(c["asked"]) < 2:
+					c["files"] = Baked.stamp_ask(city, k)
+					c["asked"] = int(c["asked"]) + 1
+					if not c["files"].is_empty():
+						continue
+				elif not Baked.warm(city, k, CHECK_USEC):     # (asked for twice and not given back: hashed here, a slice a frame)
+					break
+				_stamp_add(city, k, c["parts"])
+			c["left"].pop_front()
+			c["files"] = []
+			c["asked"] = 0
+		if c["left"].is_empty():
+			st["checked"][t] = stamp == Baked._sha(c["parts"])
+			st["checking"].erase(t)
+	st["check_usec"] = int(st["check_usec"]) + Time.get_ticks_usec() - began
+	st["check_most"] = maxf(float(st["check_most"]), int(st["check_usec"]) / 1000.0)
+	return st["checked"].has(t)
 
 
 ## Make tile t from its squares' kept files. Returns the tile (not yet saved), or null when none
@@ -412,7 +458,8 @@ static func _tris(m: ArrayMesh) -> int:
 ## The state city.gd keeps (city.middle): made by begin(), worked by update().
 static func begin(city: Node) -> Dictionary:
 	var st := {"on": false, "tiles": {}, "loading": {}, "checked": {}, "results": {}, "mutex": Mutex.new(),
-		"mats": [], "far": float(city.stream.get("middle_far", 2000.0)), "put_ms": 0.0, "put_most": 0.0, "puts": 0, "drops": 0}
+		"mats": [], "far": float(city.stream.get("middle_far", 2000.0)), "put_ms": 0.0, "put_most": 0.0, "puts": 0, "drops": 0,
+		"checking": {}, "check_usec": 0, "check_frame": -1, "check_most": 0.0}     # (tiles whose stamps are being worked out; the time that took this frame, and the most in one, ms)
 	if city._built_tex == null:
 		return st                      # (no extent, no mask: no middle level)
 	for srgb in [true, false]:
@@ -545,8 +592,11 @@ static func update(city: Node, st: Dictionary, anchors: Array, plan: bool = true
 	st["results"].clear()
 	st["mutex"].unlock()
 	var put_now := 0
+	if int(st["check_frame"]) != Engine.get_process_frames():     # (a slow frame runs several steps: one share for them all, as city.gd's _work)
+		st["check_frame"] = Engine.get_process_frames()
+		st["check_usec"] = 0
 	for t: Vector2i in done:
-		if put_now >= PUTS_A_FRAME:
+		if put_now >= PUTS_A_FRAME or done[t] != null and seen.has(t) and not st["tiles"].has(t) and not _known(city, st, t, str(done[t]["stamp"])):
 			st["mutex"].lock()
 			st["results"][t] = done[t]  # (the rest wait for the next frame)
 			st["mutex"].unlock()
@@ -555,9 +605,8 @@ static func update(city: Node, st: Dictionary, anchors: Array, plan: bool = true
 		st["loading"].erase(t)
 		var plain = done[t]
 		if plain == null or not seen.has(t) or st["tiles"].has(t):
+			st["checking"].erase(t)
 			continue
-		if not st["checked"].has(t):
-			st["checked"][t] = str(plain["stamp"]) == tile_stamp(city, t)
 		if not st["checked"][t]:
 			continue                   # stale: the far level stays (the bake makes it again)
 		var began := Time.get_ticks_usec()
