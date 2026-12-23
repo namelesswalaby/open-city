@@ -438,6 +438,54 @@ func _ready() -> void:
 	Hooks.on("npc_break_done", func(info): print(info.get("entity")))
 ```
 
+### `npc_bumped`
+
+- Passes: `{entity, by, at}`
+- Machine: host
+- Note: (host; core/npc.gd)
+- Raised in: `core/npc.gd`
+
+```gdscript
+func _ready() -> void:
+	Hooks.on("npc_bumped", func(info): print(info.get("entity")))
+```
+
+### `npc_downed`
+
+- Passes: `{entity, by}`
+- Machine: host
+- Note: (host; core/npc.gd)
+- Raised in: `core/npc.gd`
+
+```gdscript
+func _ready() -> void:
+	Hooks.on("npc_downed", func(info): print(info.get("entity")))
+```
+
+### `npc_fired`
+
+- Passes: `{entity, at, hits}`
+- Machine: host
+- Note: (host; core/npc.gd)
+- Raised in: `core/npc.gd`
+
+```gdscript
+func _ready() -> void:
+	Hooks.on("npc_fired", func(info): print(info.get("entity")))
+```
+
+### `npc_helped_up`
+
+- Passes: `{entity, by}`
+- Machine: host
+- Note: (host; core/npc.gd)
+- Raised in: `core/npc.gd`
+
+```gdscript
+func _ready() -> void:
+	Hooks.on("npc_helped_up", func(info): print(info.get("entity")))
+```
+
 ### `npc_hurt`
 
 - Passes: `{entity, by, amount}`
@@ -460,6 +508,114 @@ func _ready() -> void:
 	Hooks.on("npc_killed", func(info): print(info.get("entity")))
 ```
 
+### `npc_knocked`
+
+- Passes: `{entity, by}`
+- Machine: host
+- Note: (host; core/npc.gd)
+- Raised in: `core/npc.gd`
+
+```gdscript
+func _ready() -> void:
+	Hooks.on("npc_knocked", func(info): print(info.get("entity")))
+```
+
+### `npc_listening`
+
+- Passes: `{entity, at}`
+- Machine: host
+- Note: (host; mods/base/scripts/guitar.gd)
+- Raised in: `mods/base/scripts/guitar.gd`
+
+```gdscript
+func _ready() -> void:
+	Hooks.on("npc_listening", func(info): print(info.get("entity")))
+```
+
+### `npc_nudged`
+
+- Passes: `{entity, by}`
+- Machine: host
+- Note: (host; core/npc.gd)
+- Raised in: `core/npc.gd`
+
+```gdscript
+func _ready() -> void:
+	Hooks.on("npc_nudged", func(info): print(info.get("entity")))
+```
+
+### `npc_rogue`
+
+- Passes: `{entity, at}`
+- Machine: host
+- Note: (host; core/npc.gd)
+- Raised in: `core/npc.gd`
+
+```gdscript
+func _ready() -> void:
+	Hooks.on("npc_rogue", func(info): print(info.get("entity")))
+```
+
+### `npc_sat`
+
+- Passes: `{entity, seat}`
+- Machine: host
+- Note: (host; core/npc.gd)
+- Raised in: `core/npc.gd`
+
+```gdscript
+func _ready() -> void:
+	Hooks.on("npc_sat", func(info): print(info.get("entity")))
+```
+
+### `npc_scared`
+
+- Passes: `{entity, from}`
+- Machine: host
+- Note: (host; core/npc.gd)
+- Raised in: `core/npc.gd`
+
+```gdscript
+func _ready() -> void:
+	Hooks.on("npc_scared", func(info): print(info.get("entity")))
+```
+
+### `npc_shoved`
+
+- Passes: `{entity, at}`
+- Machine: host
+- Note: (host; core/npc.gd)
+- Raised in: `core/npc.gd`
+
+```gdscript
+func _ready() -> void:
+	Hooks.on("npc_shoved", func(info): print(info.get("entity")))
+```
+
+### `npc_smash`
+
+- Passes: `{entity, vehicle}`
+- Machine: host
+- Note: (host; core/npc.gd)
+- Raised in: `core/npc.gd`
+
+```gdscript
+func _ready() -> void:
+	Hooks.on("npc_smash", func(info): print(info.get("entity")))
+```
+
+### `npc_stood`
+
+- Passes: `{entity, seat, why}`
+- Machine: host
+- Note: (host; core/npc.gd)
+- Raised in: `core/npc.gd`
+
+```gdscript
+func _ready() -> void:
+	Hooks.on("npc_stood", func(info): print(info.get("entity")))
+```
+
 ### `npc_struck`
 
 - Passes: `{entity, at, hits}`
@@ -470,6 +626,90 @@ func _ready() -> void:
 ```gdscript
 func _ready() -> void:
 	Hooks.on("npc_struck", func(info): print(info.get("entity")))
+```
+
+### `npc_thought`
+
+- Passes: `{entity, thought, value}`
+- Machine: host
+- Note: (host; core/mood.gd)
+- Raised in: `core/mood.gd`
+
+```gdscript
+func _ready() -> void:
+	Hooks.on("npc_thought", func(info): print(info.get("entity")))
+```
+
+### `npc_watching`
+
+- Passes: `{entity, at, by}`
+- Machine: host
+- Note: (host; core/npc.gd)
+- Raised in: `core/npc.gd`
+
+```gdscript
+func _ready() -> void:
+	Hooks.on("npc_watching", func(info): print(info.get("entity")))
+```
+
+### `npc_word`
+
+- Passes: `{entity, at, line}`
+- Machine: host
+- Note: (host; core/npc.gd)
+- Raised in: `core/npc.gd`
+
+```gdscript
+func _ready() -> void:
+	Hooks.on("npc_word", func(info): print(info.get("entity")))
+```
+
+### `offer_taken`
+
+- Passes: `{verb, thing}`
+- Machine: host
+- Note: (host; core/offers.gd)
+- Raised in: `core/offers.gd`
+
+```gdscript
+func _ready() -> void:
+	Hooks.on("offer_taken", func(info): print(info.get("verb")))
+```
+
+### `officer_called_backup`
+
+- Passes: `{entity, by, level}`
+- Machine: host
+- Note: (host; mods/base/scripts/police.gd)
+- Raised in: `mods/base/scripts/police.gd`
+
+```gdscript
+func _ready() -> void:
+	Hooks.on("officer_called_backup", func(info): print(info.get("entity")))
+```
+
+### `officer_killed`
+
+- Passes: `{entity, by}`
+- Machine: host
+- Note: (host; mods/base/scripts/police.gd)
+- Raised in: `mods/base/scripts/police.gd`
+
+```gdscript
+func _ready() -> void:
+	Hooks.on("officer_killed", func(info): print(info.get("entity")))
+```
+
+### `officer_routed`
+
+- Passes: `{entity, about, by, by_who, from, calls}`
+- Machine: host
+- Note: (host; core/npc.gd)
+- Raised in: `core/npc.gd`
+
+```gdscript
+func _ready() -> void:
+	Hooks.on("officer_routed", func(info): print(info.get("entity")))
 ```
 
 ### `person_card`
