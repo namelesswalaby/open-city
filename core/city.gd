@@ -224,7 +224,6 @@ var bake := true                # the kept city (core/baked.gd; on by default si
 var bake_ahead: Node = null      # the bake on the title screen and when idle (core/bake_ahead.gd; null with --bake=off)
 var written: Dictionary = {}     # square -> the stamp of the file _write_square wrote for it this run (core/bake_ahead.gd takes its own out)
 var bake_stats := {"read": 0, "kept": 0, "stale": 0, "refused": {}, "read_ms": 0.0, "read_most": 0.0, "read_most_at": ""}
-var solid_on_main := false       # --solid=main (with any tool): the triangles you stand on made on the main thread, as before item 374
 var heights_on_main := false     # --heights=main (with any tool): a square's heights worked out on the main thread in two pieces, as before item 23, to compare
 var _est: Dictionary = {}        # what a piece of block work takes: "piece|block|ways" (and "piece" alone) -> [mean, recent slowest] in ms (_fits, A7)
 var fault_starve := false       # tools/ahead.gd --ahead-fault=starve: a made fault, a square begun is not finished first (A4's drops must come back)
@@ -282,7 +281,6 @@ func setup(m: Node, map_def: Dictionary) -> void:
 	square_fade_old = "--square-fade-old" in OS.get_cmdline_user_args()
 	ahead_old = "--stream=old" in OS.get_cmdline_user_args()     # (with any tool: the loader as before item 8, to compare)
 	heights_on_main = "--heights=main" in OS.get_cmdline_user_args()
-	solid_on_main = "--solid=main" in OS.get_cmdline_user_args()
 	bake = not "--bake=off" in OS.get_cmdline_user_args()
 	far_skirt = 0.0 if "--far-skirt-fault" in OS.get_cmdline_user_args() else FAR_SKIRT     # (tools/haze.gd: with no skirt its seam check must FAIL)
 	_far_skirt_earth = not "--far-skirt-fault=earth" in OS.get_cmdline_user_args()
@@ -1990,47 +1988,6 @@ func _work_one(left: int = 0) -> bool:
 	return false
 
 
-## Item 374: on another thread, a square's ground as _ground_job makes it, and the triangles you stand on
-## (_ground_faces(k, 0) less the quads a line's hole leaves out, in the same order), from the copies in `job`
-## alone. They were the most of the "solid" piece, 3 to 4 ms of the main thread for every square built, kept or not.
-## Here and not in square.gd, so that no player's kept squares go stale for it (core/baked.gd, SHAPERS).
-static func _ground_and_solid(job: Dictionary) -> void:
-	_ground_job(job)
-	if not job.has("holes"):
-		return
-	var holes: Dictionary = job["holes"]
-	var verts: PackedVector3Array = job["out"][0]
-	var n := int(float(job["cs"]) / STEP) + 1
-	var faces := PackedVector3Array()
-	faces.resize((n - 1) * (n - 1) * 6)
-	var f := 0
-	var q := -1
-	for j in n - 1:
-		for i in n - 1:
-			q += 1
-			if holes.has(q):
-				continue
-			var a := verts[j * n + i]
-			var c := verts[(j + 1) * n + i + 1]
-			faces[f] = a
-			faces[f + 1] = verts[j * n + i + 1]
-			faces[f + 2] = c
-			faces[f + 3] = a
-			faces[f + 4] = c
-			faces[f + 5] = verts[(j + 1) * n + i]
-			f += 6
-	faces.resize(f)
-	job["faces"] = faces
-
-
-func _stand_ground_solid(root: Node3D, faces: PackedVector3Array) -> void:
-	var shape := ConcavePolygonShape3D.new()
-	shape.set_faces(faces)
-	var cs := CollisionShape3D.new()
-	cs.shape = shape
-	root.get_node("Ground").add_child(cs)
-
-
 ## Square k's ground points, begun on another thread at "heights 2", not made yet (item 60: the
 ## "ground" piece came straight after in the same frame and waited for them, 9 to 22 ms on a busy
 ## machine). The loader goes on to another square and comes back next frame.
@@ -2194,10 +2151,8 @@ func _build_step(k: Vector2i) -> bool:
 			_heights_finish(k)
 			if not heights_on_main:  # the ground's points made from them on another thread (F5), taken at "ground"
 				var job := {"h": cell["heights"], "cs": cell_size}
-				if not solid_on_main:
-					job["holes"] = ground_holes(k)       # (its own, made for the asking)
 				b["ground_job"] = job
-				b["ground_task"] = WorkerThreadPool.add_task(_ground_and_solid.bind(job), false, "ground %s" % k)
+				b["ground_task"] = WorkerThreadPool.add_task(_ground_job.bind(job), false, "ground %s" % k)
 		"ground":
 			var made = null
 			if b.has("ground_task"):
@@ -2211,12 +2166,7 @@ func _build_step(k: Vector2i) -> bool:
 				ground_refused[k] = true
 			_build_terrain(k, root, made, f.ground if f != null and not f.ground.is_empty() else null)
 		"solid":
-			if (b.get("ground_job", {}) as Dictionary).has("faces"):
-				_stand_ground_solid(root, b["ground_job"]["faces"])
-				stats["solid_off_main"] = int(stats.get("solid_off_main", 0)) + 1
-			else:
-				_build_ground_solid(k, root)
-			b.erase("ground_job")        # (its points and triangles are in the mesh and the shape now)
+			_build_ground_solid(k, root)
 		"street":
 			# The plain strip of a way that lies here, and its deck made solid, a part a frame
 			# (item 39: the circle's square was 300 ms in one): the stage stays "street" until done.
