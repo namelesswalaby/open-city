@@ -9,12 +9,14 @@ extends Node
 ##     -- --title=solo --port=N   single player: the title's first button, with the port already
 ##                             taken (Host fails, Single player starts), then back and Host
 ##                             (runs headless too)
+##     -- --title=pad          the title and its menus by a controller alone (headless)
+##     -- --title=padjoin --port=N   a guest by the pad alone; it starts the host itself (headless)
 ## Needs a window (but solo). Ends with TITLE: PASS or FAIL.
 
 var mode := ""
 var failed := 0
 var said := 0                    # checks that ran: a script error stops a check part way, and must not pass
-const EXPECT := {"": 4, "host": 1, "guest": 1, "hosted": 1, "kept": 4, "refused": 8, "solo": 4, "desktop": 9, "orbit": 6, "tour": 11}
+const EXPECT := {"": 4, "host": 1, "guest": 1, "hosted": 1, "kept": 4, "refused": 8, "solo": 4, "desktop": 9, "orbit": 6, "tour": 11, "pad": 9, "padjoin": 1}
 
 
 func run(m: String) -> void:
@@ -23,6 +25,10 @@ func run(m: String) -> void:
 	await _wait(1.0)
 	if mode == "desktop":
 		await _desktop()
+	elif mode == "pad":
+		await _pad()
+	elif mode == "padjoin":
+		await _pad_join()
 	elif mode == "tour":
 		await _check_tour()
 	elif mode == "orbit":
@@ -293,6 +299,282 @@ func _desktop() -> void:
 	desk.open_app("game")
 	desk.open_app("servers")
 	_say(desk.tasks.size() == 2 and not desk.windows.game.visible and desk.windows.servers.visible, "two applications keep two tasks")
+
+
+## Q3: the title and its menus by a controller alone. Pad events only, sent as a pad sends them; the walk over a
+## screen puts the focus on a control it has already reached and presses the d-pad from there.
+## `--title-break=focus`: the focus is not given back when a window closes: must FAIL.
+const PAD := {"up": JOY_BUTTON_DPAD_UP, "down": JOY_BUTTON_DPAD_DOWN, "left": JOY_BUTTON_DPAD_LEFT, "right": JOY_BUTTON_DPAD_RIGHT, "a": JOY_BUTTON_A, "b": JOY_BUTTON_B, "start": JOY_BUTTON_START, "rb": JOY_BUTTON_RIGHT_SHOULDER}
+
+
+func _press(button: String) -> void:
+	for down in [true, false]:
+		var e := InputEventJoypadButton.new()
+		e.button_index = PAD[button]
+		e.pressed = down
+		e.pressure = 1.0 if down else 0.0
+		Input.parse_input_event(e)
+		Input.flush_buffered_events()
+
+
+func _tap(button: String) -> void:
+	_press(button)
+	await _wait(0.1)
+
+
+func _held() -> Control:
+	var c := get_viewport().gui_get_focus_owner()
+	return c if c != null and c.is_visible_in_tree() else null
+
+
+func _name_of(c: Control) -> String:
+	if c == null:
+		return "nothing"
+	return "%s '%s'" % [c.name if not str(c.name).begins_with("@") else c.get_class(), str(c.get("text")).left(24) if c.get("text") != null else ""]
+
+
+## Every control in `root` the focus can rest on, those a container keeps to itself too (a number box's field).
+func _stops(root: Node, out: Array = []) -> Array:
+	if root is Control:
+		var c := root as Control
+		if not c.visible:
+			return out
+		if c.focus_mode == Control.FOCUS_ALL and c.is_visible_in_tree():
+			out.append(c)
+	for kid in root.get_children(true):
+		if not kid is Window:
+			_stops(kid, out)
+	return out
+
+
+## Walk with the d-pad from what is focused. Returns [stops never reached, boxes up and down never leave].
+func _walk(stops: Array) -> Array:
+	var from := _held()
+	var seen: Array = [from] if stops.has(from) else []
+	var stuck: Array = []
+	var next := 0
+	while next < seen.size():
+		var at: Control = seen[next]
+		next += 1
+		var left := false
+		for way in (["up", "down"] if at is TabContainer or at is TabBar else ["up", "down", "left", "right"]):      # (left and right on the tabs open another tab)
+			at.grab_focus()
+			var tries := 1 if at is Range else 60          # (a list moves its own mark first; a slider's left and right are its value)
+			while _held() == at and tries > 0:
+				_press(way)
+				tries -= 1
+			var to := _held()
+			if to != null and to != at:
+				left = left or way in ["up", "down"] or stops.size() < 2
+				if stops.has(to) and not seen.has(to):
+					seen.append(to)
+		if not left and stops.size() > 1:
+			stuck.append(_name_of(at))
+	var missed: Array = stops.filter(func(c): return not seen.has(c)).map(func(c): return _name_of(c))
+	if seen.size() > 0:
+		seen[0].grab_focus()
+	return [missed, stuck]
+
+
+func _hold(c: Control) -> void:
+	c.grab_focus()
+	await _wait(0.05)
+
+
+func _pad() -> void:
+	var main: Node = get_tree().current_scene
+	var desk = main.start_menu
+	if "--title-break=focus" in OS.get_cmdline_user_args():
+		desk.set("gives_back", false)
+	for quit in desk.find_children("*", "Button", true, false) + main.options_panel.find_children("*", "Button", true, false):
+		if quit.text in ["Quit", "Shut down Open City"]:      # (a press that lands on one is a finding, not the end of this run)
+			for link in quit.pressed.get_connections():
+				quit.pressed.disconnect(link.callable)
+	# P1: the desktop, with one task on the bar.
+	var first := _held()
+	desk.open_app("game")
+	desk.minimize("game")
+	desk.shortcuts.game.grab_focus()
+	await _wait(0.2)
+	var bad: Array = _walk(desk.shortcuts.values() + desk.tasks.values())
+	_say(first == desk.shortcuts.game and bad[0].is_empty() and bad[1].is_empty(), "P1 starts on %s; the d-pad reaches the %d shortcuts and the task (not reached: %s)" % [_name_of(first), desk.shortcuts.size(), bad[0] + bad[1]])
+	desk.open_app("game")
+	desk.close_app("game")
+	# P2, P3, P4: each window by its shortcut.
+	var outside: Array = []
+	var missed: Array = []
+	var lost: Array = []
+	for id in desk.shortcuts:
+		var win: Control = desk.windows[id]
+		await _hold(desk.shortcuts[id])
+		await _tap("a")
+		if desk.active != id or _held() == null or not win.is_ancestor_of(_held()):
+			outside.append("%s: on %s" % [id, _name_of(_held())])
+		var stops := _stops(win)
+		if not stops.is_empty() and _held() != null and win.is_ancestor_of(_held()):
+			bad = _walk(stops)
+			for what in bad[0]:
+				missed.append("%s: %s not reached" % [id, what])
+			for what in bad[1]:
+				missed.append("%s: %s not left" % [id, what])
+		print("TITLE pad %s: %d stops" % [id, stops.size()])
+		await _tap("b")
+		if desk.active != "" or desk.tasks.has(id) or _held() != desk.shortcuts[id]:
+			lost.append("%s: '%s' open, on %s" % [id, desk.active, _name_of(_held())])
+			if desk.active != "":
+				desk.close_app(desk.active)
+	_say(outside.is_empty(), "P2 A opens each of the %d windows with the focus inside (not: %s)" % [desk.shortcuts.size(), outside])
+	# A field being typed in (a click does that) must let the d-pad out too.
+	desk.open_app("servers")
+	for field: LineEdit in [main.port_box.get_line_edit(), main.address]:
+		for way in ["up", "down"]:
+			field.grab_focus()
+			field.edit()
+			_press(way)
+			if _held() == field or _held() == null:
+				missed.append("servers: %s being typed in is not left %s" % [_name_of(field), way])
+	desk.close_app("servers")
+	_say(missed.is_empty(), "P3 the d-pad reaches every button and leaves every box (not: %s)" % [missed])
+	# The radio's list of stations: B closes the list, then the window.
+	desk.shortcuts.radio.grab_focus()
+	await _tap("a")
+	var pick: OptionButton = desk.windows.radio.find_children("*", "OptionButton", true, false)[0]
+	pick.grab_focus()
+	var station := pick.selected
+	await _tap("a")
+	await _tap("down")
+	await _tap("a")
+	var chosen: bool = pick.selected != station and not pick.get_popup().visible and _held() == pick
+	await _tap("a")
+	var up: bool = pick.get_popup().visible
+	await _tap("b")
+	_say(chosen and up and not pick.get_popup().visible and desk.active == "radio" and _held() == pick, "P3 the radio's list opens, picks (%s) and closes by B with its window left open ('%s'), the focus on %s" % [chosen, desk.active, _name_of(_held())])
+	if desk.active != "":
+		desk.close_app(desk.active)
+	# P4: a window opened from another one's button.
+	for pair in [["Multiplayer", "servers"], ["Mod Manager", "mods"]]:
+		desk.open_app("game")
+		var opener: Button = null
+		for b in desk.windows.game.find_children("*", "Button", true, false):
+			if b.text == pair[0]:
+				opener = b
+		await _hold(opener)
+		await _tap("a")
+		var was: String = desk.active
+		await _tap("b")
+		if was != pair[1] or _held() != opener:
+			lost.append("%s by '%s': on %s" % [was, pair[0], _name_of(_held())])
+		for id in desk.tasks.keys():
+			desk.close_app(id)
+	_say(lost.is_empty(), "P4 B closes each window and the focus is back on what opened it (not: %s)" % [lost])
+	# P5: Options, every tab, and How to play.
+	desk.open_app("game")
+	var options: Control = main.options_panel
+	var options_button: Button = desk.windows.game.find_child("OptionsButton", true, false)
+	await _hold(options_button)
+	await _tap("a")
+	var inside: bool = options.visible and _held() != null and options.is_ancestor_of(_held())
+	missed = []
+	for tab in options.tabs.get_tab_count():
+		var stops := _stops(options)
+		print("TITLE pad options %s: %d stops" % [options.tabs.get_tab_title(options.tabs.current_tab), stops.size()])
+		if _held() == null or not options.is_ancestor_of(_held()):
+			missed.append("tab %d: on %s" % [tab, _name_of(_held())])
+			break
+		bad = _walk(stops)
+		missed.append_array((bad[0] + bad[1]).map(func(w): return "%s: %s" % [options.tabs.get_tab_title(options.tabs.current_tab), w]))
+		await _tap("rb")
+	await _tap("b")
+	_say(inside and missed.is_empty() and not options.visible and desk.active == "game" and _held() == options_button, "P5 Options opens focused (%s), the d-pad reaches all of it (not: %s), B closes it onto %s" % [inside, missed, _name_of(_held())])
+	if options.visible:
+		options.closed.call()
+	var how: Button = desk.windows.game.find_child("HowToButton", true, false)
+	var card: Array = []
+	for close in ["b", "start", "a"]:
+		for way in ["down", "up"]:
+			if desk.active != "game":
+				desk.open_app("game")
+			await _hold(how)
+			await _tap("a")
+			if not main.howto.visible_now():
+				card.append("not opened")
+			await _tap(way)
+			await _tap(close)
+			if main.howto.visible_now() or main.options_panel.visible or desk.active != "game" or _held() != how:
+				card.append("%s then %s: card %s, on %s" % [way, close, "up" if main.howto.visible_now() else "away", _name_of(_held())])
+			main.howto.hide_card()
+			main.options_panel.hide()
+	_say(card.is_empty(), "P5 How to play opens and closes by B, Start or A with the focus back on its button (not: %s)" % [card])
+	# P6: nothing focused, as after a mouse.
+	for id in desk.tasks.keys():
+		desk.close_app(id)
+	var nothing: Array = []
+	for id in ["", "game", "servers", "court"]:
+		for way in ["up", "down", "left", "right", "a"]:
+			if id != "":
+				desk.open_app(id)
+			get_viewport().gui_release_focus()
+			await _tap(way)
+			var root: Control = desk if id == "" else desk.windows[id]
+			if _held() == null or not root.is_ancestor_of(_held()) or desk.active != id:
+				nothing.append("%s, %s: on %s" % [id if id != "" else "desktop", way, _name_of(_held())])
+			if desk.active != "":
+				desk.close_app(desk.active)
+	desk.open_app("game")
+	await _hold(options_button)
+	await _tap("a")
+	get_viewport().gui_release_focus()
+	await _tap("down")
+	if _held() == null or not options.is_ancestor_of(_held()):
+		nothing.append("options: on %s" % _name_of(_held()))
+	options.closed.call()
+	for id in desk.tasks.keys():
+		desk.open_app(id)
+		desk.close_app(id)
+	_say(nothing.is_empty(), "P6 with nothing focused the first press focuses something (not: %s)" % [nothing])
+	# P7: from the desktop into the game.
+	desk.shortcuts.game.grab_focus()
+	await _tap("a")
+	var early: bool = main.in_game
+	await _tap("a")
+	await _wait(4.0)
+	_say(not early and main.in_game and Net.solo and main.local_player() != null, "P7 A on the shortcut, then A on Single player: in the game (%s), alone (%s)" % [main.in_game, Net.solo])
+
+
+## Q3, the guest: from the desktop to another copy's game by the pad alone, the address already in its box.
+## This copy starts the host itself (headless, the same port), and it leaves when its guest has.
+## `--title-break=address`: the address box is empty: must FAIL.
+func _pad_join() -> void:
+	var main: Node = get_tree().current_scene
+	var desk = main.start_menu
+	var args := ["--headless", "--path", ProjectSettings.globalize_path("res://"), "--", "--host", "--host-until-alone", "--port=%d" % main._port()]
+	var host := OS.create_process(OS.get_executable_path(), args)
+	if "--title-break=address" in OS.get_cmdline_user_args():
+		main.address.text = ""
+	await _tap("a")
+	var steps: Array = []
+	for want in ["Multiplayer", "Join a game"]:
+		for i in range(12):
+			if _held() != null and str(_held().get("text")) == want:
+				break
+			await _tap("down")
+		steps.append(_name_of(_held()))
+		if want == "Multiplayer":
+			await _tap("a")
+	var ready_to: bool = desk.active == "servers" and str(steps[1]).contains("Join a game")
+	var waited := 0.0
+	while ready_to and not main.in_game and waited < 150.0:      # (the host may still be loading: press again, as a player would)
+		_press("a")
+		var t := 0.0
+		while not main.in_game and t < 6.0:
+			await _wait(0.2)
+			t += 0.2
+		waited += t
+	await _wait(3.0)
+	_say(ready_to and main.in_game and not multiplayer.is_server() and multiplayer.get_peers().has(1) and main.local_player() != null,
+		"the pad went by %s and joined the host at %s (in its game: %s, id %d, after %.0f s)" % [steps, main.address.text, main.in_game, multiplayer.get_unique_id(), waited])
+	if host > 0 and OS.is_process_running(host):
+		OS.kill(host)
 
 
 func _alone() -> void:

@@ -83255,6 +83255,43 @@ stopped car's doors and nothing happens. The same question is asked in five more
 
 **Not verified.** The host does the asking; a guest's own refusal is not in this check. Only the first aircraft in the data, the airliner, is asked for.
 
+## Iteration 950 (2026-12-23 15:36): the title screen and its menus work with a controller alone (card Q3)
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.876
+
+Card Q3 (old item 583): the title screen and its menus work with a controller alone. A player reported on 2026-12-17 that the main menu needed it.
+
+**What was wrong.** A new check, `--title=pad`, sends pad events only. On the code before this entry five of its nine verdicts failed:
+
+- AI Court Records opened with the focus left outside it, on the desktop.
+- B in the Server Browser opened by "Multiplayer", or the Mod Folder opened by "Mod Manager", went to the desktop's icon and not back to the button.
+- With How to play up, the d-pad moved the focus under the card, onto Quit among others, and A pressed what was there.
+- With nothing focused, no press of the pad did anything.
+- The fifth, Options, was the check's own mistake (left and right on the tabs open another tab). Corrected, Options passes with no change to it.
+
+The address and port boxes let the d-pad out already, also while being typed in. A guest could already join by the pad.
+
+**What changed.**
+
+- `core/title_desktop.gd`: B or Esc in a window opened from another window's button goes back to that window and that button (E). The mouse's Close is as it was. With nothing focused, the first d-pad press or A focuses the open window, or the Open City icon. A window with nothing to choose rests the focus on its Close button (E).
+- `core/howto.gd`: on the title, A puts the card away as B does (E), and the d-pad does not reach the buttons under it. In a game the card is as it was.
+
+**Verified** (headless, Mac).
+
+- `--title=pad`: 9 of 9 verdicts, having failed 5 before. It walks the d-pad over the 6 windows and the three tabs of Options (21, 25 and 267 stops). With `--title-break=focus` it fails.
+- `--title=padjoin`: a guest goes Multiplayer, Join a game by the pad and is in the host's game. With `--title-break=address` it fails. It passed on the old code too, so it guards and mends nothing.
+- `desktop`, `solo`, `titlekept`, `titlerefused`, `orbit`, `options`, `fit`, `howto` (host and guest) and `padmap` pass. The load check: `LOAD fixed=311`, no `ERROR`, exit 0.
+
+**padplay is unsteady, before and after.** It passed 1 run of 4 with this change and 0 of 3 with the old title files. The same verdicts fail in both: the sedan or the helicopter asked of the spawn menu is not there. The likely cause, not proved, is the game's "No room for it there", since the player starts at a random spot near the spawn. It is left as it is.
+
+**Checks.** Two new ones in `tools/sweep.json`, `titlepad` and `titlepad_join`. None loosened.
+
+**Not verified.** On a screen, on Windows, and with a real controller: how the focus looks on the Close button, and the stick in place of the d-pad. Typing an address with a pad is not in this card.
+
+**Backlog.** padplay's spawn step: put the player on a known open spot first.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

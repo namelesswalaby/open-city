@@ -3,7 +3,7 @@ extends CanvasLayer
 ## fighting, the toybox, more), shown the first time a player spawns in a game on this
 ## machine (single player, host or guest alike), and again from the title screen's
 ## "How to play" and the options menu's. Esc or Start puts it away (on the title, a click
-## or B too); F1 puts it away and shows every control (core/help_view.gd).
+## A or B too, and the buttons under it get nothing while it is up); F1 puts it away and shows every control (core/help_view.gd).
 ##
 ## The card is data: the "howto" part of a controls file (mods/base/controls/howto.json,
 ## core/controls.gd reads it):
@@ -143,9 +143,11 @@ func _input(event: InputEvent) -> void:
 			_scroll.scroll_vertical += step * 60
 			get_viewport().set_input_as_handled()
 			return
-	if event.is_action_pressed("pause") or (on_title and (event.is_action_pressed("ui_cancel") or (event is InputEventMouseButton and event.pressed))):
+	if event.is_action_pressed("pause") or (on_title and (event.is_action_pressed("ui_cancel") or event.is_action_pressed("ui_accept") or (event is InputEventMouseButton and event.pressed))):
 		hide_card()
 		get_viewport().set_input_as_handled()
+	elif on_title and ["ui_up", "ui_down", "ui_left", "ui_right", "ui_focus_next", "ui_focus_prev"].any(func(action): return event.is_action(action)):
+		get_viewport().set_input_as_handled()      # (a pad moved the focus under the card, onto Quit)
 
 
 func _device() -> String:

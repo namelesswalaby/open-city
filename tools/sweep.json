@@ -3,7 +3,8 @@
   "defaults": {"secs": 300, "weight": 1, "lane": "Mac"},
   "guards": {"_about": "item 812: the short hand list, a file glob to the checks a build that changes it runs, where what each check's tool names is not enough (tools/sweep.py, select). Each build runs the core set, the checks whose tools name the files it changed, and these; the whole list runs once a night.",
     "mods/base/street/sign.json": ["signs"], "mods/base/models/*sign.glb": ["signs"], "mods/base/models/*signs.glb": ["signs"], "art/*sign.py": ["signs"], "art/*signs.py": ["signs"],
-    "core/title*.gd": ["titlerefused", "titlekept", "orbit", "desktop"],
+    "core/title*.gd": ["titlerefused", "titlekept", "orbit", "desktop", "titlepad", "titlepad_join"],
+    "core/howto.gd": ["titlepad"],
     "tools/sweep.json": ["sweep_selftest", "sweepaudit_selftest", "sweep_order", "sweep_program", "sweep_match"]},
   "checks": [
     {"name": "load", "core": true, "args": ["--host", "--dump=8"], "pass": "^LOAD fixed=311 roaming=(6[6-9]|[78][0-9]) ", "count": 1, "fail": "ERROR|Parse Error", "exit0": true, "secs": 120, "break": ["--rule=base:pedestrians=0"]},
@@ -13,6 +14,8 @@
     {"name": "titlekept", "args": ["--host", "--world-folder=title688", "--title=kept"], "pass": "^TITLE: PASS", "exit0": true, "secs": 120, "break": ["--title-break=kept"]},
     {"name": "orbit", "args": ["--title=orbit", "--map=base:region"], "pass": "^TITLE: PASS", "exit0": true, "secs": 120, "break": ["--title-break=orbit"]},
     {"name": "desktop", "args": ["--title=desktop"], "pass": "^TITLE: PASS", "exit0": true, "secs": 120, "break": ["--title-break=dial"]},
+    {"name": "titlepad", "args": ["--title=pad"], "pass": "^TITLE: PASS", "exit0": true, "secs": 240, "break": ["--title-break=focus"]},
+    {"name": "titlepad_join", "args": ["--title=padjoin"], "pass": "^TITLE: PASS", "exit0": true, "secs": 240, "weight": 2, "break": ["--title-break=address"]},
     {"name": "twocopy", "cmd": ["pwsh", "-NoProfile", "-File", "tools/test.ps1", "-Godot", "{godot}", "-Port", "{port}"], "pass": "^RESULT: PASS", "secs": 420, "weight": 2, "alone": true, "break": [["-HostArgs", "--car-sound-break=default"]]},
 
     {"name": "flight", "godot": ["--fixed-fps", "60"], "args": ["--host", "--flight"], "pass": "^FLIGHT: PASS", "break": ["--rule=base:vehicle_power=0.2", "--keep-perimeter"]},

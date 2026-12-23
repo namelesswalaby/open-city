@@ -9,6 +9,8 @@ var shortcuts := {}
 var windows := {}
 var tasks := {}
 var active := ""
+var gives_back := true            # false: a closed window gives the focus to nothing (tools/title.gd --title-break=focus)
+var _openers := {}                # window -> [the window, the button] it was opened from; B goes back there
 var area := Control.new()
 var column := VBoxContainer.new()
 var bar := PanelContainer.new()
@@ -548,6 +550,11 @@ func _launch(id: String) -> void:
 func open_app(id: String) -> void:
 	if not windows.has(id):
 		return
+	_openers.erase(id)
+	if active != "" and active != id:
+		var from := get_viewport().gui_get_focus_owner()
+		if from != null and windows[active].is_ancestor_of(from):
+			_openers[id] = [active, from]
 	if active != "":
 		windows[active].hide()
 	if not tasks.has(id):
@@ -572,6 +579,11 @@ func open_app(id: String) -> void:
 	var win: Control = windows[id]
 	win.show()
 	Ui.fit(win)
+	_focus_in(id)
+
+
+func _focus_in(id: String) -> void:
+	var win: Control = windows[id]
 	if id == "game":
 		win.find_child("SoloButton", true, false).grab_focus()
 	else:
@@ -579,13 +591,18 @@ func open_app(id: String) -> void:
 			if child.focus_mode == FOCUS_ALL:
 				child.grab_focus()
 				return
+		# Nothing to choose in it (the court's table): a pad rests on the title bar's Close.
+		var shut: Button = win.find_child("Close", true, false)
+		shut.focus_mode = FOCUS_ALL
+		shut.grab_focus()
 
 
 func minimize(id: String) -> void:
 	windows[id].hide()
 	tasks[id].set_pressed_no_signal(false)
 	active = ""
-	shortcuts[id].grab_focus()
+	if gives_back:
+		shortcuts[id].grab_focus()
 
 
 func close_app(id: String) -> void:
@@ -597,6 +614,25 @@ func close_app(id: String) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not main.in_game and active != "" and event.is_action_pressed("ui_cancel"):
+	if main.in_game:
+		return
+	if active != "" and event.is_action_pressed("ui_cancel"):
+		var opener: Array = _openers.get(active, [])
 		close_app(active)
+		if gives_back and not opener.is_empty() and tasks.has(opener[0]):
+			open_app(opener[0])
+			opener[1].grab_focus()
 		get_viewport().set_input_as_handled()
+	elif get_viewport().gui_get_focus_owner() == null and _moves(event):
+		# (after a mouse nothing may hold the focus, and then Godot has nowhere to move it from)
+		if main.options_panel.visible:
+			main._focus_first(main.options_panel)
+		elif active != "":
+			_focus_in(active)
+		elif shortcuts.has("game"):
+			shortcuts.game.grab_focus()
+		get_viewport().set_input_as_handled()
+
+
+func _moves(event: InputEvent) -> bool:
+	return ["ui_up", "ui_down", "ui_left", "ui_right", "ui_accept"].any(func(action): return event.is_action_pressed(action))
