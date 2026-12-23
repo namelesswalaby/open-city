@@ -80,23 +80,7 @@ func run(m: Node) -> void:
 	for rule in ["base:pedestrians", "base:traffic", "base:police"]:
 		Rules.set_value(rule, 0)
 	Rules.set_value("base:fall_harm", false)
-	for e in city.map.get("earthworks", []):
-		if str(e.get("name", "")).begins_with(NAME) and str(e["levels"][0]["how"]) == "cut" and float(e["levels"][0]["y"]) < 0.0:
-			var pts := PackedVector2Array()
-			for p in e["levels"][0]["line"]:
-				pts.append(Vector2(float(p[0]), float(p[1])))
-			var box := Rect2(pts[0], Vector2.ZERO)
-			for p in pts:
-				box = box.expand(p)
-			cuts.append({"name": str(e["name"]), "face": float(e["face"]), "line": pts, "box": box})
-	for c in city.map.get("cells", []):
-		if CLOSED in str(c.get("block", "")):
-			var turn := int(c.get("turn", 0))
-			var corner: Vector2 = [Vector2(-50, -50), Vector2(50, -50), Vector2(50, 50), Vector2(-50, 50)][turn]
-			closed.append([Vector2(float(c["at"][0]), float(c["at"][1])) * float(city.cell_size) + corner, [Vector2(1, 0), Vector2(0, 1), Vector2(-1, 0), Vector2(0, -1)][turn]])
-		if WALLS_MID in str(c.get("block", "")):
-			walls.append(Vector2(float(c["at"][0]), float(c["at"][1])) * float(city.cell_size))
-	_read_middle()
+	read_map(main)
 	if cuts.is_empty() or mid.size() < 20:
 		_say(false, "A0 the map has the arm's cut and the ring's middle line in it (map %s: %d cuts, %d places)" % [main.map_id, cuts.size(), mid.size()])
 		_end()
@@ -122,6 +106,29 @@ func run(m: Node) -> void:
 		await _walk_up()
 		await _roads()
 	_end()
+
+
+## What the map has of the arm: its cuts, its closed roads, the squares of its walls, and its middle line (tools/oxgate_arm_guest.gd reads it too).
+func read_map(m: Node) -> void:
+	main = m
+	city = main.city
+	for e in city.map.get("earthworks", []):
+		if str(e.get("name", "")).begins_with(NAME) and str(e["levels"][0]["how"]) == "cut" and float(e["levels"][0]["y"]) < 0.0:
+			var pts := PackedVector2Array()
+			for p in e["levels"][0]["line"]:
+				pts.append(Vector2(float(p[0]), float(p[1])))
+			var box := Rect2(pts[0], Vector2.ZERO)
+			for p in pts:
+				box = box.expand(p)
+			cuts.append({"name": str(e["name"]), "face": float(e["face"]), "line": pts, "box": box})
+	for c in city.map.get("cells", []):
+		if CLOSED in str(c.get("block", "")):
+			var turn := int(c.get("turn", 0))
+			var corner: Vector2 = [Vector2(-50, -50), Vector2(50, -50), Vector2(50, 50), Vector2(-50, 50)][turn]
+			closed.append([Vector2(float(c["at"][0]), float(c["at"][1])) * float(city.cell_size) + corner, [Vector2(1, 0), Vector2(0, 1), Vector2(-1, 0), Vector2(0, -1)][turn]])
+		if WALLS_MID in str(c.get("block", "")):
+			walls.append(Vector2(float(c["at"][0]), float(c["at"][1])) * float(city.cell_size))
+	_read_middle()
 
 
 ## The ring's middle line as far as the arm is dug: its places from the lake up while they lie inside one of the cuts.
