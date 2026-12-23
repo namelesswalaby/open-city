@@ -8,9 +8,12 @@ extends Node
 ## (middle at least 3.7 m) from them. Then it stands the host's player there and drives the real
 ## request (main.request_spawn): a helicopter boxed in and a Borg at the player's feet are each
 ## refused with one line to the asker, nothing made and nothing moved; a Borg in the open is made,
-## once, with no line, and stays put through a refusal after it. Ends with SPAWNSPOT: PASS or FAIL.
+## once, with no line, and stays put through a refusal after it. Clear ground is never refused for
+## its shape: on a 10-degree hill, 0.6 m over the open slab and 6 m up in the air a car is given a spot.
+## Ends with SPAWNSPOT: PASS or FAIL.
 ## Faults, each must FAIL: --spawn-unclear (a spot is always returned, the old behaviour),
 ## --spawn-break=quiet (refused in silence), --spawn-break=anyway (told, then made all the same),
+## --spawn-break=level (only level ground at the aimed height will do, as items 716 to 0.1.849 had it),
 ## --spawn-break=short (an aircraft's step falls 3 m short, its rotor back in the wall; item 716 run 3:
 ## the wall was compared in its local z with the world's z, so a rotor in the wall passed).
 
@@ -103,6 +106,26 @@ func run(m: Node) -> void:
 	var off := Transform3D(Basis(Vector3.UP, 0.0), player + Vector3(0, 1, -8.0))
 	b = Vehicle.find_spot(space, borg, off, player, 12.0, fault)
 	_ok(b is Transform3D and Vector2((b as Transform3D).origin.x - player.x, (b as Transform3D).origin.z - player.z).length() >= 3.7, "Borg aimed 8 m off keeps 3.7 m from the player")
+
+	# Clear of every wall and of the asker, only the ground is not level at the aimed height: still a spot.
+	var hill := StaticBody3D.new()
+	var hill_shape := CollisionShape3D.new()
+	var hill_box := BoxShape3D.new()
+	hill_box.size = Vector3(60, 1, 60)
+	hill_shape.shape = hill_box
+	hill.add_child(hill_shape)
+	add_child(hill)
+	hill.global_transform = Transform3D(Basis(Vector3.RIGHT, deg_to_rad(10.0)), o + Vector3(200, 0, 0))
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	var up := Vector3(0, 0.5 / cos(deg_to_rad(10.0)), 0)                # from the hill's middle to its top
+	b = Vehicle.find_spot(space, borg, Transform3D(Basis(), hill.global_position + up + Vector3.UP), hill.global_position + Vector3(0, -2.5, 14), 12.0, fault)
+	_ok(b is Transform3D, "a Borg on a 10-degree hill, nothing near it, is given a spot (%s)" % str(b))
+	var sedan: Dictionary = Mods.defs["base:sedan"]
+	for high in [0.6, 6.0]:
+		var ask := Transform3D(Basis(), o + Vector3(22, high, 22))
+		b = Vehicle.find_spot(space, sedan, ask, player, 12.0, fault)
+		_ok(b is Transform3D and (b as Transform3D).origin.distance_to(ask.origin) < 0.01, "a sedan asked for %.1f m over open ground is put there (%s)" % [high, str(b)])
 
 	# The real request. The host's player stands on the slab; a block runs from the wall back to them.
 	var me := main.players.get_node_or_null(str(multiplayer.get_unique_id())) as Node3D
