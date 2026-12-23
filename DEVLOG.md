@@ -82655,6 +82655,43 @@ The first "before" run in the country, 7.6 ms, was meant to read its files cold 
 
 **Not verified.** No game file changed, so no load check was run.
 
+## Iteration 927 (2026-12-23 12:08): Standing still after an update no longer stops the game while it reads model files
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.860
+
+**What a player sees.** While you stand still the game keeps the city near you on disk, a piece a frame. On the first start after an update it first checks what it has kept, and that means reading model files. It read them in the middle of a frame: with files not read lately, one frame stopped for 29 to 118 ms. Now the thread that already reads them for driving (Iteration 921) reads these too, and the bake comes back to the same square until they are here. No player's kept city goes stale from this: `core/baked.gd` has not changed.
+
+**What changed.**
+- `core/bake_ahead.gd`: at each of its three stages the idle bake asks for a square's files before it needs the stamp. The squares being built for a player come first: while one of those waits for files, the bake asks for nothing. A file the other thread fails to give back twice is read here in slices, as before.
+- `tools/ahead.gd`: ST8 in `--ahead-stamp`, the idle bake at each stage and once with the other thread's answers lost. ST6 now says its own verdict. **`AHEAD` no longer passes when it judged nothing**: it printed `PASS (0 verdicts)` after a script error. Stricter; nothing was loosened. The sweep's `ahead_stamp` has 420 s in place of 300.
+
+**Before and after**, the same Mac, a player standing in the city for 12 s with every stamp to be worked out, model files put out of the machine's memory before each start, two runs each. The most time reading files took of one frame:
+
+| the bake's stage | before | after |
+|---|---|---|
+| busy squares | 43.8 and 77.0 ms | none |
+| every square's stamp | 29.2 and 94.2 ms | none |
+| rings round the player | 0.5 and 117.9 ms | none |
+
+It gets through as much: 404 and 406 stamps against 422 and 379 at the first stage, 681 and 669 against 698 and 609 at the second.
+
+**Verified.**
+- Load check: `LOAD fixed=311 roaming=77`, no errors, exit 0.
+- `ahead_stamp`: `AHEAD: PASS (15 verdicts)`, exit 0. PASS: `baketitle`, `keptback`, `keptback_stale`, `kept`, `stepcost` (the idle bake's slowest piece 8.3 ms).
+- ST8 on the code before this fails at every stage (79, 80 and 10 files read on the main thread; none now). `--stamp-only=ST8` with `--stamp-fault=main` fails, and with `--bake-fault=skip` (a square whose files had to be asked for is passed over) fails.
+- A reader who did not write it found no way for it to stick on a square, skip one or do one twice, and seven weak places. The worst: the bake's requests could have kept the loader reading files on the main thread after a player drove off. That and four in the check and its papers are mended. Two are below.
+
+**Not verified.** Windows, a machine with few threads, a window. A guest: it runs the same code and none was run. The case the reader found, driving off with a request out, was mended from reading and has no check of its own. Two of the reader's findings are left, both older than this: the middle level reads model files on the main thread (`core/middle.gd`), and a busy square half built is let go at each refresh of the city.
+
+**Falls short.** **An older fault, found here and not mended:** a square whose next piece has lately taken longer than a frame's 12 ms is held half built for as long as the player stands still, and the bake does nothing more until they move. It held at (7, -6) in the code before this as well. ST8 names it when it meets it and does not fail for it. Also older: a busy square half built is let go at each refresh of the city, and after three times it is left to the rings.
+
+**Backlog**, after this:
+- Windows: load check and `ahead_stamp` on this build, owed by the PC.
+- The idle bake held for ever by one long piece, above.
+- The middle level reads the model files of a tile's 16 squares on the main thread (`core/middle.gd`), only where a tool has made tiles.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

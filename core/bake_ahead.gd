@@ -37,6 +37,7 @@ var mine := Vector2i.MAX        # a square this node has begun to build (Vector2
 var fault_title := false
 var fault_index := false        # --stepcost-break=index: the index written in play when the stamps are done, as before item 464 (tools/step_cost.gd must FAIL)
 var fault_near := false         # --bake-fault=near: in play the idle bake walks to the map's edge and reads each file it wrote back whole, as before item 442 (tools/bake.gd's T4 must FAIL)
+var fault_skip := "--bake-fault=skip" in OS.get_cmdline_user_args()     # a square whose files had to be asked for is passed over (tools/ahead.gd's ST8 must FAIL)
 var _again: Dictionary = {}     # a dear square let go half built -> how many times it was put back on the list
 var idle_list: Array = []       # the squares the idle bake baked, in order (tools/bake.gd's title check)
 var label: Label = null
@@ -99,8 +100,9 @@ func title_step(usec: int) -> bool:
 						Baked.write_index(city)
 					stage = "idle"
 					return false
-				if main.in_game and not Baked.warm(city, every[at], 6000):
-					return true               # (item 490: its model files are hashed a chunk a frame)
+				if main.in_game and not _stamp_ready(every[at]):
+					at += 1 if fault_skip else 0
+					return true               # (its model files are being hashed on the other thread)
 				Baked.expected(city, every[at])
 				stats["stamped"] += 1
 				at += 1
@@ -148,13 +150,19 @@ func _dear_stale(k: Vector2i) -> bool:
 	var cell = city.cell_at(k)
 	if cell == null:
 		return false
-	if cell["root"] != null or cell.has("building") or cell.has("waking"):
+	if _loaders(k):
 		stats["dear_loader"] += 1            # (the loader is building or has built it: it keeps it itself)
 		return false
 	if _fresh(k):
 		stats["dear_fresh"] += 1
 		return false
 	return not fault_title
+
+
+## Has the loader built square k, or is it building it?
+func _loaders(k: Vector2i) -> bool:
+	var cell = city.cell_at(k)
+	return cell == null or cell["root"] != null or cell.has("building") or cell.has("waking")
 
 
 ## How many rings of squares round the first player the idle bake works in play (0: no limit).
@@ -171,6 +179,38 @@ func _fresh(k: Vector2i) -> bool:
 		done[k] = true
 		return true
 	return false
+
+
+## In play: can square k's stamp be had without reading a model file on the main thread? If not, its
+## files are asked of the thread that hashes them for the loader (core/baked.gd, stamp_ask), and the
+## bake comes back to the same square until they are here: nobody waits for it. Files the thread did
+## not give back are asked for once more, and then hashed here a slice a frame (Baked.warm).
+var _files_for := Vector2i.MAX
+var _files: Array = []
+var _asked := 0
+func _stamp_ready(k: Vector2i) -> bool:
+	if Baked.fault_hash == "main":
+		return true                           # (--stamp-fault=main: read whole on the main thread, as before)
+	if _files_for != k:
+		_files_for = k
+		_files = []
+		_asked = 0
+	if not Baked.hash_ready(_files):
+		return false
+	# (The loader's squares first: while one of its own waits for files, or the thread is behind on
+	# them, nothing is asked. Its squares wait for all that is out before they trust the thread again.)
+	if not city._stamp_out.is_empty() or city._stamp_behind and not Baked.hash_idle():
+		return false
+	if _asked < 2:
+		_files = Baked.stamp_ask(city, k)     # (nothing missing: the stamp is worked out, and nothing is asked)
+		_asked += 1
+		if not _files.is_empty():
+			stats["stamp_waits"] = int(stats.get("stamp_waits", 0)) + 1
+			return false
+	elif not Baked.warm(city, k, 6000):
+		return false
+	_files_for = Vector2i.MAX
+	return true
 
 
 ## The next piece of the square this node is building; once it is whole, its file is checked
@@ -295,9 +335,14 @@ func idle(left: int) -> bool:
 		# What the title left: its dear squares first, then its stamps; a piece a frame.
 		if stage == "dear" and mine == Vector2i.MAX and at < dear.size():
 			var k: Vector2i = dear[at]
-			at += 1
 			var c: Vector2i = city.cell_of(shells[0][0])
-			if _rings() > 0 and maxi(absi(k.x - c.x), absi(k.y - c.y)) > _rings():
+			var far: bool = _rings() > 0 and maxi(absi(k.x - c.x), absi(k.y - c.y)) > _rings()
+			var ready: bool = far or _loaders(k) or _stamp_ready(k)
+			if ready or fault_skip:
+				at += 1
+			if not ready:
+				did = "asked %s" % k          # (its files are being hashed on the other thread: this square again next frame)
+			elif far:
 				stats["dear_far"] = int(stats.get("dear_far", 0)) + 1   # (item 442: far off, left to the loader, which keeps it as it builds it when somebody comes)
 				did = "dear far %s" % k
 			elif _dear_stale(k):              # (one the loader has, or is building, is left to it)
@@ -322,10 +367,20 @@ func idle(left: int) -> bool:
 		_build_piece()
 		did = "piece %s" % k
 	else:
+		var at_was := _ring_at
+		var was := [_ring, _ring_i]
 		var k = _next_ring(shells)
 		if k == null:
 			return false
-		if _fresh(k):
+		if not _stamp_ready(k):
+			if _ring_at == at_was:
+				_ring = was[0]
+				_ring_i = was[1]
+			else:
+				_ring = 0
+				_ring_i = 0
+			did = "asked %s" % k              # (its files are being hashed on the other thread: this square again next frame)
+		elif _fresh(k):
 			stats["idle_fresh"] += 1
 			did = "checked %s" % k
 		else:
