@@ -35,6 +35,20 @@ MENDED = {
     "oxgate_grain_elevator_painted": 0.35,
     "kit_dormitory_painted": 0.02,
     "kit_dormitory_painted_b": 0.02,
+    "kit_shopfront_wide_painted": 0.02,
+    "kit_shopfront_wide_painted_glass": 0.02,
+    "kit_shopfront_wide_20_painted": 0.02,
+    "kit_shopfront_wide_20_painted_glass": 0.02,
+    "kit_shopfront_wide_25_painted": 0.02,
+    "kit_shopfront_wide_25_painted_glass": 0.02,
+    "kit_shopfront_narrow_painted": 0.02,
+    "kit_shopfront_narrow_painted_glass": 0.02,
+    "kit_shopfront_narrow_20_painted": 0.02,
+    "kit_shopfront_narrow_20_painted_glass": 0.02,
+    "kit_shopfront_narrow_25_painted": 0.02,
+    "kit_shopfront_narrow_25_painted_glass": 0.02,
+    "kit_shopfront_narrow_f_painted": 0.02,
+    "kit_shopfront_narrow_f_painted_glass": 0.02,
 }
 
 
