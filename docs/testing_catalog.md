@@ -590,7 +590,7 @@ Landed after that list (item 825, run 2), one line each:
 - `tools/clear_generated.sh`: clears Godot's untracked `.uid` and `.import` files that would stop a slot's rebase; sweep check `cleargen`.
 - `tools/cops_panic.gd`: cops can panic when a partner is maimed in front of them; sweep check `cops_panic` (`--copspanic`).
 - `tools/regard.gd`: a passer-by within a few metres turns the head to the player and holds it by nerve; sweep check `regard` (`--regard`).
-- `tools/spawn_spot.gd`: a spawned aircraft or long vehicle lands clear of walls and of the player; sweep check `spawn_spot` (`--spawn-spot`).
+- `tools/spawn_spot.gd`: a spawned aircraft or long vehicle lands clear of walls and of the player, and no car is let down on a rail, a post, a person or another car's roof; sweep check `spawn_spot` (`--spawn-spot`).
 - `tools/bullet_marks.gd`: a shot at the ground leaves one mark, the oldest going first past the file's "most"; sweep check `bulletmarks` (`--bulletmarks`).
 - `tools/far_closed.gd`: a far car fades out before a closed stretch of motorway and back in after it, never vanishing in sight; sweep check `farclosed` (`--farclosed`).
 - `tools/forest_plant.gd`, `tools/forest_plant.tscn`: a near tile of the edge forest is planted within 25 ms and each trunk is solid (`--plant-break` must FAIL).

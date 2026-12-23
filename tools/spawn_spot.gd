@@ -10,12 +10,15 @@ extends Node
 ## refused with one line to the asker, nothing made and nothing moved; a Borg in the open is made,
 ## once, with no line, and stays put through a refusal after it. Clear ground is never refused for
 ## its shape: on a 10-degree hill, 0.6 m over the open slab and 6 m up in the air a car is given a spot.
-## But none is let fall on a rail, a person or a car.
+## But none is let fall on a rail, a person or a car, nor set down on a car's roof, nor dropped on a
+## post that stands under its middle with no ground round it.
 ## Ends with SPAWNSPOT: PASS or FAIL.
 ## Faults, each must FAIL: --spawn-unclear (a spot is always returned, the old behaviour),
 ## --spawn-break=quiet (refused in silence), --spawn-break=anyway (told, then made all the same),
 ## --spawn-break=level (only level ground at the aimed height will do, as items 716 to 0.1.849 had it),
 ## --spawn-break=drop (what is under the car it lets fall is not looked at, as 1af96f5b1 had it),
+## --spawn-break=roof (another car's roof counts as level ground, as 0d53c71b8 had it),
+## --spawn-break=post (with no ground under the corners, the middle is not looked at, as 0d53c71b8 had it),
 ## --spawn-break=short (an aircraft's step falls 3 m short, its rotor back in the wall; item 716 run 3:
 ## the wall was compared in its local z with the world's z, so a rotor in the wall passed).
 
@@ -161,6 +164,47 @@ func run(m: Node) -> void:
 		await get_tree().physics_frame
 		b = Vehicle.find_spot(space, {}, ask, spot + Vector3(0, 0, 3.4), 12.0, fault)
 		_ok(b == null, "%s underneath: refused, not dropped on it (%s)" % [one[0], str(b)])
+
+	# Aimed at a car's roof (the menu asks 1 m over the point it hits): the roof is level and wide, and is
+	# not ground (Codex on 0d53c71b8). With room to step back, the car is put on the ground beside it.
+	for back in [3.4, 12.0]:
+		asked += 1
+		var spot := o + Vector3(-300.0 - 40.0 * asked, 0, 0)
+		_box(spot + Vector3(0, -0.5, 0), Vector3(30, 1, 30))
+		var other := RigidBody3D.new()
+		var shape := CollisionShape3D.new()
+		shape.shape = BoxShape3D.new()
+		shape.shape.size = Vector3(2.6, 1.5, 6.0)
+		other.add_child(shape)
+		other.freeze = true
+		other.position = spot + Vector3(0, 0.75, 0)
+		add_child(other)
+		await get_tree().physics_frame
+		await get_tree().physics_frame
+		b = Vehicle.find_spot(space, {}, Transform3D(Basis(), spot + Vector3(0, 2.5, 0)), spot + Vector3(0, 0, back), 12.0, fault)
+		if back < 5.0:
+			_ok(b == null, "aimed at a car's roof, no room beside it: refused, not set on the roof (%s)" % str(b))
+		else:
+			_ok(b is Transform3D and (b as Transform3D).origin.y < spot.y + 0.7 and (b as Transform3D).origin.z - spot.z > 3.0 + 2.1, "aimed at a car's roof, 12 m of room: put on the ground clear of it (%s)" % str((b as Transform3D).origin - spot if b is Transform3D else b))
+
+	# Over nothing at all but what stands under its middle: no corner finds it (Codex on 0d53c71b8).
+	for one: Array in [["a post", Vector3(0.4, 30, 0.4), StaticBody3D.new(), 1.0], ["a narrow wall, 40 m down", Vector3(0.3, 2, 3.0), StaticBody3D.new(), 41.0], ["a person", Vector3(0.6, 1.8, 0.6), CharacterBody3D.new(), 1.0]]:
+		asked += 1
+		var spot := o + Vector3(-300.0 - 40.0 * asked, 0, 0)
+		var ask := Transform3D(Basis(Vector3.UP, 0.6), spot)
+		b = Vehicle.find_spot(space, {}, ask, spot + Vector3(0, 0, 3.0), 12.0, fault)
+		_ok(b is Transform3D, "%s, over nothing: the same place with nothing there is given (%s)" % [one[0], str(b)])
+		var under: PhysicsBody3D = one[2]
+		var shape := CollisionShape3D.new()
+		shape.shape = BoxShape3D.new()
+		shape.shape.size = one[1]
+		under.add_child(shape)
+		under.position = spot - Vector3(0, float(one[3]) + one[1].y * 0.5, 0)
+		add_child(under)
+		await get_tree().physics_frame
+		await get_tree().physics_frame
+		b = Vehicle.find_spot(space, {}, ask, spot + Vector3(0, 0, 3.0), 12.0, fault)
+		_ok(b == null, "%s under the middle, no ground at the corners: refused (%s)" % [one[0], str(b)])
 
 	# The real request. The host's player stands on the slab; a block runs from the wall back to them.
 	var me := main.players.get_node_or_null(str(multiplayer.get_unique_id())) as Node3D

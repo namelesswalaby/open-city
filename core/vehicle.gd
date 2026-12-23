@@ -1950,7 +1950,8 @@ func _add_smoke(how: int = 3) -> CPUParticles3D:
 ## on its nose (a playtester's clip, 2026-12-07). The car's boxes (body and cabin, from its file)
 ## are tried where asked, then stepped back towards `toward` (the asker) half a metre at a time,
 ## up to `reach` metres. A place passes when the boxes touch nothing, the ground under all four
-## corners is level to half a metre and no higher than the point aimed at, and nothing stands
+## corners is level to half a metre and no higher than the point aimed at (and is ground, not another
+## car's roof), and nothing stands
 ## between the car and that ground. Returns the first that passes, set down just over the ground,
 ## or `xform` unchanged when none does (the old behaviour).
 static func clear_spot(space: PhysicsDirectSpaceState3D, def: Dictionary, xform: Transform3D, toward: Vector3, reach := 12.0, fault := false) -> Transform3D:
@@ -2020,7 +2021,7 @@ static func find_spot(space: PhysicsDirectSpaceState3D, def: Dictionary, xform: 
 		for c in [Vector3(-1, 0, -1), Vector3(1, 0, -1), Vector3(-1, 0, 1), Vector3(1, 0, 1)]:
 			var top: Vector3 = at + xform.basis * Vector3(c.x * body.x * 0.5, 0.3, c.z * body.z * 0.5)
 			var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(top, top + Vector3.DOWN * 4.3))
-			if hit.is_empty():
+			if hit.is_empty() or (_loose(hit["collider"]) and not OS.get_cmdline_user_args().has("--spawn-break=roof")):     # (a car's roof is level, and is not ground; made fault: it is)
 				high = INF
 				break
 			low = minf(low, hit["position"].y)
@@ -2042,11 +2043,16 @@ static func find_spot(space: PhysicsDirectSpaceState3D, def: Dictionary, xform: 
 	return clear
 
 
+## Not ground to set a vehicle down on: a person, a car, anything the physics moves about.
+static func _loose(what: Object) -> bool:
+	return what is CharacterBody3D or what is RigidBody3D
+
+
 ## Would a box of `size` (a vehicle's whole length and width, its sill `body_at` over `at`) come down on
 ## the ground and on nothing else? The ground is read under its four corners, however far down: one plane
 ## to a quarter of a metre and no steeper than 30 degrees, a person or a loose thing is not ground, and
 ## nothing stands more than 0.2 m out of it anywhere under the box, up to the sill (a rail, a parked car,
-## someone). Nothing at all below is clear too.
+## someone). Nothing at all below, under the middle as under the corners, is clear too.
 static func falls_clear(space: PhysicsDirectSpaceState3D, size: Vector3, body_at: float, at: Transform3D) -> bool:
 	var half := Vector2(size.x * 0.5, size.z * 0.5)
 	var ground: Array = []
@@ -2057,11 +2063,25 @@ static func falls_clear(space: PhysicsDirectSpaceState3D, size: Vector3, body_at
 		if hit.is_empty():
 			missed += 1
 			continue
-		if hit["collider"] is CharacterBody3D or hit["collider"] is RigidBody3D:
+		if _loose(hit["collider"]):
 			return false
 		ground.append(hit["position"])
+	if missed == 4:                                # no ground under any corner: still nothing under the middle (a post, a narrow wall, someone on one)
+		if OS.get_cmdline_user_args().has("--spawn-break=post"):     # made fault (tools/spawn_spot.gd)
+			return true
+		var shaft := ConvexPolygonShape3D.new()
+		var ends := PackedVector3Array()
+		for c in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
+			var top: Vector3 = at * Vector3(c.x * half.x, body_at + 0.05, c.y * half.y)
+			ends.append(top)
+			ends.append(top + Vector3.DOWN * 200.0)
+		shaft.points = ends
+		var below := PhysicsShapeQueryParameters3D.new()
+		below.shape = shaft
+		below.collision_mask = 0xFFFFFFFF
+		return space.intersect_shape(below, 1).is_empty()
 	if missed > 0:
-		return missed == 4                         # (over an edge it would fall off nose first)
+		return false                               # (over an edge it would fall off nose first)
 	if absf(ground[0].y + ground[3].y - ground[1].y - ground[2].y) > 0.5:
 		return false
 	var up: Vector3 = (ground[1] + ground[3] - ground[0] - ground[2]).cross(ground[2] + ground[3] - ground[0] - ground[1]).normalized()

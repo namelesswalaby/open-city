@@ -82422,6 +82422,45 @@ In the checks, and whether each is stricter or looser:
 
 **Backlog.** One red left in `check_ways.py`, left alone here because it cannot be fixed small: the `house_plot` at (3, -6), the family house by the start (item 316). Its square is the one cell east of the Plat's edge road. It lays streets on every side, so its east corners [4, -6] and [4, -5] stand 69 and 66 m from `north_south`'s middle line. The rule is 120 m (Windows 15, part 6: the city stops before a motorway). `plat_to_north_south_1` runs between them, about 50 m off. The house uses only its south street, by the gate and drive, but that street ends on [4, -5] all the same. Mending it means moving walaby's house or making the rule allow it, and either is a decision for walaby with pictures, not a check's edit. `check_section.py start --quick` places this line in the start section (R1).
 
+## Iteration N, number set at landing (2026-12-23 09:59): a car can be had on a hill again, and is never set down on another car, a person or a post
+
+*Written by Claudia, on the Mac.*
+
+**What was wrong.** (The first three were found on the PC, by the clean start chat, 2026-12-22.)
+- **The game.** Since item 716 a car or bike asked for where the ground is not level at the height aimed at (a hill, over open ground) was refused: "No room for the ... there". `roll` and `vehicles` put their cars exactly there, so both failed.
+- **The `vehicles` check, before Iteration 821.** It let the player out of the airliner in the air. They died and came back 2.2 km from the airport at a different moment in every run. When that fell in the dirt bike's turn, the airport was put away with the bike on it: "it can be spawned" failed. Iteration 821 mended that, not knowing it was the cause.
+- **The `roll` check.** "A Borg is not tripped by the sedan it hits" also wanted the Borg to stay above 0.80 upright. It rides up on the sedan to between 0.79 and 0.83, a little different each run. The trip itself was 0.0 every time.
+- **Two places a car could still be let down on something** (Codex, on 0d53c71b8). Aimed at a car's roof, the roof counted as level ground and the new car was set on it. With no ground under any of its four corners, only the corners were looked at: a post, a narrow wall or a person under the middle was missed, and the car dropped on it.
+- **The lag report.** `core/lag_recorder.gd` asked what kind of thing the player's vehicle was before asking whether it still existed. When it had just been put away that was a script error, and the row was lost. These were the two script errors seen in `vehicles`.
+
+**What changed.**
+- `core/vehicle.gd` `find_spot`: where no level ground is found, the first place clear of the walls and of the asker is given, if nothing stands between the car and the ground it will come down on (`falls_clear`). A person, a car or a loose thing is not ground, on the level as on a slope. Where no corner finds ground, the whole space under the car is looked at, 200 m down.
+- `core/main.gd`: a refusal says the car "would land on something, or on you", not "in the wall".
+- `core/lag_recorder.gd`: the two questions the other way round.
+- `tools/roll.gd`: the Borg's line is at 0.70. `tools/vehicles.gd`: a failed spawn says what the player was told and what stands near.
+
+**Verified.** On main at 9ee5f2d31 (moved to 8ca677492 after, which adds only tools and the last load check was run again there), after an import from nothing, headless on the Mac Studio, one run at a time.
+- `roll`: PASS three times in three, 51 lines each, no script errors. The Borg comes to 0.83, 0.81 and 0.81 upright.
+- `vehicles`: PASS three times in three, no script errors. The dirt bike is spawned and stands each time. The helicopter sits level each time (nose 0.0 degrees).
+- `spawn_spot`: PASS, with eight new lines for the roof, the post, the narrow wall and the person. Its made faults each FAIL: `roof` (2 lines), `post` (3), `drop`, `level`, `short`, and `--spawn-unclear`.
+- The old code, put back once each: as Codex read it, the five new lines that guard the two placements FAIL. As main has it, `spawn_spot` FAILs (no car on the hill) and so do `roll`'s Borg part (no cars to hit) and `vehicles` (2 lines: the tank's target was refused, so its shells met nothing).
+- `lagrec`: PASS, with a new line, L18. With the old order put back it FAILs on that line and prints the script error.
+- `spawn_limit` and `runabout_frames`, which share the code: PASS. `--roll-break=own`: FAIL, as it must.
+- Load check: `LOAD fixed=311 roaming=77`, no errors, exit 0.
+
+**The checks changed.** `spawn_spot` and `lagrec` are stricter. `roll`'s Borg line is looser, 0.70 for 0.80, and has a fault that fails it (`--roll-break=own`).
+
+**Not verified.**
+- What made `vehicles`' helicopter sit nose up in an earlier run on the PC. It did not happen here, nor in the PC's nine runs, and nothing here is known to have mended it.
+- A guest asking for a car. Nothing was seen on screen.
+- An aircraft is kept clear where it is put, but its fall is not looked at as a car's is.
+
+**Changed for players.** A car can no longer be spawned on top of another vehicle (a pickup's bed, a houseboat's deck). It goes on the ground beside it, or is refused where there is none.
+
+**At landing.** The number and the version are still to be set: this changes the game.
+
+**Backlog.** Unchanged. The PC's start card (6b6eac2ee, unfinished) is left on its own branch.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
