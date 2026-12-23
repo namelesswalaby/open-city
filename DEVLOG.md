@@ -82730,6 +82730,26 @@ Measured, for the record (headless, no frame time): drivers 276 (17 vehicle file
 
 **Backlog.** The skateboard's singular basis (above), first. A leaner M4 beside the present one, on the PC (Expensive Way). The flaky burst line, to be mended or marked flaky if it comes again.
 
+## Iteration 930 (2026-12-23 12:42): the debug helpers' check (DEBUGHELP) is green again: its spawn line counts only what the ask made, and asks for the airliner on open ground
+
+*Written by Claudia, on the Mac.*
+
+**What was wrong.** `debughelp` H5 ("three vehicles of different kinds, each made in front of the player") failed on main (1 of 3). Three faults, all in the check: it counted any new vehicle of the asked kind, so a traffic car freed near the start passed for the ask (the airliner "made" was a sedan 47.8 m off, the van an example runabout 52.6 m off); it asked from where a street lamp stood; and, with those mended, the airliner was refused. The refusal is item 716's rule working as meant: an aircraft's whole sweep (the airliner's is 21.0 by 23.6 m) is kept clear of the walls and of the asker, and the start is a dense shopping street (glass panes, lamps, trees on every one of 12 headings, at 14, 18 and 22 m). H1 and H2 also stopped on a traffic car freed while they waited.
+
+**What changed.** `tools/debug_helpers.gd` only, a test tool: no game code, no version. H5 counts only a vehicle the ask made (`spawned_by`), faces open ground first, and takes the heading where the player stands. New: the airliner is asked for on the street first and must be refused, and the asker must be sent the refusal line ("No room for the ..."), so a refusal is never silent. The aircraft is then asked for on open ground found from the map's own data (the middle `base:runway` cell), from 14 m ahead where its own sweep (`Vehicle.air_reach`) would reach the asker, and counted if made in front within 25 m. The motorcycle and the van are still asked for on the street, 4 m ahead.
+
+**Verified.** Headless on the Mac mini, host and guest, ports 24835 to 24839.
+- `--debughelp` and the guest `--debughelp --at=40,40`: `H5 the base:airliner asked for on the dense street is refused and the asker told`, then `H5 3 of 3 vehicles (base:airliner, base:motorcycle, base:van) made in front of the player` (airliner 14.0 m ahead, motorcycle and van 4.0 m); `DEBUGHELP guest: done`, exits 0. H2 `a quarter second of the game's took 1.00 s`, run at a load of 2.6.
+- Broken once each: with `--spawn-break=quiet` (the refusal sent in silence) the new line FAILs (`the asker told nothing`); with the 14 m ask taken out the airliner is not made and H5 FAILs `2 of 3`.
+- Before: on main H5 was `1 of 3`; on the branch before the clean start, `2 of 3` (the airliner).
+- Load check: `LOAD fixed=311 roaming=77`, no ERROR or Parse Error, exit 0.
+
+**The check changed.** H5 is looser in where the airliner is asked (open runway ground, not the start's street) and stricter in what it demands: only a vehicle the ask made counts, and the refusal and its toast are a line of their own. It still tests that an aircraft can be asked for and set down.
+
+**Not verified.** The `DEBUGHELP: PASS` summary on the sweep's own runner (run by hand here); the run on Windows; a quiet-machine H2 was run once, at load 2.6.
+
+**Backlog.** None new.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
