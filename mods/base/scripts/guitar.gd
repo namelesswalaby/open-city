@@ -34,7 +34,8 @@ var places: Dictionary = {}       # place key -> {"node", "conf", "xf", "holder"
 var broke := {}
 var held := ""                    # this machine's player holds the guitar of this place key
 var heard_count: Dictionary = {}  # place key -> notes this machine has heard (for checks)
-var played: Dictionary = {}       # place key -> [[note, the stream's instance id]] for each note really playing here (checks)
+const KEEP_PLAYED := 32           # how many of a guitar's last notes `played` keeps: it grew for as long as anybody played (Codex, 2026-12-23)
+var played: Dictionary = {}       # place key -> [[note, the stream's instance id]] for the last notes really playing here (checks)
 var _look := 0.0
 
 
@@ -233,6 +234,8 @@ func _note(k: String, i: int) -> void:
 			if not played.has(k):
 				played[k] = []
 			played[k].append([i, s.stream.get_instance_id()])
+			if (played[k] as Array).size() > KEEP_PLAYED and not broke.has("hoard"):      # (made fault: every note kept, as before)
+				(played[k] as Array).pop_front()
 
 
 ## For checks: did this machine really play notes 0 .. n-1 of place k, in order, each from its own file?

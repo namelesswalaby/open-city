@@ -18,7 +18,7 @@ extends Node
 ## Ends with ARCADE: PASS or FAIL (ARCADE guest: for the guest). Made faults: --arcade-break=free (A2 fails),
 ## --arcade-break=stuck (A4 fails), --guitar-break=stuck (G3 fails), --guitar-break=nobody (G2 fails),
 ## --arcade-break=guest, --arcade-break=still, --guitar-break=deaf and --guitar-break=mute on the guest (the guest
-## fails), --guitar-break=backwards (G2 fails). The guest counts only distinct, advancing gameplay ticks drawn as the
+## fails), --guitar-break=backwards (G2 fails), --guitar-break=hoard (G2b fails). The guest counts only distinct, advancing gameplay ticks drawn as the
 ## record says, and a game over only after its game was seen running; each machine compares the streams it really
 ## started playing with the five notes' own files, in order.
 
@@ -289,6 +289,11 @@ func host() -> void:
 	_say(int(_grec(gk).get("notes", 0)) == 5 and int(gtr.heard_count.get(gk, 0)) == 5 and gtr.played_ok(gk, 5),
 		"G2 keys 1 to 5: %d notes on the record, %d heard here, the last %d; really played here: %s (the five notes in order: %s)" % [
 			int(_grec(gk).get("notes", 0)), int(gtr.heard_count.get(gk, 0)), int(_grec(gk).get("last", -1)), gtr.played.get(gk, []), gtr.played_ok(gk, 5)])
+	# (what a session keeps of the notes played has an end: item 795, Codex 2026-12-23. This machine alone: _note tells nobody)
+	for n in 200:
+		gtr._note(gk, n % 5)
+	var kept: int = (gtr.played.get(gk, []) as Array).size()
+	_say(kept > 0 and kept <= 32, "G2b 200 notes more: this machine keeps the last %d of them, 32 at the most" % kept)
 	_say(listening >= 1 and listening < people.size() + 1 and (_grec(gk).get("listeners", []) as Array).size() == listening,
 		"G2 %d of %d people stopped to listen: '%s' (each: %s)" % [listening, people.size(), _grec(gk).get("line", ""),
 			people.map(func(p): return "gone" if not is_instance_valid(p) else "%.1f m watch %.1f scared %.1f angry %.1f" % [
