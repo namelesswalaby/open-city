@@ -84961,6 +84961,48 @@ These are the card's (T01) "two dark fronts", 3e and 3w, and painting the strip 
 
 **Backlog.** The pursuit red (next).
 
+## Iteration 1004 (2026-12-23 18:11): the grenade launcher lands where the crosshair is, out to its range (card Q11, the second half)
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.906
+
+**What a player sees.** A grenade fired at something 60, 80 or 95 m away lands on it. Until now it fell short of anything past about 55 m, though the crosshair was on it. Closer shots are as they were. The orange X of Iteration 968 now shows for the launcher too, when a corner close by would stop the shell.
+
+**What was found.** The file lifts a shell at most 15 degrees at 32 m/s, and that carries about 55 m over flat ground; its range is 100 m. How far short it fell, from the hip on flat ground:
+
+| The crosshair on the ground at | before | now |
+|---|---|---|
+| 40 m | 0.74 m | 0.74 m |
+| 60 m | 6.07 m | 0.75 m |
+| 80 m | 25.1 m | 0.69 m |
+| 95 m | 39.6 m | 0.64 m |
+| 100 m | 44.5 m | not run: 95 m is the furthest in the check |
+
+A second fault: the shell began 0.7 m in front of the body, so with a wall nearer than that it began on the wall's far side and flew on.
+
+**What changed.**
+- `core/combat.gd`: a point further off than the file's loft and speed reach is fired at harder, just enough to land on it (34 m/s at 60 m, 43 at 95), and never more than half as fast again as the file's `speed`. No number in `grenade_launcher.json` changed. A shell never begins beyond a wall its shooter stands against: it bursts on it, and hurts them (E).
+- Past 100 m: the shell is aimed at the point 100 m along the view, so fired level at ground 120 or 150 m off it comes down 102 to 103 m away (56 m before).
+- `core/player.gd`: the X for the launcher tries the first 2.25 m of the shell's arc.
+- `mods/base/weapons/README.md` says what `loft`, `speed` and `range` now do. A mod's launcher gets the same: a slow one with a high loft and one that nothing pulls down both land on the mark.
+
+**Verified.** Headless on the Mac. New check `tools/launcher_aim.gd` (`--launcheraim`), with real clicks through the player's own camera.
+- On the code as it was: `LAUNCHERAIM: FAIL (22)` of 41. Now `LAUNCHERAIM: PASS (42 verdicts)`, the harm check added since.
+- The ground at 10 to 95 m from the hip, down the sights, crouched and in first person; plates 15 degrees up at 20 to 95 m; the ground from a tower 20 m high; walking: every shell bursts within 0.9 m of the crosshair (1.75 m is allowed). Shots under 45 m still leave at the file's 32 m/s, and none is lifted more than 15 degrees.
+- A roof in the arc, with the crosshair on the ground beyond it: the shell bursts on the roof.
+- The blast is the file's at either speed: a box 2.5 m beside the mark takes 175.4 of harm at 20 m and 173.9 at 80 m, each what the file gives for where that shell burst.
+- A wall's edge 0.5, 1 and 2 m ahead, 15 places: the X is up when the shell bursts on it, and only then.
+- A guest: 12 shells at 20, 60 and 90 m in the four views; the host bursts each within 0.77 m of the guest's crosshair, and within 0.60 m of where the guest's own shell comes down.
+- Made fault: `--launcheraim-break=speed` fails 22 of its 42 lines on the host, and 16 of 26 with a guest.
+- `HEAVY: PASS`, `PISTOLAIM: PASS`, `LOAD fixed=311 roaming=77`.
+
+**The checks changed.** Two new ones in the sweep, `launcheraim` and `launcheraim_guest`. No old check changed.
+
+**Not verified.** Windows, a window, and how the faster shell looks. A slow line to a guest. In the base game only a player fires a launcher; a script mod that fires one through `shoot()` takes the same path, read and not run.
+
+**Backlog.** The rest of the job cards, from Q16.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

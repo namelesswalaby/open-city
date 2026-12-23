@@ -182,9 +182,10 @@ models and the grenade.
   `drop` (1 falls as everything falls, 0 flies straight), `fuse` (seconds until it bursts
   in the air if it has hit nothing), `shell` (the model that flies, nose along +Z). The
   shell is thrown so that its arc comes down on the point under the crosshair, lifted
-  above the straight line to it by no more than `loft` (degrees; 90 if left out): a point
-  further off gets the whole loft and the shell falls short of it, so the lift never
-  jumps as the aim moves.
+  above the straight line to it by no more than `loft` (degrees; 90 if left out). A point
+  further off than that reaches gets the whole loft and a faster shell, just fast enough
+  to land on it, up to half as fast again as `speed`; past that it falls short. Nothing
+  is aimed at further off than `range`: a shell fired at a point beyond it comes down there.
 - `blast`: what a burst does. `radius` (metres), `damage` (at the middle; nothing at the
   edge), `push` and `throw` (as above), `lift`, `sound`, `loudness`, and `noise` (how far
   away people hear it and run). A wall between the burst and a body shelters it. It hurts
