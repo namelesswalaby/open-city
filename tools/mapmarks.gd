@@ -189,7 +189,7 @@ func _water(mv: Node) -> void:
 	# The picture's short way of asking (map_view.gd, _under_water) against the ground's own heights.
 	var asked := 0
 	var wrong := 0
-	var shore := 0                       # the same places against the picture, right up to the water's edge (open country, off the roads)
+	var shore := 0                       # the same places against the picture, right up to the water's edge (open country, off the roads; not a square's outermost row, which the block next door is painted a dot over)
 	var shore_wrong := 0
 	for k: Vector2i in mv._cut_squares():
 		var n := 20
@@ -197,7 +197,7 @@ func _water(mv: Node) -> void:
 		for j in n:
 			for i in n:
 				asked += 1
-				if not city.cells.has(k) and not (city.ways != null and city.ways.near.has(k)):
+				if mini(i, j) > 0 and maxi(i, j) < n - 1 and not city.cells.has(k) and not (city.ways != null and city.ways.near.has(k)):
 					var seen: Color = mv.colour_at((k.x - 0.5 + (i + 0.5) / n) * cs, (k.y - 0.5 + (j + 0.5) / n) * cs)
 					if not seen in roads:
 						shore += 1
@@ -206,7 +206,7 @@ func _water(mv: Node) -> void:
 				if (city.height((k.x - 0.5 + (i + 0.5) / n) * cs, (k.y - 0.5 + (j + 0.5) / n) * cs) <= city.water_of(k)) != (got[j * n + i] == 1):
 					wrong += 1
 	_say(asked > 0 and wrong == 0, "water, the short way: %d of %d places differ from the ground's own height" % [wrong, asked])
-	_say(shore == 0 or shore_wrong <= shore / 300, "water, to its edge: %d of %d places, the shore's among them, are painted as the other (1 in 300 allowed: a place is a little under a dot)" % [shore_wrong, shore])
+	_say(shore == 0 or shore_wrong <= shore / 1000, "water, to its edge: %d of %d places, the shore's among them, are painted as the other (1 in 1000 allowed: a place is a little under a dot)" % [shore_wrong, shore])
 	# And what is kept of it on disk: read back the same, and not believed once the map or the file has changed.
 	if city.bake and not mv.corners_alone and mv._wet_key != "":
 		var cut: Dictionary = mv._cut_squares()
