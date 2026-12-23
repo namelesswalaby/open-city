@@ -85045,6 +85045,36 @@ A second fault: the shell began 0.7 m in front of the body, so with a wall neare
 
 **Backlog.** Gemini's third point (3e's two `NightGlass`), then the shared write-all-or-nothing for the strip's maker once its name comes.
 
+## Windows 755 (2026-12-23 18:33): no street lamp stands inside Oxgate's hospital or mall any more (version 0.1.907)
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.907 (the branch's next; the lander takes main's next at landing)
+
+**What a player sees.** In the hospital and the mall there are no more lamp posts standing in rooms and corridors. Before this there were 41, each with its light hung inside the building. Iteration 1002's guest, walking in the hospital, walked into one of them. The street lamps outside are unchanged.
+
+**What was wrong.** The game stands a ring of eight lamp posts round every square that has a pavement, 42.6 m out from its middle (`core/square.gd`, `lamp_spots`). Inside a superblock the hospital, the mall and Main Street South's shop rows reach over their squares' edges, so some of those posts stood inside them. `tools/make_oxgate_hospital.py` never left any out. This is older than the paint.
+
+**What changed.** The code went to the branch in Windows 754's commit (75bd17129) by mistake: the index held it when that commit was made. This entry is its record and its version step; the two land together.
+- The maker writes `"lamps_out"` (the block option `core/square.gd` already reads, item 839) for every ring post within 0.5 m of one of its buildings' rectangles.
+- A new verdict, "street lamps standing in a building", names any post left standing in one. `--break=lamps` leaves none out and must FAIL.
+- 17 blocks change, by their `more` line only: `oxgate_hospital_a1`..`c2`, `oxgate_mall_a2`, `a3`, `b2`, `b3`, `c2`, `c3`, `d2`, `d3`, and `oxgate_mainsouth_a1`, `c1`, `d1`. The other 18 scenes come out byte-identical.
+- No scripted node is added. No light outside a building is taken out.
+
+**Verified.**
+- Python, on today's main: `--break=lamps` names 42 posts by the maker's own rectangles (hospital 15, mall 24, Main Street South 3), and the run ends FAIL, exit 1, writing nothing. The real run passes: `OXGATE_HOSPITAL: PASS`.
+- In the game, headless, on main at d95991efe, with a probe that counts the collision of every lamp post in those 35 squares lying inside a walk-in building's box (`town_probe.gd`, not committed):
+  - before: 41 posts inside a building (hospital 13, mall 28);
+  - after, with the 17 blocks in: 0.
+
+**Not verified.**
+- A picture.
+- A guest.
+- The load check on this tree.
+- A second reader.
+- The maker's rectangles and the game's model boxes differ a little. That gives 42 against 41, with the three of Main Street South not inside a model's box in the game.
+
+**Backlog.** Gemini's third point on Windows 753 (3e's second `NightGlass`), then the walk's list.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
