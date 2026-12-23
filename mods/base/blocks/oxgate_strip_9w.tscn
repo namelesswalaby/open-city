@@ -3,9 +3,8 @@
 [ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
 [ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
 [ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_used_car_office.glb" id="kit_used_car_office"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_used_car_office_painted.glb" id="kit_used_car_office_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/oxgate_pylon_9w.glb" id="oxgate_pylon_9w"]
-[ext_resource type="Script" path="res://core/blocks/night_glass.gd" id="night_glass"]
 
 [node name="oxgate_strip_9w" type="Node3D"]
 script = ExtResource("block")
@@ -22,7 +21,7 @@ color = Color(0.24, 0.24, 0.25, 1)
 
 [node name="Buildings" type="Node3D" parent="."]
 
-[node name="UsedCars" parent="Buildings" instance=ExtResource("kit_used_car_office")]
+[node name="UsedCars" parent="Buildings" instance=ExtResource("kit_used_car_office_painted")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5.0, 0, 0.0)
 metadata/pad = "used_cars"
 metadata/height = 5.0
@@ -32,15 +31,6 @@ metadata/walk_in = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.8, 0, 30.0)
 metadata/pad = false
 metadata/height = 8.0
-
-[node name="NightLit" type="Node3D" parent="Buildings/Sign"]
-script = ExtResource("night_glass")
-target = NodePath("..")
-role = "lamp_sign"
-share = 1.0
-glass = Color(1, 0.957, 0.863, 1)
-lamp = Color(1, 0.93, 0.8, 1)
-power = 1.6
 
 [node name="Bays" type="Node3D" parent="."]
 

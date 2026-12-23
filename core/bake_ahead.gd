@@ -199,7 +199,7 @@ func _stamp_ready(k: Vector2i) -> bool:
 		return false
 	# (The loader's squares first: while one of its own waits for files, or the thread is behind on
 	# them, nothing is asked. Its squares wait for all that is out before they trust the thread again.)
-	if not city._stamp_out.is_empty() or city._stamp_behind and not Baked.hash_idle():
+	if not city.stamps_free():
 		return false
 	if _asked < 2:
 		_files = Baked.stamp_ask(city, k)     # (nothing missing: the stamp is worked out, and nothing is asked)

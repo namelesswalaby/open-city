@@ -1,12 +1,11 @@
 [gd_scene format=3]
-[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_motors.glb" id="oxgate_motors"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_showroom.glb" id="kit_showroom"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_motors_painted.glb" id="oxgate_motors_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_pylon_3w.glb" id="oxgate_pylon_3w"]
 
 [ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
 [ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
 [ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_showroom.glb" id="kit_showroom"]
-[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_pylon_3w.glb" id="oxgate_pylon_3w"]
-[ext_resource type="Script" path="res://core/blocks/night_glass.gd" id="night_glass"]
 
 [node name="oxgate_strip_3w" type="Node3D"]
 script = ExtResource("block")
@@ -29,7 +28,7 @@ metadata/pad = "car_dealer"
 metadata/height = 8.7
 metadata/walk_in = true
 
-[node name="CarDealerTrim" parent="Buildings" instance=ExtResource("oxgate_motors")]
+[node name="CarDealerTrim" parent="Buildings" instance=ExtResource("oxgate_motors_painted")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -6.0, 0, 0.0)
 metadata/pad = false
 metadata/height = 8.2
@@ -38,15 +37,6 @@ metadata/height = 8.2
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.8, 0, 30.0)
 metadata/pad = false
 metadata/height = 8.0
-
-[node name="NightLit" type="Node3D" parent="Buildings/Sign"]
-script = ExtResource("night_glass")
-target = NodePath("..")
-role = "lamp_sign"
-share = 1.0
-glass = Color(1, 0.957, 0.863, 1)
-lamp = Color(1, 0.93, 0.8, 1)
-power = 1.6
 
 [node name="Bays" type="Node3D" parent="."]
 
