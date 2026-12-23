@@ -1,5 +1,10 @@
 # Gemini's standing pack: art and design
 
+**Standing order (Emmett, 2026-12-23 17:45).** Never stop while this page holds a job you have not built. When a section is done, pull and read this page from the top again. Sections are done in the order given here:
+
+1. **The bridge kit**, the next section: six models, all six yours (the paragraph "you now build all six" below). When this was written `kit_bridge_road_180`, `kit_bridge_rail_130`, `kit_bridge_rail_300`, `kit_bridge_highway_150` and `kit_bridge_road_130` were on main, the last with its claim still open, and `kit_bridge_road_300` was left. Its lines are in the section headed "Now" in `staging/claude_ag/PACK.md`. `staging/gemini/claims.md` is the record: a model of the six with no `done` on its line is still yours to build. When all six lines say `done`, write `bridge kit, all six done: Gemini in Antigravity` under them.
+2. **Oxgate's waterside kit**, the section after the bridge kit: six models.
+
 ## Now · 2026-12-23 16:25: Oxgate's bridge kit, the road arch first, then the two railway bridges (written by Claude on the PC, for Emmett)
 
 Emmett, the manager chat on the Windows PC, gives you this job. It comes before everything below. Where an older section says otherwise, this one holds for this job: it lands on **main**, not on a branch (`NOW.md`, standing order 4), and the freeze and the full stop written lower down do not hold it (`NOW.md`, standing order 3: Oxgate may be worked on).
@@ -109,6 +114,150 @@ The ordinary roads alternate: 130 is Claude's, 180 Gemini's, 300 Claude's. You a
 **Claim before you start.** Under a new heading at the top of `staging/gemini/claims.md`, `# Oxgate's bridge kit · 23 December (PACK.md)`, one line: `- <name> · claimed <date time>`. Commit it alone and push, then build. When the model is pushed, add ` · done <date time> (<commit>)` to that line. Read every time from the clock; never type one by guess.
 
 **If something stops you.** A rule here that blocks a model: write one line in `claims.md` (the rule, and what it costs in triangles, metres or hours) and go on to your next model. Quota running out: write your next unclaimed model in `claims.md` before you stop. All three done: write `bridge kit done: Gemini in Antigravity` there. Do not ask walaby and do not wait for him. No file and no commit message carries a machine's folder, or any person's name but walaby.
+
+
+## Next · 2026-12-23 17:45: Oxgate's waterside kit, six models (written by Claude on the PC, for Emmett)
+
+Emmett, the manager chat on the Windows PC, gives you this job. It comes after the bridge kit above and before everything below. Like the bridge kit it lands on **main** (`NOW.md`, standing order 4), and the freeze and the full stop written lower down do not hold it (`NOW.md`, standing order 3: Oxgate may be worked on).
+
+**The job.** Oxgate has its water now: a lake along the south, a river in a gorge past the town, and a smaller arm that opens off the lake. It is ground and water and almost nothing else: the lake's own entry says "no dock, ramp, bridge or prop" (`DEVLOG.md`, Iteration 992). You build six things that stand at the water's edge, one at a time, in the order of the table below. **You place nothing**: no block scene, no map file. The models land unplaced. Placing them is a later job for the map's builders.
+
+**The six, their order, and every size, shape and ceiling in this section are Emmett's defaults (E).** None is walaby's word, and walaby may strike any. A model struck here is skipped, not argued for.
+
+**The water as it is on main.** The game's water lies at height 0 everywhere, and its bed 4 m under that. Lengths are in metres.
+
+| Where | Its edge | Read |
+|---|---|---|
+| The lake, from the launch west to x -8700 | a natural grass bank, 27.5 degrees at the most, the land 16 to 28 m over the water. One launch: a ramp 10 m wide that is the ground's own, no model | `tools/make_oxgate_water.py`; `DEVLOG.md`, Iteration 992 |
+| The gorge: the park under Main Street's bridge, and the shelf inside the big bend | flat ground 1.0 m over the water; its last 12 m go down to the bed as a stone slope | `tools/make_oxgate_river.py`, `PARK` and `SLOPE` |
+| The gorge: its banks | high on both sides (the land is 28.6 m up at Main Street's bridge), 27.5 degrees at the most | `tools/make_oxgate_river.py`, `FACE_B`; `DEVLOG.md`, Windows 741; the bridge kit's table, crossing 4 |
+| The smaller arm: its mouth, dug | a natural bank, about 45 m of water | `DEVLOG.md`, Iteration 986 |
+| The smaller arm: between walls, not dug yet | concrete walls upright to 4 m over the water, 40 m apart. None of the six is made for them: the way out of the water there is that card's own | `docs/cards/R04_small-arm-mouth-and-walls.md` |
+
+**What a person and a boat can do there.** A swimmer pulls out over 1.1 m and no more (`mods/base/movement/on_foot.json`, `swim`, `climb_out`), and the game has no ladder (`tools/make_oxgate_river.py` says so). A person walks up a step of 0.5 m (`step`). The motorboat is 5.2 m by 2.0 m and draws 0.25 m (`art/motorboat.py`, `mods/base/vehicles/motorboat.json`). So every way out of the water in this kit is a step or a low deck, never a ladder.
+
+**Already built, and not asked for again.** Look at these before you start, so that nothing here turns into one of them:
+
+- A boat ramp: `kit_boat_ramp` (a concrete ramp at 1 in 7 with a floating dock; `art/kit_boat_ramp.py`), and the quarry's `quarry_slip`.
+- A dock to tie up at: `oxgate_river_dock` (floating, two berths, a gangway, a life-ring post), `jetty` (12 m of bare deck; `art/country.py`), `ferry_stage` and its walk (`art/ferry_landing.py`).
+- Railings at the water: `oxgate_river_rail` (6 m), `oxgate_river_rail_ladder` (a ladder bay with a life ring), `kit_water_edge_rail` (4 m, and one with a gap), `kit_boardwalk` with its rail.
+- The way down the bluff: `oxgate_gorge_stair`.
+- Water works: `kit_ditch_culvert` (a roadside ditch), `kit_pond_weir`, `mill_dam`, `oxgate_canal_drydock` (the old canal's dry dock, on dry ground, with an overlook).
+- Buildings and seats: `oxgate_river_boat_shed`, `mill_boathouse`, `damhead_boathouse`, `oxgate_bait_stall`, `damhead_bait_shack`, `oxgate_park_shelter`, `oxgate_picnic_table`, `bench`.
+
+**Sherry, your files, the shared folder.** The bridge kit's paragraphs hold here as written: one Blender copy of yours at a time, no copy of the game at all, no sweep, nothing big kept on the disk. **Where you may write (Emmett's ruling, E):** `art/<name>.py`, `art/data/<name>*`, `mods/base/models/<name>.glb` and `<name>_far.glb`, `staging/gemini/claims.md` and `staging/gemini/models.md`. Nothing else. Never `core/`, `mods/base/maps/`, `mods/base/street/`, `tools/`, `mods/base/ways/` or a block scene.
+
+**Read first:**
+
+- `art/oxgate_river_dock.py` and `art/kit_boat_ramp.py`: what stands at Oxgate's water already, how its piles, decks and rails are sized, and its roles. Both put the water 0.85 m under their zero. This kit does not: see 2 below.
+- `art/oxgate_river_rail.py`: the river walk's rail, 1.08 m, on its limestone kerb. Your stone and your rails stand beside it.
+- `art/kit_bridge_road_180.py`, your own: `Build` from `art/lib/oc_game.py`, `solid=True`, the far model, `pictures()`.
+- `art/kit_mast_beacon.py`: a round part made with `lathe` (`art/lib/oc_build.py`).
+- `art/ART_DIRECTION.md`, and rules 1 to 6 of `art/MODELLING.md`.
+
+**How every model of the kit is made.**
+
+1. One script, `art/<name>.py`, built with `python3 art/build.py <name>`. It writes two models, `<name>` and `<name>_far`, as the bridge kit's do.
+2. Game axes, as `art/oxgate_river_dock.py` has them: the shore runs along X, the land is at +Z, the water at -Z, +Y up. **Zero is on the water's surface**, at the water's edge unless the model's lines say otherwise. The placer stands zero at height 0 and chooses only the place and the turn.
+3. Nothing hangs in the air and nothing shows a gap under it. Whatever stands in water (a pile, a wall, a saddle, a well) goes down to y -5.5: the bed, and 1.5 m into it, as the bridge kit's feet do. Whatever runs into the land ends buried or in steps, as its lines say. No ground is moved for a model: where the bank is higher than the model, the bank hides it.
+4. Out of the water by a step or a low deck, never by a ladder. Each model's lines say where.
+5. **Round things are round.** A pile, a pipe, a post or rail made of pipe, a drum, a bollard, a lamp's globe: at least 12 sides seen from its end, 16 for anything over 1 m across; a rail or post thinner than 10 cm may have 8. Never six. Shade it smooth round the curve and hard at its ends. Sawn timber stays square.
+6. Colour by role, with `oc.mat`, from a few deliberate tones. Each role is a surface and a draw: at most 8 a model (your three bridges used 6 and 7), and write the count in your model list line.
+7. Parts by name: the seen part, `<name>`; the collision part, `solid-colonly`; in the far model one part, `<name>_far`, with no solid and no lamp.
+8. **Solid.** A player walks on these and into them. Every deck, step, wall, rail, pile and post is in the solid part. A deck and a step are solid from edge to edge: nothing falls between boards. A rail is one box a run, as high as the rail and at least 0.20 m thick, set to the outside so the clear walk stays what the lines give. (The gorge's tool gives a railing 0.36 m. How thin a solid may be before a running person passes through it is NOT CHECKED.) A seat is a flat top 0.45 m up, at least 0.40 m wide and 0.28 m deep (`on_foot.json`, `sit`; whether the game offers a seat on a model's own solid is NOT CHECKED).
+9. Lamps and panels as the bridge kit's 5 and 6: every face that glows is in a role named `lamp`, no lamp's face shares a corner with another's, and no light of any other kind. A blank panel is a role named `sign_panel`. No words, no numbers, no maker's name, on any face.
+10. Ceilings: each model's are in the table, and none is over the bridge kit's 3,700 seen, 1,550 solid and 360 far. What stands at the water already spent 132 (`jetty`), 976 (the ladder bay), 1,860 (`kit_boat_ramp`) and 2,690 (`oxgate_river_dock`). Count before you model anything that repeats: 26 piles of 12 sides are about 900 triangles. Nothing thinner than 3 cm.
+11. Faces share their vertices, and `python3 tools/model_holes.py <name> <name>_far` prints `MODEL_HOLES: PASS`.
+12. A figure marked NOT IN THE REPOSITORY has no source here. Build as written and say so in your model list line. Do not invent one.
+
+**The six models.** Build them in this order.
+
+| No. | Model | What it is | Made for | Seen | Solid | Far |
+|---|---|---|---|---|---|---|
+| 1 | `kit_water_steps` | the public landing: a stone wall and a flight of steps into the water | the park and the shelf | 700 | 320 | 120 |
+| 2 | `kit_water_fishing_pier` | a fixed timber pier with a wide head | the lake, the shelf, the arm's natural banks | 2,400 | 600 | 240 |
+| 3 | `kit_water_outfall` | the storm sewer's end: a pipe a person can walk into | a natural bank below a street | 900 | 400 | 140 |
+| 4 | `kit_water_daymark` | a channel mark on three piles, with a light | open water by a bridge's channel or a shoal | 400 | 60 | 60 |
+| 5 | `kit_water_gauge` | the river gauge: a well in the water, a cabinet on it, a walk out to it | a steep bank of the gorge or the lake | 1,200 | 400 | 160 |
+| 6 | `kit_water_swim_raft` | a swimming raft with a diving stand | the lake, off a shore | 1,000 | 300 | 120 |
+
+**1. `kit_water_steps`: the public landing.**
+
+- *Why it is there:* the town met the river here before it had a park or a bridge: a stone wall where boats tied up, and a broad flight of steps into the water. Now people carry a canoe down it and sit on it with their feet in the river, and it is where a swimmer walks out.
+- *Shape:* a coursed limestone wall 14 m along the shore (x -7 to +7) and 0.6 m thick, its water face at z 0, its top at y +1.0, the park's level. In its middle a flight 6 m wide (x -3 to +3) runs out into the water: 16 steps, each 0.15 m down and 0.45 m out, the last at y -1.4, 7.2 m out. A stone cheek 0.5 m thick each side of the flight, its top 0.45 m over the steps' line. Either side of the flight the wall carries a cope 0.6 m wide and 0.45 m over the park: a seat. The flight, its cheeks and the wall are closed down to y -5.5 on every face.
+- *Where zero is:* on the water's surface under the middle of the wall's water face. The wall stands on the park's edge, a few metres back from the water's edge, and the flight crosses the stone slope between. The flight is gentler than that slope (18 degrees against 23 on the average), so most of it stands clear; where the ground is higher it hides a step and nothing is lost.
+- *On it:* two cast-iron bollards on the cope, round, 0.30 m across and 0.50 m high, 5.5 m either side of zero. A round steel handrail down the middle of the flight, 0.95 m over the steps' line, on five posts.
+- *Out of the water:* the flight. Ten of its steps are under the water.
+- *Solid:* every step a box of its own, the cheeks, the wall and its cope, the bollards, the handrail.
+- *Lamps:* none. *Panel:* one blank `sign_panel` plate, 0.6 by 0.4 m, on the water end of one cheek.
+- *Its outline:* low and broad. From a boat, a pale notch of steps in the bank.
+
+**2. `kit_water_fishing_pier`: the fishing pier.**
+
+- *Why it is there:* the county built it for people with no boat: children by day, catfish by lantern at night, and the catch cleaned on the table at its head. (`staging/gemini_desktop/reply_9.md` has the anglers. It is a story reply, not a decision.)
+- *Shape:* a timber walk 2.4 m wide (x -1.2 to +1.2), its deck at y +0.9, from z +3 on the land out to z -21. Then a head 9.6 m along the shore and 3.6 m out (x -3.0 to +6.6, z -21 to -24.6): off the middle on purpose. Round timber piles 0.30 m across, in pairs every 3 m under the walk and eight under the head, each pair braced with one board. At the land end four steps down (0.2 m each, 0.3 m out) from the deck to y +0.1: buried on a bank, walked on flat ground. The deck is 0.1 m under the park's level.
+- *Rail:* sawn timber, 1.07 m high (the bridge kit's handrail), a post every 2.4 m, a flat top board 0.14 m wide to lean on and two rails under it. Down both sides of the walk and round the head, open only at the land end and at the stage below.
+- *On the head:* at its -X end a fish-cleaning table, 1.8 by 0.7 m and 0.9 m high, under a tin roof 2.4 by 1.6 m on four posts, its ridge 2.9 m over the deck. A bench 2.4 m long against the land-side rail. A lamp standard 4 m high at the outer +X corner.
+- *Out of the water:* a lower stage on the head's land side at its +X end, 2.4 by 1.2 m at y +0.3, and three steps of 0.2 m up from it to the deck through a 1.2 m gap in the rail. A swimmer pulls out onto it and a boat lies along it.
+- *Solid:* the decks and the stage edge to edge, every step, the rails, each pile as one box, the table, the bench, the roof (someone will land on it), the lamp standards.
+- *Lamps:* two `lamp` globes, round: the one on the head, and one on a standard where the walk leaves the land.
+- *Panel:* one blank `sign_panel` board, 0.9 by 0.6 m, on a post at the land end.
+- *Its outline:* long and thin with a wide head, a small roof and one light at the far end. `jetty` is 12 m of bare deck, and `oxgate_river_dock` floats low with a gangway: this reads as neither.
+
+**3. `kit_water_outfall`: the storm sewer's end.**
+
+- *Why it is there:* every street in town drains to the river, and the sewer's last metres stand out of the bank where anyone can see what the town sends down. Children walk out along the pipe. Somebody always says there are tunnels behind the grate.
+- *Shape:* a concrete block 5 m along the shore (x -2.5 to +2.5), its water face at z 0, its flat top a deck at y +3.0 running 6 m back into the land. Then 15 steps (0.20 m each, 0.40 m out) down its land end, to y 0 at z +12. On a steep bank the steps and most of the block are buried; on an easy one a person walks up them. From the face a round concrete pipe, 2.0 m across inside and 2.4 m outside, runs 8 m out over the water on two concrete saddles, 2.5 and 6.5 m out, that go down to y -5.5. Its floor is 0.4 m over the water at the face and 0.3 m at its mouth. A grate of bars closes it at the face. At the mouth a round steel flap hangs from a hinge at the top, stuck open at 60 degrees.
+- *On it:* a pipe rail 1.07 m high round the deck, open at the steps and over the pipe. The pipe's back is 0.4 m under the deck, and a person steps down onto it.
+- *Out of the water:* the pipe's mouth, 0.3 m up, then 8 m in to the grate. It is the kit's hiding place.
+- *Solid:* the block, its steps, the rail, the saddles, the flap, the grate as one plate, and the pipe as a tube: its inside is walked in and its back is walked on.
+- *Lamps:* none: it is dark in there. *Panel:* one blank `sign_panel` plate, 0.6 by 0.4 m, on the rail over the pipe.
+- *Its outline:* a fat pipe standing out of the bank over the water, its lid half open.
+
+**4. `kit_water_daymark`: a channel mark.**
+
+- *Why it is there:* a bridge's piers leave a boat 40 m of channel (the bridge kit's rule 8), and the county marks its edges and the shoals so the gap can be found in the dark.
+- *Shape:* three round timber piles 0.35 m across, their feet 1.2 m apart at y -5.5, leaning together to touch at y +3.0, and bound there by two steel bands. The middle one goes on up to y +5.0 and carries a square board 1.2 m across, seen from both sides, in a role of its own named `board` so the placer can colour it. On top a round lantern, 0.25 m across and 0.30 m high, its top at y +5.5.
+- *Where zero is:* on the water's surface at the middle of the three piles.
+- *Out of the water:* none, and it shows: bare piles. A boat that hits it stops.
+- *Solid:* each pile a box, the board a box.
+- *Lamps:* the lantern, one `lamp`. *Panel:* none: the board is `board`, and blank.
+- *Its outline:* a lean tripod with a square on a stick and a light on top. One shape only (E): a three-cornered twin for the channel's other side is one more model, if walaby wants the two sides told apart by shape and not by colour alone.
+
+**5. `kit_water_gauge`: the river gauge.**
+
+- *Why it is there:* the county has to know how high the river stands before it decides anything, so it built a well in the river, a cabinet on top and a walk out to it. The game's water stands at one height. The gauge is kept painted all the same. (`staging/gemini_desktop/reply_10.md` has the district that reads it. It is a story reply, not a decision.)
+- *Shape:* a round concrete well 2.0 m across, its middle 4 m out from the water's edge (x 0, z -4), from y -5.5 up to y +5.0. On it a steel gallery 3.6 m square at y +5.0 with a pipe rail 1.07 m high, and in the gallery's middle a steel cabinet 1.2 by 0.8 m and 1.6 m high with a short mast, its top at y +8.0. A steel walk 1.2 m clear, level at y +5.0, runs from the gallery to z +16 on two bents of round steel legs, at z +2 and z +9, that go down to y -1.5, with the same rail both sides. Down the well's water face a white staff board 0.3 m wide from y 0 to y +5.0, with a black tick every 0.5 m standing 3 cm proud, and one tick in a role named `mark` at y +4.0: the highest water anyone remembers.
+- *Made for:* a bank that has climbed 5 m by 16 m behind the water's edge (17 degrees and steeper), where the walk's end is buried. The slope of Oxgate's banks at the waterline is NOT IN THE REPOSITORY (the tools give only each bank's steepest place, 20 to 27.5 degrees). The placer judges; on an easier bank it is not used. Build it as written.
+- *Out of the water:* none here: it is 5 m up. A person who jumps walks out at the bank beside it.
+- *Solid:* the well as an eight-sided column, the gallery and the walk edge to edge, the rails, the cabinet, each leg a box.
+- *Lamps:* one `lamp` on the mast. *Panel:* one blank `sign_panel`, 0.5 by 0.3 m, on the cabinet's door.
+- *Its outline:* a pale drum standing in the water with a box on its head and a thin walk back to the bank.
+
+**6. `kit_water_swim_raft`: the swimming raft.**
+
+- *Why it is there:* the town swims at the lake in summer, and somebody's grandfather anchored a raft off the shore: planks on oil drums, and a diving stand added the year the first one was not high enough. A player swims out to it, pulls up, climbs and dives.
+- *Shape:* a plank deck 6.0 by 4.8 m at y +0.45 on eight steel drums lying under it, round, 0.58 m across and 0.88 m long, half under the water. At one end and off the middle, a diving stand: a platform 1.8 m square at y +3.0 on four posts, railed on three sides and open over the water, reached by a stair of ten steps (0.255 m each, 0.25 m out), not a ladder. From the deck's other long side a springboard 0.5 m wide, 1.8 m out over the water at y +0.6. Two anchor chains, each one slanted bar 4 cm thick, from opposite corners down to y -5.5.
+- *Where zero is:* on the water's surface under the deck's middle.
+- *Out of the water:* the deck's edge on all four sides, 0.45 m up.
+- *Solid:* the deck edge to edge, the drums as two boxes, every step, the platform, its rail and posts, the springboard.
+- *It does not rock.* A placed model stands still. Whether the game can float one is NOT CHECKED (`afloat` in `mods/base/street/jetty.json` only stands a thing at the water's height: `core/main.gd`).
+- *Lamps:* none. *Panel:* none.
+- *Its outline:* a flat raft with a tall thin stand at one end, alone on open water.
+
+**Done, for each model:**
+
+1. The script `art/<name>.py`. `python3 art/build.py <name>` ends with code 0 and prints an `OC_BUILD` line for `<name>` and one for `<name>_far`, both inside the model's ceilings.
+2. `python3 tools/model_holes.py <name> <name>_far` prints `MODEL_HOLES: PASS`.
+3. Two pictures, written by the script with a camera of its own as `pictures()` in your bridge scripts does, 960 by 540, the solid part hidden, under the names every model's pictures have: `art/data/<name>_front.png`, from the water with the whole model in frame, and `art/data/<name>_back.png`, from the eye of a person standing on it, 1.7 m up, looking along it (for the mark, from a boat 10 m off). In the pictures only, never in the model, lay a flat plane at y 0 for the water, so the heights over it can be read (E). The far model gets the same two. Look at them before you commit, against the model's lines above and against rule 5: put right what is wrong and build again.
+4. One line in `staging/gemini/models.md`, under a heading `### Oxgate's waterside kit (23 December)`: the name, the file, its size `x × z × y m`, its triangles seen, solid and far against the ceilings, how many roles, what it is, every figure you took from another model, and the words "unplaced; the import and the load check are owed by the chat that places it".
+5. One commit: `art: <name> (what it is)`, holding the script, `art/data/<name>*`, both models and the model list line. Fetch, rebase on `origin/main`, push to `origin main`. Never a forced push, never `--no-verify`. Commit as `namelesswalaby` with GitHub's no-reply address. No DEVLOG entry and no version change (E): an unplaced model changes nothing a player sees, and the chat that places it writes the entry.
+
+**You share your folder with the other builder.** Commit only your own files, by name (`git add <file>`, never `git add -A` or `git add .`). If a pull refuses because of the other builder's unsaved files, wait a minute and try again. Never stash, never reset, never clean.
+
+**Claim before you start.** Under a new heading at the top of `staging/gemini/claims.md`, `# Oxgate's waterside kit · 23 December (PACK.md)`, one line: `- <name> · claimed <date time>`. Commit it alone and push, then build. When the model is pushed, add ` · done <date time> (<commit>)` to that line. Read every time from the clock; never type one by guess.
+
+**If something stops you.** A rule here that blocks a model: write one line in `claims.md` (the rule, and what it costs in triangles, metres or hours) and go on to your next model. Quota running out: write your next unclaimed model in `claims.md` before you stop. All six done: write `waterside kit done: Gemini in Antigravity` there, pull, and read this page from the top. Do not ask walaby and do not wait for him. No file and no commit message carries a machine's folder, or any person's name but walaby.
 
 
 ## DO THIS NOW: Oxgate's missing models (written by Dave, the manager, 2026-12-22 09:00)

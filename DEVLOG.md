@@ -84572,6 +84572,256 @@ Gemini returned Iteration 963 (`core/earthworks.gd`, `_inside`: two polygon test
 
 **Backlog.** Oxgate's `oxgate_edge_e6` place; the Windows sweep of the tools.
 
+## Iteration 995 (2026-12-23 17:25): Oxgate's second college at Main's east end, with Main Street East and Workshop Road round it
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.898
+
+**What a player now sees.** Follow Main east past the mile road and Oxgate has its second college: 28 squares round a campus with its main hall, library, workshops, dormitories, canteen and a row of shops. There are 368 parking bays, 28 parked cars, a fire pit, bike racks, and a striped crossing over Main Street East.
+
+**Where it came from.** Card T01, the last piece from the back: 8d95714c1 with 9a62e2da8 on `oxgate/town-assembly`. The college's maker reads its campus drawing, which is in the commit before them (df0b94a6c, three files in `art/map`; the card does not name it), so that comes too. The 28 blocks are the source's, byte for byte. `region.json` and `painted.json` were remade by their tools on this main: the college's 28 squares, its road and its levelled ground, and 14 painted entries more, each the same as the source's, nothing lost.
+
+**Roads.** `main_street_east`, one way of about 1.9 km: Main Street East to the campus and Workshop Road round behind it, out on to `col_-2_2`. 12 squares that it crosses join `carry_ways`; the college's maker holds its buildings and lots off it.
+
+**What changed in the tools.**
+- `core/blocks/night_glass.gd`, one line: a painted surface called "inside" never lights as a window.
+- `make_region.py` writes minus nothing as nothing, so a map made on a Mac and one made on the PC no longer differ by a sign.
+- `make_oxgate_college.py`, one margin of a millionth of a metre (mine, not the source's): a piece of paving lay exactly on a limit, and this Mac's Python and the PC's rounded it apart, so one block came out different on each. Now it comes out the same as the PC's.
+- `plan_oxgate_districts.py` and `plan_oxgate_edges.py` read the college as built. The students' path crosses Main Street East and `col_-2_2` on zebras, as the college built them, where the drawing had lights: looser there by that ruling (E), which walaby may strike. One made fault more in the sweep (`plan_edges --break=zebra`); `built` is back on the college's square, as at the source.
+
+**Verified.**
+- OXGATE_COLLEGE_BLOCKS PASS; its made faults `road`, `air`, `mouth`, `dark` and `zebra` all FAIL.
+- In the game, OXGATE_COLLEGE PASS (101 s), the walk's first run on this town, on main as it stood before the gorge. WINDOWS PASS, for the line in `night_glass.gd`.
+- PLAN_DISTRICTS PASS (`built` and `overlap` FAIL), PLAN_EDGES PASS (`bare`, `zebra` and `unguarded` FAIL), PLAN_TOWN PASS, PAINTED WINDOWS PASS (404 models), `check_section oxgate` PASS. `check_section country_south_west` has one red, B1, and it is the gorge's own (`oxgate_gorge_stair` against the park's road, named in Windows 741); before the gorge it passed with the college in.
+- `check_ways` has the one failing line main has (corners [4,-6] and [4,-5]), and `check_earth` main's three (branches_e1, branches_lake_ramp, north_arrivals). None is new; the college's own earthwork passes.
+- The makers of the gorge, the edges, the highway, the strip, the hospital, the river flats, downtown, the county building, the campus, the quad, the east side and its streets all PASS with the college in, and none leaves a committed scene out of step.
+- The load check on this main: `LOAD fixed=311 roaming=77`, no ERROR, exit 0.
+
+**Not verified.** Pictures by day and night (the PC's). The walk's own made faults on this Mac, a guest, frame time over the campus, a Blender rebuild. Main Street's maker was not run (card T01 says why).
+
+**Backlog.** The pieces on card T01's list are all on main. The north side, the south side (with row 87), the glass works and the river flats wait on their water.
+
+## Windows 747 (2026-12-23 17:23): Oxgate's edge: its ranch houses, the drive-in and the implement dealer light their windows at night (version 0.1.897)
+*Written by Claude, on the PC.*
+
+Load check for this landing: on main at fb3eedeea with this piece, on the I: drive: import 0 errors in 10 s, `LOAD fixed=311 roaming=77`, exit 0, in 46 s; main moved on after it (lake piece 4), which touches none of these six blocks.
+
+**Version.** 0.1.899
+
+**What a player sees.** On Oxgate's ragged edge, six of the plain buildings now have some panes lit from inside at night, as the painted houses beside them do: the five ranch houses (edge e3 has two; s2, w5 and w6 one each), the drive-in (e5) and the implement dealer (n2). Before this they were black every night. Sheds, the garage and the two house frames still under construction stay dark, as designed: nobody is in them at night (`tools/make_painted_json.py`, DARK).
+
+**What was wrong.** It is the gap Windows 745 closed in the hospital maker. `tools/make_oxgate_edge.py` gave no `NightGlass` (`core/blocks/night_glass.gd`) to its models that have no painting but do have glass, so those had no lit window at all. It dates from the edge's first build, not the paint (Windows 732).
+
+**What changed.** `make_oxgate_edge.py` writes a `NightGlass` (role glass, the helper's default share of 0.45) inside every building whose model has a "glass" part, unless the model is clutter or of a kind in `make_painted_json.py`'s DARK, which it reads from there. `oxgate_painted.dress` drops it on a painted model. A new verdict in the check, per square, names every building that has glass, is not of a DARK kind, and has no lit window, neither a painted list nor a `NightGlass` on a part it has. Six blocks change (e3, e5, n2, s2, w5, w6), only by these lines; the other 20 come out byte-identical.
+
+**Verified.**
+- Python, on today's main:
+  - With the `NightGlass` lines taken out, the verdict names 7 buildings in those 6 squares, and the run ends `OXGATE_EDGE: FAIL`, exit 1. The blocks it writes then are main's, byte for byte.
+  - With them in: `OXGATE_EDGE: PASS (26 squares)`.
+- In the game, headless, on main at 0442956b5 with the new walk of the painted older blocks (`tools/oxgate_painted_walk.gd`, P4, not yet committed): these 7 buildings lit 0 windows before. With the 6 blocks in:
+  - the implement dealer 2;
+  - e3's two ranches 9;
+  - the drive-in 1;
+  - s2's ranch 2;
+  - w5's ranch 3;
+  - w6's ranch lit, counted in its square's 24.
+
+**Not verified.**
+- A picture at night.
+- The share, 0.45: the helper's default, not chosen for a ranch house or a drive-in.
+- A guest.
+- The load check on this tree.
+- A second reader.
+- The walk's P4 count reads a painted piece's window list by the model's file, and squares read back from the bake carry none. It printed 0 for painted pieces in baked squares, which is a fault in the tool, not in the game. The seven counted here are plain models, which the bake does not keep, so their counts stand.
+
+**Backlog.** The town walk of card T01 goes on.
+
+## Iteration 996 (2026-12-23 17:29): Far from the map's middle nothing moves wrongly, but in first person the weapon and the dashboard are worked out to tremble from about 6 km out
+
+*Written by Claudia, on the Mac.*
+
+**Why.** Godot keeps a place as 32-bit numbers, whose smallest step grows with the distance from the map's middle. Godot's own page on large worlds advises at most about 4 km for first person and 8 km for third person. The map reaches 10 km on each axis, and Oxgate lies 9.6 km out. Nobody had measured it. This only measures: no game file is changed but the line in `core/main.gd` that starts the tool.
+
+**What changed.** A tool of its own, `tools/precision.gd` (`--precision`). At each place the host and the guest each measure their own sedan and their own person: parked 60 s, a 50 m walk, 30 m/s in a straight line. Ten places have the same made level floor, so that only the distance differs. Four are the map's own roads: by the spawn, Oxgate's street, the country road out of Oxgate, and the far end of the old highway, 13.8 km out. The open fields at the corners step 0.6 m and more within 4 m, so a 280 m run at 30 m/s does not fit there; that road is the farthest straight one.
+
+**What moves (in mm, in the world).** Almost nothing.
+
+- A parked car does not move at all, at any distance: the game puts it to sleep. With somebody at the wheel it does not move either.
+- A car kept awake by the tool, which the game never does, creeps. The creep does not follow the distance (over 60 s on the floor: 5.6 mm at the spawn, 0.3 at 2 km, 44 at Oxgate, under 0.1 at 12 km; most of a metre on Oxgate's road). Its frame-to-frame shake grows from 0.2 to 1.0 mm. The tool's first version judged the creep and would have failed Oxgate for it; I took that out, because no player meets it.
+- A walk is straight to under 0.01 mm on the floor. What distance adds is a lean: every step is rounded the same way, so the body ends 0.11 m to one side after 50 m from 6 km out, and 0.18 m at 10 km. On the old highway's far end the walk also bends 19 to 27 mm off its best straight line; the slope changes there, and slope and distance were not separated. The feet are up to 1.0 mm off where the limbs put them.
+- At 30 m/s height and heading are as smooth at 14 km as at the spawn on the floor. On the two far country roads the height moves 9 to 11 mm, against 0.4 mm by the spawn. Those roads rise and fall and the spawn's is level, so this is taken for the road's shape; it was not separated from distance on a slope.
+
+**What is drawn (in pixels at 1080 lines).** Here distance does show. The graphics card gets the camera's inverse and each thing's place in 32-bit numbers and multiplies them, so large numbers cancel and leave an error of 1 to 2 mm that changes as the camera moves. A headless run draws nothing. The tool does the same sums, read from Godot's own source, in the same 32-bit numbers, and compares them with the view worked out without any large number.
+
+- One millimetre is 0.13 pixel on the car seen from behind (5.5 m), 0.20 on the walker seen from behind (3.6 m), 1.1 on the dashboard from the seat (0.64 m) and 1.4 on the weapon in first person (0.5 m).
+- So seen from behind the shake stays under half a pixel to the map's corner. In first person the weapon and the dashboard hop 1.1 to 3.2 pixels in the worst frame of a hundred from 8 km out, against 0.1 at the spawn. The middle frame hops 0.1 to 0.8. Oxgate's own east-west street stays just under the bar (0.4 to 1.1), most likely because it runs along the map's axis; the slanting road out of the town does not (1.8 to 2.1).
+- With the car standing still the shake is at most 0.13 pixel: it needs a moving camera.
+- What a card rounds in one step instead of two was worked out as well: the same size, a little more or less.
+
+**The verdict.** (E) Nothing near the camera may shake more than 1 pixel more than it does at the spawn, 99 frames of 100. A hop of a whole pixel moves an edge even with smoothed edges, while a third of one is mostly blended away. Also (E): 5 mm for a standing car and for the height at speed, 0.1 degree for the heading, on the made floor. **The game as it stands gives `PRECISION: FAIL`.** It is a measurement for a design choice, so it is in `tools/sweep.json` marked `off` with the reason, as `turn_envelope` is, and counts as no red. It is not in the core set.
+
+**Verified.** Host alone at all 14 places at a fixed 60 steps a second, where the machine's load cannot move the numbers; host and guest together at nine places on the clock (load 8 to 17 on ten cores), where the made floors gave the guest the host's movement numbers to 0.2 mm (the camera's to 0.3). The made fault: with the spawn and the 4 km floor it passes; `--precision-break=far` puts that floor at 32 km and it fails, for the walker seen from behind (1.2 pixels) as well as the weapon (4.8) and the dashboard (4.3). A run without the spawn to compare with fails instead of passing on nothing. An outside check of the same sums in plain Python gave hops of the same order, 0.5 to 1.6 pixels at 8 km and beyond. Load check on the merged result: `LOAD fixed=311 roaming=77`.
+
+**Not verified.** Nobody has looked at it on a screen, and the numbers cannot say whether an eye minds it at speed. Not measured: shadows, shaders that use world places (ground and wall patterns), smoothing of edges, Direct3D. The walker's feet are the plain body's; the drawn person's skin hangs on one place for the whole body, which is the `body` figure here. A guest's view of somebody else's person or car was not measured, apart from its parked cars.
+
+**Checks changed.** One new, `precision`, off. None loosened.
+
+**Backlog.** For walaby: whether to mend the first-person shake, and how, is a design choice. Before that, somebody should drive in Oxgate from the seat and look.
+
+Host / guest in each cell; "-" where the guest did not measure. Shake is the change from one frame to the next, 99 frames of 100, in pixels at 1080 lines.
+
+| Place | km out | 1. Parked 60 s: body and wheels, mm | 2. Walk: body off its line, feet off, camera off, mm | 2. Walk: shake of the walker; of the weapon in first person, px | 3. 30 m/s: height mm, heading degrees | 3. 30 m/s: shake of the car from behind; of the dashboard, px | 4. Smallest step: worked out, seen, mm |
+|---|---|---|---|---|---|---|---|
+| Spawn, made floor | 0.6 | 0.0 / 0.0 | 0.0, 0.0, 0.1 / 0.0, 0.0, 0.1 | 0.02; 0.10 / 0.02; 0.10 | 0.0, 0.000 / 0.0, 0.000 | 0.01; 0.09 / 0.01; 0.10 | 0.06, 0.06 / 0.06, 0.06 |
+| Made floor | 2.0 | 0.0 / - | 0.0, 0.2, 0.3 / - | 0.08; 0.42 / - | 0.0, 0.000 / - | 0.03; 0.30 / - | 0.12, 0.12 / - |
+| Made floor | 4.0 | 0.0 / 0.0 | 0.0, 0.3, 0.5 / 0.0, 0.3, 0.4 | 0.15; 0.77 / 0.13; 0.77 | 0.0, 0.000 / 0.0, 0.000 | 0.07; 0.81 / 0.06; 0.81 | 0.24, 0.24 / 0.24, 0.24 |
+| Made floor | 5.5 | 0.0 / - | 0.0, 0.3, 0.5 / - | 0.14; 0.76 / - | 0.0, 0.000 / - | 0.07; 0.56 / - | 0.24, 0.24 / - |
+| Made floor | 6.2 | 0.0 / - | 0.0, 0.6, 0.7 / - | 0.23; 0.84 / - | 0.0, 0.000 / - | 0.07; 1.10 / - | 0.49, 0.49 / - |
+| Made floor | 8.0 | 0.0 / 0.0 | 0.0, 0.6, 0.7 / 0.0, 0.6, 0.7 | 0.29; 1.52 / 0.29; 1.39 | 0.0, 0.000 / 0.0, 0.000 | 0.19; 1.61 / 0.14; 1.12 | 0.49, 0.49 / 0.49, 0.49 |
+| Oxgate, made floor | 9.6 | 0.0 / 0.0 | 0.0, 0.6, 1.2 / 0.0, 0.6, 1.4 | 0.39; 1.52 / 0.38; 1.53 | 0.0, 0.000 / 0.0, 0.000 | 0.25; 2.16 / 0.25; 2.14 | 0.49, 0.49 / 0.49, 0.49 |
+| East edge, made floor | 10.0 | 0.0 / 0.0 | 0.0, 0.8, 2.2 / 0.0, 0.8, 2.2 | 0.41; 2.06 / 0.42; 2.06 | 0.0, 0.000 / 0.0, 0.000 | 0.25; 2.69 / 0.31; 2.14 | 0.98, 0.98 / 0.98, 0.98 |
+| Made floor | 12.0 | 0.0 / - | 0.0, 1.0, 1.4 / - | 0.39; 1.52 / - | 0.0, 0.000 / - | 0.18; 1.27 / - | 0.98, 0.98 / - |
+| Far corner, made floor | 14.2 | 0.0 / 0.0 | 0.0, 1.0, 2.2 / 0.0, 1.0, 2.3 | 0.43; 2.13 / 0.47; 2.13 | 0.0, 0.000 / 0.0, 0.000 | 0.27; 1.71 / 0.26; 1.71 | 0.98, 0.98 / 0.98, 0.98 |
+| Spawn, road | 0.6 | 0.0 / 0.0 | 0.0, 0.1, 0.1 / 0.0, 0.1, 0.1 | 0.02; 0.11 / 0.02; 0.12 | 0.4, 0.000 / 0.4, 0.000 | 0.01; 0.13 / 0.01; 0.14 | 0.06, 0.06 / 0.06, 0.06 |
+| Oxgate, street | 9.5 | 0.0 / 0.0 | 0.0, 0.2, 0.6 / 0.0, 0.2, 0.6 | 0.15; 0.69 / 0.13; 0.44 | 1.8, 0.000 / 2.6, 0.000 | 0.07; 0.67 / 0.08; 1.07 | 0.49, 0.49 / 0.49, 0.49 |
+| Road out of Oxgate | 9.9 | 0.0 / - | 0.0, 0.6, 1.1 / - | 0.33; 2.07 / - | 8.7, 0.000 / - | 0.15; 1.81 / - | 0.49, 0.49 / - |
+| Far end of the old highway | 13.8 | 0.0 / 0.0 | 19.5, 0.9, 2.2 / 26.6, 1.0, 2.2 | 0.43; 1.96 / 0.45; 1.77 | 11.0, 0.006 / 10.8, 0.010 | 0.19; 2.24 / 0.20; 1.75 | 0.98, 0.98 / 0.98, 0.98 |
+
+**Yes, at 10 km there is a difference a player could see, but only in first person while moving: by the numbers (nobody has looked yet) the weapon in the hand and the dashboard tremble by one to three pixels, starting between 5.5 and 6.2 km out on the diagonal, where one coordinate passes 4,096 m, and plain on both from 8 km; seen from behind, and in how anything moves or feels, no.**
+
+## Iteration 997 (2026-12-23 17:40): a trailer of Oxgate's court no longer stands in the street (one of Q63's 29)
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.900
+
+**What changed.** The one of the 29 things in lanes that was Oxgate's: a single-wide trailer (`HomeF`) of the trailer court's north square `oxgate_edge_e6`, which stood 1.9 m into the street along that square's south edge (the street between `e6` and `e7`, street (-59, 82)-(-58, 82)). It is a placement, made by `tools/make_oxgate_edge.py`: the generator's table told `e6` and `e7` that a street runs only along their west side, so its own check let the trailer stand to 45 m from the square's middle, and the painted trailer is longer than the box it checks. Now `e6` says its streets are west and south, `e7` west and north (the kerb limit then holds on that side too), and `HomeF` stands 3 m farther north (z 34 to 31). `mods/base/blocks/oxgate_edge_e6.tscn` is written again by the generator; nothing else in the 26 edge squares changed. No `region.json`, no `core/`: the map lock was not needed.
+
+**What a player sees.** The trailer at the north-west of the court no longer juts into the street's south lane; it stands back 1.5 m from the lane's edge. A picture from the air along the road, the game alone: `pictures/mac_q63/e6_trailer_court_clear_of_the_road.png` (a new camera at 1280 x 720 through `tools/shots.gd --views`).
+
+**Verified.**
+- `lanes` over the whole region, before: `LANES: FAIL (29 things in lanes over 9248 squares ...)`; after: `LANES: FAIL (28 things in lanes over 9248 squares ...)`, and the Oxgate block is no longer named.
+- `--lanes-fault` (a 2 m box in the first lane asked), on the square: `LANES: FAIL (1 things in lanes ... LanesFaultBox of base:oxgate_edge_e6 ...)`. It still fails, named.
+- The generator's own check is the made fault for the placement: with the new street flags and the old `HomeF` place it printed `OXGATE_EDGE: FAIL (26 squares)`; with the new place, `OXGATE_EDGE: PASS (26 squares)`.
+- Load check: `LOAD fixed=311 roaming=77`, no errors, exit 0.
+
+**Not verified.** Windows; a guest; a walk along that street (the lane check and one picture only). The 28 left are Q63's and wait for Oxgate (`docs/cards/data/lanes_places.txt` no longer lists this place); a second look at the other edge squares' streets (the `"street"` flags of `e3`, `e4`, `e5` and the others) is not done: `lanes` finds nothing there.
+
+**Backlog.** Q63 (28 places, held); the Windows sweep of the tools.
+
+## Iteration 998 (2026-12-23 17:40): the Windows sweep of the tools: no perl, timeout, sed, awk or /tmp left in Python or GDScript
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** Notes only: the Windows sweep of the tools. I searched every tracked Python, GDScript, PowerShell and shell file outside `.test/` (1,783 files) for shell-outs to perl, timeout, gtimeout, sed and awk, and for `/tmp` paths.
+
+**The list.**
+- **Python and GDScript: none left.** No `.py` or `.gd` file shells out to perl, timeout, gtimeout, sed or awk, and none writes to a `/tmp` path (the only `/tmp` strings are the sample text of the privacy scrubbers, `tools/watch_role.py:268` and `:270`, and the folder patterns in `core/bug_report.gd`, `tools/bug_reports.py`: data, not paths used). The two that did, `tools/script_docs.py` and `tools/mod_scripts.py`, were mended in Iterations 974 and 980 (`subprocess.run(timeout=)`). `tools/watch_finish_test.py:554` asks bash for `perl` on purpose: it tests `tools/watch.sh`. `tools/godot_running.py` has a Windows branch (PowerShell) already. `tools/check.py:101` and `tools/sweep.py:290` use `os.killpg` behind `hasattr`/their own guards.
+- **Shell and PowerShell files (Mac-only by design; not mended):** `tools/watch.sh` (perl `alarm` for a session's time limit at :217; `sed` and `awk` through :315 to :546), `tools/launcher_test.sh` (`gtimeout` at :132 and :162, `perl` for sleeps at :104, :164, :170, `sed` at :43), `launcher/OpenCity.command` (`sed` at :45 and :48, `awk` at :64), `tools/check_watch_note.ps1:69` (a `sed -i` inside a test's bash text), plus `tools/mo.sh`, `tools/sweep.sh`, `tools/claudia_wake.sh` and `tools/clear_generated.sh`, which use `/dev/null` and Unix tools. The watchers are off and the launcher's `.command` is the Mac's; none is a Windows job.
+- **Need a Windows run to prove (they call Unix-only programs with no Windows branch):** `tools/one_window.py` (`ps -axo`), `tools/postcards.py:64` (`ps`), `tools/make_claudia.py:108` (`ps`), `tools/make_story.py:353, :389` (`lsof`, `ps`), `tools/soak.py:315, :316` (`ps`, `lsof`), `tools/localmodel/gate.py:28` (`ps`). `tools/check_watch_claim.py`, `tools/check_watch_vera.py` and `tools/pool.py:799` call `bash tools/watch.sh` and need bash.
+- **Also:** `tools/land.gd`, `tools/lines.gd` and `tools/weathers.gd` try `python3` then `python`, which is right on Windows.
+
+**Verified.** The searches are greps over the tracked files (the lists above are what they printed). Nothing was changed, so no check was run.
+
+**Not verified.** That the seven "need a Windows run" tools fail on Windows: I did not run them there. A shell-out written another way (a name built from a variable) would not show in a grep.
+
+**Backlog.** The seven tools above, when a Windows run is free (each could use `tools/godot_running.py`'s PowerShell branch).
+
+## Iteration 999 (2026-12-23 17:42): check_contributing is PASS again, and the ps/lsof tools are sorted
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** Notes only. `tools/check_contributing.py` was `FAIL (5)` on the first count and `FAIL (1)` when I started, because the arm's and the water's tools had been named by their landings in the meantime; the one left was `tools/oxgate_college_ways.json`, which `tools/make_oxgate_college.py` writes for `tools/oxgate_college.gd`. `docs/testing_catalog.md` now names it, next to its maker. It is now `CONTRIBUTING: PASS`. (`make_oxgate_arm.py`, `make_oxgate_water.py`, `oxgate_highway_routes.json` and the checks `oxgate_water` and `oxgate_water_game` are named already.)
+
+**The seven tools that call `ps` or `lsof` (Iteration 998), sorted.** A sweep entry or a card that runs one on Windows: none. `tools/postcards.py` is in the sweep as `postcards_page`, but only with `--self-test`, which never calls `ps` (`window_copies()` is called from the real run at line 179 only). `tools/one_window.py` and `tools/soak.py` are in no sweep entry and no card (`soak_trim` is a game switch, `--soak`, not `tools/soak.py`). So none is mended. Mac-only, left alone: `tools/make_claudia.py` and `tools/make_story.py` (the Claude Radio story makers; the radio is off the dial) and `tools/localmodel/gate.py`. Still on the list for a Windows run, if one is ever asked for: `tools/one_window.py`, `tools/soak.py`, and the real run of `tools/postcards.py`.
+
+**Verified.** `python3 tools/check_contributing.py`: `CONTRIBUTING: PASS`; `--break=R1` (a made tool file): `CONTRIBUTING: FAIL (1)`. The sweep and card searches are greps of `tools/sweep.json`, `docs/cards/` and `NOW.md`.
+
+**Not verified.** Windows.
+
+**Backlog.** The guest's arrest in a car (a play fault); the pursuit red.
+
+## Windows 748 (2026-12-23 17:48): pictures of Oxgate's gorge as it stands on main, with the frame time at each
+
+*Written by Claude, on the PC.*
+
+**Pictures only.** Nothing in the game changed; the version is not advanced. Taken on the Windows PC in a 1920x1080 window (Direct3D 12, RTX 3060), a player-style copy of main at 56ce2715 (version 0.1.898), noon, clear, the frame rate uncapped, the HUD hidden. One run.
+
+| picture | median ms | p95 ms | worst ms |
+| --- | --- | --- | --- |
+| [from Main Street's bridge, looking down the river](docs/pictures/windows748/gorge_bridge_down_river.png) | 11.9 | 17.3 | 25.4 |
+| [from the park at the foot of the stair](docs/pictures/windows748/gorge_park_by_stair.png) | 16.2 | 25.5 | 40.7 |
+| [from a boat's height under the bridge](docs/pictures/windows748/gorge_boat_under_bridge.png) | 16.2 | 24.9 | 37.1 |
+| [from the open water south of the gorge](docs/pictures/windows748/gorge_south_end_from_lake.png) | 10.7 | 15.9 | 24.4 |
+
+Each frame time is over 10 s from a still camera after 30 s of settling.
+
+**Seen in them, not mended and not looked into.** Level bands of different shades lie across the open water (the fourth picture). Some of the bridge's far pier legs seem to end above the ground (the second and third pictures). No closed south end is left to record: with the open water's fourth piece in, the river already runs out into it.
+
+**Not verified.** The gorge's own game check was not run again (Emmett's order). Rain, night, a guest.
+
+## Windows 749 (2026-12-23 17:49): Bottom Road goes over Oxgate's gorge again, on its own bridge
+
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.901.
+
+**What a player gets.** Bottom Road, at Oxgate's south edge, is one road again. It crosses the gorge on 400 m of deck, about 25 m clear of the river, with a parapet each side and its piers standing in the water and on the banks. The barricades that shut both ends are gone. A motorboat goes under it.
+
+**What changed.**
+- `tools/make_oxgate_river.py`: `bottom_bridge()` takes the place of `cut_bottom()`. `row_6_1_west` and `row_6_1` are one way again, `row_6_1`, with 11 places over the gorge from x -8450 to -8050, on a straight line between the land at both banks (26.4 m and 27.8 m).
+- A country road stands a pier every 22 m, which would put one in the middle of the river. The deck wears a look of its own, `country_bridge` (`mods/base/ways/ways_look.json`): a country road's, with piers 44 m apart and 4.5 m corners. No change to `core/ways.gd`. It is a plain deck; the kit's model for this crossing (`kit_bridge_road_300`) is not in it.
+- Taken away with the closures: the blocks `oxgate_gorge_closed_west` and `_east` and their two squares; the map check's "Bottom Road is cut at the gorge, both ends closed" and "Bottom Road's gap holds both bank tops"; its faults `overrun`, `whole` and `open`; the game check's G13 and its fault `--gorge-no-closed`. In their place: "Bottom Road's bridge" and "Bottom Road's deck reaches over both bank tops", with the faults `deck6`, `noy6`, `sag6` and `pier6`. G12 now asks for the deck.
+- `tools/bridges.gd` has `--bridges-back`, the car driven the other way, and the sweep a line for it, `bridges_bottom_road`.
+
+**Verified**, on the Windows PC:
+- On the merge with main: load check `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0. The map keeps everything main's had: only this road, the two closures' squares and the road names in the gorge's own earthworks differ.
+- "Bottom Road's bridge" passes: its ends 0.00 m off the land, 25.4 m of room for a boat, 9 piers, the nearest 21.5 m from the river's middle. All four new faults fail on that line.
+- `OXGATE_RIVER: FAIL` on two other lines, **the same on main without this**: a bank of 28.2 degrees at (-8072, 9960), and the closed south end, 17.0 m over the water. Before main's newest water pieces it passed, 0 faults, and every made fault failed.
+- `OXGATE_WATER`, `PLAN_TOWN`, `PLAN_FLATS`, `PLAN_DISTRICTS`, `PLAN_EDGES`, `PLAN_SLICE`, `PLAN_ROUTES` and `PLAN_GROUND` pass; `PLAN_MASTER`, `check_ways.py` and `check_section.py country_south_west` fail as on main.
+- Before the merge, in the game: `BRIDGES: PASS` for `row_6_1` both ways, all 10 stretches of deck, and 6 of 6 crashes at 20 m/s kept on it by the parapet; `--bridges-no-deck` FAILS. `--gorge-only=south`: `GORGE: PASS`, 5 of 5; the motorboat went under the bridge to the south end and back, never aground.
+
+**Not verified.**
+- The guest's half, owed to a Mac.
+- `BRIDGES` for the whole region; the full `--gorge-alone`; `check_earth.py` on the merge (before it, the same three lines as recorded for main at Windows 741).
+- Pictures and frame cost.
+
+**Falls short.** Plain concrete, no lamps, no walk for a person on foot.
+
+**Backlog**: pictures of the bridge; the two red lines of `OXGATE_RIVER` at the gorge's south end, where the lake now reaches it; Main's bridge lamps (card Q21); the guest's half.
+
+## Iteration 1000 (2026-12-23 17:53): Oxgate's glass works: the furnace hall, the bottle warehouses and the trucks' ways in, south of Main by the gorge
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.902
+
+**What a player now sees.** South of Main Street, between Water Street and the river's gorge on one side and the town on the other, the glass works stand: 19 squares, 17 buildings. The hot end has the furnace hall, whose windows are lit every night, the forming hall joined to it by a bridge, the batch house with its sand shed, and half of the conveyor. The way out has the warehouses for the empties and the full goods, truck yards and lanes, 12 marked parking spaces and 12 parked vehicles. A sand truck and a delivery truck each have their whole way through the yards. A new street runs south beside them for five squares.
+
+**Where it came from.** Pieces 11 and 12 of docs/towns/oxgate.md, on `ready/oxgate-glass-works` (1187a0b33, notes b036f5658). They waited for the gorge to run past row 83. It does since Windows 741, and on past row 89. The 19 blocks are the source's, byte for byte. `region.json` and `painted.json` were remade by their tools on this main: the 19 squares, one street and 11 painted entries more, each the same as the source's, nothing lost.
+
+**The ground.** The works level 21 corners at 29.4 m, up to 0.9 m from where the land lay. The gorge's bank and the park's road are fitted to the land beside them, so they move with it, by 0.1 m at most.
+
+**What changed in the tools.**
+- `make_region.py` calls the works' squares, street and ground, before the gorge's.
+- `make_painted_json.py`: a model named in `ALWAYS` has every window lit every night (the furnace hall; its tanks never go out). The painted warehouse has no windows and says so.
+- `oxgate_painted.py`: the warehouse's painted model may stand taller than the old one, for its roof fans.
+- Two checks more in the sweep, `oxgate_works_west_blocks` and `oxgate_works_west_walk`.
+
+**Verified.**
+- OXGATE_WORKS_WEST PASS (19 squares); all 14 of its made faults FAIL.
+- In the game, OXGATE_WORKS_WEST_WALK PASS (82 s): every open doorway walked into, a pickup down each way in, yard and lane, and both trucks' shapes along their whole ways. No ERROR line.
+- OXGATE_RIVER, back to back on the same main with and without the works: the same two lines fail both times (a bank of 28.2 degrees at (-8072, 9960), and the shore's end of the gorge), and nothing else changes but the count of squares and 1 cm at the park road's end. Those two reds are main's own, at the river's mouth.
+- The makers of the edges, the highway, the strip, the hospital, the river flats, downtown, the county building, the campus, the quad, the open water, the smaller arm, the east side, its streets and the college all PASS with the works in, and none leaves a committed scene out of step.
+- PLAN_TOWN, PLAN_DISTRICTS and PLAN_EDGES PASS, PAINTED WINDOWS PASS (414 models), `check_section oxgate` PASS; `check_section country_south_west` has the gorge's own red, B1 (Windows 741), and no other.
+- `check_ways` has the one failing line main has, and `check_earth` main's three (branches_e1, branches_lake_ramp, north_arrivals); the earth check also passes the gorge's works as moved.
+- The load check on this main: `LOAD fixed=311 roaming=77`, no ERROR, exit 0.
+
+**Not verified.** Pictures by day and night (the PC's). The walk's own made faults on this Mac. A truck driven by its own physics through the sand shed and under the bridge: the check moves a truck's shape along the way. A guest, frame time, a Blender rebuild. Main Street's maker was not run (card T01 says why).
+
+**Backlog.** The bottling hall's ground is left bare for its own piece. The cereal works and freight row wait for the river's stretch north of Main.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

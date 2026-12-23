@@ -2229,6 +2229,10 @@ func _ready() -> void:
 			var thief: Node = load("res://tools/takecar.gd").new()
 			add_child(thief)
 			thief.run(self)
+		elif arg == "--precision":       # measure, both halves (host and guest): does anything shake or drift far from the map's middle (tools/precision.gd)
+			var precision: Node = load("res://tools/precision.gd").new()
+			add_child(precision)
+			precision.run(self)
 		elif arg == "--parkedtheft":    # development tool (item 640): taking a parked car is a crime if seen, then quit
 			var pt: Node = load("res://tools/parkedtheft.gd").new()
 			pt.name = "ParkedTheft"                # (the same path on both, for the guest's report)
