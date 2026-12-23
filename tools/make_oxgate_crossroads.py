@@ -345,8 +345,17 @@ DARK = ast.literal_eval(re.search(r"^DARK = (\(.*?\))", open(os.path.join(HERE, 
 
 
 def roles(g):
-    f = os.path.join(ART, g + ".json")
-    return json.load(open(f, encoding="utf-8"))["roles"] if os.path.exists(f) else []
+    """The materials a model is built with, from its own file (mods/base/models/<g>.glb, the glTF's JSON chunk): what
+    core/blocks/night_glass.gd looks for by name. Not art/data/<g>.json, whose list can name a part the built model has
+    not got (oxgate_gullys lists "glass" and has none)."""
+    import struct
+    f = os.path.join(HERE, "..", "mods", "base", "models", g + ".glb")
+    if not os.path.exists(f):
+        return []
+    with open(f, "rb") as fh:
+        head = fh.read(20)
+        j = json.loads(fh.read(struct.unpack("<I", head[12:16])[0]))
+    return [m.get("name", "") for m in j.get("materials", [])]
 
 
 def lights(g):
@@ -591,6 +600,7 @@ def check():
     ok = dressed() and ok
     ok = lit_at_night() and ok
     ok = glass_lit() and ok
+    ok = no_dead_glass() and ok
     print("OXGATE_STRIP: %s (%d of %d pads)" % ("PASS" if ok else "FAIL", BUILT, len(ORDER)))
     return ok
 
@@ -617,6 +627,22 @@ def glass_lit():
                 dark.append("%s %s (%s)" % (nm, path, g))
     print("  buildings with glass and no window lit at night: %s" % (", ".join(dark[:8]) + (" and %d more" % (len(dark) - 8) if len(dark) > 8 else "") or "none"))
     return not dark
+
+
+def no_dead_glass():
+    """No NightGlass in the strip's written scenes lights a part its model has not got (a scripted node that lights
+    nothing, and keeps its square from being stored)."""
+    dead = []
+    for row, side in ORDER[:BUILT]:
+        nm = block_name(row, side)
+        text = open(os.path.join(OUT, nm + ".tscn"), encoding="utf-8").read()
+        models = {q[0]: q[1] for q in oxgate_painted.buildings(text)}
+        for q in re.split(r"\n(?=\[)", text):
+            head = re.match(r'\[node name="NightGlass" type="Node3D" parent="([^"]+)"\]', q)
+            if head and (re.search(r'^role = "([^"]+)"', q, re.M) or [None, "glass"])[1] not in roles(models.get(head.group(1), "")):
+                dead.append("%s %s (%s)" % (nm, head.group(1), models.get(head.group(1), "?")))
+    print("  NightGlass lighting a part its model has not got: %s" % (", ".join(dead) or "none"))
+    return not dead
 
 
 def dressed():
