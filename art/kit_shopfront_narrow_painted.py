@@ -25,7 +25,7 @@ WALL = "#9c5c49"
 TRIM, LIT, DARK = "#2f5143", "#7d9f89", "#15241f"
 DOOR = "#7a3428"
 LIME = "#d3cab4"
-W0, FRONT0, ROOF, HIGH, PARA = -3.75, 4.08, 7.75, 8.20, 8.75
+W0, FRONT0, ROOF, HIGH, PARA = -3.75, 4.08, 7.87, 8.20, 8.75
 XS = (-2.25, 0.0, 2.25)
 LOOK = {"trim": TRIM, "lit": LIT, "dark": DARK, "scene": {"shade": "#3d5c4c"}}
 
