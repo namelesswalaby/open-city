@@ -207,6 +207,7 @@ def build():
         b.box((0.0, PARAPET_Y + 0.07, zf - sgn * 0.20), (BAR_E - BAR_W + 0.12, 0.14, 0.52), m["limestone_light"])
     # Lobby pavilion roof & parapet
     b.box((0.0, FLOOR_YS[4] + 0.12, (BAR_S + LOB_S) / 2), (LOB_E - LOB_W - 0.72, 0.24, LOB_S - BAR_S), m["roof"])
+    b.hit((0.0, FLOOR_YS[4] + 0.12, (BAR_S - 0.36 + LOB_S) / 2), (LOB_E - LOB_W - 0.72, 0.24, LOB_S - BAR_S + 0.36))
     b.box((0.0, p_ym, LOB_S - 0.20), (LOB_E - LOB_W, p_h, 0.40), m["brick"])
     b.box((0.0, PARAPET_Y + 0.07, LOB_S - 0.20), (LOB_E - LOB_W + 0.16, 0.14, 0.52), m["limestone_light"])
     for sx in (LOB_W + 0.20, LOB_E - 0.20):
@@ -231,10 +232,21 @@ def build():
             else:
                 b.box((xf, p_ym, 0.0), (0.40, p_h, WZ), m["brick"])
                 b.box((xf, PARAPET_Y + 0.07, 0.0), (0.52, 0.14, WZ + 0.16), m["limestone_light"])
+    # The parapets' solid, to the top of their coping (until 2026-12-23 they had none: a skid or a foot went through them).
+    # The same outline as kit_dormitory_painted.py's copings, which wears this solid: open where the bar runs into the lobby and wings.
+    o, i = 0.08, 0.4
+    for x0, x1, z0, z1 in (
+            (W - o, BAR_W + o, N - o, N + i), (W - o, BAR_W + o, S - i, S + o), (BAR_E - o, E + o, N - o, N + i), (BAR_E - o, E + o, S - i, S + o),
+            (W - o, W + i, N + i, S - i), (E - i, E + o, N + i, S - i),
+            (BAR_W - i, BAR_W + o, N + i, BAR_N + i), (BAR_W - i, BAR_W + o, BAR_S - i, S - i),
+            (BAR_E - o, BAR_E + i, N + i, BAR_N + i), (BAR_E - o, BAR_E + i, BAR_S - i, S - i),
+            (BAR_W + o, BAR_E - o, BAR_N - o, BAR_N + i), (BAR_W + o, LOB_W + i, BAR_S - i, BAR_S + o), (LOB_E - i, BAR_E - o, BAR_S - i, BAR_S + o),
+            (LOB_W - o, LOB_E + o, LOB_S - i, LOB_S + o), (LOB_W - o, LOB_W + i, BAR_S + o, LOB_S - i), (LOB_E - i, LOB_E + o, BAR_S + o, LOB_S - i)):
+        b.hit(((x0 + x1) / 2, (FLOOR_YS[4] + PARAPET_Y + 0.14) / 2, (z0 + z1) / 2), (x1 - x0, PARAPET_Y + 0.14 - FLOOR_YS[4], z1 - z0))
     # Two plain brick rooftop elevator/stair mechanical penthouses
     for px in (-22.0, 22.0):
         b.box((px, FLOOR_YS[4] + 1.50, 0.0), (5.40, 2.80, 4.60), m["brick_dark"], solid=True)
-        b.box((px, FLOOR_YS[4] + 2.96, 0.0), (5.70, 0.18, 4.90), m["limestone_light"])
+        b.box((px, FLOOR_YS[4] + 2.96, 0.0), (5.70, 0.18, 4.90), m["limestone_light"], solid=True)
 
     # --- Walkable Ground-Floor Corridor & Central Student Commons Interior ---
     b.box((0.0, FLOOR_YS[1] - 0.16, 0.0), (WX - 0.72, 0.32, 4.40), m["plaster"], solid=True)
