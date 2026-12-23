@@ -349,7 +349,7 @@
     {"name": "stanehollow_chapel", "args": ["--host", "--stanehollowchapel"], "pass": "^CHAPEL: PASS", "secs": 90, "weight": 1, "break": ["--chapel-nowalls"]},
     {"name": "stone_row", "args": ["--host", "--stonerow", "--map=base:region"], "pass": "^ROW: PASS", "secs": 240, "weight": 1, "break": ["--row-turn", "--row-trap"]},
     {"name": "oxgate", "args": ["--host", "--oxgate", "--map=base:region"], "pass": "^OXGATE: PASS", "fail": "OXGATE: FAIL|ERROR|Parse Error", "exit0": true, "secs": 180, "weight": 1, "break": ["--oxgate-turn", "--oxgate-fat", "--oxgate-steves-shut"]},
-    {"name": "oxgate_sightlines", "args": ["--host", "--oxgatesight", "--map=base:region"], "pass": "^OXGATE_SIGHTLINES: PASS", "fail": "OXGATE_SIGHTLINES: FAIL|ERROR|Parse Error", "exit0": true, "secs": 240, "weight": 1, "break": ["--oxgate-sight-turn"]},
+    {"name": "oxgate_sightlines", "args": ["--host", "--oxgatesight", "--map=base:region"], "pass": "^OXGATE_SIGHTLINES: PASS", "fail": "OXGATE_SIGHTLINES: FAIL|ERROR|Parse Error", "exit0": true, "secs": 240, "weight": 1, "break": ["--oxgate-sight-turn", "--oxgate-sight-dark"]},
     {"name": "omnimart", "args": ["--host", "--omnimart", "--map=base:region"], "pass": "^OMNIMART: PASS", "fail": "OMNIMART: FAIL|ERROR|Parse Error", "exit0": true, "secs": 180, "weight": 1, "break": ["--omni-shut", "--omni-turn"]},
     {"name": "mill_church", "args": ["--host", "--millplace", "--map=base:region", "--millplace-church"], "pass": "^MILLPLACE: PASS", "secs": 300, "weight": 1, "break": ["--millplace-boxchurch"]},
     {"name": "stone_farm", "args": ["--host", "--stonefarm"], "pass": "^FARM: PASS", "secs": 90, "weight": 1, "break": ["--farm-nowalls"]},
@@ -481,7 +481,7 @@
     {"name": "houseboatprop", "args": ["--host", "--houseboatprop"], "pass": "^HOUSEBOATPROP: PASS", "secs": 150, "weight": 1, "break": ["--houseboatprop-break"]},
     {"name": "houseboat", "args": ["--host", "--houseboat", "--lag=150"], "guest": ["--houseboat", "--lag=150", "--player-secret=houseboat-guest"], "pass": "^HOUSEBOAT: PASS", "weight": 2, "secs": 240, "break": ["--houseboat-break=aboard"]},
 
-    {"name": "ways_region", "args": ["--host", "--ways", "--map=base:region"], "pass": "^WAYS: PASS", "weight": 2, "secs": 420},
+    {"name": "ways_region", "args": ["--host", "--ways", "--map=base:region"], "pass": "^WAYS: PASS", "weight": 2, "secs": 420, "break": ["--ways-break-mouth", "--ways-break-mitre"]},
     {"name": "land", "core": true, "args": ["--host", "--land", "--map=base:region"], "pass": "^LAND: PASS", "weight": 2, "break": ["--land-break=within", "--land-break=crops", "--land-break=fields", "--land-break=fencerows"]},
     {"name": "farways", "args": ["--host", "--farways", "--map=base:region"], "pass": "^FARWAYS: PASS", "weight": 2, "break": ["--farways-break=mesh", "--farways-break=strips", "--farways-break=lines"]},
     {"name": "lampsout", "args": ["--host", "--lampsout"], "pass": "^LAMPSOUT: PASS", "fail": "LAMPSOUT: FAIL|SCRIPT ERROR|Parse Error", "exit0": true, "secs": 120, "break": ["--lampsout-break"]},

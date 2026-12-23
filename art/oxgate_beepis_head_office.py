@@ -113,8 +113,8 @@ def build():
     b.box((CX, TOP_Y + 0.72, 0.0), (WX - 1.4, 0.30, WZ - 1.4), m["roof"], solid=True)
     # Rooftop brick elevator penthouse & HVAC screen so roof reads distinctively from above
     b.box((8.0, TOP_Y + 2.35, -7.0), (9.5, 3.00, 7.5), m["brick_dark"], solid=True)
-    b.box((8.0, TOP_Y + 3.92, -7.0), (9.9, 0.22, 7.9), m["terracotta"])
-    b.box((-8.0, TOP_Y + 1.45, -2.0), (7.0, 1.20, 5.0), m["bronze"])
+    b.box((8.0, TOP_Y + 3.92, -7.0), (9.9, 0.22, 7.9), m["terracotta"], solid=True)
+    b.box((-8.0, TOP_Y + 1.45, -2.0), (7.0, 1.20, 5.0), m["bronze"], solid=True)
     b.box((CX, TOP_Y + 1.15, S - 0.35), (WX, 1.30, 0.70), m["terracotta"])
     b.box((CX, TOP_Y + 1.15, N + 0.35), (WX, 1.30, 0.70), m["brick_dark"])
     b.box((W + 0.35, TOP_Y + 1.15, 0.0), (0.70, 1.30, WZ), m["terracotta"])

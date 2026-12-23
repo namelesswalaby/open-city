@@ -419,7 +419,7 @@ def build():
     b.box((0.0, MALL_H + 2.55, 0.0), (36.0, 1.50, 32.0), m["skylight"], solid=True)
     b.box((0.0, MALL_H + 4.05, 0.0), (24.0, 1.50, 20.0), m["skylight"], solid=True)
     b.box((0.0, MALL_H + 5.25, 0.0), (12.0, 0.90, 10.0), m["skylight"], solid=True)
-    b.box((0.0, MALL_H + 5.78, 0.0), (12.4, 0.18, 10.4), m["terracotta"])
+    b.box((0.0, MALL_H + 5.78, 0.0), (12.4, 0.18, 10.4), m["terracotta"], solid=True)
 
     # Exterior Mall Parapet Roofline Coping & Rooftop HVAC Units on Inline Wings
     for sx in (-46.0, 46.0):

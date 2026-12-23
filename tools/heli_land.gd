@@ -542,6 +542,7 @@ func _scan(mid: Vector3, half: float) -> Dictionary:
 	var meshes := _meshes_near(mid, half + 10.0)
 	var bare: Array = []
 	var best := Vector3.INF
+	var best_even := false
 	var looked := 0
 	var x := -half + 2.0
 	while x < half:
@@ -570,11 +571,33 @@ func _scan(mid: Vector3, half: float) -> Dictionary:
 						no_solid = false
 				if flat and no_solid:
 					bare.append({"at": d, "solid": "%.2f" % solid_y, "mesh": mesh_name})
-				if flat and (best == Vector3.INF or d.y > best.y):
-					best = d
+				# The highest flat place, but one with no kerb, skylight or parapet under a skid before one with: the
+				# 25 points above can step over a kerb 0.3 m wide. With no even place the roof is landed on all the same.
+				if flat and (best == Vector3.INF or d.y > best.y or not best_even):
+					var even := _even(space, d, skip)
+					if best == Vector3.INF or (even and not best_even) or (even == best_even and d.y > best.y):
+						best = d
+						best_even = even
 			z += 4.0
 		x += 4.0
 	return {"bare": bare, "best": best, "looked": looked}
+
+
+## True when the solid under a landing's footprint is one level, looked at every 0.4 m. It says only where to land:
+## the solids are held to each other here, and to what is drawn by the scan and the landing.
+func _even(space: PhysicsDirectSpaceState3D, at: Vector3, skip: Array[RID]) -> bool:
+	var lo := INF
+	var hi := -INF
+	for i in 14:
+		for j in 19:
+			var s := _down(space, Vector3(at.x - FLAT + FLAT * 2.0 * i / 13.0, at.y + 2.0, at.z - 3.6 + 7.2 * j / 18.0), skip, 6.0)
+			if s == Vector3.INF:
+				return false
+			lo = minf(lo, s.y)
+			hi = maxf(hi, s.y)
+			if hi - lo > 0.04:
+				return false
+	return true
 
 
 ## The places a landing needs flat: a grid over 5.2 by 7.2 m (the skids and the body over them).

@@ -173,8 +173,9 @@ LEVEL_REACH = 120.0         # corners this near a motorway take the land's heigh
 RESERVOIR = {"level": 30.0, "bed": 18.0, "rim": 34.0}
 # Study 35, East 1. Only the uphill corner exceeds the underside clearance.
 # Apply a cut inside the eastern family row. Keep the original grade elsewhere.
+# The lake-side ramp passes 13 m from it, down to the parking under the same building.
 BRANCHES_CUT = {
-    "name": "branches_e1", "kind": "works", "face": 1.0, "bare": False,
+    "name": "branches_e1", "kind": "works", "ways": ["branches_lake_ramp"], "face": 1.0, "bare": False,
     "levels": [{"how": "cut", "y": 33.50,
                 "line": [[round(6679.303 + .985528318*u + .169510871*v,3),
                           round(-5310.527 - .169510871*u + .985528318*v,3)]
@@ -205,11 +206,14 @@ def parking_bed(west, north, east, south):
 
 
 BRANCHES_LAKE_RAMP = {
-    "name": "branches_lake_ramp", "kind": "works", "ways": ["branches_lake_ramp"], "face": 4.0, "bare": False,
-    # Earthwork edges feather inwards over 4 m. Include that length and one
-    # ground mesh interval beyond the retaining walls, especially at the turns.
-    "levels": [{"how": "set", "y": BRANCHES_RAMP_FOOT - .25, "line": parking_bed(86, 59, 111, 124)},
-               {"how": "cut", "y": BRANCHES_RAMP_FOOT - .6, "line": parking_bed(2, 56, 98, 124)}],
+    "name": "branches_lake_ramp", "kind": "works", "ways": ["branches_lake_ramp"], "face": 6.5, "bare": False,
+    # Earthwork edges feather inwards over 6.5 m: the hollow's bank is up to 6.2 m high on these lines,
+    # and a face keeps to 1 in 1 (check_earth.py, E3). The lines stand 2.5 m further out than a 4 m
+    # face's did, so the level ground under the decks stays where it was. The cut's east line has not
+    # moved: the ground there would leave the apron slab's underside, at 16.98 m. The lines also take in
+    # one ground mesh interval beyond the retaining walls, especially at the turns.
+    "levels": [{"how": "set", "y": BRANCHES_RAMP_FOOT - .25, "line": parking_bed(83.5, 56.5, 113.5, 126.5)},
+               {"how": "cut", "y": BRANCHES_RAMP_FOOT - .6, "line": parking_bed(-.5, 53.5, 98, 126.5)}],
     "ramps": [],
 }
 

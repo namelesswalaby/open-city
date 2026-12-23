@@ -16,7 +16,7 @@ extends Node
 ##                not how it looks (a look is judged on the PC), and takes no shadow into account.
 ## The limits are written here before the first run and are not tuned to it.
 ## Ends OXGATE_SIGHTLINES: PASS or FAIL, and a list of what fails. --oxgate-sight-turn turns Gully's sign a quarter turn
-## (edge-on to the road): its last clear stretch on leg B falls from 139 m to 76 m and a new line joins the list.
+## (edge-on to the road; --oxgate-sight-dark takes its light at night away): its last clear stretch on leg B falls from 139 m to 76 m and a new line joins the list.
 
 const LIMITS := {
 	"gully_clear_stretch_min": 100.0,       # m, Gully's sign must be in view from at least this far on the way in (leg B)
@@ -24,8 +24,10 @@ const LIMITS := {
 	"face_cos_min": 0.26,                 # the sign's face to the view: at most about 75 degrees off square
 	"day_frontage_min": 0.45,             # frontage light at 13:00 (ambient luma 0..1 plus the sun on the face)
 	"night_frontage_min": 0.30,           # frontage light at 23:00 (ambient plus the moon plus street lamps)
-	"night_sign_lit_min": 1,              # lit panes on Gully's sign at night
+	"night_sign_lit_min": 1,              # lit panes, or painted faces with their light drawn, on Gully's sign at night
 }
+const LIT_LEAST := 0.3                     # a night picture's pixel brighter than this is light...
+const LIT_SHARE := 0.05                    # ...and a face with this share of them, or more, is lit
 const STEP := 5.0
 const EYE := 1.2
 const HALF_VIEW := 60.0
@@ -43,6 +45,7 @@ var main: Node
 var fails: Array = []
 var signs: Array = []                      # {name, cell, node, top, mid, normal}
 var turn_on := false
+var dark_on := false
 var c_sampled: Array = []
 
 
@@ -51,6 +54,8 @@ func run(m: Node) -> void:
 	for a in OS.get_cmdline_user_args():
 		if a == "--oxgate-sight-turn":
 			turn_on = true
+		elif a == "--oxgate-sight-dark":
+			dark_on = true
 	_go.call_deferred()
 
 
@@ -83,6 +88,8 @@ func _go() -> void:
 	print("OXGATE_SIGHTLINES: %d strip signs found" % signs.size())
 	if signs.size() < 18:
 		_fail("only %d of the strip's 18 pylon signs found" % signs.size())
+	if dark_on:
+		_dark_gullys(city)
 	if turn_on:
 		_turn_gullys(city)
 		for i in 5:
@@ -150,12 +157,47 @@ func _find_signs(city: Node) -> void:
 				"gully": Vector2i(c, r) == GULLYS, "lit": _lit_panes(s)})
 
 
+## How much of a sign is lit after dark: the panes a night_glass lights, and, since the signs were painted (Windows 674,
+## item 819), each painted surface that draws a night picture (core/look.gd's night_light) with light in it: LIT_SHARE of
+## the picture or more brighter than LIT_LEAST. A black picture, or none, is a dark sign.
 func _lit_panes(s: Node) -> int:
 	var n := 0
 	for g in s.find_children("*", "Node3D", true, false):
 		if g.get("lit") != null and g.get("panes") != null:
 			n += int(g.get("lit"))
+	for mi: MeshInstance3D in s.find_children("*", "MeshInstance3D", true, false):
+		for i in (mi.mesh.get_surface_count() if mi.mesh != null else 0):
+			var m := mi.get_active_material(i) as ShaderMaterial
+			var light = m.get_shader_parameter("night_light") if m != null else null
+			if light is Texture2D and m.shader.code.contains("night_light") and _picture_lit((light as Texture2D).get_image()):
+				n += 1
 	return n
+
+
+func _picture_lit(im: Image) -> bool:
+	if im == null or im.is_empty():
+		return false
+	im = im.duplicate()
+	if im.is_compressed() and im.decompress() != OK:
+		return false
+	var bright := 0
+	for y in im.get_height():
+		for x in im.get_width():
+			if _luma(im.get_pixel(x, y)) > LIT_LEAST:
+				bright += 1
+	return bright >= LIT_SHARE * im.get_width() * im.get_height()
+
+
+## The made fault --oxgate-sight-dark: Gully's sign as it was before its night picture.
+func _dark_gullys(city: Node) -> void:
+	for mi: MeshInstance3D in _root(city, GULLYS).find_child("Sign", true, false).find_children("*", "MeshInstance3D", true, false):
+		for i in mi.mesh.get_surface_count():
+			var m := mi.get_active_material(i) as ShaderMaterial
+			if m != null and m.get_shader_parameter("night_light") is Texture2D:
+				m = m.duplicate()
+				m.set_shader_parameter("night_light", null)
+				mi.set_surface_override_material(i, m)
+	print("OXGATE_SIGHTLINES: the made fault: Gully's sign has no night picture")
 
 
 func _turn_gullys(city: Node) -> void:
