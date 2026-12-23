@@ -1,0 +1,8 @@
+{
+  "name": "Bicycle rack",
+  "_about": "A 4 m row of hoops to lock a bicycle to (art/kit_bike_rack.py), as a street thing.",
+  "model": "models/kit_bike_rack.glb",
+  "share": 0,
+  "seen_to": 250,
+  "solid": [ {"size": [4.0, 0.85, 0.3], "pos": [0, 0.42, 0]} ]
+}

@@ -183,8 +183,8 @@ BUILT_AS = {"The second college": ("base:oxgate_college_",), "College shops": ("
 # Self-storage on to the square it is built on, oxgate_edge_n3 (-6655, 5400); Garden centre's yard 40 m west and 25 m south, behind its shop (-4060, 7970); Farm machinery
 # dealer on to the square it is built on, oxgate_edge_n2 (-6424, 6975; Emmett's ruling (E): no second copies); Mile road car dealer 634 m north up the mile road, with a drive in from it (-4800, 7968);
 # Main Street laundromat and bar 30 m east, on to its own oxgate_east_wash (-5480, 7894); Station Street East clinic 10 m east and 16 m south (-5560, 7660).
-if BREAK == "built":                        # a site of the north side put down on a square the truck stop built: not its own, so it must FAIL
-    SITES.append(("north", "A shed on the truck stop", "nobody", "", [(WORKS, 1, (-6240, 5240, -6225, 5255))], [], 1))
+if BREAK == "built":                        # a site of the north side put down on a square the college built: not its own, so it must FAIL
+    SITES.append(("north", "A shed on the college", "nobody", "", [(WORKS, 1, (-3200, 7690, -3185, 7705))], [], 1))
 if BREAK == "overlap":
     SITES.append(("north", "A shed on the bar", "nobody", "", [(WORKS, 1, (-7875, 6765, -7855, 6780))], [(-7900, 6765, -7890, 6780)], 1))
 

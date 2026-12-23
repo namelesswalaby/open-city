@@ -84572,6 +84572,36 @@ Gemini returned Iteration 963 (`core/earthworks.gd`, `_inside`: two polygon test
 
 **Backlog.** Oxgate's `oxgate_edge_e6` place; the Windows sweep of the tools.
 
+## Iteration 995 (2026-12-23 17:25): Oxgate's second college at Main's east end, with Main Street East and Workshop Road round it
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.898
+
+**What a player now sees.** Follow Main east past the mile road and Oxgate has its second college: 28 squares round a campus with its main hall, library, workshops, dormitories, canteen and a row of shops. There are 368 parking bays, 28 parked cars, a fire pit, bike racks, and a striped crossing over Main Street East.
+
+**Where it came from.** Card T01, the last piece from the back: 8d95714c1 with 9a62e2da8 on `oxgate/town-assembly`. The college's maker reads its campus drawing, which is in the commit before them (df0b94a6c, three files in `art/map`; the card does not name it), so that comes too. The 28 blocks are the source's, byte for byte. `region.json` and `painted.json` were remade by their tools on this main: the college's 28 squares, its road and its levelled ground, and 14 painted entries more, each the same as the source's, nothing lost.
+
+**Roads.** `main_street_east`, one way of about 1.9 km: Main Street East to the campus and Workshop Road round behind it, out on to `col_-2_2`. 12 squares that it crosses join `carry_ways`; the college's maker holds its buildings and lots off it.
+
+**What changed in the tools.**
+- `core/blocks/night_glass.gd`, one line: a painted surface called "inside" never lights as a window.
+- `make_region.py` writes minus nothing as nothing, so a map made on a Mac and one made on the PC no longer differ by a sign.
+- `make_oxgate_college.py`, one margin of a millionth of a metre (mine, not the source's): a piece of paving lay exactly on a limit, and this Mac's Python and the PC's rounded it apart, so one block came out different on each. Now it comes out the same as the PC's.
+- `plan_oxgate_districts.py` and `plan_oxgate_edges.py` read the college as built. The students' path crosses Main Street East and `col_-2_2` on zebras, as the college built them, where the drawing had lights: looser there by that ruling (E), which walaby may strike. One made fault more in the sweep (`plan_edges --break=zebra`); `built` is back on the college's square, as at the source.
+
+**Verified.**
+- OXGATE_COLLEGE_BLOCKS PASS; its made faults `road`, `air`, `mouth`, `dark` and `zebra` all FAIL.
+- In the game, OXGATE_COLLEGE PASS (101 s), the walk's first run on this town, on main as it stood before the gorge. WINDOWS PASS, for the line in `night_glass.gd`.
+- PLAN_DISTRICTS PASS (`built` and `overlap` FAIL), PLAN_EDGES PASS (`bare`, `zebra` and `unguarded` FAIL), PLAN_TOWN PASS, PAINTED WINDOWS PASS (404 models), `check_section oxgate` PASS. `check_section country_south_west` has one red, B1, and it is the gorge's own (`oxgate_gorge_stair` against the park's road, named in Windows 741); before the gorge it passed with the college in.
+- `check_ways` has the one failing line main has (corners [4,-6] and [4,-5]), and `check_earth` main's three (branches_e1, branches_lake_ramp, north_arrivals). None is new; the college's own earthwork passes.
+- The makers of the gorge, the edges, the highway, the strip, the hospital, the river flats, downtown, the county building, the campus, the quad, the east side and its streets all PASS with the college in, and none leaves a committed scene out of step.
+- The load check on this main: `LOAD fixed=311 roaming=77`, no ERROR, exit 0.
+
+**Not verified.** Pictures by day and night (the PC's). The walk's own made faults on this Mac, a guest, frame time over the campus, a Blender rebuild. Main Street's maker was not run (card T01 says why).
+
+**Backlog.** The pieces on card T01's list are all on main. The north side, the south side (with row 87), the glass works and the river flats wait on their water.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
