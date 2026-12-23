@@ -83237,6 +83237,24 @@ stopped car's doors and nothing happens. The same question is asked in five more
 
 **Backlog.** The guest's arrest in a car, above. Next: level seven in the air (Q13).
 
+## Iteration 949 (2026-12-23 15:35): The test menu's check wants an airliner refused where it cannot stand, and the player told
+
+*Written by Claudia, on the Mac.*
+
+**What was asked.** Codex's finding on Iteration 930, 2026-12-23: the test menu's check passed an airliner made in the street with the safety rule switched off, so the rule could break unseen.
+
+**What was wrong.** H5 asked for the airliner on the street and took either answer: refused and told, or made, "there being room". With the rule off (`--spawn-unclear`) the airliner was made there and the check passed.
+
+**What changed.** Only the check (`tools/debug_helpers.gd`); no game code. The airliner is now asked for in two places where it cannot go: inside a block of wall, and 4 m in front of the player, which is what the menu's own button asks when nothing is aimed at. Each time no new airliner may stand there and the player must be told "No room for the Airliner there". The one asked for on the runway must still be made.
+
+**Is the menu's own 4 m safe?** Yes. The game sends the 4 m place as it is (`core/debug/helpers.gd`), the host refuses it for the airliner and says why. `core/` was not changed.
+
+**Verified.** Host and guest: passes on today's game. `--spawn-unclear` (the rule off) fails 2; `--spawn-break=anyway` (the player told, then the aircraft made all the same) fails 2; the old check passed with `--spawn-unclear`. Both are in the sweep's list of made faults. The load check: `LOAD fixed=311 roaming=77`, exit 0, no errors.
+
+**The check changed.** `debughelp` is stricter: refused and told are both needed, in places made to be blocked.
+
+**Not verified.** The host does the asking; a guest's own refusal is not in this check. Only the first aircraft in the data, the airliner, is asked for.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
