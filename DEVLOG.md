@@ -83684,6 +83684,30 @@ At 150 ms the fault did not show on today's code either (two runs of eight), so 
 
 **Backlog.** Card Q10, the boat over the dam's crest.
 
+## Iteration 967 (2026-12-23 16:23): the rim of a back-yard pool in Oxgate is solid to its edge (card Q20)
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.887
+
+**What a player sees.** You can stand on the rim of the above-ground pools in Oxgate's back yards. Before, its outer 9 cm was drawn and not solid, so your feet went through it.
+
+**What changed.**
+- `art/kit_backyard_b.py`: the pool's solid part goes out to the rim's edge (the pool's part of df5174320, taken as it was). The drawn yard is the same.
+- `kit_backyard_b_painted` and `kit_backyard_b_painted_b`, which came with Windows 734, are built again on it by their own script, unchanged. Their paint and their far versions are the same.
+- `oxgate_field_gate` also asks at twelve places round a pool's rim (the host only). That makes it stricter. Its new made fault is `--field-gate-break=rim`.
+
+**Verified.**
+- `oxgate_field_gate`, host: twelve places round the rim of the pool at (-7094, 7885), and the solid is nowhere more than 1 cm from what is drawn. `--field-gate-break=rim` fails it (1.23 m).
+- Its guest's half passes too; it does not ask about the rim.
+- `landsolid`, whole map: 22 places, and one of them in Oxgate, the roof edge of the hospital's wing. No pool is named, plain or painted. It was 24 on main at Iteration 939; the other one gone is a lift car in The Branches (`branches_e4`), which moves. That is the place Iteration 944 could not explain.
+- `tools/oxgate_painted.py`'s fit check takes both painted pools on the mended plain one. It refuses the painted pools that were on main ("132 triangles of the old solid shape are gone"), so the three models land together.
+- Load check on the merged result: `LOAD fixed=311 roaming=77`, no errors, exit 0.
+
+**Not verified.** Windows, a window, and a guest at the pool.
+
+**Backlog.** Windows 734 and 738 already placed the painted pool in ten blocks; the makers are run again next, to see that they keep it there. Card Q20: the roof edge of the hospital's wing.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

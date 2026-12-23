@@ -48,8 +48,9 @@ def build():
         (1.06, 0.0),
     ], 12, [m["pool_wall"], m["pool_rim"], m["pool_rim"], m["pool_rim"], m["pool_wall"], m["water"]])
 
-    # Solid: a filled 12-sided block up to the water, so nobody walks through the wall or sinks in
-    b.solid.lathe((cx, cy), [(-0.05, 0.0), (-0.05, 2.29), (1.05, 2.29), (1.05, 0.0)], 12, m["pool_wall"])
+    # Solid: a filled 12-sided block up to the water, so nobody walks through the wall or sinks in, and the rim
+    # (until 2026-12-22 the rim's outer 9 cm had none, and a foot on it went to the ground)
+    b.solid.lathe((cx, cy), [(-0.05, 0.0), (-0.05, 2.29), (1.13, 2.29), (1.15, 2.38), (1.22, 2.38), (1.22, 2.18), (1.05, 2.18), (1.05, 0.0)], 12, m["pool_wall"])
 
     # Galvanized steel A-frame pool ladder straddling the West rim (x = -0.95, z = +0.35)
     for lz in (pz - 0.26, pz + 0.26):
