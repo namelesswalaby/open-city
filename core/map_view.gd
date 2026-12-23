@@ -87,6 +87,9 @@ extends Node
 
 const Look := preload("res://core/look.gd")
 const Controls := preload("res://core/controls.gd")
+const Square := preload("res://core/square.gd")
+const Earthworks := preload("res://core/earthworks.gd")
+const Baked := preload("res://core/baked.gd")
 
 const MINI := 150.0            # the corner map's size on screen
 const MINI_DEFAULTS := {"shows": 280.0, "zoom_from": 6.0, "zoom_full": 55.0, "widest": 900.0, "ease": 0.7}    # (see hud/minimap.json)
@@ -158,6 +161,8 @@ func setup(m: Node) -> void:
 	if OS.get_cmdline_user_args().has("--mapmarks-break=line"):
 		leave_out_line = "ditch_line"
 	all_open = OS.get_cmdline_user_args().has("--mapmarks-break=symbol")
+	trust_kept = OS.get_cmdline_user_args().has("--mapmarks-break=kept")
+	corners_alone = OS.get_cmdline_user_args().has("--mapmarks-break=corners")
 	lay_as_they_come = OS.get_cmdline_user_args().has("--mapshots-break=overlap")
 	_paint()
 	_font = ThemeDB.fallback_font
@@ -215,6 +220,15 @@ func _paint() -> void:
 	var paper := Color(str(style["paper"]))
 	var soften := clampf(float(style["soften"]), 0.0, 1.0)
 	var water: float = city.water_level
+	# The squares an earthwork reaches into (core/earthworks.gd). Their corners say nothing of a
+	# cut below the water between them, or of a fill above it, so they are painted from the ground's
+	# own heights, as a lake's banks are.
+	# Only where the land can be on both sides of the water: the rest the corners or the levels settle.
+	var cut_began := Time.get_ticks_usec()
+	var cut: Dictionary = {} if city.get("earth") == null or corners_alone else _cut_squares()
+	stats["cut_squares"] = cut.size()
+	_wet_read(cut)
+	stats["cut_ms"] = (Time.get_ticks_usec() - cut_began) / 1000.0
 	# Open country first: every square of the extent that is no block, in the country's
 	# own colour, from the map's heights alone (ten metres to a dot is all a map of that
 	# size has room for, so the rolling of the ground is left out).
@@ -232,7 +246,8 @@ func _paint() -> void:
 				var b: float = city.corner_height(k + Vector2i(1, 0))
 				var c: float = city.corner_height(k + Vector2i(0, 1))
 				var d: float = city.corner_height(k + Vector2i(1, 1))
-				var bank: bool = city._lake_banks.has(k)
+				var bank: bool = city._lake_banks.has(k) or cut.has(k)
+				var under := PackedByteArray()
 				if not bank and maxf(maxf(a, b), maxf(c, d)) <= water:
 					continue                       # open water
 				var x0 := (i - 0.5) * cs
@@ -245,8 +260,14 @@ func _paint() -> void:
 					continue
 				stats["shore"] += 1
 				var n := ceili(cs / fine)
+				if cut.has(k):
+					under = _wet_of(k, n)
 				for v in n:
 					for u in n:
+						if not under.is_empty():
+							if under[v * n + u] == 0:
+								_fill_near(x0 + u * cs / n, z0 + v * cs / n, x0 + (u + 1) * cs / n, z0 + (v + 1) * cs / n, own)
+							continue
 						var fu := (u + 0.5) / n
 						var fv := (v + 0.5) / n
 						var y: float = city.height(x0 + fu * cs, z0 + fv * cs) if bank else lerpf(lerpf(a, b, fu), lerpf(c, d, fu), fv)
@@ -260,14 +281,25 @@ func _paint() -> void:
 		var x0 := (k.x - 0.5) * cs
 		var z0 := (k.y - 0.5) * cs
 		var wet := 0
-		for corner in [k, k + Vector2i(1, 0), k + Vector2i(0, 1), k + Vector2i(1, 1)]:
-			if city.corner_height(corner) <= water:
-				wet += 1
+		var under: Array = []              # (of a square an earthwork reaches into: the places under water, painted again over the block's own paint)
+		if cut.has(k):
+			var steps := ceili(cs / maxf(SHORE_STEP, 1.0 / per_metre))
+			var step := cs / steps
+			var wet_at := _wet_of(k, steps)
+			for j in steps:
+				for i in steps:
+					if wet_at[j * steps + i] == 1:
+						under.append(Rect2(x0 + i * step, z0 + j * step, step, step))
+			wet = 4 if under.size() == steps * steps else 0
+		else:
+			for corner in [k, k + Vector2i(1, 0), k + Vector2i(0, 1), k + Vector2i(1, 1)]:
+				if city.corner_height(corner) <= water:
+					wet += 1
 		if wet == 4:
 			continue                           # open water
 		if wet == 0:
 			_fill(x0, z0, x0 + cs, z0 + cs, ground)
-			stats["land"] += 1
+			stats["land" if under.is_empty() else "shore"] += 1
 		else:
 			# The shore: land wherever the ground stands above the water.
 			stats["shore"] += 1
@@ -286,6 +318,8 @@ func _paint() -> void:
 			_fill(k.x * cs + float(p[0]) - float(size[0]) * 0.5, k.y * cs + float(p[2]) - float(size[2]) * 0.5,
 				k.x * cs + float(p[0]) + float(size[0]) * 0.5, k.y * cs + float(p[2]) + float(size[2]) * 0.5, c)
 			stats["painted"] += 1
+		for r: Rect2 in under:
+			_fill_near(r.position.x, r.position.y, r.end.x, r.end.y, sea)
 	# Roads by kind (road_kind): first the dark edge of the main roads and motorways, then the
 	# streets, the tracks, the main roads and the motorways, each over the last, so that the ones
 	# that matter run unbroken through the junctions.
@@ -338,7 +372,155 @@ func _paint() -> void:
 			stats["buildings"] += 1
 	stats["print"] = hash(image.get_data())
 	image.generate_mipmaps()
+	_wet_write()
 	stats["ms"] = Time.get_ticks_msec() - began
+
+
+## The squares an earthwork reaches into whose land can be both over and under their water: from the
+## lowest to the highest of the square's corners, its block's level and every level and ramp in it. (What a
+## way alone lifts or sinks is not looked for, here or in any other square: the way is drawn over it.)
+func _cut_squares() -> Dictionary:
+	var out := {}
+	for k: Vector2i in city.earth.touch:
+		if not city.in_map(k):
+			continue
+		var water: float = city.water_of(k)
+		var lo := INF
+		var hi := -INF
+		for corner in [k, k + Vector2i(1, 0), k + Vector2i(0, 1), k + Vector2i(1, 1)]:
+			lo = minf(lo, city.corner_height(corner))
+			hi = maxf(hi, city.corner_height(corner))
+		if city.cells.has(k) and city.cells[k]["level"]:
+			lo = minf(lo, city.cells[k]["pad"])
+			hi = maxf(hi, city.cells[k]["pad"])
+		for e: Array in city.earth.plan(k)[1]:
+			for step: Array in e[2]:
+				if int(step[0]) != Earthworks.HOWS["fill"]:
+					lo = minf(lo, step[1])
+				if int(step[0]) != Earthworks.HOWS["cut"]:
+					hi = maxf(hi, step[1])
+			for ramp: Array in e[3]:
+				for p: Vector3 in ramp[1]:
+					lo = minf(lo, p.y)
+					hi = maxf(hi, p.y)
+		if lo <= water and hi > water:
+			out[k] = true
+	return out
+
+
+# Asking the ground costs some 3 ms a square, so what it said is kept beside the kept squares
+# (core/baked.gd), in one file: a line of what it was worked out from, a line of its own hash, then the
+# places. Any line that is not what it should be, and all of it is worked out again.
+var _wet: Dictionary = {}          # square -> its places, as _under_water gives them
+var _wet_key := ""
+var _wet_new := false              # something was worked out that the file does not have
+
+## All that plain open country's height is made from: the map (its earthworks, lakes and roll among it),
+## its corners and waters as the city worked them out, the code, and this run's switches. A square that a
+## way or a block shapes hangs on more files than are cheap to read here, so it is never kept (_wet_of).
+## (core/baked.gd's fed_part reads them all and takes some 350 ms: more than the keeping saves.)
+func wet_key() -> String:
+	var parts: Array = [Engine.get_version_info().get("string", ""), per_metre, hash(city.map) if not trust_kept else 0, hash(city.corner_h), hash(city._water_of), Baked.args_part()]
+	for file in ["map_view", "square", "city_shape", "city", "earthworks", "land"]:
+		parts.append(FileAccess.get_md5("res://core/%s.gd" % file))
+	return str(parts).sha256_text()
+
+
+func wet_path() -> String:
+	return Baked.dir_of(city).path_join("map_water.bin")
+
+
+func _wet_read(cut: Dictionary) -> void:
+	_wet = {}
+	_wet_new = false
+	_wet_key = ""
+	# (A run with switches of its own keeps nothing, unless it has a folder of its own too: --bake-dir.)
+	if cut.is_empty() or not city.bake or not (Baked.args_part().is_empty() or Baked.tag != ""):
+		return
+	var began := Time.get_ticks_usec()
+	_wet_key = wet_key()
+	stats["key_ms"] = (Time.get_ticks_usec() - began) / 1000.0
+	var f := FileAccess.open(wet_path(), FileAccess.READ)
+	if f == null or f.get_length() > 16000000 or f.get_line() != _wet_key:
+		return
+	var sum := f.get_line()
+	var bytes := f.get_buffer(f.get_length() - f.get_position())
+	if Baked._sha(bytes) != sum:
+		return
+	var got = bytes_to_var(bytes)
+	if got is Dictionary:
+		_wet = got
+
+
+func _wet_write() -> void:
+	if not _wet_new or _wet_key == "":
+		return
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(Baked.dir_of(city)))
+	var part := "%s.%d" % [wet_path(), OS.get_process_id()]      # (written aside and then put in place: two copies of the game may start at once)
+	var f := FileAccess.open(part, FileAccess.WRITE)
+	if f == null:
+		return
+	var bytes := var_to_bytes(_wet)
+	f.store_line(_wet_key)
+	f.store_line(Baked._sha(bytes))
+	f.store_buffer(bytes)
+	f.close()
+	if DirAccess.rename_absolute(ProjectSettings.globalize_path(part), ProjectSettings.globalize_path(wet_path())) != OK:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(part))
+	_wet_new = false
+
+
+## A square's wet places, from the file when it has them.
+func _wet_of(k: Vector2i, n: int) -> PackedByteArray:
+	if city.cells.has(k) or (city.ways != null and city.ways.near.has(k)):
+		return _under_water(k, n)
+	stats["cut_plain"] = int(stats.get("cut_plain", 0)) + 1
+	var kept = _wet.get(k)
+	if kept is PackedByteArray and kept.size() == n * n:
+		stats["cut_kept"] = int(stats.get("cut_kept", 0)) + 1
+		return kept
+	_wet[k] = _under_water(k, n)
+	_wet_new = true
+	return _wet[k]
+
+
+## Which of a square's n x n places lie under its water, row by row: what city.height() says at the
+## middle of each. Most need no asking. A cut's floor is one height; and where the earthworks leave
+## open country as it is, the corners settle it, because the ground's roll never crosses the water
+## (core/square.gd, _land_of: "never dig a pond"). A way, a lake's bank and a block are asked.
+func _under_water(k: Vector2i, n: int) -> PackedByteArray:
+	var cs: float = city.cell_size
+	var water: float = city.water_of(k)
+	var x0 := (k.x - 0.5) * cs
+	var z0 := (k.y - 0.5) * cs
+	var plan: Array = city.earth.plan(k)
+	var shaped: bool = city.ways != null and city.ways.near.has(k)
+	var land = city.cell_at(k)
+	var open: bool = not city.cells.has(k) and not city._lake_banks.has(k) and (land == null or (land["block"].get("buildings", []) as Array).is_empty())
+	var nw: float = city.corner_height(k)
+	var ne: float = city.corner_height(k + Vector2i(1, 0))
+	var sw: float = city.corner_height(k + Vector2i(0, 1))
+	var se: float = city.corner_height(k + Vector2i(1, 1))
+	var ramp := PackedFloat32Array()
+	for i in n:
+		ramp.append(Square._ramp_of(cs, (i + 0.5) / n * cs - cs * 0.5))
+	var out := PackedByteArray()
+	out.resize(n * n)
+	for j in n:
+		var z := z0 + (j + 0.5) / n * cs
+		var west := lerpf(nw, sw, ramp[j])
+		var east := lerpf(ne, se, ramp[j])
+		for i in n:
+			var x := x0 + (i + 0.5) / n * cs
+			var y := NAN
+			if not shaped:
+				y = Earthworks.fast_at(plan, x, z)
+				if is_inf(y):
+					y = lerpf(west, east, ramp[i]) if open else NAN
+			if is_nan(y):
+				y = city.height(x, z)
+			out[j * n + i] = 1 if y <= water else 0
+	return out
 
 
 const ROAD_ORDER := ["road", "track", "main_road", "motorway"]
@@ -378,6 +560,16 @@ func _tinted(c: Color, k: Vector2i) -> Color:
 func _fill(x0: float, z0: float, x1: float, z1: float, c: Color) -> void:
 	var a := Vector2i(floori((x0 - from.x) * per_metre), floori((z0 - from.y) * per_metre))
 	var b := Vector2i(ceili((x1 - from.x) * per_metre), ceili((z1 - from.y) * per_metre))
+	var r := Rect2i(a, b - a).intersection(Rect2i(Vector2i.ZERO, image.get_size()))
+	if r.size.x > 0 and r.size.y > 0:
+		image.fill_rect(r, c)
+
+
+# The same to the nearest dot and no wider, so that places side by side share none: a strip of water one
+# place wide is neither painted over by the land beside it nor made wider than it is.
+func _fill_near(x0: float, z0: float, x1: float, z1: float, c: Color) -> void:
+	var a := Vector2i(roundi((x0 - from.x) * per_metre), roundi((z0 - from.y) * per_metre))
+	var b := Vector2i(roundi((x1 - from.x) * per_metre), roundi((z1 - from.y) * per_metre))
 	var r := Rect2i(a, b - a).intersection(Rect2i(Vector2i.ZERO, image.get_size()))
 	if r.size.x > 0 and r.size.y > 0:
 		image.fill_rect(r, c)
@@ -899,6 +1091,8 @@ func _draw_sheet() -> void:
 var leave_out_bus := false     # tools/busdoor.gd --busdoor-break=map: the bus routes are not on the map (BUSDOOR must FAIL)
 var leave_out_line := ""       # tools/mapmarks.gd --mapmarks-break=line: this line is dropped (MAPMARKS must FAIL)
 var all_open := false          # --mapmarks-break=symbol: every station drawn as open (MAPMARKS must FAIL)
+var corners_alone := false      # tools/mapmarks.gd --mapmarks-break=corners: a square an earthwork reaches into is painted from its corners, as before (MAPMARKS must FAIL "water")
+var trust_kept := false        # --mapmarks-break=kept: the kept wet places are believed though the map has changed (MAPMARKS must FAIL "water, kept")
 var lay_as_they_come := false  # tools/mapshots.gd --mapshots-break=overlap: every label where it first wants to be (MAPSHOTS must FAIL)
 const BUS_STOP_R := 4.5        # a bus stop's sign on the big map, pixels from its middle to its rim
 const PLACE_R := 6.0           # a place's symbol on the big map, pixels from its middle to its rim
