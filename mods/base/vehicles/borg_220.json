@@ -1,5 +1,5 @@
 {
-  "_about": "The Borg 220, Borg's full-size pickup (mods/base/brands/borg.json; the PC's item 378, Windows 215): extended cab, short bed, 5.9 m long, 3.7 m between the axles. The model is art/borg220.py's; its cab inside is the Pickup's. Painted walaby's deep gloss black. Not in traffic yet (no traffic_share): it is in the spawn menu. The Pickup (pickup.json) stays as it is.",
+  "_about": "The Borg 220, Borg's full-size pickup (mods/base/brands/borg.json; the PC's item 378, Windows 215; remade as a rounded, painted model on 2026-12-22): extended cab, short bed, 5.9 m long, 3.7 m between the axles. The model is art/borg220.py's, its cab inside too. Painted walaby's deep gloss black. Not in traffic yet (no traffic_share): it is in the spawn menu. The Pickup (pickup.json) stays as it is.",
   "name": "Borg 220",
   "sink": {
     "first": 1.2,
@@ -19,6 +19,7 @@
     "depth": 3.0
   },
   "color": "#0b0c0f",
+  "far_plain": true,
   "mass": 2150,
   "center_of_mass": [
     0,
@@ -47,55 +48,67 @@
   "cabin": [
     1.9,
     0.95,
-    1.95
+    1.83
   ],
-  "cabin_at": -0.03,
+  "cabin_at": 0.035,
   "solid": [
     {
       "size": [
         1.98,
-        0.28,
-        1.85
+        0.4,
+        1.4
       ],
       "pos": [
         0,
-        1.01,
-        1.85
+        1.07,
+        2.04
+      ]
+    },
+    {
+      "size": [
+        1.8,
+        0.23,
+        0.35
+      ],
+      "pos": [
+        0,
+        1.385,
+        1.125
       ]
     },
     {
       "size": [
         0.14,
-        0.36,
-        1.98
+        0.47,
+        2.1
       ],
       "pos": [
         0.93,
-        1.05,
-        -1.99
+        1.105,
+        -1.93
       ]
     },
     {
       "size": [
         0.14,
-        0.36,
-        1.98
+        0.47,
+        2.1
       ],
       "pos": [
         -0.93,
-        1.05,
-        -1.99
+        1.105,
+        -1.93
       ]
     },
     {
       "size": [
         1.72,
-        0.36,
+        0.47,
         0.08
       ],
       "pos": [
         0,
-        1.05,
+        1.105,
         -2.95
       ]
     }
@@ -103,7 +116,9 @@
   "wheel_radius": 0.4,
   "wheel_base": 3.7,
   "track": 1.72,
-  "engine_outside": {"gain_db": 3.0},
+  "engine_outside": {
+    "gain_db": 3.0
+  },
   "sounds": "base:v8_borg",
   "road_fx": true,
   "horn_pitch": 0.88,
@@ -123,7 +138,7 @@
     "seat": [
       0.4,
       1.22,
-      0.1
+      0.18
     ],
     "looks": "base:pedestrian"
   },

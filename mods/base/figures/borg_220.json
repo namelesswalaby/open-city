@@ -1,6 +1,7 @@
 {
   "name": "Borg 220",
   "model": "models/borg_220.glb",
+  "far": "models/borg_220_far.glb",
   "blood": "",
   "glass_sound": "sounds/glass.wav", "glass_gain_db": -3, "dent_depth": 0.06, "dents_at": [60, 160],
   "debris_time": 40,

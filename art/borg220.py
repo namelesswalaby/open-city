@@ -1,26 +1,22 @@
-"""The Borg 220 (item 378, restyled to match the Borg 220 quarry billboard): Borg's full-size 4x4
-pickup, 5.9 m long over the bumpers, 2.0 m wide without its mirrors, 1.9 m tall, 3.7 m between
-the axles. Extended cab (front-hinged front doors, rear-hinged half doors with no B-pillar) and
-2 m short bed, dressed in the billboard's rugged quarry-spec two-tone crimson and gunmetal steel.
+"""The Borg 220 (item 378; remade 2026-12-22): Borg's full-size 4x4 pickup, walaby's own truck in the game, and the
+standard for the cars that follow. 5.9 m over the bumpers, 2.0 m wide without its mirrors, 1.9 m tall, 3.7 m
+between the axles; an extended cab whose small rear doors are hinged at the back, and a 2 m bed.
 
-Ad-matched exterior details:
-- Two-tone bodywork: Borg crimson (`paint`, overridden by vehicle `color`) paired with dark
-  gunmetal steel (`cladding`) along the upper wing/door shoulder belt, hood scoop insert, and
-  heavy lower sill armour.
-- Faceted steel off-road winch bumper (`bumper_f`): sloped end wings, central winch recess with
-  roller fairlead, twin hanging steel D-ring recovery shackles, angled alloy skid plate, and twin
-  recessed square LED fog pods on each wing.
-- Heavy gunmetal grille surround (`grille`) with three bold horizontal double-slat bars over the
-  dark portcullis mesh and central Borg fortress shield badge.
-- C-clamp DRL light-bar framing tall projector headlamps (`headlight_l/r`) with amber side markers.
-- Hood power-dome (`bonnet`) with a recessed dark charcoal intake scoop slot at the front edge.
-- Wide riveted pocket fender flares (`trim` + `chrome` bolts), vertical front wing breather vents,
-  and heavy black step rails.
-- Off-road wheels (`wheel_*`): dark gunmetal multi-spoke rims with simulated beadlock bolt rings
-  and chunky perimeter mud-terrain tread lugs (outer radius stays 0.40 m).
+walaby, 2026-12-22: "start working on our npc and car models to bring them into this century", "start with my truck
+the borg 220 please". So: a rounded body drawn as a few measured curves, then one painted picture for all of it.
+
+The shape is a full-size pickup of the 2010s, measured in words: a tall blunt nose, a belt at the driver's shoulder
+with a step down in the front door's window, a raked screen, a domed roof, big round arches under wide black flares, tall
+lamps, a tube to step on. What makes it a Borg is ours: a portcullis for a grille, the gatehouse badge, "220". No other
+maker's name, badge, grille or lettering is on it, and no photo is in it.
+
+art/lib/oc_car.py says how the paint works (one surface a part, the picture's alpha is the gloss coat). The parts and the
+wheels are those of Windows 215, so mods/base/figures/borg_220.json fits it. The cab stands 0.25 m further forward than
+it did (a shorter bonnet and a screen that lies back at 30 degrees, as such trucks have), and the belt is 0.09 m higher.
 
 Run with: python art/build.py borg220
-Writes mods/base/models/borg_220.glb, art/data/borg_220.json and its pictures.
+Writes mods/base/models/borg_220.glb and borg_220_far.glb, art/data/borg_220.json, borg_220_far.json, borg_220_sheet.png
+and borg_220_far_sheet.png. OC_SHOW=<folder> also renders it in Blender (OC_CLAY=1: the bare shape); OC_DRAFT=1 skips the shade.
 """
 import math
 import os
@@ -28,304 +24,642 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "lib"))
-import oc_build as oc
 import borg_badge
+import oc_build as oc
+import oc_car as car
+import oc_painter as op
+from oc_car import BODY, PLAIN, V, across, curve, flat, spot
 
-oc.reset()
+np = op.np
+ROOT = os.path.dirname(HERE)
+DATA = os.path.join(HERE, "data")
+SHEET_PNG, FAR_PNG = os.path.join(DATA, "borg_220_sheet.png"), os.path.join(DATA, "borg_220_far_sheet.png")
 
-paint = oc.mat("paint", "#0b0c0f", rough=0.18)  # walaby's deep gloss black (the vehicle file's colour wins in the game)
-roof_paint = oc.mat("roof", "#26282c", rough=0.28)
-cladding = oc.mat("cladding", "#2c2f35", rough=0.55)  # two-tone dark gunmetal upper belt & armour
-glass = oc.mat("glass", "#8fb4c8", rough=0.1)
-trim = oc.mat("trim", "#1b1c1f", rough=0.78)  # matte black flares, step bars, winch housing, mirrors
-inside = oc.mat("interior", "#1d1d20")
-seat = oc.mat("seat", "#3d3b40")
-chrome = oc.mat("chrome", "#c4c8cc", rough=0.22)  # shackles, bolts, fairlead, hitch
-grille = oc.mat("grille", "#151619", rough=0.9)
-headlight = oc.mat("headlight", "#eef0e8", rough=0.25)
-amber = oc.mat("amber", "#d89628", rough=0.35)
-taillight = oc.mat("taillight", "#8f1410", rough=0.3)
-clear = oc.mat("clear_lens", "#d8d6d0", rough=0.2)
-tyre = oc.mat("tyre", "#151517", rough=0.92)
-hub = oc.mat("hub", "#52565e", rough=0.38)  # gunmetal wheel face & beadlock ring
-pocket = oc.mat("pocket", "#1f2126", rough=0.6)
-plate = oc.mat("plate", "#e4e0cf", rough=0.6)
-decal = oc.mat("decal", "#9aa0a8", rough=0.45)
-lettering = oc.mat("lettering", borg_badge.colours()["letter"], rough=0.25)
-mirror = oc.mat("mirror", "#a9b9c6", rough=0.05)
-door_panel = oc.mat("door_panel", "#6a6c70", rough=0.85)
-door_top = oc.mat("door_top", "#3a3c40", rough=0.85)
-
-# Pickup cab interior roles (kept identical so cabin_lights and interior match art/pickup.py)
-dash = oc.mat("dash", "#3b3d41", rough=0.85)
-dash_pad = oc.mat("dash_pad", "#303236", rough=0.95)
-stack = oc.mat("stack", "#46484d", rough=0.7)
-black = oc.mat("black", "#131416", rough=0.5)
-silver = oc.mat("silver", "#8a8d92", rough=0.35)
-gauge = oc.mat("gauge", "#16181b", rough=0.4)
-marking = oc.mat("marking", "#e6e8ea", rough=0.5)
-needle = oc.mat("needle", "#2f7bff", rough=0.4)
-button = oc.mat("button", "#8c8e92", rough=0.6)
-screen = oc.mat("screen", "#1d2a26", rough=0.2)
-hazard = oc.mat("hazard", "#b0201a", rough=0.5)
-pillar = oc.mat("pillar", "#76767a", rough=0.9)
-headliner = oc.mat("headliner", "#8c8b87", rough=0.95)
-visor = oc.mat("visor", "#7e7d79", rough=0.95)
-grab = oc.mat("grab", "#2c2d30", rough=0.7)
-lamp = oc.mat("dome", "#e8e4d8", rough=0.3)
-wheel_mat = oc.mat("wheel", "#17171a", rough=0.6)
-BADGE = borg_badge.materials(oc)
-
-parts = []
-
-
-def part(name, origin, parent=None, lean=0.0):
-    p = oc.Part(name, origin, parent, lean)
-    parts.append(p)
-    return p
-
-
-class Moved(oc.Part):
-    """Pickup interior shifted cleanly into the Borg 220 cab frame."""
-
-    def __init__(self, name, origin, parent, by):
-        super().__init__(name, origin, parent)
-        self.by = by
-
-    def _v(self, x, y, z):
-        return super()._v(x + self.by[0], y + self.by[1], z + self.by[2])
-
-
-FLOOR, SKIRT, SILL, BED, WAIST, RAIL, NOSE_TOP, ROOF = 0.32, 0.44, 0.74, 0.88, 1.18, 1.24, 1.15, 1.84
-NOSE, SCREEN, SPLIT, CAB, TAIL = -2.74, -0.95, 0.24, 1.00, 2.98
-ROOF_F, ROOF_R = -0.45, 0.95
+# The measures (tools/check_borg.py reads these lines).
+FLOOR, SKIRT, SILL, BED, WAIST, BELT, RAIL = 0.32, 0.44, 0.74, 0.88, 1.18, 1.30, 1.325
+NOSE, SCREEN, SPLIT, CAB, TAIL = -2.74, -1.25, 0.07, 0.88, 2.98
 HALF, SKIN, BED_HALF = 0.98, 1.00, 0.86
-AXLE_F, AXLE_R, AXLE_Z, WHEEL, ARCH = -1.85, 1.85, 0.34, 0.40, 0.50
+AXLE_F, AXLE_R, AXLE_Z, WHEEL = -1.85, 1.85, 0.34, 0.40
+ROOF = 1.84
 TRACK_X = 0.86
-BY = (0.0, SCREEN - (-1.05), WAIST - 1.10)
-SEAT = (0.40, -0.20 + BY[1], 1.14 + BY[2])
-SEAT_FRONT, FOOTWELL = -0.48 + BY[1], 0.82 + BY[2]
+RS = 1.790                                       # where the roof meets the doors
+ARCH_A, ARCH_B, ARCH_N = 0.49, 0.545, 2.4        # a wheel arch: half its width, its height over the axle, how square
+SEAT = (0.40, -0.18, 1.22)                       # the seat point; the person the game puts there hangs 0.315 under it
+HALF_TINT = 0.5                                  # a face that takes the roof colour (the cab above the belt)
 
-chassis = part("chassis", (0, 0, FLOOR))
-chassis.box((0, (NOSE + TAIL) / 2, (FLOOR + SILL) / 2), (HALF * 2, TAIL - NOSE, SILL - FLOOR), trim)
-chassis.loft((NOSE, SILL, NOSE_TOP - 0.03, HALF), (SCREEN, SILL, WAIST - 0.02, HALF), paint, {"top": inside, "front": grille})
-chassis.box((0, (SEAT_FRONT + CAB) / 2, (SILL + WAIST) / 2), (HALF * 2 - 0.1, CAB - SEAT_FRONT, WAIST - SILL), inside)
-chassis.box((0, (SCREEN + SEAT_FRONT) / 2, (SILL + FOOTWELL) / 2), (HALF * 2 - 0.1, SEAT_FRONT - SCREEN, FOOTWELL - SILL), inside)
-oc.front_seat(chassis, SEAT, seat)
-oc.front_seat(chassis, (-SEAT[0], SEAT[1], SEAT[2]), seat)
-chassis.box((0, CAB - 0.30, WAIST - 0.02), (1.70, 0.40, 0.10), seat)
-chassis.box((0, CAB - 0.13, WAIST + 0.28), (1.70, 0.08, 0.52), seat)
-chassis.box((0, CAB - 0.04, (SILL + RAIL) / 2), (HALF * 2, 0.08, RAIL - SILL), paint)
-chassis.box((0, (ROOF_F + ROOF_R) / 2, ROOF - 0.03), (1.80, ROOF_R - ROOF_F, 0.06), roof_paint)
-# Amber roof clearance markers along the cab brow (off-road heavy pickup cue)
-for rx in (-0.52, -0.26, 0.0, 0.26, 0.52):
-    chassis.box((rx, ROOF_F + 0.04, ROOF + 0.012), (0.07, 0.05, 0.024), amber)
-chassis.box((0, (CAB + TAIL) / 2, (SILL + BED) / 2), (BED_HALF * 2, TAIL - CAB, BED - SILL), trim)
-chassis.box((0, ROOF_R + 0.005, ROOF - 0.04), (0.36, 0.04, 0.05), taillight)
+# ------------------------------------------------------------------------------------------ the body's curves
+PLAN = [(-2.74, .60), (-2.72, .70), (-2.69, .80), (-2.655, .86), (-2.62, .90), (-2.57, .935), (-2.52, .96), (-2.42, .985), (-2.30, .995), (-1.90, .999),
+        (-1.25, 1.0), (0.88, 1.0), (2.50, .997), (2.80, .990), (2.92, .978), (2.965, .960), (2.98, .935)]      # from above: the nose's corners are swept well back
+TOP = [(-2.74, 1.150), (-2.70, 1.165), (-2.60, 1.180), (-2.50, 1.192), (-2.20, 1.228), (-1.70, 1.280), (-1.385, 1.315), (-1.24, 1.318)]
+DOOR_TOP = [(-1.25, 1.225), (-.565, 1.225), (-.445, 1.298), (-.40, 1.303), (0.88, 1.305)]
+PILLAR = [(-1.315, 1.315), (-.90, 1.565), (-.61, 1.728), (-.455, RS)]            # the screen's pillar, foot to roof: it lies back at 30 degrees
 
-for side in (1, -1):
-    x0, x1 = side * (HALF - 0.04), side * 0.86
-    chassis.prism((x0, SCREEN + 0.03, WAIST, 0.08, 0.08), (x1, ROOF_F + 0.03, ROOF - 0.06, 0.07, 0.07), roof_paint)
-    chassis.prism((x0, CAB - 0.06, WAIST, 0.08, 0.12), (x1, ROOF_R - 0.06, ROOF - 0.06, 0.07, 0.12), roof_paint)
-    chassis.box((side * 0.80, AXLE_F, 0.64), (0.36, ARCH * 2 + 0.04, 0.62), inside)
-    chassis.box((side * 0.80, AXLE_R, 0.61), (0.36, ARCH * 2 + 0.04, 0.54), inside)
-    wing = [(NOSE, SKIRT), (AXLE_F - ARCH, SKIRT)] + oc.arch(AXLE_F, AXLE_Z, ARCH) + [(SCREEN + 0.02, SKIRT), (SCREEN + 0.02, WAIST), (NOSE, NOSE_TOP)]
-    chassis.plate(side * SKIN, wing, SKIN - HALF + 0.02, paint, side)
-    wall = [(CAB, SKIRT), (AXLE_R - ARCH, SKIRT)] + oc.arch(AXLE_R, AXLE_Z, ARCH) + [(TAIL, SKIRT), (TAIL, RAIL), (CAB, RAIL)]
-    chassis.plate(side * SKIN, wall, SKIN - BED_HALF, paint, side)
-    # Ad's two-tone gunmetal upper wing & upper bed-top shoulder band
-    chassis.beam((side * (SKIN + 0.006), NOSE + 0.06, NOSE_TOP - 0.07),
-                 (side * (SKIN + 0.006), SCREEN + 0.01, WAIST - 0.07), 0.016, 0.14, cladding)
-    chassis.box((side * (SKIN + 0.006), (CAB + TAIL) / 2, RAIL - 0.06), (0.016, TAIL - CAB - 0.02, 0.11), cladding)
-    chassis.box((side * (BED_HALF + SKIN) / 2, (CAB + TAIL) / 2, RAIL + 0.018), (SKIN - BED_HALF + 0.04, TAIL - CAB, 0.036), trim)
-    # Vertical front fender breather vent behind front flare (straight from the billboard)
-    chassis.box((side * (SKIN + 0.012), SCREEN - 0.24, 0.94), (0.024, 0.11, 0.22), trim)
-    chassis.box((side * (SKIN + 0.020), SCREEN - 0.24, 0.94), (0.012, 0.06, 0.17), grille)
-    # Wide pocketed bolt-on off-road fender flares + silver rivet heads
-    for ax in (AXLE_F, AXLE_R):
-        outer_arc = oc.arch(ax, AXLE_Z, ARCH + 0.12, steps=8)
-        inner_arc = oc.arch(ax, AXLE_Z, ARCH - 0.005, steps=8)
-        ring = outer_arc[::-1] + inner_arc
-        chassis.plate(side * (SKIN + 0.075), ring, 0.085, trim, side)
-        for ry, rz in outer_arc[1:-1]:
-            chassis.box((side * (SKIN + 0.080), ry, rz - 0.018), (0.012, 0.022, 0.022), silver)
-    # Heavy lower rocker/skirt armour panels
-    chassis.box((side * (SKIN + 0.016), (NOSE + AXLE_F - ARCH - 0.11) / 2, SKIRT + 0.08), (0.032, AXLE_F - ARCH - 0.11 - NOSE, 0.16), cladding)
-    chassis.box((side * (SKIN + 0.016), (AXLE_F + ARCH + 0.11 + SCREEN + 0.02) / 2, SKIRT + 0.08), (0.032, SCREEN + 0.02 - AXLE_F - ARCH - 0.11, 0.16), cladding)
-    chassis.box((side * (SKIN + 0.016), (CAB + AXLE_R - ARCH - 0.11) / 2, SKIRT + 0.08), (0.032, AXLE_R - ARCH - 0.11 - CAB, 0.16), cladding)
-    chassis.box((side * (SKIN + 0.016), (AXLE_R + ARCH + 0.11 + TAIL) / 2, SKIRT + 0.08), (0.032, TAIL - AXLE_R - ARCH - 0.11, 0.16), cladding)
-    # Rugged black angular off-road rock-slider running board with tread pads
-    chassis.beam((side * 1.05, SCREEN + 0.10, 0.39), (side * 1.05, CAB - 0.10, 0.39), 0.09, 0.055, trim)
-    for pad_y in (SCREEN + 0.42, SPLIT + 0.28):
-        chassis.box((side * 1.055, pad_y, 0.42), (0.08, 0.36, 0.014), cladding)
-    for y in (SCREEN + 0.28, CAB - 0.28):
-        chassis.beam((side * 0.92, y, 0.42), (side * 1.03, y, 0.39), 0.06, 0.045, trim)
-    right = (0, 1, 0) if side == 1 else (0, -1, 0)
-    normal = "x+" if side == 1 else "x-"
-    borg_badge.letters(chassis, "220", (side * (SKIN + 0.014), SCREEN - 0.42, 0.88), right, 0.055, lettering, normal)
-    chassis.box((side * (SKIN + 0.003), 2.62, 0.74), (0.006, 0.52, 0.035), decal)
-    chassis.box((side * (SKIN + 0.003), 2.62, 0.95), (0.006, 0.52, 0.035), decal)
-    borg_badge.letters(chassis, "4x4", (side * (SKIN + 0.004), 2.62, 0.845), right, 0.11, decal, normal, stroke=0.2)
 
-chassis.beam((-0.90, SCREEN - 0.25, NOSE_TOP + 0.02), (-0.92, SCREEN - 0.20, NOSE_TOP + 0.85), 0.012, 0.012, black, end_width=0.004, end_height=0.004)
+def swell(y, z):
+    """The wing swells out round each wheel arch, under the flare and a hand's width beyond it."""
+    out = 0.0
+    for at in (AXLE_F, AXLE_R):
+        d = ((abs(y - at) / ARCH_A) ** ARCH_N + (max(z - AXLE_Z, 0) / ARCH_B) ** ARCH_N) ** (1 / ARCH_N)
+        out = max(out, .026 * min(1.0, max(0.0, 1 - (d - 1.14) / .36)))
+    return out
 
-with open(os.path.join(HERE, "pickup.py"), encoding="utf-8") as f:
-    src = f.read()
-src = src[src.index("WHEEL_HUB = "):src.index("# The cab, inside (item 281")]
-cab_ns = {"math": math, "oc": oc,
-          "dash": dash, "dash_pad": dash_pad, "stack": stack, "black": black, "silver": silver, "chrome": chrome,
-          "gauge": gauge, "marking": marking, "needle": needle, "button": button, "screen": screen, "hazard": hazard,
-          "amber": amber, "pillar": pillar, "headliner": headliner, "visor": visor, "grab": grab, "grille": grille,
-          "mirror": mirror, "lamp": lamp,
-          "SEAT": (0.40, -0.20, 1.14), "SCREEN": -1.05, "WAIST": 1.10, "RAIL": 1.14, "ROOF": 1.76, "ROOF_F": ROOF_F - BY[1],
-          "ROOF_R": ROOF_R - BY[1], "CAB": CAB - BY[1], "FOOTWELL": 0.82}
-exec(compile(src, "pickup.py (the cab)", "exec"), cab_ns)
-cab = Moved("cab", (0, -0.30, WAIST), chassis, BY)
-parts.append(cab)
-cab_ns["build_cab"](cab)
-WHEEL_HUB = (SEAT[0], SEAT[1] - 0.44, SEAT[2] + 0.02)
-steering = part("steering_wheel", WHEEL_HUB, chassis, lean=-70.0)
-oc.truck_wheel(steering, WHEEL_HUB, 0.19, wheel_mat, BADGE["steel"])
 
-# Sculpted power-dome bonnet with dark gunmetal center cowl & forward hood-scoop intake
-bonnet = part("bonnet", (0, SCREEN - 0.02, WAIST), chassis)
-bonnet.loft((NOSE + 0.02, NOSE_TOP - 0.03, NOSE_TOP + 0.02, HALF - 0.03), (SCREEN - 0.02, WAIST - 0.02, WAIST + 0.03, HALF - 0.03), paint)
-bonnet.loft((NOSE + 0.10, NOSE_TOP + 0.02, NOSE_TOP + 0.075, 0.42), (SCREEN - 0.08, WAIST + 0.03, WAIST + 0.08, 0.36), cladding)
-bonnet.box((0, NOSE + 0.22, NOSE_TOP + 0.058), (0.54, 0.18, 0.038), trim, {"front": grille})
+def wide(y, z, top):
+    """Half the body's width y along it and z up, under an edge at `top`."""
+    d = top - z
+    over = curve([(0, .046), (.012, .028), (.035, .012), (.09, .003), (.16, 0)], d)
+    under = curve([(.44, .036), (.50, .021), (.56, .012), (.622, .009), (.652, -.006), (.70, 0)], z)
+    return curve(PLAN, y) - max(over, under if z < .70 else 0) + swell(y, z) * min(1.0, d / .12)
 
-windscreen = part("windscreen", (0, SCREEN, WAIST), chassis)
-windscreen.prism((0, SCREEN + 0.03, WAIST, 1.76, 0.03), (0, ROOF_F + 0.02, ROOF - 0.06, 1.64, 0.03), glass)
-rear_window = part("rear_window", (0, CAB, WAIST), chassis)
-rear_window.prism((0, CAB - 0.05, RAIL, 1.56, 0.03), (0, ROOF_R - 0.03, ROOF - 0.10, 1.50, 0.03), glass)
 
-# Ad's octagonal gunmetal grille frame + horizontal twin-bar slats over portcullis mesh + Borg shield
-grille_p = part("grille", (0, NOSE, 0.88), chassis)
-GX, GZ0, GZ1 = 0.58, 0.65, 1.11
-gy = NOSE - 0.03
-grille_p.box((0, gy + 0.02, (GZ0 + GZ1) / 2), (GX * 2, 0.04, GZ1 - GZ0), grille)
-for a, b in (((-GX, GZ1), (GX, GZ1)), ((-GX, GZ0), (GX, GZ0))):
-    grille_p.beam((a[0] - 0.06, gy, a[1]), (b[0] + 0.06, gy, b[1]), 0.08, 0.09, cladding)
-for s in (-1, 1):
-    grille_p.beam((s * GX, gy, GZ0), (s * GX, gy, GZ1), 0.09, 0.08, cladding)
-for i in range(1, 8):
-    x = -GX + 2 * GX * i / 8
-    grille_p.beam((x, gy + 0.008, GZ0 + 0.05), (x, gy + 0.008, GZ1 - 0.04), 0.022, 0.024, trim)
-for z in (0.76, 0.88, 1.00):  # three heavy horizontal gunmetal bars across the grille
-    grille_p.beam((-GX + 0.03, gy - 0.004, z), (GX - 0.03, gy - 0.004, z), 0.042, 0.046, silver)
-for mx in (-0.22, 0.0, 0.22):  # three amber Raptor-style grille marker LEDs in top slot
-    grille_p.box((mx, gy - 0.006, GZ1 - 0.045), (0.055, 0.02, 0.022), amber)
-grille_p.box((0, gy - 0.014, 0.88), (0.31, 0.034, 0.27), trim)
-borg_badge.badge(grille_p, (0, gy - 0.03, 0.88), 0.22, BADGE, face=-1)
+def levels(foot, top):
+    """The heights a panel's side is cut at: the crease low on the doors, and the roll of the shoulder."""
+    return [max(foot, z) for z in (foot, .54, .622, .652, .70, .96, min(1.06, top - .11))] + [max(foot, top - d) for d in (.10, .035, .012, 0)]
 
-tailgate = part("tailgate", (0, TAIL, BED), chassis)
-tailgate.box((0, TAIL - 0.03, (BED + RAIL) / 2), (BED_HALF * 2, 0.06, RAIL - BED), paint)
-tailgate.box((0, TAIL + 0.006, (BED + RAIL) / 2), (BED_HALF * 1.82, 0.018, 0.20), cladding)  # gunmetal tailgate applique
-tailgate.box((0, TAIL + 0.014, RAIL - 0.07), (0.20, 0.02, 0.05), trim)
-tailgate.box((0, TAIL + 0.020, RAIL - 0.075), (0.14, 0.012, 0.025), chrome)
-borg_badge.badge(tailgate, (0, TAIL + 0.012, 1.03), 0.16, BADGE, face=1)
-borg_badge.letters(tailgate, "220", (0.55, TAIL + 0.012, 1.03), (-1, 0, 0), 0.06, lettering, "y+")
-borg_badge.letters(tailgate, "fuel", (-0.58, TAIL + 0.012, 1.03), (-1, 0, 0), 0.07, lettering, "y+")
 
-for side, s in ((1, "l"), (-1, "r")):
-    x = side * (HALF + 0.02)
-    y0, y1 = SCREEN + 0.02, SPLIT - 0.005
-    door = part("door_f" + s, (x, y0, SILL), chassis)
-    door.box((x, (y0 + y1) / 2, (SKIRT + WAIST) / 2), (0.05, y1 - y0, WAIST - SKIRT), paint)
-    door.box((side * (SKIN + 0.010), (y0 + y1) / 2, WAIST - 0.07), (0.018, y1 - y0, 0.14), cladding)  # two-tone upper belt
-    door.box((side * (SKIN + 0.016), (y0 + y1) / 2, SKIRT + 0.08), (0.032, y1 - y0, 0.16), cladding)  # lower armour
-    door.box((side * (SKIN + 0.014), y1 - 0.18, WAIST - 0.13), (0.024, 0.15, 0.045), trim)
-    door.prism((x - side * 0.01, (y0 + y1) / 2 + 0.12, WAIST, 0.03, y1 - y0 - 0.30),
-               (side * 0.88, (ROOF_F + 0.10 + SPLIT) / 2, ROOF - 0.08, 0.03, SPLIT - ROOF_F - 0.14), glass)
-    door.box((side * 0.93, (y0 + y1) / 2, 0.98), (0.04, y1 - y0 - 0.06, 0.30), door_panel)
-    door.box((side * 0.925, (y0 + y1) / 2, 1.15), (0.05, y1 - y0 - 0.06, 0.05), door_top)
-    for z in (WAIST + 0.02, WAIST + 0.20):
-        door.beam((side * (SKIN + 0.01), y0 + 0.12, z), (side * (SKIN + 0.21), y0 + 0.16, z), 0.045, 0.032, trim)
-    door.box((side * (SKIN + 0.28), y0 + 0.16, WAIST + 0.12), (0.17, 0.10, 0.36), trim)
-    door.box((side * (SKIN + 0.28), y0 + 0.11, WAIST + 0.14), (0.13, 0.012, 0.03), amber)  # tow-mirror clearance strip
-    door.box((side * (SKIN + 0.28), y0 + 0.212, WAIST + 0.12), (0.14, 0.004, 0.33), mirror)
+def arch_line(at, steps=14, grow=0.0, foot=SKIRT):
+    """A wheel arch from its front foot over the top to its back foot: close round the tyre, a little squarer than a circle."""
+    a, b, n = ARCH_A + grow, ARCH_B + grow, ARCH_N
+    t0 = math.asin(((foot - AXLE_Z) / b) ** (n / 2))
+    out = []
+    for i in range(steps + 1):
+        t = t0 + (math.pi - 2 * t0) * i / steps
+        c, s = math.cos(t), math.sin(t)
+        out.append((at - a * math.copysign(abs(c) ** (2 / n), c), AXLE_Z + b * s ** (2 / n)))
+    return out
 
-    y2, y3 = SPLIT + 0.005, CAB - 0.08
-    rdoor = part("door_r" + s, (x, y3, SILL), chassis)
-    rdoor.box((x, (y2 + y3) / 2, (SKIRT + WAIST) / 2), (0.05, y3 - y2, WAIST - SKIRT), paint)
-    rdoor.box((side * (SKIN + 0.010), (y2 + y3) / 2, WAIST - 0.07), (0.018, y3 - y2, 0.14), cladding)
-    rdoor.box((side * (SKIN + 0.016), (y2 + y3) / 2, SKIRT + 0.08), (0.032, y3 - y2, 0.16), cladding)
-    rdoor.box((side * 0.93, (y2 + y3) / 2, 0.98), (0.04, y3 - y2 - 0.06, 0.30), door_panel)
-    rdoor.prism((x - side * 0.01, (y2 + y3) / 2, WAIST, 0.03, y3 - y2 - 0.06),
-                (side * 0.88, (y2 + ROOF_R - 0.06) / 2, ROOF - 0.08, 0.03, ROOF_R - 0.06 - y2 - 0.06), glass)
-    chassis.box((side * (SKIN - 0.0225), (y3 + CAB) / 2, (SKIRT + RAIL) / 2), (0.045, CAB - y3, RAIL - SKIRT), paint)
 
-    # C-clamp LED DRL signature around dark-housing dual-projector headlamps
-    head = part("headlight_" + s, (side * 0.78, NOSE, 0.95), chassis)
-    head.box((side * 0.79, NOSE - 0.015, 0.95), (0.34, 0.05, 0.28), trim)  # blacked-out bezel
-    head.box((side * 0.77, NOSE - 0.026, 1.02), (0.22, 0.03, 0.08), headlight)  # upper projector
-    head.box((side * 0.77, NOSE - 0.026, 0.89), (0.22, 0.03, 0.08), headlight)  # lower projector
-    # C-clamp outer/top/bottom LED light bar
-    head.box((side * 0.79, NOSE - 0.032, 1.075), (0.32, 0.022, 0.028), headlight)
-    head.box((side * 0.79, NOSE - 0.032, 0.825), (0.32, 0.022, 0.028), headlight)
-    head.box((side * 0.935, NOSE - 0.032, 0.95), (0.032, 0.022, 0.25), headlight)
-    head.box((side * 0.978, NOSE + 0.07, 0.95), (0.048, 0.15, 0.22), amber)
+def glass_x(z):
+    """Where the cab's sides stand above the belt: leaning in."""
+    return .952 - (z - BELT) * .247
 
-    tail = part("taillight_" + s, (side * 0.935, TAIL, 1.0), chassis)
-    tail.box((side * 0.935, TAIL + 0.02, 1.10), (0.12, 0.05, 0.22), taillight)
-    tail.box((side * 0.935, TAIL + 0.02, 0.96), (0.12, 0.05, 0.06), clear)
-    tail.box((side * 0.935, TAIL + 0.02, 0.84), (0.12, 0.05, 0.18), taillight)
 
-    # Knobby mud-terrain tyres (outer radius kept at 0.40 m) + gunmetal 8-spoke beadlock wheels
-    for end, y in (("f", AXLE_F), ("r", AXLE_R)):
-        cx = side * TRACK_X
-        wheel = part("wheel_" + end + s, (cx, y, AXLE_Z), chassis)
-        wheel.wheel((cx, y, AXLE_Z), WHEEL - 0.018, 0.30, tyre, pocket, sides=16, hub_radius=0.25, outer=side)
-        for lug in range(16):  # perimeter mud-terrain shoulder/tread lugs peaking at radius = 0.40 m
-            la = math.tau * lug / 16
-            ly, lz = y + math.cos(la) * (WHEEL - 0.012), AXLE_Z + math.sin(la) * (WHEEL - 0.012)
-            ty, tz = y + math.cos(la) * WHEEL, AXLE_Z + math.sin(la) * WHEEL
-            wheel.beam((cx, ly, lz), (cx, ty, tz), 0.31, 0.052, tyre)
-        face = cx + side * 0.152
-        wheel.disc((face, y, AXLE_Z), 0.25, 0.014, hub, axis="x", sides=16)  # beadlock outer ring
-        wheel.disc((face + side * 0.005, y, AXLE_Z), 0.205, 0.012, pocket, axis="x", sides=16)
-        for b in range(12):  # beadlock perimeter bolts
-            ba = math.tau * b / 12
-            wheel.box((face + side * 0.008, y + math.cos(ba) * 0.228, AXLE_Z + math.sin(ba) * 0.228),
-                      (0.01, 0.018, 0.018), chrome)
-        for k in range(8):  # 8 rugged gunmetal spokes
-            a = math.tau * k / 8
-            wheel.beam((face + side * 0.01, y + math.cos(a) * 0.055, AXLE_Z + math.sin(a) * 0.055),
-                       (face + side * 0.01, y + math.cos(a) * 0.205, AXLE_Z + math.sin(a) * 0.205), 0.018, 0.046, hub)
-        wheel.disc((face + side * 0.016, y, AXLE_Z), 0.068, 0.022, trim, axis="x", sides=10)
-        wheel.disc((face + side * 0.029, y, AXLE_Z), 0.03, 0.006, BADGE["field"], axis="x", sides=8)
+def wall_y(z):
+    """The cab's back wall, leaning forward above the belt."""
+    return CAB - max(0, z - BELT) * .18
 
-# Heavy faceted steel off-road winch bumper (matches the billboard truck front-and-center)
-bumper_f = part("bumper_f", (0, NOSE - 0.08, 0.52), chassis)
-bumper_f.box((0, NOSE - 0.08, 0.57), (1.16, 0.22, 0.28), trim)  # heavy center winch cradle
-for s in (-1, 1):  # angled high-clearance off-road bumper wings + twin square LED pods
-    bumper_f.prism((s * 0.80, NOSE - 0.05, 0.47, 0.52, 0.18),
-                   (s * 0.83, NOSE - 0.05, 0.71, 0.56, 0.20), cladding)
-    for px in (0.68, 0.84):
-        bumper_f.box((s * px, NOSE - 0.152, 0.59), (0.09, 0.024, 0.075), trim)
-        bumper_f.box((s * px, NOSE - 0.162, 0.59), (0.068, 0.014, 0.055), headlight)
-    # Recovery shackle mounts + silver D-rings
-    bumper_f.box((s * 0.44, NOSE - 0.20, 0.53), (0.06, 0.07, 0.10), cladding)
-    bumper_f.box((s * 0.44, NOSE - 0.23, 0.48), (0.075, 0.035, 0.09), chrome)
-# Central winch fairlead slot + cable hook + low bull-bar hoop + angled alloy skid plate
-bumper_f.box((0, NOSE - 0.192, 0.58), (0.36, 0.024, 0.10), silver)
-bumper_f.box((0, NOSE - 0.202, 0.58), (0.26, 0.018, 0.045), black)
-bumper_f.box((0.06, NOSE - 0.215, 0.56), (0.05, 0.04, 0.06), chrome)
-bumper_f.beam((-0.46, NOSE - 0.14, 0.71), (-0.38, NOSE - 0.17, 0.80), 0.045, 0.045, trim)
-bumper_f.beam((0.46, NOSE - 0.14, 0.71), (0.38, NOSE - 0.17, 0.80), 0.045, 0.045, trim)
-bumper_f.beam((-0.38, NOSE - 0.17, 0.80), (0.38, NOSE - 0.17, 0.80), 0.045, 0.045, trim)
-bumper_f.prism((0, NOSE + 0.04, 0.35, 0.96, 0.24), (0, NOSE - 0.14, 0.45, 1.04, 0.10), silver)  # skid plate
 
-# Heavy steel off-road rear step bumper + tow hitch
-bumper_r = part("bumper_r", (0, TAIL + 0.07, 0.52), chassis)
-bumper_r.box((0, TAIL + 0.07, 0.56), (2.04, 0.16, 0.22), cladding)
-for s in (-1, 1):
-    bumper_r.box((s * 0.74, TAIL + 0.152, 0.56), (0.09, 0.016, 0.055), clear)  # rear work/reverse pods
-    bumper_r.box((s * 0.46, TAIL + 0.16, 0.50), (0.055, 0.05, 0.08), chrome)
-bumper_r.box((0, TAIL + 0.155, 0.58), (0.40, 0.012, 0.11), plate)
-bumper_r.box((0, TAIL + 0.14, 0.42), (0.07, 0.10, 0.07), chrome)
-bumper_r.box((0, TAIL + 0.22, 0.42), (0.06, 0.16, 0.05), chrome)
-bumper_r.beam((0, TAIL + 0.27, 0.44), (0, TAIL + 0.27, 0.48), 0.025, 0.025, chrome)
-bumper_r.disc((0, TAIL + 0.27, 0.51), 0.025, 0.05, chrome, axis="z", sides=10)
+def pillar_at(y):
+    """The height of the screen pillar's line at y."""
+    return curve(PILLAR, y)
 
-record = oc.export("borg_220", parts, notes="The Borg 220 (item 378, quarry-ad off-road spec): full-size extended-cab 4x4 pickup with two-tone gunmetal cladding, winch bumper, C-clamp headlamps, pocket flares and lugged mud tyres. Wheels 0.40: zero 6 cm above the road.")
-oc.preview("borg_220", record["size_m"], shots=(("front", 25, 10), ("side", 90, 4), ("back", 205, 12), ("top", 30, 50)))
+
+exec(compile(open(os.path.join(HERE, "lib", "borg220_paint.py"), encoding="utf-8").read(), "borg220_paint.py", "exec"))
+
+satin, liner, carpet, lining, facia, chromium, gloss_black, cloth, far_glass = (flat(r) for r in (SATIN, LINER, CARPET, LINING, FACIA, CHROME, GLOSS, CLOTH, DARKGLASS))
+side_uv = across(SIDE, 1, 2, -2.90, .40)
+hood_uv = lambda p: spot(HOOD, abs(p[0]), p[1] + 2.78)
+roof_uv = lambda p: spot(ROOFTOP, abs(p[0]), p[1] + .60)
+bright = lambda p: spot(CHROME, .2, .2 + (p[2] % .1 - .05) * 2.4)
+
+
+def on(r, u=None, v=None):
+    """A picture stretched over a face: its corners in turn, bottom left first (u to the reader's right)."""
+    u, v = u or r.mw, v or r.mh
+    return [spot(r, u * a, v * b) for a, b in ((0, 0), (1, 0), (1, 1), (0, 1))]
+
+
+parts = {}
+
+
+def new(name, origin, parent="chassis", lean=0.0):
+    parts[name] = car.Panel(name, origin, parts.get(parent), lean)
+    return parts[name]
+
+
+def skin(p, s, feet, top_at, tint=BODY, uv=side_uv, shelf=None):
+    """The body's side over a run of (y, foot). shelf: carry it in over the top to that half width."""
+    cols = []
+    for y, foot in feet:
+        t = top_at(y)
+        c = [(s * wide(y, z, t), y, z) for z in levels(foot, t)]
+        if shelf:
+            c.append((s * min(shelf, c[-1][0] * s - .004), y, t + .004))
+        cols.append(c)
+    p.grid(cols, lambda q: (s, 0, .5), uv, tint=tint)
+    return cols
+
+
+def decal(p, r, centre, right, w, h, lift):
+    """A small picture on a face: `right` the way its reader's right runs."""
+    c, a = V(centre), V(right)
+    n = a.cross(V((0, 0, 1))) * -1.0
+    q = [c - a * w / 2 - V((0, 0, h / 2)), c + a * w / 2 - V((0, 0, h / 2)), c + a * w / 2 + V((0, 0, h / 2)), c - a * w / 2 + V((0, 0, h / 2))]
+    p.face([tuple(v + n * lift) for v in q], n, on(r), tint=BODY)
+
+
+def ring(p, cx, cz, y, r0, r1, dy, uv, way, sides=20, role="paint"):
+    """A bevel round a disc that faces along y: from radius r0 at y to r1 at y + dy."""
+    for k in range(sides):
+        a, b = math.tau * k / sides, math.tau * (k + 1) / sides
+        at = lambda r, t, yy: (cx + math.cos(t) * r, yy, cz + math.sin(t) * r)
+        p.face([at(r0, a, y), at(r0, b, y), at(r1, b, y + dy), at(r1, a, y + dy)], (math.cos(a) * (1 if r0 > r1 else -1), way, math.sin(a) * (1 if r0 > r1 else -1)), uv, role)
+
+
+def disc(p, cx, cz, y, r, uv, way, sides=20):
+    p.face([(cx + math.cos(math.tau * k / sides) * r, y, cz + math.sin(math.tau * k / sides) * r) for k in range(sides)], (0, way, 0), uv)
+
+
+def frame(p, outer, hole, x_of, way, uv, role="paint", tint=PLAIN):
+    """A flat frame between four outer corners and a hole of more, all as (y, z): each side of the hole reaches the
+    outer corner nearest it. x_of(z) says where the frame stands."""
+    near = [min(range(len(outer)), key=lambda k: (outer[k][0] - h[0]) ** 2 + (outer[k][1] - h[1]) ** 2) for h in hole]
+    at = lambda q: (x_of(q[1]), q[0], q[1])
+    for i in range(len(hole)):
+        j = (i + 1) % len(hole)
+        a, b = near[i], near[j]
+        ring_ = [hole[i], hole[j], outer[b]] + ([outer[a]] if a != b else [])
+        p.face([at(q) for q in ring_], way, uv, role, tint=tint)
+
+
+body = new("chassis", (0, 0, FLOOR), None)
+fender_top = lambda y: curve(TOP, y)
+door_top = lambda y: curve(DOOR_TOP, y)
+rail_top = lambda y: RAIL
+HOOD_HALF = .835
+
+# --- the front: behind the grille and the lamps, a blunt face with round corners
+FX = [0, .30, .60, .70, .80, .86, .90, .935, .96]
+FY = {0: -2.752, .30: -2.752, .60: -2.745, .70: -2.722, .80: -2.69, .86: -2.655, .90: -2.62, .935: -2.57, .96: -2.52}
+for s in (1, -1):
+    crown = [(x, FY[x], curve(TOP, FY[x])) for x in FX]
+    rows = [[(s * x, y, z) for x, y, t in crown] for z in (.70, .80)] + [[(s * x, y, t - .035) for x, y, t in crown], [(s * (x - (.046 if x > .95 else .03 if x > .75 else 0)), y + .020, t) for x, y, t in crown]]
+    corner = list(rows[-1][4:])
+    corner[-1] = (s * wide(-2.52, curve(TOP, -2.52), curve(TOP, -2.52)), -2.52, curve(TOP, -2.52))
+    rows[-1][-1] = corner[-1]
+    body.face(corner + [(s * (HOOD_HALF + .004), -2.52, curve(TOP, -2.52) + .004), (s * (HOOD_HALF - .06), -2.64, curve(TOP, -2.64))], (0, 0, 1), lambda p: spot(HOOD, .70, p[1] + 2.78), tint=BODY)
+    body.grid(rows, lambda q: (s * (abs(q[0][0]) + abs(q[1][0]) - .9), -1, 0), lambda p: spot(FRONT, abs(p[0]), p[2] - .70), tint=BODY)
+    # the wing, from the corner to the door
+    skin(body, s, [(-2.52, .72), (-2.45, .72), (-2.40, .56)] + arch_line(AXLE_F) + [(SCREEN + .006, SKIRT)], fender_top, shelf=HOOD_HALF + .004)
+    # the bed's side
+    skin(body, s, [(CAB + .022, SKIRT)] + arch_line(AXLE_R) + [(2.50, SKIRT), (2.80, .50), (2.92, .60), (2.965, .68), (TAIL, .70)], rail_top)
+    # the cab's own corner, behind the rear door
+    skin(body, s, [(CAB - .072, SKIRT), (CAB - .03, SKIRT), (CAB, SKIRT)], door_top)
+    # flares: broad flat bands close round the tyre, in plain black
+    for at in (AXLE_F, AXLE_R):
+        rows = []
+        for grow, off in ((.002, -.10), (0, .026), (.012, .034), (.094, .028), (.112, -.004)):
+            rows.append([(s * (curve(PLAN, y) + swell(y, z) + off), y, z) for y, z in arch_line(at, grow=grow)])
+        for i in range(4):
+            body.grid(rows[i:i + 2], (lambda q, at=at: V((0, at, AXLE_Z)) - V((0, q[0][1], q[0][2]))) if i == 0 else (lambda q, at=at: V((s * .4, q[0][1] - at, q[0][2] - AXLE_Z))) if i == 3 else (s, 0, 0),
+                      lambda p, at=at: spot(FLARE, .5 + (p[1] - at) * .75, p[2] - .40))
+        for k in (0, -1):                                                        # its two feet
+            body.face([r[k] for r in rows], (0, 0, -1), satin)
+        rim = arch_line(at)                                                      # the wheel's housing: over the wheel, and the wall behind it
+        body.grid([[(s * .92, y, z) for y, z in rim], [(s * .56, y, z) for y, z in rim]], lambda q, at=at: V((0, at, AXLE_Z)) - V((0, (q[0][1] + q[1][1]) / 2, (q[0][2] + q[1][2]) / 2)), liner)
+        body.face([(s * .56, y, z) for y, z in rim], (s, 0, 0), liner)
+
+# --- the cab above the belt
+Z0 = BELT + .008
+for s in (1, -1):
+    # windscreen pillar, in three lengths so it curves into the roof: the door's edge, the corner, the glass's edge, the inside
+    cut = lambda y, z: [(s * (glass_x(z) + .002), y + .075, z), (s * (glass_x(z) - .006), y, z + .004), (s * (glass_x(z) - .056), y - .035, z + .004), (s * (glass_x(z) - .095), y + .065, z - .012)]
+    for a, b in zip(PILLAR, PILLAR[1:]):
+        body.slab(cut(*a), cut(*b), gloss_black, tint=HALF_TINT, skip="nf23")
+        body.slab(cut(*a), cut(*b), lining, skip="nf01")
+    # behind the rear door: the cab's back corner
+    a = [(s * glass_x(Z0), CAB - .082, Z0), (s * (glass_x(Z0) + .004), CAB - .035, Z0), (s * (glass_x(Z0) - .035), CAB, Z0), (s * .80, CAB, Z0)]
+    b = [(s * glass_x(RS), CAB - .200, RS), (s * (glass_x(RS) + .002), wall_y(RS) - .038, RS - .004), (s * (glass_x(RS) - .035), wall_y(RS), RS - .008), (s * .72, wall_y(RS), RS)]
+    for i in range(3):
+        body.face([a[i], a[i + 1], b[i + 1], b[i]], (s, .0 if i == 0 else 1, 0), gloss_black, tint=HALF_TINT)
+    body.face([(s * .87, CAB - .10, Z0), (s * .87, CAB - .045, Z0), (s * .76, wall_y(RS) - .045, RS), (s * .76, CAB - .215, RS)], (-s, 0, 0), lining)
+    body.face([a[0], (s * .87, CAB - .10, Z0), (s * .76, CAB - .215, RS), b[0]], (0, -1, 0), lining)
+# the back wall, round its window
+W0, W1, WB, WT = .70, .665, 1.345, 1.725
+P = lambda x, z: (x, wall_y(z), z)
+o = [P(-.80, Z0), P(.80, Z0), P(.72, RS), P(-.72, RS)]
+i_ = [P(-W0, WB), P(W0, WB), P(W1, WT), P(-W1, WT)]
+for k in range(4):
+    body.face([o[k], o[(k + 1) % 4], i_[(k + 1) % 4], i_[k]], (0, 1, 0), gloss_black, tint=HALF_TINT)
+    q = [i_[k], i_[(k + 1) % 4]]
+    body.face(q + [(p[0], p[1] - .05, p[2]) for p in q[::-1]], V((0, 0, 1.54)) - (V(q[0]) + V(q[1])) / 2, satin)
+body.grid([[(x, CAB, z) for x in (-.954, 0, .954)] for z in (SILL, Z0)], (0, 1, 0), gloss_black, tint=BODY)
+body.grid([[(x, CAB - .05, z) for x in (-.87, 0, .87)] for z in (.46, 1.34)], (0, -1, 0), carpet)
+inside = [(-.86, CAB - .05, 1.34), (.86, CAB - .05, 1.34), (.76, wall_y(1.78) - .05, 1.78), (-.76, wall_y(1.78) - .05, 1.78)]
+hole = [(x, y - .05, z) for x, y, z in i_]
+for k in range(4):
+    body.face([inside[k], inside[(k + 1) % 4], hole[(k + 1) % 4], hole[k]], (0, -1, 0), lining)
+body.box((-.17, wall_y(1.77) - .01, 1.745), (.17, wall_y(1.77) + .020, 1.776), lambda p: spot(TAILL, .095 + p[0] * .4, .26 + (p[2] - 1.745)), role="taillight", skip="f")
+
+# the roof: one curve from the screen's pillars over the cab and down behind the back window
+RX = [.831, .822, .795, .72, .56, .30, 0]
+LIFT = [0, .30, .58, .80, .93, .985, 1]                                          # how far up from its edge to its crown, across
+ROWS = [(-.565, -.49, 1.812, RS + .002, 1), (-.515, -.445, 1.836, RS + .008, .8), (-.43, -.37, 1.852, RS + .011, .45), (-.30, -.27, 1.860, RS + .012, .15),
+        (-.05, -.05, 1.863, RS + .012, 0), (.35, .35, 1.862, RS + .012, 0), (.58, .58, 1.854, RS + .010, 0), (.69, .675, 1.840, RS + .006, 0),
+        (.755, .725, 1.822, RS, 0), (wall_y(1.797), wall_y(RS) - .036, 1.797, RS - .006, 0)]
+rows = []
+for yc, ys, zc, zs, front in ROWS:
+    half = []
+    for x, lift in zip(RX, LIFT):
+        e = min(1.0, x / .775)
+        y = yc + (ys - yc) * e * e + front * {.831: .085, .822: .045, .795: .012}.get(x, 0)
+        half.append((x, y, zs + (zc - zs) * lift))
+    rows.append(half + [(-x, y, z) for x, y, z in half[-2::-1]])
+body.grid(rows, lambda q: (sum(p[0] for p in q) * .5, 0, 1.4), roof_uv, tint=HALF_TINT)
+for s in (1, -1):                                                                # the gutter over the doors
+    body.grid([[(s * .831, y, RS + .004), (s * .816, y, RS - .008)] for y in (-.40, .2, .70)], (s * .3, 0, -1), satin)
+body.face([(-.78, -.42, 1.782), (.78, -.42, 1.782), (.78, .74, 1.782), (-.78, .74, 1.782)], (0, 0, -1), lining)
+body.face([(-.78, -.42, 1.782), (.78, -.42, 1.782), (.74, -.50, 1.795), (-.74, -.50, 1.795)], (0, -.4, -1), lining)
+
+# cowl: the black strip under the wipers, between the bonnet and the glass
+bonnet_back = lambda x: -1.475 + .09 * (x / .835) ** 2
+glass_foot = lambda x: -1.430 + .080 * (x / .888) ** 2
+body.grid([[(x, bonnet_back(x) - .01, 1.306 + .010 * (1 - abs(x) / .87)) for x in (-.87, -.45, 0, .45, .87)],
+           [(x, glass_foot(x) + .012, 1.318 + .012 * (1 - abs(x) / .87)) for x in (-.87, -.45, 0, .45, .87)]], (0, 0, 1), satin)
+for x0, x1 in ((-.66, -.04), (.06, .72)):                                        # wipers, lying on the glass's foot
+    body.tube((x0, glass_foot(x0) + .035, 1.352), (x1, glass_foot(x1) + .050, 1.365), .007, .007, 3, satin)
+
+# --- the bed
+for s in (1, -1):
+    y0 = CAB + .022
+    cap = [[(s * (min(.956, curve(PLAN, y) - .044)), y, RAIL - .002), (s * (min(.950, curve(PLAN, y) - .050)), y, RAIL + .020), (s * .862, y, RAIL + .020), (s * .855, y, RAIL - .004)] for y in (y0, 1.7, 2.5, 2.92, TAIL)]
+    body.grid(cap, lambda q: (sum(p[0] for p in q) / 4 - s * .905, 0, .03), satin)
+    body.face(cap[0], (0, -1, 0), satin)
+    body.face(cap[-1], (0, 1, 0), satin)
+    bed_in = across(BEDSIDE, 1, 2, .88, .87)
+    body.face([(s * BED_HALF, y0 + .04, BED), (s * BED_HALF, TAIL, BED), (s * BED_HALF, TAIL, RAIL), (s * BED_HALF, y0 + .04, RAIL)], (-s, 0, 0), bed_in)
+    body.box((min(s * .60, s * BED_HALF), 1.36, BED), (max(s * .60, s * BED_HALF), 2.34, 1.075), bed_in, skip="d" + ("l" if s > 0 else "r"))
+    body.face([(s * BED_HALF, TAIL, .70), (s * .935, TAIL, .70), (s * .935, TAIL, RAIL - .05), (s * .90, TAIL, RAIL), (s * BED_HALF, TAIL, RAIL)], (0, 1, 0), gloss_black, tint=BODY)
+body.face([(-BED_HALF, CAB + .062, BED), (BED_HALF, CAB + .062, BED), (BED_HALF, TAIL - .05, BED), (-BED_HALF, TAIL - .05, BED)], (0, 0, 1), lambda p: spot(BEDFLOOR, p[0] + .86, p[1] - CAB))
+body.box((-BED_HALF, CAB + .022, BED - .2), (BED_HALF, CAB + .062, RAIL + .012), across(BEDSIDE, 0, 2, -.86, .87), skip="d")
+body.face([(-BED_HALF, TAIL, .70), (BED_HALF, TAIL, .70), (BED_HALF, TAIL, .875), (-BED_HALF, TAIL, .875)], (0, 1, 0), satin)
+
+# --- under it all: pan, frame, axles, exhaust, what a truck this tall shows
+for w, a, b in ((.56, -2.66, AXLE_F + .48), (.93, AXLE_F + .48, AXLE_R - .48), (.56, AXLE_R - .48, 2.94)):
+    body.face([(-w, a, .46), (w, a, .46), (w, b, .46), (-w, b, .46)], (0, 0, -1), lambda p: spot(UNDER, p[0] + .95, p[1] + 2.9))
+for s in (1, -1):
+    for a, b in ((-2.66, AXLE_F - .48), (AXLE_R + .48, 2.94)):
+        body.face([(s * .56, a, .46), (s * .90, a, .70), (s * .95, b, .56 if b < 0 else .70), (s * .56, b, .46)], (0, 0, -1), liner)
+    body.box((min(s * .36, s * .46), -2.60, .33), (max(s * .36, s * .46), 2.90, .46), liner, skip="u")
+    q = [(s * .966, SCREEN, SKIRT), (s * .955, SCREEN, .385), (s * .90, SCREEN, .355), (s * .82, SCREEN, .40)]        # the rocker under the doors
+    body.grid([q, [(x, CAB, z) for x, y, z in q]], lambda f: (s * (sum(p[0] * s for p in f) / 4 - .86), 0, sum(p[2] for p in f) / 4 - .43), side_uv)
+    # the bright tube to step on, turned in at its ends, with a black tread along its top
+    body.pipe([(s * x, y, z) for x, y, z in ((.93, SCREEN - .03, .335), (1.045, SCREEN + .07, .302), (1.045, CAB - .20, .302), (.93, CAB - .11, .335))], .040, 8, lambda p: spot(CHROME, .2, .2 + (p[2] - .302) * 2.0))
+    q = [(s * 1.010, SCREEN + .14, .339), (s * 1.080, SCREEN + .14, .339), (s * 1.080, CAB - .27, .339), (s * 1.010, CAB - .27, .339)]
+    body.slab(q, [(x, y_, .348) for x, y_, z in q], satin, skip="n")
+for at in (AXLE_F, AXLE_R):
+    body.tube((-.72, at, AXLE_Z - .02), (.72, at, AXLE_Z - .02), .045, .045, 6, liner)
+    x = .22 if at < 0 else 0
+    body.tube((x, at - .15, AXLE_Z - .02), (x, at + .15, AXLE_Z - .02), .115, .115, 8, liner, ends="ab")
+body.tube((.62, 1.2, .40), (.62, 2.86, .42), .035, .035, 6, liner)
+body.tube((.62, 2.86, .42), (.80, 2.97, .42), .038, .038, 6, lambda p: spot(CHROME, .2, .14), ends="b")
+
+# --- the engine's bay, seen with the bonnet off
+y0, y1 = -2.70, -1.45
+bay_ring = [(-.60, y0), (.60, y0), (.60, y1), (-.60, y1)]
+bay = lambda p: spot(ENGINE, p[0] + .60, p[1] - y0)
+body.face([(x, y, .86) for x, y in bay_ring], (0, 0, 1), bay)
+for k in range(4):
+    (xa, ya), (xb, yb_) = bay_ring[k], bay_ring[(k + 1) % 4]
+    body.face([(xa, ya, .86), (xb, yb_, .86), (xb, yb_, 1.17), (xa, ya, 1.17)], (-(xa + xb), -2.05 - (ya + yb_) / 2, 0), liner)
+for s in (1, -1):
+    body.grid([[(s * .60, y, 1.17), (s * (HOOD_HALF + .004), y, curve(TOP, y) - .004)] for y in (y0, -2.2, y1)], (0, 0, 1), liner)
+body.box((-.30, -2.36, .86), (.30, -1.52, 1.06), bay, skip="d")
+
+# --- the cab's inside: floor, bulkhead, seats, all round the person the game seats (hips from 0.83, shoulders 1.44)
+body.face([(-.88, SCREEN + .02, .47), (.88, SCREEN + .02, .47), (.88, CAB - .05, .47), (-.88, CAB - .05, .47)], (0, 0, 1), carpet)
+body.face([(-.88, SCREEN + .02, .47), (.88, SCREEN + .02, .47), (.88, SCREEN - .08, 1.30), (-.88, SCREEN - .08, 1.30)], (0, 1, 0), carpet)
+for s in (1, -1):
+    x, y = s * SEAT[0], SEAT[1]
+    up = lambda p, x=x: spot(SEATB, p[0] - x + .26, p[1] - y + .42)
+    lo = [(x + a, b, .50) for a, b in ((-.21, y - .34), (.21, y - .34), (.21, y + .22), (-.21, y + .22))]
+    hi = [(x + a, b, c) for a, b, c in ((-.25, y - .40, .800), (.25, y - .40, .800), (.25, y + .16, .775), (-.25, y + .16, .775))]
+    top = [(x + (p[0] - x) * .80, p[1] + (.05 if n < 2 else 0), p[2] + .035) for n, p in enumerate(hi)]
+    body.slab(lo, hi, cloth, skip="nf")
+    body.slab(hi, top, up, skip="n")
+    lo = [(x - .25, y + .115, .77), (x + .25, y + .115, .77), (x + .25, y + .25, .72), (x - .25, y + .25, .72)]
+    mid = [(x - .25, y + .135, 1.20), (x + .25, y + .135, 1.20), (x + .25, y + .26, 1.19), (x - .25, y + .26, 1.19)]
+    hi = [(x - .17, y + .165, 1.405), (x + .17, y + .165, 1.405), (x + .17, y + .255, 1.395), (x - .17, y + .255, 1.395)]
+    back = lambda p, x=x: spot(SEATB, p[0] - x + .26, (p[2] - .77) * 1.0)
+    body.slab(lo, mid, back, skip="nf2")
+    body.slab(mid, hi, back, skip="n2")
+    body.grid([[lo[3], lo[2]], [mid[3], mid[2]], [hi[3], hi[2]]], (0, 1, 0), cloth)
+    lo = [(x - .12, y + .150, 1.455), (x + .12, y + .150, 1.455), (x + .12, y + .235, 1.455), (x - .12, y + .235, 1.455)]
+    body.slab(lo, [(x + (p[0] - x) * .86, p[1] + .008, 1.600) for p in lo], cloth)
+    for dx in (-.05, .05):
+        body.tube((x + dx, y + .205, 1.39), (x + dx, y + .20, 1.46), .007, .007, 3, facia)
+# the folding seat behind
+body.face([(-.80, CAB - .39, .47), (.80, CAB - .39, .47), (.80, CAB - .42, .80), (-.80, CAB - .42, .80)], (0, -1, 0), cloth)
+body.face([(-.80, CAB - .42, .80), (.80, CAB - .42, .80), (.80, CAB - .13, .775), (-.80, CAB - .13, .775)], (0, 0, 1), on(BENCH, 1.6, .24))
+body.face([(-.80, CAB - .15, .775), (.80, CAB - .15, .775), (.76, CAB - .075, 1.30), (-.76, CAB - .075, 1.30)], (0, -1, 0), on(BENCH, 1.6, .50))
+# the console between the front seats
+q = [(-.115, SEAT[1] - .42, .47), (.115, SEAT[1] - .42, .47), (.115, SEAT[1] + .22, .47), (-.115, SEAT[1] + .22, .47)]
+body.slab(q, [(x * .92, y + (.04 if y < SEAT[1] else 0), .84 if y < SEAT[1] else .90) for x, y, z in q], facia, skip="n")
+
+# ------------------------------------------------------------------------------------------ the parts that open or come off
+bonnet = new("bonnet", (0, SCREEN - .02, WAIST))
+bx = [0, .22, .34, .40, .46, .62, .76, HOOD_HALF]
+bulge = [.052, .050, .043, .024, .012, .017, .012, 0]                             # a dome down the middle, a valley, the shoulder
+rows = []
+for y, z0, k in ((-2.758, 1.131, 0), (-2.774, 1.150, .1), (-2.768, 1.170, .35), (-2.74, 1.184, .6), (-2.69, 1.194, .85), (-2.60, 1.203, 1), (-2.20, 1.232, 1), (-1.70, 1.284, 1), (0, 1.319, .8)):
+    r = []
+    for x, b in zip(bx, bulge):
+        e = x / HOOD_HALF
+        yy = bonnet_back(x) if y == 0 else y + (.085 * e ** 3 if y < -2.7 else .085 * e ** 3 * max(0, (-2.5 - y) / .2) if y < -2.5 else 0)
+        edge = curve(TOP, max(yy, -2.74)) + .004                                  # at its side it comes down to the wing
+        r.append((x, yy, z0 + b * k - (z0 - edge) * e ** 6 if z0 > edge and y > -2.77 else z0 + b * k))
+    rows.append([(-x, y_, z) for x, y_, z in r[:0:-1]] + r)
+bonnet.grid(rows, lambda q: (0, -1, .4) if q[2][1] < -2.75 else (0, 0, 1), hood_uv, tint=BODY)
+low = [[(r[k][0], r[k][1] + (.03 if n == 0 else 0), r[k][2] - (.035 if n else .0)) for k in (0, 7, 14)] for n, r in enumerate((rows[0], rows[5], rows[-1]))]
+bonnet.grid(low, (0, 0, -1), liner)
+bonnet.grid([rows[-1], [(x, y + .004, z - .03) for x, y, z in rows[-1]]], (0, 1, 0), gloss_black, tint=BODY)
+for k in (0, 14):
+    e = [r[k] for r in rows[3:]]
+    bonnet.grid([e, [(x, y, z - .03) for x, y, z in e]], (1 if k else -1, 0, 0), gloss_black, tint=BODY)
+
+windscreen = new("windscreen", (0, SCREEN, WAIST))
+rows = []
+for n, (y, z) in enumerate(PILLAR):
+    t = n / (len(PILLAR) - 1)
+    w, bow, lift = glass_x(z) - .056, .080 - .005 * t, .010 + .012 * t
+    rows.append([(c * w, y - .035 - bow * (1 - c * c), z + .004 + lift * (1 - c * c)) for c in (-1, -.6, 0, .6, 1)])
+for way in (1, -1):
+    windscreen.grid(rows, (0, -way, 1.2 * way), lambda p: (0, 0), role="glass")
+rear_window = new("rear_window", (0, CAB, WAIST))
+for way in (1, -1):
+    rear_window.face([(x, y - .022, z) for x, y, z in i_], (0, way, 0), lambda p: (0, 0), role="glass")
+
+# --- grille: a portcullis in a heavy bright gate
+grille = new("grille", (0, NOSE, .88))
+GX, GZ0, GZ1, gy = .575, .832, 1.126, -2.757
+BZ = (GZ0 + GZ1) / 2
+
+
+def gate(inset, y, cut):
+    x, a, b = GX - inset, GZ0 + inset, GZ1 - inset
+    return [(-x + cut, y, a), (x - cut, y, a), (x, y, a + cut), (x, y, b - cut * .7), (x - cut * .7, y, b), (-x + cut * .7, y, b), (-x, y, b - cut * .7), (-x, y, a + cut)]
+
+
+loops = [gate(-.006, gy + .02, .050), gate(.000, gy - .030, .050), gate(.012, gy - .040, .047), gate(.044, gy - .032, .040), gate(.054, gy + .004, .036)]
+frame_uv = lambda p: spot(CHROME, .2 + p[0] * .12, .06 + .28 * (p[2] - GZ0) / (GZ1 - GZ0))
+for n, (a, b) in enumerate(zip(loops, loops[1:])):
+    for k in range(8):
+        j = (k + 1) % 8
+        f = [a[k], a[j], b[j], b[k]]
+        c = V((0, 0, BZ)) - sum((V(p) for p in f), V()) / 4
+        grille.face(f, V((c.x, -.2, c.z)) if n == 3 else V((-c.x * .4, -.5, -c.z * .4)) if n == 0 else V((0, -1, 0)), frame_uv)
+grille.face(loops[-1], (0, -1, 0), lambda p: spot(MESH, p[0] + .60, p[2] - GZ0))
+for z in (BZ - .070, BZ + .070):                                                 # two cross bars, bevelled
+    a, b, y = GX - .05, .020, gy - .008
+    sect = [(y + .014, z - b), (y - .018, z - b * .55), (y - .024, z), (y - .018, z + b * .55), (y + .014, z + b)]
+    grille.grid([[(-a, yy, zz), (a, yy, zz)] for yy, zz in sect], lambda q, z=z: (0, -1, (q[0][2] + q[2][2]) / 2 - z), lambda p, z=z: spot(CHROME, .2 + p[0] * .12, .20 + (p[2] - z) * 5))
+for k in range(-4, 5):                                                           # the uprights, pointed like a portcullis's
+    if k:
+        x, w, y = k * .116, .015, gy - .002
+        a, b = GZ0 + .050, GZ1 - .048
+        up = lambda p: spot(CHROME, .2, .16 + (p[2] - BZ) * .25)
+        grille.face([(x - w, y + .006, a + .03), (x, y - .012, a), (x, y - .012, b), (x - w, y + .006, b)], (-1, -.8, 0), up)
+        grille.face([(x, y - .012, a), (x + w, y + .006, a + .03), (x + w, y + .006, b), (x, y - .012, b)], (1, -.8, 0), up)
+r0 = .112                                                                        # the badge on its round seat
+seat_uv = lambda p: spot(CHROME, .2, .20 + (p[2] - BZ) * 1.1)
+ring(grille, 0, BZ, gy, r0, r0 * .98, -.034, seat_uv, -.6)
+ring(grille, 0, BZ, gy - .034, r0 * .98, r0 * .84, -.010, seat_uv, -1)
+ring(grille, 0, BZ, gy - .044, r0 * .84, r0 * .80, .007, seat_uv, -1)
+disc(grille, 0, BZ, gy - .037, r0 * .80, lambda p: spot(BADGE, .12 + p[0] * .116 / (r0 * .80), .12 + (p[2] - BZ) * .116 / (r0 * .80)), -1)
+
+# --- tailgate
+tailgate = new("tailgate", (0, TAIL, BED))
+G = BED_HALF - .006
+gx = [-G, -.60, 0, .60, G]
+gz = [(.868, 2.984), (.885, 3.000), (1.085, 3.004), (1.110, 2.994), (1.235, 2.996), (1.285, 3.012), (1.322, 3.006), (1.342, 2.985)]
+tailgate.grid([[(x, y - (.012 if abs(x) == G else 0), z) for x in gx] for z, y in gz], (0, 1, .1), lambda p: spot(TAILGATE, .86 - p[0], p[2] - .86), tint=BODY)
+tailgate.box((-G, TAIL - .050, .868), (G, TAIL + .006, 1.342), across(BEDSIDE, 0, 2, -.86, .87), skip="b")
+tailgate.box((-.115, 2.985, 1.205), (.115, 3.016, 1.262), satin, skip="f")                                          # the handle, black
+decal(tailgate, NAME, (.66, 2.996, 1.175), (-1, 0, 0), .20, .075, .002)
+bz, by, br = 1.165, 2.996, .074                                                  # the badge, under the handle
+ring(tailgate, 0, bz, by, br, br * .86, .014, lambda p: spot(CHROME, .2, .2 + (p[2] - bz) * 1.8), .6, 16)
+disc(tailgate, 0, bz, by + .014, br * .86, lambda p: spot(BADGE, .12 - p[0] * .116 / (br * .86), .12 + (p[2] - bz) * .116 / (br * .86)), 1, 16)
+
+# --- doors
+GT = RS - .045                                                                   # the top of the side glass
+under = lambda y: pillar_at(y - .075)                                            # the pillar's lower edge over the front door
+for s, n in ((1, "l"), (-1, "r")):
+    for name, ys, joint in (("door_f" + n, [SCREEN + .012, -.90, -.565, -.445, -.40, SPLIT - .005], (s * SKIN, SCREEN + .02, SILL)),
+                            ("door_r" + n, [SPLIT + .005, .50, CAB - .080], (s * SKIN, CAB - .08, SILL))):
+        front = name[5] == "f"
+        d = new(name, joint)
+        cols = skin(d, s, [(y, SKIRT) for y in ys], door_top)
+        inner = .885                                                             # its edges, foot and card
+        for col, way in ((cols[0], -1), (cols[-1], 1)):
+            y = col[0][1]
+            d.face([col[k] for k in (0, 2, 3, 5, 8, 10)] + [(s * inner, y, col[-1][2]), (s * inner, y, SKIRT)], (0, way, 0), gloss_black, tint=BODY)
+        d.grid([[c[0] for c in cols], [(s * inner, c[0][1], SKIRT) for c in cols]], (0, 0, -1), satin)
+        ya, yb_ = ys[0], ys[-1]
+        tops = [(s * inner, c[0][1], c[-1][2] - .004) for c in cols]
+        d.grid([[(s * inner, c[0][1], SKIRT) for c in cols], tops], (-s, 0, 0), lambda p, ya=ya, yb_=yb_: spot(CARD, 1.15 * (p[1] - ya) / (yb_ - ya), p[2] - SKIRT))
+        d.grid([tops, [c[-1] for c in cols]], (-s * .2, 0, 1), facia)
+        X = lambda z, off: s * (glass_x(z) + off)
+        if front:                                                                # the frame under the pillar, the black corner the mirror stands on, the glass
+            ya, yg, yb_ = SCREEN + .012, -.87, SPLIT - .005
+            g = [(yg, 1.226), (-.565, 1.226), (-.445, BELT - .003), (yb_ - .095, BELT - .003), (yb_ - .095, GT), (-.33, GT), (-.50, under(-.50) - .042), (yg, under(yg) - .048)]
+            pieces = [([(ya, 1.226), (yg, 1.226), (yg, under(yg)), (ya, under(ya))], None),                       # the mirror's corner
+                      ([(yg, under(yg) - .048), (-.50, under(-.50) - .042), (-.50, under(-.50)), (yg, under(yg))], 0),
+                      ([(-.50, under(-.50) - .042), (-.33, GT), (-.325, RS), (-.50, under(-.50))], 0),
+                      ([(-.33, GT), (yb_ - .095, GT), (yb_, RS), (-.325, RS)], 0),
+                      ([(yb_ - .095, GT), (yb_ - .095, BELT), (yb_, BELT), (yb_, RS)], 0)]
+            mid = (-.3, 1.5)
+        else:
+            y0_, y1_, y2_, c = SPLIT + .14, CAB - .285, CAB - .31, .04
+            g = [(y0_ + c, BELT - .003), (y1_ - c, BELT - .003), (y1_, BELT + .032), (y2_, GT - c), (y2_ - c, GT), (y0_ + c, GT), (y0_, GT - c), (y0_, BELT + .032)]
+            pieces, mid = [], ((y0_ + y1_) / 2, 1.52)
+            outer = [(SPLIT + .005, BELT), (CAB - .082, BELT), (CAB - .200, RS), (SPLIT + .005, RS)]
+            frame(d, outer, g, lambda z: X(z, .002), (s, 0, .2), satin)
+            frame(d, outer, g, lambda z: X(z, -.034), (-s, 0, 0), lining)
+        for q, edge in pieces:
+            d.face([(X(z, .002), y, z) for y, z in q], (s, 0, .2), satin)
+            d.face([(X(z, -.034), y, z) for y, z in q], (-s, 0, 0), lining)
+        for k in range(len(g)):                                                  # the frame's edge round the glass
+            a, b = g[k], g[(k + 1) % len(g)]
+            if abs(a[1] - b[1]) > .2 or a[1] > 1.4 or b[1] > 1.4:
+                d.face([(X(a[1], .002), *a), (X(b[1], .002), *b), (X(b[1], -.034), *b), (X(a[1], -.034), *a)], (0, mid[0] - (a[0] + b[0]) / 2, mid[1] - (a[1] + b[1]) / 2), satin)
+        for way in (1, -1):
+            d.face([(X(z, -.014), y, z) for y, z in g], (s * way, 0, .2 * way), lambda p: (0, 0), role="glass")
+        if front:
+            y, z = SPLIT - .135, 1.100                                           # the handle: a broad bar over its hollow
+            x = wide(y, z, 1.30)
+            q = [(s * (x - .002), y - .100, z - .024), (s * (x - .002), y + .100, z - .024), (s * (x - .002), y + .100, z + .024), (s * (x - .002), y - .100, z + .024)]
+            d.slab(q, [(s * (x + .030), p[1] + (.016 if p[1] < y else -.012), z + (p[2] - z) * .72) for p in q], gloss_black, tint=BODY, skip="n")
+            # the mirror: a black shell on a short arm, on the corner ahead of the glass
+            ym = -.945
+            d.tube((s * .95, ym - .085, 1.325), (s * 1.04, ym - .08, 1.365), .034, .030, 5, satin, squash=1.5)
+            glass_ = [(s * 1.03, ym, 1.245), (s * 1.235, ym - .012, 1.250), (s * 1.235, ym - .012, 1.455), (s * 1.03, ym, 1.460)]
+            belly = [(s * 1.02, ym - .080, 1.232), (s * 1.25, ym - .085, 1.238), (s * 1.25, ym - .085, 1.465), (s * 1.02, ym - .080, 1.472)]
+            snout = [(s * 1.05, ym - .165, 1.27), (s * 1.21, ym - .150, 1.275), (s * 1.21, ym - .150, 1.43), (s * 1.05, ym - .165, 1.435)]
+            d.slab(glass_, belly, satin, skip="nf")
+            d.slab(belly, snout, satin, skip="n")
+            d.face(glass_, (0, 1, 0), on(MIRROR) if s < 0 else on(MIRROR)[::-1][2:] + on(MIRROR)[::-1][:2])
+
+# --- lamps
+for s, n in ((1, "l"), (-1, "r")):
+    # head lamps: broad, wrapped back into the wing, a notch in the inner foot, amber at the outer end
+    h = new("headlight_" + n, (s * .78, NOSE, .95))
+    plan = [(.600, -2.776), (.70, -2.756), (.80, -2.724), (.875, -2.682), (.925, -2.632), (.962, -2.570), (.990, -2.47), (.999, -2.38)]
+    run = [0]
+    for a, b in zip(plan, plan[1:]):
+        run.append(run[-1] + math.hypot(b[0] - a[0], b[1] - a[1]))
+    zs = [.865, .883, .945, 1.080, 1.098]
+    edge = lambda z: z in (zs[0], zs[-1])
+    squeeze = lambda k, z: z if k < 6 else z + (.018 if k == 6 else .040) * (1 if z < 1.0 else -.5)      # it narrows to a point on the wing
+    out = [[(s * (x - (.010 if edge(z) else 0)), y + (.014 if edge(z) else 0), squeeze(k, z)) for k, (x, y) in enumerate(plan)] for z in zs]
+    where = {tuple(round(c, 4) for c in p): (k, zs[r]) for r, line in enumerate(out) for k, p in enumerate(line)}
+    key = lambda p: where[tuple(round(c, 4) for c in p)]
+    for r in range(4):
+        for k in range(7):
+            q = [out[r][k], out[r][k + 1], out[r + 1][k + 1], out[r + 1][k]]
+            way = (s * (abs(q[0][0]) - .62) * 2.5, -1 if k < 5 else -.3, 0)
+            if k == 0 and r < 2:                                                  # the notch at the inner foot: the body's own colour
+                h.face(q, way, gloss_black, tint=BODY)
+            elif k < 5:
+                h.face(q, way, lambda p: spot(HEADL, HEADL.mw * run[key(p)[0]] / run[5], HEADL.mh * (key(p)[1] - zs[0]) / (zs[-1] - zs[0])), role="headlight")
+            else:
+                h.face(q, way, lambda p: spot(AMBER, AMBER.mw * (run[key(p)[0]] - run[5]) / (run[-1] - run[5]), AMBER.mh * (key(p)[1] - zs[0]) / (zs[-1] - zs[0])))
+    inn = [[(x - s * .012, y + .05, z) for x, y, z in line] for line in (out[0], out[-1])]
+    h.grid([out[0], inn[0]], (0, 0, -1), satin)
+    h.grid([out[-1], inn[1]], (0, 0, 1), satin)
+    h.face([r[0] for r in out] + [inn[1][0], inn[0][0]], (-s, 0, 0), satin)
+    h.face([r[-1] for r in out] + [inn[1][-1], inn[0][-1]], (s * .2, 1, 0), satin)
+
+    # tail lamps: under the bed rail, their foot cut back towards the wheel
+    t = new("taillight_" + n, (s * .935, TAIL, 1.0))
+    plan = [(.866, 3.006), (.918, 3.004), (.958, 2.988), (.984, 2.950), (.996, 2.870), (.999, 2.760)]
+    run = [0]
+    for a, b in zip(plan, plan[1:]):
+        run.append(run[-1] + math.hypot(b[0] - a[0], b[1] - a[1]))
+    zs = [.835, .852, 1.143, 1.160]
+    foot = lambda k, z: z if z > 1.0 else z + (0, 0, 0, .03, .10, .17)[k]
+    out = [[(s * (x - (.008 if z in (zs[0], zs[-1]) else 0)), y - (.010 if z in (zs[0], zs[-1]) else 0), foot(k, z)) for k, (x, y) in enumerate(plan)] for z in zs]
+    lamp_uv = {tuple(round(c, 4) for c in p): spot(TAILL, TAILL.mw * run[k] / run[-1], TAILL.mh * (p[2] - zs[0]) / (zs[-1] - zs[0])) for r, line in enumerate(out) for k, p in enumerate(line)}
+    t.grid(out, lambda q: (s * (abs(q[0][0]) - .90) * 6, 1, 0), lambda p: lamp_uv[tuple(round(c, 4) for c in p)], role="taillight")
+    dark = lambda p: spot(TAILL, .004, .004)
+    inn = [[(x - s * .012, y - .05, z) for x, y, z in line] for line in (out[0], out[-1])]
+    t.grid([out[0], inn[0]], (0, 0, -1), dark, role="taillight")
+    t.grid([out[-1], inn[1]], (0, 0, 1), dark, role="taillight")
+    t.face([r[0] for r in out] + [inn[1][0], inn[0][0]], (-s, 0, 0), dark, role="taillight")
+    t.face([r[-1] for r in out] + [inn[1][-1], inn[0][-1]], (0, -1, 0), dark, role="taillight")
+
+# --- bumpers: one flat-faced bar bent round the corners, with a shelf on top
+for name, joint, w, line_, sect, r_ in (
+        ("bumper_f", (0, NOSE - .08, .52), -1, [(0, 2.868), (.40, 2.858), (.66, 2.820), (.84, 2.755), (.94, 2.672), (.992, 2.570), (1.008, 2.420)],
+         [(.150, .405), (.070, .412), (.030, .440), (.004, .475), (0, .510), (0, .685), (.006, .712), (.026, .728), (.150, .732)], BUMPF),
+        ("bumper_r", (0, TAIL + .07, .52), 1, [(0, 3.130), (.40, 3.128), (.68, 3.118), (.86, 3.094), (.955, 3.044), (.996, 2.960), (1.002, 2.780)],
+         [(.150, .452), (.045, .458), (.010, .480), (0, .510), (0, .640), (.008, .664), (.028, .676), (.150, .680)], BUMPR)):
+    p_ = new(name, joint)
+    line = [(-x, w * y) for x, y in line_[:0:-1]] + [(x, w * y) for x, y in line_]
+    half_run = [0]
+    for a, b in zip(line_, line_[1:]):
+        half_run.append(half_run[-1] + math.hypot(b[0] - a[0], b[1] - a[1]))
+    inward = []
+    for k, (x, y) in enumerate(line):
+        a, b = line[max(0, k - 1)], line[min(len(line) - 1, k + 1)]
+        v = V((-(b[1] - a[1]), b[0] - a[0], 0)).normalized()
+        inward.append(-v if v.dot(V((-x, -y, 0))) < 0 else v)
+    for k in range(len(line) - 1):
+        rows, uvs = [], {}
+        for off, z in sect:
+            row = []
+            for j in (k, k + 1):
+                p = (line[j][0] + inward[j].x * off, line[j][1] + inward[j].y * off, z)
+                uvs[p] = spot(r_, half_run[abs(j - 6)], z - sect[0][1])
+                row.append(p)
+            rows.append(row)
+        way = -(inward[k] + inward[k + 1])
+        p_.grid(rows, lambda q, way=way: (way.x, way.y, (q[0][2] + q[2][2]) / 2 - .56), lambda p, uvs=uvs: uvs[p])
+        p_.face([rows[-1][0], rows[-1][1], rows[0][1], rows[0][0]], (-way.x, -way.y, 0), liner)
+    for k in (0, -1):
+        p_.face([(line[k][0] + inward[k].x * off, line[k][1] + inward[k].y * off, z) for off, z in sect], (0, -w, 0), satin)
+    if w > 0:
+        p_.face([(.152, 3.134, .515), (-.152, 3.134, .515), (-.152, 3.134, .655), (.152, 3.134, .655)], (0, 1, 0), on(PLATE))
+        p_.box((-.040, 2.95, .375), (.040, 3.14, .452), liner)                     # hitch and its ball
+        p_.box((-.028, 3.12, .392), (.028, 3.235, .427), satin)
+        p_.tube((0, 3.205, .427), (0, 3.205, .467), .014, .014, 6, chromium)
+        for z0_, z1_, a, b in ((.462, .480, .014, .027), (.480, .500, .027, .027), (.500, .516, .027, .012)):
+            p_.tube((0, 3.205, z0_), (0, 3.205, z1_), a, b, 8, lambda p: spot(CHROME, .2, .2 + (p[2] - .48) * 4), ends="b" if z1_ > .51 else "")
+
+# --- wheels: six wide spokes, painted on a dished face, on tall road tyres
+SIDES = 24
+for s, n in ((1, "l"), (-1, "r")):
+    for e, y in (("f", AXLE_F), ("r", AXLE_R)):
+        p_ = new("wheel_" + e + n, (s * TRACK_X, y, AXLE_Z))
+        hoop = lambda dx, r: [(s * (TRACK_X + dx), y + math.cos(math.tau * (i + .5) / SIDES) * r, AXLE_Z + math.sin(math.tau * (i + .5) / SIDES) * r) for i in range(SIDES)]
+        face_uv = lambda p, y=y: spot(WHEELF, .41 + s * (p[1] - y), .41 + p[2] - AXLE_Z)
+        prof = [(.150, .062), (.142, .080), (.118, .215), (.158, .238), (.150, .262), (.166, .330), (.140, .386), (.112, WHEEL), (-.112, WHEEL), (-.150, .372)]
+        rings = [hoop(*q) for q in prof]
+        p_.face(rings[0], (s, 0, 0), face_uv)
+        for a in range(len(prof) - 1):
+            for i in range(SIDES):
+                j = (i + 1) % SIDES
+                q = [rings[a][i], rings[a][j], rings[a + 1][j], rings[a + 1][i]]
+                m = V(((q[0][0] + q[2][0]) / 2, (q[0][1] + q[2][1]) / 2, (q[0][2] + q[2][2]) / 2))
+                if a < 6:
+                    p_.face(q, (s, 0, 0), face_uv)
+                elif a == 7:
+                    u = .5 * (i % 2)
+                    p_.face(q, (0, m.y - y, m.z - AXLE_Z), [spot(TREAD, *c) for c in ((u, .02), (u + .5, .02), (u + .5, .22), (u, .22))])
+                else:
+                    p_.face(q, (s if a == 6 else -s, m.y - y, m.z - AXLE_Z), face_uv if a == 6 else liner)
+        p_.face(rings[-1], (-s, 0, 0), liner)
+
+exec(compile(open(os.path.join(HERE, "lib", "borg220_cab.py"), encoding="utf-8").read(), "borg220_cab.py", "exec"))
+
+# --- letters and the aerial
+for s in (1, -1):
+    y = -1.52
+    decal(body, NAME, (s * wide(y, 1.115, fender_top(y)), y, 1.115), (0, s, 0), .22, .0825, .008)
+    y = 2.64
+    decal(body, FOURBY, (s * wide(y, 1.03, RAIL), y, 1.03), (0, s, 0), .46, .23, .002)
+body.tube((-.89, -1.56, 1.29), (-.90, -1.50, 2.04), .006, .003, 4, satin)
+body.tube((-.89, -1.56, 1.285), (-.89, -1.56, 1.315), .018, .012, 6, satin)
+
+
+# ------------------------------------------------------------------------------------------ the far shape: one surface
+def far():
+    f = car.Panel("borg_220_far", (0, 0, 0))
+    edge = lambda y: fender_top(y) if y < SCREEN else 1.30 if y < CAB + .01 else RAIL
+    ys = [-2.70, -2.52, -1.90, SCREEN, SPLIT, CAB, CAB + .022, 1.90, 2.90, TAIL]
+    for s in (1, -1):
+        f.grid([[(s * (curve(PLAN, y) - d), y, z if z else edge(y) - dz) for y in ys] for z, d, dz in ((.44, .03, 0), (.66, 0, 0), (0, .005, .04), (0, .05, 0))], (s, 0, .2), side_uv, tint=BODY)
+        for y in (AXLE_F, AXLE_R):
+            q = [(s * 1.005, y + math.cos(math.tau * (i + .5) / 8) * .41, AXLE_Z + math.sin(math.tau * (i + .5) / 8) * .41) for i in range(8)]
+            f.face(q, (s, 0, 0), lambda p, y=y: spot(WHEELF, .41 + s * (p[1] - y), .41 + p[2] - AXLE_Z))
+        q = [(s * .952, SCREEN, 1.30), (s * .952, CAB - .08, 1.30), (s * .832, CAB - .18, RS), (s * .832, -.40, RS)]
+        f.face(q, (s, 0, .2), [spot(FARCAB, u, v) for u, v in ((0, 0), (2.0, 0), (1.9, .49), (.80, .49))], tint=HALF_TINT)
+        f.face([(s * .60, -2.775, .865), (s * .99, -2.50, .865), (s * .99, -2.50, 1.098), (s * .60, -2.775, 1.098)], (0, -1, 0), on(HEADL))
+        f.face([(s * .866, 3.0, .835), (s * .996, 2.86, .835), (s * .996, 2.86, 1.16), (s * .866, 3.0, 1.16)], (0, 1, 0), on(TAILL))
+        f.face([(s * .86, CAB + .03, RAIL - .25), (s * .86, TAIL, RAIL - .25), (s * .86, TAIL, RAIL), (s * .86, CAB + .03, RAIL)], (-s, 0, 0), far_glass)
+    f.grid([[(c * (curve(PLAN, y) - .05), y, fender_top(y) + (.05 if c == 0 else 0)) for c in (-1, 0, 1)] for y in (-2.74, -2.0, -1.385)], (0, 0, 1), hood_uv, tint=BODY)
+    f.grid([[(c * .832, y, RS + (.07 if c == 0 else 0)) for c in (-1, 0, 1)] for y in (-.46, wall_y(RS))], (0, 0, 1), roof_uv, tint=HALF_TINT)
+    f.face([(-.89, -1.35, 1.315), (.89, -1.35, 1.315), (.78, -.46, RS + .03), (-.78, -.46, RS + .03)], (0, -1, 1), far_glass)
+    f.face([(-.90, CAB, 1.30), (.90, CAB, 1.30), (.78, wall_y(RS), RS), (-.78, wall_y(RS), RS)], (0, 1, 0), far_glass)
+    f.face([(-.90, CAB, .70), (.90, CAB, .70), (.90, CAB, 1.30), (-.90, CAB, 1.30)], (0, 1, 0), gloss_black, tint=BODY)
+    f.face([(-.86, CAB + .03, RAIL - .25), (.86, CAB + .03, RAIL - .25), (.86, TAIL, RAIL - .25), (-.86, TAIL, RAIL - .25)], (0, 0, 1), lambda p: spot(BEDFLOOR, p[0] + .86, p[1] - CAB))
+    f.face([(-.86, 2.99, .87), (.86, 2.99, .87), (.86, 2.99, RAIL), (-.86, 2.99, RAIL)], (0, 1, 0), lambda p: spot(TAILGATE, .86 - p[0], p[2] - .86), tint=BODY)
+    f.face([(-.80, -2.745, .70), (.80, -2.745, .70), (.80, -2.745, 1.15), (-.80, -2.745, 1.15)], (0, -1, 0), gloss_black, tint=BODY)
+    f.face([(-GX, -2.78, GZ0), (GX, -2.78, GZ0), (GX, -2.78, GZ1), (-GX, -2.78, GZ1)], (0, -1, 0), lambda p: spot(MESH, p[0] + .60, p[2] - GZ0))
+    for w, y0, y1, z0, z1, r_ in ((-1, 2.42, 2.868, .405, .732, BUMPF), (1, 2.78, 3.13, .452, .68, BUMPR)):
+        q = [(-1.0, w * y0, 0), (-.86, w * y1, 0), (.86, w * y1, 0), (1.0, w * y0, 0)]
+        us = [1.3, .9, .9, 1.3]
+        for k in range(3):
+            a, b = q[k], q[k + 1]
+            f.face([(a[0], a[1], z0), (b[0], b[1], z0), (b[0], b[1], z1), (a[0], a[1], z1)], ((a[0] + b[0]), w, 0),
+                   [spot(r_, u, v) for u, v in ((us[k], .01), (us[k + 1] if k != 1 else .0, .01), (us[k + 1] if k != 1 else .0, z1 - z0 - .01), (us[k], z1 - z0 - .01))])
+        f.face([(x, y, z1) for x, y, z in q] + [(.86, w * y0, z1), (-.86, w * y0, z1)], (0, 0, 1), satin)
+    f.face([(-.95, -2.7, .44), (.95, -2.7, .44), (.95, 2.95, .44), (-.95, 2.95, .44)], (0, 0, -1), liner)
+    return f
+
+
+# ------------------------------------------------------------------------------------------ out
+if not os.environ.get("OC_DRAFT"):
+    car.bake(list(parts.values()))
+oc.reset()
+mats = car.materials(sheet, SHEET_PNG, "borg_220")
+rec = car.write("borg_220", list(parts.values()), mats, ROOT, "The Borg 220, remade: a rounded body in deep gloss black on one painted sheet, one surface a part (two where there is glass or a lamp). The parts and wheels of Windows 215.")
+print("OC_BUILD   size %s, %s" % (rec["size_m"], ", ".join("%s %d" % (p["name"], p["triangles"]) for p in rec["parts"])))
+show = os.environ.get("OC_SHOW")
+if show:
+    shots = {"front": ((3.4, -6.2, 1.55), (0.15, -.35, .82), 42), "side": ((9.5, .1, 1.25), (0, .1, .86), 50), "back": ((-3.6, 6.4, 1.8), (-.1, .5, .80), 42),
+             "nose": ((.9, -5.4, 1.25), (.1, -2.6, .82), 55), "seat": ((.40, -.25, 1.62), (.12, -2.0, 1.28), 22), "top": ((3.0, -4.6, 4.2), (0, 0, .8), 38), "cab": ((-1.6, .9, 1.75), (.3, -.5, 1.0), 24)}
+    want = os.environ.get("OC_SHOTS", "front,side,back").split(",")
+    car.show(list(parts.values()), SHEET_PNG, [(k, *shots[k]) for k in want], show, "clay" if os.environ.get("OC_CLAY") else "paint", clay=bool(os.environ.get("OC_CLAY")))
+oc.reset()
+far_part = far()
+car.write("borg_220_far", [far_part], {"paint": car.materials(sheet, FAR_PNG, "borg_220_far")["paint"]}, ROOT, "The Borg 220 from far off: one surface, the near sheet at a quarter the size.")

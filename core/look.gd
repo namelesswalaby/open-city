@@ -88,11 +88,21 @@ const NIGHT_LIGHT := """
 ## its role "paint". The corner colour's alpha says which colour a face takes: 1 the car's body colour
 ## (albedo), 0.5 its roof colour ("roof"), 0 none ("bare", white until a wreck burns it); its RGB stays
 ## the shade baked in Blender. Only a painted "paint" surface gets it (Look._converted).
+## The picture's own alpha is the gloss coat (art/lib/oc_car.py, the Borg 220): 1 is car paint or chrome,
+## which takes the colour above and the material's own shine; 1/15 is bare and dull (rubber, cloth, a
+## panel gap, dirt), which keeps the picture's colour whatever the car is painted; between them, dust
+## over paint. A picture with no alpha (the painted sedan) is coat all over, as before.
 const PAINT_MASK_UNIFORMS := """uniform vec4 roof : source_color = vec4(1.0);
 uniform vec4 bare : source_color = vec4(1.0);
+uniform float dull = 0.85;
 """
-const PAINT_MASK_ALBEDO := """vec3 coat = COLOR.a > 0.75 ? albedo.rgb : (COLOR.a > 0.25 ? roof.rgb : bare.rgb);
-	ALBEDO = coat * texture(image, UV).rgb * COLOR.rgb;"""
+const PAINT_MASK_ALBEDO := """vec4 oc_img = texture(image, UV);
+	float oc_coat = clamp(oc_img.a * 1.0714 - 0.0714, 0.0, 1.0);
+	vec3 coat = COLOR.a > 0.75 ? albedo.rgb : (COLOR.a > 0.25 ? roof.rgb : bare.rgb);
+	ALBEDO = mix(bare.rgb, coat, oc_coat) * oc_img.rgb * COLOR.rgb;"""
+const PAINT_MASK_ROUGH := "ROUGHNESS = mix(dull, rough, oc_coat);"
+## A painted surface that is lit (a lamp's lens, a dial) glows as its picture, not as one flat colour.
+const PAINTED_GLOW := "EMISSION = glow * glow_power * texture(image, UV).rgb;"
 ## The role of a painted car's surface that carries the mask.
 const MASKED_ROLE := "paint"
 
@@ -424,6 +434,7 @@ static func _shader(key: String) -> Shader:
 			if key.contains("m"):     # (item 833)
 				code = code.replace("uniform float rough", PAINT_MASK_UNIFORMS + "uniform float rough")
 				code = code.replace("ALBEDO = albedo.rgb;", PAINT_MASK_ALBEDO)
+				code = code.replace("ROUGHNESS = rough;", PAINT_MASK_ROUGH)
 			else:
 				code = code.replace("ALBEDO = albedo.rgb;", PAINTED_ALBEDO)
 		if key.ends_with("lt"):        # (item 819: a painted model's light at night)
@@ -432,6 +443,8 @@ static func _shader(key: String) -> Shader:
 				add = "global uniform float oc_night;\n" + add
 			code = code.replace("uniform float rough", add + "uniform float rough")
 			code = code.replace("EMISSION = glow * glow_power;", "EMISSION = glow * glow_power;" + NIGHT_LIGHT)
+		if key.ends_with("t"):
+			code = code.replace("EMISSION = glow * glow_power;", PAINTED_GLOW)
 		var s := Shader.new()
 		s.code = with_snap(code) if key[2] == "s" else code
 		_shaders[key] = s

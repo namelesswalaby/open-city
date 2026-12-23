@@ -110,12 +110,56 @@ func _off() -> void:
 	swaps += 1
 
 
+## A figure whose file names a "far" model (a painted car: its one surface would flatten to one colour
+## below) shows that instead: one surface on the near model's picture made small, in the car's own paint.
+func _model(figure: Node3D) -> bool:
+	var file := str((figure.get("def") as Dictionary).get("far", ""))
+	if file == "":
+		return false
+	var root: Node3D = Mods.model(str(figure.get("mod_dir")).path_join(file))
+	if root == null:
+		return false
+	var colours := {}
+	var paint = (figure.get("roles") as Dictionary).get(Look.MASKED_ROLE)
+	if paint is ShaderMaterial and paint.get_shader_parameter("albedo") is Color:
+		colours[Look.MASKED_ROLE] = paint.get_shader_parameter("albedo")
+		if paint.get_shader_parameter("roof") is Color:
+			colours["roof"] = paint.get_shader_parameter("roof")
+	Look.convert(root, colours)
+	var found: Array = root.find_children("*", "MeshInstance3D", true, false)
+	if root is MeshInstance3D:
+		found.push_front(root)
+	if found.is_empty():
+		root.free()
+		return false
+	var src: MeshInstance3D = found[0]
+	var dict: Dictionary = figure.get("parts")
+	for n in dict.values():
+		var mi := n as MeshInstance3D
+		if mi != null and mi.mesh != null:
+			parts.append([mi, mi.visibility_range_end, mi.visibility_range_end_margin])
+	far = MeshInstance3D.new()
+	far.name = "FarCar"
+	far.mesh = src.mesh
+	for i in src.mesh.get_surface_count():
+		far.set_surface_override_material(i, src.get_surface_override_material(i))
+	far.transform = (figure.transform if figure.get_parent() == car else Transform3D.IDENTITY) * src.transform
+	far.visibility_range_begin = FROM
+	far.visibility_range_begin_margin = MARGIN
+	far.visible = false
+	car.add_child(far)
+	root.free()
+	return true
+
+
 ## The car's own parts as one mesh, each corner painted its part's colour, in the car's own space.
 ## Parts that are hidden (lost) or end nearer than FROM (a cab's inside, the "near" of a figure) are
 ## left out: they are not seen from there anyway.
 func _build() -> void:
 	var figure: Node3D = car.get("figure")
 	if figure == null:
+		return
+	if _model(figure):
 		return
 	var verts := PackedVector3Array()
 	var normals := PackedVector3Array()

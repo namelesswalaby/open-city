@@ -1,0 +1,57 @@
+{
+  "bytes": 38112,
+  "triangles_drawn": 196,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 257,
+  "images": [
+    {
+      "size": [
+        256,
+        128
+      ],
+      "png_bytes": 25102,
+      "video_memory_rgba8_kb": 171,
+      "video_memory_bc1_kb": 21
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "paint": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "borg_220_far",
+  "file": "mods/base/models/borg_220_far.glb",
+  "blender": "5.3.1",
+  "notes": "The Borg 220 from far off: one surface, the near sheet at a quarter the size.",
+  "size_m": [
+    2.01,
+    5.998,
+    1.899
+  ],
+  "tint_mask": "corner colour alpha: 1 paint colour, 0.5 roof colour, 0 untinted (role paint only); picture alpha: 1 gloss coat, 0 bare and dull",
+  "parts": [
+    {
+      "name": "borg_220_far",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 196,
+      "roles": [
+        "paint"
+      ]
+    }
+  ]
+}
