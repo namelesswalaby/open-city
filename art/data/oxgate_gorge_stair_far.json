@@ -1,0 +1,35 @@
+{
+  "model": "oxgate_gorge_stair_far",
+  "file": "mods/base/models/oxgate_gorge_stair_far.glb",
+  "bytes": 12112,
+  "blender": "5.3.1",
+  "built": "2026-12-23",
+  "build_seconds": 0.01,
+  "triangles": 204,
+  "size_m": [
+    84.0,
+    3.96,
+    30.84
+  ],
+  "roles": [
+    "concrete"
+  ],
+  "notes": "The bluff stair from far off: its outline in one colour, a box a flight and a box a landing.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_gorge_stair_far",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 204,
+      "roles": [
+        "concrete"
+      ]
+    }
+  ]
+}

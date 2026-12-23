@@ -408,6 +408,9 @@ func run(m: Node, views: Array = VIEWS, folder: String = "shots") -> void:
 			if read is Array:
 				views = read
 	get_window().size = Vector2i(1280, 720)
+	for arg in OS.get_cmdline_user_args():      # --shots-size=1920x1080: the pictures' size, where a look is judged at 1080p (Windows 723)
+		if arg.begins_with("--shots-size=") and arg.get_slice("=", 1).split("x").size() == 2:
+			get_window().size = Vector2i(int(arg.get_slice("=", 1).get_slice("x", 0)), int(arg.get_slice("=", 1).get_slice("x", 1)))
 	var dir := _out_dir(folder)
 	cam = Camera3D.new()
 	cam.far = 2500.0

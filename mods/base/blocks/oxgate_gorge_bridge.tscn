@@ -1,0 +1,49 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/stand_at.gd" id="stand_at"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_gorge_bridge.glb" id="bridge"]
+
+[sub_resource type="StandardMaterial3D" id="gate_mat"]
+albedo_color = Color(0.168627, 0.188235, 0.2, 1)
+roughness = 0.6
+
+[sub_resource type="BoxMesh" id="gate_mesh"]
+material = SubResource("gate_mat")
+size = Vector3(2.5, 1.12, 0.06)
+
+[sub_resource type="BoxShape3D" id="gate_shape"]
+size = Vector3(2.5, 1.2, 0.36)
+
+[node name="oxgate_gorge_bridge" type="Node3D"]
+script = ExtResource("block")
+title = "Main Street Bridge"
+ground_color = Color(0.372549, 0.431373, 0.282353, 1)
+more = {"roads": false, "pavement_ring": false}
+metadata/about = "Written by tools/make_oxgate_river.py: change the tool and run it with --write."
+
+[node name="Bridge" parent="." instance=ExtResource("bridge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -53.5, 0, -50.0)
+script = ExtResource("stand_at")
+height = 0.0
+metadata/pad = false
+metadata/deck_rail = true
+metadata/about = "Main Street's bridge, all the road does not draw: girders, piers, railings, lamps and the stone landing at the stair's head (art/oxgate_gorge_bridge.py). The road's own rail and piers are off there (the look main_street_bridge), so this is what keeps a car on the deck."
+
+[node name="LiftGate" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.0, 0, -39.18000000000029)
+script = ExtResource("stand_at")
+height = 29.43
+metadata/pad = false
+metadata/deck_rail = true
+metadata/about = "A plain stand-in: the opening in the south railing kept for the lift, over a 28 m drop, shut by a steel gate until the lift stands there (Codex, Crucible 879). Take it out with the lift's own block."
+
+[node name="Panel" type="MeshInstance3D" parent="LiftGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.56, 0)
+mesh = SubResource("gate_mesh")
+
+[node name="Body" type="StaticBody3D" parent="LiftGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="LiftGate/Body"]
+shape = SubResource("gate_shape")

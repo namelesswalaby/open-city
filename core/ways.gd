@@ -3238,8 +3238,11 @@ static func is_rail(spec: Dictionary) -> bool:
 ## A kind's "pieces", with the map's rail added if its look gives none for a deck's edge, or
 ## there is no look (the bridge rule, B8: a mod's new kind gets a railed bridge without
 ## knowing the rule). The map's "rail" names it; the engine's default is base:parapet.
+## A look that says "deck_rail": false gets none: its bridge's railing is a model's (Windows 674).
 func rail_specs(look: Dictionary) -> Array:
 	var specs: Array = look.get("pieces", []) if look.get("pieces") is Array else []
+	if look.get("deck_rail", true) is bool and not look.get("deck_rail", true):      # ("deck_rail": false: a model stood beside the deck is its railing, Oxgate's bridge at Main; tools/bridges.gd crashes cars into it all the same)
+		return specs
 	for spec in specs:
 		if spec is Dictionary and is_rail(spec) and Mods.data("street").has(str(spec.get("id", ""))):
 			return specs

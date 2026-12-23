@@ -6,6 +6,14 @@ extends Node
 ##                                                        without the map it has the sea there and G6 fails)
 ##     ... --gorge-alone        the host's checks only (G6 fails)
 ##     ... --gorge-no-stair     a made fault: the stair's model taken away before G8, which must FAIL
+##     ... --gorge-no-bridge    a made fault: the bridge's model taken away before G8, its landing with it (must FAIL)
+##     ... --gorge-no-gate      a made fault: the gate at the lift's opening taken away before G10 (must FAIL)
+##     ... --gorge-no-west      a made fault: the west end's solid railings taken away before G11 (must FAIL)
+##     ... --gorge-no-run       a made fault: the runner at the two railings stands still; G10 and G11 must FAIL
+##     ... --far-break          core's own made fault, no far copies: G8 must FAIL (the stair's is gone)
+##     ... --gorge-only=road    G9 alone (a quick look at the park's road)
+##     ... --gorge-no-bus       G9 without the bus round the loop
+##     ... --gorge-road-wall    a made fault: a wall stood across the road down before G9, which must FAIL
 ##     ... --earth-break=flat   the earthworks left out (core/earthworks.gd break_flat): it must FAIL
 ## A cut is not proved by its numbers: a player has to be able to live with it. So, at Main:
 ##   G1 the land in the game is the cut: the park at its level, the bed under 2 m of water or more from
@@ -20,6 +28,11 @@ extends Node
 ##      it swims, and the host sees it swim
 ##   G7 the bridge's south walk carries a person from Water Street's end to the west bank, level, without a gap
 ##   G8 the bluff stair carries a person from its landing by Water Street down to the park and up again
+##   G9 a car of the traffic's, put on Water Street going south, turns onto the park's road, drives down it, under the
+##      bridge, up the bank again and out onto Water Street, on the road all the way; a northbound one turns across
+##      into it and reaches the park (the road is one lane, one way). A bus is sent round too, as a note, not a gate
+##   G10 the opening kept for the lift in the bridge's south railing is gated: a person running at it stays on the walk
+##   G11 on the shortest view, at the bridge's west end before the model is built, the railing's line still stops a person
 ## Cars over the bridge are tools/bridges.gd's: `--bridges --bridges-only=row_5_1 --map=base:region`.
 ## Ends with GORGE: PASS or FAIL, and exits nonzero on FAIL.
 
@@ -39,6 +52,11 @@ var failed := 0
 var said := 0
 var s: Dictionary = {}
 var guest_seen: Dictionary = {}
+var _hold := Vector3.INF         # where the player is held, in the air, while a car is followed
+var only := ""
+const ROAD := "oxgate_park_road"
+const RAN_M := 1.0             # a runner at a railing has run this far towards it at the least...
+const RAN_SPEED := 2.5         # ...and this fast, m/s, or the railing has not been tried
 
 
 func run(m: Node) -> void:
@@ -57,6 +75,13 @@ func run(m: Node) -> void:
 	for rule in ["base:pedestrians", "base:traffic", "base:police"]:
 		Rules.set_value(rule, 0)
 	var water: float = city.water_at(-8300.0, MAIN)
+	for a in args:
+		if a.begins_with("--gorge-only="):
+			only = a.get_slice("=", 1)
+	if only == "road":
+		await _road()
+		_end()
+		return
 
 	# G1: the land.
 	await _put(Vector3(-8190.0, 3.0, MAIN - 30.0), Vector3(-1, 0, 0))
@@ -141,7 +166,13 @@ func run(m: Node) -> void:
 		"G4 swimming at the park's shore with forward held: in the water '%s'; after %.1f s '%s' at x %.1f (the shore %.0f), %.2f m up, %.2f m of water on them" % [
 			in_stance, t, me.stance, me.global_position.x, SHORE, me.global_position.y, maxf(me.water_depth(), 0.0)])
 
-	# G5: up the bank to Water Street.
+	# G5: up the bank to Water Street, between the stair and the road's south leg. (Each leg of the park's road lies
+	# across the bank with a wall on its uphill side: a walker straight up from the park stops at it and goes by the
+	# road. Windows 673 moved this climb from z 7920 to 7995 for the north leg; Windows 676 to 7980 for the south one,
+	# whose first wall stands at 7995. The bank is open to a walker from z 7925 to 7990, less the stair: the same
+	# bank, as steep.)
+	await _put(Vector3(SHORE + 8.0, PARK + 0.6, MAIN + 30.0), Vector3(1, 0, 0))
+	await _wait(1.0)
 	var from_y: float = me.global_position.y
 	Input.action_press("move_fwd")
 	Input.action_press("sprint")
@@ -152,8 +183,8 @@ func run(m: Node) -> void:
 	Input.action_release("sprint")
 	Input.action_release("move_fwd")
 	_say(me.global_position.x >= TOP + 3.0 and me.global_position.y > 27.5 and from_y < PARK + 0.5,
-		"G5 from the park up the bank to Water Street, running: at x %.1f, %.1f m up, after %.1f s (%.0f m, a climb of %.1f m)" % [
-			me.global_position.x, me.global_position.y, t, TOP + 3.0 - SHORE - 6.0, me.global_position.y - from_y])
+		"G5 from the park up the bank to Water Street, running, between the stair and the road's south leg: at x %.1f, %.1f m up, after %.1f s (%.0f m, a climb of %.1f m)" % [
+			me.global_position.x, me.global_position.y, t, TOP + 3.0 - SHORE - 8.0, me.global_position.y - from_y])
 
 	# G7: the bridge's south walk, end to end on foot: from Water Street's end to the west bank without leaving it.
 	await _put(Vector3(TOP + 6.0, walk_y + 0.6, MAIN + 9.0), Vector3(-1, 0, 0))
@@ -178,9 +209,85 @@ func run(m: Node) -> void:
 		"G7 along the bridge's south walk, running west: from x %.0f to %.1f in %.1f s, the feet from %.2f to %.2f m (the walk at the middle %.2f), %.1f m off its line at the end" % [
 			TOP + 6.0, me.global_position.x, t, lo, hi, walk_y, absf(me.global_position.z - (MAIN + 9.0))])
 
-	# G8: the bluff stair: from its head by Water Street down to the park, and up again, with forward alone.
-	await _put(Vector3(-8058.5, walk_y + 0.6, MAIN + 16.5), Vector3(-1, 0, 0))
+	# G10: the opening in the south railing kept for the lift (x -8178.25 to -8175.75, over a 28 m drop) is shut by a
+	# gate until the lift stands there: a person running at it from the walk stays on the bridge (Codex, Crucible 879).
+	var no_gate := 0
+	if OS.get_cmdline_user_args().has("--gorge-no-gate"):       # (a made fault: the gate taken away; G10 must FAIL)
+		for n in get_tree().root.find_children("LiftGate", "Node3D", true, false):
+			n.queue_free()
+			no_gate += 1
+		await _wait(0.5)
+	await _put(Vector3(-8177.0, walk_y + 0.6, MAIN + 8.5), Vector3(0, 0, 1))
+	await _built(20.0)
+	await _wait(1.0)
+	var gate: Array = await _run_south(walk_y, 4.0)
+	var bridge_far: float = _far_from("oxgate_gorge_bridge.glb")
+	var gate_ran: bool = gate[2] >= RAN_M and gate[3] >= RAN_SPEED
+	_say(gate_ran and gate[0] < MAIN + 10.9 and gate[1] > walk_y - 0.2 and bridge_far >= 400.0, "G10 the bridge's model (its far copy from %s) and the lift's opening in its railing: a person running at it from the walk %s (%.2f m run, %.1f m/s at their fastest; no further than z %.2f, the railing's line %.2f; their feet at %.2f m at the lowest, the walk %.2f)%s" % [
+		("%.0f m" % bridge_far) if bridge_far >= 0.0 else "NOWHERE, it has none", "NEVER RAN at it" if not gate_ran else "is stopped" if gate[0] < MAIN + 10.9 and gate[1] > walk_y - 0.2 else "goes THROUGH", gate[2], gate[3], gate[0], MAIN + 10.82, gate[1], walk_y, "; --gorge-no-gate: %d taken away" % no_gate if OS.get_cmdline_user_args().has("--gorge-no-gate") else ""])
+
+	# G11: the bridge's west end on the shortest view the game allows. The model, whose railing keeps people and cars on
+	# the deck, is built with a square 194 m from that end: a player coming from the west has the deck under them 34 m
+	# before it. The west end's block holds the railings as solid shapes for that stretch.
+	var view_was: float = float(Rules.get_value("base:view_distance", 800.0))
+	Rules.set_value("base:view_distance", 160)
+	var model_cell: Vector2i = city.cell_of(Vector3(-8200.0, 0.0, MAIN + 50.0))
+	await _put(Vector3(-8800.0, city.height(-8800.0, MAIN) + 2.0, MAIN), Vector3(1, 0, 0))
+	t = 0.0
+	while city.is_loaded(model_cell) and t < 30.0:
+		city.refresh()
+		await _wait(0.5)
+		t += 0.5
+	var no_west := 0
+	await _put(Vector3(-8438.0, walk_y + 0.6, MAIN + 8.5), Vector3(0, 0, 1))
+	await _built(20.0)
+	if OS.get_cmdline_user_args().has("--gorge-no-west"):       # (a made fault: the west end's solid railings taken away; G11 must FAIL)
+		for n in get_tree().root.find_children("BridgeWestRails", "Node3D", true, false):
+			n.queue_free()
+			no_west += 1
+		await _wait(0.5)
+	await _wait(1.0)
+	var model_there: bool = city.is_loaded(model_cell)
+	var west_run: Array = await _run_south(walk_y, 4.0)
+	Rules.set_value("base:view_distance", view_was)
+	await _put(Vector3(-8070.0, walk_y + 0.6, MAIN + 9.0), Vector3(1, 0, 0))      # (back by the stair, and the models built again, before G8)
+	await _built(30.0)
+	var west_ran: bool = west_run[2] >= RAN_M and west_run[3] >= RAN_SPEED
+	_say(west_ran and not model_there and west_run[0] < MAIN + 10.9 and west_run[1] > walk_y - 0.2, "G11 the bridge's west end with the view at 160 m: the model's square %s; a person running at the south railing's line at x -8438 %s (%.2f m run, %.1f m/s at their fastest; no further than z %.2f, their feet at %.2f m at the lowest)%s" % [
+		"is not built there, as it should not be" if not model_there else "IS built (the test did not get its short view)", "NEVER RAN at it" if not west_ran else "is stopped by the west end's own railings" if west_run[0] < MAIN + 10.9 and west_run[1] > walk_y - 0.2 else "goes OVER the edge",
+		west_run[2], west_run[3], west_run[0], west_run[1], "; --gorge-no-west: %d taken away" % no_west if OS.get_cmdline_user_args().has("--gorge-no-west") else ""])
+
+	# G8: the bluff stair, from the bridge's own walk: east along the south walk to the railing's end, south over the
+	# stone landing (the bridge's model, Windows 674: no going round by Water Street), then west down the stair to the
+	# park, and back up to the walk the same way. Forward and a turn at each corner, nothing else.
+	var no_bridge := 0
+	if OS.get_cmdline_user_args().has("--gorge-no-bridge"):     # (a made fault: the bridge's model taken away, and its stone landing with it; G8 must FAIL)
+		for n in get_tree().root.find_children("*", "Node3D", true, false):
+			if n.has_meta("deck_rail") and not n.is_queued_for_deletion():
+				n.queue_free()
+				no_bridge += 1
+		await _wait(0.5)
+		print("GORGE: --gorge-no-bridge took %d model(s) away" % no_bridge)
+	await _put(Vector3(-8070.0, walk_y + 0.6, MAIN + 9.0), Vector3(1, 0, 0))
 	await _wait(1.5)
+	var on_walk: bool = me.is_on_floor() and absf(me.global_position.y - walk_y) < 0.1
+	Input.action_press("move_fwd")
+	t = 0.0
+	while t < 20.0 and me.global_position.x < -8062.0:
+		await get_tree().physics_frame
+		t += 1.0 / 60.0
+	me.rotation.y = atan2(0.0, -1.0)                # south, over the landing
+	t = 0.0
+	var land_lo := me.global_position.y
+	while t < 20.0 and me.global_position.z < MAIN + 16.5:
+		await get_tree().physics_frame
+		t += 1.0 / 60.0
+		land_lo = minf(land_lo, me.global_position.y)
+	Input.action_release("move_fwd")
+	var by_landing: bool = on_walk and me.global_position.z >= MAIN + 16.5 and walk_y - land_lo < 0.1 and absf(me.global_position.x + 8062.0) < 1.0
+	me.rotation.y = atan2(1.0, 0.0)                 # west, down the stair
+	await _wait(0.5)
+	var far_from: float = _far_from("oxgate_gorge_stair.glb")     # (--far-break, core's own made fault, leaves the far copies out and G8 must FAIL)
 	var gone := 0
 	if OS.get_cmdline_user_args().has("--gorge-no-stair"):      # (a made fault: the stair's model taken away, the bank left; G8 must FAIL)
 		for n in get_tree().root.find_children("*", "Node3D", true, false):
@@ -205,18 +312,163 @@ func run(m: Node) -> void:
 	me.rotation.y = atan2(-1.0, 0.0)
 	Input.action_press("move_fwd")
 	t = 0.0
-	while t < 90.0 and me.global_position.x < -8060.0:
+	while t < 90.0 and me.global_position.x < -8061.6:      # (0.4 m past the stair's open end: nearer, a person turning north catches the end of its north cheek)
 		await get_tree().physics_frame
 		t += 1.0 / 60.0
 	Input.action_release("sprint")
+	var up_t := t
+	me.rotation.y = atan2(0.0, 1.0)                 # north, over the landing to the bridge's walk
+	t = 0.0
+	while t < 20.0 and me.global_position.z > MAIN + 9.0:
+		await get_tree().physics_frame
+		t += 1.0 / 60.0
 	Input.action_release("move_fwd")
 	await _wait(0.5)
-	_say(absf(head_y - walk_y) < 0.1 and foot_at.x <= FOOT + 2.0 and absf(foot_at.y - PARK) < 0.4 and absf(foot_at.z - (MAIN + 16.5)) < 1.5 and me.global_position.x >= -8060.0 and absf(me.global_position.y - walk_y) < 0.1 and above > 1.0,
-		"G8 the stair: from its landing at %.2f m down to the park in %.1f s (at x %.1f, %.2f m up, %.1f m off its line; on the way their feet up to %.2f m over the bank, on its steps), and up again in %.1f s to x %.1f at %.2f m%s" % [
-			head_y, down_t, foot_at.x, foot_at.y, absf(foot_at.z - (MAIN + 16.5)), above, t, me.global_position.x, me.global_position.y, "; --gorge-no-stair: %d models taken away" % gone if gone > 0 or OS.get_cmdline_user_args().has("--gorge-no-stair") else ""])
+	_say(by_landing and absf(head_y - walk_y) < 0.1 and foot_at.x <= FOOT + 2.0 and absf(foot_at.y - PARK) < 0.4 and absf(foot_at.z - (MAIN + 16.5)) < 1.5 and me.global_position.z <= MAIN + 9.0 and absf(me.global_position.y - walk_y) < 0.1 and above > 1.0 and far_from >= 100.0,
+		"G8 the stair (its far copy from %s): from the bridge's south walk over the landing %s (their feet never more than %.2f m under the walk), from its head at %.2f m down to the park in %.1f s (at x %.1f, %.2f m up, %.1f m off its line; on the way their feet up to %.2f m over the bank, on its steps), up again in %.1f s and back on the walk at z %.1f, %.2f m%s" % [
+			("%.0f m" % far_from) if far_from >= 0.0 else "NOWHERE, it has none", "to the stair's head" if by_landing else "NOT to the stair's head (at %.1f, %.1f)" % [me.global_position.x, me.global_position.z], walk_y - land_lo, head_y, down_t, foot_at.x, foot_at.y, absf(foot_at.z - (MAIN + 16.5)), above, up_t, me.global_position.z, me.global_position.y, "; --gorge-no-stair: %d models taken away" % gone if gone > 0 or OS.get_cmdline_user_args().has("--gorge-no-stair") else ""])
 
+	await _road()
 	await _guest_part(water)
 	_end()
+
+
+# G9: the north road down, by car, both ways.
+func _road() -> void:
+	var ambient: Node = Hooks.get_node("base_ambient")
+	var road: Dictionary = {}
+	var street: Dictionary = {}
+	for way: Dictionary in city.ways.list:
+		if way["name"] == ROAD:
+			road = way
+		elif way["name"] == "col_-5_1":
+			street = way
+	if road.is_empty() or street.is_empty():
+		_say(false, "G9 the road down: no way called %s on the map" % ROAD)
+		return
+	var keys: Array = road["keys"]
+	var at_top: int = street["keys"].find(keys[0])
+	var at_out: int = street["keys"].find(keys[-1])
+	if at_top < 1 or at_top + 1 >= street["keys"].size() or at_out < 1 or at_out + 1 >= street["keys"].size():
+		_say(false, "G9 the park's road: its two ends are not both places of Water Street's")
+		return
+	var foot := 0                 # its first place on the park
+	while foot < keys.size() - 1 and city.corner_pos(keys[foot]).y > PARK + 0.05:
+		foot += 1
+	var walled := 0
+	if OS.get_cmdline_user_args().has("--gorge-road-wall"):      # (a made fault: the road shut by a wall half way down)
+		var mid: Vector3 = (city.corner_pos(keys[6]) + city.corner_pos(keys[7])) * 0.5
+		var body := StaticBody3D.new()
+		var shape := CollisionShape3D.new()
+		var box := BoxShape3D.new()
+		box.size = Vector3(40.0, 8.0, 1.0)
+		shape.shape = box
+		body.add_child(shape)
+		add_child(body)
+		body.global_position = mid + Vector3.UP * 2.0
+		walled = 1
+	# Round the loop: off Water Street's southbound side, down, under the bridge, up, and on south along Water Street.
+	var round_it: Array = [street["keys"][at_top - 1]] + keys + [street["keys"][at_out + 1]]
+	var down: Dictionary = await _drive(ambient, round_it, 300.0, "base:sedan")
+	var north: Dictionary = await _drive(ambient, [street["keys"][at_top + 1]] + keys.slice(0, foot + 2), 120.0, "base:sedan")     # (a northbound car, turning left across the road into it, as far as the park)
+	var bus: Dictionary = {"there": true, "secs": 0.0, "off": 0.0, "end": "not tried"}
+	if not OS.get_cmdline_user_args().has("--gorge-no-bus"):
+		bus = await _drive(ambient, round_it, 400.0, "base:bus")
+	_hold = Vector3.INF
+	var ok: bool = down["there"] and down["off"] < 5.0 and down["low"] > -1.0 and down["high"] < 2.5 and bool(road["one_way"]) and north["there"] and north["off"] < 8.0 and north["low"] > -1.0 and north["high"] < 2.5
+	_say(ok, "G9 the park's road: a southbound car on Water Street %s in %.0f s (%.0f m driven, at most %.1f m off the road's middle, %.2f to %.2f m over the ground, %.1f m/s at its fastest; %s); a northbound one, turning across, %s in %.0f s (at most %.1f m off, %.2f to %.2f m over the ground; %s); the road is %s%s" % [
+		"went down, through the park and up to Water Street again" if down["there"] else "did NOT get round", down["secs"], down["driven"], down["off"], down["low"], down["high"], down["top"], down["end"],
+		"reached the park" if north["there"] else "did NOT reach the park", north["secs"], north["off"], north["low"], north["high"], north["end"],
+		"one way" if bool(road["one_way"]) else "NOT one way", "; --gorge-road-wall: a wall across it" if walled > 0 else ""])
+	if bus["end"] != "not tried":
+		# The bus is a finding, not a gate on the road: one that cannot get round is what a sign at the top is for.
+		print("GORGE note: a bus round the park's road %s in %.0f s (at most %.1f m off the road's middle; %s)" % ["got round" if bus["there"] else "did NOT get round", bus["secs"], bus["off"], bus["end"]])
+
+
+## A traffic car put on the first stretch of `route` (junction keys) and given the next stretch at every junction, as
+## tools/bridges.gd does; followed until it is on the last stretch and within 12 m of its end, or `limit` seconds.
+func _drive(ambient: Node, route: Array, limit: float, what: String) -> Dictionary:
+	Rules.set_value("base:traffic", 0)
+	await _wait(1.0)
+	var from: Vector2i = route[0]
+	var into: Vector2i = route[1]
+	var flat: Vector3 = (city.corner_pos(into) - city.corner_pos(from)) * Vector3(1, 0, 1)
+	var start_t := clampf(1.0 - 30.0 / maxf(flat.length(), 1.0), 0.15, 0.6)
+	var spot: Vector3 = Vector3(1, 0, 1) * city.corner_pos(from) + flat * start_t + ambient._right(flat.normalized()) * ambient._lane_off(city, from, into, 0)
+	_hold = Vector3(spot.x + 20.0, city.height(spot.x, spot.z) + 25.0, spot.z)
+	me.global_position = _hold
+	city.refresh()
+	var waited := 0.0
+	while (not city.ground_ready(spot) or not city._to_build.is_empty()) and waited < 40.0:
+		await _wait(0.25)
+		waited += 0.25
+	await _wait(0.5)
+	var got := {"there": false, "secs": 0.0, "driven": 0.0, "off": 0.0, "low": INF, "high": -INF, "top": 0.0, "end": ""}
+	var at := Vector3(spot.x, city.road_height(from, into, spot.x, spot.z) + 0.08, spot.z)
+	var node: Node = main.spawn_entity({"id": what if Mods.defs.has(what) else ambient._ids("vehicle")[0], "xform": Transform3D(Basis.looking_at(-flat.normalized(), Vector3.UP), at), "color": "#c04030", "transient": true})
+	if node == null:
+		got["end"] = "no car could be put down at %s" % at.round()
+		return got
+	node.autopilot = true
+	node.linear_velocity = flat.normalized() * ambient.CAR_STARTS_AT
+	var car := {"node": node, "a": from, "b": into, "next": route[2], "from": at, "born": Time.get_ticks_msec(), "wait": 0.0, "still": 0.0, "idle": 0.0, "back": 0.0, "dodge": 0.0, "side": 1.0, "lane": 0}
+	car.merge(ambient._new_driver(node))
+	ambient.cars.insert(0, car)
+	Rules.set_value("base:time_of_day", 13.0)      # (the traffic's number by the hour: at night it wants none, and takes this one off)
+	Rules.set_value("base:traffic", 12)
+	var goal: Vector3 = city.corner_pos(route[-1])
+	var last: Vector3 = at
+	var t := 0.0
+	while t < limit:
+		await get_tree().physics_frame
+		t += 1.0 / 60.0
+		if not is_instance_valid(car["node"]) or not ambient.cars.has(car):
+			var why := "its body gone"
+			if is_instance_valid(car["node"]):
+				var c0: Node3D = car["node"]
+				why = "at %s, wrecked %s, health %s, loaded %s" % [c0.global_position.round(), c0.get("wrecked"), c0.get("health"), city.is_loaded(city.cell_of(c0.global_position))]
+			got["end"] = "the car was taken out of the traffic on its way from %s to %s (%s; the traffic's last: %s)" % [city.corner_flat(car.get("a")).round(), city.corner_flat(car.get("b")).round(), why, ambient.gone_log.slice(-2)]
+			break
+		var v: Node3D = car["node"]
+		var n := route.find(car["b"])
+		if n >= 1 and n + 1 < route.size() and car["a"] == route[n - 1]:
+			car["next"] = route[n + 1]
+		_hold = v.global_position + Vector3(20.0, 25.0, 0.0)
+		if OS.get_cmdline_user_args().has("--gorge-road-say") and int(t * 60.0) % 180 == 0:
+			print("  road car %.0f s: at %s, %.1f m/s, heading %s, from %s to %s, wait %.1f still %.1f back %.1f dodge %.1f" % [t, v.global_position.snapped(Vector3.ONE * 0.1), v.linear_velocity.length(), (-v.global_basis.z).snapped(Vector3.ONE * 0.01),
+				city.corner_flat(car["a"]).round(), city.corner_flat(car["b"]).round(), float(car.get("wait", 0.0)), float(car.get("still", 0.0)), float(car.get("back", 0.0)), float(car.get("dodge", 0.0))])
+		got["driven"] += (v.global_position - last).length()
+		last = v.global_position
+		got["top"] = maxf(got["top"], v.linear_velocity.length())
+		var p := Vector2(v.global_position.x, v.global_position.z)
+		var off := INF                      # how far from the nearest stretch of its route
+		for i in route.size() - 1:
+			var fa: Vector2 = city.corner_flat(route[i])
+			var fb: Vector2 = city.corner_flat(route[i + 1])
+			var u := clampf((p - fa).dot(fb - fa) / maxf((fb - fa).length_squared(), 0.001), 0.0, 1.0)
+			off = minf(off, p.distance_to(fa.lerp(fb, u)))
+		got["off"] = maxf(got["off"], off)
+		var over: float = v.global_position.y - city.height(v.global_position.x, v.global_position.z)
+		got["low"] = minf(got["low"], over)
+		got["high"] = maxf(got["high"], over)
+		if car["b"] == route[-1] and car["a"] == route[-2] and Vector2(goal.x, goal.z).distance_to(p) < 12.0:
+			got["there"] = true
+			break
+	got["secs"] = t
+	if got["end"] == "" and is_instance_valid(car["node"]):
+		var c: Node3D = car["node"]
+		got["end"] = "it ended at %s, on its way from %s to %s" % [c.global_position.round(), city.corner_flat(car["a"]).round(), city.corner_flat(car["b"]).round()]
+	if is_instance_valid(car["node"]):
+		ambient.cars.erase(car)
+		car["node"].queue_free()
+	Rules.set_value("base:traffic", 0)
+	return got
+
+
+func _physics_process(_delta: float) -> void:
+	if _hold != Vector3.INF and me != null:
+		me.global_position = _hold
+		me.velocity = Vector3.ZERO
 
 
 func _guest_part(water: float) -> void:
@@ -295,6 +547,50 @@ func _deck_top(x: float) -> float:
 
 
 ## Put the player at a point, facing a way, and hold them there until the ground around is built.
+## Where the far copy of the model `glb` takes over from it, in metres (core/block_scene.gd attach_far hangs it under the
+## model as "Far"); -1 if the model is not there or has none.
+func _far_from(glb: String) -> float:
+	var out := -1.0
+	for n in get_tree().root.find_children("*", "Node3D", true, false):
+		if str(n.scene_file_path).ends_with(glb) and n.has_node("Far"):
+			var far_node: Node = n.get_node("Far")
+			for mi in far_node.find_children("*", "MeshInstance3D", true, false) + ([far_node] if far_node is MeshInstance3D else []):
+				out = (mi as MeshInstance3D).visibility_range_begin
+	return out
+
+
+## Waits until the loader has nothing left to build round the player, or `limit` seconds.
+func _built(limit: float) -> void:
+	var waited := 0.0
+	while not city._to_build.is_empty() and waited < limit:
+		await _wait(0.25)
+		waited += 0.25
+
+
+## The player runs south (+z) for `secs`: [the furthest south they got, the lowest their feet were].
+func _run_south(_walk_y: float, secs: float) -> Array:
+	me.rotation.y = atan2(0.0, -1.0)
+	if not OS.get_cmdline_user_args().has("--gorge-no-run"):     # (a made fault: the runner stands still; G10 and G11 must FAIL)
+		Input.action_press("move_fwd")
+		Input.action_press("sprint")
+	var far := -INF
+	var low := INF
+	var t := 0.0
+	var from: float = me.global_position.z
+	var last: float = from
+	var top := 0.0                 # their fastest southward, m/s: a runner who never ran has tested no railing (Codex, Crucible 948)
+	while t < secs:
+		await get_tree().physics_frame
+		t += 1.0 / 60.0
+		far = maxf(far, me.global_position.z)
+		low = minf(low, me.global_position.y)
+		top = maxf(top, (me.global_position.z - last) * 60.0)
+		last = me.global_position.z
+	Input.action_release("move_fwd")
+	Input.action_release("sprint")
+	return [far, low, far - from, top]
+
+
 func _put(at: Vector3, facing: Vector3) -> void:
 	for key in ["move_fwd", "sprint", "jump", "crouch"]:
 		Input.action_release(key)
@@ -329,8 +625,9 @@ func _wait(seconds: float) -> void:
 
 func _end() -> void:
 	if multiplayer.is_server():
-		var short := said < 8
-		print("GORGE: %s" % ("PASS" if failed == 0 and not short else "FAIL (%d failed, %d of 8 verdicts)" % [failed, said]))
+		var want := 1 if only != "" else 11
+		var short := said < want
+		print("GORGE: %s" % ("PASS" if failed == 0 and not short else "FAIL (%d failed, %d of %d verdicts)" % [failed, said, want]))
 		await _wait(0.3)
 		get_tree().quit(1 if failed > 0 or short else 0)
 		return

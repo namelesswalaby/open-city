@@ -82376,6 +82376,64 @@ In the checks, and whether each is stricter or looser:
 
 **Backlog**: the 28 other things `lanes` finds, field gates first. `tools/check_scatter.py` fails 1 of 27 (`fields_within`): it reads the map file, which this does not change.
 
+## Windows 723 (2026-12-23 04:10): Oxgate's gorge at Main, Main Street's bridge, the bluff stair and the park's road, on the branch oxgate/water
+
+*Written by Claude, on the PC.*
+
+**Where this is.** On the branch `oxgate/water`, not main. It is piece 1 of Oxgate's water: the gorge, Main's bridge over it, the bluff stair and the park's road, from `oxgate/river` (Windows 671 to 676), on today's main. With the rest of the river not built, the gorge is closed at both ends, a pool 1 km long. That is why main has had it switched off since Windows 674. This lands on main only when the water is joined to today's river. The version is not moved: that happens when it lands.
+
+**What changed.** Only the sources were copied, not the branch: a merge of `oxgate/river` gives 116 clashes.
+- `tools/make_oxgate_river.py`: `oxgate/river`'s version (Windows 676), with `IN_THE_MAP` put back and set to True on this branch. The stair's block now says `"ways_through": true`. The park's road crosses the stair's square by design, beside the stair's foot. Since item 838, `tools/check_ways.py` reads every square of "cells", and it took the road for a way laid through a block (8 places in square (-81, 80)). The game already drew that square without a pavement ring (`"pavement_ring": false`), so nothing in the game changes.
+- `tools/make_region.py`: inside main's `if river`, the park's road (`make_oxgate_river.roads`), and the earthworks given that road's run.
+- `core/ways.gd`, **a Mac-lane file**: three lines. A look with `"deck_rail": false` gets no rail of the road's own, because its bridge's model is its railing (Windows 674).
+- `tools/bridges.gd`: the crash rules from Windows 674 to 676. They hold for every bridge.
+  - A car leaving a deck's end where the land beside it is within 0.6 m of the deck's top has not gone over.
+  - A car reaches the rail only at half the crash speed or more.
+  - A model's railings are taken away with the road's.
+- `tools/oxgate_gorge.gd` (Windows 676's, 635 lines), `art/oxgate_gorge_stair.py` (the walking line through the middle of each tread, and the far copy), `mods/base/ways/ways_look.json` (the look `main_street_bridge`), and `docs/testing_catalog.md` (its three lines).
+- `tools/sweep.json`: `oxgate_river` and `oxgate_gorge` are switched on, with the branch's lists of made faults: 23 and 8.
+- `mods/base/painted.json`: `"oxgate_gorge_bridge": {"far_at": 420}`, put in and rewritten by `tools/make_painted_json.py`.
+- Made again, in this order: `python tools/make_oxgate_river.py --write` (the stair, bridge and bridge_west block scenes, the same as the branch's), `python art/build.py oxgate_gorge_stair` (the stair and its new far copy, the same bytes as the branch's), `godot --headless --import`, then `python tools/make_region.py`. `region.json` gains 3 cells, 2 earthworks and 1 way (`oxgate_park_road`). `row_5_1` and `col_-5_1` change, and the gorge's corners are lowered.
+- Left out: the lift. `mods/base/lifts/bridge_park.json` says `"travel": 26.0`, but it is 28.43 m from the park to the walk. The branch's steel gate across the opening stays.
+- Two checks expected the corner at Water Street with no bridge west of it. Both now look for the bridge's block on (-82, 80). They are no looser on main, where it is not there.
+  - `tools/oxgate_corners.gd` was to want two crossings once the bridge was there. It asked `is_deck()` between the two corners, which never finds this deck: the deck's places are not the corners' own. It failed on this map, "2 crossings painted of 1", and now passes with "2 of 2".
+  - `tools/oxgate_main.gd`'s M4 wanted the country road's look west of Main. It failed on "main_street_bridge west", and now wants that look when the bridge is there.
+- `tools/shots.gd`: `--shots-size=WxH`, so pictures can be taken at 1920x1080. It was 1280x720 always.
+
+**Verified**, on this branch, on the Windows PC:
+- `OXGATE_RIVER: PASS`, and all 23 made faults in its sweep line FAIL, each on its own verdict.
+- `tools/check_ways.py`: 5 of 56 checks fail, the same 5 as on main, with the same lines. `tools/check_earth.py`: the same 3 fails as on main (`branches_e1` E2, `branches_lake_ramp` E3, `north_arrivals` E2). Its two new earthworks pass E1 to E5: 71 verdicts, 14 earthworks.
+- `PLAN_TOWN: PASS`. The plans of the main, downtown, county, campus, flats, edge, strip and hospital pass, and so does `PLAN_MASTER`. `tools/check_scatter.py` fails `fields_within` as on main, with the same line.
+- Load check: `LOAD fixed=311 roaming=77`, 389 `DUMP` lines, no `ERROR`, exit 0, run twice. The fixed count does not move: the gorge's three squares are 8 km from the spawn.
+- `GORGE`, the host's half (`--gorge-alone`): 11 of 11 verdicts ok, G1 to G5 and G7 to G11.
+  - The park is at 1.00 m.
+  - Off the west bank, someone swims after 15.9 s. Off the bridge, someone vaults the rail and lands in the river with health 100 to 60.
+  - Someone runs from the park up to Water Street in 22.2 s, and along the south walk from x -8057 to -8439 at 29.43 m.
+  - The lift's gate and the west railings stop a runner at 8.5 m/s.
+  - Down the stair from 29.43 m to the park takes 10.2 s.
+  - A car goes round the park's road, 800 m in 120 s at up to 13.3 m/s, and a bus gets round in 118 s.
+- `BRIDGES: PASS` over the whole region: 10 verdicts on the five bridges it lists. Main's bridge is not on that list. `--bridges-only=row_5_1`: `BRIDGES: PASS`, 2 verdicts.
+  - A car drove all 12 stretches of the deck (400 m), from -0.15 to -0.05 m on its top.
+  - 5 cars on the park's road passed underneath.
+  - 6 of 6 crashes into the rail at 20 m/s and 30 degrees pass. 3 stayed on. 3 left the deck within 7 m of its ends, at 2, 393 and 398 m along it, for the land beside it, 0.44 m down at most. That is Windows 674's rule for a deck's end over the land.
+- `OXGATE_CORNERS: PASS`, 15 corners. `OXGATE_MAIN_WALK: PASS`, 76 verdicts. Its `--break=country` still fails M4.
+- `OXGATE_TRIP: PASS` with `--oxgate-trip-main`: 284 s, up to 13.6 m/s, health 300 to 300. It turns round at Water Street, as before. Its route does not go onto the deck.
+- Six pictures in a window at 1920x1080 (`tools/shots.gd --views=`, kept in the PC's `.test/water/pics/`, not committed): the gorge and bridge from above, the south walk on foot, and the stair from the park, at 11:00 and at 22:00.
+
+**Not verified.**
+- **The guest.** The PC runs one copy at a time (`.test/checks/room.py`), so G6 is unknown, and so is every guest half here.
+- `oxgate_gorge`'s 8 made faults were not run.
+- The frame cost of the gorge, bridge and stair.
+- The pictures have not been judged by a second reader.
+
+**Falls short.**
+- **`plan_ground` is a new red on this branch.** `tools/plan_oxgate_ground.py` lays item 777's choices for the river over the map's land, and its "held" choice now finds the bank -26 m under the held water at (-8350, 7550). That is the gorge's own bed, which this map now cuts. On main it passes. It is a study, not the game. It should read the land as it was before the gorge, or its "held" choice should be retired now that the gorge is built. Not done here.
+- At night the bridge's lamps are dark (`w5`): its model's lamps are not lights.
+- The corner map paints part of the gorge's water as land: the water under the bridge is green in `w2`. This looks like fault 2c of piece 2 (`core/map_view.gd`, Mac lane), but it was not measured here.
+- From the air the water stops at both ends (`w1`), as it is meant to on this branch.
+
+**Backlog**: piece 2 of Oxgate's water, the south-east open water and its faults, comes next on this branch. `plan_ground` is owed a decision, as above.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 20:22 when written, to Dave, on how long a day of the game takes, on hearing that a trip from the far north end to the far south end takes sixteen of the game's hours: "maybe our timer should be a little slower because we're so much bigger?", then "idk how do you feel about 60", then "I mean it is going from the far north end to the far south end, so I think its appropriate.  yes push the 60 minute day cycle". Windows 721.

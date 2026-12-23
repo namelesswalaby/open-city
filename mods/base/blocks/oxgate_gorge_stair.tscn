@@ -1,48 +1,19 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
 [ext_resource type="Script" path="res://core/blocks/stand_at.gd" id="stand_at"]
 [ext_resource type="PackedScene" path="res://mods/base/models/oxgate_gorge_stair.glb" id="stair"]
 
-[sub_resource type="StandardMaterial3D" id="slab_mat"]
-albedo_color = Color(0.623529, 0.607843, 0.572549, 1)
-roughness = 0.95
-
-[sub_resource type="BoxMesh" id="slab_mesh"]
-material = SubResource("slab_mat")
-size = Vector3(6.5, 0.9, 8.5)
-
-[sub_resource type="BoxShape3D" id="slab_shape"]
-size = Vector3(6.5, 0.9, 8.5)
-
 [node name="oxgate_gorge_stair" type="Node3D"]
 script = ExtResource("block")
 title = "The Bluff Stair"
 ground_color = Color(0.372549, 0.431373, 0.282353, 1)
-more = {"roads": false, "pavement_ring": false}
+more = {"roads": false, "pavement_ring": false, "ways_through": true}
 metadata/about = "Written by tools/make_oxgate_river.py: change the tool and run it with --write."
 
-[node name="Stair" type="Node3D" parent="."]
+[node name="Stair" parent="." instance=ExtResource("stair")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.0, 0, -33.5)
 script = ExtResource("stand_at")
 height = 1.0
 metadata/pad = false
-
-[node name="Model" parent="Stair" instance=ExtResource("stair")]
-
-[node name="Landing" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.25, 0, -34.75)
-script = ExtResource("stand_at")
-height = 29.43
-metadata/pad = false
-metadata/about = "A plain stand-in for the stone landing at the stair's head, until the bridge's own model (art/oxgate_gorge_bridge.py) brings it."
-
-[node name="Slab" type="MeshInstance3D" parent="Landing"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.45, 0)
-mesh = SubResource("slab_mesh")
-
-[node name="Body" type="StaticBody3D" parent="Landing"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.45, 0)
-
-[node name="Shape" type="CollisionShape3D" parent="Landing/Body"]
-shape = SubResource("slab_shape")
+metadata/about = "The model is the piece itself, not a child of one: core/block_scene.gd gives a far copy only to a piece that is a model's own scene."
