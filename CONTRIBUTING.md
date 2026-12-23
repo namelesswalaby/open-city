@@ -191,6 +191,13 @@ and the example in a host.
 `python3 tools/mod_docs.py` fails when a key the game reads is missing from its README, or a README
 names a key nothing reads; a new folder of data gets a line in its `SUBJECTS`.
 
+**Script mods** have one reference page, `mods/SCRIPTING.md`, written by `python3 tools/script_docs.py --write`
+from the comment block in `core/hooks.gd` and the `##` comments above the functions the base scripts call (never
+edited by hand). `python3 tools/script_docs.py` fails when an event the code raises is not in the block, an event in
+the block is raised nowhere, or the page is out of date; a new `Hooks.emit("name"` gets a line in the block.
+`python3 tools/mod_scripts.py <a mod's folder>` starts one headless host with only that mod and says which of its scripts
+the game refused, and why.
+
 **A mod that needs another** says so in its `mod.json`: `"needs": ["other_mod"]`; it then loads after
 that one whatever their names. **A broken mod does not break the game** (`core/mod_guard.gd`): what the
 loader cannot take safely it refuses, keeps what was there before, and says in one line of the log why,

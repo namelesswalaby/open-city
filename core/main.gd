@@ -184,6 +184,8 @@ func _ready() -> void:
 		map = load("res://tools/oxgate_bigriver.gd").made_map(map)   # tools/oxgate_bigriver.gd's made faults: a bar across the big river, a ridge beside it
 	if Array(OS.get_cmdline_user_args()).has("--oxwater-break=reef"):
 		map = load("res://tools/oxgate_water.gd").made_map(map)   # tools/oxgate_water.gd's made fault: a bar of land across the channel
+	if Array(OS.get_cmdline_user_args()).any(func(a): return a.begins_with("--oxarm-break=")):
+		map = load("res://tools/oxgate_arm.gd").made_map(map)     # tools/oxgate_arm.gd's made faults: a bar of land across the mouth, a bank too steep
 	if Array(OS.get_cmdline_user_args()).has("--land"):
 		map = load("res://tools/land.gd").made_map(map)       # the land tool lends region.json's "country" its rules until they are there (tools/land.gd)
 
@@ -460,11 +462,13 @@ func _ready() -> void:
 			Net.no_capture = true      # (as for the tools in the line below)
 		elif arg.begins_with("--popin") or arg == "--talk" or arg == "--longdrive" or arg == "--tour" or arg == "--stepover" or arg.begins_with("--clothes") or arg == "--mapshots" or arg == "--closeten" or arg == "--squarejoins" or arg == "--roam":
 			Net.no_capture = true      # (as for the tools in the line below)
-		elif arg == "--modweapon" or arg == "--modpeople" or arg == "--wounds" or arg == "--gorebar" or arg == "--goreplaces" or arg == "--goreswitch" or arg == "--oldparts" or arg == "--card" or arg == "--medical" or arg == "--kept" or arg == "--nightjoin" or arg == "--dusk" or arg == "--nightlook" or arg == "--carnight" or arg == "--nightshots" or arg == "--blood" or arg == "--regen" or arg == "--walkto" or arg == "--walkto-break" or arg == "--sights" or arg == "--howto" or arg == "--fit" or arg == "--lore" or arg == "--boarding" or arg == "--boat" or arg == "--boatdam" or arg == "--boathead" or arg == "--waterbar" or arg == "--dry" or arg == "--woundlook" or arg == "--fxlook" or arg == "--mill" or arg == "--millplace" or arg == "--villageground" or arg == "--motel" or arg == "--cardealer" or arg == "--mall" or arg == "--megacorp" or arg == "--bankwalk" or arg == "--arterial" or arg == "--stanehollowpub" or arg == "--stanehollowworks" or arg == "--stanehollowshops" or arg == "--quarrygate" or arg == "--quarrycrusher" or arg == "--quarryyard" or arg == "--quarrybench" or arg == "--quarrycrane" or arg == "--quarryslip" or arg == "--quarryleap" or arg == "--oldpit" or arg == "--stonerow" or arg == "--oxgate" or arg == "--omnimart" or arg == "--stonefarm" or arg == "--stanehollowdusk":
+		elif arg == "--modweapon" or arg == "--modpeople" or arg == "--wounds" or arg == "--gorebar" or arg == "--goreplaces" or arg == "--goreswitch" or arg == "--oldparts" or arg == "--limbmatch" or arg == "--card" or arg == "--medical" or arg == "--kept" or arg == "--nightjoin" or arg == "--dusk" or arg == "--nightlook" or arg == "--carnight" or arg == "--nightshots" or arg == "--blood" or arg == "--regen" or arg == "--walkto" or arg == "--walkto-break" or arg == "--sights" or arg == "--howto" or arg == "--fit" or arg == "--lore" or arg == "--boarding" or arg == "--boat" or arg == "--boatdam" or arg == "--boathead" or arg == "--waterbar" or arg == "--dry" or arg == "--woundlook" or arg == "--fxlook" or arg == "--mill" or arg == "--millplace" or arg == "--villageground" or arg == "--motel" or arg == "--cardealer" or arg == "--mall" or arg == "--megacorp" or arg == "--bankwalk" or arg == "--arterial" or arg == "--stanehollowpub" or arg == "--stanehollowworks" or arg == "--stanehollowshops" or arg == "--quarrygate" or arg == "--quarrycrusher" or arg == "--quarryyard" or arg == "--quarrybench" or arg == "--quarrycrane" or arg == "--quarryslip" or arg == "--quarryleap" or arg == "--oldpit" or arg == "--stonerow" or arg == "--oxgate" or arg == "--omnimart" or arg == "--stonefarm" or arg == "--stanehollowdusk":
 			Net.no_capture = true      # (as for the tools in the line below)
 		elif arg in ["--west-cut", "--west-cut-check", "--north-check"]:
 			Net.no_capture = true
-		elif arg == "--oxwater" or arg == "--bigriver" or arg == "--oxwaterguest" or arg == "--townguest":
+		elif arg == "--oxwater" or arg == "--oxwaterguest" or arg == "--townguest" or arg == "--oxarm" or arg == "--gorgeguest":
+			Net.no_capture = true
+		elif arg == "--bigriver":
 			Net.no_capture = true
 		elif arg == "--shots" or arg == "--gorge" or arg == "--blockscene" or arg == "--playtest" or arg == "--clip" or arg == "--people" or arg.begins_with("--folk") or arg == "--weapons" or arg == "--drivers" or arg == "--stage" or arg == "--watch" or arg == "--lagtest" or arg == "--takecar" or arg == "--parkedtheft" or arg == "--onfoot" or arg == "--skate" or arg == "--arrive" or arg == "--uplands" or arg.begins_with("--navcheck") or arg == "--swim" or arg == "--harm" or arg == "--footing" or arg == "--fight" or arg == "--hands" or arg == "--carsound" or arg == "--brakes" or arg == "--handbrake" or arg.begins_with("--stopping") or arg == "--roll" or arg == "--padfeel" or arg == "--camwall" or arg == "--steerfeel" or arg == "--flight" or arg.begins_with("--airbar") or arg.begins_with("--preview") or (arg.begins_with("--radio") and not arg.begins_with("--radio-volume")) or arg == "--gore" or arg == "--cars" or arg == "--street" or arg == "--crowd" or arg == "--census" or arg == "--megacorpjobs" or arg == "--shopfronts" or arg == "--traffic" or arg == "--wreck" or arg.begins_with("--districts") or arg == "--slopes" or arg == "--limp" or arg == "--notes" or arg == "--hints" or arg == "--firsthints" or arg == "--options" or arg == "--ruleshelp" or arg == "--remap" or arg == "--cardamage" or arg == "--paintedcar" or arg == "--spike" or arg == "--windows" or arg == "--bulletmarks" or arg == "--fences" or arg == "--monument" or arg.begins_with("--carfire") or arg == "--crash" or arg == "--heavy" or arg == "--dodge" or arg == "--shells" or arg == "--passengers" or arg == "--temper" or arg == "--crowdfight" or arg == "--bumps" or arg.begins_with("--bumps=") or arg == "--brawl" or arg == "--brawl=guest" or arg == "--friendhurt" or arg == "--friendhurt=guest" or arg == "--copspanic" or arg == "--barks" or arg == "--barks=guest" or arg == "--traits" or arg == "--traits=guest" or arg == "--together" or arg == "--together=guest" or arg == "--aimed" or arg.begins_with("--aimed=") or arg == "--mood" or arg.begins_with("--mood=") or arg.begins_with("--robots") or arg.begins_with("--bodyhealth") or arg == "--hurtcost" or arg.begins_with("--mapaudit") or arg == "--police" or arg.begins_with("--pursuit") or arg == "--wanted" or arg.begins_with("--policeahead") or arg == "--arrest" or arg == "--wakeplaces" or arg == "--seatport" or arg == "--edgetalk" or arg == "--harmladder" or arg == "--court" or arg == "--rungseven" or arg == "--purseloss" or arg == "--lockdown" or arg == "--busclear" or arg == "--perimeter" or arg.begins_with("--shove") or arg.begins_with("--travel") or arg == "--pad" or arg == "--padplay" or arg == "--spawnmenu" or arg == "--ui" or arg.begins_with("--title") or arg.begins_with("--standing") or arg == "--still" or arg.begins_with("--minimap"):
 			Net.no_capture = true      # automated runs leave the real mouse alone
@@ -603,6 +607,7 @@ func _ready() -> void:
 			wanted_tool.run(self)
 		elif arg == "--pursuit":     # development tool: a pursuit at each level, losing them, sight and roadblocks (tools/pursuit.gd; P26; with --pursuit-old its break), then quit
 			var pursuit_tool: Node = load("res://tools/pursuit.gd").new()
+			pursuit_tool.name = "PursuitTool"       # (the same on a guest: the two halves talk)
 			add_child(pursuit_tool)
 			pursuit_tool.run(self)
 		elif arg == "--policeahead" or arg == "--policeahead-old":     # development tool: no unit turns up in front of a fast player (tools/police_ahead.gd), then quit
@@ -944,6 +949,11 @@ func _ready() -> void:
 			old_tool.name = "OldParts"             # (the same path on both, for the guest's report)
 			add_child(old_tool)
 			old_tool.run(self)
+		elif arg == "--limbmatch":           # check, both halves (host and a guest): a severed limb has the skin, size and colours it had, and the body keeps its own (tools/limb_match.gd; with --draw-bodies), then quit
+			var match_tool: Node = load("res://tools/limb_match.gd").new()
+			match_tool.name = "LimbMatch"              # (the same path on both, for the guest's report)
+			add_child(match_tool)
+			match_tool.run(self)
 		elif arg == "--wounds":          # development tool: what each weapon does to a body (tools/wounds.gd), then quit
 			var wound_tool: Node = load("res://tools/wounds.gd").new()
 			add_child(wound_tool)
@@ -1915,6 +1925,10 @@ func _ready() -> void:
 			var waterbar_tool: Node = load("res://tools/water_bar.gd").new()
 			add_child(waterbar_tool)
 			waterbar_tool.run(self)
+		elif arg == "--gorgeguest":      # check, both halves (host and a guest): Oxgate's gorge at Main and Main Street's bridge on a guest's screen (tools/gorge_guest.gd; with --map=base:region), then quit
+			var gorge_g_tool: Node = load("res://tools/gorge_guest.gd").new()
+			add_child(gorge_g_tool)
+			gorge_g_tool.run(self)
 		elif arg == "--townguest":       # check, both halves (host and a guest): Oxgate's painted town squares on a guest's screen (tools/town_guest.gd; Windows 727 and 731's owed half; with --map=base:region), then quit
 			var town_g_tool: Node = load("res://tools/town_guest.gd").new()
 			add_child(town_g_tool)
@@ -1931,6 +1945,10 @@ func _ready() -> void:
 			var oxwater_tool: Node = load("res://tools/oxgate_water.gd").new()
 			add_child(oxwater_tool)
 			oxwater_tool.run(self)
+		elif arg == "--oxarm":           # check: Oxgate's smaller arm of water as far as it is dug, played: no reef, the banks, a boat up it and back, swimmers out (tools/oxgate_arm.gd; with --map=base:region), then quit
+			var oxarm_tool: Node = load("res://tools/oxgate_arm.gd").new()
+			add_child(oxarm_tool)
+			oxarm_tool.run(self)
 		elif arg == "--boat":            # development tool, both halves: the motorboat floats, goes, stays off the bank, stops on a shoal, and a guest's is where the host says (tools/boat.gd)
 			var boat_tool: Node = load("res://tools/boat.gd").new()
 			add_child(boat_tool)

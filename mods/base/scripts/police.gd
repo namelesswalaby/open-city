@@ -71,11 +71,13 @@ extends Node
 ##                                    an officer on foot this close (metres) to someone moving slower
 ##                                    than this (m/s), for this long, has caught them (5.5 from item 603:
 ##                                    walking is 5.0, so only a sprint gets away; it was 3.5)
-##     "air": {"from_level": 4, "to_level": 6, "vehicle": "base:helicopter", "arrive_from": 300, "height": 90, "behind": 50, "speed": 40, "again_after": 60, "gone_after": 8,
+##     "air": {"from_level": 4, "to_level": 7, "vehicle": "base:helicopter", "arrive_from": 300, "height": 90, "behind": 50, "speed": [40, 40, 40, 40, 40, 40, 55], "from_side_over": 20, "again_after": 60, "gone_after": 8,
 ##             "range": 180, "cone_day_half": 15, "cone_night_half": 11, "turn": 12, "search": 40, "near": 40, "foot_near": 90, "sweep": 3, "sweep_most": 60, "crown": 0.26}
 ##                                    the police in the air (item 623): a helicopter for a player wanted
 ##                                    at from_level to to_level, coming from arrive_from metres off, kept
-##                                    height metres over a place behind m behind them, at up to speed m/s;
+##                                    height metres over a place behind m behind them, at up to speed m/s
+##                                    (one number, or a list by level); at seven, for a player going faster
+##                                    than from_side_over m/s, it comes in from their side (item 599);
 ##                                    it sees sight times as far as the others; shot down, the next comes
 ##                                    after again_after s; leaving, it is taken away after gone_after s
 ##                                    unseen. No gun. Without the record: none
@@ -179,7 +181,9 @@ var break_dead := OS.get_cmdline_user_args().has("--police-break=dead")    # mad
 # flies to a place above and behind them, its searchlight on them (core/vehicle.gd's beam, item 298)
 # and keeps them seen from higher up and further off than a car, so neither flying off nor
 # driving away drains the heat by itself. No gun aboard (walaby's default until he says: none
-# below six). It can be shot down: wrecked, it falls as any wreck and burns, and the next one is
+# below six; none at seven either). At seven (item 599) it is faster than the player's own, comes in from the
+# side of one already flying off, and is told where they are until it first sees them,
+# and while they fly. It can be shot down: wrecked, it falls as any wreck and burns, and the next one is
 # not sent for "again_after" seconds. When the player is no longer wanted at its levels it climbs
 # and flies off, and is taken away out of sight. Host only; the vehicle is shared as any vehicle is.
 #     --air-break=off    made fault: none is sent (tools/pursuit.gd's air case must FAIL)
@@ -772,6 +776,10 @@ func _air_step(main: Node, peer: int, whom: Node3D, level: int) -> void:
 	var wanted: bool = level >= int(conf.get("from_level", 4)) and level <= int(conf.get("to_level", 6))
 	if wanted and a == null and _now() >= float(_air_next.get(peer, 0.0)):
 		var away := Vector3(randf_range(-1.0, 1.0), 0.0, randf_range(-1.0, 1.0)).normalized()
+		# (Item 599: at seven, for someone already flying off, it comes in from the side: from behind it would be a minute catching up.)
+		var going: Vector3 = moving.get(peer, Vector3.ZERO)
+		if _air_top(level) and going.length() > float(conf.get("from_side_over", 20.0)):
+			away = going.normalized().cross(Vector3.UP) * (1.0 if randf() < 0.5 else -1.0)
 		var at: Vector3 = whom.global_position + away * float(conf.get("arrive_from", 300.0)) + Vector3.UP * float(conf.get("height", 45.0))
 		var node: Node = main.spawn_entity({"id": str(conf.get("vehicle", "base:helicopter")), "xform": Transform3D(Basis(), at), "transient": true})
 		if node == null:
@@ -785,7 +793,7 @@ func _air_step(main: Node, peer: int, whom: Node3D, level: int) -> void:
 			node.searchlight_follow = whom
 		# It is sent to where the dispatch last had them, and looks for them from there.
 		air[peer] = {"node": node, "since": _now(), "leaving": false, "gone_at": 0.0, "aim": Vector3.DOWN,
-			"last_at": whom.global_position, "last_car": _car_of(whom), "lost_at": _now(), "sees": false, "look": 0.0, "gave_up": false}
+			"last_at": whom.global_position, "last_car": _car_of(whom), "lost_at": _now(), "sees": false, "look": 0.0, "gave_up": false, "met": false}
 		stats["air_sent"] = int(stats.get("air_sent", 0)) + 1
 	elif a != null:
 		a["leaving"] = not wanted or bool(a.get("gave_up", false))
@@ -835,8 +843,15 @@ func _fly_air(main: Node, delta: float) -> void:
 			a["look"] = float(a["look"]) - delta
 			if float(a["look"]) <= 0.0:
 				a["look"] = 0.1
+				# Item 599: at seven it is told where they are until it has first had them in sight (for "search" seconds at
+				# most), and whenever they are up in the air, where there is nothing to hide behind. On the ground it can be lost as at six.
+				if not a["sees"] and _air_top(level_of(int(peer))) and (_aloft(p) or (not a["met"] and _now() - float(a["since"]) < float(conf.get("search", 40.0)))):
+					a["last_at"] = p.global_position
+					a["last_car"] = _car_of(p)
+					a["lost_at"] = _now()
 				a["sees"] = _air_look(int(peer), a, p)
 				if a["sees"]:
+					a["met"] = true
 					a["last_at"] = p.global_position
 					a["last_car"] = _car_of(p)
 					a["lost_at"] = -1.0
@@ -880,7 +895,7 @@ func _fly_air(main: Node, delta: float) -> void:
 				a["aim"] = aim
 			v.searchlight_at = cam + (a["aim"] as Vector3) * maxf(1.0, to_want.length())
 		var step: Vector3 = goal - here
-		var most := float(conf.get("speed", 40.0)) * delta
+		var most := _air_speed(conf, level_of(int(peer))) * delta
 		if step.length() > most:
 			step = step.normalized() * most
 		var face: Vector3 = ((p.global_position if want_at == Vector3.ZERO else want_at) if (p != null and not leaving) else goal) - here
@@ -890,6 +905,29 @@ func _fly_air(main: Node, delta: float) -> void:
 			var want := Basis.looking_at(face.normalized(), Vector3.UP, true)
 			basis = Basis(basis.get_rotation_quaternion().slerp(want.get_rotation_quaternion(), clampf(delta * 1.5, 0.0, 1.0)))
 		v.global_transform = Transform3D(basis, here + step)
+
+
+## Item 599: the top rung, where the heat never cools and flying off must not end the chase.
+func _air_top(level: int) -> bool:
+	return level >= int(response.get("never_cools_from", 99))
+
+
+## Is player `p` flying: in an aircraft, more than 15 m over the ground?
+func _aloft(p: Node3D) -> bool:
+	var car := _car_of(p)
+	if car == null or not car.get("fly") is Dictionary or (car.fly as Dictionary).is_empty():
+		return false
+	var at := p.global_position
+	return at.y - get_tree().current_scene.ground(Vector3(at.x, 0.0, at.z)).y > 15.0
+
+
+## How fast a helicopter flies for a player at `level`: "air"'s "speed", one number or a list, one a level
+## from 1 (item 599: at seven it is faster than the player's own, whose top speed is 50).
+func _air_speed(conf: Dictionary, level: int) -> float:
+	var speed = conf.get("speed", 40.0)
+	if speed is Array:
+		return float(speed[clampi(level - 1, 0, speed.size() - 1)]) if not speed.is_empty() else 40.0
+	return float(speed)
 
 
 ## Whether player `peer`'s helicopter (item 623) sees them: what it last found when it looked (item 697).
@@ -914,10 +952,30 @@ func _air_told(peer: int, p: Node3D) -> void:
 	a["lost_at"] = _now()
 
 
-## Item 697: the car `p` is in, or null on foot.
+## The vehicle player `p` is in, at the wheel or as a passenger, or null on foot. Their own "vehicle" is set
+## on their own machine only, so for a guest the host asks the vehicles, whose driver_id and riders are its own
+## word (and remembers which it was). `--arrest-break=owncar`: only their own word, as before: tools/arrest.gd
+## with a guest must FAIL (nobody could arrest a guest in a car, and its own car hid it from the police).
+var _own_word := OS.get_cmdline_user_args().has("--arrest-break=owncar")
+var _rides: Dictionary = {}        # peer id -> the vehicle the host last found them in
 func _car_of(p: Node) -> Node:
-	var car = p.get("vehicle") if bool(p.get("in_car")) else null
-	return car if car is Node and is_instance_valid(car) else null
+	if p == null or not bool(p.get("in_car")):
+		return null
+	var car = p.get("vehicle")
+	if is_instance_valid(car) and car is Node:
+		return car
+	var peer := int(p.get("peer_id")) if p.get("peer_id") != null else 0
+	if peer == 0 or _own_word:
+		return null
+	var last = _rides.get(peer)
+	if is_instance_valid(last) and (int(last.driver_id) == peer or last.seat_of(peer) >= 0):
+		return last
+	_rides.erase(peer)
+	for v in get_tree().get_nodes_in_group("vehicles"):
+		if v.has_method("seat_of") and (int(v.driver_id) == peer or v.seat_of(peer) >= 0):
+			_rides[peer] = v
+			return v
+	return null
 
 
 ## Item 697: where the helicopter's camera is (the searchlight's place under its nose).

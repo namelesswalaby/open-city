@@ -6,7 +6,8 @@ On every commit a push adds, oldest first, not only its tip and never the workin
   - tools/queue_lint.py's rules on its NOW.md (with its staging/PLAYTEST.md where NOW names it), and
   - tools/version_check.py's rule on its project.godot against its DEVLOG.md.
 A commit without NOW.md, DEVLOG.md or project.godot is refused by name, and so is one whose NOW.md names
-staging/PLAYTEST.md when the commit has no such file.
+staging/PLAYTEST.md when the commit has no such file. A push onto a commit this clone has not fetched is refused in one
+line that says to fetch: what it adds cannot be compared.
 
 The range, for each line git gives the hook (`<local ref> <local sha> <remote ref> <remote sha>`; Gemini, 2026-12-21
 08:41): old..new when the remote's old sha is not all zeros; `git rev-list new --not --remotes` when it is (a branch new
@@ -33,12 +34,22 @@ def git(*a):
     return subprocess.check_output(["git", "-C", ROOT, *a], stderr=subprocess.DEVNULL).decode("utf-8")
 
 
+class Unfetched(Exception):
+    """The branch pushed to holds a commit this clone does not have, so what the push adds cannot be worked out."""
+
+
+def have(sha):
+    return subprocess.run(["git", "-C", ROOT, "cat-file", "-e", sha + "^{commit}"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0
+
+
 def commits_of(stdin):
     out = []
     for line in stdin.splitlines():
         p = line.split()
         if len(p) != 4 or set(p[1]) == {"0"}:
             continue                     # a deletion pushes no content
+        if set(p[3]) != {"0"} and not have(p[3]):
+            raise Unfetched("%s is at %s, which this clone has not fetched" % (p[2], p[3][:9]))
         rng = [p[1], "--not", "--remotes"] if set(p[3]) == {"0"} else [p[3] + ".." + p[1]]
         for c in git("rev-list", "--reverse", *rng).split():
             if c not in out:
@@ -108,7 +119,11 @@ def check(commits):
 
 def main(argv):
     if argv[:1] == ["hook"]:
-        commits = commits_of(sys.stdin.read())
+        try:
+            commits = commits_of(sys.stdin.read())
+        except Unfetched as e:           # nothing can be compared, so nothing is pushed
+            print("PREPUSH_CHECKS: FAIL, the push is refused: %s. Run git fetch, rebase your work on it and push again." % e, file=sys.stderr)
+            return 1
     else:
         commits = [git("rev-parse", a).strip() for a in (argv or ["HEAD"])]
     bad = check(commits)

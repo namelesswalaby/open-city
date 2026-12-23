@@ -1,7 +1,7 @@
 # Q37: a freight track comes into Oxgate from the west and bridges the river
 
 **Who:** not yet given. **Model:** Opus, medium effort. **Checked after by:** Codex; reviewed by Gemini.
-**Starts when:** Q28 is on main: the bridge comes after the cut it crosses.
+**Starts when:** R01 is on main: the bridge comes after the cut it crosses.
 **Lands on:** main, as soon as it loads and its own checks pass.
 
 **Touches:** a new `tools/make_oxgate_rail.py`, read by `tools/make_region.py`.

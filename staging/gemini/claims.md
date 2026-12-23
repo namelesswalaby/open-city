@@ -1,3 +1,7 @@
+# Oxgate's bridge kit · 23 December (PACK.md)
+- kit_bridge_road_180 · claimed 2026-12-23 16:54 · done 2026-12-23 17:07 (cca2e1af6)
+- kit_bridge_rail_130 · claimed 2026-12-23 17:07
+
 AUDIT DONE · 2026-12-19 13:00 (all 35 Python checks, all 11 headless Godot checks incl. full-budget eastend/bankwalk/kerbwalk/roadwalk, inventory, all 22 sections, 301-block ledger + MAX_PAINT/Bank findings, people_paths, units + 11 SVGs, README complete; 24 day pictures staged in views.json, deferred per Rule 7 while external sweep.py loop runs continuously)
 
 # Freeze work, round 2 · 20 December (PACK.md, 1c3cc06da)

@@ -156,7 +156,8 @@ def pack(s):
     raise ValueError("oc_trade: too much to paint for one sheet: %s; %s" % (why, sorted(((r.h, r.w, r.name) for r in s.pieces), reverse=True)[:14]))
 
 
-def build(file, today, styles, paint, model, notes, solid_shape=True):
+def build(file, today, styles, paint, model, notes, solid_shape=True, more=()):
+    """more: boxes (centre, size), in the game's axes, for what the painting adds to today's model: they join its solid shape."""
     here = os.path.dirname(os.path.abspath(file))
     root = os.path.dirname(here)
     base = os.path.basename(file)[:-3]
@@ -182,12 +183,15 @@ def build(file, today, styles, paint, model, notes, solid_shape=True):
             k.make("inside", png, part="inside")
             print("OC_BUILD   of which outside %d, inside %d" % (2 * k.inner, 2 * (len(k.quads) - k.inner)))
         if solid:
+            if more:
+                import oc_house
+                oc_house.solid_boxes(solid, more)
             solid.name = "solid-colonly"
             bad = uncovered(solid, k)
             print("OC_BUILD   solid with nothing drawn within 0.4 m: %d %s" % (len(bad), bad[:12]))
         op.export_painted(name, root, "%s One role, `painted`, in its own colours: not for a block to tint. %s%s" % (
             notes, "The rooms are a part of their own, `inside`. " if k.inner is not None else "",
-            "Same solid shape as %s." % today if solid else "No solid shape, as %s." % today))
+            "Same solid shape as %s%s." % (today, ", and %d boxes for what is added" % len(more) if more else "") if solid else "No solid shape, as %s." % today))
         oc.reset()
         small = png.replace("_sheet", "_far_sheet")
         s.save(small, shrink=4)

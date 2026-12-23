@@ -351,6 +351,11 @@ def model(t, p, st, far):
     inside(t, p)
 
 
+# Solid as well as drawn: the board on its sawhorses, the barrel of offcuts, the two sample stacks in the office.
+MORE = [((42.2, 0.505, -7.0), (4.2, 0.93, 0.35)), ((41.0, 0.46, -7.0), (0.12, 0.84, 1.1)), ((43.4, 0.46, -7.0), (0.12, 0.84, 1.1)),
+        ((44.6, 0.55, -2.0), (0.8, 0.95, 0.8)), ((48.0, FY + 0.5, OZ0 + 1.0), (2.2, 1.0, 0.7)), ((65.5, FY + 0.5, OZ0 + 1.0), (2.2, 1.0, 0.7))]
+
 ot.build(__file__, "oxgate_lumber_yard", {"": {"seed": 89}}, paint, model,
          "Oxgate's lumber and coal yard, painted: two 44 m and one 33 m open sheds of racked pine and ply, three coal bins with "
-         "their heaps, loose stacks, the truck scale, and the walkable office with its counter and price board.")
+         "their heaps, loose stacks, the truck scale, and the walkable office with its counter and price board.",
+         more=MORE)

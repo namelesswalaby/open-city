@@ -104,6 +104,11 @@ static func number_for(pick: int, what: String) -> int:
 	return int(rand_from_seed(hash(what) * 1000003 + pick * 7919)[0]) & 0x7fffffff
 
 
+## Are bodies posed and dressed on this machine? Not on a headless one, unless a check asks for it
+## with --draw-bodies (tools/limb_match.gd): nothing reaches a screen, but the drawn body is there to measure.
+static var drawn_here := DisplayServer.get_name() != "headless" or OS.get_cmdline_user_args().has("--draw-bodies")
+
+
 ## Returns false (and builds nothing) if the figure or its model cannot be found.
 func build(figure_id: String, colors: Dictionary = {}, o: Dictionary = {}) -> bool:
 	def = Mods.data("figures").get(figure_id, {})
@@ -146,7 +151,7 @@ func build(figure_id: String, colors: Dictionary = {}, o: Dictionary = {}) -> bo
 		_rest_at[str(n.name)] = n.position
 	if def.has("motion"):
 		motion = PersonMotion.new(parts, def["motion"], number_for(pick, "motion"))
-	if def.has("human_rig") and not o.get("mechanical", false) and DisplayServer.get_name() != "headless":
+	if def.has("human_rig") and not o.get("mechanical", false) and drawn_here:
 		human = HumanRig.new()
 		if human.install(self, def.human_rig, bool(o.get("street_looks", false)), o.get("fixed", {})):
 			add_child(human)
@@ -211,7 +216,7 @@ func carrier() -> Node3D:
 
 
 func _process(delta: float) -> void:
-	if parts.is_empty() or DisplayServer.get_name() == "headless" or not is_visible_in_tree():
+	if parts.is_empty() or not drawn_here or not is_visible_in_tree():
 		return
 	if human != null:
 		if _out_of_view():
@@ -957,19 +962,26 @@ func sever(part_name: String, quiet: bool = false) -> RigidBody3D:
 	var part: Node3D = parts.get(part_name)
 	if part == null:
 		return null
-	if human != null:
-		human.detach(part)
 	cuts.append(part_name)
+	var names: Array = []
 	for n in [part] + part.find_children("*", "Node3D", true, false):
 		if parts.has(str(n.name)):         # (not hair, hats or stump caps: they just go with it)
 			parts.erase(str(n.name))
 			lost.append(str(n.name))
+			names.append(str(n.name))
 	if is_instance_valid(held) and part.is_ancestor_of(held):
 		held = null                        # what the hand held goes with the arm
 	var stump: Node3D = part.get_parent()
 	var joint := part.global_transform if is_inside_tree() else Transform3D.IDENTITY
 	var stump_at := part.position
-	_cap_stump(part_name, part, stump)
+	# The body as drawn (core/human_rig.gd): what comes off is that skin, from where it was drawn.
+	var skin: Skeleton3D = null
+	if human != null:
+		if is_inside_tree() and human.JOINT_OF.has(part_name):
+			joint = human.joint_of(part_name)
+		skin = human.cut(part_name, names, part, not quiet and is_inside_tree())
+	if human == null or human.blocks_again:
+		_cap_stump(part_name, part, stump)
 	if is_glass(part_name) and not quiet and is_inside_tree():      # glass does not drop off as a panel: it bursts
 		_burst(part.global_transform, _box_of(part))
 		stump.remove_child(part)
@@ -990,6 +1002,11 @@ func sever(part_name: String, quiet: bool = false) -> RigidBody3D:
 	# it keeps this figure's size.
 	var grown := joint.basis.get_scale()
 	var box := _box_of(part)
+	if skin != null:
+		skin.transform = joint.orthonormalized().affine_inverse() * human.global_transform
+		box = skin.transform * (skin.get_meta("box") as AABB)
+		box = AABB(box.position / grown, box.size / grown)
+		piece.add_child(skin)
 	var shape := CollisionShape3D.new()
 	var bs := BoxShape3D.new()
 	bs.size = (box.size * grown).max(Vector3(0.06, 0.06, 0.06))
@@ -1019,6 +1036,9 @@ func sever(part_name: String, quiet: bool = false) -> RigidBody3D:
 		get_tree().create_timer(2.0).timeout.connect(burst.queue_free)
 		var drip := _blood(14, 0.0, 1.0)             # the stump keeps dripping for a while
 		drip.one_shot = false
+		if human != null and human.stumps.has(part_name):
+			stump = human.stumps[part_name]
+			stump_at = human.stump_end(part_name)[0]
 		stump.add_child(drip)
 		drip.position = stump_at
 		drip.emitting = true
@@ -1062,7 +1082,7 @@ func _cap_stump(part_name: String, part: Node3D, stump: Node3D) -> void:
 	own.mesh = own_box
 	own.material_override = mat
 	own.position = middle + Vector3(0, (box.position.y if up else box.end.y), 0)
-	part.add_child(own)
+	part.add_child(own, true)                         # (a readable name: a second "Stump" on one part is "Stump2")
 	# On what is left: where the file says, or at the end of the parent nearest the joint.
 	var left := MeshInstance3D.new()
 	left.name = "Stump"
@@ -1081,7 +1101,7 @@ func _cap_stump(part_name: String, part: Node3D, stump: Node3D) -> void:
 			var pb: AABB = parent_mesh.mesh.get_aabb()
 			at.y = maxf(at.y, pb.end.y) if up else minf(at.y, pb.position.y)
 		left.position = at
-	stump.add_child(left)
+	stump.add_child(left, true)
 
 
 func _box_of(root: Node3D) -> AABB:

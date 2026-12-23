@@ -20,6 +20,7 @@ var stats := {"asked": 0, "built": 0, "passive": 0, "evicted": 0, "handed": 0, "
 var break_cap := "--stagger-break=cap" in OS.get_cmdline_user_args()     # made fault (tools/stagger.gd): no cap
 var break_pose := "--stagger-break=pose" in OS.get_cmdline_user_args()   # made fault: the passive ragdoll starts standing straight, not from the pose
 var break_twice := "--stagger-break=twice" in OS.get_cmdline_user_args() # made fault: an evicted body stays on the list and is handed over again
+static var break_leg := "--stagger-break=leg" in OS.get_cmdline_user_args()     # made fault (tools/fall_cases.gd): they step on with a leg off
 var record := false                # tests (tools/stagger.gd): each hand-over kept in `handed`
 var handed: Array = []             # {id, npc, pose (part -> transform), frame, evicted}
 
@@ -179,8 +180,8 @@ func _step(e: Dictionary, delta: float) -> void:
 	var hips: RigidBody3D = body.bodies["hips"]
 	npc.global_transform = hips.global_transform * (e["k"] as Transform3D).affine_inverse()      # the shared body follows the hips
 	e["t"] = float(e["t"]) + delta
-	if _car_coming(npc):
-		_hand_over(e)                    # a loose body for the car to meet, as before, not a moved one
+	if _car_coming(npc) or (npc.legless and not break_leg):
+		_hand_over(e)                    # a loose body for the car to meet, as before, not a moved one; and nobody steps on a leg shot off mid-stagger
 		return
 	if float(e["decay"]) < 0.0:
 		if float(e["t"]) >= float(e["length"]) or not body.trying or npc.dead:
@@ -253,6 +254,8 @@ func _hand_over(e: Dictionary, evicted := false) -> void:
 		npc.set_physics_process(true)
 		npc.linear_velocity = hips.linear_velocity
 		npc.angular_velocity = hips.angular_velocity
+		if npc.legless:
+			npc._topple()
 		npc.tip_over()                       # still on their feet: they fall from here
 		npc.staggering = false
 		if npc.tree_exiting.is_connected(e["left"]):

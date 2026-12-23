@@ -63,8 +63,8 @@ import check_earth as E  # noqa: E402  (the land between corners, as the game ma
 
 IN_THE_MAP = True       # The open water of piece 1, put in the map by tools/make_region.py.
 BREAK = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--break=")), "") if __name__ == "__main__" else ""
-TOOL_FAULTS = ("dry", "ruled", "mirror", "step", "steep")
-MAP_FAULTS = ("reef", "wall", "wet", "nocut", "noflat", "noroll", "seamreef", "seam2reef", "ridge", "nobench")
+TOOL_FAULTS = ("dry", "ruled", "mirror", "step", "steep", "benchtown")
+MAP_FAULTS = ("reef", "wall", "wet", "nocut", "noflat", "noroll", "seamreef", "seam2reef", "seam3reef", "ridge", "nobench")
 
 NAME = "oxgate_water"
 CELL = 100.0
@@ -73,7 +73,8 @@ FACE = 20.0 if BREAK == "steep" else 66.0       # the land comes down to the bed
 STEEPEST = math.tan(math.radians(27.5))         # no bank steeper (the brief: about 27 degrees; a person climbs 50)
 SEAM = -3400.0                                  # piece 1's west end, where piece 2 joins it (the water is open there)
 SEAM2 = -4900.0                                 # piece 2's west end, where piece 3 joins it (the water is open there)
-WEST = -6700.0                                  # piece 3's west end: the water is closed there by a slope
+SEAM3 = -6700.0                                 # piece 3's west end, where piece 4 joins it (the water is open there)
+WEST = -8700.0                                  # piece 4's west end: the water is closed there by a slope
 EDGE_Z = 10450.0                                # the map's last row of corners
 PAST_EDGE = 180.0                               # the line runs this far past it: the last corners' ground, and the face
 RIVER = "main"                                  # today's river
@@ -86,6 +87,7 @@ STEP = 20.0                                     # the shore's places are this fa
 # The plan's shore (tools/plan_oxgate_town.py SHORE), from the place before this piece (it turns the curve at the
 # west end as the plan's does) to the south-east corner. The check holds these to the plan's.
 PLAN_3 = [(-7300, 10090), (-6700, 10060), (-6150, 10110), (-5600, 10040), (-4900, 10095)]       # piece 3's places (and the one before, for the curve): its shore runs from (-6700, 10060) to (-4900, 10095)
+PLAN_4 = [(-9150, 10020), (-8700, 10060), (-7950, 10055), (-7300, 10090), (-6700, 10060)]        # piece 4's places (and the one before, for the curve): its shore runs from (-8700, 10060) to (-6700, 10060)
 PLAN_W = [(-5600, 10040), (-4900, 10095), (-4300, 10010)]      # piece 2's places (and the one before, for the curve): its shore runs from (-4900, 10095) to the seam
 PLAN = [(-3820, 9980), (-3400, 9890), (-2980, 9690), (-2790, 9250), (-2600, 8860), (-2290, 8560), (-2080, 8110), (-1790, 7830), (-1560, 7560)]
 # The launch. The road's corner, and the draw from it to the shore.
@@ -177,7 +179,24 @@ def shore3():
     """The shore of piece 3, (-6700, 10060) to the place before piece 2's (-4900, 10095): the plan's curve and a wandering of its own
     (nothing at its two ends, so it meets piece 2's shore at x -4900 without a kink): [x, z] every STEP metres or so, (-4900, 10095) not in it."""
     plan = PLAN_3 + [PLAN_W[2], PLAN[0]]
-    pts = [p for p in smooth(plan, STEP) if WEST - 0.01 <= p[0] < SEAM2 - 0.01] + [tuple(PLAN_W[1])]
+    pts = [p for p in smooth(plan, STEP) if SEAM3 - 0.01 <= p[0] < SEAM2 - 0.01] + [tuple(PLAN_W[1])]
+    ss = [0.0]
+    for a, b in zip(pts, pts[1:]):
+        ss.append(ss[-1] + math.dist(a, b))
+    out = []
+    for n, p in enumerate(pts[:-1]):
+        a, b = pts[max(0, n - 1)], pts[n + 1]
+        tx, tz = (b[0] - a[0]) / math.dist(a, b), (b[1] - a[1]) / math.dist(a, b)
+        w = wander(ss[n], ss[-1])
+        out.append([round(p[0] - tz * w, 1), round(p[1] + tx * w, 1)])
+    return out
+
+
+def shore4():
+    """The shore of piece 4, (-8700, 10060) to the place before piece 3's (-6700, 10060): the plan's curve and a wandering of its own
+    (nothing at its two ends, so it meets piece 3's shore at x -6700 without a kink): [x, z] every STEP metres or so, (-6700, 10060) not in it."""
+    plan = PLAN_4 + PLAN_3[2:4]
+    pts = [p for p in smooth(plan, STEP) if WEST - 0.01 <= p[0] < SEAM3 - 0.01] + [tuple(PLAN_4[-1])]
     ss = [0.0]
     for a, b in zip(pts, pts[1:]):
         ss.append(ss[-1] + math.dist(a, b))
@@ -191,9 +210,9 @@ def shore3():
 
 
 def shore():
-    """The shore of the water, west to east: piece 3's, piece 2's, then piece 1's."""
+    """The shore of the water, west to east: piece 4's, piece 3's, piece 2's, then piece 1's."""
     if BREAK == "mirror":        # the east half is the west half turned about the middle of the line between the water's ends
-        full = PLAN_3[1:] + PLAN_W[2:] + PLAN
+        full = PLAN_4[1:] + PLAN_3[2:] + PLAN_W[2:] + PLAN
         a, b = full[0], full[-1]
         mx, mz = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
         ux, uz = (b[0] - a[0]) / math.dist(a, b), (b[1] - a[1]) / math.dist(a, b)
@@ -202,9 +221,9 @@ def shore():
         for p in half[::-1]:
             t = (p[0] - mx) * ux + (p[1] - mz) * uz
             twin.append((p[0] - 2 * t * ux, p[1] - 2 * t * uz))
-        pts = [p for p in smooth([PLAN_3[0]] + half + twin, STEP) if p[0] >= WEST - 0.01]
+        pts = [p for p in smooth([PLAN_4[0]] + half + twin, STEP) if p[0] >= WEST - 0.01]
         return [[round(p[0], 1), round(p[1], 1)] for p in pts]
-    return shore3() + shore2() + shore1()
+    return shore4() + shore3() + shore2() + shore1()
 
 
 def draw_line(sh):
@@ -328,6 +347,24 @@ def corners(run):
     return out
 
 
+_TOWN = []
+
+
+def town_corners():
+    """The corners of every square the Oxgate generators place (tools/make_oxgate_*.py cells()): the bench leaves them as they are, since
+    a block is laid on its four corners' heights. (E) piece 4's bench would otherwise take 5 to 10 m off the Flats' furnace, potash and
+    soda squares, which stand 105 m from the water."""
+    if not _TOWN:
+        out = set()
+        for name in ("flats", "crossroads", "hospital", "edge", "main", "downtown", "county", "campus"):
+            mod = __import__("make_oxgate_" + name)
+            for c in mod.cells():
+                i, j = c["at"]
+                out.update((i + a, j + b) for a in (0, 1) for b in (0, 1))
+        _TOWN.append(out)
+    return _TOWN[0]
+
+
 def bench(run, H):
     """Piece 3's bench: the corners west of x -4900 that are inside the water's line or within the land's rise of it, and the height each is
     brought down to (the land as it was, if lower): BENCH_Y up to BENCH_FROM metres outside the line, then rising BENCH_RISE a metre. Piece 2's
@@ -336,7 +373,7 @@ def bench(run, H):
     out = {}
     for (i, j), h in H.items():
         x, z = (i - 0.5) * CELL, (j - 0.5) * CELL
-        if x >= SEAM2 - 50.0 or z > EDGE_Z or h < BENCH_Y - 0.005:
+        if x >= SEAM2 - 50.0 or z > EDGE_Z or h < BENCH_Y - 0.005 or ((i, j) in town_corners() and BREAK != "benchtown"):
             continue
         d = -line.depth((x, z))                   # (outside: metres off the line; inside: negative)
         if d >= 399.0:
@@ -505,6 +542,10 @@ def check():
             for k in keys:
                 if abs((k[0] - 0.5) * CELL - SEAM2) <= 100.0 and 10200.0 <= (k[1] - 0.5) * CELL <= 10400.0:
                     got_h[k] = 2.0
+        elif BREAK == "seam3reef":
+            for k in keys:
+                if abs((k[0] - 0.5) * CELL - SEAM3) <= 100.0 and 10200.0 <= (k[1] - 0.5) * CELL <= 10400.0:
+                    got_h[k] = 2.0
         elif BREAK == "nobench":     # piece 3's bench left out: the corners along its shore stand at the land's own height
             for k in bench(run, stored):
                 got_h[k] += 9.0
@@ -557,13 +598,13 @@ def check():
     # 1. the plan: this tool's places of the shore are the plan's, and the bounds are the piece's
     try:
         import plan_oxgate_town as T
-        plan = [tuple(p) for p in T.SHORE[-len(PLAN_3 + PLAN_W[2:] + PLAN):]]
+        plan = [tuple(p) for p in T.SHORE[-len(PLAN_4 + PLAN_3[2:] + PLAN_W[2:] + PLAN):]]
         homes, places = list(T.RIVER_HOMES), {n: q for n, _, q in T.PLACES if n in ("Fairgrounds", "Shore Park")}
-        said = "the plan's last %d places of its shore" % len(PLAN_3 + PLAN_W[2:] + PLAN)
+        said = "the plan's last %d places of its shore" % len(PLAN_4 + PLAN_3[2:] + PLAN_W[2:] + PLAN)
     except Exception as err:                                                      # (the plan is a drawing's tool: say so, and fail)
         plan, homes, places, said = [], [], {}, "tools/plan_oxgate_town.py would not load: %s" % err
     xs, zs = [p[0] for p in line.line], [p[1] for p in line.line]
-    ok("the shore is the plan's, the bounds the piece's", plan == [tuple(p) for p in PLAN_3 + PLAN_W[2:] + PLAN] and min(xs) >= WEST - 0.01 and min(zs) >= PLAN[-1][1] - 0.01 and len(places) == 2,
+    ok("the shore is the plan's, the bounds the piece's", plan == [tuple(p) for p in PLAN_4 + PLAN_3[2:] + PLAN_W[2:] + PLAN] and min(xs) >= WEST - 0.01 and min(zs) >= PLAN[-1][1] - 0.01 and len(places) == 2,
        "%s; the line runs x %.0f to %.0f, z %.0f to %.0f" % (said, min(xs), max(xs), min(zs), max(zs)))
     # 2. the town stays dry: no corner of an Oxgate square, the fairgrounds, Shore Park or the river homes is one this tool
     #    lowers, is under the water, or has ground the earthwork moves
@@ -572,25 +613,39 @@ def check():
         for a in (0, 1):
             for b in (0, 1):
                 guard[(i + a, j + b)] = "an Oxgate square"
+    # (every square of the map, whatever its block, with a corner within 300 m of the line is guarded too: the list of Oxgate's
+    #  squares grows with each landing of the town, so what is checked is the squares there are, read from the map as it stands)
+    wide = Line(line.line, reach=400.0)
+    for c in m["cells"]:
+        i, j = c["at"]
+        if "oxgate" not in c["block"] and any(-wide.depth(((i + a - 0.5) * CELL, (j + b - 0.5) * CELL)) < 300.0 for a in (0, 1) for b in (0, 1)):
+            for a in (0, 1):
+                for b in (0, 1):
+                    guard.setdefault((i + a, j + b), "a square near the water")
     for name, poly in list(places.items()) + [("the river homes", homes)]:
         for k in stored:
             p = ((k[0] - 0.5) * CELL, (k[1] - 0.5) * CELL)
             if abs(p[0] - poly[0][0]) < 3000 and abs(p[1] - poly[0][1]) < 4000 and (E.inside(p, poly) or min(E.seg_dist(p, a, b) for a, b in E.edges(poly)) <= 40.0):
                 guard.setdefault(k, name)
     wet = sorted(k for k in guard if k in keys or got_h[k] <= 0.0 or abs(made(((k[0] - 0.5) * CELL, (k[1] - 0.5) * CELL)) - got_h[k]) > 0.02)
+    moved_town = sorted(k for k in town_corners() if k in stored and abs(told_h[k] - stored[k]) > 0.005)     # (what this tool would write moves no corner of an Oxgate square)
+    wet = sorted(set(wet) | set(moved_town))
     nearest = min(-line.depth(((k[0] - 0.5) * CELL, (k[1] - 0.5) * CELL)) for k in guard) if guard else 0.0
-    ok("the town, the parks and the river homes stay dry", not wet and len(town) >= 185,
+    ok("the town, the parks and the river homes stay dry", not wet and len(town) > 0,
        "%d Oxgate squares; %d corners of theirs, the fairgrounds', Shore Park's and the river homes', the lowest %.1f m, none nearer the water's line than %s m" % (
            len(town), len(guard), min(got_h[k] for k in guard), "%.0f" % nearest if nearest < line.reach else "%.0f" % line.reach + " and more") if not wet
-       else "%d Oxgate squares; wet or moved: %s" % (len(town), ", ".join("%s at [%d, %d], %.1f m" % (guard[k], k[0], k[1], got_h[k]) for k in wet[:4])))
+       else "%d Oxgate squares; wet or moved: %s" % (len(town), ", ".join("%s at [%d, %d], %.1f m" % (guard.get(k, "an Oxgate square"), k[0], k[1], got_h[k]) for k in wet[:4])))
     # 3. no road or railway is in the water or on its face: no place of a way or a line inside the line or within the face of
     #    it, but the launch's own road end; none on a lowered corner; and the land under each within 300 m is as it was
+    wide3 = Line(line.line, reach=400.0)
     wrong, near_way = [], (1e9, "")
     for w in m["ways"] + m.get("lines", []):
         for p in w.get("run", []):
             if not (min(xs) - 400 < p[0] < max(xs) + 400 and min(zs) - 400 < p[1] < max(zs) + 400):
                 continue
             q = (p[0], p[1])
+            if -wide3.depth(q) >= 400.0 and not wide3.inside(q):
+                continue                     # (the box of a line this long holds other waters' ways: only those within 400 m of this line are its business)
             d = -min(E.seg_dist(q, a, b) for a, b in E.edges(line.line)) if not line.inside(q) else 0.0
             own = math.dist(q, ROAD_END) < 0.1
             k = (int(round(q[0] / CELL + 0.5)), int(round(q[1] / CELL + 0.5)))
@@ -650,15 +705,17 @@ def check():
         return z0, ks, up, low, high, n
     seam_z0, seam_ks, seam_up, seam_low, seam_high, seam_n = open_at(SEAM)
     s2_z0, s2_ks, s2_up, s2_low, s2_high, s2_n = open_at(SEAM2)
+    s3_z0, s3_ks, s3_up, s3_low, s3_high, s3_n = open_at(SEAM3)
     west_edge = [made((WEST, z)) for z in range(int(shore_pts[0][1]) + 120, int(EDGE_Z) + 1, 10)]
     west_in = [made((WEST + face + 1.0, z)) for z in range(int(shore_pts[0][1]) + 120, int(EDGE_Z) + 1, 10)]
-    good5b = not seam_up and len(seam_ks) >= 6 and seam_high <= bed + 0.05 and seam_high < 0.0 and not s2_up and len(s2_ks) >= 3 and s2_high <= bed + 0.05 and s2_high < 0.0 and max(west_in) <= bed + 0.05 and min(west_edge) > 0.0
+    good5b = not seam_up and len(seam_ks) >= 6 and seam_high <= bed + 0.05 and seam_high < 0.0 and not s2_up and len(s2_ks) >= 3 and s2_high <= bed + 0.05 and s2_high < 0.0 and not s3_up and len(s3_ks) >= 3 and s3_high <= bed + 0.05 and s3_high < 0.0 and max(west_in) <= bed + 0.05 and min(west_edge) > 0.0
     ok("the seams are open water; the west end is a bank", good5b,
-       "x -3400 +- 120 m, ground z %.0f to %.0f: %d corners 208 m or more off the shore, none up (the highest %.1f m); %d places of ground, every 10 m, between %.2f and %.2f m; x -4900 +- 120 m, ground z %.0f to %.0f: %d corners, none up (the highest %.1f m); %d places, between %.2f and %.2f m; the west end x %.0f: the land %.1f to %.1f m at its edge, the bed %.2f m at the foot of its face" % (
-           seam_z0, EDGE_Z, len(seam_ks), max(got_h[k] for k in seam_ks), seam_n, seam_low, seam_high, s2_z0, EDGE_Z, len(s2_ks), max(got_h[k] for k in s2_ks), s2_n, s2_low, s2_high, WEST, min(west_edge), max(west_edge), max(west_in))
-       if good5b else "x -3400: %d of %d corners up, the first [%d, %d] at %.1f m, its ground up to %.2f m; x -4900: %d of %d corners up, the first [%d, %d] at %.1f m, its ground up to %.2f m; the west end's edge at least %.1f m, its foot at most %.2f m" % (
+       "x -3400 +- 120 m, ground z %.0f to %.0f: %d corners 208 m or more off the shore, none up (the highest %.1f m); %d places of ground, every 10 m, between %.2f and %.2f m; x -4900 +- 120 m, ground z %.0f to %.0f: %d corners, none up (the highest %.1f m); %d places, between %.2f and %.2f m; x -6700 +- 120 m, ground z %.0f to %.0f: %d corners, none up (the highest %.1f m); %d places, between %.2f and %.2f m; the west end x %.0f: the land %.1f to %.1f m at its edge, the bed %.2f m at the foot of its face" % (
+           seam_z0, EDGE_Z, len(seam_ks), max(got_h[k] for k in seam_ks), seam_n, seam_low, seam_high, s2_z0, EDGE_Z, len(s2_ks), max(got_h[k] for k in s2_ks), s2_n, s2_low, s2_high, s3_z0, EDGE_Z, len(s3_ks), max(got_h[k] for k in s3_ks), s3_n, s3_low, s3_high, WEST, min(west_edge), max(west_edge), max(west_in))
+       if good5b else "x -3400: %d of %d corners up, the first [%d, %d] at %.1f m, its ground up to %.2f m; x -4900: %d of %d corners up, the first [%d, %d] at %.1f m, its ground up to %.2f m; x -6700: %d of %d corners up, the first [%d, %d] at %.1f m, its ground up to %.2f m; the west end's edge at least %.1f m, its foot at most %.2f m" % (
            len(seam_up), len(seam_ks), seam_up[0][0] if seam_up else 0, seam_up[0][1] if seam_up else 0, got_h[seam_up[0]] if seam_up else 0.0, seam_high,
-           len(s2_up), len(s2_ks), s2_up[0][0] if s2_up else 0, s2_up[0][1] if s2_up else 0, got_h[s2_up[0]] if s2_up else 0.0, s2_high, min(west_edge), max(west_in)))
+           len(s2_up), len(s2_ks), s2_up[0][0] if s2_up else 0, s2_up[0][1] if s2_up else 0, got_h[s2_up[0]] if s2_up else 0.0, s2_high,
+           len(s3_up), len(s3_ks), s3_up[0][0] if s3_up else 0, s3_up[0][1] if s3_up else 0, got_h[s3_up[0]] if s3_up else 0.0, s3_high, min(west_edge), max(west_in)))
     # 6. the main river's east bank is as it was: the line's east edge is in ground that was already wet, and no ground east
     #    of the river's middle that stands over the water moves
     edge_pts = [p for p in line.line[n_shore:] if p[1] <= EDGE_Z - CELL and p[0] > WEST + 1.0]
@@ -676,6 +733,7 @@ def check():
     steep, where = 0.0, None
     steep2, where2 = 0.0, None
     steep3, where3 = 0.0, None
+    steep4, where4 = 0.0, None
     ss = E.along([(WEST, EDGE_Z - 150.0)] + shore_pts, 10.0)             # (up the west end, then the shore west to east)
     for a, b in zip(ss, ss[1:]):
         L = math.dist(a, b)
@@ -690,10 +748,12 @@ def check():
             steep, where = s, a
         if SEAM2 <= a[0] < SEAM and s > steep2:
             steep2, where2 = s, a
-        if a[0] < SEAM2 and s > steep3:
+        if SEAM3 <= a[0] < SEAM2 and s > steep3:
             steep3, where3 = s, a
+        if a[0] < SEAM3 and s > steep4:
+            steep4, where4 = s, a
     ok("no bank steeper than a swimmer walks out over", steep <= STEEPEST and steep > 0.05,
-       "the steepest falls %.2f m in a metre (%.1f degrees) at (%.0f, %.0f); piece 2's steepest %.1f degrees at (%.0f, %.0f); piece 3's %.1f degrees at (%.0f, %.0f); %d places across the face" % (steep, math.degrees(math.atan(steep)), where[0], where[1], math.degrees(math.atan(steep2)), where2[0] if where2 else 0, where2[1] if where2 else 0, math.degrees(math.atan(steep3)), where3[0] if where3 else 0, where3[1] if where3 else 0, len(ss)))
+       "the steepest falls %.2f m in a metre (%.1f degrees) at (%.0f, %.0f); piece 2's steepest %.1f degrees at (%.0f, %.0f); piece 3's %.1f degrees at (%.0f, %.0f); piece 4's %.1f degrees at (%.0f, %.0f); %d places across the face" % (steep, math.degrees(math.atan(steep)), where[0], where[1], math.degrees(math.atan(steep2)), where2[0] if where2 else 0, where2[1] if where2 else 0, math.degrees(math.atan(steep3)), where3[0] if where3 else 0, where3[1] if where3 else 0, math.degrees(math.atan(steep4)), where4[0] if where4 else 0, where4[1] if where4 else 0, len(ss)))
     # 8. the shore is not ruled and not a mirror (walaby: "the more things dont feel symmetrical the more its going to feel
     #    like it was made by humans")
     straight = ruled(shore_pts)

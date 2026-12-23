@@ -158,6 +158,7 @@ static func load_design(folder: String, id: int, choices: Dictionary, cabin := f
 			return {}
 		if level == "near" and not cabin:
 			item.bounds = builder.bounds
+			item.spans = builder.spans
 		item[level] = builder.finish()
 	cache[key_name] = item
 	return item
@@ -175,6 +176,7 @@ var ath := 0.0
 var shape := AUTHORED
 var cut_from := AUTHORED
 var bounds := {}
+var spans := {}                   # bone -> [first, end, first, end, ...]: where its triangles lie in the arrays
 var points := PackedVector3Array()
 var normals := PackedVector3Array()
 var colors := PackedColorArray()
@@ -429,7 +431,40 @@ func add_parts(src: Dictionary, names: Array, mount := -1) -> bool:
 		if name == "neck" and mount < 0 and not triangles.is_empty():
 			var tone := int(triangles[0])
 			join_neck(palette[tone], uv[tone])
+		(spans.get_or_add(BONES[joint], []) as Array).append_array([first, points.size()])
 	return true
+
+## The bones each part that comes off is made of.
+const LIMBS := {"head": ["neck", "head"], "upper_arm_l": ["upper_l"], "upper_arm_r": ["upper_r"], "forearm_l": ["fore_l", "hand_l"], "forearm_r": ["fore_r", "hand_r"],
+	"thigh_l": ["thigh_l"], "thigh_r": ["thigh_r"], "shin_l": ["shin_l", "shoe_l"], "shin_r": ["shin_r", "shoe_r"]}
+
+## Each of those parts as a mesh of its own, cut from the design's near skin: part -> ArrayMesh, on
+## the same bones. Made the first time anybody of this design loses one, and kept with the design.
+static func limb_meshes(item: Dictionary) -> Dictionary:
+	if item.has("limbs"):
+		return item.limbs
+	var whole: Array = item.near.surface_get_arrays(0)
+	var out := {}
+	for key in LIMBS:
+		var array := []
+		array.resize(Mesh.ARRAY_MAX)
+		for bone in LIMBS[key]:
+			var span: Array = item.spans.get(bone, [])
+			for i in range(0, span.size(), 2):
+				for slot in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL, Mesh.ARRAY_COLOR, Mesh.ARRAY_TEX_UV, Mesh.ARRAY_BONES, Mesh.ARRAY_WEIGHTS]:
+					var per := 4 if slot == Mesh.ARRAY_BONES or slot == Mesh.ARRAY_WEIGHTS else 1
+					var some = whole[slot].slice(span[i] * per, span[i + 1] * per)
+					if array[slot] == null:
+						array[slot] = some
+					else:
+						array[slot].append_array(some)
+		if array[Mesh.ARRAY_VERTEX] == null or array[Mesh.ARRAY_VERTEX].is_empty():
+			continue
+		var mesh := ArrayMesh.new()
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, array)
+		out[key] = mesh
+	item.limbs = out
+	return out
 
 func finish() -> ArrayMesh:
 	var array := []

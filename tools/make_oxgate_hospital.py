@@ -24,6 +24,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import night_glass_tscn                                     # noqa: E402  (a model's glass lit at night)
 import oxgate_painted                                       # noqa: E402  (the painted buildings: every scene goes through it)
 sys.dont_write_bytecode = True
 import plan_oxgate_crossroads as C                          # noqa: E402  (the drawing)
@@ -414,6 +415,8 @@ def write_square(sb, i, j, builds, paint, lines, cars):
            '[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]',
            '[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]']
     out += ['[ext_resource type="PackedScene" path="res://mods/base/models/%s.glb" id="%s"]' % (m_, m_) for m_ in sorted(set(b[1][0] for b in here_b) | set(m_[0] for m_ in here_m))]
+    if any(glassy(b[1][0]) for b in here_b):
+        out += [night_glass_tscn.EXT]
     out += ['', '[node name="%s" type="Node3D"]' % nm, 'script = ExtResource("block")', 'title = "%s"' % TITLE,
             'ground_color = Color(0.36, 0.42, 0.27, 1)', 'more = ' + json.dumps(dict({"roads": False, "paint_reach": 50}, **({"scatter": scatter(sb, i, j)} if scatter(sb, i, j) else {}))),
             'metadata/_about = "A square of %s, a superblock of Oxgate\'s medical quarter (docs/towns/oxgate.md, detail drawing 6): no streets of its own '
@@ -448,6 +451,8 @@ def write_square(sb, i, j, builds, paint, lines, cars):
         out += ['[node name="%s" parent="Buildings" instance=ExtResource("%s")]' % (lab, model[0]),
                 'transform = ' + FACE[face] % (round(x - mx, 2), 0, round(z - mz, 2)),
                 'metadata/pad = false', 'metadata/height = %s' % model[1], 'metadata/walk_in = true', '']
+        if glassy(model[0]):                                # its glass lit at night; a painted model's own window list does it
+            night_glass_tscn.child(lambda line: out.extend(line.split("\n")), "Buildings/" + lab)      # instead (oxgate_painted.dress drops this)
     if here_m:                                              # (pad false: paint on the ground, not a building; no collider)
         out += ['[node name="Bays" type="Node3D" parent="."]', '']
     for n, (model, x, z, side) in enumerate(here_m):         # (a single row on a south kerb is turned to face north)
@@ -486,6 +491,34 @@ def moved():
         if a != b or any(v > 1 for v in b.values()):
             bad.append("%s: %d buildings lost or moved, %d new or doubled" % (name, sum((a - b).values()), sum((b - a).values()) + sum(v - 1 for v in b.values() if v > 1)))
     return bad
+
+
+def glassy(g):
+    """A model with window glass (its "glass" part, art/data/<model>.json)."""
+    f = os.path.join(ART, g + ".json")
+    return os.path.exists(f) and "glass" in json.load(open(f, encoding="utf-8"))["roles"]
+
+
+PAINTED = os.path.join(HERE, "..", "mods", "base", "painted.json")
+ART = os.path.join(HERE, "..", "art", "data")
+
+
+def dark(nm):
+    """The buildings of a staged scene (as it will be written) that light no window at night: a painted model with no window list in
+    mods/base/painted.json ("lit"), and no NightGlass (core/blocks/night_glass.gd) on a part its model has. A model
+    with no glass at all (the water tower's tank) is not counted."""
+    text = next(t for n, _, t in STAGED if n == nm)
+    lit = json.load(open(PAINTED, encoding="utf-8"))["models"]
+    out = []
+    for path, g, _, _ in oxgate_painted.buildings(text):
+        if not path.startswith("Buildings/") or lit.get(g, {}).get("lit", {}).get("windows"):
+            continue
+        roles = json.load(open(os.path.join(ART, g + ".json"), encoding="utf-8"))["roles"] if os.path.exists(os.path.join(ART, g + ".json")) else []
+        glass = [r for r in roles if r == "glass"]
+        mine = [q for q in re.split(r"\n(?=\[)", text) if 'parent="%s"' % path in q and 'ExtResource("night_glass")' in q]
+        if glass and not any((re.search(r'^role = "([^"]+)"', q, re.M) or [None, "glass"])[1] in roles for q in mine):
+            out.append("%s %s (%s)" % (nm, path, g))
+    return out
 
 
 def cells():
@@ -588,21 +621,27 @@ def check():
             print("  %s: %d walks from a car park to a door, not joining the two: %s" % (S["title"], len(S["paths"]), loose or "none"))
         counts = [write_square(sb, i, j, builds, paint, lines, cars) for j in S["rows"] for i in S["cols"]]
         heavy = [c[0] for c in counts if c[2] > 40]
-        good = good and not heavy
+        unlit = [d for c in counts for d in dark(c[0])]
+        good = good and not heavy and not unlit
+        print("  %s: buildings with glass and no window lit at night: %s" % (S["title"], ", ".join(unlit) or "none"))
         print("  %s: %d buildings in %d squares, outside %s, overlapping %s, on a drive or a car park %s; %d cars"
               % (S["title"], len(rects), len(counts), outside or "none", over or "none", on_paint or "none", len(cars)))
         for nm, nb, np_, nc in counts:
             print("    %s: %d buildings, %d painted rectangles of 40%s, %d cars" % (nm, nb, np_, " (TOO MANY)" if np_ > 40 else "", nc))
+        if BREAK == "layout":                    # made fault: a layout check fails while nothing has moved
+            print("  %s: layout check failed on purpose (broken on purpose: layout)" % S["title"])
+            good = False
         ok = ok and good
     bad = moved()
-    if bad:
-        print("OXGATE_HOSPITAL: FAIL, nothing written: " + "; ".join(bad) + (" (broken on purpose: %s)" % BREAK if BREAK else ""))
+    if bad or not ok:                            # write nothing unless every check passed (Gemini's audit of Windows 743)
+        why = "; ".join(bad) if bad else "a layout check above failed"
+        print("OXGATE_HOSPITAL: FAIL, nothing written: " + why + (" (broken on purpose: %s)" % BREAK if BREAK else ""))
         return False
     for name, _, dressed in STAGED:
         open(os.path.join(OUT, name + ".tscn"), "w", encoding="utf-8", newline="\n").write(dressed)
     print("  every building where it was written, in %d scenes" % len(STAGED))
-    print("OXGATE_HOSPITAL: %s" % ("PASS" if ok else "FAIL"))
-    return ok
+    print("OXGATE_HOSPITAL: PASS")
+    return True
 
 
 if __name__ == "__main__":

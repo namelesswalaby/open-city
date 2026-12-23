@@ -44,6 +44,7 @@ const DECK_WAIT := 60.0      # seconds a group's squares may take to be built
 # off the centre line's height (3.5 cm at 12.5 m across, ring at (-1695.7, 932.1); the middle and the far edge
 # are within 3 mm). A real fault (a deck a step high or low, a missing slab) is metres or at least 10 cm.
 const DECK_OFF_MAX := 0.05
+const RING_BEND := 30.0      # degrees a roundabout's ring may turn at one place, as tools/check_ways.py allows it: a ring of 12 straights ("the pieces")
 const SEAM_NUDGE := 0.02     # a deck ray that misses is cast again this far before and after it along the way ("built")
 
 
@@ -671,6 +672,25 @@ func _any_map(ways: RefCounted) -> void:
 	var pieces := 0
 	var gap := 0.0
 	var gap_where := ""
+	# What a bend must do, wherever it is: keep the road its width (the across-vector reaches exactly 1 square to its
+	# stretch) and leave no gap (the two stretches of a way end on one line). A roundabout's ring (item 647: closed,
+	# one-way and named roundabout_*, tools/check_ways.py's is_roundabout) may bend RING_BEND at a place; any other
+	# way, the ring road and the Circle too, no more than an across-vector 0.02 over 1 allows (23 degrees).
+	# Made faults: `--ways-break-mitre` reads every bend square to its own stretch, as if no strip were mitred, and
+	# `--ways-break-ring` reads each ring as if it had half as many straights, each bend twice as sharp; each must
+	# fail "the pieces".
+	var unmitred := OS.get_cmdline_user_args().has("--ways-break-mitre")
+	var half_ring := OS.get_cmdline_user_args().has("--ways-break-ring")
+	var ring_gap := 1.0 / cos(deg_to_rad(RING_BEND) * 0.5) - 1.0
+	var rings: Dictionary = {}           # the names of the roundabouts' rings
+	for w: Dictionary in ways.list:
+		if w["closed"] and w["one_way"] and str(w["name"]).begins_with("roundabout_"):
+			rings[w["name"]] = true
+	var ring_off := 0.0                  # the most an across-vector on a ring is over 1
+	var ring_where := ""
+	var width_off := 0.0
+	var width_where := ""
+	var bends: Dictionary = {}           # [way, place] -> the across-vectors of its strips' ends there
 	var meets: Dictionary = {}           # a place where two ways meet end to end -> [[name, across]] of the two ends there
 	var astray := 0
 	for k: Vector2i in ways.in_cell:
@@ -679,7 +699,17 @@ func _any_map(ways: RefCounted) -> void:
 			piece_length[p["name"]] = float(piece_length.get(p["name"], 0.0)) + Vector2(p["line"][0].x - p["line"][1].x, p["line"][0].z - p["line"][1].z).length()
 			if city.cell_of((p["line"][0] + p["line"][1]) * 0.5) != k:
 				astray += 1
+			var right := Vector3(-(p["line"][1].z - p["line"][0].z), 0.0, p["line"][1].x - p["line"][0].x).normalized()
 			for n in 2:
+				var over: Vector3 = right if unmitred else p["across"][n]
+				if absf(over.dot(right) - 1.0) > width_off and over.length() < 1.999:       # (at 2 long it is held by the cap: a meeting's, judged below)
+					width_off = absf(over.dot(right) - 1.0)
+					width_where = " (the worst %s at (%.0f, %.0f))" % [p["name"], p["line"][n].x, p["line"][n].z]
+				if p["t"][n] < 0.000001 or p["t"][n] > 0.999999:
+					var place := [int(p["way"]), p["ends"][0] if p["t"][n] < 0.5 else p["ends"][1]]
+					if not bends.has(place):
+						bends[place] = []
+					bends[place].append([p["name"], over])
 				# Two ways meeting end to end with nothing else at the place (Iteration 181) are
 				# mitred like one way's bend, however sharp the meeting: there the across-vector
 				# may be up to 2 long (Ways.mitre's cap), and what must hold is that the two
@@ -702,7 +732,13 @@ func _any_map(ways: RefCounted) -> void:
 							meets[j].append([p["name"], p["across"][n]])
 							continue
 				var off_1: float = absf(p["across"][n].length() - 1.0)
-				if off_1 > gap:
+				if rings.has(p["name"]):
+					if half_ring and p["across"][n].length() > 1.0001:       # (the across-vector is 1 / cos of half the bend)
+						off_1 = 1.0 / cos(2.0 * acos(1.0 / p["across"][n].length())) - 1.0
+					if off_1 > ring_off:
+						ring_off = off_1
+						ring_where = " (the worst %s at (%.0f, %.0f))" % [p["name"], p["line"][n].x, p["line"][n].z]
+				elif off_1 > gap:
 					gap = off_1
 					gap_where = " (the worst %s at (%.0f, %.0f))" % [p["name"], p["line"][n].x, p["line"][n].z]
 	# Each end-to-end meeting: both ends' across-vectors on one line (the same vector, or turned
@@ -722,6 +758,19 @@ func _any_map(ways: RefCounted) -> void:
 		if off > meet_off:
 			meet_off = off
 			meet_where = " (the worst %s at %s)" % [" and ".join(ends.map(func(e): return str(e[0]))), j]
+	# Each place a way carries on through: its two strips' ends on one line.
+	var bend_off := 0.0
+	var bend_where := ""
+	var bend_count := 0
+	for place: Array in bends:
+		var at: Array = bends[place]
+		if at.size() != 2:                   # (a way's own end)
+			continue
+		bend_count += 1
+		var apart: float = (at[0][1] as Vector3).distance_to(at[1][1])
+		if apart > bend_off:
+			bend_off = apart
+			bend_where = " (the worst %s at %s)" % [at[0][0], place[1]]
 	var short_of: Array = []
 	for w: Dictionary in ways.list:
 		var real := 0.0
@@ -729,9 +778,9 @@ func _any_map(ways: RefCounted) -> void:
 			real += ways.length(ways.seg_keys[id][0], ways.seg_keys[id][1])
 		if absf(real - float(piece_length.get(w["name"], 0.0))) > 0.05:
 			short_of.append("%s %.1f m, pieces %.1f m" % [w["name"], real, float(piece_length.get(w["name"], 0.0))])
-	_verdict("the pieces", pieces > 0 and short_of.is_empty() and astray == 0 and gap < 0.02 and meet_off < 0.001,
-		"%d pieces in %d squares; %d ways whose pieces do not add up to their length%s; %d pieces outside their square; across-vectors at most %.4f off a length of 1%s; %d places where two ways meet end to end, their two ends at most %.4f off one line%s" % [
-			pieces, ways.in_cell.size(), short_of.size(), (" (" + "; ".join(short_of.slice(0, 6)) + ")") if not short_of.is_empty() else "", astray, gap, gap_where, meet_count, meet_off, meet_where])
+	_verdict("the pieces", pieces > 0 and short_of.is_empty() and astray == 0 and gap < 0.02 and ring_off <= ring_gap and width_off < 0.001 and bend_count > 0 and bend_off < 0.001 and meet_off < 0.001,
+		"%d pieces in %d squares; %d ways whose pieces do not add up to their length%s; %d pieces outside their square; across-vectors at most %.4f off a length of 1%s, on the %d roundabouts' rings %.4f (%.4f allowed)%s; the road at most %.4f of its half-width off its width%s; %d places a way carries on through, its two ends at most %.4f off one line%s; %d places where two ways meet end to end, their two ends at most %.4f off one line%s" % [
+			pieces, ways.in_cell.size(), short_of.size(), (" (" + "; ".join(short_of.slice(0, 6)) + ")") if not short_of.is_empty() else "", astray, gap, gap_where, rings.size(), ring_off, ring_gap, ring_where, width_off, width_where, bend_count, bend_off, bend_where, meet_count, meet_off, meet_where])
 
 	# 6. Crossings: where two roads cross and do not meet, one is a bridge.
 	var crossings: Array = ways.crossings()
