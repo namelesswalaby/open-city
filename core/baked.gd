@@ -644,7 +644,14 @@ static func _rec_part(rec: Dictionary, way_rows: Dictionary) -> String:
 		for arm: Dictionary in rec.get("arms", []):
 			if int(arm.get("way", -1)) >= 0:
 				arms.append(int(arm["way"]))
-		_cache_rec[at] = [_sha(_plain(rec)), arms]
+		# (Its paint left out: it is worked out from the rest of the record the first time the junction is
+		# drawn, and kept in it, core/ways.gd: with it in, a stamp worked out after that was another one,
+		# and the squares round a junction were built again for nothing.)
+		var bare := rec
+		if rec.has("paint") and not fault_rec_paint:
+			bare = rec.duplicate()
+			bare.erase("paint")
+		_cache_rec[at] = [_sha(_plain(bare)), arms]
 	for wi: int in _cache_rec[at][1]:
 		way_rows[wi] = true
 	return _cache_rec[at][0]
@@ -1188,6 +1195,7 @@ const FILE_HEAD := "OCKEPT"
 static var _saves := 0                # (a part file's name: this process, this thread, this save)
 static var refused: Dictionary = {}   # why -> files refused and deleted this run (the BAKE STREETS line says)
 static var reads := 0                 # files read whole off the disk this run (load_file; item 442: tools/bake.gd's T3 counts the idle bake's)
+static var fault_rec_paint := "--stamp-fault=paint" in OS.get_cmdline_user_args()   # a junction's paint in its stamp once it is drawn, as before (tools/ahead.gd's ST12 must FAIL)
 static var fault_slow_ms := 0          # a slow disk made up: every kept file read, or finished off, takes this much longer, on whichever thread (tools/ahead.gd's ST11)
 static var fault_main_disk := "--bake-fault=maindisk" in OS.get_cmdline_user_args()   # the idle bake's files read and finished off on the main thread, as before (ST11 must FAIL)
 static var disk_main := [0, 0.0, 0.0, ""]   # kept files read or finished off on the main thread this run: [times, ms, the most ms, that file]
