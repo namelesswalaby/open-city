@@ -84938,6 +84938,29 @@ These are the card's (T01) "two dark fronts", 3e and 3w, and painting the strip 
 
 **Backlog.** The three stops in Mark's guest check (Iteration 1002: the medical square's car, the mall's and the hospital's walks) are next on `pc/town-walk-fixes`.
 
+## Iteration 1003 (2026-12-23 18:10): a guest stopped in a car beside the police is arrested, like anyone
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.905
+
+**What changed.** A play fault: a guest is never arrested in a car. The police ask `hold_refused` whether an officer can take hold of a player; for someone in a car it read the player's own `vehicle`, which is set on the player's own machine only, so on the host a guest in a car had none and every officer was told "too far", however still the car and however close the officer. The host decides, so `mods/base/scripts/police.gd` now asks `_car_of(p)` (the host's own word from the vehicles' `driver_id` and `riders`, which Iteration 988 added for the chase) in `hold_refused`, and in the dismount rule that reads the quarry's car (`quarry_car`, near line 1616), which had the same blind spot. Nothing else moves: a guest on foot, and the host's own player, are as before.
+
+**What a player sees.** A guest who stops their car beside two officers is taken out of it, as the host's own player is; one who pulls away before the hold ends is not.
+
+**Verified.** (host and guest, two copies, `tools/arrest.gd`)
+- Fault first, on the old `police.gd`, with the test made to ask for the arrest (the old test said "no arrest is asked for"): `ARREST FAIL: a guest drives past them, then stops ... arrests 0 ... arrests 0 (wanted 1); officers at its doors at the end 2`, `ARREST: FAIL (1)`.
+- After the mend: `a guest drives past them, then stops: ... hold at most 1.50 s; arrests 1 ... arrests 1 (wanted 1)`; `a guest pulls away with an officer at each door: ... hold at most 0.18 s; arrests 0 (wanted 0)`; and a new "after" step: `after: out of the car true, no vehicle names them its driver true, wanted level 0`; `ARREST: PASS`. All the host's own cases in the same run pass as before.
+- The made fault: `--arrest-break=owncar` (the host trusts only the guest's own `vehicle`: `_car_of` returns nothing) now makes `arrestguest` FAIL (arrests 0); it is added to the sweep's `arrestguest` break list and to `docs/testing_catalog.md`.
+- One test change, in the guest's "pulls away" case: it now takes its foot off the brake at 0.75 s (half the arrest time, as the host's own case does) and not at 1.7 s. At 1.7 s the car had stood at the officers' doors for longer than the 1.5 s hold, so with the mend it is rightly arrested; the old timing passed only because nobody could arrest a guest. This test is stricter than before (it asks for the arrest, and for the car and the heat after it).
+- Load check: `LOAD fixed=311 roaming=77`, no errors, exit 0.
+
+**The guest's route, followed.** Wanted level (`heat` is the host's, shared) to the officers' units (`units`, which already used `_car_of` from Iteration 988) to the stopped car at its door (`hold_refused`, mended) to `_bust` (the host teleports the guest to its comeback place: the guest's `teleport` first gets out of the car) to the shared "busted" word and the `player_busted` hook. `tools/death_hang.gd` already arrests a guest on foot and driving; it was not run again.
+
+**Not verified.** Windows; a real window and a human at the wheel (the guest drives by its test pedals); a passenger (not the driver) being taken; the court's sentence after a guest's arrest in a car (the sheet is the same one a guest on foot gets).
+
+**Backlog.** The pursuit red (next).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
