@@ -1,0 +1,44 @@
+{
+  "model": "kit_bridge_highway_150_far",
+  "file": "mods/base/models/kit_bridge_highway_150_far.glb",
+  "bytes": 20932,
+  "blender": "5.3.0",
+  "built": "2026-12-23",
+  "build_seconds": 0.01,
+  "triangles": 324,
+  "size_m": [
+    150.0,
+    29.1,
+    24.74
+  ],
+  "roles": [
+    "concrete",
+    "concrete_dark",
+    "concrete_wet",
+    "lamp_metal",
+    "rail_dark",
+    "steel_dark",
+    "steel_slate"
+  ],
+  "notes": "Far LOD of kit_bridge_highway_150: same origin, haunched girders and twin-column piers, no solid, no lamps.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_bridge_highway_150_far",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 324,
+      "roles": [
+        "concrete",
+        "steel_slate",
+        "steel_dark",
+        "concrete_dark"
+      ]
+    }
+  ]
+}
