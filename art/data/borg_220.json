@@ -1,16 +1,16 @@
 {
-  "bytes": 575416,
-  "triangles_drawn": 9292,
-  "surfaces_drawn": 30,
+  "bytes": 558836,
+  "triangles_drawn": 8946,
+  "surfaces_drawn": 28,
   "triangles_solid": 0,
-  "vertices_drawn": 8754,
+  "vertices_drawn": 8432,
   "images": [
     {
       "size": [
         1024,
         512
       ],
-      "png_bytes": 144310,
+      "png_bytes": 144495,
       "video_memory_rgba8_kb": 2731,
       "video_memory_bc1_kb": 341
     }
@@ -54,7 +54,7 @@
   "notes": "The Borg 220, remade: a rounded body in deep gloss black on one painted sheet, one surface a part (two where there is glass or a lamp). The parts and wheels of Windows 215.",
   "size_m": [
     2.564,
-    6.053,
+    6.003,
     2.097
   ],
   "tint_mask": "corner colour alpha: 1 paint colour, 0.5 roof colour, 0 untinted (role paint only); picture alpha: 1 gloss coat, 0 bare and dull",
@@ -68,7 +68,7 @@
         0.32
       ],
       "lean_deg": 0.0,
-      "triangles": 3944,
+      "triangles": 3594,
       "roles": [
         "paint",
         "taillight"
@@ -83,7 +83,7 @@
         1.18
       ],
       "lean_deg": 0.0,
-      "triangles": 428,
+      "triangles": 424,
       "roles": [
         "paint"
       ]
@@ -125,7 +125,7 @@
         0.88
       ],
       "lean_deg": 0.0,
-      "triangles": 348,
+      "triangles": 464,
       "roles": [
         "paint"
       ]
@@ -213,9 +213,8 @@
         0.95
       ],
       "lean_deg": 0.0,
-      "triangles": 56,
+      "triangles": 46,
       "roles": [
-        "paint",
         "headlight"
       ]
     },
@@ -242,9 +241,8 @@
         0.95
       ],
       "lean_deg": 0.0,
-      "triangles": 56,
+      "triangles": 46,
       "roles": [
-        "paint",
         "headlight"
       ]
     },
@@ -271,7 +269,7 @@
         0.52
       ],
       "lean_deg": 0.0,
-      "triangles": 728,
+      "triangles": 640,
       "roles": [
         "paint"
       ]
