@@ -5,7 +5,7 @@
 [ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
 [ext_resource type="PackedScene" path="res://mods/base/models/damhead_hillside_duplex_painted.glb" id="damhead_hillside_duplex_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_alley_garage_1_painted.glb" id="kit_alley_garage_1_painted"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_backyard_a.glb" id="kit_backyard_a"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_backyard_a_painted.glb" id="kit_backyard_a_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_bay_row_single_12_painted.glb" id="kit_bay_row_single_12_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_bungalow_painted.glb" id="kit_bungalow_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_garden_flats_b_painted.glb" id="kit_garden_flats_b_painted"]
@@ -174,7 +174,7 @@ metadata/homes = 1
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -24.65, 0, 3.7)
 metadata/pad = false
 
-[node name="Shed3" parent="Buildings" instance=ExtResource("kit_backyard_a")]
+[node name="Shed3" parent="Buildings" instance=ExtResource("kit_backyard_a_painted")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 14.35, 0, 3.0)
 metadata/pad = false
 

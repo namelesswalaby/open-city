@@ -82355,6 +82355,41 @@ In the checks, and whether each is stricter or looser:
 
 **Backlog**: unchanged.
 
+## Iteration 919 (2026-12-23 00:04): Oxgate's river flats run to the railroad, and are painted
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.852
+
+**What changed.** The first of Oxgate's waiting squares to come onto main (walaby, 2026-12-22: "id really like our focuses right now to be bugfixes, oxgate, npcs and vehicles"). They were built on the PC today, on the branch `oxgate/river-flats` (its Windows 700 to 702). Only the flats' own squares, blocks, models and tools are brought over, not the older town commits under them.
+- **13 new squares** between Second Street and the first railroad, as detail drawing 3 has them: 116 homes, a tavern, Kiln Street's shared gardens, and five short dead ends with a barrier across the road at the railroad's fence. They are 70,182 triangles in 447 surfaces, near versions.
+- **The 23 blocks of the flats already on main wear their paintings.** 1,305,652 triangles in 7,644 surfaces become 192,472 in 1,131. Nothing in them moved.
+- **24 painted models**, near and far: back yards, a tavern, a church, a grocery, a laundromat, a school, a bin pen and a wire fence.
+- **Six blocks next door change their back yards** (five of the big houses, one of the county's): their makers use the painted yards as soon as they exist.
+- **The painted ranch house is put right.** Main's was the version from before its fit was mended (the branch, 12:28), so `tools/oxgate_painted.py` left it out and two homes here stood plain, with no window lit at night. Three homes on Main Street wear the same model.
+- Two checks join the sweep: `oxgate_flats_ends` (without the game) and `oxgate_flats_walk`.
+
+**Found by a second reader, and mended before landing.** `oxgate_downtown_blocks` and `oxgate_downtown_walk` would have gone red: each has its own list of things with no windows, and neither knew the painted yards. Four of the new models' scripts needed four others that were not here. Eight wide back yards that no block of the flats uses were taken out again. The two dark homes passed the check: it now fails when a home wears no painting (`--break=bare`, and with main's old ranch house). The walk now also counts the roads at Bottom Road and Third.
+
+**Verified.** On main at 1a458e164, after an import from nothing:
+- Load check: `LOAD fixed=311 roaming=77`; Oxgate's map `fixed=66 roaming=37`. No errors, exit 0.
+- `OXGATE_FLATS_WALK: PASS`: all 116 homes walked into, a car out of every place, a pickup down every alley. Its six made faults each fail.
+- `OXGATE_FLATS: PASS` and `OXGATE_FLATS_ENDS: PASS`; its eleven made faults fail. Run again, the flats' makers and the six others for Oxgate's blocks change nothing (not `make_oxgate_main.py`, below).
+- The 23 repainted blocks, walked once with a scratch copy of the same check, before the ranch house was put right (none of the 23 has one): all 281 homes walked into, a car out of every place, every alley and pavement clear. On Sand, Ash and Cullet Streets a piece of street furniture stands on the straight line to one door each, with room to go round.
+- No square in the river or on a road that is not its own (`tools/check_squares.py`, still on its own branch).
+- `OXGATE_DOWNTOWN_WALK` (its list of things with no windows has the yards now; `--break=dark` still fails), `OXGATE_MAIN_WALK`, `OXGATE_CORNERS`, `OXGATE`, `OXGATE_REACTIONS`, `OXGATEFOLK`, the three `OXGATE_TRIP` drives, `PAINTED`, `PAINTED_NIGHT`, `KEPT_PAINTED`, `CONTRIBUTING` and `RELEASE`: PASS.
+
+**Not verified.** Nobody has seen it: no picture, no frame time. No guest. The walks run with traffic and walkers off.
+
+**Known, and left.**
+- The barriers cross the road, not the pavement beside it, so a car can get round a dead end, and the railroad's fence is open from about z 8998 to 9390.
+- Kiln, Sand, Flint and Lime Streets' alleys have a lamp post in the middle of each mouth. A car passes beside it. `lamps_out` (Iteration 899) is the way to move them.
+- `model_holes`, red on main already with 24, has three more: `kit_backyard_b_painted`, its `_b`, and `kit_dumpster_pen_painted`.
+- `make_oxgate_main.py` will change yards on some Main Street blocks when it is next run.
+- Bottom Road has no crossing gates, as there is no track yet, and `crash_barrier` has no painting.
+
+**Backlog**: 23 of the 90 painted blocks outside Main are done. The foursquare, `oxgate_house_old` and the second corner's barber, cobbler and grocer are also older on main than on the branches: compare them.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 20:22 when written, to Dave, on how long a day of the game takes, on hearing that a trip from the far north end to the far south end takes sixteen of the game's hours: "maybe our timer should be a little slower because we're so much bigger?", then "idk how do you feel about 60", then "I mean it is going from the far north end to the far south end, so I think its appropriate.  yes push the 60 minute day cycle". Windows 721.

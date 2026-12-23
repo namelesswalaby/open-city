@@ -511,6 +511,7 @@ The other files in `tools/`:
 - `tools/make_lockon_sound.py`: Writes the stand-in for the Stewardship's lock-on cue: mods/base/sounds/lockon.wav.
 - `tools/make_oxgate_flats.py`: Writes Oxgate's river flats a block at a time as Godot scenes: the first is the block between First and Second Streets south of Kiln Street (docs/towns/oxgate.md, detail drawing 3).
 - `tools/make_town_plan.py`: A town's engineering plan, drawn to scale from the map itself (docs/towns/).
+- `tools/oxgate_flats.gd`: Check: the two ends of Oxgate's river flats walked and driven in the game: `tools/oxgate_flats.tscn -- --solo --map=base:region` (`OXGATE_FLATS_WALK: PASS`; `--break=shut`, `post`, `alley`, `arm`, `foot` and `open` must fail). Its offline half is `python3 tools/make_oxgate_flats.py --ends`.
 - `tools/oxgate_flats_views.json`: Camera views (a name, where it stands, where it looks) for `-- --host --shots --views=tools/oxgate_flats_views.json`.
 - `tools/perimeter.gd`: Check: the perimeter (item 481; mods/base/scripts/perimeter.gd, mods/base/rules/perimeter.json): `-- --host --perimeter`, a guest `--join=127.0.0.1 --perimeter`.
 - `tools/plan_junctions.py`: Who gives way, where people cross, and what stands at a railroad crossing: the rules every Oxgate detail drawing shares; used by every plan_oxgate script.

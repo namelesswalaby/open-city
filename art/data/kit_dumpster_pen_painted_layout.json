@@ -1,0 +1,13 @@
+{"size": [1024, 384], "pieces": [
+{"name": "block wall", "rect": [288, 8, 504, 183], "wrap": false, "metres": [6.0, 2.18]},
+{"name": "coping", "rect": [784, 208, 64, 64], "wrap": false, "metres": [1.0, 0.3]},
+{"name": "wall end", "rect": [248, 8, 22, 218], "wrap": false, "metres": [0.22, 2.18]},
+{"name": "pad", "rect": [8, 8, 224, 336], "wrap": false, "metres": [4.0, 6.0]},
+{"name": "gate boards", "rect": [808, 8, 155, 177], "wrap": false, "metres": [1.72, 1.96]},
+{"name": "gate edge", "rect": [784, 288, 32, 32], "wrap": false, "metres": [1.0, 1.0]},
+{"name": "dumpster side", "rect": [288, 208, 205, 132], "wrap": false, "metres": [2.05, 1.32]},
+{"name": "lids", "rect": [512, 208, 140, 118], "wrap": false, "metres": [2.0, 1.68]},
+{"name": "bollard", "rect": [864, 208, 64, 64], "wrap": false, "metres": [0.18, 1.12]},
+{"name": "trash bag", "rect": [944, 208, 64, 64], "wrap": false, "metres": [0.6, 0.5]},
+{"name": "flat boxes", "rect": [672, 208, 90, 100], "wrap": false, "metres": [0.9, 1.0]}
+]}
