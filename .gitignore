@@ -16,3 +16,7 @@ desktop.ini
 
 # each machine's own Claude settings (folders of that machine): never pushed
 .claude/settings.local.json
+
+# Python caches (written when the tools run)
+__pycache__/
+*.pyc
