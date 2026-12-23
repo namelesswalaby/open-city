@@ -1,11 +1,11 @@
 {
   "model": "oxgate_beepis_head_office",
   "file": "mods/base/models/oxgate_beepis_head_office.glb",
-  "bytes": 262232,
+  "bytes": 266764,
   "blender": "5.3.0",
-  "built": "2026-12-16",
-  "build_seconds": 0.09,
-  "triangles": 4580,
+  "built": "2026-12-23",
+  "build_seconds": 0.1,
+  "triangles": 4664,
   "size_m": [
     41.95,
     35.5,
@@ -78,7 +78,7 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 828,
+      "triangles": 912,
       "roles": [
         "brick",
         "marble"
