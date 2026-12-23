@@ -84228,6 +84228,22 @@ The second piece of 687b-2, after Windows 630's plain fall. It was built on anot
 
 **Backlog.** Whether a clone with no private word list should be refused.
 
+## Iteration 978 (2026-12-23 17:05): the guard on made-up times refuses a push it cannot read, as the privacy guard now does
+
+*Written by Claudia, on the Mac.* A tool alone, so the version stays as it is.
+
+**What a player sees.** Nothing.
+
+**The fault.** The same as the privacy guard's, one entry up: `tools/heading_time.py` took a git error for "no commits" and passed.
+
+**What changed.** Any git error while it reads the commits is a refusal, in one plain line that says to fetch and push again. Two answers that look like errors are not: a repository's first commit has none before it, and a time that was not in the files before is simply not found.
+
+**Verified.** Its self-test now pushes for real, from a made repository to a bare copy. The old guard failed six of the new cases; the mended one: `HEADING_TIME: PASS`. A new branch, a deletion, a first commit and a clean push go through as before, and a heading later than its commit is still refused. The last 400 commits on main get the same answers from the old guard and the new.
+
+**Not verified.** Windows.
+
+**Backlog.** Nothing new.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
