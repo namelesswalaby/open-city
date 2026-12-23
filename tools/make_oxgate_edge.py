@@ -32,7 +32,7 @@ The south side (walaby: "Yes, south side"), south of Maple Street and the strip'
   s5 (-60, 85)  brush below the water tower, unbuilt (the drawing's ditch is not dug)
 
 The west side (walaby: "Yes, west side"), west of Twelfth Street, north to south:
-  w1 (-66, 76), w2 (-66, 77)  three single-wides on gravel lanes off the street, scrub behind them
+  w1 (-66, 76), w2 (-66, 77)  three single-wides on gravel lanes off the street, scrub behind them, kept off Eleventh Street
   (-66, 78) is left grass (the drawing's kick-field and its worn diagonal path: paint cannot draw a diagonal)
   (-66, 79) and (-66, 80) are Main Street's first block's; what stood there went over the river (w3 to w5, below)
   w6 (-66, 81)  three houses along Twelfth Street, no two set back alike, sheds behind, a hedgerow at the back
@@ -254,11 +254,11 @@ EDGE.update({
     "w1": {"at": (-66, 76), "title": "Two single-wides off Twelfth Street, Oxgate's west edge", "ground": PASTURE, "street": "e",
            "models": [("HomeNorth", "trailer", 12.0, -14.0, 8.0), ("HomeSouth", "trailer", -2.0, 14.0, -6.0)],
            "paint": [("Lane", 19.0, 0.0, 62.0, 4.0, GRAVEL)],
-           "trees": [trees(MIXED, 14, (-46, -44, -22, 44), 4.5, 61, (3, 6))]},
-    "w2": {"at": (-66, 77), "title": "A single-wide off Twelfth Street, Oxgate's west edge", "ground": PASTURE, "street": "e",
+           "trees": [trees(MIXED, 14, (-46, -44, -22, 38), 4.5, 61, (3, 6))]},
+    "w2": {"at": (-66, 77), "title": "A single-wide off Twelfth Street, Oxgate's west edge", "ground": PASTURE, "street": "ew",
            "models": [("Home", "trailer", 8.0, -8.0, 14.0)],
            "paint": [("Lane", 25.0, 6.0, 50.0, 4.0, GRAVEL)],
-           "trees": [trees(MIXED, 12, (-46, -44, -18, 30), 4.5, 62, (3, 6))]},
+           "trees": [trees(MIXED, 12, (-38, -44, -18, 30), 4.5, 62, (3, 6))]},
     "w3": {"at": (-86, 79), "title": "Three houses on the road west, across the river from Oxgate", "ground": PASTURE, "way": "s", "way_clear": ROAD_CLEAR,
            "models": [("BungalowWest", "bungalow", -30.0, 16.0, -4.0), ("Cottage", "cottage", 0.0, 12.0, 2.0), ("BungalowEast", "bungalow", 30.0, 18.0, 3.0),
                       ("Shed", "shed", -18.0, -12.0, 5.0)],

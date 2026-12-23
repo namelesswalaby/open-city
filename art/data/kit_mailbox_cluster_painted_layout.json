@@ -1,0 +1,17 @@
+{"size": [1024, 192], "pieces": [
+{"name": "welded steel", "rect": [208, 8, 64, 64], "wrap": false, "metres": [1.0, 1.0]},
+{"name": "old box side", "rect": [680, 8, 75, 38], "wrap": false, "metres": [0.5, 0.25]},
+{"name": "old box front", "rect": [512, 8, 40, 45], "wrap": false, "metres": [0.22, 0.25]},
+{"name": "mid box side", "rect": [776, 8, 75, 38], "wrap": false, "metres": [0.5, 0.25]},
+{"name": "mid box front", "rect": [568, 8, 40, 45], "wrap": false, "metres": [0.22, 0.25]},
+{"name": "new box side", "rect": [872, 8, 75, 38], "wrap": false, "metres": [0.5, 0.25]},
+{"name": "new box front", "rect": [624, 8, 40, 45], "wrap": false, "metres": [0.22, 0.25]},
+{"name": "letters poking out", "rect": [968, 56, 36, 18], "wrap": false, "metres": [0.18, 0.09]},
+{"name": "red flag", "rect": [288, 8, 64, 64], "wrap": false, "metres": [0.16, 0.12]},
+{"name": "faded flag", "rect": [368, 8, 64, 64], "wrap": false, "metres": [0.16, 0.12]},
+{"name": "paper tube", "rect": [680, 64, 88, 32], "wrap": false, "metres": [0.44, 0.16]},
+{"name": "tube mouth", "rect": [968, 8, 32, 32], "wrap": false, "metres": [0.16, 0.16]},
+{"name": "locker side", "rect": [128, 8, 64, 86], "wrap": false, "metres": [0.46, 0.62]},
+{"name": "locker door", "rect": [8, 8, 101, 136], "wrap": false, "metres": [0.46, 0.62]},
+{"name": "solar cap", "rect": [448, 8, 48, 46], "wrap": false, "metres": [0.48, 0.46]}
+]}
