@@ -5,11 +5,13 @@ into it by the generator's own rules, four ways. Numbers and a drawing: nothing 
 
     python tools/plan_oxgate_ground.py            the numbers and the checks (PLAN_GROUND: PASS or FAIL)
     python tools/plan_oxgate_ground.py --draw     and art/map/oxgate_ground.png, oxgate_ground_rail.png
-    --break=bed | flat | bridge | level | track | dam | deck | stepbed   made faults, each must FAIL
+    --break=bed | flat | bridge | track | dam | deck   made faults, each must FAIL
 
 x east, z south, metres; heights over the sea, which is where every river lies today (0). "held" keeps
 the water round the town up at the top of four sloped rapids, as the map's "waters" do for the reservoir. The land's corners are
 100 m apart, so no bank can be shaped finer than that.
+
+The gorge is what was built (Windows 723 on), and it cuts the bank "held" counted on, so "held" is drawn by --draw and is not judged.
 """
 import contextlib
 import heapq
@@ -35,7 +37,7 @@ ROAD_HALF, EASE = (float(re.search(r"const %s := ([0-9.]+)" % n, SQUARE).group(1
 VIEW = (-8900, 6000, -4800, 10300)
 MARGIN = 15.0                               # corners this far past a river's true edge are still its bed: 75 m for the channel, the generator's own RIVER_REACH
 RIVERS = [("the Wend", W.WEND, W.W_WEND, W.CLEAR_WEND), ("the channel", W.CHANNEL, W.W_CHANNEL, W.CLEAR_CHANNEL)]
-STEPS = [(1100.0, 5.0), (3100.0, 10.0), (5400.0, 16.0), (6300.0, 31.0 if BREAK == "level" else 22.0)]      # the held water: the foot of each rise, metres down 777's Wend from Lowside, and the level it climbs to (New Crucible rows 386 and 389)
+STEPS = [(1100.0, 5.0), (3100.0, 10.0), (5400.0, 16.0), (6300.0, 22.0)]      # the held water: the foot of each rise, metres down 777's Wend from Lowside, and the level it climbs to (New Crucible rows 386 and 389)
 RAPID = 1 / 25.0                            # each rise is a slope of water, as a motorboat drove up and down in tools/boat_slope.gd (Windows 639)
 WAYS_OUT = [("gorge", 0.0, []), ("terraces", 400.0, []), ("valley", 900.0, []), ("held", 0.0, STEPS)]   # how far from the middle the land is back at its old height; the water's steps
 HEAD = 10300.0                              # the held water ends here, inside the map: the land past it, to the south edge, is not cut
@@ -93,12 +95,12 @@ class Ground:
                 NEAR[(wide, i, j)] = near(p, line)
             d, bed = NEAR[(wide, i, j)], wide / 2 + MARGIN
             if d <= bed:
-                return h if BREAK == "bed" else M.RIVER_BED + self.water(*p, bed=True)
+                return h if BREAK == "bed" else M.RIVER_BED + self.water(*p)
             if self.reach and h > M.BANK:
                 h = M.BANK + (h - M.BANK) * M.smooth(bed, self.reach, d)
         return h
 
-    def water(self, x, z, bed=False):
+    def water(self, x, z):
         """The level water stands at here: along the Wend it climbs each rapid in turn, the channel is at the top, or 0."""
         if not self.steps:
             return 0.0
@@ -109,13 +111,13 @@ class Ground:
                         for n in range(max(0, q - 21), min(len(line) - 1, q + 21)) for a, b in [line[n:n + 2]]
                         for t in [min(1.0, max(0.0, ((x - a[0]) * (b[0] - a[0]) + (z - a[1]) * (b[1] - a[1])) / (math.dist(a, b) ** 2 or 1.0)))])
             HELD[(x, z)] = 1e9 if near((x, z), LINES[1][1]) < d else ch
-        return self.level_at(HELD[(x, z)], bed and BREAK == "stepbed")
+        return self.level_at(HELD[(x, z)])
 
-    def level_at(self, ch, sheer=False):
+    def level_at(self, ch):
         h = 0.0
         for foot, level in self.steps:
             if ch >= foot:
-                h = level if sheer else min(level, h + (ch - foot) * RAPID)
+                h = min(level, h + (ch - foot) * RAPID)
         return h
 
     def wet(self, x, z):
@@ -442,11 +444,12 @@ def study():
     print("HEIGHTS TODAY, over the sea: " + "; ".join("%s %.1f" % (n, before.at(x, z)) for n, x, z in PLACES))
     ok(bad, "the grid read is the game's", abs(before.at(-6450, 7950) - 31.6) < .05 and abs(before.at(-8050, 7950) - 29.2) < .05, "Main at the highway 31.6, at Water Street 29.2 (Codex's own reading)")
     res = {}
-    with ProcessPoolExecutor(len(WAYS_OUT)) as pool:        # each way laid in and measured on its own
-        for (name, _, _), (words, r, b) in zip(WAYS_OUT, pool.map(one, WAYS_OUT)):
+    ways = WAYS_OUT if "--draw" in sys.argv else [w for w in WAYS_OUT if w[0] != "held"]
+    with ProcessPoolExecutor(len(ways)) as pool:        # each way laid in and measured on its own
+        for (name, _, _), (words, r, b) in zip(ways, pool.map(one, ways)):
             print(words, end="")
             res[name] = r
-            bad += b
+            bad += b if name != "held" else []      # (not built, so not judged)
     return before, res, bad
 
 

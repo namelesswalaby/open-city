@@ -84060,6 +84060,22 @@ At 150 ms the fault did not show on today's code either (two runs of eight), so 
 
 **Backlog.** The mall's windows dark at night (the next mend on `pc/town-walk-fixes`), then the town walk of card T01 goes on.
 
+## Windows 744 (2026-12-23 16:46): the ground study judges the gorge that was built, and no longer the held-up river that was not
+
+*Written by Claude, on the PC.*
+
+**What changed.** `tools/plan_oxgate_ground.py` lays Oxgate's river into the land four ways and judged all four. One, "held", kept the river at 22 m by rapids. It was not chosen and not built, and the gorge that was built cuts the bank it counted on, so `PLAN_GROUND` went red when the gorge landed (Windows 741). "held" is now laid in only for `--draw` and is not judged. A tool and its lines in `tools/sweep.json` and `docs/testing_catalog.md`; nothing in the game changes, so the version stays.
+- **Looser**: "held" and its verdicts are gone from the check, and so are the two made faults that only it could catch, `level` and `stepbed`. The gorge, terraces and valley are judged as before.
+
+**Verified.**
+- Before: `PLAN_GROUND: FAIL held: the land holds the water in`. After: `PLAN_GROUND: PASS`, 22 verdicts.
+- The six made faults left still FAIL. `bed`, `bridge`, `track`, `dam` and `deck` fail on the gorge's own lines; `flat` fails on the line that reads the game's grid.
+- `PLAN_SLICE`, which uses this tool, passes. `PLAN_MASTER` fails on "nothing already built is lowered", as on main before this.
+
+**Not verified.** The pictures `--draw` makes were not drawn again; the study behind them runs with "held" in it and passes.
+
+**Backlog**: `PLAN_MASTER`'s red; Bottom Road's bridge (card Q23); Main's bridge lamps (card Q21); the gorge's guest half, on a Mac.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
