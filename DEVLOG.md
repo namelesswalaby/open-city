@@ -83582,6 +83582,24 @@ A separate run with the far meshes off from the start (`--farcar-off`) also coun
 
 **Backlog.** A person asked for on deck is made there, but in one run on the old rule they were found on the seabed two seconds later. Most likely they walked off the bow; that is not proved.
 
+## Iteration 963 (2026-12-23 16:12): a four-metre hole in dry land beside the lake is closed: the ground's inside-the-line test no longer trusts one triangulation
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.883
+
+**What was wrong.** On main the MAPMARKS "water" check failed (Windows, and here): 1 of 33,497 dry places painted as water on the big map, at (-3580, 9780), 15 m above the water and 75 m from the lake's line; wet painted as land 0 of 8,389. That place is truly dry (map and game height 15.4 to 16.6 m), so the picture was right to be asked and wrong to say so. Cause: `core/earthworks.gd`, `_level_step`, classifies each 4 m tile of a square that no edge comes near by asking `Geometry2D.is_point_in_polygon` at its centre. That call triangulates the line; on the water's 397-place line the triangulation holds a sliver outside it, and the tile at (-3578, 9776) answered "inside": a tile 4 m across was dug to the bed (-4 m) in the game's own ground, not only in the picture (a centre 0.01 m off answered "outside").
+
+**What changed.** `core/earthworks.gd`: a new `_inside(centre, size, line)` asks the polygon test at the centre and at a second place of the tile, and takes the third place's answer when they disagree; `_level_step` uses it for the tile centres and for a square no edge comes near. All of such a tile is on one side of the line, so any place of it will do. It costs a second polygon test per such tile when the squares are got ready (not measured; the load check below ran as before).
+
+**Verified.**
+- Before (main at 1fc45669d): `MAPMARKS FAIL: water: ... of 33497 dry ones 1 as water { "sea": (-3580.0, 9780.0) }`, `MAPMARKS: FAIL (1)`. Found by printing the tile: the square's plan had one tile at 1.0 where `city.height` and the corners say 15.4 m.
+- After: `MAPMARKS: PASS` (same command, `--bake-dir` of its own).
+- The water game check, ground half (`--oxwater --oxwater-only=ground`): `OXGATE_WATER_GAME: PASS`, W4m: 5311 wet places, 0 painted as land, 0 dry ones painted as water (7 left out as edge). The boat, swimmers and car halves not rerun: the change touches the ground's tiles only.
+- Load check: `LOAD fixed=311 roaming=77`, no errors, exit 0.
+
+**Not verified.** Windows. The cost at start-up. Other lines of other works may hold a tile like this one; none is known.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
