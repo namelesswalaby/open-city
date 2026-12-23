@@ -130,6 +130,7 @@ const STREAM := {
 	"ceiling_ms": 12.0,    # a frame's block work begins no piece that would, by what it has lately taken on squares like this, take it past this (A7)...
 	"ceiling_margin": 1.0, # ...with this much to spare (1.15 cut the jet's supply at 30 frames a second by a sixth, Iteration 158)...
 	"street_slice_ms": 4.0, # a square's ways are drawn a part at a time, each frame's share begun while this much of it is left (item 39: the circle's square was 300 ms in one frame)
+	"stamp_slice_ms": 4.0, # a square's stamp's model files are hashed this long a frame before its file is read (item 537: worked out whole, one square's stamp was up to 551 ms in one frame on the first start after an update)
 	"buildings_slice_ms": 4.0, # a square's buildings are made a few at a time, each frame's share begun while this much of it is left (item 60: a block of bungalows was 12 to 13 ms in one frame)
 	"ceiling_peak": 0.0, # ...and this share of its recent slowest counted against it as well as its mean (1.0 cost the same, and gained nothing over 1.15)
 	"title_bake_ms": 25.0, # the kept city's bake on the title screen does this long a frame (core/bake_ahead.gd)...
@@ -219,6 +220,7 @@ var _heights_jobs: Dictionary = {}   # Vector2i square -> {"task": WorkerThreadP
 var ground_refused := {}             # L4 (M5): squares whose kept file's ground piece was refused for a line's hole, this run (tools/lines.gd)
 var lines_box_off := OS.get_cmdline_user_args().has("--lines-break=box")   # made fault: no square builds the metro's box (tools/lines.gd's "walk it", "kept" and "cost" must FAIL)
 var fault_keptback := OS.get_cmdline_user_args().has("--keptback-break")   # made fault: a square's file never asked for in play (tools/kept_back.gd must FAIL)
+var fault_cold_stamp := OS.get_cmdline_user_args().has("--bake-fault=k8")   # made fault (item 537): a square's stamp worked out whole in the frame its file is read, its model files hashed then (tools/bake.gd K8 must FAIL)
 var fault_idle_tally := OS.get_cmdline_user_args().has("--keptback-break=idle")   # made fault (item 420): the idle bake's squares tallied with the loader's, as before (tools/kept_back.gd --keptback-stale must FAIL)
 var bake := true                # the kept city (core/baked.gd; on by default since step 2): a square's street kept in a file under user://baked/ and read from it the next time, if its stamp is still the one this machine works out (F7); --bake=off reads and writes nothing
 var bake_ahead: Node = null      # the bake on the title screen and when idle (core/bake_ahead.gd; null with --bake=off)
@@ -2135,18 +2137,25 @@ func _build_step(k: Vector2i) -> bool:
 	var more := false                # a piece that is not finished yet (the street, item 39): the same stage next time
 	match piece:
 		"heights":
-			var t_file := Time.get_ticks_usec()
-			if bake:
-				_square_file(k, b)   # the square's file, if it is kept and its stamp holds (core/baked.gd, F7): its heights taken from it (F5)
-			var t_start := Time.get_ticks_usec()
-			_heights_start(k)        # the shape of the land here, worked out on another thread (item 23) and kept for everything after
-			var t_models := Time.get_ticks_usec()
-			b["models"] = _models_want(k)    # and the models it will draw, read on another thread the first time (item 38; _models_waiting)
-			var t_end := Time.get_ticks_usec()
-			if t_end - t_file > int(float(stats.get("heights_piece_most_us", 0.0))):   # (item 537, run 2: the piece's slowest, by part)
-				stats["heights_piece_most_us"] = t_end - t_file
-				stats["heights_piece_most"] = "%s %s: square file (disk) %.1f ms, snap and job begun %.1f ms, models listed and asked for %.1f ms" % [
-					str(k), str(cell.get("block_id", "?")), (t_start - t_file) / 1000.0, (t_models - t_start) / 1000.0, (t_end - t_models) / 1000.0]
+			# Item 537: the stamp the square's file is checked against reads whole model files for their
+			# hashes (up to 551 ms in one frame on the first start after an update). They are hashed
+			# first, a slice a frame (Baked.warm, as the idle bake does: item 490), and the stage stays
+			# "heights" until they are; then the stamp is worked out from hashes already made.
+			if bake and not fault_cold_stamp and not Baked.warm(self, k, int(float(stream.get("stamp_slice_ms", 4.0)) * 1000.0)):
+				more = true
+			else:
+				var t_file := Time.get_ticks_usec()
+				if bake:
+					_square_file(k, b)   # the square's file, if it is kept and its stamp holds (core/baked.gd, F7): its heights taken from it (F5)
+				var t_start := Time.get_ticks_usec()
+				_heights_start(k)        # the shape of the land here, worked out on another thread (item 23) and kept for everything after
+				var t_models := Time.get_ticks_usec()
+				b["models"] = _models_want(k)    # and the models it will draw, read on another thread the first time (item 38; _models_waiting)
+				var t_end := Time.get_ticks_usec()
+				if t_end - t_file > int(float(stats.get("heights_piece_most_us", 0.0))):   # (item 537, run 2: the piece's slowest, by part)
+					stats["heights_piece_most_us"] = t_end - t_file
+					stats["heights_piece_most"] = "%s %s: square file (disk) %.1f ms, snap and job begun %.1f ms, models listed and asked for %.1f ms" % [
+						str(k), str(cell.get("block_id", "?")), (t_start - t_file) / 1000.0, (t_models - t_start) / 1000.0, (t_end - t_models) / 1000.0]
 		"heights 2":
 			_heights_finish(k)
 			if not heights_on_main:  # the ground's points made from them on another thread (F5), taken at "ground"

@@ -57,6 +57,16 @@ extends Node
 ##    stood), kept by the loader, the square taken down and the piece put back from the file by the
 ##    loader, against the same built live; at least 30 squares. A refused buildings piece counts
 ##    against K2. Fault: --bake-fault=buildings (one box solid of one file's buildings grown 5 cm).
+## K8, the stamp in play (item 537; --bake-only=k8). Squares near the start, scene blocks among
+##    them, built and kept on a cache of their own; then, as on the first start after an update (no
+##    index trusted, no model file hashed yet this run), built again by the loader's own steps.
+##    K8 the stamp in play: no model file is hashed whole in one step (its hash is made a slice a
+##    frame first, Baked.warm), and no "heights" step takes more than the frame's ceiling (A7's
+##    12 ms). K8 read back: every square read from its file, none stale. K8 same stamp: the stamp
+##    each square settled on is the one worked out whole from a cold start (the slices change when
+##    the hashes are made, never what the stamp is). Faults: --bake-fault=k8 (the stamp worked out
+##    whole in the step, as before item 537) must FAIL K8 the stamp in play; --bake-fault=k8cache
+##    (a scene block's hash kept from the pass that hashes nothing, item 678) must FAIL K8 same stamp.
 ## Ends BAKE: PASS (n verdicts) or BAKE: FAIL (n of m): <which>.
 
 const Baked := preload("res://core/baked.gd")
@@ -145,6 +155,8 @@ func run(m: Node) -> void:
 		await _title()
 	if only == "k7":
 		_k7()
+	if only == "k8":
+		_k8()
 	city.set_physics_process(true)
 	OS.remove_logger(_logger)
 	if only == "k0":
@@ -1304,6 +1316,92 @@ func _k7() -> void:
 		city.broken_things.erase(key)
 		_verdict("K7 breaking", kept and from_file and back_file == null and back_live == null,
 			"%s at %s (a %s): kept before the break %s; built again from its file %s, the thing there again: %s; built live: %s" % [key, found, city.cell_at(found)["block_id"], kept, from_file, back_file != null, back_live != null])
+	var dir := ProjectSettings.globalize_path(Baked.dir_of(city))
+	for fname in DirAccess.get_files_at(dir):
+		DirAccess.remove_absolute(dir.path_join(fname))
+	DirAccess.remove_absolute(dir)
+	Baked.tag = old_tag
+	Baked.forget()
+	city.bake = false
+
+
+## K8, the stamp in play (item 537): see the top of this file.
+func _k8() -> void:
+	var old_tag := Baked.tag
+	Baked.tag = "k8_%d" % Time.get_ticks_usec()
+	Baked.forget()
+	city.bake = true
+	var ceiling := float(city.stream.get("ceiling_ms", 12.0))
+	var s: Array = city.map.get("spawn", [0, 1, 0])
+	var start: Vector2i = city.cell_of(Vector3(float(s[0]), 0.0, float(s[2])))
+	var pool: Array = city.cells.keys()
+	if city.ways != null:
+		pool.append_array(city.ways.in_cell.keys())
+	pool.sort_custom(func(a: Vector2i, b: Vector2i): return (a - start).length_squared() < (b - start).length_squared())
+	var line: Array = []
+	var scenes := 0
+	for k: Vector2i in pool:                   # the scene blocks nearest the start (their model files are what a stamp hashes most)...
+		if scenes >= 6:
+			break
+		if not line.has(k) and _kind(k) == "scene" and _make_free(k):
+			line.append(k)
+			scenes += 1
+	for k: Vector2i in pool:                   # ...and squares with ways (the ways' looks name models too)
+		if line.size() >= 16:
+			break
+		if not line.has(k) and city.ways != null and not city.ways.strips(k).is_empty() and _make_free(k):
+			line.append(k)
+	while not city._to_free.is_empty():
+		city._free_one()
+	for k: Vector2i in line:                   # kept as built
+		_build(k)
+	for k: Vector2i in line:
+		city._unload(k)
+	while not city._to_free.is_empty():
+		city._free_one()
+	Baked.forget()                             # the first start after an update: no index, no hash made this run
+	var t_index := Time.get_ticks_usec()
+	Baked._open_index(city)                    # (looked for once a run, at the first square: its own cost, not a stamp's, timed apart)
+	var index_ms := _ms(t_index)
+	var h0: Array = Baked.hash_stats().duplicate()
+	var s0: Dictionary = city.bake_stats.duplicate(true)
+	var most := 0.0
+	var most_at := ""
+	var steps := 0
+	for k: Vector2i in line:
+		for e: Array in _build(k):
+			if str(e[0]) == "heights":
+				steps += 1
+				if float(e[1]) > most:
+					most = float(e[1])
+					most_at = "%s %s" % [k, city.cell_at(k)["block_id"]]
+	var h1: Array = Baked.hash_stats().duplicate()
+	var s1: Dictionary = city.bake_stats.duplicate(true)
+	var settled: Dictionary = {}
+	for k: Vector2i in line:
+		settled[k] = Baked.expected(city, k)
+		city._unload(k)
+	while not city._to_free.is_empty():
+		city._free_one()
+	var whole := "unknown (this build does not count them)"
+	var whole_ok := false
+	if h1.size() > 4:
+		whole = str(int(h1[4]) - int(h0[4]))
+		whole_ok = int(h1[4]) == int(h0[4])
+	_verdict("K8 the stamp in play", whole_ok and most <= ceiling,
+		"%d squares (%d scene blocks) on the way back: %d heights steps, the slowest %.1f ms (%s), the ceiling %.0f; %d model files hashed, %.1f ms in all (the most for one this run %.1f ms, %s); hashed whole in one step: %s; the index looked for first, %.1f ms" % [
+		line.size(), scenes, steps, most, most_at, ceiling, int(h1[0]) - int(h0[0]), float(h1[1]) - float(h0[1]), float(h1[2]), str(h1[3]).get_file(), whole, index_ms])
+	var read := int(s1["read"]) - int(s0["read"])
+	var stale := int(s1["stale"]) - int(s0["stale"])
+	_verdict("K8 read back", line.size() >= 10 and read == line.size() and stale == 0,
+		"%d of %d squares read from their files, %d stale" % [read, line.size(), stale])
+	Baked.forget()
+	var differ: Array = []
+	for k: Vector2i in line:
+		if Baked.stamp_of(city, k) != str(settled[k]):
+			differ.append("%s %s" % [k, city.cell_at(k)["block_id"]])
+	_verdict("K8 same stamp", differ.is_empty(), "%d of %d squares' stamps differ from the one worked out whole from a cold start%s" % [
+		differ.size(), line.size(), (": " + ", ".join(differ.slice(0, 4))) if not differ.is_empty() else ""])
 	var dir := ProjectSettings.globalize_path(Baked.dir_of(city))
 	for fname in DirAccess.get_files_at(dir):
 		DirAccess.remove_absolute(dir.path_join(fname))

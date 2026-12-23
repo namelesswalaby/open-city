@@ -128,6 +128,7 @@ static var fault_kept_far := "--keptpaint-break=far" in OS.get_cmdline_user_args
 static var fault_far_lost := "--keptpaint-break=lost" in OS.get_cmdline_user_args()   # (tools/kept_painted.gd: a far version whose file cannot be read leaves the near cut off at its switch, as before item 817 run 2)
 static var fault_pieces := false    # --bake-fault=pieces: "look" gives back a copy (K1 names and K1 same scene pieces must FAIL)
 static var fault_code := false       # --bakestamp-break: a shaping script's code left out of the stamp (tools/bake_stamp.gd must FAIL)
+static var fault_k8_cache := "--bake-fault=k8cache" in OS.get_cmdline_user_args()   # a block's hash kept from warm()'s pass, its model files "-", as before item 537 (tools/bake.gd K8 same stamp must FAIL)
 static var edits: Dictionary = {}     # tools/bake_stamp.gd: a script path -> [[text, its replacement ("" before it: added at the end)], ...] read as if the file said so
 static var _owners: Dictionary = {}   # a model or block scene file -> itself, held so that the parts named in it ("res:") stay loaded
 static var _world := ""               # this run's world part (worked out once)
@@ -137,7 +138,7 @@ static var _index = null              # the index read at the start (null: none,
 static var _trusted := false          # the index's world and fed parts are this run's: its stamps hold
 static var _seen: Dictionary = {}     # square -> stamp: what this run worked out or wrote
 static var _stamp_ms := [0, 0.0, 0.0] # stamps worked out: [n, ms, most]
-static var _hash_ms := [0, 0.0, 0.0, ""]  # model and scene files hashed for the stamps: [n, ms, most, the file that took it]
+static var _hash_ms := [0, 0.0, 0.0, "", 0]  # model and scene files hashed for the stamps: [n, ms, most, the file that took it, how many of them whole in one go (not warm's slices: item 537)]
 static var _cache_cell: Dictionary = {}   # square -> the hash of its land (inputs_of)
 static var _cache_block: Dictionary = {}  # square -> the hash of its block and turn
 static var _cache_rec: Dictionary = {}    # a junction's place -> [the hash of its record, its arms' ways]
@@ -303,10 +304,10 @@ static var _slice_ms := 0.0
 ## needs hashed and hashes them 512 KB at a time inside usec. True when k's stamp is now cheap.
 ## The hash is the same md5, so the stamps and the kept cache are unchanged.
 static func warm(city: Node, k: Vector2i, usec: int) -> bool:
-	if _seen.has(k) or _world == "":
+	if _seen.has(k):
 		return true
 	if _index == null:
-		_open_index(city)
+		_open_index(city)                     # (and the world's part worked out: item 537, the city's first square warmed too)
 	if _trusted and _index.stamps.has(k):
 		return true
 	var began := Time.get_ticks_usec()
@@ -360,6 +361,7 @@ static func _model_md5(path: String) -> String:
 		var ms := (Time.get_ticks_usec() - a) / 1000.0
 		_hash_ms[0] += 1
 		_hash_ms[1] += ms
+		_hash_ms[4] += 1
 		if ms > float(_hash_ms[2]):
 			_hash_ms[2] = ms
 			_hash_ms[3] = path
@@ -407,9 +409,13 @@ static func inputs_of(city: Node, k: Vector2i) -> Array:
 				_cache_cell[q] = _sha(e)
 			cells.append(_cache_cell[q])
 			if cell != null and absi(i) <= near and absi(j) <= near:
-				if not _cache_block.has(q):
-					_cache_block[q] = _sha([str(cell["block_id"]), int(cell.get("turn", 0)), _block_part(cell["block"])])
-				cells.append(_cache_block[q])
+				if _cache_block.has(q):
+					cells.append(_cache_block[q])
+				else:
+					var bh := _sha([str(cell["block_id"]), int(cell.get("turn", 0)), _block_part(cell["block"])])
+					if not _deferring or fault_k8_cache:   # (item 537, and 678: warm()'s pass hashes no file, so its block hash is not the one to keep)
+						_cache_block[q] = bh
+					cells.append(bh)
 			if w != null:
 				for id in w.in_cell.get(q, PackedInt32Array()):
 					segs[id] = true
@@ -618,7 +624,7 @@ static func stamp_stats() -> Array:
 	return _stamp_ms
 
 
-## What reading the model files for the stamps cost: [files, ms in all, the most for one, that file].
+## What reading the model files for the stamps cost: [files, ms in all, the most for one, that file, how many hashed whole in one go].
 static func hash_stats() -> Array:
 	return _hash_ms
 
