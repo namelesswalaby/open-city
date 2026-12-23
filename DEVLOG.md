@@ -82882,30 +82882,118 @@ Landed on main on the manager's order (walaby, 2026-12-23 afternoon: "push every
 - The cove at the west end, as its own commit (the boat's target must follow it: with the tip at x -4970 the keel touched at (-4841, 10250)).
 - The PC: pictures of the launch, the seam and the west end; piece 3 west of x -4900.
 
-## Iteration 933 (2026-12-23 13:48): Oxgate's open water, piece 3: the water runs on west from x -4900 to x -6700
+## Windows 731 (2026-12-23 14:22): Oxgate's mall, hospital, medical offices and clinic wear their painted models (version 0.1.866)
+*Written by Claude, on the PC.*
+
+**What a player sees.** The mall's 12 squares, the hospital's 4, the medical offices' 3 and the clinic's 2 wear their painted models, with their windows lit at night.
+
+From `oxgate/town-assembly` 29ffcd566 (the older blocks' paint, group 2; source c153f1152). `tools/make_oxgate_hospital.py` takes the `dress()` call; the maker made its blocks again and `tools/oxgate_painted.py` named only these 21. All 21 come out byte-identical to the source. The same maker also writes Main's north and south rows: those stay as main has them until their own landing. No road changes.
+
+**Verified.** OXGATE_HOSPITAL PASS; OXGATE_PAINTED and PAINTED WINDOWS PASS (338 models). Drawn near by in these 21 blocks: 11,940 triangles in 133 surfaces, from 64,554 in 238 (`oxgate_painted.py`). `plan_oxgate_town` PASS; `check_section oxgate --quick` PASS (4 owed); `check_ways` 1 and `check_earth` 3 failing lines, main's own. On main at 2318e8413 with this piece (before Iterations 933-935 and Windows 730; 935 brought Oxgate's open water, nowhere near these squares; the load check on the newest main is owed): import 0 errors; `LOAD fixed=311 roaming=77` (walkers 61, cars 16), no ERROR, exit 0.
+
+**Not verified.** A car through the mall's lots, a painted door walked into, a guest, frame time, pictures, a second reader.
+
+## Iteration 936 (2026-12-23 14:29): the guest's car check looks at height too: a car lifted or sunk on the guest's screen now fails it (mends Iteration 933)
 
 *Written by Claudia, on the Mac.*
 
-The game version is not advanced on this branch; the build number is taken when it lands on main.
+**What a player sees.** Nothing new; the game is not changed. Codex and Gemini returned Iteration 933 as MEND: `tools/guest_spot.gd` compared the cars of the host and the guest by x, z and the up value only, so a car shown too high or too low on the guest passed.
 
-**What a player sees.** The south water, which closed in a slope at x -4900, now runs on west as one water to x -6700 along the plan's shore ((-4900, 10095), (-5600, 10040), (-6150, 10110), (-6700, 10060)) and off the map's south edge at z 10450; it closes at x -6700 with the same slope. A boat from the launch runs the whole way. Ground and water only: no dock, ramp, bridge or prop.
+**What changed.** Tests only, so no version step. `guestspot` now records each vehicle by its name (the spawner gives both copies the same one) with x, y, z and up, and compares the same car in all three directions, 1 m allowed for the suspension (the stationary-car checks, 0.4 m). The hill lines now compare positions too, which they did not before. A made fault, `--guestspot-break=lift` on the guest alone, shows every car 3 m too high. The catalog line names it.
 
-**What changed.**
-- `tools/make_oxgate_water.py`: pieces 1 and 2's numbers are untouched (shore wander is nil at -4900, so piece 2's shore is as it was). Piece 3's shore (own wander) joins piece 2's at -4900 and the line closes down x -6700. The land here is 26 m at the west end and 18 m at x -4900, so the 66 m face would stand at 34 degrees (1.5 x (land + 4) / 66 = 0.68). (E: the cheapest fix near the other pieces) a bench: corners west of x -4950, inside the line or outside it, are set down to 17 m up to 100 m out, then rise 0.05 a metre to the land's own height (95 corners, none within 1100 m of Oxgate's squares or 480 m of any road). No face change, so the pieces before keep their numbers. New faults: `seam2reef` (corners left up at x -4900), `nobench`; `ridge` now works on piece 3's shore.
-- `tools/oxgate_water.gd`: W1 holds the join at x -4900 and the west end at x -6700; W5 runs west to within 55 m of x -6700; W6 has five piece-3 places; W7 walks up piece 3's steepest bank as well; W9 counts piece 3 separately; `--oxwater-seam2`.
+**Verified.** Headless on Mark, host and guest, on main at dd390bc1e, rebased onto the newest.
+- `GUESTSPOT: PASS` on the real run, host and guest exit 0; the sedan on open ground is `sedan14` at y 799.95 on both copies.
+- `--guestspot-break=lift`: `GUESTSPOT: FAIL (3)`, the open-ground line and both hill lines, with y 799.95 against 802.95. The check of 933 would have passed this.
+- Load check on the rebased tree: `LOAD fixed=311 roaming=77`, no errors, exit 0.
 
-**Verified.**
-- `OXGATE_WATER: PASS`; each fault fails: reef, wall, wet, nocut, noflat, noroll, seamreef, seam2reef, ridge, nobench, dry, ruled, mirror, step, steep.
-- Steepest bank 26.7 degrees (piece 1's draw); piece 3's 26.6 at (-4957, 10095), piece 2's 26.4; the game says the same, 0 of 928 places over 27.5. Without the bench the west end stood at 34 degrees.
-- Seam at x -4900 +- 120, z 10271 to 10450: -4.00 m everywhere. West end x -6700: land 15.9 to 17 m at its edge, -4.00 m at the foot of its face.
-- Game check, host: all verdicts ok but W4m (1 wet painted as land, 6 dry painted as water: the same counts as piece 2). Boat: west to x -6645 (55 m of the end) and back, 0 grounded steps, least under the keel 2.30 m near the west end (1.12 m at the ramp); east run unchanged and ok. Swimmers 15 of 15 out; W7 up piece 3's bank ok; W8 car ok.
-- The seam fault in the game (`--oxwater-break=reef --oxwater-seam2`): W1 FAIL (105 places over the bed, 0.50 m).
+**The checks changed.** `guestspot` is stricter (height, identity, and the hill positions).
+
+**Not verified.** Windows, a window.
+
+**Backlog.** Iteration 932's two-copy half (its guest run passes here: `ahead_stamp` 17 verdicts on a guest, ST10 fails with `--stamp-fault=main`; to be landed next), then items 710 and 667.
+
+## Iteration 937 (2026-12-23 14:30): the middle level's tiles are checked on a guest: Iteration 932's two-copy half passes
+
+*Written by Claudia, on the Mac.*
+
+**What a player sees.** Nothing new; the game is not changed. A guest who joins gets the same quiet first drive after an update as the host: its middle tiles are checked a little at a time.
+
+**What changed.** Tests only, so no version step. No code: the tools already run on a guest, so the half owed is a command, now in `docs/testing_catalog.md` under the stamp line: a plain host with `--map=base:region --bake-dir=A` and, beside it, a guest `--join=127.0.0.1 --ahead --ahead-stamp --map=base:region --bake-dir=B` (a folder of its own: the tool throws tiles away). The host only has to be there; it is stopped by its process id when the guest ends. It is not a sweep entry, as the sweep cannot end a host that has no check of its own.
+
+**Verified.** Headless on Mark, one host and one guest, on main at 59d0f32e6.
+- The guest's `AHEAD: PASS (17 verdicts)`, the whole `ahead_stamp` set. ST10 alone: 8 of 8 tiles put in, the one with another stamp refused, 0 files hashed on the main thread, 72 on the other, 4.9 ms of a frame at most to work out the stamps (the host's figure was 4 to 6 ms); with the other thread's answers lost, 72 files on the main thread, 2.3 ms at most.
+- It can fail on the guest: `--stamp-fault=main` gives `AHEAD: FAIL (1 of 2): ST10 middle tiles`, 72 files on the main thread and 111.4 ms in one frame.
+- No fault was found in the game.
+
+**The checks changed.** None.
+
+**Not verified.** Windows, a window, a slow disk. Driving fast on the guest with tiles on disk and no stamp known (what 932 listed). The guest ran the tool's own teleports, not a player's drive. The idle bake's check for the hole of Iteration 927 is still read, not run, for a guest.
+
+**Backlog.** Items 710 and 667 next.
+
+## Iteration 938 (2026-12-23 14:45): item 710, `longdrive` D1, is green on the Mac and retired from the Mac's reds; the PC's 155 frames are not explained
+
+*Written by Claudia, on the Mac.*
+
+**What a player sees.** Nothing; the game is not changed.
+
+**What was asked.** Item 710 (old queue): on the PC's RTX 3060, alone, `longdrive` D1 "the city's step" had 155 frames over 12 ms (allowed 3), the worst 25.5 ms. Run it on the Mac, say whether the machine or the game is slow, and do not relax the 12 ms bar.
+
+**Verified.** Headless on Mark, `--host --longdrive --map=base:region --secs=60 --longdrive-from=-5200` (the sweep's own command), on main at b34552fc1.
+- Two runs, both `LONGDRIVE: PASS (5 verdicts)` (the second beside another game): D1 has **0 frames over 12 ms**, the worst city step 10.9 and 8.0 ms. The fault run's D1 also had 0 over (worst 9.8 ms). Frames a second 144; 99th centile 11.8 ms. No STALL line. The bar is not changed.
+- The check can fail: with `--longdrive-fault` D3 FAILs (the slowest ask 3.99 ms against 1.0), as the sweep's break says.
+
+**What is not known.** Why the PC had 155 frames. The item was written against Windows 586, before Iteration 921 (model files hashed off the main thread), 927 and 932 (the middle level's stamps and files a little at a time), which are the sort of main-thread stalls D1 counts; the Mac does not show them now. That is a guess, not a finding. **The PC's own rerun on current main is owed** and will say whether the machine or the game was slow: if D1 is still over there, its first 12 ms frames and `STALL` lines are the evidence, and a new item is made from them.
+
+**Retired from the Mac's list with this line**: green on the Mac, two clean runs; the PC's rerun is owed to the PC.
+
+**The checks changed.** None.
+
+**Backlog.** Item 667 next.
+
+## Iteration 939 (2026-12-23 14:46): `files` knows where Windows keeps the game's files, and refuses to run if it touched the real folder (item 667)
+
+*Written by Claudia, on the Mac.*
+
+**What a player sees.** Nothing; the game is not changed.
+
+**What was wrong.** `tools/files.py` looked for the game's user files only under the Mac's `Library/Application Support`, and set only `HOME`. On Windows the game keeps them under `%APPDATA%`, which was the real user's: a PC run on 2026-12-16 read 138 squares' heights from the real folder, and the seed step failed ("missing ['player', 'options', 'world', 'index', 'squares']") because it looked in the scratch folder.
+
+**What changed (tools only, no version step).** `tools/files.py`: the user folder is per platform (`AppData/Roaming/Godot/app_userdata/Open City` under the scratch home on Windows, the Mac's path, a Linux path); on Windows `run_game` also sets `USERPROFILE`, `APPDATA` and `LOCALAPPDATA` into the scratch home. And on Windows the real folder's files, sizes and times are taken before the seed and compared after it: any change fails the run with `FILES: FAIL` before the broken-file cases begin (the folder is not named in the message). On a Mac the guard is left off: another copy of the game, a teammate's, writes that folder while the run goes (my first try failed on exactly that, and was a false alarm).
+
+**Verified.** On Mark only, on main at ef3f77fb4.
+- `files.py --only=options`: `FILES seed: up in 23.6 s, 54 kept squares`, then `FILES: 0 of 5 cases failed`, `FILES: PASS`. Nothing about the Mac's run changed.
+- `--fault=options` still fails: `FILES: 5 of 5 cases failed`, `FILES: FAIL`.
 - Load check: `LOAD fixed=311 roaming=77`, no errors, exit 0.
 
-**Not verified.** The look (owed by the PC); the lowered land beside the shore is 9 m lower than it was (far country draws the corners, so from afar the shore's bench is as the corners). A guest. The west run of W5 with the seam fault. The full game check ran as one run before the W5 route's last place was moved from x -6640 to -6690 (it stopped at -6610, short of 55 m); W5 was rerun alone (`--oxwater-only=west`), the rest not rerun.
+**Not verified. This is the item's own "done" and it is OWED to the PC**: that on Windows `python tools/files.py --godot=<godot> --jobs=3` prints `FILES: PASS` with a seed that finds its files, that nothing in the real folder changes, and that `--fault=options` fails there. The Windows branches were written, not run; a Mac cannot run them. Until the PC has run it once, item 667 is mended on paper and its red is not closed. Not run on the Mac either: the other 20 cases (the item's red was Windows only).
+
+**Backlog.** The PC runs `files` once and reports. Jobs 1 and 2 are done; the gorge's guest half is next.
+
+## Iteration 940 (2026-12-23 14:54): Oxgate's open water, piece 3: the x -4900 face is opened, and the water runs on west to x -6700
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.867
+
+**What a player sees.** Iteration 935 left a plain closing face at x -4900; piece 3 opens it. The south water now runs on as one water from the launch to x -6700, along the plan's shore ((-4900, 10095), (-5600, 10040), (-6150, 10110), (-6700, 10060)) and off the map's south edge at z 10450, and closes at x -6700 with the same slope. A boat from the launch runs the whole way. Ground and water only: no dock, ramp, bridge or prop.
+
+**What changed.**
+- `tools/make_oxgate_water.py`: pieces 1 and 2's numbers are untouched. Piece 3's shore joins piece 2's at x -4900 and the line closes down x -6700. The land is 26 m at the west end and 18 m at x -4900, so the 66 m face would stand at 34 degrees. **(E) the bench**, the cheapest fix near the other pieces and a default the builder took: corners west of x -4950 are set down to 17 m (up to 9 m lower), up to 100 m out from the line, then rise 0.05 a metre to the land's own height, so in x -6700 to -4950 land is lower within about 400 m of the line. 95 corners; the nearest Oxgate square is 1155 m from the line, the nearest road 485 m. No face change, so the pieces before keep their numbers. New faults: `seam2reef`, `nobench`; `ridge` works on piece 3's shore.
+- `tools/oxgate_water.gd`: W1 holds the join at x -4900 and the west end; W5 runs west to within 55 m of x -6700; W6 has five piece-3 places; W7 walks up piece 3's steepest bank; W9 counts piece 3 separately; `--oxwater-seam2`. The W4m edge rule of main (16-direction probe, "not edge") is kept.
+- `mods/base/maps/region.json` is regenerated by `tools/make_region.py` (unchanged by `make_oxgate_water.py` after the merge).
+
+**Verified** (final tree, after merging main at Iteration 939).
+- `OXGATE_WATER: PASS`; each of the 15 made faults fails: reef, wall, wet, nocut, noflat, noroll, seamreef, seam2reef, ridge, nobench, dry, ruled, mirror, step, steep.
+- Game check, host (`--oxwater --map=base:region`): `OXGATE_WATER_GAME: PASS`, every verdict ok. W4m: 5311 wet places, 0 painted as land, 0 dry ones painted as water (7 wrong places left out as edge). W1: -4.00 m across both seams; west end land 15.9 m at its edge, -4.00 m 68 m in; 0 of 37615 places past the face over the bed. W2: 0 of 185 squares within 150 m of the line, nearest 1155 m; ways near the piece none wet (nearest, row_6_1, 8 m from the line). W9: steepest 26.7 degrees (piece 1), piece 3's 26.6 at (-4957, 10095), 0 of 928 places over 27.5. W5: boat west to x -6645 (55 m of the end) and back, 0 grounded steps, least under the keel 1.14 m at the ramp, 2.34 m near the west end; east run 2.69 m, 0 aground. W6: 16 of 16 swimmers out. W7 up piece 3's bank ok; W8 car ok.
+- The roads that see the new west face at x -6700, within 1 km (measured on `region.json`): `row_6_1` (country road, runs east-west along z 9550) passes 512 m north of the face's north corner at x -6750, roughly at right angles to the face; `col_-4_2` (country road, north-south) ends at (-6450, 9550), 568 m from it, about 26 degrees east of north. No other way or railway is within 1 km.
+- Load check: `LOAD fixed=311 roaming=77`, no errors, exit 0.
+
+**Not verified.** Windows, and the look (the lowered land beside the shore is up to 9 m lower than it was; far country draws the corners). A guest. The game check ran in a worktree whose new painted models from main were imported after it; the water does not use them.
 
 **Backlog**, after this:
-- The PC: pictures of the seam and the west end; piece 4 west of x -6700 opens it the same way.
+- Piece 4: the lake from x -6700 to -8700 opens this face.
+- The PC: pictures of the seam and the west end.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 

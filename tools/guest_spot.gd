@@ -15,7 +15,7 @@ extends Node
 ## Ends with GUESTSPOT: PASS or FAIL (n).
 ## Made faults, on the host: --spawn-break=anyway (refused, told, then made all the same) must FAIL
 ## "feet"; --spawn-break=level (only level ground at the height aimed at will do) must FAIL "hill";
-## --spawn-break=quiet is not read by main, so it is not offered.
+## --guestspot-break=lift on the guest alone (every car shown 3 m too high) must FAIL "open" and, on the hill, the same-place line.
 
 var main: Node
 var failed := 0
@@ -69,7 +69,7 @@ func run(m: Node) -> void:
 	var g1 := await _look(guest, o)
 	_say(_made(guest) == made0 + 1 and h1["cars"].size() == h0["cars"].size() + 1, "open: the host made one sedan (%d made, %d near)" % [_made(guest) - made0, h1["cars"].size() - h0["cars"].size()])
 	_say(g1["cars"].size() == g0["cars"].size() + 1, "open: the guest shows it (%d near, was %d)" % [g1["cars"].size(), g0["cars"].size()])
-	_say(_agree(h1["cars"], g1["cars"], 1.5), "open: the same place on both copies (%s, %s)" % [str(h1["cars"]), str(g1["cars"])])
+	_say(_agree(h1["cars"], g1["cars"], 1.0), "open: the same car, same place in all three directions on both copies, 1 m for the suspension (%s, %s)" % [str(h1["cars"]), str(g1["cars"])])
 	_say(_upright(h1["cars"]) and _upright(g1["cars"]), "open: upright on both (%s, %s)" % [str(_ups(h1["cars"])), str(_ups(g1["cars"]))])
 	_say(g1["told"].is_empty(), "open: the guest is told nothing (%s)" % str(g1["told"]))
 
@@ -84,7 +84,7 @@ func run(m: Node) -> void:
 	var h2 := _near(o)
 	_say(g2["told"].size() == 1 and str(g2["told"][0]).begins_with("No room"), "feet: the guest is told once, on its own screen (%s)" % str(g2["told"]))
 	_say(_made(guest) == made1 and h2["cars"].size() == hn["cars"].size(), "feet: nothing made on the host (%d made, %d near)" % [_made(guest) - made1, h2["cars"].size() - hn["cars"].size()])
-	_say(g2["cars"].size() == gn["cars"].size() and _agree(h2["cars"], hn["cars"], 0.3) and _agree(g2["cars"], gn["cars"], 0.3), "feet: nothing made or moved on the guest, and the sedan stays (%d near)" % g2["cars"].size())
+	_say(g2["cars"].size() == gn["cars"].size() and _agree(h2["cars"], hn["cars"], 0.4) and _agree(g2["cars"], gn["cars"], 0.4), "feet: nothing made or moved on the guest, and the sedan stays (%d near)" % g2["cars"].size())
 
 	# hill: a sedan along and a sedan across
 	var top := o + Vector3(400, 0, 0)
@@ -100,6 +100,7 @@ func run(m: Node) -> void:
 		var what := "along" if yaw == 0.0 else "across"
 		_say(_made(guest) == made2 + 1 and hh1["cars"].size() == hh0["cars"].size() + 1, "hill, %s: the host made one sedan (%d made)" % [what, _made(guest) - made2])
 		_say(gh1["cars"].size() == gh0["cars"].size() + 1 and _upright(hh1["cars"]) and _upright(gh1["cars"]), "hill, %s: upright on both copies after 2.5 s (%s, %s)" % [what, str(_ups(hh1["cars"])), str(_ups(gh1["cars"]))])
+		_say(_agree(hh1["cars"], gh1["cars"], 1.0), "hill, %s: the same car in the same place on both copies (%s, %s)" % [what, str(hh1["cars"]), str(gh1["cars"])])
 		_say(gh1["told"].is_empty(), "hill, %s: the guest is told nothing (%s)" % [what, str(gh1["told"])])
 		await _clear_near(top)
 	_finish(guest)
@@ -152,7 +153,8 @@ func _near(o: Vector3) -> Dictionary:
 	for v in get_tree().get_nodes_in_group("vehicles"):
 		if is_instance_valid(v) and not v.is_queued_for_deletion() and (v as Node3D).global_position.distance_to(o) < 60.0:
 			var p := (v as Node3D).global_position
-			cars.append([snappedf(p.x, 0.01), snappedf(p.z, 0.01), snappedf((v as Node3D).global_basis.y.y, 0.01)])
+			var lift := 3.0 if (not multiplayer.is_server() and OS.get_cmdline_user_args().has("--guestspot-break=lift")) else 0.0     # made fault: the guest shows every car 3 m too high
+			cars.append([str(v.name), snappedf(p.x, 0.01), snappedf(p.y + lift, 0.01), snappedf(p.z, 0.01), snappedf((v as Node3D).global_basis.y.y, 0.01)])
 			nodes.append(v)
 	cars.sort()
 	return {"cars": cars, "nodes": nodes, "told": told.duplicate()}
@@ -164,22 +166,28 @@ func _clear_near(o: Vector3) -> void:
 	await _wait(0.5)
 
 
+## The same cars (by name, which the spawner gives both copies), each within `tol` m in all three
+## directions: a car lifted or sunk in place is not the same place.
 func _agree(a: Array, b: Array, tol: float) -> bool:
 	if a.size() != b.size():
 		return false
-	for i in a.size():
-		if Vector2(a[i][0] - b[i][0], a[i][1] - b[i][1]).length() > tol:
+	for c in a:
+		var other = null
+		for d in b:
+			if d[0] == c[0]:
+				other = d
+		if other == null or Vector3(c[1] - other[1], c[2] - other[2], c[3] - other[3]).length() > tol:
 			return false
 	return true
 
 
 func _ups(cars: Array) -> Array:
-	return cars.map(func(c): return c[2])
+	return cars.map(func(c): return c[4])
 
 
 func _upright(cars: Array) -> bool:
 	for c in cars:
-		if float(c[2]) < 0.9:
+		if float(c[4]) < 0.9:
 			return false
 	return not cars.is_empty()
 

@@ -41,7 +41,15 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-UD = os.path.join("Library", "Application Support", "Godot", "app_userdata", "Open City")   # (macOS; under the scratch HOME)
+if sys.platform == "win32":      # (Windows: the user folder is under %APPDATA%, which run_game points into the scratch home)
+    APPDATA_REL = os.path.join("AppData", "Roaming")
+    UD = os.path.join(APPDATA_REL, "Godot", "app_userdata", "Open City")
+elif sys.platform == "darwin":
+    APPDATA_REL = ""
+    UD = os.path.join("Library", "Application Support", "Godot", "app_userdata", "Open City")   # (macOS; under the scratch HOME)
+else:
+    APPDATA_REL = ""
+    UD = os.path.join(".local", "share", "godot", "app_userdata", "Open City")
 UP_SECS = 120
 STAY_SECS = 8
 SEED_FRAMES = 3000         # the seed run's length (--quit-after): long enough to come up and keep some squares
@@ -118,6 +126,31 @@ thing="from a later build"
 """
 
 
+def real_user_folder() -> str:
+    """Where the game would keep its files for the real user (never touched by a run)."""
+    if sys.platform == "win32":
+        base = os.environ.get("APPDATA_REAL") or os.environ.get("APPDATA", "")
+    elif sys.platform == "darwin":
+        base = os.path.expanduser(os.path.join("~", "Library", "Application Support"))
+    else:
+        base = os.path.expanduser(os.path.join("~", ".local", "share"))
+    return os.path.join(base, "Godot" if sys.platform != "linux" else "godot", "app_userdata", "Open City")
+
+
+def folder_state(path: str) -> list:
+    """Every file under the real folder with its size and time, to see that a run changed nothing."""
+    out = []
+    for d, _dirs, files in os.walk(path):
+        for f in files:
+            full = os.path.join(d, f)
+            try:
+                st = os.stat(full)
+                out.append((full, st.st_size, int(st.st_mtime)))
+            except OSError:
+                pass
+    return sorted(out)
+
+
 def godot(given: str) -> str:
     if given:
         return given
@@ -129,6 +162,10 @@ def godot(given: str) -> str:
 def run_game(exe: str, home: str, log_path: str, fault: str = "", frames: int = 0) -> dict:
     """The real game, solo and headless, under `home`; stopped STAY_SECS after it is up (or at UP_SECS)."""
     env = dict(os.environ, HOME=home, OC_USER_FILES="1")
+    if sys.platform == "win32":      # item 667: never walaby's real folder; the game reads %APPDATA%, not HOME
+        env["USERPROFILE"] = home
+        env["APPDATA"] = os.path.join(home, APPDATA_REL)
+        env["LOCALAPPDATA"] = os.path.join(home, "AppData", "Local")
     env.pop("OC_FILES_FAULT", None)
     if fault:
         env["OC_FILES_FAULT"] = fault
@@ -263,6 +300,9 @@ def main() -> int:
     logs = os.path.join(ROOT, ".test", "files")
     os.makedirs(logs, exist_ok=True)
     scratch = tempfile.mkdtemp(prefix="oc_files_")
+    real = real_user_folder()
+    real_before = folder_state(real) if sys.platform == "win32" else []      # (only where the fault was: on a Mac other copies of the game, a teammate's, write there while this runs)
+    # (on Windows this is read before APPDATA is pointed anywhere else: the run sets it per child)
     try:
         seed_home = os.path.join(scratch, "seed")
         ud = os.path.join(seed_home, UD)
@@ -275,6 +315,10 @@ def main() -> int:
         need = [p for n in FILES for p in targets(ud, n)[:1]] if baked_dir(ud) else []
         if why or len(need) < len(FILES) or not all(os.path.isfile(p) for p in need):
             print("FILES seed: the game with whole files did not make them all: %s" % (why or "missing %s" % [n for n in FILES if not baked_dir(ud) or not targets(ud, n)]))
+            print("FILES: FAIL")
+            return 1
+        if sys.platform == "win32" and folder_state(real) != real_before:
+            print("FILES seed: something changed in the real user folder %s: the run is not in its scratch home" % "(hidden)")
             print("FILES: FAIL")
             return 1
         print("FILES seed: up in %.1f s, %d kept squares (%.0f s)" % (res["up"], len(targets(ud, "squares")), time.time() - t))
