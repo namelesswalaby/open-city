@@ -84710,6 +84710,24 @@ Host / guest in each cell; "-" where the guest did not measure. Shake is the cha
 
 **Backlog.** Q63 (28 places, held); the Windows sweep of the tools.
 
+## Iteration 998 (2026-12-23 17:40): the Windows sweep of the tools: no perl, timeout, sed, awk or /tmp left in Python or GDScript
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** Notes only: the Windows sweep of the tools. I searched every tracked Python, GDScript, PowerShell and shell file outside `.test/` (1,783 files) for shell-outs to perl, timeout, gtimeout, sed and awk, and for `/tmp` paths.
+
+**The list.**
+- **Python and GDScript: none left.** No `.py` or `.gd` file shells out to perl, timeout, gtimeout, sed or awk, and none writes to a `/tmp` path (the only `/tmp` strings are the sample text of the privacy scrubbers, `tools/watch_role.py:268` and `:270`, and the folder patterns in `core/bug_report.gd`, `tools/bug_reports.py`: data, not paths used). The two that did, `tools/script_docs.py` and `tools/mod_scripts.py`, were mended in Iterations 974 and 980 (`subprocess.run(timeout=)`). `tools/watch_finish_test.py:554` asks bash for `perl` on purpose: it tests `tools/watch.sh`. `tools/godot_running.py` has a Windows branch (PowerShell) already. `tools/check.py:101` and `tools/sweep.py:290` use `os.killpg` behind `hasattr`/their own guards.
+- **Shell and PowerShell files (Mac-only by design; not mended):** `tools/watch.sh` (perl `alarm` for a session's time limit at :217; `sed` and `awk` through :315 to :546), `tools/launcher_test.sh` (`gtimeout` at :132 and :162, `perl` for sleeps at :104, :164, :170, `sed` at :43), `launcher/OpenCity.command` (`sed` at :45 and :48, `awk` at :64), `tools/check_watch_note.ps1:69` (a `sed -i` inside a test's bash text), plus `tools/mo.sh`, `tools/sweep.sh`, `tools/claudia_wake.sh` and `tools/clear_generated.sh`, which use `/dev/null` and Unix tools. The watchers are off and the launcher's `.command` is the Mac's; none is a Windows job.
+- **Need a Windows run to prove (they call Unix-only programs with no Windows branch):** `tools/one_window.py` (`ps -axo`), `tools/postcards.py:64` (`ps`), `tools/make_claudia.py:108` (`ps`), `tools/make_story.py:353, :389` (`lsof`, `ps`), `tools/soak.py:315, :316` (`ps`, `lsof`), `tools/localmodel/gate.py:28` (`ps`). `tools/check_watch_claim.py`, `tools/check_watch_vera.py` and `tools/pool.py:799` call `bash tools/watch.sh` and need bash.
+- **Also:** `tools/land.gd`, `tools/lines.gd` and `tools/weathers.gd` try `python3` then `python`, which is right on Windows.
+
+**Verified.** The searches are greps over the tracked files (the lists above are what they printed). Nothing was changed, so no check was run.
+
+**Not verified.** That the seven "need a Windows run" tools fail on Windows: I did not run them there. A shell-out written another way (a name built from a variable) would not show in a grep.
+
+**Backlog.** The seven tools above, when a Windows run is free (each could use `tools/godot_running.py`'s PowerShell branch).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
