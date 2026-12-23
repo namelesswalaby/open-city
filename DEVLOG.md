@@ -82376,6 +82376,26 @@ In the checks, and whether each is stricter or looser:
 
 **Backlog**: the 28 other things `lanes` finds, field gates first. `tools/check_scatter.py` fails 1 of 27 (`fields_within`): it reads the map file, which this does not change.
 
+## Windows WNUM (2026-12-23 09:13): `check_ways.py` reads The Branches' squares as the game does: they lay no streets
+
+*Written by Claude, on the PC.*
+
+**Why.** Three of the five reds in `tools/check_ways.py` (Iteration 898 and 909: Branches' corners under the water, B2 along its sides, and its 36 street corners cut off from the roads) were the check's own fault, not the map's. `block_says` read a block scene's `more` as text and looked for `"roads": false` with one space. Ten of The Branches' scenes (`branches_w1` to `w4`, `e1` to `e4`, `north`, `south`, written by `tools/make_branches.py`) write it with no space, `"roads":false`. The game reads `more` as a dictionary (`core/block_scene.gd`), so in the game they lay no streets, and the flank squares round them say `"roads": false` too. The check counted the ten as making streets on every side, and then judged streets the game never builds.
+
+**Changed.** Only `tools/check_ways.py` and its `tools/sweep.json` line. `block_says` matches `"roads"` and `"ways_through"` with any spacing round the colon. A new made fault, `--break=more-spaced`, puts the old reading back; `ways_file` in the sweep names it. No map file, block or game script changed, so the version stays.
+
+**The check got stricter, not looser.** It now reads these blocks as the game does. A Branches square that did lay streets is still caught (below).
+
+**Verified.**
+- Before, on `origin/main`: 56 checks, 5 failed (the ring through `ferry_coldacre`; the `house_plot`'s corners near `north_south`; Branches' corners at -4 m; its 36 corners cut off; B2 along its sides).
+- After: 56 checks, 2 failed. The three Branches lines pass; the ring and `house_plot` lines fail as before.
+- `--break=more-spaced`: 5 failed, the same five as before.
+- A made fault in the block itself: `branches_w1.tscn` changed by hand to `"roads":true` (put back afterwards): "every street corner can be reached by road" FAILs on corners [62, -53], [62, -52], [63, -53], [63, -52], the four corners of that square.
+
+**Not verified.** Whether The Branches standing on corners at -4 m, below the water, is right in the game (a wall or a dry pit the map does not hold): with no streets, this check no longer looks there. `check_earth.py` and the game's own checks are where that would show. The sweep's whole `ways_file` line was not run through `tools/check.py`.
+
+**Backlog.** The two reds left in `check_ways.py`: the ring through the ferry square at (-22, -26), and the `house_plot` at (3, -6), whose east corners stand 66 and 69 m from `north_south`'s middle line (the rule is 120 m).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 03:07 when written, to the new manager chat. **The stop of 01:19 is lifted**: "listen im falling asleep again, id like you to finish the design document adn get everyone back to work if possible" (03:02). **Rule wording, two modes**: "I do not object" to "Sandbox mode is a toybox. No bull mode is as full a simulation as the game can provide." (his words of 2026-12-22 22:27: "sandbox is a sandbox mode and no bull is full simulation mechanics as the game can provide"). **The radio**: "radio stations are grouped by genre/style/mood"; "claude radio shouldnt even be on there anymore, it was supposed to be removed in favor for the remix tracks." **The sheriff**: "after the locals and before the state police". **Haddad's**: asked about "Main Street starting with Haddad's" in the order of 2026-12-22 19:39, "i dont know wht that is": Haddad's Lunch Counter is a shop an agent named, so it is not his decision and leaves the order.

@@ -778,7 +778,14 @@ def block_says(block):
                 return b.get("roads", True) is not False, b.get("ways_through", False) is True
             more = re.search(r"^more = (.*)$", text, re.M)
             more = more.group(1) if more else ""
-            return '"roads": false' not in more, '"ways_through": true' in more
+            # Godot writes `more` as it was set: The Branches' scenes (tools/make_branches.py) write it
+            # with no space after the colon, `"roads":false`, and the game reads that as a dictionary
+            # all the same. Matching the text with one space read those ten squares as making streets.
+            # --break=more-spaced puts the old reading back.
+            if "MORE-SPACED" in _breaks:
+                return '"roads": false' not in more, '"ways_through": true' in more
+            return (re.search(r'"roads"\s*:\s*false\b', more) is None,
+                    re.search(r'"ways_through"\s*:\s*true\b', more) is not None)
     return True, False
 
 says = {ch: block_says(ch) for ch in set(listed.values())}
