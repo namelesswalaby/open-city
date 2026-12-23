@@ -1,13 +1,18 @@
 """Puts the painted models into Oxgate's blocks, wherever a painter has finished one.
 
-    python tools/oxgate_painted.py               every block of Oxgate but Main Street's, then the lit windows, the counts and the checks
+    python tools/oxgate_painted.py               every block whose own maker dresses it here (OWN below), then the lit windows, the counts and the checks
     python tools/oxgate_painted.py NAME ...      only these blocks (oxgate_flats_lime_1)
     python tools/oxgate_painted.py --look        says what fits and what does not, and writes nothing
     python tools/oxgate_painted.py --break=lost | moved | twin | missing | nofar      spoils the result on purpose: the check must FAIL
 
-Run it again whenever painters finish more. The scripts that write these blocks (make_oxgate.py, _flats, _edge, _hospital, _crossroads)
-pass each scene through dress() before they save it, so running one of them again keeps the paintings. Main Street's blocks
-(oxgate_main_<number>) are make_oxgate_main.py's own and are only read here, so that a house does not match its neighbour there.
+Run it again whenever painters finish more. The scripts that write these blocks (make_oxgate.py, _edge, _hospital, _crossroads and others)
+pass each scene through dress() before they save it, so running one of them again keeps the paintings. A maker that does not is left alone:
+its blocks choose their own paintings (the streets, the highway, the college) or are plain until their piece lands (the river flats), and are
+only read here, so that a house does not match its neighbour there. Name such a block to dress it all the same. Main Street's blocks
+(oxgate_main_<number>) are make_oxgate_main.py's own, and the same holds for them.
+
+It writes everything or nothing: what the last step needs (numpy and Pillow, for tools/make_painted_json.py) is looked for before the first
+file is written, and if anything fails after that, every file is put back as it was. that is tools/all_or_nothing.py, and tools/check_all_or_nothing.py holds this script to it.
 
 A painted model takes a building's place, turn and all it says of itself. It is used only if (fits() below):
   - nothing of the old solid shape is gone, and what the painter added (furniture) lies within the old outline;
@@ -31,6 +36,9 @@ import struct
 import subprocess
 import sys
 import zlib
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import all_or_nothing  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BLOCKS = os.path.join(ROOT, "mods", "base", "blocks")
@@ -512,9 +520,28 @@ def dress(name, text):
     return swap(text, dict(plain, **picks))
 
 
+NEEDS = ("numpy", "PIL.Image")                             # what the last step, tools/make_painted_json.py, wants of this same Python
+MADE_BY = re.compile(r"[Ww]ritten by (tools/make_\w+\.py)")
+_dresses = {}
+
+
+def own(name):
+    """Whether a block's maker, which the scene itself names, passes it through dress(). One that does not chose its models itself."""
+    m = MADE_BY.search(read(name))
+    if not m:
+        return False
+    if m.group(1) not in _dresses:
+        f = os.path.join(ROOT, *m.group(1).split("/"))
+        _dresses[m.group(1)] = os.path.isfile(f) and bool(re.search(r"^[^#\n]*\boxgate_painted\.dress\(", open(f, encoding="utf-8").read(), re.M))
+    return _dresses[m.group(1)]
+
+
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
-    mine = sorted(n for n in town() if not mains(n))
+    mine = sorted(n for n in town() if not mains(n) and own(n))
+    if not BREAK and "--look" not in sys.argv and all_or_nothing.lacking(*NEEDS):      # (before the work, not after it)
+        print("OXGATE_PAINTED: FAIL, nothing written: this Python has no %s, which the lit windows need" % " and no ".join(all_or_nothing.lacking(*NEEDS)))
+        return 1
     names = args or mine
     kits = sorted({kit_of(b[1]) for n in mine for b in town()[n]})
     print("painted models of what stands in these %d blocks:" % len(mine))
@@ -548,14 +575,18 @@ def main():
     if BREAK or fails:
         print("OXGATE_PAINTED: %s%s" % ("FAIL, nothing written: " + "; ".join(fails[:6]) if fails else "PASS", " (broken on purpose: %s)" % BREAK if BREAK else ""))
         return 1 if fails else 0
-    for n in names:
-        if new[n] != old[n]:
-            open(path_of(n), "w", encoding="utf-8", newline="").write(new[n])
+    said = []
+
+    def lit():
+        r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "make_painted_json.py"), "--add"], capture_output=True, text=True)
+        said.append(r.stdout.strip() + r.stderr.strip())
+        return [] if r.returncode == 0 else ["the lit windows; every file put back"]
+    why = all_or_nothing.put({path_of(n): new[n] for n in names}, needs=NEEDS, then=lit, also=[os.path.join(ROOT, "mods", "base", "painted.json")])
     report(names, new)
-    lit = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "make_painted_json.py"), "--add"], capture_output=True, text=True)
-    print(lit.stdout.strip() + lit.stderr.strip())
-    print("OXGATE_PAINTED: %s" % ("PASS" if lit.returncode == 0 else "FAIL, the lit windows"))
-    return lit.returncode
+    print("\n".join(said))
+    changed = sum(new[n] != old[n] for n in names)
+    print("OXGATE_PAINTED: %s" % ("FAIL, " + "; ".join(why) if why else "PASS, %d blocks written, %d as they were" % (changed, len(names) - changed)))
+    return 1 if why else 0
 
 
 def check(old, new):

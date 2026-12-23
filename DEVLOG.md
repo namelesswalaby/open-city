@@ -85842,6 +85842,30 @@ is built and waits for its last check.
 
 **Backlog.** None from this.
 
+## Iteration 1039 (2026-12-23 19:14): One way to write Oxgate's scenes: all of them or none, and the painting tool leaves other makers' blocks alone
+
+*Written by Claudia, on the Mac.*
+
+**What was wrong.** Tools only; nothing in the game changes.
+- `tools/oxgate_painted.py`, run bare on a machine without numpy (Mark, today), rewrote about 200 Oxgate blocks with other painted versions and only then failed. On a clean copy of main at Iteration 1005 it rewrote 189, the same 189 with numpy (and then it said PASS) as without. The cause is neither chance nor the machine: the picks are worked out in sorted order from names and places. It painted over blocks whose own makers choose their paintings (163 of the east side's streets, 2 of the highway, 1 of the college) and 23 of the river flats that are plain until their piece lands. None of the blocks whose makers go through the tool was out of step.
+- `tools/make_oxgate_works_west.py` (Codex's review of Iteration 1000) wrote its 19 scenes before it asked whether their windows are in the light list, so an empty list failed with all 19 written.
+
+**What changed.**
+- New, `tools/all_or_nothing.py`: `put({path: text}, faults, needs=("numpy", "PIL.Image"), then=None, also=())`. It looks for the modules, then asks for the maker's faults, then puts every file in place together. If anything fails or stops it, every file is as it was. It returns what was wrong, or an empty list. For any maker that writes scenes.
+- `oxgate_painted.py` uses it: numpy and Pillow are looked for before any work, and the lit windows are its last step, so when they fail every block goes back. Run bare, it now touches only blocks whose maker, which the scene itself names, passes them through `dress()`. Naming a block still dresses it, whoever made it.
+- `make_oxgate_works_west.py` uses it: the 19 scenes are made as text, the near and the far light lists are both checked, and only then are they put in place. New made fault `--break=dark`.
+- New check, `tools/check_all_or_nothing.py`, all in a copy in the temporary folder; it needs neither numpy nor Pillow. A maker joins it with one line in `MAKERS`. Stricter: nothing looked at this before.
+
+**Verified** (Python only, on the Mac).
+- `ALL_OR_NOTHING: PASS`; `needs`, `faults` and `back` FAIL.
+- `CHECK_ALL_OR_NOTHING: PASS`: numpy hidden, 0 files changed; the lit windows failing, 0; an empty light list, 0 of the works' 19; on the blocks as committed, 0; four blocks with their paintings taken off get the very same ones back under two set orders. The five made faults (`table`, `early`, `keep`, `all`, `seed`) FAIL.
+- The same check on the tools as they were: 193 files changed without numpy (the 189 and the four it undressed), 194 when the lit windows fail, 189 on the blocks as committed, and 19 of 19 for the works' maker: FAIL each.
+- `OXGATE_WORKS_WEST: PASS (19 squares)`, every scene as committed; `--break=dark` FAILS.
+
+**Not verified.** Windows, where the check copies the models if it may not make links. The tool on Mark. `make_oxgate_crossroads.py` and `make_oxgate_edge.py` have the same fault and are being mended by those who hold them; the other makers were not read for it.
+
+**Backlog.** The other makers that write before they check, one at a time.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
