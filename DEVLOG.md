@@ -84351,6 +84351,22 @@ The second piece of 687b-2, after Windows 630's plain fall. It was built on anot
 
 **Backlog.** The earthworks reds on main are not mended here.
 
+## Iteration 986 (2026-12-23 17:11): Oxgate's smaller arm of water opens off the lake: its first 161 m are dug (S1, card R04)
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.893
+
+**What a player sees.** On the lake's north shore, at (-2100, 8150), the bank opens into a new inlet some 45 m wide. A boat turns in off the lake and goes up it to its far end by (-2085, 7990), where a grass bank closes it for now. The banks slope like the lake's, so you can swim ashore and walk up anywhere.
+
+**What changed.** `tools/make_oxgate_arm.py` digs the arm from the ring's own line (`docs/cards/data/oxgate_ring.json`), a piece at a time from the lake up. This is the first of S1's three landings; the walled stretch and the first bend follow. No road is cut and no block stands near it. It checks the map as stored; `tools/oxgate_arm.gd` (`-- --host --oxarm --map=base:region`) plays it.
+
+**Verified.** `OXGATE_ARM: PASS`: the water's edges within 2.8 m of the ring's, 2.56 m of water at the shallowest from the lake's bed to the end, no bank over 20.4 degrees (27.5 allowed), 450 m of land to today's river above the mouth, 426 Oxgate squares unmoved, the nearest 1.2 km off. Its nine made faults all fail. In the game, `OXGATE_ARM_GAME: PASS` in 94 s, on the map with the gorge in it: a motorboat up to 55 m from the end and back, never aground; swimmers out at 4 places of 4; a walk up the steepest bank; the corner map paints it. Its two made faults fail there: a bar of land across the mouth (A1, A5: the boat goes aground on it, and A9), and banks cut over 20 m (A9: 53 degrees). Shared checks, before and after: `check_ways.py` 1 failing line and 1, the same (corners by a motorway, far from here); `check_earth.py` the same 3 reds and the arm's ten new lines all pass; `check_section.py oxgate --quick` and `plan_oxgate_town.py` pass both times. Load check: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0.
+
+**Not verified.** Windows, a window and a guest. How it looks: pictures wanted from a boat on the lake at (-1990, 8290) looking north-west into the mouth, and from the bank at (-2160, 8060). From far off the arm does not show: the far country is drawn from the squares' corners, and none is lowered, because that would move dry land (E).
+
+**Backlog.** S1's walls, S1's first bend, then S2 to S8 (cards R05 to R11).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
