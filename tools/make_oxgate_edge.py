@@ -53,13 +53,16 @@ than it. Every model is levelled on its own pad.
 
     python tools/make_oxgate_edge.py            writes the scenes, checks them, prints OXGATE_EDGE: PASS or FAIL
 """
+import ast
 import json
 import math
 import os
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import night_glass_tscn                                     # noqa: E402  (a model's glass lit at night)
 import oxgate_painted                                       # noqa: E402  (the painted buildings: every scene goes through it)
 OUT = os.path.join(HERE, "..", "mods", "base", "blocks")
 CELL = 100.0
@@ -305,6 +308,8 @@ def write(key):
     for pname, x, z, w, d, colour in S["paint"]:
         out += ['[node name="%s" type="Node3D" parent="Paint"]' % pname, 'transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, %s, 0, %s)' % (x, z),
                 'script = ExtResource("paint")', 'size = Vector2(%s, %s)' % (w, d), 'color = %s' % colour, '']
+    if any(lights(MODELS[m[1]][0]) and m[1] not in CLUTTER for m in S["models"]):
+        out.insert(out.index('[node name="%s" type="Node3D"]' % nm) - 1, night_glass_tscn.EXT)
     if S["models"]:
         out += ['[node name="Buildings" type="Node3D" parent="."]', '']
     for label, model, x, z, deg in S["models"]:
@@ -315,8 +320,42 @@ def write(key):
                 'metadata/pad = "%s"' % label.lower(), 'metadata/height = %s' % S.get("far", {}).get(label, (MODELS[model][3],))[0], 'metadata/walk_in = true'])
         out += ['metadata/far_color = "%s"' % S["far"][label][1]] if label in S.get("far", {}) else []
         out += ['']
+        if lights(MODELS[model][0]) and model not in CLUTTER:   # its glass lit at night; a painted model's own window list does it
+            night_glass_tscn.child(lambda line: out.extend(line.split("\n")), "Buildings/" + label)      # instead (dress drops this)
     open(os.path.join(OUT, nm + ".tscn"), "w", encoding="utf-8", newline="\n").write(oxgate_painted.dress(nm, "\n".join(out)))
     return nm
+
+
+ART = os.path.join(HERE, "..", "art", "data")
+PAINTED = os.path.join(HERE, "..", "mods", "base", "painted.json")
+# The kinds with nobody in them at night (a shed, a garage, a house still a frame): tools/make_painted_json.py's DARK, read from there.
+DARK = ast.literal_eval(re.search(r"^DARK = (\(.*?\))", open(os.path.join(HERE, "make_painted_json.py"), encoding="utf-8").read(), re.M | re.S).group(1))
+
+
+def roles(g):
+    f = os.path.join(ART, g + ".json")
+    return json.load(open(f, encoding="utf-8"))["roles"] if os.path.exists(f) else []
+
+
+def lights(g):
+    """A model with window glass (its "glass" part, art/data/<model>.json) that somebody is in at night."""
+    return "glass" in roles(g) and not any(k in g for k in DARK)
+
+
+def unlit(nm):
+    """The buildings of a written scene with glass that light no window at night: no window list for a painted model in
+    mods/base/painted.json ("lit"), and no NightGlass (core/blocks/night_glass.gd) on a part its model has. A kind in DARK
+    and a model with no glass are not counted."""
+    text = open(os.path.join(OUT, nm + ".tscn"), encoding="utf-8").read()
+    lit = json.load(open(PAINTED, encoding="utf-8"))["models"]
+    out = []
+    for path, g, _, _ in oxgate_painted.buildings(text):
+        if not path.startswith("Buildings/") or lit.get(g, {}).get("lit", {}).get("windows") or not lights(g):
+            continue
+        mine = [q for q in re.split(r"\n(?=\[)", text) if 'parent="%s"' % path in q and 'ExtResource("night_glass")' in q]
+        if not any((re.search(r'^role = "([^"]+)"', q, re.M) or [None, "glass"])[1] in roles(g) for q in mine):
+            out.append("%s (%s)" % (path, g))
+    return out
 
 
 def cells():
@@ -344,11 +383,12 @@ def check():
         off_yard = [n for n, b in boxes if n in held and yards and not any(y[0] <= b[0] and y[1] <= b[1] and b[2] <= y[2] and b[3] <= y[3] for y in yards)]
         in_trees = [n for n, b in boxes for t in S["trees"] if hit(b, t["area"])
                     and not any(len(c) == 4 and c[0] <= b[0] and c[1] <= b[1] and b[2] <= c[2] and b[3] <= c[3] for c in t["clear"])]
-        good = not outside and not over and not off_yard and not in_trees and len(S["paint"]) <= 40
         write(key)
-        print("  %s %s: %d models, %d painted, %d trees tried; outside or on the highway's side %s, overlapping %s, off its yard %s, in its trees %s"
+        dark = unlit(name_of(key))
+        good = not outside and not over and not off_yard and not in_trees and len(S["paint"]) <= 40 and not dark
+        print("  %s %s: %d models, %d painted, %d trees tried; outside or on the highway's side %s, overlapping %s, off its yard %s, in its trees %s; glass and no window lit at night %s"
               % (name_of(key), S["at"], len(boxes), len(S["paint"]), sum(t["count"] for t in S["trees"]),
-                 outside or "none", over or "none", off_yard or "none", in_trees or "none"))
+                 outside or "none", over or "none", off_yard or "none", in_trees or "none", ", ".join(dark) or "none"))
         ok = ok and good
     # ragged: along each side of town some squares are built and some are left: never one unbroken row of buildings
     built_at = {S["at"] for S in EDGE.values() if any(m[1] not in CLUTTER for m in S["models"])}
