@@ -84313,6 +84313,18 @@ The second piece of 687b-2, after Windows 630's plain fall. It was built on anot
 
 **Backlog.** The next tidy items: the duplicate Q28 card, README line 19, the card for the street things.
 
+## Iteration 983 (2026-12-23 17:10): the big river's one job has one card: Q28 is folded into R01
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** `docs/cards/` held one job under two cards: Q28 (the big river north of the park, first piece) and R01, which says in its own text it is "the same job as Q28". NOW.md points at R01. Q28 is deleted; R01 keeps the job, and the two cards that named Q28 (Q37's start line, Q59's "Then") now name R01. Notes only.
+
+**Verified.** `python3 tools/queue_lint.py`: `QUEUE_LINT: PASS` before and after (the same two WARN lines, "nothing a builder may take for slot(s) 1 to 6", before and after). No other file in the repository names Q28.
+
+**Not verified.** Nothing else read Q28 by name; the DEVLOG's older mentions are history and are left.
+
+**Backlog.** README line 19; the card for the street things.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

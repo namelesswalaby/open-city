@@ -27,4 +27,4 @@
 - **After the landing, not before it:** 1920x1080 pictures from the Windows PC, the game alone: the piece from above, the shore near x -9500 looking south, the west edge from a boat looking west, one in rain.
 
 **If a choice comes up:** at the west edge the water runs on past the edge. If something there stops that (nobody has looked), end it in a planted slope and report it (E). Anything else: tell Emmett in one line, take the cheap way, mark it (E), go on.
-**Then:** Q28, the big river north of the park, if the gorge is on main and nobody has it.
+**Then:** R01, the big river north of the park, if the gorge is on main and nobody has it.
