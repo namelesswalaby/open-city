@@ -72,6 +72,8 @@ STEEPEST = math.tan(math.radians(27.5))         # no bank steeper (the brief: ab
 SEAM = -3400.0                                  # piece 1's west end, where piece 2 joins it (the water is open there)
 WEST = -4900.0                                  # piece 2's west end: the water is closed there by a slope
 EDGE_Z = 10450.0                                # the map's last row of corners
+COVE_TIP = WEST - 70.0                          # (E) piece 2's west end is a cove, a quarter ellipse: its tip, off the map's south edge, is this far west of WEST, so at the edge the line is 7 m inside WEST and the boat keeps its 55 m
+COVE_RX = 250.0                                 # (E) the quarter ellipse's width: the shore bends south from x TIP + RX, to the tip
 PAST_EDGE = 180.0                               # the line runs this far past it: the last corners' ground, and the face
 RIVER = "main"                                  # today's river
 RIVER_REACH = 75.0                              # tools/make_region.py: corners this near a river's middle are its bed
@@ -153,7 +155,7 @@ def shore2():
     """The shore of piece 2, (-4900, 10095) to the seam, the plan's curve and a wandering of its own (nothing at its two
     ends, so it meets piece 1's shore at the seam without a kink): [x, z] every STEP metres or so, the seam's place not in it."""
     plan = PLAN_W + [PLAN[0], PLAN[1], PLAN[2]]
-    pts = [p for p in smooth(plan, STEP) if WEST - 0.01 <= p[0] < SEAM - 0.01] + [tuple(PLAN[1])]
+    pts = [p for p in smooth(plan, STEP) if COVE_TIP + COVE_RX - 0.01 <= p[0] < SEAM - 0.01] + [tuple(PLAN[1])]
     ss = [0.0]
     for a, b in zip(pts, pts[1:]):
         ss.append(ss[-1] + math.dist(a, b))
@@ -178,9 +180,25 @@ def shore():
         for p in half[::-1]:
             t = (p[0] - mx) * ux + (p[1] - mz) * uz
             twin.append((p[0] - 2 * t * ux, p[1] - 2 * t * uz))
-        pts = [p for p in smooth([PLAN_W[0]] + half + twin, STEP) if p[0] >= WEST - 0.01]
+        pts = [p for p in smooth([PLAN_W[0]] + half + twin, STEP) if p[0] >= COVE_TIP + COVE_RX - 0.01]
         return [[round(p[0], 1), round(p[1], 1)] for p in pts]
     return shore2() + shore1()
+
+
+def cove(first):
+    """(E) The west end: not a ruled line but the shore bent south, a quarter ellipse from the shore's first place `first` (heading
+    west there, as the shore does) to its tip at (COVE_TIP, the line's south end), with a gentle irregularity of its own (none
+    at its ends). South to north, the shore's first place not in it."""
+    z0 = first[1]
+    ry = EDGE_Z + PAST_EDGE - z0
+    out = []
+    n = 36
+    for k in range(n, 0, -1):
+        u = (math.pi / 2) * k / n
+        w = 1.0 + 0.05 * math.sin(4 * u) + 0.03 * math.sin(10 * u + 0.6) * math.sin(2 * u)
+        out.append([round(first[0] - COVE_RX * w * math.sin(u), 1), round(z0 + ry * (1 - math.cos(u)), 1)])
+    out[0] = [COVE_TIP, EDGE_Z + PAST_EDGE]
+    return out
 
 
 def draw_line(sh):
@@ -226,7 +244,7 @@ def water_line(run):
     north = sh[-1][1]
     zs = [north] + [p[1] for p in run if north + 1.0 < p[1] < EDGE_Z - 1.0] + [EDGE_Z, EDGE_Z + PAST_EDGE]
     line += [[round(middle(z, run) + PAST_MIDDLE, 1), round(z, 1)] for z in zs]
-    line.append([WEST, EDGE_Z + PAST_EDGE])
+    line += cove(line[0])
     return line, n_shore
 
 
@@ -509,7 +527,7 @@ def check():
     except Exception as err:                                                      # (the plan is a drawing's tool: say so, and fail)
         plan, homes, places, said = [], [], {}, "tools/plan_oxgate_town.py would not load: %s" % err
     xs, zs = [p[0] for p in line.line], [p[1] for p in line.line]
-    ok("the shore is the plan's, the bounds the piece's", plan == [tuple(p) for p in PLAN_W + PLAN] and min(xs) >= WEST - 0.01 and min(zs) >= PLAN[-1][1] - 0.01 and len(places) == 2,
+    ok("the shore is the plan's, the bounds the piece's", plan == [tuple(p) for p in PLAN_W + PLAN] and min(xs) >= COVE_TIP - 0.01 and min(zs) >= PLAN[-1][1] - 0.01 and len(places) == 2,
        "%s; the line runs x %.0f to %.0f, z %.0f to %.0f" % (said, min(xs), max(xs), min(zs), max(zs)))
     # 2. the town stays dry: no corner of an Oxgate square, the fairgrounds, Shore Park or the river homes is one this tool
     #    lowers, is under the water, or has ground the earthwork moves
@@ -549,11 +567,10 @@ def check():
     # 4. no reef: every corner of the piece 202 m or more inside the shore and the west end (the face, and a square's
     #    diagonal) is under the water, to the river's middle and past it; and the ground itself, every 25 m, is at the bed
     #    wherever it is past the face
-    shore_side = shore_pts + [(WEST, EDGE_Z + PAST_EDGE)]
-    west_end = [(WEST, EDGE_Z + PAST_EDGE), shore_pts[0]]
+    west_end = [tuple(p) for p in cove(shore_pts[0])] + [tuple(shore_pts[0])]            # (E) the cove, south to north
 
     def from_shore(p):
-        return min(min(E.seg_dist(p, a, b) for a, b in zip(shore_pts, shore_pts[1:])), E.seg_dist(p, west_end[0], west_end[1]))
+        return min(min(E.seg_dist(p, a, b) for a, b in zip(shore_pts, shore_pts[1:])), min(E.seg_dist(p, a, b) for a, b in zip(west_end, west_end[1:])))
     piece = [k for k in stored if line.inside(((k[0] - 0.5) * CELL, (k[1] - 0.5) * CELL)) and from_shore(((k[0] - 0.5) * CELL, (k[1] - 0.5) * CELL)) >= 142.0 + FACE]
     reef = sorted(k for k in piece if k[1] < 104 and got_h[k] >= 0.0)
     high, n_ground = [], 0
@@ -591,8 +608,16 @@ def check():
             seam_n += 1
             seam_low, seam_high = min(seam_low, y), max(seam_high, y)
         z += 10.0
-    west_edge = [made((WEST, z)) for z in range(int(shore_pts[0][1]) + 120, int(EDGE_Z) + 1, 10)]
-    west_in = [made((WEST + face + 1.0, z)) for z in range(int(shore_pts[0][1]) + 120, int(EDGE_Z) + 1, 10)]
+    west_edge, west_in = [], []                    # (E) the cove's line itself (the land at it), and the place one face in along the normal (the bed)
+    for a, b in zip(west_end, west_end[1:]):
+        if not (shore_pts[0][1] + 120.0 <= a[1] <= EDGE_Z):
+            continue
+        L = math.dist(a, b)
+        nx, nz = -(b[1] - a[1]) / L, (b[0] - a[0]) / L
+        if not line.inside((a[0] + nx * 3.0, a[1] + nz * 3.0)):
+            nx, nz = -nx, -nz
+        west_edge.append(made(a))
+        west_in.append(made((a[0] + nx * (face + 1.0), a[1] + nz * (face + 1.0))))
     ok("the seam is open water; the west end is a bank", not seam_up and len(seam_ks) >= 6 and seam_high <= bed + 0.05 and seam_high < 0.0 and max(west_in) <= bed + 0.05 and min(west_edge) > 0.0,
        "x -3400 +- 120 m, ground z %.0f to %.0f: %d corners 208 m or more off the shore, none up (the highest %.1f m); %d places of ground, every 10 m, between %.2f and %.2f m; the west end x %.0f: the land %.1f to %.1f m at its edge, the bed %.2f m at the foot of its face" % (
            seam_z0, EDGE_Z, len(seam_ks), max(got_h[k] for k in seam_ks), seam_n, seam_low, seam_high, WEST, min(west_edge), max(west_edge), max(west_in))
@@ -600,7 +625,7 @@ def check():
            len(seam_up), len(seam_ks), seam_up[0][0] if seam_up else 0, seam_up[0][1] if seam_up else 0, got_h[seam_up[0]] if seam_up else 0.0, seam_high, min(west_edge), max(west_in)))
     # 6. the main river's east bank is as it was: the line's east edge is in ground that was already wet, and no ground east
     #    of the river's middle that stands over the water moves
-    edge_pts = [p for p in line.line[n_shore:] if p[1] <= EDGE_Z - CELL and p[0] > WEST + 1.0]
+    edge_pts = [p for p in line.line[n_shore:] if p[1] <= EDGE_Z - CELL and p[0] > SEAM]
     edge_high = max(land.at(p) for p in edge_pts)
     moved = 0
     for z in range(int(PLAN[-1][1]) - 100, int(EDGE_Z) - 99, 20):
@@ -614,7 +639,7 @@ def check():
     # 7. a bank a person walks out over: across the face, every 10 m of the shore, the draw and the west end, metre by metre
     steep, where = 0.0, None
     steep2, where2 = 0.0, None
-    ss = E.along([(WEST, EDGE_Z - 150.0)] + shore_pts, 10.0)             # (up the west end, then the shore west to east)
+    ss = E.along([p for p in west_end[:-1] if p[1] <= EDGE_Z - 150.0] + shore_pts, 10.0)             # (up the cove, then the shore west to east)
     for a, b in zip(ss, ss[1:]):
         L = math.dist(a, b)
         if L < 0.5:
