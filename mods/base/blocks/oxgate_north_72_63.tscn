@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+
+[node name="oxgate_north_72_63" type="Node3D"]
+script = ExtResource("block")
+title = "The north side, Oxgate"
+ground_color = Color(0.36, 0.42, 0.27, 1)
+more = {"roads": false, "pavement_ring": false, "paint_reach": 50, "lamps": [], "scatter": [{"models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [7.0, 11.0], "kind": "tree", "count": 11, "area": [-46, -46, 46, 39], "gap": 9.0, "seed": 7263, "clear": [[-51.0, -11.0, -31.0, -7.0], [-35.0, -51.0, -31.0, -9.0], [-60, -60, -46.0, -26.0]]}], "paths": {"pavement": [[-48.0, 0, -9.0], [-33.0, 0, -9.0], [-33.0, 0, -48.0], [-33.0, 0, -9.0]]}}
+metadata/_about = "A square of Oxgate's north side (docs/towns/oxgate_town.md). Written by tools/make_oxgate_north.py: do not edit by hand."
+metadata/ways_out = []
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="ParkPath1" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -41.0, 0, -9.0)
+script = ExtResource("paint")
+size = Vector2(18.0, 2.0)
+color = Color(0.72, 0.7, 0.66, 1)
+
+[node name="ParkPath2" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -33.0, 0, -30.0)
+script = ExtResource("paint")
+size = Vector2(2.0, 40.0)
+color = Color(0.72, 0.7, 0.66, 1)
+
+[node name="Buildings" type="Node3D" parent="."]

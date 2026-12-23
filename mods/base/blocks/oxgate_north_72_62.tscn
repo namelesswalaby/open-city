@@ -1,0 +1,72 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_park_shelter_painted.glb" id="kit_park_shelter_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_picnic_table_painted.glb" id="oxgate_picnic_table_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_playground_painted.glb" id="oxgate_playground_painted"]
+
+[node name="oxgate_north_72_62" type="Node3D"]
+script = ExtResource("block")
+title = "The north side, Oxgate"
+ground_color = Color(0.36, 0.42, 0.27, 1)
+more = {"roads": false, "pavement_ring": false, "paint_reach": 50, "lamps": [], "scatter": [{"models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [7.0, 11.0], "kind": "tree", "count": 11, "area": [-46, -46, 46, 46], "gap": 9.0, "seed": 7262, "clear": [[-51.0, 2.9, -45.0, 5.1], [-24.0, 18.0, -8.0, 30.0], [-35.0, 39.0, -31.0, 51.0], [-35.0, 37.0, 51.0, 41.0], [8.0, 11.6, 12.0, 39.0], [-18.0, 28.0, -14.0, 39.0], [-60, -2.0, -46.0, 60], [1.2, 1.1, 18.8, 14.9], [-23.9, 18.3, -8.2, 29.9], [-10.7, 27.9, -3.2, 35.1], [20.0, 10.2, 27.0, 17.7]]}], "paths": {"pavement": [[-33.0, 0, 48.0], [-33.0, 0, 39.0], [48.0, 0, 39.0], [-33.0, 0, 39.0]]}}
+metadata/_about = "A square of Oxgate's north side (docs/towns/oxgate_town.md). Written by tools/make_oxgate_north.py: do not edit by hand."
+metadata/ways_out = []
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="FoulLine1" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48.0, 0, 3.97)
+script = ExtResource("paint")
+size = Vector2(4.0, 0.15)
+color = Color(0.72, 0.7, 0.66, 1)
+
+[node name="PlaySand" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.0, 0, 24.0)
+script = ExtResource("paint")
+size = Vector2(14.0, 10.0)
+color = Color(0.76, 0.69, 0.52, 1)
+
+[node name="ParkPath2" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -33.0, 0, 45.0)
+script = ExtResource("paint")
+size = Vector2(2.0, 10.0)
+color = Color(0.72, 0.7, 0.66, 1)
+
+[node name="ParkPath3" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.0, 0, 39.0)
+script = ExtResource("paint")
+size = Vector2(84.0, 2.0)
+color = Color(0.72, 0.7, 0.66, 1)
+
+[node name="ParkPath4" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.0, 0, 25.3)
+script = ExtResource("paint")
+size = Vector2(2.0, 25.4)
+color = Color(0.72, 0.7, 0.66, 1)
+
+[node name="ParkPath5" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.0, 0, 33.5)
+script = ExtResource("paint")
+size = Vector2(2.0, 9.0)
+color = Color(0.72, 0.7, 0.66, 1)
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Shelter" parent="Buildings" instance=ExtResource("kit_park_shelter_painted")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, 0.0, 0, 1.0, 10.0, 0, 8.0)
+metadata/pad = false
+
+[node name="Playground" parent="Buildings" instance=ExtResource("oxgate_playground_painted")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, 0.0, 0, 1.0, -16.0, 0, 24.0)
+metadata/pad = false
+
+[node name="TableA" parent="Buildings" instance=ExtResource("oxgate_picnic_table_painted")]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, -7.0, 0, 31.5)
+metadata/pad = false
+
+[node name="TableB" parent="Buildings" instance=ExtResource("oxgate_picnic_table_painted")]
+transform = Transform3D(0.25882, 0, 0.96593, 0, 1, 0, -0.96593, 0, 0.25882, 23.5, 0, 14.0)
+metadata/pad = false

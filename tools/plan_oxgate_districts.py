@@ -6,7 +6,11 @@ in the game reads it. x is east, z is south, metres.
 
     python tools/plan_oxgate_districts.py            the checks (PLAN_DISTRICTS: PASS or FAIL)
     python tools/plan_oxgate_districts.py --draw     and art/map/oxgate_district_*.png
-    --break=overlap | island | thin | even | houses | parking | gate | train | walk     made faults, each must FAIL
+    --break=overlap | island | thin | even | houses | parking | gate | train | walk | built     made faults, each must FAIL
+
+A district's sites may stand on the squares that district's own builder has put in the game from these lots (the north side's,
+tools/make_oxgate_north.py, as base:oxgate_north_*): that is the site built, not a site on something else. Any other built square is
+still a fault (--break=built puts a north site on one of the Main's).
 """
 import math
 import os
@@ -153,6 +157,8 @@ if BREAK == "gate":                         # the way in to the fairgrounds' fie
     DRIVES = [q for q in DRIVES if q[0] != "Truck stop"]
 if BREAK == "overlap":
     SITES.append(("north", "A shed on the bar", "nobody", "", [(WORKS, 1, (-7875, 6765, -7855, 6780))], [(-7900, 6765, -7890, 6780)], 1))
+if BREAK == "built":                        # a north site on a square another district has built
+    SITES.append(("north", "A shed on Main", "nobody", "", [(WORKS, 1, (-7110, 8190, -7090, 8205))], [], 1))
 
 # ---- the homes --------------------------------------------------------------------------------------------------------
 # kind: homes in it, lot width, lot depth, building width, depth, storeys
@@ -274,7 +280,7 @@ def layout():
     sites = Taken()
     for d, n, _, _, bs, ps, _ in SITES:
         for q in [rect(*b[2]) for b in bs] + [rect(*p) for p in ps]:
-            h = sites.hit(q) or next((w for k in t.keys(q) for s, w in t.at.get(k, ()) if not w.startswith("place") and meet(q, s)), None)
+            h = sites.hit(q) or next((w for k in t.keys(q) for s, w in t.at.get(k, ()) if not w.startswith(("place", "built base:oxgate_%s_" % d)) and meet(q, s)), None)
             if h and not (n == "Fairgrounds" and h == "row_6_1"):
                 faults.append("%s on %s" % (n, h))
             sites.add(q, n)

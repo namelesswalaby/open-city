@@ -1,0 +1,35 @@
+{
+  "bytes": 125988,
+  "triangles_drawn": 668,
+  "surfaces_drawn": 1,
+  "triangles_solid": 732,
+  "vertices_drawn": 1336,
+  "images": [
+    {
+      "size": [
+        512,
+        256
+      ],
+      "png_bytes": 26723,
+      "video_memory_rgba8_kb": 683,
+      "video_memory_bc1_kb": 85
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_ballfield_bleachers_painted",
+  "file": "mods/base/models/oxgate_ballfield_bleachers_painted.glb",
+  "blender": "5.3.0",
+  "notes": "The painted municipal ballfield five-tier small bleachers: extruded aluminum seat rows and footboards on galvanized A-frame stringers, off-center west stair aisle with yellow safety nosings and green handrail, front-east accessible companion bay, open safety guardrail cage with blank booster banner, Row 3 stadium cushion and east green trash barrel. One role, `painted`, in its own colors. Same solid shape as oxgate_ballfield_bleachers."
+}

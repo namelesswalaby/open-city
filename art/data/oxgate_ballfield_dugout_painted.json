@@ -1,0 +1,35 @@
+{
+  "bytes": 121780,
+  "triangles_drawn": 490,
+  "surfaces_drawn": 2,
+  "triangles_solid": 528,
+  "vertices_drawn": 980,
+  "images": [
+    {
+      "size": [
+        512,
+        512
+      ],
+      "png_bytes": 47913,
+      "video_memory_rgba8_kb": 1365,
+      "video_memory_bc1_kb": 171
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_ballfield_dugout_painted",
+  "file": "mods/base/models/oxgate_ballfield_dugout_painted.glb",
+  "blender": "5.3.0",
+  "notes": "The painted municipal ballfield players' dugout and gear closet: painted buff concrete-block shelter with corrugated green steel roof, yellow foul-ball pad, blank team sign, open chain-link guard rail, cedar bench, cubby shelf, bat rack, lineup board and orange water cooler, joined to a green east gear closet. One role, `painted`, in its own colors. The closet room and interior gear are in `inside`. Same solid shape as oxgate_ballfield_dugout."
+}

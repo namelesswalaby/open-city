@@ -1,0 +1,85 @@
+{
+  "model": "oxgate_second_corner_bar",
+  "file": "mods/base/models/oxgate_second_corner_bar.glb",
+  "bytes": 300836,
+  "blender": "5.3.0",
+  "built": "2026-12-22",
+  "build_seconds": 0.1,
+  "triangles": 5328,
+  "size_m": [
+    14.681,
+    16.5,
+    10.7
+  ],
+  "roles": [
+    "brass",
+    "chrome",
+    "concrete",
+    "door",
+    "felt",
+    "floor",
+    "glass",
+    "glass_amber",
+    "iron",
+    "lamp",
+    "paint",
+    "plaster",
+    "roof",
+    "sign_panel",
+    "stone",
+    "tile",
+    "trim",
+    "vinyl",
+    "wood"
+  ],
+  "notes": "Oxgate north side, the second corner: the bar. Two storeys of cream-painted brick on green glazed tile, 13 x 12 m, parapet 7.7 m, its -X/+Z corner rounded (radius 3.6 m, six pieces) with the bar's step-free 1.8 m doorway in the middle of the curve under a curved canopy with lamps. Amber upper lights, a blade sign near the corner, a stepped parapet over the curve. Inside: a 7 m counter along the east wall with stools and a back bar, two booths, a pool table, a jukebox. The flat over has its own 1.2 m door on the side street and a stair a player can climb (steps drawn, solid as a 35-degree ramp). Keg hatch, bins and the back door behind. Blank sign boards (sign_panel).",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_second_corner_bar",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 3928,
+      "roles": [
+        "floor",
+        "concrete",
+        "tile",
+        "glass",
+        "paint",
+        "glass_amber",
+        "stone",
+        "door",
+        "roof",
+        "trim",
+        "lamp",
+        "sign_panel",
+        "iron",
+        "plaster",
+        "chrome",
+        "wood",
+        "brass",
+        "vinyl",
+        "felt"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1400,
+      "roles": [
+        "paint"
+      ]
+    }
+  ]
+}
