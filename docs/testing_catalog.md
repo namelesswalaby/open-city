@@ -590,4 +590,5 @@ Landed after that list (item 825, run 2), one line each:
 - `tools/clear_generated.sh`: clears Godot's untracked `.uid` and `.import` files that would stop a slot's rebase; sweep check `cleargen`.
 - `tools/cops_panic.gd`: cops can panic when a partner is maimed in front of them; sweep check `cops_panic` (`--copspanic`).
 - `tools/regard.gd`: a passer-by within a few metres turns the head to the player and holds it by nerve; sweep check `regard` (`--regard`).
+- `tools/first_draw.gd`: the card before play stands while the workers' queue is behind (as when the graphics driver builds its programs) and goes when it has caught up; sweep check `first_draw` (`--firstdraw`).
 - `tools/spawn_spot.gd`: a spawned aircraft or long vehicle lands clear of walls and of the player; sweep check `spawn_spot` (`--spawn-spot`).

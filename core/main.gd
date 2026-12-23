@@ -56,6 +56,7 @@ const Ui := preload("res://core/ui.gd")
 const MenuTheme := preload("res://core/menu_theme.gd")
 const HelpView := preload("res://core/help_view.gd")
 const HowTo := preload("res://core/howto.gd")
+const FirstDraw := preload("res://core/first_draw.gd")
 const Haze := preload("res://core/haze.gd")
 const Buoyancy := preload("res://core/buoyancy.gd")
 
@@ -1699,6 +1700,10 @@ func _ready() -> void:
 			come_back.name = "ComeBack"          # (the same path on both machines: the guest reports to it)
 			add_child(come_back)
 			come_back.run(self)
+		elif arg == "--firstdraw":       # check: the card before play stands while the workers' queue is behind (tools/first_draw.gd), then quit
+			var card_tool: Node = load("res://tools/first_draw.gd").new()
+			card_tool.setup(self)
+			add_child(card_tool)
 		elif arg == "--spawn-spot":      # check: a spawned aircraft or long vehicle lands clear or is refused (tools/spawn_spot.gd; item 716), then quit
 			var spot_tool: Node = load("res://tools/spawn_spot.gd").new()
 			add_child(spot_tool)
@@ -2348,6 +2353,8 @@ func _enter_game() -> void:
 	start_menu.hide()
 	hud.show()
 	_set_ui_open(false)
+	if DisplayServer.get_name() != "headless" and plays_only():
+		first_draw.begin()       # a player waits behind a card until the city can be drawn without freezing (a tool or a test does not)
 
 
 # --- spawning ---
@@ -3027,6 +3034,10 @@ func _build_ui() -> void:
 		howto = HowTo.new()          # the how-to-play card, on a layer of its own (over the title too)
 		add_child(howto)
 		howto.setup(self)
+	if first_draw == null:
+		first_draw = FirstDraw.new()     # the card before play, while the graphics driver is busy
+		add_child(first_draw)
+		first_draw.setup(self)
 	Ui.hush(frame)
 
 	# Spawn menu
@@ -5987,6 +5998,7 @@ var watchdog: Node                  # core/watchdog.gd: stalls and the last line
 var help: HelpView                     # every control at once: F1 (core/help_view.gd)
 var hints: Hints                       # core/hints.gd: one control at a time, when it first matters
 var howto: HowTo                       # core/howto.gd: the essentials on one card, at a first spawn and from the menus
+var first_draw: FirstDraw             # core/first_draw.gd: the card before play, while the graphics driver is busy
 var _rule_controls: Dictionary = {}
 var rules_help: Label                  # under the rules: what the one pointed at does
 const RULES_HELP_IDLE := "Point at a rule, or move to it with the pad, to read what it does."
