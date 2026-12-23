@@ -85513,6 +85513,27 @@ is built and waits for its last check.
 
 **Backlog.** The landing check's own choice of places.
 
+## Iteration 1021 (2026-12-23 18:55): the roadside diner's roof hood and machine are solid
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.920
+
+**What a player sees.** The long steel hood and the machine on the diner's roof hold you, and so does the chrome edge of the roof. Before, you walked through all three.
+
+**What changed.**
+- `art/kit_roadside_diner.py`: those pieces were drawn without a solid. The painted copies borrow this solid. 1356 solid triangles, before 1284, in all three. Drawn: the same (1992 plain, 634 painted). The far versions are the same files, 40 triangles.
+
+**Verified.**
+- `check_roof_solids.py`: none of 648 places off, before 30%.
+- `helland`, whole map: before any of these roofs were mended it had 60 failing lines, 33 blocks with a roof off its solid. With all the models of this list in, before this one landed: 28, and one block, the office's canopy, which was mended after that run. the eight blocks with a diner have no roof off its solid. The check asks for 5 m of flat roof and never named the diner.
+- `landsolid`, whole map: 31 places over 1414 squares, none in a block this stands in: 21 in The Branches, 8 on the gorge bridge, the college's main hall, the glass works' batch house. Before this list: 29 (Iteration 989). The two new ones are on buildings nobody touched here.
+- Load check on the merged result, run by the script that lands this: it pushes only at `LOAD fixed=311` with 66 to 89 roaming, no error, exit 0.
+
+**Not verified.** A picture is owed by the PC. Windows, a window, a guest, and a hand on the stick.
+
+**Backlog.** Nothing new.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
