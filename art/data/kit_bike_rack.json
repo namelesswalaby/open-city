@@ -1,11 +1,11 @@
 {
   "model": "kit_bike_rack",
   "file": "mods/base/models/kit_bike_rack.glb",
-  "bytes": 20648,
+  "bytes": 21932,
   "blender": "5.3.0",
-  "built": "2026-12-18",
-  "build_seconds": 0.15,
-  "triangles": 348,
+  "built": "2026-12-23",
+  "build_seconds": 0.07,
+  "triangles": 360,
   "size_m": [
     4.0,
     0.77,
@@ -15,7 +15,7 @@
     "base_rail",
     "rack_steel"
   ],
-  "notes": "Trailhead Lot Kit (5/10): Row of five inverted-U bicycle racks on a shared base rail (`kit_bike_rack`, 4.00 x 0.77 x 0.86 m, +Z front, <= 400 tris). Five dark park-green tubular steel inverted-U hoops at 0.80 m pitch welded to two continuous galvanized steel base rails.",
+  "notes": "Trailhead Lot Kit (5/10): Row of five inverted-U bicycle racks on a shared base rail (`kit_bike_rack`, 4.00 x 0.77 x 0.86 m, +Z front, <= 400 tris). Five dark park-green tubular steel inverted-U hoops at 0.80 m pitch welded to two continuous galvanized steel base rails. Solid: one box round the hoops.",
   "markers": [],
   "parts": [
     {
@@ -30,6 +30,20 @@
       "triangles": 348,
       "roles": [
         "base_rail",
+        "rack_steel"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 12,
+      "roles": [
         "rack_steel"
       ]
     }

@@ -1,6 +1,6 @@
 """The painted compost bins: today's `kit_compost_bins` (three cedar bays, 3.84 x 1.105 x 1.235 m) drawn the painted way:
-each slatted wall is one thin slab, its slats and the gaps between them painted; the heaps are a few faces. No solid shape, as
-today. The far copy is <name>_far.
+each slatted wall is one thin slab, its slats and the gaps between them painted; the heaps are a few faces. Solid as today's:
+the back board and the four walls, the bays open. The far copy is <name>_far.
 
 Run with:  python3 art/build.py kit_compost_bins_painted
 """
@@ -8,9 +8,11 @@ import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, "lib"))
 sys.dont_write_bytecode = True
 import numpy as np
+import kit_compost_bins
 import oc_build as oc
 import oc_painter as op
 from oc_painter import NIGHT, SOOT, STAIN, mix
@@ -176,13 +178,15 @@ def trim(obj):
 
 def build():
     oc.reset()
+    solid = op.borrow_solid(kit_compost_bins, NAME)
     png = os.path.join(HERE, "data", NAME + "_sheet.png")
     s, p = paint(png)
     k = model(s, p, False)
     k.bake(strength=0.45, ground=(0.85, 0.5))
     trim(k.make(NAME, png))
-    op.export_painted(NAME, ROOT, "The painted compost bins: three slatted bays, the slats and gaps painted. No solid shape, as "
-                                  "kit_compost_bins.")
+    solid.name = "solid-colonly"
+    op.export_painted(NAME, ROOT, "The painted compost bins: three slatted bays, the slats and gaps painted. Same solid shape "
+                                  "as kit_compost_bins.")
     oc.reset()
     small = png.replace("_sheet", "_far_sheet")
     s.save(small, shrink=4)

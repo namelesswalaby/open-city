@@ -1,8 +1,8 @@
 {
-  "bytes": 25764,
+  "bytes": 27036,
   "triangles_drawn": 148,
   "surfaces_drawn": 1,
-  "triangles_solid": 0,
+  "triangles_solid": 12,
   "vertices_drawn": 296,
   "images": [
     {
@@ -31,5 +31,5 @@
   "model": "kit_bike_rack_painted",
   "file": "mods/base/models/kit_bike_rack_painted.glb",
   "blender": "5.3.0",
-  "notes": "The bike rack: five park-green inverted U hoops on two steel rails (4.0 x 0.77 x 0.86 m). One role, `painted`, in its own colours: not for a block to tint. No solid shape, as kit_bike_rack."
+  "notes": "The bike rack: five park-green inverted U hoops on two steel rails (4.0 x 0.77 x 0.86 m). One role, `painted`, in its own colours: not for a block to tint. Same solid shape as kit_bike_rack."
 }

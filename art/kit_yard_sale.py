@@ -11,8 +11,8 @@ Built for half-built cul-de-sacs at the edge of Oxgate (PACK.md, 16 December lat
   * Tubular steel clothes rack behind the east table hung with three colourful coats/shirts.
   * Grounded wooden stake at the front-east road edge holding a blank cardboard yard-sale board
     (`sign_panel` role material for the builder to paint).
-  * One seen part (`kit_yard_sale`), NO collider, origin on ground at middle, +Z to road,
-    <= 400 triangles, nothing thinner than 3 cm.
+  * One seen part (`kit_yard_sale`), origin on ground at middle, +Z to road, <= 400 triangles, nothing thinner than 3 cm.
+  * Solid: each table is a plain box to its top (0.73 m), to walk into and stand on; the rest is walked through (card Q20).
 """
 import os
 import sys
@@ -42,6 +42,7 @@ def folding_table(b, cx, cz, m):
     """Plastic folding table (1.68 m wide x 0.72 m tall x 0.74 m deep) on four grounded steel legs."""
     # Top slab (y = 0.68..0.73 m)
     b.box((cx, 0.705, cz), (1.68, 0.05, 0.74), m["table_top"])
+    b.hit((cx, 0.365, cz), (1.68, 0.73, 0.74))
     # Four grounded tubular steel legs (y = 0.00..0.68 m, >= 4 cm thick)
     for lx in (cx - 0.68, cx + 0.68):
         b.box((lx, 0.34, cz - 0.28), (0.042, 0.68, 0.042), m["steel_leg"])
@@ -108,9 +109,9 @@ def build():
         "Oxgate edge cul-de-sac yard sale (`kit_yard_sale`): two plastic-top folding tables on "
         "steel legs, four cardboard moving boxes, ceramic lamp with flared shade, tubular clothes "
         "rack with three hanging garments, upright bicycle, and a staked blank cardboard yard-sale "
-        "sign (`sign_panel`). Origin on ground at middle, +Z to road. One seen part, NO collider."
+        "sign (`sign_panel`). Origin on ground at middle, +Z to road. The two tables are solid, a plain box each."
     )
-    record = oc.export("kit_yard_sale", [b.seen], notes=notes)
+    record = oc.export("kit_yard_sale", [b.seen, b.solid], notes=notes)
     oc.preview("kit_yard_sale", record["size_m"])
     return record
 
