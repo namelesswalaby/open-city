@@ -3,7 +3,8 @@ extends Node
 ## weather for both), and what a crowd of each costs. Solo region, in a window:
 ##     godot --path . --disable-vsync --audio-driver Dummy res://tools/person_look.tscn -- --solo --map=base:region --no-capture --look=stand
 ## --look= a comma list of: stand (side by side at 3, 10 and 30 m, front, and close, back and side), walk (both walking past),
-## sit (both on a bench), fall (both knocked over), crowd (60 of each: triangles, surfaces, draw calls, frame time).
+## sit (both on a bench), fall (both knocked over), cut (a pistol held, then a forearm and a shin cut off),
+## crowd (60 of each: triangles, surfaces, draw calls, frame time).
 ## --look-old=20 the street design today's person wears; --look-new=base:town_woman the new person's kind; --look-out= the folder.
 ## Pictures go to .test/looks/person/. Ends PERSON_LOOK: DONE, with a line of numbers for each crowd.
 const Weather := preload("res://core/weather.gd")
@@ -139,6 +140,8 @@ func run() -> void:
 				await fall()
 			"crowd":
 				await crowd()
+			"cut":
+				await cut()
 	print("PERSON_LOOK: DONE")
 	main.quit_quietly()
 
@@ -174,8 +177,11 @@ func stand() -> void:
 	var side := face.cross(Vector3.UP).normalized()
 	look(mid + face * 2.0 + Vector3.UP * 0.55, mid + Vector3.UP * 0.5, 30.0)
 	await shot("stand_close")
-	look(mid + face * 1.1 + Vector3.UP * 0.66, mid + Vector3.UP * 0.62, 34.0)
-	await shot("stand_faces")
+	var who := ["old", "new"]
+	for i in people.size():
+		var head := head_of(people[i])
+		look(head + face * 0.95 + side * 0.25 + Vector3.UP * 0.02, head + Vector3.UP * 0.04, 34.0)
+		await shot("stand_face_" + who[i])
 	look(mid - face * 3.0 + Vector3.UP * 0.65, mid, 50.0)
 	await shot("stand_back_03m")
 	for w in people:
@@ -212,11 +218,11 @@ func walk() -> void:
 			t += get_process_delta_time()
 		await shot("walk_%02dm" % int(d), 1)
 	var side := face.cross(Vector3.UP).normalized()
-	for i in 3:
+	for i in 3:                                          # from the road side, ahead of them, so neither hides the other
 		var mid := middle(people)
-		look(mid + side * 3.4 + face * 0.4 + Vector3.UP * 0.35, mid + Vector3.UP * 0.05, 50.0)
-		await shot("walk_side_%d" % i, 1)
-		await frames(9)
+		look(mid + side * 2.6 + face * 2.4 + Vector3.UP * 0.4, mid + Vector3.UP * 0.05, 50.0)
+		await shot("walk_quarter_%d" % i, 1)
+		await frames(8)
 	for i in 2:
 		var mid := middle(people)
 		look(mid - face * 3.0 + Vector3.UP * 0.65, mid, 50.0)
@@ -225,6 +231,12 @@ func walk() -> void:
 	for w in people:
 		w.queue_free()
 	await frames(3)
+
+
+## Where a person's head is, from their own rig.
+func head_of(w: Node3D) -> Vector3:
+	var rig = w.figure.human
+	return rig.global_transform * rig.get_bone_pose(4).origin if rig != null else w.global_position + Vector3.UP * 0.7
 
 
 func middle(people: Array) -> Vector3:
@@ -254,21 +266,27 @@ func sit() -> void:
 	await get_tree().create_timer(3.0).timeout
 	var kinds := ["base:pedestrian", new_kind]
 	var people := []
-	for i in 2:
+	for i in 2:                                          # one at a time: two arriving together push each other off their marks
 		if kinds[i] == "":
 			continue
 		var w := person(kinds[i], (places[i] as Transform3D).origin + front * 0.62, pick_for(old_style) if i == 0 else 1)
 		w.rotation.y = atan2(front.x, front.z)
 		people.append(w)
-	await frames(30)
-	for i in people.size():
-		var seat := a if places[i] == main.seats.place(a) else a.left(-1) + "1"
-		people[i].seat = seat
-		print("PERSON_LOOK sit ", i, " on ", seat, ": ", people[i]._sit_step(0.01) and people[i].sitting)
+		await frames(30)
+		w.seat = a if places[i] == main.seats.place(a) else a.left(-1) + "1"
+		var took: bool = w._sit_step(0.01) and w.sitting
+		await frames(60)
+		print("PERSON_LOOK sit ", ["old", "new"][i], " on ", w.seat, ": ", took, ", sitting now ", w.sitting)
 	await frames(90)
 	mid += Vector3.UP * 0.45
-	for d in [3.0, 10.0, 30.0]:
-		look(mid + front * d + Vector3.UP * 0.75, mid, 50.0)
+	for d in [3.0, 10.0, 30.0]:                          # higher the further off, and round to the first clear line of sight
+		var eye: Vector3 = mid + front * d + Vector3.UP * (0.75 + 0.14 * (d - 3.0))
+		for turn in [0.0, 20.0, -20.0, 40.0, -40.0, 60.0, -60.0]:
+			eye = mid + front.rotated(Vector3.UP, deg_to_rad(turn)) * d + Vector3.UP * (0.75 + 0.14 * (d - 3.0))
+			var hit: Dictionary = cam.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(eye, mid))
+			if hit.is_empty() or (hit.position as Vector3).distance_to(mid) < 1.5:
+				break
+		look(eye, mid, 50.0)
 		await shot("sit_%02dm" % int(d))
 	look(mid + front * 2.3 + front.cross(Vector3.UP) * 1.9 + Vector3.UP * 0.5, mid, 50.0)
 	await shot("sit_quarter")
@@ -306,6 +324,8 @@ func fall() -> void:
 		await get_tree().create_timer(0.45).timeout
 		t += 0.45
 		if people.any(func(w): return w.knocked <= 0.0):
+			mid = middle(people)
+			look(mid + face * 3.4 + Vector3.UP * 1.0, mid, 50.0)
 			await shot("fall_rise_%d" % n, 1)
 			n += 1
 	for w in people:
@@ -313,8 +333,40 @@ func fall() -> void:
 	await frames(3)
 
 
-## What 60 of each cost standing in the street, near (inside the near model's range) and far (the far model):
-## each measured twice, turn about, with the empty street between.
+## Both with a pistol in the hand, then with the left forearm and the right shin cut off: the held thing and the
+## severed parts are the figure's own eleven parts, so this shows hers are painted like her skin.
+func cut() -> void:
+	var people := pair(1.5)
+	for w in people:
+		w.rotation.y = atan2(face.x, face.z)
+	await frames(40)
+	for w in people:
+		w.set_physics_process(false)
+		w.freeze = true
+		w.drawn = "base:pistol"
+		w._show_drawn()
+	await frames(20)
+	var mid := spot + Vector3.UP * 0.95
+	look(mid + face * 3.0 + Vector3.UP * 0.5, mid, 50.0)
+	await shot("hold_03m")
+	for w in people:
+		w.lost = "forearm_l,shin_r"
+		w._show_lost(false)
+	await frames(6)
+	await shot("cut_03m_at_once", 1)
+	await frames(70)
+	look(mid + face * 3.0 + Vector3.UP * 0.5, mid - Vector3.UP * 0.3, 50.0)
+	await shot("cut_03m")
+	look(mid + face * 1.8 + Vector3.UP * 0.2, mid - Vector3.UP * 0.5, 50.0)
+	await shot("cut_close")
+	for w in people:
+		w.queue_free()
+	await frames(3)
+
+
+## What 60 of each cost in the street: standing near (the near model, whatever the distance: the rig only swaps
+## to the far model for someone walking at full pace past its "distance"), and walking 34 m off (the far model).
+## Each is measured twice, turn about, with the empty street before and after.
 func crowd() -> void:
 	Engine.max_fps = 0
 	var vp := get_viewport().get_viewport_rid()
@@ -324,38 +376,53 @@ func crowd() -> void:
 		kinds.append(["new", new_kind, 1])
 	var side := face.cross(Vector3.UP).normalized()
 	var mid := spot + side * 4.0                      # out in the road, where there is room
-	for view in [["near", 9.5, 4.2], ["far", 34.0, 9.0]]:
+	for view in [["standing", 9.5, 4.2, false], ["walking", 34.0, 9.0, true]]:
 		look(mid + face * view[1] + Vector3.UP * view[2], mid + Vector3.UP * 0.6, 50.0)
-		var empty: Dictionary = await measure()
-		print("PERSON_LOOK crowd %s empty: %s" % [view[0], empty])
+		var last := -1
+		for i in 30:                                   # until the city has finished arriving round this camera
+			await get_tree().create_timer(1.0).timeout
+			var now := int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
+			if now == last:
+				break
+			last = now
+		print("PERSON_LOOK crowd %s empty before: %s" % [view[0], await measure()])
 		for turn in 2:
 			for kind in kinds:
+				var empty: Dictionary = await measure()
 				var people := []
 				for i in 60:
 					var at := mid + side * ((i % 10) - 4.5) * 0.95 - face * (int(i / 10.0) - 2.5) * 1.1
-					var w := person(kind[1], at, kind[2])
-					w.rotation.y = atan2(face.x, face.z)
+					var w := person(kind[1], at, kind[2], -face * 80.0 if view[3] else Vector3.ZERO)
+					w.rotation.y = atan2(-face.x, -face.z) if view[3] else atan2(face.x, face.z)
 					people.append(w)
 				await frames(50)
-				for w in people:
-					w.set_physics_process(false)
-					w.freeze = true
-				await frames(30)
-				var rig = people[0].figure.human
+				if not view[3]:
+					for w in people:
+						w.set_physics_process(false)
+						w.freeze = true
+				await frames(40)
+				if view[3]:
+					var m0 := middle(people)
+					look(m0 + face * view[1] + Vector3.UP * view[2], m0 + Vector3.UP * 0.6, 50.0)
 				var m: Dictionary = await measure()
-				var mesh: Mesh = rig.surface.mesh
-				print("PERSON_LOOK crowd %s %s run %d: one person %d triangles, %d corners, %d surfaces (distant model: %s); 60 standing %s; over the empty street: %+.2f ms frame, %+d draw calls, %+d triangles drawn" % [
-					view[0], kind[0], turn + 1, mesh.get_faces().size() / 9, mesh.surface_get_array_len(0), mesh.get_surface_count(), rig.distant, m,
-					m.frame_ms - empty.frame_ms, m.calls - empty.calls, m.triangles - empty.triangles])
+				var far := 0
+				for w in people:
+					far += 1 if w.figure.human.distant else 0
+				var mesh: Mesh = people[0].figure.human.surface.mesh
+				print("PERSON_LOOK crowd %s %s run %d: the model drawn has %d triangles, %d corners, %d surfaces (%d of 60 on the far model); with 60: %s; over the empty street just before: %+.2f ms frame, %+.2f ms renderer on the processor, %+.2f ms on the card, %+d draw calls, %+d triangles drawn, %+d objects" % [
+					view[0], kind[0], turn + 1, mesh.get_faces().size() / 3, mesh.surface_get_array_len(0), mesh.get_surface_count(), far, m,
+					m.frame_ms - empty.frame_ms, m.render_cpu_ms - empty.render_cpu_ms, m.render_gpu_ms - empty.render_gpu_ms, m.calls - empty.calls, m.triangles - empty.triangles, m.objects - empty.objects])
 				if turn == 0:
 					await shot("crowd_%s_%s" % [view[0], kind[0]])
 				for w in people:
 					w.queue_free()
-				await frames(20)
+				await frames(30)
+				look(mid + face * view[1] + Vector3.UP * view[2], mid + Vector3.UP * 0.6, 50.0)
+		print("PERSON_LOOK crowd %s empty after: %s" % [view[0], await measure()])
 	RenderingServer.viewport_set_measure_render_time(vp, false)
 
 
-## A second and a half of frames: the time of one, what the renderer says it spent, and what it drew.
+## Two and a half seconds of frames: the time of one, what the renderer says it spent, and what it drew.
 func measure() -> Dictionary:
 	await frames(30)
 	var vp := get_viewport().get_viewport_rid()
@@ -363,7 +430,7 @@ func measure() -> Dictionary:
 	var cpu := 0.0
 	var gpu := 0.0
 	var began := Time.get_ticks_usec()
-	while Time.get_ticks_usec() - began < 1500000:
+	while Time.get_ticks_usec() - began < 2500000:
 		await RenderingServer.frame_post_draw
 		n += 1
 		cpu += RenderingServer.viewport_get_measured_render_time_cpu(vp) + RenderingServer.get_frame_setup_time_cpu()

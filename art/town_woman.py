@@ -36,8 +36,8 @@ JACKET = ob.Table([
     (0.80, .186, .100, -.118, 2.2), (0.88, .190, .101, -.121, 2.2), (0.93, .186, .100, -.115, 2.2),
     (0.99, .171, .098, -.099, 2.2), (1.05, .152, .094, -.084, 2.2), (1.105, .143, .092, -.077, 2.2),
     (1.165, .146, .096, -.084, 2.2), (1.23, .152, .102, -.095, 2.2), (1.30, .156, .104, -.104, 2.25),
-    (1.36, .153, .096, -.107, 2.3), (1.42, .136, .075, -.100, 2.3), (1.465, .100, .054, -.086, 2.2),
-    (1.50, .066, .040, -.070, 2.0), (1.53, .050, .036, -.056, 2.0)])
+    (1.36, .153, .096, -.107, 2.3), (1.42, .136, .075, -.104, 2.3), (1.465, .100, .054, -.100, 2.2),
+    (1.50, .070, .040, -.096, 2.0), (1.53, .056, .036, -.090, 2.0)])
 JEANS = ob.Table([
     (0.78, .180, .088, -.104, 2.2), (0.84, .186, .093, -.112, 2.2), (0.90, .184, .094, -.112, 2.2), (0.95, .173, .092, -.102, 2.2),
     (1.00, .156, .088, -.088, 2.2), (1.05, .142, .083, -.076, 2.2)])
@@ -195,11 +195,15 @@ def top(b):
         if y < .96:                                                   # the hem stands off the jeans
             q[:, [0, 2]] *= 1.05
         rows.append(q)
-    for rx, zf, zb, sink in ((.158, .068, -.070, 0), (.108, .060, -.074, 0), (.066, .046, -.066, .006)):      # over the shoulders to the neckline
+    for rx, zf, zb, sink in ((.158, .068, -.074, 0), (.108, .060, -.082, 0), (.068, .046, -.076, .006)):      # over the shoulders to the neckline
         a = np.radians(RING)
         z = np.where(np.cos(a) > 0, zf, -zb) * np.cos(a) - .006
         st = np.stack([rx * np.sin(a), np.full(N, 1.40), z], 1)
         q = ob.cast(f_top, st, V(0, 1, 0), 0, .25)
+        # a ring's height runs smoothly round it, and never below the ring outside it: no point of cloth stands alone
+        y = np.median(np.stack([np.roll(q[:, 1], -1), q[:, 1], np.roll(q[:, 1], 1)]), 0)
+        y = (np.roll(y, -1) + 2 * y + np.roll(y, 1)) / 4
+        q[:, 1] = np.maximum(y, rows[-1][:, 1] + .006)
         if sink:
             q[:, 1] -= sink + .034 * np.clip(np.cos(a), 0, 1) ** 2      # the shirt's neckline dips in front
         rows.append(q)
@@ -475,29 +479,6 @@ def hair(b):
     b.orient(first_t)
 
 
-def collar(b):
-    """The jacket's collar: stands behind the neck, folds over, runs down to two points in front."""
-    first_t = len(b.tris)
-    a = np.array([24, 40, 62, 90, 120, 150, 180, 210, 240, 270, 298, 320, 336], float)
-    n = len(a)
-    way = around(a)
-    fr = np.clip(np.cos(np.radians(a)), 0, 1)
-    rx, rz = .072, np.where(np.cos(np.radians(a)) > 0, .064, .070)
-    base = np.stack([rx * np.sin(np.radians(a)), np.zeros(n), rz * np.cos(np.radians(a)) - .008], 1)
-    base[:, 1] = 1.520 - .055 * fr ** 1.3 + .004 * (1 - fr)
-    ridge = base * V(.95, 1, .95) + np.stack([np.zeros(n), .017 - .006 * fr, np.zeros(n) - .001], 1)
-    fall = base * V(1.34, 1, 1.26) + np.stack([np.zeros(n), -.016 - .030 * fr, .004 * fr], 1)
-    s = ob.cast(f_top, np.stack([fall[:, 0], np.full(n, 1.40), fall[:, 2]], 1), V(0, 1, 0), 0, .25)
-    fall[:, 1] = s[:, 1] + .007
-    under = fall * V(.94, 1, .94) + V(0, -.012, 0)
-    grid = []
-    for q in (base, ridge, fall, under):
-        grid.append(b.add(q, [tidy({"chest": .62, "neck": .38 if k < .3 else .2, "collar_l" if i[0] > 0 else "collar_r": .15}) for i, k in zip(q, fr)], "collar"))
-    u = np.linspace(0, 1, n)
-    b.sheet(grid, [u] * 4, [[0.0] * n, [.30] * n, [.92] * n, [1.0] * n], "collar")
-    b.orient(first_t)
-
-
 def build():
     b = ob.Body(SIZE, SIZE)
     b.island("top", 4, 4, 296, 206)
@@ -508,7 +489,6 @@ def build():
     b.island("seat", 398, 218, 110, 66)
     b.island("boot", 398, 292, 110, 104)
     b.island("hand", 170, 404, 110, 104)
-    b.island("collar", 288, 404, 220, 40)
     b.island("bag", 288, 452, 220, 56)
     t0 = len(b.tris)
     ids = top(b)
@@ -528,7 +508,6 @@ def build():
     b.mirror(p2, t2)
     face(b)
     hair(b)
-    collar(b)
     return b
 
 
@@ -656,9 +635,19 @@ def paint_cloth(c, P, N, isle, iu, iv):
         c.lay(inside * band(y, neck - .0065, neck, .0012), "#cfc7b2")                        # its bound edge
         for sgn in (1, -1):
             c.lay(skin * lines(P * V(sgn, 1, 1), [V(.016, 1.452, .05), V(.05, 1.462, .04), V(.088, 1.472, .02)], .006, .008) * (y > neck + .01), SKIN_DARK, .16)
-        edge = front * (y > 1.262) * band(ax - half, 0, .013, .0012)
+        ring = np.sqrt(x * x + (z + .024) ** 2 + (y - 1.50) ** 2) * 1.06                   # out from the foot of the neck
+        point = .040 * np.clip((y - 1.375) / .06, 0, 1)                                      # the collar's points, down the opening
+        lapel = front * (y > 1.375) * band(ax - half, 0, point, .0012)
+        round_ = np.clip((.104 - ring) / .0015 + .5, 0, 1) * (y > 1.40) * (1 - inside)
+        coll = np.clip(lapel + round_, 0, 1)
+        c.times(1 + .09 * coll)
+        rim = front * (y > 1.375) * band(ax - half, point - .0016, point + .0016, .001) + band(ring, .1025, .1055, .001) * (y > 1.40) * (1 - np.clip(lapel, 0, 1))
+        c.lay(np.clip(rim, 0, 1) * (1 - inside), CLOTH_DARK, .75)
+        c.lay(coll * (front * band(ax - half, point - .0075, point - .0058, .0008) + band(ring, .0950, .0968, .0008) * (1 - front * (ax < half + point))), THREAD, .45)
+        c.times(1 - .22 * (1 - coll) * (1 - inside) * np.clip(front * (y > 1.375) * band(ax - half, point, point + .010, .004) + band(ring, .1055, .118, .005) * (y > 1.40), 0, 1))   # its shadow on the jacket
+        edge = front * (y > 1.262) * (y < 1.375) * band(ax - half, 0, .013, .0012)
         c.lay(edge, CLOTH_DARK, .28)                                                        # the facing, turned back
-        c.lay(front * (y > 1.262) * band(ax - half, .0105, .0125, .0008), THREAD, .5)
+        c.lay(front * (y > 1.262) * (y < 1.375) * band(ax - half, .0105, .0125, .0008), THREAD, .5)
         zip_ = front * (y <= 1.266) * (y > HEM + .002)
         c.lay(zip_ * band(ax, -1, .0042, .001), "#5c4a38")
         c.lay(zip_ * band(ax, -1, .0016, .0008) * (np.sin(y * 2600) > -.2), "#b9ab94")
@@ -704,10 +693,6 @@ def paint_cloth(c, P, N, isle, iu, iv):
         c.lay(band(iv, .0, .012, .004), CLOTH_DARK, .45)                                    # where it is sewn in
         c.lay(band(iv, .018, .024, .002), THREAD, .4)
         c.lay((iv > .962), "#2a1c12")                                                        # inside the cuff
-    elif isle == "collar":
-        c.times(.94 - .16 * (iv > .93))
-        c.lay(band(iv, .80, .86, .02), THREAD, .45)
-        c.lay(band(iv, .0, .25, .05), CLOTH_DARK, .35)
     return c
 
 
@@ -858,7 +843,7 @@ def paint(b, ss=2):
         ix, iy, iw, ih = b.islands[isle]
         iu, iv = ((xx[s] + .5) / ss - ix) / iw, ((yy[s] + .5) / ss - iy) / ih
         p, n = P[s], N[s]
-        if isle in ("top", "sleeve", "collar"):
+        if isle in ("top", "sleeve"):
             c = paint_cloth(ob.Coat(len(s), CLOTH), p, n, isle, iu, iv)
             fold[s] = ob.folds(sides(p), jc) * (1.0 + .5 * ob.noise(p, .09, 21))
             if isle == "top":
@@ -888,7 +873,7 @@ def paint(b, ss=2):
             c = ob.Coat(len(s), "#6b4a2e")
         out[s] = c.c
     ao = occlusion(P, N)
-    cloth = np.isin(K, [names.index(i) for i in ("top", "sleeve", "collar", "leg", "seat", "boot")])
+    cloth = np.isin(K, [names.index(i) for i in ("top", "sleeve", "leg", "seat", "boot")])
     skin = np.isin(K, [names.index(i) for i in ("face", "hand")])
     k = (1 - np.where(skin, .38, .55) * ao) * (.80 + .20 * (.5 + .5 * N[:, 1])) * 1.06
     k = k * (1 + np.clip(fold * 13, -.38, .22))

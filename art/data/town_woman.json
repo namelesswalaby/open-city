@@ -8,17 +8,17 @@
     512
   ],
   "near": {
-    "triangles": 3852,
-    "corners": 2455
+    "triangles": 3780,
+    "corners": 2403
   },
   "far": {
-    "triangles": 1309,
-    "corners": 973
+    "triangles": 1285,
+    "corners": 949
   },
   "parts": {
-    "triangles": 4083,
-    "bytes": 413068
+    "triangles": 4011,
+    "bytes": 401324
   },
-  "skin_bytes": 392477,
+  "skin_bytes": 383168,
   "notes": "One woman, modelled and painted by art/town_woman.py: a smooth skin on the game's nineteen bones, one image."
 }
