@@ -158,6 +158,7 @@ func setup(m: Node) -> void:
 	if OS.get_cmdline_user_args().has("--mapmarks-break=line"):
 		leave_out_line = "ditch_line"
 	all_open = OS.get_cmdline_user_args().has("--mapmarks-break=symbol")
+	corners_alone = OS.get_cmdline_user_args().has("--mapmarks-break=corners")
 	lay_as_they_come = OS.get_cmdline_user_args().has("--mapshots-break=overlap")
 	_paint()
 	_font = ThemeDB.fallback_font
@@ -215,6 +216,10 @@ func _paint() -> void:
 	var paper := Color(str(style["paper"]))
 	var soften := clampf(float(style["soften"]), 0.0, 1.0)
 	var water: float = city.water_level
+	# The squares an earthwork reaches into (core/earthworks.gd). Their corners say nothing of a
+	# cut below the water between them, or of a fill above it, so they are painted from the ground's
+	# own heights, as a lake's banks are.
+	var cut: Dictionary = {} if city.get("earth") == null or corners_alone else city.earth.touch
 	# Open country first: every square of the extent that is no block, in the country's
 	# own colour, from the map's heights alone (ten metres to a dot is all a map of that
 	# size has room for, so the rolling of the ground is left out).
@@ -222,9 +227,6 @@ func _paint() -> void:
 		var unsoftened := Color(str(city.country.get("map_color", city.country.get("ground_color", city.map.get("lot_color", "#77736b")))))
 		var open := unsoftened.lerp(paper, soften)
 		var fine := maxf(SHORE_STEP, 1.0 / per_metre)
-		var earth_touch = null if city.get("earth") == null else city.earth.touch      # the squares an earthwork reaches into (core/earthworks.gd)
-		if OS.get_cmdline_user_args().has("--earth-break=mapcorners"):
-			earth_touch = null                 # (a made fault: tools/earth.gd's E10 must FAIL)
 		for j in range(lo.y, hi.y + 1):
 			for i in range(lo.x, hi.x + 1):
 				var k := Vector2i(i, j)
@@ -235,10 +237,7 @@ func _paint() -> void:
 				var b: float = city.corner_height(k + Vector2i(1, 0))
 				var c: float = city.corner_height(k + Vector2i(0, 1))
 				var d: float = city.corner_height(k + Vector2i(1, 1))
-				# A lake's graded bank, or a square an earthwork reaches into: its corners say
-				# nothing of a cut below the water or a fill above it, so it is painted from the
-				# ground's own heights (height(), which the earthworks shape) like a shore.
-				var bank: bool = city._lake_banks.has(k) or (earth_touch != null and earth_touch.has(k))
+				var bank: bool = city._lake_banks.has(k) or cut.has(k)
 				if not bank and maxf(maxf(a, b), maxf(c, d)) <= water:
 					continue                       # open water
 				var x0 := (i - 0.5) * cs
@@ -266,14 +265,24 @@ func _paint() -> void:
 		var x0 := (k.x - 0.5) * cs
 		var z0 := (k.y - 0.5) * cs
 		var wet := 0
-		for corner in [k, k + Vector2i(1, 0), k + Vector2i(0, 1), k + Vector2i(1, 1)]:
-			if city.corner_height(corner) <= water:
-				wet += 1
+		var under: Array = []              # (of a square an earthwork reaches into: the places under water, painted again over the block's own paint)
+		if cut.has(k):
+			var steps := ceili(cs / maxf(SHORE_STEP, 1.0 / per_metre))
+			var step := cs / steps
+			for j in steps:
+				for i in steps:
+					if city.height(x0 + (i + 0.5) * step, z0 + (j + 0.5) * step) <= water:
+						under.append(Rect2(x0 + i * step, z0 + j * step, step, step))
+			wet = 4 if under.size() == steps * steps else 0
+		else:
+			for corner in [k, k + Vector2i(1, 0), k + Vector2i(0, 1), k + Vector2i(1, 1)]:
+				if city.corner_height(corner) <= water:
+					wet += 1
 		if wet == 4:
 			continue                           # open water
 		if wet == 0:
 			_fill(x0, z0, x0 + cs, z0 + cs, ground)
-			stats["land"] += 1
+			stats["land" if under.is_empty() else "shore"] += 1
 		else:
 			# The shore: land wherever the ground stands above the water.
 			stats["shore"] += 1
@@ -292,6 +301,8 @@ func _paint() -> void:
 			_fill(k.x * cs + float(p[0]) - float(size[0]) * 0.5, k.y * cs + float(p[2]) - float(size[2]) * 0.5,
 				k.x * cs + float(p[0]) + float(size[0]) * 0.5, k.y * cs + float(p[2]) + float(size[2]) * 0.5, c)
 			stats["painted"] += 1
+		for r: Rect2 in under:
+			_fill(r.position.x, r.position.y, r.end.x, r.end.y, sea)
 	# Roads by kind (road_kind): first the dark edge of the main roads and motorways, then the
 	# streets, the tracks, the main roads and the motorways, each over the last, so that the ones
 	# that matter run unbroken through the junctions.
@@ -905,6 +916,7 @@ func _draw_sheet() -> void:
 var leave_out_bus := false     # tools/busdoor.gd --busdoor-break=map: the bus routes are not on the map (BUSDOOR must FAIL)
 var leave_out_line := ""       # tools/mapmarks.gd --mapmarks-break=line: this line is dropped (MAPMARKS must FAIL)
 var all_open := false          # --mapmarks-break=symbol: every station drawn as open (MAPMARKS must FAIL)
+var corners_alone := false      # tools/mapmarks.gd --mapmarks-break=corners: a square an earthwork reaches into is painted from its corners, as before (MAPMARKS must FAIL "water")
 var lay_as_they_come := false  # tools/mapshots.gd --mapshots-break=overlap: every label where it first wants to be (MAPSHOTS must FAIL)
 const BUS_STOP_R := 4.5        # a bus stop's sign on the big map, pixels from its middle to its rim
 const PLACE_R := 6.0           # a place's symbol on the big map, pixels from its middle to its rim

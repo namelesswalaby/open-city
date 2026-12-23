@@ -21,6 +21,10 @@ extends Node
 ##   homes     no home is marked while every place is free; a home stood here and taken by this
 ##             player (its record in the world file) is marked at its place, as this player's;
 ##             given up, it is gone again
+##   water     every 20 m over the squares an earthwork reaches into, where the ground is under water
+##             (or over it) for a dot and a half of the picture all round, the picture says so too;
+##             a road, a building or the block's own paint drawn there is not counted. With
+##             --mapmarks-break=corners (those squares painted from their corners alone, as before) it must FAIL
 ## Ends with MAPMARKS: PASS or FAIL.
 
 const LINE := "ditch_line"
@@ -104,6 +108,8 @@ func run(m: Node) -> void:
 			and rim["points"][0].distance_to(Vector2(float(line[0][0]), float(line[0][1]))) < 0.01
 		_say(ok, "rims: %s, %d places, closed" % [e.get("name", "?"), 0 if rim.is_empty() else rim["points"].size()])
 
+	_water(mv)
+
 	# homes
 	var homes: Node = main.homes
 	_say(mv.map_homes().is_empty(), "homes: none marked while every place is free (%d marked)" % mv.map_homes().size())
@@ -133,6 +139,63 @@ func run(m: Node) -> void:
 			players[key]["home"] = was
 			_say(mv.map_homes().is_empty(), "homes: given up, it is gone (%d marked)" % mv.map_homes().size())
 	_end()
+
+
+## The picture against the ground, where the land is cut or filled.
+func _water(mv: Node) -> void:
+	var city: Node = main.city
+	var cs: float = city.cell_size
+	var sea := _seen_as(Color(str(mv.style["sea"])))
+	var roads: Array = []
+	for name in ["road", "road_edge", "main_road", "motorway", "track"]:
+		if mv.style.has(name):
+			roads.append(_seen_as(Color(str(mv.style[name]))))
+	var around := 1.5 / float(mv.per_metre)
+	var wet := 0
+	var dry := 0
+	var wet_as_land := 0
+	var dry_as_sea := 0
+	var at := {}
+	for k: Vector2i in city.earth.touch:
+		if not city.in_map(k):
+			continue
+		var level: float = city.water_of(k)
+		for v in 5:
+			for u in 5:
+				var x := (k.x - 0.5 + (u + 0.5) / 5.0) * cs
+				var z := (k.y - 0.5 + (v + 0.5) / 5.0) * cs
+				var under: bool = city.height(x, z) <= level
+				var plain := true                    # (not at the shore, where one dot of the picture holds both)
+				for d in [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1), Vector2(1, 1), Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1)]:
+					var p := Vector2(x, z) + d * around
+					if (city.height(p.x, p.y) <= city.water_of(city.cell_of(Vector3(p.x, 0, p.y)))) != under:
+						plain = false
+						break
+				if not plain:
+					continue
+				var seen: Color = mv.colour_at(x, z)
+				if seen in roads:
+					continue
+				if under:
+					wet += 1
+					if seen != sea:
+						wet_as_land += 1
+						at["land"] = Vector2(x, z)
+				else:
+					dry += 1
+					if seen == sea:
+						dry_as_sea += 1
+						at["sea"] = Vector2(x, z)
+	_say(wet >= 100 and dry >= 100 and wet_as_land == 0 and dry_as_sea == 0,
+		"water: %d squares an earthwork reaches into; of %d wet places in them %d are painted as land, of %d dry ones %d as water %s; the picture took %d ms" % [
+			city.earth.touch.size(), wet, wet_as_land, dry, dry_as_sea, at if not at.is_empty() else "", mv.stats["ms"]])
+
+
+## A colour as the picture keeps it (eight bits a channel).
+func _seen_as(c: Color) -> Color:
+	var dot := Image.create_empty(1, 1, false, Image.FORMAT_RGB8)
+	dot.fill(c)
+	return dot.get_pixel(0, 0)
 
 
 func _say(ok: bool, what: String) -> void:
