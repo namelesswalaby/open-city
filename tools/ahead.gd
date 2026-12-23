@@ -245,6 +245,11 @@ func run(m: Node) -> void:
 ##       on, passes no square over, and no file is hashed on the main thread; and once with the other
 ##       thread's answers thrown away: it still gets on (its files hashed a slice a frame). With
 ##       --stamp-only=ST8, --stamp-fault=main and --bake-fault=skip must FAIL it.
+##   ST9 the idle bake with a piece longer than a frame's ceiling, on the commonest kind of square it has yet
+##       to do: it still gets on. One slow reading of 15 ms (on the rings, and among the dear squares): held a
+##       second, never let through while the player walks, then done and measured afresh. One of 50 ms: a few
+##       squares passed over, then the same. A piece that takes 35 ms every time: done once, and its squares
+##       passed over from then on. With --stamp-only=ST9, --bake-fault=hold (held for good, as before) must FAIL it.
 ##   ST10 the middle level's tiles (core/middle.gd) round a player, with no stamp known: each is read, its
 ##       squares' stamps worked out and the tile put in, with no file hashed on the main thread and no
 ##       frame over 12 ms of it; a tile with another stamp is refused; and with the other thread's answers
@@ -314,6 +319,15 @@ func _stamp() -> void:
 		await _stamp_middle(given)
 		if given == "":
 			await _stamp_middle("lost")
+	# (After ST10: it throws away the kept files the tiles are made from.)
+	if stamp_only in ["", "ST9"]:
+		if not Array(OS.get_cmdline_user_args()).any(func(a): return a.begins_with("--bake-dir=")):
+			_verdict("ST9 a slow reading", false, "it throws kept files away: give it a --bake-dir of its own")
+		else:
+			await _idle_slow("idle", 15.0)
+			await _idle_slow("idle", 50.0)
+			await _idle_slow("dear", 15.0)
+			await _idle_slow("idle", 35.0, true)
 	# ST6: quit with the task at work (the runner reads the exit code).
 	_fresh_start()
 	Baked.fault_hash = "late"
@@ -510,6 +524,7 @@ func _stamp_idle(stage: String, given: String) -> void:
 	bake.stage = stage
 	bake.at = 0
 	bake.done.clear()
+	bake.passed.clear()
 	bake._ring_at = Vector2i.MAX
 	bake.stats["idle_most"] = 0.0
 	city.stream["idle_speed"] = 6.0
@@ -518,21 +533,16 @@ func _stamp_idle(stage: String, given: String) -> void:
 	var off0 := int(Baked.hash_off_stats()[0])
 	var pieces0 := int(bake.stats["idle_pieces"])
 	var most := 0.0                                   # (the most hashing in one frame of the main thread, ms)
-	var late := 0                                     # (the stamps there with 3 s to go)
+	var late := 0                                     # (the pieces that got something done, with 3 s to go)
 	for n in 720:
 		if n == 540:
-			late = Baked._seen.size()
+			late = int(bake.stats.get("idle_done", 0))
 		var was := float(Baked.hash_stats()[1])
 		await get_tree().physics_frame
 		most = maxf(most, float(Baked.hash_stats()[1]) - was)
 	var stamped: int = Baked._seen.size()
 	var over := _passed_over(bake, stage)
-	var on: bool = stamped > late or stage == "idle" and bake._ring > bake._rings()     # (still getting on at the end, or all of it done)
-	# (Older than item 537 and not judged here: a square whose next piece has lately taken longer than a
-	# frame's ceiling is held half built for as long as the player stands still, and the bake with it.)
-	var held_by := ""
-	if not on and bake.mine != Vector2i.MAX and Baked.hash_idle() and city._stamp_out.is_empty() and not city._fits(bake.mine, int(float(city.stream["ceiling_ms"]) * 1000.0)):
-		held_by = "held at %s, its next piece too long for a frame" % bake.mine
+	var on: bool = int(bake.stats.get("idle_done", 0)) > late or stage == "idle" and bake._ring > bake._rings()     # (still getting on at the end, or all of it done)
 	city.stream["idle_speed"] = -1.0
 	if bake.mine != Vector2i.MAX and city.cell_at(bake.mine).has("building"):
 		city._drop_build(bake.mine)
@@ -540,9 +550,109 @@ func _stamp_idle(stage: String, given: String) -> void:
 	var on_main := int(Baked.hash_stats()[0]) - main0
 	var off := int(Baked.hash_off_stats()[0]) - off0
 	var lost := given == "lost"
-	_verdict("ST8 idle, %s%s" % [stage, ", answers lost" if lost else ""], settled >= 0.0 and quiet and (on or held_by != "") and over == 0 and stamped >= 10 and ((on_main > 0 and most < 12.0) if lost else (on_main == 0 and off > 0)),
+	_verdict("ST8 idle, %s%s" % [stage, ", answers lost" if lost else ""], settled >= 0.0 and quiet and on and over == 0 and stamped >= 10 and ((on_main > 0 and most < 12.0) if lost else (on_main == 0 and off > 0)),
 		"%d squares passed over, %s at the end; %d stamps worked out in 12 s over %d pieces; %d files hashed on the main thread (%.1f ms in all, %.1f ms the most in a frame), %d on the other; the longest piece %.1f ms, %s%s" % [
-			over, "getting on" if on else (held_by if held_by != "" else "STUCK"), stamped, int(bake.stats["idle_pieces"]) - pieces0, on_main, float(Baked.hash_stats()[1]) - ms0, most, off, float(bake.stats["idle_most"]), str(bake.stats["idle_most_at"]), "" if quiet and settled >= 0.0 else "; the loader was not done before it began: unknown"])
+			over, "getting on" if on else "STUCK", stamped, int(bake.stats["idle_pieces"]) - pieces0, on_main, float(Baked.hash_stats()[1]) - ms0, most, off, float(bake.stats["idle_most"]), str(bake.stats["idle_most_at"]), "" if quiet and settled >= 0.0 else "; the loader was not done before it began: unknown"])
+
+
+## ST9: every kept file of the rings and the dear squares thrown away, so that the bake builds them, and the piece "street" of
+## the commonest kind of square among them said to have taken `ms`: once (`real` false), or every time it is done (`real`).
+## In the 15 ms ring case the player walks for the first 3 s of the hold.
+func _idle_slow(stage: String, ms: float, real: bool = false) -> void:
+	var bake: Node = city.bake_ahead
+	await _stamp_place(STAMP_FROM)
+	var me: Node3D = main.local_player()
+	var there := _place(city.origin(STAMP_LEFT))
+	if me.global_position.distance_to(there) > 50.0:
+		held = there
+		me.global_position = there
+		city.refresh(false, true)
+	var settled: float = await _settled(there, 45.0)
+	for n in 1800:
+		if city._to_build.all(func(k): return city.is_loaded(k)):
+			break
+		await get_tree().physics_frame
+	var quiet: bool = city._to_build.all(func(k): return city.is_loaded(k))
+	_fresh_start()
+	Baked.fault_hash = ""
+	var kinds: Dictionary = {}
+	var near: Dictionary = {}
+	for r in range(0, bake._rings() + 1):
+		for i in maxi(1, 8 * r):
+			near[bake._ring_square(city.cell_of(there), r, i)] = true
+	for k: Vector2i in near.keys() + bake.dear:
+		_throw_away(k)
+	for k: Vector2i in near if stage == "idle" else bake.dear:
+		if near.has(k) and bake.kept_set.has(k) and not city.is_loaded(k) and not bake._wanted(k):
+			var of: String = city._est_key("street", k)
+			kinds[of] = int(kinds.get(of, 0)) + 1
+	var key := ""
+	for of: String in kinds:
+		if key == "" or int(kinds[of]) > int(kinds[key]):
+			key = of
+	bake.stage = stage
+	bake.at = 0
+	for d: Dictionary in [bake.done, bake.passed, bake._again, bake._only, bake._faded, bake._tried]:
+		d.clear()
+	bake._ring_at = Vector2i.MAX
+	for e in ["let_through", "passed_over", "idle_dropped"]:
+		bake.stats[e] = 0
+	city.stream["idle_speed"] = 6.0
+	var e: Array = [ms, ms]                           # (the slowest, e[1], changes only when the piece is measured)
+	city._est[key] = e
+	var walks := stage == "idle" and ms < 20.0
+	var walked := 0.0
+	var before := 0
+	var moving := 0                                   # (let through while the player walked)
+	var hit := Vector2i.MAX                           # (the first square of that kind held for it)
+	var baked_at := 0
+	var began := 0
+	var hold := -1                                    # (how long it was held, ms)
+	var times := 0                                    # (how often a piece of that kind was then done)
+	var last := ms
+	for n in 1500:
+		await get_tree().physics_frame
+		if float(e[1]) != ms:
+			times += 1
+			e[1] = ms
+			if real:
+				e[0] = last * 0.8 + ms * 0.2
+		last = float(e[0])
+		if hit == Vector2i.MAX and bake._held_at != Vector2i.MAX and city._next_kind(bake._held_at) == key:
+			hit = bake._held_at
+			began = Time.get_ticks_msec()
+			before = int(bake.stats["let_through"]) + int(bake.stats["passed_over"])
+			baked_at = int(bake.stats["idle_baked"]) + int(bake.stats["dear_baked"])
+		if hit != Vector2i.MAX and walks and walked < 3.0:
+			walked += get_physics_process_delta_time()
+			me.global_position = there + Vector3(3.0 * minf(walked, 3.0 - walked), 0.0, 0.0)      # (out and back at a walk)
+			moving = int(bake.stats["let_through"]) + int(bake.stats["passed_over"]) - before
+			began = Time.get_ticks_msec()
+		elif hit != Vector2i.MAX and hold < 0 and bake._held_at != hit:
+			hold = Time.get_ticks_msec() - began
+	me.global_position = there
+	city.stream["idle_speed"] = -1.0
+	if bake.mine != Vector2i.MAX and city.cell_at(bake.mine).has("building"):
+		city._drop_build(bake.mine)
+	bake.mine = Vector2i.MAX
+	var after := int(bake.stats["idle_baked"]) + int(bake.stats["dear_baked"]) - baked_at
+	var through := int(bake.stats["let_through"])
+	var over := int(bake.stats["passed_over"])
+	city._est.erase(key)
+	var ok := settled >= 0.0 and quiet and hit != Vector2i.MAX and after >= 3 and through > 0 and moving == 0 and hold > float(city.stream["idle_hold_secs"]) * 900.0 and times > 0
+	if real:
+		ok = ok and times == 1 and over >= 3
+	elif ms > float(city.stream["idle_most_ms"]):
+		ok = ok and over > 0
+	_verdict("ST9 %s, %s of %d ms" % [stage, "a piece always" if real else "one slow reading", int(ms)], ok,
+		"street of %s (%d squares of that kind): %s held %d ms standing still%s, %d squares baked after it in 25 s; that kind done %d times; %d pieces let through after a hold, %d squares passed over, %d let go half built%s" % [
+			key, int(kinds.get(key, 0)), hit, hold, " (%d let through or passed over while the player walked)" % moving if walks else "", after, times, through, over, int(bake.stats["idle_dropped"]), "" if quiet and settled >= 0.0 else "; the loader was not done before it began: unknown"])
+
+
+## Square k's kept file, thrown away unless the loader has the square up.
+func _throw_away(k: Vector2i) -> void:
+	if not city.is_loaded(k):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(Baked.path_of(city, k)))
 
 
 ## ST10: tiles made from the files of the squares the loader has built and kept, one of them with a stamp

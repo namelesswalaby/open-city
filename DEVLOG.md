@@ -82995,6 +82995,88 @@ From `oxgate/town-assembly` 29ffcd566 (the older blocks' paint, group 2; source 
 - Piece 4: the lake from x -6700 to -8700 opens this face.
 - The PC: pictures of the seam and the west end.
 
+## Windows 732 (2026-12-23 14:53): Oxgate's edges wear their painted models (version 0.1.868)
+*Written by Claude, on the PC.*
+
+**What a player sees.** On the 16 edge blocks where Oxgate thins into the country, the houses, farmhouses, barns and sheds wear their painted models, windows lit at night. Five ranch houses stay plain (edge_e3 twice, edge_s2, edge_w5, edge_w6): main's ranch-house paintings fail the fit check.
+
+From `oxgate/town-assembly` 10392a7de (the older blocks' paint, group 3; source c153f1152). `tools/make_oxgate_edge.py` takes the `dress()` call; the maker made its 26 squares again and `tools/oxgate_painted.py` named only the 16 edge blocks. All 16 come out byte-identical to the source. No road changes. The nearest edge squares to the water are edge_w3 and edge_w5, 178 m west of the ring's planned west leg, on its far side.
+
+**Verified.** OXGATE_EDGE PASS (26 squares); OXGATE_PAINTED and PAINTED WINDOWS PASS (338 models). Drawn near by in these 16 blocks: 30,428 triangles in 208 surfaces, from 117,592 in 690 (`oxgate_painted.py`). `plan_oxgate_town` PASS; `check_section oxgate --quick` PASS (4 owed); `check_ways` 1 failing line, main's own; `check_earth` 5 failing lines, all main's own (the three older ones and the two that came with the open water, Iteration 935: `oxgate_water_flat` and `oxgate_water_roll` beside `row_6_1`). On main at 243034f76 with this piece (before Iteration 940 opened the open water west to x -6700; the load check on the newest main is owed): import 0 errors; `LOAD fixed=311 roaming=77` (walkers 61, cars 16), no ERROR, exit 0. The same load check on main at 243034f76 alone (Windows 731 with the water in): `LOAD fixed=311 roaming=77`, exit 0.
+
+**Not verified.** A walk or drive along the edge, a guest, frame time, pictures, a second reader.
+
+## Iteration 941 (2026-12-23 14:59): the smaller arm of Oxgate's water gets a generator of its own, so two diggers do not clash
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** `tools/make_oxgate_arm.py`, new and empty: `IN_THE_MAP = False`, `lower()` and `earthworks()` change nothing yet. `tools/make_region.py` imports it and calls it after the lake's (`make_oxgate_water.py`), so the arm's corners go down after the lake's and its earthworks follow the lake's in the list. Why: the lake's generator holds every piece of the lake in one file and one earthwork, and the map writes all earthworks on one line of `region.json`, so a second digger working the arm (S1 to S8) in the same file would clash with every lake landing. Each now has its own file, its own earthwork names (`oxgate_arm_*`) and, when it is dug, its own check. A clash in `region.json` is mended by merging and running `python3 tools/make_region.py` again, never by hand. The manager's question, the default taken (E).
+
+**Verified.** `python3 tools/make_region.py` writes `region.json` unchanged (no difference in git). No game file changed; no version.
+
+**Not verified.** Nothing is dug: the arm's own check is written with its first piece.
+
+**Backlog.** The arm's S1 to S8 (a second digger); the lake's piece 4 and west end; the river north of the park, W1 to W3.
+
+## Iteration 942 (2026-12-23 15:04): One long piece no longer stops the city being got ready while you stand still
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.869
+
+**What a player sees.** Little, and only after standing still for a while and then moving off. While nobody moves, the game builds the squares round you ahead of time and keeps them on disk. One piece that had once taken too long stopped that for as long as you stood there. In the run that showed it, the bake stopped for good at square (7, -6) with 50 of 105 far squares done. Now it goes on. A square got ready this way costs 9.6 ms of work when you reach it, against 21.2 ms built on the spot (99 squares measured). Both are spread over many frames, so the old fault was never one big freeze. How late squares arrive when you drive off was not measured.
+
+**What changed.**
+- `core/bake_ahead.gd`, `_held`: a piece longer than a frame has room for is held for a second, with everybody standing still and the loader done, and is then let through once. Before, it was held for ever, because only doing it measures it again. One that lately took over 24 ms has its square passed over instead, and its reading counts for a fifth less each time, so one slow reading cannot shut out its kind. If it really is long, it is done once and then left to the loader until the player moves on. Squares passed over are tried again at the end, twice at most.
+- `core/city.gd`: two new numbers in STREAM, `idle_hold_secs` (1.0) and `idle_most_ms` (24.0), which a map can set. A junction square half built by the idle bake is no longer thrown away every quarter second.
+- `tools/ahead.gd`: ST9 in `--ahead-stamp`, and `ahead_held` in the sweep. ST8 now asks that something got done in its last 3 s, not that a new stamp was worked out: **looser** there, since a square being built is progress too, but waiting does not count. `ahead_stamp` has 21 verdicts.
+
+**The new cost.** A piece that takes 12 to 24 ms can now run about once a second while everybody stands still (19.5 to 20 ms seen). Before, it never ran. It does not run while anyone walks or while the loader has squares to build.
+
+**Verified.**
+- On main at 671368632 with this on top, headless on the Mac: load check `LOAD fixed=311 roaming=77`, no error, exit code 0, and again before that at b34552fc1.
+- On main at b34552fc1 with this on top: `ahead_stamp` (21 verdicts), `ahead_held` and `stepcost` (downtown's median step of scripts 6.22 ms of 8.5, the idle bake's slowest piece 9.8 ms). What landed between the two is Oxgate's water, its edge blocks and tools. The lines below are from the same code before main was merged in.
+- ST9, on the commonest kind of square still to do. A slow reading of 15 ms: held while the player walks for 3 s, then for a second standing still, then done; 84 squares baked after it in 25 s. One of 50 ms: 4 squares passed over, then done; 83 baked. Among the junction squares: 6 baked. A piece that takes 35 ms every time: done once in 25 s, 12 squares passed over, 55 baked. It fails with `--bake-fault=hold` (as before: all four), with the walking rule taken out (2 let through at a walk) and with the "done once" rule taken out (done 8 times). ST8 fails when the bake only waits.
+- `ahead_stamp`: `AHEAD: PASS (21 verdicts)`. PASS: `ahead_held`, `ahead_middle`, `baketitle`, `keptback`, `keptback_stale`, `kept`, `stepcost` (downtown's median step of scripts 5.20 ms, the idle bake's slowest piece 4.2 ms).
+- `stepcost` failed once first: one read of a kept file took 15,031 ms (limit 40) while six checkouts were being written to the same machine's disks. Run again after those were done, the code unchanged, it passed; that the disk was the cause is inferred from this, not measured. The backlog has what it shows.
+- With the models read cold off a slow external disk, ST8 passed (5 verdicts) on the version before the reader's points were mended.
+- A reader who did not write it found ten points. The four that matter in play are mended: a long piece let through at a walk, one let through while the loader still had squares, a truly long piece coming back every other square, and a square skipped for one slow reading staying skipped.
+
+**Not verified.** That cold run on the final version: the disk was too busy and it did not get past loading, so **unknown**. Windows, a window, the guest's half (the catalog's row now asks for 21 verdicts there; not run yet), a real drive off after standing still. That a long piece waits for the loader is from reading; no check asks it.
+
+**Backlog**, after this:
+- Windows: load check, `ahead_stamp` and `ahead_held`, owed by the PC.
+- Found on the way, and older than this: standing still, the bake reads a kept square's whole file on the main thread to see whether it is still good (`_fresh`). With the disk jammed by other work one such read held a frame for 15 s. On a quiet disk the slowest piece is 4 to 6 ms. The loader reads the same files on another thread; the bake could too.
+- The junction's paint in a kept square's stamp (Iteration 932): with the next change to `core/baked.gd`.
+
+## Windows 733 (2026-12-23 15:08): Oxgate's Main north and south rows, the rows, the sale yard and Steve's wear their painted models
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.870
+
+**What a player sees.** Main's north and south rows (mainnorth a1 to c1, mainsouth a1 to d1), the rows a to c, the sale yard and Steve's wear their painted models, windows lit at night. With this the older blocks' paint (card T01) is whole on main: 66 blocks, 448 buildings.
+
+From `oxgate/town-assembly` 191fda373 (group 4; source c153f1152). `tools/make_oxgate.py` takes the `dress()` call; it and `make_oxgate_hospital.py` made their blocks again, then `tools/oxgate_painted.py` named only these 12. All 12 come out byte-identical to the source. No road changes. **When anything repaints the older blocks, name them: a bare `oxgate_painted.py` also repaints 22 `oxgate_flats_*` blocks that belong to the river flats.**
+
+**Verified.** OXGATE_HOSPITAL PASS; OXGATE_PAINTED and PAINTED WINDOWS PASS (338 models). Drawn near by in these 12 blocks: 34,868 triangles in 355 surfaces, from 95,112 in 1,438 (`oxgate_painted.py`). Over all four groups now on main: 145,822 in 1,141, from 478,914 in 5,445. `plan_oxgate_town` PASS; `check_section oxgate --quick` PASS (4 owed); `check_ways` 1 and `check_earth` 5 failing lines, all main's own. On main at c700175aa (with the open water's third piece) and this piece (before Iteration 942, a streaming change; the load check on the newest main is owed): import 0 errors; `LOAD fixed=311 roaming=77` (walkers 61, cars 16), no ERROR, exit 0.
+
+**Not verified.** A walk along Main's rows, a guest, frame time, pictures, a second reader.
+
+## Iteration 943 (2026-12-23 15:18): check_earth's two reds beside row_6_1 are mended: the water's flat and roll earthworks name the road they are built round
+
+*Written by Claudia, on the Mac.*
+
+**What was wrong.** `python3 tools/check_earth.py` on main showed 5 failing lines where there had been 3 before Iteration 935's water. The two new ones: E2 on `oxgate_water_flat` (row_6_1 5.8 m off a line, 60 wanted) and on `oxgate_water_roll` (row_6_1 6.0 m). The first earthwork, `oxgate_water`, names its own ways (`row_6_1`, `col_-2_2`), which E2 allows across it; the launch's flat and the roll are the same works (the flat takes the land's roll out round the ramp, the roll along the whole line) and stand round the same road's end, but did not name it. The check was right to ask; the earthworks were incomplete.
+
+**What changed.** `tools/make_oxgate_water.py`: `oxgate_water_flat` and `oxgate_water_roll` carry `"ways": ROADS` like the first. The game does not read an earthwork's `"ways"` (only `tools/check_earth.py` does), so no ground, road or water moves. `mods/base/maps/region.json` regenerated by `python3 tools/make_region.py`; the diff is those two keys.
+
+**Verified.**
+- Before (main at c700175aa): `check_earth.py` 5 failing lines (`branches_e1` E2, `branches_lake_ramp` E3, `north_arrivals` E2, and the two above), `CHECK_EARTH: FAIL (76 verdicts, 15 earthworks)`. After: 3 failing lines, the three old ones, none about `oxgate_water*`.
+- `check_ways.py`: 1 failed of 56 checks before and after (a motorway-distance rule at corners [4, -6] and [4, -5], not the water's).
+- `OXGATE_WATER: PASS` (python); not rerun in the game, as nothing the game reads changed.
+
+**Not verified.** The 3 old reds are not mended (not this item's). Game version not advanced (no build change).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

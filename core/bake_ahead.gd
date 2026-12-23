@@ -38,6 +38,17 @@ var fault_title := false
 var fault_index := false        # --stepcost-break=index: the index written in play when the stamps are done, as before item 464 (tools/step_cost.gd must FAIL)
 var fault_near := false         # --bake-fault=near: in play the idle bake walks to the map's edge and reads each file it wrote back whole, as before item 442 (tools/bake.gd's T4 must FAIL)
 var fault_skip := "--bake-fault=skip" in OS.get_cmdline_user_args()     # a square whose files had to be asked for is passed over (tools/ahead.gd's ST8 must FAIL)
+var fault_hold := "--bake-fault=hold" in OS.get_cmdline_user_args()     # a piece too long for a frame held for ever, as before (tools/ahead.gd's ST9 must FAIL)
+var passed: Dictionary = {}     # square -> true: passed over for a piece longer than STREAM.idle_most_ms (the loader keeps it when somebody comes)
+var _only: Dictionary = {}      # those of the last walk of the rings: the only ones this walk is for (empty: all)
+var _walks := 0                 # how many times the rings were walked again for them (AGAIN at most)
+var _faded: Dictionary = {}     # a kind of piece (city.gd, _next_kind) whose long reading was made less of...
+var _tried: Dictionary = {}     # ...and then done again: long still, it is not made less of a second time
+const STILL := 0.5              # m/s: faster than this somebody is on the move, and no long piece is let through
+const AGAIN := 2
+var _held_at := Vector2i.MAX    # the square whose next piece is being held...
+var _held_since := 0            # ...since when, ms...
+var _held_last := 0             # ...and when it was last asked about
 var _again: Dictionary = {}     # a dear square let go half built -> how many times it was put back on the list
 var idle_list: Array = []       # the squares the idle bake baked, in order (tools/bake.gd's title check)
 var label: Label = null
@@ -251,10 +262,18 @@ func _finished(k: Vector2i) -> void:
 ## Our half-built square thrown away (city.gd, _drop_build): begun again from the start later.
 func dropped(k: Vector2i) -> void:
 	mine = Vector2i.MAX
+	if passed.has(k):
+		return                                # (let go by _held, and counted there)
 	stats["idle_dropped"] = int(stats.get("idle_dropped", 0)) + 1
-	if stage == "dear" and int(_again.get(k, 0)) < 2:
+	if stage == "dear":
+		_dear_again(k)
+
+
+## A dear square let go is tried again at the end of the list, twice at most.
+func _dear_again(k: Vector2i) -> void:
+	if int(_again.get(k, 0)) < 2:
 		_again[k] = int(_again.get(k, 0)) + 1
-		dear.append(k)                        # (a dear square let go is tried again at the end of the list, twice at most)
+		dear.append(k)
 
 
 ## Does any player's disc (or, on the title, the start's) reach square k?
@@ -331,6 +350,7 @@ func idle(left: int) -> bool:
 		return false
 	var a := Time.get_ticks_usec()
 	var did := ""
+	var stamped := int(stats["stamped"])
 	if stage != "idle":
 		# What the title left: its dear squares first, then its stamps; a piece a frame.
 		if stage == "dear" and mine == Vector2i.MAX and at < dear.size():
@@ -346,6 +366,7 @@ func idle(left: int) -> bool:
 				stats["dear_far"] = int(stats.get("dear_far", 0)) + 1   # (item 442: far off, left to the loader, which keeps it as it builds it when somebody comes)
 				did = "dear far %s" % k
 			elif _dear_stale(k):              # (one the loader has, or is building, is left to it)
+				passed.erase(k)               # (put back on the list: another try)
 				mine = k
 				if city._fits(k, left):       # (item 442: begun only if its first piece fits under the ceiling; else next frame)
 					_build_piece()
@@ -356,12 +377,12 @@ func idle(left: int) -> bool:
 			title_step(0)
 			did = "title"
 		else:
-			if not city._fits(mine, left):
+			if _held(mine, left, shells):
 				return false
-			_build_piece()
 			did = "piece %s" % mine
+			_build_piece()
 	elif mine != Vector2i.MAX:
-		if not city._fits(mine, left):
+		if _held(mine, left, shells):
 			return false
 		var k := mine
 		_build_piece()
@@ -391,10 +412,54 @@ func idle(left: int) -> bool:
 			did = "piece %s" % k
 	var ms := (Time.get_ticks_usec() - a) / 1000.0
 	stats["idle_pieces"] += 1
+	if not did.begins_with("asked") and (did != "title" or int(stats["stamped"]) > stamped):
+		stats["idle_done"] = int(stats.get("idle_done", 0)) + 1      # (one that got something done, and did not only wait)
 	stats["idle_ms"] += ms
 	if ms > float(stats["idle_most"]):
 		stats["idle_most"] = ms
 		stats["idle_most_at"] = did
+	return true
+
+
+## Is square k's next piece to wait, being longer (by what it lately took) than a frame has left? What
+## it took is only measured again by doing it, so held for good it held the bake for as long as the
+## player stood still: one slow reading, or a roundabout's own 12 ms, was enough. Held for
+## STREAM.idle_hold_secs with everybody standing still and the loader done, it is let through once. One
+## longer than STREAM.idle_most_ms has its square passed over, and the bake goes on; the reading is then
+## worth a fifth less, so that a few squares on one of its kind is done and measured afresh. Long again,
+## its kind is not tried again until the player has moved on.
+func _held(k: Vector2i, left: int, shells: Array) -> bool:
+	var cell: Dictionary = city.cell_at(k)
+	if city._fits(k, left) or cell["root"] != null and not cell.has("building"):      # (the second: the loader has finished it, and it is only to be ticked off)
+		_held_at = Vector2i.MAX
+		return false
+	if fault_hold or city._stamp_out.has(k) and city._stamp_waiting(k):
+		return true                           # (the second: it waits for its files, not for room in the frame)
+	var now := Time.get_ticks_msec()
+	var hold := float(city.stream["idle_hold_secs"]) * 1000.0
+	if _held_at != k or now - _held_last > hold or shells.any(func(sh): return float(sh[2]) > STILL) or city._to_build.any(func(q): return city.cell_at(q)["root"] == null):
+		_held_at = k
+		_held_since = now
+	_held_last = now
+	if now - _held_since < hold:
+		return true
+	_held_at = Vector2i.MAX
+	var kind: String = city._next_kind(k)
+	if city._next_took(k) <= float(city.stream["idle_most_ms"]):
+		if _faded.has(kind):
+			_tried[kind] = true
+		stats["let_through"] = int(stats.get("let_through", 0)) + 1
+		return false
+	if not _tried.has(kind):
+		city._next_fades(k)
+		_faded[kind] = true
+	passed[k] = true
+	stats["passed_over"] = int(stats.get("passed_over", 0)) + 1
+	if cell.has("building"):
+		city._drop_build(k)
+	mine = Vector2i.MAX
+	if stage == "dear":
+		_dear_again(k)
 	return true
 
 
@@ -404,6 +469,11 @@ func _next_ring(shells: Array):
 	var centre: Vector2i = city.cell_of(shells[0][0])
 	if _ring_at == Vector2i.MAX or (centre - _ring_at).length_squared() > 4:
 		_ring_at = centre
+		passed.clear()                       # (the player has moved on: what was passed over has another chance)
+		_only.clear()
+		_faded.clear()
+		_tried.clear()
+		_walks = 0
 		_ring = 0
 		_ring_i = 0
 	var walked := 0
@@ -415,7 +485,7 @@ func _next_ring(shells: Array):
 			_ring += 1
 			_ring_i = 0
 		walked += 1
-		if not kept_set.has(k) or done.has(k):
+		if not kept_set.has(k) or done.has(k) or passed.has(k) or not _only.is_empty() and not _only.has(k):
 			continue
 		var cell = city.cell_at(k)
 		if cell == null or cell["root"] != null or cell.has("building") or cell.has("waking"):
@@ -428,6 +498,12 @@ func _next_ring(shells: Array):
 		if inside:
 			continue
 		return k
+	if _ring > last and not passed.is_empty() and _walks < AGAIN:
+		_only = passed.duplicate()           # (one passed over early on, before its kind was measured afresh: the rings once more, for those alone)
+		passed.clear()
+		_walks += 1
+		_ring = 0
+		_ring_i = 0
 	return null
 
 
@@ -446,4 +522,4 @@ static func _ring_square(c: Vector2i, r: int, i: int) -> Vector2i:
 
 
 func summary() -> String:
-	return "BAKE AHEAD: %s; world part %.1f ms; title: %d dear squares (%d baked, %d fresh, %d the loader's, %d refused), %d stamps worked out, %.1f ms over %d frames (most %.1f); idle: %d pieces, %d squares baked, %d checked fresh, %d let go half built, %.1f ms (most %.2f, %s); the stage at the end: %s" % [str(stats["started_in"]), stats["world_ms"], stats["dear"], stats["dear_baked"], stats["dear_fresh"], stats["dear_loader"], stats["dear_refused"], stats["stamped"], stats["title_ms"], stats["title_frames"], stats["title_most"], stats["idle_pieces"], stats["idle_baked"], stats["idle_fresh"], int(stats.get("idle_dropped", 0)), stats["idle_ms"], stats["idle_most"], str(stats["idle_most_at"]), stage]
+	return "BAKE AHEAD: %s; world part %.1f ms; title: %d dear squares (%d baked, %d fresh, %d the loader's, %d refused), %d stamps worked out, %.1f ms over %d frames (most %.1f); idle: %d pieces, %d squares baked, %d checked fresh, %d let go half built, %d long pieces let through, %d squares passed over, %.1f ms (most %.2f, %s); the stage at the end: %s" % [str(stats["started_in"]), stats["world_ms"], stats["dear"], stats["dear_baked"], stats["dear_fresh"], stats["dear_loader"], stats["dear_refused"], stats["stamped"], stats["title_ms"], stats["title_frames"], stats["title_most"], stats["idle_pieces"], stats["idle_baked"], stats["idle_fresh"], int(stats.get("idle_dropped", 0)), int(stats.get("let_through", 0)), int(stats.get("passed_over", 0)), stats["idle_ms"], stats["idle_most"], str(stats["idle_most_at"]), stage]

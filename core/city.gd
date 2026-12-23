@@ -134,6 +134,8 @@ const STREAM := {
 	"ceiling_peak": 0.0, # ...and this share of its recent slowest counted against it as well as its mean (1.0 cost the same, and gained nothing over 1.15)
 	"title_bake_ms": 25.0, # the kept city's bake on the title screen does this long a frame (core/bake_ahead.gd)...
 	"idle_speed": 6.0,     # ...and in play bakes a piece a frame when the loader has nothing to do and nobody is faster than this (m/s)
+	"idle_hold_secs": 1.0, # ...a piece too long for ceiling_ms is held this long, everybody standing still and the loader done, and then...
+	"idle_most_ms": 24.0,  # ...let through once if it lately took no more than this; a square with a longer one is passed over, and left to the loader or a later try
 	"idle_rings": 10.0,    # ...on squares at most this many rings of squares round the first player (item 442: unbounded, 541 squares out to the map's edge were built at 0 km/h in walaby's play of 0.593; the disc itself reaches ring 6 standing); 0: the whole map
 	"middle_far": 2000.0,  # the middle level (core/middle.gd; the kept city, step 6) is drawn out to this many metres; 0: none
 	"stamp_wait_secs": 5.0, # a square waits this long at most for the files its stamp needs hashed on another thread (item 537), then hashes them itself
@@ -1707,7 +1709,7 @@ func refresh(everything: bool = false, at_once: bool = true) -> void:
 			elif cell.has("building"):
 				# This one square is deliberately outside the loaded area. A refresh
 				# must not throw away its progress every quarter second at rest.
-				if bake_ahead != null and bake_ahead.mine == k and bake_ahead.stage == "idle" and bake_ahead.can_idle(shells):
+				if bake_ahead != null and bake_ahead.mine == k and bake_ahead.stage in ["dear", "idle"] and bake_ahead.can_idle(shells):
 					continue
 				_drop_build(k)
 		elif past > (0.0 if trim_band else SHELL_KEEP):
@@ -2035,6 +2037,27 @@ func _fits(k: Vector2i, left: int, piece: String = "") -> bool:
 	if e.is_empty():
 		return true
 	return maxf(float(e[0]), float(e[1]) * float(stream["ceiling_peak"])) * float(stream["ceiling_margin"]) * 1000.0 <= left
+
+
+## The key in _est that square k's next piece is judged by (_fits): its own kind's, or the piece's over all squares.
+func _next_kind(k: Vector2i) -> String:
+	var cell: Dictionary = cell_at(k)
+	var piece: String = BUILD_PIECES[int(cell["building"]["stage"]) if cell.has("building") else 0]
+	var own := _est_key(piece, k)
+	return own if _est.has(own) else piece
+
+
+## What square k's next piece has lately taken, ms (0: not known).
+func _next_took(k: Vector2i) -> float:
+	var e: Array = _est.get(_next_kind(k), [])
+	return 0.0 if e.is_empty() else float(e[0])
+
+
+## That reading worth a fifth less (core/bake_ahead.gd passed the square over for it, and so did not measure it again).
+func _next_fades(k: Vector2i) -> void:
+	var e: Array = _est.get(_next_kind(k), [])
+	if not e.is_empty():
+		e[0] = float(e[0]) * 0.8
 
 
 ## The key a piece's time is kept under in _est: the piece, the block, and how many ways cross the square.

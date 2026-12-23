@@ -433,9 +433,9 @@ def earthworks(H, rivers):
     return [{"name": NAME, "kind": "works", "ways": ROADS, "face": FACE, "bare": True,
              "levels": [{"how": "cut", "y": BED, "line": line}],
              "ramps": [launch(Ground(H), Line(line))]},
-            {"name": NAME + "_flat", "kind": "works", "face": FLAT_FACE, "bare": True,
+            {"name": NAME + "_flat", "kind": "works", "ways": ROADS, "face": FLAT_FACE, "bare": True,
              "levels": [{"how": "cut", "y": FLAT_Y, "line": flat_line()}]},
-            {"name": NAME + "_roll", "kind": "works", "face": ROLL_FACE, "bare": True,
+            {"name": NAME + "_roll", "kind": "works", "ways": ROADS, "face": ROLL_FACE, "bare": True,
              "levels": [{"how": "cut", "y": FLAT_Y, "line": line}]}]
 
 
