@@ -84000,6 +84000,66 @@ At 150 ms the fault did not show on today's code either (two runs of eight), so 
 
 **Backlog.** The town walk of card T01 goes on (`pc/town-walk-fixes`).
 
+## Iteration 970 (2026-12-23 16:44): one command says which of a mod's scripts the game refused, and why (card B04, part 2)
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** `python3 tools/mod_scripts.py mods/yours` starts one headless host with the base game and only that mod (the other mods in `mods/` are skipped; a folder outside `mods/` is copied to a scratch root and given with `--mod-root=`), reads the loader's own `Mods: refused` lines for that mod, and prints each with its reason and the engine's `SCRIPT ERROR` lines about it (folders scrubbed). It ends `MOD_SCRIPTS: PASS` or `FAIL`. No change to how any script behaves. `mods/README.md` names it; it is in `tools/sweep.json` (`mod_scripts`, on `mods/example`).
+
+**Verified.**
+- `mods/example`: `MOD_SCRIPTS: PASS` (21 s).
+- Shown to fail: a scratch mod whose script has a missing bracket prints `refused scripts/oops.gd: the script did not load (a mistake in it), so it does not run`, then the engine's `Expected closing ")" after call arguments` and FAIL, exit 1. A scratch mod whose script extends Resource prints `refused scripts/res.gd: a script must extend Node` and FAIL.
+- `--selftest` reads three made logs (a refusal, a clean one, a crash exit) and gets FAIL, PASS, FAIL.
+- Load check: `LOAD fixed=311 roaming=77`, no errors, exit 0 (after importing the new models that main brought in).
+
+**Not verified.** Windows (`.test/checks/room.py` wrapping is not written; it runs as a plain command). A script that loads but fails at run time is not a refusal and is not reported. Whether a mistake in one listener stops the other listeners of its event: still NOT KNOWN. `tools/broken_mods.py` still has no script with a mistake in it; this tool's two scratch mods are not kept in the repository.
+
+**Backlog.** Comments for the 19 calls with none; the machine of the 14 "NOT KNOWN" events.
+
+## Iteration 971 (2026-12-23 16:45): Oxgate's painted town squares on a guest's screen are checked: the guest halves of Windows 727 and 731 pass
+
+*Written by Claudia, on the Mac.*
+
+**What a player sees.** Nothing new; the game is not changed. A guest standing in the strip, the mall, the hospital, the medical offices or the clinic sees the painted models the host sees, with the same lit windows, and a car driven through the lots is in the same place on both copies.
+
+**What changed.** Tests only, so no version step. New `tools/town_guest.gd` (`--townguest --map=base:region`, host and guest; `--townguest-only=strip|mall|hospital|medical|clinic`). For each piece both copies stand in it and:
+- T1 count, within 150 m, the painted surfaces (material with a painted image), those lit (a window mask or a light picture), the meshes and the stamped instances: guest = host. Strip 185 painted, 154 lit, 821 meshes, 106 stamped; mall 28, 0, 905, 75; hospital 29, 6, 404, 133; medical offices 40, 10, 416, 123; clinic 26, 6, 403, 244.
+- T2 the guest asks for a sedan, gets in and drives it 12 s through the lots: the host's copy is 0.00 to 1.40 m from the guest's and on the ground (-0.05 to 0.08 m).
+- T3 the guest walks 8 s: the host has it 0.00 m from where it says, on the ground.
+
+**Verified.** Headless on Mark, one host and one guest, on main at 6a0c1052d.
+- All five pieces: `TOWNGUEST: PASS` (20 verdicts), host and guest exit 0.
+- Made faults on the guest, on the strip: `--townguest-break=plain` (5 painted surfaces fewer) fails T1 (180 against 185); `--townguest-break=lift` (everything 3 m high) fails T2 (3.46 m) and T3 (3.00 m).
+- Load check: `LOAD fixed=311 roaming=77`, no errors, exit 0 (before landing).
+
+**Faults seen in the town's scenes (not mended, as ordered).**
+- **Mall, the square at x -6150, z 8250 and the squares round it:** 28 painted surfaces and **none with lit windows or a light picture**, on the host and on the guest alike. The other four pieces have lit surfaces (154, 6, 10, 6). Windows 731 says the mall's windows light at night; they do not appear to.
+- The scenes of these squares have no walk-in door (they are painted fronts), so "walks through a painted door" is **not checked**; the check says so in its header.
+
+**The checks changed.** One check added; not in the sweep (about 9 minutes).
+
+**Not verified.** Windows, a window, night itself (lit surfaces are counted, not seen lit), the strip's own tools. The further town pieces that come onto main this afternoon: the check takes a piece by name in a list (`PIECES`), so each is one line.
+
+**Backlog.** The gorge's guest half, when it lands.
+
+## Windows 743 (2026-12-23 16:46): `make_oxgate_hospital.py` writes nothing when the paint moves a building (mends Windows 731 and 733)
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.889 (carried over, tools only)
+
+**What was wrong.** The same gap Windows 742 closed in `make_oxgate.py`: `tools/make_oxgate_hospital.py` dressed each of its scenes (`oxgate_painted.dress`) and wrote it at once, so a dressing that lost, moved or doubled a building was written and the run still said `OXGATE_HOSPITAL: PASS`. It writes the hospital, medical offices, clinic, Motors on Main, Main's north and south rows and the mall: 35 scenes.
+
+**What changed.** Tools only, no game change. The maker stages every scene, made and dressed, and compares each one's buildings (node, the model it is a painting of, its transform) before and after dressing, as `oxgate_painted.check` does. On any difference it prints `OXGATE_HOSPITAL: FAIL, nothing written` and exits 1 before writing a file. Otherwise it writes all 35 and says so. New made fault `--break=moved`: the first building of the first scene that has one (`oxgate_hospital_b1`) 0.5 m off where it was written.
+
+**Verified.**
+- Main's maker, with the dressing moving that building: it wrote `oxgate_hospital_b1.tscn` with the building moved, printed `OXGATE_HOSPITAL: PASS` and exited 0.
+- The new maker with the same: `OXGATE_HOSPITAL: FAIL, nothing written: oxgate_hospital_b1: 1 buildings lost or moved, 1 new or doubled`, exit 1, no file touched. `--break=moved` the same.
+- The real run: `OXGATE_HOSPITAL: PASS`, every building where it was written in 35 scenes, and all 35 byte-identical to main. Python only; no game run was needed.
+
+**Not verified.** A second reader.
+
+**Backlog.** The mall's windows dark at night (the next mend on `pc/town-walk-fixes`), then the town walk of card T01 goes on.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
