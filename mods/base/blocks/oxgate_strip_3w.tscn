@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
 [ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
 [ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="Script" path="res://core/blocks/night_glass.gd" id="night_glass"]
 
 [node name="oxgate_strip_3w" type="Node3D"]
 script = ExtResource("block")
@@ -27,6 +28,12 @@ transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -6.0, 0, 0.0)
 metadata/pad = "car_dealer"
 metadata/height = 8.7
 metadata/walk_in = true
+
+[node name="NightGlass" type="Node3D" parent="Buildings/CarDealer"]
+script = ExtResource("night_glass")
+target = NodePath("..")
+share = 0.9
+by_world = true
 
 [node name="CarDealerTrim" parent="Buildings" instance=ExtResource("oxgate_motors_painted")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -6.0, 0, 0.0)

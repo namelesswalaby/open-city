@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
 [ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
 [ext_resource type="PackedScene" path="res://mods/base/models/oxgate_mall.glb" id="oxgate_mall"]
+[ext_resource type="Script" path="res://core/blocks/night_glass.gd" id="night_glass"]
 
 [node name="oxgate_mall_b2" type="Node3D"]
 script = ExtResource("block")
@@ -63,6 +64,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40.0, 0, 45.0)
 metadata/pad = false
 metadata/height = 17.0
 metadata/walk_in = true
+
+[node name="NightGlass" type="Node3D" parent="Buildings/Mall"]
+script = ExtResource("night_glass")
+target = NodePath("..")
+share = 0.6
+by_world = true
 
 [node name="Vehicles" type="Node3D" parent="."]
 

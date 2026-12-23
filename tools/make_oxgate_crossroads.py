@@ -20,6 +20,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import oxgate_painted                                       # noqa: E402  (the painted buildings: every scene goes through it)
+import night_glass_tscn                                     # noqa: E402  (a building's glass lit at night)
 import plan_oxgate_crossroads as C                          # noqa: E402  (the drawing: STRIP, HWY_X, W_HWY)
 
 OUT = os.path.join(HERE, "..", "mods", "base", "blocks")
@@ -335,6 +336,20 @@ NIGHT_LIT = {(7750, "east"): {"Sign": ("lamp_sign", "Color(1, 0.957, 0.863, 1)",
              (8350, "west"): {"Sign": ("lamp_sign", "Color(1, 0.957, 0.863, 1)", 1.6)}}
 
 
+# Unpainted buildings whose own window glass is lit at night, some panes and not others (core/blocks/night_glass.gd, role "glass"):
+# {model: share of its panes lit}. A showroom is lit after dark: the stock is the shop window.
+LIT_GLASS = {"kit_showroom": 0.9}
+
+
+def glass_nodes(label, model):
+    """The NightGlass node inside the building `label` of this model, if its glass is to be lit (LIT_GLASS), as lines."""
+    if model not in LIT_GLASS:
+        return []
+    lines = []
+    night_glass_tscn.child(lines.append, "Buildings/" + label, share=LIT_GLASS[model])
+    return ["\n".join(lines)]
+
+
 def night_nodes(row, side):
     """The night_glass nodes that light a center's sign and canopy (NIGHT_LIT), as lines of its scene."""
     out = []
@@ -357,8 +372,8 @@ def write_center(row, side):
            '[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]',
            '[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]',
            '[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]']
-    if (row, side) in NIGHT_LIT:
-        out += ['[ext_resource type="Script" path="res://core/blocks/night_glass.gd" id="night_glass"]']
+    if (row, side) in NIGHT_LIT or any(b[1][0] in LIT_GLASS for b in builds):
+        out += [night_glass_tscn.EXT]
     out += ['[ext_resource type="PackedScene" path="res://mods/base/models/%s.glb" id="%s"]' % (mm, mm) for mm in models]
     out += ['', '[node name="%s" type="Node3D"]' % nm, 'script = ExtResource("block")',
             'title = "%s, the highway strip, Oxgate"' % spec["title"], 'ground_color = Color(0.36, 0.4, 0.26, 1)', 'street_fill = 0.3',
@@ -378,6 +393,7 @@ def write_center(row, side):
             out += ['[node name="%s%s" parent="Buildings" instance=ExtResource("%s")]' % (label, k + 1 if units > 1 else "", model[0]),
                     'transform = ' + face % (round(x, 2), round(z + along, 2)), 'metadata/pad = "%s"' % label.lower(),
                     'metadata/height = %s' % model[3], 'metadata/walk_in = true', '']
+            out += glass_nodes(label + (str(k + 1) if units > 1 else ""), model[0])
         if label in dress:
             out += ['[node name="%s%s" parent="Buildings" instance=ExtResource("%s")]' % (label, dress[label][1], dress[label][0]),
                     'transform = ' + face % (round(x, 2), round(z, 2)), 'metadata/pad = false', 'metadata/height = %s' % dress[label][2], '']
@@ -476,8 +492,8 @@ def write(row, side):
            '[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]',
            '[ext_resource type="PackedScene" path="res://mods/base/models/%s.glb" id="%s"]' % (model[0], model[0]),
            '[ext_resource type="PackedScene" path="res://mods/base/models/%s.glb" id="%s"]' % (pylon_model(row, side), pylon_model(row, side))]
-    if (row, side) in NIGHT_LIT:
-        out += ['[ext_resource type="Script" path="res://core/blocks/night_glass.gd" id="night_glass"]']
+    if (row, side) in NIGHT_LIT or model[0] in LIT_GLASS:
+        out += [night_glass_tscn.EXT]
     out += ['',
            '[node name="%s" type="Node3D"]' % nm, 'script = ExtResource("block")',
            'title = "The %s, the highway strip, Oxgate"' % name, 'ground_color = Color(0.36, 0.4, 0.26, 1)', 'street_fill = 0.3',
@@ -495,6 +511,7 @@ def write(row, side):
         out += ['[node name="%s%s" parent="Buildings" instance=ExtResource("%s")]' % (name.title().replace(" ", ""), k + 1 if units > 1 else "", model[0]),
                 'transform = ' + face % (round(x, 2), round(z + along, 2)), 'metadata/pad = "%s"' % name.replace(" ", "_"),
                 'metadata/height = %s' % model[3], 'metadata/walk_in = true', '']
+        out += glass_nodes(name.title().replace(" ", "") + (str(k + 1) if units > 1 else ""), model[0])
     for label, (asset, suffix, height) in dress.items():
         out += ['[node name="%s%s" parent="Buildings" instance=ExtResource("%s")]' % (label, suffix, asset),
                 'transform = ' + face % (round(x, 2), round(z, 2)), 'metadata/pad = false', 'metadata/height = %s' % height, '']

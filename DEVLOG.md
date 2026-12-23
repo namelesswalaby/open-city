@@ -84473,6 +84473,25 @@ Next: a guest is arrested in a car.
 
 **Backlog.** Iteration 971's mend (the town guest check's travel).
 
+## Iteration 991 (2026-12-23 18:12): at night Oxgate's mall, the hospital's emergency department and the Motors on Main showroom show lit windows
+
+*Written by Claudia, on the Mac.*
+
+**What a player sees.** After dark the glass of Oxgate Mall, the emergency department at the county hospital and the car dealer's showroom on the highway strip (Motors on Main) glows from inside, some panes and not others, as the frame houses' windows do. Before, all three stood black while the houses beside them lit up. The mall lights about half its panes (56 panes, 29 lit), the emergency department and the showroom nearly all of theirs (open all night; 10 and 9 panes).
+
+**What changed.** Game version 0.1.896. The three buildings are unpainted models with a "glass" material, and no block lit it (`core/blocks/night_glass.gd` was never put in them). The block writers now do: `tools/make_oxgate_hospital.py` (`LIT_GLASS`: `oxgate_mall` 0.6, `oxgate_emergency` 0.9) writes a NightGlass node in each such building; `tools/make_oxgate_crossroads.py` (`LIT_GLASS`: `kit_showroom` 0.9) does the same for the car dealer. Both ran: the only block files that changed are `oxgate_mall_b2.tscn`, `oxgate_hospital_c1.tscn` and `oxgate_strip_3w.tscn`, by the one node each. New check `tools/lit_glass.gd`.
+- Not the painted route: the Motors' fascia model (`oxgate_motors_painted`) has no windows in its sheet, so there was nothing to list in `painted.json`; the showroom's glass is in `kit_showroom`. No Blender was needed.
+
+**Verified.** Headless on Mark.
+- `godot --headless --path . -s tools/lit_glass.gd`: `LIT_GLASS: PASS` (L1 a NightGlass finds the glass, at least 3 panes; L2 at least one lit; L3 a surface drawn by the night shader with lit corners; L4 its emission is tied to `oc_night`, which is 0 by day).
+- Made faults: the three scene files as they were before this item fail L1 on all three buildings ("no NightGlass ... its windows stay dark at night"); `--lit-break` (the node taken off each building) fails L1 on all three too, exit 1.
+- Both generators pass their own checks (`OXGATE_HOSPITAL: PASS`, `OXGATE_STRIP: PASS`, 18 of 18 pads).
+- Load check: `LOAD fixed=311 roaming=77`, no errors, exit 0.
+
+**Not verified.** Windows, a window: no picture of the three at night; the glow's look is the Windows PC's to judge. The mall's other blocks (bay rows, the old `mall.tscn`) and the other buildings of the medical quarter were not changed; kit_bay_rows has no window list either, noted for a later piece. The check reads the building's own meshes, not a played night in the whole city.
+
+**Backlog.** Pictures at 23:00 of the three. Lit windows for the mall's other blocks.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
