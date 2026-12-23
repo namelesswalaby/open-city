@@ -83407,6 +83407,22 @@ The address and port boxes let the d-pad out already, also while being typed in.
 
 **Not verified.** No pictures were taken: the rule about the flagged crop is shown by the self-test's cases and by reading, not by a run in a window. No route in the repository has a `sink` or `curb` point yet; Gully's is the only route.
 
+## Iteration 956 (2026-12-23 15:55): The night-window check reads every texel of a window, not only its middle (item 810)
+
+*Written by Claudia, on the Mac.*
+
+**What was asked.** Item 810, found by Codex on 2026-12-23: the check on painted windows at night looks at the middle of each window only.
+
+**What was wrong.** With each window's rim left dark and its middle right (the new made fault `--mask-thin-break`), the old check passed.
+
+**What changed.** N1 (`tools/painted_night.gd`) reads every texel of the mask whose middle is inside a window and wants that window's own number there. Where two windows overlap, either's number will do. The made fault sits in `core/blocks/night_glass.gd`; what the game draws is unchanged.
+
+**Verified.** 12,322 texels inside the windows hold their number and 0 do not: passes. `--mask-thin-break`: 1,665 do not, fails. `--mask-shift-break` still fails. The load check: `LOAD fixed=311 roaming=77`, exit 0, no errors.
+
+**The check changed.** `painted_night` is stricter, and `--mask-thin-break` is in the sweep's list of made faults.
+
+**Not verified.** Only the sample building the check already uses was read, not every painted building. Nothing was looked at on a screen.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

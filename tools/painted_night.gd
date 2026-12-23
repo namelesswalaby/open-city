@@ -10,7 +10,7 @@ extends SceneTree
 ##   N1 the windows are read from a mask in the same material: every painted surface wears one lit
 ##      material shared by both copies, whose shader samples the mask and adds its light to EMISSION;
 ##      the mask holds every window mods/base/painted.json lists, each its own number, at each
-##      window's centre, and every wall texel outside the windows is dark;
+##      window's centre and on every texel whose middle is inside it, and every wall texel outside the windows is dark;
 ##   N2 dusk and morning (NightGlass.window_lit, the shader's own sums): none lit by day (oc_night 0)
 ##      or at first dusk (0.05); some lit at full night, more than at half dark; the two buildings
 ##      do not light the same windows;
@@ -25,6 +25,7 @@ extends SceneTree
 ##   F3 the near version stays solid until the far one is whole over it, so nobody sees a room through its walls.
 ## --room-fade-break: the near version fades too, as it did before 2026-12-22 (F3 FAILS);
 ## --nightlit-break: the windows ignore the night (N2 FAILS); --far-break: no far version (F1 FAILS);
+## --mask-thin-break: each window's rim left dark, its centre right (N1 FAILS);
 ## --mask-shift-break: the mask's windows drawn 6 texels off, their numbers kept (N1 FAILS).
 ## Ends with PAINTED_NIGHT: PASS or FAIL.
 
@@ -148,6 +149,31 @@ func _initialize() -> void:
 				_fail("window %d's centre (%d, %d in the mask) holds %d, not %d" % [i + 1, cx, cy, v, ids[i]])
 			else:
 				centres_ok += 1
+		# (every texel, not the centre alone: item 810, Codex 2026-12-23. One in two windows' overlap may hold either number.)
+		var held := 0
+		var wrong := 0
+		var first_wrong := ""
+		for y in img.get_height():
+			for x in img.get_width():
+				var may := []
+				for i in windows.size():
+					var r: Array = windows[i]
+					var px := (x + 0.5) * step
+					var py := (y + 0.5) * step
+					if px > float(r[0]) + 0.01 and px < float(r[2]) - 0.01 and py > float(r[1]) + 0.01 and py < float(r[3]) - 0.01:
+						may.append(ids[i])
+				if may.is_empty():
+					continue
+				var v := roundi(img.get_pixel(x, y).r * 255.0)
+				if v in may:
+					held += 1
+				else:
+					wrong += 1
+					if first_wrong == "":
+						first_wrong = "(%d, %d) holds %d, not %s" % [x, y, v, may]
+		print("PAINTED_NIGHT: mask: %d texels inside the windows hold their window's number, %d do not" % [held, wrong])
+		if held == 0 or wrong > 0:
+			_fail("%d texels inside the windows do not hold their window's number: %s" % [wrong, first_wrong])
 		var wall_lit := 0
 		var wall_dark := 0
 		var first_lit := Vector2i(-1, -1)
