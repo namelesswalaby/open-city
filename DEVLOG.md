@@ -85257,6 +85257,17 @@ is built and waits for its last check.
 - A second reader.
 
 **Backlog.** Gemini's second point (write all or nothing) waits for Push Main Street's shared function. The hospital and edge makers still read glass from the record: right today for every model they light, not guarded.
+## Iteration 1011 (2026-12-23 18:39): the big river's two tools are named in the catalog
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** Notes only: `docs/testing_catalog.md` names `tools/make_oxgate_bigriver.py` (what it writes: the big river's earthworks, which `make_region.py` puts into `region.json`, and no lowered corner; how to run it; its made faults; the Oxgate section's river ground it owns) and `tools/oxgate_bigriver.gd` (the `--bigriver` game check, B1 to B6, its made faults). Iteration 1009 added both without naming them.
+
+**Verified.** `check_contributing`: before `CONTRIBUTING: FAIL (1)` (`R1 tools/make_oxgate_bigriver.py is not named in CONTRIBUTING.md`), after `CONTRIBUTING: PASS`; `--break=R1` still FAILs. `make_oxgate_bigriver.py` prints `OXGATE_BIGRIVER: PASS`; `--break=ridge` FAILs.
+
+**Not verified.** The `--bigriver` game check was not run here. Neither tool has a `tools/sweep.json` entry, so the sweep does not run them: that is R01's to add (E).
+
+**Backlog.** The pursuit red (in hand).
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
