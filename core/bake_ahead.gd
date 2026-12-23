@@ -50,6 +50,8 @@ var _held_at := Vector2i.MAX    # the square whose next piece is being held...
 var _held_since := 0            # ...since when, ms...
 var _held_last := 0             # ...and when it was last asked about
 var _again: Dictionary = {}     # a dear square let go half built -> how many times it was put back on the list
+var why := "no file"            # why `mine` is built live: "no file", or "stale" (city.gd, _square_file, which then reads none)
+var saving: Dictionary = {}     # square -> [its file's stamp, the stage it was built in]: being finished off on another thread (city.gd, _write_square; _saves_in)
 var idle_list: Array = []       # the squares the idle bake baked, in order (tools/bake.gd's title check)
 var label: Label = null
 var stats := {"world_ms": 0.0, "dear": 0, "dear_baked": 0, "dear_fresh": 0, "dear_loader": 0, "dear_refused": 0,
@@ -181,15 +183,60 @@ func _rings() -> int:
 	return 0 if fault_near else int(float(city.stream.get("idle_rings", 0.0)))
 
 
-## Is square k's file there with the stamp this machine works out now (F7)?
+## Is square k's file there with the stamp this machine works out now (F7)? Its first line says which it
+## has: read on another thread in play (_head_ready), here on the title.
 func _fresh(k: Vector2i) -> bool:
 	if done.has(k):
 		return true
-	var data = Baked.load_file(Baked.path_of(city, k))
-	if data != null and str(data.stamp) == Baked.expected(city, k):
-		done[k] = true
+	var path := Baked.path_of(city, k)
+	var has := ""
+	if Baked.fault_main_disk:
+		var data = Baked.load_file(path)
+		has = str(data.stamp) if data != null else ""
+	elif Baked.head_here(path):
+		has = Baked.head_take(path)
+	else:
+		has = Baked.head_stamp(path)
+	if has == "" or has != Baked.expected(city, k):
+		why = "no file" if has == "" else "stale"
+		return false
+	done[k] = true
+	return true
+
+
+## In play: is the first line of square k's file here? If not it is asked for, with those of the squares
+## that come after it, and the bake comes back to the same square until it is.
+const HEADS := 16
+func _head_ready(k: Vector2i) -> bool:
+	if done.has(k) or Baked.fault_main_disk or Baked.head_here(Baked.path_of(city, k)):
 		return true
+	var next: Array = [k]
+	if stage == "dear":
+		next.append_array(dear.slice(at + 1, at + HEADS))
+	else:
+		for i in range(_ring_i, mini(_ring_i + HEADS - 1, 8 * _ring)):
+			next.append(_ring_square(_ring_at, _ring, i))
+	var paths: Array = []
+	for q: Vector2i in next:
+		if q == k or kept_set.has(q) and not done.has(q) and not _loaders(q) and not saving.has(q):
+			paths.append(Baked.path_of(city, q))
+	if Baked.heads_ask(paths):
+		stats["heads_asked"] = int(stats.get("heads_asked", 0)) + paths.size()
 	return false
+
+
+## The files finished off on the other thread since the last frame: theirs are the squares done.
+func _saves_in() -> void:
+	for k: Vector2i in saving.keys():
+		var err := Baked.saved(Baked.path_of(city, k))
+		if err == ERR_BUSY:
+			continue
+		if k == mine:
+			if err == OK:
+				city.written[k] = saving[k][0]    # (it has a piece to go yet: _finished judges it, once)
+		else:
+			_kept(k, err == OK and str(saving[k][0]) == Baked.expected(city, k), saving[k][1])
+		saving.erase(k)
 
 
 ## In play: can square k's stamp be had without reading a model file on the main thread? If not, its
@@ -248,15 +295,21 @@ func _finished(k: Vector2i) -> void:
 	else:
 		ok = str(city.written.get(k, "")) == Baked.expected(city, k)
 	city.written.erase(k)
+	if not saving.has(k):                     # (else _saves_in says)
+		_kept(k, ok, stage)
+	if not _wanted(k):
+		city._unload(k, false)                # (freed, not kept in memory: nobody came here; item 381)
+
+
+## Square k is built: is its file good?
+func _kept(k: Vector2i, ok: bool, of: String) -> void:
 	if ok:
 		done[k] = true
-	if stage == "dear":
+	if of == "dear":
 		stats["dear_baked" if ok else "dear_refused"] += 1
 	elif ok:
 		stats["idle_baked"] += 1
 		idle_list.append(k)
-	if not _wanted(k):
-		city._unload(k, false)                # (freed, not kept in memory: nobody came here; item 381)
 
 
 ## Our half-built square thrown away (city.gd, _drop_build): begun again from the start later.
@@ -289,6 +342,8 @@ func _process(_delta: float) -> void:
 	if city == null or not city.bake:
 		return
 	if main.in_game:
+		if not saving.is_empty():
+			_saves_in()
 		if label != null:
 			label.queue_free()
 			label = null
@@ -357,7 +412,7 @@ func idle(left: int) -> bool:
 			var k: Vector2i = dear[at]
 			var c: Vector2i = city.cell_of(shells[0][0])
 			var far: bool = _rings() > 0 and maxi(absi(k.x - c.x), absi(k.y - c.y)) > _rings()
-			var ready: bool = far or _loaders(k) or _stamp_ready(k)
+			var ready: bool = far or _loaders(k) or _head_ready(k) and _stamp_ready(k)
 			if ready or fault_skip:
 				at += 1
 			if not ready:
@@ -393,7 +448,7 @@ func idle(left: int) -> bool:
 		var k = _next_ring(shells)
 		if k == null:
 			return false
-		if not _stamp_ready(k):
+		if not (_head_ready(k) and _stamp_ready(k)):
 			if _ring_at == at_was:
 				_ring = was[0]
 				_ring_i = was[1]
@@ -485,7 +540,7 @@ func _next_ring(shells: Array):
 			_ring += 1
 			_ring_i = 0
 		walked += 1
-		if not kept_set.has(k) or done.has(k) or passed.has(k) or not _only.is_empty() and not _only.has(k):
+		if not kept_set.has(k) or done.has(k) or passed.has(k) or saving.has(k) or not _only.is_empty() and not _only.has(k):
 			continue
 		var cell = city.cell_at(k)
 		if cell == null or cell["root"] != null or cell.has("building") or cell.has("waking"):

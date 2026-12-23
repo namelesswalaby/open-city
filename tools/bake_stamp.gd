@@ -233,3 +233,4 @@ func _build(k: Vector2i) -> void:
 	var guard := 0
 	while not city._build_step(k) and guard < 500:
 		guard += 1
+	Baked.disk_finish()                   # (its file is finished off on another thread: here and whole before it is looked at)
