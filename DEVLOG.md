@@ -84000,6 +84000,22 @@ At 150 ms the fault did not show on today's code either (two runs of eight), so 
 
 **Backlog.** The town walk of card T01 goes on (`pc/town-walk-fixes`).
 
+## Iteration 970 (2026-12-23 16:44): one command says which of a mod's scripts the game refused, and why (card B04, part 2)
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** `python3 tools/mod_scripts.py mods/yours` starts one headless host with the base game and only that mod (the other mods in `mods/` are skipped; a folder outside `mods/` is copied to a scratch root and given with `--mod-root=`), reads the loader's own `Mods: refused` lines for that mod, and prints each with its reason and the engine's `SCRIPT ERROR` lines about it (folders scrubbed). It ends `MOD_SCRIPTS: PASS` or `FAIL`. No change to how any script behaves. `mods/README.md` names it; it is in `tools/sweep.json` (`mod_scripts`, on `mods/example`).
+
+**Verified.**
+- `mods/example`: `MOD_SCRIPTS: PASS` (21 s).
+- Shown to fail: a scratch mod whose script has a missing bracket prints `refused scripts/oops.gd: the script did not load (a mistake in it), so it does not run`, then the engine's `Expected closing ")" after call arguments` and FAIL, exit 1. A scratch mod whose script extends Resource prints `refused scripts/res.gd: a script must extend Node` and FAIL.
+- `--selftest` reads three made logs (a refusal, a clean one, a crash exit) and gets FAIL, PASS, FAIL.
+- Load check: `LOAD fixed=311 roaming=77`, no errors, exit 0 (after importing the new models that main brought in).
+
+**Not verified.** Windows (`.test/checks/room.py` wrapping is not written; it runs as a plain command). A script that loads but fails at run time is not a refusal and is not reported. Whether a mistake in one listener stops the other listeners of its event: still NOT KNOWN. `tools/broken_mods.py` still has no script with a mistake in it; this tool's two scratch mods are not kept in the repository.
+
+**Backlog.** Comments for the 19 calls with none; the machine of the 14 "NOT KNOWN" events.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
