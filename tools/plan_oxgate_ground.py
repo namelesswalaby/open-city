@@ -426,7 +426,7 @@ def blocks():
     out = {}
     for c in MAP["cells"]:
         b = c["block"]
-        if "oxgate_" in b:
+        if "oxgate_" in b and not b.startswith("base:oxgate_gorge_"):      # (the river's own blocks stand on its bank by design)
             out.setdefault(GROUPS.get(b.split("oxgate_")[1].split("_")[0], "?"), []).append(tuple(c["at"]))
     return out
 

@@ -25,8 +25,10 @@ BREAK = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--break=
 RING = [(-1500, 7440, 150), (-1625, 7060, 140), (-1800, 6640, 150), (-1905, 6350, 145), (-2030, 6030, 150), (-2330, 5700, 165), (-2760, 5420, 155),
         (-3250, 5200, 150), (-3640, 5140, 160), (-3960, 5020, 150), (-4100, 4750, 145), (-4260, 4530, 160), (-4780, 4385, 150), (-5400, 4210, 165),
         (-5940, 4170, 175), (-6450, 4315, 150), (-6830, 4520, 150), (-7080, 4750, 145), (-7370, 4985, 160), (-7720, 5090, 150), (-8050, 5215, 145),
-        (-8240, 5480, 150), (-8325, 5850, 155), (-8318, 6350, 145), (-8275, 6900, 155), (-8300, 7400, 144), (-8300, 7950, 144), (-8300, 8500, 144),
-        (-8330, 9000, 155), (-8290, 9550, 145), (-8265, 9860, 160), (-8240, 10120, 180)]
+        (-8240, 5480, 150), (-8325, 5850, 155), (-8318, 6350, 145), (-8275, 6900, 155), (-8300, 7400, 144), (-8300, 7950, 144), (-8300, 8150, 144),
+        # south of the park, line B (walaby, 2026-12-23; the gorge is dug to it: tools/make_oxgate_river.py, LINE_B)
+        (-8300, 8330, 145), (-8325, 8472, 148), (-8389, 8615, 158), (-8452, 8757, 172), (-8478, 8900, 182), (-8454, 9044, 176), (-8390, 9188, 164),
+        (-8310, 9332, 152), (-8245, 9476, 144), (-8220, 9620, 144), (-8222, 9850, 166), (-8240, 10120, 190)]
 if BREAK == "junction":                     # the bend put back over the highway's junction, as the sketch has it
     RING[15] = (-6450, 4700, 150)
 if BREAK == "pinch":
@@ -215,7 +217,8 @@ def study():
             bad.append(name)
     g = Ground(1.0)
     moved = {k for k, h in g.moved.items() if h < G.Ground.old(*k) - 0.01}
-    built = [(tuple(c["at"]), c["block"]) for c in G.MAP["cells"]]
+    # (the river's own blocks stand on its bank by design: its bridge, its stair and Bottom Road's two closures, tools/make_oxgate_river.py)
+    built = [(tuple(c["at"]), c["block"]) for c in G.MAP["cells"] if not c["block"].startswith("base:oxgate_gorge_")]
     wet = [(at, b) for at, b in built for i, j in [at] if any((i + a, j + c) in moved for a in (0, 1) for c in (0, 1))]
     ok("no square already built is wet or lowered", not wet, "%d squares on the map" % len(built) if not wet else str(wet[:4]))
     lots = min((bank(p), d) for d, b in W.detail_buildings() for p in b["poly"])
@@ -237,7 +240,10 @@ def study():
     r3 = [b for b in br if b[0] == "row_3_1"]
     east = cuts(next(w["run"] for w in G.MAP["ways"] if w["name"] == "row_3_1"), MAIN)
     ok("row_3_1 crosses water three times", len(r3) == 2 and len(east) == 1, "the ring at " + " and ".join("(%.0f, %.0f)" % b[1] for b in r3) + ", today's river at (%.0f, %.0f)" % tuple(east[0]))
-    ends = [w["run"][k][:2] for w in G.MAP["ways"] for k in (0, -1)] + [p for a in ("row_3_1", "row_4_1", "row_5_1", "row_6_1") for b in ("col_-5_1", "col_-4_2", "col_-3_2", "col_-2_2")
+    # (Bottom Road's west part ends at the gorge's rim, closed there until its bridge: a road's closed end, not a junction.
+    # tools/make_oxgate_river.py, Windows 724. Its east part starts at Water Street's end, which is a junction and stays one.)
+    closed = any(c.get("block") == "base:oxgate_gorge_closed_west" for c in G.MAP["cells"] if isinstance(c, dict))
+    ends = [w["run"][k][:2] for w in G.MAP["ways"] for k in (0, -1) if not (closed and w["name"] == "row_6_1_west" and k == -1)] + [p for a in ("row_3_1", "row_4_1", "row_5_1", "row_6_1") for b in ("col_-5_1", "col_-4_2", "col_-3_2", "col_-2_2")
            for p in cuts(next(w["run"] for w in G.MAP["ways"] if w["name"] == a), next(w["run"] for w in G.MAP["ways"] if w["name"] == b))]
     j = min((bank(p), round(p[0]), round(p[1])) for p in ends if -9700 < p[0] < -1000 and 3000 < p[1] < 9700)
     ok("every road junction is dry, 100 m from water", j[0] >= 100, "nearest %.0f m, (%d, %d); the highway's with row_3_1 is %.0f m off" % (*j, bank((-6450, 4750))))

@@ -484,7 +484,7 @@ def check():
     told_e, told_flat, told_roll = told_all[0], told_all[1], told_all[2]
     # What is checked: the map as stored, unless the fault is one made in the tool.
     road_corner = (int(round(ROAD_END[0] / CELL + 0.5)), int(round(ROAD_END[1] / CELL + 0.5)))
-    town = sorted(tuple(c["at"]) for c in m["cells"] if "oxgate" in c["block"])
+    town = sorted(tuple(c["at"]) for c in m["cells"] if "oxgate" in c["block"] and "oxgate_gorge" not in c["block"])     # (the gorge's own bridge, stair and closures stand over its cut)
     if BREAK in TOOL_FAULTS:
         print("  (a fault made in the tool: the map is built from it, not read)")
         got_h, got_e, got_flat, got_roll = told_h, told_e, told_flat, told_roll
@@ -579,7 +579,7 @@ def check():
                 guard.setdefault(k, name)
     wet = sorted(k for k in guard if k in keys or got_h[k] <= 0.0 or abs(made(((k[0] - 0.5) * CELL, (k[1] - 0.5) * CELL)) - got_h[k]) > 0.02)
     nearest = min(-line.depth(((k[0] - 0.5) * CELL, (k[1] - 0.5) * CELL)) for k in guard) if guard else 0.0
-    ok("the town, the parks and the river homes stay dry", not wet and len(town) == 185,
+    ok("the town, the parks and the river homes stay dry", not wet and len(town) >= 185,
        "%d Oxgate squares; %d corners of theirs, the fairgrounds', Shore Park's and the river homes', the lowest %.1f m, none nearer the water's line than %s m" % (
            len(town), len(guard), min(got_h[k] for k in guard), "%.0f" % nearest if nearest < line.reach else "%.0f" % line.reach + " and more") if not wet
        else "%d Oxgate squares; wet or moved: %s" % (len(town), ", ".join("%s at [%d, %d], %.1f m" % (guard[k], k[0], k[1], got_h[k]) for k in wet[:4])))

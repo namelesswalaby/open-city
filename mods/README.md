@@ -20,3 +20,4 @@ earlier one.
   any `Mods: refused` line, which says what was refused and why (a missing model, a repeated id, the
   wrong shape, a car with no wheels: `CONTRIBUTING.md`, "A broken mod does not break the game"). A mod
   that needs another says `"needs": ["its_id"]` in its `mod.json`, and loads after it. `python3 tools/mod.py` is the check for the example mod.
+- **Scripts**: `SCRIPTING.md` lists every event a script can listen for and every call the base game's own scripts make (written from the code by `python3 tools/script_docs.py --write`; never edited by hand). `python3 tools/mod_scripts.py mods/yours` says which of your scripts the game refused and why.
