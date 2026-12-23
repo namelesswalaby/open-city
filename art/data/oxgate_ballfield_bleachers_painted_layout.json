@@ -1,0 +1,15 @@
+{"size": [512, 256], "pieces": [
+{"name": "concrete pad", "rect": [8, 8, 264, 114], "wrap": false, "metres": [8.74, 3.74]},
+{"name": "aluminum seat plank", "rect": [8, 144, 256, 16], "wrap": false, "metres": [8.5, 0.28]},
+{"name": "aluminum footboard", "rect": [8, 176, 256, 16], "wrap": false, "metres": [8.5, 0.24]},
+{"name": "stair aisle tread", "rect": [384, 56, 48, 18], "wrap": false, "metres": [0.74, 0.24]},
+{"name": "blank booster banner", "rect": [336, 8, 148, 32], "wrap": false, "metres": [3.1, 0.64]},
+{"name": "galvanized stringer", "rect": [384, 96, 112, 14], "wrap": false, "metres": [2.4, 0.22]},
+{"name": "green guardrail pipe", "rect": [288, 128, 112, 14], "wrap": false, "metres": [2.4, 0.2]},
+{"name": "stadium seat cushion", "rect": [336, 56, 32, 28], "wrap": false, "metres": [0.42, 0.34]},
+{"name": "park trash barrel", "rect": [288, 8, 32, 48], "wrap": false, "metres": [0.56, 0.86]},
+{"name": "plain concrete", "rect": [416, 128, 14, 14], "wrap": false, "metres": [0.5, 0.5]},
+{"name": "plain dark", "rect": [448, 128, 14, 14], "wrap": false, "metres": [0.5, 0.5]},
+{"name": "plain yellow", "rect": [480, 128, 14, 14], "wrap": false, "metres": [0.5, 0.5]},
+{"name": "plain alum edge", "rect": [280, 160, 14, 14], "wrap": false, "metres": [0.5, 0.5]}
+]}

@@ -1,0 +1,35 @@
+{
+  "bytes": 94500,
+  "triangles_drawn": 232,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 492,
+  "images": [
+    {
+      "size": [
+        1024,
+        256
+      ],
+      "png_bytes": 71821,
+      "video_memory_rgba8_kb": 1365,
+      "video_memory_bc1_kb": 171
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "kit_backyard_wide_b_painted_b",
+  "file": "mods/base/models/kit_backyard_wide_b_painted_b.glb",
+  "blender": "5.3.0",
+  "notes": "Wide back yard with junk under a tarp, pavers on a pallet, a wheelbarrow, a basketball hoop on a pole, a flower bed half planted with the shovel in it, and a rain barrel (13.0 x 9.0 m, house side -Z, alley +Z, no grass). One role, `painted`, in its own colours: not for a block to tint. No solid shape, as kit_backyard_wide_b."
+}

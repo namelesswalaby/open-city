@@ -418,8 +418,10 @@ def study():
     ok("the path fits between the signed lots, off the road", not tight and kept >= 4.5, "22 m between them; %.0f m of grass and trees between it and any car" % kept if not tight else "%s wants %.1f m" % (tight[0], wide[tight[0]]))
     length = sum(math.dist(a, b) for _, q in O.PATHS for a, b in zip(q, q[1:]))
     met = meetings()
-    bare = ["%s at (%d, %d)" % m for m in met if not any(p[0] == m[0] and math.dist(p[1:3], m[1:]) < 12 and p[3] for p in PROTECTED)]
-    idle = ["%s at (%d, %d)" % p[:3] for p in PROTECTED if not any(p[0] == m[0] and math.dist(p[1:3], m[1:]) < 12 for m in met)]
+    name = lambda n: n.lower().removeprefix("oxgate_lane_").replace("_", " ")
+    same = lambda a, b: name(a) == name(b)      # a built way's name is the drawing's: main_street_east is Main Street East, oxgate_lane_tern_street Tern Street
+    bare = ["%s at (%d, %d)" % m for m in met if not any(same(p[0], m[0]) and math.dist(p[1:3], m[1:]) < 12 and p[3] for p in PROTECTED)]
+    idle = ["%s at (%d, %d)" % p[:3] for p in PROTECTED if not any(same(p[0], m[0]) and math.dist(p[1:3], m[1:]) < 12 for m in met)]
     near = room()
     cross = {p[:3]: p[3] for p in PROTECTED}
     ok("it is lit all the way", LAMP <= 30, "%.1f km, %d lamps, one every %.0f m" % (length / 1000, length / LAMP, LAMP))

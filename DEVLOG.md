@@ -83600,6 +83600,39 @@ A separate run with the far meshes off from the start (`--farcar-off`) also coun
 
 **Not verified.** Windows. The cost at start-up. Other lines of other works may hold a tile like this one; none is known.
 
+## Iteration 964 (2026-12-23 16:18): Oxgate's east side: 18 streets of homes, a school, a church and shops, and a light where Main meets the mile road
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.884
+
+**What a player now sees.** Oxgate has an east side. Between the hospital, Main and the mile road there are 18 streets of homes, 653 houses in 179 squares, with 576 parked cars and 392 lamps, and twelve places in 12 squares more. Where Main meets the mile road there is a light, with a grocery, a bank and a filling station with its garage round it. The rest are the shops on Post Street, the laundromat and bar, Tern Street's church, the garden centre and feed store, and South-east School with its yard, its car park, a green and the south ballfield.
+
+**Where it came from.** Card T01, the second piece from the back: 1e584e919 on `oxgate/town-assembly`, with the plan's three commits (699f1b338, d36a24e46, 771577574). Every file of the piece's own is the source's, byte for byte, and its two makers write the 191 blocks the same again. `region.json` and `painted.json` were remade by their tools on this main: 191 squares and 37 painted entries more, each the same as the source's, nothing lost; a second run of `make_region.py` changes nothing. The squares (-64,69) and (-64,72) stay the motor court's and the bowling alley's.
+
+**Two scenes made again beside it.** The piece brings the painted fourplex, and the county maker takes a painted model wherever there is one. So `oxgate_county_76_82` and `oxgate_county_77_82`, behind the county building, are made again: one fourplex in each now wears its paint, and nothing else in them changes.
+
+**Roads.**
+- 15 streets on the grid.
+- 3 lanes: `oxgate_school_lane`, `oxgate_lane_tern_street` and `oxgate_lane_rye_street`.
+- A traffic light at Main and the mile road, [-48,80]. Main (`row_5_1`) and the mile road (`col_-3_2`) take new points there and are town streets for 40 m each way.
+- 15 squares that a lane runs through join `carry_ways`. `check_ways` leaves those out, and the street maker's own check holds the houses off the lanes.
+
+**The plan.** The drawing now follows the town: six of its sites stand where they were built or move off built squares, and the planned freight line's corner at the highway goes 11 m north. PLAN_DISTRICTS, one line red since the highway's places (Iteration 954), passes again. `plan_oxgate_edges.py` reads the built lane on Tern Street as the drawing's Tern Street; no check is looser for it. The made fault `--break=built` keeps its shed on the truck stop until the second college is here.
+
+**Verified.**
+- OXGATE_EAST PASS (12 places); its made faults `door`, `drive`, `path`, `even`, `bays`, `dark`, `lane`, `apart` and `post` all FAIL.
+- OXGATE_STREETS PASS (18 streets, 179 squares); its made faults `air`, `overlap`, `twin`, `drive`, `road`, `dark`, `wet`, `post`, `carry`, `mouth`, `corner` and `walk` all FAIL.
+- PLAN_DISTRICTS PASS (`built` and `overlap` FAIL), PLAN_EDGES PASS (`bare` and `unguarded` FAIL), PLAN_TOWN PASS, PAINTED WINDOWS PASS (390 models), `check_section` for oxgate and country_south_west PASS.
+- `check_ways` has the one failing line main has (corners [4,-6] and [4,-5]), and `check_earth` main's three (branches_e1, branches_lake_ramp, north_arrivals). None is new.
+- The load check on this main: `LOAD fixed=311 roaming=77`, no ERROR, exit 0.
+- In the game, OXGATE_EAST_WALK PASS (399 s: the places, the school's lane and its crossing of the mile road, the light's four arms) and OXGATE_STREETS_WALK PASS (154 s: 845 front doors walked in at, 653 drives driven out of, 129 sidewalks walked). Neither had been run since the piece's last fixes. Both ran on main as it stood at Iteration 954, before the porch houses went on to row 86; so did the full `check_ways` and `check_earth`.
+- After the porch houses: the makers of the edges, the highway, the strip, the hospital, the river flats, downtown, the county building, the campus and the quad all PASS again with the east side in, and after the two county scenes below none leaves a committed scene out of step.
+
+**Not verified.** Pictures by day and night (the PC's). The walks' own made faults on this Mac, a guest, frame time and memory with 191 squares more, traffic at the new light, a Blender rebuild. The older drawings that show the freight line (`plan_oxgate.svg` and its fellows) are not redrawn.
+
+**Backlog.** The second college is next from the back, with 9a62e2da8.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

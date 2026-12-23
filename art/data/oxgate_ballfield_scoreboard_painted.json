@@ -1,0 +1,35 @@
+{
+  "bytes": 69348,
+  "triangles_drawn": 300,
+  "surfaces_drawn": 1,
+  "triangles_solid": 180,
+  "vertices_drawn": 600,
+  "images": [
+    {
+      "size": [
+        512,
+        512
+      ],
+      "png_bytes": 31554,
+      "video_memory_rgba8_kb": 1365,
+      "video_memory_bc1_kb": 171
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_ballfield_scoreboard_painted",
+  "file": "mods/base/models/oxgate_ballfield_scoreboard_painted.glb",
+  "blender": "5.3.0",
+  "notes": "The painted municipal ballfield post-mounted outfield scoreboard: forest-green enameled steel cabinet with nine-inning plus R-H-E score grid, lit amber score lamps, blank team and sponsor panels, BALL/STRIKE/OUT lenses, upper-east round booster clock, PA horn and rear steel maintenance ladder. One role, `painted`, in its own colors. Same solid shape as oxgate_ballfield_scoreboard."
+}
