@@ -1,6 +1,7 @@
 # Oxgate's waterside kit · 23 December (PACK.md)
 - kit_water_steps · claimed 2026-12-23 17:53 · done 2026-12-23 18:01 (92775e572)
-- kit_water_fishing_pier · claimed 2026-12-23 18:01
+- kit_water_fishing_pier · claimed 2026-12-23 18:01 · done 2026-12-23 18:07 (673050b9f)
+- kit_water_outfall · claimed 2026-12-23 18:08
 
 # Oxgate's bridge kit · 23 December (PACK.md)
 - kit_bridge_road_180 · claimed 2026-12-23 16:54 · done 2026-12-23 17:07 (cca2e1af6)
