@@ -182,6 +182,8 @@ func _tally_checks(home: Vector3, away: Vector3) -> void:
 	var live_up := _sum(city.bake_stats.get("live", {})) - live0
 	var idle_up := _sum(city.bake_stats.get("idle_live", {})) + int(city.bake_stats.get("idle_read", 0)) - idle0
 	var baked := (int(city.bake_ahead.stats["idle_baked"]) if city.bake_ahead != null else 0) - baked0
+	if city.bake_ahead != null:
+		print("KEPTBACK: the idle bake is at ring %d, square %d of it; %d done, %d being finished off, %d passed over; its own square %s" % [city.bake_ahead._ring, city.bake_ahead._ring_i, city.bake_ahead.done.size(), city.bake_ahead.saving.size(), city.bake_ahead.passed.size(), str(city.bake_ahead.mine)])
 	print("KEPTBACK: standing %d s: the idle bake finished %d squares far off; the tally: built live for the player +%d, the idle bake's +%d" % [IDLE_S, baked, live_up, idle_up])
 	print("KEPTBACK: the lag report's tally: %s" % main.lag_recorder.kept_city())
 	if baked < 3:

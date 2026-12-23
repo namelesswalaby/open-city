@@ -261,6 +261,7 @@ func _build(k: Vector2i) -> Array:
 			if not had.has(ch):
 				added.append(ch)
 		out.append([piece, ms, added])
+	Baked.disk_finish()                   # (its file is finished off on another thread: here and whole before it is looked at)
 	return out
 
 

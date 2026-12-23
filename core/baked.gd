@@ -54,7 +54,7 @@ extends Resource
 ## a square's stamp is taken from the index and not worked out. K3 (tools/bake.gd) holds that a
 ## change moves the stamp of every square whose street it changes.
 
-const FORM := 8                    # (1: the ways' mesh as arrays, which drift; never read. 2: no stamp. 3: the street alone. 4: no street things. 5: no trees. 6: no buildings. 7: no shaped banks)
+const FORM := 9                    # (8: no stamp in the file's first line. 1: the ways' mesh as arrays, which drift; never read. 2: no stamp. 3: the street alone. 4: no street things. 5: no trees. 6: no buildings. 7: no shaped banks)
 const SHAPERS := ["res://core/ways.gd", "res://core/junctions.gd", "res://core/map_builder.gd", "res://core/building_detail.gd",
 	"res://core/block_scene.gd", "res://core/land.gd", "res://core/earthworks.gd", "res://core/look.gd", "res://core/street_piece.gd", "res://core/square.gd",
 	"res://core/city_shape.gd", "res://core/baked.gd", "res://core/batch.gd", "res://core/shopfront.gd"]   # (not core/city.gd since item 392: what it shaped is in city_shape.gd)
@@ -74,10 +74,11 @@ const ARGS_KEPT_OUT := ["--host", "--join", "--port=", "--name=", "--ui", "--dum
 	"--bake-title", "--bake-fault=title",  # (core/bake_ahead.gd: when a square is baked, not what it is)
 	"--middle", "--middle-fault=",        # (core/middle.gd: the tiles are made from the squares, never the squares from them)
 	"--draws", "--draws-max=", "--draws-fault=",   # (tools/draws.gd: a batch's draw distance is set on the node, never kept in the file)
+	"--bake-fault=maindisk", "--disk-as-is",   # (which thread reads the kept files: tools/ahead.gd, ST11 and ST13)
 	"--stamp-fault=",                      # (the made faults of the stamps' files on another thread, item 537: when a file is hashed, not what is built)
 	"--heliframes", "--heliframes-",       # (tools/heli_frames.gd: it flies over the city, it makes none of it)
 	"--keptback-again",                    # (tools/kept_back.gd: the next session of the same check must work out the same stamps)
-	"--longdrive", "--longdrive-from=", "--render-scale=", "--uncapped"]   # (tools/longdrive.gd: where it drives and how it draws; P101: each new switch made every square stale)
+	"--longdrive", "--longdrive-from=", "--longdrive-route=", "--longdrive-speed=", "--render-scale=", "--uncapped"]   # (tools/longdrive.gd: where it drives and how it draws; P101: each new switch made every square stale)
 const StreetPiece := preload("res://core/street_piece.gd")
 const Look := preload("res://core/look.gd")
 const Batch := preload("res://core/batch.gd")
@@ -753,6 +754,7 @@ static func expected(city: Node, k: Vector2i) -> String:
 ## Forget what this run has worked out (a check that changes the map in the middle of a run).
 static func forget() -> void:
 	hash_finish()
+	disk_finish()
 	_scene_models.clear()
 	drop_cache()
 	_seen.clear()
@@ -1175,7 +1177,8 @@ static func _record(city: Node, n: Node):
 
 
 ## The file on disk (Iteration 230, item 84): a line of text, then the resource as Godot wrote it.
-##   "OCKEPT <form> <engine> <length> <sha256 of what follows>\n" + the compressed resource
+##   "OCKEPT <form> <engine> <length> <sha256 of what follows> <its stamp>\n" + the compressed resource
+## (the stamp: whether a file is still good is asked of its first line alone, head_stamp)
 ## Godot's loader trusts a resource file: a corrupt one (two copies once wrote the same part file
 ## at once, host and guest of the two-copy test sharing user://baked) made it index past an array
 ## and the game died (FATAL, signal 5) with no way to catch it. So nothing reaches the loader that
@@ -1185,6 +1188,9 @@ const FILE_HEAD := "OCKEPT"
 static var _saves := 0                # (a part file's name: this process, this thread, this save)
 static var refused: Dictionary = {}   # why -> files refused and deleted this run (the BAKE STREETS line says)
 static var reads := 0                 # files read whole off the disk this run (load_file; item 442: tools/bake.gd's T3 counts the idle bake's)
+static var fault_slow_ms := 0          # a slow disk made up: every kept file read, or finished off, takes this much longer, on whichever thread (tools/ahead.gd's ST11)
+static var fault_main_disk := "--bake-fault=maindisk" in OS.get_cmdline_user_args()   # the idle bake's files read and finished off on the main thread, as before (ST11 must FAIL)
+static var disk_main := [0, 0.0, 0.0, ""]   # kept files read or finished off on the main thread this run: [times, ms, the most ms, that file]
 static var parts_log = null            # an Array while a tool measures (tools/ahead.gd --ahead-file): each file read, [file, disk ms, checksum ms, unpacking ms] (item 537)
 static var fault_ways_mat := false     # --bakefiles-fault=waysmat: the ways' material handed over as it stands, null before any square is built live (tools/bake_files.gd must FAIL; item 441)
 static var fault_shared_part := false # --bakefiles-fault=part: every copy saves through the one part name, as before Iteration 230 (the two writers' verdict must FAIL)
@@ -1203,8 +1209,138 @@ static func _sum(body: PackedByteArray) -> String:
 
 
 ## The line that heads a file holding `body`.
-static func file_head(body: PackedByteArray, form: int = FORM) -> PackedByteArray:
-	return ("%s %d %s %d %s\n" % [FILE_HEAD, form, _engine(), body.size(), _sum(body)]).to_ascii_buffer()
+static func file_head(body: PackedByteArray, form: int = FORM, its_stamp: String = "") -> PackedByteArray:
+	return ("%s %d %s %d %s %s\n" % [FILE_HEAD, form, _engine(), body.size(), _sum(body), its_stamp if its_stamp != "" else "-"]).to_ascii_buffer()
+
+
+## The stamp in the first line of the file at `path`, or "" when there is no file, or its line is not one
+## of this form and engine, or its length is not what the line says. Nothing but the line is read, and
+## nothing is deleted: a file damaged further in is found by load_file. Safe on any thread.
+static func head_stamp(path: String) -> String:
+	var began := Time.get_ticks_usec()
+	var f := FileAccess.open(path, FileAccess.READ) if FileAccess.file_exists(path) else null
+	if f == null:
+		return ""
+	var bytes := f.get_buffer(320)
+	var size := f.get_length()
+	f.close()
+	_disk_done(path, began)
+	var end := bytes.find(10)
+	var h := bytes.slice(0, maxi(end, 0)).get_string_from_ascii().split(" ", true, 5)
+	if h.size() != 6 or h[0] != FILE_HEAD or int(h[1]) != FORM or h[2] != _engine() or int(h[3]) != size - end - 1:
+		return ""
+	return h[5]
+
+
+## A kept file was read or finished off: noted if it was on the main thread, where a slow disk holds the frame.
+static func _disk_done(path: String, began: int) -> void:
+	if fault_slow_ms > 0:
+		OS.delay_msec(fault_slow_ms)
+	if OS.get_thread_caller_id() != OS.get_main_thread_id():
+		return
+	var ms := (Time.get_ticks_usec() - began) / 1000.0
+	disk_main[0] += 1
+	disk_main[1] += ms
+	if ms > float(disk_main[2]):
+		disk_main[2] = ms
+		disk_main[3] = path.get_file()
+
+
+# The idle bake's files off the main thread. Standing still it asks of every square round the player
+# whether its file is still good, and each file it makes is read back, headed and moved into place: on
+# the main thread a slow disk held the frame for as long as it took (15 s seen, the disk busy). Both are
+# tasks now, and nobody waits for them but the end of the game (disk_finish).
+static var _heads: Dictionary = {}     # path -> the stamp in its first line, asked for and not yet taken
+static var _heads_task := -1
+static var _heads_out: Dictionary = {} # the task's own, read only once it is done
+static var _saving: Dictionary = {}    # path -> {"task", "err"}: files being finished off
+
+
+## Ask for the first lines of these files (one asking at a time: false while another is out).
+static func heads_ask(paths: Array) -> bool:
+	if _heads_task != -1:
+		return false
+	_heads_out = {}
+	_heads_task = WorkerThreadPool.add_task(_heads_read.bind(paths, _heads_out), true, "kept files' first lines")   # (high priority, as the stamps' files: a slow disk would hold the one thread the low ones have)
+	return true
+
+
+static func _heads_read(paths: Array, out: Dictionary) -> void:
+	for p: String in paths:
+		out[p] = head_stamp(p)
+
+
+## Is the first line of the file at `path` here?
+static func head_here(path: String) -> bool:
+	if _heads_task != -1 and WorkerThreadPool.is_task_completed(_heads_task):
+		WorkerThreadPool.wait_for_task_completion(_heads_task)
+		_heads_task = -1
+		_heads.merge(_heads_out, true)
+		_heads_out = {}
+	return _heads.has(path)
+
+
+## The stamp that was in it, given once ("": no good file, or not asked for).
+static func head_take(path: String) -> String:
+	var got := str(_heads.get(path, ""))
+	_heads.erase(path)
+	return got
+
+
+## save() for the idle bake's square: its resource written here (Iteration 178: on another thread Godot
+## crashed at the end), then read back, headed and moved into place on another thread. saved() says when.
+static func save_off(data: Resource, path: String) -> int:
+	if _saving.has(path):
+		saved(path, true)
+	var part := _part_name(path)
+	var err := _save_part(data, part)
+	if err != OK:
+		return err
+	var job := {"task": 0, "err": ERR_BUSY, "over": false}
+	_saving[path] = job
+	job["task"] = WorkerThreadPool.add_task(_save_job.bind(job, part, path, str(data.stamp)), true, "a kept file finished off")
+	return OK
+
+
+static func _save_job(job: Dictionary, part: String, path: String, its_stamp: String) -> void:
+	job["err"] = _save_end(part, path, its_stamp)
+
+
+## What became of the file at `path`: ERR_BUSY while it is being finished off (or waited for, with `wait`).
+static func saved(path: String, wait: bool = false) -> int:
+	if not _saving.has(path):
+		return ERR_DOES_NOT_EXIST
+	var job: Dictionary = _saving[path]
+	if not wait and not job["over"] and not WorkerThreadPool.is_task_completed(int(job["task"])):
+		return ERR_BUSY
+	_save_wait(job)
+	_saving.erase(path)
+	_heads.erase(path)                   # (its first line, if it was read meanwhile, was the old file's)
+	return int(job["err"])
+
+
+static func _save_wait(job: Dictionary) -> void:
+	if not job["over"]:
+		WorkerThreadPool.wait_for_task_completion(int(job["task"]))
+		job["over"] = true
+
+
+## Every task of these waited for (the end of the game: one left running is an error), and what they read let go.
+static func disk_finish() -> void:
+	_file_finish()
+	for path: String in _saving.keys():
+		saved(path, true)
+	if _heads_task != -1:
+		WorkerThreadPool.wait_for_task_completion(_heads_task)
+		_heads_task = -1
+	_heads.clear()
+	_heads_out = {}
+
+
+## The stamp in a first line: all that follows its fifth space.
+static func _head_part(line: String) -> String:
+	var f := line.split(" ", true, 5)
+	return f[5] if f.size() == 6 else ""
 
 
 ## "" when `bytes` is a whole file of this form and engine; otherwise why not.
@@ -1212,11 +1348,13 @@ static func file_fault(bytes: PackedByteArray) -> String:
 	var end := bytes.slice(0, 160).find(10)
 	if bytes.size() < 8 or bytes.slice(0, FILE_HEAD.length()).get_string_from_ascii() != FILE_HEAD or end < 0:
 		return "no head (an earlier build's file, or not one of these)"
-	var f := bytes.slice(0, end).get_string_from_ascii().split(" ")
-	if f.size() != 5:
+	var f := bytes.slice(0, end).get_string_from_ascii().split(" ", true, 5)
+	if f.size() < 5:
 		return "a head not understood"
 	if int(f[1]) != FORM:
 		return "form %s, not %d" % [f[1], FORM]
+	if f.size() != 6:
+		return "a head not understood"
 	if f[2] != _engine():
 		return "written by another Godot (%s)" % f[2]
 	if int(f[3]) != bytes.size() - end - 1:
@@ -1230,25 +1368,44 @@ static func file_fault(bytes: PackedByteArray) -> String:
 ## name of this process's own (two copies once shared one, and wrote one file between them), headed
 ## (file_head), and moved into place in one step. A reader sees the old file or the new, never half.
 static func save(data: Resource, path: String) -> int:
-	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
+	_heads.erase(path)                   # (what was read of the file before this one)
+	file_drop(path)
+	var part := _part_name(path)
+	var err := _save_part(data, part)
+	return _save_end(part, path, str(data.stamp)) if err == OK else err
+
+
+static func _part_name(path: String) -> String:
 	_saves += 1
-	var part := path.get_basename() + (".part.res" if fault_shared_part else ".%d_%d_%d.part.res" % [OS.get_process_id(), OS.get_thread_caller_id(), _saves])
+	return path.get_basename() + (".part.res" if fault_shared_part else ".%d_%d_%d.part.res" % [OS.get_process_id(), OS.get_thread_caller_id(), _saves])
+
+
+static func _save_part(data: Resource, part: String) -> int:
+	DirAccess.make_dir_recursive_absolute(part.get_base_dir())
 	var err := ResourceSaver.save(data, part, ResourceSaver.FLAG_COMPRESS)
-	var body := FileAccess.get_file_as_bytes(part) if err == OK else PackedByteArray()
-	if err == OK and body.is_empty():
-		err = ERR_FILE_CANT_WRITE
+	if err != OK:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(part))
+	return err
+
+
+## The second half of a save, on any thread: the part read back, headed, and moved into place.
+static func _save_end(part: String, path: String, its_stamp: String) -> int:
+	var began := Time.get_ticks_usec()
+	var body := FileAccess.get_file_as_bytes(part)
+	var err := OK if not body.is_empty() else ERR_FILE_CANT_WRITE
 	if err == OK:
 		var f := FileAccess.open(part, FileAccess.WRITE)
 		if f == null:
 			err = FileAccess.get_open_error()
 		else:
-			f.store_buffer(file_head(body))
+			f.store_buffer(file_head(body, FORM, its_stamp))
 			f.store_buffer(body)
 			f.close()
 	if err == OK:
 		err = DirAccess.rename_absolute(ProjectSettings.globalize_path(part), ProjectSettings.globalize_path(path))
 	if err != OK:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(part))
+	_disk_done(path, began)
 	return err
 
 
@@ -1269,36 +1426,177 @@ static func _quiet() -> bool:
 ## head checked, and only then is what follows given to Godot's loader, from a file of this
 ## process's own (the loader reads only from a file).
 static func load_file(path: String):
+	if _saving.has(path):
+		_save_wait(_saving[path])            # (being finished off on another thread: its reader wants the new one)
+	_saves += 1
+	return _opened(path, _fetched(path, _tmp_name(path)))
+
+
+static func _tmp_name(path: String) -> String:
+	return path.get_base_dir().path_join("read.%d_%d_%d.part.res" % [OS.get_process_id(), OS.get_thread_caller_id(), _saves])
+
+
+## The first half of a read, on any thread: the file read whole and held to its first line, and what follows
+## the line put in `tmp`, for Godot's loader. {"why": "" or what is wrong, "tmp", "stamp", "ms": [disk, sum]}.
+static func _fetched(path: String, tmp: String) -> Dictionary:
 	if not FileAccess.file_exists(path):
-		if DirAccess.dir_exists_absolute(path):      # (not deleted: a folder may hold someone's things; its square is built live, and not kept)
+		return {"why": "a folder" if DirAccess.dir_exists_absolute(path) else "no file"}
+	var began := Time.get_ticks_usec()
+	var bytes := FileAccess.get_file_as_bytes(path)
+	reads += 1
+	var disk := (Time.get_ticks_usec() - began) / 1000.0
+	var why := file_fault(bytes)
+	var out := {"why": why, "ms": [disk, (Time.get_ticks_usec() - began) / 1000.0 - disk]}
+	if why == "":
+		var end := bytes.find(10)
+		var f := FileAccess.open(tmp, FileAccess.WRITE)
+		if f == null:
+			out["why"] = "no room"
+		else:
+			f.store_buffer(bytes.slice(end + 1))
+			f.close()
+			out["tmp"] = tmp
+			out["stamp"] = _head_part(bytes.slice(0, end).get_string_from_ascii())
+	_disk_done(path, began)
+	return out
+
+
+## The second half, on the main thread: what was fetched made a resource, or null (said, and deleted if it is
+## in doubt). `gone`: the tmp files to delete, left to whoever asks for more (null: deleted here).
+static func _opened(path: String, got: Dictionary, gone = null):
+	match str(got["why"]):
+		"":
+			pass
+		"no file", "no room":
+			return null
+		"a folder":                              # (not deleted: a folder may hold someone's things; its square is built live, and not kept)
 			refused["a folder in its place"] = int(refused.get("a folder in its place", 0)) + 1
 			if refused["a folder in its place"] <= 3 and not _quiet():
 				print("FILES dropped: %s: a folder where the kept file goes; built live, and not kept" % path.get_file())
-		return null
-	var t_disk := Time.get_ticks_usec()
-	var bytes := FileAccess.get_file_as_bytes(path)
-	reads += 1
-	var t_sum := Time.get_ticks_usec()
-	var why := file_fault(bytes)
-	var t_unpack := Time.get_ticks_usec()
-	if why != "":
-		_refuse(path, why)
-		return null
-	_saves += 1
-	var tmp := path.get_base_dir().path_join("read.%d_%d_%d.part.res" % [OS.get_process_id(), OS.get_thread_caller_id(), _saves])
-	var f := FileAccess.open(tmp, FileAccess.WRITE)
-	if f == null:
-		return null
-	f.store_buffer(bytes.slice(bytes.find(10) + 1))
-	f.close()
-	var got = ResourceLoader.load(tmp, "", ResourceLoader.CACHE_MODE_IGNORE)
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(tmp))
+			return null
+		_:
+			_refuse(path, got["why"])
+			return null
+	var began := Time.get_ticks_usec()
+	var data = ResourceLoader.load(got["tmp"], "", ResourceLoader.CACHE_MODE_IGNORE)
+	if gone == null:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(got["tmp"]))
+	else:
+		gone.append(got["tmp"])
 	if parts_log != null:
-		parts_log.append([path.get_file(), (t_sum - t_disk) / 1000.0, (t_unpack - t_sum) / 1000.0, (Time.get_ticks_usec() - t_unpack) / 1000.0])
-	if got == null or got.get_script() == null or got.get_script().resource_path != "res://core/baked.gd" or int(got.form) != FORM:
+		parts_log.append([path.get_file(), got["ms"][0], got["ms"][1], (Time.get_ticks_usec() - began) / 1000.0])
+	if data == null or data.get_script() == null or data.get_script().resource_path != "res://core/baked.gd" or int(data.form) != FORM:
 		_refuse(path, "not a kept square of this form inside")
 		return null
-	return got
+	return data
+
+
+# A square's file for a player who drives: fetched on another thread (file_ask) while the square waits for
+# the files its stamp needs, one task for all that are asked for, and made a resource on the main thread.
+static var _file_queue: Array = []        # [path, tmp] asked for and not given to the task yet
+static var _file_got: Dictionary = {}     # path -> what _fetched gave
+static var _file_out: Dictionary = {}     # path -> true: asked for and not here
+static var _file_job: Dictionary = {}     # the task out: {"task", "mutex", "list", "out", "gone", "stop"}
+static var _file_gone: Array = []         # tmp files read, to be deleted by the next task
+
+
+static func file_ask(path: String) -> void:
+	_file_got.erase(path)
+	if not _file_out.has(path):
+		_saves += 1
+		_file_out[path] = true
+		_file_queue.append([path, _tmp_name(path)])
+
+
+static func files_idle() -> bool:
+	return _file_out.is_empty() and _file_queue.is_empty() and _file_job.is_empty()
+
+
+static func file_here(path: String) -> bool:
+	return _file_got.has(path)
+
+
+## Nobody wants the file at `path` any more.
+static func file_drop(path: String) -> void:
+	if _file_got.has(path):
+		_file_gone.append(str(_file_got[path].get("tmp", "")))
+		_file_got.erase(path)
+	_file_out.erase(path)
+
+
+## The file at `path`, asked for and here, if its stamp is `want`: [the resource or null, why not].
+static func file_take(path: String, want: String) -> Array:
+	var got: Dictionary = _file_got[path]
+	_file_got.erase(path)
+	if got["why"] == "" and str(got["stamp"]) != want:
+		_file_gone.append(got["tmp"])
+		return [null, "stale"]
+	var data = _opened(path, got, _file_gone)
+	return [data, "" if data != null else "no file" if got["why"] in ["no file", "no room"] else "file refused"]
+
+
+## Once a frame: what the task has fetched taken in, and the next one begun.
+static func file_pump() -> void:
+	if not _file_job.is_empty():
+		var over := WorkerThreadPool.is_task_completed(int(_file_job["task"]))
+		var m: Mutex = _file_job["mutex"]
+		m.lock()
+		var out: Dictionary = _file_job["out"]
+		_file_job["out"] = {}
+		m.unlock()
+		for path: String in out:
+			if _file_out.erase(path):
+				_file_got[path] = out[path]
+			else:
+				_file_gone.append(str(out[path].get("tmp", "")))
+		if not over:
+			return
+		WorkerThreadPool.wait_for_task_completion(int(_file_job["task"]))
+		_file_job = {}
+	if _file_queue.is_empty() and _file_gone.size() < 8:
+		return
+	_file_job = {"task": 0, "mutex": Mutex.new(), "list": _file_queue, "out": {}, "gone": _file_gone, "stop": false}
+	_file_queue = []
+	_file_gone = []
+	_file_job["task"] = WorkerThreadPool.add_task(_files_fetch.bind(_file_job), true, "kept files")
+
+
+static func _files_fetch(job: Dictionary) -> void:
+	var m: Mutex = job["mutex"]
+	for e: Array in job["list"]:
+		m.lock()
+		var stop: bool = job["stop"]
+		m.unlock()
+		if stop:
+			break
+		var got := _fetched(e[0], e[1])
+		m.lock()
+		job["out"][e[0]] = got
+		m.unlock()
+	for tmp: String in job["gone"]:
+		if tmp != "":
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(tmp))
+
+
+static func _file_finish() -> void:
+	if not _file_job.is_empty():
+		var m: Mutex = _file_job["mutex"]
+		m.lock()
+		_file_job["stop"] = true
+		m.unlock()
+		WorkerThreadPool.wait_for_task_completion(int(_file_job["task"]))
+		for got: Dictionary in _file_job["out"].values():
+			_file_gone.append(str(got.get("tmp", "")))
+		_file_job = {}
+	for got: Dictionary in _file_got.values():
+		_file_gone.append(str(got.get("tmp", "")))
+	for tmp: String in _file_gone:
+		if tmp != "":
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(tmp))
+	_file_gone = []
+	_file_queue = []
+	_file_got.clear()
+	_file_out.clear()
 
 
 ## Put a kept street back under `root`; returns the top nodes it added (the piece's `made`).

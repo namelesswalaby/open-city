@@ -20,7 +20,7 @@ extends Node
 ##             --ahead-file   also times every square's kept file as the runs read it: the disk, the
 ##                            checksum, the unpacking and the stamp apart (item 537). Run it with
 ##                            --bake-dir=<name>, twice: the first run fills that cache, the second reads it
-##             --ahead-stamp  only ST1 to ST10: the files a square's stamp needs, hashed on another
+##             --ahead-stamp  only ST1 to ST13: the files a square's stamp needs, hashed on another
 ##                            thread (item 537; the note over _stamp says what each asks and its faults)
 ##             --ahead-a5     only A5: high in the air wakes nothing, low down wakes
 ##
@@ -250,6 +250,10 @@ func run(m: Node) -> void:
 ##       second, never let through while the player walks, then done and measured afresh. One of 50 ms: a few
 ##       squares passed over, then the same. A piece that takes 35 ms every time: done once, and its squares
 ##       passed over from then on. With --stamp-only=ST9, --bake-fault=hold (held for good, as before) must FAIL it.
+##   ST11 the idle bake on a slow disk: no kept file read, or finished off, on the main thread. With
+##       --stamp-only=ST11, --bake-fault=maindisk (both on the main thread, as before) must FAIL it.
+##   ST13 driving on a slow disk, and on one far too slow: no kept file read or finished off on the main thread, ground
+##       always there. --disk-as-is: one drive with no made fault, over files kept before. With --stamp-only=ST13, --bake-fault=maindisk must FAIL it.
 ##   ST10 the middle level's tiles (core/middle.gd) round a player, with no stamp known: each is read, its
 ##       squares' stamps worked out and the tile put in, with no file hashed on the main thread and no
 ##       frame over 12 ms of it; a tile with another stamp is refused; and with the other thread's answers
@@ -300,6 +304,14 @@ func _stamp() -> void:
 	if stamp_only in ["", "ST2"]:
 		await _stamp_drive("", "", 18.0)         # (once unjudged, so that the squares have kept files to be read)
 		await _stamp_drive("ST2 no stall", given, 18.0)
+	if stamp_only in ["", "ST13"]:
+		if "--disk-as-is" in OS.get_cmdline_user_args():      # (to measure this machine's own disk: the files kept by a run before, their pages put out of memory, and one drive)
+			await _disk_drive("ST13 driving, the disk as it is", 0)
+		else:
+			await _stamp_drive("", "", 18.0)         # (once unjudged, for the kept files)
+			await _disk_drive("ST13 driving, a slow disk", SLOW_MS)
+			if not Baked.fault_main_disk:        # (the old way waits for each of its 70 files: seven minutes)
+				await _disk_drive("ST13 driving, a disk far too slow", 6000)
 	if stamp_only in ["", "ST3"]:
 		await _stamp_drive("ST3 late", "late" if given == "" else given, 14.0)
 	if stamp_only in ["", "ST4"]:
@@ -328,6 +340,12 @@ func _stamp() -> void:
 			await _idle_slow("idle", 50.0)
 			await _idle_slow("dear", 15.0)
 			await _idle_slow("idle", 35.0, true)
+	if stamp_only in ["", "ST11"]:
+		if not Array(OS.get_cmdline_user_args()).any(func(a): return a.begins_with("--bake-dir=")):
+			_verdict("ST11 a slow disk", false, "it spoils kept files: give it a --bake-dir of its own")
+		else:
+			await _idle_disk("idle")
+			await _idle_disk("dear")
 	# ST6: quit with the task at work (the runner reads the exit code).
 	_fresh_start()
 	Baked.fault_hash = "late"
@@ -410,6 +428,7 @@ func _stamp_drive(name: String, fault: String, secs_on: float) -> void:
 	var under := 0
 	var hollow := 0
 	var gone := 0.0
+	var yard: Array = []             # the same small sum, timed every step: a step the machine held up shows here too, whatever the game was at
 	while gone < secs_on:
 		await get_tree().physics_frame
 		var dt := get_physics_process_delta_time()
@@ -420,6 +439,11 @@ func _stamp_drive(name: String, fault: String, secs_on: float) -> void:
 			under += 1
 		elif not _solid_under(at):
 			hollow += 1
+		var a := Time.get_ticks_usec()
+		var sum := 0
+		for i in 20000:
+			sum += i ^ sum
+		yard.append((Time.get_ticks_usec() - a) / 1000.0)
 	var settled: float = await _settled(at, 45.0)
 	var asks := int(city.stats.get("stamp_asks", 0)) - asks0
 	var late := int(city.stats.get("stamp_late", 0)) - late0
@@ -436,6 +460,8 @@ func _stamp_drive(name: String, fault: String, secs_on: float) -> void:
 		"all within 600 m built %.1f s after it stopped" % settled if settled >= 0.0 else "%d squares within 600 m STILL MISSING 45 s after it stopped" % _missing(at, 600.0)]
 	var whole := under == 0 and hollow == 0 and settled >= 0.0
 	if name.begins_with("ST2"):
+		yard.sort()
+		print("AHEAD ST2 the machine: the same sum every step took %.1f ms in the middle and %.1f ms at most, over 12 ms in %d of %d steps (it decides nothing)" % [yard[yard.size() / 2], yard[-1], yard.filter(func(x): return x > 12.0).size(), yard.size()])
 		_verdict(name, whole and most < 12.0 and on_main == 0 and city.square_file_log.size() >= 20 and (asks > 0 or fault == "main"), said_so)
 	elif fault == "late":
 		_verdict(name, whole, said_so)
@@ -647,6 +673,142 @@ func _idle_slow(stage: String, ms: float, real: bool = false) -> void:
 	_verdict("ST9 %s, %s of %d ms" % [stage, "a piece always" if real else "one slow reading", int(ms)], ok,
 		"street of %s (%d squares of that kind): %s held %d ms standing still%s, %d squares baked after it in 25 s; that kind done %d times; %d pieces let through after a hold, %d squares passed over, %d let go half built%s" % [
 			key, int(kinds.get(key, 0)), hit, hold, " (%d let through or passed over while the player walked)" % moving if walks else "", after, times, through, over, int(bake.stats["idle_dropped"]), "" if quiet and settled >= 0.0 else "; the loader was not done before it began: unknown"])
+
+
+## ST13: the drive of ST2 with every kept file `slow` ms longer to read or finish off: not once does a frame wait for one,
+## there is always ground under the car, and where the files come too late the squares are built from the map.
+func _disk_drive(name: String, slow: int) -> void:
+	await _stamp_place(STAMP_FROM)
+	_fresh_start()
+	Baked.fault_hash = ""
+	var at := _place(STAMP_FROM)
+	city.extra_anchors.append(at)
+	city.refresh(false, true)
+	var began: float = await _settled(at, 45.0)
+	var main0 := int(Baked.disk_main[0])
+	var ms0 := float(Baked.disk_main[1])
+	Baked.disk_main[2] = 0.0
+	var late0 := int(city.stats.get("file_late", 0))
+	var stamps0 := int(Baked.hash_stats()[0])
+	var reads0 := Baked.reads
+	city.stats["pieces"] = {}
+	var used0 := int(city.bake_stats.get("heights", 0))
+	Baked.fault_slow_ms = slow
+	var under := 0
+	var hollow := 0
+	var gone := 0.0
+	var longest := 0.0
+	var longest_in := ""
+	var steps: Array = []
+	var last := Time.get_ticks_usec()
+	while gone < 18.0:
+		await get_tree().physics_frame
+		var step := (Time.get_ticks_usec() - last) / 1000.0
+		steps.append(step)
+		if step > longest:
+			longest = step
+			longest_in = ", ".join(city.frame_log) if city.frame_logged >= Engine.get_process_frames() - 1 else "no block work"
+		last = Time.get_ticks_usec()
+		var dt := get_physics_process_delta_time()
+		gone += dt
+		at = _place(at + Vector3(60.0 * dt, 0.0, 0.0))
+		city.extra_anchors[0] = at
+		if not city.is_loaded(city.cell_of(at)):
+			under += 1
+		elif not _solid_under(at):
+			hollow += 1
+	var settled: float = await _settled(at, 45.0)
+	Baked.fault_slow_ms = 0
+	var on_main := int(Baked.disk_main[0]) - main0
+	var late := int(city.stats.get("file_late", 0)) - late0
+	var used := int(city.bake_stats.get("heights", 0)) - used0
+	var hashed := int(Baked.hash_stats()[0]) - stamps0
+	var tried := used >= 20 if slow < 5000 else late > 0
+	var h: Array = (city.stats.get("pieces", {}) as Dictionary).get("heights", [0, 0.0, 0.0, ""])
+	print("AHEAD ST13 what a square's beginning took of the main thread (its files asked for, its stamp, its file): %d pieces, %.1f ms in all, %.1f ms the longest (%s)" % [int(h[0]), float(h[1]), float(h[2]), str(h[3])])
+	_verdict(name, began >= 0.0 and settled >= 0.0 and under == 0 and hollow == 0 and on_main == 0 and hashed == 0 and tried,
+		"%d kept files read, %d squares put back from theirs, %d waits for one given up; %d read or finished off on the main thread (%.0f ms in all, %.0f ms the longest) with the disk %d ms slower a file; the longest step %.0f ms (%s), %d over 25 ms; nothing underneath in %d steps, no ground in %d; %s%s" % [
+			Baked.reads - reads0, used, late, on_main, float(Baked.disk_main[1]) - ms0, float(Baked.disk_main[2]), slow, longest, longest_in, steps.filter(func(x): return x > 25.0).size(), under, hollow,
+			"all within 600 m built %.1f s after it stopped" % settled if settled >= 0.0 else "%d squares STILL MISSING 45 s after it stopped" % _missing(at, 600.0),
+			"" if hashed == 0 else "; %d files hashed on the main thread" % hashed])
+
+
+## ST11: nobody moving, on a disk made slow (every kept file read or finished off takes SLOW_MS longer), a third of the
+## files round the player made stale: the bake finds the good ones good and makes the others again, and not once is a
+## kept file read or finished off on the main thread, where the frame would wait for it.
+const SLOW_MS := 150
+func _idle_disk(stage: String) -> void:
+	var bake: Node = city.bake_ahead
+	await _stamp_place(STAMP_FROM)
+	var me: Node3D = main.local_player()
+	var there := _place(city.origin(STAMP_LEFT))
+	if me.global_position.distance_to(there) > 50.0:
+		held = there
+		me.global_position = there
+		city.refresh(false, true)
+	var settled: float = await _settled(there, 45.0)
+	for n in 1800:
+		if city._to_build.all(func(k): return city.is_loaded(k)):
+			break
+		await get_tree().physics_frame
+	var quiet: bool = city._to_build.all(func(k): return city.is_loaded(k))
+	Baked.fault_hash = ""
+	var fresh_of := "idle_fresh" if stage == "idle" else "dear_fresh"
+	var baked_of := "idle_baked" if stage == "idle" else "dear_baked"
+	var ours := func(k: Vector2i) -> bool: return bake.done.has(k) and not bake._loaders(k) and not bake._wanted(k)
+	var pool: Array = []
+	var stale: Array = []
+	var was := [0, 0, int(bake.stats["dear_refused"])]
+	var before: Array = []
+	for go in 2:                                       # (first the files made, on the disk as it is; then a third made stale, and the slow disk)
+		if go == 1:
+			for k: Vector2i in bake.done:
+				if ours.call(k) and (stage == "idle" or bake.dear.has(k)):
+					pool.append(k)
+			for i in range(0, pool.size(), 3):
+				var data = Baked.load_file(Baked.path_of(city, pool[i]))
+				if data != null:
+					data.stamp += "x"
+					Baked.save(data, Baked.path_of(city, pool[i]))
+					stale.append(pool[i])
+			before = Baked.disk_main.duplicate()
+			Baked.disk_main[2] = 0.0
+			Baked.fault_slow_ms = SLOW_MS
+			was[0] = int(bake.stats[fresh_of])
+			was[1] = int(bake.stats[baked_of])
+		bake.stage = stage
+		bake.at = 0
+		for d: Dictionary in [bake.done, bake.passed, bake._again, bake._only, bake._faded, bake._tried]:
+			d.clear()
+		bake._ring_at = Vector2i.MAX
+		city.stream["idle_speed"] = 6.0
+		for n in 1800:
+			await get_tree().physics_frame
+			if stage == "dear" and bake.stage != "dear" and bake.saving.is_empty():
+				break
+			if go == 0 and stage == "idle" and bake.done.keys().filter(ours).size() >= 24:
+				break
+			if go == 1 and stale.all(func(k): return bake.done.has(k)) and int(bake.stats[fresh_of]) - int(was[0]) >= pool.size() - stale.size():
+				break
+		city.stream["idle_speed"] = -1.0
+		if bake.mine != Vector2i.MAX and city.cell_at(bake.mine).has("building"):
+			city._drop_build(bake.mine)
+		bake.mine = Vector2i.MAX
+		for n in 600:
+			if bake.saving.is_empty():
+				break
+			await get_tree().physics_frame
+	Baked.fault_slow_ms = 0
+	var on_main: int = int(Baked.disk_main[0]) - int(before[0])
+	var ms := float(Baked.disk_main[1]) - float(before[1])
+	var longest := float(Baked.disk_main[2])
+	var good := stale.filter(func(k): return Baked.head_stamp(Baked.path_of(city, k)) == Baked.expected(city, k)).size()
+	var found := int(bake.stats[fresh_of]) - int(was[0])
+	var made := int(bake.stats[baked_of]) - int(was[1])
+	var refused := int(bake.stats["dear_refused"]) - int(was[2])
+	_verdict("ST11 a slow disk, %s" % stage, settled >= 0.0 and quiet and stale.size() >= 2 and good == stale.size() and found >= pool.size() - stale.size() and found > 0 and made >= stale.size() and refused == 0 and on_main == 0,
+		"%d kept files round the player, %d made stale; %d found good, %d of the stale made again and good (%d squares made, %d refused); %d read or finished off on the main thread (%.0f ms in all, %.0f ms the longest, %s) with the disk %d ms slower a file%s" % [
+			pool.size(), stale.size(), found, good, made, refused, on_main, ms, longest, str(Baked.disk_main[3]) if on_main > 0 else "none", SLOW_MS, "" if quiet and settled >= 0.0 else "; the loader was not done before it began: unknown"])
 
 
 ## Square k's kept file, thrown away unless the loader has the square up.

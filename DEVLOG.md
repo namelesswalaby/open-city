@@ -88158,6 +88158,98 @@ the game loads, not in play. In the runs where main showed 6 to 15 ms it had bee
 
 **The six go up together** (the step check, a slow disk, a junction's paint, lit windows, the update count, the dig). Every check named here ran with all six in, on the files that land. If one of them is ever taken back alone, the others' checks are owed again.
 
+## Iteration 1115 (2026-12-24 00:30): A slow disk no longer stops the game while its kept city is read
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.989
+
+**What a player gets.** Each square of the city is kept as a file once it is built. Those files were
+read, checked and finished off on the main thread, so every frame waited for the disk: standing still
+(the idle bake asks of every square round the player whether its file is still good) and driving (each
+square's file is read as it is begun). On a disk that was busy one such read held a frame for 15 s. Now:
+
+- **Standing still**, only a file's first line is read, on another thread, 16 files at a time. The first
+  line carries the file's stamp from now on, so no file is read whole just to be asked.
+- **Driving**, a square's file is read and checked on another thread while the square waits for its
+  stamp's files, and the main thread only makes a resource of it.
+- **A file that is late is done without.** After 5 s the square is built from the map, and no more files are
+  asked for until the disk has caught up. Its file is left as it is: it may be good.
+- **A new file** is written on the main thread as before (on another thread Godot crashed at the end,
+  Iteration 178), but read back, summed, headed and moved into place on another.
+
+**Every kept square of every player goes out of date once with this update**, not only some: the kept file's form is new (9, was 8), and `core/baked.gd` itself, which is in every
+stamp, has changed. That is what any update has done that changed a script that shapes squares (Iterations 1082 and 1090 the last two). **On the first start after it** nothing
+is asked of the player and nothing waits: an old file is not used: it is deleted when its square is asked for, and the square is built from the map, as on a first visit, and kept again. The title screen
+makes the squares with junctions again under its count, nearest the start first, for as long as the player stays there; the rest are made as they are driven to, or while standing still. Until then
+squares come in as slowly as on a first visit. An old file nobody comes near stays on the disk, unused, until its square is asked for.
+Measured with `stepcost` on this tree and a full kept city written by main (form 8), load 9.5 (the tree before the last rebase): 368 old files refused and deleted, 383 squares kept anew, 61 old files not asked for in the
+tour; the median step downtown 6.28 ms (4.9 to 5.4 from a good kept city), the idle bake's slowest piece 16.4 ms; the first stop's streets were in after 20.9 s, against 9 s from a good kept city.
+
+Two switches of the ten-minute drive (`--longdrive-route=`, `--longdrive-speed=`) no longer make every kept square
+stale (Gemini's reading of card H03). They are here so that the list changes once.
+
+**A correction.** Iteration 942 said "The loader reads the same files on another thread; the bake could too".
+It did not: the loader read them on the main thread as well. `docs/lessons/what_we_missed.md` row 10 said the same,
+and is mended.
+
+**Checks** (`tools/ahead.gd`, all in the sweep):
+- ST11, standing still, each file made 150 ms slower: 24 files round the player, 8 of them made stale: 16 found good, 8 made again, none
+  read or finished off on the main thread.
+- ST13, driving 60 m/s for 18 s, the same: 74 kept files read, 53 squares put back from theirs, none read or finished off on the main thread, the longest
+  step 31 ms, always ground under the car. With each file 6 s slower: one wait given up, the squares built from the
+  map, none on the main thread, the longest step 34 ms, always ground.
+- `--bake-fault=maindisk` puts both back on the main thread: standing still 38 of them, 5,962 ms in all; driving 73,
+  11,466 ms in all, the longest step 191 ms. (Numbers of an earlier tree of tonight; the recorded runs are below.)
+- Measured on this machine's own disk, the kept files put out of memory first: four drives each way in turn, load
+  6 to 7 on ten cores, 76 squares put back each time. On the main thread for the files 60 to 75 ms a drive before, 0 now;
+  beginning a square cost 364 to 379 ms a drive before, 291 to 300 ms now (its slowest piece 5.4 to 11.3 ms, now 3.4
+  to 9.5); the longest step 20, 20, 35 and 23 ms before, 20, 20, 29 and 24 ms now. So on a fast disk nobody will see a
+  difference: the gain is for a slow or busy one. (Earlier drives at a load of 13 to 50 gave steps of 23 to 77 ms
+  either way and settle nothing.)
+- On the files that land:
+  - `ahead_stamp`: AHEAD: PASS (26 verdicts) (run on main 825441104)
+  - `ahead_disk`: AHEAD: PASS (3 verdicts) (run on main 825441104); with `maindisk`: AHEAD: FAIL (2 of 3): ST11 a slow disk, idle; ST11 a slow disk, dear
+  - `ahead_disk_drive`: AHEAD: PASS (3 verdicts) (run on main 825441104); with `maindisk`: AHEAD: FAIL (1 of 2): ST13 driving, a slow disk
+  - `ahead_middle`: AHEAD: PASS (3 verdicts) (run on main 825441104)
+  - `ahead_held`: AHEAD: PASS (5 verdicts) (run on main 825441104)
+  - `keptback`: KEPTBACK: PASS (run on main 825441104)
+  - `keptback_stale`: KEPTBACK: FAIL : the idle bake finished only 0 squares in 40 s standing still: the tally was not tried (run on main 825441104). Red, and landed all the same: the check ran out of work, not the bake: its log shows the idle bake past its last ring (ring 11, 122 squares done, 0 left) before the 40 s it counts in began. The same check ended well on an earlier tree of tonight. Its mend, which gives it work to count, is the next landing
+  - `kept`: KEPT: PASS (run on main 825441104)
+  - `kept_painted`: KEPT_PAINTED: PASS (run on main 825441104)
+  - `bakefiles`, the small map: BAKEFILES: PASS (8 verdicts) (run on main 825441104)
+  - `bakefiles_ways`, the big map: BAKEFILES: PASS (9 verdicts) (run on main 825441104)
+  - `bakestamp`: BAKESTAMP: PASS (13 verdicts) (run on main 825441104)
+  - `baketitle`: BAKE: PASS (4 verdicts) (run on main 825441104)
+  - `bakek7`: BAKE: PASS (1 verdicts) (run on main 825441104)
+- `stepcost`, three counted runs each way on this Mac, a full kept city of its own for each build, the kept files put out of memory before every run, load 8 to 19 on ten cores.
+  Main (bd8fa9b41): the trains' line 1.17, 1.15 and 1.77 ms (limit 1.50, the last at the highest load); the idle bake's slowest piece 11.6, 17.5 and 18.7 ms (limit 40), its work over the
+  whole run 993, 463 and 121 ms. With the five (an earlier tree of tonight): 1.14, 1.09 and 1.08 ms; 0.4, 3.3 and 1.0 ms; 80, 87 and 81 ms.
+- **Not written as mended:** one earlier run of main tonight was red with an idle piece of 169.0 ms, while it asked whether the kept square (-8, -10) was still good. It did not come back
+  in these three. The reading it happened in is off the main thread now; that is all these runs show about it.
+- The trains' line was over its limit once with the five as well (1.60 ms, from an empty folder, under other tests), and three times on main tonight (1.53, 1.77 and one before). All other
+  runs of either: 1.06 to 1.41. It reads as the busy machine. **Owed:** a cold run on a quiet machine.
+- The single slowest step while the game loads is the part of the stamp every square shares, 55 to 70 ms once, on main as well: `core/baked.gd`, `world_part`, which hashes the
+  shaping scripts' code (`SHAPERS`), the map's settings, the tables of ways, street things, facades, shopfronts and brands, and the list of mods. Whoever next works on the time
+  to load can begin there.
+- `tools/bake.gd`, `bake_files.gd` and `bake_stamp.gd` wait for a file to be finished off before they look at it; their
+  verdicts are as strict as they were. `keptback_stale` says "the tally was not tried" if the idle bake has finished
+  every square within its ten rings before the 40 s begin (seen once): not a fault of the bake.
+- On a guest beside a plain host (an earlier tree, not run again on this one): all 26 of `ahead_stamp`'s lines held. ST13 there: 75 files read, 54 squares put back, none on
+  the main thread, the longest step 44 ms. ST2's slowest stamp was 5.7 ms (limit 12). Iteration 942 left its guest half
+  unreported: that run gave 20 of 21, ST2 failing on one listing of files at 16.1 ms while other tests ran beside it.
+
+**Not checked.** Windows, where it matters most: on a hard disk, standing still for a minute and driving the
+motorway with a cold start, the worst frame (the lag log's `hitch` rows). `--disk-as-is` with
+`--stamp-only=ST13` prints it. How a square built from the map looks beside one from its file was not looked at:
+it is the same code as the first visit's.
+
+**Still on the main thread**: the first writing of a new file, Godot's own loading of what was read, asking
+whether a file is there, and a square put under a player who arrives (it is wanted at once). A kept file damaged
+past its first line is now found when it is loaded, not when the idle bake asks.
+
+**The six go up together** (the step check, a slow disk, a junction's paint, lit windows, the update count, the dig). Every check named here ran with all six in, on the files that land. If one of them is ever taken back alone, the others' checks are owed again.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
