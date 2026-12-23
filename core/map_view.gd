@@ -78,7 +78,7 @@ extends Node
 ## "lines" (core/lines.gd) in its colour (the record's "color", else its kind's "map_color" in
 ## mods/<mod>/lines/), paler where it runs under the land, each station its symbol with its
 ## title (a tile in the line's colour, edged white, with two white rails across it; an arch over
-## the rails where the station is under the land; its size the kind's "map_station"); every earthwork's rim (its first level's line, core/earthworks.gd) in its face_color;
+## the rails where the station is under the land; its size the kind's "map_station"); the rim of every pit or quarry (an earthwork not of kind "works" whose first level cuts; its line, core/earthworks.gd) in its face_color;
 ## and every home a player holds (core/home.gd): green for this machine's player's, amber for
 ## another's. Script mods read them through map_lines(), map_rims() and map_homes().
 ## Every bus route too (item 230; mods/base/scripts/buses.gd map_routes(), a route a file in a mod's
@@ -165,6 +165,7 @@ func setup(m: Node) -> void:
 	corners_alone = OS.get_cmdline_user_args().has("--mapmarks-break=corners")
 	help_one_line = OS.get_cmdline_user_args().has("--mapmarks-break=help")
 	card_left = OS.get_cmdline_user_args().has("--mapmarks-break=card")
+	all_rims = OS.get_cmdline_user_args().has("--mapmarks-break=rims")
 	lay_as_they_come = OS.get_cmdline_user_args().has("--mapshots-break=overlap")
 	_paint()
 	_font = ThemeDB.fallback_font
@@ -1122,6 +1123,7 @@ var all_open := false          # --mapmarks-break=symbol: every station drawn as
 var corners_alone := false      # tools/mapmarks.gd --mapmarks-break=corners: a square an earthwork reaches into is painted from its corners, as before (MAPMARKS must FAIL "water")
 var trust_kept := false        # --mapmarks-break=kept: the kept wet places are believed though the map has changed (MAPMARKS must FAIL "water, kept")
 var help_one_line := false     # --mapmarks-break=help: the help stays one line, off the right edge (MAPMARKS must FAIL "help")
+var all_rims := false          # --mapmarks-break=rims: every earthwork's rim is drawn, grading's too (MAPMARKS must FAIL "rims")
 var card_left := false         # --mapmarks-break=card: the version card stays up behind the map (MAPMARKS must FAIL "card")
 var lay_as_they_come := false  # tools/mapshots.gd --mapshots-break=overlap: every label where it first wants to be (MAPSHOTS must FAIL)
 const BUS_STOP_R := 4.5        # a bus stop's sign on the big map, pixels from its middle to its rim
@@ -1180,14 +1182,23 @@ func map_bus_routes() -> Array:
 	return service.map_routes(city)
 
 
-## Every earthwork's rim, its first level's line, closed: [{name, color, points (world x, z)}].
+## The rim of every earthwork a player sees as a pit: its first level's line, closed: [{name, color, points (world x, z)}].
+## Grading (kind "works") has no edge in the world, and a fill or a set level has no cut face: they get no line
+## (the lake and the gorge were outlined round nothing). Read from the earthwork's data, never from a list of names.
 func map_rims() -> Array:
 	if _rims_cache != null:
 		return _rims_cache
 	var out: Array = []
 	var earth = city.get("earth")
 	if earth != null:
+		var kinds: Dictionary = {}
+		var recs = main.get("map")
+		if recs is Dictionary:
+			for r in recs.get("earthworks", []):
+				kinds[str(r.get("name", ""))] = str(r.get("kind", ""))
 		for e: Dictionary in earth.list:
+			if not all_rims and (str(kinds.get(e["name"], "")) == "works" or int(e["levels"][0]["how"]) != Earthworks.HOWS["cut"]):
+				continue
 			var line: PackedVector2Array = e["levels"][0]["line"]
 			var pts := line.duplicate()
 			pts.append(line[0])

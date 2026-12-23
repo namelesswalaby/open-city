@@ -84822,6 +84822,27 @@ Each frame time is over 10 s from a still camera after 30 s of settling.
 
 **Backlog.** The bottling hall's ground is left bare for its own piece. The cereal works and freight row wait for the river's stretch north of Main.
 
+## Iteration 1001 (2026-12-23 17:56): the big map draws a rim only round pits and quarries, not round grading
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.903
+
+**What a player now sees.** walaby, playing 0.1.899: "whats with all the brown lines on the map", and later that they were "on the branches on the map too but dont seem to be in the game". The big map drew a thick dark-brown outline round every earthwork's first level: the whole lake, several parallel lines down the gorge, the Branches' dam and bank, the East End's lots. Those 26 are grading (kind "works", or a fill or a set level), which has no edge in the world, so each line was a line round nothing. The big map now outlines only a pit or quarry a player can see as one: the old pit and the Stanehollow quarry. The shore is the painted water alone. The corner map never drew rims (only the big map's overlay does), so it needed nothing.
+
+**What changed.** `core/map_view.gd` `map_rims()`: an earthwork gets a rim only if its record is not kind "works" and its first level is a "cut". Read from the data (the kind is looked up in the map's own earthwork records, since `core/earthworks.gd` does not keep it, and it was not touched), never a list of names, so a modder's quarry gets a rim and a modder's graded lot does not. The two records with no kind, `ditch_line_south_west_fill` and `north_arrivals`, have a fill and a set first level, so they get none. No `region.json` change. `--mapmarks-break=rims` turns the old behaviour back on. `tools/mapshots.gd` gained `--mapshots-spots=name:x:z:zoom,...` (only those views, as pictures).
+
+**Verified.**
+- `MAPMARKS` "rims" verdict, **stricter**: it was "a rim for every earthwork" (28 of 28); it is now "a rim for each of the 2 pits or quarries, none round the 26 graded or filled places". Passes: 2 drawn, 0 drawn round grading. With `--mapmarks-break=rims` it FAILS: 28 drawn, 26 round grading (`MAPMARKS: FAIL (1)`).
+- Pictures in `pictures/mac_rims/` (`oxgate_`, `branches_`, `stanehollow_` + `before`/`after`): the lake's and the gorge's outlines are gone; the water and the shore are as before.
+- Load check: `LOAD fixed=311 roaming=77`, no ERROR, exit 0.
+
+**Not verified.** The guest's map (same code, not run here); a modder's quarry or graded lot (the rule is from data, no such mod exists to try); `MAPSHOTS` verdicts (only pictures taken, with the new option).
+
+**Falls short.** A real pit with kind "works" would get no line; a data key is the way if one appears.
+
+**Backlog**: unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
