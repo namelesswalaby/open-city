@@ -61,6 +61,26 @@ extends Node
 ##   hit_seen {id, entity, amount, from, known, flinched, voiced}   someone was hit: a player (id) or anyone else (entity), shown on this
 ##                                 machine as a flinch and a sound (every machine; see _struck in core/combat.gd)
 ##   photo_mode {active}           this machine went into photo mode, or out of it (this machine only; core/photo_mode.gd)
+##   bank_alarm      {branch, peer, at}   (host; core/bank_branches.gd)
+##   board_freed     {entity, by, kind}   (host; core/prop.gd)
+##   board_taken     {entity, by}   (host; core/prop.gd)
+##   body_reported   {entity, body, by, by_who}   (host; core/npc.gd)
+##   bus_stopped     {vehicle, stop, boarded, left}   (host; mods/base/scripts/buses.gd)
+##   crime_committed {by, crime, heat}   (host; mods/base/scripts/police.gd; crime is the record from crimes/*.json)
+##   crowd_called    {entity, by, at, incident_us}   (host; core/npc.gd)
+##   driver_enraged  {vehicle, at, temper}   (host; mods/base/scripts/ambient.gd)
+##   hands_forced    {id, seconds, why}   (host; core/combat.gd)
+##   harm_recorded   {NOT KNOWN}   (machine NOT KNOWN; core/harm_recorder.gd)
+##   heat_changed    {levels}   (host; mods/base/scripts/police.gd)
+##   metro_spoken    {line, key, found, where}   (machine NOT KNOWN; core/metro_voice.gd)
+##   mode_ended      {id}   (host; core/modes.gd)
+##   mode_started    {id}   (host; core/modes.gd)
+##   npc_answered    {entity, by, answer}   (host; core/npc.gd)
+##   npc_arson       {entity, vehicle}   (host; core/npc.gd)
+##   npc_barked      {entity, event, line}   (host; core/barks.gd)
+##   npc_blocked     {entity, by, amount, took}   (host; core/npc.gd)
+##   npc_break       {entity, do, tier, at}   (host; core/npc.gd)
+##   npc_break_done  {entity, do}   (host; core/npc.gd)
 
 var _listeners: Dictionary = {}
 var counts: Dictionary = {}      # how many times each event has fired, for tests

@@ -8,6 +8,18 @@ A script mod is any `.gd` file in a mod's `scripts/` folder. It extends Node, an
 
 Each passes one Dictionary, `info`. "Machine" says where it is raised: the host (the machine that runs the world), every machine, or one machine (the player's own). A key listed as `{a, b}` is in `info`.
 
+### `bank_alarm`
+
+- Passes: `{branch, peer, at}`
+- Machine: host
+- Note: (host; core/bank_branches.gd)
+- Raised in: `core/bank_branches.gd`
+
+```gdscript
+func _ready() -> void:
+	Hooks.on("bank_alarm", func(info): print(info.get("branch")))
+```
+
 ### `bell_rung`
 
 - Passes: `{at, place, seconds}`
@@ -20,6 +32,42 @@ func _ready() -> void:
 	Hooks.on("bell_rung", func(info): print(info.get("at")))
 ```
 
+### `board_freed`
+
+- Passes: `{entity, by, kind}`
+- Machine: host
+- Note: (host; core/prop.gd)
+- Raised in: `core/prop.gd`
+
+```gdscript
+func _ready() -> void:
+	Hooks.on("board_freed", func(info): print(info.get("entity")))
+```
+
+### `board_taken`
+
+- Passes: `{entity, by}`
+- Machine: host
+- Note: (host; core/prop.gd)
+- Raised in: `core/prop.gd`
+
+```gdscript
+func _ready() -> void:
+	Hooks.on("board_taken", func(info): print(info.get("entity")))
+```
+
+### `body_reported`
+
+- Passes: `{entity, body, by, by_who}`
+- Machine: host
+- Note: (host; core/npc.gd)
+- Raised in: `core/npc.gd`
+
+```gdscript
+func _ready() -> void:
+	Hooks.on("body_reported", func(info): print(info.get("entity")))
+```
+
 ### `break_in`
 
 - Passes: `{by, place, trade, at}`
@@ -30,6 +78,18 @@ func _ready() -> void:
 ```gdscript
 func _ready() -> void:
 	Hooks.on("break_in", func(info): print(info.get("by")))
+```
+
+### `bus_stopped`
+
+- Passes: `{vehicle, stop, boarded, left}`
+- Machine: host
+- Note: (host; mods/base/scripts/buses.gd)
+- Raised in: `mods/base/scripts/buses.gd`
+
+```gdscript
+func _ready() -> void:
+	Hooks.on("bus_stopped", func(info): print(info.get("vehicle")))
 ```
 
 ### `cell_loaded`
@@ -80,6 +140,42 @@ func _ready() -> void:
 	Hooks.on("cell_woke", func(info): print(info.get("cell")))
 ```
 
+### `crime_committed`
+
+- Passes: `{by, crime, heat}`
+- Machine: host
+- Note: (host; mods/base/scripts/police.gd; crime is the record from crimes/*.json)
+- Raised in: `mods/base/scripts/police.gd`
+
+```gdscript
+func _ready() -> void:
+	Hooks.on("crime_committed", func(info): print(info.get("by")))
+```
+
+### `crowd_called`
+
+- Passes: `{entity, by, at, incident_us}`
+- Machine: host
+- Note: (host; core/npc.gd)
+- Raised in: `core/npc.gd`
+
+```gdscript
+func _ready() -> void:
+	Hooks.on("crowd_called", func(info): print(info.get("entity")))
+```
+
+### `driver_enraged`
+
+- Passes: `{vehicle, at, temper}`
+- Machine: host
+- Note: (host; mods/base/scripts/ambient.gd)
+- Raised in: `mods/base/scripts/ambient.gd`
+
+```gdscript
+func _ready() -> void:
+	Hooks.on("driver_enraged", func(info): print(info.get("vehicle")))
+```
+
 ### `driver_put_out`
 
 - Passes: `{vehicle, driver, by}`
@@ -125,6 +221,42 @@ func _ready() -> void:
 ```gdscript
 func _ready() -> void:
 	Hooks.on("explosion", func(info): print(info.get("at")))
+```
+
+### `hands_forced`
+
+- Passes: `{id, seconds, why}`
+- Machine: host
+- Note: (host; core/combat.gd)
+- Raised in: `core/combat.gd`
+
+```gdscript
+func _ready() -> void:
+	Hooks.on("hands_forced", func(info): print(info.get("id")))
+```
+
+### `harm_recorded`
+
+- Passes: `{NOT KNOWN}`
+- Machine: not known
+- Note: (machine NOT KNOWN; core/harm_recorder.gd)
+- Raised in: `core/harm_recorder.gd`
+
+```gdscript
+func _ready() -> void:
+	Hooks.on("harm_recorded", func(info): print(info))
+```
+
+### `heat_changed`
+
+- Passes: `{levels}`
+- Machine: host
+- Note: (host; mods/base/scripts/police.gd)
+- Raised in: `mods/base/scripts/police.gd`
+
+```gdscript
+func _ready() -> void:
+	Hooks.on("heat_changed", func(info): print(info.get("levels")))
 ```
 
 ### `hit_seen`
@@ -174,6 +306,42 @@ func _ready() -> void:
 	Hooks.on("metro_announce", func(info): print(info.get("line")))
 ```
 
+### `metro_spoken`
+
+- Passes: `{line, key, found, where}`
+- Machine: not known
+- Note: (machine NOT KNOWN; core/metro_voice.gd)
+- Raised in: `core/metro_voice.gd`
+
+```gdscript
+func _ready() -> void:
+	Hooks.on("metro_spoken", func(info): print(info.get("line")))
+```
+
+### `mode_ended`
+
+- Passes: `{id}`
+- Machine: host
+- Note: (host; core/modes.gd)
+- Raised in: `core/modes.gd`
+
+```gdscript
+func _ready() -> void:
+	Hooks.on("mode_ended", func(info): print(info.get("id")))
+```
+
+### `mode_started`
+
+- Passes: `{id}`
+- Machine: host
+- Note: (host; core/modes.gd)
+- Raised in: `core/modes.gd`
+
+```gdscript
+func _ready() -> void:
+	Hooks.on("mode_started", func(info): print(info.get("id")))
+```
+
 ### `new_resident`
 
 - Passes: `{id, record}`
@@ -196,6 +364,78 @@ func _ready() -> void:
 ```gdscript
 func _ready() -> void:
 	Hooks.on("npc_angry", func(info): print(info.get("entity")))
+```
+
+### `npc_answered`
+
+- Passes: `{entity, by, answer}`
+- Machine: host
+- Note: (host; core/npc.gd)
+- Raised in: `core/npc.gd`
+
+```gdscript
+func _ready() -> void:
+	Hooks.on("npc_answered", func(info): print(info.get("entity")))
+```
+
+### `npc_arson`
+
+- Passes: `{entity, vehicle}`
+- Machine: host
+- Note: (host; core/npc.gd)
+- Raised in: `core/npc.gd`
+
+```gdscript
+func _ready() -> void:
+	Hooks.on("npc_arson", func(info): print(info.get("entity")))
+```
+
+### `npc_barked`
+
+- Passes: `{entity, event, line}`
+- Machine: host
+- Note: (host; core/barks.gd)
+- Raised in: `core/barks.gd`
+
+```gdscript
+func _ready() -> void:
+	Hooks.on("npc_barked", func(info): print(info.get("entity")))
+```
+
+### `npc_blocked`
+
+- Passes: `{entity, by, amount, took}`
+- Machine: host
+- Note: (host; core/npc.gd)
+- Raised in: `core/npc.gd`
+
+```gdscript
+func _ready() -> void:
+	Hooks.on("npc_blocked", func(info): print(info.get("entity")))
+```
+
+### `npc_break`
+
+- Passes: `{entity, do, tier, at}`
+- Machine: host
+- Note: (host; core/npc.gd)
+- Raised in: `core/npc.gd`
+
+```gdscript
+func _ready() -> void:
+	Hooks.on("npc_break", func(info): print(info.get("entity")))
+```
+
+### `npc_break_done`
+
+- Passes: `{entity, do}`
+- Machine: host
+- Note: (host; core/npc.gd)
+- Raised in: `core/npc.gd`
+
+```gdscript
+func _ready() -> void:
+	Hooks.on("npc_break_done", func(info): print(info.get("entity")))
 ```
 
 ### `npc_hurt`
