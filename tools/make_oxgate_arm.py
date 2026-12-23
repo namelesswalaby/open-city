@@ -6,7 +6,10 @@ tools/make_region.py lowers the arm's corners after the lake's and appends its e
 writes (mods/base/maps/region.json) is generated: when two branches both change it, merge them and run
 `python3 tools/make_region.py` again, never merge the file by hand.
 
-Nothing is dug yet: IN_THE_MAP is False and the two functions change nothing.
+It calls cut_roads() after every road is laid, for the roads the water cuts, and puts cells() in the map's list of
+blocks, for what closes them at the bank.
+
+Nothing is dug yet: IN_THE_MAP is False and the four functions change nothing.
 """
 
 IN_THE_MAP = False      # The arm's water, put in the map by tools/make_region.py once its first piece passes its checks.
@@ -20,4 +23,14 @@ def lower(H, rivers):
 
 def earthworks(H, rivers):
     """The arm's earthworks (cuts and their levels), for the map's "earthworks" list. None yet."""
+    return []
+
+
+def cut_roads(ways):
+    """The roads the arm cuts, ended at the bank in the map's "ways" (changed in place). None yet."""
+    return ways
+
+
+def cells():
+    """The blocks that close those roads' ends, for the map's "cells" list. None yet."""
     return []
