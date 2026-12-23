@@ -35,6 +35,20 @@ BODY, ROOF, PLAIN = 1.0, 0.5, 0.0
 ROLES = ("paint", "glass", "headlight", "taillight", "marking")
 
 
+def finer(pts, times=1, mirror=False):
+    """A bent line with a point put between each pair, on the curve through them (the four-point rule): the corners it had
+    stay, and the angle at each is halved. mirror: the line starts on the middle of the car, and carries on the other side."""
+    for _ in range(times):
+        out, n = [], len(pts)
+        for i in range(n - 1):
+            a, b, c, d = pts[max(i - 1, 0)], pts[i], pts[i + 1], pts[min(i + 2, n - 1)]
+            if i == 0 and mirror:
+                a = (-c[0],) + tuple(c[1:])
+            out += [b, tuple((-a[k] + 9 * b[k] + 9 * c[k] - d[k]) / 16 for k in range(len(b)))]
+        pts = out + [pts[-1]]
+    return pts
+
+
 def curve(table, v):
     """A line through (at, value) pairs."""
     if v <= table[0][0]:
@@ -440,3 +454,25 @@ def show(panels, sheet_png, shots, folder, prefix, paint="#0b0c0f", roof=None, c
         sc.render.filepath = os.path.join(folder, "%s_%s.png" % (prefix, name))
         bpy.ops.render.render(write_still=True)
         print("OC_BUILD   shown %s" % name)
+    if os.environ.get("OC_OUTLINE"):                                             # the same views as a black outline on white: does the edge curve?
+        ink = bpy.data.materials.new("ink")
+        ink.use_nodes = True
+        t = ink.node_tree
+        t.nodes.remove(t.nodes["Principled BSDF"])
+        em = t.nodes.new("ShaderNodeEmission")
+        em.inputs["Color"].default_value, em.inputs["Strength"].default_value = (0, 0, 0, 1), 0
+        t.links.new(em.outputs[0], t.nodes["Material Output"].inputs["Surface"])
+        for p in panels:
+            for s in p.obj.material_slots:
+                s.material = ink
+        go.hide_render = sun.hide_render = True
+        for l in list(bg.inputs["Color"].links):
+            nt.links.remove(l)
+        bg.inputs["Color"].default_value = (1, 1, 1, 1)
+        sc.cycles.samples, sc.cycles.use_denoising = 4, False
+        for name, at, look, lens in shots:
+            cam.location, cam.data.lens = at, lens
+            cam.rotation_euler = (V(look) - V(at)).to_track_quat("-Z", "Y").to_euler()
+            sc.render.filepath = os.path.join(folder, "outline_%s.png" % name)
+            bpy.ops.render.render(write_still=True)
+            print("OC_BUILD   outline %s" % name)

@@ -1,16 +1,16 @@
 {
-  "bytes": 518868,
-  "triangles_drawn": 7414,
+  "bytes": 570092,
+  "triangles_drawn": 9364,
   "surfaces_drawn": 30,
   "triangles_solid": 0,
-  "vertices_drawn": 7625,
+  "vertices_drawn": 8639,
   "images": [
     {
       "size": [
         1024,
         512
       ],
-      "png_bytes": 144203,
+      "png_bytes": 144310,
       "video_memory_rgba8_kb": 2731,
       "video_memory_bc1_kb": 341
     }
@@ -54,7 +54,7 @@
   "notes": "The Borg 220, remade: a rounded body in deep gloss black on one painted sheet, one surface a part (two where there is glass or a lamp). The parts and wheels of Windows 215.",
   "size_m": [
     2.57,
-    6.051,
+    6.053,
     2.097
   ],
   "tint_mask": "corner colour alpha: 1 paint colour, 0.5 roof colour, 0 untinted (role paint only); picture alpha: 1 gloss coat, 0 bare and dull",
@@ -68,7 +68,7 @@
         0.32
       ],
       "lean_deg": 0.0,
-      "triangles": 2954,
+      "triangles": 3746,
       "roles": [
         "paint",
         "taillight"
@@ -83,7 +83,7 @@
         1.18
       ],
       "lean_deg": 0.0,
-      "triangles": 276,
+      "triangles": 468,
       "roles": [
         "paint"
       ]
@@ -271,7 +271,7 @@
         0.52
       ],
       "lean_deg": 0.0,
-      "triangles": 344,
+      "triangles": 734,
       "roles": [
         "paint"
       ]
@@ -285,7 +285,7 @@
         0.52
       ],
       "lean_deg": 0.0,
-      "triangles": 296,
+      "triangles": 488,
       "roles": [
         "paint"
       ]
@@ -299,7 +299,7 @@
         0.34
       ],
       "lean_deg": 0.0,
-      "triangles": 476,
+      "triangles": 572,
       "roles": [
         "paint"
       ]
@@ -313,7 +313,7 @@
         0.34
       ],
       "lean_deg": 0.0,
-      "triangles": 476,
+      "triangles": 572,
       "roles": [
         "paint"
       ]
@@ -327,7 +327,7 @@
         0.34
       ],
       "lean_deg": 0.0,
-      "triangles": 476,
+      "triangles": 572,
       "roles": [
         "paint"
       ]
@@ -341,7 +341,7 @@
         0.34
       ],
       "lean_deg": 0.0,
-      "triangles": 476,
+      "triangles": 572,
       "roles": [
         "paint"
       ]

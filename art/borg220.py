@@ -53,12 +53,13 @@ HALF_TINT = 0.5                                  # a face that takes the roof co
 FORE, SHORT = -2.36, 0.85
 fore = lambda x, y, z: (x, FORE + (y - FORE) * SHORT if y < FORE else y, z)
 # Seen from above the front bows out in the middle and its corners sweep back: (half width, y).
-FRONT = [(0, -2.775), (.30, -2.768), (.60, -2.745), (.70, -2.722), (.80, -2.690), (.86, -2.655), (.90, -2.620), (.935, -2.570), (.96, -2.520)]
+FRONT = car.finer([(0, -2.775), (.30, -2.768), (.60, -2.745), (.70, -2.722), (.80, -2.690), (.86, -2.655), (.90, -2.620), (.935, -2.570), (.96, -2.520)], mirror=True)
 nose_y = lambda x: curve(FRONT, abs(x))
 # The side from above: (y, half width). The wings are full round the wheels (swell() adds to them), the doors a little narrower.
-PLAN = [(y, x) for x, y in FRONT[2:]] + [(-2.42, .975), (-2.30, .982), (-1.90, .985), (-1.25, .975), (0.88, .975), (1.40, .983),
+PLAN = [(y, x) for x, y in FRONT if x >= .60] + [(-2.42, .975), (-2.30, .982), (-1.90, .985), (-1.25, .975), (0.88, .975), (1.40, .983),
         (2.50, .988), (2.80, .984), (2.92, .974), (2.965, .957), (2.98, .932)]
-TOP = [(-2.74, 1.150), (-2.70, 1.165), (-2.60, 1.180), (-2.50, 1.192), (-2.20, 1.228), (-1.70, 1.280), (-1.385, 1.315), (-1.24, 1.318)]
+TOP = [(-2.74, 1.150), (-2.70, 1.165), (-2.60, 1.183), (-2.45, 1.205), (-2.20, 1.238), (-1.95, 1.266), (-1.70, 1.290), (-1.50, 1.306), (-1.385, 1.313),
+       (-1.24, 1.318)]                                                           # the wing's top edge from the side: one shallow arch, never a straight line
 DOOR_TOP = [(-1.25, 1.225), (-.565, 1.225), (-.445, 1.298), (-.40, 1.303), (0.88, 1.305)]
 PILLAR = [(-1.315, 1.315), (-.90, 1.565), (-.61, 1.728), (-.455, RS)]            # the screen's pillar, foot to roof: it lies back at 30 degrees
 
@@ -87,7 +88,7 @@ def levels(foot, top):
     return [max(foot, z) for z in (foot, .54, .622, .652, .70, .96, min(1.06, top - .11))] + [max(foot, top - d) for d in (.10, .04, .013, 0)]
 
 
-def arch_line(at, steps=14, grow=0.0, foot=SKIRT):
+def arch_line(at, steps=18, grow=0.0, foot=SKIRT):
     """A wheel arch from its front foot over the top to its back foot: close round the tyre, a little squarer than a circle."""
     a, b, n = ARCH_A + grow, ARCH_B + grow, ARCH_N
     t0 = math.asin(((foot - AXLE_Z) / b) ** (n / 2))
@@ -195,7 +196,7 @@ for s in (1, -1):
     rows = [[(s * x, y, z) for x, y, t in crown] for z in (.70, .80)] + [[(s * x, y, t - .035) for x, y, t in crown], [(s * (x - (.046 if x > .95 else .03 if x > .75 else 0)), y + .020, t) for x, y, t in crown]]
     for r_ in rows[:3]:                                                          # the face ends where the wing's skin begins
         r_[-1] = (s * wide(WING, r_[-1][2], curve(TOP, WING)), WING, r_[-1][2])
-    corner = list(rows[-1][4:])
+    corner = [p for p in rows[-1] if abs(p[0]) > .76]
     corner[-1] = (s * wide(WING, curve(TOP, WING), curve(TOP, WING)), WING, curve(TOP, WING))
     rows[-1][-1] = corner[-1]
     body.face(corner + [(s * (HOOD_HALF + .004), -2.52, curve(TOP, -2.52) + .004), (s * (HOOD_HALF - .06), -2.64, curve(TOP, -2.64))], (0, 0, 1), lambda p: spot(HOOD, .70, p[1] + 2.78), tint=BODY)
@@ -230,15 +231,18 @@ for s in (1, -1):
         body.slab(cut(*a), cut(*b), lining, skip="nf01")
     # behind the rear door: the cab's back corner
     a = [(s * glass_x(Z0), CAB - .082, Z0), (s * (glass_x(Z0) + .004), CAB - .035, Z0), (s * (glass_x(Z0) - .035), CAB, Z0), (s * .80, CAB, Z0)]
-    b = [(s * glass_x(RS), CAB - .200, RS), (s * (glass_x(RS) + .002), wall_y(RS) - .038, RS - .004), (s * (glass_x(RS) - .035), wall_y(RS), RS - .008), (s * (glass_x(RS) - .09), wall_y(RS), RS)]
+    b = [(s * glass_x(RS), CAB - .200, RS), (s * (glass_x(RS) + .002), wall_y(RS) - .038, RS - .004), (s * (glass_x(RS) - .035), wall_y(RS), RS - .008), (s * (glass_x(RS) - .09), wall_y(RS), RS - .008)]
     for i in range(3):
         body.face([a[i], a[i + 1], b[i + 1], b[i]], (s, .0 if i == 0 else 1, 0), gloss_black, tint=HALF_TINT)
     body.face([(s * .87, CAB - .10, Z0), (s * .87, CAB - .045, Z0), (s * (glass_x(RS) - .07), wall_y(RS) - .045, RS), (s * (glass_x(RS) - .07), CAB - .215, RS)], (-s, 0, 0), lining)
     body.face([a[0], (s * .87, CAB - .10, Z0), (s * (glass_x(RS) - .07), CAB - .215, RS), b[0]], (0, -1, 0), lining)
+for s in (1, -1):                                                                # the post behind the split between the doors, so no light shows through it
+    post = [[(s * .90, SPLIT + d, SKIRT), (s * .90, SPLIT + d, Z0), (s * (glass_x(RS) - .03), SPLIT + d, RS)] for d in (-.04, .04)]
+    body.grid(post, (s, 0, 0), satin)
 # the back wall, round its window
 W0, W1, WB, WT = .70, glass_x(RS) - .15, 1.345, 1.725
 P = lambda x, z: (x, wall_y(z), z)
-o = [P(-.80, Z0), P(.80, Z0), P(glass_x(RS) - .09, RS), P(-glass_x(RS) + .09, RS)]
+o = [P(-.80, Z0), P(.80, Z0), P(glass_x(RS) - .09, RS - .008), P(-glass_x(RS) + .09, RS - .008)]
 i_ = [P(-W0, WB), P(W0, WB), P(W1, WT), P(-W1, WT)]
 for k in range(4):
     body.face([o[k], o[(k + 1) % 4], i_[(k + 1) % 4], i_[k]], (0, 1, 0), gloss_black, tint=HALF_TINT)
@@ -254,17 +258,21 @@ body.box((-.17, wall_y(1.77) - .01, 1.745), (.17, wall_y(1.77) + .020, 1.776), l
 
 # the roof: one curve from the screen's pillars over the cab and down behind the back window
 RW = glass_x(RS)                                                                 # half the roof's width, where it meets the doors
-RX = [RW, RW - .009, RW - .036, RW - .10, RW - .26, .27, 0]
-LIFT = [0, .30, .58, .80, .93, .985, 1]                                          # how far up from its edge to its crown, across
-ROWS = [(-.565, -.49, 1.812, RS + .002, 1), (-.515, -.445, 1.836, RS + .008, .8), (-.43, -.37, 1.852, RS + .011, .45), (-.30, -.27, 1.860, RS + .012, .15),
-        (-.05, -.05, 1.863, RS + .012, 0), (.35, .35, 1.862, RS + .012, 0), (.58, .58, 1.854, RS + .010, 0), (.69, .675, 1.840, RS + .006, 0),
-        (.755, .725, 1.822, RS, 0), (wall_y(1.797), wall_y(RS) - .036, 1.797, RS - .006, 0)]
+RX = [RW, RW - .007, RW - .022, RW - .05, RW - .10, RW - .26, .27, 0]
+LIFT = [0, .22, .44, .64, .80, .93, .985, 1]                                     # how far up from its edge to its crown, across
+# (y at the crown, y at the edge, height at the crown, height at the edge, how far the corner comes forward): each row turns
+# a few degrees more than the last, from the screen's 22 degrees to level and down to the back wall
+ROWS = [(-.565, -.49, 1.812, RS + .002, 1), (-.515, -.447, 1.827, RS + .007, .8), (-.445, -.385, 1.842, RS + .010, .5), (-.355, -.31, 1.854, RS + .012, .25),
+        (-.245, -.225, 1.862, RS + .013, .08), (-.095, -.095, 1.866, RS + .013, 0), (.15, .15, 1.867, RS + .013, 0), (.35, .35, 1.864, RS + .012, 0),
+        (.50, .50, 1.857, RS + .011, 0), (.60, .595, 1.849, RS + .009, 0), (.67, .655, 1.840, RS + .006, 0), (.72, .69, 1.830, RS + .004, 0),
+        (.752, .712, 1.820, RS + .002, 0), (.772, .728, 1.810, RS, 0), (.784, .740, 1.800, RS - .002, 0), (.791, .749, 1.789, RS - .004, 0),
+        (wall_y(1.782), wall_y(RS) - .036, 1.782, RS - .006, 0)]
 rows = []
 for yc, ys, zc, zs, front in ROWS:
     half = []
     for x, lift in zip(RX, LIFT):
         e = min(1.0, x / (RW - .056))
-        y = yc + (ys - yc) * e * e + front * {0: .085, 1: .045, 2: .012}.get(RX.index(x), 0)
+        y = yc + (ys - yc) * e * e + front * {0: .085, 1: .055, 2: .030, 3: .012}.get(RX.index(x), 0)
         half.append((x, y, zs + (zc - zs) * lift))
     rows.append(half + [(-x, y, z) for x, y, z in half[-2::-1]])
 body.grid(rows, lambda q: (sum(p[0] for p in q) * .5, 0, 1.4), roof_uv, tint=HALF_TINT)
@@ -361,12 +369,14 @@ body.slab(q, [(x * .92, y + (.04 if y < SEAT[1] else 0), .84 if y < SEAT[1] else
 
 # ------------------------------------------------------------------------------------------ the parts that open or come off
 bonnet = new("bonnet", (0, SCREEN - .02, WAIST))
-bx = [0, .22, .36, .405, .465, .62, .76, HOOD_HALF]
-bulge = [.056, .056, .054, .050, .016, .011, .011, 0]                             # a raised plateau, a crease down each side, the shoulder
+bx = [0, .22, .36, .405, .465, .62, .70, .76, .80, HOOD_HALF]
+bulge = [.060, .058, .054, .049, .016, .012, .011, .010, .006, 0]                 # a raised plateau, a crease down each side, the shoulder
 rows = []
-# (y at the middle, height before the plateau, how much of the plateau, how much of the nose's sweep): it rolls down over the front edge
-for y, z0, k, sweep in ((-2.787, 1.133, 0, 1), (-2.796, 1.156, 0, 1), (-2.790, 1.182, .10, 1), (-2.765, 1.202, .45, 1), (-2.715, 1.212, .85, 1), (-2.60, 1.217, 1, .7),
-                        (-2.20, 1.240, 1, 0), (-1.75, 1.288, 1, 0), (0, 1.323, .8, 0)):
+# (y at the middle, height before the plateau, how much of the plateau, how much of the nose's sweep): the front edge is a quarter
+# round in six steps, and from there back the top is one shallow arch
+LIP = 6
+for y, z0, k, sweep in ((-2.787, 1.133, 0, 1), (-2.796, 1.156, 0, 1), (-2.783, 1.179, .34, 1), (-2.751, 1.197, .61, 1), (-2.708, 1.209, .79, 1), (-2.663, 1.215, .89, 1),
+                        (-2.620, 1.217, .95, .85), (-2.45, 1.231, 1, .35), (-2.20, 1.253, 1, 0), (-1.95, 1.272, 1, 0), (-1.70, 1.288, 1, 0), (0, 1.311, .8, 0)):
     r = []
     for x, b in zip(bx, bulge):
         e = x / HOOD_HALF
@@ -375,10 +385,10 @@ for y, z0, k, sweep in ((-2.787, 1.133, 0, 1), (-2.796, 1.156, 0, 1), (-2.790, 1
         r.append((x, yy, z0 + b * k + (edge - z0) * e ** 6))
     rows.append([(-x, y_, z) for x, y_, z in r[:0:-1]] + r)
 bonnet.grid(rows, lambda q: (0, -1, .6), hood_uv, tint=BODY)
-low = [[(r[k][0], r[k][1] + (.03 if n == 0 else 0), r[k][2] - (.035 if n else .0)) for k in (0, 7, 14)] for n, r in enumerate((rows[0], rows[5], rows[-1]))]
+low = [[(r[k][0], r[k][1] + (.03 if n == 0 else 0), r[k][2] - (.035 if n else .0)) for k in (0, len(bx) - 1, 2 * len(bx) - 2)] for n, r in enumerate((rows[0], rows[LIP], rows[-1]))]
 bonnet.grid(low, (0, 0, -1), liner)
 bonnet.grid([rows[-1], [(x, y + .004, z - .03) for x, y, z in rows[-1]]], (0, 1, 0), gloss_black, tint=BODY)
-for k in (0, 14):
+for k in (0, 2 * len(bx) - 2):
     e = [r[k] for r in rows[4:]]
     bonnet.grid([e, [(x, y, z - .03) for x, y, z in e]], (1 if k else -1, 0, 0), gloss_black, tint=BODY)
 
@@ -562,10 +572,11 @@ for s, n in ((1, "l"), (-1, "r")):
 # --- bumpers: one flat-faced bar bent round the corners, with a shelf on top
 for name, joint, w, line_, sect, r_ in (
         ("bumper_f", (0, NOSE - .08, .52), -1, [(0, 2.885), (.40, 2.874), (.66, 2.838), (.84, 2.772), (.94, 2.688), (.992, 2.582), (1.008, 2.430)],
-         [(.150, .375), (.085, .380), (.050, .400), (.040, .430), (.006, .450), (0, .490), (0, .672), (.006, .700), (.026, .716), (.150, .720)], BUMPF),
+         [(.150, .375), (.085, .380), (.052, .398), (.040, .430), (.014, .452), (.004, .490), (0, .540), (0, .610), (.004, .655), (.012, .686), (.026, .706), (.050, .717), (.150, .720)], BUMPF),
         ("bumper_r", (0, TAIL + .07, .52), 1, [(0, 3.130), (.40, 3.128), (.68, 3.118), (.86, 3.094), (.955, 3.044), (.996, 2.960), (1.002, 2.780)],
-         [(.150, .452), (.045, .458), (.010, .480), (0, .510), (0, .640), (.008, .664), (.028, .676), (.150, .680)], BUMPR)):
+         [(.150, .452), (.045, .458), (.014, .478), (.003, .512), (0, .575), (.004, .640), (.016, .666), (.150, .680)], BUMPR)):
     p_ = new(name, joint)
+    line_ = car.finer(line_, mirror=True)                                        # its ends come round in a curve, not in corners
     line = [(-x, w * y) for x, y in line_[:0:-1]] + [(x, w * y) for x, y in line_]
     half_run = [0]
     for a, b in zip(line_, line_[1:]):
@@ -581,7 +592,7 @@ for name, joint, w, line_, sect, r_ in (
             row = []
             for j in (k, k + 1):
                 p = (line[j][0] + inward[j].x * off, line[j][1] + inward[j].y * off, z)
-                uvs[p] = spot(r_, half_run[abs(j - 6)], z - sect[0][1])
+                uvs[p] = spot(r_, half_run[abs(j - (len(line_) - 1))], z - sect[0][1])
                 row.append(p)
             rows.append(row)
         way = -(inward[k] + inward[k + 1])
@@ -611,7 +622,8 @@ for s, n in ((1, "l"), (-1, "r")):
         p_ = new("wheel_" + e + n, (s * TRACK_X, y, AXLE_Z))
         hoop = lambda dx, r: [(s * (TRACK_X + dx), y + math.cos(math.tau * (i + .5) / SIDES) * r, AXLE_Z + math.sin(math.tau * (i + .5) / SIDES) * r) for i in range(SIDES)]
         face_uv = lambda p, y=y: spot(WHEELF, .41 + s * (p[1] - y), .41 + p[2] - AXLE_Z)
-        prof = [(.150, .062), (.142, .080), (.118, .215), (.158, .238), (.150, .262), (.166, .330), (.140, .386), (.112, WHEEL), (-.112, WHEEL), (-.150, .372)]
+        prof = [(.150, .062), (.142, .080), (.118, .215), (.158, .238), (.150, .262), (.166, .330), (.156, .368), (.136, .390), (.104, WHEEL), (-.104, WHEEL), (-.132, .390), (-.150, .368)]
+        TREAD_AT = 8                                                             # the tyre's shoulders are round: three steps from wall to tread
         rings = [hoop(*q) for q in prof]
         p_.face(rings[0], (s, 0, 0), face_uv)
         for a in range(len(prof) - 1):
@@ -619,13 +631,13 @@ for s, n in ((1, "l"), (-1, "r")):
                 j = (i + 1) % SIDES
                 q = [rings[a][i], rings[a][j], rings[a + 1][j], rings[a + 1][i]]
                 m = V(((q[0][0] + q[2][0]) / 2, (q[0][1] + q[2][1]) / 2, (q[0][2] + q[2][2]) / 2))
-                if a < 6:
+                if a < 5:
                     p_.face(q, (s, 0, 0), face_uv)
-                elif a == 7:
+                elif a == TREAD_AT:
                     u = .5 * (i % 2)
                     p_.face(q, (0, m.y - y, m.z - AXLE_Z), [spot(TREAD, *c) for c in ((u, .02), (u + .5, .02), (u + .5, .22), (u, .22))])
                 else:
-                    p_.face(q, (s if a == 6 else -s, m.y - y, m.z - AXLE_Z), face_uv if a == 6 else liner)
+                    p_.face(q, (s if a < TREAD_AT else -s, m.y - y, m.z - AXLE_Z), face_uv if a < TREAD_AT else liner)
         p_.face(rings[-1], (-s, 0, 0), liner)
 
 exec(compile(open(os.path.join(HERE, "lib", "borg220_cab.py"), encoding="utf-8").read(), "borg220_cab.py", "exec"))
