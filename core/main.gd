@@ -466,6 +466,8 @@ func _ready() -> void:
 			Net.no_capture = true
 		elif arg == "--shots" or arg == "--gorge" or arg == "--blockscene" or arg == "--playtest" or arg == "--clip" or arg == "--people" or arg.begins_with("--folk") or arg == "--weapons" or arg == "--drivers" or arg == "--stage" or arg == "--watch" or arg == "--lagtest" or arg == "--takecar" or arg == "--parkedtheft" or arg == "--onfoot" or arg == "--skate" or arg == "--arrive" or arg == "--uplands" or arg.begins_with("--navcheck") or arg == "--swim" or arg == "--harm" or arg == "--footing" or arg == "--fight" or arg == "--hands" or arg == "--carsound" or arg == "--brakes" or arg == "--handbrake" or arg.begins_with("--stopping") or arg == "--roll" or arg == "--padfeel" or arg == "--camwall" or arg == "--steerfeel" or arg == "--flight" or arg.begins_with("--airbar") or arg.begins_with("--preview") or (arg.begins_with("--radio") and not arg.begins_with("--radio-volume")) or arg == "--gore" or arg == "--cars" or arg == "--street" or arg == "--crowd" or arg == "--census" or arg == "--megacorpjobs" or arg == "--shopfronts" or arg == "--traffic" or arg == "--wreck" or arg.begins_with("--districts") or arg == "--slopes" or arg == "--limp" or arg == "--notes" or arg == "--hints" or arg == "--firsthints" or arg == "--options" or arg == "--ruleshelp" or arg == "--remap" or arg == "--cardamage" or arg == "--paintedcar" or arg == "--spike" or arg == "--windows" or arg == "--bulletmarks" or arg == "--fences" or arg == "--monument" or arg.begins_with("--carfire") or arg == "--crash" or arg == "--heavy" or arg == "--dodge" or arg == "--shells" or arg == "--passengers" or arg == "--temper" or arg == "--crowdfight" or arg == "--bumps" or arg.begins_with("--bumps=") or arg == "--brawl" or arg == "--brawl=guest" or arg == "--friendhurt" or arg == "--friendhurt=guest" or arg == "--copspanic" or arg == "--barks" or arg == "--barks=guest" or arg == "--traits" or arg == "--traits=guest" or arg == "--together" or arg == "--together=guest" or arg == "--aimed" or arg.begins_with("--aimed=") or arg == "--mood" or arg.begins_with("--mood=") or arg.begins_with("--robots") or arg.begins_with("--bodyhealth") or arg == "--hurtcost" or arg.begins_with("--mapaudit") or arg == "--police" or arg.begins_with("--pursuit") or arg == "--wanted" or arg.begins_with("--policeahead") or arg == "--arrest" or arg == "--wakeplaces" or arg == "--seatport" or arg == "--edgetalk" or arg == "--harmladder" or arg == "--court" or arg == "--rungseven" or arg == "--purseloss" or arg == "--lockdown" or arg == "--busclear" or arg == "--perimeter" or arg.begins_with("--shove") or arg.begins_with("--travel") or arg == "--pad" or arg == "--padplay" or arg == "--spawnmenu" or arg == "--ui" or arg.begins_with("--title") or arg.begins_with("--standing") or arg == "--still" or arg.begins_with("--minimap"):
 			Net.no_capture = true      # automated runs leave the real mouse alone
+		elif arg.begins_with("--pistolaim") or arg.begins_with("--launcheraim"):
+			Net.no_capture = true
 		elif arg.begins_with("--car-volume="):        # how loud engines, tyres, horns and crashes are on this machine, in dB (default -3; -80 = silent)
 			_car_volume_db = float(arg.get_slice("=", 1))
 		elif arg.begins_with("--radio-volume="):      # how loud the car radio is on this machine, in dB (default -5; -80 = silent)
@@ -1326,6 +1328,11 @@ func _ready() -> void:
 			var aimed_tool: Node = load("res://tools/aimed.gd").new()
 			add_child(aimed_tool)
 			aimed_tool.run(self, arg.get_slice("=", 1) if arg.contains("=") else "")
+		elif arg == "--pistolaim" or arg.begins_with("--pistolaim="):      # check: the pistol hits what the crosshair is on (tools/pistol_aim.gd, card Q11; =guest both halves), then quit
+			var pistol_tool: Node = load("res://tools/pistol_aim.gd").new()
+			pistol_tool.name = "PistolAim"      # (the same path on both machines: the tool's calls between them go by it)
+			add_child(pistol_tool)
+			pistol_tool.run(self, arg.get_slice("=", 1) if arg.contains("=") else "")
 		elif arg == "--together" or arg == "--together=guest":         # check: people walk out together (tools/together.gd, docs/people.md Job 3; =guest both halves), then quit
 			var together_tool: Node = load("res://tools/together.gd").new()
 			together_tool.name = "TogetherCheck"
@@ -2948,8 +2955,37 @@ func _focus_first(panel: Control) -> void:
 
 # --- menus ---
 
+## How the crosshair is drawn when it is not the plain plus: hud/crosshair.json in a mod (a later mod's
+## replaces an earlier one's). "blocked" is the mark core/player.gd puts up when something within "within"
+## metres of the player stops the shot more than "short" metres before what the crosshair is on: a cross
+## turned to an X, its arms "arm" pixels long from "gap" pixels out, in "color".
+func crosshair_look() -> Dictionary:
+	if _crosshair_conf.is_empty():
+		_crosshair_conf = {"blocked": {}}
+		var found: Dictionary = Mods.data("hud")
+		for id in found:
+			if str(id).get_slice(":", 1) == "crosshair":
+				_crosshair_conf.merge(found[id], true)
+	return _crosshair_conf
+
+
+var _crosshair_conf := {}
+
+
 func _draw_crosshair() -> void:
 	var centre := crosshair.size * 0.5
+	var me: Node = local_player() if in_game else null
+	if me != null and me.shot_stopped:
+		var look: Dictionary = crosshair_look()["blocked"]
+		var from := float(look.get("gap", 3.0))
+		var to := float(look.get("arm", 9.0))
+		for width in [4.5, 2.5]:
+			var paint := Color(0, 0, 0, 0.8) if width == 4.5 else Color(str(look.get("color", "#ff5a3c")))
+			var more := 1.0 if width == 4.5 else 0.0
+			for way in [Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]:
+				var out: Vector2 = way.normalized()
+				crosshair.draw_line(centre + out * (from - more), centre + out * (to + more), paint, width)
+		return
 	for width in [4.0, 2.0]:
 		var ink := Color(0, 0, 0, 0.8) if width == 4.0 else Color.WHITE
 		for axis in [Vector2.RIGHT, Vector2.DOWN]:

@@ -591,6 +591,8 @@ func _physics_process(delta: float) -> void:
 			_aim_key = aim_test > 0.0
 			_aim_depth = clampf(aim_test, 0.35, 1.0) if aim_test > 0.0 else _aim_depth
 		aiming = _aim_key and can_aim()
+		if vehicle != null or in_car or dead:
+			_show_stopped(false)
 	if aiming != _aim_shown:
 		_aim_shown = aiming
 		Hooks.emit("player_aiming", {"id": peer_id, "aiming": aiming})
@@ -1070,6 +1072,7 @@ func _physics_process(delta: float) -> void:
 	if is_on_floor() and (coming_down > 0.0 or stance == "fall"):
 		_touch_down(coming_down, fall, depth)
 
+	_look_stopped()
 	if _trigger and weapon != "" and cam and not Net.ui_open and not dead:
 		_fire()
 	if held != null:
@@ -2469,6 +2472,7 @@ func _skate_step(delta: float) -> void:
 	if auto_ollie:
 		pop = true
 		auto_ollie = false
+	_look_stopped()
 	if _trigger and weapon != "" and cam and not Net.ui_open and not dead and not downed_now():
 		_fire()
 	if Net.ui_open or downed_now():
@@ -2899,6 +2903,55 @@ func _select(slot: int) -> void:
 		_aim_key = false      # (to a hand weapon or empty hands: the key is the guard again, pressed afresh)
 
 
+## What a shot along the crosshair is aimed at (core/combat.gd aim_along: the ray's hit, with "at").
+func _aim_shot(def: Dictionary) -> Dictionary:
+	# Start level with the player, so nothing between the camera and the player gets in the way.
+	var start := cam.global_position - cam.global_basis.z * arm.get_hit_length()
+	return _main.combat.aim_along(def, start, -cam.global_basis.z, [get_rid()])
+
+
+## The crosshair says when the shot will not get there (Emmett, 2026-12-23, card Q11). The view is beside the
+## body and higher, and the shot leaves the body: so a wall's end or a low wall close by can stop a shot at
+## something the crosshair is clear on. Every step with a gun in hand, the line the shot will take is tried,
+## from where it leaves (combat._fire_here, combat.fire) to what the crosshair is on; stopped short of it
+## within hud/crosshair.json's "blocked" "within" metres of the body, the crosshair is drawn as that file says.
+## Looks only: the shot goes where it always went.
+var shot_stopped := false               # the mark is up (this machine's own player)
+var stopped_off := false                # tests: the line is not tried (tools/pistol_aim.gd --pistolaim-break=nocast)
+
+func _look_stopped() -> void:
+	_show_stopped(_would_stop())
+
+
+func _show_stopped(on: bool) -> void:
+	if on == shot_stopped:
+		return
+	shot_stopped = on
+	var cross = _main.get("crosshair") if _main else null
+	if cross is Control:
+		cross.queue_redraw()
+
+
+func _would_stop() -> bool:
+	if stopped_off or not is_local or weapon == "" or cam == null or dead or _main == null or not armed():
+		return false
+	var def: Dictionary = _main.combat.weapons.get(weapon, {})
+	var kind := str(def.get("kind", "hitscan"))
+	if def.is_empty() or kind == "melee" or kind == "launcher" or (figure and not figure.can_hold()):
+		return false
+	var said: Dictionary = _main.crosshair_look().get("blocked", {})
+	var aimed := _aim_shot(def)
+	var from := global_position + Vector3.UP * shot_height()
+	var q := PhysicsRayQueryParameters3D.create(from, aimed["at"])
+	q.exclude = [get_rid()]
+	var met: Dictionary = get_world_3d().direct_space_state.intersect_ray(q)
+	if met.is_empty() or from.distance_to(met.position) > float(said.get("within", 2.25)):
+		return false
+	if met.collider == aimed.get("collider") and not (met.collider is StaticBody3D):
+		return false                     # (the very person, or car, the crosshair is on: hit a little nearer)
+	return (met.position as Vector3).distance_to(aimed["at"]) > float(said.get("short", 0.3))
+
+
 ## Fire at whatever the crosshair is on. The host decides what is hit; this machine
 ## shows the shot without waiting for it (see combat.pull_trigger).
 ## What this machine's own player feels through the pad (core/rumble.gd): being hurt, a
@@ -2967,9 +3020,7 @@ func _fire(with: String = "") -> void:
 		aim = lock_point()               # the guard is up at someone: the blow goes to them
 		lying = locked.get("limp") == true
 	else:
-		# Start level with the player, so nothing between the camera and the player gets in the way.
-		var start := cam.global_position - cam.global_basis.z * arm.get_hit_length()
-		var hit: Dictionary = _main.combat.aim_along(def, start, -cam.global_basis.z, [get_rid()])
+		var hit := _aim_shot(def)
 		aim = hit["at"]
 		lying = hit.has("collider") and hit.collider.get("limp") == true
 	var move: String = _main.combat.pull_trigger(with, aim, lying)

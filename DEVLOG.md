@@ -83708,6 +83708,47 @@ At 150 ms the fault did not show on today's code either (two runs of eight), so 
 
 **Backlog.** Windows 734 and 738 already placed the painted pool in ten blocks; the makers are run again next, to see that they keep it there. Card Q20: the roof edge of the hospital's wing.
 
+## Iteration 968 (2026-12-23 16:24): the pistol hits what the crosshair is on, and the crosshair says when a wall's edge is in the way (card Q11)
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.888
+
+**What a player sees.** With a gun in hand, close to a corner or behind a low wall, the plus in the middle of the screen turns into an orange X when the shot will hit that corner or wall instead of what the crosshair is on. Step out and it is a plus again. The shot itself is as it was.
+
+**The report.** On 2026-12-12 a player said that the pistol and the grenade launcher aim wrong. How is not written down anywhere (Windows 266 of that day centred the plus on the screen and left "check the reported pistol and grenade launcher"). So the plainest thing was measured: where the crosshair is, against where the shot goes.
+
+**What was found.** In the open the pistol was right already. Its one fault is an edge near the player: the shot leaves the body, and the view is half a metre to its right and 0.2 m higher. A mark 20 m off, the crosshair clear on it, and the shot stops short at these edges, tried every 5 cm:
+
+| An edge this far ahead | a wall's end, to the right of the body's middle: from the hip | down the sights | crouched | first person | a low wall's top, standing | crouched |
+|---|---|---|---|---|---|---|
+| 0.6 m | 0.02 to 0.47 m | 0.02 to 0.52 m | 0.02 to 0.47 m | nowhere | 1.42 to 1.57 m | 0.97 to 1.02 m |
+| 1 m | 0.07 to 0.47 m | 0.07 to 0.52 m | 0.07 to 0.47 m | nowhere | 1.42 to 1.57 m | 1.02 to 1.07 m |
+| 2 m | 0.07 to 0.47 m | 0.07 to 0.52 m | 0.07 to 0.47 m | nowhere | 1.47 to 1.57 m | 1.02 to 1.07 m |
+| 4 m | 0.12 to 0.47 m | 0.12 to 0.52 m | 0.12 to 0.47 m | nowhere | 1.47 to 1.57 m | 1.12 m |
+| 8 m | 0.22 to 0.47 m | 0.22 to 0.52 m | 0.22 to 0.47 m | nowhere | 1.52 to 1.57 m | 1.22 to 1.27 m |
+
+**What changed.**
+- `core/player.gd`: every step with a gun in hand, the line the shot will take is tried, from where it leaves the body to what the crosshair is on. Stopped short of it within 2.25 m of the body, the mark goes up (`shot_stopped`). The person or car the crosshair is on, met a little nearer, does not count. It is the same for every gun that fires straight, not the pistol alone (E); the launcher's shell flies an arc and has no mark yet.
+- `core/main.gd` draws it, from a new file, `mods/base/hud/crosshair.json`: how near, how far short, the X's size and its colour. A mod can replace it. The shape says it as well as the colour.
+- No number in `pistol.json`, no aim assist, and the shot is not fired from the camera.
+
+**Verified.** Headless on the Mac. New check `tools/pistol_aim.gd` (`--pistolaim`), with real clicks through the player's own camera.
+- Thirty shots each at 5, 20 and 50 m, from the hip, down the sights, crouched and in first person, and at 20 m looking up, down and walking: all 450 inside the pistol's own cone (at 50 m from the hip the worst is 0.429 m off, the cone 0.436 m), the middle of each thirty within 0.056 m. The mark stayed down for all 450.
+- Edges up to 2 m ahead, 126 places in each view: the mark is up when the shot stops short and down when it gets there, every time (up 39, 42, 34 and 11 times, down 87, 84, 92 and 115, for the hip, the sights, crouched and first person). Judged on the shot's line without its spread: a shot within its own cone of an edge (under 2 cm at 2 m) can still go either way.
+- Somebody 1.2 m ahead beside the crosshair puts it up; the crosshair on somebody close does not. It does not blink with an edge within 4 cm of either end of the band, and comes up once and goes once when walking out past a wall.
+- A guest: 144 shots, the host's hit 0.000 m from where the guest saw it, and at a wall's edge the host stops all 3 where the guest saw them, with the guest's own mark up.
+- What it costs: 9.6 microseconds a step (a step is 16,667), for this machine's own player only, measured high over the map.
+- Made faults: `--pistolaim-break=side` fails 30 of the 31 aim lines; `=nocast` fails 6 lines; on a guest, `=side` fails 13 of its lines.
+- `SIGHTS: PASS` host and guest, `HUDFOCUS: PASS`, `LOAD fixed=311 roaming=77`.
+- `tools/check_contributing.py` is red on main without this, for five names from Oxgate's water and highway (943, 954); this adds none.
+
+**The checks changed.** Two new ones in the sweep, `pistolaim` and `pistolaim_guest`. No old check changed.
+
+**Not verified.** Windows, and how the X looks: no window was opened. For the picture: `--host --map=base:region --pistolaim=look` with a window finds a real corner by itself (at -199.2, 7.9, -556.7, turned 45 degrees: the crosshair on something 14 m off, the shot stopped 1.0 m ahead) and saves three pictures in `.test/pistolaim/`. The cost in a crowded street. A slow line to a guest. The gun as drawn points along the view, so it is up to 4 degrees off its target at 5 m and under half a degree at 40 m; left as it is.
+
+**Backlog.** The grenade launcher, which falls short past about 55 m: next.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
