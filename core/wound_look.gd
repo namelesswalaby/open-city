@@ -405,6 +405,7 @@ func paste(from: Vector3, speed: float) -> int:
 		if i < int(p.get("splash", 0)):
 			piece.set_meta("blood", true)
 		scene.add_child(piece)
+		fig.loose.append(piece)
 		piece.global_position = from + Vector3(randf_range(-0.3, 0.3), randf_range(0.4, 1.2), randf_range(-0.3, 0.3))
 		var out: Vector3 = (piece.global_position - from).normalized() + Vector3(randf_range(-0.5, 0.5), 0.5, randf_range(-0.5, 0.5))
 		piece.linear_velocity = out.normalized() * speed * randf_range(0.5, 1.3)

@@ -82546,6 +82546,67 @@ The first "before" run in the country, 7.6 ms, was meant to read its files cold 
 - Windows and a guest asking for a car: owed.
 - The PC's start card (6b6eac2ee, unfinished) is left on its own branch.
 
+## Iteration 923 (2026-12-23 11:15): when you blow yourself up and come back, the old body is gone
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.857
+
+**What was wrong.** walaby, 2026-12-21: "when you explode yourself you get extra body parts from the old body". When a body comes apart, its limbs, chunks and bits are put loose in the world and lie there for 25 seconds. Nothing tied them to the player they came from. A dead player can come back after 3 seconds, so for about 20 seconds a whole new body stood among the pieces of the old one: 26 of them for one grenade. Each machine makes its own pieces, so a guest saw the same.
+
+**What changed.**
+- `core/figure.gd` and `core/wound_look.gd`: a body keeps a list of every piece it shed, and `clear_loose()` takes them away.
+- `core/player.gd` `_build_body`: a player who gets a whole body again leaves none of the old one behind. That runs on every machine, after a death and after a full heal that puts a lost arm or leg back.
+- The pieces still lie there for as long as the player lies dead. Blood on the ground stays. Other people's pieces stay their 25 seconds.
+
+**Verified.** Headless on the Mac Studio, a host and a guest, on main at 9fd7cad72.
+- The new check, `tools/old_parts.gd` (`oldparts`): PASS twice in two. The host's player, then the guest's, blows themselves up at the map's spawn and clicks to come back. The host's player also loses a forearm and is healed. Each time, on both copies: 26 pieces first (1 for the forearm), none a second after, and one whole body. A bystander's 26 pieces are all still there.
+- On main's code the same check FAILs on 6 lines: 26, 26, 26, 26, 1 and 1 pieces left. With its made fault, `--oldparts-break`, the same 6.
+- `goreswitch` and `comeback` (host and guest), `wounds`, `limp`, `respawnnear`: PASS, no script errors.
+- Load check: `LOAD fixed=311 roaming=77`, no errors, exit 0.
+
+**The checks changed.** One new check, `oldparts` (host and guest), in the sweep. No old check was changed.
+
+**Not verified.** Nothing was seen on screen, and nothing on Windows. A guest who joins while a player lies in pieces was not tried.
+
+**Backlog.** Changing clothes at home while an arm is off builds the body again, and by the code the arm then drops a second time (read, not run). The first one is now cleared, so there is still only one on the ground, but it is seen to fall again. Small; not mended here.
+
+## Iteration 924 (2026-12-23 11:26): The maps show the water in a dug river, a gorge or a flooded pit
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.858
+
+**What a player sees.** The corner map and the big map on M drew open country from the four corners of each 100 m square. A river, gorge or pit dug between the corners was missed, or came out as a straight-edged block of blue. Now a square that something was dug or raised in is drawn from the ground itself, so the water has its real banks. On today's map the clearest change is the Sump, the quarry's flooded pit at Stanehollow, which was drawn at about a third of its size. On the Oxgate water branch the river has its true east bank at the crossing, and the wet floors dug there show.
+
+**What changed.**
+- `core/map_view.gd`: a square an earthwork reaches into, whose land can lie on both sides of its water, is painted from the ground's heights every 5 m. A place is water where the game itself says there is water to swim in. A block's own paint is kept, and the water is painted over it where it is wet; roads and buildings come after, as before.
+- Most places need no full height worked out: a cut's floor is one height, and untouched land is settled by its corners. The answers for plain country are kept in one small file, `map_water.bin`, beside the kept squares. It is not believed once the map, the code or the file has changed. Squares a way or a block shapes are asked every time.
+- `tools/mapmarks.gd`: four new verdicts, all "water". The sweep's `mapmarks` has a folder of its own and two more made faults, `corners` and `kept`. Stricter; nothing was loosened.
+
+**What it costs.** The picture is painted once, as the game starts. The same Mac:
+
+| | before | first start after an update | later starts |
+|---|---|---|---|
+| today's map | 1,221 to 1,283 ms (4 runs) | 1,307 and 1,313 ms | 1,238 ms |
+| the Oxgate water branch's map | 1,273 and 1,338 ms | 1,476 and 1,486 ms | 1,294 and 1,304 ms |
+
+**Verified.**
+- Load check: `LOAD fixed=311 roaming=77`, no errors, exit 0.
+- `MAPMARKS: PASS` on both maps. On today's: 106 squares, 0 of 206 wet places painted as land and 0 of 2,129 dry ones as water. On the Oxgate branch's: 280 squares, 0 of 1,238 and 0 of 5,162. Up to the water's edge, 0 of 5,184 and 1 of 23,328 places are painted as the other.
+- The old fault failing: with `--mapmarks-break=corners` 75 of the 206 wet places are land, and on the Oxgate map 135 of 1,238, with 96 dry ones as water. `=kept`, `=line` and `=symbol` fail their own part. Filling outward to the next dot, as the rest of the map does, fails the edge verdict (165 places).
+- The short way of asking against the ground's own height: 0 of 8,800 and 0 of 34,800 places differ.
+- A second start on the Oxgate map used all 72 kept squares. `REMAP: PASS`. `MINIMAP: PASS` (20 verdicts); before Iteration 922 it failed on "a sedan could be spawned", with and without this change. A start with `--bake=off` paints and keeps nothing.
+- A reader who did not write it found no square painted wrongly on today's maps, and seven weak places in the kept file, the check and narrow water. Six are answered in the code. The seventh is under "Falls short".
+
+**Not verified.** The look in a window on the Windows PC. A guest: the picture is painted by the same code, but no guest was run. `lore`, which reads the big map's names, needs a guest to join and was not run through. Writing the kept file on Windows.
+
+**Falls short.** What a road alone lifts or sinks through water is not looked for, in these squares or any other; the road is drawn over it. A block still paints one dot over its neighbour's edge, as it always has. No verdict compares one start with the next, so a key that changed every time would only show as slower starts.
+
+**Backlog**, after this:
+- Windows: the look in a window, a guest and the cache file, owed by the PC.
+- Painting the whole picture costs about 1.2 s of every start, and keeping all of it, as the wet places are kept now, would save most of that.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

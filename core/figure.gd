@@ -667,6 +667,7 @@ var opened: Array = []           # parts laid open, still on (open_part)
 var pulped := false              # blown apart (pulp)
 var broken: Array = []           # parts broken into chunks (break_part): the trunk of someone blown apart
 var chunks_made: Dictionary = {} # part -> the chunks this machine made of it (0 for a part broken out of sight)
+var loose: Array = []            # every loose piece this body shed on this machine: parts, chunks, paste (clear_loose)
 
 
 ## The part nearest a point in the world (where a shot landed), or "" if none are left.
@@ -907,6 +908,7 @@ func break_part(part_name: String, from: Vector3, speed: float = 9.0, quiet: boo
 		if str(def.get("blood", "#8a0a0a")) != "":
 			piece.set_meta("blood", true)        # (core/blood.gd splashes where it lands)
 		get_tree().current_scene.add_child(piece)
+		loose.append(piece)
 		piece.global_transform = Transform3D(rot, joint.origin + rot * local)
 		var out: Vector3 = piece.global_position - from
 		out = (out.normalized() if out.length() > 0.05 else Vector3.UP) + Vector3.UP * 0.6
@@ -997,6 +999,7 @@ func sever(part_name: String, quiet: bool = false) -> RigidBody3D:
 	part.transform = Transform3D(Basis.from_scale(grown), Vector3.ZERO)
 	piece.add_child(part)
 	get_tree().current_scene.add_child(piece)
+	loose.append(piece)
 	piece.global_transform = joint.orthonormalized()
 	var out := (joint.origin - global_position) * Vector3(1, 0, 1)
 	piece.linear_velocity = out.normalized() * randf_range(1.0, 2.5) + Vector3(randf_range(-0.6, 0.6), randf_range(2.0, 3.5), randf_range(-0.6, 0.6))
@@ -1021,6 +1024,19 @@ func sever(part_name: String, quiet: bool = false) -> RigidBody3D:
 		drip.emitting = true
 		get_tree().create_timer(6.0).timeout.connect(drip.queue_free)      # (not a lambda holding the drip: the stump can be cleared first, when the body is made whole)
 	return piece
+
+
+## Take away the loose pieces this body shed, wherever they lie: its owner has a whole body
+## again (core/player.gd, _build_body). The pieces belong to the world, not to the figure, and
+## last "debris_time" seconds, so nothing else takes them when the figure goes. Returns how many went.
+func clear_loose() -> int:
+	var n := 0
+	for piece in loose:
+		if is_instance_valid(piece) and not piece.is_queued_for_deletion():
+			piece.queue_free()
+			n += 1
+	loose.clear()
+	return n
 
 
 ## The raw ends where a part came off: a plate in the colour of blood on the stump and
