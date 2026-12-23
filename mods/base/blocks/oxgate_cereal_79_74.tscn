@@ -12,7 +12,7 @@
 script = ExtResource("block")
 title = "The cereal works' truck court and grain bins, Oxgate"
 ground_color = Color(0.36, 0.42, 0.27, 1)
-more = {"roads": false, "pavement_ring": false, "paint_reach": 50, "scatter": [{"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [2.2, 5.5], "kind": "tree", "count": 7, "area": [-48, 31, 16, 39], "gap": 2.6, "seed": 4090, "clear": [], "anywhere": true}]}
+more = {"roads": false, "pavement_ring": false, "paint_reach": 50, "scatter": [{"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [2.2, 5.5], "kind": "tree", "count": 7, "area": [-48, 31, 16, 39], "gap": 2.6, "seed": 3990, "clear": [], "anywhere": true}]}
 metadata/_about = "A square of Oxgate's works (docs/towns/oxgate.md). Written by tools/make_oxgate_works_west.py: do not edit by hand."
 metadata/holds = 9
 metadata/drives = [[[-52, -5], [47, -5]]]

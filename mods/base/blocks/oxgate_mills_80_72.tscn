@@ -9,7 +9,7 @@
 script = ExtResource("block")
 title = "The works' yard road, Oxgate"
 ground_color = Color(0.4, 0.42, 0.3, 1)
-more = {"roads": false, "pavement_ring": false, "paint_reach": 50, "scatter": [{"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [9, 9.4], "kind": "tree", "count": 1, "area": [-36.1, -37.1, -35.9, -36.9], "gap": 0.5, "seed": 4140, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [2.2, 5.5], "kind": "tree", "count": 14, "area": [-30, -46, 24, -22], "gap": 2.6, "seed": 4160, "clear": [], "anywhere": true}]}
+more = {"roads": false, "pavement_ring": false, "paint_reach": 50, "scatter": [{"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [9, 9.4], "kind": "tree", "count": 1, "area": [-36.1, -37.1, -35.9, -36.9], "gap": 0.5, "seed": 3740, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [2.2, 5.5], "kind": "tree", "count": 14, "area": [-30, -46, 24, -22], "gap": 2.6, "seed": 4060, "clear": [], "anywhere": true}]}
 metadata/_about = "A square of Oxgate's works (docs/towns/oxgate.md). Written by tools/make_oxgate_works_west.py: do not edit by hand."
 metadata/holds = 0
 metadata/drives = []

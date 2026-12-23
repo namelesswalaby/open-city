@@ -82458,6 +82458,39 @@ In the checks, and whether each is stricter or looser:
 
 **Backlog**: TWOCOPY's five lines stay red and want their own items; Iteration 281's backlog entry for the car sounds is done.
 
+## Windows WNUM (2026-12-23 10:27): Oxgate's cereal works and freight row are ready on a branch, not landed
+
+*Written by Claude, on the PC.*
+
+On the branch `ready/oxgate-cereal-works-freight-row`, made from today's main: the cereal works (pieces 15, 16 and 19 of docs/towns/oxgate.md, detail drawing 2) and the freight row (piece 14, detail drawing 1). **Not on main.** It lands after the water, and after the glass works, which share its maker.
+
+**What changed.**
+- Brought over from `origin/oxgate/works-north` (14a523def, d0bcf7fdf, 389d8ce21, 7b8cbec5c) and from `origin/oxgate/freight-row` only 46c7ca79c, picked onto main one by one. Those commits' own DEVLOG entries (Windows 701 and 704 on their branches) are left out: this entry stands for them.
+- 28 squares at x -80 to -75, z 72 to 76: the packing hall and its dock strip (6), the truck court, warehouse and grain bins (5), the mills round their two courts with the ovens' hall (5), the works' yard road (6), the freight row (6). Mill Street from Market Road (z 7230) to Depot Street. The ground under the works is levelled to 29.2 m (28 corners).
+- From the works' branch, also: the picnic table model (94d537f7d) and the old mill flats' painting (65614ddee), which the mills' lunch patch and the freight row's flats use. Nothing else of the dark mills (pieces 22 and 24 keep their tables and are not built).
+- **Conflicts, each kept to main's newer code.** `tools/make_region.py`: main's file, with the two makers' hooks added (imports, squares, cells, roads, edge squares, `ways()` for Mill Street, and `lower()` before the gorge's switch, which stays off as on main). `tools/make_painted_json.py` and `tools/oxgate_painted.py`: main's lines, with the cereal works' additions only (silos, sheds and empty mill bays have no lit window; the river warehouse may stand taller). `mods/base/painted.json`, `tools/sweep.json`, `docs/testing_catalog.md`, `tools/map_sections.json`: main's, with the pieces' rows added. `region.json`, the blocks, `painted.json` and the routes file written again by their tools, not merged by hand.
+- **The glass works are left out.** `BUILT` in `tools/make_oxgate_works_west.py` is (15, 16, 19); piece 11's table stays in the file. The made faults go into piece 15 unless `--piece=` says otherwise. When the glass works land first, this maker is merged with theirs by hand and 11 goes back into `BUILT`. Without the glass squares, the squares' tree seeds move (the brush in 13 of the works' squares falls differently from the branch's game run).
+- The freight row's maker loads the newer works maker now, so two lines keep the two apart: the freight row's run checks no works truck route (`W.ROUTES = {}`), and only the works maker's own run writes `tools/oxgate_works_west_routes.json`. Before that, the freight row's run failed "a truck's wheels stay on the paving" on the works' route and wrote over the works' routes file.
+- Mill Street meets Market Road as main has it (Windows 720): the meeting place at (-7450, 7230) lies on main's line. The works' routes file now holds main's Market Road south of z 7500.
+- `carry_ways` lists `oxgate_mills_75_72`, `oxgate_packing_75_73`, `_76_74`, `_76_75`, `_77_75`, `oxgate_freight_78_76` and `_77_76`. The works' sweep row drops `--break=landing` and `street` (glass only) and `overlap` and `door` (each fails only with `--piece=16` or `19` here), and gains `market`, `gate` and `siding`.
+
+**Verified, Python only, on this branch, with origin/main's results run first in an export of it.**
+- `OXGATE_WORKS_WEST: PASS (22 squares)`. 15: 3,448 triangles in 75 surfaces painted; 16: 6,556 in 128; 19: 8,662 in 127. Made faults lot, lane, rail, cars, cell, walk, mouth, route, across, market, gate and siding each FAIL at piece 15; overlap FAILs at 16, door at 19; none writes a file.
+- `OXGATE_FREIGHT_ROW: PASS (6 squares)`: 4 buildings, 24 homes, 6,880 triangles in 73 surfaces painted. All 13 made faults FAIL.
+- `PAINTED WINDOWS: PASS, 292 models, and all 106 placed in blocks`; against main, 22 models added and none changed.
+- `check_ways.py`: 1 of 56 failed, the same line as on main (corner [4, -6]). `check_earth.py`: the same 3 FAIL verdicts as main (branches_e1, branches_lake_ramp, north_arrivals). `plan_oxgate_town.py`: PASS, "no square already built is wet or lowered" over 389 squares (361 on main). `check_section.py country_south_west --quick`: PASS, 189 listed squares (8 carry ways by design), none under a way, as main's 168.
+- `check_squares.py --new`, from `origin/oxgate/square-check`, run from a copy that is not committed: `SQUARES: PASS`, 28 squares, 6 carry a road and say so.
+- No square is wet under the planned water: the nearest, (-80, 72), is 159 m from it, then (-80, 73) 168 m and (-80, 74) 175 m; the plan cuts 15 m.
+- Main's Oxgate makers still pass on this branch: main 30 squares, downtown 24, county 6, campus 6.
+
+**Not verified: owed before it lands.**
+- No Godot was run, by order (one game copy on the PC, the river's builder holds it): not the load check, not `tools/oxgate_works_west.tscn` (and its made faults `walk` and `corner`, never run), not `tools/oxgate_freight_row.tscn`.
+- **The freight row's game check is still red** from its branch: the freight house's stairs (three walks) and a truck's wheel off the paving at three corners, and 9 `ERROR` lines at exit. Not mended here.
+- No picture, by day or night; frame time not measured; no guest.
+- The ring's west stretch north of the gorge, beside column -80 across Water Street, is not dug yet.
+
+**Backlog.** Land after the water and the glass works; merge the two makers' `BUILT` then; mend the freight row's red game check; run both game checks and the load check; pictures for walaby.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

@@ -13,7 +13,7 @@ ground_color = Color(0.36, 0.42, 0.27, 1)
 more = {"roads": false, "pavement_ring": false, "paint_reach": 50, "scatter": [{"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [8.5, 8.9], "kind": "tree", "count": 1, "area": [27.9, -29.1, 28.1, -28.9], "gap": 0.5, "seed": 3220, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [10, 10.4], "kind": "tree", "count": 1, "area": [44.9, -23.1, 45.1, -22.9], "gap": 0.5, "seed": 3221, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [2.2, 5.5], "kind": "tree", "count": 5, "area": [-24, 29, -9, 37], "gap": 2.6, "seed": 3930, "clear": [], "anywhere": true}], "paths": {"pavement": [[-49, 0, 41], [49, 0, 41]]}}
 metadata/_about = "A square of Oxgate's freight row (docs/towns/oxgate.md). Written by tools/make_oxgate_freight_row.py: do not edit by hand."
 metadata/holds = 1
-metadata/drives = [[[18, -46], [48, -46]], [[36.5, 46], [36.5, 34.600000000000364]], [[36.5, 34.69999999999982], [7, 34.69999999999982]]]
+metadata/drives = [[[18, -46], [48, -46]], [[36.5, 46], [36.5, 34.6]], [[36.5, 34.7], [7, 34.7]]]
 
 [node name="Paint" type="Node3D" parent="."]
 

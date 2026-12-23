@@ -13,7 +13,7 @@
 script = ExtResource("block")
 title = "The cereal mills, Oxgate"
 ground_color = Color(0.36, 0.42, 0.27, 1)
-more = {"roads": false, "pavement_ring": false, "paint_reach": 50, "scatter": [{"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [7, 7.4], "kind": "tree", "count": 1, "area": [-41.1, -36.1, -40.9, -35.9], "gap": 0.5, "seed": 3940, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [9, 9.4], "kind": "tree", "count": 1, "area": [-43.1, -19.1, -42.9, -18.9], "gap": 0.5, "seed": 3941, "clear": [], "anywhere": true}], "paths": {"pavement": [[-28, 0, -7.8], [49, 0, -7.8]]}}
+more = {"roads": false, "pavement_ring": false, "paint_reach": 50, "scatter": [{"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [7, 7.4], "kind": "tree", "count": 1, "area": [-41.1, -36.1, -40.9, -35.9], "gap": 0.5, "seed": 3540, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [9, 9.4], "kind": "tree", "count": 1, "area": [-43.1, -19.1, -42.9, -18.9], "gap": 0.5, "seed": 3541, "clear": [], "anywhere": true}], "paths": {"pavement": [[-28, 0, -7.8], [49, 0, -7.8]]}}
 metadata/_about = "A square of Oxgate's works (docs/towns/oxgate.md). Written by tools/make_oxgate_works_west.py: do not edit by hand."
 metadata/holds = 4
 metadata/drives = [[[-54, 19], [48, 19]]]

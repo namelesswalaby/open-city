@@ -13,7 +13,7 @@ ground_color = Color(0.36, 0.42, 0.27, 1)
 more = {"roads": false, "pavement_ring": false, "paint_reach": 50, "scatter": [{"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [11, 11.4], "kind": "tree", "count": 1, "area": [-32.1, 28.9, -31.9, 29.1], "gap": 0.5, "seed": 3140, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [8, 8.4], "kind": "tree", "count": 1, "area": [-21.1, 13.9, -20.9, 14.1], "gap": 0.5, "seed": 3141, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [10, 10.4], "kind": "tree", "count": 1, "area": [-8.1, 30.9, -7.9, 31.1], "gap": 0.5, "seed": 3142, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [7, 7.4], "kind": "tree", "count": 1, "area": [2.9, 21.9, 3.1, 22.1], "gap": 0.5, "seed": 3143, "clear": [], "anywhere": true}], "paths": {"pavement": [[-49, 0, 41], [49, 0, 41]]}}
 metadata/_about = "A square of Oxgate's freight row (docs/towns/oxgate.md). Written by tools/make_oxgate_freight_row.py: do not edit by hand."
 metadata/holds = 0
-metadata/drives = [[[-147, -46], [-48, -46]], [[-48, -46], [48, -46]], [[12, -46], [12, 46]], [[10, -37], [-35, -37]], [[10, -16], [-35, -16]], [[10, 1.800000000000182], [-35, 1.800000000000182]]]
+metadata/drives = [[[-147, -46], [-48, -46]], [[-48, -46], [48, -46]], [[12, -46], [12, 46]], [[10, -37], [-35, -37]], [[10, -16], [-35, -16]], [[10, 1.8], [-35, 1.8]]]
 
 [node name="Paint" type="Node3D" parent="."]
 

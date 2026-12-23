@@ -40,8 +40,9 @@ import plan_oxgate_works as W                               # noqa: E402
 
 OUT = os.path.join(HERE, "..", "mods", "base", "blocks")
 BREAK = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--break=")), "")
-FAULT_IN = next((int(a.split("=", 1)[1]) for a in sys.argv[1:] if a.startswith("--piece=")), 11)
-BUILT = (11, 15, 16, 19)                                          # (22 and 24, the mills, have their tables here and are not built yet: add their numbers, and call ways() in tools/make_region.py)
+FAULT_IN = next((int(a.split("=", 1)[1]) for a in sys.argv[1:] if a.startswith("--piece=")), 15)      # (the first piece built: 11 until the glass works come back to this maker)
+BUILT = (15, 16, 19)                                              # (22 and 24, the mills, have their tables here and are not built yet: add their numbers, and call ways() in tools/make_region.py)
+# (11, the glass works' way out, is left out on this branch: the glass works land on their own first, and their maker is merged with this one then)
 # A model: its file, how tall its far stand-in is, from its middle to its front, to its back door (None: none), half its width, how deep to walk in.
 MODEL = {"store": ("kit_warehouse_bay", 17.0, 20.0, 20.0, 9.0, 4.0), "goods": ("oxgate_glass_warehouse", 11.0, None, None, 79.0, 0),
          "mill": ("kit_mill_bay", 25.4, 20.0, 20.0, 9.0, 4.0), "lofts": ("oxgate_mill_flats", 17.0, 15.0, None, 34.0, 8.0),
@@ -463,7 +464,7 @@ def works(ok, region):
     ok("no post of Market Road stands in a way in", not hurt, "%d posts" % len(posts) if not hurt else "%s" % sorted(set(hurt))[:4])
     laid = [q[1:5] for n in ON for q in PIECES[n]["paint"] if q[5] in (M.ASPHALT, CONCRETE) and not (BREAK == "route" and q[0] == "OvensLane")]
     runs = [(w["run"], 5.0 if w["kind"] == "main_street" else 3.8) for w in region["ways"] if w["name"] in ("farm_town_link", "mill_street", "mill_street_north", "oat_street")]
-    if not BREAK:                                           # (for tools/oxgate_works_west.gd: the routes rounded, what is paved, and the roads as stretches with half their width)
+    if not BREAK and __name__ == "__main__":                # (for tools/oxgate_works_west.gd: the routes rounded, what is paved, and the roads as stretches with half their width; only this maker's own run writes it, not the freight row's copy)
         near = [[round(v, 2) for v in (*a, *b)] + [wide] for r, wide in runs for a, b in zip(r, r[1:]) if -7800 < a[0] < -7200 and 6950 < a[1] < 7600]
         json.dump({"_about": "Written by tools/make_oxgate_works_west.py: do not edit by hand.", "routes": {k: [[round(x, 2), round(z, 2)] for x, z in rounded(v)] for k, v in ROUTES.items()},
                    "paving": [list(q) for q in laid] + near}, open(os.path.join(HERE, "oxgate_works_west_routes.json"), "w", encoding="utf-8"), separators=(",", ":"))

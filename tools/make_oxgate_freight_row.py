@@ -72,6 +72,7 @@ P = {
                [(-7890, 7601.8), (-7935, 7601.8)], [(-7682, 7554), (-7652, 7554)], [(-7652, 7554), (-7552, 7554)], [(-7552, 7554), (-7468, 7554)], [(-7635, 7554), (-7635, 7646)], [(-7552, 7554), (-7552, 7600)],
                [(-7584, 7646), (-7584, 7600)], [(-7584, 7600), (-7470, 7600)], [(-7663.5, 7646), (-7663.5, 7634.6)], [(-7663.5, 7634.7), (-7693, 7634.7)], [(-7650, 7634.6), (-7650, 7591)]]}
 W.PIECES, W.BUILT, W.ON, W.FAULT_IN = {14: P}, (14,), [14], 14
+W.ROUTES = {}                                               # (the cereal works' truck routes are that maker's to check, over its own paving; this row's are TRUCKS below)
 PUMP = [(-7693.0, 7634.6), (-7693.0, 7612.0)]             # to the co-op's diesel pump, under its roof: inside the building's outline, so only the game's check drives it
 SINK = {"Brewery": -0.04}                                   # m: it stands across two squares, and only one of them can level the ground for it
 MARKET = ([(-7675.0, 7500.0), (-7737.5, 7575.0), (-7800.0, 7650.0)], [(-7675.0, 7500.0), (-7712.5, 7575.0), (-7750.0, 7650.0)])      # Market Road as it is, and on the corners it is to move to

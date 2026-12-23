@@ -15,7 +15,7 @@ ground_color = Color(0.36, 0.42, 0.27, 1)
 more = {"roads": false, "pavement_ring": false, "paint_reach": 50, "scatter": [], "paths": {"pavement": [[-49, 0, 41], [49, 0, 41]]}}
 metadata/_about = "A square of Oxgate's freight row (docs/towns/oxgate.md). Written by tools/make_oxgate_freight_row.py: do not edit by hand."
 metadata/holds = 1
-metadata/drives = [[[-52, -46], [48, -46]], [[-35, -46], [-35, 46]], [[48, -46], [48, 0]], [[16, 46], [16, 0]], [[-50, 34.600000000000364], [-50, -9]]]
+metadata/drives = [[[-52, -46], [48, -46]], [[-35, -46], [-35, 46]], [[48, -46], [48, 0]], [[16, 46], [16, 0]], [[-50, 34.6], [-50, -9]]]
 
 [node name="Paint" type="Node3D" parent="."]
 

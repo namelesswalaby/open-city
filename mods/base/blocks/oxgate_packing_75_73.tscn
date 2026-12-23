@@ -9,7 +9,7 @@
 script = ExtResource("block")
 title = "The cereal works' packing hall, Oxgate"
 ground_color = Color(0.36, 0.42, 0.27, 1)
-more = {"roads": false, "pavement_ring": false, "paint_reach": 50, "scatter": [{"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [6, 6.4], "kind": "tree", "count": 1, "area": [36.6, -39.1, 36.8, -38.9], "gap": 0.5, "seed": 3500, "clear": [], "anywhere": true}], "paths": {"pavement": [[41, 0, -49], [41, 0, 49]]}}
+more = {"roads": false, "pavement_ring": false, "paint_reach": 50, "scatter": [{"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [6, 6.4], "kind": "tree", "count": 1, "area": [36.6, -39.1, 36.8, -38.9], "gap": 0.5, "seed": 3100, "clear": [], "anywhere": true}], "paths": {"pavement": [[41, 0, -49], [41, 0, 49]]}}
 metadata/_about = "A square of Oxgate's works (docs/towns/oxgate.md). Written by tools/make_oxgate_works_west.py: do not edit by hand."
 metadata/holds = 0
 metadata/drives = [[[46.5, -48], [46.5, 48]]]
