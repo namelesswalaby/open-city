@@ -1962,6 +1962,9 @@ static func clear_spot(space: PhysicsDirectSpaceState3D, def: Dictionary, xform:
 ## kept clear, of the walls and of the asker, as its own file gives it (air_reach): body, cabin, every
 ## "solid" box (the tail boom) and the rotor's disc ("rotor": "radius", "hub"), 4.5 m of blade on the
 ## helicopters (Codex 873: a 2.7 m guess passed a 9 m rotor).
+## Only a wall or the asker refuses a ground vehicle. Where no step has level ground at the aimed height
+## (a hill, open air, a mod or a check asking lower than the menu's 1 m), the first step clear of both
+## is the answer, as asked: item 716 refused those too, and no car could be had on a 10-degree hill.
 static func find_spot(space: PhysicsDirectSpaceState3D, def: Dictionary, xform: Transform3D, toward: Vector3, reach := 12.0, fault := false):
 	if fault or def.get("boat") is Dictionary:
 		return xform
@@ -1985,10 +1988,11 @@ static func find_spot(space: PhysicsDirectSpaceState3D, def: Dictionary, xform: 
 	var room := back.length()
 	back = back / room if room > 0.01 else -xform.basis.z
 	var aimed := xform.origin.y - 1.0      # the height of the point the aim hit
+	var clear = null                       # the first step clear of the walls and the asker, whatever its ground
 	for step in int(minf(reach, maxf(room - near, 0.0)) / 0.5) + 1:
 		var at: Vector3 = xform.origin + back * (step * 0.5)
 		if Vector2(at.x - toward.x, at.z - toward.z).length() < near - 0.01:
-			return null                                 # stepping nearer only gets worse
+			return clear                                # stepping nearer only gets worse
 		if flies:
 			var mine: Vector3 = xform.basis.inverse() * (toward - at)     # the asker, in the aircraft's own frame
 			if absf(mine.x - sweep.get_center().x) < sweep.size.x * 0.5 + 0.8 and absf(mine.z - sweep.get_center().z) < sweep.size.z * 0.5 + 0.8:
@@ -2002,6 +2006,8 @@ static func find_spot(space: PhysicsDirectSpaceState3D, def: Dictionary, xform: 
 			if OS.get_cmdline_user_args().has("--spawn-break=short"):    # made fault (tools/spawn_spot.gd): the aircraft's step falls 3 m short, back into the wall
 				at -= back * 3.0
 			return Transform3D(xform.basis, at)
+		if clear == null and not OS.get_cmdline_user_args().has("--spawn-break=level"):     # made fault (tools/spawn_spot.gd): only level ground will do
+			clear = Transform3D(xform.basis, at)
 		# Clear is not enough: 1 m over a low wall or a crash barrier the boxes touch nothing, and
 		# the car came down astride it and fell off nose first. Under all four corners, ground
 		# within 4 m and level to half a metre; it is set down just over the highest.
@@ -2029,7 +2035,7 @@ static func find_spot(space: PhysicsDirectSpaceState3D, def: Dictionary, xform: 
 			if not under.is_empty():
 				continue
 		return Transform3D(xform.basis, Vector3(at.x, minf(at.y, high + 0.6), at.z))
-	return null
+	return clear
 
 
 ## Everything an aircraft sweeps, in its own frame, from its file (item 716): the body and cabin from
