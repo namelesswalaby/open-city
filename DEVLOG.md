@@ -82422,6 +82422,69 @@ In the checks, and whether each is stricter or looser:
 
 **Backlog.** One red left in `check_ways.py`, left alone here because it cannot be fixed small: the `house_plot` at (3, -6), the family house by the start (item 316). Its square is the one cell east of the Plat's edge road. It lays streets on every side, so its east corners [4, -6] and [4, -5] stand 69 and 66 m from `north_south`'s middle line. The rule is 120 m (Windows 15, part 6: the city stops before a motorway). `plat_to_north_south_1` runs between them, about 50 m off. The house uses only its south street, by the gate and drive, but that street ends on [4, -5] all the same. Mending it means moving walaby's house or making the rule allow it, and either is a decision for walaby with pictures, not a check's edit. `check_section.py start --quick` places this line in the start section (R1).
 
+## Windows WNUM (2026-12-23 10:19): Oxgate's river flats run on to the railroad, and are painted: ready on a branch, not landed
+
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.853 on the branch, for now. The source claimed 0.1.852, which Windows 722 had already taken on main. The next free build is taken when the branch lands.
+
+**Status: ready, not landed.** This is the branch `ready/oxgate-river-flats`, cut from main at bae2bc02a. Nothing in it is on main. It waits for two things:
+- the water under it, including the ring's south-west stretch past z 8350 (stretch 6 in the water plan);
+- walaby seeing its pictures, which are on `origin/oxgate/pictures` (b6a22642a).
+
+**What came in.** Iteration 919 (`origin/oxgate/land-river-flats`, 4f74714eb, written by Claudia at 00:04), taken whole. It replaces `oxgate/river-flats` (the same 13 squares) and the flats half of `oxgate/town`'s repaint.
+- **13 new squares** at x -78 to -77, z 88 to 97, between Second Street and the first railroad, as detail drawing 3 has them. They hold 116 homes, a tavern, Kiln Street's shared gardens, and five short dead ends with a barrier at the railroad's fence.
+- **23 of the 24 flats blocks already on main are repainted.** Nothing in them moved. `oxgate_flats_flint_0` is the same as before.
+- **24 new painted models**, near and far: back yards, a tavern, a church, a grocery, a laundromat, a school, a bin pen and a wire fence. Their Blender scripts come too, with `art/kit_repaint.py` and `art/lib/oc_yard.py`.
+- **The painted ranch house is put right.** Main still had the version from before its fit was mended.
+- **Six blocks next door change their back yards**: `oxgate_big_70_81`, `70_82`, `71_81`, `72_81` and `72_82`, and `oxgate_county_76_82`.
+- **Two sweep checks**: `oxgate_flats_ends` (without the game) and `oxgate_flats_walk` (in the game).
+- The windowless lists in `make_painted_json.py`, `make_oxgate_downtown.py` and `oxgate_downtown.gd` now include the painted yards.
+
+**Conflicts.** There was one, in `DEVLOG.md`: Iteration 919's entry against Windows 722, 725 and 726. Main's entries are kept, and this entry takes the place of 919's. `tools/sweep.json` merged cleanly. Main's `core/square.gd` (Windows 722: field walls stop at a street's corner) is kept as it is.
+
+**Generated files, made again by their own tools on the branch.** None of them changed by a byte:
+- `make_oxgate_flats.py` and its `--ends`;
+- `make_oxgate_downtown.py`, `make_oxgate_county.py` and `make_oxgate_campus.py`;
+- `make_region.py`, which writes `region.json`.
+
+**Checked, without the game.** Main at 8ca677492 was checked first, then the branch.
+- `make_oxgate_flats.py`: `OXGATE_FLATS: PASS`. `--ends`: `OXGATE_FLATS_ENDS: PASS (13 squares)`. All eleven made faults fail: overlap, door, rail, pad, half, air, plain, dark, bare, drive and lamp.
+- `make_oxgate_downtown.py`: PASS (24 squares). `make_oxgate_county.py`: PASS (6). `make_oxgate_campus.py`: PASS (6). `make_oxgate_main.py`: PASS (30). `region_oxgate_strip.py`: PASS. These are the same on main.
+- `check_ways.py`: 56 checks, 1 failed. On main it is also 56 and 1. The red is the same one, the `house_plot` at (3, -6). The squares read went from 1116 to 1129, and the street corners reached by road from 1074 to 1079.
+- `check_earth.py`: `FAIL (61 verdicts, 12 earthworks)`. The FAIL lines are the same as on main: the Branches' lake ramp and `north_arrivals`.
+- `plan_oxgate_town.py`: `PLAN_TOWN: PASS`, with 374 squares on the map (361 on main). "No square already built is wet or lowered" passes.
+- `check_section.py country_south_west --quick`: PASS, with K1, S2, D2 and A1 owed, as on main. B1 has 181 squares here (168 on main) and none under a way.
+- `check_squares.py` comes from `origin/oxgate/square-check` (7f84205ee) and was run from a scratch copy that is not committed.
+  - `--new`: PASS (13 squares). Five of its six made faults fail: river, close, road, moved and plan. `building` passes under `--new`.
+  - Over the whole map: FAIL (3), the same three as on main. They are the mill on its falls and two ferry landings, which `meets_water` on that branch names as by the water by design.
+- `model_holes.py`: 27 of 1258 models fail, against 24 of 1234 on main. The three added are the ones 919 named: `kit_backyard_b_painted`, its `_b` and `kit_dumpster_pen_painted`.
+- `make_painted_json.py` fails the same way on main and here ("placed in a block with no windows: `kit_bike_rack_painted`") and writes nothing. So `painted.json` is 919's own, not a fresh one.
+
+**Dry under the planned water.** No square of this piece is wet, measured against the plan of record (`tools/plan_oxgate_town.py` on main: the ring, the shore and the south water).
+- The nearest new square is (-78, 97), 308 m from the water.
+- The nearest repainted ones are (-80, 99), 104 m away, and (-79, 99), 105 m.
+- The six neighbours are 576 m or more away.
+- If stretch 6 gets Main's gorge section, its bank top would come to about 13 m from column -80 across Water Street. That is the manager's estimate and was not measured here.
+
+**Not verified.** No game copy was started, so all of these are still owed:
+- the load check;
+- `OXGATE_FLATS_WALK`, and its six made faults;
+- `OXGATE_DOWNTOWN_WALK`, `OXGATE_MAIN_WALK`, `PAINTED`, `PAINTED_NIGHT` and `KEPT_PAINTED`;
+- a guest;
+- an import of the new models.
+
+919's own runs of these were on 1a458e164, before Windows 722. No new pictures were taken. Also not checked here: the warning of 00:35 that two of the 13 new squares sit on the river as walaby drew it, which is unsettled. Only the plan of record was measured.
+
+**Known, and left** (from 919):
+- the dead ends' barriers cross the road and not the pavement;
+- four alley mouths have a lamp post in the middle;
+- Bottom Road has no crossing gates;
+- `crash_barrier` has no painting;
+- `make_oxgate_main.py` rewrites 16 of Main's blocks when it is run. It does that on main too. On the branch it also gives them the painted yards. That is left for Main's own piece.
+
+**Backlog.** Land this after the water and walaby's look at the pictures, taking the next free build number then. Then run the game checks above.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

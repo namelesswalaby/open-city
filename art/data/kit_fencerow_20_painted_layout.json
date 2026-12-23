@@ -1,0 +1,6 @@
+{"size": [1024, 256], "pieces": [
+{"name": "post", "rect": [8, 8, 45, 219], "wrap": false, "metres": [0.3, 1.46]},
+{"name": "grey", "rect": [72, 8, 45, 219], "wrap": false, "metres": [0.3, 1.46]},
+{"name": "post end", "rect": [200, 8, 29, 29], "wrap": false, "metres": [0.16, 0.16]},
+{"name": "wire", "rect": [136, 8, 48, 48], "wrap": false, "metres": [1.0, 0.1]}
+]}
