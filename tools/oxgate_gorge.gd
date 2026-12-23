@@ -12,6 +12,8 @@ extends Node
 ##     ... --gorge-no-run       a made fault: the runner at the two railings stands still; G10 and G11 must FAIL
 ##     ... --far-break          core's own made fault, no far copies: G8 must FAIL (the stair's is gone)
 ##     ... --gorge-only=road    G9 alone (a quick look at the park's road)
+##     ... --gorge-only=south   G12 and G13 alone (the gorge south of the park, and Bottom Road's two closed ends)
+##     ... --gorge-no-closed    a made fault: the solid shapes of Bottom Road's two closures taken away before G13 (must FAIL)
 ##     ... --gorge-no-bus       G9 without the bus round the loop
 ##     ... --gorge-road-wall    a made fault: a wall stood across the road down before G9, which must FAIL
 ##     ... --earth-break=flat   the earthworks left out (core/earthworks.gd break_flat): it must FAIL
@@ -33,6 +35,11 @@ extends Node
 ##      into it and reaches the park (the road is one lane, one way). A bus is sent round too, as a note, not a gate
 ##   G10 the opening kept for the lift in the bridge's south railing is gated: a person running at it stays on the walk
 ##   G11 on the shortest view, at the bridge's west end before the model is built, the railing's line still stops a person
+##   G12 south of the park (Windows 724): the bed under the water from the park's end to the shore, the south end closed
+##       by the land, Water Street's ground and the older flats' squares dry and up where they were, and Bottom Road cut
+##       in two at the rims, with no way over the gorge
+##   G13 Bottom Road's two ends at the gorge: a car of the traffic's drives each to its end and is still on the road there;
+##       a car driven at full throttle into each closure is stopped by it, short of the rim, on its wheels
 ## Cars over the bridge are tools/bridges.gd's: `--bridges --bridges-only=row_5_1 --map=base:region`.
 ## Ends with GORGE: PASS or FAIL, and exits nonzero on FAIL.
 
@@ -43,6 +50,9 @@ const FOOT := -8150.0
 const TOP := -8063.0
 const WEST_TOP := -8443.0
 const PARK := 1.0
+const BOTTOM_Z := 9550.0             # Bottom Road's line (row_6_1), cut where the gorge crosses it (tools/make_oxgate_river.py)
+const REACH_END := 10050.0           # the gorge's last lowered row of corners, at the shore (the open water is piece 5)
+const CLOSED := {"west": {"bars": -8447.8, "rail": -8444.8, "from": -1.0, "way": "row_6_1_west"}, "east": {"bars": -8056.6, "rail": -8058.4, "from": 1.0, "way": "row_6_1"}}
 const PROBES := [Vector2(-8190.0, 7930.0), Vector2(-8300.0, 7970.0), Vector2(-8100.0, 7990.0), Vector2(-8380.0, 7910.0), Vector2(-8236.0, 7950.0), Vector2(-8056.0, 7900.0)]
 
 var main: Node
@@ -80,6 +90,11 @@ func run(m: Node) -> void:
 			only = a.get_slice("=", 1)
 	if only == "road":
 		await _road()
+		_end()
+		return
+	if only == "south":
+		await _south(water)
+		await _closed()
 		_end()
 		return
 
@@ -329,8 +344,127 @@ func run(m: Node) -> void:
 			("%.0f m" % far_from) if far_from >= 0.0 else "NOWHERE, it has none", "to the stair's head" if by_landing else "NOT to the stair's head (at %.1f, %.1f)" % [me.global_position.x, me.global_position.z], walk_y - land_lo, head_y, down_t, foot_at.x, foot_at.y, absf(foot_at.z - (MAIN + 16.5)), above, up_t, me.global_position.z, me.global_position.y, "; --gorge-no-stair: %d models taken away" % gone if gone > 0 or OS.get_cmdline_user_args().has("--gorge-no-stair") else ""])
 
 	await _road()
+	await _south(water)
+	await _closed()
 	await _guest_part(water)
 	_end()
+
+
+# G12: the gorge south of the park, to the shore, and Bottom Road cut at its rims.
+func _south(water: float) -> void:
+	await _put(Vector3(-8470.0, city.height(-8470.0, BOTTOM_Z) + 0.2, BOTTOM_Z + 20.0), Vector3(1, 0, 0))
+	await _wait(1.0)
+	var deep := INF                     # the least depth in the channel, x -8320 to -8250, z 8400 to the reach's end
+	for z in range(8400, int(REACH_END) + 1, 50):
+		for x in range(-8320, -8249, 10):
+			deep = minf(deep, water - city.height(float(x), float(z)))
+	var shut: float = city.height(-8300.0, REACH_END + 100.0) - water
+	var street := INF                   # Water Street's ground, its middle and 4 m to its west, from the park's end to Bottom Road
+	for z in range(8400, int(BOTTOM_Z), 20):
+		street = minf(street, minf(city.height(-8050.0, float(z)), city.height(-8054.0, float(z))) - water)
+	var flats_lo := INF
+	var flats_hi := -INF
+	for j in range(88, 100):
+		for x in [-8000.0, -7900.0]:
+			var y: float = city.height(x, j * 100.0)
+			flats_lo = minf(flats_lo, y)
+			flats_hi = maxf(flats_hi, y)
+	var west_end := Vector2.INF
+	var east_start := Vector2.INF
+	var over: Array = []                # ways with a place over the gorge, x -8443 to -8063, south of the park
+	for way: Dictionary in city.ways.list:
+		var keys: Array = way["keys"]
+		if way["name"] == "row_6_1_west":
+			west_end = city.corner_flat(keys[-1])
+		elif way["name"] == "row_6_1":
+			east_start = city.corner_flat(keys[0])
+		if way["name"] == ROAD or way["name"] == "row_5_1":
+			continue
+		for k in keys:
+			var f: Vector2 = city.corner_flat(k)
+			if f.x > WEST_TOP and f.x < TOP and f.y > 8350.0 and f.y < REACH_END + 100.0:
+				over.append("%s at %s" % [way["name"], f.round()])
+				break
+	var rim: float = city.height(-8450.0, BOTTOM_Z)
+	_say(deep >= 3.9 and shut > 1.0 and street > 24.0 and flats_lo > 20.0 and over.is_empty() and west_end.distance_to(Vector2(-8450.0, BOTTOM_Z)) < 0.5 and east_start.distance_to(Vector2(-8050.0, BOTTOM_Z)) < 0.5,
+		"G12 south of the park: the channel %.1f m deep at the least from z 8400 to %.0f; at z %.0f the land %.1f m over the water; Water Street's ground %.1f m over it at the least; the flats' squares %.1f to %.1f m; Bottom Road's west part ends at %s (the rim's top %.1f m), its east part starts at %s; ways over the gorge: %s" % [
+			deep, REACH_END, REACH_END + 100.0, shut, street, flats_lo, flats_hi, west_end.round(), rim, east_start.round(), ", ".join(over) if not over.is_empty() else "none"])
+
+
+# G13: Bottom Road's two closed ends: a traffic car driven to each, and a car rammed into each closure at full throttle.
+func _closed() -> void:
+	var ambient: Node = Hooks.get_node("base_ambient")
+	var notes: Array = []
+	var good := true
+	var no_closed := OS.get_cmdline_user_args().has("--gorge-no-closed")
+	for side: String in ["west", "east"]:
+		var c: Dictionary = CLOSED[side]
+		var keys: Array = []
+		for way: Dictionary in city.ways.list:
+			if way["name"] == c["way"]:
+				keys = way["keys"]
+		if keys.size() < 3:
+			_say(false, "G13 Bottom Road's %s end: no way called %s on the map" % [side, c["way"]])
+			return
+		# A traffic car to the end, along the road's last two stretches.
+		var route: Array = [keys[-3], keys[-2], keys[-1]] if side == "west" else [keys[2], keys[1], keys[0]]
+		var drove: Dictionary = await _drive(ambient, route, 90.0, "base:sedan")
+		# A car at full throttle into the closure, from 45 m out on the road's line, in its lane.
+		var away := Vector3(float(c["from"]), 0.0, 0.0)          # from the closure towards the traffic
+		var lane := Vector3(0.0, 0.0, -1.75 * float(c["from"]))      # (traffic keeps right: eastbound on the south half, westbound on the north)
+		var spot := Vector3(float(c["bars"]), 0.0, BOTTOM_Z) + away * 45.0 + lane
+		_hold = Vector3(spot.x, city.height(spot.x, spot.z) + 25.0, spot.z + 20.0)
+		me.global_position = _hold
+		city.refresh()
+		var waited := 0.0
+		while (not city.ground_ready(spot) or not city._to_build.is_empty()) and waited < 40.0:
+			await _wait(0.25)
+			waited += 0.25
+		await _wait(0.5)
+		var taken := 0
+		if no_closed:                    # (the made fault: the closure's solid shapes taken away)
+			for b in get_tree().root.find_children("*", "StaticBody3D", true, false):
+				var at: Vector3 = (b as Node3D).global_position
+				if absf(at.x - float(c["bars"])) < 6.0 and absf(at.z - BOTTOM_Z) < 6.0:
+					b.queue_free()
+					taken += 1
+			await _wait(0.2)
+		spot.y = city.height(spot.x, spot.z) + 0.6
+		var car: Node = main.spawn_entity({"id": "base:sedan", "xform": Transform3D(Basis.looking_at(away, Vector3.UP), spot), "color": "#3060c0", "transient": true})
+		if car == null:
+			_say(false, "G13 Bottom Road's %s end: no car could be put down at %s" % [side, spot.round()])
+			return
+		car.autopilot = true
+		(car as RigidBody3D).linear_velocity = -away * 15.0       # (as a traffic car starts: already going, at 15 m/s)
+		var t := 0.0
+		var reach := -INF               # how far past the barricades' middle line the car's middle got, towards the rim
+		var low := INF
+		var top := 0.0
+		while t < 9.0:
+			await get_tree().physics_frame
+			t += 1.0 / 60.0
+			if not is_instance_valid(car):
+				break
+			car.in_throttle = 1.0             # (full throttle, wheel straight, no brake: the game's driving, as the traffic sets it)
+			car.in_steer = 0.0
+			car.in_brake = 0.0
+			var v: Node3D = car
+			_hold = Vector3(v.global_position.x, city.height(v.global_position.x, v.global_position.z) + 25.0, v.global_position.z + 20.0)
+			reach = maxf(reach, (float(c["bars"]) - v.global_position.x) * float(c["from"]))
+			low = minf(low, v.global_position.y - city.height(v.global_position.x, v.global_position.z))
+			top = maxf(top, (car as RigidBody3D).linear_velocity.length() if car is RigidBody3D else 0.0)
+		var up := 0.0
+		if is_instance_valid(car):
+			up = (car as Node3D).global_basis.y.dot(Vector3.UP)
+			car.queue_free()
+		_hold = Vector3.INF
+		var face := -0.61 - 1.0          # the barricades' traffic face less a metre: the car's middle stops this far short or more
+		var stopped: bool = reach < face and reach > -8.0 and low > -1.0 and up > 0.7
+		good = good and drove["there"] and drove["low"] > -1.0 and drove["high"] < 2.5 and stopped
+		notes.append("the %s end: a traffic car %s in %.0f s (%.2f to %.2f m over the ground; %s); a car at full throttle into it, up to %.1f m/s, its middle at the most %.1f m from the barricades' middle line%s, %.2f m over the land at the least, %s%s" % [
+			side, "drove to it" if drove["there"] else "did NOT get to it", drove["secs"], drove["low"], drove["high"], drove["end"], top, absf(reach),
+			" short of it" if reach < 0.0 else " PAST it", low, "on its wheels" if up > 0.7 else "NOT on its wheels", "; --gorge-no-closed: %d solid shapes taken away" % taken if no_closed else ""])
+	_say(good, "G13 Bottom Road's ends at the gorge: " + "; ".join(notes))
 
 
 # G9: the north road down, by car, both ways.
@@ -625,7 +759,7 @@ func _wait(seconds: float) -> void:
 
 func _end() -> void:
 	if multiplayer.is_server():
-		var want := 1 if only != "" else 11
+		var want := {"": 13, "road": 1, "south": 2}.get(only, 1) as int
 		var short := said < want
 		print("GORGE: %s" % ("PASS" if failed == 0 and not short else "FAIL (%d failed, %d of %d verdicts)" % [failed, said, want]))
 		await _wait(0.3)

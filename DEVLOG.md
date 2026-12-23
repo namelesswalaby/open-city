@@ -82434,6 +82434,51 @@ In the checks, and whether each is stricter or looser:
 
 **Backlog**: piece 2 of Oxgate's water, the south-east open water and its faults, comes next on this branch. `plan_ground` is owed a decision, as above.
 
+## Windows 724 (2026-12-23 10:49): Oxgate's gorge dug south from the park to the shore, and Bottom Road cut at it and closed at both rims, on the branch oxgate/water
+
+*Written by Claude, on the PC.*
+
+**Where this is.** On the branch `oxgate/water`, not main. It is piece 4 of Oxgate's water, the ground and the water before the roads (walaby, 2026-12-23 01:18: "YOURE PLACING ROADS BEFORE THE RIVER"). There is no bridge in it. **Bottom Road (`row_6_1`) is cut where the gorge crosses it, until its bridge, which is a later job.** The gorge's south end is closed by a slope until piece 5's open water reaches it; its north end is closed as before. The version is not moved.
+
+**What changed.**
+- `tools/make_oxgate_river.py`: `REACH` from (76, 84) to (76, 101). The gorge's corners are lowered from z 7550 to 10050; it ended at 8350. The same three lines of corners as at Main: the bed (-4 m) at x -8350 and -8250, the east bank's foot at the park's level (1.0 m) at x -8150, and the west bank straight down from the land at x -8450. The town's corners, from Water Street east, do not move. The south end closes over the next 100 m, z 10050 to 10150, as a slope up to the land (25.4 m). The park's flat ground and the west bank's three spurs stay where they were (z 7560 to 8320): south of the park the east shore is a wading slope and the west bank a plain cut ("Falls short").
+- Bottom Road, `cut_bottom()`: its places between x -8450 and -8050 go. The west part becomes a way of its own, `row_6_1_west`, ending at the corner (-8450, 9550) on the west bank's flat top (a country road ends on a corner: `tools/check_ways.py` failed one more line when it ended 10 m short of one). The east part keeps the name `row_6_1` and starts at Water Street's end (-8050, 9550), where the two roads already met.
+- Two closures, block scenes written by the tool (`--write`): `oxgate_gorge_closed_west` on square (-84, 96) and `oxgate_gorge_closed_east` on (-81, 96). Each is three of the kit's Type III barricades (`kit_type3_barricade`, MUTCD 6K.02) across the road, facing the traffic, and 16 m of the game's crash barrier (`crash_barrier.glb`, the rail the roads already wear) behind them, both solid. The west one stands 2.2 m past the road's end and 1.65 m short of where the bank starts down. The east one stands west of Water Street's corner, 2 m clear of its road's edge, on the flat top. Nothing in the codebase closed a road on a map before; these two models were in the kit, placed nowhere.
+- The gorge's earthwork lists Bottom Road's two parts as its own ways. They end 12 and 13 m from its footprint, and `tools/check_earth.py` E2 wants 60 m from any other way.
+- `tools/make_region.py`: one line, `cut_bottom` after the park's road. `region.json` made again: 79 corners of the gorge where there were 28, one way more (`row_6_1_west`), two squares more, the gorge's earthwork longer.
+- The checks, **stricter**:
+  - `tools/make_oxgate_river.py`: two verdicts more. "the gorge reaches the shore, closed there by a slope": wet to z 10050, 100 m of water across and 3.9 m deep all the way, the plan's river line in the water, dry 100 m past the reach. "Bottom Road is cut at the gorge, both ends closed": no way over the gorge but the river's own, the two parts' ends, both closures in the map as written, inside their squares, in order from the road's end to the rim, on level ground. Water Street's ground is held from z 7400 to 9540 (it was to 8490), and the bank and built-square checks now cover the whole reach. Four made faults more, `overrun` and `short` in the tool, `whole` and `open` in a copy of the map: 27 in its sweep line.
+  - `tools/oxgate_gorge.gd`: G12 (south of the park: the bed, the closed south end, Water Street and the older flats' squares up and dry, Bottom Road cut at the rims) and G13 (a traffic car driven to each of Bottom Road's ends, and a car at full throttle into each closure). It wants 13 verdicts, where it wanted 11; G1 to G11 are as they were. `--gorge-only=south` runs the two alone; `--gorge-no-closed`, a made fault in its sweep line, takes the closures' solid shapes away.
+- The checks, **looser**, each by one thing:
+  - `tools/plan_oxgate_town.py`, "every road junction is dry, 100 m from water": `row_6_1_west`'s closed end is not counted as a junction while its closure is in the map. It is 87 m from the plan's water. Water Street's corner (-8050, 9550) is still counted: 167 m.
+  - `tools/plan_oxgate_flats.py`, "no block standing there but its own": the river's own blocks (`base:oxgate_gorge_*`) are left out. The drawing's box reaches x -8360, into the gorge, and the east closure's square is in it.
+- `docs/testing_catalog.md`: the two tools' lines.
+
+**Verified**, on this branch, on the Windows PC:
+- `OXGATE_RIVER: PASS`, 12 verdicts. Wet from z 8340 to 10050, 196 to 197 m across, 4.0 m deep in the channel; the plan's river line at (-8300, 8500), (-8330, 9000), (-8290, 9550) and (-8265, 9860) is at -4.0 m; at z 10150 the land is 25.2 m over the water. No bank falls more than 0.63 m in a metre. 366 squares looked at, none wet or lowered; Water Street's ground moves 0.02 m at most. The closures stand on ground level to 0.00 and 0.03 m. All 27 made faults FAIL, each on its own verdict.
+- `tools/check_ways.py`: 5 of 56 fail, the same 5 lines as before this change. `tools/check_earth.py`: the same 3 fails, 71 verdicts, 14 earthworks; `oxgate_gorge` passes E1 to E5.
+- `tools/check_section.py country_south_west`, with Godot found this time: `FAIL (2: R2, B1)`, 4 owed. R1 and R3 ok (R3: 1237 junctions, 0 faults). B1 is the stair's square, as in Windows 723. R2 finds 5 junctions here past the roundabout rule, all at Main and the park's road, z 7602 to 8328, none on the stretch this changed. It was not run before this change (no Godot was found then), so it is not compared.
+- `tools/check_squares.py` from `origin/oxgate/square-check`, run from a copy and not committed: the older flats' 24 squares (-80 and -79, 88 to 99) and the east closure's (-81, 96) pass. The west closure's square (-84, 96) is "wet", 13 m into the plan's water, like the bridge's two blocks, and `row_6_1` is "moved" against main's: both as meant.
+- `PLAN_TOWN: PASS`, and its 10 made faults fail. `PLAN_FLATS`, `PLAN_MASTER`, `PLAN_DISTRICTS` and `PLAN_EDGES` pass. `PLAN_DOWNTOWN` and `PLAN_GROUND` fail, the same at this branch's head before the change.
+- Load check: `LOAD fixed=311 roaming=77`, 389 `DUMP` lines, no `ERROR`, exit 0.
+- `GORGE`, the host's half (`--gorge-alone`): 12 of 12 verdicts ok, G1 to G5 and G7 to G13. G12: the channel 4.0 m deep from z 8400 to 10050, the land 25.4 m over the water at z 10150, Water Street's ground 27.8 m up at the least, the flats' squares 27.0 to 29.4 m, the two parts of Bottom Road ending at (-8450, 9550) and starting at (-8050, 9550), no way over the gorge. G13: a traffic car drove to each end (11 and 13 s, 0.06 m under to 0.08 m over the ground); a car at full throttle into each closure, at up to 21.5 and 21.4 m/s, stopped with its middle 2.7 m short of the barricades' middle line, on its wheels. With `--gorge-no-closed`, G13 FAILS: the cars ran 92.8 and 145.5 m past it.
+- Four pictures in a window at 1920x1080, at 11:00, kept in the PC's `.test/water/pics/` and not committed: `w10` the gorge from above, the park to the shore; `w11` the cut at Bottom Road from above; `w12` from Bottom Road's west end looking across; `w13` the south end.
+
+**Not verified.**
+- **The guest.** The PC runs one copy at a time, so G6 is unknown.
+- `oxgate_gorge`'s other 8 made faults were not run again.
+- The traffic at `row_6_1_west`'s dead end over a long run: G13 follows a car only to the end. A bus there was not tried.
+- `--bridges`: no bridge changed, so it was not run.
+- The frame cost.
+- The pictures have not been judged by a second reader. In `w11` a blue light glows on the water; what it is was not found.
+
+**Falls short.**
+- **The bank south of the park is the plain cut, and that is a look for walaby to judge** (the water plan's decision 2, "bank shape for each stretch"). The water is 196 m wide where the plan draws 144 to 160. The east shore is a shallow wading slope from 1.0 m at x -8150 to the bed at -8250, and the west bank is a straight cut 1.7 km long, so from above it reads as a canal (`w10`, `w11`). The choices: as built; the park's flat shelf and stone edge carried south; uneven spurs on the west bank south of the park. Default: as built, until walaby has seen the pictures.
+- Bottom Road no longer goes through. From the south-west the way into Oxgate is Main Street's bridge until Bottom Road's own.
+- The barricades carry no ROAD CLOSED sign (MUTCD R11-2 goes with them): there is no sign model for it yet.
+
+**Backlog**: piece 5, the open water west of x -3400, opens the gorge's south end. Bottom Road's bridge at about (-8290, 9550) is a later job. The bank south of the park waits on walaby.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 03:07 when written, to the new manager chat. **The stop of 01:19 is lifted**: "listen im falling asleep again, id like you to finish the design document adn get everyone back to work if possible" (03:02). **Rule wording, two modes**: "I do not object" to "Sandbox mode is a toybox. No bull mode is as full a simulation as the game can provide." (his words of 2026-12-22 22:27: "sandbox is a sandbox mode and no bull is full simulation mechanics as the game can provide"). **The radio**: "radio stations are grouped by genre/style/mood"; "claude radio shouldnt even be on there anymore, it was supposed to be removed in favor for the remix tracks." **The sheriff**: "after the locals and before the state police". **Haddad's**: asked about "Main Street starting with Haddad's" in the order of 2026-12-22 19:39, "i dont know wht that is": Haddad's Lunch Counter is a shop an agent named, so it is not his decision and leaves the order.

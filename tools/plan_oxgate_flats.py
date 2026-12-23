@@ -258,7 +258,8 @@ def check(svg_path=None):
     wat = all(abs(p[0] + 8050) < 0.1 for p in ways["col_-5_1"] if BOX[1] <= p[1] <= BOX[3])
     bot = all(abs(p[1] - 9550) < 0.1 for p in ways["row_6_1"] if BOX[0] <= p[0] <= BOX[2])
     res("mile roads as on the map", wat and bot, "Water Street x -8050, Bottom Road z 9550")
-    cells = [c for c in m["cells"] if isinstance(c, dict) and "at" in c and not str(c.get("block", "")).startswith("base:oxgate_flats") and BOX[0] <= c["at"][0] * 100 <= BOX[2] and BOX[1] <= c["at"][1] * 100 <= BOX[3]]
+    cells = [c for c in m["cells"] if isinstance(c, dict) and "at" in c and not str(c.get("block", "")).startswith(("base:oxgate_flats", "base:oxgate_gorge")) and BOX[0] <= c["at"][0] * 100 <= BOX[2] and BOX[1] <= c["at"][1] * 100 <= BOX[3]]
+    # (the river's own blocks, base:oxgate_gorge_*, stand in the drawing's west edge, which is the gorge: Bottom Road's east closure, Windows 724)
     res("no block standing there but its own", not cells, "%d blocks inside the drawing that are not the flats' own (tools/make_oxgate_flats.py)" % len(cells))
     bad = [(t["label"] or t["use"], s["name"] or s["kind"]) for t in things + [{"poly": p, "label": "park", "use": "park"} for p in L["parks"]]
            for s in S for j in range(len(s["line"]) - 1) if D.poly_line_dist(t["poly"], [s["line"][j], s["line"][j + 1]]) < s["w"] / 2 - 0.05]

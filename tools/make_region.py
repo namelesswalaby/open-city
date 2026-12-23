@@ -3450,6 +3450,7 @@ def build():
     if river:
         make_oxgate_river.bridge(out_ways, land)    # (Main Street's bridge over the gorge: its places there become a deck)
         river_road = make_oxgate_river.roads(out_ways, land)    # (the north road down to the riverside park, and its place on Water Street)
+        make_oxgate_river.cut_bottom(out_ways)      # (Bottom Road cut where the gorge crosses it, both ends closed at the rims, until its bridge: Windows 724)
     return {
         "name": "Open City: the new map",
         "spawn": spawn,
