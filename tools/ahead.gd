@@ -20,6 +20,8 @@ extends Node
 ##             --ahead-file   also times every square's kept file as the runs read it: the disk, the
 ##                            checksum, the unpacking and the stamp apart (item 537). Run it with
 ##                            --bake-dir=<name>, twice: the first run fills that cache, the second reads it
+##             --ahead-stamp  only ST1 to ST6: the files a square's stamp needs, hashed on another
+##                            thread (item 537; the note over _stamp says what each asks and its faults)
 ##             --ahead-a5     only A5: high in the air wakes nothing, low down wakes
 ##
 ## An extra anchor of the city is moved in a straight line at 31, 50, 60, 95 and 130 m/s,
@@ -78,6 +80,8 @@ var fault_far := false              # --ahead-fault=far
 var fault_supply := false           # --ahead-fault=supply
 var fault_starve := false           # --ahead-fault=starve: a square begun is not finished first (A4's drops must come back)
 var fault_ceiling := false          # --ahead-fault=ceiling: the frame's ceiling as Iteration 149 left it (A7 must fail)
+var stamp_only := ""                # --stamp-only=ST2: one part of --ahead-stamp ("" all; ST6 is always last)
+var fault_hole := false             # --stamp-hole: a square waits for ever for its stamp's files (ST3 must fail)
 var fault_street := false           # --ahead-fault=street: a square's ways built in one piece, as before item 39 (A7 street must fail)
 var fault_air := 0.0                # --ahead-fault=wake|nowake: the city's air height put wrong
 var mode := ""                      # "a8", "a5" or "" (the measure and A2 to A4, A7)
@@ -120,6 +124,12 @@ func run(m: Node) -> void:
 			mode = "a8"
 		elif a == "--ahead-a5":
 			mode = "a5"
+		elif a == "--ahead-stamp":
+			mode = "stamp"
+		elif a.begins_with("--stamp-only="):
+			stamp_only = a.substr(13)
+		elif a == "--stamp-hole":
+			fault_hole = true
 		elif a == "--ahead-file":
 			Baked.parts_log = []
 			file_log = []
@@ -135,6 +145,8 @@ func run(m: Node) -> void:
 		city.set("fault_far_first", true)
 	for key in stream_set:
 		city.stream[key] = stream_set[key]
+	if fault_hole:
+		city.stream["stamp_wait_secs"] = 100000.0
 	if fault_starve:
 		city.set("fault_starve", true)
 	if fault_supply:
@@ -181,6 +193,9 @@ func run(m: Node) -> void:
 	elif mode == "a5":
 		await _a5()
 		rates = []
+	elif mode == "stamp":
+		await _stamp()
+		rates = []
 	# In a window vsync would pace the frames by the screen, not by --fps (Windows 72: the PC's
 	# screen runs at 30 Hz, so its "60" half drew 30): off while the runs set the rate.
 	var vsync := DisplayServer.window_get_vsync_mode()
@@ -208,6 +223,194 @@ func run(m: Node) -> void:
 		_say_files()
 	print("AHEAD: %s" % ("PASS (%d verdicts)" % said if failed.is_empty() else "FAIL (%d of %d): %s" % [failed.size(), said, "; ".join(failed)]))
 	get_tree().quit()
+
+
+## --ahead-stamp (item 537): the files a square's stamp needs are hashed on another thread and the
+## square waits for them. Every part starts as the first run after an update does: no stamp known.
+##   ST1 a square's stamp is the same whichever way its files were hashed: there and then on the main
+##       thread (the plain way, twice: the control), a slice at a time by the idle bake (Baked.warm),
+##       and on the other thread for the loader. --stamp-fault=dash must FAIL it (before item 537 the
+##       idle bake's way gave 60 scene squares of 60 another stamp, and their good files were stale).
+##   ST2 driving into squares nobody has stamped: the most one square's stamp takes of a frame is under
+##       12 ms. --stamp-fault=main (hashed on the main thread, as before) must FAIL it.
+##   ST3 the other thread held back 2 s a file, ST4 its answers thrown away: the square underneath is
+##       always there with its ground, and once the mover stops no square is missing.
+##   ST5 left behind while squares wait for their files, then come back to: none missing.
+##   ST6 quits with the thread at work: the run must still end with code 0 and no error.
+## --stamp-hole: a square whose files are late is never let through (a made fault: ST3 must FAIL).
+func _stamp() -> void:
+	var squares: Array = city.cells.keys()
+	squares.sort()
+	squares = squares.filter(func(k): return (city.cells[k]["block"] as Dictionary).has("scene"))
+	var step := maxi(1, squares.size() / 60)
+	var some: Array = []
+	for i in range(0, squares.size(), step):
+		some.append(squares[i])
+	var given := str(Baked.fault_hash)                # (the run's own made fault, if any: --stamp-fault)
+	var ways := {"plain": {}, "again": {}, "idle bake": {}, "other thread": {}}
+	for way: String in (ways if stamp_only in ["", "ST1"] else {}):
+		_fresh_start()
+		for k: Vector2i in some:
+			match way:
+				"plain", "again":
+					ways[way][k] = Baked.stamp_of(city, k)
+				"idle bake":
+					while not Baked.warm(city, k, 6000):
+						pass
+					ways[way][k] = Baked.expected(city, k)
+				"other thread":
+					var files: Array = Baked.stamp_ask(city, k)
+					var until := Time.get_ticks_msec() + 20000
+					while not Baked.hash_ready(files) and Time.get_ticks_msec() < until:
+						Baked.hash_pump()
+						OS.delay_usec(200)
+					ways[way][k] = Baked.expected(city, k)
+	for way: String in (["again", "idle bake", "other thread"] if stamp_only in ["", "ST1"] else []):
+		var other: Array = some.filter(func(k): return ways[way][k] != ways["plain"][k])
+		_verdict("ST1 stamps, %s" % way, other.is_empty() and some.size() >= 50, "%d of %d scene squares get another stamp than the plain way" % [other.size(), some.size()])
+	city.stream["keep_mb"] = 0.0             # (a square come back to is built again, not taken from memory)
+	Engine.max_fps = 60
+	if stamp_only in ["", "ST2"]:
+		await _stamp_drive("", "", 18.0)         # (once unjudged, so that the squares have kept files to be read)
+		await _stamp_drive("ST2 no stall", given, 18.0)
+	if stamp_only in ["", "ST3"]:
+		await _stamp_drive("ST3 late", "late" if given == "" else given, 14.0)
+	if stamp_only in ["", "ST4"]:
+		await _stamp_drive("ST4 lost", "lost" if given == "" else given, 14.0)
+	if stamp_only in ["", "ST5"]:
+		await _stamp_left(given)
+	# ST6: quit with the task at work (the runner reads the exit code).
+	_fresh_start()
+	Baked.fault_hash = "late"
+	Baked.stamp_ask(city, some[0])
+	Baked.hash_pump()
+	print("AHEAD ST6 quitting with the other thread at work: %s" % ("yes" if not Baked.hash_idle() else "NO: unknown"))
+	if Baked.hash_idle():
+		_verdict("ST6 quit", false, "nothing was out: not tried")
+
+
+## No stamp known and no index trusted, as on the first start after an update.
+func _fresh_start() -> void:
+	Baked.forget()
+	Baked._index = Baked.new()
+	Baked.world_part(city)
+
+
+const STAMP_FROM := Vector3(5600.0, 0.0, 5700.0)       # east through the walled fields and Stanehollow: the squares whose stamps took 200 to 551 ms
+
+
+## The mover brought to `at` with nothing built round it, and its disc begun.
+func _stamp_place(at: Vector3) -> void:
+	city.extra_anchors.clear()
+	city.refresh(false, false)
+	for n in 60:
+		await get_tree().physics_frame
+
+
+## The squares within `r` of the mover that are not built.
+func _missing(at: Vector3, r: float) -> int:
+	var out := 0
+	var mid: Vector2i = city.cell_of(at)
+	var n := int(ceil(r / city.cell_size)) + 1
+	for j in range(mid.y - n, mid.y + n + 1):
+		for i in range(mid.x - n, mid.x + n + 1):
+			var k := Vector2i(i, j)
+			if city.in_map(k) and not city.is_loaded(k) and city._distance_to_cell(k, [at]) <= r:
+				out += 1
+	return out
+
+
+## Up to `most` seconds stopped at `at`: how long until nothing within 600 m is missing (-1: never).
+func _settled(at: Vector3, most: float) -> float:
+	var t := 0.0
+	while t < most:
+		if _missing(at, 600.0) == 0 and city._stamp_out.is_empty():
+			return t
+		await get_tree().physics_frame
+		t += get_physics_process_delta_time()
+	return -1.0
+
+
+func _stamp_drive(name: String, fault: String, secs_on: float) -> void:
+	await _stamp_place(STAMP_FROM)
+	_fresh_start()
+	Baked.fault_hash = fault
+	city._stamp_out.clear()
+	var asks0 := int(city.stats.get("stamp_asks", 0))
+	var late0 := int(city.stats.get("stamp_late", 0))
+	var lost0 := int(Baked.hash_off_stats()[2])
+	var at := _place(STAMP_FROM)
+	city.extra_anchors.append(at)
+	city.refresh(false, true)                # (what is under it at once, as a player who arrives)
+	city.square_file_log = []
+	city.stats.erase("heights_piece_most_us")
+	city.stats.erase("heights_piece_most")
+	city.stats.erase("stamp_ask_most")
+	var main0 := int(Baked.hash_stats()[0])
+	var under := 0
+	var hollow := 0
+	var gone := 0.0
+	while gone < secs_on:
+		await get_tree().physics_frame
+		var dt := get_physics_process_delta_time()
+		gone += dt
+		at = _place(at + Vector3(60.0 * dt, 0.0, 0.0))
+		city.extra_anchors[0] = at
+		if not city.is_loaded(city.cell_of(at)):
+			under += 1
+		elif not _solid_under(at):
+			hollow += 1
+	var settled: float = await _settled(at, 45.0)
+	var asks := int(city.stats.get("stamp_asks", 0)) - asks0
+	var late := int(city.stats.get("stamp_late", 0)) - late0
+	var lost := int(Baked.hash_off_stats()[2]) - lost0
+	if name == "":
+		print("AHEAD ST2 the squares kept first: %d waited for their files, settled in %.1f s" % [asks, settled])
+		return
+	var most := float(city.stats.get("stamp_ask_most", 0.0))      # (what a stamp takes of a frame: its files listed, or the stamp itself)
+	for e: Array in city.square_file_log:
+		most = maxf(most, float(e[2]))
+	var on_main := int(Baked.hash_stats()[0]) - main0             # (files hashed on the main thread: none, however fast the disk)
+	var said_so := "%d squares waited for their files, the wait given up %d times, %d files not given back, %d hashed on the main thread; the most one square's stamp took of a frame %.1f ms over %d squares read; the heights piece's slowest %s; nothing underneath in %d steps, no ground in %d; %s" % [
+		asks, late, lost, on_main, most, city.square_file_log.size(), str(city.stats.get("heights_piece_most", "unknown")), under, hollow,
+		"all within 600 m built %.1f s after it stopped" % settled if settled >= 0.0 else "%d squares within 600 m STILL MISSING 45 s after it stopped" % _missing(at, 600.0)]
+	var whole := under == 0 and hollow == 0 and settled >= 0.0
+	if name.begins_with("ST2"):
+		_verdict(name, whole and most < 12.0 and on_main == 0 and city.square_file_log.size() >= 20 and (asks > 0 or fault == "main"), said_so)
+	elif fault == "late":
+		_verdict(name, whole and asks > 0 and late > 0, said_so)
+	elif fault == "lost":
+		_verdict(name, whole and asks > 0 and lost > 0, said_so)
+	else:
+		_verdict(name, whole, said_so)
+	city.square_file_log = null
+
+
+## ST5: gone while squares wait for their files (each is dropped half begun), then back.
+func _stamp_left(given: String) -> void:
+	await _stamp_place(STAMP_FROM)
+	_fresh_start()
+	Baked.fault_hash = "late" if given == "" else given
+	var there := _place(STAMP_FROM + Vector3(1100.0, 0.0, 0.0))
+	city.extra_anchors.append(there)
+	var waiting := 0
+	for n in 120:
+		await get_tree().physics_frame
+		waiting = maxi(waiting, city._stamp_out.size())
+		if waiting >= int(city.stream["heights_jobs"]):
+			break
+	var drops0 := int(city.stats.get("dropped_builds", 0))
+	city.extra_anchors.clear()
+	city.refresh(false, false)
+	for n in 60:
+		await get_tree().physics_frame
+	var left: int = city._stamp_out.size()
+	var drops := int(city.stats.get("dropped_builds", 0)) - drops0
+	city.extra_anchors.append(there)
+	var settled: float = await _settled(there, 45.0)
+	_verdict("ST5 left and come back to", waiting > 0 and drops > 0 and left == 0 and settled >= 0.0,
+		"%d squares waiting when it left, %d dropped half built, %d still down as waiting after; %s" % [waiting, drops, left,
+			"back, all within 600 m built in %.1f s" % settled if settled >= 0.0 else "back, %d squares within 600 m STILL MISSING after 45 s" % _missing(there, 600.0)])
 
 
 ## --ahead-file: what the squares' kept files cost, part by part (item 537).

@@ -136,6 +136,7 @@ const STREAM := {
 	"idle_speed": 6.0,     # ...and in play bakes a piece a frame when the loader has nothing to do and nobody is faster than this (m/s)
 	"idle_rings": 10.0,    # ...on squares at most this many rings of squares round the first player (item 442: unbounded, 541 squares out to the map's edge were built at 0 km/h in walaby's play of 0.593; the disc itself reaches ring 6 standing); 0: the whole map
 	"middle_far": 2000.0,  # the middle level (core/middle.gd; the kept city, step 6) is drawn out to this many metres; 0: none
+	"stamp_wait_secs": 5.0, # a square waits this long at most for the files its stamp needs hashed on another thread (item 537), then hashes them itself
 	"heights_jobs": 4.0,   # squares' heights worked out on other threads at once, at most (item 23: with no cap the loader began 30 a frame, the pool's queue backed up, and squares begun on the trailing side were dropped half built waiting for theirs)
 	"square_fade": 0.8,    # seconds a near square shown where it can be seen comes in over, see-through to whole, over the far level, which goes only then (item 315: from the air the built disc's front edge, 900 m ahead, is in plain sight inside the haze, and squares switched in there, 480 a minute in view at 50 m/s; core/square_fade.gd); 0: at once
 	"square_fade_beyond": 160.0, # ...when it is further than this from every player (nearer, a square is wanted whole at once: it is under somebody); and only nearer than the haze's end, where it can be seen
@@ -223,6 +224,8 @@ var fault_idle_tally := OS.get_cmdline_user_args().has("--keptback-break=idle") 
 var bake := true                # the kept city (core/baked.gd; on by default since step 2): a square's street kept in a file under user://baked/ and read from it the next time, if its stamp is still the one this machine works out (F7); --bake=off reads and writes nothing
 var bake_ahead: Node = null      # the bake on the title screen and when idle (core/bake_ahead.gd; null with --bake=off)
 var square_file_log = null       # an Array while a tool measures (tools/ahead.gd --ahead-file): each square's file, [square, reading ms, stamp ms] (item 537)
+var _stamp_behind := false      # a square gave up waiting for its stamp's files: none waits until all that was asked for is back (item 537)
+var _stamp_out: Dictionary = {}  # squares begun and waiting for the files their stamps need: k -> true (item 537; _stamp_waiting)
 var written: Dictionary = {}     # square -> the stamp of the file _write_square wrote for it this run (core/bake_ahead.gd takes its own out)
 var bake_stats := {"read": 0, "kept": 0, "stale": 0, "refused": {}, "read_ms": 0.0, "read_most": 0.0, "read_most_at": ""}
 var heights_on_main := false     # --heights=main (with any tool): a square's heights worked out on the main thread in two pieces, as before item 23, to compare
@@ -290,6 +293,8 @@ func setup(m: Node, map_def: Dictionary) -> void:
 			Baked.tag = a.get_slice("=", 1)
 		elif a == "--bake-fault=k3":
 			Baked.fault_k3 = true
+		elif a.begins_with("--stamp-fault="):
+			Baked.fault_hash = a.get_slice("=", 1)
 		elif a == "--bake-fault=k7":
 			Baked.fault_k7 = true
 	Batch.keep_places = bake
@@ -1838,6 +1843,7 @@ func _work() -> void:
 		_free_one()                  # (driving on, blocks always waking: the pile is kept short)
 	if not _heights_jobs.is_empty():
 		_heights_reap_all()          # squares' heights back from the other thread (item 23)
+	Baked.hash_pump()                # the files the squares' stamps need, hashed on another thread (item 537)
 	Mods.models_pump()               # the next model file to the other thread (item 38)
 	if _collect_routes():
 		return                       # placing a block's routes is the frame's one big piece
@@ -1959,8 +1965,8 @@ func _work_one(left: int = 0) -> bool:
 	for i in mini(_missing, _to_build.size()):
 		var k: Vector2i = _to_build[i]
 		if cell_at(k)["root"] == null:
-			if _heights_waiting(k) or _models_waiting(k) or _ground_waiting(k):
-				continue                     # its heights (or its models, or its ground's points) are being worked out on another thread: back next frame
+			if _stamp_waiting(k) or _heights_waiting(k) or _models_waiting(k) or _ground_waiting(k):
+				continue                     # its heights (or its stamp's files, or its models, or its ground's points) are being worked out on another thread: back next frame
 			if not _fits(k, left):
 				return false
 			if _build_step(k):
@@ -1979,7 +1985,7 @@ func _work_one(left: int = 0) -> bool:
 		_wake_step(k)
 		return true
 	for k: Vector2i in _to_build:
-		if cell_at(k)["root"] != null or _heights_waiting(k) or _models_waiting(k) or _ground_waiting(k):
+		if cell_at(k)["root"] != null or _stamp_waiting(k) or _heights_waiting(k) or _models_waiting(k) or _ground_waiting(k):
 			continue
 		if not _fits(k, left):
 			return false
@@ -2012,6 +2018,8 @@ func _wake_piece(cell: Dictionary) -> String:
 ## and by its recent slowest there, not by its average over every square: a piece begun on its
 ## average ran past the ceiling on one frame in thirty at 30 frames a second (Iteration 149, A7).
 func _fits(k: Vector2i, left: int, piece: String = "") -> bool:
+	if piece == "" and _stamp_out.has(k) and _stamp_waiting(k):
+		return false                 # (the idle bake asks only this before its square's next piece: item 537)
 	if left <= 0 or ahead_old:
 		return true
 	if piece == "":
@@ -2135,7 +2143,10 @@ func _build_step(k: Vector2i) -> bool:
 	var piece: String = BUILD_PIECES[int(b["stage"])]
 	var more := false                # a piece that is not finished yet (the street, item 39): the same stage next time
 	match piece:
+		"heights" when bake and not b.has("stamp_files") and _stamp_ask(k, b):
+			more = true              # (item 537: the files its stamp needs are being hashed on another thread: back when they are here)
 		"heights":
+			_stamp_out.erase(k)
 			var t_file := Time.get_ticks_usec()
 			if bake:
 				_square_file(k, b)   # the square's file, if it is kept and its stamp holds (core/baked.gd, F7): its heights taken from it (F5)
@@ -2478,6 +2489,47 @@ func _square_file(k: Vector2i, b: Dictionary) -> void:
 	bake_stats["file_ms"] = float(bake_stats.get("file_ms", 0.0)) + (Time.get_ticks_usec() - a) / 1000.0
 
 
+## Item 537: the files square k's stamp needs, asked for as it is begun. True when it has to wait for some.
+## (Only a square that will want a stamp: one with a kept file, or one that will be kept, _keep_street.)
+func _stamp_ask(k: Vector2i, b: Dictionary) -> bool:
+	b["stamp_files"] = []
+	if not cells.has(k) and way_strips(k).is_empty() and not FileAccess.file_exists(Baked.path_of(self, k)):
+		return false
+	var a := Time.get_ticks_usec()
+	b["stamp_files"] = Baked.stamp_ask(self, k)
+	stats["stamp_ask_most"] = maxf(float(stats.get("stamp_ask_most", 0.0)), (Time.get_ticks_usec() - a) / 1000.0)
+	if (b["stamp_files"] as Array).is_empty():
+		return false
+	b["stamp_since"] = Time.get_ticks_msec()
+	_stamp_out[k] = true
+	stats["stamp_asks"] = int(stats.get("stamp_asks", 0)) + 1
+	return true
+
+
+## Is square k waiting for its stamp's files, or not begun while STREAM.heights_jobs squares wait for
+## theirs? A square built at once (_load) does not wait: it hashes what is missing itself; so does one
+## that has waited STREAM.stamp_wait_secs, and after it every square until the other thread has caught
+## up (else a slow disk let through four squares in five seconds, and the city ran out ahead).
+func _stamp_waiting(k: Vector2i) -> bool:
+	if _stamp_behind:
+		if not Baked.hash_idle():
+			return false
+		_stamp_behind = false
+	var cell: Dictionary = cell_at(k)
+	if not cell.has("building"):
+		return _stamp_out.size() >= int(stream["heights_jobs"])
+	if not _stamp_out.has(k):
+		return false
+	var b: Dictionary = cell["building"]
+	if Baked.hash_ready(b["stamp_files"]):
+		return false
+	if Time.get_ticks_msec() - int(b["stamp_since"]) > float(stream["stamp_wait_secs"]) * 1000.0:
+		_stamp_behind = true
+		stats["stamp_late"] = int(stats.get("stamp_late", 0)) + 1
+		return false
+	return true
+
+
 ## Kept as built: the street piece just made, read off its nodes and written out, with the
 ## square's heights and its ground's look (F5). A listed square with no street is kept too.
 func _keep_street(k: Vector2i, root: Node3D, made: Array) -> void:
@@ -2625,6 +2677,7 @@ func _drop_build(k: Vector2i) -> void:
 			(made[1] as Node).free()
 	cell["building"]["root"].queue_free()
 	cell.erase("building")
+	_stamp_out.erase(k)              # (its stamp's files go on being hashed: the next to need them has them)
 	_up.erase(k)
 	if bake_ahead != null and bake_ahead.mine == k:
 		bake_ahead.dropped(k)            # (the idle bake's square, far off, not one the loader began: not A4's)
@@ -3685,6 +3738,7 @@ func _heights_reap(k: Vector2i, wait: bool) -> void:
 func _exit_tree() -> void:
 	if not middle.is_empty():
 		Middle.finish(middle)
+	Baked.hash_finish()
 	for k: Vector2i in _heights_jobs:
 		WorkerThreadPool.wait_for_task_completion(int(_heights_jobs[k]["task"]))
 	_heights_jobs.clear()
@@ -3699,7 +3753,8 @@ func _exit_tree() -> void:
 		var st: Array = Baked.stamp_stats()
 		print("BAKE STREETS: %d read from their files in %.1f ms (slowest %.2f ms, %s); %d kept as built, written in %.1f ms (slowest %.2f ms); %d stale; refused: %s; stamps worked out %d (%.2f ms each, most %.2f), index %s; files refused and deleted: %s" % [bake_stats["read"], bake_stats["read_ms"], bake_stats["read_most"], bake_stats["read_most_at"], bake_stats["kept"], float(bake_stats.get("keep_ms", 0.0)), float(bake_stats.get("keep_most", 0.0)), bake_stats["stale"], str(bake_stats["refused"]), st[0], float(st[1]) / maxi(1, st[0]), st[2], "trusted" if Baked.index_trusted() else "not trusted", str(Baked.refused) if not Baked.refused.is_empty() else "none"])
 		var hs: Array = Baked.hash_stats()
-		print("BAKE HASHES: %d model and scene files read for the stamps in %.1f ms (most %.1f ms, %s)" % [hs[0], hs[1], hs[2], str(hs[3]).get_file()])
+		print("BAKE HASHES: %d model and scene files read for the stamps in %.1f ms on the main thread (most %.1f ms, %s); %d on another in %.1f ms (%d not given back); %d squares waited for theirs; the wait given up %d times" % [
+			hs[0], hs[1], hs[2], str(hs[3]).get_file(), Baked.hash_off_stats()[0], Baked.hash_off_stats()[1], Baked.hash_off_stats()[2], int(stats.get("stamp_asks", 0)), int(stats.get("stamp_late", 0))])
 		Baked.write_index(self)
 		if bake_ahead != null:
 			print(bake_ahead.summary())
