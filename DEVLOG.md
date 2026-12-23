@@ -82422,6 +82422,42 @@ In the checks, and whether each is stricter or looser:
 
 **Backlog.** One red left in `check_ways.py`, left alone here because it cannot be fixed small: the `house_plot` at (3, -6), the family house by the start (item 316). Its square is the one cell east of the Plat's edge road. It lays streets on every side, so its east corners [4, -6] and [4, -5] stand 69 and 66 m from `north_south`'s middle line. The rule is 120 m (Windows 15, part 6: the city stops before a motorway). `plat_to_north_south_1` runs between them, about 50 m off. The house uses only its south street, by the gate and drive, but that street ends on [4, -5] all the same. Mending it means moving walaby's house or making the rule allow it, and either is a decision for walaby with pictures, not a check's edit. `check_section.py start --quick` places this line in the start section (R1).
 
+## Iteration 919 (2026-12-23 10:14): Someone a car's burst floors is thrown by it, not held by the crawl in the same moment
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.853
+
+**What changed.** `carfire` was red: someone lying 3.6 m from a burning car's burst was hurt (124) and moved 0.9 m, not thrown. A blast floors a person (damage first, then the impulse), and the impulse shows in `linear_velocity` only after the next physics step, so `_downed_step` read them as still and set the downed crawl (0.35 m/s) over the throw. The crawl now waits until the person has been down `crawl_after` seconds (0.1). `crawl_after` is in `mods/base/people/body.json` beside `crawl_secs`, and `core/npc.gd` reads it from there (default 0.1). Nothing a player does changes except that a body thrown by a blast keeps flying instead of being stopped in the air.
+
+**Verified.**
+- On plain main (`bae2bc02a`): `CARFIRE FAIL: someone lying 3.6 m from it is hurt (124) and thrown 0.9 m; someone 17 m off is untouched (0)`, `CARFIRE: FAIL (1)`.
+- With the fix: `CARFIRE ok: someone lying 3.6 m from it is hurt (124) and thrown 5.0 m; someone 17 m off is untouched (0)`, `CARFIRE: PASS`.
+- Load check: `LOAD fixed=311 roaming=77`, no errors, exit 0.
+
+**Not verified.** `carfire_flame`, `carfire_street` and the rest of the sweep were not rerun; the sweep reruns them. The `carfire` check has no made fault of its own for this line (its `--rule=base:vehicle_fire=0` break fails the whole check); the old code on main is the failing run. Not checked by eye in play, only by the check's numbers.
+
+**Backlog**: unchanged.
+
+## Iteration 920 (2026-12-23 10:24): The default car sound set is car.json's by its word, not the first file by name: the three car-sound lines of TWOCOPY pass, TWOCOPY is still red on 5 lines
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.854
+
+**What changed.** `core/car_sound.gd` took the first sound set read as the fallback for every vehicle with no `"sounds"` line. Sets are read in file-name order, so since `boat.json` (Iteration 220) and then `armored_truck.json` the fallback was not the car's. A set's file may now say `"default": true` (`mods/base/car_sounds/car.json` does; a later mod's wins); with none, the first set read, as before. `--car-sound-break=default` puts the old rule back and is `twocopy`'s made fault (`tools/sweep.json`).
+
+**This changes what a player hears.** Cars with no sound set of their own (and the light aircraft) stop sounding like the boat or the armoured truck and sound like the car. Nothing else about the sound sets changes.
+
+**Verified.** `twocopy` (`tools/test.ps1`, host and guest), on plain main (`bae2bc02a`): `RESULT: FAIL`, 8 `CHECK FAIL` lines: aircraft (it names `the car set is still first: base:armored_truck`), car sounds, a driven car is heard, a hurt player told of the side, someone seen at the wheel, every gun a model, a crash strips the nose, and the return at the start with full health.
+- On this commit: `RESULT: FAIL`, 5 `CHECK FAIL` lines. The three car-sound lines (aircraft, car sounds, driven car heard) pass.
+- With the made fault `-HostArgs --car-sound-break=default` on this commit: `RESULT: FAIL` with all 8 lines again, the three car-sound lines among them.
+- Load check: `LOAD fixed=311 roaming=77`, no errors, exit 0.
+
+**Not verified.** TWOCOPY is still red on 5 lines, none of them touched here: the driver's model is 472 triangles against 300, the biggest gun 1004 against 200 (and a rivet gun missing), the bus driver shows -1, and a hurt player is told of a source 43 m off (42.9 m in this run; 57.4 m on main). The crash's nose and the full-health return fail as well. The log lines the check prints are cut short, so the driver's -1 and the rivet gun were not read again in this run.
+
+**Backlog**: TWOCOPY's five lines stay red and want their own items; Iteration 281's backlog entry for the car sounds is done.
+
 ## Windows WNUM (2026-12-23 10:32): Oxgate's older blocks wear their painted models, ready on a branch, not landed
 
 *Written by Claude, on the PC.*
@@ -82454,6 +82490,8 @@ In the checks, and whether each is stricter or looser:
 **Backlog.** Land it after the water, in the four groups above, each with its pictures. Then a piece to bring in town's newer foursquare and ranch-house paintings, with pictures of Main Street and the porch, campus and county blocks that wear them.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
+
+- 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
 
 - 2026-12-23, 03:07 when written, to the new manager chat. **The stop of 01:19 is lifted**: "listen im falling asleep again, id like you to finish the design document adn get everyone back to work if possible" (03:02). **Rule wording, two modes**: "I do not object" to "Sandbox mode is a toybox. No bull mode is as full a simulation as the game can provide." (his words of 2026-12-22 22:27: "sandbox is a sandbox mode and no bull is full simulation mechanics as the game can provide"). **The radio**: "radio stations are grouped by genre/style/mood"; "claude radio shouldnt even be on there anymore, it was supposed to be removed in favor for the remix tracks." **The sheriff**: "after the locals and before the state police". **Haddad's**: asked about "Main Street starting with Haddad's" in the order of 2026-12-22 19:39, "i dont know wht that is": Haddad's Lunch Counter is a shop an agent named, so it is not his decision and leaves the order.
 
