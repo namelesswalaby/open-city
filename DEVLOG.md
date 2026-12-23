@@ -84076,6 +84076,30 @@ At 150 ms the fault did not show on today's code either (two runs of eight), so 
 
 **Backlog**: `PLAN_MASTER`'s red; Bottom Road's bridge (card Q23); Main's bridge lamps (card Q21); the gorge's guest half, on a Mac.
 
+## Iteration 972 (2026-12-23 16:52): a limb that comes off is the limb the person had, and the person keeps their own look (card Q6)
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.890
+
+**What a player sees.** An arm, a leg or a head that comes off is that person's own: the same skin, sleeve, tattoo, hair and shoe, at the same size, with a raw end where it was joined. The person left behind, standing or lying, stays as they were drawn, with a raw end at the shoulder, elbow, hip, knee or neck. Until now the first lost limb turned the whole standing person, or player, back into the old block body, and what fell was a block part, on some people in other colours. (The play report of 2026-12-17: "severed limbs appear as v1 body type block parts".)
+
+**What changed.**
+- `core/human_rig.gd`: `cut()` takes the lost bones off the drawn skin in every pose, leaves a raw end on the stump, and gives back the piece: that part of the same skin with the person's own material, in the pose it was cut in. `draw()` goes back to the old model only when the trunk is opened, broken or gone, as before. The skin is kept when the head is lost too (E); the card named arms and legs.
+- `core/human_geometry.gd`: `limb_meshes()` cuts a design's nine parts from its skin once, the first time anybody of that design loses one, and keeps them.
+- `core/figure.gd`: `sever()` uses both. A figure with no such skin (an android, a mod's own person) comes apart as it did. `--draw-bodies` builds the drawn skin with no window, for checks.
+
+**Verified** (headless, on the Mac).
+- New check `limbmatch` (`tools/limb_match.gd`), host and guest: four street people, a resident, an officer, an android and both players lose nine parts each, standing and lying; a person with no new skin, on the host. On the code as it was: `LIMBMATCH: FAIL (288)`. Now: `LIMBMATCH: PASS`, 345 verdicts. The made fault (`--limbmatch-break=blocks`): FAIL (288) on both copies, FAIL (144) on the host alone.
+- A guest who joins when limbs are already off (`--limbmatch-late`): PASS, the same skin and raw ends on both; with the made fault, FAIL (4). This half is started by hand: the sweep cannot hold a guest back.
+- Six limbs off at once: 0.4 to 0.6 ms to cut before. Now 2.1 to 3.8 ms for the first body of a design and 0.7 to 0.9 ms for the next. Longest frame 10.9 ms before, 9.0 to 15.6 ms after in most runs and 29 ms in one, with other games running on the machine.
+- `wounds`, `limp`, `goreswitch`, `goreplaces`, `clothes`, `oldparts`: PASS, without the drawn skin and with it (`--draw-bodies`). `robots` and `gorebar` (ten minutes of it): PASS without it. No old check was changed.
+- Load check: `LOAD fixed=311 roaming=77`, no error, exit 0.
+
+**Not verified.** Windows, a window, and how it looks in play: the pieces were only looked at as triangles written out by the check. Bullet holes and gashes are still placed by the old model's boxes.
+
+**Backlog.** Cut a design's nine parts when that design is first drawn, not at the first lost limb (up to 3.8 ms in one frame). The part a shot takes off against the part it was seen to hit: measured next. Pictures from the Windows PC at 1920x1080: one person whole, then with an arm and a leg off, standing and lying.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
