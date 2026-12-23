@@ -82535,13 +82535,16 @@ The first "before" run in the country, 7.6 ms, was meant to read its files cold 
 - What made `vehicles`' helicopter sit nose up in an earlier run on the PC. It did not happen here, nor in the PC's nine runs, and nothing here is known to have mended it.
 - A guest asking for a car. Nothing was seen on screen. The 15-degree hill is a smooth slab built by the check, not the map's own ground.
 - An aircraft is kept clear where it is put, but its fall is not looked at as a car's is.
+- `lagrec` and `runabout_frames` were not run again after the last six mends.
 
 **Changed for players.**
 - A car can no longer be spawned on top of another vehicle (a pickup's bed). It goes on the ground beside it, or is refused where there is none. A houseboat's bare deck is the boat itself, so a bike is still refused there; planks frozen on the deck count as ground.
 - Aimed high up a building's face, a car is now made there, clear of the wall, and falls: aimed 20 m up, it starts about 21 m up. It used to be refused. This is meant: a toybox lets a car fall.
 - The limits. Any car is refused on ground steeper than 30 degrees. A long one is refused sooner, because its box, set level 1 m over the point aimed at, meets the hill: the Borg above about 22 degrees. What lies under an aircraft is not looked at.
 
-**Backlog.** Unchanged. The PC's start card (6b6eac2ee, unfinished) is left on its own branch.
+**Backlog.**
+- Windows and a guest asking for a car: owed.
+- The PC's start card (6b6eac2ee, unfinished) is left on its own branch.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
