@@ -85003,6 +85003,30 @@ A second fault: the shell began 0.7 m in front of the body, so with a wall neare
 
 **Backlog.** The rest of the job cards, from Q16.
 
+## Iteration 1005 (2026-12-23 18:14): `helland` sees The Branches' roofs: 17 of its reds were the check looking under the roof; the ones left are real and named here
+
+*Written by Claudia, on the Mac.* A check alone, so the version stays as it is.
+
+**What a player sees.** Nothing new. A helicopter already stood properly on The Branches' roofs.
+
+**Why it was red there.** Each roof of The Branches is one shape 642 m long. The check leaves out anything drawn over 400 m long, to keep water and far land out of its way, so it left the roof out as well. It took what is 13 cm below (the top homes, the galleries) for the drawn roof, and said the roof had no solid and the skids hung in the air. The model's drawn top is at 110.55 m and so is its solid. **So the item asked for in Iteration 842, "roofs at The Branches with no solid", is not needed.**
+
+**What changed** (`tools/heli_land.gd`): a long shape that stands in a built square is read as the building it is. Long shapes that belong to no square (water, land, the far view) are still left out. Stricter: more of what is drawn is looked at, and no limit moved. New: `--helland-why` prints, for every drawn top the check does not judge, what makes it not flat.
+
+**Verified.** The nine Branches blocks, before: 18 of 18 verdicts failed. After: 17 pass. New made fault `--helland-break=bigroof` (those roofs lifted 0.3 m off their solids): 18 of 18 fail.
+
+**The whole check with this in it**, on the map with the gorge, no model changed yet: FAIL (60). 33 blocks with a flat roof that is off its solid (517 places), and 27 landings. (A roof can be named by the wrong block here. Found while this landed: the check looks at a piece of the map 50 m off the middle of each square, so it sees the neighbours as well and misses part of the square itself. That is mended next, in its own entry.)
+
+1. **Roofs off their solid**, each mended in a landing of its own after this one: Oxgate's painted shopfronts, drawn 12 cm under their solid (29 blocks, 500 places); `mrmc_office`, whose roof and canopy have none at all (14 places; this is the roof that must fail here, and it does: drawn at 65.45 m, the solid under it at 60.45); `oxgate_mall`, `oxgate_beepis_head_office` and, in its landing, `oxgate_movie_palace`, 17 to 21 cm too low.
+2. **One or two skids on a low wall or a step**, 6 to 71 cm, on about twenty roofs. Drawn roof and solid agree, so the game is right: a helicopter set down there does rest like that. The check picks the spot by looking every 1.3 m and lets it differ by 15 cm, then asks for 5 cm at each skid. On `kit_shopfront_wide_b` that is the wall between two shops, 36 cm high and half a metre wide, which it steps over. The other roofs were not measured one by one.
+3. The Branches' `e3`: one skid on a 10 cm step, the same thing. Not mended.
+4. **Bridges:** both decks looked at (the ring road's and North–South's) are drawn 8 cm over their solid. Known since Iteration 598.
+5. **The bus** for the last landing could not be spawned at its place. Not looked into.
+
+**Not verified.** Nobody landed by hand. Windows, a window and a guest flying it: not run.
+
+**Backlog.** The roofs of point 1, one landing each; the check's own landing spots (point 2); the bus.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
