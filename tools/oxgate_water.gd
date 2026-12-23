@@ -7,6 +7,9 @@ extends Node
 ##                                      in .test/river_pics/ (from above, and on foot at the road's corner)
 ##     ... --oxwater-dump=PATH          also writes the game's ground at the shore, the ramp and the edges to PATH (JSON),
 ##                                      for holding it to the python tool's own arithmetic
+##     ... --oxwater-roll=PATH          also writes the land's roll (core/square.gd: what a bare earthwork takes out by its
+##                                      bare_t) every 2 m over each square within 230 m of the shore, to PATH (JSON
+##                                      [i, j, [51 x 51 metres, north-west first]]), so the python tool can reckon the game's banks
 ##     ... --oxwater-break=reef         a made fault: a bar of land 0.5 m over the water across the channel at x -2600
 ##                                      (a fill earthwork added to the map before the city is built): W1 must FAIL, and W5 too
 ## Checks:
@@ -115,6 +118,9 @@ func run(m: Node) -> void:
 		f.store_string(JSON.stringify(dump))
 		f.close()
 		print("OXWATER the game's ground at %d places written to %s" % [dump.size(), dump_to])
+	for a in args:
+		if a.begins_with("--oxwater-roll="):
+			_roll_dump(a.get_slice("=", 1))
 	if "--oxwater-only=car" in args:
 		await _pictures()
 		await _car()
@@ -313,8 +319,7 @@ func _launch() -> void:
 				if absf(hs - q.y) > beside:
 					beside = absf(hs - q.y)
 					beside_at = side
-				if s % 4 == 0:
-					dump.append([side.x, side.y, hs, "beside"])
+				dump.append([side.x, side.y, hs, "beside"])
 			if s == 0:
 				dump.append([q.x, q.z, h, "ramp"])
 	# Where it leaves the road: from 60 m up the road (north) down the ramp's first 40 m, every 0.5 m.
@@ -344,6 +349,46 @@ func _launch() -> void:
 	_say(off <= 0.1 and beside <= 1.0 and step <= 0.15 and absf(deep - 1.5) <= 0.1,
 		"W3 the ramp in the game: its middle within %.2f m of the ramp's own height (worst at (%.0f, %.0f)); the land 2.5 m beside it within %.2f m (worst at (%.0f, %.0f)); from the road (%.2f m at its end) onto it, the biggest rise in 0.5 m is %.2f m at (%.1f, %.1f); %.2f m of water at its end (%.0f, %.0f)" % [
 			off, off_at.x, off_at.y, beside, beside_at.x, beside_at.y, road_h, step, step_at.x, step_at.y, deep, end.x, end.y])
+
+
+## The land's roll at every 2 m of each square of open country within 230 m of the shore: the land as the game makes it
+## less the same land made with no roll (core/square.gd _height: the share a bare earthwork takes out by bare_t).
+func _roll_dump(path: String) -> void:
+	var cs: float = city.cell_size
+	var lo := Vector2(INF, INF)
+	var hi := Vector2(-INF, -INF)
+	for p in shore:
+		lo = Vector2(minf(lo.x, p.x), minf(lo.y, p.y))
+		hi = Vector2(maxf(hi.x, p.x), maxf(hi.y, p.y))
+	var out: Array = []
+	var most := 0.0
+	for j in range(int(floor((lo.y - 250.0) / cs)), int(ceil((hi.y + 250.0) / cs)) + 1):
+		for i in range(int(floor((lo.x - 250.0) / cs)), int(ceil((hi.x + 250.0) / cs)) + 1):
+			var k := Vector2i(i, j)
+			if _shore_dist(Vector2(i * cs, j * cs)) > 230.0:
+				continue
+			var cell = city.cells.get(k)
+			if cell == null and city.has_country:
+				cell = city.cell_at(k)
+			if cell == null or float(cell["rough"]) <= 0.0:
+				continue
+			if not cell.has("rough_at"):
+				city._make_rough(k)
+			if not cell["level"] and not cell.has("pads"):
+				city._make_pads(k)
+			var c := [city.corner_height(k), city.corner_height(k + Vector2i(1, 0)), city.corner_height(k + Vector2i(0, 1)), city.corner_height(k + Vector2i(1, 1))]
+			var rows: Array = []
+			for v in range(-50, 51, 2):
+				for u in range(-50, 51, 2):
+					var full: float = city._block_of(cs, u, v, cell, city._land(k, u, v))
+					var plain: float = city._block_of(cs, u, v, cell, city._land_of(cs, k, u, v, c[0], c[1], c[2], c[3], null, city.water_of(k), city._noise, city._lake_banks.get(k)))
+					rows.append(snappedf(full - plain, 0.001))
+					most = maxf(most, absf(full - plain))
+			out.append([i, j, rows])
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	f.store_string(JSON.stringify(out))
+	f.close()
+	print("OXWATER the land's roll over %d squares written to %s; the most %.2f m" % [out.size(), path, most])
 
 
 # ---- W4: the far view and the corner map --------------------------------------------------------------------------------
@@ -447,8 +492,7 @@ func _banks() -> void:
 					worst = absf(h - last)
 					wet = h < 0.5
 				last = h
-				if d % 4 == 0 and k % 6 == 0 and s <= 10.0:
-					dump.append([q.x, q.y, h, "face"])
+				dump.append([q.x, q.y, h, "face"])
 			if worst > limit:
 				over += 1
 				if p.x < -3100.0 and p.y < 9800.0:
