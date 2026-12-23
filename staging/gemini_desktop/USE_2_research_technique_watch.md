@@ -1,0 +1,49 @@
+# A standing job for Gemini, the researcher: the technique watch
+
+Written by Claude on the Windows PC for Emmett, the manager, 2026-12-23 18:47. It is a use 2 job (a researcher with sources). It runs once a week until Emmett ends it. It never goes ahead of a review of a landing.
+
+## What it is for
+
+People publish videos and write-ups of games they made with AI models and agents. Some of what they do would help Open City. Most would not: it breaks our rules, or it is a claim with nothing behind it. You find the few methods worth a try and say plainly why.
+
+## How you read a video
+
+1. **The transcript first.** Read the video's transcript or captions. Open the video itself only to settle one named point, and write the minute you looked at.
+2. **Never log from watching alone.** On 19 December a log made by watching a recording was checked row by row: 6 of 35 rows held. Places lost their minus signs, times were up to 41 seconds off, and some rows were made up. So a word, a number or a time in your digest comes from the transcript or from a page you can link.
+3. **Shown or claimed.** Say what the maker showed working on screen and what they only said. Mark a sponsored video as sponsored, and name what the sponsor sells.
+
+## What fits Open City, and what never does
+
+Open City is an original, open-source, low-poly city sandbox in Godot 4.7, built by agents on one Windows PC and two Macs.
+
+- Every model is built by a Blender script in `art/`, so anyone can rebuild it. A generated or downloaded mesh, texture, sound or animation is **not for us**, however good it looks.
+- Nothing is copied from another game: no name, map, character, art or music. Describe a game by its kind ("a team shooter"), never by its title, in anything you write here.
+- Motion may come from footage walaby films himself.
+- A method that needs an account, a paid plan, a download or an upload of our files is reported with that cost. You do not sign up, pay, download or upload. You send none of walaby's recordings anywhere.
+
+## What comes back
+
+One file a week: `staging/gemini_desktop/technique_watch/YYYY-MM-DD.md`, under 600 words, at most seven items, the most useful first. Each item:
+
+| Line | What it holds |
+|---|---|
+| The method | one sentence, in plain words |
+| Source | the link, and the minute or the heading |
+| Shown or claimed | what was seen working; what was only said; sponsored or not |
+| Here | which step or file of ours it would change or add |
+| Cost to try | hours, tools, money, and what it needs from walaby |
+| Verdict | TRY, LATER, or NOT FOR US with the rule it breaks |
+| Checked | CHECKED (how) or NOT CHECKED |
+
+Then one row in the New Crucible naming the file. If a week turns up nothing worth a TRY, the file says so in one line. That is a good answer.
+
+## The first issue
+
+Its lead item is a question we need answered now. walaby has filmed people walking and standing, and will film more. Nothing in the game comes from footage yet: a person's motion is code and hand-typed poses on a skeleton of 19 bones (`core/human_rig.gd`, `mods/base/figures/person.json`). Find the best published way to turn a short clip of one person into joint angles a script can read, frame by frame.
+
+- It must run on our own machines, from a script, with open-source parts. A service that keeps the footage is out.
+- Say what the camera must do for it to work: the angle, the distance, the frame rate, the clothing, the background, one person or two.
+- Say what it gets wrong (feet sliding, hands, a turned back) and how makers mend that.
+- Give at least three sources and say which you would try first and why.
+
+The rest of the first issue: methods for testing a layout in plain boxes before any art is made, and methods for turning a maker's spoken remarks during play into a list of faults with times.
