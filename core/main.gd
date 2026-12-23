@@ -458,7 +458,7 @@ func _ready() -> void:
 			Net.no_capture = true      # (as for the tools in the line below)
 		elif arg.begins_with("--popin") or arg == "--talk" or arg == "--longdrive" or arg == "--tour" or arg == "--stepover" or arg.begins_with("--clothes") or arg == "--mapshots" or arg == "--closeten" or arg == "--squarejoins" or arg == "--roam":
 			Net.no_capture = true      # (as for the tools in the line below)
-		elif arg == "--modweapon" or arg == "--modpeople" or arg == "--wounds" or arg == "--gorebar" or arg == "--goreplaces" or arg == "--goreswitch" or arg == "--oldparts" or arg == "--card" or arg == "--medical" or arg == "--kept" or arg == "--nightjoin" or arg == "--dusk" or arg == "--nightlook" or arg == "--carnight" or arg == "--nightshots" or arg == "--blood" or arg == "--regen" or arg == "--walkto" or arg == "--walkto-break" or arg == "--sights" or arg == "--howto" or arg == "--fit" or arg == "--lore" or arg == "--boarding" or arg == "--boat" or arg == "--boatdam" or arg == "--waterbar" or arg == "--dry" or arg == "--woundlook" or arg == "--fxlook" or arg == "--mill" or arg == "--millplace" or arg == "--villageground" or arg == "--motel" or arg == "--cardealer" or arg == "--mall" or arg == "--megacorp" or arg == "--bankwalk" or arg == "--arterial" or arg == "--stanehollowpub" or arg == "--stanehollowworks" or arg == "--stanehollowshops" or arg == "--quarrygate" or arg == "--quarrycrusher" or arg == "--quarryyard" or arg == "--quarrybench" or arg == "--quarrycrane" or arg == "--quarryslip" or arg == "--quarryleap" or arg == "--oldpit" or arg == "--stonerow" or arg == "--oxgate" or arg == "--omnimart" or arg == "--stonefarm" or arg == "--stanehollowdusk":
+		elif arg == "--modweapon" or arg == "--modpeople" or arg == "--wounds" or arg == "--gorebar" or arg == "--goreplaces" or arg == "--goreswitch" or arg == "--oldparts" or arg == "--card" or arg == "--medical" or arg == "--kept" or arg == "--nightjoin" or arg == "--dusk" or arg == "--nightlook" or arg == "--carnight" or arg == "--nightshots" or arg == "--blood" or arg == "--regen" or arg == "--walkto" or arg == "--walkto-break" or arg == "--sights" or arg == "--howto" or arg == "--fit" or arg == "--lore" or arg == "--boarding" or arg == "--boat" or arg == "--boatdam" or arg == "--boathead" or arg == "--waterbar" or arg == "--dry" or arg == "--woundlook" or arg == "--fxlook" or arg == "--mill" or arg == "--millplace" or arg == "--villageground" or arg == "--motel" or arg == "--cardealer" or arg == "--mall" or arg == "--megacorp" or arg == "--bankwalk" or arg == "--arterial" or arg == "--stanehollowpub" or arg == "--stanehollowworks" or arg == "--stanehollowshops" or arg == "--quarrygate" or arg == "--quarrycrusher" or arg == "--quarryyard" or arg == "--quarrybench" or arg == "--quarrycrane" or arg == "--quarryslip" or arg == "--quarryleap" or arg == "--oldpit" or arg == "--stonerow" or arg == "--oxgate" or arg == "--omnimart" or arg == "--stonefarm" or arg == "--stanehollowdusk":
 			Net.no_capture = true      # (as for the tools in the line below)
 		elif arg in ["--west-cut", "--west-cut-check", "--north-check"]:
 			Net.no_capture = true
@@ -1890,6 +1890,10 @@ func _ready() -> void:
 			var boatdam_tool: Node = load("res://tools/boat_dam.gd").new()
 			add_child(boatdam_tool)
 			boatdam_tool.run(self)
+		elif arg == "--boathead":        # check, both halves: a guest who drives a boat keeps their head, drawn on both machines in every view (tools/boat_head.gd; with --map=base:region), then quit
+			var boathead_tool: Node = load("res://tools/boat_head.gd").new()
+			add_child(boathead_tool)
+			boathead_tool.run(self)
 		elif arg == "--dry":             # check: water by place, a station's box and a bore under the river dry, the river over it water, a car in the canal as before (tools/dry.gd; item 354; the host with --map=base:region), then quit
 			var dry_tool: Node = load("res://tools/dry.gd").new()
 			add_child(dry_tool)

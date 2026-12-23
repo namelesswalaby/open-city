@@ -83658,6 +83658,32 @@ At 150 ms the fault did not show on today's code either (two runs of eight), so 
 
 **Backlog.** None from this.
 
+## Iteration 966 (2026-12-23 16:20): A guest who drives a boat keeps their head, in photo mode too (card Q9)
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.886
+
+**What a player sees.** Open photo mode while driving from the driver's own eyes, and the driver in the picture has a head. Before, the body sat at the wheel without one. It was the same in every car and aircraft with a driver to see.
+
+**What was wrong.** The game leaves the driver's head out when you look through the driver's eyes. The rule asked only whether that view was chosen, and photo mode is opened over it with a camera of its own.
+
+**What changed.** `_looking_from_seat` in `core/vehicle.gd` also asks whether photo mode is open. New check `tools/boat_head.gd` (`boathead` in the sweep): a guest drives Tolvermill's inlet and the dam, a bank, another boat and a swimmer, through every view, and takes eight boats under way.
+
+**The report of 2026-12-16 (a second player seen without a head at a boat's wheel).** No head was lost, on today's code or the older code.
+- Today: four runs with a guest at the wheel. 0 parts cut off, the driver's health 100 all the way up the inlet and at the dam, and the host drew the guest's head in every sample (about 600 a run). A seated player's body is out of reach of every blow that can take a part off.
+- The code before Windows 418, one run: also 0 cut off, and the host still drew the head every time. But on the driver's own screen the cinema camera showed no head in 132 samples of 132. That fits the report, and Windows 418 mended it the next morning. Whether it is what was seen is not known: the report does not say on whose screen (E).
+
+**Verified**
+- Today's code: photo mode from the driver's eyes drew the head in 0 samples of 24, in each run.
+- With the change, at 50 ms and at 150 ms: photo 24 of 24, cinema 132 of 132, behind 143 of 143, driver's eyes 0 of 231 as it should be. `BOATHEAD: PASS`, `BOATHEAD guest: PASS`.
+- `--boathead-break=hide`: `BOATHEAD: FAIL` and `BOATHEAD guest: FAIL`, 156 samples wrong. `--boathead-break=runover`: `BOATHEAD: FAIL`.
+- `cinecam`, `cineidle`, `photo`, `boat`, `passengers` and `crash_jolt` pass; load check `LOAD fixed=311`, no errors.
+
+**Not verified.** Windows. A window: headless copies do not draw the driver's painted skin, whose own head switch follows the same rule. A fifth run ended before it began, when the guest's game stood still for 30 s while loading; the cause was not found and it did not come back.
+
+**Backlog.** Card Q10, the boat over the dam's crest.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
