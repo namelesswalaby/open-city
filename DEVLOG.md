@@ -84149,6 +84149,20 @@ The second piece of 687b-2, after Windows 630's plain fall. It was built on anot
 - The rest of 687b-2: a sound for the shove, and the parts that stick after blowing yourself up.
 - After a stagger some hang loose and nearly upright for up to 0.8 s before they tip (ragdoll on only).
 - `slopes`: the two parked cars in `base:bungalows`.
+## Iteration 974 (2026-12-23 17:02): the script page's check passes on Windows too: forward-slash paths and no perl (mend of Iteration 969)
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** Codex and Gemini found two faults in `tools/script_docs.py` (Iteration 969). It wrote "Raised in" paths with backslashes on Windows, so the committed page was refused there (reproduced there). It also shelled out to perl for the parse run's time limit, and Windows has no perl. Paths are now turned to forward slashes before sorting and rendering, the page is written with `\n` line ends, and the parse run uses `subprocess.run(timeout=300)`. No game file changed.
+
+**Verified.**
+- Fault first: a made fault, `SCRIPT_DOCS_BACKSLASH=1` (the raising files reported as Windows writes them), printed `SCRIPT_DOCS: FAIL` (S3) on the old code. The same run after the mend: `SCRIPT_DOCS: PASS`. This stands in for Windows, which was not run here; the Windows half is still owed.
+- `python3 tools/script_docs.py --parse=godot`: `SCRIPT_DOCS: PASS`. `--break=event`, `--break=ghost` and `--break=stale` still print FAIL.
+- No `.gd` file changed, so no load check was run.
+
+**Not verified.** Windows itself. The timeout path (a parse run over 300 s) was not triggered.
+
+**Backlog.** `tools/mod_scripts.py` mend (next).
 
 ## Windows 746 (2026-12-23 17:02): `make_oxgate_hospital.py` writes nothing when a layout check fails, not only when a building moves
 *Written by Claude, on the PC.*
