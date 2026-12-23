@@ -85305,6 +85305,22 @@ is built and waits for its last check.
 
 **Backlog.** S1's first bend, then S2 to S8 (cards R05 to R11).
 
+## Iteration 1013 (2026-12-23 18:45): Oxgate's smaller arm goes round its first bend, and S1 is whole (card R04)
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.913
+
+**What a player sees.** Past the concrete walls the water bends away between grass banks for another 400 m, to (-2013, 6731), where a bank closes it for now, 372 m short of the country road row_4_1. A boat can go 1.4 km up from the lake.
+
+**What changed.** One number in `tools/make_oxgate_arm.py`: how far the northern stretch is dug. No road is cut. `tools/check_earth.py` gets 150 s in the sweep in place of 60: it takes some 75 with the gorge in the map. That is the runner's time limit; what the check asks is the same.
+
+**Verified.** `OXGATE_ARM: PASS`: the water's edges within 2.4 m of the ring's, 2.26 m of water at the shallowest, no bank over 20.4 degrees (27.5 allowed), 450 m of land to today's river (the card asks for 430). In the game, on the map with the gorge in it, `OXGATE_ARM_GAME: PASS`: a motorboat 1.48 km up from the lake and back, never aground, 2.8 m under its keel at the least; swimmers out over the banks at 9 of 9 places. Shared checks as in the entry before. Load check: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0.
+
+**Not verified.** Windows, a window and a guest. Picture wanted from a boat at (-2060, 7040) looking north round the bend.
+
+**Backlog.** S2 to S8 (cards R05 to R11).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
