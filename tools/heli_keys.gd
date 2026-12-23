@@ -24,6 +24,17 @@ extends Node
 ##   K10 off     N in the air stops the engine: the rotor runs down and it comes down
 ##   K11 car     in a car, Ctrl held does nothing: no brake, no handbrake, no pitch, no throttle
 ##   K12 foot    on foot, Ctrl crouches
+##   K13 yaw     (card Q5) in a hover, each of the Left and Right arrow keys and the pad's LB and RB held 3 s:
+##               it turns that way at least 60 degrees, banks under 5 and drifts under 3 m
+##   K14 yaw     the same in forward flight (Left key, then RB): the nose turns at least 15 degrees
+##   K15 dial    in the helicopter LB and RB leave the station alone; the full stop and comma keys change it
+##     ... --helikeys-break=yaw                  the yaw is not passed on: K13 and K14 must FAIL
+## With a guest (both copies with --helikeys-guest instead of --helikeys):
+##     -- --host --helikeys-guest --port=N       and  -- --join=127.0.0.1 --helikeys-guest --port=N
+## the host puts a helicopter out, the guest flies it up by its own keys and holds the Left key, then RB, 3 s each:
+##   G1, G2      the host's helicopter turned by the guest's own angle within 5 degrees, at least 60
+##   G3, G4      the guest's view and nose never jumped back, and its copy never snapped to the host's
+## The guest ends HELIKEYS guest: PASS or FAIL. --helikeys-break=yaw on the guest: the yaw never leaves it, must FAIL.
 ## Ends HELIKEYS: PASS or HELIKEYS: FAIL (n).
 
 const RUNWAY_Z := -400.0
@@ -34,22 +45,37 @@ var me: Node3D
 var craft: Node3D
 var failed := 0
 var _rest := 0.5
+var _watching := false            # host, with a guest: adding up how far the guest's helicopter turns
+var _watched := 0.0
+var _watch_from := 0.0
+var _reports: Array = []          # host: [what, the guest's own angle, the host's]
+var _guest_done := false
 
 
 func run(m: Node) -> void:
 	main = m
+	name = "HeliKeys"              # (the same path on both copies, for the guest's reports)
 	while not main.in_game or main.local_player() == null:
 		await get_tree().physics_frame
 	me = main.local_player()
 	Net.ui_open = false
 	if me.cam == null:                 # (headless, a player has no view and takes no input events)
 		me.make_view()
-	for rule in ["base:pedestrians", "base:police", "base:traffic"]:
-		Rules.set_value(rule, 0)
-	Rules.set_value("base:fall_harm", false)
+	if multiplayer.is_server():
+		for rule in ["base:pedestrians", "base:police", "base:traffic"]:
+			Rules.set_value(rule, 0)
+		Rules.set_value("base:fall_harm", false)
 	me.auto_engine = false
+	if "--helikeys-break=yaw" in OS.get_cmdline_user_args():
+		load("res://core/vehicle.gd").yaw_sent = false
 	me.position = main.ground(Vector3(RUNWAY_EAST - 20.0, 1.0, RUNWAY_Z + 16.0))
 	await _wait(3.0)
+	if "--helikeys-guest" in OS.get_cmdline_user_args():
+		if multiplayer.is_server():
+			await _host_half()
+		else:
+			await _guest_half()
+		return
 	_ctrl_bindings()
 	await _helicopter()
 	await _car()
@@ -276,6 +302,8 @@ func _helicopter() -> void:
 	var line: String = str(fv.line) if fv != null else ""
 	_check("K9 the health bar says '%s' (wanted HELI); the driving HUD shows a speed of its own: %s; the instruments say '%s'" % [word, speed_seen, line],
 		word == "HELI" and not speed_seen and line.contains("Engine on") and line.contains("Rotor") and not line.contains("Throttle"))
+	await _yaw()
+	await _dial()
 	# K10: N in the air, the engine off: the rotor runs down and it comes down. (High, so that
 	# the engine started again catches it before the ground.)
 	t = 0.0
@@ -304,6 +332,189 @@ func _helicopter() -> void:
 		t2 += 0.5
 	me.position = main.ground(Vector3(RUNWAY_EAST - 20.0, 1.0, RUNWAY_Z + 16.0))
 	await _wait(2.0)
+
+
+func _button(code: JoyButton, down: bool) -> void:
+	var b := InputEventJoypadButton.new()
+	b.button_index = code
+	b.pressed = down
+	b.pressure = 1.0 if down else 0.0
+	Input.parse_input_event(b)
+
+
+## One yaw control held 3 s (with W too, in forward flight): how far the nose turned to the left, the most
+## it banked and how far it drifted; `back` is the furthest the nose and the player's view turned
+## the other way in one physics step.
+func _yaw_held(input: Array, forward: bool, left: bool) -> Dictionary:
+	var from: Vector3 = craft.global_position
+	var was := _heading()
+	var view: float = me.rotation.y
+	var out := {"turned": 0.0, "bank": 0.0, "drift": 0.0, "back": 0.0, "view_back": 0.0, "view": 0.0}
+	var way := 1.0 if left else -1.0
+	if input[0] == "pad":
+		_button(input[1], true)
+	var t := 0.0
+	while t < 3.0:
+		if input[0] == "key":
+			_key(input[1], true, t > 0.0)
+		if forward:
+			_key(KEY_W, true, true)
+		await get_tree().physics_frame
+		t += 1.0 / 60.0
+		var step := wrapf(_heading() - was, -PI, PI)
+		var view_step := wrapf(me.rotation.y - view, -PI, PI)
+		was = _heading()
+		view = me.rotation.y
+		out["turned"] += step
+		out["view"] += view_step
+		out["back"] = maxf(out["back"], -step * way)
+		out["view_back"] = maxf(out["view_back"], -view_step * way)
+		out["bank"] = maxf(out["bank"], absf(_bank()))
+		var off: Vector3 = craft.global_position - from
+		out["drift"] = maxf(out["drift"], Vector2(off.x, off.z).length())
+	if input[0] == "pad":
+		_button(input[1], false)
+	else:
+		_key(input[1], false)
+	if forward:
+		_key(KEY_W, false)
+	return out
+
+
+const YAWS := [["the Left key", ["key", KEY_LEFT], true], ["the Right key", ["key", KEY_RIGHT], false],
+	["LB", ["pad", JOY_BUTTON_LEFT_SHOULDER], true], ["RB", ["pad", JOY_BUTTON_RIGHT_SHOULDER], false]]
+
+
+func _yaw() -> void:
+	await _wait(5.0)
+	for y in YAWS:
+		await _wait(5.0)           # (to a hover)
+		var o: Dictionary = await _yaw_held(y[1], false, y[2])
+		var turned: float = o["turned"] * (1.0 if y[2] else -1.0)
+		_check("K13 %s held 3 s in a hover: it turned %.0f degrees %s (at least 60), banked %.1f (under 5), drifted %.1f m (under 3)" % [
+				y[0], rad_to_deg(turned), "left" if y[2] else "right", rad_to_deg(o["bank"]), o["drift"]],
+			turned > deg_to_rad(60.0) and o["bank"] < deg_to_rad(5.0) and o["drift"] < 3.0)
+	for y in [YAWS[0], YAWS[3]]:
+		await _wait(9.0)           # (to a hover: the turn before left it flying backward)
+		await _hold([KEY_W], 6.0)
+		var fast := _ahead_speed()
+		var o: Dictionary = await _yaw_held(y[1], true, y[2])
+		var turned: float = o["turned"] * (1.0 if y[2] else -1.0)
+		_check("K14 %s held 3 s at %.0f m/s forward (at least 12): the nose turned %.0f degrees %s (at least 15)" % [
+				y[0], fast, rad_to_deg(turned), "left" if y[2] else "right"],
+			fast > 12.0 and turned > deg_to_rad(15.0))
+	await _wait(6.0)
+
+
+func _dial() -> void:
+	var seen: Array = []
+	for b in [JOY_BUTTON_RIGHT_SHOULDER, JOY_BUTTON_LEFT_SHOULDER]:
+		var before: String = main.radio.station_of(craft)
+		_button(b, true)
+		await _wait(0.3)
+		_button(b, false)
+		await _wait(0.3)
+		seen.append(before == main.radio.station_of(craft))
+	var keys: Array = []
+	for k in [KEY_PERIOD, KEY_COMMA]:
+		var before: String = main.radio.station_of(craft)
+		await _tap(k)
+		await _wait(0.6)
+		keys.append(before != main.radio.station_of(craft))
+	_check("K15 in the helicopter RB and LB left the station alone: %s; the full stop and comma keys changed it: %s" % [seen, keys],
+		seen == [true, true] and keys == [true, true])
+
+
+## The host's half with a guest: a helicopter for them, and how far it turns here.
+func _host_half() -> void:
+	var t := 0.0
+	while multiplayer.get_peers().is_empty() and t < 300.0:
+		await _wait(0.5)
+		t += 0.5
+	if multiplayer.get_peers().is_empty():
+		_check("a guest joined", false)
+	else:
+		var where: Vector3 = main.ground(Vector3(RUNWAY_EAST - 40.0, 0.8, RUNWAY_Z))
+		main.rpc_id(1, "request_spawn", "base:helicopter", Transform3D(Basis(Vector3.UP, -PI * 0.5), where))
+		await _wait(3.0)
+		craft = main.find_entity("base:helicopter", where, 6.0)
+		_check("a helicopter for the guest", craft != null)
+		t = 0.0
+		while craft != null and not _guest_done and not multiplayer.get_peers().is_empty() and t < 240.0:
+			await get_tree().physics_frame
+			t += 1.0 / 60.0
+			if _watching:
+				_watched += wrapf(_heading() - _watch_from, -PI, PI)
+			_watch_from = _heading()
+		_check("the guest flew both turns and said so (%d of 2)" % _reports.size(), _reports.size() == 2 and _guest_done)
+		for i in _reports.size():
+			var r: Array = _reports[i]
+			_check("G%d the guest's %s: on the guest it turned %.1f degrees, on the host %.1f (within 5, and at least 60)" % [
+					i + 1, r[0], rad_to_deg(r[1]), rad_to_deg(r[2])],
+				absf(r[1] - r[2]) < deg_to_rad(5.0) and absf(r[2]) > deg_to_rad(60.0) and signf(r[2]) == (1.0 if i == 0 else -1.0))
+	print("HELIKEYS: ", "PASS" if failed == 0 else "FAIL (%d)" % failed)
+	await _wait(1.0)
+	main.quit_quietly()
+
+
+@rpc("any_peer", "reliable")
+func _turn_begins() -> void:
+	_watched = 0.0
+	_watching = true
+
+
+@rpc("any_peer", "reliable")
+func _turn_ends(what: String, turned: float) -> void:
+	_watching = false
+	_reports.append([what, turned, _watched])
+
+
+@rpc("any_peer", "reliable")
+func _all_done() -> void:
+	_guest_done = true
+
+
+## The guest's half: gets in, starts it, climbs, and yaws by its own key and pad button.
+func _guest_half() -> void:
+	var where: Vector3 = main.ground(Vector3(RUNWAY_EAST - 40.0, 0.8, RUNWAY_Z))
+	var t := 0.0
+	while craft == null and t < 120.0:
+		await _wait(0.5)
+		t += 0.5
+		craft = main.find_entity("base:helicopter", where, 6.0)
+	if craft != null:
+		me.position = craft.global_position + Vector3(0.0, 0.5, 3.0)      # (the host lets a guest in only from beside it)
+		await _wait(1.0)
+		me.pending_vehicle = craft
+		craft.rpc_id(1, "request_enter")
+		await _wait(2.0)
+	if craft == null or me.vehicle != craft:
+		_check("the guest is at the controls", false)
+	else:
+		await _tap(KEY_N)
+		await _hold([KEY_SPACE], 9.0)
+		await _wait(5.0)
+		_check("the guest is up at %.0f m (at least 10), flying its own copy: %s" % [_height(), craft.predicting], _height() > 10.0 and craft.predicting)
+		for i in 2:
+			var y: Array = YAWS[0] if i == 0 else YAWS[3]
+			var snaps: int = craft.predict_stats["snaps"]
+			_turn_begins.rpc_id(1)
+			await _wait(0.5)
+			var h := _heading()
+			var o: Dictionary = await _yaw_held(y[1], false, y[2])
+			var end := _heading()
+			await _wait(3.0)       # (it stops turning, and both copies agree)
+			var all: float = o["turned"] + wrapf(_heading() - end, -PI, PI)
+			_turn_ends.rpc_id(1, str(y[0]), all)
+			await _wait(0.5)
+			var snapped_by: int = craft.predict_stats["snaps"] - snaps
+			_check("G%d %s: the guest's nose turned %.0f degrees from %.0f, the view %.0f with it; the furthest back in one step: nose %.2f, view %.2f degrees (each under 1); snaps to the host %d" % [
+					i + 3, y[0], rad_to_deg(o["turned"]), rad_to_deg(h), rad_to_deg(o["view"]), rad_to_deg(o["back"]), rad_to_deg(o["view_back"]), snapped_by],
+				absf(o["turned"]) > deg_to_rad(60.0) and absf(o["view"]) > deg_to_rad(45.0) and o["back"] < deg_to_rad(1.0) and o["view_back"] < deg_to_rad(1.0) and snapped_by == 0)
+	_all_done.rpc_id(1)
+	print("HELIKEYS guest: ", "PASS" if failed == 0 else "FAIL (%d)" % failed)
+	await _wait(0.5)
+	main.quit_quietly()
 
 
 func _car() -> void:

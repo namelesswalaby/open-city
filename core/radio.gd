@@ -468,6 +468,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	var me: Node = main.local_player()
 	if me == null or me.vehicle == null:
 		return
+	# In a helicopter the pad's bumpers turn the nose (card Q5), so a button that yaws is not the dial there.
+	if (me.vehicle.get("fly") as Dictionary).has("rotor") and (event.is_action("heli_yaw_left") or event.is_action("heli_yaw_right")):
+		return
 	if event.is_action_pressed("radio_next") or (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_WHEEL_UP):
 		step(1)
 	elif event.is_action_pressed("radio_prev") or (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_WHEEL_DOWN):

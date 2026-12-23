@@ -264,7 +264,7 @@ func _own(what: String, report: Dictionary, refused_before: Dictionary, spawned_
 				return "the guest's own good enter was refused"
 		"drive":
 			var c = things["near_car"]
-			for v in [c.in_throttle, c.in_steer, c.in_brake, c.in_pitch, c.in_hand, c.aim.x, c.aim.y]:
+			for v in [c.in_throttle, c.in_steer, c.in_brake, c.in_pitch, c.in_hand, c.in_yaw, c.aim.x, c.aim.y]:
 				if not is_finite(float(v)):
 					return "a NaN control in the guest's car (throttle %s)" % c.in_throttle
 		"misc":
@@ -555,7 +555,7 @@ func _drive() -> Dictionary:
 	var near := _thing("near_car")
 	var host_car := _thing("host_car")
 	for i in 100:
-		near.drive_input.rpc_id(1, NAN, INF, NAN, i, -INF, NAN)
+		near.drive_input.rpc_id(1, NAN, INF, NAN, i, -INF, NAN, NAN)
 		near.aim_input.rpc_id(1, NAN, INF)
 		host_car.drive_input.rpc_id(1, 1.0, 1.0, 0.0, i, 0.0, 0.0)
 	host_car.set_siren.rpc_id(1, true)

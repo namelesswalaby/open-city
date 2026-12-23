@@ -313,7 +313,7 @@ func _refresh(car: Node, delta: float) -> void:
 			if not on.is_empty():
 				song = str(on["title"])
 				artist = str(on.get("by", "")).strip_edges()
-	var key := radio_key()
+	var key := "" if Controls.pad and (car.get("fly") as Dictionary).has("rotor") else radio_key()      # (a helicopter's bumpers yaw: no pad button for the dial)
 	read = {"speed": shown, "units": u, "speed_ms": ms, "needle": clampf(ms / _top_ms, 0.0, 1.0), "gear": gear,
 		"health": health, "warn": warn, "hand": hand, "station": station, "song": song, "artist": artist, "key": key}
 	# Put it on the screen.

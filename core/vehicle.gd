@@ -305,6 +305,8 @@ var _wet_in := 0                  # physics steps to the next asking
 ## so it brakes and corners as on a dry road while the host's copy slides.
 static var wet_on_guest := true
 var in_pitch := 0.0               # aircraft: +1 pulls the nose up, -1 pushes it down
+var in_yaw := 0.0                 # a helicopter: +1 turns the nose left, -1 right, and nothing else (see _hover)
+static var yaw_sent := true       # tests only (tools/heli_keys.gd --helikeys-break=yaw): off, the yaw never reaches the host
 var chase := 7.0                  # how far behind it the driver's camera sits ("chase_distance"; a wide aircraft wants more)
 
 # An aircraft is a vehicle whose file has "flight" (see _fly). Everything else here is the same
@@ -344,6 +346,7 @@ var air_seen := Vector3.ZERO      # aircraft: the throttle, pitch and roll in us
 var flight := {"airspeed": 0.0, "aoa": 0.0, "slip": 0.0, "lift": 0.0, "stalled": false}      # aircraft: the last step's sums, for the HUD and the tests
 var _want_pitch := 0.0            # guest: the pitch asked for
 var _want_hand := 0.0             # guest: the handbrake asked for
+var _want_yaw := 0.0              # guest: the helicopter's yaw asked for
 var _air_parts: Dictionary = {}   # aircraft: part name -> [the part, how it sits at rest]
 var rotor_spin := 0.0             # a helicopter's rotor: 0 stopped, 1 at flying speed (this machine's own sum)
 var engine_on := false            # a helicopter's engine (item 240): the pilot's engine key starts and stops it; off when the pilot leaves. Set by the host, shared.
@@ -2892,14 +2895,15 @@ func _steer_limit() -> float:
 ##                          "tilt": 0.38,      radians it leans to go forwards or back
 ##                          "bank": 0.35,      radians it banks in a turn at speed
 ##                          "hold": [7, 4.5],  how hard it is held at that lean, and the damping
-##                          "yaw": [2.4, 2.6], how hard the pedals turn it, and the damping
+##                          "yaw": [2.4, 2.6], how hard the pedals (and the turn) turn it, and the damping
 ##                          "brake": 0.03,     radians it leans against each m/s of drift, hands off
 ##                          "spin_up": 2.5,    seconds for the rotor to reach flying speed
 ##                          "spin_down": 4 } } seconds for it to run down with the engine off
 ## The engine (item 240) is the pilot's switch (`engine_on`, the "engine" key): off, the rotor
 ## runs down and it lifts less and less; on its skids it lifts only at full revs.
 ## Controls: throttle up climbs and back sinks; with it centred it holds its height. Pitch
-## leans it (nose down goes forwards); roll turns it, and banks it when it is moving. Hands
+## leans it (nose down goes forwards); roll turns it, and banks it when it is moving. The
+## pedals (in_yaw, card Q5) turn the nose alone, as hard at any speed, and ask for no bank. Hands
 ## off it levels itself and slows to a hover. On its skids with the throttle not forward it
 ## sits. With the rotor gone it falls; with the tail rotor gone it spins.
 func _hover(pitch: float, roll: float) -> void:
@@ -2953,7 +2957,7 @@ func _hover(pitch: float, roll: float) -> void:
 	acc.x = -(want_nose - nose) * float(hold[0]) - w.x * float(hold[1])
 	acc.z = (want_side - side) * float(hold[0]) - w.z * float(hold[1])
 	# The pedals turn it on the spot; the faster it flies, the more it turns by banking instead.
-	acc.y = roll * float(yaw[0]) / (1.0 + absf(vf) / 15.0) - w.y * float(yaw[1])
+	acc.y = roll * float(yaw[0]) / (1.0 + absf(vf) / 15.0) + in_yaw * float(yaw[0]) - w.y * float(yaw[1])
 	if has_lost("tail_rotor"):
 		acc.y += 4.0
 	apply_torque(b * (acc * inertia * rotor_spin))
@@ -3425,18 +3429,19 @@ func request_exit() -> void:
 ## The driver's controls for this step. Call it every physics step while driving (the
 ## player does; a script driving for a player can). On the host it acts at once. On a
 ## guest it is numbered and sent to the host, and drives the guest's own copy meanwhile.
-func drive(throttle: float, steer: float, braking: float, pitch: float = 0.0, hand: float = 0.0) -> void:
+func drive(throttle: float, steer: float, braking: float, pitch: float = 0.0, hand: float = 0.0, yaw: float = 0.0) -> void:
 	if multiplayer.is_server():
-		drive_input(throttle, steer, braking, 0, pitch, hand)
+		drive_input(throttle, steer, braking, 0, pitch, hand, yaw if yaw_sent else 0.0)
 		return
 	_want_hand = clampf(hand, 0.0, 1.0)
 	_want = Vector3(clampf(throttle, -1.0, 1.0), clampf(steer, -1.0, 1.0), clampf(braking, 0.0, 1.0))
 	_want_pitch = clampf(pitch, -1.0, 1.0)
+	_want_yaw = clampf(yaw, -1.0, 1.0)
 	_want_fresh = true
 
 
 @rpc("any_peer", "call_local", "unreliable_ordered")
-func drive_input(throttle: float, steer: float, braking: float, seq: int = 0, pitch: float = 0.0, hand: float = 0.0) -> void:
+func drive_input(throttle: float, steer: float, braking: float, seq: int = 0, pitch: float = 0.0, hand: float = 0.0, yaw: float = 0.0) -> void:
 	if multiplayer.is_server() and Net.sender() == driver_id:
 		if Net.hole("drive"):          # (clampf lets a NaN through: the old way, for --troll-break=drive)
 			in_throttle = clampf(throttle, -1.0, 1.0)
@@ -3444,6 +3449,7 @@ func drive_input(throttle: float, steer: float, braking: float, seq: int = 0, pi
 			in_brake = clampf(braking, 0.0, 1.0)
 			in_pitch = clampf(pitch, -1.0, 1.0)
 			in_hand = clampf(hand, 0.0, 1.0)
+			in_yaw = clampf(yaw, -1.0, 1.0)
 			_in_seq = seq
 			return
 		in_throttle = Net.control(throttle, -1.0, 1.0)
@@ -3451,6 +3457,7 @@ func drive_input(throttle: float, steer: float, braking: float, seq: int = 0, pi
 		in_brake = Net.control(braking, 0.0, 1.0, 1.0)      # (a NaN brake reads as the brake on)
 		in_pitch = Net.control(pitch, -1.0, 1.0)
 		in_hand = Net.control(hand, 0.0, 1.0)
+		in_yaw = Net.control(yaw, -1.0, 1.0)
 		_in_seq = seq
 
 
@@ -3470,10 +3477,10 @@ func _guest_step(delta: float) -> void:
 		_want_fresh = false
 		if mine:
 			_seq += 1
-			_outbox.append([now + Net.lag * 500.0, [_want.x, _want.y, _want.z, _seq, _want_pitch, _want_hand]])
+			_outbox.append([now + Net.lag * 500.0, [_want.x, _want.y, _want.z, _seq, _want_pitch, _want_hand, _want_yaw if yaw_sent else 0.0]])
 	while not _outbox.is_empty() and _outbox[0][0] <= now:
 		var sent: Array = _outbox.pop_front()[1]
-		rpc_id(1, "drive_input", sent[0], sent[1], sent[2], sent[3], sent[4], sent[5])
+		rpc_id(1, "drive_input", sent[0], sent[1], sent[2], sent[3], sent[4], sent[5], sent[6])
 	if not predicting:
 		# Somebody else's car (or ours, the old way): the steering is what the host says it is.
 		steering = move_toward(steering, steer_seen / 8.0 * max_steer, delta * 2.5)
@@ -3503,6 +3510,7 @@ func _guest_step(delta: float) -> void:
 		_tracks(delta)
 	if not fly.is_empty():
 		in_pitch = _want_pitch
+		in_yaw = _want_yaw
 		engine_force = 0.0
 		brake = maxf(in_brake, -in_throttle) * brake_power
 		_fly(maxf(in_throttle, 0.0), in_pitch, in_steer)
@@ -3841,6 +3849,7 @@ func clear_driver() -> void:
 	in_brake = 0.0
 	in_pitch = 0.0
 	in_hand = 0.0
+	in_yaw = 0.0
 
 
 static func _v3(a, fallback: Vector3) -> Vector3:

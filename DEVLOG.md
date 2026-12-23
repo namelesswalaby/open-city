@@ -83454,6 +83454,37 @@ From `oxgate/town-assembly` 741a1176c (the porch houses of `ready/oxgate-quad-po
 
 **Backlog.** On card T01 the front list is now done on the PC side; the college with its plan checks, the east side, the highway's places and the plan's moved sites are Sherry's from the back. Row 87's owner, porch or south side, is still open (E: south side).
 
+## Iteration 958 (2026-12-23 16:00): the helicopter turns on its own axis: the Left and Right keys, LB and RB
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.880
+
+Card Q5 (old item 585). A player reported that the helicopter has no yaw.
+
+**What was wrong.** One control did two things: A and D, or the left stick, turned the nose and banked, and turned less the faster it flew. Nothing turned the nose alone.
+
+**What changed.**
+- The Left and Right arrow keys, and LB and RB on a pad, turn the helicopter's nose and ask for no bank. They turn it as hard at speed as in a hover (`core/vehicle.gd`, `in_yaw`, with the strength that was already in the helicopter's file). A and D are as they were.
+- The yaw goes from the player to the host with the other controls, and into a guest's own copy.
+- In a helicopter LB and RB no longer change the station. The comma and full stop keys and the wheel do. A pad has no station button there; the controls file says so as a gap, and the HUD no longer shows one (E).
+- The control is in the Keys tab, the list of every control, the helicopter's hint and the how-to-play card. The card may hold 18 rows and had 18, so its two "get on, get off" rows (a car, a skateboard) are now one (E).
+- The cinematic camera stays on while a pilot yaws, as it does for the other flying keys.
+
+**Verified.** On the code before, K13 and K14 failed with a turn of 0 degrees on all four inputs, and K15 failed because the bumpers changed the station. After:
+- `helikeys` PASS. In a hover each of the four turns it 139 degrees in 3 s, with at most 0.4 degrees of bank and 0.6 m of drift. In forward flight the nose turns about 150 degrees in 3 s. A with W still turns it 62 degrees and banks 13, the same as before.
+- `helikeys_guest`, new, a host and a guest: PASS, also with 150 ms of pretended lag. The guest's turn and the host's differ by 0.2 degrees at most, the guest's view never steps back, and its copy never snaps to the host's.
+- Made faults: `--helikeys-break` FAIL; `--helikeys-break=yaw` FAIL on K13 and K14 (6), and FAIL on both copies when the guest makes it.
+- The load check: `LOAD fixed=311 roaming=77`, no error, exit 0. `padmap`, `helpmap`, `helistill`, `howto`, `hints`, `drivehud`, `cineidle` and `troll` PASS; `troll` fails with its drive guard left open.
+
+**Checks changed.** `helikeys` is stricter (K13, K14, K15) and has 360 s, not 180, because it flies for longer. `troll` also sends a broken yaw and looks at it (stricter).
+
+**Red, and not from this.** `padplay` fails at P3, the sedan from the spawn menu, the same as another branch without this change; its helicopter step passes. `helland` was stopped at its 900 s limit on a busy machine, so it gave no verdict: its roof faults are at The Branches (card 828), on Oxgate's shop fronts and porches and on two `mrmc` blocks. Every descent in it was the same soft one, and it uses no yaw. It was not run on the code before.
+
+**Not verified.** On screen, on Windows, with a real pad. How the turning speed feels is walaby's to say: the number is `flight.rotor.yaw` in the helicopter's file.
+
+**Backlog.** Nothing new.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

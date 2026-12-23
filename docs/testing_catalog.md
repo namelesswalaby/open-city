@@ -354,7 +354,8 @@ The game's checks, each started by a switch (`godot --headless --path . -- --hos
 - `--fxlook` (`fxlook`; `tools/fx_look.gd`): Fire, smoke, sparks, blood, spray and dust close and far (pool P85).
 - `--gates` (`gates_words`, `gates_map`; `tools/gates.gd`): A gate tells you why: the guards' words, and a guard at the works' gate on the map (item 303).
 - `--guestsees` (`guestsees`; `tools/guest_sees.gd`): Ten things the host does, each seen the same by a guest within a second (pool P99).
-- `--helikeys` (`helikeys`; `tools/heli_keys.gd`): The helicopter's own keys, its engine switch, its radio and HUD; Ctrl crouches on foot and does nothing in a car (item 240).
+- `--helikeys` (`helikeys`; `tools/heli_keys.gd`): The helicopter's own keys, its engine switch, its radio and HUD; Ctrl crouches on foot and does nothing in a car (item 240). The Left and Right keys and LB and RB turn the nose on the spot, in a hover and in flight, and the bumpers leave the station alone (card Q5).
+- `--helikeys-guest` on both copies (`helikeys_guest`; `tools/heli_keys.gd`): a guest's yaw turns the helicopter on the host by the same angle to within 5 degrees, and the guest's view never jumps back.
 - `--helimix` (`helimix`; `tools/heli_mix.gd`): In the helicopter the rotor and turbine sit over the radio, measured at the listener (item 267).
 - `--helipopin` (`helipopin`, `helipopin_quick`; `tools/heli_popin.gd`): What pops in seen from the helicopter, by kind, at three heights on three routes (item 315).
 - `--helipops` (`helipops`; `tools/heli_pops.gd`): No pops in what the listener hears through a helicopter flight (item 290).
