@@ -3133,6 +3133,11 @@ func door_role(p: Vector3) -> String:
 	return "drive" if drive_doors.has(best) else "ride"
 
 
+## Is taking it the theft of a police car (request_enter)?
+func is_police_car() -> bool:
+	return def_id.contains("police") or def_id.contains("cruiser")
+
+
 @rpc("any_peer", "call_local", "reliable")
 func request_enter() -> void:
 	if multiplayer.is_server() and driver_id == 0 and seat_of(Net.sender()) < 0:
@@ -3144,12 +3149,12 @@ func request_enter() -> void:
 		if autopilot and bool(Rules.get_value("base:drivers_put_out", true)):
 			put_out_driver(Net.sender())          # the game was driving: there is someone in the seat
 		driver_id = Net.sender()
-		# Item 640: a parked car is somebody's. Traffic and a crewed police unit report their own theft
-		# (ambient.gd, police.gd); here is the rest. Whether anyone saw is the crime file's "seen".
-		if not was_driven and home_place == "" and not has_meta("spawned_by") and int(get_meta("taken_by", -1)) != driver_id:
+		# Item 640: a parked car is somebody's. Traffic and a crewed unit report their own theft
+		# (ambient.gd, police.gd); here is the rest, and every police car: a patrol's, a unit's with its
+		# crew aboard or on foot, a parked one. Whether anyone saw is the crime file's "seen".
+		if (not was_driven or is_police_car()) and home_place == "" and not has_meta("spawned_by") and int(get_meta("taken_by", -1)) != driver_id:
 			set_meta("taken_by", driver_id)
-			var cop: bool = def_id.contains("police") or def_id.contains("cruiser")
-			Hooks.emit("police_car_stolen" if cop else "vehicle_stolen", {"vehicle": self, "by": driver_id})
+			Hooks.emit("police_car_stolen" if is_police_car() else "vehicle_stolen", {"vehicle": self, "by": driver_id})
 		# Taken over in the air (item 439), the rotor is turning already: the engine stays on at full
 		# revs rather than falling while it runs up. On its skids it starts cold (tools/heli_keys.gd).
 		if fly.has("rotor") and not wrecked and not has_lost("rotor") and leave_hold() > 0.0:

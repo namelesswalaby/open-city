@@ -16,7 +16,8 @@ extends Node
 ##       starts keep their speed (none flung);
 ##   H3  god mode: 500 harm leaves the player whole; off again, 10 harm takes 10;
 ##   H4  traffic off: the rule goes to 0 and the town's cars go; on again, the rule comes back;
-##   H5  spawn: three vehicles of different kinds, each made in front of the player;
+##   H5  spawn: three vehicles of different kinds, each made in front of the player (an aircraft on open ground:
+##       on the dense street it is refused, as item 716 means, and the asker is told, which is looked for too);
 ##   H6  weather and hour: held at rain, the weather is rain; the hour set to 22; the clock 60 times
 ##       faster moves the hour on; at x1 the day's length comes back;
 ##   H7  save this place: a line in places_<date>.txt with where, the way faced and the note;
@@ -25,6 +26,7 @@ extends Node
 
 const Helpers := preload("res://core/debug/helpers.gd")
 const Weather := preload("res://core/weather.gd")
+const Vehicle := preload("res://core/vehicle.gd")
 
 var failed := 0
 var main: Node
@@ -152,7 +154,7 @@ func _host() -> void:
 	await _secs(0.5)
 	var stood: int = counter.n - c0
 	var drift := 0.0
-	for v: Node3D in at0:
+	for v in at0:                   # (untyped: a traffic car freed meanwhile is a freed instance, and a typed loop stops the script on it)
 		if is_instance_valid(v):
 			drift = maxf(drift, v.global_position.distance_to(at0[v]))
 	menu.ask("step", 1)
@@ -166,7 +168,7 @@ func _host() -> void:
 	var gained := 0.0
 	for i in 6:
 		await get_tree().physics_frame
-		for v: RigidBody3D in speed1:
+		for v in speed1:
 			if is_instance_valid(v):
 				gained = maxf(gained, v.linear_velocity.length() - float(speed1[v]))
 	counter.queue_free()
@@ -183,7 +185,7 @@ func _host() -> void:
 	var worst := 0.0
 	for i in 6:
 		await get_tree().physics_frame
-		for v: RigidBody3D in before:
+		for v in before:
 			if is_instance_valid(v):
 				worst = maxf(worst, v.linear_velocity.length() - float(before[v]))
 	var t2 := Time.get_ticks_msec()
@@ -218,13 +220,91 @@ func _host() -> void:
 	var list := Helpers.vehicles().filter(func(e): return not Mods.defs[e[0]].get("boat", false))   # (a boat is put on the water, not in front)
 	var picks: Array = [list[0][0], list[list.size() / 2][0], list[list.size() - 1][0]] if list.size() >= 3 else []
 	var made := 0
+	# Face open ground first. The player stands where the map put them, and from some starts a street lamp
+	# stood 4 m ahead: the van's boxes touched it, so it was rightly refused ("No room"), and H5 failed on
+	# where it began, not on the spawn. A box 3 m wide, 2.6 m tall and 8 m long where the ask puts a
+	# vehicle, the player apart, is tried every 30 degrees; the first clear heading is kept.
+	var yaw0: float = me.rotation.y
+	var probe := BoxShape3D.new()
+	probe.size = Vector3(3.0, 2.6, 8.0)
+	var pq := PhysicsShapeQueryParameters3D.new()
+	pq.shape = probe
+	pq.exclude = [me.get_rid()]
+	var clear_at := -1
+	for k in 12:
+		me.rotation.y = yaw0 + k * TAU / 12.0
+		var st: Transform3D = me.spawn_transform()
+		pq.transform = Transform3D(st.basis, st.origin + Vector3.UP * 1.4)
+		if me.get_world_3d().direct_space_state.intersect_shape(pq, 1).is_empty():
+			clear_at = k
+			break
+	if clear_at < 0:
+		me.rotation.y = yaw0
+	print("DEBUGHELP   H5 faces %s" % ("open ground %d degrees round from the start" % (clear_at * 30) if clear_at >= 0 else "the start: no heading clear"))
+	# An aircraft's whole sweep (wings, tail, rotor) is kept clear of the walls and of the asker (item 716,
+	# core/vehicle.gd find_spot), so on a dense street the airliner is rightly refused: "No room". The
+	# street is tried first and the refusal is looked for (and that the asker is told, never in silence);
+	# the aircraft is then asked for on open ground, found from the map: the first runway cell.
+	var told: Array = []
+	Hooks.on("player_told", func(i): told.append(str(i.get("text", ""))))
+	var street_at: Vector3 = me.global_position
+	var yaw_pick: float = me.rotation.y
+	var flown: Array = picks.filter(func(id): return not Mods.defs[id].get("flight", {}).is_empty())
+	var refused := flown.is_empty()
+	for id in flown:
+		var had0 := {}
+		for v in get_tree().get_nodes_in_group("vehicles"):
+			had0[v] = true
+		var told0 := told.size()
+		menu.ask("spawn", [id, me.spawn_transform()])
+		await _wait(func(): return _new_vehicle(had0, id) != null or told.size() > told0, 3.0)
+		var made_here: Node3D = _new_vehicle(had0, id)
+		var line := "" if told.size() == told0 else str(told[told0])
+		print("DEBUGHELP   %s asked for on the street: %s; the asker was told: \"%s\"" % [id, "made" if made_here else "refused", line])
+		if made_here:
+			main.request_remove(made_here.name)       # (a street with room for one: nothing to look for here)
+			refused = true
+		else:
+			refused = line.begins_with("No room")
+		_say(refused, "H5 the %s asked for on the dense street is %s" % [id, "made, there being room" if made_here else "refused and the asker told (\"%s\")" % line if refused else "refused and the asker told nothing, or not the refusal (\"%s\")" % line])
+	var open_at := Vector3.INF
+	var runway: Array = []
+	for k in main.city.cells:
+		if str(main.city.cells[k].get("block_id", "")) == "base:runway":
+			runway.append(k)
+	runway.sort()
+	if not runway.is_empty():
+		var rk: Vector2i = runway[runway.size() / 2]
+		open_at = Vector3(rk.x * main.city.cell_size, 0, rk.y * main.city.cell_size)
+		open_at.y = main.city.surface(open_at.x, open_at.z) + 1.0
+	print("DEBUGHELP   H5 open ground for the aircraft: %s" % ("the middle runway cell, %d of them" % runway.size() if open_at != Vector3.INF else "none found"))
 	for id in picks:
+		var def: Dictionary = Mods.defs[id]
+		var flies: bool = not def.get("flight", {}).is_empty()
+		if flies:
+			if open_at == Vector3.INF:
+				print("DEBUGHELP   %s not asked for: no open ground found" % id)
+				continue
+			me.velocity = Vector3.ZERO
+			me.global_position = open_at
+			await _secs(3.0)               # (the ground is built round the player)
+		else:
+			me.global_position = street_at
+			me.velocity = Vector3.ZERO
+		me.rotation.y = yaw_pick          # (the heading found clear above)
 		var had := {}
 		for v in get_tree().get_nodes_in_group("vehicles"):
 			had[v] = true
-		menu.ask("spawn", [id, me.spawn_transform()])
-		await _wait(func(): return _new_vehicle(had) != null, 3.0)
-		var found: Node3D = _new_vehicle(had)
+		var ask_at: Transform3D = me.spawn_transform()
+		if flies:
+			# The sweep from 4 m ahead would reach the asker: ask from 14 m ahead (the game's own sweep decides).
+			var sweep: AABB = Vehicle.air_reach(def).grow(0.3)
+			var mine: Vector3 = ask_at.basis.inverse() * (me.global_position - ask_at.origin)
+			if absf(mine.x - sweep.get_center().x) < sweep.size.x * 0.5 + 0.8 and absf(mine.z - sweep.get_center().z) < sweep.size.z * 0.5 + 0.8:
+				ask_at.origin += -ask_at.basis.z * 10.0
+		menu.ask("spawn", [id, ask_at])
+		await _wait(func(): return _new_vehicle(had, id) != null, 3.0)
+		var found: Node3D = _new_vehicle(had, id)
 		if found:
 			var to := found.global_position - me.global_position
 			var ahead := to.dot(-me.global_basis.z)
@@ -233,6 +313,11 @@ func _host() -> void:
 				made += 1
 			main.request_remove(found.name)
 			await _secs(0.3)
+		else:
+			print("DEBUGHELP   %s not made (no new vehicle of that id in 3 s)" % id)
+	me.global_position = street_at
+	me.velocity = Vector3.ZERO
+	me.rotation.y = yaw0
 	_say(list.size() >= 3 and made == 3, "H5 %d of 3 vehicles (%s) made in front of the player, of %d in data" % [made, ", ".join(picks), list.size()])
 
 	# H6
@@ -282,9 +367,13 @@ func _host() -> void:
 	print("DEBUGHELP: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
 
 
-func _new_vehicle(had: Dictionary) -> Node3D:
+## The vehicle of `id` a player's ask made (main.gd request_spawn marks it "spawned_by") that was not there
+## before: a traffic car the town put out meanwhile (H4 turns the traffic back on just before) is not the
+## one asked for, even of the same kind. Before, any new vehicle passed: H5 counted a borg_220 49 m off as
+## the airliner ("spawned base:airliner (base:borg_220)"), and a town van 53 m off as the van.
+func _new_vehicle(had: Dictionary, id: String) -> Node3D:
 	for v in get_tree().get_nodes_in_group("vehicles"):
-		if not had.has(v) and not v.is_queued_for_deletion():
+		if not had.has(v) and not v.is_queued_for_deletion() and str(v.get("def_id")) == id and v.has_meta("spawned_by"):
 			return v
 	return null
 

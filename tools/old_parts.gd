@@ -4,6 +4,10 @@ extends Node
 ##     -- --host --oldparts --port=N               the host (waits up to 60 s for a guest)
 ##     -- --join=127.0.0.1 --oldparts --port=N     the guest, beside it
 ##     -- --host --oldparts --oldparts-solo        the host alone (the guest's half is skipped)
+##     -- --host --oldparts --oldparts-late    the host blows itself up FIRST and lies dead; the guest, started
+##                                             after the line "OLDPARTS late: waiting" prints, joins while the
+##                                             pieces lie there; then the host comes back: none are left on either
+##                                             copy and each shows one whole body (Iteration 923's owed half)
 ##     -- ... --oldparts-break                     made fault, on both copies: the old pieces stay; goes red
 ## At the map's spawn, where the dead come back, with the real blast (a grenade launcher's, at the feet):
 ##   bystander  a person blown apart first: their pieces must still lie there at the end (only the
@@ -37,7 +41,8 @@ func run(m: Node) -> void:
 	while not main.in_game or main.local_player() == null:
 		await get_tree().physics_frame
 	var guest_id := 0
-	if not solo:
+	var late := OS.get_cmdline_user_args().has("--oldparts-late")
+	if not solo and not late:
 		var waited := 0.0
 		while multiplayer.get_peers().is_empty() and waited < 60.0:
 			await _wait(0.5)
@@ -47,6 +52,9 @@ func run(m: Node) -> void:
 			guest_id = multiplayer.get_peers()[0]
 	await _wait(3.0)
 	var spawn: Vector3 = main.come_back_at(1, "died")
+	if late:
+		await _late(spawn)
+		return
 
 	# Somebody else, blown apart beside it.
 	var someone: Node = main._server_spawn({"id": "base:pedestrian", "xform": Transform3D(Basis(), spawn + Vector3(7, 0.95, 0)), "path": [spawn + Vector3(7, 0.95, 0)], "transient": true})
@@ -79,6 +87,55 @@ func run(m: Node) -> void:
 	if guest_id != 0:
 		_end.rpc()
 		await _wait(0.5)
+	get_tree().quit(0 if failed == 0 else 1)
+
+
+## The host is dead and in pieces before the guest joins.
+func _late(spawn: Vector3) -> void:
+	var p: Node = main.players.get_node("1")
+	Rules.set_value("base:respawn_on_click", true)        # (a tool's dead come back by themselves; this one waits to be asked, while the guest comes in)
+	p.teleport(spawn)
+	await _wait(2.0)
+	await _watch(0)
+	combat.explode(p.global_position + Vector3.UP * 0.1, {}, 1, "base:grenade_launcher")
+	await _wait(1.0)
+	_say(combat.is_dead(1) and p.figure.pulped, "late: the host blew themselves up and is dead")
+	_gather()
+	var lay := _left(_old)
+	_say(lay > 10, "late: the old body's pieces lie there on the host (%d)" % lay)
+	_say(multiplayer.get_peers().is_empty(), "late: no guest was in yet (start the guest after the line below prints)")
+	print("OLDPARTS late: waiting")
+	var waited := 0.0
+	while multiplayer.get_peers().is_empty() and waited < 150.0:
+		await _wait(0.5)
+		waited += 0.5
+	_say(not multiplayer.get_peers().is_empty(), "late: a guest joined while the host lay dead (%.1f s)" % waited)
+	if multiplayer.get_peers().is_empty():
+		get_tree().quit(1)
+		return
+	var guest_id: int = multiplayer.get_peers()[0]
+	await _wait(5.0)
+	var mid := await _pieces_on(guest_id)
+	_say(combat.is_dead(1) and mid.has("guest"), "late: still dead, the guest answered")
+	print("OLDPARTS late: the guest shows %d old pieces while the host lies dead; the host %d" % [int(mid.get("guest", {}).get("pieces", -1)), int(mid["host"]["pieces"])])
+	await _wait(float(Rules.get_value("base:respawn_time", 3.0)))
+	p.ask_back()
+	var asked := Time.get_ticks_msec()
+	while combat.is_dead(1) and Time.get_ticks_msec() - asked < 8000:
+		await get_tree().physics_frame
+	await _wait(2.0)
+	_say(not combat.is_dead(1), "late: the host came back")
+	var after := await _pieces_on(guest_id)
+	for where in ["host", "guest"]:
+		if not after.has(where):
+			_say(false, "late, on the %s: answered" % where)
+			continue
+		_say(int(after[where]["pieces"]) == 0, "late, on the %s: no piece of the old body is left (%d)" % [where, after[where]["pieces"]])
+		var b: Dictionary = after[where]["bodies"].get(1, {})
+		_say(int(b.get("parts", 0)) > 8 and int(b.get("missing", 1)) == 0 and int(b.get("figures", 0)) == 1 and int(b.get("limp", 1)) == 0, "late, on the %s: the host's player has one whole body (%s)" % [where, b])
+	print("OLDPARTS: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
+	_end.rpc()
+	await _wait(0.5)
 	get_tree().quit(0 if failed == 0 else 1)
 
 

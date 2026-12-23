@@ -20,7 +20,7 @@ extends Node
 ##             --ahead-file   also times every square's kept file as the runs read it: the disk, the
 ##                            checksum, the unpacking and the stamp apart (item 537). Run it with
 ##                            --bake-dir=<name>, twice: the first run fills that cache, the second reads it
-##             --ahead-stamp  only ST1 to ST6: the files a square's stamp needs, hashed on another
+##             --ahead-stamp  only ST1 to ST10: the files a square's stamp needs, hashed on another
 ##                            thread (item 537; the note over _stamp says what each asks and its faults)
 ##             --ahead-a5     only A5: high in the air wakes nothing, low down wakes
 ##
@@ -64,6 +64,7 @@ const LINES := [
 	["country", Vector3(4500.0, 0.0, 6050.0), Vector3(1.0, 0.0, 0.0)],
 ]
 const Baked := preload("res://core/baked.gd")
+const Middle := preload("res://core/middle.gd")
 const LEAST_REACH := 350.0          # the design's floor on the reach (for the radii printed with FEED)
 
 var main: Node
@@ -222,6 +223,8 @@ func run(m: Node) -> void:
 		print("AHEAD FEED at %d frames a second: %.1f squares a second (two thirds of the most, %.1f); reach =%s" % [fps, feed, best_rate[fps], radii])
 	if file_log != null:
 		_say_files()
+	if said == 0:
+		failed.append("nothing was judged")       # (a part that broke off, or a part or run nobody has: unknown is no pass)
 	print("AHEAD: %s" % ("PASS (%d verdicts)" % said if failed.is_empty() else "FAIL (%d of %d): %s" % [failed.size(), said, "; ".join(failed)]))
 	get_tree().quit()
 
@@ -238,6 +241,14 @@ func run(m: Node) -> void:
 ##       always there with its ground, and once the mover stops no square is missing.
 ##   ST5 left behind while squares wait for their files, then come back to: none missing.
 ##   ST7 arrives far off as a respawn does, the thread still held back: ground under it within 120 steps.
+##   ST8 a player standing still, the idle bake at each of its three stages (core/bake_ahead.gd): it gets
+##       on, passes no square over, and no file is hashed on the main thread; and once with the other
+##       thread's answers thrown away: it still gets on (its files hashed a slice a frame). With
+##       --stamp-only=ST8, --stamp-fault=main and --bake-fault=skip must FAIL it.
+##   ST10 the middle level's tiles (core/middle.gd) round a player, with no stamp known: each is read, its
+##       squares' stamps worked out and the tile put in, with no file hashed on the main thread and no
+##       frame over 12 ms of it; a tile with another stamp is refused; and with the other thread's answers
+##       thrown away they still come in. With --stamp-only=ST10, --stamp-fault=main must FAIL it.
 ##   ST6 quits with the thread at work: the run must still end with code 0 and no error.
 ## --stamp-hole: a square whose files are late is never let through, nor one missing beside a player
 ## (a made fault: ST3 and ST7 must FAIL). --stamp-fault=lost must FAIL ST1's other thread.
@@ -292,14 +303,23 @@ func _stamp() -> void:
 		await _stamp_left(given)
 	if stamp_only in ["", "ST7"]:
 		await _stamp_arrive(given)
+	if stamp_only in ["", "ST8"]:
+		for stage: String in ["dear", "stamps", "idle"]:
+			await _stamp_idle(stage, given)
+		if given == "":
+			await _stamp_idle("stamps", "lost")
+	if stamp_only in ["", "ST10"] and not Array(OS.get_cmdline_user_args()).any(func(a): return a.begins_with("--bake-dir=")):
+		_verdict("ST10 middle tiles", false, "it throws tiles away: give it a --bake-dir of its own")
+	elif stamp_only in ["", "ST10"]:
+		await _stamp_middle(given)
+		if given == "":
+			await _stamp_middle("lost")
 	# ST6: quit with the task at work (the runner reads the exit code).
 	_fresh_start()
 	Baked.fault_hash = "late"
 	Baked.stamp_ask(city, some[0])
 	Baked.hash_pump()
-	print("AHEAD ST6 quitting with the other thread at work: %s" % ("yes" if not Baked.hash_idle() else "NO: unknown"))
-	if Baked.hash_idle():
-		_verdict("ST6 quit", false, "nothing was out: not tried")
+	_verdict("ST6 quit", not Baked.hash_idle(), "quitting with the other thread at work" if not Baked.hash_idle() else "nothing was out: not tried")
 
 
 ## No stamp known and no index trusted, as on the first start after an update.
@@ -307,6 +327,14 @@ func _fresh_start() -> void:
 	Baked.forget()
 	Baked._index = Baked.new()
 	Baked.world_part(city)
+	# A junction drawn has its paint written into the very record its stamp is made from (core/ways.gd),
+	# so a stamp worked out again after that is another one. A real start works it out before: so here too.
+	for rec: Dictionary in city.ways.junction_records().records.values():
+		var paint = rec.get("paint")
+		rec.erase("paint")
+		Baked._rec_part(rec, {})
+		if paint != null:
+			rec["paint"] = paint
 
 
 const STAMP_FROM := Vector3(5600.0, 0.0, 5700.0)       # east through the walled fields and Stanehollow: the squares whose stamps took 200 to 551 ms
@@ -459,6 +487,173 @@ func _stamp_arrive(given: String) -> void:
 	var hashed := int(Baked.hash_stats()[0]) - main0
 	_verdict("ST7 arriving", steps < 120 and waiting > 0 and hashed > 0 and not was_there,
 		"%d squares waiting where it left; the ground under it there after %d steps (a player is held 120), %d files hashed on the main thread for it%s" % [waiting, steps, hashed, "; it was built already: shows nothing" if was_there else ""])
+
+
+## ST8: the idle bake at `stage`, nobody moving, for up to 12 s, every stamp to be worked out afresh.
+func _stamp_idle(stage: String, given: String) -> void:
+	var bake: Node = city.bake_ahead
+	await _stamp_place(STAMP_FROM)
+	var me: Node3D = main.local_player()               # (it bakes round the player: brought from the map's corner to the city)
+	var there := _place(city.origin(STAMP_LEFT))
+	if me.global_position.distance_to(there) > 50.0:
+		held = there
+		me.global_position = there
+		city.refresh(false, true)
+	var settled: float = await _settled(there, 45.0)
+	for n in 1800:                                     # (and the loader done: a square of its own half built would have its stamp forgotten under it)
+		if city._to_build.all(func(k): return city.is_loaded(k)):
+			break
+		await get_tree().physics_frame
+	var quiet: bool = city._to_build.all(func(k): return city.is_loaded(k))
+	_fresh_start()
+	Baked.fault_hash = given
+	bake.stage = stage
+	bake.at = 0
+	bake.done.clear()
+	bake._ring_at = Vector2i.MAX
+	bake.stats["idle_most"] = 0.0
+	city.stream["idle_speed"] = 6.0
+	var main0 := int(Baked.hash_stats()[0])
+	var ms0 := float(Baked.hash_stats()[1])
+	var off0 := int(Baked.hash_off_stats()[0])
+	var pieces0 := int(bake.stats["idle_pieces"])
+	var most := 0.0                                   # (the most hashing in one frame of the main thread, ms)
+	var late := 0                                     # (the stamps there with 3 s to go)
+	for n in 720:
+		if n == 540:
+			late = Baked._seen.size()
+		var was := float(Baked.hash_stats()[1])
+		await get_tree().physics_frame
+		most = maxf(most, float(Baked.hash_stats()[1]) - was)
+	var stamped: int = Baked._seen.size()
+	var over := _passed_over(bake, stage)
+	var on: bool = stamped > late or stage == "idle" and bake._ring > bake._rings()     # (still getting on at the end, or all of it done)
+	# (Older than item 537 and not judged here: a square whose next piece has lately taken longer than a
+	# frame's ceiling is held half built for as long as the player stands still, and the bake with it.)
+	var held_by := ""
+	if not on and bake.mine != Vector2i.MAX and Baked.hash_idle() and city._stamp_out.is_empty() and not city._fits(bake.mine, int(float(city.stream["ceiling_ms"]) * 1000.0)):
+		held_by = "held at %s, its next piece too long for a frame" % bake.mine
+	city.stream["idle_speed"] = -1.0
+	if bake.mine != Vector2i.MAX and city.cell_at(bake.mine).has("building"):
+		city._drop_build(bake.mine)
+	bake.mine = Vector2i.MAX
+	var on_main := int(Baked.hash_stats()[0]) - main0
+	var off := int(Baked.hash_off_stats()[0]) - off0
+	var lost := given == "lost"
+	_verdict("ST8 idle, %s%s" % [stage, ", answers lost" if lost else ""], settled >= 0.0 and quiet and (on or held_by != "") and over == 0 and stamped >= 10 and ((on_main > 0 and most < 12.0) if lost else (on_main == 0 and off > 0)),
+		"%d squares passed over, %s at the end; %d stamps worked out in 12 s over %d pieces; %d files hashed on the main thread (%.1f ms in all, %.1f ms the most in a frame), %d on the other; the longest piece %.1f ms, %s%s" % [
+			over, "getting on" if on else (held_by if held_by != "" else "STUCK"), stamped, int(bake.stats["idle_pieces"]) - pieces0, on_main, float(Baked.hash_stats()[1]) - ms0, most, off, float(bake.stats["idle_most"]), str(bake.stats["idle_most_at"]), "" if quiet and settled >= 0.0 else "; the loader was not done before it began: unknown"])
+
+
+## ST10: tiles made from the files of the squares the loader has built and kept, one of them with a stamp
+## that is not its own, and the game left to read them in with nothing known.
+func _stamp_middle(given: String) -> void:
+	var st: Dictionary = city.middle
+	var there := _place(city.origin(STAMP_LEFT))
+	city.stream["idle_speed"] = -1.0
+	held = there
+	main.local_player().global_position = there
+	city.refresh(false, true)
+	var settled: float = await _settled(there, 45.0)
+	for n in 1800:                                     # (and the loader done, so that no file is written again under a tile)
+		if city._to_build.all(func(k): return city.is_loaded(k)):
+			break
+		await get_tree().physics_frame
+	if not city._to_build.all(func(k): return city.is_loaded(k)):
+		settled = -1.0
+	if settled < 0.0 or not st.get("on", false):
+		_verdict("ST10 middle tiles", false, "not tried: %s" % ("no middle level on this map" if settled >= 0.0 else "the city round the player never settled"))
+		return
+	st["on"] = false                                   # (no tile read while they are made)
+	for n in 600:
+		if st["loading"].values().all(func(id): return WorkerThreadPool.is_task_completed(id)):
+			break
+		await get_tree().physics_frame
+	Middle.finish(st)
+	st["results"].clear()
+	for t: Vector2i in st["tiles"].keys():
+		Middle.drop(city, st, t)
+	Baked.fault_hash = ""
+	_fresh_start()                                     # (the tiles' stamps made from the same records as the ones they are held to)
+	var mid: Vector2i = Middle.tile_of(city.cell_of(there))
+	var good: Array = []
+	var stale := Vector2i.MAX
+	for j in range(-1, 2):
+		for i in range(-1, 2):
+			var t := mid + Vector2i(i, j)
+			var tile = Middle.make(city, t)
+			if tile == null or tile.squares.size() < 4:
+				continue
+			if stale == Vector2i.MAX:
+				stale = t
+				tile.stamp += "x"
+			else:
+				good.append(t)
+			Middle.save(tile, Middle.path_of(city, t))
+	for e in ["checked", "checking", "exists"]:
+		st[e] = {}
+	if st.has("check_most"):
+		st["check_most"] = 0.0
+	_fresh_start()
+	Baked.fault_hash = given
+	var main0 := int(Baked.hash_stats()[0])
+	var off0 := int(Baked.hash_off_stats()[0])
+	var most := 0.0                                   # (the most hashing in one frame of the main thread, ms)
+	var took := -1.0
+	st["on"] = true
+	# A square for a player waiting for its files: nothing is asked for here until it has them.
+	var nobody := Vector2i(1 << 20, 1 << 20)
+	city._stamp_out[nobody] = true
+	for n in 60:
+		await get_tree().physics_frame
+	var gave_way: bool = given == "main" or Baked.hash_idle() and st["checked"].is_empty() and int(Baked.hash_off_stats()[0]) == off0
+	var read_in: int = st["results"].size()
+	city._stamp_out.erase(nobody)
+	var began := Time.get_ticks_msec()
+	for n in 1800:
+		var was := float(Baked.hash_stats()[1])
+		await get_tree().physics_frame
+		most = maxf(most, float(Baked.hash_stats()[1]) - was)
+		if st["checked"].has(stale) and good.all(func(t): return st["checked"].has(t)) and good.all(func(t): return st["tiles"].has(t) or not st["checked"][t]):
+			took = (Time.get_ticks_msec() - began) / 1000.0
+			break
+	var on_main := int(Baked.hash_stats()[0]) - main0
+	var off := int(Baked.hash_off_stats()[0]) - off0
+	var within: Array = good.filter(func(t): return st["tiles"].has(t))
+	var refused: bool = st["checked"].get(stale, true) == false and not st["tiles"].has(stale)
+	var frame := float(st.get("check_most", -1.0))     # (-1: the code before this does not say)
+	Baked.fault_hash = ""
+	for t: Vector2i in good + [stale]:
+		Middle.drop(city, st, t)
+		st["checked"][t] = false
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(Middle.path_of(city, t)))
+	var lost := given == "lost"
+	_verdict("ST10 middle tiles%s" % (", answers lost" if lost else ""), good.size() >= 3 and within.size() == good.size() and refused and took >= 0.0 and gave_way and (read_in > 0 or given == "main") and frame > 0.0 and frame < 12.0 and most < 12.0 and ((on_main > 0) if lost else (on_main == 0 and off > 0)),
+		"%d of %d tiles put in, %s; all known after %.1f s; %d files hashed on the main thread (%.1f ms the most in a frame), %d on the other; working out their stamps took %.1f ms of a frame at most; while a square for a player waited, %s" % [
+			within.size(), good.size(), "the one with another stamp refused" if refused else "THE ONE WITH ANOTHER STAMP NOT REFUSED", took, on_main, most, off, frame, "nothing was asked for" if gave_way else "FILES WERE ASKED FOR"])
+
+
+## Squares the idle bake has gone past at this stage with no stamp worked out: not the loader's, not too far off.
+func _passed_over(bake: Node, stage: String) -> int:
+	var past: Array = []
+	var me: Vector2i = city.cell_of(main.local_player().global_position)
+	if stage == "idle":
+		for r in mini(bake._ring, bake._rings() + 1):
+			for i in maxi(1, 8 * r):
+				past.append(bake._ring_square(bake._ring_at, r, i))
+		past = past.filter(func(k): return bake.kept_set.has(k))
+	elif stage == "dear" and bake.stage == "dear":
+		past = bake.dear.slice(0, bake.at)
+	elif stage == "dear":                              # (it has gone on to the stamps)
+		past = bake.dear.duplicate()
+		past.append_array(bake.every.slice(0, bake.at))
+	else:
+		past = bake.every.slice(0, bake.at)
+	var shells: Array = city._shells(city._anchor_list())
+	return past.filter(func(k):
+		var far: bool = stage == "dear" and maxi(absi(k.x - me.x), absi(k.y - me.y)) > bake._rings()
+		var near: bool = stage != "stamps" and shells.any(func(sh): return city._cell_gap(k, sh[0]) <= float(sh[1]) + city.cell_size)
+		return not Baked._seen.has(k) and not far and not near and not bake._loaders(k)).size()
 
 
 ## --ahead-file: what the squares' kept files cost, part by part (item 537).

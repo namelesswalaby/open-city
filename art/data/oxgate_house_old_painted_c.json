@@ -1,8 +1,8 @@
 {
-  "bytes": 233888,
+  "bytes": 231296,
   "triangles_drawn": 296,
   "surfaces_drawn": 1,
-  "triangles_solid": 700,
+  "triangles_solid": 652,
   "vertices_drawn": 600,
   "images": [
     {
@@ -31,5 +31,5 @@
   "model": "oxgate_house_old_painted_c",
   "file": "mods/base/models/oxgate_house_old_painted_c.glb",
   "blender": "5.3.0",
-  "notes": "The painted Oxgate house on the Street, its door shut. One role, `painted`, in its own colours: not for a block to tint. Same solid shape as oxgate_house_old, and 4 things left outside."
+  "notes": "The painted Oxgate house on the Street, its door shut. One role, `painted`, in its own colours: not for a block to tint. Same solid shape as oxgate_house_old, and 0 things left outside."
 }

@@ -13,7 +13,7 @@ extends Node
 var main: Node
 var failed := 0
 var _put_out: Array = []       # every "driver_put_out" there has been
-var _stolen: Array = []        # every "vehicle_stolen"
+var _stolen: Array = []        # every "vehicle_stolen" and "police_car_stolen"
 var _knocked_by: Dictionary = {}   # who was knocked down -> what was nearest and moving when it happened
 var _knocked: Array = []       # everyone something has knocked down ("npc_knocked": a blow, unlike being put out)
 
@@ -24,6 +24,7 @@ func run(m: Node) -> void:
 		await get_tree().physics_frame
 	Hooks.on("driver_put_out", func(info): _put_out.append(info))
 	Hooks.on("vehicle_stolen", func(info): _stolen.append(info))
+	Hooks.on("police_car_stolen", func(info): _stolen.append(info))      # (a patrol among the traffic)
 	Hooks.on("npc_knocked", func(info):
 		_knocked.append(info.entity)
 		# What was nearest when it happened, for the report: the fastest-moving car within 6 m.

@@ -144,7 +144,7 @@ extends Node
 ## drains. Caught: heat resets and you go back to the start, healed. Killing an officer is
 ## a crime of its own (event officer_killed).
 ## Events: crime_committed, heat_changed, police_dismounted {vehicle, crew}, player_busted {id},
-## officer_killed {entity, by}, vehicle_stolen.
+## officer_killed {entity, by}, vehicle_stolen, police_car_stolen.
 
 const Hours := preload("res://core/hours.gd")
 const Footsteps := preload("res://core/footsteps.gd")
@@ -1532,7 +1532,8 @@ func _drive(main: Node, delta: float) -> void:
 			v.autopilot = false
 			v.set_meta("data", {"id": v.def_id, "xform": v.transform})
 			_dismount(main, u)
-			Hooks.emit("vehicle_stolen", {"vehicle": v, "by": v.driver_id})
+			if not v.is_police_car():      # (a police car's theft is its own crime: core/vehicle.gd request_enter)
+				Hooks.emit("vehicle_stolen", {"vehicle": v, "by": v.driver_id})
 			continue
 		if v.wrecked or v.flooded:      # wrecked under them: whoever can gets out, the worse for it
 			_dismount(main, u, true)

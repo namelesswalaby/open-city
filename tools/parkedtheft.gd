@@ -1,17 +1,26 @@
 extends Node
 ## Development tool (item 640): taking a parked car is a crime if somebody sees it.
 ##     -- --host --parkedtheft
-## A parked sedan with nobody near: no heat. The same with a pedestrian watching: heat 1. A parked police
-## car with a pedestrian watching: at least two stars' heat (level 2). A car the player spawned: none.
+## A parked sedan with nobody near: no heat. The same with a pedestrian or an officer watching: two stars
+## at once (walaby, 2026-12-19: "it should not start at one if they see you steal a car, a cop car
+## moreso"). A police car, watched: three, whether it is parked, a patrol's among the traffic, or a
+## unit's with its crew aboard or out on foot. A car the player spawned: none. Stars are read where the screen reads them (Net.shared "heat").
+## With --parkedtheft-guest on the host and a guest beside it (-- --join=127.0.0.1 --parkedtheft), the
+## guest then steals a sedan and a police car, watched, and says how many stars its own screen has.
 ## Prints PARKEDTHEFT: PASS or FAIL.
 var main: Node
 var failed := 0
+var thief := 1                   # the peer who steals
+var _guest_stars := -1           # what the guest's screen showed, by its own word
 
 
 func run(m: Node) -> void:
 	main = m
 	while not main.in_game or main.local_player() == null:
 		await get_tree().physics_frame
+	if not multiplayer.is_server():
+		_guest_half()
+		return
 	for rule in ["base:pedestrians", "base:traffic"]:
 		Rules.set_value(rule, 0)
 	Rules.set_value("base:police", 0 if OS.get_cmdline_user_args().has("--parkedtheft-break=police") else 1)   # (the break: police off, the check must FAIL)
@@ -21,40 +30,157 @@ func run(m: Node) -> void:
 	var res := {}
 	res["alone"] = await _take(cops, me, "base:sedan", false, false)
 	res["seen"] = await _take(cops, me, "base:sedan", true, false)
+	res["seen_cop"] = await _take(cops, me, "base:sedan", true, false, "base:officer")
 	res["cop"] = await _take(cops, me, "base:police_car", true, false)
+	res["cop_cop"] = await _take(cops, me, "base:police_car", true, false, "base:officer")
+	res["patrol"] = await _take(cops, me, "base:police_car", false, false, "", "patrol")
+	res["crewed"] = await _take(cops, me, "base:police_car", false, false, "", "crewed")
+	res["on_foot"] = await _take(cops, me, "base:police_car", true, false, "base:officer", "on foot")
 	res["own"] = await _take(cops, me, "base:sedan", true, true)
-	_say(res["alone"] == 0.0, "nobody near: no heat (%s)" % str(res["alone"]))
-	_say(res["seen"] >= 1.0, "a pedestrian watching a parked car taken: heat (%s)" % str(res["seen"]))
-	_say(res["cop"] >= 2.0, "a police car taken in view: heat at least 2 (%s)" % str(res["cop"]))
-	_say(res["own"] == 0.0, "a car the player spawned: no heat (%s)" % str(res["own"]))
+	_say(res["alone"][0] == 0.0 and res["alone"][1] == 0, "nobody near: no heat, no star (%s)" % str(res["alone"]))
+	_say(res["seen"][1] == 2, "a pedestrian watching a parked car taken: two stars at once (heat, stars: %s)" % str(res["seen"]))
+	_say(res["seen_cop"][1] == 2, "an officer watching the same: two stars at once (%s)" % str(res["seen_cop"]))
+	for one: Array in [["cop", "parked, a pedestrian watching"], ["cop_cop", "parked, an officer watching"], ["patrol", "a patrol's, taken from its driver in the traffic"],
+			["crewed", "a unit's, its crew still aboard"], ["on_foot", "a unit's, its crew out on foot"]]:
+		_say(res[one[0]][1] == 3, "a police car (%s): three stars at once (%s)" % [one[1], str(res[one[0]])])
+	_say(res["own"][0] == 0.0 and res["own"][1] == 0, "a car the player spawned: no heat, no star (%s)" % str(res["own"]))
+	if OS.get_cmdline_user_args().has("--parkedtheft-guest"):
+		var waited := 0.0
+		while multiplayer.get_peers().is_empty() and waited < 60.0:
+			await _wait(0.5)
+			waited += 0.5
+		_say(not multiplayer.get_peers().is_empty(), "a guest joined")
+		if not multiplayer.get_peers().is_empty():
+			await _wait(3.0)
+			thief = multiplayer.get_peers()[0]
+			var them: Node3D = main.players.get_node(str(thief))
+			var car := await _take(cops, them, "base:sedan", true, false)
+			_say(car[1] == 2, "a guest seen taking a car: two stars on the guest's own screen (heat, stars: %s)" % str(car))
+			car = await _take(cops, them, "base:police_car", true, false)
+			_say(car[1] == 3, "a guest seen taking a police car: three stars on the guest's own screen (%s)" % str(car))
+			_end.rpc_id(thief)
+			await _wait(0.5)
 	print("PARKEDTHEFT: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
-	get_tree().quit()
+	get_tree().quit(0 if failed == 0 else 1)
 
 
-func _take(cops: Node, me: Node3D, id: String, witness: bool, own: bool) -> float:
+## The guest's half: takes the car it is told to, as its own key does, and says what its screen shows.
+func _guest_half() -> void:
+	print("PARKEDTHEFT guest: in")
+	await _wait(170.0)
+	get_tree().quit(1)
+
+
+@rpc("authority", "reliable")
+func _steal(car_name: String) -> void:
+	var car: Node = null
+	for i in 30:
+		car = main.entities.get_node_or_null(car_name)
+		if car != null:
+			break
+		await _wait(0.1)
+	if car != null:
+		main.local_player().pending_vehicle = car
+		car.rpc_id(1, "request_enter")
+	var stars := 0
+	for i in 15:
+		await _wait(0.1)
+		stars = maxi(stars, int((Net.shared.get("heat", {}) as Dictionary).get(multiplayer.get_unique_id(), 0)))
+	_saw.rpc_id(1, stars)
+
+
+@rpc("authority", "reliable")
+func _get_out() -> void:
+	var me: Node = main.local_player()
+	if me.vehicle != null:
+		me._use()
+
+
+@rpc("any_peer", "reliable")
+func _saw(stars: int) -> void:
+	_guest_stars = stars
+
+
+@rpc("authority", "reliable")
+func _end() -> void:
+	print("PARKEDTHEFT guest: done")
+	get_tree().quit(0)
+
+
+## Take one. Returns [the heat it gave, the most stars shown in the second after].
+func _take(cops: Node, me: Node3D, id: String, witness: bool, own: bool, who: String = "base:pedestrian", driven: String = "") -> Array:
 	for n in get_tree().get_nodes_in_group("npcs"):
 		n.queue_free()
-	cops.heat.erase(1)
+	cops.heat.erase(thief)
 	cops._crime_at.clear()
+	var gone := 0.0
+	while (Net.shared.get("heat", {}) as Dictionary).has(thief) and gone < 3.0:      # (the last one's stars off the screen first)
+		await _wait(0.1)
+		gone += 0.1
 	var at: Vector3 = main.ground(me.global_position + Vector3(0, 0, 8))
 	var car: Node3D = main.spawn_entity({"id": id, "xform": Transform3D(Basis(), at), "transient": true})
 	if own:
 		car.set_meta("spawned_by", 1)
 	var w: Node3D = null
 	if witness:
-		w = main.spawn_entity({"id": "base:pedestrian", "xform": Transform3D(Basis(), main.ground(at + Vector3(5, 0, 0))), "transient": true, "fighter": false})
+		w = main.spawn_entity({"id": who, "xform": Transform3D(Basis(), main.ground(at + Vector3(5, 0, 0))), "transient": true, "fighter": false})
 	await _wait(1.5)
-	me.global_position = at + Vector3(0, 1.5, -2.5)
+	if thief == 1:
+		me.global_position = at + Vector3(0, 1.5, -2.5)
+	else:
+		me.teleport.rpc_id(thief, at + Vector3(0, 1.0, -2.5))
+		await _wait(0.7)
 	await _wait(0.3)
-	car.request_enter()
-	await _wait(0.5)
-	var heat := float(cops.heat.get(1, 0.0))
+	var ambient: Node = Hooks.get_node("base_ambient")
+	if driven == "patrol":             # handed to the traffic, as its own patrols are
+		car.autopilot = true
+		car.add_to_group("patrols")
+		var off := Vector2i(-9999, -9999)      # (on no road of the map: only the traffic's own look at who sits in it is wanted)
+		ambient.cars.append({"node": car, "a": off, "b": off, "next": off, "from": Vector3.ZERO, "born": Time.get_ticks_msec(), "wait": 0.0, "still": 0.0, "idle": 0.0, "back": 0.0,
+			"dodge": 0.0, "side": 1.0, "lane": -1, "half": 2.5})
+	elif driven != "":                 # one the police sent after somebody
+		car.autopilot = true
+		cops.units.append({"node": car, "target": 1, "row": cops.row_of(1), "crew_in": 2 if driven == "crewed" else 0, "crew": [w] if w != null else [], "stuck": 0.0, "reverse": 0.0,
+			"idle": 0.0, "path": PackedVector3Array(), "fire": 1.0, "born": cops._now(), "met": false})
+	var heat := 0.0
+	var stars := 0
+	if thief == 1:
+		car.request_enter()
+		await get_tree().physics_frame
+		heat = float(cops.heat.get(1, 0.0))
+		for i in 10:
+			await _wait(0.1)
+			stars = maxi(stars, int((Net.shared.get("heat", {}) as Dictionary).get(1, 0)))
+	else:
+		_guest_stars = -1
+		_steal.rpc_id(thief, str(car.name))
+		for i in 60:
+			await _wait(0.1)
+			heat = maxf(heat, float(cops.heat.get(thief, 0.0)))
+			if _guest_stars >= 0:
+				break
+		stars = _guest_stars
+	cops.heat.erase(thief)
+	for u in cops.units.duplicate():     # whoever was sent goes, so each theft is seen by its own witness alone
+		for o in u["crew"]:
+			if is_instance_valid(o):
+				o.queue_free()
+		if is_instance_valid(u["node"]) and u["node"] != car:
+			u["node"].queue_free()
+		cops.units.erase(u)
+	if thief != 1:                       # the guest gets out by their own key before the car goes
+		_get_out.rpc_id(thief)
+		for i in 30:
+			await _wait(0.1)
+			if car.driver_id == 0:
+				break
+		await _wait(0.5)
 	if is_instance_valid(car):
 		car.driver_id = 0
 		car.queue_free()
 	if w != null and is_instance_valid(w):
 		w.queue_free()
-	return heat
+	return [heat, stars]
 
 
 func _say(ok: bool, what: String) -> void:

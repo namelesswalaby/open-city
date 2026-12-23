@@ -16,6 +16,7 @@ extends Node
 ##   C6 a pad's button closes it;                                    (=key)
 ##   C7 left alone, it closes by itself after shows_for;
 ##   C8 at rung seven there is no trial.                             (=seven)
+##   C9 a police car theft has its own line on the sentencing table, and costs more months than an ordinary car.
 ## (K1 FAILs with =others.) Ends with COURT: PASS or FAIL (host), COURT guest: PASS or FAIL (guest).
 
 var main: Node
@@ -49,6 +50,11 @@ func _host() -> void:
 	_say(not court.is_empty() and bool(court.get("on", false)), "the police's settings hold a court record, switched on (%d keys)" % court.size())
 	cops.response["reinforce_every"] = 100000.0
 	var steps: Array = cops.response["level_at"]
+
+	var plain: int = cops.sentence_of({str(_crime_of("vehicle_stolen").get("name", "?")): 1})
+	var police: String = str(_crime_of("police_car_stolen").get("name", "?"))
+	var dear: int = cops.sentence_of({police: 1})
+	_say((court.get("months_each", {}) as Dictionary).has(police) and dear > plain, "C9 '%s' has its own line and costs %d months, an ordinary car %d" % [police, dear, plain])
 
 	# --- a guest, if one comes ---
 	var guest: Node3D = null
@@ -130,6 +136,14 @@ func _host() -> void:
 	_clear()
 	print("COURT: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
 	get_tree().quit()
+
+
+## The crime file for one event.
+func _crime_of(event: String) -> Dictionary:
+	for n in crimes:
+		if str(crimes[n].get("event", "")) == event:
+			return crimes[n]
+	return {}
 
 
 ## Crimes by their file's name, as the police take them (each passes their witness test: these need none).
