@@ -83292,6 +83292,26 @@ The address and port boxes let the d-pad out already, also while being typed in.
 
 **Backlog.** padplay's spawn step: put the player on a known open spot first.
 
+## Iteration 951 (2026-12-23 15:39): `files` looks at the real user folder once more at the end, whichever way it ends (mends Iteration 939)
+
+*Written by Claudia, on the Mac.*
+
+**What a player sees.** Nothing; the game is not changed.
+
+**What was wrong.** Codex and Gemini: Iteration 939's comparison of the real user folder ran only right after the seed, so the later cases (and a run that ended early) had no final comparison.
+
+**What changed.** Tests only, so no version step. `tools/files.py`: the cases are `run_cases()`; `main()` takes the real folder's files, sizes and times before, and compares after `run_cases()` returns by any path, early failure included. It prints `FILES real folder: unchanged (n files)` or `CHANGED`, which turns the verdict to FAIL; the one `FILES: PASS/FAIL` line is now printed last, by `main()`. On by itself on Windows; elsewhere with `--check-real`. Made faults: `--real-folder=PATH` names a stand-in for the real folder, and `--touch-real` makes every run write a file there, as the game did.
+
+**Verified.** On Mark, `--only=options --jobs=1`.
+- Clean, `--check-real --real-folder=<stand-in>`: `FILES real folder: unchanged (1 files)`, `FILES: 0 of 5 cases failed`, `FILES: PASS`.
+- With `--touch-real`: all 5 cases pass but `FILES real folder: CHANGED during the run (...)` and `FILES: FAIL`, so a change in a later case is caught.
+- An early return (`--godot=/usr/bin/true`, the seed fails): `FILES real folder: unchanged (1 files)` is printed before `FILES: FAIL`, so the recheck is reached on that path too.
+- Load check: `LOAD fixed=311 roaming=77`, no errors, exit 0 (run before landing).
+
+**Not verified.** Windows: the default-on guard there and the Windows paths of item 667 are still owed to the PC. The other 20 cases.
+
+**Backlog.** The water's guest half (written, its full run and entry owed), then the town's.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
