@@ -4,13 +4,13 @@
 [ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
 [ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
 [ext_resource type="Script" path="res://core/blocks/night_glass.gd" id="night_glass"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_alley_garage_2.glb" id="kit_alley_garage_2"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_alley_garage_2_painted.glb" id="kit_alley_garage_2_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_backyard_a.glb" id="kit_backyard_a"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_backyard_wide_a.glb" id="kit_backyard_wide_a"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_bay_row_single_12.glb" id="kit_bay_row_single_12"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_bike_rack.glb" id="kit_bike_rack"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_bike_rack_painted.glb" id="kit_bike_rack_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_cape_cod_painted_c.glb" id="kit_cape_cod_painted_c"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_compost_bins.glb" id="kit_compost_bins"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_compost_bins_painted.glb" id="kit_compost_bins_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_foursquare_painted_c.glb" id="kit_foursquare_painted_c"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_shopfront_corner_b_painted_glass.glb" id="kit_shopfront_corner_b_painted_glass"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_shopfront_narrow_b_20_painted_glass.glb" id="kit_shopfront_narrow_b_20_painted_glass"]
@@ -269,7 +269,7 @@ metadata/height = 13.1
 metadata/walk_in = true
 metadata/front = 8.4
 
-[node name="Yard1_alley_garage_2" parent="Buildings" instance=ExtResource("kit_alley_garage_2")]
+[node name="Yard1_alley_garage_2" parent="Buildings" instance=ExtResource("kit_alley_garage_2_painted")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -33.2, 0, 13.2)
 metadata/pad = false
 
@@ -281,11 +281,11 @@ metadata/pad = false
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -1.0, 0, -18.0)
 metadata/pad = false
 
-[node name="Yard4_bike_rack" parent="Buildings" instance=ExtResource("kit_bike_rack")]
+[node name="Yard4_bike_rack" parent="Buildings" instance=ExtResource("kit_bike_rack_painted")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 22.8, 0, -12.0)
 metadata/pad = false
 
-[node name="Yard5_compost_bins" parent="Buildings" instance=ExtResource("kit_compost_bins")]
+[node name="Yard5_compost_bins" parent="Buildings" instance=ExtResource("kit_compost_bins_painted")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 14.0, 0, -14.0)
 metadata/pad = false
 
