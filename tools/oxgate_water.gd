@@ -3,6 +3,7 @@ extends Node
 ## section 1). The python check reads the map; this one plays it. The host only.
 ##     -- --host --oxwater --map=base:region --port=24931
 ##     ... --oxwater-only=ground        the land, the far view and the corner map only (no boat, swimmer or car)
+##     ... --oxwater-only=west          the land and only piece 2's boat run (west to within 50 m of x -4900 and back)
 ##     ... --oxwater-only=car           the land and the car down the ramp; with a window, also two pictures of the launch
 ##                                      in .test/river_pics/ (from above, and on foot at the road's corner)
 ##     ... --oxwater-dump=PATH          also writes the game's ground at the shore, the ramp and the edges to PATH (JSON),
@@ -10,6 +11,8 @@ extends Node
 ##     ... --oxwater-roll=PATH          also writes the land's roll (core/square.gd: what a bare earthwork takes out by its
 ##                                      bare_t) every 2 m over each square within 230 m of the shore, to PATH (JSON
 ##                                      [i, j, [51 x 51 metres, north-west first]]), so the python tool can reckon the game's banks
+##     ... --oxwater-break=seam         the same bar across the seam of the two pieces, x -3400, z 10000 to 10600: W1 and the
+##                                      west run of W5 must FAIL
 ##     ... --oxwater-break=reef         a made fault: a bar of land 0.5 m over the water across the channel at x -2600
 ##                                      (a fill earthwork added to the map before the city is built): W1 must FAIL, and W5 too
 ## Checks:
@@ -35,13 +38,17 @@ const Movement := preload("res://core/movement.gd")
 const NAME := "oxgate_water"
 const BOAT := "base:motorboat"
 const CAR := "base:sedan"
-const WEST := -3400.0
+const SEAM := -3400.0           # where piece 2 joins piece 1
+const WEST := -4900.0           # piece 2's west end, closed by a slope
 const EDGE_Z := 10450.0
 const ROAD_END := Vector2(-3250.0, 9550.0)
 ## The builder's route (its claim), from the ramp's wet end out to the main river's middle and north out of the piece.
 const ROUTE := [Vector2(-3060, 9880), Vector2(-2100, 9900), Vector2(-1893, 9812), Vector2(-1767, 9107), Vector2(-1604, 8165), Vector2(-1506, 7576), Vector2(-1411, 6987)]
 ## Shore places to climb out at: on the open shore west to east, and the draw's east side.
-const SHORE_AT := [Vector2(-3320, 9860), Vector2(-3060, 9745), Vector2(-2943, 9644), Vector2(-2757, 9171), Vector2(-2377, 9652), Vector2(-2054, 8075), Vector2(-1699, 7720)]
+const SHORE_AT := [Vector2(-3600, 9935), Vector2(-4100, 10000), Vector2(-4600, 10045), Vector2(-4880, 10090), Vector2(-3320, 9860), Vector2(-3060, 9745), Vector2(-2943, 9644), Vector2(-2757, 9171), Vector2(-2377, 9652), Vector2(-2054, 8075), Vector2(-1699, 7720)]
+## Piece 2: from the ramp's wet end west along the open water to within 50 m of x -4900 (south of the shore's places
+## (-3400, 9890), (-3820, 9980), (-4300, 10010), (-4900, 10095)), and back.
+const ROUTE_W := [Vector2(-3060, 9880), Vector2(-3300, 10040), Vector2(-3800, 10200), Vector2(-4300, 10250), Vector2(-4700, 10250), Vector2(-4880, 10250)]
 const STEEPEST := Vector2(-3230, 9734)
 
 var main: Node
@@ -61,9 +68,14 @@ var shore := PackedVector2Array()
 
 ## --oxwater-break=reef: a bar of land across the channel, before the city is built (core/main.gd _ready).
 static func made_map(m: Dictionary) -> Dictionary:
+	var out := m.duplicate(true)
+	if "--oxwater-break=seam" in OS.get_cmdline_user_args():
+		out["earthworks"].append({"name": "oxwater_break_seam", "face": 4.0, "levels": [{"how": "fill", "y": 0.5,
+			"line": [[-3415.0, 10000.0], [-3385.0, 10000.0], [-3385.0, 10600.0], [-3415.0, 10600.0]]}]})
+		print("OXWATER --oxwater-break=seam: a bar of land 0.5 m over the water at x -3415 to -3385, z 10000 to 10600")
+		return out
 	if not "--oxwater-break=reef" in OS.get_cmdline_user_args():
 		return m
-	var out := m.duplicate(true)
 	out["earthworks"].append({"name": "oxwater_break_reef", "face": 4.0, "levels": [{"how": "fill", "y": 0.5,
 		"line": [[-2615.0, 9500.0], [-2585.0, 9500.0], [-2585.0, 10600.0], [-2615.0, 10600.0]]}]})
 	print("OXWATER --oxwater-break=reef: a bar of land 0.5 m over the water at x -2615 to -2585, z 9500 to 10600")
@@ -124,6 +136,8 @@ func run(m: Node) -> void:
 	if "--oxwater-only=car" in args:
 		await _pictures()
 		await _car()
+	elif "--oxwater-only=west" in args:
+		await _boat()
 	elif not "--oxwater-only=ground" in args:
 		await _boat()
 		await _swimmers()
@@ -140,8 +154,18 @@ func _wet(x: float, z: float) -> bool:
 	return _h(x, z) < float(city.water_at(x, z))
 
 
+## How far inside the water's line a place is (negative outside). Geometry2D.is_point_in_polygon is wrong at the odd
+## place on a 10 m lattice (at (-3870, 8170) it says "inside" a line that lies 1800 m off; one metre either way it is right),
+## so the side is the majority of three tries a fraction of a metre apart.
 func _depth(p: Vector2) -> float:
-	return Earthworks.depth_in(line, p)
+	var best := INF
+	var n := line.size()
+	for i in n:
+		best = minf(best, p.distance_squared_to(Geometry2D.get_closest_point_to_segment(p, line[i], line[(i + 1) % n])))
+	var votes := 0
+	for jit in [Vector2.ZERO, Vector2(0.37, 0.11), Vector2(-0.21, 0.29)]:
+		votes += 1 if Geometry2D.is_point_in_polygon(p + jit, line) else 0
+	return sqrt(best) if votes >= 2 else -sqrt(best)
 
 
 ## How far a place is from the shore (the line's places that are not its east edge or its closing past the map).
@@ -234,10 +258,33 @@ func _ground() -> void:
 				dump.append([x2, z2, h, "south"])
 			z2 += 5.0
 		x2 += 50.0
+	# The join of the two pieces: x -3400 +- 120 m, from past the shore's face to the map's edge, every 10 m of z and 20 m of x;
+	# and piece 2's west end: the land at its edge (x -4900), the bed one face in.
+	var join_hi := -INF
+	var join_lo := INF
+	var join_at := Vector2.ZERO
+	var join_n := 0
+	var z3 := 10100.0
+	while z3 <= EDGE_Z:
+		for dx in range(-120, 121, 20):
+			var h3 := _h(SEAM + dx, z3)
+			join_n += 1
+			join_lo = minf(join_lo, h3)
+			if h3 > join_hi:
+				join_hi = h3
+				join_at = Vector2(SEAM + dx, z3)
+		z3 += 10.0
+	var west_lo := INF
+	var west_foot := -INF
+	z3 = 10250.0
+	while z3 <= EDGE_Z:
+		west_lo = minf(west_lo, _h(WEST, z3))
+		west_foot = maxf(west_foot, _h(WEST + face + 2.0, z3))
+		z3 += 10.0
 	var first: String = "" if high.is_empty() else ", the first at (%.0f, %.0f) %.2f m" % [high[0].x, high[0].z, high[0].y]
-	_say(high.is_empty() and n > 2500 and shallow >= 2.0 and seam < -1.0 and wall < -0.5,
-		"W1 past the face, %d places every 10 m, %d over the bed (the highest %.2f m)%s; along the main river's middle the water is %.2f m deep at its shallowest, at (%.0f, %.0f); across the seam the highest ground is %.2f m at (%.0f, %.0f); across the south edge (z 10200 to 10700) the highest is %.2f m at (%.0f, %.0f), its biggest step %.2f m in 5 m" % [
-			n, high.size(), top, first, shallow, shallow_at.x, shallow_at.y, seam, seam_at.x, seam_at.y, wall, wall_at.x, wall_at.y, biggest_step])
+	_say(high.is_empty() and n > 2500 and shallow >= 2.0 and seam < -1.0 and wall < -0.5 and join_hi < bed + 0.05 and west_lo > 0.0 and west_foot < bed + 0.05,
+		"W1 across the join of the pieces (x -3400 +- 120, z 10100 to 10450, %d places) the ground is %.2f to %.2f m (the highest at (%.0f, %.0f)); the west end x -4900: the land %.1f m at its edge, %.2f m 68 m in; past the face, %d places every 10 m, %d over the bed (the highest %.2f m)%s; along the main river's middle the water is %.2f m deep at its shallowest, at (%.0f, %.0f); across the seam the highest ground is %.2f m at (%.0f, %.0f); across the south edge (z 10200 to 10700) the highest is %.2f m at (%.0f, %.0f), its biggest step %.2f m in 5 m" % [
+			join_n, join_lo, join_hi, join_at.x, join_at.y, west_lo, west_foot, n, high.size(), top, first, shallow, shallow_at.x, shallow_at.y, seam, seam_at.x, seam_at.y, wall, wall_at.x, wall_at.y, biggest_step])
 
 
 # ---- W2: nothing wet that was dry --------------------------------------------------------------------------------------
@@ -538,10 +585,27 @@ func _boat() -> void:
 	var back: Array = ROUTE.duplicate()
 	back.reverse()
 	back.append(end + out * 25.0)
-	var res_out: Dictionary = await _drive(v, legs, "out")
-	var res_back: Dictionary = await _drive(v, back.slice(1), "back")
+	# Piece 2 first (the east run ends beached on the ramp's shallows): west along the open water to within 50 m of x -4900, and back to 60 m off the ramp's end.
+	var west_legs: Array = ROUTE_W.duplicate()
+	var west_back: Array = ROUTE_W.duplicate()
+	west_back.reverse()
+	west_back.append(end + out * 60.0)
+	var res_w: Dictionary = await _drive(v, west_legs, "west", WEST + 55.0)
+	var res_wb: Dictionary = await _drive(v, west_back.slice(1), "west back")
+	var west_only := "--oxwater-only=west" in OS.get_cmdline_user_args()
+	var res_out: Dictionary = {} if west_only else await _drive(v, legs, "out")
+	var res_back: Dictionary = {} if west_only else await _drive(v, back.slice(1), "back")
 	me.auto_drive = Vector3(0, 0, 0)
-	var ok: bool = res_out["reached"] and res_back["reached"] and res_out["aground"] == 0 and res_back["aground"] == 0 and v.global_basis.y.dot(Vector3.UP) > 0.8
+	var ok_w: bool = res_w["reached"] and res_wb["reached"] and res_w["aground"] == 0 and res_wb["aground"] == 0 and res_w["min_x"] <= WEST + 55.0
+	var ok: bool = not west_only and res_out["reached"] and res_back["reached"] and res_out["aground"] == 0 and res_back["aground"] == 0 and v.global_basis.y.dot(Vector3.UP) > 0.8
+	_say(ok_w, "W5 piece 2: the motorboat from the ramp's end west to within 55 m of x -4900 (50 m is as near as the bank has 1.2 m of water for a hull: at x -4850 the keel touched; as near as x %.0f): %s in %.0f s, aground in %d steps, the least under its keel %.2f m at (%.0f, %.0f); and back to 60 m off the ramp's end: %s in %.0f s, aground in %d steps, the least under its keel %.2f m at (%.0f, %.0f); health %.0f" % [
+		res_w["min_x"], "there" if res_w["reached"] else "short (stuck at (%.0f, %.0f))" % [res_w["at"].x, res_w["at"].y], res_w["time"], res_w["aground"], res_w["least"], res_w["least_at"].x, res_w["least_at"].y,
+		"there" if res_wb["reached"] else "short (stuck at (%.0f, %.0f))" % [res_wb["at"].x, res_wb["at"].y], res_wb["time"], res_wb["aground"], res_wb["least"], res_wb["least_at"].x, res_wb["least_at"].y, v.health])
+	if west_only:
+		me._use()
+		await _wait(1.0)
+		v.queue_free()
+		return
 	_say(ok, "W5 the motorboat from the ramp's wet end east along z 9900 to the main river and north to z %.0f: %s in %.0f s, aground in %d steps, the least under its keel %.2f m at (%.0f, %.0f); and back to 25 m off the ramp's end: %s in %.0f s, aground in %d steps, the least under its keel %.2f m at (%.0f, %.0f); health %.0f" % [
 		ROUTE[-1].y, "there" if res_out["reached"] else "short (stuck at (%.0f, %.0f))" % [res_out["at"].x, res_out["at"].y], res_out["time"], res_out["aground"], res_out["least"], res_out["least_at"].x, res_out["least_at"].y,
 		"there" if res_back["reached"] else "short (stuck at (%.0f, %.0f))" % [res_back["at"].x, res_back["at"].y], res_back["time"], res_back["aground"], res_back["least"], res_back["least_at"].x, res_back["least_at"].y, v.health])
@@ -562,7 +626,7 @@ func _board(v: Node3D) -> void:
 
 
 ## Drives v through the places in turn; {reached, time, aground (steps), least (m under the keel), least_at, at}.
-func _drive(v: Node3D, places: Array, what: String) -> Dictionary:
+func _drive(v: Node3D, places: Array, what: String, stop_x := -INF) -> Dictionary:
 	var b: Dictionary = v.boat
 	var t := 0.0
 	var aground := 0
@@ -573,8 +637,16 @@ func _drive(v: Node3D, places: Array, what: String) -> Dictionary:
 	var last_pos := Vector2(v.global_position.x, v.global_position.z)
 	var still := 0.0
 	var first_aground := ""
+	var min_x := INF
 	while next < places.size() and t < 600.0:
 		var pos := Vector2(v.global_position.x, v.global_position.z)
+		min_x = minf(min_x, pos.x)
+		if pos.x <= stop_x:       # (as near the west end as asked: that is the last place reached)
+			next = places.size()
+			me.auto_drive = Vector3(-1.0, 0.0, 0.0)       # (brake: the boat comes to rest short of the shallows)
+			await _wait(3.0)
+			me.auto_drive = Vector3(0, 0, 0)
+			break
 		var target: Vector2 = places[next]
 		if pos.distance_to(target) < 30.0:
 			next += 1
@@ -583,7 +655,10 @@ func _drive(v: Node3D, places: Array, what: String) -> Dictionary:
 		var side := Vector2(v.global_basis.x.x, v.global_basis.x.z).normalized()
 		var want := (target - pos).normalized()
 		var err := atan2(want.dot(side), want.dot(fwd))
-		me.auto_drive = Vector3(1.0 if absf(err) < 0.7 else 0.45, clampf(err * 2.0, -1.0, 1.0), 0.0)
+		var thr := 1.0 if absf(err) < 0.7 else 0.45
+		if stop_x > -INF and pos.x < stop_x + 150.0:      # (slowly to the west end: it is a bank, not water to run at)
+			thr = minf(thr, 0.15)
+		me.auto_drive = Vector3(thr, clampf(err * 2.0, -1.0, 1.0), 0.0)
 		await get_tree().physics_frame
 		t += 1.0 / 60.0
 		var under := INF
@@ -605,7 +680,7 @@ func _drive(v: Node3D, places: Array, what: String) -> Dictionary:
 			last_pos = pos
 			if still >= 20.0:
 				break
-	return {"reached": next >= places.size(), "time": t, "aground": aground, "least": least, "least_at": least_at, "at": Vector2(v.global_position.x, v.global_position.z)}
+	return {"reached": next >= places.size(), "time": t, "aground": aground, "least": least, "least_at": least_at, "min_x": min_x, "at": Vector2(v.global_position.x, v.global_position.z)}
 
 
 # ---- W6: swimmers out ---------------------------------------------------------------------------------------------------
@@ -919,7 +994,7 @@ func _wait(seconds: float) -> void:
 
 func _end() -> void:
 	var args := OS.get_cmdline_user_args()
-	var want := 6 if "--oxwater-only=ground" in args else (7 if "--oxwater-only=car" in args else 10)
+	var want := 6 if "--oxwater-only=ground" in args else (7 if "--oxwater-only=car" in args or "--oxwater-only=west" in args else 11)
 	print("OXGATE_WATER_GAME: %s" % ("PASS" if failed == 0 and said >= want else "FAIL (%d failed, %d of %d verdicts)" % [failed, said, want]))
 	await _wait(0.3)
 	get_tree().quit(1 if failed > 0 or said < want else 0)
