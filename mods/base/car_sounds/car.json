@@ -1,5 +1,6 @@
 {
   "name": "Car",
+  "default": true,
   "engine": "sounds/engine.wav",
   "engine_rpm": 3000,
   "idle_rpm": 850,

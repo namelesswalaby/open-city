@@ -82439,6 +82439,25 @@ In the checks, and whether each is stricter or looser:
 
 **Backlog**: unchanged.
 
+## Iteration 920 (2026-12-23 10:24): The default car sound set is car.json's by its word, not the first file by name: the three car-sound lines of TWOCOPY pass, TWOCOPY is still red on 5 lines
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.854
+
+**What changed.** `core/car_sound.gd` took the first sound set read as the fallback for every vehicle with no `"sounds"` line. Sets are read in file-name order, so since `boat.json` (Iteration 220) and then `armored_truck.json` the fallback was not the car's. A set's file may now say `"default": true` (`mods/base/car_sounds/car.json` does; a later mod's wins); with none, the first set read, as before. `--car-sound-break=default` puts the old rule back and is `twocopy`'s made fault (`tools/sweep.json`).
+
+**This changes what a player hears.** Cars with no sound set of their own (and the light aircraft) stop sounding like the boat or the armoured truck and sound like the car. Nothing else about the sound sets changes.
+
+**Verified.** `twocopy` (`tools/test.ps1`, host and guest), on plain main (`bae2bc02a`): `RESULT: FAIL`, 8 `CHECK FAIL` lines: aircraft (it names `the car set is still first: base:armored_truck`), car sounds, a driven car is heard, a hurt player told of the side, someone seen at the wheel, every gun a model, a crash strips the nose, and the return at the start with full health.
+- On this commit: `RESULT: FAIL`, 5 `CHECK FAIL` lines. The three car-sound lines (aircraft, car sounds, driven car heard) pass.
+- With the made fault `-HostArgs --car-sound-break=default` on this commit: `RESULT: FAIL` with all 8 lines again, the three car-sound lines among them.
+- Load check: `LOAD fixed=311 roaming=77`, no errors, exit 0.
+
+**Not verified.** TWOCOPY is still red on 5 lines, none of them touched here: the driver's model is 472 triangles against 300, the biggest gun 1004 against 200 (and a rivet gun missing), the bus driver shows -1, and a hurt player is told of a source 43 m off (42.9 m in this run; 57.4 m on main). The crash's nose and the full-health return fail as well. The log lines the check prints are cut short, so the driver's -1 and the rivet gun were not read again in this run.
+
+**Backlog**: TWOCOPY's five lines stay red and want their own items; Iteration 281's backlog entry for the car sounds is done.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
