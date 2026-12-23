@@ -19,7 +19,7 @@
         down in 200 m less: 13 in 100), bare (the bridge left in Main's plain look), nogate (the lift's opening in
         the bridge's railing left open over the drop)
       and on line B, south of JOIN: steepb (its banks given a 60 m face), noshelf (the inside of the big bend as steep as
-        its outside), even (one width all the way, each bank the other's copy), short (the water stopped 180 m early);
+        its outside), notch (the shore left stepped back at the park's south end), even (one width all the way, each bank the other's copy), short (the water stopped 180 m early);
         and in a copy of the map: ruled (the straight strip of Windows 724 put back), drown (a corner of the flats'
         squares and Water Street set at the bed), noground (the lowered corners not filled back beside the banks),
         reef (the bed's own cut gone)
@@ -122,6 +122,10 @@ SHELF_FACE = 150.0                              # the slope from the shelf up to
 SHELF = [(8440.0, -80.0), (8500.0, 0.0), (8600.0, 52.0), (8700.0, 76.0), (8800.0, 84.0), (8900.0, 80.0), (9000.0, 92.0), (9100.0, 86.0), (9200.0, 56.0), (9300.0, 2.0), (9380.0, -62.0), (9450.0, -125.0)]
 POINT_FACE = 100.0                              # the west one: its top has to stay east of Bottom Road's closed end
 POINT = [(9320.0, -100.0), (9390.0, -48.0), (9460.0, -4.0), (9550.0, 2.0), (9640.0, 12.0), (9740.0, 20.0), (9830.0, 12.0), (9900.0, 4.0), (9980.0, -8.0), (10070.0, -30.0)]
+# The park's flat ground ends at z 8320 and the straight part's cut ran on behind it, so the shore stepped back 50 m there. CORNER is ground filled up to the park's
+# level behind one shoreline, from the park's own shore to line B's east edge: over CORNER_FACE to the bed, and gone where line B's bank stands by itself.
+CORNER, CORNER_FACE = "oxgate_gorge_corner", 16.0
+CORNER_Z, CORNER_BOX = (8296.0, 8320.0, 8380.0, 8490.0), (-8262.0, -8138.0, 8295.0, 8491.0)
 BED_FACE, BED_IN = 36.0, 5.0                    # the bed's own cut, all under water: this far inside the water's edges, to its depth over this. Off a gentle bank the river's cut is not deep enough by itself
 BOTTOM, BOTTOM_WEST = "row_6_1", "row_6_1_west" # Bottom Road crosses the gorge on the line z 9550 (a corner row of the squares): it is cut there, with no bridge until a later job. Its east part keeps the name
 BOTTOM_Z = 9550.0
@@ -145,7 +149,7 @@ OWN_WAYS = [WAY, "col_-5_1", "farm_town_link"]  # the roads that meet at the bri
 SPURS = [] if BREAK == "mirror" else [(7650.0, 95.0, -8380.0, 22.0), (7965.0, 105.0, -8390.0, 28.0), (8228.0, 140.0, -8332.0, 7.0)]
 EAST_CORNER, WEST_CORNER = (-80, 80), (-84, 80)  # the bridge's two ends, as corners of the squares: the west one is raised to the east one's height, and the deck is level
 LOOK = {"name": "main_street" if BREAK == "bare" else "main_street_bridge", "within": [-8250.0, MAIN, 212.0]}    # the bridge wears Main's look: kerbs and a walk each side (mods/base/ways/ways_look.json)
-TOOL_FAULTS = ("park", "wet", "steep", "mirror", "deck", "dry", "stair", "roadsteep", "bare", "nogate", "pier", "overrun", "short", "steepb", "noshelf", "even")
+TOOL_FAULTS = ("park", "wet", "steep", "mirror", "deck", "dry", "stair", "roadsteep", "bare", "nogate", "pier", "overrun", "short", "steepb", "noshelf", "even", "notch")
 MAP_FAULTS = ("prior", "nocut", "noy", "sag", "nostair", "noroad", "nojoin", "nobench", "nolook", "nowest", "noout", "twolane", "whole", "open", "ruled", "drown", "noground", "reef")
 WALK = 29.43                                    # the bridge's walks, as the game stands a person on them (the road's 29.20 + 0.08 + the 0.15 kerb)
 STAIR_CELL = (-81, 80)                          # the square the stair's block is on: the bank south of the bridge's east end
@@ -392,6 +396,26 @@ def bed_b():
             "levels": [{"how": "cut", "y": BED, "line": line}], "ramps": []}
 
 
+def corner_b():
+    """The ground between the park's south end and line B's east bank."""
+    z0, z1, z2, z3 = CORNER_Z
+    east = [e for e, _, _ in edges_b()]
+
+    def edge(z):
+        """The water's edge the park's shore and line B's bank make together."""
+        park = shore(z) - 0.29 * SLOPE           # (where the park's own slope meets the water)
+        if z <= z1:
+            return park
+        t = E.smoothstep(z1, z2, z)
+        a = next((k for k in range(len(east) - 2) if east[k + 1][1] >= z), 0)
+        b = east[a][0] + (east[a + 1][0] - east[a][0]) * (z - east[a][1]) / (east[a + 1][1] - east[a][1])
+        return park + (b - park) * t
+    zs = [z0 + (z3 - z0) * k / 20.0 for k in range(21)]
+    line = [[round(edge(z) - 0.71 * CORNER_FACE, 1), round(z, 1)] for z in zs] + [[FOOT + 10.0, z3], [FOOT + 10.0, z0]]
+    return {"name": CORNER, "kind": "works", "ways": OWN_WAYS + [BOTTOM, BOTTOM_WEST, ROAD], "face": CORNER_FACE, "bare": True,
+            "levels": [{"how": "fill", "y": PARK, "line": line}], "ramps": []}
+
+
 def lower(H):
     """The gorge's corners, set in the map's heights (H: (i, j) -> metres) once the roads are laid."""
     for j in range(REACH[0], REACH[1] + 1):
@@ -510,6 +534,8 @@ def earthworks(road, land):
     out += benches(lambda p: side(p)[0] + (side(p)[1] - side(p)[0]) * (p[0] + 8650.0) / 600.0)
     out.append(river_b(land, out))
     out.append(bed_b())
+    if BREAK != "notch":
+        out.append(corner_b())
     return out
 
 
@@ -1109,13 +1135,32 @@ def check():
     ok("its bed is deep, with no reef", chan <= -3.0 and highest[0] < -0.1 and min(wide) > 100.0,
        "%.1f m deep at the least within 30 m of the middle, z %.0f to %.0f; 15 m inside the edges the highest bed is %.2f m, at (%.0f, %.0f)" % (-chan, mids[0][1], mids[-1][1], highest[0], highest[1], highest[2]))
     # 10b. the join: nothing north of it is moved by line B, and the ground runs over it without a step or a reef
-    plain = Cut(land.at, [e for e in works if e["name"] not in OF_B]).at
-    moved = max(abs(cut((x * 1.0, z)) - plain((x * 1.0, z))) for x in range(-8560, -8055, 7) for z in (8180.0, 8230.0, 8280.0, 8310.0, 8325.0, 8329.9))
+    plain = Cut(land.at, [e for e in works if e["name"] not in OF_B and e["name"] != CORNER]).at
+    quiet = Cut(land.at, [e for e in works if e["name"] != CORNER]).at          # (the corner by the park has a line of its own, below)
+    moved = max(abs(quiet((x * 1.0, z)) - plain((x * 1.0, z))) for x in range(-8560, -8055, 7) for z in (8180.0, 8230.0, 8280.0, 8310.0, 8325.0, 8329.9))
     step = max(abs(cut((x * 1.0, JOIN + 0.5)) - cut((x * 1.0, JOIN - 0.5))) for x in range(-8560, -8055, 3))
     over_join = max(cut((x * 1.0, z * 1.0)) for x in range(-8325, -8284, 10) for z in range(8240, 8461, 5))
     narrow = min(sum(cut((x * 1.0, z * 1.0)) < -1.0 for x in range(-8480, -8160, 2)) * 2 for z in range(8240, 8461, 10))
     ok("the join at z %.0f has no step and no reef" % JOIN, moved < 0.005 and step <= 0.6 and over_join <= -3.5 and narrow >= 110,
-       "nothing north of it moves (%.3f m); %.2f m of rise in the metre over it at the most; the channel %.1f m deep at the least from z 8240 to 8460, and %d m or more of it over 1 m deep" % (moved, step, -over_join, narrow))
+       "line B moves nothing north of it (%.3f m); %.2f m of rise in the metre over it at the most; the channel %.1f m deep at the least from z 8240 to 8460, and %d m or more of it over 1 m deep" % (moved, step, -over_join, narrow))
+    # 10h. the shore runs from the park's south end into line B's bank with no step back; what fills it only raises ground, and only there
+    def east_edge(z):
+        x = -8300.0
+        while cut((x, z)) < 0.0 and x < TOP:
+            x += 0.5
+        return x
+    run = [east_edge(float(z)) for z in range(8240, 8501, 5)]
+    jump = max((abs(b - a), 8240 + 5 * k) for k, (a, b) in enumerate(zip(run, run[1:])))
+    raised, sunk, out_of = 0.0, 0.0, 0.0
+    for z in range(8240, 8541, 5):
+        for x in range(-8360, -8060, 5):
+            d = cut((x * 1.0, z * 1.0)) - quiet((x * 1.0, z * 1.0))
+            raised, sunk = max(raised, d), min(sunk, d)
+            if not (CORNER_BOX[0] <= x <= CORNER_BOX[1] and CORNER_BOX[2] <= z <= CORNER_BOX[3]):
+                out_of = max(out_of, abs(d))
+    ok("the shore has no notch at the park's south end", jump[0] <= 6.0 and sunk >= -0.001 and out_of <= 0.001,
+       "from z 8240 to 8500 the east shore moves %.1f m at the most in 5 m, at z %d, x %.0f to %.0f; the fill raises the bed up to %.1f m, lowers nothing (%.2f m), and nothing outside its corner moves (%.3f m)" % (
+           jump[0], jump[1], min(run), max(run), raised, sunk, out_of))
     # 10c. every bank of line B is one a person walks out over: the ground's own fall, every 8 m of it from the water up
     steep_b = (0.0, 0.0, 0.0, 0.0)
     for z in range(8352, int(END_Z + END_DEEP) + 20, 8):

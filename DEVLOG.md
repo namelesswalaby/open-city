@@ -82531,6 +82531,36 @@ In the checks, and whether each is stricter or looser:
 
 **Backlog**: the open water west of x -3400 opens the gorge's south end. The park's notch. The dump's plan against the bank. Bottom Road's bridge, about 160 m of water at z 9550, is a later job.
 
+## Windows 728 (2026-12-23 13:35): Oxgate's gorge: the shore runs from the park into line B's bank without a notch, on the branch oxgate/gorge-line-b
+
+*Written by Claude, on the PC.*
+
+**Where this is.** On the branch `oxgate/gorge-line-b`, on top of Windows 727. The gorge here has its high banks on both sides; it is the version chosen to land (Emmett, 2026-12-23). It is not landed. The version is not moved.
+
+**What changed.**
+- `tools/make_oxgate_river.py`: one more earthwork, `oxgate_gorge_corner`. The park's flat ground ended in a straight edge at z 8320 and the water ran in 50 m behind it (the notch named in 727). The ground there is filled to the park's level, 1.0 m, behind one shoreline from the park's shore to line B's east edge, z 8296 to 8490. It only raises ground; nothing outside that corner moves.
+- `region.json` made again: only its `earthworks` differ.
+- The checks, **stricter**: one more verdict, "the shore has no notch at the park's south end", with a made fault of its own, `--break=notch`. **Changed**: "nothing north of z 8330 moves" is now asked of line B alone, since this corner lies across z 8330; the new verdict holds the corner.
+- `docs/testing_catalog.md`, `tools/sweep.json`: the new fault.
+
+**Verified**, on this branch, on the Windows PC:
+- `OXGATE_RIVER: PASS`, 21 verdicts. The east shore moves 3.0 m at the most in 5 m from z 8240 to 8500 (47 m with the notch). Width 138 to 186 m. The steepest bank of line B 27.1 degrees.
+- All 35 of its made faults FAIL.
+- `tools/check_ways.py` 5 of 56 fail and `tools/check_earth.py` 3 fail: the same lines as at b0002c6a0. `tools/check_section.py country_south_west`: `FAIL (2: R2, B1)`, the same two.
+- `PLAN_TOWN`, `PLAN_MASTER`, `PLAN_FLATS`, `PLAN_DISTRICTS`, `PLAN_EDGES`, `PLAN_SLICE`, `PLAN_ROUTES` pass; `PLAN_GROUND` fails as at b0002c6a0.
+- Load check: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0.
+- `--gorge-alone`: `GORGE: PASS`, 16 of 16 of the host's verdicts.
+- Pictures, looked at, in `docs/pictures/windows728/`: from straight above, from the town's bank at the big bend looking west, and the mended corner.
+
+**Not verified.**
+- **The guest.** G6 is unknown. It is owed to a Mac.
+- The made faults in the game were not run again on this version; they failed on 727 and on the low-west version.
+- The frame cost.
+
+**Falls short.** What 727 lists stands, but for the notch: the east shore south of z 9550 is close to straight, the far view of the south end is a neck, and the dump planned on the west side comes within about 5 m of the bank's top.
+
+**Backlog**: the open water opens the gorge's south end. The dump's plan against the bank. Bottom Road's bridge.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 03:07 when written, to the new manager chat. **The stop of 01:19 is lifted**: "listen im falling asleep again, id like you to finish the design document adn get everyone back to work if possible" (03:02). **Rule wording, two modes**: "I do not object" to "Sandbox mode is a toybox. No bull mode is as full a simulation as the game can provide." (his words of 2026-12-22 22:27: "sandbox is a sandbox mode and no bull is full simulation mechanics as the game can provide"). **The radio**: "radio stations are grouped by genre/style/mood"; "claude radio shouldnt even be on there anymore, it was supposed to be removed in favor for the remix tracks." **The sheriff**: "after the locals and before the state police". **Haddad's**: asked about "Main Street starting with Haddad's" in the order of 2026-12-22 19:39, "i dont know wht that is": Haddad's Lunch Counter is a shop an agent named, so it is not his decision and leaves the order.
