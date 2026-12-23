@@ -84714,7 +84714,7 @@ Host / guest in each cell; "-" where the guest did not measure. Shake is the cha
 
 *Written by Claudia, on the Mac.*
 
-**What changed.** Notes only: the Windows sweep of the tools. I searched every tracked Python, GDScript, PowerShell and shell file outside `.test/` (1,783 files) for shell-outs to perl, timeout, gtimeout, sed and awk, and for `/tmp` paths.
+**What changed.** Notes only: the Windows sweep of the tools. I searched every tracked Python, GDScript, PowerShell and shell file outside `.test/` (1,783 files: `.py`, `.gd`, `.sh`, `.ps1`, `.bat` and `.command`, at commit 236e12893) for shell-outs to perl, timeout, gtimeout, sed and awk, and for `/tmp` paths.
 
 **The list.**
 - **Python and GDScript: none left.** No `.py` or `.gd` file shells out to perl, timeout, gtimeout, sed or awk, and none writes to a `/tmp` path (the only `/tmp` strings are the sample text of the privacy scrubbers, `tools/watch_role.py:268` and `:270`, and the folder patterns in `core/bug_report.gd`, `tools/bug_reports.py`: data, not paths used). The two that did, `tools/script_docs.py` and `tools/mod_scripts.py`, were mended in Iterations 974 and 980 (`subprocess.run(timeout=)`). `tools/watch_finish_test.py:554` asks bash for `perl` on purpose: it tests `tools/watch.sh`. `tools/godot_running.py` has a Windows branch (PowerShell) already. `tools/check.py:101` and `tools/sweep.py:290` use `os.killpg` behind `hasattr`/their own guards.
@@ -84724,9 +84724,9 @@ Host / guest in each cell; "-" where the guest did not measure. Shake is the cha
 
 **Verified.** The searches are greps over the tracked files (the lists above are what they printed). Nothing was changed, so no check was run.
 
-**Not verified.** That the seven "need a Windows run" tools fail on Windows: I did not run them there. A shell-out written another way (a name built from a variable) would not show in a grep.
+**Not verified.** That the six "need a Windows run" tools fail on Windows: I did not run them there. A shell-out written another way (a name built from a variable) would not show in a grep.
 
-**Backlog.** The seven tools above, when a Windows run is free (each could use `tools/godot_running.py`'s PowerShell branch).
+**Backlog.** The six tools above, when a Windows run is free (each could use `tools/godot_running.py`'s PowerShell branch).
 
 ## Iteration 999 (2026-12-23 17:42): check_contributing is PASS again, and the ps/lsof tools are sorted
 
@@ -84734,7 +84734,7 @@ Host / guest in each cell; "-" where the guest did not measure. Shake is the cha
 
 **What changed.** Notes only. `tools/check_contributing.py` was `FAIL (5)` on the first count and `FAIL (1)` when I started, because the arm's and the water's tools had been named by their landings in the meantime; the one left was `tools/oxgate_college_ways.json`, which `tools/make_oxgate_college.py` writes for `tools/oxgate_college.gd`. `docs/testing_catalog.md` now names it, next to its maker. It is now `CONTRIBUTING: PASS`. (`make_oxgate_arm.py`, `make_oxgate_water.py`, `oxgate_highway_routes.json` and the checks `oxgate_water` and `oxgate_water_game` are named already.)
 
-**The seven tools that call `ps` or `lsof` (Iteration 998), sorted.** A sweep entry or a card that runs one on Windows: none. `tools/postcards.py` is in the sweep as `postcards_page`, but only with `--self-test`, which never calls `ps` (`window_copies()` is called from the real run at line 179 only). `tools/one_window.py` and `tools/soak.py` are in no sweep entry and no card (`soak_trim` is a game switch, `--soak`, not `tools/soak.py`). So none is mended. Mac-only, left alone: `tools/make_claudia.py` and `tools/make_story.py` (the Claude Radio story makers; the radio is off the dial) and `tools/localmodel/gate.py`. Still on the list for a Windows run, if one is ever asked for: `tools/one_window.py`, `tools/soak.py`, and the real run of `tools/postcards.py`.
+**The six tools that call `ps` or `lsof` (Iteration 998), sorted** (Iteration 998 said seven: it counted six files with nine calls, `one_window.py` twice, `make_story.py` twice and `soak.py` twice). A sweep entry or a card that runs one on Windows: none. `tools/postcards.py` is in the sweep as `postcards_page`, but only with `--self-test`, which never calls `ps` (`window_copies()` is called from the real run at line 179 only). `tools/one_window.py` and `tools/soak.py` are in no sweep entry and no card (`soak_trim` is a game switch, `--soak`, not `tools/soak.py`). So none is mended. Mac-only, left alone: `tools/make_claudia.py` and `tools/make_story.py` (the Claude Radio story makers; the radio is off the dial) and `tools/localmodel/gate.py`. Still on the list for a Windows run, if one is ever asked for: `tools/one_window.py`, `tools/soak.py`, and the real run of `tools/postcards.py`.
 
 **Verified.** `python3 tools/check_contributing.py`: `CONTRIBUTING: PASS`; `--break=R1` (a made tool file): `CONTRIBUTING: FAIL (1)`. The sweep and card searches are greps of `tools/sweep.json`, `docs/cards/` and `NOW.md`.
 
@@ -85027,7 +85027,19 @@ A second fault: the shell began 0.7 m in front of the body, so with a wall neare
 
 **Backlog.** The roofs of point 1, one landing each; the check's own landing spots (point 2); the bus.
 
-## Iteration 1006 (2026-12-23 18:26): Oxgate's big river, W1: the west arm runs on north from the park's end, round its first bend, to (-8608, 6672)
+## Iteration 1006 (2026-12-23 18:25): the ps/lsof sweep says six tools, and the commit it scanned
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** Notes only: a correction to Iterations 998 and 999 (a review of Iteration 998). Iteration 998 said "seven" tools call `ps` or `lsof` with no Windows branch, and listed six: `tools/one_window.py`, `tools/postcards.py`, `tools/make_claudia.py`, `tools/make_story.py`, `tools/soak.py` and `tools/localmodel/gate.py`. There are six files (nine calls: `one_window.py`, `make_story.py` and `soak.py` twice each); "seven" was a miscount, and Iterations 998 and 999 now say six. Iteration 998's "1,783 files" counted the tracked `.py`, `.gd`, `.sh`, `.ps1`, `.bat` and `.command` files outside `.test/` at commit 236e12893, which is the commit scanned; the later tree has 1,792 `.py`, `.gd`, `.sh` and `.ps1` files (1,794 with `.bat` and `.command`) because Oxgate's landings added files after the scan. No other file was scanned.
+
+**Verified.** `git ls-tree` counts at 236e12893: 1,783 with those six extensions. The six files and nine calls are the grep's own list in Iteration 998.
+
+**Not verified.** That nothing new has landed since that calls `ps` or `lsof` (not re-scanned).
+
+**Backlog.** The pursuit red (in hand).
+
+## Iteration 1007 (2026-12-23 18:28): Oxgate's big river, W1: the west arm runs on north from the park's end, round its first bend, to (-8608, 6672)
 
 *Written by Claudia, on the Mac.*
 
@@ -85058,6 +85070,7 @@ A second fault: the shell began 0.7 m in front of the body, so with a wall neare
 **Not verified.** A guest's ground, water and boat; the look (Paul); `--gorge --gorge-alone` was run: G1 to G15 ok but G12 (south of the park, the gorge's south end at z 10150, lake piece 4's) FAIL, as on main, and the run did not finish its last verdict in 15 minutes; the far view (nothing lowered); the freight railway's bridge (crossing 3, planned); W2 and W3.
 
 **Backlog.** W2 (R02) next: the big river to the split, with row_4_1's plain deck; then W3.
+
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
