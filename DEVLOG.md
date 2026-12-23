@@ -84426,6 +84426,30 @@ or slow network; hiding from it at seven; diving among towers at 55 m/s.
 **Backlog.** Pictures from the Windows PC: from the player's helicopter by day and at night, and both craft with the ship.
 Next: a guest is arrested in a car.
 
+## Iteration 989 (2026-12-23 17:15): the roof edge of Oxgate's hospital wing is solid, and so is the board on sawhorses in the lumber yard (card Q20)
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.895
+
+**What a player sees.** If you land on the edge of the hospital wing's roof, you stand on the stone lip that is drawn there. Before, the lip had nothing solid in it: you sank 24 cm to the top of the wall, or fell past it at the outer few centimetres. In the lumber yard on the highway you can stand on the board that lies on two sawhorses, and you no longer walk through it, through the barrel of offcuts, or through the two sample stacks in the office.
+
+**What changed.**
+- `art/oxgate_hospital_wing.py`: the four copings at the top of the walls are solid. The painted wing copies the plain wing's solid part, so it was built again with its script unchanged. What is drawn is the same in both, and the far version is the same file.
+- `art/oxgate_lumber_yard_painted.py`: the painted yard drew those things and borrowed its solid shape from the plain yard, which has none of them. `art/lib/oc_trade.py` can now be given boxes for what a painting adds (`more`); without it, it builds what it built before.
+
+**Verified.**
+- Shown failing first: `landsolid` on main at Iteration 939 named the wing's roof, 35 points in a line, 140 m2 as it counts them.
+- `landsolid`, whole map, on main at Iteration 967 with the roof edge mended (1364 squares, the east side and the highway's places among them): 22 places. In Oxgate's town none is left. One was new, the lumber yard's board at (-6555, 5515), and is mended here.
+- `landsolid` again with both mended, on main with the gorge in it (1369 squares): 29 places, neither of these two among them. 8 are new and came with the gorge's bridge (`oxgate_gorge_bridge`); they are reported, not mended here. The other 21 are in The Branches, as before.
+- The three models' scripts gave today's files byte for byte before the change. `tools/oxgate_painted.py` finds that both painted models still fit the plain ones.
+- Load check on the merged result: `LOAD fixed=311 roaming=77`, no errors, exit 0.
+- The makers that place the painted pools (`make_oxgate_downtown.py`, `make_oxgate_quad.py`, `make_oxgate_east.py`) were run again after Iteration 967: all PASS, no file changes, and all 42 blocks keep the painted pool.
+
+**Not verified.** Windows, a window, and a guest. The check asks with rays; nobody has stood a player on the roof's lip or the board.
+
+**Backlog.** The gorge bridge's 8 places. Card Q20: `lanes` once more on this map.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
