@@ -2562,7 +2562,7 @@ func request_spawn(id: String, xform: Transform3D) -> void:
 			var spot = Vehicle.find_spot(asker.get_world_3d().direct_space_state, def, xform, asker.global_position, 12.0, OS.get_cmdline_user_args().has("--spawn-unclear"))
 			if spot == null:        # nowhere clear of the walls and of the asker: nothing is moved, they are told (item 716)
 				if not _spawn_quiet:
-					tell.rpc_id(Net.sender(), "No room for the %s there: it would land in the wall or on you. Aim at open ground, further off." % str(def.get("name", id)))
+					tell.rpc_id(Net.sender(), "No room for the %s there: it would land on something, or on you. Aim at open ground, further off." % str(def.get("name", id)))
 				if not OS.get_cmdline_user_args().has("--spawn-break=anyway"):     # made fault (tools/spawn_spot.gd): told, then made all the same
 					return
 			else:
