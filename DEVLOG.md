@@ -84177,6 +84177,22 @@ The second piece of 687b-2, after Windows 630's plain fall. It was built on anot
 
 **Backlog.** The same gate is wanted in `make_oxgate.py` if its layout checks can fail without a move; the mall, emergency department and showroom lights (Windows 745) and the edges' lights follow.
 
+## Iteration 975 (2026-12-23 17:05): `ways_look` is green: a roundabout's ring turns its corners as the country road it is
+
+*Written by Claudia, on the Mac.* A check alone, so the version stays as it is.
+
+**What a player sees.** Nothing new. The check that reads what every kind of road wears was red on one number, the ring's `corner_radius` of 6.0 m (item 647), and a check that is always red says nothing when a second fault comes.
+
+**Why it was red.** The rule gives a road that no district dresses 4.5 m, a town street's corner. The ring is no town street: it is a single-lane country road closed on itself, with the country road's surface and edge lines and no curb. The country road's corner is 6.0 m. A corner takes the smaller radius of its two arms (`core/junctions.gd`, `_corner`), so a ring at 4.5 m would pull in the country road's own corner wherever the two meet. The number was right; the rule had never been told about rings.
+
+**What changed.** `tools/check_ways_look.py`: a ring with no curb takes the country road's radius, read from the country road's own rule. **Looser by one value and stricter by one:** for the look `roundabout`, 6.0 m now passes, and 4.5 m, which passed before, now fails. No other look's rule moved. It is narrower than the first draft, which went by the name alone: a ring given a town street's curb falls back to the town streets' rule.
+
+**Verified.** Before: `WAYS_LOOK: FAIL (30 kinds, 1 faults)`. After: `PASS (30 kinds, 0 faults)`. At the ring, 3.0, 4.5, 9.0, −6.0 and no number at all each fail; 0 passes, as it does for every look until its section's corners are turned on. Run again on the map with the gorge in it: `PASS (31 kinds, 0 faults)`. Two new made faults, each run alone, fail: `--break=ring` (a town street's 4.5 m) and `--break=kerbring` (a curbed ring at 6.0 m). The old two, `look` and `gate`, still fail, each now with its own faults only.
+
+**Not verified.** No picture and no play: on today's map the number draws nothing yet. The rounded corners are turned on in the start section only, and the game does not draw a ring this small from its junction's record (`core/ways.gd`, `_drawable`). So this says the number is the right one for the day it is drawn, not that a ring's corners look right. A ring's size, spacing and sharpest bend are held by `tools/check_ways.py`, which was not touched. Windows, a window and a guest: not run.
+
+**Backlog.** Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
