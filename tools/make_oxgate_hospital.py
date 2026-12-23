@@ -27,6 +27,7 @@ sys.path.insert(0, HERE)
 import oxgate_painted                                       # noqa: E402  (the painted buildings: every scene goes through it)
 sys.dont_write_bytecode = True
 import plan_oxgate_crossroads as C                          # noqa: E402  (the drawing)
+import night_glass_tscn                                     # noqa: E402  (a building's glass lit at night)
 
 OUT = os.path.join(HERE, "..", "mods", "base", "blocks")
 BREAK = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--break=")), "")
@@ -110,6 +111,13 @@ SUPER = {
 # models it"): its ring road, its two drives in (from the highway's signal along Mall Drive, z 8250, and from Court
 # Street, x -6150), its car parks, and the town's water tower in the south one. The mall itself is not modelled yet
 # (staging/gemini/PACK.md has its brief): its footprint is a bare concrete slab until it is.
+# A building whose model has glass (the role NIGHT_ROLE) gets core/blocks/night_glass.gd inside it, so its panes light
+# at night; a painted model that replaces it drops the node (tools/oxgate_painted.py, swap). Before this the mall, the
+# emergency department and Motors on Main's showroom, the three models here left unpainted, stood black at night while
+# every painted building round them lit. NIGHT_SHARE: the share of panes lit, where it is not 0.45 (a hospital's
+# emergency department and a mall's halls are lit all night; a showroom keeps its lights on to sell cars).
+NIGHT_ROLE = "glass"
+NIGHT_SHARE = {"oxgate_emergency": 0.85, "oxgate_mall": 0.6, "kit_large_showroom": 0.8}
 MALL_X0, MALL_Z0, MALL_X1, MALL_Z1 = -6280.0, 8190.0, -6040.0, 8300.0
 SLAB, PAVE_C = "Color(0.62, 0.61, 0.58, 1)", "Color(0.553, 0.553, 0.533, 1)"
 RING, DRIVE_W = 7.3, 14.0
@@ -395,6 +403,15 @@ def scatter(sb, i, j):
     return out
 
 
+def glass_of(g):
+    """The colour of model g's glass as the game's scene writes it (sRGB; the .glb holds it linear)."""
+    raw = open(os.path.join(HERE, "..", "mods", "base", "models", g + ".glb"), "rb").read()
+    doc = json.loads(raw[20:20 + int.from_bytes(raw[12:16], "little")])
+    c = next(m for m in doc["materials"] if m.get("name") == NIGHT_ROLE)["pbrMetallicRoughness"]["baseColorFactor"]
+    srgb = lambda v: 12.92 * v if v <= 0.0031308 else 1.055 * v ** (1 / 2.4) - 0.055
+    return "Color(%s, %s, %s, 1)" % tuple(round(srgb(v), 3) for v in c[:3])
+
+
 def write_square(sb, i, j, builds, paint, lines, cars):
     nm = name_of(sb, i, j)
     TITLE = SUPER[sb]["title"]
@@ -413,6 +430,9 @@ def write_square(sb, i, j, builds, paint, lines, cars):
            '[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]',
            '[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]',
            '[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]']
+    lit = [b for b in here_b if NIGHT_ROLE in oxgate_painted.model(b[1][0])["roles"]]
+    if lit:                                                 # (a model with glass lights it at night: NightGlass below)
+        out += [night_glass_tscn.EXT]
     out += ['[ext_resource type="PackedScene" path="res://mods/base/models/%s.glb" id="%s"]' % (m_, m_) for m_ in sorted(set(b[1][0] for b in here_b) | set(m_[0] for m_ in here_m))]
     out += ['', '[node name="%s" type="Node3D"]' % nm, 'script = ExtResource("block")', 'title = "%s"' % TITLE,
             'ground_color = Color(0.36, 0.42, 0.27, 1)', 'more = ' + json.dumps(dict({"roads": False, "paint_reach": 50}, **({"scatter": scatter(sb, i, j)} if scatter(sb, i, j) else {}))),
@@ -448,6 +468,10 @@ def write_square(sb, i, j, builds, paint, lines, cars):
         out += ['[node name="%s" parent="Buildings" instance=ExtResource("%s")]' % (lab, model[0]),
                 'transform = ' + FACE[face] % (round(x - mx, 2), 0, round(z - mz, 2)),
                 'metadata/pad = false', 'metadata/height = %s' % model[1], 'metadata/walk_in = true', '']
+        if (lab, model, x, z, r, face) in lit:              # (by day the glass keeps its own colour, the model's)
+            out += ['[node name="NightGlass" type="Node3D" parent="Buildings/%s"]' % lab, 'script = ExtResource("night_glass")',
+                    'target = NodePath("..")', 'share = %s' % NIGHT_SHARE.get(model[0], 0.45), 'glass = %s' % glass_of(model[0]),
+                    'by_world = true', '']
     if here_m:                                              # (pad false: paint on the ground, not a building; no collider)
         out += ['[node name="Bays" type="Node3D" parent="."]', '']
     for n, (model, x, z, side) in enumerate(here_m):         # (a single row on a south kerb is turned to face north)
