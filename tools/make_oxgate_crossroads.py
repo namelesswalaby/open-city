@@ -597,19 +597,25 @@ def check():
 
 def glass_lit():
     """Every building of the strip's written scenes with glass, not of a DARK kind, lights a window at night: a painted
-    model by its window list in mods/base/painted.json ("lit"), a plain one by a NightGlass on a part it has."""
-    lit = json.load(open(PAINTED, encoding="utf-8"))["models"]
+    model by its window list in mods/base/painted.json ("lit"; whether it has glass is its kit's, oxgate_painted.kit_of,
+    as a painting's own record has none), a plain one by a NightGlass on a part it has. --break=dark reads every window
+    list as empty: must FAIL."""
+    lit = json.load(open(PAINTED, encoding="utf-8"))["models"] if "--break=dark" not in sys.argv else {}
     dark = []
     for row, side in ORDER[:BUILT]:
         nm = block_name(row, side)
         text = open(os.path.join(OUT, nm + ".tscn"), encoding="utf-8").read()
         for path, g, _, _ in oxgate_painted.buildings(text):
-            if not path.startswith("Buildings/") or lit.get(g, {}).get("lit", {}).get("windows") or not lights(g):
+            if not path.startswith("Buildings/") or not lights(oxgate_painted.kit_of(g)):
+                continue
+            if g != oxgate_painted.kit_of(g):                   # painted: its own window list lights it
+                if not lit.get(g, {}).get("lit", {}).get("windows"):
+                    dark.append("%s %s (%s, no window list)" % (nm, path, g))
                 continue
             mine = [q for q in re.split(r"\n(?=\[)", text) if 'parent="%s"' % path in q and 'ExtResource("night_glass")' in q]
             if not any((re.search(r'^role = "([^"]+)"', q, re.M) or [None, "glass"])[1] in roles(g) for q in mine):
                 dark.append("%s %s (%s)" % (nm, path, g))
-    print("  buildings with glass and no window lit at night: %s" % (", ".join(dark) or "none"))
+    print("  buildings with glass and no window lit at night: %s" % (", ".join(dark[:8]) + (" and %d more" % (len(dark) - 8) if len(dark) > 8 else "") or "none"))
     return not dark
 
 
