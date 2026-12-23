@@ -99,6 +99,8 @@ KINDS = {
                    "branches_lift.wav"],
     "one-shot: place": ["branches_cup.wav", "branches_service.wav", "branches_birds.wav",
                         "branches_neighbours.wav", "branches_slide.wav"],
+    "one-shot: arcade": ["coin.wav", "crash.wav", "move.wav", "pass.wav"],
+    "one-shot: guitar": ["n1.wav", "n2.wav", "n3.wav", "n4.wav", "n5.wav", "n6.wav", "n7.wav", "n8.wav"],
     "one-shot: hit": ["bat.wav", "knife.wav", "punch.wav", "power_fist.wav", "crash_1.wav",
                       "crash_2.wav", "crash_3.wav", "glass.wav", "land.wav", "splash.wav",
                       "skateboard_land.ogg", "hurt.wav"],
