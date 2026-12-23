@@ -396,6 +396,34 @@ def scatter(sb, i, j):
     return out
 
 
+# The ring of street lamps the game stands round every square with a pavement (core/square.gd, lamp_spots: eight posts,
+# POST_RING metres out from its middle along each side and at each corner). Inside a superblock a big building reaches over
+# its square's edge, and a post there would stand inside it (Iteration 1002's guest, on foot in the hospital, walked into
+# one): a block leaves such posts out ("lamps_out").
+POST_RING = CELL / 2 - 7.0 - 0.4                                # (core/square.gd: half a square, less ROAD_HALF and 0.4)
+POSTS = {"n": (0, -1), "e": (1, 0), "s": (0, 1), "w": (-1, 0), "ne": (1, -1), "se": (1, 1), "sw": (-1, 1), "nw": (-1, -1)}
+POST_CLEAR = 0.5                                            # m kept between a post and a building's wall
+
+
+def posts_inside(i, j, builds):
+    """The ring posts of square (i, j) that would stand inside one of `builds`' rectangles, or within POST_CLEAR of it."""
+    at = lambda d: (i * CELL + d[0] * POST_RING, j * CELL + d[1] * POST_RING)
+    return [n for n, d in POSTS.items() if any(r[0] - POST_CLEAR < at(d)[0] < r[2] + POST_CLEAR and r[1] - POST_CLEAR < at(d)[1] < r[3] + POST_CLEAR
+                                                for r in (b[4] for b in builds))]
+
+
+def posts_in(i, j, builds):
+    """The posts a square's scene leaves out ("lamps_out"). --break=lamps leaves none out: the check must FAIL."""
+    return [] if BREAK == "lamps" else posts_inside(i, j, builds)
+
+
+def lamps_inside(text, i, j, builds):
+    """The ring posts a written scene still stands inside a building: those inside less its "lamps_out"."""
+    m = re.search(r"^more = (.*)$", text, re.M)
+    out = json.loads(m.group(1)).get("lamps_out", []) if m else []
+    return [n for n in posts_inside(i, j, builds) if n not in out]
+
+
 def write_square(sb, i, j, builds, paint, lines, cars):
     nm = name_of(sb, i, j)
     TITLE = SUPER[sb]["title"]
@@ -418,7 +446,7 @@ def write_square(sb, i, j, builds, paint, lines, cars):
     if any(glassy(b[1][0]) for b in here_b):
         out += [night_glass_tscn.EXT]
     out += ['', '[node name="%s" type="Node3D"]' % nm, 'script = ExtResource("block")', 'title = "%s"' % TITLE,
-            'ground_color = Color(0.36, 0.42, 0.27, 1)', 'more = ' + json.dumps(dict({"roads": False, "paint_reach": 50}, **({"scatter": scatter(sb, i, j)} if scatter(sb, i, j) else {}))),
+            'ground_color = Color(0.36, 0.42, 0.27, 1)', 'more = ' + json.dumps(dict({"roads": False, "paint_reach": 50}, **({"lamps_out": posts_in(i, j, builds)} if posts_in(i, j, builds) else {}), **({"scatter": scatter(sb, i, j)} if scatter(sb, i, j) else {}))),
             'metadata/_about = "A square of %s, a superblock of Oxgate\'s medical quarter (docs/towns/oxgate.md, detail drawing 6): no streets of its own '
             'inside the superblock, the map\'s round it. Written by tools/make_oxgate_hospital.py: do not edit by hand."' % TITLE, '',
             '[node name="Paint" type="Node3D" parent="."]', '']
@@ -622,6 +650,10 @@ def check():
         counts = [write_square(sb, i, j, builds, paint, lines, cars) for j in S["rows"] for i in S["cols"]]
         heavy = [c[0] for c in counts if c[2] > 40]
         unlit = [d for c in counts for d in dark(c[0])]
+        posted = ["%s %s" % (nm_, ", ".join(q)) for j in S["rows"] for i in S["cols"] for nm_ in [name_of(sb, i, j)]
+                  for q in [lamps_inside(next(t for n, _, t in STAGED if n == nm_), i, j, builds)] if q]
+        good = good and not posted
+        print("  %s: street lamps standing in a building: %s" % (S["title"], "; ".join(posted) or "none"))
         good = good and not heavy and not unlit
         print("  %s: buildings with glass and no window lit at night: %s" % (S["title"], ", ".join(unlit) or "none"))
         print("  %s: %d buildings in %d squares, outside %s, overlapping %s, on a drive or a car park %s; %d cars"
