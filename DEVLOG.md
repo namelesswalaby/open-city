@@ -84728,6 +84728,20 @@ Host / guest in each cell; "-" where the guest did not measure. Shake is the cha
 
 **Backlog.** The seven tools above, when a Windows run is free (each could use `tools/godot_running.py`'s PowerShell branch).
 
+## Iteration 999 (2026-12-23 17:42): check_contributing is PASS again, and the ps/lsof tools are sorted
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** Notes only. `tools/check_contributing.py` was `FAIL (5)` on the first count and `FAIL (1)` when I started, because the arm's and the water's tools had been named by their landings in the meantime; the one left was `tools/oxgate_college_ways.json`, which `tools/make_oxgate_college.py` writes for `tools/oxgate_college.gd`. `docs/testing_catalog.md` now names it, next to its maker. It is now `CONTRIBUTING: PASS`. (`make_oxgate_arm.py`, `make_oxgate_water.py`, `oxgate_highway_routes.json` and the checks `oxgate_water` and `oxgate_water_game` are named already.)
+
+**The seven tools that call `ps` or `lsof` (Iteration 998), sorted.** A sweep entry or a card that runs one on Windows: none. `tools/postcards.py` is in the sweep as `postcards_page`, but only with `--self-test`, which never calls `ps` (`window_copies()` is called from the real run at line 179 only). `tools/one_window.py` and `tools/soak.py` are in no sweep entry and no card (`soak_trim` is a game switch, `--soak`, not `tools/soak.py`). So none is mended. Mac-only, left alone: `tools/make_claudia.py` and `tools/make_story.py` (the Claude Radio story makers; the radio is off the dial) and `tools/localmodel/gate.py`. Still on the list for a Windows run, if one is ever asked for: `tools/one_window.py`, `tools/soak.py`, and the real run of `tools/postcards.py`.
+
+**Verified.** `python3 tools/check_contributing.py`: `CONTRIBUTING: PASS`; `--break=R1` (a made tool file): `CONTRIBUTING: FAIL (1)`. The sweep and card searches are greps of `tools/sweep.json`, `docs/cards/` and `NOW.md`.
+
+**Not verified.** Windows.
+
+**Backlog.** The guest's arrest in a car (a play fault); the pursuit red.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
