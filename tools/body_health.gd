@@ -120,9 +120,87 @@ func run(m: Node, mode: String = "") -> void:
 	await _wait(1.5)
 	_say(is_instance_valid(hurt) and not hurt.dead and not hurt.downed and hurt.helped == 1 and knelt,
 		"the friend knelt (%s) and helped them up after %.1f s: alive %s, health %.0f, helped %d" % [knelt, t, is_instance_valid(hurt) and not hurt.dead, hurt.health if is_instance_valid(hurt) else 0.0, hurt.helped if is_instance_valid(hurt) else 0])
+	await _clear([hurt, friend, alone])
+	await _opened_wound()
+	await _rescue_controls()
 	print("BODYHEALTH: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
 	await _wait(0.5)
 	main.quit_quietly()
+
+
+func _opened_wound() -> void:
+	var aided: Node3D = await _someone(Vector3(-12, 0, 0), {"nerve": 0.5, "temper": 0.5})
+	var alone: Node3D = await _someone(Vector3(12, 0, 0), {"nerve": 0.35, "temper": 0.5})
+	for victim in [aided, alone]:
+		_open_hip(victim)
+		_say(victim.downed and not victim.dead and victim.figure.opened.has("hips") and victim.bleed > 0.0 and victim.lost == "",
+			"an open hip wound downs a person with limbs intact: health %.2f, pain %.2f, body bleed %.2f, NPC bleed %.2f, cut %.2f" %
+			[victim.health, victim.body["pain"], victim.body["bleed"], victim.bleed, victim.cut_left])
+	var helped: bool = aided.help_up(me)
+	var after_help: float = aided.health
+	_say(helped and not aided.help_up(me), "the first aid succeeds and repeated aid on the standing person does nothing")
+	await _wait(5.0)
+	_say(is_instance_valid(aided) and not aided.dead and is_equal_approx(aided.health, after_help),
+		"the aided open wound no longer drains after 5 s: %.2f health at aid, %.2f now, NPC bleed %.2f" %
+		[after_help, aided.health if is_instance_valid(aided) else 0.0, aided.bleed if is_instance_valid(aided) else -1.0])
+	_say(is_instance_valid(alone) and alone.dead, "the same wound still kills without aid")
+	if is_instance_valid(aided) and not aided.dead:
+		main.combat.damage(aided, 5.0, 0, {"weapon": "base:knife", "bleeds": {"rate": 2.0, "time": 8.0}})
+		var before: float = aided.health
+		await _wait(0.5)
+		_say(aided.cut_left > 0.0 and aided.health < before,
+			"a second injury after aid still bleeds: %.2f to %.2f health" % [before, aided.health])
+	await _clear([aided, alone])
+
+
+func _open_hip(victim: Node3D) -> void:
+	var at: Vector3 = victim.figure.parts["hips"].global_position
+	main.combat.damage(victim, 72.0, 0, {"weapon": "base:shotgun", "at": at,
+		"dir": Vector3.FORWARD, "opens": true, "blow": {}})
+
+
+func _rescue_controls() -> void:
+	var limb: Node3D = await _someone(Vector3(-12, 0, 0), {"nerve": 0.35, "temper": 0.5})
+	_shoot(limb, "forearm_r", 34.0)
+	var limb_rate: float = limb.bleed
+	_open_hip(limb)
+	var mixed_rate: float = limb.bleed
+	var treated: bool = limb.help_up(me)
+	var after_aid: float = limb.health
+	Rules.set_value("base:bleeding", 0.0)
+	await _wait(0.5)
+	_say(treated and limb.lost.contains("forearm_r") and mixed_rate > limb_rate and limb_rate > 0.0
+		and is_equal_approx(limb.bleed, limb_rate) and is_equal_approx(limb.health, after_aid),
+		"mixed injury: %.2f open plus limb bleed, %.2f after aid, no health lost with the rule off (%.2f HP)" %
+		[mixed_rate, limb.bleed, limb.health])
+	Rules.set_value("base:bleeding", 1.0)
+	await _wait(0.5)
+	_say(limb.health < after_aid, "with the rule on, the remaining severed part drains health (%.2f to %.2f)" % [after_aid, limb.health])
+	await _clear([limb])
+	for kind in ["blunt", "cut"]:
+		var traits := {"nerve": 0.3, "temper": 0.2}
+		var helped: Node3D = await _someone(Vector3(-12, 0, 0), traits)
+		var alone: Node3D = await _someone(Vector3(12, 0, 0), traits)
+		var info := {"floors": true}
+		if kind == "cut":
+			info["weapon"] = "base:knife"
+			info["bleeds"] = main.combat.weapons["base:knife"]["bleeds"]
+		for victim in [helped, alone]:
+			main.combat.damage(victim, 85.0, 0, info)
+		var both_down: bool = helped.downed and alone.downed
+		var pain: float = helped.body["pain"]
+		var cut_before: float = helped.cut_left
+		var aided: bool = helped.help_up(me)
+		var hp: float = helped.health
+		var alone_hp: float = alone.health
+		await _wait(2.5)
+		_say(both_down and aided and not helped.dead and is_equal_approx(helped.health, hp) and helped.body["pain"] < pain
+			and helped.bleed == 0.0 and helped.body["bleed"] == 0.0 and helped.cut_left == 0.0 and alone.health < alone_hp
+			and (cut_before > 0.0 and alone.cut_left > 0.0 if kind == "cut" else cut_before == 0.0),
+			"%s control after 2.5 s: aided HP %.2f to %.2f, pain %.2f to %.2f, cut time %.2f to %.2f, body bleed %.2f, figure bleed %.2f; unaided HP %.2f to %.2f, cut time %.2f" %
+			[kind, hp, helped.health, pain, helped.body["pain"], cut_before, helped.cut_left,
+				helped.body["bleed"], helped.bleed, alone_hp, alone.health, alone.cut_left])
+		await _clear([helped, alone])
 
 
 func _shoot(who: Node3D, part: String, amount: float) -> void:
@@ -193,12 +271,13 @@ func _host_of_guest() -> void:
 	me.global_position = Vector3(10, FLOOR + 1.0, 20)
 	guest.teleport.rpc_id(gid, Vector3(0, FLOOR + 1.0, 20))
 	await _wait(3.0)
-	# A person downed in the street, for the guest to see.
-	var lying: Node3D = await _someone(Vector3(-5, 0, 14), {})
-	lying.health = 1000.0
-	for i in 3:
-		_shoot(lying, "torso", 25.0)
-		await _wait(0.1)
+	# The guest sees the same injured person go down and get back up.
+	var lying: Node3D = await _someone(Vector3(-5, 0, 14), {"nerve": 0.5, "temper": 0.5})
+	Net.share("bodyhealth_aided_npc", str(lying.name))
+	_open_hip(lying)
+	await _wait(1.0)
+	var treated: bool = lying.help_up(me)
+	var aided_health: float = lying.health
 	BodyHealth.conf()
 	People.body["pain"] = (People.body["pain"] as Dictionary).duplicate()
 	People.body["pain"]["shock"] = 50.0             # (a player's line, lowered: two rounds put them down)
@@ -218,6 +297,8 @@ func _host_of_guest() -> void:
 		me.global_position = guest.global_position + Vector3(1.0, 0.3, 0.0)
 	_say(not main.combat.is_downed(gid) and main.combat.helps == 1 and not main.combat.is_dead(gid), "by the guest, the host helped them up in %.2f s (health %.0f)" % [waited, main.combat.health_of(gid)])
 	await _wait(4.0)
+	_say(treated and is_instance_valid(lying) and not lying.downed and not lying.dead and is_equal_approx(lying.health, aided_health),
+		"the host still sees the aided NPC up and alive at %.2f health" % aided_health)
 	print("BODYHEALTH: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
 	await _wait(1.0)
 	main.quit_quietly()
@@ -240,12 +321,15 @@ func _guest() -> void:
 	var refused := false
 	var crawl := 1.0
 	var saw_npc := false
+	var saw_npc_recovered := false
 	var up_after := false
 	var t := 0.0
 	while t < 90.0 and multiplayer.multiplayer_peer != null and multiplayer.multiplayer_peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED:
+		var aided_name := str(Net.shared.get("bodyhealth_aided_npc", ""))
 		for n in get_tree().get_nodes_in_group("npcs"):
-			if n.get("downed") == true:
-				saw_npc = true
+			if str(n.name) == aided_name:
+				saw_npc = saw_npc or n.downed
+				saw_npc_recovered = saw_npc and not n.downed and not n.dead
 		if main.combat.is_downed(own):
 			if me.body_mesh.position.y <= 0.36 and absf(me.body_mesh.rotation.x + PI * 0.5) < 0.05:
 				grounded = true
@@ -261,7 +345,8 @@ func _guest() -> void:
 	await _wait(0.5)
 	var upright := absf(me.body_mesh.position.y - 0.9) < 0.05 and absf(me.body_mesh.rotation.x) < 0.05
 	print("BODYHEALTH guest: down at ground level ", grounded, ", upright on recovery ", upright)
-	var ok := saw_down and refused and crawl <= 0.5 and saw_npc and up_after and grounded and upright
+	var ok := saw_down and refused and crawl <= 0.5 and saw_npc and saw_npc_recovered and up_after and grounded and upright
+	print("BODYHEALTH guest: saw the aided NPC down %s and back up alive %s" % [saw_npc, saw_npc_recovered])
 	print("BODYHEALTH guest: saw itself down %s, its trigger refused %s, its pace %.2f m/s, a downed person seen %s, helped up %s" % [saw_down, refused, crawl, saw_npc, up_after])
 	print("BODYHEALTH guest: %s" % ("PASS" if ok else "FAIL"))
 	await _wait(3.0)
