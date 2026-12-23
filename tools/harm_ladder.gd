@@ -47,21 +47,23 @@ func run(m: Node) -> void:
 		_clear()
 		cops.heat.clear()
 		await _wait(1.0)
-		me.global_position = main.ground(home) + Vector3.UP
+		me.global_position = main.ground(Vector3(home.x, 0, home.z)) + Vector3.UP      # (the ground is added to the height given: from home itself they were dropped some 7 m and hurt)
 		me.velocity = Vector3.ZERO
 		var began := _now()
+		var steps := Engine.get_physics_frames()
 		var stay := seven if level == 7 else secs
 		while _now() - began < stay:
 			cops.heat[1] = float(level_at[level - 1]) + 0.5
 			cops._last_crime[1] = cops._now()
 			health_low = minf(health_low, float(main.combat.health_of(1)))
 			await get_tree().physics_frame
+		print("HARMLADDER level %d stood for %.0f s, the game at %d%% of its full speed" % [level, _now() - began, roundi((Engine.get_physics_frames() - steps) / (_now() - began) / Engine.physics_ticks_per_second * 100.0)])
 	cops.heat.clear()
 	_clear()
 	var table: Array = rec.summary(rec.rows)
 	for s in table:
-		print("HARMLADDER level %d: %d hits, the first %.1f s in, %.1f damage a second while hit, %d deaths%s; worst %s (%d%%)" % [
-			int(s["level"]), int(s["hits"]), float(s["first"]), float(s["per_second"]), int(s["deaths"]),
+		print("HARMLADDER level %d: %d hits, the first %.1f s in, %.1f damage a second while hit, %d deaths (%d whole lives)%s; worst %s (%d%%)" % [
+			int(s["level"]), int(s["hits"]), float(s["first"]), float(s["per_second"]), int(s["deaths"]), int(s["lives"]),
 			(", %.1f s from full to dead" % float(s["to_dead"])) if float(s["to_dead"]) >= 0.0 else "",
 			str(s["worst"]), roundi(float(s["worst_share"]) * 100.0)])
 	var levels := {}
