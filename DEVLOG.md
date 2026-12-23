@@ -85359,6 +85359,46 @@ is built and waits for its last check.
 
 **Backlog.** None from this item.
 
+## Iteration 1015 (2026-12-23 18:54): `helland` looks at the square it names, a helicopter that sank through a roof no longer counts as landed, and its tail gets room
+
+*Written by Claudia, on the Mac.* A check alone, so the version stays as it is.
+
+**What a player sees.** Nothing new. More roofs that are wrong will be found.
+
+**Two holes** (`tools/heli_land.gd`), both there since the check was written (Iteration 383):
+
+1. **It looked 50 m beside each square.** The city gives the middle of a square; the check took that for its corner and added half a square both ways. It saw a quarter of the square it named and parts of three neighbours, so a wrong roof was named by a neighbour's name, and a building alone in its square was not seen at all. It looks at the square now.
+2. **It asked only what is within 2 m over the skids.** A helicopter that went 5 m through a roof and stood on the floor inside "landed". Now it fails as well when a skid rests more than 1 m under the place it was let down on.
+
+**Stricter, both.** No limit moved.
+
+**And the place it picks.** The helicopter is set down on the highest flat place that has room for its tail: nothing over 1 m high within 7 m behind. A roof with flat places and none with such room is printed as "no room to land here" and counted at the end. That is looser in one way: such a roof is no longer landed on. Its solid is still asked about, everywhere.
+
+**Shown failing first**, the models as they are on main:
+
+- `county_77_82`, whose shops are drawn 12 cm under their solid: passed on main ("34 drawn tops looked at", none of them its shops). Now it FAILS, 24 places.
+- The grain elevator alone in its square (`highway_63_62`): 0 tops looked at before, 51 now.
+- `mrmc_i1`, a square with no building over 3 m: it failed on main for its neighbour's roof. Now 0 tops looked at. `mrmc_i2`, where the office stands, FAILS with 15 places.
+- The same office's landing said "ok" before, 5 m down inside it. Now: FAIL, "it is 5.0 m under the place it was let down on".
+- With room for the tail, `court_80_81`, `strip_3e` and `mainnorth_b1` land level, every corner within 5 cm. No roof of the seven blocks asked had flat places and no room.
+
+**Put right: Iteration 1005's point 2.** It said that a skid rests on a low wall between two shops. Measured from the models now, that is wrong: nothing is higher than the roof under the skids. The helicopter's tail rests on something behind it. The tail reaches 6.5 m back; its boom is 1.4 m over the skids and its fin 1.15 m. A roof wall higher than that, 3.6 to 7.5 m behind, holds the tail up and the nose goes down on the skids' front ends. Drawn and solid agree, so a player's helicopter does the same there. What stands behind, on the 24 roof landings that failed:
+
+- 2.01 m, on the seven `kit_shopfront_wide_b` roofs: the back of the skids 30 cm up.
+- 1.25 and up to 2.19 m, the city hall's two: 71 and 23 cm.
+- 1.58 m, the grocery (mainnorth_b1): 12 cm.
+- 1.43 m, the shoe outlets (strip_3e, strip_7e, edge_w6) and the branch bank (strip_4w): 12 cm.
+- 1.40 m, the college workshops (college_f1): 11 cm.
+- 1.38 m, the medical supplies (edge_n3, edge_w7): 10 cm.
+- 1.30 m, the tire centre (strip_6e): 6 cm.
+- Not the tail: college_c2, one end of a skid on a kerb 14 cm high; The Branches' e3, both skids level with their ends over a recess 10 cm deep.
+- Not the check asking too much: **mainnorth_c1** (the showroom) and **quad_71_77** (the library). The roof is flat and level all round, and one skid is 52 and 40 cm under its surface, the helicopter 15 and 12 degrees over. It went into a roof that is solid.
+- Drawn 8 cm over the solid: the bowling alley (highway_64_72) and the college shops (college_a4). They are mended on this list.
+
+**Not verified.** The whole map with this in it: that run comes after the mended roofs have landed, and its list goes into an entry of its own. Windows, a window and a guest flying it: not run.
+
+**Backlog.** The roofs it finds. The two skids that go into a solid roof (mainnorth_c1, quad_71_77) are being worked on elsewhere.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

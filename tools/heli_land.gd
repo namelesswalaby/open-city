@@ -26,6 +26,7 @@ extends Node
 const ALL := ["ground", "slope", "roofs", "bridge", "boat", "bus"]
 const NEAR := 0.05                    # how near the skids must stand to the surface (m)
 const SINK_MOST := 8.0                # (m/s) let down with the rotor turning it sinks slower than this; a free fall from 12 m is 15 (item 439)
+const DEEP := 1.0                    # a skid this far under the place it was let down on went through it (m)
 const FLAT := 2.6                    # half the width of the flat place a landing needs (m)
 const SKIP_KINDS := ["base:park", "base:sports_ground", "base:village_green", "base:circle_green", "base:walled_field", "base:quarry_bench", "base:quarry_leap", "base:quarry_slip", "base:old_pit_track", "base:home_plot", "base:house_plot", "base:mill_falls"]
 
@@ -159,7 +160,7 @@ func _for_guest() -> void:
 			"towers roof":
 				var k = _nearest_cell("base:towers")
 				if k != null:
-					var mid: Vector3 = main.city.origin(k) + Vector3(50, 0, 50)
+					var mid: Vector3 = main.city.origin(k)
 					await _hold_over(mid)
 					top = _scan(mid, 50.0)["best"]
 			"bridge":
@@ -200,7 +201,7 @@ func _ground() -> void:
 	var k = _nearest_cell("base:park")
 	var at := Vector3.INF
 	if k != null:
-		at = await _find_open(main.city.origin(k) + Vector3(50, 0, 50), 40.0, 0.0, 2.0)
+		at = await _find_open(main.city.origin(k), 40.0, 0.0, 2.0)
 	if at == Vector3.INF:
 		at = await _find_open(main.ground(Vector3(main.city.map["spawn"][0], 0, main.city.map["spawn"][2])), 60.0, 0.0, 2.0)
 	if at == Vector3.INF:
@@ -244,11 +245,12 @@ func _roofs(only: Array, guest: bool) -> void:
 			kinds.append(kind)
 	if guest:
 		kinds = ["base:towers"] if only.is_empty() else only
+	var no_room: Array = []
 	for kind: String in kinds:
 		var k = _nearest_cell(kind)
 		if k == null:
 			continue
-		var mid: Vector3 = main.city.origin(k) + Vector3(50, 0, 50)
+		var mid: Vector3 = main.city.origin(k)
 		await _hold_over(mid)
 		if not await _square_built(k):
 			_verdict("%s roof solid" % kind.trim_prefix("base:"), false, "its square %s was not built in 60 s" % str(k))
@@ -262,10 +264,15 @@ func _roofs(only: Array, guest: bool) -> void:
 		else:
 			_verdict("%s roof solid" % kind.trim_prefix("base:"), true, "%d drawn tops looked at, every flat one has its solid" % scan["looked"])
 		var top: Vector3 = scan["best"]
+		if top == Vector3.INF and scan["tight"] > 0:
+			no_room.append(kind.trim_prefix("base:"))
+			print("HELLAND note: %s: no room to land here (%d flat places, each with something over 1 m high within 7 m behind it, where the tail goes)" % [kind, scan["tight"]])
+			continue
 		if top == Vector3.INF:
 			print("HELLAND note: %s has no flat roof 5 m across (%d drawn tops looked at)" % [kind, scan["looked"]])
 			continue
 		await _land("%s roof" % kind.trim_prefix("base:"), top, null)
+	print("HELLAND note: no room to land on %d roofs: %s" % [no_room.size(), ", ".join(no_room)])
 
 
 ## Wait until a square is built to the end (its buildings, trees and the rest: core/city.gd BUILD_PIECES).
@@ -402,6 +409,14 @@ func _land(what: String, top: Vector3, mover: Node3D) -> void:
 			break
 	await _for(3.0, -1.0)
 	var j := _judge(top, mover)
+	# (the skids are asked about what is up to 2 m over them: a helicopter 5 m down inside a building stands well on its
+	# floor. So where it was let down is asked as well; a slope takes the lower skid up to 0.5 m under that.)
+	var under := -INF
+	for c in _skid_corners():
+		under = maxf(under, top.y - craft.to_global(c).y)
+	if mover == null and under > DEEP:
+		j["ok"] = false
+		j["note"] = "it is %.1f m under the place it was let down on" % under
 	var ok: bool = j["ok"] and craft.health >= start_health - 1.0 and worst < SINK_MOST
 	_verdict(what, ok, "sank at most %.1f m/s, down in %.1f s; skids over the drawn surface %s, over the solid %s; %s; moving %.2f m/s against it; inside a solid: %s; %.1f degrees from level; health %.0f of %.0f; at %s; under it %s" % [
 			worst, took, j["drawn"], j["solid"], j["note"], j["moving"], j["inside"], j["tilt"], craft.health, start_health, str(craft.global_position.snapped(Vector3.ONE * 0.1)), _under])
@@ -543,6 +558,7 @@ func _scan(mid: Vector3, half: float) -> Dictionary:
 	var bare: Array = []
 	var best := Vector3.INF
 	var looked := 0
+	var tight := 0
 	var x := -half + 2.0
 	while x < half:
 		var z := -half + 2.0
@@ -574,10 +590,24 @@ func _scan(mid: Vector3, half: float) -> Dictionary:
 				if flat and no_solid:
 					bare.append({"at": d, "solid": "%.2f" % solid_y, "mesh": mesh_name})
 				if flat and (best == Vector3.INF or d.y > best.y):
-					best = d
+					if _tail_room(meshes, d, land):
+						best = d
+					else:
+						tight += 1
 			z += 4.0
 		x += 4.0
-	return {"bare": bare, "best": best, "looked": looked}
+	return {"bare": bare, "best": best, "looked": looked, "tight": tight}
+
+
+## Room for the tail behind a landing place: it reaches 6.5 m back, its boom 1.4 m over the skids and its fin 1.15 m.
+## On a roof wall higher than that the tail rests, and the helicopter stands nose down (18 roofs, 2026-12-23).
+func _tail_room(meshes: Array, d: Vector3, land: float) -> bool:
+	for i in range(-1, 2):
+		for j in range(36, 70):
+			var q := _drawn_down_in(meshes, Vector3(d.x + i * 0.45, land + 300.0, d.z - j * 0.1), 400.0)
+			if q != Vector3.INF and q.y > d.y + 1.0:
+				return false
+	return true
 
 
 ## The places a landing needs flat: a grid over 5.2 by 7.2 m (the skids and the body over them).
