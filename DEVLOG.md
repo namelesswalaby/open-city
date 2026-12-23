@@ -85599,6 +85599,28 @@ is built and waits for its last check.
 
 **Backlog.** Nothing new.
 
+## Iteration 1025 (2026-12-23 18:55): Beepis's head office: the roof's edge walls and machines are solid
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.924
+
+**What a player sees.** The low walls round the head office's roof hold you, and so do the machine and the roof room's cap. Before, you walked through the walls and sank 18 cm into the cap.
+
+**What changed.**
+- `art/oxgate_beepis_head_office.py`: those pieces were drawn without a solid. 912 solid triangles, before 828. Drawn: the same, 3752. It has no far version.
+
+**Verified.**
+- `helland`, before: 1 flat place with the solid 18 cm too low. After, on main_10n, its block: 278 tops looked at, every flat one has its solid; the landing is level.
+- `check_roof_solids.py`: none of 5964 places off, before 14%.
+- `helland`, whole map: before any of these roofs were mended it had 60 failing lines, 33 blocks with a roof off its solid. With all the models of this list in, before this one landed: 28, and one block, the office's canopy, which was mended after that run.
+- `landsolid`, whole map: 31 places over 1414 squares, none in a block this stands in: 21 in The Branches, 8 on the gorge bridge, the college's main hall, the glass works' batch house. Before this list: 29 (Iteration 989). The two new ones are on buildings nobody touched here.
+- Load check on the merged result, run by the script that lands this: it pushes only at `LOAD fixed=311` with 66 to 89 roaming, no error, exit 0.
+
+**Not verified.** A picture is owed by the PC. Windows, a window, a guest, and a hand on the stick.
+
+**Backlog.** Nothing new.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
