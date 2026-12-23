@@ -88250,6 +88250,25 @@ past its first line is now found when it is loaded, not when the idle bake asks.
 
 **The six go up together** (the step check, a slow disk, a junction's paint, lit windows, the update count, the dig). Every check named here ran with all six in, on the files that land. If one of them is ever taken back alone, the others' checks are owed again.
 
+## Iteration 1116 (2026-12-24 00:30): A junction's square is no longer built again because its paint was drawn
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.990
+
+A junction's paint is worked out the first time it is drawn and kept in the junction's own record, and that
+record is part of what a kept square's stamp is made from. So a stamp worked out before the drawing and one after
+were not the same, and good squares round a junction were built again. The paint is left out of the stamp: it
+follows from the rest of the record. (A real start mostly works the stamps out before anything is drawn, so few
+players' squares were hit; the checks had to work round it, and that workaround is gone.)
+
+**Checked**: `tools/ahead.gd` ST12: 276 of 1235 junctions painted, none gets another stamp; with
+`--stamp-fault=paint` (the old way) all 276 do. In the sweep as `ahead_paint`: AHEAD: PASS (2 verdicts) (run on main 825441104); the old way: AHEAD: FAIL (1 of 2): ST12 a junction's paint
+
+**Not checked**: how often it happened to a player.
+
+**The six go up together** (the step check, a slow disk, a junction's paint, lit windows, the update count, the dig). Every check named here ran with all six in, on the files that land. If one of them is ever taken back alone, the others' checks are owed again.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
