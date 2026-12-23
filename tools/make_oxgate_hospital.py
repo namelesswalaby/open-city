@@ -3,7 +3,8 @@
 9: "the hospital, at the crossroads on the east side, its emergency entrance off the cross street behind it, clear of
 the shops' queue; medical offices round it, Beepis's name on a wing"; walaby, 2026-12-15: "The hospital").
 
-    python tools/make_oxgate_hospital.py        writes mods/base/blocks/oxgate_hospital_<col><row>.tscn and checks them
+    python tools/make_oxgate_hospital.py        writes mods/base/blocks/oxgate_hospital_<col><row>.tscn and checks them; when the
+        paint (tools/oxgate_painted.py, dress) lost, moved or doubled a building, FAIL and nothing written (--break=moved must FAIL)
 
 The drawing makes the hospital one superblock, Thirteenth to Sixteenth Street and Station Street to University Avenue:
 six of the game's squares (x -63 to -61, z 77 and 78). They say "roads": false, so no street runs between them, and the
@@ -14,6 +15,7 @@ model for it, built to stand unturned on its drawing rectangle (art/oxgate_hospi
 oxgate_hospital_wing.py), and is placed in the square that holds its middle. Do not edit a scene by hand: change this
 and run it.
 """
+import collections
 import json
 import os
 import random
@@ -27,6 +29,7 @@ sys.dont_write_bytecode = True
 import plan_oxgate_crossroads as C                          # noqa: E402  (the drawing)
 
 OUT = os.path.join(HERE, "..", "mods", "base", "blocks")
+BREAK = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--break=")), "")
 CELL = 100.0
 # The mall's rows of bays, by their middle line (z): a double row is 10.8 m across and the aisle between two is 7.3 m,
 # so a row every 18.1 m. Four north of the mall where one was painted, three south where one was, each car park with an
@@ -457,9 +460,32 @@ def write_square(sb, i, j, builds, paint, lines, cars):
         out += ['[node name="Car%d" type="Node3D" parent="Vehicles"]' % (n + 1),
                 'transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, %s, 0.3, %s)' % (round(x - mx, 2), round(z - mz, 2)),
                 'script = ExtResource("spawn")', 'thing = "%s"' % kind, 'use_color = true', 'color = %s' % colour, '']
-    path = os.path.join(OUT, nm + ".tscn")
-    open(path, "w", encoding="utf-8", newline="\n").write(oxgate_painted.dress(nm, "\n".join(out)))
+    bare = "\n".join(out)
+    STAGED.append((nm, bare, oxgate_painted.dress(nm, bare)))          # written by check() once every one is staged and compared
     return nm, len(here_b), k + len(here_l), len(here_c)
+
+
+STAGED = []                                                 # (name, the scene as written here, as dressed in its paintings)
+
+
+def placed(text):
+    """Each building a scene places, as oxgate_painted.check counts them: its node, the model it is a painting of, where it stands."""
+    return collections.Counter((q[0], oxgate_painted.kit_of(q[1]), tuple(q[2])) for q in oxgate_painted.buildings(text))
+
+
+def moved():
+    """The staged scenes whose dressing lost, moved or doubled a building. --break=moved first moves one (a made fault)."""
+    if BREAK == "moved":
+        n = next(n for n, (_, _, t) in enumerate(STAGED) if oxgate_painted.buildings(t))
+        name, bare, t = STAGED[n]
+        at = oxgate_painted.buildings(t)[0][3]
+        STAGED[n] = (name, bare, t[:at] + re.sub(r"[-\d.]+\)", "0.5)", t[at:], count=1))
+    bad = []
+    for name, bare, dressed in STAGED:
+        a, b = placed(bare), placed(dressed)
+        if a != b or any(v > 1 for v in b.values()):
+            bad.append("%s: %d buildings lost or moved, %d new or doubled" % (name, sum((a - b).values()), sum((b - a).values()) + sum(v - 1 for v in b.values() if v > 1)))
+    return bad
 
 
 def cells():
@@ -568,6 +594,13 @@ def check():
         for nm, nb, np_, nc in counts:
             print("    %s: %d buildings, %d painted rectangles of 40%s, %d cars" % (nm, nb, np_, " (TOO MANY)" if np_ > 40 else "", nc))
         ok = ok and good
+    bad = moved()
+    if bad:
+        print("OXGATE_HOSPITAL: FAIL, nothing written: " + "; ".join(bad) + (" (broken on purpose: %s)" % BREAK if BREAK else ""))
+        return False
+    for name, _, dressed in STAGED:
+        open(os.path.join(OUT, name + ".tscn"), "w", encoding="utf-8", newline="\n").write(dressed)
+    print("  every building where it was written, in %d scenes" % len(STAGED))
     print("OXGATE_HOSPITAL: %s" % ("PASS" if ok else "FAIL"))
     return ok
 

@@ -84042,6 +84042,24 @@ At 150 ms the fault did not show on today's code either (two runs of eight), so 
 
 **Backlog.** The gorge's guest half, when it lands.
 
+## Windows 743 (2026-12-23 16:46): `make_oxgate_hospital.py` writes nothing when the paint moves a building (mends Windows 731 and 733)
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.889 (carried over, tools only)
+
+**What was wrong.** The same gap Windows 742 closed in `make_oxgate.py`: `tools/make_oxgate_hospital.py` dressed each of its scenes (`oxgate_painted.dress`) and wrote it at once, so a dressing that lost, moved or doubled a building was written and the run still said `OXGATE_HOSPITAL: PASS`. It writes the hospital, medical offices, clinic, Motors on Main, Main's north and south rows and the mall: 35 scenes.
+
+**What changed.** Tools only, no game change. The maker stages every scene, made and dressed, and compares each one's buildings (node, the model it is a painting of, its transform) before and after dressing, as `oxgate_painted.check` does. On any difference it prints `OXGATE_HOSPITAL: FAIL, nothing written` and exits 1 before writing a file. Otherwise it writes all 35 and says so. New made fault `--break=moved`: the first building of the first scene that has one (`oxgate_hospital_b1`) 0.5 m off where it was written.
+
+**Verified.**
+- Main's maker, with the dressing moving that building: it wrote `oxgate_hospital_b1.tscn` with the building moved, printed `OXGATE_HOSPITAL: PASS` and exited 0.
+- The new maker with the same: `OXGATE_HOSPITAL: FAIL, nothing written: oxgate_hospital_b1: 1 buildings lost or moved, 1 new or doubled`, exit 1, no file touched. `--break=moved` the same.
+- The real run: `OXGATE_HOSPITAL: PASS`, every building where it was written in 35 scenes, and all 35 byte-identical to main. Python only; no game run was needed.
+
+**Not verified.** A second reader.
+
+**Backlog.** The mall's windows dark at night (the next mend on `pc/town-walk-fixes`), then the town walk of card T01 goes on.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
