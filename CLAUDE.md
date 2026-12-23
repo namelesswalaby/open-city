@@ -229,7 +229,7 @@ He works on both machines through the day, so both write, each in its own lane:
 - Every commit carries the name `namelesswalaby` and GitHub's no-reply address, set for
   this folder only on each machine (`git config --local user.email`).
 
-## How the work runs (walaby, 2026-12-22; rewritten 17:03, the stop taken out 21:15)
+## How the work runs (walaby, 2026-12-22; rewritten 17:03, the stop taken out 21:13)
 
 The full stop of 2026-12-22 16:36 is lifted (walaby, the same day at 19:57: "yeah lift it"; and at 21:12, asked whether to say so here and that Dave hands out the jobs to 2026-12-29: "yes to both"). The words from before the stop are in git at 242f2061f, the stop's own at 53e14ea3d.
 
