@@ -1,0 +1,35 @@
+{
+  "bytes": 362660,
+  "triangles_drawn": 982,
+  "surfaces_drawn": 2,
+  "triangles_solid": 1224,
+  "vertices_drawn": 1968,
+  "images": [
+    {
+      "size": [
+        1024,
+        1024
+      ],
+      "png_bytes": 208558,
+      "video_memory_rgba8_kb": 5461,
+      "video_memory_bc1_kb": 683
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_nursing_home_painted",
+  "file": "mods/base/models/oxgate_nursing_home_painted.glb",
+  "blender": "5.3.0",
+  "notes": "The painted nursing home. One role, `painted`, in its own colours: not for a block to tint. The rooms are a part of their own, `inside`. Same solid shape as oxgate_nursing_home."
+}

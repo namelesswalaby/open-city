@@ -1,0 +1,23 @@
+{"size": [1024, 768], "pieces": [
+{"name": "front", "rect": [512, 8, 380, 266], "wrap": false, "metres": [8.0, 5.6]},
+{"name": "back", "rect": [520, 496, 300, 210], "wrap": false, "metres": [8.0, 5.6]},
+{"name": "west end", "rect": [8, 8, 250, 277], "wrap": false, "metres": [7.0, 7.75]},
+{"name": "east end", "rect": [280, 296, 220, 244], "wrap": false, "metres": [7.0, 7.75]},
+{"name": "front wall indoors", "rect": [760, 296, 240, 182], "wrap": false, "metres": [7.4, 5.6]},
+{"name": "back wall indoors", "rect": [520, 296, 220, 166], "wrap": false, "metres": [7.4, 5.6]},
+{"name": "iwest wall", "rect": [8, 304, 210, 254], "wrap": false, "metres": [6.4, 7.75]},
+{"name": "ieast wall", "rect": [280, 8, 210, 254], "wrap": false, "metres": [6.4, 7.75]},
+{"name": "roof", "rect": [240, 560, 260, 130], "wrap": false, "metres": [8.5, 4.4]},
+{"name": "under the roof", "rect": [8, 576, 100, 60], "wrap": false, "metres": [4.0, 2.4]},
+{"name": "floor indoors", "rect": [840, 632, 90, 90], "wrap": false, "metres": [2.4, 2.4]},
+{"name": "fallen roof", "rect": [840, 496, 90, 120], "wrap": false, "metres": [2.6, 3.5]},
+{"name": "chimney", "rect": [128, 576, 50, 110], "wrap": false, "metres": [1.0, 3.0]},
+{"name": "rubble", "rect": [8, 656, 40, 40], "wrap": false, "metres": [0.8, 0.8]},
+{"name": "chest", "rect": [952, 624, 54, 30], "wrap": false, "metres": [0.9, 0.5]},
+{"name": "door in the road", "rect": [952, 496, 56, 112], "wrap": false, "metres": [1.05, 2.15]},
+{"name": "plain trim", "rect": [200, 576, 14, 14], "wrap": false, "metres": [0.5, 0.5]},
+{"name": "plain soot", "rect": [200, 640, 14, 14], "wrap": false, "metres": [0.5, 0.5]},
+{"name": "plain beam", "rect": [64, 656, 14, 14], "wrap": false, "metres": [0.5, 0.5]},
+{"name": "plain leaf", "rect": [96, 656, 14, 14], "wrap": false, "metres": [0.5, 0.5]},
+{"name": "plain leaf2", "rect": [200, 608, 14, 14], "wrap": false, "metres": [0.5, 0.5]}
+]}

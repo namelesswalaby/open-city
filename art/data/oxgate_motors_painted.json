@@ -1,0 +1,35 @@
+{
+  "bytes": 133768,
+  "triangles_drawn": 540,
+  "surfaces_drawn": 2,
+  "triangles_solid": 0,
+  "vertices_drawn": 1080,
+  "images": [
+    {
+      "size": [
+        1024,
+        320
+      ],
+      "png_bytes": 84807,
+      "video_memory_rgba8_kb": 1707,
+      "video_memory_bc1_kb": 213
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_motors_painted",
+  "file": "mods/base/models/oxgate_motors_painted.glb",
+  "blender": "5.3.0",
+  "notes": "Oxgate Motors' trim for kit_showroom, painted: the fascia and split diamond, the delivery door's sign, three hanging light rails, desk things. One role, `painted`, in its own colours: not for a block to tint. The rooms are a part of their own, `inside`. No solid shape, as oxgate_motors."
+}

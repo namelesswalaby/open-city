@@ -82792,6 +82792,17 @@ Measured, for the record (headless, no frame time): drivers 276 (17 vehicle file
 - Windows: load check, `ahead_stamp` and `ahead_middle`, owed by the PC.
 - The idle bake held for ever by one long piece: next.
 
+## Windows 727 (2026-12-23 13:45): Oxgate's strip wears its painted models (version 0.1.864)
+*Written by Claude, on the PC.*
+
+**What a player sees.** The 18 strip squares on Oxgate's highway (x -6500 to -6300, z 7600 to 8500) wear their painted models: the shopping centres' fronts, signs and pylons are the painted versions, lit at night by their own light pictures.
+
+Landed on main on the manager's order (walaby, 2026-12-23 afternoon: "push everything to main so that when I test I can test like somebody outside the project who's loading up the launcher"). From `oxgate/town-assembly` 95df6a73e (the older blocks' paint, group 1; source c153f1152). It brings the painted models and art all four groups of older blocks use (448 files), `tools/make_oxgate_crossroads.py`'s `dress()` call and its sign rule (a sign lit by its own light picture needs no light node; looser in that one way, `--break=dark` still fails all 18). No road changes. The strip is 1 km or more from any planned water.
+
+**Verified.** OXGATE_STRIP PASS (18 of 18 pads; the maker re-run changes no file). OXGATE_PAINTED and PAINTED WINDOWS PASS (338 models). Drawn near by in these 18 blocks, by `tools/oxgate_painted.py`: 68,586 triangles in 445 surfaces, from 201,656 in 3,079. `plan_oxgate_town` PASS; `check_section oxgate --quick` PASS (4 owed); `check_ways` and `check_earth` only the failing lines main already had. On this merged result: the import, 0 errors; the load check `LOAD fixed=311 roaming=77` (walkers 61, cars 16), no ERROR, exit 0.
+
+**Not verified.** A car driven along the strip; walking in through a painted door; a guest; frame time in the game; a second reader. Pictures from the branch (1280x720): `.test/manager/town_assembly/ta1_strip_*.png`, not committed.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
