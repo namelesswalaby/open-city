@@ -33,6 +33,8 @@ MENDED = {
     "kit_alley_garage_2_painted": 0.02,
     "kit_alley_garage_2_painted_b": 0.02,
     "oxgate_grain_elevator_painted": 0.35,
+    "kit_dormitory_painted": 0.02,
+    "kit_dormitory_painted_b": 0.02,
 }
 
 

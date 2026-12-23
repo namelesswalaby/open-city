@@ -85466,6 +85466,28 @@ is built and waits for its last check.
 
 **Backlog.** The silos' round rims, if anyone ever stands there.
 
+## Iteration 1019 (2026-12-23 18:54): the dormitories' roof edges are solid all round
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.918
+
+**What a player sees.** The low walls round the roofs of Oxgate's two dormitories hold you now, and so do the lobby's roof and the roof boxes' tops. Before, you walked through the edge and off the roof.
+
+**What changed.**
+- `art/kit_dormitory.py`: every parapet and coping is solid, not only the two places the reading of the model named, in both colours (`kit_dormitory_painted` at the campus, `_b` at the quad). 1260 solid triangles, before 1032. Drawn: the same (584 painted, 11388 plain). The far versions are the same files, 114 triangles.
+- The painted copies had borrowed the plain model's solid. Their own copings stand a little differently over the lobby, so the solid follows the painted ones (E): otherwise an unseen wall would have crossed the lobby's roof.
+
+**Verified.**
+- `check_roof_solids.py`: 1% of 6908 places off, before 13%. What is left is a 30 cm lip of the roof's deck drawn past the wall.
+- `helland`, whole map: before any of these roofs were mended it had 60 failing lines, 33 blocks with a roof off its solid. With all the models of this list in, before this one landed: 28, and one block, the office's canopy, which was mended after that run. campus_68_78 and quad_68_77 pass both their lines.
+- `landsolid`, whole map: 31 places over 1414 squares, none in a block this stands in: 21 in The Branches, 8 on the gorge bridge, the college's main hall, the glass works' batch house. Before this list: 29 (Iteration 989). The two new ones are on buildings nobody touched here.
+- Load check on the merged result, run by the script that lands this: it pushes only at `LOAD fixed=311` with 66 to 89 roaming, no error, exit 0.
+
+**Not verified.** A picture is owed by the PC. Windows, a window, a guest, and a hand on the stick.
+
+**Backlog.** Nothing new.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
