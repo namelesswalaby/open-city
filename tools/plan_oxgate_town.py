@@ -214,11 +214,12 @@ def bridges(g):
 
 
 ARM_CLOSED = "base:oxgate_arm_closed"
-ARM_BLOCKS = {ARM_CLOSED, "base:oxgate_arm_walls_north", "base:oxgate_arm_walls_mid", "base:oxgate_arm_walls_south"}
-if BREAK == "wetblock":                     # a later block of the arm's, not one of the four, stands in its water
+ARM_BLOCKS = {ARM_CLOSED, "base:oxgate_arm_walls_north", "base:oxgate_arm_walls_mid", "base:oxgate_arm_walls_south",
+              "base:oxgate_arm_bridge_row_4_1"}
+if BREAK == "wetblock":                     # a later block of the arm's, not one of these, stands in its water
     G.MAP["cells"].append({"at": [-21, 80], "block": "base:oxgate_arm_later"})
 if BREAK == "bankroad":                     # a road nobody has closed ends 64 m from the water (or meets one that is closed there)
-    G.MAP["ways"].append({"name": "made on purpose", "kind": "road", "lanes": 2, "run": [[-2050, 6350], [-2250, 6350]]})
+    G.MAP["ways"].append({"name": "made on purpose", "kind": "road", "lanes": 2, "run": [[-2020, 6450], [-2250, 6450]]})
 
 
 def study():
@@ -231,7 +232,7 @@ def study():
     g = Ground(1.0)
     moved = {k for k, h in g.moved.items() if h < G.Ground.old(*k) - 0.01}
     # (the water's own blocks stand on its bank by design: the gorge's bridge and stair, tools/make_oxgate_river.py; the
-    # smaller arm's walls and the block that closes a road it cuts, tools/make_oxgate_arm.py: these four and no other; the
+    # smaller arm's walls and the block that closes a road it cuts, tools/make_oxgate_arm.py: these and no other; row_4_1's bridge over it, tools/make_oxgate_arm_bridges.py; the
     # daymark on its pile in the gorge's mouth, tools/make_oxgate_park.py)
     built = [(tuple(c["at"]), c["block"]) for c in G.MAP["cells"] if not c["block"].startswith("base:oxgate_gorge_") and c["block"] not in ARM_BLOCKS and c["block"] != "base:oxgate_park_daymark"]
     wet = [(at, b) for at, b in built for i, j in [at] if any((i + a, j + c) in moved for a in (0, 1) for c in (0, 1))]

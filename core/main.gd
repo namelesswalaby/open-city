@@ -474,7 +474,7 @@ func _ready() -> void:
 			Net.no_capture = true      # (as for the tools in the line below)
 		elif arg in ["--west-cut", "--west-cut-check", "--north-check"]:
 			Net.no_capture = true
-		elif arg == "--oxwater" or arg == "--oxwaterguest" or arg == "--townguest" or arg == "--oxtownguest" or arg == "--oxarm" or arg == "--gorgeguest":
+		elif arg == "--oxwater" or arg == "--oxwaterguest" or arg == "--townguest" or arg == "--oxtownguest" or arg == "--oxarm" or arg == "--oxarmguest" or arg == "--gorgeguest":
 			Net.no_capture = true
 		elif arg == "--bigriver" or arg == "--opening":
 			Net.no_capture = true
@@ -1974,6 +1974,10 @@ func _ready() -> void:
 			var oxarm_tool: Node = load("res://tools/oxgate_arm.gd").new()
 			add_child(oxarm_tool)
 			oxarm_tool.run(self)
+		elif arg == "--oxarmguest":      # check, both halves (host and a guest): the smaller arm on a guest's screen: the same ground, a boat of the guest's up it and back, a stair out, the closed roads (tools/oxgate_arm_guest.gd; with --map=base:region), then quit
+			var oxag_tool: Node = load("res://tools/oxgate_arm_guest.gd").new()
+			add_child(oxag_tool)
+			oxag_tool.run(self)
 		elif arg == "--boat":            # development tool, both halves: the motorboat floats, goes, stays off the bank, stops on a shoal, and a guest's is where the host says (tools/boat.gd)
 			var boat_tool: Node = load("res://tools/boat.gd").new()
 			add_child(boat_tool)

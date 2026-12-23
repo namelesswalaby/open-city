@@ -89935,6 +89935,53 @@ Codex's review owed after Saturday's reset.
 
 **Backlog.** Nothing new.
 
+## Iteration 1170 (2026-12-24 04:10): Oxgate's smaller arm of water runs on north, under the first of its bridges
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.1020
+
+**What a player sees.** The smaller arm goes on 1.45 km north past its first bend. A boat now runs 2.9 km from the lake to (-2439, 5693), between grass banks you can swim out over anywhere. The country road `row_4_1` crosses it on a steel bridge at (-1899, 6350), and you can drive over it while a boat goes under.
+
+**What changed** (card R05).
+
+- `tools/make_oxgate_arm.py`: the cut's far end moves from (-2013, 6731) to (-2439, 5693). The bed is 4 m under the water, the water about 50 m wide, the far end a rounded grass bank. The cut names the roads a bridge carries over it.
+- The bridge is Iteration 1061's: its block stands in square (-19, 63), and its road's look is in `ways_look.json` now. That table is part of every kept square's stamp, so every kept square is made again once. No road is closed, so nobody has to go round. The card has the road closed until a bridge is ready; it was ready first.
+- The cut is wider at its top than the bridge's model is long, and the land beside the road rolls. So past the bridge's ends the road stood up to 2.8 m over the ground, with no rail, and a car could drop off it. The ground is filled up to the road there, as far as the road is a deck, in low steps that end short of the water. The same rule fills the ground at every later bridge over the arm (Emmett's order).
+- `core/main.gd` only learns the new check's switch, `--oxarmguest`.
+
+**The checks.**
+
+- New: A10, each bridge's deck solid from bank to bank and room for a boat under it (`--oxarm-only=bridges`); A11, past every bridge's ends the solid ground beside the road is no more than 0.5 m under it, and the same in `tools/make_oxgate_arm.py` with 0.3 m (made fault `nofill`); a car over the bridge (`bridges_arm_row_4_1` in the sweep); the arm on a guest's screen (`tools/oxgate_arm_guest.gd`, `oxgate_arm_guest`).
+- `tools/make_oxgate_arm.py` and A2 let a road pass over the cut on a deck 7.5 m up or more, and nowhere else.
+- Stricter: how steep the banks are was asked every 10 m; now every 2 m square is asked as well, on the map and in the game (A9b).
+- Stricter: E10 in `tools/earth.gd` holds each named place to the edge it guards, by how far off that edge runs. Before, any line that reached the same square of 100 m counted. The new made fault `rim` takes the quarry's rim away. Two places beside the arm are named again.
+- The town's check names the bridge's block, and its fault `bankroad` has a new place, as the old one lies on an open road now. The faults `whole` and `open` need a closed road, so the sweep does not run them.
+
+**Put right.** Iteration 1082 said 34 earthworks, 3,238 squares and 8,065,701 comparisons for E10; it was 35, 3,380 and 8,796,582.
+
+**Verified.**
+
+- `oxgate_arm_game`, the whole arm: OXGATE_ARM_GAME: PASS (run f15f019f36, on main 5a02e1758). The boat goes 2,944 m up and back, never aground, with 2.48 m of water under its keel at the least. 29 of 29 swimmers get out. The bridge's deck is solid at 60 places, with 9.5 m of room under it. Every one of 80,411 squares of 2 m within 45 m of the water was asked, and the steepest is 26.3 degrees, beside the filled ground under the bridge (27.5 allowed). On and off the walls' walk at 24 of 24 places.
+- `bridges_arm_row_4_1`, a car over the bridge and six into its rails, on this main under the lock: BRIDGES: PASS (2 verdicts) (run d8a5134d9f).
+- Past the bridge's ends, 122 places at each: the road stands 0.13 m over the ground at the most in the west and 0.27 m in the east. With the fill left out (`--oxarm-only=bridges --oxarm-break=nofill`): OXGATE_ARM_GAME: FAIL (1 failed, 2 of 2 verdicts) (run fdbf2af298, made fault --oxarm-only=bridges --oxarm-break=nofill). On the map (`--break=nofill`): OXGATE_ARM: FAIL (the ground is up to the road at every bridge's end) (run 68b94d640e, made fault --break=nofill).
+- `oxgate_arm`: OXGATE_ARM: PASS (run 434f07fca4, on main 5a02e1758). `oxgate_arm_bridges`, the bridge as the map holds it: ARM_BRIDGES: PASS (run d6c0bb7a67, on main 5a02e1758). The town's plan: PLAN_TOWN: PASS (run 592e87d4e9, on main 5a02e1758).
+- `oxgate_water`, the lake's map check: OXGATE_WATER: PASS (run 40bd216a8b, on main 5cf2932cb).
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 0c135efd33).
+- `check_ways`: WAYS: FAIL (run a866d7a733, on main 5a02e1758). Red, and landed all the same: one line about two corners, on main before this change too.
+- `check_earth`: CHECK_EARTH: FAIL (216 verdicts, 43 earthworks) (run ab2288b67e, on main 5a02e1758). Red, and landed all the same: three lines about other places, on main before this change too.
+- Counted: with Iteration 1082 underneath, ten crashes at 20 m/s into the bridge's rails, at both ends of each and in the middle, were held ten times of ten; with the rails taken away the car went over ten times of ten. (The first count was six, and only two of those had touched a rail.) A guest drove their own car over and back; the host's copy of it was 0.35 m off at the most, at a stand after coming back.
+
+**Owed**, run on main straight after this landing: the lake's whole check, the guest's boat and car, E10 in the game, and the made faults (`reef`, `steep`, `nostair`, `low`, `far`, `heap`, `sums`, `rim`, the guest's `wet` and `lift`).
+
+**Not verified.** The arm on a guest's screen with this landing's files: all the runs above are the host's, but for the guest's drive that is counted there. Windows, a window, and how the bridge and the banks look. Traffic over the bridge by itself. The far country does not show the arm between its grass banks: from far off it is land until you come near. Codex's review is owed after Saturday's reset; a helper on the M2 reads it meanwhile.
+
+**Where it falls short.** The card's 430 m of land between the arm and today's river is 426.5 m, as Emmett ruled.
+
+**To picture, on the PC.** The bridge from the water at (-1930, 6440) and from the road at (-2080, 6353); the filled ground at its west end from (-1990, 6375); the bend from (-2300, 6000), 25 m up; the far end from the grass at (-2470, 5600).
+
+**Backlog.** The arm's next piece, card R06, under `col_-2_2`'s bridge.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

@@ -33,6 +33,7 @@ extends Node
 ##     --earth-break=wide    every face 20 m (E3 fails)
 ##     --earth-break=side    each tile's own edges forgotten, so that all of a tile is on its middle's side (E10 fails)
 ##     --earth-break=place   one more named place, far from every line: it is not tested, and E10 says so and fails
+##     --earth-break=rim     the quarry's rim taken out and its deeper levels left: its four named places are untested, and E10 says so and fails
 ## Ends with EARTH: PASS or EARTH: FAIL.
 
 const WaysTool := preload("res://tools/ways.gd")
@@ -52,11 +53,13 @@ const VERDICTS := 10
 const REGION := "res://mods/base/maps/region.json"
 ## Corners of the ground that had been put on the wrong side of a line: by Geometry2D.is_point_in_polygon the lake's six
 ## and the gorge's six; by Iteration 1029's own count, where a line runs through a tile's turn, the quarry's four and the
-## lake's three more. Each must have a line near it on the map as it is.
-const SPIKES := [[-6502.0, 10004.0], [-7032.0, 10042.0], [-7010.0, 10050.0], [-8260.0, 10036.0], [-6988.0, 10058.0], [-8702.0, 10060.0],
-	[-8598.0, 8818.0], [-8158.0, 9852.0], [-8246.0, 9358.0], [-8244.0, 9292.0], [-8342.0, 9832.0], [-8238.0, 9916.0],
-	[7798.0, 5306.0], [7802.0, 5306.0], [7598.0, 5756.0], [7602.0, 5756.0],
-	[-8698.0, 10060.0], [-6702.0, 10060.0], [-6698.0, 10060.0]]
+## lake's three more; and by the first, two beside the smaller arm. Each names the edge it guards by how far
+## off that edge runs, at the most (metres): an edge taken away or moved off leaves its place untested, whatever other line reaches the square.
+const SPIKES := [[-6502.0, 10004.0, 80.0], [-7032.0, 10042.0, 30.0], [-7010.0, 10050.0, 25.0], [-8260.0, 10036.0, 18.0], [-6988.0, 10058.0, 16.0], [-8702.0, 10060.0, 2.0],
+	[-8598.0, 8818.0, 17.0], [-8158.0, 9852.0, 6.0], [-8246.0, 9358.0, 9.0], [-8244.0, 9292.0, 6.0], [-8342.0, 9832.0, 7.0], [-8238.0, 9916.0, 5.0],
+	[7798.0, 5306.0, 4.0], [7802.0, 5306.0, 4.0], [7598.0, 5756.0, 3.0], [7602.0, 5756.0, 3.0],
+	[-8698.0, 10060.0, 2.0], [-6702.0, 10060.0, 2.0], [-6698.0, 10060.0, 2.0],
+	[-2248.0, 5606.0, 62.0], [-1874.0, 6248.0, 28.0]]
 
 var main: Node
 var city: Node
@@ -347,7 +350,12 @@ func run(m: Node) -> void:
 ## E10: every corner of the ground grid near a line of the region's earthworks, on the right side of it.
 func _sides() -> void:
 	var all: RefCounted = Earthworks.new()
-	all.setup((JSON.parse_string(FileAccess.get_file_as_string(REGION)) as Dictionary).get("earthworks", []), 100.0)
+	var works: Array = (JSON.parse_string(FileAccess.get_file_as_string(REGION)) as Dictionary).get("earthworks", [])
+	if "--earth-break=rim" in OS.get_cmdline_user_args():
+		for e: Dictionary in works:
+			if e["name"] == "stanehollow_quarry":
+				(e["levels"] as Array).remove_at(0)
+	all.setup(works, 100.0)
 	var forget := "--earth-break=side" in OS.get_cmdline_user_args()
 	var names := {}                   # (a plan's step holds its line and not whose it is)
 	for e: Dictionary in all.list:
@@ -389,7 +397,7 @@ func _sides() -> void:
 	# The named places, each on its own: one that no line comes near is not a place that passed.
 	var places: Array = SPIKES.duplicate()
 	if "--earth-break=place" in OS.get_cmdline_user_args():
-		places.append([5000.0, -5000.0])
+		places.append([5000.0, -5000.0, 50.0])
 	var untested: Array = []
 	var astray: Array = []
 	for s: Array in places:
@@ -397,7 +405,7 @@ func _sides() -> void:
 		var met := 0
 		for e: Array in all.plan(Vector2i(roundi(p.x / 100.0), roundi(p.y / 100.0)))[1]:
 			for step: Array in e[2]:
-				if float(step[5]) >= 0.0:
+				if float(step[5]) >= 0.0 or _off_line(step[3], p) > float(s[2]):
 					continue
 				met += 1
 				if (Earthworks._t(step, p) > 0.0) != (Earthworks.depth_in(step[3], p) > 0.0) and not s in astray:
