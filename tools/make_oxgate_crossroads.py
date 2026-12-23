@@ -19,6 +19,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import oxgate_painted                                       # noqa: E402  (the painted buildings: every scene goes through it)
 import plan_oxgate_crossroads as C                          # noqa: E402  (the drawing: STRIP, HWY_X, W_HWY)
 
 OUT = os.path.join(HERE, "..", "mods", "base", "blocks")
@@ -395,7 +396,7 @@ def write_center(row, side):
                 'transform = ' + (FACE_E if cx > center(row, side)[1][0] else FACE_W).replace(", 0, %s)", ", 0.3, %s)") % (round(cx, 2), round(cz, 2)),
                 'script = ExtResource("spawn")', 'thing = "%s"' % kind, 'use_color = true', 'color = %s' % colour, '']
     path = os.path.join(OUT, nm + ".tscn")
-    open(path, "w", encoding="utf-8", newline="\n").write("\n".join(out))
+    open(path, "w", encoding="utf-8", newline="\n").write(oxgate_painted.dress(nm, "\n".join(out)))
     print("OXGATE_STRIP: wrote %s (%s: %s)" % (os.path.relpath(path, os.path.join(HERE, "..")), spec["title"],
           ", ".join("%s%s" % (b[0], " x%d" % b[5] if b[5] > 1 else "") for b in builds)))
 
@@ -512,7 +513,7 @@ def write(row, side):
                 'transform = ' + (FACE_E if (i + row // 100) % 2 else FACE_W).replace(", 0, %s)", ", 0.3, %s)") % (round(cx, 2), round(cz, 2)),
                 'script = ExtResource("spawn")', 'thing = "%s"' % kind, 'use_color = true', 'color = %s' % colour, '']
     path = os.path.join(OUT, nm + ".tscn")
-    open(path, "w", encoding="utf-8", newline="\n").write("\n".join(out))
+    open(path, "w", encoding="utf-8", newline="\n").write(oxgate_painted.dress(nm, "\n".join(out)))
     print("OXGATE_STRIP: wrote %s (the %s)" % (os.path.relpath(path, os.path.join(HERE, "..")), name))
 
 
@@ -569,8 +570,7 @@ def dressed():
     good = True
     for (row, side), table in DRESS.items():
         for label, (model, suffix, _) in table.items():
-            use = 'instance=ExtResource("%s")' % model
-            where = [os.path.basename(f)[:-5] for f in sorted(glob.glob(os.path.join(OUT, "*.tscn"))) for _ in range(open(f, encoding="utf-8").read().count(use))]
+            where = [os.path.basename(f)[:-5] for f in sorted(glob.glob(os.path.join(OUT, "*.tscn"))) for g in re.findall(r'instance=ExtResource\("([^"]+)"\)', open(f, encoding="utf-8").read()) if oxgate_painted.kit_of(g) == model]
             text = open(os.path.join(OUT, block_name(row, side) + ".tscn"), encoding="utf-8").read()
             at = {n: t for n, t in re.findall(r'\[node name="(%s(?:%s)?)" parent="Buildings"[^\n]*\ntransform = ([^\n]*)' % (label, suffix), text)}
             one = where == [block_name(row, side)] and len(at) == 2 and len(set(at.values())) == 1
@@ -609,7 +609,9 @@ def lit_at_night():
         for node, (role, _, _) in table.items():
             m = re.search(r'\[node name="%s" parent="Buildings" instance=ExtResource\("([^"]+)"\)\]' % node, text)
             how = light(m.group(1), role) if m else ""
-            lit = ('parent="Buildings/%s"' % node) in text and bool(how)
+            # A painted sign's own light picture needs no light node: tools/oxgate_painted.py takes away one that looks for a
+            # part the painting does not have (it would light nothing). A sign lit by its role still needs its light node.
+            lit = bool(how) and (how == "its own light picture" or ('parent="Buildings/%s"' % node) in text)
             print("  %s's %s lit at night by %s: %s" % (block_name(row, side), node, how or "its " + role, "yes" if lit else "NO (no such node or model, or neither the role nor a light picture)"))
             good = good and lit
     return good

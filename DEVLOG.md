@@ -82692,6 +82692,17 @@ It gets through as much: 404 and 406 stamps against 422 and 379 at the first sta
 - The idle bake held for ever by one long piece, above.
 - The middle level reads the model files of a tile's 16 squares on the main thread (`core/middle.gd`), only where a tool has made tiles.
 
+## Windows WNUM (2026-12-23 12:31): Oxgate's town assembly, group 1: the strip wears its painted models, on the branch oxgate/town-assembly
+*Written by Claude, on the PC.*
+
+On Emmett's word (the manager, 2026-12-23): Oxgate's districts away from the water go together on one branch, `oxgate/town-assembly`, and onto main after walaby has walked it. Group 1 of the older blocks' paint (from `ready/oxgate-older-blocks-paint`, piece commit c153f1152): the 18 strip squares.
+
+**What changed.** The painted models and their art the older blocks need (448 files, the same bytes as c153f1152, from `origin/oxgate/town` a1a5e3aff), and `tools/make_oxgate_crossroads.py` taking the piece's `dress()` call and its sign rule (a sign lit by its own light picture needs no light node; looser in that one way, `--break=dark` still fails all 18). The 18 `oxgate_strip_*` blocks were made again by their maker, then `python tools/oxgate_painted.py` named only those 18. All 18 come out byte-identical to the piece's. The other groups' blocks are untouched.
+
+**Verified.** `make_oxgate_crossroads.py`: OXGATE_STRIP PASS (18 of 18 pads, every sign lit at night). `oxgate_painted.py`: OXGATE_PAINTED PASS, PAINTED WINDOWS PASS; drawn near by in these blocks, 68,586 triangles in 445 surfaces against 201,656 in 3,079. `plan_oxgate_town`: PASS. `check_section oxgate --quick`: PASS (4 owed, as on main). `check_ways`: the one failing line main has (the house plot's corners near the motorway). `check_earth`: the three failing lines main has. No strip square is near the water (the piece's own measure: none within the plan's 15 m margin).
+
+**Not verified here.** Recorded after this commit if they ran: the import and the load check, two pictures of the strip at 1080p. Not run: a car driven along the strip, walking in through a painted door, a sweep, a second reader. The version is not advanced; it is taken at landing, with this entry's Windows number.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

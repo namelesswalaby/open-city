@@ -1,0 +1,15 @@
+{
+  "models": {
+    "kit_water_tower_painted_far": {
+      "lit": {
+        "image": [1024, 1024],
+        "share": 0.6,
+        "lamp": "#ffd08a",
+        "power": 1.4,
+        "windows": [
+          [984, 280, 1000, 296]
+        ]
+      }
+    }
+  }
+}

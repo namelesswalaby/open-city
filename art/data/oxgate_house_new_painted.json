@@ -1,0 +1,35 @@
+{
+  "bytes": 203640,
+  "triangles_drawn": 138,
+  "surfaces_drawn": 1,
+  "triangles_solid": 604,
+  "vertices_drawn": 276,
+  "images": [
+    {
+      "size": [
+        1024,
+        640
+      ],
+      "png_bytes": 156917,
+      "video_memory_rgba8_kb": 3413,
+      "video_memory_bc1_kb": 427
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_house_new_painted",
+  "file": "mods/base/models/oxgate_house_new_painted.glb",
+  "blender": "5.3.0",
+  "notes": "The painted new Oxgate house on the Street (a cobbler's). One role, `painted`, in its own colours: not for a block to tint. Same solid shape as oxgate_house_new."
+}

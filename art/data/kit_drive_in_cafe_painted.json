@@ -1,0 +1,40 @@
+{
+  "bytes": 343228,
+  "triangles_drawn": 498,
+  "surfaces_drawn": 3,
+  "triangles_solid": 972,
+  "vertices_drawn": 996,
+  "images": [
+    {
+      "size": [
+        1024,
+        1280
+      ],
+      "png_bytes": 243640,
+      "video_memory_rgba8_kb": 6827,
+      "video_memory_bc1_kb": 853
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ],
+    "door_leaf": [
+      0.042,
+      0.036,
+      0.028
+    ]
+  },
+  "model": "kit_drive_in_cafe_painted",
+  "file": "mods/base/models/kit_drive_in_cafe_painted.glb",
+  "blender": "5.3.0",
+  "notes": "The painted drive-in cafe. The front door leaves are a surface of their own, `door_leaf`. One role, `painted`, in its own colours: not for a block to tint. The rooms are a part of their own, `inside`. Same solid shape as kit_drive_in_cafe."
+}
