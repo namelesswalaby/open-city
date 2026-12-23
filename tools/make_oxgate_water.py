@@ -63,7 +63,7 @@ import check_earth as E  # noqa: E402  (the land between corners, as the game ma
 
 IN_THE_MAP = True       # The open water of piece 1, put in the map by tools/make_region.py.
 BREAK = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--break=")), "") if __name__ == "__main__" else ""
-TOOL_FAULTS = ("dry", "ruled", "mirror", "step", "steep")
+TOOL_FAULTS = ("dry", "ruled", "mirror", "step", "steep", "benchtown")
 MAP_FAULTS = ("reef", "wall", "wet", "nocut", "noflat", "noroll", "seamreef", "seam2reef", "seam3reef", "ridge", "nobench")
 
 NAME = "oxgate_water"
@@ -347,6 +347,24 @@ def corners(run):
     return out
 
 
+_TOWN = []
+
+
+def town_corners():
+    """The corners of every square the Oxgate generators place (tools/make_oxgate_*.py cells()): the bench leaves them as they are, since
+    a block is laid on its four corners' heights. (E) piece 4's bench would otherwise take 5 to 10 m off the Flats' furnace, potash and
+    soda squares, which stand 105 m from the water."""
+    if not _TOWN:
+        out = set()
+        for name in ("flats", "crossroads", "hospital", "edge", "main", "downtown", "county", "campus"):
+            mod = __import__("make_oxgate_" + name)
+            for c in mod.cells():
+                i, j = c["at"]
+                out.update((i + a, j + b) for a in (0, 1) for b in (0, 1))
+        _TOWN.append(out)
+    return _TOWN[0]
+
+
 def bench(run, H):
     """Piece 3's bench: the corners west of x -4900 that are inside the water's line or within the land's rise of it, and the height each is
     brought down to (the land as it was, if lower): BENCH_Y up to BENCH_FROM metres outside the line, then rising BENCH_RISE a metre. Piece 2's
@@ -355,7 +373,7 @@ def bench(run, H):
     out = {}
     for (i, j), h in H.items():
         x, z = (i - 0.5) * CELL, (j - 0.5) * CELL
-        if x >= SEAM2 - 50.0 or z > EDGE_Z or h < BENCH_Y - 0.005:
+        if x >= SEAM2 - 50.0 or z > EDGE_Z or h < BENCH_Y - 0.005 or ((i, j) in town_corners() and BREAK != "benchtown"):
             continue
         d = -line.depth((x, z))                   # (outside: metres off the line; inside: negative)
         if d >= 399.0:
@@ -601,11 +619,13 @@ def check():
             if abs(p[0] - poly[0][0]) < 3000 and abs(p[1] - poly[0][1]) < 4000 and (E.inside(p, poly) or min(E.seg_dist(p, a, b) for a, b in E.edges(poly)) <= 40.0):
                 guard.setdefault(k, name)
     wet = sorted(k for k in guard if k in keys or got_h[k] <= 0.0 or abs(made(((k[0] - 0.5) * CELL, (k[1] - 0.5) * CELL)) - got_h[k]) > 0.02)
+    moved_town = sorted(k for k in town_corners() if k in stored and abs(told_h[k] - stored[k]) > 0.005)     # (what this tool would write moves no corner of an Oxgate square)
+    wet = sorted(set(wet) | set(moved_town))
     nearest = min(-line.depth(((k[0] - 0.5) * CELL, (k[1] - 0.5) * CELL)) for k in guard) if guard else 0.0
     ok("the town, the parks and the river homes stay dry", not wet and len(town) == 185,
        "%d Oxgate squares; %d corners of theirs, the fairgrounds', Shore Park's and the river homes', the lowest %.1f m, none nearer the water's line than %s m" % (
            len(town), len(guard), min(got_h[k] for k in guard), "%.0f" % nearest if nearest < line.reach else "%.0f" % line.reach + " and more") if not wet
-       else "%d Oxgate squares; wet or moved: %s" % (len(town), ", ".join("%s at [%d, %d], %.1f m" % (guard[k], k[0], k[1], got_h[k]) for k in wet[:4])))
+       else "%d Oxgate squares; wet or moved: %s" % (len(town), ", ".join("%s at [%d, %d], %.1f m" % (guard.get(k, "an Oxgate square"), k[0], k[1], got_h[k]) for k in wet[:4])))
     # 3. no road or railway is in the water or on its face: no place of a way or a line inside the line or within the face of
     #    it, but the launch's own road end; none on a lowered corner; and the land under each within 300 m is as it was
     wrong, near_way = [], (1e9, "")
