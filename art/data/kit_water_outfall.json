@@ -1,0 +1,57 @@
+{
+  "model": "kit_water_outfall",
+  "file": "mods/base/models/kit_water_outfall.glb",
+  "bytes": 60020,
+  "blender": "5.3.0",
+  "built": "2026-12-23",
+  "build_seconds": 0.34,
+  "triangles": 1270,
+  "size_m": [
+    5.02,
+    21.995,
+    9.57
+  ],
+  "roles": [
+    "concrete",
+    "concrete_dark",
+    "iron_dark",
+    "sign_panel",
+    "steel"
+  ],
+  "notes": "Oxgate storm sewer outfall (`kit_water_outfall`, zero on water's surface at headwall face): 5.0 x 6.0 m concrete headwall block (deck y = +3.00 m, closed to y = -5.50 m) with 15 landward steps (0.20 x 0.40 m to y = 0 at z = +12.0 m), 8.0 m round 16-sided walkable concrete pipe (2.00 m inside, 2.40 m outside, floor +0.40 m at face to +0.30 m at mouth) on two concrete saddles (z = -2.5 and -6.5 m to y = -5.50 m), face bar grate, 60-degree stuck-open round 16-sided steel flap gate, 1.07 m pipe rail open at steps and pipe crown, and blank 0.60 x 0.40 m `sign_panel` on the rail over the pipe.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_water_outfall",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 886,
+      "roles": [
+        "concrete",
+        "iron_dark",
+        "concrete_dark",
+        "steel",
+        "sign_panel"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 384,
+      "roles": [
+        "concrete"
+      ]
+    }
+  ]
+}
