@@ -785,7 +785,7 @@ func _what_stops(car: Node3D) -> void:
 	var space := car.get_world_3d().direct_space_state
 	var fwd := car.global_basis.z.normalized()
 	var side := car.global_basis.x.normalized()
-	for up in [0.2, 0.6, 1.2]:
+	for up in [-0.3, -0.1, 0.05, 0.2, 0.6, 1.2]:
 		for across in [-0.8, 0.0, 0.8]:
 			var from: Vector3 = car.global_position + Vector3.UP * float(up) + side * float(across)
 			var q := PhysicsRayQueryParameters3D.create(from, from + fwd * 6.0)
@@ -796,8 +796,29 @@ func _what_stops(car: Node3D) -> void:
 			else:
 				var c: Object = hit["collider"]
 				print("OXWATER W8 ahead at %.1f up, %.1f across: %s (%s) at (%.1f, %.2f, %.1f), %.1f m off, its face's normal %s" % [up, across, str(c.get_path()) if c is Node else str(c), c.get_class(), hit["position"].x, hit["position"].y, hit["position"].z, from.distance_to(hit["position"]), hit["normal"]])
-				if up == 0.6 and across == 0.0:
+				if up == 0.2 and across == 0.0:
 					_faces_near(c, hit["position"])
+	var seen := {}
+	var bx := BoxShape3D.new()
+	bx.size = Vector3(2.2, 1.0, 1.0)
+	for ahead in range(0, 9):
+		var q := PhysicsShapeQueryParameters3D.new()
+		q.shape = bx
+		q.exclude = [car.get_rid(), me.get_rid()]
+		q.transform = Transform3D(car.global_basis, car.global_position + fwd * float(ahead) + Vector3.UP * 0.7)
+		for hit in space.intersect_shape(q, 8):
+			var o: Object = hit["collider"]
+			var key := "%s %d" % [o.get_path() if o is Node else str(o), int(hit.get("shape", 0))]
+			if not seen.has(key):
+				seen[key] = true
+				print("OXWATER W8 a 2.2 x 1 m box %d m ahead meets %s" % [ahead, key])
+				_faces_near(o, q.transform.origin)
+	print("OXWATER W8 the car is a %s, heading %s, velocity %s, angular %s, auto_drive %s" % [car.get_class(), car.global_basis.z, car.get("linear_velocity"), car.get("angular_velocity"), me.auto_drive])
+	for dz in [-4.0, -2.0, 0.0, 2.0, 4.0, 6.0, 8.0]:
+		var row := ""
+		for dx in [-6.0, -4.0, -2.0, 0.0, 2.0, 4.0, 6.0, 8.0]:
+			row += " %6.2f" % _h(car.global_position.x + dx, car.global_position.z + dz)
+		print("OXWATER W8 ground at z %+.0f from the car, x -6 to +8 every 2:%s" % [dz, row])
 	for w in car.get("wheels") if car.get("wheels") is Array else []:
 		if w is VehicleWheel3D:
 			print("OXWATER W8 wheel %s in contact %s, skid %.2f" % [w.name, w.is_in_contact(), w.get_skidinfo()])

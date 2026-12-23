@@ -196,6 +196,8 @@ func clear_at(k: Vector2i, p: Vector2) -> bool:
 	for band in banks.get(k, []):
 		if p.distance_squared_to(Geometry2D.get_closest_point_to_segment(p, band[0], band[1])) < band[2]:
 			return false
+	if city.earth != null and city.earth.bare_at(p.x, p.y):
+		return false             # rule 6 (core/earthworks.gd): nothing planted inside a bare earthwork's first line (a trunk stood in Oxgate's launch ramp)
 	var local := p - Vector2(k) * 100
 	return city.way_edge_distance(k, local.x, local.y) >= 11
 
