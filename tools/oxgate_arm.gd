@@ -9,6 +9,8 @@ extends Node
 ##     ... --oxarm-break=open     a made fault: the barricades' solid shapes are taken away: A8 must FAIL
 ##     ... --oxarm-only=walls     the walled stretch only (A3)
 ##     ... --oxarm-only=roads     the closed roads only (A8, A8t)
+##     ... --oxarm-only=bridges   the bridges only (A10)
+##     ... --oxarm-break=low      a made fault: a beam hung 4 m over the water under each bridge: A10 must FAIL
 ##     ... --oxarm-break=steep    a made fault: every bank of the arm cut over 20 m, not 66: A9 must FAIL
 ## The arm's middle line is the ring's (docs/cards/data/oxgate_ring.json), as far as the map's own cuts (oxgate_arm_*) hold it,
 ## so a new piece needs no new number here. The numbers are the lake check's (W1 to W9; W3 and W8 are its launch's: none here).
@@ -36,6 +38,8 @@ const NAME := "oxgate_arm"
 const BOAT := "base:motorboat"
 const CAR := "base:sedan"
 const CLOSED := "oxgate_arm_closed"
+const BRIDGE := "oxgate_arm_bridge"
+const BRIDGE_CLEAR := 7.5        # the room a boat has under a bridge (tools/make_oxgate_arm_bridges.py)
 const LAKE_AT := [Vector2(-1960, 8330), Vector2(-2058, 8222), Vector2(-2084, 8190)]       # the boat's start on the lake, and its way in to the mouth's first place
 const STOP_SHORT := 55.0         # the boat turns this far from the far end (the cards)
 const WALLS_X := -2085.0         # the walled stretch (tools/make_oxgate_arm.py WALLS): its middle, half the water's width
@@ -58,6 +62,7 @@ var length := 0.0
 var steepest_at := Vector2.ZERO
 var steepest_way := Vector2.ZERO
 var closed: Array = []           # each closed end of a road: [its last place, the way the traffic comes at it]
+var bridges: Array = []          # each bridge over the arm: {"way": its road, "deck": its deck's places (x, height, z), "at": the one nearest the arm's middle}
 var walls: Array = []            # the walled stretch's squares with stairs in them, their middles
 
 
@@ -86,23 +91,7 @@ func run(m: Node) -> void:
 	for rule in ["base:pedestrians", "base:traffic", "base:police"]:
 		Rules.set_value(rule, 0)
 	Rules.set_value("base:fall_harm", false)
-	for e in city.map.get("earthworks", []):
-		if str(e.get("name", "")).begins_with(NAME) and str(e["levels"][0]["how"]) == "cut" and float(e["levels"][0]["y"]) < 0.0:
-			var pts := PackedVector2Array()
-			for p in e["levels"][0]["line"]:
-				pts.append(Vector2(float(p[0]), float(p[1])))
-			var box := Rect2(pts[0], Vector2.ZERO)
-			for p in pts:
-				box = box.expand(p)
-			cuts.append({"name": str(e["name"]), "face": float(e["face"]), "line": pts, "box": box})
-	for c in city.map.get("cells", []):
-		if CLOSED in str(c.get("block", "")):
-			var turn := int(c.get("turn", 0))
-			var corner: Vector2 = [Vector2(-50, -50), Vector2(50, -50), Vector2(50, 50), Vector2(-50, 50)][turn]
-			closed.append([Vector2(float(c["at"][0]), float(c["at"][1])) * float(city.cell_size) + corner, [Vector2(1, 0), Vector2(0, 1), Vector2(-1, 0), Vector2(0, -1)][turn]])
-		if WALLS_MID in str(c.get("block", "")):
-			walls.append(Vector2(float(c["at"][0]), float(c["at"][1])) * float(city.cell_size))
-	_read_middle()
+	read_map(main)
 	if cuts.is_empty() or mid.size() < 20:
 		_say(false, "A0 the map has the arm's cut and the ring's middle line in it (map %s: %d cuts, %d places)" % [main.map_id, cuts.size(), mid.size()])
 		_end()
@@ -111,6 +100,10 @@ func run(m: Node) -> void:
 	if "--oxarm-only=walls" in OS.get_cmdline_user_args():
 		await _between_walls()
 		await _wall_ends()
+		_end()
+		return
+	if "--oxarm-only=bridges" in OS.get_cmdline_user_args():
+		await _bridges()
 		_end()
 		return
 	if "--oxarm-only=roads" in OS.get_cmdline_user_args():
@@ -128,8 +121,46 @@ func run(m: Node) -> void:
 		await _between_walls()
 		await _wall_ends()
 		await _walk_up()
+		await _bridges()
 		await _roads()
 	_end()
+
+
+## What the map has of the arm: its cuts, its closed roads, the squares of its walls, and its middle line (tools/oxgate_arm_guest.gd reads it too).
+func read_map(m: Node) -> void:
+	main = m
+	city = main.city
+	for e in city.map.get("earthworks", []):
+		if str(e.get("name", "")).begins_with(NAME) and str(e["levels"][0]["how"]) == "cut" and float(e["levels"][0]["y"]) < 0.0:
+			var pts := PackedVector2Array()
+			for p in e["levels"][0]["line"]:
+				pts.append(Vector2(float(p[0]), float(p[1])))
+			var box := Rect2(pts[0], Vector2.ZERO)
+			for p in pts:
+				box = box.expand(p)
+			cuts.append({"name": str(e["name"]), "face": float(e["face"]), "line": pts, "box": box})
+	for c in city.map.get("cells", []):
+		if CLOSED in str(c.get("block", "")):
+			var turn := int(c.get("turn", 0))
+			var corner: Vector2 = [Vector2(-50, -50), Vector2(50, -50), Vector2(50, 50), Vector2(-50, 50)][turn]
+			closed.append([Vector2(float(c["at"][0]), float(c["at"][1])) * float(city.cell_size) + corner, [Vector2(1, 0), Vector2(0, 1), Vector2(-1, 0), Vector2(0, -1)][turn]])
+		if WALLS_MID in str(c.get("block", "")):
+			walls.append(Vector2(float(c["at"][0]), float(c["at"][1])) * float(city.cell_size))
+	_read_middle()
+	for c in city.map.get("cells", []):
+		if BRIDGE in str(c.get("block", "")):
+			var by := Vector2(float(c["at"][0]), float(c["at"][1])) * float(city.cell_size)
+			for w in city.map.get("ways", []):
+				var deck: Array = []
+				for p in w["run"]:
+					if p.size() > 2 and by.distance_to(Vector2(float(p[0]), float(p[1]))) < 260.0:
+						deck.append(Vector3(float(p[0]), float(p[2]), float(p[1])))
+				if deck.size() > 2:
+					var at: Vector3 = deck[0]
+					for p: Vector3 in deck:
+						if _near_mid(Vector2(p.x, p.z)) < _near_mid(Vector2(at.x, at.z)):
+							at = p
+					bridges.append({"way": str(w["name"]), "deck": deck, "at": at})
 
 
 ## The ring's middle line as far as the arm is dug: its places from the lake up while they lie inside one of the cuts.
@@ -283,6 +314,8 @@ func _dry() -> void:
 			if minf(_near_mid(a), _near_mid(b)) > 500.0:
 				continue
 			var steps := maxi(1, int(a.distance_to(b) / 5.0))
+			if r[n].size() > 2 and r[n + 1].size() > 2 and minf(float(r[n][2]), float(r[n + 1][2])) >= BRIDGE_CLEAR:
+				continue                     # (a bridge's deck passes over the cut: A10 has it)
 			for k in steps + 1:
 				var p := a.lerp(b, float(k) / steps)
 				ways += 1
@@ -356,6 +389,7 @@ func _far_and_map() -> void:
 	var looked := 0
 	var wet_n := 0
 	var edge_n := 0
+	var deck_n := 0
 	var far_dry := 0
 	var far_wet := 0
 	var far_wet_at := Vector2.ZERO
@@ -385,6 +419,9 @@ func _far_and_map() -> void:
 					far_wet_at = p
 				if not painted:
 					continue
+				if _under_deck(p, 4.0 + px_m):      # (the map shows the bridge's road there, not the water under it)
+					deck_n += 1
+					continue
 				var col: Color = mv.colour_at(p.x, p.y)
 				var blue := absf(col.r - sea.r) + absf(col.g - sea.g) + absf(col.b - sea.b) < 0.03
 				if blue == wet:
@@ -405,8 +442,19 @@ func _far_and_map() -> void:
 					map_wet_at = p
 	_say(far_wet == 0, "A4 the far view: %d places in and beside the cut, %d of them wet; the far country as it is drawn has water at %d dry ones more than 6 m from it%s; (not judged) it is dry at %d of the wet ones: between natural banks the arm is only in the ground near a player" % [
 		looked, wet_n, far_wet, "" if far_wet == 0 else " (the last at (%.0f, %.0f))" % [far_wet_at.x, far_wet_at.y], far_dry])
-	_say(painted and map_dry == 0 and map_wet == 0 and wet_n > 100, "A4m the corner map (%s, %.2f m to a pixel): of the same places it paints %d wet ones as land%s and %d dry ones as water%s; %d left out as the painting's own edge" % [
-		"painted" if painted else "NOT PAINTED", px_m, map_dry, "" if map_dry == 0 else " (the last at (%.0f, %.0f))" % [map_dry_at.x, map_dry_at.y], map_wet, "" if map_wet == 0 else " (the last at (%.0f, %.0f))" % [map_wet_at.x, map_wet_at.y], edge_n])
+	_say(painted and map_dry == 0 and map_wet == 0 and wet_n > 100, "A4m the corner map (%s, %.2f m to a pixel): of the same places it paints %d wet ones as land%s and %d dry ones as water%s; %d left out as the painting's own edge, %d as a bridge's road" % [
+		"painted" if painted else "NOT PAINTED", px_m, map_dry, "" if map_dry == 0 else " (the last at (%.0f, %.0f))" % [map_dry_at.x, map_dry_at.y], map_wet, "" if map_wet == 0 else " (the last at (%.0f, %.0f))" % [map_wet_at.x, map_wet_at.y], edge_n, deck_n])
+
+
+## Is a place within so many metres of the middle of a bridge's deck?
+func _under_deck(p: Vector2, metres: float) -> bool:
+	for b: Dictionary in bridges:
+		for n in b["deck"].size() - 1:
+			var a: Vector3 = b["deck"][n]
+			var c: Vector3 = b["deck"][n + 1]
+			if Geometry2D.get_closest_point_to_segment(p, Vector2(a.x, a.z), Vector2(c.x, c.z)).distance_to(p) <= metres:
+				return true
+	return false
 
 
 ## Is there water within so many metres of a place? (The far country's triangles are 20 m: its waterline may lie a little off the near one's.)
@@ -701,6 +749,56 @@ func _walk_up() -> void:
 
 
 # ---- A8: the closed roads --------------------------------------------------------------------------------------------------
+## (The bridges.) Each one's deck is solid from bank to bank at the height of its road, and between its piers a boat has room under it.
+## A car's drive over it, both ways, is tools/bridges.gd's (--bridges --bridges-only=<way>); the boat of A5 goes under it.
+func _bridges() -> void:
+	if bridges.is_empty():
+		return
+	var bad: Array = []
+	var notes: Array = []
+	for b: Dictionary in bridges:
+		var at: Vector3 = b["at"]
+		await _put(Vector3(at.x, at.y + 1.0, at.z), Vector3(1, 0, 0))
+		await _wait(3.0)
+		if "--oxarm-break=low" in OS.get_cmdline_user_args():
+			var beam := StaticBody3D.new()
+			var shape := CollisionShape3D.new()
+			var box := BoxShape3D.new()
+			box.size = Vector3(30.0, 0.4, 30.0)
+			shape.shape = box
+			beam.add_child(shape)
+			main.add_child(beam)
+			beam.global_position = Vector3(at.x, 4.0, at.z)
+			await _wait(0.2)
+		var space: PhysicsDirectSpaceState3D = me.get_world_3d().direct_space_state
+		var deck: Array = b["deck"]
+		var worst := 0.0
+		var places := 0
+		for n in deck.size() - 1:
+			for k in 5:
+				var p: Vector3 = (deck[n] as Vector3).lerp(deck[n + 1], k / 5.0)
+				var hit: Dictionary = space.intersect_ray(PhysicsRayQueryParameters3D.create(p + Vector3(0, 2.5, 0), p - Vector3(0, 6, 0), 1, [me.get_rid()]))
+				places += 1
+				worst = maxf(worst, absf(float(hit["position"].y) - p.y) if not hit.is_empty() else 99.0)
+		var room := INF
+		var looks := 0
+		for q: Array in mid:
+			if (q[0] as Vector2).distance_to(Vector2(at.x, at.z)) > 20.0:
+				continue
+			for d in [-8.0, -4.0, 0.0, 4.0, 8.0]:
+				var f: Vector2 = q[0] + q[2] * d
+				var w := _water(f)
+				var up: Dictionary = space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(f.x, w + 0.3, f.y), Vector3(f.x, w + 40.0, f.y), 1, [me.get_rid()]))
+				looks += 1
+				if not up.is_empty():
+					room = minf(room, float(up["position"].y) - w)
+		var note := "%s at (%.0f, %.0f): the deck solid at %d places, %.2f m at most from its road's height; %.1f m of room under it over the middle 16 m of the water (%d looks)" % [b["way"], at.x, at.z, places, worst, room, looks]
+		notes.append(note)
+		if worst > 0.35 or room < BRIDGE_CLEAR or room == INF or looks < 10:
+			bad.append(note)
+	_say(bad.is_empty(), "A10 the bridges over the arm, %d: %s" % [bridges.size(), "; ".join(notes)])
+
+
 func _roads() -> void:
 	if closed.is_empty():
 		return
@@ -862,6 +960,9 @@ func _wait(seconds: float) -> void:
 
 func _end() -> void:
 	var want := 5 if "--oxarm-only=ground" in OS.get_cmdline_user_args() else 8 + 2 * int(not walls.is_empty()) + 2 * int(not closed.is_empty())
+	want += int(not bridges.is_empty() and not "--oxarm-only=ground" in OS.get_cmdline_user_args())
+	if "--oxarm-only=bridges" in OS.get_cmdline_user_args():
+		want = 1
 	if "--oxarm-only=roads" in OS.get_cmdline_user_args():
 		want = 2
 	if "--oxarm-only=walls" in OS.get_cmdline_user_args():

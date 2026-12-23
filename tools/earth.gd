@@ -52,11 +52,12 @@ const VERDICTS := 10
 const REGION := "res://mods/base/maps/region.json"
 ## Corners of the ground that had been put on the wrong side of a line: by Geometry2D.is_point_in_polygon the lake's six
 ## and the gorge's six; by Iteration 1029's own count, where a line runs through a tile's turn, the quarry's four and the
-## lake's three more. Each must have a line near it on the map as it is.
+## lake's three more; and by the first, two beside the smaller arm. Each must have a line near it on the map as it is.
 const SPIKES := [[-6502.0, 10004.0], [-7032.0, 10042.0], [-7010.0, 10050.0], [-8260.0, 10036.0], [-6988.0, 10058.0], [-8702.0, 10060.0],
 	[-8598.0, 8818.0], [-8158.0, 9852.0], [-8246.0, 9358.0], [-8244.0, 9292.0], [-8342.0, 9832.0], [-8238.0, 9916.0],
 	[7798.0, 5306.0], [7802.0, 5306.0], [7598.0, 5756.0], [7602.0, 5756.0],
-	[-8698.0, 10060.0], [-6702.0, 10060.0], [-6698.0, 10060.0]]
+	[-8698.0, 10060.0], [-6702.0, 10060.0], [-6698.0, 10060.0],
+	[-2248.0, 5606.0], [-1874.0, 6248.0]]
 
 var main: Node
 var city: Node
