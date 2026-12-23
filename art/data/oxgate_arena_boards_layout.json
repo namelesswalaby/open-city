@@ -1,0 +1,5 @@
+{"size": [1024, 128], "pieces": [
+{"name": "red paint", "rect": [8, 80, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "Beepis Arena sign", "rect": [8, 8, 1008, 55], "wrap": false, "metres": [15.636, 0.86]},
+{"name": "lamp glass, lit", "rect": [32, 80, 8, 8], "wrap": false, "metres": [0.08, 0.08]}
+]}

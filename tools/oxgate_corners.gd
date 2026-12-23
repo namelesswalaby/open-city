@@ -198,7 +198,7 @@ func run() -> void:
 	var town := 0
 	var wrong: Array = []
 	for k: Vector2i in city.cells:
-		var ours: bool = city.districts.of_square(k).ends_with(":oxgate_edge")
+		var ours: bool = city.districts.of_square(k).get_slice(":", 1) in ["oxgate_edge", "oxgate_town", "oxgate_university"]
 		var pad: Color = city._ground_look(k, city.cell_at(k)["block"])["pads"]
 		var has := pad.a > 0.5
 		if (broke == "bare" and k == Vector2i(-70, 79)) or (broke == "spread" and k == Vector2i(0, 0)):
