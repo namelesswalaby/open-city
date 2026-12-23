@@ -83534,6 +83534,28 @@ A separate run with the far meshes off from the start (`--farcar-off`) also coun
 
 **Backlog.** The town's guest half (Windows 727 and 731), then the gorge's.
 
+## Iteration 961 (2026-12-23 16:08): The farm stand by the farmhouse at Oxgate's south edge wears its painted model
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.881
+
+**What a player now sees.** The roadside farm stand in front of the farmhouse at Oxgate's south edge (`oxgate_edge_s4`) wears its painted model, the one the fruit stand on the highway has.
+
+**What was wrong.** The highway's landing (Iteration 954) brought the painted farm stand, and `tools/make_oxgate_edge.py` takes a painted model wherever there is one. The scene on main was not made again, so it held the plain stand while its maker would write the painted one.
+
+**What changed.** `oxgate_edge_s4.tscn`, made again by its maker: two lines. No other scene changes.
+
+**Verified.**
+- OXGATE_EDGE PASS (26 squares), and s4 is the only file it changes.
+- The makers of the highway, the strip, the hospital, the river flats, downtown, the county building, the campus and the quad were run on the same main: all PASS, and none changes a committed file. `make_region.py` writes the committed map again but for one `-0.0` where the PC writes `0.0`, the same number.
+- PAINTED WINDOWS PASS, `check_section oxgate` PASS.
+- The load check: `LOAD fixed=311 roaming=76`, no ERROR, exit 0.
+
+**Not verified.** A picture of the stand there. Main Street's maker was not run (card T01 says why).
+
+**Backlog.** Card T01 goes on: the east side, then the second college. Each landing from here also runs the neighbours' makers and looks for a scene left behind.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
