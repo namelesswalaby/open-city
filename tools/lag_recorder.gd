@@ -29,6 +29,9 @@ extends Node
 ##      only the "Older versions" line
 ##   L18 a row written while the player's vehicle has already been put away is made, "on foot" (until 2026-12-23
 ##      it was a script error and the row was lost)
+##   L19 a "heights" piece held 40 ms as it opens its kept file says so by part, and the city's work held 40 ms with no
+##      piece done is named (until 2026-12-23 the one said only "heights 46" and the other nothing).
+##      `--lagrec-break=parts` (neither named, as before): L19 FAILS.
 ## Ends LAGREC: PASS or FAIL (n). Made faults: `--lagrec-break` (nothing recorded: L2, L3, L5 FAIL),
 ## `--lagrec-break=tight` (every frame a hitch: L1 FAILS), `--lagrec-break=cost` (L4 FAILS),
 ## `--lagrec-break=places` (places ranked by their worst moment: L6 FAILS), `--lagrec-break=file`
@@ -62,7 +65,7 @@ extends Node
 ##      three as before): L16 FAILS.
 
 const Vehicle := preload("res://core/vehicle.gd")
-const CHECKS := 18
+const CHECKS := 19
 
 var main: Node
 var failed := 0
@@ -257,6 +260,7 @@ func run(m: Node) -> void:
 	_sessions(rec)
 	_said(rec)
 	_late(rec)
+	_parts(rec)
 	_end()
 
 
@@ -319,6 +323,36 @@ func _late(rec: Node) -> void:
 		"L17 a 631 ms hitch whose steps were scripts: '%s'; engine: '%s'; an empty doing names the block work: '%s' (%s)" % [says, says_eng, row.get("doing"), named])
 
 
+## L19 (walaby's 0.1.899 at Oxgate, 2102 ms in one "heights" piece and 509 ms with nothing named): a long heights
+## piece says which part of it was long, and city work that is no piece is named too.
+func _parts(rec: Node) -> void:
+	var city = main.city
+	var had_bake = city.bake
+	var k := Vector2i.MAX
+	for c: Vector2i in city.cells:
+		if city.cell_at(c)["root"] == null and not city.cell_at(c).has("building") and not city._kept.has(c):
+			k = c
+			break
+	main.watchdog.doing = ""
+	city.bake = true
+	city.fault_stall_ms = 40
+	city.frame_logged = -1
+	city._build_step(k, true)
+	var heights := str(rec._row("hitch", 100.0, 10.0).get("doing"))
+	city.frame_logged = -1
+	city._worked_frame = -1
+	city._rest_until = 0
+	city._physics_process(0.0)
+	var other := str(rec._row("hitch", 100.0, 10.0).get("doing"))
+	city.fault_stall_ms = 0
+	city.bake = had_bake
+	city._drop_build(k)
+	var got := RegEx.create_from_string("kept file opened (\\d+)").search(heights)
+	var rest := RegEx.create_from_string("the city's other work (\\d+)").search(other)
+	_check(got != null and int(got.get_string(1)) >= 40 and rest != null and int(rest.get_string(1)) >= 40,
+		"L19 a kept file 40 ms slow to open: '%s'; the city's work 40 ms slow with no piece: '%s'" % [heights, other])
+
+
 ## L15: what a physics step is made of, in the rows and in the report.
 func _steps(rec: Node, hitch: Dictionary, slow: Dictionary, calm: Array) -> void:
 	var counted: bool = int(calm[0]) > 600 and absi(int(calm[0]) - int(calm[1])) <= 1
@@ -326,6 +360,9 @@ func _steps(rec: Node, hitch: Dictionary, slow: Dictionary, calm: Array) -> void
 	var most := Engine.max_physics_steps_per_frame
 	var caught: bool = str(hitch.get("steps", "")) != "" and int(hitch.get("steps")) >= 0 and int(hitch.get("steps")) <= most and int(hitch.get("steps_most")) == int(hitch.get("steps")) \
 		and str(slow.get("steps", "")) != "" and int(slow.get("steps")) >= 30 and int(slow.get("steps")) <= 70 and int(slow.get("steps_most")) >= 2 and int(slow.get("steps_most")) <= most
+	# The recorder keeps hitch_rows_a_second rows of one second. On a busy machine the slow stretch just before had used them
+	# up, and the held step got none (red on main, 2026-12-23): its second is let go by first.
+	await _wait(1.2)
 	var rows0: int = rec.rows
 	_step_hold = 80
 	await _wait(0.5)
