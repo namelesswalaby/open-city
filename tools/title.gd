@@ -263,11 +263,13 @@ func _desktop() -> void:
 	_say(desk.active == "" and desk.tabs.get_child_count() == 0 and desk.shortcuts.game.has_focus()
 			and desk.windows.values().all(func(w): return not w.visible), "boots with only shortcuts and the taskbar")
 	await _picture("desktop")
-	var dial := "%.1f" % float(JSON.parse_string(FileAccess.get_file_as_string("res://mods/base/radio/claude_radio/station.json")).get("dial", 0.0))
-	var label := str(desk.shortcuts.radio.get_node("ShortcutLabel").text)
+	# The radio icon opens the guide to every station; a station's name or number on it must be one a player can tune to.
+	var label := str(desk.shortcuts.radio.get_node("ShortcutLabel").text).strip_edges()
 	if "--title-break=dial" in OS.get_cmdline_user_args():
-		label = label.replace(dial, "91.7")
-	_say(label.contains(dial), "the radio icon's label (%s) names the station's dial (%s)" % [label.strip_edges(), dial])
+		label = "Claude Radio 103.5"
+	var on_dial: Array = get_tree().current_scene.radio.stations.values().map(func(s): return "%.1f" % float(s["dial"]))
+	var numbers := RegEx.create_from_string("[0-9]+[.][0-9]+").search_all(label).map(func(n): return n.get_string())
+	_say(label != "" and not label.to_lower().contains("claude") and numbers.all(func(n): return n in on_dial), "the radio icon's label (%s) names no station that is off the dial (%s)" % [label, ", ".join(on_dial)])
 	await _click(desk.shortcuts.game)
 	_say(desk.active == "" and desk.tasks.is_empty(), "one click selects without launching")
 	await _click(desk.shortcuts.game, true)

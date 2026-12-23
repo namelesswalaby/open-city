@@ -2,6 +2,8 @@
 
 [Artist profiles](README.md) · [Music credits and terms](../../mods/namelesswalaby/README.md) · [Host scripts](../../mods/base/radio/claude_radio/host_script.txt)
 
+**Claude Radio is off the air since 2026-12-23** (walaby). Its files stay, and nothing plays them. The counts below are from before that day.
+
 The 2026-12-19 playlists contain **90 music recordings on air** (4:46:36 of music), **one archived demo** and **36 spoken pieces** including the example station. Three more host recordings survive outside the playlists. The 27 arrangements of Claude Radio pieces count as distinct recordings. Times come from the files, rounded to the nearest second. Station totals use the unrounded times.
 
 ## Smoke Town
@@ -165,7 +167,7 @@ Jazz, fusion, funk, soul and Afrobeat featuring Onomatopoeia.
 
 [Pulse Width](../../mods/namelesswalaby/off_air/pulse_width/station.json) holds [Still Got Spring (Chiptune Demo)](../../mods/namelesswalaby/off_air/pulse_width/still_got_spring_chiptune.mp3) (3:47) by STATIC (music by Claude). It stays out of the rotation.
 
-## Claude Radio · 103.5
+## Claude Radio · 103.5 (off the air since 2026-12-23)
 
 The first twelve pieces form the newer set. The original program starts with *First Light*. The station runs 1:49:28 with its host and stories. This list follows broadcast order. The final column points to the other recording of each piece where one exists.
 

@@ -83107,6 +83107,43 @@ From `oxgate/town-assembly` 191fda373 (group 4; source c153f1152). `tools/make_o
 
 **Backlog.** Card Q20: the pool. Seen, not touched: Oxgate's compost bins and yard-sale tables are drawn and not solid either.
 
+## Iteration 945 (2026-12-23 15:23): Claude Radio is off the dial: eleven stations, by genre and mood
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.872
+
+**What was asked.** walaby, 2026-12-23, 02:18: "claude radio shouldnt even be on there anymore, it was supposed to be removed in favor for the remix tracks".
+
+**What was wrong.** Claude Radio (103.5) was still on the dial between Breakline and After Five, on the host and on every guest. The title screen's radio icon carried its name, and two posters in the city told people to tune in.
+
+**What changed.**
+- A station's file can say `"off_air": true`: its files stay where they are and nothing plays them (`core/radio.gd`). Claude Radio's says so, and the scripts that write that file say so too. A car asked to tune to it stays as it was.
+- The title screen's radio icon says "Radio Guide", the name of the window it opens.
+- The two Claude Radio posters are never picked (weight 0). Another poster hangs in their place.
+- The example station's notice is credited to its own station and plays under the hosts' level, as talk.
+
+**On the dial now, eleven stations.** Open Frequency 88.1 (the example mod's: one spoken notice), Bossa Azul 89.9, Small Hours 90.7, namelesswalaby Radio 91.7, Yard Echo 92.9, Steel & Dust 94.5, Blue Current 95.7, Riff Machine 98.3, Low Light 100.7, Breakline 101.9, After Five 105.9. The remix tracks are on these, by genre and mood; they have no station of their own.
+
+**Whose voices are left.** By the credits on record, not by listening: the example notice is Piper's `en_US-norman-medium` made a robot's, and the singing on the remixes is Suno's. No system voice and no recorded speech of a real person is listed. namelesswalaby Radio plays walaby's own recordings.
+
+**Verified.** On today's main with this merged: the load check `LOAD fixed=311 roaming=77`, exit 0, no errors; `radio_guest`, host and guest, eleven stations and Claude Radio refused. Before the merge, on Iteration 929:
+- `radio_guest` failed on main's own code (twelve stations, a car tuned to Claude Radio) and passes now. `--break-radio=offair` puts the station back and fails.
+- `desktop` passes, and `--title-break=dial` fails.
+- `options`, `place_sound`, `helimix`, `helipops`, `ads` (host and guest) and `drivehud` pass.
+- `sounds` passes with 0 faults; `--break=mix` fails. `sound_files`, the credits check (12 stations' files, 126 tracks), the story check and the sweep's own test pass.
+
+**The checks changed.**
+- `radio_guest` (tools/radio.gd) is stricter: Claude Radio must be off the dial and refused when asked for. Its new made fault, `--break-radio=offair`, puts it back.
+- `desktop`: the radio icon may name no station that is off the dial. It wanted Claude Radio's own number before, so it asks something else now, neither looser nor stricter.
+- The two-copy test's check on Claude Radio's running order (songs and talk in turn, 25 to 150 minutes round) is retired with the station: looser. In its place: neither Claude Radio nor Claudia's station on the dial, and eight songs or more.
+- `options` wanted music and talk on Claude Radio; it wants both somewhere on the dial.
+- `helimix`, `helipops` and `place_sound` used Claude Radio as their station and now use After Five and Small Hours. `sounds` measures the loudest song and talk of any station on the dial.
+- `sounds` judged Claude Radio's songs against the engine: no louder than the quietest car engine. That now judges the talk only: looser. A song of walaby's that is louder is listed by name and by how much, as clipping already is. Eleven are: Fries in the Bag by 5.7 dB, Spy Film Tension by 5.2, Pistachios (jungle) by 3.1, the other eight by 0.6 or less. No song's level was changed.
+- `radio_stories` stays: it reads the kept files.
+
+**Not verified.** Nothing was seen or heard on a screen, and nothing on Windows.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

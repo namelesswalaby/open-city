@@ -7,7 +7,8 @@
     {
       "file": "notice.ogg",
       "title": "This frequency is open",
-      "by": "Claude Radio"
+      "by": "Open Frequency",
+      "kind": "hosts"
     }
   ]
 }

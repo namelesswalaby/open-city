@@ -36,7 +36,7 @@
     {"id": "mods", "label": "Mod Folder", "icon": "ui/icons/options.png", "order": 20},
     {"id": "servers", "label": "Server Browser", "icon": "ui/icons/join_game.png", "order": 30},
     {"id": "court", "label": "AI Court Records", "icon": "ui/icons/how_to_play.png", "order": 40},
-    {"id": "radio", "label": "Claude Radio 103.5", "icon": "ui/icons/benchmark.png", "order": 50}
+    {"id": "radio", "label": "Radio Guide", "icon": "ui/icons/benchmark.png", "order": 50}
   ],
   "benchmark": {
     "settle_frames_after_stream": 90,

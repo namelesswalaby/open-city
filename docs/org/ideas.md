@@ -7,7 +7,7 @@ the reason. An idea becomes a queue item only when it is answered "now". walaby,
 
 ## Unanswered
 
-- **Open City development museum · later** (walaby, 2026-12-19). “lets save the museum idea for later.” Preserve the idea of a place to hear Claude Radio's original broadcasts and see how the game grew. A listening exhibit at the Fen Museum on Ditch Walk is one possibility. The venue and any change to 103.5 remain open. No build is queued.
+- **Open City development museum · later** (walaby, 2026-12-19). “lets save the museum idea for later.” Preserve the idea of a place to hear Claude Radio's original broadcasts and see how the game grew. A listening exhibit at the Fen Museum on Ditch Walk is one possibility. The venue remains open. Claude Radio came off the dial on 2026-12-23; its files are kept in `mods/base/radio/claude_radio/`. No build is queued.
 
 - **2026-12-18 15:38 · The quarantine needs a gate.** walaby: "we need to redo the quarrantine because there should be a gate where military vehicles come and go but no civilian vehicles unless they are exiled". The perimeter today has a spike strip at each road's end, a treeline warning and sentinels (`mods/base/scripts/perimeter.gd`, `rules/perimeter.json`). Wanted: one gate in the perimeter where military vehicles come and go, and no civilian vehicle passes it unless it is carrying someone exiled. A change to the perimeter and the map (a new place), so it waits for walaby's yes; to answer with it: where the gate stands, what a player who drives up to it meets, and how an exile is carried out through it (item 521: exile is the sentence; the cause of what is outside is open).
 

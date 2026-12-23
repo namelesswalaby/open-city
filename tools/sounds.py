@@ -42,7 +42,7 @@ Verdicts (each fault names the file):
                 (its peak plus its station's and its own gain_db); a track over on its own only is reported
   M2 mix       the mix as a player hears it (MIX_RULES, near mix_cases below): each case's K-weighted
                 loudness (LUFS) plus its gain in the data, its distance and its bus as shipped;
-                footsteps (the Foley bus's sounds) at least 3 dB under every gun, the car radio under
+                footsteps (the Foley bus's sounds) at least 3 dB under every gun, the car radio (the talk; songs are reported) under
                 the engine
 A file on disk that nothing names is reported, not judged (a mod may add one for later).
 
@@ -500,13 +500,15 @@ def mix_cases(radio_song, radio_talk):
         cases.append(("engine", "the helicopter's engine at a hover, lever centred", "mods/base/" + hs["engine"],
                       float(hs.get("engine_gain_db", -3)) + (-6.0 + 6.0 * load) + (-3.0 + 3.0 * 0.86 * load), "Engines",
                       float(hs.get("engine_reach", 9.0)), float(heli.get("chase_distance", 7.0)), 90.0))
-    station = _json("mods/base/radio/claude_radio/station.json")
     for path, bus, what in ((radio_song, "RadioMusic", "your car radio, its loudest song"),
                             (radio_talk, "RadioHosts", "your car radio, its loudest talk")):
         if not path:
             continue
+        station = _json(os.path.dirname(path) + "/station.json")
         track = next((t for t in station["tracks"] if t.get("file") == os.path.basename(path)), {})
-        cases.append(("radio", what, path, float(station.get("gain_db", 0)) + float(track.get("gain_db", 0)), bus, None, 0.0, 0.0))
+        # (a song of the music mod's is its maker's own level: shown and, over the engine, reported by name below, not
+        # judged; as with clipping. Claude Radio's songs were judged here until it came off the dial, 2026-12-23.)
+        cases.append(("radio" if path.startswith(("mods/base/", "mods/example/")) else "song", what, path, float(station.get("gain_db", 0)) + float(track.get("gain_db", 0)), bus, None, 0.0, 0.0))
     return cases
 
 
@@ -657,11 +659,12 @@ def main():
 
     # the mix
     def loudest(kind):
-        c = [(r["loud"], p) for p, r in results.items() if r and r.get("kind") == kind and "claude_radio" in p]
+        c = [(r["loud"], p) for p, r in results.items() if r and r.get("kind") == kind and "/radio/" in p
+             and not _json(os.path.dirname(p) + "/station.json").get("off_air")]      # (what a player can tune to)
         return max(c)[1] if c else ""
     cases = mix_cases(loudest("radio: song"), loudest("radio: talk"))
     buses = bus_levels()
-    radio = [c[2] for c in cases if c[0] == "radio"]
+    radio = [c[2] for c in cases if c[0] in ("radio", "song")]
     decoded = decode_with_godot(godot, radio, tempfile.mkdtemp(prefix="oc_mix_")) if radio else {}
     mix = []
     for group, what, path, gain, bus, unit, dist, max_dist in cases:
@@ -684,6 +687,19 @@ def main():
             "flat" if unit is None else "reach %4.1f at %.1f m" % (unit, dist), h))
     for bus in sorted(buses):
         print("BUS %-18s %+5.1f dB as shipped (with what it sends through)" % (bus, buses[bus]))
+    engine = min([m[9] for m in mix if m[0] == "engine"] or [0.0])
+    over = []
+    for p, res in results.items():
+        if res and res.get("kind") == "radio: song" and "/radio/" in p:
+            st = _json(os.path.dirname(p) + "/station.json")
+            track = next((t for t in st.get("tracks", []) if t.get("file") == os.path.basename(p)), None)
+            if track is None or st.get("off_air"):
+                continue
+            h = res["loud"] + float(st.get("gain_db", 0)) + float(track.get("gain_db", 0)) + buses["RadioMusic"]
+            if h > engine:
+                over.append((h - engine, p))
+    for more, p in sorted(over, reverse=True):
+        notes.append("over the engine (reported): %s is heard %.1f dB louder than the quietest engine" % (p, more))
     mix_rules = []
     for what, low, high, by in MIX_RULES:
         lows = [m for m in mix if m[0] == low]

@@ -35,7 +35,7 @@ has played it by hand yet, the line says so.
 - **Photo mode**: hide the screen's clutter, move a camera on a leash, set the hour and a filter, save the picture. Not yet played by hand. (Iteration 336)
 - **Playing together, or alone**: host a game for friends over the network, or play single player with no network at all; a world saved and read back. Multiplayer played by hand (walaby and a guest); single player and saving not yet played by hand. (Iteration 178; Iteration 341; Iteration 310)
 - **Controls**: a how-to-play card, every control listed on F1, every key rebindable, a gamepad. Not yet played by hand with a pad. (Iteration 206; Iteration 283; Iteration 280; Iteration 367)
-- **Claude Radio**: the game's own station, with its songs and short dev stories between them. Not yet played by hand since the stories came. (Iteration 58; Iteration 155)
+- **The radio**: eleven stations, ten of them walaby's, by genre and mood. Claude Radio came off the dial on 2026-12-23. (Iteration 58; Iteration 945)
 - **Mods**: the base game is itself a mod, content is data files, every sound is a file to swap, and a broken mod does not break the game. Not yet played by hand by a modder. (Iteration 330; Iteration 41)
 
 ## Next
