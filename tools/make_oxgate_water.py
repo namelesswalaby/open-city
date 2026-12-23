@@ -8,7 +8,8 @@ south-east corner"). The route is the plan's own (tools/plan_oxgate_town.py: SHO
       made in a copy of the map, the tool left right (what a stale or damaged region.json looks like):
         reef (a strip of corners left up at the seam with the main river), wall (the map's south edge left dry),
         wet (a corner of an Oxgate square and the road's corner at the launch lowered), nocut (the earthwork gone),
-        noflat (the launch's flat, the second earthwork that takes the roll out round the ramp, gone)
+        noflat (the launch's flat, the second earthwork that takes the roll out round the ramp, gone),
+        noroll (the third, that takes the roll out inside the water's whole line, gone)
       made in the tool (the map is built from it, not read):
         dry (the bed raised over the water), ruled (the shore a straight line from place to place of the plan),
         mirror (the shore's east half the west half's twin), step (the launch stood a metre under the road),
@@ -59,7 +60,7 @@ import check_earth as E  # noqa: E402  (the land between corners, as the game ma
 IN_THE_MAP = True       # The open water of piece 1, put in the map by tools/make_region.py.
 BREAK = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--break=")), "") if __name__ == "__main__" else ""
 TOOL_FAULTS = ("dry", "ruled", "mirror", "step", "steep")
-MAP_FAULTS = ("reef", "wall", "wet", "nocut", "noflat")
+MAP_FAULTS = ("reef", "wall", "wet", "nocut", "noflat", "noroll")
 
 NAME = "oxgate_water"
 CELL = 100.0
@@ -86,6 +87,7 @@ MOUTH_HALF = 60.0                               # half the draw's width at its m
 FLAT_HALF = 40.0                                # the launch's flat: this far either side of the draw's middle line,
 FLAT_TO = 0.8                                   # ... from its head to this share of its length,
 FLAT_FACE = 30.0                                # ... the roll coming back over this many metres outside it (no bank steeper than the roll's own),
+ROLL_FACE = 24.0                                # the roll comes out over this many metres inside the water's line (the third earthwork)
 FLAT_Y = 200.0                                  # ... and its level a cut so high that it moves no ground
 RAMP_WIDE = 10.0
 RAMP_END = -1.5                                 # the ramp stops this far under the water
@@ -320,13 +322,18 @@ def earthworks(H, rivers):
     """The map's record: one bare earthwork, its one level the water's line, its ramp the launch (H as lower() left it); and
     the launch's flat, a second bare earthwork that moves no ground (its one level is a cut far above any land) and takes
     the land's roll out round the ramp (core/square.gd: the roll comes out by bare_t, over the first line's face). Without
-    it the roll (up to 2 m) stands beside the ramp's head, where the draw is narrow and the water's face is too far in."""
+    it the roll (up to 2 m) stands beside the ramp's head, where the draw is narrow and the water's face is too far in.
+    The third, oxgate_water_roll, is the same for the water's whole line: bare, its face ROLL_FACE (24 m), so the roll is
+    gone by 24 m inside the line and the bank is the cut's alone (the face's 66 m would take it out only slowly, and the
+    roll's own slope on top of the cut's stood at 31 degrees in the game against the arithmetic's 26.7)."""
     line, _ = water_line(river_run(rivers))
     return [{"name": NAME, "kind": "works", "ways": ROADS, "face": FACE, "bare": True,
              "levels": [{"how": "cut", "y": BED, "line": line}],
              "ramps": [launch(Ground(H), Line(line))]},
             {"name": NAME + "_flat", "kind": "works", "face": FLAT_FACE, "bare": True,
-             "levels": [{"how": "cut", "y": FLAT_Y, "line": flat_line()}]}]
+             "levels": [{"how": "cut", "y": FLAT_Y, "line": flat_line()}]},
+            {"name": NAME + "_roll", "kind": "works", "face": ROLL_FACE, "bare": True,
+             "levels": [{"how": "cut", "y": FLAT_Y, "line": line}]}]
 
 
 # ---- the check ----------------------------------------------------------------------------------------------------------
@@ -389,17 +396,18 @@ def check():
     # What this tool writes, on this map.
     told_h = lower(dict(stored), m["rivers"])
     told_all = earthworks(told_h, m["rivers"])
-    told_e, told_flat = told_all[0], told_all[1]
+    told_e, told_flat, told_roll = told_all[0], told_all[1], told_all[2]
     # What is checked: the map as stored, unless the fault is one made in the tool.
     road_corner = (int(round(ROAD_END[0] / CELL + 0.5)), int(round(ROAD_END[1] / CELL + 0.5)))
     town = sorted(tuple(c["at"]) for c in m["cells"] if "oxgate" in c["block"])
     if BREAK in TOOL_FAULTS:
         print("  (a fault made in the tool: the map is built from it, not read)")
-        got_h, got_e, got_flat = told_h, told_e, told_flat
+        got_h, got_e, got_flat, got_roll = told_h, told_e, told_flat, told_roll
     else:
         got_h = dict(stored)
         got_e = next((e for e in m.get("earthworks", []) if e["name"] == NAME), None)
         got_flat = next((e for e in m.get("earthworks", []) if e["name"] == NAME + "_flat"), None)
+        got_roll = next((e for e in m.get("earthworks", []) if e["name"] == NAME + "_roll"), None)
         mid_j = {j: max(i for (i, jj) in keys if jj == j) for j in set(k[1] for k in keys)}
         if BREAK == "reef":
             for j in range(86, 92):
@@ -415,6 +423,8 @@ def check():
             got_e = None
         elif BREAK == "noflat":
             got_flat = None
+        elif BREAK == "noroll":
+            got_roll = None
     land = Ground(got_h)
     bad = []
 
@@ -425,9 +435,9 @@ def check():
     # 0. the map holds what this tool writes: the corners at the bed, the earthwork to 5 cm
     if BREAK not in TOOL_FAULTS:
         off = [k for k in keys if abs(got_h[k] - told_h[k]) > 0.05]
-        ok("the map holds what this tool writes", not off and got_e is not None and same(told_e, got_e) and got_flat is not None and same(told_flat, got_flat),
-           "%d corners at the bed, the earthwork's %d places and its ramp's %d, the launch's flat %d" % (len(keys), len(told_e["levels"][0]["line"]), len(told_e["ramps"][0]["run"]), len(told_flat["levels"][0]["line"])) if not off and got_e is not None and same(told_e, got_e) and got_flat is not None and same(told_flat, got_flat)
-           else "%d corners off; the earthwork %s; the launch's flat %s" % (len(off), "not in the map" if got_e is None else ("as written" if same(told_e, got_e) else "not what the tool writes"), "not in the map" if got_flat is None else ("as written" if same(told_flat, got_flat) else "not what the tool writes")))
+        ok("the map holds what this tool writes", not off and got_e is not None and same(told_e, got_e) and got_flat is not None and same(told_flat, got_flat) and got_roll is not None and same(told_roll, got_roll),
+           "%d corners at the bed, the earthwork's %d places and its ramp's %d, the launch's flat %d, the roll's %d" % (len(keys), len(told_e["levels"][0]["line"]), len(told_e["ramps"][0]["run"]), len(told_flat["levels"][0]["line"]), len(told_roll["levels"][0]["line"])) if not off and got_e is not None and same(told_e, got_e) and got_flat is not None and same(told_flat, got_flat) and got_roll is not None and same(told_roll, got_roll)
+           else "%d corners off; the earthwork %s; the launch's flat %s; the roll's %s" % (len(off), "not in the map" if got_e is None else ("as written" if same(told_e, got_e) else "not what the tool writes"), "not in the map" if got_flat is None else ("as written" if same(told_flat, got_flat) else "not what the tool writes"), "not in the map" if got_roll is None else ("as written" if same(told_roll, got_roll) else "not what the tool writes")))
     if got_e is None:
         print("OXGATE_WATER: FAIL (%s; no earthwork to check the rest by)" % ", ".join(bad))
         return 1
