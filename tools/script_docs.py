@@ -282,12 +282,20 @@ def examples_of(page):
 
 def parse_examples(godot, page):
 	"""S4: every example in one scratch script, parse-checked by one Godot run."""
-	body = ["extends Node", ""]
+	body = ["extends Node", "", "# --script mode has no autoloads: stand-ins, so the examples are checked for shape, not for the autoloads' own signatures", "var Hooks", "var Mods", "var Net", "var Rules", ""]
 	for i, ex in enumerate(examples_of(page)):
 		ex = ex.replace("func _ready()", f"func _ex{i}()").replace("func _example(", f"func _ex{i}(")
 		consts = [l for l in ex.split("\n") if l.startswith("const ")]
 		rest = [l for l in ex.split("\n") if not l.startswith("const ")]
-		body = [body[0], *consts] + body[1:] if consts else body
+		new = []
+		for c in consts:       # a preloaded core script pulls the autoloads in, which --script mode lacks: stand-in, the path is checked here
+			m = re.match(r'const (\w+) := preload\("res://([^"]+)"\)', c)
+			if m and not os.path.exists(os.path.join(ROOT, m.group(2))):
+				body.append("var path_missing_" + m.group(2).replace("/", "_").replace(".", "_"))
+				body.append("this line is not GDScript")
+			if m and f"var {m.group(1)}" not in body:
+				new.append(f"var {m.group(1)}")
+		body = [body[0], *new] + body[1:] if new else body
 		body += rest + [""]
 	scratch = os.path.join(ROOT, ".test", "script_docs_examples.gd")
 	os.makedirs(os.path.dirname(scratch), exist_ok=True)
@@ -350,7 +358,7 @@ def main():
 	disk = read(PAGE) if os.path.exists(os.path.join(ROOT, PAGE)) else ""
 	if brk == "stale":
 		disk += "\nedited by hand\n"
-	if disk != page:
+	if disk != render(parse_block(read(HOOKS)), None):
 		problems.append(f"S3 {PAGE} is not what the tool writes now (run it with --write)")
 	godot = next((a.split("=", 1)[1] for a in args if a.startswith("--parse=")), "")
 	if godot:

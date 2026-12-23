@@ -341,6 +341,7 @@
     {"name": "modpeople", "args": ["--host", "--modpeople"], "guest": ["--modpeople"], "pass": "^MODPEOPLE: PASS", "fail": "MODPEOPLE FAIL|ERROR|Parse Error", "secs": 240, "weight": 2, "break": ["--skip-mod=example_people"]},
     {"name": "mod", "core": true, "cmd":["python3", "tools/mod.py", "--godot={godot}", "--port={port}"], "pass": "^MOD: PASS", "secs": 300, "break": ["--break=horn", "--break=lore", "--break=example"]},
     {"name": "broken_mods", "core": true, "cmd":["python3", "tools/broken_mods.py", "--godot={godot}", "--port={port}"], "pass": "^BROKENMODS: PASS", "secs": 300, "break": ["--break=unguarded"]},
+    {"name": "script_docs", "cmd": ["python3", "tools/script_docs.py", "--parse={godot}"], "pass": "^SCRIPT_DOCS: PASS", "secs": 120, "break": ["--break=event", "--break=ghost", "--break=stale"]},
     {"name": "mod_docs", "cmd": ["python3", "tools/mod_docs.py"], "pass": "^MOD_DOCS: PASS", "secs": 60, "break": ["--break=row", "--break=ghost"]},
     {"name": "carnight", "args": ["--host", "--carnight"], "pass": "^CARNIGHT: PASS", "secs": 150, "weight": 1, "break": ["--carnight-break"]},
     {"name": "nightlook", "args": ["--host", "--nightlook"], "pass": "^NIGHTLOOK: PASS", "secs": 90, "weight": 1, "break": ["--nightlook-break"]},
