@@ -22,6 +22,8 @@ land) as well as the layout's stretches; the other lines still read the layout.
 """
 import json, math, os, re, sys
 
+import check_earth
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
@@ -623,6 +625,19 @@ ways = [w for w in ways if w["name"] not in bad_place]
 def place_height(p):
     return p[2] if len(p) == 3 else land(p[0], p[1])
 
+
+def dug(x, z):
+    """The land at a place with the map's earthworks in it, in the game's order: what a road lies on there."""
+    h = land(x, z)
+    for e in m.get("earthworks", []):
+        if h is not None and any(x0 <= x <= x1 and z0 <= z <= z1 for x0, x1, z0, z1 in e_boxes[id(e)]):
+            h = check_earth.as_built(e, (x, z), h)
+    return h
+
+
+e_boxes = {id(e): [(min(q[0] for q in v), max(q[0] for q in v), min(q[1] for q in v), max(q[1] for q in v)) for v in [l["line"] for l in e["levels"]] + [[(q[0] + s, q[1] + s) for q in r["run"] for s in (-12, 12)] for r in e.get("ramps", [])]] for e in m.get("earthworks", [])}
+
+
 def half_width(w):
     return (w.get("lanes", 2) * LANE + w.get("median", 0.0)) / 2
 
@@ -770,7 +785,7 @@ for wn, w in enumerate(ways):
 
 def seg_height(a, b, t):
     if len(a) == 2 and len(b) == 2:
-        return land(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
+        return dug(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
     return place_height(a) + (place_height(b) - place_height(a)) * t
 
 bridges, too_close = 0, []

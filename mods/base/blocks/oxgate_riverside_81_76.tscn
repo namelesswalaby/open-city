@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
+
+[node name="oxgate_riverside_81_76" type="Node3D"]
+script = ExtResource("block")
+title = "Riverside Park, Oxgate"
+ground_color = Color(0.33, 0.42, 0.25, 1)
+more = {"roads": false, "pavement_ring": false, "roadside": false, "street_mix": false, "scatter": [{"kind": "tree", "models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [7.0, 11.0], "count": 5, "area": [-49.0, 32.0, -38.5, 46.0], "gap": 8.0, "seed": 6, "clear": []}, {"kind": "tree", "models": ["models/tree_oak.glb", "models/tree_oak.glb", "models/tree_poplar.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [7.0, 11.0], "count": 14, "area": [-14.0, 32.0, 41.0, 46.0], "gap": 6.0, "seed": 7, "clear": []}], "entities": []}
+metadata/_about = "Oxgate's riverside park, one square of it (docs/towns/oxgate.md, number 7). Written by tools/make_oxgate_riverside.py: do not edit by hand."
+
+[node name="Pieces" type="Node3D" parent="."]
+
+[node name="Paving" type="Node3D" parent="."]
+
+[node name="P2" type="Node3D" parent="Paving"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36, 0, 41)
+script = ExtResource("paint")
+size = Vector2(2.5, 18)
+color = Color(0.72, 0.7, 0.66, 1)
+
+[node name="P10" type="Node3D" parent="Paving"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -43, 0, 33.25)
+script = ExtResource("paint")
+size = Vector2(14, 2.5)
+color = Color(0.72, 0.7, 0.66, 1)
+
+[node name="Lamps" type="Node3D" parent="."]

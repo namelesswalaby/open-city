@@ -1,0 +1,9 @@
+[
+  {"name": "p1_from_the_air", "from": [-8290, 70, 8110], "at": [-8145, 0, 7930], "hour": 10.0, "settle": 12.0},
+  {"name": "p2_the_levee_walk", "from": [-8186, 3.8, 7850], "at": [-8176, 4.5, 7770], "hour": 10.0, "settle": 4.0},
+  {"name": "p3_the_bandshell", "from": [-8152, 3.8, 7848], "at": [-8163, 6, 7776], "hour": 10.0, "settle": 4.0},
+  {"name": "p4_the_stair", "from": [-8152, 3.8, 7995], "at": [-8095, 14, 7962], "hour": 10.0, "settle": 4.0},
+  {"name": "p5_from_the_stair", "from": [-8061, 31.0, 7966.5], "at": [-8180, 0, 7985], "hour": 10.0, "settle": 4.0},
+  {"name": "p6_boat_ramp_and_dock", "from": [-8222, 4, 8006], "at": [-8150, 5, 7975], "hour": 10.0, "settle": 4.0},
+  {"name": "p7_from_the_air_north", "from": [-8270, 60, 7560], "at": [-8150, 0, 7800], "hour": 10.0, "settle": 6.0}
+]
