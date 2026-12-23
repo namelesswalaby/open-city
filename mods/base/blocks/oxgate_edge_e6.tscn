@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
 [ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_mobile_home_painted.glb" id="kit_mobile_home_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_mobile_home_painted_b.glb" id="kit_mobile_home_painted_b"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_mobile_home_painted_c.glb" id="kit_mobile_home_painted_c"]
 
@@ -70,8 +71,8 @@ metadata/pad = "homee"
 metadata/height = 4.2
 metadata/walk_in = true
 
-[node name="HomeF" parent="Buildings" instance=ExtResource("kit_mobile_home_painted_c")]
-transform = Transform3D(-0.20791, 0, 0.97815, 0, 1, 0, -0.97815, 0, -0.20791, -35.0, 0, 34.0)
+[node name="HomeF" parent="Buildings" instance=ExtResource("kit_mobile_home_painted")]
+transform = Transform3D(-0.20791, 0, 0.97815, 0, 1, 0, -0.97815, 0, -0.20791, -35.0, 0, 31.5)
 metadata/pad = "homef"
 metadata/height = 4.2
 metadata/walk_in = true
