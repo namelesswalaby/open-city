@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
 [ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_house_frame.glb" id="kit_house_frame"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_house_frame_painted.glb" id="kit_house_frame_painted"]
 
 [node name="oxgate_edge_w4" type="Node3D"]
 script = ExtResource("block")
@@ -21,7 +21,7 @@ color = Color(0.62, 0.59, 0.53, 1)
 
 [node name="Buildings" type="Node3D" parent="."]
 
-[node name="Frame" parent="Buildings" instance=ExtResource("kit_house_frame")]
+[node name="Frame" parent="Buildings" instance=ExtResource("kit_house_frame_painted")]
 transform = Transform3D(0.99619, 0, -0.08716, 0, 1, 0, 0.08716, 0, 0.99619, 22.0, 0, 18.0)
 metadata/pad = "frame"
 metadata/height = 5.7
