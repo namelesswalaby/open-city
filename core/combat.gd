@@ -827,6 +827,7 @@ func _physics_process(delta: float) -> void:
 		_tell_struck()
 
 
+static var own_wheel_break := OS.get_cmdline_user_args().has("--boathead-break=runover")      # made fault (tools/boat_head.gd): the vehicle runs over whoever has just taken its wheel
 ## Cars hurt people on foot. Looks a moment ahead of each moving car, so the player is
 ## thrown clear rather than stopping the car like a bollard.
 func _run_over() -> void:
@@ -841,6 +842,8 @@ func _run_over() -> void:
 		for p in main.players.get_children():
 			var peer: int = p.peer_id
 			if p.in_car or _dead.has(peer) or now < float(_hit_at.get(peer, -10.0)) + 1.0:
+				continue
+			if not own_wheel_break and (int(v.driver_id) == peer or v.seat_of(peer) >= 0):      # a guest given the seat a moment ago, whose own word (in_car) is still on its way (card Q9)
 				continue
 			var at: Vector3 = v.global_transform.affine_inverse() * (p.global_position + Vector3.UP * 0.9)
 			if absf(at.x) > half.x + 0.45 or at.y < -0.6 or at.y > 2.2:       # beside it, under it, or standing on the roof

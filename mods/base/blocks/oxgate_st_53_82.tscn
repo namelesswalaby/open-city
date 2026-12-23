@@ -1,0 +1,124 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_gable_cottage_painted_c.glb" id="kit_gable_cottage_painted_c"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_fourplex_painted.glb" id="oxgate_fourplex_painted"]
+
+[node name="oxgate_st_53_82" type="Node3D"]
+script = ExtResource("block")
+title = "Rye Street, Oxgate"
+ground_color = Color(0.36, 0.42, 0.27, 1)
+more = {"roads":false,"pavement_ring":false,"land_ground":true,"paint_reach":50,"scatter":[{"kind":"tree","models":["models/tree_oak.glb","models/tree_oak.glb","models/tree_poplar.glb"],"leaves":["#5a8a4c","#66944f","#4f7e45"],"count":6,"area":[-48,-48,48,48],"gap":11.0,"seed":5382,"height":[6,11],"clear":[[-18.9,46.9,-13.9,51],[-19.6,44.1,-14.6,49.1],[-20.4,41.3,-15.4,46.3],[28.3,46.8,33.3,51],[28.1,43.9,33.1,48.9],[27.9,41.0,32.9,46.0],[27.6,38.1,32.6,43.1],[27.4,35.2,32.4,40.2],[27.2,32.3,32.2,37.3],[27.0,29.4,32.0,34.4],[26.5,18.4,39.5,31.4],[-20.9,29.3,-4.2,50.6],[29.4,27.7,50.4,49.2]]}]}
+metadata/_about = "Written by tools/make_oxgate_streets.py from tools/oxgate_streets/: do not edit by hand."
+metadata/ways_out = [["Drive629",-10.9,69.3,-9.7,73.5],["Drive630",31.7,61.1,32.0,65.5]]
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="Drive629_0" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.36, 0, 48.97)
+script = ExtResource("paint")
+size = Vector2(3, 2.06)
+color = Color(0.56, 0.54, 0.48, 1)
+
+[node name="Drive629_1" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.13, 0, 46.63)
+script = ExtResource("paint")
+size = Vector2(3, 3)
+color = Color(0.56, 0.54, 0.48, 1)
+
+[node name="Drive629_2" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.91, 0, 43.83)
+script = ExtResource("paint")
+size = Vector2(3, 3)
+color = Color(0.56, 0.54, 0.48, 1)
+
+[node name="Drive630_3" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.81, 0, 48.92)
+script = ExtResource("paint")
+size = Vector2(3, 2.16)
+color = Color(0.56, 0.54, 0.48, 1)
+
+[node name="Drive630_4" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.59, 0, 46.44)
+script = ExtResource("paint")
+size = Vector2(3, 3)
+color = Color(0.56, 0.54, 0.48, 1)
+
+[node name="Drive630_5" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.36, 0, 43.53)
+script = ExtResource("paint")
+size = Vector2(3, 3)
+color = Color(0.56, 0.54, 0.48, 1)
+
+[node name="Drive630_6" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.14, 0, 40.63)
+script = ExtResource("paint")
+size = Vector2(3, 3)
+color = Color(0.56, 0.54, 0.48, 1)
+
+[node name="Drive630_7" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.92, 0, 37.73)
+script = ExtResource("paint")
+size = Vector2(3, 3)
+color = Color(0.56, 0.54, 0.48, 1)
+
+[node name="Drive630_8" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.7, 0, 34.83)
+script = ExtResource("paint")
+size = Vector2(3, 3)
+color = Color(0.56, 0.54, 0.48, 1)
+
+[node name="Drive630_9" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.48, 0, 31.93)
+script = ExtResource("paint")
+size = Vector2(3, 3)
+color = Color(0.56, 0.54, 0.48, 1)
+
+[node name="Yard630_10" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.95, 0, 24.88)
+script = ExtResource("paint")
+size = Vector2(11, 11)
+color = Color(0.56, 0.54, 0.48, 1)
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Home629" parent="Buildings" instance=ExtResource("kit_gable_cottage_painted_c")]
+transform = Transform3D(0.96428, 0, 0.26488, 0, 1, 0, -0.26488, 0, 0.96428, -12.67, 0, 39.65)
+metadata/pad = "home629"
+metadata/height = 8.12
+metadata/walk_in = true
+metadata/doors = [[1.6, 8.54]]
+metadata/_who = "tenants"
+
+[node name="Home630" parent="Buildings" instance=ExtResource("oxgate_fourplex_painted")]
+transform = Transform3D(0.99711, 0, 0.07602, 0, 1, 0, -0.07602, 0, 0.99711, 40.01, 0, 38.33)
+metadata/pad = "home630"
+metadata/height = 9.93
+metadata/walk_in = true
+metadata/doors = [[-1.7, 8.98]]
+metadata/_who = "mechanic"
+
+[node name="Vehicles" type="Node3D" parent="."]
+
+[node name="Car1" type="Node3D" parent="Vehicles"]
+transform = Transform3D(-0.96428, 0, -0.26488, 0, 1, 0, 0.26488, 0, -0.96428, -17.35, 0.3, 45.85)
+script = ExtResource("spawn")
+thing = "base:pickup"
+use_color = true
+color = Color(0.62, 0.5, 0.3, 1)
+
+[node name="Car2" type="Node3D" parent="Vehicles"]
+transform = Transform3D(0.99896, 0, 0.0455, 0, 1, 0, -0.0455, 0, 0.99896, 34.09, 0.3, 21.99)
+script = ExtResource("spawn")
+thing = "base:sedan"
+use_color = true
+color = Color(0.15, 0.2, 0.38, 1)
+
+[node name="Car3" type="Node3D" parent="Vehicles"]
+transform = Transform3D(0.9987, 0, 0.05106, 0, 1, 0, -0.05106, 0, 0.9987, 36.78, 0.3, 21.78)
+script = ExtResource("spawn")
+thing = "base:pickup"
+use_color = true
+color = Color(0.88, 0.86, 0.8, 1)

@@ -1096,9 +1096,14 @@ func _process(_delta: float) -> void:
 
 
 # Cinematic view follows the seat view in the camera cycle and preserves
-# first_person for the return trip. Only hide a body at its own eyes.
+# first_person for the return trip, and photo mode is opened over it (card Q9). Only hide a
+# body at its own eyes. (--boathead-break=hide: whichever camera looks, as before Windows 418.)
+static var head_break := OS.get_cmdline_user_args().has("--boathead-break=hide")
 func _looking_from_seat(player: Node) -> bool:
-	return player != null and player.get("is_local") == true and player.get("first_person") == true and not player.cine_on()
+	if player == null or player.get("is_local") != true or player.get("first_person") != true:
+		return false
+	var photo = get_tree().current_scene.get("photo")
+	return head_break or not (player.cine_on() or (photo != null and photo.active))
 
 
 ## Put the right person at the wheel, or nobody. who: a player's id, 0 for the game

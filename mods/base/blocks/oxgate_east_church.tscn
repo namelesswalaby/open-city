@@ -1,0 +1,108 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_bay_row_single_12_painted.glb" id="kit_bay_row_single_12_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_bay_rows_6_painted.glb" id="kit_bay_rows_6_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_bay_rows_painted.glb" id="kit_bay_rows_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_country_church_painted.glb" id="kit_country_church_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_tern_church_hall.glb" id="oxgate_tern_church_hall"]
+
+[node name="oxgate_east_church" type="Node3D"]
+script = ExtResource("block")
+title = "Tern Street church and its hall, Oxgate"
+ground_color = Color(0.36, 0.42, 0.27, 1)
+more = {"roads": false, "pavement_ring": false, "land_ground": true, "paint_reach": 50, "scatter": [{"kind": "tree", "models": ["models/tree_oak.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "count": 7, "area": [-41, -36, -22, 8], "gap": 8.0, "seed": 6, "height": [6, 11], "clear": []}, {"kind": "tree", "models": ["models/tree_oak.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "count": 2, "area": [22, -40, 32, -22], "gap": 8.0, "seed": 13, "height": [6, 11], "clear": []}]}
+metadata/_about = "A place on Oxgate's east side (docs/towns/oxgate_town.md). Written by tools/make_oxgate_east.py: do not edit by hand."
+metadata/ways = [[36.0, -46.0, 42.5, 13.0], [-46.0, 13.0, 42.5, 43.0]]
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="Way" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39.25, 0, -16.5)
+script = ExtResource("paint")
+size = Vector2(6.5, 59.0)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="Lot" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.75, 0, 28.0)
+script = ExtResource("paint")
+size = Vector2(88.5, 30.0)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="Path" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.0, 0, -35.7)
+script = ExtResource("paint")
+size = Vector2(3.2, 14.6)
+color = Color(0.55, 0.55, 0.53, 1)
+
+[node name="Across" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 0, -30.5)
+script = ExtResource("paint")
+size = Vector2(29.2, 3.0)
+color = Color(0.55, 0.55, 0.53, 1)
+
+[node name="HallFront" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.3, 0, -20.3)
+script = ExtResource("paint")
+size = Vector2(3.0, 17.4)
+color = Color(0.55, 0.55, 0.53, 1)
+
+[node name="Down" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, -8.0)
+script = ExtResource("paint")
+size = Vector2(3.0, 42.0)
+color = Color(0.55, 0.55, 0.53, 1)
+
+[node name="HallBack" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, 0, 6.0)
+script = ExtResource("paint")
+size = Vector2(11.0, 2.8)
+color = Color(0.55, 0.55, 0.53, 1)
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Church" parent="Buildings" instance=ExtResource("kit_country_church_painted")]
+transform = Transform3D(-1.0, 0, 0.0, 0, 1, 0, -0.0, 0, -1.0, -12.0, 0, -16.0)
+metadata/pad = "church"
+metadata/doors = [[0.0, 12.9]]
+metadata/height = 20.5
+metadata/walk_in = true
+
+[node name="Hall" parent="Buildings" instance=ExtResource("oxgate_tern_church_hall")]
+transform = Transform3D(-0.99452, 0, 0.10453, 0, 1, 0, -0.10453, 0, -0.99452, 22.0, 0, -4.0)
+metadata/pad = "hall"
+metadata/doors = [[4.8, 8.4], [5.2, -8.4]]
+metadata/height = 6.9
+metadata/walk_in = true
+
+[node name="Bays" type="Node3D" parent="."]
+
+[node name="Row1" parent="Bays" instance=ExtResource("kit_bay_rows_painted")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -23.0, 0, 24.9)
+metadata/pad = false
+
+[node name="Row2" parent="Bays" instance=ExtResource("kit_bay_rows_6_painted")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 10.0, 0, 24.9)
+metadata/pad = false
+
+[node name="Row3" parent="Bays" instance=ExtResource("kit_bay_row_single_12_painted")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -23.0, 0, 40.3)
+metadata/pad = false
+
+[node name="Vehicles" type="Node3D" parent="."]
+
+[node name="Car1" type="Node3D" parent="Vehicles"]
+transform = Transform3D(-1.0, 0, 0.0, 0, 1, 0, -0.0, 0, -1.0, -13.6, 0.3, 22.2)
+script = ExtResource("spawn")
+thing = "base:sedan"
+use_color = true
+color = Color(0.3, 0.3, 0.33, 1)
+
+[node name="Car2" type="Node3D" parent="Vehicles"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 7.3, 0.3, 22.2)
+script = ExtResource("spawn")
+thing = "base:pickup"
+use_color = true
+color = Color(0.56, 0.5, 0.4, 1)

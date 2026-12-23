@@ -1,0 +1,16 @@
+{"size": [1024, 384], "pieces": [
+{"name": "patio", "rect": [312, 8, 504, 230], "wrap": false, "metres": [7.0, 3.2]},
+{"name": "table top", "rect": [832, 8, 162, 162], "wrap": false, "metres": [1.35, 1.35]},
+{"name": "table leg", "rect": [936, 272, 32, 32], "wrap": false, "metres": [1.0, 1.0]},
+{"name": "chair seat", "rect": [728, 256, 55, 50], "wrap": false, "metres": [0.5, 0.45]},
+{"name": "cushion", "rect": [936, 192, 64, 64], "wrap": false, "metres": [0.5, 0.5]},
+{"name": "chair back", "rect": [568, 256, 58, 60], "wrap": false, "metres": [0.48, 0.5]},
+{"name": "grill", "rect": [312, 256, 126, 58], "wrap": false, "metres": [1.05, 0.48]},
+{"name": "grill cart", "rect": [456, 256, 92, 62], "wrap": false, "metres": [0.92, 0.62]},
+{"name": "trampoline mat", "rect": [8, 8, 281, 281], "wrap": false, "metres": [3.9, 3.9]},
+{"name": "trampoline skirt", "rect": [8, 336, 480, 8], "wrap": false, "metres": [12.0, 0.14]},
+{"name": "trampoline pole", "rect": [984, 272, 32, 32], "wrap": false, "metres": [1.0, 1.0]},
+{"name": "net cord", "rect": [800, 288, 24, 24], "wrap": false, "metres": [1.0, 1.0]},
+{"name": "dock", "rect": [648, 256, 64, 64], "wrap": false, "metres": [1.0, 1.0]},
+{"name": "mower", "rect": [832, 192, 81, 75], "wrap": false, "metres": [0.54, 0.5]}
+]}

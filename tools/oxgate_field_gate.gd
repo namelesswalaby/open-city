@@ -7,17 +7,21 @@ extends Node
 ##   G2 a sedan drives from the street over the drive to the gate, and backs out to the street again, unhurt;
 ##   G3 a person walks the same way with the walk key alone;
 ##   G4 a person set down on the ditch's bottom, its banks and its drive stands on what is drawn; one set down on a raised
-##      bed stands on the bed;
-##   G5 a guest does G3 and G4 on its own machine, and the host sees it stand as high as it says.
+##      bed stands on the bed; and the rim of a back yard's pool is solid to its outer edge, all the way round;
+##   G5 a guest does G3 and G4 (not the rim) on its own machine, and the host sees it stand as high as it says.
 ##     godot --headless --path . tools/oxgate_field_gate.tscn -- --host --map=base:region --port=N
 ##     godot --headless --path . tools/oxgate_field_gate.tscn -- --join=127.0.0.1 --map=base:region --port=N   (beside it, for G5)
 ##     ... --field-gate-alone         no guest: G5 is said to be not run, and is not a pass of it
 ## Ends FIELD_GATE: PASS or FAIL (the guest's own log: FIELD_GATE guest: PASS or FAIL).
 ## To see it fail: --field-gate-break=step (the drive 0.74 m high with no slope: G1, G2, G3), --field-gate-break=soft (the
-## ditch and the beds drawn and not solid, as they were until 2026-12-23: G4), --field-gate-break=guestsoft on the guest (G5).
+## ditch and the beds drawn and not solid, as they were until 2026-12-23: G4), --field-gate-break=rim (the pool solid to its
+## wall and not under the rim, as it was until 2026-12-23: G4), --field-gate-break=guestsoft on the guest (G5).
 
 const DITCH := Vector2i(-60, 85)
 const BEDS := Vector2i(-71, 84)
+const POOL := Vector2i(-71, 79)
+const POOL_AT := Vector3(1.35, 0, 0.35)      # the pool's middle in its yard's own metres (art/kit_backyard_b.py)...
+const RIM := 2.335                            # ...and a circle on the rim, whose twelve corners reach 2.38
 const STEP := 0.06               # m between two places 5 cm apart (the drive's 1 in 6 makes 0.01)
 const STEEP := 1.0 / 5.0         # over any half metre (1 in 6, and the ground's own fall)
 const NEAR := 0.15               # m: feet this close to the drawn surface stand on it
@@ -291,6 +295,35 @@ func run() -> void:
 				_soften(b)
 		var on: Dictionary = await _on_bed(beds[0])
 		_say(on["ok"], "G4 a person set down on a raised bed at %s stands %.2f m up" % [_flat((beds[0] as Node3D).global_position).snapped(Vector2(0.1, 0.1)), on["up"]])
+
+	root = await _go(POOL, Vector2(0, -46))
+	var yards := _of(root, "Yard*backyard_b") if root != null else []
+	if yards.is_empty() and root != null:
+		print("FIELD_GATE note: what is called a back yard there: ", root.find_children("*backyard*", "", true, false).map(func(n): return "%s %s" % [n.get_class(), root.get_path_to(n)]))
+	if _say(not yards.is_empty(), "G0 %d yards with a pool on square %s" % [yards.size(), POOL]):
+		var yard: Node3D = yards[0]
+		if "rim" in broke:
+			_soften(yard)
+			var wall := StaticBody3D.new()
+			var shape := CollisionShape3D.new()
+			shape.shape = CylinderShape3D.new()
+			(shape.shape as CylinderShape3D).radius = 2.29
+			(shape.shape as CylinderShape3D).height = 1.05
+			wall.add_child(shape)
+			root.add_child(wall)
+			wall.global_position = yard.to_global(POOL_AT) + Vector3.UP * 0.525
+			await get_tree().physics_frame
+			await get_tree().physics_frame
+		var gap := 0.0
+		var asked := 0
+		for i in 12:                                          # (at its corners, where the rim reaches furthest)
+			var at := _flat(yard.to_global(POOL_AT + Vector3(cos(TAU * i / 12.0), 0, sin(TAU * i / 12.0)) * RIM))
+			var drawn := _drawn(yard, at)
+			if drawn - yard.global_position.y < 0.9:
+				continue
+			asked += 1
+			gap = maxf(gap, absf(drawn - _top(at)))
+		_say(asked >= 8 and gap <= NEAR, "G4 the pool's rim at %s, %d places round it: the solid is at most %.2f m from what is drawn" % [_flat(yard.global_position).snapped(Vector2(0.1, 0.1)), asked, gap])
 
 	# G5
 	if "--field-gate-alone" in OS.get_cmdline_user_args():

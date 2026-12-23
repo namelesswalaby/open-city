@@ -521,7 +521,7 @@ def check():
     told_e, told_flat, told_roll = told_all[0], told_all[1], told_all[2]
     # What is checked: the map as stored, unless the fault is one made in the tool.
     road_corner = (int(round(ROAD_END[0] / CELL + 0.5)), int(round(ROAD_END[1] / CELL + 0.5)))
-    town = sorted(tuple(c["at"]) for c in m["cells"] if "oxgate" in c["block"])
+    town = sorted(tuple(c["at"]) for c in m["cells"] if "oxgate" in c["block"] and "oxgate_gorge" not in c["block"])     # (the gorge's own bridge, stair and closures stand over its cut)
     if BREAK in TOOL_FAULTS:
         print("  (a fault made in the tool: the map is built from it, not read)")
         got_h, got_e, got_flat, got_roll = told_h, told_e, told_flat, told_roll
@@ -637,12 +637,15 @@ def check():
        else "%d Oxgate squares; wet or moved: %s" % (len(town), ", ".join("%s at [%d, %d], %.1f m" % (guard.get(k, "an Oxgate square"), k[0], k[1], got_h[k]) for k in wet[:4])))
     # 3. no road or railway is in the water or on its face: no place of a way or a line inside the line or within the face of
     #    it, but the launch's own road end; none on a lowered corner; and the land under each within 300 m is as it was
+    wide3 = Line(line.line, reach=400.0)
     wrong, near_way = [], (1e9, "")
     for w in m["ways"] + m.get("lines", []):
         for p in w.get("run", []):
             if not (min(xs) - 400 < p[0] < max(xs) + 400 and min(zs) - 400 < p[1] < max(zs) + 400):
                 continue
             q = (p[0], p[1])
+            if -wide3.depth(q) >= 400.0 and not wide3.inside(q):
+                continue                     # (the box of a line this long holds other waters' ways: only those within 400 m of this line are its business)
             d = -min(E.seg_dist(q, a, b) for a, b in E.edges(line.line)) if not line.inside(q) else 0.0
             own = math.dist(q, ROAD_END) < 0.1
             k = (int(round(q[0] / CELL + 0.5)), int(round(q[1] / CELL + 0.5)))

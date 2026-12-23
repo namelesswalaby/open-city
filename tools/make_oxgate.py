@@ -16,7 +16,8 @@ in the style of the people who settled it; Oxgate's settlers are in mods/base/di
         into, fronting the street where the houses' fronts stand; the third and fourth houses, their
         gates and sheds as on a row; the shop's yard behind it through the second gate.
 
-    python tools/make_oxgate.py
+    python tools/make_oxgate.py        ends MAKE_OXGATE: PASS, or FAIL with nothing written when the paint
+        (tools/oxgate_painted.py, dress) lost, moved or doubled a building; --break=moved must FAIL
 
 The models are art/oxgate.py's (python art/build.py oxgate). This only places them: change the
 numbers here or the wear in the district's file and run it; do not hand-edit the scenes.
@@ -27,9 +28,12 @@ z -50; the main_market_street's pavement ends 11 m from its middle, at z -39). T
 stand at z -36, 8 m wide, their middles at HOUSE_X: four to a square, 10 m apart, which is the
 town's being less dense than the city's rows (Stanehollow puts twelve on a square).
 """
+import collections
 import json
 import math
 import os
+import re
+import sys
 
 import night_glass_tscn
 import oxgate_painted
@@ -38,6 +42,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..")
 BLOCKS = os.path.join(ROOT, "mods", "base", "blocks")
 DISTRICT = os.path.join(ROOT, "mods", "base", "districts", "farm_town.json")
+BREAK = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--break=")), "")
 
 ID = "Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, %s, %s, %s)"
 TURN = "Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, %s, %s, %s)"       # a quarter turn: a fence piece's length runs north-south
@@ -266,17 +271,38 @@ def steves(ws):
     return s
 
 
+def placed(text):
+    """Each building a scene places, as oxgate_painted.check counts them: its node, the model it is a painting of, where it stands."""
+    return collections.Counter((q[0], oxgate_painted.kit_of(q[1]), tuple(q[2])) for q in oxgate_painted.buildings(text))
+
+
 def write():
+    """Every scene is made and dressed first; if dressing lost, moved or doubled a building, nothing is written (exit 1).
+    --break=moved moves one building of the first block after dressing, and must FAIL."""
     ws = wears()
-    made = []
+    staged = []
     for name, lines in [(n, row(n, ws[n])) for n in ("oxgate_row_a", "oxgate_row_b", "oxgate_row_c")] + \
                        [("oxgate_sale_yard", sale_yard(ws["oxgate_sale_yard"])), ("oxgate_paddock", paddock(ws["oxgate_paddock"])),
                         ("oxgate_steves", steves(ws["oxgate_steves"]))]:
-        out = os.path.join(BLOCKS, name + ".tscn")
-        with open(out, "w", encoding="utf-8", newline="\n") as f:
-            f.write(oxgate_painted.dress(name, "\n".join(lines).rstrip() + "\n"))
-        made.append(name)
-    print("wrote %s (wears from %s)" % (", ".join("mods/base/blocks/%s.tscn" % n for n in made), "mods/base/districts/farm_town.json"))
+        bare = "\n".join(lines).rstrip() + "\n"
+        staged.append((name, bare, oxgate_painted.dress(name, bare)))
+    if BREAK == "moved":                                        # a made fault: the first building of the first block 0.5 m off where it was written
+        name, bare, dressed = staged[0]
+        at = oxgate_painted.buildings(dressed)[0][3]
+        staged[0] = (name, bare, dressed[:at] + re.sub(r"[-\d.]+\)", "0.5)", dressed[at:], count=1))
+    bad = []
+    for name, bare, dressed in staged:
+        a, b = placed(bare), placed(dressed)
+        if a != b or any(v > 1 for v in b.values()):
+            bad.append("%s: %d buildings lost or moved, %d new or doubled" % (name, sum((a - b).values()), sum((b - a).values()) + sum(v - 1 for v in b.values() if v > 1)))
+    if bad:
+        print("MAKE_OXGATE: FAIL, nothing written: " + "; ".join(bad) + (" (broken on purpose: %s)" % BREAK if BREAK else ""))
+        sys.exit(1)
+    for name, _, dressed in staged:
+        with open(os.path.join(BLOCKS, name + ".tscn"), "w", encoding="utf-8", newline="\n") as f:
+            f.write(dressed)
+    print("wrote %s (wears from %s)" % (", ".join("mods/base/blocks/%s.tscn" % n for n, _, _ in staged), "mods/base/districts/farm_town.json"))
+    print("MAKE_OXGATE: PASS (%d blocks, every building where it was written)" % len(staged))
 
 
 if __name__ == "__main__":
