@@ -5,9 +5,13 @@ extends Node
 ## after reaching it, the damage a second, how often the player would have died and how long
 ## from full health each time, and what did most of it. This is the curve walaby sets each
 ## level's targets from (item 622).
-##     -- --host --harmladder                 (break: add --harm-break=off: nothing is recorded; must FAIL)
-##     --harmladder-secs=40                    seconds at each level below seven (default 40)
+##     -- --host --harmladder                 (breaks, must FAIL: --harm-break=off: nothing is recorded;
+##                                             --harm-break=clock: a life timed from the death before, as it was)
+##     --harmladder-secs=40                    seconds at each level below seven (default: STAY, about eight lives each)
 ##     --harmladder-seven=140                  seconds at seven (default 140: past the heavies at 120)
+##     --harmladder-only=7                     that level alone, and every 5 s who is there: how far, moving, what is in their way
+## A level's time is the median of its lives, each from the first hit on full health to the last; at least
+## LIVES_LEAST of them, or the level is not judged (and fails). The fastest and slowest are printed.
 ## Verdicts: the player took no real harm at any level; hits were recorded from level three
 ## (where the police shoot anyone); at seven the shadow health ran out at least once; the
 ## file user://logs/harm_<date>.csv has the rows; "Copy harm report" names level seven.
@@ -18,8 +22,16 @@ var cops: Node
 var me: Node3D
 const TARGETS := {3: 12.0, 4: 8.0, 5: 5.0, 6: 3.0, 7: 1.5}      # item 622, walaby: "Steady level-7 ramp"
 var failed := 0
-var secs := 40.0
+const STAY := {1: 15.0, 2: 15.0, 3: 110.0, 4: 80.0, 5: 55.0, 6: 45.0}      # seconds: the police's way there, then some eight lives at the target
+const LIVES_LEAST := 5
+var secs := 0.0                  # (0: STAY)
 var seven := 140.0
+var only := 0
+var _fresh := true               # this tool's own stopwatch, beside the recorder's: the next hit is on full health
+var _hit_at := 0.0
+var _timed := 0
+var _listening := true
+var _wrong: Array = []           # lives the recorder timed otherwise than the stopwatch
 
 
 func run(m: Node) -> void:
@@ -30,6 +42,8 @@ func run(m: Node) -> void:
 			secs = float(a.get_slice("=", 1))
 		elif a.begins_with("--harmladder-seven="):
 			seven = float(a.get_slice("=", 1))
+		elif a.begins_with("--harmladder-only="):
+			only = int(a.get_slice("=", 1))
 	for rule in ["base:pedestrians", "base:traffic"]:
 		Rules.set_value(rule, 0)
 	Rules.set_value("base:time_of_day", 13.0)
@@ -43,28 +57,43 @@ func run(m: Node) -> void:
 	var home: Vector3 = me.global_position
 	var level_at: Array = cops.response.get("level_at", [1, 2, 6, 12, 20, 30, 40])
 	var health_low := INF
+	await _crossing(rec, level_at)
+	Hooks.on("harm_recorded", _stopwatch)
+	var busts := int(cops.stats.get("busts", 0))
 	for level in range(1, 8):
+		if only > 0 and level != only:
+			continue
 		_clear()
 		cops.heat.clear()
 		await _wait(1.0)
+		rec.shadow.clear()               # (each level begins on full health, whatever the level below left)
+		_fresh = true
 		me.global_position = main.ground(Vector3(home.x, 0, home.z)) + Vector3.UP      # (the ground is added to the height given: from home itself they were dropped some 7 m and hurt)
 		me.velocity = Vector3.ZERO
 		var began := _now()
 		var steps := Engine.get_physics_frames()
-		var stay := seven if level == 7 else secs
+		var next_who := began + 5.0
+		var stay: float = seven if level == 7 else (secs if secs > 0.0 else float(STAY[level]))
 		while _now() - began < stay:
 			cops.heat[1] = float(level_at[level - 1]) + 0.5
 			cops._last_crime[1] = cops._now()
+			cops.arrest[1] = 0.0         # (nobody is arrested here: an arrest puts the player at the police station, and the rest of the level was measured there)
 			health_low = minf(health_low, float(main.combat.health_of(1)))
 			await get_tree().physics_frame
+			if only > 0 and _now() >= next_who:
+				next_who += 5.0
+				_who(_now() - began)
 		print("HARMLADDER level %d stood for %.0f s, the game at %d%% of its full speed" % [level, _now() - began, roundi((Engine.get_physics_frames() - steps) / (_now() - began) / Engine.physics_ticks_per_second * 100.0)])
 	cops.heat.clear()
 	_clear()
+	_listening = false
+	_say(int(cops.stats.get("busts", 0)) == busts, "nobody was arrested: the player stood in one place at every level (%d arrests)" % (int(cops.stats.get("busts", 0)) - busts))
+	_say(_timed >= LIVES_LEAST and _wrong.is_empty(), "the recorder's time from full to dead is this check's own stopwatch's, first hit to last (%d lives, %d timed otherwise%s)" % [_timed, _wrong.size(), "" if _wrong.is_empty() else ": " + ", ".join(_wrong.slice(0, 4))])
 	var table: Array = rec.summary(rec.rows)
 	for s in table:
 		print("HARMLADDER level %d: %d hits, the first %.1f s in, %.1f damage a second while hit, %d deaths (%d whole lives)%s; worst %s (%d%%)" % [
 			int(s["level"]), int(s["hits"]), float(s["first"]), float(s["per_second"]), int(s["deaths"]), int(s["lives"]),
-			(", %.1f s from full to dead" % float(s["to_dead"])) if float(s["to_dead"]) >= 0.0 else "",
+			(", %.1f s from full to dead (the median; %.1f to %.1f)" % [float(s["to_dead"]), float(s["fastest"]), float(s["slowest"])]) if float(s["to_dead"]) >= 0.0 else "",
 			str(s["worst"]), roundi(float(s["worst_share"]) * 100.0)])
 	var levels := {}
 	var deaths_at_seven := 0
@@ -75,13 +104,14 @@ func run(m: Node) -> void:
 	_say(health_low >= float(main.combat.max_health()) - 0.01, "god mode held: the player's own health never fell (lowest %.1f)" % health_low)
 	_say(levels.has(3) and int(levels[3]["hits"]) > 0, "hits were recorded from level three, where the police shoot anyone (%s)" % [levels.keys()])
 	_say(deaths_at_seven >= 1, "at seven the shadow health ran out (%d times)" % deaths_at_seven)
-	# Item 622: a steady ramp. Each level's time from full health to dead lands within 20% of its
+	# Item 622: a steady ramp. Each level's time from full health to dead (the median life) lands within 20% of its
 	# target, and the times fall level by level.
 	var last_t := INF
 	for lv in TARGETS:
 		var got: float = float(levels[lv]["to_dead"]) if levels.has(lv) else -1.0
 		var want: float = TARGETS[lv]
-		_say(got >= want * 0.8 and got <= want * 1.2, "level %d takes %.1f s from full to dead (target %.1f s, within 20%%)" % [lv, got, want])
+		var lives: int = int(levels[lv]["lives"]) if levels.has(lv) else 0
+		_say(lives >= LIVES_LEAST and got >= want * 0.8 and got <= want * 1.2, "level %d takes %.2f s from full to dead (target %.1f s, within 20%%; the median of %d lives, at least %d)" % [lv, got, want, lives, LIVES_LEAST])
 		_say(got >= 0.0 and got < last_t, "level %d is quicker than the level below (%.1f s < %.1f s)" % [lv, got, last_t])
 		last_t = got if got >= 0.0 else last_t
 	var path := "user://logs/harm_%s.csv" % Time.get_date_string_from_system()
@@ -91,6 +121,58 @@ func run(m: Node) -> void:
 	_say(text.contains("level 7"), "Copy harm report names level seven (%d characters)" % text.length())
 	print("HARMLADDER: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
 	get_tree().quit()
+
+
+## Everybody of the police within 150 m who is after the player: where, how fast, and what a line from them meets.
+func _who(at: float) -> void:
+	var here: Vector3 = me.global_position
+	print("HARMLADDER WHO at %.0f s, the player at %s:" % [at, here.snapped(Vector3.ONE * 0.1)])
+	for n in get_tree().get_nodes_in_group("npcs"):
+		if not is_instance_valid(n) or int(n.get("foe")) != 1 or n.global_position.distance_to(here) > 150.0:
+			continue
+		var from: Vector3 = n.global_position + Vector3.UP * 0.5
+		var q := PhysicsRayQueryParameters3D.create(from, here + Vector3.UP * 0.4)
+		q.exclude = [n.get_rid()]
+		var hit: Dictionary = main.get_world_3d().direct_space_state.intersect_ray(q)
+		var what := "nothing"
+		if not hit.is_empty():
+			what = "the player" if hit.collider == me else "%s %s at %.1f m" % [hit.collider.get_class(), str(hit.collider.get_path()).right(70), from.distance_to(hit.position)]
+		print("HARMLADDER WHO   %s %s %.1f m off at %s, %.1f m/s, %d shots, no view for %.1f s, stuck %.1f, dead %s; their line meets %s" % [n.name, n.get("def_id"),
+			n.global_position.distance_to(here), n.global_position.snapped(Vector3.ONE * 0.1), n.linear_velocity.length(), int(n.shots), float(n._no_view), float(n._stuck), n.dead, what])
+
+
+## This check's own time for each life, from the rows as they come: the first hit on full health to the last.
+func _stopwatch(row: Dictionary) -> void:
+	if not _listening:
+		return
+	if _fresh:
+		_hit_at = float(row["time"])
+	_fresh = bool(row["died"])
+	if _fresh:
+		_timed += 1
+		var mine: float = float(row["time"]) - _hit_at
+		if absf(mine - float(row["from_full_s"])) > 0.05:
+			_wrong.append("level %d %.2f s, the recorder %.2f" % [int(row["level"]), mine, float(row["from_full_s"])])
+
+
+## A life begun at one level and ended at another is a death, and neither level's time.
+func _crossing(rec: Node, level_at: Array) -> void:
+	rec.rows.clear()
+	rec.shadow.clear()
+	for level in [3, 4]:
+		cops.heat[1] = float(level_at[level - 1]) + 0.5
+		cops._last_crime[1] = cops._now()
+		await get_tree().physics_frame
+		await get_tree().physics_frame
+		rec.record(1, float(main.combat.max_health()) * 0.6, 0, {})
+	var deaths := 0
+	var lives := 0
+	for s in rec.summary(rec.rows):
+		deaths += int(s["deaths"])
+		lives += int(s["lives"])
+	_say(deaths == 1 and lives == 0, "a life begun at level three and ended at four is a death and no level's time (%d deaths, %d timed)" % [deaths, lives])
+	rec.rows.clear()
+	rec.shadow.clear()
 
 
 func _clear() -> void:
