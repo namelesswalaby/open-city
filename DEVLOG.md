@@ -85621,6 +85621,25 @@ is built and waits for its last check.
 
 **Backlog.** Nothing new.
 
+## Iteration 1026 (2026-12-23 18:55): two painted shopfronts that stand nowhere yet have their roof on its solid
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.925
+
+**What a player sees.** Nothing yet: neither shape stands in a block. When one is used, you will stand on its roof and not 13 cm over it.
+
+**What changed.**
+- `kit_shopfront_narrow_e` and `kit_shopfront_corner_w`: the same mend as the other shopfronts, 11.13 and 13.43 m. 4 models and their 4 far versions. Triangles are the same (768 and 1594 drawn, 984 and 2808 solid; far 38 and 74). The solid did not move. The far versions' small baked picture was baked again (a file 40 and 136 bytes smaller).
+
+**Verified.**
+- `check_roof_solids.py`: narrow_e 0% of 915 places off, before 90%. corner_w 7% of 1891, before 91%; what is left is its corner turret, which was so before.
+- Load check on the merged result, run by the script that lands this: it pushes only at `LOAD fixed=311` with 66 to 89 roaming, no error, exit 0.
+
+**Not verified.** A picture is owed by the PC. Windows, a window, a guest, and a hand on the stick.
+
+**Backlog.** `model_holes` is red on main for `kit_shopfront_corner_w_painted`: one face is turned the wrong way. It was so before this and is not mended here.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
