@@ -83049,6 +83049,19 @@ From `oxgate/town-assembly` 10392a7de (the older blocks' paint, group 3; source 
 - Found on the way, and older than this: standing still, the bake reads a kept square's whole file on the main thread to see whether it is still good (`_fresh`). With the disk jammed by other work one such read held a frame for 15 s. On a quiet disk the slowest piece is 4 to 6 ms. The loader reads the same files on another thread; the bake could too.
 - The junction's paint in a kept square's stamp (Iteration 932): with the next change to `core/baked.gd`.
 
+## Windows 733 (2026-12-23 15:08): Oxgate's Main north and south rows, the rows, the sale yard and Steve's wear their painted models
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.870
+
+**What a player sees.** Main's north and south rows (mainnorth a1 to c1, mainsouth a1 to d1), the rows a to c, the sale yard and Steve's wear their painted models, windows lit at night. With this the older blocks' paint (card T01) is whole on main: 66 blocks, 448 buildings.
+
+From `oxgate/town-assembly` 191fda373 (group 4; source c153f1152). `tools/make_oxgate.py` takes the `dress()` call; it and `make_oxgate_hospital.py` made their blocks again, then `tools/oxgate_painted.py` named only these 12. All 12 come out byte-identical to the source. No road changes. **When anything repaints the older blocks, name them: a bare `oxgate_painted.py` also repaints 22 `oxgate_flats_*` blocks that belong to the river flats.**
+
+**Verified.** OXGATE_HOSPITAL PASS; OXGATE_PAINTED and PAINTED WINDOWS PASS (338 models). Drawn near by in these 12 blocks: 34,868 triangles in 355 surfaces, from 95,112 in 1,438 (`oxgate_painted.py`). Over all four groups now on main: 145,822 in 1,141, from 478,914 in 5,445. `plan_oxgate_town` PASS; `check_section oxgate --quick` PASS (4 owed); `check_ways` 1 and `check_earth` 5 failing lines, all main's own. On main at c700175aa (with the open water's third piece) and this piece (before Iteration 942, a streaming change; the load check on the newest main is owed): import 0 errors; `LOAD fixed=311 roaming=77` (walkers 61, cars 16), no ERROR, exit 0.
+
+**Not verified.** A walk along Main's rows, a guest, frame time, pictures, a second reader.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
