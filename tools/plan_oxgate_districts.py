@@ -6,7 +6,7 @@ in the game reads it. x is east, z is south, metres.
 
     python tools/plan_oxgate_districts.py            the checks (PLAN_DISTRICTS: PASS or FAIL)
     python tools/plan_oxgate_districts.py --draw     and art/map/oxgate_district_*.png
-    --break=overlap | island | thin | even | houses | parking | gate | train | walk     made faults, each must FAIL
+    --break=overlap | built | island | thin | even | houses | parking | gate | train | walk     made faults, each must FAIL
 """
 import math
 import os
@@ -151,6 +151,11 @@ if BREAK == "parking":
     SITES = [s[:5] + ([] if s[1] == "Fairgrounds" else s[5],) + s[6:] for s in SITES]
 if BREAK == "gate":                         # the way in to the fairgrounds' field left out
     DRIVES = [q for q in DRIVES if q[0] != "Truck stop"]
+# Sites the game has built since they were drawn: (site, the name its built squares start with). The second college and its shops are
+# the oxgate_college_* squares (Windows WNUM, the second college, all 28 squares; Emmett's ruling, 2026-12-23).
+BUILT_AS = {"The second college": "base:oxgate_college_", "College shops": "base:oxgate_college_"}
+if BREAK == "built":                        # a site of the north side put down on a square the college built: not its own, so it must FAIL
+    SITES.append(("north", "A shed on the college", "nobody", "", [(WORKS, 1, (-3200, 7690, -3185, 7705))], [], 1))
 if BREAK == "overlap":
     SITES.append(("north", "A shed on the bar", "nobody", "", [(WORKS, 1, (-7875, 6765, -7855, 6780))], [(-7900, 6765, -7890, 6780)], 1))
 
@@ -273,8 +278,9 @@ def layout():
     t.add(rect(-6720, 5390, -6500, 5580), "place yards")
     sites = Taken()
     for d, n, _, _, bs, ps, _ in SITES:
+        own = BUILT_AS.get(n)                   # a site already built stands on its own built squares, and on nothing else
         for q in [rect(*b[2]) for b in bs] + [rect(*p) for p in ps]:
-            h = sites.hit(q) or next((w for k in t.keys(q) for s, w in t.at.get(k, ()) if not w.startswith("place") and meet(q, s)), None)
+            h = sites.hit(q) or next((w for k in t.keys(q) for s, w in t.at.get(k, ()) if not w.startswith("place") and not (own and w.startswith("built " + own)) and meet(q, s)), None)
             if h and not (n == "Fairgrounds" and h == "row_6_1"):
                 faults.append("%s on %s" % (n, h))
             sites.add(q, n)

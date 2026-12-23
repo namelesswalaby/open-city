@@ -5,7 +5,7 @@ each part of the town comes to, for the build order. A drawing: nothing in the g
 
     python tools/plan_oxgate_edges.py            the checks (PLAN_EDGES: PASS or FAIL)
     python tools/plan_oxgate_edges.py --draw     and art/map/oxgate_{plots,lane,river_homes,newer_bridge,theme_park,path}.png
-    --break=small | bare | sealed | dark | low | steep | flood | pile | squeeze | open | unguarded | bell | lots | stall     made faults, each must FAIL
+    --break=small | bare | zebra | sealed | dark | low | steep | flood | pile | squeeze | open | unguarded | bell | lots | stall     made faults, each must FAIL
 """
 import math
 import os
@@ -264,18 +264,23 @@ def roads():
 
 
 # Where the path is protected, each written down by hand and held against every road it really meets: (road, x, z, how).
-LIGHTS, RAISED = "its own lights", "a raised crossing"
+LIGHTS, RAISED, ZEBRA = "its own lights", "a raised crossing", "a zebra crossing"
+# The second college's three were lights in the drawing; the college built zebra stripes at (-3210, 7950) on Main Street East and on
+# col_-2_2 at z 7703, 7818 and 7942 (tools/make_oxgate_college.py, CROSSINGS), and the plan takes them as built (Emmett's ruling, 2026-12-23).
+# The path's meeting at z 7984 is drawn 42 m from the built zebra at 7942: it stays a zebra where the drawing has it.
 PROTECTED = [
     ("Cemetery Lane", -4349, 8049, RAISED), ("Cemetery Lane", -3697, 9263, RAISED), ("Court Street", -6348, 8054, RAISED),
-    ("Lab Street", -3574, 7801, RAISED), ("Main Street East", -3215, 7950, LIGHTS), ("Mall Drive", -6348, 8250, LIGHTS),
+    ("Lab Street", -3574, 7801, RAISED), ("Main Street East", -3210, 7950, ZEBRA), ("Mall Drive", -6348, 8250, LIGHTS),
     ("Mallow Street", -5023, 7821, RAISED), ("Maple Street", -6348, 8450, RAISED), ("Mercer Street", -5750, 8061, RAISED),
     ("Pond Lane", -4289, 7838, RAISED), ("Pond Lane", -3868, 7852, RAISED), ("Post Street", -5750, 7851, RAISED),
     ("Rush Street", -5344, 7819, RAISED), ("Seventeenth Street", -5950, 7844, RAISED), ("Seventeenth Street", -5950, 8044, RAISED),
     ("Sixteenth Street", -6050, 7844, RAISED), ("Tern Street", -5150, 8063, RAISED), ("University Avenue", -6348, 7854, RAISED),
-    ("Viaduct Street East", -6309, 8750, RAISED), ("col_-2_2", -3250, 7816, LIGHTS), ("col_-2_2", -3250, 7984, LIGHTS),
+    ("Viaduct Street East", -6309, 8750, RAISED), ("col_-2_2", -3250, 7818, ZEBRA), ("col_-2_2", -3250, 7984, ZEBRA),
     ("col_-3_2", -4850, 7844, LIGHTS), ("col_-3_2", -4850, 8072, LIGHTS), ("col_-3_2", -4850, 9501, LIGHTS),
     ("row_5_1", -6348, 7950, LIGHTS), ("row_6_1", -6140, 9550, LIGHTS), ("row_6_1", -5926, 9550, LIGHTS),
 ]
+if BREAK == "zebra":                        # the college's zebra over Main Street East left out: the built main_street_east must come up bare
+    PROTECTED = [p for p in PROTECTED if p[0] != "Main Street East"]
 if BREAK == "unguarded":                    # Codex's: the crossing of Main by Gully's left out
     PROTECTED = [p for p in PROTECTED if p[0] != "row_5_1"]
 if BREAK == "bell":                         # Codex's: Bell Street run on to the path
@@ -418,8 +423,9 @@ def study():
     ok("the path fits between the signed lots, off the road", not tight and kept >= 4.5, "22 m between them; %.0f m of grass and trees between it and any car" % kept if not tight else "%s wants %.1f m" % (tight[0], wide[tight[0]]))
     length = sum(math.dist(a, b) for _, q in O.PATHS for a, b in zip(q, q[1:]))
     met = meetings()
-    bare = ["%s at (%d, %d)" % m for m in met if not any(p[0] == m[0] and math.dist(p[1:3], m[1:]) < 12 and p[3] for p in PROTECTED)]
-    idle = ["%s at (%d, %d)" % p[:3] for p in PROTECTED if not any(p[0] == m[0] and math.dist(p[1:3], m[1:]) < 12 for m in met)]
+    same = lambda a, b: a.lower().replace("_", " ") == b.lower().replace("_", " ")     # a built way's name, main_street_east, is the drawing's Main Street East
+    bare = ["%s at (%d, %d)" % m for m in met if not any(same(p[0], m[0]) and math.dist(p[1:3], m[1:]) < 12 and p[3] for p in PROTECTED)]
+    idle = ["%s at (%d, %d)" % p[:3] for p in PROTECTED if not any(same(p[0], m[0]) and math.dist(p[1:3], m[1:]) < 12 for m in met)]
     near = room()
     cross = {p[:3]: p[3] for p in PROTECTED}
     ok("it is lit all the way", LAMP <= 30, "%.1f km, %d lamps, one every %.0f m" % (length / 1000, length / LAMP, LAMP))
@@ -428,7 +434,7 @@ def study():
     held = [n for n, e, q in lots if e != q]
     ok("the signed car parks keep their edges and their bays", not out and len(lots) == 31, "%d car parks; %d give up a 2.5 m strip to the path, and none of the %d bays in the game today is on it" % (len(lots), len(held), len(bays)) if not out else "%d bays on the strip, the first at (%d, %d)" % (len(out), out[0][0], out[0][1]))
     lights = [k for k, v in cross.items() if "lights" in v]
-    ok("every road it meets has a protected crossing", met and not bare and not idle, "it meets a road %d times: %d with their own lights, %d raised" % (len(met), len(lights), len(cross) - len(lights)) if not bare and not idle else "; ".join(["bare: " + b for b in bare] + ["no road there: " + b for b in idle])[:300])
+    ok("every road it meets has a protected crossing", met and not bare and not idle, "it meets a road %d times: %d with their own lights, %d zebras, %d raised" % (len(met), len(lights), sum(v == ZEBRA for v in cross.values()), sum(v == RAISED for v in cross.values())) if not bare and not idle else "; ".join(["bare: " + b for b in bare] + ["no road there: " + b for b in idle])[:300])
     ok("5 m between it and any car, but at a crossing", near[0] >= 5, "least %.1f m, by %s (%d, %d)" % near)
     print("    lights at: " + "; ".join("%s (%d, %d)" % k for k in sorted(lights)))
     homes, _, _, _, _, _ = D.layout()
