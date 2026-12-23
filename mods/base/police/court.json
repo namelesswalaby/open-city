@@ -14,7 +14,7 @@
     "remand": "DEFENDANT REMANDED TO THE NEAREST POLICE STATION.  NEXT CASE.",
     "months_each": {
       "Assault": 6, "Breaking in": 9, "Gunfire": 3, "Hit a pedestrian": 4, "Killing an officer": 120,
-      "Murder": 60, "Trespass on a staff line": 2, "Trespass": 1, "Vandalism": 2, "Vehicle theft": 8,
+      "Murder": 60, "Trespass on a staff line": 2, "Trespass": 1, "Vandalism": 2, "Vehicle theft": 8, "Police car theft": 16,
       "Destroyed a vehicle": 5
     },
     "months_other": 3,
