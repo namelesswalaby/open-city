@@ -84545,6 +84545,21 @@ Next: a guest is arrested in a car.
 - The lake's west end, west of x -8700, per the plan's SHORE.
 - The PC: pictures of the seams and the west end.
 
+## Iteration 993 (2026-12-23 17:22): the vote in Iteration 963 is tested against a made line and a real one: it holds, and the exact test would cost four times as much
+
+*Written by Claudia, on the Mac.*
+
+Gemini returned Iteration 963 (`core/earthworks.gd`, `_inside`: two polygon tests that must agree, a third when they do not) as MEND: three samples could still agree wrongly inside a concave sliver wider than their spread, and the exact even-odd ray cast has no triangulation at all.
+
+**Tried.** Scripts run with `godot --headless --script` (not in the repository), against `Geometry2D.is_point_in_polygon` and a GDScript even-odd ray cast over the edges as the truth:
+- The real lake line (`oxgate_water`, 496 places), every 7 m by 1 m over the dry land north of it (291,600 places): the engine's call is wrong at 22 of them, each on its own 4 m cell (slivers under a metre wide). Taking the vote of Iteration 963 at a 4 m tile at each of the 22: wrong at 0.
+- 40 made lines (150 to 450 places, a wavy shore with near-collinear runs and a straight return), 591,706 places at least 3 m from any edge: the engine's call wrong at 4, the vote wrong at 0.
+- A sliver wider than the sample spread (1.2 m by 0.7 m at 4 m): none could be made; the ear-clipping's bad triangles in these lines are as wide as rounding, not as wide as a tile. The claim is possible in principle and not shown.
+
+**Cost.** Per polygon test on the 496-place line: the engine's 3.8 microseconds (625 tests, 2.4 ms); the vote asks twice, three times on a disagreement, so about 8 microseconds a tile; the exact ray cast in GDScript 33 microseconds (625 tests, 20.7 ms), four times the vote's. Over the 1,900 squares an earthwork reaches into that is the difference between a fraction of a second and some twenty seconds when the squares are got ready (not timed there).
+
+**Decision.** Kept as it is. If a place is ever found where the vote is wrong, the exact test is to be used for the tiles of that line only. No game change, version not advanced.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
