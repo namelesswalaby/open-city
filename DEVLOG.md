@@ -83749,6 +83749,24 @@ At 150 ms the fault did not show on today's code either (two runs of eight), so 
 
 **Backlog.** The grenade launcher, which falls short past about 55 m: next.
 
+## Windows 739 (2026-12-23 16:28): `make_oxgate.py` writes nothing when the paint moves a building (mends Windows 733)
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.888 (carried over, not advanced: tools only, no game change; the lander takes main's label at landing)
+
+**What was wrong.** Codex's MEND on Windows 733: `tools/make_oxgate.py` dressed each of its six blocks (`oxgate_painted.dress`) and wrote it at once, so a dressing that lost, moved or doubled a building was written and the run still ended normally. `tools/oxgate_painted.py` already refuses that (`check`, the buildings counted by node, model and place); the maker did not. A gap in a check, not a play fault: nothing in the game changes.
+
+**What changed.** Tools only. The maker makes and dresses all six scenes first, counts each one's buildings (node, the model it is a painting of, its transform) before and after dressing, and on any difference prints `MAKE_OXGATE: FAIL, nothing written` and exits 1 before writing a file. A clean run ends `MAKE_OXGATE: PASS (6 blocks, ...)`. New made fault `--break=moved`: the first building of `oxgate_row_a` 0.5 m off where it was written. One line in `docs/testing_catalog.md`.
+
+**Verified.**
+- The old maker (main's `make_oxgate.py`) with the same building moved by the dressing: it wrote all six blocks, `oxgate_row_a.tscn` one line different, and returned normally (exit 0).
+- The new maker with the dressing moving that building: `MAKE_OXGATE: FAIL, nothing written: oxgate_row_a: 1 buildings lost or moved, 1 new or doubled`, exit 1, no file touched. `--break=moved` the same.
+- The real run: `MAKE_OXGATE: PASS (6 blocks)`, and all six (`oxgate_row_a` to `_c`, `oxgate_sale_yard`, `oxgate_paddock`, `oxgate_steves`) byte-identical to main. `make_oxgate_hospital.py`, which writes the other seven of Windows 733's twelve, `OXGATE_HOSPITAL: PASS` with no file changed. Python only; no game run was needed.
+
+**Not verified.** `make_oxgate_hospital.py` has the same shape (dress, then write) and was not given this guard; a second reader.
+
+**Backlog.** The town walk of card T01 goes on (`pc/town-walk-fixes`).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
