@@ -424,6 +424,8 @@ func hold_up_at(id: String, key: String, secs: float) -> int:
 	s.frac += float(branch_cfg(id).get("drawer", {}).get("rate", 15)) * secs
 	var n := int(floor(s.frac))
 	s.frac -= n
+	if breaks.has("short"):          # made fault (tools/bank_branches.gd B4): the teller hands over less than the rate says, the books balanced
+		n = maxi(1, n - 5)
 	return e.move(drawer_of(HOME if breaks.has("drawer") else id), "purse:" + key, n, "robbed: drawer " + id)
 
 
