@@ -3,6 +3,8 @@
   "leave_out": [
     "art/",
     "preview/",
+    "docs/",
+    "pictures/",
     "launcher/",
     "staging/",
     ".github/",
