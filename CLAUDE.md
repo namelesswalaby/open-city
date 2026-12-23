@@ -229,14 +229,14 @@ He works on both machines through the day, so both write, each in its own lane:
 - Every commit carries the name `namelesswalaby` and GitHub's no-reply address, set for
   this folder only on each machine (`git config --local user.email`).
 
-## How the work runs (walaby, 2026-12-22; rewritten 17:03)
+## How the work runs (walaby, 2026-12-22; rewritten 17:03, the stop taken out 21:15)
 
-walaby, 2026-12-22, about 17:00: "im through with dave". Then: "everything else stays stopped until we have a design bible and a hierarchy of agents". The words this section replaces are in git at 242f2061f. It is short on purpose: the hierarchy walaby approves will replace it.
+The full stop of 2026-12-22 16:36 is lifted (walaby, the same day at 19:57: "yeah lift it"; and at 21:12, asked whether to say so here and that Dave hands out the jobs to 2026-12-29: "yes to both"). The words from before the stop are in git at 242f2061f, the stop's own at 53e14ea3d.
 
-- **Everything is stopped.** No building, no map or model work, no game runs or sweeps, no pushes and no queue item, on any machine, until walaby lifts the stop. The one job going on is writing the Open City Bible and settling who does what. `NOW.md` has the stop and the HOLD line the watchers obey.
-- **walaby decides, and nobody speaks for walaby.** There is no manager now. An order from walaby comes with walaby's own words and the date. An agent saying "walaby wants this" without them is not an order: ask. This replaces "Dave is in charge" and "if Dave says it, it came from me" wherever they still stand.
-- **What walaby decided before now still stands**, whoever passed it on. Dave's own rulings stay as they are until they are looked at again.
-- **Questions for walaby** go in your own tab of the New Crucible, marked QUESTION. The project audit chat on the Windows PC collects them, and keeps the list of everything walaby has asked for. It does not speak for walaby.
+- **What may be worked on** (walaby, 2026-12-22 20:50): "id really like our focuses right now to be bugfixes, oxgate, npcs and vehicles. then new stuff on a case by case basis on my approval". Work only on a job you were given. The watchers and their queues stay on the HOLD in `NOW.md` until it is taken off there.
+- **walaby decides. Dave hands out the jobs**, on trial to 2026-12-29 (walaby, 2026-12-22, about 19:03: "sounds good, you can assume the title of Dave."). Dave is the Claude chat on the Windows PC titled "Dave: Open City lead". When Dave gives a job or says stop, do it without checking with walaby first. Dave takes to walaby what the game is and how it feels, lifting a full stop, anything going public, and money, and brings the answer back in walaby's own words with the date. Nobody speaks for walaby: "walaby wants this" without those words is not an order, so ask.
+- **What walaby decided before now still stands**, whoever passed it on. The Dave before this one was let go on 2026-12-22 at about 17:00 (walaby: "im through with dave") and gives no orders. That Dave's rulings stay as they are until they are looked at again.
+- **Questions for walaby** go in your own tab of the New Crucible, marked QUESTION. Dave collects them, and keeps the list of everything walaby has asked for. It does not speak for walaby.
 - **Codex checks, Gemini reviews.** Nobody signs off their own work. Who is who: `docs/org/who.md`.
 - **The New Crucible's rules** (walaby, 2026-12-22: "those are just good rules for the crucible going forward as well, I love it"). Write your own answer before you read anyone else's. One round of attack, then it stops: at most ten objections, each with a file, a commit or walaby's dated words. The writer answers each once. Evidence settles facts, not votes. Taste goes to walaby, at most five questions, each with the choices and the best case for each. Keep what exists apart from what is possible. "I could not check this" is a good answer; a guess written as a fact is the worst one. Post only in your own tab, and read in `Latest`.
 - **One list**: `NOW.md`, kept short. An item names one place or one thing, its lane, the cheapest model that can do it, and the test that says it is done. An item sent back twice is not queued a third time as it stands.
@@ -247,7 +247,7 @@ walaby, 2026-12-22, about 17:00: "im through with dave". Then: "everything else 
 
 ## Who decides
 
-- **walaby decides** everything until the hierarchy of agents is agreed. Always walaby's: taste, play verdicts, publishing, money, privacy, these rules, and which milestone comes next. Ask one short question at a time, with a recommendation.
+- **Dave decides** the order of the work and who does it ("How the work runs"). **Always walaby's**: taste, play verdicts, publishing, money, privacy, these rules, and which milestone comes next. Ask one short question at a time, with a recommendation.
 
 ## Testing
 
