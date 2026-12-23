@@ -83633,6 +83633,31 @@ A separate run with the far meshes off from the start (`--farcar-off`) also coun
 
 **Backlog.** The second college is next from the back, with 9a62e2da8.
 
+## Iteration 965 (2026-12-23 16:20): A player who takes the wheel of a moving boat is not run over by it
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.885
+
+**What a player sees.** A guest who swims up to a drifting boat and takes its wheel no longer loses health to that same boat in the moment of getting in.
+
+**What was wrong.** The host gives the wheel at once, but the guest's own word that they are seated comes back a moment later. In between, `_run_over` in `core/combat.gd` still took them for a swimmer in the boat's way. Found while driving card Q9.
+
+**What changed.** `_run_over` leaves out whoever the host has given a seat of that vehicle (its wheel or a passenger's seat). One condition. A boat still hurts a swimmer in its way, and hurts somebody it reaches before they have pressed E.
+
+**Verified**, host and guest at Tolvermill, eight drifting boats taken under way at 4.3 to 5.6 m/s (`tools/boat_head.gd`, H4, landed with the next entry):
+- today's code, 50 ms there and back: the guest was run over twice by a boat they were already given, at 4.7 and 5.4 m/s, 10 and 15 health;
+- with the change: 0 times of 8 at 50 ms, and 0 of 8 at 150 ms;
+- the change taken out again (`--boathead-break=runover`): `BOATHEAD: FAIL`, at 4.4 m/s;
+- a swimmer in the way is still hurt: 100 health, then 48.
+- `boat`, `passengers` and `crash_jolt` pass; load check `LOAD fixed=311`, no errors.
+
+At 150 ms the fault did not show on today's code either (two runs of eight), so the check runs at 50 ms.
+
+**Not verified.** Windows. A window. A car or a passenger's seat taken under way: the same line covers them, only boats were driven.
+
+**Backlog.** None from this.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
