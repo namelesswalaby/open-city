@@ -1,0 +1,554 @@
+#!/usr/bin/env python3
+"""Oxgate's open water, piece 1: from the shore's south-east corner to x -3400 (docs/towns/oxgate_brief.md,
+section 1, "The water, first": "Open water runs along the south ... and widens into today's river at the
+south-east corner"). The route is the plan's own (tools/plan_oxgate_town.py: SHORE, SOUTH, smooth()).
+
+    python tools/make_oxgate_water.py                 checks the map as stored (OXGATE_WATER: PASS / FAIL)
+    python tools/make_oxgate_water.py --break=NAME    a made fault, which must FAIL:
+      made in a copy of the map, the tool left right (what a stale or damaged region.json looks like):
+        reef (a strip of corners left up at the seam with the main river), wall (the map's south edge left dry),
+        wet (a corner of an Oxgate square and the road's corner at the launch lowered), nocut (the earthwork gone)
+      made in the tool (the map is built from it, not read):
+        dry (the bed raised over the water), ruled (the shore a straight line from place to place of the plan),
+        mirror (the shore's east half the west half's twin), step (the launch stood a metre under the road),
+        steep (a 20 m face: a bank nobody walks out over)
+
+tools/make_region.py reads it: lower() sets the water's corners in the map's "heights" after the roads are laid,
+and earthworks() goes into the map's "earthworks". The water is in no list of rivers or waters: the sea lies at 0
+everywhere (core/city.gd), so ground below 0 is water.
+
+The bounds of this piece (piece 2 goes on west of x -3400):
+  north   the shore's south-east corner, (-1560, 7560), where the water meets today's river
+  west    x -3400, at the shore's place (-3400, 9890): closed there as a slope until piece 2 opens it
+  east    the main river (the map's river "main", 60 m wide): the line runs 30 m past its middle, in its own wet
+          bed, and every corner west of its middle goes down, so no ground stands between the two waters
+  south   the map's last row of corners, z 10450: the water runs off the map's edge
+
+How it is made:
+  1. lower(): a corner of the squares goes to the bed (BED) when the whole 200 m of ground it carries (the four
+     squares that meet at it) is ground the cut of 2 has already brought to the bed. So a corner moves no ground
+     near at hand; it is there for the far country, which is drawn from the corners alone (core/city.gd
+     _build_far_country). From afar the water's edge stands up to 250 m inside the true shore.
+  2. oxgate_water: one bare earthwork (core/earthworks.gd). Its one level cuts to the bed along the plan's
+     shore, smoothed as the plan smooths it and wandering a few metres more; the land comes down to the bed over
+     FACE metres inside the line (a face is measured inward), at most 27 degrees from the 17 m land: a swimmer
+     walks out anywhere (mods/base/movement/on_foot.json lets one pull up 1.1 m and no more). Bare: inside the
+     line nothing is planted by rule and the land does not roll.
+  3. The launch: the one place a boat can start. The road ends 240 m from the shore and 17 m over it, and a
+     straight ramp cut that far through level land would stand between walls 15 m high. So the water's line runs
+     up to the road's corner as a draw, a narrow dry valley that widens to the shore, its sides the same walkable
+     face; the ramp (10 m wide) is its floor, from the corner of row_6_1 and col_-2_2 down to 1.5 m under the
+     water at the draw's mouth. The ramp's heights are the draw's own, 6 m either side of its middle line.
+
+The check reads the map as stored and holds it to what this tool writes; only a fault made in the tool is built
+from the tool.
+"""
+import json
+import math
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.normpath(os.path.join(HERE, ".."))
+MAP = os.path.join(ROOT, "mods", "base", "maps", "region.json")
+sys.path.insert(0, HERE)
+sys.dont_write_bytecode = True
+import check_earth as E  # noqa: E402  (the land between corners, as the game makes it, and a line's inside)
+
+IN_THE_MAP = True       # The open water of piece 1, put in the map by tools/make_region.py.
+BREAK = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--break=")), "") if __name__ == "__main__" else ""
+TOOL_FAULTS = ("dry", "ruled", "mirror", "step", "steep")
+MAP_FAULTS = ("reef", "wall", "wet", "nocut")
+
+NAME = "oxgate_water"
+CELL = 100.0
+BED = 0.5 if BREAK == "dry" else -4.0           # the water's bed (the map's rivers: RIVER_BED)
+FACE = 20.0 if BREAK == "steep" else 66.0       # the land comes down to the bed over this, inside the line
+STEEPEST = math.tan(math.radians(27.5))         # no bank steeper (the brief: about 27 degrees; a person climbs 50)
+WEST = -3400.0                                  # this piece's west end
+EDGE_Z = 10450.0                                # the map's last row of corners
+PAST_EDGE = 180.0                               # the line runs this far past it: the last corners' ground, and the face
+RIVER = "main"                                  # today's river
+RIVER_REACH = 75.0                              # tools/make_region.py: corners this near a river's middle are its bed
+PAST_MIDDLE = 30.0                              # the line's east edge: this far past the river's middle, its half width
+STEP = 20.0                                     # the shore's places are this far apart
+# The plan's shore (tools/plan_oxgate_town.py SHORE), from the place before this piece (it turns the curve at the
+# west end as the plan's does) to the south-east corner. The check holds these to the plan's.
+PLAN = [(-3820, 9980), (-3400, 9890), (-2980, 9690), (-2790, 9250), (-2600, 8860), (-2290, 8560), (-2080, 8110), (-1790, 7830), (-1560, 7560)]
+# The launch. The road's corner, and the draw from it to the shore.
+ROAD_END = (-3250.0, 9550.0)                    # where row_6_1 and col_-2_2 end, on a corner of the squares
+ROADS = ["row_6_1", "col_-2_2"]
+APEX = (-3250.0, 9562.0)                        # the draw's head, 12 m off the road's middle: the cut starts clear of the road
+BEND = (-3252.0, 9668.0)                        # the draw leaves the road southward and bends to meet the shore square on
+MOUTH_AT = (-3145.0, 9769.0)                    # the shore's place nearest this is the draw's mouth
+MOUTH_HALF = 60.0                               # half the draw's width at its mouth
+RAMP_WIDE = 10.0
+RAMP_END = -1.5                                 # the ramp stops this far under the water
+RAMP_STEP = 8.0
+SIDE = RAMP_WIDE / 2 + 1.0                      # the ramp's heights are the draw's this far either side of its middle: half way out over
+                                                # the 2 m the game takes to bring the land back (RAMP_BLEND), so no kerb stands beside it
+
+
+# ---- the line -----------------------------------------------------------------------------------------------------------
+def smooth(line, step):
+    """The plan's curve through its places (Catmull-Rom, tools/plan_oxgate_town.py smooth), at about `step` metres."""
+    out = []
+    q = [line[0]] + list(line) + [line[-1]]
+    for a, b, c, d in zip(q, q[1:], q[2:], q[3:]):
+        n = max(1, int(math.dist(b, c) / step))
+        for k in range(n):
+            t = k / n
+            out.append(tuple(.5 * (2 * b[i] + (c[i] - a[i]) * t + (2 * a[i] - 5 * b[i] + 4 * c[i] - d[i]) * t * t + (3 * b[i] - a[i] - 3 * c[i] + d[i]) * t ** 3) for i in (0, 1)))
+    return out + [tuple(line[-1])]
+
+
+def wander(s, length):
+    """Metres the shore strays from the plan's curve at s metres along it: nothing at its two ends."""
+    ends = min(1.0, s / 90.0, (length - s) / 90.0)
+    return ends * (5.0 * math.sin(s / 97.0 + 0.6) + 3.0 * math.sin(s / 41.0 + 2.2) + 1.6 * math.sin(s / 17.3 + 4.0))
+
+
+def shore():
+    """The shore of this piece, west to east: [x, z] every STEP metres or so."""
+    if BREAK == "ruled":
+        return [list(map(float, p)) for p in PLAN[1:]]
+    plan = PLAN
+    if BREAK == "mirror":        # the east half is the west half turned about the middle of the line between the ends
+        a, b = PLAN[1], PLAN[-1]
+        mx, mz = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
+        ux, uz = (b[0] - a[0]) / math.dist(a, b), (b[1] - a[1]) / math.dist(a, b)
+        half = [p for p in PLAN[1:] if (p[0] - mx) * ux + (p[1] - mz) * uz < -1.0]
+        twin = []
+        for p in half[::-1]:
+            t = (p[0] - mx) * ux + (p[1] - mz) * uz
+            twin.append((p[0] - 2 * t * ux, p[1] - 2 * t * uz))
+        plan = [PLAN[0]] + half + twin
+    pts = [p for p in smooth(plan, STEP) if p[0] >= WEST - 0.01]
+    if BREAK == "mirror":
+        return [[round(p[0], 1), round(p[1], 1)] for p in pts]
+    ss = [0.0]
+    for a, b in zip(pts, pts[1:]):
+        ss.append(ss[-1] + math.dist(a, b))
+    out = []
+    for n, p in enumerate(pts):
+        a, b = pts[max(0, n - 1)], pts[min(len(pts) - 1, n + 1)]
+        tx, tz = (b[0] - a[0]) / math.dist(a, b), (b[1] - a[1]) / math.dist(a, b)
+        w = wander(ss[n], ss[-1])
+        out.append([round(p[0] - tz * w, 1), round(p[1] + tx * w, 1)])        # (to the land's side when w is over 0)
+    return out
+
+
+def draw_line(sh):
+    """The launch's draw: (the place of the shore its mouth is at, its middle line head to mouth, its west side
+    mouth to head, its east side head to mouth)."""
+    at = min(range(len(sh)), key=lambda n: math.dist(sh[n], MOUTH_AT))
+    mouth = sh[at]
+    mid, west, east = [], [], []
+    n = 30
+    for k in range(n + 1):
+        u = k / n
+        c = [(1 - u) ** 2 * APEX[i] + 2 * u * (1 - u) * BEND[i] + u * u * mouth[i] for i in (0, 1)]
+        d = [2 * (1 - u) * (BEND[i] - APEX[i]) + 2 * u * (mouth[i] - BEND[i]) for i in (0, 1)]
+        L = math.hypot(d[0], d[1])
+        nx, nz = -d[1] / L, d[0] / L                                         # (to the west of a line running south)
+        w = MOUTH_HALF * u
+        ww, we = 2.5 * u * math.sin(u * 9.0 + 1.0), 2.0 * u * math.sin(u * 7.0 + 3.0)      # (the two sides stray, each its own way)
+        mid.append([c[0] + nx * (ww - we) / 2, c[1] + nz * (ww - we) / 2])                 # (the floor: half way between the sides)
+        if k:
+            west.append([round(c[0] + nx * (w + ww), 1), round(c[1] + nz * (w + ww), 1)])
+            east.append([round(c[0] - nx * (w + we), 1), round(c[1] - nz * (w + we), 1)])
+    return at, mid, west[::-1], east
+
+
+def middle(z, run):
+    """The river's middle at z (x), from its run; past its last place, straight on."""
+    pts = [p for p in run if p[1] > 7000]
+    for a, b in zip(pts, pts[1:]):
+        if a[1] <= z <= b[1]:
+            return a[0] + (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1])
+    a, b = pts[-2], pts[-1]
+    return a[0] + (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1])
+
+
+def water_line(run):
+    """The water's closed line: (all of it, how many of its first places are the shore and the draw)."""
+    sh = shore()
+    at, _, west, east = draw_line(sh)
+    keep_w = [p for n, p in enumerate(sh) if n < at and math.dist(p, sh[at]) > MOUTH_HALF + 12.0]
+    keep_e = [p for n, p in enumerate(sh) if n > at and math.dist(p, sh[at]) > MOUTH_HALF + 12.0]
+    line = keep_w + west + [list(APEX)] + east + keep_e
+    n_shore = len(line)
+    north = sh[-1][1]
+    zs = [north] + [p[1] for p in run if north + 1.0 < p[1] < EDGE_Z - 1.0] + [EDGE_Z, EDGE_Z + PAST_EDGE]
+    line += [[round(middle(z, run) + PAST_MIDDLE, 1), round(z, 1)] for z in zs]
+    line.append([WEST, EDGE_Z + PAST_EDGE])
+    return line, n_shore
+
+
+# ---- the land -----------------------------------------------------------------------------------------------------------
+class Ground(E.Land):
+    """The map's land between corners, from a dictionary of corner heights."""
+    def __init__(self, H):
+        self.cell = CELL
+        self.H = H
+        self.j_max = max(k[1] for k in H)
+
+    def corner(self, i, j):
+        return self.H[(i, min(j, self.j_max))]
+
+
+class Line:
+    """A closed line, asked many times how far inside it a place is: exact within `reach`, and `reach` beyond."""
+    def __init__(self, line, reach=75.0):
+        self.line = [tuple(p) for p in line]
+        self.reach = reach
+        self.near = {}
+        for a, b in E.edges(self.line):
+            for i in range(int(math.floor((min(a[0], b[0]) - reach) / CELL)), int(math.floor((max(a[0], b[0]) + reach) / CELL)) + 1):
+                for j in range(int(math.floor((min(a[1], b[1]) - reach) / CELL)), int(math.floor((max(a[1], b[1]) + reach) / CELL)) + 1):
+                    self.near.setdefault((i, j), []).append((a, b))
+
+    def inside(self, p):
+        return E.inside(p, self.line)
+
+    def depth(self, p):
+        near = self.near.get((int(math.floor(p[0] / CELL)), int(math.floor(p[1] / CELL))), [])
+        d = min([E.seg_dist(p, a, b) for a, b in near] + [self.reach])
+        return d if self.inside(p) else -d
+
+
+def cut(land, line, p, face=None, bed=None):
+    """The land at p with the level cut in (core/earthworks.gd, rule 2)."""
+    h = land.at(p)
+    t = E.smoothstep(0.0, FACE if face is None else face, line.depth(p))
+    return h + (min(h, BED if bed is None else bed) - h) * t
+
+
+def ramped(h, ramp, p):
+    """Rule 4: the ramp's own height within half its width of its run, back to h 2 m further out."""
+    half, run = ramp["width"] * 0.5, ramp["run"]
+    best, at = 1e9, 0.0
+    for a, b in zip(run, run[1:]):
+        dx, dz = b[0] - a[0], b[1] - a[1]
+        s = max(0.0, min(1.0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dz) / max(dx * dx + dz * dz, 1e-6)))
+        d = math.hypot(p[0] - a[0] - dx * s, p[1] - a[1] - dz * s)
+        if d < best:
+            best, at = d, a[2] + (b[2] - a[2]) * s
+    if best < half + 2.0:
+        return h + (at - h) * (1.0 - E.smoothstep(half, half + 2.0, best))
+    return h
+
+
+def corners(run):
+    """The corners lower() sets: those whose four squares, every 25 m of them, the cut has already brought to the bed
+    (inside the line by the face or more), or that lie in the main river's own bed beside it (within RIVER_REACH of its
+    middle, where the map's corners are the bed already). So a corner moves no ground the cut has not: the bank is the
+    cut's alone, no steeper for the corners, and the corners are there for the far country."""
+    line = Line(water_line(run)[0])
+    xs = [p[0] for p in line.line]
+    zs = [p[1] for p in line.line]
+    out = []
+    for j in range(int(min(zs) // CELL), int(round(EDGE_Z / CELL + 0.5)) + 1):
+        for i in range(int(min(xs) // CELL), int(max(xs) // CELL) + 2):
+            x, z = (i - 0.5) * CELL, (j - 0.5) * CELL
+            if z < PLAN[-1][1] or not line.inside((x, z)):
+                continue
+            if all(line.depth((x + dx * 0.999, z + dz * 0.999)) >= FACE or abs(x + dx - middle(min(z + dz, EDGE_Z), run)) <= RIVER_REACH
+                   for dx in range(-100, 101, 25) for dz in range(-100, 101, 25)):
+                out.append((i, j))
+    return out
+
+
+def lower(H, rivers):
+    """The water's corners, set in the map's heights (H: (i, j) -> metres) once the roads are laid."""
+    for k in corners(river_run(rivers)):
+        if k in H:
+            H[k] = min(H[k], BED)
+    return H
+
+
+def river_run(rivers):
+    return next(r["run"] for r in rivers if r["name"] == RIVER)
+
+
+def launch(land, line):
+    """The ramp: from the road's corner down the draw's floor to RAMP_END under the water."""
+    _, mid, _, _ = draw_line(shore())
+    path = [list(ROAD_END)]
+    pts = [list(APEX)] + mid[1:]
+    a, b = mid[-2], mid[-1]
+    L = math.dist(a, b)
+    pts += [[b[0] + (b[0] - a[0]) / L * s, b[1] + (b[1] - a[1]) / L * s] for s in range(8, 129, 8)]      # (straight on past the mouth)
+    for a, b in zip([path[0]] + pts, pts):
+        n = max(1, int(round(math.dist(a, b) / RAMP_STEP)))
+        path += [[a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n] for k in range(1, n + 1)]
+    run = [[ROAD_END[0], ROAD_END[1], round(land.at(ROAD_END) - (1.0 if BREAK == "step" else 0.0), 2)]]
+    for n in range(1, len(path)):
+        p, q = path[n], path[n - 1]
+        L = math.dist(p, q)
+        nx, nz = -(p[1] - q[1]) / L, (p[0] - q[0]) / L
+        y = min(run[-1][2], (cut(land, line, (p[0] + nx * SIDE, p[1] + nz * SIDE)) + cut(land, line, (p[0] - nx * SIDE, p[1] - nz * SIDE))) / 2)
+        if y <= RAMP_END:
+            t = (run[-1][2] - RAMP_END) / max(run[-1][2] - y, 1e-6)
+            run.append([round(q[0] + (p[0] - q[0]) * t, 1), round(q[1] + (p[1] - q[1]) * t, 1), RAMP_END])
+            break
+        run.append([round(p[0], 1), round(p[1], 1), round(y, 2)])
+    return {"width": RAMP_WIDE, "run": run}
+
+
+def earthworks(H, rivers):
+    """The map's record: one bare earthwork, its one level the water's line, its ramp the launch. H as lower() left it."""
+    line, _ = water_line(river_run(rivers))
+    return [{"name": NAME, "kind": "works", "ways": ROADS, "face": FACE, "bare": True,
+             "levels": [{"how": "cut", "y": BED, "line": line}],
+             "ramps": [launch(Ground(H), Line(line))]}]
+
+
+# ---- the check ----------------------------------------------------------------------------------------------------------
+def same(a, b, tol=0.05):
+    if isinstance(a, bool) or isinstance(b, bool) or isinstance(a, str) or isinstance(b, str):
+        return a == b
+    if isinstance(a, (int, float)) and isinstance(b, (int, float)):
+        return abs(a - b) <= tol
+    if isinstance(a, dict) and isinstance(b, dict):
+        return a.keys() == b.keys() and all(same(a[k], b[k], tol) for k in a)
+    if isinstance(a, list) and isinstance(b, list):
+        return len(a) == len(b) and all(same(x, y, tol) for x, y in zip(a, b))
+    return a == b
+
+
+def ruled(pts, tol=1.0):
+    """The longest stretch of places in a row that lie on one straight line (to `tol` metres): its length."""
+    worst = 0.0
+    for i in range(len(pts) - 1):
+        j = i + 1
+        while j < len(pts) and all(E.seg_dist(pts[k], pts[i], pts[j]) <= tol for k in range(i + 1, j)):
+            worst = max(worst, math.dist(pts[i], pts[j]))
+            j += 1
+    return worst
+
+
+def turns(pts, step=40.0):
+    """How the line turns, every `step` metres along it (radians)."""
+    even = E.along(pts, 1.0)
+    pick = even[::int(step)]
+    out = []
+    for a, b, c in zip(pick, pick[1:], pick[2:]):
+        t = math.atan2(c[1] - b[1], c[0] - b[0]) - math.atan2(b[1] - a[1], b[0] - a[0])
+        out.append((t + math.pi) % (2 * math.pi) - math.pi)
+    return out
+
+
+def alike(a, b):
+    """How alike two rows of numbers are: 1 the same, 0 nothing in common, -1 opposite."""
+    n = min(len(a), len(b))
+    a, b = a[:n], b[:n]
+    ma, mb = sum(a) / n, sum(b) / n
+    va, vb = sum((x - ma) ** 2 for x in a), sum((y - mb) ** 2 for y in b)
+    return sum((x - ma) * (y - mb) for x, y in zip(a, b)) / math.sqrt(va * vb) if va > 0 and vb > 0 else 1.0
+
+
+def check():
+    if BREAK and BREAK not in TOOL_FAULTS + MAP_FAULTS:
+        print("no such fault: %s" % BREAK)
+        return 2
+    m = json.load(open(MAP, encoding="utf-8"))
+    h = m["heights"]
+    i0, j0 = h["origin"]
+    run = river_run(m["rivers"])
+
+    def table(rows):
+        return {(i0 + a, j0 + b): y for b, row in enumerate(rows) for a, y in enumerate(row)}
+    stored = table(h["rows"])
+    keys = corners(run)
+    # What this tool writes, on this map.
+    told_h = lower(dict(stored), m["rivers"])
+    told_e = earthworks(told_h, m["rivers"])[0]
+    # What is checked: the map as stored, unless the fault is one made in the tool.
+    road_corner = (int(round(ROAD_END[0] / CELL + 0.5)), int(round(ROAD_END[1] / CELL + 0.5)))
+    town = sorted(tuple(c["at"]) for c in m["cells"] if "oxgate" in c["block"])
+    if BREAK in TOOL_FAULTS:
+        print("  (a fault made in the tool: the map is built from it, not read)")
+        got_h, got_e = told_h, told_e
+    else:
+        got_h = dict(stored)
+        got_e = next((e for e in m.get("earthworks", []) if e["name"] == NAME), None)
+        mid_j = {j: max(i for (i, jj) in keys if jj == j) for j in set(k[1] for k in keys)}
+        if BREAK == "reef":
+            for j in range(86, 92):
+                got_h[(mid_j[j], j)] = 2.0
+        elif BREAK == "wall":
+            for k in keys:
+                if k[1] >= 104:
+                    got_h[k] = 2.0
+        elif BREAK == "wet":
+            got_h[road_corner] = BED
+            got_h[max(town)] = BED
+        elif BREAK == "nocut":
+            got_e = None
+    land = Ground(got_h)
+    bad = []
+
+    def ok(name, good, note):
+        print("  %-48s %s  %s" % (name, "pass" if good else "FAIL", note))
+        if not good:
+            bad.append(name)
+    # 0. the map holds what this tool writes: the corners at the bed, the earthwork to 5 cm
+    if BREAK not in TOOL_FAULTS:
+        off = [k for k in keys if abs(got_h[k] - told_h[k]) > 0.05]
+        ok("the map holds what this tool writes", not off and got_e is not None and same(told_e, got_e),
+           "%d corners at the bed, the earthwork's %d places and its ramp's %d" % (len(keys), len(told_e["levels"][0]["line"]), len(told_e["ramps"][0]["run"])) if not off and got_e is not None and same(told_e, got_e)
+           else "%d corners off; the earthwork %s" % (len(off), "not in the map" if got_e is None else ("as written" if same(told_e, got_e) else "not what the tool writes")))
+    if got_e is None:
+        print("OXGATE_WATER: FAIL (%s; no earthwork to check the rest by)" % ", ".join(bad))
+        return 1
+    face = float(got_e["face"])
+    bed = float(got_e["levels"][0]["y"])
+    line = Line(got_e["levels"][0]["line"])
+    ramp = got_e["ramps"][0]
+    told_line, n_shore = water_line(run)
+    shore_pts = [tuple(p) for p in told_line[:n_shore]] if len(got_e["levels"][0]["line"]) == len(told_line) else []
+    shore_pts = [tuple(p) for p in got_e["levels"][0]["line"][:n_shore]] if shore_pts else [tuple(p) for p in told_line[:n_shore]]
+
+    def made(p):
+        return ramped(cut(land, line, p, face, bed), ramp, p)
+    # 1. the plan: this tool's places of the shore are the plan's, and the bounds are the piece's
+    try:
+        import plan_oxgate_town as T
+        plan = [tuple(p) for p in T.SHORE[-len(PLAN):]]
+        homes, places = list(T.RIVER_HOMES), {n: q for n, _, q in T.PLACES if n in ("Fairgrounds", "Shore Park")}
+        said = "the plan's last %d places of its shore" % len(PLAN)
+    except Exception as err:                                                      # (the plan is a drawing's tool: say so, and fail)
+        plan, homes, places, said = [], [], {}, "tools/plan_oxgate_town.py would not load: %s" % err
+    xs, zs = [p[0] for p in line.line], [p[1] for p in line.line]
+    ok("the shore is the plan's, the bounds the piece's", plan == [tuple(p) for p in PLAN] and min(xs) >= WEST - 0.01 and min(zs) >= PLAN[-1][1] - 0.01 and len(places) == 2,
+       "%s; the line runs x %.0f to %.0f, z %.0f to %.0f" % (said, min(xs), max(xs), min(zs), max(zs)))
+    # 2. the town stays dry: no corner of an Oxgate square, the fairgrounds, Shore Park or the river homes is one this tool
+    #    lowers, is under the water, or has ground the earthwork moves
+    guard = {}
+    for (i, j) in town:
+        for a in (0, 1):
+            for b in (0, 1):
+                guard[(i + a, j + b)] = "an Oxgate square"
+    for name, poly in list(places.items()) + [("the river homes", homes)]:
+        for k in stored:
+            p = ((k[0] - 0.5) * CELL, (k[1] - 0.5) * CELL)
+            if abs(p[0] - poly[0][0]) < 3000 and abs(p[1] - poly[0][1]) < 4000 and (E.inside(p, poly) or min(E.seg_dist(p, a, b) for a, b in E.edges(poly)) <= 40.0):
+                guard.setdefault(k, name)
+    wet = sorted(k for k in guard if k in keys or got_h[k] <= 0.0 or abs(made(((k[0] - 0.5) * CELL, (k[1] - 0.5) * CELL)) - got_h[k]) > 0.02)
+    nearest = min(-line.depth(((k[0] - 0.5) * CELL, (k[1] - 0.5) * CELL)) for k in guard) if guard else 0.0
+    ok("the town, the parks and the river homes stay dry", not wet and len(town) == 185,
+       "%d Oxgate squares; %d corners of theirs, the fairgrounds', Shore Park's and the river homes', the lowest %.1f m, none nearer the water's line than %s m" % (
+           len(town), len(guard), min(got_h[k] for k in guard), "%.0f" % nearest if nearest < line.reach else "%.0f" % line.reach + " and more") if not wet
+       else "%d Oxgate squares; wet or moved: %s" % (len(town), ", ".join("%s at [%d, %d], %.1f m" % (guard[k], k[0], k[1], got_h[k]) for k in wet[:4])))
+    # 3. no road or railway is in the water or on its face: no place of a way or a line inside the line or within the face of
+    #    it, but the launch's own road end; none on a lowered corner; and the land under each within 300 m is as it was
+    wrong, near_way = [], (1e9, "")
+    for w in m["ways"] + m.get("lines", []):
+        for p in w.get("run", []):
+            if not (min(xs) - 400 < p[0] < max(xs) + 400 and min(zs) - 400 < p[1] < max(zs) + 400):
+                continue
+            q = (p[0], p[1])
+            d = -min(E.seg_dist(q, a, b) for a, b in E.edges(line.line)) if not line.inside(q) else 0.0
+            own = math.dist(q, ROAD_END) < 0.1
+            k = (int(round(q[0] / CELL + 0.5)), int(round(q[1] / CELL + 0.5)))
+            if not own and -d < near_way[0]:
+                near_way = (-d, w.get("name", "?"))
+            if (not own and -d < face) or line.inside(q) or k in keys or land.at(q) <= 0.0 or abs(made(q) - land.at(q)) > 0.02:
+                wrong.append("%s at (%.0f, %.0f), %.1f m" % (w.get("name", "?"), q[0], q[1], land.at(q)))
+    ok("no road or railway is in the water or on its face", not wrong,
+       "the nearest, %s, is %.0f m from the line; the launch's road end is %.0f m from it and its land does not move" % (near_way[1], near_way[0], -line.depth(ROAD_END)) if not wrong else "; ".join(wrong[:4]))
+    # 4. no reef: every corner of the piece 202 m or more inside the shore and the west end (the face, and a square's
+    #    diagonal) is under the water, to the river's middle and past it; and the ground itself, every 25 m, is at the bed
+    #    wherever it is past the face
+    shore_side = shore_pts + [(WEST, EDGE_Z + PAST_EDGE)]
+    west_end = [(WEST, EDGE_Z + PAST_EDGE), shore_pts[0]]
+
+    def from_shore(p):
+        return min(min(E.seg_dist(p, a, b) for a, b in zip(shore_pts, shore_pts[1:])), E.seg_dist(p, west_end[0], west_end[1]))
+    piece = [k for k in stored if line.inside(((k[0] - 0.5) * CELL, (k[1] - 0.5) * CELL)) and from_shore(((k[0] - 0.5) * CELL, (k[1] - 0.5) * CELL)) >= 142.0 + FACE]
+    reef = sorted(k for k in piece if k[1] < 104 and got_h[k] >= 0.0)
+    high, n_ground = [], 0
+    z = min(zs)
+    while z <= EDGE_Z - 100.0:
+        x = min(xs)
+        while x <= max(xs):
+            if line.depth((x, z)) >= min(face + 1.0, line.reach - 1.0):
+                n_ground += 1
+                y = made((x, z))
+                if y > bed + 0.05 or y >= 0.0:
+                    high.append((x, z, y))
+            x += 25.0
+        z += 25.0
+    ok("no reef between the shore and the river", not reef and not high and len(piece) >= 150 and n_ground >= 2500,
+       "%d corners north of the last two rows under the water, the highest %.1f m; %d places of the ground past the face, the highest %.2f m" % (len(piece) - len([k for k in piece if k[1] >= 104]), max(got_h[k] for k in piece if k[1] < 104), n_ground, max(made((x, z)) for x, z in [(-2400.0, 9800.0), (-1900.0, 9000.0)])) if not reef and not high
+       else "%d corners up, the first [%d, %d] at %.1f m; %d places of ground up%s" % (len(reef), reef[0][0] if reef else 0, reef[0][1] if reef else 0, got_h[reef[0]] if reef else 0.0, len(high), ", the first (%.0f, %.0f) at %.1f m" % high[0] if high else ""))
+    # 5. no wall at the map's south edge: its last two rows of corners, across the piece, are under the water
+    south = [k for k in piece if k[1] >= 104]
+    dry = sorted(k for k in south if got_h[k] >= 0.0)
+    ok("the water runs off the map's south edge", not dry and len(south) >= 24,
+       "%d corners of the last two rows, z %.0f and %.0f, the highest %.1f m" % (len(south), EDGE_Z - CELL, EDGE_Z, max(got_h[k] for k in south)) if not dry
+       else "%d of %d corners dry, the first [%d, %d] at %.1f m" % (len(dry), len(south), dry[0][0], dry[0][1], got_h[dry[0]]))
+    # 6. the main river's east bank is as it was: the line's east edge is in ground that was already wet, and no ground east
+    #    of the river's middle that stands over the water moves
+    edge_pts = [p for p in line.line[n_shore:] if p[1] <= EDGE_Z - CELL and p[0] > WEST + 1.0]
+    edge_high = max(land.at(p) for p in edge_pts)
+    moved = 0
+    for z in range(int(PLAN[-1][1]) - 100, int(EDGE_Z) - 99, 20):
+        for dx in range(0, 160, 10):
+            p = (middle(z, run) + dx, float(z))
+            if land.at(p) >= 0.0 and abs(made(p) - land.at(p)) > 0.02:
+                moved += 1
+    home_d = min(-line.depth(q) if not line.inside(q) else 0.0 for q in homes) if homes else 0.0
+    ok("the main river's east bank is as it was", edge_high < 0.0 and moved == 0 and home_d >= line.reach,
+       "the line's east edge lies in the river's bed, at most %.1f m; no dry ground east of the middle moves; the river homes over %.0f m off" % (edge_high, home_d))
+    # 7. a bank a person walks out over: across the face, every 10 m of the shore, the draw and the west end, metre by metre
+    steep, where = 0.0, None
+    ss = E.along([(WEST, EDGE_Z - 150.0)] + shore_pts, 10.0)             # (up the west end, then the shore west to east)
+    for a, b in zip(ss, ss[1:]):
+        L = math.dist(a, b)
+        if L < 0.5:
+            continue
+        nx, nz = -(b[1] - a[1]) / L, (b[0] - a[0]) / L
+        if not line.inside((a[0] + nx * 3.0, a[1] + nz * 3.0)):
+            nx, nz = -nx, -nz
+        hs = [made((a[0] + nx * d, a[1] + nz * d)) for d in range(-2, int(face) + 4)]
+        s = max(abs(u - v) for u, v in zip(hs, hs[1:]))
+        if s > steep:
+            steep, where = s, a
+    ok("no bank steeper than a swimmer walks out over", steep <= STEEPEST and steep > 0.05,
+       "the steepest falls %.2f m in a metre (%.1f degrees) at (%.0f, %.0f); %d places across the face" % (steep, math.degrees(math.atan(steep)), where[0], where[1], len(ss)))
+    # 8. the shore is not ruled and not a mirror (walaby: "the more things dont feel symmetrical the more its going to feel
+    #    like it was made by humans")
+    straight = ruled(shore_pts)
+    _, _, d_west, d_east = draw_line(shore())
+    plain = [p for p in shore_pts if all(math.dist(p, q) > 0.2 for q in d_west + d_east + [APEX])]      # (the shore without the launch's draw)
+    tn = turns(plain)
+    twin = max(alike(tn, tn[::-1]), alike(tn, [-t for t in tn[::-1]]))
+    ok("the shore is not ruled and not a mirror", straight <= 300.0 and twin < 0.8,
+       "its longest straight stretch is %.0f m (300 at most); its turns are %.2f like their own mirror (1 is a twin, under 0.8 wanted: the plan's one long bend east to north is 0.6 by itself)" % (straight, twin))
+    # 9. the launch: the ramp starts on the road's end at the road's height, never rises, is no steeper than 1 in 8, has no
+    #    wall beside it, and ends under the water
+    rr = ramp["run"]
+    ends = [w["run"][-1][:2] for w in m["ways"] if w["name"] in ROADS] + [w["run"][0][:2] for w in m["ways"] if w["name"] in ROADS]
+    on_road = sum(math.dist(e, rr[0][:2]) < 0.1 for e in ends)
+    step_up = abs(rr[0][2] - land.at(rr[0][:2]))
+    grades = [(a[2] - b[2]) / math.dist(a[:2], b[:2]) for a, b in zip(rr, rr[1:])]
+    beside = 0.0
+    for a, b in zip(rr, rr[1:]):
+        L = math.dist(a[:2], b[:2])
+        nx, nz = -(b[1] - a[1]) / L, (b[0] - a[0]) / L
+        for sgn in (-1.0, 1.0):
+            q = (b[0] + sgn * nx * (ramp["width"] * 0.5 + 2.5), b[1] + sgn * nz * (ramp["width"] * 0.5 + 2.5))
+            beside = max(beside, abs(cut(land, line, q, face, bed) - b[2]))
+    length = sum(math.dist(a[:2], b[:2]) for a, b in zip(rr, rr[1:]))
+    wet_at = next((b for b in rr if b[2] <= 0.0), rr[-1])
+    ok("the launch: from the road down under the water", on_road == 2 and step_up <= 0.05 and min(grades) >= -1e-6 and max(grades) <= 1 / 8.0 and beside <= 1.0 and abs(rr[-1][2] - RAMP_END) <= 0.05,
+       "it starts on the end of %d roads, %.2f m off the road's %.2f m; %.0f m long, steepest 1 in %.1f; the land 2.5 m beside it within %.2f m of it; wet from (%.0f, %.0f), ends at (%.0f, %.0f) %.1f m under" % (
+           on_road, step_up, land.at(rr[0][:2]), length, 1.0 / max(max(grades), 1e-6), beside, wet_at[0], wet_at[1], rr[-1][0], rr[-1][1], -rr[-1][2]))
+    print("OXGATE_WATER: %s" % ("FAIL (%s)" % ", ".join(bad) if bad else "PASS"))
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(check())
