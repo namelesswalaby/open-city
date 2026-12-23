@@ -254,6 +254,7 @@ func run(m: Node) -> void:
 ##       --stamp-only=ST11, --bake-fault=maindisk (both on the main thread, as before) must FAIL it.
 ##   ST13 driving on a slow disk, and on one far too slow: no kept file read or finished off on the main thread, ground
 ##       always there. --disk-as-is: one drive with no made fault, over files kept before. With --stamp-only=ST13, --bake-fault=maindisk must FAIL it.
+##   ST12 a junction gets the same stamp once it is drawn: --stamp-only=ST12 --stamp-fault=paint must FAIL.
 ##   ST10 the middle level's tiles (core/middle.gd) round a player, with no stamp known: each is read, its
 ##       squares' stamps worked out and the tile put in, with no file hashed on the main thread and no
 ##       frame over 12 ms of it; a tile with another stamp is refused; and with the other thread's answers
@@ -298,6 +299,8 @@ func _stamp() -> void:
 		var other: Array = some.filter(func(k): return ways[way][k] != ways["plain"][k])
 		_verdict("ST1 stamps, %s" % way, other.is_empty() and some.size() >= 50 and (way != "other thread" or (here == 0 and there > 0)),
 			"%d of %d scene squares get another stamp than the plain way%s" % [other.size(), some.size(), "" if way != "other thread" else "; %d files hashed on the other thread, %d on the main one" % [there, here]])
+	if stamp_only in ["", "ST12"]:
+		_stamp_paint()
 	city.stream["keep_mb"] = 0.0             # (a square come back to is built again, not taken from memory)
 	city.stream["idle_speed"] = -1.0         # (the idle bake held still: it hashes and builds squares of its own once the mover stops)
 	Engine.max_fps = 60
@@ -359,14 +362,6 @@ func _fresh_start() -> void:
 	Baked.forget()
 	Baked._index = Baked.new()
 	Baked.world_part(city)
-	# A junction drawn has its paint written into the very record its stamp is made from (core/ways.gd),
-	# so a stamp worked out again after that is another one. A real start works it out before: so here too.
-	for rec: Dictionary in city.ways.junction_records().records.values():
-		var paint = rec.get("paint")
-		rec.erase("paint")
-		Baked._rec_part(rec, {})
-		if paint != null:
-			rec["paint"] = paint
 
 
 const STAMP_FROM := Vector3(5600.0, 0.0, 5700.0)       # east through the walled fields and Stanehollow: the squares whose stamps took 200 to 551 ms
@@ -731,6 +726,28 @@ func _disk_drive(name: String, slow: int) -> void:
 			Baked.reads - reads0, used, late, on_main, float(Baked.disk_main[1]) - ms0, float(Baked.disk_main[2]), slow, longest, longest_in, steps.filter(func(x): return x > 25.0).size(), under, hollow,
 			"all within 600 m built %.1f s after it stopped" % settled if settled >= 0.0 else "%d squares STILL MISSING 45 s after it stopped" % _missing(at, 600.0),
 			"" if hashed == 0 else "; %d files hashed on the main thread" % hashed])
+
+
+## ST12: a junction's stamp before it is drawn and after (its paint is then in its record): the same.
+func _stamp_paint() -> void:
+	var recs: Array = city.ways.junction_records().records.values()
+	var painted := 0
+	var moved := 0
+	for rec: Dictionary in recs:
+		var paint = rec.get("paint")
+		rec.erase("paint")
+		Baked.drop_cache()
+		var before := Baked._rec_part(rec, {})
+		if rec.get("drawn", false):
+			city.ways.junction_paint_of(rec)
+		elif paint != null:
+			rec["paint"] = paint
+		Baked.drop_cache()
+		if rec.has("paint"):
+			painted += 1
+			moved += 1 if Baked._rec_part(rec, {}) != before else 0
+	Baked.drop_cache()
+	_verdict("ST12 a junction's paint", painted >= 50 and moved == 0, "%d of %d junctions painted; %d get another stamp once they are (none wanted)" % [painted, recs.size(), moved])
 
 
 ## ST11: nobody moving, on a disk made slow (every kept file read or finished off takes SLOW_MS longer), a third of the
