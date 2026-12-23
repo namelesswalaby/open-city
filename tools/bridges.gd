@@ -3,6 +3,8 @@ extends Node
 ## 30), driven by mods/base/scripts/ambient.gd.
 ##     -- --host --bridges --map=base:region          (no window; about three minutes)
 ##     ... --bridges-only=east_bridge                  one bridge
+##     ... --bridges-back                              the car driven the other way, from the way's
+##                                                     last place towards its first
 ##     ... --bridges-no-kerbs                          kerbs built with no shapes (core/ways.gd kerb_solid)
 ##     ... --bridges-no-deck                           every deck's solid body taken away as
 ##                                                     its square is built: it must FAIL
@@ -56,6 +58,7 @@ var clock := 0.0
 var no_deck := false
 var no_rails := false
 var rails_only := false
+var back := false                # the car over each bridge driven against the way's order of places
 var _stripped_rails := 0
 var _hold := Vector3.INF         # where the player is held (in the air)
 var _car: Dictionary = {}        # the traffic car being followed
@@ -76,6 +79,7 @@ func run(m: Node) -> void:
 	no_deck = OS.get_cmdline_user_args().has("--bridges-no-deck")
 	no_rails = OS.get_cmdline_user_args().has("--bridges-no-rails")
 	rails_only = OS.get_cmdline_user_args().has("--bridges-rails-only")
+	back = OS.get_cmdline_user_args().has("--bridges-back")
 	if OS.get_cmdline_user_args().has("--bridges-no-kerbs"):
 		city.ways.kerb_solid = false      # (kerbs built with no shapes from here on: to tell whether a kerb stops the car)
 	Rules.set_value("base:police", 0)
@@ -109,6 +113,9 @@ func _bridge(way: Dictionary) -> void:
 	_car = {}
 	await get_tree().create_timer(1.0).timeout
 	var keys: Array = way["keys"]
+	if back:
+		keys = keys.duplicate()
+		keys.reverse()
 	var decks: Array = []            # indices i of keys whose stretch i -> i + 1 is a deck
 	for i in keys.size() - 1:
 		if city.ways.is_deck(keys[i], keys[i + 1]):

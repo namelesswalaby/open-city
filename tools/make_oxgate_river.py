@@ -120,24 +120,22 @@ BEACH = 27.0                                    # the same where the land is alr
 # The gentle inside banks: how deep the flat ground is, from the beach's top to the foot of the slope, by z. Under 0 the bank is only eased.
 SHELF_FACE = 150.0                              # the slope from the shelf up to Water Street's side: about 16 degrees
 SHELF = [(8440.0, -80.0), (8500.0, 0.0), (8600.0, 52.0), (8700.0, 76.0), (8800.0, 84.0), (8900.0, 80.0), (9000.0, 92.0), (9100.0, 86.0), (9200.0, 56.0), (9300.0, 2.0), (9380.0, -62.0), (9450.0, -125.0)]
-POINT_FACE = 100.0                              # the west one: its top has to stay east of Bottom Road's closed end
+POINT_FACE = 100.0                              # the west one: its top has to stay east of the west end of Bottom Road's deck
 POINT = [(9320.0, -100.0), (9390.0, -48.0), (9460.0, -4.0), (9550.0, 2.0), (9640.0, 12.0), (9740.0, 20.0), (9830.0, 12.0), (9900.0, 4.0), (9980.0, -8.0), (10070.0, -30.0)]
 # The park's flat ground ends at z 8320 and the straight part's cut ran on behind it, so the shore stepped back 50 m there. CORNER is ground filled up to the park's
 # level behind one shoreline, from the park's own shore to line B's east edge: over CORNER_FACE to the bed, and gone where line B's bank stands by itself.
 CORNER, CORNER_FACE = "oxgate_gorge_corner", 16.0
 CORNER_Z, CORNER_BOX = (8296.0, 8320.0, 8380.0, 8490.0), (-8262.0, -8138.0, 8295.0, 8491.0)
 BED_FACE, BED_IN = 36.0, 5.0                    # the bed's own cut, all under water: this far inside the water's edges, to its depth over this. Off a gentle bank the river's cut is not deep enough by itself
-BOTTOM, BOTTOM_WEST = "row_6_1", "row_6_1_west" # Bottom Road crosses the gorge on the line z 9550 (a corner row of the squares): it is cut there, with no bridge until a later job. Its east part keeps the name
+BOTTOM = "row_6_1"                              # Bottom Road crosses the gorge on the line z 9550 (a corner row of the squares), on a plain deck of the road's own
 BOTTOM_Z = 9550.0
-BOTTOM_END = -8440.0 if BREAK == "overrun" else -8450.0    # the west part's last place: the corner on the west bank's top (a country road ends on a corner, tools/check_ways.py); the land is flat 7 m either side of it (core/square.gd), the rim 7 m on
-CLOSED = {                                      # the two ends at the gorge's rims, each closed by a block of its own: a row of the game's Type III barricades (MUTCD 6K.02, the kit's
-    #   model) facing the traffic, and behind them a run of the game's crash barrier across the road's width. Both are solid: a car is stopped at the barricades.
-    #   (square, the barricades' middle line x, the rail's x, which way the traffic comes from: -1 from the west, +1 from the east)
-    "west": {"cell": (-84, 96), "bars": -8447.8, "rail": -8444.8, "from": -1.0},
-    "east": {"cell": (-81, 96), "bars": -8056.6, "rail": -8058.4, "from": 1.0},
-}
-CLOSED_W = 16.0                                 # the rail's run across the road (the corner's flat strip is 14 m wide)
-BARS = [-2.6, 0.0, 2.6]                         # the barricades across the road (2.44 m wide each, kit_type3_barricade): 7.6 m of 7 m of road
+BOTTOM_ENDS = (-8450.0, -8050.0)                # its deck's two ends, corners of the squares on the banks' tops: the west one, and Water Street's end
+BOTTOM_DECK = [-8408.0, -8366.0, -8324.0, -8282.0, -8240.0, -8196.0, -8158.0, -8120.0, -8085.0]    # its places between, west to east: a pier stands at each, and 44 m over the river's middle has none
+if BREAK == "deck6":
+    BOTTOM_DECK[6] = -8150.0                    # (a made fault: a place on a corner of the squares)
+BOTTOM_LOOK = {"name": "country_bridge", "within": [-8250.0, BOTTOM_Z, 201.0]}      # a country road's own look with its piers 44 m apart, not 22 (mods/base/ways/ways_look.json)
+BOTTOM_OPEN = 40.0                              # the middle of the river has no pier over this width: a boat goes straight through
+BOAT, DECK_DEPTH = 7.5, 1.6                     # the room a boat has under a bridge, and how deep a deck is, top to underside (tools/plan_oxgate_town.py)
 SHORE_Z = 10050.0                               # where the plan's open water begins at the gorge's mouth (plan_oxgate_town.py, SHORE: z 10055 at x -7950, 10060 at -8700)
 BED_COLS, FOOT_COL = (-83, -82), -81            # the corners at x -8350 and -8250 are the bed; those at -8150 the park
 PARK_Z = (7560.0, 8320.0)                       # the park, north to south (the signed drawing's)
@@ -149,8 +147,8 @@ OWN_WAYS = [WAY, "col_-5_1", "farm_town_link"]  # the roads that meet at the bri
 SPURS = [] if BREAK == "mirror" else [(7650.0, 95.0, -8380.0, 22.0), (7965.0, 105.0, -8390.0, 28.0), (8228.0, 140.0, -8332.0, 7.0)]
 EAST_CORNER, WEST_CORNER = (-80, 80), (-84, 80)  # the bridge's two ends, as corners of the squares: the west one is raised to the east one's height, and the deck is level
 LOOK = {"name": "main_street" if BREAK == "bare" else "main_street_bridge", "within": [-8250.0, MAIN, 212.0]}    # the bridge wears Main's look: kerbs and a walk each side (mods/base/ways/ways_look.json)
-TOOL_FAULTS = ("park", "wet", "steep", "mirror", "deck", "dry", "stair", "roadsteep", "bare", "nogate", "pier", "overrun", "short", "steepb", "noshelf", "even", "notch")
-MAP_FAULTS = ("prior", "nocut", "noy", "sag", "nostair", "noroad", "nojoin", "nobench", "nolook", "nowest", "noout", "twolane", "whole", "open", "ruled", "drown", "noground", "reef")
+TOOL_FAULTS = ("park", "wet", "steep", "mirror", "deck", "dry", "stair", "roadsteep", "bare", "nogate", "pier", "deck6", "short", "steepb", "noshelf", "even", "notch")
+MAP_FAULTS = ("prior", "nocut", "noy", "sag", "nostair", "noroad", "nojoin", "nobench", "nolook", "nowest", "noout", "twolane", "noy6", "sag6", "pier6", "ruled", "drown", "noground", "reef")
 WALK = 29.43                                    # the bridge's walks, as the game stands a person on them (the road's 29.20 + 0.08 + the 0.15 kerb)
 STAIR_CELL = (-81, 80)                          # the square the stair's block is on: the bank south of the bridge's east end
 STAIR_AT = (-8104.0, -2.0 if BREAK == "stair" else PARK, 7966.5)    # the stair's middle, and its foot's height (art/oxgate_gorge_stair.py)
@@ -167,7 +165,6 @@ OF_B = ("oxgate_gorge_ground", "oxgate_gorge_shelf", "oxgate_gorge_point", "oxga
 GATE = (-8178.25, -8175.75)                     # the opening in the model's south railing kept for the lift (art/oxgate_gorge_bridge.py: LIFT_X 76.5, 1.25 each side): shut by a plain gate until the lift stands there
 RAIL_Z = 10.82                                  # the railings' middle line, from the bridge's own (the model: 10.64 to 11.0)
 WEST_SCENE = os.path.join(ROOT, "mods", "base", "blocks", "oxgate_gorge_bridge_west.tscn")
-CLOSED_SCENE = os.path.join(ROOT, "mods", "base", "blocks", "oxgate_gorge_closed_%s.tscn")     # Bottom Road's two ends at the gorge (CLOSED)
 WEST_CELL = (-84, 80)                           # the square at the bridge's west end: it holds that end's railings as solid shapes alone, for a player whose view is too short to have the model's square built yet
 WEST_RAILS = (-8444.0, -8350.0)                 # what they cover, west to east
 VIEW_LEAST = 160.0                              # the shortest view the game allows (mods/base/rules/view_distance.json)
@@ -334,7 +331,7 @@ def benches(natural):
     last = [s for s in eb if s[0][1] >= END_Z - 75.0]              # (and one across the south end, where the bed's last corners would leave a trench)
     line = [[round(s[0][0], 1), round(s[0][1], 1)] for s in last] + [[round(s[1][0], 1), round(s[1][1], 1)] for s in last[::-1]]
     strips.append({"how": "fill", "y": round(min(land(*q) for q in line) - 0.05, 2), "line": line})
-    out = [{"name": "oxgate_gorge_ground", "kind": "works", "ways": OWN_WAYS + [BOTTOM, BOTTOM_WEST, ROAD], "face": FILL_FACE, "bare": False, "levels": strips, "ramps": []}]
+    out = [{"name": "oxgate_gorge_ground", "kind": "works", "ways": OWN_WAYS + [BOTTOM, ROAD], "face": FILL_FACE, "bare": False, "levels": strips, "ramps": []}]
     for name, face, side, table in (("oxgate_gorge_shelf", SHELF_FACE, 0, SHELF), ("oxgate_gorge_point", POINT_FACE, 1, POINT)):
         if BREAK == "noshelf" and side == 0:
             continue
@@ -348,7 +345,7 @@ def benches(natural):
                 top.append([round(q[0] + sgn * u[0] * d, 1), round(q[1] + sgn * u[1] * d, 1)])
                 o = st[1 - side]
                 over.append([round(o[0] + (q[0] - o[0]) * 0.05, 1), round(o[1] + (q[1] - o[1]) * 0.05, 1)])      # (all but over to the far edge: the river's cut is deeper there)
-        out.append({"name": name, "kind": "works", "ways": OWN_WAYS + [BOTTOM, BOTTOM_WEST, ROAD], "face": face, "bare": True,
+        out.append({"name": name, "kind": "works", "ways": OWN_WAYS + [BOTTOM, ROAD], "face": face, "bare": True,
                     "levels": [{"how": "cut", "y": PARK, "line": top + over[::-1]}], "ramps": []})
     return out
 
@@ -384,7 +381,7 @@ def river_b(land, before):
                     o = max(24.0, min(FACE_B - 8.0, o))
                 new.append(o)
             off[side] = [(new[max(0, n - 1)] + 8 * new[n] + new[min(len(new) - 1, n + 1)]) / 10 for n in range(len(new))]
-    return {"name": "oxgate_gorge_south", "kind": "works", "ways": OWN_WAYS + [BOTTOM, BOTTOM_WEST, ROAD], "face": FACE_B, "bare": True,
+    return {"name": "oxgate_gorge_south", "kind": "works", "ways": OWN_WAYS + [BOTTOM, ROAD], "face": FACE_B, "bare": True,
             "levels": [{"how": "cut", "y": BED, "line": line()}], "ramps": []}
 
 
@@ -392,7 +389,7 @@ def bed_b():
     """The bed's own cut: BED_IN inside the water's two edges, from past the join to the closed south end."""
     eb = [s for s in edges_b() if s[0][1] >= JOIN + 20.0 and max(s[0][1], s[1][1]) <= END_Z - 10.0]
     line = [[round(s[0][0] - s[2][0] * BED_IN, 1), round(s[0][1] - s[2][1] * BED_IN, 1)] for s in eb] + [[round(s[1][0] + s[2][0] * BED_IN, 1), round(s[1][1] + s[2][1] * BED_IN, 1)] for s in eb[::-1]]
-    return {"name": "oxgate_gorge_bed", "kind": "works", "ways": OWN_WAYS + [BOTTOM, BOTTOM_WEST, ROAD], "face": BED_FACE, "bare": True,
+    return {"name": "oxgate_gorge_bed", "kind": "works", "ways": OWN_WAYS + [BOTTOM, ROAD], "face": BED_FACE, "bare": True,
             "levels": [{"how": "cut", "y": BED, "line": line}], "ramps": []}
 
 
@@ -412,7 +409,7 @@ def corner_b():
         return park + (b - park) * t
     zs = [z0 + (z3 - z0) * k / 20.0 for k in range(21)]
     line = [[round(edge(z) - 0.71 * CORNER_FACE, 1), round(z, 1)] for z in zs] + [[FOOT + 10.0, z3], [FOOT + 10.0, z0]]
-    return {"name": CORNER, "kind": "works", "ways": OWN_WAYS + [BOTTOM, BOTTOM_WEST, ROAD], "face": CORNER_FACE, "bare": True,
+    return {"name": CORNER, "kind": "works", "ways": OWN_WAYS + [BOTTOM, ROAD], "face": CORNER_FACE, "bare": True,
             "levels": [{"how": "fill", "y": PARK, "line": line}], "ramps": []}
 
 
@@ -568,8 +565,7 @@ def cells():
     """The squares this tool puts a block on, for the map's "cells"."""
     return ([{"at": list(STAIR_CELL), "block": "base:oxgate_gorge_stair"}] if os.path.exists(SCENE) else []) \
         + ([{"at": list(BRIDGE_CELL), "block": "base:oxgate_gorge_bridge"}] if os.path.exists(BRIDGE_SCENE) and BREAK != "bare" else []) \
-        + ([{"at": list(WEST_CELL), "block": "base:oxgate_gorge_bridge_west"}] if os.path.exists(WEST_SCENE) and BREAK != "bare" else []) \
-        + [{"at": list(CLOSED[k]["cell"]), "block": "base:oxgate_gorge_closed_%s" % k} for k in CLOSED if os.path.exists(CLOSED_SCENE % k)]
+        + ([{"at": list(WEST_CELL), "block": "base:oxgate_gorge_bridge_west"}] if os.path.exists(WEST_SCENE) and BREAK != "bare" else [])
 
 
 def scene():
@@ -695,88 +691,18 @@ shape = SubResource("rail_shape")
 """ % {"len": WEST_RAILS[1] - WEST_RAILS[0], "x": (WEST_RAILS[0] + WEST_RAILS[1]) / 2 - cx, "z": MAIN - cz, "y": WALK, "n": -RAIL_Z, "s": RAIL_Z}
 
 
-def cut_bottom(ways):
-    """Bottom Road (row_6_1) over the gorge: its places between the rims go. Its west part becomes a way of its own,
-    BOTTOM_WEST, ending at BOTTOM_END on the west bank's top; its east part keeps the name and starts at Water Street's
-    end, (-8050, 9550), where the two roads meet. No bridge: that is a later job (walaby, 2026-12-23 01:18: the ground
-    and the water first). Run twice, it does the same."""
+def bottom_bridge(ways, land):
+    """Bottom Road over the gorge: one road again, its places between the banks' tops a deck. Its two ends are corners of the
+    squares and carry the land's own height there (core/ways.gd); its places between lie on the straight line from one to
+    the other. The deck, its piers and its rail are the road's own. Run twice, it does the same."""
     w = next(v for v in ways if v["name"] == BOTTOM)
-    old = next((v for v in ways if v["name"] == BOTTOM_WEST), None)
-    places = {}
-    for p in (old["run"] if old else []) + w["run"]:
-        places.setdefault(round(p[0], 1), p)
-    run = [places[x] for x in sorted(places)]
-    west = {k: v for k, v in w.items() if k != "run"}
-    west["name"] = BOTTOM_WEST
-    west["run"] = [p for p in run if p[0] < min(BOTTOM_END, -8450.0) - 0.1] + [[BOTTOM_END, BOTTOM_Z]]
-    w["run"] = [p for p in run if p[0] >= STREET - 0.1]
-    if old is not None:
-        ways.remove(old)
-    ways.insert(ways.index(w), west)
-    return west, w
-
-
-def closed_y(land, side):
-    """The height a closure stands at: the land under its barricades' middle (the corner's flat top)."""
-    return round(land((CLOSED[side]["bars"], BOTTOM_Z)), 2)
-
-
-def closed_scene(side, y):
-    """A closure's block scene, as text: Type III barricades facing the traffic, a crash barrier behind them across the
-    road and its shoulders, and the solid shapes of both, stood at the land's height `y` (closed_y)."""
-    c = CLOSED[side]
-    cx, cz = c["cell"][0] * CELL, c["cell"][1] * CELL
-    turn = "0, 0, -1, 0, 1, 0, 1, 0, 0" if c["from"] < 0 else "0, 0, 1, 0, 1, 0, -1, 0, 0"     # (the models' +z, their traffic face, to the traffic: rows of the basis)
-    out = """[gd_scene load_steps=7 format=3]
-
-[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
-[ext_resource type="Script" path="res://core/blocks/stand_at.gd" id="stand_at"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_type3_barricade.glb" id="bar"]
-[ext_resource type="PackedScene" path="res://mods/base/models/crash_barrier.glb" id="rail"]
-
-[sub_resource type="BoxShape3D" id="bars_shape"]
-size = Vector3(1.22, 1.52, %(bw)s)
-
-[sub_resource type="BoxShape3D" id="rail_shape"]
-size = Vector3(0.3, 0.75, %(rw)s)
-
-[node name="oxgate_gorge_closed_%(side)s" type="Node3D"]
-script = ExtResource("block")
-title = "Bottom Road, closed at the gorge (%(side)s)"
-ground_color = Color(0.372549, 0.431373, 0.282353, 1)
-more = {"roads": false, "pavement_ring": false, "ways_through": true}
-metadata/about = "Written by tools/make_oxgate_river.py: change the tool and run it with --write. Bottom Road is cut where the gorge crosses it, until its bridge is built."
-
-[node name="Closed" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, %(x)s, 0, %(z)s)
-script = ExtResource("stand_at")
-height = %(y)s
-metadata/pad = false
-metadata/about = "The road ends short of the gorge's rim: Type III barricades (MUTCD 6K.02) facing the traffic, the crash barrier behind them, both solid."
-""" % {"side": side, "bw": round(BARS[-1] - BARS[0] + 2.44, 2), "rw": CLOSED_W, "x": round(c["bars"] - cx, 2), "z": round(BOTTOM_Z - cz, 2), "y": y}
-    for k, b in enumerate(BARS):
-        out += """
-[node name="Barricade%d" parent="Closed" instance=ExtResource("bar")]
-transform = Transform3D(%s, 0, 0, %s)
-""" % (k + 1, turn, b)
-    n = int(round(CLOSED_W / 4.0))
-    for k in range(n):
-        out += """
-[node name="Rail%d" parent="Closed" instance=ExtResource("rail")]
-transform = Transform3D(%s, %s, 0, %s)
-""" % (k + 1, turn, round(c["rail"] - c["bars"], 2), -CLOSED_W / 2 + 2.0 + 4.0 * k)
-    out += """
-[node name="Body" type="StaticBody3D" parent="Closed"]
-
-[node name="Bars" type="CollisionShape3D" parent="Closed/Body"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.76, 0)
-shape = SubResource("bars_shape")
-
-[node name="Rail" type="CollisionShape3D" parent="Closed/Body"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, %s, 0.375, 0)
-shape = SubResource("rail_shape")
-""" % round(c["rail"] - c["bars"], 2)
-    return out
+    x0, x1 = BOTTOM_ENDS
+    y0, y1 = land((x0, BOTTOM_Z)), land((x1, BOTTOM_Z))
+    w["run"] = [p for p in w["run"] if p[0] < x0 - 0.1] + [[x, BOTTOM_Z, round(y0 + (y1 - y0) * (x - x0) / (x1 - x0), 2)] for x in [x0] + BOTTOM_DECK + [x1]] \
+        + [p for p in w["run"] if p[0] > x1 + 0.1]
+    had = w.get("look")
+    w["look"] = [v for v in (had if isinstance(had, list) else [had] if isinstance(had, dict) else []) if not (isinstance(v, dict) and v.get("within") == BOTTOM_LOOK["within"])] + [BOTTOM_LOOK]
+    return w
 
 
 # ---- the check ----------------------------------------------------------------------------------------------------------
@@ -823,7 +749,7 @@ def check():
     told = E.Land(m2)
     bridge(m2["ways"], lambda p: told.at(p))
     told_road = roads(m2["ways"], lambda p: told.at(p))
-    cut_bottom(m2["ways"])
+    bottom_bridge(m2["ways"], lambda p: told.at(p))
     m2["earthworks"] = [e for e in m2.get("earthworks", []) if not e["name"].startswith("oxgate_gorge")] + earthworks(told_road["run"], lambda p: told.at(p))
     # What is checked: the map as it is stored, unless the fault is one made in the tool.
     if BREAK in TOOL_FAULTS:
@@ -836,7 +762,7 @@ def check():
             for k in keys:
                 put(got["heights"]["rows"], k, at(old, k))
             got["earthworks"] = [e for e in got["earthworks"] if not e["name"].startswith("oxgate_gorge")]
-            for p in run:
+            for p in run + next(v for v in got["ways"] if v["name"] == BOTTOM)["run"]:
                 del p[2:]
         elif BREAK == "nocut":
             got["earthworks"] = [e for e in got["earthworks"] if not e["name"].startswith("oxgate_gorge")]
@@ -860,13 +786,12 @@ def check():
             st["run"] = [p for p in st["run"] if abs(p[1] - ROAD_OUT[1]) > 0.5]
         elif BREAK == "twolane":
             next(v for v in got["ways"] if v["name"] == ROAD)["lanes"] = 2
-        elif BREAK == "whole":             # Bottom Road put back over the gorge, as the map had it before the cut
-            west = next(v for v in got["ways"] if v["name"] == BOTTOM_WEST)
-            east = next(v for v in got["ways"] if v["name"] == BOTTOM)
-            east["run"] = west["run"][:-1] + [[x, BOTTOM_Z] for x in (-8450.0, -8350.0, -8250.0, -8150.0)] + east["run"]
-            got["ways"].remove(west)
-        elif BREAK == "open":              # the west end's closure not in the map
-            got["cells"] = [c for c in got["cells"] if c["block"] != "base:oxgate_gorge_closed_west"]
+        elif BREAK == "noy6":              # Bottom Road's deck: one place with no height of its own...
+            del next(p for p in next(v for v in got["ways"] if v["name"] == BOTTOM)["run"] if abs(p[0] + 8240.0) < 0.1)[2:]
+        elif BREAK == "sag6":              # ...one 22 m low, too low for a boat...
+            next(p for p in next(v for v in got["ways"] if v["name"] == BOTTOM)["run"] if abs(p[0] + 8240.0) < 0.1)[2] -= 22.0
+        elif BREAK == "pier6":             # ...and the plain country look, with a pier every 22 m
+            next(v for v in got["ways"] if v["name"] == BOTTOM).pop("look", None)
         elif BREAK == "ruled":             # the ruled strip put back: its corners to the shore, and none of line B's cuts
             for j in range(REACH[1] + 1, LAST_ROW + 1):
                 for i, y in ((-83, BED), (-82, BED), (-81, PARK)):
@@ -907,9 +832,9 @@ def check():
         got_e = {e["name"]: e for e in works}
         wrong = sorted(n for n in set(told_e) | set(got_e) if not same(told_e.get(n), got_e.get(n)))
         places = [(a, b) for a, b in zip(told_w["run"], got_w["run"]) if not same(a, b)] if len(told_w["run"]) == len(got_w["run"]) else [(None, None)]
-        others = [n for n in (ROAD, "col_-5_1", BOTTOM, BOTTOM_WEST) if not same(next((v for v in m2["ways"] if v["name"] == n), None), next((v for v in got["ways"] if v["name"] == n), None))]
+        others = [n for n in (ROAD, "col_-5_1", BOTTOM) if not same(next((v for v in m2["ways"] if v["name"] == n), None), next((v for v in got["ways"] if v["name"] == n), None))]
         ok("the map holds what this tool writes", not off and not wrong and not places and not others and same(told_w.get("look"), got_w.get("look")),
-           "%d corners, %d earthworks, %d places of the way, its look, the road down and Water Street" % (len(keys), len(told_e), len(told_w["run"])) if not (off or wrong or places or others) else
+           "%d corners, %d earthworks, %d places of the way, its look, the road down, Water Street and Bottom Road" % (len(keys), len(told_e), len(told_w["run"])) if not (off or wrong or places or others) else
            "ways unlike: %s; " % ", ".join(others) if others and not (off or wrong or places) else
            "%d corners off; earthworks unlike: %s; %s places of the way unlike%s" % (len(off), ", ".join(wrong) or "none", len(places) if places != [(None, None)] else "a different number of",
                                                                                    ", the first %s for %s" % (places[0][1], places[0][0]) if places and places[0][0] else ""))
@@ -1228,18 +1153,18 @@ def check():
        "wet to z %.0f (the shore at %.0f); at z 10150 the land is %.1f m over the water" % (end, SHORE_Z, shut))
     rims = [max((p for p in next((e["levels"][0]["line"] for e in works if e["name"] == name), [[0.0, 0.0]]) if abs(p[1] - BOTTOM_Z) <= 25.0), key=lambda p: sgn * p[0], default=[sgn * 1e9, 0.0])[0]
             for name, sgn in (("oxgate_gorge_point", -1.0), ("oxgate_gorge_south", 1.0))]
-    ok("Bottom Road's gap holds both bank tops", rims[0] > CLOSED["west"]["rail"] + 2.0 and rims[1] < CLOSED["east"]["rail"] - 2.0,
-       "at z 9550 the bank tops are at x %.0f and %.0f, %.0f and %.0f m inside the two closures" % (rims[0], rims[1], rims[0] - CLOSED["west"]["rail"], CLOSED["east"]["rail"] - rims[1]))
-    # 11. Bottom Road is cut where the gorge crosses it, with no bridge: its west part ends on the west bank's flat top and its east
-    #     part starts at Water Street's end, joined to it; no way but the river's own has a place or a stretch over the gorge; each
-    #     end is closed by its block, the barricades across the road between its end and the rim, the rail behind them on the
-    #     same flat ground, inside the block's own square
-    bw = next((v for v in got["ways"] if v["name"] == BOTTOM_WEST), None)
-    be = next((v for v in got["ways"] if v["name"] == BOTTOM), None)
+    ok("Bottom Road's deck reaches over both bank tops", rims[0] > BOTTOM_ENDS[0] + 2.0 and rims[1] < BOTTOM_ENDS[1] - 2.0,
+       "at z 9550 the bank tops are at x %.0f and %.0f, %.0f and %.0f m inside the deck's two ends" % (rims[0], rims[1], rims[0] - BOTTOM_ENDS[0], BOTTOM_ENDS[1] - rims[1]))
+    # 11. Bottom Road goes over the gorge on a deck: every place from one bank's top to the other has a height of its own, the two
+    #     ends on the land, the rest on the straight line between them, none on a corner of the squares; a boat has the plan's room
+    #     under it over all the water, and no pier stands in the middle BOTTOM_OPEN m of the river (the piers counted as
+    #     core/ways.gd _piers stands them: one where two stretches of deck meet, and round(length / every) - 1 between);
+    #     it meets Water Street's end; and no way but the river's own and the two bridges goes over the gorge
+    bw = next((v for v in got["ways"] if v["name"] == BOTTOM), None)
     z_lo, z_hi = (REACH[0] - 1.5) * CELL, END_Z + END_DEEP
     over = []
     for v in got["ways"]:
-        if v["name"] in (WAY, ROAD):
+        if v["name"] in (WAY, ROAD, BOTTOM):
             continue
         for a, b in zip(v["run"], v["run"][1:]):
             n = max(1, int(math.hypot(b[0] - a[0], b[1] - a[1]) / 5.0))
@@ -1251,30 +1176,39 @@ def check():
             if over and over[-1].startswith(v["name"] + " "):
                 break
     street_end = next(v for v in got["ways"] if v["name"] == "col_-5_1")["run"][-1]
-    joined = be is not None and math.hypot(be["run"][0][0] - street_end[0], be["run"][0][1] - street_end[1]) <= 0.5
-    w_end = bw["run"][-1] if bw else None
-    half = (bw.get("lanes", 2) if bw else 2) * 3.5 / 2 + 0.3
-    bars_half = (BARS[-1] - BARS[0] + 2.44) / 2
-    closures = []
-    for side, c in CLOSED.items():
-        there = any(x["at"] == list(c["cell"]) and x["block"] == "base:oxgate_gorge_closed_%s" % side for x in got["cells"])
-        y = closed_y(land.at, side)
-        wrote = os.path.exists(CLOSED_SCENE % side) and open(CLOSED_SCENE % side, encoding="utf-8", newline="").read().replace("\r\n", "\n") == closed_scene(side, y)
-        inside = all((c["cell"][0] - 0.5) * CELL <= x <= (c["cell"][0] + 0.5) * CELL for x in (c["bars"] - 0.61, c["bars"] + 0.61, c["rail"] - 0.15, c["rail"] + 0.15))
-        flat = max(abs(land.at((x, BOTTOM_Z + dz)) - y) for x in (c["bars"] - 0.61, c["bars"] + 0.61, c["rail"]) for dz in (-bars_half, 0.0, bars_half))
-        if c["from"] < 0:       # the west end: traffic from the west; the road's end, then the barricades, then the rail, then the rim
-            order = w_end is not None and w_end[0] < c["bars"] - 0.61 - 1.5 and c["bars"] + 0.61 < c["rail"] - 0.15 and c["rail"] + 0.15 < BANK_W
-        else:                   # the east end: traffic from the east, round Water Street's corner; the road's edge, the barricades, the rail, the rim
-            order = STREET - half > c["bars"] + 0.61 and c["bars"] - 0.61 > c["rail"] + 0.15 and c["rail"] - 0.15 > TOP + 4.0
-        closures.append((side, there and wrote and inside and order and flat <= 0.1 and bars_half >= half, there, wrote, inside, order, flat))
-    ok("Bottom Road is cut at the gorge, both ends closed", bw is not None and be is not None and not over and joined and w_end is not None and abs(w_end[0] - BOTTOM_END) < 0.1
-       and abs(land.at(w_end[:2]) - land.at((-8450.0, BOTTOM_Z))) <= 0.1 and all(c[1] for c in closures),
-       "%s; its west part ends at x %s, %.2f m off the rim's flat top; its east part %s Water Street's end; ways over the gorge: %s; %s" % (
-           "two ways, %s and %s" % (BOTTOM_WEST, BOTTOM) if bw and be else "NOT cut in two", "%.0f" % w_end[0] if w_end else "none",
-           abs(land.at(w_end[:2]) - land.at((-8450.0, BOTTOM_Z))) if w_end else 0.0, "starts at" if joined else "does NOT start at", ", ".join(over[:3]) or "none",
-           "; ".join("the %s end %s (block %s, scene %s, %s its square, %s, on ground level to %.2f m, the barricades %.1f m across the road's %.1f)" % (
-               side, "closed" if okk else "NOT closed", "there" if t else "NOT there", "as written" if wr else "NOT as written", "inside" if ins else "NOT inside",
-               "in order from the road to the rim" if od else "NOT in order from the road to the rim", fl, 2 * bars_half, 2 * half) for side, okk, t, wr, ins, od, fl in closures)))
+    span = [p for p in (bw["run"] if bw else []) if BOTTOM_ENDS[0] - 0.1 <= p[0] <= BOTTOM_ENDS[1] + 0.1]
+    if len(span) < 3 or any(len(p) != 3 for p in span):
+        ok("Bottom Road's bridge", False, "%d of its %d places over the gorge have a height of their own" % (sum(len(p) == 3 for p in span), len(span)))
+    else:
+        a, b = span[0], span[-1]
+        line = lambda x: a[2] + (b[2] - a[2]) * (x - a[0]) / (b[0] - a[0])
+        ends = [abs(cut((p[0], p[1])) - p[2]) for p in (a, b)]
+        bent = max(abs(p[2] - line(p[0])) for p in span)
+        corner = [p[0] for p in span[1:-1] if abs(p[0] - (math.floor(p[0] / CELL) + 0.5) * CELL) <= 2.5]
+        gaps = [q[0] - p[0] for p, q in zip(span, span[1:])]
+        joined = math.hypot(b[0] - street_end[0], b[1] - street_end[1]) <= 0.5
+        def top_at(x):
+            p, q = next((p, q) for p, q in zip(span, span[1:]) if p[0] <= x <= q[0])
+            return p[2] + (q[2] - p[2]) * (x - p[0]) / (q[0] - p[0])
+        wet = [x for x in range(int(a[0]), int(b[0]) + 1) if min(cut((x * 1.0, BOTTOM_Z + dz)) for dz in (-5.0, 0.0, 5.0)) < 0.0]
+        room = min((top_at(x) for x in wet), default=-1.0) - DECK_DEPTH      # (no water under it: no room, and it fails)
+        wet = wet or [0]
+        mid_w = (wet[0] + wet[-1]) / 2.0
+        worn = [v["name"] for v in (bw.get("look") if isinstance(bw.get("look"), list) else [bw.get("look")]) if isinstance(v, dict) and v.get("within") == BOTTOM_LOOK["within"]]
+        looks6 = json.load(open(LOOKS, encoding="utf-8"))
+        piers = looks6.get(worn[0] if worn else bw["kind"], {}).get("piers")
+        at_x = []
+        if isinstance(piers, dict):
+            for k, (p, q) in enumerate(zip(span, span[1:])):
+                n = max(1, int(math.floor((q[0] - p[0]) / piers["every"] + 0.5)))
+                at_x += [p[0] + (q[0] - p[0]) * g / n for g in range(1, n + (1 if k < len(span) - 2 else 0))]
+        near = min((abs(x - mid_w) - piers["size"][1] / 2.0 for x in at_x), default=0.0)
+        plain = {k: v for k, v in looks6.get("country_bridge", {}).items() if k not in ("_about", "piers", "corner_radius")} == {k: v for k, v in looks6["country"].items() if k not in ("_about", "piers", "corner_radius")}
+        ok("Bottom Road's bridge", max(ends) <= 0.05 and bent <= 0.05 and not corner and min(gaps) >= 20.0 and max(gaps) <= 150.0 and joined and room >= BOAT and near >= BOTTOM_OPEN / 2.0 and plain and not over,
+           "%d places, x %.0f to %.0f, %.0f to %.0f m apart%s; its ends %.2f and %.2f m off the land; %.2f m off the straight line at most; %s Water Street's end; "
+           "%.1f m of room for a boat over the water (x %d to %d); %d piers, the nearest %.1f m from the river's middle; %s; other ways over the gorge: %s" % (
+               len(span), a[0], b[0], min(gaps), max(gaps), "; on a corner: %s" % corner if corner else "", ends[0], ends[1], bent, "meets" if joined else "does NOT meet",
+               room, wet[0], wet[-1], len(at_x), near, "a country road's look but for its piers and corners" if plain else "NOT a country road's look", ", ".join(over[:3]) or "none"))
     print("OXGATE_RIVER: %s" % ("FAIL (%s)" % ", ".join(bad) if bad else "PASS"))
     return 1 if bad else 0
 
@@ -1286,11 +1220,5 @@ if __name__ == "__main__":
         print("wrote %s" % os.path.relpath(BRIDGE_SCENE, ROOT).replace(os.sep, "/"))
         open(WEST_SCENE, "w", encoding="utf-8", newline="\n").write(west_scene())
         print("wrote %s" % os.path.relpath(WEST_SCENE, ROOT).replace(os.sep, "/"))
-        sys.path.insert(0, HERE)
-        import check_earth
-        _land = check_earth.Land(json.load(open(MAP, encoding="utf-8")))
-        for _side in CLOSED:
-            open(CLOSED_SCENE % _side, "w", encoding="utf-8", newline="\n").write(closed_scene(_side, closed_y(_land.at, _side)))
-            print("wrote %s" % os.path.relpath(CLOSED_SCENE % _side, ROOT).replace(os.sep, "/"))
         print("wrote %s" % os.path.relpath(SCENE, ROOT).replace(os.sep, "/"))
     sys.exit(check())

@@ -84761,6 +84761,36 @@ Each frame time is over 10 s from a still camera after 30 s of settling.
 
 **Not verified.** The gorge's own game check was not run again (Emmett's order). Rain, night, a guest.
 
+## Windows 749 (2026-12-23 17:49): Bottom Road goes over Oxgate's gorge again, on its own bridge
+
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.901.
+
+**What a player gets.** Bottom Road, at Oxgate's south edge, is one road again. It crosses the gorge on 400 m of deck, about 25 m clear of the river, with a parapet each side and its piers standing in the water and on the banks. The barricades that shut both ends are gone. A motorboat goes under it.
+
+**What changed.**
+- `tools/make_oxgate_river.py`: `bottom_bridge()` takes the place of `cut_bottom()`. `row_6_1_west` and `row_6_1` are one way again, `row_6_1`, with 11 places over the gorge from x -8450 to -8050, on a straight line between the land at both banks (26.4 m and 27.8 m).
+- A country road stands a pier every 22 m, which would put one in the middle of the river. The deck wears a look of its own, `country_bridge` (`mods/base/ways/ways_look.json`): a country road's, with piers 44 m apart and 4.5 m corners. No change to `core/ways.gd`. It is a plain deck; the kit's model for this crossing (`kit_bridge_road_300`) is not in it.
+- Taken away with the closures: the blocks `oxgate_gorge_closed_west` and `_east` and their two squares; the map check's "Bottom Road is cut at the gorge, both ends closed" and "Bottom Road's gap holds both bank tops"; its faults `overrun`, `whole` and `open`; the game check's G13 and its fault `--gorge-no-closed`. In their place: "Bottom Road's bridge" and "Bottom Road's deck reaches over both bank tops", with the faults `deck6`, `noy6`, `sag6` and `pier6`. G12 now asks for the deck.
+- `tools/bridges.gd` has `--bridges-back`, the car driven the other way, and the sweep a line for it, `bridges_bottom_road`.
+
+**Verified**, on the Windows PC:
+- On the merge with main: load check `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0. The map keeps everything main's had: only this road, the two closures' squares and the road names in the gorge's own earthworks differ.
+- "Bottom Road's bridge" passes: its ends 0.00 m off the land, 25.4 m of room for a boat, 9 piers, the nearest 21.5 m from the river's middle. All four new faults fail on that line.
+- `OXGATE_RIVER: FAIL` on two other lines, **the same on main without this**: a bank of 28.2 degrees at (-8072, 9960), and the closed south end, 17.0 m over the water. Before main's newest water pieces it passed, 0 faults, and every made fault failed.
+- `OXGATE_WATER`, `PLAN_TOWN`, `PLAN_FLATS`, `PLAN_DISTRICTS`, `PLAN_EDGES`, `PLAN_SLICE`, `PLAN_ROUTES` and `PLAN_GROUND` pass; `PLAN_MASTER`, `check_ways.py` and `check_section.py country_south_west` fail as on main.
+- Before the merge, in the game: `BRIDGES: PASS` for `row_6_1` both ways, all 10 stretches of deck, and 6 of 6 crashes at 20 m/s kept on it by the parapet; `--bridges-no-deck` FAILS. `--gorge-only=south`: `GORGE: PASS`, 5 of 5; the motorboat went under the bridge to the south end and back, never aground.
+
+**Not verified.**
+- The guest's half, owed to a Mac.
+- `BRIDGES` for the whole region; the full `--gorge-alone`; `check_earth.py` on the merge (before it, the same three lines as recorded for main at Windows 741).
+- Pictures and frame cost.
+
+**Falls short.** Plain concrete, no lamps, no walk for a person on foot.
+
+**Backlog**: pictures of the bridge; the two red lines of `OXGATE_RIVER` at the gorge's south end, where the lake now reaches it; Main's bridge lamps (card Q21); the guest's half.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

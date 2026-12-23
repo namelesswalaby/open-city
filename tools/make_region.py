@@ -3470,7 +3470,7 @@ def build():
     if river:
         make_oxgate_river.bridge(out_ways, land)    # (Main Street's bridge over the gorge: its places there become a deck)
         river_road = make_oxgate_river.roads(out_ways, land)    # (the north road down to the riverside park, and its place on Water Street)
-        make_oxgate_river.cut_bottom(out_ways)      # (Bottom Road cut where the gorge crosses it, both ends closed at the rims, until its bridge: Windows 724)
+        make_oxgate_river.bottom_bridge(out_ways, land)     # (Bottom Road over the gorge, on a plain deck of the road's own)
     if arm:
         make_oxgate_arm.cut_roads(out_ways)         # (the roads the smaller arm cuts: each ends at the bank, closed by a block of cells())
     return {
