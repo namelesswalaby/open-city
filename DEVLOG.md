@@ -82607,6 +82607,38 @@ The first "before" run in the country, 7.6 ms, was meant to read its files cold 
 - Windows: the look in a window, a guest and the cache file, owed by the PC.
 - Painting the whole picture costs about 1.2 s of every start, and keeping all of it, as the wet places are kept now, would save most of that.
 
+## Iteration 925 (2026-12-23 11:38): seen stealing a car, two stars; a police car, three
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.859
+
+**What was asked.** walaby, 2026-12-19: "it should not start at one if they see you steal a car, a cop car moreso". He gave no numbers. Two stars for a car and three for a police car are Emmett's, for walaby to strike.
+
+**What was wrong.** A seen theft of a parked car gave 1.0 heat, one star. A parked police car gave 2.0, two stars. And only a parked police car counted as one: a patrol's or a unit's, taken with its crew aboard, was an ordinary car, and one whose crew had got out to come after you was no crime at all.
+
+**What changed.**
+- `mods/base/crimes/vehicle_theft.json`: heat 2.0. It is added to what the player has already done, so three seen thefts in quick succession come to three stars.
+- `mods/base/crimes/police_car_theft.json`: heat 6.0, the least the player is at afterwards. (3.0 still shows two stars: the third starts at 6.0.)
+- `core/vehicle.gd`: any police car is a police car, whoever was in it (`is_police_car`: a police car, van or helicopter, a county cruiser). `ambient.gd` and `police.gd` no longer report one as an ordinary car.
+
+**Changed for players.**
+- At three stars the police shoot at a player with empty hands, and send three units with a van. One seen police car theft now brings that.
+- At two stars they shoot only at a player with a weapon out. One seen car theft now brings that.
+- Out of everyone's sight nothing falls for 8 seconds. Then, by the rules' numbers, a car thief drops to one star at once and to none about 6 seconds later. (Worked out, not timed.)
+
+**Verified.** Headless on the Mac Studio, on main at a17ed79cb; the load check and `parkedtheft_guest` again on d1c10678e.
+- `parkedtheft_guest`: PASS, a host and a guest, no script errors. Heat and stars at once: a car with a passer-by watching 2.0 and two stars, with an officer watching the same. A police car 6.0 and three stars, five times: parked with a passer-by, parked with an officer, a patrol's taken from its driver, a unit's with its crew aboard, a unit's with its crew on foot. Nobody near, or a car the player spawned: nothing. A guest who steals sees two and three on their own screen.
+- On main's code the same check FAILs on 7 lines: one star for a car (twice), two for a parked police car (twice), one for a patrol's and for a crewed unit's, none for a unit's with its crew on foot. `--parkedtheft-break=police`: FAIL, 7 lines.
+- `takecar`, `police`, `arrest`, `cops_panic`, and with a guest `court`, `policeguns` and `perimeter`: PASS, no script errors.
+- Load check: `LOAD fixed=311 roaming=77`, no errors, exit 0.
+
+**The checks changed.** `parkedtheft` (core) is stricter: it reads the stars where the screen reads them and wants two and three, for five kinds of police car theft and two kinds of witness. It wanted heat of at least 1 and at least 2. It also ends with code 1 when it fails. New in the sweep: `parkedtheft_guest`, the same with a guest who steals. `takecar` now also counts a patrol's theft as a theft reported, neither looser nor stricter for the cars it took before.
+
+**Not verified.** Nothing was seen on screen, and nothing on Windows. The stand-ins for a patrol and for a unit are police cars the check hands to the traffic's and the police's own lists; no real patrol was hunted down on the road. An SPI car or an army truck taken from its crew still counts as an ordinary car (they come at five stars and above).
+
+**Backlog.** The trial's sheet has no line of its own for a police car theft, so it costs 3 months where a car costs 8 (`mods/base/police/court.json`, `months_other`).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

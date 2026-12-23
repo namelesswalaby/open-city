@@ -2167,6 +2167,7 @@ func _ready() -> void:
 			thief.run(self)
 		elif arg == "--parkedtheft":    # development tool (item 640): taking a parked car is a crime if seen, then quit
 			var pt: Node = load("res://tools/parkedtheft.gd").new()
+			pt.name = "ParkedTheft"                # (the same path on both, for the guest's report)
 			add_child(pt)
 			pt.run(self)
 		elif arg == "--lagtest":         # development tool, the guest's half of tools/lag.ps1: time how soon its own car answers the controls

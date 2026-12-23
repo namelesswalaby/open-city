@@ -1207,7 +1207,8 @@ func _drive(main: Node, delta: float) -> void:
 			v.autopilot = false
 			scanned = false          # later drivers must see the newly player-controlled car
 			v.set_meta("data", {"id": v.def_id, "xform": v.transform})    # no longer passing traffic
-			Hooks.emit("vehicle_stolen", {"vehicle": v, "by": v.driver_id})
+			if not v.is_police_car():      # (a patrol's theft is its own crime: core/vehicle.gd request_enter)
+				Hooks.emit("vehicle_stolen", {"vehicle": v, "by": v.driver_id})
 			cars.erase(c)
 			continue
 		# perf/overnight (docs/lessons/what_we_missed.md row 5, "cheap when far"): a car farther than reach.json's
