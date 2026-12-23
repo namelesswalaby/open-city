@@ -3558,6 +3558,7 @@ func _autotest() -> void:
 		# click to respawn"). The guest's bot clicks at once, which is too soon and not heard, then
 		# again 1.5 s after the respawn time (core/test_bot.gd, _watch_own_death).
 		Rules.set_value("base:respawn_on_click", true)
+		Rules.set_value("base:wake_places", 0)       # (a death wakes at the nearest hospital since item 607; this check is of the map's own spawn, as tools/come_back.gd's no-answer cases are, and tools/wake_places.gd checks the hospital)
 		await get_tree().create_timer(0.2).timeout
 		combat.damage(guest, 1000.0)
 		combat_test["guest_died"] = combat.is_dead(guest.peer_id)
@@ -3571,6 +3572,7 @@ func _autotest() -> void:
 		await get_tree().create_timer(0.8).timeout
 		var at: Array = map.get("spawn", [0, 1, 6])
 		combat_test["guest_back"] = is_instance_valid(guest) and combat.health_of(guest.peer_id) == combat.max_health() and guest.position.distance_to(ground(Vector3(at[0], at[1], at[2]))) < 4.0
+		Rules.set_value("base:wake_places", 1)
 		# ...and come back whole. So does somebody the police catch (walaby's friend came back one-armed).
 		combat_test["back_whole"] = combat_test.get("died_one_handed", false) and combat.lost_of(guest.peer_id).is_empty() and guest.figure.parts.has("forearm_r")
 		hand_at = guest.figure.parts["forearm_r"].global_position + Vector3.DOWN * 0.15
