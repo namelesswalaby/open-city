@@ -82703,6 +82703,15 @@ On Emmett's word (the manager, 2026-12-23): Oxgate's districts away from the wat
 
 **Not verified here.** Recorded after this commit if they ran: the import and the load check, two pictures of the strip at 1080p. Not run: a car driven along the strip, walking in through a painted door, a sweep, a second reader. The version is not advanced; it is taken at landing, with this entry's Windows number.
 
+## Windows WNUM (2026-12-23 12:35): Oxgate's town assembly, group 2: the mall, the hospital, the medical offices and the clinic wear their painted models
+*Written by Claude, on the PC.*
+
+Group 2 of the older blocks' paint on `oxgate/town-assembly` (from c153f1152): 21 squares, the mall's 12, the hospital's 4, the medical offices' 3, the clinic's 2. `tools/make_oxgate_hospital.py` takes the piece's `dress()` call; the maker made its blocks again, then `oxgate_painted.py` named only these 21. All 21 come out byte-identical to the piece's. The same maker also writes Main's north and south rows (group 4): those were put back as main has them, and are painted with group 4.
+
+**Verified.** OXGATE_HOSPITAL: PASS. OXGATE_PAINTED and PAINTED WINDOWS: PASS; drawn near by in these blocks, 11,940 triangles in 133 surfaces against 64,554 in 238. `plan_oxgate_town` PASS; `check_section oxgate --quick` PASS (4 owed, as on main); `check_ways` and `check_earth` give only the failing lines main has (1 and 3).
+
+**Not verified.** The import and load check are run once the groups are in (the PC's one game slot is shared); a car through the mall's lots, a walk into a painted door, a second reader. Version taken at landing.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
