@@ -26,6 +26,12 @@ COMP = {5121: ("B", 1), 5123: ("H", 2), 5125: ("I", 4), 5126: ("f", 4)}
 WIDTH = {"SCALAR": 1, "VEC3": 3}
 MENDED = {
     "mrmc_office": 0.03,
+    "kit_alley_garage_1": 0.02,
+    "kit_alley_garage_1_painted": 0.02,
+    "kit_alley_garage_1_painted_b": 0.02,
+    "kit_alley_garage_2": 0.02,
+    "kit_alley_garage_2_painted": 0.02,
+    "kit_alley_garage_2_painted_b": 0.02,
 }
 
 
