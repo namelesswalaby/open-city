@@ -84366,6 +84366,17 @@ The second piece of 687b-2, after Windows 630's plain fall. It was built on anot
 **Not verified.** Windows, a window and a guest. How it looks: pictures wanted from a boat on the lake at (-1990, 8290) looking north-west into the mouth, and from the bank at (-2160, 8060). From far off the arm does not show: the far country is drawn from the squares' corners, and none is lowered, because that would move dry land (E).
 
 **Backlog.** S1's walls, S1's first bend, then S2 to S8 (cards R05 to R11).
+## Iteration 987 (2026-12-23 17:12): a card for the things that stand in a street elsewhere on the map (Q63)
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** A new card, `docs/cards/Q63_things-in-lanes-elsewhere.md`, for the places elsewhere on the map where something stands in a street. The check that finds them is `lanes` (`--host --lanes --map=base:region`, `tools/lanes.gd`; Windows 722 mended Oxgate's four corners and left "the 28 other things"). The card's plan: write the list once, mend one place first and picture it, then a section at a time by `tools/map_sections.json`; done when `LANES: PASS` over the region, shown failing with `--lanes-fault`. Cheapest model: Sonnet. Not added to NOW.md: its form says Emmett hands out cards, not that every card is listed there.
+
+**Verified.** `python3 tools/queue_lint.py`: `QUEUE_LINT: PASS`. `tools/check_contributing.py` unchanged at 5.
+
+**Not verified.** The 29 places are **not listed**: the list is not in the repository, and finding it takes one game copy (`--lanes --lanes-all`, up to 900 s), which this job was told not to start. The card's step 1 writes the list to `docs/cards/data/lanes_places.txt`. The count (28 in Windows 722, 29 in the manager's note) is not settled.
+
+**Backlog.** Step 1 of Q63 (one `lanes` run).
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
