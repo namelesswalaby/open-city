@@ -25,6 +25,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import oxgate_painted                                       # noqa: E402  (the painted buildings: every scene goes through it)
+import night_glass_tscn                                     # noqa: E402  (a building's glass lit at night)
 sys.dont_write_bytecode = True
 import plan_oxgate_crossroads as C                          # noqa: E402  (the drawing)
 
@@ -414,6 +415,8 @@ def write_square(sb, i, j, builds, paint, lines, cars):
            '[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]',
            '[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]']
     out += ['[ext_resource type="PackedScene" path="res://mods/base/models/%s.glb" id="%s"]' % (m_, m_) for m_ in sorted(set(b[1][0] for b in here_b) | set(m_[0] for m_ in here_m))]
+    if any(b[1][0] in LIT_GLASS for b in here_b):
+        out.append(night_glass_tscn.EXT)
     out += ['', '[node name="%s" type="Node3D"]' % nm, 'script = ExtResource("block")', 'title = "%s"' % TITLE,
             'ground_color = Color(0.36, 0.42, 0.27, 1)', 'more = ' + json.dumps(dict({"roads": False, "paint_reach": 50}, **({"scatter": scatter(sb, i, j)} if scatter(sb, i, j) else {}))),
             'metadata/_about = "A square of %s, a superblock of Oxgate\'s medical quarter (docs/towns/oxgate.md, detail drawing 6): no streets of its own '
@@ -448,6 +451,10 @@ def write_square(sb, i, j, builds, paint, lines, cars):
         out += ['[node name="%s" parent="Buildings" instance=ExtResource("%s")]' % (lab, model[0]),
                 'transform = ' + FACE[face] % (round(x - mx, 2), 0, round(z - mz, 2)),
                 'metadata/pad = false', 'metadata/height = %s' % model[1], 'metadata/walk_in = true', '']
+        if model[0] in LIT_GLASS:                           # (its glass lit at night, some panes and not others: core/blocks/night_glass.gd)
+            lines_ = []
+            night_glass_tscn.child(lines_.append, "Buildings/" + lab, share=LIT_GLASS[model[0]])
+            out += ["\n".join(lines_)]
     if here_m:                                              # (pad false: paint on the ground, not a building; no collider)
         out += ['[node name="Bays" type="Node3D" parent="."]', '']
     for n, (model, x, z, side) in enumerate(here_m):         # (a single row on a south kerb is turned to face north)
@@ -464,6 +471,10 @@ def write_square(sb, i, j, builds, paint, lines, cars):
     STAGED.append((nm, bare, oxgate_painted.dress(nm, bare)))          # written by check() once every one is staged and compared
     return nm, len(here_b), k + len(here_l), len(here_c)
 
+
+# The models of unpainted glass that Oxgate's night used to leave black (the mall, the emergency department): the share of
+# each one's panes lit at night. A painted model's windows are listed in mods/base/painted.json instead.
+LIT_GLASS = {"oxgate_mall": 0.6, "oxgate_emergency": 0.9}
 
 STAGED = []                                                 # (name, the scene as written here, as dressed in its paintings)
 
