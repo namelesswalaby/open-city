@@ -121,6 +121,7 @@ extends Node
 
 const Hours := preload("res://core/hours.gd")
 const People := preload("res://core/people.gd")
+const ViewCone := preload("res://core/view_cone.gd")
 const Figure := preload("res://core/figure.gd")
 const Vehicle := preload("res://core/vehicle.gd")
 const Daylight := preload("res://core/daylight.gd")
@@ -591,6 +592,22 @@ func _left(n: Node) -> void:
 	var seen := _seen(n)
 	if seen != "":
 		_freed_seen.append(seen)
+		print("HOURS people: gone in view: %s, %s" % [seen, _why_left(n)])
+
+
+## What the game made of a walker who left where this tool's look has them in view: were they at a
+## place of their own (they go in, seen or not: item 610), and is the spot on any player's screen?
+func _why_left(n: Node3D) -> String:
+	var ambient: Node = Hooks.get_node("base_ambient")
+	var out: Array = ["headed for '%s'" % n.get_meta("heading", ""), "arrived %s" % n.arrived, "dead %s" % n.dead,
+		"at (%.0f, %.0f)" % [n.global_position.x, n.global_position.z], "hour %.2f" % float(Rules.get_value("base:time_of_day", 0.0)),
+		"the game's own look %s" % ("sees them" if ambient._in_view(main, n.global_position) < INF else "does not")]
+	for p: Node3D in main.players.get_children():
+		var to: Vector3 = (n.global_position - p.global_position) * Vector3(1, 0, 1)
+		var facing: Vector3 = -p.global_basis.z * Vector3(1, 0, 1)
+		out.append("%.0f degrees off player %s's middle (half its screen %.0f, camera %.0f degrees off)" % [rad_to_deg(facing.angle_to(to)), p.name,
+			ViewCone.fov_h(p.view_lens.x, p.view_lens.y) * 0.5 if p.view_lens.x > 0.0 else 0.0, rad_to_deg((p.view_dir * Vector3(1, 0, 1)).angle_to(to)) if p.view_dir != Vector3.ZERO else -1.0])
+	return ", ".join(out)
 
 
 ## This tool's own look (not the script's): who could see `n`, as "player 1 at 41 m", or "".

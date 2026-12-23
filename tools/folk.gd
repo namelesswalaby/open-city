@@ -21,6 +21,7 @@ extends Node
 ## Ends with FOLK: PASS or FAIL.
 
 const People := preload("res://core/people.gd")
+const Reactions := preload("res://core/reactions.gd")
 const EXPECTED := 18             # lines of verdict: fewer means a part did not run
 const KIND := "base:pedestrian"
 const UP := 300.0                # the floor's height over the ground: out of sight of every street
@@ -372,7 +373,12 @@ func _the_streets() -> void:
 	# (The two who are to come back are ones whose own street, at this hour, has pavement a
 	# returner can be put on from where the player will stand: the first run of this picked
 	# somebody from a block 150 m off, who was back on a street the player was not near.)
-	var mine: Array = walkers.filter(func(n): return People.describe(n.person)["resident"] and not n.dead)
+	# (The police are on for this: the heat that keeps the dead one's place empty is the real thing. They are
+	# turned on before anybody is picked, not after: people reach home and go in at any moment, and one picked
+	# and gone 0.2 s later stopped the check here with a script error, 2026-12-22.)
+	Rules.set_value("base:police", 1)
+	await _wait(0.2)
+	var mine: Array = walkers.filter(func(n): return is_instance_valid(n) and not n.is_queued_for_deletion() and not n.dead and People.describe(n.person)["resident"])
 	var reachable: Array = mine.filter(func(n): return _street_in_reach(People.place(n.person, 3.0), middle))
 	mine = reachable + mine.filter(func(n): return not reachable.has(n))
 	if mine.size() < 5 or reachable.size() < 2:
@@ -405,9 +411,6 @@ func _the_streets() -> void:
 	var who_killed: int = killed.person
 	var who_alone: int = alone.person
 	var colours_before: Dictionary = main._person_colours(hit)
-	# (The police are on for this: the heat that keeps the dead one's place empty is the real thing.)
-	Rules.set_value("base:police", 1)
-	await _wait(0.2)
 	hit.hurt(5.0, 1, {"weapon": "base:fists"})
 	handless.hurt(80.0, 1, {"at": handless.figure.parts["forearm_l"].global_position})
 	# (75, not 120: the thigh severs at 50 (figures/person.json), and 120 left them 16 of 100, so the
@@ -431,7 +434,19 @@ func _the_streets() -> void:
 
 	# Away (to the floor overhead), until every one of them has gone from the street.
 	_put_me(above + Vector3(0, 0.05, 0))
-	var gone: float = await _until(func(): return amb.walkers.is_empty() and people.out.is_empty(), 30.0)
+	# (The dead one lies there corpse_time, and longer when somebody finds them, once it has been quiet: an officer
+	# sent for the player does, in some runs. The wait was 30 s, and the player's heat ran out in it, so the place
+	# was rightly taken before "still wanted" was looked at: 4 runs of 6, 2026-12-22. They stay wanted for all of it now.)
+	var found: Dictionary = Reactions.event("body_found")
+	var most_gone: float = float(killed.corpse_time) + float(found.get("quiet", 10.0)) + float(found.get("keeps_body", 30.0)) + 10.0
+	var stay_wanted := func(): police.heat[1] = maxf(float(police.heat.get(1, 0.0)), 1.0)
+	var gone: float = await _until(func(): return amb.walkers.is_empty() and people.out.is_empty(), most_gone, stay_wanted)
+	if gone >= most_gone:                  # (who would not go, and why: the wait below is only as good as this one)
+		for who in people.out:
+			var n: Variant = people.out[who]
+			if is_instance_valid(n):
+				print("FOLK still out after %.0f s: %s, %.0f m from the player, dead %s, knocked %.1f, legless %s, aboard '%s', seat '%s', in the pavement's list %s, in on_foot %s, %s" % [gone, _name(who), n.global_position.distance_to(me.global_position), n.dead, n.knocked, n.legless, n.aboard, n.seat, amb.walkers.any(func(w): return is_same(w["node"], n)), amb.on_foot.has(n), {"downed": n.get("downed"), "holder": n.get("holder"), "helping": n.get("_helping"), "gone_in": n.get("_gone_in"), "freeze": n.freeze}])
+		print("FOLK still walking after %.0f s: %d" % [gone, amb.walkers.size()])
 	# (How long a street takes to empty is not what is being tried: the heat is put back to
 	# two stars' worth here, and dies down from there by the police's own rules.)
 	police.heat[1] = maxf(float(police.heat.get(1, 0.0)), 2.0)
@@ -460,7 +475,7 @@ func _the_streets() -> void:
 			if hour == stranger_home:
 				drawn_stranger += int(got == stranger)
 	Rules.set_value("base:time_of_day", 3.0)
-	_say(gone < 30.0 and heat_near > 0.0 and heat_away > 0.0 and not taken_while_near and not taken_while_wanted and cooled < 150.0 and moved_in < 6.0 and int(people.gens.get(place_key, 0)) == 1 and stranger != who_killed
+	_say(gone < most_gone and heat_near > 0.0 and heat_away > 0.0 and not taken_while_near and not taken_while_wanted and cooled < 150.0 and moved_in < 6.0 and int(people.gens.get(place_key, 0)) == 1 and stranger != who_killed
 			and drawn_dead == 0 and drawn_stranger > 0 and people.haunts[p_killed["cell"]].has(stranger) and not people.haunts[p_killed["cell"]].has(who_killed),
 		"the dead stay dead and a stranger moves in: %s's place was not taken with a player near (taken: %s, heat %.1f) nor with the player gone and still wanted (taken: %s, heat %.1f); the heat died down in %.0f s and %.1f s later %s had it; of the people drawn for that block (400 at 03:00, 400 at an hour the stranger is at home) the dead one was %d and the stranger %d" % [
 			_name(who_killed), taken_while_near, heat_near, taken_while_wanted, heat_away, cooled, moved_in, _name(stranger), drawn_dead, drawn_stranger])
