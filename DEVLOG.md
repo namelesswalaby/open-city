@@ -84473,6 +84473,30 @@ Next: a guest is arrested in a car.
 
 **Backlog.** Iteration 971's mend (the town guest check's travel).
 
+## Iteration 991 (2026-12-23 18:16): Oxgate's mall, the emergency department and Motors on Main light their windows at night
+
+*Written by Claudia, on the Mac.*
+
+**What was asked.** At night Oxgate's mall, the hospital's emergency department and the Motors on Main showroom showed no lit windows.
+
+**What was wrong.** In the medical quarter (`tools/make_oxgate_hospital.py`) every building is swapped for its painted model, whose windows `mods/base/painted.json` lights, except three that have no painting: `oxgate_mall`, `oxgate_emergency` and `kit_large_showroom`. Their windows are a plain `glass` material, and nothing lit it: no `NightGlass` was written into their scenes.
+
+**What changed.** **Version** 0.1.896 (main stood at 0.1.895).
+
+- `tools/make_oxgate_hospital.py`: a building whose model has a `glass` material gets `core/blocks/night_glass.gd` inside it, its glass by day the model's own colour (read from the .glb, written sRGB). A painted model that replaces it drops the node, as `tools/oxgate_painted.py` (`swap`) already did for the other towns' blocks, so only the three unpainted ones keep it. Share of panes lit (E): the emergency department 0.85 (open all night), the showroom 0.8 (lit to sell cars), the mall 0.6. Rerun: only `oxgate_mall_b2`, `oxgate_hospital_c1` and `oxgate_dealer_a1` change; `OXGATE_HOSPITAL: PASS`.
+- `tools/oxgate_night_lit.gd` (and `.tscn`), the check `oxgate_night_lit` in `tools/sweep.json`, a line in `docs/testing_catalog.md`. In the real game on the squares the city builds: L1 each of the three holds a NightGlass that found panes and lit some; L2 its glass is drawn by the night shader and the lit panes carry the mark it lights; L3 no surface in those squares still wears the model's own dark glass. Made fault `--break=dark` (every NightGlass there undone).
+
+**Verified** (Mark).
+
+- Shown failing first: the check on the three scenes as main had them: `OXGATE_NIGHT_LIT: FAIL (9)`, each of the three "0 found, 0 panes" (L1), "0 glass surfaces drawn by the night shader" (L2), "1 surfaces still wear the model's own dark glass" (L3).
+- With the change: `OXGATE_NIGHT_LIT: PASS`, exit 0, no ERROR. The emergency department 7 of 10 panes lit, the showroom 13 of 17, the mall 35 of 56; one glass surface each drawn by the night shader with lit panes marked; 0 dark glass left.
+- `--break=dark`: `OXGATE_NIGHT_LIT: FAIL (6)` (L2 and L3 for each of the three).
+- The load check: `LOAD fixed=311 roaming=77`, no ERROR or Parse Error, exit 0.
+
+**Not verified.** How it looks: nothing was drawn on a screen, and a look is judged on the PC (whether one glass colour across the mall's whole front reads as lit shops). The far view: past their near distance these three are far boxes, whose lit share was not read. A guest: not run; the lit panes are hashed from where each stands in the world, so a guest should light the same ones, but that is unknown. The kept city (`core/baked.gd`) refuses a building piece holding a NightGlass script: whether these three squares were kept before and are now built each time was not measured (the refused count was 20 in both runs).
+
+**Backlog.** For the PC: pictures of the three at night, and painted versions of them, which would make these nodes drop out by themselves.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
