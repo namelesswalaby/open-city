@@ -248,7 +248,7 @@ func _host() -> void:
 	menu.ask("clock", 1)
 	var own_back: bool = Rules.get_value("base:day_length") == rules0["day_length"]
 	_say(rain, "H6 the weather held at rain: it is %s" % Weather.now().get("state", ""))
-	var want_dl := (float(rules0["day_length"]) if float(rules0["day_length"]) > 0.0 else 24.0) / 60.0
+	var want_dl := (float(rules0["day_length"]) if float(rules0["day_length"]) > 0.0 else 60.0) / 60.0
 	_say(at22 and absf(dl - want_dl) < 0.01 and moved > 0.5 and own_back, "H6 the hour set to 22 (%s); x60 the day %.2f min long, the hour on %.2f in 3 s; x1 gives back %s" % [at22, dl, moved, Rules.get_value("base:day_length")])
 
 	# H7

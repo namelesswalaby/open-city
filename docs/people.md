@@ -29,7 +29,7 @@ in front of them, to them and to each other, and be seen doing things of their o
   help and chase each other, and a kind with rules of its own needs no change to the core.
 - **One shared `pose`** shows what a person is doing on every machine (hands up, on the phone,
   filming, kneeling, talking, carrying), in place of one synchronised property for each look.
-- **Nothing is lived out of sight.** An hour is a real minute and the game is a toybox (Iteration
+- **Nothing is lived out of sight.** An hour is two and a half real minutes and the game is a toybox (Iteration
   266): a person is whole while they have a body, their errand is drawn when the street puts them
   out, and only the cast outlasts them. No needs that tick, no schedule walked while nobody watches.
 - **It costs almost nothing at rest**: reactions run only when something happens, errands think twice
@@ -143,7 +143,7 @@ than the player, gathered round a body, and threw remarks at the player unasked.
 at most one errand that suits who they are and the hour: a baker at 04:00 is going in to work, a
 shop assistant at 18:05 is going home, a drinker at 21:00 is making for the pub, somebody with
 nothing on is out for a walk and may stop in a shop. That is what can be *seen* in a day that lasts
-24 minutes, and it is what the bar's people did: small acts, not lives.
+an hour, and it is what the bar's people did: small acts, not lives.
 
 ## 4. How they react
 

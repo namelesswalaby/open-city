@@ -155,7 +155,7 @@ other: no trade window. Cash lying with no player within 60 m for five minutes i
 
 ## 4. The town's side: tills and pockets by the hour
 
-An hour is a real minute (Iteration 266), so nobody can be watched earning a wage. What can be seen
+An hour is two and a half real minutes (Windows 721), so nobody can be watched earning a wage. What can be seen
 is that the hour matters: the pub's till is fat at last orders and thin at eleven in the morning; a
 clerk at five past five has the day's pay on them; the baker's is the till worth breaking into at
 dawn.
@@ -367,8 +367,8 @@ is today.
 
 A price is wrong in relation to another price, so they are judged together.
 `python3 tools/economy_table.py` reads `mods/base/economy/` and the files it points into, prints one
-table, and ends `ECONOMY_TABLE: PASS` or `FAIL`. An hour of the game is a real minute, so the table
-is in real minutes.
+table, and ends `ECONOMY_TABLE: PASS` or `FAIL`. The table is in real minutes (an hour of the
+game is two and a half of them).
 
 It prints: what each kind of work pays a minute (a carry of 300 m on foot at the run); what each till
 holds at 09:00, at closing and at night; what a pocket holds by job and phase; minutes of work to

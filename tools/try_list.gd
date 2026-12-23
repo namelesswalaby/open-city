@@ -221,9 +221,9 @@ func _number(item: int, what: String, have: float, want: float, room: float = 0.
 
 func _facts(start: Vector3) -> void:
 	var mods := get_node("/root/Mods")
-	# The heading: "A game starts at 16:30 and the clock runs an hour a minute"; [M] the big map.
+	# The heading: "A game starts at 16:30 and a day of the game takes an hour"; [M] the big map.
 	_number(0, "the hour a game starts at (the rule's default)", float(mods.rules["base:time_of_day"].get("default", 0)), 16.5)
-	_number(0, "real minutes in a game's day", float(mods.rules["base:day_length"].get("default", 0)), 24.0)
+	_number(0, "real minutes in a game's day", float(mods.rules["base:day_length"].get("default", 0)), 60.0)
 	_key_is(0, "map", "M")
 	# 1: the metro.
 	var sd := Vector3(-17, 0, 21)

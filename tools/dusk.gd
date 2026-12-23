@@ -14,8 +14,8 @@ extends Node
 ##      after; on before the morning's, off after; and that hour is in the dusk.
 ##   D6 a different data file (tools/dusk_other.json) moves all of it: its own sunrise,
 ##      noon, sunset and midnight light, and its own lamp hours, over half an hour from ours.
-##   D7 a game started at 16:30 with a 24-minute day: daylight at the start, the lamps on
-##      1.5 to 3.5 real minutes in, full dark 3.5 to 6 minutes in.
+##   D7 a game started at 16:30 with a 60-minute day: daylight at the start, the lamps on
+##      3.75 to 8.75 real minutes in, full dark 8.75 to 15 minutes in.
 ## --dusk-break: the curve as if it were still in the script (the data ignored): D6 must FAIL.
 
 const Daylight := preload("res://core/daylight.gd")
@@ -87,12 +87,12 @@ func run(m: Node) -> void:
 	# D7: the start.
 	var hours: Array = Daylight.lamp_hours(base)
 	var start := float(def.get("default", 16.5))
-	var per_min := 24.0 / float(Mods.rules.get("base:day_length", {}).get("default", 24.0))     # game hours a real minute
+	var per_min := 24.0 / float(Mods.rules.get("base:day_length", {}).get("default", 60.0))     # game hours a real minute
 	var lamps_min := (float(hours[1]) - start) / per_min
 	var dark_min := (full_dark - start) / per_min
 	var start_light := _light_at(start)
 	_check("D7 a start at %.2f: light %.2f, the lamps on %.1f real minutes in, full dark %.1f minutes in" % [start, start_light, lamps_min, dark_min],
-		start_light > 0.6 and lamps_min >= 1.5 and lamps_min <= 3.5 and dark_min >= 3.5 and dark_min <= 6.0)
+		start_light > 0.6 and lamps_min >= 3.75 and lamps_min <= 8.75 and dark_min >= 8.75 and dark_min <= 15.0)
 	_at_hour(13.0)
 	Daylight.ignore_data = false
 	print("DUSK: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))

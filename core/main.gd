@@ -428,7 +428,7 @@ func _ready() -> void:
 	# click (Iteration 151). The host's own check turns the click on for its part; --rule= wins.
 	if not plays_only():
 		Rules.set_value("base:respawn_on_click", false)
-		# The day moves on by default (24 real minutes from 16:30, Iterations 217 and 222); a test or a
+		# The day moves on by default (60 real minutes from 16:30, Iterations 217 and 222, Windows 721); a test or a
 		# tool stands the clock at 13:00, the hour every check was written at, so that nothing
 		# it measures depends on how long it took. --time=HOUR, or --rule=, sets another.
 		Rules.set_value("base:day_length", 0.0)

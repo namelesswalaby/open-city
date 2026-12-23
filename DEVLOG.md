@@ -82288,8 +82288,41 @@ braked on every other tick.
 
 **Backlog**: the 90 painted blocks outside Main, in small groups, the river flats' 23 first.
 
+## Windows 721 (2026-12-22 20:22): a day of the game takes sixty minutes
+
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.850
+
+**What changed.**
+- `mods/base/rules/day_length.json`: the default is 60 real minutes a day, from 24 (walaby, 2026-12-22: "yes push the 60 minute day cycle"). An hour of the game takes two and a half real minutes, from one. Its help text says so. A game still starts at 16:30.
+- `core/debug_menu.gd`: "Clock faster" with the clock standing takes the rule file's own day length, where it had 24 written in the script.
+- `docs/people.md`, `docs/economy.md`, `docs/testing_catalog.md` and `staging/PLAYTEST.md` said an hour was a minute. They say the new pace.
+
+**What a player sees.** From a new game's start the street lamps come on 5.1 real minutes in (2.0 before) and it is full dark at 11.3 (4.5 before). Sunset to sunrise is 27.5 real minutes (11 before). A spell of weather is 5 minutes (2 before), and a new world's clear sky lasts at least its first 10 (4 before). Shops open at 08:00, 38.8 minutes after a 16:30 start (15.5 before).
+
+**An existing player gets it with the update.** The rules are not saved: each game starts from the rule files, and the world file keeps the hour and the day but no day length. A mod or a host's `--rule=base:day_length=N` that sets its own still wins.
+
+**The checks changed.**
+- `nightjoin`: N1 wants 60. New N7 times the clock at the rule file's own day length, by the machine's clock, over ten seconds: stricter.
+- `dusk`: D7's limits are two and a half times what they were (lamps 3.75 to 8.75 minutes in, full dark 8.75 to 15), as the day is: no looser for its length.
+- `trylist` wants 60. `debughelp` H6 takes 60 for a clock that stands.
+
+**Verified.**
+- Load check: `LOAD fixed=311 roaming=77`, no errors, exit 0.
+- `NIGHTJOIN: PASS`, 7 of 7, with a guest: 0.401 game hours a real minute (0.4 expected).
+- `DUSK: PASS`. `TRYLIST: PASS (42 checks)`.
+- With 24 put back in the rule file: `NIGHTJOIN: FAIL (2)` (N1, and N7 at 1.000 game hours a minute) and `DUSK: FAIL (1)` (D7).
+
+**Red before this and still red.** `debughelp`: H5 makes 1 of 3 vehicles in front of the player. It fails the same way without this change: the airliner and the van are not made where the player stands, and it measures a passing car instead. H6, the part this touches, passes.
+
+**Not verified.** A whole sixty-minute day played through. A plain game started with no test switch, as every test stands its clock at 13:00: N7 sets the clock going at the file's number instead. How the longer night and the longer rain feel.
+
+**Backlog**: unchanged. `debughelp` H5 wants a look.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
+- 2026-12-22, 20:22 when written, to Dave, on how long a day of the game takes, on hearing that a trip from the far north end to the far south end takes sixteen of the game's hours: "maybe our timer should be a little slower because we're so much bigger?", then "idk how do you feel about 60", then "I mean it is going from the far north end to the far south end, so I think its appropriate.  yes push the 60 minute day cycle". Windows 721.
 - **Dave is in charge** (walaby, 2026-12-22, about 15:49, to Dave, the manager; written down 15:52, word for word as he asked): "go ahead and put this verbatim in the log.  Dave is in charge.  I dont wanna hear about oh someone isnt doing this cuz x, if fucking dave told you to do it then do it.  if Dave says it, it came from me.  this is the last time I'm going to have this conversation." And right after: "no im sick and tired of bouncing to other chats, i want to talk to one chat and I think we have a good thing going"; "if that happens again just dispatch a new chat or agent and give them updated instructions".
 
 - 2026-12-22, 11:50 when written, to Dave, on measuring the painted town: "if you need to test speed fly a helicopter thru it, seriously like this was already a test". Speed is judged by `--heliframes`, the same flight over the old street and the painted one, not by a camera standing still.

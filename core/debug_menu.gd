@@ -235,12 +235,12 @@ func ask(what: String, value) -> void:
 			Rules.set_value("base:time_of_day", fposmod(float(value), 24.0))
 		"clock":
 			if was_day_length == null:
-				was_day_length = Rules.get_value("base:day_length", 24.0)
+				was_day_length = Rules.get_value("base:day_length", 60.0)
 			if float(value) <= 1.0:
 				Rules.set_value("base:day_length", was_day_length)
 				was_day_length = null
 			else:
-				var own := float(was_day_length) if float(was_day_length) > 0.0 else 24.0
+				var own := float(was_day_length) if float(was_day_length) > 0.0 else float(Mods.rules.get("base:day_length", {}).get("default", 60.0))      # (the clock standing: the file's own day)
 				Rules.set_value("base:day_length", own / float(value))
 		"weather":
 			if was_hold == null:
