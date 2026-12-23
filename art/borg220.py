@@ -53,7 +53,7 @@ HALF_TINT = 0.5                                  # a face that takes the roof co
 FORE, SHORT = -2.36, 0.85
 fore = lambda x, y, z: (x, FORE + (y - FORE) * SHORT if y < FORE else y, z)
 # Seen from above the front bows out in the middle and its corners sweep back: (half width, y).
-FRONT = car.finer([(0, -2.775), (.30, -2.768), (.60, -2.745), (.70, -2.722), (.80, -2.690), (.86, -2.655), (.90, -2.620), (.935, -2.570), (.96, -2.520)], mirror=True)
+FRONT = car.finer([(0, -2.775), (.30, -2.770), (.50, -2.752), (.62, -2.728), (.72, -2.695), (.80, -2.655), (.87, -2.605), (.925, -2.545), (.96, -2.480)], mirror=True)
 nose_y = lambda x: curve(FRONT, abs(x))
 # The side from above: (y, half width). The wings are full round the wheels (swell() adds to them), the doors a little narrower.
 PLAN = [(y, x) for x, y in FRONT if x >= .60] + [(-2.42, .975), (-2.30, .982), (-1.90, .985), (-1.25, .975), (0.88, .975), (1.40, .983),
@@ -102,7 +102,8 @@ def arch_line(at, steps=18, grow=0.0, foot=SKIRT):
 
 def glass_x(z):
     """Where the cab's sides stand above the belt: leaning in a good deal, so the roof is three quarters the body's width."""
-    return .940 - (z - BELT) * .40
+    t = z - BELT
+    return .940 - t * .30 - t * abs(t) * .2041                                    # a shallow curve, not a flat pane
 
 
 def wall_y(z):
@@ -188,21 +189,35 @@ fender_top = lambda y: curve(TOP, y)
 door_top = lambda y: curve(DOOR_TOP, y)
 rail_top = lambda y: RAIL
 HOOD_HALF = .835
+GRILLE_Y, GRILLE_TOP, PROUD = -2.775, 1.232, .036                                # the grille's surround: where it sits on the front, its top, how far it stands out
+# The bonnet's front seam, across: it stands on the surround, well above the lamps, and comes down to the wing's top at its ends.
+seam = lambda x: curve([(0, GRILLE_TOP + .004), (.60, GRILLE_TOP + .004), (.70, 1.228), (.79, 1.205), (HOOD_HALF, 1.172)], abs(x))
 
 # --- the front: behind the grille and the lamps, a blunt face with round corners
 WING = FRONT[-1][1]                                                              # where the corner ends and the wing begins
+roll = lambda d: curve([(0, .078), (.013, .052), (.04, .029), (.075, .013), (.12, .005), (.19, 0)], d)     # the shoulder's roll, as wide() gives the wings
 for s in (1, -1):
-    crown = [(x, y, curve(TOP, y)) for x, y in FRONT]
-    rows = [[(s * x, y, z) for x, y, t in crown] for z in (.70, .80)] + [[(s * x, y, t - .035) for x, y, t in crown], [(s * (x - (.046 if x > .95 else .03 if x > .75 else 0)), y + .020, t) for x, y, t in crown]]
-    for r_ in rows[:3]:                                                          # the face ends where the wing's skin begins
-        r_[-1] = (s * wide(WING, r_[-1][2], curve(TOP, WING)), WING, r_[-1][2])
-    corner = [p for p in rows[-1] if abs(p[0]) > .76]
-    corner[-1] = (s * wide(WING, curve(TOP, WING), curve(TOP, WING)), WING, curve(TOP, WING))
-    rows[-1][-1] = corner[-1]
-    body.face(corner + [(s * (HOOD_HALF + .004), -2.52, curve(TOP, -2.52) + .004), (s * (HOOD_HALF - .06), -2.64, curve(TOP, -2.64))], (0, 0, 1), lambda p: spot(HOOD, .70, p[1] + 2.78), tint=BODY)
+    cols = []
+    for j, (x, y) in enumerate(FRONT):
+        a, b = FRONT[max(0, j - 1)], FRONT[min(len(FRONT) - 1, j + 1)]
+        out_ = V((b[1] - a[1], -(b[0] - a[0]), 0)).normalized()                   # square to the face, pointing out of the truck
+        if out_.y > 0:
+            out_ = -out_
+        t = curve(TOP, y) if x > HOOD_HALF else seam(x) - .004                    # under the bonnet it rises to the bonnet's seam
+        soft = min(1.0, max(0.0, (x - HOOD_HALF) / .06))
+        col = []
+        for z in (.72, .96, min(1.06, t - .11), t - .10, t - .04, t - .013, t):   # the heights the wing's skin is cut at, so the two join without a seam
+            if j == len(FRONT) - 1:
+                col.append((s * wide(WING, z, t), y, z))
+            else:
+                col.append((s * (x - out_.x * roll(t - z) * soft), y - out_.y * roll(t - z) * soft, z))
+        cols.append(col)
+    rows = [[c[i] for c in cols] for i in range(7)]
+    corner = [rows[-1][j] for j, (x, y) in enumerate(FRONT) if x > HOOD_HALF]
+    body.face(corner + [(s * (HOOD_HALF + .004), WING, curve(TOP, WING) + .004), (s * (HOOD_HALF + .004), nose_y(HOOD_HALF) + .02, curve(TOP, nose_y(HOOD_HALF) + .02))], (0, 0, 1), lambda p: spot(HOOD, .70, p[1] + 2.78), tint=BODY)
     body.grid(rows, lambda q: (s * (abs(q[0][0]) + abs(q[1][0]) - .9), -1, 0), lambda p: spot(FACE, abs(p[0]), p[2] - .70), tint=BODY)
     # the wing, from the corner to the door
-    skin(body, s, [(-2.52, .72), (-2.45, .72), (-2.40, .56)] + arch_line(AXLE_F) + [(SCREEN + .006, SKIRT)], fender_top, shelf=HOOD_HALF + .004)
+    skin(body, s, [(WING, .72), (-2.44, .72), (-2.40, .56)] + arch_line(AXLE_F) + [(SCREEN + .006, SKIRT)], fender_top, shelf=HOOD_HALF + .004)
     # the bed's side
     skin(body, s, [(CAB + .022, SKIRT)] + arch_line(AXLE_R) + [(2.50, SKIRT), (2.80, .50), (2.92, .60), (2.965, .68), (TAIL, .70)], rail_top)
     # the cab's own corner, behind the rear door
@@ -232,8 +247,13 @@ for s in (1, -1):
     # behind the rear door: the cab's back corner
     a = [(s * glass_x(Z0), CAB - .082, Z0), (s * (glass_x(Z0) + .004), CAB - .035, Z0), (s * (glass_x(Z0) - .035), CAB, Z0), (s * .80, CAB, Z0)]
     b = [(s * glass_x(RS), CAB - .200, RS), (s * (glass_x(RS) + .002), wall_y(RS) - .038, RS - .004), (s * (glass_x(RS) - .035), wall_y(RS), RS - .008), (s * (glass_x(RS) - .09), wall_y(RS), RS - .008)]
+    t_ = (1.52 - Z0) / (RS - Z0)
+    bend = glass_x(1.52) - (glass_x(Z0) + (glass_x(RS) - glass_x(Z0)) * t_)
+    m_ = [tuple(p + (q - p) * t_ for p, q in zip(a[i], b[i])) for i in range(4)]
+    m_ = [(x + s * bend, y, z) if i < 3 else (x, y, z) for i, (x, y, z) in enumerate(m_)]
     for i in range(3):
-        body.face([a[i], a[i + 1], b[i + 1], b[i]], (s, .0 if i == 0 else 1, 0), gloss_black, tint=HALF_TINT)
+        for lo_, hi_ in ((a, m_), (m_, b)):
+            body.face([lo_[i], lo_[i + 1], hi_[i + 1], hi_[i]], (s, .0 if i == 0 else 1, 0), gloss_black, tint=HALF_TINT)
     body.face([(s * .87, CAB - .10, Z0), (s * .87, CAB - .045, Z0), (s * (glass_x(RS) - .07), wall_y(RS) - .045, RS), (s * (glass_x(RS) - .07), CAB - .215, RS)], (-s, 0, 0), lining)
     body.face([a[0], (s * .87, CAB - .10, Z0), (s * (glass_x(RS) - .07), CAB - .215, RS), b[0]], (0, -1, 0), lining)
 for s in (1, -1):                                                                # the post behind the split between the doors, so no light shows through it
@@ -369,20 +389,34 @@ body.slab(q, [(x * .92, y + (.04 if y < SEAT[1] else 0), .84 if y < SEAT[1] else
 
 # ------------------------------------------------------------------------------------------ the parts that open or come off
 bonnet = new("bonnet", (0, SCREEN - .02, WAIST))
-bx = [0, .22, .36, .405, .465, .62, .70, .76, .80, HOOD_HALF]
-bulge = [.060, .058, .054, .049, .016, .012, .011, .010, .006, 0]                 # a raised plateau, a crease down each side, the shoulder
+bx = [0, .22, .36, .405, .465, .58, .68, .74, .79, HOOD_HALF]
+bulge = [.060, .058, .054, .048, .018, .014, .026, .032, .024, 0]                 # a raised plateau, a crease, a shallow valley, a raised shoulder along each side
+ahead = lambda x: curve([(0, PROUD), (.66, PROUD), (.72, .012), (HOOD_HALF, .006)], x)   # its front edge: flush with the grille's surround, just proud of the wing's face
+
+
+def bonnet_z(x, b, y, z0, k):
+    """The bonnet's top at x, y: z0 with the plateau's share k of the bulge b, brought down to the wing's top at its side."""
+    return z0 + b * k + (curve(TOP, max(y, -2.74)) + .004 - z0) * (x / HOOD_HALF) ** 6
+
+
 rows = []
-# (y at the middle, height before the plateau, how much of the plateau, how much of the nose's sweep): the front edge is a quarter
-# round in six steps, and from there back the top is one shallow arch
-LIP = 6
-for y, z0, k, sweep in ((-2.787, 1.133, 0, 1), (-2.796, 1.156, 0, 1), (-2.783, 1.179, .34, 1), (-2.751, 1.197, .61, 1), (-2.708, 1.209, .79, 1), (-2.663, 1.215, .89, 1),
-                        (-2.620, 1.217, .95, .85), (-2.45, 1.231, 1, .35), (-2.20, 1.253, 1, 0), (-1.95, 1.272, 1, 0), (-1.70, 1.288, 1, 0), (0, 1.311, .8, 0)):
+# The front edge is high and round: it stands on the grille's surround with one thin seam and turns over onto a nearly flat top.
+# Each row is (how far back from the face, how far up from the seam to the top).
+LIP = 5
+for dy, up in ((0, 0), (-.002, .30), (.004, .60), (.016, .82), (.036, .94), (.064, 1.0)):
     r = []
     for x, b in zip(bx, bulge):
-        e = x / HOOD_HALF
+        yf = GRILLE_Y - ahead(x) + nose_y(x) - nose_y(0)
+        thin = 1 - .5 * (x / HOOD_HALF) ** 6
+        top = bonnet_z(x, b, yf + .064 * thin, 1.218, 1)
+        r.append((x, yf + dy * thin, seam(x) + (top - seam(x)) * up))
+    rows.append([(-x, y_, z) for x, y_, z in r[:0:-1]] + r)
+# from there back the top is one shallow arch: (y at the middle, height before the plateau, the plateau's share, the nose's sweep)
+for y, z0, k, sweep in ((-2.45, 1.236, 1, .35), (-2.20, 1.252, 1, 0), (-1.95, 1.267, 1, 0), (-1.70, 1.281, 1, 0), (0, 1.304, .8, 0)):
+    r = []
+    for x, b in zip(bx, bulge):
         yy = bonnet_back(x) if y == 0 else y + (nose_y(x) - nose_y(0)) * sweep
-        edge = curve(TOP, max(yy, -2.74)) + .004                                  # at its side it comes down to the wing
-        r.append((x, yy, z0 + b * k + (edge - z0) * e ** 6))
+        r.append((x, yy, bonnet_z(x, b, yy, z0, k)))
     rows.append([(-x, y_, z) for x, y_, z in r[:0:-1]] + r)
 bonnet.grid(rows, lambda q: (0, -1, .6), hood_uv, tint=BODY)
 low = [[(r[k][0], r[k][1] + (.03 if n == 0 else 0), r[k][2] - (.035 if n else .0)) for k in (0, len(bx) - 1, 2 * len(bx) - 2)] for n, r in enumerate((rows[0], rows[LIP], rows[-1]))]
@@ -406,7 +440,7 @@ for way in (1, -1):
 
 # --- grille: a portcullis in a heavy bright gate
 grille = new("grille", (0, NOSE, .88))
-GX, GZ0, GZ1, gy = .585, .775, 1.128, -2.782
+GX, GZ0, GZ1, gy = .67, .745, GRILLE_TOP, GRILLE_Y
 BZ = (GZ0 + GZ1) / 2
 
 
@@ -415,7 +449,7 @@ def gate(inset, y, cut):
     return [(-x + cut, y, a), (x - cut, y, a), (x, y, a + cut), (x, y, b - cut * .7), (x - cut * .7, y, b), (-x + cut * .7, y, b), (-x, y, b - cut * .7), (-x, y, a + cut)]
 
 
-loops = [gate(-.006, gy + .02, .050), gate(.000, gy - .030, .050), gate(.012, gy - .040, .047), gate(.044, gy - .032, .040), gate(.054, gy + .004, .036)]
+loops = [gate(-.004, gy + .012, .060), gate(.000, gy - .028, .060), gate(.016, gy - PROUD, .054), gate(.078, gy - .030, .040), gate(.086, gy - .005, .036)]
 frame_uv = lambda p: spot(CHROME, .2 + p[0] * .12, .06 + .28 * (p[2] - GZ0) / (GZ1 - GZ0))
 for n, (a, b) in enumerate(zip(loops, loops[1:])):
     for k in range(8):
@@ -423,19 +457,24 @@ for n, (a, b) in enumerate(zip(loops, loops[1:])):
         f = [a[k], a[j], b[j], b[k]]
         c = V((0, 0, BZ)) - sum((V(p) for p in f), V()) / 4
         grille.face(f, V((c.x, -.2, c.z)) if n == 3 else V((-c.x * .4, -.5, -c.z * .4)) if n == 0 else V((0, -1, 0)), frame_uv)
-grille.face(loops[-1], (0, -1, 0), lambda p: spot(MESH, p[0] + .60, p[2] - GZ0))
-for z in (BZ - .088, BZ + .088):                                                 # two cross bars, bevelled
-    a, b, y = GX - .05, .020, gy - .008
+mesh_uv = lambda p: spot(MESH, p[0] + .60, p[2] - GZ0)                           # the mesh behind, in strips so it bows with the front
+mx, ma, mb, mc, my = GX - .086, GZ0 + .086, GZ1 - .086, .036, gy - .005
+BOW = [0, .25, .44]                                                              # where a flat thing in the grille is cut so it can bow
+grille.grid([[(x, my, z) for x in [-(mx - mc)] + [-x for x in BOW[:0:-1]] + BOW + [mx - mc]] for z in (ma, mb)], (0, -1, 0), mesh_uv)
+for w_ in (1, -1):
+    grille.face([(w_ * (mx - mc), my, ma), (w_ * mx, my, ma + mc), (w_ * mx, my, mb - mc * .7), (w_ * (mx - mc * .7), my, mb), (w_ * (mx - mc), my, mb)], (0, -1, 0), mesh_uv)
+for z in (BZ - .095, BZ + .095):                                                 # two cross bars, bevelled
+    a, b, y = GX - .088, .024, gy - .012
     sect = [(y + .014, z - b), (y - .018, z - b * .55), (y - .024, z), (y - .018, z + b * .55), (y + .014, z + b)]
-    grille.grid([[(-a, yy, zz), (a, yy, zz)] for yy, zz in sect], lambda q, z=z: (0, -1, (q[0][2] + q[2][2]) / 2 - z), lambda p, z=z: spot(CHROME, .2 + p[0] * .12, .20 + (p[2] - z) * 5))
+    grille.grid([[(x, yy, zz) for x in [-a] + [-x for x in BOW[:0:-1]] + BOW + [a]] for yy, zz in sect], lambda q, z=z: (0, -1, (q[0][2] + q[2][2]) / 2 - z), lambda p, z=z: spot(CHROME, .2 + p[0] * .12, .20 + (p[2] - z) * 5))
 for k in range(-4, 5):                                                           # the uprights, pointed like a portcullis's
     if k:
-        x, w, y = k * .116, .015, gy - .002
-        a, b = GZ0 + .052, GZ1 - .050
+        x, w, y = k * .125, .016, gy - .013
+        a, b = GZ0 + .090, GZ1 - .088
         up = lambda p: spot(CHROME, .2, .16 + (p[2] - BZ) * .25)
         grille.face([(x - w, y + .006, a + .03), (x, y - .012, a), (x, y - .012, b), (x - w, y + .006, b)], (-1, -.8, 0), up)
         grille.face([(x, y - .012, a), (x + w, y + .006, a + .03), (x + w, y + .006, b), (x, y - .012, b)], (1, -.8, 0), up)
-r0 = .122                                                                        # the badge on its round seat
+r0 = .132                                                                        # the badge on its round seat
 seat_uv = lambda p: spot(CHROME, .2, .20 + (p[2] - BZ) * 1.1)
 ring(grille, 0, BZ, gy, r0, r0 * .98, -.034, seat_uv, -.6)
 ring(grille, 0, BZ, gy - .034, r0 * .98, r0 * .84, -.010, seat_uv, -1)
@@ -476,20 +515,25 @@ for s, n in ((1, "l"), (-1, "r")):
         d.grid([[(s * inner, c[0][1], SKIRT) for c in cols], tops], (-s, 0, 0), lambda p, ya=ya, yb_=yb_: spot(CARD, 1.15 * (p[1] - ya) / (yb_ - ya), p[2] - SKIRT))
         d.grid([tops, [c[-1] for c in cols]], (-s * .2, 0, 1), facia)
         X = lambda z, off: s * (glass_x(z) + off)
+        ZM = 1.52                                                                # the glass and its frame bend here, so the cab's side is a shallow curve
         if front:                                                                # the frame under the pillar, the black corner the mirror stands on, the glass
             ya, yg, yb_ = SCREEN + .012, -.87, SPLIT - .005
-            g = [(yg, 1.226), (-.565, 1.226), (-.445, BELT - .003), (yb_ - .095, BELT - .003), (yb_ - .095, GT), (-.33, GT), (-.50, under(-.50) - .042), (yg, under(yg) - .048)]
+            g = [(yg, 1.226), (-.565, 1.226), (-.445, BELT - .003), (yb_ - .095, BELT - .003), (yb_ - .095, ZM), (yb_ - .095, GT), (-.33, GT), (-.50, under(-.50) - .042), (yg, under(yg) - .048)]
+            panes = [(0, 1, 2, 3, 4, 8), (4, 5, 6, 7, 8)]
             pieces = [([(ya, 1.226), (yg, 1.226), (yg, under(yg)), (ya, under(ya))], None),                       # the mirror's corner
                       ([(yg, under(yg) - .048), (-.50, under(-.50) - .042), (-.50, under(-.50)), (yg, under(yg))], 0),
                       ([(-.50, under(-.50) - .042), (-.33, GT), (-.325, RS), (-.50, under(-.50))], 0),
                       ([(-.33, GT), (yb_ - .095, GT), (yb_, RS), (-.325, RS)], 0),
-                      ([(yb_ - .095, GT), (yb_ - .095, BELT), (yb_, BELT), (yb_, RS)], 0)]
+                      ([(yb_ - .095, GT), (yb_ - .095, ZM), (yb_, ZM), (yb_, RS)], 0),
+                      ([(yb_ - .095, ZM), (yb_ - .095, BELT), (yb_, BELT), (yb_, ZM)], 0)]
             mid = (-.3, 1.5)
         else:
             y0_, y1_, y2_, c = SPLIT + .14, CAB - .285, CAB - .31, .04
-            g = [(y0_ + c, BELT - .003), (y1_ - c, BELT - .003), (y1_, BELT + .032), (y2_, GT - c), (y2_ - c, GT), (y0_ + c, GT), (y0_, GT - c), (y0_, BELT + .032)]
+            ymid = y1_ + (y2_ - y1_) * (ZM - BELT - .032) / (GT - c - BELT - .032)
+            g = [(y0_ + c, BELT - .003), (y1_ - c, BELT - .003), (y1_, BELT + .032), (ymid, ZM), (y2_, GT - c), (y2_ - c, GT), (y0_ + c, GT), (y0_, GT - c), (y0_, ZM), (y0_, BELT + .032)]
+            panes = [(0, 1, 2, 3, 8, 9), (3, 4, 5, 6, 7, 8)]
             pieces, mid = [], ((y0_ + y1_) / 2, 1.52)
-            outer = [(SPLIT + .005, BELT), (CAB - .082, BELT), (CAB - .200, RS), (SPLIT + .005, RS)]
+            outer = [(SPLIT + .005, BELT), (CAB - .082, BELT), (CAB - .082 - .118 * (ZM - BELT) / (RS - BELT), ZM), (CAB - .200, RS), (SPLIT + .005, RS), (SPLIT + .005, ZM)]
             frame(d, outer, g, lambda z: X(z, .002), (s, 0, .2), satin)
             frame(d, outer, g, lambda z: X(z, -.034), (-s, 0, 0), lining)
         for q, edge in pieces:
@@ -500,7 +544,8 @@ for s, n in ((1, "l"), (-1, "r")):
             if abs(a[1] - b[1]) > .2 or a[1] > 1.4 or b[1] > 1.4:
                 d.face([(X(a[1], .002), *a), (X(b[1], .002), *b), (X(b[1], -.034), *b), (X(a[1], -.034), *a)], (0, mid[0] - (a[0] + b[0]) / 2, mid[1] - (a[1] + b[1]) / 2), satin)
         for way in (1, -1):
-            d.face([(X(z, -.014), y, z) for y, z in g], (s * way, 0, .2 * way), lambda p: (0, 0), role="glass")
+            for pane in panes:
+                d.face([(X(g[i][1], -.014), *g[i]) for i in pane], (s * way, 0, .2 * way), lambda p: (0, 0), role="glass")
         if front:
             y, z = SPLIT - .135, 1.100                                           # the handle: a broad bar over its hollow
             x = wide(y, z, 1.30)
@@ -508,48 +553,56 @@ for s, n in ((1, "l"), (-1, "r")):
             d.slab(q, [(s * (x + .030), p[1] + (.016 if p[1] < y else -.012), z + (p[2] - z) * .72) for p in q], gloss_black, tint=BODY, skip="n")
             # the mirror: a black shell on a short arm, on the corner ahead of the glass
             ym = -.945
-            d.tube((s * .92, ym - .085, 1.325), (s * 1.07, ym - .08, 1.365), .036, .030, 5, satin, squash=1.5)
-            glass_ = [(s * 1.06, ym, 1.245), (s * 1.270, ym - .012, 1.250), (s * 1.270, ym - .012, 1.455), (s * 1.06, ym, 1.460)]
-            belly = [(s * 1.05, ym - .080, 1.232), (s * 1.285, ym - .085, 1.238), (s * 1.285, ym - .085, 1.465), (s * 1.05, ym - .080, 1.472)]
-            snout = [(s * 1.08, ym - .165, 1.27), (s * 1.245, ym - .150, 1.275), (s * 1.245, ym - .150, 1.43), (s * 1.08, ym - .165, 1.435)]
-            d.slab(glass_, belly, satin, skip="nf")
-            d.slab(belly, snout, satin, skip="n")
-            d.face(glass_, (0, 1, 0), on(MIRROR) if s < 0 else on(MIRROR)[::-1][2:] + on(MIRROR)[::-1][:2])
+            d.tube((s * .92, ym - .075, 1.335), (s * 1.075, ym - .075, 1.352), .020, .017, 6, satin, squash=1.6)
+
+            def shell(x0, x1, z0, z1, y0, y1, c_):
+                """One hoop of the mirror's shell: a rectangle with its corners cut, a little further forward at its outer end."""
+                ring_ = [(x0 + c_, z0), (x1 - c_, z0), (x1, z0 + c_), (x1, z1 - c_), (x1 - c_, z1), (x0 + c_, z1), (x0, z1 - c_), (x0, z0 + c_)]
+                return [(s * x, y0 + (y1 - y0) * (x - x0) / (x1 - x0), z) for x, z in ring_]
+            hoops = [shell(1.062, 1.268, 1.247, 1.458, ym, ym - .012, .030), shell(1.050, 1.282, 1.234, 1.470, ym - .030, ym - .042, .045),
+                     shell(1.052, 1.280, 1.238, 1.466, ym - .085, ym - .090, .055), shell(1.075, 1.258, 1.262, 1.442, ym - .135, ym - .130, .060),
+                     shell(1.105, 1.228, 1.292, 1.412, ym - .160, ym - .150, .045)]
+            mc = V((s * 1.165, ym - .07, 1.352))
+            for a_, b_ in zip(hoops, hoops[1:]):
+                for i in range(8):
+                    j = (i + 1) % 8
+                    f_ = [a_[i], a_[j], b_[j], b_[i]]
+                    d.face(f_, sum((V(p) for p in f_), V()) / 4 - mc, satin)
+            d.face(hoops[-1], (0, -1, 0), satin)
+            d.face(hoops[0], (0, 1, 0), lambda p: spot(MIRROR, MIRROR.mw * (abs(p[0]) - 1.062) / .206, MIRROR.mh * (p[2] - 1.247) / .211))
 
 # --- lamps
 for s, n in ((1, "l"), (-1, "r")):
-    # head lamps: a tall block wrapped round the corner into the wing, a narrower tail under its inner end, amber on the tail and at the wing
+    # head lamps: tall units set into the wing beside the grille and as tall as it, their lower edge rising to the wing, wrapping back
+    # a little at the outer end; the body closes round them on every side. Amber low at the inner end and on the wrap.
     h = new("headlight_" + n, (s * .78, NOSE, .95))
-    plan = [(.612, -2.772), (.70, -2.751), (.78, -2.725), (.85, -2.691), (.905, -2.646), (.945, -2.592), (.972, -2.532), (.992, -2.44), (.999, -2.36)]
+    plan = [(x, nose_y(x) - .008) for x in (.705, .76, .82, .87, .915, .945)] + [(.968, WING + .005), (.982, WING + .065)]
+    foot = [.775, .775, .790, .820, .850, .860, .862, .880]
+    head = [1.095] * 7 + [1.080]
     run = [0]
     for a, b in zip(plan, plan[1:]):
         run.append(run[-1] + math.hypot(b[0] - a[0], b[1] - a[1]))
-    LIT = 6                                                                      # the lit lens goes this far round; the rest is amber
-    zs = [.757, .775, .875, .893, 1.077, 1.095]
-    soft = lambda r: r in (0, 5)
-    squeeze = lambda k, z: z if k < 7 else z + (.014 if k == 7 else .040) * (1 if z < 1.0 else -.6)      # it narrows to a point on the wing
-    out = [[(s * (x - (.010 if soft(r) else 0)), y + (.014 if soft(r) else 0), squeeze(k, z)) for k, (x, y) in enumerate(plan)] for r, z in enumerate(zs)]
-    where = {tuple(round(c, 4) for c in p): (k, r) for r, line in enumerate(out) for k, p in enumerate(line)}
-    key = lambda p: where[tuple(round(c, 4) for c in p)]
-    for r in range(5):
-        for k in range(8):
-            if r < 2 and k > 1:                                                   # under the block, outside its tail: the body shows
-                continue
-            q = [out[r][k], out[r][k + 1], out[r + 1][k + 1], out[r + 1][k]]
-            way = (s * (abs(q[0][0]) - .70) * 2.4, -1 if k < 5 else -.3, 0)
-            if r < 2:
-                h.face(q, way, lambda p: spot(AMBER, AMBER.mw * (.52 + .46 * key(p)[0] / 2), AMBER.mh * (key(p)[1] / 2)))
-            elif k < LIT:
-                h.face(q, way, lambda p: spot(HEADL, HEADL.mw * run[key(p)[0]] / run[LIT], HEADL.mh * (key(p)[1] - 2) / 3), role="headlight")
-            else:
-                h.face(q, way, lambda p: spot(AMBER, AMBER.mw * .48 * (run[key(p)[0]] - run[LIT]) / (run[-1] - run[LIT]), AMBER.mh * (key(p)[1] - 2) / 3))
-    back = lambda p: (p[0] - s * .012, p[1] + .05, p[2])
-    h.grid([out[0][:3], [back(p) for p in out[0][:3]]], (0, 0, -1), satin)
-    h.grid([out[2][2:], [back(p) for p in out[2][2:]]], (0, 0, -1), satin)
-    h.grid([out[-1], [back(p) for p in out[-1]]], (0, 0, 1), satin)
-    h.face([r[0] for r in out] + [back(out[-1][0]), back(out[0][0])], (-s, 0, 0), satin)
-    h.face([out[0][2], out[1][2], out[2][2], back(out[2][2]), back(out[0][2])], (s, 0, 0), satin)
-    h.face([r[-1] for r in out[2:]] + [back(out[-1][-1]), back(out[2][-1])], (s * .2, 1, 0), satin)
+    LIT = 5                                                                      # the lit lens goes this far round; the rest is amber
+    cols = []
+    for k, (x, y) in enumerate(plan):
+        a, b = plan[max(0, k - 1)], plan[min(len(plan) - 1, k + 1)]
+        out_ = V((b[1] - a[1], -(b[0] - a[0]), 0)).normalized()                   # square to the lamp's face, pointing out of the truck
+        if out_.y > 0:
+            out_ = -out_
+        zs = [foot[k], foot[k] + .016, max(foot[k] + .034, .875), head[k] - .016, head[k]]
+        col = []
+        for r, z in enumerate(zs):
+            sink = .010 if r in (0, 4) or k in (0, len(plan) - 1) else 0             # its edges turn into the body
+            col.append((s * (x - out_.x * sink), y - out_.y * sink, z))
+        cols.append(col)
+    for k in range(len(plan) - 1):
+        for r in range(4):
+            q = [cols[k][r], cols[k + 1][r], cols[k + 1][r + 1], cols[k][r + 1]]
+            ks, rs_ = (k, k + 1, k + 1, k), (r, r, r + 1, r + 1)
+            way = (s * (abs(q[0][0]) - .55), -1 if k < 5 else -.3, 0)
+            amber = k >= LIT or (r < 2 and k < 2)
+            sheet_ = AMBER if amber else HEADL
+            h.face(q, way, [spot(sheet_, sheet_.mw * run[i] / run[-1], sheet_.mh * j / 4) for i, j in zip(ks, rs_)], role="paint" if amber else "headlight")
 
     # tail lamps: under the bed rail, their foot cut back towards the wheel
     t = new("taillight_" + n, (s * .935, TAIL, 1.0))
@@ -571,12 +624,13 @@ for s, n in ((1, "l"), (-1, "r")):
 
 # --- bumpers: one flat-faced bar bent round the corners, with a shelf on top
 for name, joint, w, line_, sect, r_ in (
-        ("bumper_f", (0, NOSE - .08, .52), -1, [(0, 2.885), (.40, 2.874), (.66, 2.838), (.84, 2.772), (.94, 2.688), (.992, 2.582), (1.008, 2.430)],
-         [(.150, .375), (.085, .380), (.052, .398), (.040, .430), (.014, .452), (.004, .490), (0, .540), (0, .610), (.004, .655), (.012, .686), (.026, .706), (.050, .717), (.150, .720)], BUMPF),
+        ("bumper_f", (0, NOSE - .08, .52), -1, [(0, 2.885), (.185, 2.883), (.205, 2.882), (.35, 2.878), (.50, 2.860), (.63, 2.830), (.74, 2.785), (.83, 2.730), (.90, 2.670), (.955, 2.600), (.99, 2.520), (1.008, 2.400)],
+         [(.150, .270), (.070, .276), (.058, .300), (.058, .388), (.016, .402), (.003, .428), (0, .540), (0, .555), (.002, .640), (.012, .674), (.030, .686), (.072, .690), (.084, .714), (.150, .724)], BUMPF),
         ("bumper_r", (0, TAIL + .07, .52), 1, [(0, 3.130), (.40, 3.128), (.68, 3.118), (.86, 3.094), (.955, 3.044), (.996, 2.960), (1.002, 2.780)],
          [(.150, .452), (.045, .458), (.014, .478), (.003, .512), (0, .575), (.004, .640), (.016, .666), (.150, .680)], BUMPR)):
     p_ = new(name, joint)
-    line_ = car.finer(line_, mirror=True)                                        # its ends come round in a curve, not in corners
+    if w > 0:
+        line_ = car.finer(line_, mirror=True)                                    # its ends come round in a curve, not in corners
     line = [(-x, w * y) for x, y in line_[:0:-1]] + [(x, w * y) for x, y in line_]
     half_run = [0]
     for a, b in zip(line_, line_[1:]):
@@ -591,7 +645,8 @@ for name, joint, w, line_, sect, r_ in (
         for off, z in sect:
             row = []
             for j in (k, k + 1):
-                p = (line[j][0] + inward[j].x * off, line[j][1] + inward[j].y * off, z)
+                o_ = off + (.034 if w < 0 and abs(line[j][0]) < .19 and .395 < z < .548 else 0)     # the opening low in the front one's middle
+                p = (line[j][0] + inward[j].x * o_, line[j][1] + inward[j].y * o_, z)
                 uvs[p] = spot(r_, half_run[abs(j - (len(line_) - 1))], z - sect[0][1])
                 row.append(p)
             rows.append(row)
@@ -603,10 +658,16 @@ for name, joint, w, line_, sect, r_ in (
     if w < 0:
         at = lambda x: -curve(line_, abs(x))                                      # the bar's face at x
         for s in (1, -1):                                                        # two black pads, and a fog lamp in each end
-            lo = [(s * x, at(x) - .001, z) for x, z in ((.21, .505), (.57, .505), (.57, .660), (.21, .660))]
-            p_.slab(lo, [(s * (.39 + (abs(x) - .39) * .94), y - .016, .5825 + (z - .5825) * .86) for x, y, z in lo], lambda p: spot(BUMPF, abs(p[0]), p[2] - .375), skip="n")
-            ring(p_, s * .78, .565, at(.78) + .016, .066, .052, -.020, satin, -1, 12)
-            disc(p_, s * .78, .565, at(.78) - .004, .052, lambda p: spot(BUMPF, .735 + (abs(p[0]) - .78), .125 + (p[2] - .565)), -1, 12)
+            lo = [(s * x, at(x) - .001, z) for x, z in ((.225, .425), (.56, .425), (.56, .550), (.225, .550))]
+            p_.slab(lo, [(s * (.3925 + (abs(x) - .3925) * .94), y - .016, .4875 + (z - .4875) * .86) for x, y, z in lo], lambda p: spot(BUMPF, abs(p[0]), p[2] - .375), skip="n")
+            FX, FZ, n0 = .74, .500, len(p_.verts)                                # a fog lamp, made square on and then turned to the bar's face there
+            ring(p_, s * FX, FZ, .012, .066, .052, -.020, satin, -1, 12)
+            disc(p_, s * FX, FZ, -.008, .052, lambda p: spot(BUMPF, .735 + (abs(p[0]) - FX), .125 + (p[2] - FZ)), -1, 12)
+            turn = math.atan2(curve(line_, FX - .05) - curve(line_, FX + .05), .10)
+            c_, s_ = math.cos(turn), s * math.sin(turn)
+            for i in range(n0, len(p_.verts)):
+                x, y, z = p_.verts[i]
+                p_.verts[i] = (s * FX + (x - s * FX) * c_ - y * s_, at(FX) + (x - s * FX) * s_ + y * c_, z)
     if w > 0:
         p_.face([(.152, 3.134, .515), (-.152, 3.134, .515), (-.152, 3.134, .655), (.152, 3.134, .655)], (0, 1, 0), on(PLATE))
         p_.box((-.040, 2.95, .375), (.040, 3.14, .452), liner)                     # hitch and its ball
@@ -622,8 +683,8 @@ for s, n in ((1, "l"), (-1, "r")):
         p_ = new("wheel_" + e + n, (s * TRACK_X, y, AXLE_Z))
         hoop = lambda dx, r: [(s * (TRACK_X + dx), y + math.cos(math.tau * (i + .5) / SIDES) * r, AXLE_Z + math.sin(math.tau * (i + .5) / SIDES) * r) for i in range(SIDES)]
         face_uv = lambda p, y=y: spot(WHEELF, .41 + s * (p[1] - y), .41 + p[2] - AXLE_Z)
-        prof = [(.150, .062), (.142, .080), (.118, .215), (.158, .238), (.150, .262), (.166, .330), (.156, .368), (.136, .390), (.104, WHEEL), (-.104, WHEEL), (-.132, .390), (-.150, .368)]
-        TREAD_AT = 8                                                             # the tyre's shoulders are round: three steps from wall to tread
+        prof = [(.150, .062), (.118, .215), (.158, .238), (.150, .262), (.166, .330), (.156, .368), (.136, .390), (.104, WHEEL), (-.104, WHEEL), (-.150, .368)]
+        TREAD_AT = 7                                                             # the tyre's shoulders are round: three steps from wall to tread
         rings = [hoop(*q) for q in prof]
         p_.face(rings[0], (s, 0, 0), face_uv)
         for a in range(len(prof) - 1):
@@ -631,7 +692,7 @@ for s, n in ((1, "l"), (-1, "r")):
                 j = (i + 1) % SIDES
                 q = [rings[a][i], rings[a][j], rings[a + 1][j], rings[a + 1][i]]
                 m = V(((q[0][0] + q[2][0]) / 2, (q[0][1] + q[2][1]) / 2, (q[0][2] + q[2][2]) / 2))
-                if a < 5:
+                if a < 4:
                     p_.face(q, (s, 0, 0), face_uv)
                 elif a == TREAD_AT:
                     u = .5 * (i % 2)
@@ -701,7 +762,7 @@ print("OC_BUILD   size %s, %s" % (rec["size_m"], ", ".join("%s %d" % (p["name"],
 show = os.environ.get("OC_SHOW")
 if show:
     shots = {"front": ((3.4, -6.2, 1.55), (0.15, -.35, .82), 42), "side": ((9.5, .1, 1.25), (0, .1, .86), 50), "back": ((-3.6, 6.4, 1.8), (-.1, .5, .80), 42),
-             "nose": ((.9, -5.4, 1.25), (.1, -2.6, .82), 55), "head": ((0, -12.0, 1.2), (0, 0, 1.0), 62), "above": ((0, .17, 15.5), (0, .16, .8), 42), "corner": ((2.6, -5.0, 1.3), (.3, -2.2, .85), 50), "seat": ((.40, -.25, 1.62), (.12, -2.0, 1.28), 22), "top": ((3.0, -4.6, 4.2), (0, 0, .8), 38), "cab": ((-1.6, .9, 1.75), (.3, -.5, 1.0), 24)}
+             "nose": ((.9, -5.4, 1.25), (.1, -2.6, .82), 55), "head": ((0, -12.0, 1.2), (0, 0, 1.0), 62), "above": ((0, .17, 15.5), (0, .16, .8), 42), "corner": ((2.6, -5.0, 1.3), (.3, -2.2, .85), 50), "match": ((2.3, -6.4, 1.62), (.25, -1.3, .86), 33), "seat": ((.40, -.25, 1.62), (.12, -2.0, 1.28), 22), "top": ((3.0, -4.6, 4.2), (0, 0, .8), 38), "cab": ((-1.6, .9, 1.75), (.3, -.5, 1.0), 24)}
     want = os.environ.get("OC_SHOTS", "front,side,back").split(",")
     car.show(list(parts.values()), SHEET_PNG, [(k, *shots[k]) for k in want], show, "clay" if os.environ.get("OC_CLAY") else "paint", clay=bool(os.environ.get("OC_CLAY")))
 oc.reset()

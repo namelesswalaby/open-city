@@ -1,9 +1,9 @@
 {
-  "bytes": 570092,
-  "triangles_drawn": 9364,
+  "bytes": 575416,
+  "triangles_drawn": 9292,
   "surfaces_drawn": 30,
   "triangles_solid": 0,
-  "vertices_drawn": 8639,
+  "vertices_drawn": 8754,
   "images": [
     {
       "size": [
@@ -53,7 +53,7 @@
   "blender": "5.3.1",
   "notes": "The Borg 220, remade: a rounded body in deep gloss black on one painted sheet, one surface a part (two where there is glass or a lamp). The parts and wheels of Windows 215.",
   "size_m": [
-    2.57,
+    2.564,
     6.053,
     2.097
   ],
@@ -68,7 +68,7 @@
         0.32
       ],
       "lean_deg": 0.0,
-      "triangles": 3746,
+      "triangles": 3944,
       "roles": [
         "paint",
         "taillight"
@@ -83,7 +83,7 @@
         1.18
       ],
       "lean_deg": 0.0,
-      "triangles": 468,
+      "triangles": 428,
       "roles": [
         "paint"
       ]
@@ -125,7 +125,7 @@
         0.88
       ],
       "lean_deg": 0.0,
-      "triangles": 256,
+      "triangles": 348,
       "roles": [
         "paint"
       ]
@@ -153,7 +153,7 @@
         0.74
       ],
       "lean_deg": 0.0,
-      "triangles": 224,
+      "triangles": 290,
       "roles": [
         "paint",
         "glass"
@@ -168,7 +168,7 @@
         0.74
       ],
       "lean_deg": 0.0,
-      "triangles": 110,
+      "triangles": 126,
       "roles": [
         "paint",
         "glass"
@@ -183,7 +183,7 @@
         0.74
       ],
       "lean_deg": 0.0,
-      "triangles": 224,
+      "triangles": 290,
       "roles": [
         "paint",
         "glass"
@@ -198,7 +198,7 @@
         0.74
       ],
       "lean_deg": 0.0,
-      "triangles": 110,
+      "triangles": 126,
       "roles": [
         "paint",
         "glass"
@@ -213,7 +213,7 @@
         0.95
       ],
       "lean_deg": 0.0,
-      "triangles": 101,
+      "triangles": 56,
       "roles": [
         "paint",
         "headlight"
@@ -242,7 +242,7 @@
         0.95
       ],
       "lean_deg": 0.0,
-      "triangles": 101,
+      "triangles": 56,
       "roles": [
         "paint",
         "headlight"
@@ -271,7 +271,7 @@
         0.52
       ],
       "lean_deg": 0.0,
-      "triangles": 734,
+      "triangles": 728,
       "roles": [
         "paint"
       ]
@@ -299,7 +299,7 @@
         0.34
       ],
       "lean_deg": 0.0,
-      "triangles": 572,
+      "triangles": 476,
       "roles": [
         "paint"
       ]
@@ -313,7 +313,7 @@
         0.34
       ],
       "lean_deg": 0.0,
-      "triangles": 572,
+      "triangles": 476,
       "roles": [
         "paint"
       ]
@@ -327,7 +327,7 @@
         0.34
       ],
       "lean_deg": 0.0,
-      "triangles": 572,
+      "triangles": 476,
       "roles": [
         "paint"
       ]
@@ -341,7 +341,7 @@
         0.34
       ],
       "lean_deg": 0.0,
-      "triangles": 572,
+      "triangles": 476,
       "roles": [
         "paint"
       ]
