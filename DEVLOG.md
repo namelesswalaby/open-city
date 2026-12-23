@@ -84150,6 +84150,19 @@ The second piece of 687b-2, after Windows 630's plain fall. It was built on anot
 - After a stagger some hang loose and nearly upright for up to 0.8 s before they tip (ragdoll on only).
 - `slopes`: the two parked cars in `base:bungalows`.
 
+## Windows 746 (2026-12-23 17:02): `make_oxgate_hospital.py` writes nothing when a layout check fails, not only when a building moves
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.890 (tools only, not advanced)
+
+**What changed.** Gemini's audit of Windows 743 found the gap: the hospital's maker still wrote its staged scenes when a layout check failed (`ok` false) and no building had moved. Now it writes nothing unless every check passed, and prints why. A new made fault, `--break=layout`, fails a layout check on purpose.
+
+**Verified.** The real run: OXGATE_HOSPITAL PASS, no block changed. The old maker with the layout check failed on purpose rewrote `oxgate_mall_b2` and the rest and printed FAIL; the new one prints `OXGATE_HOSPITAL: FAIL, nothing written: a layout check above failed` and rewrites nothing (file times unchanged). `--break=moved` still fails and writes nothing.
+
+**Not verified.** A second reader. No game change, so no load check is owed.
+
+**Backlog.** The same gate is wanted in `make_oxgate.py` if its layout checks can fail without a move; the mall, emergency department and showroom lights (Windows 745) and the edges' lights follow.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
