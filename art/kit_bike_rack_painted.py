@@ -2,7 +2,7 @@
 
 Run with:  python3 art/build.py kit_bike_rack_painted
 Today's size (art/kit_bike_rack.py), on art/lib/oc_yard.py. Legs and top bar are square all round: a single face goes edge-on
-and the hoop reads as two hooks. Paint rubbed to bare steel where bikes lean and locks go. No solid shape.
+and the hoop reads as two hooks. Paint rubbed to bare steel where bikes lean and locks go. Solid as today's: one box.
 """
 import os
 import sys
@@ -56,5 +56,5 @@ def model(t, p, st, far):
         yd.ground(t, p["rail"], x - 0.045, x + 0.045, -0.3, 0.3, 0.037)
 
 ot.build(__file__, "kit_bike_rack", {"": dict(seed=631)}, paint, model,
-         "The bike rack: five park-green inverted U hoops on two steel rails (4.0 x 0.77 x 0.86 m).", solid_shape=False)
+         "The bike rack: five park-green inverted U hoops on two steel rails (4.0 x 0.77 x 0.86 m).")
 yd.no_far(__file__)

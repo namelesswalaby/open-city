@@ -1,5 +1,5 @@
 # The places where something stands in a lane, by `lanes --lanes-all` over base:region, 2026-12-23 (card Q63).
-# 29 things in lanes over 9248 squares (415 s). Columns: place (middle, x z) | square | map section | what stands there | the road | size.
+# 29 things in lanes over 9248 squares (415 s); the one in oxgate_edge_e6 was mended in Iteration 997, 28 are listed. Columns: place (middle, x z) | square | map section | what stands there | the road | size.
 # A place leaves this file when its mend lands. 'no section' = in no section's squares in tools/map_sections.json.
 (-2182.2, 305.7) | square (-22, 3) | inside_ring | Ground of open country | way ring_to_east_west_2 | 28 points, 1.4 m into the lane
 (-2289.3, 529.1) | square (-23, 5) | inside_ring | Ground of open country | way east_west_to_ring_2 | 28 points, 1.4 m into the lane

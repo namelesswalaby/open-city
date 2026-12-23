@@ -1,8 +1,8 @@
 {
-  "bytes": 61136,
+  "bytes": 65004,
   "triangles_drawn": 142,
   "surfaces_drawn": 1,
-  "triangles_solid": 0,
+  "triangles_solid": 60,
   "vertices_drawn": 296,
   "images": [
     {
@@ -31,5 +31,5 @@
   "model": "kit_compost_bins_painted",
   "file": "mods/base/models/kit_compost_bins_painted.glb",
   "blender": "5.3.0",
-  "notes": "The painted compost bins: three slatted bays, the slats and gaps painted. No solid shape, as kit_compost_bins."
+  "notes": "The painted compost bins: three slatted bays, the slats and gaps painted. Same solid shape as kit_compost_bins."
 }

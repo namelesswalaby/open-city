@@ -6,6 +6,7 @@ Three aerated slatted cedar compost bays in a row (1.20 m each, 3.64 m overall w
 along the rear top rail, a rich layered organic compost heap mounded in the left bay,
 a low settled bed in the middle bay, and spare slats leaning beside the open right bay.
 Origin on floor/ground at middle, +Z garden front. Every member >= 3 cm. No words or logos.
+Solid: the back board, and a plain box for each of the four walls between and beside the bays; the bays stay open (card Q20).
 
 Run with:  python3 art/build.py kit_compost_bins
 Writes mods/base/models/kit_compost_bins.glb and art/data/kit_compost_bins.json.
@@ -34,7 +35,7 @@ def build():
     oc.reset()
     m = {role: oc.mat(role, c, rough=0.45 if role == "steel" else (0.38 if role == "sign_panel" else 0.90))
          for role, c in COLOURS.items()}
-    b = Build("kit_compost_bins", solid_name=None)
+    b = Build("kit_compost_bins")
     b.first = m["cedar"]
 
     # --- 1. Eight Vertical Cedar Corner & Bay-Divider Posts (3 bays x 1.20 m = 3.60 m) ---
@@ -91,13 +92,19 @@ def build():
                  [(0.26, 0.44), (0.35, 0.28), (0.41, 0.0)],
                  7, m["compost_dark"], turn=15.0, squash=(1.08, 0.88))
 
+    # --- 5. Solid: the back board to its rail's top, and the four walls; no slat, heap or bay ---
+    b.hit((0.0, 0.538, -0.50), (3.68, 1.076, 0.12))
+    for px in post_xs:
+        b.hit((px, 0.4525, 0.0525), (0.09, 0.905, 0.985))
+
     notes = (
         "Branches Garden (29/36): Three slatted timber compost bins (`kit_compost_bins`, "
         "3.80 x 1.10 x 1.24 m, +Z front, <= 1500 tris). Three 1.20 m aerated cedar bays in a "
         "row with removable front slats, blank bay marker plaques, an active layered compost "
-        "heap in the left bay, cured humus in the center bay, and spare slats leaning at right."
+        "heap in the left bay, cured humus in the center bay, and spare slats leaning at right. "
+        "Solid: the back board and the four side walls."
     )
-    record = oc.export("kit_compost_bins", [b.seen], notes=notes)
+    record = oc.export("kit_compost_bins", [b.seen, b.solid], notes=notes)
     oc.preview("kit_compost_bins", record["size_m"],
                shots=(("front", 28, 22), ("back", 208, 22)),
                middle=bl((0.0, 0.55, 0.0)))

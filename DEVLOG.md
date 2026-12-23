@@ -85039,11 +85039,54 @@ A second fault: the shell began 0.7 m in front of the body, so with a wall neare
 
 **Backlog.** The pursuit red (in hand).
 
-## Iteration 1007 (2026-12-23 18:28): Oxgate's big river, W1: the west arm runs on north from the park's end, round its first bend, to (-8608, 6672)
+## Iteration 1007 (2026-12-23 18:28): a yard sale's tables, the bike racks and the compost bins in Oxgate are solid (card Q20)
+
+## Iteration 1009 (2026-12-23 18:31): Oxgate's big river, W1: the west arm runs on north from the park's end, round its first bend, to (-8608, 6672)
 
 *Written by Claudia, on the Mac.*
 
-**Version.** 0.1.907
+**Version.** 0.1.908
+
+**What a player sees.** You no longer walk through them. A bike rack, a yard sale's folding table and the back of the compost bins
+stop you. You can climb onto a table and stand on it, and stand on the rack's hoops. The bins' bays are still open at the front.
+
+**What changed.** The three plain makers (`art/kit_yard_sale.py`, `art/kit_bike_rack.py`, `art/kit_compost_bins.py`) got plain boxes:
+each table to its top (0.73 m), one box round the row of hoops (3.26 x 0.86 x 0.56 m), and the bins' back board (to 1.08 m) with the
+four walls beside and between the bays. The painted ones take the same shape from them. That is 61 places (5 yard sales, 44 racks, 12 bins) on Oxgate's squares.
+Boxes, lamp, coats, bicycle, slats and heaps are still walked through. The four side walls of the bins go past what was asked, the
+back board (E): without them you walked in through a side. On two lots (`oxgate_porch_71_84`, `oxgate_porch_71_85`) the yard sale
+stands half a metre further from the house's walk (`tools/make_oxgate_downtown.py`): solid, its long table stood in the straight line
+to the door that `oxgate_downtown_walk` tries. The painted walk itself was clear.
+
+**Verified.** New check `oxgate_yard_things` (`tools/oxgate_yard_things.gd`), painted and plain of each. On the models as they were:
+12 fails, a person walks through all six. With the boxes the host is stopped 0.35 m from every face, walks into the open bay as far
+as the back board, climbs onto the table with the jump key (feet 0.73 m up) and stands on the hoops (0.86 m); a guest does the same on
+its own machine, and the host sees it within 0.00 m of where it says it stands.
+Made faults fail: `soft` (not solid), `shut` (a box across the open bay), `guestsoft` on the guest.
+The six models rebuilt from their unchanged scripts were the same byte for byte. The painter's fit rule holds for all three. The
+makers of the edge, Main, downtown, the quad, the campus and the east side: PASS.
+`oxgate_downtown_walk`, `oxgate_quad_walk`, `oxgate_main_walk`: PASS (downtown's was red on one door before the two sales moved).
+`lanes` over the whole map (9277 squares, main at Iteration 1002): none of these things in or beside a lane. Two of its 31 finds are new
+in Oxgate and not from here: what stands along Bottom Road's new bridge (Windows 749) reaches the lane at (-8098, 9550) and (-8044, 9552).
+`walknet_region` is red on three lone squares (`oxgate_main_15n`, `oxgate_glass_77_84`, `oxgate_college_a4`), none of them changed here; that
+check asks no solids, so this change cannot touch it.
+Load check on the merged result: `LOAD fixed=311 roaming=77`, no errors, exit 0 (run on e76a79e21; what came in after it, up to a50c7dcac, is words and tools only).
+
+**Not verified.** Windows, and the look in a window (nothing drawn was changed). No car was driven into a rack.
+
+**Backlog.** Rerunning `tools/make_oxgate_main.py` today rewrites 16 of Main Street's squares with painted garages, back yards and
+racks that came after they were last written; it does so without this change too, and was left for whoever judges that look.
+
+## Iteration 1008 (2026-12-23 18:29): Q63's card agrees with its list (28 places), and the Oxgate edge generator writes nothing when its check fails
+*Written by Claudia, on the Mac.*
+
+**What changed.** Two review mends on Iteration 997. (1) `docs/cards/Q63_things-in-lanes-elsewhere.md` said 29 places, named `oxgate_edge_e6` as open and kept 22 ground against 21. It now agrees with `docs/cards/data/lanes_places.txt`, which holds 28 (counted from the file: 20 Ground, 7 Street, 1 WayDecks): title, the "what is true" counts, the one-cause line (20 of the 28) and the target (`lanes` from 28 to 8 or fewer: 7 street pieces and 1 deck). The list's header notes the mend. (2) `tools/make_oxgate_edge.py`: `check()` wrote each scene before its own checks could refuse it. It now renders each scene in memory (`render`), checks the lit-window rule on that text, and writes all 26 only once every check has passed; `write()` stays for the one caller that wants a file.
+
+**Verified.** The generator run for real prints `OXGATE_EDGE: PASS (26 squares)` and `git status` shows no block file changed (output identical). Made fault: one model moved 500 m, so the check prints `OXGATE_EDGE: FAIL (26 squares)` and 0 of the 26 `.tscn` files were touched (mtimes compared before and after); restored. Load check: `LOAD fixed=311 roaming=77`, no `ERROR` or `Parse Error`, exit 0 (after `godot --import` in this worktree, which had new painted models not yet imported). No game change, so no version step.
+
+**Not verified.** `lanes` was not rerun (the card's figures come from the list file, not a new run); no picture, nothing in the game changed.
+
+**Backlog.** Unchanged.
 
 **What a player sees.** The gorge no longer stops at the park's north end. The water runs on north for 1.0 km, 144 to 170 m wide and 4 m deep, under natural banks (the land is 20 to 28 m over it, the banks' tops stand 50 to 90 m behind the water's edge), and round its first bend to the west, where it ends in a rounded, planted slope at (-8608, 6672). A boat goes from the gorge below Main Street's bridge, under it, and up to 120 m short of the end and back; swimmers walk out on both banks. Nothing else moved: no road, no square, no railway is cut (the freight railway of crossing 3 is planned, not in the map: no bridge is built). The far view does not show this water (E, below).
 
