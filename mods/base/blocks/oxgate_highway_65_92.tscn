@@ -1,0 +1,55 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+
+[node name="oxgate_highway_65_92" type="Node3D"]
+script = ExtResource("block")
+title = "The Jake Brake, the highway south of Oxgate"
+ground_color = Color(0.36, 0.42, 0.27, 1)
+more = {"roads": false, "pavement_ring": false, "land_ground": true, "paint_reach": 50, "scatter": []}
+metadata/_about = "Oxgate's highway (docs/towns/oxgate_town.md). Written by tools/make_oxgate_highway.py: do not edit by hand."
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="Lot" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.8, 0, -35)
+script = ExtResource("paint")
+size = Vector2(26.4, 30)
+color = Color(0.62, 0.59, 0.53, 1)
+
+[node name="Back" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.7, 0, -35)
+script = ExtResource("paint")
+size = Vector2(44.6, 30)
+color = Color(0.62, 0.59, 0.53, 1)
+
+[node name="Drive" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38.5, 0, -30)
+script = ExtResource("paint")
+size = Vector2(17, 8)
+color = Color(0.62, 0.59, 0.53, 1)
+
+[node name="Vehicles" type="Node3D" parent="."]
+
+[node name="Car1" type="Node3D" parent="Vehicles"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 27.1, 0.3, -45)
+script = ExtResource("spawn")
+thing = "base:pickup"
+use_color = true
+color = Color(0.1, 0.1, 0.11, 1)
+
+[node name="Car2" type="Node3D" parent="Vehicles"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 6.5, 0.3, -47.3)
+script = ExtResource("spawn")
+thing = "base:sedan"
+use_color = true
+color = Color(0.62, 0.5, 0.3, 1)
+
+[node name="Car3" type="Node3D" parent="Vehicles"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -20.4, 0.3, -22.9)
+script = ExtResource("spawn")
+thing = "base:pickup"
+use_color = true
+color = Color(0.55, 0.57, 0.6, 1)

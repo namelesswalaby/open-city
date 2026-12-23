@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
+
+[node name="oxgate_highway_65_56" type="Node3D"]
+script = ExtResource("block")
+title = "Truss and Daughters, lumber and coal, on the highway north of Oxgate"
+ground_color = Color(0.36, 0.42, 0.27, 1)
+more = {"roads": false, "pavement_ring": false, "land_ground": true, "paint_reach": 50, "scatter": []}
+metadata/_about = "Oxgate's highway (docs/towns/oxgate_town.md). Written by tools/make_oxgate_highway.py: do not edit by hand."
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="Lot" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35.5, 0, -46.8)
+script = ExtResource("paint")
+size = Vector2(29, 6.4)
+color = Color(0.3, 0.3, 0.29, 1)
+
+[node name="LotWay" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -43.5, 0, -27.6)
+script = ExtResource("paint")
+size = Vector2(7, 32)
+color = Color(0.62, 0.59, 0.53, 1)
+
+[node name="TruckOut" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0, -8)
+script = ExtResource("paint")
+size = Vector2(97, 7.2)
+color = Color(0.62, 0.59, 0.53, 1)
+
+[node name="Lamps" type="Node3D" parent="."]
+
+[node name="Lamp1" type="Node3D" parent="Lamps"]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, -21.6, 0, -40)
+script = ExtResource("lamp")

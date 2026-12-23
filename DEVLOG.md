@@ -83360,6 +83360,33 @@ The address and port boxes let the d-pad out already, also while being typed in.
 
 **Not verified.** A hold cut off part of the way through, and a drawer that runs dry, are not in this check.
 
+## Iteration 954 (2026-12-23 15:48): Thirteen places stand along Oxgate's highway outside the strip: a truck stop, a lumber yard, a motor court, a bowling alley and nine more
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.878
+
+**What a player now sees.** Drive the two-lane highway through Oxgate (`col_-4_2`) and it has places on it outside the strip: thirteen of them, in 38 squares, each with its own way in, a painted car park, parked cars and lamps. From the north: the truck stop, the lumber yard, the grain elevator, the fruit stand, used cars, tyres and exhausts, the drive-through chicken, the motor court, the bowling alley, the pawnshop beside it, boat and caravan sales, the roadside bar, and the farm stall and bait shop.
+
+**Where it came from.** Card T01, the first piece from the back of its list: 7f61b0360 on `oxgate/town-assembly`, picked on to main. Every file of the piece's own is the source's, byte for byte, and its maker writes the 38 blocks the same again. `region.json` and `painted.json` were remade by their tools on this main: the map gains exactly the highway's 38 squares and its two earthworks (`oxgate_truck_stop`, `oxgate_lumber_yard`), and `painted.json` 20 entries. `oc_painter_civic.py` and `oxgate_shapes.py`, which the piece's Blender scripts read, came to the source with the east side, so they are brought here with this one.
+
+**Roads.** None added. Every way in is paint inside its own block, up to today's road. The highway's width stays open.
+
+**The plan.** `plan_oxgate_districts.py` now counts a site the game has built as built, on its own squares and nobody else's. Its made fault `--break=built` puts a shed on the truck stop's square (the source puts it on the college's, which is not on main yet). Stricter: one made fault more in the sweep, none taken out.
+
+**Verified.**
+- OXGATE_HIGHWAY PASS (13 places in 38 squares). Its made faults all FAIL and write nothing: `shut` 46 faults, `road` 13, `door` 18, `square` 1, `bays` 13, `lights` 1.
+- In the game, OXGATE_HIGHWAY_GAME PASS (167 s): every drive and lane at a car's width, every door in and out on foot, the trucks' ways round, an army truck driven round the three tightest corners, and the windows lit at night. That run was on main before the university quad landed.
+- The load check on this main: `LOAD fixed=311 roaming=77`, no ERROR, exit 0.
+- PAINTED WINDOWS PASS, PLAN_TOWN PASS, PLAN_EDGES PASS, `check_section` for oxgate and country_south_west PASS.
+- `check_ways` has the one failing line main has (corners [4,-6] and [4,-5]), and `check_earth` main's three (branches_e1, branches_lake_ramp, north_arrivals). None is new.
+
+**Red until the next piece.** PLAN_DISTRICTS has one line red: the drawing's second Self-storage lies on the lumber yard's square. The plan's own commits (699f1b338, d36a24e46, 771577574) take that copy off the drawing, and by the card they land with the east side.
+
+**Not verified.** Pictures by day and night (the PC's). The walk's own made faults (`door`, `post`, `gone`, `dark`, `corner`) on this Mac, a guest, frame time along the highway, a Blender rebuild. One far-view colour in `painted.json` (`oxgate_office_block_1920s_painted`) comes out one step different here than on the PC (#856d5a, was #866d5b): a rounding, too small to see.
+
+**Backlog.** The east side is next from the back, with the plan's three commits.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

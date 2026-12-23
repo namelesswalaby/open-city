@@ -1,0 +1,16 @@
+{
+  "models": {
+    "oxgate_bait_stall": {
+      "lit": {
+        "image": [1024, 768],
+        "share": 0.6,
+        "lamp": "#ffd08a",
+        "power": 1.4,
+        "windows": [
+          [15, 623, 108, 697],
+          [255, 628, 311, 677]
+        ]
+      }
+    }
+  }
+}

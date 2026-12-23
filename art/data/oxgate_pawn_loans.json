@@ -1,0 +1,47 @@
+{
+  "bytes": 334628,
+  "triangles_drawn": 778,
+  "surfaces_drawn": 3,
+  "triangles_solid": 432,
+  "vertices_drawn": 1604,
+  "images": [
+    {
+      "size": [
+        1024,
+        832
+      ],
+      "png_bytes": 238185,
+      "video_memory_rgba8_kb": 4437,
+      "video_memory_bc1_kb": 555
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ],
+    "wall": [
+      0.597,
+      0.468,
+      0.223
+    ]
+  },
+  "model": "oxgate_pawn_loans",
+  "file": "mods/base/models/oxgate_pawn_loans.glb",
+  "blender": "5.3.0",
+  "notes": "Oxgate's highway pawnshop, 1991: 12.3 x 16.4 m, a hall of 4.5 m behind a billboard of 5.7 m, a loan wing of 4.2 m and a concrete vault. One door on the whole building, 1.45 x 2.30 m, step free, with a camera over it. Showcase, barred counter with a way round its west end, a vault with a safe. One image, 1024 across, painted by the script; the block is the role `wall`, for the game to tint. The rooms are a part of their own, `inside`.",
+  "size_m": [
+    12.405,
+    16.53,
+    5.67
+  ],
+  "triangles_outside": 422,
+  "triangles_inside": 356
+}
