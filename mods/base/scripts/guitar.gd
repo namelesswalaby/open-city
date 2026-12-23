@@ -119,6 +119,7 @@ func _show(k: String, n: Node3D, conf: Dictionary) -> void:
 	holder.add_child(voice)
 	var sound := AudioStreamPlayer3D.new()
 	sound.name = "Sound"
+	sound.bus = "Ambience"      # (played in the world, not on the radio: the menu's "Ambience")
 	sound.unit_size = float(conf.get("unit_size", 5.0))
 	sound.max_polyphony = 6
 	body.add_child(sound)

@@ -431,11 +431,13 @@ func _build(rec: Dictionary) -> void:
 		areas.append(area)
 	var bell := AudioStreamPlayer3D.new()
 	bell.stream = _bell(k)
+	bell.bus = "Ambience"      # (machines and bells: the menu's "Ambience"; never Master, tools/options.gd)
 	bell.volume_db = float(k.get("bell_db", -4.0))
 	bell.unit_size = 12.0
 	bell.position = Vector3(0, 2.6, 0)
 	root.add_child(bell)
 	var crack := AudioStreamPlayer3D.new()
+	crack.bus = "Crashes"      # (a gate broken by a car)
 	var snd := "res://mods/base/sounds/" + str(k.get("break_sound", ""))
 	if ResourceLoader.exists(snd):
 		crack.stream = load(snd)

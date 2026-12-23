@@ -51,6 +51,7 @@ func _host() -> void:
 	r["reinforce_every"] = 100000.0
 	r["shoot_level"] = 99            # (the officer beside them holds fire: a death would end it early)
 	r["shoot_armed_level"] = 99
+	cops.air_off = true              # (no helicopter, item 623: from rung four it keeps them seen, and R4 is about nobody seeing them; tools/pursuit.gd tests it)
 	var six := float(steps[5]) + 1.0
 	var seven := float(steps[6]) + 1.0
 

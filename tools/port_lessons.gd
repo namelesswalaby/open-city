@@ -37,7 +37,8 @@ extends Node
 ##   place in the track keeps step with the clock (within 0.3 s, or a new track begun). Train
 ##   brakes are tools/metro_sound.gd's "stops" verdict; clipping is tools/sounds.py's S4; low sample
 ##   rates are tools/sound_rates.py. Breaks: pan (a panner hard left on Master), engine (the engine
-##   voice stopped for a moment), radio (the radio's player moved 5 s on, once).
+##   voice stopped for a moment), radio (the radio's player moved 5 s on, once), radio_stuck (it does not follow
+##   the broadcast to the next track), radio_silent (it stops where the next track should begin).
 
 const CineCam := preload("res://core/cine_cam.gd")
 const Look := preload("res://core/look.gd")
@@ -46,6 +47,8 @@ const FLOOR := 300.0
 const AT := Vector3(-300.0, 0.0, -300.0)
 const ROAD_Z := -400.0      # the airport's runway (tools/handbrake.gd)
 const RUNWAY_WEST := 1262.0
+
+const TURN_SECS := 1.0         # how long after the broadcast the radio's player may come to a new track
 
 var main: Node
 var me: Node3D
@@ -449,6 +452,23 @@ func _sound() -> void:
 		if not str(d).contains("talk"):
 			id = str(d)
 			break
+	# Tuned 10 to 18 s before a track ends, if one ends soon enough, so that a new track falls inside the 20 s.
+	# (Waited for with the radio off: headless, its player loses a second in fourteen on the clock, and 2 s
+	# behind the radio moves it, core/radio.gd SEEK_IF_OFF_BY.)
+	# A car comes on a station of its own when it is got into, so it is turned off first, and seen to stop.
+	radio.tune(car, "", 1)
+	var off := 0.0
+	while radio._inside != null and radio._inside.playing and off < 5.0:
+		await _wait(0.1)
+		off += 0.1
+	var until := 0.0
+	while id != "" and until < 25.0:
+		var next_on: Dictionary = radio.what_is_on(id)
+		var left := float(next_on.get("length", 0.0)) - float(next_on.get("at", 0.0))
+		if left > 10.0 and left < 18.0 or left > 43.0:
+			break
+		await _wait(0.25)
+		until += 0.25
 	if id == "" or not radio.tune(car, id, 1):
 		_say(false, "R1 the car's radio could be tuned (%s)" % id)
 		return
@@ -471,9 +491,14 @@ func _sound() -> void:
 	var span := 0.0
 	var seeks := 0
 	var last_on: Dictionary = radio.what_is_on(id)
-	while span < 20.0:
+	var due := INF             # when the player must have come to the broadcast's new track
+	var turned := -INF         # when it last came to one
+	var silent := 0            # samples with the radio not sounding, but for one at each new track
+	while span < 20.0 or due < INF:
 		await _wait(0.25)
 		span += 0.25
+		if broken in ["radio_stuck", "radio_silent"]:
+			radio.set_process(false)               # it no longer follows the broadcast: the old track plays out and stops
 		if broken == "radio" and not bumped and span > 5.0:
 			bumped = true
 			p.seek(p.get_playback_position() + 5.0)
@@ -483,20 +508,38 @@ func _sound() -> void:
 		if is_equal_approx(fmod(span, 5.0), 0.0):
 			print("PORTLESSONS radio at %.2f s: the player %.2f, the broadcast %.2f" % [span, pos, float(on.get("at", -1.0))])
 		# A new track on the broadcast (its index changed, or one track looped round to its start):
-		# the player is put on it, fading over, and that is no jump.
-		var new_track: bool = int(on.get("index", -1)) != int(last_on.get("index", -1)) or float(on.get("at", 0.0)) < float(last_on.get("at", 0.0)) or p.stream != last_stream
-		if new_track or pos < last_pos - 5.0:
-			changes += 1
+		# the player is put on it, fading over, and that is no jump. It fades out before it is moved (core/radio.gd
+		# FADE), so it comes to the new track a little after the clock does: TURN_SECS to do so, and until it
+		# does it must play straight on.
+		if int(on.get("index", -1)) != int(last_on.get("index", -1)) or float(on.get("at", 0.0)) < float(last_on.get("at", 0.0)):
+			if span - turned > TURN_SECS:          # (not the one it has just come to itself)
+				due = span + TURN_SECS
+				silent -= 1
+				if broken == "radio_silent":
+					p.stop()
+		if not p.playing:
+			silent += 1
+		var there: bool = p.playing and p.stream == on.get("stream") and absf(pos - float(on.get("at", 0.0))) < TURN_SECS
+		if p.stream != last_stream or pos < last_pos - 5.0 or (due < INF and there):
+			changes += int(there)
 			seeks0 = radio.stats["seeks"]
-			if pos > 1.5:
-				worst = maxf(worst, pos)
-		else:
+			if there:
+				turned = span
+				due = INF
+			elif due == INF:                       # not where the broadcast is, and no new track to come to
+				worst = maxf(worst, absf(pos - float(on.get("at", 0.0))))
+		elif due == INF:                         # (being put on the new track is a move of its own)
 			seeks += int(radio.stats["seeks"]) - seeks0
 			seeks0 = radio.stats["seeks"]
 			worst = maxf(worst, absf((pos - last_pos) - float(now_us - last_us) / 1e6))
+		elif p.playing:
+			worst = maxf(worst, absf((pos - last_pos) - float(now_us - last_us) / 1e6))
+		if span > due:                             # it never came to the new track
+			worst = maxf(worst, maxf(TURN_SECS, absf(pos - float(on.get("at", 0.0)))))
+			due = INF
 		last_on = on
 		last_pos = pos
 		last_stream = p.stream
 		last_us = now_us
-	_say(seeks == 0 and worst < 0.3, "R1 the radio (%s) played 20 s straight on: %d moves back onto the broadcast, its place in the track off the clock by at most %.2f s, %d new tracks" % [id, seeks, worst, changes])
+	_say(seeks == 0 and worst < 0.3 and silent <= 0, "R1 the radio (%s) played %.0f s straight on: %d moves back onto the broadcast, its place in the track off the clock by at most %.2f s, %d new tracks, silent for %d samples" % [id, span, seeks, worst, changes, maxi(silent, 0)])
 	me.auto_drive = null

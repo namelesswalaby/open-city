@@ -2365,7 +2365,9 @@ func _scattered_things(k: Vector2i) -> Array:
 ## one of them is a land in "lands", neither is water, and the line's hash is under "share"
 ## (Windows 28, part 2). It is cell_size / "every" pieces end to end along the line, less
 ## those where "where" is under 0.5 and one in "holes"; with "gate"'s chance one piece is
-## that thing instead. Returns the same as street_things.
+## that thing instead. A line that ends at a street's corner stops at the edge of its junction (item
+## 826: a dry wall crossed the lanes at the corners of Oxgate's river flats; "ways" only knows the ways).
+## Returns the same as street_things.
 func _hedge_pieces(k: Vector2i, s: Dictionary, kinds: Dictionary) -> Array:
 	var out: Array = []
 	for w in s.get("within", []):      # (the PC's Windows 385: a piece of the country with field lines of its own: its keys take the entry's place there)
@@ -2400,6 +2402,8 @@ func _hedge_pieces(k: Vector2i, s: Dictionary, kinds: Dictionary) -> Array:
 		if kinds.has(gate_id) and rng.randf() < float(gate.get("chance", 0.0)):
 			gate_at = rng.randi() % pieces
 		var turn := PI * 0.5 if side == 0 else 0.0          # along the line: the west line runs north-south
+		var from := ROAD_HALF - half if _street_corner(k) else -half
+		var to := half - ROAD_HALF if _street_corner(k + (Vector2i(0, 1) if side == 0 else Vector2i(1, 0))) else half
 		for n in pieces:
 			var worn := rng.randf() < float(s.get("holes", 0.0))
 			var tint := rng.randi()
@@ -2407,11 +2411,21 @@ func _hedge_pieces(k: Vector2i, s: Dictionary, kinds: Dictionary) -> Array:
 			var at := Vector2(-half, t) if side == 0 else Vector2(t, -half)
 			if worn and n != gate_at:
 				continue
+			if t - every * 0.5 < from - 0.01 or t + every * 0.5 > to + 0.01:
+				continue                             # it would stand in a street's junction
 			if where_share(s, k, at.x, at.y) < 0.5:
 				continue                             # a way across the line, or the water's edge
 			var piece := gate_id if n == gate_at else id
 			out.append({"id": piece, "xform": _stood(kinds[piece], o, at, turn), "tint": tint, "placed": "hedge"})
 	return out
+
+
+## Does a street of the squares (not a way) meet this corner?
+func _street_corner(c: Vector2i) -> bool:
+	for b: Vector2i in roads.get(c, []):
+		if not is_way(c, b):
+			return true
+	return false
 
 
 ## Where a street thing stands: on the ground at `at` (x, z from the cell's middle), turned,

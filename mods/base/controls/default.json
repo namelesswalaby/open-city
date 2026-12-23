@@ -276,6 +276,7 @@
       { "what": "in a menu: choose, go back (Esc)", "keys": "click", "pad": "{a} {b}", "actions": ["ui_accept", "ui_cancel"] },
       { "what": "photo mode: the HUD hidden, mouse and move keys for the camera; again: the picture, saved in the game's own folder; Esc: leave", "keys": "[P]", "pad": "no button yet", "actions": ["photo"] },
       { "what": "in photo mode: narrower, wider view (or the wheel); the hour earlier, later (host); a filter", "keys": "[-] [=]  [[] []]  [Tab]", "pad": "no button yet", "actions": ["photo_zoom_in", "photo_zoom_out", "photo_earlier", "photo_later", "photo_filter"] },
+      { "what": "filming (the game started with --solo and --visit or --trailer): the HUD and the words off, on; the next weather (Shift: the one before)", "keys": "[F4]  [F2]", "pad": "no button yet", "actions": ["photo_clean", "photo_weather"] },
       { "what": "this list", "keys": "[F1]", "pad": "{start} then Every control", "actions": ["help", "pause"] },
       { "what": "frames a second and where you are, at the top left: on, off", "keys": "[F3]", "pad": "no button yet", "actions": ["overlay"] },
       { "what": "mark this moment in the play log (for a report: the lag at my second mark)", "keys": "[F8]", "pad": "no button yet", "actions": ["mark"] },

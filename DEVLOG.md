@@ -82320,7 +82320,69 @@ braked on every other tick.
 
 **Backlog**: unchanged. `debughelp` H5 wants a look.
 
+## Iteration 918 (2026-12-22 22:07): Checks that were red for paperwork, or out of date, are right again
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.851
+
+**What changed.** walaby, 2026-12-22: "Fix checks first". One cause to a commit. In the game:
+- **Five sounds go through the mixer** (`options`): the crossing's bell, the arcade, the cinema and the guitar on Ambience, a broken crossing gate on Crashes. Each was made with no bus, so only Master moved it.
+- **The [F1] list tells of F4 and F2**, the two filming keys (`howto`, `helpmap`), and when they work: a game started with `--solo` and `--visit` or `--trailer`.
+- **Godot leaves `pictures/` alone, and git ignores the pictures an import unpacks beside the painted models** (`release_check`): `/mods/base/models/*.png` and nothing wider, so a new picture in `art/data` still shows up in `git status`.
+
+In the checks, and whether each is stricter or looser:
+- **`haze`, stricter.** Since Windows 576 a far square on a lake's bank is drawn at the ground's own height every 5 m. The seam check still measured one flat piece there and called the skirt 3.33 m short. It now reads the bank's triangles out of the built mesh: the whole square drawn once, every vertex on the ground, each edge's skirt whole and deeper than its step down, to the ground or to a flat square beside it. Other squares are measured as before.
+- **`rungseven`, looser in one thing.** The police helicopter is kept out of it: from rung four it sees the player from above, and R4 is about nobody seeing them. **So nothing now tests losing the helicopter at rung six.** `tools/pursuit.gd` tests it on its own.
+- **`cost_tour`: the city's half is unchanged, the vehicles' half is not a gate yet.** Iteration 809 counted the vehicles in with the city, and the station went from 2,112 draw calls to 5,030 with the city as it was. The 4,000 ceiling holds the city alone again. What moves is counted apart and printed, until a window on the Windows PC has given it a number.
+- **`portlessons_sound`, looser in one thing, stricter in two.** At a new track the car radio fades out before it moves, so it gets there a moment after the broadcast's clock. When a track ended inside the check's 20 s, R1 looked in that moment and called it 30 s off. The radio has 1 s to follow now. Stricter: the check turns the radio off and waits until shortly before a track ends, so nearly every run sees a change, and a radio that falls silent fails.
+- **`sounds`**: twelve files, the arcade's and the guitar's, have a kind, so their levels are compared.
+- **`make_oxgate_crossroads.py`**: a painted sign lit by a picture of its own counts as lit. One with neither that nor the old material fails (`--break=dark`). No sweep check runs this script.
+- **`check_contributing`**: fifteen tools and ten checks now have their line in `docs/testing_catalog.md`.
+
+**Verified.**
+- Load check: `LOAD fixed=311 roaming=77`, no errors, exit 0.
+- `HAZE: PASS (8 verdicts)`, 259 banks, no vertex off the ground. Each of these fails it: `--haze-break=bank`, `bank_skirt`, `bank_half`, `bank_hole`, `bank_dip`, `flat` and `sea`, and `--far-skirt-fault` and `=earth`.
+- `RUNGSEVEN: PASS`, host and guest; `--rungseven-break=cool` and `=arrest` both fail.
+- `COST_TOUR: PASS`: 1,669, 2,108, 1,801, 2,082 and 56 draw calls at the five moments. That is the ceiling on draw calls only: the frame times wait for three clean builds in its record, and there are none yet. With the ceiling at 1,500 it fails. What moves: 1,287, 2,412, 2,513, 193 and 0 more.
+- `OPTIONS`, `HOWTO` (host and guest), `HELPMAP`, `PADMAP`, `SOUNDS` (298 files), `CONTRIBUTING`: PASS. `OXGATE_STRIP: PASS (18 of 18 pads)`.
+- `PORTLESSONS SOUND: PASS` three times running, each over a change of track; `--portlessons-break=radio`, `radio_stuck` and `radio_silent` fail. An earlier draft of the check failed once with nothing broken: it left the radio on while it waited, and headless the player loses about a second in fourteen on the clock. So it turns the radio off to wait.
+- `RELEASE: PASS` after a clean import, with nothing unpacked in `pictures/`.
+
+**Not verified.** How the five sounds sit in the mix, by ear. The draw calls of what moves, in a real window. Nobody has looked at a lake's bank in a window for this: the check reads the mesh, not the picture.
+
+**Still red.** `ahead` A7: a frame of block work over 12 ms, red since 2026-12-11. Part of it is the game reading a square's file on the main thread (item 537, Iteration 892). The rest is not settled: it has not been run on a quiet machine. `padplay` failed once on 242f2061f (P7, a helicopter from the menu) and passes here; what it failed on before, P2, was mended by item 805.
+
+**Backlog**: unchanged.
+
+## Windows 722 (2026-12-23 01:00): a field's wall no longer stands in the street at four corners of Oxgate's river flats (item 826)
+
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.852
+
+**What changed.** `core/square.gd`: a hedge or dry-wall line that ends at a street's corner stops at the edge of the junction, 7 m from its middle. The rule kept these lines clear of the ways and not of the streets of the squares.
+
+**What a player sees.** The dry walls across the corners at (-80, 90), (-80, 94), (-78, 94) and (-80, 100) are gone. Nothing else moves. `core/square.gd` has changed, so a saved city may be built again once after the update; that was not measured.
+
+**Verified.**
+- Load check on this version: `LOAD fixed=311 roaming=77`, no errors, exit 0.
+- Over the whole region: 246,703 pieces with 6 on a street before, 246,697 and none after. A second reader's own probe of 40,484 squares found every other piece the same in id, place and tint.
+- `lanes` passes at the four corners, and fails there with `--lanes-fault`.
+
+**Not verified.** `lanes` over the whole region again (28 other things in lanes were there before and are not touched); `land`; a guest; how it looks.
+
+**Falls short.** An open field gate just past a corner could reach 0.2 m into the junction. None does on today's map.
+
+**Backlog**: the 28 other things `lanes` finds, field gates first. `tools/check_scatter.py` fails 1 of 27 (`fields_within`): it reads the map file, which this does not change.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
+
+- 2026-12-23, 03:07 when written, to the new manager chat. **The stop of 01:19 is lifted**: "listen im falling asleep again, id like you to finish the design document adn get everyone back to work if possible" (03:02). **Rule wording, two modes**: "I do not object" to "Sandbox mode is a toybox. No bull mode is as full a simulation as the game can provide." (his words of 2026-12-22 22:27: "sandbox is a sandbox mode and no bull is full simulation mechanics as the game can provide"). **The radio**: "radio stations are grouped by genre/style/mood"; "claude radio shouldnt even be on there anymore, it was supposed to be removed in favor for the remix tracks." **The sheriff**: "after the locals and before the state police". **Haddad's**: asked about "Main Street starting with Haddad's" in the order of 2026-12-22 19:39, "i dont know wht that is": Haddad's Lunch Counter is a shop an agent named, so it is not his decision and leaves the order.
+
+- 2026-12-23, about 01:30 to 01:32, to a new Claude chat on the Windows PC. **One manager**: "I need you to take over management of this project, so whatever you need to do to fully understand it before we get back to work is what we need to do. I need one point to communicate to because we already spent yesterday untangling that mess." Then: "pick a new name for yourself, we're retiring dave". The chat chose **Wren**, a name used nowhere else in the project. Also, on the PC: the work that runs side by side belongs on Mark and Sherry, in chats he opens there, not as many chats on the PC.
+
+- 2026-12-23, 01:07 to 01:19, to the Dave chat. **Terrain first, again**: "YOU PROBABLY ARENT EVEN WORKING FROM THE RIGHT VERSION AND YOURE PROBABLY PLACING CITY PIECES BEFORE YOUVE COMPLETED TERRAIN CHANGES AND PUSHED TO MAIN", then "YOURE PLACING ROADS BEFORE THE CITY" and "YOURE PLACING ROADS BEFORE THE RIVER". The order: the ground and the water, then the city, then the roads. **The stop**: "YOURE DONE. STOP." (01:19). He had given the terrain order before: 2026-12-21 21:39 ("maybe the best place to start is with the terrain changes?") and 2026-12-22 about 16:31 ("you made zero terrain changes before you started building").
 
 - 2026-12-22, 20:22 when written, to Dave, on how long a day of the game takes, on hearing that a trip from the far north end to the far south end takes sixteen of the game's hours: "maybe our timer should be a little slower because we're so much bigger?", then "idk how do you feel about 60", then "I mean it is going from the far north end to the far south end, so I think its appropriate.  yes push the 60 minute day cycle". Windows 721.
 - **Dave is in charge** (walaby, 2026-12-22, about 15:49, to Dave, the manager; written down 15:52, word for word as he asked): "go ahead and put this verbatim in the log.  Dave is in charge.  I dont wanna hear about oh someone isnt doing this cuz x, if fucking dave told you to do it then do it.  if Dave says it, it came from me.  this is the last time I'm going to have this conversation." And right after: "no im sick and tired of bouncing to other chats, i want to talk to one chat and I think we have a good thing going"; "if that happens again just dispatch a new chat or agent and give them updated instructions".

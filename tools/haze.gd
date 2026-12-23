@@ -20,6 +20,12 @@ extends Node
 ##   7. the seam (item 28): every edge of the far sheet of open country stands less above the
 ##      real ground than its skirt is deep, so no sea shows through where a square is built
 ##      next to it (--far-skirt-fault, no skirt: must FAIL).
+##      A lake bank's square is read from the triangles that were built: its ground covers the square
+##      once with every vertex on the real ground, and each edge's skirt is deeper than its step down
+##      to the ground, or to a flat far square beside it. Must each FAIL: --haze-break=bank (a vertex
+##      5 m up), =bank_skirt (an edge with no skirt), =bank_half (a skirt with half its triangles), =bank_hole (a
+##      piece of ground missing), =bank_dip (a
+##      narrow cut in the ground between two vertices, deeper than the skirt).
 ##     ... --haze-shots   (in a window) then, as the design asks to judge it: the eye at 300 m
 ##      over the ring at 130 m/s, the city's anchor under it, a picture each second for
 ##      SHOT_SECS s, into .test/haze_shots/ ("after_NN.png"; "before_NN.png" with
@@ -38,7 +44,12 @@ const SHOT_SECS := 10
 const NEAR := 0.5              # metres: how close an end must be to the one expected
 const NEAR_THICK := 0.005
 const SEAM_SAMPLES := 5        # places along each far square's edge where its step to the real ground is measured
+const BANK_OFF := 0.05         # metres: how far a lake bank's drawn vertex may be from the ground under it
+const BANK_STEP := 2.5         # metres between the places looked at along a bank's edges: each vertex and halfway between
+const BANK_BARE := 1.0         # square metres of a bank's square that may be left undrawn, or drawn twice (rounding)
 
+var breaking := ""             # --haze-break=
+var _bank_spoilt := Vector2i.MAX      # the bank a --haze-break=bank... spoils (the first one looked at)
 var main: Node
 var haze: Node
 var cam: Camera3D
@@ -55,14 +66,13 @@ func run(m: Node) -> void:
 	Rules.set_value("base:pedestrians", 0)
 	Rules.set_value("base:traffic", 0)
 	Rules.set_value("base:view_distance", 800.0)
-	var broken := ""
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--haze-break="):
-			broken = arg.get_slice("=", 1)
-	if broken == "flat":
+			breaking = arg.get_slice("=", 1)
+	if breaking == "flat":
 		haze.far = 1.0
 		haze.thin_air = Haze.THICK
-	elif broken == "sea":
+	elif breaking == "sea":
 		haze.city = null
 	var player_cam: Camera3D = main.local_player().cam
 	cam = Camera3D.new()
@@ -135,7 +145,7 @@ func run(m: Node) -> void:
 	_seam(city)
 
 	if "--haze-shots" in OS.get_cmdline_user_args():
-		await _shots(broken)
+		await _shots(breaking)
 	cam.queue_free()
 	print("HAZE: %s" % ("PASS (%d verdicts)" % said if failed.is_empty() else "FAIL: " + "; ".join(failed)))
 	get_tree().quit(0 if failed.is_empty() else 1)
@@ -172,6 +182,13 @@ func _seam(city: Node) -> void:
 	var short_at := Vector2.ZERO
 	var edges := 0
 	var stepped := 0
+	var banks := 0             # squares drawn as their banks are (item 685)
+	var bare := 0.0            # the most of a bank's square that is not drawn, or drawn twice
+	var bare_at := Vector2i.ZERO
+	var off := 0.0             # the most a bank's drawn vertex is from the ground under it
+	var off_at := Vector2.ZERO
+	var tiles := {}            # Vector2i bank square -> its triangles as built (_bank_tiles)
+	_bank_tiles(city, tiles)
 	for j in range(city._ext_lo.y, city._ext_hi.y + 1):
 		for i in range(city._ext_lo.x, city._ext_hi.x + 1):
 			var k := Vector2i(i, j)
@@ -183,6 +200,25 @@ func _seam(city: Node) -> void:
 			var x0 := (i - 0.5) * size
 			var z0 := (j - 0.5) * size
 			var c: Array = [Vector2(x0, z0), Vector2(x0 + size, z0), Vector2(x0 + size, z0 + size), Vector2(x0, z0 + size)]
+			if city._lake_banks.has(k):          # drawn as its banks are, not as four corners: read from what was built
+				banks += 1
+				edges += 4
+				var b := _bank(city, k, tiles)
+				stepped += int(b["stepped"])
+				if float(b["bare"]) > bare:
+					bare = b["bare"]
+					bare_at = k
+				if float(b["off"]) > off:
+					off = b["off"]
+					off_at = b["off_at"]
+				if float(b["step"]) > worst:
+					worst = b["step"]
+					where = b["where"]
+					worst_skirt = b["skirt"]
+				if float(b["short"]) > short:
+					short = b["short"]
+					short_at = b["short_at"]
+				continue
 			var skirt: float = city.far_skirt_of.get(k, city.far_skirt)     # (deeper where an earthwork cuts the ground: city._far_skirt_for)
 			for n in 4:
 				edges += 1
@@ -203,9 +239,172 @@ func _seam(city: Node) -> void:
 				if any:
 					stepped += 1
 	var detail := "%d far squares' edges, %d stand above the real ground somewhere; the highest by %.2f m at (%.0f, %.0f), the skirt there %.1f m deep (%.1f elsewhere; %d squares' deeper where an earthwork cuts the ground)" % [edges, stepped, worst, where.x, where.y, worst_skirt, city.far_skirt, city.far_skirt_of.size()]
+	detail += "; %d squares drawn as their banks, no vertex more than %.2f m off the ground" % [banks, off]
 	if short >= 0.0:
 		detail += "; the skirt falls %.2f m short at (%.0f, %.0f)" % [short, short_at.x, short_at.y]
-	_verdict("seam", short < 0.0, detail)
+	if off > BANK_OFF:
+		detail += "; a bank's vertex is %.2f m off the ground at (%.0f, %.0f)" % [off, off_at.x, off_at.y]
+	if bare > BANK_BARE:
+		detail += "; %.1f m2 of bank %s is not drawn, or drawn twice" % [bare, bare_at]
+	_verdict("seam", short < 0.0 and off <= BANK_OFF and bare <= BANK_BARE, detail)
+
+
+## The triangles of every lake bank's square, three corners after another, out of the far sheet's own meshes
+## (each vertex's UV is its square's middle). The --haze-break=bank... faults spoil the first bank's
+## triangles here, as they are read: bank lifts a vertex inside it 5 m, bank_skirt takes one edge's skirt out,
+## bank_half the lower triangle of each piece of it, bank_hole one 5 m piece of its ground.
+func _bank_tiles(city: Node, tiles: Dictionary) -> void:
+	var size: float = city.cell_size
+	for piece in city.get_node("FarCountry").get_children():
+		var words := str(piece.name).split("_")
+		if words.size() != 3 or words[0] != "Far" or not piece is MeshInstance3D:
+			continue
+		var from := Vector2i(int(words[1]), int(words[2]))
+		var some := false
+		for j in city.FAR_COUNTRY_TILE:
+			for i in city.FAR_COUNTRY_TILE:
+				some = some or city._lake_banks.has(from + Vector2i(i, j))
+		if not some:
+			continue
+		var arrays: Array = (piece as MeshInstance3D).mesh.surface_get_arrays(0)
+		var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var uvs: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+		var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+		for t in range(0, indices.size(), 3):
+			var k := Vector2i((uvs[indices[t]] / size).round())
+			if not city._lake_banks.has(k):
+				continue
+			var tri := [verts[indices[t]], verts[indices[t + 1]], verts[indices[t + 2]]]
+			if breaking.begins_with("bank") and (_bank_spoilt == Vector2i.MAX or _bank_spoilt == k):
+				_bank_spoilt = k
+				var mid := Vector2(k) * size
+				var inside := false
+				var north := true          # all of it on the square's north edge
+				var close := true          # all of it within 5 m of the middle
+				for n in 3:
+					var q := Vector2(tri[n].x, tri[n].z) - mid
+					inside = inside or q.length() < 0.01
+					north = north and absf(q.y + size * 0.5) < 0.01
+					close = close and q.x > -0.01 and q.y > -0.01 and q.length() < 7.2
+					if breaking == "bank" and q.length() < 0.01:
+						tri[n].y += 5.0
+				var low := 0              # how many of a skirt's triangle's corners are its foot
+				for v: Vector3 in tri:
+					low += int(v.y < city.height(v.x, v.z) - 1.0)
+				if north and (breaking == "bank_skirt" or (breaking == "bank_half" and low == 2)) or (breaking == "bank_hole" and inside and close):
+					continue
+			if not tiles.has(k):
+				tiles[k] = PackedVector3Array()
+			tiles[k].append_array(PackedVector3Array(tri))
+
+
+## One bank's square as its triangles draw it. Its ground must cover the square once, every vertex of it on the
+## real ground. Each edge is looked at every BANK_STEP m: how high it stands above the ground there, or above
+## the straight edge of a far square beside it if that is lower, against how deep its skirt hangs: from the
+## edge as drawn down to the foot, the shallower of a piece's two ends, and none at all unless the piece
+## is whole, both faces of it. --haze-break=bank_dip makes a cut in the ground narrower than
+## the drawing's pieces, between two vertices.
+func _bank(city: Node, k: Vector2i, tiles: Dictionary) -> Dictionary:
+	var size: float = city.cell_size
+	var sb: float = city.seabed
+	var out := {"stepped": 0, "off": 0.0, "off_at": Vector2.ZERO, "step": -INF, "where": Vector2.ZERO, "skirt": 0.0, "short": -INF, "short_at": Vector2.ZERO, "bare": 0.0}
+	var lo := (Vector2(k) - Vector2.ONE * 0.5) * size
+	var tris: PackedVector3Array = tiles.get(k, PackedVector3Array())
+	var seen := {}
+	var tops: Array = [{}, {}, {}, {}]           # each edge: metres along it -> the ground's height as drawn
+	var hangs: Array = [{}, {}, {}, {}]          # each edge: where a piece of skirt begins -> [its area, its top and foot at that end, its top and foot at the other]
+	var covered := 0.0
+	for t in range(0, tris.size(), 3):
+		var a := tris[t]
+		var b := tris[t + 1]
+		var c := tris[t + 2]
+		var plan := ((b.x - a.x) * (c.z - a.z) - (b.z - a.z) * (c.x - a.x)) * 0.5      # (below nothing: it faces down, and is not seen from above)
+		if absf(plan) > 0.01:
+			covered += plan
+			for v: Vector3 in [a, b, c]:
+				if seen.has(v):
+					continue
+				seen[v] = true
+				var q := Vector2(v.x, v.z)
+				var off := absf(v.y - city.height(q.x, q.y))
+				if off > float(out["off"]):
+					out["off"] = off
+					out["off_at"] = q
+				for n in 4:
+					if absf(q[1 - n % 2] - _bank_line(lo, size, n)) < 0.01:
+						tops[n][snappedf(q[n % 2] - lo[n % 2], 0.01)] = v.y
+			continue
+		for n in 4:
+			var line := _bank_line(lo, size, n)
+			var on := true
+			for v: Vector3 in [a, b, c]:
+				on = on and absf(Vector2(v.x, v.z)[1 - n % 2] - line) < 0.01
+			if not on:
+				continue
+			var u := [a, b, c].map(func(v: Vector3): return Vector2(v.x, v.z)[n % 2] - lo[n % 2])
+			var at := snappedf(float(u.min()), 0.01)
+			if not hangs[n].has(at):
+				hangs[n][at] = [0.0, -INF, INF, -INF, INF]
+			var hang: Array = hangs[n][at]
+			hang[0] += (b - a).cross(c - a).length() * 0.5
+			for m in 3:
+				var end := 1 if u[m] < at + 0.01 else 3
+				hang[end] = maxf(hang[end], [a, b, c][m].y)
+				hang[end + 1] = minf(hang[end + 1], [a, b, c][m].y)
+	out["bare"] = absf(covered - size * size)
+	for n in 4:
+		var places: Array = tops[n].keys()
+		places.sort()
+		if places.size() < 2 or places[0] > 0.01 or places[-1] < size - 0.01:
+			out["bare"] = size * size
+			continue
+		var beside := k + [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)][n] as Vector2i
+		var c0 := k + [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(0, 0)][n] as Vector2i      # the edge's two corners, as `places` runs
+		var h0: float = city.corner_h.get(c0, sb)
+		var h1: float = city.corner_h.get(c0 + (Vector2i(1, 0) if n % 2 == 0 else Vector2i(0, 1)), sb)
+		var high := sb             # (a far square is drawn if any of its corners is above the seabed)
+		for q in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)]:
+			high = maxf(high, city.corner_h.get(beside + q, sb))
+		var flat: bool = not city.cells.has(beside) and not city._lake_banks.has(beside) and high > sb + 0.01
+		var any := false
+		var i := 0
+		for m in int(size / BANK_STEP) + 1:
+			var at := m * BANK_STEP
+			while i < places.size() - 2 and places[i + 1] <= at:
+				i += 1
+			var p := lo
+			p[1 - n % 2] = _bank_line(lo, size, n)
+			p[n % 2] += at
+			var drawn := lerpf(tops[n][places[i]], tops[n][places[i + 1]], (at - places[i]) / (places[i + 1] - places[i]))
+			var ground: float = city.height(p.x, p.y)
+			if breaking == "bank_dip" and _bank_spoilt == k and n == 0 and is_equal_approx(at, size * 0.5 + BANK_STEP):
+				ground -= 20.0
+			var skirt := 0.0
+			if hangs[n].has(places[i]):
+				var hang: Array = hangs[n][places[i]]
+				var d0: float = tops[n][places[i]] - hang[2]
+				var d1: float = tops[n][places[i + 1]] - hang[4]
+				var whole: float = (d0 + d1) * (places[i + 1] - places[i])      # both faces
+				if absf(hang[1] - tops[n][places[i]]) < 0.01 and absf(hang[3] - tops[n][places[i + 1]]) < 0.01 and absf(float(hang[0]) - whole) < 0.1:
+					skirt = maxf(0.0, minf(d0, d1))
+			var step := drawn - ground
+			any = any or step > 0.05
+			if flat:
+				step = maxf(step, drawn - lerpf(h0, h1, at / size))
+			if step > float(out["step"]):
+				out["step"] = step
+				out["where"] = p
+				out["skirt"] = skirt
+			if step - skirt > float(out["short"]):
+				out["short"] = step - skirt
+				out["short_at"] = p
+		out["stepped"] += int(any)
+	return out
+
+
+## Where edge n of a square lies: its z for the north and south edges (0 and 2), its x for the east and west.
+func _bank_line(lo: Vector2, size: float, n: int) -> float:
+	return lo[1 - n % 2] + (size if n == 1 or n == 2 else 0.0)
 
 
 func _verdict(name: String, ok: bool, detail: String) -> void:
