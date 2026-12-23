@@ -86,13 +86,25 @@ PARK_Z = (7560.0, 8320.0)                       # the park, north to south (the 
 STEP = 20.0                                     # a line's places are this far apart
 DECK = [-8097.0, -8129.0, -8161.0, -8193.0, -8225.0, -8257.0, -8289.0, -8321.0, -8353.0, -8385.0, -8417.0]   # the bridge's places between its ends, 32 m apart (the slice's piers)
 OWN_WAYS = [WAY, "col_-5_1", "farm_town_link"]  # the roads that meet at the bridge's east end: the cut is built for them
+CORNER_W = -8450.0                              # the line of corners on the west bank's top, where a crossing's west end lands
+BOTTOM = 9550.0                                 # Bottom Road's middle line (row_6_1): the gorge goes south under it in a later piece
 # The west bank's spurs: (middle z, half its length along the bank, how far east its nose comes, its top). Uneven on purpose:
 # a shoulder in the north, the bridge's own abutment, and a long low point in the south that pushes the water's edge out.
 SPURS = [] if BREAK == "mirror" else [(7650.0, 95.0, -8380.0, 22.0), (7965.0, 105.0, -8390.0, 28.0), (8228.0, 140.0, -8332.0, 7.0)]
 EAST_CORNER, WEST_CORNER = (-80, 80), (-84, 80)  # the bridge's two ends, as corners of the squares: the west one is raised to the east one's height, and the deck is level
 LOOK = {"name": "main_street" if BREAK == "bare" else "main_street_bridge", "within": [-8250.0, MAIN, 212.0]}    # the bridge wears Main's look: kerbs and a walk each side (mods/base/ways/ways_look.json)
-TOOL_FAULTS = ("park", "wet", "steep", "mirror", "deck", "dry", "stair", "roadsteep", "bare", "nogate", "pier")
-MAP_FAULTS = ("prior", "nocut", "noy", "sag", "nostair", "noroad", "nojoin", "nobench", "nolook", "nowest", "noout", "twolane")
+# The roads over the gorge, one row each: the way, its middle line, its east and west ends (the east one a junction on Water
+# Street, the west one on the corners of the west bank's top), its places between, the look it wears over the gorge (None:
+# its own, which for a country road draws plain piers and a parapet, core/ways.gd _piers), and the ending of the names of
+# its made faults (noy, sag and deck: "" is Main's). Main's own deck is bespoke (its model, the stair and the lift); the
+# others are the road system's own deck. Bottom Road's goes in before the gorge is dug under it, level with the land.
+CROSSINGS = [{"way": WAY, "z": MAIN, "east": STREET, "west": WEST_END, "deck": DECK, "look": LOOK, "tag": ""},
+             {"way": "row_6_1", "z": BOTTOM, "east": STREET, "west": CORNER_W, "deck": DECK, "look": None, "tag": "6"}]
+BOAT = 7.5                                      # the room a boat has under a new bridge, over the water (tools/plan_oxgate_town.py)
+DECK_DEPTH = 1.6                                # how deep the plan takes a deck to be, top to underside (the same)
+PLAN_WATER = (-8290.0, 145.0)                   # the ring's water at Bottom Road, its middle and its width (plan_oxgate_town.py RING)
+TOOL_FAULTS = ("park", "wet", "steep", "mirror", "deck", "dry", "stair", "roadsteep", "bare", "nogate", "pier", "deck6")
+MAP_FAULTS = ("prior", "nocut", "noy", "sag", "nostair", "noroad", "nojoin", "nobench", "nolook", "nowest", "noout", "twolane", "noy6", "sag6")
 WALK = 29.43                                    # the bridge's walks, as the game stands a person on them (the road's 29.20 + 0.08 + the 0.15 kerb)
 STAIR_CELL = (-81, 80)                          # the square the stair's block is on: the bank south of the bridge's east end
 STAIR_AT = (-8104.0, -2.0 if BREAK == "stair" else PARK, 7966.5)    # the stair's middle, and its foot's height (art/oxgate_gorge_stair.py)
@@ -245,21 +257,27 @@ def earthworks(road=None):
 
 
 def bridge(ways, land):
-    """Main Street over the gorge: the places of row_5_1 between Water Street and the west bank become a deck.
-    `land(p)` is the map's land at p. Its two ends are corners of the squares the gorge leaves alone, and carry
-    the land's own height there (core/ways.gd)."""
-    w = next(v for v in ways if v["name"] == WAY)
-    run = w["run"]
-    y0, y1 = land((STREET, MAIN)), land((WEST_END, MAIN))
-    keep_w = [p for p in run if p[0] < min(WEST_END, -8450.0) - 0.1]
-    keep_e = [p for p in run if p[0] > STREET + 0.1]
-    xs = [x for x in DECK if x > WEST_END + 19.9]
-    if BREAK == "deck":
+    """Every road over the gorge (CROSSINGS): its places between Water Street and the west bank become a deck.
+    `land(p)` is the map's land at p. A deck's two ends are corners of the squares the gorge leaves alone, and carry
+    the land's own height there (core/ways.gd); its places between lie on the straight line from one to the other."""
+    return [crossing(ways, land, c) for c in CROSSINGS][0]
+
+
+def crossing(ways, land, c):
+    """One road over the gorge (a row of CROSSINGS)."""
+    w = next(v for v in ways if v["name"] == c["way"])
+    run, z, east, west = w["run"], c["z"], c["east"], c["west"]
+    y0, y1 = land((east, z)), land((west, z))
+    keep_w = [p for p in run if p[0] < min(west, CORNER_W) - 0.1]
+    keep_e = [p for p in run if p[0] > east + 0.1]
+    xs = [x for x in c["deck"] if x > west + 19.9]
+    if BREAK == "deck" + c["tag"]:
         xs[1] = -8150.0
-    deck = [[x, MAIN, round(y0 + (y1 - y0) * (x - STREET) / (WEST_END - STREET), 2)] for x in xs]
-    w["run"] = keep_w + ([[-8450.0, MAIN]] if WEST_END > -8449.0 else []) + [[WEST_END, MAIN, round(y1, 2)]] + deck[::-1] + [[STREET, MAIN, round(y0, 2)]] + keep_e
-    had = w.get("look")
-    w["look"] = [v for v in (had if isinstance(had, list) else [had] if isinstance(had, dict) else []) if not (isinstance(v, dict) and v.get("within") == LOOK["within"])] + [LOOK]      # (one look over the gorge: an earlier name's patch goes)
+    deck = [[x, z, round(y0 + (y1 - y0) * (x - east) / (west - east), 2)] for x in xs]
+    w["run"] = keep_w + ([[CORNER_W, z]] if west > CORNER_W + 1.0 else []) + [[west, z, round(y1, 2)]] + deck[::-1] + [[east, z, round(y0, 2)]] + keep_e
+    if c["look"]:
+        had = w.get("look")
+        w["look"] = [v for v in (had if isinstance(had, list) else [had] if isinstance(had, dict) else []) if not (isinstance(v, dict) and v.get("within") == c["look"]["within"])] + [c["look"]]      # (one look over the gorge: an earlier name's patch goes)
     return w
 
 
@@ -458,12 +476,21 @@ def check():
             got["earthworks"] = [e for e in got["earthworks"] if not e["name"].startswith("oxgate_gorge")]
             for p in run:
                 del p[2:]
+            for c in CROSSINGS[1:]:
+                for p in next(v for v in got["ways"] if v["name"] == c["way"])["run"]:
+                    del p[2:]
         elif BREAK == "nocut":
             got["earthworks"] = [e for e in got["earthworks"] if not e["name"].startswith("oxgate_gorge")]
         elif BREAK == "noy":
             del next(p for p in run if abs(p[0] + 8289.0) < 0.1)[2:]
         elif BREAK == "sag":
             next(p for p in run if abs(p[0] + 8289.0) < 0.1)[2] -= 14.0
+        elif BREAK in ("noy6", "sag6"):     # (Bottom Road's deck: one place with no height of its own, or 14 m low)
+            p = next(p for p in next(v for v in got["ways"] if v["name"] == CROSSINGS[1]["way"])["run"] if abs(p[0] + 8289.0) < 0.1)
+            if BREAK == "noy6":
+                del p[2:]
+            else:
+                p[2] -= 14.0
         elif BREAK == "nostair":
             got["cells"] = [c for c in got["cells"] if c["block"] != "base:oxgate_gorge_stair"]
         elif BREAK == "nolook":
@@ -511,9 +538,9 @@ def check():
         got_e = {e["name"]: e for e in works}
         wrong = sorted(n for n in set(told_e) | set(got_e) if not same(told_e.get(n), got_e.get(n)))
         places = [(a, b) for a, b in zip(told_w["run"], got_w["run"]) if not same(a, b)] if len(told_w["run"]) == len(got_w["run"]) else [(None, None)]
-        others = [n for n in (ROAD, "col_-5_1") if not same(next((v for v in m2["ways"] if v["name"] == n), None), next((v for v in got["ways"] if v["name"] == n), None))]
+        others = [n for n in (ROAD, "col_-5_1") + tuple(c["way"] for c in CROSSINGS[1:]) if not same(next((v for v in m2["ways"] if v["name"] == n), None), next((v for v in got["ways"] if v["name"] == n), None))]
         ok("the map holds what this tool writes", not off and not wrong and not places and not others and same(told_w.get("look"), got_w.get("look")),
-           "%d corners, %d earthworks, %d places of the way, its look, the road down and Water Street" % (len(keys), len(told_e), len(told_w["run"])) if not (off or wrong or places or others) else
+           "%d corners, %d earthworks, %d places of the way, its look, the road down, Water Street and %s" % (len(keys), len(told_e), len(told_w["run"]), " and ".join(c["way"] for c in CROSSINGS[1:])) if not (off or wrong or places or others) else
            "ways unlike: %s; " % ", ".join(others) if others and not (off or wrong or places) else
            "%d corners off; earthworks unlike: %s; %s places of the way unlike%s" % (len(off), ", ".join(wrong) or "none", len(places) if places != [(None, None)] else "a different number of",
                                                                                    ", the first %s for %s" % (places[0][1], places[0][0]) if places and places[0][0] else ""))
@@ -706,6 +733,39 @@ def check():
            " and ".join(worn) if worn else "none", "no rail or piers of the road's, Main's kerbs and walks" if bare else "NOT bare of the road's rail and piers",
            "the model and its far copy are there" if not files else "missing: %s" % ", ".join(files), "stands it" if stood else "does NOT stand it", off, far_at, far_at - reach,
            "is gated, %.2f m" % (GATE[1] - GATE[0]) if gated else "is NOT gated", "are solid in a block of their own, x %.0f to %.0f" % WEST_RAILS if covered else "are NOT solid there", bare_end, VIEW_LEAST))
+    # 10. the other roads over the gorge, built before the gorge is dug under them (Bottom Road's: piece 3 of Oxgate's water): every
+    #     place from the west bank's corners to Water Street has a height of its own; its two ends are on the land; its places lie on
+    #     the straight line between them, none on a corner of the squares, 20 to 150 m apart; it reaches over the whole of the gorge's
+    #     width as Main's is cut (BANK_W to TOP); a boat has the plan's room under it over the plan's water, and the deck is the
+    #     road's own, which stands on piers wherever the land falls away under it
+    for c in CROSSINGS[1:]:
+        cw = next((v for v in got["ways"] if v["name"] == c["way"]), None)
+        span = [p for p in (cw["run"] if cw else []) if c["west"] - 0.1 <= p[0] <= c["east"] + 0.1 and abs(p[1] - c["z"]) < 0.1]
+        dk = sorted((p for p in span if len(p) == 3), key=lambda p: p[0])
+        name = "%s's deck stands ready for the gorge" % c["way"]
+        if len(dk) < 3 or len(dk) != len(span):
+            ok(name, False, "%d of its %d places from x %.0f to %.0f have a height of their own" % (len(dk), len(span), c["west"], c["east"]))
+            continue
+        a, b = dk[0], dk[-1]
+        line = lambda x: a[2] + (b[2] - a[2]) * (x - a[0]) / (b[0] - a[0])
+        bent = max(abs(p[2] - line(p[0])) for p in dk)
+        ends = [abs(cut((p[0], p[1])) - p[2]) for p in (a, b)]
+        corner = [p for p in dk[1:-1] if math.hypot(p[0] - (round(p[0] / CELL + 0.5) - 0.5) * CELL, p[1] - (round(p[1] / CELL + 0.5) - 0.5) * CELL) <= 2.5]
+        gaps = [q[0] - p[0] for p, q in zip(dk, dk[1:])]
+        grade = abs(b[2] - a[2]) / (b[0] - a[0])
+        wet = [PLAN_WATER[0] - PLAN_WATER[1] / 2 + k for k in range(int(PLAN_WATER[1]) + 1)]
+        room = min(line(x) for x in wet) - DECK_DEPTH
+        bed = min(line(x) for x in wet) - BED
+        patched = [v.get("name") for v in (cw.get("look") if isinstance(cw.get("look"), list) else [cw.get("look")]) if isinstance(v, dict) and v.get("within")
+                   and math.hypot(v["within"][0] - (a[0] + b[0]) / 2, v["within"][1] - c["z"]) < v["within"][2] + (b[0] - a[0]) / 2]
+        own = looks.get(cw["kind"], {})
+        ok(name, max(ends) <= 0.05 and bent <= 0.05 and not corner and min(gaps) >= 20.0 and max(gaps) <= 150.0 and grade <= 0.01 and a[0] <= BANK_W - 5.0 and b[0] >= TOP
+           and room >= BOAT and not patched and isinstance(own.get("piers"), dict),
+           "%d places, x %.0f to %.0f, %.0f to %.0f m apart%s; its ends %.2f and %.2f m off the land; %.2f m off the straight line at most, %.2f in 100; "
+           "%.1f m of room for a boat over the plan's water (x %.0f to %.0f) and %.1f m over its bed; %s look, %s" % (
+               len(dk), a[0], b[0], min(gaps), max(gaps), "; on a corner: %s" % corner[0][:2] if corner else "", ends[0], ends[1], bent, grade * 100,
+               room, wet[0], wet[-1], bed, "the road's own" if not patched else "patched to %s" % ", ".join(map(str, patched)),
+               "with piers" if isinstance(own.get("piers"), dict) else "with NO piers"))
     print("OXGATE_RIVER: %s" % ("FAIL (%s)" % ", ".join(bad) if bad else "PASS"))
     return 1 if bad else 0
 
