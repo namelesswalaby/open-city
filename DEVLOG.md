@@ -85682,6 +85682,33 @@ is built and waits for its last check.
 
 **Backlog.** The round canopy along the bookshop's front (3.6 m up) and its thin coping have no solid.
 
+## Iteration 1029 (2026-12-23 18:58): a 22 m deep pit on the lake's north shore is gone, and four smaller dents with it: the ground asks an exact count which side of a line it is on
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.928
+
+**What a player sees.** At (-6502, 10004), on dry land beside the lake, the ground no longer drops from 18.7 m to the lake's bed in a hole 4 m across. Dents of 9.6, 6 and 2.7 m close at (-7032, 10042), (-7010, 10050) and (-6988, 10058), and one of 3.3 m in the gorge's shelf at (-8598, 8818).
+
+**Every kept city is made again once.** `core/earthworks.gd` is among the files a kept city is stamped with (`SHAPERS` in `core/baked.gd`), so the first start after this one is slow.
+
+**What was wrong.** `core/earthworks.gd` asked `Geometry2D.is_point_in_polygon` once for every place near a cut's line, and that call is wrong at the odd place, on some lines a kilometre from the nearest edge. One wrong answer put one corner of the 2 m ground grid at the wrong height, drawn and solid. Iteration 963 mended the same fault for the tiles no edge comes near. Found by a boat that ran aground in 3.6 m of water on the smaller arm (S2, not on main yet).
+
+**What changed.** The side is found by counting where the line crosses a level, with an edge owning its lower end only. Each 4 m tile of a square keeps the side of its middle and the edges that come into it, and a place turns that side over at each of those edges on the way to it. Most tiles near a line have no edge in them and are answered at once. `depth_in`, `bare_at` and `bare_square` made the same single call and are mended too. The edges are sorted by row and column before a tile is asked, which makes the plans cheaper.
+
+**Verified.**
+- On main's 28 earthworks, 11.2 million questions "which side" at every corner of the ground grid: the old code wrong at 490, the new at none. Of 1.78 million edge tiles none lacks an edge that enters it, and every tile's list of near edges is the old one.
+- Nothing else moved: of 2,967,961 corners, over land taken as 20 m, nine differ by more than 1 cm. They are the five above, (-8158, 9852) by 13 cm, (-8702, 10060) by 6, (-8342, 9832) by 4 and (-8246, 9358) by 2. Another 574 differ by less than 8 mm: they are places where the old answer was wrong close to a line.
+- In the game, by height and by a ray on the solid ground: (-6502, 10004) from -4.00 (solid -3.89) to 18.73, its neighbours 18.42 to 18.92 as before; (-8158, 9852) from -3.31 to -3.44; (-7032, 10042) from 9.64 to 19.19; (-8598, 8818) from 11.38 to 14.72.
+- The lasting check is `tools/earth.gd`'s new verdict E10: 7.4 million corners near the region's lines, and fourteen known places by name. `EARTH: PASS (10 verdicts)` in 59 s. With the old `core/earthworks.gd` it fails E10 (600 wrong). `--earth-break=side`, new, fails E10; `flat` and `wide` still fail.
+- `HEIGHTS: PASS`: 428,868 heights the same on the other thread as on the main one. `OXGATE_WATER_GAME: PASS` (its ground half). The lake's west end, not on main yet (`oxgate/open-water-5`), was red on one 7.9 m step at (-3241, 9704): its own ground check fails there with the old file and is `OXGATE_WATER_GAME: PASS` with this one. The gorge's check, host alone: 14 of 15 verdicts ok, and G12 is an old red: the same line with the same numbers comes from the old file on main (where the gorge meets the lake, z 10150; its builder has it).
+- Cost, old to new, best of four in one run, all of a square's earthworks: the plan, on the main thread, 28.4 to 21.8 ms a square in the gorge (the worst 64.6 to 54.9), 2.8 to 1.8 on the lake; the 2,601 heights, on another thread as a rule, 33.9 to 19.1 ms in the gorge, 6.1 to 2.4 on the lake; `bare_at` 17.8 to 1.3 microseconds.
+- Load check: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0.
+
+**Not verified.** Windows, a window, and the gorge's check with a guest (the guest's copy was ended by its time limit before its turn). That another machine makes the same ground is E7 and `HEIGHTS`. A plan of 55 ms on the main thread is still too long for a frame.
+
+**Backlog.** The plans made on the heights' own thread, a commit of its own.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

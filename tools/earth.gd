@@ -25,9 +25,13 @@ extends Node
 ##   E8 swim    the player put in the flooded level swims at the water's level
 ##   E9 cost    a square's heights job with the earthwork's edges in it costs no more than one
 ##              with a way (best of five each)
+##   E10 sides  on the region's own map (mods/base/maps/region.json, read, not played): at every corner of the 2 m
+##              ground grid near an earthwork's line, the game has it on the side an exact count of the line's
+##              crossings gives, and at the places where one wrong answer had left a spike or a pit (SPIKES)
 ## Made faults, each of which must fail:
 ##     --earth-break=flat    the levels and ramps are read and left out (E2, E4, E6, E8 fail)
 ##     --earth-break=wide    every face 20 m (E3 fails)
+##     --earth-break=side    each tile's own edges forgotten, so that all of a tile is on its middle's side (E10 fails)
 ## Ends with EARTH: PASS or EARTH: FAIL.
 
 const WaysTool := preload("res://tools/ways.gd")
@@ -43,7 +47,13 @@ const WATER := 3.0
 const WATER_CELL := [8, 1]
 const RAMP := [[680.0, 100.0, 9.0], [740.0, 100.0, 4.0]]
 const RAMP_WIDTH := 8.0
-const VERDICTS := 9
+const VERDICTS := 10
+const REGION := "res://mods/base/maps/region.json"
+## Corners of the ground that Geometry2D.is_point_in_polygon had put on the wrong side of a line: the lake's six, the
+## gorge's six, the smaller arm's two.
+const SPIKES := [[-6502.0, 10004.0], [-7032.0, 10042.0], [-7010.0, 10050.0], [-8260.0, 10036.0], [-6988.0, 10058.0], [-8702.0, 10060.0],
+	[-8598.0, 8818.0], [-8158.0, 9852.0], [-8246.0, 9358.0], [-8244.0, 9292.0], [-8342.0, 9832.0], [-8238.0, 9916.0],
+	[-2248.0, 5606.0], [-1874.0, 6248.0]]
 
 var main: Node
 var city: Node
@@ -327,7 +337,69 @@ func run(m: Node) -> void:
 	_verdict("E9 cost", pit[0] > 0.0 and way[0] > 0.0 and pit[0] <= way[0] and pit[1] <= way[1],
 		"a heights job (best of five each): the earthwork's %d squares %.2f ms on average, the worst %.2f (%s); %d squares with a way %.2f ms on average, the worst %.2f (%s); a square of open country with neither [12, 8] %.2f ms" % [
 			earth.touch.size(), pit[0], pit[1], pit[2], way_keys.size(), way[0], way[1], way[2], plain_ms])
+	_sides()
 	_finish()
+
+
+## E10: every corner of the ground grid near a line of the region's earthworks, on the right side of it.
+func _sides() -> void:
+	var all: RefCounted = Earthworks.new()
+	all.setup((JSON.parse_string(FileAccess.get_file_as_string(REGION)) as Dictionary).get("earthworks", []), 100.0)
+	var forget := "--earth-break=side" in OS.get_cmdline_user_args()
+	var asked := 0
+	var wrong := 0
+	var where := ""
+	var spikes := 0
+	var spikes_wrong := 0
+	for e: Dictionary in all.list:
+		for l: Dictionary in e["levels"]:
+			var line: PackedVector2Array = l["line"]
+			var box := Rect2(l["lo"], l["hi"] - l["lo"]).grow(float(e["face"]))
+			for j in range(roundi(box.position.y / 100.0), roundi(box.end.y / 100.0) + 1):
+				for i in range(roundi(box.position.x / 100.0), roundi(box.end.x / 100.0) + 1):
+					var rect := Rect2(i * 100.0 - 50.01, j * 100.0 - 50.01, 100.02, 100.02)
+					var step: Array = Earthworks._level_step(l, e["face"], rect)
+					if float(step[5]) >= 0.0:
+						continue                     # (no edge within `face` of the square)
+					if forget:
+						for t in (step[11] as Array).size():
+							step[11][t] = PackedVector2Array()
+					for n in 51:
+						var z := j * 100.0 - 50.0 + n * 2.0
+						var across := PackedFloat64Array()
+						var a := line[line.size() - 1]
+						for b in line:
+							if (a.y > z) != (b.y > z):
+								across.append(a.x + (z - a.y) * (b.x - a.x) / (b.y - a.y))
+							a = b
+						for m in 51:
+							var x := i * 100.0 - 50.0 + m * 2.0
+							var past := 0
+							for c in across:
+								past += int(c > x)
+							asked += 1
+							if (Earthworks._t(step, Vector2(x, z)) > 0.0) == (past & 1 == 1) or _off_line(line, Vector2(x, z)) < 0.001:
+								continue             # (on the line itself both sides are the same height)
+							wrong += 1
+							if where == "":
+								where = "; the first (%.0f, %.0f), %s" % [x, z, e["name"]]
+			for s: Array in SPIKES:
+				var p := Vector2(s[0], s[1])
+				if box.has_point(p):
+					var at := Vector2(roundi(p.x / 100.0), roundi(p.y / 100.0)) * 100.0
+					var one: Array = Earthworks._level_step(l, e["face"], Rect2(at - Vector2.ONE * 50.01, Vector2.ONE * 100.02))
+					spikes += 1
+					spikes_wrong += int((Earthworks._t(one, p) > 0.0) != (Earthworks.depth_in(line, p) > 0.0))
+	_verdict("E10 sides", asked > 500000 and wrong == 0 and spikes >= 12 and spikes_wrong == 0,
+		"the region's %d earthworks: %d corners of the ground asked near their lines, %d on the wrong side%s; the spikes' places asked %d times, %d wrong" % [
+			all.list.size(), asked, wrong, where, spikes, spikes_wrong])
+
+
+func _off_line(line: PackedVector2Array, p: Vector2) -> float:
+	var best := INF
+	for i in line.size():
+		best = minf(best, p.distance_to(Geometry2D.get_closest_point_to_segment(p, line[i], line[(i + 1) % line.size()])))
+	return best
 
 
 ## [the mean, the worst, which] of the best of five heights jobs of each square.
