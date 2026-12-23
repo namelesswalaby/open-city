@@ -218,6 +218,27 @@ func _host() -> void:
 	var list := Helpers.vehicles().filter(func(e): return not Mods.defs[e[0]].get("boat", false))   # (a boat is put on the water, not in front)
 	var picks: Array = [list[0][0], list[list.size() / 2][0], list[list.size() - 1][0]] if list.size() >= 3 else []
 	var made := 0
+	# Face open ground first. The player stands where the map put them, and from some starts a street lamp
+	# stood 4 m ahead: the van's boxes touched it, so it was rightly refused ("No room"), and H5 failed on
+	# where it began, not on the spawn. A box 3 m wide, 2.6 m tall and 8 m long where the ask puts a
+	# vehicle, the player apart, is tried every 30 degrees; the first clear heading is kept.
+	var yaw0: float = me.rotation.y
+	var probe := BoxShape3D.new()
+	probe.size = Vector3(3.0, 2.6, 8.0)
+	var pq := PhysicsShapeQueryParameters3D.new()
+	pq.shape = probe
+	pq.exclude = [me.get_rid()]
+	var clear_at := -1
+	for k in 12:
+		me.rotation.y = yaw0 + k * TAU / 12.0
+		var st: Transform3D = me.spawn_transform()
+		pq.transform = Transform3D(st.basis, st.origin + Vector3.UP * 1.4)
+		if me.get_world_3d().direct_space_state.intersect_shape(pq, 1).is_empty():
+			clear_at = k
+			break
+	if clear_at < 0:
+		me.rotation.y = yaw0
+	print("DEBUGHELP   H5 faces %s" % ("open ground %d degrees round from the start" % (clear_at * 30) if clear_at >= 0 else "the start: no heading clear"))
 	for id in picks:
 		var had := {}
 		for v in get_tree().get_nodes_in_group("vehicles"):
@@ -235,6 +256,7 @@ func _host() -> void:
 			await _secs(0.3)
 		else:
 			print("DEBUGHELP   %s not made (no new vehicle of that id in 3 s)" % id)
+	me.rotation.y = yaw0
 	_say(list.size() >= 3 and made == 3, "H5 %d of 3 vehicles (%s) made in front of the player, of %d in data" % [made, ", ".join(picks), list.size()])
 
 	# H6
