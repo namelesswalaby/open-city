@@ -1,0 +1,40 @@
+{
+  "model": "kit_bridge_road_180_far",
+  "file": "mods/base/models/kit_bridge_road_180_far.glb",
+  "bytes": 21284,
+  "blender": "5.3.0",
+  "built": "2026-12-23",
+  "build_seconds": 0.01,
+  "triangles": 360,
+  "size_m": [
+    180.0,
+    8.4,
+    29.78
+  ],
+  "roles": [
+    "concrete",
+    "concrete_dark",
+    "iron",
+    "stone",
+    "stone_wet"
+  ],
+  "notes": "Far LOD of kit_bridge_road_180: same origin and silhouette, no solid, no lamps.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_bridge_road_180_far",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 360,
+      "roles": [
+        "concrete",
+        "stone"
+      ]
+    }
+  ]
+}
