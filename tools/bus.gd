@@ -617,6 +617,8 @@ var _turn_cut := ""              # said once it pulls out in front of the bus (a
 const TURN_CUT := 1.5            # metres off its line that count as pulling out
 func _stage_turn(c: Dictionary, which: String) -> void:
 	var amb: Node = Hooks.get_node_or_null("base_ambient")
+	if amb != null:
+		amb._settle()                # (item 374: the drivers think on a thread; their entries and sizes are theirs until then)
 	if _turn_tried:
 		# Held at its line by the test until the bus is TURN_EARLY m beyond where the old rule holds a car for, at
 		# its pace of the moment; then let go to its own rules (its give-way pause over), first in the line's queue.

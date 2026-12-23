@@ -103,6 +103,7 @@ func _car() -> void:
 	var gap0: float = car.global_position.distance_to(v.global_position)
 	_say(ch["quarry"] == v and car.siren and gap0 < float(chases.conf["behind"]) + 6.0,
 		"the data's timer starts a chase of the traffic car: a police car %.1f m behind it, siren %s" % [gap0, car.siren])
+	amb._settle()              # (item 374: the drivers think on a thread; the entry is theirs until then)
 	_say(bool(c.get("flee", false)) and float(c["speed"]) > pace * 1.3,
 		"the quarry flees: it runs the lights and drives at %.2f of its pace" % [float(c["speed"]) / maxf(pace, 0.01)])
 	amb.cars.erase(c)          # (from here the test drives it, straight down the runway)

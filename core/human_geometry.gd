@@ -111,7 +111,7 @@ static func ask(folder: String, id: int, choices: Dictionary, cabin := false, fi
 		return key_name
 	var job := {"stem": stem, "folder": folder, "pieces": pieces, "cabin": cabin, "fit": fit.duplicate(), "build": build, "form": form,
 		"curves": curves, "power": power, "wardrobe": wardrobe.get(folder), "stall": stall_ms,
-		"lock": Mutex.new(), "claimed": false}
+		"lock": Mutex.new(), "claimed": false, "out": {}}      # (every key is here from the start: a key added while the other thread looks one up is not safe)
 	var task := -1
 	if on_main:
 		stats["main"] += 1
@@ -149,7 +149,7 @@ static func take(key_name: String) -> Dictionary:
 	jobs.erase(key_name)
 	if job["wardrobe"] is Dictionary:
 		wardrobe[job["folder"]] = job["wardrobe"]
-	var item: Dictionary = job.get("out", {})
+	var item: Dictionary = job["out"]
 	if item.is_empty():
 		return {}
 	for level in ["near", "far"]:

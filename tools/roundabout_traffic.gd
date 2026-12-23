@@ -394,6 +394,7 @@ func _on_ring(c: Dictionary) -> bool:
 
 
 func _watch(dt: float) -> void:
+	ambient._settle()            # (item 374: the drivers think on a thread; what is read and set below is theirs until then)
 	for h: Dictionary in holds:
 		var hv = h["car"]
 		if is_instance_valid(hv) and clock < float(h["until"]):

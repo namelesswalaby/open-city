@@ -449,6 +449,21 @@ func train_at(line: String, n: int, t: float = NAN, late: float = NAN) -> Dictio
 ## also turns this off: the trains as before.) Nothing that is given an answer may change it.
 var _step_on := false
 var _step_at: Dictionary = {}
+var _step_xs: Dictionary = {}    # line -> each train's x now, for clear_ahead (kept and forgotten with _step_at)
+
+
+func _step_forget() -> void:
+	_step_at.clear()
+	_step_xs.clear()
+
+
+func _xs_now(line: String, c: Dictionary) -> PackedFloat64Array:
+	if not _step_xs.has(line):
+		var xs := PackedFloat64Array()
+		for k in int(c["n"]):
+			xs.append(float(train_at(line, k)["x"]))
+		_step_xs[line] = xs
+	return _step_xs[line]
 
 
 func _train_at(line: String, n: int, t: float, late: float) -> Dictionary:
@@ -584,7 +599,7 @@ func _lates(line: String) -> Array:
 
 
 func _send(line: String, l: Array) -> void:
-	_step_at.clear()
+	_step_forget()
 	var all: Dictionary = Net.shared.get("trains", {}).duplicate(true)
 	all[line] = l
 	Net.share("trains", all)
@@ -651,7 +666,7 @@ func _physics_process(delta: float) -> void:
 	# while, each a frame of 40 to 170 ms making its cars, its riders and their sounds).
 	var eye_up: bool = is_finite(eye.x) and lines.under_at(eye + Vector3.UP * 0.9).is_empty()
 	_step_on = not break_walk
-	_step_at.clear()
+	_step_forget()
 	for line: String in circuits:
 		var c: Dictionary = circuits[line]
 		var reach := float(c["car"]["reach"]) + float(c["h"])
@@ -684,7 +699,7 @@ func _physics_process(delta: float) -> void:
 				if multiplayer.is_server() and not break_board:
 					_board_loose(shown[key], absf(float(at["v"])) > 0.05)
 	_step_on = false
-	_step_at.clear()
+	_step_forget()
 	if multiplayer.is_server():
 		_police_in -= delta
 		if _police_in <= 0.0:
@@ -849,8 +864,18 @@ func clear_ahead(line: String, n: int, look: float, t: float = NAN) -> float:
 	var me := train_at(line, n, t)
 	var mine := _round_at(c, me)
 	var best := INF
+	# Item 374: every train asked this of every other each step (15 of them, 210 pairs, 1.0 of the trains' 1.4 ms),
+	# and nearly all are nowhere on the metres looked at. Those are passed over by their x alone: _clear_between's
+	# own first test, so the answer is the same.
+	var h := float(c["h"])
+	var dir := 1.0 if me["leg"] == "out" else -1.0
+	var back := float(me["x"]) - dir * h
+	var far := float(me["x"]) + dir * (h + look)
+	var from := minf(back, far) - h
+	var to := maxf(back, far) + h
+	var xs := _xs_now(line, c) if _step_on and is_nan(t) else PackedFloat64Array()
 	for k in int(c["n"]):
-		if k == n:
+		if k == n or (not xs.is_empty() and (xs[k] < from or xs[k] > to)):
 			continue
 		var at := train_at(line, k, t)
 		if fposmod(_round_at(c, at) - mine, 2.0 * span) >= span:

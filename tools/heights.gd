@@ -16,6 +16,8 @@ extends Node
 ## H3 the loader's own: an extra anchor flown over the country at 60 m/s and through the city
 ##    at 31 m/s; every square it built (at least 40) keeps heights equal to a fresh working on
 ##    the main thread, the loader ran jobs, and none fell back to the main thread.
+## H4 what you stand on (item 374): every square the loader built in H3 has the very triangles the main thread
+##    makes for it (_ground_faces less a line's hole), and each was made on another thread (--solid=main must FAIL it).
 ## Ends HEIGHTS: PASS (n verdicts) or HEIGHTS: FAIL (n of m): <which>.
 
 var main: Node
@@ -165,6 +167,8 @@ func _h3() -> void:
 	var main_before := int(city.stats.get("heights_on_main", 0))
 	var seen := {}
 	var bad: Array = []
+	var solid_before := int(city.stats.get("solid_off_main", 0))
+	var unlike: Array = []
 	for leg in [[Vector3(4500.0, 0.0, 6050.0), 60.0, 12.0], [Vector3(-3300.0, 0.0, -550.0), 31.0, 10.0]]:
 		var at: Vector3 = leg[0]
 		var t := 0.0
@@ -185,7 +189,13 @@ func _h3() -> void:
 				var d := _differ(cell["heights"], _on_main(k))
 				if int(d[0]) > 0:
 					bad.append("%s: %d points, up to %.3f m" % [k, d[0], d[1]])
+				if not _stands_right(k, cell["root"]):
+					unlike.append(str(k))
 	city.extra_anchors = []
+	var off_main := int(city.stats.get("solid_off_main", 0)) - solid_before
+	var holed := _holed(unlike)
+	_verdict("H4 what you stand on", unlike.is_empty() and seen.size() >= 40 and off_main >= 40 and holed >= 3,
+		"%d squares' solids and %d more with a line's hole checked, %d differ%s; %d made on another thread" % [seen.size(), holed, unlike.size(), (": " + ", ".join(unlike.slice(0, 4))) if not unlike.is_empty() else "", off_main])
 	var jobs := int(city.stats.get("heights_jobs", 0)) - jobs_before
 	var on_main := int(city.stats.get("heights_on_main", 0)) - main_before
 	_verdict("H3 the loader's own", bad.is_empty() and seen.size() >= 40 and jobs >= 40 and on_main == 0,
@@ -193,3 +203,42 @@ func _h3() -> void:
 			seen.size(), bad.size(), (": " + ", ".join(bad.slice(0, 4))) if not bad.is_empty() else "", jobs, on_main,
 			float(city.stats.get("heights_job_ms", 0.0)) / maxf(1.0, float(city.stats.get("heights_jobs", 0))),
 			int(city.stats.get("heights_waits", 0)), float(city.stats.get("heights_waited_ms", 0.0))])
+
+
+## Every square a metro line's hole is in, its triangles made on a thread as the loader has them made: how many.
+func _holed(unlike: Array) -> int:
+	var done := {}
+	if city.ways == null or city.ways.lines == null:
+		return 0
+	for h: Dictionary in city.ways.lines.holes:
+		var k := Vector2i(roundi(h["c"].x / city.cell_size), roundi(h["c"].y / city.cell_size))
+		if done.has(k) or city.ground_holes(k).is_empty():
+			continue
+		done[k] = true
+		city._height_grid(k, 0)
+		var job := {"h": city.cell_at(k)["heights"], "cs": city.cell_size, "holes": city.ground_holes(k)}
+		WorkerThreadPool.wait_for_task_completion(WorkerThreadPool.add_task(Callable(city, "_ground_and_solid").bind(job)))
+		if job.get("faces") != _want_solid(k):
+			unlike.append("%s, holed" % k)
+	return done.size()
+
+
+## The triangles the main thread makes for square k, a line's hole left out, in order (square.gd, _build_ground_solid).
+func _want_solid(k: Vector2i) -> PackedVector3Array:
+	var want: PackedVector3Array = city._ground_faces(k, 0)
+	var holes: Dictionary = city.ground_holes(k)
+	if not holes.is_empty():
+		var kept := PackedVector3Array()
+		for q in want.size() / 6:
+			if not holes.has(q):
+				kept.append_array(want.slice(q * 6, q * 6 + 6))
+		want = kept
+	return want
+
+
+func _stands_right(k: Vector2i, root: Node) -> bool:
+	var want := _want_solid(k)
+	for cs in root.get_node("Ground").get_children():
+		if cs is CollisionShape3D and cs.shape is ConcavePolygonShape3D:
+			return (cs.shape as ConcavePolygonShape3D).get_faces() == want
+	return false

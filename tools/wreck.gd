@@ -150,6 +150,7 @@ func _scenario(lie: String, pick: Array, from: Vector3, dir: Vector3, right: Vec
 	var next_say := 5.0
 	while clock - t0 < watch:
 		await get_tree().physics_frame
+		ambient._settle()            # (item 374: the drivers think on a thread; what is read and set below is theirs until then)
 		for c in test_cars + [oncoming]:      # straight on at the street's ends (ambient.gd chooses again only at the junction before)
 			if c["a"] == a and c["b"] == b:
 				c["next"] = pick[2]

@@ -8,6 +8,7 @@ extends Node
 ## For each: the frame's time (median, 95th, worst; the frame rate is not capped and vsync is off), what it was made of
 ## (tools/frame_marks.gd), each script's share of a physics step (tools/step_systems.gd), the traffic script's own
 ## parts, and the city's block work on the main thread by piece. --coresbench-secs=N holds each N seconds.
+## --coresbench-noidle: the kept city is not baked meanwhile for standing still (core/bake_ahead.gd), which differs from run to run.
 ## Nothing is judged: compare two builds run back to back, twice each.
 
 const FrameMarks := preload("res://tools/frame_marks.gd")
@@ -50,6 +51,8 @@ func run(m: Node) -> void:
 			r.off = true
 	city = main.city
 	me = main.local_player()
+	if "--coresbench-noidle" in OS.get_cmdline_user_args():
+		city.stream["idle_speed"] = -1.0
 	print("CORES: version %s, map %s, %d processors, window %s, %s" % [ProjectSettings.get_setting("application/config/version"), main.map_id,
 		OS.get_processor_count(), str(get_viewport().get_visible_rect().size), RenderingServer.get_video_adapter_name()])
 	if "start" in what:

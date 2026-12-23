@@ -107,6 +107,8 @@ func run(m: Node) -> void:
 	me = main.local_player()
 	ambient = _ambient()
 	if fault_walkers and ambient:
+		if ambient.has_method("_settle"):
+			ambient._settle()
 		ambient.set("fault_walkers", true)
 	line = route if route.size() >= 2 else _motorway()
 	if line.size() < 2:
