@@ -82882,6 +82882,17 @@ Landed on main on the manager's order (walaby, 2026-12-23 afternoon: "push every
 - The cove at the west end, as its own commit (the boat's target must follow it: with the tip at x -4970 the keel touched at (-4841, 10250)).
 - The PC: pictures of the launch, the seam and the west end; piece 3 west of x -4900.
 
+## Windows 731 (2026-12-23 14:22): Oxgate's mall, hospital, medical offices and clinic wear their painted models (version 0.1.866)
+*Written by Claude, on the PC.*
+
+**What a player sees.** The mall's 12 squares, the hospital's 4, the medical offices' 3 and the clinic's 2 wear their painted models, with their windows lit at night.
+
+From `oxgate/town-assembly` 29ffcd566 (the older blocks' paint, group 2; source c153f1152). `tools/make_oxgate_hospital.py` takes the `dress()` call; the maker made its blocks again and `tools/oxgate_painted.py` named only these 21. All 21 come out byte-identical to the source. The same maker also writes Main's north and south rows: those stay as main has them until their own landing. No road changes.
+
+**Verified.** OXGATE_HOSPITAL PASS; OXGATE_PAINTED and PAINTED WINDOWS PASS (338 models). Drawn near by in these 21 blocks: 11,940 triangles in 133 surfaces, from 64,554 in 238 (`oxgate_painted.py`). `plan_oxgate_town` PASS; `check_section oxgate --quick` PASS (4 owed); `check_ways` 1 and `check_earth` 3 failing lines, main's own. On main at 2318e8413 with this piece (before Iterations 933-935 and Windows 730; 935 brought Oxgate's open water, nowhere near these squares; the load check on the newest main is owed): import 0 errors; `LOAD fixed=311 roaming=77` (walkers 61, cars 16), no ERROR, exit 0.
+
+**Not verified.** A car through the mall's lots, a painted door walked into, a guest, frame time, pictures, a second reader.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
