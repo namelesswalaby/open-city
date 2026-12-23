@@ -5,7 +5,7 @@
 [ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_alley_garage_1_painted.glb" id="kit_alley_garage_1_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_alley_garage_1_painted_b.glb" id="kit_alley_garage_1_painted_b"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_bike_rack.glb" id="kit_bike_rack"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_bike_rack_painted.glb" id="kit_bike_rack_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_bungalow_painted.glb" id="kit_bungalow_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_bungalow_painted_b.glb" id="kit_bungalow_painted_b"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_bungalow_painted_c.glb" id="kit_bungalow_painted_c"]
@@ -438,7 +438,7 @@ metadata/pad = false
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 28.8, 0, -36.4)
 metadata/pad = false
 
-[node name="Bikes8" parent="Buildings" instance=ExtResource("kit_bike_rack")]
+[node name="Bikes8" parent="Buildings" instance=ExtResource("kit_bike_rack_painted")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.1, 0, 12.6)
 metadata/pad = false
 

@@ -6,7 +6,7 @@ apart. What a drawing leaves open is one short table a piece below: which house,
 is in the shops. No two rows are alike, on purpose (walaby, 2026-12-22, on symmetry).
 
     python tools/make_oxgate_downtown.py        writes the squares and their checks: OXGATE_DOWNTOWN: PASS or FAIL
-    --break=lot | overlap | alley | cars | twin | row | door | cell | dark | next | gap | mail       made faults: each must FAIL, and nothing is written
+    --break=lot | overlap | alley | cars | twin | row | door | cell | dark | next | gap | mail | mouth | garage       made faults: each must FAIL, and nothing is written
 
 tools/make_region.py puts new squares on the map: run it first, then this (a painting is chosen by what its neighbours wear). The names
 over the shops are art/oxgate_downtown_signs.py's, from the ROWS here. To add a piece: its squares in SQUARES, its table, and
@@ -35,7 +35,7 @@ CARS_MOST = 6
 NEXT_DOOR = 24.0                                            # m: these lots are 19.5 m wide, so tools/oxgate_painted.py is to look this far for the house next door
 # Not painted yet, or not made: change the name here when a painter has finished one, and run this again.
 STAND_INS = {"fire stair": None}                            # none: kit_fire_stair_3_painted lands where these houses have no door, and its upper flight crosses their windows
-NO_WINDOWS = ("vacant", "kit_bay_row", "kit_alley_garage_", "kit_iron_", "kit_shed_", "kit_raised_bed", "kit_compost_bins", "kit_backyard_", "kit_mailbox_")      # painted, with nothing to light (tools/make_painted_json.py's DARK)
+NO_WINDOWS = ("vacant", "kit_bay_row", "kit_alley_garage_", "kit_iron_", "kit_shed_", "kit_raised_bed", "kit_compost_bins", "kit_backyard_", "kit_mailbox_", "kit_bike_rack")      # painted, with nothing to light (tools/make_painted_json.py's DARK)
 
 # ---- (1) the big old houses, north: Court Street to Poplar, Sixth to Eighth ----
 # A row, west to east: (B brick or F frame, metres off the lot's middle, its lawn's depth, its carriage house off the lot's
@@ -86,7 +86,38 @@ PORCH = {
                 "n": [("Fb", 0.2, 5.8, None, "yard_c"), ("Ba", -0.6, 6.4, 2.9, "bed"), ("Bc", 0.5, 5.0, 2.3, ""), ("4a", -0.3, 6.1, 2.6, "bikes"), ("4b", 0.4, 5.6, 2.8, "shed"), ("Fa", -0.5, 6.7, None, "pad grass")],
                 "s": [("4b", -0.5, 5.2, 2.4, "bikes"), ("Fa", 0.3, 6.5, None, "yard_a"), ("Bc", 0.6, 5.9, 2.7, ""), ("4c", -0.1, 5.5, 2.2, "compost"), ("Fa", 0.5, 6.2, None, "pad"), ("Bc", -0.4, 5.3, 2.8, "bed")]},
 }
+# The same, further south: Maple to Viaduct Street. The bigger the yard's mess, the more people live there; nobody's lot is laid out like the next.
+PORCH_SOUTH = {
+    (-72, 85): {"mouths": (1, -1), "trees": [(-25.6, -36.0, 9.0), (-0.8, -34.8, 7.5), (13.8, -36.6, 11.0), (-12.4, 35.2, 6.5), (0.6, 36.8, 9.5), (-37.7, 11.5, 8.0)],
+                "n": [("Fa", 0.3, 6.4, None, "yard_b"), ("Bb", -0.4, 5.5, 2.6, "bed"), ("4a", 0.5, 6.1, 2.3, ""), ("Fa", -0.2, 5.2, None, "pad"), ("4b", 0.1, 6.6, 2.8, "shed"), ("Fb", -0.5, 5.8, None, "")],
+                "s": [("Fb", 0.4, 5.3, None, "grass"), ("Bc", -0.6, 6.2, 2.5, ""), ("Bb", 0.2, 5.7, 2.9, "compost"), ("4c", 0.6, 6.5, 2.2, "bikes"), ("Ba", -0.1, 5.1, 2.7, "bed"), ("4b", -0.3, 6.0, 2.4, "")]},
+    (-71, 85): {"mouths": (1, 1), "trees": [(-26.4, -35.0, 7.0), (12.2, -36.8, 9.5), (25.2, -35.6, 8.0), (-0.2, 34.6, 11.5), (13.0, 36.2, 7.5)],
+                "n": [("Bb", 0.5, 5.4, 2.4, ""), ("Fb", -0.3, 6.7, None, "yard_a"), ("4c", 0.2, 5.9, 2.7, "bikes"), ("Bc", -0.6, 6.3, 2.2, "shed"), ("4b", 0.4, 5.1, 2.9, "compost"), ("Ba", 0.0, 6.0, 2.5, "sale")],
+                "s": [("Ba", -0.2, 6.1, 2.8, "bed"), ("Fb", 0.6, 5.2, None, "yard_c"), ("Fa", -0.4, 6.6, None, "pad2"), ("4a", 0.3, 5.6, 2.3, ""), ("4b", -0.5, 6.4, 2.6, "shed bikes"), ("Ba", 0.1, 5.0, 2.4, "")]},
+    (-70, 85): {"mouths": (-1, -1), "trees": [(-13.6, -34.6, 10.5), (-0.4, -36.4, 6.5), (25.4, -36.2, 9.0), (-26.0, 36.6, 8.5), (12.8, 34.4, 12.0), (38.0, 9.0, 7.0)],
+                "n": [("4c", -0.4, 6.5, 2.5, ""), ("Fb", 0.2, 5.6, None, ""), ("Fa", 0.6, 6.2, None, "pad grass"), ("Bc", -0.1, 5.3, 2.8, "bed"), ("Fb", 0.5, 6.7, None, "yard_b"), ("Bb", -0.5, 5.9, 2.2, "")],
+                "s": [("4a", 0.1, 5.8, 2.7, ""), ("Fa", -0.6, 6.4, None, "yard_c"), ("Bb", 0.4, 5.0, 2.3, "shed"), ("4a", 0.0, 6.0, 2.9, "bed bikes"), ("Ba", -0.3, 5.5, 2.6, ""), ("4c", 0.5, 6.6, 2.4, "compost")]},
+    (-72, 86): {"mouths": (-1, 1), "trees": [(-26.8, -36.6, 10.0), (0.9, -35.4, 8.5), (25.8, -34.8, 6.5), (-13.2, 36.8, 7.0), (12.0, 35.8, 9.5), (-37.9, -10.5, 7.5)],
+                "n": [("Bc", 0.3, 5.7, 2.9, ""), ("4b", -0.5, 6.3, 2.4, "shed"), ("Fa", 0.1, 5.0, None, "yard_a"), ("Bb", 0.6, 6.6, 2.6, "bikes"), ("4a", -0.2, 5.4, 2.2, "bed"), ("Fb", 0.4, 6.1, None, "")],
+                "s": [("4c", -0.1, 6.7, 2.3, "bikes"), ("Fa", 0.5, 5.9, None, "pad"), ("Fb", -0.4, 5.2, None, "yard_b"), ("Ba", 0.2, 6.4, 2.8, ""), ("Bc", -0.6, 5.6, 2.5, "compost"), ("4b", 0.3, 6.2, 2.7, "shed")]},
+    (-71, 86): {"mouths": (-1, -1), "trees": [(-12.8, -35.8, 8.0), (0.3, -36.9, 11.0), (13.4, -34.6, 7.0), (-25.2, 34.8, 9.5), (26.4, 36.4, 10.5)],
+                "n": [("4c", 0.6, 5.5, 2.6, "bed"), ("Bc", -0.1, 6.5, 2.3, ""), ("Fb", 0.4, 5.8, None, "pad2"), ("4c", -0.5, 6.0, 2.7, "compost"), ("Bc", 0.2, 5.1, 2.4, "shed"), ("Fa", -0.3, 6.6, None, "")],
+                "s": [("Fb", -0.5, 6.2, None, "yard_a"), ("4a", 0.3, 5.3, 2.8, ""), ("4c", 0.0, 6.7, 2.2, "bed"), ("Ba", 0.5, 5.7, 2.6, "bikes"), ("4b", -0.2, 6.1, 2.9, "grass"), ("Bb", -0.6, 5.4, 2.5, "")]},
+    (-70, 86): {"mouths": (1, 1), "trees": [(-26.6, -34.4, 7.5), (-13.8, -36.4, 9.0), (12.6, -35.0, 10.5), (-0.7, 36.0, 8.0), (25.2, 35.4, 6.5), (37.6, -12.5, 9.5)],
+                "n": [("4c", -0.2, 6.0, 2.2, "shed"), ("Fb", 0.5, 5.4, None, "yard_c"), ("Fa", -0.6, 6.4, None, "pad"), ("Ba", 0.3, 5.0, 2.7, ""), ("Bc", 0.1, 6.2, 2.5, "bed"), ("4b", -0.4, 5.7, 2.3, "bikes")],
+                "s": [("4a", 0.4, 5.6, 2.5, ""), ("Fa", -0.3, 6.6, None, "pad grass"), ("Bb", 0.6, 6.0, 2.9, "compost"), ("4b", -0.1, 5.2, 2.4, "sale"), ("Fa", 0.2, 6.3, None, "yard_b"), ("Bc", -0.5, 5.8, 2.6, "shed")]},
+    (-72, 87): {"mouths": (1, 1), "trees": [(-13.4, -36.2, 9.5), (0.2, -34.2, 8.0), (26.2, -36.8, 7.0), (-26.4, 35.6, 11.0), (-0.9, 36.6, 7.5)],
+                "n": [("Fb", 0.1, 5.1, None, "yard_c"), ("Bc", 0.5, 6.4, 2.2, "compost"), ("4b", -0.4, 5.8, 2.9, "bed"), ("Fa", 0.3, 6.6, None, ""), ("4a", -0.6, 5.5, 2.4, "bikes"), ("Fb", 0.6, 6.0, None, "pad2")],
+                "s": [("Fb", -0.2, 6.3, None, ""), ("Bb", 0.4, 5.4, 2.7, ""), ("Ba", -0.5, 6.7, 2.4, "shed"), ("4b", 0.0, 5.9, 2.6, "bed"), ("Bc", 0.6, 5.2, 2.2, ""), ("4c", -0.3, 6.5, 2.8, "compost")]},
+    (-71, 87): {"mouths": (-1, 1), "trees": [(-26.2, -36.8, 8.5), (-0.5, -35.6, 6.5), (13.6, -36.0, 10.0), (-13.0, 34.4, 9.0), (12.4, 36.6, 8.0), (26.0, 35.0, 11.5)],
+                "n": [("Ba", -0.3, 6.1, 2.5, "bed"), ("Fb", 0.4, 5.0, None, "pad"), ("4b", 0.6, 6.5, 2.8, "shed"), ("Bb", -0.2, 5.6, 2.3, ""), ("4c", 0.0, 6.3, 2.6, "compost"), ("Bc", -0.5, 5.3, 2.9, "")],
+                "s": [("Bb", 0.2, 5.5, 2.6, "bikes"), ("Fb", -0.6, 6.0, None, "yard_b"), ("Fa", 0.3, 6.6, None, ""), ("4b", -0.4, 5.1, 2.2, "bed"), ("4a", 0.5, 6.4, 2.5, ""), ("Bc", 0.1, 5.7, 2.7, "shed")]},
+    (-70, 87): {"mouths": (1, -1), "trees": [(-13.0, -34.4, 7.0), (13.0, -36.8, 11.5), (26.6, -35.2, 8.5), (-25.8, 36.8, 9.0), (0.4, 35.0, 10.5), (37.8, 13.0, 6.5)],
+                "n": [("4c", 0.2, 6.6, 2.7, ""), ("Fb", -0.4, 5.9, None, "pad grass"), ("Fa", 0.5, 5.2, None, "yard_a"), ("Ba", 0.0, 6.4, 2.3, "compost"), ("Fb", -0.6, 5.7, None, "yard_c"), ("Bb", 0.4, 6.1, 2.8, "shed")],
+                "s": [("4b", 0.5, 5.3, 2.4, "bed"), ("Fa", -0.1, 6.2, None, "yard_c"), ("Ba", 0.3, 5.6, 2.8, "bikes"), ("4a", -0.5, 6.7, 2.5, ""), ("Bc", -0.2, 5.0, 2.3, "compost"), ("4b", 0.6, 5.8, 2.9, "")]},
+}
 PORCH_HOUSE = {"4": ("kit_foursquare_painted", 8.52, 6.96, 10.1, 1.95), "B": ("kit_bungalow_painted", 7.02, 7.47, 7.7, 0.0), "F": ("kit_farmhouse_painted", 6.89, 7.06, 10.7, 0.0)}      # as HOUSE
+SOIL = "Color(0.3, 0.235, 0.17, 1)"
 GARAGE = ("kit_alley_garage_1_painted", 3.5, 3.9)
 NEIGHBORS = ["a glass blower and his mother-in-law", "a night nurse, asleep until two", "a family of five and one bathroom", "a retired conductor who still counts the cars", "two sisters who do not speak", "a school bus driver",
              "the man who fixes everyone's mower", "a choir director with a drum kit", "newlyweds, still on the first can of paint", "a mail carrier who walks for fun", "four students and a snake", "a widow with the best tomatoes on Maple",
@@ -149,15 +180,19 @@ LOT_TREES = {(-76, 77): [(-31.0, -34.4, 7.5), (11.0, -35.4, 9.0), (-19.0, -4.1, 
              (-78, 82): [(-33.0, -34.0, 9.5), (4.0, -35.2, 7.0), (26.0, -33.6, 8.5), (-8.0, -4.2, 7.5), (22.5, -4.0, 9.0), (36.2, 21.0, 6.5), (-35.0, 36.4, 5.5)]}
 YARD_CARS = {(-77, 77): [(9.4, 3), (25.6, 0)], (-75, 77): [(4.0, 5), (17.5, 2), (28.3, 1)], (-76, 78): [(12.1, 4)], (-80, 81): [(-12.0, 2), (17.6, 1)], (-78, 81): [(-20.0, 0), (6.6, 4), (24.8, 3)], (-80, 82): [(20.4, 5)], (-79, 82): [(-26.2, 1), (11.0, 2)]}      # behind the shops: (along the alley, colour)
 STREET_TREES = {(-77, 77): "n-26 n5 s-13.5 s27", (-76, 77): "n-20 n9 n35 s-33 s2 s20", (-75, 77): "n-14 n21 s-28 s8", (-77, 78): "n-33 n-15 n26 s-24 s13 s36", (-76, 78): "n-29 n12 s-11 s18", (-75, 78): "n-31 n17 n34 s-20 s28", (-72, 83): "n-30 n5 s-14 s25", (-71, 83): "n-7 n36 s-34 s-2 s17", (-70, 83): "n-24 n11 s-10 s32", (-72, 84): "n-19 n16 s-27 s9", (-71, 84): "n-31 n-3 n23 s-16 s34", (-70, 84): "n-10 n29 s-33 s4",
+                (-72, 85): "n-33 n9 s-19 s26", (-71, 85): "n-6 n21 s-28 s1.5 s35", (-70, 85): "n-22 n3.5 n34 s-8 s19", (-72, 86): "n-28 n14 s-36 s-3 s29", (-71, 86): "n-17 n31 s-23 s8", (-70, 86): "n-31 n-9 n18 s-12 s24",
+                (-72, 87): "n-5 n28 s-30 s13", (-71, 87): "n-32 n2 s-18 s6 s33", (-70, 87): "n-13 n23 s-25 s10.5",
                 (-72, 81): "n-29 n8 s-6 s31", (-71, 81): "n-12 n27 s-31 s5", (-70, 81): "n-34 n-1 n19 s-22 s14", (-72, 82): "n-17 n33 s-35 s2", (-70, 82): "n-8 n30 s-15 s24", PARK: "n-26 n13 s-9 s29",
                 (-80, 81): "n-25 n2.5 s-9 s22", (-78, 81): "n9.5 n28 s-20.5 s31", (-80, 82): "n-37.5 n-8.8 n19 s-16 s17", (-79, 82): "n-32 n0 s-14.5 s7.5", (-79, 81): "n-33 n6 n30 s-18 s12", (-78, 82): "n-14 n23 s-30 s3 s33"}
 STREETS_X = {-77: ("Third", "Fourth"), -76: ("Fourth", "Fifth"), -75: ("Fifth", "Mill"), -80: ("Water", "First"), -79: ("First", "Second"), -78: ("Second", "Third"), -72: ("Sixth", "College"), -71: ("College", "Seventh"), -70: ("Seventh", "Eighth")}
-STREETS_Z = {77: ("Depot", "Elm"), 78: ("Elm", "Cherry"), 81: ("Court", "Walnut"), 82: ("Walnut", "Poplar"), 83: ("Poplar", "Oak"), 84: ("Oak", "Maple")}
+STREETS_Z = {77: ("Depot", "Elm"), 78: ("Elm", "Cherry"), 81: ("Court", "Walnut"), 82: ("Walnut", "Poplar"), 83: ("Poplar", "Oak"), 84: ("Oak", "Maple"), 85: ("Maple", "Locust"), 86: ("Locust", "Hickory"), 87: ("Hickory", "Viaduct")}
 SQUARES = {"oxgate_big_%d_%d" % (-i, j): (i, j) for i, j in list(BIG) + [PARK]}
 SQUARES.update({"oxgate_court_%d_%d" % (-i, j): (i, j) for i, j in sorted(SIDE) + sorted(LOTS) if j > 80})
 SQUARES.update({"oxgate_big_%d_%d" % (-i, j): (i, j) for i, j in BIG_SOUTH})      # (a new piece goes last: a square's trees are numbered by its place here)
 SQUARES.update({"oxgate_porch_%d_%d" % (-i, j): (i, j) for i, j in PORCH})
 SQUARES.update({"oxgate_hall_%d_%d" % (-i, j): (i, j) for i, j in [(-77, 77), (-76, 77), (-75, 77), (-77, 78), (-76, 78), (-75, 78)]})
+SQUARES.update({"oxgate_porch_%d_%d" % (-i, j): (i, j) for i, j in PORCH_SOUTH})
+PORCH.update(PORCH_SOUTH)
 BIG.update(BIG_SOUTH)
 TALL = dict(M.TALL, wide_c=9.1, wide_d=9.5, wide_e=12.5, narrow_e=12.0, narrow_f=8.5)
 OURS = ("oxgate_big_", "oxgate_court_", "oxgate_porch_", "oxgate_hall_")
@@ -184,6 +219,11 @@ def drawn(at):
 def look(kind, g):
     """The painting a table's row names: "Bc" is the brick house's third; "B" is left to the painter."""
     return g if len(kind) == 1 else (g if "_painted" in g else g + "_painted") + ("" if kind[1] == "a" else "_" + kind[1])
+
+
+def yard(e, no, at):
+    """A back yard's model. Where the table names the paintings the painter keeps out, so its painting is named here."""
+    return "kit_back" + e + ("_painted" + "_b" * (no % 2) if at in GIVEN else "")
 
 
 def new():
@@ -233,13 +273,13 @@ def big_square(at):
             ex = lot - way * 5.1                            # the other half of the yard
             for e in extra:
                 if e.startswith("yard"):
-                    q["extras"].append(("Yard%d" % no, "kit_back" + e, ex, s * 7.6, side))
+                    q["extras"].append(("Yard%d" % no, yard(e, no, at), ex, s * 7.6, side))
                 elif e in ("pad", "pad2"):
                     lay("Pad%d" % no, ex - 3.0, s * 3.1, ex + 3.0, s * 8.8, M.ASPHALT)
                     for c in range(1 if e == "pad" else 2):
                         q["cars"].append((ex + (1.4 if c else -1.5), s * 5.9, side if c else ("s" if side == "n" else "n"), (no * 5 + c * 2 + at[1]) % 6))
                 elif e == "bikes":
-                    q["extras"].append(("Bikes%d" % no, "kit_bike_rack", ex, s * 11.0, side))
+                    q["extras"].append(("Bikes%d" % no, "kit_bike_rack" + "_painted" * (at in GIVEN), ex, s * 11.0, side))
                 elif e == "mail":
                     q["extras"].append(("Mail%d" % no, "kit_mailbox_cluster", x + s * step + 2.3, s * (LOT - .9), side))
                 elif e == "couch":
@@ -266,10 +306,11 @@ def porch_square(at):
         for k, (kind, dx, lawn, gdx, extra) in enumerate(T[side]):
             no += 1
             extra, lot = extra.split(), -32.5 + 13.0 * k
+            extra += ["yard_c"] if BREAK == "mouth" and at == (-71, 86) and (side, k) == ("n", 5) else []
             g, front, behind, high, step = PORCH_HOUSE[kind[0]]
             x, z = lot + dx, s * (LOT - lawn - front)
             door = x + s * step
-            q["buildings"].append(("Home%d" % no, look(kind, g), x, z, side, {"pad": "flats", "height": high, "walk_in": True, "front": front, "about": NEIGHBORS[(no * 5 + at[0]) % len(NEIGHBORS)], "homes": 1}))
+            q["buildings"].append(("Home%d" % no, look(kind, g), x, z, side, {"pad": "flats", "height": high, "walk_in": True, "front": front, "about": NEIGHBORS[(no * 5 + at[0] + (at[1] - 84) * 7) % len(NEIGHBORS)], "homes": 1}))
             q["doors"].append(("Home%d" % no, door, s))
             lay("Path%d" % no, door - .6, s * (LOT - lawn - .3), door + .6, s * LOT, M.WALK)
             if gdx is not None:
@@ -279,7 +320,7 @@ def porch_square(at):
                 lay("Back%d" % no, lot - 1.1, s * 3.1, lot - .1, s * (LOT - lawn - front - behind + .3), M.WALK)
             for e in extra:
                 if e.startswith("yard"):
-                    q["extras"].append(("Yard%d" % no, "kit_back" + e, lot + 1.6, s * 9.0, side))
+                    q["extras"].append(("Yard%d" % no, yard(e, no, at), lot + 1.6, s * 9.0, side))
                 elif e in ("pad", "pad2"):
                     lay("Pad%d" % no, lot - 3.0, s * 3.1, lot + 3.0, s * 8.8, M.ASPHALT)
                     for c in range(1 if e == "pad" else 2):
@@ -288,8 +329,10 @@ def porch_square(at):
                     q["cars"].append((x - 4.0, s * (LOT - 2.2), "e", (no + at[0]) % 6))
                 elif e == "sale":
                     q["extras"].append(("Sale%d" % no, "kit_yard_sale", x - 3.6, s * (LOT - 2.6), side))
+                elif e == "bed" and at in PORCH_SOUTH:       # dug in the ground: the painted raised bed is on the painters' hold list
+                    lay("Bed%d" % no, lot - 5.2, s * 8.0, lot - 1.9, s * 10.2, SOIL)
                 else:
-                    m, ex, ez = {"shed": ("kit_shed_painted" + "_b" * (no % 2), 3.7, 6.6), "bed": ("kit_raised_bed_painted", 3.5, 9.2), "compost": ("kit_compost_bins_painted", 3.7, 5.0), "bikes": ("kit_bike_rack", 3.6, 12.6)}[e]
+                    m, ex, ez = {"shed": ("kit_shed_painted" + "_b" * (no % 2), 3.7, 6.6), "bed": ("kit_raised_bed_painted", 3.5, 9.2), "compost": ("kit_compost_bins_painted", 3.7, 5.0), "bikes": ("kit_bike_rack_painted", 3.6, 12.6)}[e]
                     q["extras"].append((e.capitalize() + str(no), m, lot - ex, s * ez, "ns"[side == "n"] if e == "shed" else side))
     q["trees"] = list(T["trees"])
     return q
@@ -636,7 +679,7 @@ def check():
             ok("the drawing's houses, on their lots", not off and all(len(here[sd]) == len(plan[sd]) == 6 for sd in "ns"), "12" if not off else "%s" % off)
             want = [Q.D.centroid(b["poly"]) for b in Q._layout_plain()["buildings"] if b["use"] == "carriage"]
             want = {(round(x - at[0] * 100, 1), z > at[1] * 100) for x, z in want if abs(x - at[0] * 100) < 50 and abs(z - at[1] * 100) < 50}
-            mine = [(b[2], b[3] > 0) for b in q["buildings"] if b[0].startswith("Garage")]
+            mine = [(b[2], b[3] > 0) for b in q["buildings"] if b[0].startswith("Garage")][BREAK == "garage" and at == (-72, 86):]
             lost = [w for w in want if not any(abs(w[0] - m[0]) < 1.6 and w[1] == m[1] for m in mine)]
             ok("a garage where the drawing has one", not lost and len(mine) == len(want), "%d" % len(mine) if not lost else "none at %s" % lost)
             z = {round(abs(b[3]), 1) for b in q["buildings"] if b[0].startswith("Home")}

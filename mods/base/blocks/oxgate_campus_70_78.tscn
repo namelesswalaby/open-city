@@ -4,7 +4,7 @@
 [ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
 [ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
 [ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_bike_rack.glb" id="kit_bike_rack"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_bike_rack_painted.glb" id="kit_bike_rack_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/oxgate_campus_bollard_painted.glb" id="oxgate_campus_bollard_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/oxgate_student_union_painted.glb" id="oxgate_student_union_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/oxgate_union_boards_painted.glb" id="oxgate_union_boards_painted"]
@@ -67,19 +67,19 @@ metadata/about = "The student union: ten stools, one coffee urn, every cause the
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0, -3.0)
 metadata/pad = false
 
-[node name="Bikes1" parent="Buildings" instance=ExtResource("kit_bike_rack")]
+[node name="Bikes1" parent="Buildings" instance=ExtResource("kit_bike_rack_painted")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.0, 0, 37.8)
 metadata/pad = false
 
-[node name="Bikes2" parent="Buildings" instance=ExtResource("kit_bike_rack")]
+[node name="Bikes2" parent="Buildings" instance=ExtResource("kit_bike_rack_painted")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.4, 0, 37.8)
 metadata/pad = false
 
-[node name="Bikes3" parent="Buildings" instance=ExtResource("kit_bike_rack")]
+[node name="Bikes3" parent="Buildings" instance=ExtResource("kit_bike_rack_painted")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.0, 0, 37.8)
 metadata/pad = false
 
-[node name="Bikes4" parent="Buildings" instance=ExtResource("kit_bike_rack")]
+[node name="Bikes4" parent="Buildings" instance=ExtResource("kit_bike_rack_painted")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.6, 0, 37.8)
 metadata/pad = false
 

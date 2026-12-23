@@ -45,7 +45,8 @@ TALLER = {"kit_mobile_home_painted_c"}                      # drawn more than SP
 # roof, before the upstairs door: 1.2 m of roof is left (0.7 on _b), and upper floors are set aside for now (walaby, 2026-12-22, through Dave).
 GROUND_DOORS = {"kit_victorian_brick": 2.0}
 # No far version, and none wanted: flat paint on the ground, 60 triangles or fewer in 1 surface, so there is nothing cheaper to swap to.
-FLAT = {"kit_iron_fence_5_painted", "kit_iron_gate_painted", "kit_bay_rows_painted", "kit_bay_row_single_12_painted", "kit_bay_rows_6_painted"}
+# (The bike rack is 148 triangles in 1 surface since Windows 706 squared its legs: still one draw, too small for a far version to save one.)
+FLAT = {"kit_bike_rack_painted", "kit_iron_fence_5_painted", "kit_iron_gate_painted", "kit_bay_rows_painted", "kit_bay_row_single_12_painted", "kit_bay_rows_6_painted"}
 KEEP_ROLES = {"door_leaf"}                                  # parts the game looks for by name (Gully's hides its cafe's door leaves and hangs its own)
 # One building that stays as it is though its kind has paintings.
 PLAIN = {("oxgate_strip_3e", "Buildings/OutFastFood"): "Gully's cafe has its own finish, laid on the old model's parts (mods/base/scripts/gullys_finish.gd)"}
