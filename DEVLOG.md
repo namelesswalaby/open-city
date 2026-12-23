@@ -82395,6 +82395,27 @@ In the checks, and whether each is stricter or looser:
 
 **Backlog**: `fields_within` still fails on the one square left of the field at (-68, 78); the next entry.
 
+## Windows WNUM (2026-12-23 09:20): the square Oxgate leaves for a kick-field, (-66, 78), is grass, not one square of wheat walled in by the town
+
+*Written by Claude, on the PC.*
+
+**Version.** Not raised here: it changes the map, so it takes the next build number when it lands, after walaby has seen the pictures.
+
+**What changed.** `tools/make_region.py`: the first of the three long-field layouts round Oxgate (item 556) loses its strip `[12, 12, 4, 2]`, and `region.json` was written again from it. That layout is laid on one section only, the one at (-80, 76), turned by 2, where the strip is the squares -68 to -65 on rows 78 and 79. Oxgate has built over all of them but (-66, 78): Oxgate University's row (Windows 706) took -70 to -67 on row 78, Main Street's first block row 79, the strip -65. `tools/make_oxgate_edge.py` leaves (-66, 78) "grass (the drawing's kick-field ...)", but the land rule made it the strip's last square of crop, the straw colour `#b59e68`, with the town on all four sides. `check_scatter.py`'s `fields_within` verdict caught it: `('field', -68, 78) is one square`. With the strip gone the square is rough, the country's own ground colour.
+
+**The map.** One square changes, (-66, 78): field (plot `["field", -68, 78]`, `#b59e68`) to rough. Compared square by square over all 40,484 open squares with `check_scatter.py`'s `land()`: that one differs, the rest are the same; hedged lines 20,996 of 80,245 before and after. In `region.json` only `fields_within`'s first layout changed (in `"country"` and in `"region_rules"`); `city.json` is untouched. Rerunning `make_region.py` before the change wrote the file back byte for byte. The layout is now 112 large, 88 medium and 56 rough in 256, still inside the 80 to 96 the medium fields were drawn to; over the box the mix goes from 51.2 / 29.7 / 19.1 to 51.2 / 29.6 / 19.2.
+
+**Verified** (Python only, no game started).
+- `python tools/check_scatter.py`: before (with the check of the last entry), `FAIL ... 37 fields over 771 open squares ...; WRONG: ('field', -68, 78) is one square`; after, `ok ... 36 fields over 771 open squares: large 51.2%, medium 29.6%, rough 19.2%`, `region.json: 40484 open squares, 27 checks, 0 failed`, `SCATTER: PASS`.
+- Made fault: a copy of the new map with 15 more squares listed as built round (-80, 84), leaving one square of that field: `WRONG: ('field', -80, 84) is one square`, `SCATTER: FAIL`. `--break=weave` and `--break=fields` still fail it.
+- The other map checks that read `region.json`, before and after, the same verdicts line for line: `check_ways.py` `WAYS: FAIL` (the same five FAIL lines as on `origin/main`, none near Oxgate), `check_earth.py` `CHECK_EARTH: FAIL` (the same three: branches_e1, branches_lake_ramp, north_arrivals), `plan_oxgate_town.py` `PLAN_TOWN: PASS`, `check_section.py country_south_west --quick` `PASS (4 owed: K1, S2, D2, A1)`.
+
+**Not verified.** How it looks: pictures of (-66, 78) from the air and on foot are owed, and per the rule a map change does not go to main before walaby has seen them. `tools/land.gd` (`land`, its `table` and `fields` verdicts) and the load check: they need the game, which was not started. Trees by rule may stand on rough as they could on the field (the tree entry with seed 13 takes both); not counted.
+
+**Falls short.** The drawing's kick-field is a mown pitch with a worn diagonal path; rough ground is only the right colour family. The path is still not drawn (paint cannot draw a diagonal).
+
+**Backlog**: pictures of (-66, 78) for walaby; `tools/land.gd`'s `fields` verdict to be taught the laid size as `check_scatter.py` now is (previous entry).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 03:07 when written, to the new manager chat. **The stop of 01:19 is lifted**: "listen im falling asleep again, id like you to finish the design document adn get everyone back to work if possible" (03:02). **Rule wording, two modes**: "I do not object" to "Sandbox mode is a toybox. No bull mode is as full a simulation as the game can provide." (his words of 2026-12-22 22:27: "sandbox is a sandbox mode and no bull is full simulation mechanics as the game can provide"). **The radio**: "radio stations are grouped by genre/style/mood"; "claude radio shouldnt even be on there anymore, it was supposed to be removed in favor for the remix tracks." **The sheriff**: "after the locals and before the state police". **Haddad's**: asked about "Main Street starting with Haddad's" in the order of 2026-12-22 19:39, "i dont know wht that is": Haddad's Lunch Counter is a shop an agent named, so it is not his decision and leaves the order.

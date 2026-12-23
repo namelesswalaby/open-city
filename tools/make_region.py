@@ -1041,8 +1041,12 @@ OXGATE_CROPS = [{"squares": OXGATE_COUNTRY, "colors": [c for c, n in OXGATE_CROP
 # "layouts" by hash, turned or mirrored by hash (core/square.gd, land_at). A layout is its fields, [x, y, w, h] in
 # squares across the section; a square in none is rough ground. Each is by area 112 to 128 in 256 in fields of 4 by 8
 # and larger, 80 to 96 in 4 by 4 and 2 by 4, 48 rough; in each 8 by 8 quarter the 2 by 4 fields lie the same way.
+# The first layout has lost its strip [12, 12, 4, 2] and is 56 rough (Windows WNUM): it is laid only on the section at
+# (-80, 76), turned by 2, where that strip is (-68..-65, 78..79), and Oxgate built over all of it but (-66, 78), which
+# tools/make_oxgate_edge.py leaves grass for the drawing's kick-field. Kept, it was one square of crop walled in by the
+# town on four sides (tools/check_scatter.py: "is one square"). Rough is the country's own grass colour.
 OXGATE_FIELDS = [{"squares": OXGATE_COUNTRY, "every": 16, "layouts": [
-    [[0, 0, 12, 4], [12, 0, 4, 8], [4, 4, 8, 4], [0, 4, 4, 4], [12, 8, 4, 2], [12, 10, 4, 2], [12, 12, 4, 2], [12, 14, 4, 2],
+    [[0, 0, 12, 4], [12, 0, 4, 8], [4, 4, 8, 4], [0, 4, 4, 4], [12, 8, 4, 2], [12, 10, 4, 2], [12, 14, 4, 2],
      [8, 8, 4, 4], [8, 12, 4, 4], [0, 8, 4, 4]],
     [[0, 0, 8, 8], [0, 8, 8, 4], [8, 0, 4, 4], [12, 0, 4, 4], [8, 4, 2, 4], [10, 4, 2, 4], [12, 4, 2, 4], [14, 4, 2, 4],
      [12, 8, 4, 8], [8, 8, 4, 4]],
