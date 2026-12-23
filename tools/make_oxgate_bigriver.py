@@ -107,8 +107,15 @@ def upstream():
     return ARM[::-1] + RIVER_BEFORE_SPLIT[::-1]
 
 
-# W3's places (the river before the split) are given with it; until W3 is dug they are not used.
-RIVER_BEFORE_SPLIT = []
+# W3's places (the river before the split), the way the water flows: FLOWS (the map's west edge to x -9411) and on to the split,
+# the plan's own (docs/cards/data/oxgate_ring.json, "the river, before the split", its 28 places less the last, which is ARM's
+# first: a place given twice makes a curve piece of no length). They are read whatever BUILT is, but nothing is cut from them until
+# BUILT is 3: centre() stops at the end of the piece asked for. Past the map's edge (x -10050) the water must run on, as the lake
+# does (PAST_EDGE in tools/make_oxgate_water.py): W3's own job, not written here.
+RIVER_BEFORE_SPLIT = list(FLOWS) + [
+    (-9362.5, 5542.1, 154.0), (-9314.2, 5529.0, 152.0), (-9266.0, 5515.9, 150.5), (-9217.2, 5504.8, 150.0), (-9168.2, 5494.9, 150.9),
+    (-9118.9, 5486.8, 152.5), (-9069.0, 5483.0, 154.0), (-9019.1, 5483.7, 155.3), (-8969.3, 5488.3, 156.7), (-8920.4, 5498.6, 157.8),
+    (-8873.4, 5515.6, 158.8), (-8828.8, 5538.1, 159.5), (-8787.5, 5566.1, 160.0)]
 
 
 def centre(upto):
