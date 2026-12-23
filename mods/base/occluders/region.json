@@ -1,0 +1,8 @@
+{
+	"_about": "Which squares' tall plain buildings hide what stands behind them (core/occluders.gd; card H02). One square to begin with: the towers on the Circle's north-west side, four buildings of 34 to 62 m, the most of any square that touches the Circle's four. The numbers are (E) until the PC has measured them.",
+	"map": "base:region",
+	"walls_high": 12,
+	"walls_wide": 10,
+	"inset": 0.5,
+	"squares": [[-3, -6]]
+}

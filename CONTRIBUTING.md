@@ -130,6 +130,7 @@ folder documents the file format in the comment at its top:
 | `radio/` | a radio station: a folder of audio and a `station.json` | `core/radio.gd` |
 | `car_sounds/` | an engine's voice | `core/car_sound.gd` |
 | `districts/` | a district of the city (a town is one too): when it was built, and the look each kind of way wears in it. The map's `"districts"` says which squares are in which; `mods/base/districts/README.md` has the form | `core/districts.gd` |
+| `occluders/` | which squares' tall buildings hide what stands behind them (so it is not drawn), and how tall a building must be: one file a map | `core/occluders.gd` |
 | `facades/`, `street/` | wall styles for buildings; street furniture | `core/building_detail.gd`, `core/city.gd` |
 | `hud/` | settings for things drawn on the screen. `health.json`'s `show_health_bar` (off in the base game: health comes back by itself) puts the health bar back; `hurt.json`'s `low_*` numbers are the red edges, the colour taken out and the heartbeat that say how hurt you are instead | `core/flight_view.gd` and the other `*_view.gd`; the health bar in `core/combat.gd`, the hurt view in `core/hurt_view.gd` |
 | `crimes/`, `police/`, `drivers/` | what counts as a crime, how the police answer, how traffic drives | `core/main.gd` |

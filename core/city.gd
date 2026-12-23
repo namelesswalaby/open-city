@@ -96,6 +96,7 @@ const BlockMerge := preload("res://core/block_merge.gd")
 const BakeAhead := preload("res://core/bake_ahead.gd")
 const Middle := preload("res://core/middle.gd")
 const SquareFade := preload("res://core/square_fade.gd")
+const Occluders := preload("res://core/occluders.gd")
 
 const SHELL_KEEP := 50.0         # a built block is kept this much further out than it would be built, so that turning round on the edge builds nothing twice
 const LIVE_WITHIN := 110.0       # a block this close to a player is brought to life
@@ -346,6 +347,7 @@ func setup(m: Node, map_def: Dictionary) -> void:
 	if not Net.shared_changed.is_connected(_on_shared):
 		Net.shared_changed.connect(_on_shared)
 	_on_shared("signals", Net.shared.get("signals", 0))
+	add_child(Occluders.new())             # (card H02: a tall building hides what stands behind it; before the first square is shown)
 	refresh(true)
 	if bake:                               # the kept city baked on the title screen and when idle (core/bake_ahead.gd)
 		bake_ahead = BakeAhead.new()
