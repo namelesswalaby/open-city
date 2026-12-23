@@ -32,7 +32,10 @@ extends Node
 ## exit 1); headless, LOOKS: FAULT UNSEEN, exit 1; a route with no such point, or nothing there, stops.
 ## A shot may carry "crop": [x, y, w, h], pixels of 1280x720: it is compared there only (a crossing's crop).
 ## --looks-break=empty (the route's steps left out: an empty route must stop, not be DONE) and --looks-break=wide
-## (each drive judged against an end 3 m to the side of its own: the drive must stop).
+## (each drive judged against an end 3 m to the side of its own: the drive must stop). --looks-break=nowhere (a walk with
+## no places at the end of the route) and --looks-break=still (one that is over where they stand): each must stop.
+## "sink" and "curb" each need "sink_shot" or "curb_shot" in the route: the name of the shot whose crop shows the point.
+## That shot must be the one FLAGGED: another flagged for something else is no proof.
 ## --looks-selftest: the comparison alone, on made pictures, no game (LOOKS_SELFTEST: PASS or FAIL);
 ## --looks-selftest-break makes it blind to small changes, and it must FAIL.
 
@@ -44,6 +47,7 @@ const SIZE := Vector2i(1280, 720)
 const STUCK_S := 5.0
 const SIDE_MOST := 1.5         # a drive is not done if it ends further than this to the side of its last place (Codex, row 780: 10 m passed)
 const END_MOST := 3.0          # ... nor further than this from it at all
+const STEP_LEAST := 0.5        # metres: a walk that covers less went nowhere
 const AHEAD := 4.5
 
 var main: Node
@@ -95,6 +99,13 @@ func run() -> void:
 		return _stopped(-1, "no route tools/looks_routes/%s.json" % route_name)
 	route = read
 	var steps: Array = route.get("steps", []) if route.get("steps") is Array and fault != "empty" else []
+	if fault == "nowhere":
+		steps = steps + [{"walk": []}]
+	elif fault == "still":
+		steps = steps + [{"walk": [[0.0, 0.0]], "last": 1.0e9}]
+	var nothing := without_places(steps)
+	if nothing > 0:                             # (item 813, Codex 2026-12-23: a walk with no places was done at once)
+		return _stopped(nothing, "a walk or a drive with no places to go to")
 	var moves := 0
 	var n_shots := 0
 	for s in steps:
@@ -174,7 +185,7 @@ func _stopped(step: int, why: String) -> void:
 ## The made faults, for showing that the robot sees what it was made to see. "" or why the fault cannot be made
 ## (a route with no point for it, or nothing there to break: each must hit something, Codex row 780).
 func _faults() -> String:
-	if fault != "" and not fault in ["door", "sink", "curb", "empty", "wide"]:
+	if fault != "" and not fault in ["door", "sink", "curb", "empty", "wide", "nowhere", "still"]:
 		return "no made fault called %s" % fault
 	if fault == "door":
 		var wall := StaticBody3D.new()
@@ -190,6 +201,8 @@ func _faults() -> String:
 	elif fault == "sink" or fault == "curb":
 		if not (route.get(fault) is Array and (route[fault] as Array).size() == 2):
 			return "the route has no \"%s\" point for the made fault" % fault
+		if not shot_with_crop(route, str(route.get(fault + "_shot", ""))):
+			return "the route names no shot with a crop as its \"%s_shot\"" % fault
 		var p := _v2(route[fault])
 		var r := 4.0 if fault == "sink" else 1.5
 		var n := 0
@@ -211,6 +224,9 @@ func _faults() -> String:
 ## Walks to each place by the walk key, facing it. "" or where they were stopped.
 func _walk(places: Array, last: float) -> String:
 	var why := ""
+	var from := _flat(me.global_position)
+	var went := 0.0
+	var was := from
 	Input.action_press("move_fwd")
 	for i in places.size():
 		var goal := _v2(places[i])
@@ -219,6 +235,8 @@ func _walk(places: Array, last: float) -> String:
 			var d := goal - _flat(me.global_position)
 			me.rotation.y = atan2(-d.x, -d.y)
 			await get_tree().physics_frame
+			went += _flat(me.global_position).distance_to(was)
+			was = _flat(me.global_position)
 			left -= get_physics_process_delta_time()
 			if left < 0.0:
 				why = "on foot, stopped at (%.1f, %.1f) on the way to (%.1f, %.1f)" % [me.global_position.x, me.global_position.z, goal.x, goal.y]
@@ -226,6 +244,8 @@ func _walk(places: Array, last: float) -> String:
 		if why != "":
 			break
 	Input.action_release("move_fwd")
+	if why == "" and went < STEP_LEAST:        # (over before it began: nothing was walked)
+		why = "on foot, no way made: %.2f m from (%.1f, %.1f)" % [went, from.x, from.y]
 	return why
 
 
@@ -409,12 +429,26 @@ func _judge(done: int, total: int) -> void:
 	if fault in ["sink", "curb"]:            # a made fault the pictures must see: the run fails unless a shot is FLAGGED
 		if not pictures:
 			missed = "LOOKS: FAULT UNSEEN, %s: headless, no pictures to see it in" % fault
-		elif flagged.is_empty():
-			missed = "LOOKS: FAULT MISSED, %s: no shot flagged" % fault
+		elif not flagged.has(str(route.get(fault + "_shot", ""))):
+			missed = "LOOKS: FAULT MISSED, %s: its own shot %s is not flagged (flagged: %s)" % [fault, route.get(fault + "_shot", ""), ", ".join(flagged)]
 	if missed != "":
 		print(missed)
 	await _wait(0.3)
 	get_tree().quit(0 if missed == "" else 1)
+
+
+## The first walk or drive with no places to go to, counted from 1; 0 when there is none.
+static func without_places(steps: Array) -> int:
+	for i in steps.size():
+		for k in ["walk", "drive"]:
+			if steps[i] is Dictionary and steps[i].has(k) and not (steps[i][k] is Array and not (steps[i][k] as Array).is_empty()):
+				return i + 1
+	return 0
+
+
+## Has the route a shot of this name that carries a crop?
+static func shot_with_crop(r: Dictionary, name: String) -> bool:
+	return name != "" and (r.get("steps", []) as Array).any(func(s): return s is Dictionary and str(s.get("shot", "")) == name and crop_of(s).has_area())
 
 
 ## A shot's fixed crop [x, y, w, h] in pixels of SIZE, or none (the whole picture). A crop is laid over the one
@@ -499,5 +533,13 @@ func selftest() -> void:
 		if not ok:
 			fails += 1
 		print("LOOKS_SELFTEST %s: %s share=%.4f bar=%.4f, %s" % ["ok" if ok else "FAIL", c[0], r["share"], bar, "flagged" if flag else "not flagged"])
+	# (item 813, Codex 2026-12-23: a step that goes nowhere, and a made fault with no crop of its own to be seen in)
+	var cropped := {"steps": [{"shot": "a", "crop": [480, 440, 320, 180]}, {"shot": "b"}]}
+	for c in [["a walk with no places is found", without_places([{"shot": "a"}, {"walk": []}]) == 2], ["a drive with no places is found", without_places([{"drive": []}]) == 1],
+			["a walk with a place is let by", without_places([{"walk": [[1, 2]]}]) == 0], ["a shot with a crop will do for a made fault", shot_with_crop(cropped, "a")],
+			["a shot without one will not", not shot_with_crop(cropped, "b")], ["nor a name the route has not", not shot_with_crop(cropped, "c")]]:
+		if not c[1]:
+			fails += 1
+		print("LOOKS_SELFTEST %s: %s" % ["ok" if c[1] else "FAIL", c[0]])
 	print("LOOKS_SELFTEST: %s" % ("PASS" if fails == 0 else "FAIL (%d)" % fails))
 	get_tree().quit(0 if fails == 0 else 1)

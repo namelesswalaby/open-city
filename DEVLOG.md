@@ -83387,6 +83387,26 @@ The address and port boxes let the d-pad out already, also while being typed in.
 
 **Backlog.** The east side is next from the back, with the plan's three commits.
 
+## Iteration 955 (2026-12-23 15:53): The looks robot stops when a walk goes nowhere, and wants a made fault seen in its own shot (item 813)
+
+*Written by Claudia, on the Mac.*
+
+**What was asked.** Item 813, found by Codex on 2026-12-23: the robot that plays a place and takes its pictures calls a walk done though it went nowhere, and calls a made fault found when some other shot is flagged.
+
+**What was wrong.** A walk with no places in it was over at once and counted. The old robot, given Gully's route with an empty walk added, said ROUTE DONE. With a kerb or crossing made wrong, any flagged shot would do as proof.
+
+**What changed** (`tools/looks_robot.gd`)
+- A route with a walk or a drive that has no places stops, with the step's number.
+- A walk that covers less than half a metre (E) stops: "no way made".
+- The faults `sink` and `curb` need the route to name the shot whose crop shows the spot (`sink_shot`, `curb_shot`), and that shot must be the one flagged.
+- Two more made faults: `--looks-break=nowhere` and `--looks-break=still`.
+
+**Verified.** Headless: Gully's route is done, 16 of 16 steps, 8 shots. `nowhere` stops at step 17, "no places to go to"; `still` stops at step 17, "0.00 m". The self-test passes with six new cases. The load check: `LOAD fixed=311 roaming=77`, exit 0, no errors.
+
+**The checks changed.** `looks_route` and `looks_compare` are stricter, and the sweep breaks the route both new ways.
+
+**Not verified.** No pictures were taken: the rule about the flagged crop is shown by the self-test's cases and by reading, not by a run in a window. No route in the repository has a `sink` or `curb` point yet; Gully's is the only route.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
