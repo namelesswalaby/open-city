@@ -303,6 +303,16 @@ func cut(part_name: String, names: Array, part: Node3D, keep: bool) -> Skeleton3
 		_raw_end(out, part_name + "_end", JOINT_OF[part_name], _piece_end(part_name))
 	return out
 
+## The body as drawn, for a round to meet: [[part, the world -> its bone's space, box, its skin's triangles], ...].
+func solids() -> Array:
+	var skin: Dictionary = Geometry.bone_solids(design)
+	var out: Array = []
+	for i in BONE_COUNT:
+		if not gone.has(i):
+			var bone: String = Geometry.BONES[i]
+			out.append([PART_OF[bone], (global_transform * get_bone_pose(i)).affine_inverse(), design.bounds[bone], skin.get(bone)])
+	return out
+
 const RAW := 0.72                 # how much of a limb's width its raw end is (the skin closes in at a joint)
 const RAW_DEEP := 0.03
 static var _raw_mesh: CylinderMesh

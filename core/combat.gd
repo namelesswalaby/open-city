@@ -532,7 +532,8 @@ func hit_body(body: Node, fig: Node, wear: Dictionary, amount: float, info: Dict
 				cut.append(part_name)
 		_wound(body, "", "pulped", info["pulp"], weapon_id)
 		return {"part": "", "amount": amount, "severed": "", "opened": "", "fatal": true, "falls": true, "bleed": 0.0, "cut": cut}
-	var r: Dictionary = fig.hit(info["at"], amount, wear, can_sever, {"blow": info.get("blow"), "opens": bool(info.get("opens", false))})
+	var r: Dictionary = fig.hit(info["at"], amount, wear, can_sever, {"blow": info.get("blow"), "opens": bool(info.get("opens", false)),
+		"way": info["dir"] if info.get("dir") is Vector3 and not bool(info.get("blast", false)) else null})      # (a round takes the first part on its line; a burst the one it is nearest)
 	r["cut"] = [r["severed"]] if r["severed"] != "" else []
 	if r["opened"] != "":
 		fig.open_part(r["opened"])
@@ -1311,7 +1312,7 @@ func shoot(weapon_id: String, from: Vector3, aim: Vector3, by: int = 0, exclude:
 				for part_name in fig.parts:
 					depth += fig.path_through(str(part_name), back, d)
 				through = left > 0.0 and depth < left
-				details["wound"] = {"part": fig.part_at(hit.position), "in": hit.position, "out": hit.position + d * depth, "through": through, "depth": depth}
+				details["wound"] = {"part": fig.part_struck(hit.position, d), "in": hit.position, "out": hit.position + d * depth, "through": through, "depth": depth}
 				if through:
 					left -= depth
 			if burning:

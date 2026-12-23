@@ -681,14 +681,11 @@ var loose: Array = []            # every loose piece this body shed on this mach
 func part_at(at: Vector3) -> String:
 	var found: Array = []         # [distance, volume, name]
 	var best_d := INF
-	for part_name in parts:
-		var mi := parts[part_name] as MeshInstance3D
-		if mi == null or mi.mesh == null:
-			continue
-		var p: Vector3 = mi.global_transform.affine_inverse() * at
-		var box: AABB = mi.mesh.get_aabb()
+	for s in _solids():
+		var p: Vector3 = (s[1] as Transform3D) * at
+		var box: AABB = s[2]
 		var d := p.distance_to(p.clamp(box.position, box.end))
-		found.append([d, box.get_volume(), part_name])
+		found.append([d, box.get_volume(), s[0]])
 		best_d = minf(best_d, d)
 	var best := ""
 	var best_v := INF
@@ -699,6 +696,68 @@ func part_at(at: Vector3) -> String:
 	return best
 
 
+## What there is of this body to hit: [[part, the world -> its own space, box, triangles or null], ...], the body as it
+## is drawn where it is (core/human_rig.gd: another walk than the old model's under it), else the model's parts.
+func _solids() -> Array:
+	if human != null and not human.pose_only and not hit_old:
+		if _unseen > 0.0 and is_inside_tree():       # (not posed while nobody looked, _out_of_view: a shot looks)
+			human.draw(self, _unseen)
+			_unseen = 0.0
+		return human.solids()
+	var out: Array = []
+	for part_name in parts:
+		var mi := parts[part_name] as MeshInstance3D
+		if mi != null and mi.mesh != null:
+			out.append([part_name, mi.global_transform.affine_inverse(), mi.mesh.get_aabb(), null])
+	return out
+
+static var hit_old := OS.get_cmdline_user_args().has("--limbhit-break=old")        # made fault: the old model under the drawn body is what is hit
+
+
+## The part a round meets first, going `way` and landing on this body at `at` (where it met the body's one
+## solid shape, which is wider than the body here and narrower there). A round that goes between
+## the parts is given to the one it passes nearest. "" if none are left.
+const BEFORE := 1.2               # metres back along the round's line: an arm held out, or flung out lying, is that far in front of that shape
+const BEYOND := 1.6
+func part_struck(at: Vector3, way: Vector3) -> String:
+	if way.length() < 0.0001:
+		return part_at(at)
+	var line := way.normalized()
+	var from := at - line * BEFORE
+	var solids := _solids()
+	var best := INF
+	var out := ""
+	for s in solids:
+		var t := _meets(s, from, from + line * (BEFORE + BEYOND))
+		if t < best:
+			best = t
+			out = s[0]
+	if out != "":
+		return out
+	best = INF
+	for s in solids:
+		var a: Vector3 = (s[1] as Transform3D) * from
+		var b: Vector3 = (s[1] as Transform3D) * (from + line * (BEFORE + BEYOND))
+		var box: AABB = s[2]
+		for i in 25:
+			var p := a.lerp(b, i / 24.0)
+			var d := p.distance_to(p.clamp(box.position, box.end))
+			if d < best:
+				best = d
+				out = s[0]
+	return out
+
+
+## How far from `from` a line to `to` first meets one of _solids(): its skin, or its box if it has none. INF if it misses.
+func _meets(s: Array, from: Vector3, to: Vector3) -> float:
+	var a: Vector3 = (s[1] as Transform3D) * from
+	var b: Vector3 = (s[1] as Transform3D) * to
+	if not (s[2] as AABB).grow(0.02).intersects_segment(a, b):
+		return INF
+	var met = s[3].intersect_segment(a, b).get("position") if s[3] != null else (a if (s[2] as AABB).has_point(a) else (s[2] as AABB).intersects_segment(a, b))
+	return a.distance_to(met) / maxf(a.distance_to(b), 0.000001) if met is Vector3 else INF
+
+
 ## Works out what a hit at a point does, without changing anything you can see.
 ## `wear` is the caller's record of damage per part (the figure adds to it).
 ## Returns {"part", "amount" (scaled for the whole body), "severed" (a part name or ""),
@@ -707,11 +766,16 @@ func part_at(at: Vector3) -> String:
 ##     "blow": {}      this one shot's harm so far, per part (the same dictionary for every
 ##                     pellet of one blast): what opens a part is one blow, not wear
 ##     "opens": true   a part with "opens" in the figure file can be opened by this blow
+##     "way": Vector3  the way a round or a hand's blow was going: it hurts the first part on its line
+##     "part": "..."   the part it met is known already
 ## A part's entry in the figure file:
 ##     "torso": { "opens": { "at": 55, "bleed": 12, "fatal": true } }
 ##              one blow of this much harm to it (from a weapon that opens) lays it open
 func hit(at: Vector3, amount: float, wear: Dictionary, can_sever: bool = true, how: Dictionary = {}) -> Dictionary:
-	return hit_part(part_at(at), amount, wear, can_sever, how)
+	var part := str(how.get("part", ""))
+	if not parts.has(part):
+		part = part_struck(at, how["way"]) if how.get("way") is Vector3 else part_at(at)
+	return hit_part(part, amount, wear, can_sever, how)
 
 
 ## The same, for a hit on a part you name.

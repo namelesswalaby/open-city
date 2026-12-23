@@ -466,6 +466,24 @@ static func limb_meshes(item: Dictionary) -> Dictionary:
 	item.limbs = out
 	return out
 
+## Each bone's own skin as the engine tests a line against it: bone -> TriangleMesh. Made the first time
+## anybody of this design is hit, and kept with the design.
+static func bone_solids(item: Dictionary) -> Dictionary:
+	if item.has("solids"):
+		return item.solids
+	var points: PackedVector3Array = item.near.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	var out := {}
+	for bone in item.spans:
+		var span: Array = item.spans[bone]
+		var faces := PackedVector3Array()
+		for i in range(0, span.size(), 2):
+			faces.append_array(points.slice(span[i], span[i + 1]))
+		var solid := TriangleMesh.new()
+		if solid.create_from_faces(faces):
+			out[bone] = solid
+	item.solids = out
+	return out
+
 func finish() -> ArrayMesh:
 	var array := []
 	array.resize(Mesh.ARRAY_MAX)
