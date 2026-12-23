@@ -82458,6 +82458,49 @@ In the checks, and whether each is stricter or looser:
 
 **Backlog**: TWOCOPY's five lines stay red and want their own items; Iteration 281's backlog entry for the car sounds is done.
 
+## Windows WNUM (2026-12-23 10:28): Oxgate's second college, all 28 squares, ready on `ready/oxgate-college` (not landed)
+
+*Written by Claude, on the PC.*
+
+**Why.** walaby wants the whole town of Oxgate finished, in his order: the ground and the water first, then the town, then the roads. The water is still being dug on its own branch. This entry gets one piece of the town ready to land straight after it: the second college at the mile road, from `origin/oxgate/college-ground` (1abafa567). It is on a branch, **not on main**.
+
+**What came in.** All 28 squares (-33 to -26, 76 to 79): the front (the main hall, its lawn and oaks, the visitors' lot, the front walk, Main Street East and Workshop Road), the middle and the library, the halls, the workshops with their yard and truck loop, the college shops and their lot across the mile road, and the zebra crossing over Main Street East where the students' path meets it. Seven buildings, 368 parking bays and 28 parked cars. It is the source branch's own twelve commits (dd9b13648 to 1abafa567), picked onto today's main. They bring the generator `tools/make_oxgate_college.py` and its game check `tools/oxgate_college.gd`, plus `mods/base/ways/laid_ground.gd`, three new models, the windows lists and two street things. They also needed the drawing's script that the generator reads, `art/map/plan_oxgate_campus.py`, with `oxgate_campus_near.json` and `oxgate_campus.png` (31bfe368e), which main did not have. The college's seven building models were already on main and match the source branch.
+
+**A line in the Mac's lane.** `core/blocks/night_glass.gd` gets one line (102a4fae3): it skips a surface whose material is named `inside`, so the college's rooms, which are painted on a picture of their own, do not light up with its windows. Main's newer `paint_windows` (item 822) has its own `_is_inside` test, which goes by node name. The line goes **after** that test, not before it as the source commit's note said. Only the college's seven models and `kit_alley_carts` have an `inside` material, and none of them is caught by `_is_inside`, so both places give the same result today. Putting it after leaves item 822's lit rooms untouched for any model that comes later.
+
+**Conflicts, and how each was settled.**
+- `tools/make_region.py`: kept main's newer code (downtown, county and the university's campus, and the river behind `IN_THE_MAP`) and added the college to the squares, cells, ways, earthworks and edge district. Workshop Road's join runs before main's `if river:` bridge.
+- `tools/map_sections.json`: kept main's `carry_ways` (with `oxgate_main_15n`) and added the college's 12 blocks.
+- `tools/sweep.json`: kept main's lines and took only the two `oxgate_college*` lines from the branch, unchanged.
+- `mods/base/painted.json`: not merged by hand. It is main's file, remade by `python tools/make_painted_json.py`, which added exactly the 14 college lists and changed nothing else.
+- `mods/base/maps/region.json` and the college's blocks: not merged by hand. They were remade by `tools/make_region.py` and then `tools/make_oxgate_college.py`. A second run of both is byte for byte the same. Against main, region.json gains only the college: 28 cells, 1 earthwork, the way `main_street_east`, one place on `col_-2_2` where Workshop Road comes out, and the edge district on its squares. One block, `oxgate_college_a4` (the shops), came out slightly different from the branch's copy on today's land.
+- **One fix of my own** (c35ac2c7c): the college's levelled ground now names `row_5_1` (Main) among its own ways. The shops' pad stands 17 m from Main's middle line, so `check_earth.py` E2 failed (60 m wanted). It failed on the source branch too. E2 allows a works' own ways across it, and the shops face Main. Drop this commit if that reading is wrong.
+
+**Verified** (Python only: no Godot or Blender was started). Main's baseline was taken first, on bae2bc02a.
+- `make_oxgate_college.py`: OXGATE_COLLEGE_BLOCKS: PASS, 28 squares, 7 buildings, 368 bays, 28 cars, piece 5 of 5. Its five made faults each FAIL and write nothing: `--break=road` (5 things in the road's room), `air` (35 path ends in the air), `mouth` (a marker post in the coal road), `dark` (14 models with no windows), `zebra` (Main's crossing not striped).
+- `check_ways.py`: 56 checks, 1 failed, the same line as main (the family house's corners [4, -6] and [4, -5], item 316). Main has 157 ways and 5,619 places; this branch has 158 and 5,696.
+- `check_earth.py`: the FAIL lines are the same as main's (branches_e1, branches_lake_ramp, north_arrivals). The college's works passes E1 to E5 and is dry. Without the fix above, E2 failed. That is the made fault for this line.
+- `plan_oxgate_town.py`: PLAN_TOWN: PASS, the same as main.
+- `check_section.py country_south_west --quick`: PASS (4 owed: K1, S2, D2, A1). B1 now reads 184 squares, less 13 that carry ways by design (main: 168, less 1), with 0 under a way.
+- Water: no college square is wet. Measured with `plan_oxgate_town.py`'s own `any_bank` at 121 points on each square: the nearest water is 488 m away, at (-26, 79). The plan's margin is 15 m. The levelled ground is 764 m from water at its nearest. `tools/check_squares.py` from `origin/oxgate/square-check` (run from an untracked copy, not committed), with `--new`: SQUARES: PASS, 28 new squares, 0 wet, 0 close, 0 on a settled road. Its `--break=river` and `--break=road` each FAIL.
+- Also PASS and unchanged: PLAN_MASTER, PLAN_SLICE, PLAN_GROUND, OXGATE_MAIN, OXGATE_CAMPUS, OXGATE_COUNTY, OXGATE_DOWNTOWN, and PAINTED WINDOWS (286 models).
+
+**New reds against main** (both PASS on main, and both red on the source branch too, on its own map):
+- PLAN_DISTRICTS, "no building stands on another, a road, a rail or the path": the plan's own sites "The second college" and "College shops" now stand on the built `oxgate_college_*` squares. The plan's drawing of the college now overlaps the college as built. The plan tool does not yet treat a site's own built squares as its own.
+- PLAN_EDGES, "every road it meets has a protected crossing": "bare: main_street_east at (-3215, 7950)". The plan lists "Main Street East" there with **lights**, and `col_-2_2` at z 7816 and 7984 with lights too. The college builds zebra stripes at (-3210, 7950) and (-3250, 7818), and the built way's name is `main_street_east`. Lights or zebra is a design question. Neither plan tool was changed here.
+
+**Not verified, owed before it lands.**
+- The load check (`--host --dump=8`, `LOAD fixed=311`): not run. If the college's things are within reach of the spawn, the fixed count may move.
+- The game check `tools/oxgate_college.tscn` (OXGATE_COLLEGE: every walk, short cut and door on foot, the drives by pickup, the yard by truck and trailer, laid ground on the land, the windows lit at night and not the rooms, the crossing), with its made faults `--break=wall`, `shut`, `post`, `sunk`, `gate`, `dark` and `crossing`.
+- `check_section.py country_south_west` without `--quick` (R2 and R3, the junctions' record, in Godot).
+- `art/map/plan_oxgate_campus.py`, the drawing's own check (it starts Blender).
+- Pictures, judged on the Windows PC: the section's views (`--pictures`), and the college by day and at night from a matched scene.
+- The far view's colour of the seven college models: `make_painted_json.py` works one out only for models named `*_painted`, so these have none. This is the same as on the source branch, and was not looked at in the game.
+
+**Landing.** After the water. Take the next free `config/version` build and this entry's Windows number when it lands. Remake `region.json` with `tools/make_region.py` on top of the water (never merge it by hand), then rerun `make_oxgate_college.py` and the checks above.
+
+**Backlog.** Decide the two plan reds (the plan or the college), then the game checks and pictures above, then land.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
