@@ -74,6 +74,7 @@ const ARGS_KEPT_OUT := ["--host", "--join", "--port=", "--name=", "--ui", "--dum
 	"--bake-title", "--bake-fault=title",  # (core/bake_ahead.gd: when a square is baked, not what it is)
 	"--middle", "--middle-fault=",        # (core/middle.gd: the tiles are made from the squares, never the squares from them)
 	"--draws", "--draws-max=", "--draws-fault=",   # (tools/draws.gd: a batch's draw distance is set on the node, never kept in the file)
+	"--stamp-fault=",                      # (the made faults of the stamps' files on another thread, item 537: when a file is hashed, not what is built)
 	"--heliframes", "--heliframes-",       # (tools/heli_frames.gd: it flies over the city, it makes none of it)
 	"--keptback-again",                    # (tools/kept_back.gd: the next session of the same check must work out the same stamps)
 	"--longdrive", "--longdrive-from=", "--render-scale=", "--uncapped"]   # (tools/longdrive.gd: where it drives and how it draws; P101: each new switch made every square stale)
@@ -350,9 +351,165 @@ static func warm(city: Node, k: Vector2i, usec: int) -> bool:
 	return true
 
 
+# --- the files a stamp needs hashed, on another thread (item 537) ---
+# On the first start after an update no kept stamp is trusted, and the first square to need a model
+# file had it hashed on the main thread: up to 551 ms in one frame (item 490 cut the same cost in
+# slices, for the idle bake alone). Now the loader asks for a square's files when it begins it
+# (stamp_ask), one task at a time hashes them (hash_pump, as Mods.models_pump reads models), and
+# the square waits at "heights" (city.gd, _stamp_waiting). The task touches only the files and its
+# own job, under the job's mutex. The main thread never waits for it but at the end (hash_finish): a square wanted at
+# once, or a file the task did not give back, is hashed there and then, as before.
+static var _scene_models: Dictionary = {}   # a block's scene file -> the model files it names, once a run
+static var _put_off := 0              # how many times a stamp met a file not hashed yet (_deferring)
+static var _hash_asked: Dictionary = {}   # files asked for and not back: path -> true
+static var _hash_queue: Array = []    # those not given to a task yet
+static var _hash_job: Dictionary = {} # the task out: {"task", "mutex", "paths", "known", "out", "named", "ms", "stop"}
+static var _hash_off := [0, 0.0, 0]   # hashed on the other thread: [files, ms, files it lost]
+static var fault_hash := ""           # --stamp-fault=main|late|lost|dash: hashed on the main thread as before; the task held back; its answers thrown away; "-" kept in a block's part
+
+
+## Square k's stamp made cheap: worked out now if every file it needs is hashed; otherwise those
+## files are asked for and given back (hash_ready says when they are here).
+static func stamp_ask(city: Node, k: Vector2i) -> Array:
+	if _seen.has(k) or fault_hash == "main":
+		return []
+	if _index == null:
+		_open_index(city)
+	if _trusted and _index.stamps.has(k):
+		return []
+	var began := Time.get_ticks_usec()
+	var was := _want                      # (warm()'s own list, left as it is)
+	_want = {}
+	_deferring = true
+	var inputs := inputs_of(city, k)
+	_deferring = false
+	var files: Array = _want.keys()
+	_want = was
+	if files.is_empty():
+		_seen[k] = _stamp_from(city, inputs, began)
+	for p: String in files:
+		if not _hash_asked.has(p):
+			_hash_asked[p] = true
+			_hash_queue.append(p)
+	return files
+
+
+## Are these files hashed (or given up by the task, and so read by whoever needs them)?
+static func hash_ready(files: Array) -> bool:
+	for p: String in files:
+		if _hash_asked.has(p):
+			return false
+	return true
+
+
+## Is nothing asked for still out?
+static func hash_idle() -> bool:
+	return _hash_asked.is_empty()
+
+
+## Once a frame: what the task has hashed taken in, and the next one begun.
+static func hash_pump() -> void:
+	if not _hash_job.is_empty():
+		var over := WorkerThreadPool.is_task_completed(int(_hash_job["task"]))   # (asked first: what it writes before it ends is then all here)
+		var m: Mutex = _hash_job["mutex"]
+		m.lock()
+		var out: Dictionary = _hash_job["out"]
+		var named: Dictionary = _hash_job["named"]
+		_hash_job["out"] = {}
+		_hash_job["named"] = {}
+		m.unlock()
+		_scene_models.merge(named)
+		for p: String in out:
+			if not _md5.has(p):
+				_md5[p] = out[p]
+			_hash_asked.erase(p)
+			_hash_off[0] += 1
+		if not over:
+			return
+		WorkerThreadPool.wait_for_task_completion(int(_hash_job["task"]))
+		_hash_off[1] += float(_hash_job["ms"])
+		for p: String in _hash_job["paths"]:
+			if _hash_asked.erase(p):
+				_hash_off[2] += 1         # (not given back: read on the main thread by the square that needs it)
+		_hash_job = {}
+	var paths: Array = []
+	for p: String in _hash_queue:
+		if _md5.has(p):
+			_hash_asked.erase(p)          # (hashed meanwhile by a square wanted at once)
+		else:
+			paths.append(p)
+	_hash_queue = []
+	if not paths.is_empty():
+		_hash_job = {"task": 0, "mutex": Mutex.new(), "paths": paths, "known": _md5.duplicate(), "out": {}, "named": {}, "ms": 0.0, "stop": false, "fault": fault_hash}
+		_hash_job["task"] = WorkerThreadPool.add_task(_hash_files.bind(_hash_job), true, "stamp files")   # (high priority: the low ones share a third of the pool, one thread on a small machine, and the heights a square built at once waits for are among them)
+
+
+## On the other thread: the files hashed one after another, each given back as it is done; a block's
+## scene is read for the models it names, and given back once they and their .import files are.
+static func _hash_files(job: Dictionary) -> void:
+	var m: Mutex = job["mutex"]
+	var began := Time.get_ticks_usec()
+	for p: String in job["paths"]:
+		if job["fault"] == "late":
+			for n in 40:                  # (the made fault: 2 s a file, let go at once when told to stop)
+				OS.delay_msec(50)
+				m.lock()
+				var told: bool = job["stop"]
+				m.unlock()
+				if told:
+					break
+		m.lock()
+		var stop: bool = job["stop"]
+		m.unlock()
+		if stop:
+			break
+		var got := {}
+		var models: Array = []
+		if p.get_extension() == "tscn":
+			models = _models_named(p)
+			for model: String in models:
+				m.lock()
+				stop = job["stop"]
+				m.unlock()
+				if stop:
+					return            # (a scene names up to 16 models: not all of them first)
+				for f: String in [model, model + ".import"]:
+					if not job["known"].has(f):
+						got[f] = FileAccess.get_md5(f) if FileAccess.file_exists(f) else "-"
+						job["known"][f] = true
+		got[p] = FileAccess.get_md5(p) if FileAccess.file_exists(p) else "-"
+		if job["fault"] != "lost":
+			m.lock()
+			job["out"].merge(got)
+			if p.get_extension() == "tscn":
+				job["named"][p] = models
+			m.unlock()
+	job["ms"] = (Time.get_ticks_usec() - began) / 1000.0
+
+
+## The task told to stop and waited for (one file at most), and what was asked for let go: when the
+## city goes (a task still running as the program quits is an error), and before forget().
+static func hash_finish() -> void:
+	if not _hash_job.is_empty():
+		var m: Mutex = _hash_job["mutex"]
+		m.lock()
+		_hash_job["stop"] = true
+		m.unlock()
+		WorkerThreadPool.wait_for_task_completion(int(_hash_job["task"]))
+		_hash_job = {}
+	_hash_queue = []
+	_hash_asked.clear()
+
+
+## What was hashed on the other thread: [files, ms, files it lost].
+static func hash_off_stats() -> Array:
+	return _hash_off
+
+
 static func _model_md5(path: String) -> String:
 	if _deferring and not _md5.has(path):
 		_want[path] = true
+		_put_off += 1
 		return "-"
 	if not _md5.has(path):
 		var a := Time.get_ticks_usec()
@@ -408,8 +565,14 @@ static func inputs_of(city: Node, k: Vector2i) -> Array:
 			cells.append(_cache_cell[q])
 			if cell != null and absi(i) <= near and absi(j) <= near:
 				if not _cache_block.has(q):
-					_cache_block[q] = _sha([str(cell["block_id"]), int(cell.get("turn", 0)), _block_part(cell["block"])])
-				cells.append(_cache_block[q])
+					var before := _put_off
+					var part := _sha([str(cell["block_id"]), int(cell.get("turn", 0)), _block_part(cell["block"])])
+					if _put_off == before or fault_hash == "dash":
+						_cache_block[q] = part
+					else:                    # (item 537: "-" stands in it for a file not hashed yet, so it is not kept: kept, it gave the square another stamp, and its good file was stale)
+						cells.append(part)
+				if _cache_block.has(q):
+					cells.append(_cache_block[q])
 			if w != null:
 				for id in w.in_cell.get(q, PackedInt32Array()):
 					segs[id] = true
@@ -501,13 +664,24 @@ static func _block_part(block: Dictionary) -> Array:
 	if block.has("scene"):
 		var scene := str(block["scene"])
 		out.append(_model_md5(scene))
+		if _deferring and not _md5.has(scene):
+			return out                        # (item 537: the scene itself is still to be read, on the other thread with its models)
 		# The models it is assembled from, and how each was imported: a kept piece names their parts
 		# ("res:<model>::<part>"), so a model changed or imported again must not be read under an old name.
-		var find := RegEx.new()
-		find.compile("path=\"(res://[^\"]+\\.(?:glb|gltf))\"")
-		for hit in find.search_all(FileAccess.get_file_as_string(scene)):
-			var model := hit.get_string(1)
+		if not _scene_models.has(scene):
+			_scene_models[scene] = _models_named(scene)
+		for model: String in _scene_models[scene]:
 			out.append([model, _model_md5(model), _model_md5(model + ".import")])
+	return out
+
+
+## The model files a scene file names, in its order (safe on another thread: it reads the file and nothing else).
+static func _models_named(scene: String) -> Array:
+	var out: Array = []
+	var find := RegEx.new()
+	find.compile("path=\"(res://[^\"]+\\.(?:glb|gltf))\"")
+	for hit in find.search_all(FileAccess.get_file_as_string(scene)):
+		out.append(hit.get_string(1))
 	return out
 
 
@@ -550,7 +724,12 @@ static func _models_in(city: Node, v: Variant, dir: String, out: Dictionary) -> 
 ## Square k's stamp, worked out (about the cost of a heights snap).
 static func stamp_of(city: Node, k: Vector2i) -> String:
 	var a := Time.get_ticks_usec()
-	var s := _sha([world_part(city), switches(city), inputs_of(city, k)])
+	return _stamp_from(city, inputs_of(city, k), a)
+
+
+## The stamp made from a square's own part, counted since `a`.
+static func _stamp_from(city: Node, inputs: Array, a: int) -> String:
+	var s := _sha([world_part(city), switches(city), inputs])
 	var ms := (Time.get_ticks_usec() - a) / 1000.0
 	_stamp_ms[0] += 1
 	_stamp_ms[1] += ms
@@ -573,6 +752,8 @@ static func expected(city: Node, k: Vector2i) -> String:
 
 ## Forget what this run has worked out (a check that changes the map in the middle of a run).
 static func forget() -> void:
+	hash_finish()
+	_scene_models.clear()
 	drop_cache()
 	_seen.clear()
 	_md5.clear()
@@ -1004,6 +1185,7 @@ const FILE_HEAD := "OCKEPT"
 static var _saves := 0                # (a part file's name: this process, this thread, this save)
 static var refused: Dictionary = {}   # why -> files refused and deleted this run (the BAKE STREETS line says)
 static var reads := 0                 # files read whole off the disk this run (load_file; item 442: tools/bake.gd's T3 counts the idle bake's)
+static var parts_log = null            # an Array while a tool measures (tools/ahead.gd --ahead-file): each file read, [file, disk ms, checksum ms, unpacking ms] (item 537)
 static var fault_ways_mat := false     # --bakefiles-fault=waysmat: the ways' material handed over as it stands, null before any square is built live (tools/bake_files.gd must FAIL; item 441)
 static var fault_shared_part := false # --bakefiles-fault=part: every copy saves through the one part name, as before Iteration 230 (the two writers' verdict must FAIL)
 
@@ -1093,9 +1275,12 @@ static func load_file(path: String):
 			if refused["a folder in its place"] <= 3 and not _quiet():
 				print("FILES dropped: %s: a folder where the kept file goes; built live, and not kept" % path.get_file())
 		return null
+	var t_disk := Time.get_ticks_usec()
 	var bytes := FileAccess.get_file_as_bytes(path)
 	reads += 1
+	var t_sum := Time.get_ticks_usec()
 	var why := file_fault(bytes)
+	var t_unpack := Time.get_ticks_usec()
 	if why != "":
 		_refuse(path, why)
 		return null
@@ -1108,6 +1293,8 @@ static func load_file(path: String):
 	f.close()
 	var got = ResourceLoader.load(tmp, "", ResourceLoader.CACHE_MODE_IGNORE)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(tmp))
+	if parts_log != null:
+		parts_log.append([path.get_file(), (t_sum - t_disk) / 1000.0, (t_unpack - t_sum) / 1000.0, (Time.get_ticks_usec() - t_unpack) / 1000.0])
 	if got == null or got.get_script() == null or got.get_script().resource_path != "res://core/baked.gd" or int(got.form) != FORM:
 		_refuse(path, "not a kept square of this form inside")
 		return null

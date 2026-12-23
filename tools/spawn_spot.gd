@@ -8,9 +8,21 @@ extends Node
 ## (middle at least 3.7 m) from them. Then it stands the host's player there and drives the real
 ## request (main.request_spawn): a helicopter boxed in and a Borg at the player's feet are each
 ## refused with one line to the asker, nothing made and nothing moved; a Borg in the open is made,
-## once, with no line, and stays put through a refusal after it. Ends with SPAWNSPOT: PASS or FAIL.
+## once, with no line, and stays put through a refusal after it. Clear ground is never refused for
+## its shape: on a 10-degree hill, 0.6 m over the open slab and 6 m up in the air a car is given a spot.
+## But none is let fall on a rail, a person or a car, nor set down on a car's roof, nor dropped on a
+## post that stands under its middle with no ground round it.
+## Nor set nose down on a barrier that reads with the ground as one slope. A deck of frozen props is
+## ground. And a sedan and a Borg asked for on a 15-degree hill are made and upright 2 s after.
+## Ends with SPAWNSPOT: PASS or FAIL.
 ## Faults, each must FAIL: --spawn-unclear (a spot is always returned, the old behaviour),
 ## --spawn-break=quiet (refused in silence), --spawn-break=anyway (told, then made all the same),
+## --spawn-break=level (only level ground at the aimed height will do, as items 716 to 0.1.849 had it),
+## --spawn-break=drop (what is under the car it lets fall is not looked at, as 1af96f5b1 had it),
+## --spawn-break=roof (another car's roof counts as level ground, as 0d53c71b8 had it),
+## --spawn-break=post (with no ground under the corners, the middle is not looked at, as 0d53c71b8 had it),
+## --spawn-break=frozen (a frozen prop is no ground either, as a700263c5 had it),
+## --spawn-break=middle (the ground under the middle is not compared with the corners', as a700263c5 had it),
 ## --spawn-break=short (an aircraft's step falls 3 m short, its rotor back in the wall; item 716 run 3:
 ## the wall was compared in its local z with the world's z, so a rotor in the wall passed).
 
@@ -104,6 +116,145 @@ func run(m: Node) -> void:
 	b = Vehicle.find_spot(space, borg, off, player, 12.0, fault)
 	_ok(b is Transform3D and Vector2((b as Transform3D).origin.x - player.x, (b as Transform3D).origin.z - player.z).length() >= 3.7, "Borg aimed 8 m off keeps 3.7 m from the player")
 
+	# Clear of every wall and of the asker, only the ground is not level at the aimed height: still a spot.
+	var hill := StaticBody3D.new()
+	var hill_shape := CollisionShape3D.new()
+	var hill_box := BoxShape3D.new()
+	hill_box.size = Vector3(60, 1, 60)
+	hill_shape.shape = hill_box
+	hill.add_child(hill_shape)
+	add_child(hill)
+	hill.global_transform = Transform3D(Basis(Vector3.RIGHT, deg_to_rad(10.0)), o + Vector3(200, 0, 0))
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	var up := Vector3(0, 0.5 / cos(deg_to_rad(10.0)), 0)                # from the hill's middle to its top
+	b = Vehicle.find_spot(space, borg, Transform3D(Basis(), hill.global_position + up + Vector3.UP), hill.global_position + Vector3(0, -2.5, 14), 12.0, fault)
+	_ok(b is Transform3D, "a Borg on a 10-degree hill, nothing near it, is given a spot (%s)" % str(b))
+	var sedan: Dictionary = Mods.defs["base:sedan"]
+	for high in [0.6, 6.0]:
+		var ask := Transform3D(Basis(), o + Vector3(22, high, 22))
+		b = Vehicle.find_spot(space, sedan, ask, player, 12.0, fault)
+		_ok(b is Transform3D and (b as Transform3D).origin.distance_to(ask.origin) < 0.01, "a sedan asked for %.1f m over open ground is put there (%s)" % [high, str(b)])
+
+	# And its fall is looked at (Codex on 1af96f5b1: the sill cleared a rail, no second step fitted, and
+	# the car was let down on the rail). A car of the default size with the asker 3.4 m off, so that
+	# there is one step or two; `under` stands beneath it. Each alone, on its own ground.
+	var asked := 0
+	for one: Array in [
+			["a 0.9 m rail", 1.0, Vector3(3, 0.9, 0.1), StaticBody3D.new()],
+			["a 0.6 m rail, asked 0.6 m up", 0.6, Vector3(3, 0.6, 0.1), StaticBody3D.new()],
+			["a 1.8 m person", 2.0, Vector3(0.6, 1.8, 0.6), CharacterBody3D.new()],
+			["a 1.5 m car", 2.0, Vector3(1.8, 1.5, 4.2), VehicleBody3D.new()],
+			["a 1.5 m car, wider than what is asked for", 2.0, Vector3(2.6, 1.5, 6.0), VehicleBody3D.new()],
+			["a loose 1.5 m crate", 2.0, Vector3(1.8, 1.5, 4.2), RigidBody3D.new()],
+			["a 1.8 m person, asked 6 m up", 6.0, Vector3(0.6, 1.8, 0.6), CharacterBody3D.new()]]:
+		asked += 1
+		var spot := o + Vector3(-300.0 - 40.0 * asked, 0, 0)
+		_box(spot + Vector3(0, -0.5, 0), Vector3(20, 1, 20))
+		var under: PhysicsBody3D = one[3]
+		var shape := CollisionShape3D.new()
+		shape.shape = BoxShape3D.new()
+		shape.shape.size = one[2]
+		under.add_child(shape)
+		if under is VehicleBody3D:
+			under.freeze = true                      # (as one the network or the traffic holds still: a car all the same)
+		elif under is RigidBody3D:
+			under.gravity_scale = 0.0                # (it could move; it just does not fall)
+		under.position = spot + Vector3(0, one[2].y * 0.5, 0)
+		var ask := Transform3D(Basis(), spot + Vector3(0, one[1], 0))
+		await get_tree().physics_frame
+		await get_tree().physics_frame
+		b = Vehicle.find_spot(space, {}, ask, spot + Vector3(0, 0, 3.4), 12.0, fault)
+		_ok(b is Transform3D, "%s: the same place with nothing there is given (%s)" % [one[0], str(b)])
+		add_child(under)
+		await get_tree().physics_frame
+		await get_tree().physics_frame
+		b = Vehicle.find_spot(space, {}, ask, spot + Vector3(0, 0, 3.4), 12.0, fault)
+		_ok(b == null, "%s underneath: refused, not dropped on it (%s)" % [one[0], str(b)])
+
+	# Aimed at a car's roof (the menu asks 1 m over the point it hits): the roof is level and wide, and is
+	# not ground (Codex on 0d53c71b8). With room to step back, the car is put on the ground beside it.
+	for back in [3.4, 12.0]:
+		asked += 1
+		var spot := o + Vector3(-300.0 - 40.0 * asked, 0, 0)
+		_box(spot + Vector3(0, -0.5, 0), Vector3(30, 1, 30))
+		var other := VehicleBody3D.new()
+		var shape := CollisionShape3D.new()
+		shape.shape = BoxShape3D.new()
+		shape.shape.size = Vector3(2.6, 1.5, 6.0)
+		other.add_child(shape)
+		other.freeze = true
+		other.position = spot + Vector3(0, 0.75, 0)
+		add_child(other)
+		await get_tree().physics_frame
+		await get_tree().physics_frame
+		b = Vehicle.find_spot(space, {}, Transform3D(Basis(), spot + Vector3(0, 2.5, 0)), spot + Vector3(0, 0, back), 12.0, fault)
+		if back < 5.0:
+			_ok(b == null, "aimed at a car's roof, no room beside it: refused, not set on the roof (%s)" % str(b))
+		else:
+			_ok(b is Transform3D and (b as Transform3D).origin.y < spot.y + 0.7 and (b as Transform3D).origin.z - spot.z > 3.0 + 2.1, "aimed at a car's roof, 12 m of room: put on the ground clear of it (%s)" % str((b as Transform3D).origin - spot if b is Transform3D else b))
+
+	# A stage of frozen props is ground (Emmett, 2026-12-23): asked for over it, a car is set on it.
+	asked += 1
+	var deck_at := o + Vector3(-300.0 - 40.0 * asked, 0, 0)
+	_box(deck_at + Vector3(0, -0.5, 0), Vector3(30, 1, 30))
+	for i in 4:
+		var plank := RigidBody3D.new()
+		var plank_shape := CollisionShape3D.new()
+		plank_shape.shape = BoxShape3D.new()
+		plank_shape.shape.size = Vector3(8, 0.4, 2)
+		plank.add_child(plank_shape)
+		plank.freeze_mode = RigidBody3D.FREEZE_MODE_STATIC
+		plank.freeze = true
+		plank.position = deck_at + Vector3(0, 1.3, -3 + 2 * i)      # (their tops at 1.5 m)
+		add_child(plank)
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	b = Vehicle.find_spot(space, {}, Transform3D(Basis(), deck_at + Vector3(0, 2.5, 0)), deck_at + Vector3(0, 0, 3.0), 12.0, fault)
+	_ok(b is Transform3D and (b as Transform3D).origin.y > deck_at.y + 1.5 and (b as Transform3D).origin.y < deck_at.y + 2.6, "a car asked for on a deck of frozen planks is set on it (%s)" % str(b))
+
+	# A barrier 0.8 m high and 0.3 m thick under both front corners, the ground rising 6 degrees to the
+	# asker: top and slope read as one plane. With no room to step back, refused; with room, put clear of it.
+	for one: Array in [[1.0, 3.0], [1.5, 3.0], [1.0, 12.0], [1.5, 12.0]]:
+		asked += 1
+		var spot := o + Vector3(-300.0 - 40.0 * asked, 0, 0)
+		var ramp := StaticBody3D.new()
+		var ramp_shape := CollisionShape3D.new()
+		ramp_shape.shape = BoxShape3D.new()
+		ramp_shape.shape.size = Vector3(30, 1, 36)
+		ramp.add_child(ramp_shape)
+		add_child(ramp)
+		var lean := Basis(Vector3.RIGHT, deg_to_rad(-6.0))
+		ramp.global_transform = Transform3D(lean, spot - lean.y * 0.5)      # (the ground under the middle at `spot`)
+		var foot := -2.15 * tan(deg_to_rad(6.0))
+		_box(spot + Vector3(0, foot + 0.3, -2.15), Vector3(6, 1.0, 0.3))     # (its top 0.8 m over the ground at its foot)
+		await get_tree().physics_frame
+		await get_tree().physics_frame
+		b = Vehicle.find_spot(space, {}, Transform3D(Basis(), spot + Vector3(0, one[0], 0)), spot + Vector3(0, 0, one[1]), 12.0, fault)
+		if one[1] < 5.0:
+			_ok(b == null, "a barrier under the nose on a slope, asked %.1f m up, no room: refused (%s)" % [one[0], str(b)])
+		else:
+			_ok(b is Transform3D and (b as Transform3D).origin.z - spot.z > 0.1, "a barrier under the nose on a slope, asked %.1f m up, room to step back: put clear of it (%s)" % [one[0], str(b)])
+
+	# Over nothing at all but what stands under its middle: no corner finds it (Codex on 0d53c71b8).
+	for one: Array in [["a post", Vector3(0.4, 30, 0.4), StaticBody3D.new(), 1.0], ["a narrow wall, 40 m down", Vector3(0.3, 2, 3.0), StaticBody3D.new(), 41.0], ["a person", Vector3(0.6, 1.8, 0.6), CharacterBody3D.new(), 1.0]]:
+		asked += 1
+		var spot := o + Vector3(-300.0 - 40.0 * asked, 0, 0)
+		var ask := Transform3D(Basis(Vector3.UP, 0.6), spot)
+		b = Vehicle.find_spot(space, {}, ask, spot + Vector3(0, 0, 3.0), 12.0, fault)
+		_ok(b is Transform3D, "%s, over nothing: the same place with nothing there is given (%s)" % [one[0], str(b)])
+		var under: PhysicsBody3D = one[2]
+		var shape := CollisionShape3D.new()
+		shape.shape = BoxShape3D.new()
+		shape.shape.size = one[1]
+		under.add_child(shape)
+		under.position = spot - Vector3(0, float(one[3]) + one[1].y * 0.5, 0)
+		add_child(under)
+		await get_tree().physics_frame
+		await get_tree().physics_frame
+		b = Vehicle.find_spot(space, {}, ask, spot + Vector3(0, 0, 3.0), 12.0, fault)
+		_ok(b == null, "%s under the middle, no ground at the corners: refused (%s)" % [one[0], str(b)])
+
 	# The real request. The host's player stands on the slab; a block runs from the wall back to them.
 	var me := main.players.get_node_or_null(str(multiplayer.get_unique_id())) as Node3D
 	_ok(me != null, "the host's player is there to ask")
@@ -139,6 +290,36 @@ func run(m: Node) -> void:
 	await _ask("base:borg_220", Transform3D(Basis(), me.global_position + Vector3(0, 1, 1.0)))
 	_ok(told.size() - told0 == 1 and _made() == made0 + 1, "a second refusal: told once, nothing made (%s, %d made)" % [str(told.slice(told0)), _made() - made0])
 	_ok(_same(_near(o), now), "and the Borg out stays where it is (%s, was %s)" % [str(_near(o).values()), str(now.values())])
+	# A car asked for on a hill of 15 degrees is made, and stands: the real request, the real car.
+	var steep := StaticBody3D.new()
+	var steep_shape := CollisionShape3D.new()
+	steep_shape.shape = BoxShape3D.new()
+	steep_shape.shape.size = Vector3(80, 1, 80)
+	steep.add_child(steep_shape)
+	add_child(steep)
+	var tilt := Basis(Vector3.RIGHT, deg_to_rad(15.0))
+	var top := o + Vector3(400, 0, 0)
+	steep.global_transform = Transform3D(tilt, top - tilt.y * 0.5)
+	for one: Array in [["base:sedan", 0.0], ["base:sedan", PI * 0.5], ["base:borg_220", 0.0]]:
+		me.global_position = top + Vector3(0, -12.0 * tan(deg_to_rad(15.0)) + 0.2, 12)
+		if "velocity" in me:
+			me.velocity = Vector3.ZERO
+		for i in 6:
+			await get_tree().physics_frame
+		var were := _near(top)
+		told0 = told.size()
+		main.request_spawn(one[0], Transform3D(Basis(Vector3.UP, one[1]), top + Vector3.UP))
+		await get_tree().create_timer(2.0).timeout
+		var car: Node3D = null
+		for v in get_tree().get_nodes_in_group("vehicles"):
+			if not were.has(v.get_instance_id()) and (v as Node3D).global_position.distance_to(top) < 60.0:
+				car = v
+		var straight := car.global_basis.y.y if car != null else -1.0
+		_ok(car != null and told.size() == told0 and straight > 0.9, "%s facing %s a 15-degree hill is made, and upright after 2 s (up %.2f; %s; %s)" % [one[0], "along" if one[1] == 0.0 else "across", straight, str(car.global_position - top) if car else "none", str(told.slice(told0))])
+		if car != null:
+			car.queue_free()
+			await get_tree().physics_frame
+			await get_tree().physics_frame
 	_end()
 
 func _end() -> void:

@@ -82458,6 +82458,94 @@ In the checks, and whether each is stricter or looser:
 
 **Backlog**: TWOCOPY's five lines stay red and want their own items; Iteration 281's backlog entry for the car sounds is done.
 
+## Iteration 921 (2026-12-23 10:52): The first drive after an update no longer stops while the game checks its model files (item 537)
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.855
+
+**What a player sees.** The first time the game starts after an update, it no longer trusts the city it has kept on disk until it has checked it. Part of the check is reading the model files each square is built from, and that was done in the middle of a frame. With the files not read lately, one frame stopped for up to 0.44 s in the country and 0.11 s in the city. Now another thread reads them and the square waits its turn. **Landing this makes every player's kept city stale once**, because `core/baked.gd` has changed: the first drive after it builds the squares again.
+
+**What changed.**
+- `core/baked.gd`, `core/city.gd`: a square asks for the files its stamp needs when it is begun, one task at a time hashes them, and the square waits for them, 5 s at most, then hashes them itself. A square wanted at once, or missing right beside a player, does not wait.
+- **An older fault, mended.** The idle bake kept a placeholder in place of a file not read yet, so it gave 60 of 60 scene squares a wrong stamp, and their good files were built again for nothing.
+- `tools/ahead.gd`: `--ahead-file` times a square's file and its stamp apart; `--ahead-stamp` (ST1 to ST7) is the new check, in the sweep as `ahead_stamp`.
+
+**Before and after**, the same Mac, the first start after an update, 40 s at 95 m/s through the city and 50 m/s in the country. The longest one stamp took of a frame, two runs each:
+
+| | before | after |
+|---|---|---|
+| country, model files not read lately | 7.6 and 440.8 ms | 5.2 and 4.5 ms |
+| city, the same | 107.8 and 32.8 ms | 4.4 and 5.8 ms on the way |
+| country, files already in memory | 12.3 and 6.9 ms | 4.7 and 4.7 ms |
+| city, the same | 6.6 and 6.6 ms | 5.6 and 5.6 ms |
+
+The first "before" run in the country, 7.6 ms, was meant to read its files cold and by its times did not. In the first cold city run after, one file (46 ms) was hashed on the main thread while the whole start was built at once, before the drive; that is meant.
+
+**Verified.**
+- Load check: `LOAD fixed=311 roaming=77`, no errors, exit 0.
+- `ahead_stamp`: `AHEAD: PASS (10 verdicts)`, exit 0. With the mend taken out, ST2 fails (93 files hashed on the main thread, none with it). `--stamp-fault=dash`, `=lost`, `=main` and `--stamp-hole` each fail their part.
+- PASS: `bakefiles`, `bakefiles_ways`, `bakestamp`, `bakek3`, `bakek7`, `baketitle`, `keptback`, `keptback_stale`, `kept`, `kept_painted`, `painted`, `arrive`, `respawnnear`. The breaks of `bakestamp`, `arrive` and `keptback` fail.
+- A guest: 194 squares read from its own files, none stale, 27 files hashed on the other thread, exit 0.
+- A reader who did not write it found ten things. The worst: a player put down far off could be let go after 2 s, before the ground they stand on, which could wait 5 s. The ground is there after 3 to 5 steps now (120 allowed), and ST7 checks it. Seven others are answered in the code and the check; two are in the backlog.
+
+**Not verified.** A Windows machine, a machine with few threads, and a window: every run was headless. `keptback_stale`'s own break: it failed, but because the idle bake had finished before its 40 s began, so the break was not tried. Two of the reader's findings are left for later, both older than this and both the same reading on the main thread: the idle bake's (`core/bake_ahead.gd`) and the middle level's (`core/middle.gd`).
+
+**Not explained.** One frame of 28.4 ms in ST2 at about 01:04, not seen in the eleven runs of it since with the mend on (3.2 to 5.5 ms). The work was the same each time, so something outside the game is likely; that is not proved. "2 resources still in use at exit" is explained and older: the quarry's crusher and belt sounds, still playing when a check quits beside it. The code before this prints it too.
+
+**Falls short.** `ahead` A7 (12 ms of block work a frame) stays red for other pieces: the ground of open country 30 to 33 ms in every city run, lines at `base:warehouses` 50 ms once, buildings at `base:walled_field` 14 and 19 ms. No limit was changed.
+
+**Backlog**, after this:
+- Windows: load check and `ahead_stamp` on this build, owed by the PC.
+- The idle bake still reads whole model files on the main thread, up to 35 ms for one, while a player stands still after an update (`core/bake_ahead.gd`).
+- The middle level does the same for a tile's 16 squares (`core/middle.gd`), only where a tool has made tiles.
+- A7's pieces above, the ground first.
+
+## Iteration 922 (2026-12-23 11:04): a car can be had on a hill again, and is never set down on another car, a person or a post
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.856
+
+**What was wrong.** (The first three were found on the PC, by the clean start chat, 2026-12-22.)
+- **The game.** Since item 716 a car or bike asked for where the ground is not level at the height aimed at (a hill, over open ground) was refused: "No room for the ... there". `roll` and `vehicles` put their cars exactly there, so both failed.
+- **The `vehicles` check, before Iteration 821.** It let the player out of the airliner in the air. They died and came back 2.2 km from the airport at a different moment in every run. When that fell in the dirt bike's turn, the airport was put away with the bike on it: "it can be spawned" failed. Iteration 821 mended that, not knowing it was the cause.
+- **The `roll` check.** "A Borg is not tripped by the sedan it hits" also wanted the Borg to stay above 0.80 upright. It rides up on the sedan to between 0.79 and 0.83, a little different each run. The trip itself was 0.0 every time.
+- **Two places a car could still be let down on something** (Codex, on 0d53c71b8). Aimed at a car's roof, the roof counted as level ground and the new car was set on it. With no ground under any of its four corners, only the corners were looked at: a post, a narrow wall or a person under the middle was missed, and the car dropped on it.
+- **Two more, found by a second reader on the first version of this mend** (a700263c5). A deck built of frozen props was no ground, so no car could be had on it. And a 0.8 m barrier under both front wheels, with the ground rising behind it, read as one slope: the car could come down nose on the barrier (item 229's fault).
+- **The lag report.** `core/lag_recorder.gd` asked what kind of thing the player's vehicle was before asking whether it still existed. When it had just been put away that was a script error, and the row was lost. These were the two script errors seen in `vehicles`.
+
+**What changed.**
+- `core/vehicle.gd` `find_spot`: where no level ground is found, the first place clear of the walls and of the asker is given, if nothing stands between the car and the ground it will come down on (`falls_clear`). A person, a car or a thing that can move is not ground, on the level as on a slope; a prop frozen in place is (Emmett's decision, 2026-12-23, by the What If rule; walaby may strike it). The ground under the middle must be within 0.2 m of the four corners' mean. Where no corner finds ground, the whole space under the car is looked at, 200 m down.
+- `core/main.gd`: a refusal says the car "would land on something, or on you", not "in the wall".
+- `core/lag_recorder.gd`: the two questions the other way round.
+- `tools/roll.gd`: the Borg's line is at 0.75 (41 degrees of lean). The most seen is 0.79 (38 degrees), so its scatter is clear of the line. `tools/vehicles.gd`: a failed spawn says what the player was told and what stands near.
+
+**Verified.** Headless on the Mac Studio, one run at a time, on main at bae2bc02a; the load check, `spawn_spot`, `roll` and `vehicles` once more with main at 4744ba15e merged in (`fixed=311 roaming=77`; all PASS, the Borg to 0.80 upright). The test sweep was running beside most of them.
+- Load check: `LOAD fixed=311 roaming=77`, no errors, exit 0. (The first try ran out of its 180 s with nothing wrong printed: the drive was being read cold by the sweep. The second took 74 s.)
+- `spawn_spot`: PASS. New lines: the roof, the post, the narrow wall, the person, a loose crate, a deck of frozen planks, the barrier on a slope (four), and a hill of 15 degrees on which a sedan along it, a sedan across it and a Borg are asked for, made, and upright after 2 s (0.97, 0.96 and 0.97).
+- Its made faults each FAIL: `frozen` (1 line), `middle` (3), `roof` (2), `post` (3), `drop` (13), `level` (10), `short` (4) and `--spawn-unclear` (28). `frozen` and `middle` are a700263c5's code. Main's code before this mend fails it too, and with it `roll`'s Borg part and `vehicles`.
+- `roll`: PASS twice in two, 51 lines each. The Borg comes to 0.81 and 0.83 upright. With the first version of this mend it passed three times in three (0.83, 0.81, 0.81). `--roll-break=own`: FAIL, as it must.
+- `vehicles`: PASS, and three times in three with the first version. The dirt bike is spawned and stands, and the helicopter sits level.
+- `spawn_limit`: PASS. `lagrec` (with a new line, L18, that FAILs on the old order) and `runabout_frames`: PASS on the first version, not run again; nothing they read has changed since.
+
+**The checks changed.** `spawn_spot` and `lagrec` are stricter. `roll`'s Borg line is looser, 0.75 for 0.80, because the same hit gives 0.79 to 0.83 (0.80 itself in the last run here) and a line inside that scatter fails by luck; it has a fault that fails it (`--roll-break=own`).
+
+**Not verified.**
+- What made `vehicles`' helicopter sit nose up in an earlier run on the PC. It did not happen here, nor in the PC's nine runs, and nothing here is known to have mended it.
+- A guest asking for a car. Nothing was seen on screen. The 15-degree hill is a smooth slab built by the check, not the map's own ground.
+- An aircraft is kept clear where it is put, but its fall is not looked at as a car's is.
+- `lagrec` and `runabout_frames` were not run again after the last six mends.
+
+**Changed for players.**
+- A car can no longer be spawned on top of another vehicle (a pickup's bed). It goes on the ground beside it, or is refused where there is none. A houseboat's bare deck is the boat itself, so a bike is still refused there; planks frozen on the deck count as ground.
+- Aimed high up a building's face, a car is now made there, clear of the wall, and falls: aimed 20 m up, it starts about 21 m up. It used to be refused. This is meant: a toybox lets a car fall.
+- The limits. Any car is refused on ground steeper than 30 degrees. A long one is refused sooner, because its box, set level 1 m over the point aimed at, meets the hill: the Borg above about 22 degrees. What lies under an aircraft is not looked at.
+
+**Backlog.**
+- Windows and a guest asking for a car: owed.
+- The PC's start card (6b6eac2ee, unfinished) is left on its own branch.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
