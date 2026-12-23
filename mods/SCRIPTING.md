@@ -1151,6 +1151,18 @@ func _ready() -> void:
 	Hooks.on("player_run_over", func(info): print(info.get("id")))
 ```
 
+### `player_sat`
+
+- Passes: `{id, seat}`
+- Machine: not known
+- Note: (machine NOT KNOWN; core/player.gd)
+- Raised in: `core/player.gd`
+
+```gdscript
+func _ready() -> void:
+	Hooks.on("player_sat", func(info): print(info.get("id")))
+```
+
 ### `player_stance`
 
 - Passes: `{id, stance}`
@@ -1163,6 +1175,42 @@ func _ready() -> void:
 	Hooks.on("player_stance", func(info): print(info.get("id")))
 ```
 
+### `player_stood`
+
+- Passes: `{id, seat, dead}`
+- Machine: not known
+- Note: (machine NOT KNOWN; core/player.gd; some raises leave keys out)
+- Raised in: `core/player.gd`
+
+```gdscript
+func _ready() -> void:
+	Hooks.on("player_stood", func(info): print(info.get("id")))
+```
+
+### `player_teleported`
+
+- Passes: `{id, to}`
+- Machine: host
+- Note: (host; core/main.gd)
+- Raised in: `core/main.gd`
+
+```gdscript
+func _ready() -> void:
+	Hooks.on("player_teleported", func(info): print(info.get("id")))
+```
+
+### `player_told`
+
+- Passes: `{text}`
+- Machine: host
+- Note: (host; core/main.gd)
+- Raised in: `core/main.gd`
+
+```gdscript
+func _ready() -> void:
+	Hooks.on("player_told", func(info): print(info.get("text")))
+```
+
 ### `player_winded`
 
 - Passes: `{id, winded}`
@@ -1173,6 +1221,66 @@ func _ready() -> void:
 ```gdscript
 func _ready() -> void:
 	Hooks.on("player_winded", func(info): print(info.get("id")))
+```
+
+### `police_car_stolen`
+
+- Passes: `{vehicle, by}`
+- Machine: host
+- Note: (host; core/vehicle.gd)
+- Raised in: `core/vehicle.gd`
+
+```gdscript
+func _ready() -> void:
+	Hooks.on("police_car_stolen", func(info): print(info.get("vehicle")))
+```
+
+### `police_chase`
+
+- Passes: `{kind, quarry, vehicle}`
+- Machine: host
+- Note: (host; mods/base/scripts/chases.gd)
+- Raised in: `mods/base/scripts/chases.gd`
+
+```gdscript
+func _ready() -> void:
+	Hooks.on("police_chase", func(info): print(info.get("kind")))
+```
+
+### `police_chase_ended`
+
+- Passes: `{kind, how, quarry, vehicle}`
+- Machine: host
+- Note: (host; mods/base/scripts/chases.gd)
+- Raised in: `mods/base/scripts/chases.gd`
+
+```gdscript
+func _ready() -> void:
+	Hooks.on("police_chase_ended", func(info): print(info.get("kind")))
+```
+
+### `police_dismounted`
+
+- Passes: `{vehicle, crew}`
+- Machine: host
+- Note: (host; mods/base/scripts/police.gd)
+- Raised in: `mods/base/scripts/police.gd`
+
+```gdscript
+func _ready() -> void:
+	Hooks.on("police_dismounted", func(info): print(info.get("vehicle")))
+```
+
+### `police_roadblock`
+
+- Passes: `{id, at, cars}`
+- Machine: host
+- Note: (host; mods/base/scripts/police.gd)
+- Raised in: `mods/base/scripts/police.gd`
+
+```gdscript
+func _ready() -> void:
+	Hooks.on("police_roadblock", func(info): print(info.get("id")))
 ```
 
 ### `prop_broken`
@@ -1208,6 +1316,114 @@ func _ready() -> void:
 	Hooks.on("prop_released", func(info): print(info.get("entity")))
 ```
 
+### `props_unwelded`
+
+- Passes: `{entity, by}`
+- Machine: host
+- Note: (host; core/main.gd)
+- Raised in: `core/main.gd`
+
+```gdscript
+func _ready() -> void:
+	Hooks.on("props_unwelded", func(info): print(info.get("entity")))
+```
+
+### `props_welded`
+
+- Passes: `{a, b, by}`
+- Machine: host
+- Note: (host; core/main.gd)
+- Raised in: `core/main.gd`
+
+```gdscript
+func _ready() -> void:
+	Hooks.on("props_welded", func(info): print(info.get("b")))
+```
+
+### `purse_told`
+
+- Passes: `{text}`
+- Machine: not known
+- Note: (machine NOT KNOWN; core/purse_loss.gd)
+- Raised in: `core/purse_loss.gd`
+
+```gdscript
+func _ready() -> void:
+	Hooks.on("purse_told", func(info): print(info.get("text")))
+```
+
+### `radio_tuned`
+
+- Passes: `{vehicle, station, by}`
+- Machine: host
+- Note: (host; core/radio.gd)
+- Raised in: `core/radio.gd`
+
+```gdscript
+func _ready() -> void:
+	Hooks.on("radio_tuned", func(info): print(info.get("vehicle")))
+```
+
+### `rider_thrown`
+
+- Passes: `{vehicle, id, speed}`
+- Machine: host
+- Note: (host; core/vehicle.gd)
+- Raised in: `core/vehicle.gd`
+
+```gdscript
+func _ready() -> void:
+	Hooks.on("rider_thrown", func(info): print(info.get("vehicle")))
+```
+
+### `rule_changed`
+
+- Passes: `{id, value}`
+- Machine: not known
+- Note: (machine NOT KNOWN; core/rules.gd)
+- Raised in: `core/rules.gd`
+
+```gdscript
+func _ready() -> void:
+	Hooks.on("rule_changed", func(info): print(info.get("id")))
+```
+
+### `seat_knocked_loose`
+
+- Passes: `{seat, vehicle, speed}`
+- Machine: host
+- Note: (host; core/seats.gd)
+- Raised in: `core/seats.gd`
+
+```gdscript
+func _ready() -> void:
+	Hooks.on("seat_knocked_loose", func(info): print(info.get("seat")))
+```
+
+### `staff_trespass`
+
+- Passes: `{by, line}`
+- Machine: not known
+- Note: (machine NOT KNOWN; core/staff_line.gd; the name is the staff line's "event" in its data, this is its default)
+- Raised in: `core/staff_line.gd`
+
+```gdscript
+func _ready() -> void:
+	Hooks.on("staff_trespass", func(info): print(info.get("by")))
+```
+
+### `tank_fired`
+
+- Passes: `{vehicle, by, at}`
+- Machine: host
+- Note: (host; core/vehicle.gd)
+- Raised in: `core/vehicle.gd`
+
+```gdscript
+func _ready() -> void:
+	Hooks.on("tank_fired", func(info): print(info.get("vehicle")))
+```
+
 ### `thing_broken`
 
 - Passes: `{key, id, at, by}`
@@ -1218,6 +1434,30 @@ func _ready() -> void:
 ```gdscript
 func _ready() -> void:
 	Hooks.on("thing_broken", func(info): print(info.get("key")))
+```
+
+### `trespass`
+
+- Passes: `{by, place, trade}`
+- Machine: host
+- Note: (host; core/hours_keeper.gd)
+- Raised in: `core/hours_keeper.gd`
+
+```gdscript
+func _ready() -> void:
+	Hooks.on("trespass", func(info): print(info.get("by")))
+```
+
+### `vehicle_boarded`
+
+- Passes: `{vehicle, rider, seat}`
+- Machine: host
+- Note: (host; core/vehicle.gd)
+- Raised in: `core/vehicle.gd`
+
+```gdscript
+func _ready() -> void:
+	Hooks.on("vehicle_boarded", func(info): print(info.get("vehicle")))
 ```
 
 ### `vehicle_crash_heard`
