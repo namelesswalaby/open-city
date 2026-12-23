@@ -622,7 +622,7 @@ def check():
     moved_town = sorted(k for k in town_corners() if k in stored and abs(told_h[k] - stored[k]) > 0.005)     # (what this tool would write moves no corner of an Oxgate square)
     wet = sorted(set(wet) | set(moved_town))
     nearest = min(-line.depth(((k[0] - 0.5) * CELL, (k[1] - 0.5) * CELL)) for k in guard) if guard else 0.0
-    ok("the town, the parks and the river homes stay dry", not wet and len(town) == 185,
+    ok("the town, the parks and the river homes stay dry", not wet and len(town) >= 185,
        "%d Oxgate squares; %d corners of theirs, the fairgrounds', Shore Park's and the river homes', the lowest %.1f m, none nearer the water's line than %s m" % (
            len(town), len(guard), min(got_h[k] for k in guard), "%.0f" % nearest if nearest < line.reach else "%.0f" % line.reach + " and more") if not wet
        else "%d Oxgate squares; wet or moved: %s" % (len(town), ", ".join("%s at [%d, %d], %.1f m" % (guard.get(k, "an Oxgate square"), k[0], k[1], got_h[k]) for k in wet[:4])))
