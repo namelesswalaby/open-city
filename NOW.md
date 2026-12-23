@@ -24,7 +24,7 @@ An "In hand" line: `- <Mac | PC> · <the job> · <the files or area it will chan
 
 ## In hand
 - PC · Wren, the manager · the decision log and the design document (drafts in `.test/manager/`, for walaby's approval) · since 2026-12-23 03:02
-- PC · one builder · Oxgate's water, piece 1: the gorge at Main and Main's bridge, on the branch `oxgate/water` (not main until the water is joined to today's river) · since 2026-12-23 03:05
+- PC · Oxgate's water, piece 1: the gorge at Main and Main's bridge, pushed to the branch `oxgate/water` at be55c8b52 (Windows 723 is taken by that branch's entry). Waits for walaby's pictures and a second reader; lands on main only when the water is joined to today's river. Open: the guest half not run, `plan_ground` red on the branch, the bridge's lamps dark at night · since 2026-12-23 04:10
 - All machines · HOLD until: the automatic queue is opened again · the full stop is lifted (at the top); this line holds only the watchers and their queues · since 2026-12-22 16:36
 - Mac 2 · item 775: (play fault) Continued, run 3, the last (Dave 2026-12-22, after Codex 966 and Gemini 967; one narrow ... · the files its item names · since 2026-12-22 15:51
 - Mac 6 · item 720: (walaby's choice) A mouse-look speed slider — Mac (`core/player.gd` `LOOK` near 81, `core/options.gd ... · the files its item names · since 2026-12-22 16:36
