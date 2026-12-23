@@ -82376,7 +82376,91 @@ In the checks, and whether each is stricter or looser:
 
 **Backlog**: the 28 other things `lanes` finds, field gates first. `tools/check_scatter.py` fails 1 of 27 (`fields_within`): it reads the map file, which this does not change.
 
+## Windows 725 (2026-12-23 09:13): `check_ways.py` reads The Branches' squares as the game does: they lay no streets
+
+*Written by Claude, on the PC.*
+
+**Why.** Three of the five reds in `tools/check_ways.py` (Iteration 898 and 909: Branches' corners under the water, B2 along its sides, and its 36 street corners cut off from the roads) were the check's own fault, not the map's. `block_says` read a block scene's `more` as text and looked for `"roads": false` with one space. Ten of The Branches' scenes (`branches_w1` to `w4`, `e1` to `e4`, `north`, `south`, written by `tools/make_branches.py`) write it with no space, `"roads":false`. The game reads `more` as a dictionary (`core/block_scene.gd`), so in the game they lay no streets, and the flank squares round them say `"roads": false` too. The check counted the ten as making streets on every side, and then judged streets the game never builds.
+
+**Changed.** Only `tools/check_ways.py` and its `tools/sweep.json` line. `block_says` matches `"roads"` and `"ways_through"` with any spacing round the colon. A new made fault, `--break=more-spaced`, puts the old reading back; `ways_file` in the sweep names it. No map file, block or game script changed, so the version stays.
+
+**The check got stricter, not looser.** It now reads these blocks as the game does. A Branches square that did lay streets is still caught (below).
+
+**Verified.**
+- Before, on `origin/main`: 56 checks, 5 failed (the ring through `ferry_coldacre`; the `house_plot`'s corners near `north_south`; Branches' corners at -4 m; its 36 corners cut off; B2 along its sides).
+- After: 56 checks, 2 failed. The three Branches lines pass; the ring and `house_plot` lines fail as before.
+- `--break=more-spaced`: 5 failed, the same five as before.
+- A made fault in the block itself: `branches_w1.tscn` changed by hand to `"roads":true` (put back afterwards): "every street corner can be reached by road" FAILs on corners [62, -53], [62, -52], [63, -53], [63, -52], the four corners of that square.
+
+**Not verified.** Whether The Branches standing on corners at -4 m, below the water, is right in the game (a wall or a dry pit the map does not hold): with no streets, this check no longer looks there. `check_earth.py` and the game's own checks are where that would show. The sweep's whole `ways_file` line was not run through `tools/check.py`.
+
+**Backlog.** The two reds left in `check_ways.py`: the ring through the ferry square at (-22, -26), and the `house_plot` at (3, -6), whose east corners stand 66 and 69 m from `north_south`'s middle line (the rule is 120 m).
+
+## Windows 726 (2026-12-23 09:18): `check_ways.py` leaves out the squares the map lists as carrying a way by design
+
+*Written by Claude, on the PC.*
+
+**Why.** The line "no way's middle line goes inside a listed square" was red on two crossings that the map lists as made on purpose, in `carry_ways` in `tools/map_sections.json`, which `tools/check_section.py`'s B1 already reads:
+- the ring's bridge over the Coldacre ferry landing's square, (-22, -26): 8 samples. The deck is 4.8 m up and its middle line is 51 m or more from every part of the landing; the landing's own story says "Below the ring's bridge";
+- Market Road (`farm_town_link`) over the square of Oxgate's Main at (-80, 79), `oxgate_main_15n`: 26 samples. Windows 720 laid it there on purpose, and that square's builder measures the road against every building on it.
+
+`check_ways.py` only read a block's own `"ways_through": true`, and these blocks do not say it. The Market Road samples came with Windows 720, but the line showed only its first four, all the ring's, so that entry counted the line as an old red. Writing `ways_through` into the blocks instead would change the game: `core/ways.gd` `_ring_at` stops drawing a block's pavement ring when it is set, and `oxgate_main_15n` has one.
+
+**Changed.** Only `tools/check_ways.py` and its `tools/sweep.json` line. The line also leaves out a square whose block is in `carry_ways`, and says how many such blocks it found. A new made fault, `--break=carry`, reads the block's own word alone again. No map file, block or game script changed, so the version stays.
+
+**The check got looser**, for the twelve blocks in `carry_ways` only. On today's map that is the two crossings above. A way through any other square is still red.
+
+**Verified.**
+- Before (on top of the previous entry): 56 checks, 2 failed. The "inside" line had 34 samples, 8 of the ring's and 26 of `farm_town_link`'s.
+- After: 56 checks, 1 failed. The "inside" line reads "1116 squares listed, those of 12 blocks left out as carrying a way by design".
+- `--break=carry`: the "inside" line fails again, on the ring in (-22, -26) first.
+- `--break=oxgate-street` (a way laid inside (-79, 79), `oxgate_main_14n`, next to Main's square but not on the list) fails the "inside" line, along with the street and reach lines, as before.
+
+**Not verified.** That nothing on these two squares stands under the ways: `check_section.py`'s B1 leaves them out, and `make_oxgate_main.py` measures only Market Road on its square. The sweep's whole `ways_file` line was not run through `tools/check.py`.
+
+**Falls short.** A block on the list may carry any way, not only the one it was made for. Naming the way with the block in `carry_ways` would close that. That is a change to the file's form, so it waits.
+
+**Backlog.** One red left in `check_ways.py`, left alone here because it cannot be fixed small: the `house_plot` at (3, -6), the family house by the start (item 316). Its square is the one cell east of the Plat's edge road. It lays streets on every side, so its east corners [4, -6] and [4, -5] stand 69 and 66 m from `north_south`'s middle line. The rule is 120 m (Windows 15, part 6: the city stops before a motorway). `plat_to_north_south_1` runs between them, about 50 m off. The house uses only its south street, by the gate and drive, but that street ends on [4, -5] all the same. Mending it means moving walaby's house or making the rule allow it, and either is a decision for walaby with pictures, not a check's edit. `check_section.py start --quick` places this line in the start section (R1).
+
+## Iteration 919 (2026-12-23 10:14): Someone a car's burst floors is thrown by it, not held by the crawl in the same moment
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.853
+
+**What changed.** `carfire` was red: someone lying 3.6 m from a burning car's burst was hurt (124) and moved 0.9 m, not thrown. A blast floors a person (damage first, then the impulse), and the impulse shows in `linear_velocity` only after the next physics step, so `_downed_step` read them as still and set the downed crawl (0.35 m/s) over the throw. The crawl now waits until the person has been down `crawl_after` seconds (0.1). `crawl_after` is in `mods/base/people/body.json` beside `crawl_secs`, and `core/npc.gd` reads it from there (default 0.1). Nothing a player does changes except that a body thrown by a blast keeps flying instead of being stopped in the air.
+
+**Verified.**
+- On plain main (`bae2bc02a`): `CARFIRE FAIL: someone lying 3.6 m from it is hurt (124) and thrown 0.9 m; someone 17 m off is untouched (0)`, `CARFIRE: FAIL (1)`.
+- With the fix: `CARFIRE ok: someone lying 3.6 m from it is hurt (124) and thrown 5.0 m; someone 17 m off is untouched (0)`, `CARFIRE: PASS`.
+- Load check: `LOAD fixed=311 roaming=77`, no errors, exit 0.
+
+**Not verified.** `carfire_flame`, `carfire_street` and the rest of the sweep were not rerun; the sweep reruns them. The `carfire` check has no made fault of its own for this line (its `--rule=base:vehicle_fire=0` break fails the whole check); the old code on main is the failing run. Not checked by eye in play, only by the check's numbers.
+
+**Backlog**: unchanged.
+
+## Iteration 920 (2026-12-23 10:24): The default car sound set is car.json's by its word, not the first file by name: the three car-sound lines of TWOCOPY pass, TWOCOPY is still red on 5 lines
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.854
+
+**What changed.** `core/car_sound.gd` took the first sound set read as the fallback for every vehicle with no `"sounds"` line. Sets are read in file-name order, so since `boat.json` (Iteration 220) and then `armored_truck.json` the fallback was not the car's. A set's file may now say `"default": true` (`mods/base/car_sounds/car.json` does; a later mod's wins); with none, the first set read, as before. `--car-sound-break=default` puts the old rule back and is `twocopy`'s made fault (`tools/sweep.json`).
+
+**This changes what a player hears.** Cars with no sound set of their own (and the light aircraft) stop sounding like the boat or the armoured truck and sound like the car. Nothing else about the sound sets changes.
+
+**Verified.** `twocopy` (`tools/test.ps1`, host and guest), on plain main (`bae2bc02a`): `RESULT: FAIL`, 8 `CHECK FAIL` lines: aircraft (it names `the car set is still first: base:armored_truck`), car sounds, a driven car is heard, a hurt player told of the side, someone seen at the wheel, every gun a model, a crash strips the nose, and the return at the start with full health.
+- On this commit: `RESULT: FAIL`, 5 `CHECK FAIL` lines. The three car-sound lines (aircraft, car sounds, driven car heard) pass.
+- With the made fault `-HostArgs --car-sound-break=default` on this commit: `RESULT: FAIL` with all 8 lines again, the three car-sound lines among them.
+- Load check: `LOAD fixed=311 roaming=77`, no errors, exit 0.
+
+**Not verified.** TWOCOPY is still red on 5 lines, none of them touched here: the driver's model is 472 triangles against 300, the biggest gun 1004 against 200 (and a rivet gun missing), the bus driver shows -1, and a hurt player is told of a source 43 m off (42.9 m in this run; 57.4 m on main). The crash's nose and the full-health return fail as well. The log lines the check prints are cut short, so the driver's -1 and the rivet gun were not read again in this run.
+
+**Backlog**: TWOCOPY's five lines stay red and want their own items; Iteration 281's backlog entry for the car sounds is done.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
+
+- 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
 
 - 2026-12-23, 03:07 when written, to the new manager chat. **The stop of 01:19 is lifted**: "listen im falling asleep again, id like you to finish the design document adn get everyone back to work if possible" (03:02). **Rule wording, two modes**: "I do not object" to "Sandbox mode is a toybox. No bull mode is as full a simulation as the game can provide." (his words of 2026-12-22 22:27: "sandbox is a sandbox mode and no bull is full simulation mechanics as the game can provide"). **The radio**: "radio stations are grouped by genre/style/mood"; "claude radio shouldnt even be on there anymore, it was supposed to be removed in favor for the remix tracks." **The sheriff**: "after the locals and before the state police". **Haddad's**: asked about "Main Street starting with Haddad's" in the order of 2026-12-22 19:39, "i dont know wht that is": Haddad's Lunch Counter is a shop an agent named, so it is not his decision and leaves the order.
 

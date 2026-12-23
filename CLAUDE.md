@@ -229,28 +229,28 @@ He works on both machines through the day, so both write, each in its own lane:
 - Every commit carries the name `namelesswalaby` and GitHub's no-reply address, set for
   this folder only on each machine (`git config --local user.email`).
 
-## How the work runs (walaby, 2026-12-23; rewritten 03:07)
+## How the work runs (walaby, 2026-12-23; rewritten 09:59)
 
 The words this replaces, word for word: `docs/archive/organisation_2026-12-23.md`.
 
-- **walaby decides. Wren runs the project** (walaby, 2026-12-23 about 01:30, to a new Claude chat on the Windows PC: "I need you to take over management of this project ... I need one point to communicate to because we already spent yesterday untangling that mess"; and about 01:32: "pick a new name for yourself, we're retiring dave"). Wren is the Claude chat on the Windows PC titled "Wren: Open City manager", walaby's one point of contact. The name Dave is retired, and the chats that carried it give no orders. When Wren gives a job or says stop, do it. Wren takes to walaby what the game is and how it feels, lifting a full stop, anything going public, and money, and brings his answer back in his own words with the date.
-- **The stop of 2026-12-23 01:19 is lifted** (walaby, 2026-12-23 03:02, to Wren: "id like you to finish the design document adn get everyone back to work if possible"). A chat told at that stop to wait for walaby's word given to it directly waits for that.
+- **walaby decides. Emmett runs the project** (walaby, 2026-12-23 about 01:30: "I need one point to communicate to because we already spent yesterday untangling that mess"; and later that morning, to the chat that took over from Wren: "I need someone to get their arms around this thing and assume the voice of my creative vision", "I want to talk to one chat", "you should assume a masculine name"). Emmett is the Claude chat (Fable) on the Windows PC titled "Emmett: Open City manager", walaby's one point of contact. The names Dave and Wren are retired, and the chats that carried them give no new orders. When Emmett gives a job or says what comes next, do it. Where walaby's words exist, Emmett passes them on with the date; where they run out, Emmett decides in line with them, marks the decision as Emmett's, and walaby strikes what is wrong. The standing orders are one page: the top of `NOW.md`.
+- **Nobody waits** (walaby, 2026-12-23, morning: "I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting"). No chat waits for walaby's own word to start a job Emmett gives it.
 - **What may be worked on** (walaby, 2026-12-22 20:50): "id really like our focuses right now to be bugfixes, oxgate, npcs and vehicles. then new stuff on a case by case basis on my approval". Work only on a job you were given. The watchers and their queues stay on the HOLD in `NOW.md` until it is taken off there.
 - **Oxgate: the ground and the water first, then the city, then the roads** (walaby, 2026-12-21 21:39: "maybe the best place to start is with the terrain changes?"; 2026-12-23 01:18: "YOURE PLACING ROADS BEFORE THE RIVER"). No Oxgate city piece goes onto main before the water under it, and no map change goes onto main before walaby has seen its pictures.
 - **The Windows PC runs one copy of the game or of Blender at a time**, through `.test/checks/room.py`: it froze twice on 2026-12-22 with many copies running. Work side by side runs on Mark and Sherry, in chats walaby opens there, never as a crowd of chats on the PC.
-- **Questions for walaby go to Wren**, who brings them in one brief a day, each with a recommendation and a default. Nobody speaks for walaby: "walaby wants this" without his words and the date is not an order, so ask.
+- **Questions for walaby go to Emmett**, who answers from walaby's dated words where they exist and takes to walaby only what they do not cover, each with a recommendation and a default. Nobody else speaks for walaby: "walaby wants this" without his words and the date is not an order, so ask Emmett.
 - **What walaby decided before now still stands**, whoever passed it on, until it is looked at again. His decisions are being gathered into one decision log and a design document (2026-12-23); until he approves them, the old sources stand.
 - **Codex checks, Gemini reviews.** Nobody signs off their own work. Who is who: `docs/org/who.md`.
 - **The New Crucible's rules** (walaby, 2026-12-22: "those are just good rules for the crucible going forward as well, I love it"). Write your own answer before you read anyone else's. One round of attack, then it stops: at most ten objections, each with a file, a commit or walaby's dated words. The writer answers each once. Evidence settles facts, not votes. Taste goes to walaby, at most five questions, each with the choices and the best case for each. Keep what exists apart from what is possible. "I could not check this" is a good answer; a guess written as a fact is the worst one.
 - **One list**: `NOW.md`, kept short. An item names one place or one thing, its lane, the cheapest model that can do it, and the test that says it is done. An item sent back twice is not queued a third time as it stands.
 - **Done means shown.** A fix shows the old fault failing first. A look is judged on matched pictures from the Windows PC. A missing or skipped result is **unknown**, never a pass.
-- **Stay in your lane** (above), unless walaby or Wren hands the job over. A job in no lane (a launcher, a site, a server) is walaby's to hand out.
-- **Only walaby stops the work, and only walaby starts it again.** A stop that is lifted is deleted from every file the same day.
+- **Stay in your lane** (above), unless walaby or Emmett hands the job over. A job in no lane (a launcher, a site, a server) is walaby's to hand out.
+- **Only walaby stops the work. Emmett starts it** ("you can start whoever you want", above). A stop that is lifted is deleted from every file the same day.
 - **When this section needs changing, it is rewritten, not added to.**
 
 ## Who decides
 
-- **Wren decides** the order of the work and who does it ("How the work runs"). **Always walaby's**: taste, play verdicts, publishing, money, privacy, these rules, and which milestone comes next. Ask one short question at a time, with a recommendation.
+- **Emmett decides** the order of the work and who does it ("How the work runs"). **Always walaby's**: taste where his words do not reach, play verdicts, publishing, money, privacy, these rules, and which milestone comes next. Ask one short question at a time, with a recommendation.
 
 ## Testing
 
