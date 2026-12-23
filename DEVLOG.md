@@ -82458,6 +82458,34 @@ In the checks, and whether each is stricter or looser:
 
 **Backlog**: TWOCOPY's five lines stay red and want their own items; Iteration 281's backlog entry for the car sounds is done.
 
+## Windows WNUM (2026-12-23 10:34): Oxgate's east side, ready on a branch, not landed (`ready/oxgate-east-side`)
+
+*Written by Claude, on the PC.*
+
+**What it is.** The east side of Oxgate as built on `oxgate/east-side` (pieces A to E3), brought onto today's main and checked, so it can land straight after the water. It is **ready, not landed**: walaby's order 4 puts no city piece onto main before the water under it, and order 5 no map change before he has seen its pictures. 193 squares: Main at the mile road (a grocery, a bank, a filling station with its garage), Post Street's shops, the laundromat and bar, Tern Street church and hall, the garden centre, South-east School with its yard and the south ballfield, and 181 squares of homes on 18 streets (Mercer, Mallside, Dyer, Ash East, Tern, Rye, Post, Main's own fronts, and the ten by the hospital).
+
+**Changed.** The piece's eight commits were taken one by one onto main (not the whole town branch under them: that would bring 387 other commits). Conflicts, kept main's code each time and added the piece's lines: `tools/make_region.py` (main's downtown, county and campus stay; the east side and its streets are added, and Main's bridge stays behind main's `if river`), `tools/make_painted_json.py` (main's version; the piece's dark kinds added: back yards, park shelters, the playground, the ballfield) and `tools/map_sections.json` (main's list; the piece's carry_ways added). Models, pictures and painters the piece's blocks need that main lacks came with it: the bank, the garden centre, the grocery, the far Post Street shops and the art data of the school, the church hall and the shops (`art/lib/oc_painter_civic.py`, `art/lib/oxgate_shapes.py`, and `art/kit_repaint.py` from `oxgate/town`). `region.json` and `painted.json` were made again by their tools, not merged by hand. Four carry_ways the street maker had kept but no lane crosses today were taken off (`oxgate_clinic_a1`, `oxgate_edge_e1`, `oxgate_edge_e2`, `oxgate_east_wash`), so main's own blocks there are checked as before. The two makers wrote the same blocks as the branch had, byte for byte.
+
+**Verified** (Python only; no Godot, no Blender), main at ec5648095 against this branch:
+- `make_oxgate_east.py`: OXGATE_EAST: PASS (12 places); its 9 made faults (door, drive, path, even, bays, dark, lane, apart, post) each FAIL.
+- `make_oxgate_streets.py`: OXGATE_STREETS: PASS (18 streets, 181 squares, 658 houses, 1,187 homes); its 12 made faults each FAIL.
+- `make_painted_json.py`: PASS, 300 models (main 272).
+- `check_ways.py`: 1 FAIL, the same as main's (the family house's corners by `north_south`, item 316); 1,309 squares read (main 1,116), 160 ways (main 157). Without the piece's carry_ways the "inside a square" line fails on the school lane and the Rye Street lane, so the list holds. `--break=oxgate-street` FAILs.
+- `check_earth.py`: FAIL, the same three verdicts as main (`branches_e1`, `branches_lake_ramp`, `north_arrivals`).
+- `plan_oxgate_town.py`: PLAN_TOWN: PASS, "no square already built is wet or lowered" over 554 squares (main 361); its 10 made faults each FAIL. No square of the piece is in the planned water: the nearest corner, of (-56, 91), is 890 m from the open water's shore, 1,611 m from today's river and 1,747 m from the ring.
+- `check_section.py --quick`: `country_south_west`, where all 193 squares are, PASS (B1: 346 squares, 0 under a way; main 168). `oxgate` (the farm town's 16 squares) PASS, unchanged.
+
+**Not verified, and owed before it lands** (the PC runs one copy at a time and the water holds it):
+- `godot --headless --import` for the 58 new models (none has an import file), then the load check (`LOAD fixed=311`).
+- `tools/oxgate_east.tscn` and `tools/oxgate_streets.tscn` (the walks: doors, drives, sidewalks). The source branch says neither was run after its last mends.
+- R2 and R3 of `check_section.py` (the junctions, Godot), the frame time and memory over the 193 squares (E3's own note: about 1 MB a square).
+- walaby's pictures of the east side, by daylight and at night, from the section's fixed views.
+- The art scripts were not rebuilt in Blender: the models are the source branch's own files.
+
+**Falls short.** The piece holds (-64, 69) and (-64, 72) as homes (`oxgate_st_64_69`, `oxgate_st_64_72`); `oxgate/highway-places` builds there too. Whichever lands second must give way. `make_oxgate_east.py` fails with a TypeError on a `region.json` made before it (Main's look is then one entry, not a list): run `make_region.py` first.
+
+**Backlog.** Land after the water and after walaby's pictures; the manager numbers this entry and the version at landing.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
