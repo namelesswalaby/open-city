@@ -1,0 +1,35 @@
+{
+  "bytes": 164112,
+  "triangles_drawn": 388,
+  "surfaces_drawn": 10,
+  "triangles_solid": 348,
+  "vertices_drawn": 780,
+  "images": [
+    {
+      "size": [
+        1024,
+        512
+      ],
+      "png_bytes": 101576,
+      "video_memory_rgba8_kb": 2731,
+      "video_memory_bc1_kb": 341
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_boxcar_painted_b",
+  "file": "mods/base/models/oxgate_boxcar_painted_b.glb",
+  "blender": "5.3.0",
+  "notes": "Painted Oxgate 50 ft outside-post boxcar (freight green livery). Same size, solid shape, open hold (`inside`), moving doors (`door_l`, `door_r`), trucks (`bogie_a`, `bogie_b`), wheelsets (`axle_<a|b>_<1|2>`) and coupler markers as oxgate_boxcar, on one 1024 x 512 image."
+}

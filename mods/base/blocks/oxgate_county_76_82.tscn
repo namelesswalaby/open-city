@@ -11,7 +11,7 @@
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_garden_flats_b_painted.glb" id="kit_garden_flats_b_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_shed_painted.glb" id="kit_shed_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_shotgun_house_painted_b.glb" id="kit_shotgun_house_painted_b"]
-[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_fourplex.glb" id="oxgate_fourplex"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_fourplex_painted.glb" id="oxgate_fourplex_painted"]
 
 [node name="oxgate_county_76_82" type="Node3D"]
 script = ExtResource("block")
@@ -152,7 +152,7 @@ metadata/front = 7
 metadata/about = "three deputies on three shifts"
 metadata/homes = 1
 
-[node name="Home3" parent="Buildings" instance=ExtResource("oxgate_fourplex")]
+[node name="Home3" parent="Buildings" instance=ExtResource("oxgate_fourplex_painted")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.25, 0, 24.4)
 metadata/pad = "flats"
 metadata/height = 9.9

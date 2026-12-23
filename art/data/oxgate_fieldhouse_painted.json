@@ -1,0 +1,35 @@
+{
+  "bytes": 633864,
+  "triangles_drawn": 672,
+  "surfaces_drawn": 2,
+  "triangles_solid": 672,
+  "vertices_drawn": 1344,
+  "images": [
+    {
+      "size": [
+        1024,
+        3200
+      ],
+      "png_bytes": 536411,
+      "video_memory_rgba8_kb": 17067,
+      "video_memory_bc1_kb": 2133
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_fieldhouse_painted",
+  "file": "mods/base/models/oxgate_fieldhouse_painted.glb",
+  "blender": "5.3.0",
+  "notes": "Oxgate University's Collegiate Fieldhouse, painted: red brick arena with dark-brick pilasters, tall mullioned clerestory windows, blank Station Street frieze tablet, five-segment barrel-vaulted roof, and walkable maple basketball court, cantilevered hoops, four-tier north bleachers, west locker room, and east stadium tunnel. One role, `painted`, in its own colours: not for a block to tint. The rooms are a part of their own, `inside`. Same solid shape as oxgate_fieldhouse."
+}

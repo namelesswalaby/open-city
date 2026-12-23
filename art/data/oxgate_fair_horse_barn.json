@@ -1,0 +1,57 @@
+{
+  "model": "oxgate_fair_horse_barn",
+  "file": "mods/base/models/oxgate_fair_horse_barn.glb",
+  "bytes": 634544,
+  "blender": "5.3.0",
+  "built": "2026-12-22",
+  "build_seconds": 5.36,
+  "triangles": 4308,
+  "drawn_triangles": 2388,
+  "surfaces": 2,
+  "image_px": [
+    1024,
+    1024
+  ],
+  "size_m": [
+    20.0,
+    50.1,
+    7.76
+  ],
+  "roles": [
+    "painted",
+    "sign_panel"
+  ],
+  "notes": "Oxgate fairgrounds: barn 3, the racing club's stable, 20 x 50 m, 1948 (long axis z, front +Z). A 12.6 m barn with a raised spine of windows (7.5 m), 3.4 x 3.3 m doors at both ends, a 4.2 m aisle with 20 stalls, a passage across the middle, an office with a cot and a tack room; a deep cooling-out porch down the west side; the east lean-to boarded for hay at the front and open for sulkies behind. Step-free. The porch-side stable doors are painted and do not open. One painted image, two surfaces. Blank sign boards (sign_panel).",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_fair_horse_barn",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2388,
+      "roles": [
+        "painted",
+        "sign_panel"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1920,
+      "roles": [
+        "board"
+      ]
+    }
+  ]
+}

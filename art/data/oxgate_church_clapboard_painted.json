@@ -1,0 +1,35 @@
+{
+  "bytes": 561972,
+  "triangles_drawn": 1068,
+  "surfaces_drawn": 2,
+  "triangles_solid": 1912,
+  "vertices_drawn": 2160,
+  "images": [
+    {
+      "size": [
+        1024,
+        1920
+      ],
+      "png_bytes": 361286,
+      "video_memory_rgba8_kb": 10240,
+      "video_memory_bc1_kb": 1280
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_church_clapboard_painted",
+  "file": "mods/base/models/oxgate_church_clapboard_painted.glb",
+  "blender": "5.3.0",
+  "notes": "Walnut Street Gospel Hall, painted: white clapboard meeting house with pointed amber windows, louvered belfry, porch, steps and ramp, the plain oak nave and the pantry lean-to with firewood walked in; blank message board. One role, `painted`, in its own colours: not for a block to tint. The rooms are a part of their own, `inside`. Same solid shape as oxgate_church_clapboard."
+}

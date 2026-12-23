@@ -1,0 +1,35 @@
+{
+  "bytes": 187256,
+  "triangles_drawn": 786,
+  "surfaces_drawn": 1,
+  "triangles_solid": 696,
+  "vertices_drawn": 1572,
+  "images": [
+    {
+      "size": [
+        512,
+        768
+      ],
+      "png_bytes": 79773,
+      "video_memory_rgba8_kb": 2048,
+      "video_memory_bc1_kb": 256
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_station_walk_painted",
+  "file": "mods/base/models/oxgate_station_walk_painted.glb",
+  "blender": "5.3.0",
+  "notes": "The painted Union Station north covered passenger walkway and taxi drop-off shelter: brick-paved promenade with yellow tactile strips, west brick-and-glass windbreak with mid-walk opening, open east cast-iron colonnade, flared waiting alcove with oak bench, timetable board and depot clock under dark-slate gable canopies. One role, `painted`, in its own colors. Same solid shape as oxgate_station_walk."
+}

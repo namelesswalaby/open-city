@@ -1389,9 +1389,10 @@ def borrow_solid(module, name):
         pass
     finally:
         oc.export = was
-    seen, solid = kept["parts"]
-    seen.bm.free()
-    bpy.data.objects.remove(seen.obj)
+    seen, solid, *named = kept["parts"]
+    for part in [seen] + named:                           # moving parts are the painted script's own to draw again
+        part.bm.free()
+        bpy.data.objects.remove(part.obj)
     solid.finish()
     solid.obj.data.materials.clear()
     return solid.obj

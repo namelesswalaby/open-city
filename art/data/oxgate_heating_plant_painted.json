@@ -1,0 +1,35 @@
+{
+  "bytes": 704408,
+  "triangles_drawn": 434,
+  "surfaces_drawn": 2,
+  "triangles_solid": 384,
+  "vertices_drawn": 868,
+  "images": [
+    {
+      "size": [
+        1024,
+        2752
+      ],
+      "png_bytes": 643210,
+      "video_memory_rgba8_kb": 14677,
+      "video_memory_bc1_kb": 1835
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_heating_plant_painted",
+  "file": "mods/base/models/oxgate_heating_plant_painted.glb",
+  "blender": "5.3.0",
+  "notes": "Oxgate University's Central Steam and Heating Plant, painted: weathered industrial collegiate brick with pilasters, tall multi-pane steel-sash factory windows, blank Station Street tablet, glazed rooftop monitor, tapered 36-meter NW brick smokestack with limestone collar, and walkable concrete boiler and turbine hall. One role, `painted`, in its own colours: not for a block to tint. The rooms are a part of their own, `inside`. Same solid shape as oxgate_heating_plant."
+}

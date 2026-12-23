@@ -1,0 +1,35 @@
+{
+  "bytes": 521304,
+  "triangles_drawn": 1294,
+  "surfaces_drawn": 2,
+  "triangles_solid": 608,
+  "vertices_drawn": 2644,
+  "images": [
+    {
+      "size": [
+        1024,
+        2240
+      ],
+      "png_bytes": 371828,
+      "video_memory_rgba8_kb": 11947,
+      "video_memory_bc1_kb": 1493
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_market_house_painted",
+  "file": "mods/base/models/oxgate_market_house_painted.glb",
+  "blender": "5.3.0",
+  "notes": "Oxgate's 1894 Market House, painted: red brick and limestone, stepped gables with blank frieze plaques, slate roof with its glazed clerestory and copper bell cupola, side awnings over produce tables, and the walk-through hall with six stalls. One role, `painted`, in its own colours: not for a block to tint. The rooms are a part of their own, `inside`. Same solid shape as oxgate_market_house."
+}

@@ -8,7 +8,7 @@
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_bike_rack.glb" id="kit_bike_rack"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_carriage_house_painted.glb" id="kit_carriage_house_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_carriage_house_painted_b.glb" id="kit_carriage_house_painted_b"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_mailbox_cluster.glb" id="kit_mailbox_cluster"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_mailbox_cluster_painted.glb" id="kit_mailbox_cluster_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_victorian_brick_painted.glb" id="kit_victorian_brick_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_victorian_brick_painted_c.glb" id="kit_victorian_brick_painted_c"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_victorian_frame_painted.glb" id="kit_victorian_frame_painted"]
@@ -345,11 +345,11 @@ metadata/pad = false
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -14.85, 0, -11.0)
 metadata/pad = false
 
-[node name="Mail4" parent="Buildings" instance=ExtResource("kit_mailbox_cluster")]
+[node name="Mail4" parent="Buildings" instance=ExtResource("kit_mailbox_cluster_painted")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 32.85, 0, -38.1)
 metadata/pad = false
 
-[node name="Mail6" parent="Buildings" instance=ExtResource("kit_mailbox_cluster")]
+[node name="Mail6" parent="Buildings" instance=ExtResource("kit_mailbox_cluster_painted")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.85, 0, 38.1)
 metadata/pad = false
 

@@ -1,0 +1,11 @@
+{"size": [256, 256], "pieces": [
+{"name": "tabletop", "rect": [8, 8, 160, 60], "wrap": false, "metres": [2.18, 0.782]},
+{"name": "tabletop underside", "rect": [8, 88, 96, 36], "wrap": false, "metres": [2.18, 0.782]},
+{"name": "bench front", "rect": [120, 88, 128, 24], "wrap": false, "metres": [1.76, 0.286]},
+{"name": "bench back", "rect": [120, 128, 128, 24], "wrap": false, "metres": [1.76, 0.286]},
+{"name": "cedar edge", "rect": [8, 168, 128, 12], "wrap": false, "metres": [2.18, 0.06]},
+{"name": "plank ends", "rect": [8, 200, 64, 12], "wrap": false, "metres": [0.782, 0.06]},
+{"name": "green pipe frame", "rect": [152, 168, 96, 16], "wrap": false, "metres": [1.48, 0.2]},
+{"name": "west leg with brass tag", "rect": [88, 200, 64, 16], "wrap": false, "metres": [0.8, 0.2]},
+{"name": "umbrella sleeve", "rect": [184, 8, 16, 32], "wrap": false, "metres": [0.16, 0.4]}
+]}

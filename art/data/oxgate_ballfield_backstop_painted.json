@@ -1,0 +1,35 @@
+{
+  "bytes": 134384,
+  "triangles_drawn": 938,
+  "surfaces_drawn": 1,
+  "triangles_solid": 696,
+  "vertices_drawn": 1932,
+  "images": [
+    {
+      "size": [
+        256,
+        256
+      ],
+      "png_bytes": 11511,
+      "video_memory_rgba8_kb": 341,
+      "video_memory_bc1_kb": 43
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_ballfield_backstop_painted",
+  "file": "mods/base/models/oxgate_ballfield_backstop_painted.glb",
+  "blender": "5.3.0",
+  "notes": "The painted municipal ballfield diamond backstop: angled galvanized pipe frame with forward foul-ball hood, open see-through chain-link wire lattice, painted green base kickboards, west bat/helmet rack and blank rules board, and east walk-through gateway with swung-open gate leaf and umpire ball bucket. One role, `painted`, in its own colors. Same solid shape as oxgate_ballfield_backstop."
+}

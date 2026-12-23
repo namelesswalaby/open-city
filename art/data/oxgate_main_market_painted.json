@@ -1,0 +1,35 @@
+{
+  "bytes": 397708,
+  "triangles_drawn": 152,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 304,
+  "images": [
+    {
+      "size": [
+        1024,
+        960
+      ],
+      "png_bytes": 383065,
+      "video_memory_rgba8_kb": 5120,
+      "video_memory_bc1_kb": 640
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_main_market_painted",
+  "file": "mods/base/models/oxgate_main_market_painted.glb",
+  "blender": "5.3.0",
+  "notes": "Market Road's pavements, painted: poured walks with kerbs, chalk and gum, and old brick round the point building. No road (the map's own), no body, as today's. One role, `painted`, in its own colours: not for a block to tint. No solid shape, as oxgate_main_rails."
+}

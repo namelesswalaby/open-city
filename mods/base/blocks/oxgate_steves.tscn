@@ -4,13 +4,12 @@
 [ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
 [ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
 [ext_resource type="Script" path="res://core/blocks/night_glass.gd" id="night_glass"]
-[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_gate_new.glb" id="oxgate_gate_new"]
 [ext_resource type="PackedScene" path="res://mods/base/models/oxgate_gate_old.glb" id="oxgate_gate_old"]
 [ext_resource type="PackedScene" path="res://mods/base/models/oxgate_house_new.glb" id="oxgate_house_new"]
 [ext_resource type="PackedScene" path="res://mods/base/models/oxgate_house_old.glb" id="oxgate_house_old"]
 [ext_resource type="PackedScene" path="res://mods/base/models/oxgate_rails.glb" id="oxgate_rails"]
-[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_shed_new.glb" id="oxgate_shed_new"]
-[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_shed_old.glb" id="oxgate_shed_old"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_shed_new_painted.glb" id="oxgate_shed_new_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_shed_old_painted.glb" id="oxgate_shed_old_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/steves_store.glb" id="steves_store"]
 
 [node name="oxgate_steves" type="Node3D"]
@@ -64,10 +63,10 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0.0, 0, -36.0)
 [node name="Gate3" parent="Yards" instance=ExtResource("oxgate_gate_old")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 18.0, 0, -36.0)
 
-[node name="Shed3" parent="Yards" instance=ExtResource("oxgate_shed_old")]
+[node name="Shed3" parent="Yards" instance=ExtResource("oxgate_shed_old_painted")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 9.0, 0, -18.0)
 
-[node name="Shed4" parent="Yards" instance=ExtResource("oxgate_shed_new")]
+[node name="Shed4" parent="Yards" instance=ExtResource("oxgate_shed_new_painted")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 27.0, 0, -18.0)
 
 [node name="Fences" type="Node3D" parent="."]

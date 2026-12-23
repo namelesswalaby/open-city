@@ -1,0 +1,17 @@
+{
+  "models": {
+    "oxgate_fair_gate_painted_far": {
+      "lit": {
+        "image": [1024, 448],
+        "share": 0.6,
+        "lamp": "#ffd08a",
+        "power": 1.4,
+        "windows": [
+          [896, 248, 944, 280],
+          [232, 88, 473, 203],
+          [232, 224, 393, 314]
+        ]
+      }
+    }
+  }
+}

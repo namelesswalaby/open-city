@@ -1,0 +1,13 @@
+{"size": [768, 1984], "pieces": [
+{"name": "warehouse front", "rect": [0, 8, 768, 646], "wrap": true, "metres": [20.0, 17.0]},
+{"name": "warehouse inside", "rect": [0, 1032, 768, 127], "wrap": true, "metres": [20.0, 4.24]},
+{"name": "end wall", "rect": [0, 672, 768, 340], "wrap": true, "metres": [20.0, 17.0]},
+{"name": "roof", "rect": [520, 1296, 216, 442], "wrap": false, "metres": [19.12, 39.12]},
+{"name": "parapet", "rect": [0, 1248, 768, 27], "wrap": true, "metres": [20.0, 0.9]},
+{"name": "jamb", "rect": [560, 1760, 18, 131], "wrap": false, "metres": [0.44, 3.2]},
+{"name": "post", "rect": [520, 1760, 19, 158], "wrap": false, "metres": [0.48, 4.0]},
+{"name": "floor", "rect": [8, 1296, 240, 491], "wrap": false, "metres": [19.12, 39.12]},
+{"name": "ceiling", "rect": [264, 1296, 240, 491], "wrap": false, "metres": [19.12, 39.12]},
+{"name": "canopy", "rect": [0, 1176, 768, 51], "wrap": true, "metres": [20.0, 1.7]},
+{"name": "crates", "rect": [600, 1760, 92, 96], "wrap": false, "metres": [2.3, 2.4]}
+]}

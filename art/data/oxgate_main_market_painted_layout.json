@@ -1,0 +1,6 @@
+{"size": [1024, 960], "pieces": [
+{"name": "walk a", "rect": [0, 536, 1024, 145], "wrap": true, "metres": [12.0, 1.7]},
+{"name": "walk b", "rect": [0, 704, 1024, 145], "wrap": true, "metres": [12.0, 1.7]},
+{"name": "brick", "rect": [0, 8, 1024, 512], "wrap": true, "metres": [8.0, 4.0]},
+{"name": "kerb face", "rect": [8, 872, 48, 32], "wrap": false, "metres": [1.0, 0.7]}
+]}

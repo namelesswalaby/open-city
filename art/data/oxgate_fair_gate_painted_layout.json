@@ -1,0 +1,18 @@
+{"size": [1024, 448], "pieces": [
+{"name": "brick pier a", "rect": [8, 88, 90, 242], "wrap": false, "metres": [1.6, 4.3]},
+{"name": "brick pier b", "rect": [120, 88, 90, 242], "wrap": false, "metres": [1.6, 4.3]},
+{"name": "wing wall", "rect": [496, 200, 190, 95], "wrap": false, "metres": [3.4, 1.7]},
+{"name": "limestone", "rect": [0, 8, 1024, 22], "wrap": true, "metres": [8.0, 0.4]},
+{"name": "limestone top", "rect": [896, 200, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "dark steel", "rect": [960, 200, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "lamp globe", "rect": [896, 248, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "name board", "rect": [496, 88, 492, 90], "wrap": false, "metres": [8.2, 1.5]},
+{"name": "booth base", "rect": [416, 312, 203, 67], "wrap": false, "metres": [2.9, 0.96]},
+{"name": "ticket window", "rect": [232, 88, 241, 115], "wrap": false, "metres": [2.68, 1.28]},
+{"name": "booth side window", "rect": [232, 224, 161, 90], "wrap": false, "metres": [2.3, 1.28]},
+{"name": "painted wood", "rect": [0, 48, 1024, 22], "wrap": true, "metres": [8.0, 0.34]},
+{"name": "counter", "rect": [960, 248, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "concrete", "rect": [896, 296, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "booth header", "rect": [640, 312, 189, 23], "wrap": false, "metres": [2.1, 0.26]},
+{"name": "booth roof", "rect": [704, 200, 173, 94], "wrap": false, "metres": [3.6, 1.95]}
+]}

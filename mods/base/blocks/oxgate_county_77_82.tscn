@@ -16,7 +16,7 @@
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_shopfront_wide_painted.glb" id="kit_shopfront_wide_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/mill_glebe_duplex_painted.glb" id="mill_glebe_duplex_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/oxgate_downtown_signs_77_82n.glb" id="oxgate_downtown_signs_77_82n"]
-[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_fourplex.glb" id="oxgate_fourplex"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_fourplex_painted.glb" id="oxgate_fourplex_painted"]
 
 [node name="oxgate_county_77_82" type="Node3D"]
 script = ExtResource("block")
@@ -160,7 +160,7 @@ metadata/walk_in = true
 metadata/front = 15
 metadata/about = "Coin Laundry & Pinball"
 
-[node name="Home1" parent="Buildings" instance=ExtResource("oxgate_fourplex")]
+[node name="Home1" parent="Buildings" instance=ExtResource("oxgate_fourplex_painted")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.85, 0, 26.8)
 metadata/pad = "flats"
 metadata/height = 9.9

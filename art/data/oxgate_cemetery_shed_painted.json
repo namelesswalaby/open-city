@@ -1,0 +1,35 @@
+{
+  "bytes": 202908,
+  "triangles_drawn": 508,
+  "surfaces_drawn": 2,
+  "triangles_solid": 600,
+  "vertices_drawn": 1016,
+  "images": [
+    {
+      "size": [
+        1024,
+        512
+      ],
+      "png_bytes": 123620,
+      "video_memory_rgba8_kb": 2731,
+      "video_memory_bc1_kb": 341
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_cemetery_shed_painted",
+  "file": "mods/base/models/oxgate_cemetery_shed_painted.glb",
+  "blender": "5.3.0",
+  "notes": "The painted municipal cemetery sexton's and groundskeeping tool shed: olive clapboard tool house on a limestone skirt under a dark-slate gable roof with brick chimney, swung-open double mower doors, blank grounds sign, workbench, tool rack and walk-behind mower, joined to an open east timber lean-to with topsoil and gravel bins, curbstones and wheelbarrow. One role, `painted`, in its own colors. The tool-house room is in `inside`. Same solid shape as oxgate_cemetery_shed."
+}

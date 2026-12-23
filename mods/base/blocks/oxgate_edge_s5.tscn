@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
 [ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_ditch_culvert.glb" id="kit_ditch_culvert"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_ditch_culvert_painted.glb" id="kit_ditch_culvert_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_field_gate.glb" id="kit_field_gate"]
 
 [node name="oxgate_edge_s5" type="Node3D"]
@@ -14,7 +14,7 @@ metadata/_about = "A square of Oxgate's ragged edge (NOW.md item 553; the design
 
 [node name="Buildings" type="Node3D" parent="."]
 
-[node name="Ditch" parent="Buildings" instance=ExtResource("kit_ditch_culvert")]
+[node name="Ditch" parent="Buildings" instance=ExtResource("kit_ditch_culvert_painted")]
 transform = Transform3D(-1.0, 0, 0.0, 0, 1, 0, -0.0, 0, -1.0, 0.0, 0, -40.0)
 metadata/pad = false
 

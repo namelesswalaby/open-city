@@ -1,0 +1,21 @@
+{"size": [512, 768], "pieces": [
+{"name": "walkway pavers", "rect": [8, 8, 116, 360], "wrap": false, "metres": [3.6, 11.2]},
+{"name": "pavilion pavers", "rect": [272, 8, 160, 140], "wrap": false, "metres": [5.04, 4.4]},
+{"name": "brick splash wall", "rect": [240, 280, 160, 40], "wrap": false, "metres": [3.84, 0.88]},
+{"name": "glazed windscreen", "rect": [272, 168, 96, 90], "wrap": false, "metres": [1.88, 1.76]},
+{"name": "alcove timetable glass", "rect": [384, 168, 64, 90], "wrap": false, "metres": [1.2, 1.76]},
+{"name": "slate canopy roof", "rect": [144, 8, 112, 240], "wrap": false, "metres": [2.3, 5.8]},
+{"name": "canopy soffit", "rect": [144, 264, 80, 80], "wrap": false, "metres": [2.8, 2.8]},
+{"name": "iron gable end", "rect": [240, 336, 160, 40], "wrap": false, "metres": [5.6, 1.24]},
+{"name": "portal sign board", "rect": [8, 384, 144, 24], "wrap": false, "metres": [3.1, 0.44]},
+{"name": "cast iron column", "rect": [448, 8, 16, 112], "wrap": false, "metres": [0.3, 2.55]},
+{"name": "limestone plinth", "rect": [464, 248, 32, 32], "wrap": false, "metres": [0.6, 0.6]},
+{"name": "oak waiting bench", "rect": [168, 392, 112, 24], "wrap": false, "metres": [2.6, 0.48]},
+{"name": "depot clock face", "rect": [464, 136, 40, 40], "wrap": false, "metres": [0.56, 0.56]},
+{"name": "hanging globe lamp", "rect": [416, 280, 24, 28], "wrap": false, "metres": [0.26, 0.3]},
+{"name": "station litter bin", "rect": [464, 192, 24, 36], "wrap": false, "metres": [0.44, 0.76]},
+{"name": "plain concrete", "rect": [456, 296, 14, 14], "wrap": false, "metres": [0.5, 0.5]},
+{"name": "plain iron", "rect": [488, 296, 14, 14], "wrap": false, "metres": [0.5, 0.5]},
+{"name": "plain brass", "rect": [416, 328, 14, 14], "wrap": false, "metres": [0.5, 0.5]},
+{"name": "plain dark", "rect": [448, 328, 14, 14], "wrap": false, "metres": [0.5, 0.5]}
+]}

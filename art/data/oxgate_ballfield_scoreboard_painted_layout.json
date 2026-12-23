@@ -1,0 +1,14 @@
+{"size": [512, 512], "pieces": [
+{"name": "scoreboard front", "rect": [40, 8, 270, 112], "wrap": false, "metres": [5.4, 2.24]},
+{"name": "scoreboard back", "rect": [40, 136, 180, 76], "wrap": false, "metres": [5.4, 2.24]},
+{"name": "blank sponsor panel", "rect": [240, 136, 184, 32], "wrap": false, "metres": [4.1, 0.7]},
+{"name": "booster clock dial", "rect": [328, 8, 64, 64], "wrap": false, "metres": [1.2, 1.2]},
+{"name": "steel H-column mast", "rect": [8, 8, 16, 128], "wrap": false, "metres": [0.36, 5.0]},
+{"name": "galvanized girt", "rect": [240, 184, 96, 14], "wrap": false, "metres": [2.4, 0.22]},
+{"name": "disconnect box", "rect": [440, 56, 24, 32], "wrap": false, "metres": [0.38, 0.52]},
+{"name": "PA horn mouth", "rect": [440, 8, 32, 32], "wrap": false, "metres": [0.5, 0.5]},
+{"name": "plain concrete", "rect": [488, 8, 14, 14], "wrap": false, "metres": [0.5, 0.5]},
+{"name": "plain green", "rect": [488, 40, 14, 14], "wrap": false, "metres": [0.5, 0.5]},
+{"name": "plain gold", "rect": [480, 72, 14, 14], "wrap": false, "metres": [0.5, 0.5]},
+{"name": "plain dark", "rect": [440, 104, 14, 14], "wrap": false, "metres": [0.5, 0.5]}
+]}

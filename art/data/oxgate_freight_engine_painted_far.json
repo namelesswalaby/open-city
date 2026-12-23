@@ -1,0 +1,35 @@
+{
+  "bytes": 18032,
+  "triangles_drawn": 80,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 160,
+  "images": [
+    {
+      "size": [
+        256,
+        128
+      ],
+      "png_bytes": 9538,
+      "video_memory_rgba8_kb": 171,
+      "video_memory_bc1_kb": 21
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_freight_engine_painted_far",
+  "file": "mods/base/models/oxgate_freight_engine_painted_far.glb",
+  "blender": "5.3.0",
+  "notes": "Painted Oxgate freight engine from far off: quarter-size image, one surface, no solid shape."
+}

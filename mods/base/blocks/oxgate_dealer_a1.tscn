@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
 [ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
 [ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_large_showroom.glb" id="kit_large_showroom"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_large_showroom_painted.glb" id="kit_large_showroom_painted"]
 
 [node name="oxgate_dealer_a1" type="Node3D"]
 script = ExtResource("block")
@@ -220,7 +220,7 @@ color = Color(0.9, 0.9, 0.88, 1)
 
 [node name="Buildings" type="Node3D" parent="."]
 
-[node name="Showroom" parent="Buildings" instance=ExtResource("kit_large_showroom")]
+[node name="Showroom" parent="Buildings" instance=ExtResource("kit_large_showroom_painted")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0, 2.5)
 metadata/pad = false
 metadata/height = 7.4

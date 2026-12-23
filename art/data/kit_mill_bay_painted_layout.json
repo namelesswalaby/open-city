@@ -1,0 +1,15 @@
+{"size": [768, 2624], "pieces": [
+{"name": "mill front", "rect": [0, 8, 768, 965], "wrap": true, "metres": [20.0, 25.4]},
+{"name": "mill inside", "rect": [0, 1520, 768, 121], "wrap": true, "metres": [20.0, 4.04]},
+{"name": "end wall", "rect": [0, 992, 768, 508], "wrap": true, "metres": [20.0, 25.4]},
+{"name": "roof", "rect": [520, 1936, 216, 442], "wrap": false, "metres": [19.12, 39.12]},
+{"name": "parapet", "rect": [0, 1848, 768, 27], "wrap": true, "metres": [20.0, 0.9]},
+{"name": "jamb", "rect": [680, 2400, 18, 131], "wrap": false, "metres": [0.44, 3.2]},
+{"name": "post", "rect": [520, 2400, 19, 158], "wrap": false, "metres": [0.48, 4.0]},
+{"name": "floor", "rect": [8, 1936, 240, 491], "wrap": false, "metres": [19.12, 39.12]},
+{"name": "ceiling", "rect": [264, 1936, 240, 491], "wrap": false, "metres": [19.12, 39.12]},
+{"name": "cornice", "rect": [0, 1896, 768, 21], "wrap": true, "metres": [20.0, 0.55]},
+{"name": "clerestory", "rect": [0, 1760, 768, 72], "wrap": true, "metres": [20.0, 1.9]},
+{"name": "monitor roof", "rect": [0, 1664, 768, 78], "wrap": true, "metres": [20.0, 4.9]},
+{"name": "hopper", "rect": [560, 2400, 104, 136], "wrap": false, "metres": [2.6, 3.4]}
+]}
