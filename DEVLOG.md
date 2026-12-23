@@ -84016,6 +84016,32 @@ At 150 ms the fault did not show on today's code either (two runs of eight), so 
 
 **Backlog.** Comments for the 19 calls with none; the machine of the 14 "NOT KNOWN" events.
 
+## Iteration 971 (2026-12-23 16:45): Oxgate's painted town squares on a guest's screen are checked: the guest halves of Windows 727 and 731 pass
+
+*Written by Claudia, on the Mac.*
+
+**What a player sees.** Nothing new; the game is not changed. A guest standing in the strip, the mall, the hospital, the medical offices or the clinic sees the painted models the host sees, with the same lit windows, and a car driven through the lots is in the same place on both copies.
+
+**What changed.** Tests only, so no version step. New `tools/town_guest.gd` (`--townguest --map=base:region`, host and guest; `--townguest-only=strip|mall|hospital|medical|clinic`). For each piece both copies stand in it and:
+- T1 count, within 150 m, the painted surfaces (material with a painted image), those lit (a window mask or a light picture), the meshes and the stamped instances: guest = host. Strip 185 painted, 154 lit, 821 meshes, 106 stamped; mall 28, 0, 905, 75; hospital 29, 6, 404, 133; medical offices 40, 10, 416, 123; clinic 26, 6, 403, 244.
+- T2 the guest asks for a sedan, gets in and drives it 12 s through the lots: the host's copy is 0.00 to 1.40 m from the guest's and on the ground (-0.05 to 0.08 m).
+- T3 the guest walks 8 s: the host has it 0.00 m from where it says, on the ground.
+
+**Verified.** Headless on Mark, one host and one guest, on main at 6a0c1052d.
+- All five pieces: `TOWNGUEST: PASS` (20 verdicts), host and guest exit 0.
+- Made faults on the guest, on the strip: `--townguest-break=plain` (5 painted surfaces fewer) fails T1 (180 against 185); `--townguest-break=lift` (everything 3 m high) fails T2 (3.46 m) and T3 (3.00 m).
+- Load check: `LOAD fixed=311 roaming=77`, no errors, exit 0 (before landing).
+
+**Faults seen in the town's scenes (not mended, as ordered).**
+- **Mall, the square at x -6150, z 8250 and the squares round it:** 28 painted surfaces and **none with lit windows or a light picture**, on the host and on the guest alike. The other four pieces have lit surfaces (154, 6, 10, 6). Windows 731 says the mall's windows light at night; they do not appear to.
+- The scenes of these squares have no walk-in door (they are painted fronts), so "walks through a painted door" is **not checked**; the check says so in its header.
+
+**The checks changed.** One check added; not in the sweep (about 9 minutes).
+
+**Not verified.** Windows, a window, night itself (lit surfaces are counted, not seen lit), the strip's own tools. The further town pieces that come onto main this afternoon: the check takes a piece by name in a list (`PIECES`), so each is one line.
+
+**Backlog.** The gorge's guest half, when it lands.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
