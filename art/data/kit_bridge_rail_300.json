@@ -1,0 +1,59 @@
+{
+  "model": "kit_bridge_rail_300",
+  "file": "mods/base/models/kit_bridge_rail_300.glb",
+  "bytes": 236120,
+  "blender": "5.3.0",
+  "built": "2026-12-23",
+  "build_seconds": 0.09,
+  "triangles": 4180,
+  "size_m": [
+    300.0,
+    8.4,
+    34.77
+  ],
+  "roles": [
+    "lamp",
+    "steel",
+    "steel_rib",
+    "stone",
+    "stone_wet",
+    "timber"
+  ],
+  "notes": "300 m single-track freight railway bridge (75, 50, 50, 50 and 75 m) over Oxgate's big river: three 50 m steel deck trusses (10 m panels, 8.0 m deep) on four tall stone piers (+/-25 and +/-75 m, feet -33.7 m, double-ended cutwaters), flanked on each bank by five 15 m deck plate girder spans on four braced steel bents (90, 105, 120, 135 m, feet 1.5 m below bank line) paired into towers, +/-150 m stone abutments, 3.80 m open timber deck, full-length 1.20 m +Z service walk with 1.07 m handrail, and two midspan river lamps.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_bridge_rail_300",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 3596,
+      "roles": [
+        "steel_rib",
+        "timber",
+        "steel",
+        "lamp",
+        "stone_wet",
+        "stone"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 584,
+      "roles": [
+        "steel"
+      ]
+    }
+  ]
+}
