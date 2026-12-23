@@ -82422,6 +82422,30 @@ In the checks, and whether each is stricter or looser:
 
 **Backlog.** One red left in `check_ways.py`, left alone here because it cannot be fixed small: the `house_plot` at (3, -6), the family house by the start (item 316). Its square is the one cell east of the Plat's edge road. It lays streets on every side, so its east corners [4, -6] and [4, -5] stand 69 and 66 m from `north_south`'s middle line. The rule is 120 m (Windows 15, part 6: the city stops before a motorway). `plat_to_north_south_1` runs between them, about 50 m off. The house uses only its south street, by the gate and drive, but that street ends on [4, -5] all the same. Mending it means moving walaby's house or making the rule allow it, and either is a decision for walaby with pictures, not a check's edit. `check_section.py start --quick` places this line in the start section (R1).
 
+## Windows WNUM (2026-12-23 10:08): Oxgate's Main Street names its painted models, and Oxgate says its own name: ready on a branch, not landed
+
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.853 (provisional: the push guard wants the next build on a game change; whoever lands it takes the next free build then). This is on the branch `ready/oxgate-main-street` only, made from origin/main 8ca677492. It lands after the water piece at Main (origin/oxgate/water be55c8b52), because Main's west end meets the gorge's bridge.
+
+**What changed.**
+- **Main Street's 16 blocks name the painted models.** `python tools/make_oxgate_main.py` was run again on today's main. It rewrote the same 16 blocks as origin/oxgate/main-sixteen d95bee718, and all 16 files came out byte for byte the same as that commit. The blocks now name the painted alley garages, shops and the painted brick church (block 10s) in place of the plain ones. No square moved and none was added.
+- **The names on the screen** (Windows 707, origin/oxgate/names 6ca0e752b, cherry-picked). Downtown and Main from block 2 west say **"Oxgate"**. The campus says **"Oxgate University"**. Main's block 1 by the highway, the strip, the hospital and the mall keep **"the Crossroads"**. The two lines under the names come from the signed drawing (`mods/base/lore/city.json`). New: `mods/base/districts/oxgate_town.json` and `oxgate_university.json`. `tools/make_region.py` (`oxgate_district`) gives each new square its name. `tools/oxgate_downtown.gd` has a new line, W9, that checks the name. `tools/sweep.json` lists its made fault (`--break=name`).
+- **Conflicts.** There were two, `project.godot` and `DEVLOG.md`. Both were kept as main has them. The version stays at main's number until landing. Windows 707's own entry is replaced by this one. `mods/base/maps/region.json` was remade by `python tools/make_region.py` and not merged by hand. The only line that changed is the districts record.
+
+**Verified (Python only; Godot and Blender were not started).** Each check was run on origin/main first and then on this branch.
+- `OXGATE_MAIN: PASS (30 squares)`. All 11 made faults fail as they should, and none writes a file: `--break=block`, `cars`, `gap`, `twin`, `door`, `alley`, `shed`, `lamp`, `nosign`, `mirror` and `--no-glass`.
+- Every model that the Main blocks name exists in `mods/base/models/`.
+- `WAYS: FAIL` with 1 of 56 failing, the same line as on main: corner [4, -6], which is not in Oxgate. `CHECK_EARTH: FAIL` with the same three verdicts as on main (branches_e1, branches_lake_ramp, north_arrivals). Nothing new fails.
+- `PLAN_TOWN: PASS`. `SECTION oxgate: PASS` and `SECTION country_south_west: PASS`, the section Main's squares lie in. Both were run with `--quick`, both owe 4 (K1, S2, D2, A1), and both match main.
+- **No square is wet.** On the plan of record (`tools/plan_oxgate_town.py`, `any_bank` on a 10 m grid), the nearest of Main's 30 squares is 178 m from planned water. The gorge as built on oxgate/water has its east bank top at x -8063, 13 m west of Main's last square (-80, which ends at x -8050).
+- Files shared with oxgate/water: `tools/make_region.py`, `tools/sweep.json` and `mods/base/maps/region.json`. region.json is remade after that merge.
+
+**Not verified (owed before landing).**
+- The game checks: the load check (`LOAD fixed=311`), `OXGATE_MAIN_WALK`, `OXGATE_DOWNTOWN_WALK` with W9 and its `--break=name` failing, `LORE` (host and guest), `CITY_DISTRICTS` and `TOWN`. All are to be run on the merged base after the water.
+- Pictures: Main's painted blocks and the name card at Main and on the campus. They are compared with main's plain blocks on the Windows PC, and walaby has not seen them.
+- The church tower's back wall. STATE.md reports no wall from 0 to 8.8 m (`art/oxgate_church_brick_painted.py`, about line 331). The tower code there draws the north face from 8.8 m up only. Whether the nave hides that gap has not been looked at, because that needs Blender or a picture. Block 10s places this church.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 03:07 when written, to the new manager chat. **The stop of 01:19 is lifted**: "listen im falling asleep again, id like you to finish the design document adn get everyone back to work if possible" (03:02). **Rule wording, two modes**: "I do not object" to "Sandbox mode is a toybox. No bull mode is as full a simulation as the game can provide." (his words of 2026-12-22 22:27: "sandbox is a sandbox mode and no bull is full simulation mechanics as the game can provide"). **The radio**: "radio stations are grouped by genre/style/mood"; "claude radio shouldnt even be on there anymore, it was supposed to be removed in favor for the remix tracks." **The sheriff**: "after the locals and before the state police". **Haddad's**: asked about "Main Street starting with Haddad's" in the order of 2026-12-22 19:39, "i dont know wht that is": Haddad's Lunch Counter is a shop an agent named, so it is not his decision and leaves the order.

@@ -8,11 +8,12 @@ extends "res://tools/oxgate_main.gd"
 ##   W4 a pickup drives the length of each alley, its turns too, and in and out of each parking lot.
 ##   W5 every painted building's windows are ready to light at night, close by and in its far version (mods/base/painted.json).
 ##   W7 a person walks every line a square lists ("walks"): in off the street to the far end of a big room.
+##   W9 the place's name on the screen: Oxgate University on the campus, Oxgate downtown (mods/base/lore/city.json).
 ##   W8 a person walks in at each gate of the park, and nowhere through its fence between them.
 ##   W6 a pickup drives every line a square lists ("drives"): in at a garage door, a yard's gate, a fire house's bays.
 ##     godot --headless --path . tools/oxgate_downtown.tscn -- --solo --map=base:region      (--piece=big, porch, court, hall, county, campus or arena for one of them)
 ## Ends with OXGATE_DOWNTOWN_WALK: PASS or FAIL. To see it fail: --break=shut (a pane across a front door, W1), --break=path (a
-## box on a front path, W2), --break=dark (one building's lit windows read as missing, W5), --break=post (a post in an alley, W4), --break=drive (a post at a drive's end, W6), --break=still (a drive with no length, W6), --break=dock (a post in the mail trucks' drive, W6), --break=turn (a post on the outside of its bend, W6), --break=wall (a wall across a listed walk, W7), --break=gate (a gate chained shut, W8), --break=gone (a house read as missing, W0).
+## box on a front path, W2), --break=dark (one building's lit windows read as missing, W5), --break=post (a post in an alley, W4), --break=drive (a post at a drive's end, W6), --break=still (a drive with no length, W6), --break=dock (a post in the mail trucks' drive, W6), --break=turn (a post on the outside of its bend, W6), --break=wall (a wall across a listed walk, W7), --break=gate (a gate chained shut, W8), --break=name (downtown still called the Crossroads, W9), --break=gone (a house read as missing, W0).
 
 const NightGlass := preload("res://core/blocks/night_glass.gd")
 
@@ -119,6 +120,10 @@ func run() -> void:
 			if (city.roads.get(corner, []) as Array).size() == 1 and not ends.has([corner.x, corner.y]):      # (none at all: no street comes there, as by the rails)
 				stops.append(corner)
 		_say(have == holds and holes == 0 and stops.is_empty(), "W0 %s: %s shops, houses, carriage houses and churches or public buildings (and garages) stand (written with %s), %d holes in the ground, streets that stop: %s" % [nm, have, holds, holes, "none" if stops.is_empty() else str(stops)])
+		var id: String = city.districts.of_square(k)
+		var called := str(main.lore.names.get(id, main.lore.names.get(id.get_slice(":", 1), {})).get("name", "nothing"))
+		var due := "Oxgate University" if nm.begins_with("oxgate_campus_") else "the Crossroads" if broke == "name" else "Oxgate"
+		_say(called == due, "W9 %s: the screen says \"%s\" there" % [nm, called])
 		if broke == "shut" and here:
 			var h: Node3D = (homes + shops)[0]
 			_block(h.global_transform * Transform3D(Basis.IDENTITY, Vector3(0, 1.5, float(h.get_meta("front")) - 1.0)), Vector3(maxf(13.0, float(h.get_meta("wide", 0.0)) + 10.0), 4, 0.2))
