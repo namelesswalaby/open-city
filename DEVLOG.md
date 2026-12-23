@@ -84637,6 +84637,59 @@ Load check for this landing: on main at fb3eedeea with this piece, on the I: dri
 
 **Backlog.** The town walk of card T01 goes on.
 
+## Iteration 996 (2026-12-23 17:29): Far from the map's middle nothing moves wrongly, but in first person the weapon and the dashboard are worked out to tremble from about 6 km out
+
+*Written by Claudia, on the Mac.*
+
+**Why.** Godot keeps a place as 32-bit numbers, whose smallest step grows with the distance from the map's middle. Godot's own page on large worlds advises at most about 4 km for first person and 8 km for third person. The map reaches 10 km on each axis, and Oxgate lies 9.6 km out. Nobody had measured it. This only measures: no game file is changed but the line in `core/main.gd` that starts the tool.
+
+**What changed.** A tool of its own, `tools/precision.gd` (`--precision`). At each place the host and the guest each measure their own sedan and their own person: parked 60 s, a 50 m walk, 30 m/s in a straight line. Ten places have the same made level floor, so that only the distance differs. Four are the map's own roads: by the spawn, Oxgate's street, the country road out of Oxgate, and the far end of the old highway, 13.8 km out. The open fields at the corners step 0.6 m and more within 4 m, so a 280 m run at 30 m/s does not fit there; that road is the farthest straight one.
+
+**What moves (in mm, in the world).** Almost nothing.
+
+- A parked car does not move at all, at any distance: the game puts it to sleep. With somebody at the wheel it does not move either.
+- A car kept awake by the tool, which the game never does, creeps. The creep does not follow the distance (over 60 s on the floor: 5.6 mm at the spawn, 0.3 at 2 km, 44 at Oxgate, under 0.1 at 12 km; most of a metre on Oxgate's road). Its frame-to-frame shake grows from 0.2 to 1.0 mm. The tool's first version judged the creep and would have failed Oxgate for it; I took that out, because no player meets it.
+- A walk is straight to under 0.01 mm on the floor. What distance adds is a lean: every step is rounded the same way, so the body ends 0.11 m to one side after 50 m from 6 km out, and 0.18 m at 10 km. On the old highway's far end the walk also bends 19 to 27 mm off its best straight line; the slope changes there, and slope and distance were not separated. The feet are up to 1.0 mm off where the limbs put them.
+- At 30 m/s height and heading are as smooth at 14 km as at the spawn on the floor. On the two far country roads the height moves 9 to 11 mm, against 0.4 mm by the spawn. Those roads rise and fall and the spawn's is level, so this is taken for the road's shape; it was not separated from distance on a slope.
+
+**What is drawn (in pixels at 1080 lines).** Here distance does show. The graphics card gets the camera's inverse and each thing's place in 32-bit numbers and multiplies them, so large numbers cancel and leave an error of 1 to 2 mm that changes as the camera moves. A headless run draws nothing. The tool does the same sums, read from Godot's own source, in the same 32-bit numbers, and compares them with the view worked out without any large number.
+
+- One millimetre is 0.13 pixel on the car seen from behind (5.5 m), 0.20 on the walker seen from behind (3.6 m), 1.1 on the dashboard from the seat (0.64 m) and 1.4 on the weapon in first person (0.5 m).
+- So seen from behind the shake stays under half a pixel to the map's corner. In first person the weapon and the dashboard hop 1.1 to 3.2 pixels in the worst frame of a hundred from 8 km out, against 0.1 at the spawn. The middle frame hops 0.1 to 0.8. Oxgate's own east-west street stays just under the bar (0.4 to 1.1), most likely because it runs along the map's axis; the slanting road out of the town does not (1.8 to 2.1).
+- With the car standing still the shake is at most 0.13 pixel: it needs a moving camera.
+- What a card rounds in one step instead of two was worked out as well: the same size, a little more or less.
+
+**The verdict.** (E) Nothing near the camera may shake more than 1 pixel more than it does at the spawn, 99 frames of 100. A hop of a whole pixel moves an edge even with smoothed edges, while a third of one is mostly blended away. Also (E): 5 mm for a standing car and for the height at speed, 0.1 degree for the heading, on the made floor. **The game as it stands gives `PRECISION: FAIL`.** It is a measurement for a design choice, so it is in `tools/sweep.json` marked `off` with the reason, as `turn_envelope` is, and counts as no red. It is not in the core set.
+
+**Verified.** Host alone at all 14 places at a fixed 60 steps a second, where the machine's load cannot move the numbers; host and guest together at nine places on the clock (load 8 to 17 on ten cores), where the made floors gave the guest the host's movement numbers to 0.2 mm (the camera's to 0.3). The made fault: with the spawn and the 4 km floor it passes; `--precision-break=far` puts that floor at 32 km and it fails, for the walker seen from behind (1.2 pixels) as well as the weapon (4.8) and the dashboard (4.3). A run without the spawn to compare with fails instead of passing on nothing. An outside check of the same sums in plain Python gave hops of the same order, 0.5 to 1.6 pixels at 8 km and beyond. Load check on the merged result: `LOAD fixed=311 roaming=77`.
+
+**Not verified.** Nobody has looked at it on a screen, and the numbers cannot say whether an eye minds it at speed. Not measured: shadows, shaders that use world places (ground and wall patterns), smoothing of edges, Direct3D. The walker's feet are the plain body's; the drawn person's skin hangs on one place for the whole body, which is the `body` figure here. A guest's view of somebody else's person or car was not measured, apart from its parked cars.
+
+**Checks changed.** One new, `precision`, off. None loosened.
+
+**Backlog.** For walaby: whether to mend the first-person shake, and how, is a design choice. Before that, somebody should drive in Oxgate from the seat and look.
+
+Host / guest in each cell; "-" where the guest did not measure. Shake is the change from one frame to the next, 99 frames of 100, in pixels at 1080 lines.
+
+| Place | km out | 1. Parked 60 s: body and wheels, mm | 2. Walk: body off its line, feet off, camera off, mm | 2. Walk: shake of the walker; of the weapon in first person, px | 3. 30 m/s: height mm, heading degrees | 3. 30 m/s: shake of the car from behind; of the dashboard, px | 4. Smallest step: worked out, seen, mm |
+|---|---|---|---|---|---|---|---|
+| Spawn, made floor | 0.6 | 0.0 / 0.0 | 0.0, 0.0, 0.1 / 0.0, 0.0, 0.1 | 0.02; 0.10 / 0.02; 0.10 | 0.0, 0.000 / 0.0, 0.000 | 0.01; 0.09 / 0.01; 0.10 | 0.06, 0.06 / 0.06, 0.06 |
+| Made floor | 2.0 | 0.0 / - | 0.0, 0.2, 0.3 / - | 0.08; 0.42 / - | 0.0, 0.000 / - | 0.03; 0.30 / - | 0.12, 0.12 / - |
+| Made floor | 4.0 | 0.0 / 0.0 | 0.0, 0.3, 0.5 / 0.0, 0.3, 0.4 | 0.15; 0.77 / 0.13; 0.77 | 0.0, 0.000 / 0.0, 0.000 | 0.07; 0.81 / 0.06; 0.81 | 0.24, 0.24 / 0.24, 0.24 |
+| Made floor | 5.5 | 0.0 / - | 0.0, 0.3, 0.5 / - | 0.14; 0.76 / - | 0.0, 0.000 / - | 0.07; 0.56 / - | 0.24, 0.24 / - |
+| Made floor | 6.2 | 0.0 / - | 0.0, 0.6, 0.7 / - | 0.23; 0.84 / - | 0.0, 0.000 / - | 0.07; 1.10 / - | 0.49, 0.49 / - |
+| Made floor | 8.0 | 0.0 / 0.0 | 0.0, 0.6, 0.7 / 0.0, 0.6, 0.7 | 0.29; 1.52 / 0.29; 1.39 | 0.0, 0.000 / 0.0, 0.000 | 0.19; 1.61 / 0.14; 1.12 | 0.49, 0.49 / 0.49, 0.49 |
+| Oxgate, made floor | 9.6 | 0.0 / 0.0 | 0.0, 0.6, 1.2 / 0.0, 0.6, 1.4 | 0.39; 1.52 / 0.38; 1.53 | 0.0, 0.000 / 0.0, 0.000 | 0.25; 2.16 / 0.25; 2.14 | 0.49, 0.49 / 0.49, 0.49 |
+| East edge, made floor | 10.0 | 0.0 / 0.0 | 0.0, 0.8, 2.2 / 0.0, 0.8, 2.2 | 0.41; 2.06 / 0.42; 2.06 | 0.0, 0.000 / 0.0, 0.000 | 0.25; 2.69 / 0.31; 2.14 | 0.98, 0.98 / 0.98, 0.98 |
+| Made floor | 12.0 | 0.0 / - | 0.0, 1.0, 1.4 / - | 0.39; 1.52 / - | 0.0, 0.000 / - | 0.18; 1.27 / - | 0.98, 0.98 / - |
+| Far corner, made floor | 14.2 | 0.0 / 0.0 | 0.0, 1.0, 2.2 / 0.0, 1.0, 2.3 | 0.43; 2.13 / 0.47; 2.13 | 0.0, 0.000 / 0.0, 0.000 | 0.27; 1.71 / 0.26; 1.71 | 0.98, 0.98 / 0.98, 0.98 |
+| Spawn, road | 0.6 | 0.0 / 0.0 | 0.0, 0.1, 0.1 / 0.0, 0.1, 0.1 | 0.02; 0.11 / 0.02; 0.12 | 0.4, 0.000 / 0.4, 0.000 | 0.01; 0.13 / 0.01; 0.14 | 0.06, 0.06 / 0.06, 0.06 |
+| Oxgate, street | 9.5 | 0.0 / 0.0 | 0.0, 0.2, 0.6 / 0.0, 0.2, 0.6 | 0.15; 0.69 / 0.13; 0.44 | 1.8, 0.000 / 2.6, 0.000 | 0.07; 0.67 / 0.08; 1.07 | 0.49, 0.49 / 0.49, 0.49 |
+| Road out of Oxgate | 9.9 | 0.0 / - | 0.0, 0.6, 1.1 / - | 0.33; 2.07 / - | 8.7, 0.000 / - | 0.15; 1.81 / - | 0.49, 0.49 / - |
+| Far end of the old highway | 13.8 | 0.0 / 0.0 | 19.5, 0.9, 2.2 / 26.6, 1.0, 2.2 | 0.43; 1.96 / 0.45; 1.77 | 11.0, 0.006 / 10.8, 0.010 | 0.19; 2.24 / 0.20; 1.75 | 0.98, 0.98 / 0.98, 0.98 |
+
+**Yes, at 10 km there is a difference a player could see, but only in first person while moving: by the numbers (nobody has looked yet) the weapon in the hand and the dashboard tremble by one to three pixels, starting between 5.5 and 6.2 km out on the diagonal, where one coordinate passes 4,096 m, and plain on both from 8 km; seen from behind, and in how anything moves or feels, no.**
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
