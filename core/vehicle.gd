@@ -1972,6 +1972,8 @@ static func clear_spot(space: PhysicsDirectSpaceState3D, def: Dictionary, xform:
 ## than the menu's 1 m), the first step clear of the walls and of the asker, with nothing in the way of
 ## its fall (falls_clear), is the answer, as asked: item 716 refused those too, and no car could be had
 ## on a 10-degree hill.
+## A boat people can walk on is ground for a bike (anything whose file says "bike"), and for nothing bigger:
+## see _loose. People and props never come through here: they are put where they are asked for.
 static func find_spot(space: PhysicsDirectSpaceState3D, def: Dictionary, xform: Transform3D, toward: Vector3, reach := 12.0, fault := false):
 	if fault or def.get("boat") is Dictionary:
 		return xform
@@ -1979,6 +1981,7 @@ static func find_spot(space: PhysicsDirectSpaceState3D, def: Dictionary, xform: 
 	var cabin := _v3(def.get("cabin"), Vector3(1.6, 0.6, 2.0))
 	var body_at := float(def.get("body_at", 0.25))
 	var flies: bool = not def.get("flight", {}).is_empty()
+	var small: bool = not (def.get("bike", {}) as Dictionary).is_empty()
 	var box := BoxShape3D.new()
 	var near := body.z * 0.5 + 0.8                   # the nearest the middle may be to the asker
 	var sweep := AABB()
@@ -2014,7 +2017,7 @@ static func find_spot(space: PhysicsDirectSpaceState3D, def: Dictionary, xform: 
 				at -= back * 3.0
 			return Transform3D(xform.basis, at)
 		if clear == null and not OS.get_cmdline_user_args().has("--spawn-break=level") \
-				and (OS.get_cmdline_user_args().has("--spawn-break=drop") or falls_clear(space, box.size, body_at, Transform3D(xform.basis, at))):     # made faults (tools/spawn_spot.gd): only level ground will do; what is underneath is not looked at
+				and (OS.get_cmdline_user_args().has("--spawn-break=drop") or falls_clear(space, box.size, body_at, Transform3D(xform.basis, at), small)):     # made faults (tools/spawn_spot.gd): only level ground will do; what is underneath is not looked at
 			clear = Transform3D(xform.basis, at)
 		# Clear is not enough: 1 m over a low wall or a crash barrier the boxes touch nothing, and
 		# the car came down astride it and fell off nose first. Under all four corners, ground
@@ -2025,7 +2028,7 @@ static func find_spot(space: PhysicsDirectSpaceState3D, def: Dictionary, xform: 
 		for c in [Vector3(-1, 0, -1), Vector3(1, 0, -1), Vector3(-1, 0, 1), Vector3(1, 0, 1)]:
 			var top: Vector3 = at + xform.basis * Vector3(c.x * body.x * 0.5, 0.3, c.z * body.z * 0.5)
 			var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(top, top + Vector3.DOWN * 4.3))
-			if hit.is_empty() or (_loose(hit["collider"]) and not OS.get_cmdline_user_args().has("--spawn-break=roof")):     # (a car's roof is level, and is not ground; made fault: it is)
+			if hit.is_empty() or (_loose(hit["collider"], small) and not OS.get_cmdline_user_args().has("--spawn-break=roof")):     # (a car's roof is level, and is not ground; made fault: it is)
 				high = INF
 				break
 			low = minf(low, hit["position"].y)
@@ -2052,8 +2055,13 @@ static func find_spot(space: PhysicsDirectSpaceState3D, def: Dictionary, xform: 
 
 ## Not ground to set a vehicle down on: a person, a car (one held still for the network is a car all the
 ## same), anything the physics moves about. A prop frozen in place is ground: a stage of planks somebody
-## built is somewhere to stand a car.
-static func _loose(what: Object) -> bool:
+## built is somewhere to stand a car. For something `small` (a bike) the hull of a boat people can walk on
+## is ground as well (Emmett, 2026-12-23): in the group "walkable" and with a "boat" of its own, so not a
+## bus, which is walked in and has a roof.
+static func _loose(what: Object, small := false) -> bool:
+	if small and what is VehicleBody3D and what.is_in_group("walkable") and what.get("boat") is Dictionary and not what.boat.is_empty() \
+			and not OS.get_cmdline_user_args().has("--bikeboat-break"):     # (made fault, tools/bike_boat.gd: no hull is ground)
+		return false
 	if what is CharacterBody3D or what is VehicleBody3D:
 		return true
 	return what is RigidBody3D and (not what.freeze or what.is_in_group("npcs") or OS.get_cmdline_user_args().has("--spawn-break=frozen"))     # (made fault, tools/spawn_spot.gd: a frozen prop is loose too)
@@ -2074,7 +2082,7 @@ static func _middle_agrees(space: PhysicsDirectSpaceState3D, from: Vector3, reac
 ## down: one plane to a quarter of a metre and no steeper than 30 degrees, a person or a loose thing is not ground, and
 ## nothing stands more than 0.2 m out of it anywhere under the box, up to the sill (a rail, a parked car,
 ## someone). Nothing at all below, under the middle as under the corners, is clear too.
-static func falls_clear(space: PhysicsDirectSpaceState3D, size: Vector3, body_at: float, at: Transform3D) -> bool:
+static func falls_clear(space: PhysicsDirectSpaceState3D, size: Vector3, body_at: float, at: Transform3D, small := false) -> bool:
 	var half := Vector2(size.x * 0.5, size.z * 0.5)
 	var ground: Array = []
 	var missed := 0
@@ -2084,7 +2092,7 @@ static func falls_clear(space: PhysicsDirectSpaceState3D, size: Vector3, body_at
 		if hit.is_empty():
 			missed += 1
 			continue
-		if _loose(hit["collider"]):
+		if _loose(hit["collider"], small):
 			return false
 		ground.append(hit["position"])
 	if missed == 4:                                # no ground under any corner: still nothing under the middle (a post, a narrow wall, someone on one)

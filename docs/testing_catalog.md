@@ -603,6 +603,7 @@ Landed after that list (item 825, run 2), one line each:
 - `tools/bullet_marks.gd`: a shot at the ground leaves one mark, the oldest going first past the file's "most"; sweep check `bulletmarks` (`--bulletmarks`).
 - `tools/far_closed.gd`: a far car fades out before a closed stretch of motorway and back in after it, never vanishing in sight; sweep check `farclosed` (`--farclosed`).
 - `tools/forest_plant.gd`, `tools/forest_plant.tscn`: a near tile of the edge forest is planted within 25 ms and each trunk is solid (`--plant-break` must FAIL).
+- `tools/bike_boat.gd`: a motorcycle and a dirt bike asked for on the houseboat's deck are made and stand there, on a guest's machine too, and stay on it under way; a sedan is refused; sweep check `bikeboat` (`--bikeboat` on host and guest, `--bikeboat-solo` for the host alone; `--bikeboat-break` must fail).
 - `tools/houseboat_prop.gd`: a crate frozen aboard the houseboat sails with it; sweep check `houseboatprop` (`--houseboatprop`).
 - `tools/lampsout.gd`: a block's "lamps_out" leaves out the street-lamp posts it names, turned with the block; sweep check `lampsout` (`--lampsout`).
 - `tools/name_fit.gd`: a person's first name fits the body; sweep check `name_fit` (`--namefit`).

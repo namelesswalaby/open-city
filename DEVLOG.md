@@ -83556,6 +83556,32 @@ A separate run with the far meshes off from the start (`--farcar-off`) also coun
 
 **Backlog.** Card T01 goes on: the east side, then the second college. Each landing from here also runs the neighbours' makers and looks for a scene left behind.
 
+## Iteration 962 (2026-12-23 16:11): A motorcycle can be had on a houseboat's deck, and stays there when the boat sails
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.882
+
+**What was asked.** Emmett, 2026-12-23: a hull people can walk on counts as ground for bikes and people-sized things.
+
+**What was wrong.** On the houseboat's deck a player asked for a motorcycle and was told there was no room. The game took every boat for a loose vehicle, and nothing may be set down on one of those.
+
+**What changed.** The hull of a boat people can walk on is ground for anything whose file says it is a bike (`core/vehicle.gd`). It is still not ground for a car, and a boat nobody walks on, or a bus, is ground for nothing. People and props were never stopped by this rule.
+
+**Verified.** Host and guest, on deep open water:
+- A motorcycle and a dirt bike asked for on the fore deck are made and stand upright there 3 s later. The boat floats as it did.
+- A sedan at the same place is refused, and the player told once.
+- The boat driven 20 m with the motorcycle on it: still on the deck, upright.
+- A crate stands there, and a guest's own motorcycle too, on the guest's machine as well.
+- `--bikeboat-break` (the old rule) fails 4 verdicts, and fails `spawn_spot`.
+- `spawn_spot`, `vehicles`, `houseboat` (host and guest, 150 ms of lag) and `houseboatprop` pass. The load check: `LOAD fixed=311 roaming=77`, exit 0, no errors.
+
+**The checks changed.** `bikeboat` is new. `spawn_spot` is stricter: eight more cases, a motorcycle and a sedan over a walkable boat, a boat nobody walks on, and a bus.
+
+**Not verified.** Nothing was seen on a screen. Riding the bike about on deck, or off it into the water, and rough water were not tried. Only the houseboat was tried.
+
+**Backlog.** A person asked for on deck is made there, but in one run on the old rule they were found on the seabed two seconds later. Most likely they walked off the bow; that is not proved.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
