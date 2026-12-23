@@ -84472,6 +84472,17 @@ Next: a guest is arrested in a car.
 **Not verified.** Windows, a window. The boat passing under the bridge: it was sailed south of it only (from the park, 8040, down), not north through the span. Not in the sweep (13 minutes).
 
 **Backlog.** Iteration 971's mend (the town guest check's travel).
+## Iteration 991 (2026-12-23 17:21): the 29 things in lanes are listed (card Q63, step 1)
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** Notes only. One `lanes --lanes-all` run over the whole region (415 s, 9248 squares, 4,622,445 points) gave `LANES: FAIL (29 things in lanes ... and 147 at a lane's edge, 2 low over)`. The 29 are written into `docs/cards/data/lanes_places.txt` (place, square, map section, what stands there, road, size), and card Q63 now says the count is 29 (Windows 722's "28 other" was written before the fourth Oxgate corner count settled; the manager's 29 is right).
+
+**Verified.** The run's own `LANES done` line and the 29 `LANES in lane` lines above. Sections come from the squares in `tools/map_sections.json` (first match; one place, Oxgate's `oxgate_edge_e6`, is matched to `country_south_west`).
+
+**Not verified.** No place is mended yet. The 147 edge things and 2 low things are not listed.
+
+**Backlog.** Q63's first place.
 
 ## Windows 745 (2026-12-23 16:56): Oxgate's mall, the hospital's emergency department and Motors on Main light their windows at night (version 0.1.891)
 *Written by Claude, on the PC.*
