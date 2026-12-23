@@ -85488,6 +85488,31 @@ is built and waits for its last check.
 
 **Backlog.** Nothing new.
 
+## Iteration 1020 (2026-12-23 18:54): Oxgate's painted shopfronts: the roof is drawn where it is solid, 12 cm higher
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.919
+
+**What a player sees.** On the flat roofs of Oxgate's shops your feet and a helicopter's skids touch the roof. Before, both stood 12 cm over it, in 31 blocks.
+
+**What changed.**
+- The cause: three painting scripts (`kit_shopfront_wide`, `narrow`, `narrow_f`) took the plain model's roof height, which is the MIDDLE of a slab 24 cm thick, and drew the painted roof there. The solid is at the slab's top. The number is now the top: 11.42, 7.87 and 7.72 m.
+- `art/lib/oc_painter_main.py`: the set builder now measures both and refuses to write a painted model whose roof is over 3 cm off its solid. On the old scripts it refused these and the two shapes that stand nowhere yet, and let the other twelve through.
+- 14 models and their 14 far versions, built with their scripts. Triangles are the same in all of them (wide 1164 drawn and 1248 solid, narrow 690 and 720, narrow_f 586 and 636; far 38, 28 and 38). The solid did not move. The far versions keep their shape. Their small baked picture was baked again and differs slightly (a file 24 to 500 bytes larger).
+
+**Verified.**
+- `helland`, whole map. Before: 60 failing lines, 500 places in 29 squares with a shop's roof 12 cm under its solid. After: 28 failing lines. No shop is left in the list. Seven landings on `wide_b` roofs still fail: the helicopter's tail rests on the 2 m wall behind it. Drawn and solid agree there.
+- `check_roof_solids.py`: 0 to 1% of the places off, before 89 to 92%.
+- Nothing hangs or sinks on these roofs: no block stands anything on any of them. Read from all block scenes: every node more than 2.6 m up over a shop's footprint. The game itself puts roof things only on buildings it makes in code.
+- `painted`, `kept_painted`, `painted_night`: `kept_painted` and `painted_night` pass. `painted` is red for eight buildings of Oxgate's east side drawn as white boxes far off; none of them is touched here.
+- `landsolid`, whole map: 31 places over 1414 squares, none in a block this stands in: 21 in The Branches, 8 on the gorge bridge, the college's main hall, the glass works' batch house. Before this list: 29 (Iteration 989). The two new ones are on buildings nobody touched here.
+- Load check on the merged result, run by the script that lands this: it pushes only at `LOAD fixed=311` with 66 to 89 roaming, no error, exit 0.
+
+**Not verified.** A picture is owed by the PC: the walls' tops now stand 12 cm less over the roof, and the far versions were baked again. Windows, a window, a guest, and a hand on the stick.
+
+**Backlog.** The landing check's own choice of places.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
