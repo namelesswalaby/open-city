@@ -1,11 +1,11 @@
 {
   "model": "mrmc_office",
   "file": "mods/base/models/mrmc_office.glb",
-  "bytes": 111084,
-  "blender": "5.3.1",
-  "built": "2026-12-09",
-  "build_seconds": 0.05,
-  "triangles": 1920,
+  "bytes": 113232,
+  "blender": "5.3.0",
+  "built": "2026-12-23",
+  "build_seconds": 0.02,
+  "triangles": 1956,
   "size_m": [
     34.6,
     28.55,
@@ -75,7 +75,7 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 12,
+      "triangles": 48,
       "roles": [
         "concrete"
       ]

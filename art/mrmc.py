@@ -313,15 +313,15 @@ for k in range(11):                                                            #
     x = -OF_W / 2 + 0.8 + k * (OF_W - 1.6) / 10
     for z in (0.25, -OF_D - 0.25):
         o.box((x, OF_H / 2, z), (0.3, OF_H, 0.5), m["concrete"])
-o.box((0, OF_H + 2.5, -OF_D / 2), (OF_W - 6.0, 5.0, OF_D - 6.0), m["steel_dark"])     # the plant crown
+o.box((0, OF_H + 2.5, -OF_D / 2), (OF_W - 6.0, 5.0, OF_D - 6.0), m["steel_dark"], solid=True)     # the plant crown
 for z in (0.3, -OF_D - 0.3):
     o.box((0, OF_H - 0.4, z), (OF_W + 0.6, 0.8, 0.1), m["stripe"])
 mark(o, m, (-8.0, OF_H + 2.5, -3.0 + 0.4), (0, 1), 2.2)                          # the mark and MEGACORP, high on the front
 word(o, m["word"], "MEGACORP", (5.0, OF_H + 2.5, -3.0 + 0.45), (1, 0), 0.42, 0.22)
-o.box((0, OF_H + 2.5, -3.0 + 0.2), (OF_W - 5.0, 5.0, 0.3), m["band"])
+o.box((0, OF_H + 2.5, -3.0 + 0.2), (OF_W - 5.0, 5.0, 0.3), m["band"], solid=True)
 mark(o, m, (-OF_W / 2 + 2.6, OF_H + 2.5, -OF_D / 2), (-1, 0), 2.2)               # and on its west side
 o.box((0, 2.0, 0.6), (10.0, 4.0, 0.1), m["glass"])                                # the entrance
-o.box((0, 4.3, 3.0), (14.0, 0.4, 6.0), m["band"])
+o.box((0, 4.3, 3.0), (14.0, 0.4, 6.0), m["band"], solid=True)
 o.box((0, 4.05, 6.0), (14.0, 0.15, 0.1), m["stripe"])
 for x in (-6.5, 6.5):
     o.box((x, 2.1, 5.6), (0.3, 4.2, 0.3), m["steel"])
