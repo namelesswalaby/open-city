@@ -607,3 +607,5 @@ Landed after that list (item 825, run 2), one line each:
 - `tools/oxgate_painted.py`: puts finished painted models into Oxgate's blocks and checks that each fits (`--look` writes nothing).
 - `tools/oxgate_blocks/`: Main Street's blocks as data, a script each, read by `tools/make_oxgate_main.py`.
 - `tools/oxgate_painted_views.json`, `tools/oxgate_river_views.json`: the camera places for pictures of Oxgate's painted street and its river.
+- `tools/make_oxgate_quad.py`: Oxgate's university north of Elm walk, the quad, library, science hall, two dormitories and twelve student rentals, as Godot scenes from the drawing (`tools/plan_oxgate_university.py`); ends `OXGATE_QUAD: PASS` or `FAIL` (`--break=lot`, `overlap`, `lane`, `walk`, `air`, `mouth`, `bollard`, `twin`, `dark`, `cell`, `street`; a broken run writes nothing).
+- `tools/oxgate_quad.gd`: Check: those squares in the real game: every sidewalk, walk and worn path walked, in at every door, a pickup down the alley and up to both dumpster pens, every painted window ready to light: `godot --headless --path . tools/oxgate_quad.tscn -- --solo --map=base:region` (`--break=post`, `shut`, `drive`, `dark`, `gone`).

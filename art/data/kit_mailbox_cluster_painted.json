@@ -1,0 +1,35 @@
+{
+  "bytes": 44940,
+  "triangles_drawn": 152,
+  "surfaces_drawn": 1,
+  "triangles_solid": 12,
+  "vertices_drawn": 320,
+  "images": [
+    {
+      "size": [
+        1024,
+        192
+      ],
+      "png_bytes": 28378,
+      "video_memory_rgba8_kb": 1024,
+      "video_memory_bc1_kb": 128
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "kit_mailbox_cluster_painted",
+  "file": "mods/base/models/kit_mailbox_cluster_painted.glb",
+  "blender": "5.3.0",
+  "notes": "The lane's mailboxes: three of different ages on a welded frame, a newspaper tube and a solar parcel locker (collision on the frame's post only, +Z to road). One role, `painted`, in its own colours: not for a block to tint. Same solid shape as kit_mailbox_cluster."
+}

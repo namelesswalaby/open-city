@@ -82736,6 +82736,21 @@ Group 4 (from c153f1152): `tools/make_oxgate.py` takes the piece's `dress()` cal
 
 **Not verified.** The import, load check and pictures, which wait for the water's turn on the PC's one game slot; a car along the strip and a walk through a painted door; a second reader. Version and number at landing.
 
+## Windows WNUM (2026-12-23 12:49): Oxgate's town assembly: the university quad
+*Written by Claude, on the PC.*
+
+**Preparation only: `oxgate/town-assembly` does not go to main until Oxgate's water is complete and on main.**
+
+The quad (from `ready/oxgate-quad-porch` 9b40e5d71, itself `oxgate/quad-local` 4de03ee3b): 6 squares (-72..-67, 77), 16 buildings, 72 rooms to let, with its models and tools (`make_oxgate_quad.py`, `oxgate_quad.gd`/`.tscn`, painted back yards, mailbox, dumpster, yard-sale, library, science hall and picnic-table kits). `painted.json` was remade by `make_painted_json.py` (14 lines), `region.json` by `make_region.py`, never merged by hand.
+
+**A road comes with it, against the order of roads last.** The quad adds Sixth Street from z 7750 to 7650 and Station Street from x -7250 to -6650 (region.json "roads"). Both are on walaby's signed drawing 5 (`plan_oxgate_university.py`, lines 31 and 46-51), and the quad's lots face them. Kept on this preparation branch, and named here so the manager and walaby can take it out before landing if roads must wait.
+
+**Knock-on, all from the makers:** the big blocks 70..72 x 81..82, `oxgate_campus_72_78`, `oxgate_county_76_82` and the edges w1 and w2 change (painted yards and racks, w2's street "ew", trimmed trees); the edges e3 and s4 now wear the painted yard-sale and mailbox the quad brought in, through their maker's `dress()`.
+
+**Verified.** OXGATE_QUAD PASS (6 squares); OXGATE_CAMPUS PASS (6), OXGATE_DOWNTOWN PASS (24), OXGATE_COUNTY PASS (6), OXGATE_EDGE PASS (26); OXGATE_PAINTED and PAINTED WINDOWS PASS (342 models, 143 placed). `plan_oxgate_town` PASS; `check_section oxgate --quick` PASS (4 owed, as main); `check_ways` and `check_earth` only main's failing lines. None of the quad's squares is near the water: the nearest is 977 m from the planned ring.
+
+**Not verified.** Import, load check, the quad's walk (`tools/oxgate_quad.tscn`) and pictures, which run when the PC's game slot is free; a second reader. Version and number at landing.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
