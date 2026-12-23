@@ -2432,6 +2432,8 @@ func board_pose() -> Transform3D:
 		q.exclude = [get_rid()]
 		var hit := get_world_3d().direct_space_state.intersect_ray(q)
 		n = hit["normal"] if hit else Vector3.UP
+		if n.y < 0.3:                # a ray that starts inside a rail or a wall reports its side: not a floor, so the board is laid flat
+			n = Vector3.UP         # (else the nose lies along the normal, the board's basis is zero and Jolt and NetBody's quaternion fail)
 	var nose := -global_basis.z
 	var t := (nose - n * nose.dot(n)).normalized()
 	var x := n.cross(t).normalized()

@@ -82750,6 +82750,19 @@ Measured, for the record (headless, no frame time): drivers 276 (17 vehicle file
 
 **Backlog.** None new.
 
+## Iteration 931 (2026-12-23 12:51): a board under a person standing on a rail is laid flat, not given a zero basis: the TWOCOPY run is clean
+*Written by Claudia, on the Mac.*
+
+**What was wrong.** `tools/test.ps1` ended `RESULT: FAIL` with no CHECK FAIL line: `host3.err` held `ERROR: Basis [X: (0,0,1), Y: 0, Z: 0] must be normalized` at `core/net_body.gd:145`, and Jolt warned of a singular transform on the skateboard. Cause: `Player.board_pose()` (a remote rider's board) finds the floor with one ray down from the feet. In the skateboard scenario the rider grinds a rail and the ray starts inside the rail's box and reports its side, normal (0,0,-1), which is the rider's own nose; the nose's share along the normal is removed, `t` is zero, the board's basis is zero, `Prop._under_rider` sets it and NetBody reads its quaternion. The error also appears on 9fd7cad72 when the board scenario runs alone (twice), and on a17ed79cb, d1c10678e and babe0380d; it is a latent fault the full run only now reports as a failure, not one brought in by Iterations 923 to 926.
+
+**What changed.** `core/player.gd`, `board_pose()`: a hit whose normal points less than 0.3 up is not a floor, so the board is laid flat (up). Version 0.1.862.
+
+**Verified.** Host and guest on the Mac mini, ports 24850 to 24870. The skateboard scenario alone: before, on main, 1 to 2 `must be normalized` lines a run; after, 0 in two runs, `SKATENET: PASS`; with the change taken out, the error returns. Full `pwsh -File tools/test.ps1 -Godot godot`: `RESULT: PASS`. Load check: `LOAD fixed=311 roaming=77`, no ERROR, exit 0.
+
+**Not verified.** The run on Windows; a board ridden on a real slope steeper than about 73 degrees is now laid flat for a remote rider's view (a guest sees a host's rider only).
+
+**Backlog.** None new.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
