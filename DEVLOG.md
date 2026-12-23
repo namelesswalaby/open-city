@@ -82723,6 +82723,19 @@ Group 3 of the older blocks' paint (from c153f1152): the edges. `tools/make_oxga
 
 **Not verified.** The import, load check and pictures wait for the water's turn on the PC's one game slot. Version and number at landing.
 
+## Windows WNUM (2026-12-23 12:42): Oxgate's town assembly, group 4: Main's north and south rows, the rows, the sale yard and Steve's wear their painted models; the older blocks' paint is whole
+*Written by Claude, on the PC.*
+
+**Preparation only: `oxgate/town-assembly` does not go to main until Oxgate's water is complete and on main.**
+
+Group 4 (from c153f1152): `tools/make_oxgate.py` takes the piece's `dress()` call; it and `make_oxgate_hospital.py` made their blocks again, then `oxgate_painted.py` named the 12 blocks (mainnorth a1 to c1, mainsouth a1 to d1, row a to c, the sale yard, Steve's). All 12 come out byte-identical to the piece's. With this group every file the piece changed matches c153f1152 except the DEVLOG, so the older blocks' paint is whole on the branch: 66 blocks, 448 buildings.
+
+**The reviewer's three mends, done.** (1) The ranch-house count is put right in group 3's entry: five ranch houses in four blocks stay plain. (2) **When this lands on the post-water base, re-run the painter naming the 83 blocks, never bare:** a bare `python tools/oxgate_painted.py` also repaints 22 `oxgate_flats_*` blocks, which belong to the river-flats piece. (3) `check_ways`' one failing line is the corners [4, -6] (69 m) and [4, -5] (66 m) near a motorway, the house plot's, not in Oxgate, the same as on main.
+
+**Verified.** Every maker re-run changes no file: OXGATE_STRIP PASS (18 of 18), OXGATE_EDGE PASS (26), OXGATE_HOSPITAL PASS; OXGATE_PAINTED and PAINTED WINDOWS PASS (this group 34,868 triangles in 355 surfaces against 95,112 in 1,438). `plan_oxgate_town` PASS; `check_section oxgate --quick` PASS (4 owed, as on main); `check_ways` 1 and `check_earth` 3 failing lines, main's own.
+
+**Not verified.** The import, load check and pictures, which wait for the water's turn on the PC's one game slot; a car along the strip and a walk through a painted door; a second reader. Version and number at landing.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
