@@ -104,6 +104,7 @@ var hud_focus: HudFocus          # each part of the bottom row shown only while 
 var photo: PhotoMode             # photo mode: the HUD hidden, a camera on a leash, a picture saved; see core/photo_mode.gd
 var water_view: WaterView        # the view and the sound under water, and the breath bar; see core/water_view.gd
 var person_card: PersonCard      # who somebody is, while a button is held; see core/person_card.gd
+var _last_shot_felt: Dictionary = {}   # the test's own: the last hurt the host's player was told a source for (a bleed after a shot is told none, and comes after it)
 var _host_hurts: Array = []      # the test's own: hurts to the host's player, kept to print when no check is counting frames
 var _car_bursts: Array = []        # ...and every burst that no weapon made (a car's)
 var _shell_bursts: Array = []      # two-copy test: every burst a weapon made (the "explosion" event's own words)
@@ -3186,6 +3187,7 @@ func _autotest() -> void:
 	if not multiplayer.is_server():
 		return
 	local_player().pitch = 0.37       # looking up a little: the guest must see this (the SYNC aim line)
+	Hooks.on("hurt_felt", func(info): if info.get("known", false): _last_shot_felt = info)
 	Hooks.on("player_stance", func(info):
 		var who: Node = players.get_node_or_null(str(info.id))
 		_stances_seen.append([info.id, info.stance, who.figure.pose if who != null and who.figure else "?", Time.get_ticks_msec()])      # (the time is for reading a failure)
@@ -4116,8 +4118,8 @@ func _hurt_test() -> Dictionary:
 	# build run in five, 2026-12-05). So: a few frames first, for the view to catch up.
 	for i in 4:
 		await get_tree().process_frame
-	out["shots"] = {"felt": int(hv.stats["felt"]), "heard": int(hv.stats["sounds"]), "known": hv.last.get("known", false),
-		"off": snappedf(hv.last["from"].distance_to(shooter.global_position), 0.1) if shooter != null and hv.last.has("from") else -1.0}
+	out["shots"] = {"felt": int(hv.stats["felt"]), "heard": int(hv.stats["sounds"]), "known": _last_shot_felt.get("known", false),
+		"off": snappedf(_last_shot_felt["from"].distance_to(shooter.global_position), 0.1) if shooter != null and _last_shot_felt.has("from") else -1.0}
 	# A hurt that lands inside the sound's gap is silent, as it should be. The guest's second
 	# shot may have sounded a moment ago (it failed "right" one run in five, 2026-12-04), so
 	# the cases start once that gap is over. How long was waited is printed: a count of how
