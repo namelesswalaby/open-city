@@ -105,7 +105,7 @@ def posts(q, at):
     for walk, spots in MOUTHS.items():
         for k, (x, z) in enumerate(spots):
             lx, lz = x - at[0] * 100, z - at[1] * 100
-            if -50.0 <= lx < 50.0 and -50.0 <= lz < 50.0 and not (BREAK == "posts" and walk == "Eighth" and k == 1):
+            if -50.0 <= lx < 50.0 and -50.0 <= lz < 50.0 and not (BREAK == "posts" and walk == "Eighth" and k == 0)      # (an end one, whose loss leaves a gap no wider than two posts do: Codex 12:
                 n += 1
                 q["extras"].append(("Post%d" % n, "oxgate_campus_bollard_painted", max(lx, -49.88), max(lz, -49.88), "s"))
 
@@ -267,7 +267,7 @@ def check():
         lo, hi = {0: (min(p[0] for p in spots) - .1, max(p[0] for p in spots) + .1), 1: (7750.0, 7753.1)}[i]
         got = sorted(p[i] for p in stand if abs(p[1 - i] - spots[0][1 - i]) < .2 and lo - .2 <= p[i] <= hi + .2)
         gaps = [b - a for a, b in zip([lo] + got, got + [hi])]
-        if not got or max(gaps) > 1.7 or min(gaps[1:-1]) < 1.1:
+        if len(got) != len(spots) or max(gaps) > 1.7 or min(gaps[1:-1]) < 1.1:
             bad.append("%s: %s" % (walk, [round(g, 1) for g in gaps]))
     say("posts keep cars off the walks", not bad, "%d posts at %d mouths, 1.5 m apart" % (len(stand), len(MOUTHS)) if not bad else "; ".join(bad))
     if not ok and not BREAK:

@@ -82198,7 +82198,7 @@ braked on every other tick.
 - **Eighteen flats, eight houses and duplexes**, and the city's parking lot by the railroad, 184 spaces in two halves.
 - Every building with a painting wears it, the police garage and the signboards since today.
 
-**Not as drawn, and why.** The drawing has 25 shops with homes over them on the two squares south of Walnut Street, and here are eight, with the flats and houses in place of the rest. It was the builder's own choice and was not said at the time. walaby had asked for flats and duplexes in this town, and Dave ruled today that the homes stay. The lot's south half had been left as grass too; it is built now, as drawn, and `--break=half` fails without it. The 16 head-in spaces on Court Street are left out: they would stand in the traffic lane.
+**Not as drawn, and why.** The drawing has 25 shops with homes over them on the two squares south of Walnut Street, and here are seven, with the flats and houses in place of the rest (Windows 705 said eight at first; Codex 11 counted them). It was the builder's own choice and was not said at the time. walaby had asked for flats and duplexes in this town, and Dave ruled today that the homes stay. The lot's south half had been left as grass too; it is built now, as drawn, and `--break=half` fails without it. The 16 head-in spaces on Court Street are left out: they would stand in the traffic lane.
 
 **A choice, easy to undo.** The drawing says "the police station the game already has". This is the one made for Oxgate since, because it is painted and was made for this corner.
 

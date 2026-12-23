@@ -13,7 +13,7 @@ extends "res://tools/oxgate_main.gd"
 ##   W6 a pickup drives every line a square lists ("drives"): in at a garage door, a yard's gate, a fire house's bays.
 ##     godot --headless --path . tools/oxgate_downtown.tscn -- --solo --map=base:region      (--piece=big, porch, court, hall, county, campus or arena for one of them)
 ## Ends with OXGATE_DOWNTOWN_WALK: PASS or FAIL. To see it fail: --break=shut (a pane across a front door, W1), --break=path (a
-## box on a front path, W2), --break=dark (one building's lit windows read as missing, W5), --break=post (a post in an alley, W4), --break=drive (a post at a drive's end, W6), --break=still (a drive with no length, W6), --break=dock (a post in the mail trucks' drive, W6), --break=turn (a post on the outside of its bend, W6), --break=wall (a wall across a listed walk, W7), --break=gate (a gate chained shut, W8), --break=name (downtown still called the Crossroads, W9), --break=gone (a house read as missing, W0).
+## box on a front path, W2), --break=dark (one building's lit windows read as missing, W5), --break=post (a post in an alley, W4), --break=drive (a post at a drive's end, W6), --break=still (a drive with no length, W6), --break=dock (a post in the mail trucks' drive, W6), --break=turn (a post on the outside of its bend, W6), --break=wall (a wall across a listed walk, W7), --break=gate (a gate chained shut, W8), --break=name (downtown still called the Crossroads, W9), --break=lost (a mail drive off the list, W6), --break=gone (a house read as missing, W0).
 
 const NightGlass := preload("res://core/blocks/night_glass.gd")
 
@@ -211,6 +211,8 @@ func run() -> void:
 				if w[1] < 2.2:
 					narrow.append("%s %.1f m" % [b.name, w[1]])
 			_say(narrow.is_empty(), "W3 %s: %d carriage houses open to the alley, the narrowest %.1f m%s" % [nm, barns.size() - narrow.size(), least_barn, "" if narrow.is_empty() else "; not %s" % ", ".join(narrow)])
+		if nm == "oxgate_hall_75_78":
+			_say(drives.size() == (3 if broke == "lost" else 2), "W6 %s: the mail trucks have their way in and their dock, %d drives listed" % [nm, drives.size()])
 		if not alley.is_empty():
 			var met := _drive(middle, alley)
 			_say(met.is_empty(), "W4 %s: a pickup goes the length of the alley%s" % [nm, "" if met.is_empty() else ": in it, %s" % "; ".join(met.slice(0, 3))])
