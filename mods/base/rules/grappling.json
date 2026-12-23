@@ -1,0 +1,6 @@
+{
+  "name": "Grappling hook",
+  "type": "bool",
+  "default": 1,
+  "help": "The grappling hook and winching tether on foot. Off, neither fires."
+}

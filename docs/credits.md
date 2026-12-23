@@ -199,6 +199,11 @@ Which script made each sound file in `mods/base/`, and whose voice speaks it. `t
 - `mods/base/sounds/explosion.wav`: `tools/make_sounds.py`; synthesised
 - `mods/base/sounds/fire.wav`: `tools/make_sounds.py`; synthesised
 - `mods/base/sounds/glass.wav`: `tools/make_sounds.py`; synthesised
+- `mods/base/sounds/grapple_fire.wav`: `tools/make_grapple_sounds.py`; synthesised
+- `mods/base/sounds/grapple_hit.wav`: `tools/make_grapple_sounds.py`; synthesised
+- `mods/base/sounds/grapple_miss.wav`: `tools/make_grapple_sounds.py`; synthesised
+- `mods/base/sounds/grapple_release.wav`: `tools/make_grapple_sounds.py`; synthesised
+- `mods/base/sounds/grapple_winch.wav`: `tools/make_grapple_sounds.py`; synthesised
 - `mods/base/sounds/guitar/n1.wav`: `tools/make_play_sounds.py`; synthesised (Karplus-Strong)
 - `mods/base/sounds/guitar/n2.wav`: `tools/make_play_sounds.py`; synthesised (Karplus-Strong)
 - `mods/base/sounds/guitar/n3.wav`: `tools/make_play_sounds.py`; synthesised (Karplus-Strong)

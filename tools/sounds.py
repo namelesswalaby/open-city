@@ -88,7 +88,7 @@ KINDS = {
                       "outboard.ogg", "fire.wav", "siren_wail.wav", "siren_hi_lo.wav", "siren_yelp.wav",
                       "train_roar.wav", "train_squeal.wav", "skateboard_roll.ogg",
                       "skateboard_grind.ogg", "armored_diesel.wav", "inboard_v8.wav", "tiller_skiff.wav",
-                      "vtol_ducted.wav", "siren_containment.wav"],
+                      "vtol_ducted.wav", "siren_containment.wav", "grapple_winch.wav"],
     "loop: place": ["mill_falls.wav", "mill_stones.wav", "mill_wheel.wav", "mill_belt.wav", "mill_grind.wav",
                     "quarry_belt.wav", "quarry_crusher.wav", "quarry_winch.wav", "beam_hum.wav"],
     "one-shot: voice": ["metro_arrive_open.wav", "metro_arrive_under.wav", "metro_closing_open.wav",
@@ -103,7 +103,8 @@ KINDS = {
     "one-shot: guitar": ["n1.wav", "n2.wav", "n3.wav", "n4.wav", "n5.wav", "n6.wav", "n7.wav", "n8.wav"],
     "one-shot: hit": ["bat.wav", "knife.wav", "punch.wav", "power_fist.wav", "crash_1.wav",
                       "crash_2.wav", "crash_3.wav", "glass.wav", "land.wav", "splash.wav",
-                      "skateboard_land.ogg", "hurt.wav"],
+                      "skateboard_land.ogg", "hurt.wav", "grapple_fire.wav", "grapple_hit.wav",
+                      "grapple_release.wav", "grapple_miss.wav"],
     "one-shot: step": ["step_%s_%d.wav" % (s, n) for s in ("asphalt", "pavement", "grass", "gravel", "wood",
                        "metal", "stone", "water", "tiles") for n in (1, 2, 3)] +
                      ["branches_%s_%d.wav" % (s, n) for s in ("stone", "wood") for n in (1, 2, 3)],

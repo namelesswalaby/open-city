@@ -111,7 +111,17 @@ const DEFAULTS := {
 	"crash_kick": {"from": 4.0, "top": 20.0, "most": 0.22, "time": 0.4, "near": 10.0, "near_share": 0.5},
 	"knocked_down": {"car_from": 9.0, "keep": 0.6, "lift": 2.5, "slide": 6.0, "down": 2.0, "up": 0.8},
 	"aboard": {"carry": "delta", "moment": 0.1, "claim_reach": 3.0, "margin": 1.0, "leave": 0.6, "ground_drag": 20.0},
-	"hands": {"start": "free", "hit": 20.0, "chase": 30.0, "own_wait": 1.5, "fists_up": 0.5}}
+	"hands": {"start": "free", "hit": 20.0, "chase": 30.0, "own_wait": 1.5, "fists_up": 0.5},
+	"grapple": {"range": 48.0, "min_length": 1.6, "hold_to_zip": 0.2, "zip_speed": 22.0, "zip_accel": 65.0, "zip_lift": 2.2,
+		"slack_speed": 10.0, "swing_thrust": 14.0, "swing_keep": 0.996, "taut_pull": 14.0, "release_up": 4.6,
+		"release_forward": 2.8, "break_distance": 95.0,
+		"yank": {"mass_limit": 300.0, "push": 2600.0, "speed": 15.0, "vehicle_push": 18000.0, "vehicle_speed": 10.5, "lift": 0.32, "npc_damage": 5.0},
+		"tether": {"reel_speed": 7.5, "min_length": 1.4, "stiffness": 5500.0, "damping": 520.0, "max_force": 38000.0,
+			"npc_topple_force": 450.0, "max_per_player": 6, "max_total": 16, "break_distance": 110.0},
+		"look": {"color": "#2b2f36", "tether_color": "#3d444f", "preview_color": "#e0a63a", "hook_color": "#737c88", "radius": 0.018},
+		"sounds": {"fire": "sounds/grapple_fire.wav", "hit": "sounds/grapple_hit.wav", "winch": "sounds/grapple_winch.wav",
+			"release": "sounds/grapple_release.wav", "miss": "sounds/grapple_miss.wav", "gain_db": -6.0},
+		"poses": {"grapple": "aim", "swing": "fall"}}}
 
 static var _conf: Dictionary = {}
 

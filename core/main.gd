@@ -105,6 +105,7 @@ var photo: PhotoMode             # photo mode: the HUD hidden, a camera on a lea
 var water_view: WaterView        # the view and the sound under water, and the breath bar; see core/water_view.gd
 var person_card: PersonCard      # who somebody is, while a button is held; see core/person_card.gd
 var _last_shot_felt: Dictionary = {}   # the test's own: the last hurt the host's player was told a source for (a bleed after a shot is told none, and comes after it)
+var grapple: Node                # grappling hook and winching tether on foot; see core/grapple.gd
 var _host_hurts: Array = []      # the test's own: hurts to the host's player, kept to print when no check is counting frames
 var _car_bursts: Array = []        # ...and every burst that no weapon made (a car's)
 var _shell_bursts: Array = []      # two-copy test: every burst a weapon made (the "explosion" event's own words)
@@ -377,6 +378,10 @@ func _ready() -> void:
 	offers.name = "Offers"
 	add_child(offers)
 	offers.setup(self)
+	grapple = load("res://core/grapple.gd").new()   # grappling hook and winching tether (core/grapple.gd; rule base:grappling)
+	grapple.name = "Grapple"                 # (the same path on every machine, for its RPCs)
+	add_child(grapple)
+	grapple.setup(self)
 	home_chest = HomeChest.new()             # player homes (H8): the chest, a list in the owner's record (core/home_chest.gd)
 	home_chest.name = "HomeChest"            # (the same path on every machine, for its RPCs)
 	add_child(home_chest)
@@ -458,7 +463,7 @@ func _ready() -> void:
 			Net.no_capture = true      # (as for the tools in the line below)
 		elif arg == "--modweapon" or arg == "--modpeople" or arg == "--wounds" or arg == "--gorebar" or arg == "--goreplaces" or arg == "--goreswitch" or arg == "--oldparts" or arg == "--card" or arg == "--medical" or arg == "--kept" or arg == "--nightjoin" or arg == "--dusk" or arg == "--nightlook" or arg == "--carnight" or arg == "--nightshots" or arg == "--blood" or arg == "--regen" or arg == "--walkto" or arg == "--walkto-break" or arg == "--sights" or arg == "--howto" or arg == "--fit" or arg == "--lore" or arg == "--boarding" or arg == "--boat" or arg == "--boatdam" or arg == "--waterbar" or arg == "--dry" or arg == "--woundlook" or arg == "--fxlook" or arg == "--mill" or arg == "--millplace" or arg == "--villageground" or arg == "--motel" or arg == "--cardealer" or arg == "--mall" or arg == "--megacorp" or arg == "--bankwalk" or arg == "--arterial" or arg == "--stanehollowpub" or arg == "--stanehollowworks" or arg == "--stanehollowshops" or arg == "--quarrygate" or arg == "--quarrycrusher" or arg == "--quarryyard" or arg == "--quarrybench" or arg == "--quarrycrane" or arg == "--quarryslip" or arg == "--quarryleap" or arg == "--oldpit" or arg == "--stonerow" or arg == "--oxgate" or arg == "--omnimart" or arg == "--stonefarm" or arg == "--stanehollowdusk":
 			Net.no_capture = true      # (as for the tools in the line below)
-		elif arg in ["--west-cut", "--west-cut-check", "--north-check"]:
+		elif arg in ["--west-cut", "--west-cut-check", "--north-check", "--grapple"]:
 			Net.no_capture = true
 		elif arg == "--shots" or arg == "--gorge" or arg == "--blockscene" or arg == "--playtest" or arg == "--clip" or arg == "--people" or arg.begins_with("--folk") or arg == "--weapons" or arg == "--drivers" or arg == "--stage" or arg == "--watch" or arg == "--lagtest" or arg == "--takecar" or arg == "--parkedtheft" or arg == "--onfoot" or arg == "--skate" or arg == "--arrive" or arg == "--uplands" or arg.begins_with("--navcheck") or arg == "--swim" or arg == "--harm" or arg == "--footing" or arg == "--fight" or arg == "--hands" or arg == "--carsound" or arg == "--brakes" or arg == "--handbrake" or arg.begins_with("--stopping") or arg == "--roll" or arg == "--padfeel" or arg == "--camwall" or arg == "--steerfeel" or arg == "--flight" or arg.begins_with("--airbar") or arg.begins_with("--preview") or (arg.begins_with("--radio") and not arg.begins_with("--radio-volume")) or arg == "--gore" or arg == "--cars" or arg == "--street" or arg == "--crowd" or arg == "--census" or arg == "--megacorpjobs" or arg == "--shopfronts" or arg == "--traffic" or arg == "--wreck" or arg.begins_with("--districts") or arg == "--slopes" or arg == "--limp" or arg == "--notes" or arg == "--hints" or arg == "--firsthints" or arg == "--options" or arg == "--ruleshelp" or arg == "--remap" or arg == "--cardamage" or arg == "--paintedcar" or arg == "--spike" or arg == "--windows" or arg == "--bulletmarks" or arg == "--fences" or arg == "--monument" or arg.begins_with("--carfire") or arg == "--crash" or arg == "--heavy" or arg == "--dodge" or arg == "--shells" or arg == "--passengers" or arg == "--temper" or arg == "--crowdfight" or arg == "--bumps" or arg.begins_with("--bumps=") or arg == "--brawl" or arg == "--brawl=guest" or arg == "--friendhurt" or arg == "--friendhurt=guest" or arg == "--copspanic" or arg == "--barks" or arg == "--barks=guest" or arg == "--traits" or arg == "--traits=guest" or arg == "--together" or arg == "--together=guest" or arg == "--aimed" or arg.begins_with("--aimed=") or arg == "--mood" or arg.begins_with("--mood=") or arg.begins_with("--robots") or arg.begins_with("--bodyhealth") or arg == "--hurtcost" or arg.begins_with("--mapaudit") or arg == "--police" or arg.begins_with("--pursuit") or arg == "--wanted" or arg.begins_with("--policeahead") or arg == "--arrest" or arg == "--wakeplaces" or arg == "--seatport" or arg == "--edgetalk" or arg == "--harmladder" or arg == "--court" or arg == "--rungseven" or arg == "--purseloss" or arg == "--lockdown" or arg == "--busclear" or arg == "--perimeter" or arg.begins_with("--shove") or arg.begins_with("--travel") or arg == "--pad" or arg == "--padplay" or arg == "--spawnmenu" or arg == "--ui" or arg.begins_with("--title") or arg.begins_with("--standing") or arg == "--still" or arg.begins_with("--minimap"):
 			Net.no_capture = true      # automated runs leave the real mouse alone
@@ -2156,6 +2161,10 @@ func _ready() -> void:
 			var skate_net: Node = load("res://tools/skate_net.gd").new()
 			add_child(skate_net)
 			skate_net.run(self)
+		elif arg == "--grapple":         # check, host and guest: grappling hook swing, zip, yank, winching tether and hostile requests (tools/grapple.gd)
+			var grapple_check: Node = load("res://tools/grapple.gd").new()
+			add_child(grapple_check)
+			grapple_check.run(self)
 		elif arg == "--dress":    # check, both halves (host and guest) of tools/dress.py: a block's dress from its district, the same on both (tools/dress.gd; core/districts.gd, dress())
 			var dress_check: Node = load("res://tools/dress.gd").new()
 			add_child(dress_check)

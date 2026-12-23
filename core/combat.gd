@@ -693,7 +693,7 @@ func _watch_falls(delta: float) -> void:
 			continue
 		var id: int = p.peer_id
 		var y: float = p.global_position.y
-		var soft: bool = not on or p.in_car or _dead.has(id) or p.stance == "climb" or p.stance == "vault" or p.stance == "swim" or p.stance == "dive"
+		var soft: bool = not on or p.in_car or _dead.has(id) or p.stance == "climb" or p.stance == "vault" or p.stance == "swim" or p.stance == "dive" or p.stance == "grapple" or p.stance == "grapple_zip"
 		var st: Dictionary = _fall_of.get_or_add(id, {"ys": [], "flat": [], "v": 0.0, "peak": 0.0, "across": 0.0})
 		var flat: Array = st["flat"]
 		flat.append(p.global_position)

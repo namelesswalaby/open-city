@@ -500,9 +500,19 @@ func _weld() -> Dictionary:
 		main.request_weld.rpc_id(1, a, _thing_path("crate_b"))
 	for n in ["../Players/1", _huge(), _thing_path("host_crate")]:
 		main.request_unweld.rpc_id(1, n)
+	if main.get("grapple") != null:
+		for other in ["held_crate", "host_crate", "host_car", "far_crate"]:
+			main.grapple.request_yank.rpc_id(1, _thing_path(other), Vector3.ZERO, true)
+			main.grapple.request_tether.rpc_id(1, a, Vector3.ZERO, _thing_path(other), Vector3.ZERO)
+		for bad_v in [NAN_V, INF_V, HUGE_V]:
+			main.grapple.request_yank.rpc_id(1, a, bad_v, true)
+			main.grapple.request_miss.rpc_id(1, bad_v)
+			main.grapple.request_tether.rpc_id(1, a, bad_v, _thing_path("crate_b"), Vector3.ZERO)
+		for bad_n in ["../Players/1", _huge()]:
+			main.grapple.request_untether.rpc_id(1, bad_n)
 	for i in 100:
 		main.request_undo.rpc_id(1)
-	return {"sent": "8 bad welds, the same pair 100 times, 3 bad unwelds, 100 undos"}
+	return {"sent": "8 bad welds, bad grapple yanks/tethers/misses, the same pair 100 times, 3 bad unwelds, 100 undos"}
 
 
 func _grab() -> Dictionary:
@@ -695,6 +705,9 @@ func _body() -> Dictionary:
 	p.weapon = _huge()
 	p.stance = _huge()
 	p.aboard_at = NAN_V
+	p.grapple_on = true
+	p.grapple_target = _huge()
+	p.grapple_local = NAN_V
 	for i in 6:
 		await get_tree().process_frame
 	p.position = keep
@@ -702,6 +715,9 @@ func _body() -> Dictionary:
 	p.weapon = ""
 	p.stance = ""
 	p.aboard_at = Vector3.ZERO
+	p.grapple_on = false
+	p.grapple_target = ""
+	p.grapple_local = Vector3.ZERO
 	return {"sent": "a NaN, huge and infinite place, an infinite turn, huge names", "sent_bad": bad}
 
 

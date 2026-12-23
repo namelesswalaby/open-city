@@ -61,6 +61,8 @@
     "hold_further": { "buttons": ["up"], "key_route": "the mouse wheel, up (core/player.gd)" },
     "hold_nearer": { "buttons": ["down"], "key_route": "the mouse wheel, down (core/player.gd)" },
     "unweld":      { "keys": ["G"], "pad_gap": "every button on foot is taken (the d-pad builds: up menu, right weld, left undo, down delete)" },
+    "grapple":     { "keys": ["C"], "pad_gap": "every button on foot is taken: rebindable in Options > Keys (core/grapple.gd)" },
+    "tether":      { "keys": ["H"], "pad_gap": "every button on foot is taken: rebindable in Options > Keys (core/grapple.gd)" },
     "rules":       { "keys": ["R"], "pad_route": "options (Start), then Rules of the game" },
     "menu_1":      { "keys": ["Kp 1", "1"], "pad_route": "the spawn menu's buttons take the pad's focus: the d-pad moves, A chooses, B closes" },
     "menu_2":      { "keys": ["Kp 2", "2"], "pad_route": "the spawn menu's buttons take the pad's focus: the d-pad moves, A chooses, B closes" },
@@ -116,7 +118,7 @@
       ["move_fwd", "Walk forward"], ["move_back", "Walk back"], ["move_left", "Step left"], ["move_right", "Step right"],
       ["look_left", "Look left"], ["look_right", "Look right"], ["look_up", "Look up"], ["look_down", "Look down"],
       ["jump", "Jump, climb"], ["sprint", "Run"], ["crouch", "Crouch, dive"], ["auto_move", "Auto-walk or self-drive"],
-      ["use", "Use, get in, open"], ["ride", "Get in as a passenger"], ["who", "Who is that"], ["talk", "Talk to someone"], ["view", "Camera"]
+      ["use", "Use, get in, open"], ["ride", "Get in as a passenger"], ["grapple", "Grappling hook: swing, hold to zip, yank"], ["who", "Who is that"], ["talk", "Talk to someone"], ["view", "Camera"]
     ] },
     "hands": { "order": 20, "title": "Hands and weapons", "with": ["foot", "build"], "actions": [
       ["fire", "Punch, fire, pick up (as well as the left mouse button)"], ["aim", "Aim, guard, freeze (as well as the right mouse button)"],
@@ -135,7 +137,7 @@
       ["heli_nose_up", "Nose up, fly back"], ["heli_left", "Turn left"], ["heli_right", "Turn right"]
     ] },
     "build": { "order": 40, "title": "Building", "with": ["foot", "hands"], "actions": [
-      ["menu", "The menu: spawning, rules, testers"], ["weld", "Weld"], ["unweld", "Unweld"], ["undo", "Undo"], ["remove", "Remove"], ["rules", "Rules"],
+      ["menu", "The menu: spawning, rules, testers"], ["weld", "Weld"], ["tether", "Winch tether"], ["unweld", "Unweld"], ["undo", "Undo"], ["remove", "Remove"], ["rules", "Rules"],
       ["menu_1", "Menu: 1"], ["menu_2", "Menu: 2"], ["menu_3", "Menu: 3"], ["menu_4", "Menu: 4"], ["menu_5", "Menu: 5"],
       ["menu_6", "Menu: 6"], ["menu_7", "Menu: 7"], ["menu_8", "Menu: 8"], ["menu_9", "Menu: 9"], ["menu_back", "Menu: back a screen"]
     ] },
@@ -198,6 +200,7 @@
       { "what": "walk on by itself", "keys": "[N]", "actions": ["auto_move"] },
       { "what": "get in, get out (beside a player who drives)", "keys": "[E]", "pad": "{y}", "actions": ["use"] },
       { "what": "get in as a passenger", "keys": "[B]", "actions": ["ride"] },
+      { "what": "grappling hook: swing on a wall or vehicle, hold to zip, jump in air to launch, crouch for slack, yank a prop or person", "keys": "[C]", "actions": ["grapple"] },
       { "what": "camera", "keys": "[V]", "pad": "{r3}", "actions": ["view"] }
     ] },
     "hands": { "order": 20, "title": "Hands and weapons", "rows": [
@@ -212,7 +215,8 @@
       { "what": "the menu: spawning, the rules, the testers tools (arrows, Enter, Esc; type to search, Tab stars)", "keys": "[Q]", "pad": "{up}", "actions": ["menu"] },
       { "what": "in the classic spawn menu (Settings, Classic menus): choose, back a screen (top row, number pad, or click)", "keys": "[1] to [9], [0]", "actions": ["menu_1", "menu_2", "menu_3", "menu_4", "menu_5", "menu_6", "menu_7", "menu_8", "menu_9", "menu_back"] },
       { "what": "weld two things", "keys": "[F]", "pad": "{right}", "actions": ["weld"] },
-      { "what": "unweld", "keys": "[G]", "actions": ["unweld"] },
+      { "what": "winch tether two things together", "keys": "[H]", "actions": ["tether"] },
+      { "what": "unweld or cut tethers", "keys": "[G]", "actions": ["unweld"] },
       { "what": "undo the last spawn", "keys": "[Z]", "pad": "{left}", "actions": ["undo"] },
       { "what": "delete", "keys": "[X]", "pad": "{down}", "actions": ["remove"] }
     ] },

@@ -74,6 +74,7 @@ const Rumble := preload("res://core/rumble.gd")
 const Aboard := preload("res://core/aboard.gd")
 const CineCam := preload("res://core/cine_cam.gd")
 const Seats := preload("res://core/seats.gd")
+const Grapple := preload("res://core/grapple.gd")
 
 const FIGURE := "base:person"      # which figure (a file in a mod's figures/ folder) players wear
 
@@ -282,6 +283,18 @@ var _bail_limp := false
 var limp: bool:                 # down: true while bailed (the fight code asks whether someone is on the ground)
 	get:
 		return stance == "bail"
+# Grappling hook & winching tether (core/grapple.gd; rule base:grappling).
+var grapple_on := false         # shared: active self-grapple cable
+var grapple_zip := false        # shared: winching/zipping in right now
+var grapple_target := ""        # shared: "" world, "<entity>" in Entities, or "train:<car>"
+var grapple_local := Vector3.ZERO   # shared: anchor point in target's local space (or world if target == "")
+var grapple_len := 0.0          # own machine: current cable rest length (m)
+var tether_first: Dictionary = {}   # own machine: pending first tether anchor {"target", "local"}
+var grapple_stats := {"latches": 0, "zips": 0, "swings": 0, "launches": 0, "detaches": 0, "yanks": 0, "tethers": 0, "misses": 0}
+var _grapple_held := 0.0
+var _grapple_repress := false
+var auto_grapple_hold := false  # tests/scripts: hold <grapple> continuously to zip
+var auto_grapple_slack := false # tests/scripts: hold <crouch> continuously for slack
 
 
 func setup(id: int) -> void:
@@ -322,7 +335,7 @@ func setup(id: int) -> void:
 	var sync := MultiplayerSynchronizer.new()
 	sync.name = "Sync"
 	var cfg := SceneReplicationConfig.new()
-	for p in [".:position", ".:rotation", ".:in_car", ".:weapon", ".:pitch", ".:stance", ".:aiming", ".:aboard", ".:aboard_at", ".:aboard_yaw", ".:view_at", ".:view_dir", ".:view_lens"]:
+	for p in [".:position", ".:rotation", ".:in_car", ".:weapon", ".:pitch", ".:stance", ".:aiming", ".:aboard", ".:aboard_at", ".:aboard_yaw", ".:view_at", ".:view_dir", ".:view_lens", ".:grapple_on", ".:grapple_zip", ".:grapple_target", ".:grapple_local"]:
 		var np := NodePath(p)
 		cfg.add_property(np)
 		cfg.property_set_spawn(np, true)
@@ -542,13 +555,23 @@ func _unhandled_input(event: InputEvent) -> void:
 	# it was on foot in the air.
 	elif vehicle != null and not _build_in_seat() and (event.is_action_pressed("weld") or event.is_action_pressed("unweld") or event.is_action_pressed("undo") or event.is_action_pressed("remove")):
 		return
+	elif vehicle == null and board == null and not on_board() and InputMap.has_action("grapple") and event.is_action_pressed("grapple") and not event.is_echo():
+		_grapple_press()
+	elif vehicle == null and board == null and not on_board() and InputMap.has_action("tether") and event.is_action_pressed("tether") and not event.is_echo():
+		_tether_press()
 	elif event.is_action_pressed("weld"):
 		_weld_click()
 	elif event.is_action_pressed("unweld"):
-		var target := _aim()
+		if not tether_first.is_empty():
+			tether_first = {}
+		var target := _aim_far(float(Grapple.conf()["range"]))
 		if target and target.collider is RigidBody3D:
 			get_tree().current_scene.rpc_id(1, "request_unweld", target.collider.name)
+			if _main != null and _main.get("grapple") != null:
+				_main.grapple.request_untether.rpc_id(1, target.collider.name)
 			get_tree().current_scene.toast("Unwelded")
+		elif _main != null and _main.get("grapple") != null:
+			_main.grapple.request_untether.rpc_id(1, "")
 	elif event.is_action_pressed("undo"):
 		get_tree().current_scene.rpc_id(1, "request_undo")
 	elif event.is_action_pressed("remove"):
@@ -568,6 +591,9 @@ func _physics_process(delta: float) -> void:
 		# shape, and switched back on a few frames after getting out: a body that jumps a long
 		# way in one step while solid flings whatever it touches (it used to kick the car).
 		if in_car:
+			if is_local and (grapple_on or not tether_first.is_empty()):
+				grapple_release(false, true)
+				tether_first = {}
 			collision_layer = 0
 			collision_mask = 0
 			_solid_in = 0
@@ -617,6 +643,9 @@ func _physics_process(delta: float) -> void:
 			stance_poses.merge(stance_conf["swim"].get("poses", {}))
 			stance_poses.merge(stance_conf["fall"].get("poses", {}))
 			stance_poses["sit"] = str(stance_conf.get("sit", {}).get("pose", "sit"))
+			var gp: Dictionary = Grapple.conf()["poses"]
+			stance_poses["grapple"] = str(gp.get("swing", "fall"))
+			stance_poses["grapple_zip"] = str(gp.get("grapple", "aim"))
 			if on_board():
 				var rb := ridden_board()
 				var bp: Dictionary = (rb.ride if rb else Skate.DEFAULTS)["poses"]
@@ -961,7 +990,12 @@ func _physics_process(delta: float) -> void:
 			return
 
 	var moves: Dictionary = Movement.conf()
+	if dead and (grapple_on or not tether_first.is_empty()):
+		grapple_release(false, true)
+		tether_first = {}
 	if not _climb.is_empty():
+		if grapple_on:
+			grapple_release(false, true)
 		_climb_step(delta)
 		return
 	# Water: deep enough and you float and swim; your breath is your own machine's to keep.
@@ -974,9 +1008,14 @@ func _physics_process(delta: float) -> void:
 		if not afloat and (stance == "swim" or stance == "dive"):
 			stance = ""
 	if _swim:
+		if grapple_on:
+			grapple_release(false, true)
 		_swim_step(delta, swim, depth)
 		return
 	breath = minf(1.0, breath + delta / maxf(0.1, float(swim["breath_back"])))
+	if grapple_on:
+		if _grapple_step(delta, moves, depth):
+			return
 	if not is_on_floor():
 		velocity += get_gravity() * delta
 	var input := Vector2.ZERO
@@ -3357,9 +3396,15 @@ func _check_shared() -> void:
 		aboard_at = Vector3.ZERO
 		aboard_yaw = 0.0
 		bad = true
-	for key in ["weapon", "stance", "aboard"]:
+	if not Net.finite(grapple_local, 1.0e5):
+		grapple_local = Vector3.ZERO
+		grapple_on = false
+		bad = true
+	for key in ["weapon", "stance", "aboard", "grapple_target"]:
 		if str(get(key)).length() > 128:
 			set(key, "")
+			if key == "grapple_target":
+				grapple_on = false
 			bad = true
 	if bad:
 		shared_refused += 1
@@ -3387,6 +3432,8 @@ func knock_down(v: Vector3) -> void:
 		_use()
 	if seat != "":
 		unseat(true)
+	if grapple_on:
+		grapple_release(false, true)
 	if is_instance_valid(board):
 		_skate_bail("knocked")
 	_bail_conf = Movement.conf()["knocked_down"]
@@ -3446,6 +3493,9 @@ func teleport(to: Vector3) -> void:
 	pending_vehicle = null
 	pending_ride = null
 	_stale_seat = 0.0
+	if grapple_on:
+		grapple_release(false, true)
+	tether_first = {}
 	if seat != "":
 		unseat(false)
 	_release(false)
@@ -3500,3 +3550,275 @@ func _restand_on_ground() -> void:
 			skip.append(hit["rid"])
 	if built or _restand > 900:      # (the ground here is all made; or fifteen seconds, whatever happens)
 		_restand = -1
+
+
+# --- Grappling hook & winching tether (core/grapple.gd; rule base:grappling) ---
+
+func _aim_origin_dir() -> Array:
+	if cam != null:
+		return [cam.global_position, -cam.global_basis.z]
+	var look := Basis(Vector3.UP, rotation.y) * Basis(Vector3.RIGHT, pitch)
+	return [global_position + Vector3.UP * _eye, -look.z]
+
+
+func _aim_far(reach: float) -> Dictionary:
+	var od := _aim_origin_dir()
+	var from: Vector3 = od[0]
+	var dir: Vector3 = od[1]
+	var extra := arm.get_hit_length() if cam != null and arm != null else 0.0
+	var q := PhysicsRayQueryParameters3D.create(from, from + dir * (reach + extra))
+	var skip: Array[RID] = [get_rid()]
+	if held != null and is_instance_valid(held):
+		skip.append(held.get_rid())
+	q.exclude = skip
+	return get_world_3d().direct_space_state.intersect_ray(q)
+
+
+func _grapple_press() -> void:
+	if not Grapple.enabled() or dead or downed_now() or vehicle != null or board != null or _swim:
+		return
+	if grapple_on:
+		_grapple_repress = true
+		_grapple_held = 0.0
+		return
+	var c := Grapple.conf()
+	var od := _aim_origin_dir()
+	var far_pt: Vector3 = (od[0] as Vector3) + (od[1] as Vector3) * float(c["range"])
+	grapple_at(far_pt, false, InputMap.has_action("move_back") and Input.is_action_pressed("move_back"))
+
+
+## Fire the grappling hook toward `world_aim` (usable by input, tests and script mods).
+## Returns "latch", "yank", "miss", or "".
+func grapple_at(world_aim: Vector3, zip_now := false, force_yank := false) -> String:
+	if not Grapple.enabled() or dead or downed_now() or vehicle != null or board != null or _swim or _main == null or _main.get("grapple") == null:
+		return ""
+	var c := Grapple.conf()
+	var max_r := float(c["range"])
+	var from: Vector3 = cam.global_position if cam != null else (global_position + Vector3.UP * _eye)
+	var extra := arm.get_hit_length() if cam != null and arm != null else 0.0
+	var dir := (world_aim - from).normalized() if world_aim.distance_to(from) > 0.05 else (-global_basis.z)
+	var q := PhysicsRayQueryParameters3D.create(from, from + dir * (max_r + extra))
+	var skip: Array[RID] = [get_rid()]
+	if held != null and is_instance_valid(held):
+		skip.append(held.get_rid())
+	q.exclude = skip
+	var hit := get_world_3d().direct_space_state.intersect_ray(q)
+	if hit.is_empty() or (global_position + Vector3.UP * 1.1).distance_to(hit["position"]) > max_r + 1.5:
+		var miss_end := (global_position + Vector3.UP * 1.25) + dir * max_r
+		grapple_stats["misses"] += 1
+		_main.grapple.request_miss.rpc_id(1, miss_end)
+		return "miss"
+	var enc := Grapple.encode_hit(_main, hit["collider"], hit["position"])
+	var ent: Node = enc.get("node")
+	if ent is RigidBody3D and not (ent as RigidBody3D).freeze and str(enc["target"]) != "" and not str(enc["target"]).begins_with("train:"):
+		var rb := ent as RigidBody3D
+		var is_npc := rb.is_in_group("npcs")
+		var is_veh := rb.is_in_group("vehicles")
+		var light_prop := not is_veh and not is_npc and rb.mass <= float(c["yank"]["mass_limit"])
+		if is_npc or light_prop or (is_veh and force_yank) or (force_yank and not is_veh):
+			if held == rb:
+				_release(false)
+			grapple_stats["yanks"] += 1
+			_main.grapple.request_yank.rpc_id(1, String(rb.name), enc["local"], is_veh or force_yank)
+			return "yank"
+	if seat != "":
+		unseat(true)
+	if stance == "crouch":
+		stand_up()
+	_land_for = 0.0
+	grapple_on = true
+	grapple_target = str(enc["target"])
+	grapple_local = enc["local"]
+	grapple_len = maxf(float(c["min_length"]), (global_position + Vector3.UP * 1.1).distance_to(hit["position"]))
+	grapple_zip = zip_now
+	_grapple_held = float(c["hold_to_zip"]) + 0.05 if zip_now else 0.0
+	_grapple_repress = false
+	grapple_stats["latches"] += 1
+	if zip_now:
+		grapple_stats["zips"] += 1
+	_main.grapple.notify_sound("fire", global_position + Vector3.UP * 1.2)
+	_main.grapple.notify_sound("hit", hit["position"])
+	Hooks.emit("player_grappled", {"id": peer_id, "target": grapple_target, "at": hit["position"]})
+	return "latch"
+
+
+## Let go of an active grapple cable. `jump_launch` gives the upward + forward swing release boost.
+func grapple_release(jump_launch := false, silent := false) -> void:
+	if not grapple_on:
+		return
+	var c := Grapple.conf()
+	grapple_on = false
+	grapple_zip = false
+	grapple_target = ""
+	grapple_local = Vector3.ZERO
+	_grapple_held = 0.0
+	_grapple_repress = false
+	if stance == "grapple" or stance == "grapple_zip":
+		stance = ""
+	if not dead and not in_car:
+		if jump_launch:
+			velocity = Grapple.launch_vel(velocity, -global_basis.z, c)
+			grapple_stats["launches"] += 1
+		_ride_v = Vector3(velocity.x, 0.0, velocity.z)
+	grapple_stats["detaches"] += 1
+	if not silent and _main != null and _main.get("grapple") != null:
+		_main.grapple.notify_sound("release", global_position + Vector3.UP * 1.1)
+	Hooks.emit("player_grapple_released", {"id": peer_id, "launch": jump_launch})
+
+
+func _tether_press() -> void:
+	if not Grapple.enabled() or dead or downed_now() or vehicle != null or board != null or _swim:
+		return
+	var c := Grapple.conf()
+	var od := _aim_origin_dir()
+	tether_at((od[0] as Vector3) + (od[1] as Vector3) * float(c["range"]))
+
+
+## Aim and place one end of a winching tether toward `world_aim`. First call sets anchor 1
+## (returns "first"); second call sends request_tether to the host (returns "tethered"); out of
+## reach clears any pending anchor and fires a miss snap (returns "miss").
+func tether_at(world_aim: Vector3) -> String:
+	if not Grapple.enabled() or dead or downed_now() or vehicle != null or board != null or _swim or _main == null or _main.get("grapple") == null:
+		return ""
+	var c := Grapple.conf()
+	var max_r := float(c["range"])
+	var from: Vector3 = cam.global_position if cam != null else (global_position + Vector3.UP * _eye)
+	var extra := arm.get_hit_length() if cam != null and arm != null else 0.0
+	var dir := (world_aim - from).normalized() if world_aim.distance_to(from) > 0.05 else (-global_basis.z)
+	var q := PhysicsRayQueryParameters3D.create(from, from + dir * (max_r + extra))
+	var skip: Array[RID] = [get_rid()]
+	q.exclude = skip
+	var hit := get_world_3d().direct_space_state.intersect_ray(q)
+	if hit.is_empty() or (global_position + Vector3.UP * 1.1).distance_to(hit["position"]) > max_r + 1.5:
+		if not tether_first.is_empty():
+			tether_first = {}
+			_main.toast("Tether cancelled")
+		grapple_stats["misses"] += 1
+		_main.grapple.request_miss.rpc_id(1, (global_position + Vector3.UP * 1.25) + dir * max_r)
+		return "miss"
+	var enc := Grapple.encode_hit(_main, hit["collider"], hit["position"])
+	if tether_first.is_empty():
+		tether_first = {"target": str(enc["target"]), "local": enc["local"]}
+		_main.grapple.notify_sound("hit", hit["position"])
+		_main.toast(Controls.say_keys("Tether: aim at second target and press <tether>"))
+		return "first"
+	var first_t := str(tether_first.get("target", ""))
+	var first_l: Vector3 = tether_first.get("local", Vector3.ZERO)
+	tether_first = {}
+	if first_t == "" and str(enc["target"]) == "":
+		_main.toast("Tether needs at least one movable object")
+		return "refused"
+	if first_t != "" and first_t == str(enc["target"]):
+		_main.toast("Tether needs two different targets")
+		return "refused"
+	grapple_stats["tethers"] += 1
+	_main.grapple.request_tether.rpc_id(1, first_t, first_l, str(enc["target"]), enc["local"])
+	_main.toast("Tethered")
+	return "tethered"
+
+
+## Returns true when grappling handled the body's movement step this physics frame.
+func _grapple_step(delta: float, moves: Dictionary, _depth: float) -> bool:
+	if not Grapple.enabled() or dead or downed_now() or _main == null or _main.get("grapple") == null:
+		grapple_release(false, true)
+		return false
+	var c := Grapple.conf()
+	var resolved := Grapple.resolve_anchor(_main, grapple_target, grapple_local)
+	if not bool(resolved.get("ok", false)):
+		grapple_release(false)
+		return false
+	var anchor: Vector3 = resolved["pos"]
+	var anchor_vel: Vector3 = resolved["vel"]
+	var chest := global_position + Vector3.UP * 1.1
+	var dist := chest.distance_to(anchor)
+	if dist > float(c["break_distance"]):
+		grapple_release(false)
+		return false
+
+	var key_held := auto_grapple_hold or (not Net.ui_open and InputMap.has_action("grapple") and Input.is_action_pressed("grapple"))
+	var slack_held := auto_grapple_slack or (not Net.ui_open and Time.get_ticks_msec() >= Net.look_from and InputMap.has_action("crouch") and Input.is_action_pressed("crouch"))
+	var jump_pressed := not Net.ui_open and Time.get_ticks_msec() >= Net.look_from and Input.is_action_just_pressed("jump")
+
+	if _grapple_repress:
+		if key_held:
+			_grapple_held += delta
+			if _grapple_held >= float(c["hold_to_zip"]):
+				if not grapple_zip:
+					grapple_stats["zips"] += 1
+				grapple_zip = true
+		else:
+			if _grapple_held < float(c["hold_to_zip"]):
+				grapple_release(false)
+				return false
+			_grapple_repress = false
+			grapple_zip = false
+	else:
+		if key_held:
+			_grapple_held += delta
+			if _grapple_held >= float(c["hold_to_zip"]):
+				if not grapple_zip:
+					grapple_stats["zips"] += 1
+				grapple_zip = true
+		elif grapple_zip and not auto_grapple_hold:
+			grapple_zip = false
+
+	var grounded := is_on_floor()
+	if jump_pressed and not grounded:
+		if not try_climb():
+			grapple_release(true)
+		return false
+
+	# Standing on the ground without zipping and slack left on the line (unless towed fast by a vehicle): walk/jump normally.
+	var towed_hard := anchor_vel.length() > 3.0 and dist >= grapple_len - 0.15
+	if grounded and not grapple_zip and not towed_hard and dist <= grapple_len + 0.05:
+		return false
+
+	if not grounded:
+		velocity += get_gravity() * delta
+	elif jump_pressed:
+		velocity.y = float(moves["jump"])
+		grounded = false
+
+	var input := _pushed(delta) if not Net.ui_open else Vector2.ZERO
+	var steer_dir := (global_basis * Vector3(input.x, 0.0, input.y)).normalized() * minf(1.0, input.length())
+	if _ride_v != Vector3.ZERO:
+		velocity.x += _ride_v.x
+		velocity.z += _ride_v.z
+		_ride_v = Vector3.ZERO
+	if _knock != Vector3.ZERO:
+		velocity += _knock
+		_knock = Vector3.ZERO
+
+	var res := Grapple.swing_step(global_position, velocity, anchor, anchor_vel, grapple_len,
+		steer_dir, grapple_zip, slack_held, grounded, delta, c)
+	velocity = res["vel"]
+	grapple_len = float(res["length"])
+	if not grapple_zip and not grounded:
+		grapple_stats["swings"] += 1
+	stance = "grapple_zip" if grapple_zip else ("grapple" if not grounded else "")
+	_off_floor = 0.0 if grounded else _off_floor + delta
+	var snap := floor_snap_length
+	if grapple_zip or velocity.y > 0.2:
+		floor_snap_length = 0.0
+	_meant_v = Vector3(velocity.x, 0.0, velocity.z)
+	_meant_frame = Engine.get_physics_frames()
+	move_and_slide()
+	floor_snap_length = snap
+
+	if bool(res["arrived"]) or (grapple_zip and global_position.distance_to(anchor) <= float(c["min_length"]) + 0.45):
+		if not try_climb():
+			grapple_release(false)
+		return true
+	if grapple_zip and not is_on_floor() and dist < 3.0 and try_climb():
+		return true
+
+	if _trigger and weapon != "" and cam and not Net.ui_open and not dead:
+		_fire()
+	if held != null:
+		if not is_instance_valid(held):
+			held = null
+		elif is_local and _lets_go():
+			_release(false)
+		elif cam:
+			held.carry(cam.global_position - cam.global_basis.z * (hold_dist + arm.get_hit_length()))
+	return true

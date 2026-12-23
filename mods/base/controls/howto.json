@@ -47,7 +47,8 @@
       "title": "The toybox",
       "rows": [
         { "what": "spawn menu: cars, things, a skateboard", "actions": ["menu"] },
-        { "what": "on a skateboard: get on, get off", "actions": ["use"] }
+        { "what": "on a skateboard: get on, get off", "actions": ["use"] },
+        { "what": "grappling hook (swing, hold to zip, yank) and winching tether", "actions": ["grapple", "tether"] }
       ]
     },
     "more": {
