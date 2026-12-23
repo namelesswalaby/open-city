@@ -85399,6 +85399,28 @@ is built and waits for its last check.
 
 **Backlog.** The roofs it finds. The two skids that go into a solid roof (mainnorth_c1, quad_71_77) are being worked on elsewhere.
 
+## Iteration 1016 (2026-12-23 18:54): the roof of Mr McAdams' office is solid at its top: you land on it and no longer 5 m inside it
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.915
+
+**What a player sees.** The high middle part of the office's roof and the sign band at the front hold you now. A helicopter let down there stands on the roof. Before, it went through what is drawn and stood 5 m lower, inside the building. The canopy over the entrance holds you as well.
+
+**What changed.**
+- `art/mrmc.py`: the top box (42.8 to 47.8 m), the front band and the canopy (14 by 6 m, 4.5 m up) were drawn without a solid. They have one: 48 solid triangles, before 12. What is drawn is the same, 1908 triangles. The model has no far version. The other eleven models of that script came out byte for byte as they were.
+- New check `tools/check_roof_solids.py`: it compares the highest drawn surface with the highest solid, every half metre, straight from a model's file. It needs no game and takes seconds. It judges only the models mended so far, each with the share of its places that may be off. `--list` shows how every other model stands.
+
+**Verified.**
+- `helland` on mrmc_i2, its block, with the check as it is since the entry before. Before: 15 flat places with no solid at their top, and the landing FAILS, 5.0 m under where it was let down. After: 51 tops looked at, every flat one has its solid; the helicopter stands on the roof at 65.4 m, level, every corner within 1 cm.
+- `check_roof_solids.py`: main's model has 67% of 3402 places off and FAILS. The mended one has 2% and passes (3% allowed). What is left is the thin fins on the faces. `--break` (the solid let down 0.3 m) FAILS.
+- `landsolid`, whole map: 31 places over 1414 squares, none in a block this stands in: 21 in The Branches, 8 on the gorge bridge, the college's main hall, the glass works' batch house. Before this list: 29 (Iteration 989). The two new ones are on buildings nobody touched here.
+- Load check on the merged result, run by the script that lands this: it pushes only at `LOAD fixed=311` with 66 to 89 roaming, no error, exit 0.
+
+**Not verified.** A picture is owed by the PC. Windows, a window, a guest, and a hand on the stick.
+
+**Backlog.** The canopy's two posts are walked through, as before. The other roofs of this list follow, one landing each.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

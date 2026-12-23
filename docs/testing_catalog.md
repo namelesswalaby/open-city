@@ -494,6 +494,7 @@ The other files in `tools/`:
 - `tools/make_stanehollow_station.py`: Writes mods/base/blocks/stanehollow_station.tscn: Stanehollow's own station on the quarry branch (the PC's item 207).
 - `tools/make_step_sounds.py`: Writes the footsteps into mods/base/sounds/steps/ (pool P91, "footsteps on every surface").
 - `tools/megacorp_kit.gd`: Check: Megacorp's great hall's fittings (the PC's item 351, Windows 194), the models on their own, no game and no port.
+- `tools/check_roof_solids.py`: Roofs stand where they are drawn: the highest drawn surface against the highest solid, from a model's file.
 - `tools/model_holes.py`: Models with no holes (item 299, part 5): a check over every model `art/` builds.
 - `tools/mrmc_views.json`: Camera views (a name, where it stands, where it looks) for `-- --host --shots --views=tools/mrmc_views.json`.
 - `tools/old_city_solid.gd`: Check (the PC's item 277): the old city's stone kit (art/old_city.py) is solid where a body meets it and open where it walks through.
