@@ -84472,6 +84472,47 @@ Next: a guest is arrested in a car.
 **Not verified.** Windows, a window. The boat passing under the bridge: it was sailed south of it only (from the park, 8040, down), not north through the span. Not in the sweep (13 minutes).
 
 **Backlog.** Iteration 971's mend (the town guest check's travel).
+## Iteration 991 (2026-12-23 17:21): the 29 things in lanes are listed (card Q63, step 1)
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** Notes only. One `lanes --lanes-all` run over the whole region (415 s, 9248 squares, 4,622,445 points) gave `LANES: FAIL (29 things in lanes ... and 147 at a lane's edge, 2 low over)`. The 29 are written into `docs/cards/data/lanes_places.txt` (place, square, map section, what stands there, road, size), and card Q63 now says the count is 29 (Windows 722's "28 other" was written before the fourth Oxgate corner count settled; the manager's 29 is right).
+
+**Verified.** The run's own `LANES done` line and the 29 `LANES in lane` lines above. Sections come from the squares in `tools/map_sections.json` (first match; one place, Oxgate's `oxgate_edge_e6`, is matched to `country_south_west`).
+
+**Not verified.** No place is mended yet. The 147 edge things and 2 low things are not listed.
+
+**Backlog.** Q63's first place.
+
+## Windows 745 (2026-12-23 16:56): Oxgate's mall, the hospital's emergency department and Motors on Main light their windows at night (version 0.1.891)
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.896
+
+**What a player sees.** At night the mall's shop fronts, the emergency department's glass and the showroom of Oxgate Motors on Main have panes lit from inside, as the painted buildings round them do. Before this all three were black every night. The mall is at about (x -6150, z 8250).
+
+**What was wrong.** Mark's guest check, on the host and the guest alike, found the mall with 0 lit windows at night. The cause is in `tools/make_oxgate_hospital.py`. Its painted buildings light by their window lists in `mods/base/painted.json`. Three models have no painting, so no list: `oxgate_mall`, `oxgate_emergency` and `kit_large_showroom`. The maker never gave them the `NightGlass` (`core/blocks/night_glass.gd`) that lights a plain model's glass. This is older than the paint: the mall's block has been dark since it was built (Windows 377). Painting the blocks around it (Windows 731) left it as it was.
+
+**What changed.**
+- `make_oxgate_hospital.py` writes a `NightGlass` (role glass, the helper's default share of 0.45, panes picked by where they stand) inside every building whose model has a "glass" part. For a painted model, `oxgate_painted.dress` drops it, as it does elsewhere, so only the three blocks change: `oxgate_mall_b2`, `oxgate_hospital_c1`, `oxgate_dealer_a1`, 7 lines each.
+- A new verdict in its check names every building that has glass but no lit window, neither a painted list nor a `NightGlass` on a part it has. The other 32 scenes come out byte-identical. `painted.json` and `region.json` are unchanged.
+
+**Verified.**
+- Python, on today's main:
+  - With the `NightGlass` lines taken out of the maker, the new verdict names the three and `OXGATE_HOSPITAL: FAIL`, exit 1. The three blocks it writes are main's, byte for byte.
+  - With them in: `OXGATE_HOSPITAL: PASS`, every building where it was written in 35 scenes.
+- In the game, on main at 0442956b5 (with the gorge), headless, with a new walk of the painted older blocks (`tools/oxgate_painted_walk.gd`, P4, not yet committed):
+  - Before: `oxgate_mall_b2` 0 windows lit, `oxgate_hospital_c1`'s Emergency 0, `oxgate_dealer_a1`'s Showroom 0.
+  - With these three blocks in: 29, 5 and 8.
+  - The load check on that main: `LOAD fixed=311 roaming=77`, exit 0.
+
+**Not verified.**
+- A picture at night (the PC's look check).
+- The share, 0.45: the helper's default, not chosen for a mall, a hospital or a showroom.
+- A guest.
+- A second reader.
+
+**Backlog.** Oxgate's edges have the same gap in `make_oxgate_edge.py`: their ranch houses, the drive-in, the implement dealer and a garage are plain models with glass and no `NightGlass`. Not mended here.
 
 ## Iteration 991 (2026-12-23 17:21): Oxgate's open water, piece 4: the x -6700 face is opened, and the water runs on west to x -8700
 
