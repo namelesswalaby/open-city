@@ -4,7 +4,7 @@ extends Node
 ##     -- --host --gorge --map=base:region --port=24671
 ##     -- --join=127.0.0.1 --gorge --map=base:region --port=24671   (the guest does what the host tells it;
 ##                                                        without the map it has the sea there and G6 fails)
-##     ... --gorge-alone        the host's checks only (G6 fails)
+##     ... --gorge-alone        the host's checks only: G6 is not run, and the last line says so
 ##     ... --gorge-no-stair     a made fault: the stair's model taken away before G8, which must FAIL
 ##     ... --gorge-no-bridge    a made fault: the bridge's model taken away before G8, its landing with it (must FAIL)
 ##     ... --gorge-no-gate      a made fault: the gate at the lift's opening taken away before G10 (must FAIL)
@@ -12,7 +12,11 @@ extends Node
 ##     ... --gorge-no-run       a made fault: the runner at the two railings stands still; G10 and G11 must FAIL
 ##     ... --far-break          core's own made fault, no far copies: G8 must FAIL (the stair's is gone)
 ##     ... --gorge-only=road    G9 alone (a quick look at the park's road)
-##     ... --gorge-only=south   G12 and G13 alone (the gorge south of the park, and Bottom Road's two closed ends)
+##     ... --gorge-only=south   G12 to G17 alone (the gorge south of the park on line B, and Bottom Road's two closed ends)
+##     ... --gorge-only=shelf   G15 alone
+##     ... --gorge-no-swim      a made fault: the swimmer at the shelf never swims; G15 must FAIL
+##     ... --gorge-boom         a made fault: a boom across the water at z 9000 before G16, which must FAIL
+##     ... --gorge-sink         a made fault: one corner of the flats' squares and Water Street set at the bed; G17 must FAIL
 ##     ... --gorge-no-closed    a made fault: the solid shapes of Bottom Road's two closures taken away before G13 (must FAIL)
 ##     ... --gorge-no-bus       G9 without the bus round the loop
 ##     ... --gorge-road-wall    a made fault: a wall stood across the road down before G9, which must FAIL
@@ -35,11 +39,16 @@ extends Node
 ##      into it and reaches the park (the road is one lane, one way). A bus is sent round too, as a note, not a gate
 ##   G10 the opening kept for the lift in the bridge's south railing is gated: a person running at it stays on the walk
 ##   G11 on the shortest view, at the bridge's west end before the model is built, the railing's line still stops a person
-##   G12 south of the park (Windows 724): the bed under the water from the park's end to the shore, the south end closed
+##   G12 south of the park (Windows 724; on line B since 727): the bed under the water along the river's middle to the shore, the south end closed
 ##       by the land, Water Street's ground and the older flats' squares dry and up where they were, and Bottom Road cut
 ##       in two at the rims, with no way over the gorge
 ##   G13 Bottom Road's two ends at the gorge: a car of the traffic's drives each to its end and is still on the road there;
 ##       a car driven at full throttle into each closure is stopped by it, short of the rim, on its wheels
+##   G14 the water's width on line B at ten places: 140 to 190 m, no two neighbours the same (no ruled strip)
+##   G15 a swimmer off the shelf, the gentle inside of the big bend, comes out onto it with forward alone, goes over 40 m of
+##       flat ground beside the water and on up the slope to Water Street
+##   G16 a motorboat from beside the park to the closed south end and back, never aground
+##   G17 the flats' squares and Water Street beside the river are dry and at the heights they had before line B was dug
 ## Cars over the bridge are tools/bridges.gd's: `--bridges --bridges-only=row_5_1 --map=base:region`.
 ## Ends with GORGE: PASS or FAIL, and exits nonzero on FAIL.
 
@@ -53,6 +62,13 @@ const PARK := 1.0
 const BOTTOM_Z := 9550.0             # Bottom Road's line (row_6_1), cut where the gorge crosses it (tools/make_oxgate_river.py)
 const REACH_END := 10050.0           # the gorge's last lowered row of corners, at the shore (the open water is piece 5)
 const CLOSED := {"west": {"bars": -8447.8, "rail": -8444.8, "from": -1.0, "way": "row_6_1_west"}, "east": {"bars": -8056.6, "rail": -8058.4, "from": 1.0, "way": "row_6_1"}}
+## The river's middle south of the park, every 100 m or so, on line B (tools/make_oxgate_river.py, edges_b).
+const MIDDLE := [Vector2(-8300, 8230), Vector2(-8297, 8340), Vector2(-8312, 8440), Vector2(-8347, 8534), Vector2(-8400, 8641), Vector2(-8457, 8748), Vector2(-8480, 8847), Vector2(-8485, 8948), Vector2(-8458, 9046), Vector2(-8421, 9140), Vector2(-8363, 9245), Vector2(-8300, 9347), Vector2(-8242, 9454), Vector2(-8218, 9553), Vector2(-8216, 9653), Vector2(-8222, 9753), Vector2(-8225, 9853), Vector2(-8227, 9953), Vector2(-8233, 10053), Vector2(-8240, 10153)]
+const WIDTH_AT := [8450.0, 8600.0, 8750.0, 8900.0, 9050.0, 9200.0, 9350.0, 9650.0, 9800.0, 9950.0]
+const SHELF_Z := 8900.0              # the middle of the shelf
+## The land at the middle of each of the flats' squares beside the river, from the map as it was before line B (b0002c6a0): x -8000 and -7900, z 8800 to 9900.
+const FLATS_WERE := {-8000: [29.18, 29.07, 28.95, 28.82, 28.65, 28.47, 28.27, 28.05, 27.83, 27.58, 27.30, 27.00], -7900: [29.43, 29.32, 29.18, 29.05, 28.90, 28.70, 28.50, 28.30, 28.08, 27.83, 27.55, 27.25]}
+const BOAT := "base:motorboat"
 const PROBES := [Vector2(-8190.0, 7930.0), Vector2(-8300.0, 7970.0), Vector2(-8100.0, 7990.0), Vector2(-8380.0, 7910.0), Vector2(-8236.0, 7950.0), Vector2(-8056.0, 7900.0)]
 
 var main: Node
@@ -85,6 +101,9 @@ func run(m: Node) -> void:
 	for rule in ["base:pedestrians", "base:traffic", "base:police"]:
 		Rules.set_value(rule, 0)
 	var water: float = city.water_at(-8300.0, MAIN)
+	if args.has("--gorge-sink"):         # (the made fault: a corner of the flats and one of Water Street's squares at the bed)
+		for k in [Vector2i(-79, 91), Vector2i(-80, 91)]:
+			city.corner_h[k] = -4.0
 	for a in args:
 		if a.begins_with("--gorge-only="):
 			only = a.get_slice("=", 1)
@@ -92,9 +111,14 @@ func run(m: Node) -> void:
 		await _road()
 		_end()
 		return
+	if only == "shelf":
+		await _shelf(water)
+		_end()
+		return
 	if only == "south":
 		await _south(water)
 		await _closed()
+		await _line_b(water)
 		_end()
 		return
 
@@ -346,6 +370,7 @@ func run(m: Node) -> void:
 	await _road()
 	await _south(water)
 	await _closed()
+	await _line_b(water)
 	await _guest_part(water)
 	_end()
 
@@ -354,11 +379,13 @@ func run(m: Node) -> void:
 func _south(water: float) -> void:
 	await _put(Vector3(-8470.0, city.height(-8470.0, BOTTOM_Z) + 0.2, BOTTOM_Z + 20.0), Vector3(1, 0, 0))
 	await _wait(1.0)
-	var deep := INF                     # the least depth in the channel, x -8320 to -8250, z 8400 to the reach's end
-	for z in range(8400, int(REACH_END) + 1, 50):
-		for x in range(-8320, -8249, 10):
-			deep = minf(deep, water - city.height(float(x), float(z)))
-	var shut: float = city.height(-8300.0, REACH_END + 100.0) - water
+	var deep := INF                     # the least depth in the channel, within 30 m of the river's middle, z 8240 to 10010 (its closing slope starts there)
+	for z in range(8240, 10011, 10):
+		for d in range(-30, 31, 10):
+			deep = minf(deep, water - city.height(_middle(float(z)).x + d, float(z)))
+	var shut := INF                     # the land across the closed end, 100 m past the reach's
+	for x in range(-8340, -8099, 20):
+		shut = minf(shut, city.height(float(x), REACH_END + 100.0) - water)
 	var street := INF                   # Water Street's ground, its middle and 4 m to its west, from the park's end to Bottom Road
 	for z in range(8400, int(BOTTOM_Z), 20):
 		street = minf(street, minf(city.height(-8050.0, float(z)), city.height(-8054.0, float(z))) - water)
@@ -371,7 +398,7 @@ func _south(water: float) -> void:
 			flats_hi = maxf(flats_hi, y)
 	var west_end := Vector2.INF
 	var east_start := Vector2.INF
-	var over: Array = []                # ways with a place over the gorge, x -8443 to -8063, south of the park
+	var over: Array = []                # ways with a place over the gorge (over ground 5 m or more under the land's own top), south of the park
 	for way: Dictionary in city.ways.list:
 		var keys: Array = way["keys"]
 		if way["name"] == "row_6_1_west":
@@ -382,13 +409,217 @@ func _south(water: float) -> void:
 			continue
 		for k in keys:
 			var f: Vector2 = city.corner_flat(k)
-			if f.x > WEST_TOP and f.x < TOP and f.y > 8350.0 and f.y < REACH_END + 100.0:
+			if f.x > -8700.0 and f.x < TOP + 1.0 and f.y > 8350.0 and f.y < REACH_END + 100.0 and city.height(f.x, f.y) < 20.0:
 				over.append("%s at %s" % [way["name"], f.round()])
 				break
 	var rim: float = city.height(-8450.0, BOTTOM_Z)
 	_say(deep >= 3.9 and shut > 1.0 and street > 24.0 and flats_lo > 20.0 and over.is_empty() and west_end.distance_to(Vector2(-8450.0, BOTTOM_Z)) < 0.5 and east_start.distance_to(Vector2(-8050.0, BOTTOM_Z)) < 0.5,
-		"G12 south of the park: the channel %.1f m deep at the least from z 8400 to %.0f; at z %.0f the land %.1f m over the water; Water Street's ground %.1f m over it at the least; the flats' squares %.1f to %.1f m; Bottom Road's west part ends at %s (the rim's top %.1f m), its east part starts at %s; ways over the gorge: %s" % [
-			deep, REACH_END, REACH_END + 100.0, shut, street, flats_lo, flats_hi, west_end.round(), rim, east_start.round(), ", ".join(over) if not over.is_empty() else "none"])
+		"G12 south of the park: the channel %.1f m deep at the least within 30 m of its middle from z 8240 to %.0f; at z %.0f the land %.1f m over the water at the least; Water Street's ground %.1f m over it at the least; the flats' squares %.1f to %.1f m; Bottom Road's west part ends at %s (the rim's top %.1f m), its east part starts at %s; ways over the gorge: %s" % [
+			deep, 10010.0, REACH_END + 100.0, shut, street, flats_lo, flats_hi, west_end.round(), rim, east_start.round(), ", ".join(over) if not over.is_empty() else "none"])
+
+
+## The river's middle at z, south of the park.
+func _middle(z: float) -> Vector2:
+	for n in range(1, MIDDLE.size()):
+		if z <= MIDDLE[n].y:
+			return MIDDLE[n - 1].lerp(MIDDLE[n], clampf((z - MIDDLE[n - 1].y) / (MIDDLE[n].y - MIDDLE[n - 1].y), 0.0, 1.0))
+	return MIDDLE[-1]
+
+
+## The water's edge from the middle at z, straight across the river's own way there; side 1 the east, -1 the west.
+func _edge(z: float, side: float, water: float) -> Vector2:
+	var way := (_middle(z + 60.0) - _middle(z - 60.0)).normalized()
+	var across := Vector2(way.y, -way.x) * side          # (way runs south, +z: its left hand is the east, +x)
+	var q := _middle(z)
+	for n in 800:
+		if city.height(q.x, q.y) >= water:
+			return q
+		q += across * 0.25
+	return q
+
+
+# G14 to G17: line B (Windows 727).
+func _line_b(water: float) -> void:
+	var args := OS.get_cmdline_user_args()
+	# G14: how wide the water is.
+	var wide: Array = []
+	var words: Array = []
+	var apart := INF
+	for z: float in WIDTH_AT:
+		wide.append(_edge(z, 1.0, water).distance_to(_edge(z, -1.0, water)))
+		words.append("%.1f" % wide[-1])
+		if wide.size() > 1:
+			apart = minf(apart, absf(wide[-1] - wide[-2]))
+	_say(float(wide.min()) >= 140.0 and float(wide.max()) <= 190.0 and apart >= 0.5,
+		"G14 the water's width at ten places, z %.0f to %.0f: %s m; neighbours at least %.1f m apart" % [WIDTH_AT[0], WIDTH_AT[-1], ", ".join(words), apart])
+
+	await _shelf(water)
+	await _boat(water)
+
+	# G17: nothing built is wet or lowered.
+	var wet: Array = []
+	var lost: Array = []
+	var lowest := INF
+	var most := 0.0
+	for x: int in FLATS_WERE:
+		for n in 12:
+			var z := 8800.0 + n * 100.0
+			var was: float = FLATS_WERE[x][n]
+			var now: float = city.height(float(x), z)
+			most = maxf(most, absf(now - was))
+			if now < was - 0.1:
+				lost.append("(%d, %.0f) %.2f m, was %.2f" % [x, z, now, was])
+			for d: Vector2 in [Vector2(-45, -45), Vector2(45, -45), Vector2(-45, 45), Vector2(45, 45), Vector2.ZERO]:
+				var y: float = city.height(x + d.x, z + d.y) - float(city.water_at(x + d.x, z + d.y))
+				lowest = minf(lowest, y)
+				if y < 1.0:
+					wet.append("(%.0f, %.0f)" % [x + d.x, z + d.y])
+	var road_lo := INF              # Water Street, its middle and its west walk
+	for z in range(8400, 9951, 10):
+		road_lo = minf(road_lo, minf(city.height(-8050.0, float(z)), city.height(-8057.0, float(z))) - water)
+	_say(wet.is_empty() and lost.is_empty() and road_lo > 24.0,
+		"G17 the built squares beside the river: %d looked at, the lowest place %.1f m over the water, wet %s, lowered %s (at most %.2f m off the height it had); Water Street %.1f m over it at the least" % [
+			24, lowest, ", ".join(wet.slice(0, 4)) if not wet.is_empty() else "none", ", ".join(lost.slice(0, 4)) if not lost.is_empty() else "none", most, road_lo])
+
+
+# G15: a swimmer off the shelf, out onto it, and up to Water Street.
+func _shelf(water: float) -> void:
+	var args := OS.get_cmdline_user_args()
+	var edge := _edge(SHELF_Z, 1.0, water)
+	await _put(Vector3(edge.x - 35.0, water - float(s["float"]), SHELF_Z), Vector3(1, 0, 0))
+	await _wait(1.0)
+	var swam: bool = me.stance == "swim"
+	if not args.has("--gorge-no-swim"):
+		Input.action_press("move_fwd")
+	var t := 0.0
+	while t < 60.0 and not (me.is_on_floor() and me.stance != "swim" and me.water_depth() <= 0.0 and me.global_position.y > water + 0.8):
+		await get_tree().physics_frame
+		t += 1.0 / 60.0
+	var dry_t := t
+	var dry_at: Vector3 = me.global_position
+	var flat := 0.0                 # how far they went on ground within 0.3 m of the shelf's level
+	var steep := 0.0                # the most the ground climbs in 4 m, on the way up
+	var last_x: float = me.global_position.x
+	var mark_x := last_x
+	var mark_t := 0.0
+	var aside := 0                 # how often they stepped aside for something in the way
+	Input.action_press("sprint")
+	t = 0.0
+	while t < 150.0 and me.global_position.x < TOP + 3.0:
+		await get_tree().physics_frame
+		t += 1.0 / 60.0
+		var x: float = me.global_position.x
+		if me.is_on_floor() and absf(me.global_position.y - PARK) < 0.3:
+			flat += maxf(x - last_x, 0.0)
+		last_x = x
+		if t - mark_t >= 1.0:           # (a tree in the way: round it, as a player goes)
+			if x - mark_x < 0.3 and aside < 6:
+				aside += 1
+				Input.action_press("move_left")
+				await _wait(0.7)
+				Input.action_release("move_left")
+			mark_x = me.global_position.x
+			mark_t = t
+		steep = maxf(steep, (city.height(x + 4.0, SHELF_Z) - city.height(x, SHELF_Z)) / 4.0)
+	var held := ""                  # what stands in their way, if they were stopped
+	if me.global_position.x < TOP + 3.0:
+		for n in me.get_slide_collision_count():
+			var hit: Object = me.get_slide_collision(n).get_collider()
+			if hit is Node and absf(me.get_slide_collision(n).get_normal().y) < 0.7:
+				held = "; held by %s at %s" % [str((hit as Node).get_path()).right(110), me.get_slide_collision(n).get_position().snapped(Vector3.ONE * 0.1)]
+	Input.action_release("sprint")
+	Input.action_release("move_fwd")
+	_say(swam and dry_t < 60.0 and flat >= 40.0 and me.global_position.x >= TOP + 3.0 and me.global_position.y > 25.0,
+		"G15 a swimmer at the shelf, 35 m off its edge at z %.0f, forward held: %s, %s after %.1f s at x %.1f, %.2f m up; then %.0f m over flat ground at %.1f m, and up the slope (%.1f degrees at its steepest) to x %.1f, %.1f m up, %s in %.0f s, %d step(s) aside for a tree" % [
+			SHELF_Z, "swims" if swam else "NOT swimming ('%s')" % me.stance, "on their feet and dry" if dry_t < 60.0 else "NOT out", dry_t, dry_at.x, dry_at.y, flat, PARK, rad_to_deg(atan(steep)), me.global_position.x, me.global_position.y,
+			"beside Water Street" if me.global_position.x >= TOP + 3.0 else "NOT at Water Street" + held, t, aside])
+
+
+# G16: a motorboat from beside the park to the closed south end and back.
+func _boat(water: float) -> void:
+	var from := Vector2(-8290.0, 8040.0)
+	await _put(Vector3(from.x - 6.0, water - float(s["float"]), from.y), Vector3(0, 0, 1))
+	var v: Node3D = main.spawn_entity({"id": BOAT, "xform": Transform3D(Basis.looking_at(Vector3(0, 0, -1), Vector3.UP), Vector3(from.x, water + 0.3, from.y)), "transient": true})
+	await _wait(2.0)
+	if v != null:
+		for side in [-2.6, 2.6, -3.5, 3.5]:
+			me.velocity = Vector3.ZERO
+			me.global_position = v.to_global(Vector3(side, 0.5, 0.0))
+			await _wait(0.5)
+			me._use()
+			await _wait(0.8)
+			if me.vehicle == v:
+				break
+	if v == null or me.vehicle != v:
+		_say(false, "G16 a motorboat beside the park: %s" % ("none could be put down" if v == null else "the host could not get in"))
+		return
+	if OS.get_cmdline_user_args().has("--gorge-boom"):         # (the made fault: a boom from bank to bank)
+		var body := StaticBody3D.new()
+		var shape := CollisionShape3D.new()
+		var box := BoxShape3D.new()
+		box.size = Vector3(300.0, 6.0, 2.0)
+		shape.shape = box
+		body.add_child(shape)
+		add_child(body)
+		body.global_position = Vector3(_middle(9000.0).x, water, 9000.0)
+	var south: Array = []
+	for z in range(8140, 9941, 100):
+		south.append(_middle(float(z)))
+	south.append(_middle(9990.0))
+	var north: Array = south.duplicate()
+	north.reverse()
+	north = north.slice(1)
+	north.append(from)
+	var out: Dictionary = await _sail(v, south, water)
+	var back: Dictionary = await _sail(v, north, water) if out["there"] else {"there": false, "secs": 0.0, "aground": 0, "least": INF, "at": out["at"], "least_at": out["at"]}
+	var up: float = v.global_basis.y.dot(Vector3.UP)
+	me.auto_drive = null
+	_say(out["there"] and back["there"] and out["aground"] + back["aground"] == 0 and up > 0.8 and minf(out["least"], back["least"]) > 1.0,
+		"G16 a motorboat from beside the park (z %.0f) to the closed south end (z 9990): %s in %.0f s, aground in %d steps, %.1f m under its keel at the least, at %s; and back: %s in %.0f s, aground in %d steps, %.1f m at the least, at %s" % [
+			from.y, "there" if out["there"] else "NOT there, stopped at %s" % out["at"].round(), out["secs"], out["aground"], out["least"], out["least_at"].round(),
+			"there" if back["there"] else "NOT there, at %s" % back["at"].round(), back["secs"], back["aground"], back["least"], back["least_at"].round()])
+	me._use()
+	await _wait(1.0)
+	v.queue_free()
+
+
+## Steers the boat through the places in turn, as tools/oxgate_water.gd does.
+func _sail(v: Node3D, places: Array, _water: float) -> Dictionary:
+	var got := {"there": false, "secs": 0.0, "aground": 0, "least": INF, "least_at": Vector2.ZERO, "at": Vector2.ZERO}
+	var hull: Array = v.boat["hull"]
+	var next := 0
+	var t := 0.0
+	var mark := Vector2(v.global_position.x, v.global_position.z)
+	var mark_t := 0.0
+	while next < places.size() and t < 420.0:
+		var pos := Vector2(v.global_position.x, v.global_position.z)
+		if pos.distance_to(places[next]) < 25.0:
+			next += 1
+			continue
+		var fwd := Vector2(v.global_basis.z.x, v.global_basis.z.z).normalized()
+		var side := Vector2(v.global_basis.x.x, v.global_basis.x.z).normalized()
+		var want: Vector2 = (places[next] - pos).normalized()
+		var err := atan2(want.dot(side), want.dot(fwd))
+		me.auto_drive = Vector3(1.0 if absf(err) < 0.7 else 0.45, clampf(err * 2.0, -1.0, 1.0), 0.0)
+		await get_tree().physics_frame
+		t += 1.0 / 60.0
+		if float(v.afloat_stats.get("aground", 0.0)) > 0.0:
+			got["aground"] += 1
+		for h: Vector3 in hull:
+			var p: Vector3 = v.global_transform * h
+			var under: float = p.y - city.height(p.x, p.z)
+			if under < got["least"]:
+				got["least"] = under
+				got["least_at"] = pos
+		if t - mark_t >= 20.0:                     # (20 s without 5 m made: it is stopped)
+			if pos.distance_to(mark) < 5.0:
+				break
+			mark = pos
+			mark_t = t
+	got["there"] = next >= places.size()
+	got["secs"] = t
+	got["at"] = Vector2(v.global_position.x, v.global_position.z)
+	return got
 
 
 # G13: Bottom Road's two closed ends: a traffic car driven to each, and a car rammed into each closure at full throttle.
@@ -607,7 +838,7 @@ func _physics_process(_delta: float) -> void:
 
 func _guest_part(water: float) -> void:
 	if "--gorge-alone" in OS.get_cmdline_user_args():
-		_say(false, "G6 the guest's half skipped (--gorge-alone)")
+		print("GORGE note: G6, the guest's half, NOT RUN (--gorge-alone): unknown, not a pass")
 		return
 	var waited := 0.0
 	while multiplayer.get_peers().is_empty() and waited < 90.0:
@@ -759,9 +990,10 @@ func _wait(seconds: float) -> void:
 
 func _end() -> void:
 	if multiplayer.is_server():
-		var want := {"": 13, "road": 1, "south": 2}.get(only, 1) as int
+		var alone := "--gorge-alone" in OS.get_cmdline_user_args()
+		var want := {"": 16 if alone else 17, "road": 1, "south": 6}.get(only, 1) as int
 		var short := said < want
-		print("GORGE: %s" % ("PASS" if failed == 0 and not short else "FAIL (%d failed, %d of %d verdicts)" % [failed, said, want]))
+		print("GORGE: %s" % (("PASS" if not alone else "PASS, the host's half alone: %d verdicts, the guest's (G6) not run" % said) if failed == 0 and not short else "FAIL (%d failed, %d of %d verdicts)" % [failed, said, want]))
 		await _wait(0.3)
 		get_tree().quit(1 if failed > 0 or short else 0)
 		return

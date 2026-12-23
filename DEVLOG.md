@@ -82479,6 +82479,58 @@ In the checks, and whether each is stricter or looser:
 
 **Backlog**: piece 5, the open water west of x -3400, opens the gorge's south end. Bottom Road's bridge at about (-8290, 9550) is a later job. The bank south of the park waits on walaby.
 
+## Windows 727 (2026-12-23 12:20): Oxgate's gorge turns: line B south of the park, with banks that differ and a flat shelf inside the big bend, on the branch oxgate/gorge-line-b
+
+*Written by Claude, on the PC.*
+
+**Where this is.** On the branch `oxgate/gorge-line-b`, cut from `oxgate/water` at Windows 724, not main. It replaces 724's straight strip south of z 8330, which read as a canal from above. No bridge, dock, ramp, path or prop is in it. The version is not moved.
+
+**What changed.**
+- `tools/make_oxgate_river.py`: the strip's corners south of z 8330 are the land's again, and the river there is line B, twelve places with a width at each, from (-8300, 8330) by (-8478, 8900) and (-8220, 9620) to (-8240, 10120). It is dug as one closed line of water, as the open-water tool does it. Each bank strays on its own, and the outside of a bend takes the larger share of the width.
+  - The outside of each bend is steep, the inside gentle. From the water to 20 m up is 49 m on the big bend's outside and 204 m on its inside; 48 and 106 m on the next bend's.
+  - Inside the big bend, on the east bank, a flat shelf at 1.0 m, the park's level: 90 to 98 m deep from z 8700 to 9120, 3.9 hectares, with a slope up to Water Street's side. It is kept for the recreation area (Emmett's default, for walaby to strike). Nothing is built on it.
+  - The south end is still closed by a slope, until the open water reaches it.
+  - Seven earthworks where there were two. The far country is drawn from the 100 m corners alone, so corners under the water still go to the bed, and `oxgate_gorge_ground` fills the near ground beside them back to the land.
+- `tools/plan_oxgate_town.py`: `RING` follows line B south of z 8330. `tools/make_region.py`: one line, the land is handed to the river's tool. `region.json` made again: only its `heights` and `earthworks` differ.
+- The checks, **stricter**:
+  - `tools/make_oxgate_river.py`, eight verdicts more: the river follows line B and the plan's `RING` is the same line; its width changes all the way; its bed has no reef; the join has no step and no reef; no bank of line B over 27.5 degrees; the line is not ruled and its banks are not copies; the shelf; Bottom Road's gap holds both bank tops. Seven made faults more: `steepb`, `noshelf`, `even`, `ruled` (724's strip put back), `drown`, `noground`, `reef`. 34 in its sweep line.
+  - `tools/oxgate_gorge.gd`, four verdicts more: G14 the width at ten places, G15 a swimmer out on the shelf and up to Water Street, G16 a motorboat from the park to the closed south end and back, G17 the built squares beside the river. Three made faults more: `--gorge-no-swim`, `--gorge-boom`, `--gorge-sink`. It wants 17 verdicts, where it wanted 13.
+- The checks, **changed to follow the line**: G12 samples the channel within 30 m of the river's own middle, z 8240 to 10010, where it sampled x -8320 to -8250 to z 10050. The straight part's climb verdict stops at z 8330, where line B's own takes over.
+- The checks, **looser**, each by one thing:
+  - `--gorge-alone` passes when every verdict of the host's passes, and its last line says the guest's was not run. It counted the missing guest as a FAIL, so the host's half could never pass. The full run still wants the guest.
+  - `tools/plan_oxgate_town.py` ("no square already built is wet or lowered") and `tools/plan_oxgate_ground.py` (`blocks()`, which `plan_oxgate_master.py` reads) leave out the river's own blocks, `base:oxgate_gorge_*`. Bottom Road's east closure stands on the new bank's square; it was the only square either one named.
+- `docs/testing_catalog.md` and `tools/sweep.json`: the two tools' lines.
+
+**Verified**, on this branch, on the Windows PC:
+- `OXGATE_RIVER: PASS`, 20 verdicts. Width 138 to 186 m; at ten places 156, 166, 168, 180, 175, 156, 146, 148, 163, 170. The bed 4.0 m deep within 30 m of the middle. Water's edges at most 9.6 m from where the line has them. Nothing north of z 8330 moves (0.000 m); 0.00 m of step over the join. The steepest bank of line B 27.1 degrees. The way down to the shelf at most 15.5 degrees. 366 built squares, none wet or lowered. At Bottom Road the bank tops are 22 and 8 m inside the two closures.
+- All 34 of its made faults FAIL, each on its own verdict.
+- `tools/check_ways.py`: 5 of 56 fail, the same 5 lines as at b0002c6a0. `tools/check_earth.py`: 3 fail, the same 3 (96 verdicts, 19 earthworks). `tools/check_section.py country_south_west`: `FAIL (2: R2, B1)`, the same two as in Windows 724, with the same 5 junctions.
+- `PLAN_TOWN`, `PLAN_MASTER`, `PLAN_FLATS`, `PLAN_DISTRICTS`, `PLAN_EDGES`, `PLAN_SLICE` and `PLAN_ROUTES` pass. The made faults of `PLAN_TOWN` (14), `PLAN_MASTER` (5) and `PLAN_GROUND` (8) fail. `PLAN_GROUND`, `PLAN_DOWNTOWN`, `PLAN_QUARTER`, `PLAN_WORKS`, `PLAN_UNIVERSITY` and `PLAN_TRIP` fail, and fail at b0002c6a0 too.
+- Load check: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0.
+- `--gorge-alone`: `GORGE: PASS`, 16 of 16 of the host's verdicts.
+  - G14: 164.8, 167.4, 165.7, 177.8, 183.7, 163.0, 141.4, 147.5, 162.8, 177.1 m; neighbours at least 1.7 m apart. (Measured across the river at other places than the tool's ten.)
+  - G15: out of the water and dry in 16 s with forward alone, 99 m over flat ground, up a slope of 16.5 degrees at its steepest to Water Street in 46 s, one step aside for a tree.
+  - G16: 136 s south and 144 s back, aground in 0 steps, 3.4 m under the keel at the least.
+  - G17: 24 squares, the lowest place 26.7 m over the water, none wet, none lowered (0.06 m at most).
+- Made faults in the game, all FAIL: `--gorge-no-swim` (G15), `--gorge-boom` (G16), `--gorge-sink` (G12, G17), `--gorge-no-closed` (G13), `--earth-break=flat` (G12, G14, G15, G16).
+- Six pictures, looked at, in `docs/pictures/windows727/`. The two from above are 1080 by 1920, on end, with the view distance at its longest (1200 m); the other four are 1920 by 1080. The white patch on the water in the first is the sun.
+
+**Not verified.**
+- **The guest.** The PC runs one copy at a time, so G6 is unknown. It is owed to a Mac.
+- `oxgate_gorge`'s seven older made faults at Main (`--gorge-no-stair`, `--gorge-road-wall`, `--gorge-no-bridge`, `--gorge-no-gate`, `--gorge-no-west`, `--gorge-no-run`, `--far-break`) were not run again.
+- `import` of this fresh folder finished its work and then crashed while quitting; nothing after it showed a fault. The cause was not looked for.
+- The frame cost. The pictures have not been judged by a second reader.
+
+**Falls short.**
+- **A square notch in the east shore just south of the park.** The park's flat ground ends in a straight edge at z 8308 to 8320 and the shore steps back about 50 m there; line B's shore comes out again over the next 150 m. It shows in the picture from above. It was there in 724. The edge is north of z 8330, which this job was not to touch. Bringing the shore round it is a small job of its own.
+- **The east shore from about z 9550 to the south end is close to straight**, as line B itself is there. The west shore opposite it is not.
+- From the air, past the view distance (800 m as the game is set), the south end from about z 9750 is drawn from the corners alone: a neck about 25 m wide and a block of water, not the river's shape. It fills out as one comes nearer.
+- In rain, from 1,900 m up, the river is only faintly there: the weather's own haze.
+- The big map draws each earthwork's outline, so the shelf's line may show in mid-river. Not looked at; main's Iteration 924 changes how the maps draw dug water, and this branch does not have it.
+- The dump planned on the west side comes within about 5 m of the new bank's top. It is not moved here.
+
+**Backlog**: the open water west of x -3400 opens the gorge's south end. The park's notch. The dump's plan against the bank. Bottom Road's bridge, about 160 m of water at z 9550, is a later job.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 03:07 when written, to the new manager chat. **The stop of 01:19 is lifted**: "listen im falling asleep again, id like you to finish the design document adn get everyone back to work if possible" (03:02). **Rule wording, two modes**: "I do not object" to "Sandbox mode is a toybox. No bull mode is as full a simulation as the game can provide." (his words of 2026-12-22 22:27: "sandbox is a sandbox mode and no bull is full simulation mechanics as the game can provide"). **The radio**: "radio stations are grouped by genre/style/mood"; "claude radio shouldnt even be on there anymore, it was supposed to be removed in favor for the remix tracks." **The sheriff**: "after the locals and before the state police". **Haddad's**: asked about "Main Street starting with Haddad's" in the order of 2026-12-22 19:39, "i dont know wht that is": Haddad's Lunch Counter is a shop an agent named, so it is not his decision and leaves the order.
