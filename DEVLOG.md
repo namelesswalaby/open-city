@@ -82607,6 +82607,162 @@ The first "before" run in the country, 7.6 ms, was meant to read its files cold 
 - Windows: the look in a window, a guest and the cache file, owed by the PC.
 - Painting the whole picture costs about 1.2 s of every start, and keeping all of it, as the wet places are kept now, would save most of that.
 
+## Iteration 925 (2026-12-23 11:38): seen stealing a car, two stars; a police car, three
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.859
+
+**What was asked.** walaby, 2026-12-19: "it should not start at one if they see you steal a car, a cop car moreso". He gave no numbers. Two stars for a car and three for a police car are Emmett's, for walaby to strike.
+
+**What was wrong.** A seen theft of a parked car gave 1.0 heat, one star. A parked police car gave 2.0, two stars. And only a parked police car counted as one: a patrol's or a unit's, taken with its crew aboard, was an ordinary car, and one whose crew had got out to come after you was no crime at all.
+
+**What changed.**
+- `mods/base/crimes/vehicle_theft.json`: heat 2.0. It is added to what the player has already done, so three seen thefts in quick succession come to three stars.
+- `mods/base/crimes/police_car_theft.json`: heat 6.0, the least the player is at afterwards. (3.0 still shows two stars: the third starts at 6.0.)
+- `core/vehicle.gd`: any police car is a police car, whoever was in it (`is_police_car`: a police car, van or helicopter, a county cruiser). `ambient.gd` and `police.gd` no longer report one as an ordinary car.
+
+**Changed for players.**
+- At three stars the police shoot at a player with empty hands, and send three units with a van. One seen police car theft now brings that.
+- At two stars they shoot only at a player with a weapon out. One seen car theft now brings that.
+- Out of everyone's sight nothing falls for 8 seconds. Then, by the rules' numbers, a car thief drops to one star at once and to none about 6 seconds later. (Worked out, not timed.)
+
+**Verified.** Headless on the Mac Studio, on main at a17ed79cb; the load check and `parkedtheft_guest` again on d1c10678e.
+- `parkedtheft_guest`: PASS, a host and a guest, no script errors. Heat and stars at once: a car with a passer-by watching 2.0 and two stars, with an officer watching the same. A police car 6.0 and three stars, five times: parked with a passer-by, parked with an officer, a patrol's taken from its driver, a unit's with its crew aboard, a unit's with its crew on foot. Nobody near, or a car the player spawned: nothing. A guest who steals sees two and three on their own screen.
+- On main's code the same check FAILs on 7 lines: one star for a car (twice), two for a parked police car (twice), one for a patrol's and for a crewed unit's, none for a unit's with its crew on foot. `--parkedtheft-break=police`: FAIL, 7 lines.
+- `takecar`, `police`, `arrest`, `cops_panic`, and with a guest `court`, `policeguns` and `perimeter`: PASS, no script errors.
+- Load check: `LOAD fixed=311 roaming=77`, no errors, exit 0.
+
+**The checks changed.** `parkedtheft` (core) is stricter: it reads the stars where the screen reads them and wants two and three, for five kinds of police car theft and two kinds of witness. It wanted heat of at least 1 and at least 2. It also ends with code 1 when it fails. New in the sweep: `parkedtheft_guest`, the same with a guest who steals. `takecar` now also counts a patrol's theft as a theft reported, neither looser nor stricter for the cars it took before.
+
+**Not verified.** Nothing was seen on screen, and nothing on Windows. The stand-ins for a patrol and for a unit are police cars the check hands to the traffic's and the police's own lists; no real patrol was hunted down on the road. An SPI car or an army truck taken from its crew still counts as an ordinary car (they come at five stars and above).
+
+**Backlog.** The trial's sheet has no line of its own for a police car theft, so it costs 3 months where a car costs 8 (`mods/base/police/court.json`, `months_other`).
+
+## Iteration 926 (2026-12-23 12:04): the sweep's selftest is green again: 45 core checks at most, and the person card needs no window
+
+*Written by Claudia, on the Mac.*
+
+**What was wrong.** `python3 tools/sweep.py selftest` was red on two of its own rules, since 2026-12-22:
+- "the core set is 30 to 40 checks": it counted 41. The 41st is `worldkeeps_boat`, made core in Iteration 904: the houseboat's owner wakes aboard and the boat is in its berth.
+- "no check runs a window-only tool": it still named `--card`, which Iteration 901 put in the sweep without a window.
+
+**What changed.** Two of the selftest's rules got looser, nothing in the game.
+- The core set's upper limit goes from 40 to 45, five more (Emmett's decision, 2026-12-23). `worldkeeps_boat` stays core, because it guards what a player does. The limit exists to stop the core set growing unnoticed.
+- `--card` is off the list of tools that need a window. The other five stay on it.
+
+**Verified.** The selftest: FAIL on both before, PASS after. With five more checks marked core for the trial (46) it still FAILs on the limit. `card` with no window, host and guest: PASS, no script errors.
+
+**Not verified.** No game file changed, so no load check was run.
+
+## Iteration 927 (2026-12-23 12:08): Standing still after an update no longer stops the game while it reads model files
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.860
+
+**What a player sees.** While you stand still the game keeps the city near you on disk, a piece a frame. On the first start after an update it first checks what it has kept, and that means reading model files. It read them in the middle of a frame: with files not read lately, one frame stopped for 29 to 118 ms. Now the thread that already reads them for driving (Iteration 921) reads these too, and the bake comes back to the same square until they are here. No player's kept city goes stale from this: `core/baked.gd` has not changed.
+
+**What changed.**
+- `core/bake_ahead.gd`: at each of its three stages the idle bake asks for a square's files before it needs the stamp. The squares being built for a player come first: while one of those waits for files, the bake asks for nothing. A file the other thread fails to give back twice is read here in slices, as before.
+- `tools/ahead.gd`: ST8 in `--ahead-stamp`, the idle bake at each stage and once with the other thread's answers lost. ST6 now says its own verdict. **`AHEAD` no longer passes when it judged nothing**: it printed `PASS (0 verdicts)` after a script error. Stricter; nothing was loosened. The sweep's `ahead_stamp` has 420 s in place of 300.
+
+**Before and after**, the same Mac, a player standing in the city for 12 s with every stamp to be worked out, model files put out of the machine's memory before each start, two runs each. The most time reading files took of one frame:
+
+| the bake's stage | before | after |
+|---|---|---|
+| busy squares | 43.8 and 77.0 ms | none |
+| every square's stamp | 29.2 and 94.2 ms | none |
+| rings round the player | 0.5 and 117.9 ms | none |
+
+It gets through as much: 404 and 406 stamps against 422 and 379 at the first stage, 681 and 669 against 698 and 609 at the second.
+
+**Verified.**
+- Load check: `LOAD fixed=311 roaming=77`, no errors, exit 0.
+- `ahead_stamp`: `AHEAD: PASS (15 verdicts)`, exit 0. PASS: `baketitle`, `keptback`, `keptback_stale`, `kept`, `stepcost` (the idle bake's slowest piece 8.3 ms).
+- ST8 on the code before this fails at every stage (79, 80 and 10 files read on the main thread; none now). `--stamp-only=ST8` with `--stamp-fault=main` fails, and with `--bake-fault=skip` (a square whose files had to be asked for is passed over) fails.
+- A reader who did not write it found no way for it to stick on a square, skip one or do one twice, and seven weak places. The worst: the bake's requests could have kept the loader reading files on the main thread after a player drove off. That and four in the check and its papers are mended. Two are below.
+
+**Not verified.** Windows, a machine with few threads, a window. A guest: it runs the same code and none was run. The case the reader found, driving off with a request out, was mended from reading and has no check of its own. Two of the reader's findings are left, both older than this: the middle level reads model files on the main thread (`core/middle.gd`), and a busy square half built is let go at each refresh of the city.
+
+**Falls short.** **An older fault, found here and not mended:** a square whose next piece has lately taken longer than a frame's 12 ms is held half built for as long as the player stands still, and the bake does nothing more until they move. It held at (7, -6) in the code before this as well. ST8 names it when it meets it and does not fail for it. Also older: a busy square half built is let go at each refresh of the city, and after three times it is left to the rings.
+
+**Backlog**, after this:
+- Windows: load check and `ahead_stamp` on this build, owed by the PC.
+- The idle bake held for ever by one long piece, above.
+- The middle level reads the model files of a tile's 16 squares on the main thread (`core/middle.gd`), only where a tool has made tiles.
+
+## Iteration 928 (2026-12-23 12:23): a stolen police car costs more at trial than a stolen car
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.861
+
+**What was wrong.** A police car theft had no line of its own on the trial's sentencing table, so it fell to `months_other`: 3 months, where an ordinary car costs 8. Since Iteration 925 it is the worse crime of the two (three stars against two).
+
+**What changed.** `mods/base/police/court.json`: "Police car theft", 16 months, twice a car's (Emmett's default, for walaby to strike). The title screen's AI Court Records reads the same table, so it lists the new line too.
+
+**Verified.** Headless on the Mac Studio.
+- `court`, host and guest: with the old table the new verdict C9 FAILs (3 months, an ordinary car 8); with the new line PASS (16 and 8), no script errors.
+- `desktop` (the title screen): PASS. Load check: `LOAD fixed=311 roaming=77`, exit 0, and again on Iteration 927.
+
+**The check changed.** `court` is stricter: C9 asks that a police car theft has its own line and costs more than an ordinary car. It does not hold it to 16.
+
+**Not verified.** The records window with its new row was not seen on screen, nor was anything on Windows.
+
+## Iteration 929 (2026-12-23 12:34): every TWOCOPY check line passes again (the run is still red on the skateboard, first on the backlog): three checks mended, two limits moved
+
+*Written by Claudia, on the Mac.*
+
+**What was wrong.** `tools/test.ps1` (the two-copy check, `twocopy` in the sweep) failed 5 lines on main at 9fd7cad72. In three the check was wrong, not the game; in two the models had been made smoother on walaby's order of 2026-12-22 and the limits were old.
+- *The hurt player told of a source 42.9 m off.* The guest's shots leave the host's player bleeding, and a bleed tick tells no source (it is at the origin, 42.9 m from the guest). The host's script reaches its wait 1 to 2 s after the shots, so the heal that ends the bleed comes late and the last hurt the hurt view holds is a tick, not the shot. The check read that last hurt. Red in 5 of 7 runs on main, green in 2: a race, not a fault in the game. Now the host's test keeps the last `hurt_felt` that had a known source and the check reads that.
+- *A crash strips the nose.* A street lamp post stands at about (57.4, 42.5), in the lane where the test throws a sedan at 14 m/s at a dumpster (the map's street things moved when Oxgate came onto main). The car stopped 0.4 m after it was thrown (collider "Lamps"; `lost` empty, 0 `vehicle_crashed`). Red every time on main, solo and full. Now `_crash_lane_x` looks for the first lane (x 58, 62, 66, 70, 54) with nothing in it but the ground, and the test is run there.
+- *The full-health return.* Since item 607 a death with no home wakes outside the nearest hospital; the guest came back with full health 151 m from the map's spawn, and the check judged "at the start" by the spawn. Red every full run on main. Now `base:wake_places` is 0 round the guest's death and back to 1 after the position is read, as `tools/come_back.gd` does. Why it passed before 2026-12-22 was not found.
+- *Two more faults behind the driver and gun lines, found when the limits were moved.* The helpers did not resolve a model path with a mod prefix ("base:models/driver.glb", used by the example car; the example weapon's rivet gun uses "base:models/flamethrower.glb"), so the example car's driver was "broken" and the rivet gun was "missing" (never measured). Both now use `Mods.model_path`, as the game does. And a driverless robot bus (item 321) shows nobody by design; the driver check expected a driver. It now expects none for a driverless vehicle with no driver_id. The rivet gun's flamethrower model turned out to be 852 triangles, so it is on the exception list at 900, **kept by the manager, 2026-12-23: to be looked at with the M4.**
+- *The driver and the gun triangle limits.* The models are not touched. The driver limit goes from 300 to 500 (the truck driver is 472; the other drivers are 276, riders 264). The gun limit stays 200 for every gun, and the M4 (`base:smg`, 1004 triangles) alone is on a short list of named exceptions at 1100 (`GUN_TRIANGLE_EXCEPTIONS` in `core/main.gd`, by the check): it is five times any other gun (the next is the grenade launcher at 184), it is carried by every armed officer, and it is to be looked at on the PC, a leaner one beside it (the Expensive Way rule). No class limit (the manager's decision, 2026-12-23).
+
+**What changed.** `core/main.gd` only, the host's half of the two-copy test; no game behaviour, no version. The checks: the hurt check is stricter in what it reads (a shot, never a bleed) and looser in timing; the crash and return checks judge the same things; the driver limit is **looser**, 300 to 500, for the 472-triangle truck driver; the gun check is **looser** for two models, the M4 at 1100 and the example rivet gun (flamethrower model, 852) at 900, and is 200 for every other; it is **stricter** in that the rivet gun is measured now, and in that a model that cannot be found now fails.
+Measured, for the record (headless, no frame time): drivers 276 (17 vehicle files), 472 (borg_220, pickup, spi_car), riders 264; guns M4 1004, grenade launcher 184, shotgun 120, pistol 96, power fist 156, bat 140, knife 48. In the autotest city 41 vehicles showed a driver, 24 within 150 m, and the meshes within 150 m of the player held about 185k triangles, so drivers are some 4 to 6 % of them and an armed squad's M4s 2 to 5 %.
+
+**Verified.** headless on the Mac mini, full two-copy runs. The gun line, with the limits as landed, is `CHECK ok`-free of FAIL (the biggest other gun 184 of 200). Breaks: with the M4's exception taken out the line FAILs ("the biggest 1004 triangles of 200"); with the gun limit at 150 (the grenade launcher at 184 is over) it FAILs; the driver line is green at 500 (472). With everything landed a full two-copy run has no CHECK FAIL at all (run r5); its RESULT is still FAIL because of one ERROR in the skateboard scenario's host log, which is on origin/main without this change too (see below). Load check: `LOAD fixed=311 roaming=77`, no ERROR, exit 0.
+
+**Not verified.** The mended hurt check is a race: it was not made to fail again by reverting (the 5 of 7 red runs on main are the failing evidence; the crash and return checks failed on main every time). The crash lane search with a map that has posts all round (it falls back to x 58). `tools/wake_places.gd` was not run. One other line, "a car out of health is alight at once, bursts once when its 6 s are up (after 6.03 s)", failed once in a dozen full runs and passed the rest: a timing flake, counted, not mended. **New and not mended:** with this change in or out, a full run on origin/main bd4d6bddd ends `ERROR: Basis [X: (0,0,1), Y: 0, Z: 0] must be normalized` (core/net_body.gd:145, a skateboard whose transform is singular, with Jolt warnings) in the skateboard scenario's host log, 3 runs in 3. It did not appear in about 12 runs on 9fd7cad72, so it came in with Iterations 923 to 926 (not found which). It alone makes `tools/test.ps1` print RESULT: FAIL. Nothing seen on screen, nothing on Windows.
+
+**Backlog.** The skateboard's singular basis (above), first. A leaner M4 beside the present one, on the PC (Expensive Way). The flaky burst line, to be mended or marked flaky if it comes again.
+
+## Iteration 930 (2026-12-23 12:42): the debug helpers' check (DEBUGHELP) is green again: its spawn line counts only what the ask made, and asks for the airliner on open ground
+
+*Written by Claudia, on the Mac.*
+
+**What was wrong.** `debughelp` H5 ("three vehicles of different kinds, each made in front of the player") failed on main (1 of 3). Three faults, all in the check: it counted any new vehicle of the asked kind, so a traffic car freed near the start passed for the ask (the airliner "made" was a sedan 47.8 m off, the van an example runabout 52.6 m off); it asked from where a street lamp stood; and, with those mended, the airliner was refused. The refusal is item 716's rule working as meant: an aircraft's whole sweep (the airliner's is 21.0 by 23.6 m) is kept clear of the walls and of the asker, and the start is a dense shopping street (glass panes, lamps, trees on every one of 12 headings, at 14, 18 and 22 m). H1 and H2 also stopped on a traffic car freed while they waited.
+
+**What changed.** `tools/debug_helpers.gd` only, a test tool: no game code, no version. H5 counts only a vehicle the ask made (`spawned_by`), faces open ground first, and takes the heading where the player stands. New: the airliner is asked for on the street first and must be refused, and the asker must be sent the refusal line ("No room for the ..."), so a refusal is never silent. The aircraft is then asked for on open ground found from the map's own data (the middle `base:runway` cell), from 14 m ahead where its own sweep (`Vehicle.air_reach`) would reach the asker, and counted if made in front within 25 m. The motorcycle and the van are still asked for on the street, 4 m ahead.
+
+**Verified.** Headless on the Mac mini, host and guest, ports 24835 to 24839.
+- `--debughelp` and the guest `--debughelp --at=40,40`: `H5 the base:airliner asked for on the dense street is refused and the asker told`, then `H5 3 of 3 vehicles (base:airliner, base:motorcycle, base:van) made in front of the player` (airliner 14.0 m ahead, motorcycle and van 4.0 m); `DEBUGHELP guest: done`, exits 0. H2 `a quarter second of the game's took 1.00 s`, run at a load of 2.6.
+- Broken once each: with `--spawn-break=quiet` (the refusal sent in silence) the new line FAILs (`the asker told nothing`); with the 14 m ask taken out the airliner is not made and H5 FAILs `2 of 3`.
+- Before: on main H5 was `1 of 3`; on the branch before the clean start, `2 of 3` (the airliner).
+- Load check: `LOAD fixed=311 roaming=77`, no ERROR or Parse Error, exit 0.
+
+**The check changed.** H5 is looser in where the airliner is asked (open runway ground, not the start's street) and stricter in what it demands: only a vehicle the ask made counts, and the refusal and its toast are a line of their own. It still tests that an aircraft can be asked for and set down.
+
+**Not verified.** The `DEBUGHELP: PASS` summary on the sweep's own runner (run by hand here); the run on Windows; a quiet-machine H2 was run once, at load 2.6.
+
+**Backlog.** None new.
+
+## Iteration 931 (2026-12-23 12:51): a board under a person standing on a rail is laid flat, not given a zero basis: the TWOCOPY run is clean
+*Written by Claudia, on the Mac.*
+
+**What was wrong.** `tools/test.ps1` ended `RESULT: FAIL` with no CHECK FAIL line: `host3.err` held `ERROR: Basis [X: (0,0,1), Y: 0, Z: 0] must be normalized` at `core/net_body.gd:145`, and Jolt warned of a singular transform on the skateboard. Cause: `Player.board_pose()` (a remote rider's board) finds the floor with one ray down from the feet. In the skateboard scenario the rider grinds a rail and the ray starts inside the rail's box and reports its side, normal (0,0,-1), which is the rider's own nose; the nose's share along the normal is removed, `t` is zero, the board's basis is zero, `Prop._under_rider` sets it and NetBody reads its quaternion. The error also appears on 9fd7cad72 when the board scenario runs alone (twice), and on a17ed79cb, d1c10678e and babe0380d; it is a latent fault the full run only now reports as a failure, not one brought in by Iterations 923 to 926.
+
+**What changed.** `core/player.gd`, `board_pose()`: a hit whose normal points less than 0.3 up is not a floor, so the board is laid flat (up). Version 0.1.862.
+
+**Verified.** Host and guest on the Mac mini, ports 24850 to 24870. The skateboard scenario alone: before, on main, 1 to 2 `must be normalized` lines a run; after, 0 in two runs, `SKATENET: PASS`; with the change taken out, the error returns. Full `pwsh -File tools/test.ps1 -Godot godot`: `RESULT: PASS`. Load check: `LOAD fixed=311 roaming=77`, no ERROR, exit 0.
+
+**Not verified.** The run on Windows; a board ridden on a real slope steeper than about 73 degrees is now laid flat for a remote rider's view (a guest sees a host's rider only).
+
+**Backlog.** None new.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

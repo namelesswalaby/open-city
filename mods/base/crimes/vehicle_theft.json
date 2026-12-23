@@ -1,1 +1,1 @@
-{ "name": "Vehicle theft", "event": "vehicle_stolen", "heat": 1.0, "seen": true }
+{ "name": "Vehicle theft", "event": "vehicle_stolen", "heat": 2.0, "seen": true }
