@@ -84690,6 +84690,26 @@ Host / guest in each cell; "-" where the guest did not measure. Shake is the cha
 
 **Yes, at 10 km there is a difference a player could see, but only in first person while moving: by the numbers (nobody has looked yet) the weapon in the hand and the dashboard tremble by one to three pixels, starting between 5.5 and 6.2 km out on the diagonal, where one coordinate passes 4,096 m, and plain on both from 8 km; seen from behind, and in how anything moves or feels, no.**
 
+## Iteration 997 (2026-12-23 17:40): a trailer of Oxgate's court no longer stands in the street (one of Q63's 29)
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.900
+
+**What changed.** The one of the 29 things in lanes that was Oxgate's: a single-wide trailer (`HomeF`) of the trailer court's north square `oxgate_edge_e6`, which stood 1.9 m into the street along that square's south edge (the street between `e6` and `e7`, street (-59, 82)-(-58, 82)). It is a placement, made by `tools/make_oxgate_edge.py`: the generator's table told `e6` and `e7` that a street runs only along their west side, so its own check let the trailer stand to 45 m from the square's middle, and the painted trailer is longer than the box it checks. Now `e6` says its streets are west and south, `e7` west and north (the kerb limit then holds on that side too), and `HomeF` stands 3 m farther north (z 34 to 31). `mods/base/blocks/oxgate_edge_e6.tscn` is written again by the generator; nothing else in the 26 edge squares changed. No `region.json`, no `core/`: the map lock was not needed.
+
+**What a player sees.** The trailer at the north-west of the court no longer juts into the street's south lane; it stands back 1.5 m from the lane's edge. A picture from the air along the road, the game alone: `pictures/mac_q63/e6_trailer_court_clear_of_the_road.png` (a new camera at 1280 x 720 through `tools/shots.gd --views`).
+
+**Verified.**
+- `lanes` over the whole region, before: `LANES: FAIL (29 things in lanes over 9248 squares ...)`; after: `LANES: FAIL (28 things in lanes over 9248 squares ...)`, and the Oxgate block is no longer named.
+- `--lanes-fault` (a 2 m box in the first lane asked), on the square: `LANES: FAIL (1 things in lanes ... LanesFaultBox of base:oxgate_edge_e6 ...)`. It still fails, named.
+- The generator's own check is the made fault for the placement: with the new street flags and the old `HomeF` place it printed `OXGATE_EDGE: FAIL (26 squares)`; with the new place, `OXGATE_EDGE: PASS (26 squares)`.
+- Load check: `LOAD fixed=311 roaming=77`, no errors, exit 0.
+
+**Not verified.** Windows; a guest; a walk along that street (the lane check and one picture only). The 28 left are Q63's and wait for Oxgate (`docs/cards/data/lanes_places.txt` no longer lists this place); a second look at the other edge squares' streets (the `"street"` flags of `e3`, `e4`, `e5` and the others) is not done: `lanes` finds nothing there.
+
+**Backlog.** Q63 (28 places, held); the Windows sweep of the tools.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
