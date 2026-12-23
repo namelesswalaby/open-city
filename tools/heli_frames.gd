@@ -47,6 +47,8 @@ const PLACES := {
 	# --heliframes-only=oxgate --map=base:region: along Oxgate's Main Street from its east end to the river, 1,500 m, and back,
 	# to compare its buildings with the painted ones (walaby, 2026-12-22: "fly a helicopter thru it").
 	"oxgate": [Vector3(-6550.0, 0.0, 7950.0), Vector3(-1.0, 0.0, 0.0)],
+	# --heliframes-only=flats --map=base:region: over Oxgate's flats, 1,200 m of small houses either side (tools/oxgate_painted.py), and back.
+	"flats": [Vector3(-7950.0, 0.0, 8750.0), Vector3(0.0, 0.0, 1.0)],
 }
 ## [place, name, speed m/s, height above the ground m, seconds, "back" when it turns round first]. A leg whose place differs from the
 ## one before is flown from that place's start after the city there is built; otherwise it goes on
@@ -68,6 +70,8 @@ const FLIGHT := [
 	["downtown", "hover 46", 0.0, 46.0, 6.0],
 	["oxgate", "20 at 30", 20.0, 30.0, 75.0],
 	["oxgate", "40 at 100", 40.0, 100.0, 37.5, "back"],
+	["flats", "20 at 30", 20.0, 30.0, 60.0],
+	["flats", "40 at 100", 40.0, 100.0, 30.0, "back"],
 ]
 ## A mark put after each of main's children: nodes of one process priority run in tree order, so the
 ## time between two marks is the subtree between them (its _process, and apart its _physics_process).
@@ -191,7 +195,7 @@ func run(m: Node) -> void:
 	print("HELI marks after %d of main's children; the root's other children: %s" % [_marks.size(), ", ".join(others)])
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://.test/heliframes"))
 	_file = FileAccess.open("res://.test/heliframes/%s.csv" % out, FileAccess.WRITE)
-	var extra := ",distance_m,x,z,shot" if only == "ring" else ",x,z,triangles" if only == "oxgate" else ""
+	var extra := ",distance_m,x,z,shot" if only == "ring" else ",x,z,triangles" if only in ["oxgate", "flats"] else ""
 	_file.store_line("t,place,leg,speed,height,total,physics_scripts,physics_engine,scripts,tidying,drawing,draw_setup,draw_cpu,draw_gpu,shaders,objects,calls,to_build,%s,middle_puts,far_ms,nodes,city_ms,weather_ms,bake_pieces,bake_ms,subtrees,events" % ",".join(CITY_KEYS) + extra)
 	print("HELI: window %s, driver %s, adapter %s, MSAA %d, shadow distance %.0f m, camera clip %.0f m" % [
 		str(get_viewport().get_visible_rect().size), RenderingServer.get_current_rendering_driver_name(), RenderingServer.get_video_adapter_name(),
@@ -218,7 +222,7 @@ func run(m: Node) -> void:
 			break
 		if only != "" and l[0] != only:
 			continue
-		if only == "" and l[0] in ["downtown", "oxgate"]:     # (item 652: a look on request, not part of the check)
+		if only == "" and l[0] in ["downtown", "oxgate", "flats"]:     # (item 652: a look on request, not part of the check)
 			continue
 		if l[0] != place:
 			place = l[0]
@@ -713,7 +717,7 @@ func _process(_delta: float) -> void:
 			events.append("%s x%d" % [k, more])
 	var place := ""
 	for p in PLACES:
-		if p in ["downtown", "oxgate"] and only != p:
+		if p in ["downtown", "oxgate", "flats"] and only != p:
 			continue
 		var s: Vector3 = PLACES[p][0]
 		if Vector2(at.x - s.x, at.z - s.z).length() < 2500.0:
@@ -724,7 +728,7 @@ func _process(_delta: float) -> void:
 		var cine = main.local_player().get("_cine")
 		var shot: String = cine.shot.get("kind", "none") if _lap_camera and cine != null else "chase"
 		extra = ",%.1f,%.1f,%.1f,%s" % [_lap_m, at.x, at.z, shot]
-	elif only == "oxgate":
+	elif only in ["oxgate", "flats"]:
 		extra = ",%.1f,%.1f,%d" % [at.x, at.z, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)]
 	var t := (Time.get_ticks_usec() - _t0) / 1000000.0 if _t0 != 0 else 0.0
 	if _t0 == 0:
