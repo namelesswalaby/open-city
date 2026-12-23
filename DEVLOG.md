@@ -82376,6 +82376,25 @@ In the checks, and whether each is stricter or looser:
 
 **Backlog**: the 28 other things `lanes` finds, field gates first. `tools/check_scatter.py` fails 1 of 27 (`fields_within`): it reads the map file, which this does not change.
 
+## Windows WNUM (2026-12-23 09:17): check_scatter takes a field's size from its layout, so a town built over part of it does not make its quarter look woven
+
+*Written by Claude, on the PC.*
+
+**What changed.** `tools/check_scatter.py` only; no map file and no game code. Its `fields_within` verdict (item 556) used to guess each long field's size from the squares of it still open: the smallest listed rectangle that held them, with every other square of it built, water or another land. Once Oxgate University's row went in (Windows 706, the squares -72 to -67 on row 78), the 4 by 2 field at (-68, 76) has only (-68..-67, 76..77) open, and the squares south of it are campus and Main Street, so a 2 by 4 fitted as well and was tried first. It was guessed standing, its neighbour (-68, 78) lying, and the quarter at (-72, 76) was called woven. The layout lays both 4 by 2, the same way (layout 0, turned by 2; `laid_field` prints `('field', -68, 76, 4, 2)` and `('field', -68, 78, 4, 2)`). Now `laid_field` (the same rule as `field_in`, which is unchanged and still the copy of `core/square.gd`'s `_laid_field`) gives the size each field was laid with, and the verdict tests that size: it is a listed one, holds every open square of the field, and its other squares are the field's or cut.
+
+**Stricter or looser.** Stricter, and exact where the guess was not: a field must be the very rectangle it was laid as, not any listed one that happens to fit, and no orientation is left to the order of a sort. `tools/land.gd`'s `fields` verdict, the game's half, still guesses the same way and was not touched (it needs Godot; see "Not verified").
+
+**Verified** (Python only, no game started).
+- Before, on `origin/main` (9ee5f2d31): `FAIL ... 37 fields over 771 open squares: large 51.2%, medium 29.7%, rough 19.1% ...; WRONG: ('field', -68, 78) is one square; WOVEN: quarter at (-72, 76)`, `SCATTER: FAIL`.
+- After: the WOVEN part is gone; the verdict still fails on `('field', -68, 78) is one square`, which is the map's (the next entry).
+- Made faults: `--break=weave` fails it with three woven quarters, (-72, 60), (-72, 76) and (-56, 68), as in Iteration 713; `--break=fields` fails it ("no field inside the boxes is a laid rectangle").
+- `region.json` as it stood before Windows 706 (742890263): the verdict passes, 37 fields over 777 open squares.
+- `tools/land_compare.py` reads `land()` from this file; `land()` and `field_in` give the same answers as before.
+
+**Not verified.** `tools/land.gd`'s `fields` verdict on today's map: it guesses a size as this check did and is likely to call the same quarter woven. Not run (no Godot here); owed to a session that may start the game.
+
+**Backlog**: `fields_within` still fails on the one square left of the field at (-68, 78); the next entry.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 03:07 when written, to the new manager chat. **The stop of 01:19 is lifted**: "listen im falling asleep again, id like you to finish the design document adn get everyone back to work if possible" (03:02). **Rule wording, two modes**: "I do not object" to "Sandbox mode is a toybox. No bull mode is as full a simulation as the game can provide." (his words of 2026-12-22 22:27: "sandbox is a sandbox mode and no bull is full simulation mechanics as the game can provide"). **The radio**: "radio stations are grouped by genre/style/mood"; "claude radio shouldnt even be on there anymore, it was supposed to be removed in favor for the remix tracks." **The sheriff**: "after the locals and before the state police". **Haddad's**: asked about "Main Street starting with Haddad's" in the order of 2026-12-22 19:39, "i dont know wht that is": Haddad's Lunch Counter is a shop an agent named, so it is not his decision and leaves the order.

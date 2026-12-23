@@ -173,6 +173,12 @@ def inside(pt, poly):
 def field_in(e, i, j, c):
     """Item 556, the copy of core/square.gd's _laid_field: ("field", i0, j0) (its field's least corner), ("rough",)
     when no field of the section's layout holds the square, () outside every "fields_within" box."""
+    got = laid_field(e, i, j, c)
+    return got[:3] if got and got[0] == "field" else got
+
+def laid_field(e, i, j, c):
+    """field_in, with the laid field's size after its turn: ("field", i0, j0, w, h). The fields' check below takes a
+    field's size from here, as laid, not from what is left of it open (Windows WNUM)."""
     for w in ([] if BREAK == "fields" else e.get("fields_within", [])):
         for b in w.get("squares", []):
             if not (b[0] <= i <= b[2] and b[1] <= j <= b[3]):
@@ -193,7 +199,7 @@ def field_in(e, i, j, c):
                 if turn & 2:
                     y = every - y - rh
                 if ox + x <= i < ox + x + rw and oy + y <= j < oy + y + rh:
-                    return ("field", ox + x, oy + y)
+                    return ("field", ox + x, oy + y, rw, rh)
             return ("rough",)
     return ()
 
@@ -466,10 +472,14 @@ check("the lines between open squares are about two a square (Ada's map: %d for 
 # field is one of the listed sizes, cut only by water, an earthwork or a built square; none is a single square; by area
 # about 45 in 100 in fields of 4 by 8 and larger, 35 in 4 by 4 and 2 by 4, the rest rough, each within 8 points; and in
 # each 8 by 8 quarter (from the box's corner) the 2 by 4 fields lie the same way. --break=fields forgets the key.
+# A field's size is the one it was laid with (size_at, from the layout), not guessed from the squares left open: once a
+# town is built over part of a field, what is left of it can fit more than one listed size. Guessed, Oxgate University
+# (Windows 706) made a 4 by 2 field at (-68, 76) look like a 2 by 4 and its quarter woven when it was not (Windows WNUM).
 FIELD_SIZES = {(2, 4), (4, 2), (4, 4), (4, 8), (8, 4), (8, 8), (4, 12), (12, 4)}
 FIELD_MIX = {"large": 45, "medium": 35, "rough": 20}
-def field_verdict(boxes, land_of, open_at):
-    """(ok, detail) for the squares of boxes; land_of(i, j) -> (name, plot, colour); open_at(i, j) -> bool."""
+def field_verdict(boxes, land_of, open_at, size_at=None):
+    """(ok, detail) for the squares of boxes; land_of(i, j) -> (name, plot, colour); open_at(i, j) -> bool;
+    size_at(i, j) -> (w, h), the size of the field laid over square (i, j). Without it the size is guessed."""
     bad, fields, cut_names, inside = [], {}, {}, 0
     def cut(i, j):      # (a land the entries before the fields take, a wood on its patch, cuts a field as water does)
         return not open_at(i, j) or land_of(i, j)[0] not in ("field", "rough")
@@ -494,7 +504,9 @@ def field_verdict(boxes, land_of, open_at):
         if len(sq) < 2:
             bad.append("%s is one square" % (f,))
         got = None
-        for w, h in sorted(FIELD_SIZES, key=lambda d: d[0] * d[1]):
+        for w, h in ([tuple(size_at(*sq[0]))] if size_at else sorted(FIELD_SIZES, key=lambda d: d[0] * d[1])):
+            if (w, h) not in FIELD_SIZES:
+                break
             if all(f[1] <= i < f[1] + w and f[2] <= j < f[2] + h for i, j in sq) and all(
                     tuple(land_of(i, j)[1] or ()) == f or cut(i, j) for i in range(f[1], f[1] + w) for j in range(f[2], f[2] + h)):
                 got = (w, h)
@@ -525,7 +537,8 @@ def field_verdict(boxes, land_of, open_at):
 
 for e in LANDS:
     for w in e.get("fields_within", []):
-        ok, detail = field_verdict(w["squares"], land, is_open)
+        c = (SEED * 1000 + e["seed"]) * 16
+        ok, detail = field_verdict(w["squares"], land, is_open, lambda i, j, e=e, c=c: laid_field(e, i, j, c)[3:5])
         check("inside \"fields_within\" %s the fields are listed rectangles in the mix, never one square, never woven" % w["squares"], ok, detail)
 if not any(e.get("fields_within") for e in LANDS):
     check("a land entry has \"fields_within\" (item 556)", False)
