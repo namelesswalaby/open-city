@@ -91,6 +91,10 @@ func run(m: Node) -> void:
 	_ground()
 	_dry()
 	_banks()
+	if "--bigriver-only=pictures" in args:
+		await _pictures()
+		get_tree().quit(0)
+		return
 	if "--bigriver-only=ground" in args:
 		_end()
 		return
@@ -454,6 +458,39 @@ func _walk_up() -> void:
 	var ok := here.distance_to(foot) >= foot.distance_to(top) - 1.5 and me.global_position.y > top_h - 1.0
 	_say(ok, "B6 up the steepest bank at (%.0f, %.0f): from its foot (%.0f, %.0f) at %.1f m toward the top %.0f m off at %.1f m: %s after %.0f s, at (%.0f, %.0f), %.1f m" % [
 		p.x, p.y, foot.x, foot.y, low, foot.distance_to(top), top_h, "at the top" if ok else "SHORT", t, here.x, here.y, me.global_position.y])
+
+
+## Pictures for a look (with a window, in daylight): up the river from the park's bank, and from the bank at the bend. .test/river_pics/.
+func _pictures() -> void:
+	if DisplayServer.get_name() == "headless":
+		print("BIGRIVER pictures: none (headless)")
+		return
+	var dir := ProjectSettings.globalize_path("res://.test/river_pics")
+	DirAccess.make_dir_recursive_absolute(dir)
+	get_window().size = Vector2i(1920, 1080)
+	Rules.set_value("base:day_length", 0.0)
+	Rules.set_value("base:time_of_day", 13.0)
+	Net.ui_open = false
+	var cam := Camera3D.new()
+	cam.far = 4000.0
+	cam.fov = 65.0
+	main.add_child(cam)
+	var views := [["r01_up_the_river", Vector3(-8226.0, 30.0, 7660.0), Vector3(-8440.0, 0.0, 6960.0)],
+		["r01_the_bend", Vector3(-8330.0, 38.0, 7290.0), Vector3(-8560.0, 0.0, 6760.0)]]
+	for v: Array in views:
+		var at: Vector3 = v[1]
+		await _put(Vector3(at.x, _h(at.x, at.z) + 1.0, at.z), Vector3(0, 0, -1))
+		me.visible = false
+		cam.look_at_from_position(Vector3(at.x, maxf(at.y, _h(at.x, at.z) + 3.0), at.z), v[2], Vector3.UP)
+		cam.current = true
+		await _wait(5.0)
+		await RenderingServer.frame_post_draw
+		var path: String = dir.path_join(str(v[0]) + ".png")
+		var err := get_viewport().get_texture().get_image().save_png(path)
+		print("BIGRIVER picture %s: %s" % [v[0], "saved" if err == OK else "NOT SAVED (%d)" % err])
+	cam.current = false
+	cam.queue_free()
+	me.visible = true
 
 
 func _put(at: Vector3, facing: Vector3) -> void:
