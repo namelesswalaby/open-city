@@ -16,7 +16,8 @@ People publish videos and write-ups of games they made with AI models and agents
 
 Open City is an original, open-source, low-poly city sandbox in Godot 4.7, built by agents on one Windows PC and two Macs.
 
-- Every model is built by a Blender script in `art/`, so anyone can rebuild it. A generated or downloaded mesh, texture, sound or animation is **not for us**, however good it looks.
+- Every model is built by a Blender script in `art/`, so anyone can rebuild it. A generated or downloaded mesh, texture or sound is **not for us**, however good it looks.
+- **Generated video used only as reference is an open question, walaby's to settle.** One maker renders a still of his own character, has a video model animate it, and reads the motion off the frames. Nothing of the video ships: only joint angles we work out ourselves. Study that method and report it; do not rule it in or out.
 - Nothing is copied from another game: no name, map, character, art or music. Describe a game by its kind ("a team shooter"), never by its title, in anything you write here.
 - Motion may come from footage walaby films himself.
 - A method that needs an account, a paid plan, a download or an upload of our files is reported with that cost. You do not sign up, pay, download or upload. You send none of walaby's recordings anywhere.
@@ -45,5 +46,7 @@ Its lead item is a question we need answered now. walaby has filmed people walki
 - Say what the camera must do for it to work: the angle, the distance, the frame rate, the clothing, the background, one person or two.
 - Say what it gets wrong (feet sliding, hands, a turned back) and how makers mend that.
 - Give at least three sources and say which you would try first and why.
+
+Second item: the generated-reference method above. From a still of our own low-poly person, what does a video model give back for a walk, a run, a fall, a punch, being shot? Say what it costs (which models, what price a clip, what plan), what it gets wrong (feet and weight, a body that changes shape between frames, limbs that pass through), what the model's terms say about using its output this way, and how it compares with filmed footage for the same motion. Say which motions each source suits: we expect filmed footage for walking and running, and generated reference for motions that are hard or unsafe to film. Show the evidence either way.
 
 The rest of the first issue: methods for testing a layout in plain boxes before any art is made, and methods for turning a maker's spoken remarks during play into a list of faults with times.
