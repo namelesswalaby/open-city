@@ -84301,6 +84301,18 @@ The second piece of 687b-2, after Windows 630's plain fall. It was built on anot
 
 **Not verified.** On a screen, with a real pad, and on Windows. The guest's check holds one key at a time, not both.
 
+## Iteration 982 (2026-12-23 17:10): who is who brought to today: Emmett, one lead a machine, the watchers off
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** `docs/org/who.md` is rewritten to today: Emmett is the manager chat on the Windows PC and walaby's one point of contact; one lead a machine (Emmett on the PC, Mark's lead chat on Mark, "Spare on Sherry" on Sherry), each owning every agent on its machine and reporting each round; Codex on the PC and on Sherry; Gemini on the PC; Sherry's eight Antigravity terminals (two read-only, six model builders, one Gemini builder on the bridge kit); the Dave chats and the Wren chat give no orders; the watchers are off. Notes only.
+
+**Verified.** `python3 tools/queue_lint.py`: `QUEUE_LINT: PASS`. No machine's own name, user name or folder is in the page (only the project names Paul, Sherry and Mark). No game file changed.
+
+**Not verified.** The page is written from NOW.md, CLAUDE.md and the manager's message, not from a look at each chat. The line about "other Claude chats" reporting to their lead is the reading of NOW.md's "In hand".
+
+**Backlog.** The next tidy items: the duplicate Q28 card, README line 19, the card for the street things.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
