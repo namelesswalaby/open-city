@@ -1,0 +1,39 @@
+{
+  "model": "kit_water_steps_far",
+  "file": "mods/base/models/kit_water_steps_far.glb",
+  "bytes": 8344,
+  "blender": "5.3.0",
+  "built": "2026-12-23",
+  "build_seconds": 0.01,
+  "triangles": 108,
+  "size_m": [
+    14.0,
+    7.8,
+    6.95
+  ],
+  "roles": [
+    "limestone",
+    "limestone_dark",
+    "limestone_wet"
+  ],
+  "notes": "Far LOD of kit_water_steps: same zero on water surface, low limestone wall and stepped notch, no solid.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_water_steps_far",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 108,
+      "roles": [
+        "limestone",
+        "limestone_wet",
+        "limestone_dark"
+      ]
+    }
+  ]
+}

@@ -84791,6 +84791,81 @@ Each frame time is over 10 s from a still camera after 30 s of settling.
 
 **Backlog**: pictures of the bridge; the two red lines of `OXGATE_RIVER` at the gorge's south end, where the lake now reaches it; Main's bridge lamps (card Q21); the guest's half.
 
+## Iteration 1000 (2026-12-23 17:53): Oxgate's glass works: the furnace hall, the bottle warehouses and the trucks' ways in, south of Main by the gorge
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.902
+
+**What a player now sees.** South of Main Street, between Water Street and the river's gorge on one side and the town on the other, the glass works stand: 19 squares, 17 buildings. The hot end has the furnace hall, whose windows are lit every night, the forming hall joined to it by a bridge, the batch house with its sand shed, and half of the conveyor. The way out has the warehouses for the empties and the full goods, truck yards and lanes, 12 marked parking spaces and 12 parked vehicles. A sand truck and a delivery truck each have their whole way through the yards. A new street runs south beside them for five squares.
+
+**Where it came from.** Pieces 11 and 12 of docs/towns/oxgate.md, on `ready/oxgate-glass-works` (1187a0b33, notes b036f5658). They waited for the gorge to run past row 83. It does since Windows 741, and on past row 89. The 19 blocks are the source's, byte for byte. `region.json` and `painted.json` were remade by their tools on this main: the 19 squares, one street and 11 painted entries more, each the same as the source's, nothing lost.
+
+**The ground.** The works level 21 corners at 29.4 m, up to 0.9 m from where the land lay. The gorge's bank and the park's road are fitted to the land beside them, so they move with it, by 0.1 m at most.
+
+**What changed in the tools.**
+- `make_region.py` calls the works' squares, street and ground, before the gorge's.
+- `make_painted_json.py`: a model named in `ALWAYS` has every window lit every night (the furnace hall; its tanks never go out). The painted warehouse has no windows and says so.
+- `oxgate_painted.py`: the warehouse's painted model may stand taller than the old one, for its roof fans.
+- Two checks more in the sweep, `oxgate_works_west_blocks` and `oxgate_works_west_walk`.
+
+**Verified.**
+- OXGATE_WORKS_WEST PASS (19 squares); all 14 of its made faults FAIL.
+- In the game, OXGATE_WORKS_WEST_WALK PASS (82 s): every open doorway walked into, a pickup down each way in, yard and lane, and both trucks' shapes along their whole ways. No ERROR line.
+- OXGATE_RIVER, back to back on the same main with and without the works: the same two lines fail both times (a bank of 28.2 degrees at (-8072, 9960), and the shore's end of the gorge), and nothing else changes but the count of squares and 1 cm at the park road's end. Those two reds are main's own, at the river's mouth.
+- The makers of the edges, the highway, the strip, the hospital, the river flats, downtown, the county building, the campus, the quad, the open water, the smaller arm, the east side, its streets and the college all PASS with the works in, and none leaves a committed scene out of step.
+- PLAN_TOWN, PLAN_DISTRICTS and PLAN_EDGES PASS, PAINTED WINDOWS PASS (414 models), `check_section oxgate` PASS; `check_section country_south_west` has the gorge's own red, B1 (Windows 741), and no other.
+- `check_ways` has the one failing line main has, and `check_earth` main's three (branches_e1, branches_lake_ramp, north_arrivals); the earth check also passes the gorge's works as moved.
+- The load check on this main: `LOAD fixed=311 roaming=77`, no ERROR, exit 0.
+
+**Not verified.** Pictures by day and night (the PC's). The walk's own made faults on this Mac. A truck driven by its own physics through the sand shed and under the bridge: the check moves a truck's shape along the way. A guest, frame time, a Blender rebuild. Main Street's maker was not run (card T01 says why).
+
+**Backlog.** The bottling hall's ground is left bare for its own piece. The cereal works and freight row wait for the river's stretch north of Main.
+## Iteration 1002 (2026-12-23 17:57): the town guest check (Iteration 971) now has to see something move: a car and a walker that stand still no longer pass
+
+*Written by Claudia, on the Mac.*
+
+**What a player sees.** Nothing new; the game is not changed (tests only, no version step). The mend of a hole in Iteration 971's check: it compared where the guest and the host said a car and a person were, so two copies both standing still at ground height would have passed.
+
+**What changed.** `tools/town_guest.gd`:
+- T2 records the car's start on both peers and requires real travel on each (at least 3 m of a 12 s drive), as well as the two copies agreeing; the guest's reply now carries its own start.
+- T3 records the host's start of the walk and requires at least 3 m on the guest's count and as the host saw it, as well as agreement. The distance used to be only printed.
+- The made faults `--townguest-break=frozen-drive` (the guest holds the throttle off) and `=frozen-walk` (it never presses forward). A fault named on the host's line is told to the guest with every command, so the sweep and the catalog need only the host's line (`plain` and `lift` work either way).
+- The medical square's sedan, put down facing a wall, drove 1.0 m: the check puts the car on the way with the most room if straight on has less than 8 m open (`_open_way`). The 3 m floor sits below the least any square gave (hospital 15.4 m).
+- `tools/sweep.json`: new entry `townguest` with a guest, as mapmarks has, and the four made faults.
+
+**Verified.** Headless on Mark, one host and one guest. Before the mend, the frozen fault would have passed (only the agreement was asked). After it:
+- `--townguest-break=frozen-drive` FAILs T2's travel line (0.3 m on both copies); `=frozen-walk` FAILs T3's (0.0 m); each alone, one verdict failing.
+- Full run, all five squares, `TOWNGUEST: PASS` with the travel lines: drive 209.7 to 45.2, 15.4, 24.9, 39.7 m; walk 40.1, 6.5, 5.2, 15.0, 33.7 m, equal on both copies to 0.1 m or better; host and guest exit 0.
+- Load check: `LOAD fixed=311 roaming=77`, no errors, exit 0.
+
+**Scene faults seen (not mended).** The medical square near x -6200, z 7600: a sedan put down at the middle, facing the way the others were, is stopped by something after 1 m (a wall or a prop ahead of it). The mall's walk, 6.5 m in 8 s, and the hospital's, 5.2 m, are short: something stops the walker early there.
+
+**Not verified.** Windows; the sweep entry itself (not run through `sweep.py`).
+
+**Backlog.** None from this.
+
+## Iteration 1001 (2026-12-23 17:56): the big map draws a rim only round pits and quarries, not round grading
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.903
+
+**What a player now sees.** walaby, playing 0.1.899: "whats with all the brown lines on the map", and later that they were "on the branches on the map too but dont seem to be in the game". The big map drew a thick dark-brown outline round every earthwork's first level: the whole lake, several parallel lines down the gorge, the Branches' dam and bank, the East End's lots. Those 26 are grading (kind "works", or a fill or a set level), which has no edge in the world, so each line was a line round nothing. The big map now outlines only a pit or quarry a player can see as one: the old pit and the Stanehollow quarry. The shore is the painted water alone. The corner map never drew rims (only the big map's overlay does), so it needed nothing.
+
+**What changed.** `core/map_view.gd` `map_rims()`: an earthwork gets a rim only if its record is not kind "works" and its first level is a "cut". Read from the data (the kind is looked up in the map's own earthwork records, since `core/earthworks.gd` does not keep it, and it was not touched), never a list of names, so a modder's quarry gets a rim and a modder's graded lot does not. The two records with no kind, `ditch_line_south_west_fill` and `north_arrivals`, have a fill and a set first level, so they get none. No `region.json` change. `--mapmarks-break=rims` turns the old behaviour back on. `tools/mapshots.gd` gained `--mapshots-spots=name:x:z:zoom,...` (only those views, as pictures).
+
+**Verified.**
+- `MAPMARKS` "rims" verdict, **stricter**: it was "a rim for every earthwork" (28 of 28); it is now "a rim for each of the 2 pits or quarries, none round the 26 graded or filled places". Passes: 2 drawn, 0 drawn round grading. With `--mapmarks-break=rims` it FAILS: 28 drawn, 26 round grading (`MAPMARKS: FAIL (1)`).
+- Pictures in `pictures/mac_rims/` (`oxgate_`, `branches_`, `stanehollow_` + `before`/`after`): the lake's and the gorge's outlines are gone; the water and the shore are as before.
+- Load check: `LOAD fixed=311 roaming=77`, no ERROR, exit 0.
+
+**Not verified.** The guest's map (same code, not run here); a modder's quarry or graded lot (the rule is from data, no such mod exists to try); `MAPSHOTS` verdicts (only pictures taken, with the new option).
+
+**Falls short.** A real pit with kind "works" would get no line; a data key is the way if one appears.
+
+**Backlog**: unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

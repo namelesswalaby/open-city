@@ -1,3 +1,6 @@
+# Oxgate's waterside kit · 23 December (PACK.md)
+- kit_water_steps · claimed 2026-12-23 17:53
+
 # Oxgate's bridge kit · 23 December (PACK.md)
 - kit_bridge_road_180 · claimed 2026-12-23 16:54 · done 2026-12-23 17:07 (cca2e1af6)
 - kit_bridge_rail_130 · claimed 2026-12-23 17:07 · done 2026-12-23 17:25 (56ce27156)
@@ -5,7 +8,7 @@
 - kit_bridge_highway_150 · claimed 2026-12-23 17:36 · done 2026-12-23 17:40 (dd7981631)
 - kit_bridge_road_130 · claimed 2026-12-23 17:40 · done 2026-12-23 17:46 (a3949ed8d)
 - kit_bridge_road_300 · claimed 2026-12-23 17:46 · done 2026-12-23 17:50 (a19e7dd89)
-bridge kit done: Gemini in Antigravity
+bridge kit, all six done: Gemini in Antigravity
 
 AUDIT DONE · 2026-12-19 13:00 (all 35 Python checks, all 11 headless Godot checks incl. full-budget eastend/bankwalk/kerbwalk/roadwalk, inventory, all 22 sections, 301-block ledger + MAX_PAINT/Bank findings, people_paths, units + 11 SVGs, README complete; 24 day pictures staged in views.json, deferred per Rule 7 while external sweep.py loop runs continuously)
 
