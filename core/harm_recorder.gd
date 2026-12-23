@@ -29,7 +29,8 @@ var main: Node
 var conf := {"full": 100.0, "keep_rows": 20000, "near_source": 4.0}
 var rows: Array = []                 # every row this session, newest last (dictionaries)
 var shadow: Dictionary = {}          # peer -> shadow health
-var since_full: Dictionary = {}      # peer -> when the shadow was last full
+var since_full: Dictionary = {}      # peer -> when the first hit on a full shadow landed: a life is timed from there
+var _whole: Dictionary = {}          # peer -> this life has been at one wanted level since its first hit
 var _level: Dictionary = {}          # peer -> [level, since]
 var last_copied := ""
 var _file_day := ""
@@ -59,6 +60,7 @@ func _physics_process(_delta: float) -> void:
 		var lv: Array = _level.get(int(peer), [-1, 0.0])
 		if int(lv[0]) != level:
 			_level[int(peer)] = [level, _now()]
+			_whole[int(peer)] = false
 
 
 ## Called by core/combat.gd for a hit god mode turned away (host).
@@ -77,12 +79,16 @@ func record(peer: int, amount: float, by: int, info: Dictionary) -> void:
 	if int(lv[0]) != level:
 		lv = [level, _now()]
 		_level[peer] = lv
+		_whole[peer] = false
 	var full := float(conf["full"])
 	if main.get("combat") != null and main.combat.has_method("max_health"):
 		full = float(main.combat.max_health())
-	if not shadow.has(peer):
+	# A life runs from the first hit on full health to the last. (It ran from the death before, whenever that
+	# was: the first death at a level then had the police's drive there in it, and the levels before.)
+	if not shadow.has(peer) or float(shadow[peer]) >= full:
 		shadow[peer] = full
 		since_full[peer] = _now()
+		_whole[peer] = true
 	var src := _source(p, by, info)
 	shadow[peer] = float(shadow[peer]) - amount
 	var died := float(shadow[peer]) <= 0.0
@@ -90,7 +96,8 @@ func record(peer: int, amount: float, by: int, info: Dictionary) -> void:
 		"time": _now(), "player": peer, "level": level, "at_level_s": snappedf(_now() - float(lv[1]), 0.1),
 		"source": src[0], "agency": agency, "weapon": str(info.get("weapon", "")), "distance_m": src[1],
 		"where": _where(p), "damage": snappedf(amount, 0.01), "shadow": snappedf(maxf(0.0, float(shadow[peer])), 0.01),
-		"died": died, "from_full_s": snappedf(_now() - float(since_full.get(peer, _now())), 0.1),
+		"died": died, "from_full_s": snappedf(_now() - float(since_full.get(peer, _now())), 0.01),
+		"whole": bool(_whole.get(peer, true)),
 	}
 	rows.append(row)
 	if rows.size() > int(conf["keep_rows"]):
@@ -99,7 +106,6 @@ func record(peer: int, amount: float, by: int, info: Dictionary) -> void:
 	Hooks.emit("harm_recorded", row)
 	if died:
 		shadow[peer] = full
-		since_full[peer] = _now()
 
 
 ## What hit them, and from how far: the nearest person or vehicle to the shot's "from".
@@ -165,18 +171,21 @@ func _write(row: Dictionary) -> void:
 
 ## Per level: [level, rows, first hit after reaching it (s), damage a second while hit, deaths,
 ## the mean time from full to dead (s), the worst source and its share]. From `list` (rows).
+## A life that was at two levels, or had an arrest in it, is a death but is no level's time ("lives" counts the rest).
 static func summary(list: Array) -> Array:
 	var by_level: Dictionary = {}
 	for r in list:
 		var lv := int(r["level"])
-		var s: Dictionary = by_level.get_or_add(lv, {"rows": 0, "first": INF, "damage": 0.0, "t0": INF, "t1": -INF, "deaths": [], "sources": {}})
+		var s: Dictionary = by_level.get_or_add(lv, {"rows": 0, "first": INF, "damage": 0.0, "t0": INF, "t1": -INF, "deaths": 0, "lives": [], "sources": {}})
 		s["rows"] += 1
 		s["first"] = minf(float(s["first"]), float(r["at_level_s"]))
 		s["damage"] += float(r["damage"])
 		s["t0"] = minf(float(s["t0"]), float(r["time"]))
 		s["t1"] = maxf(float(s["t1"]), float(r["time"]))
 		if bool(r["died"]):
-			s["deaths"].append(float(r["from_full_s"]))
+			s["deaths"] += 1
+			if bool(r.get("whole", true)):
+				s["lives"].append(float(r["from_full_s"]))
 		s["sources"][str(r["source"])] = float(s["sources"].get(str(r["source"]), 0.0)) + float(r["damage"])
 	var out: Array = []
 	var levels := by_level.keys()
@@ -190,15 +199,15 @@ static func summary(list: Array) -> Array:
 			if float(s["sources"][k]) > worst_amount:
 				worst_amount = float(s["sources"][k])
 				worst = k
-		var deaths: Array = s["deaths"]
+		var lives: Array = s["lives"]
 		var mean := -1.0
-		if not deaths.is_empty():
+		if not lives.is_empty():
 			mean = 0.0
-			for d in deaths:
+			for d in lives:
 				mean += float(d)
-			mean /= deaths.size()
+			mean /= lives.size()
 		out.append({"level": lv, "hits": s["rows"], "first": float(s["first"]), "per_second": float(s["damage"]) / span,
-			"deaths": deaths.size(), "to_dead": mean, "worst": worst, "worst_share": worst_amount / maxf(float(s["damage"]), 0.001)})
+			"deaths": s["deaths"], "lives": lives.size(), "to_dead": mean, "worst": worst, "worst_share": worst_amount / maxf(float(s["damage"]), 0.001)})
 	return out
 
 
