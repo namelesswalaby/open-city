@@ -83018,6 +83018,37 @@ From `oxgate/town-assembly` 10392a7de (the older blocks' paint, group 3; source 
 
 **Backlog.** The arm's S1 to S8 (a second digger); the lake's piece 4 and west end; the river north of the park, W1 to W3.
 
+## Iteration 942 (2026-12-23 15:04): One long piece no longer stops the city being got ready while you stand still
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.869
+
+**What a player sees.** Little, and only after standing still for a while and then moving off. While nobody moves, the game builds the squares round you ahead of time and keeps them on disk. One piece that had once taken too long stopped that for as long as you stood there. In the run that showed it, the bake stopped for good at square (7, -6) with 50 of 105 far squares done. Now it goes on. A square got ready this way costs 9.6 ms of work when you reach it, against 21.2 ms built on the spot (99 squares measured). Both are spread over many frames, so the old fault was never one big freeze. How late squares arrive when you drive off was not measured.
+
+**What changed.**
+- `core/bake_ahead.gd`, `_held`: a piece longer than a frame has room for is held for a second, with everybody standing still and the loader done, and is then let through once. Before, it was held for ever, because only doing it measures it again. One that lately took over 24 ms has its square passed over instead, and its reading counts for a fifth less each time, so one slow reading cannot shut out its kind. If it really is long, it is done once and then left to the loader until the player moves on. Squares passed over are tried again at the end, twice at most.
+- `core/city.gd`: two new numbers in STREAM, `idle_hold_secs` (1.0) and `idle_most_ms` (24.0), which a map can set. A junction square half built by the idle bake is no longer thrown away every quarter second.
+- `tools/ahead.gd`: ST9 in `--ahead-stamp`, and `ahead_held` in the sweep. ST8 now asks that something got done in its last 3 s, not that a new stamp was worked out: **looser** there, since a square being built is progress too, but waiting does not count. `ahead_stamp` has 21 verdicts.
+
+**The new cost.** A piece that takes 12 to 24 ms can now run about once a second while everybody stands still (19.5 to 20 ms seen). Before, it never ran. It does not run while anyone walks or while the loader has squares to build.
+
+**Verified.**
+- On main at 671368632 with this on top, headless on the Mac: load check `LOAD fixed=311 roaming=77`, no error, exit code 0, and again before that at b34552fc1.
+- On main at b34552fc1 with this on top: `ahead_stamp` (21 verdicts), `ahead_held` and `stepcost` (downtown's median step of scripts 6.22 ms of 8.5, the idle bake's slowest piece 9.8 ms). What landed between the two is Oxgate's water, its edge blocks and tools. The lines below are from the same code before main was merged in.
+- ST9, on the commonest kind of square still to do. A slow reading of 15 ms: held while the player walks for 3 s, then for a second standing still, then done; 84 squares baked after it in 25 s. One of 50 ms: 4 squares passed over, then done; 83 baked. Among the junction squares: 6 baked. A piece that takes 35 ms every time: done once in 25 s, 12 squares passed over, 55 baked. It fails with `--bake-fault=hold` (as before: all four), with the walking rule taken out (2 let through at a walk) and with the "done once" rule taken out (done 8 times). ST8 fails when the bake only waits.
+- `ahead_stamp`: `AHEAD: PASS (21 verdicts)`. PASS: `ahead_held`, `ahead_middle`, `baketitle`, `keptback`, `keptback_stale`, `kept`, `stepcost` (downtown's median step of scripts 5.20 ms, the idle bake's slowest piece 4.2 ms).
+- `stepcost` failed once first: one read of a kept file took 15,031 ms (limit 40) while six checkouts were being written to the same machine's disks. Run again after those were done, the code unchanged, it passed; that the disk was the cause is inferred from this, not measured. The backlog has what it shows.
+- With the models read cold off a slow external disk, ST8 passed (5 verdicts) on the version before the reader's points were mended.
+- A reader who did not write it found ten points. The four that matter in play are mended: a long piece let through at a walk, one let through while the loader still had squares, a truly long piece coming back every other square, and a square skipped for one slow reading staying skipped.
+
+**Not verified.** That cold run on the final version: the disk was too busy and it did not get past loading, so **unknown**. Windows, a window, the guest's half (the catalog's row now asks for 21 verdicts there; not run yet), a real drive off after standing still. That a long piece waits for the loader is from reading; no check asks it.
+
+**Backlog**, after this:
+- Windows: load check, `ahead_stamp` and `ahead_held`, owed by the PC.
+- Found on the way, and older than this: standing still, the bake reads a kept square's whole file on the main thread to see whether it is still good (`_fresh`). With the disk jammed by other work one such read held a frame for 15 s. On a quiet disk the slowest piece is 4 to 6 ms. The loader reads the same files on another thread; the bake could too.
+- The junction's paint in a kept square's stamp (Iteration 932): with the next change to `core/baked.gd`.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
