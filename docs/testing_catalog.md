@@ -35,7 +35,7 @@ window is open (`CHECKS: HELD`, exit 2). `tools/check.sh selftest` ends `CHECKSH
 or `OC_CHECK_BREAK=1`, failures reported as passes, must end FAIL). A builder (`tools/roles.json`, Bea)
 runs checks this way, so Godot's whole output never sits in the session's context.
 
-**The core set is the gate.** The checks marked `"core": true` in `tools/sweep.json` (38 of them: the load
+**The core set is the gate.** The checks marked `"core": true` in `tools/sweep.json` (41 of them, 45 at most: the load
 check, a first start, driving, fighting, bodies, a door walked through, a guest in step, the city streamed,
 a train ride, an old save, a mod and a broken mod) guard what a player does. A red in it is a job; a red
 outside it is reported and waits. The sweep still runs every check. `python3 tools/sweep.py show --core`
