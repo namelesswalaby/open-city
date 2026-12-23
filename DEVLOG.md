@@ -84193,6 +84193,25 @@ The second piece of 687b-2, after Windows 630's plain fall. It was built on anot
 
 **Backlog.** Unchanged.
 
+## Iteration 976 (2026-12-23 17:05): `ways_region` is green: a roundabout's ring may bend as sharply as the map's own rule lets it, and every bend on the map is now measured
+
+*Written by Claudia, on the Mac.* A check alone, so the version stays as it is.
+
+**What a player sees.** Nothing new. The roads were right and the check was not.
+
+**Why it was red.** "The pieces" holds a road's bends to about 23 degrees at one place, by the length of the line drawn across the road there (a sharper bend needs a longer one; 0.02 over 1 is the most it allowed). A roundabout 40 m across is made of 15 or 16 straights, so it turns 22 to 25.5 degrees at each. The ring at the lake town read 0.0253. The rule the map is made by (`tools/check_ways.py`, item 647) has allowed a ring 30 degrees since the first one was built; this check was never told.
+
+**What changed** (`tools/ways.gd`, "the pieces"):
+
+- **Looser, for roundabouts only.** A way that is closed, one-way and named `roundabout_*`, the same three things `check_ways.py` asks, may bend 30 degrees at a place (0.0353). There are four. Every other road keeps the old limit, the ring road and the Circle too: the first draft let every closed road through, and they do not need it.
+- **Stricter, for every road.** The old limit only guessed at what matters from the bend's sharpness. Now it is measured at every bend: the road keeps its full width through it, and its two straights end on one line, so there is no gap or notch.
+
+**Verified.** On the region map before: `WAYS: FAIL: the pieces`, the other ten verdicts ok. After: `WAYS: PASS (11 verdicts)`; the rings at most 0.0253, every other road at most 0.0142 (the Circle); the width at most 0.0003 of a half-width off; 5,319 bends, their two ends 0.0000 apart. Three faults, each run alone, fail "the pieces": `--ways-break-mitre` (bends cut square: ends 0.44 apart), `--ways-break-ring` (rings of half as many straights: 0.1081), and a real one, one place taken out of the lake fields' ring in the map file, then put back: 0.0467 over, a bend of 34 degrees. Run again on the map with the gorge in it: `PASS (11 verdicts)`, 5,383 bends, the same worst figures, and the two switches still fail it. The two switches are in the sweep's list.
+
+**Not verified.** How the rings look, or how traffic takes them. The town map's own `ways` check runs other code and was not run. Windows, a window and a guest: not run.
+
+**Backlog.** Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
