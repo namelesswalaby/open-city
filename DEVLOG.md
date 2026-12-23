@@ -85321,6 +85321,31 @@ is built and waits for its last check.
 
 **Backlog.** S2 to S8 (cards R05 to R11).
 
+## Windows 758 (2026-12-23 18:47): The lamps on Main Street's bridge are lit at night
+
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.914.
+
+**What a player gets.** After dark the lamps along Main Street's bridge over Oxgate's gorge are lit, each head a warm white ([from above](docs/pictures/bridge_lamps/above_lit.png), [the same with them off](docs/pictures/bridge_lamps/above_dark.png), [on foot on the south walk](docs/pictures/bridge_lamps/south_walk.png), [the west end by day](docs/pictures/bridge_lamps/west_end_day.png)).
+
+**What changed.**
+- `mods/base/blocks/oxgate_gorge_bridge.tscn` (written by `tools/make_oxgate_river.py --write`) has a `night_glass` node on the bridge model's surface `lamp`, as the strip's signs have. No light node.
+- The map check says "the bridge's lamps are lit at night"; `--break=lampsdark` fails it. The game check has a new G13, the lamps as they are drawn; `--gorge-no-lamps` fails it. Verdicts: 16 alone, 17 with a guest.
+- `tools/shots.gd` takes its frame time with `--shots-frames`. It was `--frames`, which also starts `tools/frames.gd`: both ran at once and spoiled each other's numbers. Any frame time taken before with `--shots --frames` together is suspect.
+- Pictures of Bottom Road's bridge, owed from Windows 749: [from above](docs/pictures/bottom_road_bridge/above.png), [on the deck](docs/pictures/bottom_road_bridge/on_the_deck.png), [the west bank's seam](docs/pictures/bottom_road_bridge/west_seam.png), [from a boat](docs/pictures/bottom_road_bridge/from_a_boat.png).
+
+**Verified**, on the Windows PC, on main as of Windows 749:
+- Load check `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0.
+- `--gorge --gorge-alone`: G13 passes, 15 of 15 pieces lit at 1.6. The whole run is `GORGE: FAIL`, on G12 alone: it still asks for the closed south end that the lake opened (Iteration 992). The same line is red without the lamps; its mend is the next piece.
+- Frame time at 1920x1080, uncapped, lit and dark in turn, mean over 120 frames: from above 10.4 and 8.8 ms lit, 9.3 and 10.0 dark; on the walk 11.2 and 11.8 lit, 10.3 and 11.6 dark. From above there is no difference to see; on the walk the lit runs came out 0.2 and 0.9 ms higher, no more than one run differs from the next.
+
+**Not verified.** A guest's half, owed to a Mac. Rain: the picture tool's held rain did not show, so none is given.
+
+**Falls short.** The lamps glow but throw no light on the road (the card: no light node). From 420 m the bridge's far copy, which has no lamps, stands in and they are not seen.
+
+**Backlog**: the gorge's mouth into the lake; the parapet at Water Street's crossing; the park's north end; pier legs that end in the air; the waterside things.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

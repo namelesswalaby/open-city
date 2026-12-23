@@ -465,7 +465,7 @@ func run(m: Node, views: Array = VIEWS, folder: String = "shots") -> void:
 		var image := get_viewport().get_texture().get_image()
 		image.save_png(dir.path_join(view["name"] + ".png"))
 		print("SHOT ", view["name"])
-		if "--frames" in OS.get_cmdline_user_args():      # (item 348) the mean frame time here over 120 frames; run with --disable-vsync
+		if "--shots-frames" in OS.get_cmdline_user_args():      # (item 348) the mean frame time here over 120 frames; run with --disable-vsync. (It was --frames, which core/main.gd also takes: tools/frames.gd then flew about at the same time)
 			var t0 := Time.get_ticks_usec()
 			var worst := 0.0
 			var last := t0

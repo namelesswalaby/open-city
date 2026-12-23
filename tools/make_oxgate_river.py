@@ -148,7 +148,7 @@ SPURS = [] if BREAK == "mirror" else [(7650.0, 95.0, -8380.0, 22.0), (7965.0, 10
 EAST_CORNER, WEST_CORNER = (-80, 80), (-84, 80)  # the bridge's two ends, as corners of the squares: the west one is raised to the east one's height, and the deck is level
 LOOK = {"name": "main_street" if BREAK == "bare" else "main_street_bridge", "within": [-8250.0, MAIN, 212.0]}    # the bridge wears Main's look: kerbs and a walk each side (mods/base/ways/ways_look.json)
 TOOL_FAULTS = ("park", "wet", "steep", "mirror", "deck", "dry", "stair", "roadsteep", "bare", "nogate", "pier", "deck6", "short", "steepb", "noshelf", "even", "notch")
-MAP_FAULTS = ("prior", "nocut", "noy", "sag", "nostair", "noroad", "nojoin", "nobench", "nolook", "nowest", "noout", "twolane", "noy6", "sag6", "pier6", "ruled", "drown", "noground", "reef")
+MAP_FAULTS = ("prior", "nocut", "noy", "sag", "nostair", "noroad", "nojoin", "nobench", "nolook", "nowest", "noout", "twolane", "noy6", "sag6", "pier6", "lampsdark", "ruled", "drown", "noground", "reef")
 WALK = 29.43                                    # the bridge's walks, as the game stands a person on them (the road's 29.20 + 0.08 + the 0.15 kerb)
 STAIR_CELL = (-81, 80)                          # the square the stair's block is on: the bank south of the bridge's east end
 STAIR_AT = (-8104.0, -2.0 if BREAK == "stair" else PARK, 7966.5)    # the stair's middle, and its foot's height (art/oxgate_gorge_stair.py)
@@ -595,6 +595,26 @@ metadata/about = "The model is the piece itself, not a child of one: core/block_
 """ % {"x": STAIR_AT[0] - cx, "z": STAIR_AT[2] - cz, "y": STAIR_AT[1]}
 
 
+# The bridge's twelve lamps at night: the model's surface "lamp", every piece of it lit, as the strip's signs are
+# (tools/make_oxgate_crossroads.py, NIGHT_LIT: the same light and power). They glow; none of them is a light in the scene.
+LAMPS_LIT = """
+[node name="NightLit" type="Node3D" parent="Bridge"]
+script = ExtResource("night_glass")
+target = NodePath("..")
+role = "lamp"
+share = 1.0
+glass = Color(0.953, 0.894, 0.698, 1)
+lamp = Color(1, 0.93, 0.8, 1)
+power = 1.6
+"""
+
+
+def model_roles(path):
+    """The names of a .glb model's materials."""
+    b = open(path, "rb").read()
+    return [v.get("name") for v in json.loads(b[20:20 + int.from_bytes(b[12:16], "little")]).get("materials", [])]
+
+
 def bridge_scene():
     """The bridge's block scene, as text: the model, stood at its own place from its square's middle."""
     cx, cz = BRIDGE_CELL[0] * CELL, BRIDGE_CELL[1] * CELL
@@ -617,11 +637,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
 [node name="Shape" type="CollisionShape3D" parent="LiftGate/Body"]
 shape = SubResource("gate_shape")
 """ % {"gx": (GATE[0] + GATE[1]) / 2 - cx, "gz": MAIN + RAIL_Z - cz, "gy": WALK}
-    return """[gd_scene load_steps=7 format=3]
+    return """[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
 [ext_resource type="Script" path="res://core/blocks/stand_at.gd" id="stand_at"]
 [ext_resource type="PackedScene" path="res://mods/base/models/oxgate_gorge_bridge.glb" id="bridge"]
+[ext_resource type="Script" path="res://core/blocks/night_glass.gd" id="night_glass"]
 
 [sub_resource type="StandardMaterial3D" id="gate_mat"]
 albedo_color = Color(0.168627, 0.188235, 0.2, 1)
@@ -648,7 +669,7 @@ height = %(by)s
 metadata/pad = false
 metadata/deck_rail = true
 metadata/about = "Main Street's bridge, all the road does not draw: girders, piers, railings, lamps and the stone landing at the stair's head (art/oxgate_gorge_bridge.py). The road's own rail and piers are off there (the look main_street_bridge), so this is what keeps a car on the deck."
-""" % {"bx": BRIDGE_AT[0] - cx, "bz": BRIDGE_AT[2] - cz, "by": BRIDGE_AT[1], "gw": GATE[1] - GATE[0]} + gate
+""" % {"bx": BRIDGE_AT[0] - cx, "bz": BRIDGE_AT[2] - cz, "by": BRIDGE_AT[1], "gw": GATE[1] - GATE[0]} + LAMPS_LIT + gate
 
 
 def west_scene():
@@ -790,6 +811,8 @@ def check():
             del next(p for p in next(v for v in got["ways"] if v["name"] == BOTTOM)["run"] if abs(p[0] + 8240.0) < 0.1)[2:]
         elif BREAK == "sag6":              # ...one 22 m low, too low for a boat...
             next(p for p in next(v for v in got["ways"] if v["name"] == BOTTOM)["run"] if abs(p[0] + 8240.0) < 0.1)[2] -= 22.0
+        elif BREAK == "lampsdark":         # the bridge's block with nothing to light its lamps (its scene is read below)
+            pass
         elif BREAK == "pier6":             # ...and the plain country look, with a pier every 22 m
             next(v for v in got["ways"] if v["name"] == BOTTOM).pop("look", None)
         elif BREAK == "ruled":             # the ruled strip put back: its corners to the shore, and none of line B's cuts
@@ -1015,6 +1038,12 @@ def check():
     off = max(abs(BRIDGE_ENDS[0] - (BRIDGE_CELL[0] - 0.5) * CELL), abs(BRIDGE_ENDS[1] - (BRIDGE_CELL[0] + 0.5) * CELL))      # (from each end of the bridge to the square's nearer edge: core/city.gd builds a square by that distance)
     # ...its railing has no opening (the lift's is gated), and where the model's square is further from the bridge than the
     # shortest view, the west end's block holds the railings as solid shapes
+    there = open(BRIDGE_SCENE, encoding="utf-8", newline="").read().replace("\r\n", "\n") if os.path.exists(BRIDGE_SCENE) else ""
+    if BREAK == "lampsdark":
+        there = there.replace(LAMPS_LIT, "")
+    roles = model_roles(os.path.join(MODELS, "oxgate_gorge_bridge.glb"))
+    ok("the bridge's lamps are lit at night", LAMPS_LIT in there and "lamp" in roles,
+       "its block %s, and the model %s the surface it lights" % ("lights them all" if LAMPS_LIT in there else "does NOT light them", "has" if "lamp" in roles else "has NOT"))
     gated = "LiftGate" in bridge_scene() and GATE[1] - GATE[0] >= 2.5
     west = os.path.exists(WEST_SCENE) and open(WEST_SCENE, encoding="utf-8", newline="").read().replace("\r\n", "\n") == west_scene() \
         and any(c["at"] == list(WEST_CELL) and c["block"] == "base:oxgate_gorge_bridge_west" for c in got["cells"])
