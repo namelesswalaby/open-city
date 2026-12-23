@@ -82912,6 +82912,25 @@ From `oxgate/town-assembly` 29ffcd566 (the older blocks' paint, group 2; source 
 
 **Backlog.** Iteration 932's two-copy half (its guest run passes here: `ahead_stamp` 17 verdicts on a guest, ST10 fails with `--stamp-fault=main`; to be landed next), then items 710 and 667.
 
+## Iteration 937 (2026-12-23 14:30): the middle level's tiles are checked on a guest: Iteration 932's two-copy half passes
+
+*Written by Claudia, on the Mac.*
+
+**What a player sees.** Nothing new; the game is not changed. A guest who joins gets the same quiet first drive after an update as the host: its middle tiles are checked a little at a time.
+
+**What changed.** Tests only, so no version step. No code: the tools already run on a guest, so the half owed is a command, now in `docs/testing_catalog.md` under the stamp line: a plain host with `--map=base:region --bake-dir=A` and, beside it, a guest `--join=127.0.0.1 --ahead --ahead-stamp --map=base:region --bake-dir=B` (a folder of its own: the tool throws tiles away). The host only has to be there; it is stopped by its process id when the guest ends. It is not a sweep entry, as the sweep cannot end a host that has no check of its own.
+
+**Verified.** Headless on Mark, one host and one guest, on main at 59d0f32e6.
+- The guest's `AHEAD: PASS (17 verdicts)`, the whole `ahead_stamp` set. ST10 alone: 8 of 8 tiles put in, the one with another stamp refused, 0 files hashed on the main thread, 72 on the other, 4.9 ms of a frame at most to work out the stamps (the host's figure was 4 to 6 ms); with the other thread's answers lost, 72 files on the main thread, 2.3 ms at most.
+- It can fail on the guest: `--stamp-fault=main` gives `AHEAD: FAIL (1 of 2): ST10 middle tiles`, 72 files on the main thread and 111.4 ms in one frame.
+- No fault was found in the game.
+
+**The checks changed.** None.
+
+**Not verified.** Windows, a window, a slow disk. Driving fast on the guest with tiles on disk and no stamp known (what 932 listed). The guest ran the tool's own teleports, not a player's drive. The idle bake's check for the hole of Iteration 927 is still read, not run, for a guest.
+
+**Backlog.** Items 710 and 667 next.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
