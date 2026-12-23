@@ -3183,6 +3183,26 @@ func _set_ui_open(open: bool) -> void:
 
 # --- automated check: run two copies and compare what they print ---
 
+## The crash test's lane: the first x, from `x0` going outward, where a car's width from `z0` to `z1` has nothing
+## standing in it but the ground (the street things the map scatters, lamps and trees, fall where they fall).
+func _crash_lane_x(x0: float, z0: float, z1: float) -> float:
+	var space := get_world_3d().direct_space_state
+	var base_y: float = ground(Vector3(x0, 0.0, (z0 + z1) * 0.5)).y
+	for dx in [0.0, 4.0, 8.0, 12.0, -4.0]:
+		var box := BoxShape3D.new()
+		box.size = Vector3(3.0, 3.0, z1 - z0 + 4.0)
+		var q := PhysicsShapeQueryParameters3D.new()
+		q.shape = box
+		q.transform = Transform3D(Basis(), Vector3(x0 + dx, base_y + 2.0, (z0 + z1) * 0.5))
+		var clear := true
+		for r in space.intersect_shape(q, 16):
+			var who: Object = r["collider"]
+			clear = clear and (who is Node and (who as Node).name == "Ground")
+		if clear:
+			return x0 + dx
+	return x0
+
+
 func _autotest() -> void:
 	if not multiplayer.is_server():
 		return
@@ -3438,8 +3458,9 @@ func _autotest() -> void:
 		combat.damage(banger, 5.0, 0, {"at": door_at})
 		combat_test["car_door_off"] = banger.lost == "door_fl" and not cfig.parts.has("door_fl") and is_equal_approx(banger.health, 300.0 - 105.0 * 0.6)
 		# A crash: a car thrown nose first at a dumpster that will not move.
-		var block: Node = _server_spawn({"id": "base:dumpster", "xform": Transform3D(Basis(), ground(Vector3(58, 0.7, 50))), "frozen": true, "transient": true})
-		var crasher: Node3D = _server_spawn({"id": "base:sedan", "xform": Transform3D(Basis(), ground(Vector3(58, 0.5, 40))), "transient": true})
+		var lane_x := _crash_lane_x(58.0, 40.0, 50.0)       # (the lane is looked for: a lamp post or a tree stands wherever the map's street things fall, and stopped the car dead short of the dumpster)
+		var block: Node = _server_spawn({"id": "base:dumpster", "xform": Transform3D(Basis(), ground(Vector3(lane_x, 0.7, 50))), "frozen": true, "transient": true})
+		var crasher: Node3D = _server_spawn({"id": "base:sedan", "xform": Transform3D(Basis(), ground(Vector3(lane_x, 0.5, 40))), "transient": true})
 		await get_tree().create_timer(0.8).timeout
 		var crashes_before := int(Hooks.counts.get("vehicle_crashed", 0))
 		crasher.linear_velocity = Vector3(0, 0, 14)
