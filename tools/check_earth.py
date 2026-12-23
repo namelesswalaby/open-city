@@ -382,10 +382,13 @@ def main():
         bad, said = [], []
         cell = float(m.get("cell_size", 100))
         grounds = []                         # each level's ground: every 2 m inside its line, by square
+        lakes = set((int(c[0]), int(c[1])) for wt in m.get("waters", []) for c in wt.get("cells", []))
         for lv in levels:
             line = lv.get("line", [])
             sq = set()
-            if len(line) >= 3:
+            box = [int(math.floor(f(p[k] for p in line) / cell + 0.5)) for k in (0, 1) for f in (min, max)] if line else [0, 0, 0, 0]
+            # (a level with no lake's square in its box has no lake over it: its ground is not walked, which over Oxgate's water took ten minutes)
+            if len(line) >= 3 and any(box[0] <= i <= box[1] and box[2] <= j <= box[3] for i, j in lakes):
                 xs, zs = [p[0] for p in line], [p[1] for p in line]
                 z = min(zs)
                 while z <= max(zs):
