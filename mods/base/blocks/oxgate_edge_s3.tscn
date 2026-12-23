@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
 [ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_house_frame.glb" id="kit_house_frame"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_house_frame_painted.glb" id="kit_house_frame_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_town_limit_sign.glb" id="kit_town_limit_sign"]
 
 [node name="oxgate_edge_s3" type="Node3D"]
@@ -28,7 +28,7 @@ color = Color(0.62, 0.59, 0.53, 1)
 
 [node name="Buildings" type="Node3D" parent="."]
 
-[node name="Frame" parent="Buildings" instance=ExtResource("kit_house_frame")]
+[node name="Frame" parent="Buildings" instance=ExtResource("kit_house_frame_painted")]
 transform = Transform3D(0.97815, 0, 0.20791, 0, 1, 0, -0.20791, 0, 0.97815, 10.0, 0, -4.0)
 metadata/pad = "frame"
 metadata/height = 5.7

@@ -82995,6 +82995,17 @@ From `oxgate/town-assembly` 29ffcd566 (the older blocks' paint, group 2; source 
 - Piece 4: the lake from x -6700 to -8700 opens this face.
 - The PC: pictures of the seam and the west end.
 
+## Windows 732 (2026-12-23 14:53): Oxgate's edges wear their painted models (version 0.1.868)
+*Written by Claude, on the PC.*
+
+**What a player sees.** On the 16 edge blocks where Oxgate thins into the country, the houses, farmhouses, barns and sheds wear their painted models, windows lit at night. Five ranch houses stay plain (edge_e3 twice, edge_s2, edge_w5, edge_w6): main's ranch-house paintings fail the fit check.
+
+From `oxgate/town-assembly` 10392a7de (the older blocks' paint, group 3; source c153f1152). `tools/make_oxgate_edge.py` takes the `dress()` call; the maker made its 26 squares again and `tools/oxgate_painted.py` named only the 16 edge blocks. All 16 come out byte-identical to the source. No road changes. The nearest edge squares to the water are edge_w3 and edge_w5, 178 m west of the ring's planned west leg, on its far side.
+
+**Verified.** OXGATE_EDGE PASS (26 squares); OXGATE_PAINTED and PAINTED WINDOWS PASS (338 models). Drawn near by in these 16 blocks: 30,428 triangles in 208 surfaces, from 117,592 in 690 (`oxgate_painted.py`). `plan_oxgate_town` PASS; `check_section oxgate --quick` PASS (4 owed); `check_ways` 1 failing line, main's own; `check_earth` 5 failing lines, all main's own (the three older ones and the two that came with the open water, Iteration 935: `oxgate_water_flat` and `oxgate_water_roll` beside `row_6_1`). On main at 243034f76 with this piece (before Iteration 940 opened the open water west to x -6700; the load check on the newest main is owed): import 0 errors; `LOAD fixed=311 roaming=77` (walkers 61, cars 16), no ERROR, exit 0. The same load check on main at 243034f76 alone (Windows 731 with the water in): `LOAD fixed=311 roaming=77`, exit 0.
+
+**Not verified.** A walk or drive along the edge, a guest, frame time, pictures, a second reader.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
