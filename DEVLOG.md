@@ -84514,11 +84514,11 @@ Next: a guest is arrested in a car.
 
 **Backlog.** Oxgate's edges have the same gap in `make_oxgate_edge.py`: their ranch houses, the drive-in, the implement dealer and a garage are plain models with glass and no `NightGlass`. Not mended here.
 
-## Iteration 991 (2026-12-23 17:21): Oxgate's open water, piece 4: the x -6700 face is opened, and the water runs on west to x -8700
+## Iteration 992 (2026-12-23 17:21): Oxgate's open water, piece 4: the x -6700 face is opened, and the water runs on west to x -8700
 
 *Written by Claudia, on the Mac.*
 
-**Version.** 0.1.896
+**Version.** 0.1.897
 
 **What a player sees.** Piece 3 left a plain closing face at x -6700; piece 4 opens it. The south water runs on as one water from the launch to x -8700, along the plan's shore ((-6700, 10060), (-7300, 10090), (-7950, 10055), (-8700, 10060)) and off the map's south edge at z 10450, and closes at x -8700 with the same slope. A boat from the launch runs the whole way. Ground and water only: no dock, ramp, bridge or prop. The plan's override after SHORE (`SHORE[4:7]`) applies only to the made fault `shore`, not to main.
 
@@ -84531,7 +84531,7 @@ Next: a guest is arrested in a car.
 - The bench goes on west with the same numbers (corners 17 m up to 100 m out, rising 0.05 a metre): the land beside piece 4's shore is 26 to 28 m, which would stand a 66 m face at 34 degrees. 92 corners west of x -6750, up to 10.2 m lower than they were; 46 more at the bed; the nearest road (row_6_1) is 200 m from any lowered corner.
 - **The bench leaves every Oxgate square's four corners alone** (`town_corners()`: the cells of the Oxgate generators). Without that rule the bench took 5 to 10 m off the Flats' furnace, potash and soda squares, which stand 105 m from the water: found by the town check's new "moved" half, and `benchtown` makes the check FAIL. The cost: beside those squares the land falls from 27 m to 17 m over 100 m, 5 degrees. No square is wet; the nearest, the furnace, is 105 m from the line.
 
-**Verified** (final tree, main at Iteration 990 merged).
+**Verified** (final tree, main at Iteration 991 merged).
 - `OXGATE_WATER: PASS`; each of the 17 made faults fails: benchtown, seam3reef, reef, wall, wet, nocut, noflat, noroll, seamreef, seam2reef, ridge, nobench, dry, ruled, mirror, step, steep.
 - Game check, host (`--oxwater --map=base:region`), run on the tree before the last merge of main (the arm's first 161 m): `OXGATE_WATER_GAME: PASS`, every verdict ok. The ground half rerun on the final tree: PASS, W4m 6154 wet places, 0 painted as land, 0 dry ones as water. W4m (full run): 6136 wet, 0 and 0, 7 left out as edge. W1: -4.00 m across all three seams (x -3400, -4900, -6700); west end x -8700 land 15.9 m at its edge, -4.00 m 68 m in; 0 of 46023 places past the face over the bed. W2: no square or way wet; the nearest square 105 m from the line. W9: steepest 26.7 degrees (piece 1's draw), piece 3's 26.6, piece 4's 26.1 at (-6806, 10064), 0 over 27.5. W5: the boat west to x -8645 (55 m of the end) and back, 0 grounded steps, least under the keel 1.10 m at the ramp and 2.31 m near the west end. W6: 21 of 21 swimmers out. W7 up piece 4's bank ok; W8 car ok.
 - The seam fault in the game (`--oxwater-break=reef --oxwater-seam3`): W1 FAIL.
