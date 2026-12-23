@@ -441,7 +441,7 @@ static func hash_pump() -> void:
 	_hash_queue = []
 	if not paths.is_empty():
 		_hash_job = {"task": 0, "mutex": Mutex.new(), "paths": paths, "known": _md5.duplicate(), "out": {}, "named": {}, "ms": 0.0, "stop": false, "fault": fault_hash}
-		_hash_job["task"] = WorkerThreadPool.add_task(_hash_files.bind(_hash_job), false, "stamp files")
+		_hash_job["task"] = WorkerThreadPool.add_task(_hash_files.bind(_hash_job), true, "stamp files")   # (high priority: the low ones share a third of the pool, one thread on a small machine, and the heights a square built at once waits for are among them)
 
 
 ## On the other thread: the files hashed one after another, each given back as it is done; a block's
@@ -468,6 +468,11 @@ static func _hash_files(job: Dictionary) -> void:
 		if p.get_extension() == "tscn":
 			models = _models_named(p)
 			for model: String in models:
+				m.lock()
+				stop = job["stop"]
+				m.unlock()
+				if stop:
+					return            # (a scene names up to 16 models: not all of them first)
 				for f: String in [model, model + ".import"]:
 					if not job["known"].has(f):
 						got[f] = FileAccess.get_md5(f) if FileAccess.file_exists(f) else "-"

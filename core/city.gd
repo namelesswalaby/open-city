@@ -224,6 +224,7 @@ var fault_idle_tally := OS.get_cmdline_user_args().has("--keptback-break=idle") 
 var bake := true                # the kept city (core/baked.gd; on by default since step 2): a square's street kept in a file under user://baked/ and read from it the next time, if its stamp is still the one this machine works out (F7); --bake=off reads and writes nothing
 var bake_ahead: Node = null      # the bake on the title screen and when idle (core/bake_ahead.gd; null with --bake=off)
 var square_file_log = null       # an Array while a tool measures (tools/ahead.gd --ahead-file): each square's file, [square, reading ms, stamp ms] (item 537)
+var stamp_near_waits := false   # a tool's made fault (tools/ahead.gd --stamp-hole): a square missing beside a player waits for its stamp's files too
 var _stamp_behind := false      # a square gave up waiting for its stamp's files: none waits until all that was asked for is back (item 537)
 var _stamp_out: Dictionary = {}  # squares begun and waiting for the files their stamps need: k -> true (item 537; _stamp_waiting)
 var written: Dictionary = {}     # square -> the stamp of the file _write_square wrote for it this run (core/bake_ahead.gd takes its own out)
@@ -1965,11 +1966,13 @@ func _work_one(left: int = 0) -> bool:
 	for i in mini(_missing, _to_build.size()):
 		var k: Vector2i = _to_build[i]
 		if cell_at(k)["root"] == null:
-			if _stamp_waiting(k) or _heights_waiting(k) or _models_waiting(k) or _ground_waiting(k):
-				continue                     # its heights (or its stamp's files, or its models, or its ground's points) are being worked out on another thread: back next frame
+			if (stamp_near_waits and _stamp_waiting(k)) or _heights_waiting(k) or _models_waiting(k) or _ground_waiting(k):
+				continue                     # its heights (or its models, or its ground's points) are being worked out on another thread: back next frame
+			if not stamp_near_waits:
+				_stamp_out.erase(k)          # (item 537: not for its stamp's files: a player put here is held for its ground two seconds at most, player.gd)
 			if not _fits(k, left):
 				return false
-			if _build_step(k):
+			if _build_step(k, not stamp_near_waits):
 				_work_loads += 1
 			return true
 	for k: Vector2i in _to_wake:
@@ -2118,13 +2121,14 @@ func _distance_to_cell(k: Vector2i, anchors: Array) -> float:
 ## Build the parts of a block that never move, all at once. Runs on every machine.
 ## (Used when someone arrives suddenly; otherwise _work() does it a piece at a time.)
 func _load(k: Vector2i) -> void:
-	while not _build_step(k):
+	while not _build_step(k, true):
 		pass
 
 
 ## The next piece of building a block. True once the block is finished. Until then the
 ## half-built block is kept out of sight in cell["building"], and cell["root"] stays null.
-func _build_step(k: Vector2i) -> bool:
+## `at_once`: it is wanted now, so it does not wait for its stamp's files (item 537).
+func _build_step(k: Vector2i, at_once: bool = false) -> bool:
 	var cell: Dictionary = cell_at(k)
 	if not cell.has("building") and _take_kept(k):
 		return true                  # (item 381: kept since it was taken down, put back as it was)
@@ -2143,7 +2147,7 @@ func _build_step(k: Vector2i) -> bool:
 	var piece: String = BUILD_PIECES[int(b["stage"])]
 	var more := false                # a piece that is not finished yet (the street, item 39): the same stage next time
 	match piece:
-		"heights" when bake and not b.has("stamp_files") and _stamp_ask(k, b):
+		"heights" when bake and not at_once and not b.has("stamp_files") and _stamp_ask(k, b):
 			more = true              # (item 537: the files its stamp needs are being hashed on another thread: back when they are here)
 		"heights":
 			_stamp_out.erase(k)
@@ -2493,11 +2497,16 @@ func _square_file(k: Vector2i, b: Dictionary) -> void:
 ## (Only a square that will want a stamp: one with a kept file, or one that will be kept, _keep_street.)
 func _stamp_ask(k: Vector2i, b: Dictionary) -> bool:
 	b["stamp_files"] = []
+	if _stamp_behind:
+		return false                 # (the other thread is behind: nothing more is asked of it, or it would hash what this square is about to)
 	if not cells.has(k) and way_strips(k).is_empty() and not FileAccess.file_exists(Baked.path_of(self, k)):
 		return false
 	var a := Time.get_ticks_usec()
 	b["stamp_files"] = Baked.stamp_ask(self, k)
-	stats["stamp_ask_most"] = maxf(float(stats.get("stamp_ask_most", 0.0)), (Time.get_ticks_usec() - a) / 1000.0)
+	var ms := (Time.get_ticks_usec() - a) / 1000.0
+	if ms > float(stats.get("stamp_ask_most", 0.0)):
+		stats["stamp_ask_most"] = ms
+		stats["stamp_ask_most_at"] = "%s %s" % [k, cell_at(k).get("block_id", "")]
 	if (b["stamp_files"] as Array).is_empty():
 		return false
 	b["stamp_since"] = Time.get_ticks_msec()
@@ -2507,8 +2516,8 @@ func _stamp_ask(k: Vector2i, b: Dictionary) -> bool:
 
 
 ## Is square k waiting for its stamp's files, or not begun while STREAM.heights_jobs squares wait for
-## theirs? A square built at once (_load) does not wait: it hashes what is missing itself; so does one
-## that has waited STREAM.stamp_wait_secs, and after it every square until the other thread has caught
+## theirs? A square built at once (_load), or missing right beside a player (_work_one), does not wait:
+## it hashes what is missing itself; so does one that has waited STREAM.stamp_wait_secs, and after it every square until the other thread has caught
 ## up (else a slow disk let through four squares in five seconds, and the city ran out ahead).
 func _stamp_waiting(k: Vector2i) -> bool:
 	if _stamp_behind:
@@ -2517,14 +2526,14 @@ func _stamp_waiting(k: Vector2i) -> bool:
 		_stamp_behind = false
 	var cell: Dictionary = cell_at(k)
 	if not cell.has("building"):
-		return _stamp_out.size() >= int(stream["heights_jobs"])
+		return _stamp_out.size() >= int(stream["heights_jobs"]) and not _kept.has(k)   # (one kept in memory is only put back)
 	if not _stamp_out.has(k):
 		return false
 	var b: Dictionary = cell["building"]
 	if Baked.hash_ready(b["stamp_files"]):
 		return false
 	if Time.get_ticks_msec() - int(b["stamp_since"]) > float(stream["stamp_wait_secs"]) * 1000.0:
-		_stamp_behind = true
+		_stamp_behind = bake_ahead == null or bake_ahead.mine != k      # (the idle bake's square is far off: nobody is behind for it)
 		stats["stamp_late"] = int(stats.get("stamp_late", 0)) + 1
 		return false
 	return true
@@ -3736,9 +3745,9 @@ func _heights_reap(k: Vector2i, wait: bool) -> void:
 ## No job is left running when the city goes (a script function still running on another
 ## thread as the program quits aborted it on the way out once: see _wake_step).
 func _exit_tree() -> void:
+	Baked.hash_finish()              # (first: told to stop, so that nothing below waits behind it for a thread)
 	if not middle.is_empty():
 		Middle.finish(middle)
-	Baked.hash_finish()
 	for k: Vector2i in _heights_jobs:
 		WorkerThreadPool.wait_for_task_completion(int(_heights_jobs[k]["task"]))
 	_heights_jobs.clear()
