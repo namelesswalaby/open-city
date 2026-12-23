@@ -84473,6 +84473,36 @@ Next: a guest is arrested in a car.
 
 **Backlog.** Iteration 971's mend (the town guest check's travel).
 
+## Windows 745 (2026-12-23 16:56): Oxgate's mall, the hospital's emergency department and Motors on Main light their windows at night (version 0.1.891)
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.896
+
+**What a player sees.** At night the mall's shop fronts, the emergency department's glass and the showroom of Oxgate Motors on Main have panes lit from inside, as the painted buildings round them do. Before this all three were black every night. The mall is at about (x -6150, z 8250).
+
+**What was wrong.** Mark's guest check, on the host and the guest alike, found the mall with 0 lit windows at night. The cause is in `tools/make_oxgate_hospital.py`. Its painted buildings light by their window lists in `mods/base/painted.json`. Three models have no painting, so no list: `oxgate_mall`, `oxgate_emergency` and `kit_large_showroom`. The maker never gave them the `NightGlass` (`core/blocks/night_glass.gd`) that lights a plain model's glass. This is older than the paint: the mall's block has been dark since it was built (Windows 377). Painting the blocks around it (Windows 731) left it as it was.
+
+**What changed.**
+- `make_oxgate_hospital.py` writes a `NightGlass` (role glass, the helper's default share of 0.45, panes picked by where they stand) inside every building whose model has a "glass" part. For a painted model, `oxgate_painted.dress` drops it, as it does elsewhere, so only the three blocks change: `oxgate_mall_b2`, `oxgate_hospital_c1`, `oxgate_dealer_a1`, 7 lines each.
+- A new verdict in its check names every building that has glass but no lit window, neither a painted list nor a `NightGlass` on a part it has. The other 32 scenes come out byte-identical. `painted.json` and `region.json` are unchanged.
+
+**Verified.**
+- Python, on today's main:
+  - With the `NightGlass` lines taken out of the maker, the new verdict names the three and `OXGATE_HOSPITAL: FAIL`, exit 1. The three blocks it writes are main's, byte for byte.
+  - With them in: `OXGATE_HOSPITAL: PASS`, every building where it was written in 35 scenes.
+- In the game, on main at 0442956b5 (with the gorge), headless, with a new walk of the painted older blocks (`tools/oxgate_painted_walk.gd`, P4, not yet committed):
+  - Before: `oxgate_mall_b2` 0 windows lit, `oxgate_hospital_c1`'s Emergency 0, `oxgate_dealer_a1`'s Showroom 0.
+  - With these three blocks in: 29, 5 and 8.
+  - The load check on that main: `LOAD fixed=311 roaming=77`, exit 0.
+
+**Not verified.**
+- A picture at night (the PC's look check).
+- The share, 0.45: the helper's default, not chosen for a mall, a hospital or a showroom.
+- A guest.
+- A second reader.
+
+**Backlog.** Oxgate's edges have the same gap in `make_oxgate_edge.py`: their ranch houses, the drive-in, the implement dealer and a garage are plain models with glass and no `NightGlass`. Not mended here.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
