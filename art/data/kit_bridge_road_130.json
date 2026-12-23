@@ -1,0 +1,61 @@
+{
+  "model": "kit_bridge_road_130",
+  "file": "mods/base/models/kit_bridge_road_130.glb",
+  "bytes": 191428,
+  "blender": "5.3.0",
+  "built": "2026-12-23",
+  "build_seconds": 0.18,
+  "triangles": 3404,
+  "size_m": [
+    130.0,
+    13.02,
+    29.71
+  ],
+  "roles": [
+    "concrete",
+    "concrete_dark",
+    "concrete_wet",
+    "lamp",
+    "sign_panel",
+    "steel_sage",
+    "steel_trim"
+  ],
+  "notes": "130 m 1915 county catalogue humped Parker steel through-truss road bridge (35, 60 and 35 m) over Oxgate's smaller river arm where banks are low, less the country road's 7.60 m deck and 0.60 m slab (ROAD_HALF = 3.80 m). Wide, light humped 8-panel truss (inner faces >= 4.20 m, overhead >= 5.0 m), four 17.5 m steel beam approach spans, two +/-30 m concrete piers (feet -21.2 m, cutwaters), two +/-47.5 m concrete bents, +/-65 m abutments, 1.12 m steel railings on 0.36 m edge beams, two midspan river lamps, and two blank 0.9 x 0.6 m portal plates.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_bridge_road_130",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2860,
+      "roles": [
+        "concrete_dark",
+        "steel_trim",
+        "steel_sage",
+        "sign_panel",
+        "lamp",
+        "concrete_wet",
+        "concrete"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 544,
+      "roles": [
+        "concrete"
+      ]
+    }
+  ]
+}

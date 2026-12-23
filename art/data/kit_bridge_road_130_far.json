@@ -1,0 +1,41 @@
+{
+  "model": "kit_bridge_road_130_far",
+  "file": "mods/base/models/kit_bridge_road_130_far.glb",
+  "bytes": 20744,
+  "blender": "5.3.0",
+  "built": "2026-12-23",
+  "build_seconds": 0.01,
+  "triangles": 336,
+  "size_m": [
+    130.0,
+    9.92,
+    29.52
+  ],
+  "roles": [
+    "concrete",
+    "concrete_dark",
+    "concrete_wet",
+    "steel_sage",
+    "steel_trim"
+  ],
+  "notes": "Far LOD of kit_bridge_road_130: same origin and wide humped Parker truss silhouette, no solid, no lamps.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_bridge_road_130_far",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 336,
+      "roles": [
+        "concrete",
+        "steel_sage",
+        "concrete_dark"
+      ]
+    }
+  ]
+}
