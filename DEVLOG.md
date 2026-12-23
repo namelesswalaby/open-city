@@ -83439,6 +83439,21 @@ The address and port boxes let the d-pad out already, also while being typed in.
 
 **Not verified.** One model's glass is read, the check's sample. Nothing was looked at on a screen.
 
+## Windows 738 (2026-12-23 15:55): Oxgate's porch houses run on south to row 86: 6 more squares of older homes
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.879
+
+**What a player sees.** South of downtown, the porch houses now run on to row 86: 6 new squares (-72..-70, 85..86) of older two-storey houses with porches, garages off the alleys and back yards, and the porch row at 84 and the big blocks 70..72 x 81..83 pick up the painted yards and bike racks. Row 87, (-72..-70, 87), is left empty: the south side's Viaduct Street squares claim it too, and the manager's default gives it to the south side for now (E).
+
+From `oxgate/town-assembly` 741a1176c (the porch houses of `ready/oxgate-quad-porch` 473a7a733, a50e8ec14's own work): the `PORCH_SOUTH` table and its `mouth` and `garage` faults in `tools/make_oxgate_downtown.py`, and their lines in `make_painted_json.py`, `oxgate_downtown.gd`, `oxgate_painted.py`, `sweep.json` and the testing catalogue. Every block it touches comes out byte-identical to the source; `region.json` was remade by `make_region.py`. No road is added. The painted back-yard pools with the solid rim (origin/sherry/painted-pool-rim) do not come with it: they need the plain pool's rim (df5174320) on main first, and Sherry's ground helper lands them together.
+
+**Verified.** OXGATE_DOWNTOWN PASS (30 squares); its faults `mouth`, `garage` and `mail` FAIL. OXGATE_CAMPUS, QUAD, EDGE and COUNTY PASS. `plan_oxgate_town` PASS; `check_section oxgate --quick` and `country_south_west --quick` PASS (4 owed each); `check_ways` 1 and `check_earth` 3 failing lines, main's own. From a worktree on the I: drive (an NVMe SSD): on main at 20a1128cb with this piece, a full import with 0 errors in 324 s (the last full import on the G: drive took 9 minutes) and `LOAD fixed=311 roaming=77`, exit 0, in 37 s (31 s on G: for the quad's landing); then again on main at 376b658c5 (with the highway's places, Iteration 954) with this piece: OXGATE_HIGHWAY PASS (13 places in 38 squares), import 0 errors in 16 s, `LOAD fixed=311 roaming=77` (walkers 61, cars 16), no ERROR, exit 0, in 37 s. Re-running `make_oxgate_edge.py` on that main also gives `oxgate_edge_s4` the painted farm stand the highway brought; that block is not this landing's and is left as main has it. The porch squares are 977 m from the nearest planned water.
+
+**Not verified.** The downtown walk over the porch squares (`tools/oxgate_downtown.tscn`), a guest, frame time, pictures, a second reader.
+
+**Backlog.** On card T01 the front list is now done on the PC side; the college with its plan checks, the east side, the highway's places and the plan's moved sites are Sherry's from the back. Row 87's owner, porch or south side, is still open (E: south side).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
