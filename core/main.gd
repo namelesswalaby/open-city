@@ -464,7 +464,7 @@ func _ready() -> void:
 			Net.no_capture = true      # (as for the tools in the line below)
 		elif arg == "--modweapon" or arg == "--modpeople" or arg == "--wounds" or arg == "--gorebar" or arg == "--goreplaces" or arg == "--goreswitch" or arg == "--oldparts" or arg == "--limbmatch" or arg == "--card" or arg == "--medical" or arg == "--kept" or arg == "--nightjoin" or arg == "--dusk" or arg == "--nightlook" or arg == "--carnight" or arg == "--nightshots" or arg == "--blood" or arg == "--regen" or arg == "--walkto" or arg == "--walkto-break" or arg == "--sights" or arg == "--howto" or arg == "--fit" or arg == "--lore" or arg == "--boarding" or arg == "--boat" or arg == "--boatdam" or arg == "--boathead" or arg == "--waterbar" or arg == "--dry" or arg == "--woundlook" or arg == "--fxlook" or arg == "--mill" or arg == "--millplace" or arg == "--villageground" or arg == "--motel" or arg == "--cardealer" or arg == "--mall" or arg == "--megacorp" or arg == "--bankwalk" or arg == "--arterial" or arg == "--stanehollowpub" or arg == "--stanehollowworks" or arg == "--stanehollowshops" or arg == "--quarrygate" or arg == "--quarrycrusher" or arg == "--quarryyard" or arg == "--quarrybench" or arg == "--quarrycrane" or arg == "--quarryslip" or arg == "--quarryleap" or arg == "--oldpit" or arg == "--stonerow" or arg == "--oxgate" or arg == "--omnimart" or arg == "--stonefarm" or arg == "--stanehollowdusk":
 			Net.no_capture = true      # (as for the tools in the line below)
-		elif arg in ["--west-cut", "--west-cut-check", "--north-check"]:
+		elif arg in ["--west-cut", "--west-cut-check", "--north-check", "--occluders"]:
 			Net.no_capture = true
 		elif arg == "--oxwater" or arg == "--oxwaterguest" or arg == "--townguest" or arg == "--oxarm" or arg == "--gorgeguest":
 			Net.no_capture = true
@@ -1272,6 +1272,10 @@ func _ready() -> void:
 			var zones_tool: Node = load("res://tools/zones.gd").new()
 			add_child(zones_tool)
 			zones_tool.run(self)
+		elif arg == "--occluders":       # check, host or guest: the boxes that hide what stands behind a tall building hide nothing in plain view (tools/occluders.gd; card H02), then quit
+			var occluders_tool: Node = load("res://tools/occluders.gd").new()
+			add_child(occluders_tool)
+			occluders_tool.run(self)
 		elif arg == "--roadlife":        # development tool and check: drivers seen a km on the motorway, a country road, in town and from a helicopter at 13, 18 and 02 (tools/road_life.gd; item 246), then quit
 			Net.no_capture = true
 			var road_life_tool: Node = load("res://tools/road_life.gd").new()

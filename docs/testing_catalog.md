@@ -393,6 +393,7 @@ The game's checks, each started by a switch (`godot --headless --path . -- --hos
 - `--modpeople` (`modpeople`; `tools/mod_people.gd`): The example people mod's walkers in the street and in a fight.
 - `--modweapon` (`modweapon`; `tools/mod_weapon.gd`): The example weapon mod loads and both fire it.
 - `--mood` (`mood`, `mood_guest`; `tools/mood.gd`): Mood and bad days (item 318; =guest).
+- `--occluders` (`occluders`, `occluders_guest`; `tools/occluders.gd`): The boxes that hide what stands behind a tall building (core/occluders.gd) are inside its drawn walls, hide nothing in plain view, and come and go with their square, for a host and for a guest (card H02). In a window, `--occluders-measure` prints draw calls and frame time without culling, with it, and with the boxes; `--occluders-shots` keeps the pictures.
 - `--offers` (`offers`; `tools/offers.gd`): One offer at a time, objects job 5 (core/offers.gd).
 - `--omnimart` (`omnimart`; `tools/omni_mart.gd`): The first Omni Mart filling station, its pieces, its facing on the Quarry Road, its shop walked into (the PC's item 376).
 - `--oxgatefolk` (`oxgate_folk`; `tools/oxgate_folk.gd`): Oxgate's census, its people dressed, named and minded by its district's settlers (item 279).
