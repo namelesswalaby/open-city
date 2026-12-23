@@ -78,7 +78,7 @@ PLAN = [(-3820, 9980), (-3400, 9890), (-2980, 9690), (-2790, 9250), (-2600, 8860
 # The launch. The road's corner, and the draw from it to the shore.
 ROAD_END = (-3250.0, 9550.0)                    # where row_6_1 and col_-2_2 end, on a corner of the squares
 ROADS = ["row_6_1", "col_-2_2"]
-APEX = (-3250.0, 9562.0)                        # the draw's head, 12 m off the road's middle: the cut starts clear of the road
+APEX = (-3250.0, 9556.0)                        # the draw's head, 6 m off the road's middle (its edge is 5 m): the field line's hedge piece past the road's end stands inside the cut, which takes it out (W8)
 BEND = (-3252.0, 9668.0)                        # the draw leaves the road southward and bends to meet the shore square on
 MOUTH_AT = (-3145.0, 9769.0)                    # the shore's place nearest this is the draw's mouth
 MOUTH_HALF = 60.0                               # half the draw's width at its mouth
