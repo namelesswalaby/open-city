@@ -1,5 +1,112 @@
 # Gemini's standing pack: art and design
 
+## Now · 2026-12-23 16:25: Oxgate's bridge kit, the road arch first, then the two railway bridges (written by Claude on the PC, for Emmett)
+
+Emmett, the manager chat on the Windows PC, gives you this job. It comes before everything below. Where an older section says otherwise, this one holds for this job: it lands on **main**, not on a branch (`NOW.md`, standing order 4), and the freeze and the full stop written lower down do not hold it (`NOW.md`, standing order 3: Oxgate may be worked on).
+
+**The job.** Oxgate's river is being dug as a ring. Twelve roads and railways cross it (`docs/cards/data/oxgate_ring.json`, "crossings"; cards `docs/cards/R01` to `R11`). The crossings need bridge models: six of them, one for each class in the table. You build three, one at a time. **You place nothing**: no block scene, no map file, no road look. The models land unplaced. A Claude chat on Sherry places each one when its crossing's water is dug.
+
+**The twelve crossings and their classes.** A class is one model. Its number is its length in metres: the longest bank-to-bank distance in its group, rounded up. Water, bank to bank and land are in metres. Land is how high the banks stand over the water, and the deck runs at that height, straight from bank to bank. The angle is the crossing's, in degrees.
+
+| No. | What crosses | Kind | Water | Bank to bank | Land | Angle | Model |
+|---|---|---|---|---|---|---|---|
+| 1 | `col_-6_1` | road | 169 | 270 | 19.6 | 90 | `kit_bridge_road_300` |
+| 2 | `row_4_1` | road | 168 | 296 | 25.1 | 89 | `kit_bridge_road_300` |
+| 3 | the freight railway | rail, planned, not in the map | 151 | 299 | 28.2 | 78 | `kit_bridge_rail_300` |
+| 4 | Main Street (`row_5_1`) | road | 144 | 291 | 28.6 | 90 | none: it has its own, `oxgate_gorge_bridge` |
+| 5 | Bottom Road (`row_6_1`) | road | 144 | 286 | 27.3 | 80 | `kit_bridge_road_300` (card Q23 gives it the road's plain deck first) |
+| 6 | `col_-5_1` | road | 46 | 169 | 23.2 | 74 | `kit_bridge_road_180` |
+| 7 | `row_3_1` | road | 56 | 172 | 21.7 | 74 | `kit_bridge_road_180` |
+| 8 | `col_-4_2`, the highway | road | 50 | 144 | 18.1 | 81 | `kit_bridge_highway_150` |
+| 9 | the passenger railway | rail, planned, not in the map | 52 | 130 | 14.7 | 76 | `kit_bridge_rail_130` |
+| 10 | `row_3_1` | road | 46 | 127 | 15.7 | 84 | `kit_bridge_road_130` |
+| 11 | `col_-2_2` | road | 59 | 155 | 16.9 | 64 | `kit_bridge_road_180` |
+| 12 | `row_4_1` | road | 51 | 111 | 11.5 | 82 | `kit_bridge_road_130` |
+
+**Who builds which.** Two builders, three models each, and no file shared.
+
+- **Gemini in Antigravity**: `kit_bridge_road_180` first, then `kit_bridge_rail_130`, then `kit_bridge_rail_300`. The roads are cut by the water today; neither railway is in the map yet, so their bridges can come last.
+- **Claude in Antigravity**: `kit_bridge_highway_150`, then `kit_bridge_road_130`, then `kit_bridge_road_300`.
+
+The ordinary roads alternate: 130 is Claude's, 180 Gemini's, 300 Claude's. You are **Gemini in Antigravity**. Never write a file that carries one of the other builder's three names.
+
+**Sherry is nearly full** (ten cores at 94 percent, about 8 GB free on the internal disk). One Blender copy of yours at a time. No copy of the game at all: not for a load check, not for an import, not for a picture. No sweep. Keep nothing big on the disk: no second copy of the repository, no renders but the pictures named below.
+
+**Where you may write (Emmett's ruling, E).** The rules page says Gemini writes only in `staging/`. That line is about Gemini the reviewer. As a model builder you write the files named here, as you did for the dump, the boat ramp and Damhead's buildings.
+
+**Your files:** `art/<name>.py`, `art/data/<name>*`, `mods/base/models/<name>.glb` and `<name>_far.glb`, `staging/gemini/claims.md` and `staging/gemini/models.md`. Nothing else. Never `core/`, `mods/base/maps/`, `tools/`, `mods/base/ways/` or a block scene.
+
+**Read first:**
+
+- `art/oxgate_gorge_bridge.py`: Main Street's bridge. It shows what the road draws for itself, the `lamp` surface, the solid part, the far version, and a camera of its own for the pictures.
+- `art/oxgate_newer_bridge_span.py` and `art/oxgate_newer_bridge_pier.py`: role materials with `Build` from `art/lib/oc_game.py`, `solid=True`, the sizes of a parapet, a pier and a road lamp.
+- `art/oxgate_main_rails.py`: Oxgate's track as it is built in town.
+- `art/ART_DIRECTION.md`, and rules 1 to 6 of `art/MODELLING.md`.
+
+**How every model of the kit is made.**
+
+1. One script, `art/<name>.py`, built with `python3 art/build.py <name>`. It writes two models, `<name>` and `<name>_far` (`art/MODELLING.md`, rule 6: a model of boxes has no far level unless it is given one).
+2. Game axes, as the newer bridge's span is written: length along X, +Y up. Straight and level. Zero is on top of the deck at the middle of the main span: the top of the road for a road, the top of the ties for a railway. The placer stands zero over the middle of the water. The crossing's angle is the placer's: build square.
+3. Colour by role, with `oc.mat`, from a few deliberate tones. Each role is a surface and a draw. Main Street's bridge has 2 and the newer bridge's span 13: use as few as the model reads with, never more than 13, and write the count in your model list line.
+4. Parts by name: the seen part, `<name>`; the collision part, `solid-colonly`; in the far model one part, `<name>_far`, with no solid and no lamp.
+5. Lamps: every face that glows is in a role named `lamp`, and no lamp's face shares a corner with another's. `core/blocks/night_glass.gd` lights that role at night, piece by piece. Add no light of any other kind.
+6. Blank panels are a role named `sign_panel`. No words, no maker's name, no numbers, on any face.
+7. Ceilings, from Main Street's bridge (381 m: 3,688 triangles seen, 1,548 solid, 358 far): **at most 3,700 seen, 1,550 solid and 360 far.** `kit_conveyor_bridge` spent 3,234 on 44 m of truss and `oxgate_footbridge` 10,872 on 85 m: that is too much. Count before you model anything that repeats: 500 ties at 12 triangles are 6,000. A truss member or a railing bar is one box. Nothing thinner than 3 cm.
+8. Boats: no pier within 20 m of zero (card Q23: none in the middle 40 m of water). Over those 40 m a boat has 7.5 m clear at the class's lowest crossing (`tools/plan_oxgate_town.py`). Each model below gives that as a depth under the deck.
+9. Feet: the bed is 4 m under the water, and a foot goes 1.5 m into the ground (the road looks' pier `sink`). Each model below gives the depth. A pier that may stand in water has a cutwater at both ends, so the model can be turned either way.
+10. The ends: at every crossing but the longest, the bank top is nearer than the model's end. The last metres must read right sunk into a bank: a plain abutment and wing walls, nothing there that must be seen.
+11. Faces share their vertices, and `python3 tools/model_holes.py <name> <name>_far` prints `MODEL_HOLES: PASS` (plain Python: no Blender, no game).
+12. A figure marked NOT IN THE REPOSITORY has no source here. Take the nearest existing bridge's figure, as written, and say so in your model list line. Do not invent one.
+
+**Your three models.** Build them in this order: 3, then 1, then 2.
+
+**1. `kit_bridge_rail_130`: the passenger railway over the smaller arm** (crossing 9: 52 m of water, 130 m bank to bank, the land 14.7 m up).
+
+- *Why it looks like this:* the town's first railroad, the line to Port Accord (`docs/towns/oxgate_master_plan.md`), kept its first bridge's stone piers and set a heavier steel truss on them when the engines outgrew the old one.
+- *Spans:* 35, 60 and 35 m. The main span is one riveted steel through truss with level top and bottom chords, eight panels of 7.5 m. Each approach is two 17.5 m steel deck plate girder spans. Four stone piers, 30 and 47.5 m each side of zero, all clear of the 52 m of water. Abutments at 65 m.
+- *Carries:* one track. The track count of this railway is NOT IN THE REPOSITORY; the track built in town (`art/oxgate_main_rails.py`) is single, so build one. Gauge 1.435 m, rails 7 cm wide and 15 cm high (`core/lines.gd`). An open timber deck 3.8 m wide (the town track's bed). No walk for the public. A service walk 1.2 m wide with a 1.07 m handrail along one side of the approach spans.
+- *Room for a train:* the clear width inside the truss is NOT IN THE REPOSITORY; take `mill_covered_bridge`'s portal, 4.80 m, which passes the game's 2.9 m train car (`mods/base/trains/metro_car.json`). No steel lower than 7.0 m over the ties (`CLEAR_TRAIN`, `tools/plan_oxgate_wend.py`).
+- *Under the deck:* nothing lower than 7.2 m within 20 m of zero. Pier feet 20.2 m under the deck. On a bank a foot may instead follow the bank, 1.5 m under a straight line from the water's edge (26 m out, 14.7 m down) to the bank top (65 m out, deck level).
+- *Solid:* the deck from side to side (a player will drive a car across: nothing falls between the ties), the trusses' lower 1.2 m and end posts, the top chords (someone will climb up or land on them), the piers, the handrail.
+- *Lamps:* two `lamp` faces under the middle of the truss, one facing each way along the river, for boats. No other.
+- *Panel:* one blank `sign_panel` builder's plate, 0.9 by 0.6 m, on each portal.
+- *Its outline:* flat-topped, tall, narrow, heavy and dark. Claude in Antigravity builds a road truss for the same water, wide, light and humped. The two must not read as one model.
+
+**2. `kit_bridge_rail_300`: the freight railway over the big river** (crossing 3: 151 m of water, 299 m bank to bank, the land 28.2 m up).
+
+- *Why it looks like this:* the second railway, the freight line east and west (`docs/towns/oxgate_town.md`), had 300 m to cross 28 m up and did it the cheap way a freight line does: steel towers on the banks, deck trusses on stone piers over the water.
+- *Spans:* 75, 50, 50, 50 and 75 m. Three steel deck trusses of 50 m (panels of 10 m, about 8 m deep) on four stone piers, 25 and 75 m each side of zero; the outer two stand at the water's edge. Each approach is five 15 m deck plate girder spans on braced steel bents 90, 105, 120 and 135 m out, braced together in pairs as towers. Abutments at 150 m.
+- *Carries:* one track, as model 1 (the same NOT IN THE REPOSITORY note). An open timber deck 3.8 m wide. A service walk 1.2 m wide with a 1.07 m handrail down one side for the whole length. Nothing on the other side.
+- *Under the deck:* nothing lower than 20.7 m within 20 m of zero. The stone piers' feet 33.7 m under the deck. The bents' feet follow the bank, 1.5 m under a straight line from the water's edge (75.5 m out, 28.2 m down) to the bank top (149.5 m out, deck level).
+- *Solid:* the deck and walk from side to side, the handrail, the piers, each bent's legs as one box a leg.
+- *Lamps:* two `lamp` faces under the middle truss, one facing each way along the river. No other.
+- *Panel:* none.
+- *Its outline:* long, high and thin, all its steel under the track. Nothing like model 1.
+
+**3. `kit_bridge_road_180`: ordinary roads over the smaller arm, where the banks are high** (crossings 6, 7 and 11: 46 to 59 m of water, 155 to 172 m bank to bank, the land 16.9 to 23.2 m up).
+
+- *Why it looks like this:* the state's road programme of the 1920s gave a deep valley by a town an open concrete arch, its deck on columns: cheap labour, no steel to paint, and a bridge for the postcards.
+- *Spans:* 55, 70 and 55 m: three concrete arches, their crowns and springings at one height, each rising 12 m. Columns stand on the arch ribs and carry the deck. Two piers 35 m each side of zero, on the banks (the water is at most 59 m wide). Abutments at 90 m.
+- *Carries:* the game's road draws its own deck. On main these are `country` roads: two 3.5 m lanes and a 0.3 m shoulder each side, on a solid slab 0.6 m thick (`core/ways.gd`, `LANE` and `DECK_THICK`; the `country` look in `mods/base/ways/ways_look.json`). So the model has no road surface, no paint and no slab. It is everything else, as Main Street's bridge is. Nothing of the model stands above y -0.60 nearer than 3.80 m to the middle line. Keep 3.80 as one number at the top of the script, `ROAD_HALF`, so a wider road is one number and a rebuild. No walk: a country road has none.
+- *Railings:* a concrete parapet each side on the model's own edge beam, 0.36 m wide, just outside `ROAD_HALF`: its cope 0.86 m and its top 1.12 m over the road (Main Street's bridge). A post every 5 m at most, one box a post.
+- *Under the deck:* nothing lower than 9.4 m within 20 m of zero. Pier feet 28.7 m under the deck.
+- *Solid:* both railings as boxes at least 1.2 m high and 0.36 m thick (what the gorge's tool gives a railing), the piers, the arch ribs (someone will walk down one). The road's deck is the game's and is solid already.
+- *Lamps:* a lamp standard on the parapet over each pier, both sides, four in all, as `lamp_post()` in `art/oxgate_gorge_bridge.py`. Two more `lamp` faces under the middle arch's crown, one facing each way along the river.
+- *Panel:* a blank `sign_panel` date plaque, 0.6 by 0.4 m, on the inner face of one end post at each end.
+
+**Done, for each model:**
+
+1. The script `art/<name>.py`. `python3 art/build.py <name>` ends with code 0 and prints an `OC_BUILD` line for `<name>` and one for `<name>_far`, both inside the ceilings.
+2. `python3 tools/model_holes.py <name> <name>_far` prints `MODEL_HOLES: PASS`.
+3. Two pictures, written by the script with a camera of its own as `pictures()` in `art/oxgate_gorge_bridge.py` does, 960 by 540, the solid part hidden, under the names every model's pictures have: `art/data/<name>_front.png`, from the side with the whole length in frame, and `art/data/<name>_back.png`, from the deck, at head height at one end, looking along it. The far model gets the same two. Look at them before you commit, against the model's lines above: put right what is wrong and build again.
+4. One line in `staging/gemini/models.md`, under a heading `### Oxgate's bridge kit (23 December)`: the name, the file, its size `x × z × y m`, its triangles seen, solid and far against the ceilings, how many roles, what it is, every figure you took from another bridge, and the words "unplaced; the import and the load check are owed by the chat that places it".
+5. One commit: `art: <name> (what it is)`, holding the script, `art/data/<name>*`, both models and the model list line. Fetch, rebase on `origin/main`, push to `origin main`. Never a forced push, never `--no-verify`. Commit as `namelesswalaby` with GitHub's no-reply address. No DEVLOG entry and no version change (E): an unplaced model changes nothing a player sees, and the chat that places it writes the entry.
+
+**Claim before you start.** Under a new heading at the top of `staging/gemini/claims.md`, `# Oxgate's bridge kit · 23 December (PACK.md)`, one line: `- <name> · claimed <date time>`. Commit it alone and push, then build. When the model is pushed, add ` · done <date time> (<commit>)` to that line. Read every time from the clock; never type one by guess.
+
+**If something stops you.** A rule here that blocks a model: write one line in `claims.md` (the rule, and what it costs in triangles, metres or hours) and go on to your next model. Quota running out: write your next unclaimed model in `claims.md` before you stop. All three done: write `bridge kit done: Gemini in Antigravity` there. Do not ask walaby and do not wait for him. No file and no commit message carries a machine's folder, or any person's name but walaby.
+
+
 ## DO THIS NOW: Oxgate's missing models (written by Dave, the manager, 2026-12-22 09:00)
 
 walaby, 2026-12-22: "Get everybody working." The full stop and the freeze below do **not** apply to this job, and only to this job.
@@ -14,7 +121,7 @@ Build these in Blender from scripts, in this order: **1.** the five shop fronts 
 
 ## Who hands you work (walaby, 2026-12-22: "Yes, you run it", to Dave)
 
-The full stop of 20 December is over. **Dave, the manager, hands out the work**: a row to you in the New Crucible's Log, or a section of this file that Dave wrote. That comes before anything older below. Nothing for you there: say so in the Log, and don't sit still.
+The full stop of 20 December is over. **Emmett, the manager chat on the Windows PC, hands out the work now** (walaby, 2026-12-23), by a section of this file. Dave hands out no new work. The newest such section comes before anything older below. Nothing for you there: say so in the Log, and don't sit still.
 
 ## Freeze work, round 2 · 20 December, from 13:13 (read this first; written by Claude on the PC)
 
