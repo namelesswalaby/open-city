@@ -82355,6 +82355,27 @@ In the checks, and whether each is stricter or looser:
 
 **Backlog**: unchanged.
 
+## Windows 722 (2026-12-23 01:00): a field's wall no longer stands in the street at four corners of Oxgate's river flats (item 826)
+
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.852
+
+**What changed.** `core/square.gd`: a hedge or dry-wall line that ends at a street's corner stops at the edge of the junction, 7 m from its middle. The rule kept these lines clear of the ways and not of the streets of the squares.
+
+**What a player sees.** The dry walls across the corners at (-80, 90), (-80, 94), (-78, 94) and (-80, 100) are gone. Nothing else moves. `core/square.gd` has changed, so a saved city may be built again once after the update; that was not measured.
+
+**Verified.**
+- Load check on this version: `LOAD fixed=311 roaming=77`, no errors, exit 0.
+- Over the whole region: 246,703 pieces with 6 on a street before, 246,697 and none after. A second reader's own probe of 40,484 squares found every other piece the same in id, place and tint.
+- `lanes` passes at the four corners, and fails there with `--lanes-fault`.
+
+**Not verified.** `lanes` over the whole region again (28 other things in lanes were there before and are not touched); `land`; a guest; how it looks.
+
+**Falls short.** An open field gate just past a corner could reach 0.2 m into the junction. None does on today's map.
+
+**Backlog**: the 28 other things `lanes` finds, field gates first. `tools/check_scatter.py` fails 1 of 27 (`fields_within`): it reads the map file, which this does not change.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-22, 20:22 when written, to Dave, on how long a day of the game takes, on hearing that a trip from the far north end to the far south end takes sixteen of the game's hours: "maybe our timer should be a little slower because we're so much bigger?", then "idk how do you feel about 60", then "I mean it is going from the far north end to the far south end, so I think its appropriate.  yes push the 60 minute day cycle". Windows 721.
