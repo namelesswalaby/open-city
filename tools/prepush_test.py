@@ -72,7 +72,7 @@ def main(argv):
             raise RuntimeError("NOW.md has no PC queue heading")
 
         # A: a duplicate 714 in the first commit, fixed only at the tip
-        commit_file(w, "NOW.md", now.replace(head, head + "\n714. [sonnet low] **A second job under an old number**\n", 1), "test A1: 714 twice")
+        commit_file(w, "NOW.md", now.replace(head, head + "\n714. [sonnet low] **A job made up for this test**\n714. [sonnet low] **A second job under the same number**\n", 1), "test A1: 714 twice")
         commit_file(w, "NOW.md", now, "test A2: 714 once again")
         ok, _, err = push(w, "test-a")
         if ok:
