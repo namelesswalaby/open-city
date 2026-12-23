@@ -84016,7 +84016,33 @@ At 150 ms the fault did not show on today's code either (two runs of eight), so 
 
 **Backlog.** Comments for the 19 calls with none; the machine of the 14 "NOT KNOWN" events.
 
-## Windows 744 (2026-12-23 16:46): `make_oxgate_hospital.py` writes nothing when the paint moves a building (mends Windows 731 and 733)
+## Iteration 971 (2026-12-23 16:45): Oxgate's painted town squares on a guest's screen are checked: the guest halves of Windows 727 and 731 pass
+
+*Written by Claudia, on the Mac.*
+
+**What a player sees.** Nothing new; the game is not changed. A guest standing in the strip, the mall, the hospital, the medical offices or the clinic sees the painted models the host sees, with the same lit windows, and a car driven through the lots is in the same place on both copies.
+
+**What changed.** Tests only, so no version step. New `tools/town_guest.gd` (`--townguest --map=base:region`, host and guest; `--townguest-only=strip|mall|hospital|medical|clinic`). For each piece both copies stand in it and:
+- T1 count, within 150 m, the painted surfaces (material with a painted image), those lit (a window mask or a light picture), the meshes and the stamped instances: guest = host. Strip 185 painted, 154 lit, 821 meshes, 106 stamped; mall 28, 0, 905, 75; hospital 29, 6, 404, 133; medical offices 40, 10, 416, 123; clinic 26, 6, 403, 244.
+- T2 the guest asks for a sedan, gets in and drives it 12 s through the lots: the host's copy is 0.00 to 1.40 m from the guest's and on the ground (-0.05 to 0.08 m).
+- T3 the guest walks 8 s: the host has it 0.00 m from where it says, on the ground.
+
+**Verified.** Headless on Mark, one host and one guest, on main at 6a0c1052d.
+- All five pieces: `TOWNGUEST: PASS` (20 verdicts), host and guest exit 0.
+- Made faults on the guest, on the strip: `--townguest-break=plain` (5 painted surfaces fewer) fails T1 (180 against 185); `--townguest-break=lift` (everything 3 m high) fails T2 (3.46 m) and T3 (3.00 m).
+- Load check: `LOAD fixed=311 roaming=77`, no errors, exit 0 (before landing).
+
+**Faults seen in the town's scenes (not mended, as ordered).**
+- **Mall, the square at x -6150, z 8250 and the squares round it:** 28 painted surfaces and **none with lit windows or a light picture**, on the host and on the guest alike. The other four pieces have lit surfaces (154, 6, 10, 6). Windows 731 says the mall's windows light at night; they do not appear to.
+- The scenes of these squares have no walk-in door (they are painted fronts), so "walks through a painted door" is **not checked**; the check says so in its header.
+
+**The checks changed.** One check added; not in the sweep (about 9 minutes).
+
+**Not verified.** Windows, a window, night itself (lit surfaces are counted, not seen lit), the strip's own tools. The further town pieces that come onto main this afternoon: the check takes a piece by name in a list (`PIECES`), so each is one line.
+
+**Backlog.** The gorge's guest half, when it lands.
+
+## Windows 743 (2026-12-23 16:46): `make_oxgate_hospital.py` writes nothing when the paint moves a building (mends Windows 731 and 733)
 *Written by Claude, on the PC.*
 
 **Version.** 0.1.889 (carried over, tools only)
@@ -84033,6 +84059,46 @@ At 150 ms the fault did not show on today's code either (two runs of eight), so 
 **Not verified.** A second reader.
 
 **Backlog.** The mall's windows dark at night (the next mend on `pc/town-walk-fixes`), then the town walk of card T01 goes on.
+
+## Windows 744 (2026-12-23 16:46): the ground study judges the gorge that was built, and no longer the held-up river that was not
+
+*Written by Claude, on the PC.*
+
+**What changed.** `tools/plan_oxgate_ground.py` lays Oxgate's river into the land four ways and judged all four. One, "held", kept the river at 22 m by rapids. It was not chosen and not built, and the gorge that was built cuts the bank it counted on, so `PLAN_GROUND` went red when the gorge landed (Windows 741). "held" is now laid in only for `--draw` and is not judged. A tool and its lines in `tools/sweep.json` and `docs/testing_catalog.md`; nothing in the game changes, so the version stays.
+- **Looser**: "held" and its verdicts are gone from the check, and so are the two made faults that only it could catch, `level` and `stepbed`. The gorge, terraces and valley are judged as before.
+
+**Verified.**
+- Before: `PLAN_GROUND: FAIL held: the land holds the water in`. After: `PLAN_GROUND: PASS`, 22 verdicts.
+- The six made faults left still FAIL. `bed`, `bridge`, `track`, `dam` and `deck` fail on the gorge's own lines; `flat` fails on the line that reads the game's grid.
+- `PLAN_SLICE`, which uses this tool, passes. `PLAN_MASTER` fails on "nothing already built is lowered", as on main before this.
+
+**Not verified.** The pictures `--draw` makes were not drawn again; the study behind them runs with "held" in it and passes.
+
+**Backlog**: `PLAN_MASTER`'s red; Bottom Road's bridge (card Q23); Main's bridge lamps (card Q21); the gorge's guest half, on a Mac.
+
+## Iteration 972 (2026-12-23 16:52): a limb that comes off is the limb the person had, and the person keeps their own look (card Q6)
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.890
+
+**What a player sees.** An arm, a leg or a head that comes off is that person's own: the same skin, sleeve, tattoo, hair and shoe, at the same size, with a raw end where it was joined. The person left behind, standing or lying, stays as they were drawn, with a raw end at the shoulder, elbow, hip, knee or neck. Until now the first lost limb turned the whole standing person, or player, back into the old block body, and what fell was a block part, on some people in other colours. (The play report of 2026-12-17: "severed limbs appear as v1 body type block parts".)
+
+**What changed.**
+- `core/human_rig.gd`: `cut()` takes the lost bones off the drawn skin in every pose, leaves a raw end on the stump, and gives back the piece: that part of the same skin with the person's own material, in the pose it was cut in. `draw()` goes back to the old model only when the trunk is opened, broken or gone, as before. The skin is kept when the head is lost too (E); the card named arms and legs.
+- `core/human_geometry.gd`: `limb_meshes()` cuts a design's nine parts from its skin once, the first time anybody of that design loses one, and keeps them.
+- `core/figure.gd`: `sever()` uses both. A figure with no such skin (an android, a mod's own person) comes apart as it did. `--draw-bodies` builds the drawn skin with no window, for checks.
+
+**Verified** (headless, on the Mac).
+- New check `limbmatch` (`tools/limb_match.gd`), host and guest: four street people, a resident, an officer, an android and both players lose nine parts each, standing and lying; a person with no new skin, on the host. On the code as it was: `LIMBMATCH: FAIL (288)`. Now: `LIMBMATCH: PASS`, 345 verdicts. The made fault (`--limbmatch-break=blocks`): FAIL (288) on both copies, FAIL (144) on the host alone.
+- A guest who joins when limbs are already off (`--limbmatch-late`): PASS, the same skin and raw ends on both; with the made fault, FAIL (4). This half is started by hand: the sweep cannot hold a guest back.
+- Six limbs off at once: 0.4 to 0.6 ms to cut before. Now 2.1 to 3.8 ms for the first body of a design and 0.7 to 0.9 ms for the next. Longest frame 10.9 ms before, 9.0 to 15.6 ms after in most runs and 29 ms in one, with other games running on the machine.
+- `wounds`, `limp`, `goreswitch`, `goreplaces`, `clothes`, `oldparts`: PASS, without the drawn skin and with it (`--draw-bodies`). `robots` and `gorebar` (ten minutes of it): PASS without it. No old check was changed.
+- Load check: `LOAD fixed=311 roaming=77`, no error, exit 0.
+
+**Not verified.** Windows, a window, and how it looks in play: the pieces were only looked at as triangles written out by the check. Bullet holes and gashes are still placed by the old model's boxes.
+
+**Backlog.** Cut a design's nine parts when that design is first drawn, not at the first lost limb (up to 3.8 ms in one frame). The part a shot takes off against the part it was seen to hit: measured next. Pictures from the Windows PC at 1920x1080: one person whole, then with an arm and a leg off, standing and lying.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 

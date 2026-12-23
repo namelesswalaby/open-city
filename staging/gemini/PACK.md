@@ -30,6 +30,8 @@ Emmett, the manager chat on the Windows PC, gives you this job. It comes before 
 
 The ordinary roads alternate: 130 is Claude's, 180 Gemini's, 300 Claude's. You are **Gemini in Antigravity**. Never write a file that carries one of the other builder's three names.
 
+**Added 2026-12-23 16:54 (Emmett): you now build all six.** The other builder's quota ran out before it made anything. After `kit_bridge_road_180`, build its three as well, from the section headed "Now" in `staging/claude_ag/PACK.md`, which gives each model's lines as this section gives yours: `kit_bridge_highway_150`, then `kit_bridge_road_130`, then `kit_bridge_road_300`. Then your two railway bridges, last. Claim each in your own `claims.md` as below. Before you claim one of those three, pull and read `staging/claude_ag/claims.md`: if it holds a line for that model, leave the model alone and go on to the next. The line above about never writing a file with the other builder's names no longer holds for a model you have claimed this way.
+
 **Sherry is nearly full** (ten cores at 94 percent, about 8 GB free on the internal disk). One Blender copy of yours at a time. No copy of the game at all: not for a load check, not for an import, not for a picture. No sweep. Keep nothing big on the disk: no second copy of the repository, no renders but the pictures named below.
 
 **Where you may write (Emmett's ruling, E).** The rules page says Gemini writes only in `staging/`. That line is about Gemini the reviewer. As a model builder you write the files named here, as you did for the dump, the boat ramp and Damhead's buildings.
