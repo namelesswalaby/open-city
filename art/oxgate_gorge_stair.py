@@ -14,7 +14,8 @@ Measured in game axes (+X east up toward Water Street, -X west down to the park 
       - North (-Z) bridge-view rest alcove with cast-iron drinking post at Landing 6 (y = 21.20 m).
       - Staggered WPA municipal lantern posts on alternating cheek pilasters.
   * Walkable collision: each flight's treads are drawn one by one; what is solid is one smooth
-    26.5-degree ramp along the steps' front edges, so shoes neither catch on a step nor sink into it.
+    26.5-degree ramp through the middle of every tread, so shoes never catch on a step and are never more
+    than 8 cm over or under one.
     The cheeks and rails follow the same line and are solid to 0.95 m: the game's player steps up
     0.5 m, so the cheeks alone would not keep anybody on the stair.
 """
@@ -90,6 +91,10 @@ def build():
 
     b = Build("oxgate_gorge_stair")
     b.first = m["concrete"]
+    # The far copy (core/block_scene.gd attach_far): the same outline in one colour, a box a flight and a box a
+    # landing, no steps, rails or lamps. Past the switch (mods/base/painted.json) nobody can tell a tread.
+    # Its boxes are only noted here and built at the end, in a scene of their own: a model's file holds its whole scene.
+    far = []
 
     total_len = APRON_BOT + sum(FLIGHTS) * TREAD_G + sum(LANDINGS) + APRON_TOP  # 84.00 m
     assert abs(total_len - 84.0) < 1e-6
@@ -103,6 +108,7 @@ def build():
     ax0, ax1 = x_cur, x_cur + APRON_BOT
     b.box(((ax0 + ax1) / 2.0, -0.76, 0.0), (APRON_BOT, 1.50, outer_w + 0.40), m["limestone_dark"], solid=True)
     b.box(((ax0 + ax1) / 2.0, -0.04, 0.0), (APRON_BOT, 0.08, CLEAR_W + 0.10), m["concrete"], solid=True)
+    far.append(("box", (((ax0 + ax1) / 2.0, -0.32, 0.0), (APRON_BOT, 2.38, outer_w + 0.40)), {}))
     # Recessed storm drain grate across the foot of Flight 1
     b.box((ax1 - 0.35, 0.006, 0.0), (0.36, 0.02, CLEAR_W - 0.20), m["drain_grate"])
     # Flanking bottom entry cheek walls & single asymmetric south lantern pylon (non-mirrored!)
@@ -142,10 +148,18 @@ def build():
         b.slab(ramp_outline, 0.0, 0.0, m["concrete_dark"], solid=False, seen=True,
                top_y=[fy0 - 0.04, fy1 - 0.04, fy1 - 0.04, fy0 - 0.04],
                bottom_y=[fy0 - 0.52, fy1 - 0.52, fy1 - 0.52, fy0 - 0.52])
-        walk_outline = [(nx0, CLEAR_W / 2.0), (nx1, CLEAR_W / 2.0), (nx1, -CLEAR_W / 2.0), (nx0, -CLEAR_W / 2.0)]
+        # (The walking line runs through the middle of every tread, half a tread on from the nosings' line: a shoe is
+        # never more than half a riser, 8 cm, over or under the step drawn, and the line meets both landings flush.
+        # On the nosings' line it stood a whole riser, 16 cm, over the back of each tread: Codex, Crucible 747.)
+        wx0, wx1 = nx0 + TREAD_G / 2.0, nx1 + TREAD_G / 2.0
+        walk_outline = [(wx0, CLEAR_W / 2.0), (wx1, CLEAR_W / 2.0), (wx1, -CLEAR_W / 2.0), (wx0, -CLEAR_W / 2.0)]
         b.slab(walk_outline, 0.0, 0.0, m["concrete"], solid=True, seen=False,
                top_y=[fy0, fy1, fy1, fy0],
                bottom_y=[fy0 - 0.36, fy1 - 0.36, fy1 - 0.36, fy0 - 0.36])
+
+        far_out = [(nx0, outer_w / 2.0), (nx1, outer_w / 2.0), (nx1, -outer_w / 2.0), (nx0, -outer_w / 2.0)]
+        far_low = [-1.50] * 4 if f_idx <= 2 else [fy0 - 0.74, fy1 - 0.74, fy1 - 0.74, fy0 - 0.74]
+        far.append(("slab", (far_out, 0.0, 0.0), {"top_y": [fy0 + 0.52, fy1 + 0.52, fy1 + 0.52, fy0 + 0.52], "bottom_y": far_low}))
 
         # Sloped concrete cheek walls and steel handrails on both sides of the flight
         for z_c in (z_cheek_n, z_cheek_s):
@@ -179,6 +193,8 @@ def build():
 
             # Flat walkable landing deck
             b.box((lmx, y_cur - 0.24, 0.0), (ln_len + 0.04, 0.48, outer_w), m["concrete"], solid=True)
+            far_bot = -1.50 if f_idx <= 2 else y_cur - 6.26
+            far.append(("box", ((lmx, (y_cur + 0.54 + far_bot) / 2.0, 0.0), (ln_len + 0.04, y_cur + 0.54 - far_bot, outer_w)), {}))
             b.box((lmx, y_cur - 0.01, 0.0), (ln_len, 0.03, CLEAR_W), m["step"])
 
             # Supporting pier or retaining bastion underneath the landing
@@ -251,6 +267,7 @@ def build():
     tmx = (tx0 + tx1) / 2.0
     b.box((tmx, TOTAL_RISE - 0.28, 0.0), (APRON_TOP, 0.56, outer_w + 0.36), m["limestone"], solid=True)
     b.box((tmx, TOTAL_RISE - 3.23, 0.0), (APRON_TOP, 5.34, outer_w + 0.20), m["limestone_dark"], solid=True)
+    far.append(("box", ((tmx, TOTAL_RISE - 2.50, 0.0), (APRON_TOP, 6.80, outer_w + 0.36)), {}))
     b.box((tmx, TOTAL_RISE - 0.01, 0.0), (APRON_TOP, 0.03, CLEAR_W), m["step"])
     for z_c in (z_cheek_n, z_cheek_s):
         b.box((tmx - TREAD_G / 2.0, TOTAL_RISE + 0.44, z_c), (APRON_TOP + TREAD_G, 0.90, CHEEK_T), m["limestone"], solid=True)
@@ -265,8 +282,8 @@ def build():
         "the open east top) over 84.00 m along X. Stands with its middle at x -8104, z 7966.5 and its "
         "foot at 1.00 m. Clear 2.80 m walkthrough width, battered limestone lower retaining bastion, "
         "south bench overlook at Landing 3, north drinking-post alcove at Landing 6, and staggered "
-        "lantern pilasters. Solid-colonly: one 26.5-degree ramp a flight along the steps' front edges, "
-        "and cheeks and rails solid to 0.95 m."
+        "lantern pilasters. Solid-colonly: one 26.5-degree ramp a flight through the middle of every tread, "
+        "and cheeks and rails solid to 0.95 m. Far version: oxgate_gorge_stair_far."
     )
     record = oc.export("oxgate_gorge_stair", [b.seen, b.solid], notes=notes)
     b.solid.obj.hide_render = True
@@ -277,6 +294,14 @@ def build():
         shots=(("front", 48, 18), ("back", 228, 18)),
         middle=bl((0.0, 14.2, 0.0)),
     )
+
+    oc.reset()
+    stone = oc.mat("concrete", COLOURS["concrete"], rough=0.88)
+    f = Build("oxgate_gorge_stair_far", solid_name=None)
+    f.first = stone
+    for how, args, more in far:
+        getattr(f, how)(*args, stone, **more)
+    oc.export("oxgate_gorge_stair_far", [f.seen], notes="The bluff stair from far off: its outline in one colour, a box a flight and a box a landing.")
 
 
 if __name__ == "__main__":

@@ -5,7 +5,7 @@ extends Node
 ##      inside with nothing in the way, and under it, every 5 cm, there is a floor and no step up or down over STEP (one to let is locked);
 ##   M2 every building of homes, on Main or behind it, and every big one (the bank, the theatre, the courthouse) the same way;
 ##   M3 a pickup's box goes the length of each alley, Eleventh to Twelfth, and hits nothing that stays put;
-##   M4 the road along the block wears the town street's look, and the country road's either side of it.
+##   M4 the road along the block wears the town street's look, and the country road's either side of it (west of it the bridge's, once the bridge is there).
 ##     godot --headless --path . tools/oxgate_main.tscn -- --solo --map=base:region
 ## Which squares: every one of Main's the map has. --blocks=2,3 for those blocks only.
 ## Ends with OXGATE_MAIN_WALK: PASS or FAIL. To see it fail: --break=shut (a pane across one shop's door, M1), --break=halls
@@ -274,8 +274,10 @@ func run() -> void:
 				p["look"] = ""
 			looks[x] = city.districts.look_name(p)
 	var plain: Array = looks.keys().filter(func(x): return x >= west and x <= east and looks[x] != "main_street")
+	# (west of Water Street, Main's bridge over the gorge wears its own look once its block is on the map: Windows 723)
+	var bridged: bool = city.cells.has(Vector2i(-82, 80)) and str(city.cells[Vector2i(-82, 80)].get("block_id", "")) == "base:oxgate_gorge_bridge"
 	if only.is_empty():
-		_say(plain.is_empty() and looks.get(east + 1, "") == "country" and looks.get(west - 2, "") == "country", "M4 the road's look: main_street along %d squares%s, %s east of them, %s west" % [east - west + 1 - plain.size(), "" if plain.is_empty() else " but not at %s" % [plain], looks.get(east + 1, "none"), looks.get(west - 2, "none")])
+		_say(plain.is_empty() and looks.get(east + 1, "") == "country" and looks.get(west - 2, "") == ("main_street_bridge" if bridged else "country"), "M4 the road's look: main_street along %d squares%s, %s east of them, %s west" % [east - west + 1 - plain.size(), "" if plain.is_empty() else " but not at %s" % [plain], looks.get(east + 1, "none"), looks.get(west - 2, "none")])
 	print("OXGATE_MAIN_WALK: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
 	var quiet := 0                       # (a square still being built as the program ends is reported as leaked)
 	var waited := 0

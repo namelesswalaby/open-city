@@ -160,7 +160,10 @@ func run() -> void:
 		var bad: Array = []
 		var worst := [0.0, 0.0]
 		var pairs: Array = []
-		var want: int = {-65: 3, -80: 2 if main.city.ways.is_deck(Vector2i(-80, 80), Vector2i(-81, 80)) else 1}.get(i, 4)      # (a country road there: nobody is led over it, but a bridge with walks)
+		# (Water Street's corner has two once Main has its bridge, its block on the square west of the corner. Windows 723: the
+		# deck's places are not the corners' own, so is_deck() between the two corners never found it, and asked for one.)
+		var bridged: bool = main.city.cells.has(Vector2i(-82, 80)) and str(main.city.cells[Vector2i(-82, 80)].get("block_id", "")) == "base:oxgate_gorge_bridge"
+		var want: int = {-65: 3, -80: 2 if bridged else 1}.get(i, 4)      # (a country road there: nobody is led over it, but a bridge with walks)
 		for n in (rec["arms"] as Array).size():
 			var a: Dictionary = rec["arms"][n]
 			if want < 4 and not painted.has(n):
