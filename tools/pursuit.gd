@@ -395,7 +395,11 @@ func _air() -> void:
 		aim_off = rad_to_deg((heli.searchlight_at - cam).angle_to(me.global_position + Vector3.UP - cam))
 	_say(aim_off < 6.0, "its searchlight is aimed at the player (%.1f degrees off)" % aim_off)
 	# Item 705: it faces the player (its +Z, the nose, towards them), and sits behind a player on the move.
-	var run_dir := Vector3(1, 0, 0.4).normalized()
+	# (Across its line of sight, not a fixed way: the helicopter came in from a side it picked at random, and a player running
+	# at it, or away along it, swung the camera past its cone and it lost them: the red that came now and then, Iteration 749.)
+	var to_me := me.global_position - heli.global_position
+	to_me.y = 0.0
+	var run_dir := Vector3(-to_me.z, 0.0, to_me.x).normalized()
 	var t0 := _now()
 	var face_dot := -1.0
 	var behind_dot := 1.0
@@ -439,8 +443,10 @@ func _air() -> void:
 		cops.heat[1] = four
 		cops._last_crime[1] = cops._now()
 		var a = cops.air.get(1)
-		if a != null and is_instance_valid(a["node"]) and a["node"].global_position.distance_to(me.global_position) < 120.0:
-			heli = a["node"]
+		if a != null and is_instance_valid(a["node"]):
+			var flat2 := Vector2(a["node"].global_position.x - me.global_position.x, a["node"].global_position.z - me.global_position.z).length()
+			if flat2 < 80.0 and a["node"].global_position.y - me.global_position.y > 20.0:      # (in its place: shot off low over a roof on its way in, it is wrecked by the fall, not let go)
+				heli = a["node"]
 		await get_tree().physics_frame
 	if heli == null:
 		_say(false, "back at four, another helicopter came")

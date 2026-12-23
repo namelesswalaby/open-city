@@ -85345,6 +85345,19 @@ is built and waits for its last check.
 **Falls short.** The lamps glow but throw no light on the road (the card: no light node). From 420 m the bridge's far copy, which has no lamps, stands in and they are not seen.
 
 **Backlog**: the gorge's mouth into the lake; the parapet at Water Street's crossing; the park's north end; pier legs that end in the air; the waterside things.
+## Iteration 1014 (2026-12-23 18:54): the pursuit's now-and-then red was the test's: a fixed run and a helicopter shot while still arriving
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** `tools/pursuit.gd` only (a test; no game change, no version step). The now-and-then red of Iteration 749 had two causes, both in the test, neither in `police.gd`:
+1. "it sits behind a player who is running" and, after it, "with no unit on the ground, the helicopter alone keeps the player seen for 3 s" (the same run, 43.8 to 44.0 m "ahead"). The player ran a fixed way, `(1, 0, 0.4)`, while the helicopter had come in from a side it picks at random. When that way was towards it or along its line of sight the searchlight, which turns at 12 degrees a second, fell outside its 15 degree cone (diag in the failing runs: `sees false, aim 20.2 deg off the player`), the helicopter counted the player lost, and a helicopter that has lost circles the last place, so it was anywhere, 44 m ahead included. The player now runs across the helicopter's line of sight, so the test no longer depends on a coin toss.
+2. "its rotor shot off, the helicopter was let go and fell" (`wrecked true` in 3 of 6 runs, falling 6.5 to 7.4 m): the second helicopter was taken as soon as it was within 120 m of the player, still flying in, low over a roof; it was wrecked by the fall, not let go. It is now taken once it is in its place (within 80 m across, over 20 m up), as the first one is.
+
+**Verified.** Six runs on the old test (counted, none rerun to get a green): 1 pass, 5 fails: three on the behind and alone-seen verdicts together (once with the rotor verdict too), two on the rotor verdict alone, all with the lines above, no STALL or LINK line in any (so not the machine being slow). Three runs on the mended test: 3 passes (`PURSUIT: PASS`). A fourth was lost to a port clash at start (`enet_connection.cpp`), not counted. The helicopter's own rules are untouched, and the verdicts are as strict as before (same numbers); the run path is a different direction and the rotor case later in time.
+
+**Not verified.** Three passes is a small count: if it goes red again in the sweep it is to be marked flaky and counted nightly. A player who runs straight at a helicopter, or doubles back under it, does lose it (the camera cannot follow); that looks like play and is not asked for here, so it has no check (E).
+
+**Backlog.** None from this item.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
