@@ -82288,6 +82288,41 @@ braked on every other tick.
 
 **Backlog**: the 90 painted blocks outside Main, in small groups, the river flats' 23 first.
 
+## Windows, number set at landing (2026-12-22 22:23): a car can be had on a hill again, and `roll` and `vehicles` are explained
+
+*Written by Claude, on the PC (the clean start chat).*
+
+**What was wrong.**
+- **The game.** Since item 716 a car or bike asked for where the ground is not level at the height aimed at (a hill, over open ground) was refused: "No room for the ... there". `roll` and `vehicles` put their cars exactly there, so both failed.
+- **The `vehicles` check, before Iteration 821.** It let the player out of the airliner in the air. They died, and came back at the city's own spawn, 2.2 km from the airport, at a different moment in every run. When that fell in the dirt bike's turn, the airport was put away with the bike on it: "it can be spawned" failed. Iteration 821 mended that, not knowing it was the cause.
+- **The `roll` check.** "A Borg is not tripped by the sedan it hits" also wanted the Borg to stay above 0.80 upright. It rides up on the sedan to between 0.79 and 0.83, a little different each run. The trip itself was 0.0 every time.
+
+**What changed.**
+- `core/vehicle.gd` `find_spot`: where no level ground is found, the first place clear of the walls and of the asker is given, if nothing stands between the car and the ground it will come down on (`falls_clear`): no rail, no person, no car.
+- `tools/roll.gd`: that line is at 0.70 now.
+- `tools/vehicles.gd`: a failed spawn says what the player was told and what stands near.
+
+**Verified** (each run alone, headless, with up to four other copies on the PC).
+- `spawn_spot`: PASS, 36 lines. With `--spawn-break=drop` (what is underneath is not looked at) six lines FAIL: a rail of 0.9 m and one of 0.6 m, a person at 2 m and at 6 m, a car of 1.5 m and a wider one. With `--spawn-break=level` (as item 716 had it) five FAIL.
+- `vehicles`: PASS six times in six.
+- The old put-away, run three times: the player dead after the airliner every time, back after 1,503, 1,677 and 1,855 frames. Brought back during the dirt bike's turn on purpose: "it can be spawned" FAILs, twice in two.
+- `roll`: one FAIL in three (up 0.79) at the old line. The Borg's part alone, after: PASS, up 0.83. With the new `--roll-break=own` the Borg is tripped (up -0.97) and it FAILs.
+- `spawn_limit` and `runabout_frames`, which share the code: PASS.
+- Load check: `LOAD fixed=311 roaming=77`, no errors, exit 0.
+
+**The checks changed.** `spawn_spot` is stricter. `roll`'s Borg line is looser, 0.70 for 0.80, and now has a fault that fails it.
+
+**Not verified.**
+- `vehicles`' helicopter that sat nose up. It did not happen in nine runs, nor by bringing the player back during its turn (that loses the helicopter altogether). Its cause is not known.
+- The whole of `roll` was not run again after the line moved, only the part that holds it.
+- A guest asking for a car on a hill.
+
+**Seen, not mended.** `core/lag_recorder.gd`:409 asks what kind of thing the player's vehicle is before asking whether it still exists. In two of six `vehicles` runs that made errors and lost a line of the lag report.
+
+**Version.** Set at landing: it changes the game.
+
+**Backlog.** The start card (`core/first_draw.gd`) and the freezes: next, an entry of its own.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - **Dave is in charge** (walaby, 2026-12-22, about 15:49, to Dave, the manager; written down 15:52, word for word as he asked): "go ahead and put this verbatim in the log.  Dave is in charge.  I dont wanna hear about oh someone isnt doing this cuz x, if fucking dave told you to do it then do it.  if Dave says it, it came from me.  this is the last time I'm going to have this conversation." And right after: "no im sick and tired of bouncing to other chats, i want to talk to one chat and I think we have a good thing going"; "if that happens again just dispatch a new chat or agent and give them updated instructions".

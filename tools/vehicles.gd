@@ -29,6 +29,7 @@ var failed := 0
 var _dt := 1.0 / 60.0
 var _name := ""
 var _died := 0                  # frames the player was dead at any point in the run (latched every physics frame)
+var _told := ""                   # the last line the player was told (a refused spawn says why)
 
 
 func _physics_process(_delta: float) -> void:
@@ -38,6 +39,7 @@ func _physics_process(_delta: float) -> void:
 
 func run(m: Node, which: String) -> void:
 	main = m
+	Hooks.on("player_told", func(info): _told = str(info.get("text", "")))
 	while not main.in_game or main.local_player() == null:
 		await get_tree().physics_frame
 	for rule in ["base:pedestrians", "base:police", "base:traffic"]:
@@ -77,13 +79,16 @@ func _board(yaw: float = -PI * 0.5) -> bool:
 	me.position = main.ground(Vector3(RUNWAY_EAST - 20.0, 1.0, RUNWAY_Z + 16.0))
 	await _wait(0.5)
 	var where: Vector3 = main.ground(Vector3(RUNWAY_EAST - 40.0, 0.8, RUNWAY_Z))
+	_told = ""
 	main.rpc_id(1, "request_spawn", "base:" + _name, Transform3D(Basis(Vector3.UP, yaw), where))
 	await _wait(5.0)
 	craft = main.find_entity("base:" + _name, where, 6.0)
 	if craft == null:
-		_check("it can be spawned", false)
+		_check("it can be spawned (told: '%s'; near the place: %s)" % [_told, _near(where)], false)
 		return false
 	_rest = _height()
+	if absf(_nose()) >= deg_to_rad(4.0) or absf(_bank()) >= deg_to_rad(1.5) or _height() >= 0.6:
+		print("VEHICLES %s state: at %s, asked for at %s, near it: %s" % [_name, craft.global_position, where, _near(craft.global_position)])
 	_check("stands on its wheels: nose %.1f degrees up, %.1f degrees of bank, zero %.2f m above the runway, moving %.2f m/s" % [
 			rad_to_deg(_nose()), rad_to_deg(_bank()), _height(), craft.linear_velocity.length()],
 		absf(_nose()) < deg_to_rad(4.0) and absf(_bank()) < deg_to_rad(1.5) and _height() < 0.6 and craft.linear_velocity.length() < 0.2)
@@ -97,6 +102,15 @@ func _board(yaw: float = -PI * 0.5) -> bool:
 		_check("the player is at the controls, and is seen there", craft.driver_id != 0 and me.vehicle == craft and craft.driver_seen()["who"] == craft.driver_id)
 	await _shot("on_the_runway")
 	return true
+
+
+## What stands within 15 m of a place, for a failed line: name, distance, whether it is going.
+func _near(at: Vector3) -> String:
+	var out: Array = []
+	for n in get_tree().get_nodes_in_group("vehicles") + main.entities.get_children() + main.players.get_children():
+		if n is Node3D and n != craft and (n as Node3D).global_position.distance_to(at) < 15.0:
+			out.append("%s %.1f m%s" % [n.name, (n as Node3D).global_position.distance_to(at), " (going)" if n.is_queued_for_deletion() else ""])
+	return "nothing" if out.is_empty() else ", ".join(out)
 
 
 func _put_away() -> void:
