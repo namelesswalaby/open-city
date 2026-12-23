@@ -83176,6 +83176,26 @@ From `oxgate/town-assembly` 48fc07565 (itself `oxgate/quad-local` 4de03ee3b). Ev
 **Not verified.** The quad's walk (`tools/oxgate_quad.tscn`) and its game faults, a drive along Station Street, a guest, frame time, pictures, a second reader.
 
 **Backlog.** Next on card T01: the porch houses to row 86 (741a1176c), then the college with its plan checks, the east side and the highway's places (Sherry lands from the back), and the plan's moved sites with the later of those.
+## Iteration 947 (2026-12-23 15:29): the late guest's piece count is asserted, not only printed (mends Iteration 934)
+
+*Written by Claudia, on the Mac.*
+
+**What a player sees.** Nothing; the game is not changed.
+
+**What was wrong.** Codex and Gemini: in `--oldparts-late` the guest's count of old pieces at the middle step (while the host lies dead) was printed but not asserted, so a guest that saw none before and none after passed, proving nothing.
+
+**What changed.** Tests only, so no version step. `tools/old_parts.gd` asserts the late guest sees more than 0 pieces at the middle look. New made fault `--oldparts-blind` on the guest alone: its first report says 0 pieces.
+
+**Verified.** Headless on Mark, a host and a guest started 45 s later.
+- Real run: `OLDPARTS: PASS`, the guest shows 16 pieces at the middle, 0 after.
+- `--oldparts-blind` on the guest: `OLDPARTS: FAIL (1)`, the new line ("the late guest sees pieces ... (0)").
+- Load check: `LOAD fixed=311 roaming=77`, no errors, exit 0 (run before landing).
+
+**The checks changed.** `oldparts --oldparts-late` is stricter by one verdict.
+
+**Not verified.** Windows, a window.
+
+**Backlog.** Iteration 939's mend next, then the water's guest half (written, its full run and entry owed).
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
