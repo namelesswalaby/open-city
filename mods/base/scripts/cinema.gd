@@ -193,6 +193,7 @@ func _show(k: String, n: Node3D, conf: Dictionary) -> void:
 	var caption := _label(holder, "Caption", _v(sc["at"]) + Vector3(0, -size.y * 0.5 - 0.3, 0.05), 48, false)
 	var sound := AudioStreamPlayer3D.new()
 	sound.name = "Sound"
+	sound.bus = "Ambience"      # (the film in its hall: the menu's "Ambience")
 	sound.position = _v(sc["at"])
 	sound.unit_size = 12.0
 	holder.add_child(sound)
