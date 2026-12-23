@@ -10,10 +10,12 @@ extends Node
 ## refused with one line to the asker, nothing made and nothing moved; a Borg in the open is made,
 ## once, with no line, and stays put through a refusal after it. Clear ground is never refused for
 ## its shape: on a 10-degree hill, 0.6 m over the open slab and 6 m up in the air a car is given a spot.
+## But none is let fall on a rail, a person or a car.
 ## Ends with SPAWNSPOT: PASS or FAIL.
 ## Faults, each must FAIL: --spawn-unclear (a spot is always returned, the old behaviour),
 ## --spawn-break=quiet (refused in silence), --spawn-break=anyway (told, then made all the same),
 ## --spawn-break=level (only level ground at the aimed height will do, as items 716 to 0.1.849 had it),
+## --spawn-break=drop (what is under the car it lets fall is not looked at, as 1af96f5b1 had it),
 ## --spawn-break=short (an aircraft's step falls 3 m short, its rotor back in the wall; item 716 run 3:
 ## the wall was compared in its local z with the world's z, so a rotor in the wall passed).
 
@@ -126,6 +128,39 @@ func run(m: Node) -> void:
 		var ask := Transform3D(Basis(), o + Vector3(22, high, 22))
 		b = Vehicle.find_spot(space, sedan, ask, player, 12.0, fault)
 		_ok(b is Transform3D and (b as Transform3D).origin.distance_to(ask.origin) < 0.01, "a sedan asked for %.1f m over open ground is put there (%s)" % [high, str(b)])
+
+	# And its fall is looked at (Codex on 1af96f5b1: the sill cleared a rail, no second step fitted, and
+	# the car was let down on the rail). A car of the default size with the asker 3.4 m off, so that
+	# there is one step or two; `under` stands beneath it. Each alone, on its own ground.
+	var asked := 0
+	for one: Array in [
+			["a 0.9 m rail", 1.0, Vector3(3, 0.9, 0.1), StaticBody3D.new()],
+			["a 0.6 m rail, asked 0.6 m up", 0.6, Vector3(3, 0.6, 0.1), StaticBody3D.new()],
+			["a 1.8 m person", 2.0, Vector3(0.6, 1.8, 0.6), CharacterBody3D.new()],
+			["a 1.5 m car", 2.0, Vector3(1.8, 1.5, 4.2), RigidBody3D.new()],
+			["a 1.5 m car, wider than what is asked for", 2.0, Vector3(2.6, 1.5, 6.0), RigidBody3D.new()],
+			["a 1.8 m person, asked 6 m up", 6.0, Vector3(0.6, 1.8, 0.6), CharacterBody3D.new()]]:
+		asked += 1
+		var spot := o + Vector3(-300.0 - 40.0 * asked, 0, 0)
+		_box(spot + Vector3(0, -0.5, 0), Vector3(20, 1, 20))
+		var under: PhysicsBody3D = one[3]
+		var shape := CollisionShape3D.new()
+		shape.shape = BoxShape3D.new()
+		shape.shape.size = one[2]
+		under.add_child(shape)
+		if under is RigidBody3D:
+			under.freeze = true
+		under.position = spot + Vector3(0, one[2].y * 0.5, 0)
+		var ask := Transform3D(Basis(), spot + Vector3(0, one[1], 0))
+		await get_tree().physics_frame
+		await get_tree().physics_frame
+		b = Vehicle.find_spot(space, {}, ask, spot + Vector3(0, 0, 3.4), 12.0, fault)
+		_ok(b is Transform3D, "%s: the same place with nothing there is given (%s)" % [one[0], str(b)])
+		add_child(under)
+		await get_tree().physics_frame
+		await get_tree().physics_frame
+		b = Vehicle.find_spot(space, {}, ask, spot + Vector3(0, 0, 3.4), 12.0, fault)
+		_ok(b == null, "%s underneath: refused, not dropped on it (%s)" % [one[0], str(b)])
 
 	# The real request. The host's player stands on the slab; a block runs from the wall back to them.
 	var me := main.players.get_node_or_null(str(multiplayer.get_unique_id())) as Node3D
