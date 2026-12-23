@@ -265,6 +265,7 @@
     {"name": "fxlook", "args": ["--host", "--fxlook"], "pass": "^FXLOOK: PASS", "fail": "ERROR|Parse Error", "exit0": true, "secs": 120, "lane": "PC", "break": ["--fxlook-break"]},
     {"name": "gorebar", "args": ["--host", "--gorebar"], "pass": "^GOREBAR: PASS", "fail": "ERROR|Parse Error", "secs": 1000, "break": ["--gorebar-break"]},
     {"name": "medical", "args": ["--host", "--medical"], "guest": ["--medical"], "pass": "^MEDICAL: PASS", "fail": "ERROR|Parse Error", "exit0": true, "secs": 150, "weight": 2, "break": ["--medical-break"]},
+    {"name": "oldparts", "args": ["--host", "--oldparts"], "guest": ["--oldparts"], "pass": "^OLDPARTS: PASS", "fail": "ERROR|Parse Error", "exit0": true, "secs": 240, "weight": 2, "break": ["--oldparts-break"]},
     {"name": "goreswitch", "args": ["--host", "--goreswitch"], "guest": ["--goreswitch"], "pass": "^GORESWITCH: PASS", "fail": "ERROR|Parse Error", "exit0": true, "secs": 240, "weight": 2, "break": ["--goreswitch-break"]},
     {"name": "goreplaces", "args": ["--host", "--goreplaces"], "guest": ["--goreplaces"], "pass": "^GOREPLACES: PASS", "fail": "ERROR|Parse Error", "exit0": true, "secs": 300, "weight": 2, "break": ["--goreplaces-break"]},
     {"name": "clothes", "args": ["--host", "--map=base:region", "--clothes"], "pass": "^CLOTHES: PASS", "fail": "ERROR|Parse Error", "exit0": true, "secs": 300, "break": ["--clothes-break=spawn", "--clothes-break=place"]},

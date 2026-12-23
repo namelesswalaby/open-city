@@ -82546,6 +82546,31 @@ The first "before" run in the country, 7.6 ms, was meant to read its files cold 
 - Windows and a guest asking for a car: owed.
 - The PC's start card (6b6eac2ee, unfinished) is left on its own branch.
 
+## Iteration 923 (2026-12-23 11:15): when you blow yourself up and come back, the old body is gone
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.857
+
+**What was wrong.** walaby, 2026-12-21: "when you explode yourself you get extra body parts from the old body". When a body comes apart, its limbs, chunks and bits are put loose in the world and lie there for 25 seconds. Nothing tied them to the player they came from. A dead player can come back after 3 seconds, so for about 20 seconds a whole new body stood among the pieces of the old one: 26 of them for one grenade. Each machine makes its own pieces, so a guest saw the same.
+
+**What changed.**
+- `core/figure.gd` and `core/wound_look.gd`: a body keeps a list of every piece it shed, and `clear_loose()` takes them away.
+- `core/player.gd` `_build_body`: a player who gets a whole body again leaves none of the old one behind. That runs on every machine, after a death and after a full heal that puts a lost arm or leg back.
+- The pieces still lie there for as long as the player lies dead. Blood on the ground stays. Other people's pieces stay their 25 seconds.
+
+**Verified.** Headless on the Mac Studio, a host and a guest, on main at 9fd7cad72.
+- The new check, `tools/old_parts.gd` (`oldparts`): PASS twice in two. The host's player, then the guest's, blows themselves up at the map's spawn and clicks to come back. The host's player also loses a forearm and is healed. Each time, on both copies: 26 pieces first (1 for the forearm), none a second after, and one whole body. A bystander's 26 pieces are all still there.
+- On main's code the same check FAILs on 6 lines: 26, 26, 26, 26, 1 and 1 pieces left. With its made fault, `--oldparts-break`, the same 6.
+- `goreswitch` and `comeback` (host and guest), `wounds`, `limp`, `respawnnear`: PASS, no script errors.
+- Load check: `LOAD fixed=311 roaming=77`, no errors, exit 0.
+
+**The checks changed.** One new check, `oldparts` (host and guest), in the sweep. No old check was changed.
+
+**Not verified.** Nothing was seen on screen, and nothing on Windows. A guest who joins while a player lies in pieces was not tried.
+
+**Backlog.** Changing clothes at home while an arm is off builds the body again, and by the code the arm then drops a second time (read, not run). The first one is now cleared, so there is still only one on the ground, but it is seen to fall again. Small; not mended here.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
