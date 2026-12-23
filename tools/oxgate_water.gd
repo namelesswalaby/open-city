@@ -796,9 +796,36 @@ func _what_stops(car: Node3D) -> void:
 			else:
 				var c: Object = hit["collider"]
 				print("OXWATER W8 ahead at %.1f up, %.1f across: %s (%s) at (%.1f, %.2f, %.1f), %.1f m off, its face's normal %s" % [up, across, str(c.get_path()) if c is Node else str(c), c.get_class(), hit["position"].x, hit["position"].y, hit["position"].z, from.distance_to(hit["position"]), hit["normal"]])
+				if up == 0.6 and across == 0.0:
+					_faces_near(c, hit["position"])
 	for w in car.get("wheels") if car.get("wheels") is Array else []:
 		if w is VehicleWheel3D:
 			print("OXWATER W8 wheel %s in contact %s, skid %.2f" % [w.name, w.is_in_contact(), w.get_skidinfo()])
+
+
+## The triangles of a trimesh collider within 3 m of a place: what the car's ray struck (its owner's name, then each triangle's corners).
+func _faces_near(c: Object, at: Vector3) -> void:
+	if not c is CollisionObject3D:
+		return
+	for oid in c.get_shape_owners():
+		var o: Node = c.shape_owner_get_owner(oid)
+		for si in c.shape_owner_get_shape_count(oid):
+			var sh: Shape3D = c.shape_owner_get_shape(oid, si)
+			if sh is BoxShape3D and o is Node3D:
+				var bx: Vector3 = (o as Node3D).global_position
+				if bx.distance_to(at) < 3.0:
+					print("OXWATER W8 box of %s: size %s centred (%.2f, %.2f, %.2f)" % [o.name, (sh as BoxShape3D).size, bx.x, bx.y, bx.z])
+				continue
+			if not sh is ConcavePolygonShape3D:
+				continue
+			var f: PackedVector3Array = (sh as ConcavePolygonShape3D).get_faces()
+			var xf: Transform3D = (o as Node3D).global_transform if o is Node3D else Transform3D.IDENTITY
+			for t in range(0, f.size(), 3):
+				var a: Vector3 = xf * f[t]
+				var b: Vector3 = xf * f[t + 1]
+				var d: Vector3 = xf * f[t + 2]
+				if a.distance_to(at) < 3.0 or b.distance_to(at) < 3.0 or d.distance_to(at) < 3.0:
+					print("OXWATER W8 face of %s (%s): (%.2f, %.2f, %.2f) (%.2f, %.2f, %.2f) (%.2f, %.2f, %.2f)" % [o.name, o.get_parent().name if o.get_parent() else "-", a.x, a.y, a.z, b.x, b.y, b.z, d.x, d.y, d.z])
 
 
 ## Pictures of the launch for a look (with a window): from above, and on foot at the road's corner looking down to the water.
