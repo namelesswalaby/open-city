@@ -83423,6 +83423,22 @@ The address and port boxes let the d-pad out already, also while being typed in.
 
 **Not verified.** Only the sample building the check already uses was read, not every painted building. Nothing was looked at on a screen.
 
+## Iteration 957 (2026-12-23 15:57): The shop glass check compares every texel in its place, so glass drawn upside down fails (item 816)
+
+*Written by Claudia, on the Mac.*
+
+**What was asked.** Item 816, found by Codex on 2026-12-23: the shop glass check compares the lowest and the highest alpha of the glass's image and never where they are.
+
+**What was wrong.** The same levels in the wrong places passed. Shown: the old check, given the drawn image turned upside down, passed.
+
+**What changed.** Only the check (`tools/clear_glass.gd`). Each of the 32,768 texels of the glass must be as see-through in the game as it was imported, in its own place. The image turned over is its control: it must be told apart.
+
+**Verified.** The game's glass is right: no texel is more than 3 of 255 off. The game draws a compressed copy of the image, and that moves the alpha a little, so 4 of 255 is allowed (E). The image turned over has 25,312 texels further off than that. The made fault `--clearglass-flip` fails, and so does `--clearglass-break`. The load check: `LOAD fixed=311 roaming=77`, exit 0, no errors.
+
+**The check changed.** `clear_glass` is stricter, and `--clearglass-flip` is in the sweep's list of made faults.
+
+**Not verified.** One model's glass is read, the check's sample. Nothing was looked at on a screen.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

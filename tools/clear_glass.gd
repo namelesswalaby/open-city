@@ -17,9 +17,11 @@ extends SceneTree
 ##      keeps the shared see-through material and casts no shadow; the wall keeps its shadow;
 ##   7. the controls: the painted kit_shopfront_wide_b_painted and the flat kit_shopfront_wide_b
 ##      have nothing see-through (all solid, as before).
+## --clearglass-flip reads the converted glass's image upside down, the same levels in other places: must FAIL.
 ## --clearglass-break draws a see-through model material solid (as before item 816): must FAIL.
 ## Ends with CLEARGLASS: PASS or FAIL.
 
+const ALPHA_SLACK := 4       # of 255: what the image's compression may move a texel's alpha by
 const NAME := "kit_shopfront_wide_painted_glass"
 const PAINTED := "models/kit_shopfront_wide_b_painted.glb"
 const FLAT := "models/kit_shopfront_wide_b.glb"
@@ -54,6 +56,7 @@ func _initialize() -> void:
 	var src: BaseMaterial3D = src_glass.mesh.surface_get_material(0) as BaseMaterial3D
 	var imported := _alpha_range(src.albedo_texture, src.albedo_color.a) if src else []
 	print("CLEARGLASS: imported %s transparency %d, factor %.2f, image alpha %s of 255 (%d levels)" % [src.resource_name, src.transparency, src.albedo_color.a, imported.slice(0, 2), imported[2] if imported.size() > 2 else 0])
+	var had := _alphas(src.albedo_texture, src.albedo_color.a) if src else PackedByteArray()
 	for n: Node3D in copies:
 		root.add_child(n)
 		Look.convert(n, {}, true)
@@ -79,6 +82,25 @@ func _initialize() -> void:
 		_fail("the glass ignores its image's alpha")
 	if drawn.slice(0, 2) != imported.slice(0, 2):
 		_fail("the glass's alpha %s is not the imported %s" % [drawn.slice(0, 2), imported.slice(0, 2)])
+
+	# (texel by texel, each in its own place: the lowest and highest alone passed an image turned over; item 816, Codex 2026-12-23)
+	var now := _alphas(tex, fac, "--clearglass-flip" in OS.get_cmdline_user_args()) if clear and keeps_image and tex is Texture2D else PackedByteArray()
+	# (the game draws a compressed copy of the image: its alpha moves by up to 3 of 255 on 2026-12-23)
+	var wrong := absi(now.size() - had.size())
+	var most := 0
+	for i in mini(now.size(), had.size()):
+		var off := absi(now[i] - had[i])
+		most = maxi(most, off)
+		wrong += int(off > ALPHA_SLACK)
+	var over := _alphas(src.albedo_texture, src.albedo_color.a, true) if src else PackedByteArray()
+	var apart := 0
+	for i in mini(over.size(), had.size()):
+		apart += int(absi(over[i] - had[i]) > ALPHA_SLACK)
+	print("CLEARGLASS: %d of %d texels' alpha is over %d of 255 from the imported one in its place, the furthest %d off; the control, the image turned over: %d are" % [wrong, had.size(), ALPHA_SLACK, most, apart])
+	if had.is_empty() or wrong > 0:
+		_fail("%d of %d texels of the glass are not as see-through as imported" % [wrong, had.size()])
+	if apart < had.size() / 10:
+		_fail("the control: the sample's image is the same turned over, so its places cannot be told")
 
 	# 2. one material
 	if (glass[1] as MeshInstance3D).get_active_material(0) != gm:
@@ -185,6 +207,24 @@ func _alpha_range(tex, factor: float) -> Array:
 			hi = maxi(hi, a)
 			levels[a] = true
 	return [lo, hi, levels.size()]
+
+
+## Every texel's alpha times `factor`, in 255ths, row by row; `turned`: of the image turned over.
+func _alphas(tex, factor: float, turned := false) -> PackedByteArray:
+	var out := PackedByteArray()
+	var img: Image = (tex as Texture2D).get_image() if tex is Texture2D else null
+	if img == null:
+		return out
+	img = img.duplicate() as Image
+	if img.is_compressed():
+		img.decompress()
+	img.clear_mipmaps()
+	if turned:
+		img.flip_y()
+	for y in img.get_height():
+		for x in img.get_width():
+			out.append(clampi(int(round(img.get_pixel(x, y).a * factor * 255.0)), 0, 255))
+	return out
 
 
 func _mesh(n: Node, name: String) -> MeshInstance3D:
