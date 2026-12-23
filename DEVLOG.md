@@ -84100,6 +84100,56 @@ At 150 ms the fault did not show on today's code either (two runs of eight), so 
 
 **Backlog.** Cut a design's nine parts when that design is first drawn, not at the first lost limb (up to 3.8 ms in one frame). The part a shot takes off against the part it was seen to hit: measured next. Pictures from the Windows PC at 1920x1080: one person whole, then with an arm and a leg off, standing and lying.
 
+## Iteration 973 (2026-12-23 17:00): People fall down walls, stairs and off benches, get up where there is room, and a guest sees them lying flat
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.891
+
+The second piece of 687b-2, after Windows 630's plain fall. It was built on another branch and left unfinished; its notes did not say what was left, so its checks were run and what was red was mended.
+
+**What a player sees**
+
+- Somebody knocked against a wall or into a corner slides down it. They stood there at a lean with their limbs hanging, and a dead one stood there for good.
+- Somebody hit by a car while sitting on a bench is thrown and hurt by it. The car used to throw them and leave them unhurt.
+- People get up where there is room: beside a shelf, a step or a bench, not inside it, and not over the edge of a roof. With no room they stay down and try again, for 6 s at most.
+- **A guest sees people lying down.** On every guest's screen anybody down, the dead too, leaned at about 30 degrees with their limbs hanging while the host saw them flat.
+- With the active ragdoll on (rule `base:active_ragdoll`, still off as shipped), a leg shot off mid-stagger brings them down at once, and a guest sees the stagger.
+
+**What changed**
+
+- `core/npc.gd`: the slide down a wall (`_slide_down`), the hit on a sitter (`_seat_struck`), and the place they stand up in (`_standing_spot`, `_room_at`, `_ground_at`). `staggering` is shared.
+- `core/stagger.gd`: a lost leg ends the stagger.
+- `core/net_body.gd`: a guest's copy of a person was still locked upright, as they are when they walk, and the physics turned it back each step. The lock is off on a guest, which only puts the body where the host says.
+- Mended here, not on the branch: the guest's lean above; standing up inside a bench (a loose thing of 20 kg or more now counts as in the way); standing up over an edge.
+- New: `tools/fall_cases.gd` (three entries in the sweep: `fall_cases`, `fall_guest`, `fall_guest_off`) and `tools/fall_cost.gd` (a report).
+
+**Limits**
+
+- No limit of a check already on main was changed. One in the new check was, before it landed. The branch let a guest show somebody loose and upright for 0.35 s at most. With the ragdoll on the host itself does that for up to 0.8 s after a stagger, so the limit is now the host's own time plus 0.15 s: tighter with the ragdoll off, looser with it on. New beside it: the guest's body may lean at most 12 degrees outside what the host's went through in the last 0.4 s.
+
+**Verified**
+
+- `FALL_CASES: PASS`, 398 verdicts: 18 kinds of fall with the ragdoll off and again with it on, then eleven made-fault runs, each turning its own verdict red. The people code on main before this fails it 9 times with the ragdoll off and 7 with it on.
+- Host and guest: `fall_guest` and `fall_guest_off` pass; the guest's body is never outside the host's lean. Told nothing of the stagger, or with the old lock back, they fail (with the lock, 60 degrees outside it).
+- `shove_fall`, `stagger`, `limp`, `fight`, `bumps`, `carfire`, `crash_jolt`, `sit`, `sitpeople`, `body_health`, `body_health_guest`, `bumps_guest`, `friend_hurt_guest`, `body_found_guest`, `stillguest`, `guestsees`, `crowd_fight` pass. The four faults of `shove_fall` and the four of `stagger` each still turn them red. The `balance` one had stopped doing so, because the new slide also brings down somebody only balancing; that fault now switches the slide off as well.
+- What it costs (no window, main thread, middle frame, 30 people knocked down at once, ragdoll off): falling 5.7 to 5.8 ms, main 5.7; lying 5.6 to 5.7, main 5.5; the frames they are let go in 9.5 to 11.5, main 10.2. With it on 6.1 to 6.2 falling, main 6.2. No difference that can be told from the spread.
+- Run again on main as it stood at about 16:20 (only the load check was run on what has landed since): `fall_cases`, `fall_guest`, `fall_guest_off`, `shove_fall` and `stagger` pass.
+- `check_contributing` is red on main for nine names that are not this entry's (Oxgate's water and highway, `mod_scripts`, `script_docs`).
+- Load check: `LOAD fixed=311 roaming=77`, no errors, exit 0.
+- `slopes` is red, and not from this: two parked cars slid in a bungalow block. The sweep saw the same block fail and then pass on two earlier builds. Its two lines about people pass.
+
+**Not verified**
+
+- A window: nobody has looked at any of this. A frame drawn on a graphics card was not timed.
+- Windows. A slow or lossy network. A guest was shown shoves on the flat only, not walls, stairs or seats.
+
+**Backlog**
+
+- The rest of 687b-2: a sound for the shove, and the parts that stick after blowing yourself up.
+- After a stagger some hang loose and nearly upright for up to 0.8 s before they tip (ragdoll on only).
+- `slopes`: the two parked cars in `base:bungalows`.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

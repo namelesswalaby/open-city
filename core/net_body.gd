@@ -31,6 +31,7 @@ const LOOK_EVERY := 0.5
 static var filter_off := OS.get_cmdline_user_args().has("--netinterest-break=all")   # testing: everyone sent everywhere (NETINTEREST N1 must FAIL)
 static var no_hide := OS.get_cmdline_user_args().has("--netinterest-break=draw")   # testing, the guest: far people drawn frozen (NETINTEREST N4 must FAIL)
 static var no_snap := OS.get_cmdline_user_args().has("--netinterest-break=snap")   # testing, the guest: glided back, not put there (NETINTEREST N3 must FAIL)
+static var locked := OS.get_cmdline_user_args().has("--npc-break=locked")   # testing, the guest: held upright as they were (tools/fall_cases.gd G4 must FAIL)
 var interest := false
 var move: MultiplayerSynchronizer
 var _near := {}               # host: peer id -> sent now
@@ -86,6 +87,12 @@ func _ready() -> void:
 	if not multiplayer.is_server():
 		body.freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
 		body.freeze = true
+		# Turned as the host says: a person is locked upright until they fall, and the host lets go of that lock, but
+		# nothing told the guest. The physics put them back upright each step, so a guest saw everybody who was down,
+		# the dead too, leaning at 30 degrees with their limbs hanging (item 687b-2).
+		if not locked:
+			body.axis_lock_angular_x = false
+			body.axis_lock_angular_z = false
 
 
 func _sent_to(peer: int) -> bool:
