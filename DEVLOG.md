@@ -82803,6 +82803,28 @@ Landed on main on the manager's order (walaby, 2026-12-23 afternoon: "push every
 
 **Not verified.** A car driven along the strip; walking in through a painted door; a guest; frame time in the game; a second reader. Pictures from the branch (1280x720): `.test/manager/town_assembly/ta1_strip_*.png`, not committed.
 
+## Iteration 933 (2026-12-23 14:03): a guest asking for a car, and a guest's map, are checked: both guest halves owed by Iterations 922 and 924 pass
+
+*Written by Claudia, on the Mac.*
+
+**What a player sees.** Nothing new; the game is not changed. A guest who asks for a car now has a check behind it, and so has the map a guest draws.
+
+**What changed.** Tests only, so no version step.
+- `tools/guest_spot.gd` (`guestspot`, new, host and guest): both copies build the same slab and a 15-degree hill high over the city; the guest sends the real `request_spawn`. Open ground: the host makes one sedan, the guest shows it at the same place (1.5 m) and upright, nobody is told. A Borg at the guest's own feet: the guest is told once on its own screen ("No room ...") and nothing is made or moved on either copy. A sedan along and across the hill: made and upright on both copies after 2.5 s.
+- `tools/mapmarks.gd`: with `--mapmarks-guest` the host waits for a guest, which runs line, stations, symbol, sheet, rims and water on its own map picture (its own bake folder) and reports the count of failed verdicts; the host fails if any did. `sweep.json`: `guestspot` is new, `mapmarks` has its guest. Catalog lines for both.
+
+**Verified.** Headless on Mark, one host and one guest, on main at 2318e8413.
+- Load check: `LOAD fixed=311 roaming=77`, no errors, exit 0.
+- `GUESTSPOT: PASS` (host exit 0, guest exit 0): 18 lines. Made faults, each FAIL on the host: `--spawn-break=anyway` (the Borg is made despite the refusal, so 2 lines on the host and the guest), `--spawn-break=level` (no sedan on the hill; the guest is told "No room", 4 lines).
+- `MAPMARKS: PASS` with a guest: 0 of its verdicts failed; the guest's water: 0 of 8,800 places differ, 0 of 206 wet places painted as land, 0 of 2,129 dry as water. With `--mapmarks-break=corners` on the guest alone the host FAILs "guest: ... failed 2 verdicts" (75 of 206 wet places land, as on the host's own fault).
+- A first run of `guestspot` failed on one line of my own making (it compared the guest's told list with a stale one); mended in the check, not the game. No fault was found in the game.
+
+**The checks changed.** `guestspot` is new. `mapmarks` is stricter: its sweep run now needs a guest.
+
+**Not verified.** Windows, a window, the look of either. A guest on a real hill of the map (the slab and hill are built by the check). A guest asking for an aircraft or a boat. Guest map on the Oxgate water branch. `lore` is still not run through.
+
+**Backlog.** Iterations 923 and 932's guest halves next, then items 710 and 667.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

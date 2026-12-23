@@ -25,26 +25,45 @@ extends Node
 ##             (or over it) for a dot and a half of the picture all round, the picture says so too;
 ##             a road, a building or the block's own paint drawn there is not counted. With
 ##             --mapmarks-break=corners (those squares painted from their corners alone, as before) it must FAIL
+## And a guest's map (Iteration 924's owed half):
+##     -- --host --mapmarks --mapmarks-guest --map=base:region --port=N       the host also waits for a guest
+##     -- --join=127.0.0.1 --mapmarks --map=base:region --bake-dir=OTHER --port=N   the guest, beside it
+## The guest runs line, stations, symbol, sheet, rims and water on its own map picture, painted from
+## its own ground (a bake folder of its own), and tells the host how many failed; the host fails if any did.
+## `--mapmarks-break=corners` on the guest alone must FAIL the host's run ("guest").
 ## Ends with MAPMARKS: PASS or FAIL.
 
 const LINE := "ditch_line"
 
 var main: Node
 var failed := 0
+var guest_failed := -1                     # what the guest said (-1: nothing yet)
+var guest_text := ""
+var is_guest := false
 
 
 func run(m: Node) -> void:
 	main = m
+	is_guest = not multiplayer.is_server()
+	var want_guest: bool = OS.get_cmdline_user_args().has("--mapmarks-guest") and not is_guest
 	while not main.in_game or main.local_player() == null:
 		await get_tree().physics_frame
 	for i in 10:
 		await get_tree().physics_frame
+	if want_guest:
+		var waited := 0.0
+		while multiplayer.get_peers().is_empty() and waited < 90.0:
+			await get_tree().create_timer(0.5).timeout
+			waited += 0.5
+		_say(not multiplayer.get_peers().is_empty(), "guest: one joined (%.1f s)" % waited)
 	var mv: Node = main.map_view
 	var rec: Dictionary = {}
 	for r in main.map.get("lines", []):
 		if r is Dictionary and str(r.get("name", "")) == LINE:
 			rec = r
 	if rec.is_empty():
+		if is_guest:
+			_theirs.rpc_id(1, 99, "")
 		print("MAPMARKS: FAIL (the map %s has no line %s: run with --map=base:region)" % [main.map_id, LINE])
 		get_tree().quit()
 		return
@@ -109,6 +128,18 @@ func run(m: Node) -> void:
 		_say(ok, "rims: %s, %d places, closed" % [e.get("name", "?"), 0 if rim.is_empty() else rim["points"].size()])
 
 	_water(mv)
+	if is_guest:
+		print("MAPMARKS guest: %d failed" % failed)
+		_theirs.rpc_id(1, failed, "")
+		await get_tree().create_timer(1.0).timeout
+		get_tree().quit()
+		return
+	if want_guest:
+		var t := 0.0
+		while guest_failed < 0 and t < 120.0:
+			await get_tree().create_timer(0.5).timeout
+			t += 0.5
+		_say(guest_failed == 0, "guest: its own map picture failed %d verdicts (%.1f s)" % [guest_failed, t])
 
 	# homes
 	var homes: Node = main.homes
@@ -235,6 +266,12 @@ func _water(mv: Node) -> void:
 	_say(wet >= 100 and dry >= 100 and wet_as_land == 0 and dry_as_sea == 0,
 		"water: %d squares an earthwork reaches into; of %d wet places in them %d are painted as land, of %d dry ones %d as water %s; %d of the squares painted from the ground, %d of the %d that may be kept as kept; the picture took %d ms (%.0f of it choosing them and reading the kept ones, %.0f its key)" % [
 			city.earth.touch.size(), wet, wet_as_land, dry, dry_as_sea, at if not at.is_empty() else "", int(mv.stats.get("cut_squares", 0)), int(mv.stats.get("cut_kept", 0)), int(mv.stats.get("cut_plain", 0)), mv.stats["ms"], float(mv.stats.get("cut_ms", 0.0)), float(mv.stats.get("key_ms", 0.0))])
+
+
+@rpc("any_peer", "reliable")
+func _theirs(n: int, text: String) -> void:
+	guest_failed = n
+	guest_text = text
 
 
 func _store(path: String, bytes: PackedByteArray) -> void:

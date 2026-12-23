@@ -1145,6 +1145,7 @@ func _ready() -> void:
 			shots_tool.run(self)
 		elif arg == "--mapmarks":        # check: the big map's lines, stations, earthworks' rims and homes taken (tools/mapmarks.gd; core/map_view.gd; with --map=base:region), then quit
 			var marks_tool: Node = load("res://tools/mapmarks.gd").new()
+			marks_tool.name = "MapMarks"           # (the same path on both, for a guest's report)
 			add_child(marks_tool)
 			marks_tool.run(self)
 		elif arg == "--piers":           # check: a deck's piers out of the roads below, on the land, solid (tools/piers.gd; with --map=base:region), then quit
@@ -1709,6 +1710,11 @@ func _ready() -> void:
 			var spot_tool: Node = load("res://tools/spawn_spot.gd").new()
 			add_child(spot_tool)
 			spot_tool.run(self)
+		elif arg == "--guestspot":       # check, both halves (host and a guest): a guest asks for cars (tools/guest_spot.gd; Iteration 922), then quit
+			var gspot_tool: Node = load("res://tools/guest_spot.gd").new()
+			gspot_tool.name = "GuestSpot"          # (the same path on both, for the rpc)
+			add_child(gspot_tool)
+			gspot_tool.run(self)
 		elif arg == "--runabout-frames": # check: what the runabout costs a frame against the sedan, and that it stays upright (tools/runabout_frames.gd; item 229), then quit
 			var rf_tool: Node = load("res://tools/runabout_frames.gd").new()
 			add_child(rf_tool)
