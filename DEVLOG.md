@@ -82458,6 +82458,45 @@ In the checks, and whether each is stricter or looser:
 
 **Backlog**: TWOCOPY's five lines stay red and want their own items; Iteration 281's backlog entry for the car sounds is done.
 
+## Windows WNUM (2026-12-23 10:35): Oxgate's glass works, pieces 11 and 12, ready on the branch `ready/oxgate-glass-works`, not landed
+
+*Written by Claude, on the PC.*
+
+**Ready, not landed.** Nothing here is on main. The branch waits for the water (`oxgate/water`): walaby's order is the ground and the water first, then the city. The manager gives the entry its number and the game its version when it lands.
+
+**What came in.** The five commits of `oxgate/works-hot` that are the glass works (30c31f6d5, f2ced3abf, d3f1e6adb, 9d71cd67c, 2bf394a98), picked onto today's main. They hold all of `oxgate/works-west`. None of that branch's town merges came with them. That is 19 squares at x -80 to -76, z 83 to 87, the squares the map writes x -8050 to -7550, z 8250 to 8750:
+- piece 11, the way out: 10 squares, 13 buildings, 12 marked spaces;
+- piece 12, the hot end: 9 squares, 4 buildings (the furnace hall, the forming hall, the batch house and the half conveyor).
+Each piece has its own commit. A last commit holds the files the tools write.
+
+**Conflicts, each settled on main's newer code.**
+- `tools/make_region.py`: main's county, campus and `IN_THE_MAP` lines kept, and the works' import, `lower()`, squares, roads, cells and ragged-edge line added.
+- `tools/make_painted_json.py`: main's version kept, with `oxgate_glass_warehouse` added to DARK and piece 12's ALWAYS added (the furnace hall lit every night, share 1.0).
+- `tools/sweep.json` and `docs/testing_catalog.md`: main's lines kept, with the works' two checks and their made faults added.
+- `tools/map_sections.json`: piece 12 put its eight hot-end squares in `carry_ways`. No way crosses them, on main or on `works-hot`. Without the eight entries, `check_ways.py` and `check_section.py country_south_west` pass B1 (187 squares, 0 under a way). The entries are left out, so the checks stay stricter.
+- `region.json` and `painted.json` were remade by `tools/make_region.py` and `tools/make_painted_json.py`, never merged by hand. Against main, region.json gains the 19 cells, one road ([-78, 83] to [-78, 88]) and the works' level corners. painted.json gains 11 models and changes none.
+
+**Verified (Python only: no Godot, no Blender).** Each check ran first on main and then on the branch.
+- `make_oxgate_works_west.py`: OXGATE_WORKS_WEST: PASS (19 squares), 33 lines. All 14 made faults FAIL as meant, and none writes a file: lot, overlap, lane, door, landing, rail, cars, street, cell, bridge, truck, conveyor, level, post.
+- `make_painted_json.py`: PAINTED WINDOWS: PASS, 282 models, all 102 placed. `--break=color` fails.
+- `check_ways.py`: 56 checks, 1 failed, on main and on the branch. The red is the same `house_plot` corner [4, -6]. 1135 squares read, against main's 1116.
+- `check_earth.py`: 61 verdicts, the same 3 FAIL lines on main and on the branch (branches_e1, branches_lake_ramp, north_arrivals).
+- `plan_oxgate_town.py`: PLAN_TOWN: PASS. "No square already built is wet or lowered" holds for 380 squares.
+- `check_section.py --quick`: `oxgate` PASS and `country_south_west` PASS, the same on main. The works' squares are in country_south_west. Both have 4 owed.
+- The other Oxgate makers and plans all PASS: main, downtown, county, campus, edge, strip, hospital, flats, slice, ground, districts, master. `make_oxgate_river.py` fails on main and on the branch alike, since the gorge is off the map on main. Its lines are the same apart from the square count.
+- Dry under the planned water: none of the 19 squares is wet, and no corner of them is lowered. The nearest is column -80, 176 to 185 m from the planned ring (`plan_oxgate_town.py` `bank()`). The other columns are 276 m or more.
+- A trial merge with `oxgate/water` (be55c8b52), local and thrown away after. With region.json and painted.json remade, the works still PASS and OXGATE_RIVER PASSES, with 383 squares looked at. check_ways, check_earth and PLAN_TOWN were as before. The gorge lowers corners x -8150 and west, and the works level corners x -8050 and east, so the two never set the same corner. **For the landing:** painted.json's `"oxgate_gorge_bridge": {"far_at": 420}` comes from `oxgate/water`, and `make_painted_json.py` does not write it. Merging painted.json by taking one side drops it, and OXGATE_RIVER then fails ("far copy takes over 160 m"). Keep both sides' entries, then run the tool.
+
+**Owed (not checked here).**
+- The load check: `godot --headless --path . -- --host --dump=8`.
+- The walk in the game: `tools/oxgate_works_west.tscn` (OXGATE_WORKS_WEST_WALK), with its made faults shut, post, path, gone, side, truck and pavement.
+- The sweep's `oxgate_works_west_walk`.
+- Re-importing the eight new models before any of those: `godot --headless --import`.
+- How the works look by day and by night, on the Windows PC, at matched shots.
+- A truck driven by its own physics through the sand shed and under the bridge.
+- The gorge has to run past row 83 to sit beside column -80's rows 84 to 87. It is dug only from rows 76 to 83 now.
+All these were run on `works-hot` on 2026-12-22, on that branch's map, not on this one.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
