@@ -1,0 +1,59 @@
+{
+  "model": "oxgate_picnic_table",
+  "file": "mods/base/models/oxgate_picnic_table.glb",
+  "bytes": 56160,
+  "blender": "5.3.0",
+  "built": "2026-12-22",
+  "build_seconds": 0.09,
+  "triangles": 948,
+  "size_m": [
+    2.18,
+    1.526,
+    1.01
+  ],
+  "roles": [
+    "cedar",
+    "cedar_dark",
+    "cedar_new",
+    "frame_green",
+    "steel_galv",
+    "tag_brass"
+  ],
+  "notes": "Oxgate municipal park picnic table (oxgate_picnic_table, asymmetrical 2.18 x 1.53 m, +Z front): five-plank weathered cedar tabletop with one lighter replacement board, extended east accessible wheelchair overhang with diagonal cantilever brace, shorter two-plank side benches, painted green steel-pipe walk-through frame with sunken ground anchors, off-center galvanized umbrella collar, and municipal brass tag plate. Solid collider: solid-colonly.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_picnic_table",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 648,
+      "roles": [
+        "frame_green",
+        "tag_brass",
+        "cedar",
+        "steel_galv",
+        "cedar_new",
+        "cedar_dark"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 300,
+      "roles": [
+        "cedar"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,146 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_campus_bollard_painted.glb" id="oxgate_campus_bollard_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_science_hall_painted.glb" id="oxgate_science_hall_painted"]
+
+[sub_resource type="Curve3D" id="pavement"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, -49.25, 0, -41, 0, 0, 0, 0, 0, 0, 49.25, 0, -41, 0, 0, 0, 0, 0, 0, 49.25, 0, 49.25, 0, 0, 0, 0, 0, 0, -49.25, 0, 49.25),
+"tilts": PackedFloat32Array(0, 0, 0, 0)
+}
+point_count = 4
+
+[node name="oxgate_quad_69_77" type="Node3D"]
+script = ExtResource("block")
+title = "The science hall, Oxgate University"
+ground_color = Color(0.36, 0.42, 0.27, 1)
+more = {"roads": false, "pavement_ring": false, "paint_reach": 50, "scatter": [{"models": ["models/tree_oak.glb"], "leaves": ["#5a8a4c"], "height": [9.5, 9.9], "kind": "tree", "count": 1, "area": [-42.3, -26.7, -42.1, -26.5], "gap": 0.5, "seed": 7820, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb"], "leaves": ["#4f7e45"], "height": [8.5, 8.9], "kind": "tree", "count": 1, "area": [-41.7, 9.7, -41.5, 9.9], "gap": 0.5, "seed": 7821, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb"], "leaves": ["#66944f"], "height": [11.0, 11.4], "kind": "tree", "count": 1, "area": [-42.7, 30.5, -42.5, 30.7], "gap": 0.5, "seed": 7822, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb"], "leaves": ["#5a8a4c"], "height": [10.0, 10.4], "kind": "tree", "count": 1, "area": [41.5, -33.1, 41.7, -32.9], "gap": 0.5, "seed": 7823, "clear": [], "anywhere": true}, {"models": ["models/tree_poplar.glb"], "leaves": ["#4f7e45"], "height": [11.0, 11.4], "kind": "tree", "count": 1, "area": [42.1, -16.3, 42.3, -16.1], "gap": 0.5, "seed": 7824, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb"], "leaves": ["#66944f"], "height": [9.0, 9.4], "kind": "tree", "count": 1, "area": [42.3, 25.1, 42.5, 25.3], "gap": 0.5, "seed": 7825, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb"], "leaves": ["#5a8a4c"], "height": [10.5, 10.9], "kind": "tree", "count": 1, "area": [41.7, 39.3, 41.9, 39.5], "gap": 0.5, "seed": 7826, "clear": [], "anywhere": true}], "street_things": [["base:bike_rack_painted", -41.4, -2.6, 90], ["base:bike_rack_painted", 41.6, 10.2, 90], ["base:bike_rack_painted", 41.2, 15.0, 90], ["base:bench", -8.8, 45.0, 0], ["base:bench", 41.0, -4.4, 90], ["base:bench", -44.9, -13.2, 270], ["base:bin", -5.6, 45.2, 0], ["base:bin", 38.2, 6.2, 90]], "street_mix": false}
+metadata/_about = "A square of Oxgate's university (tools/plan_oxgate_university.py). Written by tools/make_oxgate_quad.py: do not edit by hand."
+metadata/holds = 1
+metadata/foot = [["science, north door", [[0.0, -40.0], [0.0, -30.0]]], ["science, south door", [[0.0, 49.25], [0.0, 36.0]]], ["science, west door", [[-49.25, 3.0], [-31.0, 3.0]]], ["science, east door", [[49.25, 3.0], [31.0, 3.0]]], ["Station Street", [[-50.0, -41.0], [50.0, -41.0]]], ["Elm walk", [[-50.0, 49.25], [50.0, 49.25]]], ["the walk east", [[49.25, -41.0], [49.25, 50.0]]], ["the walk west", [[-49.25, -41.0], [-49.25, 50.0]]]]
+metadata/drives = []
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="SidewalkNorth" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0, -41.0)
+script = ExtResource("paint")
+size = Vector2(100.0, 4.0)
+color = Color(0.553, 0.553, 0.533, 1)
+
+[node name="KerbNorth" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0, -42.85)
+script = ExtResource("paint")
+size = Vector2(100.0, 0.3)
+color = Color(0.675, 0.675, 0.65, 1)
+
+[node name="ElmWalk" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0, 48.45)
+script = ExtResource("paint")
+size = Vector2(100.0, 3.1)
+color = Color(0.553, 0.553, 0.533, 1)
+
+[node name="WalkWest" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48.45, 0, 5.5)
+script = ExtResource("paint")
+size = Vector2(3.1, 89.0)
+color = Color(0.553, 0.553, 0.533, 1)
+
+[node name="WalkEast" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.45, 0, 5.5)
+script = ExtResource("paint")
+size = Vector2(3.1, 89.0)
+color = Color(0.553, 0.553, 0.533, 1)
+
+[node name="PathNorth" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0, -37.5)
+script = ExtResource("paint")
+size = Vector2(3.6, 3.0)
+color = Color(0.553, 0.553, 0.533, 1)
+
+[node name="PathSouth" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0, 44.45)
+script = ExtResource("paint")
+size = Vector2(4.8, 4.9)
+color = Color(0.553, 0.553, 0.533, 1)
+
+[node name="PathWest" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -41.45, 0, 3.0)
+script = ExtResource("paint")
+size = Vector2(10.9, 3.2)
+color = Color(0.553, 0.553, 0.533, 1)
+
+[node name="PathEast" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.45, 0, 3.0)
+script = ExtResource("paint")
+size = Vector2(10.9, 2.8)
+color = Color(0.553, 0.553, 0.533, 1)
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Science" parent="Buildings" instance=ExtResource("oxgate_science_hall_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0, 3.0)
+metadata/pad = "science"
+metadata/height = 19.3
+metadata/walk_in = true
+metadata/about = "The science hall"
+
+[node name="Bollard1" parent="Buildings" instance=ExtResource("oxgate_campus_bollard_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48.5, 0, -37.6)
+metadata/pad = false
+
+[node name="Bollard2" parent="Buildings" instance=ExtResource("oxgate_campus_bollard_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.5, 0, -37.6)
+metadata/pad = false
+
+[node name="Bollard3" parent="Buildings" instance=ExtResource("oxgate_campus_bollard_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50.0, 0, -37.6)
+metadata/pad = false
+
+[node name="Lamps" type="Node3D" parent="."]
+
+[node name="Lamp1" type="Node3D" parent="Lamps"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -33.0, 0, -38.3)
+script = ExtResource("lamp")
+
+[node name="Lamp2" type="Node3D" parent="Lamps"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -6.0, 0, -38.3)
+script = ExtResource("lamp")
+
+[node name="Lamp3" type="Node3D" parent="Lamps"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 24.0, 0, -38.3)
+script = ExtResource("lamp")
+
+[node name="Lamp4" type="Node3D" parent="Lamps"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -46.2, 0, -17.5)
+script = ExtResource("lamp")
+
+[node name="Lamp5" type="Node3D" parent="Lamps"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -46.2, 0, 20.0)
+script = ExtResource("lamp")
+
+[node name="Lamp6" type="Node3D" parent="Lamps"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 46.2, 0, -24.5)
+script = ExtResource("lamp")
+
+[node name="Lamp7" type="Node3D" parent="Lamps"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 46.2, 0, 7.2)
+script = ExtResource("lamp")
+
+[node name="Lamp8" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.5, 0, 46.2)
+script = ExtResource("lamp")
+
+[node name="Lamp9" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.0, 0, 46.2)
+script = ExtResource("lamp")
+
+[node name="Lamp10" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.5, 0, 46.2)
+script = ExtResource("lamp")
+
+[node name="Pavement" type="Path3D" parent="."]
+curve = SubResource("pavement")

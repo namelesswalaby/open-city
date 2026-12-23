@@ -16,7 +16,6 @@ more = {"scatter": [{"models": ["models/tree_oak.glb", "models/tree_poplar.glb"]
 metadata/_about = "A square of Oxgate's downtown (docs/towns/oxgate.md). Written by tools/make_oxgate_campus.py: do not edit by hand."
 metadata/holds = [0, 0, 0, 1]
 metadata/alley = []
-metadata/ends = [[-72, 78]]
 metadata/drives = []
 
 [node name="Paint" type="Node3D" parent="."]

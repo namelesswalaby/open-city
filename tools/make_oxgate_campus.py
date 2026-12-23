@@ -222,8 +222,6 @@ def write(nm, q):
     path = os.path.join(D.OUT, nm + ".tscn")
     text = open(path, encoding="utf-8").read()
     text = text.replace('title = "%s Street, Oxgate, %s to %s"' % (("Elm",) + GRID[SQUARES[nm][0]]), 'title = "%s"' % TITLES[SQUARES[nm]])
-    if SQUARES[nm] == PRESIDENT:                            # Sixth Street stops at the Elm walk until the quad's row takes it on
-        text = text.replace("\nmetadata/drives = ", "\nmetadata/ends = [[-72, 78]]\nmetadata/drives = ", 1)
     open(path, "w", encoding="utf-8", newline="\n").write(text)
     return cost
 
