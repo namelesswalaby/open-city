@@ -84449,6 +84449,29 @@ Next: a guest is arrested in a car.
 **Not verified.** Windows, a window, and a guest. The check asks with rays; nobody has stood a player on the roof's lip or the board.
 
 **Backlog.** The gorge bridge's 8 places. Card Q20: `lanes` once more on this map.
+## Iteration 990 (2026-12-23 17:20): the gorge and Main Street's bridge on a guest's screen are checked: the gorge's guest half passes (H1 to H4)
+
+*Written by Claudia, on the Mac.*
+
+**What a player sees.** Nothing new; the game is not changed. A guest at the gorge sees the same ground and water as the host, drives a car over Main Street's bridge both ways, stands on both banks and the park's shore, and sails a motorboat down the river and back; the host's copies agree and nobody is through the ground or floating.
+
+**What changed.** Tests only, so no version step. New `tools/gorge_guest.gd` (`--gorgeguest --map=base:region`, host and guest; `--gorgeguest-only=water|car|bank|boat`), reading its constants from `tools/oxgate_gorge.gd`, which it does not edit. The older G6 (a guest swimming) stays.
+- H1: the guest's ground and waterline at 150 places (the river's middle and 60 and 120 m either side, the bridge's line, the old probes; 72 wet) are the host's: 0.000 m.
+- H2: the guest asks for a sedan on Main Street at one end of the bridge and drives it across, east then west: across in 50 s each way; the host's copy 0.27 and 0.69 m from the guest's at the end; on the deck all the way (the host reads the deck's height before, and watches 143 and 142 looks: within 0.06 m).
+- H3: the guest on the west bank's top, the east bank's top and the park's shore: the host has it 0.00 m from where it says, on the ground.
+- H4: the guest's motorboat south down the gorge and back to the bridge: never aground (3.42 m least under the keel), the host's boat 0.27 m from the guest's, upright.
+
+**Verified.** Headless on Mark, one host and one guest, on main at 9d18fbb88 (rebased onto the newest before landing).
+- Full run: `GORGEGUEST: PASS` (15 verdicts), host and guest exit 0, about 13 minutes.
+- Made faults on the guest alone: `--gorgeguest-break=wet` (waterline 1 m high) fails H1 (1.000 m); `--gorgeguest-break=lift` (everything 3 m high) fails H3 (3.00 m at all three places). The lift is on every vehicle too (H2 and H4) by the same line; not run on those parts.
+- Load check: `LOAD fixed=311 roaming=77`, no errors, exit 0.
+- PLAN_GROUND's "held" line is left as told.
+
+**Faults seen in the gorge's own scenes.** None seen by this check.
+
+**Not verified.** Windows, a window. The boat passing under the bridge: it was sailed south of it only (from the park, 8040, down), not north through the span. Not in the sweep (13 minutes).
+
+**Backlog.** Iteration 971's mend (the town guest check's travel).
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
