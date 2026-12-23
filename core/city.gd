@@ -258,6 +258,10 @@ var kept_mb := 0.0                # ...what they hold together, by each one's me
 var mb_of: Dictionary = {}        # Vector2i -> what square k took in memory as it was built (megabytes: the process's memory and the card's, before its first piece and after its last; tools/keep_squares.gd)
 var frame_log: Array = []         # the pieces of block work done in the newest frame that did any, "name ms" (tools/arrive.gd prints them for a slow frame)
 var frame_logged := -1            # ...and that frame
+var _named_ms := 0.0             # the pieces' time added up: what is left of a long part of the city's step has no name yet (_name_rest)
+const NAMED_MS := 12.0           # a part of the step with this much unnamed is named in the frame's log, so the lag report's "Doing" is never empty for it
+var fault_unnamed := "--lagrec-break=parts" in OS.get_cmdline_user_args()   # neither is named, as before (L19 must FAIL)
+var fault_stall_ms := 0          # tools/lag_recorder.gd (L19): the city's work and a kept file's opening each take this much longer
 var _routes_frame := -1           # the frame a block's routes were last placed in, and how many were placed in it
 var _routes_in_frame := 0
 var _baking: Array = []          # blocks whose routes are being worked out on another thread: [mesh, cell, its waking, root id] (see _collect_routes)
@@ -372,14 +376,19 @@ func _physics_process(delta: float) -> void:
 	_tick -= delta
 	if _tick <= 0.0:
 		_tick = 0.25
+		var named := _named_ms
+		var refresh_began := Time.get_ticks_usec()
 		refresh(false, false)
+		_name_rest("listing the squares", refresh_began, named)
 		if not middle.is_empty():
 			Middle.update(self, middle, _anchor_list().map(func(a): return a[0]))
 	elif not middle.is_empty():
 		Middle.update(self, middle, [], false)      # (each frame: tiles read are put in, more asked for)
 	_track_movers(delta)
 	var work_began := Time.get_ticks_usec()
+	var had_named := _named_ms
 	_work()
+	_name_rest("the city's other work", work_began, had_named)
 	stats["work_usec"] = int(stats.get("work_usec", 0)) + Time.get_ticks_usec() - work_began      # block work, added up (tools/cost_tour.gd)
 	if _mask_stale:
 		_mask_stale = false
@@ -1841,6 +1850,8 @@ func _work() -> void:
 		var stall := Time.get_ticks_usec()
 		while Time.get_ticks_usec() - stall < 10000:
 			pass                     # (tools/cost_tour.gd's fault: 10 ms of every frame's block work spent waiting)
+	if fault_stall_ms > 0:
+		OS.delay_msec(fault_stall_ms)
 	_measure_supply()
 	if _to_free.size() > FREE_PILE:
 		_free_one()                  # (driving on, blocks always waking: the pile is kept short)
@@ -1860,7 +1871,10 @@ func _work() -> void:
 			break
 		first = false
 	if first and bake_ahead != null and forced_budget_usec <= 0:
+		var idle_began := Time.get_ticks_usec()
+		var named := _named_ms
 		bake_ahead.idle(int(float(stream["ceiling_ms"]) * 1000.0))   # nothing waited: the kept city bakes a piece (core/bake_ahead.gd)
+		_name_rest("the idle bake", idle_began, named)
 	while not _to_free.is_empty() and Time.get_ticks_usec() - began < budget and not _hurry and not _waking_near():
 		_free_one()                  # blocks left behind go once somebody's arrival has had what it needs
 
@@ -2090,12 +2104,29 @@ func _piece_took(piece: String, k: Vector2i, began: int) -> float:
 	stats["pieces"] = all
 	_note_est(piece, ms)
 	_note_est(_est_key(piece, k), ms)
+	_named_ms += ms
+	var parts := ""
+	if piece == "heights" and ms >= NAMED_MS and not fault_unnamed and cell_at(k).has("building"):
+		parts = " [%s]" % cell_at(k)["building"].get("heights_parts", "its stamp's files asked for")
+	_frame_note("%s %.0f" % [piece, ms] if ms < 5.0 else "%s %.0f (%s)%s" % [piece, ms, cell_at(k)["block_id"], parts])
+	return ms
+
+
+func _frame_note(what: String) -> void:
 	var frame := Engine.get_process_frames()
 	if frame != frame_logged:
 		frame_logged = frame
 		frame_log = []
-	frame_log.append("%s %.0f" % [piece, ms] if ms < 5.0 else "%s %.0f (%s)" % [piece, ms, cell_at(k)["block_id"]])
-	return ms
+	frame_log.append(what)
+
+
+## What a part of the step begun at `began` (usec) took beside the pieces it did (`named`: _named_ms as it began),
+## put in the frame's log when it is long. walaby's 0.1.899 stood 509 ms at Oxgate's edge in a step nothing named.
+func _name_rest(what: String, began: int, named: float) -> void:
+	var rest := (Time.get_ticks_usec() - began) / 1000.0 - (_named_ms - named)
+	if rest >= NAMED_MS and not fault_unnamed:
+		_frame_note("%s %.0f" % [what, rest])
+		_named_ms += rest
 
 
 func _anchors() -> Array:
@@ -2182,6 +2213,9 @@ func _build_step(k: Vector2i, at_once: bool = false) -> bool:
 			var t_models := Time.get_ticks_usec()
 			b["models"] = _models_want(k)    # and the models it will draw, read on another thread the first time (item 38; _models_waiting)
 			var t_end := Time.get_ticks_usec()
+			if t_end - t_file >= int(NAMED_MS * 1000.0):      # (said in the lag report: which part of a long one it was)
+				var fp: Array = b.get("file_parts", [0.0, 0.0])
+				b["heights_parts"] = "kept file opened %.0f, stamp %.0f, ground copied %.0f, models asked for %.0f" % [fp[0], fp[1], (t_models - t_start) / 1000.0, (t_end - t_models) / 1000.0]
 			if t_end - t_file > int(float(stats.get("heights_piece_most_us", 0.0))):   # (item 537, run 2: the piece's slowest, by part)
 				stats["heights_piece_most_us"] = t_end - t_file
 				stats["heights_piece_most"] = "%s %s: the kept file read %.1f ms, its stamp worked out %.1f ms, snap and job begun %.1f ms, models listed and asked for %.1f ms" % [
@@ -2492,6 +2526,8 @@ func _square_file(k: Vector2i, b: Dictionary) -> void:
 	if fault_keptback:
 		return
 	var path := Baked.path_of(self, k)
+	if fault_stall_ms > 0:
+		OS.delay_msec(fault_stall_ms)
 	var data = Baked.load_file(path)
 	var t_stamp := Time.get_ticks_usec()
 	b["file_parts"] = [(t_stamp - a) / 1000.0, 0.0]      # (item 537: the file read, then its stamp worked out, in ms)

@@ -85147,6 +85147,42 @@ Load check on the merged result: `LOAD fixed=311 roaming=77`, no errors, exit 0 
 **Backlog.** Rerunning `tools/make_oxgate_main.py` today rewrites 16 of Main Street's squares with painted garages, back yards and
 racks that came after they were last written; it does so without this change too, and was left for whoever judges that look.
 
+## Iteration 1010 (2026-12-23 18:33): The lag report says which part of a long piece of city work was long
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.909
+
+walaby's 0.1.899 stood still for 2.1 seconds at Oxgate's mall and for half a second at its edge. The report said
+"heights 2083" for the first and nothing at all for the second, so neither could be traced.
+
+**What changed.** In the lag report's "Doing":
+- a "heights" piece of 12 ms or more says its parts: the kept file opened, its stamp, the ground copied, the
+  models asked for;
+- 12 ms or more of the idle bake, of listing the squares, or of the city's other work is named, where it was silent.
+
+Nothing a player sees changes, and no kept square is outdated by it.
+
+**What was looked for and not found.** The trip was made three times on Sherry (arrive at (-7964, 8042), stand,
+drive to the mall, arrive at the mall and at (-6343, 7800)): with no kept files, with outdated ones, and in a
+window with a new user folder. The longest "heights" piece was 107 ms, nearly all of it the stamp. So the 2.1 s is
+NOT reproduced here and NOT mended by this. The suspect, not proved: an outdated kept file is opened whole, by way
+of a temporary copy, on the main thread, and no line of the log counts that time. The next report says.
+
+**Verified.** The load check: `LOAD fixed=311 roaming=77`, no error, exit 0. `--lagrec` has a new verdict, L19: a kept file held 40 ms reads "heights 44
+(base:shore) [kept file opened 44, stamp 0, ground copied 0, models asked for 0]", and work held 40 ms with no piece
+reads "the city's other work 48". With `--lagrec-break=parts` (both unnamed, as before) L19 fails. The check is
+stricter by one verdict.
+
+L15 of the same check was red on main before this: the recorder keeps four rows of one second, and on a busy machine
+the check's own slow stretch had used them up just before the step it holds for 80 ms. It lets that second go by
+first. Neither stricter nor looser.
+
+**Not verified.** On Windows, and on a slow disk.
+
+**Next.** One run to the mall on Windows with outdated kept files; then opening kept files off the main thread, which
+is built and waits for its last check.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
