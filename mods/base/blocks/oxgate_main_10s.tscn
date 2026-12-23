@@ -179,15 +179,6 @@ metadata/height = 45.0
 metadata/walk_in = true
 metadata/front = 13.0
 
-[node name="Lit" type="Node3D" parent="Buildings/Home1"]
-script = ExtResource("night_glass")
-target = NodePath("..")
-role = "glass"
-share = 0.4
-glass = Color(0.14, 0.2, 0.24, 1)
-power = 1.0
-by_world = true
-
 [node name="Bays" type="Node3D" parent="."]
 
 [node name="Vehicles" type="Node3D" parent="."]

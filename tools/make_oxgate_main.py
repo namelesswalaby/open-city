@@ -45,6 +45,7 @@ DEPTH = {no: d for b in BLOCKS.values() for no, d in b.get("DEEP", {}).items()} 
 # A home's model: (from its middle to its front wall or porch, its height).
 HOME = {"kit_victorian_brick": (8.9, 12.6), "kit_victorian_frame": (8.4, 13.1), "kit_garden_flats": (7.0, 13.3), "kit_garden_flats_b": (7.1, 11.9), "kit_foursquare": (8.5, 10.1), "mill_glebe_duplex": (5.2, 6.9),
         "damhead_hillside_duplex": (5.4, 7.7), "kit_bungalow": (7.0, 7.7), "kit_cape_cod": (5.6, 8.1), "kit_gable_cottage": (8.1, 8.1), "kit_ranch_house": (5.9, 5.9), "kit_shotgun_house": (9.1, 6.2), "oxgate_fourplex": (7.0, 9.0), "oxgate_church_brick": (13.0, 45.0)}
+NO_LIGHTS = ("oxgate_church_brick",)                        # nobody is in the church at night: no lit windows, and not its painted model, whose own list of windows lights them
 LONG = {"kit_garden_flats": (-27.0, -9.0, 9.0, 27.0), "kit_garden_flats_b": (-24.0, 0.0, 24.0)}                  # an apartment building fills the block: its halls' doors, no yards
 FAR = (0.8, 6.8)                                            # the alley past the lamps, behind a building 36 m deep
 # Main's big buildings: the plan's letter -> (model, from its middle to its front wall, its middle from the front's west end, the words on its blank boards: (x, y, z out from its middle, how wide, text)).
@@ -391,6 +392,8 @@ def painted(g, glass=False):
 def dress(q, kind, k):
     """A house's or a big building's model: in a painted block one of its paintings (up to three), so that two of a kind near each other differ."""
     g = q[kind][k][1]
+    if g in NO_LIGHTS:
+        return g
     if g == "kit_flatiron" and q["painted"]:                # (its bar is seen from the sidewalk, so always the one with real glass)
         return painted(g, True)
     looks = [g + t for t in ("_painted", "_painted_b", "_painted_c") if g != "kit_raised_bed" and os.path.isfile(os.path.join(MODEL_DIR, g + t + ".glb"))] if q["painted"] else []          # (a painted raised bed's plants are not good enough yet)
@@ -459,7 +462,7 @@ def write(nm, q):
         o += ['[node name="%s" parent="Buildings" instance=ExtResource("%s")]' % (n, dress(q, "props", k)), put(f, x, z)] + (['metadata/pad = "shops"', 'metadata/height = %s' % PROP[g][0], 'metadata/walk_in = true', 'metadata/front = %s' % PROP[g][1], 'metadata/deep = %s' % PROP[g][2], 'metadata/wide = %s' % round(size(g)[0], 1)] if g in PROP else ['metadata/pad = false']) + ['']
     for k, (n, g, x, z, f, h, way) in enumerate(q["homes"]):
         o += ['[node name="%s" parent="Buildings" instance=ExtResource("%s")]' % (n, dress(q, "homes", k)), put(back if way == "out" else front, x, z), 'metadata/pad = "flats"', 'metadata/height = %s' % h, 'metadata/walk_in = true', 'metadata/front = %s' % f, '']
-        o += [] if "_painted" in dress(q, "homes", k) else lit(n, "glass", 0.4, "Color(0.14, 0.2, 0.24, 1)", 1.0)
+        o += [] if g in NO_LIGHTS or "_painted" in dress(q, "homes", k) else lit(n, "glass", 0.4, "Color(0.14, 0.2, 0.24, 1)", 1.0)
     for k, (n, g, x, z, f) in enumerate(q["yards"]):
         o += ['[node name="%s" parent="Buildings" instance=ExtResource("%s")]' % (n, dress(q, "yards", k)), put(f, x, z), 'metadata/pad = false', '']
     for n, g, x, z in q["models"] + q["marks"]:
