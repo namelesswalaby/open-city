@@ -667,6 +667,7 @@ func _ready() -> void:
 			seater.run(self)
 		elif arg == "--arrest":          # development tool: nobody is arrested through a tank's armour, or from a moving car (tools/arrest.gd), then quit
 			var taker: Node = load("res://tools/arrest.gd").new()
+			taker.name = "ArrestTool"       # (the same on a guest: the two halves talk)
 			add_child(taker)
 			taker.run(self)
 		elif (arg == "--shove" or arg.begins_with("--shove=")) and get_node_or_null("ShoveTool") == null:     # (once only: "--shove --shove=trace" ran two copies at once, item 675) development tool: people on foot go round a parked car, they do not push it (tools/shove.gd), then quit

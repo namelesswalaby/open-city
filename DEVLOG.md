@@ -83197,6 +83197,46 @@ From `oxgate/town-assembly` 48fc07565 (itself `oxgate/quad-local` 4de03ee3b). Ev
 
 **Backlog.** Iteration 939's mend next, then the water's guest half (written, its full run and entry owed).
 
+## Iteration 948 (2026-12-23 15:33): police on foot leave a moving car alone, and no longer push a stopped one along
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.875
+
+**What was wrong** (old item 584; a player, 2026-12-17: officers on foot still try to seize the car while it is
+driven). The arrest itself was already refused in a moving car. The officers' bodies were not told: people walk round
+a car in their way, but the car of the one they were after was left out of that, moving or not, so they ran into it
+and pushed. Shown on the old code, on a flat floor, two officers near the car's way: driven past at 8 m/s they
+touched it in 83 steps; slowing to a stop, 161 steps, and no arrest, because they kept it rolling. A car standing on
+its brake, met from behind, was pushed 42 m in 12 s and nobody ever came to its door.
+
+**What changed** (`core/npc.gd`, both ways an officer comes on, with fists and with guns)
+- While the car of the one they are after goes at the police file's `stopped_below` (1.0 m/s) or more, officers keep
+  out of its way, wait 2 m off its side, and step back when nearer than 1.1 m. Slower than that, they walk up to its door.
+- From its front or back they walk round to a door and no longer push it (E: the card did not name this; it is the same
+  fault, and the pushed car kept passing 1.0 m/s).
+- Someone already standing in its way stays there, so an officer can still be run down.
+- It covers a car the player rides in as a passenger, and a guest's car. A bicycle or other light thing is not waited for.
+
+**Checked**
+- `ARREST: PASS` with the new cases. Driven past, with fists and with guns: 0 steps touching, nearest 1.61 m. Slowing to
+  a stop: 0, then the arrest. Stopped, from the sides and from behind: the arrest, the car moved 0.0 m. Pulling away with an
+  officer at each door: 0, no arrest. Driven straight at two of them at 12 m/s: 2 of 2 run down.
+- `arrestguest`, new, a guest at the wheel: 0 steps touching on the host and none in the car's side on the guest's own
+  screen (nearest 1.29 m driven past, 0.53 m pulling away). Both officers come to its doors when it stops.
+- Shown to fail: `--arrest-break=grab` (the old rule), `ARREST: FAIL`, 7 verdicts.
+- `SHOVE: PASS` (its fault `blind` FAILs), `BUS: PASS` (busside), `PURSUIT: PASS`, `TAKECAR: PASS`, `FIGHT: PASS`. Load check: `LOAD fixed=311 roaming=77`, no error, exit 0.
+
+**Checks changed.** `arrest` is stricter (seven new verdicts). `arrestguest` is new in the sweep. None is looser.
+
+**Not verified.** On screen, on Windows, over a real or slow network, on slopes and in narrow streets.
+
+**Found, not mended.** No guest is ever arrested in a car: the host does not know which car a guest is in
+(`police.gd`, `hold_refused` asks the player's own `vehicle`, which only their own machine sets). Officers stand at the
+stopped car's doors and nothing happens. The same question is asked in five more places there. It needs a job of its own.
+
+**Backlog.** The guest's arrest in a car, above. Next: level seven in the air (Q13).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

@@ -12,6 +12,14 @@ extends Node
 ## make the arrest; and the same at a saloon that keeps rolling do not. Last, a hold
 ## that was running when the player died, or when the police were turned off, is gone
 ## with the heat, from the host and from what it shares (item 313).
+## And a car on the move is left alone (item 584; walaby's player, 2026-12-17: officers on foot still try to
+## seize the car while it is driven): on a floor of its own high over the map, two officers near its way
+## as it is driven past at 8 m/s (with fists, then with guns), as it slows from 8 to a stop, standing
+## (met from its sides, and from behind, where they must walk round it and not push it along), and pulling away
+## from under their hands. Nobody touches it at "stopped_below" (1.0 m/s) or more; stopped, the arrest is made.
+## With --arrest-guest on the host and a guest beside it (-- --join=127.0.0.1 --arrest), a guest then drives
+## past them and stops, and they come to its doors, and pulls away, and says what its own screen showed.
+## Made fault: --arrest-break=grab (core/npc.gd: they go straight at it, moving or not) must FAIL.
 ## Ends with ARREST: PASS or FAIL.
 
 var main: Node
@@ -20,10 +28,16 @@ var me: Node3D
 var failed := 0
 var busted := 0
 var spawned: Array = []
+const FLOOR := 300.0              # the floor of its own is this high over the map
+const SETTLE := 0.35              # s: on a guest's screen the officers are shown a little late, its own car is not
+var _seen_by_guest: Dictionary = {}   # the guest's own word on what its screen showed
 
 
 func run(m: Node) -> void:
 	main = m
+	if not multiplayer.is_server():
+		await _guest_half()
+		return
 	cops = Hooks.get_node("base_police")
 	for rule in ["base:pedestrians", "base:traffic"]:
 		Rules.set_value(rule, 0)
@@ -88,6 +102,9 @@ func run(m: Node) -> void:
 	_say(at_roll["busts"] == 0, "two officers beside a saloon kept rolling: no arrest (%d; most hold %.2f s; refused: %s)" % [at_roll["busts"], at_roll["held"], at_roll["refused"]])
 
 	await _stale_hold()
+	await _on_the_move(me)
+	if OS.get_cmdline_user_args().has("--arrest-guest"):
+		await _guest_drives()
 
 	print("ARREST: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
 	get_tree().quit()
@@ -220,3 +237,281 @@ func _stale_hold() -> void:
 		cops.arrest.erase(1)
 		cops.lost.erase(1)
 		await _wait(0.6)
+
+
+# ---------------------------------------------------------------- a car on the move (item 584)
+
+## Two officers and a car driven by the host's player, case by case.
+func _on_the_move(who: Node3D) -> void:
+	_floor()
+	for kind in ["base:pedestrians", "base:traffic"]:
+		Rules.set_value(kind, 0)
+	var past := await _case(who, "driven past at 8 m/s", [Vector3(3.5, 0, 0), Vector3(-3.5, 0, 4)], -25.0, func(_z: float, _t: float) -> float: return 8.0, 6.0, false)
+	_say(past["touches"] == 0 and past["busts"] == 0 and past["near"] < 6.0, "driven past two officers at 8 m/s: nobody touches it (%s)" % _tale(past))
+	var guns := await _case(who, "driven past at 8 m/s, guns out", [Vector3(3.5, 0, 0), Vector3(-3.5, 0, 4)], -25.0, func(_z: float, _t: float) -> float: return 8.0, 6.0, true)
+	_say(guns["touches"] == 0 and guns["near"] < 6.0, "the same with officers who come on with guns: nobody touches it (%s)" % _tale(guns))
+	var aimed := await _case(who, "driven straight at", [Vector3(0.1, 0, 0), Vector3(-0.1, 0, 4)], -25.0, func(_z: float, _t: float) -> float: return 12.0, 4.0, false)
+	_say(aimed["down"] > 0, "driven straight at them at 12 m/s, they can still be run down (%d of 2)" % aimed["down"])
+	var slow := await _case(who, "slowing from 8 to a stop", [Vector3(3.5, 0, 3), Vector3(-3.5, 0, 7)], -25.0,
+		func(z: float, _t: float) -> float: return 8.0 if z < -4.0 else (sqrt(maxf(0.0, 8.0 * (4.0 - z))) if z < 3.9 else 0.0), 16.0, false)
+	_say(slow["touches"] == 0 and slow["busts"] == 1, "slowing from 8 m/s to a stop: nobody touches it until it has stopped, then the arrest is made (%s)" % _tale(slow))
+	var still := await _case(who, "stopped", [Vector3(5.0, 0, 0), Vector3(-5.0, 0, 3)], 0.0, func(_z: float, _t: float) -> float: return 0.0, 12.0, false)
+	_say(still["busts"] == 1, "stopped, officers 5 m off walk up to it and make the arrest (%s)" % _tale(still))
+	me.auto_drive = Vector3(0, 0, 1)      # (on the brake: a car that is pushed all the same goes)
+	var rear := await _case(who, "stopped, from behind", [Vector3(0.3, 0, -8), Vector3(-0.3, 0, -10)], 0.0, Callable(), 12.0, false)
+	me.auto_drive = null
+	_say(rear["busts"] == 1 and absf(rear["far"]) < 0.3, "stopped, officers coming from behind walk round to its doors and make the arrest, and it is not pushed along (%s)" % _tale(rear))
+	var full := float(cops.response["arrest_time"])
+	var off := await _case(who, "pulling away", [Vector3(1.6, 0, 0.3), Vector3(-1.6, 0, 0.3)], 0.0,
+		func(_z: float, t: float) -> float: return clampf((t - full * 0.5) * 4.0, 0.0, 8.0), 6.0, false)
+	_say(off["touches"] == 0 and off["busts"] == 0 and off["held"] > 0.0, "pulling away with an officer at each door: they step back from it, and no arrest (%s)" % _tale(off))
+
+
+## One case: a saloon at `from` on the floor, its driver wanted at one, officers at `spots`, its speed
+## `pace` of (how far along it is, seconds). What came of it: steps in which an officer touched it at
+## "stopped_below" or more ("touches"), the nearest an officer's middle came to its side ("near"), the longest hold, arrests.
+func _case(who: Node3D, called: String, spots: Array, from: float, pace: Callable, secs: float, guns: bool) -> Dictionary:
+	var id := int(who.peer_id)
+	var v := await _wheel(who, from)
+	var crew := _crew(id, spots, guns)
+	var out := {"touches": 0, "near": INF, "held": 0.0, "busts": 0, "each": [], "in": bool(who.in_car), "far": 0.0}
+	for o in crew:
+		out["each"].append({"near": INF, "touches": 0})
+	var start := busted
+	var t := 0.0
+	while t < secs and busted == start and is_instance_valid(v):
+		if pace.is_valid():
+			v.linear_velocity = Vector3(0.0, minf(0.0, v.linear_velocity.y), float(pace.call(v.global_position.z, t)))
+			v.angular_velocity = Vector3.ZERO
+		await get_tree().physics_frame
+		t += get_physics_process_delta_time()
+		_look(v, crew, out, id)
+	out["down"] = crew.filter(func(o): return not is_instance_valid(o) or o.dead or o.knocked > 0.0).size()
+	for o in crew:
+		out["at_door"] = int(out.get("at_door", 0)) + (1 if is_instance_valid(v) and is_instance_valid(o) and cops.at_door(o, who, v) else 0)
+	out["busts"] = busted - start
+	out["far"] = v.global_position.z - from if is_instance_valid(v) else 0.0
+	print("ARREST trace: %s, %.1f s, the car went %.1f m: %s" % [called, t, out["far"], out["each"]])
+	await _clear_case(who, v, crew)
+	return out
+
+
+func _look(v: Node3D, crew: Array, out: Dictionary, id: int) -> void:
+	var stopped := float(cops.response["arrest_from_vehicle"].get("stopped_below", 1.0))
+	var speed: float = (v.linear_velocity as Vector3).length()
+	out["held"] = maxf(out["held"], float(cops.arrest.get(id, 0.0)))
+	for i in crew.size():
+		var o = crew[i]
+		if not is_instance_valid(o):
+			continue
+		var gap := _gap(v, o)
+		if speed >= stopped:
+			out["each"][i]["near"] = minf(out["each"][i]["near"], snappedf(gap, 0.01))
+			out["near"] = minf(out["near"], gap)
+			if o.get_colliding_bodies().has(v):
+				out["each"][i]["touches"] += 1
+				out["touches"] += 1
+
+
+func _tale(c: Dictionary) -> String:
+	return "steps touching it on the move %d; nearest %.2f m from its side; hold at most %.2f s; arrests %d; the car went %.1f m" % [c["touches"], c["near"], c["held"], c["busts"], c["far"]]
+
+
+## How far `o`'s middle is from the vehicle's side or end, on the flat.
+func _gap(v: Node3D, o: Node3D) -> float:
+	var at: Vector3 = v.global_transform.affine_inverse() * o.global_position
+	var half: Vector3 = v.body_size * 0.5
+	return Vector2(maxf(absf(at.x) - half.x, 0.0), maxf(absf(at.z) - half.z, 0.0)).length()
+
+
+func _crew(id: int, spots: Array, guns: bool) -> Array:
+	var crew: Array = []
+	cops.response["reinforce_every"] = 100000.0       # (no car of theirs comes: these two only)
+	cops._last_unit[id] = cops._now() + 100000.0
+	cops.heat[id] = 1.0
+	cops._last_crime[id] = cops._now()
+	for s: Vector3 in spots:
+		var o: Node3D = main.spawn_entity({"id": "base:officer", "xform": Transform3D(Basis(), Vector3(s.x, FLOOR + 0.95, s.z)), "transient": true, "fighter": true, "armed": true, "pick": 7})
+		o.set_meta("police_unit", true)
+		o.hold_fire = not guns
+		o.contact_monitor = true
+		o.max_contacts_reported = 8
+		if guns:                     # (they come right up, as with no clear view, and their shots do nothing)
+			o.shoots_from = 1.0
+			o.aim_damage = 0.0
+		o.go_after(id, 60.0)
+		crew.append(o)
+	if not guns:                     # (the police's own round has those with guns hold their fire at one star)
+		cops.units.append({"node": null, "target": id, "row": cops.row_of(1), "crew_in": 0, "crew": crew.duplicate(), "stuck": 0.0, "reverse": 0.0, "idle": 0.0,
+			"path": PackedVector3Array(), "fire": 1.0, "born": cops._now(), "met": true})
+	return crew
+
+
+func _clear_case(who: Node3D, v: Node3D, crew: Array) -> void:
+	var id := int(who.peer_id)
+	cops.units.clear()
+	for o in crew:
+		if is_instance_valid(o):
+			o.queue_free()
+	cops._forget(id)
+	if bool(who.in_car):
+		if who == me:
+			me._use()
+		else:
+			_leave.rpc_id(id)
+		await _wait(0.8)
+	if is_instance_valid(v):
+		v.queue_free()
+	await _wait(0.5)
+
+
+## A saloon on the floor at `z`, facing along it, with `who` at its wheel.
+func _wheel(who: Node3D, z: float) -> Node3D:
+	var v: Node3D = main.spawn_entity({"id": "base:sedan", "xform": Transform3D(Basis(), Vector3(0, FLOOR + 0.6, z)), "transient": true})
+	if who == me:
+		me.velocity = Vector3.ZERO
+		me.global_position = Vector3(2.5, FLOOR + 1.0, z)
+	else:
+		who.teleport.rpc_id(int(who.peer_id), Vector3(2.5, FLOOR + 1.0, z))
+	await _wait(1.0)
+	if who == me:
+		me.pending_vehicle = v
+		v.request_enter()
+	else:
+		_take_wheel.rpc_id(int(who.peer_id), str(v.name))
+	await _wait(1.0)
+	v.linear_velocity = Vector3.ZERO
+	return v
+
+
+func _floor() -> void:
+	var stage := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(200, 1, 200)
+	shape.shape = box
+	stage.add_child(shape)
+	main.add_child(stage)
+	stage.global_position = Vector3(0, FLOOR - 0.5, 0)
+
+
+## The host's half of a guest at the wheel: the guest drives with its own pedals, the host judges the
+## touches, and the guest says how near the officers came on its own screen.
+func _guest_drives() -> void:
+	var waited := 0.0
+	while multiplayer.get_peers().is_empty() and waited < 120.0:
+		await _wait(0.5)
+		waited += 0.5
+	_say(not multiplayer.get_peers().is_empty(), "a guest joined")
+	if multiplayer.get_peers().is_empty():
+		return
+	var id: int = multiplayer.get_peers()[0]
+	while main.players.get_node_or_null(str(id)) == null:
+		await _wait(0.5)
+	await _wait(3.0)
+	var them: Node3D = main.players.get_node(str(id))
+	me.global_position = Vector3(60, FLOOR + 1.0, 60)
+	for plan: Array in [["past", "a guest drives past them, then stops", [Vector3(3.5, 0, 0), Vector3(-3.5, 0, 4)], -30.0, 25.0],
+			["away", "a guest pulls away with an officer at each door", [Vector3(1.6, 0, 0.3), Vector3(-1.6, 0, 0.3)], 0.0, 6.0]]:
+		_seen_by_guest = {}
+		_drive.rpc_id(id, plan[0])
+		var c := await _case(them, plan[1], plan[2], plan[3], Callable(), plan[4], false)
+		_tell.rpc_id(id)
+		for i in 40:
+			if not _seen_by_guest.is_empty():
+				break
+			await _wait(0.1)
+		var g := _seen_by_guest
+		# (No arrest is asked for: the police do not know which car a guest is in, police.gd hold_refused, so
+		# no guest is arrested in one. A finding of item 584, for a job of its own. That they come to its door is.)
+		var doors := 2 if plan[0] == "past" else 0
+		_say(c["touches"] == 0 and int(c.get("at_door", 0)) >= doors and not g.is_empty() and int(g.get("late", 1)) == 0 and float(g.get("fastest", 0.0)) > 4.0,
+			"%s: nobody touches it on the move (%s); on the guest's own screen, steps with an officer in the car's side %d, nearest %.2f m, its top speed %.1f m/s; officers at its doors at the end %d (at least %d wanted)" % [plan[1], _tale(c), int(g.get("late", -1)), float(g.get("near", -1.0)), float(g.get("fastest", -1.0)), int(c.get("at_door", 0)), doors])
+	_end.rpc_id(id)
+	await _wait(0.5)
+
+
+# --- the guest's half
+
+var _plan := ""
+var _mine: Dictionary = {}
+
+func _guest_half() -> void:
+	print("ARREST guest: in")
+	while not main.in_game or main.local_player() == null:
+		await get_tree().physics_frame
+	me = main.local_player()
+	_floor()
+	var began := Time.get_ticks_msec()
+	var at_wheel := 0.0
+	var since := 0.0
+	while Time.get_ticks_msec() - began < 800000:
+		await get_tree().physics_frame
+		var v = me.vehicle
+		if _plan == "" or not me.in_car or v == null or not is_instance_valid(v):
+			at_wheel = 0.0
+			continue
+		var step := get_physics_process_delta_time()
+		at_wheel += step
+		var speed: float = (v.linear_velocity as Vector3).length()
+		# past: off at 1.5 s, on the pedal to 8 m/s, and the brake from 6 m past the officers. away: a hold begun, then off.
+		if _plan == "past":
+			me.auto_drive = Vector3(1.0 if at_wheel > 1.5 and speed < 8.0 else 0.0, 0, 0) if v.global_position.z < 6.0 else Vector3(0, 0, 1.0)
+		else:
+			me.auto_drive = Vector3(1.0 if at_wheel > 1.7 else 0.0, 0, 0)
+		_mine["fastest"] = maxf(float(_mine.get("fastest", 0.0)), speed)
+		since = since + step if speed >= 1.0 else 0.0
+		if speed < 1.0:
+			continue
+		for o in get_tree().get_nodes_in_group("npcs"):
+			if o.dead or absf(o.global_position.y - v.global_position.y) > 3.0:
+				continue
+			var gap := _gap(v, o)
+			_mine["near"] = minf(float(_mine.get("near", INF)), gap)
+			if gap < 0.2 and since > SETTLE:      # (0.3 m is an officer's half width: this is well into its side)
+				_mine["late"] = int(_mine.get("late", 0)) + 1
+	get_tree().quit(1)
+
+
+@rpc("authority", "reliable")
+func _drive(plan: String) -> void:
+	_plan = plan
+	_mine = {"late": 0}
+
+
+@rpc("authority", "reliable")
+func _take_wheel(car_name: String) -> void:
+	var car: Node = null
+	for i in 30:
+		car = main.entities.get_node_or_null(car_name)
+		if car != null:
+			break
+		await _wait(0.1)
+	if car != null:
+		me.pending_vehicle = car
+		car.rpc_id(1, "request_enter")
+
+
+@rpc("authority", "reliable")
+func _leave() -> void:
+	me.auto_drive = null
+	if me.vehicle != null:
+		me._use()
+
+
+@rpc("authority", "reliable")
+func _tell() -> void:
+	_plan = ""
+	me.auto_drive = null
+	_told.rpc_id(1, _mine)
+
+
+@rpc("any_peer", "reliable")
+func _told(what: Dictionary) -> void:
+	_seen_by_guest = what
+
+
+@rpc("authority", "reliable")
+func _end() -> void:
+	print("ARREST guest: done")
+	get_tree().quit(0)

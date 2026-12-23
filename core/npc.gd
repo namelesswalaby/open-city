@@ -3152,6 +3152,8 @@ func _fight(delta: float, flat: Vector3, pace: float) -> void:
 		_stun -= delta
 		linear_velocity = Vector3(0.0, linear_velocity.y, 0.0)
 		return
+	if _stand_clear(who, way, pace):
+		return
 	if to.length() > 1.5 or _routed:
 		_stuck = _stuck + delta if flat.length() < pace * 0.3 else 0.0
 		if _stuck > 0.4:            # something in the way: slide along it
@@ -3248,6 +3250,88 @@ func _stand_for_driving(pace: float) -> bool:
 	return true
 
 
+## Item 584: the one they are after is in a car on the move. Nobody can take them out of it (police.gd's
+## hold_refused: "moving"), so nobody runs into it either, or in front of it: near its side they step back,
+## and short of its way they wait, until it is slower than the police file's "stopped_below" and they walk
+## up to its door. One who already stands in its way stays there: a driver can still run them down.
+## True while they stand clear. (Something light, a bicycle say, is not waited for: HEAVY, as in _round_heavy.)
+## `--arrest-break=grab` is the rule before: tools/arrest.gd must FAIL with it.
+const CLEAR_OF := 1.1             # metres from their middle to its side: nearer than this they step back
+const CLEAR_WAIT := 2.0           # ...and nearer than this they come no closer
+const CLEAR_SECS := 1.6           # the way it covers in this long is kept out of
+static var grab_break := OS.get_cmdline_user_args().has("--arrest-break=grab")
+var stood_clear := 0              # host, for tools: steps they stood clear of a moving car
+func _stand_clear(who: Node3D, way: Vector3, pace: float) -> bool:
+	if grab_break or who == null or who.get("in_car") != true:
+		return false
+	var car := _car_they_are_in(who)
+	if car == null or car.mass < mass * HEAVY or not car.get("body_size") is Vector3:
+		return false
+	var half: Vector3 = (car.get("body_size") as Vector3) * 0.5
+	var at: Vector3 = car.global_transform.affine_inverse() * global_position
+	var go := Vector3(car.linear_velocity.x, 0.0, car.linear_velocity.z)
+	if absf(at.y) > half.y + 1.5 or Vector2(at.x, at.z).length() > half.length() + CLEAR_WAIT + go.length() * CLEAR_SECS or not _rolling(car):
+		return false
+	var near := Vector3(clampf(at.x, -half.x, half.x), 0.0, clampf(at.z, -half.z, half.z))
+	var out: Vector3 = car.global_basis * Vector3(at.x - near.x, 0.0, at.z - near.z)      # from its side to them
+	out.y = 0.0
+	var gap := out.length()
+	var stand := gap < CLEAR_WAIT
+	if not stand:
+		# Its way, as wide as it is and CLEAR_OF more on each side: not stepped into while it is coming.
+		var line := go.normalized()
+		var r: Vector3 = global_position - car.global_position
+		r.y = 0.0
+		var on := r.dot(line)
+		var off: Vector3 = r - line * on
+		var wide := absf(line.dot(car.global_basis.x)) * half.z + absf(line.dot(car.global_basis.z)) * half.x + CLEAR_OF
+		stand = on > 0.0 and on < half.z + go.length() * CLEAR_SECS and off.length() < wide + pace * 0.1 \
+			and not (off.length() > 0.3 and off.dot(way) > 0.0)          # (on their way out of it: let them)
+	if not stand:
+		return false
+	var back := out / gap * pace if gap < CLEAR_OF and gap > 0.01 else Vector3.ZERO
+	linear_velocity = Vector3(back.x, linear_velocity.y, back.z)
+	walked += back.length() * get_physics_process_delta_time()
+	_stuck = 0.0
+	stood_clear += 1
+	return true
+
+
+## The vehicle player `who` is in, at the wheel or as a passenger. (Their own "vehicle" is set on their own
+## machine only: for a guest the host asks the vehicles, and remembers which it was.)
+var _their_car: RigidBody3D = null
+func _car_they_are_in(who: Node3D) -> RigidBody3D:
+	var own = who.get("vehicle")
+	if own is RigidBody3D and is_instance_valid(own):
+		return own
+	var peer := int(who.get("peer_id")) if who.get("peer_id") != null else 0
+	if peer == 0:
+		return null
+	if is_instance_valid(_their_car) and (int(_their_car.get("driver_id")) == peer or _their_car.seat_of(peer) >= 0):
+		return _their_car
+	_their_car = null
+	for v in get_tree().get_nodes_in_group("vehicles"):
+		if v is RigidBody3D and v.has_method("seat_of") and (int(v.driver_id) == peer or v.seat_of(peer) >= 0):
+			_their_car = v
+			break
+	return _their_car
+
+
+## Beyond the front or back of `car`, where there is no door: from there they walk round it. (Running
+## straight at the driver from behind they pushed a braked car along, and never came to a door.)
+func _at_its_end(car: RigidBody3D) -> bool:
+	return car.get("body_size") is Vector3 and absf((car.global_transform.affine_inverse() * global_position).z) > (car.get("body_size") as Vector3).z * 0.5
+
+
+## Moving too fast to take anybody out of: the police file's "stopped_below", the one number for it.
+func _rolling(car: RigidBody3D) -> bool:
+	var police: Node = Hooks.get_node_or_null("base_police")
+	var stopped := 1.0
+	if police != null and police.get("response") is Dictionary:
+		stopped = float((police.response.get("arrest_from_vehicle", {}) as Dictionary).get("stopped_below", 1.0))
+	return car.linear_velocity.length() >= stopped
+
+
 func _round_heavy(way: Vector3) -> Vector3:
 	if _BLIND_TO_HEAVY:
 		return way
@@ -3271,8 +3355,8 @@ func _round_heavy(way: Vector3) -> Vector3:
 			var body := hit.collider as RigidBody3D
 			if body.mass < mass * HEAVY or body.freeze:
 				continue                 # light enough to push, or fixed like a wall (being stuck deals with walls)
-			if angry > 0.0 and foe != 0 and body.get("driver_id") == foe:
-				continue                 # the car of the one they are after: that they go straight at
+			if angry > 0.0 and foe != 0 and body.get("driver_id") == foe and (grab_break or not (_rolling(body) or _at_its_end(body))):
+				continue                 # the car of the one they are after, standing, from its side: that they go straight at (item 584)
 			var face: Vector3 = hit.normal
 			face.y = 0.0
 			var far: float = (hit.position as Vector3).distance_to(from)
@@ -3368,6 +3452,8 @@ func _gunfight(delta: float, flat: Vector3, pace: float, who: Node3D, to: Vector
 		return
 	_no_view = maxf(0.0, _no_view - delta)
 	if to.length() > shoots_from or (_no_view > 0.0 and to.length() > 2.5) or _routed:
+		if _stand_clear(who, way, pace):
+			return
 		_stuck = _stuck + delta if flat.length() < pace * 0.3 else 0.0
 		if _stuck > 0.4:
 			way = (way + way.cross(Vector3.UP) * 1.5).normalized()
