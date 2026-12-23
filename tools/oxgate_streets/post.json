@@ -1,0 +1,10 @@
+{"group": "post",
+ "about": "Post Street, north from the shops on Main.",
+ "streets": [
+  {"name": "Post Street", "kind": "street", "run": [[-5750, 7950], [-5750, 7450]],
+   "stops": "It was to go on to the hospital's back gate. The hospital bought the field instead, and the street ends at a place to turn round.",
+   "about": "Small wooden houses of the nineteen-twenties, close to the sidewalk, for the men who sorted the mail. Families with one car and a shed, and everybody knows whose it is.",
+   "houses": {"kit_gable_cottage": 5, "kit_shotgun_house": 4, "kit_bungalow": 4, "kit_foursquare": 1, "mill_glebe_duplex": 1},
+   "folk": {"young family": 5, "mall shift": 3, "mechanic": 2, "widow": 2, "tenants": 3, "old couple": 2},
+   "trees": [6, "poplar", 10.0], "lawn": "worn", "drive": "gravel", "setback": -1.5}
+ ]}

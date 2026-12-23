@@ -1,0 +1,47 @@
+{
+  "bytes": 404428,
+  "triangles_drawn": 1012,
+  "surfaces_drawn": 3,
+  "triangles_solid": 740,
+  "vertices_drawn": 2032,
+  "images": [
+    {
+      "size": [
+        1024,
+        896
+      ],
+      "png_bytes": 272591,
+      "video_memory_rgba8_kb": 4779,
+      "video_memory_bc1_kb": 597
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ],
+    "wall": [
+      0.366,
+      0.175,
+      0.068
+    ]
+  },
+  "model": "oxgate_tern_church_hall",
+  "file": "mods/base/models/oxgate_tern_church_hall.glb",
+  "blender": "5.3.0",
+  "notes": "Tern Street's parish hall, 1962: 16.8 x 15.2 m, two shed roofs, the high one 6.5 m, amber glass between them. A step-free double door 1.6 x 2.4 m under a porch, a kitchen with a serving hatch and its own door to the yard, a low stage, four tables. One image, 1024 across, painted by the script; the cedar is the role `wall`, for the game to tint. The room is a part of its own, `inside`.",
+  "size_m": [
+    17.98,
+    18.75,
+    6.93
+  ],
+  "triangles_outside": 338,
+  "triangles_inside": 674
+}
