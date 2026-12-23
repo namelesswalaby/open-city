@@ -227,6 +227,7 @@ func _show(k: String, n: Node3D, conf: Dictionary) -> void:
 	voice.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	var sound := AudioStreamPlayer3D.new()
 	sound.name = "Sound"
+	sound.bus = "Ambience"      # (a machine's own sound: the menu's "Ambience")
 	sound.position = at
 	sound.unit_size = 6.0
 	holder.add_child(sound)

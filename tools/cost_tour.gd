@@ -14,7 +14,7 @@ extends Node
 ##            the drive is the same every run
 ##   hover    a helicopter held at 95 m over item 348's country near (-120, -1050)
 ## For each, one line:
-##   COSTTOUR: <moment> process_ms=P physics_ms=F cost_p50=C block_ms=B slowest_ms=S live=L baked=K frames=N waited_s=W cars=C draws=D draw_shadow=H
+##   COSTTOUR: <moment> process_ms=P physics_ms=F cost_p50=C block_ms=B slowest_ms=S live=L baked=K frames=N waited_s=W cars=C draws=D draw_shadow=H moving=V moving_shadow=W
 ## process and physics: Godot's monitors, the mean over the hold's frames (ms); cost_p50 the median frame's
 ## process + physics (ms; steadier than the means, which a traffic crash's spike moves); block: the city's block
 ## work a frame (city.stats.work_usec); slowest: the longest frame; live and baked: squares built live
@@ -24,6 +24,10 @@ extends Node
 ## whose box is in view (a surface a draw call), and again those that cast a shadow within the sun's shadow
 ## distance. A frustum count: no occlusion (it does not see Windows 210's rooms), no depth prepass, one
 ## shadow cascade. tools/cost_tour.py holds draws + draw_shadow against the ceiling in tools/sweep.json.
+## These two are the city alone (its ground, streets and buildings), as they were until Iteration 809 counted
+## the vehicles in with it. moving and moving_shadow: the same count of main.entities alone (vehicles, people
+## and loose things) in its own worst direction. Printed, not judged: headless makes no far cars (item 799),
+## so it is more than a window draws, and a ceiling for it waits for a windowed count from the PC.
 ## The frame rate is capped at 60 for the tour, so a frame is a physics step's worth of play.
 ## --cost-tour-break (city.cost_tour_fault): 10 ms of waiting in every frame's block work; the record
 ## must then go red (tools/cost_tour.py --break). --cost-tour-quick holds 5 s (a look, not a record).
@@ -160,11 +164,11 @@ func _sample(moment: String, secs: float, waited: float, hold: Callable = Callab
 	each.sort()
 	var p50: float = each[each.size() / 2] if not each.is_empty() else 0.0
 	var c := _draws()
-	print("COSTTOUR: %s process_ms=%.2f physics_ms=%.2f cost_p50=%.2f block_ms=%.2f slowest_ms=%.1f live=%d baked=%d frames=%d waited_s=%.1f cars=%d draws=%d draw_shadow=%d" % [
-		moment, proc / n, phys / n, p50, block, slow, maxi(0, built - baked), baked, _frames.size(), waited, cars, c[0], c[1]])
+	print("COSTTOUR: %s process_ms=%.2f physics_ms=%.2f cost_p50=%.2f block_ms=%.2f slowest_ms=%.1f live=%d baked=%d frames=%d waited_s=%.1f cars=%d draws=%d draw_shadow=%d moving=%d moving_shadow=%d" % [
+		moment, proc / n, phys / n, p50, block, slow, maxi(0, built - baked), baked, _frames.size(), waited, cars, c[0], c[1], c[2], c[3]])
 
 
-## [draws in view, draws in the shadow pass] at the worst of four headings (item 375): a camera of its own
+## [draws in view, draws in the shadow pass] of the city, then the same two of what moves, each at the worst of four headings (item 375): a camera of its own
 ## (the player's, headless, does not exist, and in a window its idle view wanders), EYE above the player,
 ## the player camera's FOV, far and downward look, in a 1920 by 1080 view that is never drawn.
 func _draws() -> Array:
@@ -181,17 +185,23 @@ func _draws() -> Array:
 	_counter.cam = _cam
 	var eye: Vector3 = me.global_position + Vector3.UP * EYE
 	var best := [-1, -1]
+	var most := [-1, -1]
+	var moving: Array = []
 	var each: Array = []
 	for i in 4:
 		var yaw := i * PI / 2.0
 		_cam.global_position = eye
 		_cam.look_at(eye + Vector3(sin(yaw), LOOK_DOWN, -cos(yaw)))
-		var c: Dictionary = _counter._census()
+		var c: Dictionary = _counter._census([main.world, main.city])
+		var v: Dictionary = _counter._census([main.entities])
+		moving.append("%d+%d" % [v["draws"], v["shadow"]])
+		if int(v["draws"]) + int(v["shadow"]) > most[0] + most[1]:
+			most = [int(v["draws"]), int(v["shadow"])]
 		each.append("%d+%d" % [c["draws"], c["shadow"]])
 		if int(c["draws"]) + int(c["shadow"]) > best[0] + best[1]:
 			best = [int(c["draws"]), int(c["shadow"])]
-	print("COSTTOUR: draw census from %s looking north, east, south, west: %s" % [str(eye.snapped(Vector3.ONE * 0.1)), ", ".join(each)])
-	return best
+	print("COSTTOUR: draw census from %s looking north, east, south, west: %s; what moves: %s" % [str(eye.snapped(Vector3.ONE * 0.1)), ", ".join(each), ", ".join(moving)])
+	return best + most
 
 
 func _waiting() -> int:

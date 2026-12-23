@@ -16,7 +16,8 @@ cars, a helicopter at 95 m over the country), then:
   - holds each moment's draw calls (in view + shadow pass) against a ceiling, "draw_ceiling" in the
     cost_tour entry of tools/sweep.json (start 4,000: docs/lessons/what_we_missed.md row 11, a whole busy
     city frame in about 4,150 with its shadows). Red over it, naming the moment and the count.
-    --draw-ceiling=N overrides it (0: no ceiling).
+    --draw-ceiling=N overrides it (0: no ceiling). The count is the city alone; what moves (vehicles, people,
+    loose things) is counted apart and printed, not judged, until a window on the PC has given it a number.
   - judges each moment's cost (the median frame's process + physics ms; not "start": NOISE) against the build before (the newest
     clean build in the record that is not this one; the median of its runs). Red when a moment is
     RED_SHARE slower and at least FLOOR_MS more. The rule waits until WAIT_BUILDS clean builds are in
@@ -168,9 +169,9 @@ def main():
             for m in MOMENTS:
                 w.writerow({"time": now, "build": build, "moment": m, **{k: got[m].get(k, "") for k in FIELDS}})
     for m in MOMENTS:
-        print("COST_TOUR: %-8s %.2f ms the median frame (means: process %s, physics %s, block %s), slowest %s ms, %s live, %s baked; %s draw calls (%s in view, %s shadow)%s" % (
+        print("COST_TOUR: %-8s %.2f ms the median frame (means: process %s, physics %s, block %s), slowest %s ms, %s live, %s baked; %s draw calls (%s in view, %s shadow), what moves %s and %s more (not judged)%s" % (
             m, cost(got[m]), got[m]["process_ms"], got[m]["physics_ms"], got[m]["block_ms"], got[m]["slowest_ms"], got[m]["live"], got[m]["baked"],
-            draws(got[m]), got[m].get("draws"), got[m].get("draw_shadow"),
+            draws(got[m]), got[m].get("draws"), got[m].get("draw_shadow"), got[m].get("moving"), got[m].get("moving_shadow"),
             "; build %s: %.2f" % (against, base[m]) if base and m in base else ""))
     top = ceiling()
     over = []

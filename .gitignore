@@ -3,6 +3,9 @@
 /android/
 .test/
 
+# The pictures Godot unpacks beside a painted model when it imports it (they are inside the .glb)
+/mods/base/models/*.png
+
 # This machine's own notes for Claude (paths, the owner's preferences)
 CLAUDE.local.md
 
