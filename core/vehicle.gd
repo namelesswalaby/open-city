@@ -2018,6 +2018,7 @@ static func find_spot(space: PhysicsDirectSpaceState3D, def: Dictionary, xform: 
 		# within 4 m and level to half a metre; it is set down just over the highest.
 		var low := INF
 		var high := -INF
+		var sum := 0.0
 		for c in [Vector3(-1, 0, -1), Vector3(1, 0, -1), Vector3(-1, 0, 1), Vector3(1, 0, 1)]:
 			var top: Vector3 = at + xform.basis * Vector3(c.x * body.x * 0.5, 0.3, c.z * body.z * 0.5)
 			var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(top, top + Vector3.DOWN * 4.3))
@@ -2026,7 +2027,10 @@ static func find_spot(space: PhysicsDirectSpaceState3D, def: Dictionary, xform: 
 				break
 			low = minf(low, hit["position"].y)
 			high = maxf(high, hit["position"].y)
+			sum += hit["position"].y
 		if high - low > 0.5 or high > aimed + 0.3:      # (never on top of the thing aimed at: set on a wall, it slid off nose first)
+			continue
+		if not _middle_agrees(space, at + Vector3.UP * 0.3, 4.3, sum * 0.25):
 			continue
 		# And nothing between the boxes and that ground (a railing too thin for the corners' rays).
 		var gap := BoxShape3D.new()
@@ -2043,14 +2047,28 @@ static func find_spot(space: PhysicsDirectSpaceState3D, def: Dictionary, xform: 
 	return clear
 
 
-## Not ground to set a vehicle down on: a person, a car, anything the physics moves about.
+## Not ground to set a vehicle down on: a person, a car (one held still for the network is a car all the
+## same), anything the physics moves about. A prop frozen in place is ground: a stage of planks somebody
+## built is somewhere to stand a car.
 static func _loose(what: Object) -> bool:
-	return what is CharacterBody3D or what is RigidBody3D
+	if what is CharacterBody3D or what is VehicleBody3D:
+		return true
+	return what is RigidBody3D and (not what.freeze or what.is_in_group("npcs") or OS.get_cmdline_user_args().has("--spawn-break=frozen"))     # (made fault, tools/spawn_spot.gd: a frozen prop is loose too)
+
+
+## Does the ground under the middle agree with the four corners' mean height? A barrier's top under both
+## front corners, the ground rising to the back ones, reads as a slope, and the car came down nose on the
+## barrier (item 229's fault): the ground under the middle is then lower by half the barrier's height.
+static func _middle_agrees(space: PhysicsDirectSpaceState3D, from: Vector3, reach: float, mean: float) -> bool:
+	if OS.get_cmdline_user_args().has("--spawn-break=middle"):     # made fault (tools/spawn_spot.gd): only the corners are asked
+		return true
+	var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * reach))
+	return not hit.is_empty() and absf(hit["position"].y - mean) <= 0.2
 
 
 ## Would a box of `size` (a vehicle's whole length and width, its sill `body_at` over `at`) come down on
-## the ground and on nothing else? The ground is read under its four corners, however far down: one plane
-## to a quarter of a metre and no steeper than 30 degrees, a person or a loose thing is not ground, and
+## the ground and on nothing else? The ground is read under its four corners and its middle, however far
+## down: one plane to a quarter of a metre and no steeper than 30 degrees, a person or a loose thing is not ground, and
 ## nothing stands more than 0.2 m out of it anywhere under the box, up to the sill (a rail, a parked car,
 ## someone). Nothing at all below, under the middle as under the corners, is clear too.
 static func falls_clear(space: PhysicsDirectSpaceState3D, size: Vector3, body_at: float, at: Transform3D) -> bool:
@@ -2086,6 +2104,8 @@ static func falls_clear(space: PhysicsDirectSpaceState3D, size: Vector3, body_at
 		return false
 	var up: Vector3 = (ground[1] + ground[3] - ground[0] - ground[2]).cross(ground[2] + ground[3] - ground[0] - ground[1]).normalized()
 	if absf(up.y) < cos(deg_to_rad(30.0)):
+		return false
+	if not _middle_agrees(space, at * Vector3(0, body_at + 0.05, 0), 200.0, (ground[0].y + ground[1].y + ground[2].y + ground[3].y) * 0.25):
 		return false
 	var fall := ConvexPolygonShape3D.new()             # from just over that ground up to the sill
 	var points := PackedVector3Array()

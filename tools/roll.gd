@@ -35,7 +35,7 @@ const LANE_STEER := 0.12    # of the wheel at the top of the swing (a pad's stic
 const TAP := 0.35           # the keyboard's lane change: full lock this long one way, then the other
 const SWIPE_IN := 3.0       # m/s across, the pickup into the van's side
 const HARD := 22.0          # m/s, a pickup at 80 km/h into a parked van's side: it goes over (walaby, 16:50: "a hard hit still sending it over")
-const LEANT := 0.7          # "up" of a car that rode up on the other and came down again. The Borg's was 0.79 to 0.83 in eleven runs (the same hit, a little faster or slower each time), and the line stood at 0.8
+const LEANT := 0.75         # "up" of a car that rode up on the other and came down again. The Borg's was 0.79 to 0.83 in eleven runs (the same hit, a little faster or slower each time), and the line stood at 0.8
 const TBONE := 9.0          # m/s, a pickup square into a parked van's side (about 32 km/h)
 
 var main: Node
