@@ -85231,6 +85231,33 @@ is built and waits for its last check.
 
 **Backlog.** Gemini's third point on Windows 753 (3e's second `NightGlass`), then the walk's list.
 
+## Windows 756 (2026-12-23 18:33): Gully's on the strip keeps one night light, not a second that lit nothing (mends Windows 753, Gemini's third point) (version 0.1.908)
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.911 (the branch's next; the lander takes main's next at landing)
+
+**What a player sees.** Nothing different. Gully's front (3e) has the same lit panes as before: those of the drive-in cafe's glass. The square holds one fewer scripted node.
+
+**What was wrong.** Gemini asked whether 3e's two `NightGlass` (on `OutFastFood` and on `OutFastFoodGullys`) lit two fronts or one front twice. They lit one front. The built `oxgate_gullys.glb` has no "glass" material: its record in `art/data/oxgate_gullys.json` lists glass it does not have. So the second `NightGlass` found no pane and lit nothing. It was a scripted node that did nothing, and it kept the square from being stored. `tools/make_oxgate_crossroads.py` had read the record, not the model.
+
+**What changed.**
+- The maker reads a model's parts from its own file (the glTF's materials), as `core/blocks/night_glass.gd` finds them by name, so it writes no `NightGlass` on Gully's dress.
+- A new verdict, "NightGlass lighting a part its model has not got", names any such node in the strip's scenes.
+- `oxgate_strip_3e` loses that one node; the other 17 blocks come out byte-identical.
+- Scripted nodes: one fewer. This mend removes 1 `NightGlass`, so Windows 753 now adds 3, not 4.
+
+**Verified.**
+- Python: the new verdict on main's `oxgate_strip_3e.tscn` names `Buildings/OutFastFoodGullys (oxgate_gullys)` and fails.
+- After the change: `OXGATE_STRIP: PASS (18 of 18 pads)`, both night verdicts "none".
+- Read from each built model: every other model the hospital, edge and strip makers now light (`oxgate_mall`, `oxgate_emergency`, `kit_large_showroom`, `kit_ranch_house`, `oxgate_drive_in`, `oxgate_implement_dealer`, `kit_showroom`, `kit_drive_in_cafe`, `kit_tunnel_wash`) has a "glass" material.
+
+**Not verified.**
+- In the game, nothing: the node lit no pane before and is gone now.
+- A picture at night (the checker's).
+- A second reader.
+
+**Backlog.** Gemini's second point (write all or nothing) waits for Push Main Street's shared function. The hospital and edge makers still read glass from the record: right today for every model they light, not guarded.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
