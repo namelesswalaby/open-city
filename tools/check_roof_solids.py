@@ -56,6 +56,10 @@ MENDED = {
     "oxgate_movie_palace": 0.02,
     "oxgate_mall": 0.005,
     "oxgate_beepis_head_office": 0.02,
+    "kit_shopfront_narrow_e_painted": 0.02,
+    "kit_shopfront_narrow_e_painted_glass": 0.02,
+    "kit_shopfront_corner_w_painted": 0.08,
+    "kit_shopfront_corner_w_painted_glass": 0.08,
 }
 
 
