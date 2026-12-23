@@ -1,11 +1,11 @@
 {
   "model": "kit_roadside_diner",
   "file": "mods/base/models/kit_roadside_diner.glb",
-  "bytes": 190852,
+  "bytes": 194784,
   "blender": "5.3.0",
-  "built": "2026-12-14",
-  "build_seconds": 0.21,
-  "triangles": 3276,
+  "built": "2026-12-23",
+  "build_seconds": 0.11,
+  "triangles": 3348,
   "size_m": [
     9.13,
     18.14,
@@ -77,7 +77,7 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 1284,
+      "triangles": 1356,
       "roles": [
         "steel"
       ]

@@ -49,6 +49,9 @@ MENDED = {
     "kit_shopfront_narrow_25_painted_glass": 0.02,
     "kit_shopfront_narrow_f_painted": 0.02,
     "kit_shopfront_narrow_f_painted_glass": 0.02,
+    "kit_roadside_diner": 0.02,
+    "kit_roadside_diner_painted": 0.02,
+    "kit_roadside_diner_painted_b": 0.02,
 }
 
 
