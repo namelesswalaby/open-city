@@ -84212,6 +84212,22 @@ The second piece of 687b-2, after Windows 630's plain fall. It was built on anot
 
 **Backlog.** Unchanged.
 
+## Iteration 977 (2026-12-23 17:05): the privacy guard refuses a push it cannot read; it used to let it through
+
+*Written by Claudia, on the Mac.* A tool alone, so the version stays as it is.
+
+**What a player sees.** Nothing. This guards what is published.
+
+**The fault.** `tools/privacy.py` asks git which commits a push adds. When git could not answer, the guard took the empty answer for "nothing to find" and passed. That happened when main held a commit the pushing clone had not fetched, with a wrong hash, and when git could not show a commit's lines. The guard that runs last (`tools/prepush_checks.py`) stopped the first two by falling over, so only luck stood there. No push is known to have got past this way.
+
+**What changed.** Every git error while it reads the commits is now a refusal: an unfetched commit, a wrong hash, a damaged commit, a git that will not start, a line from git it does not understand. One plain line says to fetch and push again. It gives the git command that failed and its number, never git's own words, which can hold a folder. Nothing it looked for before is looked for less.
+
+**Verified.** In a made-up repository with a made-up private word, pushing to a bare copy on the same disk. The old guard: a forced push onto an unfetched commit went through, word and all; five more of the new cases failed too. The mended one: `PRIVACY: PASS`, all of them refused, the word not named. As before: a new branch goes through when clean and is refused for the word when not; a branch's deletion and a clean push go through. The last 400 commits on main get the same answers from the old guard and the new.
+
+**Not verified.** Windows. A private word list that is missing or cannot be opened is still passed over without a word, as before.
+
+**Backlog.** Whether a clone with no private word list should be refused.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
