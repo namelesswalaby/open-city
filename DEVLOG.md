@@ -84263,6 +84263,22 @@ The second piece of 687b-2, after Windows 630's plain fall. It was built on anot
 
 **Backlog.** Nothing new.
 
+## Iteration 980 (2026-12-23 17:07): mod_scripts no longer passes a mod that never loaded, and CONTRIBUTING names the two script tools (mend of Iteration 970)
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** Codex and Gemini found that `tools/mod_scripts.py` printed PASS for a load of the base game alone (the loader skips a mod whose `mod.json` is an empty object, without a word, `core/mod_loader.gd:85`) and for a log with a parse error and no refusal. It now fails when the loader did not say it loaded exactly the base game and this mod, when `mod.json` is not a non-empty object, and when the engine wrote a parse or load error about this mod's `scripts/`. The timeout is `subprocess.run(timeout=)`, not perl. The header no longer promises the Windows room gate (E: one headless copy with its own time limit). No game file changed, so no version step. `CONTRIBUTING.md` names `tools/script_docs.py` and `tools/mod_scripts.py` and their sweep checks.
+
+**Verified.**
+- Faults first, on the old code: a mod with `mod.json` `{}` printed `MOD_SCRIPTS: PASS`. After: it prints the reason and FAIL.
+- `--selftest` now reads five made logs and gets FAIL (a refusal), PASS (clean), FAIL (a crash exit), FAIL (base game alone, 1 loaded) and FAIL (a parse error naming this mod's script, no refusal).
+- `mods/example`: PASS. A script with a missing bracket and a script that extends Resource: FAIL with their reasons.
+- `tools/check_contributing.py`: before, `CONTRIBUTING: FAIL (9)`; after, `FAIL (5)`. The four of B04's were R1 and R2 for `mod_scripts` and `script_docs`. The five left are the river arm's (`make_oxgate_arm.py`, `make_oxgate_water.py`, `oxgate_highway_routes.json`, the checks `oxgate_water` and `oxgate_water_game`).
+
+**Not verified.** Windows. The timeout path. A real log of a base-only load (the empty-object case stops before the game starts; the "1 loaded" case is a made log).
+
+**Backlog.** Comments for the 19 calls with none.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
