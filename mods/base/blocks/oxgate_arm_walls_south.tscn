@@ -1,0 +1,81 @@
+[gd_scene load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/stand_at.gd" id="stand_at"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_arm_wall_end_l.glb" id="end_l"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_arm_wall_end_r.glb" id="end_r"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_arm_wall.glb" id="wall"]
+
+[sub_resource type="ConvexPolygonShape3D" id="West_end_wall"]
+points = PackedVector3Array(-5.000, -4.700, -25.000, -5.000, 4.000, -25.000, -5.000, -4.700, 0.000, -5.000, 1.400, 0.000, -5.700, -4.700, -25.000, -5.700, 4.000, -25.000, -5.700, -4.700, 0.000, -5.700, 1.400, 0.000)
+
+[sub_resource type="ConvexPolygonShape3D" id="West_end_top"]
+points = PackedVector3Array(-4.880, 4.100, -25.000, -4.880, 1.500, 0.000, -8.500, 4.100, -25.000, -8.500, 1.500, 0.000, -4.880, 3.820, -25.000, -4.880, 1.220, 0.000, -8.500, 3.820, -25.000, -8.500, 1.220, 0.000)
+
+[sub_resource type="ConvexPolygonShape3D" id="West_wall"]
+points = PackedVector3Array(-5.000, -4.700, -50.000, -5.000, 4.100, -50.000, -5.000, -4.700, -25.000, -5.000, 4.100, -25.000, -5.700, -4.700, -50.000, -5.700, 4.100, -50.000, -5.700, -4.700, -25.000, -5.700, 4.100, -25.000)
+
+[sub_resource type="ConvexPolygonShape3D" id="West_top"]
+points = PackedVector3Array(-4.880, 3.820, -50.000, -4.880, 4.100, -50.000, -4.880, 3.820, -25.000, -4.880, 4.100, -25.000, -8.500, 3.820, -50.000, -8.500, 4.100, -50.000, -8.500, 3.820, -25.000, -8.500, 4.100, -25.000)
+
+[sub_resource type="ConvexPolygonShape3D" id="East_end_wall"]
+points = PackedVector3Array(35.000, -4.700, -25.000, 35.000, 4.000, -25.000, 35.000, -4.700, 0.000, 35.000, 1.400, 0.000, 35.700, -4.700, -25.000, 35.700, 4.000, -25.000, 35.700, -4.700, 0.000, 35.700, 1.400, 0.000)
+
+[sub_resource type="ConvexPolygonShape3D" id="East_end_top"]
+points = PackedVector3Array(34.880, 4.100, -25.000, 34.880, 1.500, 0.000, 38.500, 4.100, -25.000, 38.500, 1.500, 0.000, 34.880, 3.820, -25.000, 34.880, 1.220, 0.000, 38.500, 3.820, -25.000, 38.500, 1.220, 0.000)
+
+[sub_resource type="ConvexPolygonShape3D" id="East_wall"]
+points = PackedVector3Array(35.000, -4.700, -50.000, 35.000, 4.100, -50.000, 35.000, -4.700, -25.000, 35.000, 4.100, -25.000, 35.700, -4.700, -50.000, 35.700, 4.100, -50.000, 35.700, -4.700, -25.000, 35.700, 4.100, -25.000)
+
+[sub_resource type="ConvexPolygonShape3D" id="East_top"]
+points = PackedVector3Array(34.880, 3.820, -50.000, 34.880, 4.100, -50.000, 34.880, 3.820, -25.000, 34.880, 4.100, -25.000, 38.500, 3.820, -50.000, 38.500, 4.100, -50.000, 38.500, 3.820, -25.000, 38.500, 4.100, -25.000)
+
+[node name="oxgate_arm_walls_south" type="Node3D"]
+script = ExtResource("block")
+title = "The smaller arm, between its walls"
+ground_color = Color(0.372549, 0.431373, 0.282353, 1)
+more = {"roads": false, "pavement_ring": false, "ways_through": true}
+metadata/about = "Written by tools/make_oxgate_arm.py: change the tool and run it with --write."
+
+[node name="Walls" type="Node3D" parent="."]
+script = ExtResource("stand_at")
+height = 0.0
+metadata/pad = false
+
+[node name="West1" parent="Walls" instance=ExtResource("wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5.00, 0, -37.50)
+
+[node name="West2" parent="Walls" instance=ExtResource("end_l")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -5.00, 0, -12.50)
+
+[node name="East3" parent="Walls" instance=ExtResource("wall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 35.00, 0, -37.50)
+
+[node name="East4" parent="Walls" instance=ExtResource("end_r")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 35.00, 0, -12.50)
+
+[node name="Solid" type="StaticBody3D" parent="Walls"]
+
+[node name="West_end_wall" type="CollisionShape3D" parent="Walls/Solid"]
+shape = SubResource("West_end_wall")
+
+[node name="West_end_top" type="CollisionShape3D" parent="Walls/Solid"]
+shape = SubResource("West_end_top")
+
+[node name="West_wall" type="CollisionShape3D" parent="Walls/Solid"]
+shape = SubResource("West_wall")
+
+[node name="West_top" type="CollisionShape3D" parent="Walls/Solid"]
+shape = SubResource("West_top")
+
+[node name="East_end_wall" type="CollisionShape3D" parent="Walls/Solid"]
+shape = SubResource("East_end_wall")
+
+[node name="East_end_top" type="CollisionShape3D" parent="Walls/Solid"]
+shape = SubResource("East_end_top")
+
+[node name="East_wall" type="CollisionShape3D" parent="Walls/Solid"]
+shape = SubResource("East_wall")
+
+[node name="East_top" type="CollisionShape3D" parent="Walls/Solid"]
+shape = SubResource("East_top")

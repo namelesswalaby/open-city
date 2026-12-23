@@ -1,0 +1,41 @@
+{
+  "model": "oxgate_arm_wall",
+  "file": "mods/base/models/oxgate_arm_wall.glb",
+  "bytes": 12724,
+  "blender": "5.3.0",
+  "built": "2026-12-23",
+  "build_seconds": 0.12,
+  "triangles": 192,
+  "size_m": [
+    25.0,
+    3.62,
+    8.8
+  ],
+  "roles": [
+    "concrete",
+    "concrete_wet",
+    "coping",
+    "joint"
+  ],
+  "notes": "25 m of the smaller arm's concrete wall along X, its face at the origin looking to -Y, the water's level at 0: 4.1 m over it, 4.7 m under.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_arm_wall",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 192,
+      "roles": [
+        "joint",
+        "concrete_wet",
+        "concrete",
+        "coping"
+      ]
+    }
+  ]
+}

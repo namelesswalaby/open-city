@@ -85289,6 +85289,22 @@ is built and waits for its last check.
 
 **Not verified.** The mall from the east or west outside (the camera stood on a roof there; those two are left out). Rain, a guest.
 
+## Iteration 1012 (2026-12-23 18:45): Oxgate's smaller arm runs on between two concrete walls, with stairs out of the water (S1, card R04)
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.912
+
+**What a player sees.** From the inlet on the lake's north shore the water now goes on north for 875 m between two concrete walls 40 m apart, 4 m deep from wall to wall and 4 m from the water up to the walk along the top. A stair climbs each wall every 100 m, starting under the water, so somebody who falls in can swim to one and walk out. Behind the walk a grass slope goes up to the fields. Past the walls the banks are grass again, and the water ends for now at (-2061, 7030).
+
+**What changed.** The wall is one plain cast section made for it (`art/oxgate_arm_wall.py`: the wall, its two sloping ends, the stair), repeated; `tools/make_oxgate_arm.py --write` writes the three block scenes it stands in, solid shapes and all, and cuts the ground behind. (E) The card left three things open. The walls are models in front of a cut, because the game's ground cannot stand upright. The ways out are stairs, one every 100 m on each side, where the card asked for one every 200 m. The slope behind the walk is 46 degrees at its steepest, which a person can still climb.
+
+**Verified.** `OXGATE_ARM: PASS`, and its ten made faults fail (`nowall`, the walls' ground left out, is new). In the game `OXGATE_ARM_GAME: PASS`: on the map with the gorge in it, a motorboat 1.1 km up from the lake and back, never aground; a swimmer straight at the wall held at 6 places of 6; out by the stair, over the walk and up the slope at 6 of 6; out over the grass banks at 7 of 7. With the stairs' solid shapes taken away that check fails, as it should. Cost: 2,304 triangles for a whole 100 m square with both walls and two stairs; no frame time measured. The check now finds the water's edge by each bank's own face (88 m here, 66 m at the mouth), where it took 66 m for all. Shared checks, main and then this: `check_ways.py` the same 1 line failing, `check_section.py oxgate --quick` PASS, `plan_oxgate_town.py --check` PASS, `make_oxgate_water.py` PASS. After the last rebase again: the arm's, the lake's (`make_oxgate_water.py`) and the gorge's map checks, no worse than main. `make_oxgate_river.py` fails the same 2 lines on main (a bank of 28.2 degrees at (-8072, 9960), and where the gorge meets the shore). Load check: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0.
+
+**Not verified.** Windows and a window. A guest swam to a stair and walked up it in a run of the next piece's check (`tools/oxgate_arm_guest.gd`, not on main yet). How it looks: pictures wanted from a boat at (-2085, 7950) looking north between the walls, and from the west walk at (-2107, 7580) looking down a stair.
+
+**Backlog.** S1's first bend, then S2 to S8 (cards R05 to R11).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
