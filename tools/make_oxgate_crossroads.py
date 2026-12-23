@@ -581,17 +581,36 @@ def dressed():
 
 def lit_at_night():
     """Each NIGHT_LIT light on a node its scene has, whose model has a material of that role (the glTF names its
-    materials in its JSON chunk): a light on nothing would leave the sign as dark as before, and say nothing."""
+    materials in its JSON chunk), or, painted (Windows 674), a light picture of its own, <model>_light, on its
+    painted material: a sign with neither would be dark at night, and say nothing. --break=dark takes the light
+    pictures away as it reads: must FAIL."""
     import re
+    import struct
+
+    def light(model, role):
+        """How the model lights: "its <role>", "its own light picture", or "" for not at all."""
+        path = os.path.join(HERE, "..", "mods", "base", "models", model + ".glb")
+        if not model or not os.path.exists(path):
+            return ""
+        with open(path, "rb") as f:
+            head = f.read(20)
+            j = json.loads(f.read(struct.unpack("<I", head[12:16])[0]))
+        if any(m.get("name") == role for m in j.get("materials", [])):
+            return "its " + role
+        for m in j.get("materials", []):
+            t = m.get("emissiveTexture") if "--break=dark" not in sys.argv else None
+            if m.get("name") == "painted" and t and any(m.get("emissiveFactor", [])) \
+                    and j["images"][j["textures"][t["index"]]["source"]].get("name") == model + "_light":
+                return "its own light picture"
+        return ""
     good = True
     for (row, side), table in NIGHT_LIT.items():
         text = open(os.path.join(OUT, block_name(row, side) + ".tscn"), encoding="utf-8").read()
         for node, (role, _, _) in table.items():
             m = re.search(r'\[node name="%s" parent="Buildings" instance=ExtResource\("([^"]+)"\)\]' % node, text)
-            glb = os.path.join(HERE, "..", "mods", "base", "models", (m.group(1) if m else "") + ".glb")
-            has = bool(m) and os.path.exists(glb) and ('"name":"%s"' % role).encode() in open(glb, "rb").read()
-            lit = ('parent="Buildings/%s"' % node) in text and has
-            print("  %s's %s lit at night by its %s: %s" % (block_name(row, side), node, role, "yes" if lit else "NO (no such node, model or role)"))
+            how = light(m.group(1), role) if m else ""
+            lit = ('parent="Buildings/%s"' % node) in text and bool(how)
+            print("  %s's %s lit at night by %s: %s" % (block_name(row, side), node, how or "its " + role, "yes" if lit else "NO (no such node or model, or neither the role nor a light picture)"))
             good = good and lit
     return good
 
