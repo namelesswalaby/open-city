@@ -85640,6 +85640,27 @@ is built and waits for its last check.
 
 **Backlog.** `model_holes` is red on main for `kit_shopfront_corner_w_painted`: one face is turned the wrong way. It was so before this and is not mended here.
 
+## Iteration 1027 (2026-12-23 18:55): the bowling alley's bowed roof is solid along its bow
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.926
+
+**What a player sees.** On the bowling alley's round roof your feet follow the bow. Before, it was a stair of eight flat steps you could not see, up to 50 cm over or under the roof.
+
+**What changed.**
+- `art/oxgate_bowling_alley_painted.py`: eight slopes in the place of eight steps, out to the drawn eaves. The solid keeps its 876 triangles. Drawn: the same. The far version is the same file.
+
+**Verified.**
+- `helland` on highway_64_72: before, the skids sank 2 to 8 cm. After: 106 tops looked at, every flat one has its solid; the skids lie on the bow, every corner within 1 cm, 2 degrees over as the roof is.
+- `check_roof_solids.py`: 4% of 6701 places off, all of them on the bar's flat roof, the canopy over the doors and small things. Before: 61%, the solid being a stair of eight steps, up to 52 cm off along the bow.
+- `landsolid`, whole map: 31 places over 1414 squares, none in a block this stands in: 21 in The Branches, 8 on the gorge bridge, the college's main hall, the glass works' batch house. Before this list: 29 (Iteration 989). The two new ones are on buildings nobody touched here.
+- Load check on the merged result, run by the script that lands this: it pushes only at `LOAD fixed=311` with 66 to 89 roaming, no error, exit 0.
+
+**Not verified.** A picture is owed by the PC. Windows, a window, a guest, and a hand on the stick.
+
+**Backlog.** The canopy over the doors has no solid of its own (one walks under it; 3.5 to 4.2 m up).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

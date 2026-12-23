@@ -568,14 +568,19 @@ def walls():
     out += [(8.7, 9.5, 0, 1.16, -3.5, 2.5), (20.2, 21.0, 0, 1.16, -3.0, 7.0), (15.45, 16.55, 0, 1.56, AZ0 + T, AZ0 + T + 0.7),
             (13.9, 15.3, 0, 1.0, -6.7, -4.3), (14.7, 16.1, 0, 1.0, -1.7, 0.7), (13.7, 15.1, 0, 1.0, 2.8, 5.2),
             (-18.5, -7.5, 7.0, 9.6, 16.05, 16.35), (-4.7, -1.7, 0, 0.6, 17.3, 18.1), (13.0, 15.0, 0, 1.5, -11.7, -10.3), (16.0, 17.6, 0, 1.2, -11.2, -10.0)]
-    for a, b in zip(ARC, ARC[1:]):
-        out.append((a, b, EAVE, (arch(a) + arch(b)) / 2, ZB, ZF))
     for x in (0.0, 9.6):
         out.append((x - 0.2, x + 0.2, 0, 3.3, 19.1, 19.5))
     return out
 
 
-sys.modules["its own walls"] = sh.own_solid("oxgate_bowling_alley_painted", walls())
+def bowed_solid(b):
+    """The bowed roof as it is drawn, slope by slope (until 2026-12-23 flat steps stood in for it, up to 50 cm off)."""
+    for x0, x1 in zip(ARC, ARC[1:]):
+        b.slab([(x1, ZB - 0.35), (x0, ZB - 0.35), (x0, ZF + 0.35), (x1, ZF + 0.35)], 0, 0, b.first, solid=True, seen=False,
+               top_y=[arch(x1), arch(x0), arch(x0), arch(x1)], bottom_y=[EAVE - 0.15] * 4)
+
+
+sys.modules["its own walls"] = sh.own_solid("oxgate_bowling_alley_painted", walls(), extra=bowed_solid)
 ot.build(__file__, "its own walls", {"": {"seed": 63}}, paint, model,
          "Oxgate's bowling alley, painted: a 48 x 36 m hall of the 1960s with a bowed roof, a bar wing, an upswept canopy, a "
          "blank roof sign and a big pin. Walk in at the front (hall or bar) or by the back door: fourteen lanes with pins, ball "

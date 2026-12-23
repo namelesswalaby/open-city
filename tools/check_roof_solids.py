@@ -60,6 +60,7 @@ MENDED = {
     "kit_shopfront_narrow_e_painted_glass": 0.02,
     "kit_shopfront_corner_w_painted": 0.08,
     "kit_shopfront_corner_w_painted_glass": 0.08,
+    "oxgate_bowling_alley_painted": 0.05,
 }
 
 
