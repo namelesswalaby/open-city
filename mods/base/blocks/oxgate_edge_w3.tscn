@@ -2,9 +2,10 @@
 
 [ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
 [ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_bungalow.glb" id="kit_bungalow"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_gable_cottage.glb" id="kit_gable_cottage"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_shed.glb" id="kit_shed"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_bungalow_painted.glb" id="kit_bungalow_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_bungalow_painted_c.glb" id="kit_bungalow_painted_c"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_gable_cottage_painted.glb" id="kit_gable_cottage_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_shed_painted_b.glb" id="kit_shed_painted_b"]
 
 [node name="oxgate_edge_w3" type="Node3D"]
 script = ExtResource("block")
@@ -35,25 +36,25 @@ color = Color(0.62, 0.59, 0.53, 1)
 
 [node name="Buildings" type="Node3D" parent="."]
 
-[node name="BungalowWest" parent="Buildings" instance=ExtResource("kit_bungalow")]
+[node name="BungalowWest" parent="Buildings" instance=ExtResource("kit_bungalow_painted_c")]
 transform = Transform3D(0.99756, 0, -0.06976, 0, 1, 0, 0.06976, 0, 0.99756, -30.0, 0, 16.0)
 metadata/pad = "bungalowwest"
 metadata/height = 8.2
 metadata/walk_in = true
 
-[node name="Cottage" parent="Buildings" instance=ExtResource("kit_gable_cottage")]
+[node name="Cottage" parent="Buildings" instance=ExtResource("kit_gable_cottage_painted")]
 transform = Transform3D(0.99939, 0, 0.0349, 0, 1, 0, -0.0349, 0, 0.99939, 0.0, 0, 12.0)
 metadata/pad = "cottage"
 metadata/height = 8.6
 metadata/walk_in = true
 
-[node name="BungalowEast" parent="Buildings" instance=ExtResource("kit_bungalow")]
+[node name="BungalowEast" parent="Buildings" instance=ExtResource("kit_bungalow_painted")]
 transform = Transform3D(0.99863, 0, 0.05234, 0, 1, 0, -0.05234, 0, 0.99863, 30.0, 0, 18.0)
 metadata/pad = "bungaloweast"
 metadata/height = 8.2
 metadata/walk_in = true
 
-[node name="Shed" parent="Buildings" instance=ExtResource("kit_shed")]
+[node name="Shed" parent="Buildings" instance=ExtResource("kit_shed_painted_b")]
 transform = Transform3D(0.99619, 0, 0.08716, 0, 1, 0, -0.08716, 0, 0.99619, -18.0, 0, -12.0)
 metadata/pad = "shed"
 metadata/height = 3.7

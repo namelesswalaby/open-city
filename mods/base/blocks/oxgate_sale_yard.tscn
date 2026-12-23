@@ -3,10 +3,10 @@
 [ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
 [ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
 [ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
-[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_sale_ring.glb" id="oxgate_sale_ring"]
-[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_silo.glb" id="oxgate_silo"]
 [ext_resource type="PackedScene" path="res://mods/base/models/oxgate_rails.glb" id="oxgate_rails"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_sale_ring.glb" id="oxgate_sale_ring"]
 [ext_resource type="PackedScene" path="res://mods/base/models/oxgate_shed_old.glb" id="oxgate_shed_old"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_silo.glb" id="oxgate_silo"]
 
 [node name="oxgate_sale_yard" type="Node3D"]
 script = ExtResource("block")

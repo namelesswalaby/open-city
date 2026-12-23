@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
 [ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
 [ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_bay_rows.glb" id="kit_bay_rows"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_bay_rows_painted.glb" id="kit_bay_rows_painted"]
 
 [node name="oxgate_mall_b3" type="Node3D"]
 script = ExtResource("block")
@@ -48,15 +48,15 @@ color = Color(0.36, 0.42, 0.27, 1)
 
 [node name="Bays" type="Node3D" parent="."]
 
-[node name="Row1" parent="Bays" instance=ExtResource("kit_bay_rows")]
+[node name="Row1" parent="Bays" instance=ExtResource("kit_bay_rows_painted")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36.4, 0, 44.8)
 metadata/pad = false
 
-[node name="Row2" parent="Bays" instance=ExtResource("kit_bay_rows")]
+[node name="Row2" parent="Bays" instance=ExtResource("kit_bay_rows_painted")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0, 44.8)
 metadata/pad = false
 
-[node name="Row3" parent="Bays" instance=ExtResource("kit_bay_rows")]
+[node name="Row3" parent="Bays" instance=ExtResource("kit_bay_rows_painted")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39.2, 0, 44.8)
 metadata/pad = false
 

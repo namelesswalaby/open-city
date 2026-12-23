@@ -32,6 +32,7 @@ import math
 import os
 
 import night_glass_tscn
+import oxgate_painted
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..")
@@ -273,7 +274,7 @@ def write():
                         ("oxgate_steves", steves(ws["oxgate_steves"]))]:
         out = os.path.join(BLOCKS, name + ".tscn")
         with open(out, "w", encoding="utf-8", newline="\n") as f:
-            f.write("\n".join(lines).rstrip() + "\n")
+            f.write(oxgate_painted.dress(name, "\n".join(lines).rstrip() + "\n"))
         made.append(name)
     print("wrote %s (wears from %s)" % (", ".join("mods/base/blocks/%s.tscn" % n for n in made), "mods/base/districts/farm_town.json"))
 

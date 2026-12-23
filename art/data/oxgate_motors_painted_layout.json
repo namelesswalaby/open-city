@@ -1,0 +1,22 @@
+{"size": [1024, 320], "pieces": [
+{"name": "fascia", "rect": [32, 8, 975, 61], "wrap": false, "metres": [22.15, 1.38]},
+{"name": "delivery", "rect": [560, 88, 370, 53], "wrap": false, "metres": [4.63, 0.658]},
+{"name": "trade in", "rect": [32, 88, 510, 73], "wrap": false, "metres": [6.375, 0.915]},
+{"name": "sales inside", "rect": [8, 184, 510, 73], "wrap": false, "metres": [6.375, 0.915]},
+{"name": "pad 01", "rect": [560, 160, 97, 51], "wrap": false, "metres": [1.21, 0.632]},
+{"name": "pad 02", "rect": [776, 240, 97, 51], "wrap": false, "metres": [1.21, 0.632]},
+{"name": "pad 03", "rect": [608, 240, 97, 51], "wrap": false, "metres": [1.21, 0.632]},
+{"name": "reception front", "rect": [680, 160, 205, 62], "wrap": false, "metres": [2.56, 0.77]},
+{"name": "floor mat", "rect": [904, 160, 94, 65], "wrap": false, "metres": [2.34, 1.62]},
+{"name": "jamb", "rect": [8, 8, 8, 140], "wrap": false, "metres": [0.2, 3.5]},
+{"name": "screen", "rect": [536, 232, 51, 31], "wrap": false, "metres": [0.637, 0.391]},
+{"name": "papers", "rect": [8, 280, 25, 32], "wrap": false, "metres": [0.31, 0.4]},
+{"name": "stock books", "rect": [896, 248, 19, 30], "wrap": false, "metres": [0.2, 0.32]},
+{"name": "blue", "rect": [200, 280, 32, 24], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "steel", "rect": [104, 280, 32, 24], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "dark", "rect": [56, 280, 32, 24], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "lamp", "rect": [728, 240, 32, 24], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "ice", "rect": [984, 248, 32, 24], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "orange", "rect": [936, 248, 32, 24], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "navy", "rect": [152, 280, 32, 24], "wrap": false, "metres": [1.0, 0.7]}
+]}
