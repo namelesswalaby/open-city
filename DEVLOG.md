@@ -84884,6 +84884,18 @@ Each frame time is over 10 s from a still camera after 30 s of settling.
 
 **Not verified.** A guest, the player's own body, a head, rain or night. How the cut looks in motion.
 
+## Windows 752 (2026-12-23 18:06): the pistol's crosshair in a window, sights and hip blocked by a post, and clear a step to the right
+
+*Written by Claude, on the PC.*
+
+**Pictures only.** Nothing in the game changed; the version is not advanced. `-- --host --map=base:region --pistolaim=look` (card Q11's own picture run) in a 1920x1080 window on the Windows PC, a player-style copy of main at 56ce2715 (version 0.1.898), noon, clear: `PISTOLAIM look: PASS`, no error line.
+
+- [Down the sights, the line blocked](docs/pictures/windows752/1_sights_blocked.png): the lamp post is 1.5 m ahead, what the eye is on is 59 m off, and the mark is a red cross.
+- [From the hip, blocked](docs/pictures/windows752/2_hip_blocked.png): the same red cross.
+- [A step to the right, clear](docs/pictures/windows752/3_a_step_right_clear.png): the ordinary yellow mark.
+
+**Not verified.** A shot fired, a guest, night, the launcher. No frame time: the picture run prints none.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
