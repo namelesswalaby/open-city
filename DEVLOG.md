@@ -82762,6 +82762,21 @@ The porch houses (from `ready/oxgate-quad-porch` 473a7a733, a50e8ec14's own work
 
 **Not verified.** Import, load check, the downtown walk over the porch squares and pictures, when the PC's game slot is free; a second reader. Version and number at landing.
 
+## Windows WNUM (2026-12-23 13:02): Oxgate's town assembly: the second college, all 28 squares
+*Written by Claude, on the PC.*
+
+**Preparation only: `oxgate/town-assembly` does not go to main until Oxgate's water is complete and on main.**
+
+The second college at Main's east end (from `ready/oxgate-college` 2e4409ff6; its source is `oxgate/college-ground` dd9b13648 to 1abafa567, with the campus drawing 0df9ff9f9 and the fix e7bb1b65b, the levelled ground counting Main among its own ways): 28 squares (-33..-26, 76..79), 7 buildings, 368 bays, 28 parked cars, the zebra crossing over Main Street East, `tools/make_oxgate_college.py`, `tools/oxgate_college.gd/.tscn`, three models, and the one line in `core/blocks/night_glass.gd` (a surface called "inside" never lights; the Mac's lane, said here). `make_region.py` keeps the quad and the college side by side; `region.json`, the blocks and `painted.json` (the college's 14 window lists) were remade by their tools.
+
+**Roads with it, against roads last.** The college brings Main Street East and Workshop Road (`main_street_east`, a loop of about 1.9 km), on the agreed drawing (the ROADS list in `plan_oxgate_districts.py` and `plan_oxgate_campus.py`). Kept on this preparation branch and named here.
+
+**Verified.** OXGATE_COLLEGE_BLOCKS PASS (28 squares); its faults `road`, `air`, `mouth`, `dark`, `zebra` each FAIL. PAINTED WINDOWS PASS (356 models). `plan_oxgate_town` PASS; `check_section oxgate --quick` and `country_south_west --quick` PASS (4 owed each); `check_ways` 1 failing line and `check_earth` 3, main's own (66 verdicts, the college's earthwork passes). Nearest water 488 m.
+
+**Two plan checks go red on this branch and pass on main** (as on the prepared branch): PLAN_DISTRICTS (the plan still lists "The second college" and "College shops" as empty sites, now built on), and PLAN_EDGES (the plan wants traffic lights where Main Street East and `col_-2_2` meet the path; the college built zebra crossings, and the names do not match). (E) default: zebras as built, until Emmett rules; both are small tool edits once ruled.
+
+**Not verified.** Import, load check, the college's walk (`tools/oxgate_college.tscn`) and pictures, when the PC's game slot is free; a second reader. Version and number at landing.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
