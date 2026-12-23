@@ -113,14 +113,14 @@ def build():
     b.box((CX, TOP_Y + 0.72, 0.0), (WX - 1.4, 0.30, WZ - 1.4), m["roof"], solid=True)
     # Rooftop brick elevator penthouse & HVAC screen so roof reads distinctively from above
     b.box((8.0, TOP_Y + 2.35, -7.0), (9.5, 3.00, 7.5), m["brick_dark"], solid=True)
-    b.box((8.0, TOP_Y + 3.92, -7.0), (9.9, 0.22, 7.9), m["terracotta"])
-    b.box((-8.0, TOP_Y + 1.45, -2.0), (7.0, 1.20, 5.0), m["bronze"])
-    b.box((CX, TOP_Y + 1.15, S - 0.35), (WX, 1.30, 0.70), m["terracotta"])
-    b.box((CX, TOP_Y + 1.15, N + 0.35), (WX, 1.30, 0.70), m["brick_dark"])
-    b.box((W + 0.35, TOP_Y + 1.15, 0.0), (0.70, 1.30, WZ), m["terracotta"])
-    b.box((E - 0.35, TOP_Y + 1.15, 0.0), (0.70, 1.30, WZ), m["brick_dark"])
+    b.box((8.0, TOP_Y + 3.92, -7.0), (9.9, 0.22, 7.9), m["terracotta"], solid=True)
+    b.box((-8.0, TOP_Y + 1.45, -2.0), (7.0, 1.20, 5.0), m["bronze"], solid=True)
+    b.box((CX, TOP_Y + 1.15, S - 0.35), (WX, 1.30, 0.70), m["terracotta"], solid=True)
+    b.box((CX, TOP_Y + 1.15, N + 0.35), (WX, 1.30, 0.70), m["brick_dark"], solid=True)
+    b.box((W + 0.35, TOP_Y + 1.15, 0.0), (0.70, 1.30, WZ), m["terracotta"], solid=True)
+    b.box((E - 0.35, TOP_Y + 1.15, 0.0), (0.70, 1.30, WZ), m["brick_dark"], solid=True)
     # Crown center terracotta crest panel (`sign_panel`) above Main Street cornice
-    b.box((0.0, PARA_Y + 0.55, S - 0.20), (12.0, 1.40, 0.60), m["terracotta"])
+    b.box((0.0, PARA_Y + 0.55, S - 0.20), (12.0, 1.40, 0.60), m["terracotta"], solid=True)
     b.box((0.0, PARA_Y + 0.55, S + 0.14), (10.2, 0.92, 0.06), m["sign_panel"])
 
     # Fluted terracotta corner pilasters & 4 upper floors (2F-5F) of bronze-framed office windows on Main (+Z) & Fifth (-X)
