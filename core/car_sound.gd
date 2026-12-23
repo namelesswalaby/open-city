@@ -4,8 +4,9 @@ extends Node
 ## The sounds are ordinary audio files in a mod, grouped into "sound sets": one .json file
 ## each in a mod's car_sounds/ folder. A vehicle file names the set it uses:
 ##     "sounds": "base:car", "sound_pitch": 0.86, "horn_pitch": 0.9
-## (sound_pitch and horn_pitch are optional; a vehicle with no "sounds" line uses the
-## first set found). To change how cars sound, replace the files, or add a set of your
+## (sound_pitch and horn_pitch are optional; a vehicle with no "sounds" line uses the set
+## whose file says "default": true, the base game's car.json, a later mod's winning; with none,
+## the first set found). To change how cars sound, replace the files, or add a set of your
 ## own and point a vehicle at it.
 ##
 ## A sound set (all paths are inside the same mod; every line is optional):
@@ -60,6 +61,7 @@ const CRASHES_AT_ONCE := 6
 var main: Node
 var sets: Dictionary = {}           # "mod:file" -> the set, with its files read (see _find_sets)
 var first_set := ""
+var _default_break := "--car-sound-break=default" in OS.get_cmdline_user_args()      # (the old rule, the first file read: twocopy's made fault)
 var volume_db := -3.0               # the "Cars" bus (--car-volume=DB)
 var stats := {"starts": 0, "horns": 0, "skids": 0, "crashes": 0, "last_crash": {}, "load_ms": 0}
 
@@ -141,7 +143,10 @@ func _find_sets() -> void:
 			"crash": crashes, "crash_heavy": float(d.get("crash_heavy", 14.0)), "crash_gain_db": float(d.get("crash_gain_db", 0.0)),
 			"crash_reach": float(d.get("crash_reach", 12.0)),
 		}
-		if first_set == "":
+		# The default by its file's word, not by its name's place in the alphabet: read in file-name order, the
+		# boat's set (Iteration 220) and then the armoured truck's came before car.json, and every car with no
+		# set of its own, the aircraft check's and the gearbox check's among them, sounded like them (Iteration 281's backlog).
+		if first_set == "" or (bool(d.get("default", false)) and not _default_break):
 			first_set = id
 
 
