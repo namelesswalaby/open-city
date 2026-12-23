@@ -82422,6 +82422,23 @@ In the checks, and whether each is stricter or looser:
 
 **Backlog.** One red left in `check_ways.py`, left alone here because it cannot be fixed small: the `house_plot` at (3, -6), the family house by the start (item 316). Its square is the one cell east of the Plat's edge road. It lays streets on every side, so its east corners [4, -6] and [4, -5] stand 69 and 66 m from `north_south`'s middle line. The rule is 120 m (Windows 15, part 6: the city stops before a motorway). `plat_to_north_south_1` runs between them, about 50 m off. The house uses only its south street, by the gate and drive, but that street ends on [4, -5] all the same. Mending it means moving walaby's house or making the rule allow it, and either is a decision for walaby with pictures, not a check's edit. `check_section.py start --quick` places this line in the start section (R1).
 
+## Iteration 919 (2026-12-23 10:14): Someone a car's burst floors is thrown by it, not held by the crawl in the same moment
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.853
+
+**What changed.** `carfire` was red: someone lying 3.6 m from a burning car's burst was hurt (124) and moved 0.9 m, not thrown. A blast floors a person (damage first, then the impulse), and the impulse shows in `linear_velocity` only after the next physics step, so `_downed_step` read them as still and set the downed crawl (0.35 m/s) over the throw. The crawl now waits until the person has been down `crawl_after` seconds (0.1). `crawl_after` is in `mods/base/people/body.json` beside `crawl_secs`, and `core/npc.gd` reads it from there (default 0.1). Nothing a player does changes except that a body thrown by a blast keeps flying instead of being stopped in the air.
+
+**Verified.**
+- On plain main (`bae2bc02a`): `CARFIRE FAIL: someone lying 3.6 m from it is hurt (124) and thrown 0.9 m; someone 17 m off is untouched (0)`, `CARFIRE: FAIL (1)`.
+- With the fix: `CARFIRE ok: someone lying 3.6 m from it is hurt (124) and thrown 5.0 m; someone 17 m off is untouched (0)`, `CARFIRE: PASS`.
+- Load check: `LOAD fixed=311 roaming=77`, no errors, exit 0.
+
+**Not verified.** `carfire_flame`, `carfire_street` and the rest of the sweep were not rerun; the sweep reruns them. The `carfire` check has no made fault of its own for this line (its `--rule=base:vehicle_fire=0` break fails the whole check); the old code on main is the failing run. Not checked by eye in play, only by the check's numbers.
+
+**Backlog**: unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

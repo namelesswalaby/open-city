@@ -46,6 +46,7 @@
       "least_secs": 6,
       "crawl": 0.35,
       "crawl_secs": 5,
+      "crawl_after": 0.1,
       "help_reach": 1.7,
       "help_secs": 2.0,
       "helped_pain": 35,

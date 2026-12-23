@@ -3451,7 +3451,11 @@ func _downed_step(delta: float) -> void:
 	# (not while still flying or sliding from what floored them: the crawl set the speed outright and
 	# stopped a thrown body dead in the air, item 409)
 	var still := Vector2(linear_velocity.x, linear_velocity.z).length() < maxf(1.5, float(d.get("crawl", 0.35)) * 3.0) and absf(linear_velocity.y) < 1.5
-	if float(body["down_for"]) < float(d.get("crawl_secs", 5.0)) and holder == 0 and not legless and still:
+	# Nor in the first moment down: a blast floors them (combat.gd explode: damage, then the impulse), and the
+	# impulse shows in linear_velocity only once the physics step has run, so the crawl read them as still and
+	# set its 0.35 m/s over the throw (carfire: someone lying 3.6 m from a car's burst thrown 0.9 m, at 0.1 m/s).
+	var settled := float(body["down_for"]) >= float(d.get("crawl_after", 0.1))
+	if float(body["down_for"]) < float(d.get("crawl_secs", 5.0)) and holder == 0 and not legless and still and settled:
 		var way := global_position - _crawl_from
 		way.y = 0.0
 		if way.length() > 0.01:
