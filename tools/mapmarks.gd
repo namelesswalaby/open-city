@@ -31,8 +31,14 @@ extends Node
 ## The guest runs line, stations, symbol, sheet, rims and water on its own map picture, painted from
 ## its own ground (a bake folder of its own), and tells the host how many failed; the host fails if any did.
 ## `--mapmarks-break=corners` on the guest alone must FAIL the host's run ("guest").
+##   help      the whole map's help line ends inside a 1280x720 and a 1920x1080 window
+##             (--mapmarks-break=help: one line, as before, must FAIL)
+##   card      the version card and the bottom row are hidden while the whole map is open, and back when
+##             it is closed, with the list of every control opened over it too
+##             (--mapmarks-break=card must FAIL)
 ## Ends with MAPMARKS: PASS or FAIL.
 
+const Controls := preload("res://core/controls.gd")
 const LINE := "ditch_line"
 
 var main: Node
@@ -169,7 +175,42 @@ func run(m: Node) -> void:
 			_say(hit, "homes: taken, it is marked at its place as this player's (%s)" % str(marked))
 			players[key]["home"] = was
 			_say(mv.map_homes().is_empty(), "homes: given up, it is gone (%d marked)" % mv.map_homes().size())
+	await _screen(mv)
 	_end()
+
+
+## What the whole map puts on the screen round its picture.
+func _screen(mv: Node) -> void:
+	var base := Vector2(ProjectSettings.get_setting("display/window/size/viewport_width"), ProjectSettings.get_setting("display/window/size/viewport_height"))
+	var had_pad: bool = Controls.pad
+	var had_cheat: Variant = Rules.get_value("base:teleport", false)
+	for pad: bool in [false, true]:
+		for cheat: bool in [false, true]:
+			Controls.pad = pad
+			Rules.set_value("base:teleport", cheat)
+			for window: Vector2 in [Vector2(1280, 720), Vector2(1920, 1080)]:
+				# The stretch is canvas_items, expand: the screen is laid out at the window's size over this.
+				var screen := window / minf(window.x / base.x, window.y / base.y)
+				var box: Rect2 = mv.help_box(screen)
+				_say(box.end.x <= screen.x and box.end.y <= screen.y, "help: %s, teleport %s, in a %dx%d window it ends at %.0f across of %.0f, %.0f down of %.0f" % [
+					"pad" if pad else "mouse", "on" if cheat else "off", window.x, window.y, box.end.x, screen.x, box.end.y, screen.y])
+	Controls.pad = had_pad
+	Rules.set_value("base:teleport", had_cheat)
+	var parts: Array = [main.status_panel, main.bottom]
+	var hidden := func(c: CanvasItem) -> bool: return not c.visible or c.modulate.a == 0.0
+	var back := func(c: CanvasItem) -> bool: return c.visible and c.modulate.a == 1.0
+	mv.open()
+	await get_tree().process_frame
+	_say(mv.is_open() and parts.all(hidden), "card: it and the bottom row are hidden while the whole map is open")
+	mv.close()
+	await get_tree().process_frame
+	_say(parts.all(back), "card: back when the map is closed")
+	mv.open()
+	main.help.visible = true           # the list of every control, opened over the map
+	mv.close()
+	main.help.visible = false
+	await get_tree().process_frame
+	_say(parts.all(back), "card: back after the list of controls was opened over the map and the map closed first")
 
 
 ## The picture against the ground, where the land is cut or filled.

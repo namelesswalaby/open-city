@@ -83328,6 +83328,22 @@ The address and port boxes let the d-pad out already, also while being typed in.
 
 **Not verified.** Nothing was looked at on a screen. The other made faults (`bank`, `bank_skirt`, `bank_half`, `bank_dip`, `flat`, `sea`) were not rerun; the lines they fail on were not touched.
 
+## Windows 737 (2026-12-23 15:43): the big map's help line fits the screen, and nothing shows through behind it
+
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.877
+
+**What a player sees.** On the big map (M), the line that says what the buttons do ran off the right edge of the screen, so "M or Esc: back to the game" could not be read. It now goes onto a second line. The version and mode card at the top left, which showed through behind the map's title, and the button prompts along the bottom, which showed through behind the help, are hidden while the map is open (card Q61; hiding the prompts too is (E)).
+
+**What changed.** `core/map_view.gd`: the help line is wrapped to the screen's width and the map's sheet ends above it; the card and the bottom row are made clear while the map is open and put back when it closes. `tools/mapmarks.gd`: new "help" and "card" verdicts, and two made faults in `tools/sweep.json`. Stricter; nothing was loosened.
+
+**Verified.** Every "help" and "card" verdict of `mapmarks` is ok: the help ends inside a 1280x720 and a 1920x1080 window with the mouse's words and the pad's, teleport cheat on and off (at most 1108 across of 1152); the card and the row are hidden while the map is open, back when it closes, and back after the list of controls was opened over the map. `--mapmarks-break=help` (one line, as before: 1275 across of 1152) and `=card` each FAIL. Pictures at both sizes, looked at. Load check: `LOAD fixed=311 roaming=77`, no errors, exit 0. The load and map checks were run with main at 6230bc381; the made faults and the pictures with main at 7b2df8408, where the only errors were models not yet imported there.
+
+**Red, not from this change.** `MAPMARKS: FAIL (1)` as a whole: its "water" verdict finds 0 of 8,389 wet places painted as land, and 1 of 33,197 dry places painted as water, at (-3580, 9780), in Oxgate's new open water. It fails the same way on main at 2118d2e12 without this change. Told to the manager; landed with it standing (E).
+
+**Not verified.** A guest (nothing is sent; a guest draws its own map), a real gamepad, and the larger text sizes in the options.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
