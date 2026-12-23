@@ -223,8 +223,8 @@ func _host() -> void:
 		for v in get_tree().get_nodes_in_group("vehicles"):
 			had[v] = true
 		menu.ask("spawn", [id, me.spawn_transform()])
-		await _wait(func(): return _new_vehicle(had) != null, 3.0)
-		var found: Node3D = _new_vehicle(had)
+		await _wait(func(): return _new_vehicle(had, id) != null, 3.0)
+		var found: Node3D = _new_vehicle(had, id)
 		if found:
 			var to := found.global_position - me.global_position
 			var ahead := to.dot(-me.global_basis.z)
@@ -233,6 +233,8 @@ func _host() -> void:
 				made += 1
 			main.request_remove(found.name)
 			await _secs(0.3)
+		else:
+			print("DEBUGHELP   %s not made (no new vehicle of that id in 3 s)" % id)
 	_say(list.size() >= 3 and made == 3, "H5 %d of 3 vehicles (%s) made in front of the player, of %d in data" % [made, ", ".join(picks), list.size()])
 
 	# H6
@@ -282,9 +284,13 @@ func _host() -> void:
 	print("DEBUGHELP: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
 
 
-func _new_vehicle(had: Dictionary) -> Node3D:
+## The vehicle of `id` a player's ask made (main.gd request_spawn marks it "spawned_by") that was not there
+## before: a traffic car the town put out meanwhile (H4 turns the traffic back on just before) is not the
+## one asked for, even of the same kind. Before, any new vehicle passed: H5 counted a borg_220 49 m off as
+## the airliner ("spawned base:airliner (base:borg_220)"), and a town van 53 m off as the van.
+func _new_vehicle(had: Dictionary, id: String) -> Node3D:
 	for v in get_tree().get_nodes_in_group("vehicles"):
-		if not had.has(v) and not v.is_queued_for_deletion():
+		if not had.has(v) and not v.is_queued_for_deletion() and str(v.get("def_id")) == id and v.has_meta("spawned_by"):
 			return v
 	return null
 
