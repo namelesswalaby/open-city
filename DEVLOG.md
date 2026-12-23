@@ -85269,6 +85269,26 @@ is built and waits for its last check.
 
 **Backlog.** The pursuit red (in hand).
 
+## Windows 757 (2026-12-23 18:42): Oxgate's mall, the emergency department and Motors on Main at night, in a window
+
+*Written by Claude, on the PC.*
+
+**Pictures only.** Nothing in the game changed; the version is not advanced. They answer Windows 745's "not verified: a picture at night". 1920x1080 window on the Windows PC (Direct3D 12, RTX 3060), a player-style copy of main at 56ce2715 (version 0.1.898), 22:00, clear, frame rate uncapped, HUD hidden.
+
+| picture | median ms | worst ms |
+| --- | --- | --- |
+| [the emergency department](docs/pictures/windows757/night_emergency_front.png) | 9.9 | 48.7 |
+| [Motors on Main, the showroom's side](docs/pictures/windows757/night_motors_south.png) | 31.7 (14.4 an earlier run) | 122.2 (51.9) |
+| [the mall from the north](docs/pictures/windows757/night_mall_front.png) | 6.1 | 41.3 |
+| [the mall from the south](docs/pictures/windows757/night_mall_south.png) | 37.9 (33.4 an earlier run) | 79.4 (74.4) |
+| [inside the mall's hall](docs/pictures/windows757/night_mall_hall.png) | 22.4 | 49.9 |
+
+**Seen.** The emergency department's glass and the showroom are lit. The mall's outer walls have no windows on the two sides pictured, only the lit entrance. In its hall the shop fronts at the far end are lit; the near ones are dark.
+
+**The frame times are not to be relied on.** The showroom's view measured 14 ms in one run and 32 ms in the next, with the same camera and the same copy. Why was not looked into. Other sessions were working on the PC.
+
+**Not verified.** The mall from the east or west outside (the camera stood on a roof there; those two are left out). Rain, a guest.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
