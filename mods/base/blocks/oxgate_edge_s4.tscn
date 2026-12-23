@@ -4,7 +4,7 @@
 [ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_farm_stand.glb" id="kit_farm_stand"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_farmhouse_painted.glb" id="kit_farmhouse_painted"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_mailbox_cluster.glb" id="kit_mailbox_cluster"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_mailbox_cluster_painted.glb" id="kit_mailbox_cluster_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_shed_painted_b.glb" id="kit_shed_painted_b"]
 
 [node name="oxgate_edge_s4" type="Node3D"]
@@ -40,6 +40,6 @@ metadata/walk_in = true
 transform = Transform3D(-1.0, 0, 0.0, 0, 1, 0, -0.0, 0, -1.0, 22.0, 0, -38.0)
 metadata/pad = false
 
-[node name="Mailboxes" parent="Buildings" instance=ExtResource("kit_mailbox_cluster")]
+[node name="Mailboxes" parent="Buildings" instance=ExtResource("kit_mailbox_cluster_painted")]
 transform = Transform3D(-1.0, 0, 0.0, 0, 1, 0, -0.0, 0, -1.0, 10.0, 0, -40.0)
 metadata/pad = false

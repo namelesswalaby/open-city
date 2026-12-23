@@ -83162,6 +83162,21 @@ From `oxgate/town-assembly` 191fda373 (group 4; source c153f1152). `tools/make_o
 
 **Not verified.** How much memory it took in a long session was not measured, only that it no longer grows.
 
+## Windows 734 (2026-12-23 15:28): Oxgate's university quad: six squares of college housing with Station Street along its north side
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.874
+
+**What a player sees.** On the 6 squares (-72..-67, 77) north of the university: the quad, 16 buildings with 72 rooms to let, painted back yards, a library, a science hall, mailboxes, a yard sale and picnic tables. Station Street now runs from x -7250 to -6650 along its north side, and Sixth Street from z 7750 to 7650: both are on the signed university drawing (`tools/plan_oxgate_university.py`) and the quad's lots face them, so they land with it. Nearby, the big blocks 70..72 x 81..82, the campus row's `oxgate_campus_72_78`, `oxgate_county_76_82` and the edges w1, w2, e3 and s4 pick up the painted yards, racks, yard sale and mailbox the quad brought, through their makers.
+
+From `oxgate/town-assembly` 48fc07565 (itself `oxgate/quad-local` 4de03ee3b). Every block it touches comes out byte-identical to the source; `region.json` and `painted.json` were remade by their tools (`make_region.py`, then the makers, then `make_painted_json.py`: 14 window lists).
+
+**Verified.** OXGATE_QUAD PASS (6 squares); its made faults `lot`, `overlap` and `street` FAIL. OXGATE_CAMPUS PASS (6), OXGATE_DOWNTOWN PASS (24), OXGATE_COUNTY PASS (6), OXGATE_EDGE PASS (26); PAINTED WINDOWS PASS (342 models). `plan_oxgate_town` PASS; `check_section oxgate --quick` and `country_south_west --quick` PASS (4 owed each); `check_ways` 1 and `check_earth` 5 failing lines, all main's own. On main at 183169d2d with this piece: import 0 errors (10 s on the G: drive, most already imported); `LOAD fixed=311 roaming=77` (walkers 61, cars 16), no ERROR, exit 0 (31 s). The quad is 977 m from the nearest planned water.
+
+**Not verified.** The quad's walk (`tools/oxgate_quad.tscn`) and its game faults, a drive along Station Street, a guest, frame time, pictures, a second reader.
+
+**Backlog.** Next on card T01: the porch houses to row 86 (741a1176c), then the college with its plan checks, the east side and the highway's places (Sherry lands from the back), and the plan's moved sites with the later of those.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

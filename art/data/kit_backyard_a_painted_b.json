@@ -1,0 +1,35 @@
+{
+  "bytes": 132956,
+  "triangles_drawn": 230,
+  "surfaces_drawn": 1,
+  "triangles_solid": 68,
+  "vertices_drawn": 548,
+  "images": [
+    {
+      "size": [
+        1024,
+        320
+      ],
+      "png_bytes": 104100,
+      "video_memory_rgba8_kb": 1707,
+      "video_memory_bc1_kb": 213
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "kit_backyard_a_painted_b",
+  "file": "mods/base/models/kit_backyard_a_painted_b.glb",
+  "blender": "5.3.0",
+  "notes": "Back yard with a vegetable plot, a clothesline with the wash out, a compost bin and a rain barrel (9.0 x 6.0 m, house side -Z, alley +Z, no grass). One role, `painted`, in its own colours: not for a block to tint. Same solid shape as kit_backyard_a."
+}

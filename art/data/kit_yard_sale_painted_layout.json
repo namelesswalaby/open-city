@@ -1,0 +1,19 @@
+{"size": [1024, 192], "pieces": [
+{"name": "table top", "rect": [232, 8, 252, 111], "wrap": false, "metres": [1.68, 0.74]},
+{"name": "table edge", "rect": [792, 8, 64, 64], "wrap": false, "metres": [1.68, 0.05]},
+{"name": "steel tube", "rect": [872, 8, 64, 64], "wrap": false, "metres": [1.0, 1.0]},
+{"name": "card box", "rect": [592, 112, 65, 44], "wrap": false, "metres": [0.5, 0.34]},
+{"name": "card2 box", "rect": [232, 136, 65, 44], "wrap": false, "metres": [0.5, 0.34]},
+{"name": "open box", "rect": [504, 112, 65, 52], "wrap": false, "metres": [0.5, 0.4]},
+{"name": "lamp base", "rect": [952, 8, 64, 64], "wrap": false, "metres": [0.14, 0.26]},
+{"name": "lamp shade", "rect": [320, 136, 51, 38], "wrap": false, "metres": [0.32, 0.24]},
+{"name": "red coat", "rect": [504, 8, 44, 85], "wrap": false, "metres": [0.34, 0.66]},
+{"name": "blue coat", "rect": [568, 8, 44, 85], "wrap": false, "metres": [0.34, 0.66]},
+{"name": "gold coat", "rect": [632, 8, 44, 85], "wrap": false, "metres": [0.34, 0.66]},
+{"name": "bike wheel", "rect": [696, 8, 78, 78], "wrap": false, "metres": [0.6, 0.6]},
+{"name": "bike frame", "rect": [792, 88, 64, 64], "wrap": false, "metres": [0.04, 0.6]},
+{"name": "saddle", "rect": [872, 88, 64, 64], "wrap": false, "metres": [0.2, 0.05]},
+{"name": "stake", "rect": [952, 88, 64, 64], "wrap": false, "metres": [0.05, 1.0]},
+{"name": "yard sale sign", "rect": [8, 8, 204, 144], "wrap": false, "metres": [0.68, 0.48]},
+{"name": "cardboard back", "rect": [696, 104, 64, 64], "wrap": false, "metres": [0.68, 0.48]}
+]}
