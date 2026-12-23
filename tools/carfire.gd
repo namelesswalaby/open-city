@@ -340,12 +340,61 @@ func _hose_part() -> void:
 		"a fire engine with its siren on (at the wheel %s) puts out a car alight 5 m ahead (fire %d, doused %d; the hose's reach %.0f m), not one 8 m to its side (fire %d); with the siren off one ahead burns on (fire %d)" % [engine.driver_id == 1, ahead.fire, ahead.fire_stats["doused"], reach, aside.fire, ahead_quiet.fire])
 	for c in [aside, ahead_quiet]:
 		c.douse()
+	ahead.queue_free()
+	await _wait(0.2)
+	await _hose_geometry(engine, half)
 	engine.request_exit()
 	await _wait(0.8)
 	me.global_position = _on(Vector3(0, 0, 30), 0.05)
-	for c in [engine, quiet, ahead, aside, ahead_quiet]:
+	for c in [engine, quiet, aside, ahead_quiet]:
 		c.queue_free()
 	await _wait(0.4)
+
+
+func _hose_geometry(engine: Node3D, half: float) -> void:
+	var wall := _hose_solid(Vector3(1.8, 4.0, 0.3), _on(Vector3(-20, 0, -40 + half + 2.4), 1.5))
+	var behind: Node3D = await _car(Vector3(-20, 0, -40 + half + 6.0))
+	var high_at: Vector3 = behind.global_position + Vector3.UP * 12.0
+	var bridge := _hose_solid(Vector3(7.0, 0.4, 4.0), high_at - Vector3.UP * 0.55)
+	var high: Node3D = main.spawn_entity({"id": "base:sedan", "xform": Transform3D(Basis(), high_at), "transient": true})
+	high.freeze = true
+	var incline: Node3D = await _car(Vector3(-17.2, 0, -40 + half + 6.3))
+	incline.freeze = true
+	incline.global_position.y += 1.0
+	var ramp := _hose_solid(Vector3(2.2, 0.3, 4.0), incline.global_position - Vector3.UP * 0.45, -0.18)
+	incline.global_basis = Basis(Vector3.RIGHT, ramp.rotation.x)
+	for c in [behind, high, incline]:
+		c.hurt(c.health + 1.0, 0, {})
+	await _wait(0.55)
+	_say(behind.fire == 1 and high.fire == 1 and incline.fire == 2,
+		"wall %d, on a bridge 12 m above %d, reachable incline %d (1 burning, 2 out)" % [behind.fire, high.fire, incline.fire])
+	engine.global_position += Vector3(4.2, 0.0, 2.5)
+	var toward: Vector3 = behind.global_position - engine.global_position
+	toward.y = 0.0
+	engine.global_basis = Basis.looking_at(toward.normalized(), Vector3.UP, true)
+	engine.linear_velocity = Vector3.ZERO
+	engine.angular_velocity = Vector3.ZERO
+	await _wait(0.55)
+	_say(behind.fire == 2 and behind.fire_stats["doused"] == 1,
+		"after driving around the wall the hose reaches the car: fire %d, doused %d" % [behind.fire, behind.fire_stats["doused"]])
+	for c in [behind, high, incline]:
+		c.douse()
+		c.queue_free()
+	for solid in [wall, bridge, ramp]:
+		solid.queue_free()
+
+
+func _hose_solid(size: Vector3, at: Vector3, pitch := 0.0) -> StaticBody3D:
+	var solid := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = size
+	shape.shape = box
+	solid.add_child(shape)
+	main.add_child(solid)
+	solid.global_position = at
+	solid.rotation.x = pitch
+	return solid
 
 
 func _make_stage() -> void:
