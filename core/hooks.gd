@@ -141,6 +141,15 @@ extends Node
 ##   tank_fired      {vehicle, by, at}   (host; core/vehicle.gd)
 ##   trespass        {by, place, trade}   (host; core/hours_keeper.gd)
 ##   vehicle_boarded {vehicle, rider, seat}   (host; core/vehicle.gd)
+##   vehicle_flamed  {vehicle, by}   (host; core/vehicle.gd)
+##   vehicle_flooded {vehicle, driver}   (host; core/vehicle.gd)
+##   vehicle_hosed   {vehicle, by}   (host; core/vehicle.gd)
+##   vehicle_left    {vehicle, rider, seat}   (host; core/vehicle.gd)
+##   vehicle_roof_fire {vehicle}   (host; core/vehicle.gd)
+##   vehicle_stolen  {vehicle, by}   (host; mods/base/scripts/ambient.gd, mods/base/scripts/police.gd)
+##   view_under_land {under}   (this machine only; core/metro_sound.gd)
+##   window_broken   {at}   (machine NOT KNOWN; core/windows.gd)
+##   wound           {id, entity, part, kind, at, weapon}   (host; core/combat.gd)
 
 var _listeners: Dictionary = {}
 var counts: Dictionary = {}      # how many times each event has fired, for tests

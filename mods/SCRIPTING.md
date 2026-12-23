@@ -1518,6 +1518,54 @@ func _ready() -> void:
 	Hooks.on("vehicle_exploded", func(info): print(info.get("vehicle")))
 ```
 
+### `vehicle_flamed`
+
+- Passes: `{vehicle, by}`
+- Machine: host
+- Note: (host; core/vehicle.gd)
+- Raised in: `core/vehicle.gd`
+
+```gdscript
+func _ready() -> void:
+	Hooks.on("vehicle_flamed", func(info): print(info.get("vehicle")))
+```
+
+### `vehicle_flooded`
+
+- Passes: `{vehicle, driver}`
+- Machine: host
+- Note: (host; core/vehicle.gd)
+- Raised in: `core/vehicle.gd`
+
+```gdscript
+func _ready() -> void:
+	Hooks.on("vehicle_flooded", func(info): print(info.get("vehicle")))
+```
+
+### `vehicle_hosed`
+
+- Passes: `{vehicle, by}`
+- Machine: host
+- Note: (host; core/vehicle.gd)
+- Raised in: `core/vehicle.gd`
+
+```gdscript
+func _ready() -> void:
+	Hooks.on("vehicle_hosed", func(info): print(info.get("vehicle")))
+```
+
+### `vehicle_left`
+
+- Passes: `{vehicle, rider, seat}`
+- Machine: host
+- Note: (host; core/vehicle.gd)
+- Raised in: `core/vehicle.gd`
+
+```gdscript
+func _ready() -> void:
+	Hooks.on("vehicle_left", func(info): print(info.get("vehicle")))
+```
+
 ### `vehicle_part_lost`
 
 - Passes: `{vehicle, part, by}`
@@ -1529,6 +1577,30 @@ func _ready() -> void:
 	Hooks.on("vehicle_part_lost", func(info): print(info.get("vehicle")))
 ```
 
+### `vehicle_roof_fire`
+
+- Passes: `{vehicle}`
+- Machine: host
+- Note: (host; core/vehicle.gd)
+- Raised in: `core/vehicle.gd`
+
+```gdscript
+func _ready() -> void:
+	Hooks.on("vehicle_roof_fire", func(info): print(info.get("vehicle")))
+```
+
+### `vehicle_stolen`
+
+- Passes: `{vehicle, by}`
+- Machine: host
+- Note: (host; mods/base/scripts/ambient.gd, mods/base/scripts/police.gd)
+- Raised in: `mods/base/scripts/ambient.gd`, `mods/base/scripts/police.gd`
+
+```gdscript
+func _ready() -> void:
+	Hooks.on("vehicle_stolen", func(info): print(info.get("vehicle")))
+```
+
 ### `vehicle_wrecked`
 
 - Passes: `{vehicle, by}`
@@ -1538,6 +1610,18 @@ func _ready() -> void:
 ```gdscript
 func _ready() -> void:
 	Hooks.on("vehicle_wrecked", func(info): print(info.get("vehicle")))
+```
+
+### `view_under_land`
+
+- Passes: `{under}`
+- Machine: one machine: the one named in the note
+- Note: (this machine only; core/metro_sound.gd)
+- Raised in: `core/metro_sound.gd`
+
+```gdscript
+func _ready() -> void:
+	Hooks.on("view_under_land", func(info): print(info.get("under")))
 ```
 
 ### `view_under_water`
@@ -1587,6 +1671,18 @@ func _ready() -> void:
 	Hooks.on("weapon_fired", func(info): print(info.get("by")))
 ```
 
+### `window_broken`
+
+- Passes: `{at}`
+- Machine: not known
+- Note: (machine NOT KNOWN; core/windows.gd)
+- Raised in: `core/windows.gd`
+
+```gdscript
+func _ready() -> void:
+	Hooks.on("window_broken", func(info): print(info.get("at")))
+```
+
 ### `world_opened`
 
 - Passes: `{map, save}`
@@ -1597,6 +1693,18 @@ func _ready() -> void:
 ```gdscript
 func _ready() -> void:
 	Hooks.on("world_opened", func(info): print(info.get("map")))
+```
+
+### `wound`
+
+- Passes: `{id, entity, part, kind, at, weapon}`
+- Machine: host
+- Note: (host; core/combat.gd)
+- Raised in: `core/combat.gd`
+
+```gdscript
+func _ready() -> void:
+	Hooks.on("wound", func(info): print(info.get("id")))
 ```
 
 ## Calls the base game's scripts make
