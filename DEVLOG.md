@@ -82376,6 +82376,237 @@ In the checks, and whether each is stricter or looser:
 
 **Backlog**: the 28 other things `lanes` finds, field gates first. `tools/check_scatter.py` fails 1 of 27 (`fields_within`): it reads the map file, which this does not change.
 
+## Windows 725 (2026-12-23 09:13): `check_ways.py` reads The Branches' squares as the game does: they lay no streets
+
+*Written by Claude, on the PC.*
+
+**Why.** Three of the five reds in `tools/check_ways.py` (Iteration 898 and 909: Branches' corners under the water, B2 along its sides, and its 36 street corners cut off from the roads) were the check's own fault, not the map's. `block_says` read a block scene's `more` as text and looked for `"roads": false` with one space. Ten of The Branches' scenes (`branches_w1` to `w4`, `e1` to `e4`, `north`, `south`, written by `tools/make_branches.py`) write it with no space, `"roads":false`. The game reads `more` as a dictionary (`core/block_scene.gd`), so in the game they lay no streets, and the flank squares round them say `"roads": false` too. The check counted the ten as making streets on every side, and then judged streets the game never builds.
+
+**Changed.** Only `tools/check_ways.py` and its `tools/sweep.json` line. `block_says` matches `"roads"` and `"ways_through"` with any spacing round the colon. A new made fault, `--break=more-spaced`, puts the old reading back; `ways_file` in the sweep names it. No map file, block or game script changed, so the version stays.
+
+**The check got stricter, not looser.** It now reads these blocks as the game does. A Branches square that did lay streets is still caught (below).
+
+**Verified.**
+- Before, on `origin/main`: 56 checks, 5 failed (the ring through `ferry_coldacre`; the `house_plot`'s corners near `north_south`; Branches' corners at -4 m; its 36 corners cut off; B2 along its sides).
+- After: 56 checks, 2 failed. The three Branches lines pass; the ring and `house_plot` lines fail as before.
+- `--break=more-spaced`: 5 failed, the same five as before.
+- A made fault in the block itself: `branches_w1.tscn` changed by hand to `"roads":true` (put back afterwards): "every street corner can be reached by road" FAILs on corners [62, -53], [62, -52], [63, -53], [63, -52], the four corners of that square.
+
+**Not verified.** Whether The Branches standing on corners at -4 m, below the water, is right in the game (a wall or a dry pit the map does not hold): with no streets, this check no longer looks there. `check_earth.py` and the game's own checks are where that would show. The sweep's whole `ways_file` line was not run through `tools/check.py`.
+
+**Backlog.** The two reds left in `check_ways.py`: the ring through the ferry square at (-22, -26), and the `house_plot` at (3, -6), whose east corners stand 66 and 69 m from `north_south`'s middle line (the rule is 120 m).
+
+## Windows 726 (2026-12-23 09:18): `check_ways.py` leaves out the squares the map lists as carrying a way by design
+
+*Written by Claude, on the PC.*
+
+**Why.** The line "no way's middle line goes inside a listed square" was red on two crossings that the map lists as made on purpose, in `carry_ways` in `tools/map_sections.json`, which `tools/check_section.py`'s B1 already reads:
+- the ring's bridge over the Coldacre ferry landing's square, (-22, -26): 8 samples. The deck is 4.8 m up and its middle line is 51 m or more from every part of the landing; the landing's own story says "Below the ring's bridge";
+- Market Road (`farm_town_link`) over the square of Oxgate's Main at (-80, 79), `oxgate_main_15n`: 26 samples. Windows 720 laid it there on purpose, and that square's builder measures the road against every building on it.
+
+`check_ways.py` only read a block's own `"ways_through": true`, and these blocks do not say it. The Market Road samples came with Windows 720, but the line showed only its first four, all the ring's, so that entry counted the line as an old red. Writing `ways_through` into the blocks instead would change the game: `core/ways.gd` `_ring_at` stops drawing a block's pavement ring when it is set, and `oxgate_main_15n` has one.
+
+**Changed.** Only `tools/check_ways.py` and its `tools/sweep.json` line. The line also leaves out a square whose block is in `carry_ways`, and says how many such blocks it found. A new made fault, `--break=carry`, reads the block's own word alone again. No map file, block or game script changed, so the version stays.
+
+**The check got looser**, for the twelve blocks in `carry_ways` only. On today's map that is the two crossings above. A way through any other square is still red.
+
+**Verified.**
+- Before (on top of the previous entry): 56 checks, 2 failed. The "inside" line had 34 samples, 8 of the ring's and 26 of `farm_town_link`'s.
+- After: 56 checks, 1 failed. The "inside" line reads "1116 squares listed, those of 12 blocks left out as carrying a way by design".
+- `--break=carry`: the "inside" line fails again, on the ring in (-22, -26) first.
+- `--break=oxgate-street` (a way laid inside (-79, 79), `oxgate_main_14n`, next to Main's square but not on the list) fails the "inside" line, along with the street and reach lines, as before.
+
+**Not verified.** That nothing on these two squares stands under the ways: `check_section.py`'s B1 leaves them out, and `make_oxgate_main.py` measures only Market Road on its square. The sweep's whole `ways_file` line was not run through `tools/check.py`.
+
+**Falls short.** A block on the list may carry any way, not only the one it was made for. Naming the way with the block in `carry_ways` would close that. That is a change to the file's form, so it waits.
+
+**Backlog.** One red left in `check_ways.py`, left alone here because it cannot be fixed small: the `house_plot` at (3, -6), the family house by the start (item 316). Its square is the one cell east of the Plat's edge road. It lays streets on every side, so its east corners [4, -6] and [4, -5] stand 69 and 66 m from `north_south`'s middle line. The rule is 120 m (Windows 15, part 6: the city stops before a motorway). `plat_to_north_south_1` runs between them, about 50 m off. The house uses only its south street, by the gate and drive, but that street ends on [4, -5] all the same. Mending it means moving walaby's house or making the rule allow it, and either is a decision for walaby with pictures, not a check's edit. `check_section.py start --quick` places this line in the start section (R1).
+
+## Iteration 919 (2026-12-23 10:14): Someone a car's burst floors is thrown by it, not held by the crawl in the same moment
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.853
+
+**What changed.** `carfire` was red: someone lying 3.6 m from a burning car's burst was hurt (124) and moved 0.9 m, not thrown. A blast floors a person (damage first, then the impulse), and the impulse shows in `linear_velocity` only after the next physics step, so `_downed_step` read them as still and set the downed crawl (0.35 m/s) over the throw. The crawl now waits until the person has been down `crawl_after` seconds (0.1). `crawl_after` is in `mods/base/people/body.json` beside `crawl_secs`, and `core/npc.gd` reads it from there (default 0.1). Nothing a player does changes except that a body thrown by a blast keeps flying instead of being stopped in the air.
+
+**Verified.**
+- On plain main (`bae2bc02a`): `CARFIRE FAIL: someone lying 3.6 m from it is hurt (124) and thrown 0.9 m; someone 17 m off is untouched (0)`, `CARFIRE: FAIL (1)`.
+- With the fix: `CARFIRE ok: someone lying 3.6 m from it is hurt (124) and thrown 5.0 m; someone 17 m off is untouched (0)`, `CARFIRE: PASS`.
+- Load check: `LOAD fixed=311 roaming=77`, no errors, exit 0.
+
+**Not verified.** `carfire_flame`, `carfire_street` and the rest of the sweep were not rerun; the sweep reruns them. The `carfire` check has no made fault of its own for this line (its `--rule=base:vehicle_fire=0` break fails the whole check); the old code on main is the failing run. Not checked by eye in play, only by the check's numbers.
+
+**Backlog**: unchanged.
+
+## Iteration 920 (2026-12-23 10:24): The default car sound set is car.json's by its word, not the first file by name: the three car-sound lines of TWOCOPY pass, TWOCOPY is still red on 5 lines
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.854
+
+**What changed.** `core/car_sound.gd` took the first sound set read as the fallback for every vehicle with no `"sounds"` line. Sets are read in file-name order, so since `boat.json` (Iteration 220) and then `armored_truck.json` the fallback was not the car's. A set's file may now say `"default": true` (`mods/base/car_sounds/car.json` does; a later mod's wins); with none, the first set read, as before. `--car-sound-break=default` puts the old rule back and is `twocopy`'s made fault (`tools/sweep.json`).
+
+**This changes what a player hears.** Cars with no sound set of their own (and the light aircraft) stop sounding like the boat or the armoured truck and sound like the car. Nothing else about the sound sets changes.
+
+**Verified.** `twocopy` (`tools/test.ps1`, host and guest), on plain main (`bae2bc02a`): `RESULT: FAIL`, 8 `CHECK FAIL` lines: aircraft (it names `the car set is still first: base:armored_truck`), car sounds, a driven car is heard, a hurt player told of the side, someone seen at the wheel, every gun a model, a crash strips the nose, and the return at the start with full health.
+- On this commit: `RESULT: FAIL`, 5 `CHECK FAIL` lines. The three car-sound lines (aircraft, car sounds, driven car heard) pass.
+- With the made fault `-HostArgs --car-sound-break=default` on this commit: `RESULT: FAIL` with all 8 lines again, the three car-sound lines among them.
+- Load check: `LOAD fixed=311 roaming=77`, no errors, exit 0.
+
+**Not verified.** TWOCOPY is still red on 5 lines, none of them touched here: the driver's model is 472 triangles against 300, the biggest gun 1004 against 200 (and a rivet gun missing), the bus driver shows -1, and a hurt player is told of a source 43 m off (42.9 m in this run; 57.4 m on main). The crash's nose and the full-health return fail as well. The log lines the check prints are cut short, so the driver's -1 and the rivet gun were not read again in this run.
+
+**Backlog**: TWOCOPY's five lines stay red and want their own items; Iteration 281's backlog entry for the car sounds is done.
+
+## Iteration 921 (2026-12-23 10:52): The first drive after an update no longer stops while the game checks its model files (item 537)
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.855
+
+**What a player sees.** The first time the game starts after an update, it no longer trusts the city it has kept on disk until it has checked it. Part of the check is reading the model files each square is built from, and that was done in the middle of a frame. With the files not read lately, one frame stopped for up to 0.44 s in the country and 0.11 s in the city. Now another thread reads them and the square waits its turn. **Landing this makes every player's kept city stale once**, because `core/baked.gd` has changed: the first drive after it builds the squares again.
+
+**What changed.**
+- `core/baked.gd`, `core/city.gd`: a square asks for the files its stamp needs when it is begun, one task at a time hashes them, and the square waits for them, 5 s at most, then hashes them itself. A square wanted at once, or missing right beside a player, does not wait.
+- **An older fault, mended.** The idle bake kept a placeholder in place of a file not read yet, so it gave 60 of 60 scene squares a wrong stamp, and their good files were built again for nothing.
+- `tools/ahead.gd`: `--ahead-file` times a square's file and its stamp apart; `--ahead-stamp` (ST1 to ST7) is the new check, in the sweep as `ahead_stamp`.
+
+**Before and after**, the same Mac, the first start after an update, 40 s at 95 m/s through the city and 50 m/s in the country. The longest one stamp took of a frame, two runs each:
+
+| | before | after |
+|---|---|---|
+| country, model files not read lately | 7.6 and 440.8 ms | 5.2 and 4.5 ms |
+| city, the same | 107.8 and 32.8 ms | 4.4 and 5.8 ms on the way |
+| country, files already in memory | 12.3 and 6.9 ms | 4.7 and 4.7 ms |
+| city, the same | 6.6 and 6.6 ms | 5.6 and 5.6 ms |
+
+The first "before" run in the country, 7.6 ms, was meant to read its files cold and by its times did not. In the first cold city run after, one file (46 ms) was hashed on the main thread while the whole start was built at once, before the drive; that is meant.
+
+**Verified.**
+- Load check: `LOAD fixed=311 roaming=77`, no errors, exit 0.
+- `ahead_stamp`: `AHEAD: PASS (10 verdicts)`, exit 0. With the mend taken out, ST2 fails (93 files hashed on the main thread, none with it). `--stamp-fault=dash`, `=lost`, `=main` and `--stamp-hole` each fail their part.
+- PASS: `bakefiles`, `bakefiles_ways`, `bakestamp`, `bakek3`, `bakek7`, `baketitle`, `keptback`, `keptback_stale`, `kept`, `kept_painted`, `painted`, `arrive`, `respawnnear`. The breaks of `bakestamp`, `arrive` and `keptback` fail.
+- A guest: 194 squares read from its own files, none stale, 27 files hashed on the other thread, exit 0.
+- A reader who did not write it found ten things. The worst: a player put down far off could be let go after 2 s, before the ground they stand on, which could wait 5 s. The ground is there after 3 to 5 steps now (120 allowed), and ST7 checks it. Seven others are answered in the code and the check; two are in the backlog.
+
+**Not verified.** A Windows machine, a machine with few threads, and a window: every run was headless. `keptback_stale`'s own break: it failed, but because the idle bake had finished before its 40 s began, so the break was not tried. Two of the reader's findings are left for later, both older than this and both the same reading on the main thread: the idle bake's (`core/bake_ahead.gd`) and the middle level's (`core/middle.gd`).
+
+**Not explained.** One frame of 28.4 ms in ST2 at about 01:04, not seen in the eleven runs of it since with the mend on (3.2 to 5.5 ms). The work was the same each time, so something outside the game is likely; that is not proved. "2 resources still in use at exit" is explained and older: the quarry's crusher and belt sounds, still playing when a check quits beside it. The code before this prints it too.
+
+**Falls short.** `ahead` A7 (12 ms of block work a frame) stays red for other pieces: the ground of open country 30 to 33 ms in every city run, lines at `base:warehouses` 50 ms once, buildings at `base:walled_field` 14 and 19 ms. No limit was changed.
+
+**Backlog**, after this:
+- Windows: load check and `ahead_stamp` on this build, owed by the PC.
+- The idle bake still reads whole model files on the main thread, up to 35 ms for one, while a player stands still after an update (`core/bake_ahead.gd`).
+- The middle level does the same for a tile's 16 squares (`core/middle.gd`), only where a tool has made tiles.
+- A7's pieces above, the ground first.
+
+## Iteration 922 (2026-12-23 11:04): a car can be had on a hill again, and is never set down on another car, a person or a post
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.856
+
+**What was wrong.** (The first three were found on the PC, by the clean start chat, 2026-12-22.)
+- **The game.** Since item 716 a car or bike asked for where the ground is not level at the height aimed at (a hill, over open ground) was refused: "No room for the ... there". `roll` and `vehicles` put their cars exactly there, so both failed.
+- **The `vehicles` check, before Iteration 821.** It let the player out of the airliner in the air. They died and came back 2.2 km from the airport at a different moment in every run. When that fell in the dirt bike's turn, the airport was put away with the bike on it: "it can be spawned" failed. Iteration 821 mended that, not knowing it was the cause.
+- **The `roll` check.** "A Borg is not tripped by the sedan it hits" also wanted the Borg to stay above 0.80 upright. It rides up on the sedan to between 0.79 and 0.83, a little different each run. The trip itself was 0.0 every time.
+- **Two places a car could still be let down on something** (Codex, on 0d53c71b8). Aimed at a car's roof, the roof counted as level ground and the new car was set on it. With no ground under any of its four corners, only the corners were looked at: a post, a narrow wall or a person under the middle was missed, and the car dropped on it.
+- **Two more, found by a second reader on the first version of this mend** (a700263c5). A deck built of frozen props was no ground, so no car could be had on it. And a 0.8 m barrier under both front wheels, with the ground rising behind it, read as one slope: the car could come down nose on the barrier (item 229's fault).
+- **The lag report.** `core/lag_recorder.gd` asked what kind of thing the player's vehicle was before asking whether it still existed. When it had just been put away that was a script error, and the row was lost. These were the two script errors seen in `vehicles`.
+
+**What changed.**
+- `core/vehicle.gd` `find_spot`: where no level ground is found, the first place clear of the walls and of the asker is given, if nothing stands between the car and the ground it will come down on (`falls_clear`). A person, a car or a thing that can move is not ground, on the level as on a slope; a prop frozen in place is (Emmett's decision, 2026-12-23, by the What If rule; walaby may strike it). The ground under the middle must be within 0.2 m of the four corners' mean. Where no corner finds ground, the whole space under the car is looked at, 200 m down.
+- `core/main.gd`: a refusal says the car "would land on something, or on you", not "in the wall".
+- `core/lag_recorder.gd`: the two questions the other way round.
+- `tools/roll.gd`: the Borg's line is at 0.75 (41 degrees of lean). The most seen is 0.79 (38 degrees), so its scatter is clear of the line. `tools/vehicles.gd`: a failed spawn says what the player was told and what stands near.
+
+**Verified.** Headless on the Mac Studio, one run at a time, on main at bae2bc02a; the load check, `spawn_spot`, `roll` and `vehicles` once more with main at 4744ba15e merged in (`fixed=311 roaming=77`; all PASS, the Borg to 0.80 upright). The test sweep was running beside most of them.
+- Load check: `LOAD fixed=311 roaming=77`, no errors, exit 0. (The first try ran out of its 180 s with nothing wrong printed: the drive was being read cold by the sweep. The second took 74 s.)
+- `spawn_spot`: PASS. New lines: the roof, the post, the narrow wall, the person, a loose crate, a deck of frozen planks, the barrier on a slope (four), and a hill of 15 degrees on which a sedan along it, a sedan across it and a Borg are asked for, made, and upright after 2 s (0.97, 0.96 and 0.97).
+- Its made faults each FAIL: `frozen` (1 line), `middle` (3), `roof` (2), `post` (3), `drop` (13), `level` (10), `short` (4) and `--spawn-unclear` (28). `frozen` and `middle` are a700263c5's code. Main's code before this mend fails it too, and with it `roll`'s Borg part and `vehicles`.
+- `roll`: PASS twice in two, 51 lines each. The Borg comes to 0.81 and 0.83 upright. With the first version of this mend it passed three times in three (0.83, 0.81, 0.81). `--roll-break=own`: FAIL, as it must.
+- `vehicles`: PASS, and three times in three with the first version. The dirt bike is spawned and stands, and the helicopter sits level.
+- `spawn_limit`: PASS. `lagrec` (with a new line, L18, that FAILs on the old order) and `runabout_frames`: PASS on the first version, not run again; nothing they read has changed since.
+
+**The checks changed.** `spawn_spot` and `lagrec` are stricter. `roll`'s Borg line is looser, 0.75 for 0.80, because the same hit gives 0.79 to 0.83 (0.80 itself in the last run here) and a line inside that scatter fails by luck; it has a fault that fails it (`--roll-break=own`).
+
+**Not verified.**
+- What made `vehicles`' helicopter sit nose up in an earlier run on the PC. It did not happen here, nor in the PC's nine runs, and nothing here is known to have mended it.
+- A guest asking for a car. Nothing was seen on screen. The 15-degree hill is a smooth slab built by the check, not the map's own ground.
+- An aircraft is kept clear where it is put, but its fall is not looked at as a car's is.
+- `lagrec` and `runabout_frames` were not run again after the last six mends.
+
+**Changed for players.**
+- A car can no longer be spawned on top of another vehicle (a pickup's bed). It goes on the ground beside it, or is refused where there is none. A houseboat's bare deck is the boat itself, so a bike is still refused there; planks frozen on the deck count as ground.
+- Aimed high up a building's face, a car is now made there, clear of the wall, and falls: aimed 20 m up, it starts about 21 m up. It used to be refused. This is meant: a toybox lets a car fall.
+- The limits. Any car is refused on ground steeper than 30 degrees. A long one is refused sooner, because its box, set level 1 m over the point aimed at, meets the hill: the Borg above about 22 degrees. What lies under an aircraft is not looked at.
+
+**Backlog.**
+- Windows and a guest asking for a car: owed.
+- The PC's start card (6b6eac2ee, unfinished) is left on its own branch.
+
+## Iteration 923 (2026-12-23 11:15): when you blow yourself up and come back, the old body is gone
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.857
+
+**What was wrong.** walaby, 2026-12-21: "when you explode yourself you get extra body parts from the old body". When a body comes apart, its limbs, chunks and bits are put loose in the world and lie there for 25 seconds. Nothing tied them to the player they came from. A dead player can come back after 3 seconds, so for about 20 seconds a whole new body stood among the pieces of the old one: 26 of them for one grenade. Each machine makes its own pieces, so a guest saw the same.
+
+**What changed.**
+- `core/figure.gd` and `core/wound_look.gd`: a body keeps a list of every piece it shed, and `clear_loose()` takes them away.
+- `core/player.gd` `_build_body`: a player who gets a whole body again leaves none of the old one behind. That runs on every machine, after a death and after a full heal that puts a lost arm or leg back.
+- The pieces still lie there for as long as the player lies dead. Blood on the ground stays. Other people's pieces stay their 25 seconds.
+
+**Verified.** Headless on the Mac Studio, a host and a guest, on main at 9fd7cad72.
+- The new check, `tools/old_parts.gd` (`oldparts`): PASS twice in two. The host's player, then the guest's, blows themselves up at the map's spawn and clicks to come back. The host's player also loses a forearm and is healed. Each time, on both copies: 26 pieces first (1 for the forearm), none a second after, and one whole body. A bystander's 26 pieces are all still there.
+- On main's code the same check FAILs on 6 lines: 26, 26, 26, 26, 1 and 1 pieces left. With its made fault, `--oldparts-break`, the same 6.
+- `goreswitch` and `comeback` (host and guest), `wounds`, `limp`, `respawnnear`: PASS, no script errors.
+- Load check: `LOAD fixed=311 roaming=77`, no errors, exit 0.
+
+**The checks changed.** One new check, `oldparts` (host and guest), in the sweep. No old check was changed.
+
+**Not verified.** Nothing was seen on screen, and nothing on Windows. A guest who joins while a player lies in pieces was not tried.
+
+**Backlog.** Changing clothes at home while an arm is off builds the body again, and by the code the arm then drops a second time (read, not run). The first one is now cleared, so there is still only one on the ground, but it is seen to fall again. Small; not mended here.
+
+## Iteration 924 (2026-12-23 11:26): The maps show the water in a dug river, a gorge or a flooded pit
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.858
+
+**What a player sees.** The corner map and the big map on M drew open country from the four corners of each 100 m square. A river, gorge or pit dug between the corners was missed, or came out as a straight-edged block of blue. Now a square that something was dug or raised in is drawn from the ground itself, so the water has its real banks. On today's map the clearest change is the Sump, the quarry's flooded pit at Stanehollow, which was drawn at about a third of its size. On the Oxgate water branch the river has its true east bank at the crossing, and the wet floors dug there show.
+
+**What changed.**
+- `core/map_view.gd`: a square an earthwork reaches into, whose land can lie on both sides of its water, is painted from the ground's heights every 5 m. A place is water where the game itself says there is water to swim in. A block's own paint is kept, and the water is painted over it where it is wet; roads and buildings come after, as before.
+- Most places need no full height worked out: a cut's floor is one height, and untouched land is settled by its corners. The answers for plain country are kept in one small file, `map_water.bin`, beside the kept squares. It is not believed once the map, the code or the file has changed. Squares a way or a block shapes are asked every time.
+- `tools/mapmarks.gd`: four new verdicts, all "water". The sweep's `mapmarks` has a folder of its own and two more made faults, `corners` and `kept`. Stricter; nothing was loosened.
+
+**What it costs.** The picture is painted once, as the game starts. The same Mac:
+
+| | before | first start after an update | later starts |
+|---|---|---|---|
+| today's map | 1,221 to 1,283 ms (4 runs) | 1,307 and 1,313 ms | 1,238 ms |
+| the Oxgate water branch's map | 1,273 and 1,338 ms | 1,476 and 1,486 ms | 1,294 and 1,304 ms |
+
+**Verified.**
+- Load check: `LOAD fixed=311 roaming=77`, no errors, exit 0.
+- `MAPMARKS: PASS` on both maps. On today's: 106 squares, 0 of 206 wet places painted as land and 0 of 2,129 dry ones as water. On the Oxgate branch's: 280 squares, 0 of 1,238 and 0 of 5,162. Up to the water's edge, 0 of 5,184 and 1 of 23,328 places are painted as the other.
+- The old fault failing: with `--mapmarks-break=corners` 75 of the 206 wet places are land, and on the Oxgate map 135 of 1,238, with 96 dry ones as water. `=kept`, `=line` and `=symbol` fail their own part. Filling outward to the next dot, as the rest of the map does, fails the edge verdict (165 places).
+- The short way of asking against the ground's own height: 0 of 8,800 and 0 of 34,800 places differ.
+- A second start on the Oxgate map used all 72 kept squares. `REMAP: PASS`. `MINIMAP: PASS` (20 verdicts); before Iteration 922 it failed on "a sedan could be spawned", with and without this change. A start with `--bake=off` paints and keeps nothing.
+- A reader who did not write it found no square painted wrongly on today's maps, and seven weak places in the kept file, the check and narrow water. Six are answered in the code. The seventh is under "Falls short".
+
+**Not verified.** The look in a window on the Windows PC. A guest: the picture is painted by the same code, but no guest was run. `lore`, which reads the big map's names, needs a guest to join and was not run through. Writing the kept file on Windows.
+
+**Falls short.** What a road alone lifts or sinks through water is not looked for, in these squares or any other; the road is drawn over it. A block still paints one dot over its neighbour's edge, as it always has. No verdict compares one start with the next, so a key that changed every time would only show as slower starts.
+
+**Backlog**, after this:
+- Windows: the look in a window, a guest and the cache file, owed by the PC.
+- Painting the whole picture costs about 1.2 s of every start, and keeping all of it, as the wet places are kept now, would save most of that.
+
 ## Iteration 925 (2026-12-23 12:34): Oxgate's open water, piece 2: the water runs on west from x -3400 to x -4900
 
 *Written by Claudia, on the Mac.*
@@ -82397,12 +82628,15 @@ The game version is not advanced on this branch; the build number is taken when 
 - The seam fault in the game: W1 FAIL (165 places over the bed, 0.50 m at x -3400), W5 west FAIL (stuck at (-3390, 10067)).
 - Load check: `LOAD fixed=311 roaming=76`, no errors, exit 0.
 
-**Not verified.** The look (owed by the PC). A guest: the check has no guest half (the host only, as before). W4m. The boat does not reach 50 m of x -4900: at x -4850 the face leaves 1 m of water and the keel touched; it floats to 55 m (x -4845). Nothing in the line wets a built square, road or railway (the nearest, row_6_1, is 98 m off); the town's nearest place is 64 m outside the line.
+**Not verified.** The look (owed by the PC). A guest: the check has no guest half (the host only, as before). W4m. The boat does not reach 50 m of x -4900: at x -4850 the face leaves 1 m of water and the keel touched; it floats to 55 m (x -4845). 55 m, face kept (the manager, 2026-12-23: the next piece opens that end). Nothing in the line wets a built square, road or railway (the nearest, row_6_1, is 98 m off); the town's nearest place is 64 m outside the line.
 
 **Backlog**, after this:
 - The PC: pictures of the seam and the west end; piece 3 west of x -4900 is opened the same way.
 
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
+
+- 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
 
 - 2026-12-23, 03:07 when written, to the new manager chat. **The stop of 01:19 is lifted**: "listen im falling asleep again, id like you to finish the design document adn get everyone back to work if possible" (03:02). **Rule wording, two modes**: "I do not object" to "Sandbox mode is a toybox. No bull mode is as full a simulation as the game can provide." (his words of 2026-12-22 22:27: "sandbox is a sandbox mode and no bull is full simulation mechanics as the game can provide"). **The radio**: "radio stations are grouped by genre/style/mood"; "claude radio shouldnt even be on there anymore, it was supposed to be removed in favor for the remix tracks." **The sheriff**: "after the locals and before the state police". **Haddad's**: asked about "Main Street starting with Haddad's" in the order of 2026-12-22 19:39, "i dont know wht that is": Haddad's Lunch Counter is a shop an agent named, so it is not his decision and leaves the order.
 

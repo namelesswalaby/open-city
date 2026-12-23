@@ -21,6 +21,10 @@ extends Node
 ##   homes     no home is marked while every place is free; a home stood here and taken by this
 ##             player (its record in the world file) is marked at its place, as this player's;
 ##             given up, it is gone again
+##   water     every 20 m over the squares an earthwork reaches into, where the ground is under water
+##             (or over it) for a dot and a half of the picture all round, the picture says so too;
+##             a road, a building or the block's own paint drawn there is not counted. With
+##             --mapmarks-break=corners (those squares painted from their corners alone, as before) it must FAIL
 ## Ends with MAPMARKS: PASS or FAIL.
 
 const LINE := "ditch_line"
@@ -104,6 +108,8 @@ func run(m: Node) -> void:
 			and rim["points"][0].distance_to(Vector2(float(line[0][0]), float(line[0][1]))) < 0.01
 		_say(ok, "rims: %s, %d places, closed" % [e.get("name", "?"), 0 if rim.is_empty() else rim["points"].size()])
 
+	_water(mv)
+
 	# homes
 	var homes: Node = main.homes
 	_say(mv.map_homes().is_empty(), "homes: none marked while every place is free (%d marked)" % mv.map_homes().size())
@@ -133,6 +139,116 @@ func run(m: Node) -> void:
 			players[key]["home"] = was
 			_say(mv.map_homes().is_empty(), "homes: given up, it is gone (%d marked)" % mv.map_homes().size())
 	_end()
+
+
+## The picture against the ground, where the land is cut or filled.
+func _water(mv: Node) -> void:
+	var city: Node = main.city
+	var cs: float = city.cell_size
+	var sea := _seen_as(Color(str(mv.style["sea"])))
+	var roads: Array = []
+	for name in ["road", "road_edge", "main_road", "motorway", "track"]:
+		if mv.style.has(name):
+			roads.append(_seen_as(Color(str(mv.style[name]))))
+	var around := 1.5 / float(mv.per_metre)
+	var wet := 0
+	var dry := 0
+	var wet_as_land := 0
+	var dry_as_sea := 0
+	var at := {}
+	for k: Vector2i in city.earth.touch:
+		if not city.in_map(k):
+			continue
+		var level: float = city.water_of(k)
+		for v in 5:
+			for u in 5:
+				var x := (k.x - 0.5 + (u + 0.5) / 5.0) * cs
+				var z := (k.y - 0.5 + (v + 0.5) / 5.0) * cs
+				var under: bool = city.height(x, z) <= level
+				var plain := true                    # (not at the shore, where one dot of the picture holds both)
+				for d: Vector2 in [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1), Vector2(1, 1), Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1)]:
+					var p: Vector2 = Vector2(x, z) + d * around
+					if (city.height(p.x, p.y) <= city.water_of(city.cell_of(Vector3(p.x, 0, p.y)))) != under:
+						plain = false
+						break
+				if not plain:
+					continue
+				var seen: Color = mv.colour_at(x, z)
+				if seen in roads:
+					continue
+				if under:
+					wet += 1
+					if seen != sea:
+						wet_as_land += 1
+						at["land"] = Vector2(x, z)
+				else:
+					dry += 1
+					if seen == sea:
+						dry_as_sea += 1
+						at["sea"] = Vector2(x, z)
+	# The picture's short way of asking (map_view.gd, _under_water) against the ground's own heights.
+	var asked := 0
+	var wrong := 0
+	var shore := 0                       # the same places against the picture, right up to the water's edge (open country, off the roads; not a square's outermost row, which the block next door is painted a dot over)
+	var shore_wrong := 0
+	for k: Vector2i in mv._cut_squares():
+		var n := 20
+		var got: PackedByteArray = mv._under_water(k, n)
+		for j in n:
+			for i in n:
+				asked += 1
+				if mini(i, j) > 0 and maxi(i, j) < n - 1 and not city.cells.has(k) and not (city.ways != null and city.ways.near.has(k)):
+					var seen: Color = mv.colour_at((k.x - 0.5 + (i + 0.5) / n) * cs, (k.y - 0.5 + (j + 0.5) / n) * cs)
+					if not seen in roads:
+						shore += 1
+						if (seen == sea) != (got[j * n + i] == 1):
+							shore_wrong += 1
+				if (city.height((k.x - 0.5 + (i + 0.5) / n) * cs, (k.y - 0.5 + (j + 0.5) / n) * cs) <= city.water_of(k)) != (got[j * n + i] == 1):
+					wrong += 1
+	_say(asked > 0 and wrong == 0, "water, the short way: %d of %d places differ from the ground's own height" % [wrong, asked])
+	_say(shore == 0 or shore_wrong <= shore / 1000, "water, to its edge: %d of %d places, the shore's among them, are painted as the other (1 in 1000 allowed: a place is a little under a dot)" % [shore_wrong, shore])
+	# And what is kept of it on disk: read back the same, and not believed once the map or the file has changed.
+	if city.bake and not mv.corners_alone and mv._wet_key != "":
+		var cut: Dictionary = mv._cut_squares()
+		mv._wet_read(cut)
+		var held: Dictionary = mv._wet.duplicate()
+		var bad := 0
+		for k: Vector2i in held:
+			var n := roundi(sqrt(held[k].size()))
+			if held[k] != mv._under_water(k, n):
+				bad += 1
+		city.map["mapmarks_probe"] = 1
+		mv._wet_read(cut)
+		var after_map: int = mv._wet.size()
+		city.map.erase("mapmarks_probe")
+		var whole := FileAccess.get_file_as_bytes(mv.wet_path())
+		var harmed := whole.duplicate()
+		if not harmed.is_empty():
+			harmed[-9] = harmed[-9] ^ 1
+		_store(mv.wet_path(), harmed)
+		mv._wet_read(cut)
+		var after_harm: int = mv._wet.size()
+		_store(mv.wet_path(), whole)
+		mv._wet_read(cut)
+		_say(held.size() > 0 and bad == 0 and after_map == 0 and after_harm == 0 and mv._wet.size() == held.size(),
+			"water, kept: %d squares read back, %d of them other than the ground; believed after the map changed: %d, after a byte of the file changed: %d (both must be 0)" % [held.size(), bad, after_map, after_harm])
+	_say(wet >= 100 and dry >= 100 and wet_as_land == 0 and dry_as_sea == 0,
+		"water: %d squares an earthwork reaches into; of %d wet places in them %d are painted as land, of %d dry ones %d as water %s; %d of the squares painted from the ground, %d of the %d that may be kept as kept; the picture took %d ms (%.0f of it choosing them and reading the kept ones, %.0f its key)" % [
+			city.earth.touch.size(), wet, wet_as_land, dry, dry_as_sea, at if not at.is_empty() else "", int(mv.stats.get("cut_squares", 0)), int(mv.stats.get("cut_kept", 0)), int(mv.stats.get("cut_plain", 0)), mv.stats["ms"], float(mv.stats.get("cut_ms", 0.0)), float(mv.stats.get("key_ms", 0.0))])
+
+
+func _store(path: String, bytes: PackedByteArray) -> void:
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	if f != null:
+		f.store_buffer(bytes)
+		f.close()
+
+
+## A colour as the picture keeps it (eight bits a channel).
+func _seen_as(c: Color) -> Color:
+	var dot := Image.create_empty(1, 1, false, Image.FORMAT_RGB8)
+	dot.fill(c)
+	return dot.get_pixel(0, 0)
 
 
 func _say(ok: bool, what: String) -> void:

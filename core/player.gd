@@ -2975,6 +2975,7 @@ func _fire(with: String = "") -> void:
 		_next_fire = now + wait
 
 
+var _keep_old_parts := OS.get_cmdline_user_args().has("--oldparts-break")      # made fault: the old body's pieces stay (tools/old_parts.gd must FAIL)
 ## The visible body: the modelled figure, or a stand-in if its model is missing.
 ## Called again to put back parts that were lost (after a respawn).
 func _build_body() -> void:
@@ -2983,6 +2984,8 @@ func _build_body() -> void:
 	if _limp:
 		_limp.stop(0.0)
 	if figure:
+		if not _keep_old_parts:
+			figure.clear_loose()       # one body a player: what the old one shed goes with it, on every machine
 		figure.queue_free()
 		body_mesh.remove_child(figure)
 	var own_color := Color.from_hsv(fmod(float(peer_id) * 0.61803, 1.0), 0.65, 0.9)

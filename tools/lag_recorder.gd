@@ -27,6 +27,8 @@ extends Node
 ##      this session smooth the report's second line is "This session: no slow places", and with this
 ##      session slow it lists only this session's square first; the older square is in no ranked list,
 ##      only the "Older versions" line
+##   L18 a row written while the player's vehicle has already been put away is made, "on foot" (until 2026-12-23
+##      it was a script error and the row was lost)
 ## Ends LAGREC: PASS or FAIL (n). Made faults: `--lagrec-break` (nothing recorded: L2, L3, L5 FAIL),
 ## `--lagrec-break=tight` (every frame a hitch: L1 FAILS), `--lagrec-break=cost` (L4 FAILS),
 ## `--lagrec-break=places` (places ranked by their worst moment: L6 FAILS), `--lagrec-break=file`
@@ -59,7 +61,8 @@ extends Node
 ##      minute standing there the header's districts are not "no district seen". `--lagrec-break=said` (the
 ##      three as before): L16 FAILS.
 
-const CHECKS := 17
+const Vehicle := preload("res://core/vehicle.gd")
+const CHECKS := 18
 
 var main: Node
 var failed := 0
@@ -234,6 +237,15 @@ func run(m: Node) -> void:
 	get_tree().set_multiplayer(null, rec.get_path())
 	_check(made == OK and closed and row.get("role") == "guest" and rec.multiplayer == multiplayer,
 		"L8 a row on a guest whose link has closed (made %s, closed %s): role %s, and is_server() not asked of it (the sweep fails the run on the engine's error line)" % [error_string(made), closed, row.get("role")])
+	# L18: the player's vehicle was put away with them in it. The row is still made, on foot.
+	var me: Node3D = main.local_player()
+	var was = me.vehicle
+	me.vehicle = Vehicle.new()
+	me.vehicle.free()
+	var gone_row = rec._row("hitch", 100.0, 10.0)
+	me.vehicle = was
+	_check(gone_row is Dictionary and gone_row.get("in") == "on foot" and str(gone_row.get("net_in_bps", "")) != "",
+		"L18 a row while the player's vehicle is one already put away: %s" % ("on '%s'" % gone_row.get("in") if gone_row is Dictionary else "no row"))
 	await _steps(rec, hitch, slow, calm)
 	await _capped(rec)
 	_roll(rec)

@@ -406,7 +406,7 @@ func _row(kind: String, frame_ms: float, fps: float) -> Dictionary:
 		r["x"] = snappedf(at.x, 0.1); r["y"] = snappedf(at.y, 0.1); r["z"] = snappedf(at.z, 0.1)
 		var v = p.get("vehicle")
 		var vel := Vector3.ZERO
-		if v is RigidBody3D and is_instance_valid(v):
+		if is_instance_valid(v) and v is RigidBody3D:      # (in this order: "is" of a vehicle put away with the player in it is a script error, and the row was lost)
 			r["in"] = str(v.get("def_id")) if str(v.get("def_id")) != "" else "a vehicle"
 			vel = (v as RigidBody3D).linear_velocity
 		elif str(p.get("aboard")) != "" and not break_aboard:

@@ -443,14 +443,18 @@ func _far_and_map() -> void:
 	var cs: float = city.cell_size
 	var mv = main.map_view
 	var sea := Color(str(mv.style["sea"])) if mv != null and mv.image != null else Color.BLACK
+	var px_m: float = 1.0 / mv.per_metre if mv != null and mv.image != null else 0.0      # one painted pixel of the corner map, in metres, from the map's own scale
 	var wet_far_dry := 0
 	var far_inside := 0.0
 	var far_wet_dry := 0
 	var far_wet_dry_at := Vector2.ZERO
 	var wet_map_dry := 0
 	var map_inside := 0.0
+	var map_far_off := 0.0
 	var map_wet_dry := 0
 	var map_wet_dry_at := Vector2.ZERO
+	var map_wet_dry_most := 0.0
+	var map_dry_land_at := Vector2.ZERO
 	var wet_n := 0
 	var looked := 0
 	for j in range(int(floor(7500.0 / cs)), int(ceil((EDGE_Z + 50.0) / cs)) + 1):
@@ -486,19 +490,24 @@ func _far_and_map() -> void:
 					if mv != null and mv.image != null:
 						var col: Color = mv.colour_at(x, z)
 						var map_wet := absf(col.r - sea.r) + absf(col.g - sea.g) + absf(col.b - sea.b) < 0.03
-						if true_wet and not map_wet:
+						if true_wet and not map_wet and absf(dd) > px_m:      # (within one painted pixel of the line is the painting's own edge, not a fault)
 							wet_map_dry += 1
 							map_inside = maxf(map_inside, dd)
-						if map_wet and not true_wet and dd > 0.0:
+							map_dry_land_at = Vector2(x, z)
+							map_far_off = maxf(map_far_off, absf(dd))
+						if map_wet and not true_wet and dd > px_m:
 							map_wet_dry += 1
 							map_wet_dry_at = Vector2(x, z)
+							map_wet_dry_most = maxf(map_wet_dry_most, dd)
 	print("OXWATER W4 (the builder's claim: the far view's shore up to about 250 m inside the true one)")
 	_say(far_wet_dry == 0 and far_inside <= 260.0,
 		"W4 the far view: %d places of open country within 200 m of the water, %d of them wet; its corners call %d of the wet ones dry (up to %.0f m inside the line; the builder says about 250) and %d dry ones inside the line wet%s" % [
 			looked, wet_n, wet_far_dry, far_inside, far_wet_dry, "" if far_wet_dry == 0 else " (the last at (%.0f, %.0f))" % [far_wet_dry_at.x, far_wet_dry_at.y]])
 	_say(wet_map_dry == 0 and map_wet_dry == 0 and mv != null and mv.image != null,
-		"W4m the corner map (core/map_view.gd, %s): of the same %d wet places it paints %d as land (up to %.0f m inside the line), and %d dry ones inside the line as water%s" % [
-			"painted" if mv != null and mv.image != null else "NOT PAINTED", wet_n, wet_map_dry, map_inside, map_wet_dry, "" if map_wet_dry == 0 else " (the last at (%.0f, %.0f))" % [map_wet_dry_at.x, map_wet_dry_at.y]])
+		"W4m the corner map (core/map_view.gd, %s; a place counts only when more than one painted pixel, %.2f m, from the line): of the same %d wet places it paints %d as land (up to %.0f m inside the line), and %d dry ones inside the line as water%s" % [
+			"painted" if mv != null and mv.image != null else "NOT PAINTED", px_m, wet_n, wet_map_dry, map_inside, map_wet_dry, "" if map_wet_dry == 0 else " (the last at (%.0f, %.0f))" % [map_wet_dry_at.x, map_wet_dry_at.y]])
+	if wet_map_dry > 0 or map_wet_dry > 0:
+		print("OXWATER W4m the places beyond the pixel: wet painted as land, the farthest %.1f m from the line (the last at (%.0f, %.0f)); dry painted as water, the farthest %.1f m inside it" % [map_far_off, map_dry_land_at.x, map_dry_land_at.y, map_wet_dry_most])
 	if wet_far_dry > 0 or wet_map_dry > 0:
 		print("OXWATER (not judged) %.0f%% of the wet places are land on the corner map and %.0f%% in the far view's corners" % [100.0 * wet_map_dry / maxf(wet_n, 1), 100.0 * wet_far_dry / maxf(wet_n, 1)])
 
