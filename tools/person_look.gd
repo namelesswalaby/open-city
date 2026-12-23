@@ -4,6 +4,7 @@ extends Node
 ##     godot --path . --disable-vsync --audio-driver Dummy res://tools/person_look.tscn -- --solo --map=base:region --no-capture --look=stand
 ## --look= a comma list of: stand (side by side at 3, 10 and 30 m, front, and close, back and side), walk (both walking past),
 ## sit (both on a bench), fall (both knocked over), cut (a pistol held, then a forearm and a shin cut off),
+## turn (the head turned each way, for gaps at the neck),
 ## crowd (60 of each: triangles, surfaces, draw calls, frame time).
 ## --look-old=20 the street design today's person wears; --look-new=base:town_woman the new person's kind; --look-out= the folder.
 ## Pictures go to .test/looks/person/. Ends PERSON_LOOK: DONE, with a line of numbers for each crowd.
@@ -142,6 +143,8 @@ func run() -> void:
 				await crowd()
 			"cut":
 				await cut()
+			"turn":
+				await turn()
 	print("PERSON_LOOK: DONE")
 	main.quit_quietly()
 
@@ -328,6 +331,46 @@ func fall() -> void:
 			look(mid + face * 3.4 + Vector3.UP * 1.0, mid, 50.0)
 			await shot("fall_rise_%d" % n, 1)
 			n += 1
+	for w in people:
+		w.queue_free()
+	await frames(3)
+
+
+## Both standing with the head turned left, right, up and down, seen from in front and from behind: where a gap
+## opens between hair, neck and collar if there is one. The rig is stopped and the two bones are set by hand.
+func turn() -> void:
+	var people := pair(1.2)
+	for w in people:
+		w.rotation.y = atan2(face.x, face.z)
+	await frames(40)
+	var rest := []
+	for w in people:
+		w.set_physics_process(false)
+		w.set_process(false)
+		w.freeze = true
+		w.figure.set_process(false)
+		w.figure.set_physics_process(false)
+		w.figure.human.set_process(false)
+		rest.append([w.figure.human.get_bone_pose(3), w.figure.human.get_bone_pose(4)])
+	var side := face.cross(Vector3.UP).normalized()
+	var turns := {"left": Basis(Vector3.UP, 1.0), "right": Basis(Vector3.UP, -1.0), "up": Basis(Vector3.RIGHT, -0.45), "down": Basis(Vector3.RIGHT, 0.55)}
+	for key in turns:
+		for i in people.size():
+			var rig = people[i].figure.human
+			var neck: Transform3D = rest[i][0]
+			var head: Transform3D = rest[i][1]
+			var half: Basis = Basis.IDENTITY.slerp(turns[key], 0.5)
+			rig.set_bone_pose(3, Transform3D(neck.basis * half, neck.origin))
+			rig.set_bone_pose(4, Transform3D(head.basis * turns[key], neck.origin + neck.basis * half * neck.basis.inverse() * (head.origin - neck.origin)))
+		await frames(3)
+		var who: Node3D = people[people.size() - 1]
+		var head_at := head_of(who)
+		look(head_at + face * 1.0 + side * 0.45 - Vector3.UP * 0.02, head_at - Vector3.UP * 0.07, 34.0)
+		await shot("turn_%s_front" % key, 2)
+		look(head_at - face * 1.0 + side * 0.45 + Vector3.UP * 0.05, head_at - Vector3.UP * 0.07, 34.0)
+		await shot("turn_%s_back" % key, 2)
+		look(head_at - side * 1.1 - Vector3.UP * 0.02, head_at - Vector3.UP * 0.07, 34.0)
+		await shot("turn_%s_side" % key, 2)
 	for w in people:
 		w.queue_free()
 	await frames(3)

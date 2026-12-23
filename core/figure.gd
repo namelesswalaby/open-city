@@ -147,7 +147,8 @@ func build(figure_id: String, colors: Dictionary = {}, o: Dictionary = {}) -> bo
 	if def.has("motion"):
 		motion = PersonMotion.new(parts, def["motion"], number_for(pick, "motion"))
 	if def.has("human_rig") and not o.get("mechanical", false) and DisplayServer.get_name() != "headless":
-		human = HumanRig.new()
+		# A figure may name a rig of its own that extends human_rig.gd ("rig": core/painted_rig.gd, a painted person).
+		human = (load(str(def.human_rig.rig)) if def.human_rig.has("rig") else HumanRig).new()
 		if human.install(self, def.human_rig, bool(o.get("street_looks", false)), o.get("fixed", {})):
 			add_child(human)
 		else:

@@ -188,14 +188,19 @@ def top(b):
     """The jacket and the shirt in its opening: one cloth from hem to neckline, a hole each side for a sleeve."""
     rows, ids = [], []
     ys = [HEM, .950, 1.00, 1.05, 1.10, 1.16, 1.22, 1.275, 1.330, 1.385, 1.430]
+    ring = np.radians(RING)
     for y in ys:
         c = np.tile(V(0, y, -.004), (N, 1))
         f = f_trunk if y < 1.34 else f_yoke
         q = ob.cast(f, c, around(RING), 0, .30)
-        if y < .96:                                                   # the hem stands off the jeans
+        if y == HEM:                                                  # the band grips the hips: up over each hip bone, down in front and behind
+            q[:, [0, 2]] *= 1.022
+            q[:, 1] += -.009 * np.cos(2 * ring) - .005 * np.cos(ring) + .003 * np.sin(3 * ring + .6)
+        elif y < .96:                                                 # and the cloth blouses out a little above it
             q[:, [0, 2]] *= 1.05
+            q[:, 1] += -.004 * np.cos(2 * ring)
         rows.append(q)
-    for rx, zf, zb, sink in ((.158, .068, -.074, 0), (.108, .060, -.082, 0), (.068, .046, -.076, .006)):      # over the shoulders to the neckline
+    for rx, zf, zb, sink in ((.158, .068, -.094, 0), (.108, .060, -.090, 0), (.068, .046, -.083, .006)):      # over the shoulders to the neckline
         a = np.radians(RING)
         z = np.where(np.cos(a) > 0, zf, -zb) * np.cos(a) - .006
         st = np.stack([rx * np.sin(a), np.full(N, 1.40), z], 1)
@@ -203,10 +208,21 @@ def top(b):
         # a ring's height runs smoothly round it, and never below the ring outside it: no point of cloth stands alone
         y = np.median(np.stack([np.roll(q[:, 1], -1), q[:, 1], np.roll(q[:, 1], 1)]), 0)
         y = (np.roll(y, -1) + 2 * y + np.roll(y, 1)) / 4
+        # behind the neck the cloth stands as one smooth band: the cast heights there are a few low harmonics, nothing sharper
+        fit = np.stack([np.cos(k * a) for k in range(5)], 1)
+        soft = fit @ np.linalg.lstsq(fit, y, rcond=None)[0]
+        back = ease(-np.cos(a), .25, .80)
+        y = y * (1 - back) + soft * back
         q[:, 1] = np.maximum(y, rows[-1][:, 1] + .006)
         if sink:
             q[:, 1] -= sink + .034 * np.clip(np.cos(a), 0, 1) ** 2      # the shirt's neckline dips in front
         rows.append(q)
+    # the neckline closes on the neck: a last ring lying just under her skin, so no daylight shows between cloth and neck
+    q = rows[-1]
+    c = np.stack([np.zeros(N), q[:, 1] - .008, np.full(N, -.027)], 1)
+    way = q - c
+    way[:, 1] = 0
+    rows.append(ob.cast(f_neck, c, way, 0, .12) - unit(way) * .006)
     hole = {(9, 5), (10, 5), (9, 15), (10, 15)}
     edge = {(8, 4): .10, (8, 5): .30, (8, 6): .12, (9, 4): .30, (9, 6): .32, (10, 4): .38, (10, 6): .40, (11, 4): .30, (11, 5): .45, (11, 6): .32,
             (9, 3): .05, (9, 7): .06, (10, 3): .06, (10, 7): .08, (7, 5): .08, (12, 5): .06, (11, 3): .05, (11, 7): .05}
@@ -337,11 +353,12 @@ def boot(b):
     grid, pts = [], []
     x0 = HIP[0]
     for z, h, t, s in rows:
+        z, h = z * 1.09, h * 1.06
         bow = .012 * float(ease(z, .02, .16)) - .010 * float(ease(z, .13, .20))
         q = [V(x0 + bow + a * h, s + (t - s) * k, z) for a, k in ((-.86, 0), (.86, 0), (1.0, .28), (.86, .68), (.38, .97), (-.38, 1.0), (-.86, .68), (-1.0, .28))]
         pts.append(np.array(q))
         grid.append(b.add(q, [tidy({"shoe_l": 1 - .5 * float(ease(i[1], .085, .13)), "shin_l": .5 * float(ease(i[1], .085, .13))}) for i in q], "boot"))
-    z = np.array([r[0] for r in rows])
+    z = np.array([r[0] for r in rows]) * 1.09
     v = np.repeat(((z - z[0]) / (z[-1] - z[0]))[:, None], 9, 1)
     u = np.array([[0, .22, .30, .42, .54, .68, .80, .92, 1.0]] * len(rows))
     b.sheet(grid, u, v * .98 + .01, "boot", closed=True)
@@ -450,12 +467,13 @@ def hair(b):
         c = J + V(0, y, -.012)
         wave = 1 + .022 * np.sin(np.arange(n) * 2.4 + y * 16) * float(ease(-y, -.17, .02)) + .010 * np.sin(np.arange(n) * 4.1 + 1) + .05 * float(ease(-y, -.07, .0))
         q = c + (q - c) * np.where(y > .21, 1.0, wave)[..., None] if np.ndim(wave) else q
-        if y > .15:                                                      # lifts either side of the parting
-            lift = np.exp(-((q[:, 0] - PART) / .009) ** 2) * (q[:, 2] > J[2] - .06)
+        if y > .15:                                                      # lifts either side of the parting, over the crown
+            lift = np.exp(-((q[:, 0] - PART) / .009) ** 2) * (q[:, 2] > J[2] - .105)
             q[:, 1] -= .006 * lift
         if r >= len(ys) - 2:                                             # ends of different lengths, turning in
             q[:, 1] -= .034 * np.clip(np.cos(np.radians(a)) + .15, 0, 1) * (1 if r == len(ys) - 1 else .45)      # longer in front
-            q[:, 1] += (.005 * np.sin(np.arange(n) * 1.9) + .004 * np.sin(np.arange(n) * 5.3)) * (1 if r == len(ys) - 1 else .4)
+            q[:, 1] += (.008 * np.sin(np.arange(n) * 1.9) + .006 * np.sin(np.arange(n) * 5.3) - .010 * np.cos(np.radians(a)) ** 2 * (np.cos(np.radians(a)) < 0)) * (1 if r == len(ys) - 1 else .4)
+            q[:, [0, 2]] = c[[0, 2]] + (q[:, [0, 2]] - c[[0, 2]]) * (.90 if r == len(ys) - 1 else .97)      # and the ends turn in
         pts.append(q)
         w = [tidy({"head": 1 - .45 * float(ease(-(i[1] - J[1]), -.02, .05)), "neck": .25 * float(ease(-(i[1] - J[1]), -.02, .05)), "chest": .20 * float(ease(-(i[1] - J[1]), -.02, .05))}) for i in q]
         grid.append(b.add(q, w, "hair"))
@@ -465,14 +483,17 @@ def hair(b):
     top_ = b.add([J + V(0, .249, -.02)], [{"head": 1.0}], "hair")[0]
     for i in range(n - 1):
         b.tri([grid[0][i], grid[0][i + 1], top_], [(u[0][i], v[0]), (u[0][i + 1], v[0]), ((u[0][i] + u[0][i + 1]) / 2, 0.0)], "hair")
-    # its edge and ends turn in towards the head, so it has thickness
+    # its edge and ends close on to the head and the neck: no daylight under it, from the side or behind
     rim = [g[0] for g in grid[3:]] + grid[-1][1:-1] + [g[-1] for g in grid[3:]][::-1]
     P = np.array([b.p[i] for i in rim])
-    c = np.stack([np.zeros(len(P)), P[:, 1], np.full(len(P), J[2] - .02)], 1)
-    inn = P + unit(c - P) * .017 + V(0, .004, 0)
     k = len(grid) - 3
-    inn[:k] += V(-.004, 0, -.012)
-    inn[-k:] += V(.004, 0, -.012)
+    under = np.ones(len(P), bool)
+    under[:k] = under[-k:] = False
+    # under the hair the skin is cut away as hidden down to 2 cm below the head joint, so the ends land lower than that
+    c = np.stack([np.zeros(len(P)), np.where(under, np.minimum(P[:, 1] - .004, J[1] - .034), np.minimum(P[:, 1], J[1] + .19)), np.full(len(P), J[2] - .024)], 1)
+    way = P - c
+    way[:, 1] = 0
+    inn = ob.cast(f_face, c, way, 0, .16) - unit(way) * .004
     li = b.add(inn, [b.w[i] for i in rim], "hair")
     uu = np.linspace(0, 1, len(rim))
     b.sheet([rim, li], [uu, uu], [[.94] * len(rim), [.995] * len(rim)], "hair")
