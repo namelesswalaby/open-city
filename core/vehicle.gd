@@ -1085,9 +1085,8 @@ func _process(_delta: float) -> void:
 		far_car.step(_delta, driver_id == 0 and not autopilot and not lights_on and riders.count(0) == riders.size(), health < full_health or marks != "" or lost != "" or wrecked or fire != 0 or smoke != 0)
 	if wrecked and fire != 1 and not _wreck_shown:      # (while it burns it still has its paint)
 		_wreck_shown = true
-		for m in _body_mats:              # burnt out
-			Look.tint(m, Look.color_of(m).lerp(Color(0.05, 0.05, 0.05), 0.85))
-			m.set_shader_parameter("rough", 1.0)
+		for m in _body_mats:              # burnt out (a painted car's roof and bare trim too: Look.burn, item 833)
+			Look.burn(m)
 		if is_instance_valid(_smoke_node):
 			_smoke_node.queue_free()
 		_add_smoke()
@@ -1925,13 +1924,32 @@ func _add_smoke(how: int = 3) -> CPUParticles3D:
 ## between the car and that ground. Returns the first that passes, set down just over the ground,
 ## or `xform` unchanged when none does (the old behaviour).
 static func clear_spot(space: PhysicsDirectSpaceState3D, def: Dictionary, xform: Transform3D, toward: Vector3, reach := 12.0, fault := false) -> Transform3D:
-	if fault or def.get("boat") is Dictionary or not def.get("flight", {}).is_empty():
+	var spot = find_spot(space, def, xform, toward, reach, fault)
+	return xform if spot == null else spot
+
+
+## The same, but null when no spot is clear (item 716): the caller refuses with a toast and moves
+## nothing. A ground vehicle's whole length stays clear of `toward` (the asker: a 5.9 m Borg 220 was
+## stepped back to 1 m from them, round them). An aircraft was never tried at all: its whole sweep is
+## kept clear, of the walls and of the asker, as its own file gives it (air_reach): body, cabin, every
+## "solid" box (the tail boom) and the rotor's disc ("rotor": "radius", "hub"), 4.5 m of blade on the
+## helicopters (Codex 873: a 2.7 m guess passed a 9 m rotor).
+static func find_spot(space: PhysicsDirectSpaceState3D, def: Dictionary, xform: Transform3D, toward: Vector3, reach := 12.0, fault := false):
+	if fault or def.get("boat") is Dictionary:
 		return xform
 	var body := _v3(def.get("body"), Vector3(1.8, 0.7, 4.2))
 	var cabin := _v3(def.get("cabin"), Vector3(1.6, 0.6, 2.0))
 	var body_at := float(def.get("body_at", 0.25))
+	var flies: bool = not def.get("flight", {}).is_empty()
 	var box := BoxShape3D.new()
-	box.size = Vector3(maxf(body.x, cabin.x) + 0.2, body.y + cabin.y, body.z + 0.2)
+	var near := body.z * 0.5 + 0.8                   # the nearest the middle may be to the asker
+	var sweep := AABB()
+	if flies:
+		sweep = air_reach(def).grow(0.3)
+		near = 0.0                                   # (the asker is kept out of the sweep itself, below)
+		box.size = sweep.size
+	else:
+		box.size = Vector3(maxf(body.x, cabin.x) + 0.2, body.y + cabin.y, body.z + 0.2)
 	var q := PhysicsShapeQueryParameters3D.new()
 	q.shape = box
 	q.collision_mask = 0xFFFFFFFF
@@ -1939,11 +1957,23 @@ static func clear_spot(space: PhysicsDirectSpaceState3D, def: Dictionary, xform:
 	var room := back.length()
 	back = back / room if room > 0.01 else -xform.basis.z
 	var aimed := xform.origin.y - 1.0      # the height of the point the aim hit
-	for step in int(minf(reach, maxf(room - 1.0, 0.0)) / 0.5) + 1:
+	for step in int(minf(reach, maxf(room - near, 0.0)) / 0.5) + 1:
 		var at: Vector3 = xform.origin + back * (step * 0.5)
-		q.transform = Transform3D(xform.basis, at + xform.basis * Vector3(0, body_at + box.size.y * 0.5, 0))
+		if Vector2(at.x - toward.x, at.z - toward.z).length() < near - 0.01:
+			return null                                 # stepping nearer only gets worse
+		if flies:
+			var mine: Vector3 = xform.basis.inverse() * (toward - at)     # the asker, in the aircraft's own frame
+			if absf(mine.x - sweep.get_center().x) < sweep.size.x * 0.5 + 0.8 and absf(mine.z - sweep.get_center().z) < sweep.size.z * 0.5 + 0.8:
+				return null                             # the blades would come down on them; nearer is worse
+			q.transform = Transform3D(xform.basis, at + xform.basis * sweep.get_center())
+		else:
+			q.transform = Transform3D(xform.basis, at + xform.basis * Vector3(0, body_at + box.size.y * 0.5, 0))
 		if not space.intersect_shape(q, 1).is_empty():
 			continue
+		if flies:
+			if OS.get_cmdline_user_args().has("--spawn-break=short"):    # made fault (tools/spawn_spot.gd): the aircraft's step falls 3 m short, back into the wall
+				at -= back * 3.0
+			return Transform3D(xform.basis, at)
 		# Clear is not enough: 1 m over a low wall or a crash barrier the boxes touch nothing, and
 		# the car came down astride it and fell off nose first. Under all four corners, ground
 		# within 4 m and level to half a metre; it is set down just over the highest.
@@ -1971,7 +2001,30 @@ static func clear_spot(space: PhysicsDirectSpaceState3D, def: Dictionary, xform:
 			if not under.is_empty():
 				continue
 		return Transform3D(xform.basis, Vector3(at.x, minf(at.y, high + 0.6), at.z))
-	return xform
+	return null
+
+
+## Everything an aircraft sweeps, in its own frame, from its file (item 716): the body and cabin from
+## body_at up, every "solid" box, and the rotor's disc ("flight" "rotor" "radius" about its "hub").
+## The bottom is never below body_at, so the box clears the ground it is set over.
+static func air_reach(def: Dictionary) -> AABB:
+	var body := _v3(def.get("body"), Vector3(1.8, 0.7, 4.2))
+	var cabin := _v3(def.get("cabin"), Vector3(1.6, 0.6, 2.0))
+	var body_at := float(def.get("body_at", 0.25))
+	var r := AABB(Vector3(-body.x * 0.5, body_at, -body.z * 0.5), Vector3(body.x, body.y + cabin.y, body.z))
+	for sb in def.get("solid", []):
+		if sb is Dictionary:
+			var sz := _v3(sb.get("size"), Vector3.ZERO)
+			r = r.merge(AABB(_v3(sb.get("pos"), Vector3.ZERO) - sz * 0.5, sz))
+	var rotor = def.get("flight", {}).get("rotor")
+	if rotor is Dictionary and rotor.has("radius"):
+		var rad := float(rotor["radius"])
+		var hub := _v3(rotor.get("hub"), Vector3(0, body_at + body.y + cabin.y, 0))
+		r = r.merge(AABB(hub - Vector3(rad, 0.05, rad), Vector3(rad * 2.0, 0.1, rad * 2.0)))
+	var bottom := maxf(r.position.y, body_at)
+	r.size.y = r.end.y - bottom
+	r.position.y = bottom
+	return r
 
 
 ## The puffs themselves, not yet in the tree (tools/fx_look.gd checks them headless).
@@ -3563,7 +3616,8 @@ func _wet_ask() -> void:
 ## mods/base/scripts/ambient.gd): whoever stands where it will be within "look_secs", near
 ## enough its line (its half width, or the file's "dodge_wide" for wings, and "margin"; up and
 ## down as well, so a plane at head height counts and one well over the roofs does not), gets
-## out of the way sideways (core/npc.gd dodge). A helicopter's rotor, turning with somebody
+## out of the way sideways (core/npc.gd see_coming: by what they can see or hear of it, item 655,
+## then one dive, core/npc.gd dodge). A helicopter's rotor, turning with somebody
 ## (or the game) at the controls, sends whoever is under it and less than "wash_high" below it
 ## away from the spot under it ("wash_radius"). `vel` is its velocity (a tool gives one).
 var dodge_wide := -1.0            # "dodge_wide": metres either side of its line it sweeps (wings, a rotor); -1: half its body's width
@@ -3592,6 +3646,7 @@ func warn_walkers(vel: Vector3) -> void:
 	var wash_h := float(conf.get("wash_high", 9.0))
 	var secs := float(conf.get("dodge_secs", 1.4))
 	var far := maxf(reach + wide, wash_r) + 2.0
+	var heard := -1                                   # (worked out once, for the first one in its way)
 	for n in get_tree().get_nodes_in_group("npcs"):
 		if not n.has_method("dodge") or n.dead or n.knocked > 0.0:
 			continue
@@ -3607,7 +3662,12 @@ func warn_walkers(vel: Vector3) -> void:
 					if side.length() < 0.3:                      # dead on the line: off to its right, or the way they face
 						side = Vector3(dir.z, 0.0, -dir.x) if Vector3(dir.x, 0.0, dir.z).length() > 0.1 else n.global_basis.x
 					var was: int = n.dodges
-					n.dodge(side, secs)
+					if n.has_method("see_coming"):
+						if heard == -1:
+							heard = 1 if _heard_coming(conf) else 0
+						n.see_coming(side, global_position, maxf(along - body_size.z * 0.5, 0.0) / speed, heard == 1, conf)
+					else:
+						n.dodge(side, secs)
 					if n.dodges > was:
 						sent_aside += 1
 					continue
@@ -3619,6 +3679,22 @@ func warn_walkers(vel: Vector3) -> void:
 				n.dodge(flat if flat.length() > 0.3 else Vector3.RIGHT, secs)
 				if n.dodges > was2:
 					washed += 1
+
+
+## Can somebody in its way hear it coming, whichever way they face (item 655)? Its horn, its siren,
+## or its tyres skidding: a wheel on the ground with less grip left than "skid_grip" (VehicleWheel3D
+## skid info, 1 full grip, 0 none) above "skid_from" m/s. Read off the body on the host, never off
+## core/car_sound.gd, which is each machine's own and only the nearest cars'.
+func _heard_coming(conf: Dictionary) -> bool:
+	if horn or siren:
+		return true
+	if linear_velocity.length() < float(conf.get("skid_from", 3.0)):
+		return false
+	var grip := float(conf.get("skid_grip", 0.5))
+	for w in get_children():
+		if w is VehicleWheel3D and w.is_in_contact() and w.get_skidinfo() < grip:
+			return true
+	return false
 
 
 func _step_aside() -> void:

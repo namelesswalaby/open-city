@@ -1,0 +1,35 @@
+{
+  "bytes": 226300,
+  "triangles_drawn": 620,
+  "surfaces_drawn": 1,
+  "triangles_solid": 634,
+  "vertices_drawn": 1250,
+  "images": [
+    {
+      "size": [
+        1024,
+        1024
+      ],
+      "png_bytes": 136787,
+      "video_memory_rgba8_kb": 5461,
+      "video_memory_bc1_kb": 683
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "kit_bandstand_painted",
+  "file": "mods/base/models/kit_bandstand_painted.glb",
+  "blender": "5.3.0",
+  "notes": "The painted bandstand. One role, `painted`, in its own colours: not for a block to tint. Same solid shape as kit_bandstand."
+}

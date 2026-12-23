@@ -1,63 +1,49 @@
 {
-  "model": "oxgate_pylon_1w",
-  "file": "mods/base/models/oxgate_pylon_1w.glb",
-  "bytes": 548400,
-  "blender": "5.3.1",
-  "built": "2026-12-15",
-  "build_seconds": 0.15,
-  "triangles": 10032,
-  "size_m": [
-    6.0,
-    0.9,
-    8.0
-  ],
-  "roles": [
-    "cabinet",
-    "concrete",
-    "lamp_sign",
-    "letter",
-    "letter_dark",
-    "letter_let",
-    "panel",
-    "steel"
-  ],
-  "notes": "Oxgate's highway strip: the tall sign of oxgate_pylon_1w, RAIL STREET PLAZA on its lit cabinet and HOLLIS DRUG, SPACE AVAILABLE under it; two posts 8 m tall on a plinth, lettered on both faces (+Z and -Z). Zero on the ground under its middle.",
-  "markers": [],
-  "parts": [
+  "bytes": 75812,
+  "triangles_drawn": 94,
+  "surfaces_drawn": 1,
+  "triangles_solid": 72,
+  "vertices_drawn": 188,
+  "images": [
     {
-      "name": "oxgate_pylon_1w",
-      "hangs_from": null,
-      "joint_m": [
-        0,
-        0,
-        0
+      "size": [
+        128,
+        144
       ],
-      "lean_deg": 0.0,
-      "triangles": 9960,
-      "roles": [
-        "concrete",
-        "steel",
-        "cabinet",
-        "lamp_sign",
-        "letter",
-        "panel",
-        "letter_dark",
-        "letter_let"
-      ]
+      "png_bytes": 960,
+      "video_memory_rgba8_kb": 96,
+      "video_memory_bc1_kb": 12
     },
     {
-      "name": "solid-colonly",
-      "hangs_from": null,
-      "joint_m": [
-        0,
-        0,
-        0
+      "size": [
+        512,
+        576
       ],
-      "lean_deg": 0.0,
-      "triangles": 72,
-      "roles": [
-        "concrete"
-      ]
+      "png_bytes": 60392,
+      "video_memory_rgba8_kb": 1536,
+      "video_memory_bc1_kb": 192
     }
-  ]
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ],
+    "concrete": [
+      0.392,
+      0.376,
+      0.332
+    ]
+  },
+  "model": "oxgate_pylon_1w",
+  "file": "mods/base/models/oxgate_pylon_1w.glb",
+  "blender": "5.3.0",
+  "notes": "Oxgate's highway strip: the tall sign of oxgate_pylon_1w, RAIL STREET PLAZA on its lit cabinet and HOLLIS DRUG, SPACE AVAILABLE under it; two posts 8 m tall on a plinth, painted on both faces (+Z and -Z). Zero on the ground under its middle."
 }

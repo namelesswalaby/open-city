@@ -1,0 +1,44 @@
+{
+  "bytes": 200152,
+  "triangles_drawn": 460,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 928,
+  "images": [
+    {
+      "size": [
+        256,
+        208
+      ],
+      "png_bytes": 32712,
+      "video_memory_rgba8_kb": 277,
+      "video_memory_bc1_kb": 35
+    },
+    {
+      "size": [
+        1024,
+        832
+      ],
+      "png_bytes": 125736,
+      "video_memory_rgba8_kb": 4437,
+      "video_memory_bc1_kb": 555
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_downtown_signs_79_82s",
+  "file": "mods/base/models/oxgate_downtown_signs_79_82s.glb",
+  "blender": "5.3.0",
+  "notes": "Oxgate, Poplar Street, First to Second, 82s: the names over its shops, west to east: Ceiling Fans, Buckley Barber College, Ice, Wrestling School, Doll Hospital, For Rent, Used Pianos, Parts For Lamps. Painted: art/lib/oc_painter_signs.py."
+}

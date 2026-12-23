@@ -167,6 +167,7 @@ var strays: Array = []             # officers left behind by their vehicle: [npc
 var break_strays := OS.get_cmdline_user_args().has("--metropolice-break=strays")    # made fault (tools/metro_police.gd): a stray is cleared when its time is up, before a player's eyes, as before item 317
 var break_pileup := OS.get_cmdline_user_args().has("--police-break=pileup")    # made fault (tools/shootout.gd): strays neither counted nor capped, as before item 488
 var break_parts := OS.get_cmdline_user_args().has("--police-break=parts")      # made fault: loose parts keep their 25 s in a fight
+var break_frametrim := OS.get_cmdline_user_args().has("--police-break=frametrim")    # made fault (tools/shootout.gd, item 673): the cap kept only each half second, as before
 var break_wrecks := OS.get_cmdline_user_args().has("--police-break=wrecks")    # made fault: wrecks stay, as before item 488
 var _wrecked_at: Dictionary = {}   # instance id of a wrecked vehicle -> when it was first seen wrecked (host)
 var _parts_at: Dictionary = {}     # instance id of a loose part -> when it was first seen (every machine)
@@ -218,6 +219,7 @@ var arrest: Dictionary = {}        # peer id -> seconds an officer has had hold 
 var _crime_at: Dictionary = {}
 var _last_crime: Dictionary = {}
 var _life_start_us := {}      # peer -> respawn time on the host, for delayed witness calls
+var _backup_at: Dictionary = {}    # peer id -> when a routed officer last called for backup about them (item 656)
 var _last_unit: Dictionary = {}    # peer id -> when a unit was last sent for them
 var _was_at: Dictionary = {}       # peer id -> where they were a step ago (their speed, as the host sees it)
 var moving: Dictionary = {}        # peer id -> their velocity on the flat, smoothed (as the host sees it; "ahead")
@@ -276,6 +278,9 @@ func _ready() -> void:
 		if who != null and who.has_meta("police_unit"):
 			stats["shots"] += 1)
 	Hooks.on("crowd_called", _called)
+	Hooks.on("officer_routed", _routed)
+	Hooks.on("explosion", func(_info): _clear_parts())          # (item 673: a blast's parts are trimmed at once, not
+	Hooks.on("vehicle_exploded", func(_info): _clear_parts())   # up to half a second later; figure.gd adds them at once)
 	Net.shared_changed.connect(_on_shared)
 
 
@@ -576,6 +581,45 @@ func _is_police(n) -> bool:
 		if u["node"] == n:
 			return true
 	return false
+
+
+## An officer routed (item 656: a partner maimed in front of them; core/npc.gd partner_maimed): one of a
+## unit makes first for cover behind their own car, on its far side from the danger, when the car is
+## near them and not where the danger is; with "calls" they radio for help about the player who did it,
+## who is wanted one rung more (backup comes), once each "backup_every" seconds (police data, 15).
+## stats "routed", "to_cover", "backup_calls"; the event officer_called_backup {entity, by, level}.
+func _routed(info: Dictionary) -> void:
+	if not multiplayer.is_server():
+		return
+	var o = info.get("entity")
+	if not is_instance_valid(o) or not o is Node3D:
+		return
+	stats["routed"] = int(stats.get("routed", 0)) + 1
+	var from: Vector3 = info.get("from") if info.get("from") is Vector3 else o.global_position
+	for u in units:
+		if not u.get("crew", []).has(o):
+			continue
+		var car = u.get("node")
+		if is_instance_valid(car) and car is Node3D:      # (item 673: a wreck already cleared away is freed: test that first)
+			var away: Vector3 = car.global_position - from
+			away.y = 0.0
+			if away.length() > 4.0 and o.global_position.distance_to(car.global_position) < 20.0:
+				o.make_for(car.global_position + away.normalized() * 2.5)
+				stats["to_cover"] = int(stats.get("to_cover", 0)) + 1
+		break
+	var peer := int(info.get("by", 0))
+	if bool(info.get("calls", false)) and peer > 0 and _now() - float(_backup_at.get(peer, -INF)) >= float(response.get("backup_every", 15.0)):
+		_backup_at[peer] = _now()
+		_call_backup.call_deferred(o, peer)
+
+
+## The routed officer's radio call, once the blow that routed them is on the player's sheet (item 656,
+## run 2: called at once, the rung was laid under the crime's own heat, which then rose past it, and
+## the call added nothing the player could see).
+func _call_backup(o: Node3D, peer: int) -> void:
+	var level := raise_rungs(peer, 1, 0, "")
+	stats["backup_calls"] = int(stats.get("backup_calls", 0)) + 1
+	Hooks.emit("officer_called_backup", {"entity": o if is_instance_valid(o) else null, "by": peer, "level": level})
 
 
 ## A player the police no longer want: their heat, an officer's hold on them and whether
@@ -1142,8 +1186,8 @@ func _manage_units(main: Node, strength: float) -> void:
 			o.hold_fire = not may_shoot(u["target"])
 			if not u.get("roadblock", false) or u.get("met", false):     # (a roadblock's crew stand by it until their quarry comes,
 				o.go_after(u["target"], 5.0)
-			else:                                                       # and the others' gunfire does not send them running)
-				o.scared = 0.0
+			elif not o.routed():                                        # and the others' gunfire does not send them running;
+				o.scared = 0.0                                          # a partner maimed in front of them does: item 656)
 		if car_ok:
 			car.siren = true
 			car.beacons = true
@@ -1800,6 +1844,8 @@ func _process(delta: float) -> void:
 	if _parts_tick <= 0.0:
 		_parts_tick = 0.5
 		_clear_parts()
+	elif fight_on and not break_parts and not break_frametrim and get_tree().get_node_count_in_group("debris") > int(_pileup("parts_most", 24.0)):
+		_clear_parts()      # (item 673: the cap is kept every frame, so a burst between ticks never leaves 27 to 29)
 	if _busted != null and _busted.text != "" and Time.get_ticks_msec() >= _busted_until:
 		_busted.text = ""
 	if _court != null:

@@ -1,0 +1,6 @@
+{"size": [1024, 128], "pieces": [
+{"name": "City Impound 0", "rect": [8, 8, 572, 110], "wrap": false, "metres": [5.2, 1.0]},
+{"name": "board's edge", "rect": [600, 8, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "lamp iron", "rect": [664, 8, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "lamp glass", "rect": [728, 8, 20, 14], "wrap": false, "metres": [0.2, 0.14]}
+]}

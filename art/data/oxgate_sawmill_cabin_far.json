@@ -1,0 +1,35 @@
+{
+  "bytes": 81992,
+  "triangles_drawn": 42,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 82,
+  "images": [
+    {
+      "size": [
+        256,
+        256
+      ],
+      "png_bytes": 76849,
+      "video_memory_rgba8_kb": 341,
+      "video_memory_bc1_kb": 43
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "wall": [
+      0.109,
+      0.068,
+      0.042
+    ]
+  },
+  "model": "oxgate_sawmill_cabin_far",
+  "file": "mods/base/models/oxgate_sawmill_cabin_far.glb",
+  "blender": "5.3.0",
+  "notes": "What oxgate_sawmill_cabin is far away: its outline, one surface, a 256 px image taken off the house itself. No solid shape."
+}

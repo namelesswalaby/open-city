@@ -1,0 +1,35 @@
+{
+  "bytes": 66892,
+  "triangles_drawn": 10,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 20,
+  "images": [
+    {
+      "size": [
+        1024,
+        192
+      ],
+      "png_bytes": 64446,
+      "video_memory_rgba8_kb": 1024,
+      "video_memory_bc1_kb": 128
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_agronomy_boards_painted",
+  "file": "mods/base/models/oxgate_agronomy_boards_painted.glb",
+  "blender": "5.3.0",
+  "notes": "Oxgate's board: Agronomy Hall. Zero is its building's own. One role, `painted`, in its own colours. No solid shape."
+}

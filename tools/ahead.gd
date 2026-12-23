@@ -289,6 +289,11 @@ func _one(name: String, start: Vector3, heading: Vector3, speed: float, fps: int
 	city.stats.erase("street_jobs")         # (item 39: each run's squares' ways on their own)
 	city.stats.erase("street_by_block")
 	city.stats.erase("buildings_jobs")
+	city.stats.erase("snap_most_ms")        # (item 537, run 2: the slowest snap is this route's own, not the run's so far)
+	city.stats.erase("snap_most")
+	city.stats.erase("heights_piece_most_us")
+	city.stats.erase("heights_piece_most")
+	var heights0 := _heights_counts()        # (and the worker figures this route's, by difference)
 	print("AHEAD %s: start with %d squares built (made at once in %d ms), ahead %.0f, to the side %.0f; reach %.0f, lead %.0f" % [
 		name, built0, settle_ms, _ahead(at, dir), _ahead(at, side), reach, lead])
 	var began := Time.get_ticks_msec()
@@ -330,12 +335,12 @@ func _one(name: String, start: Vector3, heading: Vector3, speed: float, fps: int
 		ms_last = ms_now
 		if f != last_frame:
 			if work_this_frame > slowest_work:
-				slowest_what = ", ".join(city.frame_log) if city.frame_logged == last_frame else "?"
+				slowest_what = ", ".join(city.frame_log) if city.frame_logged == last_frame else "unknown (not logged)"
 			slowest_work = maxf(slowest_work, work_this_frame)
 			if work_this_frame > 12.0:
 				over12 += 1
 				if over12 <= 12:
-					print("AHEAD %s OVER: %.1f ms at %.1f s: %s" % [name, work_this_frame, gone, ", ".join(city.frame_log) if city.frame_logged == last_frame else "?"])
+					print("AHEAD %s OVER: %.1f ms at %.1f s: %s" % [name, work_this_frame, gone, ", ".join(city.frame_log) if city.frame_logged == last_frame else "unknown (not logged)"])
 			work_this_frame = 0.0
 			last_frame = f
 			frames += 1
@@ -445,6 +450,7 @@ func _one(name: String, start: Vector3, heading: Vector3, speed: float, fps: int
 	if not sj7.is_empty():
 		_verdict("%s A7 street" % name, float(sj7[1]) <= 12.0,
 			"the longest one frame's share of a square's ways %.1f ms (12 or under), %s, in %d frames; its slowest part %s, %.1f ms" % [float(sj7[1]), sj7[2], int(sj7[3]), sj7[6], float(sj7[7])])
+	print("AHEAD %s heights (this route only): %s" % [name, _heights_said(heights0)])
 	_verdict("%s A7 cost" % name, slowest_work <= 12.0,
 		"slowest frame of block work %.1f ms (12 or under); %d of %d frames over 12 ms; the slowest was: %s" % [slowest_work, over12, frames, slowest_what])
 	city.extra_anchors.clear()
@@ -454,6 +460,36 @@ func _one(name: String, start: Vector3, heading: Vector3, speed: float, fps: int
 
 
 var last_wakes := 0
+
+
+## The city's cumulative heights counters, to take a route's own share by difference (item 537).
+func _heights_counts() -> Dictionary:
+	var out := {}
+	for key in ["heights_jobs", "heights_reaped", "heights_job_ms", "heights_waits", "heights_waited_ms"]:
+		out[key] = float(city.stats.get(key, 0.0))
+	return out
+
+
+## One route's heights figures (item 537, run 2): the main thread's slowest snap, the worker's time
+## a square, and the main thread's waits for a worker; a figure with no sample is "unknown", never 0.
+func _heights_said(before: Dictionary) -> String:
+	var now := _heights_counts()
+	var d := {}
+	for key in now:
+		d[key] = now[key] - float(before.get(key, 0.0))
+	var snap := "unknown (no snap timed)"
+	if city.stats.has("snap_most_ms"):
+		snap = "%.1f ms, %s" % [float(city.stats["snap_most_ms"]), str(city.stats.get("snap_most", "?"))]
+	var job := "unknown (no job taken)"
+	if d["heights_reaped"] > 0.0:
+		job = "%.1f ms each over %d" % [d["heights_job_ms"] / d["heights_reaped"], int(d["heights_reaped"])]
+	var waits := "none"
+	if d["heights_waits"] > 0.0:
+		waits = "%d, %.1f ms in all, %.1f ms each" % [int(d["heights_waits"]), d["heights_waited_ms"], d["heights_waited_ms"] / d["heights_waits"]]
+	var piece := "unknown (none timed)"
+	if city.stats.has("heights_piece_most_us"):
+		piece = "%.1f ms, %s" % [float(city.stats["heights_piece_most_us"]) / 1000.0, str(city.stats.get("heights_piece_most", "?"))]
+	return "%d jobs begun; the heights piece's slowest %s; snap on the main thread most %s; worker %s; main thread waited for a worker: %s" % [int(d["heights_jobs"]), piece, snap, job, waits]
 
 
 ## The city's feed as it stands: the measured supply, the feed it gives (or the shipped one), and

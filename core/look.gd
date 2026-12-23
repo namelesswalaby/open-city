@@ -12,7 +12,8 @@ extends RefCounted
 ## "glow_on" (default true when "glow" is given), "unshaded" (ignores light),
 ## "snap": false (never wobbles; for sheets with corners kilometres away, like the sea,
 ## where one snapped corner would tilt the whole thing).
-## A colour with alpha below 1 is see-through.
+## A colour with alpha below 1 is see-through, and so is one with "clear": true (item 816); with an
+## "image" too, the image's own alpha times the colour's is drawn.
 ##
 ## The old-console look ("retro" rules) has two halves:
 ##   1. Corners snap to a coarse grid, so edges wobble as things move. That
@@ -73,6 +74,28 @@ instance uniform vec4 wall_tint : source_color = vec4(0.0);
 const PAINTED_ALBEDO := """vec3 base = mix(albedo.rgb, wall_tint.rgb, take_tint * step(0.5, wall_tint.a));
 	ALBEDO = base * texture(image, UV).rgb * mix(vec3(1.0), COLOR.rgb, use_vertex);"""
 
+## A painted model may carry a second, small picture: the light on it at full night (its glTF
+## emissive image, art/lib/oc_painter_signs.py). It follows oc_night and the surface's own colour
+## (so a dark letter stays dark and vertex shade and wall tint still count; neon on black glass
+## keeps a floor of 0.18). Same surface, no real light (item 819).
+const NIGHT_LIGHT_UNIFORMS := """uniform sampler2D night_light : source_color, filter_linear_mipmap, repeat_enable;
+uniform float night_light_power = 1.4;
+"""
+const NIGHT_LIGHT := """
+	EMISSION += texture(night_light, UV).rgb * max(ALBEDO, vec3(0.18)) * night_light_power * clamp(oc_night, 0.0, 1.0);"""
+
+## Item 833: a painted car (models/sedan_painted.glb) draws body, roof and bare trim in one surface,
+## its role "paint". The corner colour's alpha says which colour a face takes: 1 the car's body colour
+## (albedo), 0.5 its roof colour ("roof"), 0 none ("bare", white until a wreck burns it); its RGB stays
+## the shade baked in Blender. Only a painted "paint" surface gets it (Look._converted).
+const PAINT_MASK_UNIFORMS := """uniform vec4 roof : source_color = vec4(1.0);
+uniform vec4 bare : source_color = vec4(1.0);
+"""
+const PAINT_MASK_ALBEDO := """vec3 coat = COLOR.a > 0.75 ? albedo.rgb : (COLOR.a > 0.25 ? roof.rgb : bare.rgb);
+	ALBEDO = coat * texture(image, UV).rgb * COLOR.rgb;"""
+## The role of a painted car's surface that carries the mask.
+const MASKED_ROLE := "paint"
+
 ## The roles of a painted model that take a copy's wall tint.
 const TINTED_ROLES := ["wall"]
 
@@ -118,6 +141,9 @@ static var _shared: Dictionary = {}      # "<source material>|<role>|<colour>" -
 static var _images: Dictionary = {}      # a model's image (its instance id) -> the one painted_image() made of it (item 809)
 static var _painted_break := "--painted-break" in OS.get_cmdline_user_args()     # (tools/painted.gd's fault: the image dropped, as before item 809)
 static var _art_break := "--painted-break=art" in OS.get_cmdline_user_args()     # (tools/painted.gd's fault: a 512 image drawn that is not the model's own)
+static var _nolight_break := "--signnight-break" in OS.get_cmdline_user_args()     # (tools/sign_night.gd's fault: the night picture dropped, as before item 819)
+static var _mask_break := "--paintmask-break" in OS.get_cmdline_user_args()     # (tools/painted_car.gd's fault: the mask ignored, body colour everywhere, as before item 833)
+static var _clear_break := "--clearglass-break" in OS.get_cmdline_user_args()     # (tools/clear_glass.gd's fault: a see-through model material drawn solid, as before item 816)
 
 
 ## A material in the given colour (a Color or a "#rrggbb" string).
@@ -126,11 +152,13 @@ static var _art_break := "--painted-break=art" in OS.get_cmdline_user_args()    
 ## scattered in it (water: item 365), where a painted colour lit by the night's blue fill glows. Left out, 1.
 static func mat(color, o: Dictionary = {}) -> ShaderMaterial:
 	var c: Color = color if color is Color else Color.from_string(str(color), Color.GRAY)
-	var key := ("u" if o.get("unshaded", false) else "s") + ("a" if c.a < 1.0 else "o") + ("s" if o.get("snap", true) else "n")
+	var key := ("u" if o.get("unshaded", false) else "s") + ("a" if c.a < 1.0 or o.get("clear", false) else "o") + ("s" if o.get("snap", true) else "n")
 	if o.has("night") and float(o["night"]) < 1.0 and not _night_break:
 		key += "d"
 	if o.get("image") is Texture2D:
-		key += "t"
+		if o.get("mask", false):
+			key += "m"
+		key += "lt" if o.get("night_light") is Texture2D else "t"
 	var m := ShaderMaterial.new()
 	m.shader = _shader(key)
 	if key.contains("d"):
@@ -139,6 +167,12 @@ static func mat(color, o: Dictionary = {}) -> ShaderMaterial:
 		m.set_shader_parameter("image", o["image"])
 		m.set_shader_parameter("use_vertex", 1.0 if o.get("vertex", false) else 0.0)
 		m.set_shader_parameter("take_tint", 1.0 if o.get("tint", false) else 0.0)
+		if key.contains("m"):     # (no letter before it is an "m": u/s, a/o, s/n, d)
+			var r = o.get("roof", c)
+			m.set_shader_parameter("roof", r if r is Color else Color.from_string(str(r), c))
+			m.set_shader_parameter("bare", Color.WHITE)
+		if key.ends_with("lt"):
+			m.set_shader_parameter("night_light", o["night_light"])
 	m.set_shader_parameter("albedo", c)
 	m.set_shader_parameter("rough", float(o.get("rough", 1.0)))
 	m.set_shader_parameter("metal", float(o.get("metal", 0.0)))
@@ -176,6 +210,17 @@ static func fading_smoke(bits: CPUParticles3D, colour: Color) -> StandardMateria
 
 static func tint(m: ShaderMaterial, color: Color) -> void:
 	m.set_shader_parameter("albedo", color)
+
+
+## A burnt wreck (item 833): every colour a material draws goes most of the way to soot: its own,
+## and a painted car's roof and bare trim too (a police car's white must not stay white).
+static func burn(m: ShaderMaterial, k: float = 0.85) -> void:
+	var soot := Color(0.05, 0.05, 0.05)
+	for p in ["albedo", "roof", "bare"]:
+		var c = m.get_shader_parameter(p)
+		if c is Color:
+			m.set_shader_parameter(p, (c as Color).lerp(soot, k))
+	m.set_shader_parameter("rough", 1.0)
 
 
 static func color_of(m: ShaderMaterial) -> Color:
@@ -226,7 +271,31 @@ static func convert(root: Node, colors: Dictionary = {}, share: bool = false) ->
 			if not by_role.has(role):
 				by_role[role] = shared_for(src, true, colors) if share else _converted(src, colors)
 			mi.set_surface_override_material(i, by_role[role])
+		if mi.mesh.get_surface_count() > 0 and _all_clear(mi):     # (item 816: a pane of glass casts no shadow; it is a mesh of its own, so the walls still do)
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return by_role
+
+
+## Item 816: does every surface of `mi` wear a see-through material (a model's glass)?
+static func _all_clear(mi: MeshInstance3D) -> bool:
+	for i in mi.mesh.get_surface_count():
+		if not is_clear(mi.get_active_material(i)):
+			return false
+	return true
+
+
+## Is `m` one of the game's see-through materials (drawn after the solid ones, in the transparent pass)?
+static func is_clear(m: Material) -> bool:
+	return m is ShaderMaterial and m.shader != null and m.shader.code.contains("ALPHA =")
+
+
+## Is a model's own material `src` see-through (glTF alpha blend: Godot imports it as alpha, or
+## alpha with a depth pre-pass)? Item 816: the shop's glass_clear, factor 1, its alpha in its image.
+static func _source_clear(src: Material) -> bool:
+	if _clear_break or not (src is BaseMaterial3D):
+		return false
+	var t: int = (src as BaseMaterial3D).transparency
+	return t == BaseMaterial3D.TRANSPARENCY_ALPHA or t == BaseMaterial3D.TRANSPARENCY_ALPHA_DEPTH_PRE_PASS
 
 
 ## The material convert() makes for a model's own material `src`.
@@ -241,7 +310,14 @@ static func _converted(src: Material, colors: Dictionary) -> Material:
 			c = src.albedo_color
 		if src.albedo_texture != null and not _painted_break:     # (item 809: a painted model keeps its image)
 			o = {"image": painted_image(src.albedo_texture), "vertex": src.vertex_color_use_as_albedo, "tint": role in TINTED_ROLES}
+			if role == MASKED_ROLE and not _mask_break:     # (item 833: a painted car's body, roof and bare trim in one surface)
+				o["mask"] = true
+				o["roof"] = colors.get("roof", c)
+			if src.emission_enabled and src.emission_texture != null and not _nolight_break:     # (item 819: the light on a sign at night)
+				o["night_light"] = painted_image(src.emission_texture)
 	o["rough"] = rough
+	if _source_clear(src):
+		o["clear"] = true
 	return mat(c if c != null else Color.GRAY, o)
 
 
@@ -338,13 +414,24 @@ static func _shader(key: String) -> Shader:
 		if key[0] == "u":
 			code = code.replace("//@mode", "render_mode unshaded;")
 		if key[1] == "a":
-			code = code.replace("//@alpha", "ALPHA = albedo.a;")
+			# item 816: a painted see-through surface keeps its image's alpha (times the colour's)
+			code = code.replace("//@alpha", "ALPHA = albedo.a * texture(image, UV).a;" if key.ends_with("t") else "ALPHA = albedo.a;")
 		if key.length() > 3 and key[3] == "d":
 			code = code.replace("uniform float rough", "global uniform float oc_night;\nuniform float night_keep = 1.0;\nuniform float rough")
 			code = code.replace("//@night", "ALBEDO *= mix(1.0, night_keep, clamp(oc_night, 0.0, 1.0));")
 		if key.ends_with("t"):         # (item 809: a painted model's image, its corner shade and a wall tint each copy may have)
 			code = code.replace("uniform float rough", PAINTED_UNIFORMS + "uniform float rough")
-			code = code.replace("ALBEDO = albedo.rgb;", PAINTED_ALBEDO)
+			if key.contains("m"):     # (item 833)
+				code = code.replace("uniform float rough", PAINT_MASK_UNIFORMS + "uniform float rough")
+				code = code.replace("ALBEDO = albedo.rgb;", PAINT_MASK_ALBEDO)
+			else:
+				code = code.replace("ALBEDO = albedo.rgb;", PAINTED_ALBEDO)
+		if key.ends_with("lt"):        # (item 819: a painted model's light at night)
+			var add := NIGHT_LIGHT_UNIFORMS
+			if not code.contains("global uniform float oc_night"):
+				add = "global uniform float oc_night;\n" + add
+			code = code.replace("uniform float rough", add + "uniform float rough")
+			code = code.replace("EMISSION = glow * glow_power;", "EMISSION = glow * glow_power;" + NIGHT_LIGHT)
 		var s := Shader.new()
 		s.code = with_snap(code) if key[2] == "s" else code
 		_shaders[key] = s

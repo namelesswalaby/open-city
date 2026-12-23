@@ -1,0 +1,35 @@
+{
+  "bytes": 964256,
+  "triangles_drawn": 1784,
+  "surfaces_drawn": 2,
+  "triangles_solid": 2040,
+  "vertices_drawn": 3568,
+  "images": [
+    {
+      "size": [
+        1024,
+        4096
+      ],
+      "png_bytes": 697523,
+      "video_memory_rgba8_kb": 21845,
+      "video_memory_bc1_kb": 2731
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "kit_lecture_hall_painted",
+  "file": "mods/base/models/kit_lecture_hall_painted.glb",
+  "blender": "5.3.0",
+  "notes": "The repeatable lecture hall, painted: three floors of red brick under a hipped slate roof, four porches with a stone centre over them and blank tablets, the lobby, the west corridor and the raked lecture hall. One role, `painted`, in its own colours: not for a block to tint. The rooms are a part of their own, `inside`. Same solid shape as kit_lecture_hall."
+}

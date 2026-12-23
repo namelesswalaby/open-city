@@ -12,6 +12,7 @@ extends Node
 ##     godot --headless --path . tools/oxgate_trip.tscn -- --solo --map=base:region
 ## Ends OXGATE_TRIP: PASS or FAIL. To see it fail: --oxgate-trip-break=wall (Gully's south mouth walled: T2),
 ## tow (the car taken away while they are inside: T4), tray (the meal's record lost on the drive: T6).
+## --oxgate-trip-main: only out of Motors, then the whole of Main Street to Water Street and back (2026-12-22).
 ## --oxgate-trip-show, without --headless: fullscreen, through the player's own camera, to watch.
 ## No traffic, walkers or police, so it is the same every run; it does not say how the trip goes among them, and it
 ## looks at no red light.
@@ -24,7 +25,7 @@ const HURT_MOST := 1.0
 const AHEAD := 4.5              # metres along the line that the wheel is turned towards
 # The world's metres, x east and z south, and the speed on the way to each, m/s. Right-hand traffic: south on x -6453.5.
 const OUT := [[-6462, 7789.2, 4], [-6456.5, 7792, 4], [-6453.5, 7799, 5]]
-const BY_MAIN := [[-6453.5, 7815, 9], [-6453.5, 7925, 12], [-6454.4, 7940, 5], [-6454.4, 7950, 4], [-6452.9, 7954.4, 3.5], [-6449.2, 7956.2, 3.5],
+const BY_MAIN := [[-6453.5, 7815, 9], [-6452.4, 7840, 9], [-6452.4, 7925, 12], [-6452.4, 7942, 5], [-6454.4, 7950, 4], [-6452.9, 7954.4, 3.5], [-6449.2, 7956.2, 3.5],
 	[-6445.5, 7954.4, 3.5], [-6444.3, 7950, 4], [-6445.6, 7942, 4], [-6446.5, 7932, 6], [-6446.5, 7862, 11], [-6446.5, 7845, 5],
 	[-6444.5, 7838, 4], [-6438, 7835, 4], [-6412, 7835, 5], [-6405.5, 7832.5, 4], [-6402.8, 7826, 4], [-6402.8, 7805, 4],
 	[-6401.2, 7800.6, 3], [-6397.6, 7798.65, 2.5]]
@@ -33,6 +34,9 @@ const BY_STATION := [[-6402.8, 7795, 4], [-6402.8, 7772, 5], [-6405, 7767, 4], [
 	[-6443.5, 7762.5, 4], [-6446.5, 7756, 4], [-6446.5, 7740, 9], [-6446.5, 7675, 10], [-6445.6, 7660, 5], [-6445.6, 7650, 4], [-6447.1, 7645.6, 3.5],
 	[-6450.8, 7643.8, 3.5], [-6454.5, 7645.6, 3.5], [-6455.7, 7650, 4], [-6454.4, 7658, 4], [-6453.5, 7668, 6], [-6453.5, 7765, 11], [-6454.5, 7777, 5],
 	[-6459, 7784, 4], [-6466, 7789, 4], [-6468.8, 7795, 4], [-6469, 7801, 3]]
+# --oxgate-trip-main: from the highway's corner west down the whole of Main Street to Water Street, round there, and back.
+const MAIN := [[-6453.5, 7815, 9], [-6452, 7840, 9], [-6452, 7932, 9], [-6452, 7942.5, 3.5], [-6453.4, 7946.4, 3], [-6457.5, 7948, 3.5], [-6464, 7948, 5], [-6500, 7948, 10], [-8020, 7948, 14], [-8036, 7947.6, 5],
+	[-8046, 7945.2, 3.5], [-8052, 7946, 3.5], [-8055, 7950, 3.5], [-8052, 7954.4, 3.5], [-8046, 7955.4, 3.5], [-8036, 7952.6, 4], [-8020, 7952, 8], [-6500, 7952, 14], [-6480, 7952, 4]]
 const OUT_AGAIN := [[-6469, 7804, 4], [-6466.8, 7810, 4], [-6460.5, 7814, 4], [-6455.8, 7818, 4], [-6453.5, 7826, 5]]      # (north of the bench at z 7824.5)
 # On foot, in Gully's square's own metres from its middle.
 const TO_DOOR := [[-2.6, -2.6], [-21.5, -2.6], [-24.5, -0.6], [-31.5, -0.6], [-31.5, -12.0], [-26.5, -12.0]]
@@ -336,9 +340,15 @@ func _trip() -> void:
 		wall.name = "TheWall"
 		main.add_child(wall)
 		var w := Vector3(-6430, 0, 7835)
+		if "--oxgate-trip-main" in OS.get_cmdline_user_args():
+			w = Vector3(-6560, 0, 7950)      # (across Main, a block in from the highway)
 		w.y = main.city.stand_on(w)
 		wall.global_position = w
 
+	if "--oxgate-trip-main" in OS.get_cmdline_user_args():
+		var went := await _drive(OUT + MAIN)
+		_say(went == "", "the whole of Main Street, from the highway to Water Street and back: %s" % ("driven" if went == "" else went))
+		return
 	var why := await _drive(OUT + BY_MAIN)
 	if not _say(why == "", "T2 Motors to Gully's by Main Street: %s" % ("driven" if why == "" else why)):
 		return

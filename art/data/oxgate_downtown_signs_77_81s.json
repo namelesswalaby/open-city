@@ -1,0 +1,44 @@
+{
+  "bytes": 119912,
+  "triangles_drawn": 116,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 232,
+  "images": [
+    {
+      "size": [
+        256,
+        128
+      ],
+      "png_bytes": 7903,
+      "video_memory_rgba8_kb": 171,
+      "video_memory_bc1_kb": 21
+    },
+    {
+      "size": [
+        1024,
+        512
+      ],
+      "png_bytes": 100216,
+      "video_memory_rgba8_kb": 2731,
+      "video_memory_bc1_kb": 341
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_downtown_signs_77_81s",
+  "file": "mods/base/models/oxgate_downtown_signs_77_81s.glb",
+  "blender": "5.3.1",
+  "notes": "Oxgate, Walnut Street, Third to Fourth, 81s: the names over its shops, west to east: Smoke Detectors, Choir Robes & Gowns, Chili Parlor. Painted: art/lib/oc_painter_signs.py."
+}

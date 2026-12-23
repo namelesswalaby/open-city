@@ -130,6 +130,9 @@ func _cars() -> Array:
 ## A fresh car at the runway's east end, nose to the west (or where asked), the player at the wheel.
 func _board(name: String, where: Vector3 = Vector3(RUNWAY_EAST - 40.0, 0.0, RUNWAY_Z), yaw: float = -PI * 0.5) -> bool:
 	await _put_away()
+	if main.combat.is_dead(me.peer_id):      # (the run says so, rather than driving a car nobody is in)
+		print("CARTABLE %s: the player is dead before the run" % name)
+		return false
 	me.position = main.ground(Vector3(where.x + 15.0, 1.0, where.z + 20.0))
 	await _wait(0.5)
 	var at: Vector3 = main.ground(Vector3(where.x, 0.8, where.z))
@@ -154,6 +157,15 @@ func _board(name: String, where: Vector3 = Vector3(RUNWAY_EAST - 40.0, 0.0, RUNW
 
 
 func _put_away() -> void:
+	# Brought to a stop before the player gets out: a run ends at speed (the lap's flying finish), and
+	# a player stepping out of a rolling car is run over by it (item 825: the bus ran its driver over
+	# at 12.9 m/s after its lap, the player came back at the spawn, and the county cruiser, the next
+	# car, was freed under the script)
+	var stopping := 0.0
+	while is_instance_valid(car) and car.driver_id != 0 and car.linear_velocity.length() > 0.5 and stopping < 10.0:
+		me.auto_drive = Vector3(0.0, 0.0, 1.0)
+		await get_tree().physics_frame
+		stopping += _dt
 	me.auto_drive = null
 	if is_instance_valid(car):
 		if car.driver_id != 0:
@@ -172,10 +184,14 @@ func _healthy() -> bool:
 
 
 func _speed() -> float:
+	if not is_instance_valid(car):      # (freed during the frame just waited: the run's loop ends on _healthy())
+		return 0.0
 	return car.linear_velocity.dot(-car.global_basis.z) if false else Vector2(car.linear_velocity.x, car.linear_velocity.z).length()
 
 
 func _heading() -> float:
+	if not is_instance_valid(car):
+		return 0.0
 	return atan2(car.global_basis.z.x, car.global_basis.z.z)
 
 
@@ -454,7 +470,8 @@ func _table() -> void:
 
 
 const SPI_PAIR := ["borg_220", "spi_car"]
-const SPI_LOOKS := ["id", "_about", "name", "color", "engine_outside", "lights", "map_mark", "no_ambient", "siren", "siren_second", "siren_reach", "siren_gain_db"]
+const TRIM_PAIR := ["ridgeback", "ridgeback_trail"]
+const SPI_LOOKS := ["id", "_about", "name", "color", "engine_outside", "lights", "map_mark", "no_ambient", "siren", "siren_second", "siren_reach", "siren_gain_db", "road_fx", "sound_pitch", "sounds"]
 
 
 ## True when the SPI car's definition equals the Borg's in everything but looks, sirens and lamps.
@@ -494,6 +511,8 @@ func _same_pairs() -> Array:
 				if not _spi_is_borg():
 					out.append("%s and %s (SPI's driving data differs from the Borg's)" % [a["car"], b["car"]])
 				continue
+			if TRIM_PAIR.has(a["car"]) and TRIM_PAIR.has(b["car"]):
+				continue  # the Trail is declared a trim of the Ridgeback: same drive, other paint, mass and wheels
 			if alike:
 				out.append("%s and %s" % [a["car"], b["car"]])
 	return out

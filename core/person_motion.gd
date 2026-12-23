@@ -15,6 +15,15 @@ var listener: Node3D
 var speaking := false
 var reply_at := -10000
 var phone: MeshInstance3D
+# Looking at the player (item 633): a passer-by within "range" metres, with the player in front of them,
+# turns the head, then the shoulders, toward the player and holds it. Nerve sets how long (data: "regard").
+static var regard_off := false          # tests only (--regard-break=off)
+var regard: Dictionary
+var regard_near_sq := 0.0
+var regard_amount := 0.0                # 0 to 1: how far round they have turned toward the player
+var regard_held := 0.0                  # seconds the player has been in view
+var regard_face := 0.0                  # radians to the player from the way they face
+var regard_in := false
 static var case_mesh: BoxMesh
 static var screen_mesh: BoxMesh
 
@@ -30,6 +39,8 @@ func _init(parts: Dictionary, config: Dictionary, variant: int) -> void:
 	style = float((variant >> 14) % 997) / 997.0
 	near_sq = pow(float(config.get("near", 30.0)), 2.0)
 	pace = 0.84 + 0.34 * float((variant >> 7) % 1031) / 1031.0
+	regard = config.get("regard", {})
+	regard_near_sq = pow(float(regard.get("range", 0.0)), 2.0)
 	check_every = float(config.get("check_phone", 0.0)) * (0.87 + 0.41 * style)
 
 
@@ -75,8 +86,56 @@ func draw(f: Node3D, delta: float, flinching: bool) -> void:
 	var main := f.get_tree().current_scene
 	var clock: Node = main.get("trains") if main != null else null
 	var now := float(clock.now()) if clock != null and clock.clock_known() else Time.get_ticks_msec() * 0.001
+	# The camera only says whether this figure is drawn closely; the look goes to the player's body
+	# (item 633 run 2: aiming at the camera turned them the wrong way when it was beside the player).
+	# Only people look: a player's own figure (or another player's) never does.
+	var target := regard_target(f.get_tree()) if f.get_parent() != null and f.get_parent().is_in_group("npcs") else null
+	if target != null and target != f.get_parent():
+		var at := target.global_position
+		regard_see(f, at, at.distance_squared_to(f.global_position))
+	else:
+		regard_in = false
 	var weight := 1.0 - smoothstep(0.64 * near_sq, near_sq, distance)
 	sample(f, delta, now, weight)
+
+
+## The player on this machine, looked up once a frame for every person drawn (a crowd costs one lookup).
+static var _target_frame := -1
+static var _target: Node3D
+static func regard_target(tree: SceneTree) -> Node3D:
+	var frame := Engine.get_process_frames()
+	if frame != _target_frame:
+		_target_frame = frame
+		var main: Node = tree.current_scene if tree != null else null
+		_target = main.local_player() if main != null and main.has_method("local_player") else null
+	return _target if is_instance_valid(_target) else null
+
+
+## Is the player (at `at`, `distance_sq` away) near enough and in front of them?
+func regard_see(f: Node3D, at: Vector3, distance_sq: float) -> void:
+	regard_in = false
+	if regard_near_sq > 0.0 and not regard_off and distance_sq < regard_near_sq:
+		var to := f.to_local(at)
+		var flat := to.x * to.x + to.z * to.z
+		if flat > 0.25 and to.z > sqrt(flat) * float(regard.get("front", 0.5)):
+			regard_in = true
+			regard_face = atan2(to.x, to.z)
+
+
+## Seconds a person with this nerve (0 to 1) keeps looking: a nervous one looks away sooner.
+static func regard_hold(regard_cfg: Dictionary, nerve: float, style: float) -> float:
+	var span: Array = regard_cfg.get("hold", [0.9, 3.6])
+	return lerpf(float(span[0]), float(span[1]), clampf(nerve, 0.0, 1.0)) * (0.9 + 0.2 * style)
+
+
+## Moves the turn toward the player on (while they are in view and the hold is not used up) or off.
+func regard_step(delta: float, nerve: float) -> void:
+	if regard_in:
+		regard_held += delta
+	else:
+		regard_held = 0.0
+	var want := 1.0 if regard_in and regard_held < regard_hold(regard, nerve, style) else 0.0
+	regard_amount = move_toward(regard_amount, want, delta / float(regard.get("ease", 0.3)))
 
 
 func sample(f: Node3D, delta: float, now: float, weight: float) -> void:
@@ -100,6 +159,13 @@ func sample(f: Node3D, delta: float, now: float, weight: float) -> void:
 	var side := 1.0 if sin(floorf(t / cycle) * 2.19 + offset) > 0.0 else -1.0
 	var glance := side * (_pulse(beat, 0.38 * pace, look_time, 0.64 * pace) - 0.68 * _pulse(beat - 5.7, 0.28, 0.40, 0.52))
 	var notice := glance * (1.0 - 0.54 * step) * (1.0 - run)
+	var nerve := 0.5
+	var owner_npc := f.get_parent()
+	if owner_npc != null and owner_npc.get("nerve") != null:
+		nerve = float(owner_npc.get("nerve"))
+	regard_step(delta, nerve)
+	var gaze := regard_amount * (1.0 - run) * (0.0 if pose == "phone" else 1.0)
+	notice *= 1.0 - gaze
 	var pitch := 0.012 * breath
 	var yaw := -stride * (0.085 + 0.045 * style)
 	var roll := 0.018 * shift * (1.0 - step) + 0.02 * step * cos(float(f._phase))
@@ -108,6 +174,11 @@ func sample(f: Node3D, delta: float, now: float, weight: float) -> void:
 	var le := base[3]
 	var r := base[4]
 	var re := base[5]
+	if gaze > 0.001:
+		# The head leads; the shoulders follow a beat later (the square of the turn).
+		var turn := clampf(regard_face, -float(regard.get("limit", 1.0)), float(regard.get("limit", 1.0)))
+		head += Vector3(0.0, turn * gaze * float(regard.get("head", 0.7)), 0.0)
+		yaw += turn * gaze * gaze * float(regard.get("shoulders", 0.3))
 	var elapsed := (Time.get_ticks_msec() - reply_at) * 0.001
 	var replying := elapsed < 3.6 and is_instance_valid(listener) and listener.is_inside_tree() and pose != "phone"
 	if replying:

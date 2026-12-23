@@ -1,8 +1,8 @@
 extends Node
 ## Check: the corners of Oxgate's Main Street, for someone on wheels (walaby, 2026-12-22: "the sidewalk curbs ... dont
 ## have any kind of ramp for a bike or wheelchair"). In the real game, at every corner of Main where a side street comes in:
-##   C0 it has a painted crossing over each of its four roads (three where the highway shops begin, two at Water Street, Main and its bridge:
-##      Main meets country roads there);
+##   C0 it has a painted crossing over each of its four roads (three where the highway shops begin, one at Water Street, or two once Main has its
+##      bridge: Main meets country roads there);
 ##   C1 the way from the pavement down to each crossing, over it and up the other side has no step over STEP and nothing
 ##      steeper than 1 in 12 (the land's own slope apart): the floor under it, every 5 cm;
 ##   C2 a loose wheel, 0.3 m in radius, pushed at a walk with 25 N, goes from the middle of one pavement over the road to the
@@ -160,7 +160,7 @@ func run() -> void:
 		var bad: Array = []
 		var worst := [0.0, 0.0]
 		var pairs: Array = []
-		var want: int = {-65: 3, -80: 2}.get(i, 4)      # (a country road there: nobody is led over it)
+		var want: int = {-65: 3, -80: 2 if main.city.ways.is_deck(Vector2i(-80, 80), Vector2i(-81, 80)) else 1}.get(i, 4)      # (a country road there: nobody is led over it, but a bridge with walks)
 		for n in (rec["arms"] as Array).size():
 			var a: Dictionary = rec["arms"][n]
 			if want < 4 and not painted.has(n):

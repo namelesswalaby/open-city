@@ -52,6 +52,7 @@ var knew_trim_over := 64         # _knew is looked through for old reactions onc
 const SAME_DEED_AFTER := 10.0   # the same deed by the same player within this long is one deed
 const AWAY := 160.0              # no player this near a block: nobody is watching it
 var break_card := OS.get_cmdline_user_args().has("--card-break=doing")      # made fault (item 608): the card says only Walking or Standing, as before
+var mind_off := OS.get_cmdline_user_args().has("--card-break=mind")      # made fault (item 657): the card says nothing of how they feel or who they are
 const DEFAULT_WORDS := {
 	"deeds": {}, "parts": {}, "grudge": {"hurt": 1.0, "run_down": 1.0, "lost": 3.0, "put_out": 1.0},
 	"you": "you", "other": "another player", "something": "something", "dead": "Dead.",
@@ -648,8 +649,9 @@ func _on_the_way(body: Node, heading: String) -> String:
 	return ""
 
 
-## What `peer` is told about somebody: their name, what they do, and what that player was
-## there to see, newest first. Nothing of their character.
+## What `peer` is told about somebody: their name, what they do, how they feel and who they are
+## (item 657: "mood", "traits", "company", words of deeds.json's "mind", "" for none), and what
+## that player was there to see, newest first.
 func card_for(body: Node, peer: int) -> Dictionary:
 	var who := _who_is(body)
 	_census()
@@ -665,12 +667,87 @@ func card_for(body: Node, peer: int) -> Dictionary:
 		card["full_health"] = ceili(float(body.full_health))
 	var b: Variant = body.get("body")
 	card["medical"] = BodyHealth.history_lines(b.get("history") if b is Dictionary else cast.get(who, {}).get("history"))
+	var alive := not bool(body.dead) and not mind_off
+	card["mood"] = _mood_words(body) if alive else ""
+	card["traits"] = _trait_words(body) if alive else ""
+	card["company"] = _company_words(body, who) if alive else ""
 	if cast.has(who):
 		var deeds: Array = cast[who]["deeds"]
 		for i in range(deeds.size() - 1, -1, -1):
 			if deeds[i]["seen"].has(peer) and card["lines"].size() < int(words["card_lines"]):
 				card["lines"].append(line_for(deeds[i], peer))
 	return card
+
+
+## How they are, and the thought weighing most: "On edge · heard gunfire". "" for a robot.
+func _mood_words(body: Node) -> String:
+	var mind: Dictionary = words.get("mind", {}) if words.get("mind") is Dictionary else {}
+	if body.get("mood") == null or (body.get("robot") is Dictionary and not (body.robot as Dictionary).is_empty()):
+		return ""
+	var says: Dictionary = mind.get("thoughts", {}) if mind.get("thoughts") is Dictionary else {}
+	var worst: Array = []          # the bad thought weighing most, else the best good one with words
+	var after := false
+	var t := Mood.now()
+	for th in body.get("_thoughts") if body.get("_thoughts") is Array else []:
+		if float(th[2]) <= t:
+			continue
+		if str(th[0]) == "after":
+			after = true
+		elif says.has(str(th[0])) and (worst.is_empty() or (float(th[1]) < 0.0 and float(th[1]) < float(worst[1])) or (float(worst[1]) >= 0.0 and float(th[1]) > float(worst[1]))):
+			worst = th
+	var bands: Array = mind.get("bands", []) if mind.get("bands") is Array else []
+	var ratio := float(body.mood) / maxf(1.0, Mood.line(body))
+	var feel := ""
+	var best_band := true
+	for i in bands.size():
+		if bands[i] is Dictionary and ratio >= float(bands[i].get("from", -INF)):
+			feel = str(bands[i].get("says", ""))
+			best_band = i == 0
+			break
+	var row: Dictionary = says.get(str(worst[0]), {}) if not worst.is_empty() and says.get(str(worst[0])) is Dictionary else {}
+	if not worst.is_empty() and float(worst[1]) < 0.0 and str(row.get("feel", "")) != "" and not best_band:
+		feel = str(row["feel"])
+	if str(body.get("breaking")) != "":
+		feel = str(mind.get("breaking", feel))
+	elif after:
+		feel = str(mind.get("after", feel))
+	return _joined([feel, str(row.get("says", ""))])
+
+
+## Their traits in words: "Hothead · Loyal".
+func _trait_words(body: Node) -> String:
+	if not body.has_method("traits"):
+		return ""
+	var named: Dictionary = words.get("mind", {}).get("traits", {}) if words.get("mind") is Dictionary else {}
+	var out: Array = []
+	for tr in body.traits():
+		out.append(str(named.get(str(tr), str(tr).replace("_", " ").capitalize())))
+	return _joined(out)
+
+
+## Who they are with, if anyone: kneeling by somebody, else out with the one beside them.
+func _company_words(body: Node, who: int) -> String:
+	var mind: Dictionary = words.get("mind", {}) if words.get("mind") is Dictionary else {}
+	var helping: Variant = body.get("_helping")
+	if helping is Node3D and is_instance_valid(helping):
+		var help: Dictionary = mind.get("helping", {})
+		var officer := func(n: Node) -> bool: return n.has_meta("police_unit") or str(n.get("def_id")).contains("officer")
+		if bool(helping.get("dead")):
+			return str(help.get("body", ""))
+		if officer.call(body) and officer.call(helping):
+			return str(help.get("partner", help.get("other", "")))
+		return str(help.get(People.knows(who, int(helping.get("person"))), help.get("other", "")))
+	if str(body.get("party")) != "" and body.has_method("_party_near"):
+		var mate: Node = body._party_near()
+		if mate != null:
+			var with: Dictionary = mind.get("company", {})
+			return str(with.get(People.knows(who, int(mate.get("person"))), with.get("other", "")))
+	return ""
+
+
+## Words joined by " · ", the empty ones left out (no dangling dot).
+static func _joined(parts: Array) -> String:
+	return " · ".join(parts.filter(func(p): return str(p) != ""))
 
 
 ## A deed in words, as `peer` reads it.

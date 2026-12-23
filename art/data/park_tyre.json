@@ -1,0 +1,41 @@
+{
+  "model": "park_tyre",
+  "file": "mods/base/models/park_tyre.glb",
+  "bytes": 22592,
+  "blender": "5.3.0",
+  "built": "2026-12-22",
+  "build_seconds": 0.08,
+  "triangles": 348,
+  "size_m": [
+    1.089,
+    1.078,
+    0.34
+  ],
+  "roles": [
+    "chalk",
+    "mud",
+    "rubber",
+    "tread"
+  ],
+  "notes": "Heavy 1.08 m hollow rubber loader and bumper-ride tyre (0.34 m thick, single loose piece grounded flat at Z = 0). Watertight twelve-sided hollow tyre with inner rim opening, angled outer tread lugs with two scuffed lugs on one flank, dried mud patch, and a yellow chalk salvage mark on the upper sidewall.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "park_tyre",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 348,
+      "roles": [
+        "rubber",
+        "tread",
+        "mud",
+        "chalk"
+      ]
+    }
+  ]
+}

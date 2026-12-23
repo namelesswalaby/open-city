@@ -148,6 +148,8 @@ var hold_dist := 3.0
 
 var pivot: Node3D
 var arm: SpringArm3D
+const CAM_R := 0.22               # the camera arm's ball (item 715)
+var shoulder_unchecked := false   # test only: today's arm, which does not look for walls
 var cam: Camera3D
 var mask_test := false        # a check's own covered face (tools/alive.gd): the look's pieces otherwise (item 298)
 var idle_cam: Node = null      # core/idle_cam.gd: the view wanders when left alone (item 298)
@@ -371,6 +373,9 @@ func make_view() -> void:
 	arm = SpringArm3D.new()
 	arm.spring_length = 3.5
 	arm.position.x = 0.5
+	var ball := SphereShape3D.new()       # item 715: a ray started inside a wall and the camera saw through it
+	ball.radius = CAM_R
+	arm.shape = ball
 	arm.add_excluded_object(get_rid())
 	pivot.add_child(arm)
 	cam = Camera3D.new()
@@ -1530,7 +1535,7 @@ func _sight_step(delta: float) -> void:
 	if vehicle == null and not first_person and arm != null:
 		var at: Array = sd["shoulder"] if sd.get("shoulder") is Array and sd["shoulder"].size() >= 2 else [0.5, 3.5]
 		arm.spring_length = lerpf(3.5, float(at[1]), s)
-		arm.position.x = lerpf(0.5, float(at[0]), s)
+		_set_shoulder(lerpf(0.5, float(at[0]), s))
 	var cross = _main.get("crosshair") if _main else null
 	if cross is Control:
 		var size: float = lerpf(1.0, float(sd.get("cross", 1.0)), s)
@@ -1890,6 +1895,26 @@ func _pad_step(delta: float) -> void:
 	pivot.rotation.x = pitch
 
 
+## The camera arm's side offset, cut short so the arm never starts inside a wall: a ray from the
+## pivot out to the shoulder stops it where the camera's own ball first touches a wall, so a wall at
+## any angle stays CAM_R clear (run 2: a ray pulled back CAM_R left a 45-degree wall only 0.16 m off).
+func _set_shoulder(want: float) -> void:
+	arm.position.x = want
+	if want <= 0.0 or pivot == null or not is_inside_tree() or shoulder_unchecked:
+		return
+	var q := PhysicsShapeQueryParameters3D.new()
+	var ball := SphereShape3D.new()
+	ball.radius = CAM_R
+	q.shape = ball
+	q.transform = Transform3D(Basis.IDENTITY, pivot.global_position)
+	q.motion = pivot.global_basis.x * want
+	q.collision_mask = 1
+	q.exclude = [get_rid()]
+	var safe := get_world_3d().direct_space_state.cast_motion(q)
+	if safe[0] < 1.0:
+		arm.position.x = want * safe[0]
+
+
 func _update_camera() -> void:
 	if arm == null:
 		return
@@ -1905,7 +1930,7 @@ func _update_camera() -> void:
 		arm.position.x = 0.0
 	else:
 		arm.spring_length = 0.0 if first_person else 3.5
-		arm.position.x = 0.0 if first_person else 0.5
+		_set_shoulder(0.0 if first_person else 0.5)
 	body_mesh.visible = not in_car and not first_person
 
 
@@ -3427,6 +3452,8 @@ func teleport(to: Vector3) -> void:
 	_held_for_ground = 0
 	_restand = 0
 	var scene_now := get_tree().current_scene
+	if scene_now.get("play_info") != null:
+		scene_now.play_info.note_teleport()     # item 661: the F3 line forgets the old place
 	scene_now.city.note_teleport(self)     # item 436: the jump is not a speed (the disc stays round the new place)
 	if scene_now.get("watchdog") != null:
 		scene_now.watchdog.doing = "the player put at %s by the host" % str(to.snapped(Vector3.ONE))

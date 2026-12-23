@@ -1,0 +1,15 @@
+{
+  "models": {
+    "oxgate_impound_board_painted_far": {
+      "lit": {
+        "image": [2048, 256],
+        "share": 0.6,
+        "lamp": "#ffd08a",
+        "power": 1.4,
+        "windows": [
+          [1457, 17, 1495, 43]
+        ]
+      }
+    }
+  }
+}

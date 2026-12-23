@@ -1,0 +1,44 @@
+{
+  "bytes": 178324,
+  "triangles_drawn": 408,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 820,
+  "images": [
+    {
+      "size": [
+        256,
+        192
+      ],
+      "png_bytes": 28042,
+      "video_memory_rgba8_kb": 256,
+      "video_memory_bc1_kb": 32
+    },
+    {
+      "size": [
+        1024,
+        768
+      ],
+      "png_bytes": 113206,
+      "video_memory_rgba8_kb": 4096,
+      "video_memory_bc1_kb": 512
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_downtown_signs_77_77s",
+  "file": "mods/base/models/oxgate_downtown_signs_77_77s.glb",
+  "blender": "5.3.0",
+  "notes": "Oxgate, Elm Street, Third to Fourth, 77s: the names over its shops, west to east: Notary Public, Zoning Advice, Seals, Stamps & Ribbon, Recount Coffee, Campaign Buttons, The Quorum. Painted: art/lib/oc_painter_signs.py."
+}

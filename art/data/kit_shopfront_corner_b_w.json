@@ -1,0 +1,81 @@
+{
+  "model": "kit_shopfront_corner_b_w",
+  "file": "mods/base/models/kit_shopfront_corner_b_w.glb",
+  "bytes": 209676,
+  "blender": "5.3.0",
+  "built": "2026-12-22",
+  "build_seconds": 0.09,
+  "triangles": 3680,
+  "size_m": [
+    15.53,
+    31.49,
+    16.9
+  ],
+  "roles": [
+    "brass",
+    "brick_party",
+    "concrete",
+    "copper",
+    "door",
+    "glass",
+    "granite",
+    "marble",
+    "masonry_buff",
+    "oak",
+    "plaster",
+    "roof",
+    "sign_panel",
+    "stone",
+    "stone_dark",
+    "stone_light",
+    "trim"
+  ],
+  "notes": "Three-storey cut-limestone and buff-masonry west-corner building (15.00 x 30.00 m, flat blank East party wall strictly at +X = +7.50 m with zero coplanar overlap, Main Street +Z, side street -X, parapet 14.55 m, octagonal Southwest corner tower and copper pyramid lantern 16.45 m). Open chamfered Southwest corner entrance (>= 2.80 m clear between swung-open doors), asymmetric South and West windows with projecting side-street pavilion bay, walkable marble hall with east oak counter, and open rear alley door. Roles: trim, door, sign_panel.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_shopfront_corner_b_w",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2952,
+      "roles": [
+        "granite",
+        "marble",
+        "brick_party",
+        "plaster",
+        "stone",
+        "glass",
+        "stone_light",
+        "trim",
+        "door",
+        "oak",
+        "brass",
+        "masonry_buff",
+        "copper",
+        "roof",
+        "sign_panel",
+        "stone_dark",
+        "concrete"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 728,
+      "roles": [
+        "stone"
+      ]
+    }
+  ]
+}

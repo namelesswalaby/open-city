@@ -1,0 +1,352 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_bay_row_single_12_painted.glb" id="kit_bay_row_single_12_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_shed_painted.glb" id="kit_shed_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_impound_board_painted.glb" id="oxgate_impound_board_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_police_boards_painted.glb" id="oxgate_police_boards_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_police_station_painted.glb" id="oxgate_police_station_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/pharma_fence.glb" id="pharma_fence"]
+[ext_resource type="PackedScene" path="res://mods/base/models/police_garage_painted.glb" id="police_garage_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/yard_wall.glb" id="yard_wall"]
+
+[node name="oxgate_county_75_81" type="Node3D"]
+script = ExtResource("block")
+title = "Court Street, Oxgate, Fifth to Mill"
+ground_color = Color(0.36, 0.42, 0.27, 1)
+more = {"scatter": [{"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [9.5, 9.9], "kind": "tree", "count": 1, "area": [-21.1, -35.5, -20.9, -35.3], "gap": 0.5, "seed": 980, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [7.5, 7.9], "kind": "tree", "count": 1, "area": [-13.7, -31.7, -13.5, -31.5], "gap": 0.5, "seed": 981, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [10.5, 10.9], "kind": "tree", "count": 1, "area": [-6.5, -36.1, -6.3, -35.9], "gap": 0.5, "seed": 982, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [6.0, 6.4], "kind": "tree", "count": 1, "area": [-30.3, -42.4, -30.1, -42.2], "gap": 0.5, "seed": 983, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [7.0, 7.4], "kind": "tree", "count": 1, "area": [-12.1, -42.4, -11.9, -42.2], "gap": 0.5, "seed": 984, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [5.5, 5.9], "kind": "tree", "count": 1, "area": [21.9, 42.2, 22.1, 42.4], "gap": 0.5, "seed": 985, "clear": [], "anywhere": true}], "street_things": [["base:hydrant", 37.2, -42.4, 0]], "street_mix": false}
+metadata/_about = "A square of Oxgate's downtown (docs/towns/oxgate.md). Written by tools/make_oxgate_county.py: do not edit by hand."
+metadata/holds = [0, 0, 0, 1]
+metadata/alley = []
+metadata/drives = [[[33.0, -47.0], [33.0, -36.4], [3.0, -36.4], [3.0, -47.0]], [[-47.0, -11.0], [20.0, -11.0]], [[-29.55, -11.0], [-29.55, -27.2]], [[25.75, 2.0], [25.75, -19.0]], [[32.25, 2.0], [32.25, -19.0]], [[-14.6, 47.0], [-14.6, 22.0]], [[-14.6, 25.0], [16.0, 25.0]]]
+metadata/drives = [[[33.0, -47.0], [33.0, -36.4], [3.0, -36.4], [3.0, -47.0]], [[-47.0, -11.0], [20.0, -11.0]], [[-29.55, -11.0], [-29.55, -27.2]], [[25.75, 2.0], [25.75, -19.0]], [[32.25, 2.0], [32.25, -19.0]], [[-14.6, 47.0], [-14.6, 22.0]], [[-14.6, 25.0], [16.0, 25.0]]]
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="PathPolice" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32.4, 0, -37.5)
+script = ExtResource("paint")
+size = Vector2(7.2, 3.0)
+color = Color(0.553, 0.553, 0.533, 1)
+
+[node name="Visitors" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.0, 0, -33.2)
+script = ExtResource("paint")
+size = Vector2(38.0, 11.6)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="VisitorsIn" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.0, 0, -41.0)
+script = ExtResource("paint")
+size = Vector2(6.0, 4.0)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="VisitorsOut" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.0, 0, -41.0)
+script = ExtResource("paint")
+size = Vector2(6.0, 4.0)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="Yard" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0, -6.0)
+script = ExtResource("paint")
+size = Vector2(77.0, 42.0)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="GateIn" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -41.0, 0, -11.0)
+script = ExtResource("paint")
+size = Vector2(4.0, 5.2)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="Impound" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0, 26.9)
+script = ExtResource("paint")
+size = Vector2(76.0, 23.0)
+color = Color(0.4, 0.38, 0.35, 1)
+
+[node name="ImpoundIn" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.6, 0, 40.7)
+script = ExtResource("paint")
+size = Vector2(5.6, 4.6)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Police" parent="Buildings" instance=ExtResource("oxgate_police_station_painted")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -32.4, 0, -31.6)
+metadata/pad = "shops"
+metadata/walk_in = true
+metadata/height = 10.6
+metadata/front = 4.8
+metadata/deep = 3
+metadata/wide = 10
+metadata/about = "Oxgate's police: the desk is open all hours"
+
+[node name="Garage" parent="Buildings" instance=ExtResource("police_garage_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.0, 0, -19.8)
+metadata/pad = "shops"
+metadata/height = 4.9
+metadata/walk_in = true
+metadata/front = 6.2
+metadata/about = "The police garage"
+
+[node name="BoardsPolice" parent="Buildings" instance=ExtResource("oxgate_police_boards_painted")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -32.4, 0, -31.6)
+metadata/pad = false
+
+[node name="YardWall1" parent="Buildings" instance=ExtResource("yard_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.4, 0, -27.0)
+metadata/pad = false
+
+[node name="YardWall2" parent="Buildings" instance=ExtResource("yard_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.4, 0, -27.0)
+metadata/pad = false
+
+[node name="YardWall3" parent="Buildings" instance=ExtResource("yard_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.4, 0, -27.0)
+metadata/pad = false
+
+[node name="YardWall4" parent="Buildings" instance=ExtResource("yard_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.4, 0, -27.0)
+metadata/pad = false
+
+[node name="YardWall5" parent="Buildings" instance=ExtResource("yard_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0, -27.0)
+metadata/pad = false
+
+[node name="YardWall6" parent="Buildings" instance=ExtResource("yard_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.6, 0, -27.0)
+metadata/pad = false
+
+[node name="YardWall7" parent="Buildings" instance=ExtResource("yard_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.6, 0, -27.0)
+metadata/pad = false
+
+[node name="YardWall8" parent="Buildings" instance=ExtResource("yard_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.6, 0, -27.0)
+metadata/pad = false
+
+[node name="YardWall9" parent="Buildings" instance=ExtResource("yard_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.6, 0, -27.0)
+metadata/pad = false
+
+[node name="YardWall10" parent="Buildings" instance=ExtResource("yard_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.6, 0, -27.0)
+metadata/pad = false
+
+[node name="YardWall11" parent="Buildings" instance=ExtResource("yard_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.0, 0, -27.0)
+metadata/pad = false
+
+[node name="YardWall12" parent="Buildings" instance=ExtResource("yard_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -38.0, 0, -22.2)
+metadata/pad = false
+
+[node name="YardWall13" parent="Buildings" instance=ExtResource("yard_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -38.0, 0, -16.9)
+metadata/pad = false
+
+[node name="YardWall14" parent="Buildings" instance=ExtResource("yard_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -38.0, 0, -5.0)
+metadata/pad = false
+
+[node name="YardWall15" parent="Buildings" instance=ExtResource("yard_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -38.0, 0, 1.0)
+metadata/pad = false
+
+[node name="YardWall16" parent="Buildings" instance=ExtResource("yard_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -38.0, 0, 7.0)
+metadata/pad = false
+
+[node name="YardWall17" parent="Buildings" instance=ExtResource("yard_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -38.0, 0, 12.0)
+metadata/pad = false
+
+[node name="YardWall18" parent="Buildings" instance=ExtResource("yard_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 38.0, 0, -24.0)
+metadata/pad = false
+
+[node name="YardWall19" parent="Buildings" instance=ExtResource("yard_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 38.0, 0, -18.0)
+metadata/pad = false
+
+[node name="YardWall20" parent="Buildings" instance=ExtResource("yard_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 38.0, 0, -12.0)
+metadata/pad = false
+
+[node name="YardWall21" parent="Buildings" instance=ExtResource("yard_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 38.0, 0, -6.0)
+metadata/pad = false
+
+[node name="YardWall22" parent="Buildings" instance=ExtResource("yard_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 38.0, 0, 0.0)
+metadata/pad = false
+
+[node name="YardWall23" parent="Buildings" instance=ExtResource("yard_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 38.0, 0, 6.0)
+metadata/pad = false
+
+[node name="YardWall24" parent="Buildings" instance=ExtResource("yard_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 38.0, 0, 12.0)
+metadata/pad = false
+
+[node name="Fence1" parent="Buildings" instance=ExtResource("pharma_fence")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32.9, 0, 38.4)
+metadata/pad = false
+
+[node name="Fence2" parent="Buildings" instance=ExtResource("pharma_fence")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.8, 0, 38.4)
+metadata/pad = false
+
+[node name="Fence3" parent="Buildings" instance=ExtResource("pharma_fence")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.4, 0, 38.4)
+metadata/pad = false
+
+[node name="Fence4" parent="Buildings" instance=ExtResource("pharma_fence")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.8, 0, 38.4)
+metadata/pad = false
+
+[node name="Fence5" parent="Buildings" instance=ExtResource("pharma_fence")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.0, 0, 38.4)
+metadata/pad = false
+
+[node name="Fence6" parent="Buildings" instance=ExtResource("pharma_fence")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.2, 0, 38.4)
+metadata/pad = false
+
+[node name="Fence7" parent="Buildings" instance=ExtResource("pharma_fence")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.9, 0, 38.4)
+metadata/pad = false
+
+[node name="Fence8" parent="Buildings" instance=ExtResource("pharma_fence")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32.9, 0, 15.4)
+metadata/pad = false
+
+[node name="Fence9" parent="Buildings" instance=ExtResource("pharma_fence")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.7, 0, 15.4)
+metadata/pad = false
+
+[node name="Fence10" parent="Buildings" instance=ExtResource("pharma_fence")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.5, 0, 15.4)
+metadata/pad = false
+
+[node name="Fence11" parent="Buildings" instance=ExtResource("pharma_fence")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.3, 0, 15.4)
+metadata/pad = false
+
+[node name="Fence12" parent="Buildings" instance=ExtResource("pharma_fence")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.9, 0, 15.4)
+metadata/pad = false
+
+[node name="Fence13" parent="Buildings" instance=ExtResource("pharma_fence")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.1, 0, 15.4)
+metadata/pad = false
+
+[node name="Fence14" parent="Buildings" instance=ExtResource("pharma_fence")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.3, 0, 15.4)
+metadata/pad = false
+
+[node name="Fence15" parent="Buildings" instance=ExtResource("pharma_fence")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.9, 0, 15.4)
+metadata/pad = false
+
+[node name="Fence16" parent="Buildings" instance=ExtResource("pharma_fence")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -38.0, 0, 20.5)
+metadata/pad = false
+
+[node name="Fence17" parent="Buildings" instance=ExtResource("pharma_fence")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -38.0, 0, 30.7)
+metadata/pad = false
+
+[node name="Fence18" parent="Buildings" instance=ExtResource("pharma_fence")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -38.0, 0, 33.3)
+metadata/pad = false
+
+[node name="Fence19" parent="Buildings" instance=ExtResource("pharma_fence")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 38.0, 0, 20.5)
+metadata/pad = false
+
+[node name="Fence20" parent="Buildings" instance=ExtResource("pharma_fence")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 38.0, 0, 30.7)
+metadata/pad = false
+
+[node name="Fence21" parent="Buildings" instance=ExtResource("pharma_fence")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 38.0, 0, 33.3)
+metadata/pad = false
+
+[node name="Hut" parent="Buildings" instance=ExtResource("kit_shed_painted")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -22.4, 0, 33.4)
+metadata/pad = false
+
+[node name="BoardImpound" parent="Buildings" instance=ExtResource("oxgate_impound_board_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.6, 0, 38.56)
+metadata/pad = false
+
+[node name="Bays" type="Node3D" parent="."]
+
+[node name="Row1" parent="Bays" instance=ExtResource("kit_bay_row_single_12_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.0, 0, -30.2)
+metadata/pad = false
+
+[node name="Row2" parent="Bays" instance=ExtResource("kit_bay_row_single_12_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.0, 0, 11.6)
+metadata/pad = false
+
+[node name="Lamps" type="Node3D" parent="."]
+
+[node name="Lamp1" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.0, 0, -25.6)
+script = ExtResource("lamp")
+
+[node name="Lamp2" type="Node3D" parent="Lamps"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -22.0, 0, 13.6)
+script = ExtResource("lamp")
+
+[node name="Lamp3" type="Node3D" parent="Lamps"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 22.0, 0, 36.6)
+script = ExtResource("lamp")
+
+[node name="Vehicles" type="Node3D" parent="."]
+
+[node name="Car1" type="Node3D" parent="Vehicles"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 8.6, 0.3, 32.0)
+script = ExtResource("spawn")
+thing = "base:sedan"
+use_color = true
+color = Color(0.55, 0.57, 0.6, 1)
+
+[node name="Car2" type="Node3D" parent="Vehicles"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -14.4, 0.3, 18.0)
+script = ExtResource("spawn")
+thing = "base:pickup"
+use_color = true
+color = Color(0.15, 0.2, 0.38, 1)
+
+[node name="PoliceCar1" type="Node3D" parent="Vehicles"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -6.1, 0.3, 11.6)
+script = ExtResource("spawn")
+thing = "base:police_car"
+
+[node name="PoliceCar2" type="Node3D" parent="Vehicles"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 3.35, 0.3, 11.6)
+script = ExtResource("spawn")
+thing = "base:police_car"
+
+[node name="PoliceVan" type="Node3D" parent="Vehicles"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 14.15, 0.3, 11.6)
+script = ExtResource("spawn")
+thing = "base:police_van"
+
+[node name="PoliceCar3" type="Node3D" parent="Vehicles"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -19.0, 0.3, -22.4)
+script = ExtResource("spawn")
+thing = "base:police_car"
+
+[node name="Outside" type="Node3D" parent="."]
+
+[node name="YardGate" type="Marker3D" parent="Outside"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -37.0, 0, -7.7)

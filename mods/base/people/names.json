@@ -1,15 +1,5 @@
 {
-  "about": "Names for the people of the city (core/people.gd). A person's first name is drawn from 'first'; everybody at one address shares a name from 'last'. A later mod's lists are added to these. A person's first name fits the body they are drawn with (NOW.md item 651): 'women' for a body that reads as a woman, 'men' for a man's, 'either' for any (figures/person.json, human_rig.reads). 'first' is the old single list, kept until core/people.gd draws from the three; a mod's own 'first' list is taken as either.",
-  "first": [
-    "Ada", "Agnes", "Alma", "Amara", "Anika", "Beryl", "Bianca", "Brenda", "Carmen", "Cass", "Celia", "Chloe", "Dawn", "Delia", "Dora", "Edie",
-    "Elena", "Esme", "Farah", "Faye", "Freya", "Gemma", "Gita", "Greta", "Hana", "Hattie", "Imani", "Ines", "Iris", "Ivy", "Jade", "Joan",
-    "Josie", "Kalinda", "Kira", "Lena", "Lila", "Lorna", "Mabel", "Maeve", "Mina", "Moira", "Nadia", "Nell", "Nora", "Olga", "Opal", "Pearl",
-    "Petra", "Priya", "Queenie", "Rhea", "Rosa", "Ruth", "Sadie", "Selma", "Sian", "Tamsin", "Tess", "Una", "Vera", "Wanda", "Yara", "Zofia",
-    "Abel", "Albie", "Amos", "Arlo", "Basil", "Bram", "Bruno", "Cal", "Cedric", "Clive", "Colm", "Darius", "Declan", "Dmitri", "Edgar", "Eli",
-    "Emil", "Enzo", "Felix", "Fergus", "Gareth", "Gus", "Hamid", "Hank", "Hugo", "Idris", "Ivan", "Jago", "Jonas", "Kofi", "Lars", "Len",
-    "Leon", "Lloyd", "Malik", "Marek", "Milo", "Moses", "Ned", "Nico", "Omar", "Otis", "Pavel", "Percy", "Quentin", "Rafe", "Ravi", "Reg",
-    "Ronan", "Rufus", "Samir", "Seth", "Silas", "Stan", "Tariq", "Theo", "Tobias", "Ulric", "Vince", "Walt", "Wes", "Yusuf", "Zeke", "Zoltan"
-  ],
+  "about": "Names for the people of the city (core/people.gd). A person's first name is drawn from 'first'; everybody at one address shares a name from 'last'. A later mod's lists are added to these. A person's first name fits the body they are drawn with (NOW.md item 651): 'women' for a body that reads as a woman, 'men' for a man's, 'either' for any (figures/person.json, human_rig.reads). A mod's own single 'first' list is taken as either.",
   "women": [
     "Ada", "Agnes", "Alma", "Amara", "Anika", "Beryl", "Bianca", "Brenda", "Carmen", "Celia", "Chloe", "Dawn", "Delia", "Dora", "Edie", "Elena",
     "Esme", "Farah", "Faye", "Freya", "Gemma", "Gita", "Greta", "Hana", "Hattie", "Imani", "Ines", "Iris", "Ivy", "Jade", "Joan", "Josie",

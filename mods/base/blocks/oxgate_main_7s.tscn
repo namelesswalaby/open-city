@@ -9,13 +9,17 @@
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_alley_garage_2.glb" id="kit_alley_garage_2"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_backyard_b.glb" id="kit_backyard_b"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_backyard_c.glb" id="kit_backyard_c"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_carriage_house.glb" id="kit_carriage_house"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_gable_cottage.glb" id="kit_gable_cottage"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_ranch_house.glb" id="kit_ranch_house"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_shed.glb" id="kit_shed"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_victorian_brick.glb" id="kit_victorian_brick"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_victorian_frame.glb" id="kit_victorian_frame"]
-[ext_resource type="PackedScene" path="res://mods/base/models/mill_glebe_duplex.glb" id="mill_glebe_duplex"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_carriage_house_painted.glb" id="kit_carriage_house_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_carriage_house_painted_b.glb" id="kit_carriage_house_painted_b"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_gable_cottage_painted.glb" id="kit_gable_cottage_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_gable_cottage_painted_b.glb" id="kit_gable_cottage_painted_b"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_ranch_house_painted.glb" id="kit_ranch_house_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_shed_painted_b.glb" id="kit_shed_painted_b"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_victorian_brick_painted.glb" id="kit_victorian_brick_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_victorian_brick_painted_b.glb" id="kit_victorian_brick_painted_b"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_victorian_frame_painted.glb" id="kit_victorian_frame_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_victorian_frame_painted_b.glb" id="kit_victorian_frame_painted_b"]
+[ext_resource type="PackedScene" path="res://mods/base/models/mill_glebe_duplex_painted.glb" id="mill_glebe_duplex_painted"]
 
 [node name="oxgate_main_7s" type="Node3D"]
 script = ExtResource("block")
@@ -114,21 +118,12 @@ color = Color(0.553, 0.553, 0.533, 1)
 
 [node name="Buildings" type="Node3D" parent="."]
 
-[node name="Home1" parent="Buildings" instance=ExtResource("kit_ranch_house")]
+[node name="Home1" parent="Buildings" instance=ExtResource("kit_ranch_house_painted")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28.0, 0, 31.6)
 metadata/pad = "flats"
 metadata/height = 5.9
 metadata/walk_in = true
 metadata/front = 5.9
-
-[node name="Lit" type="Node3D" parent="Buildings/Home1"]
-script = ExtResource("night_glass")
-target = NodePath("..")
-role = "glass"
-share = 0.4
-glass = Color(0.14, 0.2, 0.24, 1)
-power = 1.0
-by_world = true
 
 [node name="Home2" parent="Buildings" instance=ExtResource("damhead_hillside_duplex")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.6, 0, 31.0)
@@ -146,119 +141,56 @@ glass = Color(0.14, 0.2, 0.24, 1)
 power = 1.0
 by_world = true
 
-[node name="Home3" parent="Buildings" instance=ExtResource("kit_gable_cottage")]
+[node name="Home3" parent="Buildings" instance=ExtResource("kit_gable_cottage_painted")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 0, 28.6)
 metadata/pad = "flats"
 metadata/height = 8.1
 metadata/walk_in = true
 metadata/front = 8.1
 
-[node name="Lit" type="Node3D" parent="Buildings/Home3"]
-script = ExtResource("night_glass")
-target = NodePath("..")
-role = "glass"
-share = 0.4
-glass = Color(0.14, 0.2, 0.24, 1)
-power = 1.0
-by_world = true
-
-[node name="Home4" parent="Buildings" instance=ExtResource("kit_gable_cottage")]
+[node name="Home4" parent="Buildings" instance=ExtResource("kit_gable_cottage_painted_b")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.8, 0, 29.6)
 metadata/pad = "flats"
 metadata/height = 8.1
 metadata/walk_in = true
 metadata/front = 8.1
 
-[node name="Lit" type="Node3D" parent="Buildings/Home4"]
-script = ExtResource("night_glass")
-target = NodePath("..")
-role = "glass"
-share = 0.4
-glass = Color(0.14, 0.2, 0.24, 1)
-power = 1.0
-by_world = true
-
-[node name="Home5" parent="Buildings" instance=ExtResource("mill_glebe_duplex")]
+[node name="Home5" parent="Buildings" instance=ExtResource("mill_glebe_duplex_painted")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.8, 0, 30.4)
 metadata/pad = "flats"
 metadata/height = 6.9
 metadata/walk_in = true
 metadata/front = 5.2
 
-[node name="Lit" type="Node3D" parent="Buildings/Home5"]
-script = ExtResource("night_glass")
-target = NodePath("..")
-role = "glass"
-share = 0.4
-glass = Color(0.14, 0.2, 0.24, 1)
-power = 1.0
-by_world = true
-
-[node name="Front1" parent="Buildings" instance=ExtResource("kit_victorian_brick")]
+[node name="Front1" parent="Buildings" instance=ExtResource("kit_victorian_brick_painted")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -28.4, 0, -26.8)
 metadata/pad = "flats"
 metadata/height = 12.6
 metadata/walk_in = true
 metadata/front = 8.9
 
-[node name="Lit" type="Node3D" parent="Buildings/Front1"]
-script = ExtResource("night_glass")
-target = NodePath("..")
-role = "glass"
-share = 0.4
-glass = Color(0.14, 0.2, 0.24, 1)
-power = 1.0
-by_world = true
-
-[node name="Front2" parent="Buildings" instance=ExtResource("kit_victorian_frame")]
+[node name="Front2" parent="Buildings" instance=ExtResource("kit_victorian_frame_painted")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -8.4, 0, -29.2)
 metadata/pad = "flats"
 metadata/height = 13.1
 metadata/walk_in = true
 metadata/front = 8.4
 
-[node name="Lit" type="Node3D" parent="Buildings/Front2"]
-script = ExtResource("night_glass")
-target = NodePath("..")
-role = "glass"
-share = 0.4
-glass = Color(0.14, 0.2, 0.24, 1)
-power = 1.0
-by_world = true
-
-[node name="Front3" parent="Buildings" instance=ExtResource("kit_victorian_brick")]
+[node name="Front3" parent="Buildings" instance=ExtResource("kit_victorian_brick_painted_b")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 11.2, 0, -27.6)
 metadata/pad = "flats"
 metadata/height = 12.6
 metadata/walk_in = true
 metadata/front = 8.9
 
-[node name="Lit" type="Node3D" parent="Buildings/Front3"]
-script = ExtResource("night_glass")
-target = NodePath("..")
-role = "glass"
-share = 0.4
-glass = Color(0.14, 0.2, 0.24, 1)
-power = 1.0
-by_world = true
-
-[node name="Front4" parent="Buildings" instance=ExtResource("kit_victorian_frame")]
+[node name="Front4" parent="Buildings" instance=ExtResource("kit_victorian_frame_painted_b")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 31.2, 0, -28.8)
 metadata/pad = "flats"
 metadata/height = 13.1
 metadata/walk_in = true
 metadata/front = 8.4
 
-[node name="Lit" type="Node3D" parent="Buildings/Front4"]
-script = ExtResource("night_glass")
-target = NodePath("..")
-role = "glass"
-share = 0.4
-glass = Color(0.14, 0.2, 0.24, 1)
-power = 1.0
-by_world = true
-
-[node name="Yard1_carriage_house" parent="Buildings" instance=ExtResource("kit_carriage_house")]
+[node name="Yard1_carriage_house" parent="Buildings" instance=ExtResource("kit_carriage_house_painted_b")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.0, 0, -12.2)
 metadata/pad = false
 
@@ -270,7 +202,7 @@ metadata/pad = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.4, 0, -11.6)
 metadata/pad = false
 
-[node name="Yard4_carriage_house" parent="Buildings" instance=ExtResource("kit_carriage_house")]
+[node name="Yard4_carriage_house" parent="Buildings" instance=ExtResource("kit_carriage_house_painted")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.4, 0, -12.0)
 metadata/pad = false
 
@@ -290,7 +222,7 @@ metadata/pad = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.6, 0, 16.4)
 metadata/pad = false
 
-[node name="Yard9_shed" parent="Buildings" instance=ExtResource("kit_shed")]
+[node name="Yard9_shed" parent="Buildings" instance=ExtResource("kit_shed_painted_b")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -20.4, 0, 17.0)
 metadata/pad = false
 

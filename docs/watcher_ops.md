@@ -74,7 +74,7 @@ found once and only once in the machine's own queue, nothing is marked, the clai
 commit of its own (none, `NOTHING TO DO:`, or only another's merged work) has its claim taken out (`qunclaim`, item
 395: one once sat 6.5 hours in hand), its line staying open on the queue, a "NO COMMIT OF ITS OWN" note under "Back to
 Claudia", and is not started again by itself. `stale_claim()` follows the same rules, settling the builder line it
-claimed and never a `[vera]` line of the same number. Check: `python tools/watch_finish_test.py` ends
+claimed and never a `[vera]` line of the same number. Check: `python3 tools/watch_finish_test.py` ends
 `WATCH_FINISH: PASS (14 cases)`; `OC_WATCH_BREAK=finish` brings the old removal back and fails it. If the
 line `qclaim` took is not the one the watcher looked at (a line pushed on top in between, as the manager's
 `0. [vera]` lines are), the role was read from the wrong line: the claim is given back and the next cycle looks

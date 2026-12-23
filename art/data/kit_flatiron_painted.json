@@ -1,0 +1,35 @@
+{
+  "bytes": 665748,
+  "triangles_drawn": 720,
+  "surfaces_drawn": 2,
+  "triangles_solid": 3528,
+  "vertices_drawn": 1452,
+  "images": [
+    {
+      "size": [
+        1024,
+        1280
+      ],
+      "png_bytes": 409657,
+      "video_memory_rgba8_kb": 6827,
+      "video_memory_bc1_kb": 853
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "kit_flatiron_painted",
+  "file": "mods/base/models/kit_flatiron_painted.glb",
+  "blender": "5.3.0",
+  "notes": "The painted Flatiron. One role, `painted`, in its own colours: not for a block to tint. The rooms are a part of their own, `inside`. Same solid shape as kit_flatiron."
+}

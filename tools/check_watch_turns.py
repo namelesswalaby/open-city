@@ -41,7 +41,7 @@ printf '%s\n' "$*" > "$OC_TEST_OUT/args.$$"
 case "$*" in *"--max-turns 80"*) echo yes > "$OC_TEST_OUT/saw_cap" ;; esac
 case "$P" in *"nothing pushed"*) ;; *)
   git checkout -q --detach origin/main
-  echo work > work.txt && git add work.txt && git commit -qm "Iteration 1 (test): part of the work" && git push -q origin HEAD:main ;;
+  echo work > work.txt && git add work.txt && git commit -qm "Iteration 1 (test): part of the work (item 7)" && git push -q origin HEAD:main ;;
 esac
 printf '%s\n' '{"type":"result","subtype":"error_max_turns","is_error":true,"num_turns":151,"total_cost_usd":0.02,"usage":{}}'
 """
@@ -59,6 +59,13 @@ def main(argv):
         watch = os.path.join(spoilt, "watch.sh")
         open(watch, "w", encoding="utf-8").write(text.replace("CARGS+=(--max-turns", "CARGS+=(--no-cap-x"))
         os.chmod(watch, 0o755)
+    for flag, a, b in (("--break=unmarked", "l[:k] + merged_status(sha) + l[k:]", "l"),   # item 832: the queue left unchanged
+                       ("--break=sha", "l[:k] + merged_status(sha) + l[k:]", 'l[:k] + merged_status("0badc0ffee") + l[k:]')):
+        if flag in argv:
+            text = open(cw.POOL, encoding="utf-8").read()
+            assert a in text, "pool.py no longer has %r" % a
+            cw.POOL = os.path.join(tempfile.mkdtemp(), "pool.py")
+            open(cw.POOL, "w", encoding="utf-8").write(text.replace(a, b))
     bad = []
 
     def check(name, ok):
@@ -112,8 +119,11 @@ def main(argv):
             check("the session was started with --max-turns 80", os.path.exists(os.path.join(out, "saw_cap")))
             check("a capped session is reported as 'hit the turn cap (80 turns)'", "hit the turn cap (80 turns)" in inbox)
             check("... not as a failure", "FAILED" not in inbox and not any(p in inbox for p in ("FAILED TWICE", "STOP:")))
-            check("... and, having pushed work, its item and claim are taken out", "NOW: Mac 2 finished item 7" in log
-                  and "- Mac 2 · item 7" not in final and "A long job that pushes" not in final.split("## Back to Claudia")[0])
+            sha = cw.work_sha(root, "Iteration 1 (test): part of the work (item 7)")
+            check("... and, having pushed work, its item is marked merged with the work's SHA (%s) and its claim taken out" % sha[:9],
+                  ("NOW: Mac 2 merged item 7 at %s," % sha[:9]) in log if sha else False)
+            check("... the queue's own item 7 line carries that status (item 832: an unchanged queue is a failure)",
+                  cw.marked(final, "7. [bea] (alongside) **A long job that pushes, then hits the cap**", sha) and "- Mac 2 · item 7" not in final)
             tries = os.path.join(root, ".test", "watch_mac.tries")
             check("no try is counted for it", not os.path.exists(tries) or not open(tries).read().strip())
 
@@ -123,9 +133,11 @@ def main(argv):
             log2 = cw.git(root, "log", "--format=%s", "origin/main").stdout
             final2 = cw.git(root, "show", "origin/main:NOW.md").stdout
             inbox2 = final2.split("## Back to Claudia", 1)[-1]
-            check("item 8 was claimed and capped", "NOW: Mac 2 takes item 8" in log2 and inbox2.count("hit the turn cap") == 2)
-            check("... with nothing pushed, its claim stays in hand and it is not put back for a retry",
-                  "- Mac 2 · item 8" in final2 and "claim out for the retry" not in log2 and "not started again" in inbox2)
+            check("item 8 was claimed and capped", "NOW: Mac 2 takes item 8" in log2 and inbox2.count("hit the turn cap") == 3)   # item 7's, then item 8's two: the cap note and 'NO COMMIT OF ITS OWN'
+            # the watcher takes the claim out and leaves the item open for review (2026-12-22: it is right, the check was old)
+            check("... with nothing pushed, its claim is taken out, the item stays open and it is not put back for a retry",
+                  "- Mac 2 · item 8" not in final2 and "A long job that hits the cap with nothing pushed" in final2.split("## Back to Claudia")[0]
+                  and "claim out for the retry" in log2 and "not started again" in inbox2)   # the claim comes out by the unclaim commit; the next check says no second session
             n = len([f for f in os.listdir(out) if f.startswith("args.")])
             said3 = cw.run(root, ["--once"], env)
             check("another round starts no session on it", len([f for f in os.listdir(out) if f.startswith("args.")]) == n)

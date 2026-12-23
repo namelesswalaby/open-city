@@ -1,0 +1,7 @@
+{"size": [1024, 192], "pieces": [
+{"name": "brown paint", "rect": [800, 104, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "Oxgate County sign", "rect": [8, 8, 1008, 80], "wrap": false, "metres": [10.83, 0.86]},
+{"name": "iron paint", "rect": [824, 104, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "navy paint", "rect": [848, 104, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "County Building sign", "rect": [8, 104, 770, 64], "wrap": false, "metres": [10.265, 0.86]}
+]}

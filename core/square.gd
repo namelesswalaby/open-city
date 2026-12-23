@@ -1292,6 +1292,9 @@ func tree_tint(kinds: Array, n: int) -> Color:
 ##              {"model": "base:models/tree_pine.glb", "leaves": ["#27503a"], "width": 1.1}]
 ## A model is built at any height (the game scales it), with its foot at 0 and material
 ## roles "bark", "leaves" and "leaves_dark"; the two leaf roles take the tree's colour.
+var plant_old_order := false
+
+
 func _plant_trees(k: Vector2i, root: Node3D, spots: Array, s: Dictionary) -> void:
 	if spots.is_empty():
 		return
@@ -1300,7 +1303,8 @@ func _plant_trees(k: Vector2i, root: Node3D, spots: Array, s: Dictionary) -> voi
 	while root.has_node("Trees" if group_no == 1 else "Trees%d" % group_no):
 		group_no += 1
 	body.name = "Trees" if group_no == 1 else "Trees%d" % group_no
-	root.add_child(body)
+	if plant_old_order:
+		root.add_child(body)             # only tools/forest_plant.gd --plant-break: the old order, which must fail
 	var kinds := tree_kinds(k, s)
 	var batches: Array = []              # per kind: [transforms, leaf colours]
 	for kind in kinds:
@@ -1327,6 +1331,8 @@ func _plant_trees(k: Vector2i, root: Node3D, spots: Array, s: Dictionary) -> voi
 		body.add_child(mmi)
 	if not plain.is_empty():
 		_plain_trees(body, plain, s)
+	if not plant_old_order:
+		root.add_child(body)             # last: a body that goes in whole costs 10 ms a tile, trunk by trunk in the world 60 (item 840)
 
 
 ## The part of a tree you can walk into.
@@ -1477,6 +1483,9 @@ func _thing_models(ids: Array) -> Array:
 
 ## Copies of everything square k's heights are read from (see the note above), the caches made first.
 func _heights_snap(k: Vector2i) -> Dictionary:
+	var t0 := Time.get_ticks_usec()
+	var t_cache := 0
+	var t_ways := 0
 	var wide := int(cell_size / STEP) + 1 + 6
 	var near := {}
 	var segs := {}
@@ -1489,10 +1498,12 @@ func _heights_snap(k: Vector2i) -> Dictionary:
 			var e := {"c": PackedFloat64Array([corner_height(q), corner_height(q + Vector2i(1, 0)), corner_height(q + Vector2i(0, 1)), corner_height(q + Vector2i(1, 1))]),
 				"water": water_of(q), "bank": _lake_banks.get(q), "cell": null, "grid": null, "earth": null}
 			if cell != null:
+				var tc := Time.get_ticks_usec()
 				if cell["rough"] > 0.0 and not cell.has("rough_at"):
 					_make_rough(q)
 				if not cell["level"] and not cell.has("pads"):
 					_make_pads(q)
+				t_cache += Time.get_ticks_usec() - tc
 				var own := {"level": cell["level"], "pad": float(cell["pad"]), "rough": float(cell["rough"])}
 				if cell.has("rough_at"):
 					own["rough_at"] = cell["rough_at"]
@@ -1505,11 +1516,17 @@ func _heights_snap(k: Vector2i) -> Dictionary:
 				if not (plan[1] as Array).is_empty():
 					e["earth"] = plan
 			if ways != null and ways.near.has(q) and not fault_heights:
+				var tw := Time.get_ticks_usec()
 				var got: Array = ways.shape_copy(q)
+				t_ways += Time.get_ticks_usec() - tw
 				if not (got[0] as Array).is_empty():
 					e["grid"] = got[0]
 					segs.merge(got[1])
 			near[q] = e
+	var all_ms := (Time.get_ticks_usec() - t0) / 1000.0
+	if all_ms > float(stats.get("snap_most_ms", 0.0)):   # (item 537: the main thread's share of a square's heights, by part)
+		stats["snap_most_ms"] = all_ms
+		stats["snap_most"] = "%s: caches (rough, pads) %.1f ms, ways' shape copies %.1f ms, the rest %.1f ms" % [str(k), t_cache / 1000.0, t_ways / 1000.0, all_ms - (t_cache + t_ways) / 1000.0]
 	return {"k": k, "cs": cell_size, "wide": wide, "base": float(cell_at(k)["pad"]), "near": near, "segs": segs, "noise": _noise.duplicate()}
 
 
@@ -1918,6 +1935,33 @@ func _street_lamps(k: Vector2i, root: Node3D) -> void:
 	_stand_lamps(body, lot, model_path(str(map.get("lot_lamp_model", "base:models/lamp_lot.glb")), dir), "Lot")
 
 
+const LAMP_POSTS := {"n": Vector2(0, -1), "e": Vector2(1, 0), "s": Vector2(0, 1), "w": Vector2(-1, 0), "ne": Vector2(1, -1), "se": Vector2(1, 1), "sw": Vector2(-1, 1), "nw": Vector2(-1, -1)}
+var _lamps_out_told: Dictionary = {}      # "block|token" already reported
+
+## The ring posts a block leaves out ("lamps_out": ["n", "e", "se"], compass names in the block's own
+## frame), as the world-frame directions they stand in once the cell's "turn" is applied (each quarter
+## turn takes north to east). An unknown name is reported once per block.
+func _lamps_out(k: Vector2i, block: Dictionary) -> Array:
+	var named: Array = block.get("lamps_out", [])
+	if named.is_empty():
+		return []
+	var out: Array = []
+	var turns := posmod(int(cell_at(k).get("turn", 0)), 4)
+	for token in named:
+		var v: Variant = LAMP_POSTS.get(str(token).to_lower())
+		if v == null:
+			var key := "%s|%s" % [block.get("name", "?"), token]
+			if not _lamps_out_told.has(key):
+				_lamps_out_told[key] = true
+				push_warning("lamps_out of block %s: unknown post '%s' (use n e s w ne se sw nw)" % [block.get("name", "?"), token])
+			continue
+		var d: Vector2 = v
+		for i in turns:
+			d = Vector2(-d.y, d.x)
+		out.append(d)
+	return out
+
+
 ## Where a block's lamps stand, from the square's origin: [street ring, lot], each a list of
 ## Transform3D turned about the vertical only (the arm along +Z). None within a way's
 ## `outer + KEEP_OFF_WAY` (J6, on_way_strip). Worked out from the map alone (tools/tighten.gd
@@ -1929,7 +1973,10 @@ func lamp_spots(k: Vector2i) -> Array:
 	var lot: Array = []
 	if block.get("pavement_ring", true):
 		var r := cell_size * 0.5 - ROAD_HALF - 0.4
+		var out := _lamps_out(k, block)
 		for p in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1), Vector2(0, -1), Vector2(1, 0), Vector2(0, 1), Vector2(-1, 0)]:
+			if out.has(p):
+				continue                         # the block's "lamps_out" (item 839)
 			if kept_off_way(k, p.x * r, p.y * r):
 				continue                         # J6
 			if keep_off_ways and ways != null and ways.thing_on_paving(Vector3(o.x + p.x * r, height(o.x + p.x * r, o.z + p.y * r), o.z + p.y * r)):

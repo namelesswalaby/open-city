@@ -1,0 +1,43 @@
+{
+  "model": "park_track_straight",
+  "file": "mods/base/models/park_track_straight.glb",
+  "bytes": 33000,
+  "blender": "5.3.0",
+  "built": "2026-12-22",
+  "build_seconds": 0.1,
+  "triangles": 548,
+  "size_m": [
+    1.17,
+    4.48,
+    0.793
+  ],
+  "roles": [
+    "label",
+    "metal",
+    "paint",
+    "steel",
+    "wood"
+  ],
+  "notes": "Straight 4.44 m length of prefabricated tubular-steel roller-coaster track (1.14 m wide, 0.81 m tall, single loose piece grounded on two uneven timber skids at Z = 0). Crimson-orange triangular truss with thick bottom backbone spine, bolted end flanges, six V-ribs, diagonal web struts, bare-steel-topped running rails, proximity sensor plate, and off-centre brake fin.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "park_track_straight",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 548,
+      "roles": [
+        "wood",
+        "paint",
+        "metal",
+        "steel",
+        "label"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+{"size": [1024, 128], "pieces": [
+{"name": "navy paint", "rect": [504, 8, 8, 8], "wrap": false, "metres": [0.08, 0.08]},
+{"name": "City Impound sign", "rect": [8, 8, 479, 92], "wrap": false, "metres": [4.472, 0.86]},
+{"name": "lamp glass, lit", "rect": [528, 8, 8, 8], "wrap": false, "metres": [0.08, 0.08]}
+]}

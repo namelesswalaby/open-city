@@ -1,0 +1,34 @@
+{
+  "about": "Bank branches (item 794): any building is a branch of the bank, from data. Each branch has its money (hours, drawer, vault, alarm, as bank.json's) and where its counter, vault, staff and alarm stand, in metres in the frame of the node that places it (x right, y up, -z ahead). An account is the player's, never a branch's: paid in at one branch, paid out at any. 'bank' is Open City Bank's own: its money stays bank.json's, only its places are read here. A branch marked 'test' is a check's fixture: no map can place it, and the town pays for no branch until a building places it. A map or block places a branch with a Node3D whose metadata 'bank_branch' names it (core/bank_branches.gd). Read by core/bank.gd and core/bank_branches.gd. A mod's branches.json replaces only the keys it names, whole.",
+  "use": { "withdraw": 100, "hold_secs": 3.0 },
+  "words": {
+    "deposit": "{title}: paid in {amount}. Your account holds {account}.",
+    "withdraw": "{title}: paid out {amount}. Your account holds {account}.",
+    "empty": "{title}: nothing to pay in, and nothing in your account to pay out.",
+    "shut": "{title} is shut. It opens at {opens}:00.",
+    "hold_up": "{title}: the teller hands over {amount}. Somewhere a silent alarm is ringing.",
+    "drawer_dry": "{title}: the drawer is empty. The alarm went all the same.",
+    "far": "Too far from the counter.",
+    "unarmed": "{title}: the teller looks at your empty hands and waits for you to say what you want."
+  },
+  "branches": {
+    "bank": {
+      "counter": { "at": [0, 0, -3], "reach": 2.2 },
+      "vault_at": { "at": [0, -4, -12], "reach": 2.5 },
+      "staff": [ { "job": "teller", "at": [0, 0, -4.2], "yaw": 180 } ],
+      "alarm_at": [2.5, 2.6, -4.5]
+    },
+    "test_branch": {
+      "title": "Open City Bank, test branch",
+      "test": true,
+      "hours": [9, 16],
+      "drawer": { "holds": 400, "rate": 15 },
+      "vault": { "starts": 6000, "time_lock": [9, 16], "drill": 90, "blow": 400 },
+      "alarm": { "level": 4, "silent": true },
+      "counter": { "at": [0, 0, -2.5], "reach": 2.2 },
+      "vault_at": { "at": [3, 0, -6], "reach": 2.5 },
+      "staff": [ { "job": "teller", "at": [0, 0, -3.6], "yaw": 180 }, { "job": "guard", "at": [-2.5, 0, -1], "yaw": 90 } ],
+      "alarm_at": [-1.5, 2.4, -3.8]
+    }
+  }
+}

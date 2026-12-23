@@ -64,6 +64,7 @@ func _ready() -> void:
 		list.add_child(head)
 		for pair in group[1]:
 			list.add_child(_row(str(pair[0]), str(pair[1])))
+			_last_row = str(pair[0])
 	var buttons := HBoxContainer.new()
 	buttons.alignment = BoxContainer.ALIGNMENT_END
 	add_child(buttons)
@@ -183,6 +184,24 @@ static func clashes() -> Array:
 				if not shipped and together(section_of(a), section_of(b)):
 					out.append([id, a, b])
 	return out
+
+
+## Every key row's buttons (keys, pad, as shipped), in order, for the options to chain focus through.
+func row_buttons() -> Array:
+	var out: Array = []
+	for action in _rows:
+		var row: Node = find_child(str(action), true, false)
+		if row == null:
+			continue
+		var bs: Array = []
+		for b in row.get_children():
+			if b is Button:
+				bs.append(b)
+		out.append(bs)
+	return out
+
+
+var _last_row := ""
 
 
 func _row(action: String, label_text: String) -> Control:

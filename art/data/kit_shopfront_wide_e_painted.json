@@ -1,0 +1,40 @@
+{
+  "bytes": 331864,
+  "triangles_drawn": 1080,
+  "surfaces_drawn": 3,
+  "triangles_solid": 1404,
+  "vertices_drawn": 2176,
+  "images": [
+    {
+      "size": [
+        512,
+        1024
+      ],
+      "png_bytes": 158288,
+      "video_memory_rgba8_kb": 2731,
+      "video_memory_bc1_kb": 341
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ],
+    "wall": [
+      0.928,
+      0.635,
+      0.299
+    ]
+  },
+  "model": "kit_shopfront_wide_e_painted",
+  "file": "mods/base/models/kit_shopfront_wide_e_painted.glb",
+  "blender": "5.3.0",
+  "notes": "Main Street kit, painted: the lodge hall of 1908 with its copper window. `wall` takes the game's tint; outside 2 surfaces, its room 1 in a part of its own (`inside`), one image painted by its script. 30 m deep. Same solid as kit_shopfront_wide_e."
+}

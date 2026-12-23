@@ -1,0 +1,4 @@
+{"size": [1024, 128], "pieces": [
+{"name": "Prairie Hall 0", "rect": [8, 8, 550, 59], "wrap": false, "metres": [5.0, 0.54]},
+{"name": "board's edge", "rect": [576, 8, 48, 32], "wrap": false, "metres": [1.0, 0.7]}
+]}

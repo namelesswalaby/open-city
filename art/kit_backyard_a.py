@@ -2,7 +2,8 @@
 9.0 x 6.0 m; house side -Z, alley side +Z; no grass mesh — game provides ground).
 Four raised dark-soil vegetable rows with leafy greens, galvanized T-post clothesline with laundry,
 slatted timber compost bin, and a 2030 rain barrel with a digital sensor cap.
-One seen part ONLY, NO collision part, <= 600 triangles, nothing thinner than 3 cm.
+One seen part (<= 600 triangles, nothing thinner than 3 cm) and one solid part:
+the clothesline's posts, the compost bin and the rain barrel.
 
 Run with:  python3 art/build.py kit_backyard_a
 Writes mods/base/models/kit_backyard_a.glb and art/data/kit_backyard_a.json.
@@ -32,7 +33,7 @@ def build():
         "sensor": oc.mat("sensor_teal", "#3ec9b8", rough=0.30),
         "cap_dark": oc.mat("cap_dark", "#2a2f34", rough=0.60),
     }
-    b = Build("kit_backyard_a", solid_name=None)
+    b = Build("kit_backyard_a")
     b.first = m["soil"]
 
     # --- 1. Four Vegetable Garden Rows (West half: x = -4.1..-0.5, z = -1.7..+2.1) ---
@@ -52,7 +53,7 @@ def build():
 
     # --- 2. Galvanized T-Post Clothesline with Hanging Laundry (East half: x = +0.6..+3.9, z = -0.3) ---
     for px in (0.75, 3.85):
-        b.box((px, 0.98, -0.30), (0.07, 2.10, 0.07), m["steel"])
+        b.box((px, 0.98, -0.30), (0.07, 2.10, 0.07), m["steel"], solid=True)
         b.box((px, 1.98, -0.30), (0.07, 0.07, 1.25), m["steel"])
     # Three 3.2 cm clotheslines so they never vanish across a block
     for lz in (-0.82, -0.30, 0.22):
@@ -64,12 +65,13 @@ def build():
     b.box((3.10, 1.54, 0.22), (0.78, 0.88, 0.045), m["cloth_w"])
 
     # --- 3. Slatted Timber Compost Bin (SE alley corner: x = +3.5, z = +2.1) ---
-    b.box((3.55, 0.44, 2.10), (1.05, 0.92, 1.05), m["timber"])
+    b.box((3.55, 0.44, 2.10), (1.05, 0.92, 1.05), m["timber"], solid=True)
     b.box((3.55, 0.88, 2.10), (0.90, 0.10, 0.90), m["soil"])
 
     # --- 4. 2030 Detail: Blue Rain Barrel with Digital Sensor Cap (house side -Z: x = -3.7, z = -2.45) ---
     cx, cy, _ = bl((-3.75, 0.0, -2.45))
     b.seen.lathe((cx, cy), [(-0.04, 0.34), (0.96, 0.34), (0.96, 0.0)], 8, m["barrel"])
+    b.solid.lathe((cx, cy), [(-0.03, 0.0), (-0.03, 0.33), (0.95, 0.33), (0.95, 0.0)], 8, m["barrel"])
     b.box((-3.75, 1.01, -2.45), (0.28, 0.10, 0.28), m["cap_dark"])
     b.box((-3.75, 1.06, -2.45), (0.20, 0.04, 0.20), m["sensor"])
 
@@ -77,9 +79,9 @@ def build():
         "Backyard Street Thing: Garden & Clothesline (`kit_backyard_a`, 9.0 x 6.0 m, house side -Z, "
         "alley +Z, zero on ground at middle, no grass). Four dark-soil vegetable rows with leafy "
         "greens, galvanized T-post clothesline (3.2 cm lines) with laundry, timber compost bin, and "
-        "a 2030 rain barrel with teal digital sensor cap. One seen part only, no collider, <= 600 tris."
+        "a 2030 rain barrel with teal digital sensor cap. Solid: the clothesline's posts, the compost bin and the rain barrel."
     )
-    record = oc.export("kit_backyard_a", [b.seen], notes=notes)
+    record = oc.export("kit_backyard_a", [b.seen, b.solid], notes=notes)
     oc.preview("kit_backyard_a", record["size_m"], shots=(("front", 32, 24), ("back", 212, 24)), middle=bl((0.0, 0.9, 0.0)))
 
 

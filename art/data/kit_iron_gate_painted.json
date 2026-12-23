@@ -1,0 +1,49 @@
+{
+  "bytes": 75960,
+  "triangles_drawn": 68,
+  "surfaces_drawn": 2,
+  "triangles_solid": 48,
+  "vertices_drawn": 184,
+  "images": [
+    {
+      "size": [
+        1024,
+        192
+      ],
+      "png_bytes": 11119,
+      "video_memory_rgba8_kb": 1024,
+      "video_memory_bc1_kb": 128
+    },
+    {
+      "size": [
+        368,
+        304
+      ],
+      "png_bytes": 51126,
+      "video_memory_rgba8_kb": 583,
+      "video_memory_bc1_kb": 73
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ],
+    "painted_cutout": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "kit_iron_gate_painted",
+  "file": "mods/base/models/kit_iron_gate_painted.glb",
+  "blender": "5.3.0",
+  "notes": "The park's iron gate: two posts with ball caps, two arched see-through leaves standing open into the park (-z). One role, `painted`, in its own colours: not for a block to tint. Same solid shape as iron_gate_solid."
+}

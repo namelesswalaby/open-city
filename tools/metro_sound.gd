@@ -28,7 +28,7 @@ const MetroSound := preload("res://core/metro_sound.gd")
 const NAME := "tool_line"
 const BOX_X := -300.0           # inside the box (x -420 to 80)
 const BOX_Z := -60.0
-const VERDICTS := 6
+const VERDICTS := 8
 const WATCH := 60.0
 
 var main: Node
@@ -59,6 +59,7 @@ func run(m: Node) -> void:
 	await _in_and_out()
 	await _near_far()
 	_squeal(conf)
+	_reload()
 	_finish()
 
 
@@ -285,6 +286,55 @@ func _until(done: Callable, most: float) -> void:
 	while t < most and not done.call():
 		await get_tree().physics_frame
 		t += 1.0 / 60.0
+
+
+## Leaving to the title reloads the scene: a second MetroSound and WaterView must take the
+## first's Tunnel bus and Master low-pass, not add their own (item 683).
+func _reload() -> void:
+	# Counted absolutely, not against a baseline: a baseline already doubled would pass (Codex 955).
+	var named := func() -> Array:        # [buses named Tunnel*, buses named exactly Tunnel]
+		var n := 0
+		var exact := 0
+		for i in AudioServer.bus_count:
+			var nm := AudioServer.get_bus_name(i)
+			if nm.begins_with("Tunnel"):
+				n += 1
+			if nm == "Tunnel":
+				exact += 1
+		return [n, exact]
+	var kinds := func() -> String:       # the Tunnel's effects, by kind
+		var t := AudioServer.get_bus_index("Tunnel")
+		var out: Array = []
+		for e in AudioServer.get_bus_effect_count(t) if t != -1 else 0:
+			var fx := AudioServer.get_bus_effect(t, e)
+			out.append("reverb" if fx is AudioEffectReverb else ("lowpass" if fx is AudioEffectLowPassFilter else fx.get_class()))
+		return ",".join(out)
+	var muffles := func() -> int:        # tagged low-passes on the Master
+		var n := 0
+		for e in AudioServer.get_bus_effect_count(0):
+			if AudioServer.get_bus_effect(0, e).has_meta("water_muffle"):
+				n += 1
+		return n
+	var good := func() -> bool:
+		return named.call() == [1, 1] and kinds.call() == "reverb,lowpass"
+	var before_ok: bool = good.call() and muffles.call() == 1
+	var seen: Array = []
+	for k in 2:
+		# a trip to the title: the scene is rebuilt, so a new MetroSound and WaterView start from nothing
+		var ms2: Node = preload("res://core/metro_sound.gd").new()
+		ms2.main = main
+		main.add_child(ms2)
+		ms2._make_bus()
+		main.remove_child(ms2)
+		ms2.free()
+		var wv: Node = preload("res://core/water_view.gd").new()
+		wv.setup(main)
+		wv.free()
+		seen.append("%s/%s/%d" % [named.call(), kinds.call(), muffles.call()])
+	_verdict("reload tunnel", before_ok and good.call(),
+		"before: %s; after each of two trips [buses named Tunnel*, exactly Tunnel]/effects/tagged muffles: %s (want [1, 1]/reverb,lowpass/1)" % [before_ok, seen])
+	_verdict("reload muffle", muffles.call() == 1 and seen.all(func(x): return x.ends_with("/1")),
+		"%d tagged muffles on the Master (want 1)" % muffles.call())
 
 
 func _verdict(what: String, ok: bool, text: String) -> void:

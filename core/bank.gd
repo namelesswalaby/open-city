@@ -41,6 +41,8 @@ func _init(economy) -> void:
 	for v: Dictionary in cfg().get("vans", []):
 		vans[str(v.get("id", ""))] = {"doors": float(v.get("doors", {}).get("health", 300)), "open": false, "round_day": -1}
 	e.move(e.TOWN, "vault:bank", int(cfg().get("vault", {}).get("starts", 0)), "vault: what it held")
+	# (item 794) another branch's vault is filled from the town only when a building places it
+	# (core/bank_branches.gd), never for a branch the map does not use.
 
 
 func cfg() -> Dictionary:
@@ -301,3 +303,174 @@ func sign_on(key: String, name: String, at_place: String, van: String) -> String
 	e.purse(key)
 	crews[key] = {"job": name, "van": van}
 	return ""
+
+
+# --- (e) branches: any building a bank (item 794) ------------------------------------------------------
+## mods/base/economy/branches.json names the branches: each one's money (hours, drawer, vault, alarm,
+## the same keys as bank.json's) and where its counter, vault, staff and alarm stand in its building.
+## "bank" is Open City Bank's own: its money stays bank.json's and the functions above, untouched.
+## Another branch keeps "drawer:<id>" and "vault:<id>". An account is the player's, never a branch's:
+## "account:<key>", paid in at one branch and out at any.
+##     b.deposit_at(id, key, n) / b.withdraw_at(id, key, n)   the counter (its hours: core/bank_branches.gd)
+##     b.hold_up_at(id, key, secs)        a gun on that branch's teller: its own drawer, its own alarm
+##     b.vault_try_at(id, how, hour, amount) / b.vault_take_at(id, key, n)
+## Tests only: breaks "own" keeps an account at each branch (so another branch cannot pay it out);
+## "drawer" robs Open City Bank's drawer whichever branch is held up; core/bank_branches.gd reads
+## "unarmed" (a hold-up with empty hands), "alarm" (the alarm sent at the building's origin) and "fund"
+## (every branch in the file ticked and funded, placed or not).
+
+const HOME := "bank"
+
+signal branch_alarm(branch: String, level: int, why: String, silent: bool)
+
+var branch: Dictionary = {}          # id -> {frac, opened_day, vault: {open, drilled, blown}, alarms: [[level, why]]}
+
+
+func branches() -> Dictionary:
+	return e.cfg.get("branches", {}).get("branches", {})
+
+
+## branches.json whole: its "use" and "words" as well as its branches.
+func branch_file() -> Dictionary:
+	return e.cfg.get("branches", {})
+
+
+## A branch's whole record: its places from branches.json; its money from there too, or bank.json's for "bank".
+func branch_cfg(id: String) -> Dictionary:
+	var where: Dictionary = branches().get(id, {})
+	if id != HOME:
+		return where
+	var c: Dictionary = cfg().duplicate()
+	c.merge(where, false)
+	return c
+
+
+func is_branch(id: String) -> bool:
+	return id == HOME or branches().has(id)
+
+
+func branch_title(id: String) -> String:
+	return str(branch_cfg(id).get("title", title()))
+
+
+func drawer_of(id: String) -> String:
+	return "drawer:" + id
+
+
+func vault_of(id: String) -> String:
+	return "vault:" + id
+
+
+func _account_at(id: String, key: String) -> String:
+	if breaks.has("own") and id != HOME:
+		return "account:%s:%s" % [id, key]
+	return "account:" + key
+
+
+func _state(id: String) -> Dictionary:
+	if not branch.has(id):
+		branch[id] = {"frac": 0.0, "opened_day": -1, "vault": {"open": false, "drilled": 0.0, "blown": false}, "alarms": []}
+		e.move(e.TOWN, vault_of(id), int(branch_cfg(id).get("vault", {}).get("starts", 0)), "vault: what it held")
+	return branch[id]
+
+
+func branch_open(id: String, hour: float) -> bool:
+	return e.HOURS.within(branch_cfg(id).get("hours", [9, 16]), hour)
+
+
+## A branch's doors at `hour`: its drawer filled to its float once a day, its time lock shut out of
+## hours. Open City Bank's own is left to tick() above.
+func branch_tick(id: String, hour: float) -> void:
+	if id == HOME or not branches().has(id):
+		return
+	var s := _state(id)
+	var c := branch_cfg(id)
+	if s.opened_day != e.day and branch_open(id, hour):
+		s.opened_day = e.day
+		var holds := int(c.get("drawer", {}).get("holds", 0))
+		e.move(e.TOWN, drawer_of(id), maxi(0, holds - e.balance(drawer_of(id))), "drawer: float")
+		s.vault.open = false
+	var v: Dictionary = c.get("vault", {})
+	if s.vault.open and not s.vault.blown and s.vault.drilled < float(v.get("drill", 90)) and not e.HOURS.inside(v.get("time_lock", [9, 16]), hour):
+		s.vault.open = false
+
+
+func deposit_at(id: String, key: String, amount: int) -> int:
+	e.purse(key)
+	return e.move("purse:" + key, _account_at(id, key), amount, "deposit: " + id)
+
+
+func withdraw_at(id: String, key: String, amount: int) -> int:
+	e.purse(key)
+	return e.move(_account_at(id, key), "purse:" + key, amount, "withdraw: " + id)
+
+
+func account_at(id: String, key: String) -> int:
+	return e.balance(_account_at(id, key))
+
+
+func hold_up_at(id: String, key: String, secs: float) -> int:
+	if id == HOME:
+		var a: Dictionary = cfg().get("alarm", {})
+		var fresh: bool = alarms.is_empty() or alarms[-1][1] != "hold_up"
+		var got := hold_up(key, secs)
+		if fresh:
+			branch_alarm.emit(HOME, int(a.get("level", 4)), "hold_up", bool(a.get("silent", true)))
+		return got
+	e.purse(key)
+	var s := _state(id)
+	if s.alarms.is_empty() or s.alarms[-1][1] != "hold_up":
+		raise_at(id, "hold_up")
+	s.frac += float(branch_cfg(id).get("drawer", {}).get("rate", 15)) * secs
+	var n := int(floor(s.frac))
+	s.frac -= n
+	return e.move(drawer_of(HOME if breaks.has("drawer") else id), "purse:" + key, n, "robbed: drawer " + id)
+
+
+func raise_at(id: String, why: String) -> void:
+	if id == HOME:
+		raise(why)
+		return
+	var a: Dictionary = branch_cfg(id).get("alarm", {})
+	_state(id).alarms.append([int(a.get("level", 4)), why])
+	alarm.emit(int(a.get("level", 4)), why, bool(a.get("silent", true)))
+	branch_alarm.emit(id, int(a.get("level", 4)), why, bool(a.get("silent", true)))
+
+
+func alarms_at(id: String) -> Array:
+	return alarms if id == HOME else _state(id).alarms
+
+
+func vault_open_at(id: String) -> bool:
+	return bool(vault.open) if id == HOME else bool(_state(id).vault.open)
+
+
+func vault_try_at(id: String, how: String, hour: float, amount: float = 0.0) -> bool:
+	if id == HOME:
+		return vault_try(how, hour, amount)
+	var v: Dictionary = branch_cfg(id).get("vault", {})
+	var s: Dictionary = _state(id).vault
+	match how:
+		"time":
+			if breaks.has("lockless") or e.HOURS.inside(v.get("time_lock", [9, 16]), hour):
+				s.open = true
+		"drill":
+			raise_at(id, "drill")
+			s.drilled += amount
+			if s.drilled >= float(v.get("drill", 90)):
+				s.open = true
+		"blow":
+			raise_at(id, "blow")
+			if amount >= float(v.get("blow", 400)):
+				s.open = true
+				s.blown = true
+	return s.open
+
+
+func vault_take_at(id: String, key: String, amount: int) -> int:
+	if id == HOME:
+		return vault_take(key, amount)
+	if not _state(id).vault.open:
+		return 0
+	e.purse(key)
+	return e.move(vault_of(id), "purse:" + key, amount, "robbed: vault " + id)

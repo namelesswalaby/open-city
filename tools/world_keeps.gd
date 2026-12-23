@@ -17,11 +17,17 @@ extends Node
 const DoorMark := preload("res://core/homes/door.gd")
 const HoursKeeper := preload("res://core/hours_keeper.gd")
 const HomeChest := preload("res://core/home_chest.gd")
-const PID := "cottage_spawn"
+const PID_COTTAGE := "cottage_spawn"
+const PID_BOAT := "wend_houseboat"       # --keeps-boat: the home that moves, and a boat kept in its mooring (item 689)
 const CHEST := [{"id": "base:barrel", "n": 3}, {"id": "base:chair", "n": 1}]
-const BERTHS := {"drive": {"id": "base:sedan", "color": "#2a6fdb"}}
+const BERTHS_COTTAGE := {"drive": {"id": "base:sedan", "color": "#2a6fdb"}}
+const BERTHS_BOAT := {"mooring": {"id": "base:motorboat", "color": "#2a6fdb"}}
 const TRADE := "shop"                     # a trade shut at 19:00 (mods/base/hours/shops.json: 8 to 18)
 
+var boat := "--keeps-boat" in OS.get_cmdline_user_args()
+var PID: String = PID_BOAT if boat else PID_COTTAGE
+var BERTHS: Dictionary = BERTHS_BOAT if boat else BERTHS_COTTAGE
+var BERTH_NAME: String = "mooring" if boat else "drive"
 var main: Node
 var ws: Node
 var phase := ""
@@ -186,10 +192,27 @@ func _load() -> void:
 	_check(key != "" and key == str(e["key"]) and homes.owner_key(PID) == key and homes.state_of(PID) == 1 and not homes.locked_on_host(PID),
 		"K5 the cottage is the host's again, its door open: same record %s, holder %s, state %d, locked %s" % [key == str(e["key"]), homes.owner_key(PID) == key, homes.state_of(PID), homes.locked_on_host(PID)])
 	var rec: Dictionary = ws.record(1)
-	var stood: Node = main.home_berth.stood.get(PID + "/drive")
-	var car_ok: bool = is_instance_valid(stood) and str(stood.get("def_id")) == "base:sedan"
+	var stood: Node = main.home_berth.stood.get(PID + "/" + BERTH_NAME)
+	var car_ok: bool = is_instance_valid(stood) and str(stood.get("def_id")) == str(BERTHS[BERTH_NAME]["id"])
 	_check(_same(HomeChest.list_of(rec), e["chest"]) and _same(rec.get("berths"), e["berths"]) and car_ok,
 		"K6 the chest holds %s, the drive keeps %s, and a %s stands in it" % [HomeChest.list_of(rec), rec.get("berths"), stood.get("def_id") if is_instance_valid(stood) else "nothing"])
+	if boat:
+		var n := 0
+		var boat_node: Node3D = null
+		for v in get_tree().get_nodes_in_group("vehicles"):
+			if str(v.get("def_id")) == str(BERTHS[BERTH_NAME]["id"]):
+				n += 1
+				boat_node = v
+		var me: Node3D = main.local_player()
+		var mark: Node3D = main.home_berth.mark_named(PID, BERTH_NAME)
+		if boat_node != null and "--keeps-boat-away" in OS.get_cmdline_user_args():
+			boat_node.global_position += Vector3(100, 0, 0)   # (the made fault: a kept boat 100 m from its berth)
+		var off := INF
+		if boat_node != null and mark != null:
+			var d: Vector3 = mark.global_transform.affine_inverse() * boat_node.global_position   # (in the mooring's own space, so the houseboat's place and heading drop out)
+			off = Vector2(d.x, d.z).length()
+		_check(homes.is_inside(PID, me.global_position) and n == 1 and off < 3.0,
+			"K10 the owner wakes aboard the houseboat (%s, at %s), one kept boat stands (%d) and it is %.1f m from its mooring (under 3)" % [homes.is_inside(PID, me.global_position), me.global_position, n, off])
 	_check(_same(Net.shared.get(HoursKeeper.BROKEN, {}), e["broken"]) and not (e["broken"] as Dictionary).is_empty(),
 		"K7 the broken lock is still broken (the shop shut at this hour): %s, kept %s" % [Net.shared.get(HoursKeeper.BROKEN, {}), e["broken"]])
 	var now: float = main.trains.now()
@@ -262,9 +285,10 @@ func _end() -> void:
 	for f in ["world.json", "world.json.new", "expect.json"]:
 		DirAccess.remove_absolute(ws.folder + f)
 	DirAccess.remove_absolute(ws.folder)
-	if checks != 11:
+	var want := 12 if boat else 11
+	if checks != want:
 		failed += 1
-		print("CHECK FAIL: world keeps, %d verdicts, 11 expected (a step did not run)" % checks)
+		print("CHECK FAIL: world keeps, %d verdicts, %d expected (a step did not run)" % [checks, want])
 	print("WORLDKEEPS: ", "PASS" if failed == 0 else "FAIL (%d)" % failed)
 	Net.share("worldkeeps_done", true)
 	await _wait(1.0)

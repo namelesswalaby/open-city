@@ -13,6 +13,7 @@ const City := preload("res://core/city.gd")
 const Combat := preload("res://core/combat.gd")
 const Radio := preload("res://core/radio.gd")
 const Windows := preload("res://core/windows.gd")
+const BulletMarks := preload("res://core/bullet_marks.gd")
 const Blood := preload("res://core/blood.gd")
 const FarCrowd := preload("res://core/far_crowd.gd")
 const CarSound := preload("res://core/car_sound.gd")
@@ -77,12 +78,14 @@ var trains: Node                 # trains on the map's lines; see core/trains.gd
 var freight: Node                # freight trains a map file places on open ground; see core/freight.gd
 var barks: Node                  # lines people say unasked, over the head, on every machine in earshot (core/barks.gd; docs/people.md Job 7)
 var flybys: Node                 # planes overhead, flown by a pilot that sees ahead; see core/flybys.gd (item 300)
+var bank_branches: Node          # core/bank_branches.gd: any building a bank branch (item 794)
 var purse_loss: Node             # core/purse_loss.gd: a death drops the purse's share, an arrest gives it to the police (item 497)
 var staff_line: Node             # core/staff_line.gd: a staff-only line's riders, passes and security line (item 355)
 var ads: Node                    # billboards and posters, from mods/*/ads/ (core/ads.gd; item 330)
 var metro_sound: Node            # the Tunnel bus and the trains' sounds; see core/metro_sound.gd
 var metro_voice: Node            # the platforms' announcements: words on the boards and stand-in chimes; see core/metro_voice.gd
 var place_sound: Node            # the sound of each place, a bed by the listener's distance; see core/place_sound.gd
+var bullet_marks: BulletMarks    # a shot wall keeps the mark; see core/bullet_marks.gd
 var windows: Windows             # building windows that break; see core/windows.gd
 var blood: Blood                 # blood on the ground; see core/blood.gd
 var edition_label: Label         # the version under the title (core/updater.gd, an autoload, adds how its looking for a newer one went)
@@ -143,11 +146,18 @@ func _ready() -> void:
 			map = load("res://tools/road_scene.gd").made_map(map)
 		elif arg == "--country":               # the country tool runs on a map of its own, made in tools/country.gd
 			map = load("res://tools/country.gd").made_map(map)
-		elif (arg == "--waytraffic" or arg == "--ways") and not Array(OS.get_cmdline_user_args()).any(func(a): return a.begins_with("--map=") or a.begins_with("--town=")):
-			map = load("res://tools/ways.gd").made_map(map)   # ...and so do the ways tool (tools/ways.gd; with --map= it runs on that map) and the tool for traffic on ways (with --town=, a town's streets: tools/town_traffic.gd)
+		elif (arg == "--waytraffic" or arg == "--ways" or arg == "--notraffic") and not Array(OS.get_cmdline_user_args()).any(func(a): return a.begins_with("--map=") or a.begins_with("--town=")):
+			map = load("res://tools/ways.gd").made_map(map)
+			if arg == "--notraffic":
+				for way: Dictionary in map["ways"]:
+					if way["name"] == "lane":
+						way["traffic"] = false   # (item 837: tools/no_traffic.gd)
+			# ...and so do the ways tool (tools/ways.gd; with --map= it runs on that map) and the tool for traffic on ways (with --town=, a town's streets: tools/town_traffic.gd)
 		elif (arg == "--sluice" or arg == "--milldrive" or arg == "--quarrydrive") and not Array(OS.get_cmdline_user_args()).any(func(a): return a.begins_with("--map=")):
 			map_id = MAP_ID                    # the sluice check runs at the mill, on the game's own map (tools/sluice.gd)
 			map = Mods.maps.get(map_id, {})
+		elif arg == "--bus-street" or arg == "--bus-street=guest":     # the bus street check: the ways tool's land, a test street with a block at each end, a crossing and a placed bus line (tools/bus_street.gd; item 798)
+			map = load("res://tools/bus_street.gd").made_map(map)
 		elif arg == "--crossing" or arg == "--crossing=guest":     # the railroad crossing check: the ways tool's land, a ring of road and a crossing on it (tools/crossing.gd; item 789)
 			map = load("res://tools/crossing.gd").made_map(map)
 		elif arg == "--rampjoin":              # the ramp join check: the ways tool's land and a motorway with ramps joined at its lane's edge (tools/ramp_join.gd; item 707)
@@ -196,6 +206,9 @@ func _ready() -> void:
 	windows.name = "Windows"
 	add_child(windows)
 	windows.setup(self)
+	bullet_marks = BulletMarks.new()
+	add_child(bullet_marks)
+	bullet_marks.setup(self)
 	blood = Blood.new()
 	add_child(blood)
 	blood.setup(self)
@@ -223,6 +236,10 @@ func _ready() -> void:
 	purse_loss.name = "PurseLoss"
 	add_child(purse_loss)
 	purse_loss.setup(self)
+	bank_branches = load("res://core/bank_branches.gd").new()      # any building a bank branch: its counter, the account shared (core/bank_branches.gd; item 794)
+	bank_branches.name = "BankBranches"
+	add_child(bank_branches)
+	bank_branches.setup(self)
 	ads = load("res://core/ads.gd").new()      # billboards and posters, picked by the clock and the place (core/ads.gd; item 330)
 	ads.name = "Ads"
 	add_child(ads)
@@ -434,7 +451,7 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--mode="):
 			start_mode = arg.get_slice("=", 1)
-		elif arg == "--skatenet" or arg == "--comeback" or arg == "--districtlook" or arg == "--dress" or arg == "--bugreport" or arg == "--world" or arg == "--home" or arg == "--homelife" or arg == "--deathhang" or arg == "--watchdog" or arg == "--lagrec" or arg == "--lagrecaboard" or arg == "--homesmap" or arg.begins_with("--trylist") or arg == "--homedoor" or arg == "--shophours" or arg == "--wardrobe" or arg == "--fitting" or arg == "--bedchest" or arg == "--stairbed" or arg == "--berth" or arg == "--sluice" or arg == "--milldrive" or arg == "--quarrydrive" or arg == "--troll" or arg == "--houseboat" or arg == "--freight" or arg == "--mod" or arg == "--words" or arg.begins_with("--drivehud") or arg.begins_with("--hudbars") or arg.begins_with("--weathers") or arg.begins_with("--hudfocus") or arg.begins_with("--weaponsfit") or arg.begins_with("--photo"):
+		elif arg == "--skatenet" or arg == "--comeback" or arg == "--districtlook" or arg == "--dress" or arg == "--bugreport" or arg == "--world" or arg == "--home" or arg == "--homelife" or arg == "--deathhang" or arg == "--watchdog" or arg == "--lagrec" or arg == "--lagrecaboard" or arg == "--homesmap" or arg.begins_with("--trylist") or arg == "--homedoor" or arg == "--shophours" or arg == "--wardrobe" or arg == "--fitting" or arg == "--bedchest" or arg == "--stairbed" or arg == "--berth" or arg == "--sluice" or arg == "--milldrive" or arg == "--quarrydrive" or arg == "--troll" or arg == "--houseboat" or arg == "--houseboatprop" or arg == "--freight" or arg == "--mod" or arg == "--words" or arg.begins_with("--drivehud") or arg.begins_with("--hudbars") or arg.begins_with("--weathers") or arg.begins_with("--hudfocus") or arg.begins_with("--weaponsfit") or arg.begins_with("--photo"):
 			Net.no_capture = true      # (as for the tools in the line below)
 		elif arg.begins_with("--popin") or arg == "--talk" or arg == "--longdrive" or arg == "--tour" or arg == "--stepover" or arg.begins_with("--clothes") or arg == "--mapshots" or arg == "--closeten" or arg == "--squarejoins" or arg == "--roam":
 			Net.no_capture = true      # (as for the tools in the line below)
@@ -442,7 +459,7 @@ func _ready() -> void:
 			Net.no_capture = true      # (as for the tools in the line below)
 		elif arg in ["--west-cut", "--west-cut-check", "--north-check"]:
 			Net.no_capture = true
-		elif arg == "--shots" or arg == "--gorge" or arg == "--blockscene" or arg == "--playtest" or arg == "--clip" or arg == "--people" or arg.begins_with("--folk") or arg == "--weapons" or arg == "--drivers" or arg == "--stage" or arg == "--watch" or arg == "--lagtest" or arg == "--takecar" or arg == "--parkedtheft" or arg == "--onfoot" or arg == "--skate" or arg == "--arrive" or arg == "--uplands" or arg.begins_with("--navcheck") or arg == "--swim" or arg == "--harm" or arg == "--footing" or arg == "--fight" or arg == "--hands" or arg == "--carsound" or arg == "--brakes" or arg == "--handbrake" or arg.begins_with("--stopping") or arg == "--roll" or arg == "--padfeel" or arg == "--steerfeel" or arg == "--flight" or arg.begins_with("--airbar") or arg.begins_with("--preview") or (arg.begins_with("--radio") and not arg.begins_with("--radio-volume")) or arg == "--gore" or arg == "--cars" or arg == "--street" or arg == "--crowd" or arg == "--census" or arg == "--megacorpjobs" or arg == "--shopfronts" or arg == "--traffic" or arg == "--wreck" or arg.begins_with("--districts") or arg == "--slopes" or arg == "--limp" or arg == "--notes" or arg == "--hints" or arg == "--firsthints" or arg == "--options" or arg == "--ruleshelp" or arg == "--remap" or arg == "--cardamage" or arg == "--spike" or arg == "--windows" or arg == "--fences" or arg == "--monument" or arg.begins_with("--carfire") or arg == "--crash" or arg == "--heavy" or arg == "--dodge" or arg == "--shells" or arg == "--passengers" or arg == "--temper" or arg == "--crowdfight" or arg == "--bumps" or arg.begins_with("--bumps=") or arg == "--brawl" or arg == "--brawl=guest" or arg == "--friendhurt" or arg == "--friendhurt=guest" or arg == "--barks" or arg == "--barks=guest" or arg == "--traits" or arg == "--traits=guest" or arg == "--together" or arg == "--together=guest" or arg == "--aimed" or arg.begins_with("--aimed=") or arg == "--mood" or arg.begins_with("--mood=") or arg.begins_with("--robots") or arg.begins_with("--bodyhealth") or arg == "--hurtcost" or arg.begins_with("--mapaudit") or arg == "--police" or arg.begins_with("--pursuit") or arg == "--wanted" or arg.begins_with("--policeahead") or arg == "--arrest" or arg == "--wakeplaces" or arg == "--seatport" or arg == "--edgetalk" or arg == "--harmladder" or arg == "--court" or arg == "--rungseven" or arg == "--purseloss" or arg == "--lockdown" or arg == "--busclear" or arg == "--perimeter" or arg.begins_with("--shove") or arg.begins_with("--travel") or arg == "--pad" or arg == "--padplay" or arg == "--spawnmenu" or arg == "--ui" or arg.begins_with("--title") or arg.begins_with("--standing") or arg == "--still" or arg.begins_with("--minimap"):
+		elif arg == "--shots" or arg == "--gorge" or arg == "--blockscene" or arg == "--playtest" or arg == "--clip" or arg == "--people" or arg.begins_with("--folk") or arg == "--weapons" or arg == "--drivers" or arg == "--stage" or arg == "--watch" or arg == "--lagtest" or arg == "--takecar" or arg == "--parkedtheft" or arg == "--onfoot" or arg == "--skate" or arg == "--arrive" or arg == "--uplands" or arg.begins_with("--navcheck") or arg == "--swim" or arg == "--harm" or arg == "--footing" or arg == "--fight" or arg == "--hands" or arg == "--carsound" or arg == "--brakes" or arg == "--handbrake" or arg.begins_with("--stopping") or arg == "--roll" or arg == "--padfeel" or arg == "--camwall" or arg == "--steerfeel" or arg == "--flight" or arg.begins_with("--airbar") or arg.begins_with("--preview") or (arg.begins_with("--radio") and not arg.begins_with("--radio-volume")) or arg == "--gore" or arg == "--cars" or arg == "--street" or arg == "--crowd" or arg == "--census" or arg == "--megacorpjobs" or arg == "--shopfronts" or arg == "--traffic" or arg == "--wreck" or arg.begins_with("--districts") or arg == "--slopes" or arg == "--limp" or arg == "--notes" or arg == "--hints" or arg == "--firsthints" or arg == "--options" or arg == "--ruleshelp" or arg == "--remap" or arg == "--cardamage" or arg == "--paintedcar" or arg == "--spike" or arg == "--windows" or arg == "--bulletmarks" or arg == "--fences" or arg == "--monument" or arg.begins_with("--carfire") or arg == "--crash" or arg == "--heavy" or arg == "--dodge" or arg == "--shells" or arg == "--passengers" or arg == "--temper" or arg == "--crowdfight" or arg == "--bumps" or arg.begins_with("--bumps=") or arg == "--brawl" or arg == "--brawl=guest" or arg == "--friendhurt" or arg == "--friendhurt=guest" or arg == "--copspanic" or arg == "--barks" or arg == "--barks=guest" or arg == "--traits" or arg == "--traits=guest" or arg == "--together" or arg == "--together=guest" or arg == "--aimed" or arg.begins_with("--aimed=") or arg == "--mood" or arg.begins_with("--mood=") or arg.begins_with("--robots") or arg.begins_with("--bodyhealth") or arg == "--hurtcost" or arg.begins_with("--mapaudit") or arg == "--police" or arg.begins_with("--pursuit") or arg == "--wanted" or arg.begins_with("--policeahead") or arg == "--arrest" or arg == "--wakeplaces" or arg == "--seatport" or arg == "--edgetalk" or arg == "--harmladder" or arg == "--court" or arg == "--rungseven" or arg == "--purseloss" or arg == "--lockdown" or arg == "--busclear" or arg == "--perimeter" or arg.begins_with("--shove") or arg.begins_with("--travel") or arg == "--pad" or arg == "--padplay" or arg == "--spawnmenu" or arg == "--ui" or arg.begins_with("--title") or arg.begins_with("--standing") or arg == "--still" or arg.begins_with("--minimap"):
 			Net.no_capture = true      # automated runs leave the real mouse alone
 		elif arg.begins_with("--car-volume="):        # how loud engines, tyres, horns and crashes are on this machine, in dB (default -3; -80 = silent)
 			_car_volume_db = float(arg.get_slice("=", 1))
@@ -520,6 +537,10 @@ func _ready() -> void:
 			var trip: Node = load("res://tools/travel.gd").new()
 			add_child(trip)
 			trip.run(self, arg.get_slice("=", 1) if arg.contains("=") else "tour")
+		elif arg == "--namefit":          # check: a first name that fits the body, over 2,000 people (tools/name_fit.gd; item 694), then quit
+			var name_fit: Node = load("res://tools/name_fit.gd").new()
+			add_child(name_fit)
+			name_fit.run(self)
 		elif arg == "--oxgatefolk":      # development tool: Oxgate's census, its people dressed, named and minded by its district's settlers (tools/oxgate_folk.gd; item 279), then quit
 			var oxgate_folk: Node = load("res://tools/oxgate_folk.gd").new()
 			add_child(oxgate_folk)
@@ -598,6 +619,11 @@ func _ready() -> void:
 			court_tool.name = "CourtTool"
 			add_child(court_tool)
 			court_tool.run(self)
+		elif arg == "--branches":       # check, both halves (host and a guest): a second bank branch takes a deposit the first pays out, and is held up (tools/bank_branches.gd; item 794), then quit
+			var branch_tool: Node = load("res://tools/bank_branches.gd").new()
+			branch_tool.name = "BranchTool"
+			add_child(branch_tool)
+			branch_tool.run(self)
 		elif arg == "--purseloss":      # check, both halves (host and a guest): the purse lost on a death and an arrest, the account kept (tools/purse_loss.gd; item 497), then quit
 			var purse_tool: Node = load("res://tools/purse_loss.gd").new()
 			purse_tool.name = "PurseLossTool"
@@ -1014,6 +1040,9 @@ func _ready() -> void:
 			var chases_tool: Node = load("res://tools/chases.gd").new()
 			add_child(chases_tool)
 			chases_tool.run(self)
+		elif arg == "--regard":      # check: people look at the player, nerve sets for how long (tools/regard.gd; item 633), then quit
+			Net.no_capture = true
+			add_child(load("res://tools/regard.gd").new())
 		elif arg.begins_with("--alive=") and not arg.begins_with("--alive-break"):      # check: small things that make the city feel alive, one part a run: wanted, siren, searchlight, idlecam, mask, traffic (tools/alive.gd; item 298), then quit
 			Net.no_capture = true
 			var alive_tool: Node = load("res://tools/alive.gd").new()
@@ -1096,6 +1125,10 @@ func _ready() -> void:
 			var way_traffic: Node = load("res://tools/town_traffic.gd" if Array(OS.get_cmdline_user_args()).any(func(a): return a.begins_with("--town=")) else "res://tools/way_traffic.gd").new()
 			add_child(way_traffic)
 			way_traffic.run(self)
+		elif arg == "--notraffic":       # check: a way marked "traffic": false stays free of everyday cars (tools/no_traffic.gd; item 837), then quit
+			var no_traffic: Node = load("res://tools/no_traffic.gd").new()
+			add_child(no_traffic)
+			no_traffic.run(self)
 		elif arg == "--junctions":       # development tool: traffic through the city's junctions in region.json (tools/junction_traffic.gd; with --map=base:region), then quit
 			var junction_tool: Node = load("res://tools/junction_traffic.gd").new()
 			add_child(junction_tool)
@@ -1124,6 +1157,10 @@ func _ready() -> void:
 			var tighten_tool: Node = load("res://tools/tighten.gd").new()
 			add_child(tighten_tool)
 			tighten_tool.run(self)
+		elif arg == "--lampsout":        # check: a block lamps_out leaves out named ring posts, turned with the cell (tools/lampsout.gd; item 839), then quit
+			var lampsout_tool: Node = load("res://tools/lampsout.gd").new()
+			add_child(lampsout_tool)
+			lampsout_tool.run(self)
 		elif arg == "--tour":            # check: P75, a soak, the long drive by road to Stanehollow, the quarry, the mill village and home: every square loaded and freed, memory flat, the worst frame (tools/tour.gd), then quit
 			var tour_tool: Node = load("res://tools/tour.gd").new()
 			add_child(tour_tool)
@@ -1232,7 +1269,11 @@ func _ready() -> void:
 			var far_sky_tool: Node = load("res://tools/far_sky.gd").new()
 			add_child(far_sky_tool)
 			far_sky_tool.run(self)
-		elif arg == "--farcar" or arg == "--farcar=host":          # check: a standing car past 30 m is one mesh, whole again when driven, hurt or lit (tools/far_car.gd; item 799), then quit
+		elif arg == "--farclosed":       # check: a far car on a way fades out before a closed stretch and in after it, the other lane untouched (tools/far_closed.gd; item 676), then quit
+			var far_closed_tool: Node = load("res://tools/far_closed.gd").new()
+			add_child(far_closed_tool)
+			far_closed_tool.run(self)
+		elif arg == "--farcar" or arg == "--farcar=host":          # check: a standing car past 60 m is one mesh, whole again when driven, hurt or lit (tools/far_car.gd; item 799), then quit
 			var far_car_tool: Node = load("res://tools/far_car.gd").new()
 			add_child(far_car_tool)
 			far_car_tool.run(self)
@@ -1252,6 +1293,11 @@ func _ready() -> void:
 			var road_walk_tool: Node = load("res://tools/road_walk.gd").new()
 			add_child(road_walk_tool)
 			road_walk_tool.run(self)
+		elif arg == "--bridgewalk" or arg == "--bridgewalk=guest":   # check, both halves (host and a guest): people walk over the west bridge, joined to the pavements at both ends (tools/bridge_walk.gd; item 807), then quit
+			var bridge_walk_tool: Node = load("res://tools/bridge_walk.gd").new()
+			bridge_walk_tool.name = "BridgeWalkTool"
+			add_child(bridge_walk_tool)
+			bridge_walk_tool.run(self)
 		elif arg == "--pavewalk":        # check: Stanehollow's people walk on its pavements, not the road's shoulder, on region.json (tools/pave_walk.gd; item 249), then quit
 			var pave_walk_tool: Node = load("res://tools/pave_walk.gd").new()
 			add_child(pave_walk_tool)
@@ -1281,6 +1327,10 @@ func _ready() -> void:
 			var friend_tool: Node = load("res://tools/friend_hurt.gd").new()
 			add_child(friend_tool)
 			friend_tool.run(self, "guest" if arg.contains("=") else "")
+		elif arg == "--copspanic":         # check: cops can panic, a partner maimed in front of them (tools/cops_panic.gd, item 656), then quit
+			var panic_tool: Node = load("res://tools/cops_panic.gd").new()
+			add_child(panic_tool)
+			panic_tool.run(self)
 		elif arg == "--kept":       # check: kept thoughts in the cast, through a despawn, gone after their hours, bounded (tools/kept.gd, docs/people.md section 13 part C, item 456), then quit
 			var kept_tool: Node = load("res://tools/kept.gd").new()
 			add_child(kept_tool)
@@ -1379,6 +1429,10 @@ func _ready() -> void:
 			var spike: Node = load("res://tools/spike.gd").new()
 			add_child(spike)
 			spike.run(self)
+		elif arg == "--paintedcar":       # check: the painted sample car's three colours and what a car does to it (tools/painted_car.gd, item 833), then quit
+			var painted_car: Node = load("res://tools/painted_car.gd").new()
+			add_child(painted_car)
+			painted_car.run(self)
 		elif arg == "--cardamage":       # development tool: dents, breaking glass and smoke on cars (tools/cardamage.gd), then quit
 			var cardamage: Node = load("res://tools/cardamage.gd").new()
 			add_child(cardamage)
@@ -1483,6 +1537,10 @@ func _ready() -> void:
 			var dusk_tool: Node = load("res://tools/stanehollow_dusk.gd").new()
 			add_child(dusk_tool)
 			dusk_tool.run(self)
+		elif arg == "--bulletmarks":     # check: item 632, a bullet on a wall leaves a mark that stays, capped and shared (tools/bullet_marks.gd), then quit
+			var marks_tool: Node = load("res://tools/bullet_marks.gd").new()
+			add_child(marks_tool)
+			marks_tool.run(self)
 		elif arg == "--windows":         # development tool: building windows break when shot or caught in a blast (tools/windows.gd), then quit
 			var panes: Node = load("res://tools/windows.gd").new()
 			add_child(panes)
@@ -1641,6 +1699,10 @@ func _ready() -> void:
 			come_back.name = "ComeBack"          # (the same path on both machines: the guest reports to it)
 			add_child(come_back)
 			come_back.run(self)
+		elif arg == "--spawn-spot":      # check: a spawned aircraft or long vehicle lands clear or is refused (tools/spawn_spot.gd; item 716), then quit
+			var spot_tool: Node = load("res://tools/spawn_spot.gd").new()
+			add_child(spot_tool)
+			spot_tool.run(self)
 		elif arg == "--runabout-frames": # check: what the runabout costs a frame against the sedan, and that it stays upright (tools/runabout_frames.gd; item 229), then quit
 			var rf_tool: Node = load("res://tools/runabout_frames.gd").new()
 			add_child(rf_tool)
@@ -1745,6 +1807,10 @@ func _ready() -> void:
 			var adder: Node = load("res://tools/ads.gd").new()
 			add_child(adder)
 			adder.run(self, arg.get_slice("=", 1) if arg.contains("=") else "")
+		elif arg == "--bus-street" or arg == "--bus-street=guest":    # check, both halves: a placed bus line runs a street from end to end, waits at a shut crossing, the same on a guest (tools/bus_street.gd; item 798)
+			var street: Node = load("res://tools/bus_street.gd").new()
+			add_child(street)
+			street.run(self, arg.get_slice("=", 1) if arg.contains("=") else "")
 		elif arg == "--crossing" or arg == "--crossing=guest":    # check, both halves: cars and people wait at a railroad crossing, the same on a guest (tools/crossing.gd; item 789)
 			var crosser: Node = load("res://tools/crossing.gd").new()
 			add_child(crosser)
@@ -1775,6 +1841,10 @@ func _ready() -> void:
 			var steerer: Node = load("res://tools/steer_feel.gd").new()
 			add_child(steerer)
 			steerer.run(self, "--steerfeel-break" in OS.get_cmdline_user_args())
+		elif arg == "--camwall":         # test: the third-person camera never starts inside a wall (see tools/cam_wall.gd)
+			var camwall: Node = load("res://tools/cam_wall.gd").new()
+			add_child(camwall)
+			camwall.run(self)
 		elif arg == "--padfeel":         # test: sticks and triggers in proportion, the wheels follow the stick, the rumble and the light bar (see tools/pad_feel.gd)
 			var feeler: Node = load("res://tools/pad_feel.gd").new()
 			add_child(feeler)
@@ -1961,6 +2031,10 @@ func _ready() -> void:
 			var offers_tool: Node = load("res://tools/offers.gd").new()
 			add_child(offers_tool)
 			offers_tool.run(self)
+		elif arg == "--standspot":       # check: getting up from a seat never stands you past a wall (tools/stand_spot.gd; core/seats.gd, item 677)
+			var standspot_tool: Node = load("res://tools/stand_spot.gd").new()
+			add_child(standspot_tool)
+			standspot_tool.run(self)
 		elif arg == "--sitpeople":       # check, both halves (host and guest): people sit, objects job 4 (tools/sit_people.gd; core/npc.gd, core/seats.gd)
 			var sitp_tool: Node = load("res://tools/sit_people.gd").new()
 			sitp_tool.name = "SitPeopleCheck"        # (the same path on both machines: the guest reports to it)
@@ -1981,6 +2055,10 @@ func _ready() -> void:
 			freight_tool.name = "FreightCheck"       # (the same path on both machines: the guest reports to it)
 			add_child(freight_tool)
 			freight_tool.run(self)
+		elif arg == "--houseboatprop":   # check, host only: a prop frozen on the houseboat deck sails with it (item 680; tools/houseboat_prop.gd)
+			var hbp_tool: Node = load("res://tools/houseboat_prop.gd").new()
+			add_child(hbp_tool)
+			hbp_tool.run(self)
 		elif arg == "--houseboat":       # check, both halves (host and guest): player homes H10, the houseboat that moves (tools/houseboat.gd; core/home_hull.gd)
 			var houseboat_tool: Node = load("res://tools/houseboat.gd").new()
 			houseboat_tool.name = "HouseboatCheck"   # (the same path on both machines: the guest reports to it)
@@ -2011,6 +2089,11 @@ func _ready() -> void:
 			shop_tool.name = "ShopHoursCheck"    # (the same path on both machines: the guest reports to it)
 			add_child(shop_tool)
 			shop_tool.run(self)
+		elif arg == "--tall-lift":       # check, both halves (host and guest): item 797, the tall outdoor lift that comes when called (tools/tall_lift.gd)
+			var tall_lift_tool: Node = load("res://tools/tall_lift.gd").new()
+			tall_lift_tool.name = "TallLiftCheck"     # (the same path on both machines: the lift's shared run and the guest's reports)
+			add_child(tall_lift_tool)
+			tall_lift_tool.run(self)
 		elif arg == "--lobby":           # check, both halves (host and guest): item 793, a Main Street's trades' hours and an office lobby's board and lift (tools/lobby.gd)
 			var lobby_tool: Node = load("res://tools/lobby.gd").new()
 			lobby_tool.name = "LobbyCheck"       # (the same path on both machines: the guest reports to it, and the lift's press goes to the host's)
@@ -2468,7 +2551,14 @@ func request_spawn(id: String, xform: Transform3D) -> void:
 	elif def.get("kind") == "vehicle":     # never half inside the wall it was aimed at (core/vehicle.gd clear_spot; item 229)
 		var asker := players.get_node_or_null(str(Net.sender())) as Node3D
 		if asker:
-			xform = Vehicle.clear_spot(asker.get_world_3d().direct_space_state, def, xform, asker.global_position, 12.0, OS.get_cmdline_user_args().has("--spawn-unclear"))
+			var spot = Vehicle.find_spot(asker.get_world_3d().direct_space_state, def, xform, asker.global_position, 12.0, OS.get_cmdline_user_args().has("--spawn-unclear"))
+			if spot == null:        # nowhere clear of the walls and of the asker: nothing is moved, they are told (item 716)
+				if not _spawn_quiet:
+					tell.rpc_id(Net.sender(), "No room for the %s there: it would land in the wall or on you. Aim at open ground, further off." % str(def.get("name", id)))
+				if not OS.get_cmdline_user_args().has("--spawn-break=anyway"):     # made fault (tools/spawn_spot.gd): told, then made all the same
+					return
+			else:
+				xform = spot
 	var node := _server_spawn({"id": id, "xform": xform}, Net.sender())
 	if node:
 		node.set_meta("spawned_by", Net.sender())     # a player's, not the town's: breaking it is nobody's loss (police.gd)

@@ -78,7 +78,7 @@ func run(m: Node) -> void:
 
 	# B4: the map.
 	var mv: Node = main.map_view
-	var want: Array = Mods.data("buses").keys()
+	var want: Array = Hooks.get_node("base_buses").lines_of(main.city).keys()      # (item 798: a line a map places runs only where one does)
 	var listed: Array = mv.map_bus_routes()
 	var why: Array = []
 	var ok := not want.is_empty() and listed.size() == want.size()

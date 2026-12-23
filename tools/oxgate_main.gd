@@ -151,12 +151,16 @@ func run() -> void:
 	_say(squares.size() == 30 if only.is_empty() else squares.size() == only.size() * 2, "M0 %d of Main's squares are on the map" % squares.size())
 	for nm: String in squares:
 		var k: Vector2i = squares[nm]
-		me.global_position = main.ground(Vector3(k.x * 100.0, 0, 7944)) + Vector3.UP * 0.5
-		var t := 0.0
-		while t < 90.0 and not city.is_loaded(k):
-			await get_tree().create_timer(0.5).timeout
-			t += 0.5
-		await get_tree().create_timer(1.0).timeout
+		for again in 3:                                      # (a car still about when the traffic is turned off can run them over: they come back elsewhere, and the square goes)
+			me.global_position = main.ground(Vector3(k.x * 100.0, 0, 7944)) + Vector3.UP * 0.5
+			var t := 0.0
+			while t < 90.0 and not city.is_loaded(k):
+				await get_tree().create_timer(0.5).timeout
+				t += 0.5
+			await get_tree().create_timer(1.0).timeout
+			if city.is_loaded(k):
+				break
+			await get_tree().create_timer(8.0).timeout
 		var root = city.cells.get(k, {}).get("root")
 		if root == null:
 			_say(false, "%s was not built" % nm)

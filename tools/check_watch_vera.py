@@ -186,7 +186,11 @@ def main(argv):
         # one builder, one list (2026-12-10): the note is kept in .test/reports.log (roles.json, reports_local), not committed
         rl = os.path.join(root, ".test", "reports.log")
         claudia = open(rl, encoding="utf-8").read() if os.path.exists(rl) else ""
-        check("a note says so, for Claudia, in .test/reports.log", "no work of its own pushed" in claudia and "claim taken out" in claudia)
+        # a session with no commit of its own is a note the watcher commits into NOW.md (watch.sh post_note keeps
+        # "NO COMMIT OF ITS OWN" out of the local log, so that it is seen from git), as the watcher now does
+        inbox = final.split("## Back to Claudia", 1)[-1]
+        check("a note says so, for Claudia, in NOW.md (not the local log)",
+              "NO COMMIT OF ITS OWN" in inbox and "claim taken out" in inbox and "NO COMMIT OF ITS OWN" not in claudia)
         s = run(root, ["--once"], env)
         said += s
         check("it is not started again by itself", len(prompts(out)) == 1)

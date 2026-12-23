@@ -10,6 +10,17 @@ ramp that meets a motorway on its middle line back to the outer lane's edge and 
 name, as a ramp built to the rules is (WAYS must PASS); each --break= does the same and spoils it,
 no join, the wrong side, the place behind it, and WAYS must FAIL.
 
+      python tools/check_ways.py --break=oxgate-street [--break=cells] | --break=claimed
+The squares (item 838) are the grid's and the map's "cells" (Oxgate's and the other places
+outside the city), each as its block. --break=oxgate-street lays a street across another between
+corners in one of Oxgate's squares ("a way meets a street only at a corner" FAILs); with
+--break=cells, the old reading (the grid only), it passes unseen. --break=claimed counts a way's
+corner-to-corner stretch as a second road beside the street it is (J7 and "along" FAIL).
+      python tools/check_ways.py --break=id-swap | id-lose | id-blank | id-extra | id-unknown | claimed-height
+Item 838, run 2: the squares are compared one by one with the map read again from its file, and
+every id must be an installed block (each id-* spoils that, the guard FAILs); a place over a
+corner is the corner only within 0.05 m of its height (claimed-height drops that, its line FAILs).
+
       python tools/check_ways.py --growth [--break=G1|G2|G3|G4|G5|G6] [--layout=art/map/layout.json] [--map=mods/base/maps/region.json]
 The city's story (DEVLOG, Windows 57, Part 8): the ring is the late road round a city that
 grew first. Ends with its own verdict, "GROWTH: PASS" or "GROWTH: FAIL", so that WAYS stays
@@ -660,20 +671,133 @@ for (wn, pn), others in joins.items():
         if w["kind"] == "motorway" and not (o["kind"] == "ramp" and opn in (0, len(o["run"]) - 1)):
             wrong_motor.append("%s meets %s at %s" % (w["name"], o["name"], w["run"][pn][:2]))
 ramps = [(wn, w) for wn, w in enumerate(ways) if w["kind"] == "ramp"]
-street_corner_set = set()       # corners where a street or a main road runs: a ramp may end on one (Windows 15, step B)
-for _j, _row in enumerate((m.get("grid", {}) or {}).get("rows", [])):
-    for _i, _ch in enumerate(str(_row)):
-        if _ch not in ". ":
-            _g = m["grid"].get("origin", [0, 0])
-            street_corner_set |= {(_g[0] + _i + a, _g[1] + _j + b) for a in (0, 1) for b in (0, 1)}
-for _e in m.get("main_roads", []):
-    _run = _e.get("run", []) if isinstance(_e, dict) else _e
-    for _n in range(len(_run) - 1):
-        _at, _to = tuple(_run[_n]), tuple(_run[_n + 1])
-        street_corner_set.add(_at)
-        while _at != _to:
-            _at = (_at[0] + (_to[0] > _at[0]) - (_to[0] < _at[0]), _at[1] + (_to[1] > _at[1]) - (_to[1] < _at[1]))
-            street_corner_set.add(_at)
+# --- the city's squares beside the ways (Windows 15, part 7) ---
+BLOCKS = os.path.join(HERE, "..", "mods", "base", "blocks")
+grid = m.get("grid", {}) or {}
+legend = m.get("legend", {}) or {}
+g_rows = [str(r) for r in grid.get("rows", [])]
+g_turns = [str(r) for r in grid.get("turns", [])]
+g0 = grid.get("origin", [0, 0])
+letters = {}                    # (i, j) -> the grid's letter there
+for j, row in enumerate(g_rows):
+    for i, ch in enumerate(row):
+        if ch not in ". ":
+            letters[(g0[0] + i, g0[1] + j)] = ch
+bad_legend = sorted({ch for ch in letters.values() if ch not in legend})
+# Item 838: every square the map has, as its block's id. The grid's letters are resolved once
+# through the legend; then "cells" (Oxgate's squares and the other places outside the city: 295
+# on 2026-12-22) is laid on top, as core/city.gd does. Before, only the grid was read, and the
+# street, corner, B2 and spawn checks below never looked at a square of "cells".
+# --break=cells puts the old reading back (the grid only), to show the fault it hid.
+listed = {k: str(legend.get(ch, "")) for k, ch in letters.items()}
+_breaks = set(a.split("=", 1)[1].upper() for a in sys.argv[1:] if a.startswith("--break="))
+CELLS_READ = "CELLS" not in _breaks
+cells_of_map = [c for c in (m.get("cells", []) or []) if isinstance(c, dict) and "at" in c]
+if "ID-UNKNOWN" in _breaks and cells_of_map:          # item 838 run 2: the map names a block that is not installed
+    cells_of_map[0] = dict(cells_of_map[0], block="base:no_such_block")
+if CELLS_READ:
+    for c in cells_of_map:
+        listed[(int(c["at"][0]), int(c["at"][1]))] = str(c.get("block", ""))
+map_squares = set(letters) | {(int(c["at"][0]), int(c["at"][1])) for c in cells_of_map}
+missing = [v for v in legend.values() if not any(os.path.exists(os.path.join(BLOCKS, str(v).split(":")[-1] + e)) for e in (".json", ".tscn"))]
+turns_ok = len(g_turns) == len(g_rows) and all(len(t) == len(r) and all(c in "0123" for c in t) for t, r in zip(g_turns, g_rows))
+check('every letter of the grid is in the legend, every legend block is a file in mods/base/blocks/, and "turns" has the grid\'s shape, digits 0 to 3',
+      not bad_legend and not missing and turns_ok, few(["letter " + c for c in bad_legend] + ["no file for " + v for v in missing] + ([] if turns_ok else ["turns"]))
+      if (bad_legend or missing or not turns_ok) else "%d grid squares, %d blocks" % (len(letters), len(legend)))
+# Item 838, run 2 (Codex 952): the guard compares square by square against the map read again
+# from its file, as core/city_shape.gd reads it (a grid letter through the legend, letters not in
+# it skipped; then each of "cells" by its "at", the later winning), not against the reading it
+# guards; and every id must be a block installed in mods/base/blocks/ (the game warns and leaves
+# out a square whose block is not). Run 1's guard compared the reading with itself: a swapped
+# square or an id with no block passed. Its own faults, in memory, on the reading:
+# --break=id-swap (two squares' ids swapped), --break=id-lose (a square dropped), --break=id-blank
+# (an id emptied), --break=id-extra (a square the map has not), --break=id-unknown (the map names
+# a block that is not installed).
+def _expected_squares():
+    raw = json.load(open(path, encoding="utf-8"))
+    gr = raw.get("grid", {}) or {}
+    lg = raw.get("legend", {}) or {}
+    o = gr.get("origin", [0, 0])
+    out = {}
+    for j, row in enumerate(str(r) for r in gr.get("rows", [])):
+        for i, ch in enumerate(row):
+            if ch in lg:
+                out[(int(o[0]) + i, int(o[1]) + j)] = str(lg[ch])
+    first_cell = True
+    for c in raw.get("cells", []) or []:
+        if isinstance(c, dict):
+            at = c.get("at", [0, 0])
+            out[(int(at[0]), int(at[1]))] = str(c.get("block", ""))
+            if first_cell and "at" in c and "ID-UNKNOWN" in _breaks:
+                out[(int(at[0]), int(at[1]))] = "base:no_such_block"
+            first_cell = first_cell and "at" not in c
+    return out
+expected_sq = _expected_squares()
+if "ID-SWAP" in _breaks:
+    a_, b_ = (-70, 66), (62, -53)
+    if not (a_ in listed and b_ in listed and listed[a_] != listed[b_]):
+        a_, b_ = next((x, y) for x in sorted(listed) for y in sorted(listed) if listed[x] != listed[y])
+    listed[a_], listed[b_] = listed[b_], listed[a_]
+    print("broken: the ids of squares %s and %s swapped" % (list(a_), list(b_)))
+if "ID-LOSE" in _breaks:
+    _k = (int(cells_of_map[0]["at"][0]), int(cells_of_map[0]["at"][1])) if cells_of_map else sorted(listed)[0]
+    del listed[_k if _k in listed else sorted(listed)[0]]
+if "ID-BLANK" in _breaks:
+    listed[sorted(listed)[0]] = ""
+if "ID-EXTRA" in _breaks:
+    listed[(10 ** 5, 10 ** 5)] = "base:oxgate_paddock"
+_installed = {}
+def _is_installed(bid):
+    if bid not in _installed:
+        _installed[bid] = bool(bid) and any(os.path.exists(os.path.join(BLOCKS, bid.split(":")[-1] + e)) for e in (".json", ".tscn"))
+    return _installed[bid]
+id_wrong = (["%s: read %s, the map has %s" % (list(k), listed.get(k, "nothing") or '""', expected_sq.get(k, "nothing"))
+             for k in sorted(set(listed) | set(expected_sq)) if listed.get(k) != expected_sq.get(k)]
+            + ["%s: %s is not a block in mods/base/blocks/" % (list(k), v or '""') for k, v in sorted(expected_sq.items()) if not _is_installed(v)])
+check("item 838: the squares checked below are every square the map has, the grid's and those of \"cells\", each as its own block, square by square, every one installed",
+      set(listed) == map_squares and not id_wrong,
+      "%d squares read of %d the map has (%d in the grid, %d in \"cells\")%s" % (len(listed), len(map_squares), len(letters), len(cells_of_map),
+                                                                              ("; " + few(id_wrong)) if id_wrong else ", each the map's own block"))
+
+def cpos(c):
+    return ((c[0] - 0.5) * CELL, (c[1] - 0.5) * CELL)
+
+def block_says(block):
+    """What a listed block's file says about streets and ways: (makes streets, may carry a way).
+    A block with "roads": false makes no street on its sides (the city lays one only where a
+    square beside it does: core/city.gd, _build_roads); one with "ways_through": true is drawn
+    round a way that crosses it (the plat's greens, Windows 37). Read from the .json, or from
+    the `more` of a block scene (.tscn), which is where a scene keeps such settings."""
+    name = str(block).split(":")[-1]
+    for ext in (".tscn", ".json"):
+        p = os.path.join(BLOCKS, name + ext)
+        if os.path.exists(p):
+            text = open(p, encoding="utf-8").read()
+            if ext == ".json":
+                b = json.loads(text)
+                return b.get("roads", True) is not False, b.get("ways_through", False) is True
+            more = re.search(r"^more = (.*)$", text, re.M)
+            more = more.group(1) if more else ""
+            return '"roads": false' not in more, '"ways_through": true' in more
+    return True, False
+
+says = {ch: block_says(ch) for ch in set(listed.values())}
+streets = set()                 # sides between two neighbouring corners: (corner, corner), sorted
+for (i, j) in listed:
+    for a, b, other in (((i, j), (i + 1, j), (i, j - 1)), ((i, j + 1), (i + 1, j + 1), (i, j + 1)),
+                        ((i, j), (i, j + 1), (i - 1, j)), ((i + 1, j), (i + 1, j + 1), (i + 1, j))):
+        if says[listed[(i, j)]][0] or (other in listed and says[listed[other]][0]):
+            streets.add((a, b))
+for entry in m.get("main_roads", []):
+    run = entry.get("run", []) if isinstance(entry, dict) else entry
+    for n in range(len(run) - 1):
+        at, to = tuple(run[n]), tuple(run[n + 1])
+        while at != to:
+            nxt = (at[0] + (to[0] > at[0]) - (to[0] < at[0]), at[1] + (to[1] > at[1]) - (to[1] < at[1]))
+            streets.add(tuple(sorted((at, nxt))))
+            at = nxt
+street_corners = {c for st in streets for c in st}
+street_corner_set = street_corners   # item 838 (run 2): the corners the streets really have, the grid's and the cells', as the lines below use
 
 def on_street_corner(p):
     c = (round(p[0] / CELL + 0.5), round(p[1] / CELL + 0.5))
@@ -930,63 +1054,53 @@ near = min(math.hypot(p[0] - sp[0], p[1] - sp[2]) for w in ways for p in w["run"
 check("the spawn is by a way, 0.5 to 3 m above the ground (its y is metres above the ground: the game adds the land's height)",
       near < 150.0 and land(sp[0], sp[2]) is not None and 0.5 <= sp[1] <= 3.0, "%.0f m from the nearest place, %.1f m up" % (near, sp[1]))
 
-# --- the city's squares beside the ways (Windows 15, part 7) ---
-BLOCKS = os.path.join(HERE, "..", "mods", "base", "blocks")
-grid = m.get("grid", {}) or {}
-legend = m.get("legend", {}) or {}
-g_rows = [str(r) for r in grid.get("rows", [])]
-g_turns = [str(r) for r in grid.get("turns", [])]
-g0 = grid.get("origin", [0, 0])
-listed = {}                     # (i, j) -> letter
-for j, row in enumerate(g_rows):
-    for i, ch in enumerate(row):
-        if ch not in ". ":
-            listed[(g0[0] + i, g0[1] + j)] = ch
-bad_legend = sorted({ch for ch in listed.values() if ch not in legend})
-missing = [v for v in legend.values() if not any(os.path.exists(os.path.join(BLOCKS, str(v).split(":")[-1] + e)) for e in (".json", ".tscn"))]
-turns_ok = len(g_turns) == len(g_rows) and all(len(t) == len(r) and all(c in "0123" for c in t) for t, r in zip(g_turns, g_rows))
-check('every letter of the grid is in the legend, every legend block is a file in mods/base/blocks/, and "turns" has the grid\'s shape, digits 0 to 3',
-      not bad_legend and not missing and turns_ok, few(["letter " + c for c in bad_legend] + ["no file for " + v for v in missing] + ([] if turns_ok else ["turns"]))
-      if (bad_legend or missing or not turns_ok) else "%d squares listed, %d blocks" % (len(listed), len(legend)))
-
-def cpos(c):
-    return ((c[0] - 0.5) * CELL, (c[1] - 0.5) * CELL)
-
-def block_says(letter):
-    """What a listed block's file says about streets and ways: (makes streets, may carry a way).
-    A block with "roads": false makes no street on its sides (the city lays one only where a
-    square beside it does: core/city.gd, _build_roads); one with "ways_through": true is drawn
-    round a way that crosses it (the plat's greens, Windows 37). Read from the .json, or from
-    the `more` of a block scene (.tscn), which is where a scene keeps such settings."""
-    name = str(legend.get(letter, "")).split(":")[-1]
-    for ext in (".tscn", ".json"):
-        p = os.path.join(BLOCKS, name + ext)
-        if os.path.exists(p):
-            text = open(p, encoding="utf-8").read()
-            if ext == ".json":
-                b = json.loads(text)
-                return b.get("roads", True) is not False, b.get("ways_through", False) is True
-            more = re.search(r"^more = (.*)$", text, re.M)
-            more = more.group(1) if more else ""
-            return '"roads": false' not in more, '"ways_through": true' in more
-    return True, False
-
-says = {ch: block_says(ch) for ch in set(listed.values())}
-streets = set()                 # sides between two neighbouring corners: (corner, corner), sorted
-for (i, j) in listed:
-    for a, b, other in (((i, j), (i + 1, j), (i, j - 1)), ((i, j + 1), (i + 1, j + 1), (i, j + 1)),
-                        ((i, j), (i, j + 1), (i - 1, j)), ((i + 1, j), (i + 1, j + 1), (i + 1, j))):
-        if says[listed[(i, j)]][0] or (other in listed and says[listed[other]][0]):
-            streets.add((a, b))
-for entry in m.get("main_roads", []):
-    run = entry.get("run", []) if isinstance(entry, dict) else entry
-    for n in range(len(run) - 1):
-        at, to = tuple(run[n]), tuple(run[n + 1])
-        while at != to:
-            nxt = (at[0] + (to[0] > at[0]) - (to[0] < at[0]), at[1] + (to[1] > at[1]) - (to[1] < at[1]))
-            streets.add(tuple(sorted((at, nxt))))
-            at = nxt
-street_corners = {c for st in streets for c in st}
+# Item 838: a way whose two neighbouring places stand within 1 m of two neighbouring corners IS
+# the street between them, not a second road beside it: core/ways.gd (_key_at) gives such a
+# place the corner's own key, so the stretch has the street's key and is drawn once, as the way
+# (ways.has(a, b)). The country's grid roads (row_*, col_*) run so through Oxgate's squares.
+# --break=claimed treats them as two roads again.
+# A place with a height of its own is the corner only if the corner is at that height, within
+# core/ways.gd's HEIGHT_JOIN (0.05 m; a corner the map gives no height is the seabed, -6 m):
+# a deck passing over a corner is not the street down there (item 838 run 2, Codex 952).
+# --break=claimed-height takes any place over a corner as the corner, whatever its height.
+HEIGHT_JOIN, SEABED = 0.05, -6.0
+def _corner_at(p):
+    c = (round(p[0] / CELL + 0.5), round(p[1] / CELL + 0.5))
+    if math.hypot(p[0] - cpos(c)[0], p[1] - cpos(c)[1]) > 1.0:
+        return None
+    if len(p) >= 3 and "CLAIMED-HEIGHT" not in _breaks:
+        h = corner(*c)
+        if abs(float(p[2]) - (SEABED if h is None else float(h))) > HEIGHT_JOIN:
+            return None
+    return c
+_probe_c = next(iter(sorted(street_corners)), (0, 0))
+_probe_h = SEABED if corner(*_probe_c) is None else float(corner(*_probe_c))
+_probe = [(dh, _corner_at([cpos(_probe_c)[0], cpos(_probe_c)[1], _probe_h + dh])) for dh in (0.0, 0.04, -0.04, 0.06, 5.0)]
+check("item 838: a place is a street's corner only within 0.05 m of the corner's height (core/ways.gd HEIGHT_JOIN): a deck over it is not the street",
+      [c is not None for _, c in _probe] == [True, True, True, False, False] and _corner_at(cpos(_probe_c)) == _probe_c,
+      "corner %s at %.2f m: %s" % (list(_probe_c), _probe_h, ", ".join("%+.2f m %s" % (dh, "the corner" if c else "not") for dh, c in _probe)))
+claimed = set()                 # streets that are a way's own stretch: (corner, corner), sorted
+if "CLAIMED" not in set(a.split("=", 1)[1].upper() for a in sys.argv[1:] if a.startswith("--break=")):
+    for w in ways:
+        run = w["run"] + (w["run"][:1] if w.get("closed") else [])
+        for n in range(len(run) - 1):
+            c0, c1 = _corner_at(run[n]), _corner_at(run[n + 1])
+            if c0 and c1 and abs(c0[0] - c1[0]) + abs(c0[1] - c1[1]) == 1:
+                claimed.add(tuple(sorted((c0, c1))))
+if "OXGATE-STREET" in set(a.split("=", 1)[1].upper() for a in sys.argv[1:] if a.startswith("--break=")):
+    # Item 838's fault: a street laid across another between corners in one of Oxgate's squares
+    # ("cells"): a short way from 30 m inside one Oxgate square to 30 m inside its neighbour,
+    # over the middle of the street between them. Read with the cells (as now), "a way meets a
+    # street only at a corner" must FAIL; with --break=cells as well (the old reading, the grid
+    # only), Oxgate has no streets for it to cross and that line passes without looking.
+    ox_cells = {(int(c["at"][0]), int(c["at"][1])): str(c.get("block", "")) for c in cells_of_map if "oxgate" in str(c.get("block", ""))}
+    pick = next(((i, j) for (i, j) in sorted(ox_cells) if (i + 1, j) in ox_cells and block_says(ox_cells[(i, j)])[0]
+                 and tuple(sorted(((i + 1, j), (i + 1, j + 1)))) not in claimed), min(ox_cells))
+    side_x, mid_z = (pick[0] + 0.5) * CELL, pick[1] * CELL
+    fault = {"name": "oxgate_fault_street", "kind": "country", "lanes": 2, "speed": 20, "rank": 1, "run": [[side_x - 30.0, mid_z], [side_x + 30.0, mid_z]]}
+    ways.append(fault)
+    segs.append((len(ways) - 1, 0, fault["run"][0], fault["run"][1]))
+    print("broken: a street from square %s to square %s (%s), across their street halfway between its corners" % (list(pick), [pick[0] + 1, pick[1]], listed.get(pick, "not read: the grid only")))
 
 # --- J7: what the junction rule cannot make right is the map's fault (DEVLOG, iteration 135, Part 2) ---
 # The cut (J3) makes any junction whose arms are far enough apart; it cannot make two arms that
@@ -1014,7 +1128,8 @@ def arms_at(group):
     c = (round(p[0] / CELL + 0.5), round(p[1] / CELL + 0.5))
     if c in street_corners and math.hypot(p[0] - cpos(c)[0], p[1] - cpos(c)[1]) <= 1.0:
         for d, step in ((0.0, (1, 0)), (90.0, (0, 1)), (180.0, (-1, 0)), (270.0, (0, -1))):
-            if tuple(sorted((c, (c[0] + step[0], c[1] + step[1])))) in streets:
+            st = tuple(sorted((c, (c[0] + step[0], c[1] + step[1]))))
+            if st in streets and st not in claimed:
                 out.append((d, "the street", False))
     return out
 
@@ -1096,7 +1211,7 @@ for wn, pn, a, b in segs:
             fx, fz = x - sq[0] * CELL, z - sq[1] * CELL
             if CELL / 2 - max(abs(fx), abs(fz)) > 8.0:
                 inside.append("%s in square %s at (%.0f, %.0f)" % (w["name"], list(sq), x, z))
-        close = any(seg_dist((x, z), cpos(st[0]), cpos(st[1]))[0] < 2.0 for st in street_near.get((int(math.floor(x / CELL)), int(math.floor(z / CELL))), ()))
+        close = any(seg_dist((x, z), cpos(st[0]), cpos(st[1]))[0] < 2.0 for st in street_near.get((int(math.floor(x / CELL)), int(math.floor(z / CELL))), ()) if st not in claimed)
         run_along = run_along + length / parts if close else 0.0
         if run_along > 20.0:
             along.append("%s at (%.0f, %.0f)" % (w["name"], x, z))

@@ -61,7 +61,7 @@
     "curves": { "bust": [0.6, 1.0, 1.5], "seat": [0.6, 1.0, 1.5], "vixen": { "share": 0.15, "bust": 1.9, "seat": 1.9, "cinch": 1.6, "strong": { "share": 0.35, "bust": 2.6, "seat": 2.6, "cinch": 2.1 }, "not": ["24", "25", "26"] } },
     "jock": { "strong_share": 0.35, "strong": 1.8 }
   },
-  "motion": { "near": 32.0, "check_phone": 23.0 },
+  "motion": { "near": 32.0, "check_phone": 23.0, "regard": { "range": 6.0, "front": 0.5, "hold": [0.9, 3.6], "ease": 0.3, "limit": 1.0, "head": 0.7, "shoulders": 0.3 } },
   "swing": { "thigh_l": 0.55, "thigh_r": -0.55, "upper_arm_l": -0.45, "upper_arm_r": 0.45 },
   "knees": { "shin_l": -0.9, "shin_r": 0.9 },
   "feet": { "legs": { "shin_l": "thigh_l", "shin_r": "thigh_r" }, "sole": [0, -0.48, 0.04], "near": 30, "up": 0.5, "down": 0.35, "lift": 0.12, "ease": 18 },

@@ -1,0 +1,116 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_bike_rack.glb" id="kit_bike_rack"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_campus_bollard_painted.glb" id="oxgate_campus_bollard_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_student_union_painted.glb" id="oxgate_student_union_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_union_boards_painted.glb" id="oxgate_union_boards_painted"]
+
+[node name="oxgate_campus_70_78" type="Node3D"]
+script = ExtResource("block")
+title = "The student union"
+ground_color = Color(0.36, 0.42, 0.27, 1)
+more = {"scatter": [{"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [10.5, 10.9], "kind": "tree", "count": 1, "area": [-41.7, -26.1, -41.5, -25.9], "gap": 0.5, "seed": 980, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [12.0, 12.4], "kind": "tree", "count": 1, "area": [-41.7, 19.9, -41.5, 20.1], "gap": 0.5, "seed": 981, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [11.5, 11.9], "kind": "tree", "count": 1, "area": [41.5, -22.1, 41.7, -21.9], "gap": 0.5, "seed": 982, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [9.5, 9.9], "kind": "tree", "count": 1, "area": [41.5, 23.9, 41.7, 24.1], "gap": 0.5, "seed": 983, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [7.0, 7.4], "kind": "tree", "count": 1, "area": [-32.1, 42.2, -31.9, 42.4], "gap": 0.5, "seed": 984, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [5.5, 5.9], "kind": "tree", "count": 1, "area": [-14.1, 42.2, -13.9, 42.4], "gap": 0.5, "seed": 985, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [6.5, 6.9], "kind": "tree", "count": 1, "area": [12.9, 42.2, 13.1, 42.4], "gap": 0.5, "seed": 986, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [7.5, 7.9], "kind": "tree", "count": 1, "area": [30.9, 42.2, 31.1, 42.4], "gap": 0.5, "seed": 987, "clear": [], "anywhere": true}], "street_things": [["base:bench", -44.6, -8.0, 90], ["base:bench", 44.6, 6.0, -90], ["base:hydrant", -36.4, 42.4, 0]], "street_mix": false, "roads": false, "pavement_ring": false, "paint_reach": 50}
+metadata/_about = "A square of Oxgate's downtown (docs/towns/oxgate.md). Written by tools/make_oxgate_campus.py: do not edit by hand."
+metadata/holds = [0, 0, 0, 1]
+metadata/alley = []
+metadata/drives = []
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="PavementSouth" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0, 41.0)
+script = ExtResource("paint")
+size = Vector2(100.0, 4.0)
+color = Color(0.553, 0.553, 0.533, 1)
+
+[node name="WalkElm" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0, -48.45)
+script = ExtResource("paint")
+size = Vector2(100.0, 3.1)
+color = Color(0.553, 0.553, 0.533, 1)
+
+[node name="WalkWest" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48.45, 0, -3.95)
+script = ExtResource("paint")
+size = Vector2(3.1, 85.9)
+color = Color(0.553, 0.553, 0.533, 1)
+
+[node name="WalkEast" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.45, 0, -3.95)
+script = ExtResource("paint")
+size = Vector2(3.1, 85.9)
+color = Color(0.553, 0.553, 0.533, 1)
+
+[node name="PathUnion" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0, 37.5)
+script = ExtResource("paint")
+size = Vector2(5.2, 3.0)
+color = Color(0.553, 0.553, 0.533, 1)
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Union" parent="Buildings" instance=ExtResource("oxgate_student_union_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0, -3.0)
+metadata/pad = "Union"
+metadata/walk_in = true
+metadata/height = 14.8
+metadata/front = 39
+metadata/deep = 6
+metadata/wide = 10
+metadata/about = "The student union: ten stools, one coffee urn, every cause there is"
+
+[node name="BoardsUnion" parent="Buildings" instance=ExtResource("oxgate_union_boards_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0, -3.0)
+metadata/pad = false
+
+[node name="Bikes1" parent="Buildings" instance=ExtResource("kit_bike_rack")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.0, 0, 37.8)
+metadata/pad = false
+
+[node name="Bikes2" parent="Buildings" instance=ExtResource("kit_bike_rack")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.4, 0, 37.8)
+metadata/pad = false
+
+[node name="Bikes3" parent="Buildings" instance=ExtResource("kit_bike_rack")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.0, 0, 37.8)
+metadata/pad = false
+
+[node name="Bikes4" parent="Buildings" instance=ExtResource("kit_bike_rack")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.6, 0, 37.8)
+metadata/pad = false
+
+[node name="Post1" parent="Buildings" instance=ExtResource("oxgate_campus_bollard_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -49.88, 0, 38.4)
+metadata/pad = false
+
+[node name="Post2" parent="Buildings" instance=ExtResource("oxgate_campus_bollard_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48.5, 0, 38.4)
+metadata/pad = false
+
+[node name="Post3" parent="Buildings" instance=ExtResource("oxgate_campus_bollard_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -47.0, 0, 38.4)
+metadata/pad = false
+
+[node name="Post4" parent="Buildings" instance=ExtResource("oxgate_campus_bollard_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47.0, 0, 38.4)
+metadata/pad = false
+
+[node name="Post5" parent="Buildings" instance=ExtResource("oxgate_campus_bollard_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.5, 0, 38.4)
+metadata/pad = false
+
+[node name="Lamps" type="Node3D" parent="."]
+
+[node name="Lamp1" type="Node3D" parent="Lamps"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -44.4, 0, 34.0)
+script = ExtResource("lamp")
+
+[node name="Lamp2" type="Node3D" parent="Lamps"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 44.4, 0, -34.0)
+script = ExtResource("lamp")
+
+[node name="Vehicles" type="Node3D" parent="."]

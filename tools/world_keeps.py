@@ -33,6 +33,13 @@ def main() -> int:
     folder = "_keeps_%d" % port
     base = [godot, "--headless", "--path", ROOT, "--"]
     common = ["--map=base:region", "--port=%d" % port, "--world-folder=" + folder]
+    if "--keeps-boat" in extra:
+        extra.remove("--keeps-boat")
+        common.append("--keeps-boat")          # (every copy: item 689, the houseboat claimed, a boat kept in its mooring)
+
+    if "--keeps-boat-away" in extra:
+        extra.remove("--keeps-boat-away")
+        common.append("--keeps-boat-away")     # (the made fault: the kept boat moved 100 m from its berth; K10 must go red)
 
     def run(args, limit):
         try:
@@ -77,7 +84,7 @@ def main() -> int:
         print("WORLDKEEPS: FAIL (the host never said it was ready: no guest started)")
         return 1
     guest = subprocess.Popen(base + ["--join=127.0.0.1", "--worldkeeps", "--map=base:region", "--port=%d" % port,
-                                     "--player-secret=keeps-guest"],
+                                     "--player-secret=keeps-guest"] + [a for a in common if a == "--keeps-boat"],
                              cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     outs = {}
     try:
@@ -97,7 +104,17 @@ def main() -> int:
     if "WORLDKEEPS guest: PASS" not in outs["guest:"]:
         print("guest's last lines:")
         print("\n".join(outs["guest:"].splitlines()[-15:]))
-    ok = "WORLDKEEPS: PASS" in outs["host:"] and "WORLDKEEPS guest: PASS" in outs["guest:"]
+    bad = []
+    for tag, text in (("save", out), ("host", outs["host:"]), ("guest", outs["guest:"])):
+        if "SCRIPT ERROR" in text or "Parse Error" in text:
+            bad.append("%s: a script error" % tag)
+        if "UNKNOWN" in text:
+            bad.append("%s: an UNKNOWN" % tag)
+        if "CHECK FAIL" in text and ("WORLDKEEPS: PASS" in text or "WORLDKEEPS guest: PASS" in text or "WORLDKEEPS saved: PASS" in text):
+            bad.append("%s: FAIL beside PASS" % tag)
+    for b in bad:
+        print("WORLDKEEPS: contradictory or broken log, " + b)
+    ok = not bad and "WORLDKEEPS: PASS" in outs["host:"] and "WORLDKEEPS guest: PASS" in outs["guest:"]
     ok = ok and host.returncode == 0 and guest.returncode == 0 and code == 0
     print("WORLDKEEPS: %s (exits: save %d, host %s, guest %s)" % ("PASS" if ok else "FAIL", code, host.returncode, guest.returncode))
     return 0 if ok else 1

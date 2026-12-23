@@ -76,6 +76,7 @@ mkdir -p .test
 LOGSHOW=".test/watch_$MACHINE$SFX.log"
 STATE="$ROOTDIR/.test/watch_$MACHINE$SFX.state"; LOG="$ROOTDIR/$LOGSHOW"; LOCK="$ROOTDIR/.test/watch_$MACHINE$SFX.lock"
 MINE="$ROOTDIR/.test/watch_$MACHINE$SFX.mine"   # item 333: "pid item" for each claim this watcher process made
+export OC_WATCH_LOG="$LOG"   # tools/clear_generated.sh, run by a builder's rebase (tools/hooks/pre-rebase), logs here too
 log() { printf '%s %s\n' "$(date '+%F %T')" "$*" | tee -a "$LOG"; }
 LAST=""
 idle() { [ "$1" = "$LAST" ] || { LAST="$1"; log "$1"; }; }   # the same idle line is said once, not every tick
@@ -288,7 +289,8 @@ clear_incoming() {
 # The second slot's own checkout, brought to origin/main (made if missing). Returns 1 when it cannot be.
 slot_wt() {
   WT="$ROOTDIR/.test/wt_$MACHINE$SLOT"
-  if [ -d "$WT" ]; then ( cd "$WT" && fetch_main && clear_incoming && git checkout -q --detach origin/main ) >>"$LOG" 2>&1
+  # Dave, 2026-12-22: Godot's untracked .uid/.import at a path origin/main tracks go; any other such file stays and is named
+  if [ -d "$WT" ]; then ( cd "$WT" && fetch_main && { [ -f "$ROOTDIR/tools/clear_generated.sh" ] && bash "$ROOTDIR/tools/clear_generated.sh"; true; } && clear_incoming && git checkout -q --detach origin/main ) >>"$LOG" 2>&1
   else git worktree add -q --detach "$WT" origin/main >>"$LOG" 2>&1; fi
 }
 

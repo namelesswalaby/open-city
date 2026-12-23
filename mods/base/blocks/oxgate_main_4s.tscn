@@ -8,7 +8,7 @@
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_bay_row_single_12.glb" id="kit_bay_row_single_12"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_bay_rows.glb" id="kit_bay_rows"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_bike_rack.glb" id="kit_bike_rack"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_garden_flats.glb" id="kit_garden_flats"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_garden_flats_painted.glb" id="kit_garden_flats_painted"]
 
 [node name="oxgate_main_4s" type="Node3D"]
 script = ExtResource("block")
@@ -149,21 +149,12 @@ color = Color(0.86, 0.86, 0.83, 1)
 
 [node name="Buildings" type="Node3D" parent="."]
 
-[node name="Flats" parent="Buildings" instance=ExtResource("kit_garden_flats")]
+[node name="Flats" parent="Buildings" instance=ExtResource("kit_garden_flats_painted")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0.0, 0, -26.4)
 metadata/pad = "flats"
 metadata/height = 13.3
 metadata/walk_in = true
 metadata/front = 7.0
-
-[node name="Lit" type="Node3D" parent="Buildings/Flats"]
-script = ExtResource("night_glass")
-target = NodePath("..")
-role = "glass"
-share = 0.4
-glass = Color(0.14, 0.2, 0.24, 1)
-power = 1.0
-by_world = true
 
 [node name="Yard1_bike_rack" parent="Buildings" instance=ExtResource("kit_bike_rack")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.0, 0, -17.6)

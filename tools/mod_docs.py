@@ -58,7 +58,7 @@ SUBJECTS = [
 	{"name": "lobbies", "readme": f"{BASE}/lobbies/README.md", "files": [f"{BASE}/lobbies/*.json"],
 	 "readers": ["core/blocks/board.gd"]},
 	{"name": "economy", "readme": f"{BASE}/economy/README.md", "files": [f"{BASE}/economy/*.json"],
-	 "readers": ["core/economy.gd", "core/bank.gd", "core/purse_loss.gd", "tools/bank.gd"], "names": ["baker", "shop", "pub", "filling", "van_driver", "van_guard"]},
+	 "readers": ["core/economy.gd", "core/bank.gd", "core/purse_loss.gd", "tools/bank.gd", "core/bank_branches.gd", "tools/bank_branches.gd"], "names": ["baker", "shop", "pub", "filling", "van_driver", "van_guard", "bank", "test_branch"]},
 	{"name": "homes", "readme": f"{BASE}/homes/README.md", "files": [f"{BASE}/homes/*.json"],
 	 "readers": ["core/home.gd", "core/home_*.gd", "core/homes/*.gd"]},
 	{"name": "lines", "readme": f"{BASE}/lines/README.md", "files": [f"{BASE}/lines/*.json"],

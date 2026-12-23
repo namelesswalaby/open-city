@@ -889,6 +889,12 @@ def night_step(out=None, cores=None, stop=None, clock=None):
         st = {}
     if st.get("date") != day:
         st = {"date": day, "started": now(), "done": {}}
+    elif st.get("commit") and st["commit"] != h:
+        # item 812, run 2 (Codex): a verdict is about the build it ran on. Resumed on a newer build, what the night did
+        # on the older one says nothing of this one (its load may now fail): the list starts over on the newest.
+        log("SWEEP: the night's list moves from %s to %s: its %d checks done there are run again" % (
+            st["commit"][:7], h[:7], len(st["done"])))
+        st = {"date": day, "started": now(), "done": {}, "restarts": st.get("restarts", 0) + 1}
     if not os.path.isdir(WT) or git("rev-parse", "HEAD", cwd=WT).stdout.strip() != h:
         checkout(h)
     lst = os.path.join(WT, "tools", "sweep.json")
@@ -1071,6 +1077,40 @@ def pick_checks(check, checks):
               r2 is not None and len(seen) == len(on) and len(set(seen)) == len(on) and r2["kind"] == "night"
               and not r2["not_run"] and r2["passing"] == len(on) and swept(n_, out))
         check("done once a night", night_due(out, at(3)) is None and night_step(out, stop=lambda: False, clock=at(4)) is None)
+        # item 812, run 2 (Codex): start on A, pass load, give way; B's build fails load; resume on B: B's red stands
+        out2 = tempfile.mkdtemp()
+        try:
+            A, B = "a8121" * 8, "b8121" * 8
+            cur = [A]
+            def on_build(cs, wt_, logdir, broken=(), cores=None, stop=None, **_):
+                got = {}
+                for c in cs:
+                    if stop and stop():
+                        break
+                    seen.append((cur[0], c["name"]))
+                    bad_ = c["name"] == "load" and cur[0] == B
+                    got[c["name"]] = {"verdict": "FAIL" if bad_ else "PASS", "why": "x" if bad_ else "", "seconds": 1, "tail": []}
+                return got
+            run_all, checkout = on_build, (lambda commit: cur.__setitem__(0, commit))
+            builds = lambda ref="origin/main", n=200: [(cur[0], "Iteration 4 (x): night")]
+            seen.clear()
+            calls.clear()
+            ra = night_step(out2, stop=give_way, clock=at(1))
+            done_a = json.load(open(night_file(out2)))["done"]
+            builds = lambda ref="origin/main", n=200: [(B, "Iteration 5 (x): breaks load")]
+            rb = on_build([c for c in checks if c["name"] == "load"], wt, out2)
+            json.dump({"commit": B, "subject": "Iteration 5", "started": now(), "finished": now(), "kind": "build", "broken": [],
+                       "only": None, "checks": rb}, open(os.path.join(out2, B + ".json"), "w"))
+            r3 = night_step(out2, stop=lambda: False, clock=at(2))
+            x3 = (r3 or {}).get("checks", {})
+            check("a night resumed on a newer build keeps that build's red: load FAIL on B, not A's PASS (item 812, run 2)",
+                  ra is None and done_a.get("load", {}).get("verdict") == "PASS" and r3 is not None and r3["commit"] == B
+                  and x3.get("load", {}).get("verdict") == "FAIL" and "load" in r3["red"]
+                  and all(v.get("at_commit") == B for v in x3.values() if v["verdict"] != "OFF"))
+            check("and the night's list on B is the whole list, run on B",
+                  {n for (s_, n) in seen if s_ == B} >= on and r3["kind"] == "night")
+        finally:
+            shutil.rmtree(out2, ignore_errors=True)
     finally:
         checkout, run_all, WT, builds, last_build_swept, changed_files, changed_entries = keep
         shutil.rmtree(out, ignore_errors=True)

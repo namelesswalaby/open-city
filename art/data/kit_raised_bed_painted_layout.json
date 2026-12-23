@@ -1,0 +1,12 @@
+{"size": [256, 512], "pieces": [
+{"name": "front", "rect": [8, 232, 232, 58], "wrap": false, "metres": [2.455, 0.6]},
+{"name": "back", "rect": [8, 312, 232, 58], "wrap": false, "metres": [2.455, 0.6]},
+{"name": "end", "rect": [8, 392, 116, 58], "wrap": false, "metres": [1.235, 0.6]},
+{"name": "top", "rect": [8, 8, 232, 116], "wrap": false, "metres": [2.455, 1.235]},
+{"name": "tomato leaves", "rect": [152, 144, 72, 72], "wrap": false, "metres": [0.6, 0.6]},
+{"name": "lettuce leaves", "rect": [176, 392, 48, 48], "wrap": false, "metres": [0.4, 0.4]},
+{"name": "stake", "rect": [144, 392, 12, 56], "wrap": false, "metres": [0.05, 0.8]},
+{"name": "hoop", "rect": [176, 456, 12, 24], "wrap": false, "metres": [0.05, 0.4]},
+{"name": "frost cloth", "rect": [8, 144, 128, 72], "wrap": false, "metres": [1.14, 0.66]},
+{"name": "rolled edge", "rect": [8, 472, 64, 16], "wrap": false, "metres": [0.6, 0.12]}
+]}

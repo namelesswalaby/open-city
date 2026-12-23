@@ -26,7 +26,7 @@ extends RefCounted
 ## but with no address: describe() gives a name, and the job its caller passes in.
 ##
 ## The data (mods/base/people/; each file's "about" says more):
-##     names.json   "first", "last": lists of names
+##     names.json   "women", "men", "either" (a first name fits the body drawn; a mod's "first" is taken as either), "last"
 ##     homes.json   "homes": how many people live in a block of each kind; "household"
 ##     jobs.json    "jobs": name, the kinds of block it is done at, its share, its hours
 ##     evenings.json "evenings": pastimes, as jobs are: name, the kinds of block (the first
@@ -52,7 +52,13 @@ const Hours := preload("res://core/hours.gd")
 const FIRST := 1_000_000_000      # numbers from here up are residents
 const MOST_IN_A_BLOCK := 99       # a block's places are numbered 0 to 98
 
-static var first_names: Array = []
+static var first_names: Array = []   # every first name there is (the three lists below and any mod's "first"): who is asked "any names?"
+static var women_names: Array = []   # names.json "women": drawn for a design human_rig.reads marks "woman" (item 694)
+static var men_names: Array = []
+static var either_names: Array = []  # "either", and a mod's single "first" list
+static var body_count := 0           # figures/person.json human_rig.count and .reads, to know which design a person is drawn with
+static var body_reads: Dictionary = {}
+static var name_fit_ignored := false # tests only (tools/name_fit.gd --namefit-break=flat): any name for any body, the state before item 694
 static var rosters: Dictionary = {}
 static var last_names: Array = []
 static var homes: Dictionary = {}          # block id -> how many live in one
@@ -92,6 +98,11 @@ static var settlers_ignored := false       # tests only (tools/oxgate_folk.gd --
 ## core/districts.gd (its of_square), or null for the current scene's city's, if there is one.
 static func learn_map(cells: Dictionary, districts: Object = null) -> void:
 	first_names = []
+	women_names = []
+	men_names = []
+	either_names = []
+	body_count = 0
+	body_reads = {}
 	rosters.clear()
 	last_names = []
 	homes = {}
@@ -111,7 +122,10 @@ static func learn_map(cells: Dictionary, districts: Object = null) -> void:
 	var by_name: Dictionary = {}
 	var evening_by_name: Dictionary = {}
 	for file in Mods.data("people").values():
-		first_names.append_array(file.get("first", []))
+		women_names.append_array(file.get("women", []))
+		men_names.append_array(file.get("men", []))
+		either_names.append_array(file.get("either", []))
+		either_names.append_array(file.get("first", []))     # a mod's single list is taken as either
 		for key in file.get("rosters", {}):
 			rosters[key] = file.rosters[key]
 		last_names.append_array(file.get("last", []))
@@ -184,8 +198,14 @@ static func learn_map(cells: Dictionary, districts: Object = null) -> void:
 				if h is Dictionary:
 					for kind in h:
 						homes[str(kind)] = 0 if homes_ignored.has(str(kind)) else clampi(int(h[kind]), 0, MOST_IN_A_BLOCK)
+	var rig: Variant = Mods.data("figures").get("base:person", {}).get("human_rig", {})
+	if rig is Dictionary:
+		body_count = int(rig.get("count", 0))
+		body_reads = rig.get("reads", {})
+	first_names = women_names + men_names + either_names
 	if first_names.is_empty():
 		first_names = ["Somebody"]
+		either_names = ["Somebody"]
 	if last_names.is_empty():
 		last_names = ["Nobody"]
 	_job_total = 0
@@ -310,6 +330,35 @@ static func _households_of(cell: Vector2i) -> Array:
 	return _households[cell]
 
 
+## What the body drawn for `who` reads as: "woman", "man" or "either" (the street design human_rig.install
+## picks from the same number, 1 + number_for(who, "street body") % count; human_rig.reads marks each).
+static func body_of(who: int) -> String:
+	if body_count <= 0:
+		return "either"
+	return str(body_reads.get("%02d" % (1 + Figure.number_for(who, "street body") % body_count), "either"))
+
+
+## `who`'s first name: from the list that fits the body they are drawn with, `own` being a district's own
+## list if it has one (a name another list marks for the other sex is left out of it).
+static func first_of(who: int, own: Array = []) -> String:
+	var reads := "either" if name_fit_ignored else body_of(who)
+	var pool: Array = []
+	if own.is_empty():
+		pool = either_names.duplicate()
+		if reads != "man":
+			pool.append_array(women_names)
+		if reads != "woman":
+			pool.append_array(men_names)
+	else:
+		var other: Array = men_names if reads == "woman" else women_names if reads == "man" else []
+		for n in own:
+			if not other.has(n):
+				pool.append(n)
+	if pool.is_empty():
+		pool = first_names
+	return str(pool[Figure.number_for(who, "first name") % pool.size()])
+
+
 ## Select an eligible nonresident at spawn. Keep the same number for
 ## clothes, cards, dialogue, repeat spawns and lookups that only have an ID.
 static func roster_pick(pick: int, roster: String) -> int:
@@ -320,12 +369,12 @@ static func roster_pick(pick: int, roster: String) -> int:
 		return pick
 	var candidate := pick
 	for i in 64:
-		if candidate > 0 and candidate < FIRST and first_names[Figure.number_for(candidate, "first name") % first_names.size()] in allowed:
+		if candidate > 0 and candidate < FIRST and first_of(candidate) in allowed:
 			return candidate
 		candidate = 1 + Figure.number_for(pick, roster + str(i)) % (FIRST - 1)
 	# A mod can supply a very short list. Use a known match if one exists.
 	for who in range(1, 4097):
-		if first_names[Figure.number_for(who, "first name") % first_names.size()] in allowed:
+		if first_of(who) in allowed:
 			return who
 	return pick
 
@@ -339,7 +388,7 @@ static func describe(who: int, job: String = "") -> Dictionary:
 		learn_map({})                    # (asked before any map was taken in: a name, but nobody has an address yet)
 	var out := {"who": who, "resident": false, "job": job, "hours": [0, 0], "household": -1, "home_kind": "", "work_kind": "",
 		"evening": "", "evening_at": null, "evening_hours": [0, 0], "drinks": false}
-	out["first"] = str(first_names[Figure.number_for(who, "first name") % first_names.size()])
+	out["first"] = first_of(who)
 	var p := parts(who)
 	if p.is_empty() or int(p["slot"]) >= residents_of(p["cell"]):
 		out["last"] = str(last_names[Figure.number_for(who, "last name") % last_names.size()])
@@ -360,7 +409,7 @@ static func describe(who: int, job: String = "") -> Dictionary:
 		out["district"] = str(_district_of[cell])
 		var firsts: Variant = own.get("first", [])
 		if firsts is Array and not firsts.is_empty():
-			out["first"] = str(firsts[Figure.number_for(who, "first name") % firsts.size()])
+			out["first"] = first_of(who, firsts)
 		if own.get("last") is Array and not (own["last"] as Array).is_empty():
 			lasts = own["last"]
 		if not (_settled_jobs.get(out["district"], []) as Array).is_empty():
@@ -422,6 +471,16 @@ static func knows(a: int, b: int) -> String:
 	if da.get("work") == db.get("work") and str(da.get("job", "")) != "" and str(db.get("job", "")) != "":
 		return "workmate"
 	return ""
+
+
+## Whether two of one force (an officer's file "force") know each other personally (item 656): "workmate"
+## when both were drawn to the same watch of it (one of `watches`, by each one's own number, as a
+## resident's home and workplace are drawn), or "". Not a resident's tie: officers have no address.
+## A pure function of their numbers: the same on every machine, nothing stored.
+static func force_knows(a: int, b: int, force: String, watches: int) -> String:
+	if a <= 0 or b <= 0 or a == b or force == "" or watches <= 0:
+		return ""
+	return "workmate" if Figure.number_for(a, force + " watch") % watches == Figure.number_for(b, force + " watch") % watches else ""
 
 
 ## A number from 0 to 1 for a quality: `span` is one number or [least, most], drawn by the person's own number.

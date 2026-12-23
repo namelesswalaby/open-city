@@ -20,19 +20,27 @@ extends Node
 ##                 file names the key the bindings give
 ##   guest         a guest put by another walker gets that person's card, from the host
 ##   howto         the how-to-play card has a row for the action
+##   mood          (item 657) they hear a shot: the card says how they are and that thought, in
+##                 words of deeds.json's "mind" ("On edge · heard gunfire"), no number in it
+##   traits        every walker with traits has them on the card in words, none a raw key
+##                 (the guest's verdict also asks that its card's mood, traits and company are
+##                 the host's own for that person)
+## --card-break=mind   the card says nothing of how they feel or who they are: "mood", "traits"
+##                     and the guest's verdict must fail
 ## --card-break=key   the card hears no key or button, only `hold` (a fault to be caught):
 ##                     the key's, the pad's and the guest's verdicts must fail
 ## --card-break=wide   the card looks 40 degrees aside: "to the side" must fail
 ## Ends with CARD: PASS or FAIL.
 
 const People := preload("res://core/people.gd")
+const Mood := preload("res://core/mood.gd")
 const Hints := preload("res://core/hints.gd")
 const HowTo := preload("res://core/howto.gd")
 const Controls := preload("res://core/controls.gd")
 const DIST := 8.0                # metres from the person, along their pavement
 const SIDE := 25.0               # degrees off them for "to the side"
-const EXPECTED := 7
-const PIN_EXPECTED := 15      # --card-pin: the card's 7, the pin's 7 on the host and 1 for the guest
+const EXPECTED := 9
+const PIN_EXPECTED := 17      # --card-pin: the card's 9, the pin's 7 on the host and 1 for the guest
 
 var main: Node
 var view: Node
@@ -86,6 +94,12 @@ func run(m: Node) -> void:
 	var expect: Dictionary = people.card_for(body, 1)
 	print("CARD looking at %s (%s, %s) from %.1f m, the crosshair %.2f degrees off them; asked %d times so far" % [body.name, expect["name"], expect["job"], _cam_dist(body), _off(body), int(people.stats.get("asked", 0))])
 
+	# How they are (item 657): a shot heard near them is the thought weighing most.
+	body.mood_on = true
+	Mood.feel(body, "heard_shot")
+	expect = people.card_for(body, 1)
+	var shot_says := str(people.words.get("mind", {}).get("thoughts", {}).get("heard_shot", {}).get("says", "?"))
+
 	# Not held: nothing.
 	await _wait(0.6)
 	var unheld: bool = view._panel.visible
@@ -104,6 +118,20 @@ func run(m: Node) -> void:
 		"the key [%s]: no card before it (%s); on, %s's card in %.2f s (%s, %s), gone on second tap (%s)" % [key_name, unheld, expect["name"], by_key["took"], by_key["name"], by_key["job"], by_key["after"]])
 	_say(by_pad["up"] and by_pad["name"] == expect["name"] and by_pad["stats"] and not by_pad["after"],
 		"the pad's button {%s}: on, the card in %.2f s (%s), gone on second tap (%s)" % [_pad_name(), by_pad["took"], by_pad["name"], by_pad["after"]])
+	var mood_shown: bool = by_key["text"].contains(str(expect["mood"]))
+	_say(str(expect["mood"]).contains(" · " + shot_says) and not str(expect["mood"]).begins_with(" ") and mood_shown and not _has_digit(str(expect["mood"])),
+		"they heard a shot: the card says how they are and why, in words (\"%s\", shown: %s)" % [expect["mood"], mood_shown])
+	var with_traits := 0
+	var raw: Array = []
+	var amb: Node = Hooks.get_node_or_null("base_ambient")
+	for w in amb.walkers if amb != null else []:
+		var n: Node = w["node"]
+		if is_instance_valid(n) and not n.dead and int(n.get("person")) > 0 and not n.traits().is_empty():
+			with_traits += 1
+			var said_traits := str(people.card_for(n, 1).get("traits", ""))
+			if said_traits == "" or said_traits.contains("_") or said_traits.ends_with(" · ") or said_traits.split(" · ").size() != n.traits().size():
+				raw.append("%s %s: '%s'" % [n.name, n.traits(), said_traits])
+	_say(with_traits > 0 and raw.is_empty(), "%d walkers with traits each have them on the card in words (wrong: %s; this one: '%s')" % [with_traits, raw, expect["traits"]])
 	var unseen_words := str(people.words.get("unseen", ""))
 	_say(expect["lines"].is_empty() and unseen_words != "" and by_key["text"].contains(unseen_words),
 		"nobody saw them do anything, and the card says so (\"%s\"; the card read: %s)" % [unseen_words, by_key["text"]])
@@ -164,8 +192,10 @@ func _guest_part(body: Node3D) -> void:
 	if "--card-pin" in OS.get_cmdline_user_args():
 		_say(bool(guest_report.get("pin_up")) and bool(guest_report.get("pin_stays")) and bool(guest_report.get("pin_tap_off")) and bool(guest_report.get("pin_esc")),
 			"guest: a hold locked %s's card (%s, stays %s), a tap on nobody let go (%s), Esc let go (%s)" % [expect["name"], guest_report.get("pin_up"), guest_report.get("pin_stays"), guest_report.get("pin_tap_off"), guest_report.get("pin_esc")])
-	_say(not guest_report.is_empty() and bool(guest_report.get("up")) and guest_report.get("name") == expect["name"] and guest_report.get("job") == expect["job"] and guest_report.get("stats", false) and not bool(guest_report.get("after")),
-		"guest: put %.1f m from %s and tapping the key, its own card came up in %.2f s (%s, %s) and closed on a second tap (%s)" % [float(guest_report.get("dist", -1)), expect["name"], float(guest_report.get("took", -1)), guest_report.get("name", "no report after %.0f s" % waited), guest_report.get("job", ""), guest_report.get("after", "?")])
+	var host_mind := [str(expect.get("mood", "")), str(expect.get("traits", "")), str(expect.get("company", ""))]
+	_say(not guest_report.is_empty() and bool(guest_report.get("up")) and guest_report.get("name") == expect["name"] and guest_report.get("job") == expect["job"] and guest_report.get("stats", false) and not bool(guest_report.get("after"))
+			and guest_report.get("mind", []) == host_mind and host_mind[0] != "",
+		"guest: put %.1f m from %s and tapping the key, its own card came up in %.2f s (%s, %s) and closed on a second tap (%s); its lines of character %s, the host's %s" % [float(guest_report.get("dist", -1)), expect["name"], float(guest_report.get("took", -1)), guest_report.get("name", "no report after %.0f s" % waited), guest_report.get("job", ""), guest_report.get("after", "?"), guest_report.get("mind", []), host_mind])
 
 
 @rpc("authority", "call_remote", "reliable")
@@ -180,7 +210,7 @@ func _go_there(path: NodePath) -> void:
 		var pick: Dictionary = await _stand_by_walker(me, [body])
 		if pick.get("body") != null:
 			var r: Dictionary = await _press(_event(true), body)
-			out = {"up": r["up"], "name": r["name"], "job": r["job"], "stats": r["stats"], "after": r["after"], "took": r["took"], "dist": _cam_dist(body)}
+			out = {"up": r["up"], "name": r["name"], "job": r["job"], "stats": r["stats"], "after": r["after"], "took": r["took"], "dist": _cam_dist(body), "mind": r["mind"]}
 			if "--card-pin" in OS.get_cmdline_user_args():
 				out.merge(await _guest_pin(body))
 		else:
@@ -301,7 +331,7 @@ func _event(key: bool) -> InputEvent:
 
 ## Tap the real input binding, read the active card, then tap again to close.
 func _press(e: InputEvent, body: Node3D) -> Dictionary:
-	var out := {"up": false, "name": "", "job": "", "text": "", "after": false, "took": -1.0, "target": null, "stats": false}
+	var out := {"up": false, "name": "", "job": "", "text": "", "after": false, "took": -1.0, "target": null, "stats": false, "mind": []}
 	if e == null:
 		out["name"] = "(the action has no such binding)"
 		return out
@@ -321,7 +351,8 @@ func _press(e: InputEvent, body: Node3D) -> Dictionary:
 		if label.is_visible_in_tree():
 			words.append(label.text)
 	out["text"] = " | ".join(words)
-	out["stats"] = view.pinned == null and view.following and view.card.get("full_health", 0) > 0 and view.card.has("health") and view.card.has("speed") and view._numbers.text.contains("Health ") and view._numbers.text.contains("m/s")
+	out["mind"] = [str(view.card.get("mood", "")), str(view.card.get("traits", "")), str(view.card.get("company", ""))]
+	out["stats"] = view.pinned == null and view.following and view.card.get("full_health", 0) > 0 and view.card.has("health") and view.card.has("speed") and view._numbers.text.contains("Health ") and view._numbers.text.contains("mph") and view._distance.text.ends_with(" ft")
 	await _press_for(e, false)
 	await _wait(0.3)
 	out["after"] = view._panel.visible or view.following
@@ -487,6 +518,13 @@ func _pad_name() -> String:
 
 
 # --- verdicts -------------------------------------------------------------------------------
+
+static func _has_digit(text: String) -> bool:
+	for c in text:
+		if c >= "0" and c <= "9":
+			return true
+	return false
+
 
 func _say(ok: bool, what: String) -> void:
 	said += 1

@@ -18,6 +18,8 @@ const LOOK_EVERY := 0.25         # seconds between looks for the hint while the 
 const PIN_FAR := 45.0            # a pinned card lets go of somebody this far away
 const TAP := 0.35                # seconds down to lock the person in view
 const TRACK_EVERY := 0.075      # limit crowd and line-of-sight scans while following
+const FEET := 3.28084            # feet in a metre: the card speaks American (item 601)
+const MPH := 2.23694             # miles an hour in a metre a second
 const UNSEEN := "You have not seen them do anything."      # (if the people script's words have no "unseen")
 
 var main: Node
@@ -31,6 +33,8 @@ var _locked_press := false
 var _state: Label
 var _distance: Label
 var _activity: Label
+const MIND := ["mood", "traits", "company"]      # the card's lines of character, words from the host (item 657)
+var _mind: Dictionary = {}       # those keys -> their labels
 var _numbers: Label
 var _health: Ui.Bar
 var _empty: PanelContainer
@@ -74,6 +78,12 @@ func setup(m: Node) -> void:
 	rows.add_child(_job)
 	_activity = Ui.label("", Ui.SIZE, Ui.TEXT)
 	rows.add_child(_activity)
+	for key in MIND:                 # how they feel, their traits, who they are with (item 657)
+		var label := Ui.label("", Ui.SMALL, Ui.GOLD if key == "mood" else (Ui.DIM if key == "traits" else Ui.TEXT))
+		label.name = key.capitalize()
+		label.hide()
+		rows.add_child(label)
+		_mind[key] = label
 	_health = Ui.Bar.new().setup(222, 5, Color(0.48, 0.85, 0.68))
 	rows.add_child(_health)
 	_numbers = Ui.label("", Ui.SMALL, Ui.TEXT)
@@ -196,7 +206,7 @@ func _physics_process(delta: float) -> void:
 		_show(history_changed)
 		_range_at = -INF
 	if now - _range_at >= 0.1:
-		_distance.text = "%.1f m" % me.global_position.distance_to(target.global_position)
+		_distance.text = "%d ft" % roundi(me.global_position.distance_to(target.global_position) * FEET)
 		_range_at = now
 	_state.text = "LOCKED" if pinned != null else "FOLLOWING"
 	_panel.show()
@@ -225,12 +235,16 @@ func _show(history_changed: bool = true) -> void:
 	_job.visible = job != ""
 	_activity.text = str(card.get("activity", ""))
 	_activity.visible = _activity.text != ""
+	for key in MIND:
+		var label: Label = _mind[key]
+		label.text = str(card.get(key, ""))
+		label.visible = label.text != ""
 	var hp := int(card.get("health", 0))
 	var full := int(card.get("full_health", 0))
 	_health.visible = full > 0
 	_health.value = clampf(float(hp) / maxf(1.0, full), 0.0, 1.0)
 	_health.colour = Ui.WARN if _health.value < 0.3 else Color(0.48, 0.85, 0.68)
-	_numbers.text = ("Health %d / %d     " % [hp, full] if full > 0 else "") + "Speed %.1f m/s" % float(card.get("speed", 0.0))
+	_numbers.text = ("Health %d / %d     " % [hp, full] if full > 0 else "") + "Speed %d mph" % roundi(float(card.get("speed", 0.0)) * MPH)
 	if not history_changed:
 		return
 	for old in _lines.get_children():

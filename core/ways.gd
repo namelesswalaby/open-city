@@ -105,6 +105,7 @@ var seg_way := PackedInt32Array()    # stretch -> which way
 var seg_at := PackedInt32Array()     # stretch -> which place of its way it starts at
 var in_cell: Dictionary = {}         # square -> PackedInt32Array: the stretches whose middle line crosses it
 var near: Dictionary = {}            # square -> true: a way may shape the land here
+var shut: Dictionary = {}            # item 837: a stretch (Vector4i a, b, both directions) of a way the map says is "traffic": false -> true; everyday cars keep off it, the player and police do not ask
 var faults: Array = []               # what is wrong with the map's ways, in words
 var _grid: Dictionary = {}           # square -> its stretches by 10 m bucket (made when first asked for)
 var _material: StandardMaterial3D
@@ -240,6 +241,8 @@ func setup(c: Node, defs) -> void:
 					cut_spans.append([int(span[0]), int(span[1])])
 				else:
 					faults.append("%s: a cut that is not [first place, last place]" % w["name"])
+		var no_cars: bool = not bool(d.get("traffic", true)) and not OS.get_cmdline_user_args().has("--notraffic-old")
+		w["traffic"] = not no_cars      # (item 837, run 2: core/far_crowd.gd leaves such a way out of its far lanes)
 		for n in keys.size() - 1:
 			var a: Vector2i = keys[n]
 			var b: Vector2i = keys[n + 1]
@@ -264,6 +267,9 @@ func setup(c: Node, defs) -> void:
 			seg_at.append(n)
 			w["segs"].append(id)
 			_join(a, b, w["one_way"])
+			if no_cars:
+				shut[Vector4i(a.x, a.y, b.x, b.y)] = true
+				shut[Vector4i(b.x, b.y, a.x, a.y)] = true
 			city._ranks[edge] = {"rank": w["rank"], "speed": w["speed"]}
 			# Which squares its middle line crosses, and which it may shape the land of.
 			var reach: float = seg[id][6] + BLEND
@@ -859,6 +865,35 @@ func deck_top(id: int, x: float, z: float) -> float:
 	var d := Vector2(s[2] - s[0], s[3] - s[1])
 	var t := clampf((Vector2(x - s[0], z - s[1])).dot(d) / maxf(d.length_squared(), 0.001), 0.0, 1.0)
 	return lerpf(s[4], s[5], t) + deck_lift
+
+
+## Item 807: the top of the highest deck whose paving (its pavements too) is over a place, or NAN where none is.
+## A walker put on a bridge's footway stands here, not on the land under it (mods/base/scripts/ambient.gd).
+func deck_under(x: float, z: float) -> float:
+	var k := Vector2i(roundi(x / city.cell_size), roundi(z / city.cell_size))
+	if _grid.get(k) == null:
+		_make_grid(k)
+	var g: Array = _grid.get(k, [])
+	if g.is_empty():
+		return NAN
+	var cs: float = city.cell_size
+	var n := int(cs / BUCKET)
+	var here: PackedInt32Array = g[clampi(int((z - (k.y - 0.5) * cs) / BUCKET), 0, n - 1) * n + clampi(int((x - (k.x - 0.5) * cs) / BUCKET), 0, n - 1)]
+	var best := NAN
+	var p := Vector2(x, z)
+	for id in here:
+		if id >= seg.size() or seg[id][7] < 0.5:
+			continue
+		var s := _ready_seg(id)
+		var a := Vector2(s[0], s[1])
+		var d := Vector2(s[2], s[3]) - a
+		var w: Dictionary = list[seg_way[id]]
+		if p.distance_to(a + d * clampf((p - a).dot(d) / maxf(d.length_squared(), 0.0001), 0.0, 1.0)) > float(w["width"]) * 0.5 + outside(str(w["kind"])):
+			continue
+		var top := deck_top(id, x, z)
+		if is_nan(best) or top > best:
+			best = top
+	return best
 
 
 ## Is the stretch between two junctions a deck?

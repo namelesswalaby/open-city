@@ -16,6 +16,11 @@ var loops_n := 0
 var crossings := 0                     # joins made between loops (for the check)
 var _grid := {}                        # Vector2i -> PackedInt32Array, buckets of `join` metres
 var _bucket := 26.0
+var done := false                      # the build finished (a spread build is not, until its last slice)
+var slices := 1                        # the physics steps a spread build took (item 653, run 2)
+var _budget := 0                       # µs a physics step may spend building, 0: all at once
+var _slice := 0                        # when this step's slice began
+var _city_gone := false
 
 
 ## Settings, read once: mods/*/people/errands.json's "errands".
@@ -34,13 +39,19 @@ static func conf() -> Dictionary:
 ## of loops: the closest pair of points that passes (no motorway between, not through lanes), and a
 ## second at least `second_apart` from the first; then any group of fewer than three loops is tried
 ## again out to `reach_alone` (a park's own path, 30 m in from its edge, crosses the grass).
-func build(city: Node, loops: Array) -> void:
+## `budget_usec` (item 653, run 2): over 0, the build is spread over physics steps, at most that long in
+## each (await it; the walkers' network built again over Oxgate was one step of 79 to 107 ms). 0: at once.
+func build(city: Node, loops: Array, budget_usec: int = 0) -> void:
+	_budget = budget_usec
+	_slice = Time.get_ticks_usec()
 	var c := conf()
 	var join := float(c["join"])
 	var step := float(c.get("step", 10.0))
 	_bucket = maxf(join, 1.0)
 	loops_n = loops.size()
 	for li in loops.size():
+		if _budget > 0:
+			await _pause(city)
 		var loop: Array = loops[li]
 		var n := loop.size()
 		var first := points.size()
@@ -68,7 +79,7 @@ func build(city: Node, loops: Array) -> void:
 		if not _grid.has(key):
 			_grid[key] = PackedInt32Array()
 		_grid[key].append(i)
-	_join(city, join, {})
+	await _join(city, join, {})
 	# A second, longer reach for loops still nearly alone.
 	var reach := float(c.get("reach_alone", 50.0))
 	if reach > join:
@@ -88,7 +99,8 @@ func build(city: Node, loops: Array) -> void:
 				if not _grid.has(key):
 					_grid[key] = PackedInt32Array()
 				_grid[key].append(i)
-			_join(city, reach, only)
+			await _join(city, reach, only)
+	done = not _city_gone
 
 
 func _add(p: Vector3, li: int) -> void:
@@ -104,6 +116,8 @@ func _join(city: Node, reach: float, only: Dictionary) -> void:
 	var apart := float(c.get("second_apart", 40.0))
 	var pairs := {}                         # Vector2i(loop, loop) -> [[distance, i, j], ...]
 	for i in points.size():
+		if _budget > 0 and i % 64 == 0:
+			await _pause(city)
 		var li := loop_of[i]
 		if not only.is_empty() and not only.has(li):
 			continue
@@ -119,6 +133,10 @@ func _join(city: Node, reach: float, only: Dictionary) -> void:
 				pairs[key] = []
 			pairs[key].append([d, i, j])
 	for key in pairs:
+		if _budget > 0:
+			await _pause(city)
+		if _city_gone:
+			return
 		var cands: Array = pairs[key]
 		cands.sort_custom(func(x, y): return x[0] < y[0])
 		var made: Array = []
@@ -136,6 +154,17 @@ func _join(city: Node, reach: float, only: Dictionary) -> void:
 			_link(cand[1], cand[2])
 			made.append(a)
 			crossings += 1
+
+
+## A spread build's slice is over when it has spent its budget: the rest waits for the next physics step.
+func _pause(city: Node) -> void:
+	if Time.get_ticks_usec() - _slice < _budget:
+		return
+	await Engine.get_main_loop().physics_frame
+	slices += 1
+	_slice = Time.get_ticks_usec()
+	if not is_instance_valid(city) or not city.is_inside_tree():
+		_city_gone = true
 
 
 ## Whether a person may walk straight from a to b: no motorway, not through lanes. Remembered

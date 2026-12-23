@@ -1,0 +1,4 @@
+{"size": [1024, 192], "pieces": [
+{"name": "iron post", "rect": [8, 8, 45, 171], "wrap": false, "metres": [0.5, 1.9]},
+{"name": "ball cap", "rect": [72, 8, 48, 32], "wrap": false, "metres": [1.0, 0.7]}
+]}

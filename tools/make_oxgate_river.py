@@ -65,6 +65,8 @@ ROOT = os.path.normpath(os.path.join(HERE, ".."))
 MAP = os.path.join(ROOT, "mods", "base", "maps", "region.json")
 BREAK = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--break=")), "") if __name__ == "__main__" else ""
 
+IN_THE_MAP = True       # The gorge, Main's bridge, the bluff stair and the park's road, put in the map by tools/make_region.py. Main Street went onto main
+                        # without them (2026-12-22: the river stopped at both ends, a pond a kilometre long); on with the reach south (tools/make_oxgate_reach.py).
 MAIN = 7950.0                                   # Main Street's middle line (row_5_1)
 WAY = "row_5_1"
 CELL = 100.0

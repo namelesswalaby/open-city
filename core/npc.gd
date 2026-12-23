@@ -121,7 +121,7 @@ var carries := ""             # the gun they carry, "" = none (host only; see "a
 var drawn := ""               # the weapon in their hand just now. Set by the host, shared with everyone.
 var hold_fire := false        # after someone but not to hurt them (host only; script mods set it)
 var relentless := false       # set on by go_after(): does not give up because the quarry is in a car or far off
-var nerve := 0.5              # 0 to 1: how hard to frighten (host only)
+var nerve := 0.5              # 0 to 1: how hard to frighten (drawn in setup() from the spawn data, the same on every machine; what it decides is the host's)
 var temper := 0.5             # 0 to 1: how quick to anger (host only)
 var draws_at := 2.0           # armed, with this much temper: goes for someone shooting nearby (2 = never)
 var _crowd: Dictionary = {}   # the data file's "crowd": how a fight seen, or a shot heard from further off, is met (see_fight)
@@ -239,6 +239,12 @@ var _help_t := 0.0
 var _help_friend := false        # host: helping one they know who was hurt (friend_hurt), for at most _help_left seconds
 var _help_left := 0.0
 var friend_answer := ""          # host: how they last answered one they know being hurt (reactions.json "friend_hurt"; for checks)
+# One of a force (an officer's file "force": the police, the county's, ...): every other of it is theirs by
+# affiliation, a tie like a household's, and some know each other too (People.force_knows: the same watch).
+var force := ""
+var force_watches := 0
+var maimed_answer := ""          # host: how they last answered a partner maimed (reactions.json "partner_maimed"; item 656; for checks)
+var _routed_until := -INF        # host: routed (a partner maimed in front of them): till then nobody sets them on a player again
 # A body found (docs/people.md Job 5; reactions.json "body_found"; tools/body_found.gd). Host only.
 var killed_at_us := 0
 var killed_by := 0               # host: the player who killed them (0: none, or a person: killed_by_who)
@@ -449,6 +455,8 @@ func setup(def: Dictionary, data: Dictionary) -> void:
 	corpse_time = float(def.get("corpse_time", 20.0))
 	run_speed = float(def.get("run_speed", 4.5))
 	flees = bool(def.get("flees", true))
+	force = str(def.get("force", ""))
+	force_watches = int(def.get("force_watches", 0))
 	sees_harm = float(def.get("sees_harm", 14.0))
 	path = data.get("path", [])
 	path_i = int(data.get("path_i", 0))
@@ -948,8 +956,8 @@ func _show_drawn() -> void:
 ## them and use what they fight with, unless `hold_fire` is set. Call it again to keep
 ## them at it; calm() calls them off.
 func go_after(peer: int, seconds: float = 20.0) -> void:
-	if dead or legless:
-		return
+	if dead or legless or routed():
+		return             # (routed: the police's 0.5 s round would send them straight back in: item 656)
 	if angry <= 0.0 or foe != peer:
 		Hooks.emit("npc_angry", {"entity": self, "at": peer})
 	angry = seconds
@@ -2215,6 +2223,44 @@ func dodge(side: Vector3, secs: float) -> void:
 	sleeping = false
 
 
+## A vehicle is coming at them (item 655; core/vehicle.gd warn_walkers, ten times a second while
+## they are in its way): do they know? Facing it (within "see_arc" of their front) and not on the
+## phone, they see it as soon as they are warned; otherwise only once it is "late_secs" off, unless
+## `heard` (its horn, its siren, its tyres skidding). Seen, they flinch for a moment by their nerve
+## ("flinch_secs" [at no nerve, at all nerve]), then dive one way for "dive_secs", once, not
+## re-aimed: the way off its line ("wrong_way" of the time the other way, across it). `side` is the
+## way off its line on their side, flat; `from` where it is; `due` seconds till it reaches them.
+## mods/base/rules/dodging.json. Host only.
+var _notice_at := -1.0           # host: when (s) the dive starts, once they have noticed; -1 not yet
+var _dive_side := Vector3.ZERO    # host: the way they will dive, chosen once when they notice
+var _dive_till := 0.0             # host: till when (s) they keep to the dive, warned or not
+var noticed := 0                  # times they have noticed a vehicle coming (host; for tests)
+
+func see_coming(side: Vector3, from: Vector3, due: float, heard: bool, conf: Dictionary) -> void:
+	var now := Time.get_ticks_msec() / 1000.0
+	if now < _dive_till:
+		return
+	if _notice_at >= 0.0 and now > _notice_at + 1.0:     # (an old notice of something that went by)
+		_notice_at = -1.0
+	if _notice_at < 0.0:
+		var to := from - global_position
+		to.y = 0.0
+		var arc := float(conf.get("see_arc", 150.0))
+		var on_phone := pose == "phone" or _call_in >= 0.0
+		var sees := not on_phone and to.length() > 0.01 and rad_to_deg(global_basis.z.angle_to(to)) <= arc * 0.5
+		if not sees and not heard and due > float(conf.get("late_secs", 0.3)):
+			return
+		var fl: Array = conf.get("flinch_secs", [0.5, 0.15])
+		_notice_at = now + lerpf(float(fl[0]), float(fl[1]), felt_nerve())
+		_dive_side = side if randf() >= float(conf.get("wrong_way", 0.1)) else -side
+		noticed += 1
+	if now >= _notice_at:
+		var secs := float(conf.get("dive_secs", 1.0))
+		dodge(_dive_side, secs)
+		_dive_till = now + secs
+		_notice_at = -1.0
+
+
 ## For script mods: a frightened person makes for this place first, and runs on from the
 ## danger once they are there. (Somebody thrown out of a car in the road is sent to the
 ## kerb this way.) Forgotten when they calm down or something new frightens them.
@@ -2245,6 +2291,7 @@ func hurt(amount: float, by: int, info: Dictionary) -> void:
 			amount = took
 	var core_stop := false
 	var struck := ""                     # the part it struck, for the medical history (item 434)
+	var maimed := false                  # a part off or laid open (partner_maimed, item 656)
 	if not robot.is_empty():
 		info = info.duplicate()
 		info.erase("bleeds")             # (a robot has nothing in it to bleed: core/robot.gd)
@@ -2266,6 +2313,7 @@ func hurt(amount: float, by: int, info: Dictionary) -> void:
 			core_stop = bool(rh["stop"])      # (a part off or laid open, the holes, blown apart: core/combat.gd)
 		amount = r["amount"]
 		struck = str(r.get("part", ""))
+		maimed = not r["cut"].is_empty() or str(r.get("opened", "")) != ""
 		if not r["cut"].is_empty():
 			var names: Array = Array(lost.split(",", false)) + r["cut"]
 			lost = ",".join(names)
@@ -2318,6 +2366,8 @@ func hurt(amount: float, by: int, info: Dictionary) -> void:
 	if multiplayer.is_server() and robot.is_empty() and not info.has("blocked") and (by != 0 or by_who != 0):
 		# (before the crowd's alarm and a death's: those who know them answer as friends, not as bystanders)
 		_tell_friend_hurt(by, by_who, info["by_body"] if info.get("by_body") is Node3D else null)
+	if maimed and multiplayer.is_server() and robot.is_empty():
+		_tell_partner_maimed(by, by_who, info["by_body"] if info.get("by_body") is Node3D else null)
 	if by_hand and (by != 0 or info.get("by_body") is Node3D) and multiplayer.is_server() and not crowd_blind:
 		_crowd_alarm(by)           # (a person's blow: by 0, so they watch and nobody calls about a player)
 	var shocked := false
@@ -2358,7 +2408,7 @@ func _tell_friend_hurt(by: int, by_who: int, doer: Node3D) -> void:
 		var ev := Reactions.event("friend_hurt", other._kind_reactions)
 		if ev.is_empty() or other.global_position.distance_to(global_position) > float(ev.get("within", 12.0)):
 			continue
-		var knows: String = "party" if party != "" and other.party == party else People.knows(person, other.person)
+		var knows: String = tie_with(other)
 		if knows == "" or now - float(other._friend_said.get(key, -INF)) < float(ev.get("again_after", 8.0)):
 			continue
 		if bool(ev.get("sight", true)):
@@ -2428,6 +2478,92 @@ func friend_hurt(victim: Node3D, knows: String, by: int, by_who: int, doer: Node
 			_help_left = _span(row.get("secs", [8, 12]), share)
 			watching = 0.0
 	Hooks.emit("person_reacted", {"entity": self, "event": "friend_hurt", "do": answer, "by": by, "by_who": by_who, "about": victim, "knows": knows})
+
+
+## How this one is tied to `other`, the strongest first: "party" (out together), a resident's tie
+## (People.knows: "household", "neighbour", "workmate"), then two human officers: "workmate" if of
+## one force and they know each other personally (People.force_knows: the department's watches),
+## else "force" (the badge alone, whatever the department: item 656 run 2, a deputy beside a wounded
+## city officer is one of his). Androids carry no force and are nobody's. "" for none.
+func tie_with(other: Node3D) -> String:
+	if party != "" and other.party == party:
+		return "party"
+	var k := People.knows(person, other.person)
+	if k != "" or force == "" or other.force == "":
+		return k
+	if other.force != force:
+		return "force"
+	var own := People.force_knows(person, other.person, force, force_watches)
+	return own if own != "" else "force"
+
+
+## True while routed (partner_maimed): fright first, no orders.
+func routed() -> bool:
+	return Time.get_ticks_msec() / 1000.0 < _routed_until
+
+
+## A partner maimed in front of them (item 656; reactions.json "partner_maimed"; host): this one lost a
+## part or was laid open. Each human officer of any force within "within" metres, in a clear line, on their
+## feet, takes a nerve check whatever their anger: they are not spared it by being in a fight, as
+## friend_hurt's are. Androids never. Once each for each one maimed. Made fault --maimed-break=blind.
+func _tell_partner_maimed(by: int, by_who: int, doer: Node3D) -> void:
+	if force == "" or Reactions.break_maimed:
+		return
+	var space := get_world_3d().direct_space_state
+	var key := "m%d" % get_instance_id()
+	for other in get_tree().get_nodes_in_group("npcs"):
+		if other == self or other == doer or other.dead or other.downed or other.legless or other.knocked > 0.0 or other.holder != 0 or other.aboard != "":
+			continue
+		if not other.robot.is_empty() or other.force == "" or other._friend_said.has(key):     # (any department: the badge)
+			continue
+		var ev := Reactions.event("partner_maimed", other._kind_reactions)
+		if ev.is_empty() or other.global_position.distance_to(global_position) > float(ev.get("within", 25.0)):
+			continue
+		if bool(ev.get("sight", true)):
+			var q := PhysicsRayQueryParameters3D.create(other.global_position + Vector3.UP * 0.7, global_position + Vector3.UP * 0.3, 1, [get_rid(), other.get_rid()])
+			var hit := space.intersect_ray(q)
+			if not hit.is_empty() and hit.collider is StaticBody3D:
+				continue
+		other._friend_said[key] = Time.get_ticks_msec() / 1000.0
+		other.partner_maimed(self, other.tie_with(self), by, by_who, doer)
+
+
+## Saw `victim`, one of their force, maimed: the first answer of "partner_maimed" they fit. "rout": the
+## fight is off and they run from the one who did it (or from the sight, with nobody to run from) for
+## "secs", and no order sends them back in till then; the event officer_routed {entity, about, by, by_who,
+## from, calls} lets the police put them behind their car and call for help. Anything else: they hold.
+## Event person_reacted {entity, event "partner_maimed", do, by, by_who, about, knows}.
+func partner_maimed(victim: Node3D, knows: String, by: int, by_who: int, doer: Node3D) -> void:
+	var share := (Figure.number_for(person, "share") % 1000) / 999.0
+	var facts := {"nerve": felt_nerve(), "temper": felt_temper(), "fighter": fighter, "armed": carries != "", "manner": manner, "trait": traits(),
+		"share": share, "knows": knows, "hour": float(Rules.get_value("base:time_of_day", 12.0))}
+	var row := Reactions.answer("partner_maimed", facts, _kind_reactions)
+	var answer := str(row.get("do", "hold")) if not row.is_empty() else "hold"
+	maimed_answer = answer
+	sleeping = false
+	if answer == "rout":
+		var who: Node3D = doer
+		if by != 0:
+			var scene := get_tree().current_scene
+			who = scene.players.get_node_or_null(str(by)) if scene.get("players") != null else null
+		if who != null and (not is_instance_valid(who) or bool(who.get("dead"))):
+			who = null
+		var from: Vector3 = who.global_position if who != null else victim.global_position
+		angry = 0.0
+		foe = 0
+		foe_body = null
+		relentless = false
+		watching = 0.0
+		_helping = null
+		_help_friend = false
+		scared = _span(row.get("secs", [6, 10]), share)
+		_routed_until = Time.get_ticks_msec() / 1000.0 + scared
+		_danger = from
+		_haven = null
+		reaction = "fled"
+		Hooks.emit("npc_scared", {"entity": self, "from": from})
+		Hooks.emit("officer_routed", {"entity": self, "about": victim, "by": by, "by_who": by_who, "from": from, "calls": bool(row.get("calls", false))})
+	Hooks.emit("person_reacted", {"entity": self, "event": "partner_maimed", "do": answer, "by": by, "by_who": by_who, "about": victim, "knows": knows})
 
 
 ## What a blow would cost them through their guard (P65): `amount` if it is not blocked.
@@ -3462,7 +3598,7 @@ func _body_poll() -> void:
 			var hit := space.intersect_ray(q)
 			if not hit.is_empty() and hit.collider is StaticBody3D:
 				continue
-		var knows: String = "party" if party != "" and other.party == party else People.knows(person, other.person)
+		var knows: String = tie_with(other)
 		near.append([0 if knows != "" else 1, d, other, knows])
 	if near.is_empty():
 		return                   # nobody near to find it: looked at again in half a second (item 605)

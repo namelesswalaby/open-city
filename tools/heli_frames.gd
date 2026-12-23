@@ -14,6 +14,7 @@ extends Node
 ## Vsync is off and the frame rate capped at 60, so a frame's time is the game's work, never a wait
 ## for the screen: a frame over 16.7 ms is a frame the game took too long over.
 ##
+## (--heliframes-only=oxgate also writes where the craft was, x and z: heli_frames_read.py --x=FROM,TO reads one block's seconds.)
 ## Every frame is written to .test/heliframes/<out>.csv (--heliframes-out=NAME, default "flight"):
 ## the leg, the speed and height, the frame's time and its parts (tools/frame_marks.gd), shaders
 ## built that frame, things in view and draw calls, and what the city did that frame (squares asked
@@ -24,6 +25,7 @@ extends Node
 ##     HELIFRAMES: PASS (no frame over 33 ms in the flight)         or FAIL (n frames over 33 ms ...)
 ## --heliframes-fault=stall makes one frame in the middle's 80 m/s run take 40 ms (a busy wait in a
 ## script): the check must FAIL (the proof that it can).
+## --heliframes-uncapped takes the 60 a second cap off, so that a frame already under 16.7 ms still shows what it gains.
 ## --heliframes-legs=N flies only the first N legs (a quick look).
 ## --heliframes-only=ring --map=base:region follows the closed motorway at 80 m/s
 ## and 150 m above sea level. Each kilometre is a leg. The final CSV columns
@@ -42,8 +44,11 @@ const PLACES := {
 	# Item 652, --heliframes-only=downtown --map=base:region: walaby's 0.722 route over the offices
 	# squares, where his solo host froze 2.6, 2.6, 12.2 and 20.5 s, flown at his speed and height.
 	"downtown": [Vector3(100.0, 0.0, -450.0), Vector3(-0.71, 0.0, -0.70)],
+	# --heliframes-only=oxgate --map=base:region: along Oxgate's Main Street from its east end to the river, 1,500 m, and back,
+	# to compare its buildings with the painted ones (walaby, 2026-12-22: "fly a helicopter thru it").
+	"oxgate": [Vector3(-6550.0, 0.0, 7950.0), Vector3(-1.0, 0.0, 0.0)],
 }
-## [place, name, speed m/s, height above the ground m, seconds]. A leg whose place differs from the
+## [place, name, speed m/s, height above the ground m, seconds, "back" when it turns round first]. A leg whose place differs from the
 ## one before is flown from that place's start after the city there is built; otherwise it goes on
 ## from where the last ended, climbing or descending at CLIMB to its height first (logged as a climb).
 const FLIGHT := [
@@ -61,6 +66,8 @@ const FLIGHT := [
 	["quarry", "80 at 300", 80.0, 300.0, 8.0],
 	["downtown", "31 at 46", 31.0, 46.0, 22.0],
 	["downtown", "hover 46", 0.0, 46.0, 6.0],
+	["oxgate", "20 at 30", 20.0, 30.0, 75.0],
+	["oxgate", "40 at 100", 40.0, 100.0, 37.5, "back"],
 ]
 ## A mark put after each of main's children: nodes of one process priority run in tree order, so the
 ## time between two marks is the subtree between them (its _process, and apart its _physics_process).
@@ -94,6 +101,18 @@ var only := ""                      # --heliframes-only=quarry: that place's leg
 var _lap_error := ""
 var _lap_camera := false
 var _lap_m := 0.0
+var _traffic_ms: Array = []        # each leg's traffic driving, ms a physics step (item 654)
+var mean_limit := 0.0              # --heliframes-mean=22: also a HELIMEAN verdict on the flight's mean frame (item 654)
+var put_off_least := 0.0           # --heliframes-putoff=40: and the traffic's decisions put off, at least this % of its cars' steps
+var put_max := 0.0                 # --heliframes-putmax=12: and no step spends more than this many ms putting walkers out (item 653)
+var _put_flight := [0, 0, 0.0, 0.0]   # item 653, run 2: in the flight's legs only: steps that put walkers, walkers put, the worst step's whole put (ms); and the worst before the flight (loading)
+var _put_off := [0.0, 0.0]         # decisions put off, cars' steps, over the flight
+var _legs: Dictionary = {}          # item 654, run 2: leg -> [frames, mean ms, p99 ms, moving cars a step]
+var _beats := ""                    # item 654, run 2: the far beat's decisions in 60 steps, "" until probed
+const BEATS_WANT := {"straight": 15, "junction": 30, "near": 60}
+const MOVING_LEAST := 3.0           # the moving leg's traffic: at least this many cars at over 2 m/s, a step, on average
+var worst_max := 0.0               # --heliframes-worst=70: and HELIPUT needs no frame of the flight over this (item 653's done-line)
+var crowd_mult := 0.0              # --heliframes-crowd=2: the walkers' rule times this as the first leg begins, so the flight has a street to fill (item 653, run 2)
 var quiet: Array = []               # --heliframes-quiet=people,traffic,police: those rules set to 0 (to find whose a cost is)
 var _file: FileAccess
 var _prev_city: Dictionary = {}
@@ -127,6 +146,16 @@ func run(m: Node) -> void:
 			only = a.get_slice("=", 1)
 		elif a.begins_with("--heliframes-replay="):
 			replay = a.get_slice("=", 1)
+		elif a.begins_with("--heliframes-mean="):
+			mean_limit = float(a.get_slice("=", 1))
+		elif a.begins_with("--heliframes-putmax="):
+			put_max = float(a.get_slice("=", 1))
+		elif a.begins_with("--heliframes-putoff="):
+			put_off_least = float(a.get_slice("=", 1))
+		elif a.begins_with("--heliframes-worst="):
+			worst_max = float(a.get_slice("=", 1))
+		elif a.begins_with("--heliframes-crowd="):
+			crowd_mult = float(a.get_slice("=", 1))
 		elif a.begins_with("--heliframes-quiet="):
 			quiet = a.get_slice("=", 1).split(",")
 	while not main.in_game or main.local_player() == null:
@@ -138,7 +167,7 @@ func run(m: Node) -> void:
 			Rules.set_value(rule, 0)
 			print("HELI quiet: %s set to 0" % rule)
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
-	Engine.max_fps = 60
+	Engine.max_fps = 0 if "--heliframes-uncapped" in OS.get_cmdline_user_args() else 60
 	marks = FrameMarks.new()
 	add_child(marks)
 	process_priority = -999999          # (after FrameMarks' first half: the frame before is closed, the marks still hold its times)
@@ -162,7 +191,7 @@ func run(m: Node) -> void:
 	print("HELI marks after %d of main's children; the root's other children: %s" % [_marks.size(), ", ".join(others)])
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://.test/heliframes"))
 	_file = FileAccess.open("res://.test/heliframes/%s.csv" % out, FileAccess.WRITE)
-	var extra := ",distance_m,x,z,shot" if only == "ring" else ""
+	var extra := ",distance_m,x,z,shot" if only == "ring" else ",x,z,triangles" if only == "oxgate" else ""
 	_file.store_line("t,place,leg,speed,height,total,physics_scripts,physics_engine,scripts,tidying,drawing,draw_setup,draw_cpu,draw_gpu,shaders,objects,calls,to_build,%s,middle_puts,far_ms,nodes,city_ms,weather_ms,bake_pieces,bake_ms,subtrees,events" % ",".join(CITY_KEYS) + extra)
 	print("HELI: window %s, driver %s, adapter %s, MSAA %d, shadow distance %.0f m, camera clip %.0f m" % [
 		str(get_viewport().get_visible_rect().size), RenderingServer.get_current_rendering_driver_name(), RenderingServer.get_video_adapter_name(),
@@ -189,12 +218,14 @@ func run(m: Node) -> void:
 			break
 		if only != "" and l[0] != only:
 			continue
-		if only == "" and l[0] == "downtown":     # (item 652: a look on request, not part of the check)
+		if only == "" and l[0] in ["downtown", "oxgate"]:     # (item 652: a look on request, not part of the check)
 			continue
 		if l[0] != place:
 			place = l[0]
 			if not await _arrive(place, float(l[3])):
 				return
+		if l.size() > 5:
+			heading = -heading
 		await _climb(place, float(l[3]))
 		await _fly(place, l[1], float(l[2]), float(l[3]), float(l[4]))
 	logging = false
@@ -510,10 +541,32 @@ func _fly(place: String, name: String, v: float, height: float, secs: float) -> 
 	speed = v
 	var gone := 0.0
 	var first := _rows.size()
+	var amb: Node = Hooks.get_node_or_null("base_ambient")
+	if crowd_mult > 0.0 and _legs.is_empty():      # item 653, run 2: a host turning the walkers up as the flight begins, as the
+		# PC's 5 and 6 a batch over Oxgate: without it the Mac's streets are one or two short a tick, and no batch to spread
+		var was := int(Rules.get_value("base:pedestrians", 0))
+		Rules.set_value("base:pedestrians", roundi(was * crowd_mult))
+		print("HELI crowd: base:pedestrians %d -> %d as the flight begins" % [was, roundi(was * crowd_mult)])
+	if amb != null:      # item 653, run 2: the worst put is the flight's own, not the loading's 12 at a time
+		_put_flight[3] = maxf(_put_flight[3], float(amb.stats.get("put_worst_ms", 0.0)))
+		amb.stats["put_worst_ms"] = 0.0
+		amb.stats["keep_worst_ms"] = 0.0
+	var st0: Dictionary = amb.stats.duplicate() if amb != null else {}
+	var cars_seen := 0
+	var steps := 0
+	var moving := 0
+	if amb != null and mean_limit > 0.0 and _beats == "":
+		_beats = _probe_beats(amb)
 	while gone < secs:
 		await get_tree().physics_frame
 		var dt := get_physics_process_delta_time()
 		gone += dt
+		steps += 1
+		if amb != null:
+			cars_seen += amb.cars.size()
+			for c in amb.cars:
+				if is_instance_valid(c["node"]) and c["node"] is RigidBody3D and (c["node"] as RigidBody3D).linear_velocity.length() > 2.0:
+					moving += 1
 		at += heading * v * dt
 		at.y = city.height(at.x, at.z) + height
 		up = height
@@ -526,6 +579,26 @@ func _fly(place: String, name: String, v: float, height: float, secs: float) -> 
 	var mine := _rows.slice(first).filter(func(r): return r[1] == name and r[0] == place)
 	var ms: Array = mine.map(func(r): return r[3])
 	print("HELI %s %s: %s" % [place, name, _sum(ms)])
+	var ms_sorted: Array = ms.duplicate()
+	ms_sorted.sort()
+	var leg_total := 0.0
+	for x: float in ms:
+		leg_total += x
+	var p99: float = float(ms_sorted[mini(ms_sorted.size() - 1, int(ms_sorted.size() * 0.99))]) if not ms.is_empty() else 0.0
+	_legs[place + " " + name] = [ms.size(), leg_total / maxf(1.0, ms.size()), p99, float(moving) / maxi(1, steps)]
+	if amb != null and steps > 0:      # item 654: what the traffic's own driving cost, a physics step, on this leg
+		var st: Dictionary = amb.stats
+		var d := func(k: String) -> float: return float(st.get(k, 0)) - float(st0.get(k, 0))
+		var drive_ms: float = d.call("drive_ms") / maxf(1.0, d.call("drive_steps"))
+		_traffic_ms.append(drive_ms)
+		_put_off[0] += d.call("think_skipped")
+		_put_flight[0] += int(d.call("put_steps"))
+		_put_flight[1] += int(d.call("put_added"))
+		_put_flight[2] = maxf(_put_flight[2], float(st.get("put_worst_ms", 0.0)))
+		print("HELI walkers %s %s: %d put in %d steps, the worst step %.1f ms putting them out" % [place, name, int(d.call("put_added")), int(d.call("put_steps")), float(st.get("put_worst_ms", 0.0))])
+		print("HELI keeping %s %s: the worst half-second keeping %.1f ms: %s; the walking network built %d times, in %d steps at most" % [place, name, float(st.get("keep_worst_ms", 0.0)), str(st.get("keep_worst", "")), int(d.call("walk_net_builds")), int(st.get("walk_net_slices", 0))])
+		_put_off[1] += float(cars_seen)
+		print("HELI traffic %s %s: driving %.3f ms a step, keeping %.1f ms in all, %.1f cars, %d decisions put off (%.0f%% of the cars' steps)" % [place, name, drive_ms, d.call("keep_ms"), float(cars_seen) / steps, int(d.call("think_skipped")), 100.0 * d.call("think_skipped") / maxf(1.0, cars_seen)])
 
 
 func _sum(ms: Array) -> String:
@@ -640,7 +713,7 @@ func _process(_delta: float) -> void:
 			events.append("%s x%d" % [k, more])
 	var place := ""
 	for p in PLACES:
-		if p == "downtown" and only != "downtown":
+		if p in ["downtown", "oxgate"] and only != p:
 			continue
 		var s: Vector3 = PLACES[p][0]
 		if Vector2(at.x - s.x, at.z - s.z).length() < 2500.0:
@@ -651,6 +724,8 @@ func _process(_delta: float) -> void:
 		var cine = main.local_player().get("_cine")
 		var shot: String = cine.shot.get("kind", "none") if _lap_camera and cine != null else "chase"
 		extra = ",%.1f,%.1f,%.1f,%s" % [_lap_m, at.x, at.z, shot]
+	elif only == "oxgate":
+		extra = ",%.1f,%.1f,%d" % [at.x, at.z, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)]
 	var t := (Time.get_ticks_usec() - _t0) / 1000000.0 if _t0 != 0 else 0.0
 	if _t0 == 0:
 		_t0 = Time.get_ticks_usec()
@@ -688,6 +763,42 @@ func _report() -> void:
 	for name in names.slice(0, 10):
 		print("HELI subtree %s: _process %.2f ms a frame (worst %.1f), physics %.2f ms a frame (worst %.1f)" % [name, _sub[name][0] / n, _sub[name][2], _sub[name][1] / n, _sub[name][3]])
 	var all: Array = by.get("all", [])
+	if mean_limit > 0.0:
+		var total := 0.0
+		for x: float in all:
+			total += x
+		var mean := total / maxf(1.0, all.size())
+		# (The frame's mean is item 654's measure, on the PC; a Mac draws headless under its 60 a second and hides the
+		# traffic's cost under it, so the share of the traffic's decisions put off is held too, the same on any machine.)
+		var share: float = 100.0 * _put_off[0] / maxf(1.0, _put_off[1])
+		# Item 654, run 2 (Codex): the hover alone, or traffic standing still, must not pass. Every leg of the place is
+		# flown with frames (60 at least), the moving leg's cars move, and the far beat makes 15, 30 and 60 decisions.
+		var why: Array = []
+		for l: Array in FLIGHT:
+			if only != "" and l[0] != only:
+				continue
+			var key: String = l[0] + " " + l[1]
+			var got: Array = _legs.get(key, [0, 0.0, 0.0, 0.0])
+			print("HELI leg %s: %d frames, mean %.1f ms, p99 %.1f ms, %.1f cars moving a step" % [key, got[0], got[1], got[2], got[3]])
+			if int(got[0]) < 60:
+				why.append("%s not flown (%d frames)" % [key, got[0]])
+			elif float(l[2]) > 0.0 and float(got[3]) < MOVING_LEAST:
+				why.append("%s: %.1f cars moving, fewer than %.0f" % [key, got[3], MOVING_LEAST])
+		if _beats != "ok":
+			why.append("the far beat: " + (_beats if _beats != "" else "not probed"))
+		var ok: bool = why.is_empty() and all.size() >= 60 and mean < mean_limit and share >= put_off_least
+		print("HELIMEAN: %s (the flight's mean frame %.1f ms over %d frames, the limit %.0f ms; the traffic put off %.0f%% of its decisions, at least %.0f%%%s)" % ["PASS" if ok else "FAIL", mean, all.size(), mean_limit, share, put_off_least, ("; " + ", ".join(why)) if not why.is_empty() else ""])
+	if put_max > 0.0:
+		# Item 653, run 2 (Codex): counted over the flight's legs only, every put of a step added up, and a flight
+		# that puts nobody out (no steps, no walkers) is not a pass.
+		var amb: Node = Hooks.get_node_or_null("base_ambient")
+		var worst: float = _put_flight[2]
+		var put_ok: bool = amb != null and int(_put_flight[0]) > 0 and int(_put_flight[1]) > 0 and worst <= put_max
+		var frame_worst := 0.0
+		for x: float in all:
+			frame_worst = maxf(frame_worst, x)
+		var frame_ok: bool = worst_max <= 0.0 or (all.size() >= 60 and frame_worst <= worst_max)
+		print("HELIPUT: %s (the worst step putting walkers out %.1f ms in the flight, %d walkers put in %d steps, the limit %.0f ms; %.1f ms the worst before the flight; the flight's worst frame %.1f ms, the limit %s)%s" % ["PASS" if put_ok and frame_ok else "FAIL", worst, int(_put_flight[1]), int(_put_flight[0]), put_max, _put_flight[3], frame_worst, ("%.0f ms" % worst_max) if worst_max > 0.0 else "none", "" if amb != null else " (no ambient)"])
 	if not _lap_error.is_empty():
 		print("HELIFRAMES: FAIL (", _lap_error, ")")
 	elif all.size() < (600 if only == "" else 60):
@@ -696,3 +807,45 @@ func _report() -> void:
 		print("HELIFRAMES: FAIL (%d frames over %.0f ms in the flight, %d over %.0f ms; the SPIKE lines say what each held)" % [_over, LIMIT_MS, spikes, SPIKE_MS])
 	else:
 		print("HELIFRAMES: PASS (no frame over %.0f ms in %d frames of the flight; %d over %.0f ms)" % [LIMIT_MS, all.size(), spikes, SPIKE_MS])
+
+
+## Item 654, run 2: a real car's decisions in 60 steps on the far beat, through ambient.gd's own _thinks_later, with
+## the player's distance, its moving and its junction put in by a probe: far on a straight road 15 (think_every2 4),
+## far coming to a line 30 (think_every 2), near 60. "ok", or what differed.
+func _probe_beats(amb: Node) -> String:
+	var v: Node3D = null
+	var c0: Dictionary = {}
+	for c in amb.cars:
+		if is_instance_valid(c["node"]):
+			v = c["node"]
+			c0 = c
+			break
+	if v == null:
+		return "no car to probe"
+	var skipped0 = amb.stats.get("think_skipped", 0)
+	var plain: Dictionary = c0.duplicate()
+	plain.merge({"back": 0.0, "dodge": 0.0, "round": null, "rage": 0.0, "flee": false, "line": "", "stopping": false,
+			"lining": false, "in": null, "over": false, "wait": 0.0}, true)
+	var coming: Dictionary = plain.duplicate()
+	coming["stopping"] = true
+	var far := 100.0
+	var road := {"near2": far * far, "moving": true, "to_junction": 1000.0}
+	var cases := {
+		"straight": [plain, road],
+		"junction": [coming, road],
+		"near": [plain, {"near2": 10.0 * 10.0, "moving": true, "to_junction": 1000.0}],
+	}
+	var out: Array = []
+	var bad := false
+	for name: String in cases:
+		var n := 0
+		for f in 60:
+			var probe: Dictionary = cases[name][1].duplicate()
+			probe["frame"] = f
+			if not amb._thinks_later(main, cases[name][0].duplicate(), v, 0.0, probe):
+				n += 1
+		out.append("%s %d (want %d)" % [name, n, BEATS_WANT[name]])
+		bad = bad or n != int(BEATS_WANT[name])
+	amb.stats["think_skipped"] = skipped0
+	print("HELI beats: " + ", ".join(out))
+	return ", ".join(out) if bad else "ok"

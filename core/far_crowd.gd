@@ -81,6 +81,8 @@ var sky_roads := OS.get_cmdline_user_args().has("--farsky-break=overlap")
 # - inside a high player's ring far cars are kept whole, not faded by a real car near them.
 const ViewCone := preload("res://core/view_cone.gd")
 const APPEAR_FROM := 500.0       # metres: a far car may appear in sight past this (the edge of the crowd)
+const CLOSE_FADE := 40.0         # item 676: metres over which a car on a way fades out before a closed stretch, and in after one
+var closed_old := OS.get_cmdline_user_args().has("--closed-old")
 const KEEP_FROM := 90.0          # metres from every player: nearer, a far car in the ring goes even in sight
 const MERGE := 7.0               # metres: a far car the ring takes with a real one this near goes into it, even in sight
 const HAND_LOOK := 0.8          # seconds ahead the host looks for far cars about to cross into a ring (its looks are 0.5 s apart)
@@ -95,7 +97,8 @@ var _shown_eye := Vector3.ZERO
 var hand_wanted := false         # the host asks for hand-overs on the next placing
 var handovers: Array = []        # ...and gets [id string, place, heading, speed, colour, kept (item 342)] for each
 var stats_view := {"twins": 0, "held_out": 0, "kept_in": 0}
-var drops: Dictionary = {}       # far car id -> why a car drawn on the last placing was not drawn on this one (tools/popin.gd)
+var drops: Dictionary = {}       # far car id -> why a car drawn on the last placing was not drawn on this one (tools/popin.gd); item 676: every path that leaves one out says why, and a car drawn again loses its label
+var _dropped_now: Dictionary = {} # (item 676) the ids labelled on this placing, so the last catch-all does not overwrite them
 var _real: PackedVector3Array = PackedVector3Array()     # the real vehicles' places, gathered when a player is up high
 var stats_sky := {"kept": 0, "faded": 0, "hidden": 0}    # the last placing: far cars kept inside a high player's ring, of them partly faded, and those a real car left out
 var sky_lines: Array = []        # tools/far_sky.gd: with `into`, each far car's [id, fifteenths faded, place]
@@ -361,6 +364,8 @@ func _look_round(eye: Vector3, rules: Array = []) -> void:
 		# drawn where its stretches are in range. (They follow its bends and its decks.)
 		for w: int in way_near:
 			var def: Dictionary = city.ways.list[w]
+			if not def.get("traffic", true):
+				continue                     # (item 837, run 2: a way the map shuts to traffic has no far cars, so the others need no per-car ask)
 			var shape: Array = _way_shape(w)
 			var whole: float = shape[1][shape[1].size() - 1]
 			var spans: Array = []            # the stretches in range, as [from, to] metres along the run, next ones joined
@@ -477,8 +482,9 @@ func _place_cars(eye: Vector3, t: float, anchors: Array, draw: bool, into: Array
 	var sky := _gather_real(anchors)
 	stats_sky = {"kept": 0, "faded": 0, "hidden": 0}
 	stats_view = {"twins": 0, "held_out": 0, "kept_in": 0}
-	if drops.size() > 256:
+	if drops.size() > 4096:
 		drops.clear()
+	_dropped_now.clear()
 	if not draw:
 		sky_lines.clear()
 	_gather_twins()
@@ -501,6 +507,7 @@ func _place_cars(eye: Vector3, t: float, anchors: Array, draw: bool, into: Array
 			var along := base + number * CAR_SLOT - low
 			number += 1
 			if _h(mine, number - 1, 13) >= _car_fill:
+				_drop(Vector2i(mine, number - 1), "fill %.2f" % _car_fill)
 				continue
 			var pts: PackedVector3Array = l[2]
 			var u := along / size * (pts.size() - 1)
@@ -508,6 +515,7 @@ func _place_cars(eye: Vector3, t: float, anchors: Array, draw: bool, into: Array
 			var offset: Vector3 = l[3]
 			var p := pts[i].lerp(pts[i + 1], u - i) + offset
 			if _flat2(p, eye) > to2:
+				_drop(Vector2i(mine, number - 1), "past %.0f" % to)
 				continue
 			var gone := _sky_gone(p, anchors, from2, sky and sky_roads)      # (item 424: not kept inside a high ring on the city's roads)
 			var dir := (pts[i + 1] - pts[i]).normalized() * float(way)
@@ -518,12 +526,16 @@ func _place_cars(eye: Vector3, t: float, anchors: Array, draw: bool, into: Array
 				if gone >= 15:
 					continue
 				shown_now[key] = true
+				drops.erase(key)
+				if cars >= most and _shown.has(key):
+					drops[key] = "over %d" % most      # (item 676: past the batch's room it still counts as shown, though not drawn)
+					_dropped_now[key] = true
 				if hand:
 					_hand_check(key, p, dir, speed, anchors, from2, _paint(_h(mine, number - 1, 16), _h(mine, number - 1, 17), _h(mine, number - 1, 18)), ringed, not sky_roads)
 			if gone >= 15:
 				continue
 			if cars >= most:
-				break
+				continue                   # (item 676: as on the ways below)
 			if draw:
 				var long := 0.9 + 0.3 * _h(mine, number - 1, 14)
 				var high := 0.95 + 0.4 * _h(mine, number - 1, 15) * _h(mine, number - 1, 15)
@@ -536,6 +548,8 @@ func _place_cars(eye: Vector3, t: float, anchors: Array, draw: bool, into: Array
 			elif into.size() < 4000:
 				into.append("c %d %d %.1f %.1f" % [mine, number - 1, p.x, p.z])
 				sky_lines.append(["%d %d" % [mine, number - 1], gone, p])
+			else:
+				_drop(Vector2i(mine, number - 1), "census full")
 			cars += 1
 	# On ways: a lane of a way has round(length / CAR_SLOT) places for a car, evenly spaced,
 	# going round its run; car n is always car n, so nobody jumps as the clock goes on.
@@ -559,17 +573,22 @@ func _place_cars(eye: Vector3, t: float, anchors: Array, draw: bool, into: Array
 			var who := posmod(number, places)
 			number += 1
 			if _h(mine, who, 13) >= _way_fill:
+				_drop(Vector2i(mine, who), "way fill %.2f" % _way_fill)
 				continue
 			var i := clampi(along.bsearch(at, false) - 1, 0, pts.size() - 2)
+			var shut := 0
 			if not city.traffic_closures.is_empty():
-				var keys: Array = city.ways.list[l[3]]["keys"]
-				var first := i if way > 0 else i + 1
-				if city.traffic_closed(keys[first], keys[first + way]):
+				shut = shut_fade(l[3], along, i, at, way)
+				if shut >= 15:
+					var keys: Array = city.ways.list[l[3]]["keys"]
+					var first := i if way > 0 else i + 1
+					_drop(Vector2i(mine, who), "closed %s>%s, %.0f m into it going %+d, of %d closed" % [keys[first], keys[first + way], (at - along[i]) if way > 0 else (along[i + 1] - at), way, city.traffic_closures.size()])
 					continue
 			var u := clampf((at - along[i]) / maxf(along[i + 1] - along[i], 0.001), 0.0, 1.0)
 			var run_dir := ((pts[i + 1] - pts[i]) * Vector3(1, 0, 1)).normalized()
 			var p := pts[i].lerp(pts[i + 1], u) + run_dir.cross(Vector3.UP) * float(l[4])
 			if _flat2(p, eye) > to2:
+				_drop(Vector2i(mine, who), "past %.0f" % to)
 				continue
 			var gone := _sky_gone(p, anchors, from2, sky_keeps)
 			var dir := run_dir * float(way)
@@ -580,12 +599,17 @@ func _place_cars(eye: Vector3, t: float, anchors: Array, draw: bool, into: Array
 				if gone >= 15:
 					continue
 				shown_now[key] = true
+				drops.erase(key)
+				if cars >= most and _shown.has(key):
+					drops[key] = "over %d" % most
+					_dropped_now[key] = true
 				if hand:
 					_hand_check(key, p, dir, speed, anchors, from2, _paint(_h(mine, who, 16), _h(mine, who, 17), _h(mine, who, 18)), ringed, not sky_keeps)
+			gone = maxi(gone, shut)        # (item 676: faded out before a closed stretch, and in again after one)
 			if gone >= 15:
 				continue
 			if cars >= most:
-				break
+				continue                   # (item 676: not `break`: the lane's later cars are still walked, and labelled `over`, not `not reached`)
 			if draw:
 				var long := 0.9 + 0.3 * _h(mine, who, 14)
 				var high := 0.95 + 0.4 * _h(mine, who, 15) * _h(mine, who, 15)
@@ -597,11 +621,65 @@ func _place_cars(eye: Vector3, t: float, anchors: Array, draw: bool, into: Array
 			elif into.size() < 4000:
 				into.append("c %d %d %.1f %.1f" % [mine, who, p.x, p.z])
 				sky_lines.append(["%d %d" % [mine, who], gone, p])
+			else:
+				_drop(Vector2i(mine, who), "census full")
 			cars += 1
 	if not view_old:
+		for key: Vector2i in _shown:
+			if not shown_now.has(key) and not _dropped_now.has(key):
+				drops[key] = "not reached"         # (item 676: its lane was not walked this placing: the lanes round the eye changed)
 		_shown = shown_now
 		_shown_ready = true
 	return cars
+
+
+## Item 676 (the mend; walaby's report via Dave, Crucible row 878: cars vanish on an open motorway):
+## how far a car `at` metres along way `w`'s run (in its stretch `i`, going `way`) is faded by a
+## closed stretch, in fifteenths. 15: inside one (not drawn). Before one, in the way it goes, it fades
+## out over CLOSE_FADE metres; after one it fades back in over the same. 0: none near. A closure is
+## one way only (city.traffic_closed(a, b)), so the other lane of the same road is not touched.
+## --closed-old: as before, 15 inside and 0 everywhere else (tools/far_closed.gd must FAIL).
+func shut_fade(w: int, along: PackedFloat32Array, i: int, at: float, way: int) -> int:
+	var keys: Array = city.ways.list[w]["keys"]
+	if _closed_on(keys, i, way):
+		return 15
+	if closed_old:
+		return 0
+	var last := along.size() - 2
+	var near := INF
+	# Ahead, the way it drives:
+	var d := (along[i + 1] - at) if way > 0 else (at - along[i])
+	var s := i + way
+	while s >= 0 and s <= last and d < CLOSE_FADE:
+		if _closed_on(keys, s, way):
+			near = d
+			break
+		d += along[s + 1] - along[s]
+		s += way
+	# Behind, where it came from:
+	d = (at - along[i]) if way > 0 else (along[i + 1] - at)
+	s = i - way
+	while s >= 0 and s <= last and d < minf(CLOSE_FADE, near):
+		if _closed_on(keys, s, way):
+			near = d
+			break
+		d += along[s + 1] - along[s]
+		s -= way
+	if near >= CLOSE_FADE:
+		return 0
+	return 15 - clampi(int(floor(near / CLOSE_FADE * 15.0)), 0, 15)
+
+
+## Item 676: whether stretch `s` of a way (keys[s] to keys[s + 1]) is closed to a car going `way`.
+func _closed_on(keys: Array, s: int, way: int) -> bool:
+	return city.traffic_closed(keys[s], keys[s + 1]) if way > 0 else city.traffic_closed(keys[s + 1], keys[s])
+
+
+## Item 676: why a far car drawn on the last placing is not drawn on this one (only for those).
+func _drop(key: Vector2i, why: String) -> void:
+	if _shown.has(key):
+		drops[key] = why
+		_dropped_now[key] = true
 
 
 ## Item 291: every real vehicle that carries a far car's id (it was handed over from it).
@@ -622,23 +700,25 @@ func _gather_twins() -> void:
 func _view_gone(key: Vector2i, p: Vector3, eye: Vector3, anchors: Array, gone: int) -> int:
 	if _twins.has(key):
 		stats_view["twins"] += 1
+		_drop(key, "twin")
 		return 15
 	if not _shown_ready or view.is_empty():
-		if gone >= 15 and _shown.has(key):
-			drops[key] = "no view" if _shown_ready else "not ready"
+		if gone >= 15:
+			_drop(key, "no view" if _shown_ready else "not ready")
 		return gone
 	if gone >= 15:
 		if _shown.has(key) and not _too_near(p, anchors, KEEP_FROM * KEEP_FROM) and _seen(p) and not _beside_real(p):
 			stats_view["kept_in"] += 1
 			return 0
 		if _shown.has(key):
-			drops[key] = "near %.0f" % sqrt(_flat2(p, anchors[0])) if _too_near(p, anchors, KEEP_FROM * KEEP_FROM) else ("unseen" if not _seen(p) else "beside real")
+			_drop(key, "near %.0f" % sqrt(_flat2(p, anchors[0])) if _too_near(p, anchors, KEEP_FROM * KEEP_FROM) else ("unseen" if not _seen(p) else "beside real %s" % _beside_who(p)))
 		return 15
 	if not _shown.has(key) and _flat2(p, eye) < APPEAR_FROM * APPEAR_FROM and _seen(p):
 		stats_view["held_out"] += 1
 		return 15
 	if not sky_roads and _near_real(p):
 		stats_view["merged"] = int(stats_view.get("merged", 0)) + 1
+		_drop(key, "merged (up high)")
 		return 15           # (item 424: past the ring a real car kept in sight drove through the far ones on its road)
 	return gone
 
@@ -659,6 +739,14 @@ func _beside_real(p: Vector3) -> bool:
 		if v.global_position.distance_squared_to(p) < MERGE * MERGE:
 			return true
 	return false
+
+
+## Item 676: the real vehicle _beside_real found, for the drop's label: its name, metres off flat, and height.
+func _beside_who(p: Vector3) -> String:
+	for v: Node3D in get_tree().get_nodes_in_group("vehicles"):
+		if v.global_position.distance_squared_to(p) < MERGE * MERGE:
+			return "(%s %.1f m, %.1f up%s)" % [v.name, sqrt(_flat2(v.global_position, p)), v.global_position.y - p.y, ", far %s" % v.get("far_id") if str(v.get("far_id")) != "" else ""]
+	return "(?)"
 
 
 func _seen(p: Vector3) -> bool:

@@ -87,7 +87,7 @@ var see_wrecks := not OS.get_cmdline_user_args().has("--wreck-blind")   # (--wre
 # above when no mod has one. --reach-old: as before item 64, fixed radii, no fading, a car in
 # plain view taken away at CAR_GONE (tools/popin.gd must FAIL).
 var reach_old := OS.get_cmdline_user_args().has("--reach-old")
-var reach := {"near": CAR_NEAR, "seen_near": CAR_SEEN_NEAR, "far": CAR_FAR, "gone": CAR_GONE, "ahead_secs": 0.0, "most_speed": 0.0, "gone_seen": CAR_GONE, "fade_in": 0.0, "fade_out": 0.0, "wreck_secs": 60.0, "wrecks_most": 8.0, "ahead_from": 8.0, "ahead_picks": 4.0, "ahead_far": 100.0, "ahead_each": 2.0, "physics_from": 0.0, "physics_back": 0.0, "physics_lead": 1.0, "bus_far": CAR_FAR, "bus_gone": CAR_GONE, "think_far": 0.0, "think_every": 1.0, "think_junction": 25.0}
+var reach := {"near": CAR_NEAR, "seen_near": CAR_SEEN_NEAR, "far": CAR_FAR, "gone": CAR_GONE, "ahead_secs": 0.0, "most_speed": 0.0, "gone_seen": CAR_GONE, "fade_in": 0.0, "fade_out": 0.0, "wreck_secs": 60.0, "wrecks_most": 8.0, "ahead_from": 8.0, "ahead_picks": 4.0, "ahead_far": 100.0, "ahead_each": 2.0, "physics_from": 0.0, "physics_back": 0.0, "physics_lead": 1.0, "bus_far": CAR_FAR, "bus_gone": CAR_GONE, "think_far": 0.0, "think_every": 1.0, "think_junction": 25.0, "think_far2": 0.0, "think_every2": 1.0}
 var _was_at: Dictionary = {}    # player -> where they were at the last look, for their speed
 var _moving: Dictionary = {}    # player -> metres a second, flat, over the last look
 var anchor_speed := 0.0         # the fastest player's speed at the last look, metres a second (what the radii grew by)
@@ -165,11 +165,18 @@ var _at_lights: Dictionary = {}  # cars (nodes) standing at a red light, or in t
 var _queues: Dictionary = {}    # junction -> the cars standing at its stop lines, first come first
 var _crossing: Dictionary = {}  # junction -> the car that has been let across and is still in it
 var _xings: Node = null         # the railroad crossings (mods/base/scripts/crossings.gd, item 789), found at the first drive
+var box_old := OS.get_cmdline_user_args().has("--lights-box-old")      # item 775's made fault: the old light hold (any car moving in the box holds a green car, 4 s then it goes anyway), for tools/junction_traffic.gd to fail on
 var stranded_wait := not OS.get_cmdline_user_args().has("--lights-no-stranded")      # a car let go by a green light waits for one the last phase left in the junction (--lights-no-stranded turns it off, for tools/junction_traffic.gd to fail on)
 var median_barriers := true     # no left turn across a median with a barrier (_choices; tools/way_traffic.gd turns it off to show its check fails)
 var _timer := 0.0
 var _warmup := 1.0
 var draw_ignored := false       # tests only (tools/hours.gd --hours=where --hours-nodraw): pavements picked at random, the break
+const PUT_STEP_USEC := 8000       # item 653: what one physics step may spend putting walkers out
+var put_old := OS.get_cmdline_user_args().has("--walkers-put-old")     # (item 653's break: the whole batch in one step)
+var _owed := 0
+var _owed_ctx := {}
+var _put_frame := -1            # item 653, run 2: the physics step the walker puts below were spent in
+var _put_usec := 0              # and what putting walkers out has cost in that step so far, every put added up
 var _settling := 6              # the first few ticks fill the streets at once, near and far, before anyone has looked round
 var _sizes_of: Dictionary = {}  # junction -> (how far from its middle its lines are, how near its middle a car counts as in it)
 # A single-lane roundabout (a way named roundabout_*, closed and one-way; item 774, the spec
@@ -181,6 +188,9 @@ const RING_LOOK := 5.5          # metres along the ring's arc a car aims ahead o
 const RING_DROP := 3.5          # m/s under its leader's pace a car overlapping it on a ring drops to, until there is room (item 774, run 8)
 const RING_OUT_AT := 5.0        # metres before its exit's place a car turns off the ring onto its exit
 var _rings: Dictionary = {}     # way index -> {"c": the ring's middle (x, z), "r": its lane's middle radius, "index"}
+## `--bus-break=gap` (item 818): a bus ignores the traffic car in front, both the room to it and its look at it (tools/bus.gd --bus-lead, the sweep's `busside`, must FAIL)
+var bus_gap_break := OS.get_cmdline_user_args().has("--bus-break=gap")
+var turnin_break := OS.get_cmdline_user_args().has("--traffic-break=turnin")      # tests only (tools/bus.gd --bus-turn, item 830): a car at a give-way line turning into the road traffic is coming along takes no more room than one crossing it
 var rbt_break: Array = []       # tests only (tools/roundabout_traffic.gd), every --rbt-break= given: "aim" drives the rings as before item 774; "lap" passes the chosen exit once; "look" starts _ahead's look at the stretch's height alone; "mouth" lets a car on from an arm with one leaving by it; "exit" turns a longer vehicle off the ring where a car turns off; "behind" steers by pure pursuit even with the ring's aim behind the car; "faceoff" lets a ring's leaver stand for the car held at its arm's entering line; "limit" lets the line's patience send a car on with a leaver in its mouth; "abreast" lets two cars level on a ring both lead (no tie, the old overlap floor, the follower only held to the leader's pace)
 
 
@@ -197,6 +207,8 @@ func _ready() -> void:
 			rbt_break.append(arg.get_slice("=", 1))
 	if OS.get_cmdline_user_args().has("--think-all"):       # (perf/overnight's switch: every car decides every step, as before)
 		reach["think_every"] = 1.0
+	if OS.get_cmdline_user_args().has("--traffic-think-old"):     # (item 654's break: no far tier, and the blocker's full scan)
+		reach["think_every2"] = 1.0
 	if OS.get_cmdline_user_args().has("--reach-wide"):      # (item 373's break: the radii before it, 45 to 140 m made, 175 m removed)
 		reach["near"] = CAR_NEAR
 		reach["far"] = CAR_FAR
@@ -362,6 +374,8 @@ func _physics_process(delta: float) -> void:
 		var kept_began := Time.get_ticks_usec()
 		_keep_population(main)
 		stats["keep_ms"] = float(stats.get("keep_ms", 0.0)) + (Time.get_ticks_usec() - kept_began) / 1000.0      # what keeping the street full costs, for the tests (tools/longdrive.gd)
+	if _owed > 0:
+		_put_owed(main)
 	var began := Time.get_ticks_usec()
 	_drive(main, delta)
 	_ghosts(main, delta)
@@ -456,9 +470,12 @@ func _keep_population(main: Node) -> void:
 			if walkers.size() >= want_walkers:
 				break
 			var theirs: Array = loops.filter(func(l): return city.cell_of(l[0]) == pair[1])
+			var due_began := Time.get_ticks_usec()
+			var due_before := walkers.size()
 			for attempt in (8 if not theirs.is_empty() else 0):
 				if _put_walker(main, city, theirs.pick_random(), anchors, kinds, WALKER_NEAR, people, int(pair[0])):
 					break
+			_put_spent(Time.get_ticks_usec() - due_began, walkers.size() - due_before)
 	parts["walkers due (%d)" % walkers.size()] = Time.get_ticks_usec() - part_began
 	part_began = Time.get_ticks_usec()
 	# A few at a time, more when the streets are far short of the rule (after a fast drive,
@@ -475,19 +492,13 @@ func _keep_population(main: Node) -> void:
 	var weights: Array = draw_weights(city, loops) if batch > 0 else []
 	# Out of doors (T8a): at the pub's closing and in the morning, some of them come out of a door.
 	var doors_now: Array = out_of_doors_now() if batch > 0 else []
-	for one in batch:
-		var at_door := false
-		for entry: Dictionary in doors_now:
-			if randf() < float(entry.get("share", 0.0)) and _put_at_door(main, city, loops, anchors, kinds, people, entry):
-				at_door = true
-				break
-		if at_door:
-			continue
-		for attempt in 8:
-			if _put_walker(main, city, _drawn(loops, weights), anchors, kinds, near_limit, people, 0):
-				break
-
-	parts["walkers put (%d)" % batch] = Time.get_ticks_usec() - part_began
+	# Item 653: the slots are not all put in one step. A step puts slots until it has spent PUT_STEP_USEC, and
+	# the rest are owed to the next physics steps (_put_owed), whole parties at a time.
+	# Run 2 (Codex, Crucible row 840): not drained here. _physics_process drains once a step, after this, with
+	# what is left of the step's budget once the comebacks above are paid for (run 1 drained here and again there).
+	_owed = batch
+	_owed_ctx = {"city": city, "loops": loops, "anchors": anchors, "kinds": kinds, "people": people, "near": near_limit, "weights": weights, "doors": doors_now}
+	parts["walkers owed (%d)" % batch] = Time.get_ticks_usec() - part_began
 	part_began = Time.get_ticks_usec()
 	# --- cars ---
 	# How fast the fastest player is going: at speed cars are put on and kept further out
@@ -728,6 +739,12 @@ func _keep_population(main: Node) -> void:
 	var whole := 0
 	for k in parts:
 		whole += int(parts[k])
+	if whole / 1000.0 > float(stats.get("keep_worst_ms", 0.0)):      # item 653, run 2: the worst keeping's parts, for the flight check
+		var top := parts.keys()
+		top.sort_custom(func(a, b): return parts[a] > parts[b])
+		stats["keep_worst_ms"] = whole / 1000.0
+		stats["keep_worst"] = ", ".join(top.slice(0, 4).map(func(k): return "%s %.1f ms" % [k, parts[k] / 1000.0])) + \
+			(" (the walking network built, %d ms)" % roundi(_net_ms_last) if _net_built_at == Engine.get_physics_frames() else "")
 	if whole >= SAY_SLOW_US and main.get("watchdog") != null:
 		var keys := parts.keys()
 		keys.sort_custom(func(a, b): return parts[a] > parts[b])
@@ -736,6 +753,58 @@ func _keep_population(main: Node) -> void:
 
 
 ## How many people the bus service has out (waiting at its stops, or riding): 0 with no service.
+## Item 653: puts the owed walker slots, one after another, until this step has spent its time (a slot is a
+## walker with its party, about 24 ms: the spawn calls are most of it). The rest wait for the next step.
+## Run 2: called once a step, from _physics_process only; the budget is what the step has left after the
+## comebacks _keep_population put in the same step (_put_usec), and every put is added to the step's total.
+func _put_owed(main: Node) -> void:
+	if _owed <= 0:
+		return
+	if _put_frame == Engine.get_physics_frames() and _put_usec >= PUT_STEP_USEC and not put_old:
+		return          # the step's budget is gone on comebacks: the owed wait for the next step
+	var began := Time.get_ticks_usec()
+	var spent_before := _put_usec if _put_frame == Engine.get_physics_frames() else 0
+	var c := _owed_ctx
+	var city = c["city"]
+	if not is_instance_valid(city) or main.players.get_child_count() == 0:
+		_owed = 0
+		return
+	var anchors: Array = []
+	for p in main.players.get_children():
+		anchors.append(p.global_position)
+	var before := walkers.size()
+	while _owed > 0:
+		_owed -= 1
+		var at_door := false
+		for entry: Dictionary in c["doors"]:
+			if randf() < float(entry.get("share", 0.0)) and _put_at_door(main, city, c["loops"], anchors, c["kinds"], c["people"], entry):
+				at_door = true
+				break
+		if not at_door:
+			for attempt in 8:
+				if _put_walker(main, city, _drawn(c["loops"], c["weights"]), anchors, c["kinds"], c["near"], c["people"], 0):
+					break
+		if walkers.size() >= _want_walkers:
+			_owed = 0
+		if not put_old and spent_before + Time.get_ticks_usec() - began > PUT_STEP_USEC:
+			break
+	_put_spent(Time.get_ticks_usec() - began, walkers.size() - before)
+
+
+## Item 653, run 2: what putting walkers out cost, added to this physics step's total. The worst is the worst step's
+## whole total, every put in it (run 1 kept only the larger of two calls in one step); "put_steps" the steps that put
+## anything, "put_added" the walkers (party mates too) that came of it.
+func _put_spent(usec: int, added: int) -> void:
+	var frame := Engine.get_physics_frames()
+	if frame != _put_frame:
+		_put_frame = frame
+		_put_usec = 0
+		stats["put_steps"] = int(stats.get("put_steps", 0)) + 1
+	_put_usec += usec
+	stats["put_added"] = int(stats.get("put_added", 0)) + maxi(0, added)
+	stats["put_worst_ms"] = maxf(float(stats.get("put_worst_ms", 0.0)), _put_usec / 1000.0)
+
+
 func _carried() -> int:
 	var service: Node = Hooks.get_node_or_null("base_buses")
 	return int(service.people_out()) if service != null and service.has_method("people_out") else 0
@@ -779,7 +848,8 @@ func _put_walker(main: Node, city: Node, loop: Array, anchors: Array, kinds: Arr
 	route = route.map(func(p): return p + lane)
 	var k := randi() % route.size()
 	var next := (k + 1) % route.size()
-	var at: Vector3 = city.ground(Vector3(1, 0, 1) * route[k].lerp(route[next], randf())) + Vector3.UP * 0.95
+	var on: Vector3 = route[k].lerp(route[next], randf())
+	var at: Vector3 = city.walk_ground(Vector3(on.x, 0, on.z), on.y) + Vector3.UP * 0.95     # (on a bridge's deck where its footway is: item 807)
 	var d_walker := _nearest(at, anchors)
 	if d_walker > WALKER_FAR or d_walker < near_limit or not city.is_loaded(city.cell_of(at)):
 		return false
@@ -921,24 +991,50 @@ var _net_built_at := -1
 const SAY_SLOW_US := 100000         # a keeping at least this long (µs) tells the watchdog what it did (the lag report's "Doing")
 const NET_EVERY_MS := 4000        # the network is built again for the blocks loaded at most this often (a stale one serves between)
 const ROUTES_EACH := 4            # routes looked for at most each keeping (0.5 s)
+const NET_STEP_USEC := 4000       # item 653, run 2: a network built again is built this long a physics step, the old one serving meanwhile
+var net_at_once := OS.get_cmdline_user_args().has("--walknet-at-once")   # (item 653's break: built again in one step, as before)
+var _net_next = null              # the network being built again, over steps; swapped in when done
 
 
 func _walk_net(city: Node, loops: Array):
 	var sig := "%d %s %s" % [loops.size(), str(loops[0][0]), str(loops[-1][0])]
 	var now := Time.get_ticks_msec()
-	if _net == null or (sig != _net_sig and now - _net_at > NET_EVERY_MS):
+	if _net == null or (_net_next == null and sig != _net_sig and now - _net_at > NET_EVERY_MS):
 		_net_at = now
-		var began := Time.get_ticks_usec()
-		_net = WalkNet.new()
-		_net.build(city, loops)
-		_net_sig = sig
-		_net_loops = loops
-		var ms := (Time.get_ticks_usec() - began) / 1000.0
+		# The first is built at once (there is none to serve yet); one built again is spread over physics
+		# steps (item 653, run 2: 79 to 107 ms in one step over Oxgate and downtown), and the old one serves
+		# meanwhile, as it already did for the 4 s between builds.
+		if _net == null or net_at_once:
+			var began := Time.get_ticks_usec()
+			var net = WalkNet.new()
+			net.build(city, loops)
+			_net_done(net, sig, loops, (Time.get_ticks_usec() - began) / 1000.0, 1)
+		else:
+			_net_next = WalkNet.new()
+			_build_spread(_net_next, city, loops, sig)
+	return _net
+
+
+## Item 653, run 2: a network built again, a slice a physics step; swapped in when it is done.
+func _build_spread(net, city: Node, loops: Array, sig: String) -> void:
+	var began := Time.get_ticks_usec()
+	await net.build(city, loops, NET_STEP_USEC)
+	if _net_next == net:
+		_net_next = null
+		if net.done:
+			_net_done(net, sig, loops, (Time.get_ticks_usec() - began) / 1000.0, net.slices)
+
+
+func _net_done(net, sig: String, loops: Array, ms: float, slices: int) -> void:
+	_net = net
+	_net_sig = sig
+	_net_loops = loops
+	if slices == 1:          # (the keeping's slow note names a build that took one step; a spread one took many)
 		_net_ms_last = ms
 		_net_built_at = Engine.get_physics_frames()
-		stats["walk_net_ms"] = maxf(float(stats.get("walk_net_ms", 0.0)), ms)
-		stats["walk_net_builds"] = int(stats.get("walk_net_builds", 0)) + 1
-	return _net
+	stats["walk_net_ms"] = maxf(float(stats.get("walk_net_ms", 0.0)), ms)
+	stats["walk_net_builds"] = int(stats.get("walk_net_builds", 0)) + 1
+	stats["walk_net_slices"] = maxi(int(stats.get("walk_net_slices", 0)), slices)
 
 
 func _errands(main: Node, city: Node, anchors: Array, loops: Array) -> void:
@@ -1231,6 +1327,8 @@ func _drive(main: Node, delta: float) -> void:
 			c["line"] = ""
 			c["through"] = false
 			c["over"] = false
+			c["box_wait"] = 0.0
+			c.erase("box_hold")
 			c["stopping"] = false
 			c["gave_way_stopping"] = false
 			c["amber_go"] = false
@@ -1243,6 +1341,8 @@ func _drive(main: Node, delta: float) -> void:
 		# Behind another traffic car going the same way, it simply queues: only the car at
 		# the front of a queue tries to get round whatever is stopping it.
 		var thing: Object = _ahead(v, speed * c["gap"] * lerpf(1.0, c["wet_gap"], wet_k), city, c if on_way or city.is_way(c["b"], c["next"]) else {})
+		if bus_gap_break and c.has("bus") and thing != null and thing.get("autopilot") == true:
+			thing = null                  # (--bus-break=gap, item 818: blind to the traffic car in front as well as to the room to it)
 		if thing != null and ((c.get("round") != null and is_same(thing, c["round"])) or (not block.is_empty() and is_same(thing, block["node"]))):
 			thing = null                  # the wreck it is going round, or coming up to: dealt with below, not by standing on the brakes where the look first met it
 		# Leaving a ring's place by an arm, the look across the mouth meets the car standing at the entering line
@@ -1323,6 +1423,9 @@ func _drive(main: Node, delta: float) -> void:
 				room = gap_to
 				leader = o
 				lead_ring = kept_lead
+		if bus_gap_break and c.has("bus"):
+			leader = {}
+			room = INF
 		if not leader.is_empty() and room < 14.0 and leader["node"].linear_velocity.length() < 3.0:
 			queued = true                 # (standing or creeping behind it: waiting in a queue, not stuck)
 			thing = leader["node"] if thing == null else thing
@@ -1366,7 +1469,7 @@ func _drive(main: Node, delta: float) -> void:
 				waiting = true
 				if shows == "green":
 					c["pause"] -= dt           # a moment to notice, then away
-					if c["pause"] <= 0.0:
+					if c["pause"] <= 0.0 and not _box_busy(city, c, v, dt):
 						c["line"] = "go"
 						c["wait"] = 0.0
 						stats["red_wait"] += c["held"]
@@ -1398,11 +1501,17 @@ func _drive(main: Node, delta: float) -> void:
 				if shows == "green":
 					c["amber_go"] = false
 				# (A car that was already stopping and has slid a little past the line still stops.)
+				if shows != "green":
+					c.erase("box_hold")           # (item 775: the hold for a busy box lasts only while the light stays green)
 				if nose < (-1.5 if must and was_stopping else 0.0):      # the nose is over the line: what was showing?
+					c.erase("box_hold")
 					c["over"] = true
 					stats["lights_" + shows] += 1
 					if shows == "red":
 						stats["red_runs"] = stats.get("red_runs", []) + ["%s>%s at %.1f m/s, was stopping: %s" % [c["a"], c["b"], speed, c.get("stopping", false)]]
+				elif shows == "green" and _box_hold_step(c, nose, speed, was_stopping, func() -> bool: return _box_busy(city, c, v, dt)):
+					stop_for = nose            # green, but a car let in on another phase is still moving through the middle: wait at the line
+					waiting = true
 				elif must:
 					stop_for = nose
 					if nose < 2.0 and speed < 0.5:
@@ -1595,7 +1704,7 @@ func _drive(main: Node, delta: float) -> void:
 				# cars in the junction at once. A junction blocked for good still frees: its first car goes.
 				if first:
 					c["first_for"] = float(c.get("first_for", 0.0)) + dt
-				var turn: bool = first and _junction_free(j, v, all_cars, city, sizes, c["a"])
+				var turn: bool = first and _junction_free(j, v, all_cars, city, sizes, c["a"], c.get("next"))
 				# The line's patience never lets a car on from a ring's arm while one leaving by that arm is still in
 				# the mouth: at north's place 8 it let the waiting car go into the leaver, nose to nose (item 774, run 5).
 				var mouth: bool = not turn and not rbt_break.has("limit") and _mouth_busy(j, v, city, sizes, c["a"])
@@ -1747,7 +1856,10 @@ func _drive(main: Node, delta: float) -> void:
 					elif not turns_across and pace > 1.0 and _off(o["node"], junction) < bx + pace * GAP:
 						crossing = true
 			for other in all_cars:
-				if other != v and is_instance_valid(other) and not passing.has(other) and _off(other, junction) < bx and other.linear_velocity.length() > 0.5:
+				if other != v and is_instance_valid(other) and not passing.has(other) and _off(other, junction) < bx and other.linear_velocity.length() > 0.5 \
+						and (kind != "light" or box_old or other.get("autopilot") != true or not _off_my_path(_car_of(other), c, junction)):
+					# (Item 775: under lights, not for a traffic car from my own arm, the one ahead of me, nor one past the
+					# middle and leaving, away from my path. W's front car stood under its green for those.)
 					crossing = true
 			# Let go by a green light: not while a car the last phase let over its line is still in
 			# the junction, standing there to turn across its oncoming lane. Where an avenue crosses a
@@ -1800,33 +1912,57 @@ func _drive(main: Node, delta: float) -> void:
 ## perf/overnight: does this car leave deciding to a later step? Only past reach.json's think_far from every player,
 ## on its own beat (its instance id spreads the cars over the steps). Never while it backs up, dodges, goes round a
 ## wreck, flees or has a temper up; and while it moves, never while it comes to a line or a light, waits, crosses or
-## nears a junction (think_junction m). Standing on its brakes, it may wait its turn on the beat.
+## nears a junction (think_junction m). Standing on its brakes, it may wait its turn on the beat. Past think_far2
+## (item 654) its beat is think_every2, and coming to a line or a junction it keeps think_every's (_think_every).
 ## The step it skips is owed to it (c["think_owed"]) and added to its next decision's time.
-func _thinks_later(main: Node, c: Dictionary, v: Node3D, delta: float) -> bool:
-	var every := int(reach["think_every"])
-	if every <= 1 or float(reach["think_far"]) <= 0.0:
+func _thinks_later(main: Node, c: Dictionary, v: Node3D, delta: float, probe: Dictionary = {}) -> bool:
+	var every := _think_every(main, c, v, probe)
+	if every <= 1 or (int(probe.get("frame", Engine.get_physics_frames())) + v.get_instance_id()) % every == 0:
 		return false
-	if (Engine.get_physics_frames() + v.get_instance_id()) % every == 0:
-		return false
-	if float(c["back"]) > 0.0 or float(c["dodge"]) > 0.0 or c.get("round") != null or float(c.get("rage", 0.0)) > 0.0 or c.get("flee", false):
-		return false
-	# Standing on its brakes (at a light, a line, in a queue, waiting for a gap): its controls are the same next step
-	# whatever it decides, but when it is to go; that waits a step at most, and its waiting is timed in full.
-	var standing: bool = v.linear_velocity.length() < 0.5 and float(v.in_brake) >= 1.0 and float(v.in_throttle) <= 0.0
-	if not standing:
-		if c["line"] != "" or c.get("stopping", false) or c.get("lining", false) or c["in"] != null or c.get("over", false) \
-				or float(c.get("wait", 0.0)) > 0.0 or _at_lights.has(v):
-			return false
-		var to_junction: float = ((main.city.corner_pos(c["b"]) - v.global_position) * Vector3(1, 0, 1)).length()
-		if to_junction < float(reach["think_junction"]):
-			return false
-	var far2 := float(reach["think_far"]) * float(reach["think_far"])
-	for p in main.players.get_children():
-		if (p as Node3D).global_position.distance_squared_to(v.global_position) < far2:
-			return false
 	c["think_owed"] = float(c.get("think_owed", 0.0)) + delta
 	stats["think_skipped"] = int(stats.get("think_skipped", 0)) + 1
 	return true
+
+
+## How many steps apart this car decides: 1 is every step. The exceptions are settled first and the beat is applied
+## once, in _thinks_later (item 654, run 2: an early "on think_every's beat, decide" let a far car decide every second
+## step on straight roads too, 30 decisions in 60 steps where think_every2 4 means 15). probe (the flight check's,
+## tools/heli_frames.gd): "near2" for the nearest player's squared distance, "moving" and "to_junction" for the car's.
+func _think_every(main: Node, c: Dictionary, v: Node3D, probe: Dictionary = {}) -> int:
+	var every := int(reach["think_every"])
+	if every <= 1 or float(reach["think_far"]) <= 0.0:
+		return 1
+	if float(c["back"]) > 0.0 or float(c["dodge"]) > 0.0 or c.get("round") != null or float(c.get("rage", 0.0)) > 0.0 or c.get("flee", false):
+		return 1
+	var near2 := INF
+	if probe.has("near2"):
+		near2 = float(probe["near2"])
+	else:
+		for p in main.players.get_children():
+			near2 = minf(near2, (p as Node3D).global_position.distance_squared_to(v.global_position))
+	if near2 < float(reach["think_far"]) * float(reach["think_far"]):
+		return 1
+	# Item 654: past think_far2 from every player (a helicopter's or a fast car's traffic, most of it, at downtown's
+	# 31 m/s and 46 m up almost none was within think_far) a car decides every think_every2 steps as it drives,
+	# and coming to a line or a junction every think_every steps, not every step: 4 and 2 steps are 67 and 33 ms
+	# of held controls, under a metre at a city street's speed, seen from 120 m.
+	var far2: float = float(reach["think_far2"])
+	var every2: int = int(reach["think_every2"])
+	var far_tier: bool = far2 > 0.0 and every2 > every and near2 >= far2 * far2
+	# Standing on its brakes (at a light, a line, in a queue, waiting for a gap): its controls are the same next step
+	# whatever it decides, but when it is to go; that waits a few steps at most, and its waiting is timed in full.
+	var moving: bool = bool(probe["moving"]) if probe.has("moving") else \
+			not (v.linear_velocity.length() < 0.5 and float(v.in_brake) >= 1.0 and float(v.in_throttle) <= 0.0)
+	if moving:
+		var exact: bool = c["line"] != "" or c.get("stopping", false) or c.get("lining", false) or c["in"] != null or c.get("over", false) \
+				or float(c.get("wait", 0.0)) > 0.0 or (_at_lights.has(v) and probe.is_empty())
+		if not exact:
+			var to_junction: float = float(probe["to_junction"]) if probe.has("to_junction") else \
+					((main.city.corner_pos(c["b"]) - v.global_position) * Vector3(1, 0, 1)).length()
+			exact = to_junction < float(reach["think_junction"])
+		if exact:
+			return every if far_tier else 1
+	return every2 if far_tier else every
 
 
 ## Item 298: drivers with a temper. A traffic car a player's vehicle hits ("by" in vehicle_crashed,
@@ -2251,7 +2387,7 @@ func _hairpin_target(city: Node, c: Dictionary, p: Vector3, aside: float) -> Arr
 ## will not stop is a few seconds away: traffic on a road with no line of its own (or one
 ## standing at the junction's mouth, waiting to turn across the road), or a player's car
 ## heading in at speed.
-func _junction_free(j: Vector2i, me: Node3D, all_cars: Array, city: Node, sizes: Vector2, from_arm = null) -> bool:
+func _junction_free(j: Vector2i, me: Node3D, all_cars: Array, city: Node, sizes: Vector2, from_arm = null, into = null) -> bool:
 	var mid: Vector3 = city.corner_pos(j)
 	var bx: float = sizes.y
 	# At a ring's place, a car coming on from a two-way arm gives way to one leaving by that arm until the
@@ -2276,7 +2412,14 @@ func _junction_free(j: Vector2i, me: Node3D, all_cars: Array, city: Node, sizes:
 			continue
 		var pace: float = node.linear_velocity.length()
 		var off: float = _off(node, mid)
-		if off < bx + maxf(pace, 3.6) * GAP:      # (however slowly: one that has slowed for something, or is waiting to turn across the road, sets off without warning)
+		var near: float = bx + maxf(pace, 3.6) * GAP      # (however slowly: one that has slowed for something, or is waiting to turn across the road, sets off without warning)
+		# Item 830: turning into the road it is going on along, this car is in front of it at a corner's pace, and it
+		# closes at the difference for as long again: a Borg 220 let out from a give-way line 41 m ahead of a bus at
+		# 8.2 m/s (GAP's 38 m and 3 more) was still at 3.7 m/s across its lane when the bus came up, and it touched.
+		# Going straight goes first: the one turning in waits for that much more room. --traffic-break=turnin: not.
+		if into != null and not turnin_break and o.get("next") == into and o["a"] != into:
+			near += maxf(0.0, pace - CORNER) * GAP
+		if off < near:
 			return false
 	# At a ring's place, ring traffic coming round to it, measured along the arc (item 774, run 10): a ring's stretch
 	# is 7 m, so the rule above saw only the car on the last stretch before the place, and at south a Kestrel two
@@ -2309,6 +2452,92 @@ func _junction_free(j: Vector2i, me: Node3D, all_cars: Array, city: Node, sizes:
 		if going.length() > 3.0 and to.length() < bx + going.length() * GAP and going.dot(to) > 0.9 * going.length() * to.length():
 			return false
 	return true
+
+
+const BOX_LEAVE_CLEAR := 6.0     # metres from the middle a car leaving by another arm than mine must be before I go on my green (item 775)
+const BOX_WAIT_MOST := 12.0      # seconds a green car waits at its line for the box; past it, it goes (a car going round and round in the box)
+## Has traffic car o passed the middle of c's junction and gone on out, BOX_LEAVE_CLEAR out and going away? Then it is
+## off c's path (by c's own way out it is ahead of c, and c follows it). (Empty o, a car that is not traffic: no.)
+func _leaving_away(o: Dictionary, c: Dictionary, mid: Vector3) -> bool:
+	if o.is_empty() or o["a"] != c["b"] or not is_instance_valid(o["node"]):
+		return false
+	var node: Node3D = o["node"]
+	return _off(node, mid) > BOX_LEAVE_CLEAR and node.linear_velocity.dot((node.global_position - mid) * Vector3(1, 0, 1)) > 0.0
+
+
+## Is traffic car o no trouble to c coming into its junction: from c's own arm (ahead of it), or leaving, away?
+func _off_my_path(o: Dictionary, c: Dictionary, mid: Vector3) -> bool:
+	if o.is_empty():
+		return false
+	return (o["b"] == c["b"] and o["a"] == c["a"]) or _leaving_away(o, c, mid)
+
+
+## The traffic record of a car's body, or {} if it is not one of ambient's.
+func _car_of(node: Node) -> Dictionary:
+	for o in cars:
+		if is_same(o["node"], node):
+			return o
+	return {}
+
+
+## Item 775: may a car under a green light cross its line? Not while a traffic car let in on another phase is still
+## moving in the junction's box: at the six-arm corner (-1, -5) the box is 30 m across, more than the all red clears,
+## and cars of two phases moved within 10 m of the middle at once. One that has passed the middle and leaves by another
+## arm than mine, BOX_LEAVE_CLEAR out and going away, is off my path. Before, any car moving in the box held a green
+## car 4 s (one leaving by another arm too: W's front car stood under its green) and then it went whatever was there.
+var box_hold_old := OS.get_cmdline_user_args().has("--box-hold-break")      # item 775, run 3: the old test (skipped while already stopping), for tools/junction_traffic.gd's hold fixture to fail on
+## A car short of its line on green, a car of another phase still moving through the middle (busy: called only when
+## needed). Its own mark, c["box_hold"] (item 775, run 3): set when it starts braking for the busy box, if it still has
+## room to stop; kept while the box stays busy, so it brakes every tick to its line; cleared once the box clears, and
+## then it goes. (The old test was skipped whenever the car was already stopping, so it braked every other tick.)
+func _box_hold_step(c: Dictionary, nose: float, speed: float, was_stopping: bool, busy: Callable) -> bool:
+	if box_hold_old:
+		return not was_stopping and nose > speed * speed / (2.0 * 3.5) + 1.0 and busy.call()
+	var holding: bool = c.get("box_hold", false)
+	if not holding and (was_stopping or nose <= speed * speed / (2.0 * 3.5) + 1.0):
+		return false              # no room to stop for it (or already stopping for something else): carry on as before
+	if busy.call():
+		c["box_hold"] = true
+		return true
+	c.erase("box_hold")
+	return false
+
+
+func _box_busy(city: Node, c: Dictionary, v: Node3D, dt: float) -> bool:
+	if box_old:
+		return false
+	var j: Vector2i = c["b"]
+	if not city.signals.has(j):
+		return false
+	var mid: Vector3 = city.corner_pos(j)
+	var bx: float = _sizes(city, j, c["a"]).y
+	var mine: int = city.signal_phase(c["a"], j)
+	var busy := false
+	for o in cars:
+		var node = o["node"]
+		if is_same(o, c) or not is_instance_valid(node) or node.wrecked or node.linear_velocity.length() <= 0.5:
+			continue
+		var came = o["a"] if o["b"] == j else (o.get("came") if o["a"] == j else null)
+		if came == null or city.signal_phase(came, j) == mine:
+			continue
+		var off: float = _off(node, mid)
+		if off >= bx:
+			continue
+		if o["b"] == j and not o.get("over", false):
+			continue                      # (not over its line yet: its own light holds it)
+		if _leaving_away(o, c, mid):
+			continue                      # leaving by another arm, away from my path
+		busy = true
+		c["box_by"] = "%s from %s, %.1f m from the middle at %.1f m/s" % [node.get("def_id"), came, off, node.linear_velocity.length()]
+		break
+	if busy:                              # (kept until the car is let go: a stream of different cars does not start it afresh)
+		c["box_wait"] = float(c.get("box_wait", 0.0)) + dt
+	if busy and c["box_wait"] > BOX_WAIT_MOST:
+		stats["box_went_anyway"] = int(stats.get("box_went_anyway", 0)) + 1 if c["box_wait"] - dt <= BOX_WAIT_MOST else int(stats.get("box_went_anyway", 0))
+		return false
+	if busy and c["box_wait"] <= dt:
+		stats["box_waited"] = int(stats.get("box_waited", 0)) + 1
+	return busy
 
 
 const RING_LEAVE_CLEAR := 4.0    # metres past the line a car leaving a ring by an arm must be before one comes on from that arm
@@ -2683,6 +2912,9 @@ func _footprint(o: Node3D, from: Vector3, dir: Vector3) -> Array:
 ## Keep group order for ties. The distance, lane and footprint checks remain per driver.
 func _stopped_cars(all_cars: Array) -> Array:
 	var stopped: Array = []
+	_obst_at = PackedVector3Array()
+	_obst_r = PackedFloat32Array()
+	_obst_list = stopped
 	var now := Time.get_ticks_msec()
 	for o in all_cars:
 		if not is_instance_valid(o) or o.get("def_id") == null:
@@ -2695,7 +2927,31 @@ func _stopped_cars(all_cars: Array) -> Array:
 		if not o.wrecked and now - int(o.get_meta("moved_ms", 0)) < int(WRECK_LEFT * 1000.0):
 			continue                     # a car (a player's) that has only just stopped: waited behind, as at a line
 		stopped.append(o)
+		_obst_at.append(o.global_position)
+		_obst_r.append(_reach_of(o))
 	return stopped
+
+
+## Item 654: the stopped cars' places and reach, read once a step (they stand still, and nothing moves while the
+## drivers decide) instead of once for every driver that looks. The reach is the farthest any corner `_footprint`
+## takes can lie from the car's own place: half its body's diagonal (cabin or roof included) and the quarter of its
+## height the footprint's middle is raised by. A stopped car whose reach cannot meet the lane ahead is passed by
+## without its footprint; the footprint, and so the answer, is the same as before for every other.
+var _obst_list: Array = []
+var _obst_at := PackedVector3Array()
+var _obst_r := PackedFloat32Array()
+var _reach_by_def: Dictionary = {}
+var blocker_full := OS.get_cmdline_user_args().has("--traffic-think-old")
+func _reach_of(o: Node3D) -> float:
+	var id = o.get("def_id")
+	if _reach_by_def.has(id):
+		return _reach_by_def[id]
+	var def: Dictionary = Mods.defs.get(id, {})
+	var body: Array = def.get("body", [1.8, 0.7, 4.4])
+	var tall: float = float(body[1]) + (float(def["cabin"][1]) if def.get("cabin") is Array else 0.6)
+	var r: float = 0.5 * Vector3(float(body[0]), tall, float(body[2])).length() + 0.25 * tall + 0.05
+	_reach_by_def[id] = r
+	return r
 
 
 ## The nearest thing standing in this car's lane ahead on its stretch that is not traffic (a
@@ -2706,12 +2962,24 @@ func _blocker(c: Dictionary, v: Node3D, from: Vector3, dir: Vector3, done: float
 	var lane: float = _lane_off(city, c["a"], c["b"], c["lane"], clampf(done / maxf(length, 0.1), 0.0, 1.0))
 	var hw: float = float(c.get("hw", 0.9)) + WRECK_CLEAR * 0.5
 	var best: Dictionary = {}
-	for o in obstacles:
+	var cached: bool = is_same(obstacles, _obst_list) and _obst_at.size() == obstacles.size() and not blocker_full
+	var me: Vector3 = v.global_position
+	var right := _right(dir)
+	for i in obstacles.size():
+		var o = obstacles[i]
 		if o == v or not is_instance_valid(o):
 			continue
-		var d: Vector3 = (o.global_position - v.global_position) * Vector3(1, 0, 1)
-		if d.length() > WRECK_LOOK + 6.0 or absf(o.global_position.y - v.global_position.y) > 4.0:
+		var at: Vector3 = _obst_at[i] if cached else o.global_position
+		var d: Vector3 = (at - me) * Vector3(1, 0, 1)
+		if d.length() > WRECK_LOOK + 6.0 or absf(at.y - me.y) > 4.0:
 			continue
+		if cached:                       # (item 654: what its footprint cannot pass, skipped before it is worked out)
+			var r: float = _obst_r[i]
+			var p: Vector3 = (at - from) * Vector3(1, 0, 1)
+			var along: float = p.dot(dir)
+			var side: float = p.dot(right)
+			if along + r < done or along - r - done > WRECK_LOOK or along - r > length + 2.0 or side + r < lane - hw or side - r > lane + hw:
+				continue
 		var f: Array = _footprint(o, from, dir)
 		if f[1] < done or f[0] - done > WRECK_LOOK or f[0] > length + 2.0:
 			continue                     # behind its middle, or too far, or past the end of this stretch

@@ -1,0 +1,50 @@
+{
+  "bytes": 662444,
+  "triangles_drawn": 3611,
+  "surfaces_drawn": 3,
+  "triangles_solid": 1220,
+  "vertices_drawn": 7289,
+  "images": [
+    {
+      "size": [
+        1024,
+        1024
+      ],
+      "png_bytes": 279125,
+      "video_memory_rgba8_kb": 5461,
+      "video_memory_bc1_kb": 683
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ],
+    "wall": [
+      0.376,
+      0.1,
+      0.05
+    ]
+  },
+  "model": "oxgate_country_brick_farmhouse",
+  "file": "mods/base/models/oxgate_country_brick_farmhouse.glb",
+  "blender": "5.3.0",
+  "notes": "Oxgate country brick farmhouse: about 1874, for the big lots of Hollow Road, Stump Lane and Clay Pit Lane. A two-storey end 5.3 x 8.7 m, gable to the road, stone hoods and bracketed eaves; a lower two-storey wing 6.1 x 4.9 m with a porch in the corner; a one-storey frame kitchen 4.2 x 4.4 m behind; a side door on the east, a cellar hatch on the west. Floor top 0.75. Walk-in: hall, parlour, dining room, sitting room, kitchen, bathroom; stair shut in, upstairs closed. Road to +z; zero on the ground near the corner of the two parts.",
+  "triangles_outside": 2711,
+  "triangles_inside": 900,
+  "surfaces_outside": 2,
+  "tinted": "brick",
+  "size_m": [
+    14.25,
+    13.2,
+    11.53
+  ],
+  "built": "2026-12-22"
+}

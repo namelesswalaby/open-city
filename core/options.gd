@@ -835,9 +835,36 @@ func _ready() -> void:
 	quit_btn.focus_mode = Control.FOCUS_ALL
 	quit_btn.pressed.connect(func(): get_tree().quit())
 	quit_row.add_child(quit_btn)
+	_chain_keys_end.call_deferred(resume, reset, copy_btn)
 	visibility_changed.connect(refresh)
 	set_title(false)
 	refresh()
+
+
+## The d-pad down and up through the Keys tab's end: last key row, "Every key as shipped",
+## As shipped and Back, then the report row, in that order (the nearest-below guess skipped the button).
+func _chain_keys_end(resume: Button, reset: Button, report: Button) -> void:
+	var all: Control = keys_tab.find_child("AllShipped", true, false)
+	if all == null:
+		return
+	var rows: Array = keys_tab.row_buttons()
+	for i in rows.size():
+		for c in rows[i].size():
+			var b: Control = rows[i][c]
+			if i + 1 < rows.size():
+				var nxt: Control = rows[i + 1][mini(c, rows[i + 1].size() - 1)]
+				b.focus_neighbor_bottom = b.get_path_to(nxt)
+				nxt.focus_neighbor_top = nxt.get_path_to(b)
+			else:
+				b.focus_neighbor_bottom = b.get_path_to(all)
+	if not rows.is_empty():
+		all.focus_neighbor_top = all.get_path_to(rows[rows.size() - 1][0])
+	all.focus_neighbor_bottom = all.get_path_to(reset)
+	reset.focus_neighbor_top = reset.get_path_to(all)
+	resume.focus_neighbor_top = resume.get_path_to(all)
+	reset.focus_neighbor_bottom = reset.get_path_to(report)
+	resume.focus_neighbor_bottom = resume.get_path_to(report)
+	report.focus_neighbor_top = report.get_path_to(resume)
 
 
 ## Opened from the title screen (on) or in a game: on the title there is no game to go back

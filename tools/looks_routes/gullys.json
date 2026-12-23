@@ -1,0 +1,27 @@
+{
+	"_about": "The looks robot's route at Gully's on the Oxgate strip (item 813; tools/looks_robot.gd says every key). The world's metres, x east and z south; a shot's heights are above the ground there. The walk and the drive are tools/oxgate_trip.gd's, which a player's keys have driven since Windows 631.",
+	"name": "gullys",
+	"map": "base:region",
+	"square": [-64, 78],
+	"rules": {"base:time_of_day": 13.0, "base:day_length": 0.0, "base:weather_hold": 1, "base:pedestrians": 0, "base:traffic": 0, "base:police": 0},
+	"start": [-6402.6, 7797.4],
+	"car": {"id": "base:sedan", "at": [-6397.6, 7798.65], "yaw": 118.0},
+	"steps": [
+		{"shot": "01_bay", "from": [-6406, 1.7, 7802], "at": [-6420, 2, 7788]},
+		{"walk": [[-6421.5, 7797.4], [-6424.5, 7799.4], [-6431.5, 7799.4]]},
+		{"shot": "02_front_walk", "from": [-6433, 1.7, 7801], "at": [-6415, 1.5, 7792]},
+		{"walk": [[-6431.5, 7788.0], [-6426.5, 7788.0]]},
+		{"shot": "03_doors", "from": [-6432, 1.7, 7790], "at": [-6424, 1.5, 7788]},
+		{"walk": [[-6422.0, 7788.0], [-6417.0, 7787.9]], "last": 0.3},
+		{"shot": "04_counter", "from": [-6420, 1.6, 7789], "at": [-6414, 1.2, 7788]},
+		{"walk": [[-6422.0, 7788.0], [-6426.5, 7788.0], [-6431.5, 7788.0], [-6431.5, 7799.4], [-6424.5, 7799.4], [-6421.5, 7797.4], [-6402.6, 7797.4], [-6399.0, 7797.0]], "last": 1.0},
+		{"shot": "05_out_again", "from": [-6436, 1.7, 7792], "at": [-6426, 1.5, 7788]},
+		{"get_in": true},
+		{"drive": [[-6399.5, 7798.9, 2], [-6402.2, 7801, 2], [-6403, 7806, 2]], "back": true},
+		{"shot": "06_backed_out", "from": [-6396, 2.2, 7812], "at": [-6403, 1, 7802]},
+		{"drive": [[-6402.8, 7795, 4], [-6402.8, 7772, 5], [-6405, 7767, 4], [-6410, 7765, 4], [-6436, 7765, 5]]},
+		{"shot": "07_round_the_corner", "from": [-6440, 2.2, 7768], "at": [-6404, 1, 7768]},
+		{"get_out": true},
+		{"shot": "08_corner_on_foot", "from": [-6398, 1.7, 7760], "at": [-6410, 1, 7775]}
+	]
+}

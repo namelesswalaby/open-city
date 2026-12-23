@@ -343,7 +343,10 @@ func stand_spot(seat: String, body: PhysicsBody3D) -> Vector3:
 	var ahead := -x.basis.z
 	var side := x.basis.x
 	var base := x.origin
-	var offs: Array = [ahead * 0.55, ahead * 0.55 + side * 0.6, ahead * 0.55 - side * 0.6, side * 0.75, -side * 0.75, -ahead * 0.75, ahead * 1.1]
+	# (Further ahead before behind: behind a seat is the far side of its back or a shelter's panel more
+	# often than not. Item 677.)
+	var offs: Array = [ahead * 0.55, ahead * 0.55 + side * 0.6, ahead * 0.55 - side * 0.6, side * 0.75, -side * 0.75, ahead * 1.1,
+		ahead * 0.55 + side * 1.2, ahead * 0.55 - side * 1.2, ahead * 1.1 + side * 0.7, ahead * 1.1 - side * 0.7, ahead * 1.5, -ahead * 0.75]
 	var space := body.get_world_3d().direct_space_state
 	var cap := CapsuleShape3D.new()
 	cap.radius = 0.3
@@ -353,16 +356,52 @@ func stand_spot(seat: String, body: PhysicsBody3D) -> Vector3:
 	# (Not the seat's own thing either: a loose seat is let go once nobody sits on it, and a body left
 	# a hand's breadth inside it then throws it across the street. Item 187.)
 	q.exclude = [body.get_rid()]
-	var first := Vector3.INF
+	var seen: Array = []
 	for off: Vector3 in offs:
 		var p: Vector3 = base + off
 		p.y = float(main.city.stand_on(p)) + 0.05 if main.city != null else base.y - 0.45
-		if first == Vector3.INF:
-			first = p
+		# Item 677: room is not enough, the spot must be in sight of the seat. A shelter's back or side
+		# panel is thin: a spot past it has room, and standing there was a step through the wall.
+		if not _in_sight(space, base, p, body):
+			continue
+		seen.append(p)
 		q.transform = Transform3D(Basis(), p + Vector3.UP * 0.9)
 		if space.intersect_shape(q, 1).is_empty():
 			return p
-	return base + Vector3.UP * 0.3 if first == Vector3.INF else first + Vector3.UP * 0.3
+	if breaks.has("raise") and not seen.is_empty():    # (tools/stand_spot.gd --standspot-break=raise: the old way out; SS4 must FAIL)
+		return seen[0] + Vector3.UP * 0.3
+	# Item 677, run 2: no clear way out. Try again, slimmer (a person can squeeze where a full capsule
+	# would not), among the spots in sight only. Raising a spot with no room 0.3 m was no way out: the
+	# body was pushed out of what it overlapped, and through a thin panel as often as not.
+	cap.radius = 0.2
+	for p: Vector3 in seen:
+		q.transform = Transform3D(Basis(), p + Vector3.UP * 0.9)
+		if space.intersect_shape(q, 1).is_empty():
+			return p
+	# (Still nothing: on top of the seat, which is on this side of every wall.)
+	return base + Vector3.UP * 0.3
+
+
+## Whether nothing fixed stands between a seat and a spot by it (a ray from just over the seat to the
+## spot's knee and waist heights; a loose thing in the way is not a wall, it is pushed).
+func _in_sight(space: PhysicsDirectSpaceState3D, base: Vector3, p: Vector3, body: PhysicsBody3D) -> bool:
+	for h: float in [0.5, 1.0]:
+		var skip: Array[RID] = [body.get_rid()]
+		var r := PhysicsRayQueryParameters3D.create(base + Vector3.UP * 0.25, p + Vector3.UP * h, 1, skip)
+		r.collide_with_areas = false
+		# Item 677, run 2: a loose thing first in line (the seat's own bench, a crate) is left out and the
+		# ray carries on to the wall behind it: stopping at it hid the shelter's panel on both rays.
+		for _i in 8:
+			var hit := space.intersect_ray(r)
+			if hit.is_empty():
+				break
+			if hit.collider is StaticBody3D:
+				return false
+			if breaks.has("firsthit"):    # (tools/stand_spot.gd --standspot-break=firsthit: the old stop; SS3 must FAIL)
+				break
+			skip.append(hit.rid)
+			r.exclude = skip
+	return true
 
 
 ## The loose thing a seat is on, or null (a street thing has no node of its own).

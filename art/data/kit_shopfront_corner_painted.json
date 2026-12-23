@@ -1,0 +1,40 @@
+{
+  "bytes": 769168,
+  "triangles_drawn": 1638,
+  "surfaces_drawn": 3,
+  "triangles_solid": 3564,
+  "vertices_drawn": 3276,
+  "images": [
+    {
+      "size": [
+        1024,
+        1024
+      ],
+      "png_bytes": 431551,
+      "video_memory_rgba8_kb": 5461,
+      "video_memory_bc1_kb": 683
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ],
+    "wall": [
+      0.381,
+      0.188,
+      0.139
+    ]
+  },
+  "model": "kit_shopfront_corner_painted",
+  "file": "mods/base/models/kit_shopfront_corner_painted.glb",
+  "blender": "5.3.0",
+  "notes": "Main Street kit, painted: the four-storey corner of 1907. `wall` takes the game's tint; outside 2 surfaces, its room 1 in a part of its own (`inside`), one 1024-wide image painted by its script. 30 m deep. Same solid as kit_shopfront_corner."
+}

@@ -1,61 +1,44 @@
 {
-  "model": "oxgate_main_signs_10st",
-  "file": "mods/base/models/oxgate_main_signs_10st.glb",
-  "bytes": 372156,
-  "blender": "5.3.1",
-  "built": "2026-12-22",
-  "build_seconds": 0.03,
-  "triangles": 6768,
-  "size_m": [
-    36.4,
-    28.375,
-    6.8
-  ],
-  "roles": [
-    "brown",
-    "face",
-    "glass",
-    "green",
-    "navy",
-    "plum",
-    "red",
-    "sill",
-    "wall_paint"
-  ],
-  "notes": "Oxgate, Fifth Street, on the green, 10st: the names over its shops, west to east: Green Side Ice Cream, Sketch Artist, Law Books.",
-  "markers": [],
-  "parts": [
+  "bytes": 148948,
+  "triangles_drawn": 270,
+  "surfaces_drawn": 1,
+  "triangles_solid": 0,
+  "vertices_drawn": 540,
+  "images": [
     {
-      "name": "oxgate_main_signs_10st",
-      "hangs_from": null,
-      "joint_m": [
-        0,
-        0,
-        0
+      "size": [
+        256,
+        128
       ],
-      "lean_deg": 0.0,
-      "triangles": 6768,
-      "roles": [
-        "red",
-        "face",
-        "green",
-        "brown",
-        "sill",
-        "glass",
-        "wall_paint"
-      ]
+      "png_bytes": 18445,
+      "video_memory_rgba8_kb": 171,
+      "video_memory_bc1_kb": 21
     },
     {
-      "name": "solid-colonly",
-      "hangs_from": null,
-      "joint_m": [
-        0,
-        0,
-        0
+      "size": [
+        1024,
+        512
       ],
-      "lean_deg": 0.0,
-      "triangles": 0,
-      "roles": []
+      "png_bytes": 105482,
+      "video_memory_rgba8_kb": 2731,
+      "video_memory_bc1_kb": 341
     }
-  ]
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ]
+  },
+  "model": "oxgate_main_signs_10st",
+  "file": "mods/base/models/oxgate_main_signs_10st.glb",
+  "blender": "5.3.0",
+  "notes": "Oxgate, Fifth Street, on the green, 10st: the names over its shops, west to east: Green Side Ice Cream, Sketch Artist, Law Books. Painted: art/lib/oc_painter_signs.py."
 }
