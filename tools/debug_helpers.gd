@@ -152,7 +152,7 @@ func _host() -> void:
 	await _secs(0.5)
 	var stood: int = counter.n - c0
 	var drift := 0.0
-	for v: Node3D in at0:
+	for v in at0:                   # (untyped: a traffic car freed meanwhile is a freed instance, and a typed loop stops the script on it)
 		if is_instance_valid(v):
 			drift = maxf(drift, v.global_position.distance_to(at0[v]))
 	menu.ask("step", 1)
@@ -166,7 +166,7 @@ func _host() -> void:
 	var gained := 0.0
 	for i in 6:
 		await get_tree().physics_frame
-		for v: RigidBody3D in speed1:
+		for v in speed1:
 			if is_instance_valid(v):
 				gained = maxf(gained, v.linear_velocity.length() - float(speed1[v]))
 	counter.queue_free()
@@ -183,7 +183,7 @@ func _host() -> void:
 	var worst := 0.0
 	for i in 6:
 		await get_tree().physics_frame
-		for v: RigidBody3D in before:
+		for v in before:
 			if is_instance_valid(v):
 				worst = maxf(worst, v.linear_velocity.length() - float(before[v]))
 	var t2 := Time.get_ticks_msec()
