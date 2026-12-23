@@ -145,7 +145,7 @@ func _top(d: Dictionary) -> Array:
 
 
 ## Everything the camera sees, counted.
-func _census() -> Dictionary:
+func _census(from: Array = [main.world, main.city, main.entities]) -> Dictionary:      # (item 799: Entities, the vehicles, counted too)
 	var planes: Array = cam.get_frustum()
 	var shadow_far: float = main.sun.directional_shadow_max_distance if main.sun.shadow_enabled else 0.0
 	var c := {"draws": 0, "shadow": 0, "instances": 0, "lights": 0, "light_shadows": 0, "squares": 0,
@@ -156,7 +156,7 @@ func _census() -> Dictionary:
 	for id: String in kinds:
 		if float(kinds[id].get("seen_to", 0.0)) > 0.0:
 			seen[id.get_slice(":", 1)] = float(kinds[id]["seen_to"])
-	var stack: Array = [main.world, main.city, main.entities]      # (item 799: Entities, the vehicles, counted too)
+	var stack: Array = from.duplicate()
 	while not stack.is_empty():
 		var n: Node = stack.pop_back()
 		if n is Node3D and not (n as Node3D).visible:
