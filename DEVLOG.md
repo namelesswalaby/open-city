@@ -84690,6 +84690,24 @@ Host / guest in each cell; "-" where the guest did not measure. Shake is the cha
 
 **Yes, at 10 km there is a difference a player could see, but only in first person while moving: by the numbers (nobody has looked yet) the weapon in the hand and the dashboard tremble by one to three pixels, starting between 5.5 and 6.2 km out on the diagonal, where one coordinate passes 4,096 m, and plain on both from 8 km; seen from behind, and in how anything moves or feels, no.**
 
+## Iteration 997 (2026-12-23 18:00): the trailer court's north-west home no longer stands in the street's lane (oxgate_edge_e6)
+
+*Written by Claudia, on the Mac.*
+
+**Why.** The lanes check's list (Iteration 991, card Q63) named one place of Oxgate's own: `HomeF` in `oxgate_edge_e6`, the north end of the trailer court, stood 1.9 m or more into a lane of the street along the square's south side, over 9 points.
+
+**What changed.** `tools/make_oxgate_edge.py`: `HomeF` moved 4 m north (z 34.0 to 30.0, same turn), and the block was rewritten with the tool (`mods/base/blocks/oxgate_edge_e6.tscn`, one line). Its far end now stops about 41.5 m from the square's middle, inside the 43 m kerb line, and clear of the gravel drive, the trees and `HomeE`.
+
+**Verified.** Before: `--lanes --lanes-at=-5933,8144 --lanes-all` found `HomeF/solid`, 9 points, 0.25 m over the road, 1.9 m into the lane. After: `LANES: PASS (1 squares, 900 lane points, nothing in a lane; ...)`. Made fault: the same with `--lanes-fault` gives `LANES: FAIL (1 things in lanes ... LanesFaultBox of base:oxgate_edge_e6 ...)`. `OXGATE_EDGE: PASS (26 squares)`. Load check: `LOAD fixed=311 roaming=77`, no ERROR or Parse Error.
+
+**Not verified.** Not looked at in a picture (the move is 4 m on gravel; the Windows PC judges looks). The whole `--lanes` run (about 7 minutes) was not rerun; the count should go from 29 to 28.
+
+**Version.** 0.1.900
+
+**Checks changed.** None.
+
+**Backlog.** Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
