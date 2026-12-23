@@ -15,9 +15,9 @@ metadata/_about = "A square of Oxgate's ragged edge (NOW.md item 553; the design
 [node name="Buildings" type="Node3D" parent="."]
 
 [node name="Ditch" parent="Buildings" instance=ExtResource("kit_ditch_culvert")]
-transform = Transform3D(-1.0, 0, 0.0, 0, 1, 0, -0.0, 0, -1.0, 0.0, 0, -40.0)
+transform = Transform3D(-1.0, 0, 0.0, 0, 1, 0, -0.0, 0, -1.0, 0.0, 0, -36.95)
 metadata/pad = false
 
 [node name="FieldGate" parent="Buildings" instance=ExtResource("kit_field_gate")]
-transform = Transform3D(-1.0, 0, 0.0, 0, 1, 0, -0.0, 0, -1.0, -4.7, 0, -35.0)
+transform = Transform3D(-1.0, 0, 0.0, 0, 1, 0, -0.0, 0, -1.0, -4.7, 0, -28.2)
 metadata/pad = false

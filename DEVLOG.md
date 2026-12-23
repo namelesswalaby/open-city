@@ -83077,6 +83077,36 @@ From `oxgate/town-assembly` 191fda373 (group 4; source c153f1152). `tools/make_o
 
 **Not verified.** The 3 old reds are not mended (not this item's). Game version not advanced (no build change).
 
+## Iteration 944 (2026-12-23 15:18): Oxgate's garden beds and its roadside ditch are solid, and a car can drive over the ditch to the field gate (card Q20)
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.871
+
+**What a player sees.** You can stand on a raised garden bed in Oxgate's back yards, and on the banks, the bottom and the drive of the ditch below the water tower. Before, you walked through them. The ditch's gravel drive now has a slope at each end, so a car goes from Maple Street over the ditch to the field gate.
+
+**What changed.**
+- `art/kit_raised_bed.py` and `art/kit_ditch_culvert.py`: each model has a solid part (the mend of df5174320, taken as it was for these two). The plants, the reeds and the pipe stay soft.
+- The ditch's drive was a block 0.74 m high. Once solid, it stopped a car and a person. It has a gravel slope at each end now, 1 in 6. The slopes need 12 m, so the ditch stands 3 m further from the street and the gate 6.8 m further (`tools/make_oxgate_edge.py`) (E).
+- New check `oxgate_field_gate` (`tools/oxgate_field_gate.gd`), host and guest.
+
+**Verified.**
+- Shown failing first: with the beds and the ditch solid and no slope, `FIELD_GATE: FAIL`; the car stuck 5.4 m short and the person stopped at the drive's edge.
+- With the slopes, `FIELD_GATE: PASS` and `FIELD_GATE guest: PASS`: the highest step on the way is 8 mm, the steepest half metre 1 in 6.0. A sedan drove from the street to 3.1 m from the gate and backed out again, unhurt. A person walked it. Feet stood within 4 cm of the drawn bottom, banks and drive, and on top of a bed, on the host and on a guest, with no lag set.
+- Its made faults all fail: `step` (no slope), `soft` (nothing solid), `guestsoft` (the guest's own solids gone).
+- `landsolid`, whole map, on main at Iteration 934: 25 places before, 22 after; Oxgate 4 before, 1 after (the pool). `--landsolid-fault` still fails.
+- `landsolid` again on main at Iteration 939: 24 places, two of them new and neither from this change. One is the roof edge of the hospital's wing, painted in Windows 731; it is mended next. The other is one more place in The Branches (`branches_e4`, 20 m2 where it was 18); why is not known.
+- `lanes`, whole map, on main at Iteration 939: nothing in any Oxgate street; 29 places elsewhere (28 this morning; one place on `col_6_2_bridge` now counts as two). `--lanes-fault` still fails.
+- `make_oxgate_edge.py` gave today's files byte for byte before the change; after it, only `oxgate_edge_s5` differs. `check_section.py oxgate --quick`: PASS.
+- On the merged result the host's half passes again (`--field-gate-alone`).
+- Load check on the merged result: `LOAD fixed=311 roaming=77`, no errors, exit 0.
+
+**Not verified.** Windows, and a window: nobody has looked at it. A car turning into the drive from a lane of Maple Street: it was driven straight across the street, and the drive is 2.6 m wide.
+
+**Left.** The pool's rim in Oxgate's back yards is still not solid over its outer 9 cm. Its mend changes the plain pool's solid part, and the painted pools now on `oxgate/town-assembly` copy the old one, so it lands after them, with them built again (E).
+
+**Backlog.** Card Q20: the pool. Seen, not touched: Oxgate's compost bins and yard-sale tables are drawn and not solid either.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

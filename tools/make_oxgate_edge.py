@@ -85,7 +85,7 @@ MODELS = {"dealer": ("oxgate_implement_dealer", 33.4, 25.4, 8.4), "storage": ("o
           # Gemini's six pieces for the edge (staging/gemini/PACK.md, "the edge of Oxgate, lived in", item 559), each where
           # the pack says it stands; their sizes from staging/gemini/models.md. Street clutter, not buildings (CLUTTER).
           "limit_sign": ("kit_town_limit_sign", 2.44, 0.23, 3.1), "farm_stand": ("kit_farm_stand", 3.12, 1.74, 2.53),
-          "ditch": ("kit_ditch_culvert", 12.0, 3.16, 1.14), "field_gate": ("kit_field_gate", 5.6, 3.05, 1.69),
+          "ditch": ("kit_ditch_culvert", 12.0, 12.04, 1.14), "field_gate": ("kit_field_gate", 5.6, 3.05, 1.69),
           "mailboxes": ("kit_mailbox_cluster", 1.95, 0.54, 1.44), "yard_sale": ("kit_yard_sale", 3.98, 2.42, 1.54)}
 # Small things by a road or on a lawn: no level pad and no box in the far view (metadata pad = false), not a building
 # for the edge's "built" count, and not held to a square's gravel yard.
@@ -227,8 +227,9 @@ EDGE.update({
            "trees": [trees(PINES, 9, (-30, -16, -22, 40), 5.0, 45, (9, 13)), trees(PINES, 6, (-22, -28, 8, -20), 5.0, 46, (9, 13)),
                      trees(OAKS, 2, (26, -10, 44, 6), 8.0, 47, (9, 12))]},
     "s5": {"at": (-60, 85), "title": "Brush below the water tower, Oxgate's south edge", "ground": PASTURE, "street": "n",
-           # the ditch along Maple Street, its culvert under a field entrance at its west end (the model's east, turned), the gate behind it
-           "models": [("Ditch", "ditch", 0.0, -40.0, 180.0), ("FieldGate", "field_gate", -4.7, -35.0, 180.0)], "paint": [],
+           # the ditch along Maple Street, its culvert under a field entrance at its west end (the model's east, turned), the gate behind it; far
+           # enough off the kerb that the entrance's slopes, 1 in 6, end at the kerb and at the gate's gravel (12.04 m from toe to toe)
+           "models": [("Ditch", "ditch", 0.0, -36.95, 180.0), ("FieldGate", "field_gate", -4.7, -28.2, 180.0)], "paint": [],
            "trees": [trees(MIXED, 5, (-46 + 18 * k, -14 + 11 * k, -24 + 18 * k, 0 + 11 * k), 3.5, 50 + k, (2.5, 5.0)) for k in range(5)]},
 })
 
