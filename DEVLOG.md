@@ -84821,6 +84821,29 @@ Each frame time is over 10 s from a still camera after 30 s of settling.
 **Not verified.** Pictures by day and night (the PC's). The walk's own made faults on this Mac. A truck driven by its own physics through the sand shed and under the bridge: the check moves a truck's shape along the way. A guest, frame time, a Blender rebuild. Main Street's maker was not run (card T01 says why).
 
 **Backlog.** The bottling hall's ground is left bare for its own piece. The cereal works and freight row wait for the river's stretch north of Main.
+## Iteration 1002 (2026-12-23 17:57): the town guest check (Iteration 971) now has to see something move: a car and a walker that stand still no longer pass
+
+*Written by Claudia, on the Mac.*
+
+**What a player sees.** Nothing new; the game is not changed (tests only, no version step). The mend of a hole in Iteration 971's check: it compared where the guest and the host said a car and a person were, so two copies both standing still at ground height would have passed.
+
+**What changed.** `tools/town_guest.gd`:
+- T2 records the car's start on both peers and requires real travel on each (at least 3 m of a 12 s drive), as well as the two copies agreeing; the guest's reply now carries its own start.
+- T3 records the host's start of the walk and requires at least 3 m on the guest's count and as the host saw it, as well as agreement. The distance used to be only printed.
+- The made faults `--townguest-break=frozen-drive` (the guest holds the throttle off) and `=frozen-walk` (it never presses forward). A fault named on the host's line is told to the guest with every command, so the sweep and the catalog need only the host's line (`plain` and `lift` work either way).
+- The medical square's sedan, put down facing a wall, drove 1.0 m: the check puts the car on the way with the most room if straight on has less than 8 m open (`_open_way`). The 3 m floor sits below the least any square gave (hospital 15.4 m).
+- `tools/sweep.json`: new entry `townguest` with a guest, as mapmarks has, and the four made faults.
+
+**Verified.** Headless on Mark, one host and one guest. Before the mend, the frozen fault would have passed (only the agreement was asked). After it:
+- `--townguest-break=frozen-drive` FAILs T2's travel line (0.3 m on both copies); `=frozen-walk` FAILs T3's (0.0 m); each alone, one verdict failing.
+- Full run, all five squares, `TOWNGUEST: PASS` with the travel lines: drive 209.7 to 45.2, 15.4, 24.9, 39.7 m; walk 40.1, 6.5, 5.2, 15.0, 33.7 m, equal on both copies to 0.1 m or better; host and guest exit 0.
+- Load check: `LOAD fixed=311 roaming=77`, no errors, exit 0.
+
+**Scene faults seen (not mended).** The medical square near x -6200, z 7600: a sedan put down at the middle, facing the way the others were, is stopped by something after 1 m (a wall or a prop ahead of it). The mall's walk, 6.5 m in 8 s, and the hospital's, 5.2 m, are short: something stops the walker early there.
+
+**Not verified.** Windows; the sweep entry itself (not run through `sweep.py`).
+
+**Backlog.** None from this.
 
 ## Iteration 1001 (2026-12-23 17:56): the big map draws a rim only round pits and quarries, not round grading
 
