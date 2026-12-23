@@ -1,0 +1,22 @@
+{"size": [1024, 4032], "pieces": [
+{"name": "long wall", "rect": [0, 8, 1024, 590], "wrap": true, "metres": [12.0, 16.4]},
+{"name": "long inside", "rect": [0, 1600, 1024, 394], "wrap": true, "metres": [12.0, 16.4]},
+{"name": "end wall", "rect": [0, 616, 1024, 525], "wrap": true, "metres": [16.0, 16.4]},
+{"name": "corner wall", "rect": [0, 2016, 1024, 394], "wrap": true, "metres": [6.0, 16.4]},
+{"name": "gable", "rect": [8, 3880, 672, 34], "wrap": false, "metres": [84.0, 4.2]},
+{"name": "roof slope", "rect": [0, 1160, 1024, 423], "wrap": true, "metres": [24.0, 42.3]},
+{"name": "roof inside", "rect": [0, 2432, 1024, 338], "wrap": true, "metres": [24.0, 42.3]},
+{"name": "monitor side", "rect": [0, 3048, 1024, 128], "wrap": true, "metres": [12.0, 3.2]},
+{"name": "monitor end", "rect": [8, 3768, 420, 96], "wrap": false, "metres": [14.0, 3.2]},
+{"name": "monitor cap", "rect": [696, 3800, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "stack", "rect": [0, 2792, 1024, 238], "wrap": true, "metres": [9.0, 8.5]},
+{"name": "flue mouth", "rect": [760, 3800, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "floor", "rect": [8, 3432, 640, 318], "wrap": false, "metres": [166.9, 82.9]},
+{"name": "furnace side", "rect": [664, 3656, 336, 125], "wrap": false, "metres": [14.0, 5.2]},
+{"name": "furnace front", "rect": [664, 3432, 256, 208], "wrap": false, "metres": [6.4, 5.2]},
+{"name": "lehr side", "rect": [0, 3320, 1024, 96], "wrap": true, "metres": [12.0, 2.4]},
+{"name": "lehr end", "rect": [448, 3768, 176, 96], "wrap": false, "metres": [4.4, 2.4]},
+{"name": "lehr top", "rect": [0, 3192, 1024, 106], "wrap": true, "metres": [12.0, 4.4]},
+{"name": "dark steel", "rect": [824, 3800, 48, 32], "wrap": false, "metres": [1.0, 0.7]},
+{"name": "sign", "rect": [8, 3936, 520, 40], "wrap": false, "metres": [26.0, 2.0]}
+]}

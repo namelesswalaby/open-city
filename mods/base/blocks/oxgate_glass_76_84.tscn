@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
+
+[node name="oxgate_glass_76_84" type="Node3D"]
+script = ExtResource("block")
+title = "The glass works, Oxgate"
+ground_color = Color(0.36, 0.42, 0.27, 1)
+more = {"roads": false, "pavement_ring": false, "paint_reach": 50, "scatter": [{"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [9, 9.4], "kind": "tree", "count": 1, "area": [-27.1, -48.1, -26.9, -47.9], "gap": 0.5, "seed": 3700, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [11, 11.4], "kind": "tree", "count": 1, "area": [-4.1, -9.1, -3.9, -8.9], "gap": 0.5, "seed": 3701, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [8, 8.4], "kind": "tree", "count": 1, "area": [17.9, -33.1, 18.1, -32.9], "gap": 0.5, "seed": 3702, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [7.5, 7.9], "kind": "tree", "count": 1, "area": [-18.1, 14.9, -17.9, 15.1], "gap": 0.5, "seed": 3703, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [10, 10.4], "kind": "tree", "count": 1, "area": [31.9, 23.9, 32.1, 24.1], "gap": 0.5, "seed": 3704, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [2.2, 5.5], "kind": "tree", "count": 7, "area": [12, -12, 42, 46], "gap": 2.6, "seed": 4050, "clear": [], "anywhere": true}]}
+metadata/_about = "A square of Oxgate's works (docs/towns/oxgate.md). Written by tools/make_oxgate_works_west.py: do not edit by hand."
+metadata/holds = 0
+metadata/drives = [[[-50, -55], [-50, 45]]]
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="WorksLane" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48.45, 0, 0.0)
+script = ExtResource("paint")
+size = Vector2(3.1, 100)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="Lamps" type="Node3D" parent="."]
+
+[node name="Lamp1" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -44.9, 0, -29.0)
+script = ExtResource("lamp")

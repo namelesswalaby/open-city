@@ -84791,6 +84791,37 @@ Each frame time is over 10 s from a still camera after 30 s of settling.
 
 **Backlog**: pictures of the bridge; the two red lines of `OXGATE_RIVER` at the gorge's south end, where the lake now reaches it; Main's bridge lamps (card Q21); the guest's half.
 
+## Iteration 1000 (2026-12-23 17:53): Oxgate's glass works: the furnace hall, the bottle warehouses and the trucks' ways in, south of Main by the gorge
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.902
+
+**What a player now sees.** South of Main Street, between Water Street and the river's gorge on one side and the town on the other, the glass works stand: 19 squares, 17 buildings. The hot end has the furnace hall, whose windows are lit every night, the forming hall joined to it by a bridge, the batch house with its sand shed, and half of the conveyor. The way out has the warehouses for the empties and the full goods, truck yards and lanes, 12 marked parking spaces and 12 parked vehicles. A sand truck and a delivery truck each have their whole way through the yards. A new street runs south beside them for five squares.
+
+**Where it came from.** Pieces 11 and 12 of docs/towns/oxgate.md, on `ready/oxgate-glass-works` (1187a0b33, notes b036f5658). They waited for the gorge to run past row 83. It does since Windows 741, and on past row 89. The 19 blocks are the source's, byte for byte. `region.json` and `painted.json` were remade by their tools on this main: the 19 squares, one street and 11 painted entries more, each the same as the source's, nothing lost.
+
+**The ground.** The works level 21 corners at 29.4 m, up to 0.9 m from where the land lay. The gorge's bank and the park's road are fitted to the land beside them, so they move with it, by 0.1 m at most.
+
+**What changed in the tools.**
+- `make_region.py` calls the works' squares, street and ground, before the gorge's.
+- `make_painted_json.py`: a model named in `ALWAYS` has every window lit every night (the furnace hall; its tanks never go out). The painted warehouse has no windows and says so.
+- `oxgate_painted.py`: the warehouse's painted model may stand taller than the old one, for its roof fans.
+- Two checks more in the sweep, `oxgate_works_west_blocks` and `oxgate_works_west_walk`.
+
+**Verified.**
+- OXGATE_WORKS_WEST PASS (19 squares); all 14 of its made faults FAIL.
+- In the game, OXGATE_WORKS_WEST_WALK PASS (82 s): every open doorway walked into, a pickup down each way in, yard and lane, and both trucks' shapes along their whole ways. No ERROR line.
+- OXGATE_RIVER, back to back on the same main with and without the works: the same two lines fail both times (a bank of 28.2 degrees at (-8072, 9960), and the shore's end of the gorge), and nothing else changes but the count of squares and 1 cm at the park road's end. Those two reds are main's own, at the river's mouth.
+- The makers of the edges, the highway, the strip, the hospital, the river flats, downtown, the county building, the campus, the quad, the open water, the smaller arm, the east side, its streets and the college all PASS with the works in, and none leaves a committed scene out of step.
+- PLAN_TOWN, PLAN_DISTRICTS and PLAN_EDGES PASS, PAINTED WINDOWS PASS (414 models), `check_section oxgate` PASS; `check_section country_south_west` has the gorge's own red, B1 (Windows 741), and no other.
+- `check_ways` has the one failing line main has, and `check_earth` main's three (branches_e1, branches_lake_ramp, north_arrivals); the earth check also passes the gorge's works as moved.
+- The load check on this main: `LOAD fixed=311 roaming=77`, no ERROR, exit 0.
+
+**Not verified.** Pictures by day and night (the PC's). The walk's own made faults on this Mac. A truck driven by its own physics through the sand shed and under the bridge: the check moves a truck's shape along the way. A guest, frame time, a Blender rebuild. Main Street's maker was not run (card T01 says why).
+
+**Backlog.** The bottling hall's ground is left bare for its own piece. The cereal works and freight row wait for the river's stretch north of Main.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
