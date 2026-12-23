@@ -141,6 +141,10 @@ class Panel:
             self.verts.append(tuple(p))
         return self.index[k]
 
+    def warp(self, move):
+        """Move every corner made so far: move(x, y, z) gives its new place (a flat grille bowed to the nose's curve)."""
+        self.verts = [tuple(move(*p)) for p in self.verts]
+
     def face(self, pts, out, uv, role="paint", tint=PLAIN, shade=None):
         """pts in order round the face; out: roughly which way it looks; uv: a function of a point, or a list."""
         uvs = [uv(p) for p in pts] if callable(uv) else list(uv)
@@ -380,7 +384,7 @@ def show(panels, sheet_png, shots, folder, prefix, paint="#0b0c0f", roof=None, c
         return m, m.node_tree, b
     swap = {}
     if clay:
-        for role, c, r in (("paint", (.42, .42, .43, 1), .45), ("glass", (.05, .07, .09, 1), .08), ("headlight", (.8, .8, .78, 1), .2), ("taillight", (.5, .06, .05, 1), .2), ("marking", (.8,) * 3 + (1,), .5), ("needle", (.1, .3, 1, 1), .5)):
+        for role, c, r in (("paint", (.42, .42, .43, 1), .45), ("glass", (.05, .07, .09, 1), .08), ("headlight", (.60, .64, .68, 1), .12), ("taillight", (.5, .06, .05, 1), .2), ("marking", (.8,) * 3 + (1,), .5), ("needle", (.1, .3, 1, 1), .5)):
             swap[role] = made("clay_" + role, c, r)[0]
     else:
         im = bpy.data.images.load(sheet_png)

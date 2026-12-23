@@ -14,7 +14,7 @@ def piece(w, h, mw, mh, name, gloss=0.0, colour=None):
 
 
 SIDE = piece(768, 128, 5.90, 1.0, "side, nose at the left", 1, WHITE)
-FRONT = piece(80, 48, .98, .60, "behind the lamps, one half", 1, WHITE)
+FACE = piece(80, 48, .98, .60, "behind the lamps, one half", 1, WHITE)
 FLARE = piece(96, 64, 1.0, .70, "flare")
 HOOD = piece(72, 136, .85, 1.66, "bonnet, one half", 1, WHITE)
 ROOFTOP = piece(64, 112, .84, 1.50, "roof, one half", 1, WHITE)
@@ -105,7 +105,7 @@ for x0 in (.22, .50):
     r.shade((np.abs(r.X - x0) < .014) * (r.Y > .22) * (r.Y < 1.25) * 1.0, "#9799a2", .6)                      # the roof's pressed ribs
     car.sheen(r, (np.abs(r.X - x0 + .020) < .008) * (r.Y > .22) * (r.Y < 1.25) * 1.0, "#ffffff", .22)
 car.dust(r, op.ramp(r.noise(.15, .15), .60, .85) * .6, DIRT, .3)
-r = FRONT
+r = FACE
 r.shade(1 - op.ramp(r.Y, 0, .12), "#77787e", .8)
 r = GLOSS
 r.mottle(.2, .2, .015, warm=False)

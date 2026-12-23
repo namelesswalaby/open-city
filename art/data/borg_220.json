@@ -1,16 +1,16 @@
 {
-  "bytes": 510096,
-  "triangles_drawn": 7280,
+  "bytes": 518868,
+  "triangles_drawn": 7414,
   "surfaces_drawn": 30,
   "triangles_solid": 0,
-  "vertices_drawn": 7434,
+  "vertices_drawn": 7625,
   "images": [
     {
       "size": [
         1024,
         512
       ],
-      "png_bytes": 143974,
+      "png_bytes": 144203,
       "video_memory_rgba8_kb": 2731,
       "video_memory_bc1_kb": 341
     }
@@ -53,9 +53,9 @@
   "blender": "5.3.1",
   "notes": "The Borg 220, remade: a rounded body in deep gloss black on one painted sheet, one surface a part (two where there is glass or a lamp). The parts and wheels of Windows 215.",
   "size_m": [
-    2.5,
-    6.103,
-    2.117
+    2.57,
+    6.051,
+    2.097
   ],
   "tint_mask": "corner colour alpha: 1 paint colour, 0.5 roof colour, 0 untinted (role paint only); picture alpha: 1 gloss coat, 0 bare and dull",
   "parts": [
@@ -68,7 +68,7 @@
         0.32
       ],
       "lean_deg": 0.0,
-      "triangles": 2944,
+      "triangles": 2954,
       "roles": [
         "paint",
         "taillight"
@@ -79,11 +79,11 @@
       "hangs_from": "chassis",
       "joint_m": [
         0,
-        -1.22,
+        -1.27,
         1.18
       ],
       "lean_deg": 0.0,
-      "triangles": 280,
+      "triangles": 276,
       "roles": [
         "paint"
       ]
@@ -93,7 +93,7 @@
       "hangs_from": "chassis",
       "joint_m": [
         0,
-        -1.2,
+        -1.25,
         1.18
       ],
       "lean_deg": 0.0,
@@ -121,7 +121,7 @@
       "hangs_from": "chassis",
       "joint_m": [
         0,
-        -2.74,
+        -2.68,
         0.88
       ],
       "lean_deg": 0.0,
@@ -149,7 +149,7 @@
       "hangs_from": "chassis",
       "joint_m": [
         1.0,
-        -1.18,
+        -1.23,
         0.74
       ],
       "lean_deg": 0.0,
@@ -179,7 +179,7 @@
       "hangs_from": "chassis",
       "joint_m": [
         -1.0,
-        -1.18,
+        -1.23,
         0.74
       ],
       "lean_deg": 0.0,
@@ -209,11 +209,11 @@
       "hangs_from": "chassis",
       "joint_m": [
         0.78,
-        -2.74,
+        -2.68,
         0.95
       ],
       "lean_deg": 0.0,
-      "triangles": 94,
+      "triangles": 101,
       "roles": [
         "paint",
         "headlight"
@@ -238,11 +238,11 @@
       "hangs_from": "chassis",
       "joint_m": [
         -0.78,
-        -2.74,
+        -2.68,
         0.95
       ],
       "lean_deg": 0.0,
-      "triangles": 94,
+      "triangles": 101,
       "roles": [
         "paint",
         "headlight"
@@ -267,11 +267,11 @@
       "hangs_from": "chassis",
       "joint_m": [
         0,
-        -2.82,
+        -2.76,
         0.52
       ],
       "lean_deg": 0.0,
-      "triangles": 230,
+      "triangles": 344,
       "roles": [
         "paint"
       ]

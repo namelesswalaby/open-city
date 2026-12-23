@@ -1,5 +1,5 @@
 {
-  "bytes": 38112,
+  "bytes": 38100,
   "triangles_drawn": 196,
   "surfaces_drawn": 1,
   "triangles_solid": 0,
@@ -10,7 +10,7 @@
         256,
         128
       ],
-      "png_bytes": 25102,
+      "png_bytes": 25090,
       "video_memory_rgba8_kb": 171,
       "video_memory_bc1_kb": 21
     }
@@ -34,7 +34,7 @@
   "notes": "The Borg 220 from far off: one surface, the near sheet at a quarter the size.",
   "size_m": [
     2.01,
-    5.998,
+    5.922,
     1.899
   ],
   "tint_mask": "corner colour alpha: 1 paint colour, 0.5 roof colour, 0 untinted (role paint only); picture alpha: 1 gloss coat, 0 bare and dull",
