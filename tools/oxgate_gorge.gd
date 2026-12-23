@@ -12,10 +12,11 @@ extends Node
 ##     ... --gorge-no-run       a made fault: the runner at the two railings stands still; G10 and G11 must FAIL
 ##     ... --far-break          core's own made fault, no far copies: G8 must FAIL (the stair's is gone)
 ##     ... --gorge-only=road    G9 alone (a quick look at the park's road)
-##     ... --gorge-only=south   G12 to G17 alone (the gorge south of the park on line B, and Bottom Road's two closed ends)
+##     ... --gorge-only=south   G12 to G18 alone (the gorge south of the park on line B, and Bottom Road's two closed ends)
 ##     ... --gorge-only=shelf   G15 alone
 ##     ... --gorge-no-swim      a made fault: the swimmer at the shelf never swims; G15 must FAIL
 ##     ... --gorge-boom         a made fault: a boom across the water at z 9000 before G16, which must FAIL
+##     ... --gorge-west-high    a made fault: the west side's bottomland not cut, the bank high; G18 must FAIL
 ##     ... --gorge-sink         a made fault: one corner of the flats' squares and Water Street set at the bed; G17 must FAIL
 ##     ... --gorge-no-closed    a made fault: the solid shapes of Bottom Road's two closures taken away before G13 (must FAIL)
 ##     ... --gorge-no-bus       G9 without the bus round the loop
@@ -49,6 +50,8 @@ extends Node
 ##       flat ground beside the water and on up the slope to Water Street
 ##   G16 a motorboat from beside the park to the closed south end and back, never aground
 ##   G17 the flats' squares and Water Street beside the river are dry and at the heights they had before line B was dug
+##   G18 the west side is low: looking west from the town's bank the ground past the water is under 4 m for 200 m or more, and a
+##       swimmer comes out onto it with forward alone and walks on west over it
 ## Cars over the bridge are tools/bridges.gd's: `--bridges --bridges-only=row_5_1 --map=base:region`.
 ## Ends with GORGE: PASS or FAIL, and exits nonzero on FAIL.
 
@@ -104,6 +107,16 @@ func run(m: Node) -> void:
 	if args.has("--gorge-sink"):         # (the made fault: a corner of the flats and one of Water Street's squares at the bed)
 		for k in [Vector2i(-79, 91), Vector2i(-80, 91)]:
 			city.corner_h[k] = -4.0
+	if args.has("--gorge-west-high"):    # (the made fault: the two cuts of the bottomland set over the land, where they dig nothing, and its corners put back up)
+		for rec: Dictionary in city.earth.list:
+			if str(rec["name"]).begins_with("oxgate_gorge_flat"):
+				for l: Dictionary in rec["levels"]:
+					l["y"] = 99.0
+		city.earth._plans.clear()
+		for i in range(-91, -82):
+			for j in range(84, 102):
+				if absf(float(city.corner_h.get(Vector2i(i, j), 99.0)) - 2.0) < 0.01:
+					city.corner_h[Vector2i(i, j)] = 26.5
 	for a in args:
 		if a.begins_with("--gorge-only="):
 			only = a.get_slice("=", 1)
@@ -438,7 +451,7 @@ func _edge(z: float, side: float, water: float) -> Vector2:
 	return q
 
 
-# G14 to G17: line B (Windows 727).
+# G14 to G18: line B (Windows 727), and its low west side (Windows 728).
 func _line_b(water: float) -> void:
 	var args := OS.get_cmdline_user_args()
 	# G14: how wide the water is.
@@ -455,6 +468,8 @@ func _line_b(water: float) -> void:
 
 	await _shelf(water)
 	await _boat(water)
+
+	await _west(water)
 
 	# G17: nothing built is wet or lowered.
 	var wet: Array = []
@@ -533,6 +548,35 @@ func _shelf(water: float) -> void:
 		"G15 a swimmer at the shelf, 35 m off its edge at z %.0f, forward held: %s, %s after %.1f s at x %.1f, %.2f m up; then %.0f m over flat ground at %.1f m, and up the slope (%.1f degrees at its steepest) to x %.1f, %.1f m up, %s in %.0f s, %d step(s) aside for a tree" % [
 			SHELF_Z, "swims" if swam else "NOT swimming ('%s')" % me.stance, "on their feet and dry" if dry_t < 60.0 else "NOT out", dry_t, dry_at.x, dry_at.y, flat, PARK, rad_to_deg(atan(steep)), me.global_position.x, me.global_position.y,
 			"beside Water Street" if me.global_position.x >= TOP + 3.0 else "NOT at Water Street" + held, t, aside])
+
+
+# G18: the low west side.
+func _west(water: float) -> void:
+	var low: Array = []
+	for z: float in [8700.0, 8900.0, 9100.0]:
+		var edge := _edge(z, -1.0, water)
+		var d := 0.0
+		while d < 600.0 and city.height(edge.x - d, z) < water + 4.0:
+			d += 2.0
+		low.append(d)
+	var east: float = city.height(-8075.0, 8900.0) - water
+	var shore := _edge(8900.0, -1.0, water)
+	await _put(Vector3(shore.x + 30.0, water - float(s["float"]), 8900.0), Vector3(-1, 0, 0))
+	await _wait(1.0)
+	var swam: bool = me.stance == "swim"
+	Input.action_press("move_fwd")
+	Input.action_press("sprint")
+	var t := 0.0
+	var top := -INF
+	while t < 90.0 and me.global_position.x > shore.x - 200.0:
+		await get_tree().physics_frame
+		t += 1.0 / 60.0
+		top = maxf(top, me.global_position.y - water)
+	Input.action_release("sprint")
+	Input.action_release("move_fwd")
+	_say(float(low.min()) >= 200.0 and east > 25.0 and swam and me.stance != "swim" and me.is_on_floor() and me.global_position.x <= shore.x - 200.0 and top < 4.0,
+		"G18 the west side: from the town's bank, %.1f m over the water at z 8900, looking west, the ground past the water is under 4 m for %.0f, %.0f and %.0f m at z 8700, 8900 and 9100; a swimmer 30 m off it, forward held: %s, %s, %.0f m on from the water's edge in %.0f s, never over %.1f m up" % [
+			east, low[0], low[1], low[2], "swims" if swam else "NOT swimming", "on their feet" if me.is_on_floor() and me.stance != "swim" else "NOT out", shore.x - me.global_position.x, t, top])
 
 
 # G16: a motorboat from beside the park to the closed south end and back.
@@ -991,7 +1035,7 @@ func _wait(seconds: float) -> void:
 func _end() -> void:
 	if multiplayer.is_server():
 		var alone := "--gorge-alone" in OS.get_cmdline_user_args()
-		var want := {"": 16 if alone else 17, "road": 1, "south": 6}.get(only, 1) as int
+		var want := {"": 17 if alone else 18, "road": 1, "south": 7}.get(only, 1) as int
 		var short := said < want
 		print("GORGE: %s" % (("PASS" if not alone else "PASS, the host's half alone: %d verdicts, the guest's (G6) not run" % said) if failed == 0 and not short else "FAIL (%d failed, %d of %d verdicts)" % [failed, said, want]))
 		await _wait(0.3)

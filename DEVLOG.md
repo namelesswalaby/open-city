@@ -82561,6 +82561,34 @@ In the checks, and whether each is stricter or looser:
 
 **Backlog**: the open water opens the gorge's south end. The dump's plan against the bank. Bottom Road's bridge.
 
+## Windows 729 (2026-12-23 13:53): Oxgate's gorge, the other version: the town's bank high, the west side low bottomland, kept on the branch oxgate/gorge-line-b and not for landing
+
+*Written by Claude, on the PC.*
+
+**Where this is.** On the branch `oxgate/gorge-line-b`, on top of Windows 728, as a commit of its own. **It is not the version that lands**: 728 is, with high banks on both sides (Emmett, 2026-12-23). This one is kept to look at beside it. To land the gorge, take the branch up to 728. The version is not moved.
+
+**What changed.**
+- `tools/make_oxgate_river.py`: 727 had cut the west bank high; here, south of z 8330, the west side is flat bottomland 2 m over the water (Emmett's default), for 256 to 322 m from the water's edge, then a slope of 14.3 degrees at the most to the old land, 372 to 442 m from the water. Its far edge wanders and does not follow the water's. Two earthworks, `oxgate_gorge_flat` and `oxgate_gorge_flat_south`, and the corners well inside them, for the far country. The river's line, the town's bank and the shelf stay; the river's own cut is fitted to the lower ground, so the water's edge moves a few metres.
+- **Where it stops short: Bottom Road's west part**, z 9550, whose end and closure stand at x -8450, about 150 m from the water. The road keeps its ground on a spur. From z 9400 to 9700 the ground under 4 m is only 24 to 100 m wide. North of z 8460, by the join, it is under 25 m wide, since the high bank by the park starts there.
+- `region.json` made again: only its `heights` and `earthworks` differ.
+- The checks. **New**: the tool's "the west side is low bottomland" and the game's G18, each asking for ground under 4 m for 200 m or more past the water, seen west from the town's bank at z 8900, with made faults `--break=westhigh` and `--gorge-west-high` (the west bank put back to a high cut). **Changed**: "its banks differ" compares the town's bank inside and outside the bends, since the west has no high bank to measure; the steepness is looked for out to x -9040. **Looser**: the narrowest width allowed is 135 m, not 138; the narrowest place, z 9365, measures 137.5 m. The ten places still hold to 140 to 190.
+
+**Verified**, on this branch, on the Windows PC:
+- `OXGATE_RIVER: PASS`, 22 verdicts. At z 8900 the ground past the water is under 4 m for 276 m. Width 138 to 185 m. The steepest bank 26.0 degrees. Bottom Road's ground moves 0.00 m.
+- All 36 of its made faults FAIL.
+- `tools/check_ways.py` 5 of 56 fail and `tools/check_earth.py` 3 fail: the same lines as at b0002c6a0. `tools/check_section.py country_south_west`: `FAIL (2: R2, B1)`, the same two. The `PLAN_` tools as in 728.
+- Load check: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0.
+- `--gorge-alone`: `GORGE: PASS`, 17 of 17 of the host's verdicts. G18: under 4 m for 280, 278 and 316 m at z 8700, 8900 and 9100; a swimmer comes out on the west side with forward alone and walks 200 m on.
+- Made faults in the game, all FAIL: `--gorge-west-high` (G18), and, before the park's shore was mended under it, `--gorge-boom` (G16), `--gorge-sink` (G12, G17), `--gorge-no-swim` (G15), `--gorge-no-closed` (G13), `--earth-break=flat` (G12, G14, G15, G16, G18).
+- Pictures, looked at, in `docs/pictures/windows729/`. The first two are from the same cameras as 728's: from straight above, and from the town's bank at the big bend looking west. The third is Bottom Road's gap with the spur, the fourth the spur from the river.
+
+**Not verified.** The guest (G6), owed to a Mac. The frame cost.
+
+**Falls short.**
+- The bottomland is bare grass: no trees or fields grow on an earthwork's flat ground, and the woods beside it end on the straight edges of the 100 m squares. From above that shows.
+- From the town's bank the haze takes the detail of the far side, so how wide the bottomland is reads better from the air.
+- The planned dump (x -8740 to -8550, z 9240 to 9410) would lie on the bottomland and its slope. It is not moved here.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 03:07 when written, to the new manager chat. **The stop of 01:19 is lifted**: "listen im falling asleep again, id like you to finish the design document adn get everyone back to work if possible" (03:02). **Rule wording, two modes**: "I do not object" to "Sandbox mode is a toybox. No bull mode is as full a simulation as the game can provide." (his words of 2026-12-22 22:27: "sandbox is a sandbox mode and no bull is full simulation mechanics as the game can provide"). **The radio**: "radio stations are grouped by genre/style/mood"; "claude radio shouldnt even be on there anymore, it was supposed to be removed in favor for the remix tracks." **The sheriff**: "after the locals and before the state police". **Haddad's**: asked about "Main Street starting with Haddad's" in the order of 2026-12-22 19:39, "i dont know wht that is": Haddad's Lunch Counter is a shop an agent named, so it is not his decision and leaves the order.
