@@ -12,7 +12,7 @@
         ridge (the land along the arm stands 20 m higher: a bank too steep to walk),
         wet (a corner of an Oxgate square lowered to the bed)
       made in the tool (the map is built from it, not read):
-        nopath (no path beside the walls' falling ends), dry (the bed raised over the water), steep (a 20 m face: a bank nobody walks out over),
+        nofill (the ground not filled up to the road past the bridges' ends), nopath (no path beside the walls' falling ends), dry (the bed raised over the water), steep (a 20 m face: a bank nobody walks out over),
         ruled (both shores straight from the arm's first place to its last), mirror (one shore the other's twin)
 
 tools/make_region.py reads it: lower() comes after the lake's, earthworks() after the lake's in the list, cut_roads() after
@@ -48,12 +48,13 @@ MAP = os.path.join(ROOT, "mods", "base", "maps", "region.json")
 RING = os.path.join(ROOT, "docs", "cards", "data", "oxgate_ring.json")
 sys.path.insert(0, HERE)
 sys.dont_write_bytecode = True
+import make_oxgate_arm_bridges  # noqa: E402  (which roads a bridge carries over the arm)
 import check_earth as E  # noqa: E402  (the land between corners, as the game makes it, and a line's inside)
 
 IN_THE_MAP = True       # The arm's water, put in the map by tools/make_region.py.
 NAME = "oxgate_arm"     # Earthworks of the arm are named oxgate_arm_* (the lake's are oxgate_water_*).
 BREAK = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--break=")), "") if __name__ == "__main__" else ""
-TOOL_FAULTS = ("dry", "steep", "ruled", "mirror", "nopath")
+TOOL_FAULTS = ("dry", "steep", "ruled", "mirror", "nopath", "nofill")
 MAP_FAULTS = ("whole", "open", "reef", "nocut", "nowall", "noroll", "short", "turned", "bump", "step", "heap", "sums", "ridge", "wet")
 
 CELL = 100.0
@@ -61,6 +62,8 @@ BED = 0.5 if BREAK == "dry" else -4.0           # the water's bed (the ring's ow
 FACES = {"mouth": 66.0, "north": 88.0}          # the land comes down to the bed over this, inside the line: the mouth's as the lake's; wider upstream, where the land climbs to 23 m
 if BREAK == "steep":
     FACES = {name: 20.0 for name in FACES}
+FILL_FACE, FILL_UP, FILL_STEP, FILL_DEEP = 6.0, 0.40, 1.0, 8.0      # the ground filled up to a road at a bridge's end: low steps, one FILL_STEP under the other down to FILL_DEEP, 0.40 m down for each metre out, each with this face
+END_DROP = 0.3                                  # a road past a bridge's end stands no more than this over the ground beside it
 ROLL_FACE = 24.0                                # the land's roll comes out over this many metres inside the line
 TONGUE = 426.4                                  # the land between the arm and today's river, waterline to waterline, as first dug (the card asks for 430): no later cut may narrow it
 RAMP_BLEND = 2.0                                # a ramp's sides run out over this many metres (core/earthworks.gd)
@@ -71,7 +74,7 @@ MOUTH_ON = [(-2084.0, 8190.0), (-2058.0, 8222.0)]     # the mouth's line goes on
 # its far end as the pieces are dug.
 MOUTH, NORTH = "mouth", "north"
 NATURAL = {MOUTH: ("smaller arm, mouth", (-2100.0, 8150.0), (-2085.0, 8000.0)),
-           NORTH: ("smaller arm, north and east", (-2085.0, 7119.9), (-2013.0, 6731.0))}
+           NORTH: ("smaller arm, north and east", (-2085.0, 7119.9), (-2439.0, 5693.0))}
 # The stretch between concrete walls: straight, along one line of the squares' own 2 m steps, so the game's ground stands true to it.
 WALLS = {
     "x": -2085.0, "z": (7125.0, 8000.0),        # its middle line, and from where to where along it the walls stand
@@ -90,8 +93,8 @@ BLOCK = "oxgate_arm_walls_%s"                   # the walls' block scenes: "mid"
 SCENES = os.path.join(ROOT, "mods", "base", "blocks")
 # The roads the arm cuts, from the lake up: the road, where it crosses, its two ends (corners of the squares, clear of the bank), which
 # of its two parts takes a name of its own (the shorter), and that name. A road is cut once the arm is dug as far as its crossing.
+# A road with a bridge over the arm is not here: tools/make_oxgate_arm_bridges.py has row_4_1's.
 ROADS = [
-    {"way": "row_4_1", "at": (-1899.0, 6350.0), "axis": 0, "ends": (-2050.0, -1750.0), "new": "high", "name": "row_4_1_east"},
     {"way": "col_-2_2", "at": (-3250.0, 5254.0), "axis": 1, "ends": (5050.0, 5450.0), "new": "low", "name": "col_-2_2_north"},
     {"way": "row_3_1", "at": (-4101.0, 4750.0), "axis": 0, "ends": (-4250.0, -3950.0), "new": "low", "name": "row_3_1_west"},
     {"way": "col_-4_2", "at": (-6450.0, 4274.0), "axis": 1, "ends": (4150.0, 4450.0), "new": "low", "name": "col_-4_2_north"},
@@ -305,10 +308,71 @@ def earthworks(H, rivers):
     out = []
     for name in NATURAL:
         line = closed(name, land)
-        own = {"ways": [n for r in roads() for n in (r["way"], r["name"])]} if name == NORTH and roads() else {}      # (the roads that end at its banks)
+        mine = [n for r in roads() for n in (r["way"], r["name"])] + [b["way"] for b in make_oxgate_arm_bridges.BRIDGES if make_oxgate_arm_bridges.active(b)]
+        own = {"ways": list(dict.fromkeys(mine))} if name == NORTH and mine else {}      # (the roads that end at its banks, and those a bridge carries over it)
         out.append(dict({"name": works_name(name), "kind": "works", "face": FACES[name], "bare": True, "levels": [{"how": "cut", "y": BED, "line": line}]}, **own))
         out.append(dict({"name": works_name(name) + "_roll", "kind": "works", "face": ROLL_FACE, "bare": True, "levels": [{"how": "cut", "y": ROLL_Y, "line": line}]}, **own))
-    return out + (walls_works() if WALLS else [])
+    return out + fills(Made(land, out), land) + (walls_works() if WALLS else [])
+
+
+def bridge_ends(land):
+    """Each end of each bridge over the arm as far as it is dug: (the bridge, which end, at(d, off), the road's height at d). d is metres
+    from the middle of the span, out past that end of the model (d = its half); off is metres to the side of the road's middle."""
+    for b in make_oxgate_arm_bridges.BRIDGES:
+        if not make_oxgate_arm_bridges.active(b):
+            continue
+        a, (lo, hi) = b["axis"], sorted(b["ends"])
+        y0, y1 = (land.at(make_oxgate_arm_bridges.pos(b, t)) for t in (lo, hi))
+        for way in (-1, 1):
+            def at(d, off, b=b, a=a, way=way):
+                q = [0.0, 0.0]
+                q[a], q[1 - a] = b["at"][a] + way * d, b["at"][1 - a] + off
+                return tuple(q)
+
+            def deck(d, b=b, a=a, way=way, lo=lo, hi=hi, y0=y0, y1=y1):
+                return y0 + (y1 - y0) * (b["at"][a] + way * d - lo) / (hi - lo)
+            yield b, (("west", "east"), ("north", "south"))[a][way > 0], at, deck
+
+
+def reach_of(b, end):
+    """How far from the middle of the span the road is a deck on that side: to its last corner before the bridge."""
+    lo, hi = sorted(b["ends"])
+    c = b["at"][b["axis"]]
+    return hi - c if end in ("east", "south") else c - lo
+
+
+def drop_at(made, b, end, at, deck):
+    """How far the road past this end stands over the ground beside it, at the most, and where."""
+    return max((deck(d) - made.at(at(d, off)), at(d, off)) for d in range(int(b["half"]), int(reach_of(b, end)) + 1, 2) for off in (-5.0, -4.0, 0.0, 4.0, 5.0))
+
+
+def fills(made, land):
+    """The cut is wider at its top than the bridges' models are long, and the land beside a deck rolls: past a model's end the road would
+    stand over the ground on nothing, with no rail. There the ground is filled up to the road as far as the road is a deck (a short step
+    for every 8 m of it), and at the model's end a cone of low steps goes down to the bank, which stops short of the water. A second
+    earthwork, `_roll`, moves no ground: it takes the land's roll out beside the road, as the cut's own does."""
+    out = []
+    for b, end, at, deck in bridge_ends(land):
+        if BREAK == "nofill":
+            continue
+        H, far = b["half"], reach_of(b, end)
+
+        def step(d0, d1, r, y):
+            line = [at(u + r * math.cos(math.radians(t0 - 30 * k)), v + r * math.sin(math.radians(t0 - 30 * k)))
+                    for (u, v), t0 in (((d0, -5.0), 270), ((d0, 5.0), 180), ((d1, 5.0), 90), ((d1, -5.0), 0)) for k in range(4)]
+            return {"how": "fill", "y": round(y, 2), "line": [[round(x, 2), round(z, 2)] for x, z in line]}
+        low = min(deck(H), deck(H + 8.0)) - 0.05
+        levels = [step(H, H + 8.0, n * FILL_STEP / FILL_UP + FILL_FACE, low - n * FILL_STEP) for n in range(int(FILL_DEEP / FILL_STEP), 0, -1)]
+        d = H
+        while d < far - 7.0:
+            e = min(d + 8.0, far - 7.0)
+            levels.append(step(d, e, FILL_FACE, min(deck(d), deck(e)) - 0.05))
+            d = e
+        name = "%s_fill_%s" % (b["name"].replace("_bridge", ""), end)
+        out.append({"name": name, "kind": "works", "face": FILL_FACE, "bare": True, "ways": [b["way"]], "levels": levels})
+        out.append({"name": name + "_roll", "kind": "works", "face": ROLL_FACE, "bare": True, "ways": [b["way"]],
+                    "levels": [dict(step(H, far, ROLL_FACE + FILL_FACE, ROLL_Y), how="cut")]})
+    return out
 
 
 def walls_line(half, z0, z1):
@@ -564,6 +628,12 @@ def frame(mid):
     return out
 
 
+def decks(run):
+    """The stretches of a road that are a bridge's deck, 7.5 m over the water or more (tools/make_oxgate_arm_bridges.py): both their
+    places have a height of their own. They pass over the cut; any other road in it is a fault."""
+    return [(a[:2], b[:2]) for a, b in zip(run, run[1:]) if len(a) > 2 and len(b) > 2 and min(a[2], b[2]) >= 7.5]
+
+
 def check():
     if BREAK and BREAK not in TOOL_FAULTS + MAP_FAULTS:
         print("no such fault: %s" % BREAK)
@@ -747,9 +817,10 @@ def check():
        else "wet or moved: %s" % ", ".join("[%d, %d] %.1f m" % (k[0], k[1], got_h[k]) for k in moved[:4]))
     wrong, near_way = [], (1e9, "")
     for w in m["ways"] + m.get("lines", []):
+        over = decks(w["run"])
         for p in E.along(w["run"], 10.0):
             for name, line in list(lines.items()) + [("slope", slope)]:
-                if line.inside(p):
+                if line.inside(p) and not any(math.dist(p, a) + math.dist(p, b) - math.dist(a, b) < 0.01 for a, b in over):
                     wrong.append("%s at (%.0f, %.0f)" % (w["name"], p[0], p[1]))
             for mid in list(mids.values()) + [channel]:
                 if mid and abs(p[0] - mid[0][0]) < 9000:
@@ -798,6 +869,11 @@ def check():
     ours = [e for mid in list(mids.values()) + [channel] for q in mid if lake_line.depth(q[:2]) <= -60.0
             for side in (-1.0, 1.0) for e in [shore(q[:2], q[3] * side, q[4] * side, 60)] if e]
     tongue, a, b = min((math.dist(p, q), p, q) for p in ours for q in theirs)
+    # 5b. past each end of each bridge the ground is up to the road (Emmett, 24 December: nothing goes in with a drop we know of)
+    drops = [(drop_at(made, b, end, at, deck), b["way"], end) for b, end, at, deck in bridge_ends(land)]
+    if drops:
+        ok("the ground is up to the road at every bridge's end", max(drops)[0][0] <= END_DROP,
+           "; ".join("%s %s %.2f m" % (way, end, max(0.0, d)) for (d, _), way, end in drops) + ": the most the road stands over the ground beside it, every 2 m past the model's end to 5 m either side (%.1f at most)" % END_DROP)
     ok("today's river keeps its distance", tongue >= TONGUE, "%.1f m of land from waterline to waterline at the narrowest, from (%.0f, %.0f) to (%.0f, %.0f) (%.1f, as first dug, is the least allowed; the card's 430 is not met by %.1f m: it stays as dug, Emmett's ruling)" % (tongue, *a, *b, TONGUE, max(0.0, 430.0 - tongue)))
     # 6. a bank a person walks out over: across each bank, every 10 m, metre by metre, in the two directions of the squares, with the
     #    roll the second earthwork leaves (core/square.gd: up to 2.5 m over 60 m or so, 0.13 a metre, gone ROLL_FACE inside the line)
@@ -822,8 +898,23 @@ def check():
                         g += 0.13 * (1.0 - E.smoothstep(0.0, FACES[name], deep)) + 0.05
                     if g > steep:
                         steep, at = g, p
-    ok("no bank steeper than a swimmer walks out over", 0.05 < steep <= STEEPEST and all(rolls.values()),
-       "the steepest %.1f degrees, at (%.0f, %.0f) (27.5 at most)%s" % (math.degrees(math.atan(steep)), at[0], at[1], "" if all(rolls.values()) else "; the roll is not taken out along: %s" % ", ".join(n for n, r in rolls.items() if r is None)))
+    # (and every 2 m square of the ground on the banks, both ways its two triangles can lie: the places above are 10 m apart)
+    asked, face, face_at = 0, 0.0, None
+    for name in NATURAL:
+        line = next(e for e in got if e["name"] == works_name(name))["levels"][0]["line"]
+        for gx in range(int(min(p[0] for p in line) // 2) * 2, int(max(p[0] for p in line)) + 2, 2):
+            for gz in range(int(min(p[1] for p in line) // 2) * 2, int(max(p[1] for p in line)) + 2, 2):
+                mid_ = (gx + 1.0, gz + 1.0)
+                if not 0.0 <= lines[name].depth(mid_) < FACES[name] or slope.depth(mid_) > -3.0 or channel_line.depth(mid_) > -3.0:
+                    continue
+                asked += 1
+                h0, h1, h2, h3 = (made.solid(q) for q in ((gx, gz), (gx + 2, gz), (gx + 2, gz + 2), (gx, gz + 2)))
+                g = max(math.hypot(h1 - h0, h2 - h1), math.hypot(h2 - h3, h3 - h0), math.hypot(h1 - h0, h3 - h0), math.hypot(h2 - h1, h2 - h3)) / 2.0
+                if g > face:
+                    face, face_at = g, mid_
+    ok("no bank steeper than a swimmer walks out over", 0.05 < steep <= STEEPEST and all(rolls.values()) and asked > 20000 and face <= STEEPEST,
+       "the steepest %.1f degrees, at (%.0f, %.0f); of %d squares of 2 m on the banks, every one asked, the steepest %.1f at (%.0f, %.0f) (27.5 at most)%s" % (
+           math.degrees(math.atan(steep)), at[0], at[1], asked, math.degrees(math.atan(face)), *(face_at or (0, 0)), "" if all(rolls.values()) else "; the roll is not taken out along: %s" % ", ".join(n for n, r in rolls.items() if r is None)))
     # 7. neither bank ruled, and neither the other's twin
     straight, twin = 0.0, 1e9
     for name in NATURAL:
