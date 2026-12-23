@@ -479,9 +479,9 @@ def walls():
         out += [(x - 0.92 * rad, x + 0.92 * rad, 0, h, SZ - 0.4 * rad, SZ + 0.4 * rad),
                 (x - 0.4 * rad, x + 0.4 * rad, 0, h, SZ - 0.92 * rad, SZ + 0.92 * rad),
                 (x - 0.7 * rad, x + 0.7 * rad, 0, h, SZ - 0.7 * rad, SZ + 0.7 * rad)]
-    out += [(HH[0], HH[1], 0, HH[4], HH[2], HH[3]), (-35.0, -9.0, 25.8, 28.95, SZ - 2.2, SZ + 2.2), (-2.15, -1.05, 0, 37.2, 2.65, 3.65)]
+    out += [(HH[0], HH[1], 0, HH[4], HH[2], HH[3]), (-35.2, -8.9, 25.8, 28.95, SZ - 2.5, SZ + 2.5), (-15.3, -11.9, 28.95, 31.4, SZ - 1.8, SZ + 1.8), (-2.15, -1.05, 0, 37.2, 2.65, 3.65)]
     x0, x1, z0, z1 = SHED
-    out += [(x0, x0 + 0.25, 0, EAVE, z0, z1), (x1 - 0.25, x1, 0, EAVE, z0, z1), (x0, x1, EAVE, EAVE + 0.8, z0, z1)]
+    out += [(x0, x0 + 0.25, 0, EAVE, z0, z1), (x1 - 0.25, x1, 0, EAVE, z0, z1)]
     for z in (z0, z1 - 0.25):
         out += [(a, b, c, d, z, z + 0.25) for a, b, c, d in wall_pieces(x0, x1, 0, EAVE, [(MID, DOORW, 0.0, DOORH)])]
     for (a, b, c, d), h, t, door in ((OFF, 3.2, 0.25, OFFDOOR), (BOOTH, 2.7, 0.15, BOOTHDOOR)):
@@ -495,7 +495,23 @@ def walls():
     return out
 
 
-sys.modules["its own walls"] = sh.own_solid("oxgate_grain_elevator_painted", walls())
+def pitched(b):
+    """The two roofs that slope, as they are drawn (until 2026-12-23 a flat lid stood in for the shed's, and nothing for the
+    head house's), and the shed's gables."""
+    x0, x1, z0, z1, h = HH
+    for a, c, eave, top, e0, e1 in ((x0 - 0.35, (x0 + x1) / 2, h, h + 2.4, z0 - 0.35, z1 + 0.35),
+                                    (x1 + 0.35, (x0 + x1) / 2, h, h + 2.4, z0 - 0.35, z1 + 0.35),
+                                    (SHED[0] - 0.4, MID, EAVE - 0.05, RIDGE + 0.1, SHED[2] - 0.4, SHED[3] + 0.4),
+                                    (SHED[1] + 0.4, MID, EAVE - 0.05, RIDGE + 0.1, SHED[2] - 0.4, SHED[3] + 0.4)):
+        edge, ys = [(c, e0), (a, e0), (a, e1), (c, e1)], [top, eave, eave, top]
+        if a > c:
+            edge, ys = edge[::-1], ys[::-1]
+        b.slab(edge, 0, 0, b.first, solid=True, seen=False, top_y=ys, bottom_y=[y - 0.15 for y in ys])
+    for z in (SHED[3], SHED[2] + 0.25):
+        b.extrude([(MID, z), (MID, z - 0.25)], [(SHED[0] - MID, EAVE), (SHED[1] - MID, EAVE), (0.0, RIDGE)], b.first, solid=True, seen=False)
+
+
+sys.modules["its own walls"] = sh.own_solid("oxgate_grain_elevator_painted", walls(), extra=pitched)
 ot.build(__file__, "its own walls", {"": {"seed": 71}}, paint, model,
          "Oxgate's grain elevator, painted: four old concrete silos under a conveyor gallery, a 38 m head house, two newer "
          "steel bins, a drive-through tipping shed with its scale and grate, a sample booth with a probe arm, the staff office "
