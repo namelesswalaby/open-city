@@ -16,6 +16,8 @@ extends Node
 ## Ends DRAWS: PASS when every place counted something, no batch of a street kind with a "seen_to"
 ## (mods/base/street/) is drawn further off than that (core/square.gd, _seen_to), and, with
 ## --draws-max=N, no place's census (with the shadow pass) is over N; else DRAWS: FAIL with why.
+## With --farcar-make it counts the same view a second time with every car's far mesh put away, and one
+## car from either side of the distance (item 799): the far meshes must save draws (--draws-fault=pair, --farcar-off: FAIL).
 ## --draws-fault=seen keeps no seen_to: DRAWS must FAIL (the proof it can). --draws-fault=kept keeps
 ## none on a piece put back from the kept city's file: it FAILs on a run that reads the files (a
 ## second run on the same scripts; "DRAWS kept city" says how many were read).
@@ -119,6 +121,8 @@ func run(m: Node) -> void:
 			print("DRAWS %s cars %s: %d within 300 m, %d past %.0f m, %d of those one mesh" % [name, k, cars[k][0], cars[k][1], FarCar.FROM, cars[k][2]])
 		if OS.get_cmdline_user_args().has("--farcar-make") and (not cars.has("base:sedan") or cars["base:sedan"][1] == 0 or cars["base:sedan"][2] < cars["base:sedan"][1]):
 			failed.append("%s: not every standing sedan past %.0f m is one mesh (%s)" % [name, FarCar.FROM, str(cars.get("base:sedan", "none"))])
+		if OS.get_cmdline_user_args().has("--farcar-make"):
+			await _far_cars(name, c)
 		for row in _top(c["parts"]):
 			print("DRAWS %s part %s: %d draws, %d instances" % [name, row[0], row[1], row[2]])
 		for row in _top(c["blocks"]):
@@ -134,6 +138,43 @@ func run(m: Node) -> void:
 		int(city.bake_stats.get("read", 0)), int(city.bake_stats.get("things_read", 0))])
 	print("DRAWS: %s" % ("PASS" if failed.is_empty() else "FAIL: " + "; ".join(failed)))
 	get_tree().quit()
+
+
+## What the far cars save here (item 799; Codex, 2026-12-23: no pair of totals had been taken). The same
+## census of the same standing place in the same run, first with the far meshes (`with`), then with every
+## car's parts drawn at every distance; and one sedan alone, from 3 m short of FROM and from 3 m past it.
+## --farcar-off, and --draws-fault=pair (the far meshes kept in the second census), must FAIL.
+func _far_cars(name: String, with: Dictionary) -> void:
+	var fars: Array = get_tree().get_nodes_in_group("vehicles").filter(func(v): return v.get("far_car") != null and v.far_car.on)
+	if fars.is_empty():
+		failed.append(name + ": no car has a far mesh to measure")
+		return
+	var back := cam.global_transform
+	var car: Node3D = fars[0]
+	var near_far: Array = []
+	for m: float in [FarCar.FROM - FarCar.MARGIN - 1.0, FarCar.FROM + FarCar.MARGIN + 1.0]:
+		var mid: Vector3 = car.global_position + Vector3.UP
+		cam.global_position = mid + Vector3(0.6, 0.1, 0.8).normalized() * m
+		cam.look_at(mid)
+		await get_tree().process_frame
+		near_far.append(_census([car]))
+	cam.global_transform = back
+	print("DRAWS %s one %s: %d draws (%d in the shadow pass) from %.0f m, %d (%d) from %.0f m" % [name, car.get("def_id"),
+		near_far[0]["draws"], near_far[0]["shadow"], FarCar.FROM - FarCar.MARGIN - 1.0, near_far[1]["draws"], near_far[1]["shadow"], FarCar.FROM + FarCar.MARGIN + 1.0])
+	if int(near_far[1]["draws"]) != 1 or int(near_far[0]["draws"]) <= 1:
+		failed.append("%s: a car is %d draws short of %.0f m and %d past it, not many and one" % [name, near_far[0]["draws"], FarCar.FROM, near_far[1]["draws"]])
+	await get_tree().process_frame
+	if not OS.get_cmdline_user_args().has("--draws-fault=pair"):
+		for v in fars:
+			v.far_car.spoilt = true       # (never again: the check ends here)
+			v.far_car._off()
+	await get_tree().process_frame
+	var without := _census()
+	var less: int = int(without["draws"]) - int(with["draws"])
+	print("DRAWS %s pair, %d far cars about: with their far meshes %d draws (%d in the shadow pass), without %d (%d): %d fewer (%d in the shadow pass)" % [
+		name, fars.size(), with["draws"], with["shadow"], without["draws"], without["shadow"], less, int(without["shadow"]) - int(with["shadow"])])
+	if less <= 0:
+		failed.append("%s: the far meshes save nothing (%d draws with them, %d without)" % [name, with["draws"], without["draws"]])
 
 
 func _top(d: Dictionary) -> Array:

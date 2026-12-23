@@ -83485,6 +83485,32 @@ Card Q5 (old item 585). A player reported that the helicopter has no yaw.
 
 **Backlog.** Nothing new.
 
+## Iteration 959 (2026-12-23 16:02): Far cars save 366 draws in a street of parked cars: the first count of the same view with and without (item 799)
+
+*Written by Claudia, on the Mac.*
+
+**What was asked.** Item 799, found by Codex on 2026-12-23: a car past 60 m is drawn as one mesh to save draws, and nobody had counted the same view with and without it.
+
+**What changed.** Only the check (`tools/draws.gd`, the sweep's `farcar_draws`). In one run, at one standing place by a painted block in Damhead, it counts what the camera sees twice: with the far meshes, then with every car's put away. It also counts one sedan alone from each side of 60 m. The far meshes must save something, and the sedan must be one draw past the distance.
+
+**Measured.**
+
+| | draws | of those in the shadow pass |
+|---|---|---|
+| The view with far meshes | 2,563 | 246 |
+| The same view without | 2,929 | 270 |
+| Saved | 366 (12 in 100) | 24 |
+| One sedan from 57 m | 49 | 30 |
+| The same sedan from 63 m | 1 | 1 |
+
+A separate run with the far meshes off from the start (`--farcar-off`) also counts 2,929.
+
+**Verified.** `DRAWS: PASS`. The made fault `--draws-fault=pair` (nothing put away for the second count) fails, 0 saved; `--farcar-off` fails. The load check: `LOAD fixed=311 roaming=77`, exit 0, no errors.
+
+**The check changed.** `farcar_draws` is stricter, and `--draws-fault=pair` is in the sweep's list of made faults.
+
+**Not verified.** These are draws counted from the scene, headless, not frame time on a graphics card. It is one place with many parked cars; elsewhere the saving is smaller. 57 cars about have a far mesh; the 21 pickups and one Switchback past 60 m there are still drawn in all their parts.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
