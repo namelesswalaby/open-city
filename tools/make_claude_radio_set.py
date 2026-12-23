@@ -457,7 +457,7 @@ def write_station(station=STATION, spoken=None, tag=True):
         entry.update(make_story.fields(n, spoken) if n.startswith("story_") else {})
         listed.append(entry)
     with open(os.path.join(station, "station.json"), "w", encoding="utf-8", newline="\n") as f:
-        json.dump({"name": "Claude Radio", "dial": 103.5, "about": about, "order": "list", "gain_db": STATION_GAIN_DB, "tracks": listed}, f, indent=2)
+        json.dump({"name": "Claude Radio", "off_air": True, "dial": 103.5, "about": about, "order": "list", "gain_db": STATION_GAIN_DB, "tracks": listed}, f, indent=2)
         f.write("\n")
     on = {n for n, _, _, _ in tracks}
     with open(os.path.join(station, "host_script.txt"), "w", encoding="utf-8", newline="\n") as f:

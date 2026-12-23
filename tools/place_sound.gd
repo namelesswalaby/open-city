@@ -32,6 +32,7 @@ extends Node
 const WANT := ["base:chapel", "base:farm", "base:metro", "base:mill", "base:pub", "base:quarry"]
 const SETTLE_S := 1.2            # longer than any place's ease_s (0.5)
 
+const OTHER_STATION := "namelesswalaby:small_hours"     # one no place plays
 var main: Node
 var ps: Node
 var failed := 0
@@ -170,7 +171,7 @@ func run(m: Node) -> void:
 		ps.own_station_test = p["station"]
 		await _hear(spots[p["id"]])
 		var same: bool = (p["player"] as AudioStreamPlayer).playing
-		ps.own_station_test = "base:claude_radio"
+		ps.own_station_test = OTHER_STATION
 		await _hear(spots[p["id"]])
 		var other: bool = (p["player"] as AudioStreamPlayer).playing
 		_say(not same and other, "A8 one copy: %s: with the car on its station it is %s, with the car on another it is %s" % [p["id"],
@@ -196,7 +197,7 @@ func run(m: Node) -> void:
 			main.radio.ask(car, p["station"])
 			await _hear(spots[p["id"]])
 			var same: bool = (p["player"] as AudioStreamPlayer).playing
-			main.radio.ask(car, "base:claude_radio")
+			main.radio.ask(car, OTHER_STATION)
 			await _hear(spots[p["id"]])
 			var other: bool = (p["player"] as AudioStreamPlayer).playing
 			main.radio.ask(car, "")

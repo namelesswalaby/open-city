@@ -19,7 +19,7 @@ extends Node
 
 const RUNWAY_Z := -400.0
 const RUNWAY_EAST := 2238.0
-const STATION := "base:claude_radio"     # the game's own station, in both vehicles, so the two are measured alike
+const STATION := "namelesswalaby:after_five"     # (Claude Radio until it came off the dial, 2026-12-23) in both vehicles, so the two are measured alike
 const MARGIN_DB := 6.0          # the rotor and turbine over the radio, at least, in the helicopter
 const LISTEN := 4.0             # seconds each source is heard alone
 

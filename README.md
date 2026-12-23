@@ -100,8 +100,8 @@ on the in-game desktop, or choose **Multiplayer** inside **Open City.exe**.
 
 ### On the radio
 
-**namelesswalaby Radio** (91.7) plays the creator's own recordings. **Claude Radio** (103.5)
-mixes original music with stories about making the game.
+**namelesswalaby Radio** (91.7) plays the creator's own recordings. The rest of the dial goes
+by genre and mood.
 
 - **Bossa Azul** (89.9) plays bossa nova and Latin jazz on the dial, in the pub and on metro platforms.
 - **Small Hours** (90.7) plays piano, chamber music and film scores.
@@ -157,7 +157,8 @@ The code is available under the [MIT licence](LICENSE). Copyright (c) 2026 namel
 The [music mod](mods/namelesswalaby/README.md) has separate reuse terms. Its notes cover
 the original recordings, Suno arrangements and STATIC's chiptune demo.
 
-The radio's two voices are made by Piper, a speech program, in voices trained on
+The metro's announcements and the example station's notice are spoken by Piper, a speech
+program, in voices trained on
 public-domain recordings; [tools/radio_talk/](tools/radio_talk/) says which, and where
 their licences were read (`README.md` for Claudia's, `claude.json` for Claude's).
 See [the credits](docs/credits.md) for contributors and asset sources.

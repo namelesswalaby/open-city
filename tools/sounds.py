@@ -500,11 +500,11 @@ def mix_cases(radio_song, radio_talk):
         cases.append(("engine", "the helicopter's engine at a hover, lever centred", "mods/base/" + hs["engine"],
                       float(hs.get("engine_gain_db", -3)) + (-6.0 + 6.0 * load) + (-3.0 + 3.0 * 0.86 * load), "Engines",
                       float(hs.get("engine_reach", 9.0)), float(heli.get("chase_distance", 7.0)), 90.0))
-    station = _json("mods/base/radio/claude_radio/station.json")
     for path, bus, what in ((radio_song, "RadioMusic", "your car radio, its loudest song"),
                             (radio_talk, "RadioHosts", "your car radio, its loudest talk")):
         if not path:
             continue
+        station = _json(os.path.dirname(path) + "/station.json")
         track = next((t for t in station["tracks"] if t.get("file") == os.path.basename(path)), {})
         cases.append(("radio", what, path, float(station.get("gain_db", 0)) + float(track.get("gain_db", 0)), bus, None, 0.0, 0.0))
     return cases
@@ -657,7 +657,8 @@ def main():
 
     # the mix
     def loudest(kind):
-        c = [(r["loud"], p) for p, r in results.items() if r and r.get("kind") == kind and "claude_radio" in p]
+        c = [(r["loud"], p) for p, r in results.items() if r and r.get("kind") == kind and "/radio/" in p
+             and not _json(os.path.dirname(p) + "/station.json").get("off_air")]      # (what a player can tune to)
         return max(c)[1] if c else ""
     cases = mix_cases(loudest("radio: song"), loudest("radio: talk"))
     buses = bus_levels()

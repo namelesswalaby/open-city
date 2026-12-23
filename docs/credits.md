@@ -38,7 +38,7 @@ The game was directed by walaby and built with Claude (Anthropic's AI model) on 
 
 ## Music and the radio
 
-- The music on Claude Radio (103.5) is written as tables of notes in `tools/make_claude_radio*.py`
+- The music on Claude Radio (103.5, off the air since 2026-12-23) is written as tables of notes in `tools/make_claude_radio*.py`
   and synthesised by them. MIT.
 - The voices are made by [Piper](https://github.com/rhasspy/piper), a speech program run on the
   machine that makes the files (Piper itself is not shipped):

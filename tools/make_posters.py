@@ -225,7 +225,7 @@ def fair_wide():
     return im
 
 
-# id -> (draw, where it fits, weight, what it is)
+# id -> (draw, where it fits, weight, what it is). Claude Radio's are never picked (0): it is off the dial (walaby, 2026-12-23)
 POSTERS = {
     "discord_wide": (discord_wide, "wide", 2, "Join the Open City Discord, the invite under it"),
     "discord_road": (discord_road, "wide", 2, "The Discord's invite as big as it goes, for reading from a car"),
@@ -235,8 +235,8 @@ POSTERS = {
     "wendwater_wide": (wendwater_wide, "wide", 1, "Wendwater Laboratories, a Megacorp company"),
     "bank_wide": (bank_wide, "wide", 2, "Open City Bank"),
     "bank_tall": (bank_tall, "tall", 1, "Open City Bank, a shelter poster"),
-    "radio_wide": (radio_wide, "wide", 1, "Claude Radio, the city's station"),
-    "radio_tall": (radio_tall, "tall", 1, "Claude Radio, a shelter poster"),
+    "radio_wide": (radio_wide, "wide", 0, "Claude Radio, the city's station"),
+    "radio_tall": (radio_tall, "tall", 0, "Claude Radio, a shelter poster"),
     "fair_wide": (fair_wide, "wide", 1, "Stanehollow's fair"),
 }
 

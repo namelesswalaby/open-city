@@ -106,6 +106,8 @@ func _find_stations() -> void:
 		for folder: String in folders:
 			var dir := root.path_join(folder)
 			var def: Dictionary = Mods.read_json(dir.path_join("station.json"))
+			if bool(def.get("off_air", false)) and not "--break-radio=offair" in OS.get_cmdline_user_args():     # kept, and on nobody's dial (made fault, tools/radio.gd: it is)
+				continue
 			var tracks: Array = []
 			if def.get("tracks") is Array:
 				for t in def["tracks"]:

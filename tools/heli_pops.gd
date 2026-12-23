@@ -31,7 +31,7 @@ extends Node
 
 const RUNWAY_Z := -400.0
 const RUNWAY_EAST := 2238.0
-const STATION := "base:claude_radio"
+const STATION := "namelesswalaby:after_five"
 const SOURCES := {"heard": "Master", "radio": "Radio", "engine": "Cars"}
 const D2_MIN := 0.01
 const RATIO := 12.0

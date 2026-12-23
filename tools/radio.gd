@@ -5,6 +5,7 @@ extends Node
 ## With a window you hear it. Either way it prints, for each station: what was on, how
 ## far the player was from where the broadcast was, and the loudest the "Radio" bus got
 ## (so "is anything coming out?" has an answer without ears).
+## Claude Radio is off the dial (walaby, 2026-12-23), and a car asked to tune to it is left as it was.
 ## Then it checks one track ending and the next starting, and another car's radio heard
 ## from the street. Ends with RADIO: PASS or FAIL.
 
@@ -18,6 +19,7 @@ var failed := 0
 
 func run(m: Node) -> void:
 	main = m
+	Hooks.on("player_told", func(i): print("RADIO told: %s" % i.get("text", "")))      # (a car refused its place says so here)
 	while not main.in_game or main.local_player() == null:
 		await get_tree().physics_frame
 	await _wait(1.0)
@@ -37,6 +39,11 @@ func run(m: Node) -> void:
 	await _wait(1.0)
 	_say(me.vehicle == car and radio.stations.has(car.radio), "in the car, and its radio came on (%s)" % car.radio)
 	print("RADIO %d stations on the dial: %s" % [radio.dial.size(), ", ".join(radio.dial.map(func(id): return "%s (%.1f)" % [radio.stations[id]["name"], radio.stations[id]["dial"]]))])
+	var gone: Array = radio.dial.filter(func(id): return "claude" in str(id).to_lower() or "claude radio" in str(radio.stations[id]["name"]).to_lower())
+	var was_on: String = car.radio
+	radio.request_tune.rpc_id(1, main.get_path_to(car), "base:claude_radio")
+	await _wait(0.8)
+	_say(gone.is_empty() and car.radio == was_on and radio.dial.size() >= 2, "Claude Radio is not on the dial (%s), and a car asked to tune to it stays on %s (%s)" % [gone, was_on, car.radio])
 	var bus := AudioServer.get_bus_index("Radio")
 	# Item 295: the dummy audio clock drifts. A headless network test uses the
 	# game's resync limit and must measure actual signal on Radio and Master.
