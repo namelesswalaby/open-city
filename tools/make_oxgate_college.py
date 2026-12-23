@@ -95,7 +95,7 @@ def level_of(m):
 def earthworks():
     if not houses():
         return []
-    return [{"name": "oxgate_college", "kind": "works", "face": FACE, "bare": False, "ways": ["main_street_east", "col_-2_2"],
+    return [{"name": "oxgate_college", "kind": "works", "face": FACE, "bare": False, "ways": ["main_street_east", "col_-2_2", "row_5_1"],     # (row_5_1: Main, which the college shops face from 17 m)
              "levels": [{"how": "set", "y": level_of(m), "line": [[round(x, 2), round(z, 2)] for x, z in P.foot(m, ROOM + FACE)]} for m in houses()]}]
 
 
