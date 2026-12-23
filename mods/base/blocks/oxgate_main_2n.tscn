@@ -4,12 +4,12 @@
 [ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
 [ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
 [ext_resource type="Script" path="res://core/blocks/night_glass.gd" id="night_glass"]
-[ext_resource type="PackedScene" path="res://mods/base/models/damhead_hillside_duplex.glb" id="damhead_hillside_duplex"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_alley_garage_1.glb" id="kit_alley_garage_1"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_backyard_b.glb" id="kit_backyard_b"]
+[ext_resource type="PackedScene" path="res://mods/base/models/damhead_hillside_duplex_painted_b.glb" id="damhead_hillside_duplex_painted_b"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_alley_garage_1_painted.glb" id="kit_alley_garage_1_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_backyard_b_painted.glb" id="kit_backyard_b_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_backyard_wide_a.glb" id="kit_backyard_wide_a"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_bay_row_single_12.glb" id="kit_bay_row_single_12"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_compost_bins.glb" id="kit_compost_bins"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_compost_bins_painted.glb" id="kit_compost_bins_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_foursquare_painted_b.glb" id="kit_foursquare_painted_b"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_gable_cottage_painted_b.glb" id="kit_gable_cottage_painted_b"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_shed_painted.glb" id="kit_shed_painted"]
@@ -264,21 +264,12 @@ metadata/height = 10.1
 metadata/walk_in = true
 metadata/front = 8.5
 
-[node name="Home3" parent="Buildings" instance=ExtResource("damhead_hillside_duplex")]
+[node name="Home3" parent="Buildings" instance=ExtResource("damhead_hillside_duplex_painted_b")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0.2, 0, -32.4)
 metadata/pad = "flats"
 metadata/height = 7.7
 metadata/walk_in = true
 metadata/front = 5.4
-
-[node name="Lit" type="Node3D" parent="Buildings/Home3"]
-script = ExtResource("night_glass")
-target = NodePath("..")
-role = "glass"
-share = 0.4
-glass = Color(0.14, 0.2, 0.24, 1)
-power = 1.0
-by_world = true
 
 [node name="Home4" parent="Buildings" instance=ExtResource("mill_glebe_duplex_painted_c")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 17.0, 0, -30.2)
@@ -294,11 +285,11 @@ metadata/height = 8.1
 metadata/walk_in = true
 metadata/front = 8.1
 
-[node name="Yard1_alley_garage_1" parent="Buildings" instance=ExtResource("kit_alley_garage_1")]
+[node name="Yard1_alley_garage_1" parent="Buildings" instance=ExtResource("kit_alley_garage_1_painted")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -23.7, 0, 13.2)
 metadata/pad = false
 
-[node name="Yard2_backyard_b" parent="Buildings" instance=ExtResource("kit_backyard_b")]
+[node name="Yard2_backyard_b" parent="Buildings" instance=ExtResource("kit_backyard_b_painted")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -15.6, 0, -13.0)
 metadata/pad = false
 
@@ -310,7 +301,7 @@ metadata/pad = false
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 17.0, 0, -17.4)
 metadata/pad = false
 
-[node name="Yard5_compost_bins" parent="Buildings" instance=ExtResource("kit_compost_bins")]
+[node name="Yard5_compost_bins" parent="Buildings" instance=ExtResource("kit_compost_bins_painted")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -24.6, 0, -20.0)
 metadata/pad = false
 

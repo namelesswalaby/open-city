@@ -35,7 +35,7 @@ CARS_MOST = 6
 NEXT_DOOR = 24.0                                            # m: these lots are 19.5 m wide, so tools/oxgate_painted.py is to look this far for the house next door
 # Not painted yet, or not made: change the name here when a painter has finished one, and run this again.
 STAND_INS = {"fire stair": None}                            # none: kit_fire_stair_3_painted lands where these houses have no door, and its upper flight crosses their windows
-NO_WINDOWS = ("vacant", "kit_bay_row", "kit_alley_garage_", "kit_iron_", "kit_shed_", "kit_raised_bed", "kit_compost_bins")      # painted, with nothing to light (tools/make_painted_json.py's DARK)
+NO_WINDOWS = ("vacant", "kit_bay_row", "kit_alley_garage_", "kit_iron_", "kit_shed_", "kit_raised_bed", "kit_compost_bins", "kit_backyard_")      # painted, with nothing to light (tools/make_painted_json.py's DARK)
 
 # ---- (1) the big old houses, north: Court Street to Poplar, Sixth to Eighth ----
 # A row, west to east: (B brick or F frame, metres off the lot's middle, its lawn's depth, its carriage house off the lot's
