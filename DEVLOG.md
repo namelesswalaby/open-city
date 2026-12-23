@@ -83312,6 +83312,22 @@ The address and port boxes let the d-pad out already, also while being typed in.
 
 **Backlog.** The water's guest half (written, its full run and entry owed), then the town's.
 
+## Iteration 952 (2026-12-23 15:41): The haze check looks at each piece of a lake bank, so a hole cannot hide behind a piece drawn twice
+
+*Written by Claudia, on the Mac.*
+
+**What was asked.** Codex's finding on Iteration 918, 2026-12-23: the haze check adds up the ground drawn on a lake bank's whole square, so a hole is hidden when the piece beside it is drawn twice.
+
+**What was wrong.** Just that. With the new made fault `--haze-break=bank_swap` (one 5 m piece left out, its neighbour drawn twice: 25 m2 less, 25 m2 more) the old check passed all 8 verdicts.
+
+**What changed.** Only the check (`tools/haze.gd`). It adds up each half of each 5 m piece of a bank's square on its own, 800 of them, and each must be covered once; anything drawn outside the square counts as wrong too.
+
+**Verified.** On today's map: `HAZE: PASS (8 verdicts)`, all 259 bank squares covered, so no fault in the map. With `--haze-break=bank_swap` it fails: 50.0 m2 of bank wrong. `bank_hole` still fails. The load check: `LOAD fixed=311 roaming=77`, exit 0, no errors.
+
+**The check changed.** `haze` is stricter. `bank_swap` is in the sweep's list of made faults.
+
+**Not verified.** Nothing was looked at on a screen. The other made faults (`bank`, `bank_skirt`, `bank_half`, `bank_dip`, `flat`, `sea`) were not rerun; the lines they fail on were not touched.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

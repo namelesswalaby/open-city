@@ -20,11 +20,11 @@ extends Node
 ##   7. the seam (item 28): every edge of the far sheet of open country stands less above the
 ##      real ground than its skirt is deep, so no sea shows through where a square is built
 ##      next to it (--far-skirt-fault, no skirt: must FAIL).
-##      A lake bank's square is read from the triangles that were built: its ground covers the square
-##      once with every vertex on the real ground, and each edge's skirt is deeper than its step down
+##      A lake bank's square is read from the triangles that were built: its ground covers each half of
+##      each 5 m piece once with every vertex on the real ground, and each edge's skirt is deeper than its step down
 ##      to the ground, or to a flat far square beside it. Must each FAIL: --haze-break=bank (a vertex
 ##      5 m up), =bank_skirt (an edge with no skirt), =bank_half (a skirt with half its triangles), =bank_hole (a
-##      piece of ground missing), =bank_dip (a
+##      piece of ground missing), =bank_swap (that piece missing and the one beside it drawn twice), =bank_dip (a
 ##      narrow cut in the ground between two vertices, deeper than the skirt).
 ##     ... --haze-shots   (in a window) then, as the design asks to judge it: the eye at 300 m
 ##      over the ring at 130 m/s, the city's anchor under it, a picture each second for
@@ -252,7 +252,8 @@ func _seam(city: Node) -> void:
 ## The triangles of every lake bank's square, three corners after another, out of the far sheet's own meshes
 ## (each vertex's UV is its square's middle). The --haze-break=bank... faults spoil the first bank's
 ## triangles here, as they are read: bank lifts a vertex inside it 5 m, bank_skirt takes one edge's skirt out,
-## bank_half the lower triangle of each piece of it, bank_hole one 5 m piece of its ground.
+## bank_half the lower triangle of each piece of it, bank_hole one 5 m piece of its ground,
+## bank_swap the same piece with the one beside it drawn twice.
 func _bank_tiles(city: Node, tiles: Dictionary) -> void:
 	var size: float = city.cell_size
 	for piece in city.get_node("FarCountry").get_children():
@@ -281,24 +282,28 @@ func _bank_tiles(city: Node, tiles: Dictionary) -> void:
 				var inside := false
 				var north := true          # all of it on the square's north edge
 				var close := true          # all of it within 5 m of the middle
+				var next := true           # all of it in the 5 m piece beside that one
 				for n in 3:
 					var q := Vector2(tri[n].x, tri[n].z) - mid
 					inside = inside or q.length() < 0.01
 					north = north and absf(q.y + size * 0.5) < 0.01
 					close = close and q.x > -0.01 and q.y > -0.01 and q.length() < 7.2
+					next = next and q.x > 4.99 and q.x < 10.01 and q.y > -0.01 and q.y < 5.01
 					if breaking == "bank" and q.length() < 0.01:
 						tri[n].y += 5.0
 				var low := 0              # how many of a skirt's triangle's corners are its foot
 				for v: Vector3 in tri:
 					low += int(v.y < city.height(v.x, v.z) - 1.0)
-				if north and (breaking == "bank_skirt" or (breaking == "bank_half" and low == 2)) or (breaking == "bank_hole" and inside and close):
+				if north and (breaking == "bank_skirt" or (breaking == "bank_half" and low == 2)) or (breaking in ["bank_hole", "bank_swap"] and inside and close):
 					continue
+				if breaking == "bank_swap" and next:
+					tiles.get_or_add(k, PackedVector3Array()).append_array(PackedVector3Array(tri))
 			if not tiles.has(k):
 				tiles[k] = PackedVector3Array()
 			tiles[k].append_array(PackedVector3Array(tri))
 
 
-## One bank's square as its triangles draw it. Its ground must cover the square once, every vertex of it on the
+## One bank's square as its triangles draw it. Its ground must cover each half of each 5 m piece once, every vertex of it on the
 ## real ground. Each edge is looked at every BANK_STEP m: how high it stands above the ground there, or above
 ## the straight edge of a far square beside it if that is lower, against how deep its skirt hangs: from the
 ## edge as drawn down to the foot, the shallower of a piece's two ends, and none at all unless the piece
@@ -313,14 +318,17 @@ func _bank(city: Node, k: Vector2i, tiles: Dictionary) -> Dictionary:
 	var seen := {}
 	var tops: Array = [{}, {}, {}, {}]           # each edge: metres along it -> the ground's height as drawn
 	var hangs: Array = [{}, {}, {}, {}]          # each edge: where a piece of skirt begins -> [its area, its top and foot at that end, its top and foot at the other]
-	var covered := 0.0
+	var covered := {}            # each half of each 5 m piece (core/city.gd _far_bank) -> the square metres drawn on it
+	var piece := size / 20.0
 	for t in range(0, tris.size(), 3):
 		var a := tris[t]
 		var b := tris[t + 1]
 		var c := tris[t + 2]
 		var plan := ((b.x - a.x) * (c.z - a.z) - (b.z - a.z) * (c.x - a.x)) * 0.5      # (below nothing: it faces down, and is not seen from above)
 		if absf(plan) > 0.01:
-			covered += plan
+			var mid := Vector2((a.x + b.x + c.x) / 3.0, (a.z + b.z + c.z) / 3.0) - lo
+			var half := Vector3i(floori(mid.x / piece), floori(mid.y / piece), int(fposmod(mid.x, piece) > fposmod(mid.y, piece)))
+			covered[half] = float(covered.get(half, 0.0)) + plan
 			for v: Vector3 in [a, b, c]:
 				if seen.has(v):
 					continue
@@ -351,7 +359,17 @@ func _bank(city: Node, k: Vector2i, tiles: Dictionary) -> Dictionary:
 				var end := 1 if u[m] < at + 0.01 else 3
 				hang[end] = maxf(hang[end], [a, b, c][m].y)
 				hang[end + 1] = minf(hang[end + 1], [a, b, c][m].y)
-	out["bare"] = absf(covered - size * size)
+	# (Added up over the whole square, a piece left out was hidden by one drawn twice: Codex, 2026-12-23.)
+	for i in 20:
+		for j in 20:
+			for m in 2:
+				var h := Vector3i(i, j, m)
+				var wrong := absf(float(covered.get(h, 0.0)) - piece * piece * 0.5)
+				covered.erase(h)
+				if wrong > 0.1:         # (corners are kept to about a millimetre: a hundredth of a square metre here)
+					out["bare"] += wrong
+	for h in covered:                   # drawn outside the square
+		out["bare"] += absf(covered[h])
 	for n in 4:
 		var places: Array = tops[n].keys()
 		places.sort()
