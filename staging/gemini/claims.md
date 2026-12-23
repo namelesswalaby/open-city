@@ -4,7 +4,8 @@
 - kit_water_outfall · claimed 2026-12-23 18:08 · done 2026-12-23 18:13 (20ae4f719)
 - kit_water_daymark · claimed 2026-12-23 18:13 · done 2026-12-23 18:17 (c0df8f61e)
 - kit_water_gauge · claimed 2026-12-23 18:17 · done 2026-12-23 18:20 (d442c869f)
-- kit_water_swim_raft · claimed 2026-12-23 18:20
+- kit_water_swim_raft · claimed 2026-12-23 18:20 · done 2026-12-23 18:24 (c925a026b)
+waterside kit done: Gemini in Antigravity
 
 # Oxgate's bridge kit · 23 December (PACK.md)
 - kit_bridge_road_180 · claimed 2026-12-23 16:54 · done 2026-12-23 17:07 (cca2e1af6)
