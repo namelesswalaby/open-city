@@ -52,6 +52,7 @@ MENDED = {
     "kit_roadside_diner": 0.02,
     "kit_roadside_diner_painted": 0.02,
     "kit_roadside_diner_painted_b": 0.02,
+    "oxgate_bank_tower_painted": 0.02,
 }
 
 
