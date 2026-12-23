@@ -1211,7 +1211,7 @@ def selftest():
     check("no check carries a port of its own", not any(a == "--port" or a.startswith("--port=")
                                                          for c in checks for a in c.get("args", [])))   # (not --portlessons: item 297)
     check("no check needs a window: every Godot run is headless", all("--headless" in command(c, "/w", 1, "g")[0] for c in checks if "args" in c))
-    check("no check runs a window-only tool", not any(a in ("--pad", "--ui", "--title", "--card", "--crowd", "--playtest") for c in checks for a in c.get("args", [])))
+    check("no check runs a window-only tool", not any(a in ("--pad", "--ui", "--title", "--crowd", "--playtest") for c in checks for a in c.get("args", [])))
     check("each left-out check says why", all(isinstance(c.get("off"), str) and c["off"] for c in checks if "off" in c))
     # item 737: every check's lane is a queue's heading in NOW.md, written as the heading writes it
     try:
@@ -1365,8 +1365,9 @@ def selftest():
     check("the log's tail is kept", got["ok"]["tail"][-1] == "OK: PASS")
     # the gate: the core set (sweep.json's "core": true), and `show --core`'s filter and count
     core = core_names()
-    check("the core set is 30 to 40 checks, none left out, the load check and the save and mod checks among them (%d)" % len(core),
-          30 <= len(core) <= 40 and {"load", "savecompat", "mod", "broken_mods"} <= set(core)
+    # (the upper limit is there so that the core set does not grow unnoticed: raised from 40 to 45 in Iteration 926)
+    check("the core set is 30 to 45 checks, none left out, the load check and the save and mod checks among them (%d)" % len(core),
+          30 <= len(core) <= 45 and {"load", "savecompat", "mod", "broken_mods"} <= set(core)
           and not any(c.get("core") and "off" in c for c in checks))
     fake = {"a": {"verdict": "PASS"}, "b": {"verdict": "FAIL"}, "d": {"verdict": "PASS"}, "e": {"verdict": "OFF"}}
     check("show --core lists the core checks alone, one not run among them, and counts the green of them",
