@@ -82836,6 +82836,25 @@ Landed on main on the manager's order (walaby, 2026-12-23 afternoon: "push every
 **Not verified.** The copy in a window, a second machine, and a real update from an older copy. A check that fails with `core/` left out was not run yet. The zip has been given to nobody.
 
 **Backlog.** Build the zip again once the big map's help line (card Q61) is on main, and try that one in a window.
+## Iteration 934 (2026-12-23 14:17): a guest who joins while a player lies in pieces is checked: Iteration 923's owed half passes
+
+*Written by Claudia, on the Mac.*
+
+**What a player sees.** Nothing new; the game is not changed. A guest who walks in while someone has just blown themselves up sees that player's pieces on the ground, and when they come back the pieces go and one whole body stands there, as for a guest who was present.
+
+**What changed.** Tests only, so no version step. `tools/old_parts.gd` has `--oldparts-late`: the host blows itself up and lies dead (the tool turns on `respawn_on_click` for this, as a tool's dead otherwise come back by themselves), and a guest started afterwards joins; the host then comes back. Verdicts: no guest was in before the blast (else it fails, so it can never pass without being late), a guest joined while dead, then on both copies no piece of the old body is left and the host's player has one whole body. The sweep cannot hold a guest back, so it is not a sweep entry; the catalog line says how to run it.
+
+**Verified.** Headless on Mark, a host and a guest started 45 s later, on main at 3874b2d3d.
+- Load check: `LOAD fixed=311 roaming=77`, no errors, exit 0.
+- `OLDPARTS: PASS` with `--oldparts-late`, twice in two. The guest, joining 38 s after the blast, shows **16** pieces of its own while the host lies dead (it builds the dead body and sheds them itself; the host's own 26 had timed out by then). After the host comes back: 0 on the host and 0 on the guest, one whole body (11 parts) on each.
+- It can fail: with `--oldparts-break` on both, only the guest's line fails ("on the guest: no piece of the old body is left (16)"); with the guest started 5 s after the host, "no guest was in yet" fails.
+- No fault was found in the game: the late guest's pieces are cleared as the first guest's were.
+
+**The checks changed.** One mode added to `oldparts`; the existing run is untouched.
+
+**Not verified.** Windows, a window. A guest who joins after the 25 s have run out (nothing to clear). A guest joining while the host's body is still falling apart.
+
+**Backlog.** Iteration 932's two-copy half, then items 710 and 667.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
