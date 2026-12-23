@@ -82841,6 +82841,37 @@ Nothing a player sees changes: this is two plan tools, so the second college tha
 
 **Not verified.** Godot import of the new models (no `.import` files), the load check (`LOAD fixed=311` may move with 38 more squares of lamps and cars), `tools/oxgate_highway.tscn` and its faults `door`, `post`, `gone`, `dark`, `corner`, the Blender builds against this branch's `art/lib`, pictures by day and night. Landing also waits for the highway's ring bridge on `col_-4_2` at (-6450,4315). A second reader. Version and number at landing.
 
+## Windows WNUM (2026-12-23 14:30): Oxgate's town assembly: the plan's six drawn sites move off built squares (Emmett's ruling (E))
+*Written by Claude, on the PC.*
+
+**Preparation only: `oxgate/town-assembly` does not go to main until it is landed piece by piece.**
+
+Nothing a player sees changes: what is built stays exactly as built. The plan follows it. `tools/plan_oxgate_districts.py` (PLAN_DISTRICTS) had 6 red lines, each a site drawn where a square has since been built. On the manager Emmett's ruling, marked (E), which walaby may strike, each drawn site moved to the nearest place where nothing is built and nothing else is drawn. The search kept clear of built squares, roads, rails, the students' path, signed buildings, other sites, drawn places, drives and the plan's home lots. Each site kept its size and the road it faces, and highway sites stay at least 20 m from the highway's middle (the wide road's edge in `make_oxgate_highway.py`, CLEAR). The boxes below give each site's west and north corner.
+
+**What changed** (`SITES` and one line of `DRIVES` in `tools/plan_oxgate_districts.py`, with a note in the file):
+- **Self-storage** (on `oxgate_highway_66_55`, the lumber yard's square): 10 m north, from (-6655, 5400) to (-6655, 5390). It stays in the drawn "Lumber and storage yards". Its drawn drive is lengthened 10 m to the moved car park, ending at (-6628, 5442) instead of (-6628, 5452).
+- **Garden centre's yard** (on `oxgate_st_40_80`): the yard alone, 40 m west and 25 m south, from (-4060, 7970) to (-4100, 7995). It now lies behind its shop, on the garden centre's own `oxgate_east_garden`. The shop did not move.
+- **Farm machinery dealer** (on `oxgate_st_64_70`): 207 m, across the highway, from (-6424, 6975) to (-6534, 7151). It is now on the highway's west side, north of the rail yards. Its shop is 20 m from the highway's middle and its lot is west of it, as before.
+- **Mile road car dealer** (on `oxgate_st_48_80`): 634 m north up the mile road (`col_-3_2`), from (-4800, 7968) to (-4810, 7334). It now faces the mile road, 40 m from its middle. No nearer place was free, because the east side's squares are built. A drawn drive (-4841, 7330) to (-4745, 7330) brings it in from the mile road, because its lot is more than the 90 m that the check's own straight drive is allowed.
+- **Main Street laundromat and bar** (on `oxgate_st_55_79`, built as `oxgate_east_wash`): 30 m east, from (-5480, 7894) to (-5450, 7894), so it now lies whole on its own built `oxgate_east_wash`.
+- **Station Street East clinic** (on `oxgate_st_56_77`): 10 m east and 16 m south, from (-5560, 7660) to (-5550, 7676). It is still on Station Street East, 34 m from its middle (was 17).
+- `art/map/oxgate_district_*.png`: redrawn with `--draw` (PIL, no Blender). All six changed. The college sheet holds none of the six sites, so part of the change is the squares built since the sheets were last drawn.
+
+**Verified.**
+- **PLAN_DISTRICTS: PASS**: 1925 lots of homes (1924 at 7f61b0360), 50 places, 61 drives, 3284 homes (3281), 58% sharing a building.
+- **It still fails on made clashes:**
+  - `--break=built` FAIL ("A shed on the college on built base:oxgate_college_b2").
+  - `--break=overlap` FAIL ("A shed on the bar on Warp Street corner bar").
+  - The car dealer put back where it was drawn: FAIL, "Mile road car dealer on built base:oxgate_st_48_80".
+  - The clinic put on the laundromat's own square: FAIL, "Station Street East clinic on built base:oxgate_east_wash". So a site's own built square excuses no one else.
+  - `island`, `thin`, `even`, `houses`, `parking`, `gate`, `train` and `walk` each FAIL as before.
+- **Other checks:**
+  - PLAN_EDGES PASS. Its only changed line is the east's count, 856 lots and 1174 homes, was 855 and 1171.
+  - PLAN_TOWN PASS.
+  - `check_section oxgate --quick` PASS and `country_south_west --quick` PASS (4 owed each; B1 410 squares, 0 under a way). Both match 7f61b0360 line for line.
+
+**Not verified.** Two of the six are already built elsewhere, at the town's north edge. The implement dealer is `oxgate_edge_n2` at (-65, 75), and the self-storage `oxgate_edge_n3` at (-64, 75) (`tools/make_oxgate_edge.py`). The outpatient clinic is `oxgate_clinic_a1/a2` at (-60, 77..78). The plan now draws a second dealer, storage yard and clinic on free ground instead of naming those squares in `BUILT_AS`. Which is meant is a question for Emmett (E). `tools/make_oxgate_highway.py`'s docstring still names the two old plots; it is a comment and builds nothing. `tools/oxgate_streets/lots.json` was not rewritten (`--lots`). Nothing in the game changed, so no import, load check, walk or picture in the game is owed for this entry. A second reader.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

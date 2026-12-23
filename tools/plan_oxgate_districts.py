@@ -95,14 +95,14 @@ SITES = [
     ("yards", "Station car park", "The passenger railway", "a covered walk to the platform; the taxis and the bus turn here", [], [(-7120, 7440, -7060, 7500)], 90),
     ("highway", "Grain elevator", "Beepis", "trucks: booth, scale, unload under cover and out by their own gate; staff walk in from the east", [(SILO, 8, (-6340, 6150, -6250, 6185)), (WORKS, 3, (-6240, 6150, -6205, 6185)), (OFFICE, 1, (-6215, 6275, -6190, 6295)), (WORKS, 1, (-6372, 6215, -6364, 6223)), (WORKS, 1, (-6300, 6215, -6276, 6223))], [(-6235, 6245, -6170, 6268)], 28),
     ("highway", "Truck stop", "A family from out of state; the diner is rented to the cook", "trucks round the back, cars at the front, never the same gate", [(SHOP, 1, (-6330, 5230, -6290, 5262)), (BAR, 1, (-6286, 5230, -6262, 5262)), (WORKS, 1, (-6365, 5180, -6335, 5210)), (WORKS, 1, (-6240, 5335, -6190, 5357))], [(-6385, 5280, -6250, 5330), (-6164, 5140, -6100, 5420)], 60),
-    ("highway", "Self-storage", "A dentist in Damhead", "one gate with a keypad", [(WORKS, 1, (-6620, 5400, -6520, 5412)), (WORKS, 1, (-6620, 5424, -6520, 5436)), (WORKS, 1, (-6600, 5448, -6520, 5460)), (OFFICE, 1, (-6650, 5400, -6634, 5412))], [(-6655, 5420, -6630, 5450)], 10),
+    ("highway", "Self-storage", "A dentist in Damhead", "one gate with a keypad", [(WORKS, 1, (-6620, 5390, -6520, 5402)), (WORKS, 1, (-6620, 5414, -6520, 5426)), (WORKS, 1, (-6600, 5438, -6520, 5450)), (OFFICE, 1, (-6650, 5390, -6634, 5402))], [(-6655, 5410, -6630, 5440)], 10),
     ("highway", "Lumber yard", "The third generation of one family", "trucks load in the yard behind the shop", [(SHOP, 1, (-6560, 5500, -6520, 5525)), (WORKS, 1, (-6700, 5490, -6620, 5512)), (WORKS, 1, (-6700, 5535, -6640, 5560))], [(-6605, 5530, -6520, 5570)], 40),
     ("east", "Main at the mile road: filling station and garage", "The man who runs it", "the tow truck lives behind", [(SHOP, 1, (-4930, 7970, -4905, 7986)), (WORKS, 1, (-4945, 8000, -4915, 8018))], [(-4900, 7970, -4870, 8015)], 14),
     ("east", "Main at the mile road: grocery", "A company in Port Accord owns the land; the grocery rents it", "trucks unload on the back lane", [(SHOP, 1, (-4960, 7868, -4890, 7908))], [(-4960, 7912, -4872, 7936)], 38),
     ("east", "Bank of the east side", "The bank owns it, uses the ground floor, and rents the floor over to a dentist and two lawyers", "staff park behind", [(OFFICE, 2, (-4826, 7890, -4796, 7922))], [(-4790, 7884, -4740, 7932)], 30),
     ("east", "Post Street shops", "One landlord, four shops: laundry, takeaway, shoe repair, a video shop hanging on; six flats over", "bins and vans on the back lane", [(SHOP, 2, (-5735, 7898, -5680, 7922))], [(-5676, 7890, -5662, 7936), (-5738, 7866, -5690, 7886)], 28),
     ("east", "Tern Street church", "The parish", "the hall behind", [(CHURCH, 2, (-5120, 7970, -5090, 8010)), (CIVIC, 1, (-5085, 7990, -5065, 8010))], [(-5120, 8015, -5060, 8042)], 40),
-    ("east", "Garden centre and feed store", "A farm family from Dairy Lane", "a yard of gravel and pots behind", [(SHOP, 1, (-4110, 7970, -4070, 7995))], [(-4060, 7970, -4010, 8010)], 40),
+    ("east", "Garden centre and feed store", "A farm family from Dairy Lane", "a yard of gravel and pots behind", [(SHOP, 1, (-4110, 7970, -4070, 7995))], [(-4100, 7995, -4050, 8035)], 40),
     ("east", "East School", "The city", "buses on School Street", [(CIVIC, 2, (-5240, 6880, -5170, 6920))], [(-5160, 6880, -5108, 6930)], 45),
     ("east", "East ballfield", "The city", "a backstop, two benches, a stand", [(CIVIC, 1, (-5300, 6875, -5284, 6887))], [(-5446, 6990, -5380, 7026)], 32),
     ("east", "Pond School", "The city", "buses on Pond Lane", [(CIVIC, 1, (-4344, 7486, -4290, 7520))], [(-4344, 7560, -4270, 7596)], 40),
@@ -120,7 +120,7 @@ SITES = [
     ("highway", "Motel", "A couple who live behind the desk", "twelve rooms in an L, doors on the car park", [(FLATS, 1, (-6372, 6830, -6362, 6890)), (OFFICE, 1, (-6420, 6834, -6404, 6850))], [(-6402, 6830, -6376, 6890)], 24),
     ("highway", "Used cars", "A man with his face on the sign", "the bad ones are kept behind the hut", [(OFFICE, 1, (-6500, 6632, -6488, 6644))], [(-6530, 6570, -6474, 6624)], 40),
     ("highway", "Tyres and exhausts", "The used car man's brother; they do not talk", "a heap of tyres behind", [(WORKS, 1, (-6530, 6960, -6500, 6990))], [(-6496, 6955, -6474, 7000)], 14),
-    ("highway", "Farm machinery dealer", "A firm from Port Accord", "tractors on the grass, parts at the back", [(SHOP, 1, (-6400, 6980, -6360, 7010))], [(-6424, 6975, -6404, 7060)], 24),
+    ("highway", "Farm machinery dealer", "A firm from Port Accord", "tractors on the grass, parts at the back", [(SHOP, 1, (-6510, 7156, -6470, 7186))], [(-6534, 7151, -6514, 7236)], 24),
     ("highway", "Drive-through chicken", "A chain; the manager rents from the motel couple", "one lane round the building", [(BAR, 1, (-6500, 7040, -6484, 7060))], [(-6530, 7066, -6474, 7096)], 26),
     ("highway", "Bowling alley", "Beepis's old sports club bought it", "lanes at the back, a bar at the front", [(CIVIC, 1, (-6400, 7200, -6350, 7240))], [(-6424, 7190, -6404, 7300), (-6400, 7246, -6350, 7300)], 70),
     ("highway", "Pawn and loans", "The landlord of half of Dock Street", "one door, one camera", [(SHOP, 1, (-6400, 7340, -6384, 7360))], [(-6424, 7336, -6404, 7372)], 14),
@@ -128,9 +128,9 @@ SITES = [
     ("highway", "Boat and caravan sales", "A family from the river flats", "boats on trailers, two caravans lived in behind", [(SHOP, 1, (-6420, 8810, -6400, 8830))], [(-6424, 8836, -6380, 8890)], 30),
     ("highway", "Roadside bar", "A retired truck driver", "a gravel lot and a porch", [(BAR, 1, (-6520, 9130, -6500, 9146))], [(-6496, 9120, -6470, 9180)], 36),
     ("highway", "Farm stall and bait shop", "The people of Heron Lane take turns", "ice, worms and eggs", [(SHOP, 1, (-6424, 9440, -6412, 9452))], [(-6424, 9458, -6404, 9500)], 14),
-    ("east", "Mile road car dealer", "The mayor's cousin", "new ones at the front, repairs behind", [(SHOP, 1, (-4800, 7970, -4760, 7990)), (WORKS, 1, (-4790, 8000, -4760, 8018))], [(-4752, 7968, -4690, 8018)], 60),
-    ("east", "Main Street laundromat and bar", "Two brothers", "the vent and the bins behind", [(SHOP, 1, (-5480, 7900, -5450, 7922))], [(-5444, 7894, -5410, 7936)], 34),
-    ("east", "Station Street East clinic", "The hospital; Beepis's name on the door", "ambulances at the side", [(OFFICE, 1, (-5560, 7660, -5530, 7684))], [(-5524, 7660, -5480, 7696)], 30),
+    ("east", "Mile road car dealer", "The mayor's cousin", "new ones at the front, repairs behind", [(SHOP, 1, (-4810, 7336, -4770, 7356)), (WORKS, 1, (-4800, 7366, -4770, 7384))], [(-4762, 7334, -4700, 7384)], 60),
+    ("east", "Main Street laundromat and bar", "Two brothers", "the vent and the bins behind", [(SHOP, 1, (-5450, 7900, -5420, 7922))], [(-5414, 7894, -5380, 7936)], 34),
+    ("east", "Station Street East clinic", "The hospital; Beepis's name on the door", "ambulances at the side", [(OFFICE, 1, (-5550, 7676, -5520, 7700))], [(-5514, 7676, -5470, 7712)], 30),
     ("college", "The second college", "The state", "buses and visitors at the front on Main, deliveries by Workshop Road", [(CIVIC, 3, (-3090, 7780, -3010, 7810)), (CIVIC, 2, (-2980, 7690, -2950, 7760)), (WORKS, 1, (-2790, 7640, -2700, 7680)), (WORKS, 1, (-2790, 7692, -2730, 7722)), (CIVIC, 2, (-2920, 7800, -2860, 7834)), (FLATS, 4, (-3120, 7650, -3104, 7710)), (FLATS, 4, (-3080, 7650, -3030, 7666)), (CIVIC, 1, (-2850, 7750, -2815, 7780))], [(-2790, 7780, -2660, 7860), (-3010, 7840, -2940, 7880)], 300),
     ("college", "College shops", "The college owns it; a copy shop, a pizza place and a bookshop rent it", "bins behind, on the lot", [(SHOP, 1, (-3330, 7900, -3275, 7925))], [(-3335, 7872, -3275, 7896)], 24),
 ]
@@ -138,11 +138,11 @@ SITES = [
 DRIVES = [
     ("Grain elevator", 3.5, [(-6440, 6235), (-6350, 6232), (-6334, 6206), (-6290, 6206), (-6260, 6206), (-6160, 6200), (-6158, 6120), (-6350, 6112), (-6385, 6130), (-6440, 6132)]), ("Grain elevator", 2.5, [(-6165, 6342), (-6163, 6262), (-6170, 6258)]),
     ("Truck stop", 5.0, [(-6440, 5155), (-6200, 5160), (-6172, 5200), (-6172, 5380), (-6200, 5405), (-6440, 5410)]), ("Truck stop", 3.5, [(-6440, 5305), (-6386, 5305)]),
-    ("Lumber and storage yards", 3.5, [(-6460, 5480), (-6610, 5480), (-6612, 5595), (-6460, 5592)]), ("Lumber and storage yards", 3.0, [(-6612, 5480), (-6628, 5470), (-6628, 5452)]),
+    ("Lumber and storage yards", 3.5, [(-6460, 5480), (-6610, 5480), (-6612, 5595), (-6460, 5592)]), ("Lumber and storage yards", 3.0, [(-6612, 5480), (-6628, 5470), (-6628, 5442)]),
     ("Pond School", 2.6, [(-4188, 7580), (-4270, 7578)]), ("Elevator Park", 2.6, [(-5640, 6178), (-5555, 6178)]), ("Orchard Park", 2.6, [(-4130, 6630), (-4128, 6725)]), ("Viaduct Street shops", 2.4, [(-6844.5, 8756), (-6844.5, 8810)]),
     ("Rail yards", 3.5, [(-6460, 7285), (-6590, 7285), (-6590, 7300)]), ("Rail yards", 3.5, [(-6590, 7362), (-6600, 7395), (-6860, 7395)]),
     ("Fairgrounds", 3.5, [(-6250, 9558), (-6250, 9660)]), ("Fairgrounds", 3.5, [(-5700, 9558), (-5712, 9640), (-5718, 9725)]), ("Cemetery", 2.5, [(-4340, 8297), (-4225, 8297)]), ("Cemetery", 2.0, [(-4170, 8297), (-4060, 8330), (-3900, 8300), (-3860, 8220), (-3960, 8130), (-4120, 8150), (-4170, 8280)]),
-    ("The second college", 3.0, [(-2960, 7946), (-2960, 7880)]),
+    ("The second college", 3.0, [(-2960, 7946), (-2960, 7880)]), ("Mile road car dealer", 2.6, [(-4841, 7330), (-4745, 7330)]),
 ]
 YARD_TRACKS = [[(-7020, 7522), (-6960, 7505), (-6900, 7470), (-6740, 7458), (-6700, 7470), (-6665, 7494)], [(-6930, 7488), (-6880, 7452), (-6750, 7441), (-6712, 7464)], [(-6896, 7464), (-6860, 7434), (-6770, 7424), (-6735, 7450)]]
 POND = [(-4700, 7520), (-4620, 7490), (-4500, 7530), (-4470, 7610), (-4530, 7680), (-4640, 7660), (-4720, 7600)]
@@ -173,6 +173,11 @@ BUILT_AS = {"The second college": ("base:oxgate_college_",), "College shops": ("
             "Truck stop": ("base:oxgate_highway_61_52", "base:oxgate_highway_61_53", "base:oxgate_highway_61_54", "base:oxgate_highway_62_52", "base:oxgate_highway_62_53", "base:oxgate_highway_62_54", "base:oxgate_highway_63_52", "base:oxgate_highway_63_53", "base:oxgate_highway_63_54", "base:oxgate_highway_64_52", "base:oxgate_highway_64_53", "base:oxgate_highway_64_54"),
             "Tyres and exhausts": ("base:oxgate_highway_65_70",),
             "Used cars": ("base:oxgate_highway_65_66",)}
+# Six sites drawn where squares have since been built were moved, each by the least that clears every built square, road, drawn place,
+# drive and home, keeping its size, its road and what is behind it (Emmett's ruling (E), 2026-12-23; was, west and north corners):
+# Self-storage 10 m north (-6655, 5400); Garden centre's yard 40 m west and 25 m south, behind its shop (-4060, 7970); Farm machinery
+# dealer 207 m, over the highway (-6424, 6975); Mile road car dealer 634 m north up the mile road, with a drive in from it (-4800, 7968);
+# Main Street laundromat and bar 30 m east, on to its own oxgate_east_wash (-5480, 7894); Station Street East clinic 10 m east and 16 m south (-5560, 7660).
 if BREAK == "built":                        # a site of the north side put down on a square the college built: not its own, so it must FAIL
     SITES.append(("north", "A shed on the college", "nobody", "", [(WORKS, 1, (-3200, 7690, -3185, 7705))], [], 1))
 if BREAK == "overlap":
