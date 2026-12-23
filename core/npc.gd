@@ -3800,7 +3800,7 @@ func _standing_spot() -> Vector3:
 	for lift in [0.0, 0.1, 0.2, 0.3]:
 		if _room_at(at + Vector3.UP * lift):
 			return at + Vector3.UP * lift
-	for off in [0.25, 0.5]:
+	for off in [0.25, 0.5, 0.75]:      # (0.75: out from under a shelf or a table as deep as they are)
 		for i in 8:
 			var to := at + Vector3(off, 0.0, 0.0).rotated(Vector3.UP, TAU * i / 8.0)
 			for lift in [0.0, 0.2]:

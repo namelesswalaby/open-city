@@ -20,7 +20,7 @@ var stats := {"asked": 0, "built": 0, "passive": 0, "evicted": 0, "handed": 0, "
 var break_cap := "--stagger-break=cap" in OS.get_cmdline_user_args()     # made fault (tools/stagger.gd): no cap
 var break_pose := "--stagger-break=pose" in OS.get_cmdline_user_args()   # made fault: the passive ragdoll starts standing straight, not from the pose
 var break_twice := "--stagger-break=twice" in OS.get_cmdline_user_args() # made fault: an evicted body stays on the list and is handed over again
-var break_leg := "--stagger-break=leg" in OS.get_cmdline_user_args()     # made fault (tools/fall_cases.gd): they step on with a leg off
+static var break_leg := "--stagger-break=leg" in OS.get_cmdline_user_args()     # made fault (tools/fall_cases.gd): they step on with a leg off
 var record := false                # tests (tools/stagger.gd): each hand-over kept in `handed`
 var handed: Array = []             # {id, npc, pose (part -> transform), frame, evicted}
 

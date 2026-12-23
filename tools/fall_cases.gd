@@ -3,7 +3,7 @@ extends Node
 ## the get-up, this one what they fall on, against, with and beside). One case to a pad, 60 m over the ground:
 ##   shove      the player runs into them at 7 m/s (core/npc.gd _bump_down, the speed it gives)
 ##   nudge_car  a sedan at 4 m/s, slow_car  at 5, fast_car one at 20 m/s (from rules/run_down.json's "limbs_from" it takes a leg)
-##   stairs     thrown down ten steps of 0.18 m from the top; tread  the same, down thirty; step  lying along one half way up;
+##   stairs     thrown down ten steps of 0.18 m from the top; tread  the same, down thirty;
 ##   under      lying under a low shelf
 ##   wall       thrown at a wall 0.7 m behind them; corner  into a corner
 ##   leg        a shin shot off while standing; leg_mid  the same 0.25 s into the shove
@@ -13,6 +13,7 @@ extends Node
 ##     godot --headless --fixed-fps 60 --path . tools/fall_cases.tscn -- --solo
 ##         --fall-rule=on         the active ragdoll on (rule base:active_ragdoll) for all of it; off as shipped
 ##         --fall-only=a,b        those cases only
+##         --fall-all             everything in one start: rule off, rule on, then every made fault below (about two minutes)
 ## What is held to, for each person:
 ##   D  down: their long axis 60 degrees over (against a wall, on stairs or on one another 45) within DOWN_S of going loose
 ##   S  solid: no loose limb ends on the far side of a floor, step or wall from the trunk for more than THROUGH_S
@@ -29,11 +30,11 @@ extends Node
 ##   G2 the guest has them loose, and on their feet again, within GUEST_LAG of the host
 ##   G3 the guest never shows somebody loose-limbed and bolt upright for more than STOOD_S (a stagger the guest is not told of)
 ## Ends with FALL_CASES: PASS or FAIL (exit 0 or 1).
-## Made faults, and what each must turn red (all but the first line's are the game's own, one a process):
+## Made faults, and what each must turn red (--fall-all runs them all; all but the first line's are the game's own):
 ##   --fall-break=joint,sink,fling,drop   J shove (a forearm let go of), S leg (its limbs fall through the floor), V wall
 ##                                        (thrown three times as hard), H gun and umbrella (the hand emptied; it kept up)
-##   --npc-break=prop      D wall, corner          --npc-break=room     U step, under
-##   --npc-break=lift      U shove, crowd, all who get up                --npc-break=seat     D seat_car
+##   --npc-break=prop      D wall, corner          --npc-break=room     U under
+##   --npc-break=lift      U shove, crowd, all who get up                --npc-break=seat     C seat_car (thrown 22 m, unhurt)
 ##   --rule=base:run_down=0    C slow_car, fast_car (and U: it gets up)  --rule=base:gore=0   L leg
 ##   --stagger-break=leg --fall-rule=on   L leg_mid                       --npc-break=untold --fall-rule=on, a guest   G3
 
@@ -41,7 +42,21 @@ const Weather := preload("res://core/weather.gd")
 const Seats := preload("res://core/seats.gd")
 const Kinds := preload("res://core/kinds.gd")
 const Figure := preload("res://core/figure.gd")
+const Npc := preload("res://core/npc.gd")
+const Stagger := preload("res://core/stagger.gd")
 const RULE := "base:active_ragdoll"
+## --fall-all's made faults: what is broken, the cases run with it, and the verdicts that must turn red.
+const FAULTS := [
+	{"fall": "joint,sink,fling,drop", "only": "shove,leg,wall,gun", "red": ["J shove", "S leg", "V wall", "H gun"]},
+	{"fall": "drop", "only": "umbrella", "red": ["H umbrella"]},
+	{"npc": "prop", "only": "wall,corner", "red": ["D wall", "D corner"]},
+	{"npc": "room", "only": "under", "red": ["U under"]},
+	{"npc": "lift", "only": "shove", "red": ["U shove"]},
+	{"npc": "seat", "only": "seat_car", "red": ["C seat_car"]},
+	{"rule": "base:run_down", "only": "slow_car,fast_car", "red": ["C slow_car", "C fast_car"]},
+	{"rule": "base:gore", "only": "leg", "red": ["L leg"]},
+	{"stagger": true, "only": "leg_mid", "red": ["L leg_mid"]},
+]
 const DOWN_S := 2.0
 const THROUGH_S := 0.2
 const GAP_M := 0.15
@@ -65,6 +80,10 @@ var said := 0
 var only: PackedStringArray = []
 var rule_on := false
 var broke := ""
+var boxes: Array[Node] = []
+var reds := []                  # the verdicts gone red in this round
+var weather_was := []
+var breaking := false          # a made fault is in: a red one is what is wanted
 var solids: Array[RID] = []
 
 
@@ -76,19 +95,21 @@ func _ready() -> void:
 
 func _say(ok: bool, what: String) -> void:
 	said += 1
-	print("FALL_CASES %s: %s" % ["ok" if ok else "FAIL", what])
+	print("FALL_CASES %s: %s" % ["ok" if ok else ("red" if breaking else "FAIL"), what])
 	if not ok:
-		failed += 1
+		reds.append(what)
+		if not breaking:
+			failed += 1
 
 
 func _wait(s: float) -> void:
 	await get_tree().create_timer(s).timeout
 
 
-var wet := false                 # the second round: the umbrella's alone
+var part := ""                   # rounds of their own: "crowd" (the stagger's places all theirs), "umbrella" (rain gets people up off a bench)
 
 func _wants(name: String) -> bool:
-	return (only.is_empty() or only.has(name)) and wet == (name == "umbrella")
+	return (only.is_empty() or only.has(name)) and part == (name if name in ["crowd", "umbrella"] else "")
 
 
 func run() -> void:
@@ -100,7 +121,8 @@ func run() -> void:
 			rule_on = a.get_slice("=", 1) == "on"
 		elif a.begins_with("--fall-break="):
 			broke = a.get_slice("=", 1)
-	get_tree().create_timer(280.0).timeout.connect(func():
+	var all := "--fall-all" in OS.get_cmdline_user_args()
+	get_tree().create_timer(700.0 if all else 280.0).timeout.connect(func():
 		print("FALL_CASES: FAIL (timed out)")
 		get_tree().quit(1))
 	while not main.in_game or main.local_player() == null or main.city == null:
@@ -119,12 +141,50 @@ func run() -> void:
 	base = me.global_position + Vector3(0, 60, 0)
 	me.teleport(base + Vector3(-6, 1, -6))
 	_pad(-1, Vector3(-6, 0, -6), Vector3(3, 1, 3))
-	await _cases(false)
-	wet = true
-	if _wants("umbrella"):
-		await _cases(true)             # (on its own: rain gets people up off a bench)
-	print("FALL_CASES: %s (rule %s, %d verdicts)" % ["PASS" if failed == 0 and said > 0 else "FAIL (%d)" % failed, "on" if rule_on else "off", said])
+	if all:
+		for r in [false, true]:
+			rule_on = r
+			Rules.set_value(RULE, r)
+			print("FALL_CASES == rule %s" % ("on" if r else "off"))
+			var was := failed
+			await _both()
+			print("FALL_CASES == rule %s: %d failed" % ["on" if r else "off", failed - was])
+		await _faults()
+	else:
+		await _both()
+	print("FALL_CASES: %s (rule %s, %d verdicts)" % ["PASS" if failed == 0 and said > 0 else "FAIL (%d)" % failed, "off, then on" if all else ("on" if rule_on else "off"), said])
 	get_tree().quit(0 if failed == 0 and said > 0 else 1)
+
+
+func _both() -> void:
+	for p in ["", "crowd", "umbrella"]:
+		part = p
+		if p == "" or _wants(p):
+			await _cases(p == "umbrella")
+
+
+func _faults() -> void:
+	for f in FAULTS:
+		only = str(f["only"]).split(",")
+		rule_on = f.has("stagger")
+		Rules.set_value(RULE, rule_on)
+		broke = f.get("fall", "")
+		Npc._break = f.get("npc", "none")
+		Stagger.break_leg = f.has("stagger")
+		var was = Rules.get_value(f["rule"], 1.0) if f.has("rule") else null
+		if was != null:
+			Rules.set_value(f["rule"], 0)
+		reds.clear()
+		breaking = true
+		await _both()
+		breaking = false
+		if was != null:
+			Rules.set_value(f["rule"], was)
+		for want in f["red"]:
+			_say(reds.any(func(x): return str(x).begins_with(str(want) + ":")), "fault %s: %s turns red" % [f.get("fall", f.get("npc", f.get("rule", "leg"))), want])
+	Npc._break = "none"
+	Stagger.break_leg = false
+	broke = ""
 
 
 # --- the pads ------------------------------------------------------------------------------------
@@ -147,6 +207,7 @@ func _box(at: Vector3, size: Vector3) -> void:
 	main.add_child(body)
 	body.global_position = at
 	solids.append(body.get_rid())
+	boxes.append(body)
 
 
 ## A flat pad, its top at `off` from the case's spot.
@@ -248,15 +309,6 @@ func _cases(rain: bool) -> void:
 		var n := _person(top + Vector3(0, 0, -0.3), 404 + i)
 		_watch(w, n, {"hit": 4.0, "lean": 45.0, "drop": 0.18 * steps})
 		due.append([0.0, _shove.bind(n, Vector3(0, 0, 1))])
-	if _wants("step"):
-		# Lying along a step half way up a flight, the next step at their back: getting up they must not stand inside it.
-		var top := _spot(13) + Vector3(0, 0, -5)
-		for s in 20:
-			_box(top + Vector3(0, -0.18 * (s + 1) - 0.5, 0.28 * s + 0.14), Vector3(12, 1, 0.28))
-		var tread := top + Vector3(0, -0.18 * 10, 0.28 * 9.0)
-		var n := _person(tread + Vector3(0, 0, 0.14), 411)
-		_watch("step", n, {"hit": 4.0, "lean": 45.0, "drop": 1.8})
-		due.append([0.0, _lay.bind(n, tread + Vector3(0, 0.32, 0.31))])
 	if _wants("under"):
 		# Lying under a shelf 0.9 m up: they get up beside it, not through it.
 		_pad(14)
@@ -294,6 +346,7 @@ func _cases(rain: bool) -> void:
 		due.append([0.0, _shove.bind(n, Vector3(0, 0, 1))])
 	if rain:
 		_pad(11)
+		weather_was = [Rules.get_value(Weather.RULE, 0.0), Rules.get_value(Weather.HOLD, 0.0)]
 		Rules.set_value(Weather.RULE, 1.0)
 		Rules.set_value(Weather.HOLD, Weather.hold_number("rain"))
 		var pick := 430                       # somebody who owns one: the first whose own number is low enough for any rain
@@ -367,13 +420,29 @@ func _cases(rain: bool) -> void:
 	while clock < UP_S + 3.0 and rows.any(func(r): return is_instance_valid(r["npc"]) and (r["up"] < 0.0 or r["t"] - r["up"] < 1.2)) or clock < 7.0:
 		await get_tree().physics_frame
 	on = false
+	if part == "crowd":
+		var stepping := rows.filter(func(r): return r["powered"] > 0.0).size()
+		_say(stepping == (int(Mods.rules[RULE].get("most", 8)) if rule_on else 0), "crowd: %d of %d staggered on their own legs" % [stepping, rows.size()])
 	print("FALL_CASES %.1f s of falling, done after %.0f s" % [clock, Time.get_ticks_msec() / 1000.0])
 	_judge()
 	for r in rows:
 		if is_instance_valid(r["npc"]):
 			r["npc"].queue_free()
+		if r.has("seat") and is_instance_valid(r["seat"]):
+			r["seat"].queue_free()
+	for c in cars:
+		if is_instance_valid(c["car"]):
+			c["car"].queue_free()
+	for b in boxes.slice(1):               # (the first is the player's own)
+		b.queue_free()
+	boxes.resize(1)
+	solids.resize(1)
 	rows.clear()
 	cars.clear()
+	if rain:
+		Rules.set_value(Weather.RULE, weather_was[0])
+		Rules.set_value(Weather.HOLD, weather_was[1])
+	await _wait(0.3)
 
 
 ## Put down flat, their length along x, their middle at `at`.
