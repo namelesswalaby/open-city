@@ -222,6 +222,7 @@ var fault_keptback := OS.get_cmdline_user_args().has("--keptback-break")   # mad
 var fault_idle_tally := OS.get_cmdline_user_args().has("--keptback-break=idle")   # made fault (item 420): the idle bake's squares tallied with the loader's, as before (tools/kept_back.gd --keptback-stale must FAIL)
 var bake := true                # the kept city (core/baked.gd; on by default since step 2): a square's street kept in a file under user://baked/ and read from it the next time, if its stamp is still the one this machine works out (F7); --bake=off reads and writes nothing
 var bake_ahead: Node = null      # the bake on the title screen and when idle (core/bake_ahead.gd; null with --bake=off)
+var square_file_log = null       # an Array while a tool measures (tools/ahead.gd --ahead-file): each square's file, [square, reading ms, stamp ms] (item 537)
 var written: Dictionary = {}     # square -> the stamp of the file _write_square wrote for it this run (core/bake_ahead.gd takes its own out)
 var bake_stats := {"read": 0, "kept": 0, "stale": 0, "refused": {}, "read_ms": 0.0, "read_most": 0.0, "read_most_at": ""}
 var heights_on_main := false     # --heights=main (with any tool): a square's heights worked out on the main thread in two pieces, as before item 23, to compare
@@ -2145,8 +2146,8 @@ func _build_step(k: Vector2i) -> bool:
 			var t_end := Time.get_ticks_usec()
 			if t_end - t_file > int(float(stats.get("heights_piece_most_us", 0.0))):   # (item 537, run 2: the piece's slowest, by part)
 				stats["heights_piece_most_us"] = t_end - t_file
-				stats["heights_piece_most"] = "%s %s: square file (disk) %.1f ms, snap and job begun %.1f ms, models listed and asked for %.1f ms" % [
-					str(k), str(cell.get("block_id", "?")), (t_start - t_file) / 1000.0, (t_models - t_start) / 1000.0, (t_end - t_models) / 1000.0]
+				stats["heights_piece_most"] = "%s %s: the kept file read %.1f ms, its stamp worked out %.1f ms, snap and job begun %.1f ms, models listed and asked for %.1f ms" % [
+					str(k), str(cell.get("block_id", "?")), float((b.get("file_parts", [0.0, 0.0]) as Array)[0]), float((b.get("file_parts", [0.0, 0.0]) as Array)[1]), (t_models - t_start) / 1000.0, (t_end - t_models) / 1000.0]
 		"heights 2":
 			_heights_finish(k)
 			if not heights_on_main:  # the ground's points made from them on another thread (F5), taken at "ground"
@@ -2454,11 +2455,17 @@ func _square_file(k: Vector2i, b: Dictionary) -> void:
 		return
 	var path := Baked.path_of(self, k)
 	var data = Baked.load_file(path)
+	var t_stamp := Time.get_ticks_usec()
+	b["file_parts"] = [(t_stamp - a) / 1000.0, 0.0]      # (item 537: the file read, then its stamp worked out, in ms)
 	if data == null:
 		if FileAccess.file_exists(path) or DirAccess.dir_exists_absolute(path):
 			b["live_why"] = "file refused"
 		return
-	if str(data.stamp) != Baked.expected(self, k):
+	var want := Baked.expected(self, k)
+	b["file_parts"][1] = (Time.get_ticks_usec() - t_stamp) / 1000.0
+	if square_file_log != null:
+		square_file_log.append([k, b["file_parts"][0], b["file_parts"][1]])
+	if str(data.stamp) != want:
 		bake_stats["stale"] += 1             # (built live, and kept again under the new stamp)
 		b["live_why"] = "stale"
 		return

@@ -17,6 +17,9 @@ extends Node
 ##             --ahead-fault=supply  the city's feed held at STREAM.feed, as before item 42 (a made
 ##                            fault: A9 must FAIL, and at 30 frames a second A2's old misses come back)
 ##             --ahead-a8     only A8: the budget forced to 0.5 ms a frame, then given back
+##             --ahead-file   also times every square's kept file as the runs read it: the disk, the
+##                            checksum, the unpacking and the stamp apart (item 537). Run it with
+##                            --bake-dir=<name>, twice: the first run fills that cache, the second reads it
 ##             --ahead-a5     only A5: high in the air wakes nothing, low down wakes
 ##
 ## An extra anchor of the city is moved in a straight line at 31, 50, 60, 95 and 130 m/s,
@@ -58,6 +61,7 @@ const LINES := [
 	["city", Vector3(-3300.0, 0.0, -550.0), Vector3(1.0, 0.0, 0.0)],
 	["country", Vector3(4500.0, 0.0, 6050.0), Vector3(1.0, 0.0, 0.0)],
 ]
+const Baked := preload("res://core/baked.gd")
 const LEAST_REACH := 350.0          # the design's floor on the reach (for the radii printed with FEED)
 
 var main: Node
@@ -79,6 +83,7 @@ var fault_air := 0.0                # --ahead-fault=wake|nowake: the city's air 
 var mode := ""                      # "a8", "a5" or "" (the measure and A2 to A4, A7)
 var altitude := 0.0                 # the mover's height above the ground in a run (A5)
 var stream_set := {}                # --stream-<key>=N: the city's STREAM numbers changed for this run
+var file_log = null                 # --ahead-file: Baked.parts_log, every file read
 var held := Vector3.ZERO            # where the player is held, away from both lines
 
 
@@ -115,9 +120,15 @@ func run(m: Node) -> void:
 			mode = "a8"
 		elif a == "--ahead-a5":
 			mode = "a5"
+		elif a == "--ahead-file":
+			Baked.parts_log = []
+			file_log = []
 	while not main.in_game or main.local_player() == null:
 		await get_tree().physics_frame
 	city = main.city
+	if file_log != null:
+		file_log = Baked.parts_log       # (what was read before the runs is counted too: the first squares)
+		city.square_file_log = []
 	if "ahead_old" in city:
 		city.set("ahead_old", old)
 	if fault_far:
@@ -193,8 +204,32 @@ func run(m: Node) -> void:
 		for v: float in SPEEDS:
 			radii += " %d m/s %.0f m," % [int(v), clampf(feed * 10000.0 / (2.0 * v), LEAST_REACH, city.shell_within)]
 		print("AHEAD FEED at %d frames a second: %.1f squares a second (two thirds of the most, %.1f); reach =%s" % [fps, feed, best_rate[fps], radii])
+	if file_log != null:
+		_say_files()
 	print("AHEAD: %s" % ("PASS (%d verdicts)" % said if failed.is_empty() else "FAIL (%d of %d): %s" % [failed.size(), said, "; ".join(failed)]))
 	get_tree().quit()
+
+
+## --ahead-file: what the squares' kept files cost, part by part (item 537).
+func _say_files() -> void:
+	_spread("file, disk", file_log.map(func(e): return e[1]))
+	_spread("file, checksum", file_log.map(func(e): return e[2]))
+	_spread("file, unpacking", file_log.map(func(e): return e[3]))
+	_spread("square, file read", city.square_file_log.map(func(e): return e[1]))
+	_spread("square, stamp", city.square_file_log.map(func(e): return e[2]))
+	var worst: Array = city.square_file_log.duplicate()
+	worst.sort_custom(func(x, y): return x[1] + x[2] > y[1] + y[2])
+	for e: Array in worst.slice(0, 5):
+		print("AHEAD FILES slowest: %s read %.2f ms, stamp %.2f ms" % [e[0], e[1], e[2]])
+
+
+func _spread(what: String, ms: Array) -> void:
+	if ms.is_empty():
+		print("AHEAD FILES %s: unknown (none timed)" % what)
+		return
+	ms.sort()
+	print("AHEAD FILES %s: %d timed, median %.2f ms, 95 in 100 under %.2f ms, most %.2f ms, %.1f ms in all" % [
+		what, ms.size(), ms[ms.size() / 2], ms[mini(int(ms.size() * 0.95), ms.size() - 1)], ms[-1], ms.reduce(func(x, y): return x + y, 0.0)])
 
 
 func _verdict(name: String, ok: bool, what: String) -> void:

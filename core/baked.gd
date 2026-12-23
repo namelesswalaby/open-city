@@ -1004,6 +1004,7 @@ const FILE_HEAD := "OCKEPT"
 static var _saves := 0                # (a part file's name: this process, this thread, this save)
 static var refused: Dictionary = {}   # why -> files refused and deleted this run (the BAKE STREETS line says)
 static var reads := 0                 # files read whole off the disk this run (load_file; item 442: tools/bake.gd's T3 counts the idle bake's)
+static var parts_log = null            # an Array while a tool measures (tools/ahead.gd --ahead-file): each file read, [file, disk ms, checksum ms, unpacking ms] (item 537)
 static var fault_ways_mat := false     # --bakefiles-fault=waysmat: the ways' material handed over as it stands, null before any square is built live (tools/bake_files.gd must FAIL; item 441)
 static var fault_shared_part := false # --bakefiles-fault=part: every copy saves through the one part name, as before Iteration 230 (the two writers' verdict must FAIL)
 
@@ -1093,9 +1094,12 @@ static func load_file(path: String):
 			if refused["a folder in its place"] <= 3 and not _quiet():
 				print("FILES dropped: %s: a folder where the kept file goes; built live, and not kept" % path.get_file())
 		return null
+	var t_disk := Time.get_ticks_usec()
 	var bytes := FileAccess.get_file_as_bytes(path)
 	reads += 1
+	var t_sum := Time.get_ticks_usec()
 	var why := file_fault(bytes)
+	var t_unpack := Time.get_ticks_usec()
 	if why != "":
 		_refuse(path, why)
 		return null
@@ -1108,6 +1112,8 @@ static func load_file(path: String):
 	f.close()
 	var got = ResourceLoader.load(tmp, "", ResourceLoader.CACHE_MODE_IGNORE)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(tmp))
+	if parts_log != null:
+		parts_log.append([path.get_file(), (t_sum - t_disk) / 1000.0, (t_unpack - t_sum) / 1000.0, (Time.get_ticks_usec() - t_unpack) / 1000.0])
 	if got == null or got.get_script() == null or got.get_script().resource_path != "res://core/baked.gd" or int(got.form) != FORM:
 		_refuse(path, "not a kept square of this form inside")
 		return null
