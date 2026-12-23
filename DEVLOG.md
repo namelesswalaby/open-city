@@ -82634,6 +82634,31 @@ The game version is not advanced on this branch; the build number is taken when 
 - The PC: pictures of the seam and the west end; piece 3 west of x -4900 is opened the same way.
 
 
+## Iteration 933 (2026-12-23 13:48): Oxgate's open water, piece 3: the water runs on west from x -4900 to x -6700
+
+*Written by Claudia, on the Mac.*
+
+The game version is not advanced on this branch; the build number is taken when it lands on main.
+
+**What a player sees.** The south water, which closed in a slope at x -4900, now runs on west as one water to x -6700 along the plan's shore ((-4900, 10095), (-5600, 10040), (-6150, 10110), (-6700, 10060)) and off the map's south edge at z 10450; it closes at x -6700 with the same slope. A boat from the launch runs the whole way. Ground and water only: no dock, ramp, bridge or prop.
+
+**What changed.**
+- `tools/make_oxgate_water.py`: pieces 1 and 2's numbers are untouched (shore wander is nil at -4900, so piece 2's shore is as it was). Piece 3's shore (own wander) joins piece 2's at -4900 and the line closes down x -6700. The land here is 26 m at the west end and 18 m at x -4900, so the 66 m face would stand at 34 degrees (1.5 x (land + 4) / 66 = 0.68). (E: the cheapest fix near the other pieces) a bench: corners west of x -4950, inside the line or outside it, are set down to 17 m up to 100 m out, then rise 0.05 a metre to the land's own height (95 corners, none within 1100 m of Oxgate's squares or 480 m of any road). No face change, so the pieces before keep their numbers. New faults: `seam2reef` (corners left up at x -4900), `nobench`; `ridge` now works on piece 3's shore.
+- `tools/oxgate_water.gd`: W1 holds the join at x -4900 and the west end at x -6700; W5 runs west to within 55 m of x -6700; W6 has five piece-3 places; W7 walks up piece 3's steepest bank as well; W9 counts piece 3 separately; `--oxwater-seam2`.
+
+**Verified.**
+- `OXGATE_WATER: PASS`; each fault fails: reef, wall, wet, nocut, noflat, noroll, seamreef, seam2reef, ridge, nobench, dry, ruled, mirror, step, steep.
+- Steepest bank 26.7 degrees (piece 1's draw); piece 3's 26.6 at (-4957, 10095), piece 2's 26.4; the game says the same, 0 of 928 places over 27.5. Without the bench the west end stood at 34 degrees.
+- Seam at x -4900 +- 120, z 10271 to 10450: -4.00 m everywhere. West end x -6700: land 15.9 to 17 m at its edge, -4.00 m at the foot of its face.
+- Game check, host: all verdicts ok but W4m (1 wet painted as land, 6 dry painted as water: the same counts as piece 2). Boat: west to x -6645 (55 m of the end) and back, 0 grounded steps, least under the keel 2.30 m near the west end (1.12 m at the ramp); east run unchanged and ok. Swimmers 15 of 15 out; W7 up piece 3's bank ok; W8 car ok.
+- The seam fault in the game (`--oxwater-break=reef --oxwater-seam2`): W1 FAIL (105 places over the bed, 0.50 m).
+- Load check: `LOAD fixed=311 roaming=77`, no errors, exit 0.
+
+**Not verified.** The look (owed by the PC); the lowered land beside the shore is 9 m lower than it was (far country draws the corners, so from afar the shore's bench is as the corners). A guest. The west run of W5 with the seam fault. The full game check ran as one run before the W5 route's last place was moved from x -6640 to -6690 (it stopped at -6610, short of 55 m); W5 was rerun alone (`--oxwater-only=west`), the rest not rerun.
+
+**Backlog**, after this:
+- The PC: pictures of the seam and the west end; piece 4 west of x -6700 opens it the same way.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
