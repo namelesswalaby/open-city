@@ -1205,6 +1205,19 @@ def near_corner(p, most=1.0):
     c = (round(p[0] / CELL + 0.5), round(p[1] / CELL + 0.5))
     return math.hypot(p[0] - cpos(c)[0], p[1] - cpos(c)[1]) <= most
 
+# The blocks a way runs through by design, as the map's own list has them ("carry_ways" in
+# tools/map_sections.json: the ferry landings on the water, under the ring's bridge at Coldacre;
+# the square of Oxgate's Main that Market Road comes in over, whose builder measures the road
+# against every building on it, Windows 720; and the rest that list names). tools/check_section.py's
+# B1 leaves them out by that list; a block may also say so itself, "ways_through": true. Before,
+# only the block's own word was read here, so the two crossings above were red though the map
+# lists them. --break=carry reads the block's word alone again.
+CARRY_WAYS = set()
+if "CARRY" not in _breaks:
+    _sections = os.path.join(HERE, "map_sections.json")
+    if os.path.exists(_sections):
+        CARRY_WAYS = set(json.load(open(_sections, encoding="utf-8")).get("carry_ways", []))
+carried_here = sorted({b for b in listed.values() if b in CARRY_WAYS})
 inside, along, met_off, crossed_off = [], [], [], []
 for wn, pn, a, b in segs:
     w = ways[wn]
@@ -1214,7 +1227,7 @@ for wn, pn, a, b in segs:
     for k in range(parts + 1):
         x, z = a[0] + (b[0] - a[0]) * k / parts, a[1] + (b[1] - a[1]) * k / parts
         sq = (int(round(x / CELL)), int(round(z / CELL)))
-        if sq in listed and not says[listed[sq]][1]:
+        if sq in listed and not says[listed[sq]][1] and listed[sq] not in CARRY_WAYS:
             fx, fz = x - sq[0] * CELL, z - sq[1] * CELL
             if CELL / 2 - max(abs(fx), abs(fz)) > 8.0:
                 inside.append("%s in square %s at (%.0f, %.0f)" % (w["name"], list(sq), x, z))
@@ -1256,7 +1269,7 @@ for w in ways:
             if d < 9.0 and not near_corner(p):
                 met_off.append("%s's last place, %.1f m from a street" % (w["name"], d))
                 break
-check("no way's middle line goes inside a listed square (more than 8 m in from every side)", not inside, few(inside) if inside else "%d squares listed" % len(listed))
+check("no way's middle line goes inside a listed square (more than 8 m in from every side)", not inside, few(inside) if inside else "%d squares listed, those of %d blocks left out as carrying a way by design (carry_ways, tools/map_sections.json)" % (len(listed), len(carried_here)))
 check("no stretch of a way lies along a side of a listed square or a step of a main road", not along, few(along) if along else "%d sides of street" % len(streets))
 check("a way meets a street only at a corner: a place within 9 m of a street is within 1 m of a corner, and no stretch crosses a street anywhere else",
       not met_off and not crossed_off, few(met_off + crossed_off))
