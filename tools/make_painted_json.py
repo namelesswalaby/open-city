@@ -18,7 +18,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "mods", "base", "painted.json")
 ROOM = 255                                                  # (art/painted_windows.py's number for a shop's own walls and goods, behind its glass)
 SHARE, LAMP, POWER = 0.6, "#ffd08a", 1.4                    # how many windows are lit on a full night, by what, how bright
-DARK = ("vacant", "kit_shed_", "kit_garage_", "kit_alley_garage_", "kit_compost", "kit_iron_", "kit_raised_bed", "_boards_painted", "campus_bollard", "kit_bay_row", "derelict", "kit_house_frame", "kit_country_church", "oxgate_motors", "alley_garage", "kit_backyard_", "kit_mailbox_", "kit_yard_sale", "kit_dumpster_pen", "oxgate_picnic_table", "oxgate_campus_bollard", "kit_bike_rack", "kit_park_shelter_", "oxgate_playground_", "oxgate_ballfield_")    # no windows is no fault: nobody is in a shop to let, a shed, a garage, an empty house or the church at night; bays are paint on the ground
+ALWAYS = ("oxgate_glass_furnace_hall",)                     # every window of it, every night: the glass works' tanks never go out
+share = lambda name: 1.0 if name.startswith(ALWAYS) else SHARE
+DARK = ("vacant", "kit_shed_", "kit_garage_", "kit_alley_garage_", "kit_compost", "kit_iron_", "kit_raised_bed", "_boards_painted", "campus_bollard", "kit_bay_row", "derelict", "kit_house_frame", "kit_country_church", "oxgate_motors", "alley_garage", "kit_backyard_", "kit_mailbox_", "kit_yard_sale", "kit_dumpster_pen", "oxgate_picnic_table", "oxgate_campus_bollard", "kit_bike_rack", "kit_park_shelter_", "oxgate_playground_", "oxgate_ballfield_", "oxgate_glass_warehouse")    # no windows is no fault: nobody is in a shop to let, a shed, a garage, an empty house or the church at night; bays are paint on the ground
 FOLDER = [a for a in sys.argv[1:] if not a.startswith("--")]         # (--add: what it always does, still taken)
 
 
@@ -110,7 +112,7 @@ for f in sorted(glob.glob(os.path.join(ROOT, "art", "data", "*_lit.json"))):
     for name, got in json.load(open(f, encoding="utf-8"))["models"].items():
         if got["lit"]["windows"] and "vacant" not in name:
             lit = got["lit"]
-            data["models"].setdefault(name, {})["lit"] = {"image": lit["image"], "step": step(name), "share": SHARE, "lamp": LAMP, "power": POWER,
+            data["models"].setdefault(name, {})["lit"] = {"image": lit["image"], "step": step(name), "share": share(name), "lamp": LAMP, "power": POWER,
                                                           "windows": lit["windows"]}
             if lit.get("rooms"):                             # (the goods behind the glass: core/blocks/night_glass.gd lights them under the sign)
                 data["models"][name]["lit"]["rooms"] = [[list(q[:4]) for q in room] for room in lit["rooms"]]
@@ -128,7 +130,7 @@ for f in sorted(glob.glob(os.path.join(FOLDER[0] if FOLDER else os.path.join(ROO
             continue
         panes = [q for q in got["windows"] if len(q) < 5 or q[4] != ROOM]
         rooms = data["models"].get(name, {}).get("lit", {}).get("rooms") or [[q[:4] for q in got["windows"] if len(q) > 4 and q[4] == ROOM]]
-        data["models"].setdefault(name, {})["lit"] = {"image": got["image"], "step": step(name), "share": SHARE, "lamp": LAMP, "power": POWER, "windows": panes}
+        data["models"].setdefault(name, {})["lit"] = {"image": got["image"], "step": step(name), "share": share(name), "lamp": LAMP, "power": POWER, "windows": panes}
         if rooms[0]:                                         # (its painter's own list of the goods, or else its whole room)
             data["models"][name]["lit"]["rooms"] = rooms
 for name, m in data["models"].items():

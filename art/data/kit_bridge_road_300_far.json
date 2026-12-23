@@ -1,0 +1,44 @@
+{
+  "model": "kit_bridge_road_300_far",
+  "file": "mods/base/models/kit_bridge_road_300_far.glb",
+  "bytes": 20256,
+  "blender": "5.3.0",
+  "built": "2026-12-23",
+  "build_seconds": 0.01,
+  "triangles": 312,
+  "size_m": [
+    300.0,
+    8.6,
+    33.94
+  ],
+  "roles": [
+    "concrete",
+    "concrete_dark",
+    "concrete_wet",
+    "lamp_metal",
+    "rail_dark",
+    "steel_dark",
+    "steel_slate"
+  ],
+  "notes": "Far LOD of kit_bridge_road_300: same origin, 210 m deck truss, four piers and approach bents, no solid, no lamps.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_bridge_road_300_far",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 312,
+      "roles": [
+        "concrete",
+        "steel_slate",
+        "steel_dark",
+        "concrete_dark"
+      ]
+    }
+  ]
+}

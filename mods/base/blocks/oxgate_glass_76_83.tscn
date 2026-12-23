@@ -1,0 +1,128 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
+[ext_resource type="PackedScene" path="res://mods/base/models/pharma_fence.glb" id="pharma_fence"]
+
+[node name="oxgate_glass_76_83" type="Node3D"]
+script = ExtResource("block")
+title = "The glass works, Oxgate"
+ground_color = Color(0.36, 0.42, 0.27, 1)
+more = {"roads": false, "pavement_ring": false, "paint_reach": 50, "scatter": [{"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [12, 12.4], "kind": "tree", "count": 1, "area": [-34.1, -25.1, -33.9, -24.9], "gap": 0.5, "seed": 3580, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [8, 8.4], "kind": "tree", "count": 1, "area": [-11.1, -32.1, -10.9, -31.9], "gap": 0.5, "seed": 3581, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [10, 10.4], "kind": "tree", "count": 1, "area": [3.9, -8.1, 4.1, -7.9], "gap": 0.5, "seed": 3582, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [11, 11.4], "kind": "tree", "count": 1, "area": [28.9, -21.1, 29.1, -20.9], "gap": 0.5, "seed": 3583, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb", "models/tree_poplar.glb"], "leaves": ["#5a8a4c", "#66944f", "#4f7e45"], "height": [2.2, 5.5], "kind": "tree", "count": 5, "area": [2, 30, 40, 62], "gap": 2.6, "seed": 4020, "clear": [], "anywhere": true}], "paths": {"pavement": [[-49, 0, -41], [49, 0, -41]]}}
+metadata/_about = "A square of Oxgate's works (docs/towns/oxgate.md). Written by tools/make_oxgate_works_west.py: do not edit by hand."
+metadata/holds = 0
+metadata/drives = [[[-50, -48], [-50, 45]], [[-50, -45], [-50, 1.5], [-15, 1.5]]]
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="PavementN" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0, -41.0)
+script = ExtResource("paint")
+size = Vector2(100, 4)
+color = Color(0.553, 0.553, 0.533, 1)
+
+[node name="GateStub" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48.15, 0, -11.5)
+script = ExtResource("paint")
+size = Vector2(3.7, 63)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="CrewLot" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.15, 0, 5.0)
+script = ExtResource("paint")
+size = Vector2(34.3, 19)
+color = Color(0.52, 0.5, 0.44, 1)
+
+[node name="WorksLane" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48.45, 0, 35.0)
+script = ExtResource("paint")
+size = Vector2(3.1, 30)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Prop1" parent="Buildings" instance=ExtResource("pharma_fence")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40.04, 0, 18.0)
+metadata/pad = false
+
+[node name="Prop2" parent="Buildings" instance=ExtResource("pharma_fence")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.72, 0, 18.0)
+metadata/pad = false
+
+[node name="Prop3" parent="Buildings" instance=ExtResource("pharma_fence")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.39, 0, 18.0)
+metadata/pad = false
+
+[node name="Prop4" parent="Buildings" instance=ExtResource("pharma_fence")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.07, 0, 18.0)
+metadata/pad = false
+
+[node name="Prop5" parent="Buildings" instance=ExtResource("pharma_fence")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.25, 0, 18.0)
+metadata/pad = false
+
+[node name="Prop6" parent="Buildings" instance=ExtResource("pharma_fence")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.57, 0, 18.0)
+metadata/pad = false
+
+[node name="Prop7" parent="Buildings" instance=ExtResource("pharma_fence")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.89, 0, 18.0)
+metadata/pad = false
+
+[node name="Prop8" parent="Buildings" instance=ExtResource("pharma_fence")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.22, 0, 18.0)
+metadata/pad = false
+
+[node name="Prop9" parent="Buildings" instance=ExtResource("pharma_fence")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42.54, 0, 18.0)
+metadata/pad = false
+
+[node name="Lamps" type="Node3D" parent="."]
+
+[node name="Lamp1" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.5, 0, 16.6)
+script = ExtResource("lamp")
+
+[node name="Lamp2" type="Node3D" parent="Lamps"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -43.67, 0, -42.6)
+script = ExtResource("lamp")
+
+[node name="Lamp3" type="Node3D" parent="Lamps"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 1.17, 0, -42.6)
+script = ExtResource("lamp")
+
+[node name="Lamp4" type="Node3D" parent="Lamps"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 49.5, 0, -42.6)
+script = ExtResource("lamp")
+
+[node name="Vehicles" type="Node3D" parent="."]
+
+[node name="Car1" type="Node3D" parent="Vehicles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -41.3, 0.3, 10.2)
+script = ExtResource("spawn")
+thing = "base:sedan"
+use_color = true
+color = Color(0.55, 0.57, 0.6, 1)
+
+[node name="Car2" type="Node3D" parent="Vehicles"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -37.6, 0.3, 9.7)
+script = ExtResource("spawn")
+thing = "base:pickup"
+use_color = true
+color = Color(0.15, 0.2, 0.38, 1)
+
+[node name="Car3" type="Node3D" parent="Vehicles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.1, 0.3, 10.4)
+script = ExtResource("spawn")
+thing = "base:sedan"
+use_color = true
+color = Color(0.62, 0.5, 0.3, 1)
+
+[node name="Car4" type="Node3D" parent="Vehicles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.2, 0.3, 10.0)
+script = ExtResource("spawn")
+thing = "base:pickup"
+use_color = true
+color = Color(0.75, 0.08, 0.1, 1)

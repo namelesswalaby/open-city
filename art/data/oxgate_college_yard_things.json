@@ -1,0 +1,59 @@
+{
+  "model": "oxgate_college_yard_things",
+  "file": "mods/base/models/oxgate_college_yard_things.glb",
+  "bytes": 29536,
+  "blender": "5.3.0",
+  "built": "2026-12-22",
+  "build_seconds": 0.07,
+  "triangles": 456,
+  "size_m": [
+    87.95,
+    59.0,
+    3.85
+  ],
+  "roles": [
+    "cream",
+    "dark",
+    "grey",
+    "pine",
+    "red",
+    "rust"
+  ],
+  "notes": "The workshops' yard of the second college: four box trailers (13, 9, 13 and 11 m) for the driving class, three 6 m steel boxes, two stacks of timber.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "oxgate_college_yard_things",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 252,
+      "roles": [
+        "red",
+        "dark",
+        "grey",
+        "cream",
+        "rust",
+        "pine"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 204,
+      "roles": [
+        "dark"
+      ]
+    }
+  ]
+}

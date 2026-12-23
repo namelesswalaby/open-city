@@ -71,7 +71,7 @@ metadata/height = 4.2
 metadata/walk_in = true
 
 [node name="HomeF" parent="Buildings" instance=ExtResource("kit_mobile_home_painted_c")]
-transform = Transform3D(-0.20791, 0, 0.97815, 0, 1, 0, -0.97815, 0, -0.20791, -35.0, 0, 34.0)
+transform = Transform3D(-0.20791, 0, 0.97815, 0, 1, 0, -0.97815, 0, -0.20791, -35.0, 0, 31.0)
 metadata/pad = "homef"
 metadata/height = 4.2
 metadata/walk_in = true

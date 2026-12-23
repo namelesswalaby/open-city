@@ -1,0 +1,65 @@
+{
+  "model": "kit_bridge_highway_150",
+  "file": "mods/base/models/kit_bridge_highway_150.glb",
+  "bytes": 161704,
+  "blender": "5.3.0",
+  "built": "2026-12-23",
+  "build_seconds": 0.09,
+  "triangles": 2828,
+  "size_m": [
+    150.0,
+    29.1,
+    30.11
+  ],
+  "roles": [
+    "concrete",
+    "concrete_dark",
+    "concrete_wet",
+    "lamp",
+    "lamp_metal",
+    "rail_dark",
+    "sign_panel",
+    "steel_dark",
+    "steel_slate"
+  ],
+  "notes": "150 m five-lane highway continuous steel plate-girder bridge (42, 66 and 42 m) over Oxgate's smaller river arm, built to highway_strip (ROAD_HALF = 14.05 m), less the road's own deck and 0.60 m slab. Five 2.00 m girders haunched to 3.45 m over two twin-column hammerhead piers at +/-33 m (feet -23.6 m, double-ended cutwaters), +/-75 m abutments, 0.84/1.14 m parapets on 0.50 m edge beams, seven staggered 40 m road lamps (face at 6.36 m), two midspan river lamps, and two blank 0.6 x 0.4 m date plaques.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_bridge_highway_150",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 2416,
+      "roles": [
+        "concrete_dark",
+        "concrete",
+        "rail_dark",
+        "sign_panel",
+        "steel_slate",
+        "steel_dark",
+        "lamp_metal",
+        "lamp",
+        "concrete_wet"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 412,
+      "roles": [
+        "concrete"
+      ]
+    }
+  ]
+}
