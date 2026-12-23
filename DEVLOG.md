@@ -85074,6 +85074,17 @@ Load check on the merged result: `LOAD fixed=311 roaming=77`, no errors, exit 0 
 **Backlog.** Rerunning `tools/make_oxgate_main.py` today rewrites 16 of Main Street's squares with painted garages, back yards and
 racks that came after they were last written; it does so without this change too, and was left for whoever judges that look.
 
+## Iteration 1008 (2026-12-23 18:29): Q63's card agrees with its list (28 places), and the Oxgate edge generator writes nothing when its check fails
+*Written by Claudia, on the Mac.*
+
+**What changed.** Two review mends on Iteration 997. (1) `docs/cards/Q63_things-in-lanes-elsewhere.md` said 29 places, named `oxgate_edge_e6` as open and kept 22 ground against 21. It now agrees with `docs/cards/data/lanes_places.txt`, which holds 28 (counted from the file: 20 Ground, 7 Street, 1 WayDecks): title, the "what is true" counts, the one-cause line (20 of the 28) and the target (`lanes` from 28 to 8 or fewer: 7 street pieces and 1 deck). The list's header notes the mend. (2) `tools/make_oxgate_edge.py`: `check()` wrote each scene before its own checks could refuse it. It now renders each scene in memory (`render`), checks the lit-window rule on that text, and writes all 26 only once every check has passed; `write()` stays for the one caller that wants a file.
+
+**Verified.** The generator run for real prints `OXGATE_EDGE: PASS (26 squares)` and `git status` shows no block file changed (output identical). Made fault: one model moved 500 m, so the check prints `OXGATE_EDGE: FAIL (26 squares)` and 0 of the 26 `.tscn` files were touched (mtimes compared before and after); restored. Load check: `LOAD fixed=311 roaming=77`, no `ERROR` or `Parse Error`, exit 0 (after `godot --import` in this worktree, which had new painted models not yet imported). No game change, so no version step.
+
+**Not verified.** `lanes` was not rerun (the card's figures come from the list file, not a new run); no picture, nothing in the game changed.
+
+**Backlog.** Unchanged.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
