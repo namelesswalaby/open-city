@@ -1754,6 +1754,8 @@ func _part_gone(part_name: String) -> void:
 ## Host only: a hard knock from the side, on the ground, rolls it over its far wheels ("crash_roll").
 func _trip(dv: Vector3) -> void:
 	var across: float = (global_basis.inverse() * dv).x
+	if OS.get_cmdline_user_args().has("--roll-break=own"):      # made fault (tools/roll.gd): its own stop counts as a knock across it
+		across = dv.length()
 	last_knock = absf(across)
 	if crash_roll.is_empty() or absf(across) <= float(crash_roll.get("from", 6.5)) or global_basis.y.y < 0.7:
 		return

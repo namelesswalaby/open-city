@@ -35,6 +35,7 @@ const LANE_STEER := 0.12    # of the wheel at the top of the swing (a pad's stic
 const TAP := 0.35           # the keyboard's lane change: full lock this long one way, then the other
 const SWIPE_IN := 3.0       # m/s across, the pickup into the van's side
 const HARD := 22.0          # m/s, a pickup at 80 km/h into a parked van's side: it goes over (walaby, 16:50: "a hard hit still sending it over")
+const LEANT := 0.7          # "up" of a car that rode up on the other and came down again. The Borg's was 0.79 to 0.83 in eleven runs (the same hit, a little faster or slower each time), and the line stood at 0.8
 const TBONE := 9.0          # m/s, a pickup square into a parked van's side (about 32 km/h)
 
 var main: Node
@@ -82,13 +83,15 @@ func run(m: Node) -> void:
 ## Item 682 (walaby: "why does me hitting a kestrel in a borg 220 make the borg go up on two
 ## wheels"): a heavy car into a light one's side at HARD m/s is not itself tripped; the light
 ## one is. (A wall still trips: "hard" above.)
+## Made fault --roll-break=own (core/vehicle.gd _trip): a car's whole change of speed counts as a knock
+## across it, so the Borg is tripped by its own hit; this part must FAIL.
 func _mass() -> void:
 	if not (Mods.defs.has("base:borg_220") and Mods.defs.has("base:sedan")):
 		return
 	var r: Dictionary = await _tbone(_slot(), HARD, "base:sedan", 4.0, "base:borg_220")
 	print("ROLL mass borg into sedan: %s" % r)
 	_verdict(r.get("touched", false), "the Borg hit the sedan")
-	_verdict(r.get("s_tripped", 1.0) == 0.0 and r.get("s_up", 0.0) > 0.8, "a Borg (2150 kg) into a sedan's side (1100 kg) at %.0f m/s is not tripped itself (trip %.1f m/s, up %.2f)" % [HARD, r.get("s_tripped", -1.0), r.get("s_up", -1.0)])
+	_verdict(r.get("s_tripped", 1.0) == 0.0 and r.get("s_up", 0.0) > LEANT, "a Borg (2150 kg) into a sedan's side (1100 kg) at %.0f m/s is not tripped itself (trip %.1f m/s, up %.2f)" % [HARD, r.get("s_tripped", -1.0), r.get("s_up", -1.0)])
 	var q: Dictionary = await _tbone(_slot(), HARD, "base:borg_220", 4.0, "base:sedan")
 	print("ROLL mass sedan into borg: %s" % q)
 	_verdict(q.get("touched", false), "the sedan hit the Borg")
