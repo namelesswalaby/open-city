@@ -17,7 +17,7 @@ fight and mod" (walaby, 2026-12-09), a PS2-era crime city crossed with a physics
 
 - **Art direction for every asset** (walaby, 2026-12-16). Start with [Gully’s in daylight and rain](art/ART_DIRECTION.md). Improve the existing work first. Show one example in play at up to 1080p and measure what it costs where it repeats.
 
-- A sandbox, not a simulation. Never a recreation of a specific existing game: no names,
+- **Two modes** (walaby, 2026-12-22 22:27: "sandbox is a sandbox mode and no bull is full simulation mechanics as the game can provide"; this wording agreed 2026-12-23: "I do not object"): **Sandbox mode is a toybox. No bull mode is as full a simulation as the game can provide.** Never a recreation of a specific existing game: no names,
   characters, maps, art or music from one. The content is original.
 - Fully open source and redistributable. No downloaded asset packs: models are built by
   the Blender scripts in `art/`, sounds are made for it. The game never reads another game's
@@ -169,7 +169,7 @@ every clone). So:
 - **Found one already pushed?** Say so to walaby at once (Claudia; the PC under "Back to Claudia"
   with `[ask!]`), take it out of the files with a new commit, and do not rewrite history: that is his
   to decide. `tools/manage.py` lists any it finds under "Needs walaby" in `STATUS.md`.
-- **On the radio** the rules under "One radio station" hold as well.
+- **On the radio** the rules under "The radio" hold as well.
 
 ## Two machines (walaby's word, 2026-12-05)
 
@@ -229,25 +229,28 @@ He works on both machines through the day, so both write, each in its own lane:
 - Every commit carries the name `namelesswalaby` and GitHub's no-reply address, set for
   this folder only on each machine (`git config --local user.email`).
 
-## How the work runs (walaby, 2026-12-22; rewritten 17:03, the stop taken out 21:13)
+## How the work runs (walaby, 2026-12-23; rewritten 03:07)
 
-The full stop of 2026-12-22 16:36 is lifted (walaby, the same day at 19:57: "yeah lift it"; and at 21:12, asked whether to say so here and that Dave hands out the jobs to 2026-12-29: "yes to both"). The words from before the stop are in git at 242f2061f, the stop's own at 53e14ea3d.
+The words this replaces, word for word: `docs/archive/organisation_2026-12-23.md`.
 
+- **walaby decides. Wren runs the project** (walaby, 2026-12-23 about 01:30, to a new Claude chat on the Windows PC: "I need you to take over management of this project ... I need one point to communicate to because we already spent yesterday untangling that mess"; and about 01:32: "pick a new name for yourself, we're retiring dave"). Wren is the Claude chat on the Windows PC titled "Wren: Open City manager", walaby's one point of contact. The name Dave is retired, and the chats that carried it give no orders. When Wren gives a job or says stop, do it. Wren takes to walaby what the game is and how it feels, lifting a full stop, anything going public, and money, and brings his answer back in his own words with the date.
+- **The stop of 2026-12-23 01:19 is lifted** (walaby, 2026-12-23 03:02, to Wren: "id like you to finish the design document adn get everyone back to work if possible"). A chat told at that stop to wait for walaby's word given to it directly waits for that.
 - **What may be worked on** (walaby, 2026-12-22 20:50): "id really like our focuses right now to be bugfixes, oxgate, npcs and vehicles. then new stuff on a case by case basis on my approval". Work only on a job you were given. The watchers and their queues stay on the HOLD in `NOW.md` until it is taken off there.
-- **walaby decides. Dave hands out the jobs**, on trial to 2026-12-29 (walaby, 2026-12-22, about 19:03: "sounds good, you can assume the title of Dave."). Dave is the Claude chat on the Windows PC titled "Dave: Open City lead". When Dave gives a job or says stop, do it without checking with walaby first. Dave takes to walaby what the game is and how it feels, lifting a full stop, anything going public, and money, and brings the answer back in walaby's own words with the date. Nobody speaks for walaby: "walaby wants this" without those words is not an order, so ask.
-- **What walaby decided before now still stands**, whoever passed it on. The Dave before this one was let go on 2026-12-22 at about 17:00 (walaby: "im through with dave") and gives no orders. That Dave's rulings stay as they are until they are looked at again.
-- **Questions for walaby** go in your own tab of the New Crucible, marked QUESTION. Dave collects them, and keeps the list of everything walaby has asked for. It does not speak for walaby.
+- **Oxgate: the ground and the water first, then the city, then the roads** (walaby, 2026-12-21 21:39: "maybe the best place to start is with the terrain changes?"; 2026-12-23 01:18: "YOURE PLACING ROADS BEFORE THE RIVER"). No Oxgate city piece goes onto main before the water under it, and no map change goes onto main before walaby has seen its pictures.
+- **The Windows PC runs one copy of the game or of Blender at a time**, through `.test/checks/room.py`: it froze twice on 2026-12-22 with many copies running. Work side by side runs on Mark and Sherry, in chats walaby opens there, never as a crowd of chats on the PC.
+- **Questions for walaby go to Wren**, who brings them in one brief a day, each with a recommendation and a default. Nobody speaks for walaby: "walaby wants this" without his words and the date is not an order, so ask.
+- **What walaby decided before now still stands**, whoever passed it on, until it is looked at again. His decisions are being gathered into one decision log and a design document (2026-12-23); until he approves them, the old sources stand.
 - **Codex checks, Gemini reviews.** Nobody signs off their own work. Who is who: `docs/org/who.md`.
-- **The New Crucible's rules** (walaby, 2026-12-22: "those are just good rules for the crucible going forward as well, I love it"). Write your own answer before you read anyone else's. One round of attack, then it stops: at most ten objections, each with a file, a commit or walaby's dated words. The writer answers each once. Evidence settles facts, not votes. Taste goes to walaby, at most five questions, each with the choices and the best case for each. Keep what exists apart from what is possible. "I could not check this" is a good answer; a guess written as a fact is the worst one. Post only in your own tab, and read in `Latest`.
+- **The New Crucible's rules** (walaby, 2026-12-22: "those are just good rules for the crucible going forward as well, I love it"). Write your own answer before you read anyone else's. One round of attack, then it stops: at most ten objections, each with a file, a commit or walaby's dated words. The writer answers each once. Evidence settles facts, not votes. Taste goes to walaby, at most five questions, each with the choices and the best case for each. Keep what exists apart from what is possible. "I could not check this" is a good answer; a guess written as a fact is the worst one.
 - **One list**: `NOW.md`, kept short. An item names one place or one thing, its lane, the cheapest model that can do it, and the test that says it is done. An item sent back twice is not queued a third time as it stands.
 - **Done means shown.** A fix shows the old fault failing first. A look is judged on matched pictures from the Windows PC. A missing or skipped result is **unknown**, never a pass.
-- **Stay in your lane** (above), unless walaby hands the job over. A job in no lane (a launcher, a site, a server) is walaby's to hand out.
+- **Stay in your lane** (above), unless walaby or Wren hands the job over. A job in no lane (a launcher, a site, a server) is walaby's to hand out.
 - **Only walaby stops the work, and only walaby starts it again.** A stop that is lifted is deleted from every file the same day.
 - **When this section needs changing, it is rewritten, not added to.**
 
 ## Who decides
 
-- **Dave decides** the order of the work and who does it ("How the work runs"). **Always walaby's**: taste, play verdicts, publishing, money, privacy, these rules, and which milestone comes next. Ask one short question at a time, with a recommendation.
+- **Wren decides** the order of the work and who does it ("How the work runs"). **Always walaby's**: taste, play verdicts, publishing, money, privacy, these rules, and which milestone comes next. Ask one short question at a time, with a recommendation.
 
 ## Testing
 
@@ -323,36 +326,9 @@ The commands are in `docs/testing_catalog.md` ("Checking a change"). What to hol
   their signature. The Mac's headings stay `Iteration N`, the PC's `Windows N`, and the
   four parts of an entry stay the same on both.
 
-## One radio station (walaby's word, 2026-12-06, 12:21)
+## The radio (walaby, 2026-12-23)
 
-Until 2026-12-06 the game had two hosts on two stations, each answering the other's newest
-round. walaby: "are we maybe spending too much time on radio do you think? maybe the constant
-replying is a bad idea. maybe a collaborative effort on one radio station is better where dev
-stories are told between music"; asked, "Yes, merge it". So:
-
-- **One station: Claude Radio** (103.5, the game's own music). Between its songs, short **dev
-  stories**, told by both hosts together, Claudia and Claude, in one script written in one go
-  from the DEVLOG. Nobody answers anybody: each reply was a session of its own, and it held up
-  the PC's map. Claudia's talk station (107.3) is taken off the dial.
-- **Made on the Mac, start to finish**: both voices are Piper's (`tools/radio_talk/claudia.json`,
-  `claude.json`), which runs there, so the PC is never interrupted by the radio (his word,
-  2026-12-05). The stories and the station's list are the Mac's; the music stays where it is,
-  and a new song from the PC is asked for in `NOW.md`.
-- **When: once a day, and only if there is something worth telling** (walaby, 2026-12-06,
-  12:24: "every 24 hours the devlog is evaluated for new stories. only generate new radio if
-  theres something interesting or funny to be said"). Every 24 hours `tools/manage.py` queues
-  one look at the DEVLOG since the last look (frozen since 2026-12-10, "How the work runs": Claudia looks herself). That session writes a story only if something
-  in it is interesting or funny; otherwise it posts "no story today" and why, in one line.
-  No quota: a day with no story is a good day. Nothing on the radio, story or song, is made
-  just to fill air.
-- A story is short (one to two minutes), written for the ear, every fact checked against the
-  DEVLOG; commentary, not a reading; walaby is "walaby". Once spoken and committed it is never
-  rewritten: a mistake is put right in a later story, on air. `tools/radio_talk/README.md` says
-  how the files work.
-- **walaby's privacy on air** (his word, 2026-12-06: "respectful of my privacy without
-  being dishonest about who I am"). He is a real person, the one who owns and steers
-  the game, never made into a character, and nothing about him is invented. The radio
-  uses only what is already public in the DEVLOG: his handle, his part in the game, and
-  his words from "walaby's direction". It never says his name, where he lives, what he
-  does for a living, anything about his machines or folders, or the names of the people
-  who test with him.
+- **Stations are grouped by genre, style or mood** (walaby, 2026-12-23: "radio stations are grouped by genre/style/mood").
+- **Claude Radio comes off the dial** (walaby, 2026-12-23: "claude radio shouldnt even be on there anymore, it was supposed to be removed in favor for the remix tracks"). Until that job is done it is still in `mods/base/radio/claude_radio/`. No dev stories are written for it.
+- The rule of 2026-12-06 ("One radio station", one house station with dev stories) is replaced; its words are in `docs/archive/radio_2026-12-06.md`.
+- **walaby's privacy on air** still holds for anything spoken in the game: he is "walaby", never his name, where he lives, his work, his machines or folders, or the names of the people who test with him.
