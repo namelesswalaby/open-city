@@ -1962,9 +1962,10 @@ static func clear_spot(space: PhysicsDirectSpaceState3D, def: Dictionary, xform:
 ## kept clear, of the walls and of the asker, as its own file gives it (air_reach): body, cabin, every
 ## "solid" box (the tail boom) and the rotor's disc ("rotor": "radius", "hub"), 4.5 m of blade on the
 ## helicopters (Codex 873: a 2.7 m guess passed a 9 m rotor).
-## Only a wall or the asker refuses a ground vehicle. Where no step has level ground at the aimed height
-## (a hill, open air, a mod or a check asking lower than the menu's 1 m), the first step clear of both
-## is the answer, as asked: item 716 refused those too, and no car could be had on a 10-degree hill.
+## Where no step has level ground at the aimed height (a hill, open air, a mod or a check asking lower
+## than the menu's 1 m), the first step clear of the walls and of the asker, with nothing in the way of
+## its fall (falls_clear), is the answer, as asked: item 716 refused those too, and no car could be had
+## on a 10-degree hill.
 static func find_spot(space: PhysicsDirectSpaceState3D, def: Dictionary, xform: Transform3D, toward: Vector3, reach := 12.0, fault := false):
 	if fault or def.get("boat") is Dictionary:
 		return xform
@@ -1988,7 +1989,7 @@ static func find_spot(space: PhysicsDirectSpaceState3D, def: Dictionary, xform: 
 	var room := back.length()
 	back = back / room if room > 0.01 else -xform.basis.z
 	var aimed := xform.origin.y - 1.0      # the height of the point the aim hit
-	var clear = null                       # the first step clear of the walls and the asker, whatever its ground
+	var clear = null                       # the first step with a clear fall, whatever the slope and height of its ground
 	for step in int(minf(reach, maxf(room - near, 0.0)) / 0.5) + 1:
 		var at: Vector3 = xform.origin + back * (step * 0.5)
 		if Vector2(at.x - toward.x, at.z - toward.z).length() < near - 0.01:
@@ -2006,7 +2007,8 @@ static func find_spot(space: PhysicsDirectSpaceState3D, def: Dictionary, xform: 
 			if OS.get_cmdline_user_args().has("--spawn-break=short"):    # made fault (tools/spawn_spot.gd): the aircraft's step falls 3 m short, back into the wall
 				at -= back * 3.0
 			return Transform3D(xform.basis, at)
-		if clear == null and not OS.get_cmdline_user_args().has("--spawn-break=level"):     # made fault (tools/spawn_spot.gd): only level ground will do
+		if clear == null and not OS.get_cmdline_user_args().has("--spawn-break=level") \
+				and (OS.get_cmdline_user_args().has("--spawn-break=drop") or falls_clear(space, box.size, body_at, Transform3D(xform.basis, at))):     # made faults (tools/spawn_spot.gd): only level ground will do; what is underneath is not looked at
 			clear = Transform3D(xform.basis, at)
 		# Clear is not enough: 1 m over a low wall or a crash barrier the boxes touch nothing, and
 		# the car came down astride it and fell off nose first. Under all four corners, ground
@@ -2036,6 +2038,44 @@ static func find_spot(space: PhysicsDirectSpaceState3D, def: Dictionary, xform: 
 				continue
 		return Transform3D(xform.basis, Vector3(at.x, minf(at.y, high + 0.6), at.z))
 	return clear
+
+
+## Would a box of `size` (a vehicle's whole length and width, its sill `body_at` over `at`) come down on
+## the ground and on nothing else? The ground is read under its four corners, however far down: one plane
+## to a quarter of a metre and no steeper than 30 degrees, a person or a loose thing is not ground, and
+## nothing stands more than 0.2 m out of it anywhere under the box, up to the sill (a rail, a parked car,
+## someone). Nothing at all below is clear too.
+static func falls_clear(space: PhysicsDirectSpaceState3D, size: Vector3, body_at: float, at: Transform3D) -> bool:
+	var half := Vector2(size.x * 0.5, size.z * 0.5)
+	var ground: Array = []
+	var missed := 0
+	for c in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
+		var top: Vector3 = at * Vector3(c.x * half.x, body_at + 0.05, c.y * half.y)
+		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(top, top + Vector3.DOWN * 200.0))
+		if hit.is_empty():
+			missed += 1
+			continue
+		if hit["collider"] is CharacterBody3D or hit["collider"] is RigidBody3D:
+			return false
+		ground.append(hit["position"])
+	if missed > 0:
+		return missed == 4                         # (over an edge it would fall off nose first)
+	if absf(ground[0].y + ground[3].y - ground[1].y - ground[2].y) > 0.5:
+		return false
+	var up: Vector3 = (ground[1] + ground[3] - ground[0] - ground[2]).cross(ground[2] + ground[3] - ground[0] - ground[1]).normalized()
+	if absf(up.y) < cos(deg_to_rad(30.0)):
+		return false
+	var fall := ConvexPolygonShape3D.new()             # from just over that ground up to the sill
+	var points := PackedVector3Array()
+	var sill := at.origin.y + body_at
+	for g: Vector3 in ground:
+		points.append(g + Vector3.UP * 0.2)
+		points.append(Vector3(g.x, maxf(sill, g.y + 0.25), g.z))
+	fall.points = points
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = fall
+	q.collision_mask = 0xFFFFFFFF
+	return space.intersect_shape(q, 1).is_empty()
 
 
 ## Everything an aircraft sweeps, in its own frame, from its file (item 716): the body and cabin from
