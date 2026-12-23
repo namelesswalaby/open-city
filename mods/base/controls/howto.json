@@ -27,10 +27,11 @@
       "order": 20,
       "title": "Cars",
       "rows": [
-        { "what": "get in, get out", "actions": ["use"] },
+        { "what": "get in, get out; on or off a skateboard", "actions": ["use"] },
         { "what": "drive, brake and reverse", "actions": ["drive_fwd", "drive_back"] },
         { "what": "steer", "actions": ["steer_left", "steer_right"] },
-        { "what": "handbrake", "actions": ["handbrake"] }
+        { "what": "handbrake", "actions": ["handbrake"] },
+        { "what": "in a helicopter: turn the nose on the spot", "actions": ["heli_yaw_left", "heli_yaw_right"] }
       ]
     },
     "fight": {
@@ -46,8 +47,7 @@
       "order": 40,
       "title": "The toybox",
       "rows": [
-        { "what": "spawn menu: cars, things, a skateboard", "actions": ["menu"] },
-        { "what": "on a skateboard: get on, get off", "actions": ["use"] }
+        { "what": "spawn menu: cars, things, a skateboard", "actions": ["menu"] }
       ]
     },
     "more": {

@@ -106,6 +106,8 @@ func _find_stations() -> void:
 		for folder: String in folders:
 			var dir := root.path_join(folder)
 			var def: Dictionary = Mods.read_json(dir.path_join("station.json"))
+			if bool(def.get("off_air", false)) and not "--break-radio=offair" in OS.get_cmdline_user_args():     # kept, and on nobody's dial (made fault, tools/radio.gd: it is)
+				continue
 			var tracks: Array = []
 			if def.get("tracks") is Array:
 				for t in def["tracks"]:
@@ -465,6 +467,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	var me: Node = main.local_player()
 	if me == null or me.vehicle == null:
+		return
+	# In a helicopter the pad's bumpers turn the nose (card Q5), so a button that yaws is not the dial there.
+	if (me.vehicle.get("fly") as Dictionary).has("rotor") and (event.is_action("heli_yaw_left") or event.is_action("heli_yaw_right")):
 		return
 	if event.is_action_pressed("radio_next") or (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_WHEEL_UP):
 		step(1)

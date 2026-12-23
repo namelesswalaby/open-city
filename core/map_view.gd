@@ -163,6 +163,8 @@ func setup(m: Node) -> void:
 	all_open = OS.get_cmdline_user_args().has("--mapmarks-break=symbol")
 	trust_kept = OS.get_cmdline_user_args().has("--mapmarks-break=kept")
 	corners_alone = OS.get_cmdline_user_args().has("--mapmarks-break=corners")
+	help_one_line = OS.get_cmdline_user_args().has("--mapmarks-break=help")
+	card_left = OS.get_cmdline_user_args().has("--mapmarks-break=card")
 	lay_as_they_come = OS.get_cmdline_user_args().has("--mapshots-break=overlap")
 	_paint()
 	_font = ThemeDB.fallback_font
@@ -995,11 +997,22 @@ func open() -> void:
 	full.show()
 	full.queue_redraw()
 	_sheet_seen = []
+	_show_card(false)
 
 
 func close() -> void:
 	if full:
 		full.hide()
+		_show_card(true)
+
+
+## The version and mode card (top left) would show through behind the map's title, and the bottom
+## row's prompts behind its help line. By their alpha, so the list of every control, which hides and
+## shows the same parts (core/help_view.gd), is not crossed.
+func _show_card(on: bool) -> void:
+	for part: CanvasItem in [main.status_panel, main.bottom]:
+		if part != null and not (card_left and not on):
+			part.modulate.a = 1.0 if on else 0.0
 
 
 func toggle() -> void:
@@ -1027,14 +1040,29 @@ func _keep_in() -> void:
 	_middle = _middle.clamp(from, from + extent)
 
 
+## The line at the foot of the whole map that says what the buttons do.
+func help_text() -> String:
+	var cheat := bool(Rules.get_value("base:teleport", false))
+	if Controls.pad:
+		return Controls.plain("{ls}: move the map    {rt} {lt}: closer, further    {a}: a waypoint at the cross (again on it: clear it)    %s{back} or {b}: back to the game" % ("{y}: teleport (cheat)    " if cheat else ""))
+	return "Left mouse: set a waypoint and walk or drive there (again on it, or right mouse: clear it)    %sWheel: closer or further    Drag: move the map    M or Esc: back to the game" % ("Middle mouse: teleport (cheat)    " if cheat else "")
+
+
+## Where that line is drawn on a screen of this size: it goes onto a second line rather than off the edge.
+func help_box(screen: Vector2) -> Rect2:
+	var wide := -1.0 if help_one_line else screen.x - 80.0
+	var took := _font.get_multiline_string_size(help_text(), HORIZONTAL_ALIGNMENT_LEFT, wide, 13)
+	return Rect2(Vector2(40.0, screen.y - 8.0 - took.y), took)
+
+
 func _draw_full() -> void:
 	full.draw_rect(Rect2(Vector2.ZERO, full.size), Color(0.03, 0.04, 0.06, 0.82))
 	full.draw_string(_font, Vector2(40, 32), str(city.map.get("name", "MAP")).to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color.WHITE)
-	var cheat := bool(Rules.get_value("base:teleport", false))
-	var help := "Left mouse: set a waypoint and walk or drive there (again on it, or right mouse: clear it)    %sWheel: closer or further    Drag: move the map    M or Esc: back to the game" % ("Middle mouse: teleport (cheat)    " if cheat else "")
-	if Controls.pad:
-		help = Controls.plain("{ls}: move the map    {rt} {lt}: closer, further    {a}: a waypoint at the cross (again on it: clear it)    %s{back} or {b}: back to the game" % ("{y}: teleport (cheat)    " if cheat else ""))
-	full.draw_string(_font, Vector2(40, full.size.y - 12), help, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.85, 0.85, 0.85))
+	var box := help_box(full.size)
+	full.draw_multiline_string(_font, box.position + Vector2(0.0, _font.get_ascent(13)), help_text(), HORIZONTAL_ALIGNMENT_LEFT, -1.0 if help_one_line else full.size.x - 80.0, 13, -1, Color(0.85, 0.85, 0.85))
+	var foot := box.position.y - 8.0 - full.size.y      # (the sheet ends over the help, one line or two)
+	if not is_equal_approx(sheet.offset_bottom, foot):
+		sheet.set_deferred("offset_bottom", foot)
 
 
 func _draw_sheet() -> void:
@@ -1093,6 +1121,8 @@ var leave_out_line := ""       # tools/mapmarks.gd --mapmarks-break=line: this l
 var all_open := false          # --mapmarks-break=symbol: every station drawn as open (MAPMARKS must FAIL)
 var corners_alone := false      # tools/mapmarks.gd --mapmarks-break=corners: a square an earthwork reaches into is painted from its corners, as before (MAPMARKS must FAIL "water")
 var trust_kept := false        # --mapmarks-break=kept: the kept wet places are believed though the map has changed (MAPMARKS must FAIL "water, kept")
+var help_one_line := false     # --mapmarks-break=help: the help stays one line, off the right edge (MAPMARKS must FAIL "help")
+var card_left := false         # --mapmarks-break=card: the version card stays up behind the map (MAPMARKS must FAIL "card")
 var lay_as_they_come := false  # tools/mapshots.gd --mapshots-break=overlap: every label where it first wants to be (MAPSHOTS must FAIL)
 const BUS_STOP_R := 4.5        # a bus stop's sign on the big map, pixels from its middle to its rim
 const PLACE_R := 6.0           # a place's symbol on the big map, pixels from its middle to its rim

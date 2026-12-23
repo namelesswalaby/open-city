@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="PackedScene" path="res://mods/base/models/mrmc_lorry.glb" id="mrmc_lorry"]
+[ext_resource type="PackedScene" path="res://mods/base/models/pharma_trailer.glb" id="pharma_trailer"]
+
+[node name="oxgate_highway_61_53" type="Node3D"]
+script = ExtResource("block")
+title = "Ostrander's truck stop on the highway, north of Oxgate"
+ground_color = Color(0.36, 0.42, 0.27, 1)
+more = {"roads": false, "pavement_ring": false, "land_ground": true, "paint_reach": 50, "scatter": []}
+metadata/_about = "Oxgate's highway (docs/towns/oxgate_town.md). Written by tools/make_oxgate_highway.py: do not edit by hand."
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="LorryPark" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26, 0, 0)
+script = ExtResource("paint")
+size = Vector2(48, 100)
+color = Color(0.62, 0.59, 0.53, 1)
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Trailer" parent="Buildings" instance=ExtResource("pharma_trailer")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -22, 0, 17)
+metadata/pad = false
+
+[node name="Lorry3" parent="Buildings" instance=ExtResource("mrmc_lorry")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -25, 0, 33.4)
+metadata/pad = false

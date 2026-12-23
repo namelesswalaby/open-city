@@ -16,8 +16,9 @@ extends Node
 ##       starts keep their speed (none flung);
 ##   H3  god mode: 500 harm leaves the player whole; off again, 10 harm takes 10;
 ##   H4  traffic off: the rule goes to 0 and the town's cars go; on again, the rule comes back;
-##   H5  spawn: three vehicles of different kinds, each made in front of the player (an aircraft on open ground:
-##       on the dense street it is refused, as item 716 means, and the asker is told, which is looked for too);
+##   H5  spawn: three vehicles of different kinds, each made in front of the player (an aircraft on the
+##       runway); and the aircraft asked for where it cannot go, inside a wall and 4 m ahead of the asker, is
+##       not made and the asker is told why: --spawn-unclear and --spawn-break=anyway must FAIL;
 ##   H6  weather and hour: held at rain, the weather is rain; the hour set to 22; the clock 60 times
 ##       faster moves the hour on; at x1 the day's length comes back;
 ##   H7  save this place: a line in places_<date>.txt with where, the way faced and the note;
@@ -242,31 +243,12 @@ func _host() -> void:
 		me.rotation.y = yaw0
 	print("DEBUGHELP   H5 faces %s" % ("open ground %d degrees round from the start" % (clear_at * 30) if clear_at >= 0 else "the start: no heading clear"))
 	# An aircraft's whole sweep (wings, tail, rotor) is kept clear of the walls and of the asker (item 716,
-	# core/vehicle.gd find_spot), so on a dense street the airliner is rightly refused: "No room". The
-	# street is tried first and the refusal is looked for (and that the asker is told, never in silence);
-	# the aircraft is then asked for on open ground, found from the map: the first runway cell.
+	# core/vehicle.gd find_spot). It is asked for below on open ground, found from the map: the first
+	# runway cell; and there first where it cannot go: see _blocked.
 	var told: Array = []
 	Hooks.on("player_told", func(i): told.append(str(i.get("text", ""))))
 	var street_at: Vector3 = me.global_position
 	var yaw_pick: float = me.rotation.y
-	var flown: Array = picks.filter(func(id): return not Mods.defs[id].get("flight", {}).is_empty())
-	var refused := flown.is_empty()
-	for id in flown:
-		var had0 := {}
-		for v in get_tree().get_nodes_in_group("vehicles"):
-			had0[v] = true
-		var told0 := told.size()
-		menu.ask("spawn", [id, me.spawn_transform()])
-		await _wait(func(): return _new_vehicle(had0, id) != null or told.size() > told0, 3.0)
-		var made_here: Node3D = _new_vehicle(had0, id)
-		var line := "" if told.size() == told0 else str(told[told0])
-		print("DEBUGHELP   %s asked for on the street: %s; the asker was told: \"%s\"" % [id, "made" if made_here else "refused", line])
-		if made_here:
-			main.request_remove(made_here.name)       # (a street with room for one: nothing to look for here)
-			refused = true
-		else:
-			refused = line.begins_with("No room")
-		_say(refused, "H5 the %s asked for on the dense street is %s" % [id, "made, there being room" if made_here else "refused and the asker told (\"%s\")" % line if refused else "refused and the asker told nothing, or not the refusal (\"%s\")" % line])
 	var open_at := Vector3.INF
 	var runway: Array = []
 	for k in main.city.cells:
@@ -288,6 +270,8 @@ func _host() -> void:
 			me.velocity = Vector3.ZERO
 			me.global_position = open_at
 			await _secs(3.0)               # (the ground is built round the player)
+			me.rotation.y = yaw_pick
+			await _blocked(me, id, told)
 		else:
 			me.global_position = street_at
 			me.velocity = Vector3.ZERO
@@ -371,6 +355,57 @@ func _host() -> void:
 ## before: a traffic car the town put out meanwhile (H4 turns the traffic back on just before) is not the
 ## one asked for, even of the same kind. Before, any new vehicle passed: H5 counted a borg_220 49 m off as
 ## the airliner ("spawned base:airliner (base:borg_220)"), and a town van 53 m off as the van.
+## The aircraft `id` asked for where it cannot go, on the open runway: refused, both ways round. No new
+## aircraft may stand there, and the asker must be told why (until 2026-12-23 one made in the street
+## passed, "there being room", so the rule could be switched off unseen: --spawn-unclear, Codex).
+## First inside a block of wall as wide as its sweep and the 12 m find_spot steps back, the asker well
+## clear of it. Then as the menu's own button asks (core/debug/helpers.gd spawn), 4 m ahead with
+## nothing aimed at: refused, or made with its whole sweep clear of the asker.
+func _blocked(me: Node3D, id: String, told: Array) -> void:
+	var sweep: AABB = Vehicle.air_reach(Mods.defs[id]).grow(0.3)
+	var wide := maxf(sweep.size.x, sweep.size.z) + 30.0
+	var from: Transform3D = me.global_transform
+	var at := Transform3D(from.basis.orthonormalized(), from.origin - from.basis.z * (wide * 0.5 + maxf(sweep.size.x, sweep.size.z) + 15.0) + Vector3.UP)
+	var wall := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(wide, 30.0, wide)
+	shape.shape = box
+	wall.add_child(shape)
+	main.add_child(wall)
+	wall.global_position = at.origin
+	await _secs(0.3)
+	var got: Array = await _ask_for(id, at, told)
+	_say(got[0] == null and str(got[1]).begins_with("No room"), "H5 the %s asked for inside a wall is %s, and the asker was told \"%s\"" % [id, "refused" if got[0] == null else "MADE", got[1]])
+	if got[0]:
+		main.request_remove(got[0].name)
+	wall.queue_free()
+	await _secs(0.5)
+	var near: Transform3D = me.global_transform
+	near = Transform3D(Basis(Vector3.UP, me.rotation.y), near.origin - near.basis.z * 4.0 + Vector3.UP * 1.5)      # (core/player.gd spawn_transform, nothing aimed at)
+	got = await _ask_for(id, near, told)
+	var ok: bool = got[0] == null and str(got[1]).begins_with("No room")
+	if got[0]:
+		var mine: Vector3 = (got[0] as Node3D).global_transform.affine_inverse() * me.global_position
+		ok = absf(mine.x - sweep.get_center().x) > sweep.size.x * 0.5 or absf(mine.z - sweep.get_center().z) > sweep.size.z * 0.5
+		main.request_remove(got[0].name)
+	_say(ok, "H5 the %s asked for 4 m ahead, as the menu does with nothing aimed at, is %s, and the asker was told \"%s\"" % [id, "refused" if got[0] == null else "made clear of the asker" if ok else "MADE ON THE ASKER", got[1]])
+	await _secs(0.5)
+
+
+## [the new vehicle or null, what the asker was told] of one ask, looked for until 1.5 s after the first
+## answer: a refusal told and the aircraft made all the same is both.
+func _ask_for(id: String, at: Transform3D, told: Array) -> Array:
+	var had := {}
+	for v in get_tree().get_nodes_in_group("vehicles"):
+		had[v] = true
+	var before := told.size()
+	menu.ask("spawn", [id, at])
+	await _wait(func(): return _new_vehicle(had, id) != null or told.size() > before, 3.0)
+	await _secs(1.5)
+	return [_new_vehicle(had, id), "" if told.size() == before else str(told[before])]
+
+
 func _new_vehicle(had: Dictionary, id: String) -> Node3D:
 	for v in get_tree().get_nodes_in_group("vehicles"):
 		if not had.has(v) and not v.is_queued_for_deletion() and str(v.get("def_id")) == id and v.has_meta("spawned_by"):

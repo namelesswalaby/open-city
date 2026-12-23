@@ -25,5 +25,5 @@
   "station_within": 14.0,
   "portal_within": 140.0,
   "weights": {"tail": 2.4, "boom": 1.7, "apex": 1.8, "pursuit": 2.6, "trackside": 3.0, "high": 2.0, "alongside": 2.0, "front": 1.0, "platform": 5.0, "portal": 5.0},
-  "keep_keys": ["move_fwd", "move_back", "move_left", "move_right", "drive_fwd", "drive_back", "steer_left", "steer_right", "handbrake", "wheelie", "pitch_up", "pitch_down", "heli_up", "heli_down", "heli_nose_down", "heli_nose_up", "heli_left", "heli_right", "engine", "horn", "siren", "radio_next", "radio_prev"]
+  "keep_keys": ["move_fwd", "move_back", "move_left", "move_right", "drive_fwd", "drive_back", "steer_left", "steer_right", "handbrake", "wheelie", "pitch_up", "pitch_down", "heli_up", "heli_down", "heli_nose_down", "heli_nose_up", "heli_left", "heli_right", "heli_yaw_left", "heli_yaw_right", "engine", "horn", "siren", "radio_next", "radio_prev"]
 }

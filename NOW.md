@@ -20,31 +20,30 @@ The short work list. Emmett keeps it and hands out every job as a job card (`doc
 
 ## In hand
 
+As of 2026-12-23 15:24. Each chat runs its helpers side by side; every piece lands on main as it passes.
+
 - PC · Emmett, the manager · hands out and checks; reads the New Crucible's Latest tab every hour · since 2026-12-23 09:59
-- PC · Codex · checks today's landings, Iterations 921 to 931, one verdict each in the New Crucible, then the water pieces as they land; builds nothing; not confirmed that it has read the job · since 2026-12-23 12:42
-- PC · Gemini · reviews each landing on its own and posts in the New Crucible · since 2026-12-23, all day
-- PC · "Oxgate gorge: line B" · the river south of the park, high banks both sides (E): finish the notch by the park and land it on main when it passes; the low west bank stays a separate commit that does not land · `oxgate/gorge-line-b` · since 2026-12-23 12:20
-- PC · "Windows checks for today's landings" · the Windows halves of Iterations 921 to 924, the minimap's pictures, then the player's zip built from main and not given to anyone · since 2026-12-23 12:23
-- PC · Wren's chat · lands the dry districts on main a piece at a time: older blocks' paint, quad, porch houses, college, then east-side and highway-places · `oxgate/town-assembly` · since 2026-12-23 12:30
-- Mark · "Mark: watch the machine and the Crucible" · the water check's edge rule, then lands `oxgate/river-land`, then `oxgate/open-water-2`; then the lake's next piece west (x -4900 to -6700), each on main · since 2026-12-23 12:40
-- Sherry · "Push Main Street (new agent)" · Claude Radio off the dial, the court's line for a stolen police car, then the houseboat · since 2026-12-23 12:40
-- Sherry · "Spare on Sherry" · the stall at `core/middle.gd:559-560`, then the bake that stops at one square · since 2026-12-23 12:40
+- PC · Codex · one verdict for each landing in the New Crucible, then the old items marked done and never checked; builds nothing · since 2026-12-23 12:42
+- PC · Gemini · reviews each landing on its own and posts in the New Crucible · since 2026-12-23
+- PC · "Oxgate gorge: line B" · lands the gorge with high banks on both sides (cards Q21, Q27, Q23); the low west bank stays a separate commit that does not land · `oxgate/gorge-line-b` · since 2026-12-23
+- PC · "Windows checks for today's landings" · the big map's help line (Q61), the player's zip (Q62), then the Windows halves of the water and of today's Mac landings; yields the game slot to landings · since 2026-12-23 12:23
+- PC · Wren's chat · lands Oxgate's town from the front of card T01: the quad, then the porch houses · `oxgate/town-assembly` · since 2026-12-23 12:30
+- Mark · "Mark: watch the machine and the Crucible" · the lake's piece 4 and west end (Q58, Q59), then the big river (R01 to R03); a helper on the guest halves of the water, the town and the gorge · since 2026-12-23 12:40
+- Sherry · "Push Main Street (new agent)" · the checks Codex returned, the guitar's memory first; helpers: police and a moving car then the level-seven escape (Q4, Q13), helicopter yaw (Q5), the menu by controller (Q3), and a town lander from the back of card T01: the highway, the east side, the college · since 2026-12-23 12:40
+- Sherry · "Spare on Sherry" · helpers: the pool's rim and the hospital roof lip, weapon aiming (Q11), severed limbs (Q6), the boat (Q9, Q10), the fall, the ways_look check, and the digger of the ring's smaller arm (R04 to R11); next in line: the bridge kit, the new woman (Q38), the Borg 220 (Q48), three ported fixes, the wanted levels measured, the other cores, a plane that backs up · since 2026-12-23 12:40
 - All machines · HOLD until: the automatic queue is opened again · this line holds only the watchers and their queues, never a chat · since 2026-12-22 16:36
 
 ## Next
 
 In order. A line starts when what it names is done and a machine is free.
 
-1. **The gorge and Main's bridge onto main**, with the bridge lamps lit at night and the guest's half run (cards Q21 and Q27). After Mark's two water pieces have landed.
-2. **Bottom Road's bridge over the gorge** (card Q23). It lands together with the gorge, so no road is left cut (E).
-3. **The lake, x -6700 to -8700**, opening into the gorge's mouth (card Q58). After Mark's piece in hand and the gorge.
-4. **The lake's west end**, x -8700 to the map's edge (card Q59).
-5. **The river north of the park**: the big arm in three pieces, then the smaller arm in eight (no cards yet). After the lake and the gorge.
-6. **Oxgate's ground fixes**: the raised beds, the ditch and the pool's rim made solid (card Q20). Waits on no water; the PC's slot when free.
-7. **Oxgate's districts by the water onto main**, each after its own stretch of water. The dry ones are landing now (In hand).
-8. **Oxgate's roads and the bridges that are left.** After the districts.
-9. **Bug fixes for a free Mac**: police stop grabbing a moving car (Q4), helicopter yaw (Q5), the title screen by controller alone (Q3).
-10. **Bug fixes for the PC's free slot**: East-West's closed east end (Q1), then the Plat's ramp (Q2).
+1. **The gorge onto main**, with Main's bridge and its lamps lit at night, Bottom Road's bridge, and the guest's half (cards Q21, Q27, Q23).
+2. **The lake's piece 4 and west end** (cards Q58, Q59).
+3. **The ring**: the big river in three pieces (R01 to R03) and the smaller arm in eight (R04 to R11), two diggers at once. A cut across an ordinary road lands with the road closed at both banks and its bridge follows; a cut across a railway or the highway lands only with its bridge in the same commit (E).
+4. **The bridge kit**: one model for each span class of the ring's 12 crossings, the railway and highway classes first, landed unplaced.
+5. **Oxgate's districts by the water onto main**, each after its own stretch of water.
+6. **Windows halves and pictures** of what the Macs landed today.
+7. **The carried-over reds and the old items**, as cards, to whichever chat has room.
 
 ## Carried over from the old queues
 

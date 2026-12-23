@@ -3,10 +3,13 @@
 Each folder here is a station. Cars play them (`,` and `.` or the mouse wheel turn the
 dial while you drive). Any mod can add stations the same way: `<your mod>/radio/<station>/`.
 
-One station comes with the game, and nothing in it is anyone else's recording. All of the
-game's own music is on it, so that the rest of the dial is yours:
+The stations a player can tune to come from two mods: ten in `mods/namelesswalaby/radio/`, each
+one genre or mood ([what they play](../../namelesswalaby/README.md)), and the example mod's.
 
-- `claude_radio` (Claude Radio, 103.5) is nearly two hours that go round: thirty-five written pieces
+- `claude_radio` is **off the air** (`"off_air": true`) since 2026-12-23, "in favor for the remix
+  tracks" (walaby). Its files stay here, and nothing plays them. What it was:
+
+- `claude_radio` (Claude Radio, 103.5) was nearly two hours that go round: thirty-five written pieces
   and a host between them (`python tools/make_claude_radio.py` and `tools/make_claude_radio_set.py`;
   the songs are tables in those files). The host's words are in `claude_radio/host_script.txt`.
   **His voice is a computer's**: Piper speaking in a voice trained on public-domain
@@ -66,6 +69,7 @@ Put this in the folder to name things and choose the order:
 - `kind`: `"music"` or `"hosts"` (talk), for the whole station or for one track: which of
   the options' two radio levels ("Radio music", "Radio hosts") it plays under. Left out,
   a track whose `by` is the station's own name counts as the host, and the rest as music.
+- `off_air`: `true` keeps the station's files and takes it off the dial: no car, place or guide has it.
 - `tracks`: leave the whole list out to play every audio file in the folder by name.
   Station idents, adverts and talk are just more tracks.
 

@@ -83077,6 +83077,529 @@ From `oxgate/town-assembly` 191fda373 (group 4; source c153f1152). `tools/make_o
 
 **Not verified.** The 3 old reds are not mended (not this item's). Game version not advanced (no build change).
 
+## Iteration 944 (2026-12-23 15:18): Oxgate's garden beds and its roadside ditch are solid, and a car can drive over the ditch to the field gate (card Q20)
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.871
+
+**What a player sees.** You can stand on a raised garden bed in Oxgate's back yards, and on the banks, the bottom and the drive of the ditch below the water tower. Before, you walked through them. The ditch's gravel drive now has a slope at each end, so a car goes from Maple Street over the ditch to the field gate.
+
+**What changed.**
+- `art/kit_raised_bed.py` and `art/kit_ditch_culvert.py`: each model has a solid part (the mend of df5174320, taken as it was for these two). The plants, the reeds and the pipe stay soft.
+- The ditch's drive was a block 0.74 m high. Once solid, it stopped a car and a person. It has a gravel slope at each end now, 1 in 6. The slopes need 12 m, so the ditch stands 3 m further from the street and the gate 6.8 m further (`tools/make_oxgate_edge.py`) (E).
+- New check `oxgate_field_gate` (`tools/oxgate_field_gate.gd`), host and guest.
+
+**Verified.**
+- Shown failing first: with the beds and the ditch solid and no slope, `FIELD_GATE: FAIL`; the car stuck 5.4 m short and the person stopped at the drive's edge.
+- With the slopes, `FIELD_GATE: PASS` and `FIELD_GATE guest: PASS`: the highest step on the way is 8 mm, the steepest half metre 1 in 6.0. A sedan drove from the street to 3.1 m from the gate and backed out again, unhurt. A person walked it. Feet stood within 4 cm of the drawn bottom, banks and drive, and on top of a bed, on the host and on a guest, with no lag set.
+- Its made faults all fail: `step` (no slope), `soft` (nothing solid), `guestsoft` (the guest's own solids gone).
+- `landsolid`, whole map, on main at Iteration 934: 25 places before, 22 after; Oxgate 4 before, 1 after (the pool). `--landsolid-fault` still fails.
+- `landsolid` again on main at Iteration 939: 24 places, two of them new and neither from this change. One is the roof edge of the hospital's wing, painted in Windows 731; it is mended next. The other is one more place in The Branches (`branches_e4`, 20 m2 where it was 18); why is not known.
+- `lanes`, whole map, on main at Iteration 939: nothing in any Oxgate street; 29 places elsewhere (28 this morning; one place on `col_6_2_bridge` now counts as two). `--lanes-fault` still fails.
+- `make_oxgate_edge.py` gave today's files byte for byte before the change; after it, only `oxgate_edge_s5` differs. `check_section.py oxgate --quick`: PASS.
+- On the merged result the host's half passes again (`--field-gate-alone`).
+- Load check on the merged result: `LOAD fixed=311 roaming=77`, no errors, exit 0.
+
+**Not verified.** Windows, and a window: nobody has looked at it. A car turning into the drive from a lane of Maple Street: it was driven straight across the street, and the drive is 2.6 m wide.
+
+**Left.** The pool's rim in Oxgate's back yards is still not solid over its outer 9 cm. Its mend changes the plain pool's solid part, and the painted pools now on `oxgate/town-assembly` copy the old one, so it lands after them, with them built again (E).
+
+**Backlog.** Card Q20: the pool. Seen, not touched: Oxgate's compost bins and yard-sale tables are drawn and not solid either.
+
+## Iteration 945 (2026-12-23 15:23): Claude Radio is off the dial: eleven stations, by genre and mood
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.872
+
+**What was asked.** walaby, 2026-12-23, 02:18: "claude radio shouldnt even be on there anymore, it was supposed to be removed in favor for the remix tracks".
+
+**What was wrong.** Claude Radio (103.5) was still on the dial between Breakline and After Five, on the host and on every guest. The title screen's radio icon carried its name, and two posters in the city told people to tune in.
+
+**What changed.**
+- A station's file can say `"off_air": true`: its files stay where they are and nothing plays them (`core/radio.gd`). Claude Radio's says so, and the scripts that write that file say so too. A car asked to tune to it stays as it was.
+- The title screen's radio icon says "Radio Guide", the name of the window it opens.
+- The two Claude Radio posters are never picked (weight 0). Another poster hangs in their place.
+- The example station's notice is credited to its own station and plays under the hosts' level, as talk.
+
+**On the dial now, eleven stations.** Open Frequency 88.1 (the example mod's: one spoken notice), Bossa Azul 89.9, Small Hours 90.7, namelesswalaby Radio 91.7, Yard Echo 92.9, Steel & Dust 94.5, Blue Current 95.7, Riff Machine 98.3, Low Light 100.7, Breakline 101.9, After Five 105.9. The remix tracks are on these, by genre and mood; they have no station of their own.
+
+**Whose voices are left.** By the credits on record, not by listening: the example notice is Piper's `en_US-norman-medium` made a robot's, and the singing on the remixes is Suno's. No system voice and no recorded speech of a real person is listed. namelesswalaby Radio plays walaby's own recordings.
+
+**Verified.** On today's main with this merged: the load check `LOAD fixed=311 roaming=77`, exit 0, no errors; `radio_guest`, host and guest, eleven stations and Claude Radio refused. Before the merge, on Iteration 929:
+- `radio_guest` failed on main's own code (twelve stations, a car tuned to Claude Radio) and passes now. `--break-radio=offair` puts the station back and fails.
+- `desktop` passes, and `--title-break=dial` fails.
+- `options`, `place_sound`, `helimix`, `helipops`, `ads` (host and guest) and `drivehud` pass.
+- `sounds` passes with 0 faults; `--break=mix` fails. `sound_files`, the credits check (12 stations' files, 126 tracks), the story check and the sweep's own test pass.
+
+**The checks changed.**
+- `radio_guest` (tools/radio.gd) is stricter: Claude Radio must be off the dial and refused when asked for. Its new made fault, `--break-radio=offair`, puts it back.
+- `desktop`: the radio icon may name no station that is off the dial. It wanted Claude Radio's own number before, so it asks something else now, neither looser nor stricter.
+- The two-copy test's check on Claude Radio's running order (songs and talk in turn, 25 to 150 minutes round) is retired with the station: looser. In its place: neither Claude Radio nor Claudia's station on the dial, and eight songs or more.
+- `options` wanted music and talk on Claude Radio; it wants both somewhere on the dial.
+- `helimix`, `helipops` and `place_sound` used Claude Radio as their station and now use After Five and Small Hours. `sounds` measures the loudest song and talk of any station on the dial.
+- `sounds` judged Claude Radio's songs against the engine: no louder than the quietest car engine. That now judges the talk only: looser. A song of walaby's that is louder is listed by name and by how much, as clipping already is. Eleven are: Fries in the Bag by 5.7 dB, Spy Film Tension by 5.2, Pistachios (jungle) by 3.1, the other eight by 0.6 or less. No song's level was changed.
+- `radio_stories` stays: it reads the kept files.
+
+**Not verified.** Nothing was seen or heard on a screen, and nothing on Windows.
+
+## Iteration 946 (2026-12-23 15:27): A guitar no longer keeps every note anybody has played on it (item 795)
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.873
+
+**What was asked.** Item 795, found by Codex on 2026-12-23: a guitar keeps every note anybody plays on it, for as long as the game runs.
+
+**What was wrong.** `mods/base/scripts/guitar.gd` wrote down each note that really sounded, for its check to read, in ordinary play too, and never threw one away. Nobody would have heard or seen it: the list only grew.
+
+**What changed.** Each guitar keeps its last 32 notes on each machine. How it sounds and what a player can do with it are the same.
+
+**Verified.** The arcade and guitar check, host and guest: with the new line G2b on the old code it fails (205 notes kept after 200 more), and passes now (32). The made fault `--guitar-break=hoard` keeps every note again and fails. The load check on the merged result: `LOAD fixed=311 roaming=77`, exit 0, no errors.
+
+**The check changed.** `arcade` is stricter: it plays 200 more notes and wants 32 kept at most.
+
+**Not verified.** How much memory it took in a long session was not measured, only that it no longer grows.
+
+## Windows 734 (2026-12-23 15:28): Oxgate's university quad: six squares of college housing with Station Street along its north side
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.874
+
+**What a player sees.** On the 6 squares (-72..-67, 77) north of the university: the quad, 16 buildings with 72 rooms to let, painted back yards, a library, a science hall, mailboxes, a yard sale and picnic tables. Station Street now runs from x -7250 to -6650 along its north side, and Sixth Street from z 7750 to 7650: both are on the signed university drawing (`tools/plan_oxgate_university.py`) and the quad's lots face them, so they land with it. Nearby, the big blocks 70..72 x 81..82, the campus row's `oxgate_campus_72_78`, `oxgate_county_76_82` and the edges w1, w2, e3 and s4 pick up the painted yards, racks, yard sale and mailbox the quad brought, through their makers.
+
+From `oxgate/town-assembly` 48fc07565 (itself `oxgate/quad-local` 4de03ee3b). Every block it touches comes out byte-identical to the source; `region.json` and `painted.json` were remade by their tools (`make_region.py`, then the makers, then `make_painted_json.py`: 14 window lists).
+
+**Verified.** OXGATE_QUAD PASS (6 squares); its made faults `lot`, `overlap` and `street` FAIL. OXGATE_CAMPUS PASS (6), OXGATE_DOWNTOWN PASS (24), OXGATE_COUNTY PASS (6), OXGATE_EDGE PASS (26); PAINTED WINDOWS PASS (342 models). `plan_oxgate_town` PASS; `check_section oxgate --quick` and `country_south_west --quick` PASS (4 owed each); `check_ways` 1 and `check_earth` 5 failing lines, all main's own. On main at 183169d2d with this piece: import 0 errors (10 s on the G: drive, most already imported); `LOAD fixed=311 roaming=77` (walkers 61, cars 16), no ERROR, exit 0 (31 s). The quad is 977 m from the nearest planned water.
+
+**Not verified.** The quad's walk (`tools/oxgate_quad.tscn`) and its game faults, a drive along Station Street, a guest, frame time, pictures, a second reader.
+
+**Backlog.** Next on card T01: the porch houses to row 86 (741a1176c), then the college with its plan checks, the east side and the highway's places (Sherry lands from the back), and the plan's moved sites with the later of those.
+## Iteration 947 (2026-12-23 15:29): the late guest's piece count is asserted, not only printed (mends Iteration 934)
+
+*Written by Claudia, on the Mac.*
+
+**What a player sees.** Nothing; the game is not changed.
+
+**What was wrong.** Codex and Gemini: in `--oldparts-late` the guest's count of old pieces at the middle step (while the host lies dead) was printed but not asserted, so a guest that saw none before and none after passed, proving nothing.
+
+**What changed.** Tests only, so no version step. `tools/old_parts.gd` asserts the late guest sees more than 0 pieces at the middle look. New made fault `--oldparts-blind` on the guest alone: its first report says 0 pieces.
+
+**Verified.** Headless on Mark, a host and a guest started 45 s later.
+- Real run: `OLDPARTS: PASS`, the guest shows 16 pieces at the middle, 0 after.
+- `--oldparts-blind` on the guest: `OLDPARTS: FAIL (1)`, the new line ("the late guest sees pieces ... (0)").
+- Load check: `LOAD fixed=311 roaming=77`, no errors, exit 0 (run before landing).
+
+**The checks changed.** `oldparts --oldparts-late` is stricter by one verdict.
+
+**Not verified.** Windows, a window.
+
+**Backlog.** Iteration 939's mend next, then the water's guest half (written, its full run and entry owed).
+
+## Iteration 948 (2026-12-23 15:33): police on foot leave a moving car alone, and no longer push a stopped one along
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.875
+
+**What was wrong** (old item 584; a player, 2026-12-17: officers on foot still try to seize the car while it is
+driven). The arrest itself was already refused in a moving car. The officers' bodies were not told: people walk round
+a car in their way, but the car of the one they were after was left out of that, moving or not, so they ran into it
+and pushed. Shown on the old code, on a flat floor, two officers near the car's way: driven past at 8 m/s they
+touched it in 83 steps; slowing to a stop, 161 steps, and no arrest, because they kept it rolling. A car standing on
+its brake, met from behind, was pushed 42 m in 12 s and nobody ever came to its door.
+
+**What changed** (`core/npc.gd`, both ways an officer comes on, with fists and with guns)
+- While the car of the one they are after goes at the police file's `stopped_below` (1.0 m/s) or more, officers keep
+  out of its way, wait 2 m off its side, and step back when nearer than 1.1 m. Slower than that, they walk up to its door.
+- From its front or back they walk round to a door and no longer push it (E: the card did not name this; it is the same
+  fault, and the pushed car kept passing 1.0 m/s).
+- Someone already standing in its way stays there, so an officer can still be run down.
+- It covers a car the player rides in as a passenger, and a guest's car. A bicycle or other light thing is not waited for.
+
+**Checked**
+- `ARREST: PASS` with the new cases. Driven past, with fists and with guns: 0 steps touching, nearest 1.61 m. Slowing to
+  a stop: 0, then the arrest. Stopped, from the sides and from behind: the arrest, the car moved 0.0 m. Pulling away with an
+  officer at each door: 0, no arrest. Driven straight at two of them at 12 m/s: 2 of 2 run down.
+- `arrestguest`, new, a guest at the wheel: 0 steps touching on the host and none in the car's side on the guest's own
+  screen (nearest 1.29 m driven past, 0.53 m pulling away). Both officers come to its doors when it stops.
+- Shown to fail: `--arrest-break=grab` (the old rule), `ARREST: FAIL`, 7 verdicts.
+- `SHOVE: PASS` (its fault `blind` FAILs), `BUS: PASS` (busside), `PURSUIT: PASS`, `TAKECAR: PASS`, `FIGHT: PASS`. Load check: `LOAD fixed=311 roaming=77`, no error, exit 0.
+
+**Checks changed.** `arrest` is stricter (seven new verdicts). `arrestguest` is new in the sweep. None is looser.
+
+**Not verified.** On screen, on Windows, over a real or slow network, on slopes and in narrow streets.
+
+**Found, not mended.** No guest is ever arrested in a car: the host does not know which car a guest is in
+(`police.gd`, `hold_refused` asks the player's own `vehicle`, which only their own machine sets). Officers stand at the
+stopped car's doors and nothing happens. The same question is asked in five more places there. It needs a job of its own.
+
+**Backlog.** The guest's arrest in a car, above. Next: level seven in the air (Q13).
+
+## Iteration 949 (2026-12-23 15:35): The test menu's check wants an airliner refused where it cannot stand, and the player told
+
+*Written by Claudia, on the Mac.*
+
+**What was asked.** Codex's finding on Iteration 930, 2026-12-23: the test menu's check passed an airliner made in the street with the safety rule switched off, so the rule could break unseen.
+
+**What was wrong.** H5 asked for the airliner on the street and took either answer: refused and told, or made, "there being room". With the rule off (`--spawn-unclear`) the airliner was made there and the check passed.
+
+**What changed.** Only the check (`tools/debug_helpers.gd`); no game code. The airliner is now asked for in two places where it cannot go: inside a block of wall, and 4 m in front of the player, which is what the menu's own button asks when nothing is aimed at. Each time no new airliner may stand there and the player must be told "No room for the Airliner there". The one asked for on the runway must still be made.
+
+**Is the menu's own 4 m safe?** Yes. The game sends the 4 m place as it is (`core/debug/helpers.gd`), the host refuses it for the airliner and says why. `core/` was not changed.
+
+**Verified.** Host and guest: passes on today's game. `--spawn-unclear` (the rule off) fails 2; `--spawn-break=anyway` (the player told, then the aircraft made all the same) fails 2; the old check passed with `--spawn-unclear`. Both are in the sweep's list of made faults. The load check: `LOAD fixed=311 roaming=77`, exit 0, no errors.
+
+**The check changed.** `debughelp` is stricter: refused and told are both needed, in places made to be blocked.
+
+**Not verified.** The host does the asking; a guest's own refusal is not in this check. Only the first aircraft in the data, the airliner, is asked for.
+
+## Iteration 950 (2026-12-23 15:36): the title screen and its menus work with a controller alone (card Q3)
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.876
+
+Card Q3 (old item 583): the title screen and its menus work with a controller alone. A player reported on 2026-12-17 that the main menu needed it.
+
+**What was wrong.** A new check, `--title=pad`, sends pad events only. On the code before this entry five of its nine verdicts failed:
+
+- AI Court Records opened with the focus left outside it, on the desktop.
+- B in the Server Browser opened by "Multiplayer", or the Mod Folder opened by "Mod Manager", went to the desktop's icon and not back to the button.
+- With How to play up, the d-pad moved the focus under the card, onto Quit among others, and A pressed what was there.
+- With nothing focused, no press of the pad did anything.
+- The fifth, Options, was the check's own mistake (left and right on the tabs open another tab). Corrected, Options passes with no change to it.
+
+The address and port boxes let the d-pad out already, also while being typed in. A guest could already join by the pad.
+
+**What changed.**
+
+- `core/title_desktop.gd`: B or Esc in a window opened from another window's button goes back to that window and that button (E). The mouse's Close is as it was. With nothing focused, the first d-pad press or A focuses the open window, or the Open City icon. A window with nothing to choose rests the focus on its Close button (E).
+- `core/howto.gd`: on the title, A puts the card away as B does (E), and the d-pad does not reach the buttons under it. In a game the card is as it was.
+
+**Verified** (headless, Mac).
+
+- `--title=pad`: 9 of 9 verdicts, having failed 5 before. It walks the d-pad over the 6 windows and the three tabs of Options (21, 25 and 267 stops). With `--title-break=focus` it fails.
+- `--title=padjoin`: a guest goes Multiplayer, Join a game by the pad and is in the host's game. With `--title-break=address` it fails. It passed on the old code too, so it guards and mends nothing.
+- `desktop`, `solo`, `titlekept`, `titlerefused`, `orbit`, `options`, `fit`, `howto` (host and guest) and `padmap` pass. The load check: `LOAD fixed=311`, no `ERROR`, exit 0.
+
+**padplay is unsteady, before and after.** It passed 1 run of 4 with this change and 0 of 3 with the old title files. The same verdicts fail in both: the sedan or the helicopter asked of the spawn menu is not there. The likely cause, not proved, is the game's "No room for it there", since the player starts at a random spot near the spawn. It is left as it is.
+
+**Checks.** Two new ones in `tools/sweep.json`, `titlepad` and `titlepad_join`. None loosened.
+
+**Not verified.** On a screen, on Windows, and with a real controller: how the focus looks on the Close button, and the stick in place of the d-pad. Typing an address with a pad is not in this card.
+
+**Backlog.** padplay's spawn step: put the player on a known open spot first.
+
+## Iteration 951 (2026-12-23 15:39): `files` looks at the real user folder once more at the end, whichever way it ends (mends Iteration 939)
+
+*Written by Claudia, on the Mac.*
+
+**What a player sees.** Nothing; the game is not changed.
+
+**What was wrong.** Codex and Gemini: Iteration 939's comparison of the real user folder ran only right after the seed, so the later cases (and a run that ended early) had no final comparison.
+
+**What changed.** Tests only, so no version step. `tools/files.py`: the cases are `run_cases()`; `main()` takes the real folder's files, sizes and times before, and compares after `run_cases()` returns by any path, early failure included. It prints `FILES real folder: unchanged (n files)` or `CHANGED`, which turns the verdict to FAIL; the one `FILES: PASS/FAIL` line is now printed last, by `main()`. On by itself on Windows; elsewhere with `--check-real`. Made faults: `--real-folder=PATH` names a stand-in for the real folder, and `--touch-real` makes every run write a file there, as the game did.
+
+**Verified.** On Mark, `--only=options --jobs=1`.
+- Clean, `--check-real --real-folder=<stand-in>`: `FILES real folder: unchanged (1 files)`, `FILES: 0 of 5 cases failed`, `FILES: PASS`.
+- With `--touch-real`: all 5 cases pass but `FILES real folder: CHANGED during the run (...)` and `FILES: FAIL`, so a change in a later case is caught.
+- An early return (`--godot=/usr/bin/true`, the seed fails): `FILES real folder: unchanged (1 files)` is printed before `FILES: FAIL`, so the recheck is reached on that path too.
+- Load check: `LOAD fixed=311 roaming=77`, no errors, exit 0 (run before landing).
+
+**Not verified.** Windows: the default-on guard there and the Windows paths of item 667 are still owed to the PC. The other 20 cases.
+
+**Backlog.** The water's guest half (written, its full run and entry owed), then the town's.
+
+## Iteration 952 (2026-12-23 15:41): The haze check looks at each piece of a lake bank, so a hole cannot hide behind a piece drawn twice
+
+*Written by Claudia, on the Mac.*
+
+**What was asked.** Codex's finding on Iteration 918, 2026-12-23: the haze check adds up the ground drawn on a lake bank's whole square, so a hole is hidden when the piece beside it is drawn twice.
+
+**What was wrong.** Just that. With the new made fault `--haze-break=bank_swap` (one 5 m piece left out, its neighbour drawn twice: 25 m2 less, 25 m2 more) the old check passed all 8 verdicts.
+
+**What changed.** Only the check (`tools/haze.gd`). It adds up each half of each 5 m piece of a bank's square on its own, 800 of them, and each must be covered once; anything drawn outside the square counts as wrong too.
+
+**Verified.** On today's map: `HAZE: PASS (8 verdicts)`, all 259 bank squares covered, so no fault in the map. With `--haze-break=bank_swap` it fails: 50.0 m2 of bank wrong. `bank_hole` still fails. The load check: `LOAD fixed=311 roaming=77`, exit 0, no errors.
+
+**The check changed.** `haze` is stricter. `bank_swap` is in the sweep's list of made faults.
+
+**Not verified.** Nothing was looked at on a screen. The other made faults (`bank`, `bank_skirt`, `bank_half`, `bank_dip`, `flat`, `sea`) were not rerun; the lines they fail on were not touched.
+
+## Windows 737 (2026-12-23 15:43): the big map's help line fits the screen, and nothing shows through behind it
+
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.877
+
+**What a player sees.** On the big map (M), the line that says what the buttons do ran off the right edge of the screen, so "M or Esc: back to the game" could not be read. It now goes onto a second line. The version and mode card at the top left, which showed through behind the map's title, and the button prompts along the bottom, which showed through behind the help, are hidden while the map is open (card Q61; hiding the prompts too is (E)).
+
+**What changed.** `core/map_view.gd`: the help line is wrapped to the screen's width and the map's sheet ends above it; the card and the bottom row are made clear while the map is open and put back when it closes. `tools/mapmarks.gd`: new "help" and "card" verdicts, and two made faults in `tools/sweep.json`. Stricter; nothing was loosened.
+
+**Verified.** Every "help" and "card" verdict of `mapmarks` is ok: the help ends inside a 1280x720 and a 1920x1080 window with the mouse's words and the pad's, teleport cheat on and off (at most 1108 across of 1152); the card and the row are hidden while the map is open, back when it closes, and back after the list of controls was opened over the map. `--mapmarks-break=help` (one line, as before: 1275 across of 1152) and `=card` each FAIL. Pictures at both sizes, looked at. Load check: `LOAD fixed=311 roaming=77`, no errors, exit 0. The load and map checks were run with main at 6230bc381; the made faults and the pictures with main at 7b2df8408, where the only errors were models not yet imported there.
+
+**Red, not from this change.** `MAPMARKS: FAIL (1)` as a whole: its "water" verdict finds 0 of 8,389 wet places painted as land, and 1 of 33,197 dry places painted as water, at (-3580, 9780), in Oxgate's new open water. It fails the same way on main at 2118d2e12 without this change. Told to the manager; landed with it standing (E).
+
+**Not verified.** A guest (nothing is sent; a guest draws its own map), a real gamepad, and the larger text sizes in the options.
+
+## Iteration 953 (2026-12-23 15:46): The bank check wants the right sum paid in a hold-up, not only balanced books (item 794)
+
+*Written by Claudia, on the Mac.*
+
+**What was asked.** Item 794, found by Codex on 2026-12-23: the check on holding up a bank branch passes any payout as long as the books balance.
+
+**What was wrong.** B4 compared the player's purse with the branch's drawer, and never with what the hold-up should bring. With a made fault that pays 5 too little each time, taken from the drawer too, the old check passed (80 paid for two holds).
+
+**What changed.** B4 (`tools/bank_branches.gd`) works out what is due from the data: the drawer's rate, 15 a second, and the two timed holds of 3 seconds each, 90 in all. Both holds must pay, and together exactly that. The made fault is `--branch-break=short` in `core/bank.gd`; what the game pays is unchanged.
+
+**Verified.** Host and guest: 45 and 45 paid, 90 due, passes. `--branch-break=short`: 40 and 40, fails. The load check: `LOAD fixed=311 roaming=77`, exit 0, no errors.
+
+**The check changed.** `bankbranch` is stricter, and `short` is in the sweep's list of made faults.
+
+**Not verified.** A hold cut off part of the way through, and a drawer that runs dry, are not in this check.
+
+## Iteration 954 (2026-12-23 15:48): Thirteen places stand along Oxgate's highway outside the strip: a truck stop, a lumber yard, a motor court, a bowling alley and nine more
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.878
+
+**What a player now sees.** Drive the two-lane highway through Oxgate (`col_-4_2`) and it has places on it outside the strip: thirteen of them, in 38 squares, each with its own way in, a painted car park, parked cars and lamps. From the north: the truck stop, the lumber yard, the grain elevator, the fruit stand, used cars, tyres and exhausts, the drive-through chicken, the motor court, the bowling alley, the pawnshop beside it, boat and caravan sales, the roadside bar, and the farm stall and bait shop.
+
+**Where it came from.** Card T01, the first piece from the back of its list: 7f61b0360 on `oxgate/town-assembly`, picked on to main. Every file of the piece's own is the source's, byte for byte, and its maker writes the 38 blocks the same again. `region.json` and `painted.json` were remade by their tools on this main: the map gains exactly the highway's 38 squares and its two earthworks (`oxgate_truck_stop`, `oxgate_lumber_yard`), and `painted.json` 20 entries. `oc_painter_civic.py` and `oxgate_shapes.py`, which the piece's Blender scripts read, came to the source with the east side, so they are brought here with this one.
+
+**Roads.** None added. Every way in is paint inside its own block, up to today's road. The highway's width stays open.
+
+**The plan.** `plan_oxgate_districts.py` now counts a site the game has built as built, on its own squares and nobody else's. Its made fault `--break=built` puts a shed on the truck stop's square (the source puts it on the college's, which is not on main yet). Stricter: one made fault more in the sweep, none taken out.
+
+**Verified.**
+- OXGATE_HIGHWAY PASS (13 places in 38 squares). Its made faults all FAIL and write nothing: `shut` 46 faults, `road` 13, `door` 18, `square` 1, `bays` 13, `lights` 1.
+- In the game, OXGATE_HIGHWAY_GAME PASS (167 s): every drive and lane at a car's width, every door in and out on foot, the trucks' ways round, an army truck driven round the three tightest corners, and the windows lit at night. That run was on main before the university quad landed.
+- The load check on this main: `LOAD fixed=311 roaming=77`, no ERROR, exit 0.
+- PAINTED WINDOWS PASS, PLAN_TOWN PASS, PLAN_EDGES PASS, `check_section` for oxgate and country_south_west PASS.
+- `check_ways` has the one failing line main has (corners [4,-6] and [4,-5]), and `check_earth` main's three (branches_e1, branches_lake_ramp, north_arrivals). None is new.
+
+**Red until the next piece.** PLAN_DISTRICTS has one line red: the drawing's second Self-storage lies on the lumber yard's square. The plan's own commits (699f1b338, d36a24e46, 771577574) take that copy off the drawing, and by the card they land with the east side.
+
+**Not verified.** Pictures by day and night (the PC's). The walk's own made faults (`door`, `post`, `gone`, `dark`, `corner`) on this Mac, a guest, frame time along the highway, a Blender rebuild. One far-view colour in `painted.json` (`oxgate_office_block_1920s_painted`) comes out one step different here than on the PC (#856d5a, was #866d5b): a rounding, too small to see.
+
+**Backlog.** The east side is next from the back, with the plan's three commits.
+
+## Iteration 955 (2026-12-23 15:53): The looks robot stops when a walk goes nowhere, and wants a made fault seen in its own shot (item 813)
+
+*Written by Claudia, on the Mac.*
+
+**What was asked.** Item 813, found by Codex on 2026-12-23: the robot that plays a place and takes its pictures calls a walk done though it went nowhere, and calls a made fault found when some other shot is flagged.
+
+**What was wrong.** A walk with no places in it was over at once and counted. The old robot, given Gully's route with an empty walk added, said ROUTE DONE. With a kerb or crossing made wrong, any flagged shot would do as proof.
+
+**What changed** (`tools/looks_robot.gd`)
+- A route with a walk or a drive that has no places stops, with the step's number.
+- A walk that covers less than half a metre (E) stops: "no way made".
+- The faults `sink` and `curb` need the route to name the shot whose crop shows the spot (`sink_shot`, `curb_shot`), and that shot must be the one flagged.
+- Two more made faults: `--looks-break=nowhere` and `--looks-break=still`.
+
+**Verified.** Headless: Gully's route is done, 16 of 16 steps, 8 shots. `nowhere` stops at step 17, "no places to go to"; `still` stops at step 17, "0.00 m". The self-test passes with six new cases. The load check: `LOAD fixed=311 roaming=77`, exit 0, no errors.
+
+**The checks changed.** `looks_route` and `looks_compare` are stricter, and the sweep breaks the route both new ways.
+
+**Not verified.** No pictures were taken: the rule about the flagged crop is shown by the self-test's cases and by reading, not by a run in a window. No route in the repository has a `sink` or `curb` point yet; Gully's is the only route.
+
+## Iteration 956 (2026-12-23 15:55): The night-window check reads every texel of a window, not only its middle (item 810)
+
+*Written by Claudia, on the Mac.*
+
+**What was asked.** Item 810, found by Codex on 2026-12-23: the check on painted windows at night looks at the middle of each window only.
+
+**What was wrong.** With each window's rim left dark and its middle right (the new made fault `--mask-thin-break`), the old check passed.
+
+**What changed.** N1 (`tools/painted_night.gd`) reads every texel of the mask whose middle is inside a window and wants that window's own number there. Where two windows overlap, either's number will do. The made fault sits in `core/blocks/night_glass.gd`; what the game draws is unchanged.
+
+**Verified.** 12,322 texels inside the windows hold their number and 0 do not: passes. `--mask-thin-break`: 1,665 do not, fails. `--mask-shift-break` still fails. The load check: `LOAD fixed=311 roaming=77`, exit 0, no errors.
+
+**The check changed.** `painted_night` is stricter, and `--mask-thin-break` is in the sweep's list of made faults.
+
+**Not verified.** Only the sample building the check already uses was read, not every painted building. Nothing was looked at on a screen.
+
+## Iteration 957 (2026-12-23 15:57): The shop glass check compares every texel in its place, so glass drawn upside down fails (item 816)
+
+*Written by Claudia, on the Mac.*
+
+**What was asked.** Item 816, found by Codex on 2026-12-23: the shop glass check compares the lowest and the highest alpha of the glass's image and never where they are.
+
+**What was wrong.** The same levels in the wrong places passed. Shown: the old check, given the drawn image turned upside down, passed.
+
+**What changed.** Only the check (`tools/clear_glass.gd`). Each of the 32,768 texels of the glass must be as see-through in the game as it was imported, in its own place. The image turned over is its control: it must be told apart.
+
+**Verified.** The game's glass is right: no texel is more than 3 of 255 off. The game draws a compressed copy of the image, and that moves the alpha a little, so 4 of 255 is allowed (E). The image turned over has 25,312 texels further off than that. The made fault `--clearglass-flip` fails, and so does `--clearglass-break`. The load check: `LOAD fixed=311 roaming=77`, exit 0, no errors.
+
+**The check changed.** `clear_glass` is stricter, and `--clearglass-flip` is in the sweep's list of made faults.
+
+**Not verified.** One model's glass is read, the check's sample. Nothing was looked at on a screen.
+
+## Windows 738 (2026-12-23 15:55): Oxgate's porch houses run on south to row 86: 6 more squares of older homes
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.879
+
+**What a player sees.** South of downtown, the porch houses now run on to row 86: 6 new squares (-72..-70, 85..86) of older two-storey houses with porches, garages off the alleys and back yards, and the porch row at 84 and the big blocks 70..72 x 81..83 pick up the painted yards and bike racks. Row 87, (-72..-70, 87), is left empty: the south side's Viaduct Street squares claim it too, and the manager's default gives it to the south side for now (E).
+
+From `oxgate/town-assembly` 741a1176c (the porch houses of `ready/oxgate-quad-porch` 473a7a733, a50e8ec14's own work): the `PORCH_SOUTH` table and its `mouth` and `garage` faults in `tools/make_oxgate_downtown.py`, and their lines in `make_painted_json.py`, `oxgate_downtown.gd`, `oxgate_painted.py`, `sweep.json` and the testing catalogue. Every block it touches comes out byte-identical to the source; `region.json` was remade by `make_region.py`. No road is added. The painted back-yard pools with the solid rim (origin/sherry/painted-pool-rim) do not come with it: they need the plain pool's rim (df5174320) on main first, and Sherry's ground helper lands them together.
+
+**Verified.** OXGATE_DOWNTOWN PASS (30 squares); its faults `mouth`, `garage` and `mail` FAIL. OXGATE_CAMPUS, QUAD, EDGE and COUNTY PASS. `plan_oxgate_town` PASS; `check_section oxgate --quick` and `country_south_west --quick` PASS (4 owed each); `check_ways` 1 and `check_earth` 3 failing lines, main's own. From a worktree on the I: drive (an NVMe SSD): on main at 20a1128cb with this piece, a full import with 0 errors in 324 s (the last full import on the G: drive took 9 minutes) and `LOAD fixed=311 roaming=77`, exit 0, in 37 s (31 s on G: for the quad's landing); then again on main at 376b658c5 (with the highway's places, Iteration 954) with this piece: OXGATE_HIGHWAY PASS (13 places in 38 squares), import 0 errors in 16 s, `LOAD fixed=311 roaming=77` (walkers 61, cars 16), no ERROR, exit 0, in 37 s. Re-running `make_oxgate_edge.py` on that main also gives `oxgate_edge_s4` the painted farm stand the highway brought; that block is not this landing's and is left as main has it. The porch squares are 977 m from the nearest planned water.
+
+**Not verified.** The downtown walk over the porch squares (`tools/oxgate_downtown.tscn`), a guest, frame time, pictures, a second reader.
+
+**Backlog.** On card T01 the front list is now done on the PC side; the college with its plan checks, the east side, the highway's places and the plan's moved sites are Sherry's from the back. Row 87's owner, porch or south side, is still open (E: south side).
+
+## Iteration 958 (2026-12-23 16:00): the helicopter turns on its own axis: the Left and Right keys, LB and RB
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.880
+
+Card Q5 (old item 585). A player reported that the helicopter has no yaw.
+
+**What was wrong.** One control did two things: A and D, or the left stick, turned the nose and banked, and turned less the faster it flew. Nothing turned the nose alone.
+
+**What changed.**
+- The Left and Right arrow keys, and LB and RB on a pad, turn the helicopter's nose and ask for no bank. They turn it as hard at speed as in a hover (`core/vehicle.gd`, `in_yaw`, with the strength that was already in the helicopter's file). A and D are as they were.
+- The yaw goes from the player to the host with the other controls, and into a guest's own copy.
+- In a helicopter LB and RB no longer change the station. The comma and full stop keys and the wheel do. A pad has no station button there; the controls file says so as a gap, and the HUD no longer shows one (E).
+- The control is in the Keys tab, the list of every control, the helicopter's hint and the how-to-play card. The card may hold 18 rows and had 18, so its two "get on, get off" rows (a car, a skateboard) are now one (E).
+- The cinematic camera stays on while a pilot yaws, as it does for the other flying keys.
+
+**Verified.** On the code before, K13 and K14 failed with a turn of 0 degrees on all four inputs, and K15 failed because the bumpers changed the station. After:
+- `helikeys` PASS. In a hover each of the four turns it 139 degrees in 3 s, with at most 0.4 degrees of bank and 0.6 m of drift. In forward flight the nose turns about 150 degrees in 3 s. A with W still turns it 62 degrees and banks 13, the same as before.
+- `helikeys_guest`, new, a host and a guest: PASS, also with 150 ms of pretended lag. The guest's turn and the host's differ by 0.2 degrees at most, the guest's view never steps back, and its copy never snaps to the host's.
+- Made faults: `--helikeys-break` FAIL; `--helikeys-break=yaw` FAIL on K13 and K14 (6), and FAIL on both copies when the guest makes it.
+- The load check: `LOAD fixed=311 roaming=77`, no error, exit 0. `padmap`, `helpmap`, `helistill`, `howto`, `hints`, `drivehud`, `cineidle` and `troll` PASS; `troll` fails with its drive guard left open.
+
+**Checks changed.** `helikeys` is stricter (K13, K14, K15) and has 360 s, not 180, because it flies for longer. `troll` also sends a broken yaw and looks at it (stricter).
+
+**Red, and not from this.** `padplay` fails at P3, the sedan from the spawn menu, the same as another branch without this change; its helicopter step passes. `helland` was stopped at its 900 s limit on a busy machine, so it gave no verdict: its roof faults are at The Branches (card 828), on Oxgate's shop fronts and porches and on two `mrmc` blocks. Every descent in it was the same soft one, and it uses no yaw. It was not run on the code before.
+
+**Not verified.** On screen, on Windows, with a real pad. How the turning speed feels is walaby's to say: the number is `flight.rotor.yaw` in the helicopter's file.
+
+**Backlog.** Nothing new.
+
+## Iteration 959 (2026-12-23 16:02): Far cars save 366 draws in a street of parked cars: the first count of the same view with and without (item 799)
+
+*Written by Claudia, on the Mac.*
+
+**What was asked.** Item 799, found by Codex on 2026-12-23: a car past 60 m is drawn as one mesh to save draws, and nobody had counted the same view with and without it.
+
+**What changed.** Only the check (`tools/draws.gd`, the sweep's `farcar_draws`). In one run, at one standing place by a painted block in Damhead, it counts what the camera sees twice: with the far meshes, then with every car's put away. It also counts one sedan alone from each side of 60 m. The far meshes must save something, and the sedan must be one draw past the distance.
+
+**Measured.**
+
+| | draws | of those in the shadow pass |
+|---|---|---|
+| The view with far meshes | 2,563 | 246 |
+| The same view without | 2,929 | 270 |
+| Saved | 366 (12 in 100) | 24 |
+| One sedan from 57 m | 49 | 30 |
+| The same sedan from 63 m | 1 | 1 |
+
+A separate run with the far meshes off from the start (`--farcar-off`) also counts 2,929.
+
+**Verified.** `DRAWS: PASS`. The made fault `--draws-fault=pair` (nothing put away for the second count) fails, 0 saved; `--farcar-off` fails. The load check: `LOAD fixed=311 roaming=77`, exit 0, no errors.
+
+**The check changed.** `farcar_draws` is stricter, and `--draws-fault=pair` is in the sweep's list of made faults.
+
+**Not verified.** These are draws counted from the scene, headless, not frame time on a graphics card. It is one place with many parked cars; elsewhere the saving is smaller. 57 cars about have a far mesh; the 21 pickups and one Switchback past 60 m there are still drawn in all their parts.
+## Iteration 960 (2026-12-23 16:02): Oxgate's open water on a guest's screen is checked: Iteration 935's owed guest half passes (G1 to G5)
+
+*Written by Claudia, on the Mac.*
+
+**What a player sees.** Nothing new; the game is not changed. A guest on Oxgate's water sees the same water and waterline as the host, drives a car down the ramp, rides in the host's boat, drives a boat of its own west and north, and stands on a bank, with nobody through the ground or floating.
+
+**What changed.** Tests only, so no version step. New `tools/oxwater_guest.gd` (`--oxwaterguest --map=base:region`, host and guest; `--oxwaterguest-only=water|car|hostboat|boat|bank` for one part). It reads the route constants from `tools/oxgate_water.gd` (so it follows the water's pieces: after piece 3 the west run goes to x -6700) and does not edit that file. The host asks the guest to do things through one rpc and reads the answers.
+- G1 the guest's ground and waterline at 99 places along both routes, the shore and the ramp are the host's to 2 cm (60 of them wet).
+- G2 the guest asks for a sedan (`request_spawn`) above the ramp, gets in and drives it into the water; never stopped on dry ground (slowest 8.0 m/s), the host's copy 0.00 m from the guest's, standing on the ground while dry.
+- G3 the host drives a motorboat west with the guest in a seat: the host has it in the seat, the boats are 0.80 m apart, never aground (1.16 m under the keel at least).
+- G4 the guest's own motorboat, west to the west end (piece 3) and back, then north along the builder's route: no step aground, boats 1.91 m apart, upright.
+- G5 the guest walks up the steepest bank and stands: 0.00 m from where it says, 0.01 m under the ground's line.
+
+**Verified.** Headless on Mark, a host and a guest, on main at 20 minutes past three (piece 3 in).
+- Full run: `OXWATERGUEST: PASS`, host and guest exit 0, about 33 minutes wall time (the boats run at the game's own pace).
+- Made faults, on the guest alone, each FAIL on the host: `--oxwaterguest-break=wet` (waterline 1 m high): G1, 1.000 m; `--oxwaterguest-break=lift` (everything shown 3 m high): G2 (3.00 m), and on its own G5 (3.00 m). Run on one part each, as above.
+- Load check: `LOAD fixed=311 roaming=77`, no errors, exit 0.
+
+**The checks changed.** One check added; `oxgate_water` untouched. It is not in the sweep: it takes over half an hour.
+
+**Not verified.** Windows, a window. The boat faults (`lift` is not run on G3 and G4, only on G2 and G5). A guest swimming out of the water. The guest's rides when another helper changes the route constants (the check follows them).
+
+**Backlog.** The town's guest half (Windows 727 and 731), then the gorge's.
+
+## Iteration 961 (2026-12-23 16:08): The farm stand by the farmhouse at Oxgate's south edge wears its painted model
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.881
+
+**What a player now sees.** The roadside farm stand in front of the farmhouse at Oxgate's south edge (`oxgate_edge_s4`) wears its painted model, the one the fruit stand on the highway has.
+
+**What was wrong.** The highway's landing (Iteration 954) brought the painted farm stand, and `tools/make_oxgate_edge.py` takes a painted model wherever there is one. The scene on main was not made again, so it held the plain stand while its maker would write the painted one.
+
+**What changed.** `oxgate_edge_s4.tscn`, made again by its maker: two lines. No other scene changes.
+
+**Verified.**
+- OXGATE_EDGE PASS (26 squares), and s4 is the only file it changes.
+- The makers of the highway, the strip, the hospital, the river flats, downtown, the county building, the campus and the quad were run on the same main: all PASS, and none changes a committed file. `make_region.py` writes the committed map again but for one `-0.0` where the PC writes `0.0`, the same number.
+- PAINTED WINDOWS PASS, `check_section oxgate` PASS.
+- The load check: `LOAD fixed=311 roaming=76`, no ERROR, exit 0.
+
+**Not verified.** A picture of the stand there. Main Street's maker was not run (card T01 says why).
+
+**Backlog.** Card T01 goes on: the east side, then the second college. Each landing from here also runs the neighbours' makers and looks for a scene left behind.
+
+## Iteration 962 (2026-12-23 16:11): A motorcycle can be had on a houseboat's deck, and stays there when the boat sails
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.882
+
+**What was asked.** Emmett, 2026-12-23: a hull people can walk on counts as ground for bikes and people-sized things.
+
+**What was wrong.** On the houseboat's deck a player asked for a motorcycle and was told there was no room. The game took every boat for a loose vehicle, and nothing may be set down on one of those.
+
+**What changed.** The hull of a boat people can walk on is ground for anything whose file says it is a bike (`core/vehicle.gd`). It is still not ground for a car, and a boat nobody walks on, or a bus, is ground for nothing. People and props were never stopped by this rule.
+
+**Verified.** Host and guest, on deep open water:
+- A motorcycle and a dirt bike asked for on the fore deck are made and stand upright there 3 s later. The boat floats as it did.
+- A sedan at the same place is refused, and the player told once.
+- The boat driven 20 m with the motorcycle on it: still on the deck, upright.
+- A crate stands there, and a guest's own motorcycle too, on the guest's machine as well.
+- `--bikeboat-break` (the old rule) fails 4 verdicts, and fails `spawn_spot`.
+- `spawn_spot`, `vehicles`, `houseboat` (host and guest, 150 ms of lag) and `houseboatprop` pass. The load check: `LOAD fixed=311 roaming=77`, exit 0, no errors.
+
+**The checks changed.** `bikeboat` is new. `spawn_spot` is stricter: eight more cases, a motorcycle and a sedan over a walkable boat, a boat nobody walks on, and a bus.
+
+**Not verified.** Nothing was seen on a screen. Riding the bike about on deck, or off it into the water, and rough water were not tried. Only the houseboat was tried.
+
+**Backlog.** A person asked for on deck is made there, but in one run on the old rule they were found on the seabed two seconds later. Most likely they walked off the bow; that is not proved.
+
+## Iteration 963 (2026-12-23 16:12): a four-metre hole in dry land beside the lake is closed: the ground's inside-the-line test no longer trusts one triangulation
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.883
+
+**What was wrong.** On main the MAPMARKS "water" check failed (Windows, and here): 1 of 33,497 dry places painted as water on the big map, at (-3580, 9780), 15 m above the water and 75 m from the lake's line; wet painted as land 0 of 8,389. That place is truly dry (map and game height 15.4 to 16.6 m), so the picture was right to be asked and wrong to say so. Cause: `core/earthworks.gd`, `_level_step`, classifies each 4 m tile of a square that no edge comes near by asking `Geometry2D.is_point_in_polygon` at its centre. That call triangulates the line; on the water's 397-place line the triangulation holds a sliver outside it, and the tile at (-3578, 9776) answered "inside": a tile 4 m across was dug to the bed (-4 m) in the game's own ground, not only in the picture (a centre 0.01 m off answered "outside").
+
+**What changed.** `core/earthworks.gd`: a new `_inside(centre, size, line)` asks the polygon test at the centre and at a second place of the tile, and takes the third place's answer when they disagree; `_level_step` uses it for the tile centres and for a square no edge comes near. All of such a tile is on one side of the line, so any place of it will do. It costs a second polygon test per such tile when the squares are got ready (not measured; the load check below ran as before).
+
+**Verified.**
+- Before (main at 1fc45669d): `MAPMARKS FAIL: water: ... of 33497 dry ones 1 as water { "sea": (-3580.0, 9780.0) }`, `MAPMARKS: FAIL (1)`. Found by printing the tile: the square's plan had one tile at 1.0 where `city.height` and the corners say 15.4 m.
+- After: `MAPMARKS: PASS` (same command, `--bake-dir` of its own).
+- The water game check, ground half (`--oxwater --oxwater-only=ground`): `OXGATE_WATER_GAME: PASS`, W4m: 5311 wet places, 0 painted as land, 0 dry ones painted as water (7 left out as edge). The boat, swimmers and car halves not rerun: the change touches the ground's tiles only.
+- Load check: `LOAD fixed=311 roaming=77`, no errors, exit 0.
+
+**Not verified.** Windows. The cost at start-up. Other lines of other works may hold a tile like this one; none is known.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

@@ -19,7 +19,7 @@ const NightGlass := preload("res://core/blocks/night_glass.gd")
 const CIVIC := ["Church", "County", "Police", "Fire", "OldMain", "President", "Chapel", "Union", "Agronomy", "Rhetoric", "Prairie", "Dining", "CityHall", "PostOffice", "Arena"]      # one of each at most to a square, walked into as the churches are
 
 ## Painted, with nothing to light (tools/make_painted_json.py's DARK).
-const NO_WINDOWS := ["vacant", "bay_row", "alley_garage", "kit_iron_", "kit_shed_", "raised_bed", "compost_bins", "_boards_painted", "campus_bollard"]
+const NO_WINDOWS := ["vacant", "bay_row", "alley_garage", "kit_iron_", "kit_shed_", "raised_bed", "compost_bins", "_boards_painted", "campus_bollard", "kit_backyard_", "kit_mailbox_", "bike_rack"]
 
 var piece := ""
 

@@ -1,0 +1,44 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
+
+[node name="oxgate_highway_62_54" type="Node3D"]
+script = ExtResource("block")
+title = "Ostrander's truck stop on the highway, north of Oxgate"
+ground_color = Color(0.36, 0.42, 0.27, 1)
+more = {"roads": false, "pavement_ring": false, "land_ground": true, "paint_reach": 50, "scatter": []}
+metadata/_about = "Oxgate's highway (docs/towns/oxgate_town.md). Written by tools/make_oxgate_highway.py: do not edit by hand."
+
+[node name="Paint" type="Node3D" parent="."]
+
+[node name="EastDrive" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 0, -24.5)
+script = ExtResource("paint")
+size = Vector2(10, 51)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="SouthDrive" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.5, 0, 6)
+script = ExtResource("paint")
+size = Vector2(83, 10)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="SouthCorner" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0, -3)
+script = ExtResource("paint")
+size = Vector2(10, 8)
+color = Color(0.24, 0.24, 0.25, 1)
+
+[node name="LorryPark" type="Node3D" parent="Paint"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.5, 0, -16)
+script = ExtResource("paint")
+size = Vector2(17, 68)
+color = Color(0.62, 0.59, 0.53, 1)
+
+[node name="Lamps" type="Node3D" parent="."]
+
+[node name="Lamp1" type="Node3D" parent="Lamps"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 35, 0, -16)
+script = ExtResource("lamp")

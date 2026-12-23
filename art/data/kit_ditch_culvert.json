@@ -1,15 +1,15 @@
 {
   "model": "kit_ditch_culvert",
   "file": "mods/base/models/kit_ditch_culvert.glb",
-  "bytes": 23952,
+  "bytes": 32516,
   "blender": "5.3.0",
-  "built": "2026-12-16",
-  "build_seconds": 0.14,
-  "triangles": 340,
+  "built": "2026-12-23",
+  "build_seconds": 0.13,
+  "triangles": 480,
   "size_m": [
     12.0,
-    3.16,
-    1.14
+    13.48,
+    1.26
   ],
   "roles": [
     "cattail_head",
@@ -22,7 +22,7 @@
     "grass_upper",
     "gravel"
   ],
-  "notes": "Oxgate edge roadside ditch & culvert (`kit_ditch_culvert`): 12.0 m V-shaped ditch lining (upper grass, damp lower grass, dark silty bottom, 5 cattails) meeting an east gravel field entrance over a corrugated steel culvert pipe mouth. Chosen sinking rule: invert sits at y = 0.00 m and shoulders at y = 0.68 m; sink -0.68 m in Y in a cut swale so shoulders and gravel pad sit flush at road grade. One seen part, NO collider.",
+  "notes": "Oxgate edge roadside ditch & culvert (`kit_ditch_culvert`): 12.0 m V-shaped ditch lining (upper grass, damp lower grass, dark silty bottom, 5 cattails) meeting an east gravel field entrance over a corrugated steel culvert pipe mouth. Chosen sinking rule: invert sits at y = 0.00 m and shoulders at y = 0.68 m; sink -0.68 m in Y in a cut swale so shoulders and gravel pad sit flush at road grade. One seen part; solid: the bottom, the banks and the drive. The drive has a gravel slope at each end, 1 in 6, 4.4 m long over the ground (12.0 m from toe to toe).",
   "markers": [],
   "parts": [
     {
@@ -34,7 +34,7 @@
         0
       ],
       "lean_deg": 0.0,
-      "triangles": 340,
+      "triangles": 356,
       "roles": [
         "ditch_silt",
         "grass_damp",
@@ -45,6 +45,20 @@
         "culvert_dark",
         "cattail_stalk",
         "cattail_head"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 124,
+      "roles": [
+        "ditch_silt"
       ]
     }
   ]

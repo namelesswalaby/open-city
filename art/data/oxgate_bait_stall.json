@@ -1,0 +1,47 @@
+{
+  "bytes": 274248,
+  "triangles_drawn": 798,
+  "surfaces_drawn": 3,
+  "triangles_solid": 480,
+  "vertices_drawn": 1594,
+  "images": [
+    {
+      "size": [
+        1024,
+        768
+      ],
+      "png_bytes": 175491,
+      "video_memory_rgba8_kb": 4096,
+      "video_memory_bc1_kb": 512
+    }
+  ],
+  "attributes": [
+    "COLOR_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0"
+  ],
+  "roles": {
+    "painted": [
+      1,
+      1,
+      1
+    ],
+    "wall": [
+      0.831,
+      0.784,
+      0.665
+    ]
+  },
+  "model": "oxgate_bait_stall",
+  "file": "mods/base/models/oxgate_bait_stall.glb",
+  "blender": "5.3.0",
+  "notes": "Oxgate's bait shop and farm stall, 1954: 10.6 x 8.8 m, a clapboard hut with its ridge at 4.7 m, a porch, and an open pine shed beside it. Step free: a front door 1.35 x 2.25 m, a door through to the shed 1.30 x 2.20 m and a back door 1.20 x 2.20 m. One image, 1024 across, painted by the script; the clapboard is the role `wall`, for the game to tint. The hut's room is a part of its own, `inside`.",
+  "size_m": [
+    10.69,
+    9.456,
+    4.7
+  ],
+  "triangles_outside": 600,
+  "triangles_inside": 198
+}

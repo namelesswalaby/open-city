@@ -1619,7 +1619,7 @@ def write_station():
     about = ("A programme that goes round: %d pieces written and played by a machine, and its host between them. Made by tools/make_claude_radio.py. " % songs +
              WHO["credit"])
     with open(os.path.join(out, "station.json"), "w", encoding="utf-8", newline="\n") as f:
-        json.dump({"name": "Claude Radio", "dial": 103.5, "about": about, "order": "list", "gain_db": STATION_GAIN_DB, "tracks": listed}, f, indent=2)
+        json.dump({"name": "Claude Radio", "off_air": True, "dial": 103.5, "about": about, "order": "list", "gain_db": STATION_GAIN_DB, "tracks": listed}, f, indent=2)
         f.write("\n")
     with open(os.path.join(out, "host_script.txt"), "w", encoding="utf-8", newline="\n") as f:
         f.write(("What the host says on Claude Radio, in order. Each line is played before the song it names.\n"
@@ -1634,7 +1634,7 @@ def write_station():
         with open(os.path.join(there, "station.json"), "w", encoding="utf-8", newline="\n") as f:
             json.dump({"name": NOTICE["name"], "dial": NOTICE["dial"], "order": "list",
                        "about": "Nobody broadcasts here: one notice saying how to make a station of your own. Copy this folder into your mod, put your music in it, and list it here.",
-                       "tracks": [{"file": NOTICE["file"] + ".ogg", "title": "This frequency is open", "by": "Claude Radio"}]}, f, indent=2)
+                       "tracks": [{"file": NOTICE["file"] + ".ogg", "title": "This frequency is open", "by": NOTICE["name"], "kind": "hosts"}]}, f, indent=2)
             f.write("\n")
     try:                                                                 # the station also carries the set, and its list is that tool's to write
         import make_claude_radio_set

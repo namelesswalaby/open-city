@@ -275,7 +275,7 @@ static func _level_step(l: Dictionary, face: float, rect: Rect2) -> Array:
 	var tile_near: Array = []
 	var size := rect.size.x / TILES
 	if near.is_empty():           # no edge within face of the square: all of it inside (1) or outside (0)
-		whole = 1.0 if Geometry2D.is_point_in_polygon(rect.get_center(), line) else 0.0
+		whole = 1.0 if _inside(rect.get_center(), rect.size.x, line) else 0.0
 	else:
 		tiles.resize(TILES * TILES)
 		for j in TILES:
@@ -290,8 +290,19 @@ static func _level_step(l: Dictionary, face: float, rect: Rect2) -> Array:
 						mine.append(a)
 						mine.append(b)
 				tile_near.append(mine)
-				tiles[j * TILES + i] = -1.0 if not mine.is_empty() else (1.0 if Geometry2D.is_point_in_polygon(tile.get_center(), line) else 0.0)
+				tiles[j * TILES + i] = -1.0 if not mine.is_empty() else (1.0 if _inside(tile.get_center(), size, line) else 0.0)
 	return [l["how"], l["y"], face, line, near, whole, tiles, tile_near, rect.position, size]
+
+
+## Is a place of a tile that no edge comes near inside the line? Geometry2D.is_point_in_polygon triangulates the
+## polygon, and on a long line (the Oxgate water's, 397 places) the triangulation can hold a sliver outside it, so
+## that one tile in a thousand answered "inside" (a dry place painted as water on the big map, at (-3580, 9780)).
+## All of such a tile is on one side, so two other places of it are asked too, and the answer is the two that agree.
+static func _inside(c: Vector2, size: float, line: PackedVector2Array) -> bool:
+	var a := Geometry2D.is_point_in_polygon(c, line)
+	if a == Geometry2D.is_point_in_polygon(c + Vector2(0.31, 0.17) * size, line):
+		return a
+	return Geometry2D.is_point_in_polygon(c + Vector2(-0.23, 0.29) * size, line)
 
 
 ## Does a segment come into a rectangle (or within it)? Clipped against it, Liang-Barsky.

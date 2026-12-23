@@ -454,7 +454,7 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--mode="):
 			start_mode = arg.get_slice("=", 1)
-		elif arg == "--skatenet" or arg == "--comeback" or arg == "--districtlook" or arg == "--dress" or arg == "--bugreport" or arg == "--world" or arg == "--home" or arg == "--homelife" or arg == "--deathhang" or arg == "--watchdog" or arg == "--lagrec" or arg == "--lagrecaboard" or arg == "--homesmap" or arg.begins_with("--trylist") or arg == "--homedoor" or arg == "--shophours" or arg == "--wardrobe" or arg == "--fitting" or arg == "--bedchest" or arg == "--stairbed" or arg == "--berth" or arg == "--sluice" or arg == "--milldrive" or arg == "--quarrydrive" or arg == "--troll" or arg == "--houseboat" or arg == "--houseboatprop" or arg == "--freight" or arg == "--mod" or arg == "--words" or arg.begins_with("--drivehud") or arg.begins_with("--hudbars") or arg.begins_with("--weathers") or arg.begins_with("--hudfocus") or arg.begins_with("--weaponsfit") or arg.begins_with("--photo"):
+		elif arg == "--skatenet" or arg == "--comeback" or arg == "--districtlook" or arg == "--dress" or arg == "--bugreport" or arg == "--world" or arg == "--home" or arg == "--homelife" or arg == "--deathhang" or arg == "--watchdog" or arg == "--lagrec" or arg == "--lagrecaboard" or arg == "--homesmap" or arg.begins_with("--trylist") or arg == "--homedoor" or arg == "--shophours" or arg == "--wardrobe" or arg == "--fitting" or arg == "--bedchest" or arg == "--stairbed" or arg == "--berth" or arg == "--sluice" or arg == "--milldrive" or arg == "--quarrydrive" or arg == "--troll" or arg == "--houseboat" or arg == "--houseboatprop" or arg == "--bikeboat" or arg == "--freight" or arg == "--mod" or arg == "--words" or arg.begins_with("--drivehud") or arg.begins_with("--hudbars") or arg.begins_with("--weathers") or arg.begins_with("--hudfocus") or arg.begins_with("--weaponsfit") or arg.begins_with("--photo"):
 			Net.no_capture = true      # (as for the tools in the line below)
 		elif arg.begins_with("--popin") or arg == "--talk" or arg == "--longdrive" or arg == "--tour" or arg == "--stepover" or arg.begins_with("--clothes") or arg == "--mapshots" or arg == "--closeten" or arg == "--squarejoins" or arg == "--roam":
 			Net.no_capture = true      # (as for the tools in the line below)
@@ -462,7 +462,7 @@ func _ready() -> void:
 			Net.no_capture = true      # (as for the tools in the line below)
 		elif arg in ["--west-cut", "--west-cut-check", "--north-check"]:
 			Net.no_capture = true
-		elif arg == "--oxwater":
+		elif arg == "--oxwater" or arg == "--oxwaterguest":
 			Net.no_capture = true
 		elif arg == "--shots" or arg == "--gorge" or arg == "--blockscene" or arg == "--playtest" or arg == "--clip" or arg == "--people" or arg.begins_with("--folk") or arg == "--weapons" or arg == "--drivers" or arg == "--stage" or arg == "--watch" or arg == "--lagtest" or arg == "--takecar" or arg == "--parkedtheft" or arg == "--onfoot" or arg == "--skate" or arg == "--arrive" or arg == "--uplands" or arg.begins_with("--navcheck") or arg == "--swim" or arg == "--harm" or arg == "--footing" or arg == "--fight" or arg == "--hands" or arg == "--carsound" or arg == "--brakes" or arg == "--handbrake" or arg.begins_with("--stopping") or arg == "--roll" or arg == "--padfeel" or arg == "--camwall" or arg == "--steerfeel" or arg == "--flight" or arg.begins_with("--airbar") or arg.begins_with("--preview") or (arg.begins_with("--radio") and not arg.begins_with("--radio-volume")) or arg == "--gore" or arg == "--cars" or arg == "--street" or arg == "--crowd" or arg == "--census" or arg == "--megacorpjobs" or arg == "--shopfronts" or arg == "--traffic" or arg == "--wreck" or arg.begins_with("--districts") or arg == "--slopes" or arg == "--limp" or arg == "--notes" or arg == "--hints" or arg == "--firsthints" or arg == "--options" or arg == "--ruleshelp" or arg == "--remap" or arg == "--cardamage" or arg == "--paintedcar" or arg == "--spike" or arg == "--windows" or arg == "--bulletmarks" or arg == "--fences" or arg == "--monument" or arg.begins_with("--carfire") or arg == "--crash" or arg == "--heavy" or arg == "--dodge" or arg == "--shells" or arg == "--passengers" or arg == "--temper" or arg == "--crowdfight" or arg == "--bumps" or arg.begins_with("--bumps=") or arg == "--brawl" or arg == "--brawl=guest" or arg == "--friendhurt" or arg == "--friendhurt=guest" or arg == "--copspanic" or arg == "--barks" or arg == "--barks=guest" or arg == "--traits" or arg == "--traits=guest" or arg == "--together" or arg == "--together=guest" or arg == "--aimed" or arg.begins_with("--aimed=") or arg == "--mood" or arg.begins_with("--mood=") or arg.begins_with("--robots") or arg.begins_with("--bodyhealth") or arg == "--hurtcost" or arg.begins_with("--mapaudit") or arg == "--police" or arg.begins_with("--pursuit") or arg == "--wanted" or arg.begins_with("--policeahead") or arg == "--arrest" or arg == "--wakeplaces" or arg == "--seatport" or arg == "--edgetalk" or arg == "--harmladder" or arg == "--court" or arg == "--rungseven" or arg == "--purseloss" or arg == "--lockdown" or arg == "--busclear" or arg == "--perimeter" or arg.begins_with("--shove") or arg.begins_with("--travel") or arg == "--pad" or arg == "--padplay" or arg == "--spawnmenu" or arg == "--ui" or arg.begins_with("--title") or arg.begins_with("--standing") or arg == "--still" or arg.begins_with("--minimap"):
 			Net.no_capture = true      # automated runs leave the real mouse alone
@@ -667,6 +667,7 @@ func _ready() -> void:
 			seater.run(self)
 		elif arg == "--arrest":          # development tool: nobody is arrested through a tank's armour, or from a moving car (tools/arrest.gd), then quit
 			var taker: Node = load("res://tools/arrest.gd").new()
+			taker.name = "ArrestTool"       # (the same on a guest: the two halves talk)
 			add_child(taker)
 			taker.run(self)
 		elif (arg == "--shove" or arg.begins_with("--shove=")) and get_node_or_null("ShoveTool") == null:     # (once only: "--shove --shove=trace" ran two copies at once, item 675) development tool: people on foot go round a parked car, they do not push it (tools/shove.gd), then quit
@@ -1566,7 +1567,7 @@ func _ready() -> void:
 			var helipops: Node = load("res://tools/heli_pops.gd").new()
 			add_child(helipops)
 			helipops.run(self)
-		elif arg == "--helikeys":     # check: the helicopter's own keys, its engine switch, its radio and HUD; Ctrl crouches on foot and does nothing in a car (tools/heli_keys.gd; item 240), then quit
+		elif arg == "--helikeys" or arg == "--helikeys-guest":     # check: the helicopter's own keys, its engine switch, its radio and HUD; Ctrl crouches on foot and does nothing in a car (tools/heli_keys.gd; item 240), then quit
 			Net.no_capture = true
 			var helikeys: Node = load("res://tools/heli_keys.gd").new()
 			add_child(helikeys)
@@ -1901,6 +1902,10 @@ func _ready() -> void:
 			var waterbar_tool: Node = load("res://tools/water_bar.gd").new()
 			add_child(waterbar_tool)
 			waterbar_tool.run(self)
+		elif arg == "--oxwaterguest":    # check, both halves (host and a guest): Oxgate's open water on a guest's screen (tools/oxwater_guest.gd; Iteration 935's owed half; with --map=base:region), then quit
+			var oxwg_tool: Node = load("res://tools/oxwater_guest.gd").new()
+			add_child(oxwg_tool)
+			oxwg_tool.run(self)
 		elif arg == "--oxwater":         # check: Oxgate's open water, piece 1, played: the land, the far view, a boat from the launch to the main river and back, swimmers out, a car down the ramp (tools/oxgate_water.gd; with --map=base:region), then quit
 			var oxwater_tool: Node = load("res://tools/oxgate_water.gd").new()
 			add_child(oxwater_tool)
@@ -2075,6 +2080,11 @@ func _ready() -> void:
 			freight_tool.name = "FreightCheck"       # (the same path on both machines: the guest reports to it)
 			add_child(freight_tool)
 			freight_tool.run(self)
+		elif arg == "--bikeboat":        # check, both halves (host and guest): a bike asked for on a boat's deck is made and stands there (tools/bike_boat.gd)
+			var bb_tool: Node = load("res://tools/bike_boat.gd").new()
+			bb_tool.name = "BikeBoatCheck"           # (the same path on both machines: the guest reports to it)
+			add_child(bb_tool)
+			bb_tool.run(self)
 		elif arg == "--houseboatprop":   # check, host only: a prop frozen on the houseboat deck sails with it (item 680; tools/houseboat_prop.gd)
 			var hbp_tool: Node = load("res://tools/houseboat_prop.gd").new()
 			add_child(hbp_tool)
@@ -4622,39 +4632,12 @@ func _radio_checks() -> Dictionary:
 		if listed and (again.get("index", -1) != 0 or absf(float(again.get("at", -1.0)) - 0.5) > 0.01):
 			out["wraps"] = false
 	out["ms"] = radio.stats["load_ms"]
-	# A station that talks: its host's lines are tracks like any other, one before each song.
-	# (Since the set of 2026-12-05 the station is the set and the first edition, about two hours round: the top of the range went from 90 to 150 minutes.)
-	# (Iteration 155, walaby's "Yes, merge it": one station. Claudia's 107.3 and Claude's answers to it,
-	# "claude_answers_NNN", are off the air; a story, "story_NNN", two hosts telling one part of the
-	# making, one to three minutes, takes the place of a host's line between two songs. Talk of either
-	# kind and a song take turns, so two talks never follow each other.)
-	var on_air := {"found": radio.stations.has("base:claude_radio"), "lines": 0, "songs": 0, "stories": 0, "turns": true, "minutes": 0.0,
-		"shortest_line": INF, "longest_line": 0.0, "stories_ok": true, "one_station": not radio.stations.has("base:claudia"), "answers": 0}
+	# (walaby, 2026-12-23: Claude Radio is off the dial, "supposed to be removed in favor for the remix tracks".
+	# Until then the check here held the base game to that one station, its host's lines and songs taking turns.)
+	var on_air := {"claude": radio.stations.keys().filter(func(id): return "claud" in str(id).to_lower() or "claud" in str(radio.stations[id]["name"]).to_lower()), "songs": 0, "talk": 0}
 	for id: String in radio.stations:
-		if id.begins_with("base:") and id != "base:claude_radio":
-			on_air["one_station"] = false
-	if on_air["found"]:
-		var listed_items: Array = radio.stations["base:claude_radio"]["tracks"]
-		var item_lengths: Array = radio._lengths["base:claude_radio"]
-		for i in listed_items.size():
-			var file := str(listed_items[i]["file"])
-			on_air["minutes"] += float(item_lengths[i]) / 60.0
-			if file.begins_with("claude_answers_"):
-				on_air["answers"] += 1
-			var story := file.begins_with("story_")
-			var spoken := file.begins_with("host_") or story
-			if spoken != (i % 2 == 0):
-				on_air["turns"] = false
-			if story:
-				on_air["stories"] += 1
-				if float(item_lengths[i]) < 30.0 or float(item_lengths[i]) > 200.0 or str(listed_items[i].get("kind", "")) != "hosts":
-					on_air["stories_ok"] = false
-			elif spoken:
-				on_air["lines"] += 1
-				on_air["shortest_line"] = minf(on_air["shortest_line"], float(item_lengths[i]))
-				on_air["longest_line"] = maxf(on_air["longest_line"], float(item_lengths[i]))
-			else:
-				on_air["songs"] += 1
+		for t: Dictionary in radio.stations[id]["tracks"]:
+			on_air["talk" if t["kind"] == "hosts" else "songs"] += 1
 	out["on_air"] = on_air
 	# Shuffle, tried on a made-up station of five tracks.
 	radio.stations["test:shuffle"] = {"order": "shuffle", "tracks": [{}, {}, {}, {}, {}]}
@@ -5087,10 +5070,8 @@ func _checks() -> void:
 			" ".join(["in_order", "wraps", "shuffles", "no_repeat"].map(func(k): return "%s %s" % [k, "yes" if air[k] else "NO"]))],
 		air["stations"] >= 2 and air["tracks"] >= 4 and air["unread"] == 0 and air["shortest"] > 10.0 and air["in_order"] and air["wraps"] and air["shuffles"] and air["no_repeat"])
 	var on_air: Dictionary = air["on_air"]
-	_check("one station talks between its songs: Claude Radio is the base game's only station (%s), %d songs and between them %d lines from its host and %d stories (each half a minute to three and a third, kind hosts: %s), talk and song taking turns (%s), %.1f minutes round (the lines run %.0f to %.0f s); %d of the old answers to Claudia" % [
-			on_air["one_station"], on_air["songs"], on_air["lines"], on_air["stories"], on_air["stories_ok"], on_air["turns"], on_air["minutes"], on_air["shortest_line"], on_air["longest_line"], on_air["answers"]],
-		on_air["found"] and on_air["one_station"] and on_air["answers"] == 0 and on_air["stories_ok"] and on_air["songs"] >= 8 and on_air["lines"] + on_air["stories"] == on_air["songs"] and on_air["turns"]
-			and on_air["minutes"] > 25.0 and on_air["minutes"] < 150.0 and on_air["shortest_line"] > 15.0 and on_air["longest_line"] < 50.0)
+	_check("neither Claude Radio nor Claudia's station is on the dial (%s), and there is music on it: %d songs, %d spoken pieces" % [on_air["claude"], on_air["songs"], on_air["talk"]],
+		on_air["claude"].is_empty() and on_air["songs"] >= 8)
 	var bot_radio: Dictionary = combat_test.get("bot_radio", {})
 	_check("a car's radio comes on when a player first gets in, the driver can retune it, and nobody else can (the bot's car: %s; refused %d)" % [bot_radio, radio.stats["refused"]],
 		radio.stations.has(str(bot_radio.get("left_on", ""))) and bot_radio.get("left_on", "") != bot_radio.get("own", "") and radio.stats["tunes"] >= 2 and radio.stats["refused"] >= 1)

@@ -128,6 +128,9 @@ thing="from a later build"
 
 def real_user_folder() -> str:
     """Where the game would keep its files for the real user (never touched by a run)."""
+    for a in sys.argv[1:]:
+        if a.startswith("--real-folder="):      # (a stand-in folder, to show the check on a machine where it is not on by itself)
+            return a.split("=", 1)[1]
     if sys.platform == "win32":
         base = os.environ.get("APPDATA_REAL") or os.environ.get("APPDATA", "")
     elif sys.platform == "darwin":
@@ -169,6 +172,10 @@ def run_game(exe: str, home: str, log_path: str, fault: str = "", frames: int = 
     env.pop("OC_FILES_FAULT", None)
     if fault:
         env["OC_FILES_FAULT"] = fault
+    if "--touch-real" in sys.argv[1:]:      # made fault: this run writes a file in the real folder, as the game did on Windows
+        os.makedirs(real_user_folder(), exist_ok=True)
+        with open(os.path.join(real_user_folder(), "touched.cfg"), "w") as f:
+            f.write(str(time.time()))
     t0 = time.time()
     quit_after = ["--quit-after", str(frames)] if frames else []     # (the seed: quits by itself, so the files kept on quitting are written)
     p = subprocess.Popen([exe, "--headless", "--path", ROOT] + quit_after + ["--", "--solo"], env=env,
@@ -285,7 +292,7 @@ def judge(case: str, name: str, res: dict) -> list:
     return out
 
 
-def main() -> int:
+def run_cases() -> int:
     given, jobs, only, fault = "", 4, "", ""
     for a in sys.argv[1:]:
         if a.startswith("--godot="):
@@ -300,9 +307,6 @@ def main() -> int:
     logs = os.path.join(ROOT, ".test", "files")
     os.makedirs(logs, exist_ok=True)
     scratch = tempfile.mkdtemp(prefix="oc_files_")
-    real = real_user_folder()
-    real_before = folder_state(real) if sys.platform == "win32" else []      # (only where the fault was: on a Mac other copies of the game, a teammate's, write there while this runs)
-    # (on Windows this is read before APPDATA is pointed anywhere else: the run sets it per child)
     try:
         seed_home = os.path.join(scratch, "seed")
         ud = os.path.join(seed_home, UD)
@@ -315,11 +319,6 @@ def main() -> int:
         need = [p for n in FILES for p in targets(ud, n)[:1]] if baked_dir(ud) else []
         if why or len(need) < len(FILES) or not all(os.path.isfile(p) for p in need):
             print("FILES seed: the game with whole files did not make them all: %s" % (why or "missing %s" % [n for n in FILES if not baked_dir(ud) or not targets(ud, n)]))
-            print("FILES: FAIL")
-            return 1
-        if sys.platform == "win32" and folder_state(real) != real_before:
-            print("FILES seed: something changed in the real user folder %s: the run is not in its scratch home" % "(hidden)")
-            print("FILES: FAIL")
             return 1
         print("FILES seed: up in %.1f s, %d kept squares (%.0f s)" % (res["up"], len(targets(ud, "squares")), time.time() - t))
         cases = [(n, f) for n in FILES for f in FAULTS] + [("world", "records")]
@@ -354,10 +353,27 @@ def main() -> int:
                     said = next((ln for ln in r["lines"] if re.search(FILES[case.split("_")[0]][1], ln)), "")
                     print("FILES %-16s pass: up in %.1f s; %s" % (case, r["up"], said.strip()[:140]))
         print("FILES: %d of %d cases failed" % (failed, len(cases)))
-        print("FILES: %s" % ("FAIL" if failed or not cases else "PASS"))
         return 1 if failed or not cases else 0
     finally:
         shutil.rmtree(scratch, ignore_errors=True)
+
+
+def main() -> int:
+    """The cases, then (on Windows, or with --check-real) one look at the real user folder: whichever way the cases
+    ended, early return or not, it must hold the same files, sizes and times as before them (item 667)."""
+    on = sys.platform == "win32" or "--check-real" in sys.argv[1:]      # (not by itself on a Mac: other copies of the game, a teammate's, write there while this runs)
+    real = real_user_folder()
+    before = folder_state(real) if on else []
+    code = run_cases()
+    if on:
+        after = folder_state(real)
+        if after != before:
+            print("FILES real folder: CHANGED during the run (%d files before, %d after): the run was not in its scratch home" % (len(before), len(after)))
+            code = 1
+        else:
+            print("FILES real folder: unchanged (%d files)" % len(after))
+    print("FILES: %s" % ("PASS" if code == 0 else "FAIL"))
+    return code
 
 
 if __name__ == "__main__":

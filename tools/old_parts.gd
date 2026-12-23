@@ -27,6 +27,7 @@ var solo := false
 var _known: Dictionary = {}      # pieces already lying there (instance ids)
 var _old: Array = []             # the pieces of the body watched now
 var _report = null
+var _blind_done := false
 
 
 func run(m: Node) -> void:
@@ -117,7 +118,9 @@ func _late(spawn: Vector3) -> void:
 	await _wait(5.0)
 	var mid := await _pieces_on(guest_id)
 	_say(combat.is_dead(1) and mid.has("guest"), "late: still dead, the guest answered")
-	print("OLDPARTS late: the guest shows %d old pieces while the host lies dead; the host %d" % [int(mid.get("guest", {}).get("pieces", -1)), int(mid["host"]["pieces"])])
+	var seen := int(mid.get("guest", {}).get("pieces", -1))
+	print("OLDPARTS late: the guest shows %d old pieces while the host lies dead; the host %d" % [seen, int(mid["host"]["pieces"])])
+	_say(seen > 0, "late: the late guest sees pieces of the old body while the host lies dead (%d), so that none after is not just none ever" % seen)
 	await _wait(float(Rules.get_value("base:respawn_time", 3.0)))
 	p.ask_back()
 	var asked := Time.get_ticks_msec()
@@ -193,7 +196,11 @@ func _look_here() -> Dictionary:
 		for part_name in p.figure.def.get("parts", {}):
 			missing += int(not p.figure.parts.has(part_name))
 		bodies[int(p.peer_id)] = {"parts": p.figure.parts.size(), "missing": missing, "figures": figures, "limp": p._limp.bodies.size()}
-	return {"pieces": _left(_old), "bodies": bodies}
+	var n := _left(_old)
+	if not multiplayer.is_server() and OS.get_cmdline_user_args().has("--oldparts-blind") and not _blind_done:
+		n = 0            # made fault (guest only, once): it shows no pieces at the middle look
+		_blind_done = true
+	return {"pieces": n, "bodies": bodies}
 
 
 ## From now on a new loose piece belongs to the body watched.

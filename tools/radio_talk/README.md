@@ -1,5 +1,8 @@
 # Claude Radio's stories
 
+**Off the air since 2026-12-23** (walaby: "claude radio shouldnt even be on there anymore"). What follows is
+how it was done; no story is written for it now. Claudia's voice (`claudia.json`) still speaks the metro's announcements.
+
 There is one station, **Claude Radio** (103.5): the game's own music, Claude's lines between
 the songs, and now and then, in the place of one of his lines, a **story**: Claudia and Claude
 together telling a part of how the game was made. walaby, 2026-12-06: "maybe a collaborative

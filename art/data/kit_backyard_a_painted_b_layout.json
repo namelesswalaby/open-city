@@ -1,0 +1,20 @@
+{"size": [1024, 320], "pieces": [
+{"name": "plot", "rect": [8, 8, 251, 254], "wrap": false, "metres": [3.8, 3.84]},
+{"name": "leaf0", "rect": [688, 8, 223, 56], "wrap": false, "metres": [3.6, 0.9]},
+{"name": "leaf1", "rect": [720, 232, 223, 56], "wrap": false, "metres": [3.6, 0.9]},
+{"name": "leaf2", "rect": [688, 80, 223, 56], "wrap": false, "metres": [3.6, 0.9]},
+{"name": "leaf3", "rect": [280, 216, 223, 56], "wrap": false, "metres": [3.6, 0.9]},
+{"name": "timber", "rect": [280, 120, 64, 64], "wrap": false, "metres": [1.0, 1.0]},
+{"name": "steel", "rect": [608, 8, 64, 64], "wrap": false, "metres": [1.0, 1.0]},
+{"name": "line", "rect": [520, 208, 24, 24], "wrap": false, "metres": [1.0, 1.0]},
+{"name": "sheet", "rect": [488, 8, 99, 101], "wrap": false, "metres": [0.9, 0.92]},
+{"name": "shirt0", "rect": [928, 120, 74, 95], "wrap": false, "metres": [0.62, 0.8]},
+{"name": "shirt1", "rect": [280, 8, 74, 95], "wrap": false, "metres": [0.62, 0.8]},
+{"name": "sleeve", "rect": [808, 152, 29, 36], "wrap": false, "metres": [0.24, 0.3]},
+{"name": "towel", "rect": [928, 8, 77, 95], "wrap": false, "metres": [0.7, 0.86]},
+{"name": "compost slats", "rect": [376, 8, 94, 82], "wrap": false, "metres": [1.05, 0.92]},
+{"name": "compost heap", "rect": [376, 112, 84, 84], "wrap": false, "metres": [1.05, 1.05]},
+{"name": "barrel", "rect": [480, 128, 134, 64], "wrap": false, "metres": [2.1, 1.0]},
+{"name": "barrel lid", "rect": [632, 152, 68, 68], "wrap": false, "metres": [0.68, 0.68]},
+{"name": "basket", "rect": [720, 152, 65, 42], "wrap": false, "metres": [0.5, 0.32]}
+]}

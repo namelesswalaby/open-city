@@ -4,7 +4,7 @@
 [ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
 [ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
 [ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_bike_rack.glb" id="kit_bike_rack"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_bike_rack_painted.glb" id="kit_bike_rack_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/oxgate_campus_bollard_painted.glb" id="oxgate_campus_bollard_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/oxgate_campus_chapel_painted.glb" id="oxgate_campus_chapel_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/oxgate_chapel_boards_painted.glb" id="oxgate_chapel_boards_painted"]
@@ -90,7 +90,7 @@ metadata/pad = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.0, 0, 2.5)
 metadata/pad = false
 
-[node name="Bikes1" parent="Buildings" instance=ExtResource("kit_bike_rack")]
+[node name="Bikes1" parent="Buildings" instance=ExtResource("kit_bike_rack_painted")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.4, 0, 36.6)
 metadata/pad = false
 

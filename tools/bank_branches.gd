@@ -13,7 +13,8 @@ extends Node
 ##   B-1 before any building places it, the second branch's vault and drawer hold nothing: an unplaced
 ##      branch costs the town nothing (item 794, run 2);
 ##   B4 the host's own player, bare-handed, is refused (nothing moves, no alarm); after hours, armed, refused
-##      too; then armed, in hours, holds up the second branch (turned a quarter round): its purse up by
+##      too; then armed, in hours, holds up the second branch (turned a quarter round) twice: paid what the
+##      drawer's rate and the two holds' seconds come to (--branch-break=short must FAIL), its purse up by
 ##      what left that branch's drawer, the second branch's alarm rung once, each alarm hook naming the
 ##      second branch at its Alarm, worked out here from the building's transform and branches.json's
 ##      alarm_at, and Open City Bank's drawer, vault and alarms untouched.
@@ -193,6 +194,11 @@ func _host() -> void:
 	var n1: int = main.bank_branches.serve(1, "test_branch", "hold_up")
 	var n2: int = main.bank_branches.serve(1, "test_branch", "hold_up")
 	var took := n1 + n2
+	# (what two holds ought to bring, from the file alone: the drawer's rate, each hold's seconds. A balanced
+	# underpayment passed before: item 794, Codex 2026-12-23)
+	var secs := float(main.bank_branches.file().get("use", {}).get("hold_secs", 3.0))
+	var rate := float(b.branch_cfg("test_branch").get("drawer", {}).get("rate", 15))
+	var due := mini(drawer0, int(floor(rate * secs * 2.0 + 0.001)))
 	var home1 := [e.balance("drawer:bank"), e.balance("vault:bank"), b.alarms.size()]
 	var aa: Array = b.branch_cfg("test_branch").get("alarm_at", [])
 	var where: Vector3 = (main.bank_branches.placed["test_branch"] as Node3D).global_transform * Vector3(aa[0], aa[1], aa[2])
@@ -200,9 +206,9 @@ func _host() -> void:
 	for info: Dictionary in rang:
 		right = right and str(info.get("branch")) == "test_branch" and int(info.get("peer")) == 1 and (info.get("at", Vector3.INF) as Vector3).distance_to(where) < 0.01
 	_say(right, "B4b each alarm hook named the second branch at its alarm %s: %s" % [str(where), str(rang)])
-	_say(took > 0 and e.purse("peer 1") == mine0 + took and e.balance("drawer:test_branch") == drawer0 - took and b.alarms_at("test_branch").size() == al0 + 1 and rang.size() == 2 and home1 == home0,
-		"B4 held up: purse +%d, the branch's drawer %d from %d, its alarms %d from %d, alarm hooks %d, Open City Bank's drawer, vault, alarms %s (were %s)" % [
-			e.purse("peer 1") - mine0, e.balance("drawer:test_branch"), drawer0, b.alarms_at("test_branch").size(), al0, rang.size(), str(home1), str(home0)])
+	_say(took == due and n1 > 0 and n2 > 0 and e.purse("peer 1") == mine0 + took and e.balance("drawer:test_branch") == drawer0 - took and b.alarms_at("test_branch").size() == al0 + 1 and rang.size() == 2 and home1 == home0,
+		"B4 held up twice for %.1f s at %.0f a second, %d due, %d and %d paid: purse +%d, the branch's drawer %d from %d, its alarms %d from %d, alarm hooks %d, Open City Bank's drawer, vault, alarms %s (were %s)" % [
+			secs, rate, due, n1, n2, e.purse("peer 1") - mine0, e.balance("drawer:test_branch"), drawer0, b.alarms_at("test_branch").size(), al0, rang.size(), str(home1), str(home0)])
 	await _wait(1.0)
 	var c2: Vector3 = _counter("test_branch")
 	Net.share("branches_expect", {"purse": e.purse(gk), "account": b.account(gk),

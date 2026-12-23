@@ -95,9 +95,11 @@ import make_oxgate_crossroads  # noqa: E402  (Oxgate's highway strip, a pad at a
 import make_oxgate_hospital  # noqa: E402  (Oxgate's hospital superblock and the map's streets round it: detail drawing 6)
 import make_oxgate_main  # noqa: E402  (Oxgate's Main Street west of the highway, a block at a time: docs/towns/oxgate_slice.md)
 import make_oxgate_edge  # noqa: E402  (Oxgate's ragged edge, a side of town at a time: NOW.md item 553)
+import make_oxgate_highway  # noqa: E402  (the shops on Oxgate's highway outside the strip, a place at a time: docs/towns/oxgate_town.md)
 import make_oxgate_downtown  # noqa: E402  (Oxgate's downtown beside Main Street, a signed piece at a time: docs/towns/oxgate.md)
 import make_oxgate_county  # noqa: E402  (Oxgate's county building, police and the streets behind them: docs/towns/oxgate_slice.md)
 import make_oxgate_campus  # noqa: E402  (Oxgate's university, the row that faces the town: docs/towns/oxgate_slice.md)
+import make_oxgate_quad  # noqa: E402
 import make_oxgate_river  # noqa: E402  (Oxgate's river at Main: the gorge and Main Street's bridge over it, docs/towns/oxgate_slice.md section 3)
 import make_oxgate_water  # noqa: E402  (Oxgate's open water along the south, a piece at a time: docs/towns/oxgate_brief.md section 1)
 import make_oxgate_arm  # noqa: E402  (Oxgate's smaller arm of water, S1 to S8, dug beside the lake on a branch of its own)
@@ -3439,10 +3441,12 @@ def build():
     squares += [tuple(c["at"]) for c in make_oxgate_crossroads.cells()]
     squares += [tuple(c["at"]) for c in make_oxgate_hospital.cells()]
     squares += [tuple(c["at"]) for c in make_oxgate_edge.cells()]
+    squares += [tuple(c["at"]) for c in make_oxgate_highway.cells()]
     squares += [tuple(c["at"]) for c in make_oxgate_main.cells()]
     squares += [tuple(c["at"]) for c in make_oxgate_downtown.cells()]
     squares += [tuple(c["at"]) for c in make_oxgate_county.cells()]
     squares += [tuple(c["at"]) for c in make_oxgate_campus.cells()]
+    squares += [tuple(c["at"]) for c in make_oxgate_quad.cells()]
     main_runs = [[((i - 0.5) * CELL, (j - 0.5) * CELL) for i, j in r["run"]] for r in PLAT["main_roads"] + NORTH["main_roads"] + EAST["main_roads"] + SOUTH["main_roads"] + WEST["main_roads"] + NORTH_EAST["main_roads"]]
     line, line_notes, line_fill = ditch_line(land, natural, cut, out_ways, main_runs, squares, true_cut)
     pit, pit_ways = old_pit(land, out_ways)
@@ -3481,14 +3485,14 @@ def build():
                                      {"kinds": ["avenue", "ramp"], "model": "base:models/traffic_light_mast_short.glb"}]},
         "legend": {ch: legend[ch] for ch in sorted({c for row in g_rows for c in row} - {"."})},
         "grid": {"origin": g_origin, "rows": g_rows, "turns": ["".join(r) for r in turns]},
-        "roads": make_oxgate_hospital.roads() + make_oxgate_campus.roads(), "main_roads": PLAT["main_roads"] + NORTH["main_roads"] + EAST["main_roads"] + SOUTH["main_roads"] + WEST["main_roads"] + NORTH_EAST["main_roads"],
-        "earthworks": [pit, hole] + ([line_fill] if line_fill else []) + [DAM_WORKS, ROWING_BANK, BRANCHES_CUT, BRANCHES_LAKE_RAMP, north_arrivals.court()] + east_end_earth + (make_oxgate_river.earthworks() if river else []) + (make_oxgate_water.earthworks(H, out_rivers) if water else []) + (make_oxgate_arm.earthworks(H, out_rivers) if arm else []),
+        "roads": make_oxgate_hospital.roads() + make_oxgate_campus.roads() + make_oxgate_quad.roads(), "main_roads": PLAT["main_roads"] + NORTH["main_roads"] + EAST["main_roads"] + SOUTH["main_roads"] + WEST["main_roads"] + NORTH_EAST["main_roads"],
+        "earthworks": [pit, hole] + ([line_fill] if line_fill else []) + [DAM_WORKS, ROWING_BANK, BRANCHES_CUT, BRANCHES_LAKE_RAMP, north_arrivals.court()] + east_end_earth + (make_oxgate_river.earthworks() if river else []) + (make_oxgate_water.earthworks(H, out_rivers) if water else []) + (make_oxgate_arm.earthworks(H, out_rivers) if arm else []) + make_oxgate_highway.earthworks(),
         "waters": [reservoir, hole_water],
         "rivers": out_rivers,
         "canals": [{"name": CANAL["name"], "bed": CANAL["bed"], "run": [[(i - 0.5) * CELL, (j - 0.5) * CELL] for i, j in CANAL["corners"]]}],
         "ways": out_ways + [north_arrivals.approach()],
         "lines": [line, q_line] + mega_lines,
-        "cells": HAND_CELLS + (make_oxgate_river.cells() if river else []) + make_oxgate_downtown.cells() + make_oxgate_county.cells() + make_oxgate_campus.cells() + WALABYS_CELLS + town_cells() + make_pharma_works.cells() + make_mrmc.cells() + make_prison.cells() + make_oxgate_flats.cells() + make_oxgate_crossroads.cells() + make_oxgate_hospital.cells() + make_oxgate_edge.cells() + make_oxgate_main.cells() + ([OLD_PIT["block"]] if installed(OLD_PIT["block"]["block"]) else []) + home_cells,
+        "cells": HAND_CELLS + (make_oxgate_river.cells() if river else []) + make_oxgate_downtown.cells() + make_oxgate_county.cells() + make_oxgate_campus.cells() + make_oxgate_quad.cells() + WALABYS_CELLS + town_cells() + make_pharma_works.cells() + make_mrmc.cells() + make_prison.cells() + make_oxgate_flats.cells() + make_oxgate_crossroads.cells() + make_oxgate_hospital.cells() + make_oxgate_edge.cells() + make_oxgate_highway.cells() + make_oxgate_main.cells() + ([OLD_PIT["block"]] if installed(OLD_PIT["block"]["block"]) else []) + home_cells,
         "homes": homes,
         "districts": districts_record(),
         "map_view": {"places": map_places(pit, hole) + [north_arrivals.PLACE], "picture_most": 4096},   # (20 km: 5 m to a dot, so a street shows on the corner map)
@@ -3836,7 +3840,7 @@ EDGE_DISTRICT = ("base:oxgate_edge", "x")
 
 def edge_squares():
     out = []
-    for tool in (make_oxgate_flats, make_oxgate_crossroads, make_oxgate_hospital, make_oxgate_edge, make_oxgate_main, make_oxgate_downtown, make_oxgate_county, make_oxgate_campus):
+    for tool in (make_oxgate_flats, make_oxgate_crossroads, make_oxgate_hospital, make_oxgate_edge, make_oxgate_main, make_oxgate_downtown, make_oxgate_county, make_oxgate_campus, make_oxgate_quad):
         out += [tuple(c["at"]) for c in tool.cells()]
     return out
 

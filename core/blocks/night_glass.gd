@@ -193,6 +193,7 @@ static var _lit_break := "--nightlit-break" in OS.get_cmdline_user_args()   # (t
 const ROOMS_LEVEL := 0.55               # a lit room's light, against a lit window's (the signs lead)
 static var _rooms_break := "--rooms-break" in OS.get_cmdline_user_args()   # (item 822's fault: the rooms list is ignored)
 static var _shift_break := "--mask-shift-break" in OS.get_cmdline_user_args()   # (its fault: the mask's windows drawn 6 texels right and down, their numbers kept)
+static var _thin_break := OS.get_cmdline_user_args().has("--mask-thin-break")     # (each window's rim dark: tools/painted_night.gd N1 must FAIL)
 static var _painted_data := {}          # model name -> its entry in the mods' painted.json files
 static var _painted_far := {}           # the "far" defaults
 static var _painted_read := false
@@ -375,6 +376,9 @@ static func window_mask(model: String, list := "windows") -> Texture2D:
 		var y1 := clampi(roundi(float(r[3]) / float(step)), y0 + 1, h)
 		var off := 6 if _shift_break else 0
 		img.fill_rect(Rect2i(x0 + off, y0 + off, x1 - x0, y1 - y0), Color8(e[1], e[1], e[1]))
+		if _thin_break and x1 - x0 > 2 and y1 - y0 > 2:
+			img.fill_rect(Rect2i(x0, y0, x1 - x0, y1 - y0), Color8(0, 0, 0))
+			img.fill_rect(Rect2i(x0 + 1, y0 + 1, x1 - x0 - 2, y1 - y0 - 2), Color8(e[1], e[1], e[1]))
 	var tex: Texture2D = ImageTexture.create_from_image(img) if n > 0 else null
 	_masks[mkey] = tex
 	return tex

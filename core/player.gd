@@ -865,6 +865,7 @@ func _physics_process(delta: float) -> void:
 			var braking := 0.0
 			var pitch := 0.0
 			var hand := 0.0
+			var yaw := 0.0
 			if not Net.ui_open:
 				# Keys W and S, or the pad's triggers (core/controls.gd); the left stick steers.
 				# Shaped by each stick and trigger's dead zone and curve (core/controls.gd, "sticks"): as far as it is pushed.
@@ -886,6 +887,7 @@ func _physics_process(delta: float) -> void:
 					throttle = Controls.axis("heli_down", "heli_up", "trigger")
 					pitch = Controls.axis("heli_nose_down", "heli_nose_up", "pitch")
 					steer = Controls.axis("heli_right", "heli_left", "steer")
+					yaw = Controls.axis("heli_yaw_right", "heli_yaw_left", "steer")      # (the nose alone: card Q5)
 					braking = 0.0
 					hand = 0.0
 					if InputMap.has_action("engine") and Input.is_action_just_pressed("engine"):
@@ -933,7 +935,7 @@ func _physics_process(delta: float) -> void:
 						and (throttle > 0.0 or vehicle.leave_hold() > 0.0):
 					_engine_asked = Time.get_ticks_msec()
 					vehicle.rpc_id(1, "request_engine", true)
-			vehicle.drive(throttle, steer, braking, pitch, hand)
+			vehicle.drive(throttle, steer, braking, pitch, hand, yaw)
 			if not vehicle.tank.is_empty():
 				_tank_gun()
 			return

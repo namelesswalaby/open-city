@@ -106,4 +106,4 @@ Commands: `docs/testing_catalog.md`.
 ## The radio
 
 - Stations are grouped by genre, style or mood.
-- Claude Radio comes off the dial. Until that job lands it is still in `mods/base/radio/claude_radio/`. No dev stories are written for it.
+- Claude Radio is off the dial (Iteration 945). Its files stay in `mods/base/radio/claude_radio/`, unplayed. No dev stories are written for it.
