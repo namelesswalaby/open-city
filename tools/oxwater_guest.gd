@@ -11,7 +11,7 @@ extends Node
 ##   G3 the host drives a motorboat west along piece 2's route with the guest riding in it: the host has the guest
 ##      in a seat, the guest says it is in the boat, both copies of the boat are within 4 m and the host's boat
 ##      is never aground
-##   G4 the guest drives a motorboat of its own (asked for with request_spawn) west to within 55 m of x -4900 and
+##   G4 the guest drives a motorboat of its own (asked for with request_spawn) west to within 55 m of the west end and
 ##      back, then out along the builder's route north: never aground, there, and both copies within 4 m
 ##   G5 the guest stands on the steepest bank: walks up from its foot to the top and stands there, and the host
 ##      has it within 2.5 m, on the ground (not through it, not floating)
@@ -235,7 +235,7 @@ func _guest_boat() -> void:
 		_say(false, "G4 the guest finished its three legs")
 		return
 	var theirs: Vector3 = res_n["end"]
-	_say(res_w["reached"] and res_b["reached"] and res_w["aground"] == 0 and res_b["aground"] == 0, "G4 west to within 55 m of x -4900 and back: %s and %s, aground in %d and %d steps" % [res_w["reached"], res_b["reached"], res_w["aground"], res_b["aground"]])
+	_say(res_w["reached"] and res_b["reached"] and res_w["aground"] == 0 and res_b["aground"] == 0, "G4 west along piece 2 and 3 to within 55 m of the west end and back: %s and %s, aground in %d and %d steps" % [res_w["reached"], res_b["reached"], res_w["aground"], res_b["aground"]])
 	_say(res_n["reached"] and res_n["aground"] == 0, "G4 north out along the builder's route: %s, aground in %d steps, the least under the keel %.2f m" % ["there" if res_n["reached"] else "SHORT at (%.0f, %.0f)" % [res_n["at"].x, res_n["at"].y], res_n["aground"], res_n["least"]])
 	_say(v.global_position.distance_to(theirs) <= 4.0 and v.global_basis.y.dot(Vector3.UP) > 0.8, "G4 the host's boat is %.2f m from the guest's and upright (%.2f)" % [v.global_position.distance_to(theirs), v.global_basis.y.dot(Vector3.UP)])
 	await _ask("exit", [])

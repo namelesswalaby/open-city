@@ -83510,6 +83510,29 @@ A separate run with the far meshes off from the start (`--farcar-off`) also coun
 **The check changed.** `farcar_draws` is stricter, and `--draws-fault=pair` is in the sweep's list of made faults.
 
 **Not verified.** These are draws counted from the scene, headless, not frame time on a graphics card. It is one place with many parked cars; elsewhere the saving is smaller. 57 cars about have a far mesh; the 21 pickups and one Switchback past 60 m there are still drawn in all their parts.
+## Iteration 960 (2026-12-23 16:02): Oxgate's open water on a guest's screen is checked: Iteration 935's owed guest half passes (G1 to G5)
+
+*Written by Claudia, on the Mac.*
+
+**What a player sees.** Nothing new; the game is not changed. A guest on Oxgate's water sees the same water and waterline as the host, drives a car down the ramp, rides in the host's boat, drives a boat of its own west and north, and stands on a bank, with nobody through the ground or floating.
+
+**What changed.** Tests only, so no version step. New `tools/oxwater_guest.gd` (`--oxwaterguest --map=base:region`, host and guest; `--oxwaterguest-only=water|car|hostboat|boat|bank` for one part). It reads the route constants from `tools/oxgate_water.gd` (so it follows the water's pieces: after piece 3 the west run goes to x -6700) and does not edit that file. The host asks the guest to do things through one rpc and reads the answers.
+- G1 the guest's ground and waterline at 99 places along both routes, the shore and the ramp are the host's to 2 cm (60 of them wet).
+- G2 the guest asks for a sedan (`request_spawn`) above the ramp, gets in and drives it into the water; never stopped on dry ground (slowest 8.0 m/s), the host's copy 0.00 m from the guest's, standing on the ground while dry.
+- G3 the host drives a motorboat west with the guest in a seat: the host has it in the seat, the boats are 0.80 m apart, never aground (1.16 m under the keel at least).
+- G4 the guest's own motorboat, west to the west end (piece 3) and back, then north along the builder's route: no step aground, boats 1.91 m apart, upright.
+- G5 the guest walks up the steepest bank and stands: 0.00 m from where it says, 0.01 m under the ground's line.
+
+**Verified.** Headless on Mark, a host and a guest, on main at 20 minutes past three (piece 3 in).
+- Full run: `OXWATERGUEST: PASS`, host and guest exit 0, about 33 minutes wall time (the boats run at the game's own pace).
+- Made faults, on the guest alone, each FAIL on the host: `--oxwaterguest-break=wet` (waterline 1 m high): G1, 1.000 m; `--oxwaterguest-break=lift` (everything shown 3 m high): G2 (3.00 m), and on its own G5 (3.00 m). Run on one part each, as above.
+- Load check: `LOAD fixed=311 roaming=77`, no errors, exit 0.
+
+**The checks changed.** One check added; `oxgate_water` untouched. It is not in the sweep: it takes over half an hour.
+
+**Not verified.** Windows, a window. The boat faults (`lift` is not run on G3 and G4, only on G2 and G5). A guest swimming out of the water. The guest's rides when another helper changes the route constants (the check follows them).
+
+**Backlog.** The town's guest half (Windows 727 and 731), then the gorge's.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
