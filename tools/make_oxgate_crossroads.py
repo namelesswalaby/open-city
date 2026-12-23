@@ -14,6 +14,7 @@ two lanes on the map today, so the forecourt is 9 m deeper until it is widened).
 change this and run it.
 """
 import json
+import math
 import os
 import sys
 
@@ -253,7 +254,7 @@ def green(row, side):
     px, pz = pylon_at(row, side)
     vx = sorted((m * (x0 + 2.5), m * (x1 - 3.0)))
     trees = [dict(TREES, kind="tree", count=3, area=[round(vx[0], 2), -(LOT - DRIVEWAY - 2.0), round(vx[1], 2), LOT - DRIVEWAY - 2.0], gap=9.0,
-                  seed=row % 97 + (0 if side == "west" else 50), clear=[[round(px, 2), round(pz, 2), 7.0]], anywhere=True)]
+                  seed=row % 97 + (0 if side == "west" else 50), clear=[[round(px, 2), round(pz, 2), 7.0]] + [[lx, lz, 4.0] for lx, lz in LOT_LAMPS.get((row, side), [])], anywhere=True)]
     trees += [dict(TREES, kind="tree", count=1, area=[round(dx - 2.5, 2), round(z - 0.4, 2), round(dx + 2.5, 2), round(z + 0.4, 2)], gap=1.0,
                    seed=k + 1, clear=[], anywhere=True) for k, (_, _, z, _, _) in enumerate(out[1:])]
     return out, trees
@@ -334,6 +335,23 @@ NIGHT_LIT = {(7750, "east"): {"Sign": ("lamp_sign", "Color(1, 0.957, 0.863, 1)",
              (8350, "west"): {"Sign": ("lamp_sign", "Color(1, 0.957, 0.863, 1)", 1.6)}}
 
 
+# The lot lamps that light a front at night (item 779's red: at 23:00 Oxgate Motors' showroom stood in 0.21 of light and
+# Gully's in 0.13, 0.30 wanted: no street lamp's 15 m pool reaches either, and a car lot and a late cafe both want to be
+# seen from the road). {(row, side): [(x, z)]} in the pad's own metres, each a post of core/blocks/lamp.gd: Motors' at
+# the aisle ends of two of its front row's bay lines, clear of the stalls; Gully's beside the path to its door.
+LOT_LAMPS = {(7750, "west"): [(9.9, -6.75), (9.9, 6.75)],
+             (7750, "east"): [(-28.5, -15.0)]}
+
+
+def lamp_nodes(row, side):
+    """A pad's lot lamps (LOT_LAMPS), as lines of its scene."""
+    at = LOT_LAMPS.get((row, side), [])
+    out = ['[node name="Lamps" type="Node3D" parent="."]', ''] if at else []
+    for i, (x, z) in enumerate(at):
+        out += ['[node name="Lamp%d" type="Node3D" parent="Lamps"]' % (i + 1), 'transform = ' + FACE_S % (x, z), 'script = ExtResource("lamp")', '']
+    return out
+
+
 def night_nodes(row, side):
     """The night_glass nodes that light a center's sign and canopy (NIGHT_LIT), as lines of its scene."""
     out = []
@@ -358,6 +376,8 @@ def write_center(row, side):
            '[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]']
     if (row, side) in NIGHT_LIT:
         out += ['[ext_resource type="Script" path="res://core/blocks/night_glass.gd" id="night_glass"]']
+    if (row, side) in LOT_LAMPS:
+        out += ['[ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]']
     out += ['[ext_resource type="PackedScene" path="res://mods/base/models/%s.glb" id="%s"]' % (mm, mm) for mm in models]
     out += ['', '[node name="%s" type="Node3D"]' % nm, 'script = ExtResource("block")',
             'title = "%s, the highway strip, Oxgate"' % spec["title"], 'ground_color = Color(0.36, 0.4, 0.26, 1)', 'street_fill = 0.3',
@@ -382,6 +402,7 @@ def write_center(row, side):
                     'transform = ' + face % (round(x, 2), round(z, 2)), 'metadata/pad = false', 'metadata/height = %s' % dress[label][2], '']
     out += sign_nodes(row, side)
     out += night_nodes(row, side)
+    out += lamp_nodes(row, side)
     out += ['[node name="Bays" type="Node3D" parent="."]', '']
     for i, (bx, bz) in enumerate(lines):
         out += ['[node name="Bay%d" type="Node3D" parent="Bays"]' % (i + 1), 'transform = ' + FACE_S % (round(bx, 2), round(bz, 2)),
@@ -477,6 +498,8 @@ def write(row, side):
            '[ext_resource type="PackedScene" path="res://mods/base/models/%s.glb" id="%s"]' % (pylon_model(row, side), pylon_model(row, side))]
     if (row, side) in NIGHT_LIT:
         out += ['[ext_resource type="Script" path="res://core/blocks/night_glass.gd" id="night_glass"]']
+    if (row, side) in LOT_LAMPS:
+        out += ['[ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]']
     out += ['',
            '[node name="%s" type="Node3D"]' % nm, 'script = ExtResource("block")',
            'title = "The %s, the highway strip, Oxgate"' % name, 'ground_color = Color(0.36, 0.4, 0.26, 1)', 'street_fill = 0.3',
@@ -499,6 +522,7 @@ def write(row, side):
                 'transform = ' + face % (round(x, 2), round(z, 2)), 'metadata/pad = false', 'metadata/height = %s' % height, '']
     out += sign_nodes(row, side)
     out += night_nodes(row, side)
+    out += lamp_nodes(row, side)
     lines, cars = bays(row, side)
     if lines:
         out += ['[node name="Bays" type="Node3D" parent="."]', '']
@@ -558,6 +582,7 @@ def check():
                  forecourt, fore, LOT - front if side == "west" else front + LOT, "from behind it to the highway" if paved else "WRONG"))
     ok = dressed() and ok
     ok = lit_at_night() and ok
+    ok = lamps_clear() and ok
     print("OXGATE_STRIP: %s (%d of %d pads)" % ("PASS" if ok else "FAIL", BUILT, len(ORDER)))
     return ok
 
@@ -576,6 +601,31 @@ def dressed():
             one = where == [block_name(row, side)] and len(at) == 2 and len(set(at.values())) == 1
             print("  the dress %s: in %s; on %s's %s at its own place and turn: %s" % (model, where or "NO SCENE", block_name(row, side), label, "yes" if one else "NO"))
             good = good and one
+    return good
+
+
+def lamps_clear():
+    """Each lot lamp in its pad's scene, inside the lot, a metre or more from every building and out of every stall
+    (a post may stand on the line between two stalls, never in one)."""
+    good = True
+    for (row, side), at in LOT_LAMPS.items():
+        text = open(os.path.join(OUT, block_name(row, side) + ".tscn"), encoding="utf-8").read()
+        c = center(row, side)
+        if c is not None:
+            boxes = [(b[6][0], b[3] - b[7] / 2, b[6][1], b[3] + b[7] / 2) for b in c[0]]
+        else:
+            (_, model, x, z, _), front, _ = plan(row, side)
+            boxes = [(min(front, 2 * x - front), z - model[1] / 2, max(front, 2 * x - front), z + model[1] / 2)]
+        lines, _ = bays(row, side)
+        for x, z in at:
+            here = ("%s, 0, %s)" % (x, z)) in text and 'script = ExtResource("lamp")' in text
+            inside = abs(x) <= LOT and abs(z) <= LOT
+            off = min(math.hypot(max(x0 - x, 0.0, x - x1), max(z0 - z, 0.0, z - z1)) for x0, z0, x1, z1 in boxes)
+            stall = any(abs(x - bx) < STALL / 2 - 0.2 and min(abs(z - bz) for b2, bz in lines if b2 == bx) > 0.2 for bx, _ in lines)
+            fine = here and inside and off >= 1.0 and not stall
+            print("  %s's lot lamp at (%.1f, %.1f): %s, %.1f m from a building%s" % (block_name(row, side), x, z,
+                  "in its scene" if here else "NOT IN ITS SCENE", off, "" if fine else " (WRONG%s)" % (": in a stall" if stall else "")))
+            good = good and fine
     return good
 
 

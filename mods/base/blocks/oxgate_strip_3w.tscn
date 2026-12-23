@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_showroom.glb" id="kit_showroom"]
 [ext_resource type="PackedScene" path="res://mods/base/models/oxgate_pylon_3w.glb" id="oxgate_pylon_3w"]
 [ext_resource type="Script" path="res://core/blocks/night_glass.gd" id="night_glass"]
+[ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
 
 [node name="oxgate_strip_3w" type="Node3D"]
 script = ExtResource("block")
@@ -47,6 +48,16 @@ share = 1.0
 glass = Color(1, 0.957, 0.863, 1)
 lamp = Color(1, 0.93, 0.8, 1)
 power = 1.6
+
+[node name="Lamps" type="Node3D" parent="."]
+
+[node name="Lamp1" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.9, 0, -6.75)
+script = ExtResource("lamp")
+
+[node name="Lamp2" type="Node3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.9, 0, 6.75)
+script = ExtResource("lamp")
 
 [node name="Bays" type="Node3D" parent="."]
 

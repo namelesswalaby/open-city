@@ -373,6 +373,8 @@ def radius_rule(name, named):
         return 9.0               # four-lane road with a turning lane turns wide; CR2's age rule does not reach it
     if name in ("avenue", "avenue_suburb", "boulevard", "country"):
         return 6.0
+    if name == "roundabout":     # (item 647) the ring of a country roundabout is a country road, so it turns as one:
+        return 6.0               # CR2's age rule is for kerbed town streets. (FHWA's guide wants 10 to 30 m at an entry; 4.5 m is a town kerb's)
     if name == "dirt_track":
         return 3.0
     base = name[5:] if name.startswith("main_") else name

@@ -588,12 +588,20 @@ func _footprint() -> Array:
 
 
 var _last_mesh := ""
+var _square_roots: Dictionary = {}      # the built squares' roots, by instance id
 var _under := ""
 
 
-## The meshes drawn near a point (shown, not far-view stand-ins, not huge sheets like water).
+## The meshes drawn near a point (shown, not far-view stand-ins, not huge sheets like water). A big mesh that stands
+## in a block is a building's, whatever its size: The Branches' roof is one mesh 642 m long, and leaving it out read
+## the floor finish 13 cm under it as the drawn roof.
 func _meshes_near(mid: Vector3, reach: float) -> Array:
 	var out: Array = []
+	_square_roots.clear()
+	for k: Vector2i in main.city._up:
+		var cell = main.city.cell_at(k)
+		if cell is Dictionary and is_instance_valid(cell.get("root")):
+			_square_roots[cell["root"].get_instance_id()] = true
 	var area := AABB(Vector3(mid.x - reach, -1000, mid.z - reach), Vector3(reach * 2.0, 3000, reach * 2.0))
 	for mi: MeshInstance3D in main.world.find_children("*", "MeshInstance3D", true, false):
 		if mi.mesh == null or not mi.is_visible_in_tree() or mi.visibility_range_begin > 0.0:
@@ -601,12 +609,22 @@ func _meshes_near(mid: Vector3, reach: float) -> Array:
 		if mi.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
 			continue
 		var box: AABB = mi.global_transform * mi.get_aabb()
-		if box.size.x > 400.0 or box.size.z > 400.0 or not box.intersects(area):
+		if not box.intersects(area) or ((box.size.x > 400.0 or box.size.z > 400.0) and not _in_a_block(mi)):
 			continue
 		if _is_vehicle_part(mi):
 			continue
 		out.append([mi, box])
 	return out
+
+
+## Does this stand in a built square (a building, a wall), and not with the land, the water or the far view?
+func _in_a_block(n: Node) -> bool:
+	var p := n
+	while p != null and p != main.world:
+		if _square_roots.has(p.get_instance_id()):
+			return true
+		p = p.get_parent()
+	return false
 
 
 func _is_vehicle_part(n: Node) -> bool:
