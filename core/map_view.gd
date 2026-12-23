@@ -222,6 +222,9 @@ func _paint() -> void:
 		var unsoftened := Color(str(city.country.get("map_color", city.country.get("ground_color", city.map.get("lot_color", "#77736b")))))
 		var open := unsoftened.lerp(paper, soften)
 		var fine := maxf(SHORE_STEP, 1.0 / per_metre)
+		var earth_touch = null if city.get("earth") == null else city.earth.touch      # the squares an earthwork reaches into (core/earthworks.gd)
+		if OS.get_cmdline_user_args().has("--earth-break=mapcorners"):
+			earth_touch = null                 # (a made fault: tools/earth.gd's E10 must FAIL)
 		for j in range(lo.y, hi.y + 1):
 			for i in range(lo.x, hi.x + 1):
 				var k := Vector2i(i, j)
@@ -232,7 +235,10 @@ func _paint() -> void:
 				var b: float = city.corner_height(k + Vector2i(1, 0))
 				var c: float = city.corner_height(k + Vector2i(0, 1))
 				var d: float = city.corner_height(k + Vector2i(1, 1))
-				var bank: bool = city._lake_banks.has(k)
+				# A lake's graded bank, or a square an earthwork reaches into: its corners say
+				# nothing of a cut below the water or a fill above it, so it is painted from the
+				# ground's own heights (height(), which the earthworks shape) like a shore.
+				var bank: bool = city._lake_banks.has(k) or (earth_touch != null and earth_touch.has(k))
 				if not bank and maxf(maxf(a, b), maxf(c, d)) <= water:
 					continue                       # open water
 				var x0 := (i - 0.5) * cs
