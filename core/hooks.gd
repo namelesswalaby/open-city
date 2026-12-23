@@ -103,12 +103,14 @@ func _start_scripts() -> void:
 			add_child(node)
 
 
+## Listen: call fn(info) each time `event` is raised (the events are listed above). One listener per call; add as many as you like.
 func on(event: String, fn: Callable) -> void:
 	if not _listeners.has(event):
 		_listeners[event] = []
 	_listeners[event].append(fn)
 
 
+## Raise `event` with one Dictionary, `info`: every listener of that name is called with it, in the order they were added.
 func emit(event: String, info: Dictionary = {}) -> void:
 	counts[event] = int(counts.get(event, 0)) + 1
 	var fns: Array = _listeners.get(event, [])
