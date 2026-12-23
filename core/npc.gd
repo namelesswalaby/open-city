@@ -103,7 +103,9 @@ var legless := false          # cannot get up again (host only)
 var lying_friction := 0.9      # how well the body grips the ground when it is down ("lying_friction" in the data file)
 var roll_brake := 6.0          # how hard a body that is down resists rolling, in turns of speed lost a second (rad/s each second; "roll_brake")
 var topple := 1.5              # how fast somebody going loose on their feet starts to tip over (rad/s; "topple"): straight up, a body would balance
-static var _break := ""        # made faults for tools/shove_fall.gd: --npc-break=brake | lift | roll | balance | yaw | hurry
+static var stagger_untold := OS.get_cmdline_user_args().has("--npc-break=untold")      # (both machines: what is shared must match)
+const SLIDE_OUT := 5.0         # m/s2
+static var _break := ""        # made faults for tools/shove_fall.gd: and tools/fall_cases.gd: --npc-break=brake | lift | roll | balance | yaw | hurry | prop | room | seat | untold
 var grab_standing := false    # empty hands pick this person up even on their feet, instead of punching them
 var fighter := false          # one of those who hit back (host only)
 var fights_with := ""
@@ -211,7 +213,7 @@ var _last_strike := -10.0     # when they last threw a blow (host): the guard is
 var limp := false             # lying loose: limbs hang and flop. Set by the host, shared with everyone.
 var _limp_shown := false
 var _limp: Node               # the ragdoll (core/limp.gd), if the figure describes one
-var staggering := false       # host: a powered stagger (core/stagger.gd, rule base:active_ragdoll) holds the limp until it hands over
+var staggering := false       # a powered stagger (core/stagger.gd, rule base:active_ragdoll) holds the limp until it hands over. Shared: a guest draws them stepping under a body that tips, not hanging loose from one stood upright
 var _lost_shown := ""
 var _wear: Dictionary = {}    # damage taken per part (host only)
 var _bled_by := 0
@@ -398,6 +400,8 @@ var stood_for := ""           # host: why they last got up (for the checks)
 var _half := 0.85             # half the body's height: its middle over its feet
 var _round := 0.3             # the radius of its round ends
 const RISE_SECS := 0.65       # how long the drawn body takes to get up (core/human_rig.gd, rising: 0.64 s)
+var _no_room := 0             # host: times running they found no room to stand up where they lie (_standing_spot)
+var _propped := 0.0           # host: seconds loose, upright and no longer tipping: something is holding them up (_slide_down)
 var _rise_left := 0.0         # host: seconds still getting up: they neither walk nor turn until they are
 var _why := ""                # host: what last alarmed them (the cause a sitter gets up for)
 var _sit_left := 0.0
@@ -608,7 +612,7 @@ func _net_interest() -> bool:
 
 
 func _net_extras() -> Array:
-	return ([] if Robot.unshared else [".:sparks"]) + [".:manner", ".:lost", ".:limp"] + ([] if BodyHealth.unshared else [".:downed"]) + [ ".:guard", ".:strikes", ".:parries", ".:drawn", ".:aboard", ".:aboard_at", ".:aboard_yaw", ".:aboard_sit", ".:sitting"] + ([] if breaks_unshared else [".:breaking", ".:pose"])
+	return ([] if Robot.unshared else [".:sparks"]) + [".:manner", ".:lost", ".:limp"] + ([] if stagger_untold else [".:staggering"]) + ([] if BodyHealth.unshared else [".:downed"]) + [ ".:guard", ".:strikes", ".:parries", ".:drawn", ".:aboard", ".:aboard_at", ".:aboard_yaw", ".:aboard_sit", ".:sitting"] + ([] if breaks_unshared else [".:breaking", ".:pose"])
 
 
 func can_pick_up() -> bool:
@@ -1062,6 +1066,8 @@ func _physics_process(delta: float) -> void:
 			var roll := angular_velocity if absf(along.y) < 0.5 or _break == "brake" else along * angular_velocity.dot(along)
 			var spin := roll.length()
 			angular_velocity -= roll if spin <= roll_brake * delta else roll * (roll_brake * delta / spin)
+		if limp and not freeze and holder == 0:
+			_slide_down(delta)
 		if seat != "" and _sit_step(delta):
 			return
 	if party != "" and scared > 0.0 and multiplayer.is_server():
@@ -1098,8 +1104,14 @@ func _physics_process(delta: float) -> void:
 			if legless:
 				knocked = 1.0      # nothing to stand on
 			elif linear_velocity.length() < 0.6:
+				var spot := _standing_spot()
+				if spot == Vector3.INF:
+					_no_room += 1
+					knocked = 0.5      # no room to stand up here (under a car, a stair): they lie there and try again
+					return
+				_no_room = 0
 				_upright(true)
-				global_position.y = _standing_y()
+				global_position = spot
 				rotation = Vector3(0, _rising_yaw(), 0)
 				angular_velocity = Vector3.ZERO
 				_rise_left = 0.0 if _break == "hurry" else RISE_SECS
@@ -1728,6 +1740,8 @@ func _sit_step(delta: float) -> bool:
 	if not keeper.free_for(seat, self):
 		stand_up("taken")
 		return false
+	if (Engine.get_physics_frames() + get_instance_id()) % 3 == 0 and _seat_struck():
+		return false
 	# On it: put on the seat's place each step (a seat on a loose thing goes where it goes), facing the
 	# way it looks, the hips on its top (the feet "drop" under it, as a player's).
 	var x2 := xf as Transform3D
@@ -1747,6 +1761,35 @@ func _sit_step(delta: float) -> bool:
 			stand_up(leave)
 			return false
 	return true
+
+
+## Host: a vehicle about to run into them where they sit. Sitting they are held still, so it stopped dead against
+## them, or passed, and they sat on: off the seat now and going the way it goes, and the next step finds them moving
+## far faster than their own pace, as anyone hit on foot (_run_down). True when they were struck.
+var _struck_by: Node3D            # host: the vehicle that has just taken them off a seat (for _run_down)
+func _seat_struck() -> bool:
+	if _break == "seat":
+		return false
+	var from := float((Mods.rules.get("base:run_down", {}) as Dictionary).get("from", 4.0))
+	for v in get_tree().get_nodes_in_group("vehicles"):
+		if not v is RigidBody3D or v.linear_velocity.length_squared() < from * from or v.global_position.distance_squared_to(global_position) > 144.0 or v.get("body_size") == null:
+			continue
+		var there: Transform3D = v.global_transform.affine_inverse()
+		var at: Vector3 = there * global_position
+		var way: Vector3 = there.basis * (v.linear_velocity as Vector3)
+		var half: Vector3 = v.body_size * 0.5 + Vector3.ONE * (_round + 0.1)
+		# (where the car is over the next 0.05 s, till this looks again: it must not reach a body held still)
+		for ahead in [0.0, 0.025, 0.05]:
+			var p: Vector3 = at - way * ahead
+			if absf(p.x) <= half.x and absf(p.z) <= half.z and absf(p.y) <= half.y + _half:
+				var push: Vector3 = v.linear_velocity
+				_struck_by = v
+				stand_up("run down", false)
+				global_position.y += 0.35          # (clear of the seat)
+				linear_velocity = push + Vector3.UP * 1.0
+				angular_velocity = push.cross(Vector3.DOWN) * 0.4
+				return true
+	return false
 
 
 ## Host: get up from the seat (or give up walking to it), for `why` (kept in stood_for, for the
@@ -2623,9 +2666,10 @@ func _run_down(by: int) -> float:
 			continue
 		var at: Vector3 = v.global_transform.affine_inverse() * global_position
 		var half: Vector3 = v.body_size * 0.5 + Vector3.ONE * float(conf.get("reach", 1.0))
-		if absf(at.x) <= half.x and absf(at.z) <= half.z and at.y >= -1.5 and at.y <= half.y + 1.0:
+		if v == _struck_by or (absf(at.x) <= half.x and absf(at.z) <= half.z and at.y >= -1.5 and at.y <= half.y + 1.0):
 			hit_by = v
 			speed = s
+	_struck_by = null
 	if hit_by == null:
 		return 0.0
 	last_run_down = speed
@@ -3708,6 +3752,28 @@ func _upright(on: bool) -> void:
 	if physics_material_override:
 		physics_material_override.friction = 0.0 if on else lying_friction
 	angular_damp = 0.0 if on else 2.5
+	_propped = 0.0
+
+
+## Host: somebody loose who a wall, a post or a car is holding up slides down it. Their feet gripped the ground and
+## the wall held their back, so they stood there at a lean with their limbs hanging until it was time to get up, and
+## a dead one for good. Their feet lose the ground until they are down.
+func _slide_down(delta: float) -> void:
+	var up_y := absf(global_basis.y.normalized().y)
+	if up_y > 0.5 and angular_velocity.length() < 0.5 and linear_velocity.length() < 1.5 and _break != "prop":
+		_propped += delta
+	elif up_y <= 0.5:
+		_propped = 0.0
+	var grip := 0.0 if _propped > 0.2 else lying_friction
+	if physics_material_override and physics_material_override.friction != grip:
+		physics_material_override.friction = grip
+		sleeping = false
+	if grip == 0.0 and up_y > 0.5:         # (their feet pushed out from under them, away from what they lean on)
+		var up := global_basis.y if global_basis.y.y > 0.0 else -global_basis.y
+		var out := -Vector3(up.x, 0.0, up.z)
+		var under := PhysicsRayQueryParameters3D.create(global_position, global_position + Vector3.DOWN * (_half + 0.3), collision_mask, [get_rid()])
+		if out.length() > 0.02 and not get_world_3d().direct_space_state.intersect_ray(under).is_empty():      # (not afloat, nor in the air)
+			apply_force(out.normalized() * mass * SLIDE_OUT, up * -_half)
 
 
 ## Host: how high their middle is with their feet on the ground under it. (Getting up put them 0.4 m over where
@@ -3720,6 +3786,51 @@ func _standing_y() -> float:
 	if hit.is_empty():
 		return global_position.y + 0.4
 	return float(hit["position"].y) + _half + _round * (1.0 / maxf(hit["normal"].y, 0.5) - 1.0)      # (a round end on a slope touches beside its middle)
+
+
+## Host: where they stand up: over where they lie, or as near as there is room for them on their feet. A ray under
+## their middle finds the ground, but not the next step of a stair, the wall or the car they lie against, and they
+## stood up inside it. A little higher (a stair's next step) is tried first, then to each side. INF: no room, they
+## stay down for now; after NO_ROOM_MOST tries they get up regardless, as they always did.
+const NO_ROOM_MOST := 12
+func _standing_spot() -> Vector3:
+	var at := Vector3(global_position.x, _standing_y(), global_position.z)
+	if _break == "lift" or _break == "room" or _no_room >= NO_ROOM_MOST:
+		return at
+	for lift in [0.0, 0.1, 0.2, 0.3]:
+		if _room_at(at + Vector3.UP * lift):
+			return at + Vector3.UP * lift
+	for off in [0.25, 0.5]:
+		for i in 8:
+			var to := at + Vector3(off, 0.0, 0.0).rotated(Vector3.UP, TAU * i / 8.0)
+			for lift in [0.0, 0.2]:
+				if _room_at(to + Vector3.UP * lift) and _clear_way(to + Vector3.UP * lift):
+					return to + Vector3.UP * lift
+	return Vector3.INF
+
+
+## Is there room for them on their feet with their middle at `at`? People do not count: they push each other aside.
+func _room_at(at: Vector3) -> bool:
+	var cap := CapsuleShape3D.new()
+	cap.radius = _round - 0.03
+	cap.height = _half * 2.0 - 0.06
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = cap
+	q.collision_mask = collision_mask
+	q.exclude = [get_rid()]
+	q.transform = Transform3D(Basis(), at + Vector3.UP * 0.05)
+	for hit in get_world_3d().direct_space_state.intersect_shape(q, 8):
+		var what = hit["collider"]
+		if what is StaticBody3D or (what is Node and (what as Node).is_in_group("vehicles")):
+			return false
+	return true
+
+
+## Nothing built between where they lie and `at` (a spot past a thin wall has room too).
+func _clear_way(at: Vector3) -> bool:
+	var q := PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * 0.1, at, collision_mask, [get_rid()])
+	var hit := get_world_3d().direct_space_state.intersect_ray(q)
+	return hit.is_empty() or not hit["collider"] is StaticBody3D
 
 
 ## Host: which way they face once up: the shortest way up from how they lie. (rotation.y flips half round once
