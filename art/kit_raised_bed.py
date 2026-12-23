@@ -55,7 +55,7 @@ def build():
             mat.diffuse_color = (mat.diffuse_color[0], mat.diffuse_color[1], mat.diffuse_color[2], 0.74)
         m[role] = mat
 
-    b = Build("kit_raised_bed", solid_name=None)
+    b = Build("kit_raised_bed")
     b.first = m["cedar"]
 
     # --- 1. Timber Raised Bed Frame (2.44 m long x 1.22 m wide x 0.60 m high) ---
@@ -129,13 +129,19 @@ def build():
     for sz in (-0.565, 0.565):
         cloth.box(bl((0.58, 0.615, sz)), (1.12, 0.036, 0.036), m["steel"])
 
+    # --- 6. Solid: the bed to its cap, and the hoop tunnel under the cloth (until 2026-12-22 it had none, and a player
+    # walked through the timber). The plants are soft. ---
+    b.hit((0.0, 0.30, 0.0), (2.44, 0.60, 1.22))
+    b.solid.plate(1.155, end_outline, 1.135, m["cedar"], side=1)
+
     notes = (
         "Branches Garden (26/36): Timber raised garden bed (`kit_raised_bed`, 2.44 x 1.22 x 1.25 m, "
         "+Z front, 2 parts: `kit_raised_bed` + `Cloth`, <= 1500 tris). 4 x 8 ft cedar raised bed "
         "0.60 m high with corner steel brackets, sit-on cap ledge, soil ridges, staked tomatoes "
-        "and leafy greens, galvanized hoops, and a half-drawn translucent frost cloth (`Cloth`)."
+        "and leafy greens, galvanized hoops, and a half-drawn translucent frost cloth (`Cloth`). "
+        "Solid: the bed to its cap and the hoop tunnel."
     )
-    record = oc.export("kit_raised_bed", [b.seen, cloth], notes=notes)
+    record = oc.export("kit_raised_bed", [b.seen, cloth, b.solid], notes=notes)
     oc.preview("kit_raised_bed", record["size_m"],
                shots=(("front", 30, 22), ("back", 210, 22)),
                middle=bl((0.0, 0.58, 0.0)))
