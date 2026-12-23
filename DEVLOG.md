@@ -82376,6 +82376,64 @@ In the checks, and whether each is stricter or looser:
 
 **Backlog**: the 28 other things `lanes` finds, field gates first. `tools/check_scatter.py` fails 1 of 27 (`fields_within`): it reads the map file, which this does not change.
 
+## Windows 723 (2026-12-23 04:10): Oxgate's gorge at Main, Main Street's bridge, the bluff stair and the park's road, on the branch oxgate/water
+
+*Written by Claude, on the PC.*
+
+**Where this is.** On the branch `oxgate/water`, not main. It is piece 1 of Oxgate's water: the gorge, Main's bridge over it, the bluff stair and the park's road, from `oxgate/river` (Windows 671 to 676), on today's main. With the rest of the river not built, the gorge is closed at both ends, a pool 1 km long. That is why main has had it switched off since Windows 674. This lands on main only when the water is joined to today's river. The version is not moved: that happens when it lands.
+
+**What changed.** Only the sources were copied, not the branch: a merge of `oxgate/river` gives 116 clashes.
+- `tools/make_oxgate_river.py`: `oxgate/river`'s version (Windows 676), with `IN_THE_MAP` put back and set to True on this branch. The stair's block now says `"ways_through": true`. The park's road crosses the stair's square by design, beside the stair's foot. Since item 838, `tools/check_ways.py` reads every square of "cells", and it took the road for a way laid through a block (8 places in square (-81, 80)). The game already drew that square without a pavement ring (`"pavement_ring": false`), so nothing in the game changes.
+- `tools/make_region.py`: inside main's `if river`, the park's road (`make_oxgate_river.roads`), and the earthworks given that road's run.
+- `core/ways.gd`, **a Mac-lane file**: three lines. A look with `"deck_rail": false` gets no rail of the road's own, because its bridge's model is its railing (Windows 674).
+- `tools/bridges.gd`: the crash rules from Windows 674 to 676. They hold for every bridge.
+  - A car leaving a deck's end where the land beside it is within 0.6 m of the deck's top has not gone over.
+  - A car reaches the rail only at half the crash speed or more.
+  - A model's railings are taken away with the road's.
+- `tools/oxgate_gorge.gd` (Windows 676's, 635 lines), `art/oxgate_gorge_stair.py` (the walking line through the middle of each tread, and the far copy), `mods/base/ways/ways_look.json` (the look `main_street_bridge`), and `docs/testing_catalog.md` (its three lines).
+- `tools/sweep.json`: `oxgate_river` and `oxgate_gorge` are switched on, with the branch's lists of made faults: 23 and 8.
+- `mods/base/painted.json`: `"oxgate_gorge_bridge": {"far_at": 420}`, put in and rewritten by `tools/make_painted_json.py`.
+- Made again, in this order: `python tools/make_oxgate_river.py --write` (the stair, bridge and bridge_west block scenes, the same as the branch's), `python art/build.py oxgate_gorge_stair` (the stair and its new far copy, the same bytes as the branch's), `godot --headless --import`, then `python tools/make_region.py`. `region.json` gains 3 cells, 2 earthworks and 1 way (`oxgate_park_road`). `row_5_1` and `col_-5_1` change, and the gorge's corners are lowered.
+- Left out: the lift. `mods/base/lifts/bridge_park.json` says `"travel": 26.0`, but it is 28.43 m from the park to the walk. The branch's steel gate across the opening stays.
+- Two checks expected the corner at Water Street with no bridge west of it. Both now look for the bridge's block on (-82, 80). They are no looser on main, where it is not there.
+  - `tools/oxgate_corners.gd` was to want two crossings once the bridge was there. It asked `is_deck()` between the two corners, which never finds this deck: the deck's places are not the corners' own. It failed on this map, "2 crossings painted of 1", and now passes with "2 of 2".
+  - `tools/oxgate_main.gd`'s M4 wanted the country road's look west of Main. It failed on "main_street_bridge west", and now wants that look when the bridge is there.
+- `tools/shots.gd`: `--shots-size=WxH`, so pictures can be taken at 1920x1080. It was 1280x720 always.
+
+**Verified**, on this branch, on the Windows PC:
+- `OXGATE_RIVER: PASS`, and all 23 made faults in its sweep line FAIL, each on its own verdict.
+- `tools/check_ways.py`: 5 of 56 checks fail, the same 5 as on main, with the same lines. `tools/check_earth.py`: the same 3 fails as on main (`branches_e1` E2, `branches_lake_ramp` E3, `north_arrivals` E2). Its two new earthworks pass E1 to E5: 71 verdicts, 14 earthworks.
+- `PLAN_TOWN: PASS`. The plans of the main, downtown, county, campus, flats, edge, strip and hospital pass, and so does `PLAN_MASTER`. `tools/check_scatter.py` fails `fields_within` as on main, with the same line.
+- Load check: `LOAD fixed=311 roaming=77`, 389 `DUMP` lines, no `ERROR`, exit 0, run twice. The fixed count does not move: the gorge's three squares are 8 km from the spawn.
+- `GORGE`, the host's half (`--gorge-alone`): 11 of 11 verdicts ok, G1 to G5 and G7 to G11.
+  - The park is at 1.00 m.
+  - Off the west bank, someone swims after 15.9 s. Off the bridge, someone vaults the rail and lands in the river with health 100 to 60.
+  - Someone runs from the park up to Water Street in 22.2 s, and along the south walk from x -8057 to -8439 at 29.43 m.
+  - The lift's gate and the west railings stop a runner at 8.5 m/s.
+  - Down the stair from 29.43 m to the park takes 10.2 s.
+  - A car goes round the park's road, 800 m in 120 s at up to 13.3 m/s, and a bus gets round in 118 s.
+- `BRIDGES: PASS` over the whole region: 10 verdicts on the five bridges it lists. Main's bridge is not on that list. `--bridges-only=row_5_1`: `BRIDGES: PASS`, 2 verdicts.
+  - A car drove all 12 stretches of the deck (400 m), from -0.15 to -0.05 m on its top.
+  - 5 cars on the park's road passed underneath.
+  - 6 of 6 crashes into the rail at 20 m/s and 30 degrees pass. 3 stayed on. 3 left the deck within 7 m of its ends, at 2, 393 and 398 m along it, for the land beside it, 0.44 m down at most. That is Windows 674's rule for a deck's end over the land.
+- `OXGATE_CORNERS: PASS`, 15 corners. `OXGATE_MAIN_WALK: PASS`, 76 verdicts. Its `--break=country` still fails M4.
+- `OXGATE_TRIP: PASS` with `--oxgate-trip-main`: 284 s, up to 13.6 m/s, health 300 to 300. It turns round at Water Street, as before. Its route does not go onto the deck.
+- Six pictures in a window at 1920x1080 (`tools/shots.gd --views=`, kept in the PC's `.test/water/pics/`, not committed): the gorge and bridge from above, the south walk on foot, and the stair from the park, at 11:00 and at 22:00.
+
+**Not verified.**
+- **The guest.** The PC runs one copy at a time (`.test/checks/room.py`), so G6 is unknown, and so is every guest half here.
+- `oxgate_gorge`'s 8 made faults were not run.
+- The frame cost of the gorge, bridge and stair.
+- The pictures have not been judged by a second reader.
+
+**Falls short.**
+- **`plan_ground` is a new red on this branch.** `tools/plan_oxgate_ground.py` lays item 777's choices for the river over the map's land, and its "held" choice now finds the bank -26 m under the held water at (-8350, 7550). That is the gorge's own bed, which this map now cuts. On main it passes. It is a study, not the game. It should read the land as it was before the gorge, or its "held" choice should be retired now that the gorge is built. Not done here.
+- At night the bridge's lamps are dark (`w5`): its model's lamps are not lights.
+- The corner map paints part of the gorge's water as land: the water under the bridge is green in `w2`. This looks like fault 2c of piece 2 (`core/map_view.gd`, Mac lane), but it was not measured here.
+- From the air the water stops at both ends (`w1`), as it is meant to on this branch.
+
+**Backlog**: piece 2 of Oxgate's water, the south-east open water and its faults, comes next on this branch. `plan_ground` is owed a decision, as above.
+
 ## Windows 725 (2026-12-23 09:13): `check_ways.py` reads The Branches' squares as the game does: they lay no streets
 
 *Written by Claude, on the PC.*
@@ -82457,6 +82515,51 @@ In the checks, and whether each is stricter or looser:
 **Not verified.** TWOCOPY is still red on 5 lines, none of them touched here: the driver's model is 472 triangles against 300, the biggest gun 1004 against 200 (and a rivet gun missing), the bus driver shows -1, and a hurt player is told of a source 43 m off (42.9 m in this run; 57.4 m on main). The crash's nose and the full-health return fail as well. The log lines the check prints are cut short, so the driver's -1 and the rivet gun were not read again in this run.
 
 **Backlog**: TWOCOPY's five lines stay red and want their own items; Iteration 281's backlog entry for the car sounds is done.
+
+## Windows 724 (2026-12-23 10:49): Oxgate's gorge dug south from the park to the shore, and Bottom Road cut at it and closed at both rims, on the branch oxgate/water
+
+*Written by Claude, on the PC.*
+
+**Where this is.** On the branch `oxgate/water`, not main. It is piece 4 of Oxgate's water, the ground and the water before the roads (walaby, 2026-12-23 01:18: "YOURE PLACING ROADS BEFORE THE RIVER"). There is no bridge in it. **Bottom Road (`row_6_1`) is cut where the gorge crosses it, until its bridge, which is a later job.** The gorge's south end is closed by a slope until piece 5's open water reaches it; its north end is closed as before. The version is not moved.
+
+**What changed.**
+- `tools/make_oxgate_river.py`: `REACH` from (76, 84) to (76, 101). The gorge's corners are lowered from z 7550 to 10050; it ended at 8350. The same three lines of corners as at Main: the bed (-4 m) at x -8350 and -8250, the east bank's foot at the park's level (1.0 m) at x -8150, and the west bank straight down from the land at x -8450. The town's corners, from Water Street east, do not move. The south end closes over the next 100 m, z 10050 to 10150, as a slope up to the land (25.4 m). The park's flat ground and the west bank's three spurs stay where they were (z 7560 to 8320): south of the park the east shore is a wading slope and the west bank a plain cut ("Falls short").
+- Bottom Road, `cut_bottom()`: its places between x -8450 and -8050 go. The west part becomes a way of its own, `row_6_1_west`, ending at the corner (-8450, 9550) on the west bank's flat top (a country road ends on a corner: `tools/check_ways.py` failed one more line when it ended 10 m short of one). The east part keeps the name `row_6_1` and starts at Water Street's end (-8050, 9550), where the two roads already met.
+- Two closures, block scenes written by the tool (`--write`): `oxgate_gorge_closed_west` on square (-84, 96) and `oxgate_gorge_closed_east` on (-81, 96). Each is three of the kit's Type III barricades (`kit_type3_barricade`, MUTCD 6K.02) across the road, facing the traffic, and 16 m of the game's crash barrier (`crash_barrier.glb`, the rail the roads already wear) behind them, both solid. The west one stands 2.2 m past the road's end and 1.65 m short of where the bank starts down. The east one stands west of Water Street's corner, 2 m clear of its road's edge, on the flat top. Nothing in the codebase closed a road on a map before; these two models were in the kit, placed nowhere.
+- The gorge's earthwork lists Bottom Road's two parts as its own ways. They end 12 and 13 m from its footprint, and `tools/check_earth.py` E2 wants 60 m from any other way.
+- `tools/make_region.py`: one line, `cut_bottom` after the park's road. `region.json` made again: 79 corners of the gorge where there were 28, one way more (`row_6_1_west`), two squares more, the gorge's earthwork longer.
+- The checks, **stricter**:
+  - `tools/make_oxgate_river.py`: two verdicts more. "the gorge reaches the shore, closed there by a slope": wet to z 10050, 100 m of water across and 3.9 m deep all the way, the plan's river line in the water, dry 100 m past the reach. "Bottom Road is cut at the gorge, both ends closed": no way over the gorge but the river's own, the two parts' ends, both closures in the map as written, inside their squares, in order from the road's end to the rim, on level ground. Water Street's ground is held from z 7400 to 9540 (it was to 8490), and the bank and built-square checks now cover the whole reach. Four made faults more, `overrun` and `short` in the tool, `whole` and `open` in a copy of the map: 27 in its sweep line.
+  - `tools/oxgate_gorge.gd`: G12 (south of the park: the bed, the closed south end, Water Street and the older flats' squares up and dry, Bottom Road cut at the rims) and G13 (a traffic car driven to each of Bottom Road's ends, and a car at full throttle into each closure). It wants 13 verdicts, where it wanted 11; G1 to G11 are as they were. `--gorge-only=south` runs the two alone; `--gorge-no-closed`, a made fault in its sweep line, takes the closures' solid shapes away.
+- The checks, **looser**, each by one thing:
+  - `tools/plan_oxgate_town.py`, "every road junction is dry, 100 m from water": `row_6_1_west`'s closed end is not counted as a junction while its closure is in the map. It is 87 m from the plan's water. Water Street's corner (-8050, 9550) is still counted: 167 m.
+  - `tools/plan_oxgate_flats.py`, "no block standing there but its own": the river's own blocks (`base:oxgate_gorge_*`) are left out. The drawing's box reaches x -8360, into the gorge, and the east closure's square is in it.
+- `docs/testing_catalog.md`: the two tools' lines.
+
+**Verified**, on this branch, on the Windows PC:
+- `OXGATE_RIVER: PASS`, 12 verdicts. Wet from z 8340 to 10050, 196 to 197 m across, 4.0 m deep in the channel; the plan's river line at (-8300, 8500), (-8330, 9000), (-8290, 9550) and (-8265, 9860) is at -4.0 m; at z 10150 the land is 25.2 m over the water. No bank falls more than 0.63 m in a metre. 366 squares looked at, none wet or lowered; Water Street's ground moves 0.02 m at most. The closures stand on ground level to 0.00 and 0.03 m. All 27 made faults FAIL, each on its own verdict.
+- `tools/check_ways.py`: 5 of 56 fail, the same 5 lines as before this change. `tools/check_earth.py`: the same 3 fails, 71 verdicts, 14 earthworks; `oxgate_gorge` passes E1 to E5.
+- `tools/check_section.py country_south_west`, with Godot found this time: `FAIL (2: R2, B1)`, 4 owed. R1 and R3 ok (R3: 1237 junctions, 0 faults). B1 is the stair's square, as in Windows 723. R2 finds 5 junctions here past the roundabout rule, all at Main and the park's road, z 7602 to 8328, none on the stretch this changed. It was not run before this change (no Godot was found then), so it is not compared.
+- `tools/check_squares.py` from `origin/oxgate/square-check`, run from a copy and not committed: the older flats' 24 squares (-80 and -79, 88 to 99) and the east closure's (-81, 96) pass. The west closure's square (-84, 96) is "wet", 13 m into the plan's water, like the bridge's two blocks, and `row_6_1` is "moved" against main's: both as meant.
+- `PLAN_TOWN: PASS`, and its 10 made faults fail. `PLAN_FLATS`, `PLAN_MASTER`, `PLAN_DISTRICTS` and `PLAN_EDGES` pass. `PLAN_DOWNTOWN` and `PLAN_GROUND` fail, the same at this branch's head before the change.
+- Load check: `LOAD fixed=311 roaming=77`, 389 `DUMP` lines, no `ERROR`, exit 0.
+- `GORGE`, the host's half (`--gorge-alone`): 12 of 12 verdicts ok, G1 to G5 and G7 to G13. G12: the channel 4.0 m deep from z 8400 to 10050, the land 25.4 m over the water at z 10150, Water Street's ground 27.8 m up at the least, the flats' squares 27.0 to 29.4 m, the two parts of Bottom Road ending at (-8450, 9550) and starting at (-8050, 9550), no way over the gorge. G13: a traffic car drove to each end (11 and 13 s, 0.06 m under to 0.08 m over the ground); a car at full throttle into each closure, at up to 21.5 and 21.4 m/s, stopped with its middle 2.7 m short of the barricades' middle line, on its wheels. With `--gorge-no-closed`, G13 FAILS: the cars ran 92.8 and 145.5 m past it.
+- Four pictures in a window at 1920x1080, at 11:00, kept in the PC's `.test/water/pics/` and not committed: `w10` the gorge from above, the park to the shore; `w11` the cut at Bottom Road from above; `w12` from Bottom Road's west end looking across; `w13` the south end.
+
+**Not verified.**
+- **The guest.** The PC runs one copy at a time, so G6 is unknown.
+- `oxgate_gorge`'s other 8 made faults were not run again.
+- The traffic at `row_6_1_west`'s dead end over a long run: G13 follows a car only to the end. A bus there was not tried.
+- `--bridges`: no bridge changed, so it was not run.
+- The frame cost.
+- The pictures have not been judged by a second reader. In `w11` a blue light glows on the water; what it is was not found.
+
+**Falls short.**
+- **The bank south of the park is the plain cut, and that is a look for walaby to judge** (the water plan's decision 2, "bank shape for each stretch"). The water is 196 m wide where the plan draws 144 to 160. The east shore is a shallow wading slope from 1.0 m at x -8150 to the bed at -8250, and the west bank is a straight cut 1.7 km long, so from above it reads as a canal (`w10`, `w11`). The choices: as built; the park's flat shelf and stone edge carried south; uneven spurs on the west bank south of the park. Default: as built, until walaby has seen the pictures.
+- Bottom Road no longer goes through. From the south-west the way into Oxgate is Main Street's bridge until Bottom Road's own.
+- The barricades carry no ROAD CLOSED sign (MUTCD R11-2 goes with them): there is no sign model for it yet.
+
+**Backlog**: piece 5, the open water west of x -3400, opens the gorge's south end. Bottom Road's bridge at about (-8290, 9550) is a later job. The bank south of the park waits on walaby.
 
 ## Iteration 921 (2026-12-23 10:52): The first drive after an update no longer stops while the game checks its model files (item 537)
 
@@ -82692,6 +82795,58 @@ It gets through as much: 404 and 406 stamps against 422 and 379 at the first sta
 - The idle bake held for ever by one long piece, above.
 - The middle level reads the model files of a tile's 16 squares on the main thread (`core/middle.gd`), only where a tool has made tiles.
 
+## Windows 739 (2026-12-23 12:20): Oxgate's gorge turns: line B south of the park, with banks that differ and a flat shelf inside the big bend, on the branch oxgate/gorge-line-b
+
+*Written by Claude, on the PC.*
+
+**Where this is.** On the branch `oxgate/gorge-line-b`, cut from `oxgate/water` at Windows 724, not main. It replaces 724's straight strip south of z 8330, which read as a canal from above. No bridge, dock, ramp, path or prop is in it. The version is not moved.
+
+**What changed.**
+- `tools/make_oxgate_river.py`: the strip's corners south of z 8330 are the land's again, and the river there is line B, twelve places with a width at each, from (-8300, 8330) by (-8478, 8900) and (-8220, 9620) to (-8240, 10120). It is dug as one closed line of water, as the open-water tool does it. Each bank strays on its own, and the outside of a bend takes the larger share of the width.
+  - The outside of each bend is steep, the inside gentle. From the water to 20 m up is 49 m on the big bend's outside and 204 m on its inside; 48 and 106 m on the next bend's.
+  - Inside the big bend, on the east bank, a flat shelf at 1.0 m, the park's level: 90 to 98 m deep from z 8700 to 9120, 3.9 hectares, with a slope up to Water Street's side. It is kept for the recreation area (Emmett's default, for walaby to strike). Nothing is built on it.
+  - The south end is still closed by a slope, until the open water reaches it.
+  - Seven earthworks where there were two. The far country is drawn from the 100 m corners alone, so corners under the water still go to the bed, and `oxgate_gorge_ground` fills the near ground beside them back to the land.
+- `tools/plan_oxgate_town.py`: `RING` follows line B south of z 8330. `tools/make_region.py`: one line, the land is handed to the river's tool. `region.json` made again: only its `heights` and `earthworks` differ.
+- The checks, **stricter**:
+  - `tools/make_oxgate_river.py`, eight verdicts more: the river follows line B and the plan's `RING` is the same line; its width changes all the way; its bed has no reef; the join has no step and no reef; no bank of line B over 27.5 degrees; the line is not ruled and its banks are not copies; the shelf; Bottom Road's gap holds both bank tops. Seven made faults more: `steepb`, `noshelf`, `even`, `ruled` (724's strip put back), `drown`, `noground`, `reef`. 34 in its sweep line.
+  - `tools/oxgate_gorge.gd`, four verdicts more: G14 the width at ten places, G15 a swimmer out on the shelf and up to Water Street, G16 a motorboat from the park to the closed south end and back, G17 the built squares beside the river. Three made faults more: `--gorge-no-swim`, `--gorge-boom`, `--gorge-sink`. It wants 17 verdicts, where it wanted 13.
+- The checks, **changed to follow the line**: G12 samples the channel within 30 m of the river's own middle, z 8240 to 10010, where it sampled x -8320 to -8250 to z 10050. The straight part's climb verdict stops at z 8330, where line B's own takes over.
+- The checks, **looser**, each by one thing:
+  - `--gorge-alone` passes when every verdict of the host's passes, and its last line says the guest's was not run. It counted the missing guest as a FAIL, so the host's half could never pass. The full run still wants the guest.
+  - `tools/plan_oxgate_town.py` ("no square already built is wet or lowered") and `tools/plan_oxgate_ground.py` (`blocks()`, which `plan_oxgate_master.py` reads) leave out the river's own blocks, `base:oxgate_gorge_*`. Bottom Road's east closure stands on the new bank's square; it was the only square either one named.
+- `docs/testing_catalog.md` and `tools/sweep.json`: the two tools' lines.
+
+**Verified**, on this branch, on the Windows PC:
+- `OXGATE_RIVER: PASS`, 20 verdicts. Width 138 to 186 m; at ten places 156, 166, 168, 180, 175, 156, 146, 148, 163, 170. The bed 4.0 m deep within 30 m of the middle. Water's edges at most 9.6 m from where the line has them. Nothing north of z 8330 moves (0.000 m); 0.00 m of step over the join. The steepest bank of line B 27.1 degrees. The way down to the shelf at most 15.5 degrees. 366 built squares, none wet or lowered. At Bottom Road the bank tops are 22 and 8 m inside the two closures.
+- All 34 of its made faults FAIL, each on its own verdict.
+- `tools/check_ways.py`: 5 of 56 fail, the same 5 lines as at b0002c6a0. `tools/check_earth.py`: 3 fail, the same 3 (96 verdicts, 19 earthworks). `tools/check_section.py country_south_west`: `FAIL (2: R2, B1)`, the same two as in Windows 724, with the same 5 junctions.
+- `PLAN_TOWN`, `PLAN_MASTER`, `PLAN_FLATS`, `PLAN_DISTRICTS`, `PLAN_EDGES`, `PLAN_SLICE` and `PLAN_ROUTES` pass. The made faults of `PLAN_TOWN` (14), `PLAN_MASTER` (5) and `PLAN_GROUND` (8) fail. `PLAN_GROUND`, `PLAN_DOWNTOWN`, `PLAN_QUARTER`, `PLAN_WORKS`, `PLAN_UNIVERSITY` and `PLAN_TRIP` fail, and fail at b0002c6a0 too.
+- Load check: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0.
+- `--gorge-alone`: `GORGE: PASS`, 16 of 16 of the host's verdicts.
+  - G14: 164.8, 167.4, 165.7, 177.8, 183.7, 163.0, 141.4, 147.5, 162.8, 177.1 m; neighbours at least 1.7 m apart. (Measured across the river at other places than the tool's ten.)
+  - G15: out of the water and dry in 16 s with forward alone, 99 m over flat ground, up a slope of 16.5 degrees at its steepest to Water Street in 46 s, one step aside for a tree.
+  - G16: 136 s south and 144 s back, aground in 0 steps, 3.4 m under the keel at the least.
+  - G17: 24 squares, the lowest place 26.7 m over the water, none wet, none lowered (0.06 m at most).
+- Made faults in the game, all FAIL: `--gorge-no-swim` (G15), `--gorge-boom` (G16), `--gorge-sink` (G12, G17), `--gorge-no-closed` (G13), `--earth-break=flat` (G12, G14, G15, G16).
+- Six pictures, looked at, in `docs/pictures/windows739/`. The two from above are 1080 by 1920, on end, with the view distance at its longest (1200 m); the other four are 1920 by 1080. The white patch on the water in the first is the sun.
+
+**Not verified.**
+- **The guest.** The PC runs one copy at a time, so G6 is unknown. It is owed to a Mac.
+- `oxgate_gorge`'s seven older made faults at Main (`--gorge-no-stair`, `--gorge-road-wall`, `--gorge-no-bridge`, `--gorge-no-gate`, `--gorge-no-west`, `--gorge-no-run`, `--far-break`) were not run again.
+- `import` of this fresh folder finished its work and then crashed while quitting; nothing after it showed a fault. The cause was not looked for.
+- The frame cost. The pictures have not been judged by a second reader.
+
+**Falls short.**
+- **A square notch in the east shore just south of the park.** The park's flat ground ends in a straight edge at z 8308 to 8320 and the shore steps back about 50 m there; line B's shore comes out again over the next 150 m. It shows in the picture from above. It was there in 724. The edge is north of z 8330, which this job was not to touch. Bringing the shore round it is a small job of its own.
+- **The east shore from about z 9550 to the south end is close to straight**, as line B itself is there. The west shore opposite it is not.
+- From the air, past the view distance (800 m as the game is set), the south end from about z 9750 is drawn from the corners alone: a neck about 25 m wide and a block of water, not the river's shape. It fills out as one comes nearer.
+- In rain, from 1,900 m up, the river is only faintly there: the weather's own haze.
+- The big map draws each earthwork's outline, so the shelf's line may show in mid-river. Not looked at; main's Iteration 924 changes how the maps draw dug water, and this branch does not have it.
+- The dump planned on the west side comes within about 5 m of the new bank's top. It is not moved here.
+
+**Backlog**: the open water west of x -3400 opens the gorge's south end. The park's notch. The dump's plan against the bank. Bottom Road's bridge, about 160 m of water at z 9550, is a later job.
+
 ## Iteration 928 (2026-12-23 12:23): a stolen police car costs more at trial than a stolen car
 
 *Written by Claudia, on the Mac.*
@@ -82791,6 +82946,36 @@ Measured, for the record (headless, no frame time): drivers 276 (17 vehicle file
 - **An older fault, found here: a good kept square can be thrown away once.** Drawing a junction writes its paint into the record that a square's stamp is made from (`core/ways.gd`, read by `_rec_part` in `core/baked.gd`). A square built before it was stamped, as at a first start or after a teleport, can get another stamp than the next start works out, and is built again. Leaving the paint out of the stamp mends it, but any change to that file makes every player's kept city stale once. So: with the next change that does so anyway.
 - Windows: load check, `ahead_stamp` and `ahead_middle`, owed by the PC.
 - The idle bake held for ever by one long piece: next.
+
+## Windows 740 (2026-12-23 13:35): Oxgate's gorge: the shore runs from the park into line B's bank without a notch, on the branch oxgate/gorge-line-b
+
+*Written by Claude, on the PC.*
+
+**Where this is.** On the branch `oxgate/gorge-line-b`, on top of Windows 739. The gorge here has its high banks on both sides; it is the version chosen to land (Emmett, 2026-12-23). It is not landed. The version is not moved.
+
+**What changed.**
+- `tools/make_oxgate_river.py`: one more earthwork, `oxgate_gorge_corner`. The park's flat ground ended in a straight edge at z 8320 and the water ran in 50 m behind it (the notch named in 739). The ground there is filled to the park's level, 1.0 m, behind one shoreline from the park's shore to line B's east edge, z 8296 to 8490. It only raises ground; nothing outside that corner moves.
+- `region.json` made again: only its `earthworks` differ.
+- The checks, **stricter**: one more verdict, "the shore has no notch at the park's south end", with a made fault of its own, `--break=notch`. **Changed**: "nothing north of z 8330 moves" is now asked of line B alone, since this corner lies across z 8330; the new verdict holds the corner.
+- `docs/testing_catalog.md`, `tools/sweep.json`: the new fault.
+
+**Verified**, on this branch, on the Windows PC:
+- `OXGATE_RIVER: PASS`, 21 verdicts. The east shore moves 3.0 m at the most in 5 m from z 8240 to 8500 (47 m with the notch). Width 138 to 186 m. The steepest bank of line B 27.1 degrees.
+- All 35 of its made faults FAIL.
+- `tools/check_ways.py` 5 of 56 fail and `tools/check_earth.py` 3 fail: the same lines as at b0002c6a0. `tools/check_section.py country_south_west`: `FAIL (2: R2, B1)`, the same two.
+- `PLAN_TOWN`, `PLAN_MASTER`, `PLAN_FLATS`, `PLAN_DISTRICTS`, `PLAN_EDGES`, `PLAN_SLICE`, `PLAN_ROUTES` pass; `PLAN_GROUND` fails as at b0002c6a0.
+- Load check: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0.
+- `--gorge-alone`: `GORGE: PASS`, 16 of 16 of the host's verdicts.
+- Pictures, looked at, in `docs/pictures/windows740/`: from straight above, from the town's bank at the big bend looking west, and the mended corner.
+
+**Not verified.**
+- **The guest.** G6 is unknown. It is owed to a Mac.
+- The made faults in the game were not run again on this version; they failed on 739 and on the low-west version.
+- The frame cost.
+
+**Falls short.** What 739 lists stands, but for the notch: the east shore south of z 9550 is close to straight, the far view of the south end is a neck, and the dump planned on the west side comes within about 5 m of the bank's top.
+
+**Backlog**: the open water opens the gorge's south end. The dump's plan against the bank. Bottom Road's bridge.
 
 ## Windows 727 (2026-12-23 13:45): Oxgate's strip wears its painted models (version 0.1.864)
 *Written by Claude, on the PC.*
@@ -83765,6 +83950,37 @@ At 150 ms the fault did not show on today's code either (two runs of eight), so 
 **Not verified.** The machine written beside each of the 89 new events is read from the file that raises it, not from each line: `core/npc.gd`, the base scripts, `vehicle.gd`, `prop.gd`, `combat.gd` and `main.gd` are written "host" (the block's own rule), `photo_mode` and `view_under_land` "this machine only", and 14 raised by `core/player.gd`, `purse_loss.gd`, `rules.gd`, `windows.gd`, `harm_recorder.gd`, `metro_voice.gd` and `staff_line.gd` are written "machine NOT KNOWN". `harm_recorded` passes "NOT KNOWN" (a row built elsewhere). Four events have raise sites that pass different keys (person_errand, person_reacted, player_dismounted, player_stood): the line lists the union and says some raises leave keys out. crime_committed's second raise (a crowd call) passes a smaller crime record, written "the record from crimes/*.json". For Emmett. Whether a mistake in one listener stops the others of its event: still NOT KNOWN. No guest run; Windows not run.
 
 **Backlog.** The comments for the 19 calls with none; the machine of the "NOT KNOWN" events; `tools/mod_scripts.py` (next entry).
+
+## Windows 741 (2026-12-23 16:42): Oxgate's gorge is on main: the river past the town, Main Street's bridge over it, and the river's bend south of the park
+
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.889.
+
+**What a player gets.** West of Oxgate's Water Street there is a river in a gorge, about 140 to 190 m wide. Main Street crosses it on a bridge with walks. The riverside park is below, with a stair and a one-way road down to it. South of the park the river turns in two bends to a closed south end. A flat shelf lies inside the big bend. Both banks are high. A swimmer can get out at the park and at the shelf, and a motorboat goes from the park to the south end and back.
+
+**What changed.** Windows 723, 724, 739 and 740, above, are merged from `oxgate/gorge-line-b`; each says what it changed. The last two were pushed on the branch as Windows 727 and 728; main took both for other work meanwhile, so they carry new numbers here, and their pictures' folders with them. The low west side (Windows 729 on that branch, a number not used here) is not in it. Main had the strip, the hospital and the lake's first three pieces by then. `tools/make_region.py` digs both the lake and the gorge; both lists of lines are kept in `mods/base/painted.json` and `tools/sweep.json`, and the gorge's check is no longer marked off in the sweep.
+- `tools/make_oxgate_water.py`, two changes to one verdict: its "stay dry" verdict counted the gorge's own bridge, stair and closures as town squares, five of them, and failed on the merge. It leaves them out, as the plan tools do. It also asked for exactly 185 squares and had been failing on main since the university quad landed; it now asks for 185 or more (**looser**), so a town piece that lands does not turn it red. `region.json` was made again on the merged tree and keeps everything main's had: 55 corners between x -8550 and -8150 differ, eight earthworks and two ways are added, none lost.
+
+**Verified**, on the merge with main, on the Windows PC:
+- Load check: `LOAD fixed=311 roaming=77`, no `ERROR`, exit 0.
+- `--gorge-alone`: `GORGE: PASS`, 16 of 16 of the host's verdicts, on the merge with main at 0.1.866 (Iteration 937, the lake's first two pieces in). The lake's third piece, x -4900 to -6700, and more of the town landed after; the map and load checks were run again with them, this was not.
+- `OXGATE_RIVER: PASS`, 21 verdicts; `--break=notch` FAILs. (All 35 made faults failed on the branch, at Windows 740.)
+- `OXGATE_WATER: PASS` (the lake), and its 15 made faults FAIL.
+- `tools/check_ways.py`: 1 of 56 fails, and fails on main without this. `tools/check_earth.py`: 3 fail, the same lines as on main. `tools/check_section.py country_south_west`: `FAIL (2: R2, B1)`, the same two as at Windows 724, on an earlier merge with main this day; not run again on this one. `PLAN_TOWN`, `PLAN_FLATS`, `PLAN_DISTRICTS`, `PLAN_EDGES`, `PLAN_SLICE`, `PLAN_ROUTES` pass; `PLAN_MASTER` fails, with the same line as on main.
+- **A new red: `PLAN_GROUND` passes on main without this and fails with it**, on one line, "held: the land holds the water in". That is the drawn alternative with the river held at 22 m, which was not built: the gorge cuts the bank it counted on. Its lines for the gorge pass. The entries above say it fails as before; that was against the branch, which had the first piece of the gorge in it already, not against main.
+
+**Not verified.**
+- **The guest's half** (G6): what a second player sees and does at the gorge. Owed to a Mac.
+- **Rain**: pictured in Windows 739, before the park's shore was mended; not since.
+- The frame cost on the merged tree. The pictures are the branch's (`docs/pictures/windows739/`, `windows740/`), not taken again on the merge.
+
+**Falls short.**
+- **Bottom Road is cut at the gorge**, at z 9550, with barricades and a rail at both ends. There is no way over it there until its bridge is built. Main's bridge is the way across.
+- Main's bridge has no lamps lit at night.
+- The south end is closed by a slope until the lake reaches it.
+
+**Backlog**: `PLAN_GROUND`'s red, by retiring the held-up river from the tool; Bottom Road's bridge (card Q23); Main's bridge lamps (card Q21); the lake into the gorge's mouth (card Q58).
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 

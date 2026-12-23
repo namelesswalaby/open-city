@@ -3466,6 +3466,8 @@ def build():
     make_oxgate_east.corner(out_ways)       # (Main and the mile road are town streets for 40 m each way where they meet)
     if river:
         make_oxgate_river.bridge(out_ways, land)    # (Main Street's bridge over the gorge: its places there become a deck)
+        river_road = make_oxgate_river.roads(out_ways, land)    # (the north road down to the riverside park, and its place on Water Street)
+        make_oxgate_river.cut_bottom(out_ways)      # (Bottom Road cut where the gorge crosses it, both ends closed at the rims, until its bridge: Windows 724)
     return {
         "name": "Open City: the new map",
         "spawn": spawn,
@@ -3491,7 +3493,7 @@ def build():
         "legend": {ch: legend[ch] for ch in sorted({c for row in g_rows for c in row} - {"."})},
         "grid": {"origin": g_origin, "rows": g_rows, "turns": ["".join(r) for r in turns]},
         "roads": make_oxgate_hospital.roads() + make_oxgate_campus.roads() + make_oxgate_quad.roads() + make_oxgate_streets.roads(), "main_roads": PLAT["main_roads"] + NORTH["main_roads"] + EAST["main_roads"] + SOUTH["main_roads"] + WEST["main_roads"] + NORTH_EAST["main_roads"],
-        "earthworks": [pit, hole] + ([line_fill] if line_fill else []) + [DAM_WORKS, ROWING_BANK, BRANCHES_CUT, BRANCHES_LAKE_RAMP, north_arrivals.court()] + east_end_earth + (make_oxgate_river.earthworks() if river else []) + (make_oxgate_water.earthworks(H, out_rivers) if water else []) + (make_oxgate_arm.earthworks(H, out_rivers) if arm else []) + make_oxgate_highway.earthworks(),
+        "earthworks": [pit, hole] + ([line_fill] if line_fill else []) + [DAM_WORKS, ROWING_BANK, BRANCHES_CUT, BRANCHES_LAKE_RAMP, north_arrivals.court()] + east_end_earth + (make_oxgate_river.earthworks(river_road["run"], land) if river else []) + (make_oxgate_water.earthworks(H, out_rivers) if water else []) + (make_oxgate_arm.earthworks(H, out_rivers) if arm else []) + make_oxgate_highway.earthworks(),
         "waters": [reservoir, hole_water],
         "rivers": out_rivers,
         "canals": [{"name": CANAL["name"], "bed": CANAL["bed"], "run": [[(i - 0.5) * CELL, (j - 0.5) * CELL] for i, j in CANAL["corners"]]}],
