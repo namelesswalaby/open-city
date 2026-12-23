@@ -89,7 +89,7 @@ def build():
         for sz in (N, S):
             b.box((sx, (FLOOR_Y + EAVE_Y) / 2.0, sz), (0.13, EAVE_Y - FLOOR_Y, 0.13), m["trim"])
 
-    b.hit((0.0, 2.10, 0.0), (WX + 0.08, 4.30, WZ + 0.08))
+    b.hit_gable(WX + 0.08, WZ + 0.08, -0.05, EAVE_Y, RIDGE_Y, run_x, y_top, y_bot, 0.16, WZ / 2.0 + 0.25)
 
     notes = (
         "Back-Alley Yard Kit: Two-Car Detached Alley Garage (`kit_alley_garage_2`, 6.50 x 6.50 m, "
