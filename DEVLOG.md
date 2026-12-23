@@ -82893,6 +82893,25 @@ From `oxgate/town-assembly` 29ffcd566 (the older blocks' paint, group 2; source 
 
 **Not verified.** A car through the mall's lots, a painted door walked into, a guest, frame time, pictures, a second reader.
 
+## Iteration 936 (2026-12-23 14:29): the guest's car check looks at height too: a car lifted or sunk on the guest's screen now fails it (mends Iteration 933)
+
+*Written by Claudia, on the Mac.*
+
+**What a player sees.** Nothing new; the game is not changed. Codex and Gemini returned Iteration 933 as MEND: `tools/guest_spot.gd` compared the cars of the host and the guest by x, z and the up value only, so a car shown too high or too low on the guest passed.
+
+**What changed.** Tests only, so no version step. `guestspot` now records each vehicle by its name (the spawner gives both copies the same one) with x, y, z and up, and compares the same car in all three directions, 1 m allowed for the suspension (the stationary-car checks, 0.4 m). The hill lines now compare positions too, which they did not before. A made fault, `--guestspot-break=lift` on the guest alone, shows every car 3 m too high. The catalog line names it.
+
+**Verified.** Headless on Mark, host and guest, on main at dd390bc1e, rebased onto the newest.
+- `GUESTSPOT: PASS` on the real run, host and guest exit 0; the sedan on open ground is `sedan14` at y 799.95 on both copies.
+- `--guestspot-break=lift`: `GUESTSPOT: FAIL (3)`, the open-ground line and both hill lines, with y 799.95 against 802.95. The check of 933 would have passed this.
+- Load check on the rebased tree: `LOAD fixed=311 roaming=77`, no errors, exit 0.
+
+**The checks changed.** `guestspot` is stricter (height, identity, and the hill positions).
+
+**Not verified.** Windows, a window.
+
+**Backlog.** Iteration 932's two-copy half (its guest run passes here: `ahead_stamp` 17 verdicts on a guest, ST10 fails with `--stamp-fault=main`; to be landed next), then items 710 and 667.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
