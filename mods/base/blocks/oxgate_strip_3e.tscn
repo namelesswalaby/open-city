@@ -112,10 +112,22 @@ metadata/pad = "outfastfood"
 metadata/height = 5.7
 metadata/walk_in = true
 
+[node name="NightGlass" type="Node3D" parent="Buildings/OutFastFood"]
+script = ExtResource("night_glass")
+target = NodePath("..")
+share = 0.45
+by_world = true
+
 [node name="OutFastFoodGullys" parent="Buildings" instance=ExtResource("oxgate_gullys")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -15.8, 0, -12.0)
 metadata/pad = false
 metadata/height = 9.3
+
+[node name="NightGlass" type="Node3D" parent="Buildings/OutFastFoodGullys"]
+script = ExtResource("night_glass")
+target = NodePath("..")
+share = 0.45
+by_world = true
 
 [node name="OutGasStation" parent="Buildings" instance=ExtResource("kit_gas_station_painted")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -14.0, 0, 9.0)

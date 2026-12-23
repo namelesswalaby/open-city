@@ -84896,6 +84896,48 @@ Each frame time is over 10 s from a still camera after 30 s of settling.
 
 **Not verified.** A shot fired, a guest, night, the launcher. No frame time: the picture run prints none.
 
+## Windows 753 (2026-12-23 18:02): Oxgate's strip: Motors' showroom, Gully's and the car wash light their windows at night (version 0.1.904)
+*Written by Claude, on the PC.*
+
+Load check for this landing, on the I: drive on main at 2b456b841 with this piece: import 0 errors in 15 s, `LOAD fixed=311 roaming=77`, exit 0, in 46 s. OXGATE_STRIP PASS (18 of 18).
+
+**Version.** 0.1.904
+
+**What a player sees.** At night, three places on Oxgate's highway strip now have some panes lit from inside. Before this they were black:
+- the showroom under Oxgate Motors' trim (3w);
+- Gully's, both the drive-in cafe under it and Gully's own front (3e);
+- the tunnel car wash (8w).
+
+These are the card's (T01) "two dark fronts", 3e and 3w, and painting the strip did not cure them, plus the car wash.
+
+**What was wrong.** This is the gap Windows 745 and 747 closed elsewhere. `tools/make_oxgate_crossroads.py` lit only its tall signs and gas canopies (`NIGHT_LIT`). The models on the strip that have glass and no painting (`kit_showroom`, `kit_drive_in_cafe`, `kit_tunnel_wash`, and Gully's dress `oxgate_gullys`) had no `NightGlass`, so no window lit. Motors' own trim (`oxgate_motors`) is of a DARK kind and stays so.
+
+**What changed.**
+- The maker writes a `NightGlass` (role glass, the helper's default share of 0.45) inside every building and every dress whose model has a "glass" part, unless the model is of a kind in `make_painted_json.py`'s DARK, which it reads from there. `oxgate_painted.dress` drops it on a painted model.
+- A new verdict names every strip building with glass and no lit window.
+- Three blocks change (3e, 3w, 8w), only by these lines. The other 15 come out byte-identical.
+
+**Scripted nodes.** This mend adds 4 `NightGlass` (3w 1, 3e 2, 8w 1). Windows 745 added 3 (`oxgate_mall_b2`, `oxgate_hospital_c1`, `oxgate_dealer_a1`). Windows 747 added 7 across 6 edge blocks. A building with a scripted node cannot be kept as a stored square, so those squares are rebuilt live until Sherry's reader mend lands.
+
+**Verified.**
+- Python, on today's main:
+  - With the `NightGlass` lines taken out, the verdict names the four and the run ends `OXGATE_STRIP: FAIL`. The blocks it writes then are main's, byte for byte.
+  - With them in: `OXGATE_STRIP: PASS (18 of 18 pads)`.
+- In the game, headless, on main at d95991efe, with the walk of the painted older blocks (`tools/oxgate_painted_walk.gd`, P4, not committed), walk-in pieces' lit windows:
+  - 3w: 0 before, 4 after;
+  - 3e: 50 before (`OutFastFood` 0), 56 after;
+  - 8w: 52 before (`OutCarWash` 0), 56 after.
+  - Gully's dress is not a walk-in piece, so the walk does not count it.
+
+**Not verified.**
+- A picture at night of the two fronts, so whether the lit glass shows through the trim and Gully's front.
+- The share, 0.45.
+- A guest.
+- The load check on this tree.
+- A second reader.
+
+**Backlog.** The three stops in Mark's guest check (Iteration 1002: the medical square's car, the mall's and the hospital's walks) are next on `pc/town-walk-fixes`.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
