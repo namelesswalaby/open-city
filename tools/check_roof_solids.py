@@ -54,6 +54,7 @@ MENDED = {
     "kit_roadside_diner_painted_b": 0.02,
     "oxgate_bank_tower_painted": 0.02,
     "oxgate_movie_palace": 0.02,
+    "oxgate_mall": 0.005,
 }
 
 

@@ -402,7 +402,7 @@ def build():
         b.box((scx, MALL_H + 0.65, 0.0), (sw, 1.30, 15.60), m["skylight"], solid=True)
         b.box((scx, MALL_H + 1.85, 0.0), (sw, 1.10, 10.40), m["skylight"], solid=True)
         b.box((scx, MALL_H + 2.80, 0.0), (sw, 0.80, 5.20), m["skylight"], solid=True)
-        b.box((scx, MALL_H + 3.28, 0.0), (sw + 0.20, 0.20, 0.60), m["steel"])
+        b.box((scx, MALL_H + 3.28, 0.0), (sw + 0.20, 0.20, 0.60), m["steel"], solid=True)
         # Transverse steel skylight portal ribs every 12 m
         for rx in range(int(sx0) + 6, int(sx1), 12):
             b.box((float(rx), MALL_H + 0.65, 0.0), (0.34, 1.42, 16.00), m["steel"])
@@ -412,14 +412,14 @@ def build():
     for sz in (-1, 1):
         b.box((0.0, MALL_H + 0.65, sz * 37.0), (12.0, 1.30, 33.6), m["skylight"], solid=True)
         b.box((0.0, MALL_H + 1.60, sz * 37.0), (7.20, 0.80, 33.6), m["skylight"], solid=True)
-        b.box((0.0, MALL_H + 2.08, sz * 37.0), (0.50, 0.20, 33.6), m["steel"])
+        b.box((0.0, MALL_H + 2.08, sz * 37.0), (0.50, 0.20, 33.6), m["steel"], solid=True)
 
     # Grand Raised Central Food-Court Atrium Lantern (x = -22..+22, z = -20..+20, rising to 16.40 m!)
     b.box((0.0, MALL_H + 0.90, 0.0), (44.0, 1.80, 40.0), m["steel"], solid=True)
     b.box((0.0, MALL_H + 2.55, 0.0), (36.0, 1.50, 32.0), m["skylight"], solid=True)
     b.box((0.0, MALL_H + 4.05, 0.0), (24.0, 1.50, 20.0), m["skylight"], solid=True)
     b.box((0.0, MALL_H + 5.25, 0.0), (12.0, 0.90, 10.0), m["skylight"], solid=True)
-    b.box((0.0, MALL_H + 5.78, 0.0), (12.4, 0.18, 10.4), m["terracotta"])
+    b.box((0.0, MALL_H + 5.78, 0.0), (12.4, 0.18, 10.4), m["terracotta"], solid=True)
 
     # Exterior Mall Parapet Roofline Coping & Rooftop HVAC Units on Inline Wings
     for sx in (-46.0, 46.0):
