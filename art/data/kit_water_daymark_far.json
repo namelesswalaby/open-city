@@ -1,0 +1,39 @@
+{
+  "model": "kit_water_daymark_far",
+  "file": "mods/base/models/kit_water_daymark_far.glb",
+  "bytes": 5700,
+  "blender": "5.3.0",
+  "built": "2026-12-23",
+  "build_seconds": 0.01,
+  "triangles": 60,
+  "size_m": [
+    1.657,
+    1.438,
+    11.01
+  ],
+  "roles": [
+    "board",
+    "steel",
+    "timber_dark"
+  ],
+  "notes": "Far LOD of kit_water_daymark: lean tripod, 1.2 m square board and top lantern silhouette, no solid, no lamp.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_water_daymark_far",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 60,
+      "roles": [
+        "timber_dark",
+        "board",
+        "steel"
+      ]
+    }
+  ]
+}

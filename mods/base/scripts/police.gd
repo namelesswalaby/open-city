@@ -1096,7 +1096,7 @@ func hold_refused(o: Node3D, p: Node3D, speed: float) -> String:
 		if Vector2(off.x, off.z).length() > float(response["arrest_reach"]):
 			return "too far"
 		return "too fast" if speed >= float(response["arrest_speed"]) else ""
-	var v = p.get("vehicle")
+	var v = _car_of(p)         # (a guest's own "vehicle" is set on its own machine only: the host asks the vehicles)
 	if v == null or not is_instance_valid(v) or off.length() > 12.0:
 		return "too far"
 	if armoured(v, o):
@@ -1613,7 +1613,7 @@ func _drive(main: Node, delta: float) -> void:
 				_dismount(main, u)
 			continue
 		# Near someone on foot, or beside a car that has stopped: stop and get out.
-		var quarry_car = p.vehicle if p.in_car and is_instance_valid(p.vehicle) else null
+		var quarry_car = _car_of(p)
 		var stopped: bool = quarry_car == null or quarry_car.linear_velocity.length() < 2.0
 		# (A patrol adopted where it was, not yet at them, may be pointing away: near enough, its
 		# crew get out and run rather than turn it round. "adopt_dismount_at", T7.)

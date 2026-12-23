@@ -84866,8 +84866,40 @@ Each frame time is over 10 s from a still camera after 30 s of settling.
 
 **Backlog**: unchanged.
 
-## Windows 750 (2026-12-23 18:02): Oxgate's strip: Motors' showroom, Gully's and the car wash light their windows at night (version 0.1.904)
+## Windows 751 (2026-12-23 18:03): pictures of severed limbs (Iteration 972) from the Windows PC, with the frame time at each
+
 *Written by Claude, on the PC.*
+
+**Pictures only.** Nothing in the game changed; the version is not advanced. One pedestrian (pick 1001), an arm and a leg taken off as `tools/limb_match.gd` does it, staged by a scratch script; pedestrians, traffic, police, dodging and bleeding off. 1920x1080 window on the Windows PC (Direct3D 12, RTX 3060), a player-style copy of main at 56ce2715 (version 0.1.898), noon, clear, frame rate uncapped, HUD hidden. One run.
+
+| picture | median ms | p95 ms | worst ms |
+| --- | --- | --- | --- |
+| [whole](docs/pictures/windows751/limbs_1_whole.png) | 5.0 | 8.2 | 11.2 |
+| [an arm and a leg off, standing](docs/pictures/windows751/limbs_2_off_standing.png) | 5.3 | 8.9 | 12.2 |
+| [the arm on the ground](docs/pictures/windows751/limbs_3_piece_1.png) | 3.4 | 6.7 | 10.4 |
+| [the leg on the ground](docs/pictures/windows751/limbs_3_piece_2.png) | 3.4 | 6.7 | 36.8 |
+| [the same person lying](docs/pictures/windows751/limbs_4_off_lying.png) | 3.5 | 6.7 | 9.8 |
+
+**Seen in them.** The pieces wear the person's own skin, sleeve and shoe and have raw ends, as do the stumps; no block of the old model shows. The person goes on standing upright on the one leg.
+
+**Not verified.** A guest, the player's own body, a head, rain or night. How the cut looks in motion.
+
+## Windows 752 (2026-12-23 18:06): the pistol's crosshair in a window, sights and hip blocked by a post, and clear a step to the right
+
+*Written by Claude, on the PC.*
+
+**Pictures only.** Nothing in the game changed; the version is not advanced. `-- --host --map=base:region --pistolaim=look` (card Q11's own picture run) in a 1920x1080 window on the Windows PC, a player-style copy of main at 56ce2715 (version 0.1.898), noon, clear: `PISTOLAIM look: PASS`, no error line.
+
+- [Down the sights, the line blocked](docs/pictures/windows752/1_sights_blocked.png): the lamp post is 1.5 m ahead, what the eye is on is 59 m off, and the mark is a red cross.
+- [From the hip, blocked](docs/pictures/windows752/2_hip_blocked.png): the same red cross.
+- [A step to the right, clear](docs/pictures/windows752/3_a_step_right_clear.png): the ordinary yellow mark.
+
+**Not verified.** A shot fired, a guest, night, the launcher. No frame time: the picture run prints none.
+
+## Windows 753 (2026-12-23 18:02): Oxgate's strip: Motors' showroom, Gully's and the car wash light their windows at night (version 0.1.904)
+*Written by Claude, on the PC.*
+
+Load check for this landing, on the I: drive on main at 2b456b841 with this piece: import 0 errors in 15 s, `LOAD fixed=311 roaming=77`, exit 0, in 46 s. OXGATE_STRIP PASS (18 of 18).
 
 **Version.** 0.1.904
 
@@ -84905,6 +84937,95 @@ These are the card's (T01) "two dark fronts", 3e and 3w, and painting the strip 
 - A second reader.
 
 **Backlog.** The three stops in Mark's guest check (Iteration 1002: the medical square's car, the mall's and the hospital's walks) are next on `pc/town-walk-fixes`.
+
+## Iteration 1003 (2026-12-23 18:10): a guest stopped in a car beside the police is arrested, like anyone
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.905
+
+**What changed.** A play fault: a guest is never arrested in a car. The police ask `hold_refused` whether an officer can take hold of a player; for someone in a car it read the player's own `vehicle`, which is set on the player's own machine only, so on the host a guest in a car had none and every officer was told "too far", however still the car and however close the officer. The host decides, so `mods/base/scripts/police.gd` now asks `_car_of(p)` (the host's own word from the vehicles' `driver_id` and `riders`, which Iteration 988 added for the chase) in `hold_refused`, and in the dismount rule that reads the quarry's car (`quarry_car`, near line 1616), which had the same blind spot. Nothing else moves: a guest on foot, and the host's own player, are as before.
+
+**What a player sees.** A guest who stops their car beside two officers is taken out of it, as the host's own player is; one who pulls away before the hold ends is not.
+
+**Verified.** (host and guest, two copies, `tools/arrest.gd`)
+- Fault first, on the old `police.gd`, with the test made to ask for the arrest (the old test said "no arrest is asked for"): `ARREST FAIL: a guest drives past them, then stops ... arrests 0 ... arrests 0 (wanted 1); officers at its doors at the end 2`, `ARREST: FAIL (1)`.
+- After the mend: `a guest drives past them, then stops: ... hold at most 1.50 s; arrests 1 ... arrests 1 (wanted 1)`; `a guest pulls away with an officer at each door: ... hold at most 0.18 s; arrests 0 (wanted 0)`; and a new "after" step: `after: out of the car true, no vehicle names them its driver true, wanted level 0`; `ARREST: PASS`. All the host's own cases in the same run pass as before.
+- The made fault: `--arrest-break=owncar` (the host trusts only the guest's own `vehicle`: `_car_of` returns nothing) now makes `arrestguest` FAIL (arrests 0); it is added to the sweep's `arrestguest` break list and to `docs/testing_catalog.md`.
+- One test change, in the guest's "pulls away" case: it now takes its foot off the brake at 0.75 s (half the arrest time, as the host's own case does) and not at 1.7 s. At 1.7 s the car had stood at the officers' doors for longer than the 1.5 s hold, so with the mend it is rightly arrested; the old timing passed only because nobody could arrest a guest. This test is stricter than before (it asks for the arrest, and for the car and the heat after it).
+- Load check: `LOAD fixed=311 roaming=77`, no errors, exit 0.
+
+**The guest's route, followed.** Wanted level (`heat` is the host's, shared) to the officers' units (`units`, which already used `_car_of` from Iteration 988) to the stopped car at its door (`hold_refused`, mended) to `_bust` (the host teleports the guest to its comeback place: the guest's `teleport` first gets out of the car) to the shared "busted" word and the `player_busted` hook. `tools/death_hang.gd` already arrests a guest on foot and driving; it was not run again.
+
+**Not verified.** Windows; a real window and a human at the wheel (the guest drives by its test pedals); a passenger (not the driver) being taken; the court's sentence after a guest's arrest in a car (the sheet is the same one a guest on foot gets).
+
+**Backlog.** The pursuit red (next).
+
+## Iteration 1004 (2026-12-23 18:11): the grenade launcher lands where the crosshair is, out to its range (card Q11, the second half)
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.906
+
+**What a player sees.** A grenade fired at something 60, 80 or 95 m away lands on it. Until now it fell short of anything past about 55 m, though the crosshair was on it. Closer shots are as they were. The orange X of Iteration 968 now shows for the launcher too, when a corner close by would stop the shell.
+
+**What was found.** The file lifts a shell at most 15 degrees at 32 m/s, and that carries about 55 m over flat ground; its range is 100 m. How far short it fell, from the hip on flat ground:
+
+| The crosshair on the ground at | before | now |
+|---|---|---|
+| 40 m | 0.74 m | 0.74 m |
+| 60 m | 6.07 m | 0.75 m |
+| 80 m | 25.1 m | 0.69 m |
+| 95 m | 39.6 m | 0.64 m |
+| 100 m | 44.5 m | not run: 95 m is the furthest in the check |
+
+A second fault: the shell began 0.7 m in front of the body, so with a wall nearer than that it began on the wall's far side and flew on.
+
+**What changed.**
+- `core/combat.gd`: a point further off than the file's loft and speed reach is fired at harder, just enough to land on it (34 m/s at 60 m, 43 at 95), and never more than half as fast again as the file's `speed`. No number in `grenade_launcher.json` changed. A shell never begins beyond a wall its shooter stands against: it bursts on it, and hurts them (E).
+- Past 100 m: the shell is aimed at the point 100 m along the view, so fired level at ground 120 or 150 m off it comes down 102 to 103 m away (56 m before).
+- `core/player.gd`: the X for the launcher tries the first 2.25 m of the shell's arc.
+- `mods/base/weapons/README.md` says what `loft`, `speed` and `range` now do. A mod's launcher gets the same: a slow one with a high loft and one that nothing pulls down both land on the mark.
+
+**Verified.** Headless on the Mac. New check `tools/launcher_aim.gd` (`--launcheraim`), with real clicks through the player's own camera.
+- On the code as it was: `LAUNCHERAIM: FAIL (22)` of 41. Now `LAUNCHERAIM: PASS (42 verdicts)`, the harm check added since.
+- The ground at 10 to 95 m from the hip, down the sights, crouched and in first person; plates 15 degrees up at 20 to 95 m; the ground from a tower 20 m high; walking: every shell bursts within 0.9 m of the crosshair (1.75 m is allowed). Shots under 45 m still leave at the file's 32 m/s, and none is lifted more than 15 degrees.
+- A roof in the arc, with the crosshair on the ground beyond it: the shell bursts on the roof.
+- The blast is the file's at either speed: a box 2.5 m beside the mark takes 175.4 of harm at 20 m and 173.9 at 80 m, each what the file gives for where that shell burst.
+- A wall's edge 0.5, 1 and 2 m ahead, 15 places: the X is up when the shell bursts on it, and only then.
+- A guest: 12 shells at 20, 60 and 90 m in the four views; the host bursts each within 0.77 m of the guest's crosshair, and within 0.60 m of where the guest's own shell comes down.
+- Made fault: `--launcheraim-break=speed` fails 22 of its 42 lines on the host, and 16 of 26 with a guest.
+- `HEAVY: PASS`, `PISTOLAIM: PASS`, `LOAD fixed=311 roaming=77`.
+
+**The checks changed.** Two new ones in the sweep, `launcheraim` and `launcheraim_guest`. No old check changed.
+
+**Not verified.** Windows, a window, and how the faster shell looks. A slow line to a guest. In the base game only a player fires a launcher; a script mod that fires one through `shoot()` takes the same path, read and not run.
+
+**Backlog.** The rest of the job cards, from Q16.
+
+## Iteration 1005 (2026-12-23 18:14): `helland` sees The Branches' roofs: 17 of its reds were the check looking under the roof; the ones left are real and named here
+
+*Written by Claudia, on the Mac.* A check alone, so the version stays as it is.
+
+**What a player sees.** Nothing new. A helicopter already stood properly on The Branches' roofs.
+
+**Why it was red there.** Each roof of The Branches is one shape 642 m long. The check leaves out anything drawn over 400 m long, to keep water and far land out of its way, so it left the roof out as well. It took what is 13 cm below (the top homes, the galleries) for the drawn roof, and said the roof had no solid and the skids hung in the air. The model's drawn top is at 110.55 m and so is its solid. **So the item asked for in Iteration 842, "roofs at The Branches with no solid", is not needed.**
+
+**What changed** (`tools/heli_land.gd`): a long shape that stands in a built square is read as the building it is. Long shapes that belong to no square (water, land, the far view) are still left out. Stricter: more of what is drawn is looked at, and no limit moved. New: `--helland-why` prints, for every drawn top the check does not judge, what makes it not flat.
+
+**Verified.** The nine Branches blocks, before: 18 of 18 verdicts failed. After: 17 pass. New made fault `--helland-break=bigroof` (those roofs lifted 0.3 m off their solids): 18 of 18 fail.
+
+**The whole check with this in it**, on the map with the gorge, no model changed yet: FAIL (60). 33 blocks with a flat roof that is off its solid (517 places), and 27 landings. (A roof can be named by the wrong block here. Found while this landed: the check looks at a piece of the map 50 m off the middle of each square, so it sees the neighbours as well and misses part of the square itself. That is mended next, in its own entry.)
+
+1. **Roofs off their solid**, each mended in a landing of its own after this one: Oxgate's painted shopfronts, drawn 12 cm under their solid (29 blocks, 500 places); `mrmc_office`, whose roof and canopy have none at all (14 places; this is the roof that must fail here, and it does: drawn at 65.45 m, the solid under it at 60.45); `oxgate_mall`, `oxgate_beepis_head_office` and, in its landing, `oxgate_movie_palace`, 17 to 21 cm too low.
+2. **One or two skids on a low wall or a step**, 6 to 71 cm, on about twenty roofs. Drawn roof and solid agree, so the game is right: a helicopter set down there does rest like that. The check picks the spot by looking every 1.3 m and lets it differ by 15 cm, then asks for 5 cm at each skid. On `kit_shopfront_wide_b` that is the wall between two shops, 36 cm high and half a metre wide, which it steps over. The other roofs were not measured one by one.
+3. The Branches' `e3`: one skid on a 10 cm step, the same thing. Not mended.
+4. **Bridges:** both decks looked at (the ring road's and North–South's) are drawn 8 cm over their solid. Known since Iteration 598.
+5. **The bus** for the last landing could not be spawned at its place. Not looked into.
+
+**Not verified.** Nobody landed by hand. Windows, a window and a guest flying it: not run.
+
+**Backlog.** The roofs of point 1, one landing each; the check's own landing spots (point 2); the bus.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 

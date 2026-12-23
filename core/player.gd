@@ -2937,12 +2937,15 @@ func _would_stop() -> bool:
 		return false
 	var def: Dictionary = _main.combat.weapons.get(weapon, {})
 	var kind := str(def.get("kind", "hitscan"))
-	if def.is_empty() or kind == "melee" or kind == "launcher" or (figure and not figure.can_hold()):
+	if def.is_empty() or kind == "melee" or (figure and not figure.can_hold()):
 		return false
 	var said: Dictionary = _main.crosshair_look().get("blocked", {})
 	var aimed := _aim_shot(def)
 	var from := global_position + Vector3.UP * shot_height()
-	var q := PhysicsRayQueryParameters3D.create(from, aimed["at"])
+	var to: Vector3 = aimed["at"]
+	if kind == "launcher":                # (its shell sets off up its arc: the first of that)
+		to = from + _main.combat._launch_way(def, from, to) * minf(from.distance_to(to), float(said.get("within", 2.25)))
+	var q := PhysicsRayQueryParameters3D.create(from, to)
 	q.exclude = [get_rid()]
 	var met: Dictionary = get_world_3d().direct_space_state.intersect_ray(q)
 	if met.is_empty() or from.distance_to(met.position) > float(said.get("within", 2.25)):

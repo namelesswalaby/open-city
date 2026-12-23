@@ -416,17 +416,26 @@ func _guest_drives() -> void:
 		_seen_by_guest = {}
 		_drive.rpc_id(id, plan[0])
 		var c := await _case(them, plan[1], plan[2], plan[3], Callable(), plan[4], false)
+		var after := ""
+		if plan[0] == "past":      # after the arrest the guest is out of the car, which has no driver, and the wanted level is gone
+			await _wait(1.5)
+			var still_driving := false
+			for v in get_tree().get_nodes_in_group("vehicles"):
+				still_driving = still_driving or int(v.driver_id) == id
+			after = "after: out of the car %s, no vehicle names them its driver %s, wanted level %d" % [not bool(them.get("in_car")), not still_driving, cops.level_of(id)]
+			_say(not bool(them.get("in_car")) and not still_driving and cops.level_of(id) == 0, after)
 		_tell.rpc_id(id)
 		for i in 40:
 			if not _seen_by_guest.is_empty():
 				break
 			await _wait(0.1)
 		var g := _seen_by_guest
-		# (No arrest is asked for: the police do not know which car a guest is in, police.gd hold_refused, so
-		# no guest is arrested in one. A finding of item 584, for a job of its own. That they come to its door is.)
+		# A guest stopped beside two officers is arrested like anyone (the host decides, from what it knows of the guest's car:
+		# police.gd _car_of; a guest's own "vehicle" is set on its own machine only), and one pulling away is not.
+		var wants := 1 if plan[0] == "past" else 0
 		var doors := 2 if plan[0] == "past" else 0
-		_say(c["touches"] == 0 and int(c.get("at_door", 0)) >= doors and not g.is_empty() and int(g.get("late", 1)) == 0 and float(g.get("fastest", 0.0)) > 4.0,
-			"%s: nobody touches it on the move (%s); on the guest's own screen, steps with an officer in the car's side %d, nearest %.2f m, its top speed %.1f m/s; officers at its doors at the end %d (at least %d wanted)" % [plan[1], _tale(c), int(g.get("late", -1)), float(g.get("near", -1.0)), float(g.get("fastest", -1.0)), int(c.get("at_door", 0)), doors])
+		_say(c["touches"] == 0 and int(c["busts"]) == wants and int(c.get("at_door", 0)) >= doors and not g.is_empty() and int(g.get("late", 1)) == 0 and float(g.get("fastest", 0.0)) > 4.0,
+			"%s: nobody touches it on the move (%s); on the guest's own screen, steps with an officer in the car's side %d, nearest %.2f m, its top speed %.1f m/s; arrests %d (wanted %d); officers at its doors at the end %d (at least %d wanted)" % [plan[1], _tale(c), int(g.get("late", -1)), float(g.get("near", -1.0)), float(g.get("fastest", -1.0)), int(c["busts"]), wants, int(c.get("at_door", 0)), doors])
 	_end.rpc_id(id)
 	await _wait(0.5)
 
@@ -458,7 +467,7 @@ func _guest_half() -> void:
 		if _plan == "past":
 			me.auto_drive = Vector3(1.0 if at_wheel > 1.5 and speed < 8.0 else 0.0, 0, 0) if v.global_position.z < 6.0 else Vector3(0, 0, 1.0)
 		else:
-			me.auto_drive = Vector3(1.0 if at_wheel > 1.7 else 0.0, 0, 0)
+			me.auto_drive = Vector3(1.0 if at_wheel > 0.75 else 0.0, 0, 0)      # (the host case starts at half the arrest time: before the hold can finish)
 		_mine["fastest"] = maxf(float(_mine.get("fastest", 0.0)), speed)
 		since = since + step if speed >= 1.0 else 0.0
 		if speed < 1.0:

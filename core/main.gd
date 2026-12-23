@@ -1341,6 +1341,11 @@ func _ready() -> void:
 			pistol_tool.name = "PistolAim"      # (the same path on both machines: the tool's calls between them go by it)
 			add_child(pistol_tool)
 			pistol_tool.run(self, arg.get_slice("=", 1) if arg.contains("=") else "")
+		elif arg == "--launcheraim" or arg == "--launcheraim=guest":      # check: the launcher's shell comes down where the crosshair is (tools/launcher_aim.gd; =guest both halves), then quit
+			var launcher_tool: Node = load("res://tools/launcher_aim.gd").new()
+			launcher_tool.name = "LauncherAim"
+			add_child(launcher_tool)
+			launcher_tool.run(self, arg.get_slice("=", 1) if arg.contains("=") else "")
 		elif arg == "--together" or arg == "--together=guest":         # check: people walk out together (tools/together.gd, docs/people.md Job 3; =guest both halves), then quit
 			var together_tool: Node = load("res://tools/together.gd").new()
 			together_tool.name = "TogetherCheck"

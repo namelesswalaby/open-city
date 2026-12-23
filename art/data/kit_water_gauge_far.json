@@ -1,0 +1,41 @@
+{
+  "model": "kit_water_gauge_far",
+  "file": "mods/base/models/kit_water_gauge_far.glb",
+  "bytes": 9696,
+  "blender": "5.3.0",
+  "built": "2026-12-23",
+  "build_seconds": 0.01,
+  "triangles": 142,
+  "size_m": [
+    3.6,
+    21.8,
+    13.5
+  ],
+  "roles": [
+    "concrete",
+    "mark",
+    "staff_white",
+    "steel"
+  ],
+  "notes": "Far LOD of kit_water_gauge: 16-sided concrete drum in water with staff board, gallery, cabinet and walk to bank, no solid, no lamp.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_water_gauge_far",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 142,
+      "roles": [
+        "concrete",
+        "staff_white",
+        "mark",
+        "steel"
+      ]
+    }
+  ]
+}

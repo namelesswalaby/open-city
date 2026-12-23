@@ -64,7 +64,9 @@ extends Node
 ##                        the world's gravity, 0 flies straight). It is thrown so that its arc
 ##                        passes through the point under the crosshair, when that is in reach.
 ##     "loft": 15         the most (degrees) the shell is lifted above the straight line to that
-##                        point to come down on it; further off, it gets this much and falls short
+##                        point to come down on it. A point further off than that reaches is
+##                        fired at harder: just fast enough to land on it, up to half as fast again
+##                        as "speed". The point is never further than the weapon's "range"
 ##     "fuse": 5          seconds after which it bursts in the air if it has hit nothing
 ##     "shell": "models/grenade.glb"     what flies (its nose along +Z); without it, a small ball
 ##     "blast": { "radius": 7, "damage": 150, "push": 12000, "throw": 15, "lift": 0.5,
@@ -1145,7 +1147,7 @@ func _fire_here(weapon_id: String, aim: Vector3, number: int, move: String = "")
 	var reach := float(def.get("range", 60.0))
 	var ends := PackedVector3Array()
 	if str(def.get("kind", "hitscan")) == "launcher":
-		ends.append(from + _launch_way(def, from, aim))       # (the shell is made where the shot is shown)
+		ends.append(from + _launch_push(def, from, aim))       # (the shell is made where the shot is shown)
 	else:
 		for d: Vector3 in _spray(def, from, aim, (-float(def.get("spread", 0.0)) * (1.0 - p.steadiness()) + _hand_spread(def, multiplayer.get_unique_id())), number):
 			var q := PhysicsRayQueryParameters3D.create(from, from + d * reach)
@@ -1250,7 +1252,7 @@ func shoot(weapon_id: String, from: Vector3, aim: Vector3, by: int = 0, exclude:
 	if str(def.get("kind", "hitscan")) == "launcher":
 		# A shell, not a ray: every machine makes its own to look at where the shot is shown
 		# (_show_shot), and the host's is the one that bursts.
-		var way := _launch_way(def, from, aim)
+		var way := _launch_push(def, from, aim)
 		stats["shots"] += 1
 		get_tree().call_group("npcs", "hear_shot", from, float(def.get("noise", 45.0)), by, missed_by(from, PackedVector3Array([aim]), exclude) if by != 0 else INF)
 		if by != 0:
@@ -1496,7 +1498,7 @@ func _show_shot(weapon_id: String, from: Vector3, ends: PackedVector3Array, by: 
 	var def: Dictionary = weapons.get(weapon_id, {})
 	var launcher := str(def.get("kind", "hitscan")) == "launcher"
 	if launcher and not ends.is_empty():
-		_add_shell(weapon_id, from, (ends[0] - from).normalized(), by)
+		_add_shell(weapon_id, from, ends[0] - from, by)
 	if weapon_id == bare and by != 0:             # empty hands threw a blow: the fists come up (on every machine, a window or none)
 		var puncher: Node = main.players.get_node_or_null(str(by))
 		if puncher != null and puncher.has_method("raise_fists") and puncher.weapon == "":
@@ -1645,12 +1647,37 @@ func _launch_way(def: Dictionary, from: Vector3, aim: Vector3) -> Vector3:
 	return (flat / across * cos(rise) + Vector3.UP * sin(rise)).normalized()
 
 
-## A shell leaves, on this machine. It flies the same arc on every machine; the host's
-## bursts where it lands, the others just stop there and are told of the burst.
+## _launch_way, as long as the shell leaves fast: 1 is the file's "speed". A point the whole loft reaches at
+## that speed gets 1; one further off, just enough more to come down on it. Up to 2026-12-23 the shell fell short
+## of every such point (the launcher's: past about 55 m of its range of 100; tools/launcher_aim.gd).
+var launch_hardest := 1.5            # the most, as a share of "speed": gravity turned right up still wins
+
+func _launch_push(def: Dictionary, from: Vector3, aim: Vector3) -> Vector3:
+	var way := _launch_way(def, from, aim)
+	var g := _gravity() * float(def.get("drop", 1.0))
+	var across := Vector2(aim.x - from.x, aim.z - from.z).length()
+	var flat := Vector2(way.x, way.z).length()
+	if g <= 0.01 or across < 0.5 or flat < 0.01:
+		return way
+	var over := across * way.y / flat - (aim.y - from.y)      # how far over the point it would pass if nothing pulled it down
+	if over < 0.01:
+		return way
+	var need := sqrt(g * 0.5 / over) * across / flat           # it is there after across / (need * flat) s, and has fallen `over`
+	return way * clampf(need / maxf(0.1, float(def.get("speed", 45.0))), 1.0, launch_hardest)
+
+
+## A shell leaves, on this machine. `way`: where to, as long as it leaves fast (_launch_push). It flies
+## the same arc on every machine; the host's bursts where it lands, the others just stop there and are
+## told of the burst.
 func _add_shell(weapon_id: String, from: Vector3, way: Vector3, by: int) -> void:
 	var def: Dictionary = weapons.get(weapon_id, {})
 	var shooter: Node = main.players.get_node_or_null(str(by)) if by != 0 else null
-	var s := {"weapon": weapon_id, "at": from + way * 0.7, "vel": way * float(def.get("speed", 45.0)), "by": by, "age": 0.0,
+	var out := from + way.normalized() * 0.7                  # clear of the hands; but never through a wall the shooter stands against
+	var q := PhysicsRayQueryParameters3D.create(from, out)
+	q.exclude = [shooter.get_rid()] if shooter is CollisionObject3D else []
+	if not main.get_world_3d().direct_space_state.intersect_ray(q).is_empty():
+		out = from
+	var s := {"weapon": weapon_id, "at": out, "vel": way * float(def.get("speed", 45.0)), "by": by, "age": 0.0,
 		"fuse": float(def.get("fuse", 5.0)), "drop": float(def.get("drop", 1.0)), "exclude": [shooter.get_rid()] if shooter is CollisionObject3D else [], "node": null}
 	if DisplayServer.get_name() != "headless":
 		var node: Node3D = null
