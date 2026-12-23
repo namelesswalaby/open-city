@@ -16,8 +16,9 @@ extends Node
 ##             (South Ditch under, Yards and College Hill open; read here from the "lie" spans),
 ##             and its size is the kind's "map_station"
 ##   sheet     each station lands on the sheet where to_sheet() puts that place, and back again
-##   rims      every earthwork of the map has its rim: the first level's line, closed, as many
-##             places as the map file gives plus one (the Old Hole and the old pit on this map)
+##   rims      every pit or quarry of the map (not kind "works", first level a cut) has its rim: the first
+##             level's line, closed, as many places as the map file gives plus one; grading, fills and sets
+##             have none. --mapmarks-break=rims (every earthwork outlined, as before) must FAIL
 ##   homes     no home is marked while every place is free; a home stood here and taken by this
 ##             player (its record in the world file) is marked at its place, as this player's;
 ##             given up, it is gone again
@@ -122,8 +123,22 @@ func run(m: Node) -> void:
 	# rims
 	var earth: Array = main.map.get("earthworks", [])
 	var rims: Array = mv.map_rims()
-	_say(rims.size() == earth.size() and earth.size() >= 1, "rims: %d drawn, %d earthworks in the map file" % [rims.size(), earth.size()])
+	var pits := 0
+	var graded := 0
 	for e in earth:
+		if _is_pit(e):
+			pits += 1
+		else:
+			graded += 1
+	var over_grading := 0
+	for r: Dictionary in rims:
+		for e in earth:
+			if str(e.get("name", "")) == r["name"] and not _is_pit(e):
+				over_grading += 1
+	_say(rims.size() == pits and pits >= 1 and over_grading == 0, "rims: %d drawn, %d pits or quarries in the map file, %d graded or filled places left without a line (%d drawn round grading)" % [rims.size(), pits, graded, over_grading])
+	for e in earth:
+		if not _is_pit(e):
+			continue
 		var rim: Dictionary = {}
 		for r: Dictionary in rims:
 			if r["name"] == str(e.get("name", "")):
@@ -214,6 +229,11 @@ func _screen(mv: Node) -> void:
 
 
 ## The picture against the ground, where the land is cut or filled.
+## A pit or quarry a player sees as one: not grading (kind "works"), and its first level cuts.
+func _is_pit(e: Dictionary) -> bool:
+	return str(e.get("kind", "")) != "works" and str(e["levels"][0].get("how", "cut")) == "cut"
+
+
 func _water(mv: Node) -> void:
 	var city: Node = main.city
 	var cs: float = city.cell_size

@@ -1,0 +1,55 @@
+{
+  "model": "kit_water_daymark",
+  "file": "mods/base/models/kit_water_daymark.glb",
+  "bytes": 19876,
+  "blender": "5.3.0",
+  "built": "2026-12-23",
+  "build_seconds": 0.11,
+  "triangles": 428,
+  "size_m": [
+    1.67,
+    1.45,
+    11.011
+  ],
+  "roles": [
+    "board",
+    "lamp",
+    "steel",
+    "timber_dark"
+  ],
+  "notes": "Oxgate channel daymark (`kit_water_daymark`, zero on water's surface at middle of piles): three round 12-sided 0.35 m timber piles with feet 1.20 m apart at y = -5.50 m leaning together to touch at y = +3.00 m and bound by two steel bands; middle pile continues to y = +5.05 m carrying a blank 1.20 m square double-sided `board` and a round 0.25 x 0.30 m `lamp` lantern topped at y = +5.50 m.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_water_daymark",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 380,
+      "roles": [
+        "timber_dark",
+        "steel",
+        "board",
+        "lamp"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 48,
+      "roles": [
+        "timber_dark"
+      ]
+    }
+  ]
+}

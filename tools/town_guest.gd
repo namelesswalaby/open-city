@@ -16,6 +16,9 @@ extends Node
 ## Ends with TOWNGUEST: PASS or FAIL (n). Made faults, on the guest alone:
 ##   --townguest-break=plain   the guest counts 5 painted surfaces fewer (T1 must FAIL)
 ##   --townguest-break=lift    the guest shows every car and its own body 3 m high (T2 and T3 must FAIL)
+##   --townguest-break=frozen-drive   the guest holds the throttle off (the car stands still, the copies agree): the travel line of T2 must FAIL
+##   --townguest-break=frozen-walk    the guest never presses forward: the travel line of T3 must FAIL
+## (A fault named on the host's line is told to the guest with every command, so the sweep needs only the host's line.)
 ## Doors: these squares' scenes are painted fronts with no walk-in door (read from the scenes), so "walk through a painted
 ## door" is not checked here and is said so in the DEVLOG.
 
@@ -27,6 +30,8 @@ const PIECES := {
 	"clinic": Vector2(-6000.0, 7750.0),
 }
 const RADIUS := 150.0
+const MIN_DRIVE := 3.0        # a car driven 12 s at 0.6 throttle goes at least this far in any of the five squares (or it is a stand-still)
+const MIN_WALK := 3.0          # a person walking 8 s goes at least this far (a painted front may stop them early)
 
 var main: Node
 var city: Node
@@ -36,6 +41,7 @@ var said := 0
 var guest := 0
 var only := ""
 var _rep = null
+var brk := ""          # the made fault named (on the guest's own line, or told by the host with every command)
 
 
 func run(m: Node) -> void:
@@ -50,6 +56,8 @@ func run(m: Node) -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--townguest-only="):
 			only = a.get_slice("=", 1)
+		elif a.begins_with("--townguest-break="):
+			brk = a.get_slice("=", 1)
 	if not multiplayer.is_server():
 		await _guest_half()
 		return
@@ -70,7 +78,7 @@ func run(m: Node) -> void:
 
 
 func _finish() -> void:
-	var want := 4 * (1 if only != "" else PIECES.size())
+	var want := 6 * (1 if only != "" else PIECES.size())
 	print("TOWNGUEST: %s" % ("PASS" if failed == 0 and said >= want else "FAIL (%d failed, %d of %d verdicts)" % [failed, said, want]))
 	if guest != 0:
 		_ans.rpc_id(guest, {"finished": true})
@@ -95,7 +103,8 @@ func _piece(piece: String, at: Vector2) -> void:
 	_say(mine["painted"] == theirs["painted"] and mine["lit"] == theirs["lit"] and mine["meshes"] == theirs["meshes"] and mine["multi"] == theirs["multi"], "%s T1 the guest sees the same: %d painted, %d lit, %d meshes, %d stamped (host %d, %d, %d, %d)" % [piece, theirs["painted"], theirs["lit"], theirs["meshes"], theirs["multi"], mine["painted"], mine["lit"], mine["meshes"], mine["multi"]])
 	# T2 a car through the lots
 	var before := _names()
-	await _ask("spawn", ["base:sedan", top + Vector3(-6.0, 0.5, 0.0), 0.0])
+	var yaw := _open_way(top + Vector3(-6.0, 0.5, 0.0))
+	await _ask("spawn", ["base:sedan", top + Vector3(-6.0, 0.5, 0.0), yaw])
 	await _wait(2.0)
 	var car := _new_vehicle(before)
 	if car == null:
@@ -105,6 +114,7 @@ func _piece(piece: String, at: Vector2) -> void:
 		if inn == null or not inn["in"]:
 			_say(false, "%s T2 the guest got in (%s)" % [piece, str(inn)])
 		else:
+			var host_start := car.global_position
 			var res = await _ask("drive", [str(car.name), 12.0], 60.0, str(car.name))
 			var p := car.global_position
 			var g := float(main.ground(Vector3(p.x, 0.0, p.z)).y)
@@ -112,26 +122,52 @@ func _piece(piece: String, at: Vector2) -> void:
 				_say(false, "%s T2 the guest drove" % piece)
 			else:
 				var their: Vector3 = res["end"]
+				var host_went := Vector2(p.x - host_start.x, p.z - host_start.z).length()
+				var guest_went := Vector2(their.x - res["start"].x, their.z - res["start"].z).length()
 				_say(p.distance_to(their) <= 3.0 and p.y > g - 0.5 and p.y < g + 4.0, "%s T2 the guest drove a car through the lots: the host's copy is %.2f m from the guest's, %.2f m over the ground, up %.2f" % [piece, p.distance_to(their), p.y - g, car.global_basis.y.y])
+				_say(host_went >= MIN_DRIVE and guest_went >= MIN_DRIVE, "%s T2 and it went somewhere: %.1f m on the host's copy, %.1f m on the guest's (at least %.0f m of 12 s each)" % [piece, host_went, guest_went, MIN_DRIVE])
 		await _ask("exit", [])
 		await _wait(1.0)
 		car.queue_free()
 	# T3 on foot
 	await _put_guest(top + Vector3(0.0, 0.0, 12.0))
-	var walk = await _ask("walk", [8.0], 40.0)
 	var gp: Node3D = main.players.get_node_or_null(str(guest))
+	var walk_from := gp.global_position if gp != null else Vector3.INF
+	var walk = await _ask("walk", [8.0], 40.0)
 	if walk == null or gp == null:
 		_say(false, "%s T3 the guest walked" % piece)
 		return
 	var mine_p := gp.global_position
 	var dy := mine_p.y - float(main.ground(Vector3(mine_p.x, 0.0, mine_p.z)).y)
 	var their_p: Vector3 = walk["at"]
-	_say(mine_p.distance_to(their_p) <= 2.5 and dy > -0.5 and dy < 2.5, "%s T3 on foot: moved %.1f m of 8 s; the host has the guest %.2f m from where it says it is, %.2f m over the ground" % [piece, walk["moved"], mine_p.distance_to(their_p), dy])
+	_say(mine_p.distance_to(their_p) <= 2.5 and dy > -0.5 and dy < 2.5, "%s T3 on foot: the host has the guest %.2f m from where it says it is, %.2f m over the ground" % [piece, mine_p.distance_to(their_p), dy])
+	var host_walked := Vector2(mine_p.x - walk_from.x, mine_p.z - walk_from.z).length()
+	_say(float(walk["moved"]) >= MIN_WALK and host_walked >= MIN_WALK, "%s T3 and it walked: %.1f m by the guest's own count, %.1f m as the host saw it (at least %.0f m of 8 s each)" % [piece, walk["moved"], host_walked, MIN_WALK])
+
+
+## The way (a yaw) with the most room ahead of a car put at `from`: eight ways tried by ray at bumper height, up to 60 m. A car
+## put facing a wall drives nowhere, and that is not what the check asks. Straight on (yaw 0) is kept if 8 m of it is open.
+func _open_way(from: Vector3) -> float:
+	var best := 0.0
+	var room := -1.0
+	for k in 8:
+		var yaw := k * PI / 4.0
+		var d: Vector3 = Basis(Vector3.UP, yaw) * Vector3(0.0, 0.0, 1.0)
+		var q := PhysicsRayQueryParameters3D.create(from + Vector3(0.0, 0.6, 0.0) + d * 3.0, from + Vector3(0.0, 0.6, 0.0) + d * 60.0)
+		q.exclude = [me.get_rid()]
+		var hit := me.get_world_3d().direct_space_state.intersect_ray(q)
+		var r := 60.0 if hit.is_empty() else from.distance_to(hit["position"])
+		if k == 0 and r >= 8.0:
+			return 0.0                      # the way it was always put is open: keep it
+		if r > room:
+			room = r
+			best = yaw
+	return best
 
 
 func _signature(at: Vector2) -> Dictionary:
 	var out := {"painted": 0, "lit": 0, "meshes": 0, "multi": 0}
-	var skip := OS.get_cmdline_user_args().has("--townguest-break=plain") and not multiplayer.is_server()
+	var skip := brk == "plain" and not multiplayer.is_server()
 	_scan(get_tree().root, at, out)
 	if OS.get_cmdline_user_args().has("--townguest-debug"):
 		var h := {}
@@ -226,7 +262,7 @@ func _new_vehicle(before: Array) -> Node3D:
 
 func _ask(what: String, args: Array, secs := 20.0, watch := "", _into := {}):
 	_rep = null
-	_cmd.rpc_id(guest, what, args)
+	_cmd.rpc_id(guest, what, args, brk)
 	var t := 0.0
 	while _rep == null and t < secs:
 		await _wait(0.25)
@@ -235,7 +271,7 @@ func _ask(what: String, args: Array, secs := 20.0, watch := "", _into := {}):
 
 
 func _lift() -> float:
-	return 3.0 if (not multiplayer.is_server() and OS.get_cmdline_user_args().has("--townguest-break=lift")) else 0.0
+	return 3.0 if (not multiplayer.is_server() and brk == "lift") else 0.0
 
 
 func _find(vname: String) -> Node3D:
@@ -288,17 +324,19 @@ func _do(what: String, a: Array) -> Dictionary:
 			var car := _find(str(a[0]))
 			if car == null or me.vehicle != car:
 				return {"end": Vector3.INF}
+			var start := car.global_position
 			var t := 0.0
 			while t < float(a[1]):
-				me.auto_drive = Vector3(0.6, 0.0, 0.0)
+				me.auto_drive = Vector3(0.0, 0.0, 0.0) if brk == "frozen-drive" else Vector3(0.6, 0.0, 0.0)
 				await get_tree().physics_frame
 				t += 1.0 / 60.0
 			me.auto_drive = Vector3.ZERO
 			await _wait(1.5)
-			return {"end": car.global_position + Vector3(0, _lift(), 0)}
+			return {"end": car.global_position + Vector3(0, _lift(), 0), "start": start + Vector3(0, _lift(), 0)}
 		"walk":
 			var from := me.global_position
-			Input.action_press("move_fwd")
+			if brk != "frozen-walk":
+				Input.action_press("move_fwd")
 			await _wait(float(a[0]))
 			Input.action_release("move_fwd")
 			await _wait(1.5)
@@ -307,7 +345,9 @@ func _do(what: String, a: Array) -> Dictionary:
 
 
 @rpc("authority", "reliable")
-func _cmd(what: String, args: Array) -> void:
+func _cmd(what: String, args: Array, fault := "") -> void:
+	if fault != "":
+		brk = fault
 	var r: Dictionary = await _do(what, args)
 	_ans.rpc_id(1, r)
 

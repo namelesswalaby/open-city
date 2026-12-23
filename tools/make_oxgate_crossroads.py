@@ -13,12 +13,15 @@ depth back from the highway's edge in the drawing (x -6470 west, -6430 east, the
 two lanes on the map today, so the forecourt is 9 m deeper until it is widened). Do not edit a scene by hand:
 change this and run it.
 """
+import ast
 import json
 import os
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import night_glass_tscn                                     # noqa: E402  (a plain model's glass lit at night)
 import oxgate_painted                                       # noqa: E402  (the painted buildings: every scene goes through it)
 import plan_oxgate_crossroads as C                          # noqa: E402  (the drawing: STRIP, HWY_X, W_HWY)
 
@@ -335,6 +338,30 @@ NIGHT_LIT = {(7750, "east"): {"Sign": ("lamp_sign", "Color(1, 0.957, 0.863, 1)",
              (8350, "west"): {"Sign": ("lamp_sign", "Color(1, 0.957, 0.863, 1)", 1.6)}}
 
 
+ART = os.path.join(HERE, "..", "art", "data")
+PAINTED = os.path.join(HERE, "..", "mods", "base", "painted.json")
+# The kinds with nobody in them at night: tools/make_painted_json.py's DARK, read from there.
+DARK = ast.literal_eval(re.search(r"^DARK = (\(.*?\))", open(os.path.join(HERE, "make_painted_json.py"), encoding="utf-8").read(), re.M | re.S).group(1))
+
+
+def roles(g):
+    f = os.path.join(ART, g + ".json")
+    return json.load(open(f, encoding="utf-8"))["roles"] if os.path.exists(f) else []
+
+
+def lights(g):
+    """A model with window glass (its "glass" part, art/data/<model>.json) that somebody is in at night."""
+    return "glass" in roles(g) and not any(k in g for k in DARK)
+
+
+def glass_node(node):
+    """A NightGlass in a building whose model has glass (night_glass_tscn): a painted model's own window list lights it
+    instead, and oxgate_painted.dress drops this there."""
+    out = []
+    night_glass_tscn.child(lambda line: out.extend(line.split("\n")), "Buildings/" + node)
+    return out
+
+
 def night_nodes(row, side):
     """The night_glass nodes that light a center's sign and canopy (NIGHT_LIT), as lines of its scene."""
     out = []
@@ -357,7 +384,7 @@ def write_center(row, side):
            '[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]',
            '[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]',
            '[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]']
-    if (row, side) in NIGHT_LIT:
+    if (row, side) in NIGHT_LIT or any(lights(b[1][0]) for b in builds) or any(lights(d[0]) for d in dress.values()):
         out += ['[ext_resource type="Script" path="res://core/blocks/night_glass.gd" id="night_glass"]']
     out += ['[ext_resource type="PackedScene" path="res://mods/base/models/%s.glb" id="%s"]' % (mm, mm) for mm in models]
     out += ['', '[node name="%s" type="Node3D"]' % nm, 'script = ExtResource("block")',
@@ -378,9 +405,11 @@ def write_center(row, side):
             out += ['[node name="%s%s" parent="Buildings" instance=ExtResource("%s")]' % (label, k + 1 if units > 1 else "", model[0]),
                     'transform = ' + face % (round(x, 2), round(z + along, 2)), 'metadata/pad = "%s"' % label.lower(),
                     'metadata/height = %s' % model[3], 'metadata/walk_in = true', '']
+            out += glass_node("%s%s" % (label, k + 1 if units > 1 else "")) if lights(model[0]) else []
         if label in dress:
             out += ['[node name="%s%s" parent="Buildings" instance=ExtResource("%s")]' % (label, dress[label][1], dress[label][0]),
                     'transform = ' + face % (round(x, 2), round(z, 2)), 'metadata/pad = false', 'metadata/height = %s' % dress[label][2], '']
+            out += glass_node(label + dress[label][1]) if lights(dress[label][0]) else []
     out += sign_nodes(row, side)
     out += night_nodes(row, side)
     out += ['[node name="Bays" type="Node3D" parent="."]', '']
@@ -476,7 +505,7 @@ def write(row, side):
            '[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]',
            '[ext_resource type="PackedScene" path="res://mods/base/models/%s.glb" id="%s"]' % (model[0], model[0]),
            '[ext_resource type="PackedScene" path="res://mods/base/models/%s.glb" id="%s"]' % (pylon_model(row, side), pylon_model(row, side))]
-    if (row, side) in NIGHT_LIT:
+    if (row, side) in NIGHT_LIT or lights(model[0]) or any(lights(d[0]) for d in DRESS.get((row, side), {}).values()):
         out += ['[ext_resource type="Script" path="res://core/blocks/night_glass.gd" id="night_glass"]']
     out += ['',
            '[node name="%s" type="Node3D"]' % nm, 'script = ExtResource("block")',
@@ -495,9 +524,11 @@ def write(row, side):
         out += ['[node name="%s%s" parent="Buildings" instance=ExtResource("%s")]' % (name.title().replace(" ", ""), k + 1 if units > 1 else "", model[0]),
                 'transform = ' + face % (round(x, 2), round(z + along, 2)), 'metadata/pad = "%s"' % name.replace(" ", "_"),
                 'metadata/height = %s' % model[3], 'metadata/walk_in = true', '']
+        out += glass_node("%s%s" % (name.title().replace(" ", ""), k + 1 if units > 1 else "")) if lights(model[0]) else []
     for label, (asset, suffix, height) in dress.items():
         out += ['[node name="%s%s" parent="Buildings" instance=ExtResource("%s")]' % (label, suffix, asset),
                 'transform = ' + face % (round(x, 2), round(z, 2)), 'metadata/pad = false', 'metadata/height = %s' % height, '']
+        out += glass_node(label + suffix) if lights(asset) else []
     out += sign_nodes(row, side)
     out += night_nodes(row, side)
     lines, cars = bays(row, side)
@@ -559,8 +590,27 @@ def check():
                  forecourt, fore, LOT - front if side == "west" else front + LOT, "from behind it to the highway" if paved else "WRONG"))
     ok = dressed() and ok
     ok = lit_at_night() and ok
+    ok = glass_lit() and ok
     print("OXGATE_STRIP: %s (%d of %d pads)" % ("PASS" if ok else "FAIL", BUILT, len(ORDER)))
     return ok
+
+
+def glass_lit():
+    """Every building of the strip's written scenes with glass, not of a DARK kind, lights a window at night: a painted
+    model by its window list in mods/base/painted.json ("lit"), a plain one by a NightGlass on a part it has."""
+    lit = json.load(open(PAINTED, encoding="utf-8"))["models"]
+    dark = []
+    for row, side in ORDER[:BUILT]:
+        nm = block_name(row, side)
+        text = open(os.path.join(OUT, nm + ".tscn"), encoding="utf-8").read()
+        for path, g, _, _ in oxgate_painted.buildings(text):
+            if not path.startswith("Buildings/") or lit.get(g, {}).get("lit", {}).get("windows") or not lights(g):
+                continue
+            mine = [q for q in re.split(r"\n(?=\[)", text) if 'parent="%s"' % path in q and 'ExtResource("night_glass")' in q]
+            if not any((re.search(r'^role = "([^"]+)"', q, re.M) or [None, "glass"])[1] in roles(g) for q in mine):
+                dark.append("%s %s (%s)" % (nm, path, g))
+    print("  buildings with glass and no window lit at night: %s" % (", ".join(dark) or "none"))
+    return not dark
 
 
 def dressed():

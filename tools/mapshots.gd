@@ -2,6 +2,7 @@ extends Node
 ## Pictures and a check of the big map (M) and the corner map (core/map_view.gd), P62.
 ##     -- --host --mapshots --map=base:region --port=N      (with a window: it saves what the screen shows)
 ##     -- ... --mapshots-dir=<folder>      where the pictures go (default .test/mapshots/)
+##     -- ... --mapshots-spots=name:x:z:zoom,...   only these views of the big map, as pictures (name.png)
 ##     -- ... --mapshots-break=overlap     the big map's labels placed as they come, none moved or
 ##                                         dropped: must FAIL "overlap"
 ## Pictures: the whole map at three zoom levels (all of it; closer on the middle of the city; close
@@ -37,6 +38,14 @@ func run(m: Node) -> void:
 		mv.sheet.size = Vector2(1200, 640)      # (no window: the sheet's size of a 1280x720 screen)
 	mv.open()
 	var views := [["1_whole", 1.0, mv.from + mv.extent * 0.5], ["2_city", 3.0, _city_middle(mv)], ["3_station", 7.0, _station(mv)]]
+	var spots := false
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--mapshots-spots="):     # name:x:z:zoom,name:x:z:zoom ... : just those views, pictures only
+			views = []
+			spots = true
+			for one in a.get_slice("=", 1).split(","):
+				var f := one.split(":")
+				views.append([f[0], float(f[3]), Vector2(float(f[1]), float(f[2]))])
 	for v in views:
 		mv._zoom = v[1]
 		mv._middle = v[2]
@@ -47,6 +56,8 @@ func run(m: Node) -> void:
 		if not headless:                       # (no window, no frame drawn: the wait would never end)
 			await RenderingServer.frame_post_draw
 			_save(get_viewport().get_texture().get_image(), "big_%s.png" % v[0])
+		if spots:
+			continue
 		var boxes: Array = mv.label_boxes() if mv.has_method("label_boxes") else []
 		var clashes: Array = []
 		for i in boxes.size():

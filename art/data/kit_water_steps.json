@@ -1,0 +1,59 @@
+{
+  "model": "kit_water_steps",
+  "file": "mods/base/models/kit_water_steps.glb",
+  "bytes": 52460,
+  "blender": "5.3.0",
+  "built": "2026-12-23",
+  "build_seconds": 0.3,
+  "triangles": 1004,
+  "size_m": [
+    14.02,
+    7.824,
+    7.462
+  ],
+  "roles": [
+    "iron",
+    "limestone",
+    "limestone_dark",
+    "limestone_wet",
+    "sign_panel",
+    "steel"
+  ],
+  "notes": "Oxgate public river landing (`kit_water_steps`): 14.0 x 0.60 m coursed limestone wall (water face z = 0, top y = +1.00 m, closed to y = -5.50 m), 0.60 x 0.45 m seat copes with two round 12-sided cast-iron bollards (0.30 x 0.50 m at x = +/-5.50 m), central 6.0 m flight of 16 steps (0.15 m down, 0.45 m out to z = -7.20, y = -1.40 m; 10 submerged), 0.50 m stone cheeks 0.45 m over the steps' line, central round steel handrail 0.95 m over the steps' line on five posts, and one blank 0.60 x 0.40 m `sign_panel` plate on the +X cheek.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_water_steps",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 692,
+      "roles": [
+        "limestone",
+        "limestone_wet",
+        "limestone_dark",
+        "iron",
+        "steel",
+        "sign_panel"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 312,
+      "roles": [
+        "limestone"
+      ]
+    }
+  ]
+}

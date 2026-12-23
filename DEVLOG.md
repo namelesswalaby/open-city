@@ -84821,6 +84821,243 @@ Each frame time is over 10 s from a still camera after 30 s of settling.
 **Not verified.** Pictures by day and night (the PC's). The walk's own made faults on this Mac. A truck driven by its own physics through the sand shed and under the bridge: the check moves a truck's shape along the way. A guest, frame time, a Blender rebuild. Main Street's maker was not run (card T01 says why).
 
 **Backlog.** The bottling hall's ground is left bare for its own piece. The cereal works and freight row wait for the river's stretch north of Main.
+## Iteration 1002 (2026-12-23 17:57): the town guest check (Iteration 971) now has to see something move: a car and a walker that stand still no longer pass
+
+*Written by Claudia, on the Mac.*
+
+**What a player sees.** Nothing new; the game is not changed (tests only, no version step). The mend of a hole in Iteration 971's check: it compared where the guest and the host said a car and a person were, so two copies both standing still at ground height would have passed.
+
+**What changed.** `tools/town_guest.gd`:
+- T2 records the car's start on both peers and requires real travel on each (at least 3 m of a 12 s drive), as well as the two copies agreeing; the guest's reply now carries its own start.
+- T3 records the host's start of the walk and requires at least 3 m on the guest's count and as the host saw it, as well as agreement. The distance used to be only printed.
+- The made faults `--townguest-break=frozen-drive` (the guest holds the throttle off) and `=frozen-walk` (it never presses forward). A fault named on the host's line is told to the guest with every command, so the sweep and the catalog need only the host's line (`plain` and `lift` work either way).
+- The medical square's sedan, put down facing a wall, drove 1.0 m: the check puts the car on the way with the most room if straight on has less than 8 m open (`_open_way`). The 3 m floor sits below the least any square gave (hospital 15.4 m).
+- `tools/sweep.json`: new entry `townguest` with a guest, as mapmarks has, and the four made faults.
+
+**Verified.** Headless on Mark, one host and one guest. Before the mend, the frozen fault would have passed (only the agreement was asked). After it:
+- `--townguest-break=frozen-drive` FAILs T2's travel line (0.3 m on both copies); `=frozen-walk` FAILs T3's (0.0 m); each alone, one verdict failing.
+- Full run, all five squares, `TOWNGUEST: PASS` with the travel lines: drive 209.7 to 45.2, 15.4, 24.9, 39.7 m; walk 40.1, 6.5, 5.2, 15.0, 33.7 m, equal on both copies to 0.1 m or better; host and guest exit 0.
+- Load check: `LOAD fixed=311 roaming=77`, no errors, exit 0.
+
+**Scene faults seen (not mended).** The medical square near x -6200, z 7600: a sedan put down at the middle, facing the way the others were, is stopped by something after 1 m (a wall or a prop ahead of it). The mall's walk, 6.5 m in 8 s, and the hospital's, 5.2 m, are short: something stops the walker early there.
+
+**Not verified.** Windows; the sweep entry itself (not run through `sweep.py`).
+
+**Backlog.** None from this.
+
+## Iteration 1001 (2026-12-23 17:56): the big map draws a rim only round pits and quarries, not round grading
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.903
+
+**What a player now sees.** walaby, playing 0.1.899: "whats with all the brown lines on the map", and later that they were "on the branches on the map too but dont seem to be in the game". The big map drew a thick dark-brown outline round every earthwork's first level: the whole lake, several parallel lines down the gorge, the Branches' dam and bank, the East End's lots. Those 26 are grading (kind "works", or a fill or a set level), which has no edge in the world, so each line was a line round nothing. The big map now outlines only a pit or quarry a player can see as one: the old pit and the Stanehollow quarry. The shore is the painted water alone. The corner map never drew rims (only the big map's overlay does), so it needed nothing.
+
+**What changed.** `core/map_view.gd` `map_rims()`: an earthwork gets a rim only if its record is not kind "works" and its first level is a "cut". Read from the data (the kind is looked up in the map's own earthwork records, since `core/earthworks.gd` does not keep it, and it was not touched), never a list of names, so a modder's quarry gets a rim and a modder's graded lot does not. The two records with no kind, `ditch_line_south_west_fill` and `north_arrivals`, have a fill and a set first level, so they get none. No `region.json` change. `--mapmarks-break=rims` turns the old behaviour back on. `tools/mapshots.gd` gained `--mapshots-spots=name:x:z:zoom,...` (only those views, as pictures).
+
+**Verified.**
+- `MAPMARKS` "rims" verdict, **stricter**: it was "a rim for every earthwork" (28 of 28); it is now "a rim for each of the 2 pits or quarries, none round the 26 graded or filled places". Passes: 2 drawn, 0 drawn round grading. With `--mapmarks-break=rims` it FAILS: 28 drawn, 26 round grading (`MAPMARKS: FAIL (1)`).
+- Pictures in `pictures/mac_rims/` (`oxgate_`, `branches_`, `stanehollow_` + `before`/`after`): the lake's and the gorge's outlines are gone; the water and the shore are as before.
+- Load check: `LOAD fixed=311 roaming=77`, no ERROR, exit 0.
+
+**Not verified.** The guest's map (same code, not run here); a modder's quarry or graded lot (the rule is from data, no such mod exists to try); `MAPSHOTS` verdicts (only pictures taken, with the new option).
+
+**Falls short.** A real pit with kind "works" would get no line; a data key is the way if one appears.
+
+**Backlog**: unchanged.
+
+## Windows 751 (2026-12-23 18:03): pictures of severed limbs (Iteration 972) from the Windows PC, with the frame time at each
+
+*Written by Claude, on the PC.*
+
+**Pictures only.** Nothing in the game changed; the version is not advanced. One pedestrian (pick 1001), an arm and a leg taken off as `tools/limb_match.gd` does it, staged by a scratch script; pedestrians, traffic, police, dodging and bleeding off. 1920x1080 window on the Windows PC (Direct3D 12, RTX 3060), a player-style copy of main at 56ce2715 (version 0.1.898), noon, clear, frame rate uncapped, HUD hidden. One run.
+
+| picture | median ms | p95 ms | worst ms |
+| --- | --- | --- | --- |
+| [whole](docs/pictures/windows751/limbs_1_whole.png) | 5.0 | 8.2 | 11.2 |
+| [an arm and a leg off, standing](docs/pictures/windows751/limbs_2_off_standing.png) | 5.3 | 8.9 | 12.2 |
+| [the arm on the ground](docs/pictures/windows751/limbs_3_piece_1.png) | 3.4 | 6.7 | 10.4 |
+| [the leg on the ground](docs/pictures/windows751/limbs_3_piece_2.png) | 3.4 | 6.7 | 36.8 |
+| [the same person lying](docs/pictures/windows751/limbs_4_off_lying.png) | 3.5 | 6.7 | 9.8 |
+
+**Seen in them.** The pieces wear the person's own skin, sleeve and shoe and have raw ends, as do the stumps; no block of the old model shows. The person goes on standing upright on the one leg.
+
+**Not verified.** A guest, the player's own body, a head, rain or night. How the cut looks in motion.
+
+## Windows 752 (2026-12-23 18:06): the pistol's crosshair in a window, sights and hip blocked by a post, and clear a step to the right
+
+*Written by Claude, on the PC.*
+
+**Pictures only.** Nothing in the game changed; the version is not advanced. `-- --host --map=base:region --pistolaim=look` (card Q11's own picture run) in a 1920x1080 window on the Windows PC, a player-style copy of main at 56ce2715 (version 0.1.898), noon, clear: `PISTOLAIM look: PASS`, no error line.
+
+- [Down the sights, the line blocked](docs/pictures/windows752/1_sights_blocked.png): the lamp post is 1.5 m ahead, what the eye is on is 59 m off, and the mark is a red cross.
+- [From the hip, blocked](docs/pictures/windows752/2_hip_blocked.png): the same red cross.
+- [A step to the right, clear](docs/pictures/windows752/3_a_step_right_clear.png): the ordinary yellow mark.
+
+**Not verified.** A shot fired, a guest, night, the launcher. No frame time: the picture run prints none.
+
+## Windows 753 (2026-12-23 18:02): Oxgate's strip: Motors' showroom, Gully's and the car wash light their windows at night (version 0.1.904)
+*Written by Claude, on the PC.*
+
+Load check for this landing, on the I: drive on main at 2b456b841 with this piece: import 0 errors in 15 s, `LOAD fixed=311 roaming=77`, exit 0, in 46 s. OXGATE_STRIP PASS (18 of 18).
+
+**Version.** 0.1.904
+
+**What a player sees.** At night, three places on Oxgate's highway strip now have some panes lit from inside. Before this they were black:
+- the showroom under Oxgate Motors' trim (3w);
+- Gully's, both the drive-in cafe under it and Gully's own front (3e);
+- the tunnel car wash (8w).
+
+These are the card's (T01) "two dark fronts", 3e and 3w, and painting the strip did not cure them, plus the car wash.
+
+**What was wrong.** This is the gap Windows 745 and 747 closed elsewhere. `tools/make_oxgate_crossroads.py` lit only its tall signs and gas canopies (`NIGHT_LIT`). The models on the strip that have glass and no painting (`kit_showroom`, `kit_drive_in_cafe`, `kit_tunnel_wash`, and Gully's dress `oxgate_gullys`) had no `NightGlass`, so no window lit. Motors' own trim (`oxgate_motors`) is of a DARK kind and stays so.
+
+**What changed.**
+- The maker writes a `NightGlass` (role glass, the helper's default share of 0.45) inside every building and every dress whose model has a "glass" part, unless the model is of a kind in `make_painted_json.py`'s DARK, which it reads from there. `oxgate_painted.dress` drops it on a painted model.
+- A new verdict names every strip building with glass and no lit window.
+- Three blocks change (3e, 3w, 8w), only by these lines. The other 15 come out byte-identical.
+
+**Scripted nodes.** This mend adds 4 `NightGlass` (3w 1, 3e 2, 8w 1). Windows 745 added 3 (`oxgate_mall_b2`, `oxgate_hospital_c1`, `oxgate_dealer_a1`). Windows 747 added 7 across 6 edge blocks. A building with a scripted node cannot be kept as a stored square, so those squares are rebuilt live until Sherry's reader mend lands.
+
+**Verified.**
+- Python, on today's main:
+  - With the `NightGlass` lines taken out, the verdict names the four and the run ends `OXGATE_STRIP: FAIL`. The blocks it writes then are main's, byte for byte.
+  - With them in: `OXGATE_STRIP: PASS (18 of 18 pads)`.
+- In the game, headless, on main at d95991efe, with the walk of the painted older blocks (`tools/oxgate_painted_walk.gd`, P4, not committed), walk-in pieces' lit windows:
+  - 3w: 0 before, 4 after;
+  - 3e: 50 before (`OutFastFood` 0), 56 after;
+  - 8w: 52 before (`OutCarWash` 0), 56 after.
+  - Gully's dress is not a walk-in piece, so the walk does not count it.
+
+**Not verified.**
+- A picture at night of the two fronts, so whether the lit glass shows through the trim and Gully's front.
+- The share, 0.45.
+- A guest.
+- The load check on this tree.
+- A second reader.
+
+**Backlog.** The three stops in Mark's guest check (Iteration 1002: the medical square's car, the mall's and the hospital's walks) are next on `pc/town-walk-fixes`.
+
+## Iteration 1003 (2026-12-23 18:10): a guest stopped in a car beside the police is arrested, like anyone
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.905
+
+**What changed.** A play fault: a guest is never arrested in a car. The police ask `hold_refused` whether an officer can take hold of a player; for someone in a car it read the player's own `vehicle`, which is set on the player's own machine only, so on the host a guest in a car had none and every officer was told "too far", however still the car and however close the officer. The host decides, so `mods/base/scripts/police.gd` now asks `_car_of(p)` (the host's own word from the vehicles' `driver_id` and `riders`, which Iteration 988 added for the chase) in `hold_refused`, and in the dismount rule that reads the quarry's car (`quarry_car`, near line 1616), which had the same blind spot. Nothing else moves: a guest on foot, and the host's own player, are as before.
+
+**What a player sees.** A guest who stops their car beside two officers is taken out of it, as the host's own player is; one who pulls away before the hold ends is not.
+
+**Verified.** (host and guest, two copies, `tools/arrest.gd`)
+- Fault first, on the old `police.gd`, with the test made to ask for the arrest (the old test said "no arrest is asked for"): `ARREST FAIL: a guest drives past them, then stops ... arrests 0 ... arrests 0 (wanted 1); officers at its doors at the end 2`, `ARREST: FAIL (1)`.
+- After the mend: `a guest drives past them, then stops: ... hold at most 1.50 s; arrests 1 ... arrests 1 (wanted 1)`; `a guest pulls away with an officer at each door: ... hold at most 0.18 s; arrests 0 (wanted 0)`; and a new "after" step: `after: out of the car true, no vehicle names them its driver true, wanted level 0`; `ARREST: PASS`. All the host's own cases in the same run pass as before.
+- The made fault: `--arrest-break=owncar` (the host trusts only the guest's own `vehicle`: `_car_of` returns nothing) now makes `arrestguest` FAIL (arrests 0); it is added to the sweep's `arrestguest` break list and to `docs/testing_catalog.md`.
+- One test change, in the guest's "pulls away" case: it now takes its foot off the brake at 0.75 s (half the arrest time, as the host's own case does) and not at 1.7 s. At 1.7 s the car had stood at the officers' doors for longer than the 1.5 s hold, so with the mend it is rightly arrested; the old timing passed only because nobody could arrest a guest. This test is stricter than before (it asks for the arrest, and for the car and the heat after it).
+- Load check: `LOAD fixed=311 roaming=77`, no errors, exit 0.
+
+**The guest's route, followed.** Wanted level (`heat` is the host's, shared) to the officers' units (`units`, which already used `_car_of` from Iteration 988) to the stopped car at its door (`hold_refused`, mended) to `_bust` (the host teleports the guest to its comeback place: the guest's `teleport` first gets out of the car) to the shared "busted" word and the `player_busted` hook. `tools/death_hang.gd` already arrests a guest on foot and driving; it was not run again.
+
+**Not verified.** Windows; a real window and a human at the wheel (the guest drives by its test pedals); a passenger (not the driver) being taken; the court's sentence after a guest's arrest in a car (the sheet is the same one a guest on foot gets).
+
+**Backlog.** The pursuit red (next).
+
+## Iteration 1004 (2026-12-23 18:11): the grenade launcher lands where the crosshair is, out to its range (card Q11, the second half)
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.906
+
+**What a player sees.** A grenade fired at something 60, 80 or 95 m away lands on it. Until now it fell short of anything past about 55 m, though the crosshair was on it. Closer shots are as they were. The orange X of Iteration 968 now shows for the launcher too, when a corner close by would stop the shell.
+
+**What was found.** The file lifts a shell at most 15 degrees at 32 m/s, and that carries about 55 m over flat ground; its range is 100 m. How far short it fell, from the hip on flat ground:
+
+| The crosshair on the ground at | before | now |
+|---|---|---|
+| 40 m | 0.74 m | 0.74 m |
+| 60 m | 6.07 m | 0.75 m |
+| 80 m | 25.1 m | 0.69 m |
+| 95 m | 39.6 m | 0.64 m |
+| 100 m | 44.5 m | not run: 95 m is the furthest in the check |
+
+A second fault: the shell began 0.7 m in front of the body, so with a wall nearer than that it began on the wall's far side and flew on.
+
+**What changed.**
+- `core/combat.gd`: a point further off than the file's loft and speed reach is fired at harder, just enough to land on it (34 m/s at 60 m, 43 at 95), and never more than half as fast again as the file's `speed`. No number in `grenade_launcher.json` changed. A shell never begins beyond a wall its shooter stands against: it bursts on it, and hurts them (E).
+- Past 100 m: the shell is aimed at the point 100 m along the view, so fired level at ground 120 or 150 m off it comes down 102 to 103 m away (56 m before).
+- `core/player.gd`: the X for the launcher tries the first 2.25 m of the shell's arc.
+- `mods/base/weapons/README.md` says what `loft`, `speed` and `range` now do. A mod's launcher gets the same: a slow one with a high loft and one that nothing pulls down both land on the mark.
+
+**Verified.** Headless on the Mac. New check `tools/launcher_aim.gd` (`--launcheraim`), with real clicks through the player's own camera.
+- On the code as it was: `LAUNCHERAIM: FAIL (22)` of 41. Now `LAUNCHERAIM: PASS (42 verdicts)`, the harm check added since.
+- The ground at 10 to 95 m from the hip, down the sights, crouched and in first person; plates 15 degrees up at 20 to 95 m; the ground from a tower 20 m high; walking: every shell bursts within 0.9 m of the crosshair (1.75 m is allowed). Shots under 45 m still leave at the file's 32 m/s, and none is lifted more than 15 degrees.
+- A roof in the arc, with the crosshair on the ground beyond it: the shell bursts on the roof.
+- The blast is the file's at either speed: a box 2.5 m beside the mark takes 175.4 of harm at 20 m and 173.9 at 80 m, each what the file gives for where that shell burst.
+- A wall's edge 0.5, 1 and 2 m ahead, 15 places: the X is up when the shell bursts on it, and only then.
+- A guest: 12 shells at 20, 60 and 90 m in the four views; the host bursts each within 0.77 m of the guest's crosshair, and within 0.60 m of where the guest's own shell comes down.
+- Made fault: `--launcheraim-break=speed` fails 22 of its 42 lines on the host, and 16 of 26 with a guest.
+- `HEAVY: PASS`, `PISTOLAIM: PASS`, `LOAD fixed=311 roaming=77`.
+
+**The checks changed.** Two new ones in the sweep, `launcheraim` and `launcheraim_guest`. No old check changed.
+
+**Not verified.** Windows, a window, and how the faster shell looks. A slow line to a guest. In the base game only a player fires a launcher; a script mod that fires one through `shoot()` takes the same path, read and not run.
+
+**Backlog.** The rest of the job cards, from Q16.
+
+## Iteration 1005 (2026-12-23 18:14): `helland` sees The Branches' roofs: 17 of its reds were the check looking under the roof; the ones left are real and named here
+
+*Written by Claudia, on the Mac.* A check alone, so the version stays as it is.
+
+**What a player sees.** Nothing new. A helicopter already stood properly on The Branches' roofs.
+
+**Why it was red there.** Each roof of The Branches is one shape 642 m long. The check leaves out anything drawn over 400 m long, to keep water and far land out of its way, so it left the roof out as well. It took what is 13 cm below (the top homes, the galleries) for the drawn roof, and said the roof had no solid and the skids hung in the air. The model's drawn top is at 110.55 m and so is its solid. **So the item asked for in Iteration 842, "roofs at The Branches with no solid", is not needed.**
+
+**What changed** (`tools/heli_land.gd`): a long shape that stands in a built square is read as the building it is. Long shapes that belong to no square (water, land, the far view) are still left out. Stricter: more of what is drawn is looked at, and no limit moved. New: `--helland-why` prints, for every drawn top the check does not judge, what makes it not flat.
+
+**Verified.** The nine Branches blocks, before: 18 of 18 verdicts failed. After: 17 pass. New made fault `--helland-break=bigroof` (those roofs lifted 0.3 m off their solids): 18 of 18 fail.
+
+**The whole check with this in it**, on the map with the gorge, no model changed yet: FAIL (60). 33 blocks with a flat roof that is off its solid (517 places), and 27 landings. (A roof can be named by the wrong block here. Found while this landed: the check looks at a piece of the map 50 m off the middle of each square, so it sees the neighbours as well and misses part of the square itself. That is mended next, in its own entry.)
+
+1. **Roofs off their solid**, each mended in a landing of its own after this one: Oxgate's painted shopfronts, drawn 12 cm under their solid (29 blocks, 500 places); `mrmc_office`, whose roof and canopy have none at all (14 places; this is the roof that must fail here, and it does: drawn at 65.45 m, the solid under it at 60.45); `oxgate_mall`, `oxgate_beepis_head_office` and, in its landing, `oxgate_movie_palace`, 17 to 21 cm too low.
+2. **One or two skids on a low wall or a step**, 6 to 71 cm, on about twenty roofs. Drawn roof and solid agree, so the game is right: a helicopter set down there does rest like that. The check picks the spot by looking every 1.3 m and lets it differ by 15 cm, then asks for 5 cm at each skid. On `kit_shopfront_wide_b` that is the wall between two shops, 36 cm high and half a metre wide, which it steps over. The other roofs were not measured one by one.
+3. The Branches' `e3`: one skid on a 10 cm step, the same thing. Not mended.
+4. **Bridges:** both decks looked at (the ring road's and North–South's) are drawn 8 cm over their solid. Known since Iteration 598.
+5. **The bus** for the last landing could not be spawned at its place. Not looked into.
+
+**Not verified.** Nobody landed by hand. Windows, a window and a guest flying it: not run.
+
+**Backlog.** The roofs of point 1, one landing each; the check's own landing spots (point 2); the bus.
+
+## Iteration 1006 (2026-12-23 18:26): Oxgate's big river, W1: the west arm runs on north from the park's end, round its first bend, to (-8608, 6672)
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.907
+
+**What a player sees.** The gorge no longer stops at the park's north end. The water runs on north for 1.0 km, 144 to 170 m wide and 4 m deep, under natural banks (the land is 20 to 28 m over it, the banks' tops stand 50 to 90 m behind the water's edge), and round its first bend to the west, where it ends in a rounded, planted slope at (-8608, 6672). A boat goes from the gorge below Main Street's bridge, under it, and up to 120 m short of the end and back; swimmers walk out on both banks. Nothing else moved: no road, no square, no railway is cut (the freight railway of crossing 3 is planned, not in the map: no bridge is built). The far view does not show this water (E, below).
+
+**What changed.**
+- `tools/make_oxgate_bigriver.py` (new, its own generator): the final plan's places of the west arm (`docs/cards/data/oxgate_ring.json`) made a curve; each bank strays on its own and the outside of a bend takes the larger share of the width; the banks' tops are put behind the water's edge by as much as the land there needs (96 m is right for a 29 m land, `FACE` is 112 m for margin), by iteration, so the edge lands on the plan's whatever the land's height. Two earthworks: `oxgate_bigriver` (bare, one cut to -4 m, 125 places in its line) and `oxgate_bigriver_roll` (the same line, bare, a face of 24 m, moves no ground: it takes the land's roll out so the game's bank is the cut's alone). `BUILT = 1` says how many pieces are dug; W2 and W3 extend the same line, so there is no seam to leave up.
+- `tools/make_region.py`: three lines of its own (the import, `lower()`, and `earthworks()` appended after the arm's). `lower()` lowers no corner (E, below).
+- `tools/plan_oxgate_town.py`: RING's two old places (-8275, 6900) and (-8300, 7400) are the final plan's own six from (-8608, 6672) to (-8300, 7600). It is still one literal list read by `tools/make_oxgate_river.py` (it parses it by `ast`); its RING[15] and RING[18] fault edits are untouched, as all the new places come after index 25. PLAN_TOWN passes.
+- `tools/oxgate_bigriver.gd` and `core/main.gd` (a made-map hook, an `elif` for the no-capture flag and a launcher branch, each its own line): the game check `--bigriver`.
+- `mods/base/maps/region.json` made again by `python3 tools/make_region.py`; `project.godot` version.
+
+**(E) choices.**
+- The line starts at z 7750, 150 m inside the gorge's water, with the banks' tops 10 m behind the edge, and comes back to the full distance over 170 m (z 7580), so the park's north end (z 7560) and the west spur (z 7555 to 7745) are not cut. Started at z 7600 the cut stopped short at the closing slope and left the water 30 m too narrow there. Gemini's audit (b) is this join: the bed is checked across z 7400 to 7700 in both checks, and a reef at z 7550 fails both.
+- The gorge's closing slope (z 7440 to 7560, the land falls 28 m in 100 m towards the water) adds to the cut's own fall: with a 96 m face the game's bank stood at 28.8 degrees there. `FACE` 112 m takes it to 25.3. On that slope the water's width is held to 36 m of the plan's, elsewhere 25 m.
+- No corner is lowered: 150 m of water between corners 100 m apart cannot have a corner at the bed without moving a bank (the gorge fills strips back to do it; not done). So the far view shows land where this water is. Cheap way, marked; a later piece can add the corners and strips.
+- A boat route avoids nothing in particular; Main's bridge piers did not stop the boat at x -8335.
+
+**Verified** (final tree, main at Iteration 1005 merged).
+- `python3 tools/make_oxgate_bigriver.py`: `OXGATE_BIGRIVER: PASS` (the map holds what the tool writes, to 5 cm; the line is the plan's; the town dry, nearest 112 m; no road within 60 m, the nearest `oxgate_park_road` 112 m; no reef; water within 25 m of the plan's width; steepest bank 25.3 degrees at (-8474, 7463); the end a slope; banks neither ruled nor twins). Each of the 11 made faults fails: reef (a bar at z 7550), seamreef, wet, nocut, noroll, ridge, dry, steep (30 m face: no road, steep), ruled, mirror, noedge.
+- Game: `--host --bigriver --map=base:region`: `OXGATE_BIGRIVER_GAME: PASS`, B1 (230 places of the middle, the highest -3.99 m; 1,395 lattice places, 0 wet outside, 0 dry inside), B2 (426 Oxgate squares and 696 places of ways dry, none within 60 m), B3 (294 sections, the steepest 25.3 degrees in the game, the same as the arithmetic's), B4 (boat from z 8120 up under the bridge to 120 m short of the end and back: aground 0, 3.4 m under the keel at the least), B5 (12 of 12 swimmers out), B6 (up the steepest bank). Made faults in the game: `--bigriver-break=reef` B1 and B3 FAIL, `seamreef` B1 FAIL, `ridge` B1 and B3 FAIL.
+- Load check: `LOAD fixed=311 roaming=77`, no ERROR, exit 0 (after importing the new college models of main in the worktree).
+- `OXGATE_WATER: PASS`, `PLAN_TOWN: PASS`. `OXGATE_RIVER` is FAIL (the steepest bank of line B 28.2 degrees at (-8072, 9960); the gorge's south end wet to z 10076): the same two lines fail on origin/main before this change (lake piece 4's), so not this work's; to Mark.
+- check_earth: 3 failing lines before (branches_e1, branches_lake_ramp, north_arrivals), 3 after, the new earthworks' ten lines all PASS. check_ways: 1 failed of 56 before, 1 after.
+
+**Not verified.** A guest's ground, water and boat; the look (Paul); `--gorge --gorge-alone` was run: G1 to G15 ok but G12 (south of the park, the gorge's south end at z 10150, lake piece 4's) FAIL, as on main, and the run did not finish its last verdict in 15 minutes; the far view (nothing lowered); the freight railway's bridge (crossing 3, planned); W2 and W3.
+
+**Backlog.** W2 (R02) next: the big river to the split, with row_4_1's plain deck; then W3.
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 

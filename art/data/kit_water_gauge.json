@@ -1,0 +1,61 @@
+{
+  "model": "kit_water_gauge",
+  "file": "mods/base/models/kit_water_gauge.glb",
+  "bytes": 59228,
+  "blender": "5.3.0",
+  "built": "2026-12-23",
+  "build_seconds": 0.23,
+  "triangles": 1344,
+  "size_m": [
+    3.82,
+    21.91,
+    13.5
+  ],
+  "roles": [
+    "concrete",
+    "lamp",
+    "mark",
+    "sign_panel",
+    "staff_white",
+    "steel",
+    "tick_black"
+  ],
+  "notes": "Oxgate county river gauge (`kit_water_gauge`, zero on water's surface at water's edge): round 16-sided 2.00 m concrete well at (0, -4.0 m) from y = -5.50 to +5.00 m (eight-sided solid column) with 0.30 m white staff board, 3 cm proud black 0.50 m ticks, and `mark` tick at y = +4.00 m; 3.60 m square steel gallery at y = +5.00 m with 1.20 x 0.80 x 1.60 m steel cabinet, blank 0.50 x 0.30 m `sign_panel`, and mast `lamp` topped at y = +8.00 m; 1.20 m clear steel walk to z = +16.00 m with 1.07 m pipe rails on two round-legged bents at z = +2 and +9 m down to y = -1.50 m.",
+  "markers": [],
+  "parts": [
+    {
+      "name": "kit_water_gauge",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 1136,
+      "roles": [
+        "concrete",
+        "staff_white",
+        "tick_black",
+        "mark",
+        "steel",
+        "sign_panel",
+        "lamp"
+      ]
+    },
+    {
+      "name": "solid-colonly",
+      "hangs_from": null,
+      "joint_m": [
+        0,
+        0,
+        0
+      ],
+      "lean_deg": 0.0,
+      "triangles": 208,
+      "roles": [
+        "concrete"
+      ]
+    }
+  ]
+}
