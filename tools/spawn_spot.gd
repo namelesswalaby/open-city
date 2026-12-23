@@ -219,6 +219,8 @@ func run(m: Node) -> void:
 	with_boat.source_code = "extends VehicleBody3D\nvar boat := {}\n"
 	with_boat.reload()
 	var bike: Dictionary = Mods.defs["base:motorcycle"]
+	b = Vehicle.find_spot(space, {"bike": null}, Transform3D(Basis(), o + Vector3(-300, 1, 0)), o + Vector3(-300, 0, 5), 12.0, fault)
+	_ok(b is Transform3D, "a mod's vehicle whose file says \"bike\": null is put down like any other (%s)" % str(b))
 	for one: Array in [["a walkable boat", true, true, bike, true], ["a walkable boat", true, true, sedan, false], ["a boat nobody walks on", true, false, bike, false], ["a bus", false, true, bike, false]]:
 		asked += 1
 		var spot := o + Vector3(-300.0 - 40.0 * asked, 0, 0)

@@ -1986,7 +1986,7 @@ static func find_spot(space: PhysicsDirectSpaceState3D, def: Dictionary, xform: 
 	var cabin := _v3(def.get("cabin"), Vector3(1.6, 0.6, 2.0))
 	var body_at := float(def.get("body_at", 0.25))
 	var flies: bool = not def.get("flight", {}).is_empty()
-	var small: bool = not (def.get("bike", {}) as Dictionary).is_empty()
+	var small: bool = def.get("bike") is Dictionary and not (def["bike"] as Dictionary).is_empty()     # (a mod's file may say null)
 	var box := BoxShape3D.new()
 	var near := body.z * 0.5 + 0.8                   # the nearest the middle may be to the asker
 	var sweep := AABB()
@@ -2970,7 +2970,11 @@ func _hover(pitch: float, roll: float) -> void:
 	acc.x = -(want_nose - nose) * float(hold[0]) - w.x * float(hold[1])
 	acc.z = (want_side - side) * float(hold[0]) - w.z * float(hold[1])
 	# The pedals turn it on the spot; the faster it flies, the more it turns by banking instead.
-	acc.y = roll * float(yaw[0]) / (1.0 + absf(vf) / 15.0) + in_yaw * float(yaw[0]) - w.y * float(yaw[1])
+	# With the yaw keys as well it is still one pair of pedals: together no harder than either alone (Gemini, 2026-12-23).
+	var pedals := roll / (1.0 + absf(vf) / 15.0) + in_yaw
+	if not _yaw_double:
+		pedals = clampf(pedals, -1.0, 1.0)
+	acc.y = pedals * float(yaw[0]) - w.y * float(yaw[1])
 	if has_lost("tail_rotor"):
 		acc.y += 4.0
 	apply_torque(b * (acc * inertia * rotor_spin))
@@ -2981,6 +2985,7 @@ func _hover(pitch: float, roll: float) -> void:
 ## its skid solids both bear on the ground and fight: the body was told 0.13 m/s and 0.14 rad/s
 ## every step and crept some 2 cm/s, never asleep. Nearly still, on ground that is itself
 ## still (not a bus's roof, a boat), it is held still. A knock over SETTLE_BELOW gets through.
+static var _yaw_double := OS.get_cmdline_user_args().has("--helikeys-break=double")     # (made fault, tools/heli_keys.gd K16: the two turns added up)
 const SETTLE_BELOW := 0.4         # m/s, and rad/s
 var settle_parked := true         # (off: as before item 356, for tools/heli_still.gd --helistill-break)
 
