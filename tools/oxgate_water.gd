@@ -11,8 +11,8 @@ extends Node
 ##     ... --oxwater-roll=PATH          also writes the land's roll (core/square.gd: what a bare earthwork takes out by its
 ##                                      bare_t) every 2 m over each square within 230 m of the shore, to PATH (JSON
 ##                                      [i, j, [51 x 51 metres, north-west first]]), so the python tool can reckon the game's banks
-##     ... --oxwater-break=seam         the same bar across the seam of the two pieces, x -3400, z 10000 to 10600: W1 and the
-##                                      west run of W5 must FAIL
+##     ... --oxwater-break=reef --oxwater-seam   the same bar across the seam of the two pieces instead, x -3400, z 10000 to
+##                                      10600 (core/main.gd lets only the reef through): W1 and the west run of W5 must FAIL
 ##     ... --oxwater-break=reef         a made fault: a bar of land 0.5 m over the water across the channel at x -2600
 ##                                      (a fill earthwork added to the map before the city is built): W1 must FAIL, and W5 too
 ## Checks:
@@ -69,10 +69,10 @@ var shore := PackedVector2Array()
 ## --oxwater-break=reef: a bar of land across the channel, before the city is built (core/main.gd _ready).
 static func made_map(m: Dictionary) -> Dictionary:
 	var out := m.duplicate(true)
-	if "--oxwater-break=seam" in OS.get_cmdline_user_args():
+	if "--oxwater-seam" in OS.get_cmdline_user_args():      # (with --oxwater-break=reef, which is what core/main.gd lets through: the bar is at the seam, not at x -2600)
 		out["earthworks"].append({"name": "oxwater_break_seam", "face": 4.0, "levels": [{"how": "fill", "y": 0.5,
 			"line": [[-3415.0, 10000.0], [-3385.0, 10000.0], [-3385.0, 10600.0], [-3415.0, 10600.0]]}]})
-		print("OXWATER --oxwater-break=seam: a bar of land 0.5 m over the water at x -3415 to -3385, z 10000 to 10600")
+		print("OXWATER --oxwater-break=reef --oxwater-seam: a bar of land 0.5 m over the water at x -3415 to -3385, z 10000 to 10600")
 		return out
 	if not "--oxwater-break=reef" in OS.get_cmdline_user_args():
 		return m
