@@ -120,7 +120,7 @@ SITES = [
     ("highway", "Motel", "A couple who live behind the desk", "twelve rooms in an L, doors on the car park", [(FLATS, 1, (-6372, 6830, -6362, 6890)), (OFFICE, 1, (-6420, 6834, -6404, 6850))], [(-6402, 6830, -6376, 6890)], 24),
     ("highway", "Used cars", "A man with his face on the sign", "the bad ones are kept behind the hut", [(OFFICE, 1, (-6500, 6632, -6488, 6644))], [(-6530, 6570, -6474, 6624)], 40),
     ("highway", "Tyres and exhausts", "The used car man's brother; they do not talk", "a heap of tyres behind", [(WORKS, 1, (-6530, 6960, -6500, 6990))], [(-6496, 6955, -6474, 7000)], 14),
-    ("highway", "Farm machinery dealer", "A firm from Port Accord", "tractors on the grass, parts at the back", [(SHOP, 1, (-6510, 7156, -6470, 7186))], [(-6534, 7151, -6514, 7236)], 24),
+    ("highway", "Farm machinery dealer", "A firm from Port Accord", "tractors on the grass, parts at the back", [(SHOP, 1, (-6524, 7486, -6485, 7518))], [(-6484, 7484, -6465, 7528)], 24),
     ("highway", "Drive-through chicken", "A chain; the manager rents from the motel couple", "one lane round the building", [(BAR, 1, (-6500, 7040, -6484, 7060))], [(-6530, 7066, -6474, 7096)], 26),
     ("highway", "Bowling alley", "Beepis's old sports club bought it", "lanes at the back, a bar at the front", [(CIVIC, 1, (-6400, 7200, -6350, 7240))], [(-6424, 7190, -6404, 7300), (-6400, 7246, -6350, 7300)], 70),
     ("highway", "Pawn and loans", "The landlord of half of Dock Street", "one door, one camera", [(SHOP, 1, (-6400, 7340, -6384, 7360))], [(-6424, 7336, -6404, 7372)], 14),
@@ -172,11 +172,13 @@ BUILT_AS = {"The second college": ("base:oxgate_college_",), "College shops": ("
             "Roadside bar": ("base:oxgate_highway_65_91", "base:oxgate_highway_65_92"),
             "Truck stop": ("base:oxgate_highway_61_52", "base:oxgate_highway_61_53", "base:oxgate_highway_61_54", "base:oxgate_highway_62_52", "base:oxgate_highway_62_53", "base:oxgate_highway_62_54", "base:oxgate_highway_63_52", "base:oxgate_highway_63_53", "base:oxgate_highway_63_54", "base:oxgate_highway_64_52", "base:oxgate_highway_64_53", "base:oxgate_highway_64_54"),
             "Tyres and exhausts": ("base:oxgate_highway_65_70",),
-            "Used cars": ("base:oxgate_highway_65_66",)}
+            "Used cars": ("base:oxgate_highway_65_66",),
+            # the north edge's implement dealer (tools/make_oxgate_edge.py, n2): the model's bounds, its car park on the gravel east of it
+            "Farm machinery dealer": ("base:oxgate_edge_n2",)}
 # Six sites drawn where squares have since been built were moved, each by the least that clears every built square, road, drawn place,
 # drive and home, keeping its size, its road and what is behind it (Emmett's ruling (E), 2026-12-23; was, west and north corners):
 # Self-storage 10 m north (-6655, 5400); Garden centre's yard 40 m west and 25 m south, behind its shop (-4060, 7970); Farm machinery
-# dealer 207 m, over the highway (-6424, 6975); Mile road car dealer 634 m north up the mile road, with a drive in from it (-4800, 7968);
+# dealer on to the square it is built on, oxgate_edge_n2 (-6424, 6975; Emmett's ruling (E): no second copies); Mile road car dealer 634 m north up the mile road, with a drive in from it (-4800, 7968);
 # Main Street laundromat and bar 30 m east, on to its own oxgate_east_wash (-5480, 7894); Station Street East clinic 10 m east and 16 m south (-5560, 7660).
 if BREAK == "built":                        # a site of the north side put down on a square the college built: not its own, so it must FAIL
     SITES.append(("north", "A shed on the college", "nobody", "", [(WORKS, 1, (-3200, 7690, -3185, 7705))], [], 1))

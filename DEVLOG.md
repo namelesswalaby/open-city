@@ -82872,6 +82872,38 @@ Nothing a player sees changes: what is built stays exactly as built. The plan fo
 
 **Not verified.** Two of the six are already built elsewhere, at the town's north edge. The implement dealer is `oxgate_edge_n2` at (-65, 75), and the self-storage `oxgate_edge_n3` at (-64, 75) (`tools/make_oxgate_edge.py`). The outpatient clinic is `oxgate_clinic_a1/a2` at (-60, 77..78). The plan now draws a second dealer, storage yard and clinic on free ground instead of naming those squares in `BUILT_AS`. Which is meant is a question for Emmett (E). `tools/make_oxgate_highway.py`'s docstring still names the two old plots; it is a comment and builds nothing. `tools/oxgate_streets/lots.json` was not rewritten (`--lots`). Nothing in the game changed, so no import, load check, walk or picture in the game is owed for this entry. A second reader.
 
+## Windows WNUM (2026-12-23 14:38): Oxgate's town assembly: the plan reads the farm machinery dealer as built at oxgate_edge_n2, not as a second copy (Emmett's ruling (E))
+*Written by Claude, on the PC.*
+
+**Preparation only: `oxgate/town-assembly` does not go to main until it is landed piece by piece.**
+
+Nothing a player sees changes. This follows the entry before it, on Emmett's further ruling (E): "no second copies". Where a drawn site is already built, the plan now points at the built square (`BUILT_AS` in `tools/plan_oxgate_districts.py`) instead of drawing it again on free ground.
+
+**What changed.**
+- **Farm machinery dealer, read as built at `oxgate_edge_n2` (-65, 75)**, the implement dealer of `tools/make_oxgate_edge.py`. The copy drawn at (-6534, 7151) is gone.
+  - The site is now the model's bounds, (-6524, 7486) to (-6485, 7518).
+  - Its car park is on the built gravel east of it, (-6484, 7484) to (-6465, 7528): 836 m2, room for the 24 cars it needs.
+  - It keeps 14 m from the planned freight line's middle and clear of the highway's drawn width. It has its way in from the highway.
+- **Self-storage: not changed; it stays at its moved place** (-6655, 5390), so a second copy is still drawn there. Drawn as built on `oxgate_edge_n3` (-64, 75), PLAN_DISTRICTS fails with "Self-storage on freight railway". The built storage building comes to 5.2 m from the middle of the planned freight line (`P.SECOND`, from (-6450, 7460) to (-4850, 7294)), and its yard to 3.7 m. The plan keeps 14 m each side. That line is not in the game yet: the edge block's own note says the drawing "stands the storage yard along a second railroad; the map has none there yet". A built block standing on a planned railway is a ruling for Emmett, not this job. The choices are to move the planned line, to move the built storage, or to narrow the plan's corridor there. Its drive is unchanged.
+- **Station Street East clinic: kept moved, at (-5550, 7676).** It is a different place from `oxgate_clinic_a1/a2`. The built one is the "Oxgate Outpatient Clinic and Prairie View Home" in the hospital's quarter (`tools/make_oxgate_hospital.py`, from `plan_oxgate_crossroads.py`; Windows 366, 2026-12-15). It stands at x -6050 to -5950, 400 m west of the drawn clinic. The districts plan drew its clinic on Station Street East a week later, on 2026-12-22, with that one already built.
+- The garden centre's yard, the mile road car dealer and the laundromat keep their moves.
+- `art/map/oxgate_district_*.png` redrawn with `--draw`; the east, north and strip sheets changed.
+
+**Verified.**
+- **PLAN_DISTRICTS: PASS**: 1925 lots of homes, 50 places, 61 drives.
+- **Made clashes still fail:**
+  - `--break=built` FAIL ("A shed on the college on built base:oxgate_college_b2").
+  - `--break=overlap` FAIL ("A shed on the bar on Warp Street corner bar").
+  - The dealer's car park pushed on to the next square: FAIL, "Farm machinery dealer on built base:oxgate_edge_n3".
+  - The clinic put on the dealer's square: FAIL, "Station Street East clinic on built base:oxgate_edge_n2", so the dealer's own square excuses no one else.
+  - The storage drawn as built: FAIL as above.
+- **Other checks:**
+  - PLAN_EDGES PASS. Against 7f61b0360 its only changed line is still the east's count, 856 lots and 1174 homes, was 855 and 1171.
+  - PLAN_TOWN PASS.
+  - `check_section oxgate --quick` PASS (B1 16 squares) and `country_south_west --quick` PASS (B1 410 squares, 0 under a way); 4 owed each, line for line as at 7f61b0360.
+
+**Not verified.** The storage clash above is open. Nothing in the game changed, so no import, load check, walk or picture in the game is owed. A second reader.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
