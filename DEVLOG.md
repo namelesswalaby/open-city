@@ -89872,6 +89872,38 @@ Read: on Mark, on the tree with the fourteen in.
 
 **Backlog.** The hook goes into the push guard once each machine's landings have used `run`, with an hour's notice to everybody.
 
+## Iteration 1168 (2026-12-24 03:49): Oxgate county's corner shop is painted, and Oxgate's town plan shows the squares built since Windows 302
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.1019
+
+**What a player gets.** The corner shop in square (-77, 82), Shop491 at (-31.5, -24.0) in `oxgate_county_77_82`, stands in its painted stone front, with pilasters, a cornice and curtained windows, instead of the flat grey kit. It has the same outline, the same place and turn, and the same height. Nothing else in the game changes. The town plan, `art/map/plan_oxgate.svg`, is a drawing for us: the game does not read it.
+
+**What changed.**
+- `mods/base/blocks/oxgate_county_77_82.tscn`: Shop491's model, `kit_shopfront_corner_b` becomes `kit_shopfront_corner_b_painted` (4 lines, its ext_resource and its node). Written by tools/make_oxgate_county.py.
+- `art/map/plan_oxgate.svg`, written by `tools/make_town_plan.py oxgate`: 570 square outlines and 199 labels redrawn from the map, with 21 ground shapes and 15 ways, and the proposed layer's one railroad point, z 7460 to 7449 (Iteration 964). Nothing else changes in the proposed layer. (Emmett's count was 562 and 190 at 02:47. The 8 squares and 9 labels more are the gorge's and the park's squares that landed since.)
+- `pictures/iteration1168/corner_shop_before.png` (main) and `corner_shop_after.png` (this change): the same camera, 3 m up in the street at (-7758, 8205), looking at the shop, at 13:00, taken by `tools/shots.gd` at 1920x1080. They are from the Mac (Metal). The look is judged on Windows.
+
+**The cause.** Bisected, the makers run on every commit of main:
+- Shop491 lags since Iteration 1129 (1f99789d4, the old banks lose the deep block over the corner door). Since then the corner shop's painting fits its kit, and the maker chooses it.
+- The plan lags since Windows 302 (028e00302): squares were built after it and the plan was not drawn again.
+
+**Known lag, held (Emmett's ruling and his standing rule: where a remake would turn a painted piece plain only because its painted model lags its plain one, the painted scene is kept).** The county maker would turn one painted building plain, and it stays painted, as on main: the police garage in `oxgate_county_75_81` (Garage, `police_garage_painted`), since Iteration 1073 (608c8e785). The plain garage gained 12 solid roof triangles that its painted model lacks. On main the painted garage's roof sinks 5 to 6 cm: main's red. Its owner is Push Main Street's models helper, who rebuilds `police_garage_painted` with 1073's roof solid; then 75_81 is made painted again. The alley garages' lag from Iteration 1144 is gone since Iteration 1149: the maker now keeps Shed2 in 77_82 and Shed1 in 76_82 painted, as on main.
+
+**The difference, by kind.** Counted: 1 model swap in one scene, no transform, no height, no building added or lost. The plan: 808 lines in, 16 out, and its height 2609 to 2627.
+
+**Verified.**
+- The makers: OXGATE_COUNTY: PASS (6 squares) (run 29c105c8b9); (run 5af3e8be16)
+- The files are what their makers write, holding the police garage named above: COUNTY_CURRENT: PASS (7 of 7 files match their makers, apart from 1 painted buildings held) (run 3adc937de6). The old state: COUNTY_CURRENT: FAIL (2 of 7 files are not what their makers write: mods/base/blocks/oxgate_county_77_82.tscn art/map/plan_oxgate.svg) (run 4462eb8d56, main as it was: 77_82 and the plan are not what their makers write). Read: with Shop491 moved 0.5 m by hand, the same check named 77_82 as not what its maker writes, so its held rule lets nothing else through.
+- Solid ground on (-77, 82): LAND_SOLID: PASS (1 squares, 1783 walkable points, 3 small gaps not failed) (run 24ad9ea59e, with --landsolid-at=-7700,8200)
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run a7d4390bf4)
+- Looked at: the two pictures. The shop's outline and place are the same, and only its painting differs.
+
+**Not verified.** Not looked at on Windows: the painted shop's look is judged there. No guest. No night picture. The section check was not run: one model swap in one square.
+
+Codex's review owed after Saturday's reset.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
