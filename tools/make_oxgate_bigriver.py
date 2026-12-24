@@ -409,7 +409,7 @@ def check():
     got_h = dict(stored)
     # (not the gorge's own blocks, and not a crossing's: the kit bridge's block "base:oxgate_crossing_<n>", tools/make_oxgate_crossings.py, stands over the water
     #  by design on the square its deck is laid on, as the smaller arm's walls do; read from the cells' block names, no place listed)
-    town = sorted(tuple(c["at"]) for c in m["cells"] if "oxgate" in c["block"] and "oxgate_gorge" not in c["block"] and not str(c["block"]).startswith("base:oxgate_crossing_"))
+    town = sorted(tuple(c["at"]) for c in m["cells"] if "oxgate" in c["block"] and "oxgate_gorge" not in c["block"] and not str(c["block"]).startswith("base:oxgate_crossing_") and "oxgate_park_" not in c["block"])
     if BREAK in TOOL_FAULTS:
         print("  (a fault made in the tool: the map is built from it, not read)")
         got, got_roll = told
