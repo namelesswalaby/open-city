@@ -2,7 +2,7 @@ extends Node
 ## Check, both halves (the gorge's guest half; Windows 741): Oxgate's gorge at Main and Main Street's bridge on a guest's screen.
 ##     -- --host --gorgeguest --map=base:region --bake-dir=A --port=N        the host (waits up to 90 s for a guest)
 ##     -- --join=127.0.0.1 --gorgeguest --map=base:region --bake-dir=B --port=N   the guest, beside it
-##     ... --gorgeguest-only=water|car|bank|boat   one part
+##     ... --gorgeguest-only=water|car|bank|stair|boat   one part
 ##   H1 the same ground and waterline: at ~110 places (the river's middle, both banks, the bridge's line, the park) the
 ##      guest's ground and waterline are the host's, to 2 cm
 ##   H2 the guest asks for a sedan on Main Street at the bridge's west end and drives it over the bridge east, then back
@@ -13,10 +13,15 @@ extends Node
 ##   H4 the guest asks for a motorboat on the river beside the park, drives it south down the gorge and back to the bridge's
 ##      line: never aground, the host's copy within 4 m, upright; the host rides another boat the same way (as a second
 ##      boat on the water with the guest's, and sees the guest's)
+##   H5 the guest walks from the bridge's south walk over the landing and down the bluff stair to the park, and up again,
+##      on its steps; at each end the host has it within 1 m of where it says
+##   H6 the guest runs at the south railing of the bridge's west end: it sees all 7 pieces, is stopped, and the host agrees
 ## Ends with GORGEGUEST: PASS or FAIL (n). Made faults, on the guest alone, each must FAIL:
 ##   --gorgeguest-break=wet    the guest's waterline is 1 m high (H1)
 ##   --gorgeguest-break=short  (host) the sail back stops short of the bridge's span (H4's span line)
-##   --gorgeguest-break=lift   the guest shows every vehicle and its own body 3 m high (H2 to H4)
+##   --gorgeguest-break=lift   the guest shows every vehicle and its own body 3 m high (H2 to H6)
+##   --gorgeguest-break=stair  the guest has no stair model: it goes down the bank (H5)
+##   --gorgeguest-break=rails  the west end's railings are solid and not drawn on the guest's screen (H6)
 
 const OG := preload("res://tools/oxgate_gorge.gd")
 
@@ -62,13 +67,15 @@ func run(m: Node) -> void:
 		await _bridge_car()
 	if only in ["", "bank"]:
 		await _banks()
+	if only in ["", "stair"]:
+		await _stairs()
 	if only in ["", "boat"]:
 		await _boats()
 	_finish()
 
 
 func _finish() -> void:
-	var want := 16 if only == "" else 1
+	var want := 19 if only == "" else 1
 	print("GORGEGUEST: %s" % ("PASS" if failed == 0 and said >= want else "FAIL (%d failed, %d verdicts)" % [failed, said]))
 	if guest != 0:
 		_ans.rpc_id(guest, {"finished": true})
@@ -190,6 +197,53 @@ func _banks() -> void:
 		var dy := mine.y - _h(mine.x, mine.z)
 		var theirs: Vector3 = res["at"]
 		_say(mine.distance_to(theirs) <= 2.5 and dy > -0.5 and dy < 1.5, "H3 on the %s: the host has the guest %.2f m from where it says, %.2f m over the ground (%s)" % [spot["n"], mine.distance_to(theirs), dy, res["stance"]])
+
+
+## The guest on foot: along the bridge's south walk, over the landing, down the bluff stair to the park and back up (the
+## route of the gorge check's G8); then a run at the south railing of the bridge's west end (its G11, at the full view).
+func _stairs() -> void:
+	var gp: Node3D = main.players.get_node_or_null(str(guest))
+	var walk_y := await _walk_top(-8070.0)
+	await _put_guest(Vector3(-8070.0, walk_y + 0.6, OG.MAIN + 9.0))
+	var down = await _ask("route", ["stair", [[Vector2(1, 0), Vector2(-8062.0, 0.0), false], [Vector2(0, 1), Vector2(0.0, OG.MAIN + 16.5), true], [Vector2(-1, 0), Vector2(OG.FOOT + 2.0, 0.0), true]]], 150.0)
+	await _wait(1.0)
+	if down == null:
+		_say(false, "H5 the guest walked down the stair (no answer)")
+	else:
+		var at: Vector3 = down["at"]
+		var off := gp.global_position.distance_to(at)
+		_say(down["done"] and at.x <= OG.FOOT + 2.0 and absf(at.y - OG.PARK) < 0.4 and absf(at.z - (OG.MAIN + 16.5)) < 1.5 and down["above"] > 1.0 and off <= 1.0,
+			"H5 the guest from the bridge's walk (%.2f m) down the bluff stair, forward and a turn at each corner: %s at (%.1f, %.2f, %.1f), their feet up to %.2f m over the bank on the way; the host has them %.2f m from there" % [walk_y, "at the park" if down["done"] else "STUCK", at.x, at.y, at.z, down["above"], off])
+	var up = await _ask("route", ["", [[Vector2(1, 0), Vector2(-8061.6, 0.0), true], [Vector2(0, -1), Vector2(0.0, OG.MAIN + 9.0), true]]], 150.0)
+	await _wait(1.0)
+	if up == null:
+		_say(false, "H5 the guest walked up the stair (no answer)")
+	else:
+		var at: Vector3 = up["at"]
+		var off := gp.global_position.distance_to(at)
+		_say(up["done"] and at.z <= OG.MAIN + 9.5 and absf(at.y - walk_y) < 0.2 and up["above"] > 1.0 and off <= 1.0,
+			"H5 and up again to the bridge's walk: %s at (%.1f, %.2f, %.1f), up to %.2f m over the bank; the host has them %.2f m from there" % ["there" if up["done"] else "STUCK", at.x, at.y, at.z, up["above"], off])
+	walk_y = await _walk_top(-8438.0)
+	await _put_guest(Vector3(-8438.0, walk_y + 0.6, OG.MAIN + 8.5))
+	var ran = await _ask("route", ["rails", [[Vector2(0, 1), Vector2(0.0, OG.MAIN + 20.0), true]], 4.0], 60.0)
+	await _wait(1.0)
+	if ran == null:
+		_say(false, "H6 the guest ran at the west end's railing (no answer)")
+		return
+	var stop: Vector3 = ran["at"]
+	var far := gp.global_position.distance_to(stop)
+	_say(not ran["done"] and stop.z < OG.MAIN + 10.9 and ran["low"] > walk_y - 0.2 and ran["went"] >= OG.RAN_M and ran["top"] >= OG.RAN_SPEED and ran["drawn"] == 7 and far <= 1.0,
+		"H6 the guest runs at the south railing of the bridge's west end: %d of its 7 pieces drawn on their screen; they ran %.1f m at %.1f m/s and stopped at z %.1f, their feet never under %.2f m (the walk at %.2f); the host has them %.2f m from there" % [ran["drawn"], ran["went"], ran["top"], stop.z, ran["low"], walk_y, far])
+
+
+## The top of the bridge's south walk at x, read by the host from above.
+func _walk_top(x: float) -> float:
+	await _put_host(Vector3(x, 40.0, OG.MAIN + 30.0))
+	await _wait(2.0)
+	var q := PhysicsRayQueryParameters3D.create(Vector3(x, 60.0, OG.MAIN + 9.0), Vector3(x, -10.0, OG.MAIN + 9.0))
+	q.exclude = [me.get_rid()]
+	var hit := me.get_world_3d().direct_space_state.intersect_ray(q)
+	return float(hit["position"].y) if not hit.is_empty() else -99.0
 
 
 func _boats() -> void:
@@ -401,6 +455,54 @@ func _steer_to(car: Node3D, target: Vector2, from: Vector2) -> Dictionary:
 	return {"reached": reached, "time": t, "at": Vector2(car.global_position.x, car.global_position.z), "end": car.global_position + Vector3(0, _lift(), 0)}
 
 
+## The guest on foot with forward alone: each leg a way to face, a line to cross (its x or its z), and whether to run.
+## `part` names the made fault that belongs to it. `secs`: the longest one leg may take.
+func _route(part: String, legs: Array, secs := 90.0) -> Dictionary:
+	var waited := 0.0
+	while not city._to_build.is_empty() and waited < 20.0:
+		await _wait(0.25)
+		waited += 0.25
+	var args := OS.get_cmdline_user_args()
+	for n in get_tree().root.find_children("*", "Node3D", true, false):
+		if part == "stair" and args.has("--gorgeguest-break=stair") and str(n.scene_file_path).ends_with("oxgate_gorge_stair.glb"):
+			n.queue_free()
+		if part == "rails" and args.has("--gorgeguest-break=rails") and n.name == "BridgeWestRails":
+			(n as Node3D).visible = false
+	await _wait(0.5)
+	var drawn := 0
+	for n in get_tree().root.find_children("BridgeWestRails", "Node3D", true, false):
+		for g: GeometryInstance3D in n.find_children("*", "GeometryInstance3D", true, false):
+			drawn += 1 if g.is_visible_in_tree() else 0
+	var from: Vector3 = me.global_position
+	var low := INF
+	var above := 0.0
+	var top := 0.0
+	var done := true
+	for leg: Array in legs:
+		var dir: Vector2 = leg[0]
+		var line: float = (leg[1] as Vector2).dot(dir)
+		me.rotation.y = atan2(-dir.x, -dir.y)
+		Input.action_press("move_fwd")
+		if leg[2]:
+			Input.action_press("sprint")
+		var t := 0.0
+		var last := Vector2(me.global_position.x, me.global_position.z).dot(dir)
+		while t < secs and last < line:
+			await get_tree().physics_frame
+			t += 1.0 / 60.0
+			var now := Vector2(me.global_position.x, me.global_position.z).dot(dir)
+			top = maxf(top, (now - last) * 60.0)
+			last = now
+			low = minf(low, me.global_position.y)
+			if me.is_on_floor():
+				above = maxf(above, me.global_position.y - city.height(me.global_position.x, me.global_position.z))
+		done = done and last >= line
+	Input.action_release("move_fwd")
+	Input.action_release("sprint")
+	await _wait(0.5)
+	return {"done": done, "at": me.global_position + Vector3(0, _lift(), 0), "low": low, "above": above, "top": top, "went": from.distance_to(me.global_position), "drawn": drawn}
+
+
 func _do(what: String, a: Array) -> Dictionary:
 	city = main.city
 	match what:
@@ -448,6 +550,8 @@ func _do(what: String, a: Array) -> Dictionary:
 			if car == null or me.vehicle != car:
 				return {"reached": false, "time": 0.0, "at": Vector2.ZERO, "end": Vector3.INF}
 			return await _steer_to(car, a[1], a[2])
+		"route":
+			return await _route(str(a[0]), a[1], float(a[2]) if a.size() > 2 else 90.0)
 		"stand":
 			await _wait(1.0)
 			return {"at": me.global_position + Vector3(0, _lift(), 0), "stance": str(me.stance)}
