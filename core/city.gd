@@ -1334,6 +1334,7 @@ func _bridge_parts() -> Array:
 
 ## The junctions where a listed footway ends, and how far from their middle it lies: a crossing there starts from the pavement. in_lanes leaves a junction free
 ## JUNCTION_ROOM past its widest lanes, 7.5 m where two-lane ways meet, and Main Street's pavement on Oxgate's bridge lies 9.15 m out: nobody could cross Water Street to it.
+const BRIDGE_END_ROOM := 1.0     # (and this much past it)
 var _bridge_ends = null
 func _bridge_end(j: Vector2i) -> float:
 	if _bridge_ends == null:
@@ -1345,7 +1346,7 @@ func _bridge_end(j: Vector2i) -> float:
 			for end: Array in [[keys[0], keys[1]], [keys[-1], keys[-2]]]:
 				var look: Dictionary = ways.look_of(ways.look_name_at(end[0], end[1]))
 				if look.get("kerb") is Dictionary:
-					_bridge_ends[end[0]] = float(part[0]["width"]) * 0.5 + float(look.get("shoulder", 0.0)) + float(look["kerb"].get("width", 0.3)) + float(look["kerb"].get("pavement", 0.0)) * 0.5
+					_bridge_ends[end[0]] = float(part[0]["width"]) * 0.5 + float(look.get("shoulder", 0.0)) + float(look["kerb"].get("width", 0.3)) + float(look["kerb"].get("pavement", 0.0)) * 0.5 + BRIDGE_END_ROOM
 	return float(_bridge_ends.get(j, 0.0))
 
 
@@ -3349,7 +3350,7 @@ func _lane_bands(k: Vector2i) -> Dictionary:
 			if w == null:          # a street of the squares (a way's own strips are above; a two-way street is listed from both ends)
 				bands.append([fj, corner_flat(n), half - LANE_IN, 0.0, 0.0, false])
 		if out_arms.size() != 2:
-			junctions.append([fj, maxf(widest + JUNCTION_ROOM, (_bridge_end(j) + 1.0) if ways != null else 0.0)])
+			junctions.append([fj, maxf(widest + JUNCTION_ROOM, _bridge_end(j) if ways != null else 0.0)])
 	var got := {"bands": bands, "junctions": junctions}
 	_lane_cache[k] = got
 	return got

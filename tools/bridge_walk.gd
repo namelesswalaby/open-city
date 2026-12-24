@@ -12,7 +12,7 @@ extends Node
 ##   footway  each side of the bridge has a footway handed out with the pavements (city.pavement_loops), and every
 ##            place of it over the deck lies on the deck's top and kerb (ways.deck_under) within 0.3 m;
 ##   joint    in the walkers' network (core/walk_net.gd) over the pavements handed out, at each end of each
-##            side, the nearest block pavement (not the bridge's own) has a route onto the footway's end no
+##            side, a block's pavement within JOINT_MOST (not the bridge's own) has a route onto the footway's end no
 ##            longer than JOINT_MOST metres;
 ##   walked   a person is sent from pavement to pavement as an errand (on a route the network finds and
 ##            with its crossings, as ambient.gd sends one): from its first end to its far one down the west side, and another back, far end to first, down the east side; the squares round them are kept alive. They must get to the far
@@ -26,6 +26,7 @@ extends Node
 ##                                                         there alone. Besides: they stay on the footway between the banks, nobody is knocked down
 ##                                                         (the traffic is on), and "own": one of the town's own people is seen to go along the deck
 ##     ... --bridgewalk-break=unlisted                     the bridge taken off the list (mods/base/people/footways.json): must FAIL
+##     ... --bridgewalk-at=main --bridgewalk-break=wall    a field's dry wall across the west end's footway, as until 2026-12-24: "clear" must FAIL
 ##     ... --bridgewalk-at=main --bridgewalk-count         judges nothing: how many people are at Main's west end, on the bridge and off it
 ## Ends BRIDGEWALK: PASS or FAIL; the guest BRIDGEWALK guest: PASS or FAIL.
 
@@ -125,6 +126,22 @@ func run(m: Node) -> void:
 	print("BRIDGEWALK footway: %s: %d footways of %s (%d west, %d east; one each side at least, cut where another road's lanes cross it), %d handed out with the pavements, %d places over the deck, furthest %.2f m off its top (0.3 at most)" % ["ok" if foot_ok else "FAIL", ours.size(), BRIDGE, sides["west"].size(), sides["east"].size(), handed, on_deck, worst])
 	if not foot_ok:
 		fails.append("footway")
+	if _main:
+		var stood := ""                 # clear: nothing stands across either footway where it ends on the west bank
+		for sd: float in [-1.0, 1.0]:
+			for off: float in [KERB + 0.5, LIE, RAILING - 0.3]:
+				for up: float in [0.4, 1.0]:
+					var mid: Vector3 = SOUTH + _dir().cross(Vector3.UP) * sd * off
+					var y: float = city.height(mid.x, mid.z)
+					var a: Vector3 = mid - _dir() * 4.0
+					var b: Vector3 = mid + _dir() * 4.0
+					var q := PhysicsRayQueryParameters3D.create(Vector3(a.x, y + up, a.z), Vector3(b.x, y + up, b.z), 1)
+					var hit: Dictionary = city.get_world_3d().direct_space_state.intersect_ray(q)
+					if not hit.is_empty() and stood == "":
+						stood = "%s at %s" % [str((hit["collider"] as Node).get_path()).right(40), _round(hit["position"])]
+		print("BRIDGEWALK clear: %s: across the footways' west end, 4 m either side of it: %s" % ["ok" if stood == "" else "FAIL", "nothing" if stood == "" else stood])
+		if stood != "":
+			fails.append("clear")
 	# joint
 	var net = WalkNet.new()
 	net.build(city, loops)
@@ -153,10 +170,18 @@ func run(m: Node) -> void:
 				print("BRIDGEWALK far end %s side: the footway ends at %s; they turn back" % [side, _at(net, b)])
 				continue
 			var way: PackedInt32Array = PackedInt32Array() if a < 0 or b < 0 else net.route(a, b)
+			for i in net.points.size():      # (the nearest corner's pavement may be joined round about: Main Street's north footway is joined to the south corner's)
+				if b >= 0 and _metres(net, way) > JOINT_MOST and not bridge_loops.has(net.loop_of[i]) and net.points[i].distance_to(net.points[b]) <= JOINT_MOST:
+					var twin: PackedInt32Array = net.route(i, b)
+					if _metres(net, twin) < _metres(net, way):
+						way = twin
+						a = i
 			var metres := _metres(net, way)
 			var ok := metres <= JOINT_MOST
 			print("BRIDGEWALK joint %s side, %s end: %s: from the pavement at %s onto the footway at %s: %s" % [side, "first" if _along(e) < _long() * 0.5 else "far", "ok" if ok else "FAIL",
 				_at(net, a), _at(net, b), "%.1f m (%.0f at most)" % [metres, JOINT_MOST] if way.size() >= 2 else "no route"])
+			if not ok and a >= 0 and b >= 0:
+				_gap(net.points[a], net.points[b])
 			joint_ok = joint_ok and ok
 			pave[side].append(a)
 	if not joint_ok:
@@ -287,10 +312,14 @@ func _why_apart(loops: Array) -> void:
 	for i in ps.size() - 1:
 		var a: Vector3 = ps[i][ps[i].size() - 1]
 		var b: Vector3 = ps[i + 1][0]
-		var q := PhysicsRayQueryParameters3D.create(a + Vector3.UP * 1.2, b + Vector3.UP * 1.2, 1)
-		var hit: Dictionary = city.get_world_3d().direct_space_state.intersect_ray(q)
-		print("BRIDGEWALK gap %s to %s: %.1f m, no_foot_between %s, lanes over 6 m %s, wall %s" % [_round(a), _round(b), a.distance_to(b),
-			city.no_foot_between(a, b), city.lanes_between(a, b, 6.0), "none" if hit.is_empty() else str((hit["collider"] as Node).get_path()).right(50)])
+		_gap(a, b)
+
+
+func _gap(a: Vector3, b: Vector3) -> void:
+	var q := PhysicsRayQueryParameters3D.create(a + Vector3.UP * 1.2, b + Vector3.UP * 1.2, 1)
+	var hit: Dictionary = city.get_world_3d().direct_space_state.intersect_ray(q)
+	print("BRIDGEWALK gap %s to %s: %.1f m, no_foot_between %s, in lanes too long %s, wall %s" % [_round(a), _round(b), a.distance_to(b),
+		city.no_foot_between(a, b), city.lanes_between(a, b, float(WalkNet.conf()["lane_most"])), "none" if hit.is_empty() else "%s at %s" % [str((hit["collider"] as Node).get_path()).right(50), _round(hit["position"])]])
 
 
 ## The bridge's line: its direction from its first end, how far along it and across it a place lies, its length.
