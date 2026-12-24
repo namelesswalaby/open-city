@@ -233,6 +233,7 @@ var _wet := -INF                  # host: metres of water over the floor, as las
 var shot_through := 0.35          # share of a shot's damage that reaches the driver ("shot_through")
 var doors: Dictionary = {}         # a round through the bodywork goes on into whoever sits on its line ("doors"; see core/combat.gd, _through_door)
 var body_size := Vector3(1.8, 0.7, 4.2)
+var hit_boxes: Array = []          # every solid box of the body, [middle (vehicle space), size]: what a person on foot or a seat can be touched by (core/npc.gd _seat_struck)
 
 var engine_power := 3000.0
 var brake_power := 40.0
@@ -2253,6 +2254,7 @@ func _add_box(size: Vector3, at: Vector3, color: Color, solid: bool, shown: bool
 		_body_mats.append(m)
 		add_child(mi)
 	if solid:
+		hit_boxes.append([at, size])
 		var cs := CollisionShape3D.new()
 		if chamfer.x > 0.0 and chamfer.y > 0.0:
 			# A box with its two lower ends cut away on a slope, front (+Z) and back (a boat: front only).

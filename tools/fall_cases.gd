@@ -11,7 +11,10 @@ extends Node
 ##   crowd      ten people 0.8 m apart, all shoved in one step
 ##   seat_shot, seat_car   sitting on a bench: shot, and hit by a car at 8 m/s
 ##   seat_two              two sitting side by side, hit by a car at 5 m/s: both hurt, neither left marked as struck
-##   seat_geom   (--fall-only=seat_geom, and in --fall-all) a sedan at 8 m/s going by a sitter 1.35, 1.25, 1.15 and 1.05 m off: it strikes them from 1.20 m in only
+##   seat_geom   (--fall-only=seat_geom, and in --fall-all) a sedan at 8 m/s going by a sitter 1.35, 1.25, 1.21, 1.19, 1.15 and 1.05 m off: it strikes them from 1.20 m in only;
+##               and by its rounded corner, and up at 1.70 m (level with its cabin) and 3.00 m (over it). `--npc-break=oldseat` is the box test as it was: it must turn the corner and the 1.70 m cases red
+##   shelf       (--fall-only=shelf) lying under a shelf for 12 s: lying the whole time, never up inside it; stood clear at 6 s (`--fall-break=early`) it must turn red
+##   several     --fall-only=a,b runs every case named, the own-pad ones (clear, shelf, seat_geom) and the rest
 ##     godot --headless --fixed-fps 60 --path . tools/fall_cases.tscn -- --solo
 ##         --fall-rule=on         the active ragdoll on (rule base:active_ragdoll) for all of it; off as shipped
 ##         --fall-only=a,b        those cases only
@@ -156,18 +159,26 @@ func run() -> void:
 	base = me.global_position + Vector3(0, 60, 0)
 	me.teleport(base + Vector3(-6, 1, -6))
 	_pad(-1, Vector3(-6, 0, -6), Vector3(3, 1, 3))
+	# The cases that are a pad of their own, whatever else is asked beside them: each named one is run, then the rest (Codex on 1057 and 61fe68bd8:
+	# --fall-only=a,b used to run the first of them and say PASS).
+	var own := ["clear", "shelf", "seat_geom", "trapped"]
+	var ran_own := false
 	if only.has("clear"):
 		await _clear()
-		print("FALL_CASES: %s (%d verdicts)" % ["PASS" if failed == 0 and said > 0 else "FAIL (%d)" % failed, said])
-		get_tree().quit(0 if failed == 0 and said > 0 else 1)
-		return
+		ran_own = true
 	if only.has("shelf"):
 		await _shelf()
-		print("FALL_CASES: %s (%d verdicts)" % ["PASS" if failed == 0 and said > 0 else "FAIL (%d)" % failed, said])
-		get_tree().quit(0 if failed == 0 and said > 0 else 1)
-		return
+		ran_own = true
 	if only.has("seat_geom"):
 		await _geom()
+		ran_own = true
+	if only.has("trapped"):
+		await _trapped()
+		ran_own = true
+	var others := 0
+	for n in only:
+		others += 0 if own.has(n) else 1
+	if ran_own and others == 0:
 		print("FALL_CASES: %s (%d verdicts)" % ["PASS" if failed == 0 and said > 0 else "FAIL (%d)" % failed, said])
 		get_tree().quit(0 if failed == 0 and said > 0 else 1)
 		return
@@ -180,6 +191,7 @@ func run() -> void:
 			await _both()
 			print("FALL_CASES == rule %s: %d failed" % ["on" if r else "off", failed - was])
 		await _geom()
+		await _trapped()
 		only = ["shelf"]
 		await _shelf()
 		await _clear()
@@ -196,7 +208,7 @@ func run() -> void:
 ## short of them, going by along x, and nothing else about the seat is in it.
 func _geom() -> void:
 	_pad(0, Vector3.ZERO, Vector3(40, 1, 12))
-	for off in [1.35, 1.25, 1.15, 1.05]:
+	for off in [1.35, 1.25, 1.21, 1.19, 1.15, 1.05]:
 		var p := _spot(0)
 		var n := _person(p, 460)
 		await _wait(0.5)
@@ -210,6 +222,55 @@ func _geom() -> void:
 		car.queue_free()
 		n.queue_free()
 		await _wait(0.3)
+	# the car's own corners, cabin and height (Codex on ad4c12dd2): [across, up, along (the sitter's place in the car's space), reversing, struck]
+	for c in [[1.05, 0.45, 2.40, true, true, "touching the sedan's rounded corner"], [1.18, 0.45, 2.38, true, false, "9.6 cm of air from that corner, the car backing away"],
+			[0.95, 1.70, -0.2, false, true, "up on a high seat at 1.70 m, level with the cabin and the bonnet"], [0.95, 3.00, -0.2, false, false, "up on a seat at 3.00 m, over everything"]]:
+		var p2 := _spot(0)
+		var n2 := _person(p2, 461)
+		await _wait(0.5)
+		var way := -1.0 if c[3] else 1.0
+		var car2: RigidBody3D = main.spawn_entity({"id": "base:sedan", "xform": Transform3D(Basis(Vector3.UP, PI * 0.5), n2.global_position + Vector3(-c[2], -c[1], c[0])), "transient": true})
+		car2.freeze = true
+		car2.linear_velocity = Vector3(8.0 * way, 0, 0)
+		var hit2: bool = n2._seat_struck()
+		_say(hit2 == c[4], "G a sedan at 8 m/s with the sitter %s: %s" % [c[5], "struck them" if hit2 else "missed them"])
+		car2.queue_free()
+		n2.queue_free()
+		await _wait(0.3)
+
+
+## T2: ten people lying under one long shelf for 60 s, none with room to stand: how often they look for a place (core/npc.gd _standing_spot, 52 shape
+## queries each look). Looking twice a second each was 1,200 looks (Codex on 61fe68bd8); they back off to once a second after 3 s and once in two after
+## 17 s (`--npc-break=hammer` is twice a second always: it must turn red). The shelf taken away, all ten are up within 4 s.
+func _trapped() -> void:
+	_pad(14, Vector3.ZERO, Vector3(30, 1, 6))
+	var crowd: Array = []
+	for i in 10:
+		var at := _spot(14) + Vector3(2.0 * i - 9.0, 0, 0)
+		var n: RigidBody3D = _person(at, 480 + i)
+		crowd.append(n)
+	await _wait(0.5)
+	for i in 10:
+		_lay(crowd[i], _spot(14) + Vector3(2.0 * i - 9.0, 0.32, 0))
+	_box(_spot(14) + Vector3(0, 1.0, 0), Vector3(24, 0.2, 3))
+	var shelf: Node = boxes[boxes.size() - 1]
+	var from: int = Npc.spot_searches
+	await _wait(60.0)
+	var looks: int = Npc.spot_searches - from
+	var down := 0
+	for n in crowd:
+		down += 1 if n.global_basis.y.y < 0.8 else 0
+	_say(looks <= 500 and down == 10, "T 10 people trapped under a shelf for 60 s: %d looks for a place to stand (500 at most; twice a second each would be 1200), all 10 still lying: %d" % [looks, down])
+	solids.pop_back()
+	boxes.pop_back()
+	shelf.queue_free()
+	await _wait(4.0)
+	var up := 0
+	for n in crowd:
+		up += 1 if n.global_basis.y.y > 0.9 and n.knocked <= 0.0 else 0
+	_say(up == 10, "T and the shelf taken away: %d of the 10 are up after 4 s" % up)
+	for n in crowd:
+		n.queue_free()
 
 
 ## E: somebody lying under a shelf 3 m square and 0.9 m up, with no way out sideways (the shelf is wider than the 0.75 m they try):
@@ -225,15 +286,23 @@ func _shelf() -> void:
 	var inside_t := 0.0
 	var worst := ""
 	var t := 0.0
+	var up_t := 0.0                        # (how long they stood up at all, anywhere, in the 12 s: they must not)
 	while t < 12.0:
 		await get_tree().physics_frame
 		t += 1.0 / 60.0
+		if broke.contains("early") and t > 6.0 and t < 6.03:      # made fault: they are stood clear of the shelf at 6 s
+			n.global_position = _spot(14) + Vector3(4.0, 0.9, 0.0)
+			n.global_basis = Basis.IDENTITY
+			n.linear_velocity = Vector3.ZERO
+			n.angular_velocity = Vector3.ZERO
 		if n.global_basis.y.y > 0.8:
+			up_t += 1.0 / 60.0
 			var what: String = _inside(n)
 			if what != "":
 				inside_t += 1.0 / 60.0
 				worst = what
-	_say(inside_t < 0.1, "E under a 3 m shelf for 12 s: stood up inside something for %.2f s%s; lying %s" % [inside_t, (" (%s)" % worst) if worst != "" else "", n.global_basis.y.y < 0.8])
+	_say(inside_t < 0.1 and up_t < 0.1 and n.global_basis.y.y < 0.8, "E under a 3 m shelf for 12 s: stood up inside something for %.2f s%s, stood up at all for %.2f s; lying at the end %s" % [inside_t, (" (%s)" % worst) if worst != "" else "", up_t, n.global_basis.y.y < 0.8])
+	var up_early: bool = n.global_basis.y.y > 0.9 and n.knocked <= 0.0       # (standing already when the shelf goes: it was not there to stop them)
 	solids.pop_back()                      # (the shelf's own, the last put in)
 	boxes.pop_back()
 	shelf.queue_free()
@@ -245,7 +314,7 @@ func _shelf() -> void:
 		if n.global_basis.y.y > 0.9 and n.knocked <= 0.0:
 			up = t
 	await _wait(0.7)
-	_say(up >= 0.0 and _inside(n) == "" and absf(_over(n)) < 0.15, "E and the shelf taken away: up after %.1f s, nothing solid in the space they stand in: \"%s\", %+.2f m over the ground" % [up, _inside(n), _over(n)])
+	_say(not up_early and up >= 0.0 and _inside(n) == "" and absf(_over(n)) < 0.15, "E and the shelf taken away (not up before it: %s): up after %.1f s, nothing solid in the space they stand in: \"%s\", %+.2f m over the ground" % [not up_early, up, _inside(n), _over(n)])
 	n.queue_free()
 
 

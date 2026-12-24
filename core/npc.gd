@@ -106,7 +106,7 @@ var roll_brake := 6.0          # how hard a body that is down resists rolling, i
 var topple := 1.5              # how fast somebody going loose on their feet starts to tip over (rad/s; "topple"): straight up, a body would balance
 static var stagger_untold := OS.get_cmdline_user_args().has("--npc-break=untold")      # (both machines: what is shared must match)
 const SLIDE_OUT := 5.0         # m/s2
-static var _break := ""        # made faults for tools/shove_fall.gd and tools/fall_cases.gd: --npc-break=brake | lift | roll | balance | yaw | hurry | prop | room | loose | edge | seat | untold
+static var _break := ""        # made faults for tools/shove_fall.gd and tools/fall_cases.gd: --npc-break=brake | lift | roll | balance | yaw | hurry | prop | room | loose | edge | seat | oldseat | hammer | untold
 var grab_standing := false    # empty hands pick this person up even on their feet, instead of punching them
 var fighter := false          # one of those who hit back (host only)
 var fights_with := ""
@@ -1108,7 +1108,7 @@ func _physics_process(delta: float) -> void:
 				var spot := _standing_spot()
 				if spot == Vector3.INF:
 					_no_room += 1
-					knocked = 0.5      # no room to stand up here (under a car, a stair): they lie there and try again
+					knocked = 0.5 if _no_room < 6 or _break == "hammer" else (1.0 if _no_room < 20 else 2.0)      # no room to stand up here (under a car, a stair): they lie there and try again, less often the longer it lasts (52 shape queries a try: Codex on 61fe68bd8)
 					return
 				_no_room = 0
 				_upright(true)
@@ -1769,6 +1769,18 @@ func _sit_step(delta: float) -> bool:
 ## far faster than their own pace, as anyone hit on foot (_run_down). True when they were struck.
 var _struck_by: Node3D            # host: the vehicle that has just taken them off a seat (for _run_down)
 var _struck_at := 0                # ...and when (ms): a mark older than a second is stale (a fall long after is not the car's)
+## Whether a body at `p` (the car's own space) is touched by one of its solid boxes: the capsule (its middle line 2 x (_half - _round) tall, the
+## radius of its round ends _round) against each box, so a corner is a round corner, the cabin counts as well as the body, and a sitter above
+## the roof is clear. (0.1 m along the car as before: it is where the car will be, not where it is.)
+func _touches(p: Vector3, boxes: Array) -> bool:
+	for b in boxes:
+		var d: Vector3 = (p - (b[0] as Vector3)).abs() - (b[1] as Vector3) * 0.5
+		var out := Vector3(maxf(d.x, 0.0), maxf(d.y - (_half - _round), 0.0), maxf(d.z - 0.1, 0.0))
+		if out.length_squared() <= _round * _round:
+			return true
+	return false
+
+
 func _seat_struck() -> bool:
 	if _break == "seat":
 		return false
@@ -1779,11 +1791,17 @@ func _seat_struck() -> bool:
 		var there: Transform3D = v.global_transform.affine_inverse()
 		var at: Vector3 = there * global_position
 		var way: Vector3 = there.basis * (v.linear_velocity as Vector3)
-		var half: Vector3 = v.body_size * 0.5 + Vector3(_round, _round + 0.1, _round + 0.1)          # (sideways: their body's own width and no more: a car going by with air between is not a hit)
+		var half: Vector3 = v.body_size * 0.5 + Vector3(_round, _round + 0.1, _round + 0.1)          # (the old test, "oldseat": a box round the whole car, its corners and its height as generous as that)
+		var boxes: Array = v.get("hit_boxes") if v.get("hit_boxes") != null else []
 		# (where the car is over the next 0.05 s, till this looks again: it must not reach a body held still)
 		for ahead in [0.0, 0.025, 0.05]:
 			var p: Vector3 = at - way * ahead
-			if absf(p.x) <= half.x and absf(p.z) <= half.z and absf(p.y) <= half.y + _half:
+			var touched := false
+			if _break == "oldseat" or boxes.is_empty():
+				touched = absf(p.x) <= half.x and absf(p.z) <= half.z and absf(p.y) <= half.y + _half
+			else:
+				touched = _touches(p, boxes)
+			if touched:
 				var push: Vector3 = v.linear_velocity
 				_struck_by = v
 				_struck_at = Time.get_ticks_msec()
@@ -3945,7 +3963,11 @@ func _standing_y() -> float:
 ## NO_ROOM_MOST tries, 1.70 m tall inside a shelf 0.9 m up: Codex on Iteration 973). The count stays for the checks.
 const NO_ROOM_MOST := 12
 const NO_ROOM_KG := 20.0          # a loose thing from this weight (a crate, a bench) is in the way of getting up; under it, it is stood up through and pushed aside
+static var spot_searches := 0          # (a count for tools/fall_cases.gd's `trapped`: how many times anybody has looked for a place to stand up in)
+
+
 func _standing_spot() -> Vector3:
+	spot_searches += 1
 	var at := Vector3(global_position.x, _standing_y(), global_position.z)
 	if _break == "lift" or _break == "room":
 		return at
