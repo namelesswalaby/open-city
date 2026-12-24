@@ -301,7 +301,7 @@ func _paint() -> void:
 		if wet == 4:
 			continue                           # open water
 		if wet == 0:
-			_fill(x0, z0, x0 + cs, z0 + cs, ground)
+			_fill_near(x0, z0, x0 + cs, z0 + cs, ground)
 			stats["land" if under.is_empty() else "shore"] += 1
 		else:
 			# The shore: land wherever the ground stands above the water.
