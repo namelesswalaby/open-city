@@ -88,7 +88,8 @@ rise = (TOP - s["low"]) / s["steps"]
 x = -(length + s["landing"]) / 2
 for k in range(s["steps"]):
     y = s["low"] + rise * (k + 1)
-    slab(p, x, x + s["run"], -s["wide"], 0.0, FOOT, y, y, m["concrete_wet"] if y < TIDE else m["concrete"])
+    # (the last tread is the coping's own height: it stops where the coping begins, or the two flicker in one another)
+    slab(p, x, x + s["run"], -s["wide"], -COPING[0] if k == s["steps"] - 1 else 0.0, FOOT, y, y, m["concrete_wet"] if y < TIDE else m["concrete"])
     x += s["run"]
 slab(p, x, x + s["landing"], -s["wide"], -COPING[0], FOOT, TOP, TOP, m["concrete"])
 done("oxgate_arm_wall_stair", p, "A flight of %d steps, %.2f m each, up the wall toward +X: from %.1f m under the water to the coping, 2 m wide, a 2 m landing at its head." % (s["steps"], rise, -s["low"]))
