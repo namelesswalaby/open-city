@@ -77,7 +77,7 @@ func run() -> void:
 	var conf: Dictionary = Mods.data("figures").get("base:person", {}).get("human_rig", {})
 	if conf.is_empty():
 		print("LINEUP: FAIL no human_rig in base:person")
-		main.quit_quietly()
+		main.quit_quietly(1)
 		return
 	var count := int(conf.get("count", 23))
 	var build := int(arg("lineup-build", "0"))
@@ -112,7 +112,7 @@ func run() -> void:
 		var p := pick_for(s, count, build % maxi(1, builds.size()), builds.size(), curve_of[i], steps, vixen)
 		if p < 0:
 			print("LINEUP: FAIL no pick for design %02d" % s)
-			main.quit_quietly()
+			main.quit_quietly(1)
 			return
 		var at := base - Vector3(i * SPACING, 0, 0)
 		var origin := Vector3(at.x, main.city.stand_on(at) + 0.86, at.z)

@@ -91,7 +91,7 @@ func run(m: Node) -> void:
 	_verdict("hold fixture", _hold_fixture(), "a car 10 m from its line at 3 m/s on green, another phase in the box: it brakes on every busy tick and is let go once")
 	if OS.get_cmdline_user_args().has("--junctions-fixture-only"):
 		print("JUNCTIONS: %s" % ("PASS (%d verdicts)" % said if failed.is_empty() else "FAIL: " + "; ".join(failed)))
-		get_tree().quit()
+		get_tree().quit(0 if failed.is_empty() else 1)
 		return
 	var by_name: Dictionary = {}
 	for way: Dictionary in city.ways.list:
@@ -180,7 +180,7 @@ func run(m: Node) -> void:
 			int(ambient.stats.get("went_anyway", 0)), int(ambient.stats.get("gave_up", 0)), int(ambient.stats.get("went_round", 0))])
 	print("JUNCTIONS took %.0f s (%.0f s of game time); ambient.gd sent %d cars" % [(Time.get_ticks_msec() - began) / 1000.0, clock, int(ambient.stats.get("cars_sent", 0))])
 	print("JUNCTIONS: %s" % ("PASS (%d verdicts)" % said if failed.is_empty() else "FAIL: " + "; ".join(failed)))
-	get_tree().quit()
+	get_tree().quit(0 if failed.is_empty() else 1)
 
 
 ## Watch one junction: traffic round it, cars given their ways out and followed through.

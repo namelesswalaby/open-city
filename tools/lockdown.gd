@@ -190,7 +190,7 @@ func _host() -> void:
 	_say(not cops.heat.has(1) and not cops._squad.has(1) and held and cops.clear_zones.is_empty(), "L9 death ends it: heat %s, squad kept %s, all hold fire %s, zones %d" % [cops.heat.get(1), cops._squad.has(1), held, cops.clear_zones.size()])
 
 	print("LOCKDOWN: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
-	get_tree().quit()
+	get_tree().quit(0 if failed == 0 else 1)
 
 
 var looking := false

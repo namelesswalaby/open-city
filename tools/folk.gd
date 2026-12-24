@@ -48,7 +48,7 @@ func run(m: Node) -> void:
 	if people == null:
 		print("FOLK FAIL: the people script is not running")
 		print("FOLK: FAIL (1)")
-		get_tree().quit()
+		get_tree().quit(1)
 		return
 	await _wait(1.0)
 	for n in get_tree().get_nodes_in_group("npcs"):
