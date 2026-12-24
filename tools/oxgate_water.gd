@@ -22,6 +22,8 @@ extends Node
 ##     ... --oxwater-only=mouth         the land and only the swimmer in the gorge's mouth
 ##     ... --oxwater-noland             a made fault: a shore place put in open water, in the gorge's mouth; W6's land line must
 ##                                      FAIL (with --oxwater-only=ground too)
+##     ... --oxwater-farwet         a made fault: one more corner east of the gorge's mouth taken as the bed in the far view's own sum, so that it
+##                                      draws water on dry land well behind the shore; W4 must FAIL (with --oxwater-only=ground)
 ##     ... --oxwater-noturn             a made fault: the swimmer in the mouth does not turn to the land; W6's mouth line must FAIL
 ## Checks:
 ##   W1 no reef, dry pocket or wall: the ground past the face is the bed, every 10 m over the piece; along the main
@@ -68,6 +70,7 @@ const STEEPEST := Vector2(-3230, 9734)
 const FACE_AT := Vector2(-3130, 9790)
 const MOVED := Vector2(-8434, 10061)    # one of SHORE_AT: it was MOUTH until the gorge was run out into the lake there (Windows 763)
 const MOUTH := Vector2(-8305, 10052)    # the lake's line across the gorge's mouth: open water both ways
+const FAR_EDGE := 10.0                  # W4: a dry place this near real water is the shore's own edge to a far view drawn from corners 100 m apart
 const LAND_WITHIN := 60.0               # how far behind the line a shore place's land may begin
 
 var main: Node
@@ -708,6 +711,7 @@ func _far_and_map() -> void:
 	var wet_far_dry := 0
 	var far_inside := 0.0
 	var far_wet_dry := 0
+	var far_edge := 0
 	var far_wet_dry_at := Vector2.ZERO
 	var wet_map_dry := 0
 	var map_inside := 0.0
@@ -728,6 +732,9 @@ func _far_and_map() -> void:
 			var b: float = city.corner_height(k + Vector2i(1, 0))
 			var c: float = city.corner_height(k + Vector2i(0, 1))
 			var d: float = city.corner_height(k + Vector2i(1, 1))
+			if "--oxwater-farwet" in OS.get_cmdline_user_args() and k == Vector2i(-81, 101):      # (a made fault: the far view's two corners east of the mouth at the bed)
+				b = -4.0
+				d = -4.0
 			var water: float = city.water_of(k)
 			for v in 4:
 				for u in 4:
@@ -747,8 +754,16 @@ func _far_and_map() -> void:
 						wet_far_dry += 1
 						far_inside = maxf(far_inside, dd)
 					if far_wet and not true_wet and dd > 0.0:      # (outside the line: the river's own banks, as before this piece)
-						far_wet_dry += 1
-						far_wet_dry_at = Vector2(x, z)
+						var by_water := false
+						for q in 16:
+							var dir := Vector2.from_angle(q * TAU / 16.0) * FAR_EDGE
+							for part in [0.25, 0.5, 0.75, 1.0]:
+								by_water = by_water or _h(x + dir.x * part, z + dir.y * part) < water
+						if by_water:
+							far_edge += 1
+						else:
+							far_wet_dry += 1
+							far_wet_dry_at = Vector2(x, z)
 					if mv != null and mv.image != null:
 						var col: Color = mv.colour_at(x, z)
 						var map_wet := absf(col.r - sea.r) + absf(col.g - sea.g) + absf(col.b - sea.b) < 0.03
@@ -772,8 +787,8 @@ func _far_and_map() -> void:
 							map_wet_dry_most = maxf(map_wet_dry_most, dd)
 	print("OXWATER W4 (the builder's claim: the far view's shore up to about 250 m inside the true one)")
 	_say(far_wet_dry == 0 and far_inside <= 260.0,
-		"W4 the far view: %d places of open country within 200 m of the water, %d of them wet; its corners call %d of the wet ones dry (up to %.0f m inside the line; the builder says about 250) and %d dry ones inside the line wet%s" % [
-			looked, wet_n, wet_far_dry, far_inside, far_wet_dry, "" if far_wet_dry == 0 else " (the last at (%.0f, %.0f))" % [far_wet_dry_at.x, far_wet_dry_at.y]])
+		"W4 the far view: %d places of open country within 200 m of the water, %d of them wet; its corners call %d of the wet ones dry (up to %.0f m inside the line; the builder says about 250) and %d dry ones inside the line wet (%d more within %.0f m of real water, the shore's own edge)%s" % [
+			looked, wet_n, wet_far_dry, far_inside, far_wet_dry, far_edge, FAR_EDGE, "" if far_wet_dry == 0 else " (the last at (%.0f, %.0f))" % [far_wet_dry_at.x, far_wet_dry_at.y]])
 	_say(wet_map_dry == 0 and map_wet_dry == 0 and mv != null and mv.image != null,
 		"W4m the corner map (core/map_view.gd, %s; a wrong place counts only when the ground is all wet or all dry within one painted pixel, %.2f m; %d wrong places left out as edge): of the same %d wet places it paints %d as land (up to %.0f m inside the line), and %d dry ones inside the line as water%s" % [
 			"painted" if mv != null and mv.image != null else "NOT PAINTED", px_m, edge_n, wet_n, wet_map_dry, map_inside, map_wet_dry, "" if map_wet_dry == 0 else " (the last at (%.0f, %.0f))" % [map_wet_dry_at.x, map_wet_dry_at.y]])
