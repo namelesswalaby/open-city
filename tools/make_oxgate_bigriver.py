@@ -59,7 +59,7 @@ MAP_FAULTS = ("reef", "seamreef", "wet", "nocut", "noroll", "ridge", "nodeck", "
 
 NAME = "oxgate_bigriver"
 CELL = 100.0
-BUILT = 2                                       # the pieces dug: 1 is W1, 2 adds W2, 3 adds W3
+BUILT = 3                                       # the pieces dug: 1 is W1, 2 adds W2, 3 adds W3
 BED = 0.5 if BREAK == "dry" else -4.0           # the water's bed (the map's rivers: RIVER_BED)
 FACE = 30.0 if BREAK == "steep" else 112.0       # the land comes down to the bed over this, inside the line
 ROLL_FACE = 24.0                                # the roll comes out over this many metres inside the line
@@ -89,7 +89,7 @@ ARM = [(-8772.1, 5578.9, 160.0), (-8737.3, 5614.8, 159.7), (-8707.6, 5654.9, 159
        (-8303.7, 7451.1, 149.1), (-8302.2, 7501.1, 147.3), (-8301.1, 7551.1, 145.6), (-8300.0, 7600.0, 144.0),
        (-8300.0, 7650.0, 144.0), (-8300.0, 7700.0, 144.0), (-8300.0, 7750.0, 144.0)]      # (the last three are the gorge's own water, the plan's "west arm, the park": the line starts inside it)
 # The end of each piece (the place of the plan its last station is): where its slope closes the water until the next piece opens it.
-PIECE_ENDS = [(-8607.7, 6672.0), (-8772.1, 5578.9), (-10048.9, 5503.9)]
+PIECE_ENDS = [(-8607.7, 6672.0), (-8772.1, 5578.9), (-10221.6, 5453.2)]     # (W3's end is 180 m past the map's west edge, x -10050, where the water runs on as the lake does, PAST_EDGE in tools/make_oxgate_water.py (E))
 PIECES = ("W1", "W2", "W3")
 # The roads this river crosses, each on a plain deck of its own until the PC's kit bridge (kit_bridge_road_300) is placed over it (R02/R03,
 # (E): a deck, like Bottom Road's over the gorge in tools/make_oxgate_river.py, so no road is left cut and no car meets a dead end).
@@ -129,7 +129,7 @@ def upstream():
 # first: a place given twice makes a curve piece of no length). They are read whatever BUILT is, but nothing is cut from them until
 # BUILT is 3: centre() stops at the end of the piece asked for. Past the map's edge (x -10050) the water must run on, as the lake
 # does (PAST_EDGE in tools/make_oxgate_water.py): W3's own job, not written here.
-RIVER_BEFORE_SPLIT = list(FLOWS) + [
+RIVER_BEFORE_SPLIT = [(-10221.6, 5453.2, 151.8), (-10192.8, 5461.6, 151.8), (-10144.8, 5475.7, 151.8), (-10096.9, 5489.8, 151.8)] + list(FLOWS) + [
     (-9362.5, 5542.1, 154.0), (-9314.2, 5529.0, 152.0), (-9266.0, 5515.9, 150.5), (-9217.2, 5504.8, 150.0), (-9168.2, 5494.9, 150.9),
     (-9118.9, 5486.8, 152.5), (-9069.0, 5483.0, 154.0), (-9019.1, 5483.7, 155.3), (-8969.3, 5488.3, 156.7), (-8920.4, 5498.6, 157.8),
     (-8873.4, 5515.6, 158.8), (-8828.8, 5538.1, 159.5), (-8787.5, 5566.1, 160.0)]
@@ -482,10 +482,15 @@ def check():
     # 1. the line is the plan's: the places of the plan's river this piece digs, and its bounds
     try:
         import plan_oxgate_town as T
-        arm = {(round(p[0], 1), round(p[1], 1)) for p in ARM}
-        own = [(round(p[0], 1), round(p[1], 1)) for p in T.RING if p[0] < -8000.0 and PIECE_ENDS[BUILT - 1][1] - 1.0 <= p[1] <= JOIN_Z]
-        said = "%d places of the plan's RING between z %.0f and %.0f, all of them the final plan's own" % (len(own), PIECE_ENDS[BUILT - 1][1], JOIN_Z)
-        in_plan = len(own) >= 6 and all(q in arm for q in own) and PIECE_ENDS[BUILT - 1] in own
+        arm = {(round(p[0], 1), round(p[1], 1)) for p in ARM + RIVER_BEFORE_SPLIT}
+        if BUILT >= 3:                                  # (W3: the plan's west line, from the edge's run-on to the split, is every place of RIVER_BEFORE_SPLIT)
+            own = [(round(p[0], 1), round(p[1], 1)) for p in T.RING_WEST]
+            said = "%d places of the plan's west line from the split to the map's edge and 180 m past it, all of them the final plan's own" % len(own)
+            in_plan = len(own) >= 30 and all(q in arm for q in own) and PIECE_ENDS[BUILT - 1] in own and all((round(p[0], 1), round(p[1], 1)) in set(own) | {(round(q[0], 1), round(q[1], 1)) for q in ARM} for p in RIVER_BEFORE_SPLIT)
+        else:
+            own = [(round(p[0], 1), round(p[1], 1)) for p in T.RING if p[0] < -8000.0 and PIECE_ENDS[BUILT - 1][1] - 1.0 <= p[1] <= JOIN_Z]
+            said = "%d places of the plan's RING between z %.0f and %.0f, all of them the final plan's own" % (len(own), PIECE_ENDS[BUILT - 1][1], JOIN_Z)
+            in_plan = len(own) >= 6 and all(q in arm for q in own) and PIECE_ENDS[BUILT - 1] in own
     except Exception as err:                                                      # (the plan is a drawing's tool: say so, and fail)
         said, in_plan = "tools/plan_oxgate_town.py would not load: %s" % err, False
     ok("the line is the plan's, the bounds the piece's", in_plan and min(zs) <= PIECE_ENDS[BUILT - 1][1] and max(zs) <= JOIN_Z + 200.0,
