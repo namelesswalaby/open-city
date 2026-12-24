@@ -5,7 +5,8 @@
 - mend kit_bridge_road_180 · claimed 2026-12-24 00:48 · done 2026-12-24 00:53 (c5d1a2cf6)
 - mend kit_bridge_road_130 · claimed 2026-12-24 00:54 · done 2026-12-24 01:03 (befc5e3ab)
 - mend kit_bridge_road_300 · claimed 2026-12-24 01:04 · done 2026-12-24 01:08 (0995f7dd9; used 1,736 / 1,750 mend solid ceiling so all chords, verticals, Warren diagonals, river-channel sway struts, and approach girders are solid)
-- mend kit_bridge_highway_150 · claimed 2026-12-24 01:09
+- mend kit_bridge_highway_150 · claimed 2026-12-24 01:09 · done 2026-12-24 01:13 (9bb7b2acf)
+- mend kit_bridge_rail_300 · claimed 2026-12-24 01:14
 
 # Oxgate's waterside kit · 23 December (PACK.md)
 - kit_water_steps · claimed 2026-12-23 17:53 · done 2026-12-23 18:01 (92775e572)
