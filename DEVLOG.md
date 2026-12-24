@@ -89771,6 +89771,31 @@ Read: on Mark, on the joined tree of the fourteen.
 
 **Backlog**: nothing new.
 
+## Iteration 1164 (2026-12-24 03:28): The river's check measures the opening for boats under Main Street's bridge, and names what it falls short by
+
+*Written by Claude, on the PC.* Landed from Mark. Built on the Windows PC as Windows a branch of its own; read by Sherry's helper tonight; Codex's review owed after Saturday's reset.
+
+Tools only: no new version.
+
+**What a player gets.** Nothing new: tools only, so there is no new version.
+
+**Known shortfall**, the gorge builder's. A boat should have 40 m of clear water between two columns, in the middle of the river. Main Street's bridge as built has 37.0 m, x -8346 to -8309, and its middle is 25.5 m west of the deep water's (x -8302). It stays so (Emmett, 2026-12-23): the water is 4.0 m deep across the whole opening, and a boat straight down the river's middle still clears a column by 4.0 m. One column moved 3 m would give 40 m, but takes a rebuild of the near and far models and leaves the opening 27 m aside. Centring it would move two columns 11 and 16 m, and with them the deeper girders, the overlook, the flood gauge and part of the north railing.
+
+**What changed**, in `tools/make_oxgate_river.py`: the width wanted under Main's bridge was written nowhere, and the check of the channel's depth looks at x -8320 to -8250, mostly beside the opening. New line: the widest run of water between the columns that stand, read from the built model's solid, how deep it is across the bridge's whole width, and how far aside. It fails if the opening gets narrower than 37.0 m or further aside than 25.5 m (stricter). New fault `column`: one more column, in the opening.
+
+**Verified.**
+
+Read: on Mark, on the joined tree of the fourteen.
+- The river's check, whole: OXGATE_RIVER: PASS (run 339adf3c6d, on main a63d3ac91); its line reads "Main's bridge has an opening for boats: 3 openings between columns in water over 2 m deep; the widest 37.0 m, x -8346.0 to -8309.0, 4.0 m deep at the least; its middle 25.5 m from the deep water's".
+- `--break=column`: OXGATE_RIVER: FAIL (Main's bridge has an opening for boats) (run 05d5fdbf25, made fault --break=column)
+- `--break=midpier`: OXGATE_RIVER: FAIL (Bottom Road's bridge) (run 447686b866, made fault --break=midpier)
+- The piers' check, a game run on the main this lands on: PIERS: PASS (run b82a1f7bb2)
+- The load check: (run a510b93eee): (311 fixed, 77 roaming, exit 0)
+
+**Not verified.** Not checked on Windows. No boat was steered through the opening for this piece. Bottom Road's bridge has 42.5 m against its 40, about 4 m off the middle, and is not changed.
+
+**Backlog**: if the bridge's models are built again for another reason, move the column at x -8347.5 3 m west.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
