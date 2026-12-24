@@ -87252,6 +87252,29 @@ Load check on the merged result: `LOAD fixed=311 roaming=75`, no errors, exit 0.
 
 **Backlog.** The corrections to Undo (Iteration 1030) and to helping a person up (1043). The fire hose's walls and height.
 
+## Iteration 1088 (2026-12-23 21:53): the roof check has no share that may be wrong: a tower with its crown gone fails, and so does 5.4 cm
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** No game file. Codex took the bank tower's crown off in memory and `tools/check_roof_solids.py` passed: 64 of 3,479 places were wrong, and 2% might be. It also rounded 5.4 cm to 5 (its reviews of Iterations 1017, 1022 and 1023).
+- There is no share any more for the 43 models put right. A place more than 5 cm off must lie in a patch named in the new `tools/roof_known.json`: its box, its height and how far down the solid is.
+- Heights are compared before they are rounded.
+- Every solid must be closed. An edge with a side on one hand only fails.
+- A known patch that is a fault waiting for a mend says so at the end of every run. Three do: the plain garages' roof patches, all six garages' ridge caps, and the movie palace's upright sign and marquee rim. They pass until they are mended.
+- Five made faults run in the sweep, before one.
+
+**Stricter or looser.** Stricter. The one thing it lets by is what is written down.
+
+**Verified.**
+- 43 models, 188 named pieces: PASS. No solid has an open edge.
+- Each made fault fails: a roof 30 cm down; one 5.4 cm down; the crown's 12 triangles gone and not asked for by name (64 places, the grid alone sees it); the lantern's body and posts, 60 triangles, gone under their lid; one side out of a solid.
+- A wall gone under a top that stays (Codex's Megacorp crown and mast, its review of Iteration 1064): the upright sides taken out alone, one piece at a time, are seen on all 183 named pieces that have any. The bank tower's crown has none, it is slopes.
+- `--prove`: each of the 188 pieces taken out alone is missed. Without its name the grid would let 28 pass, where the share let 95.
+
+**Not verified.** The grid is 0.5 m: a thing narrower than that is seen only if it is named. The patches were taken from the models as they are. I looked through the ones of three places or more, and not at each single place. What stands under a lid is asked for by name, not found.
+
+**Backlog.** The garages' ridge caps, the palace's sign and the marquee's rim want solids. The batch house's upper roof (Iteration 1044) is not in this check yet.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
