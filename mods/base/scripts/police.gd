@@ -61,6 +61,10 @@ extends Node
 ##                                    people each carries and who they are (a file in npcs/);
 ##                                    a line may add "every": seconds between new units at that level
 ##                                    (instead of reinforce_every), so a high level fills up sooner
+##         a line's "fire_at_once": 2 is how many officers on foot may fire at one player at once (each
+##                                    wanted player has their own count; none given: no limit). The others hold
+##                                    fire and go on as they were until a turn is free (fire_turn)
+##     "fire_turn": 3                 seconds a turn to fire lasts while somebody else waits for it
 ##     "shoot_level": 3               from this level they use their weapons on anyone they chase
 ##     "shoot_armed_level": 2         from this level, below shoot_level, only on someone with a weapon out (a
 ##                                    weapon in hand that is not "bare_hands", drawn); below both they only
@@ -255,6 +259,8 @@ func _ready() -> void:
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--court-break="):
 			break_court = a.get_slice("=", 1)
+		if a.begins_with("--turns-break="):
+			break_turns = a.get_slice("=", 1)
 		if a.begins_with("--rungseven-break="):
 			break_top += a.get_slice("=", 1) + " "      # (both may be given at once)
 	var crimes: Dictionary = Mods.data("crimes")
@@ -534,6 +540,39 @@ func may_shoot(peer: int) -> bool:
 	return level >= int(response.get("shoot_armed_level", 99)) and weapon_out(peer)
 
 
+## Whether officer `o`, about to fire at this player (in range, in a clear line: core/npc.gd _gunfight), may: the
+## player's level says how many may at once ("fire_at_once"; none: no limit). A turn is given up as soon as they cannot
+## use it (npc.gd could_fire: dead, down, off after somebody else, out of range, out of sight), and after "fire_turn"
+## seconds it passes to the next who asks. Counted for each player by themselves. Host only.
+## Made faults: --turns-break=off (no limit, as before), --turns-break=keep (a turn is never given up).
+var turns: Dictionary = {}         # peer id -> {officer's instance id: when they got their turn}, the oldest first
+var _turns_looked: Dictionary = {} # peer id -> when the turns were last looked over
+var break_turns := ""
+func fire_turn(o: Node3D, peer: int) -> bool:
+	var most := int(row_of(level_of(peer)).get("fire_at_once", 0))
+	if most <= 0 or break_turns == "off":
+		turns.erase(peer)
+		return true
+	var have: Dictionary = turns.get_or_add(peer, {})
+	var id := o.get_instance_id()
+	if have.has(id) and have.size() <= most:
+		return true
+	var now := _now()
+	if have.size() >= most and break_turns != "keep" and now - float(_turns_looked.get(peer, -1.0)) >= 0.1:      # (a ray each: not at every asking)
+		_turns_looked[peer] = now
+		var whom: Node3D = get_tree().current_scene.players.get_node_or_null(str(peer))
+		for other in have.keys():
+			var h := instance_from_id(other) as Node3D
+			if h == null or h.is_queued_for_deletion() or not h.could_fire(whom):
+				have.erase(other)
+		if have.size() >= most and now - float(have.values()[0]) >= float(response.get("fire_turn", 3.0)):
+			have.erase(have.keys()[0])
+	if have.has(id) or have.size() >= most:
+		return have.has(id) and have.size() <= most
+	have[id] = now
+	return true
+
+
 ## How much heat a second drains at this heat, out of sight: a level's worth in 1 / cool seconds.
 func _drain_at(peer: int) -> float:
 	var level := level_of(peer)
@@ -656,6 +695,8 @@ func _forget(peer) -> void:
 	arrest.erase(peer)
 	lost.erase(peer)
 	ledger.erase(peer)
+	turns.erase(peer)
+	_turns_looked.erase(peer)
 
 
 func _physics_process(delta: float) -> void:
