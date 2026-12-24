@@ -1,0 +1,193 @@
+extends RefCounted
+## Foley (card S01): the small sounds of things meeting things, which walaby will record himself.
+## Each is a stand-in under a fixed name in mods/base/sounds/ (tools/make_foley_sounds.py makes
+## them); a recording of the same name replaces it, and mods/base/sounds/foley.json says which
+## takes play, how loud, how far and the numbers that decide when (its "_about" says each). A mod's
+## sounds/foley.json is laid over the base's key by key.
+##
+## Every machine plays these from what it already knows (a shot's ends, a door it sees move), so
+## nothing is sent. All play on the "Foley" bus. At most "most" sound at once: a new one past it
+## drops the oldest (an automatic weapon does not stack).
+##
+## No sound with no screen (headless), but every event is counted all the same (`counts`), for the
+## checks (tools/foley.gd).
+
+const Footsteps := preload("res://core/footsteps.gd")
+const Kinds := preload("res://core/kinds.gd")
+
+static var _conf: Dictionary = {}
+static var counts := {}            # what -> how many ("impact", "ricochet", "impact:<surface>", ...)
+static var last := ""              # the last event counted ("impact:wood", "ricochet", ...)
+static var dropped := 0            # voices cut short to keep under "most"
+static var _voices: Array = []
+static var _rng := RandomNumberGenerator.new()
+static var off := OS.get_cmdline_user_args().has("--foley-break=impact")   # the check's own fault: rounds meet surfaces in silence, uncounted (tools/foley.gd must FAIL)
+
+
+## foley.json, every mod's laid over the base's, key by key; each file named from its own mod's folder.
+static func conf() -> Dictionary:
+	if _conf.is_empty():
+		var out := {}
+		var found: Dictionary = Mods.data("sounds")
+		var ids: Array = found.keys()
+		ids.sort_custom(func(a, b): return str(a).begins_with("base:") and not str(b).begins_with("base:"))
+		for id: String in ids:
+			if id.get_slice(":", 1) != "foley":
+				continue
+			var d: Dictionary = (found[id] as Dictionary).duplicate(true)
+			_paths(d, Mods.dir_of(id.get_slice(":", 0)))
+			Footsteps._lay(out, d)
+		_conf = out
+	return _conf
+
+
+static func reload() -> void:
+	_conf = {}
+
+
+## Every list of files in `d` ("files", "ricochet", ...) made into paths from the mod's folder ("_paths", "_<key>").
+static func _paths(d: Dictionary, dir: String) -> void:
+	for key in d.keys():
+		var v = d[key]
+		if v is Dictionary:
+			_paths(v, dir)
+		elif v is Array and not v.is_empty() and str(v[0]).get_extension().to_lower() in ["wav", "ogg", "mp3"]:
+			var files: Array = []
+			for f in v:
+				files.append(dir.path_join(str(f)))
+			d["_" + str(key)] = files
+
+
+## The streams of a list of takes ([] if none loads).
+static func streams(paths: Array) -> Array:
+	var out: Array = []
+	for p in paths:
+		var s: AudioStream = Mods.sound(str(p))
+		if s != null:
+			out.append(s)
+	return out
+
+
+static func count(what: String) -> void:
+	counts[what] = int(counts.get(what, 0)) + 1
+	last = what
+
+
+## One take of `paths` at `at`, on the Foley bus, `gain_db` and `pitch` [low, high] from the data.
+## Nothing with no screen. Keeps no more than "most" sounding.
+static func play(main: Node, paths: Array, at: Vector3, gain_db: float, s: Dictionary) -> void:
+	if main == null or not main.is_inside_tree() or DisplayServer.get_name() == "headless":
+		return
+	var takes := streams(paths)
+	if takes.is_empty():
+		return
+	var most := maxi(1, int(conf().get("most", 12)))
+	var live: Array = []
+	for v in _voices:
+		if is_instance_valid(v):
+			live.append(v)
+	_voices = live
+	while _voices.size() >= most:
+		var old: Node = _voices.pop_front()
+		dropped += 1
+		old.queue_free()
+	var pitch: Array = s.get("pitch", [0.95, 1.05])
+	var voice := AudioStreamPlayer3D.new()
+	voice.stream = takes[_rng.randi() % takes.size()]
+	voice.volume_db = gain_db
+	voice.pitch_scale = _rng.randf_range(float(pitch[0]), float(pitch[1]))
+	voice.bus = "Foley"
+	voice.unit_size = float(s.get("unit_size", 3.0))
+	voice.max_distance = float(s.get("reach", 40.0))
+	main.add_child(voice)
+	voice.global_position = at
+	voice.finished.connect(voice.queue_free)
+	voice.play()
+	_voices.append(voice)
+
+
+# --- A round meets a surface -------------------------------------------------------------------
+
+## Every machine, as a shot is shown (core/combat.gd _show_shot): each round of a gun that ends short
+## of its range met something there. One impact for each (a ricochet when it glanced off a hard
+## surface), no more than "per_shot" heard; every one counted.
+static func shot(main: Node, def: Dictionary, from: Vector3, ends: PackedVector3Array) -> void:
+	if off or main == null or not main.is_inside_tree():
+		return
+	var kind := str(def.get("kind", "hitscan"))
+	if kind in ["melee", "launcher", "flame"]:
+		return
+	var c: Dictionary = conf().get("impact", {})
+	var reach := float(def.get("range", 60.0)) - 0.01
+	var heard := 0
+	for end in ends:
+		if end.distance_to(from) >= reach:
+			continue                          # flew its whole range: met nothing
+		var met := meets(main, from, end)
+		if met.is_empty():
+			continue
+		var surface: String = met["surface"]
+		var glance := bool(met["glance"])
+		count("ricochet" if glance else "impact")
+		count(("ricochet:" if glance else "impact:") + surface)
+		if heard >= int(c.get("per_shot", 3)):
+			continue
+		heard += 1
+		if glance:
+			play(main, c.get("_ricochet", []), end, float(c.get("gain_db", -6.0)) + float(c.get("ricochet_gain_db", 0.0)), c)
+		else:
+			var s: Dictionary = c.get("surfaces", {}).get(surface, {})
+			play(main, s.get("_files", []), end, float(c.get("gain_db", -6.0)) + float(s.get("gain_db", 0.0)), c)
+
+
+## What a round from `from` met at `end`: {surface, glance} ({} when nothing is there).
+static func meets(main: Node, from: Vector3, end: Vector3) -> Dictionary:
+	var c: Dictionary = conf().get("impact", {})
+	var way := end - from
+	if way.length() < 0.01:
+		return {}
+	way = way.normalized()
+	var probe := float(c.get("probe", 0.3))
+	var space: PhysicsDirectSpaceState3D = main.get_viewport().find_world_3d().direct_space_state
+	var q := PhysicsRayQueryParameters3D.create(end - way * probe, end + way * probe)
+	q.collide_with_areas = false
+	var hit := space.intersect_ray(q)
+	var city = main.get("city")
+	if hit.is_empty():
+		if city != null and float(city.water_depth_at(end)) > 0.0:
+			return {"surface": "water", "glance": false}
+		return {}
+	var thing: Node = Footsteps.shape_node(hit.get("collider") as Node, int(hit.get("shape", -1)))
+	var surface := surface_of(main, thing, hit["position"])
+	var normal: Vector3 = hit.get("normal", Vector3.ZERO)
+	var glance := false
+	if not normal.is_zero_approx() and surface in c.get("hard", []):
+		var from_surface := rad_to_deg(asin(clampf(absf(way.dot(normal)), 0.0, 1.0)))
+		glance = from_surface < float(c.get("ricochet_deg", 20.0))
+	return {"surface": surface, "glance": glance}
+
+
+## The surface of what was met: a person, a vehicle, glass, else what a foot standing there would find.
+static func surface_of(main: Node, thing: Node, at: Vector3) -> String:
+	var c: Dictionary = conf().get("impact", {})
+	var n := thing
+	var depth := 0
+	while n != null and depth < 8:
+		if n.get("figure") != null or (n is CharacterBody3D and n.get("peer_id") != null):
+			return "body"
+		if n is VehicleBody3D:
+			return "car"
+		var nm := str(n.name)
+		for g in c.get("glass_names", []):
+			if nm.contains(str(g)):
+				return "glass"
+		var def_id = n.get("def_id")
+		if def_id is String and def_id != "" and str(Kinds.of("props/" + def_id).get("made_of", "")) == "glass":
+			return "glass"
+		n = n.get_parent()
+		depth += 1
+	if thing is StaticBody3D and main.get("windows") != null and main.windows.has_method("nearest") \
+			and main.windows.nearest(at, float(c.get("probe", 0.3))) != Vector3.INF:
+		return "glass"                          # a building's painted pane (core/windows.gd)
+	var s := Footsteps.surface_of(main, thing, at)
+	return s
