@@ -89178,7 +89178,7 @@ Codex's review owed after Saturday's reset.
 - **Windows 772**'s title says "the garden's parking bays painted on the ground": it is the garden centre's first row of bays only (`tools/make_oxgate_east.py`, `TO_LINE`); the other 17 rows wait for Emmett after the pictures.
 - Not a fault, on reading: the garden's middle line is one plain 0.12 m rectangle of paint, so the paper map (`core/map_view.gd`) draws it as a thin line and a step on it is a step on paint (`core/footsteps.gd`); only the striped rectangle is ground.
 
-**Verified.** `DRAWN_STEPS` as above on the PC. `BAY_STRIPES` is a game check: owed, its exit code with it, in the PC's next game turn.
+**Verified.** `DRAWN_STEPS` as above on the PC. `BAY_STRIPES` on Mark (a84003cfc, a fresh import): `BAY_STRIPES: PASS`, exit 0; with `core/footsteps.gd`'s skip of striped rectangles taken out: "a step between its lines is on 'pavement', the asphalt beside the row is 'asphalt'", `BAY_STRIPES: FAIL`, exit 1 (the line put back after).
 
 **Version.** 0.1.1006 (tools only, not advanced).
 
