@@ -87394,6 +87394,7 @@ New check `tools/gate_leaf.gd` and `.tscn` (sweep `gate_leaf`; catalog line): G1
 
 **Not verified.**
 - A look: the pictures are from Metal on the Mac. In the after picture the gorge's 1 m shelf at about (-8250, 8450), now drawn from afar, flickers against the water's sheet 700 m off (the depth buffer's grain there is about half a metre). On the PC's look list.
+- The Windows PC's before and after pictures are owed.
 - **The frame cost of about 125,000 more far triangles (347 squares of 200, and their skirts) was NOT measured.** It is owed from the Windows PC: the same view before and after, twice each, at 1080p. If it costs more than 0.5 ms, the item comes back to Mark for a coarser lattice on the farthest squares.
 - The middle level (kept tiles) over these squares.
 - The listed blocks' own far land (core/far_view.gd, a 20 m lattice) is judged by FW1 too and passes; a sliver of water narrower than 30 m is not judged.
