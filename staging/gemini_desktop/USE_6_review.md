@@ -17,6 +17,11 @@ Your reviews of tonight's landings (#286 to #293) were accept-with-notes. From t
 3. **Ten objections at most a landing**, worst first, each with `file:line` at that commit, a concrete scenario and its tag (`[READ]`, `[MODELED]`, `[UNCHECKED]`).
 4. **An ACCEPT is given only after naming what you tried to break and could not**, one line each (for example: "tried every exit blocked with a passenger aboard: refused, and then ...").
 
+**Your next two (Emmett, 2026-12-24, about 07:15), in this order, each as an attack:**
+1. Iteration 1188, `3481c046a`: the headlight beams share one shape (a core change).
+2. Iteration 1183, `bdbdd001d`: the far view draws an earthwork's water (`core/city.gd`).
+Then go on with tonight's landings you have not attacked, newest first.
+
 **What an attack would have found in round #290** (two points our own readers confirmed and the review did not raise; work out the answer yourself, the point is the question):
 - `core/player.gd:2103` at `8b9b64d3f`: when there is no room to get out, who is in the seat, and what can each of them do next?
 - `core/bodies.gd:42` at `eb2853175`: when the work started there gives back nothing, what happens on the next frame, and the one after?
