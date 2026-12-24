@@ -5,7 +5,7 @@
     "mods/base/street/sign.json": ["signs"], "mods/base/models/*sign.glb": ["signs"], "mods/base/models/*signs.glb": ["signs"], "art/*sign.py": ["signs"], "art/*signs.py": ["signs"],
     "core/title*.gd": ["titlerefused", "titlekept", "orbit", "desktop", "titlepad", "titlepad_join"],
     "core/howto.gd": ["titlepad"],
-    "tools/sweep.json": ["sweep_selftest", "sweepaudit_selftest", "sweep_order", "sweep_program", "sweep_match"]},
+    "tools/make_oxgate_bigriver.py": ["oxgate_bigriver", "oxgate_bigriver_game"], "tools/oxgate_bigriver.gd": ["oxgate_bigriver", "oxgate_bigriver_game"], "tools/sweep.json": ["sweep_selftest", "sweepaudit_selftest", "sweep_order", "sweep_program", "sweep_match"]},
   "checks": [
     {"name": "load", "core": true, "args": ["--host", "--dump=8"], "pass": "^LOAD fixed=311 roaming=(6[6-9]|[78][0-9]) ", "count": 1, "fail": "ERROR|Parse Error", "exit0": true, "secs": 120, "break": ["--rule=base:pedestrians=0"]},
     {"name": "load_solo", "core": true, "args": ["--host", "--dump=8", "--solo"], "pass": "^LOAD fixed=311 roaming=(6[6-9]|[78][0-9]) ", "count": 1, "fail": "Parse Error", "exit0": true, "secs": 120, "break": ["--rule=base:pedestrians=0"]},
