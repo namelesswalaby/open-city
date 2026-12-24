@@ -14,8 +14,10 @@ earlier version than their scripts wanted; thirteen that came with Iteration 110
                                                           copy before it is compared; it must FAIL naming that model
     python3 tools/check_models_built.py --break=empty     the made fault: every .glb taken out of the copy (as a sparse
                                                           checkout once left it): it must FAIL on M0, never PASS over nothing
-    python3 tools/check_models_built.py --selftest        M1 on a small made-up tree (MODELS_BUILT selftest: PASS); with
-                                                          --break=loose, the old loose rule for painted models: must FAIL
+    python3 tools/check_models_built.py --selftest        M1 on a small made-up tree, and two scripts writing one after the
+                                                          other (MODELS_BUILT selftest: PASS); --break=loose, the old loose
+                                                          rule for painted models, and --break=slack, the old second of
+                                                          slack on file times, must each FAIL
     python3 tools/check_models_built.py --blender=PATH --limit=S --total=S --keep --list
 
 THE CHEAP PART (no Blender: Python's own parser, reading only). Runs on Python 3.9 (the Macs' python3) and later; a module
@@ -604,10 +606,58 @@ EXPECT = {"kit_yard": "kit_yard", "kit_yard_painted": None, "kit_yard_painted_b_
           "town_boards": "signs", "town_boards_painted": "signs", "town_boards_painted_far": "signs"}
 
 
+def model_state(copy):
+    """{.glb path: (size, mtime_ns, ctime_ns, inode)} of every model file in the copy, read just before and just after a script."""
+    out = {}
+    for g in glob.glob(os.path.join(copy, "mods", "*", "models", "*.glb")):
+        s = os.stat(g)
+        out[g] = (s.st_size, s.st_mtime_ns, s.st_ctime_ns, s.st_ino)
+    return out
+
+
+def written_by(before, after):
+    """The model files a script wrote: new after it, or changed in size, time or inode from the state read just before it
+    ran. Each file is compared with itself, never with the clock: the first build runs (e8e596fad) took every file newer
+    than a second before the script started, so a model the script before it wrote last was put to the next one
+    (kit_backyard_wide_a_painted_b to the b script). A file rewritten with the very same bytes still counts as written.
+    (On a disk whose file times are whole seconds, a file the script rewrites with the same size in the same second as the
+    last write could be missed; a Mac's APFS keeps nanoseconds.)"""
+    return sorted(g for g in after if before.get(g) != after[g])
+
+
+def attribution_test(slack):
+    """Two scripts writing one after the other, as fast as they can: each must be given only its own files."""
+    top = tempfile.mkdtemp(prefix="models_built_attr_", dir=MC.scratch())
+    bad = 0
+    try:
+        models = os.path.join(top, "mods", "base", "models")
+        os.makedirs(models)
+        put = lambda n, data: open(os.path.join(models, n + ".glb"), "wb").write(data)
+        put("old", b"same")                              # there before both
+        s0 = model_state(top)
+        put("first", b"one")                             # script 1
+        s1 = model_state(top)
+        t0 = time.time()
+        put("second", b"two")                            # script 2, at once: a new file, and the old one again with the same bytes
+        put("old", b"same")
+        s2 = model_state(top)
+        one = written_by(s0, s1)
+        two = sorted(g for g in s2 if os.path.getmtime(g) >= t0 - 1) if slack else written_by(s1, s2)
+        for who, got, want in (("script 1", one, ["first"]), ("script 2", two, ["old", "second"])):
+            names = sorted(os.path.basename(g)[:-4] for g in got)
+            ok = names == want
+            bad += not ok
+            print("  %-4s %-30s %s%s" % ("ok" if ok else "FAIL", who, ", ".join(names) or "nothing", "" if ok else ", wanted " + ", ".join(want)))
+    finally:
+        shutil.rmtree(top, ignore_errors=True)
+    return bad
+
+
 def selftest():
-    """MODELS_BUILT selftest: PASS when M1 gives each made-up model the script EXPECT says. --break=loose must FAIL: the
-    old rule gave kit_yard_painted to art/street.py, which only borrows the name kit_yard from a table and paints, as it
-    gave kit_backyard_wide_a_painted on main 5abeb5403."""
+    """MODELS_BUILT selftest: PASS when M1 gives each made-up model the script EXPECT says, and two scripts that write one
+    after the other are each given only their own files. --break=loose must FAIL: the old rule gave kit_yard_painted to
+    art/street.py, which only borrows the name kit_yard from a table and paints, as it gave kit_backyard_wide_a_painted on
+    main 5abeb5403. --break=slack must FAIL: the old one second of slack on file times gives script 2 script 1's file."""
     global LOOSE
     LOOSE = arg("--break", "") == "loose"
     top = tempfile.mkdtemp(prefix="models_built_selftest_", dir=MC.scratch())
@@ -625,7 +675,8 @@ def selftest():
             print("  %-4s %-30s %s (%s)%s" % ("ok" if ok else "FAIL", model, got or "no script", how or "-", "" if ok else ", wanted %s" % (want or "no script")))
     finally:
         shutil.rmtree(top, ignore_errors=True)
-    print("MODELS_BUILT selftest: %s" % ("FAIL (%d)" % bad if bad else "PASS (%d models)" % len(EXPECT)))
+    bad += attribution_test(arg("--break", "") == "slack")
+    print("MODELS_BUILT selftest: %s" % ("FAIL (%d)" % bad if bad else "PASS (%d models, 2 scripts)" % len(EXPECT)))
     return 1 if bad else 0
 
 
@@ -747,10 +798,10 @@ def main():
             if left <= 1:
                 faults.append("the whole run's limit (%d s) came before %s and what follows it" % (total, rel(s)))
                 break
-            t0 = time.time()
+            t0, was = time.time(), model_state(copy)
             code, over, out = run_script(copy, blender, rel(s), min(limit, left))
             ran += 1
-            wrote = sorted(g for g in glob.glob(os.path.join(copy, "mods", "*", "models", "*.glb")) if os.path.getmtime(g) >= t0 - 1)
+            wrote = written_by(was, model_state(copy))       # this script's own files, not the last one's (see written_by)
             print("MODELS_BUILT %s: %s in %.1f s, exit %s, %d models written" % (rel(s), "STOPPED at its limit" if over else "ran", time.time() - t0, code, len(wrote)))
             if over or code != 0 or not any(l.startswith("OC_BUILD") for l in out.splitlines()):
                 faults.append("%s: %s" % (rel(s), "ran past its limit" if over else "exit %s" % code if code else "printed no OC_BUILD line"))

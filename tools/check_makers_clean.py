@@ -15,6 +15,13 @@ nothing said so.)
                                                            (default 600 and 5400; neither is measured yet)
     python3 tools/check_makers_clean.py --keep             leaves the copy in place and says where (removed otherwise, pass or fail)
     python3 tools/check_makers_clean.py --list             prints RUN and SKIP and runs nothing
+    python3 tools/check_makers_clean.py --selftest         KNOWN_LAG and DO_NOT_COMMIT judged on made-up lag, seven cases
+                                                           (MAKERS_CLEAN selftest: PASS); --break=known and --break=dnc, each
+                                                           table not read, must each FAIL
+
+Known lag (Emmett's rulings, 2026-12-24): a file in KNOWN_LAG, under its maker, is printed as KNOWN LAG and not failed; a
+file of that maker not listed fails, and so does a listed one that no longer lags. The Branches' three makers are run and
+shown under DO NOT COMMIT: their lag on branches_e1, e4, w1 and w4 is known, any other file they would change fails.
 
 Refuses (exit 2, one line) when this folder has changes to tracked files. The makers run in a copy: `git worktree add
 --detach` of HEAD (or --rev) into a folder under $TMPDIR (on Windows never on C:: this repository's .test/tmp instead,
@@ -167,6 +174,101 @@ PART = {
     "make_oxgate_streets.py": "not --lots: tools/oxgate_streets/lots.json is kept once on purpose (its own words)",
 }
 
+# Committed files known to lag their maker, by Emmett's rulings of 2026-12-24 (E): shown as KNOWN LAG and not failed, but
+# only those very files. A file of the same maker not listed still fails, and so does a listed file that no longer lags
+# ("take it off KNOWN_LAG"). "files" are the paths; where they were not yet written down, "count" alone holds them until a
+# run prints the paths to copy in (MAKERS_CLEAN prints them, ready): a count is matched exactly, more or fewer fails.
+AFTER_CORE = "after the core"
+MAINS_82 = "Mark's scenes remake, after its 82"
+KNOWN_LAG = {
+    "make_prison.py": {"count": 20, "files": [], "reason": "stale prison squares; remade " + AFTER_CORE},
+    "make_town_plan.py:damhead": {"count": 1, "files": ["art/map/plan_damhead.svg"], "reason": "Damhead's plan drawing; remade " + AFTER_CORE},
+    "make_omni_mart.py": {"count": 1, "files": ["mods/base/blocks/omni_mart_quarry_road.tscn"], "reason": "the quarry road's filling station; remade " + AFTER_CORE},
+    "make_stanehollow_station.py": {"count": 1, "files": ["mods/base/blocks/stanehollow_station.tscn"], "reason": "Stanehollow's station; remade " + AFTER_CORE},
+    "make_oxgate_main.py": {"count": 16, "files": [], "reason": "Push Main Street's own landing: painted garages and back yards, walked and pictured; the four near wide yards first"},
+    "make_oxgate_county.py": {"count": 2, "files": [], "reason": MAINS_82},
+    "make_town_plan.py:oxgate": {"count": 1, "files": ["art/map/plan_oxgate.svg"], "reason": MAINS_82},
+}
+
+# Makers that are run and shown, whose output must not be committed (Emmett, 2026-12-24 (E)): what they would change in
+# DO_NOT_COMMIT_FILES counts as known lag; any other file they would change fails.
+DO_NOT_COMMIT_WHY = "would strip the trail access and paving Windows 542 added by hand to branches_e1, e4, w1 and w4; until the makers write them"
+DO_NOT_COMMIT = ("make_branches.py", "make_branches_spans.py", "make_branches_faces.py")
+DO_NOT_COMMIT_FILES = ["mods/base/blocks/branches_%s.tscn" % s for s in ("e1", "e4", "w1", "w4")]
+
+
+def judge(by, ran, known=None, dnc=None):
+    """by: {maker: [paths it would change]}; ran: the makers that ran. ([faults], [lines to print]) of the lag against
+    KNOWN_LAG and DO_NOT_COMMIT (or the tables given, for --selftest)."""
+    known = KNOWN_LAG if known is None else known
+    dnc = DO_NOT_COMMIT if dnc is None else dnc
+    faults, lines = [], []
+    for maker, paths in sorted(by.items()):
+        if maker in dnc:
+            lines.append("MAKERS_CLEAN DO NOT COMMIT %s: its output must not be committed: %s" % (maker, DO_NOT_COMMIT_WHY))
+            ok = [p for p in paths if p in DO_NOT_COMMIT_FILES]
+            for p in ok:
+                lines.append("    KNOWN LAG %s" % p)
+            for p in paths:
+                if p not in ok:
+                    faults.append("%s (do not commit) would change %s too, which is not one of its four known files" % (maker, p))
+        elif maker in known:
+            e = known[maker]
+            if e["files"]:
+                for p in paths:
+                    if p in e["files"]:
+                        lines.append("MAKERS_CLEAN KNOWN LAG %s: %s (%s)" % (maker, p, e["reason"]))
+                    else:
+                        faults.append("%s would change %s, which KNOWN_LAG does not hold" % (maker, p))
+                for p in e["files"]:
+                    if p not in paths:
+                        faults.append("%s no longer lags %s: take it off KNOWN_LAG" % (maker, p))
+            elif len(paths) == e["count"]:
+                lines.append("MAKERS_CLEAN KNOWN LAG %s: %d files, held by count until their paths are written in (%s); paste into its \"files\":" % (maker, len(paths), e["reason"]))
+                lines.append("        " + ", ".join('"%s"' % p for p in sorted(paths)))
+            else:
+                faults.append("%s would change %d files, and KNOWN_LAG holds %d of it by count: %s" % (maker, len(paths), e["count"], ", ".join(sorted(paths)[:5])))
+        else:
+            faults.append("%s would change %d committed file%s" % (maker, len(paths), "" if len(paths) == 1 else "s"))
+    for maker, e in sorted(known.items()):
+        if maker in ran and maker not in by:
+            faults.append("%s changes none of its %d known files now: take it off KNOWN_LAG" % (maker, len(e["files"]) or e["count"]))
+    if dnc and "make_branches.py" in ran:                 # (the one of the three that writes the four blocks)
+        seen = {p for m in dnc for p in by.get(m, [])}
+        for p in DO_NOT_COMMIT_FILES:
+            if p not in seen:
+                faults.append("%s no longer lags the Branches' makers: take it off DO_NOT_COMMIT_FILES" % p)
+    return faults, lines
+
+
+def selftest():
+    """MAKERS_CLEAN selftest: PASS when judge() keeps the known lag known and fails the rest. --break=known (KNOWN_LAG not
+    read) and --break=dnc (DO_NOT_COMMIT not read) must each FAIL."""
+    brk = arg("--break", "")
+    known = {} if brk == "known" else KNOWN_LAG
+    dnc = () if brk == "dnc" else DO_NOT_COMMIT
+    prison = ["mods/base/blocks/prison_x%d.tscn" % i for i in range(20)]
+    base = {"make_omni_mart.py": ["mods/base/blocks/omni_mart_quarry_road.tscn"], "make_prison.py": prison,
+            "make_branches.py": list(DO_NOT_COMMIT_FILES)}
+    cases = [
+        ("the known lag alone passes", dict(base), set(base), 0),
+        ("a new file of a known maker fails", dict(base, **{"make_omni_mart.py": base["make_omni_mart.py"] + ["mods/base/blocks/omni_mart_2.tscn"]}), set(base), 1),
+        ("a known file that no longer lags fails", {k: v for k, v in base.items() if k != "make_omni_mart.py"}, set(base), 1),
+        ("one more than a count fails", dict(base, **{"make_prison.py": prison + ["mods/base/blocks/prison_y.tscn"]}), set(base), 1),
+        ("a do-not-commit maker's four files are known", dict(base), set(base), 0),
+        ("a do-not-commit maker's other file fails", dict(base, **{"make_branches.py": ["mods/base/blocks/branches_e2.tscn"]}), set(base), 1),
+        ("an unlisted maker fails", dict(base, **{"make_mall.py": ["mods/base/blocks/mall.tscn"]}), set(base) | {"make_mall.py"}, 1),
+    ]
+    bad = 0
+    for what, by, ran, want in cases:
+        faults, _ = judge(by, ran, known, dnc)
+        ok = (len(faults) >= 1) == (want >= 1)
+        bad += not ok
+        print("  %-4s %-48s %d fault%s%s" % ("ok" if ok else "FAIL", what, len(faults), "" if len(faults) == 1 else "s", "" if ok else ": " + "; ".join(faults[:2])))
+    print("MAKERS_CLEAN selftest: %s" % ("FAIL (%d)" % bad if bad else "PASS (%d cases)" % len(cases)))
+    return 1 if bad else 0
+
+
 FAILED_LINE = re.compile(r"^[A-Z][A-Z0-9_]*(?: [^:\n]*)?: FAIL\b|^Traceback \(most recent call last\)", re.M)
 
 
@@ -289,6 +391,8 @@ def chosen(only):
 
 
 def main():
+    if "--selftest" in sys.argv[1:]:
+        return selftest()
     lst = "--list" in sys.argv[1:]
     brk = arg("--break", "")
     only = arg("--only", "")
@@ -326,7 +430,7 @@ def main():
     low_priority()
     top = tempfile.mkdtemp(prefix="makers_clean_", dir=scratch())
     copy = os.path.join(top, "copy")
-    faults, ran = [], 0
+    faults, ran, ran_names = [], 0, set()
     try:
         whole_copy(copy, sha)
         gone = left_out(copy)
@@ -369,6 +473,7 @@ def main():
                 break
             code, over, out, secs = run_one(copy, name, args, min(limit, left), env)
             ran += 1
+            ran_names.add(name)
             now = snapshot(copy)
             touched = sorted(p for p in set(before) | set(now) if before.get(p) != now.get(p))
             for p in touched:
@@ -403,7 +508,8 @@ def main():
         if brk == "scene" and target not in final:
             faults.append("the made fault did not show: %s is the same as the commit" % target)
         for name, files in by.items():
-            print("MAKERS_CLEAN %s: %d committed file%s would change" % (name, len(files), "" if len(files) == 1 else "s"))
+            print("MAKERS_CLEAN %s%s: %d committed file%s would change" % (
+                "DO NOT COMMIT " if name in DO_NOT_COMMIT else "", name, len(files), "" if len(files) == 1 else "s"))
             for p, also in files:
                 if p not in tracked:
                     how = "new: no commit holds it"
@@ -413,9 +519,10 @@ def main():
                     a, d = nums.get(p, ("?", "?"))
                     how = "+%s -%s lines" % (a, d) if a != "-" else "binary, changed"
                 print("    %s  %s%s" % (p, how, "  (also changed by %s)" % ", ".join(also) if also else ""))
-        if final:
-            faults.append("%d committed file%s differ%s from what %d maker%s write%s" % (
-                len(final), "" if len(final) == 1 else "s", "s" if len(final) == 1 else "", len(by), "" if len(by) == 1 else "s", "s" if len(by) == 1 else ""))
+        lagging, lines = judge({n: [p for p, _ in fs] for n, fs in by.items()}, ran_names)
+        for line in lines:
+            print(line)
+        faults += lagging
     except (RuntimeError, OSError) as e:
         faults.append("the copy could not be made or read: %s" % e)
     finally:
@@ -433,7 +540,7 @@ def main():
     if partial:                                  # never a plain PASS: what was not run is named
         print("MAKERS_CLEAN: PASS, PARTIAL (%d makers run, %d skipped, %d not run for want of a module: %s)" % (ran, len(SKIP), len(partial), "; ".join(partial)))
         return 0
-    print("MAKERS_CLEAN: PASS (%d makers run, %d skipped)" % (ran, len(SKIP)))
+    print("MAKERS_CLEAN: PASS (%d makers run, %d skipped%s)" % (ran, len(SKIP), "; known lag shown above" if any(m in KNOWN_LAG or m in DO_NOT_COMMIT for m in ran_names) else ""))
     return 0
 
 

@@ -88004,6 +88004,33 @@ A string found elsewhere no longer counts for a painted model, and neither does 
 
 **Backlog.** Mark: `--selftest`, `--selftest --break=loose`, then `--cheap` on main (expect FAIL 11 as above). Emmett: the eight backyard models and their two scripts on `oxgate/porch-houses`, the painted sedan, and `oc_bay`.
 
+## Windows WNUM7 (2026-12-24, night): the models check gives each script only the models it wrote, and the makers check knows the lag Emmett ruled on
+
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.983 (tools only, not advanced)
+
+**Why.**
+- Push Main Street's first build run of `tools/check_models_built.py` named the wrong script twice: `kit_backyard_wide_a_painted_b` went to the b script, and `kit_backyard_wide_b_painted_b` to the warehouse bay. A model was counted for a script when it was newer than one second before the script started, so the last file the script before it wrote counted for it too.
+- Emmett's rulings of 2026-12-24 (E): the files known to lag their makers are shown, not failed, and the Branches' makers' output is not committed.
+
+**What changed.**
+- `tools/check_models_built.py`: the copy's model files are read just before and just after each script (size, time in nanoseconds, change time, inode). A script is given exactly the files that are new or changed between the two readings. Each file is compared with itself, never with the clock, and a file rewritten with the same bytes still counts. `--selftest` adds two scripts writing one after the other at once: each must be given only its own. `--break=slack` puts the old second of slack back and must FAIL.
+- `tools/check_makers_clean.py`, KNOWN_LAG. Listed files print as KNOWN LAG with their reason and are not failed. A file of the same maker that is not listed fails, and so does a listed file that no longer lags ("take it off KNOWN_LAG").
+  - After the core: `make_prison.py` 20; `make_town_plan.py:damhead` 1 (`art/map/plan_damhead.svg`); `make_omni_mart.py` 1 (`omni_mart_quarry_road.tscn`); `make_stanehollow_station.py` 1 (`stanehollow_station.tscn`).
+  - Push Main Street's own landing: `make_oxgate_main.py` 16.
+  - Mark's scenes remake, after its 82: `make_oxgate_county.py` 2 and `make_town_plan.py:oxgate` 1 (`art/map/plan_oxgate.svg`).
+- `tools/check_makers_clean.py`, DO_NOT_COMMIT: `make_branches.py`, `make_branches_spans.py` and `make_branches_faces.py` are still run, and their changes are shown under DO NOT COMMIT with the reason. Their lag on `branches_e1`, `e4`, `w1` and `w4` is known. Any other file they would change fails, and so does one of the four that no longer lags.
+- `--selftest` on the makers check: seven made-up cases. The known lag alone passes. A new file of a known maker, a known file that no longer lags, one more than a count, a do-not-commit maker's other file, and an unlisted maker each fail. `--break=known` and `--break=dnc` (each table not read) must FAIL it. Catalogue lines updated.
+
+**Choices of mine, for Emmett (E).** The paths of three entries were not written down anywhere I could read: prison's 20, Main Street's 16, and county's 2 (only their counts were in the order and in `.test/manager/STATE.md`). For those three the table holds the count until the paths are written in. A count is matched exactly: more or fewer fails, and each run prints the paths ready to paste into `"files"`. Until then, one new lagging file and one mended file of the same maker would cancel out. The other four entries are matched by path. Those paths are certain, because each of those makers writes one file.
+
+**Verified.** Only by reading: both files parse as Python 3.9. Both selftests' cases and their made faults were followed through the code by hand.
+
+**Not verified.** Neither selftest was run, nor a run of either tool.
+
+**Backlog.** Mark: both `--selftest`s and their made faults; a makers run on main to print the 38 paths for prison, Main Street and the county, which go into `KNOWN_LAG`; a models build run with several scripts, to see each model under its own script.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
