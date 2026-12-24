@@ -97,7 +97,7 @@ var figure: Node3D            # the modelled body, if the data file names one ("
 var person := 0               # this person's number: everything about them comes from it (their looks here; their name and the rest in core/people.gd). The same on every machine.
 var lost := ""                # parts that have been cut off, comma separated. Set by the host, shared with everyone.
 var bleed := 0.0              # health lost per second from severed parts and open wounds (host only)
-var _wounds: Array = []       # ...and what of it comes from which wound, and whose that is (BodyHealth.wound)
+var _open_bleed := 0.0        # the share from open wounds that aid can bind
 var cut := 0.0                # ...and from a cut, which stops (a weapon that "bleeds"): the rate, and
 var cut_left := 0.0           # the seconds it has left
 var legless := false          # cannot get up again (host only)
@@ -1043,17 +1043,15 @@ func _physics_process(delta: float) -> void:
 	super._physics_process(delta)
 	if cut_left > 0.0:
 		cut_left -= delta
-		if cut_left <= 0.0:
-			BodyHealth.wound(_wounds, "cut", 0.0, 0)
 	var losing: float = bleed + (cut if cut_left > 0.0 else 0.0)
 	if losing > 0.0 and not dead and multiplayer.is_server():
 		health -= losing * float(Rules.get_value("base:bleeding", 1.0)) * delta
 		if health <= 0.0:
-			_bleed_out()
+			_die(_bled_by, _bled_by_who)
 	if not dead and multiplayer.is_server() and (downed or float(body["pain"]) > 0.0 or float(body["bleed"]) > 0.0):
 		health -= BodyHealth.step(body, delta)      # pain fades, wounds bleed and clot (item 319)
 		if health <= 0.0:
-			_bleed_out()
+			_die(_bled_by, _bled_by_who)
 	if _ride(delta):
 		return
 	if multiplayer.is_server():
@@ -2380,8 +2378,7 @@ func hurt(amount: float, by: int, info: Dictionary) -> void:
 			# A burst can both sever a part and open the trunk in one hit.
 			var severed := str(r["severed"])
 			var limb_rate := float(figure.def["parts"].get(severed, {}).get("bleed", 0.0)) if severed != "" else 0.0
-			BodyHealth.wound(_wounds, "limb", limb_rate, by, by_who)
-			BodyHealth.wound(_wounds, "open", float(r["bleed"]) - limb_rate, by, by_who)
+			_open_bleed += maxf(0.0, float(r["bleed"]) - limb_rate)
 			_bled_by = by
 			_bled_by_who = by_who
 		fatal = bool(r["fatal"])
@@ -2395,7 +2392,6 @@ func hurt(amount: float, by: int, info: Dictionary) -> void:
 	if info.get("bleeds") is Dictionary:           # a cut: it goes on bleeding for a while
 		cut = float(info["bleeds"].get("rate", 2.0))
 		cut_left = float(info["bleeds"].get("time", 8.0))
-		BodyHealth.wound(_wounds, "cut", cut, by, by_who)
 		_bled_by = by
 		_bled_by_who = by_who
 	var combat_now = get_tree().current_scene.get("combat")
@@ -3655,7 +3651,8 @@ func help_up(_by: Node = null) -> bool:
 	health = maxf(health, BodyHealth.help_up(body))
 	cut_left = 0.0
 	if not BodyHealth.unbound:              # (whoever helps binds what is laid open; a stump goes on)
-		bleed = BodyHealth.bind(_wounds)
+		bleed = maxf(0.0, bleed - _open_bleed)
+		_open_bleed = 0.0
 	downed = false
 	helped += 1
 	knocked = 0.3
@@ -3716,12 +3713,6 @@ func _help_step(delta: float, flat: Vector3) -> bool:
 		_help_friend = false
 		pose = ""
 	return true
-
-
-## Bled to death: by whoever's wounds were bleeding the most (BodyHealth.bleeder). Host.
-func _bleed_out() -> void:
-	var whose := BodyHealth.bleeder(_wounds, _bled_by, _bled_by_who)
-	_die(whose[0], whose[1])
 
 
 func _die(by: int, by_who: int = 0) -> void:
