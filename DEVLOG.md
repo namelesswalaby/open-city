@@ -87719,6 +87719,32 @@ A boat without these numbers is as it was: the houseboat's hull is still a plain
 
 **Backlog.** Nothing new.
 
+## Iteration 1105 (2026-12-23 23:38): Oxgate's glass works: the furnaces glow inside the hall at night
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.980
+
+**What a player now sees.** Walk into the furnace hall at Oxgate's glass works at night and the furnaces' mouths and the cooling line glow. They were dark. The batch house's three inside lights work too.
+
+**What was wrong.** Found by Codex (its review of Iteration 1000, point 6) and measured again here. A painted building lights its windows from one list and the walls of its own room from another, `rooms`, in `mods/base/painted.json`. Four of the furnace hall's seven lights and three of the batch house's eleven lie only on the room's walls, and neither building had a `rooms` list.
+
+**What changed.** `tools/make_painted_json.py` sorts the glass works' lights into the two lists by where they lie on the model. Each window keeps its number, so the windows outside light as they did. Two entries of `painted.json` change and no other.
+
+**Checks changed.** Both stricter. The maker stops with a fault when a light that lies on a room is left off the `rooms` list (`--break=rooms`). The glass works' walk (W5) also asks that the rooms of these two buildings are ready to light at night.
+
+**Verified.**
+- A correction to Iteration 1099. Its entry said that the works' walk passes. That run ended in FAIL (2): W5, the furnace hall's room and the batch house's room dark. Those two lines are the question that comes with this landing; everything else in the run was in order. The entry was written before the run and landed unread. Since then the landing script puts the verdicts in from the runs themselves.
+- The same walk with the glow in, `oxgate_works_west_walk`: OXGATE_WORKS_WEST_WALK: PASS.
+- `tools/painted_night.gd`: PAINTED_NIGHT: PASS.
+- `tools/make_painted_json.py --break=rooms`: PAINTED WINDOWS: FAIL , nothing written: lights on a room's walls and not in its list: oxgate_glass_batch_house_painted, oxgate_glass_furnace_hall_painted
+- `painted.json` against main's: two lines differ, the two buildings'.
+- The load check on this main: `LOAD fixed=311 roaming=77`, no ERROR, exit 0.
+
+**Not verified.** On screen: nobody has looked at the glow. Windows and a guest.
+
+**Backlog.** Fifteen other painted models have lights that lie only on a room and have no `rooms` list, so those lights stay dark: `kit_dormitory_painted` and its `_b`, `kit_fire_house_painted`, `kit_florist_uniforms_painted`, `kit_laundromat_front_painted`, `kit_lecture_hall_painted`, `oxgate_campus_chapel_painted`, `oxgate_campus_library_painted`, `oxgate_dining_hall_painted`, `oxgate_firehouse_painted`, `oxgate_police_station_painted`, `oxgate_president_house_painted`, `oxgate_science_hall_painted`, `oxgate_student_union_painted`, `police_garage_painted`. Each wants a look first, because some rooms may be meant to be dark (the college's check holds that its rooms are).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

@@ -7,7 +7,7 @@ extends "res://tools/oxgate_downtown.gd"
 ##   W3 every building is on the city's list, so that a teleport into a closed one ends outside its walls, and the ground
 ##      under them is level;
 ##   W4 a pickup drives each way in, yard and lane from end to end;
-##   W5 every painted building's windows are ready to light at night, close by and in its far version.
+##   W5 every painted building's windows are ready to light at night, close by and in its far version, and the furnaces inside too.
 ##   W6 every way in a building lists ("doors": the halls' truck doors, the shed's open ends) is walked at its middle and near
 ##      both its sides, 3 m outside to 3 m in;
 ##   W7 every truck a square lists ("trucks") goes its whole way at its own size, back axle on the line and nose swinging out:
@@ -126,6 +126,19 @@ func _truck(middle: Vector3, t: Dictionary) -> Array:
 				met.append(_met(slim, mid))
 		gone += a.distance_to(b)
 	return [gone, met]
+
+
+## Does a building's own room light at night: a surface under its node "inside" that wears the lit material?
+func _room_lit(b: Node3D) -> bool:
+	for mi: MeshInstance3D in b.find_children("*", "MeshInstance3D", true, false):
+		var n: Node = mi
+		while n != b and not str(n.name).to_lower().begins_with("inside"):
+			n = n.get_parent()
+		for i in (mi.mesh.get_surface_count() if n != b and mi.mesh != null else 0):
+			var m := mi.get_surface_override_material(i) as ShaderMaterial
+			if m != null and m.get_shader_parameter("lit_mask") != null:
+				return true
+	return false
 
 
 func half_of(b: Node3D) -> float:
@@ -311,6 +324,8 @@ func run() -> void:
 					lit += 1
 				else:
 					dark.append("%s (%s)" % [b.name, model])
+				if (model.contains("furnace_hall") or model.contains("batch_house")) and not _room_lit(b):      # (a furnace's mouth is on the room's walls, which light from a list of their own)
+					dark.append("%s's room" % b.name)
 		if lit + dark.size() > 0:
 			_say(dark.is_empty(), "W5 %s: %d painted buildings with windows to light, near and far%s" % [nm, lit, "" if dark.is_empty() else "; dark: %s" % ", ".join(dark)])
 	print("OXGATE_WORKS_WEST_WALK: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))

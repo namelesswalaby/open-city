@@ -1,6 +1,7 @@
 """Puts the painted buildings' windows, as their own painter found them, in mods/base/painted.json.
 
     python tools/make_painted_json.py --break=color finds no model's color: it must FAIL
+    python tools/make_painted_json.py --break=rooms leaves the glass works' furnaces among the windows: it must FAIL
     python tools/make_painted_json.py               reads art/data/windows/, what art/painted_windows.py wrote, one .json a script
                                                     (a model it has nothing for takes the list its painter wrote, art/data/<name>_lit.json)
 
@@ -19,6 +20,7 @@ OUT = os.path.join(ROOT, "mods", "base", "painted.json")
 ROOM = 255                                                  # (art/painted_windows.py's number for a shop's own walls and goods, behind its glass)
 SHARE, LAMP, POWER = 0.6, "#ffd08a", 1.4                    # how many windows are lit on a full night, by what, how bright
 ALWAYS = ("oxgate_glass_furnace_hall",)                     # every window of it, every night: the glass works' tanks never go out
+GLOW_IN = ("oxgate_glass_",)                                # whose lights on their rooms' walls (a furnace's mouth) go in the rooms' own list
 share = lambda name: 1.0 if name.startswith(ALWAYS) else SHARE
 DARK = ("vacant", "kit_shed_", "kit_garage_", "kit_alley_garage_", "kit_compost", "kit_iron_", "kit_raised_bed", "_boards_painted", "campus_bollard", "kit_bay_row", "derelict", "kit_house_frame", "kit_country_church", "oxgate_motors", "alley_garage", "kit_backyard_", "kit_mailbox_", "kit_yard_sale", "kit_dumpster_pen", "oxgate_picnic_table", "oxgate_campus_bollard", "kit_bike_rack", "kit_park_shelter_", "oxgate_playground_", "oxgate_ballfield_", "oxgate_glass_warehouse")    # no windows is no fault: nobody is in a shop to let, a shed, a garage, an empty house or the church at night; bays are paint on the ground
 FOLDER = [a for a in sys.argv[1:] if not a.startswith("--")]         # (--add: what it always does, still taken)
@@ -103,6 +105,42 @@ def fits(name, size):
     return any(size[0] > 0 and size[0] % w == 0 and size[0] // w == size[1] / h for w, h in pictures(name))
 
 
+def sheets(name):
+    """Where on its picture a model's rooms (the node "inside") are, and where its outside is: {True: boxes, False: boxes}, 0 to 1 across and down."""
+    b = open(os.path.join(ROOT, "mods", "base", "models", name + ".glb"), "rb").read()
+    n = struct.unpack("<I", b[12:16])[0]
+    j, base, at = json.loads(b[20:20 + n]), 28 + n, {True: [], False: []}
+
+    def read(i, wide):
+        a = j["accessors"][i]
+        v = j["bufferViews"][a["bufferView"]]
+        kind = {5121: "B", 5123: "H", 5125: "I", 5126: "f"}[a["componentType"]]
+        return struct.unpack_from("<%d%s" % (a["count"] * wide, kind), b, base + v.get("byteOffset", 0) + a.get("byteOffset", 0))
+    over = {c: i for i, node in enumerate(j["nodes"]) for c in node.get("children", [])}
+    for i, node in enumerate(j["nodes"]):
+        if "mesh" not in node or node["name"].endswith("-colonly"):
+            continue
+        up, room = i, False
+        while up is not None:
+            up, room = over.get(up), room or j["nodes"][up].get("name", "").lower().startswith("inside")
+        for p in j["meshes"][node["mesh"]]["primitives"]:
+            if "TEXCOORD_0" in p["attributes"]:
+                uv, k = read(p["attributes"]["TEXCOORD_0"], 2), read(p["indices"], 1)
+                for t in range(0, len(k), 3):
+                    u, v = [uv[2 * c] for c in k[t:t + 3]], [uv[2 * c + 1] for c in k[t:t + 3]]
+                    at[room].append((min(u), min(v), max(u), max(v)))
+    return at
+
+
+def split_rooms(name, lit):
+    """A model's lights as (its windows, its rooms' own): a light is its rooms' when it lies on their part of the picture and nowhere on the outside.
+    The game lights a room from the "rooms" list alone (core/blocks/night_glass.gd, paint_windows), so left among the windows it is dark for ever."""
+    at, (w, h) = sheets(name), lit["image"]
+    hit = lambda q, boxes: any(a <= (q[0] + q[2]) / 2 / w <= c and b <= (q[1] + q[3]) / 2 / h <= d for a, b, c, d in boxes)
+    rooms = [q for q in lit["windows"] if hit(q, at[True]) and not hit(q, at[False])]
+    return [list(q[:4]) + [q[4] if len(q) > 4 else i + 1] if rooms else q for i, q in enumerate(lit["windows"]) if q not in rooms], [list(q[:4]) for q in rooms]      # (each window keeps its number, so near and far light the same ones)
+
+
 data = json.load(open(OUT, encoding="utf-8"))
 for m in data["models"].values():                           # (nothing is kept from the last time: a list nobody made again is an old one)
     m.pop("lit", None)
@@ -133,6 +171,15 @@ for f in sorted(glob.glob(os.path.join(FOLDER[0] if FOLDER else os.path.join(ROO
         data["models"].setdefault(name, {})["lit"] = {"image": got["image"], "step": step(name), "share": share(name), "lamp": LAMP, "power": POWER, "windows": panes}
         if rooms[0]:                                         # (its painter's own list of the goods, or else its whole room)
             data["models"][name]["lit"]["rooms"] = rooms
+for name, m in data["models"].items():
+    if name.startswith(GLOW_IN) and "lit" in m and not name.endswith("_far") and "rooms" not in m["lit"] and "--break=rooms" not in sys.argv:
+        m["lit"]["windows"], own = split_rooms(name, m["lit"])
+        if own:
+            m["lit"]["rooms"] = [own]
+lost = [name for name, m in data["models"].items() if name.startswith(GLOW_IN) and "lit" in m and not name.endswith("_far") and split_rooms(name, m["lit"])[1]]
+if lost:
+    print("PAINTED WINDOWS: FAIL, nothing written: lights on a room's walls and not in its list: %s" % ", ".join(lost))
+    raise SystemExit(1)
 for name, m in data["models"].items():
     if "lit" in m:
         n += 1
