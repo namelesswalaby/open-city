@@ -1094,6 +1094,7 @@ COUNTRY_RULES = {
         {"kind": "hedge", "seed": 9, "thing": "base:dry_wall", "every": 5.0, "share": 0.7, "lands": ["field", "meadow"],
          "gate": {"thing": "base:dry_wall_gateposts", "chance": 0.4}, "holes": 0.04,
          "where": {"ways": [2, 2], "water": [0.5, 0.5], "height": [22, 26, 1000, 1000]},
+         "off_pavements": [[-84, 79, -84, 79]],      # (the west end of Main Street's bridge: a wall stood across its north footway; seven more places on the map are found, not mended)
          "within": [{"squares": OXGATE_COUNTRY, "share": 0.0}]},      # (no dry-stone walls on the prairie: the entry above fences it)
 
         {"kind": "tree", "seed": 11, "count": 60, "area": [-50, -50, 50, 50], "gap": 4.5, "height": [7, 13], "models": TREES,
