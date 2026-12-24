@@ -90307,6 +90307,38 @@ Tools only: no new version.
 
 **Backlog.** The remake of `oxgate_county_75_81`. The other paintings above.
 
+## Iteration 1180 (2026-12-24 05:26): You can get out of the water beside the riverside park's dock
+*Written by Claude, on the PC.* Landed from Mark. Read by Sherry's helper tonight; Codex's review owed after Saturday's reset.
+**Version.** 0.1.1029.
+**What a player gets.** Swim to the shore by the park's dock, or fall off its walkway into its berth, and you walk out onto the grass with forward alone. Before, the bank there fell 3.2 m in 2 m. A swimmer heading straight in from beside the dock (z 7857), or from inside its berth (z 7864), was still in the water after 40 s with Space pressed 20 times. From z 7850 and z 7885, a few metres along the shore, they walked out in 5.9 s. The swim from the berth to those places was not tested, nor was climbing from the berth onto the float.
+**What changed.** This was Iteration 1157's fault, the gorge builder's. The hole dug for the dock's boats ran on under the shore. It stops at the outer float now, and the bank behind is a slope of 32 degrees at the steepest. The two rails that stood over the old drop are gone with it. The floats, the piles and the two hire boats are where they were.
+- `tools/make_oxgate_park.py`: a line for that shore (fault `steepberth`). New line, stricter: nothing held this shore before. It allows 32 degrees, which is over the 27.5 of line B's banks; the steepest square is 31.9 degrees, at (-8240, 7882), under the water. Iteration 1159's title claimed 27.5 here and that was wrong; a correction entry follows. Also, and faults `onbank`, `dugpier` and `spill` for lines 1 and 5, which had none (stricter).
+- `tools/oxgate_gorge.gd`: G23, a swimmer out at the park's steepest shore, beside the dock, and in its berth (fault `--gorge-walled`); G22, a body stopped by the 28 cross beams and four girders under Main Street's deck (fault `--gorge-no-beams`) (stricter).
+**What the faults show.** `steepberth` fails the new shore line alone. `dryberth` (no hole for the boats and no eased bank) fails two lines, the hire boats' and the shore's; both are meant: without that ground the outer piles hang over the bed and the dock's floats lie on the bank. `onbank` fails two: the shelter is off the flat, and it also stands too near the park's road. `dugpier` and `spill` both fail the pier's line, which holds two things: the bed's depth under the pier, and no ground moved elsewhere. `spill` shows the second can fail; `dugpier` breaks both at once, so the depth half has not been shown to fail by itself.
+**Verified.**
+
+Read: on Mark, on the commit rebased onto Iteration 1177, with the park's earthworks and the map made again (`make_oxgate_park.py --write`, then `make_region.py`).
+- OXGATE_PARK: PASS (run 78a25420fd, on main 5f5743e22)
+- `--break=steepberth`: OXGATE_PARK: FAIL (a swimmer walks out over the shore by the dock) (run ccdf2c35a9, made fault --break=steepberth)
+- `--break=dryberth`: OXGATE_PARK: FAIL (the hire boats float at the dock, a swimmer walks out over the shore by the dock) (run 7d44881324, made fault --break=dryberth)
+- `--break=onbank`: OXGATE_PARK: FAIL (what stands on the grass stands on flat, dry ground, each thing has room of its own) (run bc4e4effc8, made fault --break=onbank)
+- `--break=dugpier`: OXGATE_PARK: FAIL (the fishing pier stands on the bed) (run b6c50b3c8c, made fault --break=dugpier)
+- `--break=spill`: OXGATE_PARK: FAIL (the fishing pier stands on the bed) (run e8d590a725, made fault --break=spill)
+- OXGATE_RIVER: PASS (run e6acf30cc2, on main 5f5743e22), OXGATE_BIGRIVER: PASS (run a1f48d7889, on main 5f5743e22), OXGATE_WATER: PASS (run 361e017470, on main 5f5743e22), OXGATE_ARM: PASS (run c200cc39a5, on main 5f5743e22), OXGATE_EDGE: PASS (26 squares) (run 69d884786c, on main 5f5743e22)
+- `check_earth`: CHECK_EARTH: FAIL (221 verdicts, 44 earthworks) (run 7677832e7f, on main 5f5743e22). Red, and landed all the same: only main's three old lines: branches_e1 E2, branches_lake_ramp E3, north_arrivals E2
+- `check_ways`: WAYS: FAIL (run 2c0335c31a, on main 5f5743e22). Red, and landed all the same: only main's one old line, the motorway's corner at [4,-6]
+- The park, G18 to G23, the host's half alone: (run 92f6e88888, with --gorge-alone, on main 5f5743e22). Read: 5 of 5 verdicts met, none failed.
+- With `--gorge-walled`: GORGE: FAIL (1 failed, 5 of 5 verdicts), and oxgate_gorge wants a guest: none was started (run c5674a488f, made fault --gorge-only=park --gorge-walled)
+- With `--gorge-no-dock`: GORGE: FAIL (2 failed, 5 of 5 verdicts), and oxgate_gorge wants a guest: none was started (run c847a17359, made fault --gorge-only=park --gorge-no-dock)
+- Under Main Street's deck, G22, on the landing main: (run e79f748f78, with --gorge-alone). Read: 1 of 1 verdicts met, none failed.
+- With `--gorge-no-beams`: GORGE: FAIL (1 failed, 1 of 1 verdicts), and oxgate_gorge wants a guest: none was started (run 718376a3a8, made fault --gorge-only=under --gorge-no-beams)
+- The piers' check, a game run on the landing main: PIERS: PASS (run eea9887392)
+- The load check: (run 1c2e46fcd1, on main 5f5743e22)
+- Read: the whole gorge with a guest follows on main, after this push.
+
+**Not verified.** Pictures of the new bank. A guest swimmer there.
+**Backlog.** The pier line's depth half needs a fault of its own (the gorge builder's). The west bank's dry 32.3 degrees, and the park side's 36.2 under water, are held as known shortfalls in the next tools landing.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

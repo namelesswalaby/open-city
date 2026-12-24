@@ -6,6 +6,8 @@
     python3 tools/make_oxgate_park.py --break=NAME    a made fault, which must FAIL:
         dryberth (no basin under the dock: its boats lie on the bank), berthed (the boats in its inner berths, walled in by its float), hung (no ground brought up under the ramp and the landing),
         inroad (the bait stall set down on the drive), twice (two things in one place), stale (a block scene not what this writes),
+        onbank (the shelter set down 90 m east, on the bank), dugpier (a hole 8 m deep under the fishing pier), spill (ground heaped on the shore away from the dock, the ramp and the landing),
+        steepberth (the bank under the dock as it was until 2026-12-24, 3.2 m in 2 m),
         gauge (the river gauge 8 m out, its walk ending in the air), midraft (the raft in the boats' water)
 
 Who comes here: somebody backs a trailer down the ramp and leaves the truck in the lot; the two hire boats lie at the dock; Bait and Eggs has its
@@ -32,7 +34,7 @@ sys.argv = _argv
 import check_earth as E  # noqa: E402
 
 BREAK = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--break=")), "") if __name__ == "__main__" else ""
-FAULTS = ("dryberth", "berthed", "hung", "inroad", "twice", "stale", "gauge", "midraft")
+FAULTS = ("dryberth", "berthed", "hung", "inroad", "twice", "stale", "gauge", "midraft", "onbank", "dugpier", "spill", "steepberth")
 CELL = 100.0
 MAP = os.path.join(ROOT, "mods", "base", "maps", "region.json")
 BLOCKS = os.path.join(ROOT, "mods", "base", "blocks")
@@ -42,6 +44,7 @@ SQUARES = {(-82, 78): ("oxgate_park_north", "The riverside park, the shelter"), 
            (-82, 94): ("oxgate_park_gauge", "The river gauge"), (-83, 102): ("oxgate_park_daymark", "The gorge's mouth, the daymark")}
 WORKS, FACE = "oxgate_park_ground", 3.0           # (no step of the ground is taller than its face is wide: tools/check_earth.py, E3)
 LANDING_FACE = 5.0
+BERTH, BERTH_FACE = -1.0, 6.0                     # the shore under the dock's floats: this deep, and up to the grass over this: 27 degrees, a bank a swimmer walks out over
 
 DOCK_Z, RAMP_Z, STEPS_Z, PIER_Z = 7868.0, 7914.0, 7826.0, 8092.0
 DOCK_X = round(R.shore(DOCK_Z) - 6.3, 1)            # (its concrete head on the shore's edge, 6.3 m in from its middle)
@@ -58,8 +61,6 @@ PLACES = [
     ("Table3", "oxgate_picnic_table_painted", -8178.0, 7766.0, "W", None, (0.8, 1.2)),
     ("Landing", "kit_water_steps", STEPS_X, STEPS_Z, "E", 0.0, (7.3, 7.1)),
     ("Dock", "oxgate_river_dock", DOCK_X, DOCK_Z, "E", 0.9, (7.5, 9.6)),
-    ("RailNorth", "oxgate_river_rail", DOCK_X + 6.2, DOCK_Z - 5.0, "E", 1.0, (0.2, 3.0)),
-    ("LadderSouth", "oxgate_river_rail_ladder", DOCK_X + 6.2, DOCK_Z + 5.0, "E", 1.0, (0.4, 3.0)),
     ("Ramp", "kit_boat_ramp", RAMP_X, RAMP_Z, "E", 1.0, (15.0, 20.0)),
     ("BaitStall", "oxgate_bait_stall", -8186.0, 7911.5, "S", None, (5.4, 5.2)),
     ("Pier", "kit_water_fishing_pier", PIER_X, PIER_Z, "E", 0.0, (24.8, 6.8, 4.3)),
@@ -101,11 +102,14 @@ def spot(face, at, p):
 def earthworks():
     """The ground the things at the water need: a basin the dock's boats float in, and ground up under the ramp's foot and behind the landing's wall."""
     box = lambda x0, z0, x1, z1: [[round(x0, 1), round(z0, 1)], [round(x1, 1), round(z0, 1)], [round(x1, 1), round(z1, 1)], [round(x0, 1), round(z1, 1)]]
-    basin = {"how": "set", "y": BASIN, "line": box(DOCK_X - 14.0, DOCK_Z - 12.0, DOCK_X + 6.3, DOCK_Z + 10.0)}
+    basin = {"how": "set", "y": BASIN, "line": box(DOCK_X - 14.0, DOCK_Z - 12.0, DOCK_X + (6.3 if BREAK == "steepberth" else 1.3), DOCK_Z + 10.0)}      # (for the outer float's piles; until 2026-12-24 it ran on under the shore, whose bank fell 3.2 m in 2 m: a swimmer could not get out)
+    berth = {"how": "cut", "y": BERTH, "line": box(DOCK_X - 6.0, DOCK_Z - 15.0, DOCK_X + 8.3, DOCK_Z + 15.0)}
     under = {"how": "fill", "y": -1.25, "line": box(RAMP_X - 18.0, RAMP_Z + 7.0, RAMP_X - 1.0, RAMP_Z + 20.5)}
     behind = {"how": "fill", "y": 1.0, "line": box(STEPS_X - 3.7, STEPS_Z - 11.0, STEPS_X + 9.0, STEPS_Z + 11.0)}
     levels = ([] if BREAK == "dryberth" else [basin]) + ([] if BREAK == "hung" else [under])
     out = [{"name": WORKS, "kind": "works", "ways": R.OWN_WAYS + [R.ROAD], "face": FACE, "bare": True, "levels": levels, "ramps": []}]
+    if BREAK not in ("dryberth", "steepberth"):
+        out.append({"name": WORKS + "_berth", "kind": "works", "ways": R.OWN_WAYS + [R.ROAD], "face": BERTH_FACE, "bare": True, "levels": [berth], "ramps": []})
     if BREAK != "hung":
         out.append({"name": WORKS + "_landing", "kind": "works", "ways": R.OWN_WAYS + [R.ROAD], "face": LANDING_FACE, "bare": True, "levels": [behind], "ramps": []})
     return out
@@ -192,11 +196,16 @@ def check():
         gd = open(os.path.join(HERE, "oxgate_gorge.gd"), encoding="utf-8").read()
         ok("the game's check looks where these things are", "const DOCK := Vector2(%.1f, %.1f)" % (DOCK_X, DOCK_Z) in gd and "const LANDING := Vector2(%.1f, %.1f)" % (STEPS_X, STEPS_Z) in gd and "const RAFT := Vector2(%.1f, %.1f)" % next((p[2], p[3]) for p in PLACES if p[0] == "Raft") in gd, "tools/oxgate_gorge.gd, G18 to G21, the raft where it is; the dock at (%.1f, %.1f), the landing at (%.1f, %.1f)" % (DOCK_X, DOCK_Z, STEPS_X, STEPS_Z))
     base = [e for e in works if e["name"].startswith("oxgate_") and not e["name"].endswith("_roll") and not e["name"].startswith(WORKS)]
+    if BREAK in ("dugpier", "spill"):              # (in this check's copy of the ground alone)
+        px, pz = next((p[2], p[3]) for p in places() if p[0] == "Pier") if BREAK == "dugpier" else (-8222.0, 8170.0)
+        mine = mine + [{"name": WORKS + "_break", "face": 1.0, "levels": [{"how": "set", "y": -8.0 if BREAK == "dugpier" else 2.0, "line": [[px - 30, pz - 8], [px + 6, pz - 8], [px + 6, pz + 8], [px - 30, pz + 8]]}]}]
     land = E.Land(m)
     before, ground = R.Cut(land.at, base).at, R.Cut(land.at, base + mine).at
     P = places()
     by = {p[0]: p for p in P}
 
+    if BREAK == "onbank":
+        by["Shelter"][2] += 90.0
     # 1. everything on the ground stands on the flat, dry
     off = []
     for who, _, x, z, _, y, half in P:
@@ -211,7 +220,7 @@ def check():
     ok("what stands on the grass stands on flat, dry ground", not off, "%d things, benches, bins and trees; off it: %s" % (len(P) + len(BENCHES) + len(BINS) + len(TREES), ", ".join(off) or "none"))
 
     # 2. nothing in another's room, in the drive, in the park's road or under the bridge
-    room = [(p[0], p[2] - p[6][0], p[3] - p[6][1], p[2] + p[6][-1 if len(p[6]) == 3 else 0], p[3] + p[6][1]) for p in P if p[0] not in ("RailNorth", "LadderSouth")]
+    room = [(p[0], p[2] - p[6][0], p[3] - p[6][1], p[2] + p[6][-1 if len(p[6]) == 3 else 0], p[3] + p[6][1]) for p in P]
     room += [("bench", x - 0.5, z - 1.0, x + 0.5, z + 1.0) for x, z in BENCHES] + [("bin", x - 0.4, z - 0.4, x + 0.4, z + 0.4) for x, z in BINS] + [("tree", x - 1.0, z - 1.0, x + 1.0, z + 1.0) for x, z, _ in TREES]
     room += [("the drive", DRIVE[0], DRIVE[2] - DRIVE[3] / 2, DRIVE[1], DRIVE[2] + DRIVE[3] / 2), ("the walk", -8219.0, 7760.0, -8217.0, 7894.0), ("the south walk", -8217.0, 8051.0, -8215.0, 8140.0), ("the bridge", -8450.0, 7938.0, -8050.0, 7962.0)]
     over = ["%s and %s" % (a[0], b[0]) for i, a in enumerate(room) for b in room[i + 1:] if a[1] < b[3] - 0.01 and b[1] < a[3] - 0.01 and a[2] < b[4] - 0.01 and b[2] < a[4] - 0.01]
@@ -241,6 +250,15 @@ def check():
                 break
     ok("the hire boats float at the dock", keel <= -0.8 and not hit and out_way <= -1.5 and short <= 0.0,
        "the bed %.2f m down at the least under either boat and %.2f m on the way out; walled in by the dock: %s; %d piles, the shortest %.2f m into the bed" % (-keel, -out_way, ", ".join(hit) or "none", len(piles), -short))
+
+    # 3b. a swimmer walks out anywhere along the dock's shore: no 2 m square of it steeper than 32 degrees; and the floats lie over water, not on the ground
+    steep = (0.0, 0, 0)
+    for z in range(7852, 7884, 2):
+        for x in range(-8242, -8228, 2):
+            a, b, c, d = ground((float(x), float(z))), ground((float(x + 2), float(z))), ground((float(x + 2), float(z + 2))), ground((float(x), float(z + 2)))
+            steep = max(steep, (math.degrees(math.atan(max(math.hypot(b - a, c - b), math.hypot(c - d, d - a)) / 2.0)), x, z))
+    low = max(ground((x / 2.0, z / 2.0)) for x in range(-16488, -16473) for z in range(2 * 7859, 2 * 7875 + 1))
+    ok("a swimmer walks out over the shore by the dock", steep[0] <= 32.0 and low <= -0.5, "%.1f degrees at the steepest, at (%d, %d); the ground %.2f m under the water at the least below the floats (they reach 0.29 m down)" % (steep[0], steep[1], steep[2], -low))
 
     # 4. the ramp and the landing's steps come out of the ground, and are held up: the ground never stands through them, and is near their feet
     def top(model, x, z):
@@ -282,7 +300,7 @@ def check():
     pier = by["Pier"]
     deep = min(ground(spot("E", (pier[2], pier[3]), (a, -b))) for a in (-2.8, 0.0, 6.4) for b in range(0, 25, 3))
     moved = [(x, z) for z in range(7700, 8200, 2) for x in range(-8260, -8140, 2) if abs(ground((x, z)) - before((x, z))) > 0.02
-             and not (abs(z - DOCK_Z) <= 12.1 or RAMP_Z + 7 <= z <= RAMP_Z + 20.5 or abs(z - STEPS_Z) <= 11)]
+             and not (abs(z - DOCK_Z) <= 15.1 or RAMP_Z + 7 <= z <= RAMP_Z + 20.5 or abs(z - STEPS_Z) <= 11)]
     ok("the fishing pier stands on the bed", deep > -5.5 and not moved, "the bed %.1f m down at the deepest, its piles 5.5 m; ground moved anywhere but at the dock, the ramp and the landing: %d places" % (-deep, len(moved)))
     # 6. down the gorge: the drain's stair and wall meet the ground, the gauge's walk comes out level on the bank, the raft floats over water to dive in, every pile
     #    reaches the bed, and a boat on the river's middle passes the raft and the daymark
