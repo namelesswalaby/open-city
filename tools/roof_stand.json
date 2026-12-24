@@ -3,5 +3,6 @@
  {"model": "kit_shopfront_corner_b_painted_glass", "square": "oxgate_main_10s", "node": "Shop675", "places": {"the flat roof": [0, 14.05, 0], "the wall round the roof": [7.22, 14.9, 0], "the cornice over the street": [-2, 14.055, 15.27], "the top of the turret": [4.95, 17.35, 12.45]}},
  {"model": "kit_shopfront_corner_b_k_painted_glass", "square": "oxgate_main_12s", "node": "Shop411", "places": {"the flat roof": [0, 14.05, 0], "the wall round the roof": [-7.22, 14.9, 0], "the cornice over the street": [2, 14.055, 15.27], "the top of the turret": [-4.95, 17.35, 12.45]}},
  {"model": "oxgate_glass_forming_hall_painted", "square": "oxgate_glass_77_85", "node": "FormingHall", "places": {"the ventilator's roof": [0.4, 21.87, 2.1], "the slates, south": [1.03, 14.22, 30.03], "the bridge's roof": [0.4, 12.07, -49.0]}},
- {"model": "oxgate_conveyor_half_painted", "square": "oxgate_glass_77_85", "node": "BatchConveyor", "places": {"the roof, south": [1.03, 8.23, 0.8], "the ridge": [1.03, 8.55, 0.0]}}
+ {"model": "oxgate_conveyor_half_painted", "square": "oxgate_glass_77_85", "node": "BatchConveyor", "places": {"the roof, south": [1.03, 8.23, 0.8], "the ridge": [1.03, 8.55, 0.0]}},
+ {"model": "police_garage_painted", "square": "oxgate_county_75_81", "node": "Garage", "near": 0.03, "places": {"the tar roof": [-0.35, 4.945, -0.29], "the tar roof by the hatch": [3.5, 4.945, 1.8]}}
 ]

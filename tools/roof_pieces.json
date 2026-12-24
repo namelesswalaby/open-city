@@ -235,7 +235,7 @@
    "the roof": [-0.93, 10.06, -4.98],
    "the front office's roof": [-5.4, 4.55, 9.78]
   }},
- {"models": ["police_garage"],
+ {"models": ["police_garage", "police_garage_painted"],
   "pieces": {
    "the roof": [-0.35, 4.95, -0.29]
   }},

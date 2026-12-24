@@ -41,6 +41,7 @@ def walls():
             k0, k1 = at - T / 2, at + T / 2
             out.append((p0, p1, y0, y1, k0, k1) if along == "x" else (k0, k1, y0, y1, p0, p1))
     out.append((-7.2, 7.2, GH, GH + 0.3, -6.2, 6.2))             # the roof
+    out.append((-6.9, 6.9, GH + 0.295, GH + 0.345, -5.9, 5.9))   # the tar on it, 4.5 cm proud: the plain garage's second roof box (Iteration 1073)
     return out
 
 

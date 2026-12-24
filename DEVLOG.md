@@ -90275,6 +90275,38 @@ Tools only: no new version.
 
 **Backlog.** `tools/drawn_steps.py` needs numpy, which this Mac has only inside Blender, and it is not in the sweep.
 
+## Iteration 1179 (2026-12-24 05:21): The painted police garage's tar roof holds you where it is drawn
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.1028
+
+**What a player now sees.** On the police garage you stand on the tar roof as it is drawn. Your feet sank 5 cm into it. Nothing drawn changed.
+
+**What was wrong.** Iteration 1073 made the plain garage's tar roof solid and did not rebuild the painted one, which is the one on the map. `oxgate_painted.fits()` then refused the painting, so the next remake of `oxgate_county_75_81` would have put the plain garage there.
+
+**What changed.** `art/police_garage_painted.py` (one solid box, the plain garage's) and `police_garage_painted.glb`. `tools/roof_stand.gd`: a row may ask to be held closer than 6 cm. The far painting is as it was. The square was not remade: the other Mac does that.
+
+**Checks changed.** Stricter: `roof_solids` holds the painted garage with the plain one by its named place, and `roof_stand` drops a player onto two places of its roof, held to 3 cm: the old painting's feet were 4 cm under, within the usual 6.
+
+**Verified.**
+- `fits` on the old painting: GARAGE_FITS: FAIL (12 triangles of the old solid shape are gone; plain 180 solid triangles, painted 168, 12 of the plain not in it) (run bbaff0aaf0, the painted garage as it was before this change).
+- `fits` on the new one: GARAGE_FITS: PASS (fits; plain 180 solid triangles, painted 180, 0 of the plain not in it) (run b40f9fcd10, on main 5f5743e22).
+- Near, triangle for triangle with corners, uvs, material and picture: DRAWN_SAME: PASS (run 519cb5fcd4, on main 5f5743e22).
+- Far, the same way: DRAWN_SAME: PASS (run ada55bc0d7, on main 5f5743e22).
+- `roof_solids` on the old painting: ROOF_SOLIDS: FAIL (1) (57 models, 327 pieces) (run c5c018299f, the painted garage as it was before this change).
+- `roof_solids`: ROOF_SOLIDS: PASS (57 models, 327 pieces) (run 780bc647d5, on main 5f5743e22).
+- `roof_solids_prove`: ROOF_SOLIDS prove: PASS (327 pieces taken out one at a time; without its name the grid would have let 59 pass) (run e6d844e9bd, on main 5f5743e22).
+- A player dropped onto the old painting: ROOF_STAND: FAIL (2 of 2 places) (run 3d5b1e1ebe, the painted garage as it was before this change).
+- A player dropped onto every named roof place: ROOF_STAND: PASS (19 places) (run adfed68e32, on main 5f5743e22).
+- Shells inside out or faces turned, in both paintings: MODEL_HOLES: PASS (2 models, 4 parts: no inside-out shells, flipped or turned-in faces, or backwards normals) (run 9be457f8dc, with police_garage_painted police_garage_painted_far, on main 5f5743e22).
+- A player dropped onto the painted garage, on the main this lands on: ROOF_STAND: PASS (2 places) (run 9e9209ca9a).
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 13aeacb2c4).
+
+**Not verified.** On screen, on Windows, a guest. `check_models_built.py`, from the branch `pc/makers-clean`, was run before this was rebased (on e19f46d07): it built the painted garage and compared it with no fault for it, and FAILED on seven other paintings that lack solid triangles of their plain models (the alley garages, the raised bed, the bowling alley, the grain elevator). Some of those may be excused by name since.
+
+**Backlog.** The remake of `oxgate_county_75_81`. The other paintings above.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

@@ -4,6 +4,7 @@ extends Node
 ## come to rest is held against the height the model draws there. tools/check_roof_solids.py asks the same of the model's file
 ## over the whole roof; this asks the game.
 ##     godot --headless --path . tools/roof_stand.tscn -- --solo --map=base:region      (--model=<part of a name> for some of them)
+## A row with "near" is held closer than NEAR: where a solid missing under paint would be within it.
 ## A row with "look": true is measured and said, and fails nothing: a fault that is known and not mended.
 ## Ends with ROOF_STAND: PASS or FAIL. To see it fail: --break=gone (the first building's solid is taken away).
 
@@ -98,7 +99,7 @@ func run() -> void:
 			if row.get("look", false):
 				print("ROOF_STAND look: %s" % said)
 			else:
-				_say(absf(off) <= NEAR and still >= 20, said)
+				_say(absf(off) <= minf(NEAR, float(row.get("near", NEAR))) and still >= 20, said)
 	if stood == 0:
 		_say(false, "nothing was stood on")
 	print("ROOF_STAND: %s" % ("PASS (%d places)" % stood if failed == 0 else "FAIL (%d of %d places)" % [failed, stood]))
