@@ -515,6 +515,65 @@ func _roll_dump(path: String) -> void:
 	print("OXWATER the land's roll over %d squares written to %s; the most %.2f m" % [out.size(), path, most])
 
 
+# ---- W4m, fine: every 2 m of ground over the whole water band against the painted map (Codex, Iteration 963: the 25 m sampling missed a 4 m tile) ----
+func _map_fine(cs: float, mv, sea: Color, px_m: float) -> void:
+	if mv == null or mv.image == null:
+		return
+	if "--oxwater-badtile" in OS.get_cmdline_user_args():      # a made fault: a dry 4 m tile painted as water, at the place Codex found one
+		var tx := -3578.0
+		var tz := 9776.0
+		for dz in range(0, 5, 1):
+			for dx in range(0, 5, 1):
+				var q: Vector2 = mv.to_picture(tx - 2.0 + dx, tz - 2.0 + dz)
+				mv.image.set_pixel(clampi(int(q.x), 0, mv.image.get_width() - 1), clampi(int(q.y), 0, mv.image.get_height() - 1), sea)
+	var step := 2.0
+	var looked := 0
+	var wet_dry := 0
+	var dry_wet := 0
+	var wet_dry_at := Vector2.ZERO
+	var dry_wet_at := Vector2.ZERO
+	var edge_n := 0
+	var cells := 0
+	for j in range(int(floor(7500.0 / cs)), int(ceil((EDGE_Z + 50.0) / cs)) + 1):
+		for i in range(int(floor(EDGE_X / cs)), int(ceil(-1400.0 / cs)) + 1):
+			var k := Vector2i(i, j)
+			if city.cells.has(k) or not city.in_map(k):
+				continue
+			if _depth(Vector2((i - 0.5 + 0.5) * cs, (j - 0.5 + 0.5) * cs)) < -250.0:
+				continue
+			cells += 1
+			var water: float = city.water_of(k)
+			var x0 := (i - 0.5) * cs
+			var z0 := (j - 0.5) * cs
+			for v in int(cs / step):
+				for u in int(cs / step):
+					var x := x0 + u * step
+					var z := z0 + v * step
+					var true_wet := _h(x, z) < water
+					var col: Color = mv.colour_at(x, z)
+					var map_wet := absf(col.r - sea.r) + absf(col.g - sea.g) + absf(col.b - sea.b) < 0.03
+					looked += 1
+					if true_wet == map_wet:
+						continue
+					var edge := false
+					for q in 16:
+						var dir := Vector2.from_angle(q * TAU / 16.0) * px_m
+						for part in [0.25, 0.5, 0.75, 1.0]:
+							if (_h(x + dir.x * part, z + dir.y * part) < water) != true_wet:
+								edge = true
+					if edge:
+						edge_n += 1
+					elif true_wet:
+						wet_dry += 1
+						wet_dry_at = Vector2(x, z)
+					else:
+						dry_wet += 1
+						dry_wet_at = Vector2(x, z)
+	_say(wet_dry == 0 and dry_wet == 0 and looked > 0,
+		"W4m fine: the corner map against the ground at every %.0f m over %d cells of the water band (%d places; %d left out as the painting's own edge): %d wet places painted as land%s, %d dry places painted as water%s" % [
+			step, cells, looked, edge_n, wet_dry, "" if wet_dry == 0 else " (the last at (%.0f, %.0f))" % [wet_dry_at.x, wet_dry_at.y], dry_wet, "" if dry_wet == 0 else " (the last at (%.0f, %.0f))" % [dry_wet_at.x, dry_wet_at.y]])
+
+
 # ---- W4: the far view and the corner map --------------------------------------------------------------------------------
 func _far_and_map() -> void:
 	var cs: float = city.cell_size
@@ -595,6 +654,7 @@ func _far_and_map() -> void:
 			"painted" if mv != null and mv.image != null else "NOT PAINTED", px_m, edge_n, wet_n, wet_map_dry, map_inside, map_wet_dry, "" if map_wet_dry == 0 else " (the last at (%.0f, %.0f))" % [map_wet_dry_at.x, map_wet_dry_at.y]])
 	if wet_map_dry > 0 or map_wet_dry > 0:
 		print("OXWATER W4m the places beyond the pixel: wet painted as land, the farthest %.1f m from the line (the last at (%.0f, %.0f)); dry painted as water, the farthest %.1f m inside it" % [map_far_off, map_dry_land_at.x, map_dry_land_at.y, map_wet_dry_most])
+	_map_fine(cs, mv, sea, px_m)
 	if wet_far_dry > 0 or wet_map_dry > 0:
 		print("OXWATER (not judged) %.0f%% of the wet places are land on the corner map and %.0f%% in the far view's corners" % [100.0 * wet_map_dry / maxf(wet_n, 1), 100.0 * wet_far_dry / maxf(wet_n, 1)])
 
