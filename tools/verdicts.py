@@ -32,18 +32,25 @@ What is held to it:
   - the files that land are the bytes that ran. Main may move underneath; the entry then says on which main the run was.
     Left out: DEVLOG.md, NOW.md, docs/, staging/, tools/sweep.json, .import, .uid and .log files, and the version in project.godot.
 
-A run made on an older main is owed again when
+What a landing needs (Emmett, 2026-12-24: a piece lands when it loads and its own checks pass):
+  - the load check, passed on the main it lands on, when the change has a file in core/ or mods/;
+  - its own check, passed and still standing there. A part of a larger check counts when it is the part that covers the piece
+    (`--oxwater-only=ground`, one square's walk); that it does cover it is the writer's word, this script cannot know. It is asked for when a run
+    is kept from an older main; for the game or a piece of the map (MAP_PIECE) it must be a check of the game, not a maker or a self-test.
+Any other run from an older main may be cited all the same: a long whole one is history, and the entry says so, on which main it was and what
+moved since. Long whole runs are made on main after the landing, and a red there is a job at once.
+
+A run on an older main still stands unless
   - it ended more than KEPT_HOURS ago (so far a warning, WHOLE);
   - the script or the scene it ran changed underneath (a game's switch counts as the script core/main.gd starts for it, and the tools that one names), or a model or a block that this change's own scenes use;
   - this change is a piece of the map (MAP_PIECE), and something that shapes the ground, the water or a cut moved underneath: a file in
     SHAPERS or one of SHAPING_KEYS in region.json, wherever it is; or a square, a street, a home, a cut, a way or a water (PLACED_KEYS)
     within NEAR squares of its own, or one whose place cannot be read. (Until 2026-12-24 a cut counted wherever it was; one kilometres away sent six yards back.)
-And where such a run is of the game or the change is a piece of the map, at least one check of the game must have passed and still stand by
-these rules: not the load check, not a self-test. The makers (tools/make_*.py) are not among the shapers: what they make is region.json and
-the block scenes, which are compared themselves.
+The makers (tools/make_*.py) are not among the shapers: what they make is region.json and the block scenes, which are compared themselves.
 
-At the push (`hook`, called by tools/hooks/pre-push) two things are refused: a verdict that is not the run's own words, and a run in which a
-group says FAIL. Which files it ran on and how old it is are printed as a warning there until WHOLE is True (Emmett, 2026-12-24).
+At the push (`hook`, called by tools/hooks/pre-push) these are refused: a verdict that is not the run's own words, a run in which a group says
+FAIL, and a run named by its number in the writer's own words whose record says FAIL ({{FAIL}} or {{RED}} is how such a run is cited).
+The rest, on which files and which main it ran and how old it is, is printed as a warning there until WHOLE is True (Emmett, 2026-12-24).
 
 A piece of the map writes the files in SHARED again, as every other one does, so they are not compared whole: what counts is what the
 piece changes in them, its difference from the main it sits on (Emmett, 2026-12-23 night). region.json must be, byte for byte, what
@@ -52,7 +59,7 @@ tools/make_region.py writes in the tree that lands (20 s; at `entry`, not at the
 What it cannot do:
   - whoever can write files on their own machine can write a false log and cite it. Nobody elsewhere sees the log, only its number;
   - it knows the common words for a verdict, not every way to say one;
-  - it asks for one check of the game that still stands, not for the whole short set, nor for one on the very main it lands on;
+  - it asks for one check of the piece that still stands, and takes the writer's word that it covers the piece;
   - on an older main it sees the files named above and no others: a change to another part of core/ underneath is not seen;
   - painted.json's maker cannot write elsewhere, so a hand's edit there is not seen here; its own check is `tools/make_painted_json.py`.
 
@@ -73,6 +80,7 @@ LOADS = ('load', 'load_solo')        # they look whether the city stands, and ar
 HOOK_SECONDS = 120                  # a push that takes longer to look at is refused, never passed
 MAP_PIECE = re.compile(r'^(mods/base/(maps|blocks|models|ways)/|mods/base/painted\.json$|tools/make_)')
 REGION = 'mods/base/maps/region.json'
+GAME_FILE = re.compile(r'^(core|mods)/')
 SHARED = {REGION: 'json', 'mods/base/painted.json': 'json', 'tools/make_region.py': 'lines'}      # every map piece writes its own part of these
 SHAPERS = re.compile(r'^(core/(city|city_shape|square'      # the ground's height, a square's shape, the water over a place
                      r'|earthworks|ways'                    # pits, banks and cuts; a road's cuts, banks and decks
@@ -89,6 +97,7 @@ VERSION = re.compile(rb'^config/version=.*$', re.M)
 KNOWN_BY = re.compile(r'^(Read|Counted|Looked at)\b[^:\n]{0,80}:')
 VER = re.compile(r'^([A-Z][A-Za-z0-9_\- ]*?): (PASS|FAIL)\b(.*)$', re.M)
 TAG = re.compile(r'\(run ([0-9a-f]{10})[^()]*\)')
+BARE = re.compile(r'\brun `?([0-9a-f]{10})\b')     # a run's number in the writer's own words
 MARK = re.compile(r'\{\{(PASS|RED|FAIL|RAN) ([^|{}]+?)(?:\|([^{}]*))?\}\}')
 RED = '. Red, and landed all the same: '
 
@@ -485,6 +494,12 @@ def judged(w, r, d):
     return True, said
 
 
+def hidden(r, d, ok):
+    """True when a run may not be cited as if it had only measured: a verdict in its log says FAIL, it was cut off, or it ended with an error."""
+    logs = [(kept_log(d, f) or b'').decode('utf-8', 'replace') for f, _ in r['logs']]
+    return not ok and bool(r['cut'] or any(r['exits']) or any(x[1] == 'FAIL' for g in logs for x in VER.findall(g)))
+
+
 def asked(w, r):
     """The switches a run had beyond the sweep's check, as the entry says them; '' for the check itself."""
     c, _, extra = which_check(w, r['command'])
@@ -605,6 +620,7 @@ class Landing:
         self.whole = change(w, rev)
         self.onto = onto or self.whole['base']          # the main it lands on
         self.bad, self.warned, self.here, self.kept, self.game, self.owes = [], [], [], [], [], False
+        self.stands, self.past, self.loaded = [], [], False         # what still counts on the main it lands on; what is history (and why); the load check
 
     def late(self, say):
         """What `entry` refuses, and the push only from the day WHOLE is True."""
@@ -644,29 +660,43 @@ class Landing:
         d = sorted(k for k in set(a['files']) | set(here['files']) if not SKIP.search(k) and not alike(k))
         if d:
             self.late(f"{n}: it did not run on what lands; these differ: {', '.join(d[:6])}{' ...' if len(d) > 6 else ''}")
-        c = which_check(self.w, r['command'])[0]
-        game = is_game(r['command']) and not (c and c['name'] in LOADS) and '--selftest' not in r['command'] and judged(self.w, r, self.d)[0]
+        c, ok = which_check(self.w, r['command'])[0], judged(self.w, r, self.d)[0]
+        load = bool(c and c['name'] in LOADS)
+        own_check = ok and not load
+        game = own_check and is_game(r['command']) and '--selftest' not in r['command']
         if was == self.onto:
             self.here.append(n)
+            self.loaded = self.loaded or (ok and load)
+            self.stands += [n] if own_check else []
             self.game += [n] if game else []
             return ''
         self.kept.append(n)
         self.owes = self.owes or is_game(r['command']) or any(MAP_PIECE.search(f) for f in here['files'])
+        under = set(git(self.w, 'diff', '--name-only', '--no-renames', was, self.onto).splitlines())
+        if load:                                            # (a minute's run: it stands as long as nothing of the game has moved)
+            self.loaded = self.loaded or (ok and not any(GAME_FILE.search(f) for f in under))
+            return f', on main {was[:9]}'
+        own = scripts(r['command']) | (switched(self.w, r['command']) if is_game(r['command']) else set())
+        m = sorted(own & under) + moved(self.w, self.rev, self.onto, was, here['files'])
         old = (time.time() - r.get('clock', 0)) / 3600
         if old > KEPT_HOURS:
-            say = f'{n}: owed again: it ran {old:.1f} hours ago; {KEPT_HOURS} are the most'
-            (self.bad if WHOLE else self.warned).append(say)
-        own = scripts(r['command']) | (switched(self.w, r['command']) if is_game(r['command']) else set())
-        under = set(git(self.w, 'diff', '--name-only', '--no-renames', was, self.onto).splitlines())
-        m = sorted(own & under) + moved(self.w, self.rev, self.onto, was, here['files'])
-        if m:
-            self.late(f"{n}: owed again: what it rests on moved underneath since {was[:9]}: {', '.join(m[:6])}")
-        self.game += [n] if game else []            # (one that no longer stands is refused above)
+            if WHOLE:
+                m.append(f'it ran {old:.1f} hours ago, {KEPT_HOURS} are the most')
+            else:
+                self.warned.append(f'{n}: it ran {old:.1f} hours ago; {KEPT_HOURS} are the most')
+        if m:                                               # history: it may be cited, and says so, but does not carry the landing
+            self.past.append(f"{n}, on {was[:9]}: {', '.join(m[:6])}")
+            return f", history: on main {was[:9]}, and since then: {m[0].replace('(', '').replace(')', '')}"
+        self.stands += [n] if own_check else []
+        self.game += [n] if game else []
         return f', on main {was[:9]}'
 
     def on_this_main(self):
-        if self.owes and not self.game:
-            self.late('runs are kept from an older main, and none of them is a check of the game that passed and still stands (the load check and a self-test do not count)')
+        if (self.owes or self.past) and not (self.game if self.owes else self.stands):
+            self.late("no check of this piece that passed still stands on the main it lands on" + (' (the load check, a self-test and a maker do not count)' if self.owes else '')
+                      + '. Run its own check again, or the part of a larger one that covers it' + (f". History only: {'; '.join(self.past[:6])}" if self.past else ''))
+        if (self.here or self.kept) and any(GAME_FILE.search(f) for f in self.whole['files']) and not self.loaded:
+            self.late('the load check has to have passed on the main it lands on (or on one since which nothing in core/ or mods/ has moved): cite it')
 
     def said(self, kind, n, why):
         """What goes into the entry for a run."""
@@ -678,6 +708,8 @@ class Landing:
         if kind == 'RAN':
             if r['cut'] or any(r['exits']):
                 self.bad.append(f'{n}: it did not run to its end: {said}')
+            elif hidden(r, self.d, ok):
+                self.bad.append(f'{n}: cited as a run that measures, and its record says: {said}')
             return f"(run {r['id']}{asked(self.w, r)}{self.same(n, r)})"
         if kind == 'PASS':
             if not ok:
@@ -847,6 +879,15 @@ def pushed(w, c, onto, tip):
                 land.bad.append(f'{m[1]}: the entry does not say what the run said: {said}')
             else:
                 land.same(m[1], r)                      # (a run that only measures)
+                if hidden(r, land.d, ok):
+                    land.bad.append(f'{m[1]}: cited in the writer\'s own words, and its record says: {said}. Cite it as {{{{FAIL <run> | what was broken}}}}')
+        for m in BARE.finditer(TAG.sub(lambda q: ' ' * len(q[0]), ELSEWHERE.sub(lambda q: ' ' * len(q[0]), body))):      # (a number without its brackets)
+            f = os.path.join(land.d, m[1] + '.json')
+            r = json.load(open(f, encoding='utf-8')) if os.path.isfile(f) else None
+            if r is None or 'logs' not in r:
+                land.warned.append(f'{m[1]}: a run named by its number, and this clone has no record of it')
+            elif hidden(r, land.d, judged(w, r, land.d)[0]):
+                land.bad.append(f'{m[1]}: named by its number, and its record says: {judged(w, r, land.d)[1]}. Cite it as {{{{FAIL <run> | what was broken}}}}')
         text_rules(land, body, runs_of)
         more = [l for l in more if l not in set(e.split('\n'))]
     land.on_this_main()
@@ -901,6 +942,9 @@ BREAKS = {
     'elsewhere': ('            if gone:\n', '            if False:\n'),
     'elsehere': ("if run and os.path.isfile(", "if False and os.path.isfile("),
     'elsepass': ("if re.search(r'\\bPASS(ES|ED)?\\b', ' '.join(ELSEWHERE", "if False and re.search(r'', ' '.join(ELSEWHERE"),
+    'hidden': ("                if hidden(r, land.d, ok):\n", "                if False:\n"),
+    'barefail': ("            elif hidden(r, land.d, judged(w, r, land.d)[0]):\n", "            elif False:\n"),
+    'ranfail': ("            elif hidden(r, self.d, ok):\n", "            elif False:\n"),
     'says': ('    if read[0]:\n', '    if False:\n'),
     'failextra': ("{r['id']}{asked(self.w, r)}, {what", "{r['id']}, {what"),
     'logs': ('|uid|log)', '|uid)'),
@@ -948,8 +992,11 @@ BREAKS = {
     'shapers': ('if SHAPERS.search(f) and not (f == LOOKS', 'if False and not (f == LOOKS'),
     'keys': ('for k in SHAPING_KEYS if x.get(k)', 'for k in () if x.get(k)'),
     'near': ("                out.append(f'region.json \"{k}\" near", "                (f'region.json \"{k}\" near"),
-    'thismain': ('if self.owes and not self.game:', 'if False:'),
-    'selftest': ("and '--selftest' not in r['command'] and", 'and'),
+    'thismain': ('        if (self.owes or self.past) and not (self.game if self.owes else self.stands):', '        if False:'),
+    'needload': ("for f in self.whole['files']) and not self.loaded:", "for f in self.whole['files']) and False:"),
+    'loadown': ('own_check = ok and not load', 'own_check = ok'),
+    'history': ('        if m:                                               #', '        if False:   #'),
+    'selftest': ("game = own_check and is_game(r['command']) and '--selftest' not in r['command']", "game = own_check and is_game(r['command'])"),
     'byhand': ('if not remade(land.w):', 'if False:'),
     'hookhand': ("elif self.rev and r['how'] != 'run':", 'elif False:'),
     'hooksaid': ("""                land.bad.append(f'{m[1]}: the entry does not say""", """                (f'{m[1]}: the entry does not say"""),
@@ -1121,6 +1168,7 @@ def selftest(brk=None):
                 ('a red named as red', V + '{{RED bad | the furnaces do not glow yet}}', 1, ''),
                 ('a made fault', V + 'With the wing off: {{FAIL off}}', 1, ''),
                 ('a run that only measures', V + '12 ms a step {{RAN num}}', 1, ''),
+                ('a failed run cited as one that measures', V + '`flight`: {{PASS good}}\n- 12 ms a step {{RAN bad}}', 0, 'its record says'),
                 ('a point that was read', V + 'Read: the two lists hold the same names.', 1, ''),
                 ('Verified with a note behind it', '**Verified** (Mark, one game at a time).\n- {{PASS good}}', 1, ''),
                 ('a FAIL written as a PASS (Iteration 1099)', V + '{{PASS bad}}', 0, 'not a PASS'),
@@ -1193,22 +1241,25 @@ def selftest(brk=None):
         want('an early group that fails, of a run that is not', m.entry(V + '{{PASS groupsown}}'), 0, 'FIRST: FAIL')
         want('and named as red', m.entry(V + '{{RED groups | the first group is not built yet}}'), 1)
 
-        def later(name, go, why='', do=lambda x: None, times=1, mine=lambda x: x.put('a.gd', 'two\n'), short='good', age=0, again=lambda x: None, fix=lambda x: None):
+        def later(name, go, why='', do=lambda x: None, times=1, mine=lambda x: x.put('a.gd', 'two\n'), short='load', part=False, age=0, again=lambda x: None, fix=lambda x: None):
+            """`long` ran on an older main; `short` is what ran on this one: the load check, unless said; `part`: and a part of the piece's own check."""
             x = Made(t, me)
             mine(x)
             x.run('long', 'good')
             if age:
-                for f in ('long',):
-                    p = os.path.join(x.env['OC_VERDICTS'], f + '.json')
-                    r = json.load(open(p)); r['clock'] -= age * 3600; json.dump(r, open(p, 'w'))
+                p = os.path.join(x.env['OC_VERDICTS'], 'long.json')
+                r = json.load(open(p)); r['clock'] -= age * 3600; json.dump(r, open(p, 'w'))
             x.under(lambda: do(x), times)
             again(x)
             fix(x)
             b = V + '{{PASS long}}'
-            if short:
-                x.run('short', 'load' if short == 'load_solo' else short, **({'check': ('--host', '--dump=8', '--solo')[:3 if short == 'load_solo' else 2]} if short in ('load', 'load_solo') else {'game': False} if short == 'self' else {})) if short not in ('self', 'gameself') else x.run('short', 'good', *(['--selftest'] if short == 'gameself' else []), game=short == 'gameself')
-                b += ', {{PASS short}}'
-            want('older main: ' + name, x.entry(b), go, why)
+            for n in filter(None, (short, 'part' if part else None)):
+                a = {'load': ('load', (), dict(check=('--host', '--dump=8'))), 'load_solo': ('load', (), dict(check=('--host', '--dump=8', '--solo'))), 'self': ('good', (), dict(game=False)),
+                     'gameself': ('good', ('--selftest',), {}), 'part': ('good', ('--of=two',), {})}[n]
+                x.run(n, a[0], *a[1], **a[2])
+                b += ', {{PASS %s}}' % n
+            code, out = x.entry(b)
+            want('older main: ' + name, (code, out + (open(os.path.join(x.t, 'out.md'), encoding='utf-8').read() if code == 0 else '')), go, why)
 
         def square(x):
             x.cells = [[1, 1], [60, 60], [2, 1]]; x.row[10] = 'N'; x.map()
@@ -1219,17 +1270,22 @@ def selftest(brk=None):
         far = lambda x: (setattr(x, 'cells', [[1, 1], [60, 60], [2, 1]]), x.map())
         later('nothing near it changed', 1, do=elsewhere)
         later('many commits that touch none of its files', 1, do=elsewhere, times=25)
-        later('too many hours ago', 0, 'owed again: it ran', do=elsewhere, age=KEPT_HOURS + 1)
-        later("the check's own script changed", 0, 'tools/x.py', do=lambda x: x.put('tools/x.py', SAY + '# more\n'), mine=lambda x: (x.put('a.gd', 'two\n'), x.run('own', 'good', game=False)), short='good',
+        later('too many hours ago', 0, 'hours ago', do=elsewhere, age=KEPT_HOURS + 1)
+        later("the check's own script changed", 0, 'tools/x.py', do=lambda x: x.put('tools/x.py', SAY + '# more\n'), mine=lambda x: (x.put('a.gd', 'two\n'), x.run('own', 'good', game=False)),
               fix=lambda x: os.replace(os.path.join(x.env['OC_VERDICTS'], 'own.json'), os.path.join(x.env['OC_VERDICTS'], 'long.json')))
         later("the script behind the game's switch changed", 0, 'tools/zed.gd', do=lambda x: x.put('tools/zed.gd', 'two\n'))
         later('a script that one names changed', 0, 'tools/zed_more.gd', do=lambda x: x.put('tools/zed_more.gd', 'two\n'))
         later("another switch's script changed", 1, do=lambda x: x.put('tools/other.gd', 'two\n'))
         later('nothing ran on this main, and the older run stands', 1, do=elsewhere, short=None)
+        city = lambda x: x.put('core/city.gd', 'two\n')
+        block = lambda x: x.put('mods/base/blocks/b.tscn', 'two\n')
+        later('a whole run that no longer stands is history beside a part on this main', 1, 'history: on main', do=lambda x: x.put('tools/zed.gd', 'two\n'), part=True)
+        later('map: the same, a ground script moved', 1, 'and since then: core/city.gd', do=city, mine=block, part=True)
+        later('map: the part, and no load check on this main', 0, 'the load check has to have passed', do=city, mine=block, short=None, part=True)
         own = dict(mine=lambda x: (mine(x), x.run('own', 'good', game=False)), again=mine, fix=lambda x: os.replace(os.path.join(x.env['OC_VERDICTS'], 'own.json'), os.path.join(x.env['OC_VERDICTS'], 'long.json')), do=elsewhere)
         for name, short in (('only the quick load check is of the game', 'load_solo'), ('only the load check is of the game', 'load'), ('only a self-test', 'self'), ("only the game's own self-test", 'gameself'), ('no run of the game at all', None)):
-            later('map: ' + name, 0, 'none of them is a check of the game', short=short, **own)
-        later('map: with a check of the game beside it', 1, short='good', **own)
+            later('map: ' + name, 0, 'no check of this piece', short=short, **own)
+        later('map: with a part of its own check beside it', 1, part=True, **own)
         later('map: another square in, far away, the same difference', 1, do=far, mine=mine, again=mine)
         later('map: another square in, near', 0, 'near its own squares', do=lambda x: (setattr(x, 'cells', [[1, 1], [31, 2], [2, 1]]), x.map()), mine=mine, again=mine)
         later('map: a district painted near', 0, 'near its own squares', do=lambda x: (x.row.update({10: 'N'}), x.map()), mine=lambda x: mine(x, [9, 1]), again=lambda x: mine(x, [9, 1]))
@@ -1271,6 +1327,11 @@ def selftest(brk=None):
         pushing('a true entry', 1, '1 entry and 3 runs read, nothing to refuse')
         pushing('a red named as red', 1, body=V + '{{RED bad | the furnaces do not glow yet}}')
         pushing('a part of a check', 1, body=V + 'Two of them: {{PASS part}}')
+        idof = lambda x, n: json.load(open(os.path.join(x.env['OC_VERDICTS'], n + '.json'), encoding='utf-8'))['id']
+        for name, words, go in (('a FAIL behind the writer\'s own words', 'the wing holds now, on the guest too (run %s)', 0), ('a FAIL by its bare number', 'the wing holds now, see run %s', 0)):
+            for n in ('bad', 'groups', 'good'):
+                x = Made(t, me); x.put('a.gd', 'two\n'); x.run('good', 'good'); x.run('bad', 'bad'); x.run('groups', 'groups'); x.run('num', 'num', '--time')
+                want(f'push: {name}, {n}', x.push(V + '`flight`: {{PASS good}}\n\n**What a player sees.** The plane: WORDS.\n', lambda s: s.replace('WORDS', words % idof(x, n))), n == 'good', '' if n == 'good' else 'its record says')
         extra = lambda x: (x.run('badmore', 'bad', '--of=two'), x.run('groups', 'groups'))
         pushing('a FAIL with a switch the check has not', 1, body=V + 'Shown failing first: {{FAIL badmore | the lamp taken out}}', late=extra)
         pushing('a FAIL of an early group, exit 0', 1, body=V + 'Shown failing first: {{FAIL groups | the left hand taken off}}', late=extra)

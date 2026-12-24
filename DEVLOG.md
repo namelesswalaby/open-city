@@ -90765,6 +90765,33 @@ Read: on Mark, on the two commits rebased onto Iteration 1186, with the map made
 **Run on another machine.** The Windows PC, commit b8112c437, run 13c9c066fa, on the new ground: it ended with its three verdicts met. The sedan stopped with its front wheels 0.8 m past the foot and the pickup 0.9 m, and both backed out, in 3.3 and 3.4 s. Ordered 2 m past the foot, the cars stopped 2.0 and 1.9 m past it and came out in 3.8 and 3.7 s; ordered 4 m past, they drowned 3.0 and 3.6 m past it. The Windows PC, commit b8112c437, run fc34495b22, with `--gorge-short-foot` (the old ground, as a made fault): it ended with G25 failed, both cars 1.5 m past the foot, drowned, not backed out after 25 s. The Windows PC, commit 98c92488e, run 1bd65cc0d6, on the real old ground: it ended with its two verdicts met, which says nothing about the foot, for G25 only printed notes there; the sedan and the pickup stopped 1.5 m past the foot, drowned, and were not backed out after 25 s. "1 m" is where the driver is told to stop: on the new ground the front wheels stopped 0.8 and 0.9 m past the foot, and on the old ground the same order slid them to 1.5 m. From 2 m the new ground's cars came out too, so the comparison holds.
 **Backlog.** Main Street's bridge walked by the town's people, and the field wall across its west footway, follow.
 
+## Iteration 1193 (2026-12-24 07:41): A piece lands on the load check and its own check, and a failed run can no longer be cited as if it were a good one
+
+*Written by Claudia, on the Mac.*
+
+**What was wrong.** Two things in the push guard's look at a DEVLOG entry's verdicts.
+- It asked for more than the project's rule does. The rule is that a piece lands on the load check and its own checks, and on no others. The tool wanted a whole check of the game that still stood on the newest main, so every landing that moved a ground script underneath sent the next one back: on this night water piece 3 was sent to a run of 34 minutes twice, and Main Street's yards were sent back at 06:06.
+- It let a failed run be cited as if nothing were wrong. A run named by its number behind the writer's own words was looked up, and its verdict was never read (found by the reader on the PC).
+
+**What changed.** `tools/verdicts.py`:
+- An entry with a run kept from an older main needs a check of the piece's own that still stands on the main it lands on. A part of a larger check will do, `--oxwater-only=ground` or one square's walk. A change in `core/` or `mods/` needs the load check there as well.
+- Any other run from an older main may stand in the entry as history. The entry then says on which main it was made and what has moved since. Long whole runs are made on main after the landing, and a red there is a job at once.
+- A run whose record says FAIL, was cut off or ended with an error is refused when it is cited in the writer's own words, by its bare number, or as a run that only measures. It is cited as a failing run with what was broken, or as a red with its reason.
+
+**Checks changed.** Looser: an older run on ground that has moved no longer sends a landing back when the piece's own check stands beside it. Stricter: the load check has to be cited for a change to the game, and the hole for failed runs is closed. At the push itself the rules about which main a run was made on still only warn, as before; they refuse when the entry is made. Six more guards.
+
+**Verified.**
+- The self-test: VERDICTS: PASS (run 8101632f50, on main 00d5e5a1a)
+- The look at a failed run in the writer's own words taken out: VERDICTS: FAIL (2) (run 424d5c1bb0, made fault --break=hidden)
+- The load check not asked for: VERDICTS: FAIL (1) (run 8867dcc2a8, made fault --break=needload)
+- An older run counted as standing though its ground has moved: VERDICTS: FAIL (20) (run 68efed5c02, made fault --break=history)
+- The load check counted as the piece's own: VERDICTS: FAIL (20) (run 06ea24b169, made fault --break=loadown)
+- No check asked for on this main: VERDICTS: FAIL (23) (run 4609a99c42, made fault --break=thismain)
+
+**Not verified.** All the guards, each taken out alone, on this very script: that takes about 45 minutes and is run on main after this landing. That a part of a check covers the piece it is cited for: the tool takes the writer's word for it, and says so in its text. A push from Windows with this version.
+
+**Backlog.** Five smaller holes the reader found in the same tool, after Oxgate's town core: a failing run is not tied to the switch that was said to be broken; a game started through `env` or a time limit is not seen as a run of the game; lines added to older entries are only looked at for one word; some words for a verdict are not known; and a push to another branch is not read.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
