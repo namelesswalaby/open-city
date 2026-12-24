@@ -86695,6 +86695,20 @@ The verdict "the mall's night lights" also fails when a sign light's peak is ove
 
 **Backlog.** The gold ring of light round the roof's edge has no solid, 24 cm high. Not a fault, and not to be chased again: `helland` finds every bridge's and pier's deck drawn 8 cm over its solid. That is on purpose (item 28, `core/ways.gd` LIFT): a deck is drawn as high over its road as a road is over the land, so the two meet with no step.
 
+## Windows 769 (2026-12-23 21:07): the 36 impact and ricochet takes of Windows 766 are credited to their maker (mends SOUND_FILES on main)
+
+*Written by Claude, on the PC.*
+
+**What changed.** Windows 766 (card S01, group 1) added 36 stand-in sounds in `mods/base/sounds/impacts/` (`impact_<surface>_1..3.wav` and `ricochet_1..3.wav`), made by `tools/make_foley_sounds.py`, without telling `tools/sound_files.py` who made them, so SOUND_FILES went red on main with 39 faults (F3 "no maker" for the 36, and no credit lines). One line in its MAKERS names `tools/make_foley_sounds.py` for them, and `python tools/sound_files.py --write` wrote their 36 lines into `docs/credits.md`'s table. Found by Mark's runner while landing the recorded sounds.
+
+**Verified.** On main before: SOUND_FILES: FAIL, 39 faults, all F3. After: SOUND_FILES: PASS, files 277, credited 277, faults 0. Its made faults `--break=maker` and `--break=credit` still FAIL. CONTRIBUTING: PASS.
+
+**Not verified.** Nothing else touched; no game run (none needed).
+
+**Version.** 0.1.950 (tools and credits only, not advanced).
+
+**Backlog.** S01 groups 2 to 5 (pc/s01-sound) add more takes (car doors, building doors, weapon handling, body falls): their MAKERS lines go in with them.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
