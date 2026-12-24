@@ -85736,6 +85736,22 @@ is built and waits for its last check.
 
 **Backlog.** Helping up binds open wounds, then the fire hose's walls and height.
 
+## Iteration 1031 (2026-12-23 19:09): Q63: a field gate's open leaf no longer stands in a lane (place 1 of 7 street places)
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.930
+
+**What changed.** Card Q63, the first of the 7 Street places: (9649.5, -367.4), way `east_west`, square (97, -4). What stands there is a **field gate**: in `core/square.gd` a hedge line's one gate piece (`base:field_gate`, `mods/base/street/field_gate.json`) is the open gate, whose swung-open leaf is a solid 3.7 m long, 0.08 m thick and 1.2 m tall standing 2.0 to 5.7 m to the side of the gate's middle. The scatter keeps the gate's middle 2 m clear of ways ("where": ways), but not its leaf, so on a hedge line that runs towards a way the leaf stood in the lane. Now a gate whose leaf would stand over a place the scatter keeps clear of ways is a plain hedge piece instead (`_gate_leaf_in_way`). Nothing else about the hedges moves; no map file changed (the squares are built from the rule at run time).
+
+**It is one cause, not seven.** All 7 "Street of open country" places on the list are this leaf: each is a 3.7 by 0.08 box, 1.2 m tall, 1.5 to 2.2 m into the lane. They were taken one at a time as asked: each is shown failing before and passing after below, and each leaves the list in its own commit. The first carries the mend.
+
+**Verified.** `--lanes --lanes-at=9649.5,-367.4 --lanes-shapes` before: `LANES: FAIL (1 things in lanes ...; biggest: Street of open country at square (97, -4) at (9649, -367)`, the shape `Street BoxShape3D, its box (9649.7, 10.87, -368.2) to (9649.78, 12.07, -364.5)`; after: `LANES: PASS (1 squares, 1706 lane points, nothing in a lane`. The other six places, before: all `LANES: FAIL (1 things`, each a box of the same size; after this mend all six `LANES: PASS`. Load check: `LOAD fixed=311 roaming=77`, no errors, exit 0. `check_section.py country_north_east`: PASS (4 owed, none this change's).
+
+**Not verified.** The whole-region `lanes` (415 s; the sweep runs it): the other 21 places (20 of the ground, one bridge deck) are not this. A picture of a gate before and after (the leaf is a model's own 3.7 m, and no picture was taken). Whether a gate's leaf now missing from a way's side hurts a farmer's look: it is a hedge piece there, as the rest of the line. The guest builds the same square (same rule on every machine); not walked. `check_section.py` for the north-west and south-west sections not seen to finish.
+
+**Backlog.** The six other Street places leave the list, a commit each; then the field-ground rule (20 places, `core/ways.gd`) and the bridge deck (1), held for Oxgate.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
