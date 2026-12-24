@@ -9,7 +9,8 @@ place where it splits (W2), and the river before the split, out past the map's w
         reef (a bar of ground 0.5 m over the water across the channel at the join with the gorge, z 7550), seamreef (the same
         across the river at the end of the last piece but one, where the next piece opens it), wet (a corner of an Oxgate square
         lowered to the bed), nocut (the earthwork gone), noroll (the roll's earthwork gone), ridge (the land beside the river
-        stands 25 m higher: a bank too steep to walk)
+        stands 25 m higher: a bank too steep to walk), parklow (one place of the park 0.3 m lower), westwet (a pool
+        in the bank west of the river's line)
       made in the tool (the map is built from it, not read):
         dry (the bed raised over the water), steep (a 30 m face: a bank nobody walks out over), ruled (the banks straight lines
         between the plan's places), mirror (one bank the other's twin), noedge (no wander at all)
@@ -51,7 +52,7 @@ import check_earth as E  # noqa: E402  (the land between corners, as the game ma
 IN_THE_MAP = True       # Oxgate's big river, put in the map by tools/make_region.py.
 BREAK = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--break=")), "") if __name__ == "__main__" else ""
 TOOL_FAULTS = ("dry", "steep", "ruled", "mirror", "noedge")
-MAP_FAULTS = ("reef", "seamreef", "wet", "nocut", "noroll", "ridge")
+MAP_FAULTS = ("reef", "seamreef", "wet", "nocut", "noroll", "ridge", "parklow", "westwet")
 
 NAME = "oxgate_bigriver"
 CELL = 100.0
@@ -406,6 +407,10 @@ def check():
             bar = [[c[0] - nx * hw - tx * 20, c[1] - nz * hw - tz * 20], [c[0] + nx * hw - tx * 20, c[1] + nz * hw - tz * 20],
                    [c[0] + nx * hw + tx * 20, c[1] + nz * hw + tz * 20], [c[0] - nx * hw + tx * 20, c[1] - nz * hw + tz * 20]]
         extra.append({"name": "bigriver_break", "face": 4.0, "levels": [{"how": "fill", "y": 0.5, "line": bar}]})
+    if BREAK == "parklow":             # one place of the park, 0.3 m lower than it was laid
+        extra.append({"name": "bigriver_break", "face": 0.5, "levels": [{"how": "cut", "y": 0.7, "line": [[-8181.0, 7649.0], [-8179.0, 7649.0], [-8179.0, 7651.0], [-8181.0, 7651.0]]}]})
+    if BREAK == "westwet":             # a pool dug in the bank over the water, west of the river's line
+        extra.append({"name": "bigriver_break", "face": 1.0, "levels": [{"how": "cut", "y": -1.0, "line": [[-8480.0, 7640.0], [-8460.0, 7640.0], [-8460.0, 7660.0], [-8480.0, 7660.0]]}]})
     if BREAK == "wet":
         got_h[max(town)] = BED
     if BREAK == "ridge":
@@ -490,7 +495,7 @@ def check():
     #     2 cm and none goes under the water; on a 10 m lattice over the box 300 m round the line, no place outside the line is changed at all
     lowered, wetted, n_park = [], [], 0
     for iz in range(7560, 7752, 2):
-        for ix in range(-8460, -8118, 2):
+        for ix in range(-8300, -8118, 2):        # (the park alone: the bank over the water is this river's own, and its cut eases it by up to a metre)
             q = (float(ix), float(iz))
             n_park += 1
             b0, m0 = bank(q), made(q)
@@ -508,11 +513,27 @@ def check():
             n_out += 1
             if abs(cut_only(q) - bank(q)) > 0.02:
                 moved.append((q, bank(q), cut_only(q)))
-    ok("the ground outside the river's cut stands, the park's shore too", not lowered and not wetted and not moved and n_park > 10000,
+    ok("the ground outside the river's cut stands, the park's shore too", not lowered and not wetted and not moved and n_park > 8000,
        "%d places of the park's north end (z 7560 to 7750) every 2 m: none lowered, none under the water; %d places outside the line every 10 m: none moved" % (n_park, n_out) if not lowered and not wetted and not moved
        else "%d places of the park lowered, %d of them under the water (the first (%.0f, %.0f): %.2f m to %.2f m); %d places outside the line moved%s" % (
            len(lowered), len(wetted), lowered[0][0][0] if lowered else 0, lowered[0][0][1] if lowered else 0, lowered[0][1] if lowered else 0, lowered[0][2] if lowered else 0,
            len(moved), (" (the first (%.0f, %.0f): %.2f m to %.2f m)" % (moved[0][0][0], moved[0][0][1], moved[0][1], moved[0][2])) if moved else ""))
+    # 4c. and over the water from the park the river keeps to its line: no dry place west of it goes under
+    under_w, n_w, eased = [], 0, 0.0
+    for iz in range(7560, 7752, 2):
+        for ix in range(-8500, -8300, 2):
+            q = (float(ix), float(iz))
+            if bank(q) <= 0.02:
+                continue
+            if line.depth(q) > 0.0:
+                eased = max(eased, bank(q) - made(q))
+                continue
+            n_w += 1
+            if made(q) <= 0.0:
+                under_w.append(q)
+    ok("no ground west of the river's line is under the water", not under_w and n_w > 1000,
+       "%d dry places west of the line, z 7560 to 7750: %d under the water%s; inside the line the cut eases the bank by %.2f m at the most" % (
+           n_w, len(under_w), " (the first (%.0f, %.0f))" % under_w[0] if under_w else "", eased))
     # 5. the water is as wide as the plan's: at every station the water between the banks (the ground at or under 0) is within 25 m of the plan's width
     narrow, widest, thinnest = [], 0.0, 1e9
     for s in st[6:-4]:
