@@ -2,8 +2,7 @@
 
 [ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
 [ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_ranch_house.glb" id="kit_ranch_house"]
-[ext_resource type="Script" path="res://core/blocks/night_glass.gd" id="night_glass"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_ranch_house_painted_c.glb" id="kit_ranch_house_painted_c"]
 
 [node name="oxgate_edge_s2" type="Node3D"]
 script = ExtResource("block")
@@ -22,14 +21,8 @@ color = Color(0.62, 0.59, 0.53, 1)
 
 [node name="Buildings" type="Node3D" parent="."]
 
-[node name="Ranch" parent="Buildings" instance=ExtResource("kit_ranch_house")]
+[node name="Ranch" parent="Buildings" instance=ExtResource("kit_ranch_house_painted_c")]
 transform = Transform3D(-0.13917, 0, 0.99027, 0, 1, 0, -0.99027, 0, -0.13917, -12.0, 0, 0.0)
 metadata/pad = "ranch"
 metadata/height = 6.3
 metadata/walk_in = true
-
-[node name="NightGlass" type="Node3D" parent="Buildings/Ranch"]
-script = ExtResource("night_glass")
-target = NodePath("..")
-share = 0.45
-by_world = true

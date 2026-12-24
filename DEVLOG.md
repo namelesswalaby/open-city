@@ -89096,6 +89096,47 @@ height counted twice, so now and then it finds none.
 
 **Not verified.** A real pad: the check presses the buttons by script. On screen. On Windows. The two keys held together by a guest: the guest's half asks about one at a time.
 
+## Iteration 1142 (2026-12-24 02:06): Oxgate's homes stand where their own steps say: 40 street and edge scenes made again, and Mercer Street keeps its row of five
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.1005
+
+**What a player gets.** Every row of five homes in Oxgate is set back the quarter metre that its new front steps take (Windows 761), so the drive, the lawn and the front walk meet its bottom step instead of a quarter metre of steps standing on them. Five ranch houses on the town's edge are the painted ones, which light their own windows at night. No home is lost, moved off its lot or changed for another kind: 653 houses and 1179 homes, every street as before.
+
+**What changed.** The two makers' own output, committed: 36 `oxgate_st_*` scenes (tools/make_oxgate_streets.py) and 4 `oxgate_edge_*` scenes, e3, s2, w5 and w6 (tools/make_oxgate_edge.py). And four lots in `tools/oxgate_streets/lots.json`, so that the remake loses nothing:
+- Mercer Street's row at z 8432.8 starts 0.15 m on, at 8432.95. With the deeper steps it no longer fitted inside square (-58, 85) and the maker left it as grass: five homes gone.
+- the Mercer Street apartments lot beside it starts 0.15 m on and is 0.3 m narrower (8474.95, 58.9 m), so its first fourplex stays where it was (it would have moved 3 m) and its second half starts where it did.
+- Mercer Street's row at z 8563.0 starts 0.25 m back, at 8562.75 (it would have moved 1.25 m along the street).
+- the Rye Street "big house" lot at (-5016.5, 8268.6) is 22.7 m wide, not 22.9: Iteration 1101's ranch house is 11 cm narrower and would have fitted there, putting a ranch house in the foursquare's place (square (-50, 83)).
+Each lot keeps the corner its random choices are drawn from, to the metre, so every other choice on those streets is the same.
+And `tools/map_sections.json`: the streets maker writes its `carry_ways` list in order, and Iteration 1137 had put its five south squares at the end. The same names, in the maker's order.
+Made again after rebasing onto Iteration 1137 (the south side's west, 55 squares): no scene of this change moved.
+
+**The cause.** Bisected, the makers run on every commit of main since the scenes were last made:
+- The 36 street scenes were last made in Iteration 964 (a29612dec). Windows 761 (261bdcc91) rebuilt `oxgate_row_five_painted.glb`: its front steps became two treads of 0.30 m instead of one of 0.35 m, and the model grew 0.25 m deeper and 0.25 m longer. The streets maker reads the model's box, so every row of five moves 0.25 m back. Nobody ran the maker after it.
+- Iteration 1101 (b93e95557) rebuilt the three painted ranch houses, a few centimetres smaller. The edge maker now finds them a fit for its ranch houses (it used the plain one before), and 15 street squares move 1 to 10 cm more. Nobody ran either maker after it.
+- **The ground did not move.** It was read as drives and yards standing about 20 cm off their ground. That is wrong: the 0.2 m in `oxgate_st_62_73` (Drive21 at z 36.3, now 36.5) is along the ground, not up. Counted: of the 307 transforms that change, none changes its height; every painted piece stays at y 0 on `land_ground`. Counted: the map's heights under the street squares are the same as in Iteration 964 (296 cells changed since, none a corner of these squares).
+
+**The difference, by kind** (counted against main, 40 scenes and the lots file, 509 lines in, 542 out):
+- 307 transforms: buildings, cars and painted pieces, each 0.25 m or less along either axis (a row of five moves 0.25 back and 0.25 along, 0.35 m in all);
+- 88 painted sizes, 0.25 m or less; 34 door lists, 0.25 m; 30 `ways_out` lists and 36 scatter `clear` lists, 0.3 m or less (they are kept to one decimal);
+- the edge: 5 ranch houses become their painted model in the same place and turn (e3 two, s2, w5, w6 one each), and their 5 `NightGlass` children go. Read: the painted ranches carry their own window list in `mods/base/painted.json` (`lit`, seven windows each), which `core/look.gd` lights at night; the edge maker's own count, "glass and no window lit at night", is none for all 26 squares. No look is lost.
+- Looked at: square (-58, 85) before and after: the row of five at (28.65, -33.12), now (28.40, -32.97); the fourplexes at (26.04, -10.75) and (25.60, 23.62), now (26.04, -10.60) and (25.60, 23.47); three drives, as before. Square (-50, 83) is not changed at all: the gable cottage, the foursquare and the bungalow where they were.
+
+**Verified.**
+- The makers: OXGATE_STREETS: PASS (18 streets, 179 squares) (run 126ba01d08, on main a9329f586); OXGATE_EDGE: PASS (26 squares) (run 06f8fa2c7e, on main a9329f586)
+- The scenes are what their makers write: SCENES_CURRENT: PASS (all 205 street and edge scenes are what their makers write, at TREE) (run ea89eb6340, on main a9329f586). The old state: SCENES_CURRENT: FAIL (82 of 205 street and edge scenes differ from what their makers write, at 07612e4a7) (run e1efea6ef0, main as it was: 82 scenes are not what their makers write)
+- The edge plan: PLAN_EDGES: PASS (run 0e17aafa9c, on main a9329f586)
+- Walked: OXGATE_STREETS_WALK: PASS (run 95b0c4fb32, on main 5f6d32e73)
+- Solid ground on the five squares that change most: (-58, 85) LAND_SOLID: PASS (1 squares, 2327 walkable points, 0 small gaps not failed) (run 40c3bd3ac1); (-61, 73) LAND_SOLID: PASS (1 squares, 2270 walkable points, 0 small gaps not failed) (run 34d7e7b902, on main a9329f586); (-57, 83) LAND_SOLID: PASS (1 squares, 2273 walkable points, 0 small gaps not failed) (run b70454475b, on main a9329f586); (-55, 90) LAND_SOLID: PASS (1 squares, 2304 walkable points, 0 small gaps not failed) (run d49c9aff6e, on main a9329f586); (-58, 69) LAND_SOLID: PASS (1 squares, 2279 walkable points, 1 small gaps not failed) (run 050261efcc, on main a9329f586)
+- The section all 40 squares lie in: SECTION country_south_west: FAIL (2: R2, B1) (4 owed: K1, S2, D2, A1) (run 35491b8847, on main a9329f586). Red, and landed all the same: main's own red: five junctions of the country roads round (-80, 80) that are not roundabouts, and the gorge stair's square under the park road at (-81, 80), none of them a square of this change. On main 07612e4a7 the same check gave the same output word for word (run main_section_csw); on this main the same six places, word for word, and larger totals, for Iteration 1137's new squares
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run eaf4675848, on main a9329f586)
+
+**Not verified.** Not looked at on Windows: the steps, drives and the painted ranches are judged there. No guest. No night picture of the edge's ranches: their lighting is read, not seen. The whole water check runs after the push.
+
+Codex's review owed after Saturday's reset.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

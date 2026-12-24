@@ -4,9 +4,8 @@
 [ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_bungalow_painted.glb" id="kit_bungalow_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_gable_cottage_painted_c.glb" id="kit_gable_cottage_painted_c"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_ranch_house.glb" id="kit_ranch_house"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_ranch_house_painted_b.glb" id="kit_ranch_house_painted_b"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_shed_painted.glb" id="kit_shed_painted"]
-[ext_resource type="Script" path="res://core/blocks/night_glass.gd" id="night_glass"]
 
 [node name="oxgate_edge_w6" type="Node3D"]
 script = ExtResource("block")
@@ -43,17 +42,11 @@ metadata/pad = "cottage"
 metadata/height = 8.6
 metadata/walk_in = true
 
-[node name="Ranch" parent="Buildings" instance=ExtResource("kit_ranch_house")]
+[node name="Ranch" parent="Buildings" instance=ExtResource("kit_ranch_house_painted_b")]
 transform = Transform3D(-0.10453, 0, 0.99452, 0, 1, 0, -0.99452, 0, -0.10453, 25.7, 0, 0.0)
 metadata/pad = "ranch"
 metadata/height = 6.3
 metadata/walk_in = true
-
-[node name="NightGlass" type="Node3D" parent="Buildings/Ranch"]
-script = ExtResource("night_glass")
-target = NodePath("..")
-share = 0.45
-by_world = true
 
 [node name="Bungalow" parent="Buildings" instance=ExtResource("kit_bungalow_painted")]
 transform = Transform3D(0.0349, 0, 0.99939, 0, 1, 0, -0.99939, 0, 0.0349, 19.4, 0, 30.0)
