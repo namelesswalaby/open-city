@@ -270,7 +270,7 @@ func _send(net, way: PackedInt32Array) -> void:
 	node.crossings = crossings
 	node.one_way = true
 	node.arrived = false
-	_walkers.append({"node": node, "goal": route[route.size() - 1], "from": ("north side" if _across(start) > 0.0 else "south side") if _main else "first end to far" if _along(start) < _long() * 0.5 else "far end to first", "road": 0.0, "secs": 0.0, "low": 0.0, "done": false,
+	_walkers.append({"node": node, "goal": route[route.size() - 1], "from": ("north side" if _across(route[route.size() / 2]) > 0.0 else "south side") if _main else "first end to far" if _along(start) < _long() * 0.5 else "far end to first", "road": 0.0, "secs": 0.0, "low": 0.0, "done": false,
 		"far": 0.0, "off": 0.0, "off_at": Vector3.ZERO, "hit": false})
 
 
@@ -377,6 +377,7 @@ func _physics_process(delta: float) -> void:
 			w["low"] = maxf(float(w["low"]), 99.0)      # (off the deck's side, over the water)
 		if _main:
 			var al := _along(feet)
+			_note(w, n, feet)
 			w["far"] = maxf(float(w["far"]), al)
 			if al > 15.0 and al < _long() - 8.0 and (absf(_across(feet)) < KERB - 0.1 or absf(_across(feet)) > RAILING):
 				w["off"] = float(w["off"]) + delta
@@ -386,6 +387,30 @@ func _physics_process(delta: float) -> void:
 				continue                  # (home is where they set out from: not there until they have been to the far end)
 		if n.get("arrived") or Vector2(feet.x - w["goal"].x, feet.z - w["goal"].z).length() < 2.5:
 			w["done"] = true
+
+
+## What befalls one of the two on the way, the moment it does: hurt, knocked down, frightened or angry, with the nearest vehicle and person.
+func _note(w: Dictionary, n: Node, feet: Vector3) -> void:
+	var now := {"health": float(n.get("health")), "down": float(n.get("knocked")) > 0.0, "scared": float(n.get("scared")) > 0.0, "angry": float(n.get("angry")) > 0.0}
+	var was: Dictionary = w.get("was", now)
+	w["was"] = now
+	var what: Array = []
+	if now["health"] < was["health"] - 0.5:
+		what.append("hurt %.0f" % (was["health"] - now["health"]))
+	for k: String in ["down", "scared", "angry"]:
+		if now[k] and not was[k]:
+			what.append(k)
+	if what.is_empty():
+		return
+	var near := {}
+	for g: String in ["vehicles", "npcs", "players"]:
+		for o: Node3D in get_tree().get_nodes_in_group(g):
+			var d := o.global_position.distance_to(n.global_position)
+			if o != n and d < float(near.get(g, [INF])[0]):
+				var v = o.get("linear_velocity")
+				near[g] = [d, "%s %.1f m off at %s, %.1f m/s" % [str(o.get("def_id") if o.get("def_id") != null else o.name), d, _round(o.global_position), v.length() if v is Vector3 else 0.0]]
+	print("BRIDGEWALK event at %.1f s, %s, at %s, moving %.1f m/s: %s; danger %s, why '%s'; nearest: %s" % [_t, w["from"], _round(feet), (n.linear_velocity as Vector3).length(), ", ".join(what),
+		str(n.get("_danger")), str(n.get("_why")), "; ".join(near.values().map(func(x): return x[1]))])
 
 
 ## The guest: stands where the host does and watches the people on the deck.
