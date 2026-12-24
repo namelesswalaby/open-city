@@ -86644,6 +86644,7 @@ The verdict "the mall's night lights" also fails when a sign light's peak is ove
 - **The earthworks' order.** That tool put the shore after the river's cut by itself, so a wrong order in the map would have passed. It reads the map's own order now. Fault `order`.
 - **`offbank`** failed for the spacing of the road's places too. The last place now moves with the deck's end, so the bank under it is all that is wrong; two lines see it, the bank's and the bridge's own ends.
 - **Rebuilding from an older map** drops the road's old place at x -8064.5: from three revisions the road goes -8070, -8050.
+- **Stricter:** the 773 places inside the river's line, checked now and skipped before; the climb and the flat of the north shore; the order of the earthworks. **Looser:** none.
 
 **Verified.** On the Windows PC: `OXGATE_BIGRIVER`, `OXGATE_WATER`, `OXGATE_ARM`, `OXGATE_PARK` pass; `mound`, `inwet`, `order`, `offbank`, `westwet`, `parklow` fail. `OXGATE_RIVER` passes every line but the bluff stair's, red until its model is built.
 
