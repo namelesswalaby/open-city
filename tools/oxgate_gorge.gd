@@ -1059,13 +1059,14 @@ func _walls_left_out() -> void:
 				stands[(p["xform"] as Transform3D).origin] = true
 			for p: Dictionary in before:
 				var x: Transform3D = p["xform"]
+				var on_map: Vector3 = x.origin + city.origin(k)      # (a piece's place is from its square's middle)
 				if not stands.has(x.origin):
-					out[oxgate].append("%s (%.0f, %.0f)" % [p["id"], x.origin.x, x.origin.z])
+					out[oxgate].append("%s (%.0f, %.0f)" % [p["id"], on_map.x, on_map.z])
 				elif oxgate:
 					var half := Vector2(x.basis.x.x, x.basis.x.z).normalized() * float(e.get("every", 5.0)) * 0.5
-					var on := _on_verge(k, Vector2(x.origin.x, x.origin.z), half)
+					var on := _on_verge(k, Vector2(on_map.x, on_map.z), half)
 					if on != "":
-						verge.append("%s (%.0f, %.0f) on %s" % [p["id"], x.origin.x, x.origin.z, on])
+						verge.append("%s (%.0f, %.0f) on %s" % [p["id"], on_map.x, on_map.z, on])
 	city.walls_off_pavements = kept
 	print("GORGE note: field walls and hedges in the %d open squares by a road: %d lengths left out of Oxgate for standing on a pavement: %s; %d elsewhere: %s; %d of Oxgate's stand on a road's verge: %s" % [
 		seen, out[true].size(), ", ".join(out[true]), out[false].size(), ", ".join(out[false].slice(0, 30)), verge.size(), ", ".join(verge.slice(0, 30))])
