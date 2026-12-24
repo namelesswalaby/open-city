@@ -25,6 +25,12 @@ A car's door and its engine (mods/base/sounds/):
   engine_start.wav          a starter whirring (a buzz round 180 Hz pulsing 11 times a second), then the engine
                             catching: firing pulses rising from 14 to 28 a second, settling at idle
 
+A building's door (mods/base/sounds/):
+  door_open.wav             the latch's click (2.8 kHz), a hinge's creak gliding 480 to 330 Hz, a soft knock of the leaf
+  door_close.wav            a wooden thud (the leaf's modes at 140, 330 and 760 Hz) and the latch catching after it
+  door_locked.wav           the handle tried three times: a rattle of clicks (2.2 to 4.5 kHz) and the leaf knocking
+                            against its frame (modes at 160 and 380 Hz)
+
 Run:  python tools/make_foley_sounds.py
 
 Plain Python (no numpy). 44.1 kHz, mono, 16-bit. Each file is set to an RMS of LEVEL dBFS (the
@@ -236,6 +242,33 @@ def engine_start(rng):
     return s
 
 
+def door_open(rng):
+    s = blank(0.7)
+    add(s, burst(rng, 0.03, 0.0002, 0.003, [("bp", 2800, 2.0)]), 0.0, 0.9)
+    creak = [v * (0.55 + 0.45 * math.sin(2 * math.pi * 23 * i / RATE)) for i, v in enumerate(sweep(480, 330, 0.5, 0.3))]
+    add(s, creak, 0.06)
+    add(s, modes([140, 330], [0.04, 0.03], [0.3, 0.2], 0.2, rng), 0.03, 0.6)
+    return s
+
+
+def door_close(rng):
+    s = blank(0.5)
+    add(s, burst(rng, 0.15, 0.001, 0.03, [("lp", 500, 0.8)]), 0.004, 1.2)
+    add(s, modes([140, 330, 760], [0.07, 0.05, 0.03], [0.6, 0.4, 0.25], 0.4, rng), 0.004, 1.0)
+    add(s, burst(rng, 0.03, 0.0002, 0.003, [("bp", 2800, 2.0)]), 0.035, 0.6)
+    return s
+
+
+def door_locked(rng):
+    s = blank(0.9)
+    for n, at in enumerate((0.0, 0.24, 0.5)):
+        for j in range(rng.randint(3, 5)):
+            add(s, burst(rng, 0.02, 0.0002, 0.002, [("bp", rng.uniform(2200, 4500), 2.5)]), at + j * rng.uniform(0.018, 0.03), rng.uniform(0.4, 0.9))
+        add(s, modes([160, 380], [0.03, 0.02], [0.5, 0.3], 0.15, rng), at + 0.01, 0.7 - 0.1 * n)
+        add(s, burst(rng, 0.08, 0.0005, 0.015, [("lp", 700, 0.8)]), at + 0.01, 0.5)
+    return s
+
+
 def trim(s):
     """Cut the tail once it stays under -60 dB of the peak (keeps a 10 ms fade)."""
     p = max(abs(v) for v in s) or 1.0
@@ -287,6 +320,9 @@ def main():
     made["car_door_open.wav"] = car_door_open(random.Random(3001))
     made["car_door_close.wav"] = car_door_close(random.Random(3002))
     made["engine_start.wav"] = engine_start(random.Random(3003))
+    made["door_open.wav"] = door_open(random.Random(4001))
+    made["door_close.wav"] = door_close(random.Random(4002))
+    made["door_locked.wav"] = door_locked(random.Random(4003))
     for name, s in made.items():
         path = os.path.join(OUT, name)
         s = level(trim(s))

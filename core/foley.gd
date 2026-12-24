@@ -23,6 +23,8 @@ static var _voices: Array = []
 static var _rng := RandomNumberGenerator.new()
 static var off := OS.get_cmdline_user_args().has("--foley-break=impact")   # the check's own fault: rounds meet surfaces in silence, uncounted (tools/foley.gd must FAIL)
 static var off_car := OS.get_cmdline_user_args().has("--foley-break=car")  # (the same for a car's doors and its engine)
+static var off_door := OS.get_cmdline_user_args().has("--foley-break=door")  # (and for a building's doors)
+static var _tried := {}            # "door:body" -> when that body was last found at that locked door (msec)
 
 
 ## foley.json, every mod's laid over the base's, key by key; each file named from its own mod's folder.
@@ -244,3 +246,48 @@ static func car_near(body: Node3D, near: float) -> Node3D:
 			best_d = d
 			best = v
 	return best
+
+
+# --- A building's door ---------------------------------------------------------------------------
+
+## Every machine, as a door's leaf moves (core/homes/front_door.gd, core/homes/garage_door.gd,
+## mods/base/scripts/gullys_door.gd, each from what it sees): from shut (0) to opening, it plays the
+## door opening; arriving shut, the door shutting. `kind` ("front", "garage", "glass") may have its own
+## takes, gains and pitch in foley.json's "door" "kinds"; else the door's own.
+static func door(node: Node3D, was: float, now: float, kind: String = "") -> void:
+	if off_door or node == null or not node.is_inside_tree():
+		return
+	var opening := was <= 0.0 and now > 0.0
+	var shut := was > 0.0 and now <= 0.0
+	if not opening and not shut:
+		return
+	var c: Dictionary = conf().get("door", {})
+	var k: Dictionary = c.get("kinds", {}).get(kind, {})
+	var what := "open" if opening else "close"
+	count("door_" + what)
+	count("door_%s:%s" % [what, kind])
+	var at: Vector3 = node.call("middle") if node.has_method("middle") else node.global_position
+	var s := c.duplicate()
+	s.merge(k, true)
+	play(node.get_tree().current_scene, k.get("_" + what, c.get("_" + what, [])), at, float(c.get("gain_db", -6.0)) + float(k.get(what + "_gain_db", c.get(what + "_gain_db", 0.0))), s)
+
+
+## Every machine: `body` is at a locked door it may not open (core/homes/front_door.gd, as it looks for
+## who wants it open). The handle rattles once as they come to it; not again while they stay, only after
+## they have been away "locked_gap" seconds.
+static func locked(node: Node3D, body: Node) -> void:
+	if off_door or node == null or body == null or not node.is_inside_tree():
+		return
+	var c: Dictionary = conf().get("door", {})
+	var key := "%d:%d" % [node.get_instance_id(), body.get_instance_id()]
+	var now := Time.get_ticks_msec()
+	var last := int(_tried.get(key, -1000000))
+	_tried[key] = now
+	if now - last < int(float(c.get("locked_gap", 1.5)) * 1000.0):
+		return
+	if _tried.size() > 256:
+		_tried.clear()
+		_tried[key] = now
+	count("door_locked")
+	var at: Vector3 = node.call("middle") if node.has_method("middle") else node.global_position
+	play(node.get_tree().current_scene, c.get("_locked", []), at, float(c.get("gain_db", -6.0)) + float(c.get("locked_gain_db", 0.0)), c)

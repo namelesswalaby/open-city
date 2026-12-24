@@ -86751,6 +86751,28 @@ The verdict "the mall's night lights" also fails when a sign light's peak is ove
 
 **Backlog.** S01 groups 3 to 5, as Windows 760 lists them, then the owed runs for this group and the next ones.
 
+## Windows WNUM-was-762 (2026-12-23 19:48): A home's doors and Gully's glass doors are heard opening and shutting, and a locked door rattles
+
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.951 (not advanced on this branch: the build takes its number at landing)
+
+**Not for landing until its checks have run.** Written after tonight's 19:40 stop on new copies of the game, so nothing below has been run, not even a parse check.
+
+**What a player gets.** A home's front door makes a sound as it starts to swing open and another as it swings shut. Its garage door does the same as it starts to roll up and as it comes down, with the same takes played lower and the shutting louder. Gully's glass pair on Elm Street uses them higher and the shutting softer. A player who walks up to a locked home they do not own hears the handle rattle once: the door is tried and does not give. It rattles again only after they have been away for 1.5 s. Every machine plays these from the doors it already sees move, so nothing is sent. This is card S01, group 3 of 5.
+
+**What changed.**
+- `core/foley.gd`: `door()` plays a door opening as a leaf moves off shut and a door shutting as it arrives shut, with each kind's own pitch and gain from the data. `locked()` plays the rattle, at most once per visit.
+- One line in each of: `core/homes/front_door.gd` (`set_open`, plus one in `wanted` for a body that may not open it), `core/homes/garage_door.gd` (`_roll_to`), and `mods/base/scripts/gullys_door.gd` (`_swing`).
+- `mods/base/sounds/foley.json`: a "door" section. `mods/base/sounds/door_open.wav`, `door_close.wav` and `door_locked.wav` are made by `tools/make_foley_sounds.py`: RMS -18.0, -18.4 and -19.5 dBFS. `tools/sounds.py` puts them in the "one-shot: hit" kind.
+- `tools/foley.gd`: group FOLEY_DOOR. D1: the takes load. D2 and D3: a front door and a garage door alone in the air, pushed a third open, each count one opening, then one shutting as they close by themselves. D4: `locked()` rattles once for a body found twice in a row, and once more after the gap. `--foley-break=door` must fail it.
+
+**Verified.** Nothing ran. Only the maker was run: the levels above are its own figures.
+
+**Not verified.** The parse check, the load check, `FOLEY_DOOR` and its failing break, and `SOUNDS` are all owed. Nothing has been heard by ear. Two calls are checked only by reading: the call in front_door's `wanted` (no check locks a real home), and Gully's door (no check walks up to it). If someone is already in Gully's doorway when its square loads, its first swing may sound. A locked garage door does not rattle: the card and Emmett's ruling name the home's door only.
+
+**Backlog.** S01 groups 4 and 5, as Windows 760 lists them, then the runs owed for groups 2 and 3.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
