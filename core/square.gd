@@ -2430,11 +2430,41 @@ func _hedge_pieces(k: Vector2i, s: Dictionary, kinds: Dictionary) -> Array:
 				continue                             # it would stand in a street's junction
 			if where_share(s, k, at.x, at.y) < 0.5:
 				continue                             # a way across the line, or the water's edge
+			if walls_off_pavements and _on_pavement(k, at, Vector2(cos(turn), -sin(turn)) * every * 0.5):
+				continue                             # it would stand across a pavement
 			var piece := gate_id if n == gate_at else id
 			if piece == gate_id and _gate_leaf_in_way(s, k, at, turn):
 				piece = id                           # (Q63: its open leaf, 3.7 m of it, would stand in a way's lane; a hedge's own length stands here)
 			out.append({"id": piece, "xform": _stood(kinds[piece], o, at, turn), "tint": tint, "placed": "hedge"})
 	return out
+
+
+## Would a length of hedge or wall, `along` either side of `at` (from square k's middle), stand on the paving of a way that wears a look with a kerb there, or within
+## a walker's width of it? "where"'s "ways" knows a way's lanes only, and Main Street is a country road that wears a main street's pavements on Oxgate's bridge: a dry
+## wall stood across its north footway's west end until 2026-12-24. (--gorge-wall-back: it does again, for tools/oxgate_gorge.gd's G27 to FAIL on.)
+var walls_off_pavements := not OS.get_cmdline_user_args().has("--gorge-wall-back")
+const WALKER_WIDE := 0.7
+
+func _on_pavement(k: Vector2i, at: Vector2, along: Vector2) -> bool:
+	var cell: Dictionary = cell_at(k)
+	if not cell.has("paved_ways"):
+		var got: Array = []
+		var districts: RefCounted = get("districts")      # (core/city_shape.gd's, which extends this)
+		if ways != null and districts != null:
+			var mid := Vector2(k.x * cell_size, k.y * cell_size)
+			for dx in range(-1, 2):
+				for dz in range(-1, 2):
+					for st: Dictionary in ways.strips(k + Vector2i(dx, dz)):
+						var look: String = districts.look_name(st)
+						if ways.look_of(look).get("kerb") is Dictionary:
+							var line: PackedVector3Array = st["line"]
+							got.append([Vector2(line[0].x, line[0].z) - mid, Vector2(line[1].x, line[1].z) - mid, float(st["width"]) * 0.5 + float(ways.outside(look)) + WALKER_WIDE])
+		cell["paved_ways"] = got
+	for band: Array in cell["paved_ways"]:
+		var near := Geometry2D.get_closest_points_between_segments(at - along, at + along, band[0], band[1])
+		if near[0].distance_to(near[1]) < band[2]:
+			return true
+	return false
 
 
 ## Q63: a field gate's open leaf swings out along the line (the thing's own +x, "field_gate.json": 2.0 to 5.7 m from its middle).
