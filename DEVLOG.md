@@ -86271,7 +86271,7 @@ The verdict "the mall's night lights" also fails when a sign light's peak is ove
 **What a player gets.** A boat goes from Oxgate's riverside park, under both bridges, straight out onto the lake. Until now a bar 0.2 m under the water lay across the mouth. The parapet of Bottom Road's bridge no longer stands across part of the street's mouth at Water Street.
 
 **What changed**, all in `tools/make_oxgate_river.py` and what it writes:
-- **The mouth.** The river's own cut ended in the slope that closed it until the lake came (Iteration 992). It now runs on into the lake. Three corners in the row at z 10150 go down with it, so the far view shows no bar there.
+- **The mouth.** The river's own cut ended in the slope that closed it until the lake came (Iteration 992). It now runs on into the lake. One corner in the row at z 10150 goes down with it. (Corrected 2026-12-23: this said three, and that the far view then shows no bar. It was one, and from far off the mouth still closed to 38 m; mended in "The gorge's mouth is open from far off too".)
 - **The bank at (-8072, 9960).** The lake lowered the land that this tool fills its bank up to, and left 28.2 degrees of slope bare. A fill of its own there brings the steepest bank to 27.2 (the limit is 27.5).
 - **Bottom Road's deck** ends at x -8064.5, not on the crossing at -8050. A deck's parapet runs on 8 m past its end by rule, which put it in the street's mouth. The lanes check found it (Iteration 1002); it was a fault of Windows 749.
 - **Checks.** "The gorge reaches the shore, closed there by a slope" is replaced by "the gorge runs out into the lake with no sill" (3 m of depth over a 60 m channel to z 10250; stricter). New faults: `sill`, `bared`, `mouthrail`; each fails on its own line. In the game G12 asks for the open mouth in place of the closed end, and G16's boat now goes 190 m out onto the lake and back.
@@ -86527,6 +86527,30 @@ The verdict "the mall's night lights" also fails when a sign light's peak is ove
 **Not verified.** The load check (no game file changed); Windows; the guest half.
 
 **Backlog.** Codex points 1 to 7 and the cost note.
+
+## Windows 769 (2026-12-23 20:56): The gorge's mouth is open from far off too, and its checks see a bar, a split deck and a rail in the street
+
+*Written by Claude, on the PC; the runs in the game by Mark's chat, on the Mac.*
+
+**Version.** 0.1.948.
+
+**What a player gets.** From far off, as from the lake or the air, the gorge's mouth is open water 134 m across or more. It used to close to 38 m and open as you came near.
+
+**What changed**, after Codex's reviews of Windows 728, 749 and 763 and a red of my own:
+- **The mouth from far off.** The far country is drawn from the squares' corners alone. The corner at (-8150, 10150), which the lake digs away close up, now goes down with the one at (-8250, 10150). The one at (-8350, 10150) stays: lowered, it made the lake's bank 30.4 degrees steep. The entry of Windows 763 said three corners had gone down; it was one, and it is corrected there.
+- **G12 was red on main since Windows 765, by my doing.** It added up the lengths of Bottom Road's deck and wanted 385.5 m; I had made the deck 380 m and not run it again. It now asks for one unbroken chain of deck on the road's line, from bank to bank, on the land at both ends and with road leading on from each (stricter). Its room for a boat is measured under the piers' caps and over water alone.
+- **Depth checks, in the tool and in G12, look every 2 m along the river**, not every 10: a bar 6 m wide lay unseen between two rows (stricter). Both follow the same middle, and the width is measured in one piece.
+- **G16's boat** starts north of Main Street's bridge, goes under both bridges, and turns round at z 10245 or beyond (stricter).
+- **New lines and faults in `tools/make_oxgate_river.py`:** "the mouth is open from far off" (`pinched`); the parapet's end is measured as the game lays it, and `mouthrail` now fails on that alone; water behind the park's south shore (`pond`); a bar at z 10152 to 10158 (`bar`). The deck's ends may lie 0.10 m off the ground, not 0.05: the bank's top is rounded, 0.07 m low where the deck now ends (looser, as the line beside it already was).
+- **In the game:** `--gorge-bar` (that same bar) and `--gorge-split` (a stretch left out of the deck) must fail. The sweep gives the gorge's check 900 s, not 600.
+
+**Verified.**
+- On the Windows PC: `OXGATE_RIVER: PASS`, all its made faults fail; `OXGATE_BIGRIVER`, `OXGATE_WATER`, `OXGATE_ARM`, `OXGATE_EDGE`, `OXGATE_STREETS`, `PLAN_GROUND` pass. `check_ways` and `check_earth` have only the lines that were red before.
+- On the Mac: OWED. Whoever lands this puts the runs' last lines here.
+
+**Not verified.** The change from far to near ground at the mouth, on the screen; a guest; the whole of `--gorge`.
+
+**Backlog**: the piers, the railings at the west end with the stair's far view, and the park's things, all three written and waiting for runs and pictures; the guest's half of the gorge's check; sampling the banks finer than 8 m (27.94 degrees at (-8539, 8651), limit 27.5).
 
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
