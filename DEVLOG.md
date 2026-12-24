@@ -89678,6 +89678,27 @@ Read: on Mark, on the joined tree of the fourteen with the map made again.
 
 **Backlog**: the seven squares. The angle at which the gentle west bank's cut (`POINT`) runs out of the river is the suspected cause. After Oxgate.
 
+## Iteration 1160 (2026-12-24 03:28): The checks of piers and of bridges exit with code 1 when they fail
+
+*Written by Claude, on the PC.* Landed from Mark. Built on the Windows PC as Windows 776; read by Sherry's helper tonight; Codex's review owed after Saturday's reset.
+
+Tools only: no new version.
+
+**What a player gets.** Nothing: checks alone, so the version stays.
+
+**What changed.** `tools/piers.gd` and `tools/bridges.gd` printed FAIL and exited with code 0, so whoever went by the exit code took a red for a green. Mark's runner found it on the piers' made fault (`PIERS: FAIL (726)`, exit 0). Both exit 1 on FAIL now (stricter). The sweep reads the printed line, so its verdicts were right.
+
+**Verified.**
+
+Read: on Mark, on the joined tree of the fourteen.
+- `--piers`: PIERS: PASS (run e2f5614d12, on main a63d3ac91); it exited 0.
+- `--piers --tighten-make=piergap`: PIERS: FAIL (736) (run 948c583544, every pier made 1 cm short of its deck, --tighten-make=piergap); it exited 1.
+- `--bridges --bridges-only=row_5_1,row_6_1 --bridges-no-deck`: BRIDGES: FAIL : row_5_1; row_5_1 rails; row_6_1; row_6_1 rails (run fc9b0d550c, the deck taken away with --bridges-no-deck); it exited 1.
+- The piers' check, a game run on the main this lands on: PIERS: PASS (run b82a1f7bb2)
+- The load check: (run a510b93eee): (311 fixed, 77 roaming, exit 0)
+
+**Not verified.** The other tools: `tools/land_solid.gd` exits 0 on FAIL too, and is not changed here.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
