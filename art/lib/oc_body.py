@@ -79,6 +79,22 @@ def limb(p, a, b, ra, rb, flat=1.0, across=None):
     return np.linalg.norm(q, axis=-1) - (ra * (1 - t) + rb * t)
 
 
+class Pipe:
+    """A limb as one smooth taper: rows of (x, y, z, radius) down its middle, curved through (Catmull-Rom). Limbs melted end
+    to end swell at every join (a quarter of the melt); this has no joins."""
+    def __init__(self, rows, n=4):
+        self.q = np.array(curve(*[V(*r) for r in rows], n=n))
+
+    def __call__(self, p):
+        best, d2 = None, None
+        for a, b in zip(self.q, self.q[1:]):
+            v = b[:3] - a[:3]
+            t = np.clip((p - a[:3]) @ v / (v @ v), 0, 1)
+            d = np.linalg.norm(p - a[:3] - t[..., None] * v, axis=-1) - (a[3] + (b[3] - a[3]) * t)
+            best = d if best is None else np.minimum(best, d)
+        return best
+
+
 def egg(p, c, r):
     r = V(*r)
     q = p - V(*c)

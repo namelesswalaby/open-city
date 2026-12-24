@@ -33,14 +33,17 @@ FO = unit(W - E)
 # ------------------------------------------------------------------ the solids
 # The trunk in its jacket: height, half width, front, back, squareness.
 JACKET = ob.Table([
-    (0.80, .186, .100, -.118, 2.2), (0.88, .190, .101, -.121, 2.2), (0.93, .186, .100, -.115, 2.2),
-    (0.99, .171, .098, -.099, 2.2), (1.05, .152, .094, -.084, 2.2), (1.105, .143, .092, -.077, 2.2),
-    (1.165, .146, .096, -.084, 2.2), (1.23, .152, .102, -.095, 2.2), (1.30, .156, .104, -.104, 2.25),
-    (1.36, .153, .096, -.107, 2.3), (1.42, .136, .075, -.104, 2.3), (1.465, .100, .054, -.100, 2.2),
-    (1.50, .070, .040, -.096, 2.0), (1.53, .056, .036, -.090, 2.0)])
+    (0.90, .183, .095, -.124, 2.15), (0.935, .177, .096, -.119, 2.15), (0.975, .1665, .0965, -.109, 2.15), (1.02, .1525, .0955, -.092, 2.15),
+    (1.065, .1385, .0915, -.078, 2.1), (1.11, .1290, .086, -.070, 2.1), (1.145, .1265, .0845, -.069, 2.1), (1.19, .1300, .0875, -.076, 2.1),
+    (1.24, .1385, .092, -.087, 2.15), (1.30, .1465, .097, -.099, 2.2), (1.36, .1480, .092, -.106, 2.25), (1.42, .134, .075, -.104, 2.25),
+    (1.465, .100, .054, -.099, 2.2), (1.50, .070, .040, -.095, 2.0), (1.53, .056, .036, -.090, 2.0)])
 JEANS = ob.Table([
-    (0.78, .180, .088, -.104, 2.2), (0.84, .186, .093, -.112, 2.2), (0.90, .184, .094, -.112, 2.2), (0.95, .173, .092, -.102, 2.2),
-    (1.00, .156, .088, -.088, 2.2), (1.05, .142, .083, -.076, 2.2)])
+    (0.78, .176, .084, -.096, 2.1), (0.82, .181, .088, -.104, 2.1), (0.86, .1825, .090, -.110, 2.1), (0.90, .179, .091, -.110, 2.1),
+    (0.94, .171, .091, -.104, 2.1), (0.98, .158, .089, -.089, 2.1), (1.02, .1440, .084, -.074, 2.1), (1.06, .130, .076, -.062, 2.1)])
+ARM = ob.Pipe([(*(S + V(-.010, -.018, -.002)), .0415), (*(S + UP * .055), .0450), (*(S + UP * .120), .0448), (*(S + UP * .190), .0415), (*(S + UP * .260), .0385),
+               (*(E - UP * .005 + FO * .005), .0380), (*(E + FO * .055), .0382), (*(E + FO * .110), .0350), (*(E + FO * .170), .0302), (*(E + FO * .225), .0272), (*(W + FO * .022), .0268)])
+LEG_PIPE = ob.Pipe([(.093, .90, -.006, .0890), (.093, .80, .000, .0865), (.0905, .70, .004, .0785), (.0872, .60, .006, .0680), (.0850, .52, .006, .0597), (.0850, .46, .000, .0562),
+                    (.0862, .38, -.008, .0560), (.0877, .30, -.008, .0572), (.0885, .20, -.003, .0615), (.0885, .11, .004, .0690), (.0885, .015, .012, .0790)])
 
 
 def sides(p):
@@ -51,22 +54,19 @@ def sides(p):
 
 def f_arm(p):
     """One sleeve, on the left."""
-    d = smin(limb(p, S + V(-.006, -.012, -.002), S + UP * .16, .0510, .0455), limb(p, S + UP * .13, E, .0455, .0400), .02)
-    d = smin(d, limb(p, E, E + FO * .10, .0400, .0405), .02)
-    return smin(d, limb(p, E + FO * .10, W + FO * .02, .0405, .0335), .02)
+    return ARM(p)
 
 
 def f_trunk(p):
     q = sides(p)
     d = trunk(p, JACKET)
-    d = smin(d, egg(q, (.069, 1.272, .078), (.070, .072, .056)), .045)
-    d = smin(d, egg(q, (.079, .890, -.066), (.090, .090, .066)), .05)
+    d = smin(d, egg(q, (.067, 1.262, .066), (.068, .090, .058)), .075)
     return d
 
 
 def f_yoke(p):
     """The trunk and the slope from the neck to the point of the shoulder, no sleeve yet."""
-    return smin(f_trunk(p), limb(sides(p), (.026, 1.502, -.024), S + V(-.012, -.012, -.006), .036, .044), .04)
+    return smin(f_trunk(p), limb(sides(p), (.026, 1.502, -.024), S + V(-.016, -.020, -.006), .036, .040), .04)
 
 
 def f_top(p):
@@ -78,17 +78,12 @@ def f_top(p):
 def f_pelvis(p):
     q = sides(p)
     d = trunk(p, JEANS)
-    return smin(d, egg(q, (.079, .882, -.062), (.086, .088, .064)), .04)
+    return smin(d, egg(q, (.076, .880, -.058), (.084, .088, .066)), .05)
 
 
 def f_leg(p):
-    """One leg of the jeans, on the left: close to the knee, wide over the boot."""
-    k, h = KNEE, HIP
-    d = smin(limb(p, h + V(.006, -.03, -.004), h + V(.003, -.17, .004), .0910, .0800), limb(p, h + V(.003, -.17, .004), k + V(0, .02, .006), .0800, .0585), .03)
-    d = smin(d, limb(p, k + V(0, .02, .006), k + V(0, -.12, -.008), .0575, .0560), .03)
-    d = smin(d, limb(p, k + V(0, -.12, -.008), V(h[0], .20, -.004), .0560, .0585), .03)
-    d = smin(d, limb(p, V(h[0], .20, -.004), V(h[0], .02, .014), .0585, .0820), .04)
-    return d
+    """One leg of the jeans, on the left: a soft calf behind, wide over the boot."""
+    return LEG_PIPE(p)
 
 
 def f_low(p):
@@ -97,8 +92,8 @@ def f_low(p):
 
 # The head, about the head joint: height, half width, front, back, squareness.
 HEAD = ob.Table([
-    (-.012, .016, .052, .010, 2.0), (.004, .026, .073, -.010, 2.0), (.018, .0350, .0795, -.030, 2.1), (.035, .0455, .0800, -.050, 2.15),
-    (.052, .0530, .0815, -.064, 2.2), (.075, .0600, .0820, -.080, 2.25), (.098, .0665, .0825, -.095, 2.3),
+    (-.012, .020, .052, .010, 2.0), (.004, .031, .073, -.010, 2.0), (.018, .0410, .0795, -.030, 2.1), (.035, .0505, .0800, -.050, 2.15),
+    (.052, .0565, .0815, -.064, 2.2), (.075, .0620, .0820, -.080, 2.25), (.098, .0665, .0825, -.095, 2.3),
     (.122, .0705, .0830, -.104, 2.3), (.150, .0738, .0865, -.108, 2.25), (.178, .0720, .0800, -.103, 2.2),
     (.203, .0610, .0610, -.088, 2.1), (.222, .0430, .0350, -.064, 2.0), (.234, .0160, .0060, -.034, 2.0)])
 
@@ -129,9 +124,9 @@ def f_face(p):
 
 
 HAIR = ob.Table([                                                                             # about the head joint
-    (-.060, .080, .066, -.092, 2.0), (-.030, .0915, .077, -.104, 2.1), (.000, .0965, .084, -.116, 2.15),
-    (.040, .0950, .088, -.126, 2.15), (.090, .0915, .091, -.132, 2.1), (.140, .0900, .0970, -.133, 2.1), (.180, .0835, .0920, -.123, 2.1),
-    (.210, .0690, .0720, -.102, 2.05), (.232, .0470, .0420, -.073, 2.0), (.247, .0140, .0050, -.034, 2.0)])
+    (-.060, .064, .050, -.078, 2.0), (-.030, .0780, .068, -.092, 2.05), (.000, .0870, .080, -.107, 2.1),
+    (.040, .0925, .088, -.121, 2.1), (.085, .0935, .092, -.130, 2.1), (.120, .0925, .0960, -.1335, 2.1), (.150, .0905, .0970, -.1330, 2.05), (.180, .0861, .0865, -.1274, 2.0),
+    (.200, .0778, .0740, -.1169, 2.0), (.215, .0676, .0620, -.1039, 2.0), (.230, .0522, .0440, -.0844, 2.0), (.240, .0357, .0245, -.0633, 2.0), (.2465, .0158, .002, -.038, 2.0)])
 
 
 def f_hair(p):
@@ -147,7 +142,9 @@ def around(deg):
 COLS = [0, 15, 31, 48, 66, 90, 114, 132, 149, 165, 180]
 RING = COLS + [360 - a for a in COLS[-2:0:-1]]                       # 20: 0 in front, 5 the left side, 10 behind, 15 the right
 N = len(RING)
-HEM = 0.915
+HEM = 0.972
+ROWS = [HEM, 1.004, 1.040, 1.080, 1.120, 1.160, 1.200, 1.238, 1.280, 1.330, 1.385, 1.430]          # the jacket's rings, hem to shoulder
+HOLE = ROWS.index(1.330)                                              # the ring under the armhole
 
 
 def run(pts, closed=False):
@@ -187,20 +184,19 @@ def tidy(w):
 def top(b):
     """The jacket and the shirt in its opening: one cloth from hem to neckline, a hole each side for a sleeve."""
     rows, ids = [], []
-    ys = [HEM, .950, 1.00, 1.05, 1.10, 1.16, 1.22, 1.275, 1.330, 1.385, 1.430]
     ring = np.radians(RING)
-    for y in ys:
+    for y in ROWS:
         c = np.tile(V(0, y, -.004), (N, 1))
         f = f_trunk if y < 1.34 else f_yoke
         q = ob.cast(f, c, around(RING), 0, .30)
         if y == HEM:                                                  # the band grips the hips: up over each hip bone, down in front and behind
-            q[:, [0, 2]] *= 1.022
-            q[:, 1] += -.009 * np.cos(2 * ring) - .005 * np.cos(ring) + .003 * np.sin(3 * ring + .6)
-        elif y < .96:                                                 # and the cloth blouses out a little above it
-            q[:, [0, 2]] *= 1.05
-            q[:, 1] += -.004 * np.cos(2 * ring)
+            q[:, [0, 2]] *= 1.012
+            q[:, 1] += -.007 * np.cos(2 * ring) - .005 * np.cos(ring)
+        elif y < 1.01:                                                 # and the cloth blouses out a little above it
+            q[:, [0, 2]] *= 1.008
+            q[:, 1] += -.005 * np.cos(2 * ring) - .003 * np.cos(ring)
         rows.append(q)
-    for rx, zf, zb, sink in ((.158, .068, -.094, 0), (.108, .060, -.090, 0), (.068, .046, -.083, .006)):      # over the shoulders to the neckline
+    for rx, zf, zb, sink in ((.150, .068, -.094, 0), (.108, .060, -.090, 0), (.068, .046, -.083, .006)):      # over the shoulders to the neckline
         a = np.radians(RING)
         z = np.where(np.cos(a) > 0, zf, -zb) * np.cos(a) - .006
         st = np.stack([rx * np.sin(a), np.full(N, 1.40), z], 1)
@@ -223,14 +219,15 @@ def top(b):
     way = q - c
     way[:, 1] = 0
     rows.append(ob.cast(f_neck, c, way, 0, .12) - unit(way) * .006)
-    hole = {(9, 5), (10, 5), (9, 15), (10, 15)}
+    h = HOLE
+    hole = {(h + 1, 5), (h + 2, 5), (h + 1, 15), (h + 2, 15)}
     edge = {(8, 4): .10, (8, 5): .30, (8, 6): .12, (9, 4): .30, (9, 6): .32, (10, 4): .38, (10, 6): .40, (11, 4): .30, (11, 5): .45, (11, 6): .32,
             (9, 3): .05, (9, 7): .06, (10, 3): .06, (10, 7): .08, (7, 5): .08, (12, 5): .06, (11, 3): .05, (11, 7): .05}
     for r, q in enumerate(rows):
         line = []
         for c in range(N):
             m = c if c <= 10 else 20 - c
-            line.append(None if (r, c) in hole else b.add([q[c]], [tidy(w_trunk(q[c], edge.get((r, m), 0)))], "top")[0])
+            line.append(None if (r, c) in hole else b.add([q[c]], [tidy(w_trunk(q[c], edge.get((r - h + 8, m), 0)))], "top")[0])
         ids.append(line)
     # on the image: unrolled from behind, round the front, to behind again
     order = [(10 + i) % N for i in range(N)]
@@ -240,12 +237,12 @@ def top(b):
         v.append(v[-1] + float(np.median(np.linalg.norm(P[r] - P[r - 1], axis=1))))
     v = 1 - np.array(v) / v[-1]
     grid = [[ids[r][c] for c in order] for r in range(len(rows))]
-    u = np.array([(run(P[6], True) + run(P[r], True)) / 2 for r in range(len(rows))])
-    skip = {(r, c) for r in (8, 9, 10) for c in range(N) for h in (4, 5, 14, 15) if order[c] == h}
+    u = np.array([(run(P[7], True) + run(P[r], True)) / 2 for r in range(len(rows))])
+    skip = {(r, c) for r in (h, h + 1, h + 2) for c in range(N) for k in (4, 5, 14, 15) if order[c] == k}
     vv = np.repeat(v[:, None], N + 1, 1)
     b.sheet(grid, u, vv, "top", closed=True, skip=skip)
     # the hem turns under
-    lip = b.add([q * V(.95, 1, .95) + V(0, .02, 0) for q in rows[0]], [tidy(w_trunk(q)) for q in rows[0]], "hem")
+    lip = b.add([q * V(.90, 1, .90) + V(0, .012, 0) for q in rows[0]], [tidy(w_trunk(q)) for q in rows[0]], "hem")
     lip = [lip[c] for c in order]
     b.sheet([lip, grid[0]], [u[0], u[0]], [[.985] * (N + 1), [.965] * (N + 1)], "top", closed=True)
     return ids
@@ -253,32 +250,43 @@ def top(b):
 
 def sleeve(b, ids):
     """The left sleeve grows out of its hole."""
-    loop = [ids[8][5], ids[8][6], ids[9][6], ids[10][6], ids[11][6], ids[11][5], ids[11][4], ids[10][4], ids[9][4], ids[8][4]]
+    h = HOLE
+    loop = [ids[h + r][c] for r, c in ((0, 5), (0, 6), (1, 6), (2, 6), (3, 6), (3, 5), (3, 4), (2, 4), (1, 4), (0, 4))]
     P0 = np.array([b.p[i] for i in loop])
     grid, pts = [loop], [P0]
     side, back = unit(V(1, 0, 0) - UP * UP[0]), V(0, 0, -1)
-    t_all = [.058, .105, .165, .225, .278, .310, .342, .400, .460, .520, .566]
+    t_all = [.060, .110, .170, .232, .272, .305, .338, .380, .465, .566]
     first = P0 - S
     a0 = np.unwrap(np.arctan2(first @ back, -(first @ side)))
     even = np.arange(10) * 2 * math.pi / 10
     for i, t in enumerate(t_all):
-        bend = float(ease(t, .27, .35))
+        bend = float(ease(t, .24, .38))
         ax = unit(UP * (1 - bend) + FO * bend)
         c = S + UP * t if t <= .31 else E + FO * (t - .31)
         sd = unit(V(1, 0, 0) - ax * ax[0])
         bk = np.cross(ax, sd)
         bk = bk if bk[2] < 0 else -bk
-        k = float(ease(t, .0, .16))
+        k = float(ease(t, -.04, .085))                                  # evenly round the arm from the first ring: the hole's own spacing left one flat panel outside
         a = a0 * (1 - k) + even * k
         way = -np.cos(a)[:, None] * sd + np.sin(a)[:, None] * bk
         if t < .12:                                                    # leaning back towards the hole it left
-            way = unit(way + ax * (-.25 * (1 - k)))
+            way = unit(way + ax * (-.55 * (1 - k)))
         q = ob.cast(f_arm, np.tile(c, (10, 1)), way, 0, .16)
+        for _ in range(4 if t < .15 else 0):                           # the cap of the shoulder lies on the melted form, or it is painted as a hollow
+            d = f_top(q)
+            q = q - ob.gradient(f_top, q) * np.where((d < 0) & (d > -.013), d, 0)[:, None]
         u = .72 + .28 * float(ease(t, .02, .10)) if t < .10 else 1.0
-        f = float(ease(t, .262, .358))
+        f = float(ease(t, .235, .385))
         w = {"upper_l": u * (1 - f), "fore_l": f, "collar_l": (1 - u) * .5, "chest": (1 - u) * .5}
         grid.append(b.add(q, [tidy(w)] * 10, "sleeve"))
         pts.append(q)
+    # between the seam and the first ring, one more laid on the melted shoulder, so the cap of it is round
+    q = (pts[0] + pts[1]) / 2
+    for _ in range(4):
+        q = q - ob.gradient(f_top, q) * f_top(q)[:, None]
+    mix = [{k: (b.w[i].get(k, 0) + b.w[j].get(k, 0)) / 2 for k in {**b.w[i], **b.w[j]}} for i, j in zip(grid[0], grid[1])]
+    grid.insert(1, b.add(q, [tidy(w) for w in mix], "sleeve"))
+    pts.insert(1, q)
     ln = np.concatenate([[0], np.cumsum([np.median(np.linalg.norm(pts[i + 1] - pts[i], axis=1)) for i in range(len(pts) - 1)])])
     v = (ln / ln[-1]) * .96
     u = np.array([run(pts[min(3, 11)], True)] * len(pts))
@@ -296,35 +304,38 @@ def w_low(p):
     x, y, z = p
     if y > .60:
         h = float(ease(y, .815, 1.0))
-        m = float(ease(abs(x), .0, .05))
+        m = 1 - (1 - float(ease(abs(x), .0, .05))) * float(ease(y, .745, .835))      # only the fork itself follows both legs
         s, o = ("_l", "_r") if x >= 0 else ("_r", "_l")
         t = 1 - max(h, .5 * (1 - m))
         return {"hips": 1 - t, "thigh" + s: t * (.5 + .5 * m), "thigh" + o: t * (.5 - .5 * m)}
-    k = float(ease(y, KNEE[1] - .062, KNEE[1] + .055))
+    k = float(ease(y, KNEE[1] - .095, KNEE[1] + .105))
     return {"thigh_l": k, "shin_l": 1 - k}
+
+
+SEAT = (1.012, .966, .928, .888, .850)
 
 
 def jeans(b):
     first_p, first_t = len(b.p), len(b.tris)
     pts, grid = [], []
-    for y in (1.00, .945, .905, .870, .838):
+    for y in SEAT:
         q = ob.cast(f_low, np.tile(V(0, y, -.006), (11, 1)), around(COLS), 0, .28)
-        q[:, [0, 2]] *= 1 - .055 * float(ease(y, .875, .925))             # inside the jacket's hem
+        q[:, [0, 2]] *= 1 - .075 * float(ease(y, .945, 1.000))             # inside the jacket's hem
         pts.append(q)
         grid.append(b.add(q, [tidy(w_low(i)) for i in q], "jeans"))
     shared = {g[0] for g in grid} | {g[10] for g in grid}
     fork = b.add([V(0, .812, -.004)], [{"hips": .5, "thigh_l": .25, "thigh_r": .25}], "jeans")[0]
     shared.add(fork)
     u = np.array([run(q) for q in pts])
-    v = np.array([(1.00 - y) / (1.00 - .838) for y in (1.00, .945, .905, .870, .838)])
+    v = np.array([(SEAT[0] - y) / (SEAT[0] - SEAT[-1]) for y in SEAT])
     b.sheet(grid, u, np.repeat(v[:, None], 11, 1), "seat")
     leg = [grid[-1] + [fork]]
     lp = [np.array([b.p[i] for i in leg[0]])]
-    ys = [.795, .735, .660, .590, .540, .497, .455, .390, .310, .220, .130, .070, .028]
+    ys = [.795, .735, .668, .608, .560, .520, .482, .440, .385, .310, .225, .145, .075, .028]
     for y in ys:
         c = V(HIP[0] + .003, y, .003 if y > .3 else .008)
         st = np.tile(c, (12, 1))
-        f = f_leg if y < .70 else (lambda p: smin(f_leg(p), egg(p, (.079, .882, -.062), (.086, .088, .064)), .04))
+        f = f_leg if y < .70 else (lambda p: smin(f_leg(p), egg(p, (.076, .880, -.058), (.084, .088, .066)), .05))
         q = ob.cast(f, st, around(LEG), 0, .14)
         q[:, 0] = np.maximum(q[:, 0], .0035)
         if y < .05:                                                    # the hem dips behind, over the heel
@@ -348,7 +359,7 @@ def jeans(b):
 
 def boot(b):
     #        z     half width  top   sole of it
-    rows = [(-.062, .020, .080, .004), (-.050, .031, .115, .000), (-.012, .034, .130, .000), (.030, .035, .112, .012), (.070, .040, .083, .010),
+    rows = [(-.053, .020, .080, .004), (-.043, .031, .115, .000), (-.012, .034, .130, .000), (.030, .035, .112, .012), (.070, .040, .083, .010),
             (.115, .045, .062, .001), (.155, .042, .048, .000), (.184, .028, .037, .003), (.196, .012, .026, .008)]
     grid, pts = [], []
     x0 = HIP[0]
@@ -457,7 +468,7 @@ PART = .022                                                              # her p
 
 def hair(b):
     first_t = len(b.tris)
-    ys = [.247, .236, .220, .203, .184, .162, .135, .100, .066, .036, .012, -.006]
+    ys = [.2445, .234, .218, .200, .180, .156, .128, .095, .062, .034, .012, -.004]
     n = 23                                                               # columns, edge to edge, round the back
     grid, pts = [], []
     for r, y in enumerate(ys):
@@ -469,11 +480,17 @@ def hair(b):
         q = c + (q - c) * np.where(y > .21, 1.0, wave)[..., None] if np.ndim(wave) else q
         if y > .15:                                                      # lifts either side of the parting, over the crown
             lift = np.exp(-((q[:, 0] - PART) / .009) ** 2) * (q[:, 2] > J[2] - .105)
-            q[:, 1] -= .006 * lift
+            q[:, 1] -= .0015 * lift
+        if y < .21:                                                # thin at its edge: it lies on the forehead and temples
+            s = ob.cast(f_face, np.tile(c, (n, 1)), around(a), 0, .16)
+            s = c + (s - c) * 1.03
+            k = np.zeros(n)
+            k[[0, -1]], k[[1, -2]] = (.55, .22) if y > .05 else (.20, .08)
+            q = q * (1 - k[:, None]) + s * k[:, None]
         if r >= len(ys) - 2:                                             # ends of different lengths, turning in
-            q[:, 1] -= .034 * np.clip(np.cos(np.radians(a)) + .15, 0, 1) * (1 if r == len(ys) - 1 else .45)      # longer in front
+            q[:, 1] -= .026 * np.clip(np.cos(np.radians(a)) + .15, 0, 1) * (1 if r == len(ys) - 1 else .45)      # longer in front
             q[:, 1] += (.008 * np.sin(np.arange(n) * 1.9) + .006 * np.sin(np.arange(n) * 5.3) - .010 * np.cos(np.radians(a)) ** 2 * (np.cos(np.radians(a)) < 0)) * (1 if r == len(ys) - 1 else .4)
-            q[:, [0, 2]] = c[[0, 2]] + (q[:, [0, 2]] - c[[0, 2]]) * (.90 if r == len(ys) - 1 else .97)      # and the ends turn in
+            q[:, [0, 2]] = c[[0, 2]] + (q[:, [0, 2]] - c[[0, 2]]) * (.84 if r == len(ys) - 1 else .94)      # and the ends turn in
         pts.append(q)
         w = [tidy({"head": 1 - .45 * float(ease(-(i[1] - J[1]), -.02, .05)), "neck": .25 * float(ease(-(i[1] - J[1]), -.02, .05)), "chest": .20 * float(ease(-(i[1] - J[1]), -.02, .05))}) for i in q]
         grid.append(b.add(q, w, "hair"))
@@ -519,7 +536,7 @@ def build():
     b.orient(t1)
     # the right sleeve: the left one's mirror, sewn to the right hole
     twin = b.mirror(p1, t1)
-    loop = {ids[r][c]: ids[r][20 - c] for r in (8, 9, 10, 11) for c in (4, 5, 6) if ids[r][c] is not None}
+    loop = {ids[r][c]: ids[r][20 - c] for r in range(HOLE, HOLE + 4) for c in (4, 5, 6) if ids[r][c] is not None}
     for j in range(t1, len(b.tris)):
         if any(i in loop for i in b.tris[j]) and b.p[max(b.tris[j])][0] < 0:
             b.tris[j] = tuple(loop.get(i, i) for i in b.tris[j])
@@ -533,7 +550,9 @@ def build():
 
 
 def hidden(isle, q):
-    """What nothing can see: scalp under the hair, jeans under the jacket."""
+    """What nothing can see: scalp under the hair, jeans under the jacket, the boot's shaft up inside the leg."""
+    if isle == "boot":
+        return q[:, 1].min() > .070 and bool((f_leg(sides(q)) < -.004).all())
     if isle == "face":
         h = q - J
         a = np.degrees(np.arctan2(np.abs(h[:, 0]), h[:, 2] + .012))
@@ -562,8 +581,9 @@ def in_chunks(f, *a, n=150000):
 def occlusion(P, N):
     def one(p, n):
         a = np.zeros(len(p))
+        own = np.clip(f_all(p), -.012, 0)                              # a flat triangle lies a little inside the round form: that is no shade
         for d, w in ((.010, 1.0), (.025, .9), (.055, .7), (.11, .45)):
-            a += w * np.clip((d - f_all(p + n * d)) / d, 0, 1)
+            a += w * np.clip((d - f_all(p + n * d) + own) / d, 0, 1)
         return a / 3.05
     return in_chunks(one, P, N)
 
@@ -595,11 +615,11 @@ def jacket_creases():
         c.append(([trunk_pt(a0 + (a1 - a0) * k, y0 + (y1 - y0) * k) for k in np.linspace(0, 1, 5)], .012, .009 * d))
     for a0, y0, a1, y1, d in ((118, 1.335, 150, 1.262, 1.0), (112, 1.30, 138, 1.20, .8), (160, 1.36, 172, 1.20, .5)):   # and over the back
         c.append(([trunk_pt(a0 + (a1 - a0) * k, y0 + (y1 - y0) * k) for k in np.linspace(0, 1, 5)], .013, .009 * d))
-    c.append(([trunk_pt(a, 1.212 - .0003 * (a - 20)) for a in (14, 26, 40, 52)], .012, .007))                           # under the bust
-    c.append(([trunk_pt(a, .972 + .008 * math.sin(a / 25)) for a in (120, 138, 156, 172)], .012, .008))                 # above the hem behind
+    c.append(([trunk_pt(a, 1.190 - .0003 * (a - 20)) for a in (14, 26, 40, 52)], .012, .007))                           # under the bust
+    c.append(([trunk_pt(a, 1.036 + .008 * math.sin(a / 25)) for a in (120, 138, 156, 172)], .012, .008))                 # above the hem behind
     for t, a0, a1, d in ((.285, -60, 60, 1.0), (.312, -75, 50, 1.1), (.338, -50, 65, .9), (.262, -30, 70, .6)):         # inside the elbow
         c.append(([arm_pt(t + .006 * math.sin(a / 30), a) for a in np.linspace(a0, a1, 5)], .009, .009 * d))
-    for t0, a0, t1, a1, d in ((.07, 60, .19, 140, .8), (.10, 20, .22, -40, .7), (.38, 110, .49, 170, .7), (.40, 20, .50, 80, .6), (.03, 100, .12, 190, .6)):
+    for t0, a0, t1, a1, d in ((.12, 70, .22, 140, .7), (.10, 20, .22, -40, .7), (.38, 110, .49, 170, .7), (.40, 20, .50, 80, .6)):
         c.append(([arm_pt(t0 + (t1 - t0) * k, a0 + (a1 - a0) * k) for k in np.linspace(0, 1, 5)], .011, .007 * d))      # along the sleeve
     return c
 
@@ -688,9 +708,9 @@ def paint_cloth(c, P, N, isle, iu, iv):
         c.lay(front * (band(np.abs(px), .0300, .0314, .0008) * band(y, 1.240, flap_low, .001) + band(px, -.031, .031, .001) * band(y, 1.2395, 1.241, .0008)), THREAD, .4)
         # side pockets: slanted welts
         for sgn in (1, -1):
-            w = lines(P * V(sgn, 1, 1), [trunk_pt(47, 1.075), trunk_pt(60, .985)], .008, .0012) * front
+            w = lines(P * V(sgn, 1, 1), [trunk_pt(46, 1.125), trunk_pt(60, 1.036)], .008, .0012) * front
             c.lay(w, CLOTH_DARK, .75)
-            c.lay(lines(P * V(sgn, 1, 1), [trunk_pt(47, 1.075), trunk_pt(60, .985)], .0125, .001) * front * (1 - w), THREAD, .4)
+            c.lay(lines(P * V(sgn, 1, 1), [trunk_pt(46, 1.125), trunk_pt(60, 1.036)], .0125, .001) * front * (1 - w), THREAD, .4)
         # seams: sides, shoulders, the yoke behind, the centre of the back
         side = band(z + .006, -.0016, .0016, .001) * (ax > .09) * (y < 1.30)
         yoke = (z < -.02) * band(y - .02 * np.cos(np.clip(ax / .16, 0, 1) * 1.5), 1.358, 1.361, .001)
@@ -894,6 +914,8 @@ def paint(b, ss=2):
             c = ob.Coat(len(s), "#6b4a2e")
         out[s] = c.c
     ao = occlusion(P, N)
+    arm = np.isin(K, [names.index(i) for i in ("top", "sleeve")])
+    ao[arm] = np.minimum(ao[arm], .60)                                 # an armpit opens when she sits or reaches: shade, not a black hole
     cloth = np.isin(K, [names.index(i) for i in ("top", "sleeve", "leg", "seat", "boot")])
     skin = np.isin(K, [names.index(i) for i in ("face", "hand")])
     k = (1 - np.where(skin, .38, .55) * ao) * (.80 + .20 * (.5 + .5 * N[:, 1])) * 1.06

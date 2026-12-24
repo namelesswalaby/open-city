@@ -2,23 +2,23 @@
   "model": "town_woman",
   "file": "mods/base/models/town_woman.glb",
   "skin": "mods/base/models/people_painted/town_woman.json",
-  "blender": "5.3.1",
+  "blender": "5.3.0",
   "image": [
     512,
     512
   ],
   "near": {
-    "triangles": 3820,
-    "corners": 2424
+    "triangles": 3916,
+    "corners": 2483
   },
   "far": {
-    "triangles": 1296,
-    "corners": 950
+    "triangles": 1330,
+    "corners": 982
   },
   "parts": {
-    "triangles": 4051,
-    "bytes": 400344
+    "triangles": 4213,
+    "bytes": 408876
   },
-  "skin_bytes": 386716,
+  "skin_bytes": 397229,
   "notes": "One woman, modelled and painted by art/town_woman.py: a smooth skin on the game's nineteen bones, one image."
 }
