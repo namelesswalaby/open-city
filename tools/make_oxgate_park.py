@@ -5,7 +5,8 @@
     python3 tools/make_oxgate_park.py --write         writes the block scenes (mods/base/blocks/oxgate_park_*.tscn)
     python3 tools/make_oxgate_park.py --break=NAME    a made fault, which must FAIL:
         dryberth (no basin under the dock: its boats lie on the bank), berthed (the boats in its inner berths, walled in by its float), hung (no ground brought up under the ramp and the landing),
-        inroad (the bait stall set down on the drive), twice (two things in one place), stale (a block scene not what this writes)
+        inroad (the bait stall set down on the drive), twice (two things in one place), stale (a block scene not what this writes),
+        gauge (the river gauge 8 m out, its walk ending in the air), midraft (the raft in the boats' water)
 
 Who comes here: somebody backs a trailer down the ramp and leaves the truck in the lot; the two hire boats lie at the dock; Bait and Eggs has its
 second stall by the drive, where everyone with a rod must pass it; families have the shelter and its tables; the landing's steps are where the
@@ -13,7 +14,7 @@ summer swimmers go in; the old hands have the pier, 400 m south of the noise.
 
 PLACES is the park, a row a thing. Positions are the map's own metres; `face` is the way a thing's front (its +Z) looks. A thing at the water has a
 height of its own (the river stands at 0 and the park at 1.0); anything else stands on the ground. The six models with `kit_water_` names, the dock and
-the ramp have the water at their -Z, so they face east, to the land. ROOM is kept for what is still to be built.
+the ramp have the water at their -Z, so they face east, to the land.
 tools/make_region.py puts cells() and earthworks() into region.json, the ground after tools/make_oxgate_river.py's north_shore().
 """
 import json
@@ -31,12 +32,14 @@ sys.argv = _argv
 import check_earth as E  # noqa: E402
 
 BREAK = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--break=")), "") if __name__ == "__main__" else ""
-FAULTS = ("dryberth", "berthed", "hung", "inroad", "twice", "stale")
+FAULTS = ("dryberth", "berthed", "hung", "inroad", "twice", "stale", "gauge", "midraft")
 CELL = 100.0
 MAP = os.path.join(ROOT, "mods", "base", "maps", "region.json")
 BLOCKS = os.path.join(ROOT, "mods", "base", "blocks")
 SQUARES = {(-82, 78): ("oxgate_park_north", "The riverside park, the shelter"), (-82, 79): ("oxgate_park_landing", "The riverside park, the landing"),
-           (-82, 81): ("oxgate_park_south", "The riverside park, the fishing pier")}
+           (-82, 81): ("oxgate_park_south", "The riverside park, the fishing pier"),
+           (-82, 85): ("oxgate_park_drain", "The storm drain"), (-83, 89): ("oxgate_park_beach", "The shelf, the bathers' trees"), (-84, 89): ("oxgate_park_raft", "The shelf, the swimming raft"),
+           (-82, 94): ("oxgate_park_gauge", "The river gauge"), (-83, 102): ("oxgate_park_daymark", "The gorge's mouth, the daymark")}
 WORKS, FACE = "oxgate_park_ground", 2.0
 
 DOCK_Z, RAMP_Z, STEPS_Z, PIER_Z = 7868.0, 7914.0, 7826.0, 8092.0
@@ -61,9 +64,16 @@ PLACES = [
     ("Pier", "kit_water_fishing_pier", PIER_X, PIER_Z, "E", 0.0, (24.8, 6.8, 4.3)),
     ("Table4", "oxgate_picnic_table_painted", -8209.0, 8076.0, "S", None, (1.2, 0.8)),
     ("Table5", "oxgate_picnic_table_painted", -8203.0, 8109.0, "W", None, (0.8, 1.2)),
+    # down the gorge: the town's storm drain comes out 450 m up the river from where it swims; the county's gauge is where the bank is steep enough to walk out level
+    ("Outfall", "kit_water_outfall", -8239.3, 8465.0, "E", 0.0, (10.0, 2.6, 12.0)),
+    ("Raft", "kit_water_swim_raft", -8431.0, 8930.0, "E", 0.0, (4.3, 3.1, 2.6)),
+    ("Table6", "oxgate_picnic_table_painted", -8344.0, 8918.0, "S", None, (1.2, 0.8)),
+    ("Table7", "oxgate_picnic_table_painted", -8337.0, 8939.0, "W", None, (0.8, 1.2)),
+    ("Gauge", "kit_water_gauge", -8187.8, 9400.0, "E", 0.0, (6.0, 2.0, 16.0)),
+    ("Daymark", "kit_water_daymark", -8305.0, 10175.0, "E", 0.0, (0.9, 0.9)),
 ]
-BENCHES = [(-8221.0, 7776.0), (-8222.0, 7796.0), (-8222.5, 7846.0), (-8220.0, 8072.0), (-8221.0, 8112.0), (-8222.0, 8128.0)]     # each looks west, over the river
-BINS = [(-8214.0, 7790.0), (-8208.0, 7905.0), (-8219.0, 8084.0)]
+BENCHES = [(-8221.0, 7776.0), (-8222.0, 7796.0), (-8222.5, 7846.0), (-8220.0, 8072.0), (-8221.0, 8112.0), (-8222.0, 8128.0), (-8347.5, 8926.0), (-8347.5, 8933.0)]     # each looks west, over the river
+BINS = [(-8214.0, 7790.0), (-8208.0, 7905.0), (-8219.0, 8084.0), (-8341.0, 8924.0)]
 BOATS = [("HireBoat1", -3.6, -5.7), ("HireBoat2", 4.2, -5.7)]     # alongside the dock's outer float, in its own metres (its two inner berths open to the shore alone: a boat in one is walled in)
 if BREAK == "berthed":
     BOATS = [("HireBoat1", -2.9, 1.7), ("HireBoat2", 4.4, 1.6)]
@@ -74,9 +84,10 @@ PATHS = [(DRIVE[0], DRIVE[2] - DRIVE[3] / 2, DRIVE[1], DRIVE[2] + DRIVE[3] / 2),
          (STEPS_X + 1.0, STEPS_Z - 3.0, -8219.0, STEPS_Z + 3.0), (DOCK_X + 6.4, DOCK_Z - 1.2, -8219.0, DOCK_Z + 1.2),
          (-8217.0, 8051.0, -8215.0, 8140.0), (PIER_X + 3.5, PIER_Z - 1.2, -8217.0, PIER_Z + 1.2)]
 TREES = [(-8204.0, 7762.0, 9.5), (-8171.0, 7793.0, 11.0), (-8183.0, 7822.0, 10.0), (-8206.0, 7838.0, 9.0), (-8168.0, 7844.0, 10.5), (-8199.0, 7861.0, 10.0), (-8172.0, 7873.0, 9.0),
-         (-8204.0, 7884.0, 8.5), (-8199.0, 8063.0, 10.0), (-8178.0, 8078.0, 11.0), (-8207.0, 8094.0, 8.5), (-8174.0, 8106.0, 9.5), (-8196.0, 8124.0, 10.5), (-8207.0, 8140.0, 9.0), (-8172.0, 8137.0, 10.0)]
-ROOM = [("kit_water_outfall", "the storm drain's mouth, on the shelf"), ("kit_water_gauge", "the river gauge: its walk needs a bank 5 m up, on the shelf"),
-        ("kit_water_daymark", "the lake's mouth"), ("kit_water_swim_raft", "off the shelf"), ("kit_boardwalk", "the shelf's wet edge"), ("kit_water_edge_rail", "the shelf's road")]
+         (-8204.0, 7884.0, 8.5), (-8199.0, 8063.0, 10.0), (-8178.0, 8078.0, 11.0), (-8207.0, 8094.0, 8.5), (-8174.0, 8106.0, 9.5), (-8196.0, 8124.0, 10.5), (-8207.0, 8140.0, 9.0), (-8172.0, 8137.0, 10.0),
+         (-8340.0, 8911.0, 10.5), (-8329.0, 8921.0, 9.0), (-8345.0, 8945.0, 11.0), (-8326.0, 8936.0, 10.0), (-8336.0, 8882.0, 9.5), (-8322.0, 8872.0, 10.5)]
+# Not placed: kit_boardwalk (the shelf slopes 5 cm in a metre to the water's edge and is dry grass: nobody needs a deck over it) and kit_water_edge_rail (the park has the river's
+# own rail at the dock, and a rail along a beach keeps nobody from anything).
 BASIS = {"S": (1, 0, 0, 0, 1, 0, 0, 0, 1), "N": (-1, 0, 0, 0, 1, 0, 0, 0, -1), "E": (0, 0, 1, 0, 1, 0, -1, 0, 0), "W": (0, 0, -1, 0, 1, 0, 1, 0, 0)}
 
 
@@ -178,7 +189,7 @@ def check():
         ok("the map and the scenes hold what this tool writes", held and after and not wrong and not absent and len(cells()) == len(SQUARES),
            "the ground %s, %s the north shore's; scenes not as written: %s; not in the map's cells: %s" % ("as written" if held else "NOT as written", "after" if after else "NOT after", ", ".join(wrong) or "none", ", ".join(absent) or "none"))
         gd = open(os.path.join(HERE, "oxgate_gorge.gd"), encoding="utf-8").read()
-        ok("the game's check looks where these things are", "const DOCK := Vector2(%.1f, %.1f)" % (DOCK_X, DOCK_Z) in gd and "const LANDING := Vector2(%.1f, %.1f)" % (STEPS_X, STEPS_Z) in gd, "tools/oxgate_gorge.gd, G18 to G20: the dock at (%.1f, %.1f), the landing at (%.1f, %.1f)" % (DOCK_X, DOCK_Z, STEPS_X, STEPS_Z))
+        ok("the game's check looks where these things are", "const DOCK := Vector2(%.1f, %.1f)" % (DOCK_X, DOCK_Z) in gd and "const LANDING := Vector2(%.1f, %.1f)" % (STEPS_X, STEPS_Z) in gd and "const RAFT := Vector2(%.1f, %.1f)" % next((p[2], p[3]) for p in PLACES if p[0] == "Raft") in gd, "tools/oxgate_gorge.gd, G18 to G21, the raft where it is; the dock at (%.1f, %.1f), the landing at (%.1f, %.1f)" % (DOCK_X, DOCK_Z, STEPS_X, STEPS_Z))
     base = [e for e in works if e["name"].startswith("oxgate_") and not e["name"].endswith("_roll") and not e["name"].startswith(WORKS)]
     land = E.Land(m)
     before, ground = R.Cut(land.at, base).at, R.Cut(land.at, base + mine).at
@@ -272,6 +283,26 @@ def check():
     moved = [(x, z) for z in range(7700, 8200, 2) for x in range(-8260, -8140, 2) if abs(ground((x, z)) - before((x, z))) > 0.02
              and not (abs(z - DOCK_Z) <= 12.1 or RAMP_Z + 8 <= z <= RAMP_Z + 19.5 or abs(z - STEPS_Z) <= 7)]
     ok("the fishing pier stands on the bed", deep > -5.5 and not moved, "the bed %.1f m down at the deepest, its piles 5.5 m; ground moved anywhere but at the dock, the ramp and the landing: %d places" % (-deep, len(moved)))
+    # 6. down the gorge: the drain's stair and wall meet the ground, the gauge's walk comes out level on the bank, the raft floats over water to dive in, every pile
+    #    reaches the bed, and a boat on the river's middle passes the raft and the daymark
+    out, raft, gauge, mark = by["Outfall"], by["Raft"], by["Gauge"], by["Daymark"]
+    at_ = lambda p, a, b: ground(spot("E", (p[2], p[3]), (a, b)))
+    if BREAK == "gauge":
+        gauge[2] -= 8.0
+    if BREAK == "midraft":
+        raft[2] -= 45.0
+    lawn = [at_(out, a, b) for a in (-2.4, 0.0, 2.4) for b in (8.0, 10.0, 12.0)]
+    walk = [at_(gauge, a, 16.0) for a in (-0.6, 0.0, 0.6)]
+    under = [at_(gauge, a, b / 2.0) for a in (-0.6, 0.6) for b in range(0, 31)]
+    dive = max(at_(raft, a, b) for a in (-3.0, 0.0, 3.0, 5.0) for b in (-4.5, -2.0, 0.0, 2.4))
+    bed = min([at_(out, a, b) for a in (-2.5, 2.5) for b in (0.0, -6.5)] + [at_(gauge, 0.0, -4.0), at_(mark, 0.0, 0.0), at_(raft, 0.0, 0.0)])
+    import re as re_
+    row = re_.search(r"const MIDDLE := \[(.*?)\]\n", open(os.path.join(HERE, "oxgate_gorge.gd"), encoding="utf-8").read())[1]
+    mid = [tuple(map(float, q)) for q in re_.findall(r"Vector2\((-?[\d.]+), (-?[\d.]+)\)", row)]
+    past = {p[0]: min(E.seg_dist((p[2], p[3]), a, b) for a, b in zip(mid, mid[1:])) for p in (raft, mark)}
+    ok("the shelf's and the mouth's things meet the ground and the bed", 0.9 <= min(lawn) and max(lawn) <= 1.1 and 4.6 <= min(walk) and max(walk) <= 5.05 and max(under) <= 4.9 and dive <= -2.5 and bed >= -5.0 and min(past.values()) >= 25.0,
+       "the ground at the drain's stair %.2f to %.2f m; at the end of the gauge's walk (5.00) %.2f to %.2f; the water %.1f m deep at the least round the raft; the bed %.1f m down at the most under a pile (they reach 5.5); the raft %.0f m and the daymark %.0f m from the boats' middle line" % (
+           min(lawn), max(lawn), min(walk), max(walk), -dive, -bed, past["Raft"], past["Daymark"]))
     print("OXGATE_PARK: %s" % ("FAIL (%s)" % ", ".join(bad) if bad else "PASS"))
     return 1 if bad else 0
 
