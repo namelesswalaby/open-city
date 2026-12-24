@@ -12,6 +12,7 @@ const Look := preload("res://core/look.gd")
 ## How bright the glow is (Look's glow_power).
 @export var power := 3.0
 
+static var _mats := {}       # [colour, power] -> the one material every sign of it wears
 var lit := 0                 # how many surfaces were lit (the checks read it)
 
 
@@ -29,7 +30,9 @@ func light() -> int:
 			var src: Material = mi.mesh.surface_get_material(i)
 			var role := str(src.resource_name) if src else ""
 			if roles.has(role):
-				var c: Color = roles[role]
-				mi.set_surface_override_material(i, Look.mat(c, {"rough": 0.4, "glow": c, "glow_power": power}))
+				var key := [roles[role], power]
+				if not _mats.has(key):
+					_mats[key] = Look.mat(roles[role], {"rough": 0.4, "glow": roles[role], "glow_power": power})
+				mi.set_surface_override_material(i, _mats[key])
 				n += 1
 	return n
