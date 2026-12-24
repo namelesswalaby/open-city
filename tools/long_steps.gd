@@ -10,7 +10,6 @@ extends SceneTree
 ## step before is that step's. A long step is 12 ms or more of all scripts' _physics_process together; a slow frame is 25 ms or more
 ## from one frame to the next, with the screen's rhythm (vsync) off.
 const Clock := preload("res://core/made_clock.gd")
-const CarLights := preload("res://core/car_lights.gd")
 const CORNER := Vector2(-7262, 7962)
 const ROUND := [Vector2(-7262, 7962), Vector2(-6600, 7920), Vector2(-6200, 7700), Vector2(-7000, 7750)]
 const LONG := 12.0
@@ -32,6 +31,7 @@ class Split extends "res://tools/step_systems.gd":
 		return "vehicle.gd traffic" if n.autopilot else "vehicle.gd others"
 
 var main: Node
+var lights: GDScript           # core/car_lights.gd (loaded once the game stands: this script is read before the autoloads are there)
 var sys: Node
 var amb: Node
 var me: Node3D
@@ -51,7 +51,6 @@ var frames: Array = []
 func _initialize() -> void:
 	how = OS.get_environment("LONG_STEPS") if OS.has_environment("LONG_STEPS") else "stand"
 	secs = float(OS.get_environment("LONG_SECS")) if OS.has_environment("LONG_SECS") else 240.0
-	CarLights.break_own = OS.get_environment("LONG_BEAMS") == "own"
 	change_scene_to_file("res://core/main.tscn")
 	_go()
 
@@ -73,6 +72,8 @@ func _go() -> void:
 		main = current_scene
 	if DisplayServer.get_name() != "headless":
 		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	lights = load("res://core/car_lights.gd")
+	lights.break_own = OS.get_environment("LONG_BEAMS") == "own"
 	main.lag_recorder.folder = ""
 	main.lag_recorder.break_top = true
 	amb = root.get_node("Hooks").get_node("base_ambient")
@@ -317,5 +318,5 @@ func _tell() -> void:
 		kr.append([k, kps[k] / maxi(1, kept.size())])
 	kr.sort_custom(func(a, b): return a[1] > b[1])
 	print("LONG %s KEEPING, %d times, %.2f ms the mean: %s" % [how, kept.size(), kept.map(func(s): return s["keep"]).reduce(func(a, b): return a + b, 0.0) / maxi(1, kept.size()), ", ".join(kr.map(func(e): return "%s %.2f" % e))])
-	print("LONG %s STREET: %s cars wanted, %d out at the end; meshes read back from the card for beams: %d" % [how, amb.stats.get("cars_by_hour"), amb.cars.size(), CarLights.read_back])
+	print("LONG %s STREET: %s cars wanted, %d out at the end; meshes read back from the card for beams: %d" % [how, amb.stats.get("cars_by_hour"), amb.cars.size(), lights.read_back])
 	print("LONG %s DONE" % how)
