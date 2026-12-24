@@ -86483,6 +86483,27 @@ The verdict "the mall's night lights" also fails when a sign light's peak is ove
 
 **Backlog.** From the same review: the pizza place's flue is solid to 5.88 m and drawn to 8.30, and the cap on the bookshop's fin has no solid. `helland` lets 10 cm pass when it looks for flat places without a solid; its landing allows 5.
 
+## Iteration 1055 (2026-12-23 20:40): the falls check (Iteration 973) now has to see a descent, a sustained lean and a limb through a bench (Codex points 8 and 9)
+
+*Written by Claudia, on the Mac.*
+
+**What a player sees.** Nothing new; the game is not changed (tests only, no version step; held on branch `mark/falls-codex`, not landed). Two of Codex's nine points on the falls landing were about the check passing without proving anything.
+
+**What changed.** `tools/fall_cases.gd`:
+- Point 8: stairs and tread must go down at least half of their steps (the descent was only printed); a wall, a corner and stairs must be over their lean for at least 0.3 s in all (a one-frame lean passed). New made faults `--fall-break=reverse` (stairs shoved up the flight) and `=brief` (the wall case over 46 degrees for one frame).
+- Point 9: each limb is now cast to at both ends of its long side as well as its middle, and a loose thing (the bench) counts as well as a solid. New made fault `--fall-break=shin` holds a shin 0.10 m through the floor (shove) and through the bench (bench); `--fall-break=shin,oldlimbs` runs it against the old check.
+- All four are in `--fall-all`'s table of made faults.
+
+**Verified.** Headless on Mark, one copy at a time.
+- Real run of shove, stairs, bench, wall, corner: all verdicts ok (stairs: over 45 degrees 2.08 s and 1.80 m of 1.80 m; wall: 1.65 s).
+- `reverse` FAILs "D stairs: went down 0.00 m of the 1.80 m"; `brief` FAILs "D wall: over 45 degrees for 0.03 s" (and U wall); `shin` FAILs S shove (0.11 m past, the floor) and S bench (0.39 m past, the bench).
+- `shin,oldlimbs` (the old check): S shove and S bench both pass. So the old check missed what the new one sees.
+- Not run: the whole `--fall-all`, and the other seven points.
+
+**Not verified.** The load check (no game file changed); Windows; the guest half.
+
+**Backlog.** Codex points 1 to 7 and the cost note.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
