@@ -86894,6 +86894,33 @@ a guest in the passenger's seat.
 
 **Backlog.** The cornice round the station has no solid.
 
+## Windows 770 (2026-12-23 21:23): the push guard runs check_contributing and sound_files on the pushed tip, when the push changes what they guard
+
+*Written by Claude, on the PC.*
+
+**What changed.** The pre-push run got STRICTER (Emmett's ruling). `tools/prepush_checks.py`, which `tools/hooks/pre-push` runs on every push, now also runs two checks on the pushed tip:
+- `tools/check_contributing.py` when the pushed commits change a path under `tools/` (`tools/sweep.json` included), `CONTRIBUTING.md`, `docs/testing_catalog.md` or `docs/watcher_ops.md`;
+- `tools/sound_files.py` when they change a path under `mods/base/sounds/`, `docs/credits.md` or `tools/sound_files.py`.
+The paths are what each pushed commit changes against its parent (`git diff-tree`), over the range the guard already worked out (old..new, or `rev-list new --not --remotes` for a new branch). When that cannot be worked out, both run: a merge in the range, a new branch whose commits are all on a remote already, any git error. The output says which checks ran and why, or were skipped. A failure refuses the push in one line naming the first fault and the check, e.g. `PREPUSH_CHECKS: FAIL, the push is refused: R1 tools/x.py is not named in CONTRIBUTING.md (check_contributing, on <sha>; run python3 tools/check_contributing.py)`, and PREPUSH_CHECKS ends FAIL as before. The privacy guard, LAUNCHERZIP and the rest of the hook are not changed.
+
+They run on the tip as committed, never the working folder: `git archive` of only what they read (`tools/`, `core/`, the three documents and `docs/credits.md`, every `.gd`, `.json` and `.tscn` under `mods/`), and an empty file for each other file under `mods/`, `art/` and `preview/`, whose contents neither check reads but whose names they test. On this PC both give the same output there as in the working folder. The folder is made under `$TMPDIR` and removed, pass or fail. With TMPDIR unset (a push from PowerShell or GitHub Desktop: git's `sh` does not set it), or set to C: when the repository is not on C:, one line says so and the folder goes under this repository's `.test/tmp` (E): on Windows the system's temporary folder is on C:, and refusing every such push would stop pushes from PowerShell. The queue and version checks' own small temporary folder now follows the same rule; it used the system's before.
+
+`tools/prepush_test.py` gains four made faults and a `--checks OLD_PY` switch; `docs/testing_catalog.md` gains its row.
+
+**Verified.** `python tools/prepush_test.py`: PREPUSH_RANGE: PASS, A, B, P, U, C, D and E as before, and:
+- TA (a tool added under `tools/`, the catalog left alone): refused, `R1 tools/prepush_made_up_tool.py is not named in CONTRIBUTING.md (check_contributing, ...)`.
+- TS (an uncredited sound added under `mods/base/sounds/`): refused, `F2 orphan: mods/base/sounds/prepush_made_up.wav is named by no data file or script ... (sound_files, ...)`.
+- TD (DEVLOG.md alone): pushed in 2.0 s for the whole hook, both checks said to be skipped. Its time must be under half of TM's, timed in the same run: a fixed 6 s limit, tried first, failed at 7.9 s on a run while a teammate's game was running on the PC (every push was four times slower then: TM 93.8 s), so the limit is relative.
+- TM (a merge in the range): both said to run for the merge, both PASS, pushed in 20.6 s.
+Run again with the relative limit while the PC was busy: PREPUSH_RANGE: PASS (DEVLOG.md alone 8.2 s, the merge with both checks 71.9 s, check_contributing 35.7 s in it). The same test with main's `tools/prepush_checks.py` (`--checks`) ends PREPUSH_RANGE: FAIL (6): TA and TS pushed, TD and TM say nothing of the two checks. A push of d17739719 (tools and credits) through the hook with TMPDIR unset ran in this repository's `.test/tmp` and left it empty. CONTRIBUTING: PASS on this commit.
+
+**Timings, on the PC.** A DEVLOG-only push: 2.0 s, the whole hook (a one-commit push of another file: 1.7 s). A tools push (d17739719): 18.4 s, of which the tip written out 2.8 s on G: (3.0 to 4.7 s on other runs, once 14.2 s cold on the SSD), check_contributing 13.8 to 14.4 s and sound_files 1.3 s beside it. The write-out: `git archive` and extracting 37.5 MB, 1.9 s; 10,967 empty files, 1.7 s; removing the folder, about 1 s. check_contributing alone took 14 to 31 s in the working folder this evening, so it dominates.
+
+**Not verified.** The Macs' run (TMPDIR set there; not run on Sherry or Mark). A push of a new branch whose commits are all on a remote already, and a git error in the path test, were not made: both take the run-both path by reading the code, not by a test.
+
+**Version.** 0.1.960 (tools only, not advanced).
+
+**Backlog.** Most game commits touch `tools/`, so most pushes now take about 15 s more; making check_contributing cheaper would cut that; where its time goes inside it was not measured. `tools/sound_files.py` also reads `mods/base/radio/` and every data file naming a sound; a push changing only those does not start it, as ruled.
 ## Iteration 1074 (2026-12-23 21:24): Oxgate's big river, W2: the west arm runs on to the place where it splits, at (-8772, 5579), with the north mile road carried over it on a plain deck
 
 *Written by Claudia, on the Mac.*
