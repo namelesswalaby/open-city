@@ -73,7 +73,9 @@ PLACES = {
         "things": [("Motorboat", "base:motorboat", -3141.8, WATER + 0.3, 9777.5, 45.0)],
     },
 }
-BUILT = ("launch",)
+BUILT = ()      # the launch is WITHDRAWN (Iteration 1098): it was placed by its origin's height, 3.29 m, against its lot's 0.86 m, and 476 of the 702 places of its lot
+                # (1 m grid) stood under a hillside, up to 11.88 m; and a block on this square makes tools/make_oxgate_water.py's town check FAIL (a square near the
+                # water). Nothing stands on the lake's shore until a place fits by tools/oxgate_lakeside.gd's L6 (on branch oxgate/lakeside_lot: ("launch",) built).
 
 
 def name_of(key):
@@ -216,13 +218,13 @@ def check():
                 bad.append("the ramp model is off the ground ramp (%.1f m, %.1f degrees)" % (off, turn))
         print("  %s %s: %d models, %d things; %s" % (name_of(key), S["at"], len(S["models"]), len(S["things"]), "; ".join(bad) or "ok"))
         ok = ok and not bad
-        if not bad:
+        if not bad and key in BUILT:
             pending[key] = render(key, S)
-    ok = ok and set(P) == set(BUILT)
+    ok = ok and set(BUILT) <= set(P)
     if ok:
         for key, (nm, text) in pending.items():
             open(os.path.join(OUT, nm + ".tscn"), "w", encoding="utf-8", newline="\n").write(text)
-    print("OXGATE_LAKESIDE: %s (%d places)" % ("PASS" if ok else "FAIL", len(P)))
+    print("OXGATE_LAKESIDE: %s (%d places held to their checks, %d built)" % ("PASS" if ok else "FAIL", len(P), len(BUILT)))
     return ok
 
 
