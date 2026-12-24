@@ -90030,6 +90030,40 @@ On the host the very long steps are gone, but as many steps of 12 ms or more are
 - The steps of 12 ms or more that are left on the host when people are put down: which work is in them, the cars first.
 - People put down elsewhere still have their body worked out on the spot: a train's riders, people waiting at a bus stop, a shop's keeper (all could wait), and a police crew getting out or a driver pulled from a car (seen, so they may not).
 
+## Iteration 1172 (2026-12-24 04:18): Getting out of a boxed-in bus no longer puts you inside it and kills you
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.1022
+
+**What was wrong.** With both sides of a bus blocked, the use key put its driver 3.2 m ahead of the bus's middle. A bus is 11 m long, so that is inside it. The bus and the body pushed each other apart: the driver was dead within a few steps and the bus was thrown 6 to 8 m up. A guest was left inside the bus, unhurt. `exit_spot` in core/player.gd had three faults: places 3.2 m ahead and behind and 2.6 m up, whatever the vehicle; a look for room that left the vehicle itself out; and, with no room anywhere, a place inside the wall. It was found while looking into the bus lines of Iteration 1150.
+
+**What a player sees now.** They come out at the first place with room for a body: a door, beside it, a step back or on along its side, past its nose or tail, or on its roof. How far out that is comes from the vehicle's own solid shapes, so a mod's long vehicle needs no line of its own. A place with a wall or a ceiling in between does not count. With no room at all they stay in the seat, hear a thud and read "No room to get out"; once there is room, the same key gets them out. Whoever is put out by something else (the host moves them or has the seat back, a blow, drowning) goes all the same, to the nearest room further off.
+
+**Iteration 1150 corrected.** Its title said "and in a bus not every time", and its lines B13 and B14 had the host and the guest "standing in a moving bus". No player can stand there: a bus is solid right through, at all 1071 points looked at of the space its riders are drawn in. The check had put them inside that solid, and what it saw was the solid throwing them out. So the named red B13, the four starts nobody could explain and the numbers for a bus say nothing about being run over. What 1150 changed holds for the houseboat's deck and does nothing for a bus. Getting out boxed in was the one way found by which a player did get inside one.
+
+**The checks.**
+- `bikeboat`: B13 and B14 now stand on the bus's roof, where a player can be. That is a change of what they check, for the reason above: neither stricter nor looser than a line about a place nobody can reach. B13 also counts the bus's solid, and goes red if somebody could one day stand in it.
+- The switch for `bikeboat`'s made fault is out of core/combat.gd. The check puts its faults into the running script itself.
+- New, `wayout` (tools/way_out.gd, started through `--airseat=room`).
+
+**Verified** (Mac, headless, with a guest)
+- `wayout` with the mend: WAYOUT: PASS (run ceeec70508, on main 2a7c9b7f4). On the code as it was: WAYOUT: FAIL (15) (run ac095d01ec, getting out boxed in).
+- Read: those two runs. Walls 0.3 m off both sides of a bus, the tank, a 5.85 m cruiser, a 21 m vehicle made up in the check, and a sedan, which was never wrong; a bus with one side blocked and with both, rolling at 3 m/s; the guest at the wheel of the bus and of the long vehicle, and as a passenger. With the mend: out, no part of the body inside any solid for two seconds, no harm, the vehicle not moved up. As it was: the host in the standing bus and in the long vehicle dead, the vehicles thrown 6 and 4 m up (up to 8 and 14 m in earlier runs); the guest inside the bus and the long vehicle for all two seconds, unhurt; the tank's, the cruiser's and the rolling bus's driver inside it for two steps, unhurt.
+- Read: every place blocked, a bus and a sedan under a ceiling, host and guest: still in the seat, told once, unhurt, and out by the same key once the walls are gone. The host moving a player out of a boxed-in bus: they go, to where they were moved.
+- Read: the way out of all 27 vehicles in the open, left and right, before and after. 25 have not moved. The tank's is 0.25 m further out, the houseboat's 0.35 m higher.
+- Read: a helicopter and a plane standing on the check's floor, and a motorboat on deep water: out, unhurt. The plane's is new there: 1.9 m to the side and 1.5 m back, behind the wing; it was on top of the fuselage. The plane stands a little low on that floor, which used to rule out its side.
+- Its made faults: the old places back, WAYOUT: FAIL (8) (run 15168f0b36, made fault --wayout-break=inside); a refusal that says nothing, WAYOUT: FAIL (2) (run ff50728263, made fault --wayout-break=mute).
+- `bikeboat`: BIKEBOAT: PASS (run 8dd012d52a, on main 2a7c9b7f4). Its made faults: the vehicle runs over who stands on its deck, BIKEBOAT: FAIL (2) (run d8e24daa2a, made fault --bikeboat-break=deck); a vehicle hits who is on its deck or its roof, BIKEBOAT: FAIL (4) (run 6eefe8ba64, made fault --bikeboat-break=roof).
+- Read: ten logged starts of the host on a bus's roof, to 12 m/s, five with Iteration 1150's mend and five with it switched off: never hit, health 100 in all ten.
+- What this can touch: `takecar` TAKECAR: PASS (run 5c91fa6988, on main 2a7c9b7f4), `boarding` BOARDING: PASS (run 13c3251086), `aboard` ABOARD: PASS (run 5692d2949b, on main 2a7c9b7f4), `vehicles` VEHICLES: PASS (0 failed) (run 0b0c04e267, on main 2a7c9b7f4), `crash` CRASH: PASS (run 70e44b3c14, on main 2a7c9b7f4), `airseat` AIRSEAT: PASS (run e8c52f216b, on main 2a7c9b7f4), `notes` NOTES: PASS (run 9ad529f124, on main 2a7c9b7f4).
+
+**Not verified.** Windows. A window: the thud and the line on the screen were not seen or heard, only that the line was sent. An aircraft or a boat boxed in. A bail at speed boxed in. A vehicle on its side against a wall. Drowning or being knocked out of a vehicle with no room round it.
+
+**Backlog.**
+- Known gap: put out by the host with no room within 15 m, a player is put on the vehicle's roof even if that is inside a ceiling.
+- From Iteration 1150, still open: the houseboat thrown 957 m into the air; the edge's beam driving a boat up the beach; somebody who is not a player on a deck; the motorboat's deck; somebody lying on a moving deck.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

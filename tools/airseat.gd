@@ -28,6 +28,12 @@ var road := OS.get_cmdline_user_args().has("--airseat-road")  # both copies, sam
 
 
 func run(m: Node, which: String) -> void:
+	if which == "room" or which == "roomride":       # another check: getting out boxed in (tools/way_out.gd)
+		var way: Node = load("res://tools/way_out.gd").new()
+		way.name = "WayOutCheck"                     # (the same path on both machines: the guest reports to it)
+		m.add_child(way)
+		way.run(m, which)
+		return
 	main = m
 	while not main.in_game or main.local_player() == null:
 		await get_tree().physics_frame

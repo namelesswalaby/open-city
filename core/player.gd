@@ -708,7 +708,7 @@ func _physics_process(delta: float) -> void:
 			_trigger = false
 			_release(false)
 			if vehicle != null:
-				_use()
+				_use(true)
 	if dead and _fall < 1.0:
 		_fall = minf(1.0, _fall + delta / 0.45)
 		var tip := _fall * _fall                               # slowly at first, then all at once
@@ -829,9 +829,9 @@ func _physics_process(delta: float) -> void:
 			riding = -1
 			_update_camera()
 		elif riding >= 0 and vehicle.seat_of(peer_id) != riding:
-			_use()                      # the host has taken us out of the seat
+			_use(true)                  # the host has taken us out of the seat
 		elif riding < 0 and vehicle.driver_id != peer_id:
-			_use()                      # the host has taken the wheel from us (item 724)
+			_use(true)                  # the host has taken the wheel from us (item 724)
 		else:
 			global_position = vehicle.global_position + Vector3.UP * 0.6 if riding < 0 else vehicle.to_global(vehicle.seats[riding])
 			velocity = Vector3.ZERO
@@ -848,7 +848,7 @@ func _physics_process(delta: float) -> void:
 			if vehicle.flooded and water_depth() > float(under_swim["float"]) + float(under_swim["under"]):
 				breath = maxf(0.0, breath - delta / maxf(0.1, float(under_swim["breath"])))
 				if breath <= 0.0:
-					_use()
+					_use(true)
 					return
 			else:
 				breath = minf(1.0, breath + delta / maxf(0.1, float(under_swim["breath_back"])))
@@ -2040,6 +2040,8 @@ func _leave_step(delta: float) -> bool:
 		var carried: Vector3 = vehicle.linear_velocity * float(ex2["bail_keep"])
 		print("PLAYER bails out at %.1f m/s, the use key held %.2f s" % [vehicle.linear_velocity.length(), float(ex2["bail_hold"])])
 		_use()
+		if vehicle != null:
+			return false                                # (no room to: core/player.gd _no_way_out)
 		_ride_v = Vector3(carried.x, 0.0, carried.z)    # thrown on with some of the car's speed, lost on the ground
 		bails_out += 1
 		return true
@@ -2086,7 +2088,8 @@ func _leave_mark_show(share: float) -> void:
 		_leave_mark.find_child("Bar", true, false).value = share
 
 
-func _use() -> void:
+## `must`: not our own doing (the host has the seat back or puts us elsewhere, a blow, a drowning): out we go.
+func _use(must := false) -> void:
 	_stop_drive("Self-drive off")
 	_leave_held = 0.0
 	_leave_fast = false
@@ -2096,13 +2099,18 @@ func _use() -> void:
 	if vehicle != null:
 		var side := 1.0
 		if riding >= 0:
-			vehicle.rpc_id(1, "request_leave_seat")
 			side = -1.0 if vehicle.seats[riding].x < 0.0 else 1.0      # out of the door beside the seat
+		var spot := exit_spot(vehicle, side, must)
+		if spot == Vector3.INF:
+			_no_way_out()
+			return
+		if riding >= 0:
+			vehicle.rpc_id(1, "request_leave_seat")
 		else:
 			vehicle.rpc_id(1, "request_exit")
 		if arm:
 			arm.remove_excluded_object(vehicle.get_rid())
-		global_position = exit_spot(vehicle, side)
+		global_position = spot
 		vehicle = null
 		riding = -1
 		in_car = false
@@ -2835,14 +2843,19 @@ func _under_ground_check(delta: float) -> void:
 	Hooks.emit("player_lifted", {"id": peer_id})
 
 
-## Where someone getting out of a vehicle is put: beside it, measured flat along the
-## ground (a car on its side has its "left" pointing down), first on the side asked for
-## (1: the vehicle's left, where its driver sits; -1: its right), then the other, then ahead, behind and on top, the first with room for a body, and
-## never under the ground there.
-func exit_spot(v: Node3D, first_side: float = 1.0) -> Vector3:
+## Where someone getting out of a vehicle is put: out of a door of its own ("entrances"), else beside it,
+## measured flat along the ground (a car on its side has its "left" pointing down), first on the side asked for
+## (1: the vehicle's left, where its driver sits; -1: its right), then the other; then close along its sides,
+## ahead, behind and on top. The first with nothing between and room for a body, the vehicle itself counted: 3.2 m ahead of an 11 m
+## bus's middle is inside the bus, and its solid killed whoever was put there. So how far out is taken from the
+## solid shapes it has. Never under the ground there. Vector3.INF: there is no room anywhere round it; with
+## `must` (the host has taken the seat, a blow, a drowning) it is then the nearest room further off.
+func exit_spot(v: Node3D, first_side: float = 1.0, must := false) -> Vector3:
 	var b: Basis = v.global_basis
 	var side := Vector3(b.x.x, 0, b.x.z) * signf(first_side)
 	var ahead := Vector3(b.z.x, 0, b.z.z)
+	var box := _solid_box(v)
+	var clear := 0.4                  # a body's half width and a little
 	var offs: Array = []
 	var entrances: Array = v.get("entrances") if v.get("entrances") is Array else []
 	if side.length() > 0.3 and not entrances.is_empty():     # a vehicle with entrances: out of one, our own side's first
@@ -2852,16 +2865,29 @@ func exit_spot(v: Node3D, first_side: float = 1.0) -> Vector3:
 			(ours if signf(at.x) == signf(first_side) else theirs).append(v.to_global(at) - v.global_position)
 		offs.append_array(ours + theirs)
 	if side.length() > 0.3:
-		offs.append(side.normalized() * 1.9)
-		offs.append(-side.normalized() * 1.9)
+		var wide := maxf(-box.position.x, box.end.x) + clear
+		var fore := ahead.normalized() * 1.5 if ahead.length() > 0.3 else Vector3.ZERO
+		for along: Vector3 in [Vector3.ZERO, -fore, fore]:      # (a step back or on: a wing or a post may be just there)
+			offs.append(side.normalized() * 1.9 + along)
+			offs.append(-side.normalized() * 1.9 + along)
+		offs.append(side.normalized() * wide)
+		offs.append(-side.normalized() * wide)
 	if ahead.length() > 0.3:
-		offs.append(ahead.normalized() * 3.2)
-		offs.append(-ahead.normalized() * 3.2)
+		for out: Vector2 in [Vector2(3.2, 3.2), Vector2(box.end.z + clear, -box.position.z + clear)]:
+			offs.append(ahead.normalized() * out.x)
+			offs.append(-ahead.normalized() * out.y)
 	if side.length() <= 0.3:          # on its side: the flat sideways is along the roof and the floor
 		var across := Vector3.UP.cross(ahead).normalized() if ahead.length() > 0.1 else Vector3.RIGHT
 		offs.append(across * 2.4)
 		offs.append(-across * 2.4)
-	offs.append(Vector3.UP * 2.6)
+	var tall: float = (Transform3D(b, Vector3.ZERO) * box).end.y
+	offs.append(Vector3.UP * maxf(2.6, tall))
+	offs.append(Vector3.UP * tall)
+	var near := offs.size()
+	if must:
+		for out in range(2, 16):
+			for turn in 8:
+				offs.append(Vector3(out, 0.0, 0.0).rotated(Vector3.UP, turn * PI * 0.25))
 	var city = _main.get("city") if _main else null
 	var space := get_world_3d().direct_space_state if is_inside_tree() else null
 	var body := CapsuleShape3D.new()
@@ -2869,20 +2895,41 @@ func exit_spot(v: Node3D, first_side: float = 1.0) -> Vector3:
 	body.height = 1.7
 	var query := PhysicsShapeQueryParameters3D.new()
 	query.shape = body
-	query.exclude = [get_rid(), v.get_rid()]
-	var first := Vector3.INF
-	for off in offs:
-		var p: Vector3 = v.global_position + off
+	query.exclude = [get_rid()]
+	for k in offs.size():
+		var p: Vector3 = v.global_position + offs[k]
 		if city != null:
 			p.y = maxf(p.y, float(city.stand_on(p)) + 0.05)     # (a line's box's floor in a tunnel, not the street over it: M1)
-		if first == Vector3.INF:
-			first = p
 		if space == null:
-			break
-		query.transform = Transform3D(Basis(), p + Vector3.UP * 0.95)
-		if space.intersect_shape(query, 1).is_empty():
-			return p + Vector3.UP * 0.2
-	return first + Vector3.UP * 0.4
+			return p + Vector3.UP * 0.4
+		if k < near:                      # not through a wall or a ceiling it stands at
+			var way := PhysicsRayQueryParameters3D.create(v.global_position + Vector3.UP * 0.95, p + Vector3.UP * 0.95, 0xFFFFFFFF, [get_rid(), v.get_rid()])
+			if not space.intersect_ray(way).is_empty():
+				continue
+		for up: float in [0.0, 0.35, 0.7]:      # (a floor that is not the map's own, a bridge's or a car park's, a little over the vehicle's zero)
+			query.transform = Transform3D(Basis(), p + Vector3.UP * (0.95 + up))
+			if space.intersect_shape(query, 1).is_empty():
+				return p + Vector3.UP * (0.2 + up)
+	return v.global_position + Vector3.UP * (tall + 0.05) if must else Vector3.INF
+
+
+## Everything of a vehicle that can be bumped into, as one box in its own space, from the shapes it has.
+func _solid_box(v: Node3D) -> AABB:
+	var all := AABB()
+	for c in v.get_children():
+		if c is CollisionShape3D and c.shape != null and not c.disabled:
+			var one: AABB = c.transform * c.shape.get_debug_mesh().get_aabb()
+			all = one if not all.has_volume() else all.merge(one)
+	return all
+
+
+## Asked to get out with no room for a body anywhere round the vehicle: still in the seat, and told so, with a
+## thump against the door.
+func _no_way_out() -> void:
+	stop_to_leave = false
+	_thud()
+	if _main != null and _main.has_method("tell"):
+		_main.tell("No room to get out")
 
 
 ## Number keys: 0 is bare hands, 1 and up are the weapons in slot order.
@@ -3443,7 +3490,7 @@ func knock_down(v: Vector3) -> void:
 	if Net.sender() != 1 or not is_local or dead:
 		return
 	if vehicle != null:
-		_use()
+		_use(true)
 	if seat != "":
 		unseat(true)
 	if is_instance_valid(board):
@@ -3495,7 +3542,7 @@ func teleport(to: Vector3) -> void:
 	if Net.sender() != 1 or not is_local:
 		return
 	if vehicle != null:
-		_use()
+		_use(true)
 	# A seat asked for and not yet given must not be given after the jump (item 724): withdraw both
 	# requests (the host drops the seat if it already granted it) and forget them.
 	if is_instance_valid(pending_vehicle):

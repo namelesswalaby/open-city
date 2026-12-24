@@ -25,6 +25,7 @@
     {"name": "helland_skids","godot": ["--fixed-fps", "60"], "args": ["--host", "--map=base:region", "--helland=skids"], "pass": "^HELLAND: PASS", "secs": 300, "break": ["--helland-break=squareskids"]},
     {"name": "airseat", "args": ["--host", "--airseat=pilot"], "guest": ["--airseat=ride"], "guest_pass": "^AIRSEAT guest: done, 0 of its own checks failed", "guest_break": ["--airseat-break=order"], "pass": "^AIRSEAT: PASS", "fail": "AIRSEAT FAIL|ERROR|Parse Error", "secs": 240, "weight": 2, "break": ["--airseat-break=hold", "--airseat-break=keys"]},
     {"name": "roadseat", "args": ["--host", "--airseat=pilot", "--airseat-road"], "guest": ["--airseat=ride", "--airseat-road"], "guest_pass": "^AIRSEAT guest: done, 0 of its own checks failed", "guest_break": ["--airseat-break=order"], "pass": "^AIRSEAT: PASS", "fail": "AIRSEAT FAIL|ERROR|Parse Error", "secs": 240, "weight": 2},
+    {"name": "wayout", "args": ["--host", "--airseat=room"], "guest": ["--airseat=roomride"], "pass": "^WAYOUT: PASS", "fail": "WAYOUT FAIL|SCRIPT ERROR|Parse Error", "secs": 300, "weight": 2, "break": ["--wayout-break=inside", "--wayout-break=mute"]},
     {"name": "airbar_ride", "args": ["--host", "--airbar=pilot"], "guest": ["--airbar=ride"], "pass": "^AIRBAR: PASS", "secs": 300, "weight": 2, "break": ["--rule=base:gravity=40"]},
     {"name": "slopes", "godot": ["--fixed-fps", "60"], "args": ["--host", "--slopes"], "pass": "^SLOPES: PASS", "break": ["--rule=base:gravity=0.2", "--slopes-break"]},
     {"name": "traffic", "args": ["--host", "--traffic"], "pass": "^TRAFFIC: PASS"},
@@ -536,7 +537,7 @@
     {"name": "churn", "args": ["--host", "--churn", "--map=base:region", "--churn-joins=12", "--churn-secs=300"], "pass": "^CHURN: PASS", "weight": 4, "secs": 540, "break": ["--churn-break=left", "--churn-break=share", "--churn-break=keep"]},
     {"name": "berth", "args": ["--host", "--berth"], "guest": ["--berth", "--player-secret=berth-guest"], "pass": "^BERTH: PASS", "weight": 2, "secs": 180, "break": ["--berth-break=anyone"]},
     {"name": "freight", "args": ["--host", "--freight"], "guest": ["--freight", "--player-secret=freight-guest"], "pass": "^FREIGHT: PASS", "fail": "SCRIPT ERROR|Parse Error", "exit0": true, "weight": 2, "secs": 300, "break": ["--freight-break=stop"], "guest_break": ["--freight-break=guest", "--freight-break=invert"]},
-    {"name": "bikeboat", "args": ["--host", "--bikeboat"], "guest": ["--bikeboat"], "pass": "^BIKEBOAT: PASS", "fail": "BIKEBOAT FAIL|SCRIPT ERROR|Parse Error", "exit0": true, "secs": 240, "weight": 2, "break": ["--bikeboat-break", "--keep-perimeter"]},
+    {"name": "bikeboat", "args": ["--host", "--bikeboat"], "guest": ["--bikeboat"], "pass": "^BIKEBOAT: PASS", "fail": "BIKEBOAT FAIL|SCRIPT ERROR|Parse Error", "exit0": true, "secs": 240, "weight": 2, "break": ["--bikeboat-break", "--bikeboat-break=deck", "--bikeboat-break=roof", "--keep-perimeter"]},
     {"name": "houseboatprop", "args": ["--host", "--houseboatprop"], "pass": "^HOUSEBOATPROP: PASS", "secs": 150, "weight": 1, "break": ["--houseboatprop-break"]},
     {"name": "houseboat", "args": ["--host", "--houseboat", "--lag=150"], "guest": ["--houseboat", "--lag=150", "--player-secret=houseboat-guest"], "pass": "^HOUSEBOAT: PASS", "weight": 2, "secs": 240, "break": ["--houseboat-break=aboard"]},
 
