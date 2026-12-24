@@ -39,14 +39,14 @@ extends Node
 ##      into it and reaches the park (the road is one lane, one way). A bus is sent round too, as a note, not a gate
 ##   G10 the opening kept for the lift in the bridge's south railing is gated: a person running at it stays on the walk
 ##   G11 on the shortest view, at the bridge's west end before the model is built, the railing's line still stops a person
-##   G12 south of the park (Windows 724; on line B since 727): the bed under the water along the river's middle to the shore, the south end closed
+##   G12 south of the park (Windows 724; on line B since 727): the bed under the water along the river's middle to the shore and out into the lake
 ##       by the land, Water Street's ground and the older flats' squares dry and up where they were, and Bottom Road the
 ##       one other way over the gorge, on a deck from bank to bank, 7.5 m or more over the water
 ##   G13 the bridge's lamps are lit at night, all of them (until its bridge was built G13 was Bottom Road's two closed ends)
 ##   G14 the water's width on line B at ten places: 140 to 190 m, no two neighbours the same (no ruled strip)
 ##   G15 a swimmer off the shelf, the gentle inside of the big bend, comes out onto it with forward alone, goes over 40 m of
 ##       flat ground beside the water and on up the slope to Water Street
-##   G16 a motorboat from beside the park to the closed south end and back, never aground
+##   G16 a motorboat from beside the park out onto the lake and back, never aground
 ##   G17 the flats' squares and Water Street beside the river are dry and at the heights they had before line B was dug
 ## Cars over the bridge are tools/bridges.gd's: `--bridges --bridges-only=row_5_1 --map=base:region`.
 ## Ends with GORGE: PASS or FAIL, and exits nonzero on FAIL.
@@ -61,7 +61,7 @@ const PARK := 1.0
 const BOTTOM_Z := 9550.0             # Bottom Road's line (row_6_1), on its bridge where the gorge crosses it (tools/make_oxgate_river.py)
 const REACH_END := 10050.0           # the gorge's last lowered row of corners, at the shore (the open water is piece 5)
 ## The river's middle south of the park, every 100 m or so, on line B (tools/make_oxgate_river.py, edges_b).
-const MIDDLE := [Vector2(-8300, 8230), Vector2(-8297, 8340), Vector2(-8312, 8440), Vector2(-8347, 8534), Vector2(-8400, 8641), Vector2(-8457, 8748), Vector2(-8480, 8847), Vector2(-8485, 8948), Vector2(-8458, 9046), Vector2(-8421, 9140), Vector2(-8363, 9245), Vector2(-8300, 9347), Vector2(-8242, 9454), Vector2(-8218, 9553), Vector2(-8216, 9653), Vector2(-8222, 9753), Vector2(-8225, 9853), Vector2(-8227, 9953), Vector2(-8233, 10053), Vector2(-8240, 10153)]
+const MIDDLE := [Vector2(-8300, 8230), Vector2(-8297, 8340), Vector2(-8312, 8440), Vector2(-8347, 8534), Vector2(-8400, 8641), Vector2(-8457, 8748), Vector2(-8480, 8847), Vector2(-8485, 8948), Vector2(-8458, 9046), Vector2(-8421, 9140), Vector2(-8363, 9245), Vector2(-8300, 9347), Vector2(-8242, 9454), Vector2(-8218, 9553), Vector2(-8216, 9653), Vector2(-8222, 9753), Vector2(-8225, 9853), Vector2(-8227, 9953), Vector2(-8233, 10053), Vector2(-8240, 10153), Vector2(-8245, 10260)]
 const WIDTH_AT := [8450.0, 8600.0, 8750.0, 8900.0, 9050.0, 9200.0, 9350.0, 9650.0, 9800.0, 9950.0]
 const SHELF_Z := 8900.0              # the middle of the shelf
 ## The land at the middle of each of the flats' squares beside the river, from the map as it was before line B (b0002c6a0): x -8000 and -7900, z 8800 to 9900.
@@ -396,13 +396,14 @@ func run(m: Node) -> void:
 func _south(water: float) -> void:
 	await _put(Vector3(-8470.0, city.height(-8470.0, BOTTOM_Z) + 0.2, BOTTOM_Z + 20.0), Vector3(1, 0, 0))
 	await _wait(1.0)
-	var deep := INF                     # the least depth in the channel, within 30 m of the river's middle, z 8240 to 10010 (its closing slope starts there)
+	var deep := INF                     # the least depth in the channel, within 30 m of the river's middle, z 8240 to 10010
 	for z in range(8240, 10011, 10):
 		for d in range(-30, 31, 10):
 			deep = minf(deep, water - city.height(_middle(float(z)).x + d, float(z)))
-	var shut := INF                     # the land across the closed end, 100 m past the reach's
-	for x in range(-8340, -8099, 20):
-		shut = minf(shut, city.height(float(x), REACH_END + 100.0) - water)
+	var mouth := INF                    # and on out into the lake (until Iteration 992 the end was closed, and this asked for the slope)
+	for z in range(10010, int(REACH_END) + 201, 10):
+		for d in range(-30, 31, 10):
+			mouth = minf(mouth, water - city.height(_middle(float(z)).x + d, float(z)))
 	var street := INF                   # Water Street's ground, its middle and 4 m to its west, from the park's end to Bottom Road
 	for z in range(8400, int(BOTTOM_Z), 20):
 		street = minf(street, minf(city.height(-8050.0, float(z)), city.height(-8054.0, float(z))) - water)
@@ -426,7 +427,7 @@ func _south(water: float) -> void:
 					var b: Vector3 = city.corner_pos(keys[n + 1])
 					decked += absf(b.x - a.x)
 					low = minf(low, minf(a.y, b.y) - water - 1.6)
-			one_road = absf(decked - 400.0) < 0.5
+			one_road = absf(decked - 385.5) < 0.5
 		if way["name"] in [ROAD, "row_5_1", "row_6_1"]:
 			continue
 		for k in keys:
@@ -434,9 +435,9 @@ func _south(water: float) -> void:
 			if f.x > -8700.0 and f.x < TOP + 1.0 and f.y > 8350.0 and f.y < REACH_END + 100.0 and city.height(f.x, f.y) < 20.0:
 				over.append("%s at %s" % [way["name"], f.round()])
 				break
-	_say(deep >= 3.9 and shut > 1.0 and street > 24.0 and flats_lo > 20.0 and over.is_empty() and one_road and low >= 7.5,
-		"G12 south of the park: the channel %.1f m deep at the least within 30 m of its middle from z 8240 to %.0f; at z %.0f the land %.1f m over the water at the least; Water Street's ground %.1f m over it at the least; the flats' squares %.1f to %.1f m; Bottom Road %s, %.1f m clear of the water at the least; other ways over the gorge: %s" % [
-			deep, 10010.0, REACH_END + 100.0, shut, street, flats_lo, flats_hi, "goes over on 400 m of deck" if one_road else "does NOT go over in one piece", low, ", ".join(over) if not over.is_empty() else "none"])
+	_say(deep >= 3.9 and mouth >= 3.0 and street > 24.0 and flats_lo > 20.0 and over.is_empty() and one_road and low >= 7.5,
+		"G12 south of the park: the channel %.1f m deep at the least within 30 m of its middle from z 8240 to %.0f; on out into the lake, to z %.0f, %.1f m deep at the least; Water Street's ground %.1f m over it at the least; the flats' squares %.1f to %.1f m; Bottom Road %s, %.1f m clear of the water at the least; other ways over the gorge: %s" % [
+			deep, 10010.0, REACH_END + 200.0, mouth, street, flats_lo, flats_hi, "goes over on 385 m of deck" if one_road else "does NOT go over in one piece", low, ", ".join(over) if not over.is_empty() else "none"])
 
 
 ## The river's middle at z, south of the park.
@@ -556,7 +557,7 @@ func _shelf(water: float) -> void:
 			"beside Water Street" if me.global_position.x >= TOP + 3.0 else "NOT at Water Street" + held, t, aside])
 
 
-# G16: a motorboat from beside the park, under Bottom Road's bridge, to the closed south end and back.
+# G16: a motorboat from beside the park, under Bottom Road's bridge, out onto the lake and back.
 func _boat(water: float) -> void:
 	var from := Vector2(-8290.0, 8040.0)
 	await _put(Vector3(from.x - 6.0, water - float(s["float"]), from.y), Vector3(0, 0, 1))
@@ -586,7 +587,9 @@ func _boat(water: float) -> void:
 	var south: Array = []
 	for z in range(8140, 9941, 100):
 		south.append(_middle(float(z)))
-	south.append(_middle(9990.0))
+	south.append(_middle(10040.0))
+	south.append(_middle(10140.0))
+	south.append(_middle(10240.0))      # (190 m out on the lake)
 	var north: Array = south.duplicate()
 	north.reverse()
 	north = north.slice(1)
@@ -596,7 +599,7 @@ func _boat(water: float) -> void:
 	var up: float = v.global_basis.y.dot(Vector3.UP)
 	me.auto_drive = null
 	_say(out["there"] and back["there"] and out["aground"] + back["aground"] == 0 and up > 0.8 and minf(out["least"], back["least"]) > 1.0,
-		"G16 a motorboat from beside the park (z %.0f), under Bottom Road's bridge, to the closed south end (z 9990): %s in %.0f s, aground in %d steps, %.1f m under its keel at the least, at %s; and back: %s in %.0f s, aground in %d steps, %.1f m at the least, at %s" % [
+		"G16 a motorboat from beside the park (z %.0f), under Bottom Road's bridge, out onto the lake (z 10240): %s in %.0f s, aground in %d steps, %.1f m under its keel at the least, at %s; and back: %s in %.0f s, aground in %d steps, %.1f m at the least, at %s" % [
 			from.y, "there" if out["there"] else "NOT there, stopped at %s" % out["at"].round(), out["secs"], out["aground"], out["least"], out["least_at"].round(),
 			"there" if back["there"] else "NOT there, at %s" % back["at"].round(), back["secs"], back["aground"], back["least"], back["least_at"].round()])
 	me._use()
