@@ -1,20 +1,36 @@
 extends "res://tools/oxgate_main.gd"
 ## Check: Oxgate's south side and the fairgrounds (tools/make_oxgate_south.py), in the real game on the squares the city builds:
+##   W0 the map has all SQUARES of them, and each scene file stands on it;
 ##   W1 every building there is walked into through its front, 5 m deep: a person's own capsule, floor under it all the way
 ##      and no step over STEP (the grandstand, the sheds, garages and food stands are walked up to only, OPEN);
-##   W2 from the road to each door a person walks with nothing in the way, over the ground as it lies;
+##   W2 from the road to each door a person walks with nothing in the way, over the ground as it lies, no step over STEP;
 ##   W3 out of every drive, and out of every street of the town onto a country road, a car's nose gets to the middle of the
-##      road, over no step higher than 0.35 m (parked cars are looked past);
-##   W4 people have somewhere to walk in every square a town street passes, and nothing solid stands on it.
+##      road, over no step higher than CAR_STEP; and again with the parked cars there, so that none stands in a drive's way;
+##   W4 people have somewhere to walk in every square a town street passes, and nothing solid stands on it;
+##   W5 a car's nose drives every street of STREETS from end to end, on each side of its middle line where a square of ours lies;
+##   W6 what a shed and a garage are like at the front, one of each model: a line to read, not judged (a scene marks them walk_in so
+##      that the ground is held at their floor, core/square.gd, not as a promise that somebody can go in).
+## No walk or drive may climb or fall more than STEEP over LEG metres.
 ##     godot --headless --path . tools/oxgate_south.tscn -- --solo --map=base:region
 ## --squares=74_98,68_97 for those only. Ends with OXGATE_SOUTH_WALK: PASS or FAIL. To see it fail: --break=shut (a pane across
 ## the first house, W1), --break=hedge (a wall before the first door, W2), --break=post (a post in the first drive, W3),
-## --break=foot (a post on the first pavement, W4).
+## --break=kerb (a block 0.3 m high across the first drive, W3), --break=parked (a car's box in the first drive, W3),
+## --break=foot (a post on the first pavement, W4), --break=street (a wall across Saddler Street, W5), --break=lost (a square less, W0).
 
+const SQUARES := 47             # as many as the map has (tools/make_oxgate_south.py, ON_THE_MAP): a new piece puts its own to it
+## The town's streets as long as they are now: corner to corner, corner (i, j) at ((i - .5) * 100, (j - .5) * 100).
+const STREETS := {"Seventh Street": [-67, 88, -67, 93], "Ninth Street": [-69, 91, -69, 96], "Tenth Street": [-66, 91, -66, 96], "Viaduct Street": [-67, 88, -64, 88],
+		"Forge Street": [-67, 89, -65, 89], "Saddler Street": [-69, 91, -65, 91], "Turner Street": [-69, 93, -67, 93], "Wheeler Street": [-69, 94, -64, 94]}
+## The step a car takes, metres. Its wheels roll up anything lower than its sill; a higher one meets the box of its body, whose underside is
+## 0.25 m over the ground (core/vehicle.gd, body_at). A person's is STEP, as at a door: well under the 0.5 m their legs lift (movement/on_foot.json).
+const CAR_STEP := 0.25
+const STEEP := 0.9              # m up or down in LEG
 const OPEN := ["LotBays", "Backstop", "Bleachers", "Shed", "Garage", "Yard", "Bays", "Food", "Table", "Bales", "Grandstand", "StripShed", "PlotShed"]
 ## From a building's middle to its front wall, where a porch, a shelter or a sign stands before it.
 const WALLS := {"School": 8.0}
-var cars: Array[RID] = []       # the parked cars, which are looked past: a car in its own drive is no fault
+var cars: Array[RID] = []       # the parked cars, which are looked past, but for W3's second time out of each drive
+var parked := RID()             # --break=parked: a made one
+var most := [0.0, 0.0]          # the biggest step a person's walk and a car's drive went over
 const LEG := 2.0                # m of a walk at a time, so that it follows the ground
 
 
@@ -39,9 +55,18 @@ func run() -> void:
 		var nm := str(c.get("block", "")).trim_prefix("base:")
 		if nm.begins_with("oxgate_south_") and (only.is_empty() or nm.trim_prefix("oxgate_south_") in only):
 			squares[nm] = Vector2i(int(c["at"][0]), int(c["at"][1]))
-	_say(squares.size() > 0, "W0 %d of the south side's squares are on the map" % squares.size())
-	var spoilt := broke
-	var tally := [0, 0, 0, 0]
+	if broke == "lost":
+		squares.erase(squares.keys()[0])
+	var files := Array(DirAccess.get_files_at("res://mods/base/blocks")).filter(func(f): return str(f).begins_with("oxgate_south_") and str(f).ends_with(".tscn"))
+	_say(squares.size() == (SQUARES if only.is_empty() else only.size()) and files.size() == SQUARES, "W0 %d of the south side's %d squares are on the map, %d scenes in the folder" % [squares.size(), SQUARES if only.is_empty() else only.size(), files.size()])
+	var units := {}                 # each 100 m of a street still to be driven: [vertical?, i, j] -> its street
+	for n: String in STREETS:
+		var c: Array = STREETS[n]
+		for d in maxi(c[2] - c[0], c[3] - c[1]):
+			units[[1, c[0], c[1] + d] if c[0] == c[2] else [0, c[0] + d, c[1]]] = n
+	var driven := {}
+	var kinds := {}	var spoilt := broke
+	var tally := [0, 0, 0, 0, 0]
 	for nm: String in squares:
 		var k: Vector2i = squares[nm]
 		me.global_position = main.ground(Vector3(k.x * 100.0, 0, k.y * 100.0)) + Vector3.UP * 0.5
@@ -81,6 +106,19 @@ func run() -> void:
 			var w: Array = ways[0]
 			_block(Transform3D(Basis.IDENTITY, at.call((w[1] + w[3]) * 0.5, (w[2] + w[4]) * 0.5) + Vector3.UP), Vector3(0.6, 2, 0.6))
 			spoilt = ""
+		if spoilt in ["kerb", "parked"] and not ways.is_empty():
+			var w: Array = ways[0]
+			var a: Vector3 = at.call(w[1], w[2])
+			var b: Vector3 = at.call(w[3], w[4])
+			var face := Basis.looking_at(Vector3(b.x - a.x, 0, b.z - a.z).normalized())
+			if spoilt == "kerb":
+				_block(Transform3D(face, a.lerp(b, 0.5) + Vector3.UP * 0.15), Vector3(4, 0.3, 0.4))
+			else:
+				parked = _block(Transform3D(face, a.lerp(b, 0.5) + Vector3.UP * 0.8), Vector3(1.8, 1.2, 4.2))
+			spoilt = ""
+		if spoilt == "street" and k in [Vector2i(-68, 90), Vector2i(-68, 91)]:
+			_block(Transform3D(Basis.IDENTITY, main.ground(Vector3(-6800, 0, 9050)) + Vector3.UP), Vector3(0.6, 2, 16))
+			spoilt = ""
 		var loops: Array = city._foot_loops(k, city.cells[k], 41.0)
 		if spoilt == "foot" and not loops.is_empty():
 			_block(Transform3D(Basis.IDENTITY, _on_land((loops[0][0] as Vector3).lerp(loops[0][1], 0.4)) + Vector3.UP), Vector3(0.5, 2, 0.5))
@@ -90,6 +128,8 @@ func run() -> void:
 		cars.clear()
 		for v: Node in main.get_node("Entities").find_children("*", "VehicleBody3D", true, false):
 			cars.append((v as VehicleBody3D).get_rid())
+		if parked.is_valid():
+			cars.append(parked)
 		var body := CapsuleShape3D.new()
 		body.radius = 0.3
 		body.height = 1.7
@@ -113,7 +153,7 @@ func run() -> void:
 		for w: Array in walks:
 			var out: Vector3 = at.call(w[3], w[4])
 			var door: Vector3 = way_to.get(str(w[0]), at.call(w[1], w[2]))
-			var met := _walks(body, 0.3, out, door)
+			var met := _walks(body, STEP, out, door)
 			tally[1] += 1
 			if met != "":
 				barred.append("%s (%s)" % [w[0], met])
@@ -123,22 +163,61 @@ func run() -> void:
 		var nose := BoxShape3D.new()
 		nose.size = Vector3(1.9, 1.2, 1.9)
 		for w: Array in ways:
-			var met := _walks(nose, 0.35, at.call(w[1], w[2]), at.call(w[3], w[4]))
+			var met := _walks(nose, CAR_STEP, at.call(w[1], w[2]), at.call(w[3], w[4]))
 			tally[2] += 1
 			if met != "":
 				stuck.append("%s (%s)" % [w[0], met])
+				continue
+			var all := cars
+			cars = []
+			met = _walks(nose, CAR_STEP, at.call(w[1], w[2]), at.call(w[3], w[4]))
+			cars = all
+			if met != "":
+				stuck.append("%s, a parked car in the way (%s)" % [w[0], met])
 		_say(stuck.is_empty(), "W3 %s: a car gets out of its %d drives%s" % [nm, ways.size(), "" if stuck.is_empty() else "; stuck: " + ", ".join(stuck)])
+		var blocked: Array = []
+		for u: Array in units:
+			var side := 0
+			if u[0] == 1 and u[2] == k.y and u[1] in [k.x, k.x + 1]:
+				side = 1 if u[1] == k.x else -1
+			if u[0] == 0 and u[1] == k.x and u[2] in [k.y, k.y + 1]:
+				side = 1 if u[2] == k.y else -1
+			if side == 0:
+				continue
+			var x0: float = (u[1] - 0.5) * 100.0
+			var z0: float = (u[2] - 0.5) * 100.0
+			var a: Vector3 = Vector3(x0 + 3.0 * side, 0, z0 + 1.0) if u[0] == 1 else Vector3(x0 + 1.0, 0, z0 + 3.0 * side)
+			var b: Vector3 = a + (Vector3(0, 0, 98.0) if u[0] == 1 else Vector3(98.0, 0, 0))
+			var met := _walks(nose, CAR_STEP, _on_land(a), _on_land(b))
+			driven[u] = true
+			tally[4] += 98
+			if met != "":
+				blocked.append("%s (%s)" % [units[u], met])
+		_say(blocked.is_empty(), "W5 %s: a car drives its streets%s" % [nm, "" if blocked.is_empty() else "; stopped: " + ", ".join(blocked)])
+		for id: String in built:
+			var n: Node3D = built[id]
+			var g := str(n.scene_file_path).get_file().get_basename()
+			if (id.begins_with("Shed") or id.begins_with("Garage")) and not kinds.has(g):
+				var bounds: AABB = _bounds(n)
+				var w := _way_in(n, maxf(absf(bounds.position.x), bounds.end.x), bounds.end.z, 1.5)
+				kinds[g] = "a way in %.1f m wide (%s, %s)" % [w[1], nm, id] if w[1] >= 0.7 else "shut at the front (%s, %s)" % [nm, id]
 		var on: Array = []
 		for loop: Array in loops:
 			for i in loop.size():
 				var a: Vector3 = _on_land(loop[i])                     # (the loop's own heights may lie under the street)
 				var b: Vector3 = _on_land(loop[(i + 1) % loop.size()])
-				var met := _walks(body, 0.3, a, b) if a.distance_to(b) > 1.0 else ""
+				var met := _walks(body, STEP, a, b) if a.distance_to(b) > 1.0 else ""
 				tally[3] += 1
 				if met != "":
 					on.append("(%.0f, %.0f) to (%.0f, %.0f): %s" % [a.x, a.z, b.x, b.z, met])
 		_say(on.is_empty() and (paved == not loops.is_empty()), "W4 %s: people walk %d of its pavements%s%s" % [nm, loops.size(), "" if paved == not loops.is_empty() else " though it %s" % ("has some" if paved else "has none"), "" if on.is_empty() else "; in the way from " + ", ".join(on)])
-	print("OXGATE_SOUTH_WALK: %s (%d squares, %d buildings, %d walks, %d drives, %d stretches of pavement, %d failed)" % ["PASS" if failed == 0 else "FAIL", squares.size(), tally[0], tally[1], tally[2], tally[3], failed])
+	if only.is_empty():
+		var left: Array = units.keys().filter(func(u): return not driven.has(u)).map(func(u): return "%s at %d, %d" % [units[u], u[1], u[2]])
+		_say(left.is_empty(), "W5 every 100 m of the %d streets was driven (%d)%s" % [STREETS.size(), units.size(), "" if left.is_empty() else "; not: " + ", ".join(left)])
+	for g: String in kinds:
+		print("OXGATE_SOUTH_WALK W6 %s: %s" % [g, kinds[g]])
+	print("OXGATE_SOUTH_WALK biggest step met: a person's %.2f m of %.2f, a car's %.2f m of %.2f" % [most[0], STEP, most[1], CAR_STEP])
+	print("OXGATE_SOUTH_WALK: %s (%d squares, %d buildings, %d walks, %d drives, %d stretches of pavement, %d m of street, %d failed)" % ["PASS" if failed == 0 else "FAIL", squares.size(), tally[0], tally[1], tally[2], tally[3], tally[4], failed])
 	main.quit_quietly(0 if failed == 0 else 1)
 
 
@@ -154,7 +233,7 @@ func _land(p: Vector3) -> float:
 	return hit["position"].y if hit.has("position") else -INF
 
 
-## A shape taken from a to b along the ground, `up` m over it: "" if it gets there, or what is in the way and where.
+## A shape taken from a to b along the ground, `up` m over it, over no step higher than `up`: "" if it gets there, or what is in the way and where.
 func _walks(shape: Shape3D, up: float, a: Vector3, b: Vector3) -> String:
 	var tall: float = shape.height if shape is CapsuleShape3D else shape.size.y
 	var legs := maxi(1, ceili(Vector2(b.x - a.x, b.z - a.z).length() / LEG))
@@ -175,9 +254,18 @@ func _walks(shape: Shape3D, up: float, a: Vector3, b: Vector3) -> String:
 		var y := _land(p)
 		if y == -INF:
 			return "no ground at (%.1f, %.1f)" % [p.x, p.z]
-		if absf(y - last.y) > 0.9:
+		if absf(y - last.y) > STEEP:
 			return "%.2f m up or down in %.1f m at (%.1f, %.1f)" % [y - last.y, LEG, p.x, p.z]
 		p.y = y
+		var foot := last.y                          # every 10 cm of it: a step is what the ground does between two of them
+		var bits := maxi(1, ceili(Vector2(p.x - last.x, p.z - last.z).length() / 0.1))
+		for n in bits:
+			var g := _land(last.lerp(p, float(n + 1) / bits))
+			var up_here := absf(g - foot) if g > -INF else INF
+			if up_here > up:
+				return "a step of %.2f m at (%.1f, %.1f)" % [g - foot, lerpf(last.x, p.x, float(n + 1) / bits), lerpf(last.z, p.z, float(n + 1) / bits)]
+			most[1 if shape is BoxShape3D else 0] = maxf(most[1 if shape is BoxShape3D else 0], up_here)
+			foot = g
 		var lift := Vector3.UP * (up + tall * 0.5 + 0.02)
 		q.motion = p - last
 		q.transform = Transform3D(Basis.IDENTITY, last + lift)

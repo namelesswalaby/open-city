@@ -5,13 +5,14 @@ it in. A drawing and numbers: nothing in the game reads it. x is east, z is sout
 
     python tools/plan_oxgate_master.py            the checks (PLAN_MASTER: PASS or FAIL)
     python tools/plan_oxgate_master.py --draw     and art/map/oxgate_master_plan.png
-    --break=arm | pinch | park | grade | train    made faults, each must FAIL
+    --break=arm | pinch | park | school | grade | train    made faults, each must FAIL
 """
 import contextlib
 import io
 import json
 import math
 import os
+import re
 import sys
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
@@ -42,8 +43,25 @@ MOVED = {
     (25, (-5220, 5850)): [-6300, 5850, -6120, 6000], (26, (-5020, 5850)): [-6100, 5850, -5980, 6000],
     (22, (-6530, 8100)): [-6530, 8100, -6370, 8700],
 }
-# Built since, where they were first agreed and not where this plan would have moved them: the South School and Viaduct Park. The move of each is over once its square is on the map.
-SETTLED = {(26, (-6920, 8900)): "base:oxgate_south_68_89", (25, (-7100, 8900)): "base:oxgate_south_70_89"}
+# Built since, on the ground agreed for them (tools/plan_oxgate_town.py's boxes) and not where this plan would have moved them: the South School, its building 28 m east of
+# where it was drawn and still inside its own ground, and Viaduct Park. The move of each is over once its square is on the map where it was agreed: (its square's scene,
+# the square, a piece of the scene that stands on that ground, the ground).
+SETTLED = {(26, (-6920, 8900)): ("oxgate_south_68_89", (-68, 89), "School", (-6880, 8890, -6780, 9030)),
+           (25, (-7100, 8900)): ("oxgate_south_70_89", (-70, 89), None, (-7060, 8890, -6900, 9030))}
+
+
+def settled_at(cells, block, at, piece, ground):
+    """Is that square's scene on the map at that very square, and its piece on the ground agreed for it?"""
+    if not any(c.get("block") == "base:" + block and tuple(c["at"]) == at for c in cells):
+        return False
+    if piece is None:
+        return True
+    text = open(os.path.join(ROOT, "mods", "base", "blocks", block + ".tscn"), encoding="utf-8").read()
+    m = re.search(r'\[node name="%s"[^\]]*\]\ntransform = Transform3D\(([^)]*)\)' % piece, text)
+    x, z = (float(v) for v in m.group(1).replace(" ", "").split(",")[9:12:2]) if m else (math.inf, math.inf)
+    return ground[0] < at[0] * 100 + x < ground[2] and ground[1] < at[1] * 100 + z < ground[3]
+
+
 if BREAK == "park":
     del MOVED[(25, (-7100, 8900))]
 PARK = [-8230, 7560, -8150, 8320]           # the riverside park, flat, 2 m over the water; the bank climbs behind it to Water Street
@@ -159,8 +177,10 @@ def study():
     ok("every agreed place is dry, 20 m from a bank", near[0][0] >= 20, "%d places; nearest is item %d, %.0f m" % (len(near), near[0][1], near[0][0]))
     lots = sorted((bank(b["poly"]), d) for d, b in W.detail_buildings())
     ok("every signed building and lot is dry, 20 m from a bank", lots[0][0] >= 20, "%d of them; the nearest is %.0f m, %s" % (len(lots), lots[0][0], lots[0][1]))
-    on_map = {c.get("block") for c in json.load(open(os.path.join(ROOT, "mods", "base", "maps", "region.json"), encoding="utf-8"))["cells"]}
-    settled = [k for k in MOVED if SETTLED.get(k) in on_map]
+    cells = json.load(open(os.path.join(ROOT, "mods", "base", "maps", "region.json"), encoding="utf-8"))["cells"]
+    if BREAK == "school":                       # the school's square, somewhere else on the map
+        cells = [dict(c, at=[-68, 60]) if c.get("block") == "base:oxgate_south_68_89" else c for c in cells]
+    settled = [k for k in MOVED if k in SETTLED and settled_at(cells, *SETTLED[k])]
     shut = [q for q in MOVED.items() if q[0][0] != 22 and q[0] not in settled]
     hit = [(k, n) for k, m in shut for n, p, q in PLACED if n not in (3, 25, 26) for c in [[[m[0], m[1]], [m[2], m[1]], [m[2], m[3]], [m[0], m[3]]]]
            if min(p2[0] for p2 in q) < m[2] and max(p2[0] for p2 in q) > m[0] and min(p2[1] for p2 in q) < m[3] and max(p2[1] for p2 in q) > m[1]]
