@@ -17,6 +17,8 @@ extends Node
 ##   B4 a motorboat from the gorge below Main's bridge, under it, up the river to 120 m short of its end and back, never aground
 ##   B5 a swimmer climbs out on both banks at places along the river, with no key but forward
 ##   B6 a person walks up the steepest bank, from the bed's edge to the top
+##   B7 the plain deck of row_4_1 (R02): the road is one road over the river, on 500 m of deck 24 m up; a person walks it from end to end
+##      on its surface and is never under it
 ## Ends with OXGATE_BIGRIVER_GAME: PASS or FAIL, and exits nonzero on FAIL.
 
 const Movement := preload("res://core/movement.gd")
@@ -27,10 +29,11 @@ const MIDDLE := [Vector2(-8300, 7750), Vector2(-8300, 7700), Vector2(-8300, 7650
 	Vector2(-8309.8, 7351.4), Vector2(-8315.9, 7301.7), Vector2(-8324.7, 7252.5), Vector2(-8336.1, 7203.8), Vector2(-8349.7, 7155.7),
 	Vector2(-8365.6, 7108.3), Vector2(-8383.7, 7061.7), Vector2(-8404.2, 7016.1), Vector2(-8426.8, 6971.5), Vector2(-8450.7, 6927.6),
 	Vector2(-8475.8, 6884.4), Vector2(-8502.3, 6842.0), Vector2(-8529.0, 6799.7), Vector2(-8555.4, 6757.3), Vector2(-8582.1, 6715.0),
-	Vector2(-8607.7, 6672.0)]
+	Vector2(-8607.7, 6672.0),
+	Vector2(-8630.4, 6627.5), Vector2(-8650.9, 6581.9), Vector2(-8668.6, 6535.1), Vector2(-8682.0, 6487.0), Vector2(-8690.7, 6437.8), Vector2(-8695.5, 6388.0), Vector2(-8697.0, 6338.1), Vector2(-8694.3, 6288.2), Vector2(-8688.2, 6238.5), Vector2(-8680.7, 6189.1), Vector2(-8672.4, 6139.8), Vector2(-8662.7, 6090.8), Vector2(-8653.8, 6041.6), Vector2(-8647.6, 5992.0), Vector2(-8642.6, 5942.2), Vector2(-8640.7, 5892.3), Vector2(-8643.9, 5842.4), Vector2(-8651.6, 5793.0), Vector2(-8664.1, 5744.6), Vector2(-8682.8, 5698.3), Vector2(-8707.6, 5654.9), Vector2(-8737.3, 5614.8), Vector2(-8772.1, 5578.9)]
 const GORGE_START := Vector2(-8335.0, 8120.0)       # in the gorge's water, south of Main's bridge (z 7950)
 const NORTH_END := 120.0                            # the river's last built place less this is as far as the boat goes
-const SWIM_AT := [2, 5, 8, 11, 14, 17]              # places of MIDDLE the swimmers start from, both banks
+const SWIM_AT := [2, 5, 8, 11, 14, 17, 25, 29, 33, 37, 41, 45]              # places of MIDDLE the swimmers start from, both banks
 
 var main: Node
 var me: Node3D
@@ -43,6 +46,10 @@ var bed := -4.0
 var _spawned: Array = []
 var steep_at := Vector2.ZERO
 var steep_dir := Vector2.ZERO
+var tri_slope := 0.0            # the steepest face of the game's ground (a triangle of a 2 m square), where, and which way is uphill
+var tri_at := Vector2.ZERO
+var tri_up := Vector2.ZERO
+var tri_h: Array = []
 
 
 ## --bigriver-break=...: a bar of ground (or a ridge) added to the map before the city is built (core/main.gd _ready).
@@ -54,9 +61,15 @@ static func made_map(m: Dictionary) -> Dictionary:
 			"line": [[-8700.0, 6700.0], [-8450.0, 6700.0], [-8450.0, 7300.0], [-8700.0, 7300.0]]}]})
 		print("BIGRIVER --bigriver-break=ridge: the land west of the river at x -8700 to -8450, z 6700 to 7300 filled to 60 m")
 		return out
+	if "--bigriver-break=noshore" in args:
+		# the river filled up with ground over 600 m of its length at the middle of a swimmer's place: no shore there, and no water
+		out["earthworks"].append({"name": "bigriver_break_noshore", "face": 6.0, "levels": [{"how": "fill", "y": 6.0,
+			"line": [[-8760.0, 5760.0], [-8500.0, 5760.0], [-8500.0, 6180.0], [-8760.0, 6180.0]]}]})
+		print("BIGRIVER --bigriver-break=noshore: the water filled in at x -8760 to -8500, z 5760 to 6180")
+		return out
 	var bar: Array = [[-8420.0, 7530.0], [-8180.0, 7530.0], [-8180.0, 7570.0], [-8420.0, 7570.0]]
 	if "--bigriver-break=seamreef" in args:
-		bar = [[-8445.1, 6724.7], [-8423.9, 6758.7], [-8610.9, 6875.3], [-8632.1, 6841.3]]
+		bar = [[-8709.6, 5797.2], [-8553.7, 5641.9], [-8582.0, 5613.6], [-8737.8, 5768.9]]
 	out["earthworks"].append({"name": "bigriver_break_reef", "face": 4.0, "levels": [{"how": "fill", "y": 0.5, "line": bar}]})
 	print("BIGRIVER --bigriver-break: a bar of ground 0.5 m over the water across the channel at %s" % [bar[0]])
 	return out
@@ -91,6 +104,7 @@ func run(m: Node) -> void:
 	_ground()
 	_dry()
 	_banks()
+	_triangles()
 	if "--bigriver-only=pictures" in args:
 		await _pictures()
 		get_tree().quit(0)
@@ -98,9 +112,19 @@ func run(m: Node) -> void:
 	if "--bigriver-only=ground" in args:
 		_end()
 		return
+	if "--bigriver-only=swim" in args:
+		await _swimmers()
+		_end()
+		return
+	if "--bigriver-only=boat" in args:
+		await _boat()
+		_end()
+		return
 	await _boat()
 	await _swimmers()
 	await _walk_up()
+	await _walk_face()
+	await _deck()
 	_end()
 
 
@@ -206,7 +230,7 @@ func _ground() -> void:
 func _dry() -> void:
 	var town: Array = []
 	for c in city.map.get("cells", []):
-		if "oxgate" in str(c.get("block", "")) and not "oxgate_gorge" in str(c.get("block", "")):
+		if "oxgate" in str(c.get("block", "")) and not "oxgate_gorge" in str(c.get("block", "")) and not "oxgate_arm_" in str(c.get("block", "")):     # (the smaller arm's own walls stand in its water)
 			town.append(Vector2i(int(c["at"][0]), int(c["at"][1])))
 	var cs: float = city.cell_size
 	var looked := 0
@@ -229,8 +253,10 @@ func _dry() -> void:
 		for n in r.size():
 			var a := Vector2(float(r[n][0]), float(r[n][1]))
 			var b := a if n + 1 >= r.size() else Vector2(float(r[n + 1][0]), float(r[n + 1][1]))
-			if not (a.x > -9300.0 and a.x < -7700.0 and a.y > 6200.0 and a.y < 7750.0):
+			if not (a.x > -9300.0 and a.x < -7700.0 and a.y > 5400.0 and a.y < 7750.0):
 				continue
+			if str(w.get("name", "")) == "row_4_1" and r[n].size() > 2 and n + 1 < r.size() and r[n + 1].size() > 2 and a.x > -8951.0 and a.x < -8449.0:
+				continue                # (the plain deck over the river, B7)
 			var steps := maxi(1, int(a.distance_to(b) / 5.0))
 			for s in steps:
 				var p := a.lerp(b, float(s) / steps)
@@ -285,10 +311,67 @@ func _banks() -> void:
 	for d in range(-1, int(face) + 4, 4):
 		var q := steep_at + steep_dir * d
 		prof.append("%.1f" % _h(q.x, q.y))
+	var fine: Array = []
+	var lastf := _h(steep_at.x, steep_at.y)
+	for d in range(-3, int(face) + 4):
+		var q := steep_at + steep_dir * d
+		var hh := _h(q.x, q.y)
+		if absf(hh - lastf) > 0.9:
+			fine.append("d=%d %.2f->%.2f" % [d, lastf, hh])
+		lastf = hh
+	print("BIGRIVER B3 the metres where it jumps over 0.9 m: %s" % " ".join(fine))
 	print("BIGRIVER B3 the steepest bank at (%.0f, %.0f), the ground every 4 m inward: %s" % [steep_at.x, steep_at.y, " ".join(prof)])
 	_say(steep <= limit and steep > 0.05,
 		"B3 the banks in the game: %d places round the line every 10 m, across the face metre by metre: the steepest falls %.2f m in a metre (%.1f degrees) at (%.0f, %.0f), %d steeper than 27.5 degrees (the builder's arithmetic: 26.8)" % [
 			n, steep, rad_to_deg(atan(steep)), steep_at.x, steep_at.y, over])
+
+
+## The steepest actual face of the ground (core/square.gd _ground_faces: 2 m squares on even metres, two triangles a-b-c and a-c-d), found
+## across the face every 10 m round the line, both triangles of each square (Codex: one direction across the bank misses the slope along the river).
+func _triangles() -> void:
+	var seen := {}
+	var n := 0
+	for k in line.size():
+		var a: Vector2 = line[k]
+		var b: Vector2 = line[(k + 1) % line.size()]
+		var L := a.distance_to(b)
+		if L < 0.5:
+			continue
+		var nrm := Vector2(-(b.y - a.y), b.x - a.x) / L
+		if _depth(a.lerp(b, 0.5) + nrm * 3.0) < 0.0:
+			nrm = -nrm
+		var s := 0.0
+		while s < L:
+			var q0 := a.lerp(b, s / L)
+			s += 10.0
+			if q0.y > 7560.0:
+				continue
+			for d in range(-2, int(face) + 6, 2):
+				var q := q0 + nrm * d
+				var gx := floorf(q.x / 2.0) * 2.0
+				var gz := floorf(q.y / 2.0) * 2.0
+				if absf(gz - 6350.0) < 16.0 and gx > -8960.0 and gx < -8440.0:
+					continue                # (the deck's road verge: open country meets a way steeply, core/ways.gd shaped, card Q63; it is the road's, not the bank's)
+				var key := Vector2i(int(gx), int(gz))
+				if seen.has(key):
+					continue
+				seen[key] = true
+				n += 1
+				var ha := _h(gx, gz)
+				var hb := _h(gx + 2.0, gz)
+				var hc := _h(gx + 2.0, gz + 2.0)
+				var hd := _h(gx, gz + 2.0)
+				# a-b-c: (0,0) (2,0) (2,2); a-c-d: (0,0) (2,2) (0,2): the gradient of each plane in x and z
+				var g1 := Vector2((hb - ha) / 2.0, (hc - hb) / 2.0)
+				var g2 := Vector2((hc - hd) / 2.0, (hd - ha) / 2.0)
+				for g: Vector2 in [g1, g2]:
+					if g.length() > tri_slope:
+						tri_slope = g.length()
+						tri_at = Vector2(gx + 1.0, gz + 1.0)
+						tri_up = g.normalized()
+						tri_h = [ha, hb, hc, hd]
+	print("BIGRIVER B3 the steepest triangle of the ground at (%.0f, %.0f): %.1f degrees, %d squares looked at; its corners a b c d: %s" % [tri_at.x, tri_at.y, rad_to_deg(atan(tri_slope)), n, tri_h])
+	_say(tri_slope <= tan(deg_to_rad(27.5)) and tri_slope > 0.05, "B3b no face of the game's ground steeper than 27.5 degrees: both triangles of %d squares across the face, the steepest %.1f degrees at (%.0f, %.0f)" % [n, rad_to_deg(atan(tri_slope)), tri_at.x, tri_at.y])
 
 
 # ---- B4: the boat ------------------------------------------------------------------------------------------------------------
@@ -312,15 +395,17 @@ func _boat() -> void:
 	var before: Vector2 = MIDDLE[MIDDLE.size() - 2]
 	var stop := end + (before - end).normalized() * NORTH_END
 	for k in MIDDLE.size() - 1:
-		legs.append(MIDDLE[k])
+		if MIDDLE[k].distance_to(end) > NORTH_END + 20.0:         # (no place inside the stop's 120 m: the boat turns back there, not at the slope)
+			legs.append(MIDDLE[k])
 	legs.append(stop)
 	var back: Array = legs.duplicate()
 	back.reverse()
 	back.append(Vector2(-8335.0, 8100.0))
-	var res_out: Dictionary = await _drive(v, legs, "up")
-	var res_back: Dictionary = await _drive(v, back.slice(1), "down")
+	var res_out: Dictionary = await _drive(v, legs, "up", stop)
+	var res_back: Dictionary = await _drive(v, back.slice(1), "down", Vector2(-8335.0, 8100.0))
 	me.auto_drive = Vector3(0, 0, 0)
-	var ok: bool = res_out["reached"] and res_back["reached"] and res_out["aground"] == 0 and res_back["aground"] == 0 and v.global_basis.y.dot(Vector3.UP) > 0.8
+	print("BIGRIVER B4 the farthest the boat went back from its goal: up %.1f m, down %.1f m (25 at most: it turns once, at the goal)" % [res_out["back"], res_back["back"]])
+	var ok: bool = res_out["reached"] and res_back["reached"] and res_out["aground"] == 0 and res_back["aground"] == 0 and v.global_basis.y.dot(Vector3.UP) > 0.8 and res_out["back"] < 25.0 and res_back["back"] < 25.0
 	_say(ok, "B4 the motorboat from the gorge at z %.0f, under Main's bridge, up the river to 120 m short of its end at (%.0f, %.0f): %s in %.0f s, aground in %d steps, the least under its keel %.2f m at (%.0f, %.0f); and back down to z 8100: %s in %.0f s, aground in %d steps, the least under its keel %.2f m at (%.0f, %.0f); health %.0f" % [
 		GORGE_START.y, stop.x, stop.y, "there" if res_out["reached"] else "short (stuck at (%.0f, %.0f))" % [res_out["at"].x, res_out["at"].y], res_out["time"], res_out["aground"], res_out["least"], res_out["least_at"].x, res_out["least_at"].y,
 		"there" if res_back["reached"] else "short (stuck at (%.0f, %.0f))" % [res_back["at"].x, res_back["at"].y], res_back["time"], res_back["aground"], res_back["least"], res_back["least_at"].x, res_back["least_at"].y, v.health])
@@ -340,7 +425,7 @@ func _board(v: Node3D) -> void:
 			return
 
 
-func _drive(v: Node3D, places: Array, what: String) -> Dictionary:
+func _drive(v: Node3D, places: Array, what: String, goal := Vector2.INF) -> Dictionary:
 	var b: Dictionary = v.boat
 	var t := 0.0
 	var aground := 0
@@ -350,8 +435,13 @@ func _drive(v: Node3D, places: Array, what: String) -> Dictionary:
 	var last_log := -10.0
 	var last_pos := Vector2(v.global_position.x, v.global_position.z)
 	var still := 0.0
+	var nearest := INF                  # the closest it has been to `goal`, and how far back from that it has ever gone (the turns are the route's, not the boat's)
+	var back := 0.0
 	while next < places.size() and t < 600.0:
 		var pos := Vector2(v.global_position.x, v.global_position.z)
+		if goal != Vector2.INF:
+			nearest = minf(nearest, pos.distance_to(goal))
+			back = maxf(back, pos.distance_to(goal) - nearest)
 		var target: Vector2 = places[next]
 		if pos.distance_to(target) < 30.0:
 			next += 1
@@ -383,9 +473,21 @@ func _drive(v: Node3D, places: Array, what: String) -> Dictionary:
 				break
 	if next >= places.size():      # (the last place reached: brake, the boat comes to rest well short of the end's slope)
 		me.auto_drive = Vector3(-1.0, 0.0, 0.0)
-		await _wait(4.0)
+		var braked := 0.0
+		while braked < 4.0:             # (the ground is watched through the braking too: Codex found it was not)
+			await get_tree().physics_frame
+			braked += 1.0 / 60.0
+			var under_b := INF
+			for p_local: Vector3 in b["hull"]:
+				var pb: Vector3 = v.global_transform * p_local
+				under_b = minf(under_b, pb.y - _h(pb.x, pb.z))
+			if under_b < least:
+				least = under_b
+				least_at = Vector2(v.global_position.x, v.global_position.z)
+			if float(v.afloat_stats.get("aground", 0.0)) > 0.0:
+				aground += 1
 		me.auto_drive = Vector3(0, 0, 0)
-	return {"reached": next >= places.size(), "time": t, "aground": aground, "least": least, "least_at": least_at, "at": Vector2(v.global_position.x, v.global_position.z)}
+	return {"reached": next >= places.size(), "back": back, "time": t, "aground": aground, "least": least, "least_at": least_at, "at": Vector2(v.global_position.x, v.global_position.z)}
 
 
 # ---- B5: swimmers out ---------------------------------------------------------------------------------------------------------
@@ -406,6 +508,7 @@ func _swimmers() -> void:
 					break
 			if start == Vector2.INF:
 				outs.append("(%.0f, %.0f) side %d: no shore within 120 m" % [MIDDLE[k].x, MIDDLE[k].y, int(sgn)])
+				tried += 1                  # (a missing shore is a place tried and failed, not a place skipped)
 				continue
 			tried += 1
 			var water: float = float(city.water_at(start.x, start.y))
@@ -426,7 +529,7 @@ func _swimmers() -> void:
 			good += int(out_ok)
 			outs.append("(%.0f, %.0f) %s: %s, %s after %.0f s, %.1f m over the water" % [MIDDLE[k].x, MIDDLE[k].y, "east" if sgn > 0 else "west", "swam" if swam else "NOT swimming ('%s')" % me.stance, "out on its feet" if out_ok else "STILL IN ('%s')" % me.stance, tt, _h(here.x, here.y) - water])
 			print("BIGRIVER B5 %s" % outs[-1])
-	_say(good == tried and tried >= 8, "B5 swimmers out at %d of %d bank places tried: %s" % [good, tried, "; ".join(outs)])
+	_say(good == tried and tried == SWIM_AT.size() * 2, "B5 swimmers out at %d of %d bank places tried (all %d wanted): %s" % [good, tried, SWIM_AT.size() * 2, "; ".join(outs)])
 
 
 # ---- B6: up the steepest bank ---------------------------------------------------------------------------------------------------
@@ -455,9 +558,77 @@ func _walk_up() -> void:
 			break
 	Input.action_release("move_fwd")
 	var here := Vector2(me.global_position.x, me.global_position.z)
-	var ok := here.distance_to(foot) >= foot.distance_to(top) - 1.5 and me.global_position.y > top_h - 1.0
+	var ok := here.distance_to(top) < 6.0 and me.global_position.y > top_h - 1.0           # (the intended bank top, not any distance in any direction)
 	_say(ok, "B6 up the steepest bank at (%.0f, %.0f): from its foot (%.0f, %.0f) at %.1f m toward the top %.0f m off at %.1f m: %s after %.0f s, at (%.0f, %.0f), %.1f m" % [
 		p.x, p.y, foot.x, foot.y, low, foot.distance_to(top), top_h, "at the top" if ok else "SHORT", t, here.x, here.y, me.global_position.y])
+
+
+# ---- B6b: up the steepest actual face -------------------------------------------------------------------------------------------
+func _walk_face() -> void:
+	var foot := tri_at - tri_up * 14.0
+	var top := tri_at + tri_up * 14.0
+	await _put(Vector3(foot.x, _h(foot.x, foot.y) + 0.2, foot.y), Vector3(tri_up.x, 0, tri_up.y))
+	await _wait(1.0)
+	Input.action_press("move_fwd")
+	var t := 0.0
+	while t < 40.0:
+		await get_tree().physics_frame
+		t += 1.0 / 60.0
+		if Vector2(me.global_position.x, me.global_position.z).distance_to(top) < 2.0:
+			break
+	Input.action_release("move_fwd")
+	var here := Vector2(me.global_position.x, me.global_position.z)
+	_say(here.distance_to(top) < 6.0, "B6b up the steepest face of the ground (%.1f degrees at (%.0f, %.0f)): 28 m straight up it from (%.0f, %.0f): %s after %.0f s, %.1f m from the top mark, %.1f m up" % [
+		rad_to_deg(atan(tri_slope)), tri_at.x, tri_at.y, foot.x, foot.y, "at the top" if here.distance_to(top) < 6.0 else "SHORT", t, here.distance_to(top), me.global_position.y - _h(foot.x, foot.y)])
+
+
+# ---- B7: the plain deck over the river ---------------------------------------------------------------------------------------------
+func _deck() -> void:
+	var decked := 0.0
+	var low := INF
+	var spans := 0
+	for way: Dictionary in city.ways.list:
+		if way["name"] != "row_4_1":
+			continue
+		var keys: Array = way["keys"]
+		for n in keys.size() - 1:
+			if city.ways.is_deck(keys[n], keys[n + 1]):
+				var a: Vector3 = city.corner_pos(keys[n])
+				var b: Vector3 = city.corner_pos(keys[n + 1])
+				if a.x > -8951.0 and b.x < -8449.0:
+					decked += absf(b.x - a.x)
+					spans += 1
+					low = minf(low, minf(a.y, b.y) - 1.6)
+	var y_end: float = city.height(-8950.0, 6350.0)
+	await _put(Vector3(-8940.0, y_end + 0.6, 6350.0), Vector3(1, 0, 0))
+	await _wait(1.0)
+	Input.action_press("move_fwd")
+	Input.action_press("sprint")
+	var t := 0.0
+	var under := 0
+	var worst := INF
+	var low_at := 0.0
+	while t < 120.0:
+		await get_tree().physics_frame
+		t += 1.0 / 60.0
+		var px: float = me.global_position.x
+		if px > -8460.0:
+			break
+		if px > -8940.0:
+			# (on the deck its surface is the road's own height at this x: the straight line from one end to the other)
+			var want: float = y_end + (city.height(-8450.0, 6350.0) - y_end) * (px + 8950.0) / 500.0
+			var over: float = me.global_position.y - want
+			if over < worst:
+				worst = over
+				low_at = px
+			if over < -0.5:
+				under += 1
+	Input.action_release("move_fwd")
+	Input.action_release("sprint")
+	var arrived: bool = me.global_position.x > -8460.0
+	_say(arrived and under == 0 and absf(decked - 500.0) < 1.0 and low > 7.5 and worst > -0.5,
+		"B7 row_4_1 over the river on a plain deck: %.0f m of deck in %d spans, %.1f m clear over the water at the least (a boat wants 7.5); a person runs it from x -8940 to %.0f in %.0f s, the lowest %.2f m against the deck's line at x %.0f, %d steps under it" % [
+			decked, spans, low, me.global_position.x, t, worst, low_at, under])
 
 
 ## Pictures for a look (with a window, in daylight): up the river from the park's bank, and from the bank at the bend. .test/river_pics/.
@@ -475,7 +646,9 @@ func _pictures() -> void:
 	cam.far = 4000.0
 	cam.fov = 65.0
 	main.add_child(cam)
-	var views := [["r01_up_the_river", Vector3(-8226.0, 30.0, 7660.0), Vector3(-8440.0, 0.0, 6960.0)],
+	var views := [["r02_to_the_split", Vector3(-8520.0, 44.0, 6000.0), Vector3(-8730.0, 0.0, 5620.0)],
+		["r02_the_deck", Vector3(-8990.0, 48.0, 6470.0), Vector3(-8560.0, 16.0, 6330.0)],
+		["r01_up_the_river", Vector3(-8226.0, 30.0, 7660.0), Vector3(-8440.0, 0.0, 6960.0)],
 		["r01_the_bend", Vector3(-8330.0, 38.0, 7290.0), Vector3(-8560.0, 0.0, 6760.0)]]
 	for v: Array in views:
 		var at: Vector3 = v[1]
@@ -529,7 +702,7 @@ func _wait(seconds: float) -> void:
 
 
 func _end() -> void:
-	var want := 3 if "--bigriver-only=ground" in OS.get_cmdline_user_args() else 6
+	var want := 4 if "--bigriver-only=ground" in OS.get_cmdline_user_args() else (5 if "--bigriver-only=boat" in OS.get_cmdline_user_args() else (5 if "--bigriver-only=swim" in OS.get_cmdline_user_args() else 9))
 	print("OXGATE_BIGRIVER_GAME: %s" % ("PASS" if failed == 0 and said >= want else "FAIL (%d failed, %d of %d verdicts)" % [failed, said, want]))
 	await _wait(0.3)
 	get_tree().quit(1 if failed > 0 or said < want else 0)
