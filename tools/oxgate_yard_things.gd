@@ -8,15 +8,17 @@ extends "res://tools/oxgate_field_gate.gd"
 ##      stand on a hoop;
 ##   Y6 between two hoops of the rack a person walks through, and in and back out, and the ground is what is underfoot
 ##      there: nothing holds them in the air at the hoops' height;
-##   Y7 a sedan and a motorcycle thrown at the rack at 10 m/s, front and end, stop at it: a hoop's solid is 5 cm thin;
-##   Y5 a guest does Y2 to Y4 and Y6 on its own machine (the painted ones), and the host sees it stand where it says.
+##   Y7 a sedan and a motorcycle driven at the rack by their own engines, front and end, stop at its face: a hoop's solid is
+##      5 cm thin, so the nearest point of the vehicle is judged and not its middle;
+##   Y5 a guest does Y2 to Y4, Y6 and Y7 on its own machine (the painted ones), and the host sees it stand where it says.
 ##     godot --headless --path . tools/oxgate_yard_things.tscn -- --host --map=base:region --port=N
 ##     godot --headless --path . tools/oxgate_yard_things.tscn -- --join=127.0.0.1 --map=base:region --port=N   (beside it, for Y5)
 ##     ... --yard-things-alone         no guest: Y5 is said to be not run, and is not a pass of it
 ##     ... --yard-things-thrown        Y7 alone, to try a change of the rack's
 ## Ends YARD_THINGS: PASS or FAIL (the guest's own log: YARD_THINGS guest: PASS or FAIL).
 ## To see it fail: --yard-things-break=soft (all three drawn and not solid, as they were until 2026-12-23: Y2, Y4, Y7),
-## --yard-things-break=onebox (one solid round the whole rack, as it was until 2026-12-23: Y6), --yard-things-break=shut (a box across the open bay: Y3), --yard-things-break=guestsoft on the guest (Y5).
+## --yard-things-break=onebox (one solid round the whole rack, as it was until 2026-12-23: Y6),
+## --yard-things-break=deep (the rack's solid 1.2 m further in than what is drawn: Y7), --yard-things-break=shut (a box across the open bay: Y3), --yard-things-break=guestsoft on the guest (Y5).
 
 # what, square, its name there, painted
 const THINGS := [
@@ -32,6 +34,11 @@ const TABLE_END := [Vector3(3.2, 0, -0.25), Vector3(1.0, 0, -0.25)]
 const GAP_X := 0.4               # the middle between two of the rack's hoops
 const STREET := Vector3(-6000, 0, 8447)     # Maple Street, straight and level: the rack stands in the road about here for Y7...
 const STREET_ON := Vector2i(-60, 84)         # ...on this square's edge
+const FRONT := 0.366             # m: the rack's near face before its middle, from the front (half a hoop's depth)
+const END := 1.626               # ...and from the end (the end hoop's far side along it)
+const DEEP_MOST := 0.25          # m a nose may get past the face in the blow (measured: 0.03 to 0.12)
+const DEEP_BY := 1.2             # the made fault "deep"
+var their_rack: Node3D           # on the host, the rack a guest is driving at
 const BODY_MOST := 0.75          # m: a person who is stopped has their middle this close to the face, and not past it
 
 
@@ -130,75 +137,114 @@ func _one_box(thing: Node3D) -> void:
 	wall.position = Vector3(0, 0.43, 0)
 
 
-## Y7: the rack stood in a straight street, and things thrown at it. Where each one's middle ends, in metres before the rack's.
-func _thrown(model: PackedScene, what: String) -> void:
+## Y7: the rack stood in a straight street, and a sedan and a motorcycle driven at it by their own engines. Judged by the
+## nearest point of their solid, not their middle: how far the nose gets past the rack's near face, at the deepest and at the end.
+func _thrown(model: PackedScene, what: String, lead: String) -> void:
 	await _go(STREET_ON, Vector2(0, 40))
 	var waited := 0.0                                          # (a square is shown before its ground bears: wait for a solid)
-	while waited < 60.0 and (_top(_flat(STREET)) == -INF or _top(_flat(STREET) + Vector2(-9, 0)) == -INF or _top(_flat(STREET) + Vector2(-9, -5)) == -INF):
-		_hold(main.ground(STREET + Vector3(-9, 0, -5)) + Vector3.UP * 0.5)
+	while waited < 60.0 and (_top(_flat(STREET)) == -INF or _top(_flat(STREET) + Vector2(-14, 0)) == -INF or _top(_flat(STREET) + Vector2(-14, -5)) == -INF):
+		_hold(main.ground(STREET + Vector3(-14, 0, -5)) + Vector3.UP * 0.5)
 		await _wait(0.25)
 		waited += 0.25
-	if not _say(waited < 60.0, "Y7 the street on square %s bears, after %.1f s" % [STREET_ON, waited]):
+	if not _say(waited < 60.0, "%s the street on square %s bears, after %.1f s" % [lead, STREET_ON, waited]):
 		return
-	for one: Array in [["base:sedan", 0.0, 0.0, "at its front"], ["base:sedan", 90.0, 0.0, "at its end"], ["base:motorcycle", 0.0, 0.0, "at a hoop"], ["base:motorcycle", 0.0, GAP_X, "at a gap"]]:
+	# what, the rack turned, how far its near face is before its middle, where across it, is it judged
+	for one: Array in [["base:sedan", 0.0, FRONT, 0.0, "at its front", true], ["base:sedan", 90.0, END, 0.0, "at its end", true],
+			["base:motorcycle", 0.0, FRONT, 0.0, "at a hoop", true], ["base:motorcycle", 0.0, FRONT, GAP_X, "at a gap", false]]:
 		var at := Vector3.ZERO
 		var ride: RigidBody3D = null
 		for along: float in [0.0, 12.0, -12.0, 24.0, -24.0, 36.0]:          # (a parked car or a tree may have the place)
 			var on := STREET + Vector3(along, 0, 0)                                  # (main.ground adds the land's height to the y it is given: ask from 0)
 			at = main.ground(on)
-			var from: Vector3 = main.ground(on + Vector3(-9.0, 0, float(one[2]))) + Vector3.UP * 0.6
-			_hold(main.ground(on + Vector3(-9.0, 0, -5.0)) + Vector3.UP * 0.3)      # (a spawn is refused more than 12 m off)
-			await _wait(0.5)
-			main.rpc_id(1, "request_spawn", one[0], Transform3D(Basis(Vector3.UP, PI / 2.0), from))
+			var from: Vector3 = main.ground(on + Vector3(-14.0, 0, float(one[3]))) + Vector3.UP * 0.6
+			_hold(main.ground(on + Vector3(-14.0, 0, -5.0)) + Vector3.UP * 0.3)      # (a spawn is refused more than 12 m off)
 			await _wait(1.0)
+			main.rpc_id(1, "request_spawn", one[0], Transform3D(Basis(Vector3.UP, PI / 2.0), from))
+			await _wait(1.5)
 			ride = main.find_entity(one[0], from, 2.0)
 			if ride != null:
 				break
-			print("YARD_THINGS note: Y7 no %s could be put down at %s" % [one[0], str(from.snapped(Vector3.ONE * 0.1))])
-		var rack: Node3D = model.instantiate()
-		main.city.add_child(rack)
-		rack.global_transform = Transform3D(Basis(Vector3.UP, deg_to_rad(-90.0 + float(one[1]))), at)
-		if "soft" in broke:
-			_soften(rack)
-		await _wait(0.3)
-		if _say(ride != null, "Y7 a %s stands in the street before the %s" % [one[0], what]):
-			ride.contact_monitor = true
-			ride.max_contacts_reported = 16
+			print("%s note: %s no %s could be put down at %s" % [tag, lead, one[0], str(from.snapped(Vector3.ONE * 0.1))])
+		var turned := Transform3D(Basis(Vector3.UP, deg_to_rad(-90.0 + float(one[1]))), at)
+		var rack := _stand(model, turned, float(one[2]))
+		if not multiplayer.is_server():
+			rack_here.rpc_id(1, model.resource_path, turned, float(one[2]))     # (the host decides: it needs the rack too)
+		await _wait(0.5)
+		if _say(ride != null, "%s a %s stands in the street before the %s" % [lead, one[0], what]):
+			me.pending_vehicle = ride
+			ride.rpc_id(1, "request_enter")
+			await _wait(1.0)
+			var shapes := ride.find_children("*", "CollisionShape3D", true, false).filter(func(c): return c.shape != null and c.get_parent() == ride and not c.disabled)
+			var face: float = at.x - float(one[2])
+			var deep := -INF
+			var past := -INF
+			var came := 0.0
 			var t := 0.0
-			var told_at := -1                                  # the step the engine first says it touches the rack (late, and by how much differs run to run)
-			var speeds: Array[float] = []
-			var xs: Array[float] = []
-			var was := ride.global_position.x
-			while t < 4.0:
-				if told_at < 0 and t < 1.6:                    # held at 10 m/s until it touches the rack itself
-					ride.sleeping = false
-					ride.linear_velocity = Vector3(10.0, ride.linear_velocity.y, 0)
+			while t < 5.0 and me.vehicle == ride:
+				me.auto_drive = Vector3(1.0, 0, 0)
 				await get_tree().physics_frame
-				var dt := get_physics_process_delta_time()
-				t += dt
-				speeds.append((ride.global_position.x - was) / dt)
-				was = ride.global_position.x
-				xs.append(was)
-				if told_at < 0:
-					for body in ride.get_colliding_bodies():
-						if rack.is_ancestor_of(body):
-							told_at = speeds.size() - 1
-			var short := at.x - ride.global_position.x
-			var last := -1                                     # the last step at full speed before the touch is told: where it ran into something
-			for i in mini(told_at + 1, speeds.size()):
-				if speeds[i] > 9.0:
-					last = i
-			var came := speeds[last] if last >= 0 else 0.0
-			var by := at.x - xs[last] if last >= 0 else INF    # how far before the rack's middle it was then
-			var here: bool = told_at >= 0 and came > 9.0 and by <= short + 1.0
-			var told := "a %s thrown %s: %s, at %.1f m/s until %.2f m before the rack's middle (the touch was told %d steps later), and it came to rest %.2f m before it" % [one[0], one[3], "it never touched the rack" if told_at < 0 else "it touched the rack", came, by, told_at - last if told_at >= 0 else 0, short]
-			if one[2] == 0.0:
-				_say(here and short > 0.0, "Y7 " + told)
+				t += get_physics_process_delta_time()
+				past = -INF
+				for c: CollisionShape3D in shapes:
+					var box: AABB = c.shape.get_debug_mesh().get_aabb()
+					for i in 8:
+						past = maxf(past, (c.global_transform * box.get_endpoint(i)).x - face)
+				if past < -0.05:
+					came = maxf(came, ride.linear_velocity.x)
+				deep = maxf(deep, past)
+			var told := "a %s driven %s by its own engine: it came on at %.1f m/s, its nose got %.3f m past the rack's near face at the deepest and ends %.3f m past it (under 0: short of it); its middle ends %.2f m before the rack's" % [one[0], one[4], came, deep, past, at.x - ride.global_position.x]
+			if one[5]:
+				_say(came > 5.0 and deep > -0.1 and deep <= DEEP_MOST and past <= 0.1, "%s %s" % [lead, told])
 			else:                                              # (a narrow thing may fit between two hoops, as a person does)
-				print("YARD_THINGS note: Y7 " + told)
-			ride.queue_free()
+				print("%s note: %s %s" % [tag, lead, told])
+			me.auto_drive = null
+			me._use()
+			await _wait(1.0)
+		if is_instance_valid(ride):
+			if multiplayer.is_server():
+				ride.queue_free()
+			else:
+				ride_gone.rpc_id(1, ride.get_path())
 		rack.queue_free()
-		await _wait(0.4)
+		if not multiplayer.is_server():
+			rack_gone.rpc_id(1)
+		await _wait(0.6)
+
+
+func _stand(model: PackedScene, where: Transform3D, near: float) -> Node3D:
+	var rack: Node3D = model.instantiate()
+	main.city.add_child(rack)
+	rack.global_transform = where
+	if "soft" in broke:
+		_soften(rack)
+	if "deep" in broke:                                    # (the solid 1.2 m further in than what is drawn, and still short of the middle)
+		_soften(rack)
+		var wall := StaticBody3D.new()
+		var shape := CollisionShape3D.new()
+		shape.shape = BoxShape3D.new()
+		(shape.shape as BoxShape3D).size = Vector3(0.1, 1.0, 3.3)
+		wall.add_child(shape)
+		rack.add_child(wall)
+		wall.global_position = where.origin + Vector3(-near + DEEP_BY + 0.05, 0.5, 0)
+	return rack
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func rack_here(path: String, where: Transform3D, near: float) -> void:
+	their_rack = _stand(load(path), where, near)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func rack_gone() -> void:
+	if is_instance_valid(their_rack):
+		their_rack.queue_free()
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func ride_gone(path: NodePath) -> void:
+	var ride := get_node_or_null(path)
+	if ride != null:
+		ride.queue_free()
 
 
 func _all(guest := false) -> void:
@@ -235,7 +281,7 @@ func _all(guest := false) -> void:
 
 func run() -> void:
 	main = get_parent()
-	get_tree().create_timer(420.0).timeout.connect(func():
+	get_tree().create_timer(560.0).timeout.connect(func():
 		print("%s: FAIL (timed out)" % tag)
 		get_tree().quit(1))
 	while not main.in_game or main.local_player() == null or main.city == null:
@@ -252,7 +298,7 @@ func run() -> void:
 	if not thrown_only:
 		await _all()
 	for m in ["kit_bike_rack_painted", "kit_bike_rack"]:
-		await _thrown(load("res://mods/base/models/%s.glb" % m), m)
+		await _thrown(load("res://mods/base/models/%s.glb" % m), m, "Y7")
 	if thrown_only:
 		print("YARD_THINGS note: Y7 alone was run (--yard-things-thrown): unknown of the rest, not a pass")
 		return _done()
@@ -274,7 +320,7 @@ func run() -> void:
 	var worst := 0.0
 	var stood := 0
 	t = 0.0
-	while t < 200.0 and not guest_seen.has("end"):
+	while t < 300.0 and not guest_seen.has("end"):
 		await _wait(0.1)
 		t += 0.1
 		if guest_seen.has("stands"):                          # it stands still there: where does the host see it?
@@ -296,6 +342,7 @@ func _guest() -> void:
 	while not guest_seen.has("go"):
 		await _wait(0.1)
 	await _all(true)
+	await _thrown(load("res://mods/base/models/kit_bike_rack_painted.glb"), "kit_bike_rack_painted", "Y5 Y7")
 	guest_state.rpc_id(1, {"end": failed})
 	guest_seen["told"] = true
 	await _wait(1.0)

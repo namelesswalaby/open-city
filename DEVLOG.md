@@ -89904,6 +89904,37 @@ Read: on Mark, on the tree with the fourteen in.
 
 Codex's review owed after Saturday's reset.
 
+## Iteration 1169 (2026-12-24 04:03): the bike rack's check judges a car's nose, not its middle, and lets the engine drive it
+
+*Written by Claudia, on the Mac.*
+
+**What was wrong.** Found by Wren (reading Iterations 1103 and 1104). Y7 of `oxgate_yard_things` asked only whether a car's middle stayed short of the rack's middle, so a sedan could stand more than 2 m into a hoop and go through. It forced the car's speed to 10 m/s instead of letting it drive, and a guest never did it. 1103's entry also gave its verdicts as typed words.
+
+**What changed.** The game is as it was, and so is its version.
+- Y7 drives a sedan and a motorcycle by their own engines from 14 m and judges the nearest point of their solid: it came on at more than 5 m/s, its nose got no more than 0.25 m past the rack's near face, and ends no more than 0.1 m past it.
+- A guest does Y7 too, on its own machine.
+- A new made fault, `--yard-things-break=deep`, puts the rack's solid 1.2 m further in than what is drawn.
+
+**Verified.**
+- The yard things check, host and guest, on the main this lands on: YARD_THINGS: PASS (run 05b81d4411, with ...)
+- The new check against the made fault `deep`: YARD_THINGS: FAIL (6), and oxgate_yard_things wants a guest: none was started (run 303cffd1d6, made fault --yard-things-break=deep)
+- The check as it was before, with the same fault put into a copy of it (not kept): it did not notice the fault, (run 9cf6a1268f, on main 360eb18d0)
+- Read: depths, from a run made before the landing. A sedan's nose got at most 0.139 m past the face (the guest's, at the end, 10.1 m/s) and a motorcycle's 0.026 m.
+- For 1103, the rack not solid: YARD_THINGS: FAIL (6), and oxgate_yard_things wants a guest: none was started (run 6068293e30, made fault --yard-things-break=soft)
+- For 1103, one box round the whole rack, as it was before that iteration: YARD_THINGS: FAIL (6), and oxgate_yard_things wants a guest: none was started (run b5fe899d1f, made fault --yard-things-break=onebox)
+- The load check on the merged result, LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run ff2a0f1ff3)
+
+**Put right, Iteration 1103.** Its typed words for what passed and failed are replaced by the runs above; its Y7 figures were measured at the car's middle and at a forced speed. A motorcycle aimed at a gap goes through between two hoops, as a person does: it is noted, not judged.
+
+**Put right, Iteration 1104.** It said the marquee's two brass "rims" are solid. They are not rims: each is a whole trapezoid plate of 62.8 m2 (corners -9.6,17.5; -7.18,21.24; 7.18,21.24; 9.6,17.5), 5.27 to 5.61 m and 3.45 to 3.73 m up. The hall's roof plate's underside and its walls' tops are both at 15.600 m, two faces looking opposite ways.
+**Tried in the game.** Iteration 1104, by a try made for this and not kept:
+- PALACE: PASS (run e2b38c6cf7, on main 360eb18d0): a person set down on the marquee stands at 5.81 m, walking at the upright sign stops 0.67 m from its middle line, and stands on the sign's crown at 18.81 m. Set down over the front ledge they stand on the teal lid beside it, at 5.81 m and not 5.61. The bus, its solid's top at 3.16 m, drives under the marquee (lowest solid 3.45 m). No car reaches the sign.
+- The same try with the palace not solid, PALACE: FAIL (4) (run 4d8bf70fae, the palace's solids switched off)
+
+**Not verified.** Windows, a window, a hand on the stick, a helicopter. What else the palace's new solids meet: only the bus was driven under. Codex's review owed after Saturday's reset.
+
+**Backlog.** Nothing new.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
