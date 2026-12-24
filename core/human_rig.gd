@@ -62,10 +62,10 @@ const LIMP_BONES := {
 	"shin_l": ["shin_l", "shoe_l"], "shin_r": ["shin_r", "shoe_r"]
 }
 
-func install(f, config: Dictionary, street: bool, fixed: Dictionary) -> bool:
-	wardrobe = not street
-	style = 1 + f.number_for(f.pick, "street body") % int(config.count) if street else 0
-	var path: String = f.mod_dir.path_join(config.folder)
+## What core/human_geometry.gd is asked for (the arguments of load_design) for this figure's shape: by its own number,
+## the outfit, the build and, for a woman, the bust and seat.
+static func shape_of(f, config: Dictionary, street: bool) -> Array:
+	var style: int = 1 + f.number_for(f.pick, "street body") % int(config.count) if street else 0
 	var fit: Array = config.get("shoulder_fit", {}).get("%02d" % style, [])
 	var builds: Array = config.get("builds", {}).get("%02d" % style, [])
 	var build := Geometry.AUTHORED
@@ -96,8 +96,19 @@ func install(f, config: Dictionary, street: bool, fixed: Dictionary) -> bool:
 	var jock: Dictionary = config.get("jock", {})
 	if Geometry.athlete(build) > 0.0 and f.number_for(f.pick, "strong jock") % 1000 < int(float(jock.get("strong_share", 0.0)) * 1000.0):
 		power = float(jock.get("strong", 1.0))
+	return [f.mod_dir.path_join(config.folder), style, f.look, false, fit, build, form, curves, power]
+
+## Has this figure's shape still to be worked out? It is begun on another thread if so (core/bodies.gd).
+static func to_come(f, config: Dictionary, street: bool) -> bool:
+	return Geometry.ask.callv(shape_of(f, config, street))
+
+func install(f, config: Dictionary, street: bool, fixed: Dictionary) -> bool:
+	wardrobe = not street
+	Geometry.Bodies.keep = int(config.get("keep_shapes", Geometry.Bodies.keep))
+	var want := shape_of(f, config, street)
+	style = want[1]
 	blood = str(f.def.get("blood", "#8a0a0a"))
-	design = Geometry.load_design(path, style, f.look, false, fit, build, form, curves, power)
+	design = Geometry.load_design.callv(want)
 	if design.is_empty():
 		surface.free()
 		return false

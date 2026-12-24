@@ -863,7 +863,7 @@ func _put_walker(main: Node, city: Node, loop: Array, anchors: Array, kinds: Arr
 			stats["walkers_not_shown"] = int(stats.get("walkers_not_shown", 0)) + 1      # (in plain view: another place)
 			return false
 		stats["nearest_walker_spawn"] = minf(float(stats.get("nearest_walker_spawn", INF)), d_walker)
-	var data := {"id": walker_kind(kinds, randf()), "xform": Transform3D(Basis(), at), "path": route, "path_i": next, "transient": true}
+	var data := {"id": walker_kind(kinds, randf()), "xform": Transform3D(Basis(), at), "path": route, "path_i": next, "transient": true, "body_later": true}      # (unseen, or see-through at first: core/figure.gd "later")
 	if float(city.stream.get("things_fade", 0.0)) > 0.0:
 		data["fade_in"] = float(city.stream["things_fade"])     # (comes in see-through, not snapping into sight: item 162)
 	var mates: Array = []
@@ -938,7 +938,7 @@ func _put_party(main: Node, city: Node, leader: Node, data: Dictionary, mates: A
 			place = at - ahead * 0.9 * (i + 1)        # (no room beside: behind, in file)
 		place = city.ground(Vector3(place.x, 0, place.z)) + Vector3.UP * 0.95
 		var md := {"id": walker_kind(kinds, float(m % 1000) / 1000.0), "xform": Transform3D(Basis(), place), "path": route.duplicate(),
-			"path_i": data["path_i"], "transient": true, "party": data["party"]}
+			"path_i": data["path_i"], "transient": true, "party": data["party"], "body_later": true}
 		if data.has("fade_in"):
 			md["fade_in"] = data["fade_in"]
 		md.merge(people.spawn_data(m, place))
@@ -3276,7 +3276,7 @@ func _put_at_door(main: Node, city: Node, loops: Array, anchors: Array, kinds: A
 			route.reverse()
 		var lane := Vector3(randf_range(-0.9, 0.9), 0, randf_range(-0.9, 0.9))
 		route = route.map(func(p): return p + lane)
-		var data := {"id": walker_kind(kinds, randf()), "xform": Transform3D(Basis(), at), "path": route, "path_i": 0, "transient": true}
+		var data := {"id": walker_kind(kinds, randf()), "xform": Transform3D(Basis(), at), "path": route, "path_i": 0, "transient": true, "body_later": true}
 		var who := 0
 		if people != null:
 			who = int(people.who_for(pair[1]))

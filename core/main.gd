@@ -2,6 +2,7 @@ extends Node3D
 ## The game itself: builds the map, starts or joins a session, spawns players and things,
 ## and draws the menus.
 
+const Bodies := preload("res://core/bodies.gd")
 const Player := preload("res://core/player.gd")
 const FadeIn := preload("res://core/fade_in.gd")
 const Prop := preload("res://core/prop.gd")
@@ -2262,6 +2263,10 @@ func _ready() -> void:
 			var thief: Node = load("res://tools/takecar.gd").new()
 			add_child(thief)
 			thief.run(self)
+		elif arg == "--bodyshapes":      # check, both halves (host and guest): nobody's drawn body is worked out while the game stands still for it (tools/body_shapes.gd; with --draw-bodies)
+			var body_shapes: Node = load("res://tools/body_shapes.gd").new()
+			add_child(body_shapes)
+			body_shapes.run(self)
 		elif arg == "--shaderplaces":    # check, both halves (host and guest): the engine's places for per-instance shader values do not run out in Oxgate (tools/shader_places.gd; with --map=base:region)
 			var shader_places: Node = load("res://tools/shader_places.gd").new()
 			add_child(shader_places)
@@ -4219,6 +4224,11 @@ func leave_to_title(note: String = "") -> void:
 	Net.been_to_title = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	get_tree().change_scene_to_packed(packed)
+
+
+## The world is left or the game closes (before anything in it is freed): no body is still being worked out on another thread.
+func _exit_tree() -> void:
+	Bodies.finish()
 
 
 func quit_quietly(code: int = 0) -> void:

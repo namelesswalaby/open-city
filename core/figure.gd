@@ -58,7 +58,15 @@ const Aboard := preload("res://core/aboard.gd")      # (what carries the body: s
 const KICK_TIME := 0.16          # seconds for a shot's kick to settle
 
 var def: Dictionary = {}
-var human: HumanRig
+## The body it is drawn with (null: none, the model is drawn). Whoever asks for it has it: one that is still being worked out
+## (`later`, in build) is waited for, so nobody meets a half made one.
+var human: HumanRig:
+	get:
+		if not _coming.is_empty():
+			_body_now()
+		return human
+var _coming: Dictionary = {}     # how to dress it once its shape is there; empty: nothing is awaited
+static var at_once := false      # made fault (tools/body_shapes.gd, --bodyshapes-break=atonce): nobody waits, as before 2026-12-24
 var step_metres := 0.0
 var motion: PersonMotion
 var parts: Dictionary = {}       # part name -> Node3D
@@ -152,12 +160,14 @@ func build(figure_id: String, colors: Dictionary = {}, o: Dictionary = {}) -> bo
 	if def.has("motion"):
 		motion = PersonMotion.new(parts, def["motion"], number_for(pick, "motion"))
 	if def.has("human_rig") and not o.get("mechanical", false) and drawn_here:
-		human = HumanRig.new()
-		if human.install(self, def.human_rig, bool(o.get("street_looks", false)), o.get("fixed", {})):
-			add_child(human)
+		var how := {"street": bool(o.get("street_looks", false)), "fixed": o.get("fixed", {})}
+		# "later": this one is put down where nobody sees them, so a shape not met before is worked out on another thread
+		# (20 ms of it) and they are drawn from the frame it is there, two or three on. Until then nothing is drawn.
+		if bool(o.get("later", false)) and not at_once and _rig().to_come(self, def.human_rig, how.street):
+			_coming = how
+			_model.visible = false
 		else:
-			human.free()
-			human = null
+			_put_on(how)
 	var near: Dictionary = def.get("near", {})
 	for part_name in near:
 		var g := parts.get(part_name) as GeometryInstance3D
@@ -167,6 +177,36 @@ func build(figure_id: String, colors: Dictionary = {}, o: Dictionary = {}) -> bo
 	# Nothing to animate (a car): no need to run every frame.
 	set_process(not (def.get("swing", {}).is_empty() and def.get("knees", {}).is_empty() and def.get("poses", {}).is_empty() and def.get("flinch", {}).is_empty()))
 	return true
+
+
+## The script its body is drawn by: its to_come says whether the shape has still to be worked out, its install puts it on.
+func _rig() -> GDScript:
+	return HumanRig
+
+
+func _put_on(how: Dictionary) -> void:
+	human = _rig().new()
+	if human.install(self, def.human_rig, how.street, how.fixed):
+		add_child(human)
+	else:
+		human.free()
+		human = null
+
+
+## Is its body still being worked out? (Asking for `human` would wait for it.)
+func body_to_come() -> bool:
+	return not _coming.is_empty()
+
+
+func _body_now() -> void:
+	var how := _coming
+	_coming = {}
+	_model.visible = true
+	_put_on(how)
+	if human != null:
+		for node in human.original:       # (it may be fading in: core/fade_in.gd)
+			human.surface.transparency = node.transparency
+			break
 
 
 ## The walk: the figure works out its own speed from how far it moved, so it needs nothing
@@ -216,6 +256,10 @@ func carrier() -> Node3D:
 
 
 func _process(delta: float) -> void:
+	if not _coming.is_empty():
+		if _rig().to_come(self, def.human_rig, _coming.street):
+			return
+		_body_now()
 	if parts.is_empty() or not drawn_here or not is_visible_in_tree():
 		return
 	if human != null:

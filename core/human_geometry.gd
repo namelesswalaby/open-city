@@ -2,6 +2,7 @@ extends RefCounted
 ## Rigid skin. Each vertex is authored in its joint's local coordinates. The
 ## high and low meshes share the same bind, bone order and colour slots.
 const Look := preload("res://core/look.gd")
+const Bodies := preload("res://core/bodies.gd")
 const BONES := ["hips", "waist", "chest", "neck", "head",
 	"collar_l", "upper_l", "fore_l", "hand_l", "thigh_l", "shin_l", "shoe_l",
 	"collar_r", "upper_r", "fore_r", "hand_r", "thigh_r", "shin_r", "shoe_r"]
@@ -51,7 +52,6 @@ void fragment(){
 }
 """
 static var shader: Shader
-static var cache := {}
 static var wardrobe := {}
 static var plain: ShaderMaterial
 
@@ -72,7 +72,29 @@ static func material(roles: Dictionary, painted: bool, fixed := {}) -> ShaderMat
 		plain = mat
 	return mat
 
+## A person's shape, with its near and far mesh: the kept one, or worked out here and now (about 20 ms: see core/bodies.gd).
 static func load_design(folder: String, id: int, choices: Dictionary, cabin := false, fit: Array = [], build := AUTHORED, form := 0.0, curves := Vector3.ONE, power := 1.0) -> Dictionary:
+	var job := _job(folder, id, choices, cabin, fit, build, form, curves, power)
+	return Bodies.now(job) if _can_make(job) else {}
+
+## The same arguments: has this shape still to come? If it is new it is begun now, on another thread.
+static func ask(folder: String, id: int, choices: Dictionary, cabin := false, fit: Array = [], build := AUTHORED, form := 0.0, curves := Vector3.ONE, power := 1.0) -> bool:
+	var job := _job(folder, id, choices, cabin, fit, build, form, curves, power)
+	return Bodies.ask(job) if _can_make(job) else false
+
+static func _can_make(job: Dictionary) -> bool:
+	if Bodies.cache.has(job.key):
+		return true
+	if not FileAccess.file_exists(job.stem):
+		return false
+	if not job.pieces.is_empty():
+		var folder: String = job.stem.get_base_dir()
+		if not wardrobe.has(folder):
+			wardrobe[folder] = JSON.parse_string(FileAccess.get_file_as_string(folder.path_join("pieces.json")))
+		job.book = wardrobe[folder]
+	return true
+
+static func _job(folder: String, id: int, choices: Dictionary, cabin: bool, fit: Array, build: Vector2, form: float, curves: Vector3, power: float) -> Dictionary:
 	var stem := folder.path_join("%02d.json" % id)
 	var pieces := []
 	if id == 0:
@@ -89,15 +111,20 @@ static func load_design(folder: String, id: int, choices: Dictionary, cabin := f
 		key_name += "|power%.2f" % power
 	if form > 0.0:
 		key_name += "|form%.2f|%.2f,%.2f,%.2f" % [form, curves.x, curves.y, curves.z]
-	if cache.has(key_name):
-		return cache[key_name]
-	if not FileAccess.file_exists(stem):
-		return {}
-	var item = JSON.parse_string(FileAccess.get_file_as_string(stem))
+	return {"key": key_name, "stem": stem, "pieces": pieces, "cabin": cabin, "fit": fit, "build": build, "form": form, "curves": curves, "power": power, "work": _work_out}
+
+## The work itself, on whichever thread: it reads the outfit's file and `job`, and writes job.out (core/bodies.gd).
+static func _work_out(job: Dictionary) -> void:
+	var pieces: Array = job.pieces
+	var cabin: bool = job.cabin
+	var fit: Array = job.fit
+	var build: Vector2 = job.build
+	var form: float = job.form
+	var curves: Vector3 = job.curves
+	var power: float = job.power
+	var item = JSON.parse_string(FileAccess.get_file_as_string(job.stem))
 	if not item is Dictionary:
-		return {}
-	if not pieces.is_empty() and not wardrobe.has(folder):
-		wardrobe[folder] = JSON.parse_string(FileAccess.get_file_as_string(folder.path_join("pieces.json")))
+		return
 	# Fit once per design, before computing face normals. Keep the same
 	# pivots and upper body taper across both levels of detail.
 	var span_ratio := 1.0
@@ -153,15 +180,14 @@ static func load_design(folder: String, id: int, choices: Dictionary, cabin := f
 				for part in ["thigh", "shin", "shoe"]:
 					names.erase(part + side)
 		if not builder.add_parts(item[level], names):
-			return {}
-		if not pieces.is_empty() and not builder.add_parts(wardrobe[folder], pieces, BONES.find("head")):
-			return {}
+			return
+		if not pieces.is_empty() and not builder.add_parts(job.book, pieces, BONES.find("head")):
+			return
 		if level == "near" and not cabin:
 			item.bounds = builder.bounds
 			item.spans = builder.spans
 		item[level] = builder.finish()
-	cache[key_name] = item
-	return item
+	job.out = item
 
 const SHOULDERS_IN := 0.9
 const HIPS_OUT := 1.07
@@ -466,7 +492,7 @@ static func limb_meshes(item: Dictionary) -> Dictionary:
 	item.limbs = out
 	return out
 
-func finish() -> ArrayMesh:
+func finish() -> Array:
 	var array := []
 	array.resize(Mesh.ARRAY_MAX)
 	array[Mesh.ARRAY_VERTEX] = points
@@ -475,6 +501,4 @@ func finish() -> ArrayMesh:
 	array[Mesh.ARRAY_TEX_UV] = tags
 	array[Mesh.ARRAY_BONES] = bones
 	array[Mesh.ARRAY_WEIGHTS] = weights
-	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, array)
-	return mesh
+	return array

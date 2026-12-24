@@ -89982,6 +89982,54 @@ Codex's review owed after Saturday's reset.
 
 **Backlog.** The arm's next piece, card R06, under `col_-2_2`'s bridge.
 
+## Iteration 1171 (2026-12-24 04:15): a new walker's body is worked out on another thread: no 20 ms step for it
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.1021
+
+*Written by Claude, on the Mac.*
+
+**What was wrong.** The body a person is drawn with (the mesh, not the solid body) is worked out in script the first time its shape is met: outfit, build and, for women, bust, seat and waist, 1,291 shapes in all. That took about 20 ms. It was done as the person was put down in the street, inside a physics step, some ten times a minute at Main and Sixth in Oxgate. A plain headless run draws no bodies, so it never showed there.
+
+**What a player sees now.** The step no longer waits. The shape is worked out on another thread, and the walker is drawn from the frame it is ready, about three later. The street puts walkers down out of sight, or 60 m off or more and see-through at first, so nobody appears late in view: of all the bodies that came after their person, the nearest one a player could have seen was 61 m off, still see-through. The check goes red if one comes late nearer than 55 m in plain view.
+
+**What is changed.**
+- `core/bodies.gd` (new): the one place where bodies are worked out ahead, kept and let go, for any kind of body. The other thread reads files and makes lists of numbers; the meshes are made on the main thread, one body a frame.
+- Whoever asks for a body before it is ready gets it at once (`human` in `core/figure.gd` waits for it). So somebody who is shot, or loses their head, in the frame they are put down falls with a body of their own size.
+- A limit on the shapes kept: `keep_shapes` in `mods/base/figures/person.json`, 120, about 135 MB on the card at 1.1 MB each. The longest unused goes first, never one somebody is wearing. This closes a second fault: every shape met used to be kept for good, and all 1,291 would be 1.4 GB.
+- The street's walkers wait like this (put down on a pavement, in a party or at a door), on the host and on a guest. Everybody else has their body at once, as before.
+
+**Measured in windows,** on this branch before landing (not in the record of runs), host and guest side by side on this Mac, 960 x 540, load 7 to 24, 40 walkers replaced as fast as the street puts them, "before" being this same build with every shape worked out on the spot. Within a second of somebody being put down:
+
+| | before, two runs | now, two runs |
+|---|---|---|
+| host, longest frame | 92 and 104 ms | 36 and 42 ms |
+| host, longest physics step (script) | 81 and 79 ms | 23 and 26 ms |
+| host, steps of 12 ms or more | 23 and 29 of some 860 | 25 and 27 of some 855 |
+| guest, longest frame | 53 and 69 ms | 23 and 22 ms |
+| guest, frames of 25 ms or more | 30 and 25 of some 1,050 | none |
+
+On the host the very long steps are gone, but as many steps of 12 ms or more are left: the check takes people away as fast as it can, and other work is in those steps too (a car put down took 13 to 15 ms when measured earlier). They are not looked into here.
+
+**On a drive** (headless, on this branch at 02:55, not run again on today's main: `--bodyshapes-drive`) of two rounds through the town at 14 m/s, 534 walkers came and 326 shapes were made; 44 of them had been let go before and were made again, all on the other thread, none on the spot. So the limit does not bring the long step back.
+
+**Why not fewer sizes.** Sharing a few would help, but it changes how people look close by, and that is walaby's to say.
+
+**What it does not mend.** walaby's steady 11 ms a step. These were single long steps between the steady ones.
+
+**Verified.**
+- The new check `body_shapes`, host and guest: BODYSHAPES: PASS (run 8db52e9858). It counts people, so the machine's load does not matter. On main before the mend 26 of 41 had their shape made inside a physics step, and 25 of 40 on the guest; now none. At its end it closes the game with some 550 bodies still being worked out (`core/main.gd` waits for them as the world is left): host and guest ended without an error (run b3f65bb17c).
+- It can fail: BODYSHAPES: FAIL (32 of 42 people had their shape worked out as they were put down), and body_shapes wants a guest: none was started (run 786198f599, made fault --bodyshapes-break=atonce); BODYSHAPES: FAIL (186 shapes are kept, 120 are allowed; a shape nobody has used for 120 others is still in memory), and body_shapes wants a guest: none was started (run 61194d2686, made fault --bodyshapes-break=keepall); BODYSHAPES: FAIL (a body came late in plain view, 10 m from a player), and body_shapes wants a guest: none was started (run 48f1648e14, made fault --bodyshapes-break=insight).
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run fcf3b601e6).
+
+**Not verified.** Windows and Direct3D 12. A long evening's memory: only the count of kept shapes is checked, not the card's own figure. The drive on the main this lands on. Severed limbs, which are cut from the same meshes: `limbmatch` was run on this change at 03:17 (run 2d07c7890f), before `core/main.gd` moved underneath, and is run on main right after this.
+
+**Backlog.**
+- The painted people (not on main yet) stop the game for 0.09 to 0.5 s the first time each is met. They need the reading in `load_skin` as a function that gives lists instead of meshes, the two calls `Bodies.ask` and `Bodies.now`, and one line in `_rig()` in `core/figure.gd`. The check then counts them by itself.
+- The steps of 12 ms or more that are left on the host when people are put down: which work is in them, the cars first.
+- People put down elsewhere still have their body worked out on the spot: a train's riders, people waiting at a bus stop, a shop's keeper (all could wait), and a police crew getting out or a driver pulled from a car (seen, so they may not).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
