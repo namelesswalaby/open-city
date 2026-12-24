@@ -88031,6 +88031,18 @@ A string found elsewhere no longer counts for a painted model, and neither does 
 
 **Backlog.** Mark: both `--selftest`s and their made faults; a makers run on main to print the 38 paths for prison, Main Street and the county, which go into `KNOWN_LAG`; a models build run with several scripts, to see each model under its own script.
 
+## Windows WNUM8 (2026-12-24, night): the models check keeps the sedan's known difference and lets an unplaced extra model by, on Emmett's ruling
+
+*Written by Claude, on the PC.*
+
+**What changed** (`tools/check_models_built.py`, Emmett's ruling, E). The build part's first full run (Sherry, de87c3691, main 37d2c3bb2, Blender 5.3) gave seven faults; four go when the near wide yards' mend lands, and these three were ruled on. (1) `sedan_painted.glb`: the stored model is kept; a new `KNOWN_DIFF` list holds its exact difference from main's `art/sedan_painted.py`, "chassis: 1158 vertices, now 1150; chassis: 992 triangles, now 988; chassis: 1158 shaded corners, now 1150", with "to settle after the core". That difference and only that one passes; a changed one, or the model rebuilding the same, fails. (2) A model a script writes that main does not hold is a note, not a fault, when no block, map or set places it (`git grep` of its file name in `mods/*/blocks`, `maps`, `sets`); placed and not held still fails. That lets `kit_warehouse_bay_painted_empty` and its `_far` by.
+
+**Verified.** Parses as Python 3.9. Nothing run (the PC's queue is taken; a Mac runs it).
+
+**Not verified.** The sedan's numbers on another Blender or on Windows: not tried; if they differ there, the entry gets a line per Blender or the sedan is settled.
+
+**Version.** not advanced on this branch: tools only.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

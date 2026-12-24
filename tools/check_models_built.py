@@ -420,6 +420,17 @@ def positions(js, bins, i):
     return xs, ys, zs
 
 
+# Models whose rebuild from main's script is known to differ from the stored one, kept by a ruling (Emmett, E, 2026-12-24):
+# path: {"diff": [the exact lines differ() prints, committed then rebuilt], "why": ...}. Any other difference still FAILs,
+# and so does this one if it changes or goes away.
+KNOWN_DIFF = {
+    "mods/base/models/sedan_painted.glb": {
+        "diff": ["chassis: 1158 vertices, now 1150", "chassis: 992 triangles, now 988", "chassis: 1158 shaded corners, now 1150"],   # (Sherry, Blender 5.3, twice; another Blender may differ: not tried)
+        "why": "stored model kept; main's art/sedan_painted.py makes 988 triangles against the stored 992 and 1,150 corners against 1,158; to settle after the core",
+    },
+}
+
+
 def colours(js, bins, i):
     """The accessor's corner colours (COLOR_0), each as a tuple of channels in 0..1, in the data's order."""
     acc = js["accessors"][i]
@@ -827,14 +838,30 @@ def main():
             g, s = made[name]
             path = rel(g)
             r = subprocess.run(["git", "-C", copy, "cat-file", "blob", "%s:%s" % (b, path)], capture_output=True)
-            if r.returncode != 0:
-                faults.append("%s: written by %s, and no commit holds it" % (path, rel(s) if s else "?"))
+            if r.returncode != 0:                 # (Emmett, E: a model a script writes that main does not hold, and no square places, is a note)
+                stem = os.path.basename(path)
+                placed = subprocess.run(["git", "-C", copy, "grep", "-l", "-F", stem, b, "--", "mods/*/blocks", "mods/*/maps", "mods/*/sets"],
+                                        capture_output=True, text=True).stdout.strip()
+                if placed:
+                    faults.append("%s: written by %s, placed by %s, and no commit holds it" % (path, rel(s) if s else "?", placed.splitlines()[0]))
+                else:
+                    print("MODELS_BUILT note: %s: written by %s, and no commit holds it (written but unplaced: not a fault)" % (path, rel(s) if s else "?"))
                 continue
             compared += 1
             try:
                 what = differ(summary(r.stdout), summary(open(g, "rb").read()))
             except (ValueError, KeyError, IndexError, struct.error) as e:
                 what = ["could not be read: %s" % e]
+            known = KNOWN_DIFF.get(path)
+            if what and known is not None:
+                if sorted(what) == sorted(known["diff"]):
+                    print("MODELS_BUILT KNOWN DIFF %s: %s (%s)" % (path, "; ".join(what), known["why"]))
+                    continue
+                faults.append("%s: its known difference changed (take it off KNOWN_DIFF or write the new one): now %s" % (path, "; ".join(what)))
+                continue
+            if not what and known is not None:
+                faults.append("%s rebuilds the same now: take it off KNOWN_DIFF" % path)
+                continue
             if what:
                 note = ""
                 if s:
