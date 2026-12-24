@@ -816,7 +816,17 @@ def core_view(checks, core, only=True):
     return names, sum(1 for n in core if checks.get(n, {}).get("verdict") == "PASS"), len(core)
 
 
+def by_chance(c, v):
+    """What is known of a red check that goes red by chance on one line of its own (its "by_chance" in sweep.json: the line, how often, why). It
+    stays red and is counted: the words only send the reader to the log, to see whether it was that line and no other."""
+    if not c or not c.get("by_chance") or v.get("verdict") not in ("FAIL", "TIMEOUT"):
+        return ""
+    k = c["by_chance"]
+    return "      KNOWN to go red by chance on one line, \"%s\" (%s): look in its log that it is that one and no other. Not run again until green. %s" % (k["line"], k["seen"], k["why"])
+
+
 def show(r, core=None, only_core=False):
+    known = {c["name"]: c for c in load_checks(os.path.join(HERE, "sweep.json"))}
     core = core_names() if core is None else core
     names, green, total = core_view(r["checks"], core, only_core)
     print("SWEEP %s (%s) %s to %s, %d min: %d of %d passing" % (r["commit"][:7], r.get("subject", "")[:60], r["started"], r["finished"], r["seconds"] // 60, r["passing"], r["total"]))
@@ -832,6 +842,8 @@ def show(r, core=None, only_core=False):
         tag += " REGRESSED (last passed at %s)" % (v.get("last_pass") or "?")[:7] if v.get("regressed") else " flaky" if v.get("flaky") else ""
         tag += " carried from %s, run %s" % (v["carried"][:7], v.get("at", "?")[:16]) if v.get("carried") else ""
         print("  %-22s %-7s %5d s%s %s" % (k, v["verdict"], v["seconds"], tag, v.get("why", "")[:120]))
+        if by_chance(known.get(k), v):
+            print(by_chance(known.get(k), v))
     red = [n for n in core if r["checks"].get(n, {}).get("verdict") != "PASS"]
     print("CORE: %d of %d green%s" % (green, total, "; red: " + ", ".join(red) if red else ""))
 
@@ -1341,6 +1353,9 @@ def selftest():
     check("passing the second time it is flaky and PASS", s2["verdict"] == "PASS" and s2.get("flaky") and not s2.get("regressed"))
     sm = summary({"k": s, "j": F(), "z": P(), "o": {"verdict": "OFF"}, "f": s2})
     check("the summary: N of M, red, regressed, flaky; OFF not counted", sm == {"passing": 2, "total": 4, "red": ["j", "k"], "not_run": [], "regressed": ["k"], "flaky": ["f"]})
+    luck = {"name": "p", "by_chance": {"line": "seen for 3 s", "seen": "3 of 12", "why": "w"}}
+    check("a check known to go red by chance: said on a red, with its line, and not on a green or on another check's red",
+          "seen for 3 s" in by_chance(luck, {"verdict": "FAIL"}) and not by_chance(luck, {"verdict": "PASS"}) and not by_chance({"name": "q"}, {"verdict": "FAIL"}))
     # the builds: only Iteration and Windows commits
     check("a build is an Iteration or Windows commit", HEADING.match("Iteration 170 (x): y") and HEADING.match("Windows 56 (x)")
           and not HEADING.match("NOW: Mac 6 takes item 41") and not HEADING.match("STATUS: the manager's report"))

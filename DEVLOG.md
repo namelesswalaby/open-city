@@ -90460,6 +90460,42 @@ Tools only: no new version.
 
 **Backlog.** The lake's `lower()` in `tools/make_oxgate_water.py` is no longer what shows its water from afar; whether to keep it is the lake's maker's to say.
 
+## Iteration 1184 (2026-12-24 06:03): The push guard reads a DEVLOG entry's verdicts: one written by hand no longer goes to main
+
+*Written by Claudia, on the Mac.*
+
+**What changed.** The push guard (`tools/hooks/pre-push`) now reads the verdicts of every DEVLOG entry that goes to main, with `tools/verdicts.py hook`. All three machines have used `run` in a landing, and everybody who lands had an hour's notice. It works in two strengths (Emmett, 2026-12-24).
+- Refused: a verdict that is not a run's own words, and a run in which one of its groups says FAIL while the last one does not (met on the PC).
+- Warned of, and pushed all the same, until Oxgate's town core is on main (`WHOLE` in the script): a run made on other files than those that land, one more than 3 hours old, one whose ground moved underneath, a point under Verified with no run that claims no verdict.
+
+**Checks changed. Looser, by Emmett's ruling:**
+- A cut, a way or a lake that changed on main makes a map piece's run owed again only within 3 squares of the piece, as squares and homes did already. Before, one anywhere on the map did: a cut kilometres away sent Main Street's six squares back tonight, after all their runs. The ground's scripts in `core/`, rivers, canals and heights still count everywhere. A new look for a way counts no more, a changed one does.
+- The one check of the game that a landing needs may have run on an older main, as long as nothing it rests on has moved. Before, it had to be the very main it lands on, a chase when main moves every few minutes.
+- The count of 20 commits is gone: counted over the landing's own files it could never speak.
+- Log files lying in the tree are no part of a change.
+
+**Checks changed. Stricter:** the groups, above. A verdict too long for the entry says that it is cut. A record of the old kind is named in one line and no longer ends in an error.
+
+**Mended.** A check with a `--bake-dir=` in its own line of `tools/sweep.json` was never recognised (found by helper R).
+
+**New heading.** "Run on another machine": such a result was checked, only not here. Each line has the machine, the commit and the run's number, and how it ended in plain words. The script vouches for none of them.
+
+**`pursuit`** is marked in `tools/sweep.json` as red by chance on one line, "the helicopter alone keeps the player seen for 3 s": 3 of 12 chases before the helicopter's height was mended, 1 of 3 whole runs since. It stays red and is counted, and nobody runs it again until green. `python3 tools/sweep.py show` says so beside it. Two things are in it: the check judges where its run ends, behind a building too; and the helicopter does lose a player who sets off running in the open, for 0.1 to 2.8 s. Both are mended together after Oxgate's core.
+
+**Correction.** Iteration 1176 says that pictures of squares 3s and 7n were looked at before and after. When it landed, only those before had been taken. The ones after were taken at 05:05 from the same places and looked at then: nothing in a road, no garage turned, no flat block left in view.
+
+**Verified.**
+- The self-test with the new cases: VERDICTS: PASS (run 5f2b0c0812, on main 842d93aba)
+- Each of the 57 guards taken out alone, on the script just before this one: VERDICTS_GUARDS: FAIL (3: exit, stands, shapers) (run 5c43957bfb, three guards whose removal the self-test did not notice). The other 54 were noticed. None of the three was a hole: one could never decide anything and is out; one had a wrong pattern for taking it out; one had lost its case to the PC's stricter sweep (Windows 778) and has a new one.
+- The last two, each taken out alone from the script that lands: VERDICTS: FAIL (1) (run 17b34d717e, made fault --break=exit); VERDICTS: FAIL (4) (run d591efe9cb, made fault --break=shapers)
+- The sweep's own self-test, with a case for the mark: SWEEP: PASS (run a05e090ddf, on main 842d93aba)
+- Read: the hook was tried on the last 45 commits of main without pushing. It let the well-made ones from this Mac through and refused those with verdicts typed by hand. Two that it would refuse for a switch left out of the entry were made with the script as it was before Iteration 1167.
+- Read: the places of the cuts and ways that changed in tonight's landings come out where those were built.
+
+**Not verified.** The hook in a push from Mark and from the PC. All the guards once more on the script as it lands (40 minutes): run on main straight after this.
+
+**Backlog.** `WHOLE` becomes True when the town core is on main. Before that: a rule for several commits pushed together whose runs were made on the last of them.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

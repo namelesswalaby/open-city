@@ -30,4 +30,10 @@ if [ ! -f "$top/tools/prepush_checks.py" ]; then
   echo "push guard: tools/prepush_checks.py is missing from this clone, the push is refused" >&2; exit 1
 fi
 printf '%s\n' "$lines" | PYTHONIOENCODING=utf-8 "$py" "$top/tools/prepush_checks.py" hook || exit 1
+# A DEVLOG entry's verdicts are the runs' own words (tools/verdicts.py; Emmett, 2026-12-24): one written by hand is refused, and so is a run
+# in which a group says FAIL. Which files a run was made on and how old it is are warned of, not refused, until WHOLE there is True.
+if [ ! -f "$top/tools/verdicts.py" ]; then
+  echo "push guard: tools/verdicts.py is missing from this clone, the push is refused" >&2; exit 1
+fi
+printf '%s\n' "$lines" | PYTHONIOENCODING=utf-8 "$py" "$top/tools/verdicts.py" hook >&2 || exit 1
 exit 0
