@@ -1778,7 +1778,7 @@ func _seat_struck() -> bool:
 		var there: Transform3D = v.global_transform.affine_inverse()
 		var at: Vector3 = there * global_position
 		var way: Vector3 = there.basis * (v.linear_velocity as Vector3)
-		var half: Vector3 = v.body_size * 0.5 + Vector3.ONE * (_round + 0.1)
+		var half: Vector3 = v.body_size * 0.5 + Vector3(_round, _round + 0.1, _round + 0.1)          # (sideways: their body's own width and no more: a car going by with air between is not a hit)
 		# (where the car is over the next 0.05 s, till this looks again: it must not reach a body held still)
 		for ahead in [0.0, 0.025, 0.05]:
 			var p: Vector3 = at - way * ahead
