@@ -466,7 +466,7 @@ func _ready() -> void:
 			Net.no_capture = true      # (as for the tools in the line below)
 		elif arg in ["--west-cut", "--west-cut-check", "--north-check"]:
 			Net.no_capture = true
-		elif arg == "--oxwater" or arg == "--oxwaterguest" or arg == "--townguest" or arg == "--oxarm" or arg == "--gorgeguest":
+		elif arg == "--oxwater" or arg == "--oxwaterguest" or arg == "--townguest" or arg == "--oxtownguest" or arg == "--oxarm" or arg == "--gorgeguest":
 			Net.no_capture = true
 		elif arg == "--bigriver":
 			Net.no_capture = true
@@ -1938,6 +1938,10 @@ func _ready() -> void:
 			var town_g_tool: Node = load("res://tools/town_guest.gd").new()
 			add_child(town_g_tool)
 			town_g_tool.run(self)
+		elif arg == "--oxtownguest":     # check, both halves (host and a guest): Oxgate's strip, mall, hospital, medical offices and clinic on a guest's screen: the painted models, lit windows, a door walked in at, a car through the lots (tools/oxgate_town_guest.gd; with --map=base:region), then quit
+			var oxtg_tool: Node = load("res://tools/oxgate_town_guest.gd").new()
+			add_child(oxtg_tool)
+			oxtg_tool.run(self)
 		elif arg == "--oxwaterguest":    # check, both halves (host and a guest): Oxgate's open water on a guest's screen (tools/oxwater_guest.gd; Iteration 935's owed half; with --map=base:region), then quit
 			var oxwg_tool: Node = load("res://tools/oxwater_guest.gd").new()
 			add_child(oxwg_tool)
