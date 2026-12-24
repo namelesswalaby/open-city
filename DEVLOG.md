@@ -89388,6 +89388,18 @@ Results only: nothing of the game and no tool changed, no version step.
 
 **Version.** 0.1.1010 (tools only, not advanced)
 
+## Windows 776 (2026-12-24 03:30): the push guard reads the pushed tip to its end, so a push no longer hangs in it (mends Windows 773)
+
+*Written by Claude, on the PC.*
+
+**What changed** (`tools/prepush_checks.py`, `materialise()`). Windows 773's guard read `git archive`'s tar until its end mark and then waited for git to finish, while git still had the padding after that mark to write: with the pipe full, git waited on the guard and the guard on git, for ever, and the 180 s limit did not cover that wait. The gorge builder's push from the PC hung so at 03:13 and was reported with a cure. Now the guard reads the pipe to its end, inside the limit, and waits for git with what is left of the limit; past it git is stopped by the guard and the push refused as too slow, never passed.
+
+**Verified.** Parses as Python 3.9. This very push runs the mended guard (it changes tools/, so check_contributing runs on its tip). Owed: `python tools/prepush_test.py` on the PC in a quiet gap and on a Mac.
+
+**Not verified.** Whether a Mac's pipe can hang the same way (a Mac's pipe buffer is larger); Mark's lead is asked whether any push sat still there tonight.
+
+**Version.** 0.1.1010 (tools only, not advanced).
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

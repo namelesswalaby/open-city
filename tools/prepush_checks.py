@@ -275,7 +275,19 @@ def materialise(tip, dest, names, deadline=None):
                 have.add(m.name.rstrip("/"))
                 if m.isdir():
                     have.add(m.name.rstrip("/") + "/")
-        if a.wait():
+        # The tar stops at its end mark, but git archive still writes the padding after it: read the pipe to its end, or git
+        # waits on a full pipe and this waits on git, for ever (the gorge builder's push from the PC, 2026-12-24 03:13). The wait
+        # is inside the limit, and past it git is stopped and the push refused as too slow.
+        while a.stdout.read(65536):
+            if deadline and time.time() > deadline:
+                a.kill()
+                raise TooSlow("reading the end of the pushed tip")
+        try:
+            code = a.wait(timeout=max(1.0, deadline - time.time()) if deadline else None)
+        except subprocess.TimeoutExpired:
+            a.kill()
+            raise TooSlow("waiting for git archive to finish")
+        if code:
             raise RuntimeError("git archive %s failed" % tip[:9])
     made = 0
     for i, p in enumerate(listed):
