@@ -399,8 +399,8 @@ void fragment() {
 
 
 ## The height of the coarse far land at a place, as it is drawn: a listed cell's 20 m
-## squares (from city.height), open country's one square a cell (from its corners), or the
-## land's own shape where neither is drawn.
+## squares (from city.height), open country's one square a cell (from its corners; the real ground where an earthwork's
+## water has the square drawn finely, city.far_cut), or the land's own shape where neither is drawn.
 static func far_land(city: Node3D, x: float, z: float, cache: Dictionary = {}) -> float:
 	var size: float = city.cell_size
 	var k := Vector2i(roundi(x / size), roundi(z / size))
@@ -422,6 +422,10 @@ static func far_land(city: Node3D, x: float, z: float, cache: Dictionary = {}) -
 			return h00 + (h10 - h00) * u + (h11 - h10) * v
 		var h01 := _grid_h(city, x0 + i * SQUARE, z0 + (j + 1) * SQUARE, cache)
 		return h00 + (h11 - h01) * u + (h01 - h00) * v
+	# A square drawn from its real ground (city._far_cut, for an earthwork's water) is that ground: not the plane
+	# between its corners, which a road would then float over or sink under from the air.
+	if city.far_cut.has(k):
+		return city.height(x, z)
 	if city.has_country and k.x >= city._ext_lo.x and k.x <= city._ext_hi.x and k.y >= city._ext_lo.y and k.y <= city._ext_hi.y:
 		var sb: float = city.seabed
 		var a: float = city.corner_h.get(k, sb)

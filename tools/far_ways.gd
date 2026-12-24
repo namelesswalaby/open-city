@@ -3,6 +3,7 @@ extends Node
 ##     -- --host --farways --map=base:region            (no window; under a minute)
 ##     ... --farways-break=mesh     the far ways' mesh taken away: must FAIL (1)
 ##     ... --farways-break=lift     the mesh moved 3 m up: must FAIL (1)
+##     ... --farways-break=cutlift  the ribbon 3 m up in the squares drawn from the real ground: must FAIL (5)
 ##     ... --farways-break=mask     the built squares not left out: must FAIL (2)
 ##     ... --farways-break=strips   the mesh made again without its strips' widths: must FAIL (3)
 ##     ... --farways-break=lines    the mesh made again with no strip keeping a floor: must FAIL (4)
@@ -30,6 +31,8 @@ const PLACES := 300
 const NEAR := 1.5                # metres between the ribbon and the way's height
 const BUCKET := 20.0             # metres a side of the lookup grid for triangles
 const MIN_BUILT := 3
+const CUT_OFF := 1.0            # metres the ribbon may stand off the real ground in a square drawn from it (verdict 5)
+const MIN_CUT := 5              # places that verdict must have looked at
 const CUTTINGS := 0.05           # at most this share of the places may be in a cutting the far land does not show (each listed)
 const SETTLE := 30.0             # seconds at most for the squares round the player to be built
 
@@ -68,6 +71,18 @@ func run(m: Node) -> void:
 		fw["node"].mesh = null
 	elif broken == "lift" and not fw.is_empty():
 		fw["node"].position.y += 3.0
+	elif broken == "cutlift" and not fw.is_empty():
+		var ca: Array = (fw["node"].mesh as ArrayMesh).surface_get_arrays(0)
+		var cv: PackedVector3Array = ca[Mesh.ARRAY_VERTEX]
+		var cxf: Transform3D = fw["node"].global_transform
+		for i in cv.size():
+			var w3: Vector3 = cxf * cv[i]
+			if city.far_cut.has(Vector2i(roundi(w3.x / city.cell_size), roundi(w3.z / city.cell_size))):
+				cv[i].y += 3.0
+		ca[Mesh.ARRAY_VERTEX] = cv
+		var raised := ArrayMesh.new()
+		raised.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, ca)
+		fw["node"].mesh = raised
 	elif broken == "mask" and not fw.is_empty():
 		fw["mask"].fill(Color.BLACK)
 	elif broken == "strips" and not fw.is_empty():
@@ -87,11 +102,56 @@ func run(m: Node) -> void:
 		flat.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], {}, Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
 		fw["node"].mesh = flat
 	_heights(fw, ways)
+	_cut(fw, ways)
 	await _mask(fw, ways)
 	_strips(fw)
 	_lines(fw)
 	print("FARWAYS: %s" % ("PASS (%d verdicts)" % said if failed.is_empty() else "FAIL: " + "; ".join(failed)))
 	get_tree().quit(0 if failed.is_empty() else 1)
+
+
+## 5. (Iteration 1192) in the squares drawn from the real ground for an earthwork's water (city.far_cut), a far road on the
+## ground stands on that ground: within CUT_OFF of the ground plus the ribbon's lift, as far off as the ribbon is seen. Bridge
+## decks are left out (they stand at their own height). Made fault --farways-break=cutlift: the ribbon in those squares 3 m up.
+func _cut(fw: Dictionary, ways) -> void:
+	if fw.is_empty() or fw["node"].mesh == null:
+		_verdict("cut", false, "no far ways' mesh")
+		return
+	var lk := _lookup(fw)
+	var tris: Array = lk[0]
+	var grid: Dictionary = lk[1]
+	var cs: float = city.cell_size
+	var looked := 0
+	var worst := 0.0
+	var worst_at := ""
+	var stretches := {}
+	for n in ways.seg.size():
+		var s: PackedFloat32Array = ways._ready_seg(n)
+		if s[7] > 0.5:
+			continue
+		var a := Vector2(s[0], s[1])
+		var b := Vector2(s[2], s[3])
+		var steps := maxi(1, ceili(a.distance_to(b) / 10.0))
+		for q in steps + 1:
+			var p := a.lerp(b, float(q) / steps)
+			if not city.far_cut.has(Vector2i(roundi(p.x / cs), roundi(p.y / cs))):
+				continue
+			var best := INF
+			var ground: float = city.height(p.x, p.y)
+			for tn: int in grid.get(Vector2i(floori(p.x / BUCKET), floori(p.y / BUCKET)), []):
+				var y := _over(tris[tn], p.x, p.y)
+				if not is_nan(y) and absf(y - ground - FarView.WAYS_LIFT) < absf(best):
+					best = y - ground - FarView.WAYS_LIFT
+			if is_inf(best):
+				continue                 # no ribbon over it (built squares are masked out of the ribbon; the heights verdict counts those)
+			looked += 1
+			stretches[n] = true
+			if absf(best) > worst:
+				worst = absf(best)
+				worst_at = "(%.0f, %.0f)" % [p.x, p.y]
+	_verdict("cut", looked >= MIN_CUT and worst <= CUT_OFF,
+		"%d places on %d ground stretches in the %d far squares drawn from the real ground: the ribbon at most %.2f m off the ground plus its lift (limit %.1f m, at least %d places looked at)%s" % [
+			looked, stretches.size(), city.far_cut.size(), worst, CUT_OFF, MIN_CUT, "" if worst_at.is_empty() else ", the worst at " + worst_at])
 
 
 ## 3. (item 348) the strips carry their widths and the surface under them.
@@ -157,7 +217,8 @@ func _verdict(name: String, ok: bool, detail: String) -> void:
 
 
 # 1. Every place far from the player has the ribbon over it, at its height.
-func _heights(fw: Dictionary, ways) -> void:
+## The ribbon's triangles [a, b, c] and a lookup grid of them (bucket -> triangle numbers).
+func _lookup(fw: Dictionary) -> Array:
 	var tris: Array = []             # [a, b, c] in the map's own coordinates
 	if not fw.is_empty() and fw["node"].mesh != null and fw["node"].mesh.get_surface_count() > 0:
 		var arrays: Array = fw["node"].mesh.surface_get_arrays(0)
@@ -177,6 +238,13 @@ func _heights(fw: Dictionary, ways) -> void:
 				if not grid.has(key):
 					grid[key] = []
 				grid[key].append(n)
+	return [tris, grid]
+
+
+func _heights(fw: Dictionary, ways) -> void:
+	var lk := _lookup(fw)
+	var tris: Array = lk[0]
+	var grid: Dictionary = lk[1]
 	var me: Vector3 = main.local_player().global_position
 	var far: float = city.shell_beyond + city.cell_size
 	var count: int = ways.seg.size()
