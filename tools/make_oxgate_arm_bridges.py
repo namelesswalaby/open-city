@@ -56,6 +56,9 @@ BRIDGES = [
     {"name": "oxgate_arm_bridge_col_m2_2", "crossing": 11, "card": "R06", "way": "col_-2_2", "kit": "kit_bridge_road_180", "axis": 1,
      "bank_to_bank": 155.0, "at": (-3250.0, 5254.0), "ends": (5150.0, 5350.0), "cell": (-33, 53), "step": 25.0,
      "title": "Arch Bridge over the arm (col_-2_2)"},
+    {"name": "oxgate_arm_bridge_row_3_1_east", "crossing": 10, "card": "R07", "way": "row_3_1", "kit": "kit_bridge_road_180", "axis": 0,
+     "bank_to_bank": 127.0, "at": (-4101.0, 4750.0), "ends": (-4250.0, -3950.0), "cell": (-41, 47), "step": 25.0,
+     "title": "Arch Bridge over the arm (row_3_1)"},
 ]
 for _b in BRIDGES:
     _b.update(KITS[_b["kit"]])
