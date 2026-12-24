@@ -1,10 +1,10 @@
 {
   "model": "oxgate_college_library_far",
   "file": "mods/base/models/oxgate_college_library_far.glb",
-  "bytes": 140444,
+  "bytes": 140460,
   "blender": "5.3.0",
   "triangles": 174,
-  "near_triangles": 5223,
+  "near_triangles": 5221,
   "near_surfaces": 4,
   "size_m": [
     60.0,
@@ -19,7 +19,7 @@
       512,
       512
     ],
-    "png_bytes": 126713,
+    "png_bytes": 126732,
     "dots_a_metre": 5.0
   },
   "notes": "The library and the students' hall seen from far off: the concrete reading floor on its columns, the brick stair tower, the green roof. Drawn only, past 160 m, in place of oxgate_college_library, whose zero it shares; no solid, no inside. One image, painted from the near model; alpha 0.6 marks a window lit at night.",

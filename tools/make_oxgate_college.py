@@ -25,7 +25,7 @@ OUT = os.path.join(ROOT, "mods", "base", "blocks")
 NEAR = json.load(open(os.path.join(ROOT, "art", "map", "oxgate_campus_near.json"), encoding="utf-8"))
 REGION = os.path.join(ROOT, "mods", "base", "maps", "region.json")
 PIECE = int(os.environ.get("OC_PIECE", 5))                 # how many of the five pieces stand
-BREAK = next((a[8:] for a in sys.argv if a.startswith("--break=")), "")     # --break=road, air, mouth, dark, zebra, bars, short, sill, double, yard: a made fault, to see the check fail (nothing is written)
+BREAK = next((a[8:] for a in sys.argv if a.startswith("--break=")), "")     # --break=road, air, mouth, dark, zebra, bars, short, sill, double, fence, yard: a made fault, to see the check fail (nothing is written)
 CELL, STEP = 100.0, 2.0   # a square of the map; the ground's own grid
 GRASS = "Color(0.36, 0.42, 0.27, 1)"                                     # Oxgate's lawns (tools/make_oxgate_main.py)
 ASPHALT = "Color(0.24, 0.24, 0.25, 1)"
@@ -67,6 +67,7 @@ STEPS = {"hall_back": [(17.8, -14), (21.9, -12.2), (21.9, -10.0), (18.0, -10.0)]
 HOUSE_OF = {"hall": "main_hall", "hall_back": "main_hall", "wing": "classroom_wing", "wing_north": "classroom_wing", "library": "library", "canteen": "library", "works": "workshops", "west": "dorm_west", "west_common": "dorm_west", "pass_n": "dorm_north", "pass_s": "dorm_north", "shops": "shops"}
 ROOM, FACE = 2.0, 6.0     # level ground kept round a building, and the metres it takes to ease back to the land
 CARS_IN = {0: 6, 1: 6, 2: 4, 3: 4, 4: 4, 5: 4}
+MOST_OVER = 1.4                                                       # m two panels of the yard's fence may overlap along one line
 CARS_MOST = 6                                                         # parked in each lot of the plan's (the game's cars are real ones: docs/towns/oxgate_traps.md)
 CARS = ["base:sedan", "base:pickup", "base:sedan", "base:van"]
 COLOURS = ["Color(0.75, 0.08, 0.1, 1)", "Color(0.15, 0.2, 0.38, 1)", "Color(0.88, 0.86, 0.8, 1)", "Color(0.55, 0.57, 0.6, 1)", "Color(0.2, 0.36, 0.22, 1)", "Color(0.62, 0.5, 0.3, 1)"]
@@ -498,8 +499,9 @@ def things():
             L = math.dist(run[0], run[-1]) if len(run) > 1 else 0
             if L > 2:
                 n, (x0, z0), (x1, z1) = max(1, math.ceil(L / 10.55)), run[0], run[-1]      # (a panel is 10 m: up to half a metre open between two, which nobody fits through)
+                past = n > 1 and (10.0 * n - L) / (n - 1) > MOST_OVER      # (squeezed in, two would stand through each other: end to end from the run's start, on past its end toward the workshops, where nothing joins it)
                 for i in range(n):
-                    t = (i + .5) / n if L > 10.0 * n else .5 if n == 1 else (5.0 + i * (L - 10.0) / (n - 1)) / L
+                    t = (5.0 + 10.0 * i) / L if past and BREAK != "fence" else (i + .5) / n if L > 10.0 * n else .5 if n == 1 else (5.0 + i * (L - 10.0) / (n - 1)) / L
                     out.append(["base:oxgate_yard_fence", x0 + (x1 - x0) * t, z0 + (z1 - z0) * t, -math.degrees(math.atan2(z1 - z0, x1 - x0)), 4])
             run = []
     return [t for t in out if t[4] <= PIECE]
@@ -648,9 +650,8 @@ def cells():
 
 
 # the other doors that stand open in the models (art/oxgate_college_*.py), with no walk of their own on the drawing: the house, the door's middle, which way is in
-# (students_hall_east is 0.4 m aside: a post of the hall's frame stands behind its middle, with 1.03 m clear beside it)
 MORE_DOORS = {"hall_east": ("main_hall", 28.4, 15.0, 0, -1), "assembly_out": ("main_hall", -17.6, -14.9, 0, 1), "shops_west": ("shops", -14.0, 12.5, 0, -1), "shops_middle": ("shops", 0.6, 12.5, 0, -1),
-              "students_hall_east": ("library", 27.4, 17.1, 0, -1), "dorm_north_front": ("dorm_north", 1.3, 8.0, 0, -1), "hangar_side": ("workshops", -15.0, 20.0, 0, -1), "carpentry": ("workshops", 40.4, 20.0, 0, -1)}
+              "students_hall_east": ("library", 28.0, 17.1, 0, -1), "dorm_north_front": ("dorm_north", 1.3, 8.0, 0, -1), "hangar_side": ("workshops", -15.0, 20.0, 0, -1), "carpentry": ("workshops", 40.4, 20.0, 0, -1)}
 INSIDE = 3.0                                                # m past the wall's outer face that a door is walked to
 
 
@@ -727,8 +728,16 @@ def main():
     for i, q in enumerate(drives()):                        # a drive that comes to a road reaches its edge, over its whole width
         for e, d in ((off_roads(q, 2.0)[0], 0), (off_roads(q, 2.0)[-1], -1)):
             near = min((P.to_line(e, line) - reach(e) for line, reach in road_lines()), default=99.0)
-            if 0 < near < 9.0:
-                bad.append("drive %d stops %.1f m short of the road at (%d, %d)" % (i, near, *e))
+            own = PIECE >= 4 and i == len(drives()) - 1 and d == 0      # (the last of Main Street East starts on the road's own bend: it runs on from the road, it does not come to it)
+            if near < 9.0 and not own:
+                line = off_roads(q, 2.0)
+                f = line[1 if d == 0 else -2]                     # (the place before the end: which way the drive runs into the road)
+                long = math.dist(e, f)
+                for side in (-3.0, 3.0):                          # both corners of the drive as it is laid, 6 m wide, not its middle alone
+                    c = (e[0] - (f[1] - e[1]) / long * side, e[1] + (f[0] - e[0]) / long * side)
+                    short = min(P.to_line(c, way) - reach(c) for way, reach in road_lines())
+                    if short > .05:
+                        bad.append("drive %d stops %.1f m short of the road at (%d, %d)" % (i, short, *c))
     for d, (m, q, at) in ways_in().items():                 # a door's walk goes on into the room
         if at is not None and (at < 0 or math.dist(q[0], q[-1]) - (.4 if d in SILL else 1.5 - at) - at < INSIDE - .05):
             bad.append("the way in at %s ends in its doorway, or has no wall beside it (%.1f m)" % (d, at))
@@ -740,7 +749,7 @@ def main():
                 if off < .5 and min(abs(off - own) for own in (0.0, .1, .21)) > .025:      # (a trailer's axles are 0.1 m up, the timber 0.2 on its bearers)
                     bad.append("a thing in the yard at (%d, %d) stands %.2f m off the gravel" % (x + lo[0], z + lo[2], off))
     panels = [t for t in things() if t[0] == "base:oxgate_yard_fence"]
-    double = [(round(a[1]), round(a[2])) for n, a in enumerate(panels) for b in panels[n + 1:] if a[3] == b[3] and math.dist(a[1:3], b[1:3]) < (6.0 if BREAK != "double" else 11.0)
+    double = [(round(a[1]), round(a[2])) for n, a in enumerate(panels) for b in panels[n + 1:] if a[3] == b[3] and math.dist(a[1:3], b[1:3]) < (10.0 - MOST_OVER - .01 if BREAK != "double" else 11.0)
               and abs((b[1] - a[1]) * math.sin(math.radians(a[3])) + (b[2] - a[2]) * math.cos(math.radians(a[3]))) < 1.0]
     bad += ["two panels of the yard's fence stand in one place at %s" % (c,) for c in double]
     posts = []                                              # (the game's marker posts: 4.5 m each side of a country road's places)

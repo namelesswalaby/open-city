@@ -90374,6 +90374,50 @@ Tools only: no new version.
 
 **Version.** 0.1.1029 (tools only, not advanced).
 
+## Iteration 1182 (2026-12-24 05:52): Oxgate's second college: no post behind the hall's east door, the fence stands end to end, and the main hall's caps hold you
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.1030
+
+**What a player now sees.** At Oxgate's second college you walk in by the east door of the students' hall, straight at its middle. Before, a post of the hall's timber frame stood behind it and held you in the doorway; the door is 1 m further east now. In the workshops' yard the two fence panels on the short run by the back corner stand end to end: before, they stood 3.51 m through each other, with the posts doubled 18 cm apart. The fence now runs 3.5 m further along the workshops' end, and you still walk round it. On the main hall, what lands on the copings, the stair hut's cap or the chimney's cap rests on what is drawn: it sank 14 to 30 cm before.
+
+**What was wrong.**
+- The post. Its frame is at x 26.8 and the door was at 27.0. A probe in the game walked the player straight at the door's middle: it stopped at the post, on the wall's face, and never slid past. Beside the post there was 1.03 m, so a player who steered got in.
+- The fence. A run of 16.5 m was given two panels of 10 m, squeezed inside it. Nothing more was stopped by that; it showed. **Iteration 1109 said the fence was "no longer doubled". That was wrong for this run**, and its check could not see it: it asked about overlaps of over 4 m.
+- The caps. The parapet's cap stood 16 cm over its solid, the stair hut's 30 cm, the assembly hall's 14 cm and the chimney's 27 cm.
+
+**What changed.** `art/oxgate_college_library.py` (the door) and its near and far models. `art/oxgate_college_main_hall.py` (four caps are solid; what is drawn is as it was) and its model. `tools/make_oxgate_college.py`, one square (`oxgate_college_g2`) and `tools/oxgate_college_ways.json`. (E) Past its run's end the fence goes on along the workshops' end rather than taking a new, shorter panel.
+
+**Checks changed.** All stricter.
+- The maker fails on two fence panels that overlap by more than 1.4 m (before: more than 4 m). New made fault: `fence`.
+- The maker asks both corners of a drive's 6 m width whether they reach the road, not its middle alone. The one end left out is the start of the last stretch of Main Street East, which runs on from the road's own bend.
+- `roof_solids` holds the main hall by five named places; `roof_stand` drops a player onto the same five.
+- The door's walk goes at the door's middle again, not 0.4 m aside of it.
+
+**Verified.**
+- The maker: OXGATE_COLLEGE_BLOCKS: PASS (run 25bd5a5188, on main ad14c76fc).
+- Its made fault `fence`, the panels squeezed as they were: OXGATE_COLLEGE_BLOCKS: FAIL (two panels of the yard's fence stand in one place at (-2723, 7701)) (run 93d861a4fd, made fault --break=fence).
+- Its made fault `double`: OXGATE_COLLEGE_BLOCKS: FAIL (two panels of the yard's fence stand in one place at (-2800, 7603); two panels of the yard's fence stand in one place at (-2790, 7604); two panels of the yard's fence stand in one place at (-2780, 7604); two panels of the yard's fence stan (run 5b12d87c48, made fault --break=double).
+- Its made fault `short`, which the drives' corners answer too: OXGATE_COLLEGE_BLOCKS: FAIL (drive 1 stops 0.4 m short of the road at (-2965, 7588); drive 3 stops 0.2 m short of the road at (-2585, 7802); drive 3 stops 3.0 m short of the road at (-2586, 7797); drive 7 stops 3.3 m short of the road at (-2845, 7587); drive 7 stops 3 (run b77bed245e, made fault --break=short).
+- The roof-solids reader on the main hall's old model: ROOF_SOLIDS: FAIL (6) (58 models, 332 pieces) (run 650fe57622, the main hall's model as it was before this change).
+- `roof_solids`: ROOF_SOLIDS: PASS (58 models, 332 pieces) (run b62ab1483b, on main ad14c76fc).
+- `roof_solids_prove`: ROOF_SOLIDS prove: PASS (332 pieces taken out one at a time; without its name the grid would have let 59 pass) (run 6aef4f9587, on main ad14c76fc).
+- Dropping a player, the old model: ROOF_STAND: FAIL (5 of 5 places) (run d2f77d57d4, the main hall's model as it was before this change).
+- Dropping a player, every place: ROOF_STAND: PASS (24 places) (run 698c0f2bc2, on main ad14c76fc).
+- The college's walk, with the old library and its door walked at its old middle: OXGATE_COLLEGE: FAIL (1) (run ac3dc8eaf6, the library's model as it was, and the walk at that door's old middle).
+- The college's walk: OXGATE_COLLEGE: PASS (run fda39e8c97, on main ad14c76fc).
+- The model reader on the three models built: MODEL_HOLES: PASS (3 models, 7 parts: no inside-out shells, flipped or turned-in faces, or backwards normals) (run 8f74bec528, with oxgate_college_library oxgate_college_library_far oxgate_college_main_hall, on main ad14c76fc).
+- The main hall's five places, on the main this lands on: ROOF_STAND: PASS (5 places) (run 8415d93632).
+- The load check: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run bacc00e648).
+- Looked at: the probe's lines. On the old model the player walked from 3 m outside and stopped in the doorway; on the new one the same player walks in to 3 m past the wall and out again. The probe is not kept in the tree.
+
+**Not verified.** On screen, on Windows, a guest, a real pad. The fence's doubled posts were worked out from the scene, not pictured. By the road's own places, one corner of the last stretch of Main Street East, at the bend, stops 1 m short of the road: not looked at in the game.
+
+**Corrections, no runs.** The verdicts in Iterations 1109 and 1110 were typed by hand, without run ids, from older mains. Iteration 1111's check of the lanes looked at nothing in a normal run; Iteration 1137 mended that in effect.
+
+**Backlog.** The college's other fence runs overlap by 0.6 to 1.3 m where panels are squeezed to fit, with posts close together there too. The corner at the bend of Main Street East, above.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.

@@ -188,8 +188,9 @@ def students_hall(b):
     t = 0.3
     b.look.update(frame="white_sash", sill="concrete", head=None, door="seat")
     b.box(((X1 + HX) / 2, (Y0 - 1.5) / 2, (HN + HS) / 2), (HX - X1, Y0 + 1.5, HS - HN), "concrete", solid=True, faces={"top": "quarry"})
+    # (the east door at 28, clear of the last frame's post at x 26.8, which stood behind its middle when the door was at 27)
     b.face("x", HS - t / 2, 1, X1, HX, Y0, SE - 0.02, "buff_brick",
-           [win(10.6, 3.4, 0.9, 3.4, bars=2, rails=1), door(14.6, 2.0, Y0, 2.6), win(18.6, 4.2, 0.5, 3.4, bars=2, rails=1), win(23.2, 3.2, 0.5, 3.4, bars=1, rails=1), door(27.0, 1.9, Y0, 2.6)], thick=t)
+           [win(10.6, 3.4, 0.9, 3.4, bars=2, rails=1), door(14.6, 2.0, Y0, 2.6), win(18.6, 4.2, 0.5, 3.4, bars=2, rails=1), win(23.2, 3.2, 0.5, 3.4, bars=1, rails=1), door(28.0, 1.9, Y0, 2.6)], thick=t)
     b.face("x", HN + t / 2, -1, X1, HX, Y0, NE - 0.02, "buff_brick",
            [door(21.0, 2.6, Y0, 2.9, "roll"), win(12.0, 1.6, 1.8, 3.0, bars=1, rails=0), win(26.4, 2.2, 1.6, 3.0, bars=1, rails=0),
             win(12.6, 2.8, 5.2, 6.7, bars=2, rails=0), win(18.4, 2.8, 5.2, 6.7, bars=2, rails=0), win(26.0, 2.8, 5.2, 6.7, bars=2, rails=0)], thick=t)

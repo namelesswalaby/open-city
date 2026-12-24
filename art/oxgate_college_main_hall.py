@@ -181,19 +181,19 @@ class Hall(Build):
     def wall(self, along, at, a, b, top, material, gaps=(), thick=0.15, bottom=0.0, solid=True):
         super().wall(along, at, a, b, top, material, gaps=gaps, thick=thick, bottom=bottom, solid=solid)
 
-    def ring(self, x0, x1, z0, z1, y0, y1, out, material, thick=0.35, skip=""):
+    def ring(self, x0, x1, z0, z1, y0, y1, out, material, thick=0.35, skip="", solid=False):
         """A band round the outside of four walls (a coping, a string course), `out` proud.
-        skip: letters of the sides left off, n e s w (n is -Z)."""
+        skip: letters of the sides left off, n e s w (n is -Z). solid: for a coping, which things up there rest on."""
         y, h, w = (y0 + y1) / 2, y1 - y0, thick + out + 0.02
         if "s" not in skip:
-            self.box(((x0 + x1) / 2, y, z1 + out - w / 2), (x1 - x0 + 2 * out, h, w), material)
+            self.box(((x0 + x1) / 2, y, z1 + out - w / 2), (x1 - x0 + 2 * out, h, w), material, solid=solid)
         if "n" not in skip:
-            self.box(((x0 + x1) / 2, y, z0 - out + w / 2), (x1 - x0 + 2 * out, h, w), material)
+            self.box(((x0 + x1) / 2, y, z0 - out + w / 2), (x1 - x0 + 2 * out, h, w), material, solid=solid)
         d0, d1 = z0 - out + (0.0 if "n" in skip else w), z1 + out - (0.0 if "s" in skip else w)
         if "e" not in skip:
-            self.box((x1 + out - w / 2, y, (d0 + d1) / 2), (w, h, d1 - d0), material)
+            self.box((x1 + out - w / 2, y, (d0 + d1) / 2), (w, h, d1 - d0), material, solid=solid)
         if "w" not in skip:
-            self.box((x0 - out + w / 2, y, (d0 + d1) / 2), (w, h, d1 - d0), material)
+            self.box((x0 - out + w / 2, y, (d0 + d1) / 2), (w, h, d1 - d0), material, solid=solid)
 
     # --- floors and stairs -------------------------------------------------------------------
     def floor(self, x0, x1, z0, z1, y, material, holes=(), thick=0.25, under="ceiling", solid=True):
@@ -411,7 +411,7 @@ def shell(b):
     b.box((-9.5, 8.7, TZ1 + 0.04), (3.0, 0.5, 0.14), "buff_dark")
     b.clock((-9.5, 16.3, TZ1), 1.45, 0.2)
     b.clock((TX0, 16.3, 7.9), 1.45, 0.2, along="z")
-    b.ring(TX0, TX1, TZ0, TZ1, TT, TT + 0.3, 0.18, "limestone")
+    b.ring(TX0, TX1, TZ0, TZ1, TT, TT + 0.3, 0.18, "limestone", solid=True)
     b.floor(TX0 + T, TX1 - T, TZ0 + T, TZ1 - T, TT, "roof", under=None)
     b.hip(TX0 + 1.1, TX1 - 1.3, TZ0 + 1.0, TZ1 - 1.0, TT, 1.7, 2.2, 1.4, "copper", dx=-0.3)
     b.drum((-9.6, 7.9), [(TT + 1.6, 0.07), (TT + 6.2, 0.04)], 6, "iron")
@@ -433,10 +433,10 @@ def shell(b):
     b.box((17.8, (G - 0.2 - 1.0) / 2, Z0 - 0.9), (3.2, G + 0.8, 1.6), "concrete")
     b.flight("x", Z0 - 1.6, Z0 - 0.3, 21.0, -1, 0.0, G, "concrete", run=1.5, ground=True)
     b.box((14.1, 8.0, Z0 - 0.65), (1.9, 19.0, 1.3), "buff_dark", solid=True)       # the boiler's chimney
-    b.box((14.1, 17.6, Z0 - 0.65), (2.2, 0.35, 1.6), "limestone")
+    b.box((14.1, 17.6, Z0 - 0.65), (2.2, 0.35, 1.6), "limestone", solid=True)
     # east end wall: old brick above the lower new roof, a doorway a floor in the corridor
     b.face("z", EX - T / 2, 1, Z0 + T, Z1 - T, G, PAR, "buff_brick", [door(0.8, 2.2, y, y + 2.5, "void") for y in F], thick=T)
-    b.ring(WX, EX, Z0, Z1, PAR, PAR + 0.16, 0.08, "limestone")
+    b.ring(WX, EX, Z0, Z1, PAR, PAR + 0.16, 0.08, "limestone", solid=True)
     b.ring(WX, EX, Z0, Z1, F[1] - 0.45, F[1] - 0.15, 0.06, "limestone", skip="es")
     b.box(((WX + TX0) / 2, F[1] - 0.3, Z1 + 0.03), (TX0 - WX, 0.3, 0.12), "limestone")
     b.box((16.8, ROOF - 0.15, Z1 + 0.04), (18.4, 0.35, 0.1), "buff_dark")
@@ -448,7 +448,7 @@ def shell(b):
     b.face("z", -36.0 + T / 2, -1, hz + T, Z0, G, 6.0, "buff_brick", thick=T)
     b.face("z", -15.0 - T / 2, 1, hz + T, Z0, G, 6.0, "buff_brick", [win(-11.0, 1.2, 1.9, 4.1)], thick=T)
     b.floor(-36.0 + T, -15.0 - T, hz + T, Z0, 5.5, "roof", under="ceiling")
-    b.ring(-36.0, -15.0, hz, Z0, 6.0, 6.14, 0.07, "limestone", skip="s")
+    b.ring(-36.0, -15.0, hz, Z0, 6.0, 6.14, 0.07, "limestone", skip="s", solid=True)
     b.box((-24.2, 3.0, hz - 0.12), (0.8, 6.0, 0.3), "buff_dark")
     b.flight("z", -18.7, -16.5, hz - 1.5, 1, 0.0, G, "concrete", run=1.5, ground=True, riser=0.15)   # out to the back
 
