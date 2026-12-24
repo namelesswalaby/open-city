@@ -84016,6 +84016,21 @@ At 150 ms the fault did not show on today's code either (two runs of eight), so 
 
 **Backlog.** Comments for the 19 calls with none; the machine of the 14 "NOT KNOWN" events.
 
+## Iteration 971 (2026-12-23 19:35): the strip, mall, hospital, medical offices and clinic checked on a guest (the guest halves of Windows 727 and 731)
+*Written by Claudia, on the Mac.*
+
+**What a player sees.** Nothing new in the game. A guest standing in those 39 squares sees what the host sees: the same painted buildings and lit windows, a door walked in at, a car driven through the lots where both copies agree.
+
+**What changed.** `tools/oxgate_town_guest.gd` (`--oxtownguest`, two copies, host and guest; one line in `core/main.gd` starts it) and `tools/oxgate_town_doors.py`, which reads the 39 blocks' scenes and the painted models' own solid shapes and writes `tools/oxgate_town_doors.json`: each painted building's node, its triangles and surfaces, and its doors (472). The game itself is unchanged, so the version stays.
+
+**Verified.** Load check `LOAD fixed=311 roaming=77`, no ERROR, exit 0. `OXTOWNGUEST: PASS` (52 verdicts): L1 311 painted buildings in 39 squares, 271 lit materials near and 160 far, every building's surfaces and triangles the host's on the guest; L2 night on both clocks; D1 472 doors, the same place and answer on both copies, 461 open on the guest and 11 shut on both; D2 the guest walked in at four doors (strip, hospital, clinic, medical offices) and the host has it standing there on the floor; C1 to C3 a sedan through the strip's, the mall's and the hospital's lots, 156 m each: the host drives with the guest looking on (copy 1.9 m off at the end, on the ground), then the guest asks for its own and drives (host's copy 1.4 to 1.7 m off, on the ground). Made faults on the guest, each FAILS: `--oxtown-break=plain` (L1), `=shut` (D1 and D2, five lines), `=lift` (C2's height and C3's distance). `python3 tools/oxgate_town_doors.py --check` PASS.
+
+**Faults in the town's own scenes, not mended (the check prints them as `note` lines).** Some Anchor doors open into a solid or the Street node: strip_2w Anchor doors 0, 3, 4, 5, 6, 8; strip_1e Anchor door 0; strip_4e Anchor door 1; clinic_a1 doors 1, 3, 4 (which of these are shut varies a little from run to run). The mall's lot (row z 8200, x -6330 to -6174) has the Mall's solid in the way of a car on the lines near its middle; the lines at the south edge drive. A concave solid is invisible to a shape query, so the check drives each line and tries the next.
+
+**Not verified.** Pictures (headless draws nothing: "lit" is the material found, not light seen); frame time; a person walking through every door (four were walked, all 472 by capsule only); the hospital's and mall's other squares driven (three lines only).
+
+**Backlog.** The doors that meet a solid, for the PC; the mall's middle line.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
