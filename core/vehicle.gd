@@ -1993,10 +1993,14 @@ static func find_spot(space: PhysicsDirectSpaceState3D, def: Dictionary, xform: 
 	var box := BoxShape3D.new()
 	var near := body.z * 0.5 + 0.8                   # the nearest the middle may be to the asker
 	var sweep := AABB()
+	var hung := AABB()                               # an aircraft's skids or engines, under its sweep
+	var feet := BoxShape3D.new()
 	if flies:
 		sweep = air_reach(def).grow(0.3)
 		near = 0.0                                   # (the asker is kept out of the sweep itself, below)
 		box.size = sweep.size
+		hung = low_reach(def)
+		feet.size = hung.size
 	else:
 		box.size = Vector3(maxf(body.x, cabin.x) + 0.2, body.y + cabin.y, body.z + 0.2)
 	var q := PhysicsShapeQueryParameters3D.new()
@@ -2021,6 +2025,13 @@ static func find_spot(space: PhysicsDirectSpaceState3D, def: Dictionary, xform: 
 		if not space.intersect_shape(q, 1).is_empty():
 			continue
 		if flies:
+			if hung.has_volume() and not OS.get_cmdline_user_args().has("--spawn-break=skids"):     # (made fault: what hangs under the body is not looked at)
+				q.shape = feet
+				q.transform = Transform3D(xform.basis, at + xform.basis * hung.get_center())
+				var stands := space.intersect_shape(q, 1)
+				q.shape = box
+				if not stands.is_empty():
+					continue
 			if OS.get_cmdline_user_args().has("--spawn-break=short"):    # made fault (tools/spawn_spot.gd): the aircraft's step falls 3 m short, back into the wall
 				at -= back * 3.0
 			return Transform3D(xform.basis, at)
@@ -2076,6 +2087,11 @@ static func find_near(space: PhysicsDirectSpaceState3D, def: Dictionary, xform: 
 	var body := _v3(def.get("body"), Vector3(1.8, 0.7, 4.2))
 	var small: bool = def.get("bike") is Dictionary and not (def["bike"] as Dictionary).is_empty()      # (a walkable boat's deck is ground for a bike: _loose)
 	var sweep := air_reach(def).grow(0.3)
+	var under := body                                # what comes down on the ground: the body, and an aircraft's skids or engines beside it
+	var hung := low_reach(def)
+	if flies and hung.has_volume() and not OS.get_cmdline_user_args().has("--spawn-break=skids"):
+		under.x = maxf(body.x, 2.0 * maxf(-hung.position.x, hung.end.x))
+		under.z = maxf(body.z, 2.0 * maxf(-hung.position.z, hung.end.z))
 	for turn in [0, 30, -30, 60, -60, 90, -90, 120, -120, 150, -150, 180]:
 		var way := ahead.rotated(Vector3.UP, deg_to_rad(turn))
 		var off := body.z * 0.5 + 0.8                # the nearest its middle may be: find_spot's own margins
@@ -2095,7 +2111,7 @@ static func find_near(space: PhysicsDirectSpaceState3D, def: Dictionary, xform: 
 					and not OS.get_cmdline_user_args().has("--spawn-break=through"):     # (made fault: a wall between is not looked for)
 				break                                    # (a wall that way: further out is behind it)
 			var there := Transform3D(xform.basis, at)
-			if flies and not falls_clear(space, body, float(def.get("body_at", 0.25)), there):
+			if flies and not falls_clear(space, under, float(def.get("body_at", 0.25)), there):
 				continue
 			var spot = find_spot(space, def, there, toward, 0.0)
 			if spot != null:
@@ -2179,6 +2195,20 @@ static func falls_clear(space: PhysicsDirectSpaceState3D, size: Vector3, body_at
 	q.shape = fall
 	q.collision_mask = 0xFFFFFFFF
 	return space.intersect_shape(q, 1).is_empty()
+
+
+## What hangs lower than an aircraft's body, in its own frame: every "solid" box of its file that begins
+## under body_at (a helicopter's skids, an airliner's engines), as one box. Without volume when none does.
+## air_reach leaves it out, so that its wide box clears the ground.
+static func low_reach(def: Dictionary) -> AABB:
+	var out := AABB()
+	for sb in def.get("solid", []):
+		if sb is Dictionary:
+			var sz := _v3(sb.get("size"), Vector3.ZERO)
+			var one := AABB(_v3(sb.get("pos"), Vector3.ZERO) - sz * 0.5, sz)
+			if one.position.y < float(def.get("body_at", 0.25)):
+				out = out.merge(one) if out.has_volume() else one
+	return out
 
 
 ## Everything an aircraft sweeps, in its own frame, from its file (item 716): the body and cabin from

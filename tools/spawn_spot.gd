@@ -28,6 +28,7 @@ extends Node
 ## --spawn-break=middle (the ground under the middle is not compared with the corners', as a700263c5 had it),
 ## --spawn-break=near (no other place is looked for close by: refused in an empty street, as before),
 ## --spawn-break=through (a wall between the asker and that other place is not looked for),
+## --spawn-break=skids (an aircraft's skids and engines may stand in something, as Iteration 1049 had it),
 ## --spawn-break=short (an aircraft's step falls 3 m short, its rotor back in the wall; item 716 run 3:
 ## the wall was compared in its local z with the world's z, so a rotor in the wall passed).
 
@@ -89,7 +90,7 @@ func _put(me: Node3D, at: Vector3) -> void:
 
 ## Asked for at `at` by the asker facing -z, with room near: made once, all of it clear of them (`clear` m from
 ## its middle, an aircraft's whole sweep), upright, on the asker's side of what is ahead, and they are
-## told `line` (its beginning) or nothing. Then taken away.
+## told `line` (its beginning) or nothing. Nothing it is made of may stand in a solid. Then taken away.
 func _near_ask(id: String, what: String, me: Node3D, at: Vector3, clear: float, line: String) -> void:
 	var had := {}
 	for v in get_tree().get_nodes_in_group("vehicles"):
@@ -97,6 +98,10 @@ func _near_ask(id: String, what: String, me: Node3D, at: Vector3, clear: float, 
 	var made0 := _made()
 	var told0 := told.size()
 	main.request_spawn(id, Transform3D(Basis(), at))
+	var stuck: Array = []
+	for v in get_tree().get_nodes_in_group("vehicles"):
+		if not had.has(v) and v.has_meta("spawned_by"):       # (as it is made, before it falls)
+			stuck = _stands_in(v, Mods.defs[id])
 	for i in 3:
 		await get_tree().physics_frame
 	var got: Node3D = null
@@ -115,11 +120,49 @@ func _near_ask(id: String, what: String, me: Node3D, at: Vector3, clear: float, 
 		var mine: Vector3 = got.global_transform.affine_inverse() * me.global_position
 		free = free and (absf(mine.x - sweep.get_center().x) > sweep.size.x * 0.5 or absf(mine.z - sweep.get_center().z) > sweep.size.z * 0.5)
 	_ok(_made() == made0 + 1 and free and got.global_basis.y.y > 0.9 and heard, "%s: made once (%d), %.1f m ahead and %.1f m to the side, clear of the asker (%s), told %s" % [what, _made() - made0, -to.z, absf(to.x), free, str(said)])
+	_ok(stuck.is_empty(), "%s: no part of it is made inside a solid (%s)" % [what, str(stuck)])
 	if line == "":
 		_ok(-to.z > 0.0, "%s: it stands in front (%.1f m ahead)" % [what, -to.z])
 	got.queue_free()
 	for i in 3:
 		await get_tree().physics_frame
+
+## Which of a vehicle's boxes (its body, and the "solid" list of its file: skids, engines, tail) stand in something.
+func _stands_in(v: Node3D, def: Dictionary) -> Array:
+	var body := _v3(def["body"])
+	var parts: Array = [["body", body, Vector3(0, float(def.get("body_at", 0.25)) + body.y * 0.5, 0)]]
+	for sb in def.get("solid", []):
+		parts.append(["solid at %s" % str(sb["pos"]), _v3(sb["size"]), _v3(sb["pos"])])
+	var out: Array = []
+	for p in parts:
+		var q := PhysicsShapeQueryParameters3D.new()
+		q.shape = BoxShape3D.new()
+		q.shape.size = p[1]
+		q.transform = v.global_transform * Transform3D(Basis(), p[2])
+		q.exclude = [(v as CollisionObject3D).get_rid()]
+		if not main.get_world_3d().direct_space_state.intersect_shape(q, 1).is_empty():
+			out.append(p[0])
+	return out
+
+func _v3(a) -> Vector3:
+	return Vector3(float(a[0]), float(a[1]), float(a[2]))
+
+## A fresh piece of level ground of its own, 60 m across: its middle.
+var _yards := 0
+func _yard() -> Vector3:
+	_yards += 1
+	var y := Vector3(5000, 800, 5000) + Vector3(-300 - 90 * _yards, 0, 600)
+	_box(y + Vector3(0, -0.5, 0), Vector3(60, 1, 60))
+	return y
+
+## Close by, but not there (Codex on 86bc8370f): a railing under one skid.
+func _codex(me: Node3D) -> void:
+	for side in [-1.0, 1.0]:                          # a 1.15 m railing where one skid would stand, the menu's place and an aimed one
+		for ahead in [[4.0, 1.5, "the menu's place"], [8.0, 1.0, "aimed at 8 m"]]:
+			var y := _yard()
+			_box(y + Vector3(side, 0.575, -7.5), Vector3(0.1, 1.15, 9.0))
+			await _put(me, y)
+			await _near_ask("base:helicopter", "a helicopter, a railing where its %s skid would be, %s" % ["left" if side < 0 else "right", ahead[2]], me, y + Vector3(0, ahead[1], -ahead[0]), 4.5, "")
 
 func run(m: Node) -> void:
 	main = m
@@ -418,6 +461,7 @@ func run(m: Node) -> void:
 			car.queue_free()
 			await get_tree().physics_frame
 			await get_tree().physics_frame
+	await _codex(me)
 	_end()
 
 func _end() -> void:

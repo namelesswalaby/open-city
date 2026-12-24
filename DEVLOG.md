@@ -88100,6 +88100,26 @@ The crossing 7's 300 is a stand-in: R10 narrows the cut so the 180 fits; if R10'
 
 **Backlog.** A guest drive from the west end of crossing 7's deck; the kit's builder: the far models' height at the swap.
 
+## Iteration 1113 (2026-12-24 00:28): a helicopter from the spawn menu is no longer made with a skid inside a railing
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.988
+
+**What was wrong.** A helicopter could be made with a skid inside a railing 1.15 m high (Codex's review of Iteration 1049, 86bc8370f). The host looked at the room for its body and blades, and at what lay under the body on the way down. The skids stand 1 m out to each side, wider than the body, and nothing looked there. With the new look switched off, a railing where the left or the right skid would be, asked for from the menu's place and aimed at 8 m, gives 4 helicopters out of 4 with a skid in the railing.
+
+**What changed.** `core/vehicle.gd`: what hangs lower than an aircraft's body (`low_reach`: a helicopter's skids, an airliner's engines) is read from the "solid" list in its own file, and `find_spot` refuses a place where any of it would stand in something. When the host looks for another place close by, the way down is checked for the width of the skids too. Skids of another size need no change here.
+
+**Checks.** `spawn_spot` is stricter: whatever is asked for close by, no part of it may be made inside a solid, and the four railings are new. New made fault: `--spawn-break=skids`.
+
+**Verified (Mac, headless).** LOAD fixed=311 roaming=77.
+- `spawn_spot`: SPAWNSPOT: PASS (run on main b93e95557)
+- with `--spawn-break=skids`: SPAWNSPOT: FAIL
+- `guestspot`, a host and a guest: GUESTSPOT: PASS (run on main b93e95557)
+- `helikeys`, a helicopter asked for and flown by its keys: HELIKEYS: PASS (run on main b93e95557)
+
+**Not verified.** The same four railings failed on main as it was, before this change, but that run (20:48) was before runs were recorded. `spawn_spot`'s older made faults were not run again on this step. On screen, on Windows, with a real pad. An aircraft aimed over a low rail is checked for standing in it, not for coming down on top of it.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
