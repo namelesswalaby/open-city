@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/stand_at.gd" id="stand_at"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="PackedScene" path="res://mods/base/models/oxgate_picnic_table_painted.glb" id="oxgate_picnic_table_painted"]
+
+[node name="oxgate_park_beach" type="Node3D"]
+script = ExtResource("block")
+title = "The shelf, the bathers' trees"
+ground_color = Color(0.372549, 0.431373, 0.282353, 1)
+more = {"roads": false, "pavement_ring": false, "land_ground": true, "paint_reach": 50, "scatter": [{"models": ["models/tree_oak.glb"], "leaves": ["#66944f"], "height": [10.5, 10.9], "kind": "tree", "count": 1, "area": [-40.1, 10.9, -39.9, 11.1], "gap": 0.5, "seed": 8215, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb"], "leaves": ["#5a8a4c"], "height": [9.0, 9.4], "kind": "tree", "count": 1, "area": [-29.1, 20.9, -28.9, 21.1], "gap": 0.5, "seed": 8216, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb"], "leaves": ["#4f7e45"], "height": [11.0, 11.4], "kind": "tree", "count": 1, "area": [-45.1, 44.9, -44.9, 45.1], "gap": 0.5, "seed": 8217, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb"], "leaves": ["#66944f"], "height": [10.0, 10.4], "kind": "tree", "count": 1, "area": [-26.1, 35.9, -25.9, 36.1], "gap": 0.5, "seed": 8218, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb"], "leaves": ["#5a8a4c"], "height": [9.5, 9.9], "kind": "tree", "count": 1, "area": [-36.1, -18.1, -35.9, -17.9], "gap": 0.5, "seed": 8219, "clear": [], "anywhere": true}, {"models": ["models/tree_oak.glb"], "leaves": ["#4f7e45"], "height": [10.5, 10.9], "kind": "tree", "count": 1, "area": [-22.1, -28.1, -21.9, -27.9], "gap": 0.5, "seed": 8220, "clear": [], "anywhere": true}], "street_things": [["base:bench", -47.5, 26.0, 270], ["base:bench", -47.5, 33.0, 270], ["base:bin", -41.0, 24.0, 0]], "street_mix": false}
+metadata/about = "Written by tools/make_oxgate_park.py: change the tool and run it with --write."
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Table6" parent="Buildings" instance=ExtResource("oxgate_picnic_table_painted")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -44, 0, 18)
+metadata/pad = false
+
+[node name="Table7" parent="Buildings" instance=ExtResource("oxgate_picnic_table_painted")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -37, 0, 39)
+metadata/pad = false
+
+[node name="Paths" type="Node3D" parent="."]

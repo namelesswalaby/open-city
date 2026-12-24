@@ -24,6 +24,7 @@ extends Node
 ##                                      FAIL (with --oxwater-only=ground too)
 ##     ... --oxwater-farwet         a made fault: one more corner east of the gorge's mouth taken as the bed in the far view's own sum, so that it
 ##                                      draws water on dry land well behind the shore; W4 must FAIL (with --oxwater-only=ground)
+##     ... --oxwater-stray          a made fault: the daymark's block looked for 7 squares west, in the lake, not on its named square; W2 must FAIL (the same)
 ##     ... --oxwater-noturn             a made fault: the swimmer in the mouth does not turn to the land; W6's mouth line must FAIL
 ## Checks:
 ##   W1 no reef, dry pocket or wall: the ground past the face is the bed, every 10 m over the piece; along the main
@@ -373,25 +374,36 @@ func _ground() -> void:
 ## The smaller arm's own blocks (tools/make_oxgate_arm.py), which stand in and over its water by design: these four and no
 ## other. A place of theirs may be wet inside the arm's cut to the bed, and nowhere else.
 const ARM_BLOCKS := ["base:oxgate_arm_walls_north", "base:oxgate_arm_walls_mid", "base:oxgate_arm_walls_south", "base:oxgate_arm_closed"]
+## And the daymark's one square in the gorge's mouth (tools/make_oxgate_park.py), on a pile where the river meets the lake: wet inside the gorge's or the
+## lake's own cut to the bed. The same block on any other square may not be wet at all.
+const MOUTH_SQUARES := {Vector2i(-83, 102): "base:oxgate_park_daymark"}
 
 
 func _dry() -> void:
 	var town: Array = []
 	var arm := {}
+	var mouth := {}
 	for c in city.map.get("cells", []):
 		if "oxgate" in str(c.get("block", "")):
 			town.append(Vector2i(int(c["at"][0]), int(c["at"][1])))
 			if str(c["block"]) in ARM_BLOCKS:
 				arm[town[-1]] = true
+			elif MOUTH_SQUARES.get(town[-1], "") == str(c["block"]):
+				if "--oxwater-stray" in OS.get_cmdline_user_args():      # (a made fault: 7 squares west of the mouth, in the lake)
+					town[-1] -= Vector2i(7, 0)
+				else:
+					mouth[town[-1]] = true
 	var arm_cuts: Array = []
+	var mouth_cuts: Array = []
 	for e in city.map.get("earthworks", []):
-		for l in e.get("levels", []) if str(e.get("name", "")).begins_with("oxgate_arm_") else []:
+		for l in e.get("levels", []) if str(e.get("name", "")).begins_with("oxgate_arm_") or str(e.get("name", "")).begins_with("oxgate_gorge") or str(e.get("name", "")) == NAME else []:
 			if float(l["y"]) < 0.0:
 				var cut := PackedVector2Array()
 				for q in l["line"]:
 					cut.append(Vector2(float(q[0]), float(q[1])))
-				arm_cuts.append(cut)
+				(arm_cuts if str(e["name"]).begins_with("oxgate_arm_") else mouth_cuts).append(cut)
 	var arm_wet := 0
+	var mouth_wet := 0
 	var cs: float = city.cell_size
 	var looked := 0
 	var near_line := 0
@@ -411,7 +423,9 @@ func _dry() -> void:
 				if _wet(x, z):
 					if arm.has(k) and arm_cuts.any(func(cut): return Earthworks.inside(cut, Vector2(x, z))):
 						arm_wet += 1
-					elif d > -150.0 or arm.has(k):
+					elif mouth.has(k) and mouth_cuts.any(func(cut): return Earthworks.inside(cut, Vector2(x, z))):
+						mouth_wet += 1
+					elif d > -150.0 or arm.has(k) or mouth.has(k):
 						wet.append("an Oxgate square [%d, %d] at (%.0f, %.0f), %.2f m" % [k.x, k.y, x, z, _h(x, z)])
 					else:
 						old_wet += 1
@@ -439,7 +453,7 @@ func _dry() -> void:
 					wet.append("%s inside the water's line at (%.0f, %.0f), %.0f m in" % [w.get("name", "?"), p.x, p.y, d])
 	_say(wet.is_empty() and town.size() >= 150 and ways > 200,
 		"W2 %d places of %d Oxgate squares (%d of them within 150 m of the water's line, the nearest %.0f m from it) and %d places of ways near the piece, every 5 m (the nearest, %s, %.0f m from the line): %s; %d wet places of Oxgate's further than 150 m off (the gorge at Main, the river's own)" % [
-			looked, town.size(), near_line, closest, ways, way_close_name, way_close, ("none wet" if wet.is_empty() else "%d wet: " % wet.size() + "; ".join(wet.slice(0, 5))) + "; %d wet places of the smaller arm's %d blocks inside its own cut, as they should be" % [arm_wet, arm.size()], old_wet])
+			looked, town.size(), near_line, closest, ways, way_close_name, way_close, ("none wet" if wet.is_empty() else "%d wet: " % wet.size() + "; ".join(wet.slice(0, 5))) + "; %d wet places of the smaller arm's %d blocks inside its own cut and %d of the daymark's square inside the gorge's or the lake's, as they should be" % [arm_wet, arm.size(), mouth_wet], old_wet])
 
 
 # ---- W3: the launch -----------------------------------------------------------------------------------------------------

@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/stand_at.gd" id="stand_at"]
+[ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
+[ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_water_swim_raft.glb" id="kit_water_swim_raft"]
+
+[node name="oxgate_park_raft" type="Node3D"]
+script = ExtResource("block")
+title = "The shelf, the swimming raft"
+ground_color = Color(0.372549, 0.431373, 0.282353, 1)
+more = {"roads": false, "pavement_ring": false, "land_ground": true, "paint_reach": 50, "scatter": [], "street_things": [], "street_mix": false}
+metadata/about = "Written by tools/make_oxgate_park.py: change the tool and run it with --write."
+
+[node name="Buildings" type="Node3D" parent="."]
+
+[node name="Raft" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31, 0, 30)
+script = ExtResource("stand_at")
+height = 0
+metadata/pad = false
+
+[node name="Model" parent="Raft" instance=ExtResource("kit_water_swim_raft")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 0, 0)
+metadata/pad = false
+
+[node name="Paths" type="Node3D" parent="."]
