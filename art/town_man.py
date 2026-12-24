@@ -18,7 +18,7 @@ import town_woman as kit
 from oc_body import V, ease, smin, smax, limb, egg, trunk, unit, curve, oval
 from town_woman import sides, tidy, band, lines, around
 
-NAME = "town_man"
+NAME, WHO = "town_man", "One man"
 TALL = 0.99                 # the game draws him at this size (mods/base/npcs/town_man.json)
 LEAN = 1.0
 CLEARANCE = -0.012
@@ -273,17 +273,7 @@ def paint_nape(c, x, hy, fwd):
 
 
 def far_keep(P):
-    """Past 15 m the jaw and the collar are what is left of him from in front."""
-    h = P - J
-    jaw = np.exp(-((h[:, 1] - .025) / .035) ** 2) * (h[:, 2] > -.045)
-    collar = band(P[:, 1], 1.375, 1.54, .02) * (np.abs(P[:, 0]) < .115) * np.where(P[:, 2] > -.02, 1, .75)
-    cap = np.exp(-(np.linalg.norm(sides(P) - S - V(.01, 0, 0), axis=1) / .075) ** 2)                 # and the round of the shoulder
-    a = np.degrees(np.arctan2(np.abs(h[:, 0]), h[:, 2] + .012))
-    edge = np.exp(-((h[:, 1] - np.interp(a, EDGE_A, EDGE_Y)) / .012) ** 2)                            # where his hair ends
-    ear = (np.abs(h[:, 0]) > .074) * band(h[:, 1], .070, .145, .01) * band(h[:, 2], -.060, .010, .01)
-    nose = (np.abs(h[:, 0]) < .020) * band(h[:, 1], .072, .135, .01) * (h[:, 2] > .06)
-    hem = band(P[:, 1], .845, .935, .02) * (np.abs(P[:, 0]) < .20)                                    # and where the shirt lies over the trousers
-    return np.clip(np.max([.65 * jaw, .65 * collar, .55 * cap, .60 * edge, .75 * ear, .25 * (h[:, 1] > .15), .75 * nose, .50 * hem], 0), 0, 1)
+    return kit.keep_shape(P, EDGE_A, EDGE_Y, .845, .935)
 
 
 # ------------------------------------------------------------------ handed to the kit

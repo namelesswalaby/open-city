@@ -640,6 +640,20 @@ def build():
 far_keep = None                                                       # points -> 0 to 1: where the far model must not lose its shape (None: nowhere more than elsewhere)
 
 
+def keep_shape(P, edge_a, edge_y, hem_from, hem_to):
+    """Past 15 m the jaw, the collar, the ears, the edge of short hair and the hem are what is left of someone: 0 to 1, how hard the far model holds each point."""
+    h = P - J
+    jaw = np.exp(-((h[:, 1] - .025) / .035) ** 2) * (h[:, 2] > -.045)
+    collar = band(P[:, 1], 1.375, 1.54, .02) * (np.abs(P[:, 0]) < .115) * np.where(P[:, 2] > -.02, 1, .75)
+    cap = np.exp(-(np.linalg.norm(sides(P) - S - V(.01, 0, 0), axis=1) / .075) ** 2)                 # and the round of the shoulder
+    a = np.degrees(np.arctan2(np.abs(h[:, 0]), h[:, 2] + .012))
+    edge = np.exp(-((h[:, 1] - np.interp(a, edge_a, edge_y)) / .012) ** 2)                            # where the hair ends
+    ear = (np.abs(h[:, 0]) > .074) * band(h[:, 1], .070, .145, .01) * band(h[:, 2], -.060, .010, .01)
+    nose = (np.abs(h[:, 0]) < .020) * band(h[:, 1], .072, .135, .01) * (h[:, 2] > .06)
+    hem = band(P[:, 1], hem_from, hem_to, .02) * (np.abs(P[:, 0]) < .20)                                    # and where what hangs lies over the trousers
+    return np.clip(np.max([.65 * jaw, .65 * collar, .55 * cap, .60 * edge, .75 * ear, .25 * (h[:, 1] > .15), .75 * nose, .50 * hem], 0), 0, 1)
+
+
 def hidden(isle, q):
     """What nothing can see: scalp under the hair, jeans under the jacket, the boot's shaft up inside the leg."""
     if isle == "boot":

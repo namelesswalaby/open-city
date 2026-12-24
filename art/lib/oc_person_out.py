@@ -98,7 +98,7 @@ def far_model(b, share, keep=None):
     mod.use_symmetry, mod.symmetry_axis = True, "X"
     if keep is not None:                                               # hold on to these points' shape: the rest gives more
         g = o.vertex_groups.new(name="keep")
-        for i, v in enumerate(keep(b.P)):
+        for i, v in enumerate(keep):
             g.add([i], float(v), "REPLACE")
         mod.vertex_group, mod.invert_vertex_group, mod.vertex_group_factor = "keep", KEEP_INVERT, KEEP_FACTOR
     done = o.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh()
@@ -235,8 +235,11 @@ def finish(b, tw):
     img[y:y + h, x:x + w] = ob.rgb("#6e1512") * (0.85 + 0.15 * np.random.default_rng(3).random((h, w, 1)))
     sheet = os.path.join(ROOT, "art", "data", name + "_sheet.png")
     ob.write_png(sheet, img)
+    hold = tw.far_keep(b.P) if getattr(tw, "far_keep", None) else None
+    if getattr(tw, "settle", None):                                    # someone whose legs are shorter than they are modelled
+        rest = tw.settle(b)
     near = split(b.P, b.N, b.T, b.U, b.w)
-    far = far_model(b, FAR_SHARE, getattr(tw, "far_keep", None))
+    far = far_model(b, FAR_SHARE, hold)
     skin = {"what": "A painted person's smooth skin (art/%s.py): points tied to up to four bones, for core/painted_rig.gd." % name,
             "bones": BONES, "rest": rest.record(), "image_size": [b.W, b.H],
             "body": {"leg": rest.leg, "hips": rest.hips, "span": rest.span, "slope": rest.slope, "lean": tw.LEAN, "clearance": tw.CLEARANCE, "stance": tw.STANCE},
@@ -250,7 +253,7 @@ def finish(b, tw):
            "blender": bpy.app.version_string, "image": [b.W, b.H],
            "near": {"triangles": len(near["tris"]), "corners": len(near["p"])}, "far": {"triangles": len(far["tris"]), "corners": len(far["p"])},
            "parts": {"triangles": cut, "bytes": os.path.getsize(glb)}, "skin_bytes": os.path.getsize(out),
-           "notes": "One woman, modelled and painted by art/town_woman.py: a smooth skin on the game's nineteen bones, one image."}
+           "notes": "%s, modelled and painted by art/%s.py: a smooth skin on the game's nineteen bones, one image." % (getattr(tw, "WHO", "One woman"), name)}
     with open(os.path.join(ROOT, "art", "data", name + ".json"), "w", encoding="utf-8", newline="\n") as f:
         json.dump(rec, f, indent=2)
     print("OC_BUILD %s: near %d triangles %d corners, far %d triangles %d corners, parts %d triangles; skin %d bytes, glb %d bytes" % (
