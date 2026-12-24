@@ -6,6 +6,7 @@ extends Node
 ##     godot --path . --disable-vsync --audio-driver Dummy res://tools/npc_refs.tscn -- --solo --map=base:region --no-capture \
 ##         --refs=woman_young_1:01,man_heavy_1:05 [--refs-size=1080x1920] [--refs-build=0] [--refs-out=res://pictures/npc_refs]
 ## --refs-kind=base:town_woman picks another kind of person (pick 1); --refs-stride=N walks N frames then stops mid-stride, side shot only.
+## --refs-flat paints everything one unlit dark grey (a silhouette, no back view).
 ## --refs=name:design,... (design 1..45, person.json human_rig). Pictures: <name>_side|front|threequarter.png.
 ## Ends NPCREFS: DONE (n people), or NPCREFS: FAIL saying why.
 const Weather := preload("res://core/weather.gd")
@@ -63,6 +64,7 @@ func run() -> void:
 	var size := Vector2i(int(dims[0]), int(dims[1]))
 	var kind := arg("refs-kind", "base:pedestrian")
 	var stride := int(arg("refs-stride", "0"))     # frames of walking before the person is stopped mid-stride (side shot only)
+	var flat := "--refs-flat" in OS.get_cmdline_user_args()       # every surface one flat dark grey, unlit: the outline alone
 	var people := []
 	for item in arg("refs", "").split(",", false):
 		var kv := item.split(":")
@@ -142,10 +144,19 @@ func run() -> void:
 		w.process_mode = Node.PROCESS_MODE_DISABLED
 		if stride == 0:
 			w.global_transform = Transform3D(Basis(), origin)
+		if flat:
+			var grey := StandardMaterial3D.new()
+			grey.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			grey.albedo_color = Color(0.2, 0.2, 0.2)
+			for m in w.find_children("*", "MeshInstance3D", true, false):
+				m.material_override = grey
+				m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		await frames(4)
 		var c: Vector3 = (w.global_position - Vector3(0, 0.86, 0)) + Vector3(0, 0.95, 0)
 		# The person faces +Z. Side: seen from -X, so they face the picture's right.
 		var views := {"front": Vector3(0, 0, 1), "side": Vector3(-1, 0, 0), "threequarter": Vector3(-1, 0, 1).normalized(), "back": Vector3(0, 0, -1)}
+		if flat:
+			views.erase("back")
 		if stride > 0:
 			views = {"stride_side": Vector3(-1, 0, 0)}
 		for v in views:
