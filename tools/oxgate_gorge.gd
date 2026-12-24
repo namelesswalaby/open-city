@@ -93,7 +93,11 @@ func run(m: Node) -> void:
 	s = Movement.conf()["swim"]
 	var args := OS.get_cmdline_user_args()
 	if not multiplayer.is_server():
-		await _wait(600.0)
+		# (a guest stays until the host has gone: G6 is the host's last check, and a guest that left after 600 s was gone before it)
+		var stayed := 0.0
+		while stayed < 2400.0 and main.in_game and not multiplayer.is_server():
+			await _wait(1.0)
+			stayed += 1.0
 		_end()
 		return
 	for rule in ["base:pedestrians", "base:traffic", "base:police"]:
@@ -305,12 +309,19 @@ func run(m: Node) -> void:
 		await _wait(0.5)
 	await _wait(1.0)
 	var model_there: bool = city.is_loaded(model_cell)
+	var west_seen := 0                  # the pieces of that end drawn: wall, cope and rail each side, and the posts
+	for n in get_tree().root.find_children("BridgeWestRails", "Node3D", true, false):
+		if OS.get_cmdline_user_args().has("--gorge-west-bare"):       # (a made fault: solid and not drawn, as it was until Codex's review of Windows 741; G11 must FAIL)
+			for g in n.find_children("*", "GeometryInstance3D", true, false):
+				g.visible = false
+		for g: GeometryInstance3D in n.find_children("*", "GeometryInstance3D", true, false):
+			west_seen += 1 if g.is_visible_in_tree() else 0
 	var west_run: Array = await _run_south(walk_y, 4.0)
 	Rules.set_value("base:view_distance", view_was)
 	await _put(Vector3(-8070.0, walk_y + 0.6, MAIN + 9.0), Vector3(1, 0, 0))      # (back by the stair, and the models built again, before G8)
 	await _built(30.0)
 	var west_ran: bool = west_run[2] >= RAN_M and west_run[3] >= RAN_SPEED
-	_say(west_ran and not model_there and west_run[0] < MAIN + 10.9 and west_run[1] > walk_y - 0.2, "G11 the bridge's west end with the view at 160 m: the model's square %s; a person running at the south railing's line at x -8438 %s (%.2f m run, %.1f m/s at their fastest; no further than z %.2f, their feet at %.2f m at the lowest)%s" % [
+	_say(west_ran and west_seen == 7 and not model_there and west_run[0] < MAIN + 10.9 and west_run[1] > walk_y - 0.2, "G11 the bridge's west end with the view at 160 m: %d of its railings' 7 pieces drawn; the model's square %s; a person running at the south railing's line at x -8438 %s (%.2f m run, %.1f m/s at their fastest; no further than z %.2f, their feet at %.2f m at the lowest)%s" % [ west_seen,
 		"is not built there, as it should not be" if not model_there else "IS built (the test did not get its short view)", "NEVER RAN at it" if not west_ran else "is stopped by the west end's own railings" if west_run[0] < MAIN + 10.9 and west_run[1] > walk_y - 0.2 else "goes OVER the edge",
 		west_run[2], west_run[3], west_run[0], west_run[1], "; --gorge-no-west: %d taken away" % no_west if OS.get_cmdline_user_args().has("--gorge-no-west") else ""])
 
