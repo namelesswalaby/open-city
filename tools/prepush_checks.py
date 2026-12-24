@@ -15,10 +15,22 @@ to the remote), so such a push never walks the history before step 2d. A deletio
 One git process reads every file (`git cat-file --batch`), and a commit whose four files are the same blobs as one
 already checked is not checked again, so a long range costs little more than one commit.
 
+Two more checks run on the pushed tip, each only when the push changes what it guards (Windows 770, Emmett's ruling):
+  - tools/check_contributing.py when it changes a path under tools/, CONTRIBUTING.md, docs/testing_catalog.md or
+    docs/watcher_ops.md;
+  - tools/sound_files.py when it changes a path under mods/base/sounds/, docs/credits.md or tools/sound_files.py.
+The paths are those the pushed commits change (`git diff-tree`, each commit against its parent). When they cannot be
+worked out (a merge in the range, a new branch whose range is empty, any git error) both run: when in doubt, check.
+They run on the tip as committed, never the working folder: `git archive` of only what they read, into a folder under
+$TMPDIR that is removed afterwards, pass or fail; a file whose contents they never read (a model, a sound) is written
+there as an empty file of the same name, so a path that exists still exists. With TMPDIR unset that is said in one line,
+and on Windows (where the system's folder is on C:) the folder is made under this repository's .test/tmp instead.
+
   python tools/prepush_checks.py hook < pre-push lines     what the hook runs; exit 1 refuses the push
   python tools/prepush_checks.py SHA ...                   the same checks on the commits named (default HEAD)
 Ends PREPUSH_CHECKS: PASS (n commits) or FAIL, on stderr. tools/prepush_test.py runs the hook end to end."""
-import os, re, shutil, subprocess, sys, tempfile
+import os, re, shutil, subprocess, sys, tarfile, tempfile, time
+from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -42,7 +54,8 @@ def have(sha):
     return subprocess.run(["git", "-C", ROOT, "cat-file", "-e", sha + "^{commit}"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0
 
 
-def commits_of(stdin):
+def pushes_of(stdin):
+    """[(tip, [commits it adds, oldest first], is a new branch)] for each line git gives the hook that pushes content."""
     out = []
     for line in stdin.splitlines():
         p = line.split()
@@ -50,8 +63,16 @@ def commits_of(stdin):
             continue                     # a deletion pushes no content
         if set(p[3]) != {"0"} and not have(p[3]):
             raise Unfetched("%s is at %s, which this clone has not fetched" % (p[2], p[3][:9]))
-        rng = [p[1], "--not", "--remotes"] if set(p[3]) == {"0"} else [p[3] + ".." + p[1]]
-        for c in git("rev-list", "--reverse", *rng).split():
+        new_branch = set(p[3]) == {"0"}
+        rng = [p[1], "--not", "--remotes"] if new_branch else [p[3] + ".." + p[1]]
+        out.append((p[1], git("rev-list", "--reverse", *rng).split(), new_branch))
+    return out
+
+
+def commits_of(stdin):
+    out = []
+    for _, cs, _ in pushes_of(stdin):
+        for c in cs:
             if c not in out:
                 out.append(c)
     return out
@@ -80,7 +101,7 @@ class Blobs:
 def check(commits):
     """[(short sha, fault)] for the commits, in order."""
     bad, seen, blobs = [], set(), Blobs()
-    tmp = tempfile.mkdtemp(prefix="prepush_")
+    tmp = tempfile.mkdtemp(prefix="prepush_", dir=scratch()[0])
     try:
         os.makedirs(os.path.join(tmp, "staging"))
         pt = os.path.join(tmp, PLAYTEST)
@@ -117,19 +138,261 @@ def check(commits):
     return bad
 
 
+# The checks run on the pushed tip when the push changes what they guard (Emmett's ruling, Windows 770).
+# name: (script, verdict word, the paths that start it (a "/" at the end is a folder), what it reads whole, the
+# folders whose other files it only needs to exist, as empty files). "*.gd" under mods/ is a glob over the whole tree.
+GUARDS = {
+    "check_contributing": ("tools/check_contributing.py", "CONTRIBUTING",
+                           ("tools/", "CONTRIBUTING.md", "docs/testing_catalog.md", "docs/watcher_ops.md"),
+                           ("tools", "core", "CONTRIBUTING.md", "docs/testing_catalog.md", "docs/watcher_ops.md", "mods/*.gd"),
+                           ("mods", "art", "preview")),
+    "sound_files": ("tools/sound_files.py", "SOUND_FILES",
+                    ("mods/base/sounds/", "docs/credits.md", "tools/sound_files.py"),
+                    ("tools", "core", "docs/credits.md", "mods/*.json", "mods/*.tscn", "mods/*.tres"),
+                    ("mods",)),
+}
+
+
+LIMIT_S = 180          # the whole write-out and checks of one pushed tip; past it the push is REFUSED, never passed (Emmett, Windows 770)
+LOW = getattr(subprocess, "IDLE_PRIORITY_CLASS", 0)   # Windows: the checks run at idle priority beside walaby's game
+
+
+class TooSlow(Exception):
+    """The pushed tip's checks ran past LIMIT_S."""
+
+
+def low_priority():
+    """This process (the write-out) at low priority: Windows' background mode (lower processor and disk priority), nice 10 elsewhere."""
+    try:
+        if os.name == "nt":
+            import ctypes
+            k = ctypes.windll.kernel32
+            k.SetPriorityClass(k.GetCurrentProcess(), 0x00100000)   # PROCESS_MODE_BACKGROUND_BEGIN
+        else:
+            os.nice(10)
+    except Exception:                    # a priority that cannot be lowered is not a reason to refuse a push
+        pass
+
+
+def scratch():
+    """(folder for temporary files, a line to say or None). $TMPDIR when it is set; on Windows never the system's
+    folder on C: (walaby's rule for the PC): this repository's .test/tmp instead, which git ignores."""
+    try:
+        own = subprocess.run(["git", "-C", ROOT, "config", "--get", "opencity.prepushTmp"], capture_output=True, text=True).stdout.strip()
+    except OSError:
+        own = ""
+    if own:                              # set per clone (git config opencity.prepushTmp <folder>): wins over TMPDIR
+        os.makedirs(own, exist_ok=True)
+        return own, None
+    t = os.environ.get("TMPDIR", "")
+    if os.name != "nt":
+        return (t, None) if t else (tempfile.gettempdir(), "PREPUSH_CHECKS: TMPDIR is not set, so the temporary folder is %s" % tempfile.gettempdir())
+    mine = os.path.join(ROOT, ".test", "tmp")
+    if not t:
+        why = "TMPDIR is not set"
+    elif os.path.splitdrive(os.path.abspath(t))[0].upper() == "C:" and os.path.splitdrive(ROOT)[0].upper() != "C:":
+        why = "TMPDIR is on C:, which is not written to here"
+    else:
+        os.makedirs(t, exist_ok=True)
+        return t, None
+    os.makedirs(mine, exist_ok=True)
+    return mine, "PREPUSH_CHECKS: %s, so the checks' temporary folder is under this repository's .test/tmp" % why
+
+
+def changed_paths(pushes):
+    """The paths the pushed commits change, or (None, why) when that cannot be worked out."""
+    commits = [c for _, cs, _ in pushes for c in cs]
+    if any(nb and not cs for _, cs, nb in pushes):
+        return None, "a new branch whose commits are all on a remote already, so the range is unclear"
+    if not commits:
+        return set(), ""
+    try:
+        r = subprocess.run(["git", "-C", ROOT, "rev-list", "--no-walk", "--parents", "--stdin"], input="\n".join(commits) + "\n",
+                           capture_output=True, text=True, encoding="utf-8")
+        if r.returncode:
+            return None, "git rev-list failed"
+        if any(len(ln.split()) > 2 for ln in r.stdout.splitlines()):
+            return None, "a merge in the range"
+        r = subprocess.run(["git", "-C", ROOT, "diff-tree", "--stdin", "-r", "--root", "--name-only", "--no-commit-id",
+                            "--no-renames", "-z"], input="\n".join(commits) + "\n", capture_output=True, text=True, encoding="utf-8")
+        if r.returncode:
+            return None, "git diff-tree failed"
+        return {p for p in r.stdout.split("\0") if p}, ""
+    except OSError as e:
+        return None, "git could not be run (%s)" % e
+
+
+def guarded(path, starts):
+    return any(path.startswith(s) if s.endswith("/") else path == s for s in starts)
+
+
+def safe_extract(t, m, dest):
+    """One member of git's own archive into dest. Python 3.12+ checks it with tarfile's "data" filter; older Pythons (a Mac's
+    /usr/bin/python3 is 3.9, Mark's run of Windows 770) have no filter argument, so the same refusals are made here: no
+    absolute path, no "..", no link, nothing but files and folders."""
+    try:
+        t.extract(m, dest, filter="data")
+        return
+    except TypeError:                    # (no filter= in this Python)
+        pass
+    name = m.name.replace("\\", "/")
+    if name.startswith("/") or os.path.isabs(name) or ".." in name.split("/") or not (m.isfile() or m.isdir()):
+        raise RuntimeError("the archive holds %r, which is not written out" % m.name)
+    target = os.path.realpath(os.path.join(dest, name))
+    if os.path.commonpath([target, os.path.realpath(dest)]) != os.path.realpath(dest):
+        raise RuntimeError("the archive's %r would land outside the folder" % m.name)
+    m.mode = (m.mode | 0o600) & 0o755    # (no set-id bits, readable and writable by its owner, as the filter does)
+    t.extract(m, dest)
+
+
+def materialise(tip, dest, names, deadline=None):
+    """Write what the checks `names` read of commit `tip` into dest: `git archive` of what they read whole, empty files
+    for the rest of the folders whose files need only exist."""
+    whole, stubs = set(), set()
+    for n in names:
+        whole.update(GUARDS[n][3])
+        stubs.update(GUARDS[n][4])
+    tops = sorted({w.split("/*")[0] for w in whole} | stubs)
+    listed = git("ls-tree", "-r", "-z", "--name-only", tip, "--", *tops).split("\0")
+    listed = [p for p in listed if p]
+    specs = []
+    for w in sorted(whole):
+        if "/*" in w:                    # "mods/*.gd": every .gd under mods/, as a glob pathspec, when there is one
+            top, ext = w.split("/*")
+            if any(p.startswith(top + "/") and p.endswith(ext) for p in listed):
+                specs.append(":(glob)%s/**/*%s" % (top, ext))
+        elif any(p == w or p.startswith(w + "/") for p in listed):
+            specs.append(w)              # a file or folder the tip does not have is left out: its check says so itself
+    have = set()
+    if specs:
+        a = subprocess.Popen(["git", "-C", ROOT, "archive", "--format=tar", tip, "--", *specs], stdout=subprocess.PIPE)
+        with tarfile.open(fileobj=a.stdout, mode="r|") as t:
+            for m in t:
+                if deadline and time.time() > deadline:
+                    a.kill()
+                    raise TooSlow("writing out the pushed tip")
+                safe_extract(t, m, dest)
+                have.add(m.name.rstrip("/"))
+                if m.isdir():
+                    have.add(m.name.rstrip("/") + "/")
+        if a.wait():
+            raise RuntimeError("git archive %s failed" % tip[:9])
+    made = 0
+    for i, p in enumerate(listed):
+        if deadline and i % 500 == 0 and time.time() > deadline:
+            raise TooSlow("writing out the files that need only exist")
+        if p.split("/")[0] in stubs and p not in have:
+            up = p.rsplit("/", 1)[0] + "/"
+            if up not in have:
+                os.makedirs(os.path.join(dest, up), exist_ok=True)
+                have.add(up)
+            open(os.path.join(dest, p), "wb").close()
+            made += 1
+    return made
+
+
+def first_fault(name, out):
+    """The first fault line a check printed, or its last line when it printed none (a crash)."""
+    lines = [ln.strip() for ln in out.splitlines() if ln.strip()]
+    for ln in lines:
+        if name == "check_contributing" and re.match(r"R\d+ ", ln):
+            return ln
+        if name == "sound_files" and ln.startswith("FAULT "):
+            return ln[len("FAULT "):]
+    return lines[-1] if lines else "it printed nothing"
+
+
+def run_guards(pushes):
+    """Run the guarded checks the push calls for on each pushed tip. Returns the lines that refuse it ([] to pass)."""
+    paths, doubt = changed_paths(pushes)
+    want = []
+    for name in GUARDS:
+        if paths is None:
+            print("PREPUSH_CHECKS: %s runs: %s" % (name, doubt), file=sys.stderr)
+            want.append(name)
+            continue
+        hit = sorted(p for p in paths if guarded(p, GUARDS[name][2]))
+        if hit:
+            print("PREPUSH_CHECKS: %s runs: the push changes %s%s" % (name, hit[0], " and %d more" % (len(hit) - 1) if len(hit) > 1 else ""), file=sys.stderr)
+            want.append(name)
+        else:
+            print("PREPUSH_CHECKS: %s skipped: the push changes nothing it guards (%s)" % (name, ", ".join(GUARDS[name][2])), file=sys.stderr)
+    if not want:
+        return []
+    refused = []
+    low_priority()
+    root, note = scratch()
+    if note:
+        print(note, file=sys.stderr)
+    for tip in dict.fromkeys(t for t, _, _ in pushes):
+        t0 = time.time()
+        deadline = t0 + LIMIT_S
+        d = tempfile.mkdtemp(prefix="prepush_tip_", dir=root)
+        try:
+            try:
+                stubs = materialise(tip, d, want, deadline)
+            except TooSlow as e:
+                refused.append("PREPUSH_CHECKS: FAIL, the push is refused: %s did not finish in %d s on %s (%s); this machine is too "
+                               "busy to check it now: push again when it is quiet, or from another machine" % (" and ".join(want), LIMIT_S, tip[:9], e))
+                continue
+            except (RuntimeError, OSError, tarfile.TarError, subprocess.CalledProcessError) as e:
+                refused.append("PREPUSH_CHECKS: FAIL, the push is refused: the pushed tip %s could not be written out to check (%s)" % (tip[:9], e))
+                continue
+            took = time.time() - t0
+            env = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONDONTWRITEBYTECODE="1")
+
+            def one(n):                  # the checks run side by side, each timed on its own, at low priority, inside the limit
+                s = time.time()
+                pre = None if os.name == "nt" else (lambda: os.nice(10))
+                pr = subprocess.Popen([sys.executable, os.path.join(d, GUARDS[n][0])], cwd=d, env=env, creationflags=LOW,
+                                      preexec_fn=pre, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+                try:
+                    out, _ = pr.communicate(timeout=max(1.0, deadline - time.time()))
+                except subprocess.TimeoutExpired:
+                    pr.kill()
+                    pr.communicate()
+                    return None, "", time.time() - s
+                return pr.returncode, out.decode("utf-8", "replace"), time.time() - s
+            with ThreadPoolExecutor(len(want)) as pool:
+                got = dict(zip(want, pool.map(one, want)))
+            print("PREPUSH_CHECKS: the tip %s written out for %s in %.1f s (%d files that only need to exist, written empty)"
+                  % (tip[:9], " and ".join(want), took, stubs), file=sys.stderr)
+            for n in want:
+                code, out, secs = got[n]
+                if code is None:
+                    print("PREPUSH_CHECKS: %s on %s: stopped at the %d s limit" % (n, tip[:9], LIMIT_S), file=sys.stderr)
+                    refused.append("PREPUSH_CHECKS: FAIL, the push is refused: %s did not finish in %d s on %s; this machine is too busy "
+                                   "to check it now: push again when it is quiet, or from another machine (run python3 %s)" % (n, LIMIT_S, tip[:9], GUARDS[n][0]))
+                    continue
+                ok = code == 0 and ("%s: PASS" % GUARDS[n][1]) in out
+                print("PREPUSH_CHECKS: %s on %s: %s in %.1f s" % (n, tip[:9], "PASS" if ok else "FAIL", secs), file=sys.stderr)
+                if not ok:
+                    refused.append("PREPUSH_CHECKS: FAIL, the push is refused: %s (%s, on %s; run python3 %s)"
+                                   % (first_fault(n, out), n, tip[:9], GUARDS[n][0]))
+        finally:
+            shutil.rmtree(d, ignore_errors=True)
+    return refused
+
+
 def main(argv):
+    refused = []
     if argv[:1] == ["hook"]:
         try:
-            commits = commits_of(sys.stdin.read())
+            pushes = pushes_of(sys.stdin.read())
         except Unfetched as e:           # nothing can be compared, so nothing is pushed
             print("PREPUSH_CHECKS: FAIL, the push is refused: %s. Run git fetch, rebase your work on it and push again." % e, file=sys.stderr)
             return 1
+        commits = list(dict.fromkeys(c for _, cs, _ in pushes for c in cs))
     else:
         commits = [git("rev-parse", a).strip() for a in (argv or ["HEAD"])]
     bad = check(commits)
     for short, what in bad:
         print("PREPUSH_CHECKS: commit %s: %s" % (short, what), file=sys.stderr)
-    if bad:
+    if argv[:1] == ["hook"]:
+        refused = run_guards(pushes)
+        for ln in refused:
+            print(ln, file=sys.stderr)
+    if bad or refused:
         print("PREPUSH_CHECKS: FAIL, the push is refused. Mend it in an unpushed commit (or a rebase of your own unpushed "
               "work) and push again; never --no-verify.", file=sys.stderr)
         return 1
