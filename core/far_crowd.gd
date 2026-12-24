@@ -95,6 +95,9 @@ var _shown: Dictionary = {}      # far car ids drawn on the last placing
 var _shown_ready := false
 var _shown_eye := Vector3.ZERO
 var hand_wanted := false         # the host asks for hand-overs on the next placing
+var hand_all := false            # before 2026-12-24: the host's look for hand-overs went through every far car in range (tools/hand_near.gd compares the two)
+var hand_tight := false          # made fault (--handnear-break=tight): the bound leaves out how far a car and a player come in HAND_LOOK
+var _near_look := false          # this placing walks only the roads near a player's ring
 var handovers: Array = []        # ...and gets [id string, place, heading, speed, colour, kept (item 342)] for each
 var stats_view := {"twins": 0, "held_out": 0, "kept_in": 0}
 var drops: Dictionary = {}       # far car id -> why a car drawn on the last placing was not drawn on this one (tools/popin.gd); item 676: every path that leaves one out says why, and a car drawn again loses its label
@@ -626,7 +629,7 @@ func _place_cars(eye: Vector3, t: float, anchors: Array, draw: bool, into: Array
 			cars += 1
 	if not view_old:
 		for key: Vector2i in _shown:
-			if not shown_now.has(key) and not _dropped_now.has(key):
+			if not _near_look and not shown_now.has(key) and not _dropped_now.has(key):
 				drops[key] = "not reached"         # (item 676: its lane was not walked this placing: the lanes round the eye changed)
 		_shown = shown_now
 		_shown_ready = true
@@ -787,10 +790,79 @@ func hand_overs(anchors: Array, t: float, going: Array = []) -> Array:
 	hand_wanted = true
 	var shown := _shown
 	var ready := _shown_ready
+	var lanes := _lanes
+	var way_lanes := _way_lanes
+	var began := Time.get_ticks_usec()
+	if not hand_all:
+		_lanes = _lanes_near(anchors)
+		_way_lanes = _way_lanes_near(anchors)
+		_near_look = true
 	_place_cars(anchors[0], t, anchors, false, [])
+	_near_look = false
+	stats["hand_usec"] = int(stats.get("hand_usec", 0)) + Time.get_ticks_usec() - began
+	stats["hand_looks"] = int(stats.get("hand_looks", 0)) + 1
+	_lanes = lanes
+	_way_lanes = way_lanes
 	_shown = shown                      # (what this machine draws is not changed by the host's look)
 	_shown_ready = ready
 	return handovers.duplicate()
+
+
+## The roads a car can be handed over from in this look: those that come nearer to a player than the ring and what a car and that player
+## can cover in HAND_LOOK (_hand_check asks for no more, and one kept inside the ring is nearer still). Worked out afresh for each look
+## from where the players are now, so a player who was moved, or has just joined, needs no special case. A road is kept or left out whole,
+## and the cars on it are then walked as ever: who is handed over, where and in which order is the same as when all are walked.
+func _hand_reach(i: int, speed: float) -> float:
+	if hand_tight:
+		return CAR_FROM
+	var going: Vector3 = _going[i] if i < _going.size() else Vector3.ZERO
+	return CAR_FROM + (speed + going.length()) * HAND_LOOK + 1.0
+
+
+func _road_near(a: Vector3, b: Vector3, anchors: Array, speed: float, more: float) -> bool:
+	for i in anchors.size():
+		var at: Vector3 = anchors[i]
+		var p := Vector2(at.x, at.z)
+		var reach := _hand_reach(i, speed) + more
+		if p.distance_squared_to(Geometry2D.get_closest_point_to_segment(p, Vector2(a.x, a.z), Vector2(b.x, b.z))) < reach * reach:
+			return true
+	return false
+
+
+func _lanes_near(anchors: Array) -> Array:
+	return _lanes.filter(func(l: Array) -> bool:
+		var pts: PackedVector3Array = l[2]
+		return _road_near(pts[0], pts[pts.size() - 1], anchors, l[5], (l[3] as Vector3).length()))
+
+
+## A way's lanes run on for kilometres: of each only the stretches near a ring, next ones joined.
+func _way_lanes_near(anchors: Array) -> Array:
+	var out: Array = []
+	var known := {}                  # [way, from] -> its near stretches, the same for each of its lanes
+	for l: Array in _way_lanes:
+		var key := Vector2(l[3], l[1])
+		if not known.has(key):
+			var def: Dictionary = city.ways.list[l[3]]
+			var shape: Array = _way_shape(l[3])
+			var pts: PackedVector3Array = shape[0]
+			var along: PackedFloat32Array = shape[1]
+			var near: Array = []
+			for i in range(maxi(0, along.bsearch(l[1])), along.size() - 1):
+				if along[i] >= l[1] + l[2] - 0.001:
+					break
+				if not _road_near(pts[i], pts[i + 1], anchors, float(def["speed"]) * 1.05, float(def["width"])):
+					continue
+				if not near.is_empty() and near[-1][1] == along[i]:
+					near[-1][1] = along[i + 1]
+				else:
+					near.append([along[i], along[i + 1]])
+			known[key] = near
+		for part: Array in known[key]:
+			var mine := l.duplicate()
+			mine[1] = part[0]
+			mine[2] = part[1] - part[0]
+			out.append(mine)
+	return out
 
 
 ## Item 266: whether any player is SKY_LOW or more over the ground (then the real vehicles' places
