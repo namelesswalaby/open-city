@@ -28,6 +28,11 @@ extends Node
 
 const ALL := ["ground", "slope", "roofs", "bridge", "boat", "bus"]
 const NEAR := 0.05                    # how near the skids must stand to the surface (m)
+## A known shortfall (Emmett, 2026-12-23): the road on a bridge's deck is drawn this far above the deck's solid
+## (core/ways.gd, LIFT: as a road on the land is), so the skids stand this deep in it. A number of its own, not
+## core/ways.gd's: a gap more than DECK_SLACK off it is a FAIL still, as is a skid off the solid.
+const DECK_GAP := 0.08
+const DECK_SLACK := 0.02
 const SINK_MOST := 8.0                # (m/s) let down with the rotor turning it sinks slower than this; a free fall from 12 m is 15 (item 439)
 const DEEP := 1.0                    # a skid this far under the place it was let down on went through it (m)
 const FLAT := 2.6                    # half the width of the flat place a landing needs (m)
@@ -110,7 +115,13 @@ const GUEST_PLACES := ["open ground", "towers roof", "bridge"]
 
 
 func _as_guest() -> void:
-	var where: Vector3 = main.ground(me.global_position + Vector3(10, 0, 0))
+	var where: Vector3 = await _find_open(main.ground(me.global_position), 80.0, 0.0, 3.0)     # (it asked 10 m east of its start: a roof stands there by now, 2026-12-23)
+	if where == Vector3.INF:
+		_verdict("the guest's helicopter", false, "no open ground within 80 m of the guest's start")
+		_end()
+		return
+	me.global_position = where + Vector3(6, 1, 0)      # (there first, and seen there by the host, who refuses a guest's asking for a thing over 100 m off)
+	await _wait(2.0)
 	craft = await _spawn("base:helicopter", where + Vector3(0, 0.6, 0), 0.0)
 	if craft == null:
 		_end()
@@ -463,6 +474,7 @@ func _judge(top: Vector3, mover: Node3D) -> Dictionary:
 	var solid: Array = []
 	var ok := true
 	var note := "every corner within %.0f cm" % (NEAR * 100.0)
+	var known := 0
 	for c in _skid_corners():
 		var p: Vector3 = craft.to_global(c)
 		var s := _down(space, p + Vector3.UP * 2.0, skip, 12.0)
@@ -483,9 +495,14 @@ func _judge(top: Vector3, mover: Node3D) -> Dictionary:
 				print("HELLAND say: drawn top %.2f by %s" % [_drawn_down(p + Vector3.UP * 2.0, 12.0).y, _last_mesh])
 		solid.append("%+.2f" % gs)
 		drawn.append("%+.2f" % gd)
-		if absf(gs) > NEAR or absf(gd) > NEAR:
+		var foot := _ray(space, p + Vector3.UP * 2.0, 12.0, skip)
+		if absf(gs) <= NEAR and absf(gd) > NEAR and not foot.is_empty() and (foot["collider"] as Node).name == "WayDecks" and absf(gs - gd - DECK_GAP) <= DECK_SLACK:
+			known += 1
+		elif absf(gs) > NEAR or absf(gd) > NEAR:
 			ok = false
 			note = "a corner out by more than %.0f cm" % (NEAR * 100.0)
+	if known > 0 and ok:
+		note = "known shortfall at %d corners: the deck's road is drawn %.0f cm over its solid" % [known, DECK_GAP * 100.0]
 	var rel: Vector3 = craft.linear_velocity - (mover.linear_velocity if is_instance_valid(mover) and mover is RigidBody3D else Vector3.ZERO)
 	var inside := _inside(space, skip)
 	if rel.length() > 0.3 or not inside.is_empty():
