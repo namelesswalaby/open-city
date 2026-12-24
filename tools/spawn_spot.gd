@@ -217,6 +217,28 @@ func _codex(me: Node3D) -> void:
 		print("SPOT cost: one refused %s: %.2f ms median, %.2f most, of 15" % [one[0], took[7], took[14]])
 	await _shore(me)
 
+## Where a player starts, 25 places in 4 m by 8 headings, asked for 4 m ahead as the menu does when the aim
+## hits nothing: a car and a helicopter have somewhere to go (before Iteration 1049: 159 and 3 of 200).
+func _street(me: Node3D) -> void:
+	var sp: Array = main.map.get("spawn", [0, 1, 6])
+	var space: PhysicsDirectSpaceState3D = main.get_world_3d().direct_space_state
+	var got := {"base:sedan": 0, "base:helicopter": 0}
+	for gx in range(-2, 3):
+		for gz in range(-2, 3):
+			me.global_position = main.ground(Vector3(float(sp[0]) + gx, float(sp[1]), float(sp[2]) + gz))
+			for i in 2:
+				await get_tree().physics_frame
+			for k in 8:
+				var turned := Basis(Vector3.UP, k * TAU / 8.0)
+				var ask := Transform3D(turned, me.global_position - turned.z * 4.0 + Vector3.UP * 1.5)
+				for id in got:
+					var spot = Vehicle.find_spot(space, Mods.defs[id], ask, me.global_position, 12.0, false)
+					if spot == null:
+						spot = Vehicle.find_near(space, Mods.defs[id], ask, me.global_position, 0.5, main.city.water_at)
+					got[id] += 1 if spot != null else 0
+	for id in got:
+		_ok(got[id] >= 190, "%s asked for in the street where a player starts: %d of 200 have a place (at least 190)" % [id, got[id]])
+
 ## On a shore, asked for at the asker's own feet as they face the water: not in it. Real shores of the map.
 func _shore(me: Node3D) -> void:
 	var city = main.city
@@ -258,6 +280,8 @@ func _shore(me: Node3D) -> void:
 			for c in [Vector3.ZERO, Vector3(-1, 0, -1), Vector3(1, 0, -1), Vector3(-1, 0, 1), Vector3(1, 0, 1)]:
 				var p: Vector3 = got.global_transform * (half * c)
 				wet = maxf(wet, city.water_at(p.x, p.z) - city.surface(p.x, p.z))
+			for i in 3:                                  # (its first frame is done with it before it goes)
+				await get_tree().physics_frame
 			got.queue_free()
 		_ok(got == null or wet <= 0.0, "a sedan on the shore at (%.0f, %.0f), facing the water: %s (told %s)" % [line.x, line.z, "refused" if got == null else "in water %.2f m deep" % wet if wet > 0.0 else "on dry land", str(told.slice(told0))])
 		if found >= 5:
@@ -269,6 +293,7 @@ func run(m: Node) -> void:
 	await get_tree().create_timer(2.0).timeout
 	Hooks.on("player_told", func(i): told.append(str(i.get("text", ""))))
 	var fault := OS.get_cmdline_user_args().has("--spawn-unclear")
+	await _street(main.local_player())
 	var o := Vector3(5000, 800, 5000)
 	_box(o + Vector3(0, -0.5, 0), Vector3(80, 1, 80))                # the ground, top at o.y
 	_box(o + Vector3(0, 3, -10), Vector3(40, 6, 1))                  # a wall across the way, its face at z = -9.5
