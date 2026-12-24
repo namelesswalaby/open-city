@@ -88761,6 +88761,29 @@ Not advanced: a check and its catalog line only, no game file changes.
 
 **Not verified.** Codex's review is owed after Saturday's reset. No guest half (host-only check).
 
+## Iteration 1132 (2026-12-24 01:22): the lake's bank is checked on every 2 m square, and the one face over the limit is named
+
+*Written by Claudia, on the Mac.*
+
+**What a player sees.** Nothing changes: checks only (no map, block or game file). What the checks found: one place on the lake's bank, at the withdrawn launch's old ramp end, is steeper than the limit, and it was never read.
+
+**What changed.**
+- **The gap, found and closed.** The lake's bank check (`tools/make_oxgate_water.py` check 7) reads one line across the bank every 10 m of shore, and the game's W9 the same, so a face of the game's ground between two sections, or along the shore, was never read (Sherry's big-river check had the same gap and missed 37 squares). New check 7b asks every 2 m square the shore's band touches, on the game's own triangles (`core/square.gd` `_ground_faces`: 2 m squares on even metres, the diagonal from the near corner to the far one, two triangles): 193,022 squares, the shore walked every 1 m and each point's line across the face every 1 m.
+- **What it found on main:** one face over the 27.5 degree limit, **31.3 degrees at (-3130, 9790)**, where the ramp meets the water (1.5 m under at its wet end); everywhere else the steepest is 26.6 degrees at (-4960, 10126). The sections read 26.7 at (-3230, 9734), 100 m off, and passed.
+- **Not the withdrawn launch's leftover (Iteration 1098's entry needs no correction).** `region.json`'s corner heights in a 5 by 5 window round it, and the `oxgate_water` earthwork entry 4 m from it, are byte-identical before 1085 (9318af237's parent), at 1085, at 1098's parent, at 1098 and on main. The face stands in the lake's own earthwork and was there before the launch; the sections never read it.
+- **The named shortfall (Emmett's ruling).** The check holds every face but one to 27.5 degrees and the one at (-3130, 9790) (8 m round) to 31.4 degrees at most: owner the water helper, removed by the launch's return. It is red if that face gets steeper (`--break=face`) or a second face over the limit appears (`--break=face2`); nothing is loosened anywhere else. The oxgate_water line's seconds go from 60 to 400 (the check takes about 3 minutes now).
+- **In the game (`tools/oxgate_water.gd`):** a swimmer started 10 m off the face's foot (62 m out from the line: the foot is 52 m out, the water there 1.0 to 1.5 m deep, so a wade with a swim, not a deep swim) and a walker up the face, both in the full run and alone with `--oxwater-only=face`. Both got out: the swimmer swam from 62 m out and was out on its feet after 6 s at (-3142, 9795), 1.0 m over the water; the walker went up the face from its foot (-3136, 9790) to the top 58 m off and 16.8 m up in 13 s. Neither was stuck, so no play fault to mend first. Per Emmett's rule, the whole water run is not repeated before the push: it is owed on main after it.
+
+**Verified.**
+- The lake's bank check, on every 2 m square: OXGATE_WATER: PASS (run b36c01447d, on main befc5e3ab).
+- Its made faults: the named face steeper OXGATE_WATER: FAIL (no face of the game's ground steeper than 27.5 degrees but the named one) (run d27c79ec7e, made fault --break=face); a second face OXGATE_WATER: FAIL (no face of the game's ground steeper than 27.5 degrees but the named one) (run 645969f0b2, made fault --break=face2).
+- The load check, through the queue: LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 7870f5441f, on main debd321dc). A check of the game on the main this lands on, the bank walk (a player walks along and up the banks): BANKWALK: PASS (run f40e61d096).
+- Read: on 05bceb52e (this change, before its rebase onto main), the whole water game run (`--oxwater`, through the queue, 35 minutes) ended red only on W6's swimmer at (-8305, 10052), the gorge mouth's known red (Iteration 1101's entry: no shore there since Windows 763; the mend is the gorge builder's); W6b at the face (swam from 62 m out, out on its feet after 6 s at (-3142, 9795)) and W7 up the face (from its foot (-3136, 9790) to the top 58 m off, 16.8 m up, in 13 s) were ok, with every other line.
+
+**Not verified.** The in-game W9 (sections every 10 m) is unchanged: the 2 m square check is the python tool's, on the map as stored, and the game's twin of it (every square on the built ground) is owed. A face of the game's built ground that differs from the tool's arithmetic would not show.
+
+**Backlog.** The water helper: the face at (-3130, 9790) (named shortfall). The game's W9 on every 2 m square.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
