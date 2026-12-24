@@ -7,7 +7,7 @@
 [ext_resource type="Script" path="res://core/blocks/lamp.gd" id="lamp"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_bay_row_single_12.glb" id="kit_bay_row_single_12"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_bay_rows.glb" id="kit_bay_rows"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_bike_rack.glb" id="kit_bike_rack"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_bike_rack_painted.glb" id="kit_bike_rack_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_garden_flats_painted.glb" id="kit_garden_flats_painted"]
 
 [node name="oxgate_main_4s" type="Node3D"]
@@ -156,7 +156,7 @@ metadata/height = 13.3
 metadata/walk_in = true
 metadata/front = 7.0
 
-[node name="Yard1_bike_rack" parent="Buildings" instance=ExtResource("kit_bike_rack")]
+[node name="Yard1_bike_rack" parent="Buildings" instance=ExtResource("kit_bike_rack_painted")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.0, 0, -17.6)
 metadata/pad = false
 

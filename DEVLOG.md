@@ -90170,6 +90170,36 @@ Tools only: no new version.
 **Not known before landing:** how many checks today print a PASS line and exit non-zero, which turn red under this rule. No stored result keeps the exit code (sweep.py's results, check.py's logs and sweep_pc's results hold none); of the six runs `verdicts.py` has recorded on the PC, none. Any that exists shows red on the next sweep with the reason named, which is a real disagreement to mend, not a fault of this rule (E). Also seen, not this change's: `sweep.py selftest` fails one case, "a timed-out run is stopped", on this PC, the same on origin/main.
 
 
+## Iteration 1176 (2026-12-24 04:54): Six more squares of Main Street have their painted garages and back yards
+
+*Written by Claudia, on the Mac.*
+
+**Version.** 0.1.1025
+
+**What a player sees.** Along more of Main Street west of the highway, the alley garages, back yards, bike racks and compost bins are painted on six more squares (1s, 3s, 4s, 6n, 7n, 15n): clapboard garages with colored doors, set patio tables, gardens. Before, they were flat colored blocks. You walk into them and stand on the garage roofs as before.
+
+**What was wrong.** The street's maker writes painted garages and back yards, and these squares still named the plain ones.
+
+**What changed.** The six squares are the maker's output: models swapped, nothing moved, added or taken away. The maker writes all 30 of Main's squares, and only these six are committed. Three more that change only yards and garages (3n, 5n, 6s) wait for a mend of the check. Six where the maker would also turn homes or the church painted (10s, 2n, 2s, 4n, 5s, 7s) stay as they are until that is decided, so the maker's output differs from main on those.
+
+**Checks changed.** `tools/oxgate_garage_yards.gd`. Narrower: it walks only what the square's file places as a model, not painted ground that is also named `Yard...`, which the copy on main took for things and failed at W1; it lists what it left out. Stricter: every placed yard thing must be found in the game, and a new made fault (`--yards-break=missing`) takes one away.
+
+**Verified:**
+- GARAGE_YARDS: PASS (run 1651c48df7, on main 04319a8fb): square 1s.
+- GARAGE_YARDS: PASS (run f3d629fdc8, on main 04319a8fb): square 3s.
+- GARAGE_YARDS: PASS (run 322e73c45c, on main 04319a8fb): square 4s.
+- GARAGE_YARDS: PASS (run 113bb17315, on main 04319a8fb): square 6n.
+- GARAGE_YARDS: PASS (run 8082414595, on main 04319a8fb): square 7n.
+- GARAGE_YARDS: PASS (run dbda593219, on main 04319a8fb): square 15n.
+- GARAGE_YARDS: FAIL (1) (run d90a596fba, made fault --yards-break=missing)
+- LOAD fixed=311 roaming=77 (walkers 61, cars 16, other 0) players=1: PASS (run 78a53f8aa7)
+- LAND_SOLID: PASS (1 squares, 2482 walkable points, 0 small gaps not failed) (run 406a202c7a, with --landsolid-at=-6800,8000): every walkable place on square 3s is solid.
+- Looked at: pictures of squares 3s and 7n before and after from the same places, 14:00, clear.
+
+**Not verified.** Night. Windows. A guest. No square of Main has a fence.
+
+**Backlog.** 3n, 5n and 6s, with the check's mend. The six with homes and the church, on a decision.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
