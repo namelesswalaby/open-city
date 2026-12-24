@@ -76,6 +76,7 @@ import json
 import math
 import os
 import re
+import struct
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -713,18 +714,97 @@ metadata/about = "Main Street's bridge, all the road does not draw: girders, pie
 """ % {"bx": BRIDGE_AT[0] - cx, "bz": BRIDGE_AT[2] - cz, "by": BRIDGE_AT[1], "gw": GATE[1] - GATE[0]} + LAMPS_LIT + gate
 
 
+def triangles(model, piece):
+    """The triangles of one piece of a built model, [((x, y, z), ...)], read from its .glb."""
+    raw = open(os.path.join(ROOT, "mods", "base", "models", model + ".glb"), "rb").read()
+    size = struct.unpack("<I", raw[12:16])[0]
+    j, body = json.loads(raw[20:20 + size]), raw[28 + size:]
+
+    def column(n):
+        a = j["accessors"][n]
+        view = j["bufferViews"][a["bufferView"]]
+        many = {"SCALAR": 1, "VEC3": 3}[a["type"]]
+        code, wide = {5126: ("f", 4), 5123: ("H", 2), 5125: ("I", 4), 5121: ("B", 1)}[a["componentType"]]
+        start = view.get("byteOffset", 0) + a.get("byteOffset", 0)
+        return [struct.unpack_from("<%d%s" % (many, code), body, start + k * (view.get("byteStride") or many * wide)) for k in range(a["count"])]
+    out = []
+    for prim in j["meshes"][next(n["mesh"] for n in j["nodes"] if n["name"] == piece)]["primitives"]:
+        at, order = column(prim["attributes"]["POSITION"]), [i[0] for i in column(prim["indices"])]
+        out += [tuple(at[i] for i in order[k:k + 3]) for k in range(0, len(order), 3)]
+    return out
+
+
+def west_posts():
+    """The iron rail's posts over the west end's two parapets, from the middle of WEST_RAILS: where the model has them
+    (art/oxgate_gorge_bridge.py railing(), between the end stones and the lamps)."""
+    mid = (WEST_RAILS[0] + WEST_RAILS[1]) / 2 - BRIDGE_MID
+    out = []
+    for side, stops in ((-1, (-189.9, -168.0, -106.0, -44.0)), (1, (-189.9, -137.0, -75.0))):
+        for k, (a, b) in enumerate(zip(stops, stops[1:])):
+            a, b = a + (0.32 if k else 0.0), b - 0.32
+            n = max(1, int(round((b - a) / 6.35)))
+            out += [(a + (i + 0.5) * (b - a) / n - mid, side * RAIL_Z) for i in range(n) if a + (i + 0.5) * (b - a) / n < WEST_RAILS[1] - BRIDGE_MID - 0.1]
+    return out
+
+
 def west_scene():
-    """The block at the bridge's west end, as text: that end's two railings as solid shapes and nothing drawn. The
-    model's square is 194 m from this end, and a player whose view is shorter than that (the least is 160) has the deck
-    under them before the model: these are built with the deck there, so a car is kept on it all the same."""
+    """The block at the bridge's west end, as text: that end's two railings, solid and drawn. The model's square is 194 m
+    from this end, and a player whose view is shorter than that (the least is 160) has the deck under them before the
+    model: these are built with the deck there, so a car is kept on it all the same, by a railing its driver sees. What
+    is drawn lies 1 cm inside the model's own stone and iron, in their colours, and is gone into them once the model stands."""
     cx, cz = WEST_CELL[0] * CELL, WEST_CELL[1] * CELL
-    return """[gd_scene load_steps=4 format=3]
+    long = WEST_RAILS[1] - WEST_RAILS[0]
+    drawn = ""
+    for side, z in (("North", -RAIL_Z), ("South", RAIL_Z)):
+        for what, y in (("Wall", 0.38), ("Cope", 0.815), ("Rail", 1.09)):
+            drawn += """
+[node name="%s%s" type="MeshInstance3D" parent="BridgeWestRails"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, %s, %s)
+visibility_range_end = 400.0
+mesh = SubResource("%s_mesh")
+""" % (side, what, y, z, what.lower())
+    posts = west_posts()
+    return """[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
 [ext_resource type="Script" path="res://core/blocks/stand_at.gd" id="stand_at"]
 
 [sub_resource type="BoxShape3D" id="rail_shape"]
 size = Vector3(%(len)s, 1.2, 0.36)
+
+[sub_resource type="StandardMaterial3D" id="stone_mat"]
+albedo_color = Color(0.549, 0.533, 0.494, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="cope_mat"]
+albedo_color = Color(0.753, 0.719, 0.638, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="iron_mat"]
+albedo_color = Color(0.184, 0.202, 0.21, 1)
+roughness = 0.6
+
+[sub_resource type="BoxMesh" id="wall_mesh"]
+material = SubResource("stone_mat")
+size = Vector3(%(len)s, 0.78, 0.34)
+
+[sub_resource type="BoxMesh" id="cope_mesh"]
+material = SubResource("cope_mat")
+size = Vector3(%(len)s, 0.07, 0.4)
+
+[sub_resource type="BoxMesh" id="rail_mesh"]
+material = SubResource("iron_mat")
+size = Vector3(%(len)s, 0.04, 0.06)
+
+[sub_resource type="BoxMesh" id="post_mesh"]
+material = SubResource("iron_mat")
+size = Vector3(0.06, 0.22, 0.06)
+
+[sub_resource type="MultiMesh" id="posts"]
+transform_format = 1
+instance_count = %(count)d
+mesh = SubResource("post_mesh")
+buffer = PackedFloat32Array(%(buffer)s)
 
 [node name="oxgate_gorge_bridge_west" type="Node3D"]
 script = ExtResource("block")
@@ -739,7 +819,7 @@ script = ExtResource("stand_at")
 height = %(y)s
 metadata/pad = false
 metadata/deck_rail = true
-metadata/about = "The west end's railings as solid shapes alone, nothing drawn: the bridge's model, which draws them, is built with the square two east of this one."
+metadata/about = "The west end's railings, solid and drawn, for a view too short to have the bridge's model yet: it is built with the square two east of this one. What is drawn lies 1 cm inside the model's own railing."
 
 [node name="Body" type="StaticBody3D" parent="BridgeWestRails"]
 
@@ -750,7 +830,12 @@ shape = SubResource("rail_shape")
 [node name="South" type="CollisionShape3D" parent="BridgeWestRails/Body"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, %(s)s)
 shape = SubResource("rail_shape")
-""" % {"len": WEST_RAILS[1] - WEST_RAILS[0], "x": (WEST_RAILS[0] + WEST_RAILS[1]) / 2 - cx, "z": MAIN - cz, "y": WALK, "n": -RAIL_Z, "s": RAIL_Z}
+%(drawn)s
+[node name="Posts" type="MultiMeshInstance3D" parent="BridgeWestRails"]
+visibility_range_end = 400.0
+multimesh = SubResource("posts")
+""" % {"len": long, "x": (WEST_RAILS[0] + WEST_RAILS[1]) / 2 - cx, "z": MAIN - cz, "y": WALK, "n": -RAIL_Z, "s": RAIL_Z, "drawn": drawn,
+       "count": len(posts), "buffer": ", ".join("1, 0, 0, %.3f, 0, 1, 0, 0.96, 0, 0, 1, %s" % p for p in posts)}
 
 
 def bottom_bridge(ways, land):
@@ -1104,7 +1189,7 @@ def check():
        "the lift's opening %s; the west end's railings %s (the model is not built west of x %.0f on the shortest view, %.0f m)" % (
            " and ".join(worn) if worn else "none", "no rail or piers of the road's, Main's kerbs and walks" if bare else "NOT bare of the road's rail and piers",
            "the model and its far copy are there" if not files else "missing: %s" % ", ".join(files), "stands it" if stood else "does NOT stand it", off, far_at, far_at - reach,
-           "is gated, %.2f m" % (GATE[1] - GATE[0]) if gated else "is NOT gated", "are solid in a block of their own, x %.0f to %.0f" % WEST_RAILS if covered else "are NOT solid there", bare_end, VIEW_LEAST))
+           "is gated, %.2f m" % (GATE[1] - GATE[0]) if gated else "is NOT gated", "are solid and drawn in a block of their own, x %.0f to %.0f" % WEST_RAILS if covered else "are NOT solid there", bare_end, VIEW_LEAST))
     # 10. south of the park the river follows line B (walaby, 2026-12-23). The places are the plan's own (tools/plan_oxgate_town.py,
     #     RING: read, not run); the water's two edges are measured across the line every 20 m, half a metre at a time.
     ring = next(ast.literal_eval(n.value) for n in ast.parse(open(os.path.join(HERE, "plan_oxgate_town.py"), encoding="utf-8").read()).body
@@ -1381,6 +1466,38 @@ def check():
     sunk6 = (json.load(open(LOOKS, encoding="utf-8")).get("country_bridge", {}).get("piers") or {}).get("sink", 0.0)
     ok("every pier's leg goes into the ground", len(under) == 11 and min(under)[0] >= 1.0 and sunk6 >= 1.0,
        "Main's %d piers: %.1f to %.1f m under the lowest ground at their feet, the least at x %.0f; Bottom Road's %.1f m under it" % (len(under), min(under)[0], max(under)[0], min(under)[1], sunk6))
+    # 13. the bluff stair's two models, read from their files: the far copy is whole from foot to head, and a person's walking line on
+    #     the near one's solid never jumps, nor strays from the steps drawn by more than half a riser
+    far_t = triangles("oxgate_gorge_stair_far", "oxgate_gorge_stair_far")
+    spans = sorted((min(p[0] for p in t), max(p[0] for p in t)) for t in far_t)
+    reach13, holes = spans[0][1], []
+    for u, v in spans:
+        if u > reach13 + 0.001:
+            holes.append(u - reach13)
+        reach13 = max(reach13, v)
+    solid_t, seen_t = triangles("oxgate_gorge_stair", "solid-colonly"), triangles("oxgate_gorge_stair", "oxgate_gorge_stair")
+    lane = 0.31                                 # (off the middle, clear of a box's diagonal)
+    foot13, head13 = -39.0, 39.0
+    tops = [[-99.0] * int((head13 - foot13) / 0.005 + 1) for _ in range(2)]
+    for way13, tris in enumerate((solid_t, seen_t)):
+        for t in tris:
+            if min(p[2] for p in t) > lane or max(p[2] for p in t) < lane:
+                continue
+            cross13 = []
+            for a3, b3 in ((t[0], t[1]), (t[1], t[2]), (t[2], t[0])):
+                if (a3[2] - lane) * (b3[2] - lane) < 0:
+                    f = (lane - a3[2]) / (b3[2] - a3[2])
+                    cross13.append((a3[0] + (b3[0] - a3[0]) * f, a3[1] + (b3[1] - a3[1]) * f))
+            if len(cross13) != 2 or abs(cross13[0][0] - cross13[1][0]) < 1e-6:
+                continue
+            (x0, y0), (x1, y1) = sorted(cross13)
+            for k in range(max(0, int(math.ceil((x0 - foot13) / 0.005))), min(len(tops[0]) - 1, int((x1 - foot13) / 0.005)) + 1):
+                tops[way13][k] = max(tops[way13][k], y0 + (y1 - y0) * (foot13 + k * 0.005 - x0) / (x1 - x0))
+    leap = max((abs(v - u), foot13 + k * 0.005) for k, (u, v) in enumerate(zip(tops[0], tops[0][1:])))
+    apart = max((abs(u - v), foot13 + k * 0.005) for k, (u, v) in enumerate(zip(*tops)))
+    ok("the bluff stair is whole from far off, and walks true", not holes and leap[0] <= 0.02 and apart[0] <= 0.095,
+       "%d gaps in its far copy%s; the solid underfoot rises %.1f cm at the most in 5 mm (at %.2f m), and is %.1f cm off the steps drawn at the most (at %.2f m)" % (
+           len(holes), ", %.2f m in all" % sum(holes) if holes else "", leap[0] * 100, leap[1], apart[0] * 100, apart[1]))
     print("OXGATE_RIVER: %s" % ("FAIL (%s)" % ", ".join(bad) if bad else "PASS"))
     return 1 if bad else 0
 

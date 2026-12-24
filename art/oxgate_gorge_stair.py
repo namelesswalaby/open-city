@@ -170,7 +170,8 @@ def build():
                    bottom_y=[fy0 - 0.74, fy1 - 0.74, fy1 - 0.74, fy0 - 0.74])
             _handrail_run(b, m, nx0, fy0, nx1, fy1, z_c)
         # The last tread is level with what it reaches
-        b.hit((fx1 - TREAD_G / 2.0, fy1 - 0.18, 0.0), (TREAD_G + 0.04, 0.36, CLEAR_W))
+        # (from where the walking line ends, the middle of that tread: begun at the tread's nosing it was a hidden rise of 9 cm, Codex on b7f0bc229)
+        b.hit((fx1 - TREAD_G / 4.0 + 0.01, fy1 - 0.18, 0.0), (TREAD_G / 2.0 + 0.02, 0.36, CLEAR_W))
 
         # Lower flights (Flights 1..3, y = 0 .. 10.68 m) sit on a full battered limestone retaining bastion!
         if f_idx <= 2:
@@ -194,7 +195,8 @@ def build():
             # Flat walkable landing deck
             b.box((lmx, y_cur - 0.24, 0.0), (ln_len + 0.04, 0.48, outer_w), m["concrete"], solid=True)
             far_bot = -1.50 if f_idx <= 2 else y_cur - 6.26
-            far.append(("box", ((lmx, (y_cur + 0.54 + far_bot) / 2.0, 0.0), (ln_len + 0.04, y_cur + 0.54 - far_bot, outer_w)), {}))
+            # (the far copy's flights end a tread early, as the cheeks do, so its landings begin there too: they left eight gaps of 0.31 m)
+            far.append(("box", ((rmx, (y_cur + 0.54 + far_bot) / 2.0, 0.0), (ln_len + 0.04, y_cur + 0.54 - far_bot, outer_w)), {}))
             b.box((lmx, y_cur - 0.01, 0.0), (ln_len, 0.03, CLEAR_W), m["step"])
 
             # Supporting pier or retaining bastion underneath the landing
@@ -267,7 +269,7 @@ def build():
     tmx = (tx0 + tx1) / 2.0
     b.box((tmx, TOTAL_RISE - 0.28, 0.0), (APRON_TOP, 0.56, outer_w + 0.36), m["limestone"], solid=True)
     b.box((tmx, TOTAL_RISE - 3.23, 0.0), (APRON_TOP, 5.34, outer_w + 0.20), m["limestone_dark"], solid=True)
-    far.append(("box", ((tmx, TOTAL_RISE - 2.50, 0.0), (APRON_TOP, 6.80, outer_w + 0.36)), {}))
+    far.append(("box", ((tmx - TREAD_G / 2.0, TOTAL_RISE - 2.50, 0.0), (APRON_TOP + TREAD_G, 6.80, outer_w + 0.36)), {}))
     b.box((tmx, TOTAL_RISE - 0.01, 0.0), (APRON_TOP, 0.03, CLEAR_W), m["step"])
     for z_c in (z_cheek_n, z_cheek_s):
         b.box((tmx - TREAD_G / 2.0, TOTAL_RISE + 0.44, z_c), (APRON_TOP + TREAD_G, 0.90, CHEEK_T), m["limestone"], solid=True)
