@@ -2,6 +2,7 @@ extends Node
 ## Development tool: a car drives over each bridge of region.json (the PC's Windows 21 and
 ## 30), driven by mods/base/scripts/ambient.gd.
 ##     -- --host --bridges --map=base:region          (no window; about three minutes)
+##     ... --bridges-stop-short                       a made fault: every crash is stopped 2.7 to 2.95 m short of the rail's line, touching nothing (the rails lines must FAIL)
 ##     ... --bridges-only=east_bridge                  one bridge
 ##     ... --bridges-at=x,z                            the bridge of a way that has several: the deck run within 120 m of that place (none: no bridge)
 ##     ... --bridges-model=x,z,half                    the rail crashes aimed along a model's rails (half m each side of x,z): near both their ends and at the middle
@@ -11,6 +12,8 @@ extends Node
 ##     ... --bridges-no-kerbs                          kerbs built with no shapes (core/ways.gd kerb_solid)
 ##     ... --bridges-no-deck                           every deck's solid body taken away as
 ##                                                     its square is built: it must FAIL
+##     ... --bridges-break=end                     the deck taken away under the car in its last metres:
+##                                                     the drive must FAIL
 ##     ... --bridges-no-rails                          every built square's WayThings (the rails'
 ##                                                     bodies) taken away: the rail check must FAIL
 ##     ... --bridges-rails-only                        the rail check alone, no drive over
@@ -18,13 +21,14 @@ extends Node
 ## And the rails (the bridge rule, B6, Iteration 135 Part 3): on each bridge a car with nobody
 ## in it is sent at CRASH_SPEED m/s into the rail at CRASH_ANGLE degrees, at the middle of
 ## the deck and RAIL_END m from each end, on both sides (six crashes): it must stay on the
-## deck, never LOW m under its top, for CRASH_WATCH seconds.
+## deck, never LOW m under its top, for CRASH_WATCH seconds. At an end that lies on the land a car may
+## leave it for the land beside; the rail itself must stop one on each side where there is a drop.
 ## For each bridge a traffic car is put on the road before its deck, given the bridge's
 ## next stretch at every junction, and followed (the player is held 25 m above and beside
 ## it, so the traffic round it lives on and nothing of the player's touches a road). It
 ## checks, every physics step:
 ##   1. end to end: the car drives every deck stretch of the bridge, in order, and off the
-##      far end onto the land, within FOLLOW_LIMIT seconds;
+##      far end, OFF_ON metres on along the land with the road under it, within FOLLOW_LIMIT seconds;
 ##   2. the deck's height: on a deck stretch the car is never more than LOW m below the
 ##      deck's top (falling through), nor more than HIGH above it (thrown);
 ##   3. its lane: away from the junctions, never more than LANE_OFF m from its lane's middle.
@@ -33,10 +37,12 @@ extends Node
 ## deck at speed, on their own road's height, and none stands still near it.
 ## One verdict for each bridge. Ends with BRIDGES: PASS or BRIDGES: FAIL, and exits 1 on FAIL.
 
-const BRIDGES := ["east_bridge", "south_bridge", "mill_town_bridge", "west_bridge", "north_west_bridge"]     # Windows 21 over the two motorways; Windows 30 and Windows 32 (the two to the west) over the main river
+const BRIDGES := ["east_bridge", "south_bridge", "mill_town_bridge", "west_bridge", "north_west_bridge", "row_5_1", "row_6_1"]     # Windows 21 over the two motorways; Windows 30 and Windows 32 (the two to the west) over the main river; Main Street's and Bottom Road's over Oxgate's gorge
 const FOLLOW_LIMIT := 150.0      # seconds the car may take from being put down to leaving the deck
 const LOW := 1.5                 # metres below a deck's top that count as falling through
 const HIGH := 2.0                # metres above it that count as thrown
+const OFF_ON := 10.0              # metres past the deck's end the car is followed, on the land (it counts as on its next road up to 9 m before a junction)
+const OFF_LOW := 0.5              # metres under the road's top there that count as fallen
 const LANE_OFF := 1.6            # metres from the middle of the lane
 const LANE_FROM := 12.0          # lanes are looked at this far from both ends of a stretch
 const UNDER_LIMIT := 90.0        # seconds to watch the way underneath at most, after the car is over
@@ -47,6 +53,8 @@ const BESIDE := 0.6                # a deck's end over the land: the land beside
 const CRASH_ANGLE := 30.0        # degrees off the road's line
 const CRASH_RUN := 9.0           # metres the car runs before the rail
 const CRASH_WATCH := 3.0         # seconds watched after it is sent
+const TOUCH := 2.3                 # a sedan's middle within this of the rail's line has touched it: its corner is 1.9 m ahead of its middle at CRASH_ANGLE, and the rail's face stands up to TOUCH_IN inside the line
+const TOUCH_IN := 0.4              # a rail whose face stands further in than this (the bridge's look says where: _rail_in) is touched from that much further off
 const RAIL_END := 2.0            # metres from each end of the deck for the end crashes
 const TRAFFIC := 12
 const UNDER_TRAFFIC := 20         # the crowd while the way underneath is watched
@@ -60,6 +68,9 @@ var said := 0
 var clock := 0.0
 var no_deck := false
 var no_rails := false
+var stop_short := false
+var touch := TOUCH                # how near the rail's line a car's middle counts as touching, on the bridge of the last crash
+var end_gone := false            # --bridges-break=end: the deck's body taken away under the car as it turns to its next road, 9 m or less before the deck's end
 var rails_only := false
 var angle := CRASH_ANGLE          # --bridges-angle=N: the rail crashes at N degrees off the road's line (a harder one: 45)
 var back := false                # the car over each bridge driven against the way's order of places
@@ -82,6 +93,8 @@ func run(m: Node) -> void:
 		return
 	no_deck = OS.get_cmdline_user_args().has("--bridges-no-deck")
 	no_rails = OS.get_cmdline_user_args().has("--bridges-no-rails")
+	stop_short = OS.get_cmdline_user_args().has("--bridges-stop-short")
+	end_gone = OS.get_cmdline_user_args().has("--bridges-break=end")
 	rails_only = OS.get_cmdline_user_args().has("--bridges-rails-only")
 	back = OS.get_cmdline_user_args().has("--bridges-back")
 	for arg in OS.get_cmdline_user_args():
@@ -257,7 +270,7 @@ func _bridge(way: Dictionary) -> void:
 	ambient.cars.insert(0, car)      # (the front of the list: a smaller crowd is trimmed from the back)
 	_car = car
 	Rules.set_value("base:traffic", TRAFFIC)
-	var got := {"deck_seen": [], "low": INF, "high": -INF, "below": 0, "below_what": "", "lane_worst": 0.0, "lane_looks": 0, "lane_what": "", "off_end": false, "lost": "", "secs": 0.0, "top": 0.0}
+	var got := {"deck_seen": [], "low": INF, "high": -INF, "below": 0, "below_what": "", "lane_worst": 0.0, "lane_looks": 0, "lane_what": "", "off_end": false, "lost": "", "secs": 0.0, "top": 0.0, "off_least": INF}
 	var t0 := clock
 	var last_strip := clock
 	while clock - t0 < FOLLOW_LIMIT:
@@ -299,9 +312,21 @@ func _bridge(way: Dictionary) -> void:
 					got["lane_worst"] = err
 					got["lane_what"] = "lane %d at %s" % [car["lane"], p.round()]
 		elif car["a"] == keys[i1 + 1] and not got["deck_seen"].is_empty():
-			got["off_end"] = true
-			got["secs"] = clock - t0
-			break
+			# (it has turned to its next road, which it does before the junction: follow it over the last of the deck and OFF_ON metres on along the land)
+			var last_flat: Vector2 = city.corner_flat(keys[i1 + 1])
+			var ahead_flat: Vector2 = (last_flat - city.corner_flat(keys[i1])).normalized()
+			var here_flat := Vector2(v.global_position.x, v.global_position.z)
+			if end_gone and not got.has("cut"):
+				got["cut"] = true
+				_strip_decks()
+			var road_y: float = city.ways.height_on(keys[i1], keys[i1 + 1], here_flat.x, here_flat.y) if (here_flat - last_flat).dot(ahead_flat) < 0.0 else city.road_height(car["a"], car["b"], here_flat.x, here_flat.y)
+			got["off_least"] = minf(got["off_least"], v.global_position.y - road_y)
+			if here_flat.distance_to(last_flat) >= OFF_ON and (here_flat - last_flat).dot(ahead_flat) > -1.0:
+				got["off_end"] = got["off_least"] > -OFF_LOW
+				got["secs"] = clock - t0
+				if not got["off_end"]:
+					got["lost"] = "not lost, but it fell %.2f m under the road as it left the deck" % -got["off_least"]
+				break
 		elif v.global_position.y < city.height(v.global_position.x, v.global_position.z) - 3.0:
 			got["below"] += 1
 			if got["below_what"] == "":
@@ -328,7 +353,7 @@ func _bridge(way: Dictionary) -> void:
 	var ok: bool = (got["lost"] == "" or got["lost"].begins_with("not lost")) and got["off_end"] and in_order and got["below"] == 0 and got["lane_looks"] > 0 and got["lane_worst"] < LANE_OFF and under_ok
 	_verdict(way["name"], ok, "a car put on the road from %s to %s drove %s of the deck's %d stretches (%.0f m) in order (%s)%s, %s; on the deck it was %.2f to %.2f m above its top, %d steps more than %.1f m below or %.1f m above%s; %d lane looks, at most %.3f m from its lane's middle%s; at most %.1f m/s%s. %s" % [
 		city.corner_flat(from).round(), city.corner_flat(into).round(), got["deck_seen"].size(), decks.size(), deck_len, in_order,
-		(" and off the far end %.0f s after it was put down" % got["secs"]) if got["off_end"] else " and did NOT leave the far end",
+		(" and off the far end, %.0f m on along the land, never under %.2f m from its road there, %.0f s after it was put down" % [OFF_ON, got["off_least"], got["secs"]]) if got["off_end"] else " and did NOT leave the far end",
 		got["lost"] if got["lost"] != "" else "not lost", got["low"], got["high"], got["below"], LOW, HIGH, (" (first: " + got["below_what"] + ")") if got["below_what"] != "" else "",
 		got["lane_looks"], got["lane_worst"], (" (" + got["lane_what"] + ")") if got["lane_what"] != "" else "", got["top"],
 		"" if in_order else " (seen %s, wanted %s)" % [got["deck_seen"], want],
@@ -376,6 +401,7 @@ func _rails(way: Dictionary) -> void:
 			where = [[maxf(d_c - reach + RAIL_END, 0.0), -1.0, "start"], [d_c - reach * 0.5, -1.0, "quarter"], [d_c, 1.0, "middle"], [d_c + reach * 0.5, 1.0, "three-quarter"], [minf(d_c + reach - RAIL_END, total), 1.0, "end"]]
 	var half: float = float(way["width"]) * 0.5 + city.ways.outside(str(way["kind"]))
 	var kept: Array = []
+	var held := {-1.0: 0, 1.0: 0}      # crashes the rail itself stopped, over a drop, on each side
 	var bad := 0
 	for w in where:
 		for side: float in [-1.0, 1.0]:
@@ -390,7 +416,9 @@ func _rails(way: Dictionary) -> void:
 			kept.append("%s %s: %s" % [w[2], "left" if side < 0.0 else "right", r[1]])
 			if not r[0]:
 				bad += 1
-	_verdict(way["name"] + " rails", bad == 0, "%d of %d crashes at %.0f m/s and %.0f degrees into the rail stayed on the deck (%.0f m of deck%s): %s" % [2 * where.size() - bad, 2 * where.size(), CRASH_SPEED, angle, total, "; --bridges-no-rails: %d bodies of ways' things taken away" % _stripped_rails if no_rails else "", "; ".join(kept)])
+			elif r.size() > 3 and r[3]:
+				held[side] += 1
+	_verdict(way["name"] + " rails", bad == 0 and held[-1.0] > 0 and held[1.0] > 0, "the rail itself stopped %d on the left and %d on the right over a drop (one each side wanted; a car touches it within %.2f m of its line); " % [held[-1.0], held[1.0], touch] + "%d of %d crashes at %.0f m/s and %.0f degrees into the rail stayed on the deck (%.0f m of deck%s): %s" % [2 * where.size() - bad, 2 * where.size(), CRASH_SPEED, angle, total, "; --bridges-no-rails: %d bodies of ways' things taken away" % _stripped_rails if no_rails else "", "; ".join(kept)])
 
 
 ## One crash: [stayed on, what was seen, reached the rail]. Stayed on: it reached the rail,
@@ -447,6 +475,8 @@ func _crash(keys: Array, decks: Array, at_d: float, heading: float, side: float,
 		node.in_throttle = 0.5 if at_rail < 0.0 else 0.0      # (held at speed up to the rail, then let go)
 		var p := Vector2(v.global_position.x, v.global_position.z)
 		var past := (p - fa).dot(right) * side - half
+		if stop_short and past > -2.95:             # (--bridges-stop-short: stopped by nothing before it is at the rail)
+			node.linear_velocity = Vector3.ZERO
 		out = maxf(out, past)
 		if at_rail < 0.0 and past > -3.0:
 			at_rail = v.linear_velocity.length()
@@ -460,7 +490,9 @@ func _crash(keys: Array, decks: Array, at_d: float, heading: float, side: float,
 			where_low = v.global_position
 	# (Codex, Crucible 948: a car that comes to within 3 m of the rail's line at a crawl, or stopped, has crashed into
 	# nothing. It reached the rail only at half the crash's speed or more; under that the crash is tried again.)
-	var reached := at_rail >= CRASH_SPEED * 0.5
+	# (Codex, be55c8b52: nor has one that came on at speed and stopped 2 m short of it.)
+	touch = TOUCH + maxf(0.0, _rail_in(own if own != "" else kind) - TOUCH_IN)
+	var reached := at_rail >= CRASH_SPEED * 0.5 and out > -touch
 	# Windows 674: a deck's end may lie over the land (Oxgate's bridge at Main runs 13 m on from its abutment to Water
 	# Street). A car that leaves the road there is on the ground beside it, as beside any road: no drop, so no rail is
 	# asked for. BESIDE is the most the land may lie under the deck's top for that.
@@ -471,7 +503,19 @@ func _crash(keys: Array, decks: Array, at_d: float, heading: float, side: float,
 	var ok := reached and low > -LOW and (out < 0.0 or beside)
 	var said_it := "%s, %.1f m/s at the rail, at most %.1f m past its line, at least %.2f m above the deck's top%s" % [("left it for the land beside it, %.2f m down at most (no rail there, and no drop: the land %.2f m under the deck's top at the rail's line)" % [drop, land_gap]) if beside else "stayed on" if ok else ("NEVER REACHED THE RAIL AT SPEED" if not reached else "WENT OVER"), maxf(at_rail, 0.0), out, low, "" if ok else " (at %s)" % where_low.round()]
 	node.queue_free()
-	return [ok, "%s (at %.0f m along the deck)" % [said_it, at_d], reached]
+	return [ok, "%s (at %.0f m along the deck)" % [said_it, at_d], reached, ok and not beside and land_gap >= BESIDE]
+
+
+## How far inside the rail's line the face of a deck's own rail stands, from its look and the rail's solid (0 where its look has none:
+## a bridge railed by its model). A parapet 0.4 m inside the line stops a sedan's middle 2.4 m short of it, touching.
+func _rail_in(look_name: String) -> float:
+	var most := 0.0
+	for p: Dictionary in city.ways.look_of(look_name).get("pieces", []):
+		if str(p.get("on", "both")) == "land" or str(p.get("where", "edge")) != "edge" or not bool(p.get("joined", false)):
+			continue
+		for s: Dictionary in Mods.data("street").get(str(p["id"]), {}).get("solid", []):
+			most = maxf(most, -float(p.get("back", 0.0)) + float(s["size"][2]) * 0.5 + absf(float(s["pos"][2])))
+	return most
 
 
 ## --bridges-no-rails: every built square's ways' things (the rails, barriers and kerbs) taken away.

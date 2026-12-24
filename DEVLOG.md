@@ -89717,6 +89717,31 @@ Read: on Mark: OWED. The guest runs (`--gorgeguest`, and its faults `stair` and 
 
 **Not verified.** The railing with the view at 160 m, before the bridge's model is built, on a guest's screen: the host's G11 has that.
 
+## Iteration 1162 (2026-12-24 03:28): The regular bridge check takes in both bridges over the gorge, and follows a car onto the land
+
+*Written by Claude, on the PC.* Landed from Mark. Built on the Windows PC as Windows 773; read by Sherry's helper tonight; Codex's review owed after Saturday's reset.
+
+Tools only: no new version.
+
+**What a player gets.** Nothing new to see: this is checks alone, so the version stays.
+
+**What changed** (Codex's reviews of Windows 728 to 763):
+- `tools/bridges.gd` drives Main Street's bridge (`row_5_1`) and Bottom Road's (`row_6_1`) in its regular list, with the five it had. The sweep's second row, now `bridges_gorge_back`, drives both the other way; it had only Bottom Road's.
+- **A drive ends 10 m past the deck, on the land**, never more than 0.5 m under the road there. It used to end when the car turned to its next road, up to 9 m before the deck did (stricter). Fault `--bridges-break=end`: the deck is taken away in those last metres.
+- **The rails.** A car that leaves a deck's end onto land beside it was counted with those the rail stopped. The line now says how many the rail itself stopped over a drop, and wants one at least on each side (stricter). `--bridges-no-rails` joins the sweep.
+
+**Verified.**
+
+Read: on Mark, on the joined tree of the fourteen.
+- Both bridges over the gorge, forward: BRIDGES: PASS (4 verdicts) (run 1bdf9fb0e0, on main a63d3ac91); back: BRIDGES: PASS (4 verdicts) (run b811095602, on main a63d3ac91)
+- `--bridges-no-deck`: BRIDGES: FAIL : row_5_1; row_5_1 rails; row_6_1; row_6_1 rails (run fc9b0d550c, the deck taken away with --bridges-no-deck)
+- `--break=stair` of the river's check: OXGATE_RIVER: FAIL (the stair stands on the bank, park to walk) (run cfdbe78807, made fault --break=stair); OXGATE_RIVER: PASS (run 339adf3c6d, on main a63d3ac91)
+- Read: Made faults on the PC, quoted: on the PC the bridge check's stop-short fault on row_6_1 failed its rails line (0 of 6 crashes reached the rail at speed, at most -2.8 m past its line, limit 2.53 m), and its no-rails fault failed the same line (the rail stopped 0 on the left and 0 on the right; 29 bodies of ways' things taken away).
+- The piers' check, a game run on the main this lands on: PIERS: PASS (run b82a1f7bb2)
+- The load check: (run a510b93eee): (311 fixed, 77 roaming, exit 0)
+
+**Not verified.** The sweep's longer limits (1200 s and 600 s) are estimates.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
