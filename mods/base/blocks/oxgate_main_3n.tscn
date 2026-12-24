@@ -4,11 +4,13 @@
 [ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
 [ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
 [ext_resource type="Script" path="res://core/blocks/night_glass.gd" id="night_glass"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_alley_garage_1.glb" id="kit_alley_garage_1"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_alley_garage_2.glb" id="kit_alley_garage_2"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_backyard_a.glb" id="kit_backyard_a"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_backyard_c.glb" id="kit_backyard_c"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_backyard_wide_b.glb" id="kit_backyard_wide_b"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_alley_garage_1_painted.glb" id="kit_alley_garage_1_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_alley_garage_1_painted_b.glb" id="kit_alley_garage_1_painted_b"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_alley_garage_2_painted.glb" id="kit_alley_garage_2_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_alley_garage_2_painted_b.glb" id="kit_alley_garage_2_painted_b"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_backyard_a_painted.glb" id="kit_backyard_a_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_backyard_c_painted.glb" id="kit_backyard_c_painted"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_backyard_wide_b_painted.glb" id="kit_backyard_wide_b_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_bungalow_painted.glb" id="kit_bungalow_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_cape_cod_painted.glb" id="kit_cape_cod_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_raised_bed.glb" id="kit_raised_bed"]
@@ -235,35 +237,35 @@ metadata/height = 7.7
 metadata/walk_in = true
 metadata/front = 7.0
 
-[node name="Yard1_alley_garage_1" parent="Buildings" instance=ExtResource("kit_alley_garage_1")]
+[node name="Yard1_alley_garage_1" parent="Buildings" instance=ExtResource("kit_alley_garage_1_painted")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -33.6, 0, -3.4)
 metadata/pad = false
 
-[node name="Yard2_alley_garage_1" parent="Buildings" instance=ExtResource("kit_alley_garage_1")]
+[node name="Yard2_alley_garage_1" parent="Buildings" instance=ExtResource("kit_alley_garage_1_painted_b")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.8, 0, -3.6)
 metadata/pad = false
 
-[node name="Yard3_alley_garage_2" parent="Buildings" instance=ExtResource("kit_alley_garage_2")]
+[node name="Yard3_alley_garage_2" parent="Buildings" instance=ExtResource("kit_alley_garage_2_painted")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.0, 0, -4.0)
 metadata/pad = false
 
-[node name="Yard4_alley_garage_1" parent="Buildings" instance=ExtResource("kit_alley_garage_1")]
+[node name="Yard4_alley_garage_1" parent="Buildings" instance=ExtResource("kit_alley_garage_1_painted")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.6, 0, -3.2)
 metadata/pad = false
 
-[node name="Yard5_alley_garage_2" parent="Buildings" instance=ExtResource("kit_alley_garage_2")]
+[node name="Yard5_alley_garage_2" parent="Buildings" instance=ExtResource("kit_alley_garage_2_painted_b")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.0, 0, -3.7)
 metadata/pad = false
 
-[node name="Yard6_backyard_c" parent="Buildings" instance=ExtResource("kit_backyard_c")]
+[node name="Yard6_backyard_c" parent="Buildings" instance=ExtResource("kit_backyard_c_painted")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -25.8, 0, -12.0)
 metadata/pad = false
 
-[node name="Yard7_backyard_a" parent="Buildings" instance=ExtResource("kit_backyard_a")]
+[node name="Yard7_backyard_a" parent="Buildings" instance=ExtResource("kit_backyard_a_painted")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -8.0, 0, -14.0)
 metadata/pad = false
 
-[node name="Yard8_backyard_wide_b" parent="Buildings" instance=ExtResource("kit_backyard_wide_b")]
+[node name="Yard8_backyard_wide_b" parent="Buildings" instance=ExtResource("kit_backyard_wide_b_painted")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 14.4, 0, -17.0)
 metadata/pad = false
 

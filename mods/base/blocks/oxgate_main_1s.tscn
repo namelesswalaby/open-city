@@ -4,9 +4,9 @@
 [ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
 [ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
 [ext_resource type="Script" path="res://core/blocks/night_glass.gd" id="night_glass"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_alley_garage_1.glb" id="kit_alley_garage_1"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_alley_garage_1_painted_b.glb" id="kit_alley_garage_1_painted_b"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_bay_row_single_12.glb" id="kit_bay_row_single_12"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_bike_rack.glb" id="kit_bike_rack"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_bike_rack_painted.glb" id="kit_bike_rack_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_bus_stop_post.glb" id="kit_bus_stop_post"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_garden_flats_painted.glb" id="kit_garden_flats_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_shed_painted_b.glb" id="kit_shed_painted_b"]
@@ -230,11 +230,11 @@ metadata/front = 7.0
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.3, 0, -15.6)
 metadata/pad = false
 
-[node name="Yard2_alley_garage_1" parent="Buildings" instance=ExtResource("kit_alley_garage_1")]
+[node name="Yard2_alley_garage_1" parent="Buildings" instance=ExtResource("kit_alley_garage_1_painted_b")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.0, 0, -13.2)
 metadata/pad = false
 
-[node name="Yard3_bike_rack" parent="Buildings" instance=ExtResource("kit_bike_rack")]
+[node name="Yard3_bike_rack" parent="Buildings" instance=ExtResource("kit_bike_rack_painted")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.0, 0, 19.4)
 metadata/pad = false
 

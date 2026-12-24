@@ -110,15 +110,20 @@ func _at(thing: Node3D, faces: PackedVector3Array, part: AABB, way: Vector3) -> 
 	return {"crossed": crossed, "off": Vector2(was.x - near.x, was.z - near.z).length()}
 
 
-## Which of a square's yard things are written plain though a painted model of them is there.
-func _plain(k: Vector2i) -> Array:
+## The names of the yard things a square's file places (not its painted ground, some of which is named "Yard..." too);
+## and W0, which of them are written plain though a painted model of them is there.
+func _named(k: Vector2i) -> Array:
 	var names := {-66: 1, -68: 3, -69: 4, -70: 5, -71: 6, -72: 7, -80: 15}
 	var block: SceneState = (load("res://mods/base/blocks/oxgate_main_%d%s.tscn" % [names[k.x], "n" if k.y == 79 else "s"]) as PackedScene).get_state()
 	var out: Array = []
+	var all: Array = []
 	var seen := 0
 	for i in block.get_node_count():
 		var named := String(block.get_node_name(i))
-		if not named.begins_with("Yard") or "raised_bed" in named or block.get_node_instance(i) == null:
+		if not named.begins_with("Yard") or block.get_node_instance(i) == null:
+			continue
+		all.append(named)
+		if "raised_bed" in named:
 			continue
 		var model: String = block.get_node_instance(i).resource_path.get_file().get_basename()
 		if "plain" in broke:
@@ -127,7 +132,7 @@ func _plain(k: Vector2i) -> Array:
 		if not "_painted" in model and ResourceLoader.exists("res://mods/base/models/%s_painted.glb" % model):
 			out.append("%s is %s" % [named, model])
 	_say(out.is_empty() and seen > 0, "W0 %s: %d yard things in the square's file, written plain: %s" % [k, seen, "none" if out.is_empty() else ", ".join(out)])
-	return out
+	return all
 
 
 func run() -> void:
@@ -142,10 +147,10 @@ func run() -> void:
 	for rule in ["base:pedestrians", "base:traffic", "base:police"]:
 		Rules.set_value(rule, 0)
 	for k: Vector2i in squares:
-		_plain(k)
+		var named := _named(k)
 		var root: Node = await _go(k, Vector2(0, -46 if k.y == 80 else 46))
-		var things: Array = root.find_children("Yard*", "Node3D", true, false) if root != null else []
-		_say(not things.is_empty(), "W1 %d yard things on square %s" % [things.size(), k])
+		var things: Array = root.find_children("Yard*", "Node3D", true, false).filter(func(n: Node) -> bool: return String(n.name) in named) if root != null else []
+		_say(not things.is_empty() and things.size() == named.size(), "W1 %d of %d yard things on square %s" % [things.size(), named.size(), k])
 		for thing: Node3D in things:
 			var faces := _faces(thing)
 			var what := "%s %s" % [k, thing.name]

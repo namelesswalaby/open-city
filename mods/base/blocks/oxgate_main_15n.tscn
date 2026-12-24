@@ -4,7 +4,7 @@
 [ext_resource type="Script" path="res://core/blocks/paint.gd" id="paint"]
 [ext_resource type="Script" path="res://core/blocks/spawn.gd" id="spawn"]
 [ext_resource type="Script" path="res://core/blocks/night_glass.gd" id="night_glass"]
-[ext_resource type="PackedScene" path="res://mods/base/models/kit_alley_garage_2.glb" id="kit_alley_garage_2"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_alley_garage_2_painted.glb" id="kit_alley_garage_2_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_flatiron_painted_glass.glb" id="kit_flatiron_painted_glass"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_shed_painted.glb" id="kit_shed_painted"]
 [ext_resource type="PackedScene" path="res://mods/base/models/kit_shopfront_corner_b_k_painted_glass.glb" id="kit_shopfront_corner_b_k_painted_glass"]
@@ -117,7 +117,7 @@ metadata/about = "The Flatiron Tap"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0, -0.0)
 metadata/pad = false
 
-[node name="Yard1_alley_garage_2" parent="Buildings" instance=ExtResource("kit_alley_garage_2")]
+[node name="Yard1_alley_garage_2" parent="Buildings" instance=ExtResource("kit_alley_garage_2_painted")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.0, 0, -3.6)
 metadata/pad = false
 
