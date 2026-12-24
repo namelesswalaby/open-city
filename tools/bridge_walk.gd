@@ -21,20 +21,30 @@ extends Node
 ##   guest    (the guest's log) a guest standing at the same place sees a person on a footway over the river at
 ##            the deck's height for 5 s or more, and one falling from it or in the water under it for no more
 ##            than half a second.
+##     ... --bridgewalk-at=main       (the guest's too)    Main Street's bridge over Oxgate's gorge instead. Its pavement ends on the west bank, so
+##                                                         a person walks out along each side and home again, from Water Street; the joint is asked for
+##                                                         there alone. Besides: they stay on the footway between the banks, nobody is knocked down
+##                                                         (the traffic is on), and "own": one of the town's own people is seen to go along the deck
+##     ... --bridgewalk-break=unlisted                     the bridge taken off the list (mods/base/people/footways.json): must FAIL
+##     ... --bridgewalk-at=main --bridgewalk-count         judges nothing: how many people are at Main's west end, on the bridge and off it
 ## Ends BRIDGEWALK: PASS or FAIL; the guest BRIDGEWALK guest: PASS or FAIL.
 
 const WalkNet := preload("res://core/walk_net.gd")
-const BRIDGE := "west_bridge"
-const NORTH := Vector3(-750.0, 0.0, -450.0)     # its first end (the east one; "north" from the first bridge tried)
-const SOUTH := Vector3(-1350.0, 0.0, -450.0)    # its far end
-const STAND := Vector3(-1050.0, 0.0, -445.0)    # a verge, mid-river
-const LIE := 6.2                                # the footway off the way's middle (avenue_suburb's pavement)
+var NORTH := Vector3(-750.0, 0.0, -450.0)     # its first end (the east one; "north" from the first bridge tried)
+var SOUTH := Vector3(-1350.0, 0.0, -450.0)    # its far end
+var STAND := Vector3(-1050.0, 0.0, -445.0)    # a verge, mid-river
+var LIE := 6.2                                # the footway off the way's middle (avenue_suburb's pavement)
 const JOINT_MOST := 40.0
-const WALK_SECS := 540.0         # (620 m from pavement to pavement: 392 s at a walker's pace)
+var WALK_SECS := 540.0         # (620 m from pavement to pavement: 392 s at a walker's pace)
 const ROAD_MOST := 0.03
 const FALL_MOST := 1.0
 const GUEST_SECS := 420.0
 const SPAN_MIN := 40.0
+# --bridgewalk-at=main: Main Street's bridge over Oxgate's gorge. Its pavement ends on the west bank, where nobody has anywhere to go on to: they turn back.
+const KERB := 7.3                # its footway, from the kerb's back to the railing's face, off the road's middle
+const RAILING := 10.64
+const OFF_MOST := 1.0            # seconds a person may be off that footway between the two banks
+const OWN_SPAN := 20.0           # metres one of the town's own people must be seen to go along the deck
 
 var main: Node
 var me: Node3D
@@ -43,11 +53,20 @@ var _stand := Vector3.INF
 var _guest := false
 var _walkers: Array = []         # each {node, goal, from, road, secs, low, done}
 var _t := 0.0
+var _main := false               # --bridgewalk-at=main
+var _own := {}                   # --bridgewalk-at=main: the town's own people on the deck: name -> [lowest along, highest]
 
 
 func run(m: Node) -> void:
 	main = m
 	_guest = OS.get_cmdline_user_args().has("--bridgewalk=guest")
+	_main = OS.get_cmdline_user_args().has("--bridgewalk-at=main")
+	if _main:
+		NORTH = Vector3(-8050.0, 0.0, 7950.0)
+		SOUTH = Vector3(-8450.0, 0.0, 7950.0)
+		STAND = Vector3(-8250.0, 0.0, 7955.3)      # (the paved shoulder: clear of the lane and of the footway)
+		LIE = 9.15
+		WALK_SECS = 700.0                          # (there and back: 800 m)
 	while not main.in_game or main.local_player() == null:
 		await get_tree().physics_frame
 	me = main.local_player()
@@ -61,6 +80,14 @@ func run(m: Node) -> void:
 		return
 	Rules.set_value("base:police", 0)
 	Rules.set_value("base:time_of_day", 13.0)
+	if OS.get_cmdline_user_args().has("--bridgewalk-break=unlisted"):      # (the made fault: the bridge taken off the list)
+		for file in Mods.data("people").values():
+			if file is Dictionary and file.get("bridges") is Array:
+				file["bridges"] = []
+		city._bridge_walks = null
+	if OS.get_cmdline_user_args().has("--bridgewalk-count"):
+		await _count()
+		return
 	_put_me()
 	city.extra_anchors.clear()
 	city.extra_anchors.append(NORTH - _dir() * 10.0)
@@ -112,9 +139,15 @@ func run(m: Node) -> void:
 			continue
 		all.sort_custom(func(p1, p2): return _along(p1) < _along(p2))
 		pave[side] = []
-		for e: Vector3 in [all[0], all[all.size() - 1]]:
+		for ends_at in 2:
+			var e: Vector3 = all[0] if ends_at == 0 else all[all.size() - 1]
 			var a := _nearest(net, bridge_loops, e, false)
 			var b := _nearest(net, bridge_loops, e, true)
+			if _main and ends_at > 0:      # (no pavement goes on from the far end)
+				pave[side].append(b)
+				joint_ok = joint_ok and b >= 0
+				print("BRIDGEWALK far end %s side: the footway ends at %s; they turn back" % [side, _at(net, b)])
+				continue
 			var way: PackedInt32Array = PackedInt32Array() if a < 0 or b < 0 else net.route(a, b)
 			var metres := _metres(net, way)
 			var ok := metres <= JOINT_MOST
@@ -129,6 +162,10 @@ func run(m: Node) -> void:
 	if joint_ok:
 		var way: PackedInt32Array = net.route(pave["west"][0], pave["west"][1])
 		var back: PackedInt32Array = net.route(pave["east"][1], pave["east"][0])   # the walk back, far end to first, the other side
+		if _main:                       # (each side there and back)
+			way = _there_and_back(way)
+			back.reverse()
+			back = _there_and_back(back)
 		var over := false
 		for i in way:
 			var top: float = city.ways.deck_under(net.points[i].x, net.points[i].z)
@@ -160,16 +197,29 @@ func run(m: Node) -> void:
 					if is_instance_valid(w["node"]):
 						var n: Node = w["node"]
 						print("BRIDGEWALK at %.0f s, %s: %s, aiming at place %d of %d %s" % [_t, w["from"], _round(n.global_position), n.path_i, n.path.size(), _round(n.path[n.path_i])])
-		walk_ok = _walkers.size() == 2 and _walkers.any(func(w): return w["from"] == "first end to far") and _walkers.any(func(w): return w["from"] == "far end to first")
+		walk_ok = _walkers.size() == 2 and _walkers[0]["from"] != _walkers[1]["from"]
 		for w: Dictionary in _walkers:
 			var road: float = float(w["road"]) / maxf(float(w["secs"]), 0.001)
 			var ok: bool = w["done"] and road <= ROAD_MOST and float(w["low"]) <= FALL_MOST
 			print("BRIDGEWALK walked %s: %s: %s in %.0f s, %.1f%% of it in a road's lanes off its crossings (%.0f%% at most), at most %.2f m under the deck over the river (%.1f at most)" % [w["from"], "ok" if ok else "FAIL",
 				"got to the far pavement" if w["done"] else "did not get to the far pavement (at %s)" % [_round(w["node"].global_position) if is_instance_valid(w["node"]) else "gone"],
 				float(w["secs"]), road * 100.0, ROAD_MOST * 100.0, float(w["low"]), FALL_MOST])
+			if _main:
+				var kept: bool = float(w["off"]) <= OFF_MOST and not w["hit"]
+				print("BRIDGEWALK kept %s: %s: %.0f m out along the bridge of %.0f and home again; off the footway for %.1f s (%.1f at most)%s; %s" % [w["from"], "ok" if kept else "FAIL", float(w["far"]), _long(),
+					float(w["off"]), OFF_MOST, ", last at %s" % _round(w["off_at"]) if float(w["off"]) > 0.0 else "", "KNOCKED DOWN" if w["hit"] else "never knocked down"])
+				ok = ok and kept
 			walk_ok = walk_ok and ok
 	if not walk_ok:
 		fails.append("walked")
+	if _main:
+		var best := 0.0
+		for k: String in _own:
+			best = maxf(best, _own[k][1] - _own[k][0])
+		var own_ok := best >= OWN_SPAN
+		print("BRIDGEWALK own: %s: %d of the town's own people on the deck's footways while these walked, the furthest any went along it %.0f m (%.0f at least)" % ["ok" if own_ok else "FAIL", _own.size(), best, OWN_SPAN])
+		if not own_ok:
+			fails.append("own")
 	print("BRIDGEWALK: %s" % ("PASS" if fails.is_empty() else "FAIL: " + ", ".join(fails)))
 	await get_tree().create_timer(2.0).timeout      # (the guest's last look)
 	get_tree().quit(0 if fails.is_empty() else 1)
@@ -191,7 +241,39 @@ func _send(net, way: PackedInt32Array) -> void:
 	node.crossings = crossings
 	node.one_way = true
 	node.arrived = false
-	_walkers.append({"node": node, "goal": route[route.size() - 1], "from": "first end to far" if _along(start) < _long() * 0.5 else "far end to first", "road": 0.0, "secs": 0.0, "low": 0.0, "done": false})
+	_walkers.append({"node": node, "goal": route[route.size() - 1], "from": ("north side" if _across(start) > 0.0 else "south side") if _main else "first end to far" if _along(start) < _long() * 0.5 else "far end to first", "road": 0.0, "secs": 0.0, "low": 0.0, "done": false,
+		"far": 0.0, "off": 0.0, "off_at": Vector3.ZERO, "hit": false})
+
+
+## A route's places there, and the same places home.
+func _there_and_back(way: PackedInt32Array) -> PackedInt32Array:
+	var home := way.duplicate()
+	home.reverse()
+	return way + home.slice(1)
+
+
+## --bridgewalk-count: how many of the town's people are at Main's west end, on its bridge and off it, a player standing at the corner of Water Street: the
+## mean over 180 s, looked at once a second, after 60 s to settle. Judges nothing.
+func _count() -> void:
+	STAND = Vector3(-8036.0, 0.0, 7960.0)
+	_put_me()
+	for i in 3600:
+		city.refresh()
+		await get_tree().physics_frame
+	var on := 0.0
+	var off := 0.0
+	for i in 180:
+		for j in 60:
+			await get_tree().physics_frame
+		for n: Node3D in get_tree().get_nodes_in_group("npcs"):
+			if n.global_position.distance_to(me.global_position) > 110.0:
+				continue
+			if _along(n.global_position) > 10.0 and absf(_across(n.global_position)) < 12.0:
+				on += 1.0 / 180.0
+			else:
+				off += 1.0 / 180.0
+	print("BRIDGEWALK count: at Main's west end, within 110 m of the player: %.1f people on the bridge, %.1f off it (the mean over 180 s)%s" % [on, off, ", the bridge off the list" if OS.get_cmdline_user_args().has("--bridgewalk-break=unlisted") else ""])
+	get_tree().quit(0)
 
 
 ## No route: why the side's pieces are not joined (what walk_net's _can_cross asks of the gap between them).
@@ -236,6 +318,17 @@ func _metres(net, way: PackedInt32Array) -> float:
 func _physics_process(delta: float) -> void:
 	_t += delta
 	_hold_me()
+	if _main and not _guest and not _walkers.is_empty() and Engine.get_physics_frames() % 30 == 0:
+		for n: Node3D in get_tree().get_nodes_in_group("npcs"):
+			if _walkers.any(func(w): return w["node"] == n):
+				continue
+			var at: Vector3 = n.global_position + Vector3.DOWN * 0.95
+			var top: float = city.ways.deck_under(at.x, at.z)
+			if is_nan(top) or absf(at.y - top) > 0.6 or absf(_across(at)) < KERB - 0.1 or absf(_across(at)) > RAILING:
+				continue
+			var al := _along(at)
+			var tr: Array = _own.get(str(n.name), [al, al])
+			_own[str(n.name)] = [minf(tr[0], al), maxf(tr[1], al)]
 	for w: Dictionary in _walkers:
 		var n: Node = w["node"]
 		if w["done"] or not is_instance_valid(n):
@@ -249,6 +342,15 @@ func _physics_process(delta: float) -> void:
 			w["low"] = maxf(float(w["low"]), top - feet.y)
 		elif _over_river(feet):
 			w["low"] = maxf(float(w["low"]), 99.0)      # (off the deck's side, over the water)
+		if _main:
+			var al := _along(feet)
+			w["far"] = maxf(float(w["far"]), al)
+			if al > 15.0 and al < _long() - 8.0 and (absf(_across(feet)) < KERB - 0.1 or absf(_across(feet)) > RAILING):
+				w["off"] = float(w["off"]) + delta
+				w["off_at"] = feet
+			w["hit"] = w["hit"] or n.get("dead") == true or float(n.get("knocked") if n.get("knocked") != null else 0.0) > 0.0
+			if float(w["far"]) < _long() - 12.0:
+				continue                  # (home is where they set out from: not there until they have been to the far end)
 		if n.get("arrived") or Vector2(feet.x - w["goal"].x, feet.z - w["goal"].z).length() < 2.5:
 			w["done"] = true
 

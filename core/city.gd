@@ -1330,9 +1330,27 @@ func bridge_walks() -> Array:
 	for file in Mods.data("people").values():
 		if file is Dictionary and file.get("bridges") is Array:
 			names.append_array(file["bridges"])
+	# (an entry is a way's name, the whole way walked, or {"way": its name, "from": [x, z], "to": [x, z]}: only that
+	# part of it, by its places nearest those, for a long road that is a kerbed street on its bridge alone: Oxgate's Main)
+	var todo: Array = []
 	for w: Dictionary in ways.list:
-		var keys: Array = w["keys"]
-		if not names.has(str(w["name"])) or keys.size() < 2:
+		for one in names:
+			if one is Dictionary and str(one.get("way", "")) == str(w["name"]):
+				var ends: Array = []
+				for end: String in ["from", "to"]:
+					var at := Vector2(float(one[end][0]), float(one[end][1]))
+					var best := 0
+					for n in w["keys"].size():
+						if corner_flat(w["keys"][n]).distance_to(at) < corner_flat(w["keys"][best]).distance_to(at):
+							best = n
+					ends.append(best)
+				todo.append([w, (w["keys"] as Array).slice(mini(ends[0], ends[1]), maxi(ends[0], ends[1]) + 1)])
+		if names.has(str(w["name"])):
+			todo.append([w, w["keys"]])
+	for part: Array in todo:
+		var w: Dictionary = part[0]
+		var keys: Array = part[1]
+		if keys.size() < 2:
 			continue
 		var decked := false
 		for n in keys.size() - 1:
