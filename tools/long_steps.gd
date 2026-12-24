@@ -15,6 +15,13 @@ const ROUND := [Vector2(-7262, 7962), Vector2(-6600, 7920), Vector2(-6200, 7700)
 const LONG := 12.0
 
 class Split extends "res://tools/step_systems.gd":
+	var looked := false           # its own look through the whole tree for new nodes took place in this step: 17 ms, not the game's
+	var look_ms: Array = []
+	func _look() -> void:
+		var t := Time.get_ticks_usec()
+		super()
+		looked = true
+		look_ms.append((Time.get_ticks_usec() - t) / 1000.0)
 	var ended := 0
 	var deferred := 0
 	func _mark(i: int, now: int) -> void:
@@ -93,6 +100,7 @@ func _go() -> void:
 		main.quit_quietly()
 		return
 	sys = Split.new()
+	sys.look_steps = 300           # (every 5 s; at its usual 30 the look itself was nearly every slow frame there was)
 	sys.slow_ms = 0.001            # every step is read, and let go here
 	main.add_child(sys)
 	await _wait(1.0)
@@ -157,6 +165,7 @@ func _step() -> void:
 
 ## After the frame's steps: one step in the frame gives that step whole, the engine's own solid work with it.
 var frame_from := 0
+var own_frames := 0
 var wholes: Array = []
 var tails: Array = []
 var nodes_was := 0
@@ -168,10 +177,13 @@ func _frame() -> void:
 		if after >= 8.0:
 			tails.append([after, (sys.deferred - sys.ended) / 1000.0, (now - sys.deferred) / 1000.0, nodes - nodes_was, ", ".join(main.city.frame_log) if Engine.get_process_frames() - main.city.frame_logged <= 1 else "", (now - frame_from) / 1000.0, steps.size() / 60.0])
 		nodes_was = nodes
-	if in_frame == 1:
+	if in_frame == 1 and not sys.looked:
 		wholes.append([(now - step_from) / 1000.0, steps.size()])      # (the step that is read next)
-	if frame_from > 0:
+	if sys.looked:
+		own_frames += 1
+	elif frame_from > 0:
 		frames.append((now - frame_from) / 1000.0)
+	sys.looked = false
 	frame_from = now
 	in_frame = 0
 
@@ -210,7 +222,7 @@ func _tell() -> void:
 		if x[1] < steps.size() and not steps[x[1]].has("odd"):
 			eng.append(x[0] - steps[x[1]]["ms"])
 	print("LONG %s WHOLE STEP (scripts and the engine's solids, frames of one step, %d): middle %.2f, p99 %.2f; the engine's share: middle %.2f, p99 %.2f ms" % [how, w.size(), _mid(w), _mid(w, 0.99), _mid(eng), _mid(eng, 0.99)])
-	print("LONG %s FRAMES %d: middle %.2f, p99 %.1f, longest %.1f ms; 25 ms or more: %d" % [how, frames.size(), _mid(frames), _mid(frames, 0.99), frames[-1], frames.filter(func(f): return f >= 25.0).size()])
+	print("LONG %s FRAMES %d: middle %.2f, p99 %.1f, longest %.1f ms; 25 ms or more: %d (%d frames left out: this tool's own look for new nodes was in them, %.0f ms each)" % [how, frames.size(), _mid(frames), _mid(frames, 0.99), frames[-1], frames.filter(func(f): return f >= 25.0).size(), own_frames, _mid(sys.look_ms)])
 	print("LONG %s TAILS: %d steps with 8 ms or more after the scripts, before the frame goes on" % [how, tails.size()])
 	for t in tails.slice(0, 60):
 		print("LONG %s TAIL %.1f ms: deferred calls %.1f, freeing and the engine's solids %.1f; nodes %+d; at %.2f s; the frame before it took %.1f; city %s" % [how, t[0], t[1], t[2], t[3], t[6], t[5], str(t[4]).left(80)])
