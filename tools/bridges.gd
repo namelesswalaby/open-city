@@ -31,7 +31,7 @@ extends Node
 ## Then, where the bridge crosses another way (a motorway), the player is held above the
 ## crossing and the traffic on that way watched: at least two of its cars pass under the
 ## deck at speed, on their own road's height, and none stands still near it.
-## One verdict for each bridge. Ends with BRIDGES: PASS or BRIDGES: FAIL.
+## One verdict for each bridge. Ends with BRIDGES: PASS or BRIDGES: FAIL, and exits 1 on FAIL.
 
 const BRIDGES := ["east_bridge", "south_bridge", "mill_town_bridge", "west_bridge", "north_west_bridge"]     # Windows 21 over the two motorways; Windows 30 and Windows 32 (the two to the west) over the main river
 const FOLLOW_LIMIT := 150.0      # seconds the car may take from being put down to leaving the deck
@@ -114,7 +114,7 @@ func run(m: Node) -> void:
 		await _rails(by_name[name])
 	print("BRIDGES took %.0f s (%.0f s of game time)%s" % [(Time.get_ticks_msec() - began) / 1000.0, clock, "; --bridges-no-deck: %d deck bodies taken away" % _stripped if no_deck else ""])
 	print("BRIDGES: %s" % ("PASS (%d verdicts)" % said if failed.is_empty() else "FAIL: " + "; ".join(failed)))
-	get_tree().quit()
+	get_tree().quit(0 if failed.is_empty() else 1)
 
 
 ## --bridges-columns=x,z,dx,dz,y0,y1: every solid standing in the water, as built. A boat goes along the arm (unit dx,dz) through the
