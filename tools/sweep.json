@@ -594,6 +594,7 @@
     {"name": "bridges", "godot": ["--fixed-fps", "60"], "args": ["--host", "--bridges", "--map=base:region"], "pass": "^BRIDGES: PASS", "weight": 2, "secs": 900, "break": ["--bridges-no-deck", "--bridges-break=parapet"]},
     {"name": "bridges_bottom_road", "godot": ["--fixed-fps", "60"], "args": ["--host", "--bridges", "--map=base:region", "--bridges-only=row_6_1", "--bridges-back"], "pass": "^BRIDGES: PASS", "secs": 300, "break": ["--bridges-no-deck"]},
     {"name": "bridges_arm_row_4_1", "godot": ["--fixed-fps", "60"], "args": ["--host", "--bridges", "--map=base:region", "--bridges-only=row_4_1", "--bridges-at=-1899,6350"], "pass": "^BRIDGES: PASS", "secs": 300, "break": ["--bridges-no-deck"]},
+    {"name": "bridges_arm_col_m2_2", "godot": ["--fixed-fps", "60"], "args": ["--host", "--bridges", "--map=base:region", "--bridges-only=col_-2_2", "--bridges-at=-3250,5254"], "pass": "^BRIDGES: PASS", "secs": 300, "break": ["--bridges-no-deck"]},
     {"name": "railbridge", "args": ["--host", "--railbridge", "--map=base:region"], "pass": "^RAILBRIDGE: PASS", "fail": "SCRIPT ERROR|Parse Error", "secs": 300, "lane": "PC", "break": ["--railbridge-break=bare"]},
     {"name": "waternight", "args": ["--host", "--waternight"], "pass": "^WATERNIGHT: PASS", "fail": "SCRIPT ERROR|Parse Error", "secs": 240, "lane": "PC", "break": ["--waternight-break"]},
     {"name": "models", "core": true, "args": ["--host", "--models", "--models=thread", "--map=base:region"], "pass": "^MODELS: PASS", "weight": 2, "break": ["--models-fault"]},
