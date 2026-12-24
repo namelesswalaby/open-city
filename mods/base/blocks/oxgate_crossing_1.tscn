@@ -1,0 +1,20 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://core/blocks/block.gd" id="block"]
+[ext_resource type="Script" path="res://core/blocks/stand_at.gd" id="stand_at"]
+[ext_resource type="PackedScene" path="res://mods/base/models/kit_bridge_road_300.glb" id="kit"]
+
+[node name="oxgate_crossing_1" type="Node3D"]
+script = ExtResource("block")
+title = "col_-6_1 bridge"
+ground_color = Color(0.372549, 0.431373, 0.282353, 1)
+more = {"roads": false, "pavement_ring": false, "ways_through": true}
+metadata/about = "Written by tools/make_oxgate_crossings.py: change the tool and run it with --write."
+
+[node name="Bridge" parent="." instance=ExtResource("kit")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -50.0, 0, -16.0)
+script = ExtResource("stand_at")
+height = 20.3
+metadata/pad = false
+metadata/deck_rail = true
+metadata/about = "Crossing 1 of Oxgate's ring (col_-6_1 over the big river, 169 m of water, 270 m bank to bank): the bridge kit's 300 m deck truss, all the road does not draw. The road wears the look country_kit_bridge over it, with no rail or piers of its own, so the kit's railings keep a car on the deck."

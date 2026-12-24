@@ -85162,6 +85162,39 @@ racks that came after they were last written; it does so without this change too
 
 **Backlog**: crossing 1 (`col_-6_1`, W3) the same way; when W2 lands, rebase, make the map again, then run `OXGATE_CROSSINGS` with the join line live, `--bigriver`, and `BRIDGES` both ways.
 
+## Windows 760 (2026-12-23 19:49): col_-6_1's bridge over the big river, ahead of the water, the same kit and tool as row_4_1's (branch pc/river-decks)
+*Written by Claude, on the PC.*
+
+**Version.** 0.1.910 (the next build on main at 80a0b9b7b; renumbered at landing if another build lands first) This lands only after W3 (card R03).
+
+**What a player will see, once W3 is dug.** `col_-6_1`, the country road at x -9650, crosses the big river on the same 300 m deck truss as `row_4_1`, turned to run north to south. Its zero is at (-9650, 5584). The road is level on it at 20.3 m, 10.8 m over the water under the lowest steel. North, the road comes down to the corner at z 5350 (18.7 m). South, it rises to the corner at z 5850 (20.7 m). The steepest stretch is 1.9 in 100.
+
+**What changed.**
+- `tools/make_oxgate_crossings.py` puts crossing 1 in the map as well: the block `oxgate_crossing_1` on square [-96, 56], and two fills.
+- The deck is 20.3 m, not the plan's 19.6. The land at the kit's south end stands at 20.2. A deck at 19.6 would have had the road 0.6 m in the ground at the south bank top.
+- The fills here are full from 4 m past the abutment, not 8 m as at `row_4_1`. From 8 m, on W3 as r03-prep's generator digs it, the road's underside stood 0.77 m over the ground (0.6 allowed). From 4 m it stands 0.43 m over, and the steepest ground is 24.1 degrees. From 2 m and 6 m the figures were 0.34 m and 25.6 degrees, and 0.58 m and 22.7 degrees.
+- The deck's height is now read from the map's own land, to the 5 cm over. The map writer hands the tool land that is a centimetre off the map's, and once that put a deck at 25.45 against 25.40.
+- `col_-6_1`'s places elsewhere are kept as they were, its decks in the north among them: 196 places, the same.
+
+**Verified**, on the Windows PC (Python only; no game copy started after 19:40, as asked):
+- `OXGATE_CROSSINGS: PASS` for both crossings, and all six made faults fail.
+- On a scratch copy of the map with W2 and W3 dug by r03-prep's generator (`BUILT = 3` in memory), the line "the dug bank meets the deck's ends, walkable" passes for both crossings: 0.43 m and 24.1 degrees at crossing 1; 0.42 m and 25.9 degrees at crossing 2.
+  - With no fills it FAILS at both: 2.10 m and 1.62 m.
+  - With the first fill shape it FAILS at both: 34.5 and 38.5 degrees.
+- Against main's map, only the two roads, the four fills and the two cells differ.
+- Failing lines, the same before and after:
+  - `check_earth.py`: 4 and 4;
+  - `check_ways.py`: 2 and 2;
+  - `check_section.py country_south_west --quick`: 3 and 3.
+- `OXGATE_BIGRIVER`, `PLAN_TOWN` and `OXGATE_WATER` pass. `OXGATE_RIVER` fails on main's own 3 lines.
+
+**Not verified.**
+- In the game: the load check, and `BRIDGES --bridges-only=col_-6_1` both ways with `--bridges-no-deck`. These are owed: walaby plays from 20:00.
+- The bridge over water.
+- Pictures, a guest, frame cost.
+
+**Backlog**: the game runs owed above; when W3 lands, rebase, make the map again, then run `OXGATE_CROSSINGS` with the join line live.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
