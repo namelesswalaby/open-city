@@ -40,6 +40,14 @@ import version_check   # noqa: E402
 
 NEEDED = ("NOW.md", "DEVLOG.md", "project.godot")
 PLAYTEST = queue_lint.PLAYTEST
+GATE_FILES = (
+    "CLAUDE.md",
+    "tools/hooks/pre-push",
+    "tools/prepush_checks.py",
+    "tools/verdicts.py",
+    "tools/check_makers_clean.py",
+    "tools/check_models_built.py",
+)
 
 
 def git(*a):
@@ -55,7 +63,7 @@ def have(sha):
 
 
 def pushes_of(stdin):
-    """[(tip, [commits it adds, oldest first], is a new branch)] for each line git gives the hook that pushes content."""
+    """[(tip, [commits it adds, oldest first], is a new branch, remote ref)] for each line git gives the hook that pushes content."""
     out = []
     for line in stdin.splitlines():
         p = line.split()
@@ -65,13 +73,26 @@ def pushes_of(stdin):
             raise Unfetched("%s is at %s, which this clone has not fetched" % (p[2], p[3][:9]))
         new_branch = set(p[3]) == {"0"}
         rng = [p[1], "--not", "--remotes"] if new_branch else [p[3] + ".." + p[1]]
-        out.append((p[1], git("rev-list", "--reverse", *rng).split(), new_branch))
+        out.append((p[1], git("rev-list", "--reverse", *rng).split(), new_branch, p[2]))
     return out
+
+
+def gate_violations(pushes):
+    """Refuse pushes to refs/heads/main that edit locked gate files unless OC_WALABY_GATE=1 is set in walaby's shell."""
+    if os.environ.get("OC_WALABY_GATE") == "1":
+        return []
+    main_commits = [c for _, cs, _, ref in pushes if ref == "refs/heads/main" for c in cs]
+    if not main_commits:
+        return []
+    r = subprocess.run(["git", "-C", ROOT, "diff-tree", "--stdin", "-r", "--root", "--name-only", "--no-commit-id",
+                        "--no-renames", "-z"], input="\n".join(main_commits) + "\n", capture_output=True, text=True, encoding="utf-8")
+    touched = sorted({p for p in r.stdout.split("\0") if p in GATE_FILES})
+    return ["PREPUSH_CHECKS: FAIL, the push is refused: %s is a locked gate file (walaby-only; agents must never set OC_WALABY_GATE)" % p for p in touched]
 
 
 def commits_of(stdin):
     out = []
-    for _, cs, _ in pushes_of(stdin):
+    for _, cs, _, _ in pushes_of(stdin):
         for c in cs:
             if c not in out:
                 out.append(c)
@@ -201,8 +222,8 @@ def scratch():
 
 def changed_paths(pushes):
     """The paths the pushed commits change, or (None, why) when that cannot be worked out."""
-    commits = [c for _, cs, _ in pushes for c in cs]
-    if any(nb and not cs for _, cs, nb in pushes):
+    commits = [c for _, cs, _, _ in pushes for c in cs]
+    if any(nb and not cs for _, cs, nb, _ in pushes):
         return None, "a new branch whose commits are all on a remote already, so the range is unclear"
     if not commits:
         return set(), ""
@@ -336,7 +357,7 @@ def run_guards(pushes):
     root, note = scratch()
     if note:
         print(note, file=sys.stderr)
-    for tip in dict.fromkeys(t for t, _, _ in pushes):
+    for tip in dict.fromkeys(t for t, _, _, _ in pushes):
         t0 = time.time()
         deadline = t0 + LIMIT_S
         d = tempfile.mkdtemp(prefix="prepush_tip_", dir=root)
@@ -394,14 +415,14 @@ def main(argv):
         except Unfetched as e:           # nothing can be compared, so nothing is pushed
             print("PREPUSH_CHECKS: FAIL, the push is refused: %s. Run git fetch, rebase your work on it and push again." % e, file=sys.stderr)
             return 1
-        commits = list(dict.fromkeys(c for _, cs, _ in pushes for c in cs))
+        commits = list(dict.fromkeys(c for _, cs, _, _ in pushes for c in cs))
     else:
         commits = [git("rev-parse", a).strip() for a in (argv or ["HEAD"])]
     bad = check(commits)
     for short, what in bad:
         print("PREPUSH_CHECKS: commit %s: %s" % (short, what), file=sys.stderr)
     if argv[:1] == ["hook"]:
-        refused = run_guards(pushes)
+        refused = gate_violations(pushes) + run_guards(pushes)
         for ln in refused:
             print(ln, file=sys.stderr)
     if bad or refused:

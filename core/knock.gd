@@ -297,6 +297,7 @@ func _sound(id: String, at: Vector3) -> void:
 		heard.merge(Mods.data("knocked")[key].get("heard", {}), true)
 	var p := AudioStreamPlayer3D.new()
 	p.stream = stream
+	p.bus = "Crashes"
 	p.unit_size = float(heard.get("loudness", 9.0))
 	p.max_distance = float(heard.get("within", 90.0))
 	p.pitch_scale = randf_range(0.94, 1.06)

@@ -73,8 +73,8 @@ sys.dont_write_bytecode = True
 
 # --- the numbers and the lists (one place, to be read and argued with) ---
 KEPT_HOURS = 3                      # a run on an older main counts this long after it ended
-WHOLE = False                       # until Oxgate's town core is on main (Emmett, 2026-12-24): at the push, which files a run was made on and how old it is are
-                                    # only warned of. True: they refuse. A verdict that is not the run's own words is refused either way
+WHOLE = True                        # hard enforcement on main: file mismatches and expired runs refuse the push (not a soft warning).
+                                    # A verdict that is not the run's own words is refused as well
 KEPT_MB = 300                       # the logs kept on this machine
 LOADS = ('load', 'load_solo')        # they look whether the city stands, and are no check of the game
 HOOK_SECONDS = 120                  # a push that takes longer to look at is refused, never passed
