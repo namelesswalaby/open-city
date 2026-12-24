@@ -159,9 +159,9 @@ func _opened_wound() -> void:
 	await _clear([aided, alone])
 
 
-func _open_hip(victim: Node3D) -> void:
+func _open_hip(victim: Node3D, by: int = 0) -> void:
 	var at: Vector3 = victim.figure.parts["hips"].global_position
-	main.combat.damage(victim, 72.0, 0, {"weapon": "base:shotgun", "at": at,
+	main.combat.damage(victim, 72.0, by, {"weapon": "base:shotgun", "at": at,
 		"dir": Vector3.FORWARD, "opens": true, "blow": {}})
 
 
@@ -209,9 +209,9 @@ func _rescue_controls() -> void:
 		await _clear([helped, alone])
 
 
-func _shoot(who: Node3D, part: String, amount: float) -> void:
+func _shoot(who: Node3D, part: String, amount: float, by: int = 0) -> void:
 	var at: Vector3 = who.figure.parts[part].global_position
-	main.combat.damage(who, amount, 0, {"weapon": "base:pistol", "at": at, "dir": Vector3.FORWARD})
+	main.combat.damage(who, amount, by, {"weapon": "base:pistol", "at": at, "dir": Vector3.FORWARD})
 
 
 func _someone(at: Vector3, more: Dictionary) -> Node3D:
@@ -309,6 +309,7 @@ func _host_of_guest() -> void:
 	await _open_player(guest, gid, me, false)
 	await _open_player(me, 1, guest, false)
 	await _open_player(guest, gid, me, true)
+	await _whose_player(guest, gid, me)
 	Net.share("bodyhealth_done", true)
 	await _wait(1.0)
 	print("BODYHEALTH: %s" % ("PASS" if failed == 0 else "FAIL (%d)" % failed))
@@ -356,6 +357,45 @@ func _open_player(who: Node3D, id: int, helper: Node3D, stump: bool) -> void:
 		_say(up and not died and is_equal_approx(after, limb) and least < hp - 1.0, "...the stump goes on bleeding: %.1f a second, %.1f health to %.1f in 2 s" % [after, hp, least])
 	else:
 		_say(up and not died and after == 0.0 and least >= hp - 0.01, "...and lives: %.1f health when helped, %.1f at the least in the 5 s after, bleeding %.1f a second, dead %s" % [hp, least, after, died])
+
+
+## Host: two attackers. 71 takes the guest's forearm, then 72 lays them open; helped up, only 71's wound bleeds, and
+## if they die of it, it is 71's. Then, not helped, 72 lays them open and 71 takes the forearm: the open wound
+## bleeds more, so it is 72's though 71 came last.
+func _whose_player(who: Node3D, id: int, helper: Node3D) -> void:
+	Net.share("bodyhealth_whose", true)          # (from here the guest does die, twice)
+	var said: Array = []
+	Hooks.on("player_killed", func(info: Dictionary): said.append([int(info.get("id", 0)), int(info.get("by", 0))]))
+	Rules.set_value("base:respawn_on_click", false)
+	for helped in [true, false]:
+		var back := 0.0
+		while main.combat.is_dead(id) and back < 10.0:
+			await _wait(0.2)
+			back += 0.2
+		main.combat.heal(id)
+		await _wait(0.6)
+		helper.global_position = who.global_position + Vector3(1.0 if helped else 12.0, 0.3, 0.0)
+		main.combat.health[id] = 150.0
+		said.clear()
+		if helped:
+			_shoot(who, "forearm_r", 34.0, 71)
+		_open_hip(who, 72)
+		if not helped:
+			_shoot(who, "forearm_r", 34.0, 71)
+		var had: int = main.combat.helps
+		var t := 0.0
+		while helped and t < 4.0 and main.combat.helps == had:
+			await _wait(0.1)
+			t += 0.1
+		var up: bool = main.combat.helps == had + (1 if helped else 0)
+		main.combat.health[id] = 2.0
+		t = 0.0
+		while t < 6.0 and said.is_empty():
+			await _wait(0.1)
+			t += 0.1
+		var want := 71 if helped else 72
+		_say(up and said == [[id, want]], "two attackers, %s: the guest bleeds out by player %d (%s)" % ["helped up, only the first one's stump bleeds" if helped else "not helped, the first one's open wound bleeds the most", want, said])
+		await _wait(0.5)
 
 
 ## The guest's half: see itself downed and helped up, and a downed person in the street.
@@ -407,7 +447,7 @@ func _guest() -> void:
 	t = 0.0
 	while not Net.shared.get("bodyhealth_done", false) and t < 60.0 and multiplayer.multiplayer_peer != null and multiplayer.multiplayer_peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED:
 		opened = opened or main.combat.is_downed(own)
-		died = died or main.combat.is_dead(own)
+		died = died or (main.combat.is_dead(own) and not Net.shared.get("bodyhealth_whose", false))
 		await _wait(0.1)
 		t += 0.1
 	print("BODYHEALTH guest: laid open, it saw itself down again %s, and dead %s" % [opened, died])
