@@ -224,7 +224,8 @@ ARM_CLOSED = "base:oxgate_arm_closed"
 ARM_BLOCKS = {ARM_CLOSED, "base:oxgate_arm_walls_north", "base:oxgate_arm_walls_mid", "base:oxgate_arm_walls_south",
               "base:oxgate_arm_bridge_row_4_1", "base:oxgate_arm_bridge_col_m2_2",
               "base:oxgate_arm_bridge_row_3_1_east", "base:oxgate_arm_bridge_col_m4_2",
-              "base:oxgate_arm_bridge_row_3_1_far"}
+              "base:oxgate_arm_bridge_row_3_1_far",
+              "base:oxgate_arm_bridge_col_m5_1"}
 if BREAK == "wetblock":                     # a later block of the arm's, not one of these, stands in its water
     G.MAP["cells"].append({"at": [-21, 80], "block": "base:oxgate_arm_later"})
 if BREAK == "bankroad":                     # a road nobody has closed ends 64 m from the water (or meets one that is closed there)
