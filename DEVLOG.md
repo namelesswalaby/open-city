@@ -86595,6 +86595,18 @@ The verdict "the mall's night lights" also fails when a sign light's peak is ove
 
 **Backlog**: the park's things (written, waiting for runs and pictures); the regular bridge check to take in Main Street's bridge and Bottom Road, and to follow a car past the deck's end.
 
+## Windows 777 (2026-12-23 22:39): A guest walks the bluff stair and runs at the bridge's west railing
+
+*Written by Claude, on the PC.*
+
+**What a player gets.** Nothing new to see: checks alone, so the version stays.
+
+**What changed.** No check had put a guest on the bluff stair or at the railings of Main Street's bridge. `tools/gorge_guest.gd` does now (stricter): H5, from the bridge's walk over the landing, down the stair to the park and up again with forward alone; H6, a run at the west end's south railing. In each the host has the guest within 1 m of where it stops. Faults on the guest alone: `stair` (no stair model) and `rails` (railings not drawn). `--gorgeguest-only=stair` runs these alone.
+
+**Verified.** OWED: nothing here has been run yet.
+
+**Not verified.** The railing with the view at 160 m, before the bridge's model is built, on a guest's screen: the host's G11 has that.
+
 ## walaby's direction (2026-12-02, before bed, and while watching)
 
 - 2026-12-23, 09:59 when written, to a new Claude chat (Fable) on the Windows PC, which took over from Wren. **One manager, and nobody waits**: "I need someone to get their arms around this thing and assume the voice of my creative vision." Asked whether the Mac chats still wait for his own word, and whether the freeze to 2 January and the rule of pictures before a map change lands still stand: "that was an old rule from when we just had one city and before we elected to do multiple counties.  I only stopped work because i was getting frustrated that nobody was listening.  you can start whoever you want if youre confident in what needs done.  I dont want anyone sitting around waiting, I want to talk to one chat." The manager read "an old rule" as the freeze of 2026-12-20, which is off; the pictures rule stands until he strikes it. On the manager's name: "you should assume a masculine name"; the chat chose **Emmett**, used nowhere else in the project. `NOW.md` now opens with one page of standing orders, each in his words; the old top is kept word for word in `staging/now_archive/now_2026-12-23.md`. `CLAUDE.md`, "How the work runs", names Emmett where it named Wren.
