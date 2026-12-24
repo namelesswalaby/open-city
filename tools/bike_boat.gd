@@ -43,6 +43,10 @@ func run(m: Node) -> void:
 	for rule in ["base:pedestrians", "base:traffic", "base:police"]:
 		Rules.set_value(rule, 0)
 	Rules.set_value("base:fall_harm", false)
+	# The deep water it finds is past the city's edge, and since Iteration 1079 the perimeter's beam draws a boat back
+	# from there at 14 m/s. The beam has a check of its own (tools/perimeter.gd). --keep-perimeter leaves it on: FAIL.
+	if not OS.get_cmdline_user_args().has("--keep-perimeter"):
+		Rules.set_value("base:perimeter", false)
 	Hooks.on("player_told", func(i): told.append(str(i.get("text", ""))))
 	var level := float(main.city.water_level)
 	var spot := _deep_water(level)
